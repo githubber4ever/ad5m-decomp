@@ -1,4 +1,18 @@
 #include <stdint.h>
+#include <pthread.h>
+
+class QString {
+public:
+    void *d;
+    QString(const QString &other);
+    ~QString();
+    QString &operator=(const QString &other);
+};
+
+class QTimer {
+public:
+    void stop();
+};
 
 struct QWidgetData {
     uint32_t winid;
@@ -15,6 +29,63 @@ public:
     }
 };
 
+namespace ffsdk {
+class Mutex {
+public:
+    uint8_t pad[0x24];
+    void lock();
+    void unlock();
+};
+}
+
+class SerialObject {
+public:
+    void closeRealPthread();
+    int getNozzleRightRealTemp();
+    int getNozzleRightTargetTemp();
+    int getWeightValue();
+    int getTvocValue();
+    int getBedRealTemp();
+    int getBedTargetTemp();
+};
+
+class AppClient {
+public:
+    void uploadOssFileList();
+    void appFastUpdateStatus();
+    void appStartRegister();
+    void existOut();
+    void clearJobId();
+};
+
+enum Move_Mode {
+    MOVE_MODE_0 = 0
+};
+
+enum NetworkType {
+    NETWORK_TYPE_0 = 0
+};
+
+enum ExtruderType {
+    EXTRUDER_TYPE_0 = 0
+};
+
+enum Language_Type {
+    LANG_ENGLISH = 0,
+    LANG_CHINESE = 1,
+    LANG_GERMAN = 2,
+    LANG_KOREAN = 3,
+    LANG_JAPANESE = 4,
+    LANG_FRENCH = 5,
+    LANG_SPANISH = 6,
+    LANG_ITALIANO = 8,
+    LANG_PORTUGUESE = 9,
+    LANG_TURKISH = 10,
+    LANG_RUSSIAN = 11,
+    LANG_CHINESE_TRA = 12,
+    LANG_POLISH = 13
+};
+
 struct Ui_MainWindow {
     uint8_t pad0[0x88];
     QWidget *btn0; // +0x88
@@ -27,25 +98,86 @@ struct Ui_MainWindow {
 
 class MainWindow {
 public:
-    uint8_t pad0[0x14d];
-    bool m_cameraOpenDelay;   // +0x14d
-    uint8_t pad1[0x4a];
-    Ui_MainWindow *ui;        // +0x198
+    uint8_t pad0[0x14];
+    SerialObject *m_serial;        // +0x14
+    uint8_t pad0b[0x10];
+    int m_machineStatus;           // +0x28
+    uint8_t pad0c[0x34];
+    ffsdk::Mutex m_statusMutex;    // +0x60 (size 0x24 -> 0x84)
+    uint8_t pad0d[0x0c];
+    Move_Mode m_moveMode;          // +0x90
+    ffsdk::Mutex m_moveMutex;      // +0x94 (size 0x24 -> 0xb8)
+    uint8_t pad0e[0x88];
+    bool m_appOpen;                // +0x140
+    uint8_t pad0f[0x03];
+    AppClient *m_appClient;        // +0x144
+    uint8_t pad0g[0x05];
+    bool m_cameraOpenDelay;        // +0x14d
+    uint8_t pad1[0x26];
+    pthread_mutex_t m_cameraMutex; // +0x174 (size 0x18 -> 0x18c)
+    bool m_cameraOpBusy;           // +0x18c
+    uint8_t pad1b[0x0b];
+    Ui_MainWindow *ui;             // +0x198
     uint8_t pad2[0x04];
-    bool m_isError;           // +0x1a0
+    bool m_isError;                // +0x1a0
     uint8_t pad3[0x03];
-    int m_errorCode;          // +0x1a4
-    bool m_printStatus;       // +0x1a8
-    uint8_t pad4[0x0f];
-    int m_printBuildTime;     // +0x1b8
-    int m_printTimeUsed;      // +0x1bc
+    int m_errorCode;               // +0x1a4
+    bool m_printStatus;            // +0x1a8
+    uint8_t pad4[0x0b];
+    NetworkType m_networkType;     // +0x1b4
+    int m_printBuildTime;          // +0x1b8
+    int m_printTimeUsed;           // +0x1bc
+    uint8_t pad5[0x14];
+    int m_printerStatusManager;    // +0x1d4
+    uint8_t pad5b[0x04];
+    QTimer *m_timer;               // +0x1dc
+    int m_wifiFailCount;           // +0x1e0
+    uint8_t pad5c[0x04];
+    QString m_wifiSsid;            // +0x1e8
+    uint8_t pad5d[0x20];
+    pthread_mutex_t m_netMutex;    // +0x20c (size 0x18 -> 0x224)
+    uint8_t pad5e[0x18];
+    pthread_mutex_t m_psMutex;     // +0x23c (size 0x18 -> 0x254)
+    pthread_mutex_t m_extMutex;    // +0x254 (size 0x18 -> 0x26c)
+    uint8_t pad5f[0x18];
+    ExtruderType m_extruderType;   // +0x284
+    uint8_t pad5g[0x18];
+    pthread_mutex_t m_ledMutex;    // +0x2a0 (size 0x18 -> 0x2b8)
+    bool m_openLed;                // +0x2b8
+    uint8_t pad5h[0x2f];
+    Language_Type m_language;      // +0x2e8
 
+    void mainUploadFileList();
     void testPrint();
+    void stopRealPthread();
     void resetIsError();
     int setPrintTimeUsed(int sec);
     void setPrintBuildTime(int sec);
+    int getNozzleRightRealTemp();
+    int getNozzleRightTargetTemp();
+    int getWeightValue();
+    int getTvocValue();
+    int getBedRealTemp();
+    int getBedTargetTemp();
+    void mainAppFastUpdateStatus();
+    int getMainMachineStatus();
+    void setMoveMode(Move_Mode mode);
+    Move_Mode getMoveMode();
+    void mainStartAppClient();
+    void mainAppCloseFromQrencode();
+    void emitFacadeOpenFinish(bool ok);
+    void doFacadeOpenFinish(bool ok);
+    void sigCameraOpFinished(bool a, bool b);
+    void cameraOpFinished(bool a, bool b);
+    bool isCameraOpBusy();
     void cameraOpenDelay();
+    void mainClearAppJobId();
     void slot_getShotPictureFromFlash();
+    bool getOpenLed();
+    void setNetworkType(NetworkType type);
+    NetworkType getNetworkType();
+    int getPrinterStatusManager();
+    void setExtruderType(ExtruderType type);
     void updateMainwindow();
     void resetPrintStatus();
     void updatePrinterName();
@@ -53,11 +185,42 @@ public:
     void on_top_bed_clicked();
     void on_top_bed_pressed();
     void on_top_bed_released();
+    void connectWifiSuccess();
+    void checkWifiSuccess(QString ssid);
+    void guiderCompleteGoMain();
+    void on_drop_clicked();
+    void chooseLanguage(Language_Type lang);
+    void on_btnChineseTra_clicked();
+    void on_btnRussian_clicked();
+    void on_btnTurkish_clicked();
+    void on_btnPortuguese_clicked();
+    void on_btnItaliano_clicked();
+    void on_btnChinese_clicked();
+    void on_btnEnglish_clicked();
+    void on_btnJapanese_clicked();
+    void on_btnGerman_clicked();
+    void on_btnFrence_clicked();
+    void on_btnSpanish_clicked();
+    void on_btnKorean_clicked();
+    void on_btnPolish_clicked();
 };
+
+// ADDRESS: FIRMWAREEXE 0x00044910
+void MainWindow::mainUploadFileList()
+{
+    m_appClient->uploadOssFileList();
+}
 
 // ADDRESS: FIRMWAREEXE 0x000449dc
 void MainWindow::testPrint()
 {
+}
+
+// ADDRESS: FIRMWAREEXE 0x00044c98
+void MainWindow::stopRealPthread()
+{
+    m_timer->stop();
+    m_serial->closeRealPthread();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00044e94
@@ -80,15 +243,174 @@ void MainWindow::setPrintBuildTime(int sec)
     m_printBuildTime = sec;
 }
 
+// ADDRESS: FIRMWAREEXE 0x0004512c
+int MainWindow::getNozzleRightRealTemp()
+{
+    return m_serial->getNozzleRightRealTemp();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00045134
+int MainWindow::getNozzleRightTargetTemp()
+{
+    return m_serial->getNozzleRightTargetTemp();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004513c
+int MainWindow::getWeightValue()
+{
+    return m_serial->getWeightValue();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00045144
+int MainWindow::getTvocValue()
+{
+    return m_serial->getTvocValue();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004514c
+int MainWindow::getBedRealTemp()
+{
+    return m_serial->getBedRealTemp();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00045154
+int MainWindow::getBedTargetTemp()
+{
+    return m_serial->getBedTargetTemp();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004515c
+void MainWindow::mainAppFastUpdateStatus()
+{
+    if (m_appClient) {
+        m_appClient->appFastUpdateStatus();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00045168
+int MainWindow::getMainMachineStatus()
+{
+    m_statusMutex.lock();
+    int ret = m_machineStatus;
+    m_statusMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00045184
+void MainWindow::setMoveMode(Move_Mode mode)
+{
+    m_moveMutex.lock();
+    m_moveMode = mode;
+    m_moveMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000451a4
+Move_Mode MainWindow::getMoveMode()
+{
+    m_moveMutex.lock();
+    Move_Mode ret = m_moveMode;
+    m_moveMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004561c
+void MainWindow::mainStartAppClient()
+{
+    if (m_appClient) {
+        m_appClient->appStartRegister();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00045628
+void MainWindow::mainAppCloseFromQrencode()
+{
+    m_appOpen = false;
+    if (m_appClient) {
+        m_appClient->existOut();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00045764
+void MainWindow::doFacadeOpenFinish(bool ok)
+{
+    emitFacadeOpenFinish(ok);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000457ac
+void MainWindow::cameraOpFinished(bool a, bool b)
+{
+    sigCameraOpFinished(a, b);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000457b0
+bool MainWindow::isCameraOpBusy()
+{
+    pthread_mutex_lock(&m_cameraMutex);
+    bool ret = m_cameraOpBusy;
+    pthread_mutex_unlock(&m_cameraMutex);
+    return ret;
+}
+
 // ADDRESS: FIRMWAREEXE 0x000457cc
 void MainWindow::cameraOpenDelay()
 {
     m_cameraOpenDelay = false;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00046138
+void MainWindow::mainClearAppJobId()
+{
+    if (m_appClient) {
+        m_appClient->clearJobId();
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x00046144
 void MainWindow::slot_getShotPictureFromFlash()
 {
+}
+
+// ADDRESS: FIRMWAREEXE 0x00046190
+bool MainWindow::getOpenLed()
+{
+    pthread_mutex_lock(&m_ledMutex);
+    bool ret = m_openLed;
+    pthread_mutex_unlock(&m_ledMutex);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000461ac
+void MainWindow::setNetworkType(NetworkType type)
+{
+    pthread_mutex_lock(&m_netMutex);
+    m_networkType = type;
+    pthread_mutex_unlock(&m_netMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000461cc
+NetworkType MainWindow::getNetworkType()
+{
+    pthread_mutex_lock(&m_netMutex);
+    NetworkType ret = m_networkType;
+    pthread_mutex_unlock(&m_netMutex);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000461e8
+int MainWindow::getPrinterStatusManager()
+{
+    pthread_mutex_lock(&m_psMutex);
+    int ret = m_printerStatusManager;
+    pthread_mutex_unlock(&m_psMutex);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000464d4
+void MainWindow::setExtruderType(ExtruderType type)
+{
+    pthread_mutex_lock(&m_extMutex);
+    m_extruderType = type;
+    pthread_mutex_unlock(&m_extMutex);
 }
 
 // ADDRESS: FIRMWAREEXE 0x000464f4
@@ -131,4 +453,109 @@ void MainWindow::on_top_bed_pressed()
 // ADDRESS: FIRMWAREEXE 0x00046654
 void MainWindow::on_top_bed_released()
 {
+}
+
+// ADDRESS: FIRMWAREEXE 0x000536a8
+void MainWindow::checkWifiSuccess(QString ssid)
+{
+    m_wifiFailCount = 0;
+    m_wifiSsid = ssid;
+    connectWifiSuccess();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00059214
+void MainWindow::on_drop_clicked()
+{
+    guiderCompleteGoMain();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005a378
+void MainWindow::on_btnChineseTra_clicked()
+{
+    m_language = LANG_CHINESE_TRA;
+    chooseLanguage(LANG_CHINESE_TRA);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005a384
+void MainWindow::on_btnRussian_clicked()
+{
+    m_language = LANG_RUSSIAN;
+    chooseLanguage(LANG_RUSSIAN);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005a390
+void MainWindow::on_btnTurkish_clicked()
+{
+    m_language = LANG_TURKISH;
+    chooseLanguage(LANG_TURKISH);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005a39c
+void MainWindow::on_btnPortuguese_clicked()
+{
+    m_language = LANG_PORTUGUESE;
+    chooseLanguage(LANG_PORTUGUESE);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005a3a8
+void MainWindow::on_btnItaliano_clicked()
+{
+    m_language = LANG_ITALIANO;
+    chooseLanguage(LANG_ITALIANO);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005a3b4
+void MainWindow::on_btnChinese_clicked()
+{
+    m_language = LANG_CHINESE;
+    chooseLanguage(LANG_CHINESE);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005a3c0
+void MainWindow::on_btnEnglish_clicked()
+{
+    m_language = LANG_ENGLISH;
+    chooseLanguage(LANG_ENGLISH);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005a3cc
+void MainWindow::on_btnJapanese_clicked()
+{
+    m_language = LANG_JAPANESE;
+    chooseLanguage(LANG_JAPANESE);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005a3d8
+void MainWindow::on_btnGerman_clicked()
+{
+    m_language = LANG_GERMAN;
+    chooseLanguage(LANG_GERMAN);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005a3e4
+void MainWindow::on_btnFrence_clicked()
+{
+    m_language = LANG_FRENCH;
+    chooseLanguage(LANG_FRENCH);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005a3f0
+void MainWindow::on_btnSpanish_clicked()
+{
+    m_language = LANG_SPANISH;
+    chooseLanguage(LANG_SPANISH);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005a3fc
+void MainWindow::on_btnKorean_clicked()
+{
+    m_language = LANG_KOREAN;
+    chooseLanguage(LANG_KOREAN);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005a408
+void MainWindow::on_btnPolish_clicked()
+{
+    m_language = LANG_POLISH;
+    chooseLanguage(LANG_POLISH);
 }

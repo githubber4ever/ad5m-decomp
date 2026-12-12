@@ -1,5 +1,13 @@
 #include <stdint.h>
 
+class QString {
+public:
+    void *d;
+    QString(const QString &other);
+    ~QString();
+    QString &operator=(const QString &other);
+};
+
 namespace WIFINAMESPACE {
 
 enum WifiSignalLevel {
@@ -24,18 +32,25 @@ enum WI_FI_key_mgmt {
 
 class WifiInfo {
 public:
-    uint8_t pad0[0x0c];
+    QString m_ssid;                      // +0x00
+    QString m_password;                  // +0x04
+    QString m_identity;                  // +0x08
     eap_method m_eapMethod;              // +0x0c
     eap_phase_authentication m_eapPhase2;// +0x10
     WifiLockFlag m_locked;               // +0x14
     WifiSignalLevel m_signalLevel;       // +0x18
     WI_FI_key_mgmt m_wifiMgmt;           // +0x1c
+    QString m_connect;                   // +0x20
 
     void setSignalLevel(WifiSignalLevel level);
     void setLockedFlag(WifiLockFlag flag);
     void setEapMothod(eap_method method);
     void setEapPhase2(eap_phase_authentication phase2);
+    void setPassword(QString password);
+    void setIdentity(QString identity);
     void setWifiMgmt(WI_FI_key_mgmt mgmt);
+    void setSSIDName(QString ssid);
+    void setConnect(QString connect);
 
     WI_FI_key_mgmt wifiMgmt() const;
     eap_method eapMethod() const;
@@ -68,10 +83,34 @@ void WifiInfo::setEapPhase2(eap_phase_authentication phase2)
     m_eapPhase2 = phase2;
 }
 
+// ADDRESS: FIRMWAREEXE 0x000dc4b8
+void WifiInfo::setPassword(QString password)
+{
+    m_password = password;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc4c0
+void WifiInfo::setIdentity(QString identity)
+{
+    m_identity = identity;
+}
+
 // ADDRESS: FIRMWAREEXE 0x000dc4c8
 void WifiInfo::setWifiMgmt(WI_FI_key_mgmt mgmt)
 {
     m_wifiMgmt = mgmt;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc4cc
+void WifiInfo::setSSIDName(QString ssid)
+{
+    m_ssid = ssid;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc4d0
+void WifiInfo::setConnect(QString connect)
+{
+    m_connect = connect;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4d8

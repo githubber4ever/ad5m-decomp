@@ -1,37 +1,105 @@
 #include <stdint.h>
+#include <pthread.h>
 
-struct QString {
+class QString {
+public:
     void *d;
+    QString(const QString &other);
+    ~QString();
+    QString &operator=(const QString &other);
+};
+
+class QMutex {
+public:
+    void *d;
+    void lock();
+    void unlock();
+};
+
+class ClientAPI {
+public:
+    void clientClose();
+    void clientOpen();
 };
 
 class SerialObject {
 public:
-    uint8_t pad0[0x19];
-    bool m_canPoweroff;         // +0x19
-    uint8_t pad1[0x56];
-    bool m_hostHappendError;    // +0x70
-    bool m_stopBuild;           // +0x71
+    uint8_t pad0[0x08];
+    QMutex m_recoveryMutex;         // +0x08
+    uint8_t pad0b[0x0d];
+    bool m_canPoweroff;             // +0x19
+    uint8_t pad1[0x1a];
+    QMutex m_e0Mutex;               // +0x34
+    QMutex m_homedMutex;            // +0x38
+    QMutex m_printingMutex;         // +0x3c
+    QMutex m_filamentLenMutex;      // +0x40
+    uint8_t pad1b[0x08];
+    int m_recoveryPrintSize;        // +0x4c
+    uint8_t pad1c[0x04];
+    float m_currentPrintFilamentLength; // +0x54
+    uint8_t pad1d[0x08];
+    pthread_t m_realPthread;        // +0x60
+    int m_recvId;                   // +0x64
+    QMutex m_recvIdMutex;           // +0x68
+    ClientAPI *m_clientApi;         // +0x6c
+    bool m_hostHappendError;        // +0x70
+    bool m_stopBuild;               // +0x71
     uint8_t pad2[0x02];
-    bool m_sendG28Status;       // +0x74
-    bool m_saveConfig;          // +0x75
-    bool m_connectFlashPrint;   // +0x76
-    uint8_t pad3[0x03];
-    bool m_rightFilamentDetect; // +0x7a
-    uint8_t pad4[0xc5];
-    int m_printFileTemperature; // +0x140
+    bool m_sendG28Status;           // +0x74
+    bool m_saveConfig;              // +0x75
+    bool m_connectFlashPrint;       // +0x76
+    bool m_isPrinting;              // +0x77
+    uint8_t pad3[0x01];
+    bool m_e0Filament;              // +0x79
+    bool m_rightFilamentDetect;     // +0x7a
+    uint8_t pad3b[0x05];
+    float m_coolRightFanValue;      // +0x80
+    QMutex m_coolRightFanMutex;     // +0x84
+    int m_realPrintSpeed;           // +0x88
+    QMutex m_realPrintSpeedMutex;   // +0x8c
+    uint8_t pad3c[0x40];
+    int m_speedPrinting;            // +0xd0
+    uint8_t pad3d[0x28];
+    QString m_zAdjustPrinting;      // +0xfc
+    uint8_t pad4[0x40];
+    int m_printFileTemperature;     // +0x140
+    uint8_t pad5[0x6c];
+    bool m_homedStatus;             // +0x1b0
 
     void slot_bedMeshInfo(QString info);
     void setShutDown();
     void stopBuild();
     void sendG28Status(bool status);
+    void closeRealPthread();
     void startRecvPthread();
     void doApiAsyncRecv();
+    void setRecvId(int id);
+    int getRecvId();
     void setRightFilamentDetect(bool enable);
     void setSaveConfig(bool enable);
     void setConnectFlashPrint(bool connected);
+    bool getE0Filament();
+    void setIsPrinting(bool printing);
+    bool isPrinting();
     void setCanPoweroff(bool enable);
+    void setCurrentPrintFilamentLength(float len);
+    float getCurrentPrintFilamentLength();
+    bool getHomedStatus();
+    void apiClientClose();
+    void apiClientOpen();
     void hostHappendError();
+    void setRecoveryPrintSize(int size);
+    int getRecoveryPrintSize();
+    void setCoolRightFanValue(float val);
+    float getCoolRightFanValue();
+    void setRealPrintSpeed(int speed);
+    int getRealPrintSpeed();
     void printFileTemperature(int temp);
+    void savePowerCfgFile();
+    void setzAdjustPrinting(QString val);
+    void setSpeedPrinting(int speed);
+    void setRightNozzleTemp(int temp);
+    void setNozzleHeat(int temp);
 };
 
 // ADDRESS: FIRMWAREEXE 0x000b5500
@@ -56,6 +124,16 @@ void SerialObject::sendG28Status(bool status)
     m_sendG28Status = status;
 }
 
+// ADDRESS: FIRMWAREEXE 0x000b57ec
+void SerialObject::closeRealPthread()
+{
+    if (m_realPthread != 0) {
+        pthread_cancel(m_realPthread);
+        pthread_join(m_realPthread, 0);
+        m_realPthread = 0;
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x000b580c
 void SerialObject::startRecvPthread()
 {
@@ -64,6 +142,23 @@ void SerialObject::startRecvPthread()
 // ADDRESS: FIRMWAREEXE 0x000b5814
 void SerialObject::doApiAsyncRecv()
 {
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5818
+void SerialObject::setRecvId(int id)
+{
+    m_recvIdMutex.lock();
+    m_recvId = id;
+    m_recvIdMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5834
+int SerialObject::getRecvId()
+{
+    m_recvIdMutex.lock();
+    int ret = m_recvId;
+    m_recvIdMutex.unlock();
+    return ret;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000b5850
@@ -84,10 +179,74 @@ void SerialObject::setConnectFlashPrint(bool connected)
     m_connectFlashPrint = connected;
 }
 
+// ADDRESS: FIRMWAREEXE 0x000b59f4
+bool SerialObject::getE0Filament()
+{
+    m_e0Mutex.lock();
+    bool ret = m_e0Filament;
+    m_e0Mutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b65e8
+void SerialObject::setIsPrinting(bool printing)
+{
+    m_printingMutex.lock();
+    m_isPrinting = printing;
+    m_printingMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b6608
+bool SerialObject::isPrinting()
+{
+    m_printingMutex.lock();
+    bool ret = m_isPrinting;
+    m_printingMutex.unlock();
+    return ret;
+}
+
 // ADDRESS: FIRMWAREEXE 0x000b6624
 void SerialObject::setCanPoweroff(bool enable)
 {
     m_canPoweroff = enable;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b66b4
+void SerialObject::setCurrentPrintFilamentLength(float len)
+{
+    m_filamentLenMutex.lock();
+    m_currentPrintFilamentLength = len;
+    m_filamentLenMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b66d0
+float SerialObject::getCurrentPrintFilamentLength()
+{
+    m_filamentLenMutex.lock();
+    float ret = m_currentPrintFilamentLength;
+    m_filamentLenMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b672c
+bool SerialObject::getHomedStatus()
+{
+    m_homedMutex.lock();
+    bool ret = m_homedStatus;
+    m_homedMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b6748
+void SerialObject::apiClientClose()
+{
+    m_clientApi->clientClose();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b6750
+void SerialObject::apiClientOpen()
+{
+    m_clientApi->clientOpen();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000b6758
@@ -96,8 +255,79 @@ void SerialObject::hostHappendError()
     m_hostHappendError = true;
 }
 
+// ADDRESS: FIRMWAREEXE 0x000b76ac
+void SerialObject::setRecoveryPrintSize(int size)
+{
+    m_recoveryMutex.lock();
+    m_recoveryPrintSize = size;
+    m_recoveryMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b76c8
+int SerialObject::getRecoveryPrintSize()
+{
+    m_recoveryMutex.lock();
+    int ret = m_recoveryPrintSize;
+    m_recoveryMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b7840
+void SerialObject::setCoolRightFanValue(float val)
+{
+    m_coolRightFanMutex.lock();
+    m_coolRightFanValue = val;
+    m_coolRightFanMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b7860
+float SerialObject::getCoolRightFanValue()
+{
+    m_coolRightFanMutex.lock();
+    float ret = m_coolRightFanValue;
+    m_coolRightFanMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b787c
+void SerialObject::setRealPrintSpeed(int speed)
+{
+    m_realPrintSpeedMutex.lock();
+    m_realPrintSpeed = speed;
+    m_realPrintSpeedMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b789c
+int SerialObject::getRealPrintSpeed()
+{
+    m_realPrintSpeedMutex.lock();
+    int ret = m_realPrintSpeed;
+    m_realPrintSpeedMutex.unlock();
+    return ret;
+}
+
 // ADDRESS: FIRMWAREEXE 0x000b78b8
 void SerialObject::printFileTemperature(int temp)
 {
     m_printFileTemperature = temp;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b7c38
+void SerialObject::setzAdjustPrinting(QString val)
+{
+    m_zAdjustPrinting = val;
+    savePowerCfgFile();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b7c4c
+void SerialObject::setSpeedPrinting(int speed)
+{
+    m_speedPrinting = speed;
+    savePowerCfgFile();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000bda4c
+void SerialObject::setNozzleHeat(int temp)
+{
+    setRightNozzleTemp(temp);
 }

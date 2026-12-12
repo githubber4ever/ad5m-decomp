@@ -1,0 +1,239 @@
+#include <stdint.h>
+
+class QTimer {
+public:
+    uint8_t pad0[0x08];
+    int id; // +0x08
+
+    bool isActive() const {
+        return id >= 0;
+    }
+    void start(int msec);
+    void stop();
+};
+
+class MachineInfo {
+public:
+    uint8_t pad0[0x1c];
+    QTimer *m_backTimer; // +0x1c
+
+    void on_btnUpdate_pressed();
+    void on_btnUpdate_released();
+    void on_btnUpdate_clicked();
+    void on_btnUpdate2_pressed();
+    void on_btnUpdate2_released();
+    void on_btnUpdate2_clicked();
+
+    void sig_copySuccessful();
+    void sig_copyFailed();
+    void sig_uploadSuccessful();
+    void sig_uploadFailed();
+    void copySuccessful();
+    void copyFailed();
+    void uploadSuccessful();
+    void uploadFailed();
+
+    void on_btnName_pressed();
+    void on_btnName_released();
+    void on_btnName_clicked();
+    void on_btnName2_pressed();
+    void on_btnName2_released();
+    void on_btnName2_clicked();
+
+    void on_btnLanguage_pressed();
+    void on_btnLanguage_released();
+    void on_btnLanguage_clicked();
+    void on_btnLanguage2_pressed();
+    void on_btnLanguage2_released();
+    void on_btnLanguage2_clicked();
+
+    void on_btnReset_clicked();
+    void on_btnAdmReset_clicked();
+
+    void on_btnFilament_clicked();
+    void on_btnFilamentSwitch_clicked();
+
+    void on_btnPower_clicked();
+    void on_btnPowerSwitch_clicked();
+
+    void on_back_pressed();
+    void on_back_released();
+
+    void on_btnSound_clicked();
+    void on_btnSoundSwitch_clicked();
+
+    void on_btnLocal_pressed();
+    void on_btnLocal_released();
+    void on_btnLocal_clicked();
+    void on_btnLocal2_pressed();
+    void on_btnLocal2_released();
+    void on_btnLocal2_clicked();
+
+    void on_btnExtruderType_clicked();
+    void on_btnExtruderType_pressed();
+    void on_btnExtruderType_released();
+    void on_btnExtruderType2_clicked();
+    void on_btnExtruderType2_pressed();
+    void on_btnExtruderType2_released();
+
+    void on_btnLcd_clicked();
+    void on_btnLcdSwitch_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0019c570
+void MachineInfo::on_btnUpdate2_pressed()
+{
+    on_btnUpdate_pressed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019c640
+void MachineInfo::on_btnUpdate2_released()
+{
+    on_btnUpdate_released();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019c804
+void MachineInfo::on_btnUpdate2_clicked()
+{
+    on_btnUpdate_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019cb80
+void MachineInfo::copySuccessful()
+{
+    sig_copySuccessful();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019cb84
+void MachineInfo::copyFailed()
+{
+    sig_copyFailed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019cb88
+void MachineInfo::uploadSuccessful()
+{
+    sig_uploadSuccessful();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019cb8c
+void MachineInfo::uploadFailed()
+{
+    sig_uploadFailed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019d1b8
+void MachineInfo::on_btnName2_pressed()
+{
+    on_btnName_pressed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019d1bc
+void MachineInfo::on_btnName2_released()
+{
+    on_btnName_released();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019d358
+void MachineInfo::on_btnName2_clicked()
+{
+    on_btnName_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019d588
+void MachineInfo::on_btnLanguage2_pressed()
+{
+    on_btnLanguage_pressed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019d658
+void MachineInfo::on_btnLanguage2_released()
+{
+    on_btnLanguage_released();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019d6b8
+void MachineInfo::on_btnLanguage2_clicked()
+{
+    on_btnLanguage_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019e938
+void MachineInfo::on_btnAdmReset_clicked()
+{
+    on_btnReset_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019ea60
+void MachineInfo::on_btnFilamentSwitch_clicked()
+{
+    on_btnFilament_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019ed5c
+void MachineInfo::on_btnPowerSwitch_clicked()
+{
+    on_btnPower_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019ed60
+void MachineInfo::on_back_pressed()
+{
+    if (!m_backTimer->isActive()) {
+        m_backTimer->start(10000);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019ed74
+void MachineInfo::on_back_released()
+{
+    m_backTimer->stop();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019f2dc
+void MachineInfo::on_btnSoundSwitch_clicked()
+{
+    on_btnSound_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019f7c0
+void MachineInfo::on_btnLocal2_pressed()
+{
+    on_btnLocal_pressed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019f7c4
+void MachineInfo::on_btnLocal2_released()
+{
+    on_btnLocal_released();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019f960
+void MachineInfo::on_btnLocal2_clicked()
+{
+    on_btnLocal_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019fc48
+void MachineInfo::on_btnExtruderType2_clicked()
+{
+    on_btnExtruderType_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019fc4c
+void MachineInfo::on_btnExtruderType2_pressed()
+{
+    on_btnExtruderType_pressed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019fc50
+void MachineInfo::on_btnExtruderType2_released()
+{
+    on_btnExtruderType_released();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019fddc
+void MachineInfo::on_btnLcdSwitch_clicked()
+{
+    on_btnLcd_clicked();
+}

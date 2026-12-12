@@ -1,9 +1,17 @@
 #include <stdint.h>
+#include <pthread.h>
 #include <string>
+#include <vector>
+
+namespace std {
+template <typename Sig>
+class function;
+}
 
 namespace ffsdk {
 
 struct DeviceEvent;
+struct FileInfo;
 
 class CommServer {
 public:
@@ -71,12 +79,73 @@ public:
     std::string m_fileName; // +0x00
 
     const std::string &fileName() const;
+    void setFileName(const std::string &fileName);
+    int type() const;
+    bool exists() const;
+    bool remove();
+    bool rename(const std::string &newName);
+    bool copy(const std::string &newName, const std::function<void(int, int)> &cb);
+    bool entryList(std::vector<FileInfo> &list, bool a, bool b, bool c,
+                   const std::string &filter, const std::vector<std::string> &filters);
+
+    static int type(const std::string &fileName);
+    static bool exists(const std::string &fileName);
+    static bool remove(const std::string &fileName);
+    static bool rename(const std::string &oldName, const std::string &newName);
+    static bool copy(const std::string &oldName, const std::string &newName,
+                     const std::function<void(int, int)> &cb);
+    static bool entryList(std::vector<FileInfo> &list, const std::string &path,
+                          bool a, bool b, bool c, const std::string &filter,
+                          const std::vector<std::string> &filters);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00273c7c
 const std::string &FileManager::fileName() const
 {
     return m_fileName;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00273c90
+void FileManager::setFileName(const std::string &fileName)
+{
+    m_fileName = fileName;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00273cac
+int FileManager::type() const
+{
+    return type(m_fileName);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00273cc8
+bool FileManager::exists() const
+{
+    return exists(m_fileName);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00273ce4
+bool FileManager::remove()
+{
+    return remove(m_fileName);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00273d00
+bool FileManager::rename(const std::string &newName)
+{
+    return rename(m_fileName, newName);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00273d20
+bool FileManager::copy(const std::string &newName, const std::function<void(int, int)> &cb)
+{
+    return copy(m_fileName, newName, cb);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00273e74
+bool FileManager::entryList(std::vector<FileInfo> &list, bool a, bool b, bool c,
+                            const std::string &filter, const std::vector<std::string> &filters)
+{
+    return entryList(list, m_fileName, a, b, c, filter, filters);
 }
 
 struct FileInfo {
@@ -92,10 +161,45 @@ bool compareFileInfo(const FileInfo &a, const FileInfo &b)
 
 class Mutex {
 public:
-    void *m_mutex;
+    pthread_mutex_t m_mutex;
 
+    Mutex();
+    ~Mutex();
+    void lock();
+    bool tryLock();
+    void unlock();
     void *threadMutex();
 };
+
+// ADDRESS: FIRMWAREEXE 0x00278e00
+Mutex::Mutex()
+{
+    pthread_mutex_init(&m_mutex, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00278e1c
+Mutex::~Mutex()
+{
+    pthread_mutex_destroy(&m_mutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00278e38
+void Mutex::lock()
+{
+    pthread_mutex_lock(&m_mutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00278e50
+bool Mutex::tryLock()
+{
+    return pthread_mutex_trylock(&m_mutex) == 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00278e74
+void Mutex::unlock()
+{
+    pthread_mutex_unlock(&m_mutex);
+}
 
 // ADDRESS: FIRMWAREEXE 0x00278e8c
 void *Mutex::threadMutex()

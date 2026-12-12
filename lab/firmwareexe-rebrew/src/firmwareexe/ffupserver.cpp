@@ -1,4 +1,6 @@
 #include <stdint.h>
+#include <signal.h>
+#include <errno.h>
 
 struct StatusRsp;
 
@@ -44,6 +46,7 @@ public:
     bool m_stopDownload; // +0xe0
 
     int stopDownload();
+    bool threadExist(unsigned long tid);
     static bool isResponseCodeSuccess(int code);
 };
 
@@ -52,6 +55,19 @@ int UpdateServerImpl::stopDownload()
 {
     m_stopDownload = true;
     return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ceef8
+bool UpdateServerImpl::threadExist(unsigned long tid)
+{
+    if (tid == 0) {
+        return false;
+    }
+    int ret = pthread_kill(tid, 0);
+    if (ret == ESRCH) {
+        return false;
+    }
+    return true;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cef2c
