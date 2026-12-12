@@ -1,0 +1,27 @@
+# Build artifacts & downloaded SDK/toolchain caches
+build/
+out/
+dist/
+*.o
+*.a
+*.elf
+*.bin
+*.img
+*.part
+*.tar.gz
+*.tar.xz
+*.tgz
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Proprietary reference inputs (never commit)
+stock.elf
+optee.bin
+firmwareExe
+golden.img
+*.fex
