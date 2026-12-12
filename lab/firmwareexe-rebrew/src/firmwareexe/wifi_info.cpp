@@ -1,0 +1,107 @@
+#include <stdint.h>
+
+namespace WIFINAMESPACE {
+
+enum WifiSignalLevel {
+    SIGNAL_LEVEL_0 = 0
+};
+
+enum WifiLockFlag {
+    LOCK_FLAG_0 = 0
+};
+
+enum eap_method {
+    EAP_METHOD_0 = 0
+};
+
+enum eap_phase_authentication {
+    EAP_PHASE2_0 = 0
+};
+
+enum WI_FI_key_mgmt {
+    KEY_MGMT_0 = 0
+};
+
+class WifiInfo {
+public:
+    uint8_t pad0[0x0c];
+    eap_method m_eapMethod;              // +0x0c
+    eap_phase_authentication m_eapPhase2;// +0x10
+    WifiLockFlag m_locked;               // +0x14
+    WifiSignalLevel m_signalLevel;       // +0x18
+    WI_FI_key_mgmt m_wifiMgmt;           // +0x1c
+
+    void setSignalLevel(WifiSignalLevel level);
+    void setLockedFlag(WifiLockFlag flag);
+    void setEapMothod(eap_method method);
+    void setEapPhase2(eap_phase_authentication phase2);
+    void setWifiMgmt(WI_FI_key_mgmt mgmt);
+
+    WI_FI_key_mgmt wifiMgmt() const;
+    eap_method eapMethod() const;
+    eap_phase_authentication eapPhsae2() const;
+    WifiSignalLevel signalLevel() const;
+    WifiLockFlag locked() const;
+};
+
+// ADDRESS: FIRMWAREEXE 0x000dc4a8
+void WifiInfo::setSignalLevel(WifiSignalLevel level)
+{
+    m_signalLevel = level;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc4ac
+void WifiInfo::setLockedFlag(WifiLockFlag flag)
+{
+    m_locked = flag;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc4b0
+void WifiInfo::setEapMothod(eap_method method)
+{
+    m_eapMethod = method;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc4b4
+void WifiInfo::setEapPhase2(eap_phase_authentication phase2)
+{
+    m_eapPhase2 = phase2;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc4c8
+void WifiInfo::setWifiMgmt(WI_FI_key_mgmt mgmt)
+{
+    m_wifiMgmt = mgmt;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc4d8
+WI_FI_key_mgmt WifiInfo::wifiMgmt() const
+{
+    return m_wifiMgmt;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc4dc
+eap_method WifiInfo::eapMethod() const
+{
+    return m_eapMethod;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc4e0
+eap_phase_authentication WifiInfo::eapPhsae2() const
+{
+    return m_eapPhase2;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc4e4
+WifiSignalLevel WifiInfo::signalLevel() const
+{
+    return m_signalLevel;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc4e8
+WifiLockFlag WifiInfo::locked() const
+{
+    return m_locked;
+}
+
+} // namespace WIFINAMESPACE

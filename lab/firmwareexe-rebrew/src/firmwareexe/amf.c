@@ -6,6 +6,46 @@ typedef struct AVal {
     int av_len;
 } AVal;
 
+typedef enum {
+    AMF_NUMBER = 0,
+    AMF_BOOLEAN,
+    AMF_STRING,
+    AMF_OBJECT,
+    AMF_MOVIECLIP,
+    AMF_NULL,
+    AMF_UNDEFINED,
+    AMF_REFERENCE,
+    AMF_ECMA_ARRAY,
+    AMF_OBJECT_END,
+    AMF_STRICT_ARRAY,
+    AMF_DATE,
+    AMF_LONG_STRING,
+    AMF_UNSUPPORTED,
+    AMF_RECORDSET,
+    AMF_XML_DOC,
+    AMF_TYPED_OBJECT,
+    AMF_AVMPLUS,
+    AMF_INVALID = 0xff
+} AMFDataType;
+
+struct AMFObjectProperty;
+
+typedef struct AMFObject {
+    int o_num;
+    struct AMFObjectProperty *o_props;
+} AMFObject;
+
+typedef struct AMFObjectProperty {
+    AVal p_name;
+    AMFDataType p_type;
+    union {
+        double p_number;
+        AVal p_aval;
+        AMFObject p_object;
+    } p_vu;
+    int16_t p_UTCoffset;
+} AMFObjectProperty;
+
 // ADDRESS: FIRMWAREEXE 0x002488a8
 unsigned short AMF_DecodeInt16(const char *data)
 {
@@ -107,6 +147,31 @@ char *AMF_EncodeInt32(char *output, char *outend, int nVal)
     return output + 4;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00248a2c
+char *AMF_EncodeNumber(char *output, char *outend, double dVal)
+{
+    if (output + 1 + 8 > outend)
+        return NULL;
+
+    *output++ = AMF_NUMBER;
+
+    {
+        unsigned char *ci, *co;
+        ci = (unsigned char *)&dVal;
+        co = (unsigned char *)output;
+        co[0] = ci[7];
+        co[1] = ci[6];
+        co[2] = ci[5];
+        co[3] = ci[4];
+        co[4] = ci[3];
+        co[5] = ci[2];
+        co[6] = ci[1];
+        co[7] = ci[0];
+    }
+
+    return output + 8;
+}
+
 // ADDRESS: FIRMWAREEXE 0x00248a7c
 char *AMF_EncodeBoolean(char *output, char *outend, int bVal)
 {
@@ -116,6 +181,58 @@ char *AMF_EncodeBoolean(char *output, char *outend, int bVal)
     *output++ = 0x01;
     *output++ = bVal ? 0x01 : 0x00;
     return output;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00248bbc
+void AMFProp_GetName(AMFObjectProperty *prop, AVal *name)
+{
+    *name = prop->p_name;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00248bc8
+void AMFProp_SetName(AMFObjectProperty *prop, AVal *name)
+{
+    prop->p_name = *name;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00248bd4
+AMFDataType AMFProp_GetType(AMFObjectProperty *prop)
+{
+    return prop->p_type;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00248bd8
+double AMFProp_GetNumber(AMFObjectProperty *prop)
+{
+    return prop->p_vu.p_number;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00248bf8
+void AMFProp_GetString(AMFObjectProperty *prop, AVal *str)
+{
+    if (prop->p_type == AMF_STRING) {
+        *str = prop->p_vu.p_aval;
+    } else {
+        str->av_val = NULL;
+        str->av_len = 0;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00248c14
+void AMFProp_GetObject(AMFObjectProperty *prop, AMFObject *obj)
+{
+    if (prop->p_type == AMF_OBJECT) {
+        *obj = prop->p_vu.p_object;
+    } else {
+        obj->o_num = 0;
+        obj->o_props = NULL;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00248c30
+int AMFProp_IsValid(AMFObjectProperty *prop)
+{
+    return prop->p_type != AMF_INVALID;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248c3c
@@ -146,4 +263,10 @@ int AMF3ReadInteger(const char *data, int32_t *valp)
 
     *valp = val;
     return i > 2 ? 4 : i + 1;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00248fdc
+int AMF_CountProp(AMFObject *obj)
+{
+    return obj->o_num;
 }

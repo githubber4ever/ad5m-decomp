@@ -10,7 +10,7 @@ Clean-room decompilation, reverse engineering, and byte-identical from-source re
 |---|---|---|---|---|
 | [`lab/dsp-rebrew/`](lab/dsp-rebrew/README.md) | `dsp0.elf` (261,240 B) + `dsp0.part` (1 MiB) | Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`) | **261,240/261,240 B (100%)**, 31/31 sections, 58/58 kernel C funcs, 12/12 checks | ✅ **100% byte-identical** |
 | [`lab/optee-rebrew/`](lab/optee-rebrew/README.md) | `optee.bin` (300,248 B) + `standby.bin` (8,400 B) | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM) | **96.51% whole-file (10,481 diffs)**, **1,229/1,229 (100%)** `.ARM.exidx` exact-VA, **5/7 sections 100%**, `.text` 98.68%, `.rodata` 89.04% | 🔄 **96.51% byte-exact** |
-| [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | **21/23,751 EXACT (0.09%, 502 B)** across 4 TUs (`rebrew test`: 21/21), **100%** toolchain fingerprinted | 🔄 **Active (21 EXACT)** |
+| [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | **124 matched (123 EXACT + 1 RELOC, 6,098 B, 17 TUs)**: **48/5,209 (0.92%)** first-party `FUNCTION` + **76/11,101 (0.68%)** `LIBRARY` | 🔄 **Active (124 matched)** |
 
 ## Stack Architecture & Reconstruction Progress
 
@@ -27,7 +27,7 @@ flowchart TB
 
     subgraph L3["Layer 3: Userspace Rootfs (p6 ext4, 1.28 GiB) & Data (p7 ext4, 6.07 GiB)"]
         rootfs["p6: Stock Open-Source Rootfs (BusyBox/glibc/Klipper v0.11/Qt4/Py3.7) — 15%"]:::wip
-        fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI, 23,751 funcs) — 0.09% (21 EXACT, Toolchain 100%)"]:::wip
+        fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI) — 0.92% First-Party (48 EXACT) + 76 LIBRARY (124 total, 6,098 B)"]:::wip
         udisk["p7: UDISK (/data/) + Whole-Disk Assembler & Backup GPT — 100%"]:::done
     end
 

@@ -1,0 +1,205 @@
+#include <stddef.h>
+
+#define N1 (3)
+#define N3 (40)
+
+#define MASKMAKER(__exp__) \
+    unsigned int x, y; \
+    int b = 0; \
+\
+    for (y = 0; y < width; y++) { \
+        for (x = 0; x < width; x++) { \
+            if (*s & 0x80) { \
+                *d = *s; \
+            } else { \
+                *d = *s ^ ((__exp__) == 0); \
+            } \
+            b += (int)(*d & 1); \
+            s++; d++; \
+        } \
+    } \
+    return b;
+
+// ADDRESS: FIRMWAREEXE 0x002d57c4
+int Mask_mask0(unsigned int width, const unsigned char *s, unsigned char *d)
+{
+    MASKMAKER((x + y) & 1)
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d5820
+int Mask_mask1(unsigned int width, const unsigned char *s, unsigned char *d)
+{
+    MASKMAKER(y & 1)
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d5868
+int Mask_mask2(unsigned int width, const unsigned char *s, unsigned char *d)
+{
+    MASKMAKER(x % 3)
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d58d0
+int Mask_mask3(unsigned int width, const unsigned char *s, unsigned char *d)
+{
+    MASKMAKER((x + y) % 3)
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d5938
+int Mask_mask4(unsigned int width, const unsigned char *s, unsigned char *d)
+{
+    MASKMAKER(((y / 2) + (x / 3)) & 1)
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d59a8
+int Mask_mask5(unsigned int width, const unsigned char *s, unsigned char *d)
+{
+    MASKMAKER(((x * y) & 1) + (x * y) % 3)
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d5a14
+int Mask_mask6(unsigned int width, const unsigned char *s, unsigned char *d)
+{
+    MASKMAKER((((x * y) & 1) + (x * y) % 3) & 1)
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d5a78
+int Mask_mask7(unsigned int width, const unsigned char *s, unsigned char *d)
+{
+    MASKMAKER((((x * y) % 3) + ((x + y) & 1)) & 1)
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d5b04
+int Mask_calcN1N3(int length, int *runLength)
+{
+    int i;
+    int demerit = 0;
+    int fact;
+
+    for (i = 0; i < length; i++) {
+        if (runLength[i] >= 5) {
+            demerit += N1 + (runLength[i] - 5);
+        }
+        if ((i & 1)) {
+            if (i >= 3 && i < length - 2 && (runLength[i] % 3) == 0) {
+                fact = runLength[i] / 3;
+                if (runLength[i - 2] == fact &&
+                    runLength[i - 1] == fact &&
+                    runLength[i + 1] == fact &&
+                    runLength[i + 2] == fact) {
+                    if (i == 3 || runLength[i - 3] >= 4 * fact) {
+                        demerit += N3;
+                    } else if (i + 4 >= length || runLength[i + 3] >= 4 * fact) {
+                        demerit += N3;
+                    }
+                }
+            }
+        }
+    }
+
+    return demerit;
+}
+
+#define N2 (3)
+#define QRSPEC_WIDTH_MAX 177
+
+static int Mask_calcN2(int width, unsigned char *frame)
+{
+    int x, y;
+    unsigned char *p;
+    unsigned char b22, w22;
+    int demerit = 0;
+
+    p = frame + width + 1;
+    for (y = 1; y < width; y++) {
+        for (x = 1; x < width; x++) {
+            b22 = p[0] & p[-1] & p[-width] & p[-width - 1];
+            w22 = p[0] | p[-1] | p[-width] | p[-width - 1];
+            if ((b22 | (w22 ^ 1)) & 1) {
+                demerit += N2;
+            }
+            p++;
+        }
+        p++;
+    }
+
+    return demerit;
+}
+
+static int Mask_calcRunLengthH(int width, unsigned char *frame, int *runLength)
+{
+    int head;
+    int i;
+    unsigned char prev;
+
+    if (frame[0] & 1) {
+        runLength[0] = -1;
+        head = 1;
+    } else {
+        head = 0;
+    }
+    runLength[head] = 1;
+    prev = frame[0];
+
+    for (i = 1; i < width; i++) {
+        if ((frame[i] ^ prev) & 1) {
+            head++;
+            runLength[head] = 1;
+            prev = frame[i];
+        } else {
+            runLength[head]++;
+        }
+    }
+
+    return head + 1;
+}
+
+static int Mask_calcRunLengthV(int width, unsigned char *frame, int *runLength)
+{
+    int head;
+    int i;
+    unsigned char prev;
+
+    if (frame[0] & 1) {
+        runLength[0] = -1;
+        head = 1;
+    } else {
+        head = 0;
+    }
+    runLength[head] = 1;
+    prev = frame[0];
+
+    for (i = 1; i < width; i++) {
+        if ((frame[i * width] ^ prev) & 1) {
+            head++;
+            runLength[head] = 1;
+            prev = frame[i * width];
+        } else {
+            runLength[head]++;
+        }
+    }
+
+    return head + 1;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d5b8c
+int Mask_evaluateSymbol(int width, unsigned char *frame)
+{
+    int x, y;
+    int demerit = 0;
+    int runLength[QRSPEC_WIDTH_MAX + 1];
+    int length;
+
+    demerit += Mask_calcN2(width, frame);
+
+    for (y = 0; y < width; y++) {
+        length = Mask_calcRunLengthH(width, frame + y * width, runLength);
+        demerit += Mask_calcN1N3(length, runLength);
+    }
+
+    for (x = 0; x < width; x++) {
+        length = Mask_calcRunLengthV(width, frame + x, runLength);
+        demerit += Mask_calcN1N3(length, runLength);
+    }
+
+    return demerit;
+}

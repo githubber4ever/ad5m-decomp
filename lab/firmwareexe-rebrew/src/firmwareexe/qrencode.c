@@ -19,6 +19,96 @@ typedef enum {
     QR_MODE_FNC1SECOND,
 } QRencodeMode;
 
+typedef enum {
+    QR_ECLEVEL_L = 0,
+    QR_ECLEVEL_M,
+    QR_ECLEVEL_Q,
+    QR_ECLEVEL_H
+} QRecLevel;
+
+typedef struct _QRinput {
+    int version;
+    QRecLevel level;
+    void *head;
+    void *tail;
+    int mqr;
+    int fnc1;
+    unsigned char appid;
+} QRinput;
+
+typedef struct _QRinput_Struct {
+    int size;
+    int parity;
+    void *head;
+    void *tail;
+} QRinput_Struct;
+
+typedef struct {
+    int width;
+    unsigned char *frame;
+    int x, y;
+    int dir;
+    int bit;
+    int mqr;
+} FrameFiller;
+
+// ADDRESS: FIRMWAREEXE 0x002d30cc
+unsigned char *FrameFiller_next(FrameFiller *filler)
+{
+    unsigned char *p;
+    int x, y, w;
+
+    if (filler->bit == -1) {
+        filler->bit = 0;
+        return filler->frame + filler->y * filler->width + filler->x;
+    }
+
+    x = filler->x;
+    y = filler->y;
+    p = filler->frame;
+    w = filler->width;
+
+    if (filler->bit == 0) {
+        x--;
+        filler->bit++;
+    } else {
+        x++;
+        y += filler->dir;
+        filler->bit--;
+    }
+
+    if (filler->dir < 0) {
+        if (y < 0) {
+            y = 0;
+            x -= 2;
+            filler->dir = 1;
+            if (!filler->mqr && x == 6) {
+                x--;
+                y = 9;
+            }
+        }
+    } else {
+        if (y == w) {
+            y = w - 1;
+            x -= 2;
+            filler->dir = -1;
+            if (!filler->mqr && x == 6) {
+                x--;
+                y -= 8;
+            }
+        }
+    }
+    if (x < 0 || y < 0) return NULL;
+
+    filler->x = x;
+    filler->y = y;
+
+    if (p[y * w + x] & 0x80) {
+        return FrameFiller_next(filler);
+    }
+    return &p[y * w + x];
+}
+
 // ADDRESS: FIRMWAREEXE 0x002d3834
 int QRcode_List_size(QRcode_List *qrlist)
 {
@@ -47,10 +137,28 @@ void QRcode_APIVersion(int *major_version, int *minor_version, int *micro_versio
     }
 }
 
+// ADDRESS: FIRMWAREEXE 0x002d39e8
+void QRcode_clearCache(void)
+{
+    return;
+}
+
 // ADDRESS: FIRMWAREEXE 0x002d3b28
 int QRinput_isSplittableMode(QRencodeMode mode)
 {
     return (mode >= QR_MODE_NUM && mode <= QR_MODE_KANJI);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d3bb4
+int QRinput_getVersion(QRinput *input)
+{
+    return input->version;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d3bd8
+QRecLevel QRinput_getErrorCorrectionLevel(QRinput *input)
+{
+    return input->level;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3cf4
@@ -100,4 +208,10 @@ int QRinput_estimateBitsMode8(int size)
 int QRinput_estimateBitsModeKanji(int size)
 {
     return (size / 2) * 13;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d4634
+void QRinput_Struct_setParity(QRinput_Struct *s, unsigned char parity)
+{
+    s->parity = (int)parity;
 }
