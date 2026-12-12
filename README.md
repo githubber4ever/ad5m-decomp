@@ -9,7 +9,7 @@ Clean-room decompilation, reverse engineering, and byte-identical from-source re
 | Project | Target | Toolchain | Reconstruction Metrics | Status |
 |---|---|---|---|---|
 | [`lab/dsp-rebrew/`](lab/dsp-rebrew/README.md) | `dsp0.elf` (261,240 B) + `dsp0.part` (1 MiB) | Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`) | **261,240/261,240 B (100%)**, 31/31 sections, 58/58 kernel C funcs, 12/12 checks | ✅ **100% byte-identical** |
-| [`lab/optee-rebrew/`](lab/optee-rebrew/README.md) | `optee.bin` (300,248 B) + `standby.bin` (8,400 B) | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM) | **99.93% whole-file (224 diffs)**, **1,229/1,229 (100%)** `.ARM.exidx`, **5/7 sections + `ldelf`/`libutils`/`scattered_arrays` 100%**, `.text` 99.91% (`170 B`), `.rodata` 99.93% (`54 B`) | 🔄 **99.93% byte-exact** |
+| [`lab/optee-rebrew/`](lab/optee-rebrew/README.md) | `optee.bin` (300,248 B) + `standby.bin` (8,400 B) | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM) | **99.94% whole-file (181 diffs across 3 funcs)**, **1,229/1,229 (100%)** `.ARM.exidx`, **5/7 sections + `ldelf`/`libutils`/`scattered_arrays` 100%**, `.text` 99.93% (`127 B`), `.rodata` 99.93% (`54 B`) | 🔄 **99.94% byte-exact** |
 | [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | **1,061 matched (371 EXACT + 690 RELOC, 33,060 B, 42 TUs)**: **680/5,209 (13.05%)** first-party `FUNCTION` + **381/11,101 (3.43%)** `LIBRARY` | 🔄 **Active (1,061 matched)** |
 
 ## Stack Architecture & Reconstruction Progress
@@ -42,8 +42,8 @@ flowchart TB
     subgraph L1["Layer 1: Secure World & Bootloader (TOC1 @ LBA 24,576 & 32,800)"]
         uboot["Primary U-Boot 2023 & Backup U-Boot 2025 + 4 DTBs — 100%"]:::done
         standby["OP-TEE SRAM Standby (standby.bin + 16-KiB wrapper) — 100%"]:::done
-        optee["OP-TEE Carrier (optee.bin, 300,248 B) — 99.93% Byte-Exact (224 diffs, 1229/1229 exidx)"]:::wip
-        toc1["TOC1 Packages (sunxi-package*.bin, 1.34 MiB x2) — 99.98% (228 diffs)"]:::wip
+        optee["OP-TEE Carrier (optee.bin, 300,248 B) — 99.94% Byte-Exact (181 diffs, 3 funcs)"]:::wip
+        toc1["TOC1 Packages (sunxi-package*.bin, 1.34 MiB x2) — 99.99% (185 diffs)"]:::wip
     end
 
     subgraph L0["Layer 0: eMMC Reserved Prefix & SPL (LBA 0..73,727, 36 MiB)"]

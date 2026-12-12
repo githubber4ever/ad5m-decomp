@@ -1,0 +1,18 @@
+--- a/core/arch/arm/plat-sun8iw20p1/main.c
++++ b/core/arch/arm/plat-sun8iw20p1/main.c
+@@ -135,7 +135,7 @@
+ extern int __m2_pad_37;
+ static int try_uart_port(void)
+ {
+-    int i;
++    unsigned int i;
+     uint32_t enabled_ports = io_read32(0x0200190c);
+     for (i = 0; i < 6; ++i)
+         if ((1 << i) & enabled_ports)
+--- a/core/drivers/smc_asm.S
++++ b/core/drivers/smc_asm.S
+@@ -189,3 +189,4 @@
+ .section .rodata.generate_smc_mem_map,"a",%progbits
+ .Lgenerator_text: .asciz "generate_smc_mem_map"
+ .section .note.GNU-stack,"",%progbits
++.section .rodata.sunxi_smc_align,"a",%progbits
