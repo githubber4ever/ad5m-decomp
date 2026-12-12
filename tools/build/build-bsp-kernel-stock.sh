@@ -13,6 +13,16 @@ wifi_reference=$(realpath "$4")
 out=$(realpath -m "${5:-${OUT:-$repo/build/bsp-kernel-rebuild-stock}}")
 die() { echo "build-bsp-kernel-stock: $*" >&2; exit 1; }
 [[ ! -e "$out" ]] || die "Output directory must be new: $out"
+build_id_mode="${KERNEL_BUILD_ID_MODE:-link}"
+kernel_build_id="${KERNEL_BUILD_ID:-07002ca89d308edcf17b1bdca56d38bc46972263}"
+case "$build_id_mode" in
+    link|natural|patch) ;;
+    *) die "KERNEL_BUILD_ID_MODE must be one of: link, natural, patch (got: $build_id_mode)" ;;
+esac
+if [[ "$build_id_mode" == "link" ]]; then
+    [[ "$kernel_build_id" =~ ^[0-9a-fA-F]{40}$ ]] || die "KERNEL_BUILD_ID must be 40 hex characters (got: $kernel_build_id)"
+    kernel_build_id="${kernel_build_id,,}"
+fi
 [[ -n "${STOCK_UIMAGE:-}" ]] || die 'STOCK_UIMAGE must name the original uImage reference'
 stock_uimage=$(realpath "$STOCK_UIMAGE")
 python3 - "$stock_uimage" <<'PYUREF'
@@ -24,20 +34,29 @@ if hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != '13c17296c9ed34
 PYUREF
 command -v bwrap >/dev/null || die 'bubblewrap is required for the original virtual build paths'
 python3 -c 'import elftools' || die 'pyelftools is required for module verification'
-cross="$repo/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"
+cross="${CROSS_COMPILE:-$repo/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-}"
 [[ -x "${cross}gcc" ]] || die 'install the pinned Linaro 5.3.1 toolchain first'
+pins_lock="${PINS_LOCK:-$repo/pins.lock}"
+tina_bsp_kernel="${TINA_BSP_KERNEL:-$repo/vendor/kernels/tina-bsp-kernel}"
+stock_src=/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/kernel/linux-5.4
+stock_out="${STOCK_OUT_DIR:-/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/out/kernel/build}"
+wifi_src=/home/linux/work/hard_t113/T113-Linux-Auto-v1.1/kernel/linux-5.4
+wifi_out=/home/linux/work/hard_t113/T113-Linux-Auto-v1.1/out/kernel/build
+# shortcut: use the vendor SDK toolchain layout until factory build metadata establishes its exact path.
+stock_toolchain="${STOCK_TOOLCHAIN_DIR:-/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/out/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi}"
 patchdir="$repo/vendor/kernels/stock-patches"
 mkdir -p "$(dirname "$out")"
-python3 - "$repo" "$kernel_archive" "$wifi_archive" "$reference" "$wifi_reference" "$out" <<'PY'
+python3 - "$pins_lock" "$tina_bsp_kernel" "$kernel_archive" "$wifi_archive" "$reference" "$wifi_reference" "$out" "$build_id_mode" "$stock_out" "$stock_toolchain" <<'PY'
 import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tarfile
-repo, kernel, wifi, reference, wifi_reference, out = map(Path, sys.argv[1:])
+pins_lock, tina_bsp, kernel, wifi, reference, wifi_reference, out = map(Path, sys.argv[1:8])
+build_id_mode, stock_out, stock_toolchain = sys.argv[8:11]
 pins = {}
-for line in (repo / 'pins.lock').read_text().splitlines():
+for line in pins_lock.read_text().splitlines():
     if line.strip() and not line.lstrip().startswith('#'):
         fields = line.split()
         if fields[0] in ('stock-kernel', 'stock-rtl8821cu', 'tina-bsp-kernel'):
@@ -76,7 +95,7 @@ backports = ['drivers/net/can/sunxi_can.c',
              'drivers/pwm/pwm-sunxi-group.h']
 backport_hashes = {}
 for name in backports:
-    data = subprocess.check_output(['git', '-C', str(repo / 'vendor/kernels/tina-bsp-kernel'),
+    data = subprocess.check_output(['git', '-C', str(tina_bsp),
                                     'show', pins['tina-bsp-kernel']['sha'] + ':' + name])
     (src / name).write_bytes(data)
     backport_hashes[name] = hashlib.sha256(data).hexdigest()
@@ -84,9 +103,11 @@ for name in backports:
     'source_pins': pins, 'source_backports': backport_hashes,
     'kernel_reference_sha256': digest(reference),
     'wifi_reference_sha256': digest(wifi_reference),
+    'kernel_build_id_mode': build_id_mode,
     'target_objects_imported': False,
     'inferred_module_preprocessing': {'CONFIG_TCP_MD5SIG': 'y'},
-    'inferred_toolchain_directory': '/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/out/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi',
+    'inferred_output_directory': stock_out,
+    'inferred_toolchain_directory': stock_toolchain,
 }, indent=2) + '\n')
 PY
 src="$out/source-tree"
@@ -109,12 +130,6 @@ sha256sum "$patchdir/rtl8821cu.patch" "${patches[@]}" > "$out/source-patches.sha
 printf '51\n' > "$obj/.version"
 gzip -dc "$repo/docs/board-notes/stock-kernel-config-5.4.61.txt.gz" > "$obj/.config"
 cp "$obj/.config" "$obj/.config.captured"
-stock_src=/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/kernel/linux-5.4
-stock_out=/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/out/kernel/build
-wifi_src=/home/linux/work/hard_t113/T113-Linux-Auto-v1.1/kernel/linux-5.4
-wifi_out=/home/linux/work/hard_t113/T113-Linux-Auto-v1.1/out/kernel/build
-# shortcut: use the vendor SDK toolchain layout until factory build metadata establishes its exact path.
-stock_toolchain=/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/out/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi
 # The source, output and compiler paths exist only inside this private namespace.
 namespace=(bwrap --ro-bind / / --dev /dev --proc /proc --bind /tmp /tmp
            --tmpfs /home --ro-bind "$HOME" "$HOME"
@@ -129,6 +144,23 @@ export KBUILD_BUILD_TIMESTAMP='Wed Aug 23 15:33:33 CST 2023'
 export KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=linux-virtual-machine KBUILD_BUILD_VERSION=52
 cross="$stock_toolchain/bin/arm-linux-gnueabi-"
 common=(HOSTCXX=/bin/false ARCH=arm "CROSS_COMPILE=$cross")
+if [[ "$build_id_mode" == "link" ]]; then
+    # Override GNU ld's default --build-id (SHA-1) directly in the extracted top-level Makefile
+    # so arch/arm/Makefile (--no-undefined -X --pic-veneer) and arch/arm/boot/compressed/Makefile
+    # (zImage decompressor link) keep their own LDFLAGS_vmlinux untouched.
+    python3 - "$src/Makefile" "$kernel_build_id" <<'PYMK'
+from pathlib import Path
+import sys
+makefile = Path(sys.argv[1])
+bid = sys.argv[2]
+text = makefile.read_text()
+old = 'LDFLAGS_vmlinux += --build-id\n'
+new = f'LDFLAGS_vmlinux += --build-id=0x{bid}\n'
+if text.count(old) != 1:
+    raise SystemExit('unexpected LDFLAGS_vmlinux += --build-id stanza in kernel Makefile')
+makefile.write_text(text.replace(old, new, 1))
+PYMK
+fi
 "${namespace[@]}" make -C "$stock_src" "O=$stock_out" "${common[@]}" olddefconfig > "$out/configure.log" 2>&1
 cmp -s "$obj/.config.captured" "$obj/.config" || die "configuration differs from stock; inspect $obj/.config"
 if ! "${namespace[@]}" make -C "$stock_src" "O=$stock_out" "${common[@]}" -j"${BUILD_JOBS:-8}" Image > "$out/kernel.log" 2>&1; then
@@ -139,14 +171,35 @@ cp "$obj/arch/arm/boot/Image" "$out/artifacts/Image.source"
 cp "$obj/vmlinux" "$obj/System.map" "$out/artifacts/"
 cp "$obj/.config" "$out/artifacts/kernel.config"
 python3 "$repo/tools/build/compare-stock-kernel.py" "$reference" "$out/artifacts/Image.source" "$out/kernel-source-comparison.json"
-# Preserve the natural compiler output; the user authorized only this metadata patch.
-python3 "$repo/tools/build/patch-stock-kernel-build-id.py" "$out/artifacts/Image.source" "$out/artifacts/Image" > "$out/kernel-build-id-patch.json"
-cp "$out/artifacts/Image" "$obj/arch/arm/boot/Image"
+if [[ "$build_id_mode" == "patch" ]]; then
+    # Legacy post-build metadata patch mode: preserve natural compiler/linker output.
+    python3 "$repo/tools/build/patch-stock-kernel-build-id.py" "$out/artifacts/Image.source" "$out/artifacts/Image" > "$out/kernel-build-id-patch.json"
+    cp "$out/artifacts/Image" "$obj/arch/arm/boot/Image"
+else
+    cp "$out/artifacts/Image.source" "$out/artifacts/Image"
+    python3 - "$build_id_mode" "$kernel_build_id" "$out/artifacts/Image" "$out/kernel-build-id-patch.json" <<'PYMETA'
+import hashlib, json, sys
+from pathlib import Path
+mode, bid, img_path, out_path = sys.argv[1:5]
+data = Path(img_path).read_bytes()
+op = ('link-time GNU build-ID (--build-id=0x...)' if mode == 'link'
+      else 'natural GNU ld SHA-1 build-ID (--build-id)')
+out_path = Path(out_path)
+out_path.write_text(json.dumps({
+    'operation': op,
+    'mode': mode,
+    'requested_build_id': bid if mode == 'link' else None,
+    'post_build_patched_bytes': 0,
+    'output_sha256': hashlib.sha256(data).hexdigest(),
+    'output_bytes': len(data),
+}, indent=2) + '\n')
+PYMETA
+fi
 if ! "${namespace[@]}" make -C "$stock_src" "O=$stock_out" "${common[@]}" -j"${BUILD_JOBS:-8}" zImage > "$out/wrappers.log" 2>&1; then
     tail -40 "$out/wrappers.log" >&2
     exit 1
 fi
-cmp -s "$out/artifacts/Image" "$obj/arch/arm/boot/Image" || die 'zImage build regenerated the patched delivery Image'
+cmp -s "$out/artifacts/Image" "$obj/arch/arm/boot/Image" || die 'zImage build regenerated the delivery Image'
 cp "$obj/arch/arm/boot/zImage" "$out/artifacts/zImage"
 cp "$obj/arch/arm/boot/compressed/vmlinux" "$out/artifacts/decompressor-vmlinux"
 # The legacy header is non-executable metadata; its original timestamp is fixed here.
@@ -155,7 +208,11 @@ cp "$obj/arch/arm/boot/compressed/vmlinux" "$out/artifacts/decompressor-vmlinux"
     sha256sum "$repo/tools/build/stock-kernel-wrappers.py" "$repo/tools/build/patch-stock-kernel-build-id.py"
 } > "$out/wrapper-tools.txt"
 python3 "$repo/tools/build/stock-kernel-wrappers.py" pack "$out/artifacts/zImage" "$out/artifacts/uImage"
-python3 "$repo/tools/build/stock-kernel-wrappers.py" compare "$stock_uimage" "$out/artifacts/uImage" "$out/wrapper-comparison.json"
+if [[ "$build_id_mode" == "natural" ]]; then
+    python3 "$repo/tools/build/stock-kernel-wrappers.py" compare "$stock_uimage" "$out/artifacts/uImage" "$out/wrapper-comparison.json" || true
+else
+    python3 "$repo/tools/build/stock-kernel-wrappers.py" compare "$stock_uimage" "$out/artifacts/uImage" "$out/wrapper-comparison.json"
+fi
 # The earlier Wi-Fi build has a distinct, inferred header-declaration profile.
 cp "$obj/.config.captured" "$obj/.config.module-expected"
 "$src/scripts/config" --file "$obj/.config.module-expected" --enable TCP_MD5SIG
@@ -174,19 +231,22 @@ cp "$obj/.config" "$out/artifacts/module.config"
 cp "$obj/drivers/staging/rtl8821cu/8821cu.ko" "$out/artifacts/8821cu.ko"
 python3 "$repo/tools/build/compare-stock-module.py" "$wifi_reference" "$out/artifacts/8821cu.ko" "$out/wifi-comparison.json"
 python3 "$repo/tools/build/compare-stock-kernel.py" "$reference" "$out/artifacts/Image" "$out/comparison.json"
-python3 - "$out" <<'PYREPORT'
+python3 - "$out" "$build_id_mode" <<'PYREPORT'
 import json
 from pathlib import Path
 import sys
 out = Path(sys.argv[1])
+mode = sys.argv[2]
 kernel = json.loads((out / 'comparison.json').read_text())
 wifi = json.loads((out / 'wifi-comparison.json').read_text())
 source = json.loads((out / 'kernel-source-comparison.json').read_text())
 patch = json.loads((out / 'kernel-build-id-patch.json').read_text())
 wrappers = json.loads((out / 'wrapper-comparison.json').read_text())
-print(json.dumps({'kernel_payload_equal': kernel['payload_equal'],
+print(json.dumps({'kernel_build_id_mode': mode,
+                  'kernel_payload_equal': kernel['payload_equal'],
                   'kernel_full_file_equal': kernel['full_file_equal'],
-                  'natural_kernel_full_file_equal': source['full_file_equal'],
+                  'source_kernel_full_file_equal': source['full_file_equal'],
+                  'natural_kernel_full_file_equal': source['full_file_equal'] if mode != 'link' else None,
                   'metadata_patch': patch,
                   'wrappers_full_file_equal': wrappers['full_file_equal'],
                   'wifi_static_equivalent': wifi['runtime_equivalent'],

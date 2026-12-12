@@ -83,9 +83,9 @@ flowchart TB
 
 | Component | Target Size | Toolchain | Status | Notes / Proof |
 |---|---:|---|:---:|---|
-| BSP Linux 5.4.61 (`Image` / `zImage` / `uImage`) | 5,195,072 B | Linaro GCC 5.3.1 (`arm-linux-gnueabi`) + `mkimage` + host `gzip` | ✅ | 100% byte-identical (`13c17296…`) with authorized 20-B build-ID patch ([`build-bsp-kernel-stock.sh`](../../tools/build/build-bsp-kernel-stock.sh)) |
-| Out-of-tree Wi-Fi driver (`rtl8821cu.ko`) | 2,441,368 B | Linaro GCC 5.3.1 (`arm-linux-gnueabi`) | ✅ | 100% byte-identical (`7c0a0367…`) |
-| Natural unpatched `vmlinux` ELF provenance (G08) | — | Linaro GCC 5.3.1 (`arm-linux-gnueabi`) | ❌ | Accepted residual (delivery `uImage` matches stock) |
+| BSP Linux 5.4.61 (`Image` / `zImage` / `uImage`) | 5,195,072 B | Linaro GCC 5.3.1 (`arm-linux-gnueabi`) + GNU `ld 2.25` (`--build-id=0x…`) + `mkimage` + host `gzip` | ✅ | **100% byte-identical** (`Image` `902f44fe…`, `zImage` `dd7fbcca…`, `uImage` `13c17296…`, 0 diffs) via link-time `--build-id=0x07002ca8…` with **zero post-build patching** ([`build-bsp-kernel-stock.sh`](../../tools/build/build-bsp-kernel-stock.sh)) |
+| Out-of-tree Wi-Fi driver (`rtl8821cu.ko`) | 2,441,368 B | Linaro GCC 5.3.1 (`arm-linux-gnueabi`) | ✅ | 100% byte-identical (`7c0a0367…`, natural build ID) |
+| Natural unpatched `vmlinux` SHA-1 provenance (G08) | 20 B (`NT_GNU_BUILD_ID`) | GNU `ld 2.25` SHA-1 over 138.8 MB (128.2 MB stripped DWARF) | ❌ | All 10.6 MB loaded bytes are **0 diffs**; natural SHA-1 requires original NDA-gated `T113-Linux-Auto-v1.1` DWARF/source tree ([`stock-kernel-build-id-provenance.md`](../reverse-engineering/stock-kernel-build-id-provenance.md)) |
 
 ---
 
