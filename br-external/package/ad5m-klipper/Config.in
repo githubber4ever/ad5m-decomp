@@ -1,0 +1,15 @@
+config BR2_PACKAGE_AD5M_KLIPPER
+	bool "ad5m-klipper"
+	select BR2_PACKAGE_PYTHON3
+	select BR2_PACKAGE_PYTHON_CFFI
+	select BR2_PACKAGE_PYTHON_SERIAL
+	select BR2_PACKAGE_PYTHON_GREENLET
+	select BR2_PACKAGE_PYTHON_JINJA2
+	select BR2_PACKAGE_PYTHON_MARKUPSAFE
+	help
+	  Upstream Klipper v0.11.0 (pinned commit e02b725602067a2cd098a62be9a4bb10fc74a9bd)
+	  host daemon (klippy) with cross-compiled c_helper.so for the FlashForge
+	  Adventurer 5M / 5M Pro stock-ABI (arm-linux-gnueabi) p6 rootfs.
+
+	  Pinned to v0.11.0 to match the native N32G455 mainboard (/dev/ttyS5) and
+	  toolhead eboard (/dev/ttyS1) MCU protocol without requiring an MCU reflash.

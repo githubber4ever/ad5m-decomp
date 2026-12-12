@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "model_id": "ad5m",
+  "model": "Adventurer5M",
+  "display_name": "Adventurer 5M",
+  "ota_prefix": "Adventurer5M",
+  "printer_cfg": "printer.cfg",
+  "base_cfg": "printer.base.cfg",
+  "kinematics": "corexy",
+  "build_volume_mm": {
+    "x": 220,
+    "y": 220,
+    "z": 220
+  },
+  "mcu": {
+    "mainboard": {
+      "serial": "/dev/ttyS5",
+      "baud": 230400,
+      "chip": "N32G455"
+    },
+    "eboard": {
+      "serial": "/dev/ttyS1",
+      "baud": 230400,
+      "chip": "N32G455"
+    },
+    "klipper_protocol": "v0.11.0"
+  },
+  "features": {
+    "enclosure": false,
+    "chamber_fan": false,
+    "internal_circulation_fan": false,
+    "external_exhaust_fan": false,
+    "air_filtration": false,
+    "tvoc_sensor": false,
+    "chamber_led": true,
+    "adxl345": true,
+    "loadcell_probe": true,
+    "filament_runout_sensor": true
+  },
+  "telemetry": {
+    "enabled": false,
+    "cloud_endpoints": []
+  }
+}

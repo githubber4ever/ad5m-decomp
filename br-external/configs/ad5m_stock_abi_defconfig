@@ -49,6 +49,9 @@ BR2_PACKAGE_CA_CERTIFICATES=y
 # Phase 1 clean-room AD5M helper replacements
 BR2_PACKAGE_AD5M_TOOLS=y
 
+# Phase 3 pinned Klipper v0.11.0 host for stock-ABI rootfs
+BR2_PACKAGE_AD5M_KLIPPER=y
+
 # Filesystem output (ext4 p6 image is assembled deterministically via build-stock-ext4-parts.py)
 BR2_TARGET_ROOTFS_TAR=y
 # BR2_TARGET_ROOTFS_EXT2 is not set

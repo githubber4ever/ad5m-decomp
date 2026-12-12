@@ -1,3 +1,4 @@
 menu "AD5M Stock OS packages"
 	source "$BR2_EXTERNAL_AD5M_STOCK_PATH/package/ad5m-tools/Config.in"
+	source "$BR2_EXTERNAL_AD5M_STOCK_PATH/package/ad5m-klipper/Config.in"
 endmenu
