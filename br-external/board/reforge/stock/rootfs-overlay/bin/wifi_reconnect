@@ -1,0 +1,20 @@
+#!/bin/sh
+# /bin/wifi_reconnect — wpa_cli action script invoked as:
+#   wpa_cli -a /bin/wifi_reconnect -i wlan0
+# Maintains /var/run/wifi_connected marker file on association state changes.
+
+IFNAME="$1"
+CMD="$2"
+MARKER="/var/run/wifi_connected"
+
+case "$CMD" in
+    CONNECTED)
+        mkdir -p /var/run
+        touch "$MARKER"
+        echo "${IFNAME:-wlan0}: connection established"
+        ;;
+    DISCONNECTED)
+        rm -f "$MARKER"
+        echo "${IFNAME:-wlan0}: connection lost"
+        ;;
+esac

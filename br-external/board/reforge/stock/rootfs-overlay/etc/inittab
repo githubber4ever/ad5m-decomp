@@ -1,0 +1,23 @@
+# /etc/inittab for BusyBox init on FlashForge AD5M / 5M Pro (Allwinner T113-S3)
+
+# Startup the system
+::sysinit:/bin/mount -t proc proc /proc
+::sysinit:/bin/mount -o remount,rw /
+::sysinit:/bin/mkdir -p /dev/pts /dev/shm /run /tmp /data /mnt
+::sysinit:/bin/mount -a
+::sysinit:/bin/hostname -F /etc/hostname
+null::sysinit:/bin/sh -c '[ -x /etc/preinit ] && /etc/preinit || true'
+
+# Run init scripts and board bring-up
+::sysinit:/etc/init.d/rcS
+
+# Serial console on UART3 (matches U-Boot console=ttyS3,115200)
+ttyS3::respawn:/sbin/getty -L ttyS3 115200 vt100
+
+# Stuff to do for the 3-finger salute
+::ctrlaltdel:/sbin/reboot
+
+# Stuff to do before rebooting
+::shutdown:/etc/init.d/rcK
+::shutdown:/sbin/swapoff -a
+::shutdown:/bin/umount -a -r

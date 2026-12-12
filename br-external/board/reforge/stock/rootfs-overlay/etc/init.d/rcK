@@ -1,0 +1,20 @@
+#!/bin/sh
+# /etc/init.d/rcK — Stop all init scripts in /etc/init.d in reverse numerical order.
+
+for i in $(ls -r /etc/init.d/S??* 2>/dev/null); do
+    [ ! -f "$i" ] && continue
+    case "$i" in
+        *.sh)
+            (
+                trap - INT QUIT TSTP
+                set stop
+                . "$i"
+            )
+            ;;
+        *)
+            if [ -x "$i" ]; then
+                "$i" stop
+            fi
+            ;;
+    esac
+done

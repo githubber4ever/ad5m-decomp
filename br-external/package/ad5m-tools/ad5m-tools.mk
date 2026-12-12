@@ -5,7 +5,7 @@
 ################################################################################
 
 AD5M_TOOLS_VERSION = 1.0.0
-AD5M_TOOLS_SITE = $(BR2_EXTERNAL_REFORGE_PATH)/package/ad5m-tools/src
+AD5M_TOOLS_SITE = $(BR2_EXTERNAL_AD5M_STOCK_PATH)/package/ad5m-tools/src
 AD5M_TOOLS_SITE_METHOD = local
 AD5M_TOOLS_LICENSE = MIT
 AD5M_TOOLS_LICENSE_FILES = LICENSE

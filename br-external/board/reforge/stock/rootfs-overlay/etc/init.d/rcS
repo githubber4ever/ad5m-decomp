@@ -1,0 +1,56 @@
+#!/bin/sh
+# /etc/init.d/rcS — System startup script for AD5M / 5M Pro open stock-ABI rootfs.
+# Clean replacement for stock Tina rcS: preserves MAC provisioning, S??* init
+# ordering, tinyalsa audio routing, OpenSSL SONAME symlinks, and /opt/auto_run.sh
+# while omitting unused vendor daemons and cloud telemetry.
+
+# 1. Assign per-unit Ethernet MAC address from /etc/MAC if provisioned.
+if [ -r /etc/MAC ]; then
+    MAC="$(tr -d ' \t\r\n' < /etc/MAC)"
+    if [ -n "$MAC" ] && command -v ifconfig >/dev/null 2>&1; then
+        ifconfig eth0 down 2>/dev/null || true
+        ifconfig eth0 hw ether "$MAC" 2>/dev/null || true
+        ifconfig eth0 up 2>/dev/null || true
+    fi
+fi
+
+# 2. Start all init scripts in /etc/init.d executing them in numerical order.
+for i in /etc/init.d/S??*; do
+    [ ! -f "$i" ] && continue
+    case "$i" in
+        *.sh)
+            (
+                trap - INT QUIT TSTP
+                set start
+                . "$i"
+            )
+            ;;
+        *)
+            if [ -x "$i" ]; then
+                "$i" start
+            fi
+            ;;
+    esac
+done
+
+# 3. Configure T113-S3 audio codec routing via tinyalsa tinymix.
+if command -v tinymix >/dev/null 2>&1; then
+    tinymix set "ADC3" 1 >/dev/null 2>&1 || true
+    tinymix set "HpSpeaker Switch" 1 >/dev/null 2>&1 || true
+    tinymix set "Headphone Switch" 1 >/dev/null 2>&1 || true
+fi
+
+# 4. Ensure OpenSSL 1.0.0 compatibility symlinks point to OpenSSL 1.1 when present.
+if [ -d /usr/lib ]; then
+    if [ -e /usr/lib/libcrypto.so.1.1 ] && [ ! -e /usr/lib/libcrypto.so.1.0.0 ]; then
+        ln -sf /usr/lib/libcrypto.so.1.1 /usr/lib/libcrypto.so.1.0.0
+    fi
+    if [ -e /usr/lib/libssl.so.1.1 ] && [ ! -e /usr/lib/libssl.so.1.0.0 ]; then
+        ln -sf /usr/lib/libssl.so.1.1 /usr/lib/libssl.so.1.0.0
+    fi
+fi
+
+# 5. Launch printer runtime, USB recovery hook, and supervisor in background.
+if [ -x /opt/auto_run.sh ]; then
+    /opt/auto_run.sh &
+fi
