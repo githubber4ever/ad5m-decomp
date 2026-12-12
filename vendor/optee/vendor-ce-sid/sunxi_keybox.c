@@ -78,6 +78,19 @@ int sunxi_keybox_data_decrypt(void *dst, struct sunxi_keybox_input *in)
 	return 0;
 }
 
+static int is_drm_key(const char *lower_name)
+{
+	return strcmp(lower_name, "widevine") == 0 ||
+	       strcmp(lower_name, "ec_key") == 0 ||
+	       strcmp(lower_name, "rsa_key") == 0 ||
+	       strcmp(lower_name, "ec_cert1") == 0 ||
+	       strcmp(lower_name, "ec_cert2") == 0 ||
+	       strcmp(lower_name, "ec_cert3") == 0 ||
+	       strcmp(lower_name, "rsa_cert1") == 0 ||
+	       strcmp(lower_name, "rsa_cert2") == 0 ||
+	       strcmp(lower_name, "rsa_cert3") == 0;
+}
+
 int sunxi_keybox_store(struct sunxi_keybox_input *in)
 {
 	char lower_name[KEYBOX_NAME_LEN];
@@ -139,16 +152,26 @@ int sunxi_keybox_store(struct sunxi_keybox_input *in)
 	if (!tmp_buf)
 		return -1;
 
-	if (__builtin_expect(
-	    strcmp(lower_name, "widevine") == 0 ||
-	    strcmp(lower_name, "ec_key") == 0 ||
-	    strcmp(lower_name, "rsa_key") == 0 ||
-	    strcmp(lower_name, "ec_cert1") == 0 ||
-	    strcmp(lower_name, "ec_cert2") == 0 ||
-	    strcmp(lower_name, "ec_cert3") == 0 ||
-	    strcmp(lower_name, "rsa_cert1") == 0 ||
-	    strcmp(lower_name, "rsa_cert2") == 0 ||
-	    strcmp(lower_name, "rsa_cert3") == 0, 1)) {
+	if (!is_drm_key(lower_name)) {
+		if (strcmp(lower_name, "hdcpkey") == 0 ||
+		    strcmp(lower_name, "verify-boot") == 0) {
+			memcpy(keybox_table[i].data, in->data, in->len);
+			keybox_table[i].valid = 1;
+		} else {
+			memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);
+			trace_printf(NULL, 0, TRACE_INFO, true,
+				     "Do secure storage decrypted !!\n");
+			if (sunxi_keybox_data_decrypt(tmp_buf, in) == 0) {
+				memcpy(keybox_table[i].data, tmp_buf, in->len);
+				keybox_table[i].valid = 1;
+			} else {
+				trace_printf(__func__, 268, TRACE_ERROR, true,
+					     "keybox decrytp fail\n");
+				free(tmp_buf);
+				return -1;
+			}
+		}
+	} else {
 		memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);
 		trace_printf(NULL, 0, TRACE_INFO, true,
 			     "Do secure storage decrypted !!\n");
@@ -176,24 +199,9 @@ int sunxi_keybox_store(struct sunxi_keybox_input *in)
 		} else {
 			memcpy(keybox_table[i].data, tmp_buf, in->len);
 		}
-	} else if (strcmp(lower_name, "hdcpkey") == 0 ||
-		   strcmp(lower_name, "verify-boot") == 0) {
-		memcpy(keybox_table[i].data, in->data, in->len);
-	} else {
-		memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);
-		trace_printf(NULL, 0, TRACE_INFO, true,
-			     "Do secure storage decrypted !!\n");
-		if (sunxi_keybox_data_decrypt(tmp_buf, in) == 0) {
-			memcpy(keybox_table[i].data, tmp_buf, in->len);
-		} else {
-			trace_printf(__func__, 268, TRACE_ERROR, true,
-				     "keybox decrytp fail\n");
-			free(tmp_buf);
-			return -1;
-		}
+		keybox_table[i].valid = 1;
 	}
 
-	keybox_table[i].valid = 1;
 	free(tmp_buf);
 	return 0;
 }

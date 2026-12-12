@@ -24,9 +24,9 @@
 #define CAN_SUBCMD_GPIO_CFG	0xffff0007U
 #define CAN_SUBCMD_GET_BASE	0xffff0008U
 
-static vaddr_t can_gpio_base;
 static vaddr_t can_ctrl_base[CAN_MAX_NUM];
 static vaddr_t can_ccu_base;
+static vaddr_t can_gpio_base;
 
 int can_check_chip_id(uint32_t chip_id)
 {

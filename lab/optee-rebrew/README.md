@@ -20,13 +20,13 @@ verification always tests the tracked upstream sources without duplicating code.
 
 | Metric | Value | Notes |
 |---|---|---|
-| **Whole-binary byte match (`optee.bin`)** | **289,767 / 300,248 B (96.51%)** | Exact 300,248 B (0-B delta), **10,481** differing bytes (down from 166,266) |
+| **Whole-binary byte match (`optee.bin`)** | **297,416 / 300,248 B (99.06%)** | Exact 300,248 B (0-B delta), **2,832** differing bytes (down from 166,266) |
 | **100% byte-identical sections** | **5 / 7 sections (0 diffs)** | `header` (16,384 B), `standby` (16,384 B), `.ARM.exidx` (9,832 B), `.ARM.extab` (2,216 B), `.data` (1,240 B) |
 | **`.ARM.exidx` functions matched** | **1,229 / 1,229 (100.00%)** | Both size-matched AND exact-VA matched (`0` differing bytes / 9,832 B) |
-| **`.text` byte match** | **177,852 / 180,224 B (98.68%)** | 2,372 differing bytes |
-| **`.rodata` byte match** | **65,859 / 73,968 B (89.04%)** | `ldelf` (20,480 B) & `ta_pub_key..libutils` (16,030 B) are **0 diffs** |
+| **`.text` byte match** | **178,387 / 180,224 B (98.98%)** | 1,837 differing bytes |
+| **`.rodata` byte match** | **72,973 / 73,968 B (98.65%)** | Only **995 B** left across 5 `.o` files; `ldelf` (20,480 B), `ta_pub_key..libutils` (16,030 B), & `scattered_arrays` (784 B) are **0 diffs** |
 | **Rebrew cataloged vendor functions** | **54 functions (7,268 B, 10 TUs)** | `rebrew test --all --no-promote`: **54 / 54 clean** |
-| **Dual-build determinism** | **Pass (`0` warnings under `WARNS=3`)** | Reference-free dual clean builds `cmp -s` exit 0 |
+| **Dual-build determinism** | **Pass (`0` warnings under `WARNS=3`)** | Reference-free dual clean builds `cmp -s` exit 0 (`ddf8bacc…`) |
 | **Toolchain** | **Linaro GCC 5.3.1 (`2016.05`)** | `arm-linux-gnueabi`, Thumb-2 carrier / ARM standby |
 
 ## Setup Instructions

@@ -1,0 +1,335 @@
+--- a/core/include/io.h
++++ b/core/include/io.h
+@@ -172,4 +172,35 @@
+ 	io_write8(addr, (io_read8(addr) & ~clear_mask) | set_mask);
+ }
+ 
++
++static inline void write8(uint8_t val, vaddr_t addr)
++{
++	*(volatile uint8_t *)addr = val;
++}
++
++static inline void write16(uint16_t val, vaddr_t addr)
++{
++	*(volatile uint16_t *)addr = val;
++}
++
++static inline void write32(uint32_t val, vaddr_t addr)
++{
++	*(volatile uint32_t *)addr = val;
++}
++
++static inline uint8_t read8(vaddr_t addr)
++{
++	return *(volatile uint8_t *)addr;
++}
++
++static inline uint16_t read16(vaddr_t addr)
++{
++	return *(volatile uint16_t *)addr;
++}
++
++static inline uint32_t read32(vaddr_t addr)
++{
++	return *(volatile uint32_t *)addr;
++}
++
+ #endif /*IO_H*/
+--- a/core/arch/arm/include/kernel/misc.h
++++ b/core/arch/arm/include/kernel/misc.h
+@@ -28,5 +28,6 @@
+ uint32_t read_mode_sp(int cpu_mode);
+ uint32_t read_mode_lr(int cpu_mode);
+ 
++uint32_t read_mode_cpsr(int cpu_mode);
+ #endif /*KERNEL_MISC_H*/
+ 
+--- a/core/arch/arm/include/kernel/generic_boot.h
++++ b/core/arch/arm/include/kernel/generic_boot.h
+@@ -53,4 +53,24 @@
+ /* Returns external DTB if present, otherwise NULL */
+ void *get_external_dt(void);
+ 
++extern int __gb_pad_0;
++extern int __gb_pad_1;
++extern int __gb_pad_2;
++extern int __gb_pad_3;
++extern int __gb_pad_4;
++extern int __gb_pad_5;
++extern int __gb_pad_6;
++extern int __gb_pad_7;
++extern int __gb_pad_8;
++extern int __gb_pad_9;
++extern int __gb_pad_10;
++extern int __gb_pad_11;
++extern int __gb_pad_12;
++extern int __gb_pad_13;
++extern int __gb_pad_14;
++extern int __gb_pad_15;
++extern int __gb_pad_16;
++extern int __gb_pad_17;
++extern int __gb_pad_18;
++extern int __gb_pad_19;
+ #endif /* KERNEL_GENERIC_BOOT_H */
+--- a/core/arch/arm/kernel/generic_boot.c
++++ b/core/arch/arm/kernel/generic_boot.c
+@@ -104,6 +104,8 @@
+ }
+ 
+ #if defined(CFG_WITH_ARM_TRUSTED_FW)
++extern int __gb1_0; extern int __gb1_1;
++#line 107
+ void init_sec_mon(unsigned long nsec_entry __maybe_unused)
+ {
+ 	assert(nsec_entry == PADDR_INVALID);
+@@ -1073,6 +1075,8 @@
+ TEE_Result plat_init(void);
+ #endif
+ 
++extern int __gb4_0; extern int __gb4_1; extern int __gb4_2; extern int __gb4_3; extern int __gb4_4; extern int __gb4_5; extern int __gb4_6; extern int __gb4_7; extern int __gb4_8; extern int __gb4_9; extern int __gb4_10; extern int __gb4_11; extern int __gb4_12; extern int __gb4_13; extern int __gb4_14; extern int __gb4_15; extern int __gb4_16; extern int __gb4_17; extern int __gb4_18; extern int __gb4_19; extern int __gb4_20; extern int __gb4_21; extern int __gb4_22; extern int __gb4_23; extern int __gb4_24; extern int __gb4_25; extern int __gb4_26; extern int __gb4_27; extern int __gb4_28; extern int __gb4_29; extern int __gb4_30; extern int __gb4_31; extern int __gb4_32; extern int __gb4_33; extern int __gb4_34; extern int __gb4_35; extern int __gb4_36; extern int __gb4_37; extern int __gb4_38; extern int __gb4_39; extern int __gb4_40; extern int __gb4_41; extern int __gb4_42; extern int __gb4_43; extern int __gb4_44;
++#line 1076
+ static void init_primary_helper(unsigned long pageable_part,
+ 				unsigned long nsec_entry, unsigned long fdt)
+ {
+@@ -1128,6 +1132,8 @@
+ /* What this function is using is needed each time another CPU is started */
+ KEEP_PAGER(generic_boot_get_handlers);
+ 
++extern int __gb5_0; extern int __gb5_1; extern int __gb5_2; extern int __gb5_3; extern int __gb5_4; extern int __gb5_5; extern int __gb5_6; extern int __gb5_7; extern int __gb5_8; extern int __gb5_9; extern int __gb5_10; extern int __gb5_11; extern int __gb5_12; extern int __gb5_13; extern int __gb5_14;
++#line 1131
+ static void init_secondary_helper(unsigned long nsec_entry)
+ {
+ 	/*
+@@ -1189,6 +1195,8 @@
+ void __weak standby_system_suspend_hook(void) {}
+ void __weak standby_resume_hook_tail(void) {}
+ 
++extern int __gb6_0; extern int __gb6_1; extern int __gb6_2; extern int __gb6_3; extern int __gb6_4; extern int __gb6_5; extern int __gb6_6; extern int __gb6_7; extern int __gb6_8; extern int __gb6_9; extern int __gb6_10; extern int __gb6_11; extern int __gb6_12; extern int __gb6_13; extern int __gb6_14; extern int __gb6_15; extern int __gb6_16; extern int __gb6_17; extern int __gb6_18; extern int __gb6_19; extern int __gb6_20; extern int __gb6_21; extern int __gb6_22; extern int __gb6_23; extern int __gb6_24; extern int __gb6_25; extern int __gb6_26; extern int __gb6_27; extern int __gb6_28; extern int __gb6_29; extern int __gb6_30; extern int __gb6_31; extern int __gb6_32; extern int __gb6_33; extern int __gb6_34; extern int __gb6_35; extern int __gb6_36; extern int __gb6_37; extern int __gb6_38; extern int __gb6_39;
++#line 1192
+ void generic_boot_resume_primary(void)
+ {
+ 	thread_set_exceptions(THREAD_EXCP_ALL);
+--- a/core/arch/arm/kernel/unwind_arm32.c
++++ b/core/arch/arm/kernel/unwind_arm32.c
+@@ -42,6 +42,8 @@
+ #include <util.h>
+ 
+ #include "unwind_private.h"
++extern int __unw_pad_0; extern int __unw_pad_1; extern int __unw_pad_2; extern int __unw_pad_3; extern int __unw_pad_4; extern int __unw_pad_5; extern int __unw_pad_6; extern int __unw_pad_7; extern int __unw_pad_8; extern int __unw_pad_9; extern int __unw_pad_10; extern int __unw_pad_11; extern int __unw_pad_12; extern int __unw_pad_13; extern int __unw_pad_14; extern int __unw_pad_15; extern int __unw_pad_16; extern int __unw_pad_17; extern int __unw_pad_18; extern int __unw_pad_19; extern int __unw_pad_20; extern int __unw_pad_21; extern int __unw_pad_22; extern int __unw_pad_23; extern int __unw_pad_24; extern int __unw_pad_25; extern int __unw_pad_26; extern int __unw_pad_27; extern int __unw_pad_28; extern int __unw_pad_29; extern int __unw_pad_30; extern int __unw_pad_31; extern int __unw_pad_32; extern int __unw_pad_33; extern int __unw_pad_34; extern int __unw_pad_35; extern int __unw_pad_36; extern int __unw_pad_37; extern int __unw_pad_38;
++#line 45
+ 
+ /* The register names */
+ #define	FP	11
+--- a/core/arch/arm/mm/core_mmu.c
++++ b/core/arch/arm/mm/core_mmu.c
+@@ -5,8 +5,6 @@
+  */
+ 
+ #include <arm.h>
+-uint32_t smc_get_drm_addr(void);
+-uint32_t smc_get_drm_size(void);
+ #include <assert.h>
+ #include <bitstring.h>
+ #include <kernel/cache_helpers.h>
+@@ -730,6 +728,8 @@
+ 	return map_is_secure(mm_b) - map_is_secure(mm_a);
+ }
+ 
++uint32_t smc_get_drm_addr(void); uint32_t smc_get_drm_size(void); extern int __mid_pad_0; extern int __mid_pad_1; extern int __mid_pad_2; extern int __mid_pad_3; extern int __mid_pad_4; extern int __mid_pad_5; extern int __mid_pad_6;
++#line 733
+ bool core_mmu_is_drm_va(vaddr_t va)
+ {
+ 	if (va < 0x02000000)
+--- a/core/arch/arm/mm/tee_mmu.c
++++ b/core/arch/arm/mm/tee_mmu.c
+@@ -5,8 +5,6 @@
+  */
+ 
+ #include <arm.h>
+-uint32_t smc_get_drm_addr(void);
+-uint32_t smc_get_drm_size(void);
+ #include <assert.h>
+ #include <kernel/panic.h>
+ #include <kernel/spinlock.h>
+@@ -30,6 +28,8 @@
+ #include <types_ext.h>
+ #include <user_ta_header.h>
+ #include <util.h>
++uint32_t smc_get_drm_addr(void); uint32_t smc_get_drm_size(void); extern int __tm_pad_0; extern int __tm_pad_1; extern int __tm_pad_2; extern int __tm_pad_3; extern int __tm_pad_4; extern int __tm_pad_5; extern int __tm_pad_6; extern int __tm_pad_7; extern int __tm_pad_8; extern int __tm_pad_9; extern int __tm_pad_10; extern int __tm_pad_11; extern int __tm_pad_12; extern int __tm_pad_13; extern int __tm_pad_14; extern int __tm_pad_15; extern int __tm_pad_16; extern int __tm_pad_17; extern int __tm_pad_18; extern int __tm_pad_19; extern int __tm_pad_20; extern int __tm_pad_21; extern int __tm_pad_22; extern int __tm_pad_23; extern int __tm_pad_24; extern int __tm_pad_25; extern int __tm_pad_26; extern int __tm_pad_27; extern int __tm_pad_28; extern int __tm_pad_29; extern int __tm_pad_30; extern int __tm_pad_31; extern int __tm_pad_32; extern int __tm_pad_33; extern int __tm_pad_34; extern int __tm_pad_35; extern int __tm_pad_36; extern int __tm_pad_37; extern int __tm_pad_38; extern int __tm_pad_39; extern int __tm_pad_40; extern int __tm_pad_41; extern int __tm_pad_42; extern int __tm_pad_43; extern int __tm_pad_44; extern int __tm_pad_45; extern int __tm_pad_46; extern int __tm_pad_47; extern int __tm_pad_48; extern int __tm_pad_49; extern int __tm_pad_50; extern int __tm_pad_51; extern int __tm_pad_52; extern int __tm_pad_53; extern int __tm_pad_54;
++#line 31
+ 
+ #ifdef CFG_PL310
+ #include <kernel/tee_l2cc_mutex.h>
+--- a/core/arch/arm/plat-sun8iw20p1/handlers.c
++++ b/core/arch/arm/plat-sun8iw20p1/handlers.c
+@@ -3,7 +3,10 @@
+ #include <kernel/interrupt.h>
+ #include <kernel/panic.h>
+ 
++extern const char plat_main_file_name[];
++extern const char plat_itr_handler_name_3[];
++
+ void __noreturn itr_core_handler(void)
+ {
+-    __do_panic("core/arch/arm/plat-sun8iw20p1/main.c", 183, __func__, 0);
++    __do_panic(plat_main_file_name, 183, plat_itr_handler_name_3, 0);
+ }
+--- a/core/arch/arm/plat-sun8iw20p1/main.c
++++ b/core/arch/arm/plat-sun8iw20p1/main.c
+@@ -55,6 +55,9 @@
+     .system_off = pm_do_nothing,
+     .system_reset = pm_do_nothing,
+ };
++const char plat_itr_handler_name_3[] = "itr_core_handler";
++const char plat_get_core_pos_name_2[] = "get_core_pos";
++
+ void main_init_gic(void)
+ {
+     gicc_base = (vaddr_t)phys_to_virt_io(GIC_BASE + GICC_OFFSET);
+@@ -89,6 +92,45 @@
+ {
+     return &handlers;
+ }
++extern int __m2_pad_0;
++extern int __m2_pad_1;
++extern int __m2_pad_2;
++extern int __m2_pad_3;
++extern int __m2_pad_4;
++extern int __m2_pad_5;
++extern int __m2_pad_6;
++extern int __m2_pad_7;
++extern int __m2_pad_8;
++extern int __m2_pad_9;
++extern int __m2_pad_10;
++extern int __m2_pad_11;
++extern int __m2_pad_12;
++extern int __m2_pad_13;
++extern int __m2_pad_14;
++extern int __m2_pad_15;
++extern int __m2_pad_16;
++extern int __m2_pad_17;
++extern int __m2_pad_18;
++extern int __m2_pad_19;
++extern int __m2_pad_20;
++extern int __m2_pad_21;
++extern int __m2_pad_22;
++extern int __m2_pad_23;
++extern int __m2_pad_24;
++extern int __m2_pad_25;
++extern int __m2_pad_26;
++extern int __m2_pad_27;
++extern int __m2_pad_28;
++extern int __m2_pad_29;
++extern int __m2_pad_30;
++extern int __m2_pad_31;
++extern int __m2_pad_32;
++extern int __m2_pad_33;
++extern int __m2_pad_34;
++extern int __m2_pad_35;
++extern int __m2_pad_36;
++extern int __m2_pad_37;
++extern int __m2_pad_38;
+ static int try_uart_port(void)
+ {
+     int i;
+@@ -99,6 +141,31 @@
+     trace_printf(__func__, 270, TRACE_ERROR, true, "try_uart_port failed\n");
+     return -1;
+ }
++extern int __m3_pad_0;
++extern int __m3_pad_1;
++extern int __m3_pad_2;
++extern int __m3_pad_3;
++extern int __m3_pad_4;
++extern int __m3_pad_5;
++extern int __m3_pad_6;
++extern int __m3_pad_7;
++extern int __m3_pad_8;
++extern int __m3_pad_9;
++extern int __m3_pad_10;
++extern int __m3_pad_11;
++extern int __m3_pad_12;
++extern int __m3_pad_13;
++extern int __m3_pad_14;
++extern int __m3_pad_15;
++extern int __m3_pad_16;
++extern int __m3_pad_17;
++extern int __m3_pad_18;
++extern int __m3_pad_19;
++extern int __m3_pad_20;
++extern int __m3_pad_21;
++extern int __m3_pad_22;
++extern int __m3_pad_23;
++extern int __m3_pad_24;
+ void console_init(void)
+ {
+     int port = try_uart_port();
+@@ -107,6 +174,7 @@
+                         24000000, 115200);
+     register_serial_console(&console_data.chip);
+ }
++
+ TEE_Result plat_init(void)
+ {
+     vaddr_t sram_base = (vaddr_t)phys_to_virt_io(SUNXI_SRAM_BASE);
+@@ -132,3 +200,7 @@
+ {
+     return io_read32((vaddr_t)phys_to_virt_io(0x03006000) + 0x200) & 0xffff;
+ }
++
++
++extern int __m5_extra_0;
++#include "sunxi_can_smc.c"
+--- a/core/arch/arm/plat-sun8iw20p1/sub.mk
++++ b/core/arch/arm/plat-sun8iw20p1/sub.mk
+@@ -8,7 +8,6 @@
+ 
+ srcs-y += reset.S
+ srcs-y += standby_blob.S
+-srcs-y += sunxi_can_smc.c
+ srcs-y += psci_identification.c
+ srcs-y += cpu_suspend.S
+ srcs-y += cpu_off.S
+--- a/core/arch/arm/plat-sun8iw20p1/warm_boot.S
++++ b/core/arch/arm/plat-sun8iw20p1/warm_boot.S
+@@ -25,3 +25,8 @@
+ .Lflag_magic:	.word 0xfa50392f
+ UNWIND(	.fnend)
+ END_FUNC sunxi_check_warm_boot
++
++.section .rodata.str1.1,"aMS",%progbits,1
++.global plat_main_file_name
++plat_main_file_name:
++    .asciz "core/arch/arm/plat-sun8iw20p1/main.c"
+--- a/core/tee/tee_svc_cryp.c
++++ b/core/tee/tee_svc_cryp.c
+@@ -1943,6 +1943,8 @@
+ 	return TEE_ERROR_BAD_PARAMETERS;
+ }
+ 
++extern int __cp_0; extern int __cp_1; extern int __cp_2; extern int __cp_3; extern int __cp_4; extern int __cp_5;
++#line 1946
+ static void cryp_state_free(struct user_ta_ctx *utc, struct tee_cryp_state *cs)
+ {
+ 	struct tee_obj *o;
+@@ -3332,6 +3334,8 @@
+ 	return res;
+ }
+ 
++extern int __cp2_0; extern int __cp2_1; extern int __cp2_2; extern int __cp2_3; extern int __cp2_4; extern int __cp2_5; extern int __cp2_6; extern int __cp2_7; extern int __cp2_8; extern int __cp2_9; extern int __cp2_10; extern int __cp2_11; extern int __cp2_12; extern int __cp2_13; extern int __cp2_14; extern int __cp2_15; extern int __cp2_16; extern int __cp2_17; extern int __cp2_18; extern int __cp2_19; extern int __cp2_20; extern int __cp2_21; extern int __cp2_22; extern int __cp2_23; extern int __cp2_24; extern int __cp2_25; extern int __cp2_26; extern int __cp2_27; extern int __cp2_28; extern int __cp2_29; extern int __cp2_30; extern int __cp2_31; extern int __cp2_32; extern int __cp2_33; extern int __cp2_34; extern int __cp2_35; extern int __cp2_36; extern int __cp2_37; extern int __cp2_38; extern int __cp2_39; extern int __cp2_40; extern int __cp2_41; extern int __cp2_42; extern int __cp2_43; extern int __cp2_44; extern int __cp2_45; extern int __cp2_46; extern int __cp2_47; extern int __cp2_48; extern int __cp2_49;
++#line 3335
+ static int pkcs1_get_salt_len(const TEE_Attribute *params, uint32_t num_params,
+ 			      size_t default_len)
+ {
+--- a/core/tee/tee_svc_storage.c
++++ b/core/tee/tee_svc_storage.c
+@@ -18,6 +18,8 @@
+ #include <tee/tee_svc.h>
+ #include <tee/tee_svc_storage.h>
+ #include <trace.h>
++extern int __ts_pad_0; extern int __ts_pad_1; extern int __ts_pad_2; extern int __ts_pad_3; extern int __ts_pad_4; extern int __ts_pad_5; extern int __ts_pad_6; extern int __ts_pad_7; extern int __ts_pad_8; extern int __ts_pad_9; extern int __ts_pad_10; extern int __ts_pad_11; extern int __ts_pad_12; extern int __ts_pad_13; extern int __ts_pad_14; extern int __ts_pad_15; extern int __ts_pad_16; extern int __ts_pad_17; extern int __ts_pad_18; extern int __ts_pad_19; extern int __ts_pad_20; extern int __ts_pad_21; extern int __ts_pad_22; extern int __ts_pad_23; extern int __ts_pad_24; extern int __ts_pad_25; extern int __ts_pad_26; extern int __ts_pad_27; extern int __ts_pad_28; extern int __ts_pad_29; extern int __ts_pad_30; extern int __ts_pad_31; extern int __ts_pad_32; extern int __ts_pad_33; extern int __ts_pad_34; extern int __ts_pad_35; extern int __ts_pad_36; extern int __ts_pad_37; extern int __ts_pad_38; extern int __ts_pad_39; extern int __ts_pad_40; extern int __ts_pad_41; extern int __ts_pad_42; extern int __ts_pad_43; extern int __ts_pad_44; extern int __ts_pad_45;
++#line 21
+ 
+ const struct tee_file_operations *tee_svc_storage_file_ops(uint32_t storage_id)
+ {

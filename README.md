@@ -9,7 +9,7 @@ Clean-room decompilation, reverse engineering, and byte-identical from-source re
 | Project | Target | Toolchain | Reconstruction Metrics | Status |
 |---|---|---|---|---|
 | [`lab/dsp-rebrew/`](lab/dsp-rebrew/README.md) | `dsp0.elf` (261,240 B) + `dsp0.part` (1 MiB) | Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`) | **261,240/261,240 B (100%)**, 31/31 sections, 58/58 kernel C funcs, 12/12 checks | ✅ **100% byte-identical** |
-| [`lab/optee-rebrew/`](lab/optee-rebrew/README.md) | `optee.bin` (300,248 B) + `standby.bin` (8,400 B) | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM) | **96.51% whole-file (10,481 diffs)**, **1,229/1,229 (100%)** `.ARM.exidx` exact-VA, **5/7 sections 100%**, `.text` 98.68%, `.rodata` 89.04% | 🔄 **96.51% byte-exact** |
+| [`lab/optee-rebrew/`](lab/optee-rebrew/README.md) | `optee.bin` (300,248 B) + `standby.bin` (8,400 B) | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM) | **99.06% whole-file (2,832 diffs)**, **1,229/1,229 (100%)** `.ARM.exidx`, **5/7 sections + `ldelf`/`libutils`/`scattered_arrays` 100%**, `.text` 98.98%, `.rodata` 98.65% | 🔄 **99.06% byte-exact** |
 | [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | **124 matched (123 EXACT + 1 RELOC, 6,098 B, 17 TUs)**: **48/5,209 (0.92%)** first-party `FUNCTION` + **76/11,101 (0.68%)** `LIBRARY` | 🔄 **Active (124 matched)** |
 
 ## Stack Architecture & Reconstruction Progress
@@ -42,7 +42,7 @@ flowchart TB
     subgraph L1["Layer 1: Secure World & Bootloader (TOC1 @ LBA 24,576 & 32,800)"]
         uboot["Primary U-Boot 2023 & Backup U-Boot 2025 + 4 DTBs — 100%"]:::done
         standby["OP-TEE SRAM Standby (standby.bin + 16-KiB wrapper) — 100%"]:::done
-        optee["OP-TEE Carrier (optee.bin, 300,248 B) — 96.51% Byte-Exact (5/7 Sections 100%, 1229/1229 exidx)"]:::wip
+        optee["OP-TEE Carrier (optee.bin, 300,248 B) — 99.06% Byte-Exact (2,832 diffs, 1229/1229 exidx)"]:::wip
         toc1["TOC1 Packages (sunxi-package*.bin, 1.34 MiB x2) — 99.8%"]:::wip
     end
 

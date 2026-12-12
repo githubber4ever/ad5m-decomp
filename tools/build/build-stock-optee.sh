@@ -96,10 +96,12 @@ patches=("$patchdir/0001-upstream-sm4.patch" "$patchdir/0002-upstream-sm3.patch"
          "$patchdir/0031-source-entry-fast-gic-and-order-fixes.patch"
          "$patchdir/0033-source-entry-fast-main-otp-and-submk-order.patch"
          "$patchdir/0035-source-entry-std-order.patch"
-         "$patchdir/0036-source-rodata-uid-and-drift.patch")
+         "$patchdir/0036-source-rodata-uid-and-drift.patch"
+         "$patchdir/0038-source-rodata-headers-and-core.patch")
 post_copy_patches=("$patchdir/0032-source-standby-host-unwind-directives.patch"
                    "$patchdir/0034-source-driver-func-order.patch"
-                   "$patchdir/0037-source-rodata-drivers-post-copy.patch")
+                   "$patchdir/0037-source-rodata-drivers-post-copy.patch"
+                   "$patchdir/0039-source-rodata-plat-and-drivers-post-copy.patch")
 for source_patch in "${patches[@]}"; do
     patch --batch --forward --fuzz=0 -s -p1 -d "$out/source-tree" < "$source_patch"
 done

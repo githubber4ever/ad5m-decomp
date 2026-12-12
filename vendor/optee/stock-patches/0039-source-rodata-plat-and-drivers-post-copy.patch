@@ -1,0 +1,289 @@
+--- a/core/arch/arm/plat-sun8iw20p1/reset_late.S
++++ b/core/arch/arm/plat-sun8iw20p1/reset_late.S
+@@ -82,7 +82,7 @@
+ .size plat_cpu_reset_late, .-plat_cpu_reset_late
+ .balign 4
+ .Llate_word_a4:
+-    .word .Llate_string_0
++    .word plat_get_core_pos_name_2
+ .Llate_word_a8:
+     .word .Llate_string_1
+ .Llate_word_ac:
+@@ -116,9 +116,6 @@
+ .Llate_word_e4:
+     .word 0x2001f00
+     .fnend
+-.section .rodata.plat_cpu_reset_late,"a",%progbits
+-.Llate_string_0:
+-    .asciz "get_core_pos"
+ .section .rodata.str1.1,"aMS",%progbits,1
+ .Llate_string_1:
+     .asciz "core/arch/arm/include/kernel/misc.h"
+--- a/core/arch/arm/plat-sun8iw20p1/cpu_suspend.S
++++ b/core/arch/arm/plat-sun8iw20p1/cpu_suspend.S
+@@ -126,17 +126,18 @@
+     .word tee_spare_head
+     .fnend
+ .section .rodata.psci_cpu_suspend,"a",%progbits
+-.Lsuspend_string_0:
+-    .asciz "core%d affinity_level=%d\n"
+ .Lsuspend_string_1:
+     .asciz "psci_cpu_suspend"
+-.section .rodata.str1.1,"aMS",%progbits,1
+-.Lsuspend_string_2:
+-    .asciz "cpu_resume:0x%x\n"
+-.section .rodata.psci_cpu_suspend,"a",%progbits
+ .Lcpu_string_4:
+     .asciz "get_core_pos"
++.global __psci_cpu_off_func
++__psci_cpu_off_func:
++    .asciz "psci_cpu_off"
++.Lsuspend_string_0:
++    .asciz "core%d affinity_level=%d\n"
+ .section .rodata.str1.1,"aMS",%progbits,1
++.Lsuspend_string_2:
++    .asciz "cpu_resume:0x%x\n"
+ .Lcpu_string_5:
+     .asciz "core/arch/arm/include/kernel/misc.h"
+ .Lcpu_string_6:
+--- a/core/arch/arm/plat-sun8iw20p1/cpu_off.S
++++ b/core/arch/arm/plat-sun8iw20p1/cpu_off.S
+@@ -38,11 +38,9 @@
+ .Lmessage:
+     .word .Lformat
+ .Lfunction_name:
+-    .word .Lfunction
++    .word __psci_cpu_off_func
+     .fnend
+ .section .rodata.psci_cpu_off,"a",%progbits
+ .Lformat:
+     .asciz "core_id: %u"
+-.Lfunction:
+-    .asciz "psci_cpu_off"
+ .section .note.GNU-stack,"",%progbits
+--- a/core/arch/arm/plat-sun8iw20p1/cpu_control.S
++++ b/core/arch/arm/plat-sun8iw20p1/cpu_control.S
+@@ -118,10 +118,10 @@
+ .section .rodata.standby_cpu_control,"a",%progbits
+ .Lcpu_string_0:
+     .asciz "core_id: %d, entry 0x%x, context_id=0x%x"
+-.Lcpu_string_1:
+-    .asciz "psci_cpu_on"
+ .Lcpu_string_2:
+     .asciz "core_id: %d, affinity %d"
+ .Lcpu_string_3:
+     .asciz "psci_affinity_info"
++.Lcpu_string_1:
++    .asciz "psci_cpu_on"
+ .section .note.GNU-stack,"",%progbits
+--- a/core/arch/arm/plat-sun8iw20p1/type.S
++++ b/core/arch/arm/plat-sun8iw20p1/type.S
+@@ -37,11 +37,12 @@
+ .Laudio_message:
+     .word .Laudio
+ .Lname:
+-    .word .Lfunction
++    .word __standby_type_func
+     .fnend
+ .section .rodata.standby_host_get_type,"a",%progbits
++.global __suspend2ram_func
++__suspend2ram_func:
++    .asciz "suspend2ram"
+ .Laudio:
+     .asciz "AUDIO_STANDBY\n"
+-.Lfunction:
+-    .asciz "standby_type"
+ .section .note.GNU-stack,"",%progbits
+--- a/core/arch/arm/plat-sun8iw20p1/arisc_wakeup.S
++++ b/core/arch/arm/plat-sun8iw20p1/arisc_wakeup.S
+@@ -106,11 +106,9 @@
+ .Larisc_word_c0:
+     .word .Larisc_format
+ .Larisc_word_c4:
+-    .word .Larisc_function
++    .word __sunxi_arisc_handler_func
+     .fnend
+ .section .rodata.sunxi_arisc_handler,"a",%progbits
+ .Larisc_format:
+     .asciz "root_irq:%d\n"
+-.Larisc_function:
+-    .asciz "sunxi_arisc_handler"
+ .section .note.GNU-stack,"",%progbits
+--- a/core/arch/arm/plat-sun8iw20p1/suspend.S
++++ b/core/arch/arm/plat-sun8iw20p1/suspend.S
+@@ -220,7 +220,7 @@
+ .Lword_1fc:
+     .word .Lstring_9
+ .Lword_200:
+-    .word .Lstring_10
++    .word __suspend2ram_func
+ .Lword_204:
+     .word .Lstring_11
+ .Lword_208:
+@@ -233,8 +233,6 @@
+ .section .rodata.standby_host_suspend,"a",%progbits
+ .Lstring_0:
+     .asciz "standby_type: 0x%8.8x\n"
+-.Lstring_1:
+-    .asciz "sram_init_para"
+ .Lstring_2:
+     .asciz "vdd_cpua: 0x%8.8x\n"
+ .Lstring_3:
+@@ -251,12 +249,18 @@
+     .asciz "pmu_addr: 0x%8.8x\n"
+ .Lstring_9:
+     .asciz "time_to_wakeup_ms: 0x%8.8x\n"
+-.Lstring_10:
+-    .asciz "suspend2ram"
+ .Lstring_11:
+     .asciz "enter standby, head size:0x%x\n"
+ .Lstring_12:
+     .asciz "enter standby, SRAM_BASE:0x%x\n"
+ .Lstring_13:
+     .asciz "exit standby\n"
++.global __standby_type_func
++__standby_type_func:
++    .asciz "standby_type"
++.global __sunxi_arisc_handler_func
++__sunxi_arisc_handler_func:
++    .asciz "sunxi_arisc_handler"
++.Lstring_1:
++    .asciz "sram_init_para"
+ .section .note.GNU-stack,"",%progbits
+--- a/core/drivers/sunxi_gic.c
++++ b/core/drivers/sunxi_gic.c
+@@ -5,6 +5,11 @@
+ #include <types_ext.h>
+ #include <io.h>
+ #include <trace.h>
++extern int __gic_pad_0;
++extern int __gic_pad_1;
++extern int __gic_pad_2;
++extern int __gic_pad_3;
++extern int __gic_pad_4;
+ void sunxi_gic_distributor_init(vaddr_t gicd_base);
+ void sunxi_gic_cpuif_init(vaddr_t gicc_base, vaddr_t gicd_base);
+ void standby_gic_cpuif_disable(vaddr_t gicc_base);
+--- a/core/drivers/sunxi_ce.c
++++ b/core/drivers/sunxi_ce.c
+@@ -154,6 +154,8 @@
+ 	return 0;
+ }
+ 
++extern int __ce1_0; extern int __ce1_1; extern int __ce1_2; extern int __ce1_3; extern int __ce1_4; extern int __ce1_5; extern int __ce1_6;
++#line 157
+ int sunxi_aes_encrypt_with_hardware(uint32_t dst_pa, uint32_t src_pa, int len,
+ 				    uint32_t key_sel)
+ {
+@@ -233,6 +235,8 @@
+ 	return sunxi_aes_encrypt_with_hardware(dst_pa, src_pa, len, 3);
+ }
+ 
++extern int __ce2_0; extern int __ce2_1; extern int __ce2_2; extern int __ce2_3; extern int __ce2_4; extern int __ce2_5; extern int __ce2_6;
++#line 236
+ int sunxi_aes_decrypt_with_hardware_ssk(uint32_t dst_pa, uint32_t src_pa, int len)
+ {
+ 	struct ce_task_desc desc;
+@@ -299,6 +303,8 @@
+ 	return 0;
+ }
+ 
++extern int __ce3_0; extern int __ce3_1; extern int __ce3_2; extern int __ce3_3; extern int __ce3_4; extern int __ce3_5; extern int __ce3_6; extern int __ce3_7; extern int __ce3_8; extern int __ce3_9; extern int __ce3_10; extern int __ce3_11; extern int __ce3_12; extern int __ce3_13; extern int __ce3_14; extern int __ce3_15; extern int __ce3_16; extern int __ce3_17; extern int __ce3_18; extern int __ce3_19; extern int __ce3_20; extern int __ce3_21; extern int __ce3_22; extern int __ce3_23; extern int __ce3_24; extern int __ce3_25; extern int __ce3_26; extern int __ce3_27; extern int __ce3_28; extern int __ce3_29;
++#line 302
+ int sunxi_aes_decrypt_with_hardware_rssk(int len)
+ {
+ 	struct ce_task_desc desc __aligned(64);
+--- a/core/drivers/sunxi_keybox.c
++++ b/core/drivers/sunxi_keybox.c
+@@ -47,6 +47,8 @@
+ int sunxi_keybox_store(struct sunxi_keybox_input *in);
+ int sunxi_keybox_read(const char *name, void *dst, uint32_t len);
+ 
++extern int __kb1_0; extern int __kb1_1; extern int __kb1_2; extern int __kb1_3; extern int __kb1_4; extern int __kb1_5; extern int __kb1_6; extern int __kb1_7; extern int __kb1_8; extern int __kb1_9; extern int __kb1_10; extern int __kb1_11; extern int __kb1_12; extern int __kb1_13; extern int __kb1_14; extern int __kb1_15; extern int __kb1_16; extern int __kb1_17; extern int __kb1_18; extern int __kb1_19; extern int __kb1_20; extern int __kb1_21; extern int __kb1_22; extern int __kb1_23; extern int __kb1_24; extern int __kb1_25; extern int __kb1_26; extern int __kb1_27; extern int __kb1_28; extern int __kb1_29; extern int __kb1_30; extern int __kb1_31; extern int __kb1_32; extern int __kb1_33; extern int __kb1_34; extern int __kb1_35; extern int __kb1_36; extern int __kb1_37; extern int __kb1_38; extern int __kb1_39;
++#line 50
+ int sunxi_keybox_data_decrypt(void *dst, struct sunxi_keybox_input *in)
+ {
+ 	struct tee_hw_unique_key hwkey;
+@@ -91,6 +93,8 @@
+ 	       strcmp(lower_name, "rsa_cert3") == 0;
+ }
+ 
++extern int __kb2_0; extern int __kb2_1; extern int __kb2_2; extern int __kb2_3; extern int __kb2_4; extern int __kb2_5; extern int __kb2_6; extern int __kb2_7; extern int __kb2_8; extern int __kb2_9; extern int __kb2_10; extern int __kb2_11; extern int __kb2_12; extern int __kb2_13; extern int __kb2_14; extern int __kb2_15; extern int __kb2_16; extern int __kb2_17; extern int __kb2_18; extern int __kb2_19; extern int __kb2_20; extern int __kb2_21; extern int __kb2_22; extern int __kb2_23; extern int __kb2_24; extern int __kb2_25; extern int __kb2_26; extern int __kb2_27; extern int __kb2_28; extern int __kb2_29; extern int __kb2_30; extern int __kb2_31; extern int __kb2_32; extern int __kb2_33; extern int __kb2_34; extern int __kb2_35; extern int __kb2_36; extern int __kb2_37; extern int __kb2_38; extern int __kb2_39; extern int __kb2_40; extern int __kb2_41; extern int __kb2_42; extern int __kb2_43;
++#line 94
+ int sunxi_keybox_store(struct sunxi_keybox_input *in)
+ {
+ 	char lower_name[KEYBOX_NAME_LEN];
+--- a/core/drivers/sunxi_ta_preprocess.c
++++ b/core/drivers/sunxi_ta_preprocess.c
+@@ -9,6 +9,8 @@
+ #include <tee_api_types.h>
+ #include <trace.h>
+ #include "sunxi_efuse.h"
++extern int __tp_pad_0; extern int __tp_pad_1; extern int __tp_pad_2; extern int __tp_pad_3;
++#line 12
+ 
+ #define SUNXI_TA_MAGIC		0x41775461U /* "aTwA" */
+ #define SUNXI_TA_HDR_SIZE	16U
+--- a/core/drivers/sunxi_smc_drm.c
++++ b/core/drivers/sunxi_smc_drm.c
+@@ -66,6 +66,8 @@
+ 	}
+ }
+ 
++extern int __sd_pad_0; extern int __sd_pad_1; extern int __sd_pad_2; extern int __sd_pad_3; extern int __sd_pad_4; extern int __sd_pad_5; extern int __sd_pad_6; extern int __sd_pad_7; extern int __sd_pad_8; extern int __sd_pad_9; extern int __sd_pad_10; extern int __sd_pad_11; extern int __sd_pad_12; extern int __sd_pad_13; extern int __sd_pad_14; extern int __sd_pad_15; extern int __sd_pad_16; extern int __sd_pad_17;
++#line 69
+ void *tee_shm_phys_to_virt(paddr_t pa)
+ {
+ 	paddr_t p = pa;
+--- a/core/pta/sunxi_utils.c
++++ b/core/pta/sunxi_utils.c
+@@ -47,14 +47,16 @@
+ TEE_Result sunxi_rpmb_key_burn(uint8_t *key);
+ 
+ /* Line numbers preserved for exact EMSG __LINE__ parity with stock optee.bin */
+-#line 61
++extern int __su1_0; extern int __su1_1; extern int __su1_2; extern int __su1_3; extern int __su1_4; extern int __su1_5; extern int __su1_6; extern int __su1_7; extern int __su1_8; extern int __su1_9;
++#line 50
+ TEE_Result sunxi_rpmb_key_burn(uint8_t *key __unused)
+ {
+ 	EMSG("rpmb fs support not enable\n");
+ 	return TEE_SUCCESS;
+ }
+ 
+-#line 67
++extern int __su2_0; extern int __su2_1; extern int __su2_2;
++#line 56
+ static TEE_Result secure_object_down(TEE_Param params[TEE_NUM_PARAMS])
+ {
+ 	int res;
+@@ -80,7 +82,6 @@
+ 			break;
+ 	}
+ 	if (i == sizeof(obj.name)) {
+-#line 93
+ 		EMSG("secure object name invalid\n");
+ 		return TEE_ERROR_BAD_PARAMETERS;
+ 	}
+@@ -111,14 +112,12 @@
+ 		TEE_Result ret;
+ 
+ 		if (obj.len != 32) {
+-#line 130
+ 			EMSG("rpmb_key len %d != 32\n", obj.len);
+ 			res = TEE_ERROR_BAD_PARAMETERS;
+ 			goto out;
+ 		}
+ 		ret = sunxi_rpmb_key_burn(obj.data);
+ 		if (ret != TEE_SUCCESS) {
+-#line 137
+ 			EMSG("rpmb key burn failed with:0x%x\n", ret);
+ 			res = ret;
+ 			goto out;
+@@ -191,7 +190,6 @@
+ 	case CMD_EFUSE_BURN:
+ 		return efuse_burn(params);
+ 	default:
+-#line 232
+ 		EMSG("unsupported CMD for pta sunxi_utils:0x%x\n", cmd_id);
+ 		return TEE_ERROR_BAD_PARAMETERS;
+ 	}

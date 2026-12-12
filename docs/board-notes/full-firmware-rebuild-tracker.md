@@ -36,7 +36,7 @@ flowchart TB
     subgraph L1["Layer 1: Secure World & Bootloader (TOC1 @ LBA 24,576 & 32,800)"]
         uboot["Primary U-Boot 2023 & Backup U-Boot 2025 + 4 DTBs — 100%"]:::done
         standby["OP-TEE SRAM Standby (standby.bin + 16-KiB wrapper) — 100%"]:::done
-        optee["OP-TEE Carrier (optee.bin, 300,248 B) — 96.51% Byte-Exact (5/7 Sections 100%, 1229/1229 exidx)"]:::wip
+        optee["OP-TEE Carrier (optee.bin, 300,248 B) — 99.06% Byte-Exact (2,832 diffs, 1229/1229 exidx)"]:::wip
         toc1["TOC1 Packages (sunxi-package*.bin, 1.34 MiB x2) — 99.8%"]:::wip
     end
 
@@ -72,7 +72,7 @@ flowchart TB
 | Backup U-Boot (April 2025) | 966,656 B | Linaro GCC 7.2.1 (`arm-linux-gnueabi`) | ✅ | 100% byte-identical (`b3194065…`) ([`stock-uboot-2025-backup.patch`](../../tools/build/patches/stock-uboot-2025-backup.patch)) |
 | DTBs (kernel, primary TOC, backup TOC, U-Boot control) | 59,392 B (TOC) | `dtc` (Device Tree Compiler) | ✅ | All 4 DTBs 100% byte-identical (`2629b7fc…`, `9cc6dbe9…`, etc.) |
 | OP-TEE SRAM standby (`standby.bin` & 16-KiB wrapper) | 8,400 B / 16,384 B | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, `-marm -O2`) | ✅ | 100% byte-identical (`4b3d43d3…`, 0 diffs in `0x4000..0x7fff`) |
-| OP-TEE secure OS carrier (`optee.bin`) | 300,248 B | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2) | 🔄 | **96.51% whole-file byte-identical** (10,481 diffs, down from 166,266), 0 warnings, **1,229 / 1,229 (100.00%)** `.ARM.exidx` exact-size & exact-VA, **5 / 7 sections 100%** (`header`, `standby`, `.ARM.exidx`, `.ARM.extab`, `.data`), `.text` 98.68%, `.rodata` 89.04% (`ldelf` & `libutils` 0 diffs); tracked in [`lab/optee-rebrew/`](../../lab/optee-rebrew/README.md) |
+| OP-TEE secure OS carrier (`optee.bin`) | 300,248 B | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2) | 🔄 | **99.06% whole-file byte-identical** (`2,832` diffs, down from 166,266), 0 warnings, **1,229 / 1,229 (100.00%)** `.ARM.exidx` exact-size & exact-VA, **5 / 7 sections + `ldelf`/`libutils`/`scattered_arrays` 100%**, `.text` 98.98% (`1,837` B), `.rodata` 98.65% (`995` B across 5 `.o` files); tracked in [`lab/optee-rebrew/`](../../lab/optee-rebrew/README.md) |
 | Primary & backup TOC1 (`sunxi-package*.bin`) | 1,343,488 B ×2 | Python [`pack-stock-toc1.py`](../../tools/build/pack-stock-toc1.py) | 🔄 | Packer 100% byte-identical (`9345c28b…`, `8f6d7336…`) with source U-Boot + DTBs; awaits final OP-TEE carrier closure |
 | DSP0 FreeRTOS ELF (`dsp0.elf`) | 261,240 B | Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`) via Rebrew + `dsp_pack.c` | ✅ | 100% byte-identical (`61ed4f19…`, 31/31 sections) ([`lab/dsp-rebrew/`](../../lab/dsp-rebrew/README.md)) |
 | DSP0 1-MiB flash partition (`dsp0.part`) | 1,048,576 B | Python [`rebuild-dsp.py`](../../lab/dsp-rebrew/rebuild-dsp.py) (64-KiB chunked / 512-B sector writer) | ✅ | 100% byte-identical (`3ce7c4ff…`, including 392-B 64-KiB-buffer tail) |
