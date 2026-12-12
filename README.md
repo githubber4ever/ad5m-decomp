@@ -12,6 +12,66 @@ Clean-room decompilation, reverse engineering, and byte-identical from-source re
 | [`lab/optee-rebrew/`](lab/optee-rebrew/README.md) | `optee.bin` (300,248 B) + `standby.bin` (8,400 B) | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM) | **300,248/300,248 B (0-B delta)**, standby **100%**, **1,226/1,229 (99.76%)** `.ARM.exidx`, 54/54 vendor funcs clean | 🔄 **99.76% (Wave 7 active)** |
 | [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | **0/23,751 funcs (0.00%)**, 440 `STT_FILE`, **100%** toolchain & ABI fingerprinted | 🚫 Excluded (scaffold ready) |
 
+## Stack Architecture & Reconstruction Progress
+
+```mermaid
+flowchart TB
+    classDef done fill:#1b5e20,stroke:#4caf50,color:#ffffff
+    classDef wip fill:#e65100,stroke:#ff9800,color:#ffffff
+    classDef todo fill:#7f1d1d,stroke:#ef4444,color:#ffffff
+    classDef excl fill:#374151,stroke:#9ca3af,color:#ffffff
+
+    subgraph L4["Layer 4: External N32G455 MCUs (UART ttyS5 / ttyS1)"]
+        mcu_klipper["Klipper 13 MCU Replacement — 100%"]:::done
+        mcu_stock["Factory Mainboard / Eboard Apps — 0%"]:::todo
+        mcu_iap["Eboard 64-KiB IAP (0x08000000) — 0% (No Dump)"]:::todo
+    end
+
+    subgraph L3["Layer 3: Userspace Rootfs (p6 ext4, 1.28 GiB) & Data (p7 ext4, 6.07 GiB)"]
+        rootfs["p6: Stock Open-Source Rootfs (BusyBox/glibc/Klipper/Qt4/Py3.7) — 15%"]:::wip
+        fwexe["p6 /opt/PROGRAM/firmwareExe (Proprietary UI) — 0% (Excluded, Toolchain 100%)"]:::excl
+        udisk["p7: UDISK (/data/) + Whole-Disk Assembler & Backup GPT — 50% (Wave 7)"]:::wip
+    end
+
+    subgraph L2["Layer 2: Boot Partitions, Linux Kernel & DSP Coprocessor (p1..p5)"]
+        p1_fat["p1: boot-resource FAT16 (35.3 MiB, active payloads) — 100%"]:::done
+        kernel["p1: BSP Linux 5.4.61 uImage + 8821cu.ko — 100%"]:::done
+        env["p2/p3: U-Boot env & env-redund (1 MiB x2) — 100%"]:::done
+        p4_boot["p4: Inactive Android boot.img (34.4 MiB) — 0%"]:::todo
+        p5_dsp["p5: dsp0.elf + dsp0.part (HiFi4 FreeRTOS, 1 MiB) — 100%"]:::done
+    end
+
+    subgraph L1["Layer 1: Secure World & Bootloader (TOC1 @ LBA 24,576 & 32,800)"]
+        uboot["Primary U-Boot 2023 & Backup U-Boot 2025 + 4 DTBs — 100%"]:::done
+        standby["OP-TEE SRAM Standby (standby.bin + 16-KiB wrapper) — 100%"]:::done
+        optee["OP-TEE Carrier (optee.bin, 300,248 B) — 99.76% (Wave 7)"]:::wip
+        toc1["TOC1 Packages (sunxi-package*.bin, 1.34 MiB x2) — 99.8%"]:::wip
+    end
+
+    subgraph L0["Layer 0: eMMC Reserved Prefix & SPL (LBA 0..73,727, 36 MiB)"]
+        gpt["reserved-gpt.bin (MBR + Primary GPT + sdmmc_arg + 20-MiB Mirror) — 100%"]:::done
+        boot0["boot0 SPL Primary (LBA 16) & Backup (LBA 256) — 100%"]:::done
+    end
+
+    gpt --> boot0
+    boot0 --> toc1
+    uboot --> toc1
+    standby --> optee
+    optee --> toc1
+    toc1 --> p1_fat
+    toc1 --> env
+    p1_fat --> kernel
+    kernel --> p5_dsp
+    kernel --> rootfs
+    rootfs --> fwexe
+    rootfs --> udisk
+    rootfs --> mcu_klipper
+    rootfs -.-> mcu_stock
+    mcu_stock -.-> mcu_iap
+```
+
+Legend: **Green** = 100% byte-identical / source-built · **Orange** = In progress · **Red** = Not yet rebuilt · **Gray** = Explicitly excluded (proprietary).
+
 ## Repository Layout
 
 - `lab/` — Rebrew projects (`dsp-rebrew/`, `optee-rebrew/`, `firmwareexe-rebrew/`) and stock image/UI analysis helpers.
