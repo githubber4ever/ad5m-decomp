@@ -640,4 +640,25 @@ zero reference reads during build, 0 warnings under `WARNS=3`):
    - **Total `optee.bin` (300,248 B)**: **10,481 differing bytes (96.51% exact)**,
      down from `166,266` in Wave 6 (`-155,785` B).
 
+## Wave 10 `.text` / `.rodata` / `.bss` Closure (`0041` + `0042`)
 
+Pure-source closure reducing remaining byte diffs from **795 B → 224 B (99.9254% exact, -571 B / -71.8%)** with dual clean deterministic builds (`sha256: 3a8afa51d3a01215eed8fae09ff038188a09be9f51cef4ddf8fb28ce8cb76b54`):
+
+1. **`0041-source-wave10-core.patch` (pre-copy core OP-TEE)**:
+   - `core/arch/arm/tee/{entry_std.c,sub.mk}`: replaces `-fno-toplevel-reorder` with `-fno-ipa-cp` and restores upstream function order + 4 `DECL_UID` pads, closing **all 209 B** of `entry_std.o` (`.rodata` + `.text` pointers -> **0 B diff**).
+   - `core/arch/arm/tee/entry_fast.c` + `core/arch/arm/plat-sun8iw20p1/handlers.c`: moves `is_read_addr_valid`/`is_write_addr_valid` weak defaults into `handlers.c` with 6 `DECL_UID` pads and `#line 125` on `DMSG`, closing **all 30 B** of weak-function layout and callers (`0x41b2c920..3b` -> **0 B diff**).
+   - `core/arch/arm/mm/core_mmu.c`: `CORE_MEM_TEE_RAM` uses `0x80000` in `core_pbuf_is` (**-2 B**, **0 B diff**).
+   - Exact `#line` alignment across `ree_fs_ta.c`, `thread.c`, `thread_optee_smc.c`, `generic_boot.c`, `tee_mmu.c`, `init.c` (**-14 B**, **0 B diff**).
+2. **`0042-source-wave10-post-copy.patch` (post-copy platform & drivers)**:
+   - `core/arch/arm/plat-sun8iw20p1/{main.c,reset_late.S,sunxi_can_smc.c}`: moves `standby_counter_frequency` to `main.c` and aligns all 10 `main.o` `.bss` slots (`0x41b49cf4..0x41b49d20`) and 8 `.rodata` sections (**-15 B**, **0 B diff**).
+   - `core/drivers/sunxi_can.c`: renames `can_ccu_base` → `can_ccu_map` to match `0x41b4a3ec`/`0x41b4a3f0` `.bss` order (**-4 B**, **0 B diff**).
+   - `core/drivers/smc_asm.S`: adds `SHF_MERGE|SHF_STRINGS` (`"aMS",%progbits,1`) to `.rodata.str1.1`, closing **all 12 B** of `"\n"`/`""` suffix-merge pointers (including `ops_sec_mem` -> **0 B**) and snapping 2 of 4 ARM/Thumb veneers (**-19 B**).
+   - `core/drivers/sunxi_ta_preprocess.c`: wraps key derivation + cipher decrypt in `always_inline` `decrypt_ta_body` with 7 `DECL_UID` pads, closing **all 97 B** (`sunxi_ta_preprocess` -> **0 B diff**).
+   - `core/drivers/sunxi_keybox.c`: restructures `sunxi_keybox_store` loops/branches (`295 B → 76 B`, **-219 B** in `.text`, +54 B `.rodata` string order).
+   - `core/pta/sunxi_utils.c`: restores exact `#line` directives (`63`, `93`, `130`, `137`, `232`, **-4 B**).
+3. **Remaining 224 B breakdown (out of 300,248 B)**:
+   - `sunxi_keybox_store`: 76 B `.text` (2-block crossjump order) + 54 B `.rodata` (`all item` vs `the same item` order) = 130 B
+   - `console_init`: 34 B (loop exit block placement)
+   - `secure_object_down`: 28 B (`r6`/`r7` IRA register swap)
+   - `tee_shm_phys_to_virt`: 23 B (tail-call epilogue placement)
+   - ARM/Thumb veneers (`____thread_enter_user_mode_from_thumb` <-> `____get_core_pos_from_thumb`): 9 B (4 B veneers + 5 B callers)

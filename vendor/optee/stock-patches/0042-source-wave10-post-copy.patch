@@ -1,0 +1,489 @@
+--- a/core/arch/arm/plat-sun8iw20p1/main.c
++++ b/core/arch/arm/plat-sun8iw20p1/main.c
+@@ -44,8 +44,10 @@
+ int sunxi_smc_config(uint64_t start, uint64_t size);
+ int sunxi_efuse_read(const char *key_name, void *rd_buf);
+ TEE_Result plat_init(void);
+-vaddr_t gicd_base, gicc_base;
+-vaddr_t prcm_base, cpucfg_base, rtc_base;
++vaddr_t gicd_base, gicc_vaddr;
++vaddr_t prcm_io_96;
++vaddr_t __attribute__((section(".bss.plat_cpucfg_7"))) cpucfg_base;
++vaddr_t __attribute__((section(".bss.plat_rtc_2"))) rtc_base;
+ static struct serial8250_uart_data console_data;
+ static const struct thread_handlers handlers = {
+     .cpu_on = pm_do_nothing,
+@@ -56,20 +58,20 @@
+     .system_reset = pm_do_nothing,
+ };
+ const char plat_itr_handler_name_3[] = "itr_core_handler";
+-const char plat_get_core_pos_name_2[] = "get_core_pos";
++const char __attribute__((section(".rodata.plat_get_core_pos_name_1"))) plat_get_core_pos_name_2[] = "get_core_pos";
+ 
+ void main_init_gic(void)
+ {
+-    gicc_base = (vaddr_t)phys_to_virt_io(GIC_BASE + GICC_OFFSET);
++    gicc_vaddr = (vaddr_t)phys_to_virt_io(GIC_BASE + GICC_OFFSET);
+     gicd_base = (vaddr_t)phys_to_virt_io(GIC_BASE + GICD_OFFSET);
+-    if (!gicc_base || !gicd_base)
++    if (!gicc_vaddr || !gicd_base)
+         __do_panic(__FILE__, 219, __func__, NULL);
+-    sunxi_gic_cpuif_init(gicc_base, gicd_base);
++    sunxi_gic_cpuif_init(gicc_vaddr, gicd_base);
+     sunxi_gic_distributor_init(gicd_base);
+ }
+ void main_secondary_init_gic(void)
+ {
+-    sunxi_gic_secondary_cpuif_init(gicc_base, gicd_base);
++    sunxi_gic_secondary_cpuif_init(gicc_vaddr, gicd_base);
+ }
+ int tee_otp_get_die_id(uint8_t *buffer, size_t len)
+ {
+@@ -92,6 +94,7 @@
+ {
+     return &handlers;
+ }
++uint32_t __attribute__((section(".bss.plat_cntfrq_13"))) standby_counter_frequency;
+ extern int __m2_pad_0;
+ extern int __m2_pad_1;
+ extern int __m2_pad_2;
+@@ -130,7 +133,6 @@
+ extern int __m2_pad_35;
+ extern int __m2_pad_36;
+ extern int __m2_pad_37;
+-extern int __m2_pad_38;
+ static int try_uart_port(void)
+ {
+     int i;
+@@ -180,7 +182,7 @@
+     vaddr_t sram_base = (vaddr_t)phys_to_virt_io(SUNXI_SRAM_BASE);
+     rtc_base = (vaddr_t)phys_to_virt_io(SUNXI_RTC_BASE);
+     cpucfg_base = (vaddr_t)phys_to_virt_io(SUNXI_CPUCFG_BASE);
+-    prcm_base = (vaddr_t)phys_to_virt_io(SUNXI_PRCM_BASE);
++    prcm_io_96 = (vaddr_t)phys_to_virt_io(SUNXI_PRCM_BASE);
+     if (check_hardware_info())
+         __do_panic(__FILE__, 314, __func__, NULL);
+     *(volatile uint32_t *)(rtc_base + 0x144) = 24;
+@@ -188,7 +190,7 @@
+     *(volatile uint32_t *)(rtc_base + 0x100) = 0x16aa0000;
+     *(volatile uint32_t *)(rtc_base + 0x100) = 0xaa160001;
+     *(volatile uint32_t *)(rtc_base + 0x10c) = 255;
+-    *(volatile uint32_t *)(prcm_base + 0x50) &= ~1u;
++    *(volatile uint32_t *)(prcm_io_96 + 0x50) &= ~1u;
+     sunxi_hash_install();
+     memset((void *)sram_base, 0, 0x8000);
+     sunxi_secure_bus_init();
+--- a/core/arch/arm/plat-sun8iw20p1/reset_late.S
++++ b/core/arch/arm/plat-sun8iw20p1/reset_late.S
+@@ -121,11 +121,3 @@
+     .asciz "core/arch/arm/include/kernel/misc.h"
+ .Llate_string_2:
+     .asciz "thread_get_exceptions() & THREAD_EXCP_FOREIGN_INTR"
+-.section .bss.standby_counter_frequency,"aw",%nobits
+-.balign 4
+-.global standby_counter_frequency
+-.type standby_counter_frequency,%object
+-standby_counter_frequency:
+-.space 4
+-.size standby_counter_frequency, .-standby_counter_frequency
+-.section .note.GNU-stack,"",%progbits
+--- a/core/arch/arm/plat-sun8iw20p1/sunxi_can_smc.c
++++ b/core/arch/arm/plat-sun8iw20p1/sunxi_can_smc.c
+@@ -21,9 +21,9 @@
+ #define CAN_SUBCMD_GPIO_CFG		0xffff0007U
+ #define CAN_SUBCMD_GET_BASE		0xffff0008U
+ 
+-static uint32_t smc_can_gpio_va;
+-static uint32_t smc_can_ccu_va;
+-static uint32_t smc_can_ctrl_va;
++static uint32_t smc_can_gpio_0;
++static uint32_t smc_can_ccu_28;
++static uint32_t smc_can_ctrl_7;
+ 
+ int platform_smc_handle(struct thread_smc_args *args)
+ {
+@@ -46,9 +46,9 @@
+ 		case CAN_SUBCMD_SET_MODE:
+ 			ret = can_check_chip_id(CAN_CHIP_ID_T113);
+ 			if (!ret) {
+-				can_set_mode_real(smc_can_ctrl_va, arg);
++				can_set_mode_real(smc_can_ctrl_7, arg);
+ 			} else {
+-				can_set_mode_dummy(smc_can_ctrl_va, arg);
++				can_set_mode_dummy(smc_can_ctrl_7, arg);
+ 				trace_printf(__func__, 419, TRACE_ERROR, true,
+ 					     "*** can%d driver err code = -%d ***\n",
+ 					     can_id, 1);
+@@ -60,8 +60,8 @@
+ 			if (!ret) {
+ 				can_check_config(can_id, CAN_GPIO_PA, CAN0_PA,
+ 						 CAN_CCU_BGR_PA);
+-				can_get_addr(can_id, &smc_can_gpio_va,
+-					     &smc_can_ctrl_va, &smc_can_ccu_va);
++				can_get_addr(can_id, &smc_can_gpio_0,
++					     &smc_can_ctrl_7, &smc_can_ccu_28);
+ 			} else {
+ 				trace_printf(__func__, 430, TRACE_ERROR, true,
+ 					     "*** can%d driver err code = -%d ***\n",
+@@ -70,19 +70,19 @@
+ 			}
+ 			break;
+ 		case CAN_SUBCMD_RESET_DEASSERT:
+-			can_reset_control(can_id, smc_can_ccu_va, 1);
++			can_reset_control(can_id, smc_can_ccu_28, 1);
+ 			break;
+ 		case CAN_SUBCMD_CLK_ENABLE:
+-			can_clk_control(can_id, smc_can_ccu_va, 1);
++			can_clk_control(can_id, smc_can_ccu_28, 1);
+ 			break;
+ 		case CAN_SUBCMD_RESET_ASSERT:
+-			can_reset_control(can_id, smc_can_ccu_va, 0);
++			can_reset_control(can_id, smc_can_ccu_28, 0);
+ 			break;
+ 		case CAN_SUBCMD_CLK_DISABLE:
+-			can_clk_control(can_id, smc_can_ccu_va, 0);
++			can_clk_control(can_id, smc_can_ccu_28, 0);
+ 			break;
+ 		case CAN_SUBCMD_GPIO_CFG:
+-			can_gpio_config(can_id, smc_can_gpio_va);
++			can_gpio_config(can_id, smc_can_gpio_0);
+ 			break;
+ 		case CAN_SUBCMD_GET_BASE:
+ 			if (can_id == 0) {
+--- a/core/drivers/smc_asm.S
++++ b/core/drivers/smc_asm.S
+@@ -178,6 +178,7 @@
+ 
+ .section .rodata.sunxi_smc_config,"a",%progbits
+ .Lfunction_text: .asciz "sunxi_smc_config"
++.section .rodata.str1.1,"aMS",%progbits,1
+ .Lalignment_text: .asciz "TA RAM not SMC align, extra 0x%llx byte mem config secured!"
+ .Lcapacity_text: .asciz "Not enough SMC region, 0x%llx byte ta ram left unsecured"
+ .Lno_register_text: .asciz "no available region for smc config!"
+@@ -185,5 +186,6 @@
+ .asciz "sec mem [%d] size:0x%llx \n"
+ .asciz "sec mem [%d](drm) addr:0x%llx \n"
+ .asciz "sec mem [%d](drm) size:0x%llx \n"
++.section .rodata.generate_smc_mem_map,"a",%progbits
+ .Lgenerator_text: .asciz "generate_smc_mem_map"
+ .section .note.GNU-stack,"",%progbits
+--- a/core/drivers/sunxi_can.c
++++ b/core/drivers/sunxi_can.c
+@@ -25,7 +25,7 @@
+ #define CAN_SUBCMD_GET_BASE	0xffff0008U
+ 
+ static vaddr_t can_ctrl_base[CAN_MAX_NUM];
+-static vaddr_t can_ccu_base;
++static vaddr_t can_ccu_map;
+ static vaddr_t can_pin_base;
+ 
+ int can_check_chip_id(uint32_t chip_id)
+@@ -50,8 +50,8 @@
+ 		can_pin_base = (vaddr_t)phys_to_virt_io(gpio_pa);
+ 	if (!can_ctrl_base[can_id])
+ 		can_ctrl_base[can_id] = (vaddr_t)phys_to_virt_io(can_pa);
+-	if (!can_ccu_base)
+-		can_ccu_base = (vaddr_t)phys_to_virt_io(ccu_pa);
++	if (!can_ccu_map)
++		can_ccu_map = (vaddr_t)phys_to_virt_io(ccu_pa);
+ 
+ 	return 0;
+ }
+@@ -61,7 +61,7 @@
+ {
+ 	*gpio_va = (uint32_t)can_pin_base;
+ 	*can_va = (uint32_t)can_ctrl_base[can_id];
+-	*ccu_va = (uint32_t)can_ccu_base;
++	*ccu_va = (uint32_t)can_ccu_map;
+ }
+ 
+ void can_set_mode_dummy(vaddr_t base, uint32_t mode)
+--- a/core/drivers/sunxi_ta_preprocess.c
++++ b/core/drivers/sunxi_ta_preprocess.c
+@@ -9,8 +9,6 @@
+ #include <tee_api_types.h>
+ #include <trace.h>
+ #include "sunxi_efuse.h"
+-extern int __tp_pad_0; extern int __tp_pad_1; extern int __tp_pad_2; extern int __tp_pad_3;
+-#line 12
+ 
+ #define SUNXI_TA_MAGIC		0x41775461U /* "aTwA" */
+ #define SUNXI_TA_HDR_SIZE	16U
+@@ -77,32 +75,49 @@
+ 	return res;
+ }
+ 
+-static TEE_Result decrypt_ta(void **cipher_ctx, const uint8_t *key,
+-			     const uint8_t *src, uint8_t *dst, size_t *ta_len)
++static inline __attribute__((always_inline)) TEE_Result
++decrypt_ta_body(uint8_t key_type, const uint8_t *src, uint8_t *dst,
++		size_t *ta_len)
+ {
+ 	TEE_Result res;
++	void *cipher_ctx;
++	uint8_t ssk_len[32];
++	uint8_t key[50];
++
++	memset(key, 0, sizeof(key));
++	key[7] = 1;
++	cipher_ctx = NULL;
++
++	if (key_type == 1)
++		res = derive_ta_key(key);
++	else
++		res = syscall_sunxi_efuse_read("ssk", ssk_len, key);
+ 
+-	res = crypto_cipher_alloc_ctx(cipher_ctx, TEE_ALG_AES_ECB_NOPAD);
+ 	if (res != TEE_SUCCESS)
+ 		return res;
+ 
+-	res = crypto_cipher_init(*cipher_ctx, TEE_ALG_AES_ECB_NOPAD,
++	res = crypto_cipher_alloc_ctx(&cipher_ctx, TEE_ALG_AES_ECB_NOPAD);
++	if (res != TEE_SUCCESS)
++		return res;
++
++	res = crypto_cipher_init(cipher_ctx, TEE_ALG_AES_ECB_NOPAD,
+ 				 TEE_MODE_DECRYPT, key, 16, NULL, 0, NULL, 0);
+ 	if (res == TEE_SUCCESS) {
+-		res = crypto_cipher_update(*cipher_ctx, TEE_ALG_AES_ECB_NOPAD,
++		res = crypto_cipher_update(cipher_ctx, TEE_ALG_AES_ECB_NOPAD,
+ 					   TEE_MODE_DECRYPT, true,
+ 					   src + SUNXI_TA_HDR_SIZE, *ta_len,
+ 					   dst);
+ 		if (res == TEE_SUCCESS) {
+ 			*ta_len -= dst[*ta_len - 1];
+-			crypto_cipher_final(*cipher_ctx,
++			crypto_cipher_final(cipher_ctx,
+ 					    TEE_ALG_AES_ECB_NOPAD);
+ 		}
+ 	}
+-	crypto_cipher_free_ctx(*cipher_ctx, TEE_ALG_AES_ECB_NOPAD);
++	crypto_cipher_free_ctx(cipher_ctx, TEE_ALG_AES_ECB_NOPAD);
+ 	return res;
+ }
+ 
++extern int __tap_p0; extern int __tap_p1; extern int __tap_p2; extern int __tap_p3; extern int __tap_p4; extern int __tap_p5; extern int __tap_p6;
+ TEE_Result sunxi_ta_preprocess(void **ta_buf, size_t *ta_len,
+ 			       struct mobj **mobj_ptr)
+ {
+@@ -110,38 +125,19 @@
+ 	struct mobj *mobj = NULL;
+ 	uint8_t *dst = NULL;
+ 	TEE_Result res;
+-	void *cipher_ctx;
+-	uint8_t ssk_len[32];
+-	uint8_t key[50];
+-	uint8_t *src;
+-	uint8_t key_type;
+ 
+ 	if (hdr->magic != SUNXI_TA_MAGIC ||
+ 	    hdr->payload_len != *ta_len - SUNXI_TA_HDR_SIZE) {
+ 		trace_printf(__func__, 138, TRACE_DEBUG, true,
+ 			     "not sunxi ta, no preprocess\n");
+-		res = TEE_SUCCESS;
+-		goto exit;
++		return TEE_SUCCESS;
+ 	}
+ 
+ 	mobj = mobj_mm_alloc(mobj_sec_ddr, *ta_len, &tee_mm_sec_ddr);
+ 	dst = mobj_get_va(mobj, 0);
+ 
+ 	*ta_len -= SUNXI_TA_HDR_SIZE;
+-	src = *ta_buf;
+-	key_type = hdr->key_type;
+-
+-	memset(key, 0, sizeof(key));
+-	key[7] = 1;
+-	cipher_ctx = NULL;
+-
+-	if (key_type == 1)
+-		res = derive_ta_key(key);
+-	else
+-		res = syscall_sunxi_efuse_read("ssk", ssk_len, key);
+-
+-	if (res == TEE_SUCCESS)
+-		res = decrypt_ta(&cipher_ctx, key, src, dst, ta_len);
++	res = decrypt_ta_body(hdr->key_type, *ta_buf, dst, ta_len);
+ 
+ 	if (res == TEE_SUCCESS) {
+ 		thread_rpc_free_payload(*mobj_ptr);
+@@ -150,6 +146,5 @@
+ 	} else {
+ 		mobj_free(mobj);
+ 	}
+-exit:
+ 	return res;
+ }
+--- a/core/drivers/sunxi_keybox.c
++++ b/core/drivers/sunxi_keybox.c
+@@ -122,26 +122,23 @@
+ 			if (keybox_table[i].write_protect == 1 ||
+ 			    in->write_protect != 0) {
+ 				keybox_table[i].write_protect = 2;
+-				goto found;
++				break;
+ 			}
+-			goto exist;
++			trace_printf(__func__, 187, TRACE_ERROR, true,
++				     "the same item %s has already exist\n",
++				     lower_name);
++			return -1;
+ 		}
+ 	}
+-
+-	for (i = 0; i < KEYBOX_MAX_ITEMS; i++) {
+-		if (!keybox_table[i].valid)
+-			goto found;
++	if (i == KEYBOX_MAX_ITEMS) {
++		for (i = 0; i < KEYBOX_MAX_ITEMS; i++) {
++			if (!keybox_table[i].valid)
++				goto found;
++		}
++		trace_printf(__func__, 204, TRACE_ERROR, true,
++			     "all item has been used\n");
++		return -1;
+ 	}
+-	trace_printf(__func__, 204, TRACE_ERROR, true,
+-		     "all item has been used\n");
+-	return -1;
+-
+-exist:
+-	trace_printf(__func__, 187, TRACE_ERROR, true,
+-		     "the same item %s has already exist\n",
+-		     lower_name);
+-	return -1;
+-
+ found:
+ 	keybox_table[i].len = in->len;
+ 	memcpy(keybox_table[i].name, lower_name, strlen(lower_name));
+@@ -160,55 +157,54 @@
+ 		memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);
+ 		trace_printf(NULL, 0, TRACE_INFO, true,
+ 			     "Do secure storage decrypted !!\n");
+-		if (sunxi_keybox_data_decrypt(tmp_buf, in) == 0) {
+-			if (in->flags & 1U) {
+-				uint32_t dst_pa, src_pa;
++		if (sunxi_keybox_data_decrypt(tmp_buf, in) != 0) {
++			trace_printf(__func__, 227, TRACE_ERROR, true,
++				     "sunxi_aes_decrypt_with_hardware_ssk run fail\n");
++			goto err;
++		}
++		if (in->flags & 1U) {
++			uint32_t dst_pa, src_pa;
+ 
+-				trace_printf(NULL, 0, TRACE_INFO, true,
+-					     "keybox is encrypted, now try to decrypted it!!\n");
+-				dst_pa = virt_to_phys(keybox_table[i].data);
+-				src_pa = virt_to_phys(tmp_buf);
+-				if (sunxi_aes_decrypt_with_hardware_cbc(dst_pa, src_pa,
+-									(int)in->len,
+-									sunxi_keybox_cbc_key) != 0) {
+-					trace_printf(__func__, 247, TRACE_ERROR, true,
+-						     "sunxi_aes_decrypt_with_hardware run fail\n");
+-					free(tmp_buf);
+-					return -1;
+-				}
+-			} else {
+-				memcpy(keybox_table[i].data, tmp_buf, in->len);
++			trace_printf(NULL, 0, TRACE_INFO, true,
++				     "keybox is encrypted, now try to decrypted it!!\n");
++			dst_pa = virt_to_phys(keybox_table[i].data);
++			src_pa = virt_to_phys(tmp_buf);
++			if (sunxi_aes_decrypt_with_hardware_cbc(dst_pa, src_pa,
++								(int)in->len,
++								sunxi_keybox_cbc_key) != 0) {
++				trace_printf(__func__, 247, TRACE_ERROR, true,
++					     "sunxi_aes_decrypt_with_hardware run fail\n");
++				goto err;
+ 			}
+-			keybox_table[i].valid = 1;
+ 		} else {
+-			trace_printf(__func__, 227, TRACE_ERROR, true,
+-				     "sunxi_aes_decrypt_with_hardware_ssk run fail\n");
+-			free(tmp_buf);
+-			return -1;
++			memcpy(keybox_table[i].data, tmp_buf, in->len);
+ 		}
++		keybox_table[i].valid = 1;
+ 	} else {
+ 		if (strcmp(lower_name, "hdcpkey") == 0 ||
+ 		    strcmp(lower_name, "verify-boot") == 0) {
+ 			memcpy(keybox_table[i].data, in->data, in->len);
+ 			keybox_table[i].valid = 1;
+-		} else {
+-			memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);
+-			trace_printf(NULL, 0, TRACE_INFO, true,
+-				     "Do secure storage decrypted !!\n");
+-			if (sunxi_keybox_data_decrypt(tmp_buf, in) == 0) {
+-				memcpy(keybox_table[i].data, tmp_buf, in->len);
+-				keybox_table[i].valid = 1;
+-			} else {
+-				trace_printf(__func__, 268, TRACE_ERROR, true,
+-					     "keybox decrytp fail\n");
+-				free(tmp_buf);
+-				return -1;
+-			}
++			goto ok;
+ 		}
++		memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);
++		trace_printf(NULL, 0, TRACE_INFO, true,
++			     "Do secure storage decrypted !!\n");
++		if (sunxi_keybox_data_decrypt(tmp_buf, in) != 0) {
++			trace_printf(__func__, 268, TRACE_ERROR, true,
++				     "keybox decrytp fail\n");
++			goto err;
++		}
++		memcpy(keybox_table[i].data, tmp_buf, in->len);
++		keybox_table[i].valid = 1;
+ 	}
+ 
++ok:
+ 	free(tmp_buf);
+ 	return 0;
++err:
++	free(tmp_buf);
++	return -1;
+ }
+ 
+ int sunxi_keybox_read(const char *name, void *dst, uint32_t len)
+--- a/core/pta/sunxi_utils.c
++++ b/core/pta/sunxi_utils.c
+@@ -51,6 +51,7 @@
+ #line 50
+ TEE_Result sunxi_rpmb_key_burn(uint8_t *key __unused)
+ {
++#line 63
+ 	EMSG("rpmb fs support not enable\n");
+ 	return TEE_SUCCESS;
+ }
+@@ -82,6 +83,7 @@
+ 			break;
+ 	}
+ 	if (i == sizeof(obj.name)) {
++#line 93
+ 		EMSG("secure object name invalid\n");
+ 		return TEE_ERROR_BAD_PARAMETERS;
+ 	}
+@@ -112,12 +114,14 @@
+ 		TEE_Result ret;
+ 
+ 		if (obj.len != 32) {
++#line 130
+ 			EMSG("rpmb_key len %d != 32\n", obj.len);
+ 			res = TEE_ERROR_BAD_PARAMETERS;
+ 			goto out;
+ 		}
+ 		ret = sunxi_rpmb_key_burn(obj.data);
+ 		if (ret != TEE_SUCCESS) {
++#line 137
+ 			EMSG("rpmb key burn failed with:0x%x\n", ret);
+ 			res = ret;
+ 			goto out;
+@@ -190,6 +194,7 @@
+ 	case CMD_EFUSE_BURN:
+ 		return efuse_burn(params);
+ 	default:
++#line 232
+ 		EMSG("unsupported CMD for pta sunxi_utils:0x%x\n", cmd_id);
+ 		return TEE_ERROR_BAD_PARAMETERS;
+ 	}

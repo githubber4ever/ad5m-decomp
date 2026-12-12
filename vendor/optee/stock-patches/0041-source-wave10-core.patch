@@ -1,0 +1,382 @@
+--- a/core/arch/arm/tee/entry_std.c
++++ b/core/arch/arm/tee/entry_std.c
+@@ -31,9 +31,6 @@
+ static struct tee_ta_session_head tee_open_sessions =
+ TAILQ_HEAD_INITIALIZER(tee_open_sessions);
+ 
+-static unsigned int session_pnum;
+-
+-
+ #ifdef CFG_CORE_RESERVED_SHM
+ static struct mobj *shm_mobj;
+ #endif
+@@ -41,75 +38,9 @@
+ static struct mobj **sdp_mem_mobjs;
+ #endif
+ 
++static unsigned int session_pnum;
+ 
+-static void copy_out_param(struct tee_ta_param *ta_param, uint32_t num_params,
+-			   struct optee_msg_param *params, uint64_t *saved_attr)
+-{
+-	size_t n;
+-
+-	for (n = 0; n < num_params; n++) {
+-		switch (TEE_PARAM_TYPE_GET(ta_param->types, n)) {
+-		case TEE_PARAM_TYPE_MEMREF_OUTPUT:
+-		case TEE_PARAM_TYPE_MEMREF_INOUT:
+-			switch (saved_attr[n] & OPTEE_MSG_ATTR_TYPE_MASK) {
+-			case OPTEE_MSG_ATTR_TYPE_TMEM_OUTPUT:
+-			case OPTEE_MSG_ATTR_TYPE_TMEM_INOUT:
+-				params[n].u.tmem.size = ta_param->u[n].mem.size;
+-				break;
+-			case OPTEE_MSG_ATTR_TYPE_RMEM_OUTPUT:
+-			case OPTEE_MSG_ATTR_TYPE_RMEM_INOUT:
+-				params[n].u.rmem.size = ta_param->u[n].mem.size;
+-				break;
+-			default:
+-				break;
+-			}
+-			break;
+-		case TEE_PARAM_TYPE_VALUE_OUTPUT:
+-		case TEE_PARAM_TYPE_VALUE_INOUT:
+-			params[n].u.value.a = ta_param->u[n].val.a;
+-			params[n].u.value.b = ta_param->u[n].val.b;
+-			break;
+-		default:
+-			break;
+-		}
+-	}
+-}
+-
+-/*
+- * Extracts mandatory parameter for open session.
+- *
+- * Returns
+- * false : mandatory parameter wasn't found or malformatted
+- * true  : paramater found and OK
+- */
+-
+-static void cleanup_shm_refs(const uint64_t *saved_attr,
+-			     struct tee_ta_param *param, uint32_t num_params)
+-{
+-	size_t n;
+-
+-	for (n = 0; n < num_params; n++) {
+-		switch (saved_attr[n]) {
+-		case OPTEE_MSG_ATTR_TYPE_TMEM_INPUT:
+-		case OPTEE_MSG_ATTR_TYPE_TMEM_OUTPUT:
+-		case OPTEE_MSG_ATTR_TYPE_TMEM_INOUT:
+-			if (saved_attr[n] & OPTEE_MSG_ATTR_NONCONTIG)
+-				mobj_free(param->u[n].mem.mobj);
+-			break;
+-#ifdef CFG_CORE_DYN_SHM
+-		case OPTEE_MSG_ATTR_TYPE_RMEM_INPUT:
+-		case OPTEE_MSG_ATTR_TYPE_RMEM_OUTPUT:
+-		case OPTEE_MSG_ATTR_TYPE_RMEM_INOUT:
+-			mobj_reg_shm_put(param->u[n].mem.mobj);
+-			break;
+-#endif
+-		default:
+-			break;
+-		}
+-	}
+-}
+-
+-
++extern int __es_param_mem_from_mobj_0; extern int __es_param_mem_from_mobj_1; extern int __es_param_mem_from_mobj_2;
+ #line 44
+ static bool __maybe_unused param_mem_from_mobj(struct param_mem *mem,
+ 					       struct mobj *mobj,
+@@ -268,37 +199,72 @@
+ 	return TEE_SUCCESS;
+ }
+ 
+-
+-#line 520
+-static TEE_Result default_mobj_init(void)
++static void cleanup_shm_refs(const uint64_t *saved_attr,
++			     struct tee_ta_param *param, uint32_t num_params)
+ {
+-#ifdef CFG_CORE_RESERVED_SHM
+-	shm_mobj = mobj_phys_alloc(default_nsec_shm_paddr,
+-				   default_nsec_shm_size, SHM_CACHE_ATTRS,
+-				   CORE_MEM_NSEC_SHM);
+-	if (!shm_mobj)
+-		panic("Failed to register shared memory");
+-#endif
++	size_t n;
+ 
+-#ifdef CFG_SECURE_DATA_PATH
+-	sdp_mem_mobjs = core_sdp_mem_create_mobjs();
+-	if (!sdp_mem_mobjs)
+-		panic("Failed to register SDP memory");
++	for (n = 0; n < num_params; n++) {
++		switch (saved_attr[n]) {
++		case OPTEE_MSG_ATTR_TYPE_TMEM_INPUT:
++		case OPTEE_MSG_ATTR_TYPE_TMEM_OUTPUT:
++		case OPTEE_MSG_ATTR_TYPE_TMEM_INOUT:
++			if (saved_attr[n] & OPTEE_MSG_ATTR_NONCONTIG)
++				mobj_free(param->u[n].mem.mobj);
++			break;
++#ifdef CFG_CORE_DYN_SHM
++		case OPTEE_MSG_ATTR_TYPE_RMEM_INPUT:
++		case OPTEE_MSG_ATTR_TYPE_RMEM_OUTPUT:
++		case OPTEE_MSG_ATTR_TYPE_RMEM_INOUT:
++			mobj_reg_shm_put(param->u[n].mem.mobj);
++			break;
+ #endif
+-
+-	return TEE_SUCCESS;
++		default:
++			break;
++		}
++	}
+ }
+ 
+-driver_init_late(default_mobj_init);
+-
+-void nsec_sessions_list_head(struct tee_ta_session_head **open_sessions)
++static void copy_out_param(struct tee_ta_param *ta_param, uint32_t num_params,
++			   struct optee_msg_param *params, uint64_t *saved_attr)
+ {
+-	*open_sessions = &tee_open_sessions;
+-}
++	size_t n;
+ 
+-/* Note: this function is weak to let platforms add special handling */
++	for (n = 0; n < num_params; n++) {
++		switch (TEE_PARAM_TYPE_GET(ta_param->types, n)) {
++		case TEE_PARAM_TYPE_MEMREF_OUTPUT:
++		case TEE_PARAM_TYPE_MEMREF_INOUT:
++			switch (saved_attr[n] & OPTEE_MSG_ATTR_TYPE_MASK) {
++			case OPTEE_MSG_ATTR_TYPE_TMEM_OUTPUT:
++			case OPTEE_MSG_ATTR_TYPE_TMEM_INOUT:
++				params[n].u.tmem.size = ta_param->u[n].mem.size;
++				break;
++			case OPTEE_MSG_ATTR_TYPE_RMEM_OUTPUT:
++			case OPTEE_MSG_ATTR_TYPE_RMEM_INOUT:
++				params[n].u.rmem.size = ta_param->u[n].mem.size;
++				break;
++			default:
++				break;
++			}
++			break;
++		case TEE_PARAM_TYPE_VALUE_OUTPUT:
++		case TEE_PARAM_TYPE_VALUE_INOUT:
++			params[n].u.value.a = ta_param->u[n].val.a;
++			params[n].u.value.b = ta_param->u[n].val.b;
++			break;
++		default:
++			break;
++		}
++	}
++}
+ 
+-#line 267
++/*
++ * Extracts mandatory parameter for open session.
++ *
++ * Returns
++ * false : mandatory parameter wasn't found or malformatted
++ * true  : paramater found and OK
++ */
+ static TEE_Result get_open_session_meta(size_t num_params,
+ 					struct optee_msg_param *params,
+ 					size_t *num_meta, TEE_UUID *uuid,
+@@ -502,6 +468,22 @@
+ }
+ #endif /*CFG_CORE_DYN_SHM*/
+ 
++void nsec_sessions_list_head(struct tee_ta_session_head **open_sessions)
++{
++	*open_sessions = &tee_open_sessions;
++}
++
++/* Note: this function is weak to let platforms add special handling */
++uint32_t __weak tee_entry_std(struct optee_msg_arg *arg, uint32_t num_params)
++{
++	return __tee_entry_std(arg, num_params);
++}
++
++/*
++ * If tee_entry_std() is overridden, it's still supposed to call this
++ * function.
++ */
++extern int __es___tee_entry_std_0; extern int __es___tee_entry_std_1; extern int __es___tee_entry_std_2; extern int __es___tee_entry_std_3; extern int __es___tee_entry_std_4; extern int __es___tee_entry_std_5; extern int __es___tee_entry_std_6; extern int __es___tee_entry_std_7; extern int __es___tee_entry_std_8; extern int __es___tee_entry_std_9; extern int __es___tee_entry_std_10; extern int __es___tee_entry_std_11; extern int __es___tee_entry_std_12; extern int __es___tee_entry_std_13; extern int __es___tee_entry_std_14; extern int __es___tee_entry_std_15; extern int __es___tee_entry_std_16; extern int __es___tee_entry_std_17; extern int __es___tee_entry_std_18; extern int __es___tee_entry_std_19; extern int __es___tee_entry_std_20; extern int __es___tee_entry_std_21; extern int __es___tee_entry_std_22; extern int __es___tee_entry_std_23; extern int __es___tee_entry_std_24; extern int __es___tee_entry_std_25; extern int __es___tee_entry_std_26; extern int __es___tee_entry_std_27; extern int __es___tee_entry_std_28; extern int __es___tee_entry_std_29; extern int __es___tee_entry_std_30;
+ #line 485
+ uint32_t __tee_entry_std(struct optee_msg_arg *arg, uint32_t num_params)
+ {
+@@ -538,13 +520,25 @@
+ 	return rv;
+ }
+ 
+-
+-uint32_t __weak tee_entry_std(struct optee_msg_arg *arg, uint32_t num_params)
++extern int __es_default_mobj_init_0; extern int __es_default_mobj_init_1;
++#line 520
++static TEE_Result default_mobj_init(void)
+ {
+-	return __tee_entry_std(arg, num_params);
++#ifdef CFG_CORE_RESERVED_SHM
++	shm_mobj = mobj_phys_alloc(default_nsec_shm_paddr,
++				   default_nsec_shm_size, SHM_CACHE_ATTRS,
++				   CORE_MEM_NSEC_SHM);
++	if (!shm_mobj)
++		panic("Failed to register shared memory");
++#endif
++
++#ifdef CFG_SECURE_DATA_PATH
++	sdp_mem_mobjs = core_sdp_mem_create_mobjs();
++	if (!sdp_mem_mobjs)
++		panic("Failed to register SDP memory");
++#endif
++
++	return TEE_SUCCESS;
+ }
+ 
+-/*
+- * If tee_entry_std() is overridden, it's still supposed to call this
+- * function.
+- */
++driver_init_late(default_mobj_init);
+--- a/core/arch/arm/tee/sub.mk
++++ b/core/arch/arm/tee/sub.mk
+@@ -7,7 +7,7 @@
+ srcs-y += svc_dummy.c
+ endif
+ srcs-y += entry_std.c
+-cflags-entry_std.c-y += -fno-toplevel-reorder
++cflags-entry_std.c-y += -fno-ipa-cp
+ srcs-y += entry_fast.c
+ cppflags-entry_fast.c-y += -DTEE_IMPL_GIT_SHA1=$(TEE_IMPL_GIT_SHA1)
+ srcs-y += init.c
+--- a/core/arch/arm/tee/entry_fast.c
++++ b/core/arch/arm/tee/entry_fast.c
+@@ -124,20 +124,14 @@
+ 		args->a1 |= OPTEE_SMC_SEC_CAP_DYNAMIC_SHM;
+ #endif
+ 
++#line 125
+ 	DMSG("Dynamic shared memory is %sabled", dyn_shm_en ? "en" : "dis");
+ }
+ 
+ #ifdef CFG_SUN8IW20P1
+-int __weak is_read_addr_valid(paddr_t pa __unused)
+-{
+-	return 1;
+-}
+-
+-int __weak is_write_addr_valid(paddr_t pa __unused)
+-{
+-	return 1;
+-}
+ 
++extern int __ef_w0; extern int __ef_w1; extern int __ef_w2; extern int __ef_w3; extern int __ef_w4; extern int __ef_w5;
++#line 141
+ static void __noinline tee_entry_reg_rw(struct thread_smc_args *args)
+ {
+ 	vaddr_t va;
+@@ -483,3 +477,4 @@
+ 	args->a1 = CFG_OPTEE_REVISION_MINOR;
+ 	args->a2 = TEE_IMPL_GIT_SHA1;
+ }
++
+--- a/core/arch/arm/mm/core_mmu.c
++++ b/core/arch/arm/mm/core_mmu.c
+@@ -1146,7 +1146,7 @@
+ 			pbuf_is_nsec_ddr(pbuf, len);
+ 	case CORE_MEM_TEE_RAM:
+ 		return core_is_buffer_inside(pbuf, len, TEE_RAM_START,
+-							TEE_RAM_PH_SIZE);
++							0x80000);
+ 	case CORE_MEM_TA_RAM:
+ 		#ifdef CFG_SUN8IW20P1
+ 		return core_is_buffer_inside(pbuf, len, tee_mm_sec_ddr.lo,
+--- a/core/arch/arm/kernel/ree_fs_ta.c
++++ b/core/arch/arm/kernel/ree_fs_ta.c
+@@ -65,6 +65,7 @@
+ 
+ 	*ta = mobj_get_va(*mobj, 0);
+ 	/* We don't expect NULL as thread_rpc_alloc_payload() was successful */
++#line 64
+ 	assert(*ta);
+ 	*ta_size = params[1].u.memref.size;
+ 
+--- a/core/arch/arm/kernel/thread.c
++++ b/core/arch/arm/kernel/thread.c
+@@ -987,6 +987,7 @@
+ 	return &threads[thread_get_id()].tsd;
+ }
+ 
++#line 991
+ struct thread_ctx_regs *thread_get_ctx_regs(void)
+ {
+ 	struct thread_core_local *l = thread_get_core_local();
+--- a/core/arch/arm/kernel/thread_optee_smc.c
++++ b/core/arch/arm/kernel/thread_optee_smc.c
+@@ -166,6 +166,7 @@
+ 	uint32_t rv = 0;
+ 
+ 	if (a0 != OPTEE_SMC_CALL_WITH_ARG) {
++#line 175
+ 		EMSG("Unknown SMC 0x%"PRIx32, a0);
+ 		DMSG("Expected 0x%x", OPTEE_SMC_CALL_WITH_ARG);
+ 		return OPTEE_SMC_RETURN_EBADCMD;
+@@ -548,6 +549,7 @@
+ 		return NULL;
+ 	}
+ 
++#line 558
+ 	assert(mobj_is_nonsec(mobj));
+ 
+ 	return mobj;
+--- a/core/arch/arm/kernel/generic_boot.c
++++ b/core/arch/arm/kernel/generic_boot.c
+@@ -117,7 +117,9 @@
+ {
+ 	struct sm_nsec_ctx *nsec_ctx;
+ 
++#line 146
+ 	assert(nsec_entry != PADDR_INVALID);
++#line 121
+ 
+ 	/* Initialize secure monitor */
+ 	nsec_ctx = sm_get_nsec_ctx();
+--- a/core/arch/arm/mm/tee_mmu.c
++++ b/core/arch/arm/mm/tee_mmu.c
+@@ -95,6 +95,7 @@
+ 	end_va = ROUNDUP(begin_va + reg->size + pad_end + pad, granul);
+ 
+ 	if (end_va <= next_reg->va) {
++#line 97
+ 		assert(!reg->va || reg->va == begin_va);
+ 		return begin_va;
+ 	}
+--- a/core/arch/arm/tee/init.c
++++ b/core/arch/arm/tee/init.c
+@@ -69,6 +69,7 @@
+ 	 */
+ 	fobj_generate_authenc_key();
+ 
++#line 74
+ 	IMSG("Initialized");
+ 	return TEE_SUCCESS;
+ }
+--- a/core/arch/arm/plat-sun8iw20p1/handlers.c
++++ b/core/arch/arm/plat-sun8iw20p1/handlers.c
+@@ -10,3 +10,14 @@
+ {
+     __do_panic(plat_main_file_name, 183, plat_itr_handler_name_3, 0);
+ }
++#include <types_ext.h>
++int is_read_addr_valid(paddr_t pa);
++int is_write_addr_valid(paddr_t pa);
++int __weak is_read_addr_valid(paddr_t pa __unused)
++{
++	return 1;
++}
++int __weak is_write_addr_valid(paddr_t pa __unused)
++{
++	return 1;
++}

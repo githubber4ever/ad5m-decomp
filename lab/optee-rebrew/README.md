@@ -20,13 +20,13 @@ verification always tests the tracked upstream sources without duplicating code.
 
 | Metric | Value | Notes |
 |---|---|---|
-| **Whole-binary byte match (`optee.bin`)** | **299,453 / 300,248 B (99.74%)** | Exact 300,248 B (0-B delta), **795** differing bytes (down from 166,266) |
+| **Whole-binary byte match (`optee.bin`)** | **300,024 / 300,248 B (99.93%)** | Exact 300,248 B (0-B delta), only **224** differing bytes (down from 166,266) |
 | **100% byte-identical sections** | **5 / 7 sections (0 diffs)** | `header` (16,384 B), `standby` (16,384 B), `.ARM.exidx` (9,832 B), `.ARM.extab` (2,216 B), `.data` (1,240 B) |
 | **`.ARM.exidx` functions matched** | **1,229 / 1,229 (100.00%)** | Both size-matched AND exact-VA matched (`0` differing bytes / 9,832 B) |
-| **`.text` byte match** | **179,628 / 180,224 B (99.67%)** | Only **596** differing bytes remaining |
-| **`.rodata` byte match** | **73,769 / 73,968 B (99.73%)** | Only **199 B** left (`entry_std.o` 197 B + `sunxi_utils.o` 2 B); `ldelf`, `ta_pub_key..libutils`, `core_mmu.o`, `generic_boot.o`, `sunxi_keybox.o`, & `scattered_arrays` are **0 diffs** |
+| **`.text` byte match** | **180,054 / 180,224 B (99.91%)** | Only **170** differing bytes left (`sunxi_keybox_store` 76, `console_init` 34, `secure_object_down` 28, `tee_shm_phys_to_virt` 23, 2 veneers 9) |
+| **`.rodata` byte match** | **73,914 / 73,968 B (99.93%)** | Only **54 B** left (`sunxi_keybox_store` string order); `entry_std.o`, `ldelf`, `ta_pub_key..libutils`, `core_mmu.o`, `generic_boot.o`, `sunxi_utils.o`, & `scattered_arrays` are **0 diffs** |
 | **Rebrew cataloged vendor functions** | **54 functions (7,268 B, 10 TUs)** | `rebrew test --all --no-promote`: **54 / 54 clean** |
-| **Dual-build determinism** | **Pass (`0` warnings under `WARNS=3`)** | Reference-free dual clean builds `cmp -s` exit 0 (`73ff85c5…`) |
+| **Dual-build determinism** | **Pass (`0` warnings under `WARNS=3`)** | Reference-free dual clean builds `cmp -s` exit 0 (`3a8afa51…`) |
 | **Toolchain** | **Linaro GCC 5.3.1 (`2016.05`)** | `arm-linux-gnueabi`, Thumb-2 carrier / ARM standby |
 
 ## Setup Instructions
