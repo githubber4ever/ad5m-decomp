@@ -1,0 +1,788 @@
+#include <stdint.h>
+#include <stddef.h>
+
+namespace AlibabaCloud {
+namespace OSS {
+namespace tinyxml2 {
+
+class XMLDocument;
+class XMLElement;
+class XMLAttribute;
+class XMLComment;
+class XMLText;
+class XMLDeclaration;
+class XMLUnknown;
+
+enum XMLError {
+    XML_SUCCESS = 0,
+    XML_NO_ATTRIBUTE,
+    XML_WRONG_ATTRIBUTE_TYPE,
+    XML_ERROR_FILE_NOT_FOUND,
+    XML_ERROR_FILE_COULD_NOT_BE_OPENED,
+    XML_ERROR_FILE_READ_ERROR,
+    XML_ERROR_PARSING_ELEMENT,
+    XML_ERROR_PARSING_ATTRIBUTE,
+    XML_ERROR_PARSING_TEXT,
+    XML_ERROR_PARSING_CDATA,
+    XML_ERROR_PARSING_COMMENT,
+    XML_ERROR_PARSING_DECLARATION,
+    XML_ERROR_PARSING_UNKNOWN,
+    XML_ERROR_EMPTY_DOCUMENT,
+    XML_ERROR_MISMATCHED_ELEMENT,
+    XML_ERROR_PARSING,
+    XML_CAN_NOT_CONVERT_TEXT,
+    XML_NO_TEXT_NODE,
+    XML_ERROR_COUNT
+};
+
+class StrPair {
+public:
+    int _flags;    // +0x00
+    char *_start;  // +0x04
+    char *_end;    // +0x08
+
+    void SetStr(const char *str, int flags = 0);
+    void SetInternedStr(const char *str);
+    const char *GetStr();
+};
+
+class XMLUtil {
+public:
+    static bool StringEqual(const char *p, const char *q, int nChar = 0x7fffffff);
+    static void ToStr(int v, char *buffer, int bufferSize);
+    static void ToStr(unsigned v, char *buffer, int bufferSize);
+    static void ToStr(bool v, char *buffer, int bufferSize);
+    static void ToStr(float v, char *buffer, int bufferSize);
+    static void ToStr(double v, char *buffer, int bufferSize);
+    static void ToStr(int64_t v, char *buffer, int bufferSize);
+
+    static bool ToInt(const char *str, int *value);
+    static bool ToUnsigned(const char *str, unsigned *value);
+    static bool ToBool(const char *str, bool *value);
+    static bool ToFloat(const char *str, float *value);
+    static bool ToDouble(const char *str, double *value);
+    static bool ToInt64(const char *str, int64_t *value);
+};
+
+class XMLVisitor {
+public:
+    virtual ~XMLVisitor() {}
+    virtual bool VisitEnter(const XMLDocument &doc);
+    virtual bool VisitExit(const XMLDocument &doc);
+    virtual bool VisitEnter(const XMLElement &element, const XMLAttribute *firstAttribute);
+    virtual bool VisitExit(const XMLElement &element);
+    virtual bool Visit(const XMLDeclaration &declaration);
+    virtual bool Visit(const XMLText &text);
+    virtual bool Visit(const XMLComment &comment);
+    virtual bool Visit(const XMLUnknown &unknown);
+};
+
+class XMLNode {
+public:
+    XMLDocument *_document;  // +0x04
+    XMLNode *_parent;        // +0x08
+    mutable StrPair _value;  // +0x0c (12 bytes -> ends at 0x18)
+    int _parseLineNum;       // +0x18
+    XMLNode *_firstChild;    // +0x1c
+    XMLNode *_lastChild;     // +0x20
+    XMLNode *_prev;          // +0x24
+    XMLNode *_next;          // +0x28
+    void *_userData;         // +0x2c
+    void *_memPool;          // +0x30
+
+    virtual XMLElement *ToElement();
+    virtual XMLText *ToText();
+    virtual XMLComment *ToComment();
+    virtual XMLDocument *ToDocument();
+    virtual XMLDeclaration *ToDeclaration();
+    virtual XMLUnknown *ToUnknown();
+    virtual const XMLElement *ToElement() const;
+    virtual const XMLText *ToText() const;
+    virtual const XMLComment *ToComment() const;
+    virtual const XMLDocument *ToDocument() const;
+    virtual const XMLDeclaration *ToDeclaration() const;
+    virtual const XMLUnknown *ToUnknown() const;
+
+    const char *Value() const;
+    void SetValue(const char *val, bool staticMem = false);
+    const XMLElement *FirstChildElement(const char *name = 0) const;
+    XMLElement *FirstChildElement(const char *name = 0);
+    const XMLElement *LastChildElement(const char *name = 0) const;
+    const XMLElement *NextSiblingElement(const char *name = 0) const;
+    const XMLElement *PreviousSiblingElement(const char *name = 0) const;
+    void DeleteChildren();
+    void DeleteChild(XMLNode *node);
+
+    virtual ~XMLNode();
+
+protected:
+    void Unlink(XMLNode *child);
+    static void DeleteNode(XMLNode *node);
+    const XMLElement *ToElementWithName(const char *name) const;
+};
+
+class XMLText : public XMLNode {
+public:
+    bool _isCData; // +0x34
+
+    void SetCData(bool isCData);
+    bool CData() const;
+
+    virtual XMLNode *ShallowClone(XMLDocument *document) const;
+    virtual bool ShallowEqual(const XMLNode *compare) const;
+    virtual bool Accept(XMLVisitor *visitor) const;
+};
+
+class XMLComment : public XMLNode {
+public:
+    virtual XMLNode *ShallowClone(XMLDocument *document) const;
+    virtual bool ShallowEqual(const XMLNode *compare) const;
+    virtual bool Accept(XMLVisitor *visitor) const;
+};
+
+class XMLDeclaration : public XMLNode {
+public:
+    virtual XMLNode *ShallowClone(XMLDocument *document) const;
+    virtual bool ShallowEqual(const XMLNode *compare) const;
+    virtual bool Accept(XMLVisitor *visitor) const;
+};
+
+class XMLUnknown : public XMLNode {
+public:
+    virtual XMLNode *ShallowClone(XMLDocument *document) const;
+    virtual bool ShallowEqual(const XMLNode *compare) const;
+    virtual bool Accept(XMLVisitor *visitor) const;
+};
+
+class XMLAttribute {
+public:
+    mutable StrPair _name;   // +0x04
+    mutable StrPair _value;  // +0x10
+    int _parseLineNum;       // +0x1c
+    XMLAttribute *_next;     // +0x20
+    void *_memPool;          // +0x24
+
+    virtual ~XMLAttribute();
+
+    const char *Name() const;
+    const char *Value() const;
+    void SetName(const char *name);
+
+    XMLError QueryIntValue(int *value) const;
+    XMLError QueryUnsignedValue(unsigned int *value) const;
+    XMLError QueryInt64Value(int64_t *value) const;
+    XMLError QueryBoolValue(bool *value) const;
+    XMLError QueryFloatValue(float *value) const;
+    XMLError QueryDoubleValue(double *value) const;
+
+    void SetAttribute(const char *value);
+    void SetAttribute(int value);
+    void SetAttribute(unsigned value);
+    void SetAttribute(int64_t value);
+    void SetAttribute(bool value);
+    void SetAttribute(double value);
+    void SetAttribute(float value);
+};
+
+class XMLElement : public XMLNode {
+public:
+    const char *Name() const;
+    void SetName(const char *str, bool staticMem = false);
+
+    const XMLAttribute *FindAttribute(const char *name) const;
+    XMLAttribute *FindOrCreateAttribute(const char *name);
+
+    XMLError QueryIntAttribute(const char *name, int *value) const;
+    XMLError QueryUnsignedAttribute(const char *name, unsigned int *value) const;
+    XMLError QueryInt64Attribute(const char *name, int64_t *value) const;
+    XMLError QueryBoolAttribute(const char *name, bool *value) const;
+    XMLError QueryDoubleAttribute(const char *name, double *value) const;
+    XMLError QueryFloatAttribute(const char *name, float *value) const;
+
+    int IntAttribute(const char *name, int defaultValue = 0) const;
+    unsigned UnsignedAttribute(const char *name, unsigned defaultValue = 0) const;
+    int64_t Int64Attribute(const char *name, int64_t defaultValue = 0) const;
+    bool BoolAttribute(const char *name, bool defaultValue = false) const;
+    double DoubleAttribute(const char *name, double defaultValue = 0) const;
+    float FloatAttribute(const char *name, float defaultValue = 0) const;
+
+    void SetAttribute(const char *name, const char *value);
+
+    void SetText(const char *inText);
+    void SetText(int value);
+    void SetText(unsigned value);
+    void SetText(int64_t value);
+    void SetText(bool value);
+    void SetText(float value);
+    void SetText(double value);
+
+    XMLError QueryIntText(int *ival) const;
+    XMLError QueryUnsignedText(unsigned *uval) const;
+    XMLError QueryInt64Text(int64_t *uval) const;
+    XMLError QueryBoolText(bool *bval) const;
+    XMLError QueryDoubleText(double *dval) const;
+    XMLError QueryFloatText(float *fval) const;
+
+    int IntText(int defaultValue = 0) const;
+    unsigned UnsignedText(unsigned defaultValue = 0) const;
+    int64_t Int64Text(int64_t defaultValue = 0) const;
+    bool BoolText(bool defaultValue = false) const;
+    double DoubleText(double defaultValue = 0) const;
+    float FloatText(float defaultValue = 0) const;
+};
+
+class XMLDocument : public XMLNode {
+public:
+    XMLComment *NewComment(const char *str);
+    XMLText *NewText(const char *str);
+    XMLDeclaration *NewDeclaration(const char *str = 0);
+    XMLUnknown *NewUnknown(const char *str);
+};
+
+// --- XMLNode methods ---
+
+// ADDRESS: FIRMWAREEXE 0x00315a30
+XMLElement *XMLNode::FirstChildElement(const char *name)
+{
+    return const_cast<XMLElement *>(const_cast<const XMLNode *>(this)->FirstChildElement(name));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034ad70
+const char *XMLNode::Value() const
+{
+    if (this->ToDocument())
+        return 0;
+    return _value.GetStr();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034adac
+void XMLNode::SetValue(const char *str, bool staticMem)
+{
+    if (staticMem) {
+        _value.SetInternedStr(str);
+    } else {
+        _value.SetStr(str);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034ae3c
+void XMLNode::DeleteChildren()
+{
+    while (_firstChild) {
+        DeleteChild(_firstChild);
+    }
+    _firstChild = _lastChild = 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034aee0
+void XMLNode::DeleteChild(XMLNode *node)
+{
+    Unlink(node);
+    DeleteNode(node);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034b068
+const XMLElement *XMLNode::FirstChildElement(const char *name) const
+{
+    for (const XMLNode *node = _firstChild; node; node = node->_next) {
+        const XMLElement *element = node->ToElementWithName(name);
+        if (element) {
+            return element;
+        }
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034b0a4
+const XMLElement *XMLNode::LastChildElement(const char *name) const
+{
+    for (const XMLNode *node = _lastChild; node; node = node->_prev) {
+        const XMLElement *element = node->ToElementWithName(name);
+        if (element) {
+            return element;
+        }
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034b0e0
+const XMLElement *XMLNode::NextSiblingElement(const char *name) const
+{
+    for (const XMLNode *node = _next; node; node = node->_next) {
+        const XMLElement *element = node->ToElementWithName(name);
+        if (element) {
+            return element;
+        }
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034b11c
+const XMLElement *XMLNode::PreviousSiblingElement(const char *name) const
+{
+    for (const XMLNode *node = _prev; node; node = node->_prev) {
+        const XMLElement *element = node->ToElementWithName(name);
+        if (element) {
+            return element;
+        }
+    }
+    return 0;
+}
+
+// --- XMLText methods ---
+
+// ADDRESS: FIRMWAREEXE 0x0034b5ec
+XMLNode *XMLText::ShallowClone(XMLDocument *doc) const
+{
+    if (!doc) {
+        doc = _document;
+    }
+    XMLText *text = doc->NewText(Value());
+    text->SetCData(this->CData());
+    return text;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034b630
+bool XMLText::ShallowEqual(const XMLNode *compare) const
+{
+    const XMLText *text = compare->ToText();
+    return (text && XMLUtil::StringEqual(text->Value(), Value()));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034b684
+bool XMLText::Accept(XMLVisitor *visitor) const
+{
+    return visitor->Visit(*this);
+}
+
+// --- XMLComment methods ---
+
+// ADDRESS: FIRMWAREEXE 0x0034b774
+XMLNode *XMLComment::ShallowClone(XMLDocument *doc) const
+{
+    if (!doc) {
+        doc = _document;
+    }
+    XMLComment *comment = doc->NewComment(Value());
+    return comment;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034b7a8
+bool XMLComment::ShallowEqual(const XMLNode *compare) const
+{
+    const XMLComment *comment = compare->ToComment();
+    return (comment && XMLUtil::StringEqual(comment->Value(), Value()));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034b7fc
+bool XMLComment::Accept(XMLVisitor *visitor) const
+{
+    return visitor->Visit(*this);
+}
+
+// --- XMLDeclaration methods ---
+
+// ADDRESS: FIRMWAREEXE 0x0034b8ec
+XMLNode *XMLDeclaration::ShallowClone(XMLDocument *doc) const
+{
+    if (!doc) {
+        doc = _document;
+    }
+    XMLDeclaration *dec = doc->NewDeclaration(Value());
+    return dec;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034b920
+bool XMLDeclaration::ShallowEqual(const XMLNode *compare) const
+{
+    const XMLDeclaration *declaration = compare->ToDeclaration();
+    return (declaration && XMLUtil::StringEqual(declaration->Value(), Value()));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034b974
+bool XMLDeclaration::Accept(XMLVisitor *visitor) const
+{
+    return visitor->Visit(*this);
+}
+
+// --- XMLUnknown methods ---
+
+// ADDRESS: FIRMWAREEXE 0x0034ba64
+XMLNode *XMLUnknown::ShallowClone(XMLDocument *doc) const
+{
+    if (!doc) {
+        doc = _document;
+    }
+    XMLUnknown *text = doc->NewUnknown(Value());
+    return text;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034ba98
+bool XMLUnknown::ShallowEqual(const XMLNode *compare) const
+{
+    const XMLUnknown *unknown = compare->ToUnknown();
+    return (unknown && XMLUtil::StringEqual(unknown->Value(), Value()));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034baec
+bool XMLUnknown::Accept(XMLVisitor *visitor) const
+{
+    return visitor->Visit(*this);
+}
+
+// --- XMLAttribute methods ---
+
+// ADDRESS: FIRMWAREEXE 0x0034bb10
+const char *XMLAttribute::Name() const
+{
+    return _name.GetStr();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bb2c
+const char *XMLAttribute::Value() const
+{
+    return _value.GetStr();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bbf0
+void XMLAttribute::SetName(const char *n)
+{
+    _name.SetStr(n);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bc10
+XMLError XMLAttribute::QueryIntValue(int *value) const
+{
+    if (XMLUtil::ToInt(Value(), value)) {
+        return XML_SUCCESS;
+    }
+    return XML_WRONG_ATTRIBUTE_TYPE;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bc40
+XMLError XMLAttribute::QueryUnsignedValue(unsigned int *value) const
+{
+    if (XMLUtil::ToUnsigned(Value(), value)) {
+        return XML_SUCCESS;
+    }
+    return XML_WRONG_ATTRIBUTE_TYPE;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bc70
+XMLError XMLAttribute::QueryInt64Value(int64_t *value) const
+{
+    if (XMLUtil::ToInt64(Value(), value)) {
+        return XML_SUCCESS;
+    }
+    return XML_WRONG_ATTRIBUTE_TYPE;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bca0
+XMLError XMLAttribute::QueryBoolValue(bool *value) const
+{
+    if (XMLUtil::ToBool(Value(), value)) {
+        return XML_SUCCESS;
+    }
+    return XML_WRONG_ATTRIBUTE_TYPE;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bcd0
+XMLError XMLAttribute::QueryFloatValue(float *value) const
+{
+    if (XMLUtil::ToFloat(Value(), value)) {
+        return XML_SUCCESS;
+    }
+    return XML_WRONG_ATTRIBUTE_TYPE;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bd00
+XMLError XMLAttribute::QueryDoubleValue(double *value) const
+{
+    if (XMLUtil::ToDouble(Value(), value)) {
+        return XML_SUCCESS;
+    }
+    return XML_WRONG_ATTRIBUTE_TYPE;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bd30
+void XMLAttribute::SetAttribute(const char *v)
+{
+    _value.SetStr(v);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bd50
+void XMLAttribute::SetAttribute(int v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    _value.SetStr(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bd80
+void XMLAttribute::SetAttribute(unsigned v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    _value.SetStr(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bdb0
+void XMLAttribute::SetAttribute(int64_t v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    _value.SetStr(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bde0
+void XMLAttribute::SetAttribute(bool v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    _value.SetStr(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034be10
+void XMLAttribute::SetAttribute(double v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    _value.SetStr(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034be40
+void XMLAttribute::SetAttribute(float v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    _value.SetStr(buf);
+}
+
+// --- XMLElement methods ---
+
+// ADDRESS: FIRMWAREEXE 0x00315a4c
+const char *XMLElement::Name() const
+{
+    return Value();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e730
+void XMLElement::SetName(const char *str, bool staticMem)
+{
+    SetValue(str, staticMem);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e778
+XMLError XMLElement::QueryIntAttribute(const char *name, int *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryIntValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e7ac
+XMLError XMLElement::QueryUnsignedAttribute(const char *name, unsigned int *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryUnsignedValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e7e0
+XMLError XMLElement::QueryInt64Attribute(const char *name, int64_t *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryInt64Value(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e814
+XMLError XMLElement::QueryBoolAttribute(const char *name, bool *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryBoolValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e848
+XMLError XMLElement::QueryDoubleAttribute(const char *name, double *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryDoubleValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e87c
+XMLError XMLElement::QueryFloatAttribute(const char *name, float *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryFloatValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e8b0
+void XMLElement::SetAttribute(const char *name, const char *value)
+{
+    XMLAttribute *a = FindOrCreateAttribute(name);
+    a->SetAttribute(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bfc8
+int XMLElement::IntAttribute(const char *name, int defaultValue) const
+{
+    int i = defaultValue;
+    QueryIntAttribute(name, &i);
+    return i;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bff0
+unsigned XMLElement::UnsignedAttribute(const char *name, unsigned defaultValue) const
+{
+    unsigned i = defaultValue;
+    QueryUnsignedAttribute(name, &i);
+    return i;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c018
+int64_t XMLElement::Int64Attribute(const char *name, int64_t defaultValue) const
+{
+    int64_t i = defaultValue;
+    QueryInt64Attribute(name, &i);
+    return i;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c04c
+bool XMLElement::BoolAttribute(const char *name, bool defaultValue) const
+{
+    bool b = defaultValue;
+    QueryBoolAttribute(name, &b);
+    return b;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c078
+double XMLElement::DoubleAttribute(const char *name, double defaultValue) const
+{
+    double d = defaultValue;
+    QueryDoubleAttribute(name, &d);
+    return d;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c0ac
+float XMLElement::FloatAttribute(const char *name, float defaultValue) const
+{
+    float f = defaultValue;
+    QueryFloatAttribute(name, &f);
+    return f;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c1a4
+void XMLElement::SetText(int v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    SetText(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c1d0
+void XMLElement::SetText(unsigned v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    SetText(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c1fc
+void XMLElement::SetText(int64_t v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    SetText(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c228
+void XMLElement::SetText(bool v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    SetText(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c254
+void XMLElement::SetText(float v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    SetText(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c280
+void XMLElement::SetText(double v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    SetText(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c54c
+int XMLElement::IntText(int defaultValue) const
+{
+    int i = defaultValue;
+    QueryIntText(&i);
+    return i;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c570
+unsigned XMLElement::UnsignedText(unsigned defaultValue) const
+{
+    unsigned i = defaultValue;
+    QueryUnsignedText(&i);
+    return i;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c594
+int64_t XMLElement::Int64Text(int64_t defaultValue) const
+{
+    int64_t i = defaultValue;
+    QueryInt64Text(&i);
+    return i;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c5c4
+bool XMLElement::BoolText(bool defaultValue) const
+{
+    bool b = defaultValue;
+    QueryBoolText(&b);
+    return b;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c5ec
+double XMLElement::DoubleText(double defaultValue) const
+{
+    double d = defaultValue;
+    QueryDoubleText(&d);
+    return d;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c61c
+float XMLElement::FloatText(float defaultValue) const
+{
+    float f = defaultValue;
+    QueryFloatText(&f);
+    return f;
+}
+
+} // namespace tinyxml2
+} // namespace OSS
+} // namespace AlibabaCloud

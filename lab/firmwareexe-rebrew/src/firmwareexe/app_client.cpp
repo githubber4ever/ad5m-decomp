@@ -5,7 +5,7 @@
 namespace ffsdk {
 class Mutex {
 public:
-    uint8_t pad[0x24];
+    uint8_t pad[0x18];
     void lock();
     void unlock();
 };
@@ -14,7 +14,32 @@ public:
 class MqttManager {
 public:
     void getMqttConnectInfo();
+    bool getMqttCntStatus();
+    void stopConnectMqtt();
 };
+
+class NimManager {
+public:
+    bool getNimCntStatus();
+    void stopConnectNim();
+};
+
+class GlobalDomainManager {
+public:
+    void requestRefreshNow();
+};
+
+class Config {
+public:
+    float getFilamentCumulative();
+};
+
+class GetConfigFile {
+public:
+    Config *configFile();
+};
+
+GetConfigFile *getConfigFile();
 
 class HttpCmdManager {
 public:
@@ -23,28 +48,57 @@ public:
                 const std::string &e);
 };
 
+struct AppDelayVideoInfo {
+    std::string a;
+    std::string b;
+    std::string c;
+    std::string d;
+    std::string e;
+};
+
+static int *g_md5CheckPtr;
+
 class AppClient {
 public:
-    uint8_t pad0[0x298];
+    uint8_t pad0[0x204];
+    AppDelayVideoInfo m_delayVideoInfo; // +0x204 (size 0x14 -> 0x218)
+    uint8_t pad0b[0x58];
+    NimManager *m_nimManager;           // +0x270
+    uint8_t pad0c[0x24];
     MqttManager *m_mqttManager;         // +0x298
     HttpCmdManager *m_httpCmdManager;   // +0x29c
-    uint8_t pad1[0x34];
+    uint8_t pad1[0x28];
+    std::string m_str2c8;               // +0x2c8
+    std::string m_str2cc;               // +0x2cc
+    uint8_t pad1b[0x04];
     int m_downloadProgress;             // +0x2d4
     uint8_t pad2[0x04];
     bool m_quickPost;                   // +0x2dc
-    uint8_t pad3[0x27];
+    uint8_t pad2b[0x03];
+    std::string m_baseUrl;              // +0x2e0
+    pthread_mutex_t m_baseUrlMutex;     // +0x2e4 (size 0x18 -> 0x2fc)
+    GlobalDomainManager *m_domainMgr;   // +0x2fc
+    uint8_t pad3[0x04];
     pthread_mutex_t m_userInfoMutex;    // +0x304 (size 0x18 -> 0x31c)
     uint8_t pad4[0x18];
     pthread_mutex_t m_quickPostMutex;   // +0x334 (size 0x18 -> 0x34c)
     uint8_t pad5[0x34];
     pthread_mutex_t m_downloadMutex;    // +0x380 (size 0x18 -> 0x398)
-    uint8_t pad6[0x6c];
+    uint8_t pad5b[0x18];
+    ffsdk::Mutex m_jobMutex;            // +0x3b0 (size 0x18 -> 0x3c8)
+    std::string m_jobId;                // +0x3c8
+    uint8_t pad5c[0x04];
+    std::string m_sliceTaskId;          // +0x3d0
+    uint8_t pad6[0x30];
     bool m_postStatusThreadExit;        // +0x404
     uint8_t pad7[0x03];
-    ffsdk::Mutex m_postStatusMutex;     // +0x408 (size 0x24 -> 0x42c)
-    uint8_t pad8[0x15];
+    ffsdk::Mutex m_postStatusMutex;     // +0x408 (size 0x18 -> 0x420)
+    uint8_t pad8[0x20];
+    bool m_b440;                        // +0x440
     bool m_getUserInfoRunning;          // +0x441
 
+    std::string getBaseUrl();
+    void setBaseUrl(const std::string &url);
     void resetGetUserInfoRunning();
     void sigGetUserInfoResult(int res);
     void emitGetUserInfoResult(int res);
@@ -52,12 +106,17 @@ public:
     void emitDownloadUserFail();
     void sig_DownloadUserSuccess();
     void emitDownloadUserSuccess();
+    void initStr();
     void setPostStatusThreadExit(bool exit);
     bool getPostStatusThreadExit();
     bool getQuickPost();
     void setQuickPost(bool val);
+    void closeNim();
+    void doNimLoginFailed();
+    void tellMainNimLoginFailed();
     void tellExistOutFinished();
     void doExistOutFinished();
+    void clearJobId();
     void ackCmdResult(const std::string &a, const std::string &b,
                       const std::string &c, const std::string &d,
                       const std::string &e);
@@ -67,10 +126,17 @@ public:
     void startCheckMd5();
     void emitEndCheckMd5();
     void endCheckMd5();
+    void doEndCheckMd5();
     void sig_cloudDownloadProgressClose();
     void emitCloudDownloadProgressClose();
     void sig_cloudDownloadProgressValue(int val);
     void emitCloudDownloadProgressValue(int val);
+    float getCumulativeFilament();
+    void setJobID(std::string id);
+    std::string getJobId();
+    void setSliceTaskId(std::string id);
+    std::string getSliceTaskId();
+    void getDelayVideoInfo(AppDelayVideoInfo &info);
     void testMqttConfigInfo();
 };
 
@@ -196,4 +262,115 @@ void AppClient::testMqttConfigInfo()
     if (m_mqttManager) {
         m_mqttManager->getMqttConnectInfo();
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b0c5c
+std::string AppClient::getBaseUrl()
+{
+    std::string ret;
+    pthread_mutex_lock(&m_baseUrlMutex);
+    ret = m_baseUrl;
+    pthread_mutex_unlock(&m_baseUrlMutex);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b0ca8
+void AppClient::setBaseUrl(const std::string &url)
+{
+    pthread_mutex_lock(&m_baseUrlMutex);
+    m_baseUrl = url;
+    pthread_mutex_unlock(&m_baseUrlMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b113c
+void AppClient::initStr()
+{
+    m_str2cc = "";
+    m_str2c8 = "";
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b11e8
+void AppClient::closeNim()
+{
+    if (m_nimManager && m_nimManager->getNimCntStatus()) {
+        m_nimManager->stopConnectNim();
+    }
+    if (m_mqttManager && m_mqttManager->getMqttCntStatus()) {
+        m_mqttManager->stopConnectMqtt();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1220
+void AppClient::doNimLoginFailed()
+{
+    m_str2cc = "";
+    m_str2c8 = "";
+    m_b440 = false;
+    if (m_domainMgr) {
+        m_domainMgr->requestRefreshNow();
+    }
+    tellMainNimLoginFailed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b196c
+void AppClient::clearJobId()
+{
+    m_jobId = "";
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1ae0
+void AppClient::doEndCheckMd5()
+{
+    if (g_md5CheckPtr) {
+        delete g_md5CheckPtr;
+        g_md5CheckPtr = 0;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1fcc
+float AppClient::getCumulativeFilament()
+{
+    return getConfigFile()->configFile()->getFilamentCumulative() / 1000.0f;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b22cc
+void AppClient::setJobID(std::string id)
+{
+    m_jobMutex.lock();
+    m_jobId = id;
+    m_jobMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b22f0
+std::string AppClient::getJobId()
+{
+    std::string ret;
+    m_jobMutex.lock();
+    ret = m_jobId;
+    m_jobMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b27bc
+void AppClient::setSliceTaskId(std::string id)
+{
+    m_jobMutex.lock();
+    m_sliceTaskId = id;
+    m_jobMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b27e0
+std::string AppClient::getSliceTaskId()
+{
+    std::string ret;
+    m_jobMutex.lock();
+    ret = m_sliceTaskId;
+    m_jobMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b2a3c
+void AppClient::getDelayVideoInfo(AppDelayVideoInfo &info)
+{
+    info = m_delayVideoInfo;
 }

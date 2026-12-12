@@ -1,0 +1,452 @@
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <pthread.h>
+#include <string>
+#include <vector>
+
+class QObject;
+
+struct QMetaObject {
+    enum Call {
+        InvokeMetaMethod,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
+
+    static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+
+struct QObjectData {
+    uint8_t pad[0x18];
+    QMetaObject *metaObject;
+};
+
+class QObject {
+public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual ~QObject();
+
+    QObjectData *d_ptr;
+};
+
+extern "C" int MQTTAsync_isConnected(void *handle);
+
+namespace mqtt {
+class async_client {
+public:
+    uint8_t pad[0x18];
+    void *m_handle; // +0x1c
+
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual bool is_connected() const {
+        return MQTTAsync_isConnected(m_handle) != 0;
+    }
+};
+}
+
+static const char qt_meta_stringdata_MqttManager[] = "MqttManager\0";
+
+class MqttManager : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+
+    mqtt::async_client *m_client; // +0x08
+
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+
+    void subscribeTopics();
+    void doConnectMqttInThread();
+
+    bool getMqttCntStatus();
+    void onReconnectedSuccess();
+    static void *connectMqttThreadFunc(void *arg);
+
+    __attribute__((noinline)) void sigMqttConnected();
+    void sigMqttDisconnected();
+    void sigMqttLoginFailed();
+    void sigLogouted();
+    void sigUpdateMsg();
+    void sigPrivateNoticeMsg(std::string _t1, std::string _t2, std::string _t3);
+    void sigSystemNoticeMsg(std::string _t1, std::string _t2);
+    void sigNimRecvMsg(const std::string &_t1);
+    void sigMqttConnectLost();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0003d660
+bool MqttManager::getMqttCntStatus()
+{
+    if (m_client) {
+        return m_client->is_connected();
+    }
+    return false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00040220
+void MqttManager::onReconnectedSuccess()
+{
+    subscribeTopics();
+    sigMqttConnected();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000412d4
+void *MqttManager::connectMqttThreadFunc(void *arg)
+{
+    ((MqttManager *)arg)->doConnectMqttInThread();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00268610
+const QMetaObject *MqttManager::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00268624
+void MqttManager::sigMqttConnected()
+{
+    QMetaObject::activate(this, &staticMetaObject, 0, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00268634
+void MqttManager::sigMqttDisconnected()
+{
+    QMetaObject::activate(this, &staticMetaObject, 1, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00268644
+void MqttManager::sigMqttLoginFailed()
+{
+    QMetaObject::activate(this, &staticMetaObject, 2, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00268654
+void MqttManager::sigLogouted()
+{
+    QMetaObject::activate(this, &staticMetaObject, 3, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00268664
+void MqttManager::sigUpdateMsg()
+{
+    QMetaObject::activate(this, &staticMetaObject, 4, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00268674
+void MqttManager::sigPrivateNoticeMsg(std::string _t1, std::string _t2, std::string _t3)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
+    QMetaObject::activate(this, &staticMetaObject, 5, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00268698
+void MqttManager::sigSystemNoticeMsg(std::string _t1, std::string _t2)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
+    QMetaObject::activate(this, &staticMetaObject, 6, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00268984
+void MqttManager::sigNimRecvMsg(const std::string &_t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 7, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002689a4
+void MqttManager::sigMqttConnectLost()
+{
+    QMetaObject::activate(this, &staticMetaObject, 8, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002689b4
+void *MqttManager::qt_metacast(const char *_clname)
+{
+    if (!_clname) return 0;
+    if (!strcmp(_clname, qt_meta_stringdata_MqttManager))
+        return static_cast<void*>(const_cast<MqttManager*>(this));
+    return QObject::qt_metacast(_clname);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002689e0
+int MqttManager::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 10)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 10;
+    }
+    return _id;
+}
+
+// =========================================================================
+
+enum update_firmware_process {
+    UPDATE_IDLE = 0
+};
+
+namespace ffupserver {
+
+enum PackageType {
+    PACKAGE_UNKNOWN = 0
+};
+
+struct PackageInfo {
+    uint8_t pad[0x18];
+};
+
+struct PackageUpdateInfo {
+    int field0;
+    std::string field1;
+    std::string field2;
+    std::vector<PackageInfo> packages;
+};
+
+class UpdateServer {
+public:
+    uint8_t pad[8];
+    int stopDownload();
+};
+
+} // namespace ffupserver
+
+static const char qt_meta_stringdata_UpdateManager[] = "UpdateManager\0";
+
+class UpdateManager : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+
+    uint8_t pad0[0x0c];
+    ffupserver::PackageUpdateInfo m_pkgUpdateInfo; // +0x14 (size 0x18 -> 0x2c)
+    ffupserver::PackageType m_pkgType;             // +0x2c
+    uint8_t pad1[0x3c];
+    update_firmware_process m_process;             // +0x6c
+    pthread_mutex_t m_processMutex;                // +0x70 (size 0x18 -> 0x88)
+    pthread_mutex_t m_progressMutex;               // +0x88 (size 0x18 -> 0xa0)
+    pthread_mutex_t m_checkMutex;                  // +0xa0 (size 0x18 -> 0xb8)
+    pthread_mutex_t m_infoMutex;                   // +0xb8 (size 0x18 -> 0xd0)
+    pthread_t m_checkTid;                          // +0xd0
+    bool m_checkStatus;                            // +0xd4
+    bool m_stopFlag;                               // +0xd5
+    uint8_t pad2[0x02];
+    int m_progress;                                // +0xd8
+    ffupserver::UpdateServer m_updateServer;       // +0xdc
+
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+
+    void decompressPacketToTempDir();
+    void checkDecompressedPacketDamage();
+    void renameTempDirToVersionDir();
+    void upgradeFirewareToPrinter();
+
+    void errorOccured(int code, const std::string &msg);
+    void setCurrentFirmwareUpdateProcess(update_firmware_process val);
+    void getCurrentFirmwareUpdateProcess(update_firmware_process &val);
+    void setCheckUpdateStatus(bool val);
+    bool getCheckUpdateStatus();
+    void stopCheckUpdatePthread();
+    void stopDownloadVersion();
+    void setCurrentPacketDownloadProgress(ffupserver::PackageType type, int progress);
+    void getCurrentPacketDownloadProgress(ffupserver::PackageType &type, int &progress);
+    void getPackageUpdateInfo(ffupserver::PackageUpdateInfo &info);
+    int startInstallUpdatePackets();
+
+    void sig_findNewVersion();
+    void sig_isTheLatestVersion();
+    void sig_upgradeCompleted();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00152d04
+void UpdateManager::errorOccured(int code, const std::string &msg)
+{
+    if (__atomic_load_n(&m_stopFlag, __ATOMIC_ACQUIRE)) {
+        return;
+    }
+    printf("errorOccured: %d %s\n", code, msg.c_str());
+}
+
+// ADDRESS: FIRMWAREEXE 0x00152d68
+void UpdateManager::setCurrentFirmwareUpdateProcess(update_firmware_process val)
+{
+    pthread_mutex_lock(&m_processMutex);
+    m_process = val;
+    pthread_mutex_unlock(&m_processMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00152d84
+void UpdateManager::getCurrentFirmwareUpdateProcess(update_firmware_process &val)
+{
+    pthread_mutex_lock(&m_processMutex);
+    val = m_process;
+    pthread_mutex_unlock(&m_processMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00152da4
+void UpdateManager::setCheckUpdateStatus(bool val)
+{
+    pthread_mutex_lock(&m_checkMutex);
+    m_checkStatus = val;
+    pthread_mutex_unlock(&m_checkMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00152dc4
+bool UpdateManager::getCheckUpdateStatus()
+{
+    pthread_mutex_lock(&m_checkMutex);
+    bool ret = m_checkStatus;
+    pthread_mutex_unlock(&m_checkMutex);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00152e88
+void UpdateManager::stopCheckUpdatePthread()
+{
+    if (m_checkTid != 0) {
+        pthread_cancel(m_checkTid);
+        pthread_join(m_checkTid, 0);
+        m_checkTid = 0;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00152eac
+void UpdateManager::stopDownloadVersion()
+{
+    puts("stopDownloadVersion");
+    m_updateServer.stopDownload();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00152ec8
+void UpdateManager::setCurrentPacketDownloadProgress(ffupserver::PackageType type, int progress)
+{
+    pthread_mutex_lock(&m_progressMutex);
+    m_pkgType = type;
+    m_progress = progress;
+    pthread_mutex_unlock(&m_progressMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00152eec
+void UpdateManager::getCurrentPacketDownloadProgress(ffupserver::PackageType &type, int &progress)
+{
+    pthread_mutex_lock(&m_progressMutex);
+    type = m_pkgType;
+    progress = m_progress;
+    pthread_mutex_unlock(&m_progressMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00154510
+void UpdateManager::getPackageUpdateInfo(ffupserver::PackageUpdateInfo &info)
+{
+    pthread_mutex_lock(&m_infoMutex);
+    info = m_pkgUpdateInfo;
+    pthread_mutex_unlock(&m_infoMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0015a244
+int UpdateManager::startInstallUpdatePackets()
+{
+    decompressPacketToTempDir();
+    checkDecompressedPacketDamage();
+    renameTempDirToVersionDir();
+    upgradeFirewareToPrinter();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c270
+const QMetaObject *UpdateManager::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c284
+void UpdateManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        UpdateManager *_t = static_cast<UpdateManager *>(_o);
+        switch (_id) {
+        case 0: _t->sig_findNewVersion(); break;
+        case 1: _t->sig_isTheLatestVersion(); break;
+        case 2: _t->sig_upgradeCompleted(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c2b8
+void UpdateManager::sig_findNewVersion()
+{
+    QMetaObject::activate(this, &staticMetaObject, 0, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c2c8
+void UpdateManager::sig_isTheLatestVersion()
+{
+    QMetaObject::activate(this, &staticMetaObject, 1, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c2d8
+void UpdateManager::sig_upgradeCompleted()
+{
+    QMetaObject::activate(this, &staticMetaObject, 2, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c2e8
+void *UpdateManager::qt_metacast(const char *_clname)
+{
+    if (!_clname) return 0;
+    if (!strcmp(_clname, qt_meta_stringdata_UpdateManager))
+        return static_cast<void*>(const_cast<UpdateManager*>(this));
+    return QObject::qt_metacast(_clname);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c314
+int UpdateManager::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 3)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 3;
+    }
+    return _id;
+}

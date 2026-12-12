@@ -1,0 +1,753 @@
+#include <stdint.h>
+#include <string.h>
+#include <unistd.h>
+#include <pthread.h>
+#include <string>
+
+enum Icon_Type {
+    ICON_NONE = 0
+};
+
+enum Machine_Status {
+    MACHINE_IDLE = 0
+};
+
+struct StatusRsp;
+
+class QString {
+public:
+    void *d;
+    QString(const QString &other);
+    ~QString();
+};
+
+class QObject;
+
+struct QMetaObject {
+    enum Call {
+        InvokeMetaMethod,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
+
+    static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+
+struct QObjectData {
+    uint8_t pad[0x18];
+    QMetaObject *metaObject;
+};
+
+class QObject {
+public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual ~QObject();
+
+    QObjectData *d_ptr;
+};
+
+class QTimer {
+public:
+    uint8_t pad[0x08];
+    int id; // +0x08
+
+    bool isActive() const { return id >= 0; }
+    void start();
+};
+
+class MainWindow {
+public:
+    uint8_t pad0[0x130];
+    int m_cloudState; // +0x130
+    uint8_t pad1[0x5c];
+    int m_polarState; // +0x190
+
+    void setMainMachineStatus(Machine_Status status);
+};
+
+extern MainWindow *g_mainWindow;
+
+namespace ffsdk {
+class Mutex {
+public:
+    uint8_t pad[0x18];
+    void lock();
+    void unlock();
+};
+}
+
+class OrcaMulticast {
+public:
+    enum ConnectStatus {
+        STATUS_NONE = 0
+    };
+    void setPrinterName(const std::string &name);
+    void setStatus(ConnectStatus status);
+    void setConnectMode(unsigned char mode);
+    void setBindStatus(unsigned char status);
+};
+
+// =========================================================================
+// PolarClient
+// =========================================================================
+
+static const char qt_meta_stringdata_PolarClient[] = "PolarClient\0";
+
+class PolarClient : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+
+    uint8_t pad0[0x20];
+    int m_downloadProgress;          // +0x28
+    uint8_t pad1[0x18];
+    pthread_mutex_t m_videoMutex;    // +0x44 (size 0x18 -> 0x5c)
+    pthread_mutex_t m_dlMutex;       // +0x5c (size 0x18 -> 0x74)
+    uint8_t pad2[0x80];
+    bool m_sendingVideo;             // +0xf4
+    uint8_t pad3[0x03];
+    QTimer *m_networkTimer;          // +0xf8
+
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+
+    void unregister();
+    void statusUpdate();
+    void setPrintingFlag(bool flag);
+
+    void setSendingVideoFlag(bool flag);
+    bool getSendingVideoFlag();
+    void setCurrentDownloadProgress(int val);
+    void getCurrentDownloadProgress(int &val);
+    void checkTheNetworkStatus();
+    void emitShotPic();
+    void unregisterPrinter();
+    int sendPrintingStatus(QString status);
+    int sendPauseStatus();
+    int sendResumeStatus();
+    int sendCompleteStatus();
+
+    void sig_Register_success();
+    void sig_start_Register(QString _t1);
+    void sig_conneted_polarcloud();
+    void sig_error_close_polarcloud();
+    void sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4);
+    void sig_printAction(std::string _t1);
+    void sig_cloudDownloadProgressClose();
+    void sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3);
+    void sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2);
+    __attribute__((noinline)) void sig_emitShotPic();
+    void sig_reconnect();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0015ef00
+void PolarClient::setSendingVideoFlag(bool flag)
+{
+    pthread_mutex_lock(&m_videoMutex);
+    m_sendingVideo = flag;
+    pthread_mutex_unlock(&m_videoMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0015ef20
+bool PolarClient::getSendingVideoFlag()
+{
+    pthread_mutex_lock(&m_videoMutex);
+    bool ret = m_sendingVideo;
+    pthread_mutex_unlock(&m_videoMutex);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0015efc8
+void PolarClient::setCurrentDownloadProgress(int val)
+{
+    pthread_mutex_lock(&m_dlMutex);
+    m_downloadProgress = val;
+    pthread_mutex_unlock(&m_dlMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0015efe4
+void PolarClient::getCurrentDownloadProgress(int &val)
+{
+    pthread_mutex_lock(&m_dlMutex);
+    val = m_downloadProgress;
+    pthread_mutex_unlock(&m_dlMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0015f004
+void PolarClient::checkTheNetworkStatus()
+{
+    if (!m_networkTimer->isActive()) {
+        m_networkTimer->start();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0015f014
+void PolarClient::emitShotPic()
+{
+    sig_emitShotPic();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00164b40
+void PolarClient::unregisterPrinter()
+{
+    unregister();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001688cc
+int PolarClient::sendPrintingStatus(QString)
+{
+    g_mainWindow->m_polarState = 3;
+    if (g_mainWindow->m_cloudState == 3) {
+        statusUpdate();
+    }
+    setPrintingFlag(true);
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00168bd4
+int PolarClient::sendPauseStatus()
+{
+    g_mainWindow->m_polarState = 4;
+    if (g_mainWindow->m_cloudState == 3) {
+        statusUpdate();
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00168c90
+int PolarClient::sendResumeStatus()
+{
+    g_mainWindow->m_polarState = 3;
+    if (g_mainWindow->m_cloudState == 3) {
+        statusUpdate();
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00168cb8
+int PolarClient::sendCompleteStatus()
+{
+    if (g_mainWindow->m_cloudState == 3) {
+        g_mainWindow->m_polarState = 7;
+        statusUpdate();
+        sleep(1);
+        statusUpdate();
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c43c
+const QMetaObject *PolarClient::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c450
+void PolarClient::sig_Register_success()
+{
+    QMetaObject::activate(this, &staticMetaObject, 0, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c460
+void PolarClient::sig_start_Register(QString _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 1, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c480
+void PolarClient::sig_conneted_polarcloud()
+{
+    QMetaObject::activate(this, &staticMetaObject, 2, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c490
+void PolarClient::sig_error_close_polarcloud()
+{
+    QMetaObject::activate(this, &staticMetaObject, 3, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c4a0
+void PolarClient::sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
+    QMetaObject::activate(this, &staticMetaObject, 4, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c4d8
+void PolarClient::sig_printAction(std::string _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 5, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c4f8
+void PolarClient::sig_cloudDownloadProgressClose()
+{
+    QMetaObject::activate(this, &staticMetaObject, 6, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c508
+void PolarClient::sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
+    QMetaObject::activate(this, &staticMetaObject, 7, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c534
+void PolarClient::sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
+    QMetaObject::activate(this, &staticMetaObject, 8, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c9dc
+void PolarClient::sig_emitShotPic()
+{
+    QMetaObject::activate(this, &staticMetaObject, 9, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c9ec
+void PolarClient::sig_reconnect()
+{
+    QMetaObject::activate(this, &staticMetaObject, 10, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c9fc
+void *PolarClient::qt_metacast(const char *_clname)
+{
+    if (!_clname) return 0;
+    if (!strcmp(_clname, qt_meta_stringdata_PolarClient))
+        return static_cast<void*>(const_cast<PolarClient*>(this));
+    return QObject::qt_metacast(_clname);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026ca28
+int PolarClient::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 28)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 28;
+    }
+    return _id;
+}
+
+// =========================================================================
+// FlashClient
+// =========================================================================
+
+static const char qt_meta_stringdata_FlashClient[] = "FlashClient\0";
+
+class FlashClient : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+
+    uint8_t pad0[0xd8];
+    int m_downloadProgress;       // +0xe0
+    uint8_t pad1[0x18];
+    pthread_mutex_t m_dlMutex;    // +0xfc
+
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+
+    void emitGetRegisterCode();
+    void emitCloudDownloadProgressClose();
+    void setCurrentDownloadProgress(int val);
+    void getCurrentDownloadProgress(int &val);
+    void getShotFromFlash();
+
+    __attribute__((noinline)) void sig_cloudDownloadProgressClose();
+    void sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3);
+    void sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2);
+    void sig_cloudregister_success();
+    void sig_cloudregister_failed();
+    __attribute__((noinline)) void sig_cloudregister_code();
+    void sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4);
+    int sig_downloadfile(StatusRsp *_t1);
+    void sig_printAction(std::string _t1);
+    void sig_printernameorauthtokenchange();
+    __attribute__((noinline)) void sig_getShotFromFlash();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00102a08
+void FlashClient::emitGetRegisterCode()
+{
+    sig_cloudregister_code();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00102a0c
+void FlashClient::emitCloudDownloadProgressClose()
+{
+    g_mainWindow->setMainMachineStatus(MACHINE_IDLE);
+    sig_cloudDownloadProgressClose();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00102b20
+void FlashClient::setCurrentDownloadProgress(int val)
+{
+    pthread_mutex_lock(&m_dlMutex);
+    m_downloadProgress = val;
+    pthread_mutex_unlock(&m_dlMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00102b40
+void FlashClient::getCurrentDownloadProgress(int &val)
+{
+    pthread_mutex_lock(&m_dlMutex);
+    val = m_downloadProgress;
+    pthread_mutex_unlock(&m_dlMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00102b60
+void FlashClient::getShotFromFlash()
+{
+    sig_getShotFromFlash();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a950
+const QMetaObject *FlashClient::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a964
+void FlashClient::sig_cloudDownloadProgressClose()
+{
+    QMetaObject::activate(this, &staticMetaObject, 0, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a974
+void FlashClient::sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
+    QMetaObject::activate(this, &staticMetaObject, 1, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a9a0
+void FlashClient::sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
+    QMetaObject::activate(this, &staticMetaObject, 2, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a9c4
+void FlashClient::sig_cloudregister_success()
+{
+    QMetaObject::activate(this, &staticMetaObject, 3, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a9d4
+void FlashClient::sig_cloudregister_failed()
+{
+    QMetaObject::activate(this, &staticMetaObject, 4, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a9e4
+void FlashClient::sig_cloudregister_code()
+{
+    QMetaObject::activate(this, &staticMetaObject, 5, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a9f4
+void FlashClient::sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
+    QMetaObject::activate(this, &staticMetaObject, 6, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026add4
+int FlashClient::sig_downloadfile(StatusRsp *_t1)
+{
+    int _t0;
+    void *_a[] = { const_cast<void*>(reinterpret_cast<const void*>(&_t0)), const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 7, _a);
+    return _t0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026adf8
+void FlashClient::sig_printAction(std::string _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 8, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026ae18
+void FlashClient::sig_printernameorauthtokenchange()
+{
+    QMetaObject::activate(this, &staticMetaObject, 9, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026ae28
+void FlashClient::sig_getShotFromFlash()
+{
+    QMetaObject::activate(this, &staticMetaObject, 10, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026ae38
+void *FlashClient::qt_metacast(const char *_clname)
+{
+    if (!_clname) return 0;
+    if (!strcmp(_clname, qt_meta_stringdata_FlashClient))
+        return static_cast<void*>(const_cast<FlashClient*>(this));
+    return QObject::qt_metacast(_clname);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026ae64
+int FlashClient::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 22)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 22;
+    }
+    return _id;
+}
+
+// =========================================================================
+// ServerListener
+// =========================================================================
+
+class ServerListenerBase {
+public:
+    virtual ~ServerListenerBase();
+};
+
+static const char qt_meta_stringdata_ServerListener[] = "ServerListener\0";
+
+class ServerListener : public QObject, public ServerListenerBase {
+public:
+    static const QMetaObject staticMetaObject;
+
+    uint8_t pad0[0x70];
+    bool m_multicastCntStatus;      // +0x7c
+    uint8_t pad1[0x03];
+    OrcaMulticast *m_multicast;     // +0x80
+    std::string m_printerName;      // +0x84
+    uint8_t pad2[0x34];
+    int m_heatBeatValue;            // +0xbc
+    uint8_t pad3[0x08];
+    ffsdk::Mutex m_heatBeatMutex;   // +0xc8 (size 0x18 -> 0xe0)
+    ffsdk::Mutex m_multicastMutex;  // +0xe0
+
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+
+    void setHeatBeatValue();
+    int getHeatBeatValue();
+    void setMulticaseCntStatus(bool status);
+    bool getMulticaseCntStatus();
+    void changePrinterName(std::string name);
+    void setMulticaseStatus(OrcaMulticast::ConnectStatus status);
+    void setConnectMode(unsigned char mode);
+    void setBindStatus(unsigned char status);
+
+    void sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4);
+    void sig_printAction(std::string _t1);
+    void sig_printSpeed(int _t1);
+    void sig_M601();
+    void sig_M602();
+    void sig_cloudDownloadProgressClose();
+    void sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3);
+    void sig_dialogOneButtonShow(Icon_Type _t1, QString _t2);
+    void sig_showMemoryList();
+    void sig_fileTransferProcessUpdated(int _t1);
+    void sig_changePrinterName();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000f9a48
+void ServerListener::setHeatBeatValue()
+{
+    m_heatBeatMutex.lock();
+    m_heatBeatValue++;
+    if (m_heatBeatValue > 9999) {
+        m_heatBeatValue = 0;
+    }
+    m_heatBeatMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f9a74
+int ServerListener::getHeatBeatValue()
+{
+    m_heatBeatMutex.lock();
+    int ret = m_heatBeatValue;
+    m_heatBeatMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000fa760
+void ServerListener::setMulticaseCntStatus(bool status)
+{
+    m_multicastMutex.lock();
+    m_multicastCntStatus = status;
+    m_multicastMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000fa780
+bool ServerListener::getMulticaseCntStatus()
+{
+    m_multicastMutex.lock();
+    bool ret = m_multicastCntStatus;
+    m_multicastMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000fa79c
+void ServerListener::changePrinterName(std::string name)
+{
+    if (m_multicast) {
+        m_printerName = name;
+        m_multicast->setPrinterName(m_printerName);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000fa7c0
+void ServerListener::setMulticaseStatus(OrcaMulticast::ConnectStatus status)
+{
+    if (m_multicast) {
+        m_multicast->setStatus(status);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000fa7cc
+void ServerListener::setConnectMode(unsigned char mode)
+{
+    if (m_multicast) {
+        m_multicast->setConnectMode(mode);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000fa7d8
+void ServerListener::setBindStatus(unsigned char status)
+{
+    if (m_multicast) {
+        m_multicast->setBindStatus(status);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a4ac
+const QMetaObject *ServerListener::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a4c0
+void ServerListener::sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
+    QMetaObject::activate(this, &staticMetaObject, 0, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a4f8
+void ServerListener::sig_printAction(std::string _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 1, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a518
+void ServerListener::sig_printSpeed(int _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 2, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a53c
+void ServerListener::sig_M601()
+{
+    QMetaObject::activate(this, &staticMetaObject, 3, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a54c
+void ServerListener::sig_M602()
+{
+    QMetaObject::activate(this, &staticMetaObject, 4, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a55c
+void ServerListener::sig_cloudDownloadProgressClose()
+{
+    QMetaObject::activate(this, &staticMetaObject, 5, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a56c
+void ServerListener::sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
+    QMetaObject::activate(this, &staticMetaObject, 6, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a598
+void ServerListener::sig_dialogOneButtonShow(Icon_Type _t1, QString _t2)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
+    QMetaObject::activate(this, &staticMetaObject, 7, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a89c
+void ServerListener::sig_showMemoryList()
+{
+    QMetaObject::activate(this, &staticMetaObject, 8, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a8ac
+void ServerListener::sig_fileTransferProcessUpdated(int _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 9, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a8d0
+void ServerListener::sig_changePrinterName()
+{
+    QMetaObject::activate(this, &staticMetaObject, 10, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a8e0
+void *ServerListener::qt_metacast(const char *_clname)
+{
+    if (!_clname) return 0;
+    if (!strcmp(_clname, qt_meta_stringdata_ServerListener))
+        return static_cast<void*>(const_cast<ServerListener*>(this));
+    if (!strcmp(_clname, "ServerListenerBase"))
+        return static_cast<ServerListenerBase*>(const_cast<ServerListener*>(this));
+    return QObject::qt_metacast(_clname);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a920
+int ServerListener::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 13)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 13;
+    }
+    return _id;
+}

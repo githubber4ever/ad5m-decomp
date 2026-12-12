@@ -1,0 +1,509 @@
+#include <stdint.h>
+#include <string>
+
+struct QMetaObject {
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
+
+    enum Call {
+        InvokeMetaMethod = 0
+    };
+
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+
+class QObjectData {
+public:
+    void *vptr;
+    QObject *parent;
+    uint8_t pad[0x10];
+    QMetaObject *metaObject; // +0x18
+};
+
+class QObject {
+public:
+    virtual ~QObject();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
+    QObjectData *d_ptr; // +0x04
+};
+
+class QWidget : public QObject {
+public:
+    bool close();
+    void update();
+};
+
+class QDialog : public QWidget {
+public:
+    void *qt_metacast(const char *_clname);
+    int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class QString {
+public:
+    void *d;
+    QString(const QString &other);
+    ~QString();
+};
+
+class QLabel : public QWidget {
+public:
+    QString text() const;
+};
+
+class QTimer {
+public:
+    void stop();
+    static void singleShot(int msec, QObject *receiver, const char *member);
+};
+
+struct QListData {
+    struct Data {
+        int ref;
+        int alloc;
+        int begin;
+        int end;
+    };
+    Data *d;
+    inline int size() const { return d->end - d->begin; }
+};
+
+class CancelDialog : public QWidget {
+public:
+    void setStateClear();
+};
+
+class CompletePrintDialog : public QWidget {
+public:
+    void setStateClear();
+};
+
+class RecoveryProgressDialog : public QWidget {
+public:
+    void setValue(int val);
+};
+
+class FlashClient {
+public:
+    void doCmdPause();
+    void doCmdResume();
+};
+
+class PolarClient {
+public:
+    void sendPauseStatus();
+    void sendResumeStatus();
+};
+
+class MainWindow {
+public:
+    uint8_t pad0[0x2d8];
+    PolarClient *m_polarClient; // +0x2d8
+    uint8_t pad1[0x04];
+    FlashClient *m_flashClient; // +0x2e0
+};
+
+class SerialObject {
+public:
+    int getRecoveryPrintSize();
+};
+
+enum ExtruderType {
+    EXTRUDER_LEFT = 0
+};
+
+extern CancelDialog *g_cancelDialog;
+extern CompletePrintDialog *g_completePrintDialog;
+extern MainWindow *g_mainWindow;
+extern QWidget *g_homeDialog;
+extern RecoveryProgressDialog *g_recoveryProgressDialog;
+
+struct Ui_Print {
+    uint8_t pad0[0xd0];
+    QWidget *btnExclude; // +0xd0
+    uint8_t pad1[0x90];
+    QLabel *labelLayer;  // +0x164
+};
+
+class Print : public QDialog {
+public:
+    uint8_t pad0[0x0c];
+    QTimer *m_recoveryTimer;  // +0x14
+    uint8_t pad1[0x14];
+    Ui_Print *ui;             // +0x2c
+    uint8_t pad2[0x30];
+    SerialObject *m_serial;   // +0x60
+    uint8_t pad3[0x35];
+    bool m_detailShown;       // +0x99
+    uint8_t pad4[0x0b];
+    bool m_dataReply;         // +0xa5
+    bool m_flagA6;            // +0xa6
+    bool m_flagA7;            // +0xa7
+    bool m_flagA8;            // +0xa8
+    uint8_t pad5[0x0f];
+    int m_speed;              // +0xb8
+    float m_zOffset;          // +0xbc
+    uint8_t pad6[0x50];
+    int m_printStatus;        // +0x110
+    uint8_t pad7[0x2c8];
+    float m_coolFan;          // +0x3dc
+    uint8_t pad8[0x01];
+    bool m_coolFanFlag;       // +0x3e1
+    uint8_t pad9[0x02];
+    float m_chamberFan;       // +0x3e4
+    bool m_chamberFanFlag;    // +0x3e8
+    uint8_t pad10[0x3b];
+    QListData m_excludeList;  // +0x424
+
+    static const QMetaObject staticMetaObject;
+
+    void doPrintStateClear(std::string state);
+    void checkLevelEachPrint();
+    void preparationFinished();
+    void on_dataReply_clicked();
+    QString getLayerValue();
+    void delayPauseStatus();
+    void homePrintStartSendGcode();
+    void cancelDialogClose();
+    void delayResumeStatus();
+    void showDetailWidget(bool show);
+    void on_detail_clicked();
+    void resetSpeed();
+    void on_speedDec_clicked();
+    void on_speedInc_clicked();
+    void doCloseRecoveryProgressDialog();
+    void getRecoveryProgress();
+    void on_extruderL_clicked();
+    void on_extruderAdm_clicked();
+    void on_platform_clicked();
+    void on_platformAdm_clicked();
+    void resetZcheck(bool a, bool b, bool c);
+    void doAutoCalibrationComplete();
+    void resetZOffset();
+    void on_zDec_clicked();
+    void on_zInc_clicked();
+    void resetChamberFan();
+    void on_chamberDec_clicked();
+    void on_chamberInc_clicked();
+    void resetCoollingFan();
+    void on_coolRightFanDec_clicked();
+    void on_coolRightFanInc_clicked();
+    void continuePrint();
+    void completeDialogNext();
+
+    const QMetaObject *metaObject() const;
+    void beforeM114(QString _t1);
+    void endM114(QString _t1);
+    void setM114(QString _t1);
+    __attribute__((noinline)) void closeDataWidget();
+    void noFilament(ExtruderType _t1);
+    void sig_autoCalibrationComplete();
+    void printPauseToMain();
+    void printBuildToMain();
+    void setMainWindowButtonEnable(bool _t1, bool _t2, bool _t3, bool _t4, bool _t5, bool _t6);
+    __attribute__((noinline)) void sig_preparationFinished();
+    void sig_endUncompress(int _t1);
+    int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0012f108
+void Print::doPrintStateClear(std::string state)
+{
+    if (state.compare("setClearPlatform") == 0) {
+        if (g_cancelDialog) {
+            g_cancelDialog->setStateClear();
+        }
+        if (g_completePrintDialog) {
+            g_completePrintDialog->setStateClear();
+        }
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0012f5b8
+void Print::checkLevelEachPrint()
+{
+    QTimer::singleShot(10, this, "1getTemperature()");
+    QTimer::singleShot(50, this, "1initWidget()");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0012fdac
+void Print::preparationFinished()
+{
+    sig_preparationFinished();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00130150
+void Print::on_dataReply_clicked()
+{
+    m_dataReply = true;
+    QTimer::singleShot(10, this, "1preHeatingPrint()");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001305b0
+QString Print::getLayerValue()
+{
+    return ui->labelLayer->text();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00130a44
+void Print::delayPauseStatus()
+{
+    g_mainWindow->m_flashClient->doCmdPause();
+    g_mainWindow->m_polarClient->sendPauseStatus();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00130a68
+void Print::homePrintStartSendGcode()
+{
+    m_printStatus = 2;
+    if (g_homeDialog) {
+        g_homeDialog->close();
+        g_homeDialog = 0;
+    }
+    if (m_excludeList.size() > 1) {
+        ui->btnExclude->setVisible(true);
+    } else {
+        ui->btnExclude->setVisible(false);
+    }
+    update();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00130b58
+void Print::cancelDialogClose()
+{
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00130c64
+void Print::delayResumeStatus()
+{
+    g_mainWindow->m_flashClient->doCmdResume();
+    g_mainWindow->m_polarClient->sendResumeStatus();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00130c88
+void Print::on_detail_clicked()
+{
+    if (m_detailShown) {
+        m_detailShown = false;
+        showDetailWidget(false);
+    } else {
+        m_detailShown = true;
+        showDetailWidget(true);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00130f90
+void Print::on_speedDec_clicked()
+{
+    m_speed -= 10;
+    resetSpeed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00130fa0
+void Print::on_speedInc_clicked()
+{
+    m_speed += 10;
+    resetSpeed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0013140c
+void Print::doCloseRecoveryProgressDialog()
+{
+    if (m_recoveryTimer) {
+        m_recoveryTimer->stop();
+    }
+    if (g_recoveryProgressDialog) {
+        g_recoveryProgressDialog->close();
+        g_recoveryProgressDialog = 0;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0013142c
+void Print::getRecoveryProgress()
+{
+    if (g_recoveryProgressDialog) {
+        g_recoveryProgressDialog->setValue(m_serial->getRecoveryPrintSize());
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00131450
+void Print::on_extruderAdm_clicked()
+{
+    on_extruderL_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00131454
+void Print::on_platformAdm_clicked()
+{
+    on_platform_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0013432c
+void Print::doAutoCalibrationComplete()
+{
+    if (m_flagA6 || m_flagA8 || m_flagA7) {
+        closeDataWidget();
+        QTimer::singleShot(10, this, "1hideDataWidget()");
+    } else {
+        resetZcheck(true, true, false);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0013a4b0
+void Print::on_zDec_clicked()
+{
+    m_zOffset = m_zOffset - 0.01;
+    resetZOffset();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0013a4e0
+void Print::on_zInc_clicked()
+{
+    m_zOffset = m_zOffset + 0.01;
+    resetZOffset();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0013aa18
+void Print::on_chamberDec_clicked()
+{
+    m_chamberFanFlag = true;
+    m_chamberFan = m_chamberFan - 0.099;
+    resetChamberFan();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0013aa50
+void Print::on_chamberInc_clicked()
+{
+    m_chamberFanFlag = true;
+    m_chamberFan = m_chamberFan + 0.1;
+    resetChamberFan();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0013b0f8
+void Print::on_coolRightFanInc_clicked()
+{
+    m_coolFanFlag = true;
+    m_coolFan = m_coolFan + 0.1;
+    resetCoollingFan();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001479d8
+void Print::completeDialogNext()
+{
+    continuePrint();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026b8c4
+const QMetaObject *Print::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026b8d8
+void Print::beforeM114(QString _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 0, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026b8f8
+void Print::endM114(QString _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 1, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026b918
+void Print::setM114(QString _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 2, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026b938
+void Print::closeDataWidget()
+{
+    QMetaObject::activate(this, &staticMetaObject, 3, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026b948
+void Print::noFilament(ExtruderType _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 4, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026b96c
+void Print::sig_autoCalibrationComplete()
+{
+    QMetaObject::activate(this, &staticMetaObject, 5, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026b97c
+void Print::printPauseToMain()
+{
+    QMetaObject::activate(this, &staticMetaObject, 6, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026b98c
+void Print::printBuildToMain()
+{
+    QMetaObject::activate(this, &staticMetaObject, 7, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026b99c
+void Print::setMainWindowButtonEnable(bool _t1, bool _t2, bool _t3, bool _t4, bool _t5, bool _t6)
+{
+    void *_a[] = {
+        0,
+        const_cast<void*>(reinterpret_cast<const void*>(&_t1)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t2)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t3)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t4)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t5)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t6))
+    };
+    QMetaObject::activate(this, &staticMetaObject, 8, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026b9e8
+void Print::sig_preparationFinished()
+{
+    QMetaObject::activate(this, &staticMetaObject, 9, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026b9f8
+void Print::sig_endUncompress(int _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 10, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c138
+int Print::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 93)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 93;
+    }
+    return _id;
+}

@@ -1,0 +1,646 @@
+#include <stdint.h>
+#include <string>
+#include <pthread.h>
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/ioctl.h>
+
+namespace ffsdk {
+class Mutex {
+public:
+    uint8_t data[24];
+    Mutex();
+    ~Mutex();
+    void lock();
+    void unlock();
+};
+} // namespace ffsdk
+
+class QString {
+public:
+    void *d;
+    static void *fromAscii_helper(const char *str, int size);
+    QString(const char *str) : d(fromAscii_helper(str, -1)) {}
+    ~QString();
+};
+
+template <typename T>
+class QList {
+public:
+    void *d;
+    void clear();
+    int indexOf(const T &t, int from = 0) const;
+};
+
+class QWidget {
+public:
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
+
+    bool close();
+    void setEnabled(bool enable);
+};
+
+class QAbstractButton : public QWidget {
+public:
+    void setChecked(bool checked);
+};
+
+class QTime {
+public:
+    int mds;
+    static QTime currentTime();
+    QTime addMSecs(int ms) const;
+    bool operator<(const QTime &other) const { return mds < other.mds; }
+};
+
+class QEventLoop {
+public:
+    enum ProcessEventsFlag { AllEvents = 0x00 };
+};
+
+template <typename Enum>
+class QFlags {
+public:
+    int i;
+    QFlags(Enum f) : i(f) {}
+    QFlags(const QFlags &f) : i(f.i) {}
+};
+
+class QCoreApplication {
+public:
+    static void processEvents(QFlags<QEventLoop::ProcessEventsFlag> flags, int maxtime);
+};
+
+class MainWindow {
+public:
+    bool getNetworkConnectStatus();
+    bool sendRtmpH264Frame(unsigned char *data, int len);
+};
+
+extern MainWindow *g_mainWindow;
+
+struct CameraClientInfo {
+    uint8_t pad0[8];
+    int clientCount;       // +0x08
+    pthread_mutex_t mutex; // +0x0c
+};
+
+struct V4l2FmtDesc {
+    uint32_t index;        // +0x00
+    uint32_t type;         // +0x04
+    uint32_t flags;        // +0x08
+    uint8_t description[32]; // +0x0c
+    uint32_t pixelformat;  // +0x2c
+    uint32_t reserved[4];  // +0x30
+};
+
+class InputCamera {
+public:
+    uint8_t pad0[0x20];
+    bool m_rtmpStreamStatus;    // +0x20
+    uint8_t pad1[3];
+    ffsdk::Mutex m_rtmpMutex;   // +0x24 (24B -> 0x3c)
+    uint8_t pad2[0x1c];
+    int m_fd;                   // +0x58
+    uint8_t pad3[0x70];
+    V4l2FmtDesc m_fmtDesc;      // +0xcc (64B -> 0x10c)
+    uint8_t pad4[0x1f8];
+    CameraClientInfo *m_clientInfo; // +0x304
+    pthread_mutex_t m_snapMutex;    // +0x308 (24B -> 0x320)
+    pthread_mutex_t m_openMutex;    // +0x320 (24B -> 0x338)
+    bool m_snapShot;                // +0x338
+    bool m_cameraOpenStatus;        // +0x339
+    uint8_t pad5[0x0e];
+    bool m_transforImageError;      // +0x348
+    uint8_t pad6[3];
+    int m_streamFlag;               // +0x34c
+    bool m_canSendFrame;            // +0x350
+    uint8_t pad7[3];
+    ffsdk::Mutex m_errorMutex;      // +0x354 (24B -> 0x36c)
+    bool m_cameraRunning;           // +0x36c
+    uint8_t pad8[3];
+    ffsdk::Mutex m_runningMutex;    // +0x370 (24B -> 0x388)
+    bool m_cameraThreadExited;      // +0x388
+    uint8_t pad9[3];
+    ffsdk::Mutex m_exitMutex;       // +0x38c
+
+    int checkCameraSupportFormat();
+    int getConnectedClientNumber();
+    void setSnapShot(bool snap);
+    bool getSnapShot();
+    void setSnapshotDir(const std::string &dir);
+    void setSnapShotFileName(const std::string &name);
+    void getSnapShotFilePathName(std::string &path);
+    void setCameraCaptureWaitTime(int waitTime);
+    void setCameraOpenStatus(bool status);
+    bool getCameraOpenStatus();
+    bool getTransforImageError();
+    bool getRtmpStreamStatus();
+    bool getCameraRunning();
+    void setCameraThreadExited(bool exited);
+    bool getCameraThreadExited();
+    void sendVideoStreamError();
+    void sendFrame(unsigned char *data, int len);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0021dc44
+int InputCamera::checkCameraSupportFormat()
+{
+    if (m_fd < 0) {
+        return -1;
+    }
+    m_fmtDesc.index = 0;
+    m_fmtDesc.type = 1;
+    while (ioctl(m_fd, 0xc0405602, &m_fmtDesc) != -1) {
+        printf("\t%d.%s\n", m_fmtDesc.index + 1, m_fmtDesc.description);
+        m_fmtDesc.index++;
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021dca0
+int InputCamera::getConnectedClientNumber()
+{
+    pthread_mutex_lock(&m_clientInfo->mutex);
+    int num = m_clientInfo->clientCount;
+    pthread_mutex_unlock(&m_clientInfo->mutex);
+    return num;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021dcc0
+void InputCamera::setSnapShot(bool snap)
+{
+    pthread_mutex_lock(&m_snapMutex);
+    m_snapShot = snap;
+    pthread_mutex_unlock(&m_snapMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021dce0
+bool InputCamera::getSnapShot()
+{
+    pthread_mutex_lock(&m_snapMutex);
+    bool ret = m_snapShot;
+    pthread_mutex_unlock(&m_snapMutex);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021ded8
+void InputCamera::setCameraOpenStatus(bool status)
+{
+    pthread_mutex_lock(&m_openMutex);
+    m_cameraOpenStatus = status;
+    pthread_mutex_unlock(&m_openMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021def8
+__attribute__((noinline))
+bool InputCamera::getCameraOpenStatus()
+{
+    pthread_mutex_lock(&m_openMutex);
+    bool ret = m_cameraOpenStatus;
+    pthread_mutex_unlock(&m_openMutex);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021df14
+__attribute__((noinline))
+bool InputCamera::getTransforImageError()
+{
+    m_errorMutex.lock();
+    bool ret = m_transforImageError;
+    m_errorMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021df30
+bool InputCamera::getRtmpStreamStatus()
+{
+    m_rtmpMutex.lock();
+    bool ret = m_rtmpStreamStatus;
+    m_rtmpMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021df4c
+bool InputCamera::getCameraRunning()
+{
+    m_runningMutex.lock();
+    bool ret = m_cameraRunning;
+    m_runningMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021df68
+void InputCamera::setCameraThreadExited(bool exited)
+{
+    m_exitMutex.lock();
+    m_cameraThreadExited = exited;
+    m_exitMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021df88
+bool InputCamera::getCameraThreadExited()
+{
+    m_exitMutex.lock();
+    bool ret = m_cameraThreadExited;
+    m_exitMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021e8c8
+void InputCamera::sendFrame(unsigned char *data, int len)
+{
+    if (getCameraRunning()) {
+        MainWindow *mw = g_mainWindow;
+        if (mw && mw->getNetworkConnectStatus() && m_streamFlag && m_canSendFrame) {
+            if (!mw->sendRtmpH264Frame(data, len)) {
+                m_canSendFrame = false;
+                sleep(3);
+                sendVideoStreamError();
+            }
+        }
+    }
+}
+
+class CameraControl {
+public:
+    uint8_t pad0[0x88];
+    InputCamera *m_inputCamera; // +0x88
+    uint8_t pad1[0x20];
+    bool m_stopSnapshot;        // +0xac
+    uint8_t pad2[3];
+    ffsdk::Mutex m_stopMutex;   // +0xb0
+
+    void stopShotnapPicture(bool stop);
+    bool getStopShotnapPicture();
+    bool getCameraOpenStatus();
+    bool getCameraErrorStatus();
+    int setSnapshotDir(const std::string &dir);
+    int setSnapShotFileName(const std::string &name);
+    int getSnapShotFilePathName(std::string &path);
+    int setCameraCaptureWaitTime(int waitTime);
+    void clearCameraStreamer();
+    void setRtmpStreamStatus(bool status);
+    int openCamera();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0022f720
+__attribute__((noinline))
+void CameraControl::stopShotnapPicture(bool stop)
+{
+    m_stopMutex.lock();
+    m_stopSnapshot = stop;
+    m_stopMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0022f740
+bool CameraControl::getStopShotnapPicture()
+{
+    m_stopMutex.lock();
+    bool ret = m_stopSnapshot;
+    m_stopMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0022f75c
+bool CameraControl::getCameraOpenStatus()
+{
+    if (m_inputCamera) {
+        return m_inputCamera->getCameraOpenStatus();
+    }
+    return false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0022f768
+__attribute__((noinline))
+bool CameraControl::getCameraErrorStatus()
+{
+    if (m_inputCamera) {
+        return m_inputCamera->getTransforImageError();
+    }
+    return false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0022f774
+int CameraControl::setSnapshotDir(const std::string &dir)
+{
+    if (m_inputCamera) {
+        m_inputCamera->setSnapshotDir(dir);
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0022f788
+int CameraControl::setSnapShotFileName(const std::string &name)
+{
+    if (m_inputCamera) {
+        m_inputCamera->setSnapShotFileName(name);
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0022f79c
+int CameraControl::getSnapShotFilePathName(std::string &path)
+{
+    if (m_inputCamera) {
+        m_inputCamera->getSnapShotFilePathName(path);
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0022f7b0
+int CameraControl::setCameraCaptureWaitTime(int waitTime)
+{
+    if (m_inputCamera) {
+        m_inputCamera->setCameraCaptureWaitTime(waitTime);
+    }
+    return 0;
+}
+
+class CameraFacade {
+public:
+    uint8_t pad0[0x20];
+    ffsdk::Mutex m_openMutex;    // +0x20 (24B -> 0x38)
+    uint8_t pad1[0x30];
+    ffsdk::Mutex m_runningMutex; // +0x68 (24B -> 0x80)
+    uint8_t pad2[0x18];
+    bool m_cameraRunning;        // +0x98
+    uint8_t pad3[3];
+    CameraControl *m_control;    // +0x9c
+
+    void sig_mainCameraStatus(bool status);
+    void sig_cameraHappendError();
+    void emitSigOpenCamera();
+    void emitSigOpenError();
+    void clearCameraStreamer();
+    void setCameraRunning(bool running);
+    bool getCameraRunning();
+    void setRtmpStreamStatus(bool status);
+    bool getCameraErrorStatus();
+    void cameraHappendError();
+    int openCamera();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00230f20
+void CameraFacade::emitSigOpenError()
+{
+    setCameraRunning(false);
+    m_control->stopShotnapPicture(true);
+    sig_mainCameraStatus(false);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00230f50
+void CameraFacade::clearCameraStreamer()
+{
+    if (m_control) {
+        m_control->clearCameraStreamer();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00230f5c
+void CameraFacade::setCameraRunning(bool running)
+{
+    m_runningMutex.lock();
+    m_cameraRunning = running;
+    m_runningMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00230f7c
+bool CameraFacade::getCameraRunning()
+{
+    m_runningMutex.lock();
+    bool ret = m_cameraRunning;
+    m_runningMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00230f98
+void CameraFacade::setRtmpStreamStatus(bool status)
+{
+    if (m_control) {
+        m_control->setRtmpStreamStatus(status);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00230fa4
+bool CameraFacade::getCameraErrorStatus()
+{
+    if (m_control) {
+        return m_control->getCameraErrorStatus();
+    }
+    return false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00230fb0
+void CameraFacade::cameraHappendError()
+{
+    sig_cameraHappendError();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00231324
+int CameraFacade::openCamera()
+{
+    m_openMutex.lock();
+    int ret = -1;
+    if (m_control) {
+        ret = m_control->openCamera();
+        if (ret < 0) {
+            emitSigOpenError();
+            m_openMutex.unlock();
+            return ret;
+        }
+        emitSigOpenCamera();
+    }
+    m_openMutex.unlock();
+    return ret;
+}
+
+enum ShowCameraImageVideo {
+    ShowCamera_Image = 0,
+    ShowCamera_Video = 1
+};
+
+struct Ui_ShowCameraPicture {
+    uint8_t pad0[0x50];
+    QWidget *w50; // +0x50
+    uint8_t pad1[0x10];
+    QWidget *w64; // +0x64
+};
+
+class ShowCameraPicture {
+public:
+    uint8_t pad0[0x18];
+    QList<QString> m_selectedList; // +0x18
+    uint8_t pad1[4];
+    Ui_ShowCameraPicture *ui;      // +0x20
+    uint8_t pad2[0x0c];
+    int m_mode;                    // +0x30
+    uint8_t pad3[0x14];
+    QAbstractButton *m_boxes[4];   // +0x48
+    uint8_t pad4[0x24];
+    bool m_isSelecting;            // +0x7c
+
+    void disableBox();
+    void selectBox(bool checked);
+    QString currentRootPath();
+    void sig_copyFailed();
+    void sig_copySuccessful();
+    void copyFail();
+    void copySuccessful();
+    void initWidgetShow(ShowCameraImageVideo mode);
+    void refreshCheckBox(int index, const QString &path);
+    void showVideoInfo();
+    void showVideoPage();
+    void showAlbumInfo();
+    void showPicturePage();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0016cc14
+void ShowCameraPicture::disableBox()
+{
+    for (int i = 0; i < 4; ++i) {
+        m_boxes[i]->setEnabled(false);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016cc30
+void ShowCameraPicture::selectBox(bool checked)
+{
+    for (int i = 0; i < 4; ++i) {
+        m_boxes[i]->setChecked(checked);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016cc4c
+QString ShowCameraPicture::currentRootPath()
+{
+    if (m_mode == 1) {
+        return QString("/data/video");
+    }
+    return QString("/data/picture");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016cca4
+void ShowCameraPicture::copyFail()
+{
+    sig_copyFailed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016cca8
+void ShowCameraPicture::copySuccessful()
+{
+    sig_copySuccessful();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016cfe0
+void ShowCameraPicture::initWidgetShow(ShowCameraImageVideo)
+{
+    ui->w64->setVisible(true);
+    ui->w50->setVisible(false);
+    m_isSelecting = false;
+    m_selectedList.clear();
+    for (int i = 0; i < 4; ++i) {
+        m_boxes[i]->setVisible(false);
+    }
+    for (int i = 0; i < 4; ++i) {
+        m_boxes[i]->setChecked(false);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016d0a8
+void ShowCameraPicture::refreshCheckBox(int index, const QString &path)
+{
+    if (index < 0 || index > 3) {
+        return;
+    }
+    if (!m_isSelecting) {
+        m_boxes[index]->setVisible(false);
+        return;
+    }
+    m_boxes[index]->setChecked(m_selectedList.indexOf(path, 0) >= 0);
+    m_boxes[index]->setVisible(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001725e0
+void ShowCameraPicture::showVideoPage()
+{
+    showVideoInfo();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001726a8
+void ShowCameraPicture::showPicturePage()
+{
+    showAlbumInfo();
+}
+
+struct Ui_PlayCameraVideo {
+    uint8_t pad0[4];
+    QWidget *btn4;  // +0x04
+    QWidget *btn8;  // +0x08
+    QWidget *btn12; // +0x0c
+    uint8_t pad1[8];
+    QWidget *btn24; // +0x18
+};
+
+class PlayCameraVideo : public QWidget {
+public:
+    uint8_t pad0[0x14];
+    Ui_PlayCameraVideo *ui; // +0x18
+
+    void sig_copyFinished();
+    void sig_copyFail();
+    void on_back_clicked();
+    void copyFinished();
+    void copyFail();
+    void delayTime(int msec);
+    void setEnableBtn(bool enable);
+};
+
+// ADDRESS: FIRMWAREEXE 0x001785e8
+void PlayCameraVideo::on_back_clicked()
+{
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00178718
+void PlayCameraVideo::copyFinished()
+{
+    sig_copyFinished();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017871c
+void PlayCameraVideo::copyFail()
+{
+    sig_copyFail();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001787f4
+void PlayCameraVideo::delayTime(int msec)
+{
+    QTime dieTime = QTime::currentTime().addMSecs(msec);
+    while (QTime::currentTime() < dieTime) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017882c
+void PlayCameraVideo::setEnableBtn(bool enable)
+{
+    ui->btn24->setEnabled(enable);
+    ui->btn8->setEnabled(enable);
+    ui->btn4->setEnabled(enable);
+    ui->btn12->setEnabled(enable);
+}

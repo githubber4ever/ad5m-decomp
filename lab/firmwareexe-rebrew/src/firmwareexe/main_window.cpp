@@ -1,5 +1,7 @@
 #include <stdint.h>
+#include <stdlib.h>
 #include <pthread.h>
+#include <string>
 
 class QString {
 public:
@@ -7,6 +9,13 @@ public:
     QString(const QString &other);
     ~QString();
     QString &operator=(const QString &other);
+};
+
+class QMutex {
+public:
+    void *d;
+    void lock();
+    void unlock();
 };
 
 class QTimer {
@@ -27,12 +36,13 @@ public:
     bool isEnabled() const {
         return !(data->widget_attributes & 1);
     }
+    void update();
 };
 
 namespace ffsdk {
 class Mutex {
 public:
-    uint8_t pad[0x24];
+    uint8_t pad[0x18];
     void lock();
     void unlock();
 };
@@ -47,6 +57,8 @@ public:
     int getTvocValue();
     int getBedRealTemp();
     int getBedTargetTemp();
+    bool getHomedStatus();
+    void homeManager(bool x, bool y, bool z);
 };
 
 class AppClient {
@@ -56,6 +68,40 @@ public:
     void appStartRegister();
     void existOut();
     void clearJobId();
+};
+
+class QrencodeApp {
+public:
+    void connectLost();
+};
+
+class RTMPControl {
+public:
+    bool sendVideoByRtmp(unsigned char *data, int flag, int len);
+};
+
+class CloudDownLoadProgress {
+public:
+    void setValue(int val);
+};
+
+class Home {
+public:
+    void updateLedStatus();
+};
+
+class Print {
+public:
+    void updateLedStatus();
+};
+
+class Filament {
+public:
+    void setOperationFilament(bool b);
+};
+
+enum MainWidget {
+    MAIN_WIDGET_CALIBRATION = 4
 };
 
 enum Move_Mode {
@@ -96,29 +142,44 @@ struct Ui_MainWindow {
     QWidget *btn5; // +0x9c
 };
 
+class MainWindow;
+extern MainWindow *g_mainWindowPtr;
+extern int *g_waitDlgPtr;
+extern QrencodeApp *g_qrencodeAppPtr;
+extern CloudDownLoadProgress *g_cloudProgressPtr;
+extern Home *g_homePtr;
+extern Print *g_printPtr;
+extern Filament *g_filamentPtr;
+
 class MainWindow {
 public:
     uint8_t pad0[0x14];
     SerialObject *m_serial;        // +0x14
     uint8_t pad0b[0x10];
     int m_machineStatus;           // +0x28
-    uint8_t pad0c[0x34];
-    ffsdk::Mutex m_statusMutex;    // +0x60 (size 0x24 -> 0x84)
-    uint8_t pad0d[0x0c];
+    ffsdk::Mutex m_fileNameMutex;  // +0x2c (size 0x18 -> 0x44)
+    uint8_t pad0c[0x18];
+    QString m_printFileName;       // +0x5c
+    ffsdk::Mutex m_statusMutex;    // +0x60 (size 0x18 -> 0x78)
+    uint8_t pad0d[0x18];
     Move_Mode m_moveMode;          // +0x90
-    ffsdk::Mutex m_moveMutex;      // +0x94 (size 0x24 -> 0xb8)
-    uint8_t pad0e[0x88];
+    ffsdk::Mutex m_moveMutex;      // +0x94 (size 0x18 -> 0xac)
+    uint8_t pad0e[0x94];
     bool m_appOpen;                // +0x140
     uint8_t pad0f[0x03];
     AppClient *m_appClient;        // +0x144
     uint8_t pad0g[0x05];
     bool m_cameraOpenDelay;        // +0x14d
-    uint8_t pad1[0x26];
+    uint8_t pad0h[0x0a];
+    bool m_videoOpen;              // +0x158
+    uint8_t pad1[0x13];
+    RTMPControl *m_rtmpControl;    // +0x16c
+    QMutex m_rtmpMutex;            // +0x170
     pthread_mutex_t m_cameraMutex; // +0x174 (size 0x18 -> 0x18c)
     bool m_cameraOpBusy;           // +0x18c
     uint8_t pad1b[0x0b];
     Ui_MainWindow *ui;             // +0x198
-    uint8_t pad2[0x04];
+    MainWidget m_mainWidget;       // +0x19c
     bool m_isError;                // +0x1a0
     uint8_t pad3[0x03];
     int m_errorCode;               // +0x1a4
@@ -127,7 +188,9 @@ public:
     NetworkType m_networkType;     // +0x1b4
     int m_printBuildTime;          // +0x1b8
     int m_printTimeUsed;           // +0x1bc
-    uint8_t pad5[0x14];
+    uint8_t pad5[0x12];
+    bool m_opFilament;             // +0x1d2
+    uint8_t pad5a[0x01];
     int m_printerStatusManager;    // +0x1d4
     uint8_t pad5b[0x04];
     QTimer *m_timer;               // +0x1dc
@@ -139,9 +202,9 @@ public:
     uint8_t pad5e[0x18];
     pthread_mutex_t m_psMutex;     // +0x23c (size 0x18 -> 0x254)
     pthread_mutex_t m_extMutex;    // +0x254 (size 0x18 -> 0x26c)
-    uint8_t pad5f[0x18];
+    pthread_mutex_t m_pageMutex;   // +0x26c (size 0x18 -> 0x284)
     ExtruderType m_extruderType;   // +0x284
-    uint8_t pad5g[0x18];
+    pthread_mutex_t m_homeMutex;   // +0x288 (size 0x18 -> 0x2a0)
     pthread_mutex_t m_ledMutex;    // +0x2a0 (size 0x18 -> 0x2b8)
     bool m_openLed;                // +0x2b8
     uint8_t pad5h[0x2f];
@@ -158,6 +221,24 @@ public:
     int getWeightValue();
     int getTvocValue();
     int getBedRealTemp();
+    void goHome();
+    void slotConnectLost();
+    bool sendRtmpH264Frame(unsigned char *data, int len);
+    void dialogUpdateProcess(int val);
+    void setPrinterName();
+    void slot_changePrinterName();
+    void hideDynamicWaitingDialog();
+    bool getHomeCompleted();
+    void doUpdateLedStatus();
+    void clearNimLog();
+    void setOperationFilament(bool b);
+    void setPrintFileName(QString name);
+    void openVideoStream();
+    void closeVideoStream();
+    void actionVideoStream(std::string action);
+    void changeMainwindow(MainWidget w);
+    void update();
+    void on_calibration_clicked();
     int getBedTargetTemp();
     void mainAppFastUpdateStatus();
     int getMainMachineStatus();
@@ -558,4 +639,128 @@ void MainWindow::on_btnPolish_clicked()
 {
     m_language = LANG_POLISH;
     chooseLanguage(LANG_POLISH);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00044c74
+void MainWindow::goHome()
+{
+    m_serial->homeManager(true, true, true);
+    if (g_waitDlgPtr) {
+        delete g_waitDlgPtr;
+        g_waitDlgPtr = 0;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000451c0
+void MainWindow::slotConnectLost()
+{
+    if (g_qrencodeAppPtr) {
+        g_qrencodeAppPtr->connectLost();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00045768
+bool MainWindow::sendRtmpH264Frame(unsigned char *data, int len)
+{
+    m_rtmpMutex.lock();
+    bool ret = false;
+    if (data && len > 0) {
+        if (m_rtmpControl) {
+            ret = m_rtmpControl->sendVideoByRtmp(data, 0, len);
+        }
+    }
+    m_rtmpMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00045888
+void MainWindow::dialogUpdateProcess(int val)
+{
+    if (g_cloudProgressPtr) {
+        g_cloudProgressPtr->setValue(val);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004589c
+void MainWindow::slot_changePrinterName()
+{
+    g_mainWindowPtr->setPrinterName();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000458ac
+void MainWindow::hideDynamicWaitingDialog()
+{
+    if (g_waitDlgPtr) {
+        delete g_waitDlgPtr;
+        g_waitDlgPtr = 0;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00046148
+bool MainWindow::getHomeCompleted()
+{
+    pthread_mutex_lock(&m_homeMutex);
+    bool ret = m_serial->getHomedStatus();
+    pthread_mutex_unlock(&m_homeMutex);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00046168
+void MainWindow::doUpdateLedStatus()
+{
+    if (g_homePtr) {
+        g_homePtr->updateLedStatus();
+    }
+    if (g_printPtr) {
+        g_printPtr->updateLedStatus();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00046580
+void MainWindow::clearNimLog()
+{
+    if (!g_printPtr) {
+        system("rm -rf /tmp/nim_log/*");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000465a8
+void MainWindow::setOperationFilament(bool b)
+{
+    m_opFilament = b;
+    if (g_filamentPtr) {
+        g_filamentPtr->setOperationFilament(b);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00048b80
+void MainWindow::setPrintFileName(QString name)
+{
+    m_fileNameMutex.lock();
+    m_printFileName = name;
+    m_fileNameMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00050424
+void MainWindow::actionVideoStream(std::string action)
+{
+    if (action == "open") {
+        if (!m_videoOpen) {
+            openVideoStream();
+        }
+    } else if (action == "close") {
+        closeVideoStream();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00058f14
+void MainWindow::on_calibration_clicked()
+{
+    pthread_mutex_lock(&m_pageMutex);
+    if (m_mainWidget != MAIN_WIDGET_CALIBRATION) {
+        m_mainWidget = MAIN_WIDGET_CALIBRATION;
+        changeMainwindow(MAIN_WIDGET_CALIBRATION);
+        update();
+    }
+    pthread_mutex_unlock(&m_pageMutex);
 }
