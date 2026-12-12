@@ -1,0 +1,681 @@
+format = 3
+
+# librtmp/amf.c (12 functions)
+["FIRMWAREEXE.0x002488a8"]
+size = 10
+file = "src/firmwareexe/amf.c"
+name = "AMF_DecodeInt16"
+kind = "FUNCTION"
+symbol = "AMF_DecodeInt16"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x002488a8".verification]
+source_hash = "2943f4220d2120db608b3c1c7b29bec56bbe941d3987437d3c3b12f3f4637025"
+reference_hash = "00cb3933a5248219f821436ab577d0f5b13f8ef4ba1859881ddf0d7672fabd29"
+reference_size = "10"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x2488a8"
+context_hash = ""
+defines = "(none)"
+input_hash = "c5b9ba369319f9542dad6f714a4f6050866c5b9b2284465ff189933c015cfb3e"
+aligned_pairs = 4
+target_instructions = 4
+candidate_instructions = 4
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x002488b4"]
+size = 16
+file = "src/firmwareexe/amf.c"
+name = "AMF_DecodeInt24"
+kind = "FUNCTION"
+symbol = "AMF_DecodeInt24"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x002488b4".verification]
+source_hash = "2943f4220d2120db608b3c1c7b29bec56bbe941d3987437d3c3b12f3f4637025"
+reference_hash = "ce5ce5b29dcebe417c713a26a7b1697dac335954d13e29ea6d234168d0570abb"
+reference_size = "16"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x2488b4"
+context_hash = ""
+defines = "(none)"
+input_hash = "819ba2bdf08f391e87508e78e1260d860964e3af531baecfc9fafc76ae31de08"
+aligned_pairs = 7
+target_instructions = 7
+candidate_instructions = 7
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x002488c4"]
+size = 22
+file = "src/firmwareexe/amf.c"
+name = "AMF_DecodeInt32"
+kind = "FUNCTION"
+symbol = "AMF_DecodeInt32"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x002488c4".verification]
+source_hash = "2943f4220d2120db608b3c1c7b29bec56bbe941d3987437d3c3b12f3f4637025"
+reference_hash = "604f4cb02c78ae7e27ebfa797c5cb81e88160906ea4e2b6440245eb6cb2dac9e"
+reference_size = "22"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x2488c4"
+context_hash = ""
+defines = "(none)"
+input_hash = "cca82d652b77302ab53ecd0185112e370e6694e537205131649609dfd05312b8"
+aligned_pairs = 9
+target_instructions = 9
+candidate_instructions = 9
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x002488dc"]
+size = 18
+file = "src/firmwareexe/amf.c"
+name = "AMF_DecodeString"
+kind = "FUNCTION"
+symbol = "AMF_DecodeString"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x002488dc".verification]
+source_hash = "2943f4220d2120db608b3c1c7b29bec56bbe941d3987437d3c3b12f3f4637025"
+reference_hash = "dca6afaba9c5fabfa90d863a84cd9a595f0fb14532c985da567116f6ae990f97"
+reference_size = "18"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x2488dc"
+context_hash = ""
+defines = "(none)"
+input_hash = "a86eb7aeb5527f4cf66e8edd71aac7432841678505808d203d6fe0faa15eeaf1"
+aligned_pairs = 8
+target_instructions = 8
+candidate_instructions = 8
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x002488f0"]
+size = 38
+file = "src/firmwareexe/amf.c"
+name = "AMF_DecodeLongString"
+kind = "FUNCTION"
+symbol = "AMF_DecodeLongString"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x002488f0".verification]
+source_hash = "2943f4220d2120db608b3c1c7b29bec56bbe941d3987437d3c3b12f3f4637025"
+reference_hash = "b011d2548891c80132567c6802a9cd93bc72205696272fbde2f85329ffd0f5f6"
+reference_size = "38"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x2488f0"
+context_hash = ""
+defines = "(none)"
+input_hash = "c56a3a06dc746f05cc3e26d5dc77222f6e841e1185e99d4fe42973dbe3194a72"
+aligned_pairs = 17
+target_instructions = 17
+candidate_instructions = 17
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x00248918"]
+size = 62
+file = "src/firmwareexe/amf.c"
+name = "AMF_DecodeNumber"
+kind = "FUNCTION"
+symbol = "AMF_DecodeNumber"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x00248918".verification]
+source_hash = "2943f4220d2120db608b3c1c7b29bec56bbe941d3987437d3c3b12f3f4637025"
+reference_hash = "781ae45a784846e754bada3608d341bc41a20536e8e4dc8421439b2e2b677ec1"
+reference_size = "62"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x248918"
+context_hash = ""
+defines = "(none)"
+input_hash = "42d1b48bda2a10a87cc2c8a1a7dcd819d4433fabaddc4ddf8b5050c8a3f1d17a"
+aligned_pairs = 21
+target_instructions = 21
+candidate_instructions = 21
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x00248958"]
+size = 10
+file = "src/firmwareexe/amf.c"
+name = "AMF_DecodeBoolean"
+kind = "FUNCTION"
+symbol = "AMF_DecodeBoolean"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x00248958".verification]
+source_hash = "2943f4220d2120db608b3c1c7b29bec56bbe941d3987437d3c3b12f3f4637025"
+reference_hash = "6995df979934470a00dc5d88a39aafc479fed4b6543d40de31c75f593c8b4211"
+reference_size = "10"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x248958"
+context_hash = ""
+defines = "(none)"
+input_hash = "f4b483d9f357fb0b5cf7bc40da65e3ef09c0e6c21374ce96decb23b21363744b"
+aligned_pairs = 5
+target_instructions = 5
+candidate_instructions = 5
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x00248964"]
+size = 18
+file = "src/firmwareexe/amf.c"
+name = "AMF_EncodeInt16"
+kind = "FUNCTION"
+symbol = "AMF_EncodeInt16"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x00248964".verification]
+source_hash = "2943f4220d2120db608b3c1c7b29bec56bbe941d3987437d3c3b12f3f4637025"
+reference_hash = "dfc0e83aa2de8d677b6d438869a41af66918e7c536314a88c266b2fde96f9e3a"
+reference_size = "18"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x248964"
+context_hash = ""
+defines = "(none)"
+input_hash = "aef71b1337a9e7ca7ae37d6e02218e2e83180f60bfb18b75e1bf496feb6d8b2e"
+aligned_pairs = 9
+target_instructions = 9
+candidate_instructions = 9
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x00248978"]
+size = 28
+file = "src/firmwareexe/amf.c"
+name = "AMF_EncodeInt24"
+kind = "FUNCTION"
+symbol = "AMF_EncodeInt24"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x00248978".verification]
+source_hash = "2943f4220d2120db608b3c1c7b29bec56bbe941d3987437d3c3b12f3f4637025"
+reference_hash = "af26d887f9851643900af1b2b80b7e36ee9a1147940478c1b10f67b0f6570f79"
+reference_size = "28"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x248978"
+context_hash = ""
+defines = "(none)"
+input_hash = "8cb1a6b7cc584e040e7ad8862eea0c6084adeec29d0dd2d898fda8ccaba070fe"
+aligned_pairs = 14
+target_instructions = 14
+candidate_instructions = 14
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x00248994"]
+size = 32
+file = "src/firmwareexe/amf.c"
+name = "AMF_EncodeInt32"
+kind = "FUNCTION"
+symbol = "AMF_EncodeInt32"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x00248994".verification]
+source_hash = "2943f4220d2120db608b3c1c7b29bec56bbe941d3987437d3c3b12f3f4637025"
+reference_hash = "ba99b9a2c2d1fef932957c54456bdb1a11736352439e70f5faa9b278aae651d2"
+reference_size = "32"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x248994"
+context_hash = ""
+defines = "(none)"
+input_hash = "7ec1812ffdb311576bc3e56d31fc451f39c5905b6b31c6225e3aac388f9d049d"
+aligned_pairs = 16
+target_instructions = 16
+candidate_instructions = 16
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x00248a7c"]
+size = 30
+file = "src/firmwareexe/amf.c"
+name = "AMF_EncodeBoolean"
+kind = "FUNCTION"
+symbol = "AMF_EncodeBoolean"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x00248a7c".verification]
+source_hash = "2943f4220d2120db608b3c1c7b29bec56bbe941d3987437d3c3b12f3f4637025"
+reference_hash = "de5e7fbc4a3ff80fc8b4982704169f42f57755780ba306b3dbfcfcbbf3faa390"
+reference_size = "30"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x248a7c"
+context_hash = ""
+defines = "(none)"
+input_hash = "aa37a0311b9b5eb92df2fd50a341e1527a26577ba92fd3cf73a6772bf02ac29e"
+aligned_pairs = 14
+target_instructions = 14
+candidate_instructions = 14
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x00248c3c"]
+size = 68
+file = "src/firmwareexe/amf.c"
+name = "AMF3ReadInteger"
+kind = "FUNCTION"
+symbol = "AMF3ReadInteger"
+
+# libqrencode 4.0.2 (7 functions)
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x00248c3c".verification]
+source_hash = "2943f4220d2120db608b3c1c7b29bec56bbe941d3987437d3c3b12f3f4637025"
+reference_hash = "9f28d3a2c34eaf4e3bc2a3e4925846e2d6fe09004530ae885ed68a618711d47d"
+reference_size = "68"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x248c3c"
+context_hash = ""
+defines = "(none)"
+input_hash = "40619943fa2ff0dfaec082ac8879554b1c6a93a1331aba021eed9372de432427"
+aligned_pairs = 26
+target_instructions = 26
+candidate_instructions = 26
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x002d3834"]
+size = 18
+file = "src/firmwareexe/qrencode.c"
+name = "QRcode_List_size"
+kind = "FUNCTION"
+symbol = "QRcode_List_size"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x002d3834".verification]
+source_hash = "dbc9b0ca5754beac8b1eee49f0ce9ff81f91d30ede7b4875a913ece141b7881e"
+reference_hash = "0175ec3719c01b0dc6a5c82570cd97455af2db5bf6ae80467d700870916db509"
+reference_size = "18"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x2d3834"
+context_hash = ""
+defines = "(none)"
+input_hash = "e154d07fa8418cbd641d4dfeacd2d91fbcdc826a442d04c5773f169dc459000f"
+aligned_pairs = 9
+target_instructions = 9
+candidate_instructions = 9
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x002d39c8"]
+size = 20
+file = "src/firmwareexe/qrencode.c"
+name = "QRcode_APIVersion"
+kind = "FUNCTION"
+symbol = "QRcode_APIVersion"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x002d39c8".verification]
+source_hash = "dbc9b0ca5754beac8b1eee49f0ce9ff81f91d30ede7b4875a913ece141b7881e"
+reference_hash = "1ae60c07cd3df27f8f6af1b9692b6ea8edb4b4867eaa02f86ad0f8a4899dbd39"
+reference_size = "20"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x2d39c8"
+context_hash = ""
+defines = "(none)"
+input_hash = "c8d98fe24a25730c3d5dfcd1483904a1aaf3436ed0571d3e22079e244a9be2a1"
+aligned_pairs = 10
+target_instructions = 10
+candidate_instructions = 10
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x002d3b28"]
+size = 10
+file = "src/firmwareexe/qrencode.c"
+name = "QRinput_isSplittableMode"
+kind = "FUNCTION"
+symbol = "QRinput_isSplittableMode"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x002d3b28".verification]
+source_hash = "dbc9b0ca5754beac8b1eee49f0ce9ff81f91d30ede7b4875a913ece141b7881e"
+reference_hash = "d204bc022b33afce2256c8425f9adbe0c7c3a627b2578fc450c3d5a8111f1819"
+reference_size = "10"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x2d3b28"
+context_hash = ""
+defines = "(none)"
+input_hash = "ba94f61a9e25c1d6c595df566c46e747ed40de280e95d550a7ca67ecee5baed1"
+aligned_pairs = 5
+target_instructions = 5
+candidate_instructions = 5
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x002d3cf4"]
+size = 46
+file = "src/firmwareexe/qrencode.c"
+name = "QRinput_estimateBitsModeNum"
+kind = "FUNCTION"
+symbol = "QRinput_estimateBitsModeNum"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x002d3cf4".verification]
+source_hash = "dbc9b0ca5754beac8b1eee49f0ce9ff81f91d30ede7b4875a913ece141b7881e"
+reference_hash = "ad88c350b1963b1b05a33b154adaff9af2e8b4059e6ff46c4f75b66ff49fca7b"
+reference_size = "46"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x2d3cf4"
+context_hash = ""
+defines = "(none)"
+input_hash = "1e047a544db52751af38f1099e9a5c994a33ef22c687dbb795d3c7a697ada761"
+aligned_pairs = 17
+target_instructions = 17
+candidate_instructions = 17
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x002d3d24"]
+size = 24
+file = "src/firmwareexe/qrencode.c"
+name = "QRinput_estimateBitsModeAn"
+kind = "FUNCTION"
+symbol = "QRinput_estimateBitsModeAn"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x002d3d24".verification]
+source_hash = "dbc9b0ca5754beac8b1eee49f0ce9ff81f91d30ede7b4875a913ece141b7881e"
+reference_hash = "b8109b56b565090e077ebde2a144617b04f5c22957a003f86ca9b1740ee8b81e"
+reference_size = "24"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x2d3d24"
+context_hash = ""
+defines = "(none)"
+input_hash = "c167d5f8cb0cc3415ea84b106e16f0a488cac245849da467ff91c65275badda7"
+aligned_pairs = 10
+target_instructions = 10
+candidate_instructions = 10
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x002d3d3c"]
+size = 4
+file = "src/firmwareexe/qrencode.c"
+name = "QRinput_estimateBitsMode8"
+kind = "FUNCTION"
+symbol = "QRinput_estimateBitsMode8"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x002d3d3c".verification]
+source_hash = "dbc9b0ca5754beac8b1eee49f0ce9ff81f91d30ede7b4875a913ece141b7881e"
+reference_hash = "648a7887224bbacc772f9f3868ea991d37b16555948fd4682d626c23b516b5f8"
+reference_size = "4"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x2d3d3c"
+context_hash = ""
+defines = "(none)"
+input_hash = "d9fbfd43eec393a61bb05d25f1d2f378fef355319752225722e8f94f899fd00a"
+aligned_pairs = 2
+target_instructions = 2
+candidate_instructions = 2
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x002d3d40"]
+size = 16
+file = "src/firmwareexe/qrencode.c"
+name = "QRinput_estimateBitsModeKanji"
+kind = "FUNCTION"
+symbol = "QRinput_estimateBitsModeKanji"
+
+# zlib 1.2.11 (1 function)
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x002d3d40".verification]
+source_hash = "dbc9b0ca5754beac8b1eee49f0ce9ff81f91d30ede7b4875a913ece141b7881e"
+reference_hash = "1e31e76d52025423414e2bb38a15f2766f9459323fbc1195ed63322ccdde14a6"
+reference_size = "16"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x2d3d40"
+context_hash = ""
+defines = "(none)"
+input_hash = "57f22b020d8b4e54260ae93102eb647b996756caa1102cee42f41387e26ddcc5"
+aligned_pairs = 6
+target_instructions = 6
+candidate_instructions = 6
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x002a61fc"]
+size = 4
+file = "src/firmwareexe/zutil.c"
+name = "zlibCompileFlags"
+kind = "FUNCTION"
+symbol = "zlibCompileFlags"
+
+# FlashForge SerialObject C++ (1 function)
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x002a61fc".verification]
+source_hash = "c569a86576bf948f51d220a81ca319608575c9fa2d2c95512cce5788eced2773"
+reference_hash = "c1313be8767633aa526ceafae9a5223fa4ba704d35777c06a407894c496d3b2b"
+reference_size = "4"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x2a61fc"
+context_hash = ""
+defines = "(none)"
+input_hash = "3ff4bbe1bdc98f3b2c4ddd2dbce97d755aa1e176c560341dabd8d902df6c6dfd"
+aligned_pairs = 2
+target_instructions = 2
+candidate_instructions = 2
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"
+["FIRMWAREEXE.0x000b57dc"]
+size = 8
+file = "src/firmwareexe/serial_object.cpp"
+name = "SerialObject::stopBuild"
+kind = "FUNCTION"
+symbol = "_ZN12SerialObject9stopBuildEv"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-12T07:22:16+00:00"
+
+["FIRMWAREEXE.0x000b57dc".verification]
+source_hash = "e20e86874d14428b4add722cda1dbd2a0cdcdefb7f2badcda37a9f16ef33f4a8"
+reference_hash = "1034e2fb84710649805302ec83e69e3aac0df2cab8ea9de93051465d0668295f"
+reference_size = "8"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0xb57dc"
+context_hash = ""
+defines = "(none)"
+input_hash = "2c501f05c89466be18809f54cc352bfdad7917efd8e0809bb6ca1427c3c2993c"
+aligned_pairs = 3
+target_instructions = 3
+candidate_instructions = 3
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-12T07:22:16+00:00"

@@ -8,12 +8,12 @@ Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and forensic toolcha
 
 | Metric | Value | Notes |
 |---|---|---|
-| **Reconstruction scope** | **Scaffold & toolchain only (proprietary)** | Explicitly excluded from full stock OS source rebuild |
+| **Reconstruction scope** | **Initial clean-room matching batch (4 TUs)** | Proves exact Linaro GCC 4.9.4 Thumb-2 codegen across C (`librtmp`, `libqrencode`, `zlib`) and C++ (`SerialObject`) |
 | **Target binary (`firmwareExe`, 5.2.0 Pro)** | **9,946,238 B (9.5 MiB, 39 sections)** | Unstripped `.symtab`, SHA-256 `7cb00b58…` |
 | **Symbol & TU inventory** | **23,751 defined `FUNC` / 440 `STT_FILE`** | 23,558 Thumb-2 funcs + 193 ARM stubs; 94 `moc_*.cpp` |
-| **Functions reconstructed / matched** | **0 / 23,751 (0.00%)** | Ready for future Rebrew decompilation if desired |
-| **Toolchain & ABI fingerprint** | **100% identified** | Linaro GCC 4.9.4 (`4.9-2017.01`), `eglibc 2.19`, Qt 4.8.6 `qmake`, pure soft-float Thumb-2 (`0` VFP insns / 1,314,663) |
-| **Rebrew CLI smoke tests** | **Pass (`rebrew 6.147.0`)** | `binary fingerprints` & `binary asm show` verified |
+| **Functions reconstructed / matched** | **21 / 23,751 (0.09%) — 21 / 21 EXACT (100.0%)** | **502 bytes** byte-identical: `amf.c` (12 funcs, 352 B), `qrencode.c` (7 funcs, 138 B), `zutil.c` (1 func, 4 B), `serial_object.cpp` (1 C++ method, 8 B) |
+| **Toolchain & ABI fingerprint** | **100% verified end-to-end** | Linaro GCC 4.9.4 (`4.9-2017.01`), `eglibc 2.19`, Qt 4.8.6 `qmake`, pure soft-float Thumb-2 (`0` VFP insns / 1,314,663) |
+| **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --all --no-promote`: `21 functions tested across 4 file(s)`, `EXACT 21 (100.0%)` |
 
 ## Quick Start
 
@@ -21,10 +21,18 @@ Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and forensic toolcha
 # 1. Extract firmwareExe from a stock Adventurer5MPro-5.2.0.tgz OTA archive
 ./lab/firmwareexe-rebrew/extract-firmwareexe.py /path/to/Adventurer5MPro-5.2.0.tgz
 
-# 2. Run rebrew from lab/firmwareexe-rebrew/ with the local toolchain overlay
+# 2. Unpack Linaro GCC 4.9-2017.01 (MD5 7d409a976ac5bb68fe52b9c1dc503734) into build/toolchains/
+#    (untracked; never commit toolchains). Note: releases.linaro.org redirects old URLs,
+#    so use an Armbian toolchain mirror if needed:
+mkdir -p build/toolchains
+curl -fSL -o build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz \
+  https://mirror.twds.com.tw/armbian-dl/_toolchain/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz
+tar -xf build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz -C build/toolchains/
+
+# 3. Run rebrew from lab/firmwareexe-rebrew/ with the local toolchain overlay
 cd lab/firmwareexe-rebrew
 export REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains
-rebrew doctor --json
+rebrew test --all --no-promote
 rebrew binary fingerprints
 rebrew binary asm show 0xb57dd --size 8   # SerialObject::stopBuild()
 ```
@@ -91,14 +99,45 @@ Full machine-readable audit: [`toolchain-fingerprint.json`](toolchain-fingerprin
 | `3.1.3` | 8.5 MiB | 21,375 | `/opt/AD4/tools/gcc-linaro-4.9.4-...` | `/opt/AD4/qt-gm-4.8.6-arm/lib` | Added NetEase NIM (`libnim*`), `libdl`, Aliyun OSS C++ SDK |
 | `5.2.0` | 9.5 MiB | 23,751 | `/opt/ad5dm-env/gcc-linaro-4.9.4-...` | `/opt/Guider3Plus/qt4.8.6/lib` | Added Paho MQTT C 1.3.13 + C++ 1.2 |
 
-## Rebrew 6.147.0 Smoke-Test Notes & Observed Gaps
+## Verified Matched Functions (21 / 21 EXACT, 502 bytes)
+
+All 21 functions are clean-room C/C++ reconstructions (zero inline assembly or raw opcode blobs), compiled with Linaro GCC 4.9-2017.01 (`arm-linux-gnueabi-gcc` 4.9.4) and verified byte-identical via `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains rebrew test --all --no-promote`:
+
+| Component | Source TU | Functions | Matched Bytes | Status |
+|---|---|---:|---:|---|
+| `librtmp` (`amf.c`) | `src/firmwareexe/amf.c` | 12 (`AMF_DecodeInt16`, `AMF_DecodeInt24`, `AMF_DecodeInt32`, `AMF_DecodeString`, `AMF_DecodeLongString`, `AMF_DecodeNumber`, `AMF_DecodeBoolean`, `AMF_EncodeInt16`, `AMF_EncodeInt24`, `AMF_EncodeInt32`, `AMF_EncodeBoolean`, `AMF3ReadInteger`) | 352 B | **12 / 12 EXACT** |
+| `libqrencode` 4.0.2 | `src/firmwareexe/qrencode.c` | 7 (`QRcode_List_size`, `QRcode_APIVersion`, `QRinput_isSplittableMode`, `QRinput_estimateBitsModeNum`, `QRinput_estimateBitsModeAn`, `QRinput_estimateBitsMode8`, `QRinput_estimateBitsModeKanji`) | 138 B | **7 / 7 EXACT** |
+| `zlib` 1.2.11 | `src/firmwareexe/zutil.c` | 1 (`zlibCompileFlags`) | 4 B | **1 / 1 EXACT** |
+| FlashForge C++ | `src/firmwareexe/serial_object.cpp` | 1 (`SerialObject::stopBuild` / `_ZN12SerialObject9stopBuildEv`) | 8 B | **1 / 1 EXACT** |
+| **Total** | **4 TUs** | **21 functions** | **502 B** | **21 / 21 EXACT (100.0%)** |
+
+Exact verification output (`REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains rebrew test --all --no-promote`):
+
+```text
+Found 21 annotations (21 unique VAs); inventory: 0 functions (thunks: 0)
+
+Batch Summary
+
+  21 functions tested across 4 file(s)
+
+  EXACT           21  (100.0%)  ████████████████████████████████████████
+
+  No status changes.
+```
+
+## Rebrew 6.147.0 Verification Notes & Observed Gaps
 
 Tested with `rebrew 6.147.0` and `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains`:
 
+- `rebrew test --all --no-promote` — **Pass** (`21 functions tested across 4 file(s)`, `EXACT 21 (100.0%)`, `No status changes.`).
 - `rebrew binary fingerprints` — **Pass** (loads ELF, `arch=arm32`, 39 sections, hashes & entropy).
 - `rebrew binary asm show 0xb57dd --size 8` (`SerialObject::stopBuild`) and `0xb5509 --size 144` (`SerialObject::setChamberFanControl`) — **Pass** (clean Thumb-2 disassembly, odd Thumb entry VA handled properly).
 - **Observed Rebrew gaps:**
   1. `toolchains/` overlay is not auto-discovered from the project directory; callers must export `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains`.
   2. `rebrew binary info` does not exist in `6.147.0` (use `rebrew binary fingerprints` or `rebrew binary analyze`).
   3. `rebrew doctor --json` emits a false-positive `Toolchain alignment` warning (`detected delphi (Delphi RTL strings present)`) on this ARM32 Linux GCC 4.9.4 Qt4 C++ ELF.
-  4. `rebrew doctor --json` reports `Compiler: Wine is not installed or not in PATH` when a `runtime = "native"` overlay toolchain has no `host_path` / compiler binary on `PATH` instead of reporting that `arm-linux-gnueabi-g++` is missing.
+  4. `rebrew doctor --json` reports `Compiler: Wine is not installed or not in PATH` when a `runtime = "native"` overlay toolchain has no `compiler.command` in `rebrew-project.toml` — even when `host_path` is set in the overlay and `rebrew test` succeeds natively.
+  5. `rebrew diff <va>` ignores a native overlay toolchain's `host_path` and fails with `Compiler not found: [Errno 2] No such file or directory: 'wine'` when `compiler.command` is omitted from `rebrew-project.toml`.
+  6. A project-relative `compiler.command` (e.g. `../../build/toolchains/...`) passes `rebrew doctor` (resolved against `cfg.root`) but fails in `rebrew test` (`[Errno 2] No such file or directory`) because `rebrew test` executes the compiler from a temp build workdir without resolving relative `compiler.command` paths against `cfg.root`.
+  7. `host_path` in a `toolchains/*.toml` overlay is not resolved relative to the project root before `cwd=workdir`, requiring an absolute `host_path` for native execution.
+

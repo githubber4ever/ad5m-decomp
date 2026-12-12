@@ -21,7 +21,7 @@ flowchart TB
 
     subgraph L3["Layer 3: Userspace Rootfs (p6 ext4, 1.28 GiB) & Data (p7 ext4, 6.07 GiB)"]
         rootfs["p6: Stock Open-Source Rootfs (BusyBox/glibc/Klipper v0.11/Qt4/Py3.7) — 15%"]:::wip
-        fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI, 23,751 funcs) — 0% (Rebrew Active, Toolchain 100%)"]:::wip
+        fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI, 23,751 funcs) — 0.09% (21 EXACT, Toolchain 100%)"]:::wip
         udisk["p7: UDISK (/data/) + Whole-Disk Assembler & Backup GPT — 100%"]:::done
     end
 
@@ -107,7 +107,7 @@ flowchart TB
 
 | Component | Target | Toolchain | Status | Notes / Proof |
 |---|---|---|:---:|---|
-| FlashForge `firmwareExe` UI binary | 9.95 MB, unstripped `.symtab`, 23,751 funcs | **Linaro GCC 4.9.4 (`4.9-2017.01`)** + GNU AS 2.24.0 + `eglibc 2.19` + `GLIBCXX_3.4.20` (`-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mthumb -O2 -std=gnu++11`) + **Qt 4.8.6 `qmake`** | 🔄 | Active Rebrew decompilation started in [`lab/firmwareexe-rebrew/`](../../lab/firmwareexe-rebrew/README.md) (100% toolchain fingerprinted) |
+| FlashForge `firmwareExe` UI binary | 9.95 MB, unstripped `.symtab`, 23,751 funcs | **Linaro GCC 4.9.4 (`4.9-2017.01`)** + GNU AS 2.24.0 + `eglibc 2.19` + `GLIBCXX_3.4.20` (`-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mthumb -O2 -std=gnu++11`) + **Qt 4.8.6 `qmake`** | 🔄 | **21 / 23,751 EXACT (0.09%, 502 B)** across 4 TUs (`amf.c`, `qrencode.c`, `zutil.c`, `serial_object.cpp`); `rebrew test --all`: 21/21 EXACT ([`lab/firmwareexe-rebrew/`](../../lab/firmwareexe-rebrew/README.md)) |
 | Stock open-source rootfs packages (BusyBox, glibc, Qt 4.8.6, Python 3.7.11, Klipper v0.11, FFmpeg 4.0.2, OpenSSL 1.0.2d/1.1, curl 7.55.1, Boost 1.58.0, init scripts) | `p6` rootfs | Linaro GCC 5.3.1 + Linaro GCC 4.9.4 (`arm-linux-gnueabi`, soft-float) | 🔄 | Complete package/version inventory & rebuild plan in [`2026-12-11-full-stock-os-rebuild-plan.md`](../plans/2026-12-11-full-stock-os-rebuild-plan.md) |
 | Factory N32G455 MCU apps — **Stock Klipper v0.11** (`Mainboard-20230831.bin`, `Eboard-*.hex`) | N32G455 | `gcc-arm-none-eabi` 9.2.1 + Binutils 2.34 (`newlib-nano`, `-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp`, no `-flto`) + Nationstech N32G45x StdPeriph SDK | ❌ | Original stock runs **Klipper v0.11** + proprietary loadcell/TVOC code; cataloged across all 29 OTAs *(ReForge's source-built Klipper 13 is a separate replacement upgrade, not stock)* |
 | Factory Eboard 64-KiB IAP bootloader (`0x08000000..0x0800ffff`) | N32G455 | Unknown (ARM Cortex-M4) | ❌ | Absent from all OTAs; requires physical SWD/JTAG dump |

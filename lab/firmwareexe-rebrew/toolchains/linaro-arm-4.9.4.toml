@@ -4,6 +4,7 @@ runtime = "native"
 flags_style = "posix"
 obj_ext = ".o"
 bits = 32
+host_path = "/home/antigravity/maci0/ad5m-decomp/build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin"
 description = "Linaro GCC 4.9-2017.01 (4.9.4) arm-linux-gnueabi g++ (eglibc 2.19, soft-float Thumb-2, C++11 pre-dual-ABI)"
 
 ["linaro-arm-4.9.4-gcc"]
@@ -12,4 +13,5 @@ runtime = "native"
 flags_style = "posix"
 obj_ext = ".o"
 bits = 32
+host_path = "/home/antigravity/maci0/ad5m-decomp/build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin"
 description = "Linaro GCC 4.9-2017.01 (4.9.4) arm-linux-gnueabi gcc (eglibc 2.19, soft-float Thumb-2, C TUs)"
