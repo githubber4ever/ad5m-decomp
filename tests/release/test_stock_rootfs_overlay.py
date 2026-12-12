@@ -82,7 +82,7 @@ class TestBuildrootExternalStructure(unittest.TestCase):
             "BR2_PACKAGE_WIRELESS_TOOLS=y",
             "BR2_PACKAGE_E2FSPROGS=y",
             "BR2_PACKAGE_UBOOT_TOOLS=y",
-            "BR2_PACKAGE_INFOZIP=y",
+            "BR2_PACKAGE_ZIP=y",
             "BR2_PACKAGE_OPENSSL=y",
             "BR2_PACKAGE_CA_CERTIFICATES=y",
             "BR2_PACKAGE_AD5M_TOOLS=y",
@@ -249,6 +249,48 @@ class TestBootchainOrchestrator(unittest.TestCase):
             "build-stock-reserved-gpt.py",
             "[stage:boot-resource]",
             "build-stock-boot-resource.py",
+            "[stage:manifest]",
+            "SHA256SUMS",
+        )
+        for token in expected_stages:
+            self.assertIn(token, dry.stdout, f"Missing {token!r} in --dry-run output")
+
+
+class TestRootfsBuilderWrapper(unittest.TestCase):
+    def test_rootfs_script_syntax_executable_and_dry_run(self):
+        rootfs_sh = REPO_ROOT / "tools" / "build" / "build-stock-rootfs.sh"
+        self.assertTrue(rootfs_sh.is_file(), f"Missing {rootfs_sh}")
+        self.assertTrue(bool(rootfs_sh.stat().st_mode & stat.S_IXUSR))
+
+        syntax = subprocess.run(
+            ["bash", "-n", str(rootfs_sh)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(syntax.returncode, 0, f"bash -n failed:\n{syntax.stderr}")
+
+        dry = subprocess.run(
+            [str(rootfs_sh), "--dry-run", "--model", "ad5m-pro", "--generate-splashes", "--with-udisk"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(dry.returncode, 0, f"--dry-run failed:\n{dry.stderr}")
+
+        expected_stages = (
+            "[stage:splashes]",
+            "generate-stock-splashes.py",
+            "[stage:select-model]",
+            "select-stock-model.py --model ad5m-pro",
+            "[stage:buildroot-defconfig]",
+            "ad5m_stock_abi_defconfig",
+            "[stage:buildroot-build]",
+            "BR2_TOOLCHAIN_EXTERNAL_PATH=",
+            "[stage:stage-rootfs]",
+            "[stage:ext4-parts]",
+            "build-stock-ext4-parts.py",
+            "--udisk-out",
             "[stage:manifest]",
             "SHA256SUMS",
         )

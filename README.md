@@ -26,7 +26,7 @@ flowchart TB
     end
 
     subgraph L3["Layer 3: Userspace Rootfs (p6 ext4, 1.28 GiB) & Data (p7 ext4, 6.07 GiB)"]
-        rootfs["p6: Stock Open-Source Rootfs (Phases 1-3: Overlay, Klipper v0.11, ad5m-tools, Model Selector) — 70%"]:::wip
+        rootfs["p6: Stock Open-Source Rootfs (Buildroot Soft-Float ABI Verified + ad5m-tools + Overlay) — 85%"]:::wip
         fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI) — 13.05% First-Party (680) + 381 LIBRARY (1,061 total, 33,060 B)"]:::wip
         udisk["p7: UDISK (/data/) + Whole-Disk Assembler & Backup GPT — 100%"]:::done
     end

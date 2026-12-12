@@ -1,0 +1,286 @@
+#!/usr/bin/env bash
+# Reproducible rootfs builder for the AD5M / 5M Pro stock-ABI OS (Profile A).
+#
+# Pipeline:
+#   1. (optional) generate-stock-splashes.py -> deterministic BMP + BGRA32 splashes
+#   2. select-stock-model.py                 -> model-specific rootfs overlay (ad5m or ad5m-pro)
+#   3. Buildroot ad5m_stock_abi_defconfig    -> cross-compiled arm-linux-gnueabi soft-float target/ & rootfs.tar
+#   4. build-stock-ext4-parts.py             -> deterministic Linux-5.4-safe p6 rootfs.ext4 (+ optional p7 udisk.ext4)
+#   5. SHA256SUMS                            -> manifest of generated rootfs artifacts
+#
+# Supports --dry-run for CI/testing without requiring Buildroot or toolchains.
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+TOOLS_DIR="$REPO_ROOT/tools/build"
+BR_EXTERNAL_DIR="$REPO_ROOT/br-external"
+
+MODEL="ad5m"
+OUT_DIR="$REPO_ROOT/build/stock-os/rootfs"
+BR_OUT_DIR="$REPO_ROOT/build/stock-rootfs-br"
+BUILDROOT_DIR="${BUILDROOT_DIR:-$REPO_ROOT/vendor/buildroot}"
+TOOLCHAIN_PATH="${BR2_TOOLCHAIN_EXTERNAL_PATH:-$REPO_ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi}"
+SPLASHES_DIR=""
+GENERATE_SPLASHES=0
+BR_TARGETS=""
+SKIP_BUILDROOT=0
+ROOTFS_TAR=""
+FAKE_TIME="${SOURCE_DATE_EPOCH:-1700000000}"
+WITH_UDISK=0
+DRY_RUN=0
+
+usage() {
+    cat >&2 <<EOF
+usage: $0 [OPTIONS]
+
+Build the AD5M / 5M Pro stock-ABI Buildroot rootfs (p6 rootfs.ext4) reproducibly.
+
+Options:
+  --model MODEL             Target printer model: ad5m or ad5m-pro (default: ad5m)
+  -o, --output-dir DIR      Output directory for images and manifest (default: build/stock-os/rootfs)
+  --buildroot-dir DIR       Path to Buildroot source tree (default: \$BUILDROOT_DIR or vendor/buildroot)
+  --br-out-dir DIR          Buildroot O= output directory (default: build/stock-rootfs-br)
+  --toolchain-path DIR      External Linaro GCC 5.3.1 soft-float toolchain path
+  --splashes-dir DIR        Directory of pre-generated splashes (.bmp/.img) to stage
+  --generate-splashes       Generate open-source splashes via generate-stock-splashes.py
+  --targets "T1 T2 ..."     Optional Buildroot make targets (default: full build / rootfs.tar)
+  --skip-buildroot          Skip Buildroot build and pack from --rootfs-tar or staged overlay
+  --rootfs-tar PATH         Prebuilt Buildroot rootfs.tar to unpack before ext4 packing
+  --fake-time EPOCH         Deterministic E2FSPROGS_FAKE_TIME (default: SOURCE_DATE_EPOCH or 1700000000)
+  --with-udisk              Also build p7 udisk.ext4 with factory /data/ skeleton
+  --dry-run                 Print planned stages and commands without executing
+  -h, --help                Show this help message
+EOF
+}
+
+while (( $# > 0 )); do
+    case "$1" in
+        --model)
+            (( $# >= 2 )) || { usage; exit 2; }
+            MODEL="$2"
+            shift 2
+            ;;
+        --model=*)
+            MODEL="${1#*=}"
+            shift
+            ;;
+        -o|--output-dir)
+            (( $# >= 2 )) || { usage; exit 2; }
+            OUT_DIR="$2"
+            shift 2
+            ;;
+        --output-dir=*)
+            OUT_DIR="${1#*=}"
+            shift
+            ;;
+        --buildroot-dir)
+            (( $# >= 2 )) || { usage; exit 2; }
+            BUILDROOT_DIR="$2"
+            shift 2
+            ;;
+        --buildroot-dir=*)
+            BUILDROOT_DIR="${1#*=}"
+            shift
+            ;;
+        --br-out-dir)
+            (( $# >= 2 )) || { usage; exit 2; }
+            BR_OUT_DIR="$2"
+            shift 2
+            ;;
+        --br-out-dir=*)
+            BR_OUT_DIR="${1#*=}"
+            shift
+            ;;
+        --toolchain-path)
+            (( $# >= 2 )) || { usage; exit 2; }
+            TOOLCHAIN_PATH="$2"
+            shift 2
+            ;;
+        --toolchain-path=*)
+            TOOLCHAIN_PATH="${1#*=}"
+            shift
+            ;;
+        --splashes-dir)
+            (( $# >= 2 )) || { usage; exit 2; }
+            SPLASHES_DIR="$2"
+            shift 2
+            ;;
+        --splashes-dir=*)
+            SPLASHES_DIR="${1#*=}"
+            shift
+            ;;
+        --generate-splashes)
+            GENERATE_SPLASHES=1
+            shift
+            ;;
+        --targets)
+            (( $# >= 2 )) || { usage; exit 2; }
+            BR_TARGETS="$2"
+            shift 2
+            ;;
+        --targets=*)
+            BR_TARGETS="${1#*=}"
+            shift
+            ;;
+        --skip-buildroot)
+            SKIP_BUILDROOT=1
+            shift
+            ;;
+        --rootfs-tar)
+            (( $# >= 2 )) || { usage; exit 2; }
+            ROOTFS_TAR="$2"
+            shift 2
+            ;;
+        --rootfs-tar=*)
+            ROOTFS_TAR="${1#*=}"
+            shift
+            ;;
+        --fake-time)
+            (( $# >= 2 )) || { usage; exit 2; }
+            FAKE_TIME="$2"
+            shift 2
+            ;;
+        --fake-time=*)
+            FAKE_TIME="${1#*=}"
+            shift
+            ;;
+        --with-udisk)
+            WITH_UDISK=1
+            shift
+            ;;
+        --dry-run)
+            DRY_RUN=1
+            shift
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "unknown option: $1" >&2
+            usage
+            exit 2
+            ;;
+    esac
+done
+
+case "$MODEL" in
+    ad5m|ad5m-pro) ;;
+    *)
+        echo "ERROR: unsupported --model '$MODEL' (expected 'ad5m' or 'ad5m-pro')" >&2
+        exit 2
+        ;;
+esac
+
+run_stage() {
+    local stage="$1"
+    shift
+    echo "[stage:${stage}] $*"
+    if (( DRY_RUN == 0 )); then
+        "$@"
+    fi
+}
+
+MODEL_OVERLAY_DIR="$OUT_DIR/model-overlay-${MODEL}"
+STAGED_ROOTFS_DIR="$OUT_DIR/staged-rootfs-${MODEL}"
+ROOTFS_EXT4_OUT="$OUT_DIR/rootfs.ext4"
+UDISK_EXT4_OUT="$OUT_DIR/udisk.ext4"
+MANIFEST_OUT="$OUT_DIR/SHA256SUMS"
+
+if (( GENERATE_SPLASHES == 1 )) && [[ -z "$SPLASHES_DIR" ]]; then
+    SPLASHES_DIR="$OUT_DIR/splashes"
+fi
+
+if (( DRY_RUN == 0 )); then
+    mkdir -p "$OUT_DIR"
+fi
+
+# Stage 1 (optional): Generate deterministic open-source splashes
+if (( GENERATE_SPLASHES == 1 )); then
+    run_stage "splashes" \
+        python3 "$TOOLS_DIR/generate-stock-splashes.py" \
+            --out-dir "$SPLASHES_DIR" \
+            --manifest
+fi
+
+# Stage 2: Stage model-specific rootfs overlay (ad5m or ad5m-pro)
+select_cmd=(
+    python3 "$TOOLS_DIR/select-stock-model.py"
+    --model "$MODEL"
+    --out-dir "$MODEL_OVERLAY_DIR"
+)
+if [[ -n "$SPLASHES_DIR" ]]; then
+    select_cmd+=(--splashes-dir "$SPLASHES_DIR")
+fi
+run_stage "select-model" "${select_cmd[@]}"
+
+# Stage 3: Configure and build Buildroot ad5m_stock_abi_defconfig
+if (( SKIP_BUILDROOT == 0 )); then
+    run_stage "buildroot-defconfig" \
+        make -C "$BUILDROOT_DIR" \
+            "O=$BR_OUT_DIR" \
+            "BR2_EXTERNAL=$BR_EXTERNAL_DIR" \
+            ad5m_stock_abi_defconfig
+
+    br_make_cmd=(
+        make -C "$BR_OUT_DIR"
+        "BR2_TOOLCHAIN_EXTERNAL_PATH=$TOOLCHAIN_PATH"
+        "BR2_ROOTFS_OVERLAY=$MODEL_OVERLAY_DIR"
+    )
+    if [[ -n "$BR_TARGETS" ]]; then
+        # shellcheck disable=SC2206
+        br_extra=( $BR_TARGETS )
+        br_make_cmd+=("${br_extra[@]}")
+    fi
+    run_stage "buildroot-build" "${br_make_cmd[@]}"
+fi
+
+# Stage 4: Prepare staged rootfs tree for deterministic ext4 packing
+effective_tar="${ROOTFS_TAR:-$BR_OUT_DIR/images/rootfs.tar}"
+
+stage_rootfs_tree() {
+    rm -rf "$STAGED_ROOTFS_DIR"
+    mkdir -p "$STAGED_ROOTFS_DIR"
+    if [[ -f "$effective_tar" ]]; then
+        tar -xf "$effective_tar" -C "$STAGED_ROOTFS_DIR"
+    elif [[ -d "$BR_OUT_DIR/target" && "$SKIP_BUILDROOT" -eq 0 ]]; then
+        cp -a "$BR_OUT_DIR/target/." "$STAGED_ROOTFS_DIR/"
+    else
+        cp -a "$MODEL_OVERLAY_DIR/." "$STAGED_ROOTFS_DIR/"
+    fi
+    # Re-apply model overlay to guarantee selected printer.cfg/JSON/splashes are present
+    cp -a "$MODEL_OVERLAY_DIR/." "$STAGED_ROOTFS_DIR/"
+}
+
+run_stage "stage-rootfs" stage_rootfs_tree
+
+# Stage 5: Pack deterministic Linux-5.4-safe ext4 partition image(s)
+ext4_cmd=(
+    python3 "$TOOLS_DIR/build-stock-ext4-parts.py"
+    --rootfs-dir "$STAGED_ROOTFS_DIR"
+    --rootfs-out "$ROOTFS_EXT4_OUT"
+    --fake-time "$FAKE_TIME"
+)
+if (( WITH_UDISK == 1 )); then
+    ext4_cmd+=(--udisk-out "$UDISK_EXT4_OUT")
+fi
+run_stage "ext4-parts" "${ext4_cmd[@]}"
+
+# Stage 6: Emit SHA256SUMS manifest
+ARTIFACTS=("rootfs.ext4")
+if (( WITH_UDISK == 1 )); then
+    ARTIFACTS+=("udisk.ext4")
+fi
+
+if (( DRY_RUN == 1 )); then
+    echo "[stage:manifest] sha256sum (${#ARTIFACTS[@]} artifacts) > $MANIFEST_OUT"
+    exit 0
+fi
+
+echo "[stage:manifest] writing $MANIFEST_OUT"
+(
+    cd "$OUT_DIR"
+    LC_ALL=C sha256sum "${ARTIFACTS[@]}" > "$MANIFEST_OUT"
+)
+echo "Stock rootfs build complete (${MODEL}): $MANIFEST_OUT"
