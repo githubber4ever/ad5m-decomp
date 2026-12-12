@@ -1,8 +1,8 @@
 # Full AD5M Firmware & OS From-Scratch Rebuild Tracker
 
-Tracks every component required to rebuild the complete FlashForge Adventurer 5M / 5M Pro firmware and OS image from scratch from source (excluding FlashForge's proprietary `firmwareExe` UI binary, whose toolchain is still fingerprinted in `lab/firmwareexe-rebrew/`).
+Tracks every component required to rebuild the complete FlashForge Adventurer 5M / 5M Pro stock firmware and OS image from scratch from source, including ongoing Rebrew decompilation of `firmwareExe` in `lab/firmwareexe-rebrew/`.
 
-Legend: ✅ **Verified 100% byte-identical / source-built** · 🔄 **In progress** · ❌ **Not yet rebuilt from source** · 🚫 **Explicitly excluded (proprietary)**
+Legend: ✅ **Verified 100% byte-identical / source-built** · 🔄 **In progress** · ❌ **Not yet rebuilt from source**
 
 ---
 
@@ -13,18 +13,16 @@ flowchart TB
     classDef done fill:#1b5e20,stroke:#4caf50,color:#ffffff
     classDef wip fill:#e65100,stroke:#ff9800,color:#ffffff
     classDef todo fill:#7f1d1d,stroke:#ef4444,color:#ffffff
-    classDef excl fill:#374151,stroke:#9ca3af,color:#ffffff
 
-    subgraph L4["Layer 4: External N32G455 MCUs (UART ttyS5 / ttyS1)"]
-        mcu_klipper["Klipper 13 MCU Replacement — 100%"]:::done
-        mcu_stock["Factory Mainboard / Eboard Apps — 0%"]:::todo
+    subgraph L4["Layer 4: External N32G455 MCUs (Stock Klipper v0.11, UART ttyS5 / ttyS1)"]
+        mcu_stock["Stock Klipper v0.11 Mainboard / Eboard Apps — 0%"]:::todo
         mcu_iap["Eboard 64-KiB IAP (0x08000000) — 0% (No Dump)"]:::todo
     end
 
     subgraph L3["Layer 3: Userspace Rootfs (p6 ext4, 1.28 GiB) & Data (p7 ext4, 6.07 GiB)"]
-        rootfs["p6: Stock Open-Source Rootfs (BusyBox/glibc/Klipper/Qt4/Py3.7) — 15%"]:::wip
-        fwexe["p6 /opt/PROGRAM/firmwareExe (Proprietary UI) — 0% (Excluded, Toolchain 100%)"]:::excl
-        udisk["p7: UDISK (/data/) + Whole-Disk Assembler & Backup GPT — 50% (Wave 7)"]:::wip
+        rootfs["p6: Stock Open-Source Rootfs (BusyBox/glibc/Klipper v0.11/Qt4/Py3.7) — 15%"]:::wip
+        fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI, 23,751 funcs) — 0% (Rebrew Active, Toolchain 100%)"]:::wip
+        udisk["p7: UDISK (/data/) + Whole-Disk Assembler & Backup GPT — 100%"]:::done
     end
 
     subgraph L2["Layer 2: Boot Partitions, Linux Kernel & DSP Coprocessor (p1..p5)"]
@@ -59,9 +57,8 @@ flowchart TB
     kernel --> rootfs
     rootfs --> fwexe
     rootfs --> udisk
-    rootfs --> mcu_klipper
-    rootfs -.-> mcu_stock
-    mcu_stock -.-> mcu_iap
+    rootfs --> mcu_stock
+    mcu_stock --> mcu_iap
 ```
 
 ---
@@ -100,9 +97,9 @@ flowchart TB
 | `boot-resource.part` (p1, FAT16) | 35,264,512 B | Python [`build-stock-boot-resource.py`](../../tools/build/build-stock-boot-resource.py) (`fsbuild`-compatible FAT16) | ✅ | 0 diffs across BPB, FAT1/FAT2, active root entries, subdirs & all 26 active file payloads; remaining 1.17 MB forensically confirmed as unrecoverable deleted-file & live U-Boot DRAM slack |
 | `env` & `env-redund` (p2 / p3) | 1,048,576 B ×2 | `mkenvimage` / Python [`build-stock-board-data.py`](../../tools/build/build-stock-board-data.py) | ✅ | 100% byte-identical (`6c8985dc…`) |
 | Inactive Android `boot.img` (p4) | 34.4 MiB | `mkbootimg` | ❌ | Unused by active U-Boot env (which boots p1 `uImage` + `sunxi.dtb`); not yet source-repacked |
-| Stock OS rootfs (`p6`, ext4) | 1.3 GiB | Linaro GCC 5.3.1 (Tina base) + Linaro GCC 4.9.4 (FlashForge `/opt/`) + Go 1.10 (`ffstartup-arm`) + `mke2fs` | 🔄 | Full inventory & 7-phase rebuild plan written ([`2026-12-11-full-stock-os-rebuild-plan.md`](../plans/2026-12-11-full-stock-os-rebuild-plan.md)); ReForge's own modern Buildroot rootfs (GCC 15) already builds cleanly |
-| `UDISK` user data partition (`p7`, ext4) | 5.9 GiB | `mke2fs` | ❌ | Blank/template ext4 image assembly not yet wired |
-| End-to-end whole-disk image assembler | 7.3 GiB | Python / `sgdisk` / `dd` | ❌ | Ties all source-built partitions + backup GPT into one bootable full-eMMC image |
+| Stock OS rootfs (`p6`, ext4) | 1.3 GiB | Linaro GCC 5.3.1 (Tina base) + Linaro GCC 4.9.4 (FlashForge `/opt/`) + Go 1.10 (`ffstartup-arm`) + `mke2fs` | 🔄 | Deterministic rootless ext4 builder ready ([`build-stock-ext4-parts.py`](../../tools/build/build-stock-ext4-parts.py)); package rebuild plan in [`2026-12-11-full-stock-os-rebuild-plan.md`](../plans/2026-12-11-full-stock-os-rebuild-plan.md) |
+| `UDISK` user data partition (`p7`, ext4) | 6,363,784,704 B | Python [`build-stock-ext4-parts.py`](../../tools/build/build-stock-ext4-parts.py) (`mke2fs -t ext4 -d`, Linux 5.4 flags) | ✅ | Deterministic rootless builder with factory `/data/` skeleton + `e2fsck -fn` verified (`test_stock_disk_image.py`) |
+| End-to-end whole-disk image assembler + Backup GPT | 7,818,182,656 B | Python [`build-stock-disk-image.py`](../../tools/build/build-stock-disk-image.py) | ✅ | Sparse 15,269,888-sector eMMC assembler + 33-sector Backup GPT + `--verify` (`test_stock_disk_image.py`: 5/5 passed) |
 
 ---
 
@@ -110,9 +107,8 @@ flowchart TB
 
 | Component | Target | Toolchain | Status | Notes / Proof |
 |---|---|---|:---:|---|
-| FlashForge `firmwareExe` UI binary | Proprietary (9.95 MB, unstripped `.symtab`, 23,751 funcs) | **Linaro GCC 4.9.4 (`4.9-2017.01`)** + GNU AS 2.24.0 + `eglibc 2.19` + `GLIBCXX_3.4.20` (`-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mthumb -O2 -std=gnu++11`) + **Qt 4.8.6 `qmake`** | 🚫 | Explicitly excluded from source rebuild; tracked Rebrew project & full fingerprint in [`lab/firmwareexe-rebrew/`](../../lab/firmwareexe-rebrew/README.md) |
+| FlashForge `firmwareExe` UI binary | 9.95 MB, unstripped `.symtab`, 23,751 funcs | **Linaro GCC 4.9.4 (`4.9-2017.01`)** + GNU AS 2.24.0 + `eglibc 2.19` + `GLIBCXX_3.4.20` (`-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mthumb -O2 -std=gnu++11`) + **Qt 4.8.6 `qmake`** | 🔄 | Active Rebrew decompilation started in [`lab/firmwareexe-rebrew/`](../../lab/firmwareexe-rebrew/README.md) (100% toolchain fingerprinted) |
 | Stock open-source rootfs packages (BusyBox, glibc, Qt 4.8.6, Python 3.7.11, Klipper v0.11, FFmpeg 4.0.2, OpenSSL 1.0.2d/1.1, curl 7.55.1, Boost 1.58.0, init scripts) | `p6` rootfs | Linaro GCC 5.3.1 + Linaro GCC 4.9.4 (`arm-linux-gnueabi`, soft-float) | 🔄 | Complete package/version inventory & rebuild plan in [`2026-12-11-full-stock-os-rebuild-plan.md`](../plans/2026-12-11-full-stock-os-rebuild-plan.md) |
-| Open-source Klipper 13 MCU firmware (ReForge replacement) | N32G455 | `arm-none-eabi-gcc` (source-built newlib/MCU closure) | ✅ | Cleanly source-built across dual builds (12 packaged files) |
-| Factory N32G455 MCU apps (`Mainboard-20230831.bin`, `Eboard-*.hex`) | N32G455 | `gcc-arm-none-eabi` 9.2.1 + Binutils 2.34 (`newlib-nano`, `-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp`, no `-flto`) + Nationstech N32G45x StdPeriph SDK | ❌ | Cataloged across all 29 OTAs; out-of-tree Nationstech SDK project with proprietary loadcell/TVOC spoofing |
+| Factory N32G455 MCU apps — **Stock Klipper v0.11** (`Mainboard-20230831.bin`, `Eboard-*.hex`) | N32G455 | `gcc-arm-none-eabi` 9.2.1 + Binutils 2.34 (`newlib-nano`, `-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp`, no `-flto`) + Nationstech N32G45x StdPeriph SDK | ❌ | Original stock runs **Klipper v0.11** + proprietary loadcell/TVOC code; cataloged across all 29 OTAs *(ReForge's source-built Klipper 13 is a separate replacement upgrade, not stock)* |
 | Factory Eboard 64-KiB IAP bootloader (`0x08000000..0x0800ffff`) | N32G455 | Unknown (ARM Cortex-M4) | ❌ | Absent from all OTAs; requires physical SWD/JTAG dump |
 | Physical flashing & on-hardware boot verification (G12) | Device | Hardware eMMC / FEL | ❌ | Not yet tested on physical hardware |

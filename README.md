@@ -10,7 +10,7 @@ Clean-room decompilation, reverse engineering, and byte-identical from-source re
 |---|---|---|---|---|
 | [`lab/dsp-rebrew/`](lab/dsp-rebrew/README.md) | `dsp0.elf` (261,240 B) + `dsp0.part` (1 MiB) | Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`) | **261,240/261,240 B (100%)**, 31/31 sections, 58/58 kernel C funcs, 12/12 checks | ✅ **100% byte-identical** |
 | [`lab/optee-rebrew/`](lab/optee-rebrew/README.md) | `optee.bin` (300,248 B) + `standby.bin` (8,400 B) | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM) | **300,248/300,248 B (0-B delta)**, standby **100%**, **1,226/1,229 (99.76%)** `.ARM.exidx`, 54/54 vendor funcs clean | 🔄 **99.76% (Wave 7 active)** |
-| [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | **0/23,751 funcs (0.00%)**, 440 `STT_FILE`, **100%** toolchain & ABI fingerprinted | 🚫 Excluded (scaffold ready) |
+| [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | **0/23,751 funcs (0.00%)**, 440 `STT_FILE`, **100%** toolchain & ABI fingerprinted | 🔄 **Decomp started** |
 
 ## Stack Architecture & Reconstruction Progress
 
@@ -19,18 +19,16 @@ flowchart TB
     classDef done fill:#1b5e20,stroke:#4caf50,color:#ffffff
     classDef wip fill:#e65100,stroke:#ff9800,color:#ffffff
     classDef todo fill:#7f1d1d,stroke:#ef4444,color:#ffffff
-    classDef excl fill:#374151,stroke:#9ca3af,color:#ffffff
 
-    subgraph L4["Layer 4: External N32G455 MCUs (UART ttyS5 / ttyS1)"]
-        mcu_klipper["Klipper 13 MCU Replacement — 100%"]:::done
-        mcu_stock["Factory Mainboard / Eboard Apps — 0%"]:::todo
+    subgraph L4["Layer 4: External N32G455 MCUs (Stock Klipper v0.11, UART ttyS5 / ttyS1)"]
+        mcu_stock["Stock Klipper v0.11 Mainboard / Eboard Apps — 0%"]:::todo
         mcu_iap["Eboard 64-KiB IAP (0x08000000) — 0% (No Dump)"]:::todo
     end
 
     subgraph L3["Layer 3: Userspace Rootfs (p6 ext4, 1.28 GiB) & Data (p7 ext4, 6.07 GiB)"]
-        rootfs["p6: Stock Open-Source Rootfs (BusyBox/glibc/Klipper/Qt4/Py3.7) — 15%"]:::wip
-        fwexe["p6 /opt/PROGRAM/firmwareExe (Proprietary UI) — 0% (Excluded, Toolchain 100%)"]:::excl
-        udisk["p7: UDISK (/data/) + Whole-Disk Assembler & Backup GPT — 50% (Wave 7)"]:::wip
+        rootfs["p6: Stock Open-Source Rootfs (BusyBox/glibc/Klipper v0.11/Qt4/Py3.7) — 15%"]:::wip
+        fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI, 23,751 funcs) — 0% (Rebrew Active, Toolchain 100%)"]:::wip
+        udisk["p7: UDISK (/data/) + Whole-Disk Assembler & Backup GPT — 100%"]:::done
     end
 
     subgraph L2["Layer 2: Boot Partitions, Linux Kernel & DSP Coprocessor (p1..p5)"]
@@ -65,12 +63,16 @@ flowchart TB
     kernel --> rootfs
     rootfs --> fwexe
     rootfs --> udisk
-    rootfs --> mcu_klipper
-    rootfs -.-> mcu_stock
-    mcu_stock -.-> mcu_iap
+    rootfs --> mcu_stock
+    mcu_stock --> mcu_iap
 ```
 
-Legend: **Green** = 100% byte-identical / source-built · **Orange** = In progress · **Red** = Not yet rebuilt · **Gray** = Explicitly excluded (proprietary).
+Legend: **Green** = 100% byte-identical / source-built · **Orange** = In progress · **Red** = Not yet rebuilt. *(Note: Stock AD5M MCUs run Klipper **v0.11**; ReForge's source-built Klipper 13 is a separate replacement OS upgrade, not stock.)*
+
+## Hardware & Tuning Notes
+
+- **Forge-X Overclocking & Extra RAM:** [`docs/board-notes/forge-x-overclock-and-ram-mods.md`](docs/board-notes/forge-x-overclock-and-ram-mods.md) — CPU `1008 → 1392 MHz` (`sunxi-pwm-regulator`), eMMC `25 → 150 MHz` (`6×`), and `+7,232 kB` software Extra RAM (reclaiming DSP0 + unused OP-TEE SHM/TA while keeping 1 MiB `TEE_RAM`).
+- **256 MB RAM SoC Swap:** [`docs/board-notes/t113-s4-256mb-ram-upgrade.md`](docs/board-notes/t113-s4-256mb-ram-upgrade.md) — Pin-compatible T113-S3 (128 MB) → T113-S4 (`T113M4020DC0`, 256 MB) hardware upgrade, FEL wiring, and 256 MB `boot0`.
 
 ## Repository Layout
 

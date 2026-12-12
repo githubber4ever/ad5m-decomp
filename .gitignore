@@ -1,7 +1,7 @@
 # Build artifacts & downloaded SDK/toolchain caches
-build/
-out/
-dist/
+/build/
+/out/
+/dist/
 *.o
 *.a
 *.elf
