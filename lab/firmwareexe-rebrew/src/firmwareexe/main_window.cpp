@@ -35,16 +35,30 @@ public:
     bool m_isError;           // +0x1a0
     uint8_t pad3[0x03];
     int m_errorCode;          // +0x1a4
-    uint8_t pad4[0x10];
+    bool m_printStatus;       // +0x1a8
+    uint8_t pad4[0x0f];
     int m_printBuildTime;     // +0x1b8
     int m_printTimeUsed;      // +0x1bc
 
+    void testPrint();
     void resetIsError();
     int setPrintTimeUsed(int sec);
     void setPrintBuildTime(int sec);
     void cameraOpenDelay();
+    void slot_getShotPictureFromFlash();
+    void updateMainwindow();
+    void resetPrintStatus();
+    void updatePrinterName();
     void getEnableWhenWaitMovie(bool &b1, bool &b2, bool &b3, bool &b4, bool &b5, bool &b6);
+    void on_top_bed_clicked();
+    void on_top_bed_pressed();
+    void on_top_bed_released();
 };
+
+// ADDRESS: FIRMWAREEXE 0x000449dc
+void MainWindow::testPrint()
+{
+}
 
 // ADDRESS: FIRMWAREEXE 0x00044e94
 void MainWindow::resetIsError()
@@ -72,6 +86,27 @@ void MainWindow::cameraOpenDelay()
     m_cameraOpenDelay = false;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00046144
+void MainWindow::slot_getShotPictureFromFlash()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x000464f4
+void MainWindow::updateMainwindow()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004659c
+void MainWindow::resetPrintStatus()
+{
+    m_printStatus = false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000465a4
+void MainWindow::updatePrinterName()
+{
+}
+
 // ADDRESS: FIRMWAREEXE 0x000465c0
 void MainWindow::getEnableWhenWaitMovie(bool &b1, bool &b2, bool &b3, bool &b4, bool &b5, bool &b6)
 {
@@ -81,4 +116,19 @@ void MainWindow::getEnableWhenWaitMovie(bool &b1, bool &b2, bool &b3, bool &b4, 
     b4 = ui->btn2->isEnabled();
     b5 = ui->btn3->isEnabled();
     b6 = ui->btn5->isEnabled();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004664c
+void MainWindow::on_top_bed_clicked()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x00046650
+void MainWindow::on_top_bed_pressed()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x00046654
+void MainWindow::on_top_bed_released()
+{
 }

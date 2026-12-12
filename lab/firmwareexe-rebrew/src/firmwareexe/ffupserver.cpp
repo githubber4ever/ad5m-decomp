@@ -1,0 +1,84 @@
+#include <stdint.h>
+
+struct StatusRsp;
+
+class CloudClient {
+public:
+    typedef void (*StatusNotifyCb)(void *ctx, StatusRsp *rsp);
+    typedef void (*ConnStatusNotifyCb)(void *ctx);
+
+    uint8_t pad0[0x114];
+    StatusNotifyCb m_statusCb;     // +0x114
+    void *m_statusCtx;             // +0x118
+    uint8_t pad1[0x1c];
+    ConnStatusNotifyCb m_connCb;   // +0x138
+    void *m_connCtx;               // +0x13c
+
+    int doNotify(StatusRsp *rsp);
+    int doConnectionStatusNotify();
+};
+
+// ADDRESS: FIRMWAREEXE 0x002c7fdc
+int CloudClient::doNotify(StatusRsp *rsp)
+{
+    if (m_statusCb != 0) {
+        m_statusCb(m_statusCtx, rsp);
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002c80bc
+int CloudClient::doConnectionStatusNotify()
+{
+    if (m_connCb != 0) {
+        m_connCb(m_connCtx);
+    }
+    return 0;
+}
+
+namespace ffupserver {
+
+class UpdateServerImpl {
+public:
+    uint8_t pad0[0xe0];
+    bool m_stopDownload; // +0xe0
+
+    int stopDownload();
+    static bool isResponseCodeSuccess(int code);
+};
+
+// ADDRESS: FIRMWAREEXE 0x002ce630
+int UpdateServerImpl::stopDownload()
+{
+    m_stopDownload = true;
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002cef2c
+bool UpdateServerImpl::isResponseCodeSuccess(int code)
+{
+    return code == 200 || code == 0;
+}
+
+class NetworkManager {
+public:
+    uint64_t m_field0; // +0x00
+    uint64_t m_field8; // +0x08
+    int m_field10;     // +0x10
+    int m_field14;     // +0x14
+    int m_field18;     // +0x18
+
+    NetworkManager();
+};
+
+// ADDRESS: FIRMWAREEXE 0x002d2604
+NetworkManager::NetworkManager()
+    : m_field0(0),
+      m_field8(0),
+      m_field10(1),
+      m_field14(0),
+      m_field18(0)
+{
+}
+
+} // namespace ffupserver

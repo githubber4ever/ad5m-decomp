@@ -1,5 +1,19 @@
 #include <stdint.h>
 
+class QPaintEvent;
+
+namespace std {
+template <typename T>
+class shared_ptr {
+public:
+    T *ptr;
+};
+}
+
+namespace mqtt {
+class delivery_token;
+}
+
 class QWidgetBase {
 public:
     virtual void v0();
@@ -18,15 +32,91 @@ public:
     virtual void setVisible(bool visible); // vtable offset +0x34 (slot 13)
 };
 
+class MqttManager {
+public:
+    class MqttCallback {
+    public:
+        ~MqttCallback();
+        void delivery_complete(std::shared_ptr<mqtt::delivery_token> tok);
+    };
+};
+
+// ADDRESS: FIRMWAREEXE 0x0003d1c8
+void MqttManager::MqttCallback::delivery_complete(std::shared_ptr<mqtt::delivery_token>)
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x00042ff8
+MqttManager::MqttCallback::~MqttCallback()
+{
+}
+
+struct Ui_Home {
+    QWidgetBase *w0;      // +0x00
+    uint8_t pad0[0x50];
+    QWidgetBase *w54;     // +0x54
+};
+
+class Home {
+public:
+    uint8_t pad0[0x14];
+    Ui_Home *ui;          // +0x14
+
+    void on_back_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00061e20
+void Home::on_back_clicked()
+{
+    ui->w0->setVisible(true);
+    ui->w54->setVisible(false);
+}
+
 class ShowFileList : public QWidgetBase {
 public:
+    uint8_t pad0[0x40];
+    QWidgetBase *m_btns[6];   // +0x44
+    QWidgetBase *m_labels[6]; // +0x5c
+    QWidgetBase *m_boxes[6];  // +0x74
+
+    void visibleBox(bool visible);
+    void visibleBtn(bool visible);
     void showWidget();
+    void on_listTime_released();
+    void on_listChara_released();
 };
+
+// ADDRESS: FIRMWAREEXE 0x00067920
+void ShowFileList::visibleBox(bool visible)
+{
+    for (int i = 0; i < 6; ++i) {
+        m_boxes[i]->setVisible(visible);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0006795c
+void ShowFileList::visibleBtn(bool visible)
+{
+    for (int i = 0; i < 6; ++i) {
+        m_btns[i]->setVisible(visible);
+        m_labels[i]->setVisible(visible);
+    }
+}
 
 // ADDRESS: FIRMWAREEXE 0x00067be4
 void ShowFileList::showWidget()
 {
     setVisible(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00068020
+void ShowFileList::on_listTime_released()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x000681e0
+void ShowFileList::on_listChara_released()
+{
 }
 
 class Settings {
@@ -36,6 +126,8 @@ public:
 
     void initSettingMaualWidget();
     void initSettingNetworkWidget();
+    void doRecommendX();
+    void doRecommendY();
 };
 
 // ADDRESS: FIRMWAREEXE 0x000756c8
@@ -48,6 +140,16 @@ void Settings::initSettingMaualWidget()
 void Settings::initSettingNetworkWidget()
 {
     m_flag = false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0007b608
+void Settings::doRecommendX()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x0007b60c
+void Settings::doRecommendY()
+{
 }
 
 class Filament {
@@ -73,14 +175,69 @@ class MoreInfo {
 public:
     uint8_t pad0[0x14];
     Ui_MoreInfo *ui; // +0x14
+    uint8_t pad1[0x0b];
+    bool m_xyStop;   // +0x23
+    bool m_zStop;    // +0x24
 
+    void on_bed_stop_clicked();
+    void on_nozzle_stop_clicked();
+    void on_xyStop_clicked();
+    void on_zStop_clicked();
     void slot_pidComplete();
+    void on_tempStart_clicked();
 };
+
+// ADDRESS: FIRMWAREEXE 0x0008ea28
+void MoreInfo::on_bed_stop_clicked()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008edb0
+void MoreInfo::on_nozzle_stop_clicked()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008f528
+void MoreInfo::on_xyStop_clicked()
+{
+    m_xyStop = true;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008f870
+void MoreInfo::on_zStop_clicked()
+{
+    m_zStop = true;
+}
 
 // ADDRESS: FIRMWAREEXE 0x00090afc
 void MoreInfo::slot_pidComplete()
 {
     ui->widget->setVisible(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00091350
+void MoreInfo::on_tempStart_clicked()
+{
+}
+
+class PreBuild {
+public:
+    void paintEvent(QPaintEvent *event);
+};
+
+// ADDRESS: FIRMWAREEXE 0x000999f8
+void PreBuild::paintEvent(QPaintEvent *)
+{
+}
+
+class PrintList {
+public:
+    void initialize();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000aa800
+void PrintList::initialize()
+{
 }
 
 class Serial {
@@ -95,6 +252,22 @@ public:
 void Serial::setShutDown(bool flag)
 {
     m_shutDown = flag;
+}
+
+class Keyboard {
+public:
+    void on_hidePasswd_pressed();
+    void on_hidePasswd_released();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000e56b8
+void Keyboard::on_hidePasswd_pressed()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e56bc
+void Keyboard::on_hidePasswd_released()
+{
 }
 
 class Config {
@@ -115,8 +288,14 @@ class GetConfigFile {
 public:
     void *m_configFile; // +0x00
 
+    ~GetConfigFile();
     void *configFile();
 };
+
+// ADDRESS: FIRMWAREEXE 0x000f82fc
+GetConfigFile::~GetConfigFile()
+{
+}
 
 // ADDRESS: FIRMWAREEXE 0x000f8374
 void *GetConfigFile::configFile()
@@ -137,6 +316,10 @@ public:
     int m_progressValue;// +0x100
 
     int getProgressValue();
+    void doClearFanValue(float val);
+    void printCompleteConfirm();
+    void printCompleteNext();
+    void printCompleteClose();
     void on_back_clicked();
 };
 
@@ -146,10 +329,149 @@ int Print::getProgressValue()
     return m_progressValue;
 }
 
+// ADDRESS: FIRMWAREEXE 0x001305c4
+void Print::doClearFanValue(float)
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x00130c58
+void Print::printCompleteConfirm()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x00130c5c
+void Print::printCompleteNext()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x00130c60
+void Print::printCompleteClose()
+{
+}
+
 // ADDRESS: FIRMWAREEXE 0x00131458
 void Print::on_back_clicked()
 {
     ui->widget->setVisible(false);
+}
+
+class Tool {
+public:
+    Tool();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0015bb90
+Tool::Tool()
+{
+}
+
+class ShowCameraPicture {
+public:
+    uint8_t pad0[0x38];
+    QWidgetBase *m_btns[4];   // +0x38
+    QWidgetBase *m_boxes[4];  // +0x48
+    QWidgetBase *m_labels[4]; // +0x58
+
+    void visibleBox(bool visible);
+    void visibleBtn(bool visible);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0016cbf4
+void ShowCameraPicture::visibleBox(bool visible)
+{
+    for (int i = 0; i < 4; ++i) {
+        m_boxes[i]->setVisible(visible);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016cc7c
+void ShowCameraPicture::visibleBtn(bool visible)
+{
+    for (int i = 0; i < 4; ++i) {
+        m_btns[i]->setVisible(visible);
+        m_labels[i]->setVisible(visible);
+    }
+}
+
+class ShowBigPicture {
+public:
+    void copyProcess(int cur, int total);
+};
+
+// ADDRESS: FIRMWAREEXE 0x001760b4
+void ShowBigPicture::copyProcess(int, int)
+{
+}
+
+class PlayCameraVideo {
+public:
+    void copyProcess(int cur, int total);
+};
+
+// ADDRESS: FIRMWAREEXE 0x001787f0
+void PlayCameraVideo::copyProcess(int, int)
+{
+}
+
+struct Ui_UpdateFirmwareDialog {
+    uint8_t pad0[0x08];
+    QWidgetBase *w8;   // +0x08
+    QWidgetBase *w12;  // +0x0c
+    uint8_t pad1[0x10];
+    QWidgetBase *w32;  // +0x20
+};
+
+class UpdateFirmwareDialog {
+public:
+    uint8_t pad0[0x14];
+    Ui_UpdateFirmwareDialog *ui; // +0x14
+
+    void setForeUpgrade(bool fore);
+};
+
+// ADDRESS: FIRMWAREEXE 0x001804f0
+void UpdateFirmwareDialog::setForeUpgrade(bool fore)
+{
+    ui->w8->setVisible(!fore);
+    ui->w12->setVisible(!fore);
+    ui->w32->setVisible(fore);
+}
+
+struct Ui_UpdateMainDialog {
+    QWidgetBase *w0;   // +0x00
+    uint8_t pad0[0x04];
+    QWidgetBase *w8;   // +0x08
+    uint8_t pad1[0x14];
+    QWidgetBase *w32;  // +0x20
+    uint8_t pad2[0x10];
+    QWidgetBase *w52;  // +0x34
+};
+
+class UpdateMainDialog {
+public:
+    uint8_t pad0[0x20];
+    Ui_UpdateMainDialog *ui; // +0x20
+
+    void showProgressBar();
+    void hideProgressBar();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00181a94
+void UpdateMainDialog::showProgressBar()
+{
+    ui->w8->setVisible(true);
+    ui->w52->setVisible(false);
+    ui->w32->setVisible(false);
+    ui->w0->setVisible(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00181acc
+void UpdateMainDialog::hideProgressBar()
+{
+    ui->w8->setVisible(false);
+    ui->w52->setVisible(false);
+    ui->w32->setVisible(false);
+    ui->w0->setVisible(true);
 }
 
 class FanRunInfo {
@@ -183,6 +505,70 @@ void FanRunInfo::initFanInfo()
     b6 = false;
     b7 = false;
     b11 = false;
+}
+
+class GuiderFilament {
+public:
+    void on_filamentType_clicked();
+    void closeWidget();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0018d4a8
+void GuiderFilament::on_filamentType_clicked()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x0018dca8
+void GuiderFilament::closeWidget()
+{
+}
+
+class GuiderLevelPrint {
+public:
+    void doRecommendX();
+    void doRecommendY();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00191990
+void GuiderLevelPrint::doRecommendX()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x00191994
+void GuiderLevelPrint::doRecommendY()
+{
+}
+
+class SetFanDialog {
+public:
+    void initWidget();
+    void on_clearFanSwitch_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0019a3d0
+void SetFanDialog::initWidget()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019a7e8
+void SetFanDialog::on_clearFanSwitch_clicked()
+{
+}
+
+class LcdDisplay {
+public:
+    LcdDisplay();
+    ~LcdDisplay();
+};
+
+// ADDRESS: FIRMWAREEXE 0x001a9994
+LcdDisplay::LcdDisplay()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x001a9998
+LcdDisplay::~LcdDisplay()
+{
 }
 
 struct Ui_QrencodeApp {
@@ -255,6 +641,7 @@ public:
     void *m_userBufferInfo; // +0x1c
 
     void *getUserBufferInfo();
+    void getHttPrivateData();
 };
 
 // ADDRESS: FIRMWAREEXE 0x0022be2c
@@ -263,9 +650,20 @@ void *OutputHttp::getUserBufferInfo()
     return m_userBufferInfo;
 }
 
+// ADDRESS: FIRMWAREEXE 0x0022be30
+void OutputHttp::getHttPrivateData()
+{
+}
+
 struct Ui_GuiderQrencode {
-    uint8_t pad0[0x10];
+    QWidgetBase *w0;     // +0x00
+    uint8_t pad0[0x0c];
     QWidgetBase *widget; // +0x10
+    QWidgetBase *w20;    // +0x14
+    uint8_t pad1[0x04];
+    QWidgetBase *w28;    // +0x1c
+    uint8_t pad2[0x14];
+    QWidgetBase *w52;    // +0x34
 };
 
 class GuiderQrencode {
@@ -273,8 +671,18 @@ public:
     uint8_t pad0[0x14];
     Ui_GuiderQrencode *ui; // +0x14
 
+    void showAccountPage();
     void registerTimeOut();
 };
+
+// ADDRESS: FIRMWAREEXE 0x0023f328
+void GuiderQrencode::showAccountPage()
+{
+    ui->w20->setVisible(false);
+    ui->w28->setVisible(true);
+    ui->w0->setVisible(false);
+    ui->w52->setVisible(false);
+}
 
 // ADDRESS: FIRMWAREEXE 0x0023f360
 void GuiderQrencode::registerTimeOut()

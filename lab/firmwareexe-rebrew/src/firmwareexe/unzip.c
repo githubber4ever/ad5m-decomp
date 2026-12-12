@@ -203,3 +203,53 @@ int decrypt_byte(unsigned long *pkeys, const unsigned long *pcrc_32_tab)
     temp = ((unsigned)(*(pkeys + 2)) & 0xffff) | 2;
     return (int)(((temp * (temp ^ 1)) >> 8) & 0xff);
 }
+
+// ADDRESS: FIRMWAREEXE 0x002a6fd0
+int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
+{
+    (*(pkeys + 0)) = (*(pcrc_32_tab + (((int)(*(pkeys + 0)) ^ c) & 0xff))) ^ ((*(pkeys + 0)) >> 8);
+    (*(pkeys + 1)) += (*(pkeys + 0)) & 0xff;
+    (*(pkeys + 1)) = (*(pkeys + 1)) * 134775813L + 1;
+    {
+        register int keyshift = (int)((*(pkeys + 1)) >> 24);
+        (*(pkeys + 2)) = (*(pcrc_32_tab + (((int)(*(pkeys + 2)) ^ keyshift) & 0xff))) ^ ((*(pkeys + 2)) >> 8);
+    }
+    return c;
+}
+
+typedef unsigned long (*unz_read_file_func)(void *opaque, void *stream, void *buf, unsigned long size);
+typedef int (*unz_testerror_file_func)(void *opaque, void *stream);
+
+typedef struct {
+    void *zopen64_file;
+    unz_read_file_func zread_file;
+    void *zwrite_file;
+    void *ztell64_file;
+    void *zseek64_file;
+    void *zclose_file;
+    unz_testerror_file_func zerror_file;
+    void *opaque;
+} unz_filefunc64_def;
+
+typedef struct {
+    unz_filefunc64_def zfile_func64;
+    void *zopen32_file;
+    void *ztell32_file;
+    void *zseek32_file;
+} unz_filefunc64_32_def;
+
+// ADDRESS: FIRMWAREEXE 0x002a70c0
+int unz64local_getByte(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, int *pi)
+{
+    unsigned char c;
+    int err = (int)(*(pzlib_filefunc_def->zfile_func64.zread_file))(pzlib_filefunc_def->zfile_func64.opaque, filestream, &c, 1);
+    if (err == 1) {
+        *pi = (int)c;
+        return 0;
+    } else {
+        if ((*(pzlib_filefunc_def->zfile_func64.zerror_file))(pzlib_filefunc_def->zfile_func64.opaque, filestream))
+            return -1;
+        else
+            return 0;
+    }
+}

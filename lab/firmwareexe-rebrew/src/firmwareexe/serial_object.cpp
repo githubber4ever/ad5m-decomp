@@ -1,5 +1,9 @@
 #include <stdint.h>
 
+struct QString {
+    void *d;
+};
+
 class SerialObject {
 public:
     uint8_t pad0[0x19];
@@ -16,6 +20,7 @@ public:
     uint8_t pad4[0xc5];
     int m_printFileTemperature; // +0x140
 
+    void slot_bedMeshInfo(QString info);
     void setShutDown();
     void stopBuild();
     void sendG28Status(bool status);
@@ -28,6 +33,11 @@ public:
     void hostHappendError();
     void printFileTemperature(int temp);
 };
+
+// ADDRESS: FIRMWAREEXE 0x000b5500
+void SerialObject::slot_bedMeshInfo(QString)
+{
+}
 
 // ADDRESS: FIRMWAREEXE 0x000b5504
 void SerialObject::setShutDown()

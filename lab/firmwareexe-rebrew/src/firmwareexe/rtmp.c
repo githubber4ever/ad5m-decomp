@@ -21,7 +21,27 @@ typedef struct RTMP {
     double m_fDuration;
     uint8_t pad2[0x68];
     int m_sb_socket;
+    uint8_t pad3[0x4008];
+    int m_sb_timedout;      // +0x40ec
+    uint8_t pad4[0x98];
+    int m_link_protocol;    // +0x4188
 } RTMP;
+
+// ADDRESS: FIRMWAREEXE 0x0024b134
+unsigned int GetDigestOffset2(uint8_t *handshake, unsigned int len)
+{
+    unsigned int offset = 0;
+    uint8_t *ptr = handshake + 772;
+    (void)len;
+    offset += (*ptr);
+    ptr++;
+    offset += (*ptr);
+    ptr++;
+    offset += (*ptr);
+    ptr++;
+    offset += (*ptr);
+    return (offset % 728) + 776;
+}
 
 // ADDRESS: FIRMWAREEXE 0x0024bab0
 void RTMPPacket_Reset(RTMPPacket *p)
@@ -34,6 +54,18 @@ void RTMPPacket_Reset(RTMPPacket *p)
     p->m_hasAbsTimestamp = 0;
     p->m_nBodySize = 0;
     p->m_nBytesRead = 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024bb14
+int RTMP_LibVersion(void)
+{
+    return 0x020300;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024bc40
+void RTMP_EnableWrite(RTMP *r)
+{
+    r->m_link_protocol |= 0x10;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc50
@@ -52,6 +84,12 @@ int RTMP_IsConnected(RTMP *r)
 int RTMP_Socket(RTMP *r)
 {
     return r->m_sb_socket;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024bc6c
+int RTMP_IsTimedout(RTMP *r)
+{
+    return r->m_sb_timedout;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc74

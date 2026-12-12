@@ -1,22 +1,31 @@
 #include <stddef.h>
+#include <stdint.h>
+
+typedef uint64_t ZPOS64_T;
+typedef void *(*open_file_func)(void *opaque, const char *filename, int mode);
+typedef void *(*open64_file_func)(void *opaque, const void *filename, int mode);
+typedef long (*tell_file_func)(void *opaque, void *stream);
+typedef ZPOS64_T (*tell64_file_func)(void *opaque, void *stream);
+typedef long (*seek_file_func)(void *opaque, void *stream, unsigned long offset, int origin);
+typedef long (*seek64_file_func)(void *opaque, void *stream, ZPOS64_T offset, int origin);
 
 typedef struct zlib_filefunc_def_s {
-    void *zopen_file;
+    open_file_func zopen_file;
     void *zread_file;
     void *zwrite_file;
-    void *ztell_file;
-    void *zseek_file;
+    tell_file_func ztell_file;
+    seek_file_func zseek_file;
     void *zclose_file;
     void *zerror_file;
     void *opaque;
 } zlib_filefunc_def;
 
 typedef struct zlib_filefunc64_def_s {
-    void *zopen64_file;
+    open64_file_func zopen64_file;
     void *zread_file;
     void *zwrite_file;
-    void *ztell64_file;
-    void *zseek64_file;
+    tell64_file_func ztell64_file;
+    seek64_file_func zseek64_file;
     void *zclose_file;
     void *zerror_file;
     void *opaque;
@@ -24,10 +33,47 @@ typedef struct zlib_filefunc64_def_s {
 
 typedef struct zlib_filefunc64_32_def_s {
     zlib_filefunc64_def zfile_func64;
-    void *zopen32_file;
-    void *ztell32_file;
-    void *zseek32_file;
+    open_file_func zopen32_file;
+    tell_file_func ztell32_file;
+    seek_file_func zseek32_file;
 } zlib_filefunc64_32_def;
+
+// ADDRESS: FIRMWAREEXE 0x002acfe0
+void *call_zopen64(const zlib_filefunc64_32_def *pfilefunc, const void *filename, int mode)
+{
+    if (pfilefunc->zfile_func64.zopen64_file != NULL)
+        return (*(pfilefunc->zfile_func64.zopen64_file))(pfilefunc->zfile_func64.opaque, filename, mode);
+    else
+        return (*(pfilefunc->zopen32_file))(pfilefunc->zfile_func64.opaque, (const char *)filename, mode);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ad020
+long call_zseek64(const zlib_filefunc64_32_def *pfilefunc, void *filestream, ZPOS64_T offset, int origin)
+{
+    if (pfilefunc->zfile_func64.zseek64_file != NULL)
+        return (*(pfilefunc->zfile_func64.zseek64_file))(pfilefunc->zfile_func64.opaque, filestream, offset, origin);
+    else {
+        unsigned long offsetTruncated = (unsigned long)offset;
+        if (offsetTruncated != offset)
+            return -1;
+        else
+            return (*(pfilefunc->zseek32_file))(pfilefunc->zfile_func64.opaque, filestream, offsetTruncated, origin);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ad088
+ZPOS64_T call_ztell64(const zlib_filefunc64_32_def *pfilefunc, void *filestream)
+{
+    if (pfilefunc->zfile_func64.zseek64_file != NULL)
+        return (*(pfilefunc->zfile_func64.ztell64_file))(pfilefunc->zfile_func64.opaque, filestream);
+    else {
+        unsigned long tell_uLong = (*(pfilefunc->ztell32_file))(pfilefunc->zfile_func64.opaque, filestream);
+        if (tell_uLong == (unsigned long)-1)
+            return (ZPOS64_T)-1;
+        else
+            return tell_uLong;
+    }
+}
 
 // ADDRESS: FIRMWAREEXE 0x002ad0e4
 void fill_zlib_filefunc64_32_def_from_filefunc32(zlib_filefunc64_32_def *p_filefunc64_32, const zlib_filefunc_def *p_filefunc32)

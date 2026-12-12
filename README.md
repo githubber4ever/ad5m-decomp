@@ -10,7 +10,7 @@ Clean-room decompilation, reverse engineering, and byte-identical from-source re
 |---|---|---|---|---|
 | [`lab/dsp-rebrew/`](lab/dsp-rebrew/README.md) | `dsp0.elf` (261,240 B) + `dsp0.part` (1 MiB) | Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`) | **261,240/261,240 B (100%)**, 31/31 sections, 58/58 kernel C funcs, 12/12 checks | ✅ **100% byte-identical** |
 | [`lab/optee-rebrew/`](lab/optee-rebrew/README.md) | `optee.bin` (300,248 B) + `standby.bin` (8,400 B) | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM) | **99.06% whole-file (2,832 diffs)**, **1,229/1,229 (100%)** `.ARM.exidx`, **5/7 sections + `ldelf`/`libutils`/`scattered_arrays` 100%**, `.text` 98.98%, `.rodata` 98.65% | 🔄 **99.06% byte-exact** |
-| [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | **124 matched (123 EXACT + 1 RELOC, 6,098 B, 17 TUs)**: **48/5,209 (0.92%)** first-party `FUNCTION` + **76/11,101 (0.68%)** `LIBRARY` | 🔄 **Active (124 matched)** |
+| [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | **273 matched (271 EXACT + 2 RELOC, 10,706 B, 23 TUs)**: **124/5,209 (2.38%)** first-party `FUNCTION` + **149/11,101 (1.34%)** `LIBRARY` | 🔄 **Active (273 matched)** |
 
 ## Stack Architecture & Reconstruction Progress
 
@@ -27,7 +27,7 @@ flowchart TB
 
     subgraph L3["Layer 3: Userspace Rootfs (p6 ext4, 1.28 GiB) & Data (p7 ext4, 6.07 GiB)"]
         rootfs["p6: Stock Open-Source Rootfs (BR2_EXTERNAL + Overlay + ad5m-tools) — 50%"]:::wip
-        fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI) — 0.92% First-Party (48 EXACT) + 76 LIBRARY (124 total, 6,098 B)"]:::wip
+        fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI) — 2.38% First-Party (124) + 149 LIBRARY (273 total, 10,706 B)"]:::wip
         udisk["p7: UDISK (/data/) + Whole-Disk Assembler & Backup GPT — 100%"]:::done
     end
 

@@ -9,14 +9,14 @@ Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and forensic toolcha
 
 | Metric | Value | Notes |
 |---|---|---|
-| **Reconstruction scope** | **124 functions / 6,098 B across 17 TUs** | Clean-room C/C++ matching (zero inline asm / raw opcode blobs) across first-party FlashForge C++ (`-O2` / `-O0`) and statically linked C libraries (`librtmp` `-O2`, `libqrencode 4.0.2` `-O2`, `zlib 1.2.11` `-O3`, `minizip` `-O0`) |
+| **Reconstruction scope** | **273 functions / 10,706 B across 23 TUs** | Clean-room C/C++ matching (zero inline asm / raw opcode blobs) across first-party FlashForge C++ (`-O2` / `-O0`) and statically linked libraries (`libqrencode 4.0.2` `-O2`, `minizip` `-O0`, `zlib 1.2.11` `-O3`/`-O2`, `jsoncpp` `-O0`, `paho-mqtt-c 1.3.13` `-O2`, `librtmp` `-O2`) |
 | **Target binary (`firmwareExe`, 5.2.0 Pro)** | **9,946,238 B (9.5 MiB, 39 sections)** | Unstripped `.symtab`, SHA-256 `7cb00b58…` |
 | **Symbol & TU inventory** | **23,751 defined `FUNC` / 440 `STT_FILE`** | 23,558 Thumb-2 funcs + 193 ARM stubs; 94 `moc_*.cpp`; 5,209 first-party funcs (2,482,496 B) vs 11,101 static third-party library funcs (1,013,392 B) |
-| **First-Party FlashForge (`FUNCTION`)** | **48 / 5,209 (0.92%) — 48 / 48 EXACT (100.0%)** | **532 / 2,482,496 B (0.021%)** across 5 C++ TUs (`main_window.cpp`, `flashforge_ui.cpp`, `ffsdk_file_handle.cpp`, `serial_object.cpp`, `wifi_info.cpp`) |
-| **Static Third-Party Libraries (`LIBRARY`)** | **76 / 11,101 (0.68%) — 75 EXACT + 1 RELOC (100.0%)** | **5,566 / 1,013,392 B (0.55%)** across 12 C TUs (`libqrencode 4.0.2`: 26 / 2,110 B, `zlib 1.2.11`: 11 / 1,754 B, `minizip`: 13 / 1,126 B, `librtmp`: 26 / 576 B) |
-| **Total Reconstructed / Matched** | **124 / 23,751 (0.52%) — 123 EXACT + 1 RELOC (100.0%)** | **6,098 bytes** verified across 17 TUs (`123 EXACT (99.1%)`, `1 RELOC (0.8%)`) |
+| **First-Party FlashForge (`FUNCTION`)** | **124 / 5,209 (2.38%) — 123 EXACT + 1 RELOC (100.0%)** | **1,864 / 2,482,496 B (0.075%)** across 9 C++ TUs (`flashforge_ui.cpp`, `ffsdk.cpp`, `ffupserver.cpp`, `main_window.cpp`, `ffsdk_file_handle.cpp`, `global_domain_manager.cpp`, `serial_object.cpp`, `wifi_info.cpp`, `nim_manager.cpp`) |
+| **Static Third-Party Libraries (`LIBRARY`)** | **149 / 11,101 (1.34%) — 148 EXACT + 1 RELOC (100.0%)** | **8,842 / 1,013,392 B (0.87%)** across 14 C/C++ TUs (`libqrencode 4.0.2`: 26 / 2,110 B, `minizip`: 21 / 2,008 B, `zlib 1.2.11`: 11 / 1,754 B, `jsoncpp`: 33 / 1,550 B, `paho-mqtt-c 1.3.13`: 28 / 756 B, `librtmp`: 30 / 664 B) |
+| **Total Reconstructed / Matched** | **273 / 23,751 (1.15%) — 271 EXACT + 2 RELOC (100.0%)** | **10,706 bytes** verified across 23 TUs (`271 EXACT (99.2%)`, `2 RELOC (0.7%)`) |
 | **Toolchain & ABI fingerprint** | **100% verified end-to-end** | Linaro GCC 4.9.4 (`4.9-2017.01`), `eglibc 2.19`, Qt 4.8.6 `qmake`, pure soft-float Thumb-2 (`0` VFP insns / 1,314,663) |
-| **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --all --no-promote`: `124 functions tested across 17 file(s)`, `EXACT 123 (99.1%)`, `RELOC 1 (0.8%)`, `No status changes.` |
+| **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --all --no-promote`: `273 functions tested across 23 file(s)`, `EXACT 271 (99.2%)`, `RELOC 2 (0.7%)`, `No status changes.` |
 
 ## Setup Instructions
 
@@ -127,51 +127,57 @@ Full machine-readable audit: [`toolchain-fingerprint.json`](toolchain-fingerprin
 | `3.1.3` | 8.5 MiB | 21,375 | `/opt/AD4/tools/gcc-linaro-4.9.4-...` | `/opt/AD4/qt-gm-4.8.6-arm/lib` | Added NetEase NIM (`libnim*`), `libdl`, Aliyun OSS C++ SDK |
 | `5.2.0` | 9.5 MiB | 23,751 | `/opt/ad5dm-env/gcc-linaro-4.9.4-...` | `/opt/Guider3Plus/qt4.8.6/lib` | Added Paho MQTT C 1.3.13 + C++ 1.2 |
 
-## Verified Matched Functions (124 / 124 Matched: 123 EXACT + 1 RELOC, 6,098 bytes)
+## Verified Matched Functions (273 / 273 Matched: 271 EXACT + 2 RELOC, 10,706 bytes)
 
-All 124 functions are clean-room C/C++ reconstructions (zero inline assembly or raw opcode blobs), compiled with Linaro GCC 4.9-2017.01 (`arm-linux-gnueabi-gcc` / `arm-linux-gnueabi-g++` 4.9.4) and verified via `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains rebrew test --all --no-promote`. First-party FlashForge application code is marked `kind = "FUNCTION"`, while statically linked third-party libraries are marked `kind = "LIBRARY"` with library/version notes in `rebrew-functions.toml`.
+All 273 functions are clean-room C/C++ reconstructions (zero inline assembly or raw opcode blobs), compiled with Linaro GCC 4.9-2017.01 (`arm-linux-gnueabi-gcc` / `arm-linux-gnueabi-g++` 4.9.4) and verified via `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains rebrew test --all --no-promote`. First-party FlashForge application code is marked `kind = "FUNCTION"`, while statically linked third-party libraries are marked `kind = "LIBRARY"` with library/version notes in `rebrew-functions.toml`.
 
-### First-Party FlashForge (`FUNCTION` — 48 / 5,209 funcs, 532 / 2,482,496 B, 100.0% EXACT)
+### First-Party FlashForge (`FUNCTION` — 124 / 5,209 funcs, 1,864 / 2,482,496 B, 123 EXACT + 1 RELOC)
 
 | Component | Source TU | Opt | Functions | Matched Bytes | Status |
 |---|---|---|---:|---:|---|
-| FlashForge `MainWindow` | `src/firmwareexe/main_window.cpp` | `-O2` | 5 (`resetIsError`, `setPrintTimeUsed`, `setPrintBuildTime`, `cameraOpenDelay`, `getEnableWhenWaitMovie`) | 172 B | **5 / 5 EXACT** |
-| FlashForge UI / Controller | `src/firmwareexe/flashforge_ui.cpp` | `-O2` | 18 (`ShowFileList`, `Settings`, `Filament`, `MoreInfo`, `Serial`, `Config`, `GetConfigFile`, `Print`, `FanRunInfo`, `QrencodeApp`, `AppClient`, `InputCamera`, `OutputHttp`, `GuiderQrencode`) | 156 B | **18 / 18 EXACT** |
+| FlashForge UI / Controller | `src/firmwareexe/flashforge_ui.cpp` | `-O2` | 59 (`Home`, `ShowFileList`, `Settings`, `Filament`, `MoreInfo`, `PreBuild`, `PrintList`, `Serial`, `Keyboard`, `Config`, `GetConfigFile`, `Print`, `Tool`, `ShowCameraPicture`, `ShowBigPicture`, `PlayCameraVideo`, `UpdateFirmwareDialog`, `UpdateMainDialog`, `FanRunInfo`, `GuiderFilament`, `GuiderLevelPrint`, `SetFanDialog`, `LcdDisplay`, `QrencodeApp`, `AppClient`, `InputCamera`, `OutputHttp`, `GuiderQrencode`, `MqttManager::MqttCallback`) | 626 B | **59 / 59 EXACT** |
+| FlashForge `ffsdk` SDK | `src/firmwareexe/ffsdk.cpp` | `-O0` | 15 (`CommServer`, `CommListener`, `FileManager`, `compareFileInfo`, `Mutex`, `MutexLocker`, `NetworkServer` incl. `crc32`, `NetworkSocket`, `ZipImpl`) | 484 B | **14 EXACT + 1 RELOC** |
+| FlashForge `ffupserver` / `CloudClient` | `src/firmwareexe/ffupserver.cpp` | `-O0` | 5 (`CloudClient::doNotify`, `doConnectionStatusNotify`, `UpdateServerImpl::stopDownload`, `isResponseCodeSuccess`, `NetworkManager::NetworkManager`) | 222 B | **5 / 5 EXACT** |
+| FlashForge `MainWindow` | `src/firmwareexe/main_window.cpp` | `-O2` | 13 (`testPrint`, `resetIsError`, `setPrintTimeUsed`, `setPrintBuildTime`, `cameraOpenDelay`, `slot_getShotPictureFromFlash`, `updateMainwindow`, `resetPrintStatus`, `updatePrinterName`, `getEnableWhenWaitMovie`, `on_top_bed_*`) | 194 B | **13 / 13 EXACT** |
 | FlashForge `ffsdk::FileHandle` | `src/firmwareexe/ffsdk_file_handle.cpp` | `-O0` | 4 (`FileHandle`, `handle`, `autoClose`, `setAutoClose`) | 108 B | **4 / 4 EXACT** |
-| FlashForge `SerialObject` | `src/firmwareexe/serial_object.cpp` | `-O2` | 11 (`setShutDown`, `stopBuild`, `sendG28Status`, `startRecvPthread`, `doApiAsyncRecv`, `setRightFilamentDetect`, `setSaveConfig`, `setConnectFlashPrint`, `setCanPoweroff`, `hostHappendError`, `printFileTemperature`) | 56 B | **11 / 11 EXACT** |
+| FlashForge `GlobalDomainManager` | `src/firmwareexe/global_domain_manager.cpp` | `-O2` | 1 (`nextFailBackoffMs`) | 102 B | **1 / 1 EXACT** |
+| FlashForge `SerialObject` | `src/firmwareexe/serial_object.cpp` | `-O2` | 12 (`slot_bedMeshInfo`, `setShutDown`, `stopBuild`, `sendG28Status`, `startRecvPthread`, `doApiAsyncRecv`, `setRightFilamentDetect`, `setSaveConfig`, `setConnectFlashPrint`, `setCanPoweroff`, `hostHappendError`, `printFileTemperature`) | 58 B | **12 / 12 EXACT** |
 | FlashForge `WIFINAMESPACE::WifiInfo` | `src/firmwareexe/wifi_info.cpp` | `-O2` | 10 (`setSignalLevel`, `setLockedFlag`, `setEapMothod`, `setEapPhase2`, `setWifiMgmt`, `wifiMgmt`, `eapMethod`, `eapPhsae2`, `signalLevel`, `locked`) | 40 B | **10 / 10 EXACT** |
-| **First-Party Subtotal** | **5 C++ TUs** | | **48 functions** | **532 B** | **48 / 48 EXACT (100.0%)** |
+| FlashForge `NimManager` | `src/firmwareexe/nim_manager.cpp` | `-O2` | 5 (`getNimCntStatus`, `setConnectStatus`, `nimCleanup`, `delayLogin`, `doKickout`) | 30 B | **5 / 5 EXACT** |
+| **First-Party Subtotal** | **9 C++ TUs** | | **124 functions** | **1,864 B** | **123 EXACT + 1 RELOC (100.0%)** |
 
-### Static Third-Party Libraries (`LIBRARY` — 76 / 11,101 funcs, 5,566 / 1,013,392 B, 75 EXACT + 1 RELOC)
+### Static Third-Party Libraries (`LIBRARY` — 149 / 11,101 funcs, 8,842 / 1,013,392 B, 148 EXACT + 1 RELOC)
 
 | Component | Source TU | Opt | Functions | Matched Bytes | Status |
 |---|---|---|---:|---:|---|
+| `jsoncpp` (`aliyun-oss-cpp-sdk`) | `src/firmwareexe/jsoncpp.cpp` | `-O0` | 33 (`Value::CommentInfo`, `Value::CZString`, `Value`, `StaticString`, `Features`, `Reader`, `OurReader`, `FastWriter`) | 1,550 B | **33 / 33 EXACT** |
 | `libqrencode 4.0.2` (`mask.c`) | `src/firmwareexe/mask.c` | `-O2` | 10 (`Mask_mask0`..`Mask_mask7`, `Mask_calcN1N3`, `Mask_evaluateSymbol`) | 1,388 B | **9 EXACT + 1 RELOC** |
-| `libqrencode 4.0.2` (`mmask.c`) | `src/firmwareexe/mmask.c` | `-O2` | 4 (`MMask_mask0`..`MMask_mask3`) | 394 B | **4 / 4 EXACT** |
-| `libqrencode 4.0.2` (`qrencode.c` / `qrinput.c`) | `src/firmwareexe/qrencode.c` | `-O2` | 12 (`FrameFiller_next`, `QRcode_List_size`, `QRcode_APIVersion`, `QRcode_clearCache`, `QRinput_isSplittableMode`, `QRinput_getVersion`, `QRinput_getErrorCorrectionLevel`, `QRinput_estimateBitsMode*`, `QRinput_Struct_setParity`) | 328 B | **12 / 12 EXACT** |
+| `minizip` (`unzip.c`) | `src/firmwareexe/unzip.c` | `-O0` | 12 (`strcmpcasenosensitive_internal`, `unzGetGlobalInfo64`, `unzGetGlobalInfo`, `unz64local_DosDateToTmuDate`, `unzGetFilePos64`, `unzGetCurrentFileZStreamPos64`, `unztell`, `unztell64`, `unzeof`, `decrypt_byte`, `update_keys`, `unz64local_getByte`) | 1,114 B | **12 / 12 EXACT** |
+| `paho-mqtt-c 1.3.13` | `src/firmwareexe/paho_mqtt_c.c` | `-O2` | 28 (`MQTTTime_difftime`, `MQTTLenStringRead`, `MQTTPacket_VBIlen`, `MQTTPacket_VBIdecode`, `readInt`/`writeInt`/`readInt4`/`writeInt4`/`readChar`/`writeChar`, `List*`, `Tree*`, `isRed`/`isBlack`, comparators) | 756 B | **28 / 28 EXACT** |
 | `zlib 1.2.11` (`adler32.c`) | `src/firmwareexe/adler32.c` | `-O3` | 1 (`adler32_z`) | 754 B | **1 / 1 EXACT** |
 | `zlib 1.2.11` (`inflate.c`) | `src/firmwareexe/inflate.c` | `-O3` | 8 (`inflateResetKeep`, `inflatePrime`, `inflateGetHeader`, `inflateSyncPoint`, `inflateUndermine`, `inflateValidate`, `inflateMark`, `inflateCodesUsed`) | 596 B | **8 / 8 EXACT** |
-| `zlib 1.2.11` (`crc32.c`) | `src/firmwareexe/crc32.c` | `-O3` | 1 (`crc32_combine_`) | 400 B | **1 / 1 EXACT** |
-| `zlib 1.2.11` (`zutil.c`) | `src/firmwareexe/zutil.c` | `-O2` | 1 (`zlibCompileFlags`) | 4 B | **1 / 1 EXACT** |
-| `minizip` (`unzip.c`) | `src/firmwareexe/unzip.c` | `-O0` | 10 (`strcmpcasenosensitive_internal`, `unzGetGlobalInfo64`, `unzGetGlobalInfo`, `unz64local_DosDateToTmuDate`, `unzGetFilePos64`, `unzGetCurrentFileZStreamPos64`, `unztell`, `unztell64`, `unzeof`, `decrypt_byte`) | 880 B | **10 / 10 EXACT** |
-| `minizip` (`zip.c`) | `src/firmwareexe/zip.c` | `-O0` | 2 (`init_linkedlist`, `zip64local_putValue_inmemory`) | 138 B | **2 / 2 EXACT** |
-| `minizip` (`ioapi.c`) | `src/firmwareexe/ioapi.c` | `-O0` | 1 (`fill_zlib_filefunc64_32_def_from_filefunc32`) | 108 B | **1 / 1 EXACT** |
+| `minizip` (`zip.c`) | `src/firmwareexe/zip.c` | `-O0` | 5 (`update_keys`, `init_linkedlist`, `zip64local_putValue`, `zip64local_putValue_inmemory`, `zip64local_TmzDateToDosDate`) | 532 B | **5 / 5 EXACT** |
 | `librtmp` (`amf.c`) | `src/firmwareexe/amf.c` | `-O2` | 21 (`AMF_Decode*`, `AMF_Encode*`, `AMFProp_*`, `AMF3ReadInteger`, `AMF_CountProp`) | 528 B | **21 / 21 EXACT** |
-| `librtmp` (`rtmp.c`) | `src/firmwareexe/rtmp.c` | `-O2` | 5 (`RTMPPacket_Reset`, `RTMP_GetDuration`, `RTMP_IsConnected`, `RTMP_Socket`, `RTMP_SetBufferMS`) | 48 B | **5 / 5 EXACT** |
-| **Library Subtotal** | **12 C TUs** | | **76 functions** | **5,566 B** | **75 EXACT + 1 RELOC (100.0%)** |
-| **Grand Total** | **17 TUs** | | **124 functions** | **6,098 B** | **123 EXACT + 1 RELOC (100.0%)** |
+| `zlib 1.2.11` (`crc32.c`) | `src/firmwareexe/crc32.c` | `-O3` | 1 (`crc32_combine_`) | 400 B | **1 / 1 EXACT** |
+| `libqrencode 4.0.2` (`mmask.c`) | `src/firmwareexe/mmask.c` | `-O2` | 4 (`MMask_mask0`..`MMask_mask3`) | 394 B | **4 / 4 EXACT** |
+| `minizip` (`ioapi.c`) | `src/firmwareexe/ioapi.c` | `-O0` | 4 (`call_zopen64`, `call_zseek64`, `call_ztell64`, `fill_zlib_filefunc64_32_def_from_filefunc32`) | 362 B | **4 / 4 EXACT** |
+| `libqrencode 4.0.2` (`qrencode.c` / `qrinput.c`) | `src/firmwareexe/qrencode.c` | `-O2` | 12 (`FrameFiller_next`, `QRcode_List_size`, `QRcode_APIVersion`, `QRcode_clearCache`, `QRinput_isSplittableMode`, `QRinput_getVersion`, `QRinput_getErrorCorrectionLevel`, `QRinput_estimateBitsMode*`, `QRinput_Struct_setParity`) | 328 B | **12 / 12 EXACT** |
+| `librtmp` (`rtmp.c`) | `src/firmwareexe/rtmp.c` | `-O2` | 9 (`GetDigestOffset2`, `RTMPPacket_Reset`, `RTMP_LibVersion`, `RTMP_EnableWrite`, `RTMP_GetDuration`, `RTMP_IsConnected`, `RTMP_Socket`, `RTMP_IsTimedout`, `RTMP_SetBufferMS`) | 136 B | **9 / 9 EXACT** |
+| `zlib 1.2.11` (`zutil.c`) | `src/firmwareexe/zutil.c` | `-O2` | 1 (`zlibCompileFlags`) | 4 B | **1 / 1 EXACT** |
+| **Library Subtotal** | **14 C/C++ TUs** | | **149 functions** | **8,842 B** | **148 EXACT + 1 RELOC (100.0%)** |
+| **Grand Total** | **23 TUs** | | **273 functions** | **10,706 B** | **271 EXACT + 2 RELOC (100.0%)** |
 
 Exact verification output (`REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains rebrew test --all --no-promote`):
 
 ```text
-Found 124 annotations (124 unique VAs); inventory: 0 functions (thunks: 0)
+Found 273 annotations (273 unique VAs); inventory: 0 functions (thunks: 0)
 
 Batch Summary
 
-  124 functions tested across 17 file(s)
+  273 functions tested across 23 file(s)
 
-  EXACT          123  ( 99.1%)  ███████████████████████████████████████░
-  RELOC            1  (  0.8%)  █░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+  EXACT          271  ( 99.2%)  ███████████████████████████████████████░
+  RELOC            2  (  0.7%)  █░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 
   No status changes.
 ```
@@ -180,7 +186,7 @@ Batch Summary
 
 Tested with `rebrew 6.147.0` and `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains`:
 
-- `rebrew test --all --no-promote` — **Pass** (`124 functions tested across 17 file(s)`, `EXACT 123 (99.1%)`, `RELOC 1 (0.8%)`, `No status changes.`).
+- `rebrew test --all --no-promote` — **Pass** (`273 functions tested across 23 file(s)`, `EXACT 271 (99.2%)`, `RELOC 2 (0.7%)`, `No status changes.`).
 - `rebrew binary fingerprints` — **Pass** (loads ELF, `arch=arm32`, 39 sections, hashes & entropy).
 - `rebrew binary asm show 0xb57dd --size 8` (`SerialObject::stopBuild`) and `0xb5509 --size 144` (`SerialObject::setChamberFanControl`) — **Pass** (clean Thumb-2 disassembly, odd Thumb entry VA handled properly).
 - **Observed Rebrew gaps:**
