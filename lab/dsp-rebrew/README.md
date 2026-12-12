@@ -22,6 +22,48 @@ SHA-256 `3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1`
 | **Dual-build determinism** | **Pass (12 / 12 checks)** | Clean reference-free rebuilds via Docker & `unshare` |
 | **Toolchain** | **Cadence Xtensa XCC 14.04 (`RI-2020.4`)** | `aw_axi_cfg0`, `-O3 -g3` (`reforge/xtensa-xcc`) |
 
+## Setup Instructions
+
+Follow these steps from the root of a fresh `ad5m-decomp` checkout:
+
+### 1. Install `rebrew` (`>= 6.147.0`) & Container Runtime
+Requires Docker (default) or Linux rootless `unshare` + overlayfs (`--backend unshare`, merged in `maci0/rebrew` PR #86):
+
+```bash
+pipx install "git+https://github.com/maci0/rebrew.git"
+rebrew --version   # expect >= 6.147.0
+```
+
+### 2. Load the Xtensa XCC 14.04 (`aw_axi_cfg0`) Toolchain Image
+Load the private release tarball (`xtensa-xcc-14.04-aw_axi_cfg0`) into Docker so `reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0` is available locally:
+
+```bash
+docker load -i xtensa-xcc-14.04-aw_axi_cfg0.tar.gz
+docker images reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0
+```
+
+### 3. Clone Upstream FreeRTOS DSP Source (Pinned Commit)
+```bash
+git clone https://github.com/pdscomp/oc-freertos-dsp-xt.git build/oc-freertos-dsp-xt
+git -C build/oc-freertos-dsp-xt checkout 91148809209fa0d5eb4591273fd08233cf9cc48f
+```
+
+### 4. Stage Stock Reference Inputs (Optional, Verification Only)
+Place your extracted `stock.elf` (`261,240 B`, SHA-256 `61ed4f19…`) and `dsp0.part` (`1,048,576 B`, SHA-256 `3ce7c4ff…`) outside git (for example under `build/stock-dsp-rebuild/`). They are never read during compilation or packing.
+
+### 5. Verify Toolchain & Run Full Byte-Identical Rebuild
+```bash
+# Check Rebrew overlay & doctor
+(cd lab/dsp-rebrew && REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains" rebrew toolchain status xtensa-xcc-14.04-aw_axi_cfg0 --json && REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains" rebrew doctor --json)
+
+# Dual clean rebuild (add --backend unshare for rootless unshare runner)
+python3 lab/dsp-rebrew/rebuild-dsp.py build/oc-freertos-dsp-xt build/dsp-full-a --reference /path/to/stock.elf --reference-part /path/to/dsp0.part
+python3 lab/dsp-rebrew/rebuild-dsp.py build/oc-freertos-dsp-xt build/dsp-full-b
+python3 lab/dsp-rebrew/check-dsp-rebuild.py build/dsp-full-a build/dsp-full-b /path/to/stock.elf --reference-part /path/to/dsp0.part
+```
+
+---
+
 The compiler profile uses the supplied Docker image
 `reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0` (release image ID
 `sha256:3764bd12e1d4d26147146decdc18ef744486e3550b13e9bb9bc006e953faa0d9`,

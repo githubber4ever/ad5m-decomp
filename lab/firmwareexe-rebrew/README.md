@@ -18,25 +18,50 @@ Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and forensic toolcha
 | **Toolchain & ABI fingerprint** | **100% verified end-to-end** | Linaro GCC 4.9.4 (`4.9-2017.01`), `eglibc 2.19`, Qt 4.8.6 `qmake`, pure soft-float Thumb-2 (`0` VFP insns / 1,314,663) |
 | **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --all --no-promote`: `124 functions tested across 17 file(s)`, `EXACT 123 (99.1%)`, `RELOC 1 (0.8%)`, `No status changes.` |
 
-## Quick Start
+## Setup Instructions
+
+Follow these steps from the root of a fresh `ad5m-decomp` checkout:
+
+### 1. Install `rebrew` (`>= 6.147.0`)
+```bash
+# Requires Python 3.11+ (with pipx or uv/venv)
+pipx install "git+https://github.com/maci0/rebrew.git"
+rebrew --version   # expect >= 6.147.0
+```
+
+### 2. Download & Unpack Linaro GCC 4.9.4 (`4.9-2017.01`)
+Stock `firmwareExe` was compiled with `gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi` (untracked under `build/toolchains/` — never commit toolchains):
 
 ```bash
-# 1. Extract firmwareExe from a stock Adventurer5MPro-5.2.0.tgz OTA archive
-./lab/firmwareexe-rebrew/extract-firmwareexe.py /path/to/Adventurer5MPro-5.2.0.tgz
-
-# 2. Unpack Linaro GCC 4.9-2017.01 (MD5 7d409a976ac5bb68fe52b9c1dc503734) into build/toolchains/
-#    (untracked; never commit toolchains). Note: releases.linaro.org redirects old URLs,
-#    so use an Armbian toolchain mirror if needed:
 mkdir -p build/toolchains
+# Note: releases.linaro.org redirects legacy 4.9 URLs; use an Armbian mirror:
 curl -fSL -o build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz \
   https://mirror.twds.com.tw/armbian-dl/_toolchain/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz
+
+# Verify MD5 checksum (expected: 7d409a976ac5bb68fe52b9c1dc503734)
+echo "7d409a976ac5bb68fe52b9c1dc503734  build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz" | md5sum -c -
 tar -xf build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz -C build/toolchains/
 
-# 3. Run rebrew from lab/firmwareexe-rebrew/ with the local toolchain overlay
+# Point toolchains/linaro-arm-4.9.4.toml host_path at your checkout (absolute path required by rebrew 6.147.0):
+TOOLCHAIN_BIN="$PWD/build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin"
+sed -i "s|^host_path = .*|host_path = \"$TOOLCHAIN_BIN\"|" lab/firmwareexe-rebrew/toolchains/linaro-arm-4.9.4.toml
+```
+
+### 3. Extract Stock `firmwareExe` (5.2.0 Pro)
+Supply your own `Adventurer5MPro-5.2.0.tgz` OTA archive (never committed to git). The extractor stages `build/firmwareexe-rebrew/firmwareExe` and verifies its SHA-256 (`7cb00b58…`):
+
+```bash
+./lab/firmwareexe-rebrew/extract-firmwareexe.py /path/to/Adventurer5MPro-5.2.0.tgz
+```
+
+### 4. Verify Setup & Run Rebrew
+```bash
 cd lab/firmwareexe-rebrew
-export REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains
-rebrew test --all --no-promote
+export REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"
+
+rebrew toolchain status linaro-arm-4.9.4-g++ --json
 rebrew binary fingerprints
+rebrew test --all --no-promote
 rebrew binary asm show 0xb57dd --size 8   # SerialObject::stopBuild()
 ```
 

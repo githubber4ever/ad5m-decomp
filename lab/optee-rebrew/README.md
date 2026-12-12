@@ -29,33 +29,54 @@ verification always tests the tracked upstream sources without duplicating code.
 | **Dual-build determinism** | **Pass (`0` warnings under `WARNS=3`)** | Reference-free dual clean builds `cmp -s` exit 0 |
 | **Toolchain** | **Linaro GCC 5.3.1 (`2016.05`)** | `arm-linux-gnueabi`, Thumb-2 carrier / ARM standby |
 
-## Prerequisites
+## Setup Instructions
 
-1. **Pinned toolchain:** Linaro GCC 5.3.1 (`2016.05`) `arm-linux-gnueabi-gcc`
-   installed under
-   `vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/`.
-   The overlay profile in `toolchains/linaro-arm-5.3.1.toml` points to this
-   toolchain; `base_cflags = "-fdebug-prefix-map=.=."` in `rebrew-project.toml`
-   keeps Rebrew's path-remapping compatible with GCC 5.3.1 (which predates
-   `-ffile-prefix-map` / `-fmacro-prefix-map`).
-2. **Rebrew `>= 6.147.0`:** Required for `arch = "arm32-thumb"`, POSIX rooted
-   `-I`, and `-isystem`/`-include` path rewriting.
-3. **OP-TEE carrier headers:** Built under `build/optee-carrier/stage4-a/`
-   (provides upstream `optee_os` 3.7.0 headers and generated
-   `build/include/generated/conf.h`; see [Full carrier build](#full-carrier-build)).
-4. **User-supplied `optee.bin`:** Never committed to this repository.
+Follow these steps from the root of a fresh `ad5m-decomp` checkout:
 
-## 1. Wrap stock `optee.bin`
+### 1. Install `rebrew` (`>= 6.147.0`) & Build Prerequisites
+Requires `arch = "arm32-thumb"`, POSIX rooted `-I`, and `-isystem`/`-include` path rewriting (merged in `maci0/rebrew` PR #99):
 
-Wrap your local `optee.bin` into an untracked ELF32 ARM executable at
-`../../build/optee-rebrew/stock-optee.elf` (`.text` @ `0x41b00000`):
+```bash
+pipx install "git+https://github.com/maci0/rebrew.git"
+rebrew --version   # expect >= 6.147.0
 
-```sh
+# Host tools needed for OP-TEE carrier build & wrapping
+sudo apt-get install -y python3-pyelftools python3-cryptography make git curl tar
+```
+
+### 2. Download & Unpack Linaro GCC 5.3.1 (`2016.05`)
+```bash
+mkdir -p build/toolchains
+curl -fSL -o build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz \
+  https://releases.linaro.org/components/toolchain/binaries/5.3-2016.05/arm-linux-gnueabi/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz
+tar -xf build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz -C build/toolchains/
+
+# Point toolchains/linaro-arm-5.3.1.toml host_path at your checkout:
+TOOLCHAIN_BIN="$PWD/build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin"
+sed -i "s|^host_path = .*|host_path = \"$TOOLCHAIN_BIN\"|" lab/optee-rebrew/toolchains/linaro-arm-5.3.1.toml
+```
+
+### 3. Download Upstream `optee_os` 3.7.0 & Generate Carrier Headers
+Rebrew compiles vendor TUs against the generated OP-TEE 3.7.0 headers (`build/optee-carrier/stage4-a/build/include/generated/conf.h`):
+
+```bash
+mkdir -p build/optee-carrier
+curl -fSL -o build/optee-carrier/optee_os-3.7.0.tar.gz \
+  https://github.com/OP-TEE/optee_os/archive/refs/tags/3.7.0.tar.gz
+
+CROSS_COMPILE="$PWD/build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-" \
+  ./tools/build/build-stock-optee.sh build/optee-carrier/optee_os-3.7.0.tar.gz build/optee-carrier/stage4-a
+```
+
+### 4. Wrap Stock `optee.bin`
+Supply your own extracted `optee.bin` (`300,248 B`, SHA-256 `7ccd7a54…`, never committed). Wrap it into an untracked ELF32 ARM executable at `build/optee-rebrew/stock-optee.elf` (`.text` @ `0x41b00000`):
+
+```bash
 cd lab/optee-rebrew
 python3 wrap-stock-optee.py /path/to/optee.bin
 ```
 
-## 2. Inspect and verify with Rebrew
+### 5. Inspect and Verify with Rebrew
 
 From `lab/optee-rebrew/`:
 
