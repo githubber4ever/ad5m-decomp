@@ -20,10 +20,11 @@ verification always tests the tracked upstream sources without duplicating code.
 
 | Metric | Value | Notes |
 |---|---|---|
-| **Whole-binary size (`optee.bin`)** | **300,248 / 300,248 B (0-B delta)** | Exact size match (Wave 6; Wave 7 in progress for 0-diff SHA) |
-| **SRAM standby (`standby.bin` & wrapper)** | **8,400 / 8,400 B (100.00%)** | `0` differing bytes (`4b3d43d3…`, `0x4000..0x7fff` 0 diffs) |
-| **`.ARM.exidx` functions size-matched** | **1,226 / 1,229 (99.76%)** | First 339 funcs `va_delta=0`; last 888 at `-4` B (`sunxi_keybox_store` 692/696 B) |
-| **Header & `.bss` / `.data` parity** | **3 header diffs / 0 `.bss` / 0 non-ptr `.data`** | Exact `.bss` end `0x41b54efc`; only 58 ptr bytes in `.data` from `-4` VA shift |
+| **Whole-binary byte match (`optee.bin`)** | **289,767 / 300,248 B (96.51%)** | Exact 300,248 B (0-B delta), **10,481** differing bytes (down from 166,266) |
+| **100% byte-identical sections** | **5 / 7 sections (0 diffs)** | `header` (16,384 B), `standby` (16,384 B), `.ARM.exidx` (9,832 B), `.ARM.extab` (2,216 B), `.data` (1,240 B) |
+| **`.ARM.exidx` functions matched** | **1,229 / 1,229 (100.00%)** | Both size-matched AND exact-VA matched (`0` differing bytes / 9,832 B) |
+| **`.text` byte match** | **177,852 / 180,224 B (98.68%)** | 2,372 differing bytes |
+| **`.rodata` byte match** | **65,859 / 73,968 B (89.04%)** | `ldelf` (20,480 B) & `ta_pub_key..libutils` (16,030 B) are **0 diffs** |
 | **Rebrew cataloged vendor functions** | **54 functions (7,268 B, 10 TUs)** | `rebrew test --all --no-promote`: **54 / 54 clean** |
 | **Dual-build determinism** | **Pass (`0` warnings under `WARNS=3`)** | Reference-free dual clean builds `cmp -s` exit 0 |
 | **Toolchain** | **Linaro GCC 5.3.1 (`2016.05`)** | `arm-linux-gnueabi`, Thumb-2 carrier / ARM standby |

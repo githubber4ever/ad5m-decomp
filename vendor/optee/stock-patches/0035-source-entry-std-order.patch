@@ -1,0 +1,250 @@
+--- a/core/arch/arm/tee/entry_std.c
++++ b/core/arch/arm/tee/entry_std.c
+@@ -31,6 +31,9 @@
+ static struct tee_ta_session_head tee_open_sessions =
+ TAILQ_HEAD_INITIALIZER(tee_open_sessions);
+ 
++static unsigned int session_pnum;
++
++
+ #ifdef CFG_CORE_RESERVED_SHM
+ static struct mobj *shm_mobj;
+ #endif
+@@ -38,8 +41,76 @@
+ static struct mobj **sdp_mem_mobjs;
+ #endif
+ 
+-static unsigned int session_pnum;
+ 
++static void copy_out_param(struct tee_ta_param *ta_param, uint32_t num_params,
++			   struct optee_msg_param *params, uint64_t *saved_attr)
++{
++	size_t n;
++
++	for (n = 0; n < num_params; n++) {
++		switch (TEE_PARAM_TYPE_GET(ta_param->types, n)) {
++		case TEE_PARAM_TYPE_MEMREF_OUTPUT:
++		case TEE_PARAM_TYPE_MEMREF_INOUT:
++			switch (saved_attr[n] & OPTEE_MSG_ATTR_TYPE_MASK) {
++			case OPTEE_MSG_ATTR_TYPE_TMEM_OUTPUT:
++			case OPTEE_MSG_ATTR_TYPE_TMEM_INOUT:
++				params[n].u.tmem.size = ta_param->u[n].mem.size;
++				break;
++			case OPTEE_MSG_ATTR_TYPE_RMEM_OUTPUT:
++			case OPTEE_MSG_ATTR_TYPE_RMEM_INOUT:
++				params[n].u.rmem.size = ta_param->u[n].mem.size;
++				break;
++			default:
++				break;
++			}
++			break;
++		case TEE_PARAM_TYPE_VALUE_OUTPUT:
++		case TEE_PARAM_TYPE_VALUE_INOUT:
++			params[n].u.value.a = ta_param->u[n].val.a;
++			params[n].u.value.b = ta_param->u[n].val.b;
++			break;
++		default:
++			break;
++		}
++	}
++}
++
++/*
++ * Extracts mandatory parameter for open session.
++ *
++ * Returns
++ * false : mandatory parameter wasn't found or malformatted
++ * true  : paramater found and OK
++ */
++
++static void cleanup_shm_refs(const uint64_t *saved_attr,
++			     struct tee_ta_param *param, uint32_t num_params)
++{
++	size_t n;
++
++	for (n = 0; n < num_params; n++) {
++		switch (saved_attr[n]) {
++		case OPTEE_MSG_ATTR_TYPE_TMEM_INPUT:
++		case OPTEE_MSG_ATTR_TYPE_TMEM_OUTPUT:
++		case OPTEE_MSG_ATTR_TYPE_TMEM_INOUT:
++			if (saved_attr[n] & OPTEE_MSG_ATTR_NONCONTIG)
++				mobj_free(param->u[n].mem.mobj);
++			break;
++#ifdef CFG_CORE_DYN_SHM
++		case OPTEE_MSG_ATTR_TYPE_RMEM_INPUT:
++		case OPTEE_MSG_ATTR_TYPE_RMEM_OUTPUT:
++		case OPTEE_MSG_ATTR_TYPE_RMEM_INOUT:
++			mobj_reg_shm_put(param->u[n].mem.mobj);
++			break;
++#endif
++		default:
++			break;
++		}
++	}
++}
++
++
++#line 44
+ static bool __maybe_unused param_mem_from_mobj(struct param_mem *mem,
+ 					       struct mobj *mobj,
+ 					       const paddr_t pa,
+@@ -197,72 +268,37 @@
+ 	return TEE_SUCCESS;
+ }
+ 
+-static void cleanup_shm_refs(const uint64_t *saved_attr,
+-			     struct tee_ta_param *param, uint32_t num_params)
++
++#line 520
++static TEE_Result default_mobj_init(void)
+ {
+-	size_t n;
++#ifdef CFG_CORE_RESERVED_SHM
++	shm_mobj = mobj_phys_alloc(default_nsec_shm_paddr,
++				   default_nsec_shm_size, SHM_CACHE_ATTRS,
++				   CORE_MEM_NSEC_SHM);
++	if (!shm_mobj)
++		panic("Failed to register shared memory");
++#endif
+ 
+-	for (n = 0; n < num_params; n++) {
+-		switch (saved_attr[n]) {
+-		case OPTEE_MSG_ATTR_TYPE_TMEM_INPUT:
+-		case OPTEE_MSG_ATTR_TYPE_TMEM_OUTPUT:
+-		case OPTEE_MSG_ATTR_TYPE_TMEM_INOUT:
+-			if (saved_attr[n] & OPTEE_MSG_ATTR_NONCONTIG)
+-				mobj_free(param->u[n].mem.mobj);
+-			break;
+-#ifdef CFG_CORE_DYN_SHM
+-		case OPTEE_MSG_ATTR_TYPE_RMEM_INPUT:
+-		case OPTEE_MSG_ATTR_TYPE_RMEM_OUTPUT:
+-		case OPTEE_MSG_ATTR_TYPE_RMEM_INOUT:
+-			mobj_reg_shm_put(param->u[n].mem.mobj);
+-			break;
++#ifdef CFG_SECURE_DATA_PATH
++	sdp_mem_mobjs = core_sdp_mem_create_mobjs();
++	if (!sdp_mem_mobjs)
++		panic("Failed to register SDP memory");
+ #endif
+-		default:
+-			break;
+-		}
+-	}
++
++	return TEE_SUCCESS;
+ }
+ 
+-static void copy_out_param(struct tee_ta_param *ta_param, uint32_t num_params,
+-			   struct optee_msg_param *params, uint64_t *saved_attr)
+-{
+-	size_t n;
++driver_init_late(default_mobj_init);
+ 
+-	for (n = 0; n < num_params; n++) {
+-		switch (TEE_PARAM_TYPE_GET(ta_param->types, n)) {
+-		case TEE_PARAM_TYPE_MEMREF_OUTPUT:
+-		case TEE_PARAM_TYPE_MEMREF_INOUT:
+-			switch (saved_attr[n] & OPTEE_MSG_ATTR_TYPE_MASK) {
+-			case OPTEE_MSG_ATTR_TYPE_TMEM_OUTPUT:
+-			case OPTEE_MSG_ATTR_TYPE_TMEM_INOUT:
+-				params[n].u.tmem.size = ta_param->u[n].mem.size;
+-				break;
+-			case OPTEE_MSG_ATTR_TYPE_RMEM_OUTPUT:
+-			case OPTEE_MSG_ATTR_TYPE_RMEM_INOUT:
+-				params[n].u.rmem.size = ta_param->u[n].mem.size;
+-				break;
+-			default:
+-				break;
+-			}
+-			break;
+-		case TEE_PARAM_TYPE_VALUE_OUTPUT:
+-		case TEE_PARAM_TYPE_VALUE_INOUT:
+-			params[n].u.value.a = ta_param->u[n].val.a;
+-			params[n].u.value.b = ta_param->u[n].val.b;
+-			break;
+-		default:
+-			break;
+-		}
+-	}
++void nsec_sessions_list_head(struct tee_ta_session_head **open_sessions)
++{
++	*open_sessions = &tee_open_sessions;
+ }
+ 
+-/*
+- * Extracts mandatory parameter for open session.
+- *
+- * Returns
+- * false : mandatory parameter wasn't found or malformatted
+- * true  : paramater found and OK
+- */
++/* Note: this function is weak to let platforms add special handling */
++
++#line 267
+ static TEE_Result get_open_session_meta(size_t num_params,
+ 					struct optee_msg_param *params,
+ 					size_t *num_meta, TEE_UUID *uuid,
+@@ -466,21 +502,7 @@
+ }
+ #endif /*CFG_CORE_DYN_SHM*/
+ 
+-void nsec_sessions_list_head(struct tee_ta_session_head **open_sessions)
+-{
+-	*open_sessions = &tee_open_sessions;
+-}
+-
+-/* Note: this function is weak to let platforms add special handling */
+-uint32_t __weak tee_entry_std(struct optee_msg_arg *arg, uint32_t num_params)
+-{
+-	return __tee_entry_std(arg, num_params);
+-}
+-
+-/*
+- * If tee_entry_std() is overridden, it's still supposed to call this
+- * function.
+- */
++#line 485
+ uint32_t __tee_entry_std(struct optee_msg_arg *arg, uint32_t num_params)
+ {
+ 	uint32_t rv = OPTEE_SMC_RETURN_OK;
+@@ -516,23 +538,13 @@
+ 	return rv;
+ }
+ 
+-static TEE_Result default_mobj_init(void)
+-{
+-#ifdef CFG_CORE_RESERVED_SHM
+-	shm_mobj = mobj_phys_alloc(default_nsec_shm_paddr,
+-				   default_nsec_shm_size, SHM_CACHE_ATTRS,
+-				   CORE_MEM_NSEC_SHM);
+-	if (!shm_mobj)
+-		panic("Failed to register shared memory");
+-#endif
+ 
+-#ifdef CFG_SECURE_DATA_PATH
+-	sdp_mem_mobjs = core_sdp_mem_create_mobjs();
+-	if (!sdp_mem_mobjs)
+-		panic("Failed to register SDP memory");
+-#endif
+-
+-	return TEE_SUCCESS;
++uint32_t __weak tee_entry_std(struct optee_msg_arg *arg, uint32_t num_params)
++{
++	return __tee_entry_std(arg, num_params);
+ }
+ 
+-driver_init_late(default_mobj_init);
++/*
++ * If tee_entry_std() is overridden, it's still supposed to call this
++ * function.
++ */
+--- a/core/arch/arm/tee/sub.mk
++++ b/core/arch/arm/tee/sub.mk
+@@ -7,6 +7,7 @@
+ srcs-y += svc_dummy.c
+ endif
+ srcs-y += entry_std.c
++cflags-entry_std.c-y += -fno-toplevel-reorder
+ srcs-y += entry_fast.c
+ cppflags-entry_fast.c-y += -DTEE_IMPL_GIT_SHA1=$(TEE_IMPL_GIT_SHA1)
+ srcs-y += init.c

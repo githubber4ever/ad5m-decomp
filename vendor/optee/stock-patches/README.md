@@ -570,3 +570,74 @@ With patches `0001`–`0034` applied under `OPTEE_STOCK_METADATA=1`:
      all exhibit an exact `+17` `DECL_UID` offset in stock (verified to reduce
      `ldelf` diffs from `2,635` to `0` across all of `main.c`/`sys.c`/`ta_elf.c`).
 
+## Wave 7 `.rodata` Closure (`0036`–`0037`)
+
+Two pure-source patches (`0036-source-rodata-uid-and-drift.patch` pre-copy and
+`0037-source-rodata-drivers-post-copy.patch` post-copy; zero raw opcodes, zero
+reference reads during build, 0 warnings under `WARNS=3`):
+
+1. **`lib/libutee/include/utee_syscalls.h` (`+17` `DECL_UID`) + `ldelf/ta_elf_rel.c` (`+1` `DECL_UID`)**:
+   - The `+17` `DECL_UID` offset in `ldelf` originates from the 4 missing Allwinner
+     custom syscall prototypes in `utee_syscalls.h` (`utee_sunxi_smc_ops` with 4
+     arguments, `utee_sunxi_keybox_read`, `utee_sunxi_efuse_read`,
+     `utee_sunxi_efuse_write`: `5 + 4 + 4 + 4 = +17` `DECL_UID`s), rather than
+     `tee_api_types.h` (which must remain `+0` for `mutex.o`, `wait_queue.o`,
+     `pseudo_ta.o`, `fs_htree.o`, `fs_dirfile.o`, and `libtomcrypt`).
+   - Adding the copy-pasted `size_t st_shndx __unused` parameter to
+     `__sunxi_resolve_weak_sym` in `ldelf/ta_elf_rel.c` (`+1` `DECL_UID`, same
+     line to preserve `__LINE__`) brings the entire embedded `ldelf` binary
+     (`0x34000..0x39000`, 20,480 B) to **0 differing bytes (100.00% exact)**.
+2. **Core header `DECL_UID` alignment**:
+   - `core/arch/arm/include/mm/core_mmu.h`: removed the 2 spurious
+     `smc_get_drm_addr`/`smc_get_drm_size` prototypes added in `0025` (leaving
+     the 3 authentic `core_mmu_*` DRM functions = `+9` `DECL_UID`s), snapping
+     `tee_mm.o`, `tee_ree_fs.o`, `tadb.o`, `socket.o`, `invoke.o`, `init.o`,
+     `pseudo_ta.o`, `pgt_cache.o`, `fobj.o`, `file.o`, `sunxi_can.o` to **0 diffs**.
+   - `core/include/tee/tee_svc.h` (`typedef struct sunxi_efuse_key_info` + 4-arg
+     `syscall_sunxi_smc_ops`, `+9` `DECL_UID`s) and `core/include/mm/tee_mmu.h`
+     (`tee_shm_phys_to_virt` + `tee_mmu_map_drm`, `+6` `DECL_UID`s), snapping
+     `user_ta.o`, `abort.o`, `mobj.o`, `mobj_dyn_shm.o`, `svc_cache.o`,
+     `arch_svc.o`, `tee_ta_manager.o`, `tee_svc.o`, and `tee_svc_cryp.o` to **0 diffs**.
+3. **Exact `-15 B` `.rodata` drift closure (`hdr 0x0104 = 0x00041f42`)**:
+   - `generic_boot.c`: trailing `\n` in `"Primary CPU switching to normal world boot\n"` (`+1 B`).
+   - `tee_mmu.c`: `"Failed to register secure ta ram"` in `tee_mmu.o` (merged with `mobj.o`, `+33/-33 B`).
+   - `main.c` -> `sunxi_ce.c`: moved `register_phys_mem_pgdir(MEM_AREA_IO_SEC, (0x03040000 + 0x800), 0x400)` to `sunxi_ce.c` (`-53/+53 B`, preserving `phys_mem_map[21]`).
+   - `sunxi_smc_drm.c`: GC'd stub emitting `"%s not implement\n"` (`+18 B`).
+   - `hash_install_asm.S`: `.section .rodata.str1.1,"aMS",%progbits,1` for string literals so `ld` tail-merges `sunxi_dump.o`'s `"%s\n"` into `"install hash %s\n"` (`-4 B`).
+   - Net drift: `+1 + 18 - 4 = +15 B`, bringing `hdr 0x0104` to exact `0x00041f42`
+     (0 diffs) and `ta_pub_key..libutils` (`0x41f42..0x45de0`, 16,030 B) to
+     **0 differing bytes (100.00% exact)**.
+
+## Wave 7 `.text` & `.ARM.exidx` Closure (`0035`, `sunxi_keybox.c`, `sunxi_utils.c`)
+
+Pure-source `.text`/`.ARM.exidx`/`.ARM.extab`/`.data` closure (zero raw opcodes,
+zero reference reads during build, 0 warnings under `WARNS=3`):
+
+1. **`0035-source-entry-std-order.patch` (`core/arch/arm/tee/{entry_std.c,sub.mk}`)**:
+   - Fixes the `entry_std.o` indices 234–235 `copy_in_params` (440 B) /
+     `default_mobj_init` (80 B) order swap via `-fno-toplevel-reorder` with
+     stock function and `.bss` (`session_pnum`, `shm_mobj`) order, plus exact
+     stock `+1` `__LINE__` alignment (`52`, `461`, `513`, `527`).
+   - All 7 functions in `entry_std.o` are instruction-identical to stock
+     (`copy_in_params` 4 byte diffs / `default_mobj_init` 5 byte diffs, purely
+     `.rodata` string pointers).
+2. **`vendor/optee/vendor-ce-sid/sunxi_keybox.c` (`sunxi_keybox_store`)**:
+   - Closes the final 4-byte `.text` shift (`692 -> 696 B`, restoring `r7 = in`,
+     `r6 = lower_name`, `r8 = keybox_table`) via `__builtin_expect(..., 1)` on
+     the DRM key-name comparison chain (`487 -> 406` byte diffs).
+   - Snaps all 888 trailing function VAs to `va_delta == 0`.
+3. **`vendor/optee/vendor-ta-core/sunxi_utils.c` (`secure_object_down`)**:
+   - Changes `TEE_Result res = TEE_SUCCESS;` to `int res;`, matching the stock
+     `{r4-sl, lr}` prologue/unwind table and reducing `secure_object_down` from
+     `174` byte diffs (`103` hwdiffs) to **`36` byte diffs (`27` hwdiffs)**.
+4. **Combined Wave 7 (`0035` + `0036` + `0037`) verified metrics (`OPTEE_STOCK_METADATA=1`, 300,248 B)**:
+   - **Header `0x00000..0x04000` (16,384 B)**: **0 diffs (100.00% exact)**
+   - **Standby `0x04000..0x08000` (16,384 B)**: **0 diffs (100.00% exact)**
+   - **`.ARM.exidx` `0x460f0..0x48758` (9,832 B, 1,229 entries)**: **0 diffs (1,229/1,229 size-matched & exact-VA matched, 100.00% exact)**
+   - **`.ARM.extab` `0x48758..0x49000` (2,216 B)**: **0 diffs (100.00% exact)**
+   - **`.data` `0x49000..0x494d8` (1,240 B)**: **0 diffs (100.00% exact)**
+   - **`.text` `0x08000..0x34000` (180,224 B)**: **2,372 diffs (98.68% exact)**
+   - **Total `optee.bin` (300,248 B)**: **10,481 differing bytes (96.51% exact)**,
+     down from `166,266` in Wave 6 (`-155,785` B).
+
+

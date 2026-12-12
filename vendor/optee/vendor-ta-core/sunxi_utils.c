@@ -57,7 +57,7 @@ TEE_Result sunxi_rpmb_key_burn(uint8_t *key __unused)
 #line 67
 static TEE_Result secure_object_down(TEE_Param params[TEE_NUM_PARAMS])
 {
-	TEE_Result res = TEE_SUCCESS;
+	int res;
 	sunxi_secure_storage_t obj;
 	struct tee_hw_unique_key hwkey;
 	paddr_t pa;

@@ -139,7 +139,8 @@ int sunxi_keybox_store(struct sunxi_keybox_input *in)
 	if (!tmp_buf)
 		return -1;
 
-	if (strcmp(lower_name, "widevine") == 0 ||
+	if (__builtin_expect(
+	    strcmp(lower_name, "widevine") == 0 ||
 	    strcmp(lower_name, "ec_key") == 0 ||
 	    strcmp(lower_name, "rsa_key") == 0 ||
 	    strcmp(lower_name, "ec_cert1") == 0 ||
@@ -147,7 +148,7 @@ int sunxi_keybox_store(struct sunxi_keybox_input *in)
 	    strcmp(lower_name, "ec_cert3") == 0 ||
 	    strcmp(lower_name, "rsa_cert1") == 0 ||
 	    strcmp(lower_name, "rsa_cert2") == 0 ||
-	    strcmp(lower_name, "rsa_cert3") == 0) {
+	    strcmp(lower_name, "rsa_cert3") == 0, 1)) {
 		memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);
 		trace_printf(NULL, 0, TRACE_INFO, true,
 			     "Do secure storage decrypted !!\n");

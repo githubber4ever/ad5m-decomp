@@ -1,0 +1,34 @@
+--- a/core/drivers/sunxi_ce.c
++++ b/core/drivers/sunxi_ce.c
+@@ -2,6 +2,7 @@
+ #include <io.h>
+ #include <kernel/cache_helpers.h>
+ #include <mm/core_memprot.h>
++#include <mm/core_mmu.h>
+ #include <stdint.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -53,6 +54,8 @@
+ int sunxi_aes_decrypt_with_hardware_rssk(int len);
+ int sunxi_aes_decrypt_with_hardware_cbc(uint32_t dst_pa, uint32_t src_pa,
+ 					int len, const void *key);
++register_phys_mem_pgdir(MEM_AREA_IO_SEC, (0x03040000 + 0x800), 0x400);
++
+ int sunxi_aes_algorithm_with_hardware(uint32_t dst_pa, uint32_t src_pa, int len,
+ 				      uint32_t arg_pa);
+ 
+--- a/core/drivers/sunxi_smc_drm.c
++++ b/core/drivers/sunxi_smc_drm.c
+@@ -16,6 +16,12 @@
+ 				      uint32_t arg_pa);
+ 
+ void sunxi_keybox_smc_handler(struct thread_smc_args *args);
++void sunxi_smc_not_implement(void);
++void sunxi_smc_not_implement(void)
++{
++	EMSG("%s not implement\n", __func__);
++}
++
+ void *tee_shm_phys_to_virt(paddr_t pa);
+ 
+ void sunxi_keybox_smc_handler(struct thread_smc_args *args)

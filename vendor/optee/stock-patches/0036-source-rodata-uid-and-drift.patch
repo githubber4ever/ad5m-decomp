@@ -1,0 +1,196 @@
+--- a/lib/libutee/include/utee_syscalls.h
++++ b/lib/libutee/include/utee_syscalls.h
+@@ -278,4 +278,13 @@
+ 
+ TEE_Result utee_gprof_send(void *buf, size_t size, uint32_t *id);
+ 
++
++TEE_Result utee_sunxi_smc_ops(unsigned long cmd, unsigned long a1,
++			      unsigned long a2, unsigned long a3);
++TEE_Result utee_sunxi_keybox_read(const char *name, void *dst, uint32_t len);
++TEE_Result utee_sunxi_efuse_read(const char *name, uint8_t *rd_len,
++				 uint8_t *rd_buf);
++TEE_Result utee_sunxi_efuse_write(const char *name, uint32_t len,
++				  const void *data);
++
+ #endif /* UTEE_SYSCALLS_H */
+--- a/ldelf/ta_elf_rel.c
++++ b/ldelf/ta_elf_rel.c
+@@ -32,7 +32,7 @@
+ }
+ 
+ static bool __sunxi_resolve_weak_sym(struct ta_elf *elf, unsigned int bind,
+-				     size_t st_name, size_t st_value,
++				     size_t st_shndx __unused, size_t st_name, size_t st_value,
+ 				     const char *name, vaddr_t *val)
+ {
+ 	if (bind != STB_WEAK)
+@@ -71,7 +71,7 @@
+ 			assert(n < nchains);
+ 			if (__sunxi_resolve_weak_sym(elf,
+ 				ELF32_ST_BIND(sym[n].st_info),
+-				sym[n].st_name,
++				sym[n].st_shndx, sym[n].st_name,
+ 				sym[n].st_value, name, val))
+ 				return TEE_SUCCESS;
+ 		}
+@@ -82,7 +82,7 @@
+ 			assert(n < nchains);
+ 			if (__sunxi_resolve_weak_sym(elf,
+ 				ELF64_ST_BIND(sym[n].st_info),
+-				sym[n].st_name,
++				sym[n].st_shndx, sym[n].st_name,
+ 				sym[n].st_value, name, val))
+ 				return TEE_SUCCESS;
+ 		}
+--- a/core/arch/arm/include/mm/core_mmu.h
++++ b/core/arch/arm/include/mm/core_mmu.h
+@@ -386,9 +386,6 @@
+  */
+ void core_mmu_set_user_map(struct core_mmu_user_map *map);
+ 
+-#define SUNXI_SMC_DRM_DECLARED 1
+-uint32_t smc_get_drm_addr(void);
+-uint32_t smc_get_drm_size(void);
+ bool core_mmu_is_drm_va(vaddr_t va);
+ paddr_t core_mmu_drm_va_to_pa(vaddr_t va);
+ void core_mmu_map_drm_user(struct core_mmu_user_map *map,
+--- a/core/include/mm/tee_mmu.h
++++ b/core/include/mm/tee_mmu.h
+@@ -135,4 +135,7 @@
+ 
+ TEE_Result tee_mmu_register_shm(paddr_t pa, size_t len, uint32_t attr);
+ 
++void *tee_shm_phys_to_virt(paddr_t pa);
++TEE_Result tee_mmu_map_drm(struct user_ta_ctx *utc, paddr_t pa, size_t size);
++
+ #endif
+--- a/core/include/tee/tee_svc.h
++++ b/core/include/tee/tee_svc.h
+@@ -106,7 +106,15 @@
+ 
+ TEE_Result syscall_get_time(unsigned long cat, TEE_Time *time);
+ TEE_Result syscall_set_ta_time(const TEE_Time *time);
+-TEE_Result syscall_sunxi_smc_ops(uint32_t cmd);
++typedef struct sunxi_efuse_key_info {
++	char name[64];
++	uint32_t len;
++	uint32_t reserved;
++	uint8_t *key_data;
++} sunxi_efuse_key_info_t;
++
++TEE_Result syscall_sunxi_smc_ops(uint32_t cmd, uint32_t a1,
++				 uint32_t a2, uint32_t a3);
+ TEE_Result syscall_sunxi_keybox_read(const char *name, void *dst,
+ 				     uint32_t len);
+ TEE_Result syscall_sunxi_efuse_read(const char *name, uint8_t *rd_len,
+--- a/core/arch/arm/kernel/generic_boot.c
++++ b/core/arch/arm/kernel/generic_boot.c
+@@ -1122,7 +1122,7 @@
+ 	IMSG("Initializing virtualization support");
+ 	core_mmu_init_virtualization();
+ #endif
+-	DMSG("Primary CPU switching to normal world boot");
++	DMSG("Primary CPU switching to normal world boot\n");
+ }
+ 
+ /* What this function is using is needed each time another CPU is started */
+--- a/core/arch/arm/mm/core_mmu.c
++++ b/core/arch/arm/mm/core_mmu.c
+@@ -5,6 +5,8 @@
+  */
+ 
+ #include <arm.h>
++uint32_t smc_get_drm_addr(void);
++uint32_t smc_get_drm_size(void);
+ #include <assert.h>
+ #include <bitstring.h>
+ #include <kernel/cache_helpers.h>
+--- a/core/arch/arm/mm/tee_mmu.c
++++ b/core/arch/arm/mm/tee_mmu.c
+@@ -5,6 +5,8 @@
+  */
+ 
+ #include <arm.h>
++uint32_t smc_get_drm_addr(void);
++uint32_t smc_get_drm_size(void);
+ #include <assert.h>
+ #include <kernel/panic.h>
+ #include <kernel/spinlock.h>
+@@ -1047,6 +1049,12 @@
+ 		    TEE_MM_POOL_NO_FLAGS);
+ }
+ 
++void __noreturn teecore_register_ta_ram_unused(void);
++void __noreturn teecore_register_ta_ram_unused(void)
++{
++	panic("Failed to register secure ta ram");
++}
++
+ #ifdef CFG_CORE_RESERVED_SHM
+ void teecore_init_pub_ram(void)
+ {
+--- a/core/arch/arm/plat-sun8iw20p1/main.c
++++ b/core/arch/arm/plat-sun8iw20p1/main.c
+@@ -19,7 +19,6 @@
+ #include <trace.h>
+ /* Original 16-byte physical-map records, including UART/SRAM non-secure IO. */
+ #define SRAM_BASE SUNXI_SRAM_BASE
+-register_phys_mem_pgdir(MEM_AREA_IO_SEC, (0x03040000 + 0x800), 0x400);
+ register_phys_mem_pgdir(MEM_AREA_IO_NSEC, 0x02500000, 0x1800);
+ register_phys_mem_pgdir(MEM_AREA_IO_SEC, 0x03020000, 0x3000);
+ register_phys_mem_pgdir(MEM_AREA_IO_SEC, 0x03007000, 0x1000);
+--- a/core/drivers/sunxi_smc_drm_info.c
++++ b/core/drivers/sunxi_smc_drm_info.c
+@@ -1,5 +1,7 @@
+ /* SPDX-License-Identifier: BSD-2-Clause */
+ #include <io.h>
++uint32_t smc_get_drm_addr(void);
++uint32_t smc_get_drm_size(void);
+ #include <mm/core_memprot.h>
+ #include <stdint.h>
+ 
+--- a/core/drivers/sunxi_smc_ops.c
++++ b/core/drivers/sunxi_smc_ops.c
+@@ -1,5 +1,7 @@
+ /* SPDX-License-Identifier: BSD-2-Clause */
+ #include <io.h>
++uint32_t smc_get_drm_addr(void);
++uint32_t smc_get_drm_size(void);
+ #include <mm/core_memprot.h>
+ #include <stdint.h>
+ 
+--- a/core/arch/arm/plat-sun8iw20p1/hash_install_asm.S
++++ b/core/arch/arm/plat-sun8iw20p1/hash_install_asm.S
+@@ -84,6 +84,7 @@
+ 
+ .section .rodata.sunxi_hash_install,"a",%progbits
+ .Lfunction_name: .asciz "sunxi_hash_install"
++.section .rodata.str1.1,"aMS",%progbits,1
+ .Lmalloc_failed: .asciz "malloc failed\n"
+ .Linstall_hash: .asciz "install hash %s\n"
+ .section .note.GNU-stack,"",%progbits
+--- a/core/tee/tee_svc.c
++++ b/core/tee/tee_svc.c
+@@ -1089,19 +1089,13 @@
+ 	return tee_time_set_ta_time((const void *)&s->ctx->uuid, &t);
+ }
+ 
+-struct sunxi_efuse_key_info {
+-	char name[64];
+-	uint32_t len;
+-	uint32_t reserved;
+-	uint8_t *key_data;
+-};
+-
+ int smc_ops_dispatch(uint32_t cmd);
+ int sunxi_keybox_read(const char *name, void *dst, uint32_t len);
+ int sunxi_efuse_read(const char *key_name, void *rd_buf);
+ int sunxi_efuse_write(struct sunxi_efuse_key_info *key_info);
+ 
+-TEE_Result syscall_sunxi_smc_ops(uint32_t cmd)
++TEE_Result syscall_sunxi_smc_ops(uint32_t cmd, uint32_t a1 __unused,
++				 uint32_t a2 __unused, uint32_t a3 __unused)
+ {
+ 	return (TEE_Result)smc_ops_dispatch(cmd);
+ }
