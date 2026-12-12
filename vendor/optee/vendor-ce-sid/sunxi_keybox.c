@@ -118,27 +118,27 @@ int sunxi_keybox_store(struct sunxi_keybox_input *in)
 			if (keybox_table[i].write_protect == 1 ||
 			    in->write_protect != 0) {
 				keybox_table[i].write_protect = 2;
-				break;
+				goto found;
 			}
-			trace_printf(__func__, 187, TRACE_ERROR, true,
-				     "the same item %s has already exist\n",
-				     lower_name);
-			return -1;
+			goto exist;
 		}
 	}
 
-	if (i == KEYBOX_MAX_ITEMS) {
-		for (i = 0; i < KEYBOX_MAX_ITEMS; i++) {
-			if (!keybox_table[i].valid)
-				break;
-		}
-		if (i == KEYBOX_MAX_ITEMS) {
-			trace_printf(__func__, 204, TRACE_ERROR, true,
-				     "all item has been used\n");
-			return -1;
-		}
+	for (i = 0; i < KEYBOX_MAX_ITEMS; i++) {
+		if (!keybox_table[i].valid)
+			goto found;
 	}
+	trace_printf(__func__, 204, TRACE_ERROR, true,
+		     "all item has been used\n");
+	return -1;
 
+exist:
+	trace_printf(__func__, 187, TRACE_ERROR, true,
+		     "the same item %s has already exist\n",
+		     lower_name);
+	return -1;
+
+found:
 	keybox_table[i].len = in->len;
 	memcpy(keybox_table[i].name, lower_name, strlen(lower_name));
 	keybox_table[i].data = malloc(in->len);
@@ -152,7 +152,37 @@ int sunxi_keybox_store(struct sunxi_keybox_input *in)
 	if (!tmp_buf)
 		return -1;
 
-	if (!is_drm_key(lower_name)) {
+	if (is_drm_key(lower_name)) {
+		memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);
+		trace_printf(NULL, 0, TRACE_INFO, true,
+			     "Do secure storage decrypted !!\n");
+		if (sunxi_keybox_data_decrypt(tmp_buf, in) == 0) {
+			if (in->flags & 1U) {
+				uint32_t dst_pa, src_pa;
+
+				trace_printf(NULL, 0, TRACE_INFO, true,
+					     "keybox is encrypted, now try to decrypted it!!\n");
+				dst_pa = virt_to_phys(keybox_table[i].data);
+				src_pa = virt_to_phys(tmp_buf);
+				if (sunxi_aes_decrypt_with_hardware_cbc(dst_pa, src_pa,
+									(int)in->len,
+									sunxi_keybox_cbc_key) != 0) {
+					trace_printf(__func__, 247, TRACE_ERROR, true,
+						     "sunxi_aes_decrypt_with_hardware run fail\n");
+					free(tmp_buf);
+					return -1;
+				}
+			} else {
+				memcpy(keybox_table[i].data, tmp_buf, in->len);
+			}
+			keybox_table[i].valid = 1;
+		} else {
+			trace_printf(__func__, 227, TRACE_ERROR, true,
+				     "sunxi_aes_decrypt_with_hardware_ssk run fail\n");
+			free(tmp_buf);
+			return -1;
+		}
+	} else {
 		if (strcmp(lower_name, "hdcpkey") == 0 ||
 		    strcmp(lower_name, "verify-boot") == 0) {
 			memcpy(keybox_table[i].data, in->data, in->len);
@@ -171,35 +201,6 @@ int sunxi_keybox_store(struct sunxi_keybox_input *in)
 				return -1;
 			}
 		}
-	} else {
-		memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);
-		trace_printf(NULL, 0, TRACE_INFO, true,
-			     "Do secure storage decrypted !!\n");
-		if (sunxi_keybox_data_decrypt(tmp_buf, in) != 0) {
-			trace_printf(__func__, 227, TRACE_ERROR, true,
-				     "sunxi_aes_decrypt_with_hardware_ssk run fail\n");
-			free(tmp_buf);
-			return -1;
-		}
-		if (in->flags & 1U) {
-			uint32_t dst_pa, src_pa;
-
-			trace_printf(NULL, 0, TRACE_INFO, true,
-				     "keybox is encrypted, now try to decrypted it!!\n");
-			dst_pa = virt_to_phys(keybox_table[i].data);
-			src_pa = virt_to_phys(tmp_buf);
-			if (sunxi_aes_decrypt_with_hardware_cbc(dst_pa, src_pa,
-								(int)in->len,
-								sunxi_keybox_cbc_key) != 0) {
-				trace_printf(__func__, 247, TRACE_ERROR, true,
-					     "sunxi_aes_decrypt_with_hardware run fail\n");
-				free(tmp_buf);
-				return -1;
-			}
-		} else {
-			memcpy(keybox_table[i].data, tmp_buf, in->len);
-		}
-		keybox_table[i].valid = 1;
 	}
 
 	free(tmp_buf);

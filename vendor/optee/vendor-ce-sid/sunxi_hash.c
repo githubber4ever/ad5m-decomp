@@ -11,8 +11,8 @@ struct sunxi_hash_entry {
 	uint8_t hash[32];
 };
 
-extern int sunxi_hash_count;
-extern struct sunxi_hash_entry *sunxi_hash_list;
+struct sunxi_hash_entry *sunxi_hash_list;
+int sunxi_hash_count;
 
 void sunxi_dump(const void *inbuf, int len);
 TEE_Result sunxi_hash_check(const char *name, const uint8_t *hash);

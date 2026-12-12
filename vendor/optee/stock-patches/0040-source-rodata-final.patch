@@ -1,0 +1,464 @@
+--- a/core/arch/arm/mm/core_mmu.c
++++ b/core/arch/arm/mm/core_mmu.c
+@@ -11,7 +11,11 @@
+ #include <kernel/generic_boot.h>
+ #include <kernel/linker.h>
+ #include <kernel/panic.h>
++extern int __cmu_0; extern int __cmu_1; extern int __cmu_2; extern int __cmu_3; extern int __cmu_4; extern int __cmu_5; extern int __cmu_6; extern int __cmu_7; extern int __cmu_8; extern int __cmu_9; extern int __cmu_10; extern int __cmu_11; extern int __cmu_12; extern int __cmu_13; extern int __cmu_14; extern int __cmu_15; extern int __cmu_16; extern int __cmu_17; extern int __cmu_18; extern int __cmu_19; extern int __cmu_20; extern int __cmu_21; extern int __cmu_22; extern int __cmu_23; extern int __cmu_24; extern int __cmu_25; extern int __cmu_26; extern int __cmu_27; extern int __cmu_28; extern int __cmu_29; extern int __cmu_30; extern int __cmu_31; extern int __cmu_32; extern int __cmu_33; extern int __cmu_34; extern int __cmu_35; extern int __cmu_36; extern int __cmu_37; extern int __cmu_38; extern int __cmu_39; extern int __cmu_40; extern int __cmu_41; extern int __cmu_42; extern int __cmu_43; extern int __cmu_44; extern int __cmu_45; extern int __cmu_46; extern int __cmu_47; extern int __cmu_48; extern int __cmu_49; extern int __cmu_50; extern int __cmu_51; extern int __cmu_52; extern int __cmu_53; extern int __cmu_54; extern int __cmu_55; extern int __cmu_56; extern int __cmu_57; extern int __cmu_58; extern int __cmu_59; extern int __cmu_60; extern int __cmu_61; extern int __cmu_62; extern int __cmu_63; extern int __cmu_64; extern int __cmu_65; extern int __cmu_66; extern int __cmu_67; extern int __cmu_68; extern int __cmu_69; extern int __cmu_70; extern int __cmu_71; extern int __cmu_72; extern int __cmu_73; extern int __cmu_74; extern int __cmu_75; extern int __cmu_76; extern int __cmu_77; extern int __cmu_78; extern int __cmu_79; extern int __cmu_80; extern int __cmu_81; extern int __cmu_82; extern int __cmu_83; extern int __cmu_84; extern int __cmu_85; extern int __cmu_86; extern int __cmu_87; extern int __cmu_88; extern int __cmu_89; extern int __cmu_90; extern int __cmu_91; extern int __cmu_92; extern int __cmu_93; extern int __cmu_94; extern int __cmu_95; extern int __cmu_96; extern int __cmu_97; extern int __cmu_98; extern int __cmu_99; extern int __cmu_100; extern int __cmu_101; extern int __cmu_102; extern int __cmu_103; extern int __cmu_104; extern int __cmu_105; extern int __cmu_106; extern int __cmu_107; extern int __cmu_108; extern int __cmu_109; extern int __cmu_110; extern int __cmu_111; extern int __cmu_112; extern int __cmu_113; extern int __cmu_114; extern int __cmu_115; extern int __cmu_116; extern int __cmu_117; extern int __cmu_118; extern int __cmu_119; extern int __cmu_120; extern int __cmu_121; extern int __cmu_122; extern int __cmu_123; extern int __cmu_124; extern int __cmu_125; extern int __cmu_126;
++#line 14
+ #include <kernel/virtualization.h>
++extern int __cms_0; extern int __cms_1; extern int __cms_2; extern int __cms_3; extern int __cms_4; extern int __cms_5; extern int __cms_6; extern int __cms_7; extern int __cms_8; extern int __cms_9; extern int __cms_10; extern int __cms_11; extern int __cms_12; extern int __cms_13; extern int __cms_14; extern int __cms_15; extern int __cms_16; extern int __cms_17; extern int __cms_18; extern int __cms_19; extern int __cms_20; extern int __cms_21; extern int __cms_22; extern int __cms_23; extern int __cms_24; extern int __cms_25; extern int __cms_26; extern int __cms_27; extern int __cms_28; extern int __cms_29; extern int __cms_30; extern int __cms_31; extern int __cms_32; extern int __cms_33; extern int __cms_34; extern int __cms_35; extern int __cms_36; extern int __cms_37; extern int __cms_38; extern int __cms_39; extern int __cms_40; extern int __cms_41; extern int __cms_42; extern int __cms_43; extern int __cms_44; extern int __cms_45; extern int __cms_46; extern int __cms_47; extern int __cms_48; extern int __cms_49; extern int __cms_50; extern int __cms_51; extern int __cms_52; extern int __cms_53; extern int __cms_54; extern int __cms_55; extern int __cms_56; extern int __cms_57; extern int __cms_58; extern int __cms_59; extern int __cms_60; extern int __cms_61; extern int __cms_62; extern int __cms_63; extern int __cms_64; extern int __cms_65; extern int __cms_66; extern int __cms_67; extern int __cms_68; extern int __cms_69; extern int __cms_70; extern int __cms_71; extern int __cms_72; extern int __cms_73; extern int __cms_74; extern int __cms_75; extern int __cms_76; extern int __cms_77; extern int __cms_78; extern int __cms_79;
++#line 15
+ #include <kernel/spinlock.h>
+ #include <kernel/tlb_helpers.h>
+ #include <kernel/tee_l2cc_mutex.h>
+@@ -135,6 +139,8 @@
+ 
+ static unsigned int mmu_spinlock;
+ 
++extern int __cm0_0; extern int __cm0_1; extern int __cm0_2; extern int __cm0_3; extern int __cm0_4; extern int __cm0_5; extern int __cm0_6; extern int __cm0_7; extern int __cm0_8; extern int __cm0_9; extern int __cm0_10; extern int __cm0_11; extern int __cm0_12; extern int __cm0_13; extern int __cm0_14; extern int __cm0_15; extern int __cm0_16; extern int __cm0_17; extern int __cm0_18; extern int __cm0_19; extern int __cm0_20; extern int __cm0_21; extern int __cm0_22; extern int __cm0_23; extern int __cm0_24; extern int __cm0_25; extern int __cm0_26; extern int __cm0_27; extern int __cm0_28; extern int __cm0_29; extern int __cm0_30; extern int __cm0_31; extern int __cm0_32; extern int __cm0_33; extern int __cm0_34; extern int __cm0_35; extern int __cm0_36; extern int __cm0_37; extern int __cm0_38; extern int __cm0_39; extern int __cm0_40; extern int __cm0_41; extern int __cm0_42; extern int __cm0_43; extern int __cm0_44; extern int __cm0_45; extern int __cm0_46; extern int __cm0_47; extern int __cm0_48; extern int __cm0_49; extern int __cm0_50; extern int __cm0_51; extern int __cm0_52; extern int __cm0_53; extern int __cm0_54; extern int __cm0_55; extern int __cm0_56; extern int __cm0_57; extern int __cm0_58; extern int __cm0_59; extern int __cm0_60; extern int __cm0_61; extern int __cm0_62; extern int __cm0_63; extern int __cm0_64; extern int __cm0_65; extern int __cm0_66; extern int __cm0_67; extern int __cm0_68; extern int __cm0_69; extern int __cm0_70; extern int __cm0_71; extern int __cm0_72; extern int __cm0_73; extern int __cm0_74; extern int __cm0_75; extern int __cm0_76; extern int __cm0_77; extern int __cm0_78;
++#line 151
+ static uint32_t mmu_lock(void)
+ {
+ 	return cpu_spin_lock_xsave(&mmu_spinlock);
+@@ -313,6 +319,8 @@
+ 	}
+ }
+ 
++extern int __cm1_0; extern int __cm1_1; extern int __cm1_2; extern int __cm1_3; extern int __cm1_4; extern int __cm1_5; extern int __cm1_6; extern int __cm1_7; extern int __cm1_8; extern int __cm1_9; extern int __cm1_10; extern int __cm1_11; extern int __cm1_12; extern int __cm1_13; extern int __cm1_14; extern int __cm1_15; extern int __cm1_16; extern int __cm1_17; extern int __cm1_18; extern int __cm1_19; extern int __cm1_20; extern int __cm1_21; extern int __cm1_22; extern int __cm1_23; extern int __cm1_24; extern int __cm1_25; extern int __cm1_26; extern int __cm1_27; extern int __cm1_28; extern int __cm1_29; extern int __cm1_30; extern int __cm1_31; extern int __cm1_32; extern int __cm1_33; extern int __cm1_34; extern int __cm1_35; extern int __cm1_36; extern int __cm1_37; extern int __cm1_38; extern int __cm1_39; extern int __cm1_40; extern int __cm1_41; extern int __cm1_42; extern int __cm1_43; extern int __cm1_44; extern int __cm1_45; extern int __cm1_46; extern int __cm1_47; extern int __cm1_48; extern int __cm1_49; extern int __cm1_50; extern int __cm1_51; extern int __cm1_52; extern int __cm1_53; extern int __cm1_54; extern int __cm1_55; extern int __cm1_56; extern int __cm1_57; extern int __cm1_58; extern int __cm1_59; extern int __cm1_60; extern int __cm1_61; extern int __cm1_62; extern int __cm1_63; extern int __cm1_64; extern int __cm1_65; extern int __cm1_66; extern int __cm1_67; extern int __cm1_68; extern int __cm1_69; extern int __cm1_70; extern int __cm1_71; extern int __cm1_72; extern int __cm1_73; extern int __cm1_74; extern int __cm1_75; extern int __cm1_76; extern int __cm1_77; extern int __cm1_78; extern int __cm1_79; extern int __cm1_80; extern int __cm1_81; extern int __cm1_82; extern int __cm1_83; extern int __cm1_84; extern int __cm1_85; extern int __cm1_86; extern int __cm1_87; extern int __cm1_88; extern int __cm1_89; extern int __cm1_90; extern int __cm1_91; extern int __cm1_92; extern int __cm1_93; extern int __cm1_94; extern int __cm1_95; extern int __cm1_96; extern int __cm1_97; extern int __cm1_98; extern int __cm1_99; extern int __cm1_100; extern int __cm1_101; extern int __cm1_102; extern int __cm1_103; extern int __cm1_104; extern int __cm1_105; extern int __cm1_106; extern int __cm1_107; extern int __cm1_108; extern int __cm1_109; extern int __cm1_110; extern int __cm1_111; extern int __cm1_112; extern int __cm1_113; extern int __cm1_114; extern int __cm1_115; extern int __cm1_116; extern int __cm1_117; extern int __cm1_118; extern int __cm1_119; extern int __cm1_120; extern int __cm1_121; extern int __cm1_122; extern int __cm1_123; extern int __cm1_124; extern int __cm1_125; extern int __cm1_126; extern int __cm1_127; extern int __cm1_128; extern int __cm1_129; extern int __cm1_130; extern int __cm1_131; extern int __cm1_132; extern int __cm1_133; extern int __cm1_134; extern int __cm1_135; extern int __cm1_136; extern int __cm1_137; extern int __cm1_138; extern int __cm1_139; extern int __cm1_140; extern int __cm1_141; extern int __cm1_142; extern int __cm1_143; extern int __cm1_144; extern int __cm1_145; extern int __cm1_146; extern int __cm1_147; extern int __cm1_148; extern int __cm1_149; extern int __cm1_150;
++#line 331
+ static void check_phys_mem_is_outside(struct core_mmu_phys_mem *start,
+ 				      size_t nelems,
+ 				      struct tee_mmap_region *map)
+@@ -342,6 +350,8 @@
+ 	return CMP_TRILEAN(pmem_a->addr, pmem_b->addr);
+ }
+ 
++extern int __cm2_0; extern int __cm2_1; extern int __cm2_2; extern int __cm2_3; extern int __cm2_4; extern int __cm2_5; extern int __cm2_6; extern int __cm2_7; extern int __cm2_8; extern int __cm2_9; extern int __cm2_10; extern int __cm2_11; extern int __cm2_12; extern int __cm2_13; extern int __cm2_14; extern int __cm2_15; extern int __cm2_16; extern int __cm2_17; extern int __cm2_18; extern int __cm2_19; extern int __cm2_20; extern int __cm2_21; extern int __cm2_22; extern int __cm2_23; extern int __cm2_24; extern int __cm2_25; extern int __cm2_26; extern int __cm2_27; extern int __cm2_28; extern int __cm2_29; extern int __cm2_30; extern int __cm2_31; extern int __cm2_32; extern int __cm2_33; extern int __cm2_34; extern int __cm2_35; extern int __cm2_36; extern int __cm2_37; extern int __cm2_38; extern int __cm2_39; extern int __cm2_40; extern int __cm2_41; extern int __cm2_42; extern int __cm2_43; extern int __cm2_44; extern int __cm2_45; extern int __cm2_46; extern int __cm2_47; extern int __cm2_48; extern int __cm2_49; extern int __cm2_50; extern int __cm2_51; extern int __cm2_52; extern int __cm2_53; extern int __cm2_54; extern int __cm2_55; extern int __cm2_56; extern int __cm2_57; extern int __cm2_58; extern int __cm2_59; extern int __cm2_60; extern int __cm2_61; extern int __cm2_62; extern int __cm2_63; extern int __cm2_64; extern int __cm2_65; extern int __cm2_66; extern int __cm2_67; extern int __cm2_68; extern int __cm2_69; extern int __cm2_70; extern int __cm2_71; extern int __cm2_72; extern int __cm2_73; extern int __cm2_74; extern int __cm2_75; extern int __cm2_76; extern int __cm2_77; extern int __cm2_78; extern int __cm2_79; extern int __cm2_80; extern int __cm2_81; extern int __cm2_82; extern int __cm2_83; extern int __cm2_84; extern int __cm2_85; extern int __cm2_86; extern int __cm2_87; extern int __cm2_88; extern int __cm2_89; extern int __cm2_90; extern int __cm2_91; extern int __cm2_92; extern int __cm2_93; extern int __cm2_94; extern int __cm2_95; extern int __cm2_96; extern int __cm2_97; extern int __cm2_98; extern int __cm2_99; extern int __cm2_100; extern int __cm2_101; extern int __cm2_102; extern int __cm2_103; extern int __cm2_104; extern int __cm2_105; extern int __cm2_106; extern int __cm2_107; extern int __cm2_108; extern int __cm2_109; extern int __cm2_110; extern int __cm2_111; extern int __cm2_112; extern int __cm2_113; extern int __cm2_114; extern int __cm2_115; extern int __cm2_116; extern int __cm2_117; extern int __cm2_118; extern int __cm2_119; extern int __cm2_120; extern int __cm2_121; extern int __cm2_122; extern int __cm2_123; extern int __cm2_124; extern int __cm2_125; extern int __cm2_126; extern int __cm2_127; extern int __cm2_128; extern int __cm2_129; extern int __cm2_130; extern int __cm2_131; extern int __cm2_132; extern int __cm2_133; extern int __cm2_134; extern int __cm2_135; extern int __cm2_136; extern int __cm2_137; extern int __cm2_138; extern int __cm2_139; extern int __cm2_140; extern int __cm2_141; extern int __cm2_142;
++#line 360
+ void core_mmu_set_discovered_nsec_ddr(struct core_mmu_phys_mem *start,
+ 				      size_t nelems)
+ {
+@@ -500,6 +510,8 @@
+ #endif /* CFG_SECURE_DATA_PATH */
+ 
+ /* Check special memories comply with registered memories */
++extern int __cm3_0; extern int __cm3_1; extern int __cm3_2; extern int __cm3_3; extern int __cm3_4; extern int __cm3_5; extern int __cm3_6; extern int __cm3_7; extern int __cm3_8; extern int __cm3_9; extern int __cm3_10; extern int __cm3_11; extern int __cm3_12; extern int __cm3_13; extern int __cm3_14; extern int __cm3_15; extern int __cm3_16; extern int __cm3_17; extern int __cm3_18; extern int __cm3_19; extern int __cm3_20; extern int __cm3_21; extern int __cm3_22; extern int __cm3_23; extern int __cm3_24; extern int __cm3_25; extern int __cm3_26; extern int __cm3_27; extern int __cm3_28; extern int __cm3_29; extern int __cm3_30; extern int __cm3_31; extern int __cm3_32; extern int __cm3_33; extern int __cm3_34; extern int __cm3_35; extern int __cm3_36; extern int __cm3_37; extern int __cm3_38; extern int __cm3_39; extern int __cm3_40; extern int __cm3_41; extern int __cm3_42; extern int __cm3_43; extern int __cm3_44; extern int __cm3_45; extern int __cm3_46; extern int __cm3_47; extern int __cm3_48; extern int __cm3_49; extern int __cm3_50; extern int __cm3_51; extern int __cm3_52; extern int __cm3_53; extern int __cm3_54; extern int __cm3_55; extern int __cm3_56; extern int __cm3_57; extern int __cm3_58;
++#line 518
+ static void verify_special_mem_areas(struct tee_mmap_region *mem_map,
+ 				     size_t len,
+ 				     const struct core_mmu_phys_mem *start,
+@@ -556,6 +568,8 @@
+ 	}
+ }
+ 
++extern int __cm4_0; extern int __cm4_1; extern int __cm4_2; extern int __cm4_3; extern int __cm4_4; extern int __cm4_5; extern int __cm4_6; extern int __cm4_7; extern int __cm4_8; extern int __cm4_9; extern int __cm4_10; extern int __cm4_11; extern int __cm4_12; extern int __cm4_13; extern int __cm4_14; extern int __cm4_15; extern int __cm4_16; extern int __cm4_17; extern int __cm4_18; extern int __cm4_19; extern int __cm4_20; extern int __cm4_21; extern int __cm4_22; extern int __cm4_23; extern int __cm4_24; extern int __cm4_25; extern int __cm4_26; extern int __cm4_27; extern int __cm4_28; extern int __cm4_29; extern int __cm4_30; extern int __cm4_31; extern int __cm4_32; extern int __cm4_33; extern int __cm4_34; extern int __cm4_35; extern int __cm4_36; extern int __cm4_37; extern int __cm4_38; extern int __cm4_39; extern int __cm4_40; extern int __cm4_41; extern int __cm4_42; extern int __cm4_43; extern int __cm4_44; extern int __cm4_45; extern int __cm4_46; extern int __cm4_47; extern int __cm4_48; extern int __cm4_49; extern int __cm4_50; extern int __cm4_51; extern int __cm4_52; extern int __cm4_53; extern int __cm4_54; extern int __cm4_55; extern int __cm4_56; extern int __cm4_57; extern int __cm4_58; extern int __cm4_59; extern int __cm4_60; extern int __cm4_61; extern int __cm4_62; extern int __cm4_63; extern int __cm4_64; extern int __cm4_65; extern int __cm4_66; extern int __cm4_67; extern int __cm4_68; extern int __cm4_69; extern int __cm4_70; extern int __cm4_71; extern int __cm4_72; extern int __cm4_73; extern int __cm4_74; extern int __cm4_75; extern int __cm4_76; extern int __cm4_77; extern int __cm4_78; extern int __cm4_79; extern int __cm4_80; extern int __cm4_81; extern int __cm4_82; extern int __cm4_83; extern int __cm4_84; extern int __cm4_85; extern int __cm4_86; extern int __cm4_87; extern int __cm4_88; extern int __cm4_89; extern int __cm4_90; extern int __cm4_91; extern int __cm4_92; extern int __cm4_93;
++#line 574
+ static void add_phys_mem(struct tee_mmap_region *memory_map, size_t num_elems,
+ 			 const struct core_mmu_phys_mem *mem, size_t *last)
+ {
+@@ -608,6 +622,8 @@
+ 	memory_map[n].size = mem->size;
+ }
+ 
++extern int __cm5_0; extern int __cm5_1; extern int __cm5_2; extern int __cm5_3; extern int __cm5_4;
++#line 626
+ static void add_va_space(struct tee_mmap_region *memory_map, size_t num_elems,
+ 			 enum teecore_memtypes type, size_t size, size_t *last)
+ {
+@@ -634,6 +650,8 @@
+ 	memory_map[n].size = size;
+ }
+ 
++extern int __cm6_0; extern int __cm6_1; extern int __cm6_2; extern int __cm6_3; extern int __cm6_4; extern int __cm6_5; extern int __cm6_6; extern int __cm6_7; extern int __cm6_8; extern int __cm6_9;
++#line 652
+ uint32_t core_mmu_type_to_attr(enum teecore_memtypes t)
+ {
+ 	const uint32_t attr = TEE_MATTR_VALID_BLOCK;
+@@ -750,6 +768,8 @@
+ 	return mm_b->region_size - mm_a->region_size;
+ }
+ 
++extern int __cm7_0; extern int __cm7_1; extern int __cm7_2; extern int __cm7_3; extern int __cm7_4; extern int __cm7_5; extern int __cm7_6; extern int __cm7_7; extern int __cm7_8; extern int __cm7_9; extern int __cm7_10;
++#line 754
+ static void dump_mmap_table(struct tee_mmap_region *memory_map)
+ {
+ 	struct tee_mmap_region *map;
+@@ -820,6 +840,8 @@
+ 
+ #endif
+ 
++extern int __cm8_0; extern int __cm8_1; extern int __cm8_2; extern int __cm8_3; extern int __cm8_4; extern int __cm8_5; extern int __cm8_6; extern int __cm8_7; extern int __cm8_8; extern int __cm8_9; extern int __cm8_10; extern int __cm8_11; extern int __cm8_12; extern int __cm8_13; extern int __cm8_14; extern int __cm8_15; extern int __cm8_16; extern int __cm8_17; extern int __cm8_18; extern int __cm8_19; extern int __cm8_20; extern int __cm8_21; extern int __cm8_22; extern int __cm8_23; extern int __cm8_24; extern int __cm8_25; extern int __cm8_26; extern int __cm8_27; extern int __cm8_28; extern int __cm8_29; extern int __cm8_30; extern int __cm8_31; extern int __cm8_32; extern int __cm8_33; extern int __cm8_34; extern int __cm8_35; extern int __cm8_36; extern int __cm8_37; extern int __cm8_38; extern int __cm8_39; extern int __cm8_40; extern int __cm8_41; extern int __cm8_42; extern int __cm8_43; extern int __cm8_44; extern int __cm8_45; extern int __cm8_46; extern int __cm8_47; extern int __cm8_48; extern int __cm8_49; extern int __cm8_50; extern int __cm8_51; extern int __cm8_52; extern int __cm8_53; extern int __cm8_54; extern int __cm8_55; extern int __cm8_56; extern int __cm8_57; extern int __cm8_58; extern int __cm8_59; extern int __cm8_60; extern int __cm8_61; extern int __cm8_62; extern int __cm8_63; extern int __cm8_64; extern int __cm8_65; extern int __cm8_66; extern int __cm8_67; extern int __cm8_68; extern int __cm8_69; extern int __cm8_70; extern int __cm8_71; extern int __cm8_72; extern int __cm8_73; extern int __cm8_74; extern int __cm8_75; extern int __cm8_76; extern int __cm8_77; extern int __cm8_78; extern int __cm8_79; extern int __cm8_80; extern int __cm8_81; extern int __cm8_82; extern int __cm8_83; extern int __cm8_84; extern int __cm8_85; extern int __cm8_86; extern int __cm8_87; extern int __cm8_88; extern int __cm8_89; extern int __cm8_90; extern int __cm8_91; extern int __cm8_92; extern int __cm8_93; extern int __cm8_94; extern int __cm8_95; extern int __cm8_96; extern int __cm8_97; extern int __cm8_98; extern int __cm8_99; extern int __cm8_100; extern int __cm8_101; extern int __cm8_102; extern int __cm8_103; extern int __cm8_104; extern int __cm8_105; extern int __cm8_106; extern int __cm8_107; extern int __cm8_108; extern int __cm8_109; extern int __cm8_110; extern int __cm8_111; extern int __cm8_112; extern int __cm8_113; extern int __cm8_114; extern int __cm8_115; extern int __cm8_116; extern int __cm8_117; extern int __cm8_118; extern int __cm8_119; extern int __cm8_120; extern int __cm8_121; extern int __cm8_122; extern int __cm8_123; extern int __cm8_124; extern int __cm8_125; extern int __cm8_126; extern int __cm8_127; extern int __cm8_128; extern int __cm8_129; extern int __cm8_130; extern int __cm8_131; extern int __cm8_132; extern int __cm8_133; extern int __cm8_134; extern int __cm8_135; extern int __cm8_136; extern int __cm8_137; extern int __cm8_138; extern int __cm8_139; extern int __cm8_140; extern int __cm8_141; extern int __cm8_142; extern int __cm8_143; extern int __cm8_144; extern int __cm8_145; extern int __cm8_146; extern int __cm8_147; extern int __cm8_148; extern int __cm8_149; extern int __cm8_150; extern int __cm8_151; extern int __cm8_152; extern int __cm8_153; extern int __cm8_154; extern int __cm8_155; extern int __cm8_156; extern int __cm8_157; extern int __cm8_158; extern int __cm8_159; extern int __cm8_160; extern int __cm8_161; extern int __cm8_162; extern int __cm8_163; extern int __cm8_164; extern int __cm8_165; extern int __cm8_166; extern int __cm8_167; extern int __cm8_168; extern int __cm8_169; extern int __cm8_170; extern int __cm8_171; extern int __cm8_172; extern int __cm8_173; extern int __cm8_174; extern int __cm8_175; extern int __cm8_176; extern int __cm8_177; extern int __cm8_178; extern int __cm8_179; extern int __cm8_180; extern int __cm8_181; extern int __cm8_182; extern int __cm8_183; extern int __cm8_184; extern int __cm8_185; extern int __cm8_186; extern int __cm8_187; extern int __cm8_188; extern int __cm8_189; extern int __cm8_190; extern int __cm8_191; extern int __cm8_192; extern int __cm8_193; extern int __cm8_194; extern int __cm8_195; extern int __cm8_196; extern int __cm8_197; extern int __cm8_198; extern int __cm8_199; extern int __cm8_200; extern int __cm8_201; extern int __cm8_202; extern int __cm8_203; extern int __cm8_204; extern int __cm8_205; extern int __cm8_206; extern int __cm8_207; extern int __cm8_208; extern int __cm8_209; extern int __cm8_210; extern int __cm8_211; extern int __cm8_212; extern int __cm8_213; extern int __cm8_214; extern int __cm8_215; extern int __cm8_216; extern int __cm8_217; extern int __cm8_218; extern int __cm8_219; extern int __cm8_220; extern int __cm8_221; extern int __cm8_222; extern int __cm8_223; extern int __cm8_224; extern int __cm8_225; extern int __cm8_226; extern int __cm8_227; extern int __cm8_228; extern int __cm8_229; extern int __cm8_230;
++#line 824
+ static void add_pager_vaspace(struct tee_mmap_region *mmap, size_t num_elems,
+ 			      vaddr_t begin, vaddr_t *end, size_t *last)
+ {
+@@ -853,6 +875,8 @@
+ 	*end += size;
+ }
+ 
++extern int __cm9_0; extern int __cm9_1; extern int __cm9_2; extern int __cm9_3; extern int __cm9_4; extern int __cm9_5; extern int __cm9_6; extern int __cm9_7; extern int __cm9_8; extern int __cm9_9; extern int __cm9_10; extern int __cm9_11; extern int __cm9_12; extern int __cm9_13; extern int __cm9_14; extern int __cm9_15; extern int __cm9_16; extern int __cm9_17; extern int __cm9_18; extern int __cm9_19; extern int __cm9_20; extern int __cm9_21; extern int __cm9_22; extern int __cm9_23; extern int __cm9_24; extern int __cm9_25; extern int __cm9_26; extern int __cm9_27; extern int __cm9_28; extern int __cm9_29; extern int __cm9_30; extern int __cm9_31; extern int __cm9_32; extern int __cm9_33; extern int __cm9_34; extern int __cm9_35; extern int __cm9_36; extern int __cm9_37; extern int __cm9_38; extern int __cm9_39; extern int __cm9_40; extern int __cm9_41; extern int __cm9_42; extern int __cm9_43; extern int __cm9_44; extern int __cm9_45; extern int __cm9_46; extern int __cm9_47; extern int __cm9_48; extern int __cm9_49; extern int __cm9_50; extern int __cm9_51; extern int __cm9_52; extern int __cm9_53; extern int __cm9_54; extern int __cm9_55; extern int __cm9_56; extern int __cm9_57; extern int __cm9_58; extern int __cm9_59; extern int __cm9_60; extern int __cm9_61; extern int __cm9_62; extern int __cm9_63; extern int __cm9_64; extern int __cm9_65; extern int __cm9_66; extern int __cm9_67; extern int __cm9_68; extern int __cm9_69; extern int __cm9_70; extern int __cm9_71; extern int __cm9_72; extern int __cm9_73; extern int __cm9_74; extern int __cm9_75; extern int __cm9_76; extern int __cm9_77; extern int __cm9_78; extern int __cm9_79; extern int __cm9_80; extern int __cm9_81; extern int __cm9_82; extern int __cm9_83; extern int __cm9_84;
++#line 857
+ static void init_mem_map(struct tee_mmap_region *memory_map, size_t num_elems)
+ {
+ 	const struct core_mmu_phys_mem *mem;
+@@ -1026,6 +1050,8 @@
+  *
+  * If an error happend: core_init_mmu_map is expected to reset.
+  */
++extern int __cm10_0; extern int __cm10_1; extern int __cm10_2; extern int __cm10_3; extern int __cm10_4; extern int __cm10_5; extern int __cm10_6; extern int __cm10_7; extern int __cm10_8; extern int __cm10_9; extern int __cm10_10; extern int __cm10_11; extern int __cm10_12; extern int __cm10_13; extern int __cm10_14; extern int __cm10_15; extern int __cm10_16; extern int __cm10_17; extern int __cm10_18; extern int __cm10_19; extern int __cm10_20; extern int __cm10_21; extern int __cm10_22; extern int __cm10_23; extern int __cm10_24; extern int __cm10_25; extern int __cm10_26; extern int __cm10_27; extern int __cm10_28; extern int __cm10_29; extern int __cm10_30; extern int __cm10_31; extern int __cm10_32; extern int __cm10_33; extern int __cm10_34; extern int __cm10_35; extern int __cm10_36; extern int __cm10_37; extern int __cm10_38; extern int __cm10_39; extern int __cm10_40; extern int __cm10_41; extern int __cm10_42; extern int __cm10_43; extern int __cm10_44; extern int __cm10_45; extern int __cm10_46; extern int __cm10_47; extern int __cm10_48; extern int __cm10_49; extern int __cm10_50; extern int __cm10_51; extern int __cm10_52; extern int __cm10_53; extern int __cm10_54; extern int __cm10_55; extern int __cm10_56; extern int __cm10_57; extern int __cm10_58; extern int __cm10_59; extern int __cm10_60; extern int __cm10_61; extern int __cm10_62; extern int __cm10_63; extern int __cm10_64; extern int __cm10_65; extern int __cm10_66; extern int __cm10_67; extern int __cm10_68; extern int __cm10_69; extern int __cm10_70; extern int __cm10_71; extern int __cm10_72; extern int __cm10_73; extern int __cm10_74; extern int __cm10_75; extern int __cm10_76; extern int __cm10_77; extern int __cm10_78; extern int __cm10_79; extern int __cm10_80; extern int __cm10_81;
++#line 1051
+ void core_init_mmu_map(void)
+ {
+ 	struct tee_mmap_region *map;
+@@ -1035,6 +1061,7 @@
+ 		if (pbuf_intersects(nsec_shared, secure_only[n].paddr,
+ 				    secure_only[n].size))
+ 			panic("Invalid memory access config: sec/nsec");
++
+ 	}
+ 
+ 	COMPILE_TIME_ASSERT(CFG_MMAP_REGIONS >= 13);
+@@ -1335,6 +1362,8 @@
+ }
+ #endif /*CFG_PL310*/
+ 
++extern int __cm11_0; extern int __cm11_1; extern int __cm11_2; extern int __cm11_3; extern int __cm11_4; extern int __cm11_5; extern int __cm11_6; extern int __cm11_7; extern int __cm11_8; extern int __cm11_9; extern int __cm11_10; extern int __cm11_11; extern int __cm11_12; extern int __cm11_13; extern int __cm11_14; extern int __cm11_15; extern int __cm11_16; extern int __cm11_17; extern int __cm11_18; extern int __cm11_19; extern int __cm11_20; extern int __cm11_21; extern int __cm11_22; extern int __cm11_23; extern int __cm11_24; extern int __cm11_25; extern int __cm11_26; extern int __cm11_27; extern int __cm11_28; extern int __cm11_29; extern int __cm11_30; extern int __cm11_31; extern int __cm11_32; extern int __cm11_33; extern int __cm11_34; extern int __cm11_35; extern int __cm11_36; extern int __cm11_37; extern int __cm11_38; extern int __cm11_39; extern int __cm11_40; extern int __cm11_41; extern int __cm11_42; extern int __cm11_43; extern int __cm11_44; extern int __cm11_45; extern int __cm11_46; extern int __cm11_47; extern int __cm11_48; extern int __cm11_49; extern int __cm11_50; extern int __cm11_51; extern int __cm11_52; extern int __cm11_53; extern int __cm11_54; extern int __cm11_55; extern int __cm11_56; extern int __cm11_57; extern int __cm11_58; extern int __cm11_59; extern int __cm11_60; extern int __cm11_61; extern int __cm11_62; extern int __cm11_63; extern int __cm11_64; extern int __cm11_65; extern int __cm11_66; extern int __cm11_67; extern int __cm11_68; extern int __cm11_69; extern int __cm11_70; extern int __cm11_71; extern int __cm11_72; extern int __cm11_73; extern int __cm11_74; extern int __cm11_75; extern int __cm11_76; extern int __cm11_77; extern int __cm11_78; extern int __cm11_79; extern int __cm11_80; extern int __cm11_81; extern int __cm11_82; extern int __cm11_83; extern int __cm11_84;
++#line 1352
+ void core_mmu_set_entry(struct core_mmu_table_info *tbl_info, unsigned idx,
+ 			paddr_t pa, uint32_t attr)
+ {
+@@ -1343,6 +1372,8 @@
+ 				     idx, pa, attr);
+ }
+ 
++extern int __cm12_0; extern int __cm12_1; extern int __cm12_2; extern int __cm12_3; extern int __cm12_4; extern int __cm12_5; extern int __cm12_6; extern int __cm12_7; extern int __cm12_8; extern int __cm12_9; extern int __cm12_10; extern int __cm12_11; extern int __cm12_12; extern int __cm12_13; extern int __cm12_14; extern int __cm12_15; extern int __cm12_16; extern int __cm12_17; extern int __cm12_18; extern int __cm12_19; extern int __cm12_20; extern int __cm12_21; extern int __cm12_22; extern int __cm12_23; extern int __cm12_24; extern int __cm12_25; extern int __cm12_26; extern int __cm12_27; extern int __cm12_28; extern int __cm12_29; extern int __cm12_30; extern int __cm12_31; extern int __cm12_32; extern int __cm12_33; extern int __cm12_34; extern int __cm12_35; extern int __cm12_36; extern int __cm12_37; extern int __cm12_38; extern int __cm12_39; extern int __cm12_40; extern int __cm12_41; extern int __cm12_42; extern int __cm12_43; extern int __cm12_44; extern int __cm12_45; extern int __cm12_46; extern int __cm12_47; extern int __cm12_48; extern int __cm12_49; extern int __cm12_50;
++#line 1360
+ void core_mmu_get_entry(struct core_mmu_table_info *tbl_info, unsigned idx,
+ 			paddr_t *pa, uint32_t *attr)
+ {
+@@ -1351,6 +1382,8 @@
+ 				     idx, pa, attr);
+ }
+ 
++extern int __cm13_0; extern int __cm13_1; extern int __cm13_2; extern int __cm13_3; extern int __cm13_4; extern int __cm13_5; extern int __cm13_6; extern int __cm13_7; extern int __cm13_8; extern int __cm13_9; extern int __cm13_10; extern int __cm13_11; extern int __cm13_12; extern int __cm13_13; extern int __cm13_14; extern int __cm13_15; extern int __cm13_16; extern int __cm13_17; extern int __cm13_18; extern int __cm13_19; extern int __cm13_20; extern int __cm13_21; extern int __cm13_22; extern int __cm13_23; extern int __cm13_24; extern int __cm13_25; extern int __cm13_26; extern int __cm13_27; extern int __cm13_28; extern int __cm13_29; extern int __cm13_30; extern int __cm13_31; extern int __cm13_32; extern int __cm13_33; extern int __cm13_34; extern int __cm13_35; extern int __cm13_36; extern int __cm13_37; extern int __cm13_38; extern int __cm13_39; extern int __cm13_40; extern int __cm13_41; extern int __cm13_42; extern int __cm13_43; extern int __cm13_44; extern int __cm13_45; extern int __cm13_46; extern int __cm13_47; extern int __cm13_48; extern int __cm13_49; extern int __cm13_50; extern int __cm13_51; extern int __cm13_52; extern int __cm13_53; extern int __cm13_54; extern int __cm13_55; extern int __cm13_56; extern int __cm13_57; extern int __cm13_58; extern int __cm13_59; extern int __cm13_60; extern int __cm13_61; extern int __cm13_62; extern int __cm13_63; extern int __cm13_64; extern int __cm13_65; extern int __cm13_66; extern int __cm13_67; extern int __cm13_68; extern int __cm13_69; extern int __cm13_70; extern int __cm13_71; extern int __cm13_72; extern int __cm13_73; extern int __cm13_74; extern int __cm13_75; extern int __cm13_76; extern int __cm13_77; extern int __cm13_78; extern int __cm13_79; extern int __cm13_80; extern int __cm13_81; extern int __cm13_82; extern int __cm13_83; extern int __cm13_84; extern int __cm13_85; extern int __cm13_86; extern int __cm13_87; extern int __cm13_88; extern int __cm13_89; extern int __cm13_90; extern int __cm13_91; extern int __cm13_92; extern int __cm13_93; extern int __cm13_94; extern int __cm13_95; extern int __cm13_96; extern int __cm13_97; extern int __cm13_98; extern int __cm13_99; extern int __cm13_100; extern int __cm13_101; extern int __cm13_102; extern int __cm13_103; extern int __cm13_104; extern int __cm13_105; extern int __cm13_106; extern int __cm13_107; extern int __cm13_108; extern int __cm13_109; extern int __cm13_110; extern int __cm13_111; extern int __cm13_112; extern int __cm13_113; extern int __cm13_114; extern int __cm13_115; extern int __cm13_116; extern int __cm13_117; extern int __cm13_118; extern int __cm13_119; extern int __cm13_120; extern int __cm13_121; extern int __cm13_122; extern int __cm13_123; extern int __cm13_124; extern int __cm13_125; extern int __cm13_126; extern int __cm13_127; extern int __cm13_128; extern int __cm13_129; extern int __cm13_130; extern int __cm13_131; extern int __cm13_132; extern int __cm13_133; extern int __cm13_134; extern int __cm13_135; extern int __cm13_136; extern int __cm13_137; extern int __cm13_138; extern int __cm13_139; extern int __cm13_140; extern int __cm13_141; extern int __cm13_142; extern int __cm13_143; extern int __cm13_144; extern int __cm13_145; extern int __cm13_146;
++#line 1368
+ static void set_region(struct core_mmu_table_info *tbl_info,
+ 		struct tee_mmap_region *region)
+ {
+@@ -1374,6 +1407,8 @@
+ 	}
+ }
+ 
++extern int __cm14_0; extern int __cm14_1; extern int __cm14_2; extern int __cm14_3; extern int __cm14_4; extern int __cm14_5; extern int __cm14_6; extern int __cm14_7; extern int __cm14_8; extern int __cm14_9; extern int __cm14_10; extern int __cm14_11; extern int __cm14_12; extern int __cm14_13; extern int __cm14_14; extern int __cm14_15; extern int __cm14_16; extern int __cm14_17; extern int __cm14_18; extern int __cm14_19; extern int __cm14_20; extern int __cm14_21; extern int __cm14_22; extern int __cm14_23; extern int __cm14_24; extern int __cm14_25; extern int __cm14_26; extern int __cm14_27; extern int __cm14_28; extern int __cm14_29; extern int __cm14_30; extern int __cm14_31; extern int __cm14_32; extern int __cm14_33; extern int __cm14_34; extern int __cm14_35; extern int __cm14_36; extern int __cm14_37; extern int __cm14_38; extern int __cm14_39; extern int __cm14_40; extern int __cm14_41; extern int __cm14_42; extern int __cm14_43; extern int __cm14_44; extern int __cm14_45; extern int __cm14_46; extern int __cm14_47; extern int __cm14_48; extern int __cm14_49; extern int __cm14_50; extern int __cm14_51; extern int __cm14_52; extern int __cm14_53; extern int __cm14_54; extern int __cm14_55; extern int __cm14_56; extern int __cm14_57; extern int __cm14_58; extern int __cm14_59; extern int __cm14_60; extern int __cm14_61; extern int __cm14_62;
++#line 1392
+ static void set_pg_region(struct core_mmu_table_info *dir_info,
+ 			struct vm_region *region, struct pgt **pgt,
+ 			struct core_mmu_table_info *pg_info)
+@@ -1469,6 +1504,8 @@
+ 	return true;
+ }
+ 
++extern int __cm15_0; extern int __cm15_1; extern int __cm15_2;
++#line 1488
+ void core_mmu_map_region(struct mmu_partition *prtn, struct tee_mmap_region *mm)
+ {
+ 	struct core_mmu_table_info tbl_info;
+@@ -1523,6 +1560,8 @@
+ 	}
+ }
+ 
++extern int __cm16_0; extern int __cm16_1; extern int __cm16_2; extern int __cm16_3; extern int __cm16_4; extern int __cm16_5; extern int __cm16_6; extern int __cm16_7; extern int __cm16_8; extern int __cm16_9; extern int __cm16_10; extern int __cm16_11; extern int __cm16_12; extern int __cm16_13; extern int __cm16_14; extern int __cm16_15; extern int __cm16_16; extern int __cm16_17; extern int __cm16_18; extern int __cm16_19; extern int __cm16_20; extern int __cm16_21; extern int __cm16_22; extern int __cm16_23; extern int __cm16_24; extern int __cm16_25; extern int __cm16_26; extern int __cm16_27; extern int __cm16_28; extern int __cm16_29; extern int __cm16_30; extern int __cm16_31; extern int __cm16_32; extern int __cm16_33; extern int __cm16_34; extern int __cm16_35; extern int __cm16_36; extern int __cm16_37; extern int __cm16_38; extern int __cm16_39; extern int __cm16_40; extern int __cm16_41; extern int __cm16_42; extern int __cm16_43; extern int __cm16_44; extern int __cm16_45; extern int __cm16_46; extern int __cm16_47; extern int __cm16_48; extern int __cm16_49; extern int __cm16_50; extern int __cm16_51; extern int __cm16_52; extern int __cm16_53; extern int __cm16_54; extern int __cm16_55; extern int __cm16_56; extern int __cm16_57; extern int __cm16_58; extern int __cm16_59; extern int __cm16_60; extern int __cm16_61; extern int __cm16_62; extern int __cm16_63; extern int __cm16_64; extern int __cm16_65; extern int __cm16_66; extern int __cm16_67; extern int __cm16_68; extern int __cm16_69; extern int __cm16_70; extern int __cm16_71; extern int __cm16_72; extern int __cm16_73; extern int __cm16_74; extern int __cm16_75;
++#line 1542
+ TEE_Result core_mmu_map_pages(vaddr_t vstart, paddr_t *pages, size_t num_pages,
+ 			      enum teecore_memtypes memtype)
+ {
+@@ -1600,6 +1639,8 @@
+ 	return ret;
+ }
+ 
++extern int __cm17_0; extern int __cm17_1; extern int __cm17_2; extern int __cm17_3; extern int __cm17_4; extern int __cm17_5; extern int __cm17_6; extern int __cm17_7; extern int __cm17_8; extern int __cm17_9; extern int __cm17_10; extern int __cm17_11; extern int __cm17_12; extern int __cm17_13; extern int __cm17_14; extern int __cm17_15; extern int __cm17_16; extern int __cm17_17; extern int __cm17_18; extern int __cm17_19; extern int __cm17_20; extern int __cm17_21; extern int __cm17_22; extern int __cm17_23; extern int __cm17_24; extern int __cm17_25; extern int __cm17_26; extern int __cm17_27; extern int __cm17_28; extern int __cm17_29; extern int __cm17_30; extern int __cm17_31; extern int __cm17_32; extern int __cm17_33; extern int __cm17_34; extern int __cm17_35; extern int __cm17_36; extern int __cm17_37; extern int __cm17_38; extern int __cm17_39; extern int __cm17_40; extern int __cm17_41; extern int __cm17_42;
++#line 1619
+ void core_mmu_unmap_pages(vaddr_t vstart, size_t num_pages)
+ {
+ 	struct core_mmu_table_info tbl_info;
+@@ -1737,6 +1778,8 @@
+ 	return true;
+ }
+ 
++extern int __cm18_0; extern int __cm18_1; extern int __cm18_2; extern int __cm18_3; extern int __cm18_4; extern int __cm18_5; extern int __cm18_6; extern int __cm18_7; extern int __cm18_8; extern int __cm18_9; extern int __cm18_10; extern int __cm18_11; extern int __cm18_12; extern int __cm18_13; extern int __cm18_14; extern int __cm18_15; extern int __cm18_16; extern int __cm18_17; extern int __cm18_18; extern int __cm18_19; extern int __cm18_20; extern int __cm18_21; extern int __cm18_22; extern int __cm18_23; extern int __cm18_24; extern int __cm18_25; extern int __cm18_26; extern int __cm18_27; extern int __cm18_28; extern int __cm18_29; extern int __cm18_30; extern int __cm18_31; extern int __cm18_32; extern int __cm18_33; extern int __cm18_34; extern int __cm18_35; extern int __cm18_36; extern int __cm18_37; extern int __cm18_38; extern int __cm18_39; extern int __cm18_40; extern int __cm18_41; extern int __cm18_42; extern int __cm18_43; extern int __cm18_44; extern int __cm18_45; extern int __cm18_46; extern int __cm18_47; extern int __cm18_48; extern int __cm18_49; extern int __cm18_50; extern int __cm18_51; extern int __cm18_52; extern int __cm18_53; extern int __cm18_54; extern int __cm18_55; extern int __cm18_56; extern int __cm18_57; extern int __cm18_58; extern int __cm18_59; extern int __cm18_60; extern int __cm18_61; extern int __cm18_62; extern int __cm18_63; extern int __cm18_64; extern int __cm18_65; extern int __cm18_66; extern int __cm18_67; extern int __cm18_68; extern int __cm18_69; extern int __cm18_70; extern int __cm18_71; extern int __cm18_72; extern int __cm18_73; extern int __cm18_74; extern int __cm18_75; extern int __cm18_76; extern int __cm18_77; extern int __cm18_78; extern int __cm18_79; extern int __cm18_80; extern int __cm18_81; extern int __cm18_82; extern int __cm18_83; extern int __cm18_84; extern int __cm18_85; extern int __cm18_86; extern int __cm18_87; extern int __cm18_88; extern int __cm18_89; extern int __cm18_90; extern int __cm18_91; extern int __cm18_92; extern int __cm18_93; extern int __cm18_94; extern int __cm18_95; extern int __cm18_96; extern int __cm18_97; extern int __cm18_98; extern int __cm18_99; extern int __cm18_100; extern int __cm18_101; extern int __cm18_102; extern int __cm18_103; extern int __cm18_104; extern int __cm18_105; extern int __cm18_106; extern int __cm18_107;
++#line 1758
+ unsigned int asid_alloc(void)
+ {
+ 	uint32_t exceptions = cpu_spin_lock_xsave(&g_asid_spinlock);
+@@ -1755,6 +1798,8 @@
+ 	return r;
+ }
+ 
++extern int __cm19_0; extern int __cm19_1; extern int __cm19_2; extern int __cm19_3; extern int __cm19_4; extern int __cm19_5; extern int __cm19_6; extern int __cm19_7; extern int __cm19_8; extern int __cm19_9; extern int __cm19_10; extern int __cm19_11; extern int __cm19_12; extern int __cm19_13; extern int __cm19_14; extern int __cm19_15; extern int __cm19_16; extern int __cm19_17; extern int __cm19_18; extern int __cm19_19; extern int __cm19_20; extern int __cm19_21; extern int __cm19_22; extern int __cm19_23; extern int __cm19_24; extern int __cm19_25; extern int __cm19_26; extern int __cm19_27; extern int __cm19_28; extern int __cm19_29; extern int __cm19_30; extern int __cm19_31; extern int __cm19_32; extern int __cm19_33; extern int __cm19_34; extern int __cm19_35; extern int __cm19_36; extern int __cm19_37; extern int __cm19_38; extern int __cm19_39; extern int __cm19_40; extern int __cm19_41; extern int __cm19_42; extern int __cm19_43; extern int __cm19_44; extern int __cm19_45; extern int __cm19_46; extern int __cm19_47; extern int __cm19_48; extern int __cm19_49; extern int __cm19_50; extern int __cm19_51; extern int __cm19_52; extern int __cm19_53; extern int __cm19_54; extern int __cm19_55; extern int __cm19_56; extern int __cm19_57; extern int __cm19_58; extern int __cm19_59; extern int __cm19_60; extern int __cm19_61; extern int __cm19_62; extern int __cm19_63; extern int __cm19_64; extern int __cm19_65; extern int __cm19_66; extern int __cm19_67; extern int __cm19_68; extern int __cm19_69; extern int __cm19_70; extern int __cm19_71; extern int __cm19_72; extern int __cm19_73; extern int __cm19_74; extern int __cm19_75; extern int __cm19_76; extern int __cm19_77; extern int __cm19_78; extern int __cm19_79; extern int __cm19_80; extern int __cm19_81; extern int __cm19_82; extern int __cm19_83; extern int __cm19_84; extern int __cm19_85; extern int __cm19_86; extern int __cm19_87; extern int __cm19_88; extern int __cm19_89; extern int __cm19_90; extern int __cm19_91; extern int __cm19_92; extern int __cm19_93; extern int __cm19_94; extern int __cm19_95; extern int __cm19_96; extern int __cm19_97; extern int __cm19_98; extern int __cm19_99; extern int __cm19_100; extern int __cm19_101; extern int __cm19_102; extern int __cm19_103; extern int __cm19_104; extern int __cm19_105; extern int __cm19_106; extern int __cm19_107; extern int __cm19_108; extern int __cm19_109; extern int __cm19_110; extern int __cm19_111; extern int __cm19_112; extern int __cm19_113; extern int __cm19_114; extern int __cm19_115; extern int __cm19_116; extern int __cm19_117; extern int __cm19_118; extern int __cm19_119; extern int __cm19_120; extern int __cm19_121; extern int __cm19_122; extern int __cm19_123; extern int __cm19_124; extern int __cm19_125; extern int __cm19_126; extern int __cm19_127; extern int __cm19_128; extern int __cm19_129; extern int __cm19_130;
++#line 1776
+ void asid_free(unsigned int asid)
+ {
+ 	uint32_t exceptions = cpu_spin_lock_xsave(&g_asid_spinlock);
+@@ -1817,6 +1862,8 @@
+ #endif
+ 
+ #if defined(CFG_TEE_CORE_DEBUG)
++extern int __cm20_0; extern int __cm20_1; extern int __cm20_2; extern int __cm20_3; extern int __cm20_4; extern int __cm20_5; extern int __cm20_6; extern int __cm20_7; extern int __cm20_8; extern int __cm20_9; extern int __cm20_10; extern int __cm20_11; extern int __cm20_12; extern int __cm20_13; extern int __cm20_14; extern int __cm20_15; extern int __cm20_16; extern int __cm20_17;
++#line 1838
+ static void check_pa_matches_va(void *va, paddr_t pa)
+ {
+ 	TEE_Result res;
+@@ -1909,6 +1956,8 @@
+ }
+ 
+ #if defined(CFG_TEE_CORE_DEBUG)
++extern int __cm21_0; extern int __cm21_1; extern int __cm21_2; extern int __cm21_3; extern int __cm21_4; extern int __cm21_5; extern int __cm21_6; extern int __cm21_7; extern int __cm21_8; extern int __cm21_9; extern int __cm21_10; extern int __cm21_11; extern int __cm21_12; extern int __cm21_13; extern int __cm21_14; extern int __cm21_15; extern int __cm21_16; extern int __cm21_17; extern int __cm21_18; extern int __cm21_19; extern int __cm21_20; extern int __cm21_21; extern int __cm21_22; extern int __cm21_23; extern int __cm21_24; extern int __cm21_25; extern int __cm21_26; extern int __cm21_27; extern int __cm21_28; extern int __cm21_29; extern int __cm21_30; extern int __cm21_31; extern int __cm21_32; extern int __cm21_33; extern int __cm21_34; extern int __cm21_35; extern int __cm21_36; extern int __cm21_37; extern int __cm21_38; extern int __cm21_39; extern int __cm21_40; extern int __cm21_41; extern int __cm21_42; extern int __cm21_43; extern int __cm21_44; extern int __cm21_45; extern int __cm21_46; extern int __cm21_47; extern int __cm21_48; extern int __cm21_49; extern int __cm21_50; extern int __cm21_51; extern int __cm21_52; extern int __cm21_53; extern int __cm21_54; extern int __cm21_55; extern int __cm21_56; extern int __cm21_57; extern int __cm21_58; extern int __cm21_59; extern int __cm21_60; extern int __cm21_61; extern int __cm21_62; extern int __cm21_63; extern int __cm21_64; extern int __cm21_65; extern int __cm21_66;
++#line 1930
+ static void check_va_matches_pa(paddr_t pa, void *va)
+ {
+ 	paddr_t p;
+@@ -2053,6 +2102,8 @@
+ }
+ #endif
+ 
++extern int __cm22_0; extern int __cm22_1; extern int __cm22_2; extern int __cm22_3; extern int __cm22_4; extern int __cm22_5; extern int __cm22_6; extern int __cm22_7; extern int __cm22_8; extern int __cm22_9; extern int __cm22_10; extern int __cm22_11; extern int __cm22_12; extern int __cm22_13; extern int __cm22_14; extern int __cm22_15; extern int __cm22_16; extern int __cm22_17; extern int __cm22_18; extern int __cm22_19; extern int __cm22_20; extern int __cm22_21; extern int __cm22_22; extern int __cm22_23; extern int __cm22_24; extern int __cm22_25; extern int __cm22_26; extern int __cm22_27; extern int __cm22_28; extern int __cm22_29; extern int __cm22_30; extern int __cm22_31; extern int __cm22_32; extern int __cm22_33; extern int __cm22_34; extern int __cm22_35; extern int __cm22_36; extern int __cm22_37; extern int __cm22_38; extern int __cm22_39; extern int __cm22_40; extern int __cm22_41; extern int __cm22_42; extern int __cm22_43; extern int __cm22_44; extern int __cm22_45; extern int __cm22_46; extern int __cm22_47; extern int __cm22_48; extern int __cm22_49; extern int __cm22_50; extern int __cm22_51; extern int __cm22_52; extern int __cm22_53; extern int __cm22_54; extern int __cm22_55; extern int __cm22_56; extern int __cm22_57; extern int __cm22_58; extern int __cm22_59; extern int __cm22_60; extern int __cm22_61; extern int __cm22_62; extern int __cm22_63; extern int __cm22_64; extern int __cm22_65; extern int __cm22_66; extern int __cm22_67; extern int __cm22_68; extern int __cm22_69; extern int __cm22_70; extern int __cm22_71; extern int __cm22_72; extern int __cm22_73; extern int __cm22_74; extern int __cm22_75; extern int __cm22_76; extern int __cm22_77; extern int __cm22_78; extern int __cm22_79; extern int __cm22_80; extern int __cm22_81; extern int __cm22_82; extern int __cm22_83; extern int __cm22_84; extern int __cm22_85; extern int __cm22_86; extern int __cm22_87; extern int __cm22_88; extern int __cm22_89; extern int __cm22_90; extern int __cm22_91; extern int __cm22_92; extern int __cm22_93; extern int __cm22_94; extern int __cm22_95; extern int __cm22_96; extern int __cm22_97; extern int __cm22_98; extern int __cm22_99; extern int __cm22_100; extern int __cm22_101; extern int __cm22_102; extern int __cm22_103; extern int __cm22_104; extern int __cm22_105; extern int __cm22_106; extern int __cm22_107; extern int __cm22_108; extern int __cm22_109; extern int __cm22_110; extern int __cm22_111; extern int __cm22_112; extern int __cm22_113; extern int __cm22_114; extern int __cm22_115; extern int __cm22_116; extern int __cm22_117; extern int __cm22_118; extern int __cm22_119; extern int __cm22_120; extern int __cm22_121; extern int __cm22_122; extern int __cm22_123; extern int __cm22_124; extern int __cm22_125; extern int __cm22_126; extern int __cm22_127; extern int __cm22_128; extern int __cm22_129; extern int __cm22_130; extern int __cm22_131; extern int __cm22_132; extern int __cm22_133; extern int __cm22_134; extern int __cm22_135; extern int __cm22_136; extern int __cm22_137; extern int __cm22_138; extern int __cm22_139; extern int __cm22_140; extern int __cm22_141; extern int __cm22_142; extern int __cm22_143; extern int __cm22_144; extern int __cm22_145; extern int __cm22_146; extern int __cm22_147; extern int __cm22_148; extern int __cm22_149; extern int __cm22_150; extern int __cm22_151; extern int __cm22_152; extern int __cm22_153; extern int __cm22_154; extern int __cm22_155; extern int __cm22_156; extern int __cm22_157; extern int __cm22_158; extern int __cm22_159; extern int __cm22_160; extern int __cm22_161; extern int __cm22_162; extern int __cm22_163; extern int __cm22_164; extern int __cm22_165; extern int __cm22_166; extern int __cm22_167; extern int __cm22_168; extern int __cm22_169; extern int __cm22_170; extern int __cm22_171; extern int __cm22_172; extern int __cm22_173; extern int __cm22_174; extern int __cm22_175; extern int __cm22_176; extern int __cm22_177; extern int __cm22_178; extern int __cm22_179; extern int __cm22_180; extern int __cm22_181; extern int __cm22_182; extern int __cm22_183; extern int __cm22_184; extern int __cm22_185; extern int __cm22_186; extern int __cm22_187; extern int __cm22_188; extern int __cm22_189; extern int __cm22_190; extern int __cm22_191; extern int __cm22_192; extern int __cm22_193; extern int __cm22_194; extern int __cm22_195; extern int __cm22_196; extern int __cm22_197; extern int __cm22_198; extern int __cm22_199; extern int __cm22_200; extern int __cm22_201; extern int __cm22_202; extern int __cm22_203; extern int __cm22_204; extern int __cm22_205; extern int __cm22_206; extern int __cm22_207; extern int __cm22_208; extern int __cm22_209; extern int __cm22_210; extern int __cm22_211; extern int __cm22_212; extern int __cm22_213; extern int __cm22_214; extern int __cm22_215; extern int __cm22_216; extern int __cm22_217; extern int __cm22_218; extern int __cm22_219; extern int __cm22_220; extern int __cm22_221; extern int __cm22_222; extern int __cm22_223; extern int __cm22_224; extern int __cm22_225; extern int __cm22_226; extern int __cm22_227; extern int __cm22_228; extern int __cm22_229; extern int __cm22_230; extern int __cm22_231; extern int __cm22_232; extern int __cm22_233; extern int __cm22_234; extern int __cm22_235; extern int __cm22_236; extern int __cm22_237; extern int __cm22_238; extern int __cm22_239; extern int __cm22_240; extern int __cm22_241; extern int __cm22_242; extern int __cm22_243; extern int __cm22_244; extern int __cm22_245; extern int __cm22_246; extern int __cm22_247; extern int __cm22_248; extern int __cm22_249; extern int __cm22_250; extern int __cm22_251; extern int __cm22_252; extern int __cm22_253; extern int __cm22_254; extern int __cm22_255; extern int __cm22_256; extern int __cm22_257; extern int __cm22_258; extern int __cm22_259; extern int __cm22_260; extern int __cm22_261; extern int __cm22_262; extern int __cm22_263; extern int __cm22_264; extern int __cm22_265; extern int __cm22_266; extern int __cm22_267; extern int __cm22_268; extern int __cm22_269; extern int __cm22_270; extern int __cm22_271; extern int __cm22_272; extern int __cm22_273; extern int __cm22_274; extern int __cm22_275; extern int __cm22_276; extern int __cm22_277; extern int __cm22_278; extern int __cm22_279; extern int __cm22_280; extern int __cm22_281; extern int __cm22_282; extern int __cm22_283; extern int __cm22_284; extern int __cm22_285; extern int __cm22_286; extern int __cm22_287; extern int __cm22_288; extern int __cm22_289; extern int __cm22_290; extern int __cm22_291; extern int __cm22_292; extern int __cm22_293; extern int __cm22_294; extern int __cm22_295; extern int __cm22_296; extern int __cm22_297; extern int __cm22_298; extern int __cm22_299; extern int __cm22_300; extern int __cm22_301; extern int __cm22_302; extern int __cm22_303; extern int __cm22_304; extern int __cm22_305; extern int __cm22_306; extern int __cm22_307; extern int __cm22_308; extern int __cm22_309; extern int __cm22_310; extern int __cm22_311; extern int __cm22_312; extern int __cm22_313; extern int __cm22_314; extern int __cm22_315; extern int __cm22_316; extern int __cm22_317; extern int __cm22_318; extern int __cm22_319; extern int __cm22_320; extern int __cm22_321; extern int __cm22_322; extern int __cm22_323; extern int __cm22_324; extern int __cm22_325; extern int __cm22_326; extern int __cm22_327; extern int __cm22_328; extern int __cm22_329; extern int __cm22_330; extern int __cm22_331; extern int __cm22_332; extern int __cm22_333; extern int __cm22_334; extern int __cm22_335; extern int __cm22_336; extern int __cm22_337; extern int __cm22_338; extern int __cm22_339; extern int __cm22_340; extern int __cm22_341; extern int __cm22_342; extern int __cm22_343; extern int __cm22_344; extern int __cm22_345; extern int __cm22_346; extern int __cm22_347; extern int __cm22_348; extern int __cm22_349; extern int __cm22_350; extern int __cm22_351; extern int __cm22_352; extern int __cm22_353; extern int __cm22_354; extern int __cm22_355; extern int __cm22_356; extern int __cm22_357; extern int __cm22_358; extern int __cm22_359; extern int __cm22_360; extern int __cm22_361; extern int __cm22_362; extern int __cm22_363; extern int __cm22_364; extern int __cm22_365; extern int __cm22_366; extern int __cm22_367; extern int __cm22_368; extern int __cm22_369; extern int __cm22_370; extern int __cm22_371; extern int __cm22_372; extern int __cm22_373; extern int __cm22_374; extern int __cm22_375; extern int __cm22_376; extern int __cm22_377; extern int __cm22_378; extern int __cm22_379; extern int __cm22_380; extern int __cm22_381; extern int __cm22_382; extern int __cm22_383; extern int __cm22_384; extern int __cm22_385; extern int __cm22_386; extern int __cm22_387; extern int __cm22_388; extern int __cm22_389; extern int __cm22_390; extern int __cm22_391; extern int __cm22_392; extern int __cm22_393; extern int __cm22_394; extern int __cm22_395; extern int __cm22_396; extern int __cm22_397; extern int __cm22_398; extern int __cm22_399; extern int __cm22_400; extern int __cm22_401; extern int __cm22_402; extern int __cm22_403; extern int __cm22_404; extern int __cm22_405; extern int __cm22_406; extern int __cm22_407; extern int __cm22_408; extern int __cm22_409; extern int __cm22_410; extern int __cm22_411; extern int __cm22_412; extern int __cm22_413; extern int __cm22_414; extern int __cm22_415; extern int __cm22_416; extern int __cm22_417; extern int __cm22_418; extern int __cm22_419; extern int __cm22_420; extern int __cm22_421; extern int __cm22_422; extern int __cm22_423; extern int __cm22_424; extern int __cm22_425; extern int __cm22_426; extern int __cm22_427; extern int __cm22_428; extern int __cm22_429; extern int __cm22_430; extern int __cm22_431; extern int __cm22_432; extern int __cm22_433; extern int __cm22_434; extern int __cm22_435; extern int __cm22_436; extern int __cm22_437; extern int __cm22_438; extern int __cm22_439; extern int __cm22_440; extern int __cm22_441; extern int __cm22_442; extern int __cm22_443; extern int __cm22_444; extern int __cm22_445; extern int __cm22_446; extern int __cm22_447; extern int __cm22_448; extern int __cm22_449; extern int __cm22_450; extern int __cm22_451; extern int __cm22_452; extern int __cm22_453; extern int __cm22_454; extern int __cm22_455; extern int __cm22_456; extern int __cm22_457; extern int __cm22_458; extern int __cm22_459; extern int __cm22_460; extern int __cm22_461; extern int __cm22_462; extern int __cm22_463; extern int __cm22_464; extern int __cm22_465; extern int __cm22_466; extern int __cm22_467; extern int __cm22_468; extern int __cm22_469; extern int __cm22_470; extern int __cm22_471; extern int __cm22_472; extern int __cm22_473; extern int __cm22_474; extern int __cm22_475; extern int __cm22_476; extern int __cm22_477; extern int __cm22_478; extern int __cm22_479; extern int __cm22_480; extern int __cm22_481; extern int __cm22_482; extern int __cm22_483; extern int __cm22_484; extern int __cm22_485; extern int __cm22_486; extern int __cm22_487; extern int __cm22_488; extern int __cm22_489; extern int __cm22_490; extern int __cm22_491; extern int __cm22_492; extern int __cm22_493; extern int __cm22_494; extern int __cm22_495; extern int __cm22_496; extern int __cm22_497; extern int __cm22_498; extern int __cm22_499; extern int __cm22_500; extern int __cm22_501; extern int __cm22_502; extern int __cm22_503; extern int __cm22_504; extern int __cm22_505; extern int __cm22_506; extern int __cm22_507; extern int __cm22_508; extern int __cm22_509; extern int __cm22_510; extern int __cm22_511; extern int __cm22_512; extern int __cm22_513; extern int __cm22_514; extern int __cm22_515; extern int __cm22_516; extern int __cm22_517; extern int __cm22_518; extern int __cm22_519; extern int __cm22_520; extern int __cm22_521; extern int __cm22_522; extern int __cm22_523; extern int __cm22_524; extern int __cm22_525; extern int __cm22_526; extern int __cm22_527; extern int __cm22_528; extern int __cm22_529; extern int __cm22_530; extern int __cm22_531; extern int __cm22_532; extern int __cm22_533; extern int __cm22_534; extern int __cm22_535; extern int __cm22_536; extern int __cm22_537; extern int __cm22_538; extern int __cm22_539; extern int __cm22_540; extern int __cm22_541; extern int __cm22_542; extern int __cm22_543; extern int __cm22_544; extern int __cm22_545; extern int __cm22_546; extern int __cm22_547; extern int __cm22_548; extern int __cm22_549; extern int __cm22_550; extern int __cm22_551; extern int __cm22_552; extern int __cm22_553; extern int __cm22_554; extern int __cm22_555; extern int __cm22_556; extern int __cm22_557; extern int __cm22_558; extern int __cm22_559; extern int __cm22_560; extern int __cm22_561; extern int __cm22_562; extern int __cm22_563; extern int __cm22_564; extern int __cm22_565; extern int __cm22_566; extern int __cm22_567; extern int __cm22_568; extern int __cm22_569; extern int __cm22_570; extern int __cm22_571; extern int __cm22_572; extern int __cm22_573; extern int __cm22_574; extern int __cm22_575; extern int __cm22_576; extern int __cm22_577; extern int __cm22_578; extern int __cm22_579; extern int __cm22_580; extern int __cm22_581; extern int __cm22_582; extern int __cm22_583; extern int __cm22_584; extern int __cm22_585; extern int __cm22_586; extern int __cm22_587; extern int __cm22_588; extern int __cm22_589; extern int __cm22_590; extern int __cm22_591; extern int __cm22_592; extern int __cm22_593; extern int __cm22_594; extern int __cm22_595; extern int __cm22_596; extern int __cm22_597; extern int __cm22_598; extern int __cm22_599; extern int __cm22_600; extern int __cm22_601; extern int __cm22_602; extern int __cm22_603; extern int __cm22_604; extern int __cm22_605; extern int __cm22_606; extern int __cm22_607; extern int __cm22_608; extern int __cm22_609; extern int __cm22_610; extern int __cm22_611; extern int __cm22_612; extern int __cm22_613; extern int __cm22_614; extern int __cm22_615; extern int __cm22_616; extern int __cm22_617; extern int __cm22_618; extern int __cm22_619; extern int __cm22_620; extern int __cm22_621; extern int __cm22_622; extern int __cm22_623; extern int __cm22_624; extern int __cm22_625; extern int __cm22_626; extern int __cm22_627; extern int __cm22_628; extern int __cm22_629; extern int __cm22_630; extern int __cm22_631; extern int __cm22_632; extern int __cm22_633; extern int __cm22_634; extern int __cm22_635; extern int __cm22_636; extern int __cm22_637; extern int __cm22_638; extern int __cm22_639; extern int __cm22_640; extern int __cm22_641; extern int __cm22_642; extern int __cm22_643; extern int __cm22_644; extern int __cm22_645; extern int __cm22_646; extern int __cm22_647; extern int __cm22_648; extern int __cm22_649; extern int __cm22_650; extern int __cm22_651; extern int __cm22_652; extern int __cm22_653; extern int __cm22_654; extern int __cm22_655; extern int __cm22_656; extern int __cm22_657; extern int __cm22_658; extern int __cm22_659; extern int __cm22_660; extern int __cm22_661; extern int __cm22_662; extern int __cm22_663; extern int __cm22_664; extern int __cm22_665; extern int __cm22_666; extern int __cm22_667; extern int __cm22_668; extern int __cm22_669; extern int __cm22_670; extern int __cm22_671; extern int __cm22_672; extern int __cm22_673; extern int __cm22_674; extern int __cm22_675; extern int __cm22_676; extern int __cm22_677; extern int __cm22_678; extern int __cm22_679; extern int __cm22_680; extern int __cm22_681; extern int __cm22_682; extern int __cm22_683; extern int __cm22_684; extern int __cm22_685; extern int __cm22_686; extern int __cm22_687; extern int __cm22_688; extern int __cm22_689; extern int __cm22_690; extern int __cm22_691; extern int __cm22_692; extern int __cm22_693; extern int __cm22_694; extern int __cm22_695; extern int __cm22_696; extern int __cm22_697; extern int __cm22_698; extern int __cm22_699; extern int __cm22_700; extern int __cm22_701; extern int __cm22_702; extern int __cm22_703; extern int __cm22_704; extern int __cm22_705; extern int __cm22_706; extern int __cm22_707; extern int __cm22_708; extern int __cm22_709; extern int __cm22_710; extern int __cm22_711; extern int __cm22_712; extern int __cm22_713; extern int __cm22_714; extern int __cm22_715; extern int __cm22_716; extern int __cm22_717; extern int __cm22_718; extern int __cm22_719; extern int __cm22_720; extern int __cm22_721; extern int __cm22_722; extern int __cm22_723; extern int __cm22_724; extern int __cm22_725; extern int __cm22_726; extern int __cm22_727; extern int __cm22_728; extern int __cm22_729; extern int __cm22_730; extern int __cm22_731; extern int __cm22_732; extern int __cm22_733; extern int __cm22_734; extern int __cm22_735; extern int __cm22_736; extern int __cm22_737; extern int __cm22_738; extern int __cm22_739; extern int __cm22_740; extern int __cm22_741; extern int __cm22_742; extern int __cm22_743; extern int __cm22_744; extern int __cm22_745; extern int __cm22_746; extern int __cm22_747; extern int __cm22_748; extern int __cm22_749; extern int __cm22_750; extern int __cm22_751; extern int __cm22_752; extern int __cm22_753; extern int __cm22_754; extern int __cm22_755; extern int __cm22_756; extern int __cm22_757; extern int __cm22_758; extern int __cm22_759; extern int __cm22_760; extern int __cm22_761; extern int __cm22_762; extern int __cm22_763; extern int __cm22_764; extern int __cm22_765; extern int __cm22_766; extern int __cm22_767; extern int __cm22_768; extern int __cm22_769; extern int __cm22_770; extern int __cm22_771; extern int __cm22_772; extern int __cm22_773; extern int __cm22_774; extern int __cm22_775; extern int __cm22_776; extern int __cm22_777; extern int __cm22_778; extern int __cm22_779; extern int __cm22_780; extern int __cm22_781; extern int __cm22_782; extern int __cm22_783; extern int __cm22_784; extern int __cm22_785; extern int __cm22_786; extern int __cm22_787; extern int __cm22_788; extern int __cm22_789; extern int __cm22_790; extern int __cm22_791; extern int __cm22_792; extern int __cm22_793; extern int __cm22_794; extern int __cm22_795; extern int __cm22_796; extern int __cm22_797; extern int __cm22_798; extern int __cm22_799; extern int __cm22_800; extern int __cm22_801; extern int __cm22_802; extern int __cm22_803; extern int __cm22_804; extern int __cm22_805; extern int __cm22_806; extern int __cm22_807; extern int __cm22_808; extern int __cm22_809; extern int __cm22_810; extern int __cm22_811; extern int __cm22_812; extern int __cm22_813; extern int __cm22_814; extern int __cm22_815; extern int __cm22_816; extern int __cm22_817; extern int __cm22_818; extern int __cm22_819; extern int __cm22_820; extern int __cm22_821; extern int __cm22_822; extern int __cm22_823; extern int __cm22_824; extern int __cm22_825; extern int __cm22_826; extern int __cm22_827; extern int __cm22_828; extern int __cm22_829; extern int __cm22_830; extern int __cm22_831; extern int __cm22_832; extern int __cm22_833; extern int __cm22_834; extern int __cm22_835; extern int __cm22_836; extern int __cm22_837; extern int __cm22_838; extern int __cm22_839; extern int __cm22_840; extern int __cm22_841; extern int __cm22_842; extern int __cm22_843; extern int __cm22_844; extern int __cm22_845; extern int __cm22_846; extern int __cm22_847; extern int __cm22_848; extern int __cm22_849; extern int __cm22_850; extern int __cm22_851; extern int __cm22_852; extern int __cm22_853; extern int __cm22_854; extern int __cm22_855; extern int __cm22_856; extern int __cm22_857; extern int __cm22_858; extern int __cm22_859; extern int __cm22_860; extern int __cm22_861; extern int __cm22_862; extern int __cm22_863; extern int __cm22_864; extern int __cm22_865; extern int __cm22_866; extern int __cm22_867; extern int __cm22_868; extern int __cm22_869; extern int __cm22_870; extern int __cm22_871; extern int __cm22_872; extern int __cm22_873; extern int __cm22_874; extern int __cm22_875; extern int __cm22_876; extern int __cm22_877; extern int __cm22_878; extern int __cm22_879; extern int __cm22_880; extern int __cm22_881; extern int __cm22_882; extern int __cm22_883; extern int __cm22_884; extern int __cm22_885; extern int __cm22_886; extern int __cm22_887; extern int __cm22_888; extern int __cm22_889; extern int __cm22_890; extern int __cm22_891; extern int __cm22_892; extern int __cm22_893; extern int __cm22_894; extern int __cm22_895; extern int __cm22_896; extern int __cm22_897; extern int __cm22_898; extern int __cm22_899; extern int __cm22_900; extern int __cm22_901; extern int __cm22_902; extern int __cm22_903; extern int __cm22_904; extern int __cm22_905; extern int __cm22_906; extern int __cm22_907; extern int __cm22_908; extern int __cm22_909; extern int __cm22_910; extern int __cm22_911; extern int __cm22_912; extern int __cm22_913; extern int __cm22_914; extern int __cm22_915; extern int __cm22_916; extern int __cm22_917; extern int __cm22_918; extern int __cm22_919; extern int __cm22_920; extern int __cm22_921; extern int __cm22_922; extern int __cm22_923; extern int __cm22_924; extern int __cm22_925; extern int __cm22_926; extern int __cm22_927; extern int __cm22_928; extern int __cm22_929; extern int __cm22_930; extern int __cm22_931; extern int __cm22_932; extern int __cm22_933; extern int __cm22_934; extern int __cm22_935; extern int __cm22_936; extern int __cm22_937; extern int __cm22_938; extern int __cm22_939; extern int __cm22_940; extern int __cm22_941; extern int __cm22_942; extern int __cm22_943; extern int __cm22_944; extern int __cm22_945; extern int __cm22_946; extern int __cm22_947; extern int __cm22_948; extern int __cm22_949; extern int __cm22_950; extern int __cm22_951; extern int __cm22_952; extern int __cm22_953;
++#line 2080
+ vaddr_t io_pa_or_va(struct io_pa_va *p)
+ {
+ 	assert(p->pa);
+--- a/core/arch/arm/mm/tee_mmu.c
++++ b/core/arch/arm/mm/tee_mmu.c
+@@ -325,6 +325,7 @@
+ 	return TEE_ERROR_ITEM_NOT_FOUND;
+ }
+ 
++#line 327
+ TEE_Result vm_remap(struct user_ta_ctx *utc, vaddr_t *new_va, vaddr_t old_va,
+ 		    size_t len, size_t pad_begin, size_t pad_end)
+ {
+@@ -1010,6 +1011,7 @@
+ 	return thread_get_tsd()->ctx;
+ }
+ 
++#line 1011
+ void teecore_init_ta_ram(void)
+ {
+ 	vaddr_t s;
+@@ -1056,6 +1058,7 @@
+ }
+ 
+ #ifdef CFG_CORE_RESERVED_SHM
++#line 1066
+ void teecore_init_pub_ram(void)
+ {
+ 	vaddr_t s;
+--- a/core/arch/arm/mm/core_mmu_v7.c
++++ b/core/arch/arm/mm/core_mmu_v7.c
+@@ -237,6 +237,7 @@
+ }
+ 
+ static vaddr_t core_mmu_get_main_ttb_va(struct mmu_partition *prtn)
++#line 244
+ {
+ 	return (vaddr_t)prtn->l1_tables[0];
+ }
+@@ -255,6 +256,7 @@
+ 	return (vaddr_t)prtn->ul1_tables[thread_get_id()];
+ }
+ 
++#line 263
+ static paddr_t core_mmu_get_ul1_ttb_pa(struct mmu_partition *prtn)
+ {
+ 	paddr_t pa = virt_to_phys((void *)core_mmu_get_ul1_ttb_va(prtn));
+@@ -267,6 +269,7 @@
+ static void *core_mmu_alloc_l2(struct mmu_partition *prtn, size_t size)
+ {
+ 	uint32_t to_alloc = ROUNDUP(size, NUM_L2_ENTRIES * SMALL_PAGE_SIZE) /
++#line 276
+ 		(NUM_L2_ENTRIES * SMALL_PAGE_SIZE);
+ 
+ 	DMSG("L2 table used: %d/%d", prtn->tables_used + to_alloc,
+@@ -797,6 +800,7 @@
+ 
+ 	/*
+ 	 * The value of CONTEXTIDR is initially undefined, set it 0 since
++#line 802
+ 	 * we don't have a user mode context to activate yet.
+ 	 */
+ 	write_contextidr(0);
+--- a/core/arch/arm/kernel/generic_boot.c
++++ b/core/arch/arm/kernel/generic_boot.c
+@@ -1019,6 +1019,8 @@
+ #endif /*!CFG_DT*/
+ 
+ #ifdef CFG_CORE_DYN_SHM
++extern int __gb3_0;
++#line 1085
+ static void discover_nsec_memory(void)
+ {
+ 	struct core_mmu_phys_mem *mem;
+@@ -1055,6 +1057,7 @@
+ }
+ #endif /*!CFG_CORE_DYN_SHM*/
+ 
++#line 1123
+ void init_tee_runtime(void)
+ {
+ #ifdef CFG_VIRTUALIZATION
+@@ -1075,8 +1078,8 @@
+ TEE_Result plat_init(void);
+ #endif
+ 
+-extern int __gb4_0; extern int __gb4_1; extern int __gb4_2; extern int __gb4_3; extern int __gb4_4; extern int __gb4_5; extern int __gb4_6; extern int __gb4_7; extern int __gb4_8; extern int __gb4_9; extern int __gb4_10; extern int __gb4_11; extern int __gb4_12; extern int __gb4_13; extern int __gb4_14; extern int __gb4_15; extern int __gb4_16; extern int __gb4_17; extern int __gb4_18; extern int __gb4_19; extern int __gb4_20; extern int __gb4_21; extern int __gb4_22; extern int __gb4_23; extern int __gb4_24; extern int __gb4_25; extern int __gb4_26; extern int __gb4_27; extern int __gb4_28; extern int __gb4_29; extern int __gb4_30; extern int __gb4_31; extern int __gb4_32; extern int __gb4_33; extern int __gb4_34; extern int __gb4_35; extern int __gb4_36; extern int __gb4_37; extern int __gb4_38; extern int __gb4_39; extern int __gb4_40; extern int __gb4_41; extern int __gb4_42; extern int __gb4_43; extern int __gb4_44;
+-#line 1076
++extern int __gb4_0; extern int __gb4_1; extern int __gb4_2; extern int __gb4_3; extern int __gb4_4; extern int __gb4_5; extern int __gb4_6; extern int __gb4_7; extern int __gb4_8; extern int __gb4_9; extern int __gb4_10; extern int __gb4_11; extern int __gb4_12; extern int __gb4_13; extern int __gb4_14; extern int __gb4_15; extern int __gb4_16; extern int __gb4_17; extern int __gb4_18; extern int __gb4_19; extern int __gb4_20; extern int __gb4_21; extern int __gb4_22; extern int __gb4_23; extern int __gb4_24; extern int __gb4_25; extern int __gb4_26; extern int __gb4_27; extern int __gb4_28; extern int __gb4_29; extern int __gb4_30; extern int __gb4_31; extern int __gb4_32; extern int __gb4_33; extern int __gb4_34; extern int __gb4_35; extern int __gb4_36; extern int __gb4_37; extern int __gb4_38; extern int __gb4_39; extern int __gb4_40; extern int __gb4_41; extern int __gb4_42; extern int __gb4_43;
++#line 1128
+ static void init_primary_helper(unsigned long pageable_part,
+ 				unsigned long nsec_entry, unsigned long fdt)
+ {
+@@ -1094,7 +1097,7 @@
+ 
+ #ifdef CFG_SUN8IW20P1
+ 	/* Observed T113 vendor ordering, original function0x41b0bee0. */
+-	IMSG("OP-TEE version: %s", core_v_str);
++	trace_printf_helper_raw(TRACE_INFO, true, "\n");
+ #endif
+ 
+ #ifndef CFG_VIRTUALIZATION
+@@ -1109,7 +1112,7 @@
+ 	configure_console_from_dt();
+ 
+ #ifdef CFG_SUN8IW20P1
+-	MSG_RAW("\n");
++	MSG_RAW("OP-TEE version: %s", core_v_str);
+ #else
+ 	IMSG("OP-TEE version: %s", core_v_str);
+ #endif
+@@ -1133,7 +1136,7 @@
+ KEEP_PAGER(generic_boot_get_handlers);
+ 
+ extern int __gb5_0; extern int __gb5_1; extern int __gb5_2; extern int __gb5_3; extern int __gb5_4; extern int __gb5_5; extern int __gb5_6; extern int __gb5_7; extern int __gb5_8; extern int __gb5_9; extern int __gb5_10; extern int __gb5_11; extern int __gb5_12; extern int __gb5_13; extern int __gb5_14;
+-#line 1131
++#line 1186
+ static void init_secondary_helper(unsigned long nsec_entry)
+ {
+ 	/*
+@@ -1184,7 +1187,7 @@
+ }
+ 
+ #ifdef CFG_SUN8IW20P1
+-uint32_t standby_ns_resume_entry;
++extern uint32_t standby_ns_resume_entry;
+ 
+ void standby_resume_hook_before_return(void);
+ void standby_system_suspend_hook(void);
+--- a/core/arch/arm/kernel/generic_entry_a32.S
++++ b/core/arch/arm/kernel/generic_entry_a32.S
+@@ -601,7 +601,7 @@
+ 	bl	plat_cpu_reset_early
+ 	set_sctlr
+ 	isb
+-	ldr	r0, =reset_vect_table
++	ldr	r0, =_start
+ 	write_vbar r0
+ 	set_sp
+ 	blx	plat_cpu_reset_late
+--- a/core/arch/arm/tee/entry_fast.c
++++ b/core/arch/arm/tee/entry_fast.c
+@@ -21,7 +21,9 @@
+ #endif
+ 
+ #ifdef CFG_SUN8IW20P1
+-extern uint32_t tee_spare_head[], standby_ns_resume_entry;
++extern uint32_t tee_spare_head[];
++uint32_t standby_ns_resume_entry;
++#line 23
+ extern void standby_host_resume_entry(void);
+ void sunxi_arisc_handler(struct thread_smc_args *args);
+ void sunxi_keybox_smc_handler(struct thread_smc_args *args);
+@@ -202,9 +204,9 @@
+ 
+ 	trace_printf(__func__, 297, TRACE_DEBUG, true, "%s %d\n",
+ 		     __func__, 297);
+-	dram_size = tee_spare_head[3];
+-	drm_size = tee_spare_head[4];
+ 	args->a0 = OPTEE_SMC_RETURN_OK;
++	drm_size = tee_spare_head[4];
++	dram_size = tee_spare_head[3];
+ 	args->a1 = ((dram_size - drm_size) << 20) + 0x40000000;
+ 	args->a2 = drm_size << 20;
+ 	args->a3 = 0x2000000;
+@@ -367,9 +369,6 @@
+ 	case OPTEE_SMC_BOOT_SECONDARY:
+ 		tee_entry_boot_secondary(args);
+ 		break;
+-	case OPTEE_SMC_GET_THREAD_COUNT:
+-		tee_entry_get_thread_count(args);
+-		break;
+ 
+ #if defined(CFG_VIRTUALIZATION)
+ 	case OPTEE_SMC_VM_CREATED:
+@@ -398,6 +397,9 @@
+ 	case 0xb2000219:
+ 		args->a0 = TEE_ERROR_NOT_SUPPORTED;
+ 		break;
++	case OPTEE_SMC_GET_THREAD_COUNT:
++		tee_entry_get_thread_count(args);
++		break;
+ 	case 0xb200021b:
+ 		args->a0 = OPTEE_SMC_RETURN_OK;
+ 		args->a1 = 2;
+--- a/core/arch/arm/kernel/abort.c
++++ b/core/arch/arm/kernel/abort.c
+@@ -18,6 +18,7 @@
+ #include <trace.h>
+ 
+ #include "thread_private.h"
++#line 26
+ 
+ enum fault_type {
+ 	FAULT_TYPE_USER_TA_PANIC,
+--- a/core/tee/tee_svc.c
++++ b/core/tee/tee_svc.c
+@@ -1123,12 +1123,12 @@
+ 	struct sunxi_efuse_key_info key_info;
+ 	TEE_Result res;
+ 
+-	memcpy(key_info.name, name, sizeof(key_info.name));
++	tee_svc_copy_from_user(key_info.name, name, sizeof(key_info.name));
+ 	key_info.len = len;
+ 	key_info.key_data = malloc(len);
+ 	if (!key_info.key_data)
+ 		return TEE_ERROR_OUT_OF_MEMORY;
+-	memcpy(key_info.key_data, data, len);
++	tee_svc_copy_from_user(key_info.key_data, data, len);
+ 	res = (TEE_Result)sunxi_efuse_write(&key_info);
+ 	free(key_info.key_data);
+ 	return res;
+--- a/core/lib/libtomcrypt/sm2-pke.c
++++ b/core/lib/libtomcrypt/sm2-pke.c
+@@ -216,8 +216,10 @@
+ 		}
+ 
+ 		ltc_res = mp_init_multi(&h, NULL);
+-		if (ltc_res != CRYPT_OK)
+-			return TEE_ERROR_OUT_OF_MEMORY;
++		if (ltc_res != CRYPT_OK) {
++			res = TEE_ERROR_OUT_OF_MEMORY;
++			goto out;
++		}
+ 
+ 		ltc_res = mp_set_int(h, ltc_key.dp.cofactor);
+ 		if (ltc_res != CRYPT_OK) {
+--- a/core/arch/arm/plat-sun8iw20p1/hash_install.c
++++ b/core/arch/arm/plat-sun8iw20p1/hash_install.c
+@@ -1,5 +1,5 @@
+-/* Storage for the source-reconstructed boot hash installer in hash_install_asm.S. */
++/* Storage moved to core/drivers/sunxi_hash.c to match stock .bss layout. */
+ #include <stdint.h>
+ struct sunxi_hash_entry { char name[16]; uint8_t digest[32]; };
+-struct sunxi_hash_entry *sunxi_hash_list;
+-int sunxi_hash_count;
++extern struct sunxi_hash_entry *sunxi_hash_list;
++extern int sunxi_hash_count;

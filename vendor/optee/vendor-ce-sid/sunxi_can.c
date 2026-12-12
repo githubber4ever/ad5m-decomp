@@ -26,7 +26,7 @@
 
 static vaddr_t can_ctrl_base[CAN_MAX_NUM];
 static vaddr_t can_ccu_base;
-static vaddr_t can_gpio_base;
+static vaddr_t can_pin_base;
 
 int can_check_chip_id(uint32_t chip_id)
 {
@@ -46,8 +46,8 @@ int can_check_config(uint32_t can_id, uint32_t gpio_pa, uint32_t can_pa,
 		return -1;
 	}
 
-	if (!can_gpio_base)
-		can_gpio_base = (vaddr_t)phys_to_virt_io(gpio_pa);
+	if (!can_pin_base)
+		can_pin_base = (vaddr_t)phys_to_virt_io(gpio_pa);
 	if (!can_ctrl_base[can_id])
 		can_ctrl_base[can_id] = (vaddr_t)phys_to_virt_io(can_pa);
 	if (!can_ccu_base)
@@ -59,7 +59,7 @@ int can_check_config(uint32_t can_id, uint32_t gpio_pa, uint32_t can_pa,
 void can_get_addr(uint32_t can_id, uint32_t *gpio_va, uint32_t *can_va,
 		  uint32_t *ccu_va)
 {
-	*gpio_va = (uint32_t)can_gpio_base;
+	*gpio_va = (uint32_t)can_pin_base;
 	*can_va = (uint32_t)can_ctrl_base[can_id];
 	*ccu_va = (uint32_t)can_ccu_base;
 }
