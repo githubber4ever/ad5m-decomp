@@ -1,0 +1,47 @@
+--- a/core/drivers/sunxi_keybox.c
++++ b/core/drivers/sunxi_keybox.c
+@@ -116,6 +116,12 @@
+ 		*q++ = c;
+ 	}
+ 
++	goto check_exist;
++full:
++	trace_printf(__func__, 204, TRACE_ERROR, true,
++		     "all item has been used\n");
++	return -1;
++check_exist:
+ 	for (i = 0; i < KEYBOX_MAX_ITEMS; i++) {
+ 		if (keybox_table[i].valid &&
+ 		    strcmp(lower_name, keybox_table[i].name) == 0) {
+@@ -135,9 +141,7 @@
+ 			if (!keybox_table[i].valid)
+ 				goto found;
+ 		}
+-		trace_printf(__func__, 204, TRACE_ERROR, true,
+-			     "all item has been used\n");
+-		return -1;
++		goto full;
+ 	}
+ found:
+ 	keybox_table[i].len = in->len;
+@@ -179,7 +183,7 @@
+ 		} else {
+ 			memcpy(keybox_table[i].data, tmp_buf, in->len);
+ 		}
+-		keybox_table[i].valid = 1;
++		goto drm_ok;
+ 	} else {
+ 		if (strcmp(lower_name, "hdcpkey") == 0 ||
+ 		    strcmp(lower_name, "verify-boot") == 0) {
+@@ -187,6 +191,11 @@
+ 			keybox_table[i].valid = 1;
+ 			goto ok;
+ 		}
++		goto nondrm_dec;
++drm_ok:
++		keybox_table[i].valid = 1;
++		goto ok;
++nondrm_dec:
+ 		memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);
+ 		trace_printf(NULL, 0, TRACE_INFO, true,
+ 			     "Do secure storage decrypted !!\n");

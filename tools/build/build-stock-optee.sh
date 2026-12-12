@@ -105,7 +105,10 @@ post_copy_patches=("$patchdir/0032-source-standby-host-unwind-directives.patch"
                    "$patchdir/0037-source-rodata-drivers-post-copy.patch"
                    "$patchdir/0039-source-rodata-plat-and-drivers-post-copy.patch"
                    "$patchdir/0042-source-wave10-post-copy.patch"
-                   "$patchdir/0043-source-wave11-zero.patch")
+                   "$patchdir/0043-source-wave11-zero.patch"
+                   "$patchdir/0044-source-wave12-keybox.patch"
+                   "$patchdir/0045-source-wave12-utils.patch"
+                   "$patchdir/0046-source-wave12-drm.patch")
 for source_patch in "${patches[@]}"; do
     patch --batch --forward --fuzz=0 -s -p1 -d "$out/source-tree" < "$source_patch"
 done

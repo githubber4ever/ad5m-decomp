@@ -29,6 +29,7 @@ BR2_TARGET_GENERIC_GETTY=y
 BR2_TARGET_GENERIC_GETTY_PORT="ttyS3"
 BR2_TARGET_GENERIC_GETTY_BAUDRATE_115200=y
 BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_AD5M_STOCK_PATH)/board/reforge/stock/rootfs-overlay"
+BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_AD5M_STOCK_PATH)/board/reforge/stock/patches"
 
 # Core userspace packages (clean stock parity, no Tina bloat)
 BR2_PACKAGE_BUSYBOX=y

@@ -1,0 +1,176 @@
+From: AD5M Open Stock-ABI Build <dev@reforge.local>
+Subject: [PATCH] Convert C++20 designated initializers to C++11 aggregate init for GCC 5.3.1
+
+GCC 5.3.1 in C++11 mode rejects non-trivial (field-skipping) designated
+initializers with:
+  sorry, unimplemented: non-trivial designated initializers not supported
+
+Convert green_as_number, PyGreenlet_Type, and PyGreenletUnswitchable_Type
+from C++20 designated initializers to standard positional C++11 aggregate
+initializers matching CPython 3.x PyNumberMethods and PyTypeObject layouts.
+
+Signed-off-by: AD5M Open Stock-ABI Build <dev@reforge.local>
+---
+--- a/src/greenlet/PyGreenlet.cpp
++++ b/src/greenlet/PyGreenlet.cpp
+@@ -778,36 +778,64 @@
+ };
+ 
+ static PyNumberMethods green_as_number = {
+-  .nb_bool=(inquiry)green_bool,
++    0, /* nb_add */
++    0, /* nb_subtract */
++    0, /* nb_multiply */
++    0, /* nb_remainder */
++    0, /* nb_divmod */
++    0, /* nb_power */
++    0, /* nb_negative */
++    0, /* nb_positive */
++    0, /* nb_absolute */
++    (inquiry)green_bool, /* nb_bool */
+ };
+ 
+ 
+ PyTypeObject PyGreenlet_Type = {
+-    .ob_base=PyVarObject_HEAD_INIT(NULL, 0)
+-    .tp_name="greenlet.greenlet", /* tp_name */
+-    .tp_basicsize=sizeof(PyGreenlet),  /* tp_basicsize */
++    PyVarObject_HEAD_INIT(NULL, 0)
++    "greenlet.greenlet", /* tp_name */
++    sizeof(PyGreenlet), /* tp_basicsize */
++    0, /* tp_itemsize */
+     /* methods */
+-    .tp_dealloc=(destructor)green_dealloc, /* tp_dealloc */
+-    .tp_repr=(reprfunc)green_repr,      /* tp_repr */
+-    .tp_as_number=&green_as_number,          /* tp_as _number*/
+-    .tp_flags=G_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE, /* tp_flags */
+-    .tp_doc="greenlet(run=None, parent=None) -> greenlet\n\n"
++    (destructor)green_dealloc, /* tp_dealloc */
++    0, /* tp_vectorcall_offset */
++    0, /* tp_getattr */
++    0, /* tp_setattr */
++    0, /* tp_as_async */
++    (reprfunc)green_repr, /* tp_repr */
++    &green_as_number, /* tp_as_number */
++    0, /* tp_as_sequence */
++    0, /* tp_as_mapping */
++    0, /* tp_hash */
++    0, /* tp_call */
++    0, /* tp_str */
++    0, /* tp_getattro */
++    0, /* tp_setattro */
++    0, /* tp_as_buffer */
++    G_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE, /* tp_flags */
++    "greenlet(run=None, parent=None) -> greenlet\n\n"
+     "Creates a new greenlet object (without running it).\n\n"
+     " - *run* -- The callable to invoke.\n"
+     " - *parent* -- The parent greenlet. The default is the current "
+     "greenlet.",                        /* tp_doc */
+-    .tp_traverse=(traverseproc)green_traverse, /* tp_traverse */
+-    .tp_clear=(inquiry)green_clear,         /* tp_clear */
+-    .tp_weaklistoffset=offsetof(PyGreenlet, weakreflist),  /* tp_weaklistoffset */
+-
+-    .tp_methods=green_methods,                      /* tp_methods */
+-    .tp_members=green_members,                      /* tp_members */
+-    .tp_getset=green_getsets,                      /* tp_getset */
+-    .tp_dictoffset=offsetof(PyGreenlet, dict),         /* tp_dictoffset */
+-    .tp_init=(initproc)green_init,               /* tp_init */
+-    .tp_alloc=PyType_GenericAlloc,                  /* tp_alloc */
+-    .tp_new=(newfunc)green_new,                          /* tp_new */
+-    .tp_free=PyObject_GC_Del,                   /* tp_free */
++    (traverseproc)green_traverse, /* tp_traverse */
++    (inquiry)green_clear, /* tp_clear */
++    0, /* tp_richcompare */
++    offsetof(PyGreenlet, weakreflist), /* tp_weaklistoffset */
++    0, /* tp_iter */
++    0, /* tp_iternext */
++    green_methods, /* tp_methods */
++    green_members, /* tp_members */
++    green_getsets, /* tp_getset */
++    0, /* tp_base */
++    0, /* tp_dict */
++    0, /* tp_descr_get */
++    0, /* tp_descr_set */
++    offsetof(PyGreenlet, dict), /* tp_dictoffset */
++    (initproc)green_init, /* tp_init */
++    PyType_GenericAlloc, /* tp_alloc */
++    (newfunc)green_new, /* tp_new */
++    PyObject_GC_Del, /* tp_free */
+ #ifndef Py_GIL_DISABLED
+ /*
+   We may have been handling this wrong all along.
+@@ -830,7 +858,7 @@
+   on GIL builds, at least in 3.14? See if we can catch an assertion
+   failure in the GC on regular 3.14 as well.
+  */
+-    .tp_is_gc=(inquiry)green_is_gc,         /* tp_is_gc */
++    (inquiry)green_is_gc, /* tp_is_gc */
+ #endif
+ };
+ 
+--- a/src/greenlet/PyGreenletUnswitchable.cpp
++++ b/src/greenlet/PyGreenletUnswitchable.cpp
+@@ -126,23 +126,48 @@
+ };
+ 
+ PyTypeObject PyGreenletUnswitchable_Type = {
+-    .ob_base = PyVarObject_HEAD_INIT(NULL, 0)
+-    .tp_name = "greenlet._greenlet.UnswitchableGreenlet",
+-    .tp_dealloc = (destructor)green_dealloc,
+-    .tp_flags = G_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE,
+-    .tp_doc = "Undocumented internal class for testing error conditions",
+-    .tp_traverse = (traverseproc)green_traverse,
+-    .tp_clear = (inquiry)green_clear,
+-
+-    .tp_getset = green_unswitchable_getsets,
+-    .tp_base = &PyGreenlet_Type,
+-    .tp_init = (initproc)green_init,
+-    .tp_alloc = PyType_GenericAlloc,
+-    .tp_new = (newfunc)green_unswitchable_new,
+-    .tp_free = PyObject_GC_Del,
++    PyVarObject_HEAD_INIT(NULL, 0)
++    "greenlet._greenlet.UnswitchableGreenlet", /* tp_name */
++    0, /* tp_basicsize */
++    0, /* tp_itemsize */
++    (destructor)green_dealloc, /* tp_dealloc */
++    0, /* tp_vectorcall_offset */
++    0, /* tp_getattr */
++    0, /* tp_setattr */
++    0, /* tp_as_async */
++    0, /* tp_repr */
++    0, /* tp_as_number */
++    0, /* tp_as_sequence */
++    0, /* tp_as_mapping */
++    0, /* tp_hash */
++    0, /* tp_call */
++    0, /* tp_str */
++    0, /* tp_getattro */
++    0, /* tp_setattro */
++    0, /* tp_as_buffer */
++    G_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE, /* tp_flags */
++    "Undocumented internal class for testing error conditions", /* tp_doc */
++    (traverseproc)green_traverse, /* tp_traverse */
++    (inquiry)green_clear, /* tp_clear */
++    0, /* tp_richcompare */
++    0, /* tp_weaklistoffset */
++    0, /* tp_iter */
++    0, /* tp_iternext */
++    0, /* tp_methods */
++    0, /* tp_members */
++    green_unswitchable_getsets, /* tp_getset */
++    &PyGreenlet_Type, /* tp_base */
++    0, /* tp_dict */
++    0, /* tp_descr_get */
++    0, /* tp_descr_set */
++    0, /* tp_dictoffset */
++    (initproc)green_init, /* tp_init */
++    PyType_GenericAlloc, /* tp_alloc */
++    (newfunc)green_unswitchable_new, /* tp_new */
++    PyObject_GC_Del, /* tp_free */
+ #ifndef Py_GIL_DISABLED
+     // See comments in the base type
+-    .tp_is_gc = (inquiry)green_is_gc,
++    (inquiry)green_is_gc, /* tp_is_gc */
+ #endif
+ };
+ 

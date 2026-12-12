@@ -1,0 +1,31 @@
+--- a/core/drivers/sunxi_smc_drm.c
++++ b/core/drivers/sunxi_smc_drm.c
+@@ -71,17 +71,24 @@
+ void *tee_shm_phys_to_virt(paddr_t pa)
+ {
+ 	paddr_t p = pa;
++	enum teecore_memtypes type;
+ 
+ 	if (p < default_nsec_shm_paddr ||
+ 	    p > default_nsec_shm_paddr + default_nsec_shm_size) {
+-		if (p >= tee_mm_sec_ddr.lo && p < tee_mm_sec_ddr.hi)
+-			return phys_to_virt(p, MEM_AREA_TA_RAM);
++		if (p < tee_mm_sec_ddr.lo || p >= tee_mm_sec_ddr.hi)
++			goto check_ram;
++		type = MEM_AREA_TA_RAM;
++		goto map;
+ 	} else {
+ 		return phys_to_virt(p, MEM_AREA_NSEC_SHM);
+ 	}
+ 
+-	if (p >= 0x41b00000U)
+-		return phys_to_virt(p, MEM_AREA_TEE_RAM_RW_DATA);
++check_ram:
++	if (p >= 0x41b00000U) {
++		type = MEM_AREA_TEE_RAM_RW_DATA;
++map:
++		return phys_to_virt(p, type);
++	}
+ 	if (p < 0x40000000U)
+ 		return phys_to_virt_io(p);
+ 
