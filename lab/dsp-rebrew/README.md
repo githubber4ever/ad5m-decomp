@@ -10,6 +10,18 @@ SHA-256 `3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1`
 [`cohort-candidate.config`](cohort-candidate.config) as documented in
 [Complete byte-identical DSP0 ELF](#complete-byte-identical-dsp0-elf).
 
+## Reconstruction Metrics
+
+| Metric | Value | Notes |
+|---|---|---|
+| **Whole-binary match (`dsp0.elf`)** | **261,240 / 261,240 B (100.00%)** | `0` differing bytes (`61ed4f19…`) |
+| **Flash partition match (`dsp0.part`)** | **1,048,576 / 1,048,576 B (100.00%)** | `0` differing bytes (`3ce7c4ff…`, incl. 392-B tail) |
+| **ELF sections matched** | **31 / 31 (100.00%)** | ELF header, 12 phdrs, all 31 sections + shdrs |
+| **Kernel C component proof** | **58 / 58 functions (100.00%)** | 10,305 / 10,305 init B, 263,152 B BSS (`cca2466d…`) |
+| **Rebrew standalone function proofs** | **2 / 2 verified** | `fls` (`0x32020b10`, 95 B, `EXACT`) + `main` (`0x3200bb60`, 28 B) |
+| **Dual-build determinism** | **Pass (12 / 12 checks)** | Clean reference-free rebuilds via Docker & `unshare` |
+| **Toolchain** | **Cadence Xtensa XCC 14.04 (`RI-2020.4`)** | `aw_axi_cfg0`, `-O3 -g3` (`reforge/xtensa-xcc`) |
+
 The compiler profile uses the supplied Docker image
 `reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0` (release image ID
 `sha256:3764bd12e1d4d26147146decdc18ef744486e3550b13e9bb9bc006e953faa0d9`,

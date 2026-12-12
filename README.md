@@ -6,11 +6,11 @@ Clean-room decompilation, reverse engineering, and byte-identical from-source re
 
 ## Rebrew Projects
 
-| Project | Target | Toolchain | Status |
-|---|---|---|---|
-| [`lab/dsp-rebrew/`](lab/dsp-rebrew/README.md) | `dsp0.elf` (261,240 B) + `dsp0.part` (1 MiB) | Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`) | ✅ **100% byte-identical** (`31/31` sections, Docker & `unshare`) |
-| [`lab/optee-rebrew/`](lab/optee-rebrew/README.md) | `optee.bin` (300,248 B) + `standby.bin` (8,400 B) | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM) | 🔄 `standby.bin` **100% byte-identical**; carrier **1,226 / 1,229 (99.76%)** size-matched, 0-B delta |
-| [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | 🚫 Excluded from rebuild; full toolchain fingerprinted & Rebrew scaffold ready |
+| Project | Target | Toolchain | Reconstruction Metrics | Status |
+|---|---|---|---|---|
+| [`lab/dsp-rebrew/`](lab/dsp-rebrew/README.md) | `dsp0.elf` (261,240 B) + `dsp0.part` (1 MiB) | Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`) | **261,240/261,240 B (100%)**, 31/31 sections, 58/58 kernel C funcs, 12/12 checks | ✅ **100% byte-identical** |
+| [`lab/optee-rebrew/`](lab/optee-rebrew/README.md) | `optee.bin` (300,248 B) + `standby.bin` (8,400 B) | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM) | **300,248/300,248 B (0-B delta)**, standby **100%**, **1,226/1,229 (99.76%)** `.ARM.exidx`, 54/54 vendor funcs clean | 🔄 **99.76% (Wave 7 active)** |
+| [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | **0/23,751 funcs (0.00%)**, 440 `STT_FILE`, **100%** toolchain & ABI fingerprinted | 🚫 Excluded (scaffold ready) |
 
 ## Repository Layout
 

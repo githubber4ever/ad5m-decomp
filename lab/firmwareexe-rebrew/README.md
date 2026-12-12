@@ -4,6 +4,17 @@ Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and forensic toolcha
 
 > **Important:** Stock binaries are never committed to this repository. Extract `firmwareExe` into the gitignored `../../build/firmwareexe-rebrew/` directory using `extract-firmwareexe.py`.
 
+## Reconstruction Metrics
+
+| Metric | Value | Notes |
+|---|---|---|
+| **Reconstruction scope** | **Scaffold & toolchain only (proprietary)** | Explicitly excluded from full stock OS source rebuild |
+| **Target binary (`firmwareExe`, 5.2.0 Pro)** | **9,946,238 B (9.5 MiB, 39 sections)** | Unstripped `.symtab`, SHA-256 `7cb00b58…` |
+| **Symbol & TU inventory** | **23,751 defined `FUNC` / 440 `STT_FILE`** | 23,558 Thumb-2 funcs + 193 ARM stubs; 94 `moc_*.cpp` |
+| **Functions reconstructed / matched** | **0 / 23,751 (0.00%)** | Ready for future Rebrew decompilation if desired |
+| **Toolchain & ABI fingerprint** | **100% identified** | Linaro GCC 4.9.4 (`4.9-2017.01`), `eglibc 2.19`, Qt 4.8.6 `qmake`, pure soft-float Thumb-2 (`0` VFP insns / 1,314,663) |
+| **Rebrew CLI smoke tests** | **Pass (`rebrew 6.147.0`)** | `binary fingerprints` & `binary asm show` verified |
+
 ## Quick Start
 
 ```bash

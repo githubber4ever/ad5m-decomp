@@ -16,6 +16,18 @@ Each file under `src/optee/` is a thin `#include` wrapper pointing directly at
 the canonical source file under `../../vendor/optee/`, so function-level
 verification always tests the tracked upstream sources without duplicating code.
 
+## Reconstruction Metrics
+
+| Metric | Value | Notes |
+|---|---|---|
+| **Whole-binary size (`optee.bin`)** | **300,248 / 300,248 B (0-B delta)** | Exact size match (Wave 6; Wave 7 in progress for 0-diff SHA) |
+| **SRAM standby (`standby.bin` & wrapper)** | **8,400 / 8,400 B (100.00%)** | `0` differing bytes (`4b3d43d3…`, `0x4000..0x7fff` 0 diffs) |
+| **`.ARM.exidx` functions size-matched** | **1,226 / 1,229 (99.76%)** | First 339 funcs `va_delta=0`; last 888 at `-4` B (`sunxi_keybox_store` 692/696 B) |
+| **Header & `.bss` / `.data` parity** | **3 header diffs / 0 `.bss` / 0 non-ptr `.data`** | Exact `.bss` end `0x41b54efc`; only 58 ptr bytes in `.data` from `-4` VA shift |
+| **Rebrew cataloged vendor functions** | **54 functions (7,268 B, 10 TUs)** | `rebrew test --all --no-promote`: **54 / 54 clean** |
+| **Dual-build determinism** | **Pass (`0` warnings under `WARNS=3`)** | Reference-free dual clean builds `cmp -s` exit 0 |
+| **Toolchain** | **Linaro GCC 5.3.1 (`2016.05`)** | `arm-linux-gnueabi`, Thumb-2 carrier / ARM standby |
+
 ## Prerequisites
 
 1. **Pinned toolchain:** Linaro GCC 5.3.1 (`2016.05`) `arm-linux-gnueabi-gcc`
