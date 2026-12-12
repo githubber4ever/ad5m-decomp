@@ -26,7 +26,7 @@ flowchart TB
     end
 
     subgraph L3["Layer 3: Userspace Rootfs (p6 ext4, 1.28 GiB) & Data (p7 ext4, 6.07 GiB)"]
-        rootfs["p6: Stock Open-Source Rootfs (BusyBox/glibc/Klipper v0.11/Qt4/Py3.7) — 15%"]:::wip
+        rootfs["p6: Stock Open-Source Rootfs (BusyBox/glibc/Klipper v0.11/Qt4/Py3.7 + ad5m-tools) — 30%"]:::wip
         fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI) — 0.92% First-Party (48 EXACT) + 76 LIBRARY (124 total, 6,098 B)"]:::wip
         udisk["p7: UDISK (/data/) + Whole-Disk Assembler & Backup GPT — 100%"]:::done
     end

@@ -20,7 +20,7 @@ flowchart TB
     end
 
     subgraph L3["Layer 3: Userspace Rootfs (p6 ext4, 1.28 GiB) & Data (p7 ext4, 6.07 GiB)"]
-        rootfs["p6: Stock Open-Source Rootfs (BusyBox/glibc/Klipper v0.11/Qt4/Py3.7) — 15%"]:::wip
+        rootfs["p6: Stock Open-Source Rootfs (BusyBox/glibc/Klipper v0.11/Qt4/Py3.7 + ad5m-tools) — 30%"]:::wip
         fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI) — 0.92% First-Party (48 EXACT) + 76 LIBRARY (124 total, 6,098 B)"]:::wip
         udisk["p7: UDISK (/data/) + Whole-Disk Assembler & Backup GPT — 100%"]:::done
     end
@@ -108,7 +108,7 @@ flowchart TB
 | Component | Target | Toolchain | Status | Notes / Proof |
 |---|---|---|:---:|---|
 | FlashForge `firmwareExe` UI binary | 9.95 MB, unstripped `.symtab`, 23,553 non-zero funcs | **Linaro GCC 4.9.4 (`4.9-2017.01`)** + GNU AS 2.24.0 + `eglibc 2.19` + `GLIBCXX_3.4.20` (`-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mthumb -O2 -std=gnu++11`) + **Qt 4.8.6 `qmake`** | 🔄 | **124 / 124 matched (123 EXACT + 1 RELOC, 6,098 B, 17 TUs)**: **48/5,209 (0.92%)** first-party `FUNCTION` + **76/11,101 (0.68%)** `LIBRARY` ([`lab/firmwareexe-rebrew/`](../../lab/firmwareexe-rebrew/README.md), [`DEPENDENCIES.md`](../../lab/firmwareexe-rebrew/DEPENDENCIES.md)) |
-| Stock open-source rootfs packages (BusyBox, glibc, Qt 4.8.6, Python 3.7.11, Klipper v0.11, FFmpeg 4.0.2, OpenSSL 1.0.2d/1.1, curl 7.55.1, Boost 1.58.0, init scripts) | `p6` rootfs | Linaro GCC 5.3.1 + Linaro GCC 4.9.4 (`arm-linux-gnueabi`, soft-float) | 🔄 | Complete package/version inventory & rebuild plan in [`2026-12-11-full-stock-os-rebuild-plan.md`](../plans/2026-12-11-full-stock-os-rebuild-plan.md) |
+| Stock open-source rootfs packages & clean-room helpers (`ad5m-tools`: `ffstartup-compat`, `nations-isp`, `eboard-iap`, `ad5m-chime`, splash generator; BusyBox, glibc, Qt 4.8.6, Python 3.7.11, Klipper v0.11, FFmpeg 4.0.2, OpenSSL, curl, Boost, init scripts) | `p6` rootfs | Linaro GCC 5.3.1 + Linaro GCC 4.9.4 (`arm-linux-gnueabi`, soft-float) | 🔄 | Phase 1 clean-room helpers (`br-external/package/ad5m-tools/`) & [`generate-stock-splashes.py`](../../tools/build/generate-stock-splashes.py) **✅ verified (15/15 pytest)**; full package rebuild plan in [`2026-12-11-full-stock-os-rebuild-plan.md`](../plans/2026-12-11-full-stock-os-rebuild-plan.md) |
 | Factory N32G455 MCU apps — **Stock Klipper v0.11** (`Mainboard-20230831.bin`, `Eboard-*.hex`) | N32G455 | `gcc-arm-none-eabi` 9.2.1 + Binutils 2.34 (`newlib-nano`, `-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp`, no `-flto`) + Nationstech N32G45x StdPeriph SDK | ❌ | Original stock runs **Klipper v0.11** + proprietary loadcell/TVOC code; cataloged across all 29 OTAs *(ReForge's source-built Klipper 13 is a separate replacement upgrade, not stock)* |
 | Factory Eboard 64-KiB IAP bootloader (`0x08000000..0x0800ffff`) | N32G455 | Unknown (ARM Cortex-M4) | ❌ | Absent from all OTAs; requires physical SWD/JTAG dump |
 | Physical flashing & on-hardware boot verification (G12) | Device | Hardware eMMC / FEL | ❌ | Not yet tested on physical hardware |

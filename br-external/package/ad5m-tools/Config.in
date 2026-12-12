@@ -1,0 +1,17 @@
+config BR2_PACKAGE_AD5M_TOOLS
+	bool "ad5m-tools"
+	help
+	  Clean-room open-source replacements for the small non-firmwareExe
+	  userspace helper utilities on the FlashForge Adventurer 5M / 5M Pro:
+
+	  - ffstartup-compat: reads /opt/PROGRAM/ffstartup.cfg, resolves the
+	    newest semantic version directories under
+	    /opt/PROGRAM/{kernel,control,library,software}/, loads env.cfg,
+	    and supervises the target UI process with restart-on-crash.
+	  - nations-isp: Nationstech N32G45x USART ROM bootloader ISP flasher
+	    (/dev/ttyS5 @ 230400 baud) with GPIO boot0/reset sequencing and
+	    CRC32 verification.
+	  - eboard-iap: Intel-HEX parser and CRC16-framed serial IAP flasher
+	    for the Eboard N32G455 toolhead MCU (/dev/ttyS1 @ 230400 baud).
+	  - ad5m-chime: plays an update-complete chime via buzzer sysfs, OSS
+	    /dev/dsp, or WAV output.
