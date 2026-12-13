@@ -36,15 +36,22 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-// Canonical base per ff_batch7_ui.cpp (class UpdateFirmwareDialog :
-// public QWidget, UiUpdateFirmware *ui at +0x14) and ff_batch7_ui2.cpp
-// (slots call accept(), a QDialog method, so the moc TU keeps QDialog).
-// ff_batch7_dtors.cpp's QWidget spelling and this TU's QDialog agree on
-// the +0x14 ui slot; do not "fix" to QWidget here or qt_metacall's
-// QDialog::qt_metacall chain would change. Slots below are the moc
-// order evidenced by qt_static_metacall cases 0..2.
+// Canonical base per ff_batch7_ui.cpp: class UpdateFirmwareDialog :
+// public QDialog (_ZTI20UpdateFirmwareDialog @0x3df9d0 base
+// _ZTI7QDialog), UiUpdateFirmware *ui at +0x14 (Ui.desc QTextEdit*
+// at Ui+0x18, setDescription @0x001804e8 ldr [ui,#0x18]). Slots call
+// accept() (QDialog method, ff_batch7_ui2.cpp), so QDialog is kept.
+// ff_batch7_dtors.cpp's QWidget spelling and this TU's QDialog agree
+// on the +0x14 ui slot; do not "fix" to QWidget here or qt_metacall's
+// QDialog::qt_metacall chain would change. Slot order below is the
+// qt_static_metacall case order 0..2 (0x0026cef0/.part.0 + 0x0026cf08).
+struct UiUpdateFirmware {
+    unsigned char pad_00[0x18];
+    void *desc; // +0x18 QTextEdit* in defining TU (not accessed here)
+};
 class UpdateFirmwareDialog : public QDialog {
 public:
+    UiUpdateFirmware *ui; // +0x14 (QDialog head 0x14, per ff_batch7_ui.cpp)
     void on_ok_clicked();
     void on_forceUpgrade_clicked();
     void on_cancel_clicked();

@@ -232,8 +232,9 @@ public:
     pthread_mutex_t m_mutex; // +0x00
     ~Mutex() throw();
 };
-// Canonical layout per ff_batch8_ffsdk.cpp FileInfo: f0/f4/f8 (uint32),
-// s1/s2 (std::string) at +0x0c/+0x10, 5*4B on target. Kept as a trivial
+// Canonical layout per ff_batch8_ffsdk.cpp FileInfo: type/size/mtime
+// at +0x00/+0x04/+0x08, name/user (std::string) at +0x0c/+0x10,
+// 5*4B on target. Kept as a trivial
 // pad here: string members would make vector<FileInfo> non-trivial and
 // change this TU's vector instantiation codegen (see ff_batch8_ffsdk.cpp
 // for the defining TU with the real layout).
@@ -244,8 +245,11 @@ struct FileInfo {
 
 class QTimer;
 
-// Canonical layout per ff_batch9_final_o2.cpp GlobalApplication ctor:
-// m_timer = new QTimer(0) at +0x08, m_mutex at +0x0c.
+// Canonical layout per ff_batch9_final_o2.cpp GlobalApplication ctor
+// @0x001a9c20: m_timer = new QTimer(0) at +0x08 (setInterval/connect/
+// start), m_mutex at +0x0c; +0x04 slot is inherited QObject d_ptr
+// (this TU spells it m_dptr, defining TU keeps it implicit -- same
+// offsets either way, cf. ClientAPI in ff_batch8_ui_dialogs.cpp).
 class GlobalApplication : public QApplication {
 public:
     void *m_dptr;         // +0x04 (QObject::d_ptr)
@@ -286,6 +290,9 @@ OssLogUploader::~OssLogUploader()
 
 class ShowFileList {
 public:
+    // QDialog head here is the flat pad (stock _ZTI12ShowFileList ->
+    // _ZTI7QDialog, ff_batch9_qwidget_thunks.cpp); +0x20 vector is
+    // the only member this TU's getQueueListFile @0x00068688 touches.
     uint8_t pad[0x20];
     std::vector<ffsdk::FileInfo> m_queueList; // +0x20
     void getQueueListFile(std::vector<ffsdk::FileInfo> &out);
@@ -315,12 +322,13 @@ void ShowFileList::getQueueListFile(std::vector<ffsdk::FileInfo> &out)
 // words are never accessed by these two bodies.
 class Serial {
 public:
-    uint8_t pad0[0x08]; // QObject base (vptr + d_ptr)
+    void *m_vptr; // +0x00 QObject vptr (flat head, see NOTE above)
+    void *m_dptr; // +0x04 QObject::d_ptr
     int m_fd;                    // +0x08
     std::string m_dev;           // +0x0c (ff_batch10_serial_qtlog ctor arg dev)
     std::string m_s2;            // +0x10 (ctor arg s2, name per defining TU)
     std::string m_s3;            // +0x14 (ctor arg s3, name per defining TU)
-    struct termios m_oldTermios; // +0x18
+    struct termios m_oldTermios; // +0x18 (60B, m_newTermios +0x54 in defining TU)
 
     std::string errmsg();
     int close();
@@ -357,11 +365,11 @@ int Serial::close()
 class License {
 public:
     struct Ui {
-        void *pad0;
-        QTextEdit *textEdit; // +0x04
+        void *pad0; // +0x00 (Ui::License pad_00[0x04], ff_batch11_dialogs.cpp)
+        QTextEdit *textEdit; // +0x04 (Ui::License::textEdit)
     };
-    uint8_t pad[0x14];
-    Ui *ui; // +0x14
+    uint8_t pad[0x14]; // QDialog head (first derived member ui @+0x14)
+    Ui *ui; // +0x14 (Ui::License* in defining TU)
 
     void on_down_pressed();
     void on_up_pressed();
@@ -387,14 +395,16 @@ void License::on_up_pressed()
 }
 
 // Canonical layout per ff_batch10_net_cloud.cpp AppRegInfo (size 0x80,
-// offsets unchanged): i28/i2c ints, u48 uint64 at +0x48.
+// offsets unchanged): s00..s24 strings (4B each), i28/i2c ints,
+// s30..s40 strings, u48 uint64 at +0x48 (pad_44 is the 4B alignment
+// gap before it, also in ff_batch9_struct_dtors.cpp), s50..s7c.
 struct AppRegInfo {
-    std::string s0, s1, s2, s3, s4, s5, s6, s7, s8, s9;
+    std::string s00, s04, s08, s0c, s10, s14, s18, s1c, s20, s24;
     int i28, i2c;
-    std::string s12, s13, s14, s15, s16;
-    uint8_t pad_44[0x04];
+    std::string s30, s34, s38, s3c, s40;
+    uint8_t pad_44[0x04]; // alignment gap before u48 @+0x48
     uint64_t u48;
-    std::string s20, s21, s22, s23, s24, s25, s26, s27, s28, s29, s30, s31;
+    std::string s50, s54, s58, s5c, s60, s64, s68, s6c, s70, s74, s78, s7c;
 
     AppRegInfo();
 };

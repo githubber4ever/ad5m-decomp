@@ -40,6 +40,8 @@ struct UnwindState {
 
 // _ZL14unwindCallbackP15_Unwind_ContextPv (LOCAL, CrashBacktrace.cpp,
 // defined in ff_batch9_free_funcs.cpp) — static linkage, not extern "C".
+// Shared layout with defining TU: ff_batch9_free_funcs.cpp
+// UnwindState { int fd; int depth; } (depth checked >=64 there).
 static _Unwind_Reason_Code unwindCallback(_Unwind_Context *context, void *arg);
 
 static const char *signalName(int sig)
@@ -221,12 +223,14 @@ namespace Qt {
 typedef QFlags<ImageConversionFlag> ImageConversionFlags;
 }
 
-// Qt 4.8.6 qpaintdevice.h: ushort painters (refcount) at +0x04 behind
-// vptr; ff_batch9_qwidget_thunks.cpp int spelling kept QImage::d at
+// Qt 4.8.6 qpaintdevice.h (third_party/qt/src/gui/painting/):
+// protected ushort painters (refcount) at +0x04 behind vptr;
+// ff_batch9_qwidget_thunks.cpp int spelling kept QImage::d at
 // +0x08 identically on ARM32, uint16_t is the upstream type.
 class QPaintDevice {
 public:
     virtual ~QPaintDevice();
+protected:
     uint16_t painters; // +0x04 (ushort in Qt 4.8.6)
 };
 
@@ -252,7 +256,7 @@ public:
         Format_RGB444,
         Format_ARGB4444_Premultiplied
     };
-    struct QImageData *d; // +0x08 (QImageData* upstream, qimage.h)
+    struct QImageData *d; // +0x08 (QImageData* upstream qimage.h:336)
     QImage();
     QImage(int width, int height, Format format);
     QImage(const QImage &other);
@@ -275,10 +279,15 @@ static inline int qRound(float d)
 // Binary: _ZTI11QrencodeApp base is _ZTI7QWidget (0x6a1188) and
 // _ZTV11QrencodeApp is 252B (ff_batch9_polish.cpp, ff_batch7_ui2.cpp),
 // i.e. QWidget-derived, not standalone. convertToGrayImage does not
-// touch `this`, so the base cannot alter its codegen.
+// touch `this`, so the base cannot alter its codegen. The 0x14 pad
+// is the QWidget head (QObject 8B + QWidget members to +0x14 where
+// ff_batch7_ui2.cpp/ff_batch11_mainwindow.cpp spell ui/members);
+// flat pad kept because this TU's stub QWidget has no virtuals and
+// deriving a real QWidget chain here would shift nothing this body
+// touches but risks vtable emission in this TU.
 class QWidget {
 public:
-    uint8_t pad[0x14];
+    uint8_t pad[0x14]; // QWidget head -> first derived member +0x14
 };
 
 class QrencodeApp : public QWidget {
@@ -466,6 +475,9 @@ extern "C" unsigned char *MD5(const unsigned char *d, size_t n, unsigned char *m
 
 class AliLiveUrlGenerator {
 public:
+    // Canonical ctor in ff_batch9_app_o2.cpp @0x002622e0
+    // (_ZN19AliLiveUrlGeneratorC1ESsSsSsSs): a/b/c/d moved into
+    // pushDomain/playDomain/pushKey/playKey in this order.
     std::string m_pushDomain; // +0x00
     std::string m_playDomain; // +0x04
     std::string m_pushKey;    // +0x08
