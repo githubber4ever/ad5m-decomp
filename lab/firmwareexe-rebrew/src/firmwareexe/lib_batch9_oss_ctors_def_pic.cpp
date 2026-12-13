@@ -8,6 +8,9 @@
 namespace AlibabaCloud {
 namespace OSS {
 
+// _M is the 4-byte word stand-in for each OSS member's type (std::string,
+// int64_t, bool+pad, ...) so default-ctor codegen (only the explicit
+// scalar stores in each ctor are emitted) matches; it is not a real type.
 struct _M { uint32_t d_; _M(); };
 class _VBase { public: _VBase(); virtual ~_VBase(); };
 

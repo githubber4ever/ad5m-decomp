@@ -4,13 +4,20 @@
 // here; sibling GDM methods are bound in ff_batch10_net_cloud/ff_batch11_*
 // and moc_* TUs. Moving them here needs rebrew rebinding (out of scope).
 
-// GlobalDomainManager is polymorphic (QObject-derived; _ZTV19GlobalDomainManager,
-// _ZN19GlobalDomainManagerD0Ev/D2Ev, qt_metacast/qt_metacall in moc_* TUs), so the
-// vptr occupies +0x00..+0x03. Keep member offsets (+0x40/+0x48/+0x50) unchanged.
+// GlobalDomainManager is QObject-derived (stock ctor 0x1dec3c: QObject
+// subobject at +0x00 (vptr + d_ptr, 8 bytes), m_stop +0x08, m_thread
+// +0x0c, m_threadStarted +0x10, QMutex +0x14, m_s18/m_deviceId/
+// m_deviceType/m_checkCode +0x18/+0x1c/+0x20/+0x24, region_domains
+// +0x28, m_forceRefresh/m_b3d/m_fastRefresh +0x3c/+0x3d/+0x3e;
+// _ZTV19GlobalDomainManager 0x3e4e90; signals sigDomainChanged/
+// sigAccountCleared in qt_meta_stringdata_GlobalDomainManager).
+// Only nextFailBackoffMs is defined in this TU, so the minimal
+// polymorphic stub below keeps the evidenced offsets (+0x40/+0x48/+0x50)
+// without pulling Qt headers (which would churn this EXACT -O2 match).
 class GlobalDomainManager {
 public:
     virtual ~GlobalDomainManager();
-    uint8_t pad0[0x3c];
+    uint8_t pad0[0x3c]; // QObject (+0x00) .. m_fastRefresh (+0x3e)
     uint32_t m_failCount; // +0x40
     uint8_t pad1[0x04];
     uint64_t m_nextRefreshMs; // +0x48, written by calcNextRefreshMs()

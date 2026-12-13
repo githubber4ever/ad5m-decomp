@@ -201,15 +201,26 @@ bool AlibabaCloud::OSS::tinyxml2::XMLUtil::IsUTF8Continuation(const char p)
 
 class XMLNode {
 public:
+    // Stock layout (ctor 0x34ac9c, _ZTVN...XMLNodeE 0x69e040 80B):
+    // vptr +0x00, then _document/_parent/_value(StrPair 12B)/_parseLineNum/
+    // _firstChild/_lastChild/_prev/_next/_userData/_memPool. No virtual
+    // dtor: stock vtable starts at ToElement (vptr+0x00), slots 14-16 are
+    // __cxa_pure_virtual (ShallowClone/ShallowEqual/Accept). Declaring
+    // `virtual ~XMLNode()` here would shift every slot by 2. Members below
+    // keep identical offsets/sizes, so getter/To* codegen is unchanged.
+    ~XMLNode();
+
     XMLDocument *_document;  // +0x04
     XMLNode *_parent;        // +0x08
-    uint8_t pad0[0x10];
+    StrPair _value;          // +0x0c (12 bytes -> +0x18)
+    int _parseLineNum;       // +0x18
     XMLNode *_firstChild;    // +0x1c
-    uint8_t pad1[0x08];
+    XMLNode *_lastChild;     // +0x20
+    XMLNode *_prev;          // +0x24
     XMLNode *_next;          // +0x28
-    uint8_t pad2[0x08];      // total 0x34
+    void *_userData;         // +0x2c
+    void *_memPool;          // +0x30 (total 0x34)
 
-    virtual ~XMLNode() {}
     XMLDocument *GetDocument();
     virtual XMLElement *ToElement();
     virtual XMLText *ToText();
@@ -448,8 +459,15 @@ const XMLUnknown *AlibabaCloud::OSS::tinyxml2::XMLUnknown::ToUnknown() const
 
 class XMLAttribute {
 public:
-    uint8_t pad0[0x20];
-    XMLAttribute *_next; // +0x20
+    // Stock ctor 0x34e688: vptr +0x00, StrPair ctors at +0x04/+0x10,
+    // _parseLineNum +0x1c, _next +0x20, _memPool +0x24. Virtual dtor
+    // (vtable 0x69c2c8: D1/D0 only) declared in sibling tinyxml2_extra.cpp.
+    virtual ~XMLAttribute();
+    StrPair _name;           // +0x04 (12 bytes)
+    StrPair _value;          // +0x10 (12 bytes)
+    int _parseLineNum;       // +0x1c
+    XMLAttribute *_next;     // +0x20
+    void *_memPool;          // +0x24
 
     const XMLAttribute *Next() const;
 };
@@ -510,7 +528,8 @@ class XMLDocument : public XMLNode {
 public:
     bool _writeBOM;              // +0x34
     bool _processEntities;       // +0x35
-    uint8_t pad0[0x06];
+    uint8_t pad0[0x02];          // +0x36
+    int _errorID;                // +0x38 (XMLError; ctor 0x34cb2c str [r3,#0x38])
     Whitespace _whitespaceMode;  // +0x3c
 
     virtual XMLDocument *ToDocument();
