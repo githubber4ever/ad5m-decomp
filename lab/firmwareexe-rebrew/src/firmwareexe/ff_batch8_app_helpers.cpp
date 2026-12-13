@@ -302,7 +302,10 @@ AppRegInfo::AppRegInfo() {}
 
 class CloudDecompressingDialog : public QWidget {
 public:
-    static CloudDecompressingDialog *s_instance;
+    // _ZN24CloudDecompressingDialog28instCloudDecompressingDialogE:
+    // GLOBAL OBJECT @0x6a25c8, .bss idx26, size 4. showDialog loads
+    // 0x6a25c8 via MOVW/MOVT. No symbol "...10s_instanceE" exists.
+    static CloudDecompressingDialog *instCloudDecompressingDialog;
     uint8_t pad[0x14];
 
     CloudDecompressingDialog(QWidget *parent = 0);
@@ -312,7 +315,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00266658
 void CloudDecompressingDialog::showDialog()
 {
-    if (s_instance)
+    if (instCloudDecompressingDialog)
         return;
     CloudDecompressingDialog *dlg = new CloudDecompressingDialog(0);
     dlg->setVisible(true);

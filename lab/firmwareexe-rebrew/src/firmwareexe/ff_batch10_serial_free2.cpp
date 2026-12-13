@@ -24,7 +24,9 @@ struct UnwindState {
     int depth;
 };
 
-extern _Unwind_Reason_Code unwindCallback(_Unwind_Context *context, void *arg);
+// _ZL14unwindCallbackP15_Unwind_ContextPv (LOCAL, CrashBacktrace.cpp,
+// defined in ff_batch9_free_funcs.cpp) — static linkage, not extern "C".
+static _Unwind_Reason_Code unwindCallback(_Unwind_Context *context, void *arg);
 
 static const char *signalName(int sig)
 {
@@ -63,7 +65,11 @@ static __attribute__((used)) void writeCrashToFd(int fd, int sig, siginfo_t *inf
 // registerCrashHandlers (0x000cd328, 140B)
 // ============================================================
 
-extern void crashSignalHandler(int sig, siginfo_t *info, void *ctx);
+// _ZL12crashHandleriP9siginfo_tPv (LOCAL FUNC, .text 0xcd285, 100B,
+// CrashBacktrace.cpp; defined in ff_batch9_app_o2.cpp). Original
+// registerCrashHandlers loads 0xcd285 via MOVW/MOVT. Invented extern
+// "crashSignalHandler" has no symbol in firmwareExe .symtab.
+static void crashHandler(int sig, siginfo_t *info, void *ctx);
 
 // ADDRESS: FIRMWAREEXE 0x000cd328
 // SYMBOL: registerCrashHandlers
@@ -71,7 +77,7 @@ extern "C" void registerCrashHandlers()
 {
     struct sigaction sa;
     memset(&sa, 0, sizeof(sa));
-    sa.sa_sigaction = crashSignalHandler;
+    sa.sa_sigaction = crashHandler;
     sa.sa_flags = SA_SIGINFO | SA_NODEFER;
     sigemptyset(&sa.sa_mask);
     sigaddset(&sa.sa_mask, SIGSEGV);
@@ -241,7 +247,14 @@ QImage QrencodeApp::convertToGrayImage(const QImage &src)
 // 2. base64Encode (0x001b0568, 528B)
 // ============================================================
 
-extern const std::string base64_chars;
+// _ZL13g_Base64Chars: LOCAL OBJECT @0x6a230c, .bss idx26, size 4
+// (std::string rep ptr; initialized by _GLOBAL__sub_I_... to
+// "ABC...+/" rodata literal @0x3c0264). base64Encode loads 0x6a230c
+// via MOVW/MOVT paired with _S_empty_rep_storage @0x6a12a0. No symbol
+// named base64_chars exists in firmwareExe .symtab; not const (global
+// ctor writes it). Declaration only (defined in its own TU): defining
+// it here lets GCC fold the empty string and diverges from original.
+extern const std::string g_Base64Chars __asm__("_ZL13g_Base64Chars");
 
 // ADDRESS: FIRMWAREEXE 0x001b0568
 // SYMBOL: _Z12base64EncodePKhjRSs
@@ -262,7 +275,7 @@ int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std:
             char_array_4[3] = char_array_3[2] & 0x3f;
 
             for (i = 0; i < 4; i++)
-                ret += base64_chars[char_array_4[i]];
+                ret += g_Base64Chars[char_array_4[i]];
             i = 0;
         }
     }
@@ -277,7 +290,7 @@ int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std:
         char_array_4[3] = char_array_3[2] & 0x3f;
 
         for (j = 0; j < i + 1; j++)
-            ret += base64_chars[char_array_4[j]];
+            ret += g_Base64Chars[char_array_4[j]];
 
         while (i++ < 3)
             ret += '=';
@@ -309,7 +322,7 @@ static __attribute__((used)) std::string joinHeaders(const std::vector<std::stri
 // ============================================================
 
 namespace UrlSaveBase64 {
-extern const std::string url_base64_chars;
+extern const std::string g_Base64Chars; // _ZN13UrlSaveBase6413g_Base64CharsE: GLOBAL OBJECT @0x6a2470, .bss idx26, size 4 (std::string rep ptr; "-_" variant rodata @0x3c894c)
 int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std::string &ret);
 } // namespace UrlSaveBase64
 
@@ -332,7 +345,7 @@ int UrlSaveBase64::base64Encode(const unsigned char *bytes_to_encode, unsigned i
             char_array_4[3] = char_array_3[2] & 0x3f;
 
             for (i = 0; i < 4; i++)
-                ret += UrlSaveBase64::url_base64_chars[char_array_4[i]];
+                ret += UrlSaveBase64::g_Base64Chars[char_array_4[i]];
             i = 0;
         }
     }
@@ -347,7 +360,7 @@ int UrlSaveBase64::base64Encode(const unsigned char *bytes_to_encode, unsigned i
         char_array_4[3] = char_array_3[2] & 0x3f;
 
         for (j = 0; j < i + 1; j++)
-            ret += UrlSaveBase64::url_base64_chars[char_array_4[j]];
+            ret += UrlSaveBase64::g_Base64Chars[char_array_4[j]];
 
         while (i++ < 3)
             ret += '=';

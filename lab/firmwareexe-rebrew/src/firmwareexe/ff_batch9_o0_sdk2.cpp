@@ -41,8 +41,14 @@ std::string ffsdk::Utils::combine(const std::string &dir, const std::string &nam
     return prefix + name;
 }
 
-extern void *serverThreadFunc(void *arg);
-extern unsigned int g_crc32_table[256];
+// _ZN5ffsdk12socketThreadEPv (GLOBAL FUNC @0x279b48, 976B; defined in
+// ff_batch11_o0_socket.cpp). NetworkServer::start loads 0x279b49
+// (MOVW/MOVT) as createThread arg. No symbol "serverThreadFunc" exists.
+void *socketThread(void *arg);
+// _ZN5ffsdk13NetworkServer8crcTableE: GLOBAL OBJECT @0x6a2808, .bss
+// idx26, size 1024 (unsigned int[256]). Ctor loads 0x6a2808 via
+// MOVW/MOVT and fills it. No symbol "g_crc32_table" exists; declaring
+// it as a free global emits a reference to a non-existent symbol.
 
 class CommServer {
 public:
@@ -62,6 +68,7 @@ public:
     pthread_t m_thread;             // +0x28
     std::vector<pthread_t> m_conns; // +0x2c
 
+    static unsigned int crcTable[256]; // @0x6a2808 .bss 1024B
     NetworkServer(const std::string &ip, unsigned int port, bool flag, int timeout);
     virtual ~NetworkServer();
     int startup();
@@ -90,7 +97,7 @@ ffsdk::NetworkServer::NetworkServer(const std::string &ip, unsigned int port, bo
             else
                 c = c >> 1;
         }
-        g_crc32_table[i] = c;
+        crcTable[i] = c;
     }
 }
 
@@ -106,7 +113,7 @@ int ffsdk::NetworkServer::start()
         fprintf(stderr, "NetworkServer::start(%d) startup failed\n", 78);
         return m_fd;
     }
-    if (Utils::createThread(&m_thread, serverThreadFunc, this, 0x100000) != 0) {
+    if (Utils::createThread(&m_thread, socketThread, this, 0x100000) != 0) {
         fprintf(stderr, "NetworkServer::start(%d) createThread failed: %s\n", 83, strerror(errno));
         return -errno;
     }
