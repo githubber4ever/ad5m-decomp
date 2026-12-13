@@ -37981,2819 +37981,2819 @@ updated_by = "verify"
 ["FIRMWAREEXE.0x00267918"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "MainWindow::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN10MainWindow11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:51:43+00:00"
 
 ["FIRMWAREEXE.0x00267918".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "a344aa68352960e3d51722fb96fb927e6beced9dbb60f64ae2b0be1dfc24c7b3"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x267918"
 context_hash = ""
 defines = "(none)"
-input_hash = "f6732764265a7bfabd837890da4eaf61d1ce04a48cb9ae0e90a53410e1bec175"
+input_hash = "ecfb6a82b1545009ec340057f858802f41408c9eea67f891d6eeeec9ff0922b3"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x002679ec"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "Home::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN4Home11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x002679ec".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "b84adb1cdc7308e88d7325959659377263066fce1234802b4ef4d40811171bbc"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x2679ec"
 context_hash = ""
 defines = "(none)"
-input_hash = "487cf86d11905360cde485befefbf20e320a39b720918540dc7ddc4de6c59b13"
+input_hash = "6cf85b125829dc231ad74148a09d571872d9564de8380f7852055c3a55ca056a"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x00267c80"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "ShowFileList::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN12ShowFileList11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x00267c80".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "1a892471e5338e6a7c1effb82aed5e89020349fc80ce4207e004d2b5033b4fd2"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x267c80"
 context_hash = ""
 defines = "(none)"
-input_hash = "81f16d5fcfc4366fd66723f8902e7406c40d0972beffa888a3556400a8e01c10"
+input_hash = "d808f013550447506d1e20807a75388f4923966e21e6490e4cfe5651bac89f8d"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x00268124"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "Settings::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN8Settings11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x00268124".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "402bceee4bc4cb0a84576a4cbf52ed3fba01994c6ce38a2ada838a7c0d5992d4"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x268124"
 context_hash = ""
 defines = "(none)"
-input_hash = "6e98adbb49916b863d47cd85b21045bdcf6230cba0ab5b1185c5d0ab0eab16e7"
+input_hash = "0210a72ff13a52171b1e1f1b0e84e3148809e99c4854632aca8a4ecd07368b8f"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x002681b4"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "Filament::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN8Filament11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x002681b4".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "7c32720b6c847ae010639aef27bd11daa072a78f9adc6ea57d1e16d3456f7932"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x2681b4"
 context_hash = ""
 defines = "(none)"
-input_hash = "c782e3acb56d9c6d894ac28e34c1f3428067c634f9c6867b26f08aff01b3eb32"
+input_hash = "e6d7dc40d435ffc7cc661909385a5ec01b7afc8d206bd3e6951e0fb9158b4201"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x002685b4"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "MoreInfo::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN8MoreInfo11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x002685b4".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "eda3e2ab651c95ca9ce8337cc3e3d85871fb3804d5c5cb3b6d7bf749b47a8d51"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x2685b4"
 context_hash = ""
 defines = "(none)"
-input_hash = "bda70dcf04f0e7445cd9bb1aaef1bfd15356cffec192682809eed116c345e50f"
+input_hash = "6a63f23e1220ac873762097642d321d131637e7d3976c6bb3522401d83b0fa5c"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x00268c10"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "PreBuild::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN8PreBuild11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x00268c10".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "e9df64756ad8fbde95dedd606341531969d0db65a116a8fb43585c210919c64a"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x268c10"
 context_hash = ""
 defines = "(none)"
-input_hash = "db273c56828defed8b500e85c71be78244601de31449838e0ee8a499c63bd0b4"
+input_hash = "932a651bbf7959168d2cd33ec111624da4b2e3e79b443cf359621dc06b6aa2a5"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x00268c84"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "PrintList::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN9PrintList11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x00268c84".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "e7036cd7234ad9ba17d8f418237c14b275f1ff723811d15f62a38290ec6a9f09"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x268c84"
 context_hash = ""
 defines = "(none)"
-input_hash = "19fcd9e4371492b36366b114d6c0796c9e0d0e14dfdb0dd79d052d8a2657e781"
+input_hash = "16dda3e2b0b2d287b8cfcab382d1ee42c91d3ff48ac9847914e729bfed52950f"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x00268d64"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "Serial::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN6Serial11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x00268d64".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "09be4909a6264cdf6951afe47591d06b4493b933d96a97808cbb94bae491b95a"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x268d64"
 context_hash = ""
 defines = "(none)"
-input_hash = "4033c86dc3549868ceeef63bd3ad74a93d665698d383bf9e3dbfc0b034ee4ef6"
+input_hash = "009581326fe8b51aa44855b193bf54cc58d90d7ccf62b29c70462487fa5ec998"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x002696cc"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "SerialObject::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN12SerialObject11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x002696cc".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "60ee3c488853b6a0a06085e33577f2b41cab8b509b84c74e7b9012ae2a67b307"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x2696cc"
 context_hash = ""
 defines = "(none)"
-input_hash = "ee124ae44e2ea5cd34f7f24019050e90835611a6e373fdf1de12e67233b2d44f"
+input_hash = "4d0f21bcf7068c1ff0c7e530ae724550903d41edcf75823af31a2d98e4c22ee2"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x00269854"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "HotPlug::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN7HotPlug11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x00269854".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "d0902f32f0860a5c065c00387c68d606fad3ee7a575b9421dd38d7ee8ea30f64"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x269854"
 context_hash = ""
 defines = "(none)"
-input_hash = "595f2146f920a5f6c564502c655ebc25015e3fe8e0acbf3087c817eada631a72"
+input_hash = "6e3124ceea5f8e1bfaac3802b97c7c9478a217b691e9961041b9243b61df061a"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x002698dc"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "SelectDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN12SelectDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x002698dc".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "9af684691f826dcebf61564382a72e554fe3f95520852dea0fbf0289dfca8a21"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x2698dc"
 context_hash = ""
 defines = "(none)"
-input_hash = "21eedda65838d9cc7a5e9d2ded88dfee420384aac1a3a5290ba111b6405d912e"
+input_hash = "4aa5132fd26c5b0b9db5ee7de88ada9a397c1815286b7134409cdcf7c072336b"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x00269978"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "ConfirmDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN13ConfirmDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x00269978".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "c7950919451de059fe29914f4aada4f9cbe8205aa243f2e1b5f2d490df4b689d"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x269978"
 context_hash = ""
 defines = "(none)"
-input_hash = "fd4604e3e02836ccd544e1bb081ba6a0fdf1ddb3134e701c08f88fb17a31c40d"
+input_hash = "5ff4bbb62201d8ef6cb320c8bad7b8cc5ec2337141eed4fc7973abda5f824b16"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x00269a68"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "PrintCompleteDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN19PrintCompleteDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x00269a68".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "0a4ebfed8f6fba31f80bb33d40960013927c643705036d717a790e308b6fec73"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x269a68"
 context_hash = ""
 defines = "(none)"
-input_hash = "fb77c3d010533e758ab50e49809ccc74a21c162156ac91cf8c9976b7eb427186"
+input_hash = "19e80045a5956e2a1ed1752e3aa65f4b8b6aa6fc451ac1f0918fdb1c0a61fb8b"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x00269adc"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "WaitMovieDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN15WaitMovieDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x00269adc".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "584197bf99f92579c6d96d2bbbd1099486926dcd8e3446ed265f3d14275fa0c2"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x269adc"
 context_hash = ""
 defines = "(none)"
-input_hash = "06204921345ab6f6934668e4ce3e8132c376342684a820ce30c344eb5fcb7bdf"
+input_hash = "d1302e076fa0c99c3a1cde3799f20742d85dbf8afb7360ab60a1e581f81e4eb5"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x00269b2c"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "ProgressDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN14ProgressDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x00269b2c".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "27d0a573c6381efbf56b8f043fcfdb0e6d97c77498b4290d3af1e86176f9ea22"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x269b2c"
 context_hash = ""
 defines = "(none)"
-input_hash = "f2b055c5e633bfd40f1040dea4055ac44030483016fcefb827844f4f4ecdf970"
+input_hash = "ea617bda3ceb60bc9339106e361e10059761b2ef47e8f5282cfc7eefbe4278b2"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x00269f64"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "WIFINAMESPACE::Wifi::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN13WIFINAMESPACE4Wifi11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x00269f64".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "60dca314f19aeafbbb7a6f3c8c879df6ab3b32162a7cf6bb4a261f69bb0b534b"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x269f64"
 context_hash = ""
 defines = "(none)"
-input_hash = "89df4b347e89b0eb95b2deff8185dcb4ed5d9b18c33b78d08639219bc835aeca"
+input_hash = "30ddbd7d6f194dc52d92254c3b4bc0c861ac1bc6876e841e904bc9f119772b18"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026a1e4"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "NetworkWifi::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN11NetworkWifi11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x0026a1e4".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "4a5c7d8cda7d00eb0bf6f2495ba5e178b380de16940cd8c2c5b0728247e17174"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a1e4"
 context_hash = ""
 defines = "(none)"
-input_hash = "27919d3d6ebd61cc5affa4476e1f44481f2a0ba48312c9091838006a7a8151f6"
+input_hash = "e6c8b2277606f93c72a489417035bd3a37180ae1ec803343c37622d5d7a880e4"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026a258"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "OneLableDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN14OneLableDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x0026a258".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "266398864c06c68b330310b8e5b313e5fd88025498ab63555732d8190a87d6c0"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a258"
 context_hash = ""
 defines = "(none)"
-input_hash = "68b117891b693aeabb986f3a418005613473ba344ad12dc59d474b9b0bc4849c"
+input_hash = "97b575fc10799e035030ab632f41a1d0d68a67b1515b74d3ffe8ed6e5b36234d"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026a450"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "Keyboard::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN8Keyboard11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x0026a450".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "a6c84682faa3548161702913843f39ab497b9f6e6c8fb2fe85b3c23658d78141"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a450"
 context_hash = ""
 defines = "(none)"
-input_hash = "180f9aafe1b1ace54cf418ed9f863600d4864c83570e131097ca7256cdb3a68b"
+input_hash = "52d5b1e6ef23e7e584d5489a08164318cee4bdc070a1ffdde889610c51e08b42"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026aec0"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "NetworkEth::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN10NetworkEth11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x0026aec0".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "f18f6e5f31a8f24111dc70cdfc5c793b2b74fd9d603b15b4ba186bcba0ce0142"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26aec0"
 context_hash = ""
 defines = "(none)"
-input_hash = "21a9c9cb16c44d6c445925a41306e42a35ff647069155fb66e841acdba6fb00e"
+input_hash = "c66aafeee377d6d2aca30d126b5470d6578bd14a7de2597b3291893d28d4d7fb"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026afc8"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "NetworkHot::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN10NetworkHot11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x0026afc8".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "465eba3b5597edda8699a0a3bcce5a5b827017d91abc23b3ceff484dd6cca2e2"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26afc8"
 context_hash = ""
 defines = "(none)"
-input_hash = "21e21af0ba2b13778affe8494b70b34b11ada1b0153ee50407f27ff4ec2c1cbe"
+input_hash = "138b1f462ed42c9293b39e3dbd9989f1242bc217c8b2205cc4a92851b10632dc"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026b0b0"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "NetworkStatic::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN13NetworkStatic11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x0026b0b0".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "b47c1a3dd7fa5e217e70086a06cd54e75b2b5e7103aea7568adbae398b885bb9"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26b0b0"
 context_hash = ""
 defines = "(none)"
-input_hash = "e2b23435cfe8310bd4c453131f0df1ae77169af2635c8d5020a6cc702df9fd09"
+input_hash = "36ef2eddaa7c264dd06e5d215421e29af720722aad1e4b250afb8d78636ba991"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026b208"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "SetTempDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN13SetTempDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x0026b208".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "f89ebfcf2cdfbb81f116240e9ce4ca716747b9f533957885e1461a8b44bab92c"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26b208"
 context_hash = ""
 defines = "(none)"
-input_hash = "7d7c21cabef72039c5bfc910fef6f73cabf7ad6bfbfee401e7d25a0ddf22b228"
+input_hash = "36ae3f37f7f8af8cba7fdacf236555e224175417c5cd4ee0d57b9bddabff587c"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026b300"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "SelectFilament::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN14SelectFilament11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x0026b300".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "7ad92336a674e0ad2f84a9c0e70de5b587eda45fd03bc5dbbf3161e3a4f544fd"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26b300"
 context_hash = ""
 defines = "(none)"
-input_hash = "33becfaadcff4b133ff5811121eab9f1d89850f43926001cee24f6ee745bd2ab"
+input_hash = "923f30b35ec39d087c36d1457cfd0d8a96c70e2c8f83290dc00b13041a3fe542"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026b3a8"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "LoadFilament::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN12LoadFilament11qt_metacastEPKc"
 status = "RELOC"
 similarity = 83.333333
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x0026b3a8".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "79953a30e8248e4377483cd1b3c4bcf5273d03cdaac75bf23d8dd2b07ea6a5fc"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26b3a8"
 context_hash = ""
 defines = "(none)"
-input_hash = "287caff81fac5bc9a868c8b33315e24486d83727b9d87b04809c8ddb045a3407"
+input_hash = "9580849c1b9ba3f2028c827892c6197c038a2550972edec62a9a468e1860b4f2"
 aligned_pairs = 15
 target_instructions = 17
 candidate_instructions = 19
 hunks = 3
 similarity = 83.333333
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026b498"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "UnloadFilament::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN14UnloadFilament11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:06+00:00"
 
 ["FIRMWAREEXE.0x0026b498".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "755ddd3a6daac5a0deb2b672612eebcb5fa0c68c6b4b1ca2db063a5c35786dad"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26b498"
 context_hash = ""
 defines = "(none)"
-input_hash = "4e0c2e0ba140f65e8692d7eaac528d9b1fded4153aa961145409f82c0f2f3d64"
+input_hash = "59a55819f6ab0505a9b676660a5b72be1fba8bca83fa30ce9a9a9599539d1c68"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026b508"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "ClearFilament::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN13ClearFilament11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026b508".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "6c1ee6db502cd73e9ddb3dc2826313f72b4bf4bf3675ca00c4100e418f34b851"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26b508"
 context_hash = ""
 defines = "(none)"
-input_hash = "e18fc993e0ee002845aa3bd20ce9dfdd21130b26b0a765c4759c2cf0b28219f0"
+input_hash = "90d2b6856edc1bb75dc66d61029e2d729b08a1bc71f4d80848f93118346d5319"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026b56c"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "FlashConfig::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN11FlashConfig11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026b56c".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "1f967e0aa2262a821394e2f0a1de07fbd6d1db338bcc4d217f2e0cb1b1c90ee2"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26b56c"
 context_hash = ""
 defines = "(none)"
-input_hash = "bbe912327da85e064f693ac004b9050b01190abe7743377dd853a045eea23f1d"
+input_hash = "06c7a05894fc0f5fb51af2e02c18112e9bc72625ae413d39e2fa380b2a15a43f"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026b6f4"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "Language::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN8Language11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026b6f4".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "21b3d826bd23903a109bed004664e05be551234af59b0308d0b29ba55dd3d754"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26b6f4"
 context_hash = ""
 defines = "(none)"
-input_hash = "71bb43e3f87d1a23643792d0a0f5d4fb90410cdc344e8b9b45dc64ade95b8a9e"
+input_hash = "cd8bb11bc6f172a24b9fa1464ee89150ff4eb5f01a4021e7fc57170a73e890d5"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026b7dc"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "SetParameter::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN12SetParameter11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026b7dc".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "3d02b40036783129be7efebc50ef9bc6a6a42c7589d1c2f4bb4ac60df5379185"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26b7dc"
 context_hash = ""
 defines = "(none)"
-input_hash = "5e159aa42cf4515a98dd017820fb7ac2af5d412ec28b097f39b57e19f22624bc"
+input_hash = "e2b90c2af416746f6a1f26d4e4e6f3a94f31946f8c7687232262c3f5ef691c08"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026b868"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "CloudDownLoadProgress::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN21CloudDownLoadProgress11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026b868".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "1d0fc0d8be9c0b867e53e47cca222c80b3da5c7265c393c61f036559e89150b3"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26b868"
 context_hash = ""
 defines = "(none)"
-input_hash = "5c19a33cfce76e45be45fb7c5e3ebf05ea6a45e7395b842a3bf22454f2b0728a"
+input_hash = "a0d0fcfecd754f8ed80ab977fe577b9b938a621dd57c6b3b852c5f5be721b4f8"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026c10c"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "Print::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN5Print11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026c10c".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "b388352b14a9dd4ab9a020a55f1572c1815373cb7a69d824d2cc27711adc6342"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c10c"
 context_hash = ""
 defines = "(none)"
-input_hash = "b9c575a2aac912768ee3cbe3e2189d0ba6592ea373847de8ae95a5d0761f01fe"
+input_hash = "622045a2f5cc51f2f2435f5c7c5853767ff087295c5a8ba6d2d66f2b9eaff153"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026c218"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "ClientAPI::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN9ClientAPI11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026c218".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "4ec31c27e4202c23224d5d42cbe7c9493e8f674672146edcd3a9b778f1a022ff"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c218"
 context_hash = ""
 defines = "(none)"
-input_hash = "dc16d76d5ad7934f734e829f5454c93fe23bfdcef0be021e212801c12310dfe3"
+input_hash = "526bde5d8599f278d24921b0903ae5c8484c1dd6e4827cabf4719e28bdab5762"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026c3e0"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "PolarConfig::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN11PolarConfig11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026c3e0".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "27fcbcec2e51a9de73b536de6f576cf320e959a08c57382a044f22f157d97812"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c3e0"
 context_hash = ""
 defines = "(none)"
-input_hash = "1b4a0e9772dcbaa69d903ff3f002eeaa08b07d89ed2f67f619dfa062510ffc6e"
+input_hash = "9cbbe8883ccfd8ee117dea87958b113a8d58808b004d0d77ef4e2d0572606828"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026cafc"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "ShowCameraPicture::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN17ShowCameraPicture11qt_metacastEPKc"
 status = "RELOC"
 similarity = 81.081081
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026cafc".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "9d1ded0fcabbd3e3aae8f447a082bd1f2f0a500cd5de0029404d5104a30e0e10"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26cafc"
 context_hash = ""
 defines = "(none)"
-input_hash = "45d001bd5f24fdd85d1f10edd07f15cd36f60faa751fd80151576020bd9d15ed"
+input_hash = "bb2e5f95db6a568d92d73945dec62223a0ca705078896a973d180c25e882c6fd"
 aligned_pairs = 15
 target_instructions = 18
 candidate_instructions = 19
 hunks = 3
 similarity = 81.081081
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026cbcc"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "ShowBigPicture::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN14ShowBigPicture11qt_metacastEPKc"
 status = "RELOC"
 similarity = 81.081081
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026cbcc".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "527c9d4642beaf5e7acf7c34f5762d6ae8f3ff30c0ae7ab6e0502abe2492d0bb"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26cbcc"
 context_hash = ""
 defines = "(none)"
-input_hash = "d7968bbd6089cee37e4860bba22d4421104e7904f1a92170ec0ef8c2190dcc79"
+input_hash = "68c6e4d46035c7389cbabf3362ca10fe7036459fc2d2c1c944c95b479432aed0"
 aligned_pairs = 15
 target_instructions = 18
 candidate_instructions = 19
 hunks = 3
 similarity = 81.081081
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026ccb0"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "PlayCameraVideo::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN15PlayCameraVideo11qt_metacastEPKc"
 status = "RELOC"
 similarity = 81.081081
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026ccb0".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "31246ebf3ff04d2128a6a27d5eec1b1d700927a7fbd3854b60f50cb788085e5a"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26ccb0"
 context_hash = ""
 defines = "(none)"
-input_hash = "acdb17a6ec525865980527b545c3c6a374236d000dbbaa49fb0c2fff3c75337a"
+input_hash = "06de12af665fbedac529f00129e1f39bf309e650966ae43fa443a23195500413"
 aligned_pairs = 15
 target_instructions = 18
 candidate_instructions = 19
 hunks = 3
 similarity = 81.081081
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026cdfc"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "CustomTemp::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN10CustomTemp11qt_metacastEPKc"
 status = "RELOC"
 similarity = 81.081081
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026cdfc".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "5155132903e70daed4a2e6b53ce584717fada3391d94c39f2caf905cf6fdb877"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26cdfc"
 context_hash = ""
 defines = "(none)"
-input_hash = "a5775b31a065849c7d4e88ec5d63234df2531b4f9bb4c09d7673474b8b57332d"
+input_hash = "5c6f2f1e9683432f3ec874c39468e91e99de2d90ab86b68676641a144d38e867"
 aligned_pairs = 15
 target_instructions = 18
 candidate_instructions = 19
 hunks = 3
 similarity = 81.081081
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026ce88"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "WaitTempArrive::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN14WaitTempArrive11qt_metacastEPKc"
 status = "RELOC"
 similarity = 83.333333
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026ce88".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "fc0fc845731501e6f8b29287a284f5d35fcf4a5ad23ae92e68b02691009a11ef"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26ce88"
 context_hash = ""
 defines = "(none)"
-input_hash = "1cd055275397c2122dcfee26a23bfbdf9885f3bef1dbd72dae338a5bca750325"
+input_hash = "83380809c85d7ea6a61fa234004518b3320184b3ded66632d02ceb1aa79763d0"
 aligned_pairs = 15
 target_instructions = 17
 candidate_instructions = 19
 hunks = 3
 similarity = 83.333333
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026cf10"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "UpdateFirmwareDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN20UpdateFirmwareDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 83.333333
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:35+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026cf10".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "3e48948133e423c40363cf8c4ff14d4e43c49df09343742818465ebc235d95b2"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26cf10"
 context_hash = ""
 defines = "(none)"
-input_hash = "7132f63c1a264caad8d61546ee9e83d92a7d0fc0c941453a555d110cd6eaedc9"
+input_hash = "f77b69ce5afe78e4c43e774aa01339ea7b13a74a5e4ba0f6e6b6524c6dd1df56"
 aligned_pairs = 15
 target_instructions = 17
 candidate_instructions = 19
 hunks = 3
 similarity = 83.333333
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026d04c"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "UpdateMainDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN16UpdateMainDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 83.333333
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026d04c".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "85d1371a2cab46ba0d257a7dbe3cb417fa903ab9c0690b341bb4aa93128343ba"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26d04c"
 context_hash = ""
 defines = "(none)"
-input_hash = "42b0db6918f49f4bf8d8a1e364f1e21b086f572a193e3da434f0259fa8e19e26"
+input_hash = "2ec5b5476bead11c96b11ee4795459abe5f06b74d1f0b67fb13cc86ea3e5a70e"
 aligned_pairs = 15
 target_instructions = 17
 candidate_instructions = 19
 hunks = 3
 similarity = 83.333333
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026d0c0"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "ShowFirmwareLogs::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN16ShowFirmwareLogs11qt_metacastEPKc"
 status = "RELOC"
 similarity = 81.081081
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026d0c0".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "00b5778321c83dffb74afa0cc92faa81f6abc1687a2f2f7fa0e7f09eec419fe6"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26d0c0"
 context_hash = ""
 defines = "(none)"
-input_hash = "47147aa132ed910f3c4e23937d7e9edb6ac12cc5b9a934e80baf502409b2a1df"
+input_hash = "cc0af9250bed6cc890046ca2b7cae2d859e37171140d3dabed23cd02f5fdad6f"
 aligned_pairs = 15
 target_instructions = 18
 candidate_instructions = 19
 hunks = 3
 similarity = 81.081081
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026d21c"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "Scanner::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN7Scanner11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026d21c".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "045ec1c0fbf65e4b54ebe2acfe82ffd8b467579d3b8ab587d4e2ec26e5686731"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26d21c"
 context_hash = ""
 defines = "(none)"
-input_hash = "cbf3ae42b2ff08df895b7e63ed86bc2fca199c30f30ac0d9fdf3c5e1076909f7"
+input_hash = "22e450b94443f4c5936ce270713b87d7fff453875e253a88ed9dc299bd78d177"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026d2cc"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "WeightAdjust::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN12WeightAdjust11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026d2cc".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "a0a67717234c10bae69bf433c2127f124d2f7e6731f565cfa69d710830448d40"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26d2cc"
 context_hash = ""
 defines = "(none)"
-input_hash = "5cc8ecf126cdf4d16b31da6d7a78eb14c574dde9a2b7587bbe0b00618b673af4"
+input_hash = "b8b1751c42cecf9c0b03ca29584fa0fa665154826cce6271e831af26eccb8daa"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026d354"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "DelayDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN11DelayDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026d354".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "6ac3ad943dfb1f796c3b67f0a3332da3fe28845bfd1147dbb5c31d952c18052d"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26d354"
 context_hash = ""
 defines = "(none)"
-input_hash = "8f3d759bddadd4a99e013f1c61d1b5f6cfc961f288bea008e23759df2c25d54f"
+input_hash = "968385aa1a3b465c18959ba1ba27bea1a6e676383bee1736add46fd1ca3602e3"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026d3dc"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "GuiderStart::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN11GuiderStart11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026d3dc".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "2dc9c02862c83bbd7068e0acefb76bc58e5393acf0abf058002d390915b11174"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26d3dc"
 context_hash = ""
 defines = "(none)"
-input_hash = "07a265c865314bbe462b58159f86d1c3de03f74d609d41cac944403aadc778df"
+input_hash = "ce9c973beaba26ab731f343ad3ec6505ecf316cbbf87bf479144332d36b06dc5"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026d498"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "GuiderFilament::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN14GuiderFilament11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026d498".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "64cd648d5fb315e6d4190c7a58cb0f2be6d78314b510276c4bd7dc671cc93959"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26d498"
 context_hash = ""
 defines = "(none)"
-input_hash = "b8f8417ff1d06a9fc5f8cfea826816cfffa7d1cc30851153d702f6dede62b615"
+input_hash = "622aaeee79ba2bdf8ca3f09f74d39dff52c153c2d81e1263057f6968a1a5b976"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026d72c"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "GuiderLevelPrint::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN16GuiderLevelPrint11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026d72c".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "ef109a2333b989d242e89c7fb9924213cbd6f0a52cbe0ed1684ac57f5e68a5e5"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26d72c"
 context_hash = ""
 defines = "(none)"
-input_hash = "bc0f4b606c1403007c54130a6df4181413cc2e5ac0875291132984c81fa2802c"
+input_hash = "275ef1ae918c5ce45b0968193f146eaf929e8cf93a9f8af0f7c12306fca6ca44"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026d7b4"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "GuiderPrintState::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN16GuiderPrintState11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026d7b4".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "56300e32b0d54d2c933fda7a131aca36bed3dbf65c400c43777aa809de9ccfb3"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26d7b4"
 context_hash = ""
 defines = "(none)"
-input_hash = "2d797bed9312efe237b15ab4685d0090e90b822448921c24f9d054bd9e0cf5bd"
+input_hash = "dda6aceb78754c88ec66e4d44fe98d1cac4d9526a15ad3608a36fd35ac224146"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026d82c"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "GuiderComplete::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN14GuiderComplete11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026d82c".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "74accc364d7fd4003065862a4aa4255ba1fc220df0807a1efee9d28ef5323c33"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26d82c"
 context_hash = ""
 defines = "(none)"
-input_hash = "51e35b00a2a1df9921cc1448aa5bae5253aa7fbfde04f1261c531fcc3b6f39de"
+input_hash = "657218e6ff8692a483ba4c8ef1a7adb4d48cf2b28cdd99877e11575690db63fb"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026d8a0"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "AutoCloseDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN15AutoCloseDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026d8a0".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "1f7e5b977ebc4836a166eec0a6be2b8d469108c28059734449bc69b6a8e27eb2"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26d8a0"
 context_hash = ""
 defines = "(none)"
-input_hash = "3b95f8cb419cd2c000fbd4911a12bf06f704c0d2468cdd51ce075f2e5ba5db08"
+input_hash = "24076d884de699a614d50d98d3e596c52dcd61fdd7bf7e71d8a38bff1d1e5d97"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026d930"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "License::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN7License11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026d930".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "f0f878738282f728516887b781185aefa6af33123b04e460c05370cae539e227"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26d930"
 context_hash = ""
 defines = "(none)"
-input_hash = "84e04db6de86b70ab441e82bb06d7526325e996a68d4f6055d3d469d3cec9e86"
+input_hash = "86d35cc6525547a735b890615e528032aa36aeb311310c48ab13f016a3b48265"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026d9c0"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "SetFanDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN12SetFanDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026d9c0".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "fd06ca472f972e508687b82881ba84050328fe973b3fbfb8f0f464afb4fd389b"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26d9c0"
 context_hash = ""
 defines = "(none)"
-input_hash = "03bbea04524c9bc0bb0eb5b9344c3a729b29a32708108f42eb38c53567d2d365"
+input_hash = "3ef27e1a833e71b790264270b537674d5166e18e5793d1d8ff0d12fe6eec5246"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026de30"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "MachineInfo::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN11MachineInfo11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026de30".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "2bf661aad0b9c0d382d45c2a6b1b04e01aaa0bb84f3ffe0f93d0e3efb90646aa"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26de30"
 context_hash = ""
 defines = "(none)"
-input_hash = "552994d33e5518ee4f64c315b081f67e786d772ede92a0567395c06b52cf4d6f"
+input_hash = "53fcbac491b64fed856f5028be69ba9ba1b9578eb491b8a4f4537bef530c6028"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026dedc"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "ChangeFilament::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN14ChangeFilament11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026dedc".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "b3c1d7413b4c2ddab0384ad04bbd4e8501c33ecfaa12df076eeacd6277c2a87f"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26dedc"
 context_hash = ""
 defines = "(none)"
-input_hash = "7d28b8866bf9a237f99fa22374876775a124f44056491a73cebe6ea1b3101d06"
+input_hash = "77a2e9b8889c1c3896468cd9d3944a9c9451a541eeed7a386911c310386c214e"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026df6c"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "MaintenanceDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN17MaintenanceDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026df6c".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "12573f0193b333ee412bdc63555838652835719eb199a91b0a26a3a9e1d1826e"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26df6c"
 context_hash = ""
 defines = "(none)"
-input_hash = "0f3289e84552c8cd0b69dfd9a0e005b2ac7d8dfff922f4460f2847783073e127"
+input_hash = "0763b2cc89edf2db325366eb37bb163c3d01a630eec032e24fa3f9b979e59ee8"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026dfd8"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "MakeImg::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN7MakeImg11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026dfd8".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "7a4b7f8dfa105f903d5b2b335fcbc9f238cb367088c44a3a4f508ac16de88ea5"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26dfd8"
 context_hash = ""
 defines = "(none)"
-input_hash = "d3c52e82e3acef2b8fe19b3f213c36ca4a9b622f424f749144085c37f1b7c3f3"
+input_hash = "5b21699abb3a2f2cfc6ed3e9b0a9a345c841a829e5b20f926c235827c5da9148"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026e028"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "GlobalApplication::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN17GlobalApplication11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026e028".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "a2330c251173d2174787ebdc19f0a86f478d7f3f3ccf5818d3b4eb75024dccc8"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26e028"
 context_hash = ""
 defines = "(none)"
-input_hash = "dbe79b94b6684472a61bdac6ad4f01852b8d6411c4001e30119dda4afb87c56e"
+input_hash = "a228678e5252807afe23d6abd5e964b98bfb6876373af3e12b0cdd1e03494ebd"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026e09c"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "LcdProtect::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN10LcdProtect11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026e09c".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "83fb3dc01f0f7eb5fe6d072f29c0334a9b911cbb8d9a12ee3618a2a17e5d3be4"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26e09c"
 context_hash = ""
 defines = "(none)"
-input_hash = "d4041286ffb8a94428662aa1f3cc94ca5701cb067c37b66f2b5d3c97457f3340"
+input_hash = "7d302cb5a2e245c8e55fb99ab4ed8da432eefe504dec52f70de555eaf67699f1"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026e134"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "QrencodeApp::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN11QrencodeApp11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026e134".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "3f0e205861ddcc3bee9ba666ebf51a3975d8e18f291dc3ec53c1dba1cd8cc145"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26e134"
 context_hash = ""
 defines = "(none)"
-input_hash = "1855a893353871129edeceb9d300831aee00b6f55f84250bda9c82c12c6377db"
+input_hash = "46be4442ad606db37975c1315d42786d0993f38465a7dc6de91672fcb7db9365"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026fe70"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "AppClient::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN9AppClient11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026fe70".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "3935f1d98daf53e83260ff8a8837b79e9022b1d3a2a59275055e7a841a72f7be"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26fe70"
 context_hash = ""
 defines = "(none)"
-input_hash = "b755d68ac660cc2dc2a3f3759b65c46666ae4f85f2561ea1f47521f78bf331ea"
+input_hash = "69377f43df35c5d473610f3910a33759ea6f0efb604cea15b4d4e5e8675acfe6"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:42+00:00"
 ["FIRMWAREEXE.0x0026ffd4"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "HttpCmdManager::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN14HttpCmdManager11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x0026ffd4".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "151cdb9d0e3a154b11afddf1a3395da870090ad4f8d1ab510f5ddccbe84a5ec9"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26ffd4"
 context_hash = ""
 defines = "(none)"
-input_hash = "7c924e8ec2a9426c1a18c746a58b727db581c7880abd050597d5a8f2f23e3b4b"
+input_hash = "257c47bd3838e75f9a8668943d063dea54253ee39a7ca8aaf0b83aeb17bd886d"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00270158"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "GlobalDomainManager::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN19GlobalDomainManager11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00270158".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "c15118e5b6886005e583e96756a71e2bfd1c220fb5b3e4562a5fb65962675399"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x270158"
 context_hash = ""
 defines = "(none)"
-input_hash = "e2ee9587b9c18f3eb1c25b668b7820dafa64e663ba5c803bb0c9b32f98a1b676"
+input_hash = "b2256c7482d26300540c9a8b91300f1c65b310a5ff7e93cec2350018e1d3201b"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00270294"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "ExtruderTypeInfo::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN16ExtruderTypeInfo11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00270294".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "74e5637765f882d00607055c6cc1fffc0a3169181574fa25ce0efdacc5d9e798"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x270294"
 context_hash = ""
 defines = "(none)"
-input_hash = "37a0785bd0f115f204bc4dfabebeb8fd7780790b0e0a11bd29e819d625dbcfc9"
+input_hash = "1ac748e3710b38f21734ca46884d7b548988fbb66a1bb31d882b4baf692db6ba"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00270324"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "NetworkMode::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN11NetworkMode11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00270324".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "8a2ddf4086465ce90841d3d486da219a77c34dd9a473565a27a04c3da65e8214"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x270324"
 context_hash = ""
 defines = "(none)"
-input_hash = "013d4627cb62015d0e94a2be47c834b866ab793051de672ab8671ab947c610c3"
+input_hash = "aa5e7b936bf5d32db1a689f3e38928cacb419ffde4c365e66bb49d5dd5683b82"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00271520"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "InputCamera::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN11InputCamera11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00271520".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "fe013641b9dfd36d9bf4a2ce51940e9c93be4f2d496cb08dabd12c58a5a284e5"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x271520"
 context_hash = ""
 defines = "(none)"
-input_hash = "aeecab5201f9424e1457b712eedd03cd0bcff3089a64a1b73392c2c7df4b211d"
+input_hash = "41ec85ee2932bb2e365d57d3c983df601786f27e5fa9924c1e8336c24cb997f4"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00271568"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "RTMPControl::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN11RTMPControl11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00271568".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "3316e2ac21886edbb58f2e9fce3bb0264ed885f46e507091f709f5049d9244ba"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x271568"
 context_hash = ""
 defines = "(none)"
-input_hash = "198bfda5e33be26bd016ca5091772f56b7a32f8b00a20d0020be65ad07fac0fb"
+input_hash = "5989f965a3aec809903fe0f4c4342686aea72716193de872265226ce508ebde9"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x002715b0"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "CameraControl::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN13CameraControl11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x002715b0".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "066d2ca442c88d9468d3ce423e375cf7cee5f0c34629514421380c8a0ec3011a"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x2715b0"
 context_hash = ""
 defines = "(none)"
-input_hash = "b8f04b8d8cda103a2524921bf1fac5df685bb456ddf52d8fef62b499b9d52e36"
+input_hash = "99b737c6afe670040b155d5d686c9b25ba05da2a47dcc31303d1fa93fe6b1820"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00271670"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "CameraFacade::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN12CameraFacade11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00271670".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "47fb10b0143532d3b392a2d64783bfbd1a260b8075f66e0fdbc9c0498ab0301d"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x271670"
 context_hash = ""
 defines = "(none)"
-input_hash = "c70d639839218576730e2b2191a5c158bdfd43da77a4673c52776ec3f17dd101"
+input_hash = "c24ce93611525de5e986c300d5ab734008e5c93abe686c4315538fc8ef28e89d"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x002716e4"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "TestQrencode::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN12TestQrencode11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x002716e4".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "b6083d8bf566e411106fffc52eca45115f08843b950f21a84677e2b40f1fefcd"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x2716e4"
 context_hash = ""
 defines = "(none)"
-input_hash = "c146b595c8edeb1feab5700b2901c61a52da557125d2349ea43bb198d78c2172"
+input_hash = "539b3304179e27e9f76e8980149ae82f10595e3d8fa0bc101d31e0cedd546fde"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00271780"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "CompletePrintDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN19CompletePrintDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00271780".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "b677980ae04f5b8bc835dcc4b677a6fd73076f005464550d9a31abe37eb72d8f"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x271780"
 context_hash = ""
 defines = "(none)"
-input_hash = "b34674198cc385baca1eb22d2b4177852499656825cce8e16f97bfc7cecc4af7"
+input_hash = "d3ac6c2ce0506987963c09abc737d7453fd7508739b977efe32f7af67817e7d2"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00271820"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "ErrorDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN11ErrorDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00271820".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "81881a773dffc2f1f7c084afca90eff8dfaa1144f034868f27078516078d0ea8"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x271820"
 context_hash = ""
 defines = "(none)"
-input_hash = "72ac8e30c63dd3895ab5058f66e5579f35a55f911902ad2d9cd225688a119ff2"
+input_hash = "839b8d7806138c4614c83d629eab6e15a91b9ac036515d56bd138b61d4d13a36"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00271aa4"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "GuiderWifi::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN10GuiderWifi11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00271aa4".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "7086533a212690d303957874c8788302860dbee5ae3a1791f9796d07e49ef652"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x271aa4"
 context_hash = ""
 defines = "(none)"
-input_hash = "258860e83d06ecf3df99d0e4c1eaee0372004b3be45b9822203303339541f818"
+input_hash = "bad091c5597648b53b0ebbe5156ed790c3b10e1cd6ea673ae2aa4e8e38d3377e"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00271b40"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "GuiderQrencode::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN14GuiderQrencode11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00271b40".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "e695f2a01972e309f9cad62ca9b0625165e1a58a4e3fd15c61190c6160e3061d"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x271b40"
 context_hash = ""
 defines = "(none)"
-input_hash = "0844a71a9525c5ef5f0be8d6419981b050ff54f7e615daf082820ae1e2680fc3"
+input_hash = "15c24d7b2515995478fd6754a0c5f8569c11432bba86bf03514c8e7d1eca6c06"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00271be4"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "DrawWidget::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN10DrawWidget11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00271be4".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "26c26de796112dd6f10d5562c6fb5b41b7639404371742b3012ba18e96af4793"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x271be4"
 context_hash = ""
 defines = "(none)"
-input_hash = "b74e71f048ab6202d71bce9058a99a704b997a38eac8ee124900473407a2e46a"
+input_hash = "bd197ba69768bb4efb7009fda24ed958a55bddeca1f2b4571f9afe92929e92b8"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00271c58"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "ResumeDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN12ResumeDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00271c58".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "65fdd60f477a75e537390b4c11298798272026078d219d4fd32599a670f5dd20"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x271c58"
 context_hash = ""
 defines = "(none)"
-input_hash = "5f65843806fc249ba68734bc7b50b13dded4914ffda30a940039180cebdcb782"
+input_hash = "f4556161fab360156f07567acfddf9d730e079aec4551c9b523b281f2387b7e8"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00271cc4"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "UncompressDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN16UncompressDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00271cc4".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "d54fdb37dcbc63326ea74c6dc145c645a6afdf3910d45649f745e4bcc9f30f84"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x271cc4"
 context_hash = ""
 defines = "(none)"
-input_hash = "df47981769c803898176a5a6fc100cd7f91ae9469abeee40084033f966f71b69"
+input_hash = "14b366368f352ddb2c571f7ac1c9301d339e2551fda8e5f40a399ef8654356b0"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00271d0c"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "UncompressPrint::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN15UncompressPrint11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00271d0c".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "c4fbffd1bca6af5b46c981cf5ef818361b0f3e97df7d3b9c19c53539c9c8053d"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x271d0c"
 context_hash = ""
 defines = "(none)"
-input_hash = "fa7d7f260b0317685263be51dcb8c604d6411d3c0316610acb36fec4f705644d"
+input_hash = "6113c43277e16e106e9f8a838d4cf799fe7c5ac44a17154f408634dbb70fe3e7"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:04+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00271d54"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "RecoveryProgressDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN22RecoveryProgressDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00271d54".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "077851c1135fd73f0f9d8dec973f23cfbd6185a5f84ca217d9486fe3cc1c0f66"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x271d54"
 context_hash = ""
 defines = "(none)"
-input_hash = "6f93cf5d56aad5ffcd17acc2e613bbf0604bb3b01be647b97c96acd64ba9b390"
+input_hash = "cf29cd669114148b684693c17fba5547b0d016b645b48fc81b1617f9bcd5061a"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:04+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00271dc8"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "CancelDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN12CancelDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00271dc8".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "3f315cd8ed14485bfc0d5213264e0766284e680e62370b5371b4bc9748c53aa6"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x271dc8"
 context_hash = ""
 defines = "(none)"
-input_hash = "5664f832d74ccef9bce265c97a2b94656572384bbc78404cd91933cf4c4e51c2"
+input_hash = "2960a550ad074b92cea1acd331b72e6e20b88e23d561bc45b13fcad387f6d056"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:04+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00272014"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "NimManager::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN10NimManager11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00272014".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "d63f5678ec35c34c37f34ce904cff3f61f467823a065da0adc6f658e86431483"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x272014"
 context_hash = ""
 defines = "(none)"
-input_hash = "f5d90f65bd38791510f3a226ee6aee122df874a613c99ae08fe5e6ca5a5c1917"
+input_hash = "d6f0edd0a3a5da1d662f50e7c5635e844b309801c62479277109c65f7e811a3e"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:04+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00272090"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "WaitMovieBtn::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN12WaitMovieBtn11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00272090".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "63e6b6b2d700d75610e37c5afdd8e458ff24456dc55712dfbf421a06eed324f2"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x272090"
 context_hash = ""
 defines = "(none)"
-input_hash = "f2c509dd57777111c4cc10210bebc03ca66bf1bbe04e59eb5fa009d36b8cb6f6"
+input_hash = "7938ccf799a41c8ebc101b3328a017c11b01a1d1d891c793356143d44476756e"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:04+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x002720fc"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "OssLogUploader::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN14OssLogUploader11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x002720fc".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "6fc23bd7b19de7f0b92b629590c541be999da99368073cbafef1c2affc6255ce"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x2720fc"
 context_hash = ""
 defines = "(none)"
-input_hash = "64dd3f92c6a0c401d3330b528034cef252c323c48eb2b57e836e428de3266a3f"
+input_hash = "f920addedfa4095c1da1d9b6731cdb8d1ce1cab0c7a9fa3a58686d762266afb4"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:04+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00272170"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "CloudSliceQueueDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN21CloudSliceQueueDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00272170".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "9ede77acfe3a7f033ba8e0d79cae113157f96b09b30abc56d10e40c5c26219c8"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x272170"
 context_hash = ""
 defines = "(none)"
-input_hash = "b151e0a20da195f2142c497aee7586992aa66d01689c933096d3546883708ed2"
+input_hash = "53240274d164ab871698fba3fda9b3e10719c833f96b2eb2afc5ac95668f5447"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:04+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00272210"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "CloudSliceProgressDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN24CloudSliceProgressDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00272210".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "47722ad8f01ef0944b77aca95f98b681f5fbe342d191ff9f63151b1cfe032a07"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x272210"
 context_hash = ""
 defines = "(none)"
-input_hash = "a75723e72d164b8151a92c01908f395d2804a27e0a86206a6ecaecf8ce102797"
+input_hash = "1c6c0daaf024d4ac9228823793b32bea67c2c0ae83e7ba2dab4cefca24ac436f"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:04+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00272284"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "CloudTaskLoadingDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN22CloudTaskLoadingDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x00272284".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "7d36ac580bf01e826fdc746d82ead84c0f40fb47adb325ed2efc0e1a436cfaa8"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x272284"
 context_hash = ""
 defines = "(none)"
-input_hash = "209af29c2d58d6b0eeeac9bf196290f2fe4fd9c51755f19634631c87dca2ef16"
+input_hash = "5be028e711fbde169ca2bfdc5d4fa4f41b0d88f72e58dfedf15bcf55b2fd29c7"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:04+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x002722cc"]
 size = 44
 file = "src/firmwareexe/moc_metacast.cpp"
-name = "qt_metacast"
+name = "CloudDecompressingDialog::qt_metacast"
 kind = "FUNCTION"
 symbol = "_ZN24CloudDecompressingDialog11qt_metacastEPKc"
 status = "RELOC"
 similarity = 78.947368
 updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_at = "2026-12-13T17:52:07+00:00"
 
 ["FIRMWAREEXE.0x002722cc".verification]
-source_hash = "b2381e9b22747cf5f91288ce78411ea524bab0031eb6ae2041fd622d576dc1bb"
+source_hash = "d4b8946574868ae06baf94181f04dc8eeec8e9892352e6a6114f50c331c8b676"
 reference_hash = "74220e57d597f60f18255031e90391af59a1f86706e267d385f276da446ef904"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x2722cc"
 context_hash = ""
 defines = "(none)"
-input_hash = "8610e937cc4eb4bb323189461d556b736684005455c52b7df1cb45b047cf8c74"
+input_hash = "76db16b4ab131e04cb148ec071da6daea7586dbd9864e8056433ad8098d5adba"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:04+00:00"
+writer = "test"
+measured_at = "2026-12-13T17:52:43+00:00"
 ["FIRMWAREEXE.0x00267944"]
 size = 48
 file = "src/firmwareexe/moc_metacall.cpp"
