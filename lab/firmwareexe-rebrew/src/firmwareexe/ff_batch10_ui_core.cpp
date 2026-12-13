@@ -610,8 +610,10 @@ public:
     void on_btnPolish_pressed();
 };
 
-// ADDRESS: FIRMWAREEXE 0x000449e0
-// SYMBOL: _ZN10MainWindow17guiderPrintResultEb
+// 0x000449e0 MainWindow::guiderPrintResult is bound in rebrew-functions.toml to
+// ff_batch8_ui_extra.cpp; definition consolidated here (see ui_extra header note).
+// Anchor intentionally omitted here to avoid binding conflict; rehome via
+// `rebrew source rehome` when toml edit is in scope.
 void MainWindow::guiderPrintResult(bool ok)
 {
     ui->w_4c->setVisible(false);
@@ -683,8 +685,8 @@ void __attribute__((used)) _qdebug_func_anchor()
     QDebug(QtDebugMsg) << __func__;
 }
 
-// ADDRESS: FIRMWAREEXE 0x000460a0
-// SYMBOL: _ZN10MainWindow25showCloudDownloadProgressEv
+// 0x000460a0 MainWindow::showCloudDownloadProgress bound to ff_batch8_ui_extra.cpp
+// in toml; definition consolidated here. Anchor omitted pending rehome (see above).
 void MainWindow::showCloudDownloadProgress()
 {
     int progress = 0;
@@ -714,8 +716,8 @@ void MainWindow::showCloudDownloadProgress()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x0004bd98
-// SYMBOL: _ZN10MainWindow16setPrinterStatusEbb
+// 0x0004bd98 MainWindow::setPrinterStatus bound to ff_batch8_ui_extra.cpp in
+// toml; definition consolidated here. Anchor omitted pending rehome (see above).
 void MainWindow::setPrinterStatus(bool busy, bool paused)
 {
     if (busy) {
