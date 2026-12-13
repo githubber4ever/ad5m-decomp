@@ -146,6 +146,9 @@ int ZipImpl::fileTime(const std::string &filename, tm_zip_s &tmzip)
         }
     }
     struct tm *filedate = localtime(&t);
+    if (!filedate) {
+        return ret;
+    }
     tmzip.tm_sec = filedate->tm_sec;
     tmzip.tm_min = filedate->tm_min;
     tmzip.tm_hour = filedate->tm_hour;
@@ -242,8 +245,12 @@ int NetworkManager::get(const std::string &url, std::string &resp)
         curl_easy_setopt(curl, 10001, &buf);
         res = curl_easy_perform(curl);
         if (res == 0) {
-            buf.data[buf.size] = '\0';
-            resp = buf.data;
+            if (buf.data) {
+                buf.data[buf.size] = '\0';
+                resp = buf.data;
+            } else {
+                resp = "";
+            }
         } else {
             resp = "curl_easy_perform failed";
             ret = -1;
