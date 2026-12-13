@@ -312,7 +312,8 @@ public:
     CameraRun();
 };
 
-// 0x000f8378
+// ADDRESS: FIRMWAREEXE 0x000f8378
+// SYMBOL: _ZN9CameraRunC1Ev
 CameraRun::CameraRun()
 {
     m_fd = -1;
@@ -337,14 +338,16 @@ public:
     virtual ~ClientAPI();
 };
 
-// 0x001508a8
+// ADDRESS: FIRMWAREEXE 0x001508a8
+// SYMBOL: _ZN9ClientAPIC1Ev
 ClientAPI::ClientAPI()
     : QObject(0), m_fd(-1), m_buf(0), m_bufSize(4096), m_f14(0), m_f18(0), m_str("")
 {
     m_buf = new char[m_bufSize];
 }
 
-// 0x00150914
+// ADDRESS: FIRMWAREEXE 0x00150914
+// SYMBOL: _ZN9ClientAPID1Ev
 ClientAPI::~ClientAPI()
 {
 }

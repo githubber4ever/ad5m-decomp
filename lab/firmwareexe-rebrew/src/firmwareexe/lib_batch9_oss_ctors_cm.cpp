@@ -19,7 +19,8 @@ private:
     _MC<24> f0_;
     _MC<4> f1_;
 };
-// 0x002d7df4
+// ADDRESS: FIRMWAREEXE 0x002d7df4
+// SYMBOL: _ZN12AlibabaCloud3OSS14ObjectMetaDataC1ERKS1_
 ObjectMetaData::ObjectMetaData(const ObjectMetaData&) = default;
 
 class TransferProgress {
@@ -29,7 +30,8 @@ private:
     _MC<16> f0_;
     uint32_t f1_;
 };
-// 0x002ea358
+// ADDRESS: FIRMWAREEXE 0x002ea358
+// SYMBOL: _ZN12AlibabaCloud3OSS16TransferProgressC1ERKS1_
 TransferProgress::TransferProgress(const TransferProgress&) = default;
 
 class Credentials {
@@ -40,7 +42,8 @@ private:
     _MC<4> f1_;
     _MC<4> f2_;
 };
-// 0x002f472c
+// ADDRESS: FIRMWAREEXE 0x002f472c
+// SYMBOL: _ZN12AlibabaCloud3OSS11CredentialsC1ERKS1_
 Credentials::Credentials(const Credentials&) = default;
 
 class Url {
@@ -56,7 +59,8 @@ private:
     _MC<4> f6_;
     _MC<4> f7_;
 };
-// 0x002f8798
+// ADDRESS: FIRMWAREEXE 0x002f8798
+// SYMBOL: _ZN12AlibabaCloud3OSS3UrlC1ERKS1_
 Url::Url(const Url&) = default;
 
 class CORSRule {
@@ -69,7 +73,8 @@ private:
     _MC<8> f3_;
     uint32_t f4_;
 };
-// 0x00305ec0
+// ADDRESS: FIRMWAREEXE 0x00305ec0
+// SYMBOL: _ZN12AlibabaCloud3OSS8CORSRuleC1ERKS1_
 CORSRule::CORSRule(const CORSRule&) = default;
 
 class ObjectIdentifier {
@@ -79,7 +84,8 @@ private:
     _MC<4> f0_;
     _MC<4> f1_;
 };
-// 0x00309b90
+// ADDRESS: FIRMWAREEXE 0x00309b90
+// SYMBOL: _ZN12AlibabaCloud3OSS16ObjectIdentifierC1ERKS1_
 ObjectIdentifier::ObjectIdentifier(const ObjectIdentifier&) = default;
 
 class OssError {
@@ -91,7 +97,8 @@ private:
     _MC<4> f2_;
     _MC<4> f3_;
 };
-// 0x00315b50
+// ADDRESS: FIRMWAREEXE 0x00315b50
+// SYMBOL: _ZN12AlibabaCloud3OSS8OssErrorC1ERKS1_
 OssError::OssError(const OssError&) = default;
 
 class Owner {
@@ -101,7 +108,8 @@ private:
     _MC<4> f0_;
     _MC<4> f1_;
 };
-// 0x00315e5c
+// ADDRESS: FIRMWAREEXE 0x00315e5c
+// SYMBOL: _ZN12AlibabaCloud3OSS5OwnerC1ERKS1_
 Owner::Owner(const Owner&) = default;
 
 class Bucket {
@@ -116,7 +124,8 @@ private:
     uint32_t f5_;
     _MC<4> f6_;
 };
-// 0x00317448
+// ADDRESS: FIRMWAREEXE 0x00317448
+// SYMBOL: _ZN12AlibabaCloud3OSS6BucketC1ERKS1_
 Bucket::Bucket(const Bucket&) = default;
 
 class Tagging {
@@ -125,7 +134,8 @@ public:
 private:
     _MM<4> f0_;
 };
-// 0x003183d0
+// ADDRESS: FIRMWAREEXE 0x003183d0
+// SYMBOL: _ZN12AlibabaCloud3OSS7TaggingC1EOS1_
 Tagging::Tagging(Tagging&&) = default;
 
 class InventoryFilter {
@@ -134,7 +144,8 @@ public:
 private:
     _MM<4> f0_;
 };
-// 0x00318818
+// ADDRESS: FIRMWAREEXE 0x00318818
+// SYMBOL: _ZN12AlibabaCloud3OSS15InventoryFilterC1EOS1_
 InventoryFilter::InventoryFilter(InventoryFilter&&) = default;
 
 class InventorySSEKMS {
@@ -143,7 +154,8 @@ public:
 private:
     _MM<4> f0_;
 };
-// 0x00318838
+// ADDRESS: FIRMWAREEXE 0x00318838
+// SYMBOL: _ZN12AlibabaCloud3OSS15InventorySSEKMSC1EOS1_
 InventorySSEKMS::InventorySSEKMS(InventorySSEKMS&&) = default;
 
 class InventoryOSSBucketDestination {
@@ -157,7 +169,8 @@ private:
     _MM<4> f4_;
     _MM<4> f5_;
 };
-// 0x0031888c
+// ADDRESS: FIRMWAREEXE 0x0031888c
+// SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestinationC1EOS1_
 InventoryOSSBucketDestination::InventoryOSSBucketDestination(InventoryOSSBucketDestination&&) = default;
 
 class InventoryDestination {
@@ -166,7 +179,8 @@ public:
 private:
     _MM<4> f0_;
 };
-// 0x00318900
+// ADDRESS: FIRMWAREEXE 0x00318900
+// SYMBOL: _ZN12AlibabaCloud3OSS20InventoryDestinationC1EOS1_
 InventoryDestination::InventoryDestination(InventoryDestination&&) = default;
 
 class Error {
@@ -178,7 +192,8 @@ private:
     _MC<4> f2_;
     _MC<4> f3_;
 };
-// 0x00351084
+// ADDRESS: FIRMWAREEXE 0x00351084
+// SYMBOL: _ZN12AlibabaCloud3OSS5ErrorC1ERKS1_
 Error::Error(const Error&) = default;
 
 class Tag {
@@ -188,7 +203,8 @@ private:
     _MC<4> f0_;
     _MC<4> f1_;
 };
-// 0x0035bd40
+// ADDRESS: FIRMWAREEXE 0x0035bd40
+// SYMBOL: _ZN12AlibabaCloud3OSS3TagC1ERKS1_
 Tag::Tag(const Tag&) = default;
 
 class LifeCycleExpiration {
@@ -198,7 +214,8 @@ private:
     uint32_t f0_;
     _MC<4> f1_;
 };
-// 0x0035be68
+// ADDRESS: FIRMWAREEXE 0x0035be68
+// SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleExpirationC1ERKS1_
 LifeCycleExpiration::LifeCycleExpiration(const LifeCycleExpiration&) = default;
 
 class LifeCycleTransition {
@@ -208,7 +225,8 @@ private:
     _MC<8> f0_;
     uint32_t f1_;
 };
-// 0x0035be94
+// ADDRESS: FIRMWAREEXE 0x0035be94
+// SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransitionC1ERKS1_
 LifeCycleTransition::LifeCycleTransition(const LifeCycleTransition&) = default;
 
 class DeletedObject {
@@ -220,7 +238,8 @@ private:
     _MC<4> f2_;
     uint8_t f3_;
 };
-// 0x00365338
+// ADDRESS: FIRMWAREEXE 0x00365338
+// SYMBOL: _ZN12AlibabaCloud3OSS13DeletedObjectC1ERKS1_
 DeletedObject::DeletedObject(const DeletedObject&) = default;
 
 class MultipartUpload {
@@ -231,7 +250,8 @@ private:
     _MC<4> f1_;
     _MC<4> f2_;
 };
-// 0x0036b868
+// ADDRESS: FIRMWAREEXE 0x0036b868
+// SYMBOL: _ZN12AlibabaCloud3OSS15MultipartUploadC1ERKS1_
 MultipartUpload::MultipartUpload(const MultipartUpload&) = default;
 
 class LiveChannelInfo {
@@ -245,7 +265,8 @@ private:
     _MC<4> f4_;
     _MC<4> f5_;
 };
-// 0x0036fb4c
+// ADDRESS: FIRMWAREEXE 0x0036fb4c
+// SYMBOL: _ZN12AlibabaCloud3OSS15LiveChannelInfoC1ERKS1_
 LiveChannelInfo::LiveChannelInfo(const LiveChannelInfo&) = default;
 
 class LiveRecord {
@@ -256,7 +277,8 @@ private:
     _MC<4> f1_;
     _MC<4> f2_;
 };
-// 0x003711f8
+// ADDRESS: FIRMWAREEXE 0x003711f8
+// SYMBOL: _ZN12AlibabaCloud3OSS10LiveRecordC1ERKS1_
 LiveRecord::LiveRecord(const LiveRecord&) = default;
 
 } // namespace OSS
