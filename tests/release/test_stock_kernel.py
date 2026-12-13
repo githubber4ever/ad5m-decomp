@@ -19,7 +19,7 @@ class StockKernelTest(unittest.TestCase):
             result = subprocess.run(
                 ['bash', str(SCRIPT), *([str(reference)] * 4)],
                 env={**os.environ, 'OUT': str(output), 'STOCK_REF': str(reference)},
-                capture_output=True, text=True)
+                capture_output=True, text=True, timeout=30)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('Output directory must be new', result.stderr)
             self.assertEqual(reference.read_bytes(), b'original kernel reference')
@@ -36,7 +36,7 @@ class StockKernelTest(unittest.TestCase):
             result = subprocess.run(
                 ['bash', str(SCRIPT), *([str(reference)] * 4)],
                 env={**os.environ, 'OUT': str(dangling), 'STOCK_REF': str(reference)},
-                capture_output=True, text=True)
+                capture_output=True, text=True, timeout=30)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('Output directory must be new', result.stderr)
             self.assertTrue(dangling.is_symlink())

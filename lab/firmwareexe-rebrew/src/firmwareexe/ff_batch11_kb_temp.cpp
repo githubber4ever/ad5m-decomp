@@ -6,6 +6,10 @@
 #include <QtGui/QLabel>
 #include <QtGui/QPushButton>
 #include <QtGui/QWidget>
+#include <QtGui/QLineEdit>
+#include <QtGui/QToolButton>
+#include <QtCore/QTimer>
+#include <unistd.h>
 #include <stdint.h>
 
 // Stock TUs each own a file-local ICON_PATH (_ZL9ICON_PATH, 4B in
@@ -509,9 +513,6 @@ void ExtruderTypeInfo::on_btnType4_pressed()
     ui->btnType4->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
 }
 
-#include <QtGui/QLineEdit>
-#include <QtGui/QToolButton>
-
 namespace Ui {
 class Keyboard {
 public:
@@ -723,9 +724,6 @@ void Keyboard::on_point_clicked()
 {
     get_key_letter(".");
 }
-
-#include <QtCore/QTimer>
-#include <unistd.h>
 
 enum APIType {
     APIType_0 = 0,

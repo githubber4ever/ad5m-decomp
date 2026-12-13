@@ -30,6 +30,8 @@ def main():
     args = parser.parse_args()
     created = False
     try:
+        if args.input.resolve() == args.output.resolve():
+            raise ValueError('input and output must be different files')
         original = args.input.read_bytes()
         result = patch(original)
         with args.output.open('xb') as output:
