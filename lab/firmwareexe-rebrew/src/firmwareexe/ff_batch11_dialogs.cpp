@@ -7,6 +7,7 @@
 #include <QtCore/QMetaObject>
 #include <QtCore/QString>
 #include <QtCore/QStringList>
+#include <QtCore/QTextStream>
 #include <QtCore/QTimer>
 #include <QtGui/QDialog>
 #include <QtGui/QMainWindow>
@@ -518,6 +519,7 @@ public:
     int m_max;              // 0x18
 
     void setValue(int value);
+    void setMax(int max);
 };
 
 class SetParameter : public QDialog { // _ZTI12SetParameter base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
@@ -1138,6 +1140,60 @@ void CloudSliceQueueDialog::on_btn_cancel_clicked()
         sig_cancelQueue();
         close();
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000d2a5c
+// SYMBOL: _ZN14ProgressDialog8setValueEi
+void ProgressDialog::setValue(int value)
+{
+    int percent;
+    if (value < m_max) {
+        percent = (int)((float)value / (float)m_max * 100.0f);
+        if (percent <= 0)
+            return;
+    } else {
+        percent = (value == m_max) ? 100 : 1;
+    }
+    ui->progressBar->setValue(percent);
+    ui->progressBar->repaint();
+}
+
+// qDebug() stream clone matching stock ProgressDialog::setMax codegen
+// (heap Stream, fromAscii temporaries streamed without quotes, maybeSpace
+// separators; cf. QDebug clone in ff_batch11_mainwindow.cpp).
+class QDebug {
+    struct Stream {
+        Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
+        QTextStream ts;
+        QString buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+    } *stream;
+public:
+    inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    inline ~QDebug() {
+        if (!--stream->ref) {
+            if (stream->message_output) {
+                qt_message_output(stream->type, stream->buffer.toLocal8Bit().data());
+            }
+            delete stream;
+        }
+    }
+    inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
+    inline QDebug &operator<<(int t) { stream->ts << t; return maybeSpace(); }
+    inline QDebug &operator<<(const QString &t) { stream->ts << t; return maybeSpace(); }
+};
+
+inline QDebug qDebug() { return QDebug(QtDebugMsg); }
+
+// ADDRESS: FIRMWAREEXE 0x000d2ab4
+// SYMBOL: _ZN14ProgressDialog6setMaxEi
+void ProgressDialog::setMax(int max)
+{
+    qDebug() << QString::fromAscii("../source/dialog/progressdialog.cpp") << QString::fromAscii("setMax") << max;
+    m_max = max;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00128298
@@ -1807,6 +1863,43 @@ void LoadFilament::on_start_clicked()
     }
 }
 
+// ADDRESS: FIRMWAREEXE 0x0011b3e0
+// SYMBOL: _ZN12LoadFilament11closeWidgetEv
+void LoadFilament::closeWidget()
+{
+    if (!m_isIdle && m_state != 5) {
+        SelectDialog::instSelectDialog = new SelectDialog(
+            Icon_Type_1,
+            tr("Are you sure to\n cancel load?"),
+            SelectDialog::tr("Yes"),
+            SelectDialog::tr("No"),
+            0);
+        if (SelectDialog::instSelectDialog->exec() != QDialog::Accepted) {
+            return;
+        }
+        m_timer->stop();
+        m_serial->setNozzleHeat(0);
+        MainWindow::instMainWindow->setOperationFilament(false);
+        if (Print::instPrint != 0) {
+            initWidget();
+        } else {
+            MainWindow::instMainWindow->setPrinterStatus(false, false);
+            initWidget();
+        }
+        return;
+    }
+    m_timer->stop();
+    m_serial->setNozzleHeat(0);
+    if (Print::instPrint != 0) {
+        MainWindow::instMainWindow->setOperationFilament(false);
+        initWidget();
+    } else {
+        MainWindow::instMainWindow->setPrinterStatus(false, false);
+        MainWindow::instMainWindow->setOperationFilament(false);
+        initWidget();
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x0011b7ac
 // SYMBOL: _ZN12LoadFilament10moveCenterEv
 void LoadFilament::moveCenter()
@@ -2067,6 +2160,43 @@ void ChangeFilament::on_start_clicked()
         ui->label_0c->setText(tr("Loading, please wait..."));
     } else if (m_state == 5) {
         closeWidget();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001a6570
+// SYMBOL: _ZN14ChangeFilament11closeWidgetEv
+void ChangeFilament::closeWidget()
+{
+    if (!m_isIdle && m_state != 5) {
+        SelectDialog::instSelectDialog = new SelectDialog(
+            Icon_Type_1,
+            tr("Are you sure to\n cancel load?"),
+            SelectDialog::tr("Yes"),
+            SelectDialog::tr("No"),
+            0);
+        if (SelectDialog::instSelectDialog->exec() != QDialog::Accepted) {
+            return;
+        }
+        m_timer->stop();
+        m_serial->setNozzleHeat(0);
+        MainWindow::instMainWindow->setOperationFilament(false);
+        if (Print::instPrint != 0) {
+            initWidget();
+        } else {
+            MainWindow::instMainWindow->setPrinterStatus(false, false);
+            initWidget();
+        }
+        return;
+    }
+    m_timer->stop();
+    m_serial->setNozzleHeat(0);
+    if (Print::instPrint != 0) {
+        MainWindow::instMainWindow->setOperationFilament(false);
+        initWidget();
+    } else {
+        MainWindow::instMainWindow->setPrinterStatus(false, false);
+        MainWindow::instMainWindow->setOperationFilament(false);
+        initWidget();
     }
 }
 
