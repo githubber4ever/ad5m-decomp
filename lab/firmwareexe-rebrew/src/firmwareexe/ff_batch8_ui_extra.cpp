@@ -87,7 +87,7 @@ public:
     int m_speed;          // +0xb8 (print_ui.cpp)
     float m_zOffset;      // +0xbc (print_ui.cpp)
     float m_zOffsetBase;  // +0xc0 (mainDoPrintSetControl only)
-    uint8_t pad2[0x31c];
+    uint8_t pad2[0x318];
     float m_coolFan;      // +0x3dc (print_ui.cpp)
     uint8_t pad_3e0[0x01];
     bool m_coolFanFlag;   // +0x3e1 (print_ui.cpp Print layout)

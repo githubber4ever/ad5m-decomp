@@ -20,7 +20,13 @@ class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-class QDialog : public QObject {
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QWidget {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class SelectFilament : public QDialog {
@@ -65,7 +71,19 @@ void SelectFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
         }
     }
 }
-// SelectFilament::qt_metacall (0x0026b32c) is defined/tracked in
+// SelectFilament::qt_metacall (0x0026b32c) is tracked in
 // moc_metacall.cpp; this TU tracks only qt_static_metacall
-// (0x0026b29c/.part.0, 0x0026b2f0). The duplicate definition emitted a
-// second _ZN14SelectFilament11qt_metacallEN11QMetaObject4CallEiPPv.
+// (0x0026b29c/.part.0, 0x0026b2f0). The definition below is the
+// unanchored moc bridge (as in ff_batch9_moc01.cpp): calling
+// qt_static_metacall from this TU makes GCC IPA-split it into
+// .part.0 + the 16B thunk at 0x0026b2f0.
+int SelectFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0) return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 12) qt_static_metacall(this, _c, _id, _a);
+        _id -= 12;
+    }
+    return _id;
+}
