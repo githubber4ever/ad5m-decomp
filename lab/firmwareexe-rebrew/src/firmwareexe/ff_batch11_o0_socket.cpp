@@ -122,7 +122,7 @@ void *ffsdk::socketThread(void *param)
                 ++it;
             } else {
                 pthread_join(*it, &retval);
-                it = server->m_conns.erase(it);
+                server->m_conns.erase(it);
             }
         }
 
