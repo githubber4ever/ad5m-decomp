@@ -306,7 +306,7 @@ void Home::on_extruderL_clicked()
         int temp = (int)g_mainWindow->getNozzleRightTargetTemp();
         g_setTempDialog = new SetTempDialog(m_tempType, temp, 0);
         g_setTempDialog->setVisible(true);
-        QObject::connect(g_setTempDialog, "2sigSetTemp(int)", this, "1slotSetTemp(int)");
+        QObject::connect(g_setTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
     }
 }
 
@@ -320,7 +320,7 @@ void Home::on_platform_clicked()
         int temp = (int)g_mainWindow->getBedTargetTemp();
         g_setTempDialog = new SetTempDialog(m_tempType, temp, 0);
         g_setTempDialog->setVisible(true);
-        QObject::connect(g_setTempDialog, "2sigSetTemp(int)", this, "1slotSetTemp(int)");
+        QObject::connect(g_setTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
     }
 }
 
