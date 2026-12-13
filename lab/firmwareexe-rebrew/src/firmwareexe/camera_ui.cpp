@@ -436,7 +436,7 @@ int InputCamera::checkCameraSupportFormat()
     m_fmtDesc.index = 0;
     m_fmtDesc.type = 1;
     while (ioctl(m_fd, 0xc0405602, &m_fmtDesc) != -1) {
-        printf("\t%d.%s\n", m_fmtDesc.index + 1, m_fmtDesc.description);
+        printf("%d: %s\n", m_fmtDesc.index + 1, m_fmtDesc.description);
         m_fmtDesc.index++;
     }
     return 0;

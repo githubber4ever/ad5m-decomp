@@ -483,7 +483,7 @@ public:
 // SYMBOL: _Z10allow_corev
 int allow_core()
 {
-    puts("allow_core");
+    puts("echo /data/logFiles/firmwareExe.core > /proc/sys/kernel/core_pattern");
     struct rlimit rl;
     rl.rlim_cur = RLIM_INFINITY;
     rl.rlim_max = RLIM_INFINITY;
@@ -543,8 +543,8 @@ void SerialObject::setHomedStatus(std::string status)
 // SYMBOL: _ZN6Config15getFilamentTypeEv
 int Config::getFilamentType()
 {
-    if (m_root.isMember("filamentType")) {
-        m_filamentType = m_root["filamentType"].asInt();
+    if (m_root.isMember("FilamentType")) {
+        m_filamentType = m_root["FilamentType"].asInt();
     } else {
         setFilamentType(1);
     }
@@ -629,11 +629,11 @@ void MachineInfo::on_btnAccount_clicked()
 // SYMBOL: _ZN10LcdDisplay14initLcdDisplayEv
 void LcdDisplay::initLcdDisplay()
 {
-    puts("cmd1");
-    puts("cmd2");
-    puts("cmd3");
-    puts("cmd4");
-    puts("cmd5");
+    puts("mount -t debugfs none /sys/kernel/debug");
+    puts("echo lcd0 > /sys/kernel/debug/dispdbg/name");
+    puts("echo setbl > /sys/kernel/debug/dispdbg/command");
+    puts("echo 200 > /sys/kernel/debug/dispdbg/param");
+    puts("echo 1 > /sys/kernel/debug/dispdbg/start");
 }
 
 // ADDRESS: FIRMWAREEXE 0x001ad5bc
@@ -692,7 +692,7 @@ size_t AppNetworkManager::write_func_download(void *ptr, size_t size, size_t nme
     FILE *fp = static_cast<FILE *>(userdata);
     size_t total = size * nmemb;
     if (fwrite(ptr, 1, total, fp) < total) {
-        printf("write error %d\n", ferror(fp));
+        printf("save download file failed: %d\n", ferror(fp));
         return (size_t)-1;
     }
     return total;
@@ -739,7 +739,7 @@ size_t VideoNetwork::write_func_download(void *ptr, size_t size, size_t nmemb, v
     FILE *fp = static_cast<FILE *>(userdata);
     size_t total = size * nmemb;
     if (fwrite(ptr, 1, total, fp) < total) {
-        printf("write error %d\n", ferror(fp));
+        printf("save download file failed: %d\n", ferror(fp));
         return (size_t)-1;
     }
     return total;
@@ -780,7 +780,7 @@ int OrcaMulticast::statusCode() const
 void *pthreadGuiderScanWifi(void *arg)
 {
     GuiderWifi *w = static_cast<GuiderWifi *>(arg);
-    puts("pthreadGuiderScanWifi");
+    puts("ifconfig wlan0 up");
     sleep(3);
     w->startInitWiFiList();
     sleep(1);
