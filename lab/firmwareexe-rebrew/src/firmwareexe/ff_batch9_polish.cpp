@@ -97,13 +97,15 @@ struct region_domains {
     ~region_domains() = default;
 };
 
-// Canonical Config layout (ff_batch7_controllers.cpp): +0x274
-// region_domains m_domains (5 x std::string), +0x288 int64_t
-// m_lastDomainSyncMs, +0x2a8 bool m_updateTestEnv, +0x2a9 bool
-// m_manualEnvLock, +0x2f0 ffsdk::Mutex m_mutex. ff_batch10_small.cpp
-// spells the same members typed (m_domains/m_lastDomainSyncMs/
-// m_updateTestEnv/m_manualEnvLock/m_mutex, same offsets). Keep raw
-// bytes here:
+// Canonical Config layout (ff_batch7_controllers.cpp:83 typed:
+// m_lastDomainSyncMs +0x288, m_updateTestEnv +0x2a8, m_manualEnvLock
+// +0x2a9, m_mutex +0x2f0; ff_batch10_small.cpp same members typed):
+// +0x274 region_domains m_domains (5 x std::string, s0=api per
+// ff_batch10_net_cloud.cpp/ff_batch10_small.cpp setRegionDomains),
+// +0x288 int64_t m_lastDomainSyncMs, +0x2a8 bool m_updateTestEnv,
+// +0x2a9 bool m_manualEnvLock, +0x2f0 ffsdk::Mutex m_mutex
+// (getRegionDomains @0x000ecc9c: lock at this+0x2f0 via r6=r1+752,
+// domains copy at +0x274..+0x288). Keep raw bytes here:
 // inlining region_domains makes m_mutex's offset depend on
 // sizeof(std::string) under the compiler ABI (verified: new-ABI string
 // moves it 0x2f0 -> 0x358), so the typed copy below uses the raw offset.

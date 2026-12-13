@@ -103,6 +103,9 @@ private:
     uint64_t m_audioBandWidth; // +0x40, returned by AudioBandWidth()
 };
 
+// Body() @0x00307330 returns a null shared_ptr (movs r1,#0;
+// bl shared_ptr(nullptr_t) @0x3073d8): no m_body member is read,
+// so the empty class is exact, unlike PutObject*Request below.
 class GetObjectByUrlRequest {
 public:
     std::shared_ptr<std::iostream> Body() const;

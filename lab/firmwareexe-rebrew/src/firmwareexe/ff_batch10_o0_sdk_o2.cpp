@@ -26,9 +26,16 @@ public:
 
 // Canonical layout (ff_batch7_extra.cpp:187, ff_batch7_extra ctor
 // _ZN10FanRunInfoC1Ev @0x184b3c; flashforge_ui.cpp:468): 12 bools
-// +0x00..+0x0b, then m_mutex at +12. Only evidencable names kept:
-// b2=chamberFan (flashforge_ui.cpp), b4=light/ledOn (+0x04),
-// b10=tvocFanOn (+0x0a); the rest have no binary-evidenced name.
+// +0x00..+0x0b, then m_mutex at +12 (ctor stores at +12, clears
+// +0x00..+0x03/+0x05..+0x09/+0x0b, leaves +0x04/+0x0a untouched;
+// verified objdump 0x184b40-0x184b5c). Only evidencable names kept:
+// b2=chamberFan (flashforge_ui.cpp getFanInfo()->chamberFan),
+// b4=light (+0x04; ff_batch10_net_cloud.cpp getFanInfo()->light,
+// RELOC-verified; ff_batch10_ui_core.cpp spells same slot ledOn),
+// b10=tvocFanOn (+0x0a; serial_object.cpp/flashforge_ui.cpp
+// FanRunInfo::tvocFanOn; ff_batch10_ui_core.cpp FanInfoData puts
+// tvocFanOn at +0x05 in a different struct, not this one; the rest
+// have no binary-evidenced name.
 class FanRunInfo {
 public:
     bool b0;        // +0x00

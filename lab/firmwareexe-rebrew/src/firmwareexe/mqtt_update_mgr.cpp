@@ -246,15 +246,17 @@ enum PackageType {
     PKG_SOFTWARE = 3
 };
 
-// Canonical layout per ff_batch10_o0_sdk2.cpp PackageInfo: type,
-// forceUpdate, field8, then ver/md5/url/changelistZhCN/changelistEn
-// strings at +0x0c..0x1c. Kept as a trivial pad here: string members
-// would make vector<PackageInfo> non-trivial and change this TU's
-// vector instantiation codegen (see ff_batch10_o0_sdk2.cpp for the
-// defining TU with the real layout). PackageUpdateInfo itself stays
-// 0x18B on target either way, so UpdateManager offsets are unaffected.
+// Canonical layout per ff_batch10_o0_sdk2.cpp/ff_batch8_structs.cpp
+// PackageInfo (0x20B): type +0x00, forceUpdate +0x04, field8 +0x08,
+// ver/md5/url/changelistZhCN/changelistEn strings at +0x0c..0x1c.
+// Kept as a trivial pad here (0x18B): string members would make
+// vector<PackageInfo> non-trivial and change this TU's vector
+// instantiation codegen (see ff_batch10_o0_sdk2.cpp for the defining
+// TU with the real layout). PackageUpdateInfo is 0x18B on target
+// either way (vector is one pointer), so UpdateManager offsets
+// (+0x14 m_pkgUpdateInfo) are unaffected.
 struct PackageInfo {
-    uint8_t pad[0x18];
+    uint8_t pad[0x18]; // canonical size 0x20; see above
 };
 
 // Canonical names per ff_batch8_structs.cpp PackageUpdateInfo.
