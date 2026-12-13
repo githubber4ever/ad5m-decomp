@@ -1,5 +1,12 @@
 // moc_guiderStart.cpp: GuiderStart meta-object TU (qt_static_metacall +
 // qt_metacall for on_Next_clicked/on_back_clicked/on_drop_clicked).
+// Base spelling QDialog (kept): sibling TUs spell GuiderStart as
+// QWidget (ff_batch7_ui2.cpp, printer_dialogs.cpp) and QDialog here;
+// qt_meta_stringdata_GuiderStart names only GuiderStart itself, so no
+// sibling evidence resolves the QWidget-vs-QDialog chain. The
+// qt_metacall chain below calls QDialog::qt_metacall, which is the
+// load-bearing spelling for this TU's verified codegen; do not
+// "unify" it without rebrew test evidence.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

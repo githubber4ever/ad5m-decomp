@@ -1,12 +1,17 @@
 #include <stdint.h>
+#include <pthread.h>
 #include <string>
 
 // Config.cpp (setter half): Config setters, VA-contiguous
 // 0x000ed010-0x000f4928, all -O2 -std=gnu++11. Pair with ff_batch8_config_get.cpp.
+// Mutex layout canonical per ff_batch8_config_get.cpp / ffsdk.cpp:
+// one pthread_mutex_t (24B on ARM32); Config::m_mutex stays at +0x2f0
+// after raw[0x2f0].
 
 namespace ffsdk {
 class Mutex {
 public:
+    pthread_mutex_t m_mutex; // +0x00
     void lock();
     void unlock();
 };

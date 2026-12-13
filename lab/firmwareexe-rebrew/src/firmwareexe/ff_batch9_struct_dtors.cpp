@@ -4,14 +4,27 @@
 // Struct destructors grab-bag: 31 unrelated POD/string-struct
 // dtors with scattered VAs (no shared original TU). Kept together
 // only as verified -O2 -std=gnu++11 dtors; do not merge with -O0 TUs.
+// Pad ranges typed per canonical sibling layouts where evidenced
+// (all fields 4B on ARM32, offsets/sizeof unchanged):
+// download_packet_info/UpdatePacket (type/path/url/md5,
+// ff_batch10_net_cloud.cpp), ffsdk::FileInfo (type/size/mtime/
+// name/user, ff_batch8_ffsdk.cpp), PkgDownloadInfo/PackageInfo
+// (type/ver/url/savePath/md5, ff_batch8_structs.cpp /
+// ff_batch10_o0_sdk2.cpp), PrintSetInfo (s0, 11 ints, s1, s2;
+// ff_batch8_settings_ui.cpp), wifi_ap_t (ssid at +0x0,
+// ff_batch11_print_wifi.cpp), EXCLUDE_OBJECT (destructor-verified
+// strings at +0x0/+0x14 only; whole footprint not evidenced),
+// PrinterInfo (ints +0x20/+0x24), StatusRsp (int +0xc),
+// StatusDetail (ints/Pairs; ff_batch8_structs.cpp) and AppRegInfo
+// (ints +0x28/+0x2c, uint64 +0x48; ff_batch10_net_cloud.cpp).
 
 class UpdateManager {
 public:
     struct download_packet_info {
-        uint8_t pad_0[0x4];
-        std::string s_0; // +0x4
-        std::string s_1; // +0x8
-        std::string s_2; // +0xc
+        int type;        // +0x0 (UpdatePacket type, ff_batch10_net_cloud.cpp)
+        std::string path; // +0x4
+        std::string url;  // +0x8
+        std::string md5;  // +0xc
         ~download_packet_info();
     };
 };
@@ -59,15 +72,19 @@ struct printeros_cloud_config {
 printeros_cloud_config::~printeros_cloud_config() {}
 
 namespace ffsdk {
+// Canonical layout ff_batch8_ffsdk.cpp: type/size/mtime/name/user.
+enum FileType { TYPE_NONE = 0, TYPE_FILE = 1, TYPE_DIR = 2 };
 struct FileInfo {
-    uint8_t pad_0[0xc];
-    std::string s_0; // +0xc
-    std::string s_1; // +0x10
+    FileType type;        // +0x00
+    unsigned int size;    // +0x04
+    long mtime;           // +0x08
+    std::string name;     // +0x0c
+    std::string user;     // +0x10
     ~FileInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x00074980
 FileInfo::~FileInfo() {}
-}
+} // namespace ffsdk
 
 struct EXCLUDE_OBJECT {
     std::string s_0; // +0x0
@@ -99,7 +116,7 @@ flash_cloud_config::~flash_cloud_config() {}
 
 namespace WIFINAMESPACE {
 struct wifi_ap_t {
-    std::string s_0; // +0x0
+    std::string ssid;  // +0x0 (ff_batch11_print_wifi.cpp: wifi_ap_t{ssid})
     uint8_t pad_4[0x8];
     std::string s_1; // +0xc
     std::string s_2; // +0x10
@@ -120,11 +137,12 @@ struct polar_cloud_config {
 polar_cloud_config::~polar_cloud_config() {}
 
 namespace ffupserver {
+enum PackageType { PKG_KERNEL = 0, PKG_CONTROL = 1, PKG_LIBRARY = 2, PKG_SOFTWARE = 3 };
 struct PkgDownloadInfo {
-    uint8_t pad_0[0x4];
-    std::string s_0; // +0x4
-    std::string s_1; // +0x8
-    std::string s_2; // +0xc
+    PackageType type;   // +0x0 (ff_batch8_structs.cpp)
+    std::string ver;      // +0x4
+    std::string url;      // +0x8
+    std::string savePath; // +0xc (ff_batch10_o0_sdk2.cpp)
     ~PkgDownloadInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x0015acb4
@@ -133,7 +151,7 @@ PkgDownloadInfo::~PkgDownloadInfo() {}
 
 struct PrintSetInfo {
     std::string s_0; // +0x0
-    uint8_t pad_4[0x2c];
+    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10; // +0x4..0x2c (ff_batch8_settings_ui.cpp)
     std::string s_1; // +0x30
     std::string s_2; // +0x34
     ~PrintSetInfo();
@@ -197,7 +215,7 @@ current_version::~current_version() {}
 struct NimRegInfo {
     std::string s_0; // +0x0
     std::string s_1; // +0x4
-    uint8_t pad_8[0x8];
+    int64_t id;      // +0x8 (ff_batch7_app.cpp NimRegInfo a/b/id/c/d/e)
     std::string s_2; // +0x10
     std::string s_3; // +0x14
     std::string s_4; // +0x18
@@ -219,7 +237,9 @@ AppDownloadInfo::~AppDownloadInfo() {}
 
 namespace ffupserver {
 struct PackageInfo {
-    uint8_t pad_0[0xc];
+    PackageType type;    // +0x00 (ff_batch8_structs.cpp)
+    int f4;              // +0x04
+    uint32_t f8;         // +0x08
     std::string s_0; // +0xc
     std::string s_1; // +0x10
     std::string s_2; // +0x14
@@ -332,7 +352,8 @@ struct PrinterInfo {
     std::string s_5; // +0x14
     std::string s_6; // +0x18
     std::string s_7; // +0x1c
-    uint8_t pad_20[0x8];
+    int i8;          // +0x20 (ff_batch8_structs.cpp PrinterInfo)
+    int i9;          // +0x24
     std::string s_8; // +0x28
     std::string s_9; // +0x2c
     ~PrinterInfo();
@@ -344,7 +365,7 @@ struct StatusRsp {
     std::string s_0; // +0x0
     std::string s_1; // +0x4
     std::string s_2; // +0x8
-    uint8_t pad_c[0x4];
+    int i3;          // +0xc (ff_batch8_structs.cpp StatusRsp)
     std::string s_3; // +0x10
     std::string s_4; // +0x14
     std::string s_5; // +0x18
@@ -365,15 +386,27 @@ struct StatusDetail {
     std::string s_3; // +0xc
     std::string s_4; // +0x10
     std::string s_5; // +0x14
-    uint8_t pad_18[0xc];
+    int i6;          // +0x18 (ff_batch8_structs.cpp StatusDetail)
+    int i7;          // +0x1c
+    int i8;          // +0x20
     std::string s_6; // +0x24
     std::string s_7; // +0x28
-    uint8_t pad_2c[0x4];
+    int i11;         // +0x2c
     std::string s_8; // +0x30
     std::string s_9; // +0x34
     std::string s_10; // +0x38
     std::string s_11; // +0x3c
-    uint8_t pad_40[0x30];
+    int i16;         // +0x40
+    int i17;         // +0x44
+    struct Pair { int a; int b; };
+    Pair d18;        // +0x48
+    Pair d19;        // +0x50
+    int i20;         // +0x58
+    int i21;         // +0x5c
+    int i22;         // +0x60
+    int i23;         // +0x64
+    int i24;         // +0x68
+    int i25;         // +0x6c (sizeof = 0x70)
     ~StatusDetail();
 };
 // ADDRESS: FIRMWAREEXE 0x0010abf0
@@ -390,13 +423,15 @@ struct AppRegInfo {
     std::string s_7; // +0x1c
     std::string s_8; // +0x20
     std::string s_9; // +0x24
-    uint8_t pad_28[0x8];
+    int i28;         // +0x28 (ff_batch10_net_cloud.cpp AppRegInfo)
+    int i2c;         // +0x2c
     std::string s_10; // +0x30
     std::string s_11; // +0x34
     std::string s_12; // +0x38
     std::string s_13; // +0x3c
     std::string s_14; // +0x40
-    uint8_t pad_44[0xc];
+    uint8_t pad_44[0x4];
+    uint64_t u48;    // +0x48
     std::string s_15; // +0x50
     std::string s_16; // +0x54
     std::string s_17; // +0x58

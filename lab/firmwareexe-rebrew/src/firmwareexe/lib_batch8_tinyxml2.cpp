@@ -384,8 +384,12 @@ public:
     void PushText(float value);
     void PushText(double value);
 private:
+    // vptr_ models the XMLVisitor base vtable word (+0x00) only; the
+    // remaining XMLPrinter state (depth/compact/elementJustOpened
+    // tail) is not modelled here because the functions in this TU
+    // only access _elementJustOpened via SealElementIfJustOpened.
     void *vptr_;
-    bool _elementJustOpened;
+    bool _elementJustOpened; // modelled offset only; see note above
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034d6a0
