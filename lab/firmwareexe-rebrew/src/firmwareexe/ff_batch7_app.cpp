@@ -84,6 +84,8 @@ extern GetConfigFile *getConfigFile();
 
 class GuiderStart : public QWidget {
 public:
+    // firmwareExe .symtab sec26 (.bss) 4B OBJECT _ZN11GuiderStart15instGuiderStartE @0x6a2214
+    static GuiderStart *instGuiderStart;
     uint8_t pad[0x14]; // total 24B
     GuiderStart(QWidget *parent = 0);
     void on_Next_clicked();
@@ -91,6 +93,8 @@ public:
 
 class GuiderWifi : public QWidget {
 public:
+    // _ZN10GuiderWifi14instGuiderWifiE @0x6a24e4, 4B .bss
+    static GuiderWifi *instGuiderWifi;
     uint8_t pad[0x64];
     bool m_scanning; // +0x68
     uint8_t pad2[0x13]; // total 0x7c = 124B
@@ -101,24 +105,32 @@ public:
 
 class GuiderLevelPrint : public QWidget {
 public:
+    // _ZN16GuiderLevelPrint20instGuiderLevelPrintE @0x6a223c, 4B .bss
+    static GuiderLevelPrint *instGuiderLevelPrint;
     uint8_t pad[0x164]; // total 360B
     GuiderLevelPrint(QWidget *parent = 0);
 };
 
 class License : public QWidget {
 public:
+    // _ZN7License11instLicenseE @0x6a2280, 4B .bss
+    static License *instLicense;
     uint8_t pad[0x20]; // total 36B
     License(QWidget *parent = 0);
 };
 
 class MaintenanceDialog : public QWidget {
 public:
+    // _ZN17MaintenanceDialog21instMaintenanceDialogE @0x6a22c4, 4B .bss
+    static MaintenanceDialog *instMaintenanceDialog;
     uint8_t pad[0x1c]; // total 32B
     MaintenanceDialog(QWidget *parent = 0);
 };
 
 class QrencodeApp : public QWidget {
 public:
+    // _ZN11QrencodeApp15instQrencodeAppE @0x6a2308, 4B .bss
+    static QrencodeApp *instQrencodeApp;
     uint8_t pad[0x1c]; // total 32B
     QrencodeApp(QWidget *parent = 0);
     void showUserName(bool show);
@@ -136,18 +148,12 @@ public:
 
 class MainWindow : public QWidget {
 public:
+    // _ZN10MainWindow14instMainWindowE @0x6a1878, 4B .bss (no g_mainWindow symbol exists)
+    static MainWindow *instMainWindow;
     bool getNetworkConnectStatus();
     void guiderCompleteGoMain();
     void showGuiderStart();
 };
-
-extern MainWindow *g_mainWindow;
-extern GuiderStart *g_guiderStart;
-extern GuiderWifi *g_guiderWifi;
-extern GuiderLevelPrint *g_guiderLevelPrint;
-extern License *g_license;
-extern MaintenanceDialog *g_maintenance;
-extern QrencodeApp *g_qrencodeApp;
 
 struct Ui_ShowFileList {
     uint8_t pad0[0x7c];
@@ -337,9 +343,9 @@ int allow_core()
 // ADDRESS: FIRMWAREEXE 0x000487e4
 void MainWindow::showGuiderStart()
 {
-    if (!g_guiderStart)
-        g_guiderStart = new GuiderStart(0);
-    g_guiderStart->setVisible(true);
+    if (!GuiderStart::instGuiderStart)
+        GuiderStart::instGuiderStart = new GuiderStart(0);
+    GuiderStart::instGuiderStart->setVisible(true);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0006e69c
@@ -403,18 +409,18 @@ void NetworkStatic::on_switchStatic_clicked()
 // ADDRESS: FIRMWAREEXE 0x0018c594
 void GuiderStart::on_Next_clicked()
 {
-    if (!g_guiderWifi)
-        g_guiderWifi = new GuiderWifi(0);
-    g_guiderWifi->setVisible(true);
+    if (!GuiderWifi::instGuiderWifi)
+        GuiderWifi::instGuiderWifi = new GuiderWifi(0);
+    GuiderWifi::instGuiderWifi->setVisible(true);
     close();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0018d460
 void GuiderFilament::on_back_clicked()
 {
-    if (!g_guiderLevelPrint)
-        g_guiderLevelPrint = new GuiderLevelPrint(0);
-    g_guiderLevelPrint->setVisible(true);
+    if (!GuiderLevelPrint::instGuiderLevelPrint)
+        GuiderLevelPrint::instGuiderLevelPrint = new GuiderLevelPrint(0);
+    GuiderLevelPrint::instGuiderLevelPrint->setVisible(true);
     close();
 }
 
@@ -422,34 +428,34 @@ void GuiderFilament::on_back_clicked()
 void GuiderFilament::on_drop_clicked()
 {
     getConfigFile()->configFile()->setGuideStatus(false);
-    g_mainWindow->guiderCompleteGoMain();
+    MainWindow::instMainWindow->guiderCompleteGoMain();
     close();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019d35c
 void MachineInfo::on_btnLicense_clicked()
 {
-    if (!g_license) {
-        g_license = new License(0);
-        g_license->setVisible(true);
+    if (!License::instLicense) {
+        License::instLicense = new License(0);
+        License::instLicense->setVisible(true);
     }
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019eff4
 void MachineInfo::on_btnMaintain_clicked()
 {
-    if (!g_maintenance) {
-        g_maintenance = new MaintenanceDialog(0);
-        g_maintenance->setVisible(true);
+    if (!MaintenanceDialog::instMaintenanceDialog) {
+        MaintenanceDialog::instMaintenanceDialog = new MaintenanceDialog(0);
+        MaintenanceDialog::instMaintenanceDialog->setVisible(true);
     }
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019f4c0
 void MachineInfo::on_btnAccount_clicked()
 {
-    if (!g_qrencodeApp) {
-        g_qrencodeApp = new QrencodeApp(this);
-        g_qrencodeApp->setVisible(true);
+    if (!QrencodeApp::instQrencodeApp) {
+        QrencodeApp::instQrencodeApp = new QrencodeApp(this);
+        QrencodeApp::instQrencodeApp->setVisible(true);
         update();
     }
 }
@@ -469,7 +475,7 @@ void LcdDisplay::initLcdDisplay()
 // ADDRESS: FIRMWAREEXE 0x001ad5bc
 void QrencodeApp::connectLost()
 {
-    if (!g_mainWindow->getNetworkConnectStatus()) {
+    if (!MainWindow::instMainWindow->getNetworkConnectStatus()) {
         showNoNetwork();
     } else {
         showUserName(false);

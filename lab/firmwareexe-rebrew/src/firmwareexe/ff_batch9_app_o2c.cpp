@@ -35,10 +35,11 @@ struct SettingsUi {
 
 class MainWindow {
 public:
+    // firmwareExe .symtab sec26 (.bss) 4B OBJECT _ZN10MainWindow14instMainWindowE @0x6a1878;
+    // updateCameraPage @0x755ec loads 0x6a1878 (movw 0x1878/movt 0x6a). No g_mainWindow symbol exists.
+    static MainWindow *instMainWindow;
     void closeCamera();
 };
-
-extern MainWindow *g_mainWindow;
 
 class Config {
 public:
@@ -73,7 +74,7 @@ void Settings::updateCameraPage(bool hasCamera)
         getConfigFile()->configFile()->setCameraVideoStatus(false);
     } else {
         ui->noCameraLabel->setVisible(true);
-        g_mainWindow->closeCamera();
+        MainWindow::instMainWindow->closeCamera();
         getConfigFile()->configFile()->setCameraStatus(false);
         getConfigFile()->configFile()->setCameraVideoStatus(false);
         if (m_cameraTabActive) {

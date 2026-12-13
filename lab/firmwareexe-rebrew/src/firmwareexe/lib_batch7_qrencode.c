@@ -288,6 +288,10 @@ void QRraw_free(QRRawCode *raw)
 
 // ADDRESS: FIRMWAREEXE 0x002d60dc
 // SYMBOL: Mask_mask0
+// Binary .symtab: LOCAL FUNC Mask_mask0 @0x2d60dd, 66B (mmask.c static helpers;
+// distinct from mask.c Mask_mask0 @0x2d57c5, 90B, same TU-local name).
+// Reconstruction spells it MMask_mask0 (rebrew record name); alias provides
+// the binary symbol name for extraction.
 void MMask_mask0(int width, const unsigned char *s, unsigned char *d)
 {
     MMASKMAKER(y & 1)
@@ -295,6 +299,7 @@ void MMask_mask0(int width, const unsigned char *s, unsigned char *d)
 
 // ADDRESS: FIRMWAREEXE 0x002d6120
 // SYMBOL: Mask_mask1
+// Binary .symtab: LOCAL FUNC Mask_mask1 @0x2d6121, 106B.
 void MMask_mask1(int width, const unsigned char *s, unsigned char *d)
 {
     MMASKMAKER(((y / 2) + (x / 3)) & 1)
@@ -302,6 +307,7 @@ void MMask_mask1(int width, const unsigned char *s, unsigned char *d)
 
 // ADDRESS: FIRMWAREEXE 0x002d618c
 // SYMBOL: Mask_mask2
+// Binary .symtab: LOCAL FUNC Mask_mask2 @0x2d618d, 96B.
 void MMask_mask2(int width, const unsigned char *s, unsigned char *d)
 {
     MMASKMAKER((((x * y) & 1) + (x * y) % 3) & 1)
@@ -309,7 +315,14 @@ void MMask_mask2(int width, const unsigned char *s, unsigned char *d)
 
 // ADDRESS: FIRMWAREEXE 0x002d61ec
 // SYMBOL: Mask_mask3
+// Binary .symtab: LOCAL FUNC Mask_mask3 @0x2d61ed, 126B.
 void MMask_mask3(int width, const unsigned char *s, unsigned char *d)
 {
     MMASKMAKER((((x + y) & 1) + ((x * y) % 3)) & 1)
 }
+
+// Binary symbol-name aliases (see MMask_mask0 note above).
+void Mask_mask0(int width, const unsigned char *s, unsigned char *d) __attribute__((alias("MMask_mask0")));
+void Mask_mask1(int width, const unsigned char *s, unsigned char *d) __attribute__((alias("MMask_mask1")));
+void Mask_mask2(int width, const unsigned char *s, unsigned char *d) __attribute__((alias("MMask_mask2")));
+void Mask_mask3(int width, const unsigned char *s, unsigned char *d) __attribute__((alias("MMask_mask3")));
