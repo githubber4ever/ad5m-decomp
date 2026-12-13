@@ -1125,6 +1125,10 @@ public:
 };
 HttpCmdManager::~HttpCmdManager() {}
 
+// VA-order note: this qt_static_metacall (0x0026fee0) precedes the
+// inline qt_metacall anchor (0x00270000) inside the class above in
+// firmwareExe, but the inline body must stay in-class; anchor order
+// here is therefore class-block order, not strict VA order.
 // ADDRESS: FIRMWAREEXE 0x0026fee0
 // SYMBOL: _ZN14HttpCmdManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void HttpCmdManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)

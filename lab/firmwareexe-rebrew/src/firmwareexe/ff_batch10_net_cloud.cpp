@@ -11,6 +11,20 @@
 #include <string>
 #include <vector>
 
+// TU layout (consolidated): -O2 -std=gnu++11 -ffunction-sections net/cloud
+// cluster (rebrew-functions.toml: all 18 bound rows share these cflags;
+// the 19th anchor 0x001dec3c GlobalDomainManager ctor is bound by a bare
+// row with identical cflags). All class decls hoisted above; anchored
+// bodies emitted in VA order grouped by owning class (UpdateManager
+// 0x156640..0x158ec8, DownLoadFile 0x16beb4, AppClient/AppRegInfo
+// 0x1b0ccc..0x1c89a0, HttpCmdManager 0x1d7a48, GlobalDomainManager
+// 0x1dec3c..0x1dfb24, VideoNetwork 0x20fa80, NimManager 0x259fcc,
+// MqttManager::qt_static_metacall 0x2686b8 moc unit). AppClient stays
+// flat-headed per the note at its decl (do not derive from stub QObject
+// here). moc bodies for these classes live in the moc_* TUs except the
+// MqttManager static_metacall above. Bodies unchanged; do not merge
+// with -O0 ffsdk/OSS library TUs or plain -O2 Qt TUs.
+
 extern "C" {
 typedef void CURL;
 struct curl_slist;
@@ -122,23 +136,16 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
-// ADDRESS: FIRMWAREEXE 0x001dfb24
-// SYMBOL: _ZN19GlobalDomainManagerD2Ev
-GlobalDomainManager::~GlobalDomainManager()
+// Unanchored helper (GlobalDomainManager::nextRandom; used by calcNextRefreshMs):
+uint64_t GlobalDomainManager::nextRandom()
 {
-    stop();
-    delete m_net;
-    m_net = 0;
+    m_rngState = m_rngState * 0x5851f42d4c957f2dULL + 0x14057b7ef767814fULL;
+    return m_rngState >> 33;
 }
 
-// ADDRESS: FIRMWAREEXE 0x001dec3c
-// SYMBOL: _ZN19GlobalDomainManagerC1EP7QObject
-GlobalDomainManager::GlobalDomainManager(QObject *parent)
-    : QObject(parent), m_stop(false), m_thread(0), m_threadStarted(false), m_forceRefresh(false), m_b3d(false), m_fastRefresh(false), m_failCount(0), m_nextRefreshMs(0), m_rngState(0), m_emptyDataCount(0), m_net(new AppNetworkManager(10))
-{
-    m_rngState = nowMs() ^ reinterpret_cast<unsigned long>(this);
-}
-
+// ============================================================
+// Class declarations continued (bodies below in VA order)
+// ============================================================
 class HttpCmdManager : public QObject {
 public:
     struct AckItem {
@@ -169,32 +176,6 @@ public:
     void sigCmdMsg(std::string _t1);
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
-
-// ADDRESS: FIRMWAREEXE 0x001d7a48
-// SYMBOL: _ZN14HttpCmdManagerD1Ev
-HttpCmdManager::~HttpCmdManager()
-{
-    stop();
-    delete m_net;
-    m_net = 0;
-}
-
-uint64_t GlobalDomainManager::nextRandom()
-{
-    m_rngState = m_rngState * 0x5851f42d4c957f2dULL + 0x14057b7ef767814fULL;
-    return m_rngState >> 33;
-}
-
-// ADDRESS: FIRMWAREEXE 0x001df2a8
-// SYMBOL: _ZN19GlobalDomainManager17calcNextRefreshMsEv
-uint64_t GlobalDomainManager::calcNextRefreshMs()
-{
-    uint64_t now = nowMs();
-    if (m_fastRefresh) {
-        return now + 30000ULL + nextRandom() % 7500ULL;
-    }
-    return now + 21600000ULL + nextRandom() % 1800000ULL;
-}
 
 struct FanInfo {
     uint8_t pad[4];
@@ -247,21 +228,6 @@ struct AppRegInfo {
 
     AppRegInfo(const AppRegInfo &other);
 };
-
-// ADDRESS: FIRMWAREEXE 0x001d161c
-// SYMBOL: _ZN10AppRegInfoC2ERKS_
-AppRegInfo::AppRegInfo(const AppRegInfo &other)
-    : s00(other.s00), s04(other.s04), s08(other.s08), s0c(other.s0c),
-      s10(other.s10), s14(other.s14), s18(other.s18), s1c(other.s1c),
-      s20(other.s20), s24(other.s24),
-      i28(other.i28), i2c(other.i2c),
-      s30(other.s30), s34(other.s34), s38(other.s38), s3c(other.s3c), s40(other.s40),
-      u48(other.u48),
-      s50(other.s50), s54(other.s54), s58(other.s58), s5c(other.s5c),
-      s60(other.s60), s64(other.s64), s68(other.s68), s6c(other.s6c),
-      s70(other.s70), s74(other.s74), s78(other.s78), s7c(other.s7c)
-{
-}
 
 struct AppPrintingInfo {
     std::string s0;        // +0x00
@@ -343,6 +309,174 @@ public:
     void slotHttpCmdMsg(std::string msg);
 };
 
+struct UpdatePacket {
+    int type;
+    std::string path;
+    std::string url;
+    std::string md5;
+};
+
+// _ZTI13UpdateManager @0x3de018 base _ZTI7QObject (0x6a14d8);
+// canonical layout in ff_batch9_final_o2.cpp (QObject head 8B,
+// ctor calls QObjectC2). This TU's bodies touch only m_packets.
+class UpdateManager : public QObject {
+public:
+    std::vector<UpdatePacket> m_packets; // +8 (QObject base +0x00..+0x07)
+    int getFileMD5SUM(std::string &path, std::string &md5);
+    int checkPacketDamage(std::string &path, std::string &expectedMd5);
+    int checkAllPacketDamage();
+};
+
+struct MemoryStruct {
+    char *memory;
+    size_t size;
+    size_t pad;
+};
+
+class VideoNetwork {
+public:
+    long m_timeout;
+    static size_t write_func(void *ptr, size_t size, size_t nmemb, void *userdata);
+    int post(const std::string &url, const std::vector<std::string> &headers, const std::string &body, std::string &out);
+};
+
+class DownLoadFile {
+public:
+    static size_t write_func_buf(void *ptr, size_t size, size_t nmemb, void *userdata);
+    int postFormData(
+        const std::string &key, const std::string &bucket, const std::string &acl,
+        const std::string &alg, const std::string &cred, const std::string &date,
+        const std::string &policy, const std::string &sig,
+        std::string url, std::string filePath, char *outBuf);
+};
+
+// _ZTI10NimManager @0x3e7948 base _ZTI7QObject; canonical layout
+// (QObject 8B head, pad_reg +0x08..+0x1b, m_connectStatus/m_kickout
+// +0x28/+0x29, m_delayLogin +0x34) in nim_manager.cpp. Only the
+// +0x1c/+0x20 strings and +0x30 toggle are used by this TU.
+class NimManager : public QObject {
+public:
+    uint8_t pad_reg[0x14]; // +0x08..+0x1b (canonical pad_reg)
+    std::string m_s1c; // +0x1c
+    std::string m_s20; // +0x20
+    uint8_t pad24[0x04];  // +0x24..+0x27
+    bool m_connectStatus; // +0x28
+    bool m_kickout;       // +0x29
+    uint8_t pad2a[0x06];  // +0x2a..+0x2f
+    bool m_b30;        // +0x30
+
+    void nimP2PSendMessage(std::string msg, std::string target);
+    void sendP2PDataMsg(std::string msg);
+};
+
+class MqttManager : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+    // Signal names/indices per qt_meta_stringdata_MqttManager
+    // @0x3d73a8 (mqtt_update_mgr.cpp): 0 sigMqttConnected,
+    // 1 sigMqttDisconnected, 2 sigMqttLoginFailed, 3 sigLogouted,
+    // 4 sigUpdateMsg, 5 sigPrivateNoticeMsg, 6 sigSystemNoticeMsg,
+    // 7 sigNimRecvMsg, 8 sigMqttConnectLost; 9 onReconnectedSuccess.
+    inline void sigMqttConnected() { QMetaObject::activate(this, &staticMetaObject, 0, 0); }
+    inline void sigMqttDisconnected() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
+    inline void sigMqttLoginFailed() { QMetaObject::activate(this, &staticMetaObject, 2, 0); }
+    inline void sigLogouted() { QMetaObject::activate(this, &staticMetaObject, 3, 0); }
+    inline void sigUpdateMsg() { QMetaObject::activate(this, &staticMetaObject, 4, 0); }
+    void sigPrivateNoticeMsg(std::string a, std::string b, std::string c);
+    void sigSystemNoticeMsg(std::string a, std::string b);
+    inline void sigNimRecvMsg(const std::string &_t1) {
+        void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+        QMetaObject::activate(this, &staticMetaObject, 7, _a);
+    }
+    inline void sigMqttConnectLost() { QMetaObject::activate(this, &staticMetaObject, 8, 0); }
+    void onReconnectedSuccess();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ============================================================
+// Bodies in VA order (one block per class cluster)
+// ============================================================
+
+// --- UpdateManager (packet damage) ---
+// ADDRESS: FIRMWAREEXE 0x00156640
+// SYMBOL: _ZN13UpdateManager17checkPacketDamageERSsS0_
+int UpdateManager::checkPacketDamage(std::string &path, std::string &expectedMd5)
+{
+    int ret = access(path.c_str(), 0);
+    if (ret != 0) {
+        return ret;
+    }
+    std::string md5;
+    getFileMD5SUM(path, md5);
+    if (md5 != expectedMd5) {
+        unlink(path.c_str());
+        return -1;
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00158ec8
+// SYMBOL: _ZN13UpdateManager20checkAllPacketDamageEv
+int UpdateManager::checkAllPacketDamage()
+{
+    for (auto item : m_packets) {
+        if (checkPacketDamage(item.path, item.md5) != 0) {
+            unlink(item.path.c_str());
+            return -1;
+        }
+    }
+    return 0;
+}
+
+// --- DownLoadFile ---
+// ADDRESS: FIRMWAREEXE 0x0016beb4
+// SYMBOL: _ZN12DownLoadFile12postFormDataERKSsS1_S1_S1_S1_S1_S1_S1_SsSsPc
+int DownLoadFile::postFormData(
+    const std::string &key, const std::string &bucket, const std::string &acl,
+    const std::string &alg, const std::string &cred, const std::string &date,
+    const std::string &policy, const std::string &sig,
+    std::string url, std::string filePath, char *outBuf)
+{
+    struct curl_httppost *post = 0;
+    struct curl_httppost *last = 0;
+    int ret = -1;
+    CURL *curl = curl_easy_init();
+    if (curl) {
+        curl_formadd(&post, &last, 1, "key", 5, key.c_str(), 17);
+        curl_formadd(&post, &last, 1, "bucket", 5, bucket.c_str(), 17);
+        curl_formadd(&post, &last, 1, "acl", 5, acl.c_str(), 17);
+        curl_formadd(&post, &last, 1, "X-Amz-Algorithm", 5, alg.c_str(), 17);
+        curl_formadd(&post, &last, 1, "X-Amz-Credential", 5, cred.c_str(), 17);
+        curl_formadd(&post, &last, 1, "X-Amz-Date", 5, date.c_str(), 17);
+        curl_formadd(&post, &last, 1, "Policy", 5, policy.c_str(), 17);
+        curl_formadd(&post, &last, 1, "X-Amz-Signature", 5, sig.c_str(), 17);
+        curl_formadd(&post, &last, 1, "file", 10, filePath.c_str(), 14, "image/jpeg", 17);
+        curl_easy_setopt(curl, 10002, url.c_str());
+        curl_easy_setopt(curl, 10024, post);
+        curl_easy_setopt(curl, 13, 20L);
+        curl_easy_setopt(curl, 78, 5L);
+        curl_easy_setopt(curl, 64, 0L);
+        curl_easy_setopt(curl, 81, 0L);
+        if (outBuf) {
+            curl_easy_setopt(curl, 20011, write_func_buf);
+            curl_easy_setopt(curl, 10001, outBuf);
+        }
+        int res = curl_easy_perform(curl);
+        if (res == 0) {
+            ret = 0;
+        } else {
+            if (res == 27) {
+                curl_global_cleanup();
+                curl_global_init(3);
+            }
+            ret = -1;
+        }
+        curl_easy_cleanup(curl);
+    }
+    return ret;
+}
+
+// --- AppClient (+ AppRegInfo copy ctor) ---
 // ADDRESS: FIRMWAREEXE 0x001b0ccc
 // SYMBOL: _ZN9AppClient8initDataEv
 void AppClient::initData()
@@ -501,6 +635,7 @@ std::string AppClient::getLightStatus()
     return res;
 }
 
+// --- AppClient slots ---
 // ADDRESS: FIRMWAREEXE 0x001c88ac
 // SYMBOL: _ZN9AppClient11slotMqttMsgESs
 void AppClient::slotMqttMsg(std::string msg)
@@ -515,67 +650,62 @@ void AppClient::slotHttpCmdMsg(std::string msg)
     parseResponse(msg, "HTTP");
 }
 
-struct UpdatePacket {
-    int type;
-    std::string path;
-    std::string url;
-    std::string md5;
-};
-
-// _ZTI13UpdateManager @0x3de018 base _ZTI7QObject (0x6a14d8);
-// canonical layout in ff_batch9_final_o2.cpp (QObject head 8B,
-// ctor calls QObjectC2). This TU's bodies touch only m_packets.
-class UpdateManager : public QObject {
-public:
-    std::vector<UpdatePacket> m_packets; // +8 (QObject base +0x00..+0x07)
-    int getFileMD5SUM(std::string &path, std::string &md5);
-    int checkPacketDamage(std::string &path, std::string &expectedMd5);
-    int checkAllPacketDamage();
-};
-
-// ADDRESS: FIRMWAREEXE 0x00156640
-// SYMBOL: _ZN13UpdateManager17checkPacketDamageERSsS0_
-int UpdateManager::checkPacketDamage(std::string &path, std::string &expectedMd5)
+// --- AppRegInfo ---
+// ADDRESS: FIRMWAREEXE 0x001d161c
+// SYMBOL: _ZN10AppRegInfoC2ERKS_
+AppRegInfo::AppRegInfo(const AppRegInfo &other)
+    : s00(other.s00), s04(other.s04), s08(other.s08), s0c(other.s0c),
+      s10(other.s10), s14(other.s14), s18(other.s18), s1c(other.s1c),
+      s20(other.s20), s24(other.s24),
+      i28(other.i28), i2c(other.i2c),
+      s30(other.s30), s34(other.s34), s38(other.s38), s3c(other.s3c), s40(other.s40),
+      u48(other.u48),
+      s50(other.s50), s54(other.s54), s58(other.s58), s5c(other.s5c),
+      s60(other.s60), s64(other.s64), s68(other.s68), s6c(other.s6c),
+      s70(other.s70), s74(other.s74), s78(other.s78), s7c(other.s7c)
 {
-    int ret = access(path.c_str(), 0);
-    if (ret != 0) {
-        return ret;
-    }
-    std::string md5;
-    getFileMD5SUM(path, md5);
-    if (md5 != expectedMd5) {
-        unlink(path.c_str());
-        return -1;
-    }
-    return 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00158ec8
-// SYMBOL: _ZN13UpdateManager20checkAllPacketDamageEv
-int UpdateManager::checkAllPacketDamage()
+// --- HttpCmdManager ---
+// ADDRESS: FIRMWAREEXE 0x001d7a48
+// SYMBOL: _ZN14HttpCmdManagerD1Ev
+HttpCmdManager::~HttpCmdManager()
 {
-    for (auto item : m_packets) {
-        if (checkPacketDamage(item.path, item.md5) != 0) {
-            unlink(item.path.c_str());
-            return -1;
-        }
-    }
-    return 0;
+    stop();
+    delete m_net;
+    m_net = 0;
 }
 
-struct MemoryStruct {
-    char *memory;
-    size_t size;
-    size_t pad;
-};
+// --- GlobalDomainManager ---
+// ADDRESS: FIRMWAREEXE 0x001dec3c
+// SYMBOL: _ZN19GlobalDomainManagerC1EP7QObject
+GlobalDomainManager::GlobalDomainManager(QObject *parent)
+    : QObject(parent), m_stop(false), m_thread(0), m_threadStarted(false), m_forceRefresh(false), m_b3d(false), m_fastRefresh(false), m_failCount(0), m_nextRefreshMs(0), m_rngState(0), m_emptyDataCount(0), m_net(new AppNetworkManager(10))
+{
+    m_rngState = nowMs() ^ reinterpret_cast<unsigned long>(this);
+}
 
-class VideoNetwork {
-public:
-    long m_timeout;
-    static size_t write_func(void *ptr, size_t size, size_t nmemb, void *userdata);
-    int post(const std::string &url, const std::vector<std::string> &headers, const std::string &body, std::string &out);
-};
+// ADDRESS: FIRMWAREEXE 0x001df2a8
+// SYMBOL: _ZN19GlobalDomainManager17calcNextRefreshMsEv
+uint64_t GlobalDomainManager::calcNextRefreshMs()
+{
+    uint64_t now = nowMs();
+    if (m_fastRefresh) {
+        return now + 30000ULL + nextRandom() % 7500ULL;
+    }
+    return now + 21600000ULL + nextRandom() % 1800000ULL;
+}
 
+// ADDRESS: FIRMWAREEXE 0x001dfb24
+// SYMBOL: _ZN19GlobalDomainManagerD2Ev
+GlobalDomainManager::~GlobalDomainManager()
+{
+    stop();
+    delete m_net;
+    m_net = 0;
+}
+
+// --- VideoNetwork ---
 // ADDRESS: FIRMWAREEXE 0x0020fa80
 // SYMBOL: _ZN12VideoNetwork4postERKSsRKSt6vectorISsSaISsEES1_RSs
 int VideoNetwork::post(const std::string &url, const std::vector<std::string> &headers, const std::string &body, std::string &out)
@@ -633,82 +763,7 @@ int VideoNetwork::post(const std::string &url, const std::vector<std::string> &h
     return ret;
 }
 
-class DownLoadFile {
-public:
-    static size_t write_func_buf(void *ptr, size_t size, size_t nmemb, void *userdata);
-    int postFormData(
-        const std::string &key, const std::string &bucket, const std::string &acl,
-        const std::string &alg, const std::string &cred, const std::string &date,
-        const std::string &policy, const std::string &sig,
-        std::string url, std::string filePath, char *outBuf);
-};
-
-// ADDRESS: FIRMWAREEXE 0x0016beb4
-// SYMBOL: _ZN12DownLoadFile12postFormDataERKSsS1_S1_S1_S1_S1_S1_S1_SsSsPc
-int DownLoadFile::postFormData(
-    const std::string &key, const std::string &bucket, const std::string &acl,
-    const std::string &alg, const std::string &cred, const std::string &date,
-    const std::string &policy, const std::string &sig,
-    std::string url, std::string filePath, char *outBuf)
-{
-    struct curl_httppost *post = 0;
-    struct curl_httppost *last = 0;
-    int ret = -1;
-    CURL *curl = curl_easy_init();
-    if (curl) {
-        curl_formadd(&post, &last, 1, "key", 5, key.c_str(), 17);
-        curl_formadd(&post, &last, 1, "bucket", 5, bucket.c_str(), 17);
-        curl_formadd(&post, &last, 1, "acl", 5, acl.c_str(), 17);
-        curl_formadd(&post, &last, 1, "X-Amz-Algorithm", 5, alg.c_str(), 17);
-        curl_formadd(&post, &last, 1, "X-Amz-Credential", 5, cred.c_str(), 17);
-        curl_formadd(&post, &last, 1, "X-Amz-Date", 5, date.c_str(), 17);
-        curl_formadd(&post, &last, 1, "Policy", 5, policy.c_str(), 17);
-        curl_formadd(&post, &last, 1, "X-Amz-Signature", 5, sig.c_str(), 17);
-        curl_formadd(&post, &last, 1, "file", 10, filePath.c_str(), 14, "image/jpeg", 17);
-        curl_easy_setopt(curl, 10002, url.c_str());
-        curl_easy_setopt(curl, 10024, post);
-        curl_easy_setopt(curl, 13, 20L);
-        curl_easy_setopt(curl, 78, 5L);
-        curl_easy_setopt(curl, 64, 0L);
-        curl_easy_setopt(curl, 81, 0L);
-        if (outBuf) {
-            curl_easy_setopt(curl, 20011, write_func_buf);
-            curl_easy_setopt(curl, 10001, outBuf);
-        }
-        int res = curl_easy_perform(curl);
-        if (res == 0) {
-            ret = 0;
-        } else {
-            if (res == 27) {
-                curl_global_cleanup();
-                curl_global_init(3);
-            }
-            ret = -1;
-        }
-        curl_easy_cleanup(curl);
-    }
-    return ret;
-}
-
-// _ZTI10NimManager @0x3e7948 base _ZTI7QObject; canonical layout
-// (QObject 8B head, pad_reg +0x08..+0x1b, m_connectStatus/m_kickout
-// +0x28/+0x29, m_delayLogin +0x34) in nim_manager.cpp. Only the
-// +0x1c/+0x20 strings and +0x30 toggle are used by this TU.
-class NimManager : public QObject {
-public:
-    uint8_t pad_reg[0x14]; // +0x08..+0x1b (canonical pad_reg)
-    std::string m_s1c; // +0x1c
-    std::string m_s20; // +0x20
-    uint8_t pad24[0x04];  // +0x24..+0x27
-    bool m_connectStatus; // +0x28
-    bool m_kickout;       // +0x29
-    uint8_t pad2a[0x06];  // +0x2a..+0x2f
-    bool m_b30;        // +0x30
-
-    void nimP2PSendMessage(std::string msg, std::string target);
-    void sendP2PDataMsg(std::string msg);
-};
-
+// --- NimManager ---
 // ADDRESS: FIRMWAREEXE 0x00259fcc
 // SYMBOL: _ZN10NimManager14sendP2PDataMsgESs
 void NimManager::sendP2PDataMsg(std::string msg)
@@ -719,30 +774,7 @@ void NimManager::sendP2PDataMsg(std::string msg)
     nimP2PSendMessage(msg, m_s20);
 }
 
-class MqttManager : public QObject {
-public:
-    static const QMetaObject staticMetaObject;
-    // Signal names/indices per qt_meta_stringdata_MqttManager
-    // @0x3d73a8 (mqtt_update_mgr.cpp): 0 sigMqttConnected,
-    // 1 sigMqttDisconnected, 2 sigMqttLoginFailed, 3 sigLogouted,
-    // 4 sigUpdateMsg, 5 sigPrivateNoticeMsg, 6 sigSystemNoticeMsg,
-    // 7 sigNimRecvMsg, 8 sigMqttConnectLost; 9 onReconnectedSuccess.
-    inline void sigMqttConnected() { QMetaObject::activate(this, &staticMetaObject, 0, 0); }
-    inline void sigMqttDisconnected() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
-    inline void sigMqttLoginFailed() { QMetaObject::activate(this, &staticMetaObject, 2, 0); }
-    inline void sigLogouted() { QMetaObject::activate(this, &staticMetaObject, 3, 0); }
-    inline void sigUpdateMsg() { QMetaObject::activate(this, &staticMetaObject, 4, 0); }
-    void sigPrivateNoticeMsg(std::string a, std::string b, std::string c);
-    void sigSystemNoticeMsg(std::string a, std::string b);
-    inline void sigNimRecvMsg(const std::string &_t1) {
-        void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
-        QMetaObject::activate(this, &staticMetaObject, 7, _a);
-    }
-    inline void sigMqttConnectLost() { QMetaObject::activate(this, &staticMetaObject, 8, 0); }
-    void onReconnectedSuccess();
-    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
-};
-
+// --- MqttManager (moc) ---
 // ADDRESS: FIRMWAREEXE 0x002686b8
 // SYMBOL: _ZN11MqttManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void MqttManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)

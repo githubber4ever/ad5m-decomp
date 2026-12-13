@@ -8,13 +8,19 @@
 #include <pthread.h>
 #include <termios.h>
 
-// TU layout: single -O2 (project-default) batch TU; bodies below in VA
-// order grouped by owning class cluster (Config/GetConfigFile,
-// MainWindow/cameraOpThread, filament dialogs, FanRunInfo, VideoNetwork).
-// Original per-class TUs (mainwindow.cpp, moreInfo.cpp, ...) map to the
-// ff_batchNN class clusters; moc_* bodies for these classes live in the
-// moc_* TUs (moc_meta_object/moc_metacall/moc_metacast) and
-// ff_batch9_mocNN.cpp - do not fold them in here.
+// TU layout (consolidated): single -O2 (project-default) batch TU; all
+// class decls hoisted above, anchored bodies emitted in VA order grouped
+// by owning class cluster (MqttManager::MqttCallback 0x43004,
+// MainWindow/cameraOpThread 0x4583c..0x524ac, SerialObject 0xb6670,
+// PreBuild 0x9f494, NetworkWifi 0xdc76c, Config/GetConfigFile
+// 0xecb18..0xf8358, filament dialogs 0x119654..0x1a6a58, FanRunInfo
+// 0x184b3c, MachineInfo 0x19ed7c, VideoNetwork 0x20f8f0, OssLogUploader
+// 0x25d71c). Original per-class TUs (mainwindow.cpp, moreInfo.cpp, ...)
+// map to the ff_batchNN class clusters; moc_* bodies for these classes
+// live in the moc_* TUs (moc_meta_object/moc_metacall/moc_metacast) and
+// ff_batch9_mocNN.cpp - do not fold them in here. All 22 rows share
+// identical -O2 cflags (rebrew-functions.toml); bodies unchanged.
+// Do not merge with -O0 ffsdk/OSS library TUs.
 
 class QObject {
 public:
@@ -148,12 +154,10 @@ public:
     };
 };
 
-// --- MqttManager::MqttCallback (0x00043004) ---
-// ADDRESS: FIRMWAREEXE 0x00043004
-// SYMBOL: _ZN11MqttManager12MqttCallbackD0Ev
-MqttManager::MqttCallback::~MqttCallback()
-{
-}
+// ============================================================
+// Class declarations (hoisted; bodies below in VA order)
+// ============================================================
+
 class Config {
 public:
     uint8_t pad0[0xa8];
@@ -165,37 +169,14 @@ public:
     static Config *getInstance();
     uint64_t getCmdLastMsgId();
 };
-// ADDRESS: FIRMWAREEXE 0x000ecb18
-uint64_t Config::getCmdLastMsgId()
-{
-    m_mutex.lock();
-    if (m_cmdJson.isMember("lastMsgId")) {
-        m_cmdLastMsgId = m_cmdJson["lastMsgId"].asUInt64();
-    } else {
-        m_cmdLastMsgId = 0;
-    }
-    m_mutex.unlock();
-    return m_cmdLastMsgId;
-}
+
 class GetConfigFile {
 public:
     Config *m_cfg;
     GetConfigFile();
     ~GetConfigFile();
 };
-// ADDRESS: FIRMWAREEXE 0x000f8358
-// SYMBOL: _ZN13GetConfigFileC1Ev
-GetConfigFile::GetConfigFile()
-{
-    m_cfg = Config::getInstance();
-}
 
-// ADDRESS: FIRMWAREEXE 0x000f8300
-GetConfigFile *getConfigFile()
-{
-    static GetConfigFile instance;
-    return &instance;
-}
 class FanRunInfo {
 public:
     // +0x02 chamberFan: evidenced in flashforge_ui.cpp (initFanInfo
@@ -220,20 +201,7 @@ public:
     FanRunInfo();
     ~FanRunInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x00184b3c
-// SYMBOL: _ZN10FanRunInfoC1Ev
-FanRunInfo::FanRunInfo()
-{
-    chamberFan = false; b3 = false; b0 = false; b1 = false;
-    b5 = false; b8 = false; b9 = false; b6 = false;
-    b7 = false; b11 = false;
-}
 
-// ADDRESS: FIRMWAREEXE 0x00184b60
-// SYMBOL: _ZN10FanRunInfoD1Ev
-FanRunInfo::~FanRunInfo()
-{
-}
 class VideoNetwork {
 public:
     long m_timeout;        // +0
@@ -241,35 +209,12 @@ public:
     VideoNetwork(long timeout);
     ~VideoNetwork();
 };
-// ADDRESS: FIRMWAREEXE 0x0020f8f0
-// SYMBOL: _ZN12VideoNetworkC1El
-VideoNetwork::VideoNetwork(long timeout)
-{
-    m_timeout = timeout;
-    pthread_mutex_init(&m_mtx, 0);
-}
 
-// ADDRESS: FIRMWAREEXE 0x0020f904
-// SYMBOL: _ZN12VideoNetworkD2Ev
-VideoNetwork::~VideoNetwork()
-{
-    pthread_mutex_destroy(&m_mtx);
-}
 class OssLogUploader : public QObject {
 public:
     OssLogUploader(QObject *parent = 0);
     virtual ~OssLogUploader();
 };
-// ADDRESS: FIRMWAREEXE 0x0025d71c
-// SYMBOL: _ZN14OssLogUploaderC2EP7QObject
-OssLogUploader::OssLogUploader(QObject *parent) : QObject(parent)
-{
-    curl_global_init(3);
-}
-
-// ============================================================
-// SerialObject / MainWindow / PreBuild / NetworkWifi / filament dialogs
-// ============================================================
 
 struct VirtualSdcardInfo {
     bool b0;
@@ -288,18 +233,7 @@ public:
 
     void getVSInfoFilament(VirtualSdcardInfo &out);
 };
-// ADDRESS: FIRMWAREEXE 0x000b6670
-void SerialObject::getVSInfoFilament(VirtualSdcardInfo &out)
-{
-    m_vsMutex.lock();
-    out.b0 = m_vsInfo.b0;
-    out.b1 = m_vsInfo.b1;
-    out.name = m_vsInfo.name;
-    out.f8 = m_vsInfo.f8;
-    out.i12 = m_vsInfo.i12;
-    out.i16 = m_vsInfo.i16;
-    m_vsMutex.unlock();
-}
+
 class PolarClient : public QObject {
 public:
     uint8_t pad[0x10c]; // total 272B
@@ -330,51 +264,12 @@ public:
     void doCloseCameraSync();
     void sigCameraOpFinished(bool isOpen, bool ok);
 };
-// ADDRESS: FIRMWAREEXE 0x0004583c
-void MainWindow::startPolarCloud()
-{
-    m_polarClient = new PolarClient();
-    m_polarThread = new QThread(0);
-    m_polarClient->moveToThread(m_polarThread);
-    m_polarThread->start(7);
-}
 
-// ADDRESS: FIRMWAREEXE 0x0004878c
-void MainWindow::on_Next_clicked()
-{
-    ui->guiderWidget->setVisible(false);
-    ui->btnSkip44->setVisible(false);
-    ui->selectLan->setVisible(false);
-    ui->btnNext08->setVisible(false);
-    QTimer::singleShot(10, this, "1showGuiderStart()");
-    update();
-}
 struct CameraOpArg {
     MainWindow *mw;
     bool isOpen;
 };
 
-
-// ADDRESS: FIRMWAREEXE 0x000524ac
-void *cameraOpThread(void *arg)
-{
-    CameraOpArg *a = static_cast<CameraOpArg *>(arg);
-    MainWindow *mw = a->mw;
-    bool isOpen = a->isOpen;
-    delete a;
-    bool ok;
-    if (isOpen) {
-        ok = mw->doOpenCameraSync() >= 0;
-    } else {
-        mw->doCloseCameraSync();
-        ok = true;
-    }
-    pthread_mutex_lock(&mw->m_cameraMutex);
-    mw->m_cameraBusy = false;
-    pthread_mutex_unlock(&mw->m_cameraMutex);
-    mw->sigCameraOpFinished(isOpen, ok);
-    pthread_exit(0);
-}
 struct Ui_PreBuild {
     uint8_t pad[0x20];
     QWidget *w20; // +32
@@ -397,33 +292,14 @@ public:
     void getFileInfo();
     void doEndUncompress();
 };
-// ADDRESS: FIRMWAREEXE 0x0009f494
-void PreBuild::doEndUncompress()
-{
-    if (UncompressDialog::instUncompressDialog) {
-        UncompressDialog::instUncompressDialog->setVisible(false);
-        UncompressDialog::instUncompressDialog->close();
-        UncompressDialog::instUncompressDialog = 0;
-    }
-    if (m_count > 1) {
-        ui->w20->setVisible(true);
-        ui->w24->setVisible(true);
-        ui->w20->setEnabled(false);
-    }
-    getFileInfo();
-}
+
 class NetworkWifi : public QWidget {
 public:
     uint8_t pad[0x34];
     QString m_ssid; // +0x38
     void changeUIForWIFIConnected(QString ssid);
 };
-// ADDRESS: FIRMWAREEXE 0x000dc76c
-void NetworkWifi::changeUIForWIFIConnected(QString ssid)
-{
-    m_ssid = ssid;
-    QTimer::singleShot(1000, this, "1showWifiList()");
-}
+
 enum Filament_Type {
     FILAMENT_CUSTOM = 12
 };
@@ -453,24 +329,6 @@ public:
     void getTempValue(int temp);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00119654
-void SelectFilament::on_defineType_clicked()
-{
-    if (!CustomTemp::instCustomTemp) {
-        CustomTemp::instCustomTemp = new CustomTemp(0);
-        CustomTemp::instCustomTemp->setVisible(true);
-        QObject::connect(CustomTemp::instCustomTemp, "2sig_sendValue(int)", this, "1getTempValue(int)");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x001196b0
-void SelectFilament::getTempValue(int temp)
-{
-    m_temp = temp;
-    m_type = FILAMENT_CUSTOM;
-    chooseFilamentFinished(FILAMENT_CUSTOM);
-    QObject::disconnect(CustomTemp::instCustomTemp, "2sig_sendValue(int)", this, "1getTempValue(int)");
-}
 class LoadFilament : public QWidget {
 public:
     uint8_t pad0[0x1c];
@@ -479,23 +337,7 @@ public:
     void on_showFilamentType_clicked();
     void confirmType(Filament_Type t, int temp);
 };
-// ADDRESS: FIRMWAREEXE 0x0011b8b0
-void LoadFilament::on_showFilamentType_clicked()
-{
-    if (!SelectFilament::instSelectFilament) {
-        SelectFilament::instSelectFilament = new SelectFilament(0);
-        SelectFilament::instSelectFilament->setVisible(true);
-        QObject::connect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
-    }
-}
 
-// ADDRESS: FIRMWAREEXE 0x0011b90c
-void LoadFilament::confirmType(Filament_Type t, int temp)
-{
-    QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
-    showFilamentType(t, true);
-    m_temp = temp;
-}
 class GuiderFilament : public QWidget {
 public:
     uint8_t pad0[0x1c];
@@ -503,13 +345,7 @@ public:
     void showFilamentType(Filament_Type t);
     void confirmType(Filament_Type t, int temp);
 };
-// ADDRESS: FIRMWAREEXE 0x0018d88c
-void GuiderFilament::confirmType(Filament_Type t, int temp)
-{
-    QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
-    showFilamentType(t);
-    m_temp = temp;
-}
+
 class ChangeFilament : public QWidget {
 public:
     uint8_t pad0[0x1c];
@@ -517,13 +353,7 @@ public:
     void showFilamentType(Filament_Type t, bool flag);
     void confirmType(Filament_Type t, int temp);
 };
-// ADDRESS: FIRMWAREEXE 0x001a6a58
-void ChangeFilament::confirmType(Filament_Type t, int temp)
-{
-    QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
-    showFilamentType(t, true);
-    m_temp = temp;
-}
+
 class MoreInfo : public QDialog {
 public:
     // firmwareExe .symtab: _ZN8MoreInfo12instMoreInfoE @0x6a1934,
@@ -551,6 +381,191 @@ public:
     QTimer *m_backTimer; // +0x1c (machine_info.cpp name; users: on_back_*)
     void slot_debug();
 };
+
+// ============================================================
+// Bodies in VA order (one block per class cluster)
+// ============================================================
+
+// --- MqttManager::MqttCallback ---
+// ADDRESS: FIRMWAREEXE 0x00043004
+// SYMBOL: _ZN11MqttManager12MqttCallbackD0Ev
+MqttManager::MqttCallback::~MqttCallback()
+{
+}
+
+// --- MainWindow / cameraOpThread ---
+// ADDRESS: FIRMWAREEXE 0x0004583c
+void MainWindow::startPolarCloud()
+{
+    m_polarClient = new PolarClient();
+    m_polarThread = new QThread(0);
+    m_polarClient->moveToThread(m_polarThread);
+    m_polarThread->start(7);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004878c
+void MainWindow::on_Next_clicked()
+{
+    ui->guiderWidget->setVisible(false);
+    ui->btnSkip44->setVisible(false);
+    ui->selectLan->setVisible(false);
+    ui->btnNext08->setVisible(false);
+    QTimer::singleShot(10, this, "1showGuiderStart()");
+    update();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000524ac
+void *cameraOpThread(void *arg)
+{
+    CameraOpArg *a = static_cast<CameraOpArg *>(arg);
+    MainWindow *mw = a->mw;
+    bool isOpen = a->isOpen;
+    delete a;
+    bool ok;
+    if (isOpen) {
+        ok = mw->doOpenCameraSync() >= 0;
+    } else {
+        mw->doCloseCameraSync();
+        ok = true;
+    }
+    pthread_mutex_lock(&mw->m_cameraMutex);
+    mw->m_cameraBusy = false;
+    pthread_mutex_unlock(&mw->m_cameraMutex);
+    mw->sigCameraOpFinished(isOpen, ok);
+    pthread_exit(0);
+}
+
+// --- PreBuild ---
+// ADDRESS: FIRMWAREEXE 0x0009f494
+void PreBuild::doEndUncompress()
+{
+    if (UncompressDialog::instUncompressDialog) {
+        UncompressDialog::instUncompressDialog->setVisible(false);
+        UncompressDialog::instUncompressDialog->close();
+        UncompressDialog::instUncompressDialog = 0;
+    }
+    if (m_count > 1) {
+        ui->w20->setVisible(true);
+        ui->w24->setVisible(true);
+        ui->w20->setEnabled(false);
+    }
+    getFileInfo();
+}
+
+// --- SerialObject ---
+// ADDRESS: FIRMWAREEXE 0x000b6670
+void SerialObject::getVSInfoFilament(VirtualSdcardInfo &out)
+{
+    m_vsMutex.lock();
+    out.b0 = m_vsInfo.b0;
+    out.b1 = m_vsInfo.b1;
+    out.name = m_vsInfo.name;
+    out.f8 = m_vsInfo.f8;
+    out.i12 = m_vsInfo.i12;
+    out.i16 = m_vsInfo.i16;
+    m_vsMutex.unlock();
+}
+
+// --- NetworkWifi ---
+// ADDRESS: FIRMWAREEXE 0x000dc76c
+void NetworkWifi::changeUIForWIFIConnected(QString ssid)
+{
+    m_ssid = ssid;
+    QTimer::singleShot(1000, this, "1showWifiList()");
+}
+
+// --- Config / GetConfigFile ---
+// ADDRESS: FIRMWAREEXE 0x000ecb18
+uint64_t Config::getCmdLastMsgId()
+{
+    m_mutex.lock();
+    if (m_cmdJson.isMember("lastMsgId")) {
+        m_cmdLastMsgId = m_cmdJson["lastMsgId"].asUInt64();
+    } else {
+        m_cmdLastMsgId = 0;
+    }
+    m_mutex.unlock();
+    return m_cmdLastMsgId;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f8300
+GetConfigFile *getConfigFile()
+{
+    static GetConfigFile instance;
+    return &instance;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f8358
+// SYMBOL: _ZN13GetConfigFileC1Ev
+GetConfigFile::GetConfigFile()
+{
+    m_cfg = Config::getInstance();
+}
+
+// --- SelectFilament / LoadFilament ---
+// ADDRESS: FIRMWAREEXE 0x00119654
+void SelectFilament::on_defineType_clicked()
+{
+    if (!CustomTemp::instCustomTemp) {
+        CustomTemp::instCustomTemp = new CustomTemp(0);
+        CustomTemp::instCustomTemp->setVisible(true);
+        QObject::connect(CustomTemp::instCustomTemp, "2sig_sendValue(int)", this, "1getTempValue(int)");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001196b0
+void SelectFilament::getTempValue(int temp)
+{
+    m_temp = temp;
+    m_type = FILAMENT_CUSTOM;
+    chooseFilamentFinished(FILAMENT_CUSTOM);
+    QObject::disconnect(CustomTemp::instCustomTemp, "2sig_sendValue(int)", this, "1getTempValue(int)");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011b8b0
+void LoadFilament::on_showFilamentType_clicked()
+{
+    if (!SelectFilament::instSelectFilament) {
+        SelectFilament::instSelectFilament = new SelectFilament(0);
+        SelectFilament::instSelectFilament->setVisible(true);
+        QObject::connect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011b90c
+void LoadFilament::confirmType(Filament_Type t, int temp)
+{
+    QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    showFilamentType(t, true);
+    m_temp = temp;
+}
+
+// --- FanRunInfo ---
+// ADDRESS: FIRMWAREEXE 0x00184b3c
+// SYMBOL: _ZN10FanRunInfoC1Ev
+FanRunInfo::FanRunInfo()
+{
+    chamberFan = false; b3 = false; b0 = false; b1 = false;
+    b5 = false; b8 = false; b9 = false; b6 = false;
+    b7 = false; b11 = false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00184b60
+// SYMBOL: _ZN10FanRunInfoD1Ev
+FanRunInfo::~FanRunInfo()
+{
+}
+
+// --- GuiderFilament ---
+// ADDRESS: FIRMWAREEXE 0x0018d88c
+void GuiderFilament::confirmType(Filament_Type t, int temp)
+{
+    QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    showFilamentType(t);
+    m_temp = temp;
+}
+
+// --- MachineInfo ---
 // ADDRESS: FIRMWAREEXE 0x0019ed7c
 void MachineInfo::slot_debug()
 {
@@ -560,4 +575,37 @@ void MachineInfo::slot_debug()
         MoreInfo::instMoreInfo = new MoreInfo(0);
         MoreInfo::instMoreInfo->setVisible(true);
     }
+}
+
+// --- ChangeFilament ---
+// ADDRESS: FIRMWAREEXE 0x001a6a58
+void ChangeFilament::confirmType(Filament_Type t, int temp)
+{
+    QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    showFilamentType(t, true);
+    m_temp = temp;
+}
+
+// --- VideoNetwork ---
+// ADDRESS: FIRMWAREEXE 0x0020f8f0
+// SYMBOL: _ZN12VideoNetworkC1El
+VideoNetwork::VideoNetwork(long timeout)
+{
+    m_timeout = timeout;
+    pthread_mutex_init(&m_mtx, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0020f904
+// SYMBOL: _ZN12VideoNetworkD2Ev
+VideoNetwork::~VideoNetwork()
+{
+    pthread_mutex_destroy(&m_mtx);
+}
+
+// --- OssLogUploader ---
+// ADDRESS: FIRMWAREEXE 0x0025d71c
+// SYMBOL: _ZN14OssLogUploaderC2EP7QObject
+OssLogUploader::OssLogUploader(QObject *parent) : QObject(parent)
+{
+    curl_global_init(3);
 }
