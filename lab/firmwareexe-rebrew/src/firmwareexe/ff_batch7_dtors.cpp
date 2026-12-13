@@ -213,6 +213,20 @@ ProgressDialog::~ProgressDialog()
     dtor_cleanup(this);
 }
 
+namespace WIFINAMESPACE {
+class Wifi {
+public:
+    virtual ~Wifi() __attribute__((noinline));
+};
+
+// ADDRESS: FIRMWAREEXE 0x000d3d88
+// SYMBOL: _ZN13WIFINAMESPACE4WifiD0Ev
+WIFINAMESPACE::Wifi::~Wifi()
+{
+    dtor_cleanup(this);
+}
+}
+
 class NetworkWifi {
 public:
     virtual ~NetworkWifi() __attribute__((noinline));
@@ -1099,18 +1113,4 @@ public:
 CloudDecompressingDialog::~CloudDecompressingDialog()
 {
     dtor_cleanup(this);
-}
-
-namespace WIFINAMESPACE {
-class Wifi {
-public:
-    virtual ~Wifi() __attribute__((noinline));
-};
-
-// ADDRESS: FIRMWAREEXE 0x000d3d88
-// SYMBOL: _ZN13WIFINAMESPACE4WifiD0Ev
-WIFINAMESPACE::Wifi::~Wifi()
-{
-    dtor_cleanup(this);
-}
 }

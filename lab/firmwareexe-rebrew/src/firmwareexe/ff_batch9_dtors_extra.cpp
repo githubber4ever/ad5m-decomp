@@ -4,6 +4,59 @@
 #include <string>
 #include <vector>
 
+class QObject {
+public:
+    void *d_ptr;
+    virtual ~QObject();
+};
+
+class Serial : public QObject {
+public:
+    uint32_t pad8;      // +0x08
+    std::string s0;     // +0x0c
+    std::string s1;     // +0x10
+    std::string s2;     // +0x14
+    uint8_t pad18[0x78];
+    char *m_buf;        // +0x90
+
+    int close();
+    virtual ~Serial();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000b30c8
+// SYMBOL: _ZN6SerialD1Ev
+Serial::~Serial()
+{
+    if (m_buf) {
+        delete[] m_buf;
+    }
+    close();
+}
+
+class QtLog {
+public:
+    // Layout per ctor TU ff_batch10_serial_qtlog.cpp (QtLog(dir,name,maxSize,maxFiles)):
+    // +0x00/+0x04 dir/name strings, +0x08 maxSize, +0x0c maxFiles, +0x10 fd, +0x14 path.
+    std::string m_s0;     // +0x00
+    std::string m_s1;     // +0x04
+    int m_maxSize;        // +0x08
+    int m_maxFiles;       // +0x0c
+    int m_fd;             // +0x10
+    std::string m_path;   // +0x14
+
+    ~QtLog();
+};
+
+// QtLog dtor (openLog/closeLog/getFileSize in ff_batch9_utils_app.cpp).
+// ADDRESS: FIRMWAREEXE 0x000ccb18
+// SYMBOL: _ZN5QtLogD1Ev
+QtLog::~QtLog()
+{
+    if (m_fd >= 0) {
+        close(m_fd);
+    }
+}
+
 namespace ffupserver {
 
 struct CheckParam {
@@ -44,30 +97,6 @@ ffupserver::DownloadParam::~DownloadParam() {}
 
 } // namespace ffupserver
 
-class QtLog {
-public:
-    // Layout per ctor TU ff_batch10_serial_qtlog.cpp (QtLog(dir,name,maxSize,maxFiles)):
-    // +0x00/+0x04 dir/name strings, +0x08 maxSize, +0x0c maxFiles, +0x10 fd, +0x14 path.
-    std::string m_s0;     // +0x00
-    std::string m_s1;     // +0x04
-    int m_maxSize;        // +0x08
-    int m_maxFiles;       // +0x0c
-    int m_fd;             // +0x10
-    std::string m_path;   // +0x14
-
-    ~QtLog();
-};
-
-// QtLog dtor (openLog/closeLog/getFileSize in ff_batch9_utils_app.cpp).
-// ADDRESS: FIRMWAREEXE 0x000ccb18
-// SYMBOL: _ZN5QtLogD1Ev
-QtLog::~QtLog()
-{
-    if (m_fd >= 0) {
-        close(m_fd);
-    }
-}
-
 namespace ffsdk {
 class Mutex {
 public:
@@ -96,33 +125,4 @@ public:
 OrcaMulticast::~OrcaMulticast()
 {
     stop();
-}
-
-class QObject {
-public:
-    void *d_ptr;
-    virtual ~QObject();
-};
-
-class Serial : public QObject {
-public:
-    uint32_t pad8;      // +0x08
-    std::string s0;     // +0x0c
-    std::string s1;     // +0x10
-    std::string s2;     // +0x14
-    uint8_t pad18[0x78];
-    char *m_buf;        // +0x90
-
-    int close();
-    virtual ~Serial();
-};
-
-// ADDRESS: FIRMWAREEXE 0x000b30c8
-// SYMBOL: _ZN6SerialD1Ev
-Serial::~Serial()
-{
-    if (m_buf) {
-        delete[] m_buf;
-    }
-    close();
 }

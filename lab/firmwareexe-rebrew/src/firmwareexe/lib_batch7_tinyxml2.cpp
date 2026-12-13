@@ -316,27 +316,31 @@ private:
     int _parsingDepth; // +0x58
 };
 
-// ADDRESS: FIRMWAREEXE 0x0034cc54
-AlibabaCloud::OSS::tinyxml2::XMLDocument::~XMLDocument() {}
-
 // ADDRESS: FIRMWAREEXE 0x00315a68
 XMLElement *AlibabaCloud::OSS::tinyxml2::XMLDocument::RootElement()
 {
     return FirstChildElement();
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034e9b0
-XMLNode *AlibabaCloud::OSS::tinyxml2::XMLDocument::ShallowClone(XMLDocument *document) const
+// ADDRESS: FIRMWAREEXE 0x0034cc54
+AlibabaCloud::OSS::tinyxml2::XMLDocument::~XMLDocument() {}
+
+// ADDRESS: FIRMWAREEXE 0x0034d3a4
+void AlibabaCloud::OSS::tinyxml2::XMLDocument::PrintError() const
 {
-    (void)document;
-    return 0;
+    printf("%s\n", ErrorStr());
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034e9c8
-bool AlibabaCloud::OSS::tinyxml2::XMLDocument::ShallowEqual(const XMLNode *compare) const
+// ADDRESS: FIRMWAREEXE 0x0034d3c0
+const char *AlibabaCloud::OSS::tinyxml2::XMLDocument::ErrorName() const
 {
-    (void)compare;
-    return false;
+    return ErrorIDToName(_errorID);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034d478
+void AlibabaCloud::OSS::tinyxml2::XMLDocument::PopDepth()
+{
+    --_parsingDepth;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034e974
@@ -351,22 +355,18 @@ bool AlibabaCloud::OSS::tinyxml2::XMLDocument::Error() const
     return _errorID != XML_SUCCESS;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034d3c0
-const char *AlibabaCloud::OSS::tinyxml2::XMLDocument::ErrorName() const
+// ADDRESS: FIRMWAREEXE 0x0034e9b0
+XMLNode *AlibabaCloud::OSS::tinyxml2::XMLDocument::ShallowClone(XMLDocument *document) const
 {
-    return ErrorIDToName(_errorID);
+    (void)document;
+    return 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034d3a4
-void AlibabaCloud::OSS::tinyxml2::XMLDocument::PrintError() const
+// ADDRESS: FIRMWAREEXE 0x0034e9c8
+bool AlibabaCloud::OSS::tinyxml2::XMLDocument::ShallowEqual(const XMLNode *compare) const
 {
-    printf("%s\n", ErrorStr());
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034d478
-void AlibabaCloud::OSS::tinyxml2::XMLDocument::PopDepth()
-{
-    --_parsingDepth;
+    (void)compare;
+    return false;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034e9e0

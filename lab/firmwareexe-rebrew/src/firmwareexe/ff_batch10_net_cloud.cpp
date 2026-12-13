@@ -133,6 +133,25 @@ GlobalDomainManager::~GlobalDomainManager()
     m_net = 0;
 }
 
+// ADDRESS: FIRMWAREEXE 0x001df264
+// SYMBOL: _ZN19GlobalDomainManager10nextRandomEv
+uint64_t GlobalDomainManager::nextRandom()
+{
+    m_rngState = m_rngState * 0x5851f42d4c957f2dULL + 0x14057b7ef767814fULL;
+    return m_rngState >> 33;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001df2a8
+// SYMBOL: _ZN19GlobalDomainManager17calcNextRefreshMsEv
+uint64_t GlobalDomainManager::calcNextRefreshMs()
+{
+    uint64_t now = nowMs();
+    if (m_fastRefresh) {
+        return now + 30000ULL + nextRandom() % 7500ULL;
+    }
+    return now + 21600000ULL + nextRandom() % 1800000ULL;
+}
+
 class HttpCmdManager : public QObject {
 public:
     struct AckItem {
@@ -172,25 +191,6 @@ HttpCmdManager::~HttpCmdManager()
     stop();
     delete m_net;
     m_net = 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x001df264
-// SYMBOL: _ZN19GlobalDomainManager10nextRandomEv
-uint64_t GlobalDomainManager::nextRandom()
-{
-    m_rngState = m_rngState * 0x5851f42d4c957f2dULL + 0x14057b7ef767814fULL;
-    return m_rngState >> 33;
-}
-
-// ADDRESS: FIRMWAREEXE 0x001df2a8
-// SYMBOL: _ZN19GlobalDomainManager17calcNextRefreshMsEv
-uint64_t GlobalDomainManager::calcNextRefreshMs()
-{
-    uint64_t now = nowMs();
-    if (m_fastRefresh) {
-        return now + 30000ULL + nextRandom() % 7500ULL;
-    }
-    return now + 21600000ULL + nextRandom() % 1800000ULL;
 }
 
 struct FanInfo {
@@ -746,6 +746,23 @@ void MqttManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
     }
 }
 
+// ADDRESS: FIRMWAREEXE 0x0026fee0
+// SYMBOL: _ZN14HttpCmdManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void HttpCmdManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        switch (_id) {
+        case 0: {
+            std::string t1 = (*reinterpret_cast<std::string *>(_a[1]));
+            void *args[] = { 0, &t1 };
+            QMetaObject::activate(_o, &staticMetaObject, 0, args);
+            break;
+        }
+        default: ;
+        }
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x00270040
 // SYMBOL: _ZN19GlobalDomainManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void GlobalDomainManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
@@ -759,23 +776,6 @@ void GlobalDomainManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, 
             break;
         }
         case 1: QMetaObject::activate(_o, &staticMetaObject, 1, 0); break;
-        default: ;
-        }
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026fee0
-// SYMBOL: _ZN14HttpCmdManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void HttpCmdManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        switch (_id) {
-        case 0: {
-            std::string t1 = (*reinterpret_cast<std::string *>(_a[1]));
-            void *args[] = { 0, &t1 };
-            QMetaObject::activate(_o, &staticMetaObject, 0, args);
-            break;
-        }
         default: ;
         }
     }
