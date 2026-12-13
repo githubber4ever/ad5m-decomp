@@ -5,6 +5,7 @@ import importlib.util
 from io import BytesIO
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -53,7 +54,12 @@ def _find_linaro_cross():
         str(ROOT / 'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
     ]
     for prefix in candidates:
-        if prefix and Path(prefix + 'ld').is_file() and Path(prefix + 'as').is_file():
+        if not prefix:
+            continue
+        # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") has no
+        # slash; Path(prefix+'ld').is_file() alone would miss it and
+        # silently skip the linker test. Same guard as standby tests.
+        if shutil.which(prefix + 'ld') and shutil.which(prefix + 'as'):
             return prefix
     return None
 
@@ -63,7 +69,7 @@ CROSS = _find_linaro_cross()
 
 class StockKernelBuildIdScriptTest(unittest.TestCase):
     def test_build_script_bash_syntax(self):
-        result = subprocess.run(['bash', '-n', str(BUILD_SCRIPT)], capture_output=True, text=True)
+        result = subprocess.run(['bash', '-n', str(BUILD_SCRIPT)], capture_output=True, text=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_build_script_exposes_link_natural_patch_modes_and_preserves_arm_ldflags(self):
@@ -84,6 +90,7 @@ class StockKernelBuildIdScriptTest(unittest.TestCase):
                 env={**os.environ, 'KERNEL_BUILD_ID_MODE': 'invalid', 'STOCK_UIMAGE': str(dummy)},
                 capture_output=True,
                 text=True,
+                timeout=30,
             )
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('KERNEL_BUILD_ID_MODE must be one of: link, natural, patch', result.stderr)
@@ -105,6 +112,7 @@ class StockKernelBuildIdScriptTest(unittest.TestCase):
                 },
                 capture_output=True,
                 text=True,
+                timeout=30,
             )
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('KERNEL_BUILD_ID must be 40 hex characters', result.stderr)
@@ -124,11 +132,12 @@ class StockKernelBuildIdLinkerTest(unittest.TestCase):
                 '.syntax unified\n.arm\n.text\n.global _start\n_start:\n  mov r0, #0\n  bx lr\n'
                 '.section .debug_str,"MS",%progbits,1\n.asciz "stock-kernel-debug-string"\n'
             )
-            subprocess.run([CROSS + 'as', '-o', obj, src], check=True, capture_output=True)
+            subprocess.run([CROSS + 'as', '-o', obj, src], check=True, capture_output=True, timeout=30)
             subprocess.run(
                 [CROSS + 'ld', '--no-undefined', '-X', '--pic-veneer', '--build-id', '-o', elf_nat, obj],
                 check=True,
                 capture_output=True,
+                timeout=30,
             )
             subprocess.run(
                 [
@@ -144,6 +153,7 @@ class StockKernelBuildIdLinkerTest(unittest.TestCase):
                 ],
                 check=True,
                 capture_output=True,
+                timeout=30,
             )
 
             nat_data = elf_nat.read_bytes()

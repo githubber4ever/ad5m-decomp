@@ -40,30 +40,30 @@ class StandbyRuntimeTests(unittest.TestCase):
             out = Path(folder)
             shutil.copy2(SOURCE / 'lib1funcs.S', out / 'lib1funcs.S')
             subprocess.run(['patch', '--batch', '--fuzz=0', '-p1', '-i', SOURCE / 'standby-div0.patch'],
-                           cwd=out, check=True, capture_output=True)
+                           cwd=out, check=True, capture_output=True, timeout=30)
             subprocess.run([CROSS + 'gcc', '-c', '-marm', '-march=armv7-a', '-D__ASSEMBLY__',
                             '-D__UBOOT__', '-D__LINUX_ARM_ARCH__=7', '-I' + str(SOURCE / 'abi'),
-                            out / 'lib1funcs.S', '-o', out / 'runtime.o'], check=True)
+                            out / 'lib1funcs.S', '-o', out / 'runtime.o'], check=True, timeout=30)
             subprocess.run([CROSS + 'ld', '-T', SOURCE / 'runtime.lds', out / 'runtime.o',
-                            '-o', out / 'runtime.elf'], check=True)
+                            '-o', out / 'runtime.elf'], check=True, timeout=30)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text', out / 'runtime.elf',
-                            out / 'runtime.bin'], check=True)
+                            out / 'runtime.bin'], check=True, timeout=30)
             data = (out / 'runtime.bin').read_bytes()
             self.assertEqual(len(data), 420)
             self.assertEqual(hashlib.sha256(data).hexdigest(),
                              'cc0b4d9fa3eae69b01e64d454781d3e3f13de1dc691cfa919b4615d0cbea31b4')
-            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'runtime.elf'], text=True).strip())
+            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'runtime.elf'], text=True, timeout=10).strip())
             subprocess.run([CROSS + 'gcc', '-c', '-marm', '-march=armv7-a',
-                            SOURCE.parent / 'spin.S', '-o', out / 'spin.o'], check=True)
+                            SOURCE.parent / 'spin.S', '-o', out / 'spin.o'], check=True, timeout=30)
             subprocess.run([CROSS + 'ld', '-T', SOURCE / 'with-spin.lds', out / 'spin.o',
-                            out / 'runtime.o', '-o', out / 'with-spin.elf'], check=True)
+                            out / 'runtime.o', '-o', out / 'with-spin.elf'], check=True, timeout=30)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text', out / 'with-spin.elf',
-                            out / 'with-spin.bin'], check=True)
+                            out / 'with-spin.bin'], check=True, timeout=30)
             combined = (out / 'with-spin.bin').read_bytes()
             self.assertEqual(len(combined), 472)
             self.assertEqual(hashlib.sha256(combined).hexdigest(),
                              '6f729d0fb22652dff6ec5f42593c2fe9656d2910af8b46a63294ecd6d8726ac9')
-            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'with-spin.elf'], text=True).strip())
+            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'with-spin.elf'], text=True, timeout=10).strip())
             (out / 'test.c').write_text(r'''
 extern unsigned __aeabi_uidiv(unsigned, unsigned);
 extern int __aeabi_idiv(int, int);
@@ -107,8 +107,8 @@ int main(void) {
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-march=armv7-a',
                             '-O2', '-fno-builtin', '-ffunction-sections', '-Wl,--gc-sections',
                             '-Wl,-e,_start', out / 'test.c', out / 'divmod.S', out / 'entry.S',
-                            out / 'runtime.o', '-o', out / 'test'], check=True)
-            subprocess.run(['qemu-arm', out / 'test'], check=True)
+                            out / 'runtime.o', '-o', out / 'test'], check=True, timeout=60)
+            subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=15)
 
 
 if __name__ == '__main__':
