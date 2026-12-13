@@ -18,10 +18,9 @@
 // MainWindow 0x00044a88..0x000589b4, MoreInfo 0x0008edb4..0x000901e8,
 // MachineInfo 0x0019c134,
 // buzzerPlay 0x001a8f30..0x001a97f8, GuiderWifi 0x00237600.
-// All 30 rows: -O2 -std=gnu++11 -ffunction-sections (rebrew-functions.toml). MainWindow::guiderPrintResult / showCloudDownloadProgress
-// / setPrinterStatus remain bound to ff_batch8_ui_extra.cpp in
-// rebrew-functions.toml (definitions consolidated here, anchors omitted
-// to avoid duplicate-VA binding; rehome via `rebrew source rehome`).
+// All 30 rows: -O2 -std=gnu++11 -ffunction-sections (rebrew-functions.toml).
+// MainWindow::guiderPrintResult / showCloudDownloadProgress /
+// setPrinterStatus are anchored only in ff_batch8_ui_extra.cpp.
 
 // ============================================================
 // Qt & common stubs
@@ -755,24 +754,8 @@ public:
     void on_btnPolish_pressed();
 };
 
-// 0x000449e0 MainWindow::guiderPrintResult is bound in rebrew-functions.toml to
-// ff_batch8_ui_extra.cpp; definition consolidated here (see ui_extra header note).
-// Anchor intentionally omitted here to avoid binding conflict; rehome via
-// `rebrew source rehome` when toml edit is in scope.
-void MainWindow::guiderPrintResult(bool ok)
-{
-    ui->mainWidget->setVisible(false);
-    ui->guiderWidget->setVisible(true);
-    ui->guiderWidget->move(0, 0);
-    ui->mainWidget->move(0, 0);
-    ui->drop->setVisible(false);
-    ui->selectLan->setVisible(false);
-    ui->btnNext08->setVisible(false);
-    if (!GuiderPrintState::instGuiderPrintState) {
-        GuiderPrintState::instGuiderPrintState = new GuiderPrintState(this, ok);
-    }
-    GuiderPrintState::instGuiderPrintState->setVisible(true);
-}
+// MainWindow::guiderPrintResult (0x000449e0) is anchored only in
+// ff_batch8_ui_extra.cpp; unanchored duplicate formerly here removed.
 
 // ADDRESS: FIRMWAREEXE 0x00044a88
 // SYMBOL: _ZN10MainWindow20guiderDropPrintLevelEv
@@ -801,36 +784,8 @@ void MainWindow::setLocalPrintJobId(std::string jobId)
     }
 }
 
-// 0x000460a0 MainWindow::showCloudDownloadProgress bound to ff_batch8_ui_extra.cpp
-// in toml; definition consolidated here. Anchor omitted pending rehome (see above).
-void MainWindow::showCloudDownloadProgress()
-{
-    int progress = 0;
-    if (m_appDownloading) {
-        m_appClient->getCurrentDownloadProgress(progress);
-        if (m_downloadProgress > progress)
-            return;
-        m_downloadProgress = progress;
-    } else if (m_orcaDownloading) {
-        m_orcaServer->getCurrentDownloadProgress(progress);
-        if (m_downloadProgress > progress)
-            return;
-        m_downloadProgress = progress;
-    } else if (m_cloudState == 1) {
-        m_flashClient->getCurrentDownloadProgress(progress);
-        if (m_downloadProgress > progress)
-            return;
-        m_downloadProgress = progress;
-    } else if (m_cloudState == 3) {
-        m_polarClient->getCurrentDownloadProgress(progress);
-        if (m_downloadProgress > progress)
-            return;
-        m_downloadProgress = progress;
-    }
-    if (CloudDownLoadProgress::instCloudDownLoadProgress) {
-        CloudDownLoadProgress::instCloudDownLoadProgress->setValue(m_downloadProgress);
-    }
-}
+// MainWindow::showCloudDownloadProgress (0x000460a0) is anchored only
+// in ff_batch8_ui_extra.cpp; unanchored duplicate formerly here removed.
 
 static const char *LANG_STYLE_GRAY = "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;";
 static const char *LANG_STYLE_BLUE = "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;";
@@ -1082,26 +1037,8 @@ void MainWindow::on_btnPolish_pressed()
     ui->btnPolish->setStyleSheet(LANG_STYLE_BLUE);
 }
 
-// 0x0004bd98 MainWindow::setPrinterStatus bound to ff_batch8_ui_extra.cpp in
-// toml; definition consolidated here. Anchor omitted pending rehome (see above).
-void MainWindow::setPrinterStatus(bool busy, bool paused)
-{
-    if (busy) {
-        setStateLocked(2);
-        if (paused) {
-            setMainMachineStatus(MS_PAUSED);
-        } else {
-            setMainMachineStatus(MS_BUSY);
-        }
-        m_flashClient->setPrinterBusy();
-        m_polarClient->sendPauseStatus();
-    } else {
-        setMainMachineStatus(MS_IDLE);
-        setStateLocked(0);
-        m_flashClient->setPrinterReady();
-        m_polarClient->sendIdleStatus();
-    }
-}
+// MainWindow::setPrinterStatus (0x0004bd98) is anchored only in
+// ff_batch8_ui_extra.cpp; unanchored duplicate formerly here removed.
 
 void __attribute__((used)) _qdebug_func_anchor()
 {

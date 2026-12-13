@@ -22,10 +22,8 @@
 // unskip via `rebrew source binding rebind` (metadata-side fix, not a
 // source change; cf. ff_batch8_o0_extra.cpp/ff_batch8_structs.cpp).
 // FileHandle ctor/handle/autoClose/setAutoClose (0x002a2cec/0x002a2d38/
-// 0x002a2d50/0x002a2d68) consolidated into the FileHandle block below
-// (same -O0 ffsdk TU, VA-contiguous with ~FileHandle 0x002a2d14);
-// anchors omitted pending `rebrew source rehome` (toml out of scope
-// for this lane; precedent: ff_batch10_ui_core.cpp MainWindow block).
+// 0x002a2d50/0x002a2d68) are anchored only in ffsdk_file_handle.cpp
+// (same -O0 flags); this TU anchors only ~FileHandle 0x002a2d14.
 
 namespace ffsdk {
 
@@ -444,12 +442,11 @@ bool ffsdk::Zip::uncompress(const std::string &src, const std::string &dst, cons
 
 // Canonical layout (ff_batch10_o0_sdk.cpp/ff_batch11_o0_socket.cpp):
 // second member is m_autoClose (ctor param), not m_valid.
-// VA order: ctor 0x002a2cec, ~FileHandle 0x002a2d14, handle 0x002a2d38,
-// autoClose 0x002a2d50, setAutoClose 0x002a2d68. The four non-dtor
-// definitions are consolidated from ffsdk_file_handle.cpp (same -O0
-// ffsdk TU, bodies verbatim); their rebrew-functions.toml bindings
-// still name ffsdk_file_handle.cpp, so anchors are omitted pending
-// `rebrew source rehome` where toml is in scope.
+// VA order: ~FileHandle 0x002a2d14 only in this TU. Ctor/handle/
+// autoClose/setAutoClose (0x002a2cec..0x002a2d68) remain anchored in
+// ffsdk_file_handle.cpp (same -O0 ffsdk flags, VA-contiguous block);
+// unanchored duplicate bodies formerly here were removed so each VA
+// has exactly one anchored definition (toml bindings unchanged).
 
 class FileHandle {
 public:
@@ -463,13 +460,6 @@ public:
     void setAutoClose(bool autoClose);
 };
 
-// 0x002a2cec ffsdk::FileHandle::FileHandle (_ZN5ffsdk10FileHandleC1Eib) bound to ffsdk_file_handle.cpp in toml;
-// definition consolidated here, anchor omitted pending rehome.
-ffsdk::FileHandle::FileHandle(int fd, bool autoClose)
-    : m_fd(fd), m_autoClose(autoClose)
-{
-}
-
 // ADDRESS: FIRMWAREEXE 0x002a2d14
 // SYMBOL: _ZN5ffsdk10FileHandleD1Ev
 ffsdk::FileHandle::~FileHandle()
@@ -477,27 +467,6 @@ ffsdk::FileHandle::~FileHandle()
     if (m_autoClose) {
         IOBase::close(m_fd);
     }
-}
-
-// 0x002a2d38 ffsdk::FileHandle::handle (_ZNK5ffsdk10FileHandle6handleEv) bound to ffsdk_file_handle.cpp in toml;
-// definition consolidated here, anchor omitted pending rehome.
-int ffsdk::FileHandle::handle() const
-{
-    return m_fd;
-}
-
-// 0x002a2d50 ffsdk::FileHandle::autoClose (_ZNK5ffsdk10FileHandle9autoCloseEv) bound to ffsdk_file_handle.cpp in toml;
-// definition consolidated here, anchor omitted pending rehome.
-bool ffsdk::FileHandle::autoClose() const
-{
-    return m_autoClose;
-}
-
-// 0x002a2d68 ffsdk::FileHandle::setAutoClose (_ZN5ffsdk10FileHandle12setAutoCloseEb) bound to ffsdk_file_handle.cpp in toml;
-// definition consolidated here, anchor omitted pending rehome.
-void ffsdk::FileHandle::setAutoClose(bool autoClose)
-{
-    m_autoClose = autoClose;
 }
 
 } // namespace ffsdk
