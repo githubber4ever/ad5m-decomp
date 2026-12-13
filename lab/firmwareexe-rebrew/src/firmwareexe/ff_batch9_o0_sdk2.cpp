@@ -52,12 +52,14 @@ void *socketThread(void *arg);
 // MOVW/MOVT and fills it. No symbol "g_crc32_table" exists; declaring
 // it as a free global emits a reference to a non-existent symbol.
 
+class Mutex;
+
 // Canonical CommServer head per ff_batch10_o0_sdk.cpp (CommServer
 // ctor 0x2724f0 stores 0/+4, new Mutex/+8, 0/+0xc): vptr at +0x00,
 // m_mode +0x04, m_mutex +0x08, m_listener +0x0c; sizeof == 0x10, so
-// NetworkServer fields below keep their offsets. m_listener typed
-// void* here (no CommListener TU needed); m_mutex is Mutex* in the
-// defining TU, void* is offset-identical.
+// NetworkServer fields below keep their offsets. Types canonicalized
+// to Mutex*/CommListener* per ff_batch8_ffsdk2.cpp/ff_batch10_o0_sdk.cpp
+// (were void*; pointer size identical, offsets unchanged).
 // Vtable evidence: _ZTVN5ffsdk10CommServerE @0x60aac0 (24B .rodata)
 // = [offset0, _ZTI@0x60aaf8, D1=0, D0=0, __cxa_pure_virtual,
 // __cxa_pure_virtual] (slots 4/5 = pure start/stop); declaring only
@@ -70,9 +72,10 @@ public:
         MODE_CMD = 0,
         MODE_DATA = 1
     };
-    CommMode m_mode;   // +0x04
-    void *m_mutex;     // +0x08
-    void *m_listener;  // +0x0c
+    class CommListener;
+    CommMode m_mode;        // +0x04
+    Mutex *m_mutex;         // +0x08
+    CommListener *m_listener; // +0x0c
     CommServer();
     virtual ~CommServer();
     virtual int start() = 0;

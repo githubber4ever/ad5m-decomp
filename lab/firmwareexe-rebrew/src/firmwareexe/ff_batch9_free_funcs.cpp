@@ -32,11 +32,13 @@ extern bool qUnregisterResourceData(int version, const unsigned char *tree,
 extern const unsigned char qt_resource_data_lang[];
 extern const unsigned char qt_resource_name_lang[];
 extern const unsigned char qt_resource_struct_lang[];
-// Stock rcc lang set is LOCAL .rodata: data @0x597e28 size 0x7267a (468858),
+// Stock rcc lang set is LOCAL .rodata: data @0x597e28 size 0x7267a (468602;
+// .symtab _ZL16qt_resource_data size field is hex 0x7267a, previously
+// misread as decimal 468858 = 0x7277a),
 // name @0x60a4a4 size 664, struct @0x60a73c size 238. Keep external names
 // used by ff_batch7_* TUs but correct sizes (mirrors res set in
 // ff_batch9_utils_app.cpp).
-const unsigned char qt_resource_data_lang[468858] = { 1 };
+const unsigned char qt_resource_data_lang[468602] = { 1 };
 const unsigned char qt_resource_name_lang[664] = { 4 };
 const unsigned char qt_resource_struct_lang[238] = { 5 };
 
