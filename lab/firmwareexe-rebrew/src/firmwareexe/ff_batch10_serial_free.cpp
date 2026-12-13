@@ -228,12 +228,14 @@ static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_
 // update_keys 0x2a6fd0/0x2a9d14 (146B, LIBRARY EXACT), init_keys
 // 0x2a7064 (90B, LIBRARY EXACT, note "minizip (zlib 1.2.11)").
 // Only update_keys 0x27c1c0 carries a FUNCTION row (EXACT, this TU);
-// decrypt_byte 0x27c18c has no row and init_keys 0x27c254 has only a
-// SIZE/SKIPPED row (see below) — none is re-tagged here: `rebrew
-// library adopt` needs a stock-archive proof and `bind-source` needs
-// a .c source with a retired claim, so the C++ TU-local copies stay
-// as-is until the metadata owner promotes them with match-lib proof
-// against a pinned minizip source build. Unsigned-char return in
+// decrypt_byte 0x27c18c has no toml row (SKIP/no-SIZE; compiles
+// EXACT 50/50B with --size 50) and init_keys 0x27c254 has only a
+// SIZE/RELOC row (90B, RELOC, no kind/file) — none is re-tagged
+// here: `rebrew library adopt` needs a stock-archive proof and
+// `bind-source` needs a .c source with a retired claim, so the
+// C++ TU-local copies stay as-is until the metadata owner promotes
+// them with match-lib proof against a pinned minizip source build.
+// Unsigned-char return in
 // decrypt_byte matches the _ZL12decrypt_bytePmPKj mangling (C twin
 // returns int) while emitting identical -O0 code (uxtb + mov r0).
 
@@ -259,10 +261,10 @@ static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkey
     return c;
 }
 
-// init_keys (0x0027c254, 90B): body compiles EXACT (90/90B, 0 hunks)
-// under this TU's -O0-attr + -O2 flags; left without a toml SIZE row
-// (SKIPPED/no-SIZE) per preAutoCalibration convention until the
-// metadata owner promotes it — do not invent a SIZE row here.
+// init_keys (0x0027c254, 90B): body compiles RELOC (90/90B, 1 reloc)
+// under this TU's -O0-attr + -O2 flags; toml carries only a
+// SIZE/RELOC row (no kind/file) until the metadata owner promotes
+// it — do not invent a toml row here.
 // ADDRESS: FIRMWAREEXE 0x0027c254
 // SYMBOL: _ZL9init_keysPKcPmPKj
 static __attribute__((used, optimize("O0"))) void init_keys(const char *password, unsigned long *keys, const unsigned int *pcrc_32_tab)
