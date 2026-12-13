@@ -57,10 +57,14 @@ public:
 
 class MemPool {
 public:
+    // Stock _ZTVN12AlibabaCloud3OSS8tinyxml27MemPoolE (0x0069e0f0, 36B,
+    // .data.rel.ro): D1/D0 NULL, ItemSize/Alloc/Free/SetTracked/Clear
+    // all __cxa_pure_virtual; no _ZN...7MemPool4FreeEPv symbol exists
+    // (only MemPoolT<N>::Free). Free must be pure like the other slots.
     virtual ~MemPool();
     virtual int ItemSize() const = 0;
     virtual void *Alloc() = 0;
-    virtual void Free(void *);
+    virtual void Free(void *) = 0;
     virtual void SetTracked() = 0;
     virtual void Clear() = 0;
 };
@@ -164,30 +168,51 @@ public:
     void SetCData(bool isCData);
     bool CData() const;
 
+    // Stock _ZTV...7XMLTextE (0x0069c238, 80B): ToText (slot +0xc) and
+    // const ToText (+0x24) override XMLNode's, ParseDeep (+0x4c) is
+    // XMLText's own; other To* slots keep the XMLNode entries.
+    virtual XMLText *ToText();
+    virtual const XMLText *ToText() const;
     virtual XMLNode *ShallowClone(XMLDocument *document) const;
     virtual bool ShallowEqual(const XMLNode *compare) const;
     virtual bool Accept(XMLVisitor *visitor) const;
+    virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
 };
 
 class XMLComment : public XMLNode {
 public:
+    // Stock _ZTV...10XMLCommentE (0x0069c1e8, 80B): ToComment/const
+    // ToComment and ParseDeep are XMLComment's own entries.
+    virtual XMLComment *ToComment();
+    virtual const XMLComment *ToComment() const;
     virtual XMLNode *ShallowClone(XMLDocument *document) const;
     virtual bool ShallowEqual(const XMLNode *compare) const;
     virtual bool Accept(XMLVisitor *visitor) const;
+    virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
 };
 
 class XMLDeclaration : public XMLNode {
 public:
+    // Stock _ZTV...14XMLDeclarationE (0x0069c198, 80B): ToDeclaration/
+    // const ToDeclaration and ParseDeep are its own entries.
+    virtual XMLDeclaration *ToDeclaration();
+    virtual const XMLDeclaration *ToDeclaration() const;
     virtual XMLNode *ShallowClone(XMLDocument *document) const;
     virtual bool ShallowEqual(const XMLNode *compare) const;
     virtual bool Accept(XMLVisitor *visitor) const;
+    virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
 };
 
 class XMLUnknown : public XMLNode {
 public:
+    // Stock _ZTV...10XMLUnknownE (0x0069c148, 80B): ToUnknown/const
+    // ToUnknown and ParseDeep are XMLUnknown's own entries.
+    virtual XMLUnknown *ToUnknown();
+    virtual const XMLUnknown *ToUnknown() const;
     virtual XMLNode *ShallowClone(XMLDocument *document) const;
     virtual bool ShallowEqual(const XMLNode *compare) const;
     virtual bool Accept(XMLVisitor *visitor) const;
+    virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
 };
 
 class XMLAttribute {
@@ -222,6 +247,16 @@ public:
 
 class XMLElement : public XMLNode {
 public:
+    // Stock _ZTV...10XMLElementE (0x0069c0f8, 80B): ToElement/const
+    // ToElement, ShallowClone/ShallowEqual/Accept and ParseDeep are
+    // XMLElement's own entries; other To* slots keep XMLNode's.
+    virtual XMLElement *ToElement();
+    virtual const XMLElement *ToElement() const;
+    virtual XMLNode *ShallowClone(XMLDocument *document) const;
+    virtual bool ShallowEqual(const XMLNode *compare) const;
+    virtual bool Accept(XMLVisitor *visitor) const;
+    virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
+
     void DeleteAttribute(const char *name);
     static void DeleteAttribute(XMLAttribute *attribute);
     XMLAttribute *CreateAttribute();
@@ -284,6 +319,16 @@ public:
 
 class XMLDocument : public XMLNode {
 public:
+    // Stock _ZTV...11XMLDocumentE (0x0069c0a8, 80B): ToDocument/const
+    // ToDocument and ShallowClone/ShallowEqual/Accept are its own;
+    // ParseDeep slot keeps the XMLNode entry (0x0034b159), so no
+    // ParseDeep override is declared here.
+    virtual XMLDocument *ToDocument();
+    virtual const XMLDocument *ToDocument() const;
+    virtual XMLNode *ShallowClone(XMLDocument *document) const;
+    virtual bool ShallowEqual(const XMLNode *compare) const;
+    virtual bool Accept(XMLVisitor *visitor) const;
+
     bool _writeBOM;              // +0x34
     bool _processEntities;       // +0x35
     uint8_t _pad36[0x02];        // +0x36
@@ -1036,6 +1081,11 @@ void AlibabaCloud::OSS::tinyxml2::XMLElement::DeleteAttribute(XMLAttribute *attr
     pool->Free(attribute);
 }
 
+// Stock table is XMLDocument::_errorNames (_ZN12AlibabaCloud3OSS8tinyxml2
+// 11XMLDocument11_errorNamesE): GLOBAL HIDDEN OBJECT, 84B (21 entries),
+// .data at 0x006a0ee0; ErrorIDToName loads it PC-relative (0x0034d368).
+// A file-local table keeps this TU's verified RELOC codegen; do not
+// reference the extern _errorNames here (rebrew SIZE_MISMATCH 9/36B).
 static const char *errorNameTable[] = {
     "XML_SUCCESS",
     "XML_NO_ATTRIBUTE",
