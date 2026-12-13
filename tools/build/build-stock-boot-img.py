@@ -25,7 +25,6 @@ import os
 from pathlib import Path
 import stat
 import struct
-import sys
 
 
 # Android boot-image v0 header (AOSP `boot_img_hdr_v0`, 1632 bytes)

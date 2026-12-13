@@ -1189,14 +1189,20 @@ def main(argv: list[str] | None = None) -> int:
     print("=" * 78)
     print(f"Mainboard: {len(mb_raw):,} B flash @ 0x{mb_base:08x} | .text 0x{mb_img.code_start:08x}..0x{mb_img.code_end:08x} ({mb_text_bytes:,} B) | {len(mb_funcs)} discovered funcs ({mb_disc_bytes:,} B)")
     print(f"Eboard   : {len(eb_raw):,} B flash @ 0x{eb_base:08x} | .text 0x{eb_img.code_start:08x}..0x{eb_img.code_end:08x} ({eb_text_bytes:,} B) | {len(eb_funcs)} discovered funcs ({eb_disc_bytes:,} B)")
-    print(f"Klipper identify dict identical: {mb_img.klipper_dict == eb_img.klipper_dict} (Mainboard @ 0x{mb_img.klipper_dict_va:08x}, Eboard @ 0x{eb_img.klipper_dict_va:08x}, {len(mb_img.cmd_handlers)} command_index handlers)")
+    def _fmt_va(va: int | None) -> str:
+        return f"0x{va:08x}" if va is not None else "n/a"
+
+    def _pct(num: int, den: int) -> float:
+        return 100.0 * num / den if den else 0.0
+
+    print(f"Klipper identify dict identical: {mb_img.klipper_dict == eb_img.klipper_dict} (Mainboard @ {_fmt_va(mb_img.klipper_dict_va)}, Eboard @ {_fmt_va(eb_img.klipper_dict_va)}, {len(mb_img.cmd_handlers)} command_index handlers)")
 
     print("\n--- 1. Anchored Mainboard Functions (rebrew-functions.toml) -> Eboard Twins ---")
     anch_bytes_total = sum(f.size for f in anchored)
     anch_bytes_matched = sum(m.src.size for m in anchored_matches)
     print(
-        f"Matched: {len(anchored_matches)} / {len(anchored)} ({100.0 * len(anchored_matches) / len(anchored):.1f}%) "
-        f"| {anch_bytes_matched:,} / {anch_bytes_total:,} B ({100.0 * anch_bytes_matched / anch_bytes_total:.1f}%)"
+        f"Matched: {len(anchored_matches)} / {len(anchored)} ({_pct(len(anchored_matches), len(anchored)):.1f}%) "
+        f"| {anch_bytes_matched:,} / {anch_bytes_total:,} B ({_pct(anch_bytes_matched, anch_bytes_total):.1f}%)"
     )
     print(
         f"  Tiers: EXACT={anch_tier_counts['EXACT']}, RELOC={anch_tier_counts['RELOC']}, "
@@ -1227,12 +1233,12 @@ def main(argv: list[str] | None = None) -> int:
     print("\n--- 2. Whole-Binary Twin Overlap (Mainboard <-> Eboard) ---")
     print(f"Matched twin pairs : {len(all_matches)} functions (EXACT={tier_counts['EXACT']}, RELOC={tier_counts['RELOC']}, RELOC_ALIGNED={tier_counts['RELOC_ALIGNED']})")
     print(
-        f"Mainboard shared   : {shared_mb_bytes:,} / {mb_text_bytes:,} B .text ({100.0 * shared_mb_bytes / mb_text_bytes:.2f}%) "
-        f"| {len(all_matches)} / {len(mb_funcs)} funcs ({100.0 * len(all_matches) / len(mb_funcs):.1f}%)"
+        f"Mainboard shared   : {shared_mb_bytes:,} / {mb_text_bytes:,} B .text ({_pct(shared_mb_bytes, mb_text_bytes):.2f}%) "
+        f"| {len(all_matches)} / {len(mb_funcs)} funcs ({_pct(len(all_matches), len(mb_funcs)):.1f}%)"
     )
     print(
-        f"Eboard shared      : {shared_eb_bytes:,} / {eb_text_bytes:,} B .text ({100.0 * shared_eb_bytes / eb_text_bytes:.2f}%) "
-        f"| {len(all_matches)} / {len(eb_funcs)} funcs ({100.0 * len(all_matches) / len(eb_funcs):.1f}%)"
+        f"Eboard shared      : {shared_eb_bytes:,} / {eb_text_bytes:,} B .text ({_pct(shared_eb_bytes, eb_text_bytes):.2f}%) "
+        f"| {len(all_matches)} / {len(eb_funcs)} funcs ({_pct(len(all_matches), len(eb_funcs)):.1f}%)"
     )
     print(f"Mainboard-only     : {len(mb_only)} funcs / {sum(f.size for f in mb_only):,} B")
     print(f"Eboard-only        : {len(eb_only)} funcs / {sum(f.size for f in eb_only):,} B")
@@ -1243,7 +1249,7 @@ def main(argv: list[str] | None = None) -> int:
         1 for i in range(len(big_matches) - 1) if big_matches[i].dst.va > big_matches[i + 1].dst.va
     )
     print(
-        f"Link-order check   : {len(big_matches) - 1 - inversions}/{max(0, len(big_matches) - 1)} "
+        f"Link-order check   : {max(0, len(big_matches) - 1 - inversions)}/{max(0, len(big_matches) - 1)} "
         f"strictly monotonic (>4B twins, {inversions} inversions)"
     )
     if mb_img.command_index_va is not None and eb_img.command_index_va is not None:
@@ -1345,9 +1351,9 @@ def main(argv: list[str] | None = None) -> int:
                 "matched_pairs": len(all_matches),
                 "tiers": dict(tier_counts),
                 "shared_mb_bytes": shared_mb_bytes,
-                "shared_mb_pct": round(100.0 * shared_mb_bytes / mb_text_bytes, 2),
+                "shared_mb_pct": round(_pct(shared_mb_bytes, mb_text_bytes), 2),
                 "shared_eb_bytes": shared_eb_bytes,
-                "shared_eb_pct": round(100.0 * shared_eb_bytes / eb_text_bytes, 2),
+                "shared_eb_pct": round(_pct(shared_eb_bytes, eb_text_bytes), 2),
                 "mb_only_funcs": len(mb_only),
                 "mb_only_bytes": sum(f.size for f in mb_only),
                 "eb_only_funcs": len(eb_only),
