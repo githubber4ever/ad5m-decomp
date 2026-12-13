@@ -7,6 +7,7 @@
 #include <pthread.h>
 #include <fstream>
 #include <string>
+#include <time.h>
 #include <vector>
 #include <functional>
 
@@ -15,15 +16,70 @@ public:
     ~NetworkManager();
 };
 
+// Canonical typed layouts (ff_batch8_structs.cpp): PrinterInfo 0x30,
+// StatusDetail 0x70, PrinterStatus 0x90. Same sizes as the former
+// uint8_t pads, so CloudClient offsets below are unchanged; explicit
+// ~PrinterInfo/~PrinterStatus declarations retained (defined in
+// ff_batch8_structs/ff_batch9_struct_dtors TUs) so ~CloudClient
+// codegen is unchanged.
 struct PrinterInfo {
-    uint8_t pad[0x30];
+    std::string s0;  // +0x00
+    std::string s1;  // +0x04
+    std::string s2;  // +0x08
+    std::string s3;  // +0x0c
+    std::string s4;  // +0x10
+    std::string s5;  // +0x14
+    std::string s6;  // +0x18
+    std::string s7;  // +0x1c
+    int i8;          // +0x20
+    int i9;          // +0x24
+    std::string s10; // +0x28
+    std::string s11; // +0x2c (sizeof = 0x30)
     ~PrinterInfo();
 };
 
 struct StatusRsp;
 
+struct StatusDetail {
+    std::string s0;      // +0x00
+    std::string s1;      // +0x04
+    std::string s2;      // +0x08
+    std::string s3;      // +0x0c
+    std::string s4;      // +0x10
+    std::string s5;      // +0x14
+    int i6;              // +0x18
+    int i7;              // +0x1c
+    int i8;              // +0x20
+    std::string s9;      // +0x24
+    std::string s10;     // +0x28
+    int i11;             // +0x2c
+    std::string s12;     // +0x30
+    std::string s13;     // +0x34
+    std::string s14;     // +0x38
+    std::string s15;     // +0x3c
+    int i16;             // +0x40
+    int i17;             // +0x44
+    struct Pair { int a; int b; };
+    Pair d18;            // +0x48
+    Pair d19;            // +0x50
+    int i20;             // +0x58
+    int i21;             // +0x5c
+    int i22;             // +0x60
+    int i23;             // +0x64
+    int i24;             // +0x68
+    int i25;             // +0x6c (sizeof = 0x70)
+};
+
 struct PrinterStatus {
-    uint8_t pad[0x90];
+    std::string s0;       // +0x00
+    std::string s1;       // +0x04
+    std::string s2;       // +0x08
+    std::string s3;       // +0x0c
+    std::string s4;       // +0x10
+    int i5;               // +0x14
+    std::string s6;       // +0x18
+    StatusDetail detail;  // +0x1c (0x70)
+    std::string s7;       // +0x8c (sizeof = 0x90)
     ~PrinterStatus();
 };
 
@@ -31,30 +87,30 @@ class CloudClient {
 public:
     NetworkManager *m_netMgr;    // +0x00
     std::string m_baseUrl;       // +0x04
-    PrinterInfo m_info;          // +0x08
-    pthread_mutex_t m_infoMtx;   // +0x38
+    PrinterInfo m_printerInfo;   // +0x08
+    pthread_mutex_t m_infoMutex; // +0x38
     PrinterStatus m_status;      // +0x50
-    pthread_mutex_t m_statusMtx; // +0xe0
+    pthread_mutex_t m_statusMutex; // +0xe0
     int m_interval;              // +0xf8
-    pthread_mutex_t m_intMtx;    // +0xfc
+    pthread_mutex_t m_intervalMutex; // +0xfc
     // Canonical CloudClient callback/status layout, identical in
     // ff_batch8_cloud_upserver.cpp and ffupserver.cpp (setNotify /
     // setConnectionStatus / setConnectionChangeNotify /
     // setSnapshotGenerateCB bodies pin func+ctx pairs at these offsets).
     void (*m_notifyCb)(void *, StatusRsp *); // +0x114
     void *m_notifyCtx;                       // +0x118
-    pthread_mutex_t m_notifyMtx;             // +0x11c
+    pthread_mutex_t m_notifyMutex;           // +0x11c
     bool m_connStatus;                       // +0x134
     uint8_t pad_135[3];
     void (*m_connCb)(void *); // +0x138
     void *m_connCtx;          // +0x13c
-    pthread_mutex_t m_connMtx; // +0x140
+    pthread_mutex_t m_connMutex; // +0x140
     void (*m_snapCb)(void *, std::string &); // +0x158
     void *m_snapCtx;                         // +0x15c
     std::string m_snapshot;      // +0x160
-    pthread_mutex_t m_snapMtx;   // +0x164
+    pthread_mutex_t m_snapMutex; // +0x164
     pthread_t m_thread;          // +0x17c
-    pthread_attr_t m_attr;       // +0x180
+    pthread_attr_t m_threadAttr; // +0x180
 
     ~CloudClient();
     int readRegistrationCodeFromLocal(const std::string &path, std::string &code);
@@ -71,13 +127,13 @@ CloudClient::~CloudClient()
     if (m_netMgr != 0) {
         delete m_netMgr;
     }
-    pthread_mutex_destroy(&m_connMtx);
-    pthread_mutex_destroy(&m_notifyMtx);
-    pthread_mutex_destroy(&m_intMtx);
-    pthread_mutex_destroy(&m_statusMtx);
-    pthread_mutex_destroy(&m_infoMtx);
-    pthread_mutex_destroy(&m_snapMtx);
-    pthread_attr_destroy(&m_attr);
+    pthread_mutex_destroy(&m_connMutex);
+    pthread_mutex_destroy(&m_notifyMutex);
+    pthread_mutex_destroy(&m_intervalMutex);
+    pthread_mutex_destroy(&m_statusMutex);
+    pthread_mutex_destroy(&m_infoMutex);
+    pthread_mutex_destroy(&m_snapMutex);
+    pthread_attr_destroy(&m_threadAttr);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002c73c8
@@ -103,45 +159,96 @@ int CloudClient::readRegistrationCodeFromLocal(const std::string &path, std::str
 
 namespace ffupserver {
 
+// Canonical PackageType + param layouts (ff_batch10_o0_sdk2.cpp):
+// CheckParam 0x3c, DownloadParam/PkgDownloadInfo-chain 0x18,
+// PackageUpdateInfo 0x18. Same sizes as the former uint8_t pads, so
+// UpdateServerImpl offsets below are unchanged; explicit dtor/copy
+// declarations retained so ~UpdateServerImpl/download codegen is
+// unchanged (definitions live in ff_batch10_o0_sdk2.cpp).
 enum PackageType {
-    PKG_KERNEL = 0
+    PKG_KERNEL = 0,
+    PKG_CONTROL = 1,
+    PKG_LIBRARY = 2,
+    PKG_SOFTWARE = 3
+};
+
+struct PkgVersionInfo {
+    PackageType type; // +0x00
+    int major;        // +0x04
+    int minor;        // +0x08
+    int patch;        // +0x0c
+    int appId;        // +0x10 (?app_id= in download query)
+    int platform;     // +0x14 (&platform= in download query)
+    time_t buildTime; // +0x18 (4B on ARM32/glibc-2.19; sizeof = 0x1c)
 };
 
 struct CheckParam {
-    uint8_t pad[0x3c];
+    std::string sn;                       // +0x00
+    std::string vid;                      // +0x04
+    std::string pid;                      // +0x08
+    std::string name;                     // +0x0c
+    std::string oemName;                  // +0x10
+    PkgVersionInfo hardwareVersion;       // +0x14 (0x1c -> ends 0x30)
+    std::vector<PkgVersionInfo> versions; // +0x30 (sizeof = 0x3c)
     ~CheckParam();
 };
 
+struct PkgDownloadInfo {
+    PackageType type;       // +0x00
+    std::string ver;        // +0x04
+    std::string url;        // +0x08
+    std::string savePath;   // +0x0c (sizeof = 0x10)
+};
+
 struct DownloadParam {
-    uint8_t pad[0x18];
+    std::string vid;       // +0x00
+    std::string pid;       // +0x04
+    std::string sessionId; // +0x08
+    std::vector<PkgDownloadInfo> pkgs; // +0x0c (sizeof = 0x18)
     ~DownloadParam();
     DownloadParam &operator=(const DownloadParam &other);
 };
 
+struct PackageInfo {
+    PackageType type;              // +0x00
+    int forceUpdate;               // +0x04
+    uint32_t field8;               // +0x08
+    std::string ver;               // +0x0c
+    std::string md5;               // +0x10
+    std::string url;               // +0x14
+    std::string changelistZhCN;    // +0x18
+    std::string changelistEn;      // +0x1c (sizeof = 0x20)
+};
+
 struct PackageUpdateInfo {
-    uint8_t pad[0x18];
+    int code;                      // +0x00
+    std::string msg;               // +0x04
+    std::string sessionId;         // +0x08
+    std::vector<PackageInfo> pkgs; // +0x0c (sizeof = 0x18)
 };
 
 extern void *downloadThreadFunc(void *arg);
 
 class UpdateServerImpl {
 public:
-    uint32_t pad0;                                                         // +0x00
-    std::string m_url;                                                     // +0x04
-    std::vector<std::string> m_headers;                                    // +0x08
+    int m_timeout;                                                         // +0x00
+    std::string m_serverUrl;                                               // +0x04
+    std::vector<std::string> m_serverUrls;                                 // +0x08
     std::function<void(int, const std::string &)> m_errorCb;               // +0x14
     CheckParam m_checkParam;                                               // +0x24
-    pthread_mutex_t m_checkMtx;                                            // +0x60
+    pthread_mutex_t m_checkMutex;                                          // +0x60
     pthread_t m_checkThread;                                               // +0x78
     std::function<void(const PackageUpdateInfo &)> m_checkCb;              // +0x7c
     DownloadParam m_downloadParam;                                         // +0x8c
     std::function<void(int, const std::string &)> m_downloadCb;            // +0xa4
     std::function<void(PackageType, double, double)> m_downloadProgressCb; // +0xb4
-    pthread_mutex_t m_dlMtx;                                               // +0xc4
-    pthread_t m_dlThread;                                                  // +0xdc
+    pthread_mutex_t m_downloadMutex;                                       // +0xc4
+    pthread_t m_downloadThread;                                            // +0xdc
     bool m_stopDownload;                                                   // +0xe0
-    uint8_t pad_e1[3];
-    pthread_attr_t m_attr;                                                 // +0xe4
+    bool m_checking;                                                       // +0xe1
+    bool m_isTestServer;                                                   // +0xe2
+    uint8_t pad_e3;                                                        // +0xe3
+    pthread_attr_t m_threadAttr;                                           // +0xe4
 
     ~UpdateServerImpl();
     bool threadExist(unsigned long tid);
@@ -160,9 +267,9 @@ ffupserver::UpdateServerImpl::~UpdateServerImpl()
     } else if (m_checkThread != 0) {
         pthread_join(m_checkThread, 0);
     }
-    pthread_mutex_destroy(&m_checkMtx);
-    pthread_mutex_destroy(&m_dlMtx);
-    pthread_attr_destroy(&m_attr);
+    pthread_mutex_destroy(&m_checkMutex);
+    pthread_mutex_destroy(&m_downloadMutex);
+    pthread_attr_destroy(&m_threadAttr);
 }
 
 // 0x002ce560 (bare anchor retained: toml name is download(async); format-3 anchor mismatches, see ff_batch8_final_o0 warning)
@@ -170,20 +277,20 @@ int ffupserver::UpdateServerImpl::download(const DownloadParam &param,
                                const std::function<void(int, const std::string &)> &cb,
                                const std::function<void(PackageType, double, double)> &progressCb)
 {
-    pthread_mutex_lock(&m_dlMtx);
+    pthread_mutex_lock(&m_downloadMutex);
     m_downloadParam = param;
     m_downloadCb = cb;
     m_downloadProgressCb = progressCb;
-    pthread_mutex_unlock(&m_dlMtx);
+    pthread_mutex_unlock(&m_downloadMutex);
 
-    if (threadExist(m_dlThread)) {
+    if (threadExist(m_downloadThread)) {
         return 0;
     }
-    if (m_dlThread != 0) {
-        pthread_join(m_dlThread, 0);
+    if (m_downloadThread != 0) {
+        pthread_join(m_downloadThread, 0);
     }
     m_stopDownload = false;
-    int ret = pthread_create(&m_dlThread, &m_attr, downloadThreadFunc, this);
+    int ret = pthread_create(&m_downloadThread, &m_threadAttr, downloadThreadFunc, this);
     if (ret < 0) {
         fprintf(stderr, "%s: pthread_create failed %d\n", "download", ret);
         return ret;
