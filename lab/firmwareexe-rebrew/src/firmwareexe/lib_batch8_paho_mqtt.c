@@ -52,12 +52,21 @@ void Log_setTraceCallback(void *callback)
     s_log_state[4] = callback;
 }
 
+/* Upstream paho-mqtt-c 1.3.13 Thread.h: cond_type_struct is
+ * {pthread_cond_t cond; pthread_mutex_t mutex;} (cond 48B at +0,
+ * mutex at +48 on eglibc ARM32), destroyed mutex-first. Binary
+ * @0x391310 matches: first call arg condvar+48 (&mutex, `adds #48`
+ * @0x391314), second condvar (&cond); rc kept from last call.
+ * Previous spelling swapped names/offsets; restored upstream
+ * order/names (identical call sequence/relocs, still RELOC). */
+typedef struct { pthread_cond_t cond; pthread_mutex_t mutex; } cond_type_struct;
+
 // ADDRESS: FIRMWAREEXE 0x00391310
-int Thread_destroy_cond(void *condvar)
+int Thread_destroy_cond(cond_type_struct *condvar)
 {
     int rc = 0;
-    rc = pthread_cond_destroy((pthread_cond_t *)((char *)condvar + 48));
-    rc = pthread_mutex_destroy(condvar);
+    rc = pthread_mutex_destroy(&condvar->mutex);
+    rc = pthread_cond_destroy(&condvar->cond);
     free(condvar);
     return rc;
 }
