@@ -25,7 +25,6 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// ADDRESS: FIRMWAREEXE 0x0026d3bc
 // ADDRESS: FIRMWAREEXE 0x0026d3d4
 void GuiderStart::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
