@@ -13,6 +13,14 @@
 #include <queue>
 #include <memory>
 
+// TU layout: consolidated -O2 UI core (MainWindow, MoreInfo, MachineInfo,
+// buzzerPlay, Print, GuiderWifi). Definitions below are VA-sorted within
+// the MainWindow block (0x000449e0..0x000589b4); class blocks thereafter
+// follow VA order. MainWindow::guiderPrintResult / showCloudDownloadProgress
+// / setPrinterStatus remain bound to ff_batch8_ui_extra.cpp in
+// rebrew-functions.toml (definitions consolidated here, anchors omitted
+// to avoid duplicate-VA binding; rehome via `rebrew source rehome`).
+
 // ============================================================
 // Qt & common stubs
 // ============================================================
@@ -656,35 +664,6 @@ void MainWindow::setLocalPrintJobId(std::string jobId)
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x000589b4
-// SYMBOL: _ZN10MainWindow21guiderCompleteGoBuildEv
-void MainWindow::guiderCompleteGoBuild()
-{
-    getConfigFile()->configFile()->setGuideStatus(false);
-    ui->w_58->show();
-    ui->w_84->show();
-    ui->w_4c->show();
-    ui->w_04->hide();
-    ui->w_4c->move(0, 0);
-    ui->w_98->show();
-    ui->w_90->show();
-    ui->w_8c->show();
-    ui->w_9c->show();
-    ui->w_94->hide();
-    pthread_mutex_lock(&m_mutex26c);
-    if (m_curWidget != MAIN_WIDGET_BUILD) {
-        m_curWidget = MAIN_WIDGET_BUILD;
-        changeMainwindow(MAIN_WIDGET_BUILD);
-        update();
-    }
-    pthread_mutex_unlock(&m_mutex26c);
-}
-
-void __attribute__((used)) _qdebug_func_anchor()
-{
-    QDebug(QtDebugMsg) << __func__;
-}
-
 // 0x000460a0 MainWindow::showCloudDownloadProgress bound to ff_batch8_ui_extra.cpp
 // in toml; definition consolidated here. Anchor omitted pending rehome (see above).
 void MainWindow::showCloudDownloadProgress()
@@ -714,260 +693,6 @@ void MainWindow::showCloudDownloadProgress()
     if (g_cloudDownloadProgress) {
         g_cloudDownloadProgress->setValue(m_downloadProgress);
     }
-}
-
-// 0x0004bd98 MainWindow::setPrinterStatus bound to ff_batch8_ui_extra.cpp in
-// toml; definition consolidated here. Anchor omitted pending rehome (see above).
-void MainWindow::setPrinterStatus(bool busy, bool paused)
-{
-    if (busy) {
-        setStateLocked(2);
-        if (paused) {
-            setMainMachineStatus(MS_PAUSED);
-        } else {
-            setMainMachineStatus(MS_BUSY);
-        }
-        m_flashClient->setPrinterBusy();
-        m_polarClient->sendPauseStatus();
-    } else {
-        setMainMachineStatus(MS_IDLE);
-        setStateLocked(0);
-        m_flashClient->setPrinterReady();
-        m_polarClient->sendIdleStatus();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00057ce8
-// SYMBOL: _ZN10MainWindow12showMainIconE10MainWidget
-void MainWindow::showMainIcon(MainWidget w)
-{
-    switch (w) {
-    case 0:
-        QDebug(QtDebugMsg) << __func__ << "Main_Home";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home_c.png);}");
-        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
-        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
-        if (ui->w_90->isEnabled()) {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
-        } else {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
-        }
-        if (ui->w_94->isEnabled()) {
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
-        } else {
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
-        }
-        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
-        break;
-    case 1:
-        QDebug(QtDebugMsg) << __func__ << "Main_Build";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
-        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build_c.png);}");
-        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
-        if (ui->w_90->isEnabled()) {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
-        } else {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
-        }
-        if (ui->w_94->isEnabled()) {
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
-        } else {
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
-        }
-        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
-        break;
-    case 2:
-        QDebug(QtDebugMsg) << __func__ << "Main_Settings";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
-        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
-        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings_c.png);}");
-        if (ui->w_90->isEnabled()) {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
-        } else {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
-        }
-        if (ui->w_94->isEnabled()) {
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
-        } else {
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
-        }
-        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
-        break;
-    case 3:
-        QDebug(QtDebugMsg) << __func__ << "Main_Filament";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
-        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
-        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
-        if (ui->w_90->isEnabled()) {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_c.png);}");
-        } else {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
-        }
-        if (ui->w_94->isEnabled()) {
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
-        } else {
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
-        }
-        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
-        break;
-    case 4:
-        QDebug(QtDebugMsg) << __func__ << "Main_Calibration";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
-        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
-        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
-        if (ui->w_90->isEnabled()) {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
-        } else {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
-        }
-        if (ui->w_94->isEnabled()) {
-            QDebug(QtDebugMsg) << " calibration isEnabled = true";
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_c.png);}");
-        } else {
-            QDebug(QtDebugMsg) << " calibration isEnabled = false";
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
-        }
-        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
-        break;
-    case 5:
-        QDebug(QtDebugMsg) << __func__ << "Main_Info";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
-        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
-        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
-        if (ui->w_90->isEnabled()) {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
-        } else {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
-        }
-        if (ui->w_94->isEnabled()) {
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
-        } else {
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
-        }
-        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info_c.png);}");
-        break;
-    default:
-        QDebug(QtDebugMsg) << __func__ << "Main_Default";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home_c.png);}");
-        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
-        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
-        if (ui->w_90->isEnabled()) {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
-        } else {
-            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
-        }
-        if (ui->w_94->isEnabled()) {
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
-        } else {
-            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
-        }
-        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
-        break;
-    }
-    update();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00058778
-// SYMBOL: _ZN10MainWindow16changeMainwindowE10MainWidget
-void MainWindow::changeMainwindow(MainWidget w)
-{
-    showMainIcon(w);
-    switch (w) {
-    case 0:
-        closeFileListWidget();
-        closeSettingsWidget();
-        closeFilamentWidget();
-        closeInfoWidget();
-        if (Print::instPrint != 0) {
-            closeHomeWidget();
-            reinterpret_cast<QWidget *>(Print::instPrint)->show();
-            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(Print::instPrint), 1, 1);
-        } else {
-            if (!Home::instHome) {
-                Home::instHome = new Home(0);
-            }
-            Home::instHome->show();
-            ui->gridLayout->addWidget(Home::instHome, 1, 1);
-        }
-        break;
-    case 1:
-        if (Print::instPrint != 0) {
-            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
-        }
-        closeHomeWidget();
-        closeSettingsWidget();
-        closeFilamentWidget();
-        closeInfoWidget();
-        if (!ShowFileList::instShowFileList) {
-            ShowFileList::instShowFileList = new ShowFileList(SHOW_FILES_LOCAL, 0);
-        }
-        ShowFileList::instShowFileList->show();
-        ui->gridLayout->addWidget(ShowFileList::instShowFileList, 1, 1);
-        break;
-    case 2:
-        if (Print::instPrint != 0) {
-            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
-        }
-        closeHomeWidget();
-        closeFileListWidget();
-        closeFilamentWidget();
-        closeInfoWidget();
-        if (!Settings::instSettings) {
-            Settings::instSettings = new Settings(0);
-        }
-        Settings::instSettings->show();
-        ui->gridLayout->addWidget(Settings::instSettings, 1, 1);
-        break;
-    case 3:
-        if (Print::instPrint != 0) {
-            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
-        }
-        closeHomeWidget();
-        closeFileListWidget();
-        closeSettingsWidget();
-        closeInfoWidget();
-        if (!Filament::instFilament) {
-            Filament::instFilament = new Filament(0);
-        }
-        Filament::instFilament->show();
-        ui->gridLayout->addWidget(Filament::instFilament, 1, 1);
-        break;
-    case 4:
-        break;
-    case 5:
-        if (Print::instPrint != 0) {
-            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
-        }
-        closeHomeWidget();
-        closeFileListWidget();
-        closeSettingsWidget();
-        closeFilamentWidget();
-        if (!MachineInfo::instMachineInfo) {
-            MachineInfo::instMachineInfo = new MachineInfo(0);
-        }
-        MachineInfo::instMachineInfo->show();
-        ui->gridLayout->addWidget(MachineInfo::instMachineInfo, 1, 1);
-        break;
-    default:
-        closeFileListWidget();
-        closeSettingsWidget();
-        closeFilamentWidget();
-        closeInfoWidget();
-        if (Print::instPrint != 0) {
-            closeHomeWidget();
-            reinterpret_cast<QWidget *>(Print::instPrint)->show();
-            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(Print::instPrint), 1, 1);
-        } else {
-            if (!Home::instHome) {
-                Home::instHome = new Home(0);
-            }
-            Home::instHome->show();
-            ui->gridLayout->addWidget(Home::instHome, 1, 1);
-        }
-        break;
-    }
-    ui->gridLayout->update();
-    update();
 }
 
 static const char *LANG_STYLE_GRAY = "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;";
@@ -1218,6 +943,289 @@ void MainWindow::on_btnPolish_pressed()
     ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
     ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
     ui->btnPolish->setStyleSheet(LANG_STYLE_BLUE);
+}
+
+// 0x0004bd98 MainWindow::setPrinterStatus bound to ff_batch8_ui_extra.cpp in
+// toml; definition consolidated here. Anchor omitted pending rehome (see above).
+void MainWindow::setPrinterStatus(bool busy, bool paused)
+{
+    if (busy) {
+        setStateLocked(2);
+        if (paused) {
+            setMainMachineStatus(MS_PAUSED);
+        } else {
+            setMainMachineStatus(MS_BUSY);
+        }
+        m_flashClient->setPrinterBusy();
+        m_polarClient->sendPauseStatus();
+    } else {
+        setMainMachineStatus(MS_IDLE);
+        setStateLocked(0);
+        m_flashClient->setPrinterReady();
+        m_polarClient->sendIdleStatus();
+    }
+}
+
+void __attribute__((used)) _qdebug_func_anchor()
+{
+    QDebug(QtDebugMsg) << __func__;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00057ce8
+// SYMBOL: _ZN10MainWindow12showMainIconE10MainWidget
+void MainWindow::showMainIcon(MainWidget w)
+{
+    switch (w) {
+    case 0:
+        QDebug(QtDebugMsg) << __func__ << "Main_Home";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home_c.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        } else {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        break;
+    case 1:
+        QDebug(QtDebugMsg) << __func__ << "Main_Build";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build_c.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        } else {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        break;
+    case 2:
+        QDebug(QtDebugMsg) << __func__ << "Main_Settings";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings_c.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        } else {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        break;
+    case 3:
+        QDebug(QtDebugMsg) << __func__ << "Main_Filament";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_c.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        } else {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        break;
+    case 4:
+        QDebug(QtDebugMsg) << __func__ << "Main_Calibration";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            QDebug(QtDebugMsg) << " calibration isEnabled = true";
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_c.png);}");
+        } else {
+            QDebug(QtDebugMsg) << " calibration isEnabled = false";
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        break;
+    case 5:
+        QDebug(QtDebugMsg) << __func__ << "Main_Info";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        } else {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info_c.png);}");
+        break;
+    default:
+        QDebug(QtDebugMsg) << __func__ << "Main_Default";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home_c.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        } else {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        break;
+    }
+    update();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00058778
+// SYMBOL: _ZN10MainWindow16changeMainwindowE10MainWidget
+void MainWindow::changeMainwindow(MainWidget w)
+{
+    showMainIcon(w);
+    switch (w) {
+    case 0:
+        closeFileListWidget();
+        closeSettingsWidget();
+        closeFilamentWidget();
+        closeInfoWidget();
+        if (Print::instPrint != 0) {
+            closeHomeWidget();
+            reinterpret_cast<QWidget *>(Print::instPrint)->show();
+            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(Print::instPrint), 1, 1);
+        } else {
+            if (!Home::instHome) {
+                Home::instHome = new Home(0);
+            }
+            Home::instHome->show();
+            ui->gridLayout->addWidget(Home::instHome, 1, 1);
+        }
+        break;
+    case 1:
+        if (Print::instPrint != 0) {
+            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
+        }
+        closeHomeWidget();
+        closeSettingsWidget();
+        closeFilamentWidget();
+        closeInfoWidget();
+        if (!ShowFileList::instShowFileList) {
+            ShowFileList::instShowFileList = new ShowFileList(SHOW_FILES_LOCAL, 0);
+        }
+        ShowFileList::instShowFileList->show();
+        ui->gridLayout->addWidget(ShowFileList::instShowFileList, 1, 1);
+        break;
+    case 2:
+        if (Print::instPrint != 0) {
+            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
+        }
+        closeHomeWidget();
+        closeFileListWidget();
+        closeFilamentWidget();
+        closeInfoWidget();
+        if (!Settings::instSettings) {
+            Settings::instSettings = new Settings(0);
+        }
+        Settings::instSettings->show();
+        ui->gridLayout->addWidget(Settings::instSettings, 1, 1);
+        break;
+    case 3:
+        if (Print::instPrint != 0) {
+            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
+        }
+        closeHomeWidget();
+        closeFileListWidget();
+        closeSettingsWidget();
+        closeInfoWidget();
+        if (!Filament::instFilament) {
+            Filament::instFilament = new Filament(0);
+        }
+        Filament::instFilament->show();
+        ui->gridLayout->addWidget(Filament::instFilament, 1, 1);
+        break;
+    case 4:
+        break;
+    case 5:
+        if (Print::instPrint != 0) {
+            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
+        }
+        closeHomeWidget();
+        closeFileListWidget();
+        closeSettingsWidget();
+        closeFilamentWidget();
+        if (!MachineInfo::instMachineInfo) {
+            MachineInfo::instMachineInfo = new MachineInfo(0);
+        }
+        MachineInfo::instMachineInfo->show();
+        ui->gridLayout->addWidget(MachineInfo::instMachineInfo, 1, 1);
+        break;
+    default:
+        closeFileListWidget();
+        closeSettingsWidget();
+        closeFilamentWidget();
+        closeInfoWidget();
+        if (Print::instPrint != 0) {
+            closeHomeWidget();
+            reinterpret_cast<QWidget *>(Print::instPrint)->show();
+            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(Print::instPrint), 1, 1);
+        } else {
+            if (!Home::instHome) {
+                Home::instHome = new Home(0);
+            }
+            Home::instHome->show();
+            ui->gridLayout->addWidget(Home::instHome, 1, 1);
+        }
+        break;
+    }
+    ui->gridLayout->update();
+    update();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000589b4
+// SYMBOL: _ZN10MainWindow21guiderCompleteGoBuildEv
+void MainWindow::guiderCompleteGoBuild()
+{
+    getConfigFile()->configFile()->setGuideStatus(false);
+    ui->w_58->show();
+    ui->w_84->show();
+    ui->w_4c->show();
+    ui->w_04->hide();
+    ui->w_4c->move(0, 0);
+    ui->w_98->show();
+    ui->w_90->show();
+    ui->w_8c->show();
+    ui->w_9c->show();
+    ui->w_94->hide();
+    pthread_mutex_lock(&m_mutex26c);
+    if (m_curWidget != MAIN_WIDGET_BUILD) {
+        m_curWidget = MAIN_WIDGET_BUILD;
+        changeMainwindow(MAIN_WIDGET_BUILD);
+        update();
+    }
+    pthread_mutex_unlock(&m_mutex26c);
 }
 
 // ============================================================

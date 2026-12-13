@@ -1,3 +1,7 @@
+// TU layout: moc_MaintenanceDialog.cpp unit (qt_static_metacall .part.0
+// at 0x0026df4c + qt_metacall at 0x0026df64). Keep moc units separate from
+// the qt_metacall dispatcher TU (moc_metacall.cpp).
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

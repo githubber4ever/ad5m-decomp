@@ -10,6 +10,10 @@
 #include <vector>
 #include <functional>
 
+// TU layout: consolidated -O0 ffsdk core (MutexLocker, IOBase, Utils,
+// CommServer, FileManager, FileInfo, AsyncCopyParam, AsyncEntryListParam,
+// NetworkSocket, Zip, FileHandle). Do not merge with -O2 Qt TUs.
+
 namespace ffsdk {
 
 struct DeviceEvent;

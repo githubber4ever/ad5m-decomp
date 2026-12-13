@@ -1,3 +1,7 @@
+// TU layout: consolidated -O2 struct destructors (CameraRun,
+// PrinterStatus, AppPrintingInfo), VA-sorted. Shared std::string
+// member layout only; no cross-class helpers.
+
 #include <stdint.h>
 #include <string>
 
