@@ -20,8 +20,20 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00269908
-// SYMBOL: _ZN12SelectDialog11qt_metacallEN11QMetaObject4CallEiPPv
+void SelectDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        SelectDialog *_t = static_cast<SelectDialog *>(_o);
+        switch (_id) {
+        case 0: _t->on_close_clicked(); break;
+        case 1: _t->on_confirm_clicked(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+
+// 0x00269908
 int SelectDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -43,8 +55,20 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-// ADDRESS: FIRMWAREEXE 0x0026aeec
-// SYMBOL: _ZN10NetworkEth11qt_metacallEN11QMetaObject4CallEiPPv
+void NetworkEth::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        NetworkEth *_t = static_cast<NetworkEth *>(_o);
+        switch (_id) {
+        case 0: _t->changeConnectedStatus(); break;
+        case 1: _t->on_switchEth_clicked(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+
+// 0x0026aeec
 int NetworkEth::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -66,8 +90,20 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-// ADDRESS: FIRMWAREEXE 0x0026d7e0
-// SYMBOL: _ZN16GuiderPrintState11qt_metacallEN11QMetaObject4CallEiPPv
+void GuiderPrintState::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        GuiderPrintState *_t = static_cast<GuiderPrintState *>(_o);
+        switch (_id) {
+        case 0: _t->on_home_clicked(); break;
+        case 1: _t->on_again_clicked(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+
+// 0x0026d7e0
 int GuiderPrintState::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);

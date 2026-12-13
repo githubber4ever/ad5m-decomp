@@ -88,7 +88,7 @@ public:
     void refreshCheckBox(int idx, const QString &name);
 };
 
-// ADDRESS: FIRMWAREEXE 0x000684c4
+// 0x000684c4
 void ShowFileList::refreshCheckBox(int idx, const QString &name)
 {
     if ((unsigned int)idx > 5)
@@ -106,7 +106,7 @@ void ShowFileList::refreshCheckBox(int idx, const QString &name)
 // ============================================================
 
 namespace WIFINAMESPACE {
-// ADDRESS: FIRMWAREEXE 0x000d3790
+// 0x000d3790
 bool isCountryKeyLine(const std::string &line)
 {
     size_t pos = line.find("country=");
@@ -190,7 +190,7 @@ public:
     virtual ~CameraFacade();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0023153c
+// 0x0023153c
 CameraFacade::~CameraFacade()
 {
     if (m_camera) {

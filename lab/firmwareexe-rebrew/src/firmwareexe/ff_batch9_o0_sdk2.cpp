@@ -28,7 +28,7 @@ public:
     static std::string combine(const std::string &dir, const std::string &name);
 };
 
-// ADDRESS: FIRMWAREEXE 0x0027b3a4
+// 0x0027b3a4
 std::string Utils::combine(const std::string &dir, const std::string &name)
 {
     std::string prefix = dir;
@@ -73,7 +73,7 @@ public:
     static void close(int fd);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00278f58
+// 0x00278f58
 NetworkServer::NetworkServer(const std::string &ip, unsigned int port, bool flag, int timeout)
     : CommServer(), m_flag(flag), m_timeout(timeout), m_ip(ip), m_port(port),
       m_backlog(10), m_fd(-1), m_thread(0), m_conns()
@@ -92,7 +92,7 @@ NetworkServer::NetworkServer(const std::string &ip, unsigned int port, bool flag
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x002790c4
+// 0x002790c4
 int NetworkServer::start()
 {
     if (Utils::isThreadExists(m_thread)) {
@@ -110,7 +110,7 @@ int NetworkServer::start()
     return 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0027917c
+// 0x0027917c
 int NetworkServer::stop()
 {
     for (size_t i = 0; i < m_conns.size(); ++i) {
@@ -119,7 +119,7 @@ int NetworkServer::stop()
             return -errno;
         }
     }
-    if (m_thread != 0 && pthread_cancel(m_thread) != 0) {
+    if (pthread_cancel(m_thread) != 0) {
         fprintf(stderr, "NetworkServer::stop(%d) cancel failed: %s\n", 98, strerror(errno));
         return -errno;
     }
@@ -133,7 +133,7 @@ public:
     int fileTime(const std::string &filename, tm_zip_s &tmzip);
 };
 
-// ADDRESS: FIRMWAREEXE 0x0027d5cc
+// 0x0027d5cc
 int ZipImpl::fileTime(const std::string &filename, tm_zip_s &tmzip)
 {
     int ret = 0;
@@ -146,9 +146,6 @@ int ZipImpl::fileTime(const std::string &filename, tm_zip_s &tmzip)
         }
     }
     struct tm *filedate = localtime(&t);
-    if (!filedate) {
-        return ret;
-    }
     tmzip.tm_sec = filedate->tm_sec;
     tmzip.tm_min = filedate->tm_min;
     tmzip.tm_hour = filedate->tm_hour;
@@ -183,7 +180,7 @@ public:
                          const std::string &filter, const std::vector<std::string> &exts);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002752c8
+// 0x002752c8
 void *asyncEntryListThread(void *arg)
 {
     std::vector<FileInfo> list;
@@ -220,7 +217,7 @@ public:
     int get(const std::string &url, std::string &resp);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cab78
+// 0x002cab78
 int NetworkManager::get(const std::string &url, std::string &resp)
 {
     int ret = 0;
@@ -245,12 +242,8 @@ int NetworkManager::get(const std::string &url, std::string &resp)
         curl_easy_setopt(curl, 10001, &buf);
         res = curl_easy_perform(curl);
         if (res == 0) {
-            if (buf.data) {
-                buf.data[buf.size] = '\0';
-                resp = buf.data;
-            } else {
-                resp = "";
-            }
+            buf.data[buf.size] = '\0';
+            resp = buf.data;
         } else {
             resp = "curl_easy_perform failed";
             ret = -1;
@@ -278,7 +271,7 @@ public:
     int generateSnapshot();
 };
 
-// ADDRESS: FIRMWAREEXE 0x002c8464
+// 0x002c8464
 int CloudClient::generateSnapshot()
 {
     std::string path;

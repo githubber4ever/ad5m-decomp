@@ -98,8 +98,7 @@ public:
     };
 };
 
-// ADDRESS: FIRMWAREEXE 0x00043004
-// SYMBOL: _ZN11MqttManager12MqttCallbackD0Ev
+// 0x00043004
 MqttManager::MqttCallback::~MqttCallback()
 {
 }
@@ -117,7 +116,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000ecb18
-// SYMBOL: _ZN6Config15getCmdLastMsgIdEv
 uint64_t Config::getCmdLastMsgId()
 {
     m_mutex.lock();
@@ -137,15 +135,13 @@ public:
     ~GetConfigFile();
 };
 
-// ADDRESS: FIRMWAREEXE 0x000f8358
-// SYMBOL: _ZN13GetConfigFileC1Ev
+// 0x000f8358
 GetConfigFile::GetConfigFile()
 {
     m_cfg = Config::getInstance();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f8300
-// SYMBOL: _Z13getConfigFilev
 GetConfigFile *getConfigFile()
 {
     static GetConfigFile instance;
@@ -164,8 +160,7 @@ public:
     ~FanRunInfo();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00184b3c
-// SYMBOL: _ZN10FanRunInfoC1Ev
+// 0x00184b3c
 FanRunInfo::FanRunInfo()
 {
     b2 = false; b3 = false; b0 = false; b1 = false;
@@ -173,8 +168,7 @@ FanRunInfo::FanRunInfo()
     b7 = false; b11 = false;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00184b60
-// SYMBOL: _ZN10FanRunInfoD1Ev
+// 0x00184b60
 FanRunInfo::~FanRunInfo()
 {
 }
@@ -187,16 +181,14 @@ public:
     ~VideoNetwork();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0020f8f0
-// SYMBOL: _ZN12VideoNetworkC1El
+// 0x0020f8f0
 VideoNetwork::VideoNetwork(long timeout)
 {
     m_timeout = timeout;
     pthread_mutex_init(&m_mtx, 0);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0020f904
-// SYMBOL: _ZN12VideoNetworkD2Ev
+// 0x0020f904
 VideoNetwork::~VideoNetwork()
 {
     pthread_mutex_destroy(&m_mtx);
@@ -208,8 +200,7 @@ public:
     virtual ~OssLogUploader();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0025d71c
-// SYMBOL: _ZN14OssLogUploaderC2EP7QObject
+// 0x0025d71c
 OssLogUploader::OssLogUploader(QObject *parent) : QObject(parent)
 {
     curl_global_init(3);
@@ -239,7 +230,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000b6670
-// SYMBOL: _ZN12SerialObject17getVSInfoFilamentER17VirtualSdcardInfo
 void SerialObject::getVSInfoFilament(VirtualSdcardInfo &out)
 {
     m_vsMutex.lock();
@@ -286,7 +276,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0004583c
-// SYMBOL: _ZN10MainWindow15startPolarCloudEv
 void MainWindow::startPolarCloud()
 {
     m_polar = new PolarClient();
@@ -296,7 +285,6 @@ void MainWindow::startPolarCloud()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004878c
-// SYMBOL: _ZN10MainWindow15on_Next_clickedEv
 void MainWindow::on_Next_clicked()
 {
     ui->w4->setVisible(false);
@@ -313,7 +301,6 @@ struct CameraOpArg {
 };
 
 // ADDRESS: FIRMWAREEXE 0x000524ac
-// SYMBOL: _Z14cameraOpThreadPv
 void *cameraOpThread(void *arg)
 {
     CameraOpArg *a = static_cast<CameraOpArg *>(arg);
@@ -353,7 +340,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0009f494
-// SYMBOL: _ZN8PreBuild15doEndUncompressEv
 void PreBuild::doEndUncompress()
 {
     if (g_uncompressDialog) {
@@ -377,7 +363,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000dc76c
-// SYMBOL: _ZN11NetworkWifi24changeUIForWIFIConnectedE7QString
 void NetworkWifi::changeUIForWIFIConnected(QString ssid)
 {
     m_ssid = ssid;
@@ -408,7 +393,6 @@ public:
 extern SelectFilament *g_selectFilament;
 
 // ADDRESS: FIRMWAREEXE 0x00119654
-// SYMBOL: _ZN14SelectFilament21on_defineType_clickedEv
 void SelectFilament::on_defineType_clicked()
 {
     if (!g_customTemp) {
@@ -419,7 +403,6 @@ void SelectFilament::on_defineType_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001196b0
-// SYMBOL: _ZN14SelectFilament12getTempValueEi
 void SelectFilament::getTempValue(int temp)
 {
     m_temp = temp;
@@ -438,7 +421,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0011b8b0
-// SYMBOL: _ZN12LoadFilament27on_showFilamentType_clickedEv
 void LoadFilament::on_showFilamentType_clicked()
 {
     if (!g_selectFilament) {
@@ -449,7 +431,6 @@ void LoadFilament::on_showFilamentType_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011b90c
-// SYMBOL: _ZN12LoadFilament11confirmTypeE13Filament_Typei
 void LoadFilament::confirmType(Filament_Type t, int temp)
 {
     QObject::disconnect(g_selectFilament, "2sig_type(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
@@ -466,7 +447,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0018d88c
-// SYMBOL: _ZN14GuiderFilament11confirmTypeE13Filament_Typei
 void GuiderFilament::confirmType(Filament_Type t, int temp)
 {
     QObject::disconnect(g_selectFilament, "2sig_type(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
@@ -483,7 +463,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001a6a58
-// SYMBOL: _ZN14ChangeFilament11confirmTypeE13Filament_Typei
 void ChangeFilament::confirmType(Filament_Type t, int temp)
 {
     QObject::disconnect(g_selectFilament, "2sig_type(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
@@ -513,7 +492,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0019ed7c
-// SYMBOL: _ZN11MachineInfo10slot_debugEv
 void MachineInfo::slot_debug()
 {
     m_timer->stop();

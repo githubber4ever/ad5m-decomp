@@ -139,12 +139,8 @@ int Utils::killall(const std::string &name)
         snprintf(path, sizeof(path), "/proc/%s/status", ent->d_name);
         fp = fopen(path, "r");
         if (fp != NULL) {
-            procName[0] = '\0';
             if (fgets(buf, sizeof(buf) - 1, fp) != NULL) {
-                if (sscanf(buf, "%*s%s", procName) != 1) {
-                    fclose(fp);
-                    continue;
-                }
+                sscanf(buf, "%*s%s", procName);
                 if (strcmp(name.c_str(), procName) == 0) {
                     if (kill(atoi(ent->d_name), SIGKILL) != 0) {
                         fprintf(stderr, "src/Utils.cpp[%d]: Utils: kill SIGKILL %s error, %s\n",
@@ -271,7 +267,6 @@ int FileManager::asyncCopy(const std::string &dst,
     param->finishCb = finishCb;
     if (Utils::createThread(&m_thread, asyncCopyThreadFunc, param, 0x100000) != 0) {
         fprintf(stderr, "src/FileManager.cpp[%d]: FileManager: create thread error, %s\n", 117, strerror(errno));
-        delete param;
         return -errno;
     }
     return 0;
@@ -308,8 +303,7 @@ int FileManager::_removeDir(const std::string &path, bool keepRoot)
                 }
             }
         }
-        if (dir != NULL)
-            closedir(dir);
+        closedir(dir);
         if (!keepRoot && rmdir(path.c_str()) != 0) {
             ret = -1;
             fprintf(stderr, "src/FileManager.cpp[%d]: _removeDir: rmdir(%s) fail, %s\n",
@@ -328,18 +322,18 @@ int FileManager::copy(const std::string &src, const std::string &dst,
     FileType t = type(src);
     if (t == TYPE_FILE) {
         int inFd = IOBase::open(src.c_str(), O_RDONLY);
-        if (inFd < 0) {
+        if (inFd <= 0) {
             fprintf(stderr, "src/FileManager.cpp[%d]: open file (%s) fail: %s\n",
                     312, src.c_str(), strerror(errno));
             ret = -errno;
         }
         int outFd = IOBase::open(dst.c_str(), O_WRONLY | O_CREAT);
-        if (outFd < 0) {
+        if (outFd <= 0) {
             fprintf(stderr, "src/FileManager.cpp[%d]: open file (%s) fail: %s\n",
                     317, dst.c_str(), strerror(errno));
             ret = -errno;
         }
-        if (inFd >= 0 && outFd >= 0) {
+        if (inFd > 0 && outFd > 0) {
             struct stat st;
             if (fstat(inFd, &st) != 0) {
                 fprintf(stderr, "src/FileManager.cpp[%d]: stat file fail: %s\n", 323, strerror(errno));
@@ -365,36 +359,13 @@ int FileManager::copy(const std::string &src, const std::string &dst,
                 }
             }
         }
-        if (inFd >= 0)
-            IOBase::close(inFd);
-        if (outFd >= 0)
-            IOBase::close(outFd);
+        IOBase::close(inFd);
+        IOBase::close(outFd);
     } else if (t == TYPE_DIR) {
-        if (mkdir(dst.c_str(), 0755) != 0 && errno != EEXIST) {
-            fprintf(stderr, "src/FileManager.cpp[%d]: copy dir mkdir (%s) fail: %s\n",
-                    350, dst.c_str(), strerror(errno));
+        if (copy(src.c_str(), dst.c_str(), nullptr) != 0) {
+            fprintf(stderr, "src/FileManager.cpp[%d]: copy dir old (%s) to new (%s) fail: %s\n",
+                    350, src.c_str(), dst.c_str(), strerror(errno));
             ret = -errno;
-        } else {
-            DIR *dir = opendir(src.c_str());
-            if (dir == NULL) {
-                fprintf(stderr, "src/FileManager.cpp[%d]: copy dir opendir (%s) fail: %s\n",
-                        350, src.c_str(), strerror(errno));
-                ret = -errno;
-            } else {
-                struct dirent *ent;
-                while ((ent = readdir(dir)) != NULL) {
-                    if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0) {
-                        continue;
-                    }
-                    std::string subSrc = src + "/" + ent->d_name;
-                    std::string subDst = dst + "/" + ent->d_name;
-                    ret = copy(subSrc, subDst, progressCb);
-                    if (ret != 0) {
-                        break;
-                    }
-                }
-                closedir(dir);
-            }
         }
     }
     sync();
@@ -639,7 +610,7 @@ void *receiveThread(void *param)
         uint32_t len;
         uint32_t crc;
     };
-    const int CRC_DATA_SIZE = bufSize + sizeof(CrcHeader);
+    static const int CRC_DATA_SIZE = bufSize + sizeof(CrcHeader);
     int cmdCode = 0;
     int recvLen = 0;
     std::string cmdType;
@@ -653,13 +624,13 @@ void *receiveThread(void *param)
     int readSize = isCrc ? CRC_DATA_SIZE : bufSize;
     int totalSize = 0;
     int receivedSize = 0;
-    CrcHeader hdr = {};
+    CrcHeader hdr;
     NetworkSocket sock(p.fd);
     while (true) {
         cmdType.clear();
         cmdParam.clear();
         resp.clear();
-        memset(buf, 0, CRC_DATA_SIZE);
+        memset(buf, 0, sizeof(buf));
         pthread_testcancel();
         if (!sock.isValid()) {
             ret = -1;
@@ -705,7 +676,7 @@ void *receiveThread(void *param)
                 hdr.crc = ntohl(pHdr->crc);
                 needHeader = false;
             }
-            if (dataBuf.size() >= sizeof(CrcHeader) && hdr.len <= dataBuf.size() - sizeof(CrcHeader)) {
+            if (dataBuf.size() >= hdr.len + sizeof(CrcHeader)) {
                 if (crcData(dataBuf.c_str() + sizeof(CrcHeader), hdr.seq, hdr.len, hdr.crc, &sock)) {
                     p.server->notifyListener(dataBuf.c_str() + sizeof(CrcHeader), hdr.len);
                 }

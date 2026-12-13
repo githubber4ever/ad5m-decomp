@@ -144,8 +144,7 @@ struct Ui_MainWindow {
 
 class MainWindow;
 extern MainWindow *g_mainWindowPtr;
-class WaitDialog {};
-extern WaitDialog *g_waitDlgPtr;
+extern int *g_waitDlgPtr;
 extern QrencodeApp *g_qrencodeAppPtr;
 extern CloudDownLoadProgress *g_cloudProgressPtr;
 extern Home *g_homePtr;
@@ -720,7 +719,7 @@ void MainWindow::doUpdateLedStatus()
 // ADDRESS: FIRMWAREEXE 0x00046580
 void MainWindow::clearNimLog()
 {
-    if (g_printPtr) {
+    if (!g_printPtr) {
         system("rm -rf /tmp/nim_log/*");
     }
 }

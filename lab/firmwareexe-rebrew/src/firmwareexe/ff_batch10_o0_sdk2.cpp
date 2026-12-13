@@ -721,7 +721,7 @@ std::string UpdateServerImpl::getUpdateDownLoadUrl(std::string appId, std::strin
             } else if (root["data"].isObject() && root["data"]["list"].isArray()) {
                 Json::Value list = root["data"]["list"];
                 md5 = "";
-                for (unsigned int i = 0; i < list.size(); ++i) {
+                for (int i = 0; i < list.size(); ++i) {
                     Json::Value item = list[i];
                     retUrl = item["url"].asString();
                     md5 = item["md5"].asString();
@@ -1012,7 +1012,7 @@ int UpdateServerImpl::checkUpdateForNewServer(PackageUpdateInfo &info)
                     Json::Value item = list[0];
                     if (item["detail"].isArray()) {
                         Json::Value details = item["detail"];
-                        for (unsigned int i = 0; i < details.size(); ++i) {
+                        for (int i = 0; i < details.size(); ++i) {
                             Json::Value detail = details[i];
                             std::string lang = detail["language"].asString();
                             if (lang == "zh-CN") {
@@ -1024,7 +1024,7 @@ int UpdateServerImpl::checkUpdateForNewServer(PackageUpdateInfo &info)
                     }
                     pkg.f4 = item["force_update"].asInt();
                     std::string newVer = item["version"].asString();
-                    pkg.s1 = newVer.empty() ? newVer : newVer.substr(1);
+                    pkg.s1 = newVer.substr(1);
                     pkg.s3 = getUpdateDownLoadUrl(appIdStr, platStr, newVer, hwBuf, m_checkParam.sn, pkg.s2);
                     if (!pkg.s3.empty() && !pkg.s2.empty()) {
                         info.pkgs.push_back(pkg);

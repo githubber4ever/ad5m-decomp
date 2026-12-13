@@ -12,10 +12,6 @@
 #include <string>
 #include <vector>
 
-// Alphabet shared with base64Encode in ff_batch10_serial_free2.cpp.
-extern const std::string base64_chars =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
 // ============================================================
 // 1. onWriteData (0x0025d530, 32B)
 // ============================================================
@@ -24,9 +20,6 @@ extern const std::string base64_chars =
 // SYMBOL: _ZL11onWriteDataPvjjPSs
 static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_t nmemb, std::string *str)
 {
-    if (!buffer || !str) {
-        return 0;
-    }
     try {
         size_t total = size * nmemb;
         str->append(static_cast<const char *>(buffer), total);
@@ -46,6 +39,12 @@ public:
     ~CPowerSavingModeFile();
 };
 
+int g_bss_pad_before_psm;
+static void __attribute__((used)) touch_bss_pad()
+{
+    g_bss_pad_before_psm = 1;
+}
+
 // ADDRESS: FIRMWAREEXE 0x0012b34c
 // SYMBOL: _Z19PowerSavingModeFilev
 CPowerSavingModeFile &PowerSavingModeFile()
@@ -60,7 +59,7 @@ CPowerSavingModeFile &PowerSavingModeFile()
 
 // ADDRESS: FIRMWAREEXE 0x0027c1c0
 // SYMBOL: _ZL11update_keysPmPKji
-static __attribute__((used)) int update_keys(unsigned long *pkeys, const unsigned int *pcrc_32_tab, int c)
+static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkeys, const unsigned int *pcrc_32_tab, int c)
 {
     (*(pkeys + 0)) = (*(pcrc_32_tab + (((int)(*(pkeys + 0)) ^ (c)) & 0xff))) ^ ((*(pkeys + 0)) >> 8);
     (*(pkeys + 1)) += (*(pkeys + 0)) & 0xff;
@@ -80,7 +79,7 @@ static __attribute__((used)) int update_keys(unsigned long *pkeys, const unsigne
 // SYMBOL: _Z19AnalysisGcodeOffsetPKcS0_S0_Pc
 char *AnalysisGcodeOffset(const char *src, const char *startTag, const char *endTag, char *out)
 {
-    if (!src || !startTag || !endTag || !out) {
+    if (!src || !startTag || !out) {
         puts("Error parameter: NULL");
         return 0;
     }
@@ -88,16 +87,19 @@ char *AnalysisGcodeOffset(const char *src, const char *startTag, const char *end
     if (!p) {
         return 0;
     }
+    size_t lenSrc = strlen(src);
     size_t lenStart = strlen(startTag);
+    size_t lenEnd = strlen(endTag);
+    if (lenSrc < lenStart + lenEnd) {
+        puts("Error paramenter: too long.");
+        return 0;
+    }
+    if (!strstr(p, endTag)) {
+        return strcpy(out, p + lenStart);
+    }
     const char *q = p + lenStart;
     const char *e = strstr(q, endTag);
-    if (!e) {
-        return strcpy(out, q);
-    }
-    size_t len = static_cast<size_t>(e - q);
-    memcpy(out, q, len);
-    out[len] = '\0';
-    return out;
+    return strncpy(out, q, strlen(q) - strlen(e));
 }
 
 // ============================================================
@@ -136,6 +138,8 @@ bool IsIntersect(double px1, double py1, double px2, double py2,
 // 8. base64Decode (0x001b0778, 480B)
 // ============================================================
 
+extern const std::string base64_chars;
+
 static inline bool is_base64(unsigned char c)
 {
     return ((isalnum)(c) || (c == '+') || (c == '/'));
@@ -157,7 +161,7 @@ int base64Decode(const std::string &encoded_string, std::string &ret)
         in_++;
         if (i == 4) {
             for (i = 0; i < 4; i++)
-                char_array_4[i] = static_cast<unsigned char>(base64_chars.find(char_array_4[i]));
+                char_array_4[i] = base64_chars.find(char_array_4[i]);
 
             char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
             char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
@@ -174,7 +178,7 @@ int base64Decode(const std::string &encoded_string, std::string &ret)
             char_array_4[j] = 0;
 
         for (j = 0; j < 4; j++)
-            char_array_4[j] = static_cast<unsigned char>(base64_chars.find(char_array_4[j]));
+            char_array_4[j] = base64_chars.find(char_array_4[j]);
 
         char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
         char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);

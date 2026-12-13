@@ -24,7 +24,7 @@ public:
     AliLiveUrlGenerator(std::string a, std::string b, std::string c, std::string d);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002622e0
+// 0x002622e0
 AliLiveUrlGenerator::AliLiveUrlGenerator(std::string a, std::string b, std::string c, std::string d)
     : m_a(std::move(a)), m_b(std::move(b)), m_c(std::move(c)), m_d(std::move(d))
 {
@@ -46,7 +46,7 @@ public:
     bool start();
 };
 
-// ADDRESS: FIRMWAREEXE 0x001a8f04
+// 0x001a8f04
 bool buzzerPlay::start()
 {
     if (m_running)
@@ -61,7 +61,7 @@ bool buzzerPlay::start()
 // restartWifiDevice
 // ============================================================
 
-// ADDRESS: FIRMWAREEXE 0x000a218c
+// 0x000a218c
 void restartWifiDevice()
 {
     system("cmd1");
@@ -81,7 +81,7 @@ void restartWifiDevice()
 extern char g_crashLogPath[512];
 extern void writeCrashToFd(int fd, int sig, siginfo_t *info, void **frames, int n);
 
-// ADDRESS: FIRMWAREEXE 0x000cd284
+// 0x000cd284
 static __attribute__((used)) void crashHandler(int sig, siginfo_t *info, void *ucontext)
 {
     (void)ucontext;
@@ -111,7 +111,7 @@ struct PolarDownloadCtx {
     pthread_mutex_t m_mtx;  // +0x5c
 };
 
-// ADDRESS: FIRMWAREEXE 0x0015ee68
+// 0x0015ee68
 static __attribute__((used)) int downloadProgress(void *ptr, double totalToDownload, double nowDownloaded,
                                                   double totalToUpload, double nowUploaded)
 {
@@ -138,7 +138,7 @@ struct region_domains {
     std::string s4;
 };
 
-// ADDRESS: FIRMWAREEXE 0x001de8e8
+// 0x001de8e8
 static __attribute__((used)) bool domainsEqual(const region_domains &a, const region_domains &b)
 {
     return a.s0 == b.s0 && a.s1 == b.s1 && a.s2 == b.s2 && a.s3 == b.s3 && a.s4 == b.s4;

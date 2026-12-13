@@ -199,7 +199,6 @@ void sched_shutdown(uint8_t reason) {
 uint_fast8_t sentinel_event(struct timer *t) {
     (void)t;
     sched_shutdown(lookup_static_string_id("sentinel timer called"));
-    return SF_DONE;
 }
 
 // ADDRESS: MCU 0x08002c68

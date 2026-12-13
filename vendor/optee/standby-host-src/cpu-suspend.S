@@ -70,9 +70,9 @@ psci_cpu_suspend:
     str.w r5, [r3, r4, lsl #2]
     isb sy
     dsb sy
-    clrex
+    clrex 
 .Lsuspend_a0:
-    wfi
+    wfi 
     b .Lsuspend_a0
 .Lsuspend_a4:
     mvn r0, #1

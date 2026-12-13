@@ -194,6 +194,46 @@ setup_toolchains() {
   fi
 }
 
+setup_python_tools() {
+  local venv_dir="$REPO_ROOT/.venv"
+  local need_rebrew=0
+  local need_pytest=0
+
+  if command -v rebrew >/dev/null 2>&1 || \
+     [ -x "$venv_dir/bin/rebrew" ] || \
+     [ -x "$REPO_ROOT/../rebrew/.venv/bin/rebrew" ]; then
+    ok "rebrew CLI already available"
+  else
+    need_rebrew=1
+  fi
+
+  if command -v pytest >/dev/null 2>&1 || \
+     [ -x "$venv_dir/bin/pytest" ] || \
+     python3 -m pytest --version >/dev/null 2>&1; then
+    ok "pytest already available"
+  else
+    need_pytest=1
+  fi
+
+  if [ "$need_rebrew" -eq 0 ] && [ "$need_pytest" -eq 0 ]; then
+    return 0
+  fi
+
+  local pkgs=()
+  [ "$need_rebrew" -eq 1 ] && pkgs+=("rebrew")
+  [ "$need_pytest" -eq 1 ] && pkgs+=("pytest")
+
+  log "Installing missing Python tools (${pkgs[*]}) into .venv/..."
+  if command -v uv >/dev/null 2>&1; then
+    [ -d "$venv_dir" ] || uv venv "$venv_dir"
+    uv pip install --python "$venv_dir/bin/python" "${pkgs[@]}"
+  else
+    [ -d "$venv_dir" ] || python3 -m venv "$venv_dir"
+    "$venv_dir/bin/pip" install --upgrade "${pkgs[@]}"
+  fi
+  ok "Installed ${pkgs[*]} into .venv/"
+}
+
 check_env() {
   log "Checking workspace readiness..."
   local missing_tc=0
@@ -206,10 +246,10 @@ check_env() {
     fi
   done
 
-  if command -v pytest >/dev/null 2>&1 || python3 -m pytest --version >/dev/null 2>&1; then
+  if command -v pytest >/dev/null 2>&1 || [ -x "$REPO_ROOT/.venv/bin/pytest" ] || python3 -m pytest --version >/dev/null 2>&1; then
     ok "host tool: pytest"
   else
-    warn "host tool missing: pytest (required by 'make test-release'; install with: pip install pytest)"
+    warn "host tool missing: pytest (run: make setup-tools)"
   fi
 
   if command -v qemu-arm >/dev/null 2>&1; then
@@ -220,10 +260,12 @@ check_env() {
 
   if command -v rebrew >/dev/null 2>&1; then
     ok "rebrew CLI: $(command -v rebrew)"
+  elif [ -x "$REPO_ROOT/.venv/bin/rebrew" ]; then
+    ok "rebrew CLI (local venv): $REPO_ROOT/.venv/bin/rebrew"
   elif [ -x "$REPO_ROOT/../rebrew/.venv/bin/rebrew" ]; then
     ok "rebrew CLI (sibling venv): $REPO_ROOT/../rebrew/.venv/bin/rebrew"
   else
-    warn "rebrew CLI not on PATH (install with: pip install rebrew)"
+    warn "rebrew CLI not installed (run: make setup-tools)"
   fi
 
   local uninit
@@ -260,7 +302,7 @@ check_env() {
   done
 
   if [ "$missing_tc" -gt 0 ]; then
-    log "Tip: run 'make setup-toolchains' (or 'make setup-toolchains-labs') to download missing cross-toolchains."
+    log "Tip: run 'make setup-toolchains' to also fetch boot0/U-Boot toolchains (Linaro 7.2.1 & 4.6.3)."
   fi
 }
 
@@ -271,6 +313,8 @@ case "$cmd" in
   all)
     setup_submodules
     setup_qt
+    setup_toolchains "${TOOLCHAINS:-labs}"
+    setup_python_tools
     check_env
     ;;
   submodules)
@@ -282,6 +326,9 @@ case "$cmd" in
   toolchains)
     setup_toolchains "${1:-all}"
     ;;
+  tools)
+    setup_python_tools
+    ;;
   check)
     check_env
     ;;
@@ -289,6 +336,6 @@ case "$cmd" in
     sed -n '2,10p' "$0"
     ;;
   *)
-    die "Unknown command '$cmd'. Use: all, submodules, qt, toolchains [GROUP], check"
+    die "Unknown command '$cmd'. Use: all, submodules, qt, toolchains [GROUP], tools, check"
     ;;
 esac

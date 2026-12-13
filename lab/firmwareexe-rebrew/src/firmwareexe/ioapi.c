@@ -64,7 +64,7 @@ long call_zseek64(const zlib_filefunc64_32_def *pfilefunc, void *filestream, ZPO
 // ADDRESS: FIRMWAREEXE 0x002ad088
 ZPOS64_T call_ztell64(const zlib_filefunc64_32_def *pfilefunc, void *filestream)
 {
-    if (pfilefunc->zfile_func64.ztell64_file != NULL)
+    if (pfilefunc->zfile_func64.zseek64_file != NULL)
         return (*(pfilefunc->zfile_func64.ztell64_file))(pfilefunc->zfile_func64.opaque, filestream);
     else {
         unsigned long tell_uLong = (*(pfilefunc->ztell32_file))(pfilefunc->zfile_func64.opaque, filestream);
@@ -86,6 +86,7 @@ void fill_zlib_filefunc64_32_def_from_filefunc32(zlib_filefunc64_32_def *p_filef
     p_filefunc64_32->zfile_func64.ztell64_file = NULL;
     p_filefunc64_32->zfile_func64.zseek64_file = NULL;
     p_filefunc64_32->zfile_func64.zclose_file = p_filefunc32->zclose_file;
+    p_filefunc64_32->zfile_func64.zerror_file = p_filefunc32->zerror_file;
     p_filefunc64_32->zfile_func64.opaque = p_filefunc32->opaque;
     p_filefunc64_32->zseek32_file = p_filefunc32->zseek_file;
     p_filefunc64_32->ztell32_file = p_filefunc32->ztell_file;

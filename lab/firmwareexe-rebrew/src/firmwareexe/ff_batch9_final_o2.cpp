@@ -61,7 +61,7 @@ public:
     virtual ~GlobalApplication();
 };
 
-// ADDRESS: FIRMWAREEXE 0x001a9c20
+// 0x001a9c20
 GlobalApplication::GlobalApplication(int &argc, char **argv)
     : QApplication(argc, argv, 0x01040806), m_mutex()
 {
@@ -101,7 +101,7 @@ public:
     int checkUpdateFromUpdateSever();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00152de0
+// 0x00152de0
 int UpdateManager::checkUpdateFromUpdateSever()
 {
     pthread_mutex_lock(&m_mtx);
@@ -144,7 +144,7 @@ public:
     bool getCameraRunning();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00230e60
+// 0x00230e60
 CameraFacade::CameraFacade()
     : QObject(0), m_mtx0(), m_mtx1(), m_mtx2(), m_mtx3(), m_mtx4(), m_mtx5()
 {
@@ -169,7 +169,7 @@ public:
     void setCameraVideoStatus(bool v);
 };
 
-// ADDRESS: FIRMWAREEXE 0x000ec878
+// 0x000ec878
 void Config::initWebConsoleInfo()
 {
     reinterpret_cast<std::string *>(raw + 0x1e0)->assign("12345678901234", 14);
@@ -264,7 +264,7 @@ public:
     void on_zStart_clicked();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0008ca3c
+// 0x0008ca3c
 void MoreInfo::updateEnvButtonText()
 {
     if (getConfigFile()->configFile()->getUpdateTestEnv()) {
@@ -276,7 +276,7 @@ void MoreInfo::updateEnvButtonText()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x0008cb00
+// 0x0008cb00
 void MoreInfo::updateEnvLockButtonText()
 {
     if (getConfigFile()->configFile()->getEnvLock()) {
@@ -288,7 +288,7 @@ void MoreInfo::updateEnvLockButtonText()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x00090b0c
+// 0x00090b0c
 void MoreInfo::on_pidSave_clicked()
 {
     m_serial->setSaveConfig(true);
@@ -311,7 +311,7 @@ static inline QString operator+(const char *s1, const QString &s2)
     return t;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0008f798
+// 0x0008f798
 void MoreInfo::on_zStart_clicked()
 {
     m_zFlag = false;

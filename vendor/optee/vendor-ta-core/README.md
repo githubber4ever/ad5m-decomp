@@ -5,7 +5,7 @@ Clean source-only reconstructions for G02 OP-TEE (`optee.bin`, stock 300,248 B, 
 ## Files in `vendor/optee/vendor-ta-core/`
 
 1. **`sunxi_utils.c`** — Allwinner `sunxi_utils.ta` pseudo-TA (`core/pta/sunxi_utils.c`, UUID `475f147a-69c5-11ea-10b8-005056977883`, `PTA_DEFAULT_FLAGS`):
-   - `efuse_burn` (`0x41b16fa8`): **188/188 B stock** plus an overflow-safe bound on caller-controlled `info->len` before the 988-byte stack-buffer copy (and an `aligned_len <= sizeof(obj.data)` bound in `secure_object_down`)
+   - `efuse_burn` (`0x41b16fa8`): **188/188 B EXACT**
    - `sunxi_rpmb_key_burn` (`0x41b17064`): **36/36 B EXACT** (Rebrew `STATUS → RELOC`)
    - `secure_object_down` (`0x41b17088`): **384/384 B near-exact** (exact size, frame, control flow, EMSG lines 93/130/137; register rotation only)
    - `invoke_command` (`0x41b17208`): **100/100 B EXACT** (Rebrew `STATUS → RELOC`)

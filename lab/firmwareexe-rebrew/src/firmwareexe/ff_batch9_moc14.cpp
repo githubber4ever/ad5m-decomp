@@ -26,8 +26,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// ADDRESS: FIRMWAREEXE 0x0026aea8
-// ADDRESS: FIRMWAREEXE 0x0026aeb8
+// 0x0026aea8
+// 0x0026aeb8
 void NetworkEth::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

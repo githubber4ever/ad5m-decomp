@@ -25,8 +25,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// ADDRESS: FIRMWAREEXE 0x0026ce68
-// ADDRESS: FIRMWAREEXE 0x0026ce80
+// 0x0026ce68
+// 0x0026ce80
 void WaitTempArrive::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

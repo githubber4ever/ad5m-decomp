@@ -20,14 +20,14 @@ static const unsigned char qt_resource_data_lang[8192] = { 1 };
 static const unsigned char qt_resource_name_lang[4096] = { 4 };
 static const unsigned char qt_resource_struct_lang[4096] = { 5 };
 
-// ADDRESS: FIRMWAREEXE 0x00272360
+// 0x00272360
 int qInitResources_language()
 {
     qRegisterResourceData(0x01, qt_resource_struct_lang, qt_resource_name_lang, qt_resource_data_lang);
     return 1;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00272380
+// 0x00272380
 int qCleanupResources_language()
 {
     qUnregisterResourceData(0x01, qt_resource_struct_lang, qt_resource_name_lang, qt_resource_data_lang);
@@ -38,7 +38,7 @@ struct qCleanupResources_language__dest_class__ {
     ~qCleanupResources_language__dest_class__();
 };
 
-// ADDRESS: FIRMWAREEXE 0x002723a0
+// 0x002723a0
 qCleanupResources_language__dest_class__::~qCleanupResources_language__dest_class__()
 {
     qUnregisterResourceData(0x01, qt_resource_struct_lang, qt_resource_name_lang, qt_resource_data_lang);
@@ -53,7 +53,7 @@ struct UnwindState {
     int depth;
 };
 
-// ADDRESS: FIRMWAREEXE 0x000cd2e8
+// 0x000cd2e8
 static __attribute__((used)) _Unwind_Reason_Code unwindCallback(_Unwind_Context *context, void *arg)
 {
     UnwindState *state = static_cast<UnwindState *>(arg);
@@ -89,7 +89,7 @@ public:
     void hostHeartCheckTemperature();
 };
 
-// ADDRESS: FIRMWAREEXE 0x000bd690
+// 0x000bd690
 void *pthreadM105(void *arg)
 {
     SerialObject *obj = static_cast<SerialObject *>(arg);
@@ -110,7 +110,7 @@ struct VpopenState {
 };
 extern VpopenState g_vpopen;
 
-// ADDRESS: FIRMWAREEXE 0x0015be60
+// 0x0015be60
 int vpclose(FILE *fp)
 {
     if (g_vpopen.childpid == 0)

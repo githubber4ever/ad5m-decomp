@@ -21,15 +21,13 @@ enum ValueType {
     objectValue
 };
 
-// ADDRESS: FIRMWAREEXE 0x002ad71c
-// SYMBOL: _ZN4JsonL26releasePrefixedStringValueEPc
+// 0x002ad71c
 static __attribute__((used)) void releasePrefixedStringValue(char *value)
 {
     free(value);
 }
 
-// ADDRESS: FIRMWAREEXE 0x002ad730
-// SYMBOL: _ZN4JsonL18releaseStringValueEPcj
+// 0x002ad730
 static __attribute__((used)) void releaseStringValue(char *value, unsigned int length)
 {
     (void)length;
@@ -44,12 +42,10 @@ protected:
     std::string msg_;
 };
 
-// ADDRESS: FIRMWAREEXE 0x002adcac
-// SYMBOL: _ZN4Json9ExceptionD0Ev
+// 0x002adcac (D0Ev)
 Exception::~Exception() {}
 
-// ADDRESS: FIRMWAREEXE 0x002adccc
-// SYMBOL: _ZNK4Json9Exception4whatEv
+// 0x002adccc
 const char *Exception::what() const
 {
     return msg_.c_str();
@@ -59,16 +55,14 @@ class RuntimeError : public Exception {
 public:
     virtual ~RuntimeError();
 };
-// ADDRESS: FIRMWAREEXE 0x002b6360
-// SYMBOL: _ZN4Json12RuntimeErrorD0Ev
+// 0x002b6360 (D0Ev)
 RuntimeError::~RuntimeError() {}
 
 class LogicError : public Exception {
 public:
     virtual ~LogicError();
 };
-// ADDRESS: FIRMWAREEXE 0x002b6310
-// SYMBOL: _ZN4Json10LogicErrorD0Ev
+// 0x002b6310 (D0Ev)
 LogicError::~LogicError() {}
 
 class Value {
@@ -91,72 +85,62 @@ public:
     bool isObject() const;
 };
 
-// ADDRESS: FIRMWAREEXE 0x002ae6ec
-// SYMBOL: _ZN4Json5ValueaSEOS0_
+// 0x002ae6ec
 Value &Value::operator=(Value &&other)
 {
     other.swap(*this);
     return *this;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002aeacc
-// SYMBOL: _ZNK4Json5ValuegtERKS0_
+// 0x002aeacc
 bool Value::operator>(const Value &other) const
 {
     return other < *this;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002af774
-// SYMBOL: _ZNK4Json5Value12asLargestIntEv
+// 0x002af774
 LargestInt Value::asLargestInt() const
 {
     return asInt64();
 }
 
-// ADDRESS: FIRMWAREEXE 0x002af790
-// SYMBOL: _ZNK4Json5Value13asLargestUIntEv
+// 0x002af790
 LargestUInt Value::asLargestUInt() const
 {
     return asUInt64();
 }
 
-// ADDRESS: FIRMWAREEXE 0x002b14e8
-// SYMBOL: _ZNK4Json5Value6isNullEv
+// 0x002b14e8
 bool Value::isNull() const
 {
     return type() == nullValue;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002b150c
-// SYMBOL: _ZNK4Json5Value6isBoolEv
+// 0x002b150c
 bool Value::isBool() const
 {
     return type() == booleanValue;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002b1894
-// SYMBOL: _ZNK4Json5Value9isNumericEv
+// 0x002b1894
 bool Value::isNumeric() const
 {
     return isDouble();
 }
 
-// ADDRESS: FIRMWAREEXE 0x002b18ac
-// SYMBOL: _ZNK4Json5Value8isStringEv
+// 0x002b18ac
 bool Value::isString() const
 {
     return type() == stringValue;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002b18d0
-// SYMBOL: _ZNK4Json5Value7isArrayEv
+// 0x002b18d0
 bool Value::isArray() const
 {
     return type() == arrayValue;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002b18f4
-// SYMBOL: _ZNK4Json5Value8isObjectEv
+// 0x002b18f4
 bool Value::isObject() const
 {
     return type() == objectValue;
@@ -175,8 +159,7 @@ public:
     ValueConstIterator();
 };
 
-// ADDRESS: FIRMWAREEXE 0x002adaa8
-// SYMBOL: _ZN4Json18ValueConstIteratorC2Ev
+// 0x002adaa8 (C2Ev)
 ValueConstIterator::ValueConstIterator()
     : ValueIteratorBase()
 {
@@ -187,8 +170,7 @@ public:
     ValueIterator();
 };
 
-// ADDRESS: FIRMWAREEXE 0x002adb38
-// SYMBOL: _ZN4Json13ValueIteratorC2Ev
+// 0x002adb38 (C2Ev)
 ValueIterator::ValueIterator()
     : ValueIteratorBase()
 {
@@ -201,8 +183,7 @@ private:
     std::string key_;
 };
 
-// ADDRESS: FIRMWAREEXE 0x002b269c
-// SYMBOL: _ZN4Json12PathArgumentD1Ev
+// 0x002b269c (D1Ev)
 PathArgument::~PathArgument() {}
 
 class Path {
@@ -210,8 +191,7 @@ public:
     static void invalidPath(const std::string &path, int location);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002b214c
-// SYMBOL: _ZN4Json4Path11invalidPathERKSsi
+// 0x002b214c
 void Path::invalidPath(const std::string &path, int location)
 {
     (void)path;
@@ -224,8 +204,7 @@ public:
     std::string getFormattedErrorMessages() const;
 };
 
-// ADDRESS: FIRMWAREEXE 0x002b8ac8
-// SYMBOL: _ZNK4Json6Reader24getFormatedErrorMessagesEv
+// 0x002b8ac8
 std::string Reader::getFormatedErrorMessages() const
 {
     return getFormattedErrorMessages();
@@ -235,48 +214,42 @@ class CharReader {
 public:
     virtual ~CharReader();
 };
-// ADDRESS: FIRMWAREEXE 0x002bcb04
-// SYMBOL: _ZN4Json10CharReaderD0Ev
+// 0x002bcb04 (D0Ev)
 CharReader::~CharReader() {}
 
 class OurCharReader : public CharReader {
 public:
     virtual ~OurCharReader();
 };
-// ADDRESS: FIRMWAREEXE 0x002c24d4
-// SYMBOL: _ZN4Json13OurCharReaderD0Ev
+// 0x002c24d4 (D0Ev)
 OurCharReader::~OurCharReader() {}
 
 class Writer {
 public:
     virtual ~Writer();
 };
-// ADDRESS: FIRMWAREEXE 0x002c3074
-// SYMBOL: _ZN4Json6WriterD0Ev
+// 0x002c3074 (D0Ev)
 Writer::~Writer() {}
 
 class StyledWriter : public Writer {
 public:
     virtual ~StyledWriter();
 };
-// ADDRESS: FIRMWAREEXE 0x002c7050
-// SYMBOL: _ZN4Json12StyledWriterD0Ev
+// 0x002c7050 (D0Ev)
 StyledWriter::~StyledWriter() {}
 
 class StreamWriter {
 public:
     virtual ~StreamWriter();
 };
-// ADDRESS: FIRMWAREEXE 0x002c5da0
-// SYMBOL: _ZN4Json12StreamWriterD0Ev
+// 0x002c5da0 (D0Ev)
 StreamWriter::~StreamWriter() {}
 
 class BuiltStyledStreamWriter : public StreamWriter {
 public:
     virtual ~BuiltStyledStreamWriter();
 };
-// ADDRESS: FIRMWAREEXE 0x002c6fe0
-// SYMBOL: _ZN4Json23BuiltStyledStreamWriterD0Ev
+// 0x002c6fe0 (D0Ev)
 BuiltStyledStreamWriter::~BuiltStyledStreamWriter() {}
 
 } // namespace Json
@@ -285,15 +258,13 @@ namespace AlibabaCloud {
 namespace OSS {
 namespace Json {
 
-// ADDRESS: FIRMWAREEXE 0x0033a0b8
-// SYMBOL: _ZN12AlibabaCloud3OSS4JsonL26releasePrefixedStringValueEPc
+// 0x0033a0b8
 static __attribute__((used)) void releasePrefixedStringValue(char *value)
 {
     free(value);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0033a0cc
-// SYMBOL: _ZN12AlibabaCloud3OSS4JsonL18releaseStringValueEPcj
+// 0x0033a0cc
 static __attribute__((used)) void releaseStringValue(char *value, unsigned int length)
 {
     (void)length;
@@ -317,8 +288,7 @@ public:
     ValueConstIterator();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00339d20
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json18ValueConstIteratorC1Ev
+// 0x00339d20 (C1Ev)
 ValueConstIterator::ValueConstIterator()
     : ValueIteratorBase()
 {
@@ -331,23 +301,20 @@ public:
     Value &operator*() const;
 };
 
-// ADDRESS: FIRMWAREEXE 0x00339db0
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json13ValueIteratorC2Ev
+// 0x00339db0 (C2Ev)
 ValueIterator::ValueIterator()
     : ValueIteratorBase()
 {
 }
 
-// ADDRESS: FIRMWAREEXE 0x002fe338
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json13ValueIteratorppEv
+// 0x002fe338
 ValueIterator &ValueIterator::operator++()
 {
     increment();
     return *this;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002fe354
-// SYMBOL: _ZNK12AlibabaCloud3OSS4Json13ValueIteratordeEv
+// 0x002fe354
 Value &ValueIterator::operator*() const
 {
     return deref();
@@ -360,8 +327,7 @@ private:
     std::string key_;
 };
 
-// ADDRESS: FIRMWAREEXE 0x00341cf4
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json12PathArgumentD1Ev
+// 0x00341cf4 (D1Ev)
 PathArgument::~PathArgument() {}
 
 class Path {
@@ -369,8 +335,7 @@ public:
     void invalidPath(const std::string &path, int location);
 };
 
-// ADDRESS: FIRMWAREEXE 0x0033ddfc
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json4Path11invalidPathERKSsi
+// 0x0033ddfc
 void Path::invalidPath(const std::string &path, int location)
 {
     (void)path;
@@ -383,8 +348,7 @@ public:
     std::string getFormattedErrorMessages() const;
 };
 
-// ADDRESS: FIRMWAREEXE 0x003361e8
-// SYMBOL: _ZNK12AlibabaCloud3OSS4Json6Reader24getFormatedErrorMessagesEv
+// 0x003361e8
 std::string Reader::getFormatedErrorMessages() const
 {
     return getFormattedErrorMessages();
@@ -394,8 +358,7 @@ class Writer {
 public:
     virtual ~Writer();
 };
-// ADDRESS: FIRMWAREEXE 0x0033ea68
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json6WriterD0Ev
+// 0x0033ea68 (D0Ev)
 Writer::~Writer() {}
 
 class FastWriter : public Writer {
@@ -411,26 +374,22 @@ private:
     bool omitEndingLineFeed_;
 };
 
-// ADDRESS: FIRMWAREEXE 0x00341e00
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json10FastWriterD0Ev
+// 0x00341e00 (D0Ev)
 FastWriter::~FastWriter() {}
 
-// ADDRESS: FIRMWAREEXE 0x0033ead4
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json10FastWriter23enableYAMLCompatibilityEv
+// 0x0033ead4
 void FastWriter::enableYAMLCompatibility()
 {
     yamlCompatiblityEnabled_ = true;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0033eaec
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json10FastWriter20dropNullPlaceholdersEv
+// 0x0033eaec
 void FastWriter::dropNullPlaceholders()
 {
     dropNullPlaceholders_ = true;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0033eb04
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json10FastWriter18omitEndingLineFeedEv
+// 0x0033eb04
 void FastWriter::omitEndingLineFeed()
 {
     omitEndingLineFeed_ = true;
@@ -440,40 +399,35 @@ class StyledWriter : public Writer {
 public:
     virtual ~StyledWriter();
 };
-// ADDRESS: FIRMWAREEXE 0x00341e7c
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json12StyledWriterD0Ev
+// 0x00341e7c (D0Ev)
 StyledWriter::~StyledWriter() {}
 
 class StreamWriter {
 public:
     virtual ~StreamWriter();
 };
-// ADDRESS: FIRMWAREEXE 0x003412a0
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json12StreamWriterD0Ev
+// 0x003412a0 (D0Ev)
 StreamWriter::~StreamWriter() {}
 
 class BuiltStyledStreamWriter : public StreamWriter {
 public:
     virtual ~BuiltStyledStreamWriter();
 };
-// ADDRESS: FIRMWAREEXE 0x00349ee0
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json23BuiltStyledStreamWriterD0Ev
+// 0x00349ee0 (D0Ev)
 BuiltStyledStreamWriter::~BuiltStyledStreamWriter() {}
 
 class CharReader {
 public:
     virtual ~CharReader();
 };
-// ADDRESS: FIRMWAREEXE 0x00341d44
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReaderD0Ev
+// 0x00341d44 (D0Ev)
 CharReader::~CharReader() {}
 
 class OurCharReader : public CharReader {
 public:
     virtual ~OurCharReader();
 };
-// ADDRESS: FIRMWAREEXE 0x00349f48
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json13OurCharReaderD0Ev
+// 0x00349f48 (D0Ev)
 OurCharReader::~OurCharReader() {}
 
 } // namespace Json

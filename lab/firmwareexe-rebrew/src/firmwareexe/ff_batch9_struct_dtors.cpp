@@ -11,7 +11,7 @@ public:
         ~download_packet_info();
     };
 };
-// ADDRESS: FIRMWAREEXE 0x0015ada0
+// 0x0015ada0
 UpdateManager::download_packet_info::~download_packet_info() = default;
 
 class HttpCmdManager {
@@ -25,7 +25,7 @@ public:
         ~AckItem();
     };
 };
-// ADDRESS: FIRMWAREEXE 0x001ddf90
+// 0x001ddf90
 HttpCmdManager::AckItem::~AckItem() = default;
 
 struct web_console_config {
@@ -34,7 +34,7 @@ struct web_console_config {
     std::string s_1; // +0x8
     ~web_console_config();
 };
-// ADDRESS: FIRMWAREEXE 0x000f7b44
+// 0x000f7b44
 web_console_config::~web_console_config() = default;
 
 struct app_user_config {
@@ -42,7 +42,7 @@ struct app_user_config {
     std::string s_1; // +0x4
     ~app_user_config();
 };
-// ADDRESS: FIRMWAREEXE 0x000f7e60
+// 0x000f7e60
 app_user_config::~app_user_config() = default;
 
 struct printeros_cloud_config {
@@ -51,7 +51,7 @@ struct printeros_cloud_config {
     std::string s_1; // +0x8
     ~printeros_cloud_config();
 };
-// ADDRESS: FIRMWAREEXE 0x000f7968
+// 0x000f7968
 printeros_cloud_config::~printeros_cloud_config() = default;
 
 namespace ffsdk {
@@ -61,7 +61,7 @@ struct FileInfo {
     std::string s_1; // +0x10
     ~FileInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x00074980
+// 0x00074980
 FileInfo::~FileInfo() = default;
 }
 
@@ -71,7 +71,7 @@ struct EXCLUDE_OBJECT {
     std::string s_1; // +0x14
     ~EXCLUDE_OBJECT();
 };
-// ADDRESS: FIRMWAREEXE 0x00150340
+// 0x00150340
 EXCLUDE_OBJECT::~EXCLUDE_OBJECT() = default;
 
 struct ThreadDownloadFileArg {
@@ -80,7 +80,7 @@ struct ThreadDownloadFileArg {
     std::string s_1; // +0x8
     ~ThreadDownloadFileArg();
 };
-// ADDRESS: FIRMWAREEXE 0x0016b3bc
+// 0x0016b3bc
 ThreadDownloadFileArg::~ThreadDownloadFileArg() = default;
 
 struct flash_cloud_config {
@@ -90,7 +90,7 @@ struct flash_cloud_config {
     std::string s_2; // +0xc
     ~flash_cloud_config();
 };
-// ADDRESS: FIRMWAREEXE 0x000f7790
+// 0x000f7790
 flash_cloud_config::~flash_cloud_config() = default;
 
 namespace WIFINAMESPACE {
@@ -101,7 +101,7 @@ struct wifi_ap_t {
     std::string s_2; // +0x10
     ~wifi_ap_t();
 };
-// ADDRESS: FIRMWAREEXE 0x000db7c8
+// 0x000db7c8
 wifi_ap_t::~wifi_ap_t() = default;
 }
 
@@ -112,7 +112,7 @@ struct polar_cloud_config {
     std::string s_2; // +0xc
     ~polar_cloud_config();
 };
-// ADDRESS: FIRMWAREEXE 0x000f787c
+// 0x000f787c
 polar_cloud_config::~polar_cloud_config() = default;
 
 namespace ffupserver {
@@ -123,7 +123,7 @@ struct PkgDownloadInfo {
     std::string s_2; // +0xc
     ~PkgDownloadInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x0015acb4
+// 0x0015acb4
 PkgDownloadInfo::~PkgDownloadInfo() = default;
 }
 
@@ -134,7 +134,7 @@ struct PrintSetInfo {
     std::string s_2; // +0x34
     ~PrintSetInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x00150254
+// 0x00150254
 PrintSetInfo::~PrintSetInfo() = default;
 
 struct network_config {
@@ -145,7 +145,7 @@ struct network_config {
     std::string s_3; // +0x14
     ~network_config();
 };
-// ADDRESS: FIRMWAREEXE 0x000f7a0c
+// 0x000f7a0c
 network_config::~network_config() = default;
 
 struct OssUploadInfo {
@@ -155,7 +155,7 @@ struct OssUploadInfo {
     std::string s_3; // +0xc
     ~OssUploadInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x001d2364
+// 0x001d2364
 OssUploadInfo::~OssUploadInfo() = default;
 
 struct AppLocalIDInfo {
@@ -165,7 +165,7 @@ struct AppLocalIDInfo {
     std::string s_3; // +0xc
     ~AppLocalIDInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x001d222c
+// 0x001d222c
 AppLocalIDInfo::~AppLocalIDInfo() = default;
 
 struct region_domains {
@@ -176,7 +176,7 @@ struct region_domains {
     std::string s_4; // +0x10
     ~region_domains();
 };
-// ADDRESS: FIRMWAREEXE 0x000f7f04
+// 0x000f7f04
 region_domains::~region_domains() = default;
 
 struct current_version {
@@ -187,7 +187,7 @@ struct current_version {
     std::string s_4; // +0x10
     ~current_version();
 };
-// ADDRESS: FIRMWAREEXE 0x00060588
+// 0x00060588
 current_version::~current_version() = default;
 
 struct NimRegInfo {
@@ -199,7 +199,7 @@ struct NimRegInfo {
     std::string s_4; // +0x18
     ~NimRegInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x001d249c
+// 0x001d249c
 NimRegInfo::~NimRegInfo() = default;
 
 struct AppDownloadInfo {
@@ -210,7 +210,7 @@ struct AppDownloadInfo {
     std::string s_4; // +0x10
     ~AppDownloadInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x001d1f2c
+// 0x001d1f2c
 AppDownloadInfo::~AppDownloadInfo() = default;
 
 namespace ffupserver {
@@ -223,7 +223,7 @@ struct PackageInfo {
     std::string s_4; // +0x1c
     ~PackageInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x0015a530
+// 0x0015a530
 PackageInfo::~PackageInfo() = default;
 }
 
@@ -235,7 +235,7 @@ struct AppDelayVideoInfo {
     std::string s_4; // +0x10
     ~AppDelayVideoInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x001d20ac
+// 0x001d20ac
 AppDelayVideoInfo::~AppDelayVideoInfo() = default;
 
 struct platform_config {
@@ -249,7 +249,7 @@ struct platform_config {
     std::string s_7; // +0x1c
     ~platform_config();
 };
-// ADDRESS: FIRMWAREEXE 0x000f8084
+// 0x000f8084
 platform_config::~platform_config() = default;
 
 struct general_config {
@@ -265,7 +265,7 @@ struct general_config {
     std::string s_7; // +0x38
     ~general_config();
 };
-// ADDRESS: FIRMWAREEXE 0x000f7518
+// 0x000f7518
 general_config::~general_config() = default;
 
 struct webConsole_info {
@@ -282,7 +282,7 @@ struct webConsole_info {
     std::string s_7; // +0x44
     ~webConsole_info();
 };
-// ADDRESS: FIRMWAREEXE 0x000f7be8
+// 0x000f7be8
 webConsole_info::~webConsole_info() = default;
 
 struct MqttMgrRegInfo {
@@ -298,7 +298,7 @@ struct MqttMgrRegInfo {
     std::string s_9; // +0x24
     ~MqttMgrRegInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x000434e8
+// 0x000434e8
 MqttMgrRegInfo::~MqttMgrRegInfo() = default;
 
 struct ThreadArg {
@@ -316,7 +316,7 @@ struct ThreadArg {
     std::string s_9; // +0x2c
     ~ThreadArg();
 };
-// ADDRESS: FIRMWAREEXE 0x0010a5b8
+// 0x0010a5b8
 ThreadArg::~ThreadArg() = default;
 
 struct PrinterInfo {
@@ -333,7 +333,7 @@ struct PrinterInfo {
     std::string s_9; // +0x2c
     ~PrinterInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x0005f9e8
+// 0x0005f9e8
 PrinterInfo::~PrinterInfo() = default;
 
 struct StatusRsp {
@@ -350,7 +350,7 @@ struct StatusRsp {
     std::string s_9; // +0x28
     ~StatusRsp();
 };
-// ADDRESS: FIRMWAREEXE 0x0010a8d4
+// 0x0010a8d4
 StatusRsp::~StatusRsp() = default;
 
 
@@ -372,7 +372,7 @@ struct StatusDetail {
     uint8_t pad_40[0x30];
     ~StatusDetail();
 };
-// ADDRESS: FIRMWAREEXE 0x0010abf0
+// 0x0010abf0
 StatusDetail::~StatusDetail() = default;
 
 struct AppRegInfo {
@@ -407,7 +407,7 @@ struct AppRegInfo {
     std::string s_26; // +0x7c
     ~AppRegInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x0005fd04
+// 0x0005fd04
 AppRegInfo::~AppRegInfo() = default;
 
 

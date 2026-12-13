@@ -64,7 +64,7 @@ int Serial::open()
         puts("serial already opened");
         return 0;
     }
-    int fd = ::open(m_dev.c_str(), O_RDWR);
+    int fd = open(m_dev.c_str(), O_RDWR);
     if (fd < 0) {
         printf("open %s failed: %s\n", m_dev.c_str(), strerror(errno));
         return -errno;

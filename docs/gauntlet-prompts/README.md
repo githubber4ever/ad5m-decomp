@@ -8,12 +8,12 @@ Adapted from the prompt architecture in [`maci0/guild-rebrew`](https://github.co
 
 | Prompt | Ownership | Primary Goal |
 |---|---|---|
-| [`firmwareexe-firstparty-matching.md`](firmwareexe-firstparty-matching.md) | Unmatched first-party FlashForge `FUNCTION`s (`src/firmwareexe/`) | Decompile & match new C++/Qt 4.8.6 classes and methods to `RELOC`/`EXACT` |
-| [`firmwareexe-near-miss-and-exact.md`](firmwareexe-near-miss-and-exact.md) | Existing `STUB`, `NEAR_MATCHING`, `SIZE_MISMATCH` functions | Close Thumb-2 register/codegen diffs and promote to `RELOC`/`EXACT` |
-| [`firmwareexe-library-attribution.md`](firmwareexe-library-attribution.md) | Static/weak third-party `LIBRARY` functions (`third_party/` + Qt 4.8.6) | Attribute & match Qt/OSS/Paho/zlib/qrencode/rtmpdump/STL via `rebrew match-lib` |
-| [`firmwareexe-qt-and-types.md`](firmwareexe-qt-and-types.md) | C++ class layouts, headers, vtables, `QObject` moc patterns | Replace ad-hoc dummy structs with shared, offset-verified class headers |
-| [`firmwareexe-tu-consolidation.md`](firmwareexe-tu-consolidation.md) | Translation unit boundaries (`ff_batch*_*.cpp` -> class TUs) | Consolidate fragmented batch TUs into clean class-owned `.cpp` files |
-| [`firmwareexe-data-and-globals.md`](firmwareexe-data-and-globals.md) | `.rodata` tables, `qt_meta_data_*`, global singletons | Verify global/vtable/string-table ownership and symbol addresses |
+| [`firmwareexe-firstparty-matching-review.md`](firmwareexe-firstparty-matching-review.md) | Unmatched first-party FlashForge `FUNCTION`s (`src/firmwareexe/`) | Decompile & match new C++/Qt 4.8.6 classes and methods to `RELOC`/`EXACT` |
+| [`firmwareexe-near-miss-and-exact-review.md`](firmwareexe-near-miss-and-exact-review.md) | Existing `STUB`, `NEAR_MATCHING`, `SIZE_MISMATCH` functions | Close Thumb-2 register/codegen diffs and promote to `RELOC`/`EXACT` |
+| [`firmwareexe-library-attribution-review.md`](firmwareexe-library-attribution-review.md) | Static/weak third-party `LIBRARY` functions (`third_party/` + Qt 4.8.6) | Attribute & match Qt/OSS/Paho/zlib/qrencode/rtmpdump/STL via `rebrew match-lib` |
+| [`firmwareexe-qt-and-types-review.md`](firmwareexe-qt-and-types-review.md) | C++ class layouts, headers, vtables, `QObject` moc patterns | Replace ad-hoc dummy structs with shared, offset-verified class headers |
+| [`firmwareexe-tu-consolidation-review.md`](firmwareexe-tu-consolidation-review.md) | Translation unit boundaries (`ff_batch*_*.cpp` -> class TUs) | Consolidate fragmented batch TUs into clean class-owned `.cpp` files |
+| [`firmwareexe-data-and-globals-review.md`](firmwareexe-data-and-globals-review.md) | `.rodata` tables, `qt_meta_data_*`, global singletons | Verify global/vtable/string-table ownership and symbol addresses |
 | [`hygiene-and-gate-review.md`](hygiene-and-gate-review.md) | Repo-wide hygiene, format=3 rules, tests, & acceptance gates | Enforce zero regressions across `firmwareExe`, MCUs, diagrams, and release tests |
 
 ## Prerequisites (Primary Checkout)
@@ -21,8 +21,7 @@ Adapted from the prompt architecture in [`maci0/guild-rebrew`](https://github.co
 Before starting a `gauntlet` loop, run once in your primary checkout:
 
 ```bash
-make setup                  # init all 9 shallow third_party/ submodules + stage Qt 4.8.6 headers
-make setup-toolchains-labs  # fetch Linaro 4.9.4, arm-none-eabi 10.3.1, Linaro 5.3.1
+make setup                  # init submodules, stage Qt 4.8.6 headers, install lab cross-toolchains & rebrew
 ./lab/firmwareexe-rebrew/extract-firmwareexe.py /path/to/Adventurer5MPro-5.2.0.tgz
 ```
 
@@ -36,19 +35,21 @@ to symlink `build/` (reference `firmwareExe`, toolchains, and staged Qt 4.8.6 he
 
 ## Example `gauntlet` Commands
 
+`gauntlet` automatically discovers all `*-review.md` files in the repository under the `project` review set (`-r project`).
+
 ```bash
-# Continuous autonomous push on firmwareExe (matching + library attribution + hygiene)
-gauntlet --prompts-dir docs/gauntlet-prompts --tui
+# Run all 7 project reviews autonomously with TUI dashboard
+gauntlet -r project --tui
 
 # Parallel 3-lane push focused on driving firmwareExe coverage up
-gauntlet --prompts-dir docs/gauntlet-prompts --jobs 3 --tui \
-  --only firmwareexe-firstparty-matching,firmwareexe-library-attribution,firmwareexe-near-miss-and-exact,hygiene-and-gate-review
+gauntlet --jobs 3 --tui \
+  -r firmwareexe-firstparty-matching,firmwareexe-library-attribution,firmwareexe-near-miss-and-exact,hygiene-and-gate
 
 # Single focused pass on first-party FlashForge Qt/C++ matching
-gauntlet --prompts-dir docs/gauntlet-prompts --only firmwareexe-firstparty-matching --once
+gauntlet -r firmwareexe-firstparty-matching --once
 
 # Stacked PR mode (leaves main branch untouched)
-gauntlet --prompts-dir docs/gauntlet-prompts --stacked-prs
+gauntlet -r project --stacked-prs
 ```
 
 ## Non-Negotiable Invariants

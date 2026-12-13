@@ -66,19 +66,13 @@ typedef struct {
 // ADDRESS: FIRMWAREEXE 0x00382284
 int clientSockCompare(void *a, void *b)
 {
-    if (a == NULL || b == NULL)
-        return 0;
     MQTTClientObj *c = (MQTTClientObj *)a;
-    if (c->net == NULL)
-        return 0;
     return c->net->socket == *(int *)b;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00382294
 int clientStructCompare(void *a, void *b)
 {
-    if (a == NULL)
-        return (b == NULL);
     MQTTClientObj *c = (MQTTClientObj *)a;
     return c->net == (MQTTNetwork *)b;
 }
@@ -86,8 +80,6 @@ int clientStructCompare(void *a, void *b)
 // ADDRESS: FIRMWAREEXE 0x003822a0
 int cmdMessageIDCompare(void *a, void *b)
 {
-    if (a == NULL || b == NULL)
-        return 0;
     MQTTCommand *cmd = (MQTTCommand *)a;
     return cmd->msgid == *(int *)b;
 }
@@ -108,8 +100,6 @@ int64_t MQTTTime_difftime(struct timeval new_t, struct timeval old_t)
 // ADDRESS: FIRMWAREEXE 0x00386d30
 int messageIDCompare(void *a, void *b)
 {
-    if (a == NULL || b == NULL)
-        return 0;
     MQTTMessageObj *m = (MQTTMessageObj *)a;
     return m->msgid == *(int *)b;
 }
@@ -117,8 +107,6 @@ int messageIDCompare(void *a, void *b)
 // ADDRESS: FIRMWAREEXE 0x0038bb9c
 int readInt(char **pptr)
 {
-    if (pptr == NULL || *pptr == NULL)
-        return 0;
     char *ptr = *pptr;
     int len = 256 * ((unsigned char)(*ptr)) + ((unsigned char)(*(ptr + 1)));
     *pptr += 2;
@@ -128,8 +116,6 @@ int readInt(char **pptr)
 // ADDRESS: FIRMWAREEXE 0x0038bc28
 char readChar(char **pptr)
 {
-    if (pptr == NULL || *pptr == NULL)
-        return '\0';
     char c = **pptr;
     (*pptr)++;
     return c;
@@ -138,8 +124,6 @@ char readChar(char **pptr)
 // ADDRESS: FIRMWAREEXE 0x0038bc34
 void writeChar(char **pptr, char c)
 {
-    if (pptr == NULL || *pptr == NULL)
-        return;
     **pptr = c;
     (*pptr)++;
 }
@@ -147,8 +131,6 @@ void writeChar(char **pptr, char c)
 // ADDRESS: FIRMWAREEXE 0x0038bc40
 void writeInt(char **pptr, int anInt)
 {
-    if (pptr == NULL || *pptr == NULL)
-        return;
     **pptr = (char)(anInt / 256);
     (*pptr)++;
     **pptr = (char)(anInt % 256);
@@ -158,8 +140,6 @@ void writeInt(char **pptr, int anInt)
 // ADDRESS: FIRMWAREEXE 0x0038c6a0
 void writeInt4(char **pptr, unsigned int anInt)
 {
-    if (pptr == NULL || *pptr == NULL)
-        return;
     **pptr = (char)(anInt / 16777216);
     (*pptr)++;
     anInt %= 16777216;
@@ -175,8 +155,6 @@ void writeInt4(char **pptr, unsigned int anInt)
 // ADDRESS: FIRMWAREEXE 0x0038c6d4
 int readInt4(char **pptr)
 {
-    if (pptr == NULL || *pptr == NULL)
-        return 0;
     unsigned char *ptr = (unsigned char *)*pptr;
     int value = 16777216 * (*ptr) + 65536 * (*(ptr + 1)) + 256 * (*(ptr + 2)) + (*(ptr + 3));
     *pptr += 4;
@@ -187,11 +165,9 @@ int readInt4(char **pptr)
 int MQTTLenStringRead(MQTTLenString *data, char **pptr, char *enddata)
 {
     int rc = -1;
-    if (data == NULL || pptr == NULL || *pptr == NULL || enddata == NULL)
-        return rc;
     if (enddata - (*pptr) > 1) {
         data->len = readInt(pptr);
-        if (data->len >= 0 && (size_t)data->len <= (size_t)(enddata - (*pptr))) {
+        if (&(*pptr)[data->len] <= enddata) {
             data->data = *pptr;
             *pptr += data->len;
             rc = data->len + 2;
@@ -241,8 +217,6 @@ exit:
 // ADDRESS: FIRMWAREEXE 0x0038d2e4
 int cmpfds(const void *p1, const void *p2)
 {
-    if (p1 == NULL || p2 == NULL)
-        return (p1 == p2) ? 0 : -1;
     int key1 = *(int *)p1;
     int key2 = *(int *)p2;
     return (key1 == key2) ? 0 : ((key1 < key2) ? -1 : 1);
@@ -263,24 +237,18 @@ void Socket_clearPendingWrite(int socket)
 // ADDRESS: FIRMWAREEXE 0x00392958
 int socketcompare(void *a, void *b)
 {
-    if (a == NULL || b == NULL)
-        return 0;
     return *(int *)a == *(int *)b;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00392968
 int pending_socketcompare(void *a, void *b)
 {
-    if (a == NULL || b == NULL)
-        return 0;
     return *(int *)a == *(int *)b;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00393148
 void ListAppendNoMalloc(List *aList, void *content, ListElement *newel, size_t size)
 {
-    if (aList == NULL || newel == NULL)
-        return;
     newel->content = content;
     newel->next = NULL;
     newel->prev = aList->last;
@@ -296,32 +264,24 @@ void ListAppendNoMalloc(List *aList, void *content, ListElement *newel, size_t s
 // ADDRESS: FIRMWAREEXE 0x00393724
 ListElement *ListNextElement(List *aList, ListElement **pos)
 {
-    if (aList == NULL || pos == NULL)
-        return NULL;
     return *pos = (*pos == NULL) ? aList->first : (*pos)->next;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00393734
 ListElement *ListPrevElement(List *aList, ListElement **pos)
 {
-    if (aList == NULL || pos == NULL)
-        return NULL;
     return *pos = (*pos == NULL) ? aList->last : (*pos)->prev;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00393744
 int intcompare(void *a, void *b)
 {
-    if (a == NULL || b == NULL)
-        return 0;
     return *(int *)a == *(int *)b;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00396260
 int ptrCompare(void *a, void *b, int value)
 {
-    if (a == NULL || (value && b == NULL))
-        return -1;
     a = ((HeapItem *)a)->ptr;
     if (value)
         b = ((HeapItem *)b)->ptr;
@@ -343,8 +303,6 @@ int isBlack(Node *aNode)
 // ADDRESS: FIRMWAREEXE 0x00396e7c
 Node *TreeFind(Tree *aTree, void *key)
 {
-    if (aTree == NULL)
-        return NULL;
     int result = 0;
     Node *curnode = aTree->index[0].root;
     while (curnode) {
@@ -359,8 +317,6 @@ Node *TreeFind(Tree *aTree, void *key)
 // ADDRESS: FIRMWAREEXE 0x00396f3c
 Node *TreeNextElement(Tree *aTree, Node *curnode)
 {
-    if (aTree == NULL)
-        return NULL;
     if (curnode == NULL) {
         curnode = aTree->index[0].root;
         if (curnode) {

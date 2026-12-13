@@ -18,10 +18,8 @@ public:
     virtual ~ServerListener();
 };
 
-// ADDRESS: FIRMWAREEXE 0x000ffc40
-// SYMBOL: _ZThn8_N14ServerListenerD1Ev
-// ADDRESS: FIRMWAREEXE 0x000ffc5c
-// SYMBOL: _ZThn8_N14ServerListenerD0Ev
+// 0x000ffc40 (_ZThn8_N14ServerListenerD1Ev)
+// 0x000ffc5c (_ZThn8_N14ServerListenerD0Ev)
 ServerListener::~ServerListener()
 {
 }

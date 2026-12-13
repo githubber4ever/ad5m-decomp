@@ -1364,7 +1364,7 @@ std::string Print::trim(const std::string &str)
         ++first;
     }
     std::string::const_iterator last = str.end();
-    while (last > first && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
+    while ((last - 1) - first > 0 && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
         --last;
     }
     return std::string(first, last);

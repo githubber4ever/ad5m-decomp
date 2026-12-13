@@ -16,9 +16,7 @@ struct st7920 {
 extern void *oid_alloc(uint8_t oid, void *type, uint16_t size);
 extern void *oid_lookup(uint8_t oid, void *type);
 extern struct gpio_out gpio_out_setup(uint32_t pin, uint32_t val);
-extern void gpio_out_write(struct gpio_out g, uint32_t val);
 extern void gpio_out_toggle(struct gpio_out g);
-extern void *oid_next(uint8_t *i, void *type);
 extern uint32_t timer_from_us(uint32_t us);
 extern void irq_wait(void);
 

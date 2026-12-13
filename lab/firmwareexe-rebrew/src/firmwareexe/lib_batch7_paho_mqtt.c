@@ -93,9 +93,6 @@ int Thread_check_sem(sem_t *sem)
 // ADDRESS: FIRMWAREEXE 0x003969fc
 void TreeAddIndex(Tree *aTree, int (*compare)(void *, void *, int))
 {
-    if (aTree == NULL || aTree->indexes < 0 ||
-        aTree->indexes >= (int)(sizeof(aTree->index) / sizeof(aTree->index[0])))
-        return;
     aTree->index[aTree->indexes].compare = compare;
     aTree->indexes++;
 }

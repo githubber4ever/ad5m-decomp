@@ -20,7 +20,7 @@ public:
 private:
     _M m0_;
 };
-// ADDRESS: FIRMWAREEXE 0x002d7bc4
+// 0x002d7bc4
 TransferProgress::~TransferProgress() {}
 
 class ObjectMetaData {
@@ -31,7 +31,7 @@ private:
     uint8_t p0_[20];
     _M m1_;
 };
-// ADDRESS: FIRMWAREEXE 0x002d7dd0
+// 0x002d7dd0
 ObjectMetaData::~ObjectMetaData() {}
 
 class GeneratePresignedUrlRequest {
@@ -45,7 +45,7 @@ private:
     uint8_t p1_[44];
     _M m3_;
 };
-// ADDRESS: FIRMWAREEXE 0x002ea2f8
+// 0x002ea2f8
 GeneratePresignedUrlRequest::~GeneratePresignedUrlRequest() {}
 
 class Owner {
@@ -55,7 +55,7 @@ private:
     _M m0_;
     _M m1_;
 };
-// ADDRESS: FIRMWAREEXE 0x002eb338
+// 0x002eb338
 Owner::~Owner() {}
 
 class CORSRule {
@@ -70,7 +70,7 @@ private:
     uint8_t p2_[4];
     _M m3_;
 };
-// ADDRESS: FIRMWAREEXE 0x002ecfe8
+// 0x002ecfe8
 CORSRule::~CORSRule() {}
 
 class Tag {
@@ -80,7 +80,7 @@ private:
     _M m0_;
     _M m1_;
 };
-// ADDRESS: FIRMWAREEXE 0x002ed9ec
+// 0x002ed9ec
 Tag::~Tag() {}
 
 class ObjectSummary {
@@ -95,7 +95,7 @@ private:
     _M m4_;
     _M m5_;
 };
-// ADDRESS: FIRMWAREEXE 0x002ee6d0
+// 0x002ee6d0
 ObjectSummary::~ObjectSummary() {}
 
 class TransferState {
@@ -105,7 +105,7 @@ private:
     uint8_t p0_[56];
     _M m0_;
 };
-// ADDRESS: FIRMWAREEXE 0x002f67b4
+// 0x002f67b4
 TransferState::~TransferState() {}
 
 class Url {
@@ -121,7 +121,7 @@ private:
     _M m5_;
     _M m6_;
 };
-// ADDRESS: FIRMWAREEXE 0x002f8c64
+// 0x002f8c64
 Url::~Url() {}
 
 class DownloadRecord {
@@ -138,7 +138,7 @@ private:
     uint8_t p1_[8];
     _M m6_;
 };
-// ADDRESS: FIRMWAREEXE 0x003164bc
+// 0x003164bc
 DownloadRecord::~DownloadRecord() {}
 
 class MultiCopyRecord {
@@ -155,7 +155,7 @@ private:
     uint8_t p0_[20];
     _M m7_;
 };
-// ADDRESS: FIRMWAREEXE 0x0031666c
+// 0x0031666c
 MultiCopyRecord::~MultiCopyRecord() {}
 
 class Error {
@@ -167,7 +167,7 @@ private:
     _M m1_;
     _M m2_;
 };
-// ADDRESS: FIRMWAREEXE 0x00316980
+// 0x00316980
 Error::~Error() {}
 
 class UploadRecord {
@@ -183,7 +183,7 @@ private:
     uint8_t p0_[16];
     _M m6_;
 };
-// ADDRESS: FIRMWAREEXE 0x00316d44
+// 0x00316d44
 UploadRecord::~UploadRecord() {}
 
 class Tagging {
@@ -192,7 +192,7 @@ public:
 private:
     _M m0_;
 };
-// ADDRESS: FIRMWAREEXE 0x003183f0
+// 0x003183f0
 Tagging::~Tagging() {}
 
 class LifeCycleExpiration {
@@ -202,7 +202,7 @@ private:
     uint8_t p0_[4];
     _M m0_;
 };
-// ADDRESS: FIRMWAREEXE 0x0031bb2c
+// 0x0031bb2c
 LifeCycleExpiration::~LifeCycleExpiration() {}
 
 class LifeCycleTransition {
@@ -211,7 +211,7 @@ public:
 private:
     _M m0_;
 };
-// ADDRESS: FIRMWAREEXE 0x0031c958
+// 0x0031c958
 LifeCycleTransition::~LifeCycleTransition() {}
 
 class LifecycleRule {
@@ -233,7 +233,7 @@ private:
     uint8_t p5_[4];
     _M m7_;
 };
-// ADDRESS: FIRMWAREEXE 0x0031c9f4
+// 0x0031c9f4
 LifecycleRule::~LifecycleRule() {}
 
 class ObjectVersionSummary {
@@ -249,7 +249,7 @@ private:
     uint8_t p0_[12];
     _M m6_;
 };
-// ADDRESS: FIRMWAREEXE 0x0031e3f0
+// 0x0031e3f0
 ObjectVersionSummary::~ObjectVersionSummary() {}
 
 class DeleteMarkerSummary {
@@ -262,7 +262,7 @@ private:
     uint8_t p0_[4];
     _M m3_;
 };
-// ADDRESS: FIRMWAREEXE 0x0031e4a0
+// 0x0031e4a0
 DeleteMarkerSummary::~DeleteMarkerSummary() {}
 
 class DeletedObject {
@@ -273,7 +273,7 @@ private:
     _M m1_;
     _M m2_;
 };
-// ADDRESS: FIRMWAREEXE 0x0031e530
+// 0x0031e530
 DeletedObject::~DeletedObject() {}
 
 class MultipartUpload {
@@ -284,7 +284,7 @@ private:
     _M m1_;
     _M m2_;
 };
-// ADDRESS: FIRMWAREEXE 0x0031e5b8
+// 0x0031e5b8
 MultipartUpload::~MultipartUpload() {}
 
 class LiveRecord {
@@ -295,7 +295,7 @@ private:
     _M m1_;
     _M m2_;
 };
-// ADDRESS: FIRMWAREEXE 0x0031e6c0
+// 0x0031e6c0
 LiveRecord::~LiveRecord() {}
 
 class Runnable {
@@ -304,7 +304,7 @@ public:
 private:
     _M m0_;
 };
-// ADDRESS: FIRMWAREEXE 0x00353df8
+// 0x00353df8
 Runnable::~Runnable() {}
 
 class SignUtils {
@@ -314,7 +314,7 @@ private:
     _M m0_;
     _M m1_;
 };
-// ADDRESS: FIRMWAREEXE 0x00355690
+// 0x00355690
 SignUtils::~SignUtils() {}
 
 class Bucket {
@@ -329,7 +329,7 @@ private:
     uint8_t p0_[4];
     _M m5_;
 };
-// ADDRESS: FIRMWAREEXE 0x0035f120
+// 0x0035f120
 Bucket::~Bucket() {}
 
 } // namespace OSS

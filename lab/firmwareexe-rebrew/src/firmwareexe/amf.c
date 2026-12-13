@@ -47,7 +47,6 @@ typedef struct AMFObjectProperty {
 } AMFObjectProperty;
 
 // ADDRESS: FIRMWAREEXE 0x002488a8
-// SYMBOL: AMF_DecodeInt16
 unsigned short AMF_DecodeInt16(const char *data)
 {
     unsigned char *c = (unsigned char *)data;
@@ -57,7 +56,6 @@ unsigned short AMF_DecodeInt16(const char *data)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002488b4
-// SYMBOL: AMF_DecodeInt24
 unsigned int AMF_DecodeInt24(const char *data)
 {
     unsigned char *c = (unsigned char *)data;
@@ -67,7 +65,6 @@ unsigned int AMF_DecodeInt24(const char *data)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002488c4
-// SYMBOL: AMF_DecodeInt32
 unsigned int AMF_DecodeInt32(const char *data)
 {
     unsigned char *c = (unsigned char *)data;
@@ -77,7 +74,6 @@ unsigned int AMF_DecodeInt32(const char *data)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002488dc
-// SYMBOL: AMF_DecodeString
 void AMF_DecodeString(const char *data, AVal *bv)
 {
     bv->av_len = AMF_DecodeInt16(data);
@@ -85,7 +81,6 @@ void AMF_DecodeString(const char *data, AVal *bv)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002488f0
-// SYMBOL: AMF_DecodeLongString
 void AMF_DecodeLongString(const char *data, AVal *bv)
 {
     bv->av_len = AMF_DecodeInt32(data);
@@ -93,7 +88,6 @@ void AMF_DecodeLongString(const char *data, AVal *bv)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248918
-// SYMBOL: AMF_DecodeNumber
 double AMF_DecodeNumber(const char *data)
 {
     double dVal;
@@ -112,14 +106,12 @@ double AMF_DecodeNumber(const char *data)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248958
-// SYMBOL: AMF_DecodeBoolean
 int AMF_DecodeBoolean(const char *data)
 {
     return *data != 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248964
-// SYMBOL: AMF_EncodeInt16
 char *AMF_EncodeInt16(char *output, char *outend, short nVal)
 {
     if (output + 2 > outend)
@@ -131,7 +123,6 @@ char *AMF_EncodeInt16(char *output, char *outend, short nVal)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248978
-// SYMBOL: AMF_EncodeInt24
 char *AMF_EncodeInt24(char *output, char *outend, int nVal)
 {
     if (output + 3 > outend)
@@ -144,7 +135,6 @@ char *AMF_EncodeInt24(char *output, char *outend, int nVal)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248994
-// SYMBOL: AMF_EncodeInt32
 char *AMF_EncodeInt32(char *output, char *outend, int nVal)
 {
     if (output + 4 > outend)
@@ -158,7 +148,6 @@ char *AMF_EncodeInt32(char *output, char *outend, int nVal)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248a2c
-// SYMBOL: AMF_EncodeNumber
 char *AMF_EncodeNumber(char *output, char *outend, double dVal)
 {
     if (output + 1 + 8 > outend)
@@ -184,7 +173,6 @@ char *AMF_EncodeNumber(char *output, char *outend, double dVal)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248a7c
-// SYMBOL: AMF_EncodeBoolean
 char *AMF_EncodeBoolean(char *output, char *outend, int bVal)
 {
     if (output + 2 > outend)
@@ -196,35 +184,30 @@ char *AMF_EncodeBoolean(char *output, char *outend, int bVal)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248bbc
-// SYMBOL: AMFProp_GetName
 void AMFProp_GetName(AMFObjectProperty *prop, AVal *name)
 {
     *name = prop->p_name;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248bc8
-// SYMBOL: AMFProp_SetName
 void AMFProp_SetName(AMFObjectProperty *prop, AVal *name)
 {
     prop->p_name = *name;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248bd4
-// SYMBOL: AMFProp_GetType
 AMFDataType AMFProp_GetType(AMFObjectProperty *prop)
 {
     return prop->p_type;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248bd8
-// SYMBOL: AMFProp_GetNumber
 double AMFProp_GetNumber(AMFObjectProperty *prop)
 {
     return prop->p_vu.p_number;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248bf8
-// SYMBOL: AMFProp_GetString
 void AMFProp_GetString(AMFObjectProperty *prop, AVal *str)
 {
     if (prop->p_type == AMF_STRING) {
@@ -236,7 +219,6 @@ void AMFProp_GetString(AMFObjectProperty *prop, AVal *str)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248c14
-// SYMBOL: AMFProp_GetObject
 void AMFProp_GetObject(AMFObjectProperty *prop, AMFObject *obj)
 {
     if (prop->p_type == AMF_OBJECT) {
@@ -248,14 +230,12 @@ void AMFProp_GetObject(AMFObjectProperty *prop, AMFObject *obj)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248c30
-// SYMBOL: AMFProp_IsValid
 int AMFProp_IsValid(AMFObjectProperty *prop)
 {
     return prop->p_type != AMF_INVALID;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248c3c
-// SYMBOL: AMF3ReadInteger
 int AMF3ReadInteger(const char *data, int32_t *valp)
 {
     int i = 0;
@@ -286,7 +266,6 @@ int AMF3ReadInteger(const char *data, int32_t *valp)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248fdc
-// SYMBOL: AMF_CountProp
 int AMF_CountProp(AMFObject *obj)
 {
     return obj->o_num;

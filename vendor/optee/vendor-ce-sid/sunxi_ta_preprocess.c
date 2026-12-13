@@ -92,15 +92,9 @@ static TEE_Result decrypt_ta(void **cipher_ctx, const uint8_t *key,
 					   src + SUNXI_TA_HDR_SIZE, *ta_len,
 					   dst);
 		if (res == TEE_SUCCESS) {
-			uint8_t pad = *ta_len ? dst[*ta_len - 1] : 0;
-
-			if (pad == 0 || pad > *ta_len) {
-				res = TEE_ERROR_BAD_PARAMETERS;
-			} else {
-				*ta_len -= pad;
-				crypto_cipher_final(*cipher_ctx,
+			*ta_len -= dst[*ta_len - 1];
+			crypto_cipher_final(*cipher_ctx,
 					    TEE_ALG_AES_ECB_NOPAD);
-			}
 		}
 	}
 	crypto_cipher_free_ctx(*cipher_ctx, TEE_ALG_AES_ECB_NOPAD);
@@ -110,7 +104,7 @@ static TEE_Result decrypt_ta(void **cipher_ctx, const uint8_t *key,
 TEE_Result sunxi_ta_preprocess(void **ta_buf, size_t *ta_len,
 			       struct mobj **mobj_ptr)
 {
-	struct sunxi_ta_hdr *hdr;
+	struct sunxi_ta_hdr *hdr = *ta_buf;
 	struct mobj *mobj = NULL;
 	uint8_t *dst = NULL;
 	TEE_Result res;
@@ -120,11 +114,6 @@ TEE_Result sunxi_ta_preprocess(void **ta_buf, size_t *ta_len,
 	uint8_t *src;
 	uint8_t key_type;
 
-	if (!ta_buf || !*ta_buf || !ta_len || *ta_len < SUNXI_TA_HDR_SIZE) {
-		res = TEE_ERROR_BAD_PARAMETERS;
-		goto exit;
-	}
-	hdr = *ta_buf;
 	if (hdr->magic != SUNXI_TA_MAGIC ||
 	    hdr->payload_len != *ta_len - SUNXI_TA_HDR_SIZE) {
 		trace_printf(__func__, 138, TRACE_DEBUG, true,
@@ -134,16 +123,7 @@ TEE_Result sunxi_ta_preprocess(void **ta_buf, size_t *ta_len,
 	}
 
 	mobj = mobj_mm_alloc(mobj_sec_ddr, *ta_len, &tee_mm_sec_ddr);
-	if (!mobj) {
-		res = TEE_ERROR_OUT_OF_MEMORY;
-		goto exit;
-	}
 	dst = mobj_get_va(mobj, 0);
-	if (!dst) {
-		res = TEE_ERROR_OUT_OF_MEMORY;
-		mobj_free(mobj);
-		goto exit;
-	}
 
 	*ta_len -= SUNXI_TA_HDR_SIZE;
 	src = *ta_buf;

@@ -51,21 +51,20 @@ public:
     void notifyListener(const char *data, int len);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00272538
-// ADDRESS: FIRMWAREEXE 0x00272574
+// 0x00272538 (D1) and 0x00272574 (D0)
 CommServer::~CommServer()
 {
     delete m_mutex;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002725ac
+// 0x002725ac
 void CommServer::setMode(CommMode mode)
 {
     MutexLocker locker(m_mutex);
     m_mode = mode;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00272880
+// 0x00272880
 void CommServer::notifyListener(const char *data, int len)
 {
     if (m_listener != 0) {
@@ -89,8 +88,7 @@ public:
     virtual ~NetworkServer();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00279028
-// ADDRESS: FIRMWAREEXE 0x00279074
+// 0x00279028 (D1) and 0x00279074 (D0)
 NetworkServer::~NetworkServer()
 {
     stop();
@@ -101,7 +99,7 @@ public:
     static bool exists(const std::string &path);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00274078
+// 0x00274078
 bool FileManager::exists(const std::string &path)
 {
     if (access(path.c_str(), F_OK) != 0) {
@@ -118,7 +116,7 @@ public:
     static int createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsigned int stackSize);
 };
 
-// ADDRESS: FIRMWAREEXE 0x0027b00c
+// 0x0027b00c
 std::string Utils::toUpper(const std::string &str)
 {
     std::string ret(str);
@@ -126,7 +124,7 @@ std::string Utils::toUpper(const std::string &str)
     return ret;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0027b05c
+// 0x0027b05c
 std::string Utils::toLower(const std::string &str)
 {
     std::string ret(str);
@@ -134,7 +132,7 @@ std::string Utils::toLower(const std::string &str)
     return ret;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0027ba64
+// 0x0027ba64
 int Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsigned int stackSize)
 {
     pthread_attr_t attr;
@@ -187,29 +185,15 @@ public:
 // ADDRESS: FIRMWAREEXE 0x002caa80
 size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
-    if (!ptr || !userdata) {
-        return 0;
-    }
-    size_t total;
-    if (__builtin_mul_overflow(size, nmemb, &total)) {
-        return 0;
-    }
+    size_t total = size * nmemb;
     WriteBuffer *buf = (WriteBuffer *)userdata;
     if (buf->data == 0) {
-        if (total == static_cast<size_t>(-1)) {
-            return 0;
-        }
         buf->data = (char *)malloc(total + 1);
         if (buf->data == 0) {
             return 0;
         }
     } else {
-        size_t needed;
-        if (__builtin_add_overflow(buf->len, total, &needed) ||
-            __builtin_add_overflow(needed, static_cast<size_t>(1), &needed)) {
-            return 0;
-        }
-        char *p = (char *)realloc(buf->data, needed);
+        char *p = (char *)realloc(buf->data, buf->len + total + 1);
         if (p == 0) {
             return 0;
         }
@@ -250,7 +234,7 @@ public:
     int checkUpdate(PackageUpdateInfo &info, const CheckParam &param);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cb94c
+// 0x002cb94c
 int UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, const CheckParam &param)
 {
     m_checkParam = param;
@@ -263,7 +247,7 @@ int UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, const CheckParam &par
     return checkUpdateForNewServer(info);
 }
 
-// ADDRESS: FIRMWAREEXE 0x002cde2c
+// 0x002cde2c
 void *checkThreadFunc(void *arg)
 {
     UpdateServerImpl *impl = (UpdateServerImpl *)arg;
@@ -284,32 +268,18 @@ public:
     static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002d2648
+// 0x002d2648
 size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
-    if (!ptr || !userdata) {
-        return 0;
-    }
-    size_t total;
-    if (__builtin_mul_overflow(size, nmemb, &total)) {
-        return 0;
-    }
+    size_t total = size * nmemb;
     WriteBuffer *buf = (WriteBuffer *)userdata;
     if (buf->data == 0) {
-        if (total == static_cast<size_t>(-1)) {
-            return 0;
-        }
         buf->data = (char *)malloc(total + 1);
         if (buf->data == 0) {
             return 0;
         }
     } else {
-        size_t needed;
-        if (__builtin_add_overflow(buf->len, total, &needed) ||
-            __builtin_add_overflow(needed, static_cast<size_t>(1), &needed)) {
-            return 0;
-        }
-        char *p = (char *)realloc(buf->data, needed);
+        char *p = (char *)realloc(buf->data, buf->len + total + 1);
         if (p == 0) {
             return 0;
         }

@@ -30,6 +30,7 @@ Review and enforce:
 
 Instructions:
 - Fix order: broken tests/gates > forbidden format-3 comments or hardcoded paths > stale SVG diagrams (`make diagrams`) > minor formatting/hygiene cleanups.
+- **NEVER edit C/C++/asm source files under `lab/mcu-rebrew/src/`, `lab/firmwareexe-rebrew/src/`, `lab/optee-rebrew/src/`, `lab/dsp-rebrew/src/`, or `vendor/optee/` unless the target's cross-toolchain, reference binary, and `rebrew` CLI are installed and you immediately verify 0 regressions via `make test-mcu` / `make test-firmwareexe`.** These files are byte-pinned to exact compiler codegen (e.g., `lab/mcu-rebrew/` is 100.00% 1:1 SHA-256 byte-identical); blind "cleanups" or host-gcc warning fixes will break byte matches. If toolchains are unavailable, skip C/C++ source edits and report them as skipped.
 - Never weaken verification thresholds, never hand-edit `rebrew-functions.toml`, and never skip or fake a failing gate.
 
 Output format:

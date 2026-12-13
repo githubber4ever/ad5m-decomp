@@ -127,7 +127,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000ecba8
-// SYMBOL: _ZN6Config17getPlatformAppUrlEv
 std::string Config::getPlatformAppUrl() {
     m_mutex.lock();
     std::string r = *(std::string *)(raw + 0x268);
@@ -136,7 +135,6 @@ std::string Config::getPlatformAppUrl() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ecbec
-// SYMBOL: _ZN6Config21getPlatformHealthxUrlEv
 std::string Config::getPlatformHealthxUrl() {
     m_mutex.lock();
     std::string r = *(std::string *)(raw + 0x26c);
@@ -145,7 +143,6 @@ std::string Config::getPlatformHealthxUrl() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed2ec
-// SYMBOL: _ZN6Config22initLeftExtruderOffsetEv
 void Config::initLeftExtruderOffset() {
     Json::Value &root = *(Json::Value *)raw;
     if (root.isMember("leftExtruderOffset")) {
@@ -161,7 +158,6 @@ void Config::initLeftExtruderOffset() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f1700
-// SYMBOL: _ZN6Config16initCameraConfigEv
 void Config::initCameraConfig() {
     Json::Value &root = *(Json::Value *)raw;
     if (root.isMember("camera")) {
@@ -177,7 +173,6 @@ void Config::initCameraConfig() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed0a0
-// SYMBOL: _ZN6Config22getLeftExtruderXOffsetEv
 float Config::getLeftExtruderXOffset() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x1a0);
@@ -194,7 +189,6 @@ float Config::getLeftExtruderXOffset() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed194
-// SYMBOL: _ZN6Config22getLeftExtruderYOffsetEv
 float Config::getLeftExtruderYOffset() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x1a0);
@@ -211,7 +205,6 @@ float Config::getLeftExtruderYOffset() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed288
-// SYMBOL: _ZN6Config22getLeftExtruderZOffsetEv
 float Config::getLeftExtruderZOffset() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x1a0);
@@ -228,7 +221,6 @@ float Config::getLeftExtruderZOffset() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed3d8
-// SYMBOL: _ZN6Config15getzProbeOffsetEv
 float Config::getzProbeOffset() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x1a0);
@@ -245,7 +237,6 @@ float Config::getzProbeOffset() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed4c0
-// SYMBOL: _ZN6Config11getLogLevelEv
 int Config::getLogLevel() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x20);
@@ -262,7 +253,6 @@ int Config::getLogLevel() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed940
-// SYMBOL: _ZN6Config16getExtruderLightEv
 int Config::getExtruderLight() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -279,7 +269,6 @@ int Config::getExtruderLight() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000eda2c
-// SYMBOL: _ZN6Config15getKeepTempTimeEv
 int Config::getKeepTempTime() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -296,7 +285,6 @@ int Config::getKeepTempTime() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000edb14
-// SYMBOL: _ZN6Config11getFanSpeedEv
 int Config::getFanSpeed() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -313,7 +301,6 @@ int Config::getFanSpeed() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000edbfc
-// SYMBOL: _ZN6Config12getFanStatusEv
 bool Config::getFanStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -330,7 +317,6 @@ bool Config::getFanStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000edcec
-// SYMBOL: _ZN6Config14getGuideStatusEv
 bool Config::getGuideStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -347,7 +333,6 @@ bool Config::getGuideStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000eddd8
-// SYMBOL: _ZN6Config13getFirstBuildEv
 bool Config::getFirstBuild() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -364,7 +349,6 @@ bool Config::getFirstBuild() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000edec8
-// SYMBOL: _ZN6Config16getRecoverStatusEv
 bool Config::getRecoverStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -381,7 +365,6 @@ bool Config::getRecoverStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000edfb8
-// SYMBOL: _ZN6Config12getAirStatusEv
 bool Config::getAirStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -398,7 +381,6 @@ bool Config::getAirStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee0a4
-// SYMBOL: _ZN6Config13getBrightnessEv
 int Config::getBrightness() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -415,7 +397,6 @@ int Config::getBrightness() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee424
-// SYMBOL: _ZN6Config21getLeftFilamentDetectEv
 bool Config::getLeftFilamentDetect() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -432,7 +413,6 @@ bool Config::getLeftFilamentDetect() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee510
-// SYMBOL: _ZN6Config15getBuzzerStatusEv
 bool Config::getBuzzerStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -449,7 +429,6 @@ bool Config::getBuzzerStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee5fc
-// SYMBOL: _ZN6Config12getLedStatusEv
 bool Config::getLedStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -466,7 +445,6 @@ bool Config::getLedStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee7dc
-// SYMBOL: _ZN6Config21getFilamentCumulativeEv
 float Config::getFilamentCumulative() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -483,7 +461,6 @@ float Config::getFilamentCumulative() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee8c4
-// SYMBOL: _ZN6Config27getNozzleTempDifferentValueEv
 int Config::getNozzleTempDifferentValue() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -500,7 +477,6 @@ int Config::getNozzleTempDifferentValue() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee9a8
-// SYMBOL: _ZN6Config19getPrinterTotalTimeEv
 int Config::getPrinterTotalTime() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -517,7 +493,6 @@ int Config::getPrinterTotalTime() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef094
-// SYMBOL: _ZN6Config18getWebConsoleFirstEv
 bool Config::getWebConsoleFirst() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x1c8);
@@ -534,7 +509,6 @@ bool Config::getWebConsoleFirst() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef270
-// SYMBOL: _ZN6Config22getRightFilamentDetectEv
 bool Config::getRightFilamentDetect() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -551,7 +525,6 @@ bool Config::getRightFilamentDetect() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef4b8
-// SYMBOL: _ZN6Config14getPowerStatusEv
 bool Config::getPowerStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -568,7 +541,6 @@ bool Config::getPowerStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef5a8
-// SYMBOL: _ZN6Config17getPowerDelayTimeEv
 int Config::getPowerDelayTime() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -585,7 +557,6 @@ int Config::getPowerDelayTime() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef694
-// SYMBOL: _ZN6Config24getAutoCalibratonAppDataEv
 bool Config::getAutoCalibratonAppData() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -602,7 +573,6 @@ bool Config::getAutoCalibratonAppData() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef784
-// SYMBOL: _ZN6Config27getAutoCalibratonEveryPrintEv
 bool Config::getAutoCalibratonEveryPrint() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -619,7 +589,6 @@ bool Config::getAutoCalibratonEveryPrint() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef870
-// SYMBOL: _ZN6Config22getXYZProtectTotalTimeEv
 int Config::getXYZProtectTotalTime() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -636,7 +605,6 @@ int Config::getXYZProtectTotalTime() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef958
-// SYMBOL: _ZN6Config19getFlashCloudStatusEv
 bool Config::getFlashCloudStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xd8);
@@ -653,7 +621,6 @@ bool Config::getFlashCloudStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000efd00
-// SYMBOL: _ZN6Config19getPolarCloudStatusEv
 bool Config::getPolarCloudStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x100);
@@ -670,7 +637,6 @@ bool Config::getPolarCloudStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f0338
-// SYMBOL: _ZN6Config18getPrinterOsStatusEv
 bool Config::getPrinterOsStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x128);
@@ -687,7 +653,6 @@ bool Config::getPrinterOsStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f07d8
-// SYMBOL: _ZN6Config20getWifiHotspotStatusEv
 bool Config::getWifiHotspotStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x178);
@@ -704,7 +669,6 @@ bool Config::getWifiHotspotStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f08c8
-// SYMBOL: _ZN6Config17getEthernetStatusEv
 bool Config::getEthernetStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x178);
@@ -721,7 +685,6 @@ bool Config::getEthernetStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f09b8
-// SYMBOL: _ZN6Config20getWifiStationStatusEv
 bool Config::getWifiStationStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x178);
@@ -738,7 +701,6 @@ bool Config::getWifiStationStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f0aa8
-// SYMBOL: _ZN6Config22getNetworkUdhcpcStatusEv
 bool Config::getNetworkUdhcpcStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x178);
@@ -755,7 +717,6 @@ bool Config::getNetworkUdhcpcStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f0b94
-// SYMBOL: _ZN6Config16getLanModeStatusEv
 bool Config::getLanModeStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x178);
@@ -772,7 +733,6 @@ bool Config::getLanModeStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f0c84
-// SYMBOL: _ZN6Config22getNetworkManualStatusEv
 bool Config::getNetworkManualStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x178);
@@ -789,7 +749,6 @@ bool Config::getNetworkManualStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f14bc
-// SYMBOL: _ZN6Config14getCameraDelayEv
 float Config::getCameraDelay() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x148);
@@ -806,7 +765,6 @@ float Config::getCameraDelay() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f15ac
-// SYMBOL: _ZN6Config15getCameraStatusEv
 bool Config::getCameraStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x148);
@@ -823,7 +781,6 @@ bool Config::getCameraStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f1698
-// SYMBOL: _ZN6Config20getCameraVideoStatusEv
 bool Config::getCameraVideoStatus() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0x148);
@@ -840,7 +797,6 @@ bool Config::getCameraVideoStatus() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f17e8
-// SYMBOL: _ZN6Config17getInternalFilterEv
 bool Config::getInternalFilter() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -857,7 +813,6 @@ bool Config::getInternalFilter() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f18d8
-// SYMBOL: _ZN6Config17getExternalFilterEv
 bool Config::getExternalFilter() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -874,7 +829,6 @@ bool Config::getExternalFilter() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f19d0
-// SYMBOL: _ZN6Config19getLevelPrintPointZEv
 float Config::getLevelPrintPointZ() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -891,7 +845,6 @@ float Config::getLevelPrintPointZ() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f1abc
-// SYMBOL: _ZN6Config14getCheckZFristEv
 bool Config::getCheckZFrist() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -908,7 +861,6 @@ bool Config::getCheckZFrist() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f1ba8
-// SYMBOL: _ZN6Config16getCheckAppFristEv
 bool Config::getCheckAppFrist() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
@@ -925,7 +877,6 @@ bool Config::getCheckAppFrist() {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f20a8
-// SYMBOL: _ZN6Config13getLcdProtectEv
 bool Config::getLcdProtect() {
     m_mutex.lock();
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);

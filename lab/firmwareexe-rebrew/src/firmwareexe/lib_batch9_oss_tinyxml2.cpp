@@ -46,7 +46,7 @@ struct LongFitsIntoSizeTMinusOne {
     }
 };
 
-// ADDRESS: FIRMWAREEXE 0x0034f1dc
+// 0x0034f1dc
 template struct LongFitsIntoSizeTMinusOne<true>;
 
 class XMLUtil {
@@ -63,36 +63,32 @@ public:
     static bool ToDouble(const char* str, double* value);
 };
 
-// ADDRESS: FIRMWAREEXE 0x0034a79c
+// 0x0034a79c
 void XMLUtil::ToStr(int v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%d", v);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034a7c0
+// 0x0034a7c0
 void XMLUtil::ToStr(unsigned v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%u", v);
 }
 
-void XMLUtil::ToStr(bool v, char* buffer, int bufferSize) {
-    snprintf(buffer, bufferSize, "%d", v ? 1 : 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034a824
+// 0x0034a824
 void XMLUtil::ToStr(float v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%.8g", v);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034a858
+// 0x0034a858
 void XMLUtil::ToStr(double v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%.17g", v);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034a888
+// 0x0034a888
 void XMLUtil::ToStr(int64_t v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%lld", static_cast<long long>(v));
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034a8b8
+// 0x0034a8b8
 bool XMLUtil::ToInt(const char* str, int* value) {
     if (sscanf(str, "%d", value) == 1) {
         return true;
@@ -100,7 +96,7 @@ bool XMLUtil::ToInt(const char* str, int* value) {
     return false;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034a8f4
+// 0x0034a8f4
 bool XMLUtil::ToUnsigned(const char* str, unsigned* value) {
     if (sscanf(str, "%u", value) == 1) {
         return true;
@@ -108,7 +104,7 @@ bool XMLUtil::ToUnsigned(const char* str, unsigned* value) {
     return false;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034a9b8
+// 0x0034a9b8
 bool XMLUtil::ToFloat(const char* str, float* value) {
     if (sscanf(str, "%f", value) == 1) {
         return true;
@@ -116,7 +112,7 @@ bool XMLUtil::ToFloat(const char* str, float* value) {
     return false;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034a9f4
+// 0x0034a9f4
 bool XMLUtil::ToDouble(const char* str, double* value) {
     if (sscanf(str, "%lf", value) == 1) {
         return true;
@@ -134,12 +130,10 @@ private:
     char* _end;
 };
 
-// ADDRESS: FIRMWAREEXE 0x00349ff0
+// 0x00349ff0
 void StrPair::Reset() {
     if (_flags & NEEDS_DELETE) {
         delete[] _start;
-        _start = 0;
-        _end = 0;
     }
     _flags = 0;
     _start = 0;
@@ -161,10 +155,10 @@ public:
     virtual ~XMLComment();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0034b6a8
+// 0x0034b6a8
 XMLComment::XMLComment(XMLDocument* doc) : XMLNode(doc) {}
 
-// ADDRESS: FIRMWAREEXE 0x0034b6d4
+// 0x0034b6d4
 XMLComment::~XMLComment() {}
 
 class __attribute__((visibility("hidden"))) XMLDeclaration : public XMLNode {
@@ -173,10 +167,10 @@ public:
     virtual ~XMLDeclaration();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0034b820
+// 0x0034b820
 XMLDeclaration::XMLDeclaration(XMLDocument* doc) : XMLNode(doc) {}
 
-// ADDRESS: FIRMWAREEXE 0x0034b84c
+// 0x0034b84c
 XMLDeclaration::~XMLDeclaration() {}
 
 class __attribute__((visibility("hidden"))) XMLUnknown : public XMLNode {
@@ -185,41 +179,39 @@ public:
     virtual ~XMLUnknown();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0034b998
+// 0x0034b998
 XMLUnknown::XMLUnknown(XMLDocument* doc) : XMLNode(doc) {}
 
-// ADDRESS: FIRMWAREEXE 0x0034b9c4
+// 0x0034b9c4
 XMLUnknown::~XMLUnknown() {}
 
 class __attribute__((visibility("hidden"))) XMLText : public XMLNode {
 public:
     explicit XMLText(XMLDocument* doc);
     virtual ~XMLText();
+private:
+    public:
     bool CData() const;
 private:
     bool _isCData;
 };
 
-// ADDRESS: FIRMWAREEXE 0x0034e570
+// 0x0034e570
 XMLText::XMLText(XMLDocument* doc) : XMLNode(doc), _isCData(false) {}
 
-// ADDRESS: FIRMWAREEXE 0x0034e5a4
+// 0x0034e5a4
 XMLText::~XMLText() {}
 
-bool XMLText::CData() const {
-    return _isCData;
-}
-
-class XMLVisitor {
+class __attribute__((visibility("hidden"))) XMLVisitor {
 public:
     XMLVisitor();
     virtual ~XMLVisitor();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0034eadc
+// 0x0034eadc
 XMLVisitor::XMLVisitor() {}
 
-// ADDRESS: FIRMWAREEXE 0x0034e130
+// 0x0034e130
 XMLVisitor::~XMLVisitor() {}
 
 class XMLPrinter : public XMLVisitor {
@@ -241,30 +233,30 @@ private:
     uint8_t pad_[64];
 };
 
-// ADDRESS: FIRMWAREEXE 0x0034eab8
+// 0x0034eab8
 void XMLPrinter::Write(const char* data) {
     Write(data, strlen(data));
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034dfa0
+// 0x0034dfa0
 bool XMLPrinter::Visit(const XMLComment& comment) {
     PushComment(comment.Value());
     return true;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034dfc8
+// 0x0034dfc8
 bool XMLPrinter::Visit(const XMLDeclaration& declaration) {
     PushDeclaration(declaration.Value());
     return true;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034dff0
+// 0x0034dff0
 bool XMLPrinter::Visit(const XMLUnknown& unknown) {
     PushUnknown(unknown.Value());
     return true;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0034df70
+// 0x0034df70
 bool XMLPrinter::Visit(const XMLText& text) {
     PushText(text.Value(), text.CData());
     return true;

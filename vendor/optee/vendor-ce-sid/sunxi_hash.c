@@ -1,6 +1,4 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
-#include <stdbool.h>
-#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -40,30 +38,13 @@ void sunxi_dump(const void *inbuf, int len)
 		trace_printf(NULL, 0, TRACE_ERROR, true, "%s\n", line);
 }
 
-static bool sunxi_hash_name_matches(const char *name,
-				    const struct sunxi_hash_entry *entry)
-{
-	size_t len;
-	size_t entry_len = 0;
-
-	if (!name)
-		return false;
-	len = strlen(name);
-
-	if (len >= sizeof(entry->name))
-		return false;
-	while (entry_len < sizeof(entry->name) && entry->name[entry_len])
-		entry_len++;
-	return len == entry_len &&
-	       memcmp(name, entry->name, len) == 0;
-}
-
 TEE_Result sunxi_hash_check(const char *name, const uint8_t *hash)
 {
 	int i;
 
 	for (i = 0; i < sunxi_hash_count; i++) {
-		if (sunxi_hash_name_matches(name, &sunxi_hash_list[i])) {
+		if (strlen(name) == strlen(sunxi_hash_list[i].name) &&
+		    memcmp(name, sunxi_hash_list[i].name, strlen(name)) == 0) {
 			if (memcmp(hash, sunxi_hash_list[i].hash, 32) != 0) {
 				trace_printf(__func__, 83, TRACE_ERROR, true,
 					     "check %s hash failed\n", name);
@@ -87,7 +68,8 @@ TEE_Result sunxi_hash_get(const char *name, uint8_t *hash_out)
 	int i;
 
 	for (i = 0; i < sunxi_hash_count; i++) {
-		if (sunxi_hash_name_matches(name, &sunxi_hash_list[i])) {
+		if (strlen(name) == strlen(sunxi_hash_list[i].name) &&
+		    memcmp(name, sunxi_hash_list[i].name, strlen(name)) == 0) {
 			memcpy(hash_out, sunxi_hash_list[i].hash, 32);
 			return TEE_SUCCESS;
 		}

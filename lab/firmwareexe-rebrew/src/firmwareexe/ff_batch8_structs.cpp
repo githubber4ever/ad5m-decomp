@@ -20,12 +20,10 @@ struct PrinterInfo {
     PrinterInfo &operator=(const PrinterInfo &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002ca00c
-// SYMBOL: _ZN11PrinterInfoC1Ev
+// 0x002ca00c
 PrinterInfo::PrinterInfo() = default;
 
-// ADDRESS: FIRMWAREEXE 0x002ca2b8
-// SYMBOL: _ZN11PrinterInfoaSERKS_
+// 0x002ca2b8
 PrinterInfo &PrinterInfo::operator=(const PrinterInfo &other) = default;
 
 struct StatusDetail {
@@ -52,16 +50,13 @@ struct PrinterStatus {
     PrinterStatus &operator=(const PrinterStatus &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002ca200
-// SYMBOL: _ZN13PrinterStatusC1Ev
+// 0x002ca200
 PrinterStatus::PrinterStatus() = default;
 
-// ADDRESS: FIRMWAREEXE 0x002ca6b8
-// SYMBOL: _ZN13PrinterStatusC1ERKS_
+// 0x002ca6b8
 PrinterStatus::PrinterStatus(const PrinterStatus &other) = default;
 
-// ADDRESS: FIRMWAREEXE 0x002ca918
-// SYMBOL: _ZN13PrinterStatusaSERKS_
+// 0x002ca918
 PrinterStatus &PrinterStatus::operator=(const PrinterStatus &other) = default;
 
 struct StatusRspData {
@@ -75,12 +70,10 @@ struct StatusRspData {
     ~StatusRspData();
 };
 
-// ADDRESS: FIRMWAREEXE 0x002ca388
-// SYMBOL: _ZN13StatusRspDataC1Ev
+// 0x002ca388
 StatusRspData::StatusRspData() = default;
 
-// ADDRESS: FIRMWAREEXE 0x002ca3fc
-// SYMBOL: _ZN13StatusRspDataD1Ev
+// 0x002ca3fc
 StatusRspData::~StatusRspData() = default;
 
 struct StatusRsp {
@@ -95,8 +88,7 @@ struct StatusRsp {
     StatusRsp();
 };
 
-// ADDRESS: FIRMWAREEXE 0x002ca440
-// SYMBOL: _ZN9StatusRspC1Ev
+// 0x002ca440
 StatusRsp::StatusRsp() = default;
 
 namespace ffupserver {
@@ -118,12 +110,10 @@ struct CheckParam {
     CheckParam &operator=(const CheckParam &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cf008
-// SYMBOL: _ZN10ffupserver10CheckParamC1Ev
+// 0x002cf008
 CheckParam::CheckParam() = default;
 
-// ADDRESS: FIRMWAREEXE 0x002cf114
-// SYMBOL: _ZN10ffupserver10CheckParamaSERKS0_
+// 0x002cf114
 CheckParam &CheckParam::operator=(const CheckParam &other) = default;
 
 struct PkgDownloadInfo {
@@ -136,12 +126,10 @@ struct PkgDownloadInfo {
     PkgDownloadInfo &operator=(const PkgDownloadInfo &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cf360
-// SYMBOL: _ZN10ffupserver15PkgDownloadInfoC1ERKS0_
+// 0x002cf360
 PkgDownloadInfo::PkgDownloadInfo(const PkgDownloadInfo &other) = default;
 
-// ADDRESS: FIRMWAREEXE 0x002d2098
-// SYMBOL: _ZN10ffupserver15PkgDownloadInfoaSERKS0_
+// 0x002d2098
 PkgDownloadInfo &PkgDownloadInfo::operator=(const PkgDownloadInfo &other) = default;
 
 struct DownloadParam {
@@ -154,12 +142,10 @@ struct DownloadParam {
     DownloadParam &operator=(const DownloadParam &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cf0a4
-// SYMBOL: _ZN10ffupserver13DownloadParamC1Ev
+// 0x002cf0a4
 DownloadParam::DownloadParam() = default;
 
-// ADDRESS: FIRMWAREEXE 0x002cf30c
-// SYMBOL: _ZN10ffupserver13DownloadParamaSERKS0_
+// 0x002cf30c
 DownloadParam &DownloadParam::operator=(const DownloadParam &other) = default;
 
 struct PackageInfo {
@@ -178,20 +164,16 @@ struct PackageInfo {
     PackageInfo &operator=(const PackageInfo &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cf204
-// SYMBOL: _ZN10ffupserver11PackageInfoC1Ev
+// 0x002cf204
 PackageInfo::PackageInfo() = default;
 
-// ADDRESS: FIRMWAREEXE 0x002d0eec
-// SYMBOL: _ZN10ffupserver11PackageInfoC1ERKS0_
+// 0x002d0eec
 PackageInfo::PackageInfo(const PackageInfo &other) = default;
 
-// ADDRESS: FIRMWAREEXE 0x002d2508
-// SYMBOL: _ZN10ffupserver11PackageInfoC1EOS0_
+// 0x002d2508
 PackageInfo::PackageInfo(PackageInfo &&other) = default;
 
-// ADDRESS: FIRMWAREEXE 0x002d1ddc
-// SYMBOL: _ZN10ffupserver11PackageInfoaSERKS0_
+// 0x002d1ddc
 PackageInfo &PackageInfo::operator=(const PackageInfo &other) = default;
 
 struct PackageUpdateInfo {
@@ -204,12 +186,10 @@ struct PackageUpdateInfo {
     PackageUpdateInfo &operator=(const PackageUpdateInfo &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cf27c
-// SYMBOL: _ZN10ffupserver17PackageUpdateInfoC1Ev
+// 0x002cf27c
 PackageUpdateInfo::PackageUpdateInfo() = default;
 
-// ADDRESS: FIRMWAREEXE 0x002cf2bc
-// SYMBOL: _ZN10ffupserver17PackageUpdateInfoaSERKS0_
+// 0x002cf2bc
 PackageUpdateInfo &PackageUpdateInfo::operator=(const PackageUpdateInfo &other) = default;
 
 struct RequestParam {
@@ -224,8 +204,7 @@ struct RequestParam {
     RequestParam();
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cefa8
-// SYMBOL: _ZN10ffupserver12RequestParamC1Ev
+// 0x002cefa8
 RequestParam::RequestParam()
     : f0(0), f4(false), url(), headers(), f24(1), f28(0), f32(0)
 {

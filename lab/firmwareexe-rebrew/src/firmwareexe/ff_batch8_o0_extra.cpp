@@ -35,7 +35,7 @@ public:
     virtual ~CommServer();
 };
 
-// ADDRESS: FIRMWAREEXE 0x002724f0
+// 0x002724f0
 CommServer::CommServer()
     : m_mode(MODE_NONE), m_mutex(new Mutex()), m_listener(0)
 {
@@ -55,7 +55,7 @@ struct AsyncCopyParam {
     ~AsyncCopyParam();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00275590
+// 0x00275590
 AsyncCopyParam::AsyncCopyParam(const AsyncCopyParam &other) = default;
 
 struct AsyncEntryListParam {
@@ -70,7 +70,7 @@ struct AsyncEntryListParam {
     AsyncEntryListParam(const AsyncEntryListParam &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00275644
+// 0x00275644
 AsyncEntryListParam::AsyncEntryListParam(const AsyncEntryListParam &other) = default;
 
 class FileManager {
@@ -80,7 +80,7 @@ public:
                     const std::function<void(int, int)> &progressCb);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002746b8
+// 0x002746b8
 int FileManager::rename(const std::string &oldPath, const std::string &newPath)
 {
     if (::rename(oldPath.c_str(), newPath.c_str()) != 0) {
@@ -92,21 +92,16 @@ int FileManager::rename(const std::string &oldPath, const std::string &newPath)
     return 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0027524c
+// 0x0027524c
 void *asyncCopyThread(void *arg)
 {
-    if (arg == 0) {
-        pthread_exit(0);
-        return 0;
-    }
     AsyncCopyParam param(*((AsyncCopyParam *)arg));
     delete (AsyncCopyParam *)arg;
     int ret = FileManager::copy(param.src, param.dst, param.progressCb);
     if (param.finishCb) {
         param.finishCb(ret);
     }
-    pthread_exit((void *)(intptr_t)ret);
-    return 0;
+    pthread_exit(&ret);
 }
 
 class Utils {
@@ -116,7 +111,7 @@ public:
     static std::string trim(const std::string &str);
 };
 
-// ADDRESS: FIRMWAREEXE 0x0027aebc
+// 0x0027aebc
 std::string Utils::leftTrim(const std::string &str)
 {
     size_t start = 0;
@@ -126,7 +121,7 @@ std::string Utils::leftTrim(const std::string &str)
     return str.substr(start);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0027af18
+// 0x0027af18
 std::string Utils::rightTrim(const std::string &str)
 {
     size_t end = str.size();
@@ -136,7 +131,7 @@ std::string Utils::rightTrim(const std::string &str)
     return str.substr(0, end);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0027af74
+// 0x0027af74
 std::string Utils::trim(const std::string &str)
 {
     size_t start = 0;
@@ -144,10 +139,10 @@ std::string Utils::trim(const std::string &str)
     while (start < str.size() && isspace(str[start])) {
         start++;
     }
-    while (end > start && isspace(str[end - 1])) {
+    while (end > 0 && isspace(str[end - 1])) {
         end--;
     }
-    return str.substr(start, end - start);
+    return str.substr(start, end);
 }
 
 } // namespace ffsdk
@@ -161,7 +156,7 @@ public:
     int saveRegistrationCodeToLocal(const std::string &path, const std::string &code);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002c7498
+// 0x002c7498
 int CloudClient::saveRegistrationCodeToLocal(const std::string &path, const std::string &code)
 {
     std::ofstream ofs;
@@ -220,7 +215,7 @@ public:
     void downloadCB(int code, const std::string &msg);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cb9b0
+// 0x002cb9b0
 int UpdateServerImpl::checkUpdate(const CheckParam &param,
                                   const std::function<void(const PackageUpdateInfo &)> &cb)
 {
@@ -240,14 +235,13 @@ int UpdateServerImpl::checkUpdate(const CheckParam &param,
     return 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002ce64c
+// 0x002ce64c
 void *downloadThreadFunc(void *arg)
 {
     UpdateServerImpl *impl = (UpdateServerImpl *)arg;
     if (impl == 0) {
         fprintf(stderr, "%s: impl is null\n", "downloadThreadFunc");
         pthread_exit(0);
-        return 0;
     }
     int ret = impl->download(impl->m_downloadParam, impl->m_downloadProgressCb);
     std::string msg;
@@ -270,7 +264,7 @@ struct ProgressCtx {
     void *ctx;                              // +0x18
 };
 
-// ADDRESS: FIRMWAREEXE 0x002d2fb8
+// 0x002d2fb8
 int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow)
 {
     (void)ultotal;

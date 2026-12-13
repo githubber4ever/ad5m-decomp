@@ -5,7 +5,7 @@ struct CameraRun {
     std::string s_0; // +0x00
     ~CameraRun();
 };
-// ADDRESS: FIRMWAREEXE 0x000f83bc
+// 0x000f83bc
 CameraRun::~CameraRun() = default;
 
 struct AppPrintingInfo {
@@ -18,7 +18,7 @@ struct AppPrintingInfo {
     std::string s_5; // +0x50
     ~AppPrintingInfo();
 };
-// ADDRESS: FIRMWAREEXE 0x001d19e8
+// 0x001d19e8
 AppPrintingInfo::~AppPrintingInfo() = default;
 
 struct StatusDetailInl {
@@ -51,5 +51,5 @@ struct PrinterStatus {
     std::string s7;
     ~PrinterStatus();
 };
-// ADDRESS: FIRMWAREEXE 0x0010afb4
+// 0x0010afb4
 PrinterStatus::~PrinterStatus() = default;

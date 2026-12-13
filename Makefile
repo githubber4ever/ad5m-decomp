@@ -1,21 +1,23 @@
 # Top-level Makefile for maci0/ad5m-decomp
 SHELL := /usr/bin/env bash
 
-REBREW ?= $(shell command -v rebrew 2>/dev/null || ([ -x ../rebrew/.venv/bin/rebrew ] && echo "$$PWD/../rebrew/.venv/bin/rebrew") || echo rebrew)
+REBREW ?= $(shell command -v rebrew 2>/dev/null || ([ -x .venv/bin/rebrew ] && echo "$$PWD/.venv/bin/rebrew") || ([ -x ../rebrew/.venv/bin/rebrew ] && echo "$$PWD/../rebrew/.venv/bin/rebrew") || echo rebrew)
+PYTEST ?= $(shell ([ -x .venv/bin/pytest ] && echo "$$PWD/.venv/bin/pytest") || command -v pytest 2>/dev/null || echo "python3 -m pytest")
 PYTHON ?= python3
 
-.PHONY: help setup setup-submodules setup-qt setup-toolchains setup-toolchains-labs \
+.PHONY: help setup setup-submodules setup-qt setup-toolchains setup-toolchains-labs setup-tools \
         check-env test-mcu test-firmwareexe test-release diagrams check-diagrams
 
 help:
 	@echo "maci0/ad5m-decomp — Stock Firmware Decompilation & Rebuild"
 	@echo ""
 	@echo "Setup targets:"
-	@echo "  make setup                  Init shallow third_party/ submodules, stage Qt 4.8.6 headers, check env"
+	@echo "  make setup                  Init submodules, stage Qt 4.8.6 headers, install lab toolchains & rebrew/pytest"
 	@echo "  make setup-submodules       Sync and shallow-checkout all pinned third_party/ Git submodules"
 	@echo "  make setup-qt               Stage build/upstream-libs/qt-4.8.6/include from third_party/qt (syncqt)"
 	@echo "  make setup-toolchains       Download & verify all open-source cross-toolchains (L0-L4)"
 	@echo "  make setup-toolchains-labs  Download & verify Rebrew lab toolchains only (MCU + firmwareExe + OP-TEE)"
+	@echo "  make setup-tools            Install rebrew & pytest into local .venv/ if missing"
 	@echo "  make check-env              Check host tools, submodules, Qt headers, and installed toolchains"
 	@echo ""
 	@echo "Verification & docs targets:"
@@ -40,6 +42,9 @@ setup-toolchains:
 setup-toolchains-labs:
 	@./tools/setup.sh toolchains labs
 
+setup-tools:
+	@./tools/setup.sh tools
+
 check-env:
 	@./tools/setup.sh check
 
@@ -54,7 +59,7 @@ test-firmwareexe:
 		REBREW_TOOLCHAIN_OVERLAY_DIR="$$PWD/toolchains" $(REBREW) test --all --no-promote
 
 test-release:
-	@pytest -q tests/release/test_ad5m_tools.py tests/release/test_stock_boot_img.py tests/release/test_stock_disk_image.py
+	@$(PYTEST) -q tests/release/test_ad5m_tools.py tests/release/test_stock_boot_img.py tests/release/test_stock_disk_image.py
 
 diagrams:
 	@$(PYTHON) tools/docs/render-diagrams.py

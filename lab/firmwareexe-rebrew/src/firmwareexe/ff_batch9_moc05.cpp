@@ -25,11 +25,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-
-// ADDRESS: FIRMWAREEXE 0x0026cef0
-// SYMBOL: _ZN20UpdateFirmwareDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
-// ADDRESS: FIRMWAREEXE 0x0026cf08
-// SYMBOL: _ZN20UpdateFirmwareDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// 0x0026cef0
+// 0x0026cf08
 void UpdateFirmwareDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

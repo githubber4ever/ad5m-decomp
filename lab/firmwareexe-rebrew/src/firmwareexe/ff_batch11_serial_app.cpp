@@ -240,7 +240,7 @@ QString SerialObject::cmdShaperCalibration()
 void SerialObject::cmdPidCalibration()
 {
     m_flag74 = true;
-    sendGcodeCmd("pid_cal", true, APIType_Default, false, true);
+    QString res = sendGcodeCmd("pid_cal", true, APIType_Default, false, true);
     m_flag74 = false;
 }
 

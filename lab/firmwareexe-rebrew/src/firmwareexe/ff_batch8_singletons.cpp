@@ -49,7 +49,7 @@ public:
     void startShotPictureThread();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00060998
+// 0x00060998
 template CameraFacade *ffsdk::Singleton<CameraFacade>::instance();
 
 class Config {

@@ -508,8 +508,7 @@ int UpdateManager::checkPacketDamage(std::string &path, std::string &expectedMd5
 // SYMBOL: _ZN13UpdateManager20checkAllPacketDamageEv
 int UpdateManager::checkAllPacketDamage()
 {
-    for (std::vector<UpdatePacket>::iterator it = m_packets.begin(); it != m_packets.end(); ++it) {
-        UpdatePacket &item = *it;
+    for (auto item : m_packets) {
         if (checkPacketDamage(item.path, item.md5) != 0) {
             unlink(item.path.c_str());
             return -1;
@@ -563,7 +562,8 @@ int VideoNetwork::post(const std::string &url, const std::vector<std::string> &h
             if (mem.size == 0) {
                 out = "";
             } else {
-                out.assign(mem.memory, mem.size);
+                mem.memory[mem.size] = '\0';
+                out = mem.memory;
             }
         } else if (res == 27) {
             curl_global_cleanup();

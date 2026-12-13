@@ -4,7 +4,7 @@
 #include <string>
 
 // ============================================================
-// downloadProgress
+// downloadProgress (0x001020f0)
 // ============================================================
 
 struct FlashDownloadCtx {
@@ -14,7 +14,7 @@ struct FlashDownloadCtx {
     pthread_mutex_t m_mtx;  // +0xfc
 };
 
-// ADDRESS: FIRMWAREEXE 0x001020f0
+// 0x001020f0
 int downloadProgress(void *ptr, double totalToDownload, double nowDownloaded,
                      double totalToUpload, double nowUploaded)
 {
@@ -66,7 +66,7 @@ public:
     void on_zAutoStop_clicked();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00079300
+// 0x00079300
 void Settings::setCalibratonButtonEnable(bool enable, bool flag)
 {
     if (enable) {
@@ -82,7 +82,7 @@ void Settings::setCalibratonButtonEnable(bool enable, bool flag)
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x0007b234
+// 0x0007b234
 void Settings::on_zAutoStop_clicked()
 {
     setCalibratonButtonEnable(true, false);
@@ -105,7 +105,7 @@ public:
     void appFastUpdateStatus();
 };
 
-// ADDRESS: FIRMWAREEXE 0x001b11a0
+// 0x001b11a0
 void AppClient::appFastUpdateStatus()
 {
     if (!m_connected)

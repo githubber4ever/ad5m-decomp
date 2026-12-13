@@ -58,7 +58,7 @@ static uint_fast8_t spi_angle_event(struct timer *timer);
 // ADDRESS: EBOARD 0x08012ad0
 void command_config_spi_angle(uint32_t *args) {
     uint8_t type = args[2];
-    if (type >= SA_CHIP_MAX) {
+    if (type > SA_CHIP_MAX) {
         ff_shutdown_code = 20;
         sched_shutdown(lookup_static_string_id("Invalid spi_angle chip type"));
     }

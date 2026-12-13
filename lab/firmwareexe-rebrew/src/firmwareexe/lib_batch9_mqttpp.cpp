@@ -56,37 +56,37 @@ private:
     std::string enabledCipherSuites_;
 };
 
-// ADDRESS: FIRMWAREEXE 0x0037c10c
+// 0x0037c10c
 void ssl_options::set_trust_store(const std::string& trustStore) {
     trustStore_ = trustStore;
     opts_.trustStore = c_str_opt(trustStore_);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0037c128
+// 0x0037c128
 void ssl_options::set_key_store(const std::string& keyStore) {
     keyStore_ = keyStore;
     opts_.keyStore = c_str_opt(keyStore_);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0037c144
+// 0x0037c144
 void ssl_options::set_private_key(const std::string& privateKey) {
     privateKey_ = privateKey;
     opts_.privateKey = c_str_opt(privateKey_);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0037c160
+// 0x0037c160
 void ssl_options::set_private_key_password(const std::string& privateKeyPassword) {
     privateKeyPassword_ = privateKeyPassword;
     opts_.privateKeyPassword = c_str_opt(privateKeyPassword_);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0037c17c
+// 0x0037c17c
 void ssl_options::set_enabled_cipher_suites(const std::string& enabledCipherSuites) {
     enabledCipherSuites_ = enabledCipherSuites;
     opts_.enabledCipherSuites = c_str_opt(enabledCipherSuites_);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0037c19c
+// 0x0037c19c
 void ssl_options::set_ca_path(const std::string& caPath) {
     caPath_ = caPath;
     opts_.CApath = c_str_opt(caPath_);
@@ -113,27 +113,27 @@ private:
     std::string httpsProxy_;
 };
 
-// ADDRESS: FIRMWAREEXE 0x003775a4
+// 0x003775a4
 void connect_options::set_properties(const properties& props) {
     props_ = props;
     connectProperties_ = &props_.c_struct();
     mqttVersion_ = 5;
 }
 
-// ADDRESS: FIRMWAREEXE 0x003775bc
+// 0x003775bc
 void connect_options::set_properties(properties&& props) {
     props_ = std::move(props);
     connectProperties_ = &props_.c_struct();
     mqttVersion_ = 5;
 }
 
-// ADDRESS: FIRMWAREEXE 0x003775d4
+// 0x003775d4
 void connect_options::set_http_proxy(const std::string& httpProxy) {
     httpProxy_ = httpProxy;
     httpProxyPtr_ = c_str_opt(httpProxy_);
 }
 
-// ADDRESS: FIRMWAREEXE 0x003775f4
+// 0x003775f4
 void connect_options::set_https_proxy(const std::string& httpsProxy) {
     httpsProxy_ = httpsProxy;
     httpsProxyPtr_ = c_str_opt(httpsProxy_);
@@ -151,7 +151,7 @@ private:
     int MQTTVersion;
 };
 
-// ADDRESS: FIRMWAREEXE 0x00379308
+// 0x00379308
 create_options::create_options(int mqttVersion, int maxBufferedMessages)
     : create_options() {
     MQTTVersion = mqttVersion;

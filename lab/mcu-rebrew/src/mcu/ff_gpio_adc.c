@@ -75,7 +75,7 @@ struct gpio_adc gpio_adc_setup(uint32_t pin) {
         if (adc_pins[chan] == pin)
             break;
     }
-    if (!is_enabled_pclock((uint32_t)(uintptr_t)ADC1)) {
+    if (!is_enabled_pclock((uint32_t)ADC1)) {
 #ifdef BOARD_EBOARD
         RCC_EnableAHBPeriphClk(0x1000U, ENABLE);
 #else
@@ -122,7 +122,7 @@ uint32_t gpio_adc_sample(struct gpio_adc g) {
 // ADDRESS: MCU 0x08005b18
 // ADDRESS: EBOARD 0x08014d6c
 uint16_t gpio_adc_read(struct gpio_adc g) {
-    g.adc->STS = ~0x10U;
+    g.adc->STS = ~0x10UL;
     return (uint16_t)g.adc->DAT;
 }
 
@@ -133,7 +133,7 @@ void gpio_adc_cancel_sample(struct gpio_adc g) {
     uint32_t chan = g.chan;
     uint32_t flag = irq_save();
     if ((adc->STS & 0x10UL) && adc->RSEQ3 == chan) {
-        adc->STS = ~0x10U;
+        adc->STS = ~0x10UL;
         (void)adc->DAT;
     }
     irq_restore(flag);
@@ -206,7 +206,7 @@ struct gpio_out gpio_out_setup(uint32_t pin, uint32_t val) {
         sched_shutdown(lookup_static_string_id("Not an output pin"));
     }
     GPIO_Module *regs = digital_regs[pin >> 4];
-    enable_pclock((uint32_t)(uintptr_t)regs);
+    enable_pclock((uint32_t)regs);
     struct gpio_out g = { .regs = regs, .bit = 1UL << (pin & 15U) };
     gpio_out_reset(g, val);
     return g;

@@ -160,8 +160,6 @@ ValueType Value::type() const
 // ADDRESS: FIRMWAREEXE 0x002b19e8
 bool Value::hasComment(CommentPlacement placement) const
 {
-    if (placement < 0 || placement >= numberOfCommentPlacement)
-        return false;
     return comments_ != 0 && comments_[placement].comment_ != 0;
 }
 
@@ -267,8 +265,6 @@ void Reader::skipSpaces()
 // ADDRESS: FIRMWAREEXE 0x002b7170
 bool Reader::match(Location pattern, int patternLength)
 {
-    if (patternLength < 0 || pattern == 0)
-        return false;
     if (end_ - current_ < patternLength)
         return false;
     int index = patternLength;
@@ -296,7 +292,7 @@ void Reader::getLocationLineAndColumn(Location location, int &line, int &column)
     while (current < location && current != end_) {
         Char c = *current++;
         if (c == '\r') {
-            if (current != end_ && *current == '\n')
+            if (*current == '\n')
                 ++current;
             lastLineStart = current;
             ++line;
@@ -350,8 +346,6 @@ void OurReader::skipSpaces()
 // ADDRESS: FIRMWAREEXE 0x002b9c5c
 bool OurReader::match(Location pattern, int patternLength)
 {
-    if (patternLength < 0 || pattern == 0)
-        return false;
     if (end_ - current_ < patternLength)
         return false;
     int index = patternLength;
@@ -379,7 +373,7 @@ void OurReader::getLocationLineAndColumn(Location location, int &line, int &colu
     while (current < location && current != end_) {
         Char c = *current++;
         if (c == '\r') {
-            if (current != end_ && *current == '\n')
+            if (*current == '\n')
                 ++current;
             lastLineStart = current;
             ++line;

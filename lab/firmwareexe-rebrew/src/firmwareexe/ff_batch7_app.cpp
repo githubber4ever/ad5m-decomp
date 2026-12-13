@@ -1,6 +1,5 @@
 #include <stdint.h>
 #include <stddef.h>
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -497,15 +496,7 @@ void *getUserInfoThread(void *arg)
 size_t AppNetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     NetBuffer *buf = static_cast<NetBuffer *>(userdata);
-    if (!buf || !ptr)
-        return 0;
-    if (size != 0 && nmemb > SIZE_MAX / size)
-        return 0;
     size_t total = size * nmemb;
-    if (total == 0)
-        return 0;
-    if (buf->len > SIZE_MAX - total - 1)
-        return 0;
     if (!buf->data) {
         buf->data = static_cast<char *>(malloc(total + 1));
         if (!buf->data)
@@ -519,7 +510,6 @@ size_t AppNetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb
     memcpy(buf->data + buf->len, ptr, total);
     buf->len += total;
     buf->cap = buf->len + 1;
-    buf->data[buf->len] = '\0';
     return total;
 }
 
@@ -527,10 +517,6 @@ size_t AppNetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb
 size_t AppNetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     FILE *fp = static_cast<FILE *>(userdata);
-    if (!fp || !ptr)
-        return 0;
-    if (size != 0 && nmemb > SIZE_MAX / size)
-        return 0;
     size_t total = size * nmemb;
     if (fwrite(ptr, 1, total, fp) < total) {
         printf("write error %d\n", ferror(fp));
@@ -539,7 +525,7 @@ size_t AppNetworkManager::write_func_download(void *ptr, size_t size, size_t nme
     return total;
 }
 
-// ADDRESS: FIRMWAREEXE 0x001e4f78
+// 0x001e4f78
 region_domains &region_domains::operator=(const region_domains &other)
 {
     a = other.a;
@@ -554,15 +540,7 @@ region_domains &region_domains::operator=(const region_domains &other)
 size_t VideoNetwork::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     NetBuffer *buf = static_cast<NetBuffer *>(userdata);
-    if (!buf || !ptr)
-        return 0;
-    if (size != 0 && nmemb > SIZE_MAX / size)
-        return 0;
     size_t total = size * nmemb;
-    if (total == 0)
-        return 0;
-    if (buf->len > SIZE_MAX - total - 1)
-        return 0;
     if (!buf->data) {
         buf->data = static_cast<char *>(malloc(total + 1));
         if (!buf->data)
@@ -576,7 +554,6 @@ size_t VideoNetwork::write_func_common(void *ptr, size_t size, size_t nmemb, voi
     memcpy(buf->data + buf->len, ptr, total);
     buf->len += total;
     buf->cap = buf->len + 1;
-    buf->data[buf->len] = '\0';
     return total;
 }
 
@@ -584,10 +561,6 @@ size_t VideoNetwork::write_func_common(void *ptr, size_t size, size_t nmemb, voi
 size_t VideoNetwork::write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     FILE *fp = static_cast<FILE *>(userdata);
-    if (!fp || !ptr)
-        return 0;
-    if (size != 0 && nmemb > SIZE_MAX / size)
-        return 0;
     size_t total = size * nmemb;
     if (fwrite(ptr, 1, total, fp) < total) {
         printf("write error %d\n", ferror(fp));
@@ -596,7 +569,7 @@ size_t VideoNetwork::write_func_download(void *ptr, size_t size, size_t nmemb, v
     return total;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0020fe34
+// 0x0020fe34
 std::string OrcaMulticast::printerName() const
 {
     ffsdk::MutexLocker locker(&m_mutex);
@@ -610,7 +583,7 @@ void OrcaMulticast::setPrinterName(const std::string &name)
     m_printerName = name;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0020ff14
+// 0x0020ff14
 int OrcaMulticast::statusCode() const
 {
     ffsdk::MutexLocker locker(&m_mutex);

@@ -125,7 +125,7 @@ public:
     std::string getNetworkDns();
 };
 
-// ADDRESS: FIRMWAREEXE 0x000ee6ec
+// 0x000ee6ec
 double Config::getExtruderCalibrationValue()
 {
     m_mutex.lock();
@@ -141,7 +141,7 @@ double Config::getExtruderCalibrationValue()
     return *reinterpret_cast<double *>(raw + 0x040);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f2240
+// 0x000f2240
 void Config::setFilamentType(int v)
 {
     *reinterpret_cast<int *>(raw + 0x228) = v;
@@ -152,7 +152,7 @@ void Config::setFilamentType(int v)
     writeToConfig();
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ed5ac
+// 0x000ed5ac
 std::string Config::getLogSaveDir()
 {
     m_mutex.lock();
@@ -168,7 +168,7 @@ std::string Config::getLogSaveDir()
     return *reinterpret_cast<std::string *>(raw + 0x01c);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ed7e8
+// 0x000ed7e8
 std::string Config::getFileModifyTime()
 {
     m_mutex.lock();
@@ -184,7 +184,7 @@ std::string Config::getFileModifyTime()
     return *reinterpret_cast<std::string *>(raw + 0x070);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ee190
+// 0x000ee190
 std::string Config::getSelectExtruder()
 {
     m_mutex.lock();
@@ -200,7 +200,7 @@ std::string Config::getSelectExtruder()
     return *reinterpret_cast<std::string *>(raw + 0x064);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000eeb20
+// 0x000eeb20
 std::string Config::getPrinterLanguage()
 {
     m_mutex.lock();
@@ -216,7 +216,7 @@ std::string Config::getPrinterLanguage()
     return *reinterpret_cast<std::string *>(raw + 0x058);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000eec7c
+// 0x000eec7c
 std::string Config::getPrinterSerialNumber()
 {
     m_mutex.lock();
@@ -232,7 +232,7 @@ std::string Config::getPrinterSerialNumber()
     return *reinterpret_cast<std::string *>(raw + 0x05c);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ef360
+// 0x000ef360
 std::string Config::getPrinterName()
 {
     m_mutex.lock();
@@ -248,7 +248,7 @@ std::string Config::getPrinterName()
     return *reinterpret_cast<std::string *>(raw + 0x060);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000efa4c
+// 0x000efa4c
 std::string Config::getFlashCloudRegCode()
 {
     m_mutex.lock();
@@ -264,7 +264,7 @@ std::string Config::getFlashCloudRegCode()
     return *reinterpret_cast<std::string *>(raw + 0x0d0);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000efba8
+// 0x000efba8
 std::string Config::getFlashCloudServerUrl()
 {
     m_mutex.lock();
@@ -280,7 +280,7 @@ std::string Config::getFlashCloudServerUrl()
     return *reinterpret_cast<std::string *>(raw + 0x0d4);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000efdf4
+// 0x000efdf4
 std::string Config::getPolarCloudAccount()
 {
     m_mutex.lock();
@@ -296,7 +296,7 @@ std::string Config::getPolarCloudAccount()
     return *reinterpret_cast<std::string *>(raw + 0x0f4);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000eff50
+// 0x000eff50
 std::string Config::getPolarCloudPINCode()
 {
     m_mutex.lock();
@@ -312,7 +312,7 @@ std::string Config::getPolarCloudPINCode()
     return *reinterpret_cast<std::string *>(raw + 0x0f8);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f00ac
+// 0x000f00ac
 std::string Config::getPolarCloudSerialNo()
 {
     m_mutex.lock();
@@ -328,7 +328,7 @@ std::string Config::getPolarCloudSerialNo()
     return *reinterpret_cast<std::string *>(raw + 0x0fc);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f1c98
+// 0x000f1c98
 std::string Config::getPrinterLocalName()
 {
     m_mutex.lock();
@@ -344,7 +344,7 @@ std::string Config::getPrinterLocalName()
     return *reinterpret_cast<std::string *>(raw + 0x068);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f1df4
+// 0x000f1df4
 std::string Config::getExtruderTypeInfo()
 {
     m_mutex.lock();
@@ -360,7 +360,7 @@ std::string Config::getExtruderTypeInfo()
     return *reinterpret_cast<std::string *>(raw + 0x06c);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f1f50
+// 0x000f1f50
 std::string Config::getLanModeCode()
 {
     m_mutex.lock();
@@ -376,7 +376,7 @@ std::string Config::getLanModeCode()
     return *reinterpret_cast<std::string *>(raw + 0x03c);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f3d58
+// 0x000f3d58
 std::string Config::getFlashCloudAccount()
 {
     m_mutex.lock();
@@ -392,7 +392,7 @@ std::string Config::getFlashCloudAccount()
     return *reinterpret_cast<std::string *>(raw + 0x0cc);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000eedd8
+// 0x000eedd8
 std::string Config::getWebConsoleUser()
 {
     m_mutex.lock();
@@ -408,7 +408,7 @@ std::string Config::getWebConsoleUser()
     return *reinterpret_cast<std::string *>(raw + 0x1bc);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000eef38
+// 0x000eef38
 std::string Config::getWebConsolePass()
 {
     m_mutex.lock();
@@ -424,7 +424,7 @@ std::string Config::getWebConsolePass()
     return *reinterpret_cast<std::string *>(raw + 0x1c0);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f042c
+// 0x000f042c
 std::string Config::getPrinterOsCode()
 {
     m_mutex.lock();
@@ -440,7 +440,7 @@ std::string Config::getPrinterOsCode()
     return *reinterpret_cast<std::string *>(raw + 0x11c);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f058c
+// 0x000f058c
 std::string Config::getPrinterOsToken()
 {
     m_mutex.lock();
@@ -456,7 +456,7 @@ std::string Config::getPrinterOsToken()
     return *reinterpret_cast<std::string *>(raw + 0x120);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f0d78
+// 0x000f0d78
 std::string Config::getNetworkIp()
 {
     m_mutex.lock();
@@ -472,7 +472,7 @@ std::string Config::getNetworkIp()
     return *reinterpret_cast<std::string *>(raw + 0x168);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f0ed8
+// 0x000f0ed8
 std::string Config::getNetworkGateway()
 {
     m_mutex.lock();
@@ -488,7 +488,7 @@ std::string Config::getNetworkGateway()
     return *reinterpret_cast<std::string *>(raw + 0x16c);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f1038
+// 0x000f1038
 std::string Config::getNetworkNetmask()
 {
     m_mutex.lock();
@@ -504,7 +504,7 @@ std::string Config::getNetworkNetmask()
     return *reinterpret_cast<std::string *>(raw + 0x170);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f1198
+// 0x000f1198
 std::string Config::getNetworkDns()
 {
     m_mutex.lock();
@@ -520,7 +520,7 @@ std::string Config::getNetworkDns()
     return *reinterpret_cast<std::string *>(raw + 0x174);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f2110
+// 0x000f2110
 void Config::setFilament(std::string v)
 {
     *reinterpret_cast<std::string *>(raw + 0x22c) = v;
@@ -531,7 +531,7 @@ void Config::setFilament(std::string v)
     writeToConfig();
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f2188
+// 0x000f2188
 std::string Config::getFilament()
 {
     Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x230);
@@ -543,7 +543,7 @@ std::string Config::getFilament()
     return *reinterpret_cast<std::string *>(raw + 0x22c);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ee924
+// 0x000ee924
 void Config::setPrinterTotalTime(int v)
 {
     m_mutex.lock();
@@ -556,7 +556,7 @@ void Config::setPrinterTotalTime(int v)
     m_mutex.unlock();
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ef7ec
+// 0x000ef7ec
 void Config::setXYZProtectTotalTime(int v)
 {
     m_mutex.lock();
@@ -569,7 +569,7 @@ void Config::setXYZProtectTotalTime(int v)
     m_mutex.unlock();
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ee660
+// 0x000ee660
 void Config::setExtruderCalibrationValue(double v)
 {
     m_mutex.lock();
@@ -582,7 +582,7 @@ void Config::setExtruderCalibrationValue(double v)
     m_mutex.unlock();
 }
 
-// ADDRESS: FIRMWAREEXE 0x000eea08
+// 0x000eea08
 void Config::setCmdLastMsgId(unsigned long long v)
 {
     m_mutex.lock();
@@ -595,7 +595,7 @@ void Config::setCmdLastMsgId(unsigned long long v)
     m_mutex.unlock();
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f22f4
+// 0x000f22f4
 void Config::initFilamentConfig()
 {
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
@@ -609,7 +609,7 @@ void Config::initFilamentConfig()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f23a0
+// 0x000f23a0
 void Config::setUserInfo(const std::string &name, const std::string &img)
 {
     *reinterpret_cast<std::string *>(raw + 0x24c) = name;
@@ -622,7 +622,7 @@ void Config::setUserInfo(const std::string &name, const std::string &img)
     writeToConfig();
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f2450
+// 0x000f2450
 std::string Config::getUserName()
 {
     Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x250);
@@ -634,7 +634,7 @@ std::string Config::getUserName()
     return *reinterpret_cast<std::string *>(raw + 0x248);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f2558
+// 0x000f2558
 std::string Config::getUserImage()
 {
     Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x250);
@@ -646,7 +646,7 @@ std::string Config::getUserImage()
     return *reinterpret_cast<std::string *>(raw + 0x24c);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ef0f8
+// 0x000ef0f8
 void Config::initWebConsoleConfig()
 {
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
@@ -662,7 +662,7 @@ void Config::initWebConsoleConfig()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f0660
+// 0x000f0660
 void Config::initPrinterosCloudConfig()
 {
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
@@ -678,7 +678,7 @@ void Config::initPrinterosCloudConfig()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f2660
+// 0x000f2660
 void Config::initAppUserInfoConfig()
 {
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
@@ -691,7 +691,7 @@ void Config::initAppUserInfoConfig()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f017c
+// 0x000f017c
 void Config::initPolarCloudConfig()
 {
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
@@ -709,7 +709,7 @@ void Config::initPolarCloudConfig()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f3e28
+// 0x000f3e28
 void Config::initFlashCloudConfig()
 {
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
@@ -765,10 +765,10 @@ struct AppPostStatus {
     std::string s_30; // +0x100
     ~AppPostStatus();
 };
-// ADDRESS: FIRMWAREEXE 0x001d1bbc
+// 0x001d1bbc
 AppPostStatus::~AppPostStatus() = default;
 
-// ADDRESS: FIRMWAREEXE 0x000f126c
+// 0x000f126c
 void Config::initNetworkConfig()
 {
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
@@ -797,7 +797,7 @@ void Config::initNetworkConfig()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ec934
+// 0x000ec934
 void Config::initRootConfig()
 {
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
@@ -833,13 +833,13 @@ public:
     void doCalibration(std::string a, std::string b);
 };
 
-// ADDRESS: FIRMWAREEXE 0x001e80e4
+// 0x001e80e4
 void OrcaServer::doCircleFanControl(std::string a, std::string b)
 {
     g_mainWindow->mainDoCircleFanControl(a, b);
 }
 
-// ADDRESS: FIRMWAREEXE 0x001e8174
+// 0x001e8174
 void OrcaServer::doCalibration(std::string a, std::string b)
 {
     g_mainWindow->mainDoCalibration(a, b);
@@ -867,7 +867,7 @@ public:
     int sendIdleStatus();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00168bfc
+// 0x00168bfc
 int PolarClient::sendCancelStatus()
 {
     g_mainWindow->m_printJobState = 0;

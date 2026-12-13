@@ -88,22 +88,22 @@ void *qMetaTypeConstructHelper(const T *t)
     return new T(*t);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0005dbe8
+// 0x0005dbe8
 template void qMetaTypeDeleteHelper<dev_action_t>(dev_action_t *);
-// ADDRESS: FIRMWAREEXE 0x0005dbec
+// 0x0005dbec
 template void qMetaTypeDeleteHelper<Filament_Type>(Filament_Type *);
-// ADDRESS: FIRMWAREEXE 0x0005dbf0
+// 0x0005dbf0
 template void qMetaTypeDeleteHelper<ExtruderType>(ExtruderType *);
-// ADDRESS: FIRMWAREEXE 0x0005dbf4
+// 0x0005dbf4
 template void qMetaTypeDeleteHelper<Icon_Type>(Icon_Type *);
 
-// ADDRESS: FIRMWAREEXE 0x0005dbf8
+// 0x0005dbf8
 template void *qMetaTypeConstructHelper<dev_action_t>(const dev_action_t *);
-// ADDRESS: FIRMWAREEXE 0x0005dc14
+// 0x0005dc14
 template void *qMetaTypeConstructHelper<Filament_Type>(const Filament_Type *);
-// ADDRESS: FIRMWAREEXE 0x0005dc30
+// 0x0005dc30
 template void *qMetaTypeConstructHelper<ExtruderType>(const ExtruderType *);
-// ADDRESS: FIRMWAREEXE 0x0005dc4c
+// 0x0005dc4c
 template void *qMetaTypeConstructHelper<Icon_Type>(const Icon_Type *);
 
 // ============================================================
@@ -129,20 +129,16 @@ size_t timezoneWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
 {
     if (!userp)
         return 0;
-    if (size != 0 && nmemb > static_cast<size_t>(-1) / size)
-        return 0;
     size_t total = size * nmemb;
     static_cast<std::string *>(userp)->append(static_cast<const char *>(contents), total);
     return total;
 }
 
 namespace WIFINAMESPACE {
-// ADDRESS: FIRMWAREEXE 0x000d372c
+// 0x000d372c
 size_t wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
 {
     if (!userp)
-        return 0;
-    if (size != 0 && nmemb > static_cast<size_t>(-1) / size)
         return 0;
     size_t total = size * nmemb;
     static_cast<std::string *>(userp)->append(static_cast<const char *>(contents), total);
@@ -188,7 +184,7 @@ namespace ffsdk {
 class Mutex {
 public:
     uint8_t pad[0x18];
-    ~Mutex();
+    ~Mutex() throw();
 };
 struct FileInfo {
     uint32_t pad[5];
@@ -203,20 +199,18 @@ public:
     virtual ~GlobalApplication();
 };
 
-// ADDRESS: FIRMWAREEXE 0x001a9ca4
-// ADDRESS: FIRMWAREEXE 0x001a9cc0
+// 0x001a9ca4 (D1) and 0x001a9cc0 (D0)
 GlobalApplication::~GlobalApplication()
 {
 }
 
 class OssLogUploader : public QObject {
 public:
-    void cancel();
+    void cancel() throw();
     virtual ~OssLogUploader();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0025d740
-// ADDRESS: FIRMWAREEXE 0x0025d75c
+// 0x0025d740 (D1) and 0x0025d75c (D0)
 OssLogUploader::~OssLogUploader()
 {
     cancel();
@@ -235,7 +229,7 @@ public:
     void getQueueListFile(std::vector<ffsdk::FileInfo> &out);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00068688
+// 0x00068688
 void ShowFileList::getQueueListFile(std::vector<ffsdk::FileInfo> &out)
 {
     out = m_queueList;
@@ -266,7 +260,7 @@ int Serial::close()
         if (tcsetattr(m_fd, TCSANOW, &m_oldTermios) < 0) {
             printf("tcsetattr error: %s\n", strerror(errno));
         }
-        ::close(m_fd);
+        close(m_fd);
         m_fd = -1;
     }
     return 0;
@@ -289,8 +283,7 @@ public:
 void License::on_down_pressed()
 {
     QScrollBar *sb = ui->textEdit->verticalScrollBar();
-    int v = sb->value() + 10;
-    sb->setValue(v < 0 ? 0 : v);
+    sb->setValue(sb->value() + 10);
     QCoreApplication::processEvents();
 }
 
@@ -315,7 +308,7 @@ struct AppRegInfo {
     AppRegInfo();
 };
 
-// ADDRESS: FIRMWAREEXE 0x001d261c
+// 0x001d261c
 AppRegInfo::AppRegInfo() {}
 
 class CloudDecompressingDialog : public QWidget {

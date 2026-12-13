@@ -238,7 +238,7 @@ public:
     void connectOrcaServer(bool enable);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00130168
+// 0x00130168
 void Print::getPrintSetInfo(PrintSetInfo &info)
 {
     m_mutex.lock();
@@ -246,7 +246,7 @@ void Print::getPrintSetInfo(PrintSetInfo &info)
     m_mutex.unlock();
 }
 
-// ADDRESS: FIRMWAREEXE 0x001301e8
+// 0x001301e8
 void Print::setPrintSetInfo(PrintSetInfo &info)
 {
     m_mutex.lock();

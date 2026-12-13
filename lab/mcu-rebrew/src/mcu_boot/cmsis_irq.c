@@ -14,7 +14,7 @@ struct gpio_out {
     uint32_t bit;
 };
 
-/* External symbols from src/mcu/ C files */
+/* External symbols from src/mcu/*.c */
 extern void SystemInit(void);
 extern void sched_main(void);
 extern void enable_pclock_rcc(uint32_t periph_base);
@@ -131,7 +131,7 @@ int main(void) {
 
 /* -------------------------------------------------------------------------
  * Weak Fallbacks for Optional / In-Flight SDK & Klipper Symbols
- * (Strong definitions in src/mcu/ C files automatically override these at link time)
+ * (Strong definitions in src/mcu/*.c automatically override these at link time)
  * ------------------------------------------------------------------------- */
 
 __attribute__((weak))
@@ -158,7 +158,7 @@ void ff_eboard_magic_cb(void) {
 }
 #endif
 
-/* Weak fallbacks for Klipper init/shutdown/task hooks if not yet in src/mcu/ C files */
+/* Weak fallbacks for Klipper init/shutdown/task hooks if not yet in src/mcu/*.c */
 __attribute__((weak)) void move_alloc_init(void) { move_free_init(); }
 __attribute__((weak)) void gpiocmds_init(void) {}
 __attribute__((weak)) void command_shutdown(void) {}

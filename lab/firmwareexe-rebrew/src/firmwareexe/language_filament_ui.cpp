@@ -53,7 +53,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00126e88
-// SYMBOL: _ZN8Language24on_btnPortuguese_clickedEv
 void Language::on_btnPortuguese_clicked()
 {
     confirmLanguage(LANG_PORTUGUESE);
@@ -61,7 +60,6 @@ void Language::on_btnPortuguese_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126e9c
-// SYMBOL: _ZN8Language22on_btnItaliano_clickedEv
 void Language::on_btnItaliano_clicked()
 {
     confirmLanguage(LANG_ITALIANO);
@@ -69,7 +67,6 @@ void Language::on_btnItaliano_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126eb0
-// SYMBOL: _ZN8Language21on_btnChinese_clickedEv
 void Language::on_btnChinese_clicked()
 {
     confirmLanguage(LANG_CHINESE);
@@ -77,7 +74,6 @@ void Language::on_btnChinese_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126ec4
-// SYMBOL: _ZN8Language21on_btnEnglish_clickedEv
 void Language::on_btnEnglish_clicked()
 {
     confirmLanguage(LANG_ENGLISH);
@@ -85,7 +81,6 @@ void Language::on_btnEnglish_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126ed8
-// SYMBOL: _ZN8Language22on_btnJapanese_clickedEv
 void Language::on_btnJapanese_clicked()
 {
     confirmLanguage(LANG_JAPANESE);
@@ -93,7 +88,6 @@ void Language::on_btnJapanese_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126eec
-// SYMBOL: _ZN8Language20on_btnGerman_clickedEv
 void Language::on_btnGerman_clicked()
 {
     confirmLanguage(LANG_GERMAN);
@@ -101,7 +95,6 @@ void Language::on_btnGerman_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126f00
-// SYMBOL: _ZN8Language20on_btnFrence_clickedEv
 void Language::on_btnFrence_clicked()
 {
     confirmLanguage(LANG_FRENCH);
@@ -109,7 +102,6 @@ void Language::on_btnFrence_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126f14
-// SYMBOL: _ZN8Language21on_btnSpanish_clickedEv
 void Language::on_btnSpanish_clicked()
 {
     confirmLanguage(LANG_SPANISH);
@@ -117,7 +109,6 @@ void Language::on_btnSpanish_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126f28
-// SYMBOL: _ZN8Language20on_btnKorean_clickedEv
 void Language::on_btnKorean_clicked()
 {
     confirmLanguage(LANG_KOREAN);
@@ -125,7 +116,6 @@ void Language::on_btnKorean_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126f3c
-// SYMBOL: _ZN8Language21on_btnTurkish_clickedEv
 void Language::on_btnTurkish_clicked()
 {
     confirmLanguage(LANG_TURKISH);
@@ -133,7 +123,6 @@ void Language::on_btnTurkish_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126f50
-// SYMBOL: _ZN8Language21on_btnRussian_clickedEv
 void Language::on_btnRussian_clicked()
 {
     confirmLanguage(LANG_RUSSIAN);
@@ -141,7 +130,6 @@ void Language::on_btnRussian_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126f64
-// SYMBOL: _ZN8Language24on_btnChineseTra_clickedEv
 void Language::on_btnChineseTra_clicked()
 {
     confirmLanguage(LANG_CHINESE_TRA);
@@ -149,7 +137,6 @@ void Language::on_btnChineseTra_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126f78
-// SYMBOL: _ZN8Language20on_btnPolish_clickedEv
 void Language::on_btnPolish_clicked()
 {
     confirmLanguage(LANG_POLISH);
@@ -157,7 +144,6 @@ void Language::on_btnPolish_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126f8c
-// SYMBOL: _ZN8Language21on_toolButton_clickedEv
 void Language::on_toolButton_clicked()
 {
     close();
@@ -184,7 +170,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001195d8
-// SYMBOL: _ZN14SelectFilament22chooseFilamentFinishedE13Filament_Type
 void SelectFilament::chooseFilamentFinished(Filament_Type type)
 {
     confirmType(type, m_temp);
@@ -192,7 +177,6 @@ void SelectFilament::chooseFilamentFinished(Filament_Type type)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001195ec
-// SYMBOL: _ZN14SelectFilament17on_btnPLA_clickedEv
 void SelectFilament::on_btnPLA_clicked()
 {
     m_temp = 220;
@@ -201,7 +185,6 @@ void SelectFilament::on_btnPLA_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001195f8
-// SYMBOL: _ZN14SelectFilament20on_btnPLA_CF_clickedEv
 void SelectFilament::on_btnPLA_CF_clicked()
 {
     m_temp = 230;
@@ -210,7 +193,6 @@ void SelectFilament::on_btnPLA_CF_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00119604
-// SYMBOL: _ZN14SelectFilament17on_btnABS_clickedEv
 void SelectFilament::on_btnABS_clicked()
 {
     m_temp = 240;
@@ -219,7 +201,6 @@ void SelectFilament::on_btnABS_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00119610
-// SYMBOL: _ZN14SelectFilament18on_btnPETG_clickedEv
 void SelectFilament::on_btnPETG_clicked()
 {
     m_temp = 240;
@@ -228,7 +209,6 @@ void SelectFilament::on_btnPETG_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011961c
-// SYMBOL: _ZN14SelectFilament21on_btnPETG_CF_clickedEv
 void SelectFilament::on_btnPETG_CF_clicked()
 {
     m_temp = 250;
@@ -237,7 +217,6 @@ void SelectFilament::on_btnPETG_CF_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00119628
-// SYMBOL: _ZN14SelectFilament17on_btnTPU_clickedEv
 void SelectFilament::on_btnTPU_clicked()
 {
     m_temp = 230;
@@ -246,7 +225,6 @@ void SelectFilament::on_btnTPU_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00119634
-// SYMBOL: _ZN14SelectFilament16on_btnPC_clickedEv
 void SelectFilament::on_btnPC_clicked()
 {
     m_temp = 270;
@@ -255,7 +233,6 @@ void SelectFilament::on_btnPC_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00119644
-// SYMBOL: _ZN14SelectFilament16on_btnPA_clickedEv
 void SelectFilament::on_btnPA_clicked()
 {
     m_temp = 270;
@@ -264,7 +241,6 @@ void SelectFilament::on_btnPA_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001196e4
-// SYMBOL: _ZN14SelectFilament21on_toolButton_clickedEv
 void SelectFilament::on_toolButton_clicked()
 {
     close();

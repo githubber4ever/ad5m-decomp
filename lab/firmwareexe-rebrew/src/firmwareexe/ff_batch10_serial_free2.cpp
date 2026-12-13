@@ -16,7 +16,7 @@
 #include <vector>
 
 // ============================================================
-// 1. writeCrashToFd
+// 1. writeCrashToFd (0x000cd1c4, 190B)
 // ============================================================
 
 struct UnwindState {
@@ -60,7 +60,7 @@ static __attribute__((used)) void writeCrashToFd(int fd, int sig, siginfo_t *inf
 }
 
 // ============================================================
-// 2. base64Encode
+// 2. base64Encode (0x001b0568, 528B)
 // ============================================================
 
 extern const std::string base64_chars;
@@ -109,7 +109,7 @@ int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std:
 }
 
 // ============================================================
-// 3. UrlSaveBase64::base64Encode
+// 3. UrlSaveBase64::base64Encode (0x0020f478, 528B)
 // ============================================================
 
 namespace UrlSaveBase64 {
@@ -160,7 +160,7 @@ int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std:
 }
 
 // ============================================================
-// 4. WIFINAMESPACE::Wifi::exec_cmd_get_output
+// 4. WIFINAMESPACE::Wifi::exec_cmd_get_output (0x000d7200, 364B)
 // ============================================================
 
 enum QtMsgType {
@@ -214,7 +214,7 @@ int WIFINAMESPACE::Wifi::exec_cmd_get_output(const std::string &cmd, std::string
 }
 
 // ============================================================
-// 5. IsPointOnLine
+// 5. IsPointOnLine (0x00243dd4, 252B) — aligned to 4 mod 8
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x00243dd4
@@ -230,7 +230,7 @@ bool IsPointOnLine(double px0, double py0, double px1, double py1, double px2, d
 }
 
 // ============================================================
-// 6. joinHeaders
+// 6. joinHeaders (0x001d56a4, 116B)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x001d56a4
@@ -301,7 +301,7 @@ std::string AliLiveUrlGenerator::generateHLSAuthKey(const std::string &appName, 
 }
 
 // ============================================================
-// 10. registerCrashHandlers
+// 10. registerCrashHandlers (0x000cd328, 140B)
 // ============================================================
 
 extern void crashSignalHandler(int sig, siginfo_t *info, void *ctx);
@@ -330,7 +330,7 @@ extern "C" void registerCrashHandlers()
 }
 
 // ============================================================
-// 11. QrencodeApp::convertToGrayImage
+// 11. QrencodeApp::convertToGrayImage (0x001ac584, 476B) — aligned to 4 mod 8
 // ============================================================
 
 namespace Qt {
@@ -424,7 +424,7 @@ QImage QrencodeApp::convertToGrayImage(const QImage &src)
 }
 
 // ============================================================
-// 12. AliLiveUrlGenerator::generateHLSPlayUrl
+// 11. AliLiveUrlGenerator::generateHLSPlayUrl (0x00263820, 892B)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x00263820

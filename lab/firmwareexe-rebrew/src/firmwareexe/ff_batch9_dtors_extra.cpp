@@ -18,8 +18,7 @@ struct CheckParam {
     ~CheckParam();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0015a3a8
-// SYMBOL: _ZN10ffupserver10CheckParamD1Ev
+// 0x0015a3a8
 CheckParam::~CheckParam() = default;
 
 struct PkgDownloadInfoInl {
@@ -38,8 +37,7 @@ struct DownloadParam {
     ~DownloadParam();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0015aac0
-// SYMBOL: _ZN10ffupserver13DownloadParamD1Ev
+// 0x0015aac0
 DownloadParam::~DownloadParam() = default;
 
 } // namespace ffupserver
@@ -55,8 +53,7 @@ public:
     ~QtLog();
 };
 
-// ADDRESS: FIRMWAREEXE 0x000ccb18
-// SYMBOL: _ZN5QtLogD1Ev
+// 0x000ccb18
 QtLog::~QtLog()
 {
     if (m_fd >= 0) {
@@ -85,8 +82,7 @@ public:
     ~OrcaMulticast();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0020ffd4
-// SYMBOL: _ZN13OrcaMulticastD1Ev
+// 0x0020ffd4
 OrcaMulticast::~OrcaMulticast()
 {
     stop();
@@ -111,8 +107,7 @@ public:
     virtual ~Serial();
 };
 
-// ADDRESS: FIRMWAREEXE 0x000b30c8
-// SYMBOL: _ZN6SerialD1Ev
+// 0x000b30c8
 Serial::~Serial()
 {
     if (m_buf) {

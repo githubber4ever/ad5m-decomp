@@ -25,9 +25,6 @@ uLong adler32_z(uLong adler, const Bytef *buf, z_size_t len)
     unsigned long sum2;
     unsigned n;
 
-    if (buf == NULL)
-        return 1L;
-
     sum2 = (adler >> 16) & 0xffff;
     adler &= 0xffff;
 
@@ -40,6 +37,9 @@ uLong adler32_z(uLong adler, const Bytef *buf, z_size_t len)
             sum2 -= BASE;
         return adler | (sum2 << 16);
     }
+
+    if (buf == NULL)
+        return 1L;
 
     if (len < 16) {
         while (len--) {
