@@ -103,6 +103,10 @@ def inspect(path):
                 raise ValueError(f'{path}: relocation outside {target.name}')
             symbol = symbols.get_symbol(relocation['r_info_sym'])
             index = symbol['st_shndx']
+            if index == 'SHN_XINDEX':
+                raise ValueError(f'{path}: relocation {relocation["r_offset"]} '
+                                 'uses SHN_XINDEX (extended section index) '
+                                 'which this checker does not support')
             symbol_section = elf.get_section(index).name if isinstance(index, int) else index
             relocations[target.name].append({
                 'offset': relocation['r_offset'], 'type': relocation['r_info_type'],
@@ -181,9 +185,12 @@ def main():
         parser.error('report must not overwrite either input module')
     try:
         report = compare(args.stock_module, args.candidate)
-    except (OSError, ELFError, ModuleNotFoundError, ValueError, IndexError, KeyError) as error:
+    except (OSError, ELFError, ModuleNotFoundError, ValueError, IndexError, KeyError, TypeError) as error:
         report = {'full_file_equal': False, 'runtime_equivalent': False, 'error': str(error)}
-    args.report.write_text(json.dumps(report, indent=2) + '\n')
+    try:
+        args.report.write_text(json.dumps(report, indent=2) + '\n')
+    except OSError as error:
+        parser.error(f'cannot write report {args.report}: {error}')
     return 0 if report['runtime_equivalent'] else 1
 
 
