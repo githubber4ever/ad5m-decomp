@@ -161,9 +161,15 @@ region_domains Config::getRegionDomains()
 
 // Binary: _ZTI10NetworkHot @0x3dab74 (12B) base _ZTI7QDialog,
 // _ZTV10NetworkHot 264B (QDialog-derived, 64 slots).
+namespace WIFINAMESPACE {
+class Wifi;
+}
+
 class NetworkHot : public QDialog {
 public:
-    void *m_wifi; // +0x14 (WIFINAMESPACE::Wifi* in ff_batch7_controllers.cpp)
+    WIFINAMESPACE::Wifi *m_wifi; // +0x14 (ff_batch7_controllers.cpp
+                                 // canonical spelling; pointer-only
+                                 // here, so codegen unchanged)
     Ui_NetworkHot *ui; // +0x18
 
     void initShowMsgPage();

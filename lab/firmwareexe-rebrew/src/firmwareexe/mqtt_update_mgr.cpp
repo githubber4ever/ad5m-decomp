@@ -46,10 +46,17 @@ public:
 extern "C" int MQTTAsync_isConnected(void *handle);
 
 namespace mqtt {
+// Canonical layout per lib_batch8_mqttpp.cpp mqtt::async_client:
+// vptr +0x00, pad0_[0x18] to +0x1c, cli_ (MQTTAsync handle) at
+// +0x1c, then serverURI_/clientId_ strings; is_connected()
+// @0x0004303c loads cli_ at +0x1c there. v0..v16 below are this
+// TU's is_connected()-only vtable projection (17 unnamed slots
+// before is_connected, slot count/size preserved verbatim); only
+// the handle name is canonicalised to cli_ to match that TU.
 class async_client {
 public:
-    uint8_t pad[0x18];
-    void *m_handle; // +0x1c
+    uint8_t pad0_[0x18];
+    void *cli_; // +0x1c (MQTTAsync handle; lib_batch8_mqttpp.cpp async_client::cli_)
 
     virtual void v0();
     virtual void v1();
@@ -69,7 +76,7 @@ public:
     virtual void v15();
     virtual void v16();
     virtual bool is_connected() const {
-        return MQTTAsync_isConnected(m_handle) != 0;
+        return MQTTAsync_isConnected(cli_) != 0;
     }
 };
 }
@@ -256,8 +263,9 @@ enum PackageType {
 };
 
 // Canonical layout per ff_batch10_o0_sdk2.cpp/ff_batch8_structs.cpp
-// PackageInfo (0x20B): type +0x00, forceUpdate +0x04, field8 +0x08,
-// ver/md5/url/changelistZhCN/changelistEn strings at +0x0c..0x1c.
+// PackageInfo (0x20B): type +0x00, forceUpdate +0x04, buildTime
+// (time_t) +0x08, ver/md5/url/changelistZhCN/changelistEn strings
+// at +0x0c..0x1c (parserPackageInfo str [r3,#8] @0x2cdc5e).
 // Kept as a trivial pad here (0x18B): string members would make
 // vector<PackageInfo> non-trivial and change this TU's vector
 // instantiation codegen (see ff_batch10_o0_sdk2.cpp for the defining
