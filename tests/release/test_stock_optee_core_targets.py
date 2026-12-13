@@ -114,7 +114,7 @@ def _mov_pair(data, off):
     return None
 
 
-def _audit(build, stock):
+def _audit(build, stock, root=None):
     """Verify relocation targets of the 17 immediates-proof routines.
 
     R_ARM_CALL (10) targets come from the stock instruction at the
@@ -130,7 +130,8 @@ def _audit(build, stock):
     """
     if len(stock) < 8192 or hashlib.sha256(stock).hexdigest() != STOCK_SHA256:
         raise AssertionError('invalid reference')
-    proof = json.loads((ROOT / 'docs/board-notes/stock-optee-core-immediates-proof.json').read_text())
+    proof = json.loads(((root if root is not None else ROOT) /
+                        'docs/board-notes/stock-optee-core-immediates-proof.json').read_text())
     secs, funcs = _elf(Path(build) / 'build/core/tee.elf')
     checks = []
     for routine in proof['routines']:
@@ -212,7 +213,7 @@ class _EmbeddedAudit:
 
     @staticmethod
     def audit(build, stock):
-        return _audit(build, stock)
+        return _audit(build, stock, _EmbeddedAudit.ROOT)
 
 
 @unittest.skipUnless((BUILD / 'build/core/tee.elf').exists() and STOCK.exists(),

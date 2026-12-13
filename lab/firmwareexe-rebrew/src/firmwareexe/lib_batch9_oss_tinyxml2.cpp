@@ -202,7 +202,7 @@ XMLText::XMLText(XMLDocument* doc) : XMLNode(doc), _isCData(false) {}
 // ADDRESS: FIRMWAREEXE 0x0034e5a4
 XMLText::~XMLText() {}
 
-class __attribute__((visibility("hidden"))) XMLVisitor {
+class XMLVisitor {
 public:
     XMLVisitor();
     virtual ~XMLVisitor();

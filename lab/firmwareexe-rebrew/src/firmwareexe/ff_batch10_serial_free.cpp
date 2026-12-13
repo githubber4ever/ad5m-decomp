@@ -39,12 +39,6 @@ public:
     ~CPowerSavingModeFile();
 };
 
-int g_bss_pad_before_psm;
-static void __attribute__((used)) touch_bss_pad()
-{
-    g_bss_pad_before_psm = 1;
-}
-
 // ADDRESS: FIRMWAREEXE 0x0012b34c
 // SYMBOL: _Z19PowerSavingModeFilev
 CPowerSavingModeFile &PowerSavingModeFile()
@@ -59,7 +53,7 @@ CPowerSavingModeFile &PowerSavingModeFile()
 
 // ADDRESS: FIRMWAREEXE 0x0027c1c0
 // SYMBOL: _ZL11update_keysPmPKji
-static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkeys, const unsigned int *pcrc_32_tab, int c)
+static __attribute__((used)) int update_keys(unsigned long *pkeys, const unsigned int *pcrc_32_tab, int c)
 {
     (*(pkeys + 0)) = (*(pcrc_32_tab + (((int)(*(pkeys + 0)) ^ (c)) & 0xff))) ^ ((*(pkeys + 0)) >> 8);
     (*(pkeys + 1)) += (*(pkeys + 0)) & 0xff;
