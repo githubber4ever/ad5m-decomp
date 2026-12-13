@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <string.h>
 #include <errno.h>
 
 typedef struct {
@@ -150,6 +151,28 @@ QRcode *QRcode_encodeData(int size, const unsigned char *data, int version, int 
     return QRcode_encodeDataReal(data, size, version, level, 0);
 }
 
+// ADDRESS: FIRMWAREEXE 0x002d3798
+// SYMBOL: QRcode_encodeString8bit
+QRcode *QRcode_encodeString8bit(const char *string, int version, int level)
+{
+    if (string == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return QRcode_encodeDataReal((const unsigned char *)string, (int)strlen(string), version, level, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d37e4
+// SYMBOL: QRcode_encodeString8bitMQR
+QRcode *QRcode_encodeString8bitMQR(const char *string, int version, int level)
+{
+    if (string == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return QRcode_encodeDataReal((const unsigned char *)string, (int)strlen(string), version, level, 1);
+}
+
 // ADDRESS: FIRMWAREEXE 0x002d37cc
 // SYMBOL: QRcode_encodeDataMQR
 QRcode *QRcode_encodeDataMQR(int size, const unsigned char *data, int version, int level)
@@ -176,6 +199,28 @@ void QRcode_List_free(QRcode_List *qrlist)
 QRcode_List *QRcode_encodeDataStructured(int size, const unsigned char *data, int version, int level)
 {
     return QRcode_encodeDataStructuredReal(size, data, version, level, 1, QR_MODE_NUL, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d394c
+// SYMBOL: QRcode_encodeString8bitStructured
+QRcode_List *QRcode_encodeString8bitStructured(const char *string, int version, int level)
+{
+    if (string == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return QRcode_encodeDataStructuredReal((int)strlen(string), (const unsigned char *)string, version, level, 1, QR_MODE_NUL, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d398c
+// SYMBOL: QRcode_encodeStringStructured
+QRcode_List *QRcode_encodeStringStructured(const char *string, int version, int level, int hint, int casesensitive)
+{
+    if (string == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return QRcode_encodeDataStructuredReal((int)strlen(string), (const unsigned char *)string, version, level, 0, hint, casesensitive);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d39dc
