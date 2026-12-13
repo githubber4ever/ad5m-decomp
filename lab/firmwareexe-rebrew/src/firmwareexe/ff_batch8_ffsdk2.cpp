@@ -148,7 +148,11 @@ public:
     virtual ~NetworkServer();
     virtual int start(); // _ZTVN5ffsdk13NetworkServerE slot 4 (after D1/D0)
     virtual int stop();  // _ZTVN5ffsdk13NetworkServerE slot 5
-    unsigned int maxConnection();
+    // int (not unsigned int): stock _ZN5ffsdk13NetworkServer13maxConnectionEv
+    // @0x2790ac returns m_backlog (+0x20); canonical def in ffsdk.cpp is
+    // int. Return type is not mangled, so this decl-only TU codegen is
+    // unchanged, but the unsigned spelling conflicted across TUs.
+    int maxConnection();
     void setMaxConnection(int n);
     // Canonical spelling per ffsdk.cpp / ff_batch9_o0_sdk2.cpp
     // (uint32_t == unsigned int on ARM32 ILP32); definition lives in

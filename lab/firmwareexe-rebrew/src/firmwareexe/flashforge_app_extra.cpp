@@ -42,6 +42,14 @@ public:
     virtual void v9();
     virtual void v10();
     virtual void v11();
+    // QDialog::setVisible (_ZN7QDialog10setVisibleEb, UND PLT 0x31c1c)
+    // is the override installed in every QDialog-derived vtable in
+    // firmwareExe at slot 13 (+0x34): _ZTV4Home @0x3d4bb8 (264B),
+    // _ZTV8PreBuild @0x3d7928, _ZTV12SetFanDialog @0x3e1b18 all hold
+    // 0x31c1c there, not QWidget::setVisible (PLT 0x30cb4, absent).
+    // Declared here (QWidget) only so stub slot numbering lands on
+    // +0x34; calls through QDialog/QPushButton* in this TU therefore
+    // emit the stock +0x34 load. Do not retarget to QWidget's symbol.
     virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
 
     bool close();
@@ -58,13 +66,13 @@ class QMainWindow : public QWidget {
 class QAbstractButton : public QWidget {
 public:
     void setChecked(bool checked);
-    // QWidget::setVisible (_ZN7QWidget10setVisibleEb, UND in firmwareExe
-    // .dynsym) at vtable +0x34 (slot 13 in this stub's projection,
-    // declared on QWidget above). This redeclaration overrides that
-    // virtual (implicitly virtual, distinct mangled name
-    // _ZN15QAbstractButton10setVisibleEb but same vslot); virtual calls
-    // through QPushButton*/QCheckBox* still dispatch via slot 13, so
-    // no codegen change. Declared virtual here to state the override.
+    // No _ZN15QAbstractButton10setVisibleEb symbol exists in firmwareExe
+    // .symtab/.dynsym (QAbstractButton does not override setVisible in
+    // Qt 4.8.6; only QWidget/QDialog do). This redeclaration is an
+    // override of the slot-13 virtual declared on QWidget above (same
+    // vslot +0x34, distinct mangled name); there is no such symbol to
+    // emit, and virtual calls through QPushButton*/QCheckBox* dispatch
+    // via slot 13, so no codegen change. Kept virtual to state it.
     virtual void setVisible(bool visible);
 };
 
