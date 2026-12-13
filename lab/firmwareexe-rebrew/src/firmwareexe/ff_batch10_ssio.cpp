@@ -39,6 +39,8 @@ public:
     virtual std::map<std::string, ptr> &get_map();
 };
 
+// ADDRESS: FIRMWAREEXE 0x0016af70
+// SYMBOL: _ZN4ssio7messageD1Ev
 // ADDRESS: FIRMWAREEXE 0x0016aff4
 // SYMBOL: _ZN4ssio7messageD0Ev
 message::~message() {}
@@ -130,6 +132,8 @@ public:
     virtual double get_double() const;
 };
 
+// ADDRESS: FIRMWAREEXE 0x0016af9c
+// SYMBOL: _ZN4ssio11int_messageD2Ev
 // ADDRESS: FIRMWAREEXE 0x0016b00c
 // SYMBOL: _ZN4ssio11int_messageD0Ev
 int_message::~int_message() {}
@@ -154,6 +158,8 @@ public:
     virtual double get_double() const;
 };
 
+// ADDRESS: FIRMWAREEXE 0x0016afa0
+// SYMBOL: _ZN4ssio14double_messageD2Ev
 // ADDRESS: FIRMWAREEXE 0x0016b000
 // SYMBOL: _ZN4ssio14double_messageD0Ev
 double_message::~double_message() {}
@@ -168,6 +174,8 @@ class string_message : public message {
 public:
     std::string _v;
     string_message(const std::string &v) : message(flag_string), _v(v) {}
+    // ADDRESS: FIRMWAREEXE 0x0016b358
+    // SYMBOL: _ZN4ssio14string_messageD1Ev
     // ADDRESS: FIRMWAREEXE 0x0016b460
     // SYMBOL: _ZN4ssio14string_messageD0Ev
     virtual ~string_message() {}
@@ -196,6 +204,8 @@ public:
     virtual const std::map<std::string, message::ptr> &get_map() const;
 };
 
+// ADDRESS: FIRMWAREEXE 0x0016b73c
+// SYMBOL: _ZN4ssio14object_messageD1Ev
 // ADDRESS: FIRMWAREEXE 0x0016b754
 // SYMBOL: _ZN4ssio14object_messageD0Ev
 object_message::~object_message() {}
