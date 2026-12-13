@@ -1,0 +1,338 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <ctype.h>
+#include <math.h>
+#include <unistd.h>
+#include <pthread.h>
+#include <sys/socket.h>
+#include <string>
+
+class QObject {
+public:
+    virtual ~QObject();
+};
+
+class QCoreApplication {
+public:
+    struct ProcessEventsFlags {
+        int i;
+        ProcessEventsFlags(int f = 0) : i(f) {}
+    };
+    static void processEvents(const ProcessEventsFlags &flags = ProcessEventsFlags());
+};
+
+class QPoint {
+public:
+    int xp, yp;
+    QPoint(int x, int y) : xp(x), yp(y) {}
+};
+
+class QRect {
+public:
+    int x1, y1, x2, y2;
+    QRect(int left, int top, int width, int height)
+        : x1(left), y1(top), x2(left + width - 1), y2(top + height - 1) {}
+};
+
+class QString {
+public:
+    void *d;
+};
+
+template <typename T>
+class QList {
+public:
+    void *d;
+    int indexOf(const T &t, int from = 0) const;
+};
+
+class QWidget : public QObject {
+public:
+    virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
+    virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void setVisible(bool visible); // +0x34
+    bool close();
+    void move(const QPoint &pt);
+    void move(int x, int y) { move(QPoint(x, y)); }
+    void setGeometry(const QRect &r);
+};
+
+class QAbstractButton : public QWidget {
+public:
+    void setChecked(bool checked);
+};
+
+namespace ffsdk {
+class Mutex {
+public:
+    uint8_t pad[0x18];
+    ~Mutex() throw();
+};
+}
+
+// ============================================================
+// ShowFileList::refreshCheckBox
+// ============================================================
+
+class ShowFileList {
+public:
+    uint8_t pad0[0x14];
+    QList<QString> m_selected;      // +0x14
+    uint8_t pad1[0x5c];
+    QAbstractButton *m_checks[6];   // +0x74 .. +0x8c
+    uint8_t pad2[0x4c];
+    bool m_selectMode;              // +0xd8
+
+    void refreshCheckBox(int idx, const QString &name);
+};
+
+// 0x000684c4
+void ShowFileList::refreshCheckBox(int idx, const QString &name)
+{
+    if ((unsigned int)idx > 5)
+        return;
+    if (!m_selectMode) {
+        m_checks[idx]->setVisible(false);
+        return;
+    }
+    m_checks[idx]->setChecked(m_selected.indexOf(name) >= 0);
+    m_checks[idx]->setVisible(true);
+}
+
+// ============================================================
+// WIFINAMESPACE::isCountryKeyLine
+// ============================================================
+
+namespace WIFINAMESPACE {
+// 0x000d3790
+bool isCountryKeyLine(const std::string &line)
+{
+    size_t pos = line.find("country=");
+    if (pos == std::string::npos)
+        return false;
+    for (size_t i = 0; i < pos; ++i) {
+        if (line[i] != ' ' && line[i] != '\t')
+            return false;
+    }
+    return true;
+}
+}
+
+class Utils {
+public:
+    static bool isThreadExists(unsigned long tid);
+};
+
+// ============================================================
+// GuiderWifi::hideOneLableDialog
+// ============================================================
+
+extern QWidget *g_oneLableDialog;
+
+class GuiderWifi {
+public:
+    struct Ui {
+        QWidget *w00;    // +0x00
+        void *pad[4];
+        QWidget *w14;    // +0x14
+    };
+    uint8_t pad0[0x14];
+    Ui *ui;              // +0x14
+    uint8_t pad1[0x5c];
+    int m_count;         // +0x74
+
+    void showList();
+    void hideOneLableDialog();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0023c80c
+void GuiderWifi::hideOneLableDialog()
+{
+    showList();
+    if (g_oneLableDialog) {
+        g_oneLableDialog->close();
+        g_oneLableDialog = 0;
+    }
+    QCoreApplication::processEvents();
+    if (m_count <= 6) {
+        ui->w14->setVisible(false);
+    } else {
+        ui->w14->setVisible(true);
+    }
+    ui->w00->setVisible(true);
+}
+
+// ============================================================
+// CameraFacade::~CameraFacade
+// ============================================================
+
+class CameraBase {
+public:
+    virtual void v0(); virtual void v1(); virtual void v2();
+    virtual ~CameraBase() throw(); // D0 at +0x10
+};
+
+class CameraFacade : public QObject {
+public:
+    void *m_dptr;           // +0x04
+    ffsdk::Mutex m_m1;      // +0x08
+    ffsdk::Mutex m_m2;      // +0x20
+    ffsdk::Mutex m_m3;      // +0x38
+    ffsdk::Mutex m_m4;      // +0x50
+    ffsdk::Mutex m_m5;      // +0x68
+    ffsdk::Mutex m_m6;      // +0x80
+    uint32_t pad98;         // +0x98
+    CameraBase *m_camera;   // +0x9c
+
+    void closeCamera() throw();
+    virtual ~CameraFacade();
+};
+
+// 0x0023153c
+CameraFacade::~CameraFacade()
+{
+    if (m_camera) {
+        closeCamera();
+        delete m_camera;
+        m_camera = 0;
+    }
+}
+
+// ============================================================
+// Settings::showStepDetail
+// ============================================================
+
+class Settings {
+public:
+    struct Ui {
+        void *pad0[56];
+        QWidget *w_e0;   // +0xe0
+        void *pad1[6];
+        QWidget *w_fc;   // +0xfc
+        QWidget *w_100;  // +0x100
+        QWidget *w_104;  // +0x104
+    };
+    uint8_t pad0[0x18];
+    Ui *ui;              // +0x18
+    uint8_t pad1[0x1c0];
+    bool m_b1;           // +0x1dc
+    bool m_b2;           // +0x1dd
+
+    void showStepDetail();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00079b20
+void Settings::showStepDetail()
+{
+    if (m_b1 && m_b2) {
+        ui->w_e0->move(0, 160);
+        ui->w_100->setVisible(true);
+        ui->w_104->setVisible(true);
+        ui->w_fc->setGeometry(QRect(77, 20, 540, 1));
+    } else {
+        ui->w_e0->move(80, 160);
+        ui->w_100->setVisible(false);
+        ui->w_104->setVisible(false);
+        ui->w_fc->setGeometry(QRect(77, 20, 360, 1));
+    }
+}
+
+// ============================================================
+// OrcaMulticast::stop
+// ============================================================
+
+class OrcaMulticast {
+public:
+    uint8_t pad[0x3c];
+    pthread_t m_tid; // +0x3c
+    int m_fd1;       // +0x40
+    int m_fd2;       // +0x44
+    int m_fd3;       // +0x48
+    int m_fd4;       // +0x4c
+
+    int stop();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0020ff48
+int OrcaMulticast::stop()
+{
+    if (Utils::isThreadExists(m_tid)) {
+        pthread_cancel(m_tid);
+        pthread_join(m_tid, 0);
+        m_tid = 0;
+    }
+    if (m_fd1 > 0) {
+        shutdown(m_fd1, SHUT_RDWR);
+        close(m_fd1);
+        m_fd1 = 0;
+    }
+    if (m_fd2 > 0) {
+        shutdown(m_fd2, SHUT_RDWR);
+        close(m_fd2);
+        m_fd2 = 0;
+    }
+    if (m_fd3 > 0) {
+        shutdown(m_fd3, SHUT_RDWR);
+        close(m_fd3);
+        m_fd3 = 0;
+    }
+    if (m_fd4 > 0) {
+        shutdown(m_fd4, SHUT_RDWR);
+        close(m_fd4);
+        m_fd4 = 0;
+    }
+    puts("OrcaMulticast::stop");
+    return 0;
+}
+
+// ============================================================
+// DownLoadFile::downloadSaveToStr
+// ============================================================
+
+extern "C" {
+void *curl_easy_init(void);
+int curl_easy_setopt(void *curl, int opt, ...);
+int curl_easy_perform(void *curl);
+void curl_easy_cleanup(void *curl);
+void curl_global_cleanup(void);
+int curl_global_init(long flags);
+}
+
+class DownLoadFile {
+public:
+    uint32_t pad0;
+    int m_timeout; // +0x04
+    static size_t write_str_cb(void *, size_t, size_t, void *);
+    int downloadSaveToStr(const char *url, char *out);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0016be24
+int DownLoadFile::downloadSaveToStr(const char *url, char *out)
+{
+    int ret = -1;
+    void *curl = curl_easy_init();
+    if (curl) {
+        curl_easy_setopt(curl, 10002, url);
+        if (m_timeout > 0) {
+            curl_easy_setopt(curl, 78, m_timeout);
+        }
+        curl_easy_setopt(curl, 64, 0);
+        curl_easy_setopt(curl, 81, 0);
+        curl_easy_setopt(curl, 20011, write_str_cb);
+        curl_easy_setopt(curl, 10001, out);
+        int res = curl_easy_perform(curl);
+        if (res == 0) {
+            ret = 0;
+        } else {
+            if (res == 27) {
+                curl_global_cleanup();
+                curl_global_init(3);
+            }
+            ret = -1;
+        }
+        curl_easy_cleanup(curl);
+    }
+    return ret;
+}

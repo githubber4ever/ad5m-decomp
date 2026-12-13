@@ -1,0 +1,418 @@
+#include <stdint.h>
+#include <stdio.h>
+#include <pthread.h>
+#include <string>
+#include <vector>
+#include <functional>
+
+struct PrinterInfo {
+    uint8_t pad[0x30];
+    PrinterInfo &operator=(const PrinterInfo &other);
+};
+
+struct PrinterStatus {
+    uint8_t pad[0x90];
+    PrinterStatus &operator=(const PrinterStatus &other);
+};
+
+struct StatusRsp;
+
+class NetworkManager {
+public:
+    long m_timeout;          // +0x00
+    pthread_mutex_t m_mutex; // +0x04
+
+    NetworkManager(long timeout);
+    ~NetworkManager();
+    long getTimeout();
+    int setTimeout(long timeout);
+    int download(const std::string &url, const std::string &savePath,
+                 int (*progressCb)(void *, double, double, double, double), void *ctx);
+    static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *stream);
+};
+
+// 0x002ca9e0
+NetworkManager::NetworkManager(long timeout)
+{
+    m_timeout = timeout;
+    pthread_mutex_init(&m_mutex, 0);
+}
+
+// 0x002caa08
+NetworkManager::~NetworkManager()
+{
+    pthread_mutex_destroy(&m_mutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002caa24
+long NetworkManager::getTimeout()
+{
+    pthread_mutex_lock(&m_mutex);
+    long t = m_timeout;
+    pthread_mutex_unlock(&m_mutex);
+    return t;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002caa50
+int NetworkManager::setTimeout(long timeout)
+{
+    pthread_mutex_lock(&m_mutex);
+    m_timeout = timeout;
+    pthread_mutex_unlock(&m_mutex);
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002cab1c
+size_t NetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *stream)
+{
+    size_t total = size * nmemb;
+    FILE *fp = (FILE *)stream;
+    size_t written = fwrite(ptr, 1, total, fp);
+    if (written < total) {
+        printf("fwrite error: %d\n", ferror(fp));
+        return (size_t)-1;
+    }
+    return total;
+}
+
+class CloudClient {
+public:
+    NetworkManager *m_netMgr;                // +0x00
+    std::string m_baseUrl;                   // +0x04
+    PrinterInfo m_printerInfo;               // +0x08
+    pthread_mutex_t m_infoMutex;             // +0x38
+    PrinterStatus m_status;                  // +0x50
+    pthread_mutex_t m_statusMutex;           // +0xe0
+    int m_interval;                          // +0xf8
+    pthread_mutex_t m_intervalMutex;         // +0xfc
+    void (*m_notifyCb)(void *, StatusRsp *); // +0x114
+    void *m_notifyCtx;                       // +0x118
+    pthread_mutex_t m_notifyMutex;           // +0x11c
+    bool m_connStatus;                       // +0x134
+    uint8_t pad_135[3];
+    void (*m_connCb)(void *);                // +0x138
+    void *m_connCtx;                         // +0x13c
+    pthread_mutex_t m_connMutex;             // +0x140
+    void (*m_snapCb)(void *, std::string &); // +0x158
+    void *m_snapCtx;                         // +0x15c
+    std::string m_snapshot;                  // +0x160
+    pthread_mutex_t m_snapMutex;             // +0x164
+    pthread_t m_thread;                      // +0x17c
+
+    long getTimeout();
+    int setTimeout(long timeout);
+    int stop();
+    int getPrinterInfo(PrinterInfo &info);
+    int setPrinterInfo(PrinterInfo &info);
+    int setNotify(void (*cb)(void *, StatusRsp *), void *ctx);
+    int getConnectionStatus(bool &status);
+    int setConnectionStatus(bool status);
+    int setConnectionChangeNotify(void (*cb)(void *), void *ctx);
+    int reportStatus(const PrinterStatus &status);
+    int getStatus(PrinterStatus &status);
+    int setStatus(const PrinterStatus &status);
+    int changeStatus(const PrinterStatus &status);
+    int getInterval();
+    int setInterval(int interval);
+    int setSnapshotGenerateCB(void (*cb)(void *, std::string &), void *ctx);
+    std::string snapshot();
+    int download(const std::string &path, const std::string &savePath,
+                 int (*progressCb)(void *, double, double, double, double), void *ctx);
+};
+
+// ADDRESS: FIRMWAREEXE 0x002c738c
+long CloudClient::getTimeout()
+{
+    return m_netMgr->getTimeout();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002c73a8
+int CloudClient::setTimeout(long timeout)
+{
+    return m_netMgr->setTimeout(timeout);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002c7ef4
+int CloudClient::stop()
+{
+    if (m_thread != 0) {
+        pthread_cancel(m_thread);
+        pthread_join(m_thread, 0);
+        m_thread = 0;
+    }
+    return 0;
+}
+
+// 0x002c7f34
+int CloudClient::getPrinterInfo(PrinterInfo &info)
+{
+    pthread_mutex_lock(&m_infoMutex);
+    info = m_printerInfo;
+    pthread_mutex_unlock(&m_infoMutex);
+    return 0;
+}
+
+// 0x002c7f68
+int CloudClient::setPrinterInfo(PrinterInfo &info)
+{
+    pthread_mutex_lock(&m_infoMutex);
+    m_printerInfo = info;
+    pthread_mutex_unlock(&m_infoMutex);
+    return 0;
+}
+
+// 0x002c7f9c
+int CloudClient::setNotify(void (*cb)(void *, StatusRsp *), void *ctx)
+{
+    pthread_mutex_lock(&m_notifyMutex);
+    m_notifyCb = cb;
+    m_notifyCtx = ctx;
+    pthread_mutex_unlock(&m_notifyMutex);
+    return 0;
+}
+
+// 0x002c800c
+int CloudClient::getConnectionStatus(bool &status)
+{
+    pthread_mutex_lock(&m_connMutex);
+    status = m_connStatus;
+    pthread_mutex_unlock(&m_connMutex);
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002c8044
+int CloudClient::setConnectionStatus(bool status)
+{
+    pthread_mutex_lock(&m_connMutex);
+    m_connStatus = status;
+    pthread_mutex_unlock(&m_connMutex);
+    return 0;
+}
+
+// 0x002c807c
+int CloudClient::setConnectionChangeNotify(void (*cb)(void *), void *ctx)
+{
+    pthread_mutex_lock(&m_connMutex);
+    m_connCb = cb;
+    m_connCtx = ctx;
+    pthread_mutex_unlock(&m_connMutex);
+    return 0;
+}
+
+// 0x002c8320
+int CloudClient::getStatus(PrinterStatus &status)
+{
+    pthread_mutex_lock(&m_statusMutex);
+    status = m_status;
+    pthread_mutex_unlock(&m_statusMutex);
+    return 0;
+}
+
+// 0x002c8354
+int CloudClient::setStatus(const PrinterStatus &status)
+{
+    pthread_mutex_lock(&m_statusMutex);
+    m_status = status;
+    pthread_mutex_unlock(&m_statusMutex);
+    reportStatus(status);
+    return 0;
+}
+
+// 0x002c8390
+int CloudClient::changeStatus(const PrinterStatus &status)
+{
+    pthread_mutex_lock(&m_statusMutex);
+    m_status = status;
+    pthread_mutex_unlock(&m_statusMutex);
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002c83c4
+int CloudClient::getInterval()
+{
+    pthread_mutex_lock(&m_intervalMutex);
+    int v = m_interval;
+    pthread_mutex_unlock(&m_intervalMutex);
+    return v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002c83f4
+int CloudClient::setInterval(int interval)
+{
+    pthread_mutex_lock(&m_intervalMutex);
+    m_interval = interval;
+    pthread_mutex_unlock(&m_intervalMutex);
+    return 0;
+}
+
+// 0x002c8424
+int CloudClient::setSnapshotGenerateCB(void (*cb)(void *, std::string &), void *ctx)
+{
+    pthread_mutex_lock(&m_snapMutex);
+    m_snapCb = cb;
+    m_snapCtx = ctx;
+    pthread_mutex_unlock(&m_snapMutex);
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002c86b8
+std::string CloudClient::snapshot()
+{
+    std::string ret;
+    pthread_mutex_lock(&m_snapMutex);
+    ret = m_snapshot;
+    pthread_mutex_unlock(&m_snapMutex);
+    return ret;
+}
+
+// 0x002c8704
+int CloudClient::download(const std::string &path, const std::string &savePath,
+                          int (*progressCb)(void *, double, double, double, double), void *ctx)
+{
+    std::string url = m_baseUrl + path;
+    return m_netMgr->download(url, savePath, progressCb, ctx);
+}
+
+namespace ffupserver {
+
+enum PackageType {
+    PKG_KERNEL = 0,
+    PKG_CONTROL = 1,
+    PKG_LIBRARY = 2,
+    PKG_SOFTWARE = 3
+};
+
+class UpdateServerImpl {
+public:
+    uint8_t pad0[0x14];
+    std::function<void(int, const std::string &)> m_errorCb;                  // +0x14
+    uint8_t pad1[0x80];
+    std::function<void(int, const std::string &)> m_downloadCb;               // +0xa4
+    std::function<void(PackageType, double, double)> m_downloadProgressCb;    // +0xb4
+    uint8_t pad2[0x1c];
+    bool m_stopDownload;                                                      // +0xe0
+
+    void setErrorCB(const std::function<void(int, const std::string &)> &cb);
+    void errorOccured(int code, const std::string &msg);
+    void downloadCB(int code, const std::string &msg);
+    int downloadProgressCB(PackageType type, double dlTotal, double dlNow);
+};
+
+// 0x002cb930
+void UpdateServerImpl::setErrorCB(const std::function<void(int, const std::string &)> &cb)
+{
+    m_errorCb = cb;
+}
+
+// 0x002cdb64
+void UpdateServerImpl::errorOccured(int code, const std::string &msg)
+{
+    if (m_errorCb) {
+        m_errorCb(code, msg);
+    }
+}
+
+// 0x002cdeb4
+void UpdateServerImpl::downloadCB(int code, const std::string &msg)
+{
+    if (m_downloadCb) {
+        m_downloadCb(code, msg);
+    }
+}
+
+// 0x002cdee4
+int kernelDownloadCB(void *ctx, double dlTotal, double dlNow)
+{
+    UpdateServerImpl *impl = (UpdateServerImpl *)ctx;
+    if (impl != 0) {
+        return impl->downloadProgressCB(PKG_KERNEL, dlTotal, dlNow);
+    }
+    return 0;
+}
+
+// 0x002cdf1c
+int controlDownloadCB(void *ctx, double dlTotal, double dlNow)
+{
+    UpdateServerImpl *impl = (UpdateServerImpl *)ctx;
+    if (impl != 0) {
+        return impl->downloadProgressCB(PKG_CONTROL, dlTotal, dlNow);
+    }
+    return 0;
+}
+
+// 0x002cdf54
+int libraryDownloadCB(void *ctx, double dlTotal, double dlNow)
+{
+    UpdateServerImpl *impl = (UpdateServerImpl *)ctx;
+    if (impl != 0) {
+        return impl->downloadProgressCB(PKG_LIBRARY, dlTotal, dlNow);
+    }
+    return 0;
+}
+
+// 0x002cdf8c
+int softwareDownloadCB(void *ctx, double dlTotal, double dlNow)
+{
+    UpdateServerImpl *impl = (UpdateServerImpl *)ctx;
+    if (impl != 0) {
+        return impl->downloadProgressCB(PKG_SOFTWARE, dlTotal, dlNow);
+    }
+    return 0;
+}
+
+// 0x002cdfc4
+int UpdateServerImpl::downloadProgressCB(PackageType type, double dlTotal, double dlNow)
+{
+    if (m_downloadProgressCb) {
+        m_downloadProgressCb(type, dlTotal, dlNow);
+    }
+    if (m_stopDownload) {
+        return 1;
+    }
+    return 0;
+}
+
+struct RequestParam {
+    uint8_t pad[0x08];
+    std::string url;
+    std::vector<std::string> headers;
+
+    ~RequestParam();
+};
+
+// 0x002cf1a4
+RequestParam::~RequestParam() {}
+
+struct ResponseResult {
+    int code;
+    std::string body;
+
+    ResponseResult();
+    ~ResponseResult();
+};
+
+// 0x002cf1cc
+ResponseResult::ResponseResult() {}
+
+// 0x002cf1e8
+ResponseResult::~ResponseResult() {}
+
+class NetworkManager {
+public:
+    static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *stream);
+};
+
+// 0x002d26e4
+size_t NetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *stream)
+{
+    size_t total = size * nmemb;
+    FILE *fp = (FILE *)stream;
+    size_t written = fwrite(ptr, 1, total, fp);
+    if (written < total) {
+        printf("fwrite error: %d\n", ferror(fp));
+        return (size_t)-1;
+    }
+    return total;
+}
+
+} // namespace ffupserver

@@ -1,0 +1,285 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <ctype.h>
+#include <errno.h>
+#include <string.h>
+#include <unistd.h>
+#include <pthread.h>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <functional>
+
+namespace ffsdk {
+
+class Mutex {
+public:
+    uint8_t pad[0x18];
+    Mutex();
+    ~Mutex();
+};
+
+class CommServer {
+public:
+    enum CommMode {
+        MODE_NONE = 0
+    };
+    class CommListener;
+
+    CommMode m_mode;          // +0x04
+    Mutex *m_mutex;           // +0x08
+    CommListener *m_listener; // +0x0c
+
+    CommServer();
+    virtual ~CommServer();
+};
+
+// 0x002724f0
+CommServer::CommServer()
+    : m_mode(MODE_NONE), m_mutex(new Mutex()), m_listener(0)
+{
+}
+
+struct FileInfo {
+    uint32_t pad[5];
+};
+
+struct AsyncCopyParam {
+    std::string src;
+    std::string dst;
+    std::function<void(int, int)> progressCb;
+    std::function<void(int)> finishCb;
+
+    AsyncCopyParam(const AsyncCopyParam &other);
+    ~AsyncCopyParam();
+};
+
+// 0x00275590
+AsyncCopyParam::AsyncCopyParam(const AsyncCopyParam &other) = default;
+
+struct AsyncEntryListParam {
+    bool b0;
+    bool b1;
+    bool b2;
+    std::string dir;
+    std::string filter;
+    std::vector<std::string> exts;
+    std::function<void(int, const std::vector<FileInfo> &)> cb;
+
+    AsyncEntryListParam(const AsyncEntryListParam &other);
+};
+
+// 0x00275644
+AsyncEntryListParam::AsyncEntryListParam(const AsyncEntryListParam &other) = default;
+
+class FileManager {
+public:
+    static int rename(const std::string &oldPath, const std::string &newPath);
+    static int copy(const std::string &src, const std::string &dst,
+                    const std::function<void(int, int)> &progressCb);
+};
+
+// 0x002746b8
+int FileManager::rename(const std::string &oldPath, const std::string &newPath)
+{
+    if (::rename(oldPath.c_str(), newPath.c_str()) != 0) {
+        fprintf(stderr, "FileManager::rename line %d: %s -> %s (%s)\n",
+                297, oldPath.c_str(), newPath.c_str(), strerror(errno));
+        return -errno;
+    }
+    sync();
+    return 0;
+}
+
+// 0x0027524c
+void *asyncCopyThread(void *arg)
+{
+    AsyncCopyParam param(*((AsyncCopyParam *)arg));
+    delete (AsyncCopyParam *)arg;
+    int ret = FileManager::copy(param.src, param.dst, param.progressCb);
+    if (param.finishCb) {
+        param.finishCb(ret);
+    }
+    pthread_exit(&ret);
+}
+
+class Utils {
+public:
+    static std::string leftTrim(const std::string &str);
+    static std::string rightTrim(const std::string &str);
+    static std::string trim(const std::string &str);
+};
+
+// 0x0027aebc
+std::string Utils::leftTrim(const std::string &str)
+{
+    size_t start = 0;
+    while (start < str.size() && isspace(str[start])) {
+        start++;
+    }
+    return str.substr(start);
+}
+
+// 0x0027af18
+std::string Utils::rightTrim(const std::string &str)
+{
+    size_t end = str.size();
+    while (end > 0 && isspace(str[end - 1])) {
+        end--;
+    }
+    return str.substr(0, end);
+}
+
+// 0x0027af74
+std::string Utils::trim(const std::string &str)
+{
+    size_t start = 0;
+    size_t end = str.size();
+    while (start < str.size() && isspace(str[start])) {
+        start++;
+    }
+    while (end > 0 && isspace(str[end - 1])) {
+        end--;
+    }
+    return str.substr(start, end);
+}
+
+} // namespace ffsdk
+
+// ============================================================
+// CloudClient::saveRegistrationCodeToLocal
+// ============================================================
+
+class CloudClient {
+public:
+    int saveRegistrationCodeToLocal(const std::string &path, const std::string &code);
+};
+
+// 0x002c7498
+int CloudClient::saveRegistrationCodeToLocal(const std::string &path, const std::string &code)
+{
+    std::ofstream ofs;
+    ofs.open(path.c_str(), std::ios::out | std::ios::trunc);
+    if (!ofs) {
+        return -1;
+    }
+    ofs << code;
+    ofs.close();
+    return 0;
+}
+
+// ============================================================
+// ffupserver::UpdateServerImpl & callbacks
+// ============================================================
+
+namespace ffupserver {
+
+enum PackageType {
+    PKG_KERNEL = 0
+};
+
+struct CheckParam {
+    uint8_t pad[0x3c];
+    CheckParam &operator=(const CheckParam &other);
+};
+
+struct DownloadParam {
+    uint8_t pad[0x18];
+};
+
+struct PackageUpdateInfo {
+    uint8_t pad[0x18];
+};
+
+extern void *checkThreadFunc(void *arg);
+
+class UpdateServerImpl {
+public:
+    uint8_t pad0[0x24];
+    CheckParam m_checkParam;                                               // +0x24
+    uint8_t pad1[0x18];
+    pthread_t m_checkThread;                                               // +0x78
+    std::function<void(const PackageUpdateInfo &)> m_checkCb;              // +0x7c
+    DownloadParam m_downloadParam;                                         // +0x8c
+    uint8_t pad2[0x10];
+    std::function<void(PackageType, double, double)> m_downloadProgressCb; // +0xb4
+    uint8_t pad3[0x20];
+    pthread_attr_t m_attr;                                                 // +0xe4
+
+    bool threadExist(unsigned long tid);
+    int checkUpdate(const CheckParam &param,
+                    const std::function<void(const PackageUpdateInfo &)> &cb);
+    int download(const DownloadParam &param,
+                 const std::function<void(PackageType, double, double)> &progressCb);
+    void downloadCB(int code, const std::string &msg);
+};
+
+// 0x002cb9b0
+int UpdateServerImpl::checkUpdate(const CheckParam &param,
+                                  const std::function<void(const PackageUpdateInfo &)> &cb)
+{
+    m_checkCb = cb;
+    m_checkParam = param;
+    if (threadExist(m_checkThread)) {
+        return 0;
+    }
+    if (m_checkThread != 0) {
+        pthread_join(m_checkThread, 0);
+    }
+    int ret = pthread_create(&m_checkThread, &m_attr, checkThreadFunc, this);
+    if (ret < 0) {
+        fprintf(stderr, "%s: pthread_create failed\n", "checkUpdate");
+        return ret;
+    }
+    return 0;
+}
+
+// 0x002ce64c
+void *downloadThreadFunc(void *arg)
+{
+    UpdateServerImpl *impl = (UpdateServerImpl *)arg;
+    if (impl == 0) {
+        fprintf(stderr, "%s: impl is null\n", "downloadThreadFunc");
+        pthread_exit(0);
+    }
+    int ret = impl->download(impl->m_downloadParam, impl->m_downloadProgressCb);
+    std::string msg;
+    if (ret == 0) {
+        msg = "download success";
+    } else if (ret == 1) {
+        msg = "download canceled";
+    } else {
+        msg = "download failed";
+    }
+    impl->downloadCB(ret, msg);
+    pthread_exit(0);
+}
+
+struct ProgressCtx {
+    double baseOffset;                      // +0x00
+    double lastNow;                         // +0x08
+    uint32_t pad10;                         // +0x10
+    int (*cb)(void *, double, double);      // +0x14
+    void *ctx;                              // +0x18
+};
+
+// 0x002d2fb8
+int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow)
+{
+    (void)ultotal;
+    (void)ulnow;
+    ProgressCtx *p = (ProgressCtx *)clientp;
+    if (p != 0) {
+        if ((dltotal == 0.0 && dlnow == 0.0) || p->lastNow == dlnow) {
+            return 0;
+        }
+        p->lastNow = dlnow;
+        if (p->cb != 0) {
+            return p->cb(p->ctx, p->baseOffset + dltotal, p->baseOffset + dlnow);
+        }
+    }
+    return 0;
+}
+
+} // namespace ffupserver

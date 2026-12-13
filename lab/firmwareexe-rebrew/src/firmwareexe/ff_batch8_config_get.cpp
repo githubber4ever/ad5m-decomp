@@ -1,0 +1,893 @@
+#include <stdint.h>
+#include <string>
+
+namespace ffsdk {
+class Mutex {
+public:
+    void lock();
+    void unlock();
+};
+}
+
+namespace Json {
+class Value {
+public:
+    uint8_t pad[0x18];
+    bool isMember(const char *key) const;
+    Value &operator[](const char *key);
+    Value &operator=(const Value &other);
+    int asInt() const;
+    unsigned int asUInt() const;
+    bool asBool() const;
+    float asFloat() const;
+    double asDouble() const;
+};
+}
+
+class Config {
+public:
+    uint8_t raw[0x2f0];
+    ffsdk::Mutex m_mutex;
+
+    void setLeftExtruderXOffset(float);
+    void setLeftExtruderYOffset(float);
+    void setLeftExtruderZOffset(float);
+    void setzProbeOffset(float);
+    void setLogLevel(int);
+    void setExtruderLight(int);
+    void setKeepTempTime(int);
+    void setFanSpeed(int);
+    void setFanStatus(bool);
+    void setGuideStatus(bool);
+    void setFirstBuild(bool);
+    void setRecoverStatus(bool);
+    void setAirStatus(bool);
+    void setBrightness(int);
+    void setLeftFilamentDetect(bool);
+    void setBuzzerStatus(bool);
+    void setLedStatus(bool);
+    void setFilamentCumulative(float);
+    void setNozzleTempDifferentValue(int);
+    void setPrinterTotalTime(int);
+    void setWebConsoleFirst(bool);
+    void setRightFilamentDetect(bool);
+    void setPowerStatus(bool);
+    void setPowerDelayTime(int);
+    void setAutoCalibratonAppData(bool);
+    void setAutoCalibratonEveryPrint(bool);
+    void setXYZProtectTotalTime(int);
+    void setFlashCloudStatus(bool);
+    void setPolarCloudStatus(bool);
+    void setPrinterOsStatus(bool);
+    void setWifiHotspotStatus(bool);
+    void setEthernetStatus(bool);
+    void setWifiStationStatus(bool);
+    void setNetworkUdhcpcStatus(bool);
+    void setLanModeStatus(bool);
+    void setNetworkManualStatus(bool);
+    void setCameraDelay(float);
+    void setCameraStatus(bool);
+    void setCameraVideoStatus(bool);
+    void setInternalFilter(bool);
+    void setExternalFilter(bool);
+    void setLevelPrintPointZ(float);
+    void setCheckZFrist(bool);
+    void setCheckAppFrist(bool);
+    void setLcdProtect(bool);
+
+    std::string getPlatformAppUrl();
+    std::string getPlatformHealthxUrl();
+    void initLeftExtruderOffset();
+    void initCameraConfig();
+    float getLeftExtruderXOffset();
+    float getLeftExtruderYOffset();
+    float getLeftExtruderZOffset();
+    float getzProbeOffset();
+    int getLogLevel();
+    int getExtruderLight();
+    int getKeepTempTime();
+    int getFanSpeed();
+    bool getFanStatus();
+    bool getGuideStatus();
+    bool getFirstBuild();
+    bool getRecoverStatus();
+    bool getAirStatus();
+    int getBrightness();
+    bool getLeftFilamentDetect();
+    bool getBuzzerStatus();
+    bool getLedStatus();
+    float getFilamentCumulative();
+    int getNozzleTempDifferentValue();
+    int getPrinterTotalTime();
+    bool getWebConsoleFirst();
+    bool getRightFilamentDetect();
+    bool getPowerStatus();
+    int getPowerDelayTime();
+    bool getAutoCalibratonAppData();
+    bool getAutoCalibratonEveryPrint();
+    int getXYZProtectTotalTime();
+    bool getFlashCloudStatus();
+    bool getPolarCloudStatus();
+    bool getPrinterOsStatus();
+    bool getWifiHotspotStatus();
+    bool getEthernetStatus();
+    bool getWifiStationStatus();
+    bool getNetworkUdhcpcStatus();
+    bool getLanModeStatus();
+    bool getNetworkManualStatus();
+    float getCameraDelay();
+    bool getCameraStatus();
+    bool getCameraVideoStatus();
+    bool getInternalFilter();
+    bool getExternalFilter();
+    float getLevelPrintPointZ();
+    bool getCheckZFrist();
+    bool getCheckAppFrist();
+    bool getLcdProtect();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000ecba8
+std::string Config::getPlatformAppUrl() {
+    m_mutex.lock();
+    std::string r = *(std::string *)(raw + 0x268);
+    m_mutex.unlock();
+    return r;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ecbec
+std::string Config::getPlatformHealthxUrl() {
+    m_mutex.lock();
+    std::string r = *(std::string *)(raw + 0x26c);
+    m_mutex.unlock();
+    return r;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed2ec
+void Config::initLeftExtruderOffset() {
+    Json::Value &root = *(Json::Value *)raw;
+    if (root.isMember("leftExtruderOffset")) {
+        *(Json::Value *)(raw + 0x1a0) = root["leftExtruderOffset"];
+        getLeftExtruderXOffset();
+        getLeftExtruderYOffset();
+        getLeftExtruderZOffset();
+    } else {
+        setLeftExtruderXOffset(0.0f);
+        setLeftExtruderYOffset(0.0f);
+        setLeftExtruderZOffset(0.0f);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1700
+void Config::initCameraConfig() {
+    Json::Value &root = *(Json::Value *)raw;
+    if (root.isMember("camera")) {
+        *(Json::Value *)(raw + 0x148) = root["camera"];
+        getCameraStatus();
+        getCameraVideoStatus();
+        getCameraDelay();
+    } else {
+        setCameraStatus(true);
+        setCameraVideoStatus(false);
+        setCameraDelay(1.0f);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed0a0
+float Config::getLeftExtruderXOffset() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x1a0);
+    float &fld = *(float *)(raw + 0x190);
+    if (sec.isMember("xOffset")) {
+        fld = sec["xOffset"].asFloat();
+    } else {
+        m_mutex.unlock();
+        setLeftExtruderXOffset(0.0f);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed194
+float Config::getLeftExtruderYOffset() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x1a0);
+    float &fld = *(float *)(raw + 0x194);
+    if (sec.isMember("yOffset")) {
+        fld = sec["yOffset"].asFloat();
+    } else {
+        m_mutex.unlock();
+        setLeftExtruderYOffset(0.0f);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed288
+float Config::getLeftExtruderZOffset() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x1a0);
+    float &fld = *(float *)(raw + 0x198);
+    if (sec.isMember("zOffset")) {
+        fld = sec["zOffset"].asFloat();
+    } else {
+        m_mutex.unlock();
+        setLeftExtruderZOffset(0.0f);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed3d8
+float Config::getzProbeOffset() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x1a0);
+    float &fld = *(float *)(raw + 0x19c);
+    if (sec.isMember("zProbeOffset")) {
+        fld = sec["zProbeOffset"].asFloat();
+    } else {
+        m_mutex.unlock();
+        setzProbeOffset(0.0f);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed4c0
+int Config::getLogLevel() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x20);
+    int &fld = *(int *)(raw + 0x18);
+    if (sec.isMember("logLevel")) {
+        fld = sec["logLevel"].asInt();
+    } else {
+        m_mutex.unlock();
+        setLogLevel(1);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed940
+int Config::getExtruderLight() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    int &fld = *(int *)(raw + 0x84);
+    if (sec.isMember("extruderLight")) {
+        fld = sec["extruderLight"].asInt();
+    } else {
+        m_mutex.unlock();
+        setExtruderLight(100);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000eda2c
+int Config::getKeepTempTime() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    int &fld = *(int *)(raw + 0x88);
+    if (sec.isMember("keepTime")) {
+        fld = sec["keepTime"].asInt();
+    } else {
+        m_mutex.unlock();
+        setKeepTempTime(5);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000edb14
+int Config::getFanSpeed() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    int &fld = *(int *)(raw + 0x7c);
+    if (sec.isMember("fanSpeed")) {
+        fld = sec["fanSpeed"].asInt();
+    } else {
+        m_mutex.unlock();
+        setFanSpeed(10);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000edbfc
+bool Config::getFanStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x78);
+    if (sec.isMember("fanSwitch")) {
+        fld = sec["fanSwitch"].asBool();
+    } else {
+        m_mutex.unlock();
+        setFanStatus(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000edcec
+bool Config::getGuideStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x80);
+    if (sec.isMember("guide")) {
+        fld = sec["guide"].asBool();
+    } else {
+        m_mutex.unlock();
+        setGuideStatus(true);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000eddd8
+bool Config::getFirstBuild() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x81);
+    if (sec.isMember("firstBuild")) {
+        fld = sec["firstBuild"].asBool();
+    } else {
+        m_mutex.unlock();
+        setFirstBuild(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000edec8
+bool Config::getRecoverStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x94);
+    if (sec.isMember("recover")) {
+        fld = sec["recover"].asBool();
+    } else {
+        m_mutex.unlock();
+        setRecoverStatus(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000edfb8
+bool Config::getAirStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x97);
+    if (sec.isMember("filterAir")) {
+        fld = sec["filterAir"].asBool();
+    } else {
+        m_mutex.unlock();
+        setAirStatus(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee0a4
+int Config::getBrightness() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    int &fld = *(int *)(raw + 0x74);
+    if (sec.isMember("brightNess")) {
+        fld = sec["brightNess"].asInt();
+    } else {
+        m_mutex.unlock();
+        setBrightness(0);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee424
+bool Config::getLeftFilamentDetect() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x38);
+    if (sec.isMember("leftFilamentDetect")) {
+        fld = sec["leftFilamentDetect"].asBool();
+    } else {
+        m_mutex.unlock();
+        setLeftFilamentDetect(true);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee510
+bool Config::getBuzzerStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x3a);
+    if (sec.isMember("buzzerStatus")) {
+        fld = sec["buzzerStatus"].asBool();
+    } else {
+        m_mutex.unlock();
+        setBuzzerStatus(true);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee5fc
+bool Config::getLedStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x3b);
+    if (sec.isMember("ledStatus")) {
+        fld = sec["ledStatus"].asBool();
+    } else {
+        m_mutex.unlock();
+        setLedStatus(true);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee7dc
+float Config::getFilamentCumulative() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    float &fld = *(float *)(raw + 0x48);
+    if (sec.isMember("filamentCumulative")) {
+        fld = sec["filamentCumulative"].asInt();
+    } else {
+        m_mutex.unlock();
+        setFilamentCumulative(0.0f);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee8c4
+int Config::getNozzleTempDifferentValue() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    int &fld = *(int *)(raw + 0x4c);
+    if (sec.isMember("nozzleTempDifferentValue")) {
+        fld = sec["nozzleTempDifferentValue"].asInt();
+    } else {
+        m_mutex.unlock();
+        setNozzleTempDifferentValue(10);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee9a8
+int Config::getPrinterTotalTime() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    int &fld = *(int *)(raw + 0x50);
+    if (sec.isMember("printerTotalTime")) {
+        fld = sec["printerTotalTime"].asInt();
+    } else {
+        m_mutex.unlock();
+        setPrinterTotalTime(0);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef094
+bool Config::getWebConsoleFirst() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x1c8);
+    bool &fld = *(bool *)(raw + 0x1b8);
+    if (sec.isMember("isFirstLogin")) {
+        fld = sec["isFirstLogin"].asBool();
+    } else {
+        m_mutex.unlock();
+        setWebConsoleFirst(true);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef270
+bool Config::getRightFilamentDetect() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x39);
+    if (sec.isMember("rightFilamentDetect")) {
+        fld = sec["rightFilamentDetect"].asBool();
+    } else {
+        m_mutex.unlock();
+        setRightFilamentDetect(true);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef4b8
+bool Config::getPowerStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x95);
+    if (sec.isMember("powerOff")) {
+        fld = sec["powerOff"].asBool();
+    } else {
+        m_mutex.unlock();
+        setPowerStatus(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef5a8
+int Config::getPowerDelayTime() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    int &fld = *(int *)(raw + 0x90);
+    if (sec.isMember("powerTime")) {
+        fld = sec["powerTime"].asInt();
+    } else {
+        m_mutex.unlock();
+        setPowerDelayTime(30);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef694
+bool Config::getAutoCalibratonAppData() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x99);
+    if (sec.isMember("autoAppData")) {
+        fld = sec["autoAppData"].asBool();
+    } else {
+        m_mutex.unlock();
+        setAutoCalibratonAppData(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef784
+bool Config::getAutoCalibratonEveryPrint() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x98);
+    if (sec.isMember("autoEveryPrint")) {
+        fld = sec["autoEveryPrint"].asBool();
+    } else {
+        m_mutex.unlock();
+        setAutoCalibratonEveryPrint(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef870
+int Config::getXYZProtectTotalTime() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    int &fld = *(int *)(raw + 0x54);
+    if (sec.isMember("protectTotalTime")) {
+        fld = sec["protectTotalTime"].asInt();
+    } else {
+        m_mutex.unlock();
+        setXYZProtectTotalTime(1);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef958
+bool Config::getFlashCloudStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xd8);
+    bool &fld = *(bool *)(raw + 0xc8);
+    if (sec.isMember("flashCloudStatus")) {
+        fld = sec["flashCloudStatus"].asBool();
+    } else {
+        m_mutex.unlock();
+        setFlashCloudStatus(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000efd00
+bool Config::getPolarCloudStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x100);
+    bool &fld = *(bool *)(raw + 0xf0);
+    if (sec.isMember("polarCloudStatus")) {
+        fld = sec["polarCloudStatus"].asBool();
+    } else {
+        m_mutex.unlock();
+        setPolarCloudStatus(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f0338
+bool Config::getPrinterOsStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x128);
+    bool &fld = *(bool *)(raw + 0x118);
+    if (sec.isMember("printerosStatus")) {
+        fld = sec["printerosStatus"].asBool();
+    } else {
+        m_mutex.unlock();
+        setPrinterOsStatus(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f07d8
+bool Config::getWifiHotspotStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    bool &fld = *(bool *)(raw + 0x160);
+    if (sec.isMember("wifiHotspotStatus")) {
+        fld = sec["wifiHotspotStatus"].asBool();
+    } else {
+        m_mutex.unlock();
+        setWifiHotspotStatus(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f08c8
+bool Config::getEthernetStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    bool &fld = *(bool *)(raw + 0x162);
+    if (sec.isMember("ethernetStatus")) {
+        fld = sec["ethernetStatus"].asBool();
+    } else {
+        m_mutex.unlock();
+        setEthernetStatus(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f09b8
+bool Config::getWifiStationStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    bool &fld = *(bool *)(raw + 0x161);
+    if (sec.isMember("wifiStationStatus")) {
+        fld = sec["wifiStationStatus"].asBool();
+    } else {
+        m_mutex.unlock();
+        setWifiStationStatus(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f0aa8
+bool Config::getNetworkUdhcpcStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    bool &fld = *(bool *)(raw + 0x164);
+    if (sec.isMember("isUdhcpc")) {
+        fld = sec["isUdhcpc"].asBool();
+    } else {
+        m_mutex.unlock();
+        setNetworkUdhcpcStatus(true);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f0b94
+bool Config::getLanModeStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    bool &fld = *(bool *)(raw + 0x163);
+    if (sec.isMember("lanStatus")) {
+        fld = sec["lanStatus"].asBool();
+    } else {
+        m_mutex.unlock();
+        setLanModeStatus(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f0c84
+bool Config::getNetworkManualStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    bool &fld = *(bool *)(raw + 0x165);
+    if (sec.isMember("isManual")) {
+        fld = sec["isManual"].asBool();
+    } else {
+        m_mutex.unlock();
+        setNetworkManualStatus(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f14bc
+float Config::getCameraDelay() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x148);
+    float &fld = *(float *)(raw + 0x140);
+    if (sec.isMember("cameraDelay")) {
+        fld = sec["cameraDelay"].asFloat();
+    } else {
+        m_mutex.unlock();
+        setCameraDelay(1.0f);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f15ac
+bool Config::getCameraStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x148);
+    bool &fld = *(bool *)(raw + 0x144);
+    if (sec.isMember("cameraStatus")) {
+        fld = sec["cameraStatus"].asBool();
+    } else {
+        m_mutex.unlock();
+        setCameraStatus(true);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1698
+bool Config::getCameraVideoStatus() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0x148);
+    bool &fld = *(bool *)(raw + 0x145);
+    if (sec.isMember("cameraVideo")) {
+        fld = sec["cameraVideo"].asBool();
+    } else {
+        m_mutex.unlock();
+        setCameraVideoStatus(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f17e8
+bool Config::getInternalFilter() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x9a);
+    if (sec.isMember("internalFan")) {
+        fld = sec["internalFan"].asBool();
+    } else {
+        m_mutex.unlock();
+        setInternalFilter(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f18d8
+bool Config::getExternalFilter() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x9b);
+    if (sec.isMember("externalFan")) {
+        fld = sec["externalFan"].asBool();
+    } else {
+        m_mutex.unlock();
+        setExternalFilter(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f19d0
+float Config::getLevelPrintPointZ() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    float &fld = *(float *)(raw + 0xa0);
+    if (sec.isMember("zLevelOffset")) {
+        fld = sec["zLevelOffset"].asFloat();
+    } else {
+        m_mutex.unlock();
+        setLevelPrintPointZ(0.0f);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1abc
+bool Config::getCheckZFrist() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x9c);
+    if (sec.isMember("CheckZFrist")) {
+        fld = sec["CheckZFrist"].asBool();
+    } else {
+        m_mutex.unlock();
+        setCheckZFrist(true);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1ba8
+bool Config::getCheckAppFrist() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x9d);
+    if (sec.isMember("CheckAppFrist")) {
+        fld = sec["CheckAppFrist"].asBool();
+    } else {
+        m_mutex.unlock();
+        setCheckAppFrist(true);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f20a8
+bool Config::getLcdProtect() {
+    m_mutex.lock();
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    bool &fld = *(bool *)(raw + 0x96);
+    if (sec.isMember("lcdProtect")) {
+        fld = sec["lcdProtect"].asBool();
+    } else {
+        m_mutex.unlock();
+        setLcdProtect(false);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return fld;
+}

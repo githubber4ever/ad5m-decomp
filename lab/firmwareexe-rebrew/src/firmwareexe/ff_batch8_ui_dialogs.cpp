@@ -1,0 +1,406 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <unistd.h>
+#include <string>
+
+class QObject {
+public:
+    QObject(QObject *parent = 0);
+    virtual ~QObject();
+    static bool connect(const QObject *sender, const char *signal,
+                        const QObject *receiver, const char *member, int type = 0);
+};
+
+class QEvent {
+public:
+    uint8_t pad[8];
+    uint16_t t; // +0x08
+    int type() const { return t; }
+};
+
+class QApplication : public QObject {
+public:
+    virtual bool notify(QObject *obj, QEvent *e);
+};
+
+class QCoreApplication {
+public:
+    struct ProcessEventsFlags {
+        int i;
+        ProcessEventsFlags(int f = 0) : i(f) {}
+    };
+    static void processEvents(const ProcessEventsFlags &flags = ProcessEventsFlags());
+};
+
+class QTimer : public QObject {
+public:
+    void *m_dptr; // +0x04
+    int m_id;     // +0x08
+    bool isActive() const { return m_id >= 0; }
+    void start();
+    void start(int msec);
+    void stop();
+    static void singleShot(int msec, QObject *receiver, const char *member);
+};
+
+class QWidget : public QObject {
+public:
+    virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
+    virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void setVisible(bool visible); // +0x34
+    bool close();
+};
+
+class QProgressBar : public QWidget {
+public:
+    void setValue(int value);
+    void update();
+};
+
+class OneLableDialog {
+public:
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void closeMe(); // +0x10
+};
+
+namespace ffsdk {
+class Mutex {
+public:
+    uint8_t pad[0x18];
+    void lock();
+    void unlock();
+};
+}
+
+// ============================================================
+// MachineInfo & ChangeFilament modal launchers
+// ============================================================
+
+class Language : public QWidget {
+public:
+    uint8_t pad[0x14];
+    Language(QWidget *parent = 0);
+};
+extern Language *g_language;
+
+class MachineInfo : public QWidget {
+public:
+    void on_btnLanguage_clicked();
+    void on_btnExtruderType_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0019d65c
+void MachineInfo::on_btnLanguage_clicked()
+{
+    if (!g_language) {
+        g_language = new Language(0);
+        QObject::connect(g_language, "2sigLanguageChanged()", this, "1onLanguageChanged()");
+        g_language->setVisible(true);
+    }
+}
+
+class ExtruderTypeInfo : public QWidget {
+public:
+    uint8_t pad[0x14];
+    ExtruderTypeInfo(QWidget *parent = 0);
+};
+extern ExtruderTypeInfo *g_extruderTypeInfo;
+
+// ADDRESS: FIRMWAREEXE 0x0019fb04
+void MachineInfo::on_btnExtruderType_clicked()
+{
+    if (!g_extruderTypeInfo) {
+        g_extruderTypeInfo = new ExtruderTypeInfo(0);
+        QObject::connect(g_extruderTypeInfo, "2confirmTypeInfo(QString)", this, "1onConfirmTypeInfo(QString)");
+        g_extruderTypeInfo->setVisible(true);
+    }
+}
+
+class SelectFilament : public QWidget {
+public:
+    uint8_t pad[0x1c];
+    SelectFilament(QWidget *parent = 0);
+};
+extern SelectFilament *g_selectFilament;
+
+class ChangeFilament : public QWidget {
+public:
+    void on_showFilamentType_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x001a69fc
+void ChangeFilament::on_showFilamentType_clicked()
+{
+    if (!g_selectFilament) {
+        g_selectFilament = new SelectFilament(0);
+        g_selectFilament->setVisible(true);
+        QObject::connect(g_selectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    }
+}
+
+// ============================================================
+// GuiderLevelPrint
+// ============================================================
+
+class GuiderFilament : public QWidget {
+public:
+    uint8_t pad[0x3c];
+    GuiderFilament(QWidget *parent = 0);
+};
+extern GuiderFilament *g_guiderFilament;
+
+class GuiderLevelPrint : public QWidget {
+public:
+    struct Ui {
+        void *pad[9];
+        QWidget *waitWidget; // +0x24
+    };
+    struct Point {
+        float x, y, z;
+    };
+    uint8_t pad0[0x10];
+    Ui *ui;                 // +0x14
+    uint8_t pad1[0x04];
+    Point m_points[25];     // +0x1c .. +0x148
+    int m_cnt1;             // +0x148
+    int m_cnt2;             // +0x14c
+    QTimer *m_timer;        // +0x150
+    int m_state;            // +0x154
+
+    void preAutoCalibration();
+    void goLoadFilament();
+};
+
+// ADDRESS: FIRMWAREEXE 0x001906e4
+void GuiderLevelPrint::preAutoCalibration()
+{
+    m_cnt1 = 0;
+    m_cnt2 = 0;
+    for (int i = 0; i < 25; ++i) {
+        m_points[i].x = 0.0f;
+        m_points[i].y = 0.0f;
+        m_points[i].z = 0.0f;
+    }
+    if (!m_timer->isActive()) {
+        m_timer->start(1000);
+    }
+    ui->waitWidget->setVisible(true);
+    QTimer::singleShot(100, this, "1doAutoCalibration()");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001916a8
+void GuiderLevelPrint::goLoadFilament()
+{
+    m_timer->stop();
+    ui->waitWidget->setVisible(false);
+    m_state = 0;
+    if (!g_guiderFilament) {
+        g_guiderFilament = new GuiderFilament(0);
+    }
+    g_guiderFilament->setVisible(true);
+    close();
+}
+
+// ============================================================
+// PrintList::getInstance
+// ============================================================
+
+class PrintList {
+public:
+    PrintList();
+    ~PrintList();
+    static PrintList *getInstance();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000aa794
+PrintList *PrintList::getInstance()
+{
+    static PrintList instance;
+    return &instance;
+}
+
+// ============================================================
+// GlobalApplication::notify
+// ============================================================
+
+class GlobalApplication : public QApplication {
+public:
+    void *m_dptr;         // +0x04
+    QTimer *m_timer;      // +0x08
+    ffsdk::Mutex m_mutex; // +0x0c
+
+    virtual bool notify(QObject *obj, QEvent *e);
+};
+
+// ADDRESS: FIRMWAREEXE 0x001a9cf4
+bool GlobalApplication::notify(QObject *obj, QEvent *e)
+{
+    if (e->type() == 2) {
+        m_mutex.lock();
+        if (m_timer->isActive()) {
+            m_timer->stop();
+        }
+        m_mutex.unlock();
+    } else if (e->type() == 3) {
+        m_mutex.lock();
+        if (!m_timer->isActive()) {
+            m_timer->start();
+        }
+        m_mutex.unlock();
+    }
+    return QApplication::notify(obj, e);
+}
+
+// ============================================================
+// AppClient::getInternalStatus / getExternalStatus
+// ============================================================
+
+class Config {
+public:
+    bool getInternalFilter();
+    bool getExternalFilter();
+};
+
+class GetConfigFile {
+public:
+    Config *configFile();
+};
+
+extern GetConfigFile *getConfigFile();
+
+class AppClient {
+public:
+    std::string getInternalStatus();
+    std::string getExternalStatus();
+};
+
+// ADDRESS: FIRMWAREEXE 0x001b1f04
+std::string AppClient::getInternalStatus()
+{
+    bool on = getConfigFile()->configFile()->getInternalFilter();
+    std::string ret;
+    if (on) {
+        ret = "open";
+    } else {
+        ret = "close";
+    }
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1f68
+std::string AppClient::getExternalStatus()
+{
+    bool on = getConfigFile()->configFile()->getExternalFilter();
+    std::string ret;
+    if (on) {
+        ret = "open";
+    } else {
+        ret = "close";
+    }
+    return ret;
+}
+
+// ============================================================
+// CameraRun::CameraRun
+// ============================================================
+
+class CameraRun {
+public:
+    std::string m_dev; // +0x00
+    int m_fd;          // +0x04
+    CameraRun();
+};
+
+// 0x000f8378
+CameraRun::CameraRun()
+{
+    m_fd = -1;
+    m_dev = "/dev/video0";
+}
+
+// ============================================================
+// ClientAPI::ClientAPI / ~ClientAPI
+// ============================================================
+
+class ClientAPI : public QObject {
+public:
+    void *m_dptr;        // +0x04
+    int m_fd;            // +0x08
+    char *m_buf;         // +0x0c
+    int m_bufSize;       // +0x10
+    int m_f14;           // +0x14
+    int m_f18;           // +0x18
+    std::string m_str;   // +0x1c
+
+    ClientAPI();
+    virtual ~ClientAPI();
+};
+
+// 0x001508a8
+ClientAPI::ClientAPI()
+    : QObject(0), m_fd(-1), m_buf(0), m_bufSize(4096), m_f14(0), m_f18(0), m_str("")
+{
+    m_buf = new char[m_bufSize];
+}
+
+// 0x00150914
+ClientAPI::~ClientAPI()
+{
+}
+
+// ============================================================
+// UpdateMainDialog::showCheckProgress
+// ============================================================
+
+enum update_firmware_process {
+    PROC_IDLE = 0
+};
+
+class UpdateManager {
+public:
+    void getCurrentFirmwareUpdateProcess(update_firmware_process &p);
+    void setCheckUpdateStatus(bool status);
+    void setCurrentFirmwareUpdateProcess(update_firmware_process p);
+};
+
+class MainWindow {
+public:
+    uint8_t pad[0x2e4];
+    UpdateManager *m_updateMgr; // +0x2e4
+    bool getNetworkConnectStatus();
+};
+
+extern MainWindow *g_mainWindow;
+extern void *g_updateMainDialog;
+
+class UpdateMainDialog {
+public:
+    uint8_t pad[0x28];
+    QTimer *m_timer; // +0x28
+    bool m_first;    // +0x2c
+
+    int updateProcess();
+    void showCheckProgress();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00183284
+void UpdateMainDialog::showCheckProgress()
+{
+    if (!g_updateMainDialog)
+        return;
+    if (m_first) {
+        m_first = false;
+        if (g_mainWindow->getNetworkConnectStatus()) {
+            update_firmware_process proc;
+            g_mainWindow->m_updateMgr->getCurrentFirmwareUpdateProcess(proc);
+            if (proc == 4 || proc == 8) {
+                g_mainWindow->m_updateMgr->setCheckUpdateStatus(true);
+                g_mainWindow->m_updateMgr->setCurrentFirmwareUpdateProcess(PROC_IDLE);
+            }
+        }
+    }
+    if (updateProcess() < 0) {
+        m_timer->stop();
+    }
+}

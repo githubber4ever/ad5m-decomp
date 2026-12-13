@@ -1,0 +1,388 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <time.h>
+#include <errno.h>
+#include <unistd.h>
+#include <termios.h>
+#include <pthread.h>
+#include <string>
+#include <vector>
+
+// ============================================================
+// Qt minimal forward declarations
+// ============================================================
+
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+
+class QObject {
+public:
+    QObject(QObject *parent = 0);
+    virtual ~QObject();
+};
+
+class QApplication : public QObject {
+public:
+    virtual ~QApplication();
+};
+
+class QCoreApplication {
+public:
+    struct ProcessEventsFlags {
+        int i;
+        ProcessEventsFlags(int f = 0) : i(f) {}
+    };
+    static void processEvents(const ProcessEventsFlags &flags = ProcessEventsFlags());
+};
+
+class QWidget : public QObject {
+public:
+    virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
+    virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void setVisible(bool visible); // +0x34
+};
+
+class QDialog : public QWidget {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class QScrollBar {
+public:
+    int value() const;
+    void setValue(int val);
+};
+
+class QAbstractScrollArea {
+public:
+    QScrollBar *verticalScrollBar() const;
+};
+
+// ============================================================
+// qMetaTypeDeleteHelper / qMetaTypeConstructHelper
+// ============================================================
+
+enum dev_action_t {};
+enum Filament_Type {};
+enum ExtruderType {};
+enum Icon_Type {};
+
+template <typename T>
+void qMetaTypeDeleteHelper(T *t)
+{
+    delete t;
+}
+
+template <typename T>
+void *qMetaTypeConstructHelper(const T *t)
+{
+    if (!t)
+        return new T();
+    return new T(*t);
+}
+
+// 0x0005dbe8
+template void qMetaTypeDeleteHelper<dev_action_t>(dev_action_t *);
+// 0x0005dbec
+template void qMetaTypeDeleteHelper<Filament_Type>(Filament_Type *);
+// 0x0005dbf0
+template void qMetaTypeDeleteHelper<ExtruderType>(ExtruderType *);
+// 0x0005dbf4
+template void qMetaTypeDeleteHelper<Icon_Type>(Icon_Type *);
+
+// 0x0005dbf8
+template void *qMetaTypeConstructHelper<dev_action_t>(const dev_action_t *);
+// 0x0005dc14
+template void *qMetaTypeConstructHelper<Filament_Type>(const Filament_Type *);
+// 0x0005dc30
+template void *qMetaTypeConstructHelper<ExtruderType>(const ExtruderType *);
+// 0x0005dc4c
+template void *qMetaTypeConstructHelper<Icon_Type>(const Icon_Type *);
+
+// ============================================================
+// Free FlashForge callbacks & helpers
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x0025d550
+size_t onReadFileData(void *ptr, size_t size, size_t nmemb, FILE *fp)
+{
+    return fread(ptr, size, nmemb, fp);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b0958
+size_t videoOnReadFileData(void *ptr, size_t size, size_t nmemb, FILE *fp)
+{
+    if (!fp)
+        return 0;
+    return fread(ptr, size, nmemb, fp);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00044864
+size_t timezoneWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
+{
+    if (!userp)
+        return 0;
+    size_t total = size * nmemb;
+    static_cast<std::string *>(userp)->append(static_cast<const char *>(contents), total);
+    return total;
+}
+
+namespace WIFINAMESPACE {
+// 0x000d372c
+size_t wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
+{
+    if (!userp)
+        return 0;
+    size_t total = size * nmemb;
+    static_cast<std::string *>(userp)->append(static_cast<const char *>(contents), total);
+    return total;
+}
+}
+
+class PrintList : public QObject {
+public:
+    static PrintList *getInstance();
+    void doFileScan();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000b17d8
+void *fileScanThread(void *)
+{
+    PrintList::getInstance()->doFileScan();
+    return 0;
+}
+
+static long g_openmax = 0;
+
+// ADDRESS: FIRMWAREEXE 0x0015bce8
+long open_max()
+{
+    if (g_openmax == 0) {
+        errno = 0;
+        if ((g_openmax = sysconf(_SC_OPEN_MAX)) < 0) {
+            if (errno == 0)
+                g_openmax = 1024;
+            else
+                printf("sysconf error for _SC_OPEN_MAX");
+        }
+    }
+    return g_openmax;
+}
+
+// ============================================================
+// Destructors: GlobalApplication, OssLogUploader
+// ============================================================
+
+namespace ffsdk {
+class Mutex {
+public:
+    uint8_t pad[0x18];
+    ~Mutex() throw();
+};
+struct FileInfo {
+    uint32_t pad[5];
+};
+}
+
+class GlobalApplication : public QApplication {
+public:
+    void *m_dptr;         // +0x04 (QObject::d_ptr)
+    void *m_f08;          // +0x08
+    ffsdk::Mutex m_mutex; // +0x0c
+    virtual ~GlobalApplication();
+};
+
+// 0x001a9ca4 (D1) and 0x001a9cc0 (D0)
+GlobalApplication::~GlobalApplication()
+{
+}
+
+class OssLogUploader : public QObject {
+public:
+    void cancel() throw();
+    virtual ~OssLogUploader();
+};
+
+// 0x0025d740 (D1) and 0x0025d75c (D0)
+OssLogUploader::~OssLogUploader()
+{
+    cancel();
+}
+
+// ============================================================
+// Class methods: ShowFileList, Serial, Settings, License,
+// Print, GlobalDomainManager, AppRegInfo,
+// CloudDecompressingDialog, CameraFacade, SetParameter
+// ============================================================
+
+class ShowFileList {
+public:
+    uint8_t pad[0x20];
+    std::vector<ffsdk::FileInfo> m_queueList; // +0x20
+    void getQueueListFile(std::vector<ffsdk::FileInfo> &out);
+};
+
+// 0x00068688
+void ShowFileList::getQueueListFile(std::vector<ffsdk::FileInfo> &out)
+{
+    out = m_queueList;
+}
+
+class Serial {
+public:
+    uint8_t pad0[0x08];
+    int m_fd;                    // +0x08
+    uint8_t pad1[0x0c];
+    struct termios m_oldTermios; // +0x18
+
+    std::string errmsg();
+    int close();
+    static int close(int fd);
+};
+
+// ADDRESS: FIRMWAREEXE 0x000b2eb4
+std::string Serial::errmsg()
+{
+    return "";
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b3080
+int Serial::close()
+{
+    if (m_fd > 0) {
+        if (tcsetattr(m_fd, TCSANOW, &m_oldTermios) < 0) {
+            printf("tcsetattr error: %s\n", strerror(errno));
+        }
+        close(m_fd);
+        m_fd = -1;
+    }
+    return 0;
+}
+
+class License {
+public:
+    struct Ui {
+        void *pad0;
+        QAbstractScrollArea *textEdit; // +0x04
+    };
+    uint8_t pad[0x14];
+    Ui *ui; // +0x14
+
+    void on_down_pressed();
+    void on_up_pressed();
+};
+
+// ADDRESS: FIRMWAREEXE 0x001991cc
+void License::on_down_pressed()
+{
+    QScrollBar *sb = ui->textEdit->verticalScrollBar();
+    sb->setValue(sb->value() + 10);
+    QCoreApplication::processEvents();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001991f8
+void License::on_up_pressed()
+{
+    QScrollBar *sb = ui->textEdit->verticalScrollBar();
+    if (sb->value() > 0) {
+        int v = sb->value() - 10;
+        sb->setValue(v < 0 ? 0 : v);
+        QCoreApplication::processEvents();
+    }
+}
+
+struct AppRegInfo {
+    std::string s0, s1, s2, s3, s4, s5, s6, s7, s8, s9;
+    uint32_t p10, p11;
+    std::string s12, s13, s14, s15, s16;
+    uint32_t p17, p18, p19;
+    std::string s20, s21, s22, s23, s24, s25, s26, s27, s28, s29, s30, s31;
+
+    AppRegInfo();
+};
+
+// 0x001d261c
+AppRegInfo::AppRegInfo() {}
+
+class CloudDecompressingDialog : public QWidget {
+public:
+    static CloudDecompressingDialog *s_instance;
+    uint8_t pad[0x14];
+
+    CloudDecompressingDialog(QWidget *parent = 0);
+    static void showDialog();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00266658
+void CloudDecompressingDialog::showDialog()
+{
+    if (s_instance)
+        return;
+    CloudDecompressingDialog *dlg = new CloudDecompressingDialog(0);
+    dlg->setVisible(true);
+    QCoreApplication::processEvents();
+}
+
+class CameraFacade : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ADDRESS: FIRMWAREEXE 0x002715f4
+void CameraFacade::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        CameraFacade *_t = static_cast<CameraFacade *>(_o);
+        switch (_id) {
+        case 0: {
+            bool arg = (*reinterpret_cast<bool *>(_a[1]));
+            void *_args[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&arg)) };
+            QMetaObject::activate(_t, &staticMetaObject, 0, _args);
+            break;
+        }
+        case 1:
+            QMetaObject::activate(_t, &staticMetaObject, 1, 0);
+            break;
+        default: ;
+        }
+    }
+}
+
+class SetParameter : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void on_decrease_clicked();
+    void on_increase_clicked();
+    void on_ok_clicked();
+    void on_cancel_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0026b760
+void SetParameter::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        SetParameter *_t = static_cast<SetParameter *>(_o);
+        switch (_id) {
+        case 0: {
+            int arg = (*reinterpret_cast<int *>(_a[1]));
+            void *_args[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&arg)) };
+            QMetaObject::activate(_t, &staticMetaObject, 0, _args);
+            break;
+        }
+        case 1: _t->on_decrease_clicked(); break;
+        case 2: _t->on_increase_clicked(); break;
+        case 3: _t->on_ok_clicked(); break;
+        case 4: _t->on_cancel_clicked(); break;
+        default: ;
+        }
+    }
+}

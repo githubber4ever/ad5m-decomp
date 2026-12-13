@@ -1,0 +1,862 @@
+#include <stdint.h>
+#include <string>
+
+namespace ffsdk {
+class Mutex {
+public:
+    void lock();
+    void unlock();
+};
+}
+
+namespace Json {
+class Value {
+public:
+    uint8_t pad[0x18];
+    Value(int v);
+    Value(unsigned int v);
+    Value(long long v);
+    Value(double v);
+    Value(bool v);
+    Value(const std::string &v);
+    Value(const Value &other);
+    ~Value();
+    Value &operator=(Value &&other);
+    Value &operator[](const char *key);
+};
+}
+
+class Config {
+public:
+    uint8_t raw[0x2f0];
+    ffsdk::Mutex m_mutex;
+
+    void writeToConfig();
+    void savePlatformConfig();
+    void setLeftExtruderXOffset(float v);
+    void setLeftExtruderYOffset(float v);
+    void setLeftExtruderZOffset(float v);
+    void setzProbeOffset(float v);
+    void setLogLevel(int v);
+    void setLogSaveDir(const std::string & v);
+    void setFileModifyTime(const std::string & v);
+    void setExtruderLight(int v);
+    void setKeepTempTime(int v);
+    void setFanSpeed(int v);
+    void setFanStatus(bool v);
+    void setGuideStatus(bool v);
+    void setFirstBuild(bool v);
+    void setRecoverStatus(bool v);
+    void setAirStatus(bool v);
+    void setBrightness(int v);
+    void setSelectExtruder(const std::string & v);
+    void setLeftFilamentDetect(bool v);
+    void setBuzzerStatus(bool v);
+    void setLedStatus(bool v);
+    void setFilamentCumulative(float v);
+    void setNozzleTempDifferentValue(int v);
+    void setPrinterLanguage(const std::string & v);
+    void setPrinterSerialNumber(const std::string & v);
+    void setWebConsoleUser(const std::string & v);
+    void setWebConsolePass(const std::string & v);
+    void setWebConsoleFirst(bool v);
+    void setRightFilamentDetect(bool v);
+    void setPrinterName(const std::string & v);
+    void setPowerStatus(bool v);
+    void setPowerDelayTime(int v);
+    void setAutoCalibratonAppData(bool v);
+    void setAutoCalibratonEveryPrint(bool v);
+    void setFlashCloudStatus(bool v);
+    void setFlashCloudRegCode(const std::string & v);
+    void setFlashCloudServerUrl(const std::string & v);
+    void setPolarCloudStatus(bool v);
+    void setPolarCloudAccount(const std::string & v);
+    void setPolarCloudPINCode(const std::string & v);
+    void setPolarCloudSerialNo(const std::string & v);
+    void setPrinterOsStatus(bool v);
+    void setPrinterOsCode(const std::string & v);
+    void setPrinterOsToken(const std::string & v);
+    void setWifiHotspotStatus(bool v);
+    void setEthernetStatus(bool v);
+    void setWifiStationStatus(bool v);
+    void setNetworkUdhcpcStatus(bool v);
+    void setLanModeStatus(bool v);
+    void setNetworkManualStatus(bool v);
+    void setNetworkIp(const std::string & v);
+    void setNetworkGateway(const std::string & v);
+    void setNetworkNetmask(const std::string & v);
+    void setNetworkDns(const std::string & v);
+    void setCameraDelay(float v);
+    void setCameraStatus(bool v);
+    void setCameraVideoStatus(bool v);
+    void setInternalFilter(bool v);
+    void setExternalFilter(bool v);
+    void setLevelPrintPointZ(float v);
+    void setCheckZFrist(bool v);
+    void setCheckAppFrist(bool v);
+    void setPrinterLocalName(const std::string & v);
+    void setExtruderTypeInfo(const std::string & v);
+    void setLanModeCode(const std::string & v);
+    void setLcdProtect(bool v);
+    void setPlatformAppUrl(const std::string & v);
+    void setPlatformHealthxUrl(const std::string & v);
+    void setBootstrapUrl(const std::string & v);
+    void setLastDomainSyncMs(long long v);
+};
+
+// ADDRESS: FIRMWAREEXE 0x000ed010
+void Config::setLeftExtruderXOffset(float v) {
+    m_mutex.lock();
+    *(float *)(raw + 0x190) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x1a0);
+    sec["xOffset"] = Json::Value((double)v);
+    (*(Json::Value *)raw)["leftExtruderOffset"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed104
+void Config::setLeftExtruderYOffset(float v) {
+    m_mutex.lock();
+    *(float *)(raw + 0x194) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x1a0);
+    sec["yOffset"] = Json::Value((double)v);
+    (*(Json::Value *)raw)["leftExtruderOffset"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed1f8
+void Config::setLeftExtruderZOffset(float v) {
+    m_mutex.lock();
+    *(float *)(raw + 0x198) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x1a0);
+    sec["zOffset"] = Json::Value((double)v);
+    (*(Json::Value *)raw)["leftExtruderOffset"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed348
+void Config::setzProbeOffset(float v) {
+    m_mutex.lock();
+    *(float *)(raw + 0x19c) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x1a0);
+    sec["zProbeOffset"] = Json::Value((double)v);
+    (*(Json::Value *)raw)["leftExtruderOffset"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed43c
+void Config::setLogLevel(int v) {
+    m_mutex.lock();
+    *(int *)(raw + 0x18) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x20);
+    sec["logLevel"] = Json::Value(v);
+    (*(Json::Value *)raw)["log"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000ed520
+void Config::setLogSaveDir(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x1c) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x20);
+    sec["logSaveDir"] = Json::Value(v);
+    (*(Json::Value *)raw)["log"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000ed75c
+void Config::setFileModifyTime(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x70) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["modifyTime"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed8b8
+void Config::setExtruderLight(int v) {
+    m_mutex.lock();
+    *(int *)(raw + 0x84) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["extruderLight"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed9a4
+void Config::setKeepTempTime(int v) {
+    m_mutex.lock();
+    *(int *)(raw + 0x88) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["keepTime"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000eda90
+void Config::setFanSpeed(int v) {
+    m_mutex.lock();
+    *(int *)(raw + 0x7c) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["fanSpeed"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000edb74
+void Config::setFanStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x78) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["fanSwitch"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000edc64
+void Config::setGuideStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x80) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["guide"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000edd50
+void Config::setFirstBuild(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x81) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["firstBuild"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ede40
+void Config::setRecoverStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x94) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["recover"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000edf30
+void Config::setAirStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x97) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["filterAir"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee020
+void Config::setBrightness(int v) {
+    m_mutex.lock();
+    *(int *)(raw + 0x74) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["brightNess"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000ee104
+void Config::setSelectExtruder(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x64) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["extruderType"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee39c
+void Config::setLeftFilamentDetect(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x38) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["leftFilamentDetect"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee488
+void Config::setBuzzerStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x3a) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["buzzerStatus"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee574
+void Config::setLedStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x3b) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["ledStatus"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee74c
+void Config::setFilamentCumulative(float v) {
+    m_mutex.lock();
+    float &fld = *(float *)(raw + 0x48);
+    fld += v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["filamentCumulative"] = Json::Value((double)fld);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee840
+void Config::setNozzleTempDifferentValue(int v) {
+    m_mutex.lock();
+    *(int *)(raw + 0x4c) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["nozzleTempDifferentValue"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000eea94
+void Config::setPrinterLanguage(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x58) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["printerLanguage"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000eebf0
+void Config::setPrinterSerialNumber(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x5c) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["printerSerialNumber"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000eed4c
+void Config::setWebConsoleUser(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x1bc) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x1c8);
+    sec["userID"] = Json::Value(v);
+    (*(Json::Value *)raw)["webConsole"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000eeeac
+void Config::setWebConsolePass(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x1c0) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x1c8);
+    sec["userPass"] = Json::Value(v);
+    (*(Json::Value *)raw)["webConsole"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef00c
+void Config::setWebConsoleFirst(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x1b8) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x1c8);
+    sec["isFirstLogin"] = Json::Value(v);
+    (*(Json::Value *)raw)["webConsole"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef1e8
+void Config::setRightFilamentDetect(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x39) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["rightFilamentDetect"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000ef2d4
+void Config::setPrinterName(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x60) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["printerName"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef430
+void Config::setPowerStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x95) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["powerOff"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef520
+void Config::setPowerDelayTime(int v) {
+    m_mutex.lock();
+    *(int *)(raw + 0x90) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["powerTime"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef60c
+void Config::setAutoCalibratonAppData(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x99) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["autoAppData"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef6fc
+void Config::setAutoCalibratonEveryPrint(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x98) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["autoEveryPrint"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ef8d0
+void Config::setFlashCloudStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0xc8) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xd8);
+    sec["flashCloudStatus"] = Json::Value(v);
+    (*(Json::Value *)raw)["flashcloud"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000ef9c0
+void Config::setFlashCloudRegCode(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0xd0) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xd8);
+    sec["flashCloudRegCode"] = Json::Value(v);
+    (*(Json::Value *)raw)["flashcloud"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000efb1c
+void Config::setFlashCloudServerUrl(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0xd4) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xd8);
+    sec["flashCloudServerUrl"] = Json::Value(v);
+    (*(Json::Value *)raw)["flashcloud"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000efc78
+void Config::setPolarCloudStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0xf0) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x100);
+    sec["polarCloudStatus"] = Json::Value(v);
+    (*(Json::Value *)raw)["polarcloud"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000efd68
+void Config::setPolarCloudAccount(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0xf4) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x100);
+    sec["polarCloudAccount"] = Json::Value(v);
+    (*(Json::Value *)raw)["polarcloud"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000efec4
+void Config::setPolarCloudPINCode(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0xf8) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x100);
+    sec["polarCloudPINCode"] = Json::Value(v);
+    (*(Json::Value *)raw)["polarcloud"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000f0020
+void Config::setPolarCloudSerialNo(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0xfc) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x100);
+    sec["polarCloudSerialNo"] = Json::Value(v);
+    (*(Json::Value *)raw)["polarcloud"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f02b0
+void Config::setPrinterOsStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x118) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x128);
+    sec["printerosStatus"] = Json::Value(v);
+    (*(Json::Value *)raw)["printeroscloud"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000f03a0
+void Config::setPrinterOsCode(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x11c) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x128);
+    sec["printerosCode"] = Json::Value(v);
+    (*(Json::Value *)raw)["printeroscloud"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000f0500
+void Config::setPrinterOsToken(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x120) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x128);
+    sec["printerosToken"] = Json::Value(v);
+    (*(Json::Value *)raw)["printeroscloud"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f0750
+void Config::setWifiHotspotStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x160) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    sec["wifiHotspotStatus"] = Json::Value(v);
+    (*(Json::Value *)raw)["network"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f0840
+void Config::setEthernetStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x162) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    sec["ethernetStatus"] = Json::Value(v);
+    (*(Json::Value *)raw)["network"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f0930
+void Config::setWifiStationStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x161) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    sec["wifiStationStatus"] = Json::Value(v);
+    (*(Json::Value *)raw)["network"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f0a20
+void Config::setNetworkUdhcpcStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x164) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    sec["isUdhcpc"] = Json::Value(v);
+    (*(Json::Value *)raw)["network"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f0b0c
+void Config::setLanModeStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x163) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    sec["lanStatus"] = Json::Value(v);
+    (*(Json::Value *)raw)["network"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f0bfc
+void Config::setNetworkManualStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x165) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    sec["isManual"] = Json::Value(v);
+    (*(Json::Value *)raw)["network"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000f0cec
+void Config::setNetworkIp(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x168) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    sec["configIp"] = Json::Value(v);
+    (*(Json::Value *)raw)["network"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000f0e4c
+void Config::setNetworkGateway(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x16c) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    sec["configGateway"] = Json::Value(v);
+    (*(Json::Value *)raw)["network"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000f0fac
+void Config::setNetworkNetmask(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x170) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    sec["configNetmask"] = Json::Value(v);
+    (*(Json::Value *)raw)["network"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000f110c
+void Config::setNetworkDns(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x174) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x178);
+    sec["configDns"] = Json::Value(v);
+    (*(Json::Value *)raw)["network"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f142c
+void Config::setCameraDelay(float v) {
+    m_mutex.lock();
+    *(float *)(raw + 0x140) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x148);
+    sec["cameraDelay"] = Json::Value((double)v);
+    (*(Json::Value *)raw)["cameraInfo"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1524
+void Config::setCameraStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x144) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x148);
+    sec["cameraStatus"] = Json::Value(v);
+    (*(Json::Value *)raw)["cameraInfo"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1610
+void Config::setCameraVideoStatus(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x145) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x148);
+    sec["cameraVideo"] = Json::Value(v);
+    (*(Json::Value *)raw)["cameraInfo"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1760
+void Config::setInternalFilter(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x9a) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["internalFan"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1850
+void Config::setExternalFilter(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x9b) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["externalFan"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1940
+void Config::setLevelPrintPointZ(float v) {
+    m_mutex.lock();
+    *(float *)(raw + 0xa0) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["zLevelOffset"] = Json::Value((double)v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1a34
+void Config::setCheckZFrist(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x9c) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["CheckZFrist"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1b20
+void Config::setCheckAppFrist(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x9d) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["CheckAppFrist"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000f1c0c
+void Config::setPrinterLocalName(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x68) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["localName"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000f1d68
+void Config::setExtruderTypeInfo(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x6c) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["extruderTypeInfo"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000f1ec4
+void Config::setLanModeCode(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x3c) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["lanCode"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f2020
+void Config::setLcdProtect(bool v) {
+    m_mutex.lock();
+    *(bool *)(raw + 0x96) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0xb0);
+    sec["lcdProtect"] = Json::Value(v);
+    (*(Json::Value *)raw)["general"] = Json::Value(sec);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// 0x000f46b8
+void Config::setPlatformAppUrl(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x268) = v;
+    *(std::string *)(raw + 0x274) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x290);
+    sec["appUrl"] = Json::Value(v);
+    savePlatformConfig();
+    m_mutex.unlock();
+}
+
+// 0x000f4720
+void Config::setPlatformHealthxUrl(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x26c) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x290);
+    sec["healthxUrl"] = Json::Value(v);
+    savePlatformConfig();
+    m_mutex.unlock();
+}
+
+// 0x000f4780
+void Config::setBootstrapUrl(const std::string & v) {
+    m_mutex.lock();
+    *(std::string *)(raw + 0x270) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x290);
+    sec["bootstrapUrl"] = Json::Value(v);
+    savePlatformConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f4928
+void Config::setLastDomainSyncMs(long long v) {
+    m_mutex.lock();
+    *(long long *)(raw + 0x288) = v;
+    Json::Value &sec = *(Json::Value *)(raw + 0x290);
+    sec["lastDomainSyncMs"] = Json::Value(v);
+    savePlatformConfig();
+    m_mutex.unlock();
+}
