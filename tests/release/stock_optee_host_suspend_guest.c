@@ -32,8 +32,8 @@ void standby_host_dcache_disable(void) {
 }
 void standby_host_mmu_enable(void) { require(stage == 5); stage = 6; }
 void standby_host_mmu_disable(void) { require(stage == 6); stage = 7; }
-void *memcpy(void *dst, const void *src, unsigned n) {
-    unsigned i;
+void *memcpy(void *dst, const void *src, size_t n) {
+    size_t i;
     if ((uintptr_t)dst == 0x20000) {
         if (stage == 1) {
             require(src == sunxi_standby_wrapper_start && n == 16384); stage = 2;
