@@ -17,7 +17,7 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class GuiderQrencode : public QDialog {
+class GuiderQrencode : public QWidget { // _ZTI14GuiderQrencode base _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE
 public:
     void on_back_clicked();
     void on_out_clicked();
@@ -48,7 +48,7 @@ void GuiderQrencode::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
 }
 int GuiderQrencode::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
-    _id = QDialog::qt_metacall(_c, _id, _a);
+    _id = QWidget::qt_metacall(_c, _id, _a);
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
