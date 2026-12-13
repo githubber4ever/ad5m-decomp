@@ -187,6 +187,15 @@ public:
 
 class XMLElement : public XMLNode {
 public:
+    enum ElementClosingType {
+        OPEN,
+        CLOSED,
+        CLOSING
+    };
+
+    ElementClosingType _closingType; // +0x34
+    XMLAttribute *_rootAttribute;    // +0x38
+
     const char *Name() const;
     void SetName(const char *str, bool staticMem = false);
 
