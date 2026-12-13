@@ -29,6 +29,8 @@ def _find_linaro_cross():
     candidates = [
         os.environ.get('CROSS_COMPILE', ''),
         str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+        str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+        str(ROOT / 'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
     ]
     for prefix in candidates:
         if prefix and Path(prefix + 'ld').is_file() and Path(prefix + 'as').is_file():
@@ -89,7 +91,7 @@ class StockKernelBuildIdScriptTest(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
-@unittest.skipUnless(CALC and CROSS, 'requires pyelftools and Linaro 5.3.1 toolchain')
+@unittest.skipUnless(CALC is not None and getattr(CALC, 'ELFFile', None) is not None and CROSS, 'requires pyelftools and Linaro 5.3.1/4.9.4 toolchain')
 class StockKernelBuildIdLinkerTest(unittest.TestCase):
     def test_link_time_hex_build_id_overrides_default_and_preserves_layout(self):
         with tempfile.TemporaryDirectory() as tmp:

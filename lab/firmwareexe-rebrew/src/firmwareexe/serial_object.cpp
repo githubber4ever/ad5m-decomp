@@ -4,6 +4,12 @@
 #include <string>
 #include <memory>
 
+// Staged Qt 4.8.6 headers live in the untracked build/ tree; rebrew
+// compiles with the per-function cflags recorded in
+// rebrew-functions.toml (-I../../build/upstream-libs/qt-4.8.6/include),
+// so a bare `rebrew test` with default flags fails here by design.
+// GCC 4.9 has no #pragma GCC diagnostic push for include-path fallback,
+// so do not "fix" this with relative includes into build/ (forbidden).
 #include <QtCore/QString>
 #include <QtCore/QMutex>
 #include <QtCore/QTextStream>

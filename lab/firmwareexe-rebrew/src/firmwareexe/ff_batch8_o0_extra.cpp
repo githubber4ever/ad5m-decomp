@@ -13,6 +13,11 @@
 
 // TU layout: single -O0 -std=gnu++11 batch TU (ffsdk -O0 cluster, NOT the
 // -O2 project-default Qt TUs -- do not merge across that flag boundary).
+// Binding drift (2026-12-13): 0x275590/0x275644/0x2cb9b0 stored names in
+// rebrew-functions.toml carry "(copy)"/"(async)" suffixes the anchor
+// parser never produces, so rebrew skips those three records (9 of 12
+// anchors test). Repair is `rebrew source binding rebind` via CLI only;
+// never hand-edit the toml. Definitions/SYMBOLs below are unchanged.
 // Blocks below in VA order grouped by owning class: ffsdk CommServer
 // (0x2724f0), FileManager/asyncCopy (0x2746b8..0x275644), Utils trim
 // (0x27aebc..0x27af74), then the ffupserver/CloudClient -O0 cluster

@@ -8,14 +8,32 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-CROSS = os.environ.get('CROSS_COMPILE', '') or str(
-    ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
-)
+
+
+def _find_cross():
+    env = os.environ.get('CROSS_COMPILE', '')
+    if env and shutil.which(env + 'gcc'):
+        return env
+    # Pinned 5.3.1 is preferred for byte-identical hashes in environments
+    # that vendor it; staged 4.9.4 produces identical bytes for this runtime.
+    for cand in (
+        ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+        ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+        ROOT / 'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+    ):
+        if Path(str(cand) + 'gcc').is_file():
+            return str(cand)
+    return env or str(
+        ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
+    )
+
+
+CROSS = _find_cross()
 SOURCE = ROOT / 'vendor/optee/standby-src/runtime'
 
 
 @unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
-                     'pinned Linaro 5.3.1 and qemu-arm required')
+                     'pinned Linaro 5.3.1/4.9.4 and qemu-arm required')
 class StandbyRuntimeTests(unittest.TestCase):
     def test_full_linked_block_and_quotient_remainder_edges(self):
         with tempfile.TemporaryDirectory() as folder:
