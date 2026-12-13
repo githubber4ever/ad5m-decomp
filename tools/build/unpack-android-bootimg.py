@@ -100,8 +100,11 @@ def main(argv: list[str]) -> int:
         extra_cmdline = extra_cmdline.split(b"\x00", 1)[0].decode("utf-8", "replace")
         # bootimg.cfg is line-oriented key=value; reject control characters
         # that would forge extra keys instead of writing an ambiguous cfg.
+        # The source path is written on the cfg's first line, so it needs
+        # the same check (a newline in the filename would forge cfg keys).
         for label, value in (("name", name), ("cmdline", cmdline),
-                             ("extra_cmdline", extra_cmdline)):
+                             ("extra_cmdline", extra_cmdline),
+                             ("boot_img path", boot_img)):
             if any(ord(c) < 0x20 or ord(c) == 0x7f for c in value):
                 sys.stderr.write(f"ERROR: invalid control character in {label}\n")
                 return 1

@@ -22,6 +22,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
 #include <sys/ioctl.h>
 #include <time.h>
 #include <unistd.h>
@@ -301,15 +302,23 @@ int main(int argc, char *argv[]) {
             print_usage(argv[0]);
             return 2;
         } else if (strcmp(argv[i], "--note-ms") == 0 && i + 1 < argc) {
-            note_ms = atoi(argv[++i]);
-            if (note_ms < 1 || note_ms > 10000) {
-                note_ms = 120;
+            char *end = NULL;
+            errno = 0;
+            long v = strtol(argv[++i], &end, 10);
+            if (errno != 0 || end == argv[i] || *end != '\0' || v < 1 || v > 10000) {
+                fprintf(stderr, "ad5m-chime: '--note-ms' needs an integer in 1..10000, got '%s'\n", argv[i]);
+                return 2;
             }
+            note_ms = (int)v;
         } else if (strcmp(argv[i], "--sample-rate") == 0 && i + 1 < argc) {
-            sample_rate = atoi(argv[++i]);
-            if (sample_rate < 8000 || sample_rate > 96000) {
-                sample_rate = 44100;
+            char *end = NULL;
+            errno = 0;
+            long v = strtol(argv[++i], &end, 10);
+            if (errno != 0 || end == argv[i] || *end != '\0' || v < 8000 || v > 96000) {
+                fprintf(stderr, "ad5m-chime: '--sample-rate' needs an integer in 8000..96000, got '%s'\n", argv[i]);
+                return 2;
             }
+            sample_rate = (int)v;
         } else if (strcmp(argv[i], "--strict") == 0) {
             strict = true;
         } else if (strcmp(argv[i], "-h") == 0 ||

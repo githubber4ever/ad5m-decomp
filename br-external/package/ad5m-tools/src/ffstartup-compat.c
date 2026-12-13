@@ -289,15 +289,15 @@ static int load_config_file(const char *path, Config *cfg) {
         } else if (strcmp(key, "restart_on_crash") == 0) {
             cfg->restart_on_crash = parse_bool(val);
         } else if (strcmp(key, "restart_delay_ms") == 0) {
-            cfg->restart_delay_ms = atoi(val);
-            if (cfg->restart_delay_ms < 0) {
-                cfg->restart_delay_ms = 0;
-            }
+            char *end = NULL;
+            long v = strtol(val, &end, 10);
+            cfg->restart_delay_ms = (end != val && *end == '\0' && v >= 0 && v <= INT_MAX)
+                                        ? (int)v : 0;
         } else if (strcmp(key, "max_restarts") == 0) {
-            cfg->max_restarts = atoi(val);
-            if (cfg->max_restarts < 0) {
-                cfg->max_restarts = 0;
-            }
+            char *end = NULL;
+            long v = strtol(val, &end, 10);
+            cfg->max_restarts = (end != val && *end == '\0' && v >= 0 && v <= INT_MAX)
+                                    ? (int)v : 0;
         }
     }
 
@@ -475,11 +475,25 @@ int main(int argc, char *argv[]) {
             snprintf(cli_target, sizeof(cli_target), "%s", argv[++i]);
             cli_target_set = true;
         } else if (strcmp(argv[i], "--restart-delay-ms") == 0 && i + 1 < argc) {
-            cli_delay = atoi(argv[++i]);
+            char *end = NULL;
+            long v = strtol(argv[i + 1], &end, 10);
+            if (end == argv[i + 1] || *end != '\0' || v < 0 || v > INT_MAX) {
+                fprintf(stderr, "ffstartup-compat: '--restart-delay-ms' needs a non-negative integer, got '%s'\n", argv[i + 1]);
+                return 2;
+            }
+            cli_delay = (int)v;
             cli_delay_set = true;
+            i++;
         } else if (strcmp(argv[i], "--max-restarts") == 0 && i + 1 < argc) {
-            cli_max = atoi(argv[++i]);
+            char *end = NULL;
+            long v = strtol(argv[i + 1], &end, 10);
+            if (end == argv[i + 1] || *end != '\0' || v < 0 || v > INT_MAX) {
+                fprintf(stderr, "ffstartup-compat: '--max-restarts' needs a non-negative integer, got '%s'\n", argv[i + 1]);
+                return 2;
+            }
+            cli_max = (int)v;
             cli_max_set = true;
+            i++;
         } else if ((strcmp(argv[i], "-r") == 0 || strcmp(argv[i], "--root") == 0 ||
                     strcmp(argv[i], "-c") == 0 || strcmp(argv[i], "--config") == 0 ||
                     strcmp(argv[i], "-t") == 0 || strcmp(argv[i], "--target") == 0 ||
