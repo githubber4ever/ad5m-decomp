@@ -209,6 +209,10 @@ static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkey
     return c;
 }
 
+// init_keys (0x0027c254, 90B): body compiles EXACT (90/90B, 0 hunks)
+// under this TU's -O0-attr + -O2 flags; left without a toml SIZE row
+// (SKIPPED/no-SIZE) per preAutoCalibration convention until the
+// metadata owner promotes it — do not invent a SIZE row here.
 // ADDRESS: FIRMWAREEXE 0x0027c254
 // SYMBOL: _ZL9init_keysPKcPmPKj
 static __attribute__((used, optimize("O0"))) void init_keys(const char *password, unsigned long *keys, const unsigned int *pcrc_32_tab)
