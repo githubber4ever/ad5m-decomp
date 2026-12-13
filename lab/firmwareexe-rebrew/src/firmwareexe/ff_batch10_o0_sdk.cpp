@@ -281,8 +281,13 @@ public:
     pthread_t m_thread;             // +0x28
     std::vector<pthread_t> m_conns; // +0x2c
 
-    int start();
-    int stop();
+    // _ZTVN5ffsdk13NetworkServerE @0x60b830 (24B .rodata):
+    // [offset0, _ZTI@0x60b848, D1@0x279029, D0@0x279075,
+    //  start@0x2790c5, stop@0x27917d]; virtual overrides required or
+    // derived vtable slots shift (cf. ff_batch9_o0_sdk2.cpp).
+    virtual ~NetworkServer();
+    virtual int start();
+    virtual int stop();
     int startup();
     unsigned int maxConnection();
     static unsigned int crc32(const char *data, int len);

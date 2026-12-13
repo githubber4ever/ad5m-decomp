@@ -39,18 +39,17 @@ extern bool qRegisterResourceData(int version, const unsigned char *tree,
 extern bool qUnregisterResourceData(int version, const unsigned char *tree,
                                     const unsigned char *name, const unsigned char *data);
 
-extern const unsigned char qt_resource_data_lang[];
-extern const unsigned char qt_resource_name_lang[];
-extern const unsigned char qt_resource_struct_lang[];
-// Stock rcc lang set is LOCAL .rodata: data @0x597e28 size 0x7267a (468602;
-// .symtab _ZL16qt_resource_data size field is hex 0x7267a, previously
-// misread as decimal 468858 = 0x7277a),
-// name @0x60a4a4 size 664, struct @0x60a73c size 238. Keep external names
-// used by ff_batch7_* TUs but correct sizes (mirrors res set in
-// ff_batch9_utils_app.cpp).
-const unsigned char qt_resource_data_lang[468602] = { 1 };
-const unsigned char qt_resource_name_lang[664] = { 4 };
-const unsigned char qt_resource_struct_lang[238] = { 5 };
+// Stock rcc lang set is LOCAL .rodata (.symtab sec15 OBJECT LOCAL:
+// _ZL16qt_resource_data @0x597e28 size 0x7267a (468602; previously
+// misread as decimal 468858 = 0x7277a), _ZL16qt_resource_name
+// @0x60a4a4 size 664, _ZL18qt_resource_struct @0x60a73c size 238).
+// No qt_resource_*_lang globals exist in .symtab and no other TU
+// references these names, so keep them TU-local (mirrors res set in
+// ff_batch9_utils_app.cpp): external linkage invented GLOBAL
+// _Z23qt_resource_data_lang etc. absent from firmwareExe.
+static const unsigned char qt_resource_data_lang[468602] = { 1 };
+static const unsigned char qt_resource_name_lang[664] = { 4 };
+static const unsigned char qt_resource_struct_lang[238] = { 5 };
 
 // ADDRESS: FIRMWAREEXE 0x00272360
 // SYMBOL: _Z23qInitResources_languagev
@@ -162,6 +161,11 @@ void *pthreadM105(void *arg)
 // vpopen/vpclose load base 0x6a210c and use [base+#4] for childpid, so keep
 // that adjacency. TU-local static here would fold the null check (the
 // vpopen writer is not in this TU), so declare the block extern.
+// Note: no `vpopen_statics` symbol exists in .symtab (the three
+// LOCALs above do); the block form is retained only because it
+// reproduces RELOC byte-matching (separate asm-labelled externs
+// compile 86/88B NEAR_MATCHING) — do not "fix" linkage here
+// without re-proving codegen in the vpopen TU.
 struct VpopenStatics {
     int openmax;
     pid_t *childpid;

@@ -85,7 +85,10 @@ enum Filament_Type {
     FILAMENT_CUSTOM = 12
 };
 
-extern void qt_static_metacall_part0(QObject *_o, int _id);
+/* No qt_static_metacall_part0 extern here: no such symbol exists in
+ * firmwareExe .symtab (stock clones are LOCAL
+ * _ZN<cls>18qt_static_metacall...part.N) and this TU never calls it
+ * (moc_metacall.cpp declares its own). Dead declaration removed. */
 
 // Qt resource tables (qt_resource_*_res/_lang) are defined in
 // ff_batch9_utils_app.cpp / ff_batch9_free_funcs.cpp with stock .rodata
