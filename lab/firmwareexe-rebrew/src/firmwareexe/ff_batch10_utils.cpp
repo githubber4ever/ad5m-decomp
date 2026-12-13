@@ -100,12 +100,8 @@ bool Utils::startWith(const std::string &str, const std::string &prefix, bool ig
     if (str.size() < prefix.size())
         return false;
     for (size_t i = 0; i < prefix.size(); ++i) {
-        if (ignoreCase) {
-            if (tolower((unsigned char)str[i]) != tolower((unsigned char)prefix[i]))
-                return false;
-        } else if (str[i] != prefix[i]) {
+        if (str[i] != prefix[i] && !ignoreCase && tolower((unsigned char)str[i]) != tolower((unsigned char)prefix[i]))
             return false;
-        }
     }
     return true;
 }
@@ -119,13 +115,11 @@ bool Utils::endWith(const std::string &str, const std::string &suffix, bool igno
     if (str.size() < suffix.size())
         return false;
     size_t off = str.size() - suffix.size();
+    if (off == 0)
+        return false;
     for (size_t i = 0; i < suffix.size(); ++i) {
-        if (ignoreCase) {
-            if (tolower((unsigned char)str[off + i]) != tolower((unsigned char)suffix[i]))
-                return false;
-        } else if (str[off + i] != suffix[i]) {
+        if (str[off + i] != suffix[i] && !ignoreCase && tolower((unsigned char)str[off + i]) != tolower((unsigned char)suffix[i]))
             return false;
-        }
     }
     return true;
 }
