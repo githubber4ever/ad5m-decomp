@@ -727,5 +727,68 @@ class TestGenerateStockSplashes(unittest.TestCase):
                 self.assertEqual(sha, actual)
 
 
+class TestFormat3Hygiene(unittest.TestCase):
+    """Format-3 hygiene gates (docs/gauntlet-prompts/hygiene-and-gate-review.md)."""
+
+    def test_no_forbidden_format3_comments_in_lab_sources(self):
+        import re
+
+        forbidden = re.compile(
+            r"//\s*(STATUS|SIZE|CFLAGS|ORIGIN|FUNCTION|STUB|LIBRARY)\s*:"
+        )
+        for lab in ("firmwareexe-rebrew", "mcu-rebrew"):
+            src = ROOT / "lab" / lab / "src"
+            for path in sorted(src.rglob("*")):
+                if path.suffix not in {".c", ".cpp", ".h"}:
+                    continue
+                for lineno, line in enumerate(
+                    path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1
+                ):
+                    self.assertIsNone(
+                        forbidden.search(line),
+                        f"forbidden format-3 comment: {path.relative_to(ROOT)}:{lineno}: {line.strip()}",
+                    )
+
+    def test_no_hardcoded_home_paths_in_lab_toolchains(self):
+        tracked = subprocess.run(
+            ["git", "ls-files", "lab/*/toolchains/*.toml", "lab/*/rebrew-project.toml"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.splitlines()
+        for rel in tracked:
+            text = (ROOT / rel).read_text(encoding="utf-8", errors="ignore")
+            self.assertNotIn("/home/", text, f"hardcoded /home/ path in {rel}")
+
+    def test_no_tracked_proprietary_binaries(self):
+        tracked = subprocess.run(
+            ["git", "ls-files"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.splitlines()
+        forbidden_names = {
+            "Mainboard-20230831.bin",
+            "Eboard-20231012.hex",
+            "optee.bin",
+            "dsp0.elf",
+        }
+        for rel in tracked:
+            parts = Path(rel).parts
+            self.assertNotIn(
+                "firmwareExe", parts, f"tracked proprietary binary: {rel}"
+            )
+            self.assertNotIn(
+                Path(rel).name,
+                forbidden_names,
+                f"tracked proprietary binary: {rel}",
+            )
+            self.assertFalse(
+                rel.startswith("build/"), f"tracked build/ artifact: {rel}"
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

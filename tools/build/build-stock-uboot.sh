@@ -26,8 +26,8 @@ else
     echo "usage: $0 [--profile 2023-primary|2025-backup] STOCK_SOURCE_ZIP CROSS_PREFIX [STOCK_UBOOT_BIN] OUTPUT_DIR" >&2
     exit 2
 fi
-[[ -f "$source_zip" ]] || { echo 'source archive or stock reference missing' >&2; exit 1; }
-[[ -z "$reference" || -f "$reference" ]] || { echo 'source archive or stock reference missing' >&2; exit 1; }
+[[ -f "$source_zip" ]] || { echo "source archive missing: $source_zip" >&2; exit 1; }
+[[ -z "$reference" || -f "$reference" ]] || { echo "stock reference missing: $reference" >&2; exit 1; }
 for tool in gcc ld.bfd objcopy; do
     command -v "${cross}${tool}" >/dev/null || { echo "missing compiler tool: ${cross}${tool}" >&2; exit 1; }
 done

@@ -8,8 +8,8 @@
 // default) and VA-ordered 0x254f20..0x25500c; do not merge -O0
 // ffsdk bodies into this TU.
 // Canonical NimManager member layout (QObject-derived, vptr at +0;
-// offsets taken from the defining TUs cited, no binary present in
-// this worktree to re-check):
+// offsets taken from the defining TUs cited and cross-checked
+// against original/firmwareexe-rebrew/firmwareExe):
 //   +0x00 QObject base (8B on target: vptr + d_ptr),
 //   +0x1c/+0x20 std::string m_s1c/m_s20 and +0x30 bool m_b30
 //   (ff_batch10_net_cloud.cpp sendP2PDataMsg passes m_s1c/m_s20 as
@@ -24,7 +24,7 @@
 // (setRegInfo; 0x1cB per ff_batch9_struct_dtors.cpp), which overlaps
 // m_s1c/m_s20 under the offsets above. Those per-TU spellings are
 // not reconciled field-by-field (cf. InputCamera in
-// ff_batch10_camera.cpp); pad0 below covers +0x08..+0x1b only, so
+// ff_batch10_camera.cpp); pad_reg below covers +0x08..+0x1b only, so
 // this TU claims neither m_regInfo's tail nor a size for it.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
