@@ -1,3 +1,9 @@
+// TU boundary (consolidation review): single-function zlib crc32 TU
+// (crc32_combine_ @0x002a33b8, -O3 per rebrew-functions.toml). Already
+// consolidated as the upstream crc32.c-owned file; do not merge with
+// lib_batch7_zlib_minizip.c (per-function -O2/-O0 bindings) or
+// zutil.c -- splitting zlib by the -O3/-O2/-O0 boundary is required.
+
 #include <stddef.h>
 #include <stdint.h>
 

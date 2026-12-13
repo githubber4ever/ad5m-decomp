@@ -2,10 +2,14 @@
 #include <stddef.h>
 #include <string>
 
-// -O2 TU: ShowFileList::preBuildCopy @0x0006a2fc, ShowFileList::preBuildRemove
-// @0x0006fbd4, Settings::updateCameraPage @0x000755ec (VA-ordered below).
+// TU boundary (consolidation review): -O2 leftover TU, 3 fns / 2 classes
+// (ShowFileList::preBuildCopy @0x0006a2fc, ShowFileList::preBuildRemove
+// @0x0006fbd4, Settings::updateCameraPage @0x000755ec, VA-ordered below).
 // Class-owned homes (settings_ui.cpp / ff_batch11_print_wifi.cpp) are outside
 // this TU; definitions stay here per stored rebrew bindings at -O2.
+// Consolidating them into the class-owned homes needs a rebrew rebind
+// with binary+toolchain (rebrew source rehome) reconciling the per-TU
+// Settings/ShowFileList stub layouts -- not a plain file move.
 // ============================================================
 // Settings::updateCameraPage
 // ============================================================

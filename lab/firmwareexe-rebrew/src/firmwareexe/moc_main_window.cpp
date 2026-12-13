@@ -1,3 +1,12 @@
+// TU boundary (consolidation review): class-owned moc signal-emitter TU
+// for MainWindow only, -O2 per rebrew-functions.toml, VA-contiguous
+// 0x002666b4..0x0026685c (18 signal indices 0..17). Already consolidated;
+// do not merge with the other MainWindow moc units (metaObject in
+// moc_meta_object.cpp @0x002666a0, qt_metacall in moc_metacall.cpp) or
+// with main_window.cpp app bodies -- they are separate generated moc
+// TUs with per-TU stub layouts, and a body move needs a rebrew rebind
+// with binary+toolchain (rebrew source rehome).
+
 class QObject {};
 struct QMetaObject {
     // Stock _ZN10MainWindow16staticMetaObjectE @0x3d2c20, 16B (.rodata):
@@ -40,18 +49,21 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002666b4
+// SYMBOL: _ZN10MainWindow18emitShowLcdProtectEv
 void MainWindow::emitShowLcdProtect()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002666c4
+// SYMBOL: _ZN10MainWindow14emitMemInfoMinEv
 void MainWindow::emitMemInfoMin()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002666d4
+// SYMBOL: _ZN10MainWindow16emitDebugMemInfoEi
 void MainWindow::emitDebugMemInfo(int _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -59,36 +71,42 @@ void MainWindow::emitDebugMemInfo(int _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002666f8
+// SYMBOL: _ZN10MainWindow19sig_updateLedStatusEv
 void MainWindow::sig_updateLedStatus()
 {
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00266708
+// SYMBOL: _ZN10MainWindow20sig_errorCancelPrintEv
 void MainWindow::sig_errorCancelPrint()
 {
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00266718
+// SYMBOL: _ZN10MainWindow14sig_usbUnmountEv
 void MainWindow::sig_usbUnmount()
 {
     QMetaObject::activate(this, &staticMetaObject, 5, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00266728
+// SYMBOL: _ZN10MainWindow18sig_insertEthernetEv
 void MainWindow::sig_insertEthernet()
 {
     QMetaObject::activate(this, &staticMetaObject, 6, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00266738
+// SYMBOL: _ZN10MainWindow22sig_startUpConnectWifiEv
 void MainWindow::sig_startUpConnectWifi()
 {
     QMetaObject::activate(this, &staticMetaObject, 7, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00266748
+// SYMBOL: _ZN10MainWindow14ethNotifyEventE7QString12dev_action_t
 void MainWindow::ethNotifyEvent(QString _t1, dev_action_t _t2)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
@@ -96,24 +114,28 @@ void MainWindow::ethNotifyEvent(QString _t1, dev_action_t _t2)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026676c
+// SYMBOL: _ZN10MainWindow12sig_showHomeEv
 void MainWindow::sig_showHome()
 {
     QMetaObject::activate(this, &staticMetaObject, 9, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026677c
+// SYMBOL: _ZN10MainWindow14guiderTranlateEv
 void MainWindow::guiderTranlate()
 {
     QMetaObject::activate(this, &staticMetaObject, 10, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026678c
+// SYMBOL: _ZN10MainWindow16emitReadyKlipperEv
 void MainWindow::emitReadyKlipper()
 {
     QMetaObject::activate(this, &staticMetaObject, 11, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026679c
+// SYMBOL: _ZN10MainWindow16emitErrorKlipperE7QString
 void MainWindow::emitErrorKlipper(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -121,12 +143,14 @@ void MainWindow::emitErrorKlipper(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002667bc
+// SYMBOL: _ZN10MainWindow19emitOpenCameraErrorEv
 void MainWindow::emitOpenCameraError()
 {
     QMetaObject::activate(this, &staticMetaObject, 13, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002667cc
+// SYMBOL: _ZN10MainWindow20emitFacadeOpenFinishEb
 void MainWindow::emitFacadeOpenFinish(bool _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -134,6 +158,7 @@ void MainWindow::emitFacadeOpenFinish(bool _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002667f4
+// SYMBOL: _ZN10MainWindow19sigCameraOpFinishedEbb
 void MainWindow::sigCameraOpFinished(bool _t1, bool _t2)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
@@ -141,6 +166,7 @@ void MainWindow::sigCameraOpFinished(bool _t1, bool _t2)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00266824
+// SYMBOL: _ZN10MainWindow17emitEndUncompressE7QStringbbb
 void MainWindow::emitEndUncompress(QString _t1, bool _t2, bool _t3, bool _t4)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
@@ -148,6 +174,7 @@ void MainWindow::emitEndUncompress(QString _t1, bool _t2, bool _t3, bool _t4)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026685c
+// SYMBOL: _ZN10MainWindow27emitUncompressFinishedPrintE7QStringbbi
 void MainWindow::emitUncompressFinishedPrint(QString _t1, bool _t2, bool _t3, int _t4)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };

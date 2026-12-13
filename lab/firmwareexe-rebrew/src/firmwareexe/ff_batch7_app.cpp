@@ -16,6 +16,12 @@
 // (@0x0026ca6c/@0x0026cad4) belongs here by VA but stays in
 // ff_batch9_moc21.cpp per stored rebrew bindings (rehome unavailable
 // without binary/toolchain); qt_metacall stays in moc_metacall.cpp.
+// TU boundary (consolidation review): mixed-class -O2 leftover TU, NOT
+// a single original TU -- VAs span 0x0003b87c..0x0026e104 across many
+// original class TUs. Splitting it into class-owned files (mainwindow
+// /settings/showfilelist/serialobject/...) needs a rebrew rebind with
+// binary+toolchain (rebrew source rehome) reconciling per-TU stub
+// layouts; do not move bodies by hand or merge with -O0 ffsdk TUs.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
@@ -367,6 +373,7 @@ public:
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x0003b87c
+// SYMBOL: _Z10allow_corev
 int allow_core()
 {
     puts("allow_core");
@@ -377,6 +384,7 @@ int allow_core()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000487e4
+// SYMBOL: _ZN10MainWindow15showGuiderStartEv
 void MainWindow::showGuiderStart()
 {
     if (!GuiderStart::instGuiderStart)
@@ -385,6 +393,7 @@ void MainWindow::showGuiderStart()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0006e69c
+// SYMBOL: _ZN12ShowFileList16on_local_clickedEv
 void ShowFileList::on_local_clicked()
 {
     initLocalFileWidget();
@@ -393,6 +402,7 @@ void ShowFileList::on_local_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0006e7dc
+// SYMBOL: _ZN12ShowFileList14on_usb_clickedEv
 void ShowFileList::on_usb_clicked()
 {
     initUsbFileWidget();
@@ -403,6 +413,7 @@ void ShowFileList::on_usb_clicked()
 
 
 // ADDRESS: FIRMWAREEXE 0x000909f8
+// SYMBOL: _ZN8MoreInfo19on_pidStart_clickedEv
 void MoreInfo::on_pidStart_clicked()
 {
     ui->pidBtn->setVisible(false);
@@ -410,6 +421,7 @@ void MoreInfo::on_pidStart_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000b66ec
+// SYMBOL: _ZN12SerialObject14setHomedStatusESs
 void SerialObject::setHomedStatus(std::string status)
 {
     m_homedMutex.lock();
@@ -421,6 +433,7 @@ void SerialObject::setHomedStatus(std::string status)
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f22b4
+// SYMBOL: _ZN6Config15getFilamentTypeEv
 int Config::getFilamentType()
 {
     if (m_root.isMember("filamentType")) {
@@ -432,6 +445,7 @@ int Config::getFilamentType()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00112c20
+// SYMBOL: _ZN13NetworkStatic23on_switchStatic_clickedEv
 void NetworkStatic::on_switchStatic_clicked()
 {
     if (getConfigFile()->configFile()->getNetworkManualStatus()) {
@@ -443,6 +457,7 @@ void NetworkStatic::on_switchStatic_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0018c594
+// SYMBOL: _ZN11GuiderStart15on_Next_clickedEv
 void GuiderStart::on_Next_clicked()
 {
     if (!GuiderWifi::instGuiderWifi)
@@ -452,6 +467,7 @@ void GuiderStart::on_Next_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0018d460
+// SYMBOL: _ZN14GuiderFilament15on_back_clickedEv
 void GuiderFilament::on_back_clicked()
 {
     if (!GuiderLevelPrint::instGuiderLevelPrint)
@@ -461,6 +477,7 @@ void GuiderFilament::on_back_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0018dcac
+// SYMBOL: _ZN14GuiderFilament15on_drop_clickedEv
 void GuiderFilament::on_drop_clicked()
 {
     getConfigFile()->configFile()->setGuideStatus(false);
@@ -469,6 +486,7 @@ void GuiderFilament::on_drop_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019d35c
+// SYMBOL: _ZN11MachineInfo21on_btnLicense_clickedEv
 void MachineInfo::on_btnLicense_clicked()
 {
     if (!License::instLicense) {
@@ -478,6 +496,7 @@ void MachineInfo::on_btnLicense_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019eff4
+// SYMBOL: _ZN11MachineInfo22on_btnMaintain_clickedEv
 void MachineInfo::on_btnMaintain_clicked()
 {
     if (!MaintenanceDialog::instMaintenanceDialog) {
@@ -487,6 +506,7 @@ void MachineInfo::on_btnMaintain_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019f4c0
+// SYMBOL: _ZN11MachineInfo21on_btnAccount_clickedEv
 void MachineInfo::on_btnAccount_clicked()
 {
     if (!QrencodeApp::instQrencodeApp) {
@@ -499,6 +519,7 @@ void MachineInfo::on_btnAccount_clicked()
 
 
 // ADDRESS: FIRMWAREEXE 0x001a999c
+// SYMBOL: _ZN10LcdDisplay14initLcdDisplayEv
 void LcdDisplay::initLcdDisplay()
 {
     puts("cmd1");
@@ -509,6 +530,7 @@ void LcdDisplay::initLcdDisplay()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001ad5bc
+// SYMBOL: _ZN11QrencodeApp11connectLostEv
 void QrencodeApp::connectLost()
 {
     if (!MainWindow::instMainWindow->getNetworkConnectStatus()) {
@@ -520,6 +542,7 @@ void QrencodeApp::connectLost()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001bcc98
+// SYMBOL: _Z17getUserInfoThreadPv
 void *getUserInfoThread(void *arg)
 {
     if (!arg)
@@ -534,6 +557,7 @@ void *getUserInfoThread(void *arg)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001d3758
+// SYMBOL: _ZN17AppNetworkManager17write_func_commonEPvjjS0_
 size_t AppNetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     NetBuffer *buf = static_cast<NetBuffer *>(userdata);
@@ -555,6 +579,7 @@ size_t AppNetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb
 }
 
 // ADDRESS: FIRMWAREEXE 0x001d37a0
+// SYMBOL: _ZN17AppNetworkManager19write_func_downloadEPvjjS0_
 size_t AppNetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     FILE *fp = static_cast<FILE *>(userdata);
@@ -579,6 +604,7 @@ region_domains &region_domains::operator=(const region_domains &other)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0020f874
+// SYMBOL: _ZN12VideoNetwork17write_func_commonEPvjjS0_
 size_t VideoNetwork::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     NetBuffer *buf = static_cast<NetBuffer *>(userdata);
@@ -600,6 +626,7 @@ size_t VideoNetwork::write_func_common(void *ptr, size_t size, size_t nmemb, voi
 }
 
 // ADDRESS: FIRMWAREEXE 0x0020f8bc
+// SYMBOL: _ZN12VideoNetwork19write_func_downloadEPvjjS0_
 size_t VideoNetwork::write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     FILE *fp = static_cast<FILE *>(userdata);
@@ -642,6 +669,7 @@ int OrcaMulticast::statusCode() const
 }
 
 // ADDRESS: FIRMWAREEXE 0x0023b368
+// SYMBOL: _Z21pthreadGuiderScanWifiPv
 void *pthreadGuiderScanWifi(void *arg)
 {
     GuiderWifi *w = static_cast<GuiderWifi *>(arg);
@@ -655,12 +683,14 @@ void *pthreadGuiderScanWifi(void *arg)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00254ed8
+// SYMBOL: _ZN10NimManager10setRegInfoE10NimRegInfo
 void NimManager::setRegInfo(NimRegInfo info)
 {
     m_regInfo = info;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002699e8
+// SYMBOL: _ZN19PrintCompleteDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void PrintCompleteDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -679,6 +709,7 @@ void PrintCompleteDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, 
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026cb64
+// SYMBOL: _ZN14ShowBigPicture18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // qt_meta_data_ShowBigPicture @0x3ded70: 7 methods, 2 signals (flags 5,5);
 // methods 5,6 are slot_copySuccessful/slot_copyFailed (flags 0xa), stringdata
 // @0x3decd0. Binary tbb dispatch: case5 -> 0x1760b8 slot_copySuccessful,
@@ -703,6 +734,7 @@ void ShowBigPicture::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e104
+// SYMBOL: _ZN11QrencodeApp18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void QrencodeApp::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

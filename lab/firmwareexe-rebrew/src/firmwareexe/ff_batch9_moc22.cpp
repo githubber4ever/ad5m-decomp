@@ -1,3 +1,12 @@
+// TU boundary (consolidation review): moc unit for PlayCameraVideo
+// only, -O2 per rebrew-functions.toml, VA-contiguous
+// 0x0026cc3c (.part.1 clone) + 0x0026cc88 (qt_static_metacall).
+// Already consolidated as a single-class moc TU; the non-static
+// qt_metacall body (@0x0026ccdc) stays in moc_metacall.cpp and the
+// PlayCameraVideo app slots stay in camera_ui.cpp -- a body move needs
+// a rebrew rebind with binary+toolchain (rebrew source rehome), and
+// _b9_seed below pins the .part.1 clone numbering, so do not inline it.
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
