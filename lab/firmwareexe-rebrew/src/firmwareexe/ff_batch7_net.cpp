@@ -61,7 +61,7 @@ class AppClient {
 public:
     uint8_t pad[0x3ec];
     bool m_localFileUpdateStatus; // +0x3ec (setLocalFileUpdateStatus
-    // _ZN9AppClient25setLocalFileUpdateStatusEb @0x1b19d4: strb [r0,#0x3ec];
+    // _ZN9AppClient24setLocalFileUpdateStatusEb @0x1b19d4: strb [r0,#0x3ec];
     // appLocalFileListThread @0x1cd5b0 clears/sets it around
     // doLocalFileUpdate; flashforge_ui.cpp canonical spelling)
     void doExistOut();
@@ -422,9 +422,9 @@ int RTMPControl::X264Encode(unsigned char *img, int *result)
     x264_picture_t_stub pic;
     if (m_encodeFlag)
         return 0;
-    int bothNull = (result == 0) ? ((img == 0) ? 1 : 0) : 0;
-    if (bothNull)
+    if (!img || !result)
         return 0;
+    int bothNull = 0;
     if (!m_enc)
         return 0;
     {

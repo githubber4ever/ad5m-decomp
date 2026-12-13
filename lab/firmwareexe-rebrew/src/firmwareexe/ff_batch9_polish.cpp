@@ -38,12 +38,14 @@ public:
 class QWidget : public QObject {
 };
 
-// Binary: _ZTI10NetworkHot base is _ZTI7QDialog (0x3dab74, 264B vtable).
-// QDialog derives from this TU's QWidget stub (vptr + QObjectData*
-// d_ptr = 8B; QWidget adds no members, so base size stays 8B) and the
-// explicit pad restores the stock 0x14 prefix (QWidgetData etc.),
-// keeping m_wifi at +0x14 / ui at +0x18 (ctor _ZN10NetworkHotC1EP7QWidget
-// @0x1104a4: str r0,[r4,#24]; initShowMsgPage @0x10d10c: ldr r2,[r4,#24]).
+// Binary: _ZTI10NetworkHot @0x3dab74 (12B) base is _ZTI7QDialog
+// @0x6a17f0; _ZTV10NetworkHot is 264B. QDialog derives from this TU's
+// QWidget stub (vptr + QObjectData* d_ptr = 8B; QWidget adds no
+// members, so base size stays 8B) and the explicit pad restores the
+// stock 0x14 prefix (QWidgetData etc.), keeping m_wifi at +0x14 / ui
+// at +0x18 (ctor _ZN10NetworkHotC1EP7QWidget @0x110478, +0x2c store
+// @0x1104a4: str r0,[r4,#24]; initShowMsgPage @0x10d0d4, +0x38 load
+// @0x10d10c: ldr r2,[r4,#24]).
 class QDialog : public QWidget {
 public:
     uint8_t pad[0xc]; // +0x08..+0x13 filler to stock 0x14 prefix

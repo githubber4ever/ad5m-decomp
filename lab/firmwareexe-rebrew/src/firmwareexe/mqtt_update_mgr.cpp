@@ -83,7 +83,8 @@ public:
 // _ZL24qt_meta_data_MqttManager @0x3d74e8 (.rodata, 260B): revision 6,
 // 10 methods (9 signals, 1 slot: onReconnectedSuccess), signalCount 9.
 // Signal local indices 0-8 below (activate calls) match qt_meta_data_*
-// string offsets 13,19,32,54,75,89,200,248,275. staticMetaObject
+// method-entry name offsets 13,32,54,75,89,129,200,248,275 (slot 9:
+// onReconnectedSuccess at 296). staticMetaObject
 // (_ZN11MqttManager16staticMetaObjectE @0x3d7398, 16B) =
 // {&QObject::staticMetaObject 0x6a14b8, stringdata, data,
 //  _ZN11MqttManager25staticMetaObjectExtraDataE @0x3d7640 (8B)}.
