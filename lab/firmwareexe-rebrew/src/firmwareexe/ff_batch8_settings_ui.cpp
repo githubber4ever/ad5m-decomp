@@ -9,13 +9,17 @@
 // NetworkWifi/NetworkEth/NetworkHot/NetworkStatic/NetworkMode/
 // CloudDecompressingDialog(Settings):QDialog; SerialObject:QObject.
 // Ui_MainWindow (Ui::MainWindow offsets shared with
-// ff_batch10_ui_core/ff_batch11_mainwindow): +0x04 w04 (guider
-// container shown by showGuiderWidget), +0x08 w_08/btnNext08,
-// +0x44 btnSkip44, +0x48 label48, +0x4c w4c. Names drop/selectLan
-// previously used here at +0x44/+0x48 have no sibling evidence and
-// conflict with btnSkip44/label48 setText("Skip"/"Select the
-// language") in doGuiderTranlate (ff_batch11_mainwindow.cpp), so
-// canonical sibling names are used; offsets unchanged.
+// ff_batch10_ui_core/ff_batch11_mainwindow): +0x04 guiderWidget
+// (setupUi @0x5e305 setObjectName "guiderWidget", QWidget ctor;
+// ff_batch11_mainwindow.cpp), +0x08 btnNext08 ("Next" setText in
+// doGuiderTranlate), +0x44 btnSkip44 ("Skip"), +0x48 selectLan
+// (setupUi setObjectName "selectLan", QLabel ctor; "Select the
+// language" setText), +0x4c mainWidget (setupUi setObjectName
+// "mainWidget", QWidget ctor). showGuiderWidget asm @0x46b6c loads
+// ui+0x4c/+0x04/+0x44/+0x48/+0x08 in that spelling; only
+// setVisible/move are called here, so QWidget* suffices (sibling
+// TUs narrow btnNext08/btnSkip44 to QPushButton*, selectLan to
+// QLabel* where setText/codegen needs it).
 // Ui_Settings: +0x64 "tabNetwork" (QTabWidget*, parent of every
 // network page). See ff_batch9_moc14.cpp (NetworkEth moc).
 
@@ -216,20 +220,26 @@ void NetworkWifi::connectedEapWifi()
 // SerialObject::setVSInfoFilament
 // ============================================================
 
+// Layout proven by setVSInfoFilament @0xb6628 / getVSInfoFilament
+// @0xb6670 (ff_batch7_extra.cpp, serial_object.cpp): mutex lock at
+// this+0x1c8, strb b1->+0x1b5, strb b0->+0x1b4, string assign at
+// this+0x1b8, f8->+0x1bc, i12->+0x1c0, i16->+0x1c4. Member names
+// b0/b1/f8/i12/i16 are the sibling-TU spellings (no public-name
+// evidence in metaObject/.symtab for this plain struct; kept).
 struct VirtualSdcardInfo {
-    bool b0;
-    bool b1;
-    uint8_t pad[2];
-    std::string name; // +4
-    float f8;         // +8
-    int i12;          // +12
-    int i16;          // +16
+    bool b0;                  // +0x00 (strb [this+0x1b4])
+    bool b1;                  // +0x01 (strb [this+0x1b5])
+    uint8_t pad[2];           // +0x02
+    std::string name;         // +0x04 (assign at this+0x1b8)
+    float f8;                 // +0x08 (str [this+0x1bc])
+    int i12;                  // +0x0c (str [this+0x1c0])
+    int i16;                  // +0x10 (str [this+0x1c4])
 };
 class SerialObject : public QObject {
 public:
     uint8_t pad0[0x1b0]; // +0x04..+0x1b3 after QObject vptr
     VirtualSdcardInfo m_vsInfo; // +0x1b4 (20B -> +0x1c8; ff_batch7_extra.cpp)
-    QMutex m_mutex;             // +0x1c8
+    QMutex m_vsMutex;           // +0x1c8 (canonical spelling: ff_batch7_extra.cpp getVSInfoFilament, serial_object.cpp)
 
     void setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s);
 };
@@ -237,14 +247,14 @@ public:
 // ADDRESS: FIRMWAREEXE 0x000b6628
 void SerialObject::setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s)
 {
-    m_mutex.lock();
+    m_vsMutex.lock();
     m_vsInfo.b1 = b2;
     m_vsInfo.f8 = f1;
     m_vsInfo.i12 = i1;
     m_vsInfo.i16 = i2;
     m_vsInfo.b0 = b1;
     m_vsInfo.name = s;
-    m_mutex.unlock();
+    m_vsMutex.unlock();
 }
 
 // ============================================================
@@ -254,7 +264,12 @@ void SerialObject::setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2,
 class ShowFileList : public QDialog {
 public:
     uint8_t pad[0x28];
-    int m_tab; // +0x2c
+    // +0x2c: ctor stores ShowFilesFromWhere arg here (ff_batch10_ui_core.cpp
+    // ShowFileList(ShowFilesFromWhere) / flashforge_app_extra.cpp
+    // m_fromWhere spelling; currentRootPath/copyDestRoot asm loads
+    // [this+0x2c] and tests 0/1/2). Kept int here: only =1 (LOCAL)
+    // is evidenced in-tree, so no enum values are invented for 0/2.
+    int m_fromWhere; // +0x2c
 
     QString currentRootPath();
     QString copyDestRoot();
@@ -263,9 +278,9 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00067ce0
 QString ShowFileList::currentRootPath()
 {
-    if (m_tab == 2)
+    if (m_fromWhere == 2)
         return QString("/data");
-    if (m_tab == 0)
+    if (m_fromWhere == 0)
         return QString("/mnt");
     return QString("/usr/data");
 }
@@ -273,9 +288,9 @@ QString ShowFileList::currentRootPath()
 // ADDRESS: FIRMWAREEXE 0x00067d2c
 QString ShowFileList::copyDestRoot()
 {
-    if (m_tab == 1)
+    if (m_fromWhere == 1)
         return QString("/mnt");
-    if (m_tab == 0)
+    if (m_fromWhere == 0)
         return QString("/usr/data");
     return QString("");
 }
@@ -297,12 +312,12 @@ class MainWindow : public QMainWindow {
 public:
     struct Ui {
         QWidget *w_00;         // +0x00 centralWidget (Ui::MainWindow)
-        QWidget *w04;          // +0x04 guider container (shown by showGuiderWidget)
-        QWidget *w_08;         // +0x08 btnNext08 "Next"
+        QWidget *guiderWidget; // +0x04 "guiderWidget" (setupUi @0x5e305)
+        QWidget *btnNext08;    // +0x08 btnNext08 "Next" (doGuiderTranlate setText)
         void *pad0c[14];       // +0x0c..0x43 language buttons et al.
-        QWidget *btnSkip44;    // +0x44 btnSkip44 "Skip" (doGuiderTranlate)
-        QWidget *label48;      // +0x48 label48 "Select the language"
-        QWidget *w4c;          // +0x4c third guider widget
+        QWidget *btnSkip44;    // +0x44 btnSkip44 "Skip" (doGuiderTranlate setText)
+        QWidget *selectLan;    // +0x48 "selectLan" (setupUi QLabel ctor; "Select the language")
+        QWidget *mainWidget;   // +0x4c "mainWidget" (setupUi QWidget ctor)
     };
     uint8_t pad0[0x144];
     OrcaServer *m_orcaServer; // +0x148
@@ -324,13 +339,13 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00046b6c
 void MainWindow::showGuiderWidget()
 {
-    ui->w4c->setVisible(false);
-    ui->w04->setVisible(true);
-    ui->w04->move(0, 0);
-    ui->w4c->move(0, 0);
+    ui->mainWidget->setVisible(false);
+    ui->guiderWidget->setVisible(true);
+    ui->guiderWidget->move(0, 0);
+    ui->mainWidget->move(0, 0);
     ui->btnSkip44->setVisible(false);
-    ui->label48->setVisible(true);
-    ui->w_08->setVisible(true);
+    ui->selectLan->setVisible(true);
+    ui->btnNext08->setVisible(true);
     guiderInitLanguage();
     update();
 }

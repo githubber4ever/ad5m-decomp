@@ -179,7 +179,17 @@ public:
     virtual bool Visit(const XMLDeclaration& declaration);
     virtual bool Visit(const XMLUnknown& unknown);
 private:
-    uint8_t pad_[64];
+    // Canonical XMLPrinter tail (lib_batch7_tinyxml2.cpp:
+    // _compactMode +0x4d, CompactMode @0x34ea9c `ldrb [this+0x4d]`;
+    // lib_batch8_tinyxml2.cpp: _elementJustOpened +0x04,
+    // SealElementIfJustOpened @0x34db2c `ldrb/strb [this+4]`).
+    // 0x49B pad + bool == prior 64B pad in size/offsets; no member
+    // here is accessed by this TU's Visit*/Write bodies, so codegen
+    // is unchanged. Intermediate upstream members between +0x04 and
+    // +0x4d (_stack DynArray, _firstElement/_fp/_depth, ...) are not
+    // evidenced by any body in this TU and stay unmodelled pad.
+    uint8_t pad_[0x49];
+    bool _compactMode; // +0x4d
 };
 
 // ADDRESS: FIRMWAREEXE 0x00349ff0

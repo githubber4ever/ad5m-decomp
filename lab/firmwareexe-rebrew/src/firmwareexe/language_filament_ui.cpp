@@ -16,20 +16,25 @@ enum Language_Type {
     LANG_POLISH = 13
 };
 
+// Canonical Filament_Type (printer_dialogs.cpp, ff_batch9_moc18.cpp:
+// confirmType(Filament_Type,int) _ZN14SelectFilament11confirmTypeE13Filament_Typei).
+// Values proven by on_btn*_clicked asm stores to [this+0x1c]
+// (PLA=1/220C @0x1195ec, PLA_CF=2/230C, ABS=3/240C, PETG=4/240C,
+// PETG_CF=5/250C, TPU=7/230C, PC=8/270C, PA=6/270C).
 enum Filament_Type {
-    FILAMENT_TYPE_0 = 0,
-    FILAMENT_PLA = 1,
-    FILAMENT_PLA_CF = 2,
-    FILAMENT_ABS = 3,
-    FILAMENT_PETG = 4,
-    FILAMENT_PETG_CF = 5,
-    FILAMENT_PA = 6,
-    FILAMENT_TPU = 7,
-    FILAMENT_PC = 8,
-    FILAMENT_PAHT = 9,
-    FILAMENT_PA_CF = 10,
-    FILAMENT_PET_CF = 11,
-    FILAMENT_CUSTOM = 12
+    Filament_None = 0,
+    Filament_PLA = 1,
+    Filament_PLA_CF = 2,
+    Filament_ABS = 3,
+    Filament_PETG = 4,
+    Filament_PETG_CF = 5,
+    Filament_PA = 6,
+    Filament_TPU = 7,
+    Filament_PC = 8,
+    Filament_PAHT = 9,
+    Filament_PA_CF = 10,
+    Filament_PET_CF = 11,
+    Filament_Custom = 12
 };
 
 class QWidget {
@@ -80,8 +85,8 @@ public:
 class SelectFilament : public QDialog {
 public:
     uint8_t pad0[0x18];
-    int m_temp;            // +0x18
-    Filament_Type m_type;  // +0x1c
+    int m_temp;            // +0x18 (str [this+0x18] in on_btn*_clicked, e.g. 220 @0x1195f0)
+    Filament_Type m_type;  // +0x1c (str [this+0x1c], e.g. 1 @0x1195f2)
 
     void confirmType(Filament_Type type, int temp);
     void chooseFilamentFinished(Filament_Type type);
@@ -108,64 +113,64 @@ void SelectFilament::chooseFilamentFinished(Filament_Type type)
 void SelectFilament::on_btnPLA_clicked()
 {
     m_temp = 220;
-    m_type = FILAMENT_PLA;
-    chooseFilamentFinished(FILAMENT_PLA);
+    m_type = Filament_PLA;
+    chooseFilamentFinished(Filament_PLA);
 }
 
 // ADDRESS: FIRMWAREEXE 0x001195f8
 void SelectFilament::on_btnPLA_CF_clicked()
 {
     m_temp = 230;
-    m_type = FILAMENT_PLA_CF;
-    chooseFilamentFinished(FILAMENT_PLA_CF);
+    m_type = Filament_PLA_CF;
+    chooseFilamentFinished(Filament_PLA_CF);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00119604
 void SelectFilament::on_btnABS_clicked()
 {
     m_temp = 240;
-    m_type = FILAMENT_ABS;
-    chooseFilamentFinished(FILAMENT_ABS);
+    m_type = Filament_ABS;
+    chooseFilamentFinished(Filament_ABS);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00119610
 void SelectFilament::on_btnPETG_clicked()
 {
     m_temp = 240;
-    m_type = FILAMENT_PETG;
-    chooseFilamentFinished(FILAMENT_PETG);
+    m_type = Filament_PETG;
+    chooseFilamentFinished(Filament_PETG);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011961c
 void SelectFilament::on_btnPETG_CF_clicked()
 {
     m_temp = 250;
-    m_type = FILAMENT_PETG_CF;
-    chooseFilamentFinished(FILAMENT_PETG_CF);
+    m_type = Filament_PETG_CF;
+    chooseFilamentFinished(Filament_PETG_CF);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00119628
 void SelectFilament::on_btnTPU_clicked()
 {
     m_temp = 230;
-    m_type = FILAMENT_TPU;
-    chooseFilamentFinished(FILAMENT_TPU);
+    m_type = Filament_TPU;
+    chooseFilamentFinished(Filament_TPU);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00119634
 void SelectFilament::on_btnPC_clicked()
 {
     m_temp = 270;
-    m_type = FILAMENT_PC;
-    chooseFilamentFinished(FILAMENT_PC);
+    m_type = Filament_PC;
+    chooseFilamentFinished(Filament_PC);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00119644
 void SelectFilament::on_btnPA_clicked()
 {
     m_temp = 270;
-    m_type = FILAMENT_PA;
-    chooseFilamentFinished(FILAMENT_PA);
+    m_type = Filament_PA;
+    chooseFilamentFinished(Filament_PA);
 }
 
 // ADDRESS: FIRMWAREEXE 0x001196e4
