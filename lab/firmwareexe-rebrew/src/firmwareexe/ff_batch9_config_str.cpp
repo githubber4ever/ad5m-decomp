@@ -58,13 +58,44 @@ public:
         unsigned short capacity : 1;
         unsigned short reserved : 11;
         unsigned short array[1];
-        inline bool deref() { return --ref != 0; }
-        inline void ref_atomic() { ++ref; }
+        inline bool deref() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "sub %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            return newValue != 0;
+        }
+        inline void ref_atomic() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "add %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            (void)newValue;
+        }
     };
     static Data shared_null;
     Data *d;
     QString() : d(&shared_null) { d->ref_atomic(); }
-    ~QString() { if (!d->deref()) free(d); }
+    QString(const QString &o) : d(o.d) { d->ref_atomic(); }
+    __attribute__((optimize("-fkeep-inline-functions"))) inline ~QString() { if (__builtin_expect(d->deref(), 0)) return; free(d); }
     static QString fromAscii(const char *str, int size = -1);
     static void free(Data *data);
     inline int size() const { return d->size; }
@@ -74,6 +105,8 @@ public:
 };
 
 class QTextStream {
+    void *m_device;
+    void *m_string;
 public:
     QTextStream(QString *string, QFlags<QIODevice::OpenModeFlag> openMode);
     ~QTextStream();
@@ -83,7 +116,7 @@ public:
 
 class QDebug {
     struct Stream {
-        Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
+        __attribute__((always_inline)) Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
         QTextStream ts;
         QString buffer;
         int ref;
@@ -92,12 +125,12 @@ class QDebug {
         bool message_output;
     } *stream;
 public:
-    inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    __attribute__((always_inline)) inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
     ~QDebug();
-    inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
-    inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
+    __attribute__((always_inline)) inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
+    __attribute__((always_inline)) inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
 };
-inline QDebug qDebug() { return QDebug(QtDebugMsg); }
+__attribute__((always_inline)) inline QDebug qDebug() { return QDebug(QtDebugMsg); }
 
 class QMutex {
 public:
