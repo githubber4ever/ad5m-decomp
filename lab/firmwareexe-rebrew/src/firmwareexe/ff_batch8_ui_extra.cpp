@@ -1,22 +1,11 @@
 #include <stdint.h>
 #include <stddef.h>
-#include <ctype.h>
-#include <string>
 
+// Minimal QWidget/QObject stubs: only the members used by the two
+// functions below (Settings::closeAllWidget, Print::mainDoPrintSetControl).
 class QObject {
 public:
     virtual ~QObject();
-};
-
-class QPoint {
-public:
-    int xp, yp;
-    QPoint(int x, int y) : xp(x), yp(y) {}
-};
-
-class QString {
-public:
-    void *d;
 };
 
 class QWidget : public QObject {
@@ -27,26 +16,12 @@ public:
     virtual void setVisible(bool visible); // +0x34
     bool close();
     void setEnabled(bool enable);
-    void move(const QPoint &pt);
-    void move(int x, int y) { move(QPoint(x, y)); }
 };
 
-class QAbstractButton : public QWidget {
-public:
-    void setText(const QString &text);
-};
-
-namespace ffsdk {
-class Mutex {
-public:
-    uint8_t pad[0x18];
-    void lock();
-    void unlock();
-};
-}
-
-// MainWindow::guiderPrintResult/showCloudDownloadProgress/setPrinterStatus (0x449e0/0x460a0/0x4bd98)
-// consolidated into ff_batch10_ui_core.cpp (same -O2 MainWindow TU).
+// MainWindow::guiderPrintResult/showCloudDownloadProgress/setPrinterStatus
+// (0x449e0/0x460a0/0x4bd98) are defined in ff_batch10_ui_core.cpp (same -O2
+// MainWindow TU); their rebrew-functions.toml bindings still name this file
+// and await rehome -- no definitions remain here.
 
 // ============================================================
 // Settings::closeAllWidget

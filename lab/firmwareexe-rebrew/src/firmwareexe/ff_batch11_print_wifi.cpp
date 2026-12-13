@@ -35,23 +35,6 @@ public:
     ~MutexLocker();
 };
 
-template <typename T>
-class Singleton {
-public:
-    static Mutex m_mutex;
-    static std::unique_ptr<T> m_instance;
-
-    static T *instance() {
-        if (!m_instance) {
-            MutexLocker locker(&m_mutex);
-            if (!m_instance) {
-                m_instance.reset(new T());
-            }
-        }
-        return m_instance.get();
-    }
-};
-
 enum FileType {
     TYPE_NONE = 0,
     TYPE_FILE = 1,
@@ -67,32 +50,6 @@ struct FileInfo {
 
     FileInfo();
     ~FileInfo();
-};
-}
-
-namespace Json {
-class Value {
-public:
-    uint64_t value_;
-    uint32_t bits_;
-    void *comments_;
-    int start_;
-    int limit_;
-
-    Value(int v);
-    Value(double v);
-    Value(unsigned long long v);
-    Value(const std::string &v);
-    Value(const Value &other);
-    ~Value();
-    Value &operator=(Value &&other);
-    Value &operator[](const char *key);
-    bool isMember(const char *key) const;
-    std::string asString() const;
-    double asDouble() const;
-    int asInt() const;
-    unsigned long long asUInt64() const;
-    bool asBool() const;
 };
 }
 
@@ -236,108 +193,6 @@ void WIFINAMESPACE::Wifi::getScanResult(std::list<WIFINAMESPACE::wifi_ap_t> &res
     QMutexLocker locker(&m_mutex);
     result = m_scanResult;
 }
-
-class Config {
-public:
-    Json::Value m_root;                   // +0x000
-    uint8_t pad_018[4];                   // +0x018
-    std::string m_logSaveDir;             // +0x01c
-    Json::Value m_logConfig;              // +0x020
-    uint8_t pad_038[4];                   // +0x038
-    std::string m_lanModeCode;            // +0x03c
-    double m_extruderCalVal;              // +0x040
-    uint8_t pad_048[8];                   // +0x048
-    int m_printerTotalTime;               // +0x050
-    int m_xyzProtectTotalTime;            // +0x054
-    std::string m_printerLanguage;        // +0x058
-    std::string m_printerSerialNumber;    // +0x05c
-    std::string m_printerName;            // +0x060
-    std::string m_selectExtruder;         // +0x064
-    std::string m_printerLocalName;       // +0x068
-    std::string m_extruderTypeInfo;       // +0x06c
-    std::string m_fileModifyTime;         // +0x070
-    uint8_t pad_074[0xa8 - 0x74];         // +0x074
-    unsigned long long m_cmdLastMsgId;    // +0x0a8
-    Json::Value m_generalConfig;          // +0x0b0
-    uint8_t pad_0c8[4];                   // +0x0c8
-    std::string m_flashCloudAccount;      // +0x0cc
-    std::string m_flashCloudRegCode;      // +0x0d0
-    std::string m_flashCloudServerUrl;    // +0x0d4
-    Json::Value m_flashCloudConfig;       // +0x0d8
-    uint8_t pad_0f0[4];                   // +0x0f0
-    std::string m_polarCloudAccount;      // +0x0f4
-    std::string m_polarCloudPINCode;      // +0x0f8
-    std::string m_polarCloudSerialNo;     // +0x0fc
-    Json::Value m_polarCloudConfig;       // +0x100
-    uint8_t pad_118[4];                   // +0x118
-    std::string m_printerOsCode;          // +0x11c
-    std::string m_printerOsToken;         // +0x120
-    uint8_t pad_124[4];                   // +0x124
-    Json::Value m_printerOsCloudConfig;   // +0x128
-    uint8_t pad_140[0x168 - 0x140];       // +0x140
-    std::string m_networkIp;              // +0x168
-    std::string m_networkGateway;         // +0x16c
-    std::string m_networkNetmask;         // +0x170
-    std::string m_networkDns;             // +0x174
-    Json::Value m_networkConfig;          // +0x178
-    uint8_t pad_190[0x1bc - 0x190];       // +0x190
-    std::string m_webConsoleUser;         // +0x1bc
-    std::string m_webConsolePass;         // +0x1c0
-    uint8_t pad_1c4[4];                   // +0x1c4
-    Json::Value m_webConsoleConfig;       // +0x1c8
-    uint8_t pad_1e0[0x228 - 0x1e0];       // +0x1e0
-    int m_filamentType;                   // +0x228
-    std::string m_filament;               // +0x22c
-    Json::Value m_filamentConfig;         // +0x230
-    std::string m_userName;               // +0x248
-    std::string m_userImage;              // +0x24c
-    Json::Value m_appUserInfoConfig;      // +0x250
-    std::string m_platformAppUrl;         // +0x268
-    std::string m_platformHealthxUrl;     // +0x26c
-    std::string m_bootstrapUrl;           // +0x270
-    std::string m_platformAppUrl2;        // +0x274
-    uint8_t pad_278[0x290 - 0x278];       // +0x278
-    Json::Value m_platformConfig;         // +0x290
-    uint8_t pad_2a8[0x2f0 - 0x2a8];       // +0x2a8
-    ffsdk::Mutex m_mutex;                 // +0x2f0
-
-    void writeToConfig();
-    void savePlatformConfig();
-
-    void setLogSaveDir(const std::string &dir);
-    void setFileModifyTime(const std::string &val);
-    void setSelectExtruder(const std::string &val);
-    void setExtruderCalibrationValue(double val);
-    double getExtruderCalibrationValue();
-    void setPrinterTotalTime(int time);
-    void setCmdLastMsgId(unsigned long long id);
-    void setPrinterLanguage(const std::string &val);
-    void setPrinterSerialNumber(const std::string &val);
-    void setWebConsoleUser(const std::string &val);
-    void setWebConsolePass(const std::string &val);
-    void setPrinterName(const std::string &val);
-    void setXYZProtectTotalTime(int time);
-    void setFlashCloudRegCode(const std::string &val);
-    void setFlashCloudServerUrl(const std::string &val);
-    void setPolarCloudAccount(const std::string &val);
-    void setPolarCloudPINCode(const std::string &val);
-    void setPolarCloudSerialNo(const std::string &val);
-    void setPrinterOsCode(const std::string &val);
-    void setPrinterOsToken(const std::string &val);
-    void setNetworkIp(const std::string &val);
-    void setNetworkGateway(const std::string &val);
-    void setNetworkNetmask(const std::string &val);
-    void setNetworkDns(const std::string &val);
-    void setPrinterLocalName(const std::string &val);
-    void setExtruderTypeInfo(const std::string &val);
-    void setLanModeCode(const std::string &val);
-    void setFilament(std::string val);
-    void setFilamentType(int type);
-    void setUserInfo(const std::string &userImage, const std::string &userName);
-    void setPlatformAppUrl(const std::string &url);
-    void setPlatformHealthxUrl(const std::string &url);
-    void setBootstrapUrl(const std::string &url);
-};
 
 // ============================================================
 // HotPlug
