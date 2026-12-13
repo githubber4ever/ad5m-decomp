@@ -24,14 +24,16 @@ const unsigned char qt_resource_data_res[8192] = { 1 };
 const unsigned char qt_resource_name_res[4096] = { 2 };
 const unsigned char qt_resource_struct_res[4096] = { 3 };
 
-// 0x002722fc
+// ADDRESS: FIRMWAREEXE 0x002722fc
+// SYMBOL: _Z23qInitResources_resourcev
 int qInitResources_resource()
 {
     qRegisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
     return 1;
 }
 
-// 0x0027231c
+// ADDRESS: FIRMWAREEXE 0x0027231c
+// SYMBOL: _Z26qCleanupResources_resourcev
 int qCleanupResources_resource()
 {
     qUnregisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
@@ -42,7 +44,8 @@ struct qCleanupResources_resource__dest_class__ {
     ~qCleanupResources_resource__dest_class__();
 };
 
-// 0x0027233c
+// ADDRESS: FIRMWAREEXE 0x0027233c
+// SYMBOL: _ZN40qCleanupResources_resource__dest_class__D1Ev
 qCleanupResources_resource__dest_class__::~qCleanupResources_resource__dest_class__()
 {
     qUnregisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
@@ -54,14 +57,14 @@ qCleanupResources_resource__dest_class__::~qCleanupResources_resource__dest_clas
 
 extern "C" {
 
-// 0x00251dec
+// ADDRESS: FIRMWAREEXE 0x00251dec
 void PRINTFLOG()
 {
 }
 
 extern char g_crashLogPath[512];
 
-// 0x000cd3b4
+// ADDRESS: FIRMWAREEXE 0x000cd3b4
 void setCrashLogPath(const char *path)
 {
     if (!path)
@@ -96,7 +99,8 @@ public:
     int getFileSize();
 };
 
-// 0x000ccc60
+// ADDRESS: FIRMWAREEXE 0x000ccc60
+// SYMBOL: _ZN5QtLog8closeLogEv
 int QtLog::closeLog()
 {
     if (m_fd >= 0) {
@@ -106,7 +110,8 @@ int QtLog::closeLog()
     return 0;
 }
 
-// 0x000ccc10
+// ADDRESS: FIRMWAREEXE 0x000ccc10
+// SYMBOL: _ZN5QtLog7openLogEv
 int QtLog::openLog()
 {
     if (m_fd >= 0)
@@ -119,7 +124,8 @@ int QtLog::openLog()
     return 0;
 }
 
-// 0x000ccc80
+// ADDRESS: FIRMWAREEXE 0x000ccc80
+// SYMBOL: _ZN5QtLog11getFileSizeEv
 int QtLog::getFileSize()
 {
     if (m_fd < 0)
@@ -161,7 +167,8 @@ public:
     void changePrinterName();
 };
 
-// 0x001af01c
+// ADDRESS: FIRMWAREEXE 0x001af01c
+// SYMBOL: _ZN11QrencodeApp17changePrinterNameEv
 void QrencodeApp::changePrinterName()
 {
     if (ui->widget->data->widget_attributes & 0x8000) {
@@ -180,7 +187,8 @@ public:
     void on_coolRightFanDec_clicked();
 };
 
-// 0x0013b0bc
+// ADDRESS: FIRMWAREEXE 0x0013b0bc
+// SYMBOL: _ZN5Print26on_coolRightFanDec_clickedEv
 void Print::on_coolRightFanDec_clicked()
 {
     m_fanChanged = true;
@@ -213,7 +221,8 @@ public:
     virtual ~PrintList();
 };
 
-// 0x000aa764
+// ADDRESS: FIRMWAREEXE 0x000aa764
+// SYMBOL: _ZN9PrintListC1Ev
 PrintList::PrintList()
     : QObject(0), m_a(0), m_b(0), m_c(0)
 {
