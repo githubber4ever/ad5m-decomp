@@ -60,8 +60,6 @@ std::unique_ptr<T> Singleton<T>::m_instance;
 // _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE   @0x006a189c
 // _ZN5ffsdk9SingletonI10FanRunInfoE10m_instanceE @0x006a18b4
 // (asm @0xcc92c loads instance via 0x6a18b4, mutex via 0x6a189c).
-// ADDRESS: FIRMWAREEXE 0x000cc92c
-// SYMBOL: _ZN5ffsdk9SingletonI10FanRunInfoE8instanceEv
 template <typename T>
 T *Singleton<T>::instance()
 {
@@ -73,5 +71,10 @@ T *Singleton<T>::instance()
     }
     return Singleton<T>::m_instance.get();
 }
+
+// 0x000cc92c ffsdk::Singleton<FanRunInfo>::instance (explicit
+// instantiation is not a definition, so no ADDRESS anchor here -
+// anchor lives in rebrew-functions.toml, cf. ff_batch8_singletons.cpp)
+template FanRunInfo *Singleton<FanRunInfo>::instance();
 
 } // namespace ffsdk
