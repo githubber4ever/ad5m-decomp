@@ -6,16 +6,19 @@
 #include <new>
 
 // Consolidated tinyxml2 TU (single original -O0 -std=gnu++11 -fno-exceptions
-// unit; do not merge -O2 Qt or ffsdk TUs): 79 anchored methods in strict
-// firmwareExe VA order (0x00315a30..0x0034e8b0), grouped by owning class
-// (XMLNode, XMLText, XMLComment, XMLDeclaration, XMLUnknown, XMLAttribute,
-// XMLElement, XMLDocument). 64 rows bound in rebrew-functions.toml to this
-// file (non-PIC, -O0 -std=gnu++11 -fno-exceptions) + 15 SYMBOL-anchored
-// match-lib twins recorded sourceless in rebrew-functions.toml under the
-// upstream -fPIC flags (-O0 -fPIC -fno-exceptions, updated_by="match");
-// both spellings byte-match (RELOC) under this TU's non-PIC compile, so
-// the twins are proven duplicates, not missing bindings. No VA changed.
-// _errorNames stays immediately before ErrorIDToName.
+// unit STT_FILE tinyxml2.cpp, 0x0034e018..0x0034e95c; do not merge -O2 Qt or
+// ffsdk TUs): 87 anchored methods in strict firmwareExe VA order
+// (0x00315a30..0x0034e8b0), exactly as in the original tinyxml2.cpp source
+// layout, so each owning class forms one contiguous run except the two
+// 0x00315a30/0x00315a4c weak copies (XMLNode::FirstChildElement,
+// XMLElement::Name) that also appear in the OssClientImpl TU. 64 rows bound
+// in rebrew-functions.toml to this file (non-PIC, -O0 -std=gnu++11
+// -fno-exceptions) + 23 SYMBOL-anchored match-lib twins recorded sourceless
+// in rebrew-functions.toml under the upstream -fPIC flags (-O0 -fPIC
+// -fno-exceptions, updated_by="match"); both spellings byte-match
+// (EXACT/RELOC) under this TU's non-PIC compile, so the twins are proven
+// duplicates, not missing bindings. No VA changed. _errorNames stays
+// immediately before ErrorIDToName.
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -514,9 +517,7 @@ const char *AlibabaCloud::OSS::tinyxml2::XMLElement::Name() const
     return Value();
 }
 
-// --- XMLNode methods ---
-
-// --- StrPair / XMLUtil methods ---
+// --- StrPair methods ---
 
 // ADDRESS: FIRMWAREEXE 0x0034a088
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27StrPair9ParseTextEPcPKciPi
@@ -557,6 +558,8 @@ char *AlibabaCloud::OSS::tinyxml2::StrPair::ParseName(char *p)
     return p;
 }
 
+// --- XMLUtil methods ---
+
 // ADDRESS: FIRMWAREEXE 0x0034a43c
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil20SetBoolSerializationEPKcS4_
 void AlibabaCloud::OSS::tinyxml2::XMLUtil::SetBoolSerialization(const char *pTrue, const char *pFalse)
@@ -583,6 +586,8 @@ const char *AlibabaCloud::OSS::tinyxml2::XMLUtil::ReadBOM(const char *p, bool *b
     }
     return p;
 }
+
+// --- XMLNode methods ---
 
 // ADDRESS: FIRMWAREEXE 0x0034ad70
 // SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml27XMLNode5ValueEv
@@ -614,12 +619,81 @@ void AlibabaCloud::OSS::tinyxml2::XMLNode::DeleteChildren()
     _firstChild = _lastChild = 0;
 }
 
+// ADDRESS: FIRMWAREEXE 0x0034ae70
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode6UnlinkEPS2_
+void AlibabaCloud::OSS::tinyxml2::XMLNode::Unlink(XMLNode *child)
+{
+    if (_firstChild == child) {
+        _firstChild = _firstChild->_next;
+    }
+    if (_lastChild == child) {
+        _lastChild = _lastChild->_prev;
+    }
+    if (child->_prev) {
+        child->_prev->_next = child->_next;
+    }
+    if (child->_next) {
+        child->_next->_prev = child->_prev;
+    }
+    child->_next = 0;
+    child->_prev = 0;
+    child->_parent = 0;
+}
+
 // ADDRESS: FIRMWAREEXE 0x0034aee0
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode11DeleteChildEPS2_
 void AlibabaCloud::OSS::tinyxml2::XMLNode::DeleteChild(XMLNode *node)
 {
     Unlink(node);
     DeleteNode(node);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034af00
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode14InsertEndChildEPS2_
+XMLNode *AlibabaCloud::OSS::tinyxml2::XMLNode::InsertEndChild(XMLNode *child)
+{
+    if (child->_document != _document) {
+        return 0;
+    }
+    InsertChildPreamble(child);
+    if (_lastChild) {
+        _lastChild->_next = child;
+        child->_prev = _lastChild;
+        _lastChild = child;
+        child->_next = 0;
+    } else {
+        _lastChild = child;
+        _firstChild = _lastChild;
+        child->_prev = 0;
+        child->_next = 0;
+    }
+    child->_parent = this;
+    return child;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034afe8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode16InsertAfterChildEPS2_S3_
+XMLNode *AlibabaCloud::OSS::tinyxml2::XMLNode::InsertAfterChild(XMLNode *prevChild, XMLNode *newChild)
+{
+    if (newChild->_document != _document) {
+        return 0;
+    }
+    if (prevChild->_parent != this) {
+        return 0;
+    }
+    if (prevChild == newChild) {
+        return newChild;
+    }
+    if (!prevChild->_next) {
+        return InsertEndChild(newChild);
+    }
+    InsertChildPreamble(newChild);
+    newChild->_prev = prevChild;
+    newChild->_next = prevChild->_next;
+    prevChild->_next->_prev = newChild;
+    prevChild->_next = newChild;
+    newChild->_parent = this;
+    return newChild;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034b068
@@ -674,78 +748,6 @@ const XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::PreviousSiblingElement(c
     return 0;
 }
 
-// --- XMLText methods ---
-
-
-// ADDRESS: FIRMWAREEXE 0x0034ae70
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode6UnlinkEPS2_
-void AlibabaCloud::OSS::tinyxml2::XMLNode::Unlink(XMLNode *child)
-{
-    if (_firstChild == child) {
-        _firstChild = _firstChild->_next;
-    }
-    if (_lastChild == child) {
-        _lastChild = _lastChild->_prev;
-    }
-    if (child->_prev) {
-        child->_prev->_next = child->_next;
-    }
-    if (child->_next) {
-        child->_next->_prev = child->_prev;
-    }
-    child->_next = 0;
-    child->_prev = 0;
-    child->_parent = 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034af00
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode14InsertEndChildEPS2_
-XMLNode *AlibabaCloud::OSS::tinyxml2::XMLNode::InsertEndChild(XMLNode *child)
-{
-    if (child->_document != _document) {
-        return 0;
-    }
-    InsertChildPreamble(child);
-    if (_lastChild) {
-        _lastChild->_next = child;
-        child->_prev = _lastChild;
-        _lastChild = child;
-        child->_next = 0;
-    } else {
-        _lastChild = child;
-        _firstChild = _lastChild;
-        child->_prev = 0;
-        child->_next = 0;
-    }
-    child->_parent = this;
-    return child;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034afe8
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode16InsertAfterChildEPS2_S3_
-XMLNode *AlibabaCloud::OSS::tinyxml2::XMLNode::InsertAfterChild(XMLNode *prevChild, XMLNode *newChild)
-{
-    if (newChild->_document != _document) {
-        return 0;
-    }
-    if (prevChild->_parent != this) {
-        return 0;
-    }
-    if (prevChild == newChild) {
-        return newChild;
-    }
-    if (!prevChild->_next) {
-        return InsertEndChild(newChild);
-    }
-    InsertChildPreamble(newChild);
-    newChild->_prev = prevChild;
-    newChild->_next = prevChild->_next;
-    prevChild->_next->_prev = newChild;
-    prevChild->_next = newChild;
-    newChild->_parent = this;
-    return newChild;
-}
-
 // ADDRESS: FIRMWAREEXE 0x0034b418
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode10DeleteNodeEPS2_
 void AlibabaCloud::OSS::tinyxml2::XMLNode::DeleteNode(XMLNode *node)
@@ -760,6 +762,8 @@ void AlibabaCloud::OSS::tinyxml2::XMLNode::DeleteNode(XMLNode *node)
     node->~XMLNode();
     pool->Free(node);
 }
+
+// --- XMLText methods ---
 
 // ADDRESS: FIRMWAREEXE 0x0034b5ec
 // SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml27XMLText12ShallowCloneEPNS1_11XMLDocumentE
@@ -887,7 +891,6 @@ const char *AlibabaCloud::OSS::tinyxml2::XMLAttribute::Value() const
 {
     return _value.GetStr();
 }
-
 
 // ADDRESS: FIRMWAREEXE 0x0034bbf0
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml212XMLAttribute7SetNameEPKc
@@ -1400,7 +1403,6 @@ const char *AlibabaCloud::OSS::tinyxml2::XMLDocument::_errorNames[] = {
     "XML_NO_TEXT_NODE",
     "XML_ELEMENT_DEPTH_EXCEEDED",
 };
-
 
 // ADDRESS: FIRMWAREEXE 0x0034d348
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml211XMLDocument13ErrorIDToNameENS1_8XMLErrorE
