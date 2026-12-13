@@ -1,34 +1,128 @@
 #include <stdint.h>
+#include <stddef.h>
 #include <pthread.h>
 #include <string>
+#include <memory>
 
-// Minimal Qt 4.8.6 stubs (4B on ARM32, matching real QString/QMutex size).
-// Real headers cannot be used here: offsets below are absolute from object
-// base (pad0 covers QObject base 8B); batch11 TUs use staged Qt headers only
-// where QMutexLocker/atomic sequences must match byte-exactly.
-// Canonical SerialObject layout (reconciled 2026-12-13): this TU is the
-// stub-codegen view; ff_batch11_serial_app.cpp (staged Qt, same offsets)
-// and ff_batch11_qt_core.cpp supply the field names/types for pad regions
+#include <QtCore/QString>
+#include <QtCore/QMutex>
+#include <QtCore/QTextStream>
+#include <QtCore/QDebug>
+
+// Real Qt 4.8.6 headers (staged, -std=gnu++11 -ffunction-sections flags):
+// QString/QMutex are 4B on ARM32, so offsets below are unchanged from the
+// former stub view. The switch is required for the loop-fan functions:
+// stock inlines QString::~QString (ldrex/sub.w/strex/teq + QString::free)
+// and QString(const char*) via fromAscii_helper, which stub declarations
+// (out-of-line dtor) cannot reproduce. All pre-existing functions were
+// re-verified RELOC/EXACT under these flags after the switch.
+// Canonical SerialObject layout (reconciled 2026-12-13):
+// ff_batch11_serial_app.cpp (staged Qt, same offsets) and
+// ff_batch11_qt_core.cpp supply the field names/types for pad regions
 // split below. Every offset was verified against `rebrew binary asm show`
-// of the owning function (see per-field VA comments); stub-used fields keep
-// their original offsets/types/names, so this TU's codegen is unchanged.
-// A shared header for all SerialObject TUs is NOT possible yet: stub and
-// staged-Qt views must keep separate declarations (QMutexLocker/atomic
-// sequences differ), and batch TUs are owned by other lanes.
-class QString {
-public:
-    void *d;
-    QString(const QString &other);
-    ~QString();
-    QString &operator=(const QString &other);
+// of the owning function (see per-field VA comments).
+enum APIType {
+    APIType_Default = 0
 };
 
-class QMutex {
+namespace ffsdk {
+// Canonical per ffsdk.cpp: sole member is pthread_mutex_t (24B ARM32).
+class Mutex {
 public:
-    void *d;
-    void lock();
-    void unlock();
+    pthread_mutex_t m_mutex;
+    Mutex();
+    ~Mutex();
 };
+
+class MutexLocker {
+public:
+    Mutex *m_mutex;
+    explicit MutexLocker(Mutex *m);
+    ~MutexLocker();
+};
+} // namespace ffsdk
+
+struct FanInfo {
+    uint8_t pad[5];
+    bool b5; // +0x05 (ff_batch7_extra.cpp FanRunInfo b5; set by loop fans)
+};
+
+// Canonical layout per ff_batch7_extra.cpp / ff_batch10_o0_sdk_o2.cpp:
+// 12 bools +0x00..+0x0b, then ffsdk::Mutex at +12 (sizeof 36).
+class FanRunInfo {
+public:
+    bool b0;
+    bool b1;
+    bool chamberFan; // +0x02
+    bool b3;
+    bool light;      // +0x04
+    bool b5;         // +0x05
+    bool b6;
+    bool b7;
+    bool b8;
+    bool b9;
+    bool tvocFanOn;  // +0x0a
+    bool b11;
+    ffsdk::Mutex m_mutex; // +12
+    FanRunInfo();
+    ~FanRunInfo();
+    FanInfo *getFanInfo();
+};
+
+namespace std {
+template <>
+struct default_delete<FanRunInfo> {
+    static __attribute__((noinline)) void destroy(FanRunInfo *p) {
+        delete p;
+    }
+    void operator()(FanRunInfo *p) const {
+        destroy(p);
+    }
+};
+} // namespace std
+
+namespace ffsdk {
+template <typename T>
+class Singleton {
+public:
+    static Mutex m_mutex;
+    static std::unique_ptr<T> m_instance;
+    static T *instance();
+};
+
+template <typename T>
+Mutex Singleton<T>::m_mutex;
+
+template <typename T>
+std::unique_ptr<T> Singleton<T>::m_instance;
+
+// Stock inlines this into callers (unique_ptr::reset -> default_delete
+// on replacement, cf. instance() @0xcc92c in ff_batch10_o0_sdk_o2.cpp).
+template <>
+inline FanRunInfo *Singleton<FanRunInfo>::instance()
+{
+    if (!Singleton<FanRunInfo>::m_instance) {
+        MutexLocker locker(&Singleton<FanRunInfo>::m_mutex);
+        if (!Singleton<FanRunInfo>::m_instance) {
+            Singleton<FanRunInfo>::m_instance.reset(new FanRunInfo());
+        }
+    }
+    return Singleton<FanRunInfo>::m_instance.get();
+}
+} // namespace ffsdk
+
+class Config {
+public:
+    void setInternalFilter(bool status);
+    void setExternalFilter(bool status);
+};
+
+class GetConfigFile {
+public:
+    Config *configFile();
+};
+
+GetConfigFile *getConfigFile();
 
 class ClientAPI {
 public:
@@ -81,7 +175,8 @@ public:
     ClientAPI *m_clientApi;         // +0x6c
     bool m_hostHappendError;        // +0x70
     bool m_stopBuild;               // +0x71
-    uint8_t pad2[0x02];
+    bool m_buildPaused;             // +0x72 (pauseBuild/resumeBuild @0xc1xxx)
+    uint8_t pad2[0x01];
     bool m_sendG28Status;           // +0x74
     bool m_saveConfig;              // +0x75
     bool m_connectFlashPrint;       // +0x76
@@ -141,6 +236,8 @@ public:
     uint8_t pad5b[0x03];
     VirtualSdcardInfo m_vsInfo;     // +0x1b4 (20B -> 0x1c8)
     QMutex m_vsMutex;               // +0x1c8
+    uint8_t pad5c[0x14];            // +0x1cc..0x1df
+    float m_layerHeight;            // +0x1e0 (setLayerHeight @0xc2048)
 
     void slot_bedMeshInfo(QString info);
     void setShutDown();
@@ -184,6 +281,11 @@ public:
     void setHomedStatus(std::string status);
     void setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s);
     void getVSInfoFilament(VirtualSdcardInfo &out);
+
+    QString sendGcodeCmd(QString cmd, bool b1, APIType api, bool b2, bool b3);
+    void openExternalLoopFan();
+    void openInternalLoopFan();
+    void closeLoopFan();
 };
 
 // ADDRESS: FIRMWAREEXE 0x000b5500
@@ -414,6 +516,42 @@ void SerialObject::setSpeedPrinting(int speed)
 void SerialObject::setNozzleHeat(int temp)
 {
     setRightNozzleTemp(temp);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000bbc28
+// SYMBOL: _ZN12SerialObject19openExternalLoopFanEv
+void SerialObject::openExternalLoopFan()
+{
+    sendGcodeCmd("SET_SERVO SERVO=my_servo ANGLE=165", true, APIType_Default, false, false);
+    sendGcodeCmd("SET_FAN_SPEED FAN=internal_fan SPEED=1", true, APIType_Default, false, false);
+    sendGcodeCmd("SET_FAN_SPEED FAN=external_fan SPEED=1", true, APIType_Default, false, false);
+    getConfigFile()->configFile()->setInternalFilter(false);
+    getConfigFile()->configFile()->setExternalFilter(true);
+    ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->b5 = true;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000bbdd4
+// SYMBOL: _ZN12SerialObject19openInternalLoopFanEv
+void SerialObject::openInternalLoopFan()
+{
+    sendGcodeCmd("SET_SERVO SERVO=my_servo ANGLE=115", true, APIType_Default, false, false);
+    sendGcodeCmd("SET_FAN_SPEED FAN=internal_fan SPEED=0", true, APIType_Default, false, false);
+    sendGcodeCmd("SET_FAN_SPEED FAN=external_fan SPEED=1", true, APIType_Default, false, false);
+    getConfigFile()->configFile()->setInternalFilter(true);
+    getConfigFile()->configFile()->setExternalFilter(false);
+    ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->b5 = true;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000bbf80
+// SYMBOL: _ZN12SerialObject12closeLoopFanEv
+void SerialObject::closeLoopFan()
+{
+    sendGcodeCmd("SET_SERVO SERVO=my_servo ANGLE=115", true, APIType_Default, false, false);
+    sendGcodeCmd("SET_FAN_SPEED FAN=internal_fan SPEED=0", true, APIType_Default, false, false);
+    sendGcodeCmd("SET_FAN_SPEED FAN=external_fan SPEED=0", true, APIType_Default, false, false);
+    getConfigFile()->configFile()->setInternalFilter(false);
+    getConfigFile()->configFile()->setExternalFilter(false);
+    ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->b5 = false;
 }
 
 // --- Consolidation provenance (SerialObject fragmented TUs) ---
