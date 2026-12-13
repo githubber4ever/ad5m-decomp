@@ -9,6 +9,20 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
+# A venv python may miss pyelftools while the system python3 provides it
+# (e.g. /usr/lib/python3/dist-packages). Retry from well-known system
+# site-packages so `make test-release` (venv pytest) runs this gate
+# instead of silently skipping (cf. compare-stock-module.py).
+if importlib.util.find_spec('elftools') is None:
+    import sys as _sys
+    for _candidate in (
+            f'/usr/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages',
+            f'/usr/lib/python{_sys.version_info.major}/dist-packages',
+            f'/usr/local/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages',
+            '/usr/lib/python3/dist-packages'):
+        if _candidate not in _sys.path and Path(_candidate, 'elftools').is_dir():
+            _sys.path.append(_candidate)
+            break
 SPEC = importlib.util.spec_from_file_location('build_id', ROOT / 'tools/build/calculate-stock-build-id.py')
 MODEL = importlib.util.module_from_spec(SPEC)
 try:
