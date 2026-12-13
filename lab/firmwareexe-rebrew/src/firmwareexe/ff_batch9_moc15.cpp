@@ -2,27 +2,22 @@
 // 0x00270304/0x0027031c, -O2. Single-class moc cluster; qt_metacall
 // (0x00270350) lives in moc_metacall.cpp - keep moc units separate.
 //
-// Qt meta-object evidence: _ZN11NetworkMode11qt_metacall... (0x00270350
-// in moc_metacall.cpp) does `_id = QObject::qt_metacall(_c,_id,_a)`
-// then dispatches ids 0..2, subtracting 3. Qt's real
-// QWidget::qt_metacall itself chains to QObject and consumes no
-// local ids, so the reachable base call from the stock body is
-// QObject, not QWidget. moc_metacall.cpp/moc_meta_object.cpp
-// consequently declare NetworkMode : public QObject, while the
-// *class* is QWidget-derived (ff_batch7_ui, ff_batch8_settings_ui,
-// ff_batch9_qwidget_thunks _ZThn8_ thunks at offset 8,
-// ff_batch11_mainwindow) -- _ZThn8_ proves a QWidget intermediate
-// base at +8 in the full hierarchy. The stub hierarchy below keeps
-// NetworkMode : public QWidget for the class layout but must not
-// add a QWidget::qt_metacall dispatch layer between QObject and
-// NetworkMode: the previous body called QWidget::qt_metacall(_c,...)
-// which, with only qt_metacall declared virtual in each stub,
-// emitted a direct call to the wrong base slot and an extra vtable
-// slot vs moc_metacall.cpp's 38-byte body. Fix: drop the QWidget
-// qt_metacall override from the stub (QWidget inherits QObject's)
-// so NetworkMode::qt_metacall chains to QObject exactly as stock,
-// and guard the dispatch with __builtin_expect(_id < 3, 1) matching
-// moc_metacall.cpp's codegen shape.
+// Qt meta-object evidence (.symtab): _ZTI11NetworkMode @0x3e52f4
+// (12B, .rodata) base pointer == _ZTI7QDialog @0x6a17f0, and
+// _ZN11NetworkMode16staticMetaObjectE @0x3e5210 superdata ==
+// _ZN7QDialog16staticMetaObjectE @0x6a14c8, so NetworkMode's
+// immediate base is QDialog (not QWidget/QObject as the moc_*.cpp
+// stubs declare). Stock qt_metacall (0x270350, in moc_metacall.cpp)
+// calls QDialog::qt_metacall via PLT GOT 0x69edec
+// (_ZN7QDialog11qt_metacall... UND), creates the extra _ZThn8_
+// secondary vtable at _ZTV11NetworkMode+0xf0 (offset-to-top -8,
+// _ZThn8_N11NetworkModeD1/D0) proving QDialog:QWidget at +8.
+// qt_meta_data_NetworkMode @0x3e526c (120B): methods=3 @off14,
+// all flags 0x08 (private slot), stringdata @0x3e5220 (74B) ids
+// 0=on_switchMode_clicked(), 1=on_reflash_clicked(), 2=enableSwitch()
+// -- matching qt_static_metacall switch below. Using QWidget as
+// direct base (previous) made _ZTI base and staticMetaObject super
+// wrong and dropped the QDialog layer from the dispatch chain.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
@@ -34,10 +29,8 @@ public:
 };
 
 class QWidget : public QObject {
-    // No qt_metacall override: QWidget::qt_metacall in real Qt 4.8.6
-    // only forwards to QObject::qt_metacall_and... (no local
-    // methods), so inheriting QObject's slot here is exact for
-    // the NetworkMode dispatch chain.
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QDialog : public QWidget {
@@ -47,10 +40,10 @@ public:
 
 extern void _b9_dummy0(); extern void _b9_dummy1();
 static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
-// Base is QWidget (unanimous in ff_batch7_ui, ff_batch8_settings_ui,
-// ff_batch9_qwidget_thunks _ZThn8_ thunks, ff_batch11_mainwindow);
-// QDialog here was the lone outlier.
-class NetworkMode : public QWidget {
+// Base is QDialog: _ZTI11NetworkMode base == _ZTI7QDialog and
+// staticMetaObject superdata == QDialog::staticMetaObject (see
+// header); ff_batch8_settings_ui already declares QDialog here.
+class NetworkMode : public QDialog {
 public:
     void on_switchMode_clicked();
     void on_reflash_clicked();
@@ -77,7 +70,7 @@ void NetworkMode::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
 }
 int NetworkMode::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
-    _id = QObject::qt_metacall(_c, _id, _a);
+    _id = QDialog::qt_metacall(_c, _id, _a);
     if (_id < 0) return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
         if (__builtin_expect(_id < 3, 1)) qt_static_metacall(this, _c, _id, _a);

@@ -62,22 +62,37 @@ enum dev_action_t {
 // 0xa0 only by accident, D1/D0 slots (+0x0c/+0x10) assume QObject's
 // metaObject/qt_metacast/qt_metacall precede ~CameraFacade.
 // QObject stub mirrors moc_meta_object.cpp: virtuals in order
-// metaObject, qt_metacast, qt_metacall, ~QObject (D1 then D0).
-// CameraFacade overrides only ~CameraFacade (D1/D0 slots follow
-// QObject's qt_metacall slot), so _ZTV12CameraFacade D1/+0x0c and
-// D0/+0x10 match ff_batch8_final_o2/ff_batch7_dtors. pad keeps
+// metaObject, qt_metacast, qt_metacall, ~QObject (D1 then D0),
+// then QObject's event slots. Stock _ZTV12CameraFacade @0x3e5f00
+// is 56B (14 words: offset-to-top, RTTI _ZTI12CameraFacade, then
+// metaObject/qt_metacast/qt_metacall/D1/D0/event/eventFilter/
+// timerEvent/childEvent/customEvent/connectNotify/
+// disconnectNotify -- all QObject slots via PLT except the five
+// CameraFacade overrides); _ZTI12CameraFacade @0x3e5ef0 base ==
+// _ZTI7QObject, staticMetaObject super == QObject. The previous
+// 4-virtual stub emitted a 24B vtable, shifting every slot after
+// D0. Declaring the inherited slots (no overrides here) keeps
+// D1/+0x0c, D0/+0x10 and total 56B exact. pad keeps
 // total sizeof == 0xa0 as in ff_batch11_mainwindow/dialogs.
 namespace detail {
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
 } // namespace detail
+class QEvent;
 class QObject {
 public:
     virtual const detail::QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(detail::QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(void *);
+    virtual void childEvent(void *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
     void *d_ptr;
 };
 
