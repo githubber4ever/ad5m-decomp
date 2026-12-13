@@ -29,29 +29,35 @@ extern uint32_t afio_mapr;
  * ARM Cortex-M4 CMSIS IRQ Primitives
  * ------------------------------------------------------------------------- */
 
+__attribute__((weak))
 void irq_disable(void) {
     __asm__ volatile("cpsid i" ::: "memory");
 }
 
+__attribute__((weak))
 void irq_enable(void) {
     __asm__ volatile("cpsie i" ::: "memory");
 }
 
+__attribute__((weak))
 uint32_t irq_save(void) {
     uint32_t primask;
     __asm__ volatile("mrs %0, primask\n\tcpsid i" : "=r"(primask) :: "memory");
     return primask;
 }
 
+__attribute__((weak))
 void irq_restore(uint32_t flag) {
     __asm__ volatile("msr primask, %0" :: "r"(flag) : "memory");
 }
 
+__attribute__((weak))
 void irq_poll(void) {
     __asm__ volatile("cpsie i\n\tnop\n\tcpsid i" ::: "memory");
 }
 
 /* Klipper src/generic/armcm_irq.c: exit active exception handler via EXC_RETURN */
+__attribute__((weak))
 void clear_active_irq(void) {
     uint32_t psr;
     __asm__ volatile("mrs %0, psr" : "=r"(psr));
@@ -65,12 +71,12 @@ void clear_active_irq(void) {
         "push   {r1}\n\t"
         "push   {r0-r4, lr}\n\t"
         "bx     r2\n\t"
-        ".balign 4\n"
         "1:\n\t"
-        ::: "r0", "r1", "r2", "r3", "r4", "cc", "memory");
+        ::: "r0", "r1", "r2", "r3", "cc", "memory");
 }
 
 /* Klipper reset command / FlashForge bootloader BKP magic + NVIC_SystemReset */
+__attribute__((weak))
 void armcm_reset(void) {
     RCC_EnableAPB1PeriphClk(0x18000000UL, ENABLE);
     PWR_BackupAccessEnable(ENABLE);
@@ -96,6 +102,7 @@ void gpio_out_write(struct gpio_out g, uint32_t val) {
  * Entry Point: main()
  * ------------------------------------------------------------------------- */
 
+__attribute__((weak))
 int main(void) {
 #ifdef BOARD_EBOARD
     SystemInit();

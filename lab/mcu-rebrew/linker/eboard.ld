@@ -67,12 +67,16 @@ SECTIONS
         *ff_loadcell_tvoc.o(.text .text.*)
         *n32g45x_it.o(.text .text.*)
         *ff_gpio_adc.o(.text .text.*)
+        *ff_gpio_write.o(.text .text.*)
         *ff_spi_i2c_pwm.o(.text .text.*)
-        *cmsis_irq.o(.text .text.*)
+        *armcm_boot.o(.text.main)
         *ff_main.o(.text .text.*)
+        *armcm_boot.o(.text.irq_* .text.clear_active_irq .text.armcm_reset)
+        *cmsis_irq.o(.text .text.*)
         *armcm_timer.o(.text .text.*)
 
         /* Reset_Handler & Default_Handler */
+        *armcm_boot.o(.text.Reset_Handler .text.Default_Handler)
         *startup_n32g45x.o(.text .text.*)
 
         /* Nationstech N32G45x StdPeriph SDK */
@@ -88,6 +92,7 @@ SECTIONS
         /* newlib-nano & remaining C runtime */
         *newlib_crt.o(.text .text.*)
         *libc_nano.a:*(.text .text.*)
+        *armcm_boot.o(.text._init .text._fini)
         *(.text .text.*)
         *(.glue_7)
         *(.glue_7t)

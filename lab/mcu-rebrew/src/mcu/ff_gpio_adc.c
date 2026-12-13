@@ -64,15 +64,16 @@ extern FLASH_STS FLASH_EraseOnePage(uint32_t page_addr);
 extern FLASH_STS FLASH_ProgramWord(uint32_t addr, uint32_t data);
 
 // ADDRESS: MCU 0x08005a10
+// ADDRESS: EBOARD 0x08014c60
 struct gpio_adc gpio_adc_setup(uint32_t pin) {
     int chan;
-    for (chan = 0; chan < 15; chan++) {
+    for (chan = 0; ; chan++) {
+        if (chan >= 15) {
+            ff_shutdown_code = 13;
+            sched_shutdown(lookup_static_string_id("Not a valid ADC pin"));
+        }
         if (adc_pins[chan] == pin)
             break;
-    }
-    if (chan == 15) {
-        ff_shutdown_code = 13;
-        sched_shutdown(lookup_static_string_id("Not a valid ADC pin"));
     }
     if (!is_enabled_pclock((uint32_t)ADC1)) {
 #ifdef BOARD_EBOARD
@@ -176,14 +177,21 @@ static uint32_t regs_to_pin(GPIO_Module *regs, uint32_t bit) {
     return 0;
 }
 
-/* 0x08005bb8 / 0x08014e0c (near-match: r7/r8 swap) */
+// ADDRESS: MCU 0x08005bb8
+// ADDRESS: EBOARD 0x08014e0c
 __attribute__((noipa))
 void gpio_out_reset(struct gpio_out g, uint32_t val) {
     uint32_t pin = regs_to_pin(g.regs, g.bit);
     uint32_t flag = irq_save();
-    g.regs->PBSC = val ? g.bit : (g.bit << 16);
-    gpio_peripheral(pin, 1, 0);
-    irq_restore(flag);
+    if (val) {
+        g.regs->PBSC = g.bit;
+        gpio_peripheral(pin, 1, 0);
+        irq_restore(flag);
+    } else {
+        g.regs->PBSC = g.bit << 16;
+        gpio_peripheral(pin, 1, 0);
+        irq_restore(flag);
+    }
 }
 
 static int gpio_valid(uint32_t pin) {

@@ -105,7 +105,8 @@ static void thermocouple_handle_max31856(struct thermocouple_spi *spi,
         v = 0;
     if (v > 0x3ffff)
         v = 0x3ffff;
-    thermocouple_respond(spi, next_begin_time, (uint32_t)v << 5, 0, oid);
+    uint32_t value = (((uint32_t)v << 5) | ((uint32_t)v & 1U)) & ~1U;
+    thermocouple_respond(spi, next_begin_time, value, 0, oid);
 #endif
 }
 
@@ -118,7 +119,7 @@ static void thermocouple_handle_max31865(struct thermocouple_spi *spi,
     double dt = (double)temp;
     float r = (float)(1.0 + 0.0039083 * dt + (-5.775e-7) * dt * dt);
     int32_t adc = (int32_t)((double)(r / (4.3f / 32768.0f)) + 0.5);
-    uint16_t value = (uint16_t)(adc << 1);
+    uint16_t value = (uint16_t)(((adc << 1) | (adc & 1)) & ~1U);
     thermocouple_respond(spi, next_begin_time, value, 0, oid);
 #endif
 }
@@ -133,6 +134,7 @@ static void thermocouple_handle_max6675(struct thermocouple_spi *spi,
         sched_try_shutdown(lookup_static_string_id("Thermocouple reader fault"));
 }
 
+// ADDRESS: MCU 0x08003fc8
 // ADDRESS: EBOARD 0x0801390c
 void thermocouple_task(void) {
     if (!sched_check_wake(&thermocouple_wake))

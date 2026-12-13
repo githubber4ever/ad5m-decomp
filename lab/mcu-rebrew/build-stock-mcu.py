@@ -46,6 +46,25 @@ COMMON_CFLAGS = [
     "-fno-common",
 ]
 
+# Symbol aliases mapping compile-time-request / scheduler hook names in
+# ff_lookup.c and sched.c to their reconstructed Klipper / FlashForge targets
+# (overriding weak fallbacks in cmsis_irq.c so --gc-sections retains 100% of
+# reconstructed .text functions).
+COMMON_LINK_ALIASES = [
+    "move_alloc_init=alloc_init",
+    "gpiocmds_init=initial_pins_setup",
+    "command_shutdown=sendf_shutdown",
+    "basecmd_shutdown=move_free_init",
+    "adc_shutdown=analog_in_shutdown",
+    "spi_shutdown=spidev_shutdown",
+    "neopixel_shutdown=lcd_st7920_shutdown",
+    "endstop_shutdown=hd44780_shutdown",
+    "thermocouple_shutdown=tmcuart_shutdown",
+    "stepper_task=tmcuart_task",
+    "mpu9250_task=counter_task",
+    "stepper_event=stepper_event_edge",
+]
+
 TARGETS = {
     "mainboard": {
         "define": "-DBOARD_MAINBOARD=1",
@@ -55,6 +74,19 @@ TARGETS = {
         "ref_bin": REF_DIR / "Mainboard-20230831.bin",
         "hex_out": None,
         "expected_active_vecs": 18,
+        "link_aliases": [
+            *COMMON_LINK_ALIASES,
+            "init_fn_1=ff_swtimer_init",
+            "init_fn_2=uart5_init",
+            "init_fn_3=uart4_init",
+            "init_fn_4=ff_tim4_init",
+            "init_fn_5=ff_exti15_init",
+            "usart_init_extra=uart5_dma_send_10",
+            "watchdog_reset=ff_swtimer_poll",
+            "DMA_GetIntStatus=DMA_GetFlagStatus",
+            "DMA_ClrIntPendingBit=DMA_ClearFlag",
+        ],
+        "link_undefined": ["SysTick_CLKSourceConfig", "_fini"],
     },
     "eboard": {
         "define": "-DBOARD_EBOARD=1",
@@ -64,6 +96,13 @@ TARGETS = {
         "ref_bin": REF_DIR / "Eboard-20231012.bin",
         "hex_out": OUT_DIR / "Eboard.hex",
         "expected_active_vecs": 12,
+        "link_aliases": [
+            *COMMON_LINK_ALIASES,
+            "init_fn_1=ff_eboard_led_init",
+            "init_fn_2=ff_swtimer_init",
+            "init_fn_3=ff_tim4_init",
+        ],
+        "link_undefined": ["ff_swtimer_poll", "ff_uart_noop", "SysTick_CLKSourceConfig", "_fini"],
     },
     "eboard_iap": {
         "define": "-DBOARD_EBOARD_IAP=1",
@@ -197,18 +236,39 @@ def build_target(target: str, verbose: bool = False) -> tuple[Path, Path, Path |
     hex_path: Path | None = cfg["hex_out"]
 
     print(f"[{target}] Linking -> {elf_path.relative_to(REPO_ROOT)}")
-    link_cmd = [
-        cc,
+    arch_flags = [
         "-mcpu=cortex-m4",
         "-mfpu=fpv4-sp-d16",
         "-mfloat-abi=softfp",
         "-mthumb",
+    ]
+    link_inputs = list(objs)
+    extra_ld_flags: list[str] = []
+    if target != "eboard_iap":
+        crtbegin = run(
+            [cc, *arch_flags, "--specs=nano.specs", "-print-file-name=crtbegin.o"],
+            verbose=verbose,
+        ).stdout.strip()
+        crtend = run(
+            [cc, *arch_flags, "--specs=nano.specs", "-print-file-name=crtend.o"],
+            verbose=verbose,
+        ).stdout.strip()
+        link_inputs = [crtbegin, *objs, crtend]
+        for sym in cfg.get("link_undefined", []):
+            extra_ld_flags.append(f"-Wl,--undefined={sym}")
+        for alias in cfg.get("link_aliases", []):
+            extra_ld_flags.append(f"-Wl,--defsym={alias}")
+
+    link_cmd = [
+        cc,
+        *arch_flags,
         "-nostdlib" if target == "eboard_iap" else "--specs=nano.specs",
         "-nostartfiles",
         f"-T{cfg['linker']}",
         "-Wl,--gc-sections",
         f"-Wl,-Map={map_path}",
-        *objs,
+        *extra_ld_flags,
+        *link_inputs,
         "-o",
         str(elf_path),
     ]
