@@ -25,8 +25,12 @@
 // 0x002cf360, 0x002d0eec, 0x002d2508) - rebrew binding skips them
 // because stored names carry a "(copy)"/"(move)" suffix no anchor
 // name can carry, so the anchor-vs-metadata name check conflicts.
-// Bodies compile to stored sizes at -O0; unskip via `rebrew source
-// rename <VA> <plain-name>` (metadata-side fix, not a source change).
+// Bodies compile to stored sizes at -O0 (verified RELOC byte-match
+// per VA/size: 250B/108B/186B/134B); unskip via the metadata-side
+// `rebrew source binding rebind <VA> <file> --name <plain-name>
+// --reason ...` (not `source rename`, which rejects `::` names).
+// Blocked today: rebind discovery defaults to `.c` only (project
+// sets no `source_ext`), so this `.cpp` file is outside its roots.
 
 // Canonical names from CloudClient::registerPrinter
 // (0x002c7534): JSON keys in .rodata mapped 1:1 to offsets (+0x00
