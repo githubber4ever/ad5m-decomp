@@ -144,6 +144,7 @@ def stage_source(source_root: Path, staged_root: Path) -> None:
         capture_output=True,
         text=True,
         check=False,
+        timeout=120,
     )
     if res.returncode != 0:
         raise ValueError(f"failed to apply {patch_path.name}:\n{res.stdout}\n{res.stderr}")
@@ -216,6 +217,7 @@ def build(
         capture_output=True,
         text=True,
         check=False,
+        timeout=120,
     )
     if cc_res.returncode != 0:
         raise ValueError(f"failed to compile dsp_pack.c:\n{cc_res.stderr}")
@@ -226,6 +228,7 @@ def build(
         capture_output=True,
         text=True,
         check=False,
+        timeout=120,
     )
     if pack_res.returncode != 0:
         raise ValueError(f"dsp_pack failed:\n{pack_res.stdout}\n{pack_res.stderr}")

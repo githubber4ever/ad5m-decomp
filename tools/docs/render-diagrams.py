@@ -709,7 +709,7 @@ def render_emmc_partition_map() -> str:
         ("p7", "UDISK (ext4 · /data/)", "6.07 GiB", "2,840,588", 326, "#1e3a5f", "#60a5fa", "#dbeafe"),
         ("Bak GPT", "33 sec", "16.5 KiB", "15,269,855", 86, "#334155", "#94a3b8", "#f1f5f9"),
     ]
-    assert sum(s[4] for s in segments) == bar_w
+    assert sum(s[4] for s in segments) == bar_w, "eMMC segment widths must fill bar_w"
 
     sx = bar_x
     reserved_end_x = bar_x + segments[0][4]
