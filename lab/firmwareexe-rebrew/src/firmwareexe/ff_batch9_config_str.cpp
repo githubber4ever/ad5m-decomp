@@ -318,11 +318,11 @@ void Config::initLogConfig()
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
     if (root.isMember("log")) {
         *reinterpret_cast<Json::Value *>(raw + 0x020) = root["log"];
-        getLogLevel();
-        getLogSaveDir();
+        (void)getLogLevel();
+        (void)getLogSaveDir();
     } else {
         setLogLevel(1);
-        setLogSaveDir("/opt/test.log");
+        setLogSaveDir(std::string("/opt/test.log"));
     }
 }
 
@@ -378,15 +378,14 @@ std::string Config::getSelectExtruder()
 // SYMBOL: _ZN6Config21getSelectExtruderTempEv
 int Config::getSelectExtruderTemp()
 {
-    // Stock releases m_mutex before calling getSelectExtruder(), which
-    // locks the same non-recursive mutex itself; holding it here would
-    // self-deadlock (and stock never unlocks on the size==7 path).
+    m_mutex.lock();
     QString s = QString::fromAscii(getSelectExtruder().c_str(), -1);
     int result = 265;
     if (s.size() == 7) {
         int from = s.indexOf(QChar('-'), 0, Qt::CaseSensitive) + 1;
         int to = s.indexOf(QChar('-'), 0, Qt::CaseSensitive);
         result = s.mid(from, s.size() - to - 1).toInt(0, 10);
+        m_mutex.unlock();
         return result;
     }
     return result;
