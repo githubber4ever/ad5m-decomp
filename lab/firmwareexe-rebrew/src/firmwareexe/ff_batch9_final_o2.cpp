@@ -212,6 +212,9 @@ void MoreInfo::on_pidSave_clicked()
 void Config::initWebConsoleInfo()
 {
     // .rodata @0x3ad734/0x3ad744/0x3ad754 (verified in firmwareExe).
+    // Pre-C++11 std::string is a single pointer (4B on ARM32): the
+    // 0x1e0/0x1e4/0x1e8 slots are consecutive string members, packed
+    // at 4B stride -- not a single string with subfield offsets.
     reinterpret_cast<std::string *>(raw + 0x1e0)->assign("50-300 microns", 14);
     reinterpret_cast<std::string *>(raw + 0x1e4)->assign("Bed 0-100 \xe2\x84\x83", 13);
     reinterpret_cast<std::string *>(raw + 0x1e8)->assign("Nozzle 0-280 \xe2\x84\x83", 16);

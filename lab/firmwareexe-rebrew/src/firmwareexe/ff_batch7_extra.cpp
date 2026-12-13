@@ -186,10 +186,20 @@ GetConfigFile *getConfigFile()
 }
 class FanRunInfo {
 public:
-    bool b0, b1, b2, b3;
-    bool b4; // +4 ledOn (ff_batch10_ui_core.cpp FanInfoData::ledOn; ff_batch10_net_cloud.cpp light at +4)
+    // +0x02 chamberFan: evidenced in flashforge_ui.cpp (initFanInfo
+    // clears same set) and ff_batch11_dialogs.cpp
+    // getFanInfo()->chamberFan. +0x04: FanInfo::light in
+    // ff_batch10_net_cloud.cpp (slot tested via getFanInfo()->light);
+    // ff_batch10_ui_core.cpp FanInfoData calls +0x04 ledOn -- same
+    // offset, conflicting name, kept as light (the tested accessor).
+    // Remaining bools have no cross-TU name evidence; ctor clears
+    // all but +0x04/+0x0a.
+    bool b0, b1;
+    bool chamberFan; // +0x02
+    bool b3;
+    bool light; // +0x04 (see note)
     bool b5, b6, b7, b8, b9;
-    bool b10; // +10 tvocFanOn (ff_batch10_ui_core.cpp FanInfoData::tvocFanOn)
+    bool b10; // +0x0a (FanInfoData::tvocFanOn in ui_core at +0x05 conflicts; see note)
     bool b11;
     ffsdk::Mutex m_mutex; // +12
     FanRunInfo();
@@ -199,7 +209,7 @@ public:
 // SYMBOL: _ZN10FanRunInfoC1Ev
 FanRunInfo::FanRunInfo()
 {
-    b2 = false; b3 = false; b0 = false; b1 = false;
+    chamberFan = false; b3 = false; b0 = false; b1 = false;
     b5 = false; b8 = false; b9 = false; b6 = false;
     b7 = false; b11 = false;
 }
@@ -282,7 +292,7 @@ public:
 };
 struct Ui_MainWindow {
     void *p0;
-    QWidget *w4;    // +4 (ff_batch11_mainwindow.cpp Ui_MainWindow::w04)
+    QWidget *w04;    // +4 (ff_batch11_mainwindow.cpp Ui_MainWindow::w04)
     QPushButton *btnNext08; // +8 (ff_batch11_mainwindow.cpp: btnNext08 "Next")
     uint8_t pad_0c[0x38];
     QPushButton *btnSkip44; // +0x44 (ff_batch11_mainwindow.cpp: btnSkip44 "Skip")
@@ -317,7 +327,7 @@ void MainWindow::startPolarCloud()
 // ADDRESS: FIRMWAREEXE 0x0004878c
 void MainWindow::on_Next_clicked()
 {
-    ui->w4->setVisible(false);
+    ui->w04->setVisible(false);
     ui->btnSkip44->setVisible(false);
     ui->label48->setVisible(false);
     ui->btnNext08->setVisible(false);
@@ -515,16 +525,21 @@ struct Ui_MachineInfo {
 };
 class MachineInfo : public QWidget {
 public:
-    uint8_t pad0[0x10]; // QObject/QWidget stub base is 4B (vptr only) in this TU
-    Ui_MachineInfo *ui; // +0x14 (machine_info.cpp, ff_batch10_ui_core.cpp Ui::* *ui)
-    void *pad18;
-    QTimer *m_timer;    // +0x1c (machine_info.cpp m_backTimer slot)
+    // QWidget stub base is 4B (vptr only) in this TU, so pad0[0x10]
+    // places ui at +0x14 and m_backTimer at +0x1c, matching
+    // machine_info.cpp (no base there, pad0[0x14] -> ui +0x14,
+    // pad_18[4] -> m_backTimer +0x1c) and ff_batch11_moreinfo.cpp
+    // Ui::MachineInfo offsets within the Ui struct.
+    uint8_t pad0[0x10];
+    Ui_MachineInfo *ui; // +0x14
+    uint8_t pad_18[4];  // +0x18
+    QTimer *m_backTimer; // +0x1c (machine_info.cpp name; users: on_back_*)
     void slot_debug();
 };
 // ADDRESS: FIRMWAREEXE 0x0019ed7c
 void MachineInfo::slot_debug()
 {
-    m_timer->stop();
+    m_backTimer->stop();
     ui->debugBtn->setVisible(true);
     if (!MoreInfo::instMoreInfo) {
         MoreInfo::instMoreInfo = new MoreInfo(0);
