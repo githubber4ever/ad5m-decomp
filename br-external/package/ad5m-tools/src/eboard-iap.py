@@ -197,11 +197,13 @@ def encode_frame(seq: int, chunk: bytes) -> bytes:
     """Encode a 1,030-byte FlashForge IAP XMODEM-1K frame:
     SOH(1) | seq(1) | valid_len(2 LE) | data(1024, 0xFF-padded) | crc16(2 LE)
     """
+    if not (0 <= seq <= 0xFF):
+        raise ValueError(f"Frame sequence must be 0..255, got {seq}")
     if not (0 < len(chunk) <= FRAME_DATA_SIZE):
         raise ValueError(f"Chunk length must be 1..{FRAME_DATA_SIZE}, got {len(chunk)}")
     padded = chunk.ljust(FRAME_DATA_SIZE, b"\xFF")
     crc = crc16_ccitt(padded, init=0x0000)
-    frame = struct.pack("<BBH", CMD_SOH, seq & 0xFF, len(chunk)) + padded + struct.pack("<H", crc)
+    frame = struct.pack("<BBH", CMD_SOH, seq, len(chunk)) + padded + struct.pack("<H", crc)
     assert len(frame) == FRAME_TOTAL_SIZE
     return frame
 

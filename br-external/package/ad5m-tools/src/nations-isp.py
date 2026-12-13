@@ -112,9 +112,11 @@ def encode_ext_erase_pages(pages: Sequence[int] | None = None) -> bytes:
         return bytes([0xFF, 0xFF, 0x00])
     if not pages:
         raise ValueError("Page list must not be empty")
+    if len(pages) > 0x10000 or any(not (0 <= p <= 0xFFFF) for p in pages):
+        raise ValueError("Page numbers must be 0..0xFFFF and count at most 65536")
     buf = bytearray(struct.pack(">H", len(pages) - 1))
     for p in pages:
-        buf.extend(struct.pack(">H", p & 0xFFFF))
+        buf.extend(struct.pack(">H", p))
     buf.append(xor_checksum(bytes(buf)))
     return bytes(buf)
 

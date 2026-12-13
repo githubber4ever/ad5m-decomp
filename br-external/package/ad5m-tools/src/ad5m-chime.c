@@ -291,9 +291,18 @@ int main(int argc, char *argv[]) {
             oss_dev = argv[++i];
         } else if (strcmp(argv[i], "--buzzer-sysfs") == 0 && i + 1 < argc) {
             buzzer_path = argv[++i];
+        } else if ((strcmp(argv[i], "--wav") == 0 || strcmp(argv[i], "--raw") == 0 ||
+                    strcmp(argv[i], "--oss") == 0 ||
+                    strcmp(argv[i], "--buzzer-sysfs") == 0 ||
+                    strcmp(argv[i], "--note-ms") == 0 ||
+                    strcmp(argv[i], "--sample-rate") == 0) &&
+                   i + 1 >= argc) {
+            fprintf(stderr, "ad5m-chime: option '%s' requires an argument\n", argv[i]);
+            print_usage(argv[0]);
+            return 2;
         } else if (strcmp(argv[i], "--note-ms") == 0 && i + 1 < argc) {
             note_ms = atoi(argv[++i]);
-            if (note_ms <= 0) {
+            if (note_ms < 1 || note_ms > 10000) {
                 note_ms = 120;
             }
         } else if (strcmp(argv[i], "--sample-rate") == 0 && i + 1 < argc) {
