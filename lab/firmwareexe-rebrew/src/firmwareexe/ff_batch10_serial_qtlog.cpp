@@ -6,6 +6,15 @@
 // VA ranges are non-adjacent distinct classes. Splitting to serial.cpp/qtlog.cpp
 // needs `rebrew source rehome` for the 4 VAs; do not hand-edit the toml.
 // _ZTV6Serial 0x3d7b80 56B; QtLog canonical in ff_batch9_dtors_extra.cpp/ff_batch9_utils_app.cpp.
+// Consolidation re-verified 2026-12-13: QtLog openLog/closeLog/getFileSize
+// (0x000ccc10/0x000ccc60/0x000ccc80, bound in ff_batch9_utils_app.cpp) form
+// one contiguous original TU with ctor/shiftFiles here (0x000cc98c+396=
+// ~QtLog 0x000ccb18, +248=openLog, +78=closeLog, +30=getFileSize, +78=
+// shiftFiles) and match byte-identically under this TU's -ffunction-sections
+// cflags (per-VA rebrew test), but `source rehome` refuses C++ method names
+// and `source binding rebind` refuses .cpp targets (see
+// ff_batch8_singletons.cpp header), so keep bindings split; do not
+// duplicate bodies (anchor conflict).
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>

@@ -18,6 +18,12 @@
 // qInitResources_language lives in ff_batch9_free_funcs.cpp (plain
 // -O2). Cross-file QtLog/resource consolidation needs a rebrew
 // rebind + flag unification, so keep each anchor exactly once here.
+// Consolidation re-verified 2026-12-13: openLog/closeLog/getFileSize here
+// are contiguous with ctor/shiftFiles there (one original QtLog TU,
+// 0x000cc98c..0x000cccd0) and match byte-identically under that TU's
+// -ffunction-sections cflags, but `source rehome` refuses C++ method
+// names and `source binding rebind` refuses .cpp targets (see
+// ff_batch8_singletons.cpp header), so keep bindings split.
 
 // ============================================================
 // QtLog

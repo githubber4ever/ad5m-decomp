@@ -2,6 +2,12 @@
 // 0x0026d334-0x0026d354) + unanchored caller qt_metacall below.
 // -O2 (rebrew-functions.toml). Dispatcher anchor 0x0026d380 stays in
 // moc_metacall.cpp. Layouts stubbed inline to match _ZTV11DelayDialog @0x3e06e0.
+// Consolidation re-verified 2026-12-13: DelayDialog moc unit is contiguous
+// (metaObject 0x0026d320 in moc_meta_object.cpp, this file 0x0026d334,
+// qt_metacast 0x0026d354 in moc_metacast.cpp, qt_metacall 0x0026d380 in
+// moc_metacall.cpp), but folding them into one moc_delaydialog.cpp needs
+// `rebrew source rehome`, which refuses C++ method names (see
+// ff_batch8_singletons.cpp header), so keep moc_*.cpp split.
 #include <stdint.h>
 
 struct QMetaObject {
