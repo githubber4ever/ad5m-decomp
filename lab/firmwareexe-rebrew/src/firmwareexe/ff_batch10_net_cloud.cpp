@@ -17,10 +17,10 @@
 // ../source/app/appClient.cpp, ../source/app/nimManager.cpp)
 // cluster (rebrew-functions.toml: 19 rows sharing these cflags and
 // verified RELOC; `rebrew test` on this TU checks all 19 annotations
-// including 0x001dec3c GlobalDomainManager ctor, whose toml row
-// lacks file/kind fields but is counted in `rebrew test --all`
-// (4426 tested) -- binding it needs `rebrew source register` on
-// this file, which is out of this TU's scope).
+// including 0x001dec3c GlobalDomainManager ctor. Its toml row lacks
+// file/kind/name fields (kept sourceless; binding it needs
+// `rebrew source register` on this file, which writes toml outside
+// this TU's scope) but is counted in `rebrew test --all` (4426 tested)).
 // All class decls hoisted above; anchored
 // bodies emitted in VA order grouped by owning class (UpdateManager
 // 0x156640..0x158ec8, DownLoadFile 0x16beb4, AppClient
