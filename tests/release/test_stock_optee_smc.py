@@ -112,8 +112,8 @@ int main(void) {
     for (i = 0; i < 16; ++i) if (!bank[i][2]) return 14;
     return 0;
 }
-__asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
 ''')
+            (out / 'start.S').write_text('.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             subprocess.run([CROSS + 'gcc', '-c', '-mcpu=cortex-a7', '-mthumb',
                             out / 'smc.S', '-o', out / 'smc.o'], check=True)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.sunxi_smc_config',
@@ -131,7 +131,7 @@ __asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
             unwind = subprocess.check_output([CROSS + 'readelf', '--unwind', out / 'smc.o'], text=True)
             self.assertIn('0x80063faf', unwind)
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-Os', '-fno-builtin',
-                            '-Wl,-e,_start', out / 'test.c', out / 'smc.o', '-o', out / 'test'], check=True)
+                            '-Wl,-e,_start', out / 'test.c', out / 'start.S', out / 'smc.o', '-o', out / 'test'], check=True)
             subprocess.run(['qemu-arm', out / 'test'], check=True)
 
 

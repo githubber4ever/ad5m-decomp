@@ -16,8 +16,9 @@ Features:
   - Whole-binary function discovery & Mainboard <-> Eboard twin overlap (% of .text)
   - Annotated Eboard-only and Mainboard-only delta summaries (Klipper command_index
     handlers, vector table IRQs, MMIO peripherals, .rodata string references)
-  - Optional scan of stock OTA archives (/home/antigravity/maci0/ff5adm-fw-archive/blobs/stock)
-    to inventory all Mainboard/Eboard firmware revisions and measure pairwise twin overlap.
+  - Optional scan of stock OTA archives ($FF5ADM_STOCK_DIR, else a sibling
+    ff5adm-fw-archive checkout's blobs/stock) to inventory all Mainboard/Eboard
+    firmware revisions and measure pairwise twin overlap.
 """
 
 from __future__ import annotations
@@ -1034,7 +1035,13 @@ def main(argv: list[str] | None = None) -> int:
     default_mb = repo_root / "build" / "mcu-rebrew" / "Mainboard-20230831.elf"
     default_eb = repo_root / "build" / "mcu-rebrew" / "Eboard-20231012.elf"
     default_toml = script_dir / "rebrew-functions.toml"
-    default_stock = Path("/home/antigravity/maci0/ff5adm-fw-archive/blobs/stock")
+    # Portable default: $FF5ADM_STOCK_DIR, else sibling ff5adm-fw-archive checkout.
+    _stock_env = os.environ.get("FF5ADM_STOCK_DIR", "").strip()
+    default_stock = (
+        Path(_stock_env).expanduser()
+        if _stock_env
+        else repo_root.parent / "ff5adm-fw-archive" / "blobs" / "stock"
+    )
 
     parser = argparse.ArgumentParser(
         description="Map byte-identical & relocation-normalized twin functions between Mainboard and Eboard N32G455 firmwares."
