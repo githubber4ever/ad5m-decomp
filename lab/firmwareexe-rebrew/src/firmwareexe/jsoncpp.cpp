@@ -642,7 +642,10 @@ void Json::OurReader::getLocationLineAndColumn(Location location, int &line, int
 class Writer {
 public:
     Writer();
-    virtual ~Writer();
+    // Binary _ZTVN4Json6WriterE (0x6168f0, 20B .rodata): NULL, NULL, pure
+    // (pure dtor + write); Writer::~Writer defined in
+    // lib_batch9_jsoncpp.cpp. Pure dtor keeps FastWriter slot order.
+    virtual ~Writer() = 0;
     virtual void write(const Value &value) = 0;
 };
 

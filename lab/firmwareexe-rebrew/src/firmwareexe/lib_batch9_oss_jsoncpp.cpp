@@ -259,9 +259,10 @@ void AlibabaCloud::OSS::Json::Value::setComment(const std::string &comment, Comm
 class Writer {
 public:
     Writer();
-    virtual ~Writer();
-    // Binary _ZTVN12AlibabaCloud3OSS4Json6WriterE (0x69de68, 20B): D1, D0,
-    // pure virtual; FastWriter/StyledWriter ZTV slot 2 == write(const Value &).
+    // Binary _ZTVN12AlibabaCloud3OSS4Json6WriterE (0x69de68, 20B): NULL,
+    // NULL, pure (pure dtor + write); FastWriter/StyledWriter ZTV slot 2
+    // == write(const Value &). Pure dtor still defined below.
+    virtual ~Writer() = 0;
     virtual void write(const Value &value) = 0;
 };
 
@@ -274,14 +275,14 @@ public:
     class Factory {
     public:
         Factory();
-        virtual ~Factory();
-        // Binary _ZTV...12StreamWriter7FactoryE (0x69deb0, 20B): D1, D0,
-        // pure virtual; StreamWriterBuilder ZTV slot 2 == newStreamWriter().
+        virtual ~Factory() = 0;
+        // Binary _ZTV...12StreamWriter7FactoryE (0x69deb0, 20B): NULL, NULL,
+        // pure; StreamWriterBuilder ZTV slot 2 == newStreamWriter().
         virtual StreamWriter *newStreamWriter() const = 0;
     };
     StreamWriter();
-    virtual ~StreamWriter();
-    // Binary _ZTV...12StreamWriterE (0x69de98, 20B): D1, D0, pure virtual;
+    virtual ~StreamWriter() = 0;
+    // Binary _ZTV...12StreamWriterE (0x69de98, 20B): NULL, NULL, pure;
     // BuiltStyledStreamWriter ZTV slot 2 == write(const Value &, std::ostream *).
     virtual void write(const Value &value, std::ostream *out) = 0;
 };
@@ -301,15 +302,15 @@ public:
     class Factory {
     public:
         Factory();
-        virtual ~Factory();
+        virtual ~Factory() = 0;
         // Binary _ZTVN12AlibabaCloud3OSS4Json10CharReader7FactoryE (0x69df68,
-        // 20B .data.rel.ro): slots D1, D0, __cxa_pure_virtual; derived
+        // 20B .data.rel.ro): slots NULL, NULL, __cxa_pure_virtual; derived
         // CharReaderBuilder ZTV slot 2 == newCharReader() const.
         virtual CharReader *newCharReader() const = 0;
     };
     CharReader();
-    virtual ~CharReader();
-    // Binary _ZTV...10CharReaderE (0x69df50, 20B): D1, D0, pure virtual;
+    virtual ~CharReader() = 0;
+    // Binary _ZTV...10CharReaderE (0x69df50, 20B): NULL, NULL, pure virtual;
     // OurCharReader ZTV slot 2 == parse(const char *, const char *,
     // Value *, std::string *).
     virtual bool parse(const char *beginDoc, const char *endDoc,
