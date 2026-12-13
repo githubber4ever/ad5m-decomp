@@ -9,56 +9,11 @@
 #include <sys/stat.h>
 #include <string>
 
-// ============================================================
-// StatusDetail (default ctor, copy ctor, copy assignment)
-// ============================================================
-
-struct StatusDetail {
-    std::string s0;  // +0x00
-    std::string s1;  // +0x04
-    std::string s2;  // +0x08
-    std::string s3;  // +0x0c
-    std::string s4;  // +0x10
-    std::string s5;  // +0x14
-    int i6;          // +0x18
-    int i7;          // +0x1c
-    int i8;          // +0x20
-    std::string s9;  // +0x24
-    std::string s10; // +0x28
-    int i11;         // +0x2c
-    std::string s12; // +0x30
-    std::string s13; // +0x34
-    std::string s14; // +0x38
-    std::string s15; // +0x3c
-    int i16;         // +0x40
-    int i17;         // +0x44
-    struct Pair { int a; int b; };
-    Pair d18;        // +0x48
-    Pair d19;        // +0x50
-    int i20;         // +0x58
-    int i21;         // +0x5c
-    int i22;         // +0x60
-    int i23;         // +0x64
-    int i24;         // +0x68
-    int i25;         // +0x6c
-
-    StatusDetail();
-    StatusDetail(const StatusDetail &other);
-    StatusDetail &operator=(const StatusDetail &other);
-};
-
-// 0x002ca0f0
-StatusDetail::StatusDetail() = default;
-
-// 0x002ca4cc
-StatusDetail::StatusDetail(const StatusDetail &other) = default;
-
-// 0x002ca7b4
-StatusDetail &StatusDetail::operator=(const StatusDetail &other) = default;
-
-// ============================================================
-// ffsdk::CommServer::CommListener & ffsdk::FileManager
-// ============================================================
+// Consolidated (class-owned, stock VA order; all -O0 -std=gnu++11, no flag mixing):
+// CommListener ctor 0x2723c4, ffsdk::FileManager 0x273ffc..0x2751bc (VA-contiguous;
+// exists/_removeDir declared here, defined in ffsdk.cpp / ff_batch8_ffsdk2.cpp),
+// ffsdk::Utils 0x27b484..0x27b554, StatusDetail 0x2ca0f0..0x2ca7b4,
+// ffupserver::UpdateServerImpl 0x2ce4b4. Cross-file siblings stay in their TUs.
 
 namespace ffsdk {
 
@@ -141,38 +96,6 @@ ffsdk::FileType ffsdk::FileManager::type(const std::string &path)
         return TYPE_DIR;
     return TYPE_FILE;
 }
-
-// ADDRESS: FIRMWAREEXE 0x002751bc
-// SYMBOL: _ZN5ffsdk11FileManager12makeFileInfoERKSsRK4stat
-ffsdk::FileInfo ffsdk::FileManager::makeFileInfo(const std::string &name, const struct stat &st)
-{
-    FileInfo info;
-    info.type = S_ISDIR(st.st_mode) ? TYPE_DIR : TYPE_FILE;
-    info.name = name;
-    info.size = st.st_size;
-    info.mtime = st.st_mtime;
-    struct passwd *pw = getpwuid(st.st_uid);
-    if (pw) {
-        info.user = pw->pw_name;
-    } else {
-        info.user.clear();
-    }
-    return info;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002741a0
-// SYMBOL: _ZN5ffsdk11FileManager8filePathERKSs
-std::string ffsdk::FileManager::filePath(const std::string &fullPath)
-{
-    std::string empty("");
-    if (fullPath.empty())
-        return empty;
-    size_t pos = fullPath.find_last_of("/");
-    if (pos == std::string::npos)
-        return empty;
-    return fullPath.substr(0, pos);
-}
-
 // ADDRESS: FIRMWAREEXE 0x002740e4
 // SYMBOL: _ZN5ffsdk11FileManager8fileNameERKSs
 std::string ffsdk::FileManager::fileName(const std::string &fullPath)
@@ -185,25 +108,18 @@ std::string ffsdk::FileManager::fileName(const std::string &fullPath)
         return empty;
     return fullPath.substr(pos + 1);
 }
-
-
-// ADDRESS: FIRMWAREEXE 0x002743f4
-// SYMBOL: _ZN5ffsdk11FileManager9removeDirERKSsb
-int ffsdk::FileManager::removeDir(const std::string &path, bool keepRoot)
+// ADDRESS: FIRMWAREEXE 0x002741a0
+// SYMBOL: _ZN5ffsdk11FileManager8filePathERKSs
+std::string ffsdk::FileManager::filePath(const std::string &fullPath)
 {
-    if (!exists(path)) {
-        fprintf(stderr, "removeDir(%d) %s not exist\n", 246, path.c_str());
-        return 0;
-    }
-    if (type(path) != TYPE_DIR) {
-        fprintf(stderr, "removeDir(%d) %s not dir\n", 250, path.c_str());
-        return -1;
-    }
-    int ret = _removeDir(path, keepRoot);
-    sync();
-    return ret;
+    std::string empty("");
+    if (fullPath.empty())
+        return empty;
+    size_t pos = fullPath.find_last_of("/");
+    if (pos == std::string::npos)
+        return empty;
+    return fullPath.substr(0, pos);
 }
-
 // ADDRESS: FIRMWAREEXE 0x00274258
 // SYMBOL: _ZN5ffsdk11FileManager5mkdirERKSs
 int ffsdk::FileManager::mkdir(const std::string &path)
@@ -224,7 +140,6 @@ int ffsdk::FileManager::mkdir(const std::string &path)
     sync();
     return 0;
 }
-
 // ADDRESS: FIRMWAREEXE 0x00274320
 // SYMBOL: _ZN5ffsdk11FileManager6removeERKSs
 int ffsdk::FileManager::remove(const std::string &path)
@@ -246,6 +161,39 @@ int ffsdk::FileManager::remove(const std::string &path)
     }
     sync();
     return ret;
+}
+// ADDRESS: FIRMWAREEXE 0x002743f4
+// SYMBOL: _ZN5ffsdk11FileManager9removeDirERKSsb
+int ffsdk::FileManager::removeDir(const std::string &path, bool keepRoot)
+{
+    if (!exists(path)) {
+        fprintf(stderr, "removeDir(%d) %s not exist\n", 246, path.c_str());
+        return 0;
+    }
+    if (type(path) != TYPE_DIR) {
+        fprintf(stderr, "removeDir(%d) %s not dir\n", 250, path.c_str());
+        return -1;
+    }
+    int ret = _removeDir(path, keepRoot);
+    sync();
+    return ret;
+}
+// ADDRESS: FIRMWAREEXE 0x002751bc
+// SYMBOL: _ZN5ffsdk11FileManager12makeFileInfoERKSsRK4stat
+ffsdk::FileInfo ffsdk::FileManager::makeFileInfo(const std::string &name, const struct stat &st)
+{
+    FileInfo info;
+    info.type = S_ISDIR(st.st_mode) ? TYPE_DIR : TYPE_FILE;
+    info.name = name;
+    info.size = st.st_size;
+    info.mtime = st.st_mtime;
+    struct passwd *pw = getpwuid(st.st_uid);
+    if (pw) {
+        info.user = pw->pw_name;
+    } else {
+        info.user.clear();
+    }
+    return info;
 }
 
 class Utils {
@@ -286,6 +234,53 @@ bool ffsdk::Utils::endWith(const std::string &str, const std::string &suffix, bo
 }
 
 } // namespace ffsdk
+
+// ============================================================
+// StatusDetail (default ctor, copy ctor, copy assignment)
+// ============================================================
+
+struct StatusDetail {
+    std::string s0;  // +0x00
+    std::string s1;  // +0x04
+    std::string s2;  // +0x08
+    std::string s3;  // +0x0c
+    std::string s4;  // +0x10
+    std::string s5;  // +0x14
+    int i6;          // +0x18
+    int i7;          // +0x1c
+    int i8;          // +0x20
+    std::string s9;  // +0x24
+    std::string s10; // +0x28
+    int i11;         // +0x2c
+    std::string s12; // +0x30
+    std::string s13; // +0x34
+    std::string s14; // +0x38
+    std::string s15; // +0x3c
+    int i16;         // +0x40
+    int i17;         // +0x44
+    struct Pair { int a; int b; };
+    Pair d18;        // +0x48
+    Pair d19;        // +0x50
+    int i20;         // +0x58
+    int i21;         // +0x5c
+    int i22;         // +0x60
+    int i23;         // +0x64
+    int i24;         // +0x68
+    int i25;         // +0x6c
+
+    StatusDetail();
+    StatusDetail(const StatusDetail &other);
+    StatusDetail &operator=(const StatusDetail &other);
+};
+
+// 0x002ca0f0
+StatusDetail::StatusDetail() = default;
+
+// 0x002ca4cc
+StatusDetail::StatusDetail(const StatusDetail &other) = default;
+
+// 0x002ca7b4
+StatusDetail &StatusDetail::operator=(const StatusDetail &other) = default;
 
 namespace ffupserver {
 
