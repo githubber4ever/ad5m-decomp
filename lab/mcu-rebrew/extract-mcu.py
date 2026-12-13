@@ -36,6 +36,31 @@ PINNED_SHA256 = {
 MAINBOARD_BASE_VA = 0x08000000
 EBOARD_BASE_VA = 0x08010000
 
+# Bound decompressed members and HEX spans so a crafted OTA/HEX fails
+# closed instead of exhausting memory (stock MCU blobs are <1 MB; mirror
+# extract-firmwareexe.py / map-mcu-twins.py caps).
+_MAX_MEMBER_BYTES = 512 * 1024 * 1024
+_MAX_HEX_SPAN_BYTES = 64 * 1024 * 1024
+
+
+def _read_capped(fh, label: str = "archive member") -> bytes:
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = fh.read(1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > _MAX_MEMBER_BYTES:
+            raise ValueError(f"{label} exceeds {_MAX_MEMBER_BYTES}-byte cap")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _zip_read_capped(zf: zipfile.ZipFile, name: str) -> bytes:
+    with zf.open(name) as fh:
+        return _read_capped(fh, name)
+
 
 def decode_intel_hex(hex_bytes: bytes) -> tuple[int, bytes]:
     """Decode an Intel HEX file into (base_address, contiguous_bytes)."""
@@ -105,6 +130,8 @@ def decode_intel_hex(hex_bytes: bytes) -> tuple[int, bytes]:
         raise ValueError("Intel HEX contains no data records")
     min_addr = min(chunks.keys())
     max_addr = max(a + len(d) for a, d in chunks.items())
+    if max_addr - min_addr > _MAX_HEX_SPAN_BYTES:
+        raise ValueError(f"Intel HEX span {max_addr - min_addr} bytes exceeds {_MAX_HEX_SPAN_BYTES}-byte cap")
     buf = bytearray([0xFF] * (max_addr - min_addr))
     for a, d in chunks.items():
         off = a - min_addr
@@ -209,7 +236,7 @@ def _extract_from_ota_tar(tar_obj: tarfile.TarFile) -> dict[str, bytes]:
     if ctrl_fh is None:
         raise RuntimeError(f"Could not read {ctrl_member.name} from OTA archive")
 
-    ctrl_bytes = ctrl_fh.read()
+    ctrl_bytes = _read_capped(ctrl_fh, ctrl_member.name)
     found: dict[str, bytes] = {}
     with tarfile.open(fileobj=io.BytesIO(ctrl_bytes), mode="r:*") as ctrl_tar:
         for member in ctrl_tar.getmembers():
@@ -221,7 +248,7 @@ def _extract_from_ota_tar(tar_obj: tarfile.TarFile) -> dict[str, bytes]:
             ):
                 fh = ctrl_tar.extractfile(member)
                 if fh is not None:
-                    found[base] = fh.read()
+                    found[base] = _read_capped(fh, member.name)
     if not found:
         raise FileNotFoundError(f"No Mainboard-*.bin or Eboard-*.hex found inside {ctrl_member.name}")
     return found
@@ -233,7 +260,7 @@ def extract_mcu_blobs(archive_path: Path) -> dict[str, bytes]:
             tgz_names = [n for n in zf.namelist() if n.endswith((".tgz", ".tar", ".tar.gz"))]
             if not tgz_names:
                 raise FileNotFoundError(f"No inner .tgz/.tar found inside {archive_path}")
-            inner_bytes = zf.read(tgz_names[0])
+            inner_bytes = _zip_read_capped(zf, tgz_names[0])
             with tarfile.open(fileobj=io.BytesIO(inner_bytes), mode="r:*") as tf:
                 return _extract_from_ota_tar(tf)
 

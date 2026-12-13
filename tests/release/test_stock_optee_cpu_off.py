@@ -27,8 +27,8 @@ def _find_cross() -> str:
     try:
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
-            stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+            stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ''
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
@@ -50,12 +50,12 @@ class CpuOffTests(unittest.TestCase):
     def test_bytes_unwind_and_modeled_shutdown_order(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'off.o'], check=True)
+            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'off.o'], check=True, timeout=30)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.psci_cpu_off',
-                            out / 'off.o', out / 'off.bin'], check=True)
+                            out / 'off.o', out / 'off.bin'], check=True, timeout=30)
             code = bytearray((out / 'off.bin').read_bytes())
             self.assertEqual(len(code),60)
-            rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'off.o'], text=True)
+            rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'off.o'], text=True, timeout=30)
             text = rel.split("Relocation section '.rel.text.psci_cpu_off'",1)[1].split('Relocation section',1)[0]
             rows = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\S+)\s+\S+\s+(.+)$',text,re.MULTILINE)
             expected = [(2,'standby_cpu_get_core'),(0x18,'trace_printf'),(0x1c,'psci_armv7_cpu_off'),
@@ -66,7 +66,7 @@ class CpuOffTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(code).hexdigest(),
                              '0a7f96fbba0f4efe7c6b465038bfefc6ce066cf1c66d3bca3ff688751bae6838')
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.ARM.exidx.text.psci_cpu_off',
-                            out / 'off.o', out / 'off.unwind'], check=True)
+                            out / 'off.o', out / 'off.unwind'], check=True, timeout=30)
             self.assertEqual((out / 'off.unwind').read_bytes()[4:8],bytes.fromhex('00840280'))
             (out / 'test.c').write_text(r'''
 #define _GNU_SOURCE
@@ -114,7 +114,7 @@ int main(void) {
 }
 ''')
             subprocess.run([CROSS + 'gcc', '-static', '-Os', '-marm', '-mcpu=cortex-a7', '-Wall', '-Wextra',
-                            out / 'test.c', SOURCE, '-o', out / 'test'], check=True)
+                            out / 'test.c', SOURCE, '-o', out / 'test'], check=True, timeout=60)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=10)
 
 

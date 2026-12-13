@@ -49,7 +49,7 @@ def build(output):
                            ('u-boot-control.dts', 'u-boot-control.dtb')]:
         with (output / (target + '.log')).open('wb') as log:
             subprocess.run([dtc, '-I', 'dts', '-O', 'dtb', '-o', str(output / target),
-                            str(SOURCE / source)], stderr=log, check=True)
+                            str(SOURCE / source)], stderr=log, check=True, timeout=60)
     toc = (output / 'toc.dtb').read_bytes()
     if len(toc) > 59392:
         raise ValueError('TOC DTB exceeds the stock allocation')
@@ -64,7 +64,7 @@ def build(output):
         artifacts[name] = {'bytes': len(data), 'sha256': actual,
                            'expected_sha256': expected, 'byte_identical': actual == expected}
     report = {'purpose': 'source-built non-executable stock board configuration',
-              'dtc_version': subprocess.check_output([dtc, '--version'], text=True).strip(),
+              'dtc_version': subprocess.check_output([dtc, '--version'], text=True, timeout=30).strip(),
               'dtc_sha256': hashlib.sha256(Path(dtc).read_bytes()).hexdigest(),
               'sources': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in sorted(SOURCE.iterdir()) if p.suffix in ('.dts', '.txt')},
@@ -81,6 +81,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         build(args.output)
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
         parser.exit(1, f'{error}\n')
     print(args.output / 'comparison.json')
