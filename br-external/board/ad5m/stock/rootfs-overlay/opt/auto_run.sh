@@ -59,6 +59,13 @@ run_usb_recovery() {
             [ -f "$pkg" ] || continue
             rm -rf "$DATA_MNT/update"
             mkdir -p "$DATA_MNT/update"
+            # Reject absolute / parent-traversal entries before extracting a
+            # USB-supplied archive (busybox tar does not sandbox -C writes).
+            if tar -tzf "$pkg" 2>/dev/null | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
+                echo "auto_run.sh: refusing USB archive with unsafe paths: $pkg" >&2
+                umount "$USB_MNT" 2>/dev/null || true
+                break
+            fi
             if tar -xzf "$pkg" -C "$DATA_MNT/update"; then
                 if [ -f "$DATA_MNT/update/flashforge_init.sh" ]; then
                     chmod +x "$DATA_MNT/update/flashforge_init.sh"

@@ -167,14 +167,18 @@ def stage_model_overlay(
     if not src.is_dir():
         raise FileNotFoundError(f"Overlay source directory does not exist: {src}")
 
+    # Reject a symlink at the output path itself: resolve() would silently
+    # retarget the destructive rmtree/copytree onto the link's target.
+    if out_dir.is_symlink():
+        raise ValueError(f"Output path must not be a symbolic link: {out_dir}")
     dst = out_dir.resolve()
     if dst == src or src in dst.parents:
         raise ValueError(f"Output directory {dst} must not be inside overlay source {src}")
     if dst in src.parents:
         raise ValueError(f"Output directory {dst} must not contain overlay source {src}")
 
-    if dst.is_symlink() or dst.exists():
-        if dst.exists() and not dst.is_dir():
+    if dst.exists():
+        if not dst.is_dir():
             raise ValueError(f"Output path exists and is not a directory: {dst}")
         shutil.rmtree(dst)
     shutil.copytree(src, dst, symlinks=True)

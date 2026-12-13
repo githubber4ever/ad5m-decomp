@@ -1,5 +1,6 @@
 """Build the published ARM runtime adaptation and verify bytes plus arithmetic ABI."""
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -7,7 +8,9 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-CROSS = str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+CROSS = os.environ.get('CROSS_COMPILE', '') or str(
+    ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
+)
 SOURCE = ROOT / 'vendor/optee/standby-src/runtime'
 
 

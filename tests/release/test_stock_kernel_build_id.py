@@ -29,7 +29,6 @@ def _find_linaro_cross():
     candidates = [
         os.environ.get('CROSS_COMPILE', ''),
         str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
-        str(ROOT.parent / 'reforge/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
     ]
     for prefix in candidates:
         if prefix and Path(prefix + 'ld').is_file() and Path(prefix + 'as').is_file():
