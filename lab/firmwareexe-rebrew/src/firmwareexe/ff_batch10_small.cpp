@@ -4,7 +4,11 @@
 //     ServerListener body + moc_serverlistener TU lives in
 //     polar_flash_client.cpp (0x000f9a48..0x0026a920, plain -O2); merging
 //     thunks there needs a rebrew rebind + flag unification, not a plain
-//     move, so keep anchored here and do not duplicate.
+//     move, so keep anchored here and do not duplicate. Like the
+//     ff_batch9_qwidget_thunks.cpp pairs, both thunks sit on one empty
+//     ~ServerListener definition: per-file `rebrew test` skips these
+//     dual-anchor records, but `rebrew test --all --no-promote`
+//     (4/4 RELOC here) and single-VA `--symbol` tests verify them.
 //  2) Config getBootstrapUrl @0x000ecc30 + setRegionDomains @0x000f47e0
 //     (-O2 -std=gnu++11 -ffunction-sections). Config getters live in
 //     ff_batch8_config_get.cpp (plain -O2, raw-union layout) and setters
@@ -12,8 +16,10 @@
 //     TU uses the typed-member layout (m_s0/m_bootstrapUrl/m_json +
 //     static TEST/DEFAULT_BOOTSTRAP_URL). Unifying layouts/flags is
 //     owned by firmwareexe-qt-and-types + a rebind, so keep separate.
-// No function definitions moved: binary + Linaro toolchain are absent
-// in this worktree, so rebrew test cannot verify a cross-file move.
+// No function definitions moved: a cross-file move still needs a
+// rebrew rebind of the anchored rows (and flag unification above),
+// even though the binary + Linaro toolchain are present and verify
+// every row in this TU under `rebrew test --all --no-promote`.
 #include <stdint.h>
 #include <stddef.h>
 #include <string>

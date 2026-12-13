@@ -7,6 +7,12 @@ if [ -z "${BASH_SOURCE:-}" ]; then
     echo "env.sh: must be sourced from bash (BASH_SOURCE unavailable)" >&2
     return 1
 fi
+# Executed (not sourced) under bash BASH_SOURCE is set, so the guard above
+# passes and the exports evaporate with the child shell. Fail loudly instead.
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+    echo "env.sh: must be sourced, not executed (exports would be lost): source tools/build/env.sh" >&2
+    exit 1
+fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REFORGE_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 export REFORGE_ROOT
