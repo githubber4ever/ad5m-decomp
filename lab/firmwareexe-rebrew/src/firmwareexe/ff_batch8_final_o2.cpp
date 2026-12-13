@@ -134,14 +134,14 @@ extern QWidget *g_oneLableDialog;
 class GuiderWifi {
 public:
     struct Ui {
-        QWidget *w00;    // +0x00
+        QWidget *w_main;    // +0x00
         void *pad[4];
-        QWidget *w14;    // +0x14
+        QWidget *w_status;    // +0x14
     };
     uint8_t pad0[0x14];
     Ui *ui;              // +0x14
     uint8_t pad1[0x5c];
-    int m_count;         // +0x74
+    int m_wifiCount;         // +0x74
 
     void showList();
     void hideOneLableDialog();
@@ -156,12 +156,12 @@ void GuiderWifi::hideOneLableDialog()
         g_oneLableDialog = 0;
     }
     QCoreApplication::processEvents();
-    if (m_count <= 6) {
-        ui->w14->setVisible(false);
+    if (m_wifiCount <= 6) {
+        ui->w_status->setVisible(false);
     } else {
-        ui->w14->setVisible(true);
+        ui->w_status->setVisible(true);
     }
-    ui->w00->setVisible(true);
+    ui->w_main->setVisible(true);
 }
 
 // ============================================================
@@ -208,17 +208,17 @@ class Settings {
 public:
     struct Ui {
         void *pad0[56];
-        QWidget *w_e0;   // +0xe0
+        QWidget *w_stepContainer;   // +0xe0
         void *pad1[6];
-        QWidget *w_fc;   // +0xfc
-        QWidget *w_100;  // +0x100
-        QWidget *w_104;  // +0x104
+        QWidget *w_stepLine;   // +0xfc
+        QWidget *w_stepDetail100;  // +0x100
+        QWidget *w_stepDetail104;  // +0x104
     };
     uint8_t pad0[0x18];
     Ui *ui;              // +0x18
     uint8_t pad1[0x1c0];
-    bool m_b1;           // +0x1dc
-    bool m_b2;           // +0x1dd
+    bool m_stepMode1;           // +0x1dc
+    bool m_stepMode2;           // +0x1dd
 
     void showStepDetail();
 };
@@ -226,16 +226,16 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00079b20
 void Settings::showStepDetail()
 {
-    if (m_b1 && m_b2) {
-        ui->w_e0->move(0, 160);
-        ui->w_100->setVisible(true);
-        ui->w_104->setVisible(true);
-        ui->w_fc->setGeometry(QRect(77, 20, 540, 1));
+    if (m_stepMode1 && m_stepMode2) {
+        ui->w_stepContainer->move(0, 160);
+        ui->w_stepDetail100->setVisible(true);
+        ui->w_stepDetail104->setVisible(true);
+        ui->w_stepLine->setGeometry(QRect(77, 20, 540, 1));
     } else {
-        ui->w_e0->move(80, 160);
-        ui->w_100->setVisible(false);
-        ui->w_104->setVisible(false);
-        ui->w_fc->setGeometry(QRect(77, 20, 360, 1));
+        ui->w_stepContainer->move(80, 160);
+        ui->w_stepDetail100->setVisible(false);
+        ui->w_stepDetail104->setVisible(false);
+        ui->w_stepLine->setGeometry(QRect(77, 20, 360, 1));
     }
 }
 
