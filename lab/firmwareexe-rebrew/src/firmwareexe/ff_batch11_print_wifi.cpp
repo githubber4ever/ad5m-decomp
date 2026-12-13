@@ -372,18 +372,25 @@ public:
 // as in ff_batch11_moreinfo.cpp.
 static QString ICON_PATH;
 
+// Field names are Ui_ShowFileList::setupUi (0x72d24) objectNames
+// stored at these offsets (setObjectName strings): +0x7c groupBox,
+// +0x84 listChara, +0x88 listTime, +0x8c groupBox2, +0x9c selectAllBtn,
+// +0xa4 local, +0xa8 usb. Prior spellings (pageBar/listTimeBtn/
+// listCharaBtn/selectBar/selectBtn/localBtn/usbBtn) had the first
+// two button names swapped vs setupUi; on_listTime/on_listChara
+// loads (+0x84/+0x88 in binary) follow the binary, not the slot name.
 struct Ui_ShowFileList {
     uint8_t pad_00[0x7c];
-    QWidget *pageBar;        // +0x7c
+    QWidget *groupBox;       // +0x7c (was pageBar)
     uint8_t pad_80[4];
-    QPushButton *listTimeBtn;// +0x84
-    QPushButton *listCharaBtn;// +0x88
-    QWidget *selectBar;      // +0x8c
+    QPushButton *listChara;  // +0x84 (was listTimeBtn)
+    QPushButton *listTime;   // +0x88 (was listCharaBtn)
+    QWidget *groupBox2;      // +0x8c (was selectBar)
     uint8_t pad_90[0x0c];
-    QWidget *selectBtn;      // +0x9c
+    QWidget *selectAllBtn;   // +0x9c (was selectBtn)
     uint8_t pad_a0[4];
-    QWidget *localBtn;       // +0xa4
-    QWidget *usbBtn;         // +0xa8
+    QWidget *local;          // +0xa4 (was localBtn)
+    QWidget *usb;            // +0xa8 (was usbBtn)
 };
 
 class ShowFileList : public QDialog {
@@ -456,9 +463,9 @@ void ShowFileList::slot_click_btn_released()
 // SYMBOL: _ZN12ShowFileList23on_selectCancel_clickedEv
 void ShowFileList::on_selectCancel_clicked()
 {
-    ui->selectBtn->setStyleSheet("border:0px;background-image: url(:/res/icon/build/select.png);background-repeat: no-repeat;background-position: center;");
-    ui->pageBar->show();
-    ui->selectBar->hide();
+    ui->selectAllBtn->setStyleSheet("border:0px;background-image: url(:/res/icon/build/select.png);background-repeat: no-repeat;background-position: center;");
+    ui->groupBox->show();
+    ui->groupBox2->hide();
     m_bSelectMode = false;
     m_selectedList.clear();
     for (int i = 0; i < 6; ++i) {
@@ -473,8 +480,8 @@ void ShowFileList::on_selectCancel_clicked()
 // SYMBOL: _ZN12ShowFileList19initLocalFileWidgetEv
 void ShowFileList::initLocalFileWidget()
 {
-    ui->localBtn->setStyleSheet("background-image: url(:/res/icon/build/local_c.png);border:0px;background-color: #3E3E3E;border-bottom:2px solid #328DF8;");
-    ui->usbBtn->setStyleSheet("background-image: url(:/res/icon/build/usb.png);background-color: #3E3E3E;border:0px;border-bottom:2px solid rgb(85, 87, 83);");
+    ui->local->setStyleSheet("background-image: url(:/res/icon/build/local_c.png);border:0px;background-color: #3E3E3E;border-bottom:2px solid #328DF8;");
+    ui->usb->setStyleSheet("background-image: url(:/res/icon/build/usb.png);background-color: #3E3E3E;border:0px;border-bottom:2px solid rgb(85, 87, 83);");
     m_fromWhere = 1;
     m_bSubDir = false;
     m_curPath = "";
@@ -489,7 +496,7 @@ void ShowFileList::on_listTime_clicked()
         m_sortType = 3;
     else
         m_sortType = 2;
-    ui->listTimeBtn->setIcon(QIcon(ICON_PATH + "build/charD.png"));
+    ui->listChara->setIcon(QIcon(ICON_PATH + "build/charD.png"));
     getDiskFileList(m_diskPath);
     update();
 }
@@ -502,7 +509,7 @@ void ShowFileList::on_listChara_clicked()
         m_sortType = 1;
     else
         m_sortType = 0;
-    ui->listCharaBtn->setIcon(QIcon(ICON_PATH + "build/timeA.png"));
+    ui->listTime->setIcon(QIcon(ICON_PATH + "build/timeA.png"));
     getDiskFileList(m_diskPath);
     update();
 }
@@ -574,16 +581,22 @@ void PlayCameraVideo::slot_copyFail()
 class NetworkWifi : public QDialog {
 public:
     static NetworkWifi *instNetworkWifi;
+    // Ui_NetworkWifi::setupUi (0xe3acc) stores objectName "widgetPage"
+    // at ui+0x14; hideOneLableDialog (0xdf9fc) loads [this+0x14] then
+    // [ui+0x14] and calls setVisible (vtable +0x34).
     struct Ui {
         uint8_t pad_00[0x14];
-        QWidget *w14; // +0x14
+        QWidget *widgetPage; // +0x14 (was w14)
     };
     Ui *ui;             // +0x14 (QWidget base is 0x14 bytes here:
                         // vptr/d-ptr + pad as in sibling stub classes)
     uint8_t pad_18[0x24 - 0x18];
-    // Firmware WifiDialog::m_info (ff_batch8_settings_ui.cpp) is not
-    // present in this TU's NetworkWifi spelling; no field is renamed
-    // without ui->/metaObject evidence in this TU. Name kept opaque.
+    // NetworkWifi ctor (0xdd038) stores Config::getWifiStationStatus()
+    // here (dd41c/dd4fe) and 1 when that status is 0; hideOneLableDialog
+    // and getWifiScanResult (0xe1be4) bail when it == 1. No member name
+    // is attested in .symtab/meta strings, so the opaque name is kept
+    // rather than guessing (cf. ff_batch8_settings_ui.cpp m_info@+0x3c,
+    // a different field).
     int m_field24;      // +0x24
     uint8_t pad_28[0x7c - 0x28];
     int m_field7c;      // +0x7c
@@ -622,9 +635,9 @@ void NetworkWifi::hideOneLableDialog()
     showList();
     sleep(1);
     if (m_field7c <= 1)
-        ui->w14->setVisible(false);
+        ui->widgetPage->setVisible(false);
     else
-        ui->w14->setVisible(true);
+        ui->widgetPage->setVisible(true);
     if (WaitMovieDialog::instWaitMovieDialog) {
         WaitMovieDialog *w = WaitMovieDialog::instWaitMovieDialog;
         WaitMovieDialog::instWaitMovieDialog = 0;
@@ -667,15 +680,19 @@ struct CameraFileItem {
     uint8_t data[20];
 };
 
+// Field names are Ui_ShowCameraPicture::setupUi (0x174da0) objectNames:
+// +0x18 back, +0x4c widgetTip, +0x50 groupBox2, +0x60 selectAllBtn,
+// +0x64 groupBox. showVideoInfo (0x17251c) loads ui+0x18/+0x4c/+0x50/
+// +0x64 in that order (hide/setText("Videos")/hide/show).
 struct Ui_ShowCameraPicture {
     uint8_t pad_00[0x18];
-    QWidget *w18;          // +0x18 (hide() in showVideoInfo/showAlbumInfo)
+    QWidget *back;         // +0x18 (was w18; hide() in showVideoInfo/showAlbumInfo)
     uint8_t pad_1c[0x30];
-    QPushButton *titleBtn; // +0x4c
-    QWidget *selectBar;    // +0x50
+    QPushButton *widgetTip;// +0x4c (was titleBtn; setText tr("Videos"/"Pictures") target is a QPushButton-typed load slot, objectName widgetTip)
+    QWidget *groupBox2;    // +0x50 (was selectBar)
     uint8_t pad_54[0x0c];
-    QWidget *selectBtn;    // +0x60
-    QWidget *pageBar;      // +0x64
+    QWidget *selectAllBtn; // +0x60 (was selectBtn)
+    QWidget *groupBox;     // +0x64 (was pageBar)
 };
 
 class ShowCameraPicture : public QDialog {
@@ -729,21 +746,21 @@ void ShowCameraPicture::videoBtnStyle()
 // SYMBOL: _ZN17ShowCameraPicture17on_select_clickedEv
 void ShowCameraPicture::on_select_clicked()
 {
-    ui->selectBtn->setStyleSheet("border:0px;background-image: url(:/res/icon/build/select.png);background-repeat: no-repeat;background-position: center;");
+    ui->selectAllBtn->setStyleSheet("border:0px;background-image: url(:/res/icon/build/select.png);background-repeat: no-repeat;background-position: center;");
     m_bSelectMode = !m_bSelectMode;
     if (m_bSelectMode) {
         for (int i = 0; i < 4; ++i)
             m_checkBoxes[i]->setChecked(false);
-        ui->pageBar->hide();
-        ui->selectBar->show();
+        ui->groupBox->hide();
+        ui->groupBox2->show();
         int count = (int)m_files.size() - m_page * 4;
         count = (count >= 4) ? 4 : count;
         for (int i = 0; i < count; ++i) {
             m_checkBoxes[i]->setVisible(m_picBtns[i]->isVisible());
         }
     } else {
-        ui->pageBar->show();
-        ui->selectBar->hide();
+        ui->groupBox->show();
+        ui->groupBox2->hide();
     }
 }
 
@@ -751,9 +768,9 @@ void ShowCameraPicture::on_select_clicked()
 // SYMBOL: _ZN17ShowCameraPicture23on_selectCancel_clickedEv
 void ShowCameraPicture::on_selectCancel_clicked()
 {
-    ui->selectBtn->setStyleSheet("border:0px;background-image: url(:/res/icon/build/select.png);background-repeat: no-repeat;background-position: center;");
-    ui->pageBar->show();
-    ui->selectBar->hide();
+    ui->selectAllBtn->setStyleSheet("border:0px;background-image: url(:/res/icon/build/select.png);background-repeat: no-repeat;background-position: center;");
+    ui->groupBox->show();
+    ui->groupBox2->hide();
     initWidgetShow(m_mode);
 }
 
@@ -761,12 +778,12 @@ void ShowCameraPicture::on_selectCancel_clicked()
 // SYMBOL: _ZN17ShowCameraPicture13showVideoInfoEv
 void ShowCameraPicture::showVideoInfo()
 {
-    ui->w18->hide();
-    ui->pageBar->show();
-    ui->selectBar->hide();
+    ui->back->hide();
+    ui->groupBox->show();
+    ui->groupBox2->hide();
     videoBtnStyle();
     m_mode = ShowCamera_Video;
-    ui->titleBtn->setText(tr("Videos"));
+    ui->widgetTip->setText(tr("Videos"));
     getDiskFileList("/data/camera/video", true);
     update();
 }
@@ -775,12 +792,12 @@ void ShowCameraPicture::showVideoInfo()
 // SYMBOL: _ZN17ShowCameraPicture13showAlbumInfoEv
 void ShowCameraPicture::showAlbumInfo()
 {
-    ui->w18->hide();
+    ui->back->hide();
     m_mode = ShowCamera_Image;
-    ui->pageBar->show();
-    ui->selectBar->hide();
+    ui->groupBox->show();
+    ui->groupBox2->hide();
     pictureBtnStyle();
-    ui->titleBtn->setText(tr("Pictures"));
+    ui->widgetTip->setText(tr("Pictures"));
     getDiskFileList("/data/camera/jpeg", true);
     update();
 }
@@ -823,15 +840,20 @@ struct PrintSetInfo {
     std::string s_2;    // +0x34
 };
 
+// Field names are Ui_Print::setupUi (0x148ec0) objectNames stored at
+// these offsets: +0x98 before, +0xc4 status, +0x140 widgetTwo,
+// +0x1b0 back (retranslateUi/doTranslationLabel setText "Details" on
+// ui+0x1b0). Prior spellings beforeM114Label/statusLabel/infoPage/
+// detailsBtn described use, not the ui member names.
 struct Ui_Print {
     uint8_t pad_00[0x98];
-    QLabel *beforeM114Label;    // +0x98
+    QLabel *before;           // +0x98 (was beforeM114Label)
     uint8_t pad_9c[0xc4 - 0x9c];
-    QLabel *statusLabel;        // +0xc4
+    QLabel *status;           // +0xc4 (was statusLabel)
     uint8_t pad_c8[0x140 - 0xc8];
-    QWidget *infoPage;          // +0x140
+    QWidget *widgetTwo;       // +0x140 (was infoPage)
     uint8_t pad_144[0x1b0 - 0x144];
-    QPushButton *detailsBtn;    // +0x1b0
+    QPushButton *back;        // +0x1b0 (was detailsBtn)
 };
 
 class Print : public QDialog {
@@ -847,9 +869,11 @@ public:
     bool m_bPrepared;                // +0x65
     uint8_t pad_66[0xa5 - 0x66];
     bool m_dataReply;                // +0xa5 (print_ui.cpp)
-    bool m_flagA6;                   // +0xa6 (print_ui.cpp)
-    bool m_flagA7;                   // +0xa7 (print_ui.cpp)
-    bool m_flagA8;                   // +0xa8 (print_ui.cpp)
+    // Canonical vs print_ui.cpp Print layout / doAutoCalibrationComplete
+    // (0x13432c) OR-branch; unused in this TU, offset-identical rename.
+    bool m_autoCalibClose_a6;        // +0xa6 (was m_flagA6)
+    bool m_autoCalibClose_a7;        // +0xa7 (was m_flagA7)
+    bool m_autoCalibClose_a8;        // +0xa8 (was m_flagA8)
     uint8_t pad_a9[0xb8 - 0xa9];
     int m_speed;                     // +0xb8 (print_ui.cpp)
     float m_zOffset;                 // +0xbc (print_ui.cpp)
@@ -886,21 +910,21 @@ public:
 // SYMBOL: _ZN5Print18doTranslationLabelEv
 void Print::doTranslationLabel()
 {
-    ui->detailsBtn->setText(tr("Details"));
+    ui->back->setText(tr("Details"));
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130ab0
 // SYMBOL: _ZN5Print21homePrintLeftExtruderEv
 void Print::homePrintLeftExtruder()
 {
-    ui->statusLabel->setText(tr("- Printing -"));
+    ui->status->setText(tr("- Printing -"));
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130b04
 // SYMBOL: _ZN5Print22homePrintRightExtruderEv
 void Print::homePrintRightExtruder()
 {
-    ui->statusLabel->setText(tr("- Printing -"));
+    ui->status->setText(tr("- Printing -"));
 }
 
 // ADDRESS: FIRMWAREEXE 0x00131468
@@ -912,7 +936,7 @@ void Print::on_info_clicked()
         AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
         AutoCloseDialog::instAutoCloseDialog->show();
     } else {
-        ui->infoPage->show();
+        ui->widgetTwo->show();
     }
 }
 
@@ -925,7 +949,7 @@ void Print::on_infoAdm_clicked()
         AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
         AutoCloseDialog::instAutoCloseDialog->show();
     } else {
-        ui->infoPage->show();
+        ui->widgetTwo->show();
     }
 }
 
@@ -942,7 +966,7 @@ void Print::on_exclude_clicked()
 void Print::slot_beforeM114(QString file)
 {
     qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << file;
-    ui->beforeM114Label->setText(file);
+    ui->before->setText(file);
     update();
 }
 
