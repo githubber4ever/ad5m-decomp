@@ -32,8 +32,18 @@ public:
 
 class CommServer {
 public:
-    uint8_t pad[0x0c]; // +0x04..+0x0f (vptr at +0x00, sizeof == 0x10)
+    enum CommMode {
+        MODE_CMD = 0,
+        MODE_DATA = 1
+    };
+    // Canonical head (CommServer ctor 0x2724f0 stores 0/+4, new Mutex/+8,
+    // 0/+0xc; ff_batch9_o0_sdk2.cpp/ff_batch10_o0_sdk.cpp): vptr +0x00..
+    CommMode m_mode;   // +0x04
+    void *m_mutex;     // +0x08 (ffsdk::Mutex*, typed void* in this TU)
+    void *m_listener;  // +0x0c (sizeof == 0x10)
     virtual ~CommServer();
+    virtual int start() = 0;
+    virtual int stop() = 0;
 };
 
 class NetworkServer : public CommServer {
@@ -50,8 +60,8 @@ public:
 
     // _ZTVN5ffsdk13NetworkServerE (24B): D1,D0,start,stop after header;
     // _ZTVN5ffsdk10CommServerE has start/stop pure (__cxa_pure_virtual).
-    virtual void start();
-    virtual void stop();
+    virtual int start();
+    virtual int stop();
     unsigned int maxConnection();
 };
 

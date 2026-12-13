@@ -486,8 +486,8 @@ public:
     uint8_t pad1[0x29c - 0x26a];
     HttpCmdManager *m_httpCmdManager; // +0x29c
     uint8_t pad2[0x2c8 - 0x2a0];
-    std::string m_str2c8; // +0x2c8
-    std::string m_str2cc; // +0x2cc
+    std::string m_str2c8; // +0x2c8 (name unverified; kept per ff_batch9_o0_sdk2.cpp precedent)
+    std::string m_str2cc; // +0x2cc (name unverified; kept per ff_batch9_o0_sdk2.cpp precedent)
     uint8_t pad3[0x2fc - 0x2d0];
     GlobalDomainManager *m_domainMgr; // +0x2fc
     uint8_t pad4[0x400 - 0x300];

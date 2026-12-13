@@ -81,14 +81,19 @@ private:
 
 class XMLNode {
 public:
+    // Canonical tinyxml2 layout (tinyxml2_extra.cpp XMLNode; offsets
+    // proven by _firstChild/_lastChild/_prev/_next walks there):
+    // vptr +0x00, then:
     XMLDocument* _document;  // +0x04
     XMLNode* _parent;        // +0x08
-    StrPair _value;          // +0x0c
-    uint8_t pad0[4];         // +0x18..+0x1b
+    StrPair _value;          // +0x0c (12B -> 0x18)
+    int _parseLineNum;       // +0x18
     XMLNode* _firstChild;    // +0x1c
-    uint8_t pad1[8];         // +0x20..+0x27
+    XMLNode* _lastChild;     // +0x20
+    XMLNode* _prev;          // +0x24
     XMLNode* _next;          // +0x28
-    uint8_t pad2[8];         // +0x2c..+0x33 (sizeof == 0x34)
+    void* _userData;         // +0x2c
+    void* _memPool;          // +0x30 (sizeof == 0x34)
 
     explicit XMLNode(XMLDocument* doc);
     virtual ~XMLNode();
