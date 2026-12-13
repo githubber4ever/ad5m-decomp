@@ -40,6 +40,15 @@ if [[ -z "${CROSS_COMPILE:-}" ]]; then
     unset _toolchain_rel _common_dir _primary
 else
     cross="$CROSS_COMPILE"
+    # Bare prefix (e.g. "arm-linux-gnueabi-") names tools on PATH, not files:
+    # resolve via the gcc companion so sha256sum/toolchain.txt below work,
+    # mirroring build-stock-optee-standby.sh. Slash prefixes pass through.
+    case "$cross" in
+        */*) ;;
+        *) _gcc_path=$(command -v "${cross}gcc" 2>/dev/null || true)
+           if [[ -n "$_gcc_path" ]]; then cross="$(dirname "$_gcc_path")/${cross}"; fi
+           unset _gcc_path ;;
+    esac
 fi
 [[ -x "${cross}gcc" || -n "$(command -v "${cross}gcc" 2>/dev/null)" ]] || { echo 'Install the pinned Linaro 5.3.1 toolchain first.' >&2; exit 1; }
 python3 -c 'from Crypto.PublicKey import RSA' || exit 1
