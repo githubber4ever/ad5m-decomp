@@ -443,11 +443,17 @@ void UpdateMainDialog::hideProgressBar()
 
 class FanRunInfo {
 public:
+    // b2 is FanInfo::chamberFan (ff_batch11_dialogs.cpp
+    // getFanInfo()->chamberFan) and b4 is FanInfo::light at +4
+    // (ff_batch10_net_cloud.cpp getFanInfo()->light, tested RELOC 100%);
+    // getFanInfo() returns this, so offsets are shared. initFanInfo clears
+    // b0,b1,b2,b3,b5,b6,b7,b8,b9,b11 -- not b4/b10, matching ctor in
+    // ff_batch7_extra.cpp. Do not rename/move without disassembly.
     bool b0;
     bool b1;
-    bool b2;
+    bool chamberFan; // b2, +0x02
     bool b3;
-    bool b4;
+    bool light;      // b4, +0x04
     bool b5;
     bool b6;
     bool b7;
@@ -462,7 +468,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00184b8c
 void FanRunInfo::initFanInfo()
 {
-    b2 = false;
+    chamberFan = false;
     b3 = false;
     b0 = false;
     b1 = false;
