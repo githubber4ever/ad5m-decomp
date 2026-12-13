@@ -630,10 +630,9 @@ public:
     std::string getFormattedErrorMessages() const;
     // Binary _ZNK12AlibabaCloud3OSS4Json6Reader4goodEv @0x3365dc
     // (38B): errors_ deque size()==0 at this+0x28 (cf. Json scope
-    // Reader::good @0x2b8f50, 28B empty()). Declared-only here;
-    // body below stays unanchored pending a toml file= bind (rows
-    // 0x3365dc/0x338e54 are LIBRARY-kind in rebrew-functions.toml,
-    // no file= -- library-attribution owns binding).
+    // Reader::good @0x2b8f50, 28B empty()). Body below is anchored
+    // (file test checks it; toml row stays LIBRARY/no file= bind --
+    // library-attribution owns binding).
     bool good() const;
 private:
     // Canonical layout (OSS ctor 0x334094: stack move into +0x00,
@@ -668,7 +667,7 @@ public:
     };
     // Binary _ZNK12AlibabaCloud3OSS4Json9OurReader4goodEv
     // @0x338e54 (38B): errors_.size()==0 at this+0x28, same shape
-    // as OSS Reader::good above. Body below unanchored (LIBRARY
+    // as OSS Reader::good above. Body below anchored (LIBRARY
     // row, no file= bind in rebrew-functions.toml).
     bool good() const;
 private:
@@ -782,15 +781,23 @@ std::string AlibabaCloud::OSS::Json::Reader::getFormatedErrorMessages() const
     return getFormattedErrorMessages();
 }
 
-// Unanchored (stock 0x003365dc, 38B, LIBRARY row no file= bind):
+// Anchored like the Json-scope Reader/OurReader::good above
+// (0x002b8f50/0x002bbbac, 28B): stock OSS rows are LIBRARY kind
+// with no file= bind, so `rebrew test <file>` scopes to the 46
+// bound rows, but the anchors make the file test check these two
+// bodies too (38B each, RELOC-normalized match verified).
 // errors_.size()==0 at this+0x28, size() call then cmp/ite --
 // spelling errors_.empty() would call deque::empty (Json scope
 // 28B shape), wrong for OSS 38B shape, so explicit size compare.
+// ADDRESS: FIRMWAREEXE 0x003365dc
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json6Reader4goodEv
 bool AlibabaCloud::OSS::Json::Reader::good() const
 {
     return errors_.size() == 0;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00338e54
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json9OurReader4goodEv
 bool AlibabaCloud::OSS::Json::OurReader::good() const
 {
     return errors_.size() == 0;
