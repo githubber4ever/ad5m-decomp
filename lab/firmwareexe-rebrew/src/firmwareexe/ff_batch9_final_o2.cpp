@@ -141,7 +141,7 @@ struct MoreInfoUi {
     QPushButton *btnEnv;     // +0x40
     QPushButton *btnEnvLock; // +0x44
     uint8_t pad48[0x138];
-    QLineEdit *zEdit;        // +0x180
+    QLineEdit *z_val;        // +0x180 (ff_batch11_moreinfo.cpp Ui::MoreInfo::z_val)
     uint8_t pad184[0x2c];
     QWidget *btnPidSave;     // +0x1b0
 };
@@ -158,7 +158,7 @@ public:
     MoreInfoUi *ui;         // +0x14
     SerialObject *m_serial; // +0x18
     uint8_t pad1c[0x08];
-    bool m_zFlag;           // +0x24
+    bool m_zStop;           // +0x24 (flashforge_ui.cpp MoreInfo::m_zStop)
 
     void updateEnvButtonText();
     void updateEnvLockButtonText();
@@ -203,9 +203,9 @@ static inline QString operator+(const char *s1, const QString &s2)
 // SYMBOL: _ZN8MoreInfo17on_zStart_clickedEv
 void MoreInfo::on_zStart_clicked()
 {
-    m_zFlag = false;
-    m_serial->sendGcodeCmd("G1 Z" + ui->zEdit->text(), true, API_0, false, false);
-    m_serial->sendGcodeCmd("M114 " + ui->zEdit->text(), true, API_0, false, false);
+    m_zStop = false;
+    m_serial->sendGcodeCmd("G1 Z" + ui->z_val->text(), true, API_0, false, false);
+    m_serial->sendGcodeCmd("M114 " + ui->z_val->text(), true, API_0, false, false);
     QTimer::singleShot(1000, this, "1slot_zDone()");
 }
 

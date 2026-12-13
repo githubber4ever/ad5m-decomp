@@ -61,6 +61,9 @@ public:
     void update();
     void setEnabled(bool enable);
 };
+// Btn/label slots inherit QWidget::setVisible; only pointer type named.
+class QPushButton : public QWidget {};
+class QLabel : public QWidget {};
 
 class QApplication : public QObject {
 public:
@@ -157,9 +160,9 @@ GetConfigFile *getConfigFile()
 class FanRunInfo {
 public:
     bool b0, b1, b2, b3;
-    uint8_t b4;
+    bool b4; // +4 ledOn (ff_batch10_ui_core.cpp FanInfoData::ledOn; ff_batch10_net_cloud.cpp light at +4)
     bool b5, b6, b7, b8, b9;
-    uint8_t b10;
+    bool b10; // +10 tvocFanOn (ff_batch10_ui_core.cpp FanInfoData::tvocFanOn)
     bool b11;
     ffsdk::Mutex m_mutex; // +12
     FanRunInfo();
@@ -252,11 +255,11 @@ public:
 };
 struct Ui_MainWindow {
     void *p0;
-    QWidget *w4;    // +4
-    QWidget *w8;    // +8
-    uint8_t pad[0x38];
-    QWidget *w44;   // +0x44
-    QWidget *w48;   // +0x48
+    QWidget *w4;    // +4 (ff_batch11_mainwindow.cpp Ui_MainWindow::w04)
+    QPushButton *btnNext08; // +8 (ff_batch11_mainwindow.cpp: btnNext08 "Next")
+    uint8_t pad_0c[0x38];
+    QPushButton *btnSkip44; // +0x44 (ff_batch11_mainwindow.cpp: btnSkip44 "Skip")
+    QLabel *label48;        // +0x48 (ff_batch11_mainwindow.cpp: label48 "Select the language")
 };
 class MainWindow : public QWidget {
 public:
@@ -288,9 +291,9 @@ void MainWindow::startPolarCloud()
 void MainWindow::on_Next_clicked()
 {
     ui->w4->setVisible(false);
-    ui->w44->setVisible(false);
-    ui->w48->setVisible(false);
-    ui->w8->setVisible(false);
+    ui->btnSkip44->setVisible(false);
+    ui->label48->setVisible(false);
+    ui->btnNext08->setVisible(false);
     QTimer::singleShot(10, this, "1showGuiderStart()");
     update();
 }
@@ -471,10 +474,10 @@ struct Ui_MachineInfo {
 };
 class MachineInfo : public QWidget {
 public:
-    uint8_t pad0[0x10];
-    Ui_MachineInfo *ui; // +0x14
+    uint8_t pad0[0x10]; // QObject/QWidget stub base is 4B (vptr only) in this TU
+    Ui_MachineInfo *ui; // +0x14 (machine_info.cpp, ff_batch10_ui_core.cpp Ui::* *ui)
     void *pad18;
-    QTimer *m_timer;    // +0x1c
+    QTimer *m_timer;    // +0x1c (machine_info.cpp m_backTimer slot)
     void slot_debug();
 };
 // ADDRESS: FIRMWAREEXE 0x0019ed7c
