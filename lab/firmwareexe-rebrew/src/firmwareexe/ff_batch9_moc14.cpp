@@ -23,8 +23,18 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-extern void _b9_dummy0(); extern void _b9_dummy1();
-static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
+// _b9_dummy0/1 externs removed: no _b9_dummy symbols in firmwareExe
+// .symtab (grep count 0); they emitted undefined _Z10_b9_dummy0v/1v.
+// _ZTI10NetworkEth @0x3da920 (12B) base 0x6a17f0=_ZTI7QDialog,
+// _ZTV10NetworkEth @0x3da930 (264B .rodata) slots 0-4 = metaObject
+// 0x26ae94, qt_metacast 0x26aec0, qt_metacall 0x26aeec, D1 0x10bdd8,
+// D0 0x10bf90; qt_meta_data_NetworkEth @0x3da8ac (100B): 2 methods,
+// 0 signals (changeConnectedStatus, on_switchEth_clicked) -- matches
+// switch/qt_metacall subtract-2 below. Stub hierarchy above is
+// codegen-only (this-pointer); keep it, it does not emit a vtable.
+// _b9_seed retained deliberately (see ff_batch9_moc22.cpp): removing
+// it renumbers the qt_static_metacall IPA clone.
+static void _b9_seed(int c, int id) { (void)c; (void)id; }
 class NetworkEth : public QDialog {
 public:
     void changeConnectedStatus();
