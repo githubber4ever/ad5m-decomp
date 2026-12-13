@@ -17,6 +17,11 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+// Canonical base: QDialog (moc_metacall.cpp defers to QObject::qt_metacall
+// with 9 methods; ff_batch9_qwidget_thunks.cpp _ZThn8_ dtor thunks prove the
+// QWidget MI offset 8, consistent with QDialog : QWidget in Qt 4.8.6).
+// ff_batch7_ui.cpp declares its single on_close_clicked() slot against
+// QWidget directly -- same slot, layout-irrelevant for a declaration-only TU.
 class WeightAdjust : public QDialog {
 public:
     void on_close_clicked();

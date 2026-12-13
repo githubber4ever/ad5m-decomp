@@ -65,10 +65,18 @@ struct region_domains {
     ~region_domains();
 };
 
+// Canonical Config layout (ff_batch7_controllers.cpp): +0x274
+// region_domains m_domains (5 x std::string), +0x288 int64_t
+// m_lastDomainSyncMs, +0x2a8 bool m_updateTestEnv, +0x2a9 bool
+// m_manualEnvLock, +0x2f0 ffsdk::Mutex m_mutex. Keep raw bytes here:
+// inlining region_domains makes m_mutex's offset depend on
+// sizeof(std::string) under the compiler ABI (verified: new-ABI string
+// moves it 0x2f0 -> 0x358), so the typed copy below uses the raw offset.
 class Config {
 public:
-    uint8_t raw[0x2f0];
-    ffsdk::Mutex m_mutex;
+    uint8_t raw_prefix[0x274];
+    uint8_t m_domains_raw[0x2f0 - 0x274]; // +0x274 region_domains ... +0x288/+0x2a8 fields
+    ffsdk::Mutex m_mutex; // +0x2f0
 
     std::string getPrinterLanguage();
     region_domains getRegionDomains();
@@ -78,7 +86,7 @@ public:
 region_domains Config::getRegionDomains()
 {
     m_mutex.lock();
-    region_domains r = *reinterpret_cast<region_domains *>(raw + 0x274);
+    region_domains r = *reinterpret_cast<region_domains *>(m_domains_raw); // +0x274
     m_mutex.unlock();
     return r;
 }
