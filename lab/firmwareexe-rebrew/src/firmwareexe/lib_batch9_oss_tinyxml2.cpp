@@ -161,7 +161,9 @@ public:
     void PushComment(const char* comment);
     void PushDeclaration(const char* value);
     void PushUnknown(const char* value);
-    void CloseElement(bool compactMode);
+    virtual void CloseElement(bool compactMode);
+    virtual bool CompactMode(const XMLElement& element);
+    virtual void PrintSpace(int depth);
     virtual bool VisitEnter(const XMLDocument& doc);
     virtual bool VisitExit(const XMLElement& element);
     virtual bool Visit(const XMLText& text);
