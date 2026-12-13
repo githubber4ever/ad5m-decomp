@@ -75,7 +75,8 @@ class QToolButton;
 // bytes 0x08..0x13 stay pad and ui lands at +0x14 as in the real Qt
 // hierarchy):
 //   +0x14 Ui::Keyboard *ui  (ui->lineEdit there)
-//   +0x18 m_mode            (m_displayMode there; enum values/stores here)
+//   +0x18 m_mode            (m_displayMode int there; Table_Diaplay_Mode
+//     type + MODE_* stores here -- same 4B slot, same codegen)
 //   +0x1c m_specialPage     (declared there, no accessor in either TU)
 //   +0x20 m_letterBtns[26]  (slot_click_btn_file compares sender())
 //   +0x88 m_specialBtns[9]  (slot_special_clicked compares sender())
@@ -86,10 +87,13 @@ class QToolButton;
 //   +0xb4 zeroed 0xe6f7a, never read in ctor/dtor/Enter/get_key_letter
 //   +0xb8 zeroed 0xe70be, never read in those functions
 //   +0xb9 m_hidePasswd ctor arg1 (0xe6e1e), read del 0xe53e4/get_key
-//   +0xba toggled with +0xb9 in on_hidePasswd_clicked 0xe5498
-//   +0xbb ctor bool arg3 (0xe6e22); Enter: empty text -> ConfirmDialog
-//     "Can not is empty." (0x3ad61c) at 0xe5c64/0xe5f48
-//   +0xbc ctor bool arg4 (0xe6e2c); Enter: gates range check 0xe5c6e
+//   +0xba m_hidePasswdVisible (ff_batch11_kb_temp.cpp canonical name):
+//     inverse of m_hidePasswd toggled together in
+//     on_hidePasswd_clicked 0xe5498 (ldrb/strb [r0,#0xba]+[r0,#0xb9])
+//   +0xbb m_notEmpty: ctor bool arg3 (0xe6e22); Enter: empty text ->
+//     ConfirmDialog "Can not is empty." (0x3ad61c) at 0xe5c64/0xe5f48
+//   +0xbc m_checkLength: ctor bool arg4 (0xe6e2c); Enter: gates range
+//     check 0xe5c6e ("The range of characters is: " 0x3ad630)
 //   +0xc0 ctor int arg1 (0xe6e26); Enter: "range is <c0>~<c4>" lower
 //     bound printed 0xe5d3c, compared to trimmed length 0xe5ce4
 //   +0xc4 ctor int arg2 (0xe6e30); Enter: upper bound printed
@@ -109,9 +113,9 @@ public:
     uint32_t m_unkB4;           // +0xb4 (zeroed in ctor, unread)
     bool m_unkB8;               // +0xb8 (zeroed in ctor, unread)
     bool m_hidePasswd;          // +0xb9
-    bool m_unkBa;               // +0xba (toggled with m_hidePasswd)
-    bool m_unkBb;               // +0xbb (ctor bool: reject-empty gate)
-    bool m_unkBc;               // +0xbc (ctor bool: range-check gate)
+    bool m_hidePasswdVisible;   // +0xba (ff_batch11_kb_temp.cpp canonical)
+    bool m_notEmpty;            // +0xbb (ctor bool: reject-empty gate)
+    bool m_checkLength;         // +0xbc (ctor bool: range-check gate)
     uint8_t pad_bd[3];          // +0xbd
     int m_minLength;            // +0xc0 (ctor int: range lower bound)
     int m_maxLength;            // +0xc4 (ctor int: range upper bound)

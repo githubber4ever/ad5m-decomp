@@ -3,6 +3,16 @@
 // TU layout: WIFINAMESPACE::WifiInfo setters (0x000dc4a8..) then
 // getters, contiguous VAs; single original class TU, keep together.
 // First-party FlashForge FUNCTIONs (Qt QString members), not LIBRARY.
+// Canonical layout (sizeof 0x24, ARM32): m_ssid+0x00, m_password+0x04,
+// m_identity+0x08, m_eapMethod+0x0c, m_eapPhase2+0x10, m_locked+0x14,
+// m_signalLevel+0x18, m_wifiMgmt+0x1c, m_connect+0x20 -- identical in
+// ff_batch8_settings_ui.cpp / ff_batch11_print_wifi.cpp bodies
+// (ctor _ZN13WIFINAMESPACE8WifiInfoC1Ev init-lists). Enum enumerators
+// stay *_0 singletons: no binary evidence was found in-tree assigning
+// named values beyond 0 (ctors store only the 0 enumerator), so do not
+// invent WPA/EAP level names. Hand-rolled QString stub (one void* d,
+// 4B on ARM32) kept over real Qt4 header: no Qt headers in-tree here
+// and rebrew codegen must stay byte-identical.
 
 class QString {
 public:
