@@ -4,6 +4,7 @@ struct QMetaObject {
 };
 class QObject {
 public:
+    virtual ~QObject();
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // Stock: QDialog derives QWidget derives QObject (see ff_batch7_moc.cpp).

@@ -166,6 +166,15 @@ struct QMetaObject {
 };
 class QObject {
 public:
+    virtual ~QObject();
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QWidget {
+public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 class QString {
@@ -178,7 +187,7 @@ public:
 };
 #endif
 
-class NetworkHot : public QObject {
+class NetworkHot : public QDialog { // _ZTI base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
     void on_hidePasswd_pressed();
@@ -205,7 +214,7 @@ void NetworkHot::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
     }
 }
 
-class ExtruderTypeInfo : public QObject {
+class ExtruderTypeInfo : public QDialog { // _ZTI base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
     void on_toolButton_clicked();
