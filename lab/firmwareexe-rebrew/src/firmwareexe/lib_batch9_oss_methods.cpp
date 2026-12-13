@@ -108,10 +108,25 @@ private:
     uint8_t m_storage[28];
 };
 
+// Types.h (oss_sdk.cpp HeaderCollection): caseLess comparators
+// modelled as empty structs (operator() defined in oss_sdk.cpp);
+// only the map instantiations' mangling matters here.
+struct caseInsensitiveLess {
+    bool operator()(const std::string &lhs, const std::string &rhs) const;
+};
+struct caseSensitiveLess {
+    bool operator()(const std::string &lhs, const std::string &rhs) const;
+};
+typedef std::map<std::string, std::string, caseInsensitiveLess> HeaderCollection;
+typedef std::map<std::string, std::string, caseSensitiveLess> ParameterCollection;
+
 // lib_batch7_oss_sdk.cpp: pad0_[0x30], string m_bucket (+0x30),
 // string m_key (+0x34).
 class OssRequest {
 public:
+    const char *validateMessage(int code) const;
+    HeaderCollection specialHeaders() const;
+    ParameterCollection specialParameters() const;
     const std::string &bucket() const;
     const std::string &key() const;
 private:
@@ -119,6 +134,11 @@ private:
     std::string m_bucket;
     std::string m_key;
 };
+
+// ModelError.h: GetModelErrorMsg(int) returns a const char*
+// (string literal / per-code message); OssRequest.cc
+// validateMessage() forwards to it verbatim.
+const char *GetModelErrorMsg(int code);
 
 // lib_batch7_oss_sdk.cpp: std::string m_expiration (+0x00),
 // pad0_[4] (+0x04), uint32 m_storageClass (+0x08); batch8
@@ -312,6 +332,7 @@ public:
 
 class OssResumableBaseRequest : public OssRequest {
 public:
+    const char *validateMessage(int code) const;
     const std::string &Bucket() const;
     const std::string &Key() const;
 };
@@ -448,6 +469,34 @@ const std::string &OssObjectRequest::Key() const
 const std::string &OssResumableBaseRequest::Bucket() const
 {
     return bucket();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dc31c
+// SYMBOL: _ZNK12AlibabaCloud3OSS10OssRequest15validateMessageEi
+const char *OssRequest::validateMessage(int code) const
+{
+    return GetModelErrorMsg(code);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dc374
+// SYMBOL: _ZNK12AlibabaCloud3OSS10OssRequest14specialHeadersEv
+HeaderCollection OssRequest::specialHeaders() const
+{
+    return HeaderCollection();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dc38c
+// SYMBOL: _ZNK12AlibabaCloud3OSS10OssRequest17specialParametersEv
+ParameterCollection OssRequest::specialParameters() const
+{
+    return ParameterCollection();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dc7b0
+// SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest15validateMessageEi
+const char *OssResumableBaseRequest::validateMessage(int code) const
+{
+    return GetModelErrorMsg(code);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc820

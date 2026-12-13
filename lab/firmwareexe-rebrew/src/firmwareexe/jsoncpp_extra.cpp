@@ -1,6 +1,10 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
+#include <sstream>
+#include <cassert>
+#include <cstdlib>
+#include <string>
 
 // TU layout: AlibabaCloud::OSS::Json Value cluster 0x0033a164..0x0033d84c
 // (-O0 -fno-exceptions -fPIC, LIBRARY) plus StaticString::c_str
@@ -179,6 +183,36 @@ private:
     Value &resolveReference(const char *key);
     Value &resolveReference(const char *key, const char *end);
 };
+
+// jsoncpp.cpp (JSON_USE_EXCEPTION=0): JSON_FAIL_MESSAGE streams
+// msg into an ostringstream, then assert(false && oss.str().c_str())
+// + abort(); the && false short-circuit elides oss.str() even at
+// -O0, leaving ctor + operator<< + __assert_fail. Line numbers
+// 2713/2717 are the stock JSON_FAIL_MESSAGE call sites.
+void throwRuntimeError(const std::string &msg);
+void throwLogicError(const std::string &msg);
+
+// ADDRESS: FIRMWAREEXE 0x0033a0e4
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json17throwRuntimeErrorERKSs
+void throwRuntimeError(const std::string &msg)
+{
+    std::ostringstream oss;
+    oss << msg;
+#line 2713 "/opt/AD4/tools/aliyun-oss-cpp-sdk-master/sdk/src/external/jsoncpp.cpp"
+    assert(false && oss.str().c_str());
+    abort();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0033a124
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json15throwLogicErrorERKSs
+void throwLogicError(const std::string &msg)
+{
+    std::ostringstream oss;
+    oss << msg;
+#line 2717 "/opt/AD4/tools/aliyun-oss-cpp-sdk-master/sdk/src/external/jsoncpp.cpp"
+    assert(false && oss.str().c_str());
+    abort();
+}
 
 // --- CommentInfo ---
 

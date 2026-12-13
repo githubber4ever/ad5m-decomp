@@ -8,16 +8,18 @@ typedef struct linkedlist_data_s {
     void *last_block;
 } linkedlist_data;
 
+typedef unsigned long (*zip_read_file_func)(void *opaque, void *stream, void *buf, unsigned long size);
 typedef unsigned long (*zip_write_file_func)(void *opaque, void *stream, const void *buf, unsigned long size);
+typedef int (*zip_error_file_func)(void *opaque, void *stream);
 
 typedef struct {
     void *zopen64_file;
-    void *zread_file;
+    zip_read_file_func zread_file;
     zip_write_file_func zwrite_file;
     void *ztell64_file;
     void *zseek64_file;
     void *zclose_file;
-    void *zerror_file;
+    zip_error_file_func zerror_file;
     void *opaque;
 } zip_filefunc64_def;
 
@@ -56,6 +58,105 @@ int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
 void init_linkedlist(linkedlist_data *ll)
 {
     ll->first_block = ll->last_block = NULL;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002aa290
+// SYMBOL: zip64local_getByte
+int zip64local_getByte(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, int *pi)
+{
+    unsigned char c;
+    int err = (int)(*(pzlib_filefunc_def->zfile_func64.zread_file))(pzlib_filefunc_def->zfile_func64.opaque, filestream, &c, 1);
+    if (err == 1) {
+        *pi = (int)c;
+        return 0;
+    }
+    else {
+        if ((*(pzlib_filefunc_def->zfile_func64.zerror_file))(pzlib_filefunc_def->zfile_func64.opaque, filestream))
+            return -1;
+        else
+            return 0;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002aa2e8
+// SYMBOL: zip64local_getShort
+int zip64local_getShort(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
+{
+    unsigned long x;
+    int i = 0;
+    int err;
+    err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = (unsigned long)i;
+    if (err == 0)
+        err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x += ((unsigned long)i) << 8;
+    if (err == 0)
+        *pX = x;
+    else
+        *pX = 0;
+    return err;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002aa34c
+// SYMBOL: zip64local_getLong
+int zip64local_getLong(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
+{
+    unsigned long x;
+    int i = 0;
+    int err;
+    err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = (unsigned long)i;
+    if (err == 0)
+        err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x += ((unsigned long)i) << 8;
+    if (err == 0)
+        err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x += ((unsigned long)i) << 16;
+    if (err == 0)
+        err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x += ((unsigned long)i) << 24;
+    if (err == 0)
+        *pX = x;
+    else
+        *pX = 0;
+    return err;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002aa3f0
+// SYMBOL: zip64local_getLong64
+int zip64local_getLong64(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, ZPOS64_T *pX)
+{
+    ZPOS64_T x;
+    int i = 0;
+    int err;
+    err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = (ZPOS64_T)i;
+    if (err == 0)
+        err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x += ((ZPOS64_T)i) << 8;
+    if (err == 0)
+        err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x += ((ZPOS64_T)i) << 16;
+    if (err == 0)
+        err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x += ((ZPOS64_T)i) << 24;
+    if (err == 0)
+        err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x += ((ZPOS64_T)i) << 32;
+    if (err == 0)
+        err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x += ((ZPOS64_T)i) << 40;
+    if (err == 0)
+        err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x += ((ZPOS64_T)i) << 48;
+    if (err == 0)
+        err = zip64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x += ((ZPOS64_T)i) << 56;
+    if (err == 0)
+        *pX = x;
+    else
+        *pX = 0;
+    return err;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002aa128
