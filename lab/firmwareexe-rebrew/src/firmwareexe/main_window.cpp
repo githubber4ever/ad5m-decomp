@@ -108,6 +108,21 @@ private:
 } // namespace std
 #endif
 
+#if __cplusplus >= 201103L
+// Stock emits one destroy call on replacement (instance @0xcc92c,
+// initFanRunInfo @0x44cb0), not inline ~FanRunInfo + operator delete;
+// same specialization as ff_batch10_o0_sdk_o2.cpp.
+namespace std {
+template <>
+struct default_delete<FanRunInfo> {
+    static __attribute__((noinline)) void destroy(FanRunInfo *p) {
+        delete p;
+    }
+    void operator()(FanRunInfo *p) const { destroy(p); }
+};
+} // namespace std
+#endif
+
 namespace ffsdk {
 
 // Storage verified in firmwareExe .symtab sec26 (.bss), UNIQUE OBJECT:
