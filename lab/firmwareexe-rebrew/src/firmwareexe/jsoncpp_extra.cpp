@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <string>
 #include <stdlib.h>
+#include <map>
 
 // TU layout: AlibabaCloud::OSS::Json Value cluster 0x0033a164..0x0033d84c
 // (-O0 -fno-exceptions -fPIC, LIBRARY) plus StaticString::c_str
@@ -104,7 +105,7 @@ public:
         double real_;
         bool bool_;
         char *string_;
-        void *map_;
+        std::map<CZString, Value> *map_; // +0x00 (lib_batch9_oss_jsoncpp.cpp ObjectValues*)
     } value_;                // +0x00
     struct {
         unsigned int value_type_ : 8; // +0x08

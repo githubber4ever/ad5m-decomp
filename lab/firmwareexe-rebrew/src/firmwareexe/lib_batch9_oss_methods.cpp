@@ -14,6 +14,8 @@
 #include <list>
 #include <functional>
 #include <map>
+#include <memory>
+#include <iostream>
 
 // arm32 (Linaro 4.9.4, pre-dual-ABI) member sizes used below:
 // std::string 4B, std::vector 12B, std::list 8B, std::map 24B
@@ -30,6 +32,12 @@ namespace OSS {
 // DeleteObjectVersionsRequest::setRequestPayer stores it at +0x4c,
 // DeleteObjectsRequest at +0x48 (both byte-matched there).
 enum RequestPayer { RequestPayer_Default = 0 };
+// Same TU evidences these *_Default enums for the scoped slots below.
+enum InventoryFormat { InventoryFormat_Default = 0 };
+enum InventoryFrequency { InventoryFrequency_Default = 0 };
+enum InventoryIncludedObjectVersions { InventoryIncludedObjectVersions_Default = 0 };
+enum RuleStatus { RuleStatus_Default = 0 };
+enum StorageClass { StorageClass_Default = 0 };
 
 class ObjectIdentifier {
 public:
@@ -101,8 +109,11 @@ class TransferProgress {
 public:
     TransferProgress &operator=(const TransferProgress &other);
 private:
-    uint8_t m_transferProgress[16];
-    uint32_t m_transferProgressTail;
+    // oss_sdk.cpp / lib_batch9_oss_dtors_pic.cpp: 20B pair - handler
+    // std::function (16B ARM32) + void* UserData; ctor TU's _MC<16> +
+    // uint32 is the same pair, so offsets/sizes are unchanged.
+    std::function<void(size_t, int64_t, int64_t, void *)> m_handler; // +0x00 (16B)
+    void *m_userData;                                                // +0x10
 };
 
 // lib_batch9_oss_ctors_cm.cpp: _MC<24> f0_ + _MC<4> f1_ = 28B.
@@ -129,6 +140,10 @@ struct caseSensitiveLess {
 };
 typedef std::map<std::string, std::string, caseInsensitiveLess> HeaderCollection;
 typedef std::map<std::string, std::string, caseSensitiveLess> ParameterCollection;
+// oss_sdk.cpp / lib_batch9_oss_dtors_pic.cpp: the HttpRequest +0x48
+// and ServiceRequest +0x0c factory slots are this 16B std::function,
+// not a std::string; typing it preserves every evidenced offset.
+typedef std::function<std::shared_ptr<std::iostream>()> IOStreamFactory;
 
 // lib_batch7_oss_sdk.cpp: pad0_[0x30], string m_bucket (+0x30),
 // string m_key (+0x34).
@@ -165,7 +180,7 @@ public:
     void setExpiration(const LifeCycleExpiration &v);
 private:
     LifeCycleExpiration m_expirationSlot; // +0x00 (8B, stock write target)
-    uint32_t m_storageClass;              // +0x08
+    StorageClass m_storageClass;          // +0x08 (lib_batch8_oss_sdk.cpp setStorageClass)
 };
 
 // lib_batch7_oss_sdk.cpp: pad0_[0x38], bool m_quiet (+0x38),
@@ -200,6 +215,7 @@ private:
     uint8_t pad1_[0x3];
     std::string m_encodingType;
     std::list<std::string> m_keyList;
+    RequestPayer m_requestPayer; // +0x48 (lib_batch8_oss_sdk.cpp setRequestPayer)
 };
 
 // lib_batch7_oss_sdk.cpp: string m_bucket (+0x00), m_key (+0x04).
@@ -228,9 +244,8 @@ public:
     void setTransferProgress(const TransferProgress &v);
 private:
     uint8_t pad0_[0x48];
-    std::string m_responseStreamFactory; // +0x48
-    uint8_t pad1_[0xc];                  // +0x4c..+0x57
-    TransferProgress m_transferProgress; // +0x58 (88)
+    IOStreamFactory m_responseStreamFactory; // +0x48 (16B -> +0x58, oss_sdk.cpp)
+    TransferProgress m_transferProgress;     // +0x58 (88)
 };
 
 // lib_batch7_oss_sdk.cpp: string m_id (+0x00), bool m_isEnabled
@@ -256,8 +271,8 @@ private:
     InventoryFilter m_filter;             // +0x08
     InventoryDestination m_destination;   // +0x0c
     uint8_t pad1_[0x1c];     // +0x10..+0x2b
-    int m_schedule;          // +0x2c (InventoryFrequency)
-    int m_includedObjectVersions; // +0x30
+    InventoryFrequency m_schedule; // +0x2c (lib_batch8_oss_sdk.cpp setSchedule)
+    InventoryIncludedObjectVersions m_includedObjectVersions; // +0x30
 };
 
 // oss_sdk.cpp InventoryOSSBucketDestination: enum m_format
@@ -269,7 +284,7 @@ class InventoryOSSBucketDestination {
 public:
     void setEncryption(const InventoryEncryption &v);
 private:
-    int m_format;            // +0x00 (InventoryFormat, oss_sdk.cpp)
+    InventoryFormat m_format; // +0x00 (oss_sdk.cpp / lib_batch8_oss_sdk.cpp setFormat)
     std::string m_accountId; // +0x04 (lib_batch7_oss_sdk.cpp)
     std::string m_roleArn;   // +0x08
     std::string m_bucket;    // +0x0c
@@ -296,7 +311,7 @@ public:
 private:
     std::string m_id;        // +0x00
     std::string m_prefix;    // +0x04
-    int m_status;            // +0x08 (RuleStatus, lib_batch8_oss_sdk.cpp)
+    RuleStatus m_status;     // +0x08 (lib_batch8_oss_sdk.cpp setStatus)
     LifeCycleExpiration m_expiration; // +0x0c (8B)
     std::vector<LifeCycleTransition> m_transitions; // +0x14 (20)
     uint8_t pad0_[0x8];      // +0x20..+0x27 (abortMultipartUpload gap)
@@ -365,9 +380,8 @@ private:
     uint8_t pad0_[4];
     int m_flags;
     std::string m_path;
-    std::string m_responseStreamFactory;
-    uint8_t pad1_[0xc];
-    TransferProgress m_transferProgress; // +28
+    IOStreamFactory m_responseStreamFactory; // +0x0c (16B -> +0x1c, dtors_pic.cpp)
+    TransferProgress m_transferProgress;     // +0x1c (28)
 };
 
 // ADDRESS: FIRMWAREEXE 0x00308fc0

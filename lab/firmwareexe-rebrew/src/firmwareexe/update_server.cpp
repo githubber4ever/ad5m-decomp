@@ -12,6 +12,7 @@
 #include <functional>
 #include <string>
 #include <vector>
+#include <pthread.h>
 
 namespace ffupserver {
 
@@ -39,9 +40,32 @@ public:
     std::string m_serverUrl;                                                // +0x04
     std::vector<std::string> m_serverUrls;                                  // +0x08
     std::function<void(int, const std::string &)> m_errorCb;                  // +0x14
-    uint8_t pad[0xe0 - 0x24];
+    // Canonical ff_batch10_o0_sdk2.cpp members filling the former pad
+    // (ctor @0x2cb548 evidences the offsets; CheckParam 0x3c,
+    // DownloadParam 0x18 per that TU). This TU only forwards through
+    // shared_ptr<UpdateServerImpl>, so these do not affect UpdateServer
+    // codegen; spelling them out removes the opaque pad without moving
+    // m_stopDownload (+0xe0) or sizeof (0x108).
+    struct CheckParamStorage {
+        uint8_t pad[0x3c];
+    };
+    struct DownloadParamStorage {
+        uint8_t pad[0x18];
+    };
+    CheckParamStorage m_checkParam;                                         // +0x24 (0x3c)
+    pthread_mutex_t m_checkMutex;                                           // +0x60
+    pthread_t m_checkThread;                                                // +0x78
+    std::function<void(const PackageUpdateInfo &)> m_checkCb;               // +0x7c
+    DownloadParamStorage m_downloadParam;                                   // +0x8c (0x18)
+    std::function<void(int, const std::string &)> m_downloadCb;             // +0xa4
+    std::function<void(PackageType, double, double)> m_downloadProgressCb;  // +0xb4
+    pthread_mutex_t m_downloadMutex;                                        // +0xc4
+    pthread_t m_downloadThread;                                             // +0xdc
     bool m_stopDownload;                                                    // +0xe0
-    uint8_t pad_tail[0x108 - 0xe1];
+    bool m_checking;                                                        // +0xe1 (ctor @0x2cb548)
+    bool m_isTestServer;                                                    // +0xe2 (ctor @0x2cb548)
+    uint8_t pad_e3[1];                                                      // +0xe3
+    pthread_attr_t m_threadAttr;                                            // +0xe4
 
     UpdateServerImpl(int a, bool b);
     void setErrorCB(const std::function<void(int, const std::string &)> &cb);
