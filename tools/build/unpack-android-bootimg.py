@@ -47,7 +47,11 @@ def main(argv: list[str]) -> int:
         return 2
 
     boot_img, outdir = argv[1], Path(argv[2])
-    outdir.mkdir(parents=True, exist_ok=True)
+    try:
+        outdir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        sys.stderr.write(f"ERROR: cannot create output directory {outdir}: {exc}\n")
+        return 1
 
     try:
         img_file = open(boot_img, "rb")
