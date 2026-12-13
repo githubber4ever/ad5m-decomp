@@ -22,8 +22,8 @@
 // proven by get_int/get_double `ldrd [r0,#8]` @0x16af74/0x16af88 and
 // get_string/get_map `adds r0,#8` @0x16af90/0x16af94. int64/double
 // _v @+0x08 is 8-aligned (ldrd), matching base size 8. Flag values:
-// string_message::create stores 1 at +0x04 (movs r3,#1; stmia
-// {vptr,r3} @0x16b4f8), so flag_string==1 in stock and pinned below;
+// string_message::create stores 2 at +0x04 (movs r2,#2; str r2,[r4,#4]
+// @0x16b4dc/@0x16b4e0), so flag_string==2 in stock and pinned below;
 // remaining enumerators keep declaration order only (no anchored
 // body here reads _flag). Sizes: string_message 12B (create
 // allocs 12 @0x16b4f0), object_message 32B (map @+0x08, _M_erase on
@@ -35,7 +35,7 @@ public:
     enum flag {
         flag_integer,
         flag_double,
-        flag_string = 1,
+        flag_string = 2,
         flag_binary,
         flag_array,
         flag_object,

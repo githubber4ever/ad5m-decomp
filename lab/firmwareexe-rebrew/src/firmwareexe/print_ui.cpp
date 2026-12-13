@@ -306,7 +306,10 @@ public:
     void resetZcheck(bool a, bool b, bool c);
     void doAutoCalibrationComplete();
     void resetZOffset();
-    void on_zDec_clicked();
+    // Stock VA 0x13a4b0 is 8-aligned; pinning entry alignment prevents
+    // the trailing .align 3 double pool from emitting a 4B pad in this
+    // TU layout (trim above ends at mod-8=4 here).
+    void on_zDec_clicked() __attribute__((aligned(8)));
     void on_zInc_clicked();
     void resetChamberFan();
     void on_chamberDec_clicked();
