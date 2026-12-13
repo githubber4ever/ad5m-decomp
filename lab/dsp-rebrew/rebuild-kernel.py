@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # /// script
-# requires-python = ">=3.15"
+# requires-python = ">=3.11"
 # dependencies = ["rebrew @ https://github.com/maci0/rebrew/archive/refs/tags/v6.147.0.tar.gz", "pyelftools==0.33"]
 # ///
 """Recompile the stock DSP's retained FreeRTOS C core without reading stock bytes."""
