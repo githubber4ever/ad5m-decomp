@@ -24,12 +24,17 @@ class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-class QDialog : public QObject {
+// Binary TI evidence: UnloadFilament : QWidget (_ZTI14UnloadFilament
+// base _ZTI7QWidget; SMO superdata _ZN7QWidget16staticMetaObjectE in
+// ff_batch9_qwidget_thunks.cpp; qt_metacall chains QWidget in
+// moc_metacall.cpp:481). Old QDialog chain made qt_metacall call the
+// wrong base symbol; both stubs are vptr-only, codegen otherwise same.
+class QWidget : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class UnloadFilament : public QDialog {
+class UnloadFilament : public QWidget {
 public:
     void closeWidget();
     void doLoadProgress();
@@ -85,7 +90,7 @@ void UnloadFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
 }
 int UnloadFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
-    _id = QDialog::qt_metacall(_c, _id, _a);
+    _id = QWidget::qt_metacall(_c, _id, _a);
     if (_id < 0) return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
         if (_id < 18) qt_static_metacall(this, _c, _id, _a);

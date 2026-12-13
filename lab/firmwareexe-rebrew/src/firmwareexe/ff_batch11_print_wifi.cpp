@@ -89,6 +89,11 @@ enum WI_FI_key_mgmt { KEY_MGMT_0 = 0 };
 
 class WifiInfo {
 public:
+    // Canonical order per wifi_info.cpp / ff_batch8_settings_ui.cpp
+    // (sizeof 0x24 on ARM32): m_ssid+0x00, m_password+0x04,
+    // m_identity+0x08, m_eapMethod+0x0c, m_eapPhase2+0x10,
+    // m_locked+0x14, m_signalLevel+0x18, m_wifiMgmt+0x1c,
+    // m_connect+0x20. Init-lists below use this declaration order.
     QString m_ssid;
     QString m_password;
     QString m_identity;
@@ -568,6 +573,9 @@ public:
     Ui *ui;             // +0x14 (QWidget base is 0x14 bytes here:
                         // vptr/d-ptr + pad as in sibling stub classes)
     uint8_t pad_18[0x24 - 0x18];
+    // Firmware WifiDialog::m_info (ff_batch8_settings_ui.cpp) is not
+    // present in this TU's NetworkWifi spelling; no field is renamed
+    // without ui->/metaObject evidence in this TU. Name kept opaque.
     int m_field24;      // +0x24
     uint8_t pad_28[0x7c - 0x28];
     int m_field7c;      // +0x7c

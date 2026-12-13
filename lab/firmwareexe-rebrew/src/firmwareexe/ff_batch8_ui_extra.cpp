@@ -44,19 +44,30 @@ public:
 // DrawWidget::instDrawWidget (0x6a250c,
 // _ZN10DrawWidget14instDrawWidgetE, 4B GLOBAL sec 26).
 // No g_sw* symbols exist in .symtab; the prior externs were phantom.
-class NetworkEth : public QWidget { public: static NetworkEth *instNetworkEth; };
-class NetworkWifi : public QWidget { public: static NetworkWifi *instNetworkWifi; };
-class NetworkHot : public QWidget { public: static NetworkHot *instNetworkHot; };
-class NetworkMode : public QWidget { public: static NetworkMode *instNetworkMode; };
-class NetworkStatic : public QWidget { public: static NetworkStatic *instNetworkStatic; };
+// Binary TI evidence: Settings/NetworkWifi/NetworkHot/NetworkMode/
+// NetworkStatic/PolarConfig/ShowCameraPicture derive QDialog
+// (_ZTI* base _ZTI7QDialog in ff_batch9_qwidget_thunks.cpp,
+// ff_batch7_ui.cpp, ff_batch9_moc21.cpp); FlashConfig derives QWidget
+// (_ZTI11FlashConfig base _ZTI7QWidget, ff_batch9_moc03.cpp/
+// ff_batch9_qwidget_thunks.cpp); NetworkEth derives QDialog
+// (ff_batch9_moc14.cpp, ff_batch8_settings_ui.cpp). close() is
+// QWidget::close() either way, so definitions below emit same code;
+// bases recorded for canonical layout fidelity.
+class QDialog : public QWidget {};
+class NetworkEth : public QDialog { public: static NetworkEth *instNetworkEth; };
+class NetworkWifi : public QDialog { public: static NetworkWifi *instNetworkWifi; };
+class NetworkHot : public QDialog { public: static NetworkHot *instNetworkHot; };
+class NetworkMode : public QDialog { public: static NetworkMode *instNetworkMode; };
+class NetworkStatic : public QDialog { public: static NetworkStatic *instNetworkStatic; };
 class FlashConfig : public QWidget { public: static FlashConfig *instFlashConfig; };
-class PolarConfig : public QWidget { public: static PolarConfig *instPolarConfig; };
-class ShowCameraPicture : public QWidget { public: static ShowCameraPicture *instShowCameraPicture; };
+class PolarConfig : public QDialog { public: static PolarConfig *instPolarConfig; };
+class ShowCameraPicture : public QDialog { public: static ShowCameraPicture *instShowCameraPicture; };
 
-// QWidget-derived in the binary (settings_ui.cpp, ff_batch10_ui_core.cpp),
-// but declared non-polymorphic here: the stub QWidget above carries a
-// vptr, and deriving would shift every member by 4B. closeAllWidget()
-// touches no member, so the bare declaration emits identical code.
+// Settings derives QDialog in the binary (_ZTI8Settings base
+// _ZTI7QDialog; settings_ui.cpp) but is declared non-polymorphic here:
+// the stub QWidget above carries a vptr, and deriving would shift every
+// member by 4B. closeAllWidget() touches no member, so the bare
+// declaration emits identical code.
 class Settings {
 public:
     void closeAllWidget();
