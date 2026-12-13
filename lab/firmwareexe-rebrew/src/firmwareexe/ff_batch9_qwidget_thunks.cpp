@@ -207,9 +207,13 @@ public:
     public:
         virtual ~CommListener();
         virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
-        virtual void dataReceived(const char *data, int len, bool &ok);
+        virtual void dataReceived(const char *data, int len, bool &ok) = 0;
         virtual void deviceEvent(const DeviceEvent &e);
-        virtual void cmd_default(const std::string &cmd, int id, const std::string &arg, std::string &resp);
+        // int return per binary _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
+        // @0x272440 (ffsdk.cpp def); void here mangled same symbol with
+        // conflicting return type across TUs. Vtable slot5 @0x60aad8 =
+        // __cxa_pure_virtual for dataReceived, cf. canonical stubs.
+        virtual int cmd_default(const std::string &cmd, int id, const std::string &arg, std::string &resp);
     };
 };
 }
