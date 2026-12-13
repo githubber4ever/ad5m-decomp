@@ -1087,10 +1087,10 @@ Json::Value Json::Value::get(UInt index, const Value &defaultValue) const
 void Json::Value::setComment(const char *comment, unsigned int length,
                              CommentPlacement placement)
 {
-    if (length > 0 && comment[length - 1] == '\n')
-        --length;
     if (comments_ == 0)
         comments_ = new CommentInfo[numberOfCommentPlacement];
+    if (length > 0 && comment[length - 1] == '\n')
+        --length;
     comments_[placement].setComment(comment, length);
 }
 
