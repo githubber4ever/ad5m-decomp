@@ -1,12 +1,20 @@
 // moc_guiderStart.cpp: GuiderStart meta-object TU (qt_static_metacall +
 // qt_metacall for on_Next_clicked/on_back_clicked/on_drop_clicked).
-// Base spelling QDialog (kept): sibling TUs spell GuiderStart as
-// QWidget (ff_batch7_ui2.cpp, printer_dialogs.cpp) and QDialog here;
-// qt_meta_stringdata_GuiderStart names only GuiderStart itself, so no
-// sibling evidence resolves the QWidget-vs-QDialog chain. The
-// qt_metacall chain below calls QDialog::qt_metacall, which is the
-// load-bearing spelling for this TU's verified codegen; do not
-// "unify" it without rebrew test evidence.
+// Base is QDialog, proven by firmwareExe .symtab/.rodata (not sibling
+// spelling): _ZTI11GuiderStart @0x3e08cc (12B, .rodata) base pointer =
+// _ZTI7QDialog @0x6a17f0 (12B, .bss, R_ARM_COPY from libQtGui);
+// GuiderStart::staticMetaObject @0x3e07f0 (16B) superdata = QDialog
+// staticMetaObject @0x6a14c8; _ZTV11GuiderStart @0x3e08d8 (264B)
+// slots D1/qt_metacast/qt_metacall = 0x26d3a9/0x26d3dd/0x26d409.
+// qt_meta_stringdata_GuiderStart @0x3e0800 (68B) =
+// "GuiderStart\0on_Next_clicked()\0on_back_clicked()\0on_drop_clicked()\0";
+// qt_meta_data_GuiderStart @0x3e0844 (120B): revision 6, methodCount 3,
+// matching the slot indices 0..2 and _id<3/_id-=3 below. Sibling TUs
+// spelling GuiderStart as QWidget (ff_batch7_ui2.cpp,
+// printer_dialogs.cpp) contradict this evidence; do not "unify"
+// them to QWidget or this chain away from QDialog without re-running
+// rebrew test (moc07 qt_metacall currently NEAR_MATCHING via
+// moc_metacall.cpp record 0x26d408).
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
