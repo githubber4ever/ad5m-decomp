@@ -79,8 +79,12 @@ public:
 
 class XMLNode {
 public:
-    // vtable slot 0/1: D0/D1 must precede ToElement (see tinyxml2.cpp, lib_batch7_tinyxml2.cpp)
-    virtual ~XMLNode();
+    // Stock _ZTVN12AlibabaCloud3OSS8tinyxml27XMLNodeE (0x0069e040, 80B,
+    // .data.rel.ro): first virtual is ToElement, no D0/D1 slots; slots
+    // 14-16 are __cxa_pure_virtual for ShallowClone/ShallowEqual/Accept.
+    // A virtual dtor here would shift every slot by 2 (76B derived
+    // vtables with ToElement at slot 4 instead of slot 2).
+    ~XMLNode();
 
     XMLDocument *_document;  // +0x04
     XMLNode *_parent;        // +0x08
@@ -105,6 +109,9 @@ public:
     virtual const XMLDocument *ToDocument() const;
     virtual const XMLDeclaration *ToDeclaration() const;
     virtual const XMLUnknown *ToUnknown() const;
+    virtual XMLNode *ShallowClone(XMLDocument *document) const = 0;
+    virtual bool ShallowEqual(const XMLNode *compare) const = 0;
+    virtual bool Accept(XMLVisitor *visitor) const = 0;
 
     const char *Value() const;
     void SetValue(const char *val, bool staticMem = false);
