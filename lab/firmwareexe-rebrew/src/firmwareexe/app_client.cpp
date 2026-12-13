@@ -373,32 +373,6 @@ std::string AppClient::getSliceTaskId()
     return ret;
 }
 
-// ADDRESS: FIRMWAREEXE 0x001b1f04
-std::string AppClient::getInternalStatus()
-{
-    bool on = getConfigFile()->configFile()->getInternalFilter();
-    std::string ret;
-    if (on) {
-        ret = "open";
-    } else {
-        ret = "close";
-    }
-    return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b1f68
-std::string AppClient::getExternalStatus()
-{
-    bool on = getConfigFile()->configFile()->getExternalFilter();
-    std::string ret;
-    if (on) {
-        ret = "open";
-    } else {
-        ret = "close";
-    }
-    return ret;
-}
-
 // ADDRESS: FIRMWAREEXE 0x001b2a3c
 void AppClient::getDelayVideoInfo(AppDelayVideoInfo &info)
 {
