@@ -151,10 +151,11 @@ struct DownloadParam {
 struct PackageInfo {
     PackageType type;              // +0x00
     int forceUpdate;               // +0x04 ("force_update" JSON)
-    uint32_t field8;               // +0x08 (zeroed with md5 at pkg construction;
-                                   // parserPackageInfo @0x2cdb94 reads JSON
-                                   // "BuildTime" then str [r3,#8] @0x2cdc5e;
-                                   // no evidenced name — do not rename)
+    time_t buildTime;               // +0x08 (parserPackageInfo @0x2cdb94 reads
+                                   // JSON "BuildTime" @0x6177e8, strptime
+                                   // "%Y-%m-%d %H:%M:%S" @0x6177d4, then
+                                   // str [r3,#8] @0x2cdc5e; zeroed with md5
+                                   // at pkg construction)
     std::string ver;               // +0x0c (newVer.substr(1))
     std::string md5;               // +0x10 (getUpdateDownLoadUrl md5 out-param)
     std::string url;               // +0x14 (getUpdateDownLoadUrl result)
@@ -388,7 +389,7 @@ int ffupserver::UpdateServerImpl::checkUpdateForNewServer(PackageUpdateInfo &inf
                 Json::Value list = root["data"]["list"];
                 PackageInfo pkg;
                 pkg.md5 = "";
-                pkg.field8 = 0;
+                pkg.buildTime = 0;
                 pkg.changelistZhCN = "";
                 pkg.changelistEn = "";
                 pkg.type = pkgVer.type;

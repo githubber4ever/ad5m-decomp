@@ -60,7 +60,10 @@ public:
 class AppClient {
 public:
     uint8_t pad[0x3ec];
-    bool m_localFileDone; // +0x3ec
+    bool m_localFileUpdateStatus; // +0x3ec (setLocalFileUpdateStatus
+    // _ZN9AppClient25setLocalFileUpdateStatusEb @0x1b19d4: strb [r0,#0x3ec];
+    // appLocalFileListThread @0x1cd5b0 clears/sets it around
+    // doLocalFileUpdate; flashforge_ui.cpp canonical spelling)
     void doExistOut();
     void doLocalFileUpdate();
 };
@@ -105,6 +108,12 @@ class DownLoadFile {
 public:
     long m_timeout;               // +0
     long m_connectTime;           // +4
+    // pthread_mutex_t kept verbatim: ctor @0x16c21c ads #8/#0x20 ->
+    // pthread_mutex_init; get/setTimeout @0x16bdb4/@0x16bdd0 lock +8,
+    // get/setConnectTime @0x16bded/@0x16be08 lock +0x20 via direct
+    // pthread_mutex_lock calls, so a typed ffsdk::Mutex member would
+    // change codegen (verified: compile error + PLT diff). Same shape
+    // for AppNetworkManager/VideoNetwork below (+4, ctor ads #4).
     pthread_mutex_t m_timeoutMtx; // +8 (24 bytes)
     pthread_mutex_t m_connectMtx; // +32 (24 bytes)
 
@@ -273,9 +282,9 @@ void *existOutThread(void *arg)
 void *appLocalFileListThread(void *arg)
 {
     AppClient *c = static_cast<AppClient *>(arg);
-    c->m_localFileDone = false;
+    c->m_localFileUpdateStatus = false;
     c->doLocalFileUpdate();
-    c->m_localFileDone = true;
+    c->m_localFileUpdateStatus = true;
     return 0;
 }
 

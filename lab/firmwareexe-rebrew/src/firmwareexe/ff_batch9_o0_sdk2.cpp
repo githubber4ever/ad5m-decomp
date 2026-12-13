@@ -214,8 +214,17 @@ int ffsdk::ZipImpl::fileTime(const std::string &filename, tm_zip_s &tmzip)
     return ret;
 }
 
+// Canonical layout per ff_batch9_o0_sdk.cpp makeFileInfo @0x2751bc
+// (type store +0x00, size +0x04, mtime +0x08, name string +0x0c,
+// user string +0x10); sizeof stays 0x14 (5 words), offsets unchanged.
+// FileType enum spelled as int here to avoid pulling the enum
+// redefinition used in ff_batch9_o0_sdk.cpp (TYPE_NONE/FILE/DIR).
 struct FileInfo {
-    uint32_t pad[5];
+    int type;            // +0x00 (FileType: 0 none, 1 file, 2 dir)
+    unsigned int size;   // +0x04
+    long mtime;          // +0x08
+    std::string name;    // +0x0c
+    std::string user;    // +0x10
     ~FileInfo();
 };
 
