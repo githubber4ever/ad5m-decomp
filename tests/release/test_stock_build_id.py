@@ -54,8 +54,9 @@ def _find_cross():
     # runs instead of silently skipping (cf. standby_clock test).
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
-                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
+                                         timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ''
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
@@ -81,9 +82,9 @@ class BuildIdTest(unittest.TestCase):
             source, obj, output = (root / name for name in ('input.s', 'input.o', 'output.elf'))
             source.write_text('.syntax unified\n.arm\n.text\n.global _start\n_start: bx lr\n'
                               '.section .debug_str,"MS",%progbits,1\n.asciz "original-name"\n')
-            subprocess.run([str(CROSS) + 'as', '-o', obj, source], check=True, capture_output=True)
+            subprocess.run([str(CROSS) + 'as', '-o', obj, source], check=True, capture_output=True, timeout=30)
             subprocess.run([str(CROSS) + 'ld', '--build-id=sha1', '-o', output, obj],
-                           check=True, capture_output=True)
+                           check=True, capture_output=True, timeout=30)
             data = output.read_bytes()
             report = MODEL.calculate(data, include_headers=True)
             self.assertTrue(report['matches'])

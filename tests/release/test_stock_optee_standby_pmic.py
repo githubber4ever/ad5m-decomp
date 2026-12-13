@@ -26,8 +26,9 @@ def _find_cross():
     # runs instead of silently skipping (cf. standby_clock test).
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
-                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
+                                         timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ''
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
@@ -50,7 +51,7 @@ class StandbyPmicTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
             subprocess.run([CROSS + 'gcc', '-c', *FLAGS, SOURCE / 'pmic-data.c',
-                            '-o', out / 'pmic-data.o'], check=True)
+                            '-o', out / 'pmic-data.o'], check=True, timeout=30)
             tables = {
                 'ranges_3': (32, [], 'c6dc126a513827965d182fe4294b5289ed24d49b70f702e1ec5bace8be17f999'),
                 'ranges_2': (48, [], '6304738977bfbb502c262566704b0ee38e2e5a78dd7f2d9dadf1b056aa160d66'),
@@ -59,11 +60,11 @@ class StandbyPmicTests(unittest.TestCase):
                 'entries': (768, [(84, 'ranges_1'), (132, 'ranges_2'), (180, 'ranges_3')],
                             'eae2576fdf51a250e6f6a06fce69ca97b7f4ea801d6f06bdb29e20b8272ca2dc'),
             }
-            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'pmic-data.o'], text=True)
+            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'pmic-data.o'], text=True, timeout=30)
             for name, (size, relocations_expected, digest) in tables.items():
                 section = ('.data.' if name == 'device' else '.rodata.') + 'standby_pmic_' + name
                 subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', section,
-                                out / 'pmic-data.o', out / 'table.bin'], check=True)
+                                out / 'pmic-data.o', out / 'table.bin'], check=True, timeout=30)
                 body = bytearray((out / 'table.bin').read_bytes())
                 self.assertEqual(len(body), size)
                 marker = "'.rel" + section + "'"
@@ -101,24 +102,24 @@ int main(void) {
             (out / 'entry.S').write_text('.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', *FLAGS, '-I' + str(SOURCE),
                             '-Wl,-e,_start', out / 'test.c', out / 'entry.S', SOURCE / 'descriptor.S',
-                            out / 'pmic-data.o', '-o', out / 'test'], check=True)
+                            out / 'pmic-data.o', '-o', out / 'test'], check=True, timeout=60)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=10)
 
     def test_original_instructions_and_register_transactions(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
             subprocess.run([CROSS + 'gcc', '-c', *FLAGS, SOURCE / 'pmic.c',
-                            '-o', out / 'pmic.o'], check=True)
+                            '-o', out / 'pmic.o'], check=True, timeout=30)
             expected = {
                 'read': (20, [16], '20185a79231fb8ec0fb0273b271029b5ce47bdb43d3194f3f92f3ca601a8264b'),
                 'write': (20, [16], '8acaaaf2e4e23ce9409aeef9d26ecfb34a460a0905ef31b6be47eab44f9159a4'),
                 'update': (120, [48, 108], '6092aa77152a5323fad497545408e2a3d646ad86892cbcaa5fe668ab8adf3256'),
             }
-            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'pmic.o'], text=True)
+            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'pmic.o'], text=True, timeout=30)
             for name, (size, offsets, digest) in expected.items():
                 section = '.text.standby_pmic_' + name
                 subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', section,
-                                out / 'pmic.o', out / 'body.bin'], check=True)
+                                out / 'pmic.o', out / 'body.bin'], check=True, timeout=30)
                 body = bytearray((out / 'body.bin').read_bytes())
                 self.assertEqual(len(body), size)
                 marker = "'.rel" + section + "'"
@@ -181,7 +182,7 @@ int main(void) {
 ''')
             (out / 'entry.S').write_text('.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', *FLAGS, '-I' + str(SOURCE),
-                            '-Wl,-e,_start', out / 'test.c', out / 'entry.S', out / 'pmic.o', '-o', out / 'test'], check=True)
+                            '-Wl,-e,_start', out / 'test.c', out / 'entry.S', out / 'pmic.o', '-o', out / 'test'], check=True, timeout=60)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=30)
 
 
