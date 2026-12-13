@@ -20,7 +20,11 @@ except ModuleNotFoundError as error:
     if error.name != 'elftools':
         raise
     MODULE = None
-ASSEMBLER = REPO / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-as'
+_ASSEMBLER_CANDIDATES = (
+    REPO / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-as',
+    REPO / 'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-as',
+)
+ASSEMBLER = next((p for p in _ASSEMBLER_CANDIDATES if p.is_file()), _ASSEMBLER_CANDIDATES[0])
 
 
 @unittest.skipUnless(MODULE is not None and ASSEMBLER.is_file(),
