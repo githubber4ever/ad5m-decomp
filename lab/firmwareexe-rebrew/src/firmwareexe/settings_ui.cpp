@@ -69,16 +69,19 @@ class FlashConfig : public QWidget {
 public:
     uint8_t pad[0x18]; // sizeof(FlashConfig) == 32 (0x20)
     FlashConfig(QWidget *parent);
+    static FlashConfig *instFlashConfig; // _ZN11FlashConfig15instFlashConfigE
 };
 
 class PolarConfig : public QWidget {
 public:
     uint8_t pad[0x20]; // sizeof(PolarConfig) == 40 (0x28)
     PolarConfig(QWidget *parent);
+    static PolarConfig *instPolarConfig; // _ZN11PolarConfig15instPolarConfigE
 };
 
-class WaitDialog : public QWidget {
+class WaitMovieDialog : public QWidget {
 public:
+    static WaitMovieDialog *instWaitMovieDialog; // _ZN15WaitMovieDialog19instWaitMovieDialogE
 };
 
 class Config {
@@ -102,12 +105,8 @@ public:
 class MainWindow {
 public:
     void setPrinterStatus(bool busy, bool status);
+    static MainWindow *instMainWindow; // _ZN10MainWindow14instMainWindowE
 };
-
-extern PolarConfig *g_polarConfig;
-extern FlashConfig *g_flashConfig;
-extern WaitDialog *g_waitDialog;
-extern MainWindow *g_mainWindow;
 
 struct Ui_Settings {
     QWidget *tabWidget;    // +0x00
@@ -175,26 +174,26 @@ void Settings::showNetworkNone()
 // ADDRESS: FIRMWAREEXE 0x00076144
 void Settings::on_btnApp_clicked()
 {
-    if (g_polarConfig) {
-        g_polarConfig->close();
-        g_polarConfig = 0;
+    if (PolarConfig::instPolarConfig) {
+        PolarConfig::instPolarConfig->close();
+        PolarConfig::instPolarConfig = 0;
     }
-    if (g_flashConfig) {
-        g_flashConfig->close();
-        g_flashConfig = 0;
+    if (FlashConfig::instFlashConfig) {
+        FlashConfig::instFlashConfig->close();
+        FlashConfig::instFlashConfig = 0;
     }
 }
 
 // ADDRESS: FIRMWAREEXE 0x00076170
 void Settings::showFlashCloud()
 {
-    if (g_polarConfig) {
-        g_polarConfig->close();
-        g_polarConfig = 0;
+    if (PolarConfig::instPolarConfig) {
+        PolarConfig::instPolarConfig->close();
+        PolarConfig::instPolarConfig = 0;
     }
-    if (!g_flashConfig) {
-        g_flashConfig = new FlashConfig(ui->cloudPage);
-        g_flashConfig->show();
+    if (!FlashConfig::instFlashConfig) {
+        FlashConfig::instFlashConfig = new FlashConfig(ui->cloudPage);
+        FlashConfig::instFlashConfig->show();
         update();
     }
 }
@@ -202,13 +201,13 @@ void Settings::showFlashCloud()
 // ADDRESS: FIRMWAREEXE 0x0007634c
 void Settings::showPrinterOsCloud()
 {
-    if (g_flashConfig) {
-        g_flashConfig->close();
-        g_flashConfig = 0;
+    if (FlashConfig::instFlashConfig) {
+        FlashConfig::instFlashConfig->close();
+        FlashConfig::instFlashConfig = 0;
     }
-    if (!g_polarConfig) {
-        g_polarConfig = new PolarConfig(ui->cloudPage);
-        g_polarConfig->show();
+    if (!PolarConfig::instPolarConfig) {
+        PolarConfig::instPolarConfig = new PolarConfig(ui->cloudPage);
+        PolarConfig::instPolarConfig->show();
         update();
     }
 }
@@ -235,9 +234,9 @@ void Settings::goHomeFinished()
 // ADDRESS: FIRMWAREEXE 0x00078f3c
 void Settings::closeWaitDialog()
 {
-    if (g_waitDialog) {
-        g_waitDialog->close();
-        g_waitDialog = 0;
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
     }
 }
 
