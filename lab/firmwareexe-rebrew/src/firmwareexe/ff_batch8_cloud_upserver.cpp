@@ -119,7 +119,7 @@ public:
     void *m_notifyCtx;                       // +0x118
     pthread_mutex_t m_notifyMutex;           // +0x11c
     bool m_connStatus;                       // +0x134
-    uint8_t pad_135[3];
+    uint8_t align_135[3];                    // +0x135..0x137 (align m_connCb)
     void (*m_connCb)(void *);                // +0x138
     void *m_connCtx;                         // +0x13c
     pthread_mutex_t m_connMutex;             // +0x140
@@ -396,8 +396,12 @@ struct DownloadParam {
 
 struct PackageInfo {
     PackageType type;              // +0x00
-    int forceUpdate;               // +0x04
-    uint32_t field8;               // +0x08 (no evidenced name)
+    int forceUpdate;               // +0x04 ("force_update" JSON)
+    // Canonical buildTime per ff_batch8_structs.cpp /
+    // ff_batch10_o0_sdk2.cpp: parserPackageInfo @0x2cdb94 reads JSON
+    // "BuildTime", strptime then str [r3,#8] @0x2cdc5e; zeroed with
+    // md5 at construction. Same 4B slot (ARM32 time_t, glibc 2.19).
+    time_t buildTime;              // +0x08
     std::string ver;               // +0x0c
     std::string md5;               // +0x10
     std::string url;               // +0x14

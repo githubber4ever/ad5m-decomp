@@ -19,9 +19,23 @@ public:
     void *d_ptr; // +0x04 (QObject 8B; cf. _ZTV6Serial in ff_batch10_serial_qtlog.cpp)
 };
 
+struct QWidgetData {
+    uint32_t winid;            // Qt 4.8.6 qwidget.h QWidgetData::winid (WId)
+    uint32_t widget_attributes; // QWidgetData::widget_attributes
+};
+
 class QWidget : public QObject {
 public:
-    uint8_t pad[0x0c]; // +0x08..+0x13: QDialog part ends +0x14 (ui below)
+    // Qt 4.8.6: QWidget : QObject, QPaintDevice. QObject is 8B
+    // (vptr/d_ptr); QPaintDevice adds its vptr (+0x08) and
+    // `ushort painters` (+0x0c); QWidgetData *data is at +0x10
+    // (qwidget.h:815). QDialog adds no data members, so its first
+    // derived member (ui below) sits at +0x14. Spelled flat to keep
+    // the stub vtable/codegen (cf. ff_batch9_qwidget_thunks.cpp).
+    void *paintDevice_vptr; // +0x08 QPaintDevice vptr
+    uint16_t painters;      // +0x0c QPaintDevice::painters (ushort)
+    uint16_t pad_0e;        // +0x0e (align data*)
+    QWidgetData *data;      // +0x10 QWidget::data (qwidget.h:815)
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 

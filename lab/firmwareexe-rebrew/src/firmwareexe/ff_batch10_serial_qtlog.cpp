@@ -41,10 +41,21 @@ public:
 //   +0x54 m_newTermios 60B, programmed by Serial::open below
 //   +0x90 m_buf       char[] buffer (new char[] here, delete[] in ~Serial TU)
 //   +0x94 m_bufSize   init 4096 below
-//   +0x98/+0x9c/+0xa4 zero-init only; no cross-TU name evidence, do not guess
-//   (ff_batch9_dtors_extra.cpp ~Serial touches only m_buf at +0x90)
-//   +0xa0             init 5 below; no cross-TU name evidence, do not guess
+//   +0x98 m_bufPos    consumed offset into m_buf: Serial::recv
+//                     @0xb41f0 ldr/str [r4,#0x98] (advance by consumed
+//                     string length @0xb42fa, reset with m_bufLen on
+//                     wrap @0xb4260); ctor zero @0xb2e14
+//   +0x9c m_bufLen    buffered length: recv ldr [r4,#0x9c]
+//                     @0xb424c/@0xb428c, read(fd,m_buf+m_bufLen,
+//                     m_bufSize-m_bufLen) @0xb4294, store after read
+//                     @0xb42b8; ctor zero @0xb2e18
+//   +0xa0 m_fdSet0    recvLine @0xb3844: add.w sb,r0,#0xa0 then
+//                     ldm sb,{r0,r1}/stm.w @0xb38b4 copies this pair
+//                     as its local fd_set; init 5 in ctor @0xb2e40
+//   +0xa4 m_fdSet1    second word of that pair; ctor zero @0xb2e44
 //   +0xa8 m_shutDown  flashforge_ui.cpp Serial::setShutDown(bool): m_shutDown = flag
+// Names above are role-evidenced (recv/recvLine asm), not guessed
+// original identifiers.
 class Serial : public QObject {
 public:
     // Stock SMO _ZN6Serial16staticMetaObjectE @0x3d7ae8 (16B .rodata
@@ -62,10 +73,10 @@ public:
     struct termios m_newTermios; // +0x54 (60B)
     char *m_buf;                 // +0x90
     int m_bufSize;               // +0x94
-    int m_f98;                   // +0x98
-    int m_f9c;                   // +0x9c
-    int m_fa0;                   // +0xa0
-    int m_fa4;                   // +0xa4
+    int m_bufPos;                // +0x98 (recv consumed offset, see header)
+    int m_bufLen;                // +0x9c (recv buffered length)
+    int m_fdSet0;                // +0xa0 (recvLine fd_set word 0, init 5)
+    int m_fdSet1;                // +0xa4 (recvLine fd_set word 1)
     int m_shutDown;              // +0xa8
 
     Serial(const std::string &dev, const std::string &s2, const std::string &s3);
@@ -88,13 +99,13 @@ Serial::Serial(const std::string &dev, const std::string &s2, const std::string 
 {
     m_buf = 0;
     m_bufSize = 4096;
-    m_f98 = 0;
-    m_f9c = 0;
+    m_bufPos = 0;
+    m_bufLen = 0;
     memset(&m_oldTermios, 0, sizeof(m_oldTermios));
     memset(&m_newTermios, 0, sizeof(m_newTermios));
     m_buf = new char[m_bufSize];
-    m_fa0 = 5;
-    m_fa4 = 0;
+    m_fdSet0 = 5;
+    m_fdSet1 = 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000b3720

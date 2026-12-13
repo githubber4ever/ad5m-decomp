@@ -114,27 +114,48 @@ void PRINTFLOG()
 //  on_chamberInc_clicked and on_coolRightFanInc_clicked there.)
 // ============================================================
 
+// Qt 4.8.6 qwidget.h QWidgetData: winid (WId) at +0x00,
+// widget_attributes at +0x04 (defs below are that fragment).
 struct QWidgetData {
-    uint32_t winid;
-    uint32_t widget_attributes;
+    uint32_t winid;             // +0x00 WId
+    uint32_t widget_attributes; // +0x04
 };
 
+// QWidget head fragment evidenced by changePrinterName
+// @0x1af01c: [this+0x14]->ui, [ui+4]->widget, [widget+0x10]->data,
+// [data+4] & 0x8000. Offsets match Qt 4.8.6: QObject 8B
+// (vptr/d_ptr), QPaintDevice vptr +0x08, painters ushort +0x0c,
+// QWidget::data +0x10 (qwidget.h:815). Flat spelling keeps the
+// TU's stub codegen; flashforge_ui.cpp spells widget QWidgetBase*
+// at Ui+0x14 for its own view.
 class QWidgetStub {
 public:
-    uint8_t pad[0x10];
-    QWidgetData *data; // +0x10
+    void *vptr;          // +0x00 QObject vptr
+    void *d_ptr;         // +0x04 QObject::d_ptr
+    void *paintDev_vptr; // +0x08 QPaintDevice vptr
+    uint16_t painters;   // +0x0c QPaintDevice::painters
+    uint16_t pad_0e;     // +0x0e
+    QWidgetData *data;   // +0x10 QWidget::data
 };
 
 // Canonical Ui member named widget in flashforge_ui.cpp (Ui_QrencodeApp); only +0x04 slot touched by changePrinterName(), layout unchanged.
 struct QrencodeAppUi {
-    void *pad0;
-    QWidgetStub *widget; // +0x04
+    void *pad0;              // +0x00 (unnamed widget ptr in Ui_QrencodeApp view)
+    QWidgetStub *widget;     // +0x04 (flashforge_ui.cpp Ui_QrencodeApp::widget)
 };
 
 class QrencodeApp {
 public:
-    uint8_t pad[0x14];
-    QrencodeAppUi *ui; // +0x14
+    // QrencodeApp : QWidget (_ZTI11QrencodeApp -> _ZTI7QWidget):
+    // QWidget head ends +0x14 (data at +0x10), first derived
+    // member ui at +0x14 (asm 0x1af01c: ldr [r0,#0x14]).
+    void *vptr;          // +0x00 QObject vptr
+    void *d_ptr;         // +0x04 QObject::d_ptr
+    void *paintDev_vptr; // +0x08 QPaintDevice vptr
+    uint16_t painters;   // +0x0c QPaintDevice::painters
+    uint16_t pad_0e;     // +0x0e
+    QWidgetData *data;   // +0x10 QWidget::data
+    QrencodeAppUi *ui;   // +0x14
 
     void createQrencode();
     void changePrinterName();
