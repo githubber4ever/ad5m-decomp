@@ -115,7 +115,7 @@ public:
 std::string Utils::leftTrim(const std::string &str)
 {
     size_t start = 0;
-    while (start < str.size() && isspace(str[start])) {
+    while (start < str.size() && isspace(static_cast<unsigned char>(str[start]))) {
         start++;
     }
     return str.substr(start);
@@ -125,7 +125,7 @@ std::string Utils::leftTrim(const std::string &str)
 std::string Utils::rightTrim(const std::string &str)
 {
     size_t end = str.size();
-    while (end > 0 && isspace(str[end - 1])) {
+    while (end > 0 && isspace(static_cast<unsigned char>(str[end - 1]))) {
         end--;
     }
     return str.substr(0, end);
@@ -136,13 +136,13 @@ std::string Utils::trim(const std::string &str)
 {
     size_t start = 0;
     size_t end = str.size();
-    while (start < str.size() && isspace(str[start])) {
+    while (start < end && isspace(static_cast<unsigned char>(str[start]))) {
         start++;
     }
-    while (end > 0 && isspace(str[end - 1])) {
+    while (end > start && isspace(static_cast<unsigned char>(str[end - 1]))) {
         end--;
     }
-    return str.substr(start, end);
+    return str.substr(start, end - start);
 }
 
 } // namespace ffsdk
