@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <deque>
+#include <ostream>
 #include <string>
 
 // TU layout: two original jsoncpp.cpp TUs consolidated here, both
@@ -203,9 +204,13 @@ private:
 
 class CharReader {
 public:
-    virtual ~CharReader();
-    // firmwareExe _ZTVN4Json10CharReaderE slot 4 is __cxa_pure_virtual
-    // (abstract); OurCharReader::parse overrides it at the same slot.
+    // firmwareExe _ZTVN4Json10CharReaderE (20B): words[2..4] =
+    // 0,0,__cxa_pure_virtual -- pure virtual destructor (D1/D0
+    // slots) plus pure parse at word 4. Non-pure ~CharReader()
+    // here filled D1/D0 with this TU's empty dtor, wrong slot
+    // contents; out-of-line definition below still emits D0.
+    virtual ~CharReader() = 0;
+    // OurCharReader::parse overrides parse at the same slot.
     virtual bool parse(const char *, const char *, Value *, std::string *) = 0;
 };
 
@@ -217,25 +222,35 @@ public:
 
 class Writer {
 public:
-    virtual ~Writer();
-    // firmwareExe _ZTVN4Json6WriterE slot 4 is __cxa_pure_virtual
-    // (abstract); FastWriter/StyledWriter::write override it there.
+    // firmwareExe _ZTVN4Json6WriterE (20B): 0,0,__cxa_pure_virtual
+    // -- pure virtual destructor plus pure write at word 4;
+    // StyledWriter::write overrides it there.
+    virtual ~Writer() = 0;
     virtual std::string write(const Value &) = 0;
 };
 
 class StyledWriter : public Writer {
 public:
     virtual ~StyledWriter();
+    std::string write(const Value &);
 };
 
 class StreamWriter {
 public:
-    virtual ~StreamWriter();
+    // firmwareExe _ZTVN4Json12StreamWriterE (20B @0x616920):
+    // 0,0,__cxa_pure_virtual -- pure virtual destructor plus
+    // pure write(Value,ostream*) at word 4 (BuiltStyledStreamWriter
+    // ZTV word 4 == _ZN4Json23BuiltStyledStreamWriter5writeERKNS_5ValueEPSo).
+    // Omitting write here made this class concrete with a 16B
+    // vtable and dropped the override slot from derived classes.
+    virtual ~StreamWriter() = 0;
+    virtual void write(const Value &value, std::ostream *out) = 0;
 };
 
 class BuiltStyledStreamWriter : public StreamWriter {
 public:
     virtual ~BuiltStyledStreamWriter();
+    void write(const Value &value, std::ostream *out);
 };
 
 // ---- Json member definitions in stock VA order (jsoncpp.cpp TU, -O0 -std=gnu++11 -fno-exceptions;
@@ -488,9 +503,10 @@ public:
 
 class Writer {
 public:
-    virtual ~Writer();
-    // firmwareExe _ZTVN12AlibabaCloud3OSS4Json6WriterE slot 4 is
-    // __cxa_pure_virtual (abstract); FastWriter/StyledWriter override it.
+    // firmwareExe _ZTVN12AlibabaCloud3OSS4Json6WriterE (20B):
+    // 0,0,__cxa_pure_virtual -- pure virtual destructor plus pure
+    // write at word 4; FastWriter/StyledWriter override it.
+    virtual ~Writer() = 0;
     virtual std::string write(const Value &) = 0;
 };
 
@@ -525,19 +541,26 @@ public:
 
 class StreamWriter {
 public:
-    virtual ~StreamWriter();
+    // firmwareExe _ZTVN12AlibabaCloud3OSS4Json12StreamWriterE (20B
+    // @0x69de98): 0,0,__cxa_pure_virtual -- pure virtual destructor
+    // plus pure write(Value,ostream*) at word 4 (BuiltStyled ZTV
+    // word 4 == ...5writeERKNS1_5ValueEPSo).
+    virtual ~StreamWriter() = 0;
+    virtual void write(const Value &value, std::ostream *out) = 0;
 };
 
 class BuiltStyledStreamWriter : public StreamWriter {
 public:
     virtual ~BuiltStyledStreamWriter();
+    void write(const Value &value, std::ostream *out);
 };
 
 class CharReader {
 public:
-    virtual ~CharReader();
-    // firmwareExe _ZTVN12AlibabaCloud3OSS4Json10CharReaderE slot 4 is
-    // __cxa_pure_virtual (abstract); OurCharReader::parse overrides it.
+    // firmwareExe _ZTVN12AlibabaCloud3OSS4Json10CharReaderE (20B):
+    // 0,0,__cxa_pure_virtual -- pure virtual destructor plus pure
+    // parse at word 4; OurCharReader::parse overrides it.
+    virtual ~CharReader() = 0;
     virtual bool parse(const char *, const char *, Value *, std::string *) = 0;
 };
 
