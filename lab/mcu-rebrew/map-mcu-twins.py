@@ -1047,7 +1047,10 @@ def scan_stock_archives(stock_dir: Path) -> list[dict[str, Any]]:
                 if re.fullmatch(r"(?:Mainboard|Eboard)-[0-9]+\.(?:bin|hex)", cb, re.IGNORECASE):
                     fh = ct.extractfile(cm)
                     if fh is not None:
-                        record_blob(ota_name, ctrl_name, cb, fh.read())
+                        try:
+                            record_blob(ota_name, ctrl_name, cb, fh.read())
+                        except (ValueError, UnicodeDecodeError):
+                            continue
 
     def scan_ota_tar(tf: tarfile.TarFile, ota_name: str) -> None:
         for m in tf.getmembers():
@@ -1292,7 +1295,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n--- 5. Stock OTA Archive Inventory ({args.stock_dir}) ---")
         revs = scan_stock_archives(args.stock_dir)
         for rev in revs:
-            img = FirmwareImage(rev["filename"], rev["base_va"], rev["decoded_bytes"])
+            try:
+                img = FirmwareImage(rev["filename"], rev["base_va"], rev["decoded_bytes"])
+            except ValueError as exc:
+                print(f"  {rev['filename']:24s} skipped: {exc}")
+                continue
             funcs = img.discover_functions()
             txt_bytes = img.code_end - img.code_start
             # Compare against Mainboard-20230831 and Eboard-20231012
