@@ -27,25 +27,18 @@ namespace OSS {
 // Canonical OssResult/OssObjectResult member offsets (same in
 // oss_sdk.cpp / lib_batch7_oss_sdk.cpp / lib_batch9_oss_ctors_
 // def_pic.cpp / lib_batch9_oss_dtors_pic.cpp; offsets asm-verified
-// via rebrew binary asm show; sizeof differs by std::string vs _M
-// stand-in choice, see m_requestId note below):
+// via rebrew binary asm show):
 //   OssResult: vptr+0x00, m_parseDone bool+0x04
 //     (ParseDone ldrb [r3,#4] @0x315e3a; ctor strb 0,[this,#4]
-//      @0x320afa), pad[3]+0x05, m_requestId std::string-like+0x08
+//      @0x320afa), pad[3]+0x05, m_requestId std::string+0x08
 //     (RequestId adds r3,#8 @0x325416; ctor calls string ctor on
-//      this+8 @0x320afe). Declared here as real std::string (16B on
-//      ARM32 libstdc++ GCC 4.9.4, probe-verified): m_requestId is
-//      therefore at +0x08 as in stock, but OssResult sizeof is 0x18
-//      (4+1+3+16), NOT 0x0c -- siblings using the 4B
-//      _M stand-in (def_pic/dtors_pic) get 0x0c. The mismatch is
-//      codegen-inert here: delegating ctors below only call the
-//      default ctor + operator=(string) at offset 0 and never touch
-//      base fields (verified RELOC by rebrew test), but do not rely
-//      on this TU's OssResult/OssObjectResult sizeof for allocation
-//      or base-subobject offsets (m_versionId would land at +0x18,
-//      not stock +0x0c); use the _M-stand-in siblings for layout.
+//      this+8 @0x320afe). Real std::string is 4B on ARM32 GCC 4.9.4
+//      pre-C++11 ABI (cross-probe verified: sizeof==4, sizeof(A)
+//      with vptr+bool+pad[3]+string==0x0c), so OssResult sizeof is
+//      0x0c here too, not 0x18 -- matching the _M-stand-in siblings
+//      and stock layout directly (no allocation/offset caveat).
 //   OssObjectResult: OssResult + m_versionId at stock +0x0c
-//     (VersionId adds r3,#0xc @0x32542e; here +0x18, see above).
+//     (VersionId adds r3,#0xc @0x32542e; here also +0x0c).
 class OssResult {
 public:
     OssResult();

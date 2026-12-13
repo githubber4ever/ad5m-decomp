@@ -160,11 +160,18 @@ public:
 
     // Stock: _ZN8Keyboard16staticMetaObjectE @0x3d9770, 16B OBJECT
     // sec15 (.rodata) = {super _ZN7QDialog16staticMetaObjectE
-    // @0x6a14c8, stringdata _ZL27qt_meta_stringdata_Keyboard
-    // @0x3d9780 964B, data _ZL21qt_meta_data_Keyboard @0x3d9b44
-    // 840B, extraData @0x3d9fb0}; data header: 39 methods, 2
-    // signals (index 0 sendData(QString) flags 5, index 1
-    // backDialog() flags 5) -- activate() indices 0/1 below match.
+    // @0x6a14c8 (sec26 .bss, 16B), stringdata
+    // _ZL27qt_meta_stringdata_Keyboard @0x3d9780 964B, data
+    // _ZL21qt_meta_data_Keyboard @0x3d9b44 840B, extraData
+    // _ZN8Keyboard25staticMetaObjectExtraDataE @0x3d9fb0 8B
+    // {0, qt_static_metacall @0x26a29c}}; data header (14 words):
+    // revision 6, classname 0, 39 methods at word 14, 2 signals
+    // (index 0 sendData(QString) flags 5, index 1 backDialog()
+    // flags 5) -- activate() indices 0/1 below match. _ZTV8Keyboard
+    // @0x3d9ea8 264B sec15: slot0 metaObject @0x26a288, slot1
+    // qt_metacast @0x26a450, slot2 qt_metacall @0x26a47c, slot3 D1
+    // @0xe5858, slot4 D0 @0xe5a4c (thumb-tagged), matching the
+    // QObject/QDialog virtual order declared above.
     static const QMetaObject staticMetaObject;
 
     void displayMode(Table_Diaplay_Mode mode);
