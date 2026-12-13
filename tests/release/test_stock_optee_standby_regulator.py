@@ -53,7 +53,9 @@ class StandbyRegulatorTests(unittest.TestCase):
                 'get_enabled': [(92, 'standby_twi_transfer')],
             }
             for name, wanted in expected_calls.items():
-                entries = relocations.split("'.rel.text.standby_regulator_" + name + "'", 1)[1].split('Relocation section', 1)[0]
+                marker = "'.rel.text.standby_regulator_" + name + "'"
+                self.assertIn(marker, relocations, f'missing relocation section for {name}')
+                entries = relocations.split(marker, 1)[1].split('Relocation section', 1)[0]
                 found = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\w+)\s+\S+\s+(\S+)', entries, re.M)
                 self.assertEqual([(int(a, 16), kind, target) for a, kind, target in found],
                                  [(offset, 'R_ARM_JUMP24' if name == 'set_enabled' else 'R_ARM_CALL', target)

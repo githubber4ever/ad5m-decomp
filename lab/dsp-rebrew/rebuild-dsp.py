@@ -61,18 +61,34 @@ def pack_partition(
 
 def parse_elf32_sections(data: bytes) -> list[dict[str, object]]:
     """Parse ELF32 little-endian section headers without external dependencies."""
-    if data[:4] != b"\x7fELF" or data[4] != 1 or data[5] != 1:
+    if len(data) < 52 or data[:4] != b"\x7fELF" or data[4] != 1 or data[5] != 1:
         raise ValueError("expected little-endian ELF32")
-    e_shoff = struct.unpack_from("<I", data, 32)[0]
-    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 46)
-    shstr_off, shstr_size = struct.unpack_from("<II", data, e_shoff + e_shstrndx * e_shentsize + 16)
+    try:
+        e_shoff = struct.unpack_from("<I", data, 32)[0]
+        e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 46)
+        if e_shoff == 0 or e_shnum == 0 or e_shstrndx >= e_shnum or e_shentsize < 40:
+            raise ValueError("ELF section header table is missing or malformed")
+        if e_shoff + e_shnum * e_shentsize > len(data):
+            raise ValueError("ELF section header table extends past end of file")
+        shstr_off, shstr_size = struct.unpack_from(
+            "<II", data, e_shoff + e_shstrndx * e_shentsize + 16
+        )
+        if shstr_off + shstr_size > len(data):
+            raise ValueError("ELF section name string table extends past end of file")
+    except struct.error as exc:
+        raise ValueError(f"truncated ELF32 header: {exc}") from exc
     shstr = data[shstr_off : shstr_off + shstr_size]
     sections: list[dict[str, object]] = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
-        sh_name, sh_type, sh_flags, sh_addr, sh_offset, sh_size = struct.unpack_from(
-            "<IIIIII", data, off
-        )
+        try:
+            sh_name, sh_type, sh_flags, sh_addr, sh_offset, sh_size = struct.unpack_from(
+                "<IIIIII", data, off
+            )
+        except struct.error as exc:
+            raise ValueError(f"truncated ELF section header {i}: {exc}") from exc
+        if sh_name >= len(shstr):
+            raise ValueError(f"ELF section {i} name offset {sh_name} past string table")
         end = shstr.index(b"\x00", sh_name)
         name = shstr[sh_name:end].decode("ascii", errors="replace")
         sec_bytes = b"" if sh_type in (0, 8) else data[sh_offset : sh_offset + sh_size]

@@ -34,6 +34,12 @@ def main():
         with args.output.open('xb') as output:
             output.write(result)
     except (OSError, ValueError) as error:
+        # Never leave a partial output behind a failed patch.
+        try:
+            if args.output.exists():
+                args.output.unlink()
+        except OSError:
+            pass
         parser.exit(1, f'{error}\n')
     print(json.dumps({'operation': 'explicit GNU build-ID metadata patch',
                       'input_sha256': hashlib.sha256(original).hexdigest(),

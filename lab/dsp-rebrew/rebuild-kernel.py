@@ -13,6 +13,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
+from elftools.common.exceptions import ELFError
 from rebrew.compiler.toolchain import cached_image_digest, run_toolchain
 from rebrew.compiler.toolchain_spec import ToolchainSpec
 
@@ -25,7 +26,10 @@ def digest(path):
 
 def image(path):
     with path.open("rb") as stream:
-        elf = ELFFile(stream)
+        try:
+            elf = ELFFile(stream)
+        except ELFError as exc:
+            raise ValueError(f"malformed ELF {path}: {exc}") from exc
         sections = [
             (s.name, s["sh_addr"], s["sh_size"], s["sh_type"], s.data())
             for s in elf.iter_sections()
@@ -89,7 +93,10 @@ def verify(layout, output, reference):
                     f"linked function placement/length differs: {func['name']}"
                 )
         with (output / f"input{i}.o").open("rb") as stream:
-            elf = ELFFile(stream)
+            try:
+                elf = ELFFile(stream)
+            except ELFError as exc:
+                raise ValueError(f"malformed ELF input{i}.o: {exc}") from exc
             table = elf.get_section_by_name(".symtab")
             placements = {
                 s["name"]: int(s["address"], 16)
