@@ -46,6 +46,25 @@ public:
     void close();
 };
 
+// Stock base is QMainWindow (not QWidget/QObject): _ZTI10MainWindow
+// @0x3d47fc -> _ZTI11QMainWindow, staticMetaObject super =
+// _ZN11QMainWindow16staticMetaObjectE @0x6a1260 (moc_meta_object.cpp/
+// moc_metacall.cpp chain QMainWindow:QWidget). Empty stub keeps size
+// == QWidget size (0x14 base subobject), so replacing MainWindow's
+// pad0[0x14] with this base leaves every member offset unchanged;
+// no virtuals added (stub QWidget is non-polymorphic), no vptr emitted.
+class QMainWindow : public QWidget {
+public:
+    QMainWindow(QWidget *parent = 0);
+};
+
+// SerialObject/AppClient/RTMPControl below spell : public QObject
+// (real QtCore header included above): stock _ZTI12SerialObject/
+// _ZTI9AppClient/_ZTI11RTMPControl -> _ZTI7QObject, each _ZTV* 56B
+// (QObject-only vtable). Only non-virtual methods are called through
+// these pointers in this TU (no delete/virtual call/RTTI) and the
+// stubs declare no data members, so the base is codegen-neutral.
+
 namespace ffsdk {
 class Mutex {
 public:
@@ -161,7 +180,7 @@ inline FanRunInfo *Singleton<FanRunInfo>::instance()
 
 } // namespace ffsdk
 
-class SerialObject {
+class SerialObject : public QObject {
 public:
     void closeRealPthread();
     int getNozzleRightRealTemp();
@@ -174,7 +193,7 @@ public:
     void homeManager(bool x, bool y, bool z);
 };
 
-class AppClient {
+class AppClient : public QObject {
 public:
     void uploadOssFileList();
     void appFastUpdateStatus();
@@ -189,7 +208,7 @@ public:
     void connectLost();
 };
 
-class RTMPControl {
+class RTMPControl : public QObject {
 public:
     bool sendVideoByRtmp(unsigned char *data, int flag, int len);
 };
@@ -280,10 +299,9 @@ struct Ui_MainWindow {
 // QrencodeApp::instQrencodeApp / CloudDownLoadProgress::instCloudDownLoadProgress
 // (ff_batch11_mainwindow.cpp). Home/Print/Filament likewise class statics below.
 
-class MainWindow {
+class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow @0x3d47fc
 public:
     static MainWindow *instMainWindow;
-    uint8_t pad0[0x14];
     SerialObject *m_serial;           // +0x14
     QString m_videoFile;              // +0x18 (ff_batch11_mainwindow.cpp MainWindow)
     uint8_t pad0b[0x0c];

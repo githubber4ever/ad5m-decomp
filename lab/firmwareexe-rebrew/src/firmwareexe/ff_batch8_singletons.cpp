@@ -195,7 +195,17 @@ public:
 
 extern GetConfigFile *getConfigFile();
 
-class MainWindow {
+// Stock base is QMainWindow: _ZTI10MainWindow @0x3d47fc ->
+// _ZTI11QMainWindow, staticMetaObject super =
+// _ZN11QMainWindow16staticMetaObjectE @0x6a1260 (moc_meta_object.cpp/
+// moc_metacall.cpp, main_window.cpp). Empty stub adds no members/
+// virtuals; this TU only calls non-virtual openCamera/
+// slot_cameraNotifyEvent on this (no member access/virtual call/
+// RTTI), so the base is codegen-neutral here.
+class QMainWindow {
+};
+
+class MainWindow : public QMainWindow {
 public:
     void openCamera();
     void slot_cameraNotifyEvent(dev_action_t act);
