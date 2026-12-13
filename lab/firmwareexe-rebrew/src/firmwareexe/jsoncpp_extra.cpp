@@ -185,10 +185,12 @@ private:
 };
 
 // jsoncpp.cpp (JSON_USE_EXCEPTION=0): JSON_FAIL_MESSAGE streams
-// msg into an ostringstream, then assert(false && oss.str().c_str())
-// + abort(); the && false short-circuit elides oss.str() even at
-// -O0, leaving ctor + operator<< + __assert_fail. Line numbers
-// 2713/2717 are the stock JSON_FAIL_MESSAGE call sites.
+// msg into an ostringstream, then assert(false && oss.str().c_str());
+// the && false short-circuit elides oss.str() even at -O0, and
+// __assert_fail is noreturn, so the stock body ends there (no
+// abort(), no ostringstream destructor) leaving ctor + operator<<
+// + __assert_fail. Line numbers 2713/2717 are the stock
+// JSON_FAIL_MESSAGE call sites.
 void throwRuntimeError(const std::string &msg);
 void throwLogicError(const std::string &msg);
 
@@ -200,7 +202,6 @@ void throwRuntimeError(const std::string &msg)
     oss << msg;
 #line 2713 "/opt/AD4/tools/aliyun-oss-cpp-sdk-master/sdk/src/external/jsoncpp.cpp"
     assert(false && oss.str().c_str());
-    abort();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a124
@@ -211,7 +212,6 @@ void throwLogicError(const std::string &msg)
     oss << msg;
 #line 2717 "/opt/AD4/tools/aliyun-oss-cpp-sdk-master/sdk/src/external/jsoncpp.cpp"
     assert(false && oss.str().c_str());
-    abort();
 }
 
 // --- CommentInfo ---
