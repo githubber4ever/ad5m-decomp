@@ -1,8 +1,9 @@
 // TU layout (consolidated): -O2 net/clients remainder cluster, bodies in
-// firmwareExe VA order grouped by owning class (ClientAPI 0x00150994,
-// PolarClient/DownLoadFile 0x0016af54, AppClient threads +
+// strict firmwareExe VA order grouped by owning class (ClientAPI
+// 0x00150994, PolarClient/DownLoadFile 0x0016af54, AppClient threads +
 // AppNetworkManager/HttpCmdManager/GlobalDomainManager
-// 0x001b9920..0x001e4f68, VideoNetwork/OrcaMulticast/RTMPControl/
+// 0x001b9920..0x001e4f68, VideoNetwork/OrcaMulticast/RTMPControl
+// (get/setIsConnect 0x00226594/0x002265b0 before X264Encode 0x002265d0)/
 // NimManager callbacks 0x0020f914..0x00255360). Per-class companions
 // (moc trio, destructors, slots) are bound in moc_metacast.cpp /
 // ff_batch7_dtors.cpp / ff_batch7_moc.cpp and class TUs elsewhere - not
@@ -423,6 +424,25 @@ void OrcaMulticast::setStatus(OrcaMulticast::ConnectStatus s)
     m_status = s;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00226594
+// SYMBOL: _ZN11RTMPControl12getIsConnectEv
+bool RTMPControl::getIsConnect()
+{
+    m_mutex.lock();
+    bool v = m_isConnect;
+    m_mutex.unlock();
+    return v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002265b0
+// SYMBOL: _ZN11RTMPControl12setIsConnectEb
+void RTMPControl::setIsConnect(bool v)
+{
+    m_mutex.lock();
+    m_isConnect = v;
+    m_mutex.unlock();
+}
+
 // ADDRESS: FIRMWAREEXE 0x002265d0
 // SYMBOL: _ZN11RTMPControl10X264EncodeEPhPi
 int RTMPControl::X264Encode(unsigned char *img, int *result)
@@ -458,25 +478,6 @@ int RTMPControl::X264Encode(unsigned char *img, int *result)
         return 1;
     rtmpX264EncodeFailLog("x264_encoder_encode failed");
     return 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00226594
-// SYMBOL: _ZN11RTMPControl12getIsConnectEv
-bool RTMPControl::getIsConnect()
-{
-    m_mutex.lock();
-    bool v = m_isConnect;
-    m_mutex.unlock();
-    return v;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002265b0
-// SYMBOL: _ZN11RTMPControl12setIsConnectEb
-void RTMPControl::setIsConnect(bool v)
-{
-    m_mutex.lock();
-    m_isConnect = v;
-    m_mutex.unlock();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002551b0

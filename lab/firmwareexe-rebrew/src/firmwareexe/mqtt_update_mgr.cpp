@@ -122,10 +122,14 @@ public:
     void sigMqttConnectLost();
 };
 
-// Class-owned TU clusters: MqttManager (0x0003d660..0x002689e0) then
-// UpdateManager (0x00152d04..0x0026c314); bodies VA-sorted within each
-// class. The 0x0026xxxx moc_* clusters follow each class's ordinary
-// methods, matching moc_meta_object/moc_metacall layout at -O2.
+// Class-owned TU clusters (consolidated): MqttManager
+// (0x0003d660..0x002689e0, 15 fns) then UpdateManager
+// (0x00152d04..0x0026c314, 18 fns); bodies VA-sorted within each class.
+// The 0x0026xxxx moc_* clusters follow each class's ordinary methods,
+// matching moc_meta_object/moc_metacall layout at -O2. Both classes
+// share identical -O2 cflags (toml, no per-row overrides) and the
+// shared QObject/QMetaObject stubs above, so they stay co-located in
+// this TU; do not merge with -O0 ffupserver TUs (ff_batch10_o0_sdk2.cpp).
 // ADDRESS: FIRMWAREEXE 0x0003d660
 bool MqttManager::getMqttCntStatus()
 {
