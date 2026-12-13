@@ -15,7 +15,7 @@ flowchart TB
     classDef todo fill:#7f1d1d,stroke:#ef4444,color:#ffffff
 
     subgraph L4["Layer 4: External N32G455 MCUs (Stock Klipper v0.11, UART ttyS5 / ttyS1)"]
-        mcu_stock["Stock Klipper v0.11 Mainboard (4.47% — 73 funcs, 1,734 B) / Eboard (0%)"]:::wip
+        mcu_stock["Stock Klipper v0.11 Mainboard (19.15% flash / 23.86% .text — 152 funcs, 7,432 B) / Eboard (0%)"]:::wip
         mcu_iap["Eboard 64-KiB IAP (0x08000000) — 0% (No Dump)"]:::todo
     end
 
@@ -109,6 +109,6 @@ flowchart TB
 |---|---|---|:---:|---|
 | FlashForge `firmwareExe` UI binary | 9.95 MB, unstripped `.symtab`, 23,553 non-zero funcs | **Linaro GCC 4.9.4 (`4.9-2017.01`)** + GNU AS 2.24.0 + `eglibc 2.19` + `GLIBCXX_3.4.20` (`-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mthumb -O2 -std=gnu++11`) + **Qt 4.8.6 `qmake`** | 🔄 | **1,403 / 1,403 matched (371 EXACT + 1,032 RELOC, 43,114 B, 47 TUs)**: **1,022/5,209 (19.62%)** first-party `FUNCTION` + **381/11,101 (3.43%)** `LIBRARY` ([`lab/firmwareexe-rebrew/`](../../lab/firmwareexe-rebrew/README.md), [`DEPENDENCIES.md`](../../lab/firmwareexe-rebrew/DEPENDENCIES.md)) |
 | Stock-ABI open-source rootfs stack (`ad5m-tools`, `ad5m-klipper` v0.11, `BR2_EXTERNAL`, overlay, `select-stock-model.py`, `build-stock-rootfs.sh`, `build-stock-bootchain.sh`, splashes) | `p6` rootfs | Buildroot `2026.08.2` + Linaro GCC 5.3.1 (`arm-linux-gnueabi`, soft-float) | ✅ | **Full `rootfs.tar` + `rootfs.ext4` built & ABI-verified (`0x5000202`, `/lib/ld-linux.so.3`, `e2fsck -fn` PASS)** + **35/35 pytest** |
-| Factory N32G455 MCU apps — **Stock Klipper v0.11** (`Mainboard-20230831.bin`, `Eboard-*.hex`) | N32G455 (`38,812 B` / `33,608 B`) | `gcc-arm-none-eabi` 9.2.1 (`9-2019-q4-major`, `-O2`, Thumb-2) + Binutils 2.34 (`newlib-nano`, `-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp`, no `-flto`) + Nationstech N32G45x StdPeriph SDK | 🔄 | **73 / 73 matched (43 EXACT + 30 RELOC, 1,734/38,812 B = 4.47%, 18 TUs)**: **46** Klipper/FF `FUNCTION` + **27** N32G45x SDK `LIBRARY` ([`lab/mcu-rebrew/`](../../lab/mcu-rebrew/README.md), [`DEPENDENCIES.md`](../../lab/mcu-rebrew/DEPENDENCIES.md)); Eboard ELF-wrapped & ready *(ReForge's source-built Klipper 13 is a separate replacement upgrade, not stock)* |
+| Factory N32G455 MCU apps — **Stock Klipper v0.11** (`Mainboard-20230831.bin`, `Eboard-*.hex`) | N32G455 (`38,812 B` / `33,608 B`) | `gcc-arm-none-eabi` 9.2.1 (`9-2019-q4-major`, `-O2`, Thumb-2) + Binutils 2.34 (`newlib-nano`, `-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp`, no `-flto`) + Nationstech N32G45x StdPeriph SDK | 🔄 | **152 / 152 matched (63 EXACT + 89 RELOC, 7,432/38,812 B = 19.15% flash / 23.86% `.text`, 38 TUs)**: **117** Klipper/FF `FUNCTION` (6,588 B) + **35** N32G45x SDK/newlib `LIBRARY` (844 B) ([`lab/mcu-rebrew/`](../../lab/mcu-rebrew/README.md), [`DEPENDENCIES.md`](../../lab/mcu-rebrew/DEPENDENCIES.md)); Eboard ELF-wrapped & ready *(ReForge's source-built Klipper 13 is a separate replacement upgrade, not stock)* |
 | Factory Eboard 64-KiB IAP bootloader (`0x08000000..0x0800ffff`) | N32G455 | Unknown (ARM Cortex-M4) | ❌ | Absent from all OTAs; requires physical SWD/JTAG dump |
 | Physical flashing & on-hardware boot verification (G12) | Device | Hardware eMMC / FEL | ❌ | Not yet tested on physical hardware |

@@ -1,5 +1,16 @@
 #include "n32g45x_regs.h"
 
+typedef struct {
+    volatile uint32_t RESERVED[8];
+    volatile uint32_t DBKP;
+} PWR_BB_Module;
+
+// ADDRESS: MCU 0x08007614
+/* Nationstech N32G45x StdPeriph SDK (12 B, LIBRARY) */
+void PWR_BackupAccessEnable(FunctionalState Cmd) {
+    ((PWR_BB_Module *)0x420E0000UL)->DBKP = (uint32_t)Cmd;
+}
+
 void FLASH_Unlock(void) {
     FLASH->KEY = 0x45670123UL;
     FLASH->KEY = 0xCDEF89ABUL;
