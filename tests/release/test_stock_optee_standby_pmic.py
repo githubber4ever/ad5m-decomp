@@ -1,5 +1,6 @@
 """Check compiled PMIC helpers and their register/error semantics on ARM."""
 import hashlib
+import os
 from pathlib import Path
 import re
 import shutil
@@ -9,7 +10,29 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'vendor/optee/standby-src'
-CROSS = str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+
+
+def _find_cross():
+    candidates = [os.environ.get('CROSS_COMPILE', ''),
+                  str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')]
+    # In a git worktree vendor/toolchains lives untracked in the primary
+    # checkout; resolve its parent via the shared git dir so this gate
+    # runs instead of silently skipping (cf. standby_clock test).
+    try:
+        common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
+                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        common = ''
+    if common:
+        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
+        candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+    for prefix in candidates:
+        if prefix and Path(prefix + 'gcc').is_file():
+            return prefix
+    return candidates[0] or candidates[1]
+
+
+CROSS = _find_cross()
 FLAGS = ['-O2', '-marm', '-march=armv7-a', '-mtune=cortex-a9', '-ffreestanding',
          '-fno-builtin', '-fno-unwind-tables', '-ffunction-sections']
 

@@ -1,6 +1,7 @@
 """Check the checksum model against the actual historical linker."""
 import importlib.util
 from io import BytesIO
+import os
 from pathlib import Path
 import subprocess
 import struct
@@ -16,7 +17,35 @@ except ModuleNotFoundError as error:
     if error.name != 'elftools':
         raise
     MODEL = None
-CROSS = ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
+else:
+    # Model imports cleanly without pyelftools (ELFFile=None sentinel) and
+    # only raises when calculate() runs; gate on the sentinel so a missing
+    # elftools skips instead of failing mid-test.
+    if getattr(MODEL, 'ELFFile', None) is None:
+        MODEL = None
+
+
+def _find_cross():
+    candidates = [os.environ.get('CROSS_COMPILE', ''),
+                  str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')]
+    # In a git worktree vendor/toolchains lives untracked in the primary
+    # checkout; resolve its parent via the shared git dir so this gate
+    # runs instead of silently skipping (cf. standby_clock test).
+    try:
+        common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
+                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        common = ''
+    if common:
+        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
+        candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+    for prefix in candidates:
+        if prefix and Path(prefix + 'as').is_file():
+            return Path(prefix)
+    return Path(candidates[0] or candidates[1])
+
+
+CROSS = _find_cross()
 
 
 def _has_toolchain():
