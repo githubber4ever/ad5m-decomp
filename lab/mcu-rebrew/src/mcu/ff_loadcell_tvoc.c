@@ -188,7 +188,7 @@ _Bool ff_swtimer_check(struct ff_swtimer *t) {
 extern void uart5_dma_send_10(void);
 extern void uart4_dma_send_10(void);
 extern uint8_t ff_uart5_pending_h7;
-extern uint8_t ff_uart5_tx_buf[16];
+extern uint8_t ff_uart5_tx_buf[12];
 
 #ifdef BOARD_EBOARD
 #define GPIOB ((GPIO_Module *)0x40010c00UL)
