@@ -65,7 +65,7 @@ public:
     uint8_t raw[0x2f0];
     void initWebConsoleInfo();
     bool getUpdateTestEnv();
-    bool getEnvLock();
+    bool getManualEnvLock(); // _ZN6Config16getManualEnvLockEv @0x000ecb84 (no getEnvLock symbol)
     bool getCameraVideoStatus();
     void setCameraVideoStatus(bool v);
 };
@@ -74,9 +74,10 @@ public:
 // SYMBOL: _ZN6Config18initWebConsoleInfoEv
 void Config::initWebConsoleInfo()
 {
-    reinterpret_cast<std::string *>(raw + 0x1e0)->assign("12345678901234", 14);
-    reinterpret_cast<std::string *>(raw + 0x1e4)->assign("1234567890123", 13);
-    reinterpret_cast<std::string *>(raw + 0x1e8)->assign("1234567890123456", 16);
+    // .rodata @0x3ad734/0x3ad744/0x3ad754 (verified in firmwareExe).
+    reinterpret_cast<std::string *>(raw + 0x1e0)->assign("50-300 microns", 14);
+    reinterpret_cast<std::string *>(raw + 0x1e4)->assign("Bed 0-100 \xe2\x84\x83", 13);
+    reinterpret_cast<std::string *>(raw + 0x1e8)->assign("Nozzle 0-280 \xe2\x84\x83", 16);
     *reinterpret_cast<uint32_t *>(raw + 0x1ec) = 0;
     *reinterpret_cast<uint32_t *>(raw + 0x1f0) = 0;
     *reinterpret_cast<uint32_t *>(raw + 0x1f4) = 0;
@@ -88,7 +89,8 @@ void Config::initWebConsoleInfo()
     reinterpret_cast<std::string *>(raw + 0x210)->assign("", 0);
     reinterpret_cast<std::string *>(raw + 0x214)->assign("", 0);
     *reinterpret_cast<uint32_t *>(raw + 0x218) = 200;
-    reinterpret_cast<std::string *>(raw + 0x21c)->assign("1234567", 7);
+    // .rodata @0x3ad768: \"idle\\0\\0\\0\\0general\"; n=7 reads \"idle\\0\\0\\0\" (0xec910).
+    reinterpret_cast<std::string *>(raw + 0x21c)->assign("idle\0\0\0general\0flashcloud", 7);
     *reinterpret_cast<uint32_t *>(raw + 0x208) = 0;
     *reinterpret_cast<uint32_t *>(raw + 0x220) = 0;
     reinterpret_cast<std::string *>(raw + 0x224)->assign("1234", 4);
@@ -170,12 +172,13 @@ public:
 // SYMBOL: _ZN8MoreInfo19updateEnvButtonTextEv
 void MoreInfo::updateEnvButtonText()
 {
+    // .rodata @0x3a50f0/@0x3a513c text, @0x3a50fc/@0x3a4a54 styles (0x8ca3c).
     if (getConfigFile()->configFile()->getUpdateTestEnv()) {
-        ui->btnEnv->setText("Test");
-        ui->btnEnv->setStyleSheet("style1");
+        ui->btnEnv->setText("ENV: TEST");
+        ui->btnEnv->setStyleSheet("color:#ED516D;border:1px solid;border-color:#ED516D;font:12px;");
     } else {
-        ui->btnEnv->setText("Prod");
-        ui->btnEnv->setStyleSheet("style2");
+        ui->btnEnv->setText("ENV: RELEASE");
+        ui->btnEnv->setStyleSheet("color:#FFFFFF;border:1px solid;border-color:#FFFFFF;font:12px;");
     }
 }
 
@@ -183,12 +186,13 @@ void MoreInfo::updateEnvButtonText()
 // SYMBOL: _ZN8MoreInfo23updateEnvLockButtonTextEv
 void MoreInfo::updateEnvLockButtonText()
 {
-    if (getConfigFile()->configFile()->getEnvLock()) {
-        ui->btnEnvLock->setText("Lock");
-        ui->btnEnvLock->setStyleSheet("style1");
+    // .rodata @0x3a514c/@0x3a5158 text, @0x3a50fc/@0x3a4a54 styles (0x8cb00).
+    if (getConfigFile()->configFile()->getManualEnvLock()) {
+        ui->btnEnvLock->setText("LOCK: ON");
+        ui->btnEnvLock->setStyleSheet("color:#ED516D;border:1px solid;border-color:#ED516D;font:12px;");
     } else {
-        ui->btnEnvLock->setText("Unlock");
-        ui->btnEnvLock->setStyleSheet("style2");
+        ui->btnEnvLock->setText("LOCK: OFF");
+        ui->btnEnvLock->setStyleSheet("color:#FFFFFF;border:1px solid;border-color:#FFFFFF;font:12px;");
     }
 }
 
@@ -204,9 +208,10 @@ static inline QString operator+(const char *s1, const QString &s2)
 void MoreInfo::on_zStart_clicked()
 {
     m_zStop = false;
-    m_serial->sendGcodeCmd("G1 Z" + ui->z_val->text(), true, API_0, false, false);
-    m_serial->sendGcodeCmd("M114 " + ui->z_val->text(), true, API_0, false, false);
-    QTimer::singleShot(1000, this, "1slot_zDone()");
+    // .rodata @0x3a53f8/@0x3a5400 prefixes, @0x3a540c slot (0x8f798).
+    m_serial->sendGcodeCmd("G1 Z0 F" + ui->z_val->text(), true, API_0, false, false);
+    m_serial->sendGcodeCmd("G1 Z220 F" + ui->z_val->text(), true, API_0, false, false);
+    QTimer::singleShot(1000, this, "1slot_zTest()");
 }
 
 // ADDRESS: FIRMWAREEXE 0x00090b0c
@@ -292,7 +297,8 @@ GlobalApplication::GlobalApplication(int &argc, char **argv)
 {
     m_timer = new QTimer(0);
     m_timer->setInterval(900000);
-    QObject::connect(m_timer, "2timeout()", this, "1slot_timeout()", QObject::AutoConnection);
+    // .rodata @0x39a678/@0x3bfa64 (0x1a9c20); no slot_timeout symbol exists.
+    QObject::connect(m_timer, "2timeout()", this, "1onTimeOut()", QObject::AutoConnection);
     m_timer->start();
 }
 

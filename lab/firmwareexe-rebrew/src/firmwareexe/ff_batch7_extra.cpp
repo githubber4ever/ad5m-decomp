@@ -91,12 +91,8 @@ public:
 
 extern bool qRegisterResourceData(int version, const unsigned char *tree, const unsigned char *name, const unsigned char *data);
 extern bool qUnregisterResourceData(int version, const unsigned char *tree, const unsigned char *name, const unsigned char *data);
-extern const unsigned char qt_resource_struct_res[];
-extern const unsigned char qt_resource_name_res[];
-extern const unsigned char qt_resource_data_res[];
-extern const unsigned char qt_resource_struct_lang[];
-extern const unsigned char qt_resource_name_lang[];
-extern const unsigned char qt_resource_data_lang[];
+// No qt_resource_*_res/lang globals exist in .symtab (the qrc arrays are
+// TU-local _ZL16qt_resource_data/_name/_struct in qrc_resource/qrc_language).
 
 extern "C" int curl_global_init(long flags);
 extern "C" void curl_global_cleanup();
@@ -328,7 +324,13 @@ struct Ui_PreBuild {
     QWidget *w20; // +32
     QWidget *w24; // +36
 };
-extern QWidget *g_uncompressDialog;
+class UncompressDialog : public QWidget {
+public:
+    // firmwareExe .symtab: _ZN16UncompressDialog20instUncompressDialogE
+    // @0x6a253c, OBJECT GLOBAL sec26 (.bss), size 4. No g_uncompressDialog
+    // symbol exists; PreBuild::doEndUncompress loads 0x6a253c (0x9f496).
+    static UncompressDialog *instUncompressDialog;
+};
 
 class PreBuild : public QWidget {
 public:
@@ -342,10 +344,10 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0009f494
 void PreBuild::doEndUncompress()
 {
-    if (g_uncompressDialog) {
-        g_uncompressDialog->setVisible(false);
-        g_uncompressDialog->close();
-        g_uncompressDialog = 0;
+    if (UncompressDialog::instUncompressDialog) {
+        UncompressDialog::instUncompressDialog->setVisible(false);
+        UncompressDialog::instUncompressDialog->close();
+        UncompressDialog::instUncompressDialog = 0;
     }
     if (m_count > 1) {
         ui->w20->setVisible(true);
@@ -371,11 +373,13 @@ enum Filament_Type {
 };
 class CustomTemp : public QWidget {
 public:
+    // firmwareExe .symtab: _ZN10CustomTemp14instCustomTempE @0x6a2190,
+    // OBJECT GLOBAL sec26 (.bss), size 4. No g_customTemp symbol exists;
+    // SelectFilament::on_defineType_clicked loads 0x6a2190 (0x119656).
+    static CustomTemp *instCustomTemp;
     uint8_t pad[0x20]; // total 36B
     CustomTemp(QWidget *parent = 0);
 };
-
-extern CustomTemp *g_customTemp;
 
 class SelectFilament : public QWidget {
 public:
@@ -384,18 +388,22 @@ public:
     Filament_Type m_type; // +0x1c
     SelectFilament(QWidget *parent = 0);
     void chooseFilamentFinished(Filament_Type t);
+    // firmwareExe .symtab: _ZN14SelectFilament18instSelectFilamentE
+    // @0x6a2068, OBJECT GLOBAL sec26 (.bss), size 4. No g_selectFilament
+    // symbol exists; LoadFilament::on_showFilamentType_clicked loads
+    // 0x6a2068 (0x11b8b2).
+    static SelectFilament *instSelectFilament;
     void on_defineType_clicked();
     void getTempValue(int temp);
 };
-extern SelectFilament *g_selectFilament;
 
 // ADDRESS: FIRMWAREEXE 0x00119654
 void SelectFilament::on_defineType_clicked()
 {
-    if (!g_customTemp) {
-        g_customTemp = new CustomTemp(0);
-        g_customTemp->setVisible(true);
-        QObject::connect(g_customTemp, "2sig_temp(int)", this, "1getTempValue(int)");
+    if (!CustomTemp::instCustomTemp) {
+        CustomTemp::instCustomTemp = new CustomTemp(0);
+        CustomTemp::instCustomTemp->setVisible(true);
+        QObject::connect(CustomTemp::instCustomTemp, "2sig_sendValue(int)", this, "1getTempValue(int)");
     }
 }
 
@@ -405,7 +413,7 @@ void SelectFilament::getTempValue(int temp)
     m_temp = temp;
     m_type = FILAMENT_CUSTOM;
     chooseFilamentFinished(FILAMENT_CUSTOM);
-    QObject::disconnect(g_customTemp, "2sig_temp(int)", this, "1getTempValue(int)");
+    QObject::disconnect(CustomTemp::instCustomTemp, "2sig_sendValue(int)", this, "1getTempValue(int)");
 }
 class LoadFilament : public QWidget {
 public:
@@ -418,17 +426,17 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0011b8b0
 void LoadFilament::on_showFilamentType_clicked()
 {
-    if (!g_selectFilament) {
-        g_selectFilament = new SelectFilament(0);
-        g_selectFilament->setVisible(true);
-        QObject::connect(g_selectFilament, "2sig_type(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    if (!SelectFilament::instSelectFilament) {
+        SelectFilament::instSelectFilament = new SelectFilament(0);
+        SelectFilament::instSelectFilament->setVisible(true);
+        QObject::connect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
     }
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011b90c
 void LoadFilament::confirmType(Filament_Type t, int temp)
 {
-    QObject::disconnect(g_selectFilament, "2sig_type(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
     showFilamentType(t, true);
     m_temp = temp;
 }
@@ -442,7 +450,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0018d88c
 void GuiderFilament::confirmType(Filament_Type t, int temp)
 {
-    QObject::disconnect(g_selectFilament, "2sig_type(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
     showFilamentType(t);
     m_temp = temp;
 }
@@ -456,17 +464,19 @@ public:
 // ADDRESS: FIRMWAREEXE 0x001a6a58
 void ChangeFilament::confirmType(Filament_Type t, int temp)
 {
-    QObject::disconnect(g_selectFilament, "2sig_type(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
     showFilamentType(t, true);
     m_temp = temp;
 }
 class MoreInfo : public QWidget {
 public:
+    // firmwareExe .symtab: _ZN8MoreInfo12instMoreInfoE @0x6a1934,
+    // OBJECT GLOBAL sec26 (.bss), size 4. No g_moreInfo symbol exists;
+    // MachineInfo::slot_debug loads 0x6a1934 (0x19ed82).
+    static MoreInfo *instMoreInfo;
     uint8_t pad[0x28]; // total 44B
     MoreInfo(QWidget *parent = 0);
 };
-
-extern MoreInfo *g_moreInfo;
 
 struct Ui_MachineInfo {
     uint8_t pad[0xfc];
@@ -485,8 +495,8 @@ void MachineInfo::slot_debug()
 {
     m_timer->stop();
     ui->debugBtn->setVisible(true);
-    if (!g_moreInfo) {
-        g_moreInfo = new MoreInfo(0);
-        g_moreInfo->setVisible(true);
+    if (!MoreInfo::instMoreInfo) {
+        MoreInfo::instMoreInfo = new MoreInfo(0);
+        MoreInfo::instMoreInfo->setVisible(true);
     }
 }
