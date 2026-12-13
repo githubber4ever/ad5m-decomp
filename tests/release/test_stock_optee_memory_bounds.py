@@ -14,8 +14,6 @@ except ModuleNotFoundError as _elf_error:
     ELFFile = None  # type: ignore[assignment]
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILD = ROOT / 'build/stock-optee-memory-bounds/source-a'
-STOCK = ROOT / 'build/stock-toc-reconstruction/optee.reference.bin'
 
 
 def _primary_root():
@@ -35,6 +33,13 @@ _TOOLCHAIN_ROOT = _PRIMARY if _PRIMARY and (
     _PRIMARY / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-gcc'
 ).is_file() else ROOT
 CROSS = str(_TOOLCHAIN_ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+# Worktrees share recorded builds via primary checkout (cf. tools/link-worktree-build.py);
+# fall back to primary build/ when local build/ lacks the recorded artifacts.
+_BUILD_ROOT = (_PRIMARY / 'build') if _PRIMARY and (
+    _PRIMARY / 'build/stock-optee-memory-bounds/source-a/build/core/arch/arm/mm/core_mmu.o'
+).is_file() else ROOT / 'build'
+BUILD = _BUILD_ROOT / 'stock-optee-memory-bounds/source-a'
+STOCK = _BUILD_ROOT / 'stock-toc-reconstruction/optee.reference.bin'
 
 
 @unittest.skipUnless(ELFFile is not None
