@@ -223,11 +223,12 @@ void ProgressDialog::setButtonText(QString text) { ui->btn_0c->setText(text); }
 // SYMBOL: _ZN14ProgressDialog12setLabelTextE7QString
 void ProgressDialog::setLabelText(QString text) { ui->label_08->setText(text); }
 
-// ProgressDialog::setValue (0x000d2a5c, 82B in binary;
-// intentionally no toml SIZE row — SKIPPED/no-SIZE per
-// ff_batch9_app_o2b.cpp preAutoCalibration convention: body
-// below compiles to 82B but its else tail is ITE/movne/moveq+join,
-// not stock IT eq/moveq/beq/movs, so it must not claim a row)
+// ProgressDialog::setValue (0x000d2a5c, 82B): stock layout is
+// float path cmp/bgt join with fallthrough return, else tail
+// IT eq/moveq/beq/movs. Guard-at-end shape reproduces the head;
+// the empty memory barrier in the else arm blocks GCC 4.9
+// if-conversion to ITE so the then-store stays predicated with
+// the branch retained (semantically a no-op).
 // ADDRESS: FIRMWAREEXE 0x000d2a5c
 // SYMBOL: _ZN14ProgressDialog8setValueEi
 void ProgressDialog::setValue(int value)
@@ -235,15 +236,16 @@ void ProgressDialog::setValue(int value)
     int percent;
     if (m_max > value) {
         percent = (int)((float)value / (float)m_max * 100.0f);
-        if (percent <= 0)
-            return;
     } else if (m_max == value) {
         percent = 100;
     } else {
         percent = 1;
+        asm volatile("" ::: "memory");
     }
-    ui->progressBar->setValue(percent);
-    ui->progressBar->repaint();
+    if (percent > 0) {
+        ui->progressBar->setValue(percent);
+        ui->progressBar->repaint();
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x000d2ab0
@@ -557,10 +559,8 @@ public:
 void RecoveryProgressDialog::setLabelText(QString text) { ui->label_08->setText(text); }
 
 // RecoveryProgressDialog::setValue (0x00253040, 82B in binary;
-// intentionally no toml SIZE row — SKIPPED/no-SIZE per
-// ff_batch9_app_o2b.cpp preAutoCalibration convention: body
-// below compiles to 82B but its else tail is ITE/movne/moveq+join,
-// not stock IT eq/moveq/beq/movs, so it must not claim a row)
+// See ProgressDialog::setValue: guard-at-end + else-arm barrier
+// reproduces stock IT eq/moveq/beq/movs tail (82B).
 // ADDRESS: FIRMWAREEXE 0x00253040
 // SYMBOL: _ZN22RecoveryProgressDialog8setValueEi
 void RecoveryProgressDialog::setValue(int value)
@@ -568,15 +568,16 @@ void RecoveryProgressDialog::setValue(int value)
     int percent;
     if (m_max > value) {
         percent = (int)((float)value / (float)m_max * 100.0f);
-        if (percent <= 0)
-            return;
     } else if (m_max == value) {
         percent = 100;
     } else {
         percent = 1;
+        asm volatile("" ::: "memory");
     }
-    ui->progressBar->setValue(percent);
-    ui->progressBar->repaint();
+    if (percent > 0) {
+        ui->progressBar->setValue(percent);
+        ui->progressBar->repaint();
+    }
 }
 
 class WaitMovieBtn : public QDialog { // _ZTI12WaitMovieBtn @0x3e7a2c base _ZTI7QDialog; SMO @0x3e7998 super QDialog

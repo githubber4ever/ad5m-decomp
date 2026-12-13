@@ -8,7 +8,34 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-CROSS = str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+
+
+def _find_cross():
+    """Locate the pinned Linaro 5.3.1 prefix, falling back to the primary
+    checkout so linked worktrees (where vendor/toolchains is not linked)
+    still run instead of silently skipping. Mirrors
+    test_stock_optee_standby_twi._find_cross."""
+    rel = 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
+    candidates = [ROOT / rel, ROOT / 'build/toolchains' / rel.removeprefix('vendor/toolchains/')]
+    # Primary checkout: walk up from ROOT looking for a sibling tree that
+    # has the toolchain vendored (worktree .git file points at it).
+    try:
+        common = subprocess.check_output(
+            ['git', '-C', str(ROOT), 'rev-parse', '--git-common-dir'],
+            text=True, stderr=subprocess.DEVNULL).strip()
+        primary = (ROOT / common).resolve().parent if common else None
+    except Exception:
+        primary = None
+    if primary is not None:
+        candidates.append(primary / rel)
+    candidates.append(ROOT.parent.parent / rel)
+    for cand in candidates:
+        if (str(cand) + 'gcc') and Path(str(cand) + 'gcc').exists():
+            return str(cand)
+    return str(candidates[0])
+
+
+CROSS = _find_cross()
 SOURCE = ROOT / 'vendor/optee/standby-host-src/resume-primary.S'
 
 
