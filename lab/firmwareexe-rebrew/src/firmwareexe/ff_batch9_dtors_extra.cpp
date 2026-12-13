@@ -53,6 +53,7 @@ public:
     ~QtLog();
 };
 
+// QtLog dtor (openLog/closeLog/getFileSize in ff_batch9_utils_app.cpp).
 // 0x000ccb18
 QtLog::~QtLog()
 {

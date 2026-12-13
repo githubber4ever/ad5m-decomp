@@ -101,7 +101,7 @@ public:
 };
 
 // =========================================================================
-// PolarClient
+// PolarClient (polarclient.cpp + moc_polarclient.cpp, moc VA 0x0026c43c+)
 // =========================================================================
 
 static const char qt_meta_stringdata_PolarClient[] = "PolarClient\0";
@@ -351,7 +351,7 @@ int PolarClient::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 }
 
 // =========================================================================
-// FlashClient
+// FlashClient (flashclient.cpp + moc_flashclient.cpp, moc VA 0x0026a950+)
 // =========================================================================
 
 static const char qt_meta_stringdata_FlashClient[] = "FlashClient\0";
@@ -527,7 +527,7 @@ int FlashClient::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 }
 
 // =========================================================================
-// ServerListener
+// ServerListener (serverlistener.cpp + moc_serverlistener.cpp, moc VA 0x0026a4ac+)
 // =========================================================================
 
 class ServerListenerBase {
