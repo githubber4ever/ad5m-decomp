@@ -35,7 +35,7 @@ public:
     virtual ~CommServer();
 };
 
-// 0x002724f0
+// ADDRESS: FIRMWAREEXE 0x002724f0
 CommServer::CommServer()
     : m_mode(MODE_NONE), m_mutex(new Mutex()), m_listener(0)
 {
@@ -55,7 +55,7 @@ struct AsyncCopyParam {
     ~AsyncCopyParam();
 };
 
-// 0x00275590
+// ADDRESS: FIRMWAREEXE 0x00275590
 AsyncCopyParam::AsyncCopyParam(const AsyncCopyParam &other) = default;
 
 struct AsyncEntryListParam {
@@ -70,7 +70,7 @@ struct AsyncEntryListParam {
     AsyncEntryListParam(const AsyncEntryListParam &other);
 };
 
-// 0x00275644
+// ADDRESS: FIRMWAREEXE 0x00275644
 AsyncEntryListParam::AsyncEntryListParam(const AsyncEntryListParam &other) = default;
 
 class FileManager {
@@ -80,7 +80,7 @@ public:
                     const std::function<void(int, int)> &progressCb);
 };
 
-// 0x002746b8
+// ADDRESS: FIRMWAREEXE 0x002746b8
 int FileManager::rename(const std::string &oldPath, const std::string &newPath)
 {
     if (::rename(oldPath.c_str(), newPath.c_str()) != 0) {
@@ -92,7 +92,7 @@ int FileManager::rename(const std::string &oldPath, const std::string &newPath)
     return 0;
 }
 
-// 0x0027524c
+// ADDRESS: FIRMWAREEXE 0x0027524c
 void *asyncCopyThread(void *arg)
 {
     AsyncCopyParam param(*((AsyncCopyParam *)arg));
@@ -111,7 +111,7 @@ public:
     static std::string trim(const std::string &str);
 };
 
-// 0x0027aebc
+// ADDRESS: FIRMWAREEXE 0x0027aebc
 std::string Utils::leftTrim(const std::string &str)
 {
     size_t start = 0;
@@ -121,7 +121,7 @@ std::string Utils::leftTrim(const std::string &str)
     return str.substr(start);
 }
 
-// 0x0027af18
+// ADDRESS: FIRMWAREEXE 0x0027af18
 std::string Utils::rightTrim(const std::string &str)
 {
     size_t end = str.size();
@@ -131,7 +131,7 @@ std::string Utils::rightTrim(const std::string &str)
     return str.substr(0, end);
 }
 
-// 0x0027af74
+// ADDRESS: FIRMWAREEXE 0x0027af74
 std::string Utils::trim(const std::string &str)
 {
     size_t start = 0;
@@ -156,7 +156,7 @@ public:
     int saveRegistrationCodeToLocal(const std::string &path, const std::string &code);
 };
 
-// 0x002c7498
+// ADDRESS: FIRMWAREEXE 0x002c7498
 int CloudClient::saveRegistrationCodeToLocal(const std::string &path, const std::string &code)
 {
     std::ofstream ofs;
@@ -215,7 +215,7 @@ public:
     void downloadCB(int code, const std::string &msg);
 };
 
-// 0x002cb9b0
+// ADDRESS: FIRMWAREEXE 0x002cb9b0
 int UpdateServerImpl::checkUpdate(const CheckParam &param,
                                   const std::function<void(const PackageUpdateInfo &)> &cb)
 {
@@ -235,7 +235,7 @@ int UpdateServerImpl::checkUpdate(const CheckParam &param,
     return 0;
 }
 
-// 0x002ce64c
+// ADDRESS: FIRMWAREEXE 0x002ce64c
 void *downloadThreadFunc(void *arg)
 {
     UpdateServerImpl *impl = (UpdateServerImpl *)arg;
@@ -264,7 +264,7 @@ struct ProgressCtx {
     void *ctx;                              // +0x18
 };
 
-// 0x002d2fb8
+// ADDRESS: FIRMWAREEXE 0x002d2fb8
 int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow)
 {
     (void)ultotal;

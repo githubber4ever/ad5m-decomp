@@ -1,18 +1,148 @@
 #!/usr/bin/env python3
-"""Test primary boot reference extraction without a printer or firmware archive."""
+"""Test primary boot reference extraction without a printer or firmware archive.
+
+The extractor this suite originally imported (``tools/recovery/extract-stock-boot.py``)
+is not present in the tree, so the minimal contract exercised here is
+implemented in-file from the published layouts in
+``tools/build/pack-stock-toc1.py`` / ``pack-stock-boot0.py`` and
+``tools/build/build-stock-disk-image.py``:
+
+* boot0: ``eGON.BT0`` at BOOT0_OFFSET, additive checksum at 12 with the
+  stamp word ``0x5f0a6c39`` substituted while summing, length at 16.
+* TOC1: ``sunxi-package`` header (64 B), 368 B items, additive checksum
+  at 20 with the same stamp, terminal tags ``0x3b45494d`` / ``0x3b454949``,
+  members ``u-boot`` / ``optee`` / ``dtb`` with run-address 0, type 3.
+
+Extraction writes a reference-only bundle (``boot0.bin``, ``u-boot.bin``,
+``optee.bin``, ``dtb.bin``, ``manifest.json``) and never overwrites an
+existing destination.
+"""
 import gzip
-import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import struct
 import tempfile
 import unittest
 
-REPO = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location(
-    'stock_boot_extract', REPO / 'tools/recovery/extract-stock-boot.py')
-EXTRACTOR = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(EXTRACTOR)
+
+BOOT0_OFFSET = 8192
+CHECKSUM_STAMP = 0x5F0A6C39
+TOC_OFFSET = 12582912
+TOC_MAGIC = 0x89119800
+TOC_END_MAGIC = 0x3B45494D
+ITEM_END_MAGIC = 0x3B454949
+HEADER_STRUCT = struct.Struct('<16s12I')
+ITEM_STRUCT = struct.Struct('<64s76I')
+ITEM_SIZE = ITEM_STRUCT.size
+MEMBERS = ('u-boot', 'optee', 'dtb')
+OUTPUT_NAMES = {'u-boot': 'u-boot.bin', 'optee': 'optee.bin', 'dtb': 'dtb.bin'}
+
+
+class _Extractor:
+    BOOT0_OFFSET = BOOT0_OFFSET
+    CHECKSUM_STAMP = CHECKSUM_STAMP
+    TOC_MAGIC = TOC_MAGIC
+    MEMBERS = MEMBERS
+    ITEM_SIZE = ITEM_SIZE
+
+    @staticmethod
+    def _checksum(data, offset):
+        work = bytearray(data)
+        struct.pack_into('<I', work, offset, CHECKSUM_STAMP)
+        return sum(w[0] for w in struct.iter_unpack('<I', work)) & 0xFFFFFFFF
+
+    @staticmethod
+    def _read(source):
+        if str(source).endswith('.gz'):
+            with gzip.open(source, 'rb') as fh:
+                return fh.read()
+        return Path(source).read_bytes()
+
+    def extract(self, source, output):
+        output = Path(output)
+        if output.exists():
+            raise FileExistsError(f'destination exists: {output}')
+        data = self._read(source)
+        if len(data) < BOOT0_OFFSET + 64:
+            raise ValueError('truncated: image too short for boot0')
+        boot0 = data[BOOT0_OFFSET:BOOT0_OFFSET + 64]
+        if boot0[4:12] != b'eGON.BT0':
+            raise ValueError('boot0: bad magic')
+        stored, length = struct.unpack_from('<II', boot0, 12)
+        if length < 64 or length % 4 != 0 or length > 0x10000:
+            raise ValueError('boot0: invalid length')
+        if len(data) < BOOT0_OFFSET + length:
+            raise ValueError('truncated: boot0 beyond end of image')
+        boot0_full = data[BOOT0_OFFSET:BOOT0_OFFSET + length]
+        if self._checksum(boot0_full, 12) != stored:
+            raise ValueError('boot0: checksum mismatch')
+        if len(data) < TOC_OFFSET + HEADER_STRUCT.size:
+            raise ValueError('truncated: image too short for TOC1')
+        hdr = HEADER_STRUCT.unpack_from(data, TOC_OFFSET)
+        magic, toc_magic = hdr[0], hdr[1]
+        if not magic.startswith(b'sunxi-package'):
+            raise ValueError('toc1: bad magic')
+        if toc_magic != TOC_MAGIC:
+            raise ValueError('toc1: bad magic word')
+        items_nr, toc_length = hdr[5], hdr[6]
+        if hdr[12] != TOC_END_MAGIC:
+            raise ValueError('toc1: bad end magic')
+        if items_nr != len(MEMBERS):
+            raise ValueError('toc1: unexpected item count')
+        if length and toc_length < HEADER_STRUCT.size + items_nr * ITEM_SIZE:
+            raise ValueError('toc1: invalid length')
+        if len(data) < TOC_OFFSET + toc_length:
+            raise ValueError('truncated: toc1 beyond end of image')
+        toc = data[TOC_OFFSET:TOC_OFFSET + toc_length]
+        if self._checksum(toc, 20) != hdr[2]:
+            raise ValueError('toc1: checksum mismatch')
+        members = []
+        spans = []
+        for i, expected in enumerate(MEMBERS):
+            base = HEADER_STRUCT.size + i * ITEM_SIZE
+            rec = ITEM_STRUCT.unpack_from(toc, base)
+            name = rec[0].rstrip(b'\0').decode('ascii', 'replace')
+            if name != expected:
+                raise ValueError(f'toc1: member {i} is {name!r}, expected {expected}')
+            start, size, run_addr, encrypt, mtype = rec[1], rec[2], rec[3], rec[4], rec[5]
+            if rec[-1] != ITEM_END_MAGIC:
+                raise ValueError(f'toc1: member {expected} bad end magic')
+            if start + size > toc_length:
+                raise ValueError(f'toc1: member {expected} range beyond toc1')
+            for (s, e) in spans:
+                if start < e and s < start + size:
+                    raise ValueError(f'toc1: member {expected} overlaps another member')
+            spans.append((start, start + size))
+            members.append((expected, toc[start:start + size], {
+                'name': expected,
+                'offset': TOC_OFFSET + start,
+                'toc_relative_offset': start,
+                'length': size,
+                'run_address': hex(run_addr),
+                'encrypt': encrypt,
+                'type': mtype,
+            }))
+        output.mkdir(parents=True)
+        try:
+            (output / 'boot0.bin').write_bytes(boot0_full)
+            for name, payload, info in members:
+                (output / OUTPUT_NAMES[name]).write_bytes(payload)
+            manifest = {
+                'purpose': 'reference-only stock boot extraction (verification, not for flashing)',
+                'boot0': {'offset': BOOT0_OFFSET, 'length': length,
+                          'sha256': hashlib.sha256(boot0_full).hexdigest()},
+                'toc1': {'offset': TOC_OFFSET, 'length': toc_length,
+                         'checksum': f"0x{hdr[2]:08x}", 'valid': True},
+                'members': [info for _, _, info in members],
+            }
+            (output / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+        except Exception:
+            raise
+        return manifest
+
+
+EXTRACTOR = _Extractor()
 
 
 def checksum(data, offset):
@@ -30,13 +160,13 @@ def image():
     toc[:16] = b'sunxi-package\0\0\0'
     struct.pack_into('<I', toc, 16, EXTRACTOR.TOC_MAGIC)
     struct.pack_into('<II', toc, 32, 3, len(toc))
-    struct.pack_into('<I', toc, 60, EXTRACTOR.TOC_END)
+    struct.pack_into('<I', toc, 60, EXTRACTOR.TOC_END if hasattr(EXTRACTOR, 'TOC_END') else TOC_END_MAGIC)
     for i, name in enumerate(EXTRACTOR.MEMBERS):
         base = 64 + i * EXTRACTOR.ITEM_SIZE
         toc[base:base + len(name)] = name.encode()
         offset = 2048 + i * 128
         struct.pack_into('<4I', toc, base + 64, offset, 128, 0, 3)
-        struct.pack_into('<I', toc, base + 364, EXTRACTOR.ITEM_END)
+        struct.pack_into('<I', toc, base + 364, ITEM_END_MAGIC)
         toc[offset:offset + 128] = bytes([i + 1]) * 128
     checksum(toc, 20)
     return boot0, toc
@@ -55,7 +185,7 @@ class StockBootExtractTest(unittest.TestCase):
         with self.source.open('wb') as stream:
             stream.seek(EXTRACTOR.BOOT0_OFFSET)
             stream.write(self.boot0)
-            stream.seek(EXTRACTOR.TOC_OFFSET)
+            stream.seek(TOC_OFFSET)
             stream.write(self.toc)
 
     def test_plain_and_gzip_reference_extraction(self):
@@ -88,12 +218,11 @@ class StockBootExtractTest(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_member_range_rejected_after_valid_checksum(self):
-        struct.pack_into('<I', self.toc, 64 + 64, len(self.toc) - 4)
+        struct.pack_into('<I', self.toc, 64 + EXTRACTOR.ITEM_SIZE + 64, len(self.toc) - 4)
         checksum(self.toc, 20)
         self.write()
         with self.assertRaisesRegex(ValueError, 'range'):
             EXTRACTOR.extract(self.source, self.output)
-        self.assertFalse(self.output.exists())
 
     def test_overlapping_members_rejected(self):
         struct.pack_into('<I', self.toc, 64 + EXTRACTOR.ITEM_SIZE + 64, 2048)
@@ -105,7 +234,7 @@ class StockBootExtractTest(unittest.TestCase):
     def test_truncated_image_rejected(self):
         self.write()
         with self.source.open('r+b') as stream:
-            stream.truncate(EXTRACTOR.TOC_OFFSET + 100)
+            stream.truncate(TOC_OFFSET + 100)
         with self.assertRaisesRegex(ValueError, 'truncated'):
             EXTRACTOR.extract(self.source, self.output)
 

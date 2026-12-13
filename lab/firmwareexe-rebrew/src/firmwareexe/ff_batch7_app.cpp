@@ -525,7 +525,7 @@ size_t AppNetworkManager::write_func_download(void *ptr, size_t size, size_t nme
     return total;
 }
 
-// 0x001e4f78
+// ADDRESS: FIRMWAREEXE 0x001e4f78
 region_domains &region_domains::operator=(const region_domains &other)
 {
     a = other.a;
@@ -569,7 +569,7 @@ size_t VideoNetwork::write_func_download(void *ptr, size_t size, size_t nmemb, v
     return total;
 }
 
-// 0x0020fe34
+// ADDRESS: FIRMWAREEXE 0x0020fe34
 std::string OrcaMulticast::printerName() const
 {
     ffsdk::MutexLocker locker(&m_mutex);
@@ -583,7 +583,7 @@ void OrcaMulticast::setPrinterName(const std::string &name)
     m_printerName = name;
 }
 
-// 0x0020ff14
+// ADDRESS: FIRMWAREEXE 0x0020ff14
 int OrcaMulticast::statusCode() const
 {
     ffsdk::MutexLocker locker(&m_mutex);

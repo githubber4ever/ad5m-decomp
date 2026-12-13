@@ -7,6 +7,7 @@ from __future__ import annotations
 import configparser
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import stat
@@ -29,7 +30,7 @@ EXT4_BUILDER = REPO_ROOT / "tools" / "build" / "build-stock-ext4-parts.py"
 DISK_BUILDER = REPO_ROOT / "tools" / "build" / "build-stock-disk-image.py"
 BOARD_DATA = REPO_ROOT / "tools" / "build" / "build-stock-board-data.py"
 
-DSP_INPUTS = Path("/home/antigravity/maci0/reforge-dsp-inputs")
+DSP_INPUTS = Path(os.environ.get("AD5M_DSP_INPUTS", REPO_ROOT / "build" / "dsp-inputs"))
 KLIPPER_V011_COMMIT = "e02b725602067a2cd098a62be9a4bb10fc74a9bd"
 
 
@@ -303,7 +304,7 @@ class TestPhase3EndToEndWholeDiskIntegration(unittest.TestCase):
         (DSP_INPUTS / "reserved-gpt.bin").is_file()
         and (DSP_INPUTS / "boot-resource.part").is_file()
         and (DSP_INPUTS / "dsp0.part").is_file(),
-        "Real stock inputs not present in /home/antigravity/maci0/reforge-dsp-inputs",
+        f"Real stock inputs not present in {DSP_INPUTS} (set AD5M_DSP_INPUTS)",
     )
     def test_full_phase3_pipeline_model_splashes_ext4_and_whole_disk_verify(self):
         board = _load_module("stock_board_data_p3", BOARD_DATA)

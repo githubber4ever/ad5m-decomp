@@ -36,8 +36,10 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// 0x0026cd18
-// 0x0026cdc8
+// ADDRESS: FIRMWAREEXE 0x0026cd18
+// SYMBOL: _ZN10CustomTemp18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
+// ADDRESS: FIRMWAREEXE 0x0026cdc8
+// SYMBOL: _ZN10CustomTemp18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void CustomTemp::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
