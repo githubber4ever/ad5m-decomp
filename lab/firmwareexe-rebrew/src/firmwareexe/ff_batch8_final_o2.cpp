@@ -8,6 +8,11 @@
 #include <sys/socket.h>
 #include <string>
 
+// TU layout: residual -O2 first-party functions in firmwareExe
+// .symtab VA order (ShowFileList 0x684c4, Settings 0x79b20,
+// WIFINAMESPACE 0xd3790, DownLoadFile 0x16be24, OrcaMulticast
+// 0x20ff48, CameraFacade 0x23153c, GuiderWifi 0x23c80c). Shared
+// stub prelude above; no class body here owns sibling batch TUs.
 class QObject {
 public:
     virtual ~QObject();
@@ -118,118 +123,6 @@ void ShowFileList::refreshCheckBox(int idx, const QString &name)
 }
 
 // ============================================================
-// WIFINAMESPACE::isCountryKeyLine
-// ============================================================
-
-namespace WIFINAMESPACE {
-bool isCountryKeyLine(const std::string &line);
-}
-// ADDRESS: FIRMWAREEXE 0x000d3790
-// SYMBOL: _ZN13WIFINAMESPACE16isCountryKeyLineERKSs
-bool WIFINAMESPACE::isCountryKeyLine(const std::string &line)
-{
-    size_t pos = line.find("country=");
-    if (pos == std::string::npos)
-        return false;
-    for (size_t i = 0; i < pos; ++i) {
-        if (line[i] != ' ' && line[i] != '\t')
-            return false;
-    }
-    return true;
-}
-
-class Utils {
-public:
-    static bool isThreadExists(unsigned long tid);
-};
-
-// ============================================================
-// GuiderWifi::hideOneLableDialog
-// ============================================================
-
-// firmwareExe .symtab: _ZN15WaitMovieDialog19instWaitMovieDialogE
-// @0x6a1dfc, OBJECT GLOBAL sec26 (.bss), size 4. No g_oneLableDialog
-// symbol exists (see ff_batch7_ui2.cpp NetworkWifi::closeOneLabelDialog
-// @0xdc678 and ff_batch11_dialogs.cpp GuiderWifi::openOneLabelDialog
-// @0x00237754, both load 0x6a1dfc). Declared via WaitMovieDialog below
-// so the reference emits the same anchor as the sibling TUs.
-class WaitMovieDialog : public QDialog {
-public:
-    static WaitMovieDialog *instWaitMovieDialog;
-};
-
-class GuiderWifi {
-public:
-    struct Ui {
-        QWidget *w00;    // +0x00
-        void *pad[4];
-        QWidget *w14;    // +0x14
-    };
-    uint8_t pad0[0x14];
-    Ui *ui;              // +0x14
-    uint8_t pad1[0x5c];
-    int m_count;         // +0x74
-
-    void showList();
-    void hideOneLableDialog();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0023c80c
-// SYMBOL: _ZN10GuiderWifi18hideOneLableDialogEv
-void GuiderWifi::hideOneLableDialog()
-{
-    showList();
-    if (WaitMovieDialog::instWaitMovieDialog) {
-        WaitMovieDialog::instWaitMovieDialog->close();
-        WaitMovieDialog::instWaitMovieDialog = 0;
-    }
-    QCoreApplication::processEvents();
-    if (m_count <= 6) {
-        ui->w14->setVisible(false);
-    } else {
-        ui->w14->setVisible(true);
-    }
-    ui->w00->setVisible(true);
-}
-
-// ============================================================
-// CameraFacade::~CameraFacade
-// ============================================================
-
-class CameraBase {
-public:
-    virtual void v0(); virtual void v1(); virtual void v2();
-    virtual ~CameraBase() throw(); // D0 at +0x10
-};
-
-class CameraFacade : public QObject {
-public:
-    void *m_dptr;           // +0x04
-    ffsdk::Mutex m_m1;      // +0x08
-    ffsdk::Mutex m_m2;      // +0x20
-    ffsdk::Mutex m_m3;      // +0x38
-    ffsdk::Mutex m_m4;      // +0x50
-    ffsdk::Mutex m_m5;      // +0x68
-    ffsdk::Mutex m_m6;      // +0x80
-    uint32_t pad98;         // +0x98
-    CameraBase *m_camera;   // +0x9c
-
-    void closeCamera() throw();
-    virtual ~CameraFacade();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0023153c
-// SYMBOL: _ZN12CameraFacadeD1Ev
-CameraFacade::~CameraFacade()
-{
-    if (m_camera) {
-        closeCamera();
-        delete m_camera;
-        m_camera = 0;
-    }
-}
-
-// ============================================================
 // Settings::showStepDetail
 // ============================================================
 
@@ -267,6 +160,83 @@ void Settings::showStepDetail()
         ui->w_104->setVisible(false);
         ui->w_fc->setGeometry(QRect(77, 20, 360, 1));
     }
+}
+
+// ============================================================
+// WIFINAMESPACE::isCountryKeyLine
+// ============================================================
+
+namespace WIFINAMESPACE {
+bool isCountryKeyLine(const std::string &line);
+}
+// ADDRESS: FIRMWAREEXE 0x000d3790
+// SYMBOL: _ZN13WIFINAMESPACE16isCountryKeyLineERKSs
+bool WIFINAMESPACE::isCountryKeyLine(const std::string &line)
+{
+    size_t pos = line.find("country=");
+    if (pos == std::string::npos)
+        return false;
+    for (size_t i = 0; i < pos; ++i) {
+        if (line[i] != ' ' && line[i] != '\t')
+            return false;
+    }
+    return true;
+}
+
+class Utils {
+public:
+    static bool isThreadExists(unsigned long tid);
+};
+
+// ============================================================
+// DownLoadFile::downloadSaveToStr
+// ============================================================
+
+extern "C" {
+void *curl_easy_init(void);
+int curl_easy_setopt(void *curl, int opt, ...);
+int curl_easy_perform(void *curl);
+void curl_easy_cleanup(void *curl);
+void curl_global_cleanup(void);
+int curl_global_init(long flags);
+}
+
+class DownLoadFile {
+public:
+    uint32_t pad0;
+    int m_timeout; // +0x04
+    static size_t write_str_cb(void *, size_t, size_t, void *);
+    int downloadSaveToStr(const char *url, char *out);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0016be24
+// SYMBOL: _ZN12DownLoadFile17downloadSaveToStrEPKcPc
+int DownLoadFile::downloadSaveToStr(const char *url, char *out)
+{
+    int ret = -1;
+    void *curl = curl_easy_init();
+    if (curl) {
+        curl_easy_setopt(curl, 10002, url);
+        if (m_timeout > 0) {
+            curl_easy_setopt(curl, 78, m_timeout);
+        }
+        curl_easy_setopt(curl, 64, 0);
+        curl_easy_setopt(curl, 81, 0);
+        curl_easy_setopt(curl, 20011, write_str_cb);
+        curl_easy_setopt(curl, 10001, out);
+        int res = curl_easy_perform(curl);
+        if (res == 0) {
+            ret = 0;
+        } else {
+            if (res == 27) {
+                curl_global_cleanup();
+                curl_global_init(3);
+            }
+            ret = -1;
+        }
+        curl_easy_cleanup(curl);
+    }
+    return ret;
 }
 
 // ============================================================
@@ -319,52 +289,89 @@ int OrcaMulticast::stop()
 }
 
 // ============================================================
-// DownLoadFile::downloadSaveToStr
+// CameraFacade::~CameraFacade
 // ============================================================
 
-extern "C" {
-void *curl_easy_init(void);
-int curl_easy_setopt(void *curl, int opt, ...);
-int curl_easy_perform(void *curl);
-void curl_easy_cleanup(void *curl);
-void curl_global_cleanup(void);
-int curl_global_init(long flags);
-}
-
-class DownLoadFile {
+class CameraBase {
 public:
-    uint32_t pad0;
-    int m_timeout; // +0x04
-    static size_t write_str_cb(void *, size_t, size_t, void *);
-    int downloadSaveToStr(const char *url, char *out);
+    virtual void v0(); virtual void v1(); virtual void v2();
+    virtual ~CameraBase() throw(); // D0 at +0x10
 };
 
-// ADDRESS: FIRMWAREEXE 0x0016be24
-// SYMBOL: _ZN12DownLoadFile17downloadSaveToStrEPKcPc
-int DownLoadFile::downloadSaveToStr(const char *url, char *out)
+class CameraFacade : public QObject {
+public:
+    void *m_dptr;           // +0x04
+    ffsdk::Mutex m_m1;      // +0x08
+    ffsdk::Mutex m_m2;      // +0x20
+    ffsdk::Mutex m_m3;      // +0x38
+    ffsdk::Mutex m_m4;      // +0x50
+    ffsdk::Mutex m_m5;      // +0x68
+    ffsdk::Mutex m_m6;      // +0x80
+    uint32_t pad98;         // +0x98
+    CameraBase *m_camera;   // +0x9c
+
+    void closeCamera() throw();
+    virtual ~CameraFacade();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0023153c
+// SYMBOL: _ZN12CameraFacadeD1Ev
+CameraFacade::~CameraFacade()
 {
-    int ret = -1;
-    void *curl = curl_easy_init();
-    if (curl) {
-        curl_easy_setopt(curl, 10002, url);
-        if (m_timeout > 0) {
-            curl_easy_setopt(curl, 78, m_timeout);
-        }
-        curl_easy_setopt(curl, 64, 0);
-        curl_easy_setopt(curl, 81, 0);
-        curl_easy_setopt(curl, 20011, write_str_cb);
-        curl_easy_setopt(curl, 10001, out);
-        int res = curl_easy_perform(curl);
-        if (res == 0) {
-            ret = 0;
-        } else {
-            if (res == 27) {
-                curl_global_cleanup();
-                curl_global_init(3);
-            }
-            ret = -1;
-        }
-        curl_easy_cleanup(curl);
+    if (m_camera) {
+        closeCamera();
+        delete m_camera;
+        m_camera = 0;
     }
-    return ret;
 }
+
+
+// ============================================================
+// GuiderWifi::hideOneLableDialog
+// ============================================================
+
+// firmwareExe .symtab: _ZN15WaitMovieDialog19instWaitMovieDialogE
+// @0x6a1dfc, OBJECT GLOBAL sec26 (.bss), size 4. No g_oneLableDialog
+// symbol exists (see ff_batch7_ui2.cpp NetworkWifi::closeOneLabelDialog
+// @0xdc678 and ff_batch11_dialogs.cpp GuiderWifi::openOneLabelDialog
+// @0x00237754, both load 0x6a1dfc). Declared via WaitMovieDialog below
+// so the reference emits the same anchor as the sibling TUs.
+class WaitMovieDialog : public QDialog {
+public:
+    static WaitMovieDialog *instWaitMovieDialog;
+};
+
+class GuiderWifi {
+public:
+    struct Ui {
+        QWidget *w00;    // +0x00
+        void *pad[4];
+        QWidget *w14;    // +0x14
+    };
+    uint8_t pad0[0x14];
+    Ui *ui;              // +0x14
+    uint8_t pad1[0x5c];
+    int m_count;         // +0x74
+
+    void showList();
+    void hideOneLableDialog();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0023c80c
+// SYMBOL: _ZN10GuiderWifi18hideOneLableDialogEv
+void GuiderWifi::hideOneLableDialog()
+{
+    showList();
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
+    }
+    QCoreApplication::processEvents();
+    if (m_count <= 6) {
+        ui->w14->setVisible(false);
+    } else {
+        ui->w14->setVisible(true);
+    }
+    ui->w00->setVisible(true);
+}
+

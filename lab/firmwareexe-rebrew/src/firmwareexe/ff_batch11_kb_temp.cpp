@@ -10,6 +10,11 @@
 #include <QtGui/QToolButton>
 #include <QtCore/QTimer>
 #include <unistd.h>
+// TU layout: class-owned blocks in firmwareExe .symtab VA order
+// (Settings 0x75674-0x7bcb4, Keyboard 0xe53c0-0xe6d58, SetTempDialog
+// 0x11662c-0x117670, CustomTemp 0x17d094-0x17d8a0, ExtruderTypeInfo
+// 0x1e53e4-0x1e5850). All blocks share the per-function -O2 Qt flags
+// recorded in rebrew-functions.toml; moc_* units stay separate.
 #include <stdint.h>
 
 // Stock TUs each own a file-local ICON_PATH (_ZL9ICON_PATH, 4B in
@@ -18,712 +23,6 @@
 // ff_batch11_moreinfo.cpp, ff_batch11_dialogs.cpp,
 // ff_batch11_print_wifi.cpp).
 static QString ICON_PATH;
-
-namespace Ui {
-class CustomTemp {
-public:
-    uint8_t pad0[0x18];
-    QLabel *label;
-    uint8_t pad1[0x50 - 0x1c];
-    QPushButton *numberClear;
-};
-}
-
-class CustomTemp : public QDialog {
-public:
-    Ui::CustomTemp *ui;
-    int m_maxTemp;
-    int m_minTemp;
-    int m_curTemp;
-
-    void sig_sendValue(int val);
-    void appendDigit(const QString &digit);
-    void on_decrease_clicked();
-    void on_increase_clicked();
-    void on_number0_clicked();
-    void on_number1_clicked();
-    void on_number2_clicked();
-    void on_number3_clicked();
-    void on_number4_clicked();
-    void on_number5_clicked();
-    void on_number6_clicked();
-    void on_number7_clicked();
-    void on_number8_clicked();
-    void on_number9_clicked();
-    void on_numberDelete_clicked();
-    void on_numberClear_clicked();
-    void on_ok_clicked();
-    void on_numberClear_pressed();
-    void on_numberClear_released();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0017d094
-// SYMBOL: _ZN10CustomTemp19on_decrease_clickedEv
-void CustomTemp::on_decrease_clicked()
-{
-    m_curTemp = ui->label->text().toInt();
-    m_curTemp--;
-    if (m_curTemp <= m_minTemp) {
-        m_curTemp = m_minTemp;
-    }
-    ui->label->setText(QString().number(m_curTemp));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d164
-// SYMBOL: _ZN10CustomTemp19on_increase_clickedEv
-void CustomTemp::on_increase_clicked()
-{
-    m_curTemp = ui->label->text().toInt();
-    m_curTemp++;
-    if (m_curTemp >= m_maxTemp) {
-        m_curTemp = m_maxTemp;
-    }
-    ui->label->setText(QString().number(m_curTemp));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d234
-// SYMBOL: _ZN10CustomTemp11appendDigitERK7QString
-void CustomTemp::appendDigit(const QString &digit)
-{
-    QString newText = ui->label->text() + digit;
-    int val = newText.toInt();
-    if (val > m_maxTemp) {
-        ui->label->setText(QString::number(m_maxTemp));
-        return;
-    }
-    if (val < m_minTemp && newText.length() > 2) {
-        ui->label->setText(QString::number(m_minTemp));
-        return;
-    }
-    ui->label->setText(newText);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d384
-// SYMBOL: _ZN10CustomTemp18on_number0_clickedEv
-void CustomTemp::on_number0_clicked()
-{
-    appendDigit("0");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d3d4
-// SYMBOL: _ZN10CustomTemp18on_number1_clickedEv
-void CustomTemp::on_number1_clicked()
-{
-    appendDigit("1");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d424
-// SYMBOL: _ZN10CustomTemp18on_number2_clickedEv
-void CustomTemp::on_number2_clicked()
-{
-    appendDigit("2");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d474
-// SYMBOL: _ZN10CustomTemp18on_number3_clickedEv
-void CustomTemp::on_number3_clicked()
-{
-    appendDigit("3");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d4c4
-// SYMBOL: _ZN10CustomTemp18on_number4_clickedEv
-void CustomTemp::on_number4_clicked()
-{
-    appendDigit("4");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d514
-// SYMBOL: _ZN10CustomTemp18on_number5_clickedEv
-void CustomTemp::on_number5_clicked()
-{
-    appendDigit("5");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d564
-// SYMBOL: _ZN10CustomTemp18on_number6_clickedEv
-void CustomTemp::on_number6_clicked()
-{
-    appendDigit("6");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d5b4
-// SYMBOL: _ZN10CustomTemp18on_number7_clickedEv
-void CustomTemp::on_number7_clicked()
-{
-    appendDigit("7");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d604
-// SYMBOL: _ZN10CustomTemp18on_number8_clickedEv
-void CustomTemp::on_number8_clicked()
-{
-    appendDigit("8");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d654
-// SYMBOL: _ZN10CustomTemp18on_number9_clickedEv
-void CustomTemp::on_number9_clicked()
-{
-    appendDigit("9");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d6a4
-// SYMBOL: _ZN10CustomTemp23on_numberDelete_clickedEv
-void CustomTemp::on_numberDelete_clicked()
-{
-    QString text = ui->label->text();
-    ui->label->setText(text.mid(0, text.size() - 1));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d720
-// SYMBOL: _ZN10CustomTemp22on_numberClear_clickedEv
-void CustomTemp::on_numberClear_clicked()
-{
-    ui->label->setText("");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d770
-// SYMBOL: _ZN10CustomTemp13on_ok_clickedEv
-void CustomTemp::on_ok_clicked()
-{
-    m_curTemp = ui->label->text().toInt();
-    if (m_curTemp < m_minTemp) {
-        m_curTemp = m_minTemp;
-    }
-    if (m_curTemp > m_maxTemp) {
-        m_curTemp = m_maxTemp;
-    }
-    sig_sendValue(m_curTemp);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d7dc
-// SYMBOL: _ZN10CustomTemp22on_numberClear_pressedEv
-void CustomTemp::on_numberClear_pressed()
-{
-    ui->numberClear->setIconSize(QSize(64, 64));
-    ui->numberClear->setIcon(QIcon(ICON_PATH + "main/clear_c.png"));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017d8a0
-// SYMBOL: _ZN10CustomTemp23on_numberClear_releasedEv
-void CustomTemp::on_numberClear_released()
-{
-    ui->numberClear->setIconSize(QSize(64, 64));
-    ui->numberClear->setIcon(QIcon(ICON_PATH + "main/clear.png"));
-}
-
-namespace Ui {
-class SetTempDialog {
-public:
-    uint8_t pad0[0x1c];
-    QLabel *label;
-    uint8_t pad1[0x54 - 0x20];
-    QPushButton *numberClear;
-};
-}
-
-class SetTempDialog : public QDialog {
-public:
-    Ui::SetTempDialog *ui;
-    int m_maxTemp;
-    int m_minTemp;
-    int m_curTemp;
-
-    void sig_sendValue(int val);
-    void on_decrease_clicked();
-    void on_increase_clicked();
-    void on_ok_clicked();
-    void on_number0_clicked();
-    void on_number1_clicked();
-    void on_number2_clicked();
-    void on_number3_clicked();
-    void on_number4_clicked();
-    void on_number5_clicked();
-    void on_number6_clicked();
-    void on_number7_clicked();
-    void on_number8_clicked();
-    void on_number9_clicked();
-    void on_numberDelete_clicked();
-    void on_numberClear_clicked();
-    void on_numberClear_pressed();
-    void on_numberClear_released();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0011662c
-// SYMBOL: _ZN13SetTempDialog19on_decrease_clickedEv
-void SetTempDialog::on_decrease_clicked()
-{
-    m_curTemp = ui->label->text().toInt();
-    m_curTemp--;
-    if (m_curTemp <= m_minTemp) {
-        m_curTemp = m_minTemp;
-    }
-    ui->label->setText(QString().number(m_curTemp));
-}
-
-// ADDRESS: FIRMWAREEXE 0x001166fc
-// SYMBOL: _ZN13SetTempDialog19on_increase_clickedEv
-void SetTempDialog::on_increase_clicked()
-{
-    m_curTemp = ui->label->text().toInt();
-    m_curTemp++;
-    if (m_curTemp >= m_maxTemp) {
-        m_curTemp = m_maxTemp;
-    }
-    ui->label->setText(QString().number(m_curTemp));
-}
-
-// ADDRESS: FIRMWAREEXE 0x001167cc
-// SYMBOL: _ZN13SetTempDialog13on_ok_clickedEv
-void SetTempDialog::on_ok_clicked()
-{
-    m_curTemp = ui->label->text().toInt();
-    sig_sendValue(m_curTemp);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00116838
-// SYMBOL: _ZN13SetTempDialog18on_number0_clickedEv
-void SetTempDialog::on_number0_clicked()
-{
-    ui->label->setText(ui->label->text() + "0");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("0");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0011697c
-// SYMBOL: _ZN13SetTempDialog18on_number1_clickedEv
-void SetTempDialog::on_number1_clicked()
-{
-    ui->label->setText(ui->label->text() + "1");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("1");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00116ac0
-// SYMBOL: _ZN13SetTempDialog18on_number2_clickedEv
-void SetTempDialog::on_number2_clicked()
-{
-    ui->label->setText(ui->label->text() + "2");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("2");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00116c04
-// SYMBOL: _ZN13SetTempDialog18on_number3_clickedEv
-void SetTempDialog::on_number3_clicked()
-{
-    ui->label->setText(ui->label->text() + "3");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("3");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00116d48
-// SYMBOL: _ZN13SetTempDialog18on_number4_clickedEv
-void SetTempDialog::on_number4_clicked()
-{
-    ui->label->setText(ui->label->text() + "4");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("4");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00116e8c
-// SYMBOL: _ZN13SetTempDialog18on_number5_clickedEv
-void SetTempDialog::on_number5_clicked()
-{
-    ui->label->setText(ui->label->text() + "5");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("5");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00116fd0
-// SYMBOL: _ZN13SetTempDialog18on_number6_clickedEv
-void SetTempDialog::on_number6_clicked()
-{
-    ui->label->setText(ui->label->text() + "6");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("6");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00117114
-// SYMBOL: _ZN13SetTempDialog18on_number7_clickedEv
-void SetTempDialog::on_number7_clicked()
-{
-    ui->label->setText(ui->label->text() + "7");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("7");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00117258
-// SYMBOL: _ZN13SetTempDialog18on_number8_clickedEv
-void SetTempDialog::on_number8_clicked()
-{
-    ui->label->setText(ui->label->text() + "8");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("8");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0011739c
-// SYMBOL: _ZN13SetTempDialog18on_number9_clickedEv
-void SetTempDialog::on_number9_clicked()
-{
-    ui->label->setText(ui->label->text() + "9");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("9");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x001174e0
-// SYMBOL: _ZN13SetTempDialog23on_numberDelete_clickedEv
-void SetTempDialog::on_numberDelete_clicked()
-{
-    QString text = ui->label->text();
-    ui->label->setText(text.mid(0, text.size() - 1));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0011755c
-// SYMBOL: _ZN13SetTempDialog22on_numberClear_clickedEv
-void SetTempDialog::on_numberClear_clicked()
-{
-    ui->label->setText("");
-}
-
-// ADDRESS: FIRMWAREEXE 0x001175ac
-// SYMBOL: _ZN13SetTempDialog22on_numberClear_pressedEv
-void SetTempDialog::on_numberClear_pressed()
-{
-    ui->numberClear->setIconSize(QSize(64, 64));
-    ui->numberClear->setIcon(QIcon(ICON_PATH + "main/clear_c.png"));
-}
-
-// ADDRESS: FIRMWAREEXE 0x00117670
-// SYMBOL: _ZN13SetTempDialog23on_numberClear_releasedEv
-void SetTempDialog::on_numberClear_released()
-{
-    ui->numberClear->setIconSize(QSize(64, 64));
-    ui->numberClear->setIcon(QIcon(ICON_PATH + "main/clear.png"));
-}
-
-namespace Ui {
-class ExtruderTypeInfo {
-public:
-    uint8_t pad0[0x4];
-    QPushButton *btnType1;
-    QPushButton *btnType2;
-    QPushButton *btnType4;
-    QPushButton *btnType3;
-};
-}
-
-class ExtruderTypeInfo : public QDialog {
-public:
-    Ui::ExtruderTypeInfo *ui;
-
-    void confirmTypeInfo(QString type);
-    void on_btnType1_clicked();
-    void on_btnType2_clicked();
-    void on_btnType3_clicked();
-    void on_btnType4_clicked();
-    void on_btnType1_pressed();
-    void on_btnType2_pressed();
-    void on_btnType3_pressed();
-    void on_btnType4_pressed();
-};
-
-// ADDRESS: FIRMWAREEXE 0x001e53e4
-// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType1_clickedEv
-void ExtruderTypeInfo::on_btnType1_clicked()
-{
-    confirmTypeInfo("0.25mm");
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x001e5438
-// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType2_clickedEv
-void ExtruderTypeInfo::on_btnType2_clicked()
-{
-    confirmTypeInfo("0.4mm");
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x001e548c
-// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType3_clickedEv
-void ExtruderTypeInfo::on_btnType3_clicked()
-{
-    confirmTypeInfo("0.6mm");
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x001e54e0
-// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType4_clickedEv
-void ExtruderTypeInfo::on_btnType4_clicked()
-{
-    confirmTypeInfo("0.8mm");
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x001e5538
-// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType1_pressedEv
-void ExtruderTypeInfo::on_btnType1_pressed()
-{
-    ui->btnType1->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
-    ui->btnType2->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
-    ui->btnType3->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
-    ui->btnType4->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
-}
-
-// ADDRESS: FIRMWAREEXE 0x001e5640
-// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType2_pressedEv
-void ExtruderTypeInfo::on_btnType2_pressed()
-{
-    ui->btnType1->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
-    ui->btnType2->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
-    ui->btnType3->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
-    ui->btnType4->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
-}
-
-// ADDRESS: FIRMWAREEXE 0x001e5748
-// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType3_pressedEv
-void ExtruderTypeInfo::on_btnType3_pressed()
-{
-    ui->btnType1->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
-    ui->btnType2->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
-    ui->btnType3->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
-    ui->btnType4->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
-}
-
-// ADDRESS: FIRMWAREEXE 0x001e5850
-// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType4_pressedEv
-void ExtruderTypeInfo::on_btnType4_pressed()
-{
-    ui->btnType1->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
-    ui->btnType2->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
-    ui->btnType3->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
-    ui->btnType4->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
-}
-
-namespace Ui {
-class Keyboard {
-public:
-    uint8_t pad0[0xfc];
-    QPushButton *specialUp;
-    QPushButton *specialDown;
-    uint8_t pad1[0x118 - 0x104];
-    QLineEdit *lineEdit;
-};
-}
-
-class Keyboard : public QDialog {
-public:
-    static QString SpecialCode[3][9];
-
-    Ui::Keyboard *ui;
-    int m_displayMode;            // +0x18: Table_Diaplay_Mode passed to displayMode(); 0=digital/2=letter/3=sign slots (0xe538c-0xe53a0)
-    int m_specialPage;
-    QToolButton *m_letterBtns[26];
-    QToolButton *m_specialBtns[9];
-    QString m_text;               // +0xac
-    QString m_unkB0;              // +0xb0: ctor QString arg, released in ~Keyboard (0xe6e04/0xe597c)
-    uint32_t m_unkB4;             // +0xb4: zero-init in ctor (0xe6f7a)
-    bool m_unkB8;                 // +0xb8: zero-init in ctor (0xe70be)
-    bool m_hidePasswd;            // +0xb9: ctor bool arg1, read in del/get_key_letter (0xe53e4/0xe64b4)
-    bool m_hidePasswdVisible;     // +0xba: inverse of m_hidePasswd toggled in on_hidePasswd_clicked (0xe5498 ldrb/strb [r0,#0xba] + [r0,#0xb9])
-    bool m_notEmpty;              // +0xbb: ctor bool arg3 (0xe6e22); Enter (0xe5a68): ldrb [r7,#0xbb] @0xe5c64, if set and trimmed length [r2,#8]==0 shows ConfirmDialog "Can not is empty." (0x3ad61c @0xe5f76)
-    bool m_checkLength;           // +0xbc: ctor bool arg4 (0xe6e2c); Enter: ldrb [r7,#0xbc] @0xe5c6e gates range check, if set shows "The range of characters is: " (0x3ad630) + bounds
-    uint8_t pad_bd[3];
-    int m_minLength;              // +0xc0: ctor int arg1 (0xe6e26); Enter: ldr [r7,#0xc0] @0xe5ce4 vs trimmed length, @0xe5d3c printed as range lower bound (keyboard_ui.cpp canonical name)
-    int m_maxLength;              // +0xc4: ctor int arg2 (0xe6e30); Enter: ldr [r7,#0xc4] @0xe5dce printed as range upper bound, @0xe60b0 vs trimmed length
-
-    void get_key_letter(QString str);
-    void on_toolButton_del_pressed();
-    void on_specialUp_clicked();
-    void on_specialDown_clicked();
-    void slot_click_btn_file();
-    void slot_special_clicked();
-    void on_toolButton_space_pressed();
-    void on_toolButton_1_clicked();
-    void on_toolButton_2_clicked();
-    void on_toolButton_3_clicked();
-    void on_toolButton_4_clicked();
-    void on_toolButton_5_clicked();
-    void on_toolButton_6_clicked();
-    void on_toolButton_7_clicked();
-    void on_toolButton_8_clicked();
-    void on_toolButton_9_clicked();
-    void on_toolButton_0_clicked();
-    void on_spaceNumber_clicked();
-    void on_pointNumber_clicked();
-    void on_specialSpace_clicked();
-    void on_point_clicked();
-};
-
-// ADDRESS: FIRMWAREEXE 0x000e53c0
-// SYMBOL: _ZN8Keyboard25on_toolButton_del_pressedEv
-void Keyboard::on_toolButton_del_pressed()
-{
-    int pos = ui->lineEdit->cursorPosition();
-    if (pos > 0) {
-        m_text.remove(pos - 1, 1);
-        if (m_hidePasswd) {
-            QString mask;
-            mask.fill('*', m_text.length());
-            ui->lineEdit->setText(mask);
-        } else {
-            ui->lineEdit->setText(m_text);
-        }
-        ui->lineEdit->setCursorPosition(pos - 1);
-    } else {
-        ui->lineEdit->setCursorPosition(0);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6644
-// SYMBOL: _ZN8Keyboard19slot_click_btn_fileEv
-void Keyboard::slot_click_btn_file()
-{
-    QToolButton *btn = (QToolButton *)sender();
-    for (int i = 0; i < 26; i++) {
-        if (btn == m_letterBtns[i]) {
-            QString text = btn->text();
-            if (text == "&&") {
-                text = "&";
-            }
-            get_key_letter(text);
-        }
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e679c
-// SYMBOL: _ZN8Keyboard20slot_special_clickedEv
-void Keyboard::slot_special_clicked()
-{
-    QToolButton *btn = (QToolButton *)sender();
-    for (int i = 0; i < 9; i++) {
-        if (btn == m_specialBtns[i]) {
-            QString text = btn->text();
-            if (text == "&&") {
-                text = "&";
-            }
-            get_key_letter(text);
-        }
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e68f8
-// SYMBOL: _ZN8Keyboard27on_toolButton_space_pressedEv
-void Keyboard::on_toolButton_space_pressed()
-{
-    get_key_letter(" ");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6948
-// SYMBOL: _ZN8Keyboard23on_toolButton_1_clickedEv
-void Keyboard::on_toolButton_1_clicked()
-{
-    get_key_letter("1");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6998
-// SYMBOL: _ZN8Keyboard23on_toolButton_2_clickedEv
-void Keyboard::on_toolButton_2_clicked()
-{
-    get_key_letter("2");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e69e8
-// SYMBOL: _ZN8Keyboard23on_toolButton_3_clickedEv
-void Keyboard::on_toolButton_3_clicked()
-{
-    get_key_letter("3");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6a38
-// SYMBOL: _ZN8Keyboard23on_toolButton_4_clickedEv
-void Keyboard::on_toolButton_4_clicked()
-{
-    get_key_letter("4");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6a88
-// SYMBOL: _ZN8Keyboard23on_toolButton_5_clickedEv
-void Keyboard::on_toolButton_5_clicked()
-{
-    get_key_letter("5");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6ad8
-// SYMBOL: _ZN8Keyboard23on_toolButton_6_clickedEv
-void Keyboard::on_toolButton_6_clicked()
-{
-    get_key_letter("6");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6b28
-// SYMBOL: _ZN8Keyboard23on_toolButton_7_clickedEv
-void Keyboard::on_toolButton_7_clicked()
-{
-    get_key_letter("7");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6b78
-// SYMBOL: _ZN8Keyboard23on_toolButton_8_clickedEv
-void Keyboard::on_toolButton_8_clicked()
-{
-    get_key_letter("8");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6bc8
-// SYMBOL: _ZN8Keyboard23on_toolButton_9_clickedEv
-void Keyboard::on_toolButton_9_clicked()
-{
-    get_key_letter("9");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6c18
-// SYMBOL: _ZN8Keyboard23on_toolButton_0_clickedEv
-void Keyboard::on_toolButton_0_clicked()
-{
-    get_key_letter("0");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6c68
-// SYMBOL: _ZN8Keyboard22on_spaceNumber_clickedEv
-void Keyboard::on_spaceNumber_clicked()
-{
-    get_key_letter(" ");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6cb8
-// SYMBOL: _ZN8Keyboard22on_pointNumber_clickedEv
-void Keyboard::on_pointNumber_clicked()
-{
-    get_key_letter(".");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6d08
-// SYMBOL: _ZN8Keyboard23on_specialSpace_clickedEv
-void Keyboard::on_specialSpace_clicked()
-{
-    get_key_letter(" ");
-}
-
-// ADDRESS: FIRMWAREEXE 0x000e6d58
-// SYMBOL: _ZN8Keyboard16on_point_clickedEv
-void Keyboard::on_point_clicked()
-{
-    get_key_letter(".");
-}
 
 enum APIType {
     APIType_0 = 0,
@@ -1062,6 +361,141 @@ bool Settings::checkGoHome()
     return isHome;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00077424
+// SYMBOL: _ZN8Settings23on_network_wifi_clickedEv
+void Settings::on_network_wifi_clicked()
+{
+    ui->widgetNetworkWifi->show();
+    ui->widgetNetworkEth->hide();
+    ui->widgetNetworkHost->hide();
+    ui->widgetNetworkStatic->hide();
+    ui->widgetNetworkMode->hide();
+    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi_c.png"));
+    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
+    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
+    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
+    ui->btnNetworkEth->setIconSize(QSize(28, 28));
+    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
+    ui->btnNetworkHost->setIconSize(QSize(28, 28));
+    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static.png"));
+    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
+    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
+    ui->btnNetworkMode->setIconSize(QSize(28, 28));
+    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    showNetworkWifi();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00077790
+// SYMBOL: _ZN8Settings22on_network_eth_clickedEv
+void Settings::on_network_eth_clicked()
+{
+    ui->widgetNetworkWifi->hide();
+    ui->widgetNetworkEth->show();
+    ui->widgetNetworkHost->hide();
+    ui->widgetNetworkStatic->hide();
+    ui->widgetNetworkMode->hide();
+    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
+    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
+    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth_c.png"));
+    ui->btnNetworkEth->setIconSize(QSize(28, 28));
+    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
+    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
+    ui->btnNetworkHost->setIconSize(QSize(28, 28));
+    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static.png"));
+    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
+    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
+    ui->btnNetworkMode->setIconSize(QSize(28, 28));
+    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    showNetworkEth();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00077afc
+// SYMBOL: _ZN8Settings23on_network_host_clickedEv
+void Settings::on_network_host_clicked()
+{
+    ui->widgetNetworkWifi->hide();
+    ui->widgetNetworkEth->hide();
+    ui->widgetNetworkHost->show();
+    ui->widgetNetworkStatic->hide();
+    ui->widgetNetworkMode->hide();
+    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
+    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
+    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
+    ui->btnNetworkEth->setIconSize(QSize(28, 28));
+    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot_c.png"));
+    ui->btnNetworkHost->setIconSize(QSize(28, 28));
+    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
+    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static.png"));
+    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
+    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
+    ui->btnNetworkMode->setIconSize(QSize(28, 28));
+    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    showNetworkHotspot();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00077e68
+// SYMBOL: _ZN8Settings25on_network_static_clickedEv
+void Settings::on_network_static_clicked()
+{
+    ui->widgetNetworkWifi->hide();
+    ui->widgetNetworkEth->hide();
+    ui->widgetNetworkHost->hide();
+    ui->widgetNetworkStatic->show();
+    ui->widgetNetworkMode->hide();
+    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
+    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
+    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
+    ui->btnNetworkEth->setIconSize(QSize(28, 28));
+    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
+    ui->btnNetworkHost->setIconSize(QSize(28, 28));
+    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static_c.png"));
+    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
+    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
+    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
+    ui->btnNetworkMode->setIconSize(QSize(28, 28));
+    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    showNetworkStatic();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00078268
+// SYMBOL: _ZN8Settings23on_network_mode_clickedEv
+void Settings::on_network_mode_clicked()
+{
+    ui->widgetNetworkWifi->hide();
+    ui->widgetNetworkEth->hide();
+    ui->widgetNetworkHost->hide();
+    ui->widgetNetworkStatic->hide();
+    ui->widgetNetworkMode->show();
+    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
+    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
+    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
+    ui->btnNetworkEth->setIconSize(QSize(28, 28));
+    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
+    ui->btnNetworkHost->setIconSize(QSize(28, 28));
+    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static.png"));
+    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
+    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode_c.png"));
+    ui->btnNetworkMode->setIconSize(QSize(28, 28));
+    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
+    showNetworkMode();
+}
+
 // ADDRESS: FIRMWAREEXE 0x000785d4
 // SYMBOL: _ZN8Settings27on_tabWidget_currentChangedEi
 void Settings::on_tabWidget_currentChanged(int index)
@@ -1282,6 +716,40 @@ void Settings::doStartShaper()
     sig_shapeComplete();
 }
 
+// ADDRESS: FIRMWAREEXE 0x0007b650
+// SYMBOL: _ZN8Settings19on_internal_clickedEv
+void Settings::on_internal_clicked()
+{
+    if (getConfigFile()->configFile()->getInternalFilter()) {
+        m_serial->closeLoopFan();
+        ui->internal->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+        getConfigFile()->configFile()->setInternalFilter(false);
+    } else {
+        ui->internal->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+        getConfigFile()->configFile()->setInternalFilter(true);
+        ui->external->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+        getConfigFile()->configFile()->setExternalFilter(false);
+        m_serial->openInternalLoopFan();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0007b898
+// SYMBOL: _ZN8Settings19on_external_clickedEv
+void Settings::on_external_clicked()
+{
+    if (getConfigFile()->configFile()->getExternalFilter()) {
+        m_serial->closeLoopFan();
+        ui->external->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+        getConfigFile()->configFile()->setExternalFilter(false);
+    } else {
+        ui->external->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+        getConfigFile()->configFile()->setExternalFilter(true);
+        ui->internal->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+        getConfigFile()->configFile()->setInternalFilter(false);
+        m_serial->openExternalLoopFan();
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x0007bae0
 // SYMBOL: _ZN8Settings22on_btnBoxLevel_clickedEv
 void Settings::on_btnBoxLevel_clicked()
@@ -1336,171 +804,709 @@ void Settings::on_btnBoxPid_clicked()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x00077424
-// SYMBOL: _ZN8Settings23on_network_wifi_clickedEv
-void Settings::on_network_wifi_clicked()
-{
-    ui->widgetNetworkWifi->show();
-    ui->widgetNetworkEth->hide();
-    ui->widgetNetworkHost->hide();
-    ui->widgetNetworkStatic->hide();
-    ui->widgetNetworkMode->hide();
-    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi_c.png"));
-    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
-    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
-    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
-    ui->btnNetworkEth->setIconSize(QSize(28, 28));
-    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
-    ui->btnNetworkHost->setIconSize(QSize(28, 28));
-    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static.png"));
-    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
-    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
-    ui->btnNetworkMode->setIconSize(QSize(28, 28));
-    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    showNetworkWifi();
+namespace Ui {
+class Keyboard {
+public:
+    uint8_t pad0[0xfc];
+    QPushButton *specialUp;
+    QPushButton *specialDown;
+    uint8_t pad1[0x118 - 0x104];
+    QLineEdit *lineEdit;
+};
 }
 
-// ADDRESS: FIRMWAREEXE 0x00077790
-// SYMBOL: _ZN8Settings22on_network_eth_clickedEv
-void Settings::on_network_eth_clicked()
-{
-    ui->widgetNetworkWifi->hide();
-    ui->widgetNetworkEth->show();
-    ui->widgetNetworkHost->hide();
-    ui->widgetNetworkStatic->hide();
-    ui->widgetNetworkMode->hide();
-    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
-    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
-    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth_c.png"));
-    ui->btnNetworkEth->setIconSize(QSize(28, 28));
-    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
-    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
-    ui->btnNetworkHost->setIconSize(QSize(28, 28));
-    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static.png"));
-    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
-    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
-    ui->btnNetworkMode->setIconSize(QSize(28, 28));
-    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    showNetworkEth();
-}
+class Keyboard : public QDialog {
+public:
+    static QString SpecialCode[3][9];
 
-// ADDRESS: FIRMWAREEXE 0x00077afc
-// SYMBOL: _ZN8Settings23on_network_host_clickedEv
-void Settings::on_network_host_clicked()
-{
-    ui->widgetNetworkWifi->hide();
-    ui->widgetNetworkEth->hide();
-    ui->widgetNetworkHost->show();
-    ui->widgetNetworkStatic->hide();
-    ui->widgetNetworkMode->hide();
-    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
-    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
-    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
-    ui->btnNetworkEth->setIconSize(QSize(28, 28));
-    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot_c.png"));
-    ui->btnNetworkHost->setIconSize(QSize(28, 28));
-    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
-    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static.png"));
-    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
-    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
-    ui->btnNetworkMode->setIconSize(QSize(28, 28));
-    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    showNetworkHotspot();
-}
+    Ui::Keyboard *ui;
+    int m_displayMode;            // +0x18: Table_Diaplay_Mode passed to displayMode(); 0=digital/2=letter/3=sign slots (0xe538c-0xe53a0)
+    int m_specialPage;
+    QToolButton *m_letterBtns[26];
+    QToolButton *m_specialBtns[9];
+    QString m_text;               // +0xac
+    QString m_unkB0;              // +0xb0: ctor QString arg, released in ~Keyboard (0xe6e04/0xe597c)
+    uint32_t m_unkB4;             // +0xb4: zero-init in ctor (0xe6f7a)
+    bool m_unkB8;                 // +0xb8: zero-init in ctor (0xe70be)
+    bool m_hidePasswd;            // +0xb9: ctor bool arg1, read in del/get_key_letter (0xe53e4/0xe64b4)
+    bool m_hidePasswdVisible;     // +0xba: inverse of m_hidePasswd toggled in on_hidePasswd_clicked (0xe5498 ldrb/strb [r0,#0xba] + [r0,#0xb9])
+    bool m_notEmpty;              // +0xbb: ctor bool arg3 (0xe6e22); Enter (0xe5a68): ldrb [r7,#0xbb] @0xe5c64, if set and trimmed length [r2,#8]==0 shows ConfirmDialog "Can not is empty." (0x3ad61c @0xe5f76)
+    bool m_checkLength;           // +0xbc: ctor bool arg4 (0xe6e2c); Enter: ldrb [r7,#0xbc] @0xe5c6e gates range check, if set shows "The range of characters is: " (0x3ad630) + bounds
+    uint8_t pad_bd[3];
+    int m_minLength;              // +0xc0: ctor int arg1 (0xe6e26); Enter: ldr [r7,#0xc0] @0xe5ce4 vs trimmed length, @0xe5d3c printed as range lower bound (keyboard_ui.cpp canonical name)
+    int m_maxLength;              // +0xc4: ctor int arg2 (0xe6e30); Enter: ldr [r7,#0xc4] @0xe5dce printed as range upper bound, @0xe60b0 vs trimmed length
 
-// ADDRESS: FIRMWAREEXE 0x00077e68
-// SYMBOL: _ZN8Settings25on_network_static_clickedEv
-void Settings::on_network_static_clicked()
-{
-    ui->widgetNetworkWifi->hide();
-    ui->widgetNetworkEth->hide();
-    ui->widgetNetworkHost->hide();
-    ui->widgetNetworkStatic->show();
-    ui->widgetNetworkMode->hide();
-    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
-    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
-    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
-    ui->btnNetworkEth->setIconSize(QSize(28, 28));
-    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
-    ui->btnNetworkHost->setIconSize(QSize(28, 28));
-    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static_c.png"));
-    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
-    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
-    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
-    ui->btnNetworkMode->setIconSize(QSize(28, 28));
-    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    showNetworkStatic();
-}
+    void get_key_letter(QString str);
+    void on_toolButton_del_pressed();
+    void on_specialUp_clicked();
+    void on_specialDown_clicked();
+    void slot_click_btn_file();
+    void slot_special_clicked();
+    void on_toolButton_space_pressed();
+    void on_toolButton_1_clicked();
+    void on_toolButton_2_clicked();
+    void on_toolButton_3_clicked();
+    void on_toolButton_4_clicked();
+    void on_toolButton_5_clicked();
+    void on_toolButton_6_clicked();
+    void on_toolButton_7_clicked();
+    void on_toolButton_8_clicked();
+    void on_toolButton_9_clicked();
+    void on_toolButton_0_clicked();
+    void on_spaceNumber_clicked();
+    void on_pointNumber_clicked();
+    void on_specialSpace_clicked();
+    void on_point_clicked();
+};
 
-// ADDRESS: FIRMWAREEXE 0x00078268
-// SYMBOL: _ZN8Settings23on_network_mode_clickedEv
-void Settings::on_network_mode_clicked()
+// ADDRESS: FIRMWAREEXE 0x000e53c0
+// SYMBOL: _ZN8Keyboard25on_toolButton_del_pressedEv
+void Keyboard::on_toolButton_del_pressed()
 {
-    ui->widgetNetworkWifi->hide();
-    ui->widgetNetworkEth->hide();
-    ui->widgetNetworkHost->hide();
-    ui->widgetNetworkStatic->hide();
-    ui->widgetNetworkMode->show();
-    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
-    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
-    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
-    ui->btnNetworkEth->setIconSize(QSize(28, 28));
-    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
-    ui->btnNetworkHost->setIconSize(QSize(28, 28));
-    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static.png"));
-    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
-    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode_c.png"));
-    ui->btnNetworkMode->setIconSize(QSize(28, 28));
-    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
-    showNetworkMode();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0007b650
-// SYMBOL: _ZN8Settings19on_internal_clickedEv
-void Settings::on_internal_clicked()
-{
-    if (getConfigFile()->configFile()->getInternalFilter()) {
-        m_serial->closeLoopFan();
-        ui->internal->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
-        getConfigFile()->configFile()->setInternalFilter(false);
+    int pos = ui->lineEdit->cursorPosition();
+    if (pos > 0) {
+        m_text.remove(pos - 1, 1);
+        if (m_hidePasswd) {
+            QString mask;
+            mask.fill('*', m_text.length());
+            ui->lineEdit->setText(mask);
+        } else {
+            ui->lineEdit->setText(m_text);
+        }
+        ui->lineEdit->setCursorPosition(pos - 1);
     } else {
-        ui->internal->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
-        getConfigFile()->configFile()->setInternalFilter(true);
-        ui->external->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
-        getConfigFile()->configFile()->setExternalFilter(false);
-        m_serial->openInternalLoopFan();
+        ui->lineEdit->setCursorPosition(0);
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x0007b898
-// SYMBOL: _ZN8Settings19on_external_clickedEv
-void Settings::on_external_clicked()
+// ADDRESS: FIRMWAREEXE 0x000e6644
+// SYMBOL: _ZN8Keyboard19slot_click_btn_fileEv
+void Keyboard::slot_click_btn_file()
 {
-    if (getConfigFile()->configFile()->getExternalFilter()) {
-        m_serial->closeLoopFan();
-        ui->external->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
-        getConfigFile()->configFile()->setExternalFilter(false);
-    } else {
-        ui->external->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
-        getConfigFile()->configFile()->setExternalFilter(true);
-        ui->internal->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
-        getConfigFile()->configFile()->setInternalFilter(false);
-        m_serial->openExternalLoopFan();
+    QToolButton *btn = (QToolButton *)sender();
+    for (int i = 0; i < 26; i++) {
+        if (btn == m_letterBtns[i]) {
+            QString text = btn->text();
+            if (text == "&&") {
+                text = "&";
+            }
+            get_key_letter(text);
+        }
     }
 }
+
+// ADDRESS: FIRMWAREEXE 0x000e679c
+// SYMBOL: _ZN8Keyboard20slot_special_clickedEv
+void Keyboard::slot_special_clicked()
+{
+    QToolButton *btn = (QToolButton *)sender();
+    for (int i = 0; i < 9; i++) {
+        if (btn == m_specialBtns[i]) {
+            QString text = btn->text();
+            if (text == "&&") {
+                text = "&";
+            }
+            get_key_letter(text);
+        }
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e68f8
+// SYMBOL: _ZN8Keyboard27on_toolButton_space_pressedEv
+void Keyboard::on_toolButton_space_pressed()
+{
+    get_key_letter(" ");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6948
+// SYMBOL: _ZN8Keyboard23on_toolButton_1_clickedEv
+void Keyboard::on_toolButton_1_clicked()
+{
+    get_key_letter("1");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6998
+// SYMBOL: _ZN8Keyboard23on_toolButton_2_clickedEv
+void Keyboard::on_toolButton_2_clicked()
+{
+    get_key_letter("2");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e69e8
+// SYMBOL: _ZN8Keyboard23on_toolButton_3_clickedEv
+void Keyboard::on_toolButton_3_clicked()
+{
+    get_key_letter("3");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6a38
+// SYMBOL: _ZN8Keyboard23on_toolButton_4_clickedEv
+void Keyboard::on_toolButton_4_clicked()
+{
+    get_key_letter("4");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6a88
+// SYMBOL: _ZN8Keyboard23on_toolButton_5_clickedEv
+void Keyboard::on_toolButton_5_clicked()
+{
+    get_key_letter("5");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6ad8
+// SYMBOL: _ZN8Keyboard23on_toolButton_6_clickedEv
+void Keyboard::on_toolButton_6_clicked()
+{
+    get_key_letter("6");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6b28
+// SYMBOL: _ZN8Keyboard23on_toolButton_7_clickedEv
+void Keyboard::on_toolButton_7_clicked()
+{
+    get_key_letter("7");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6b78
+// SYMBOL: _ZN8Keyboard23on_toolButton_8_clickedEv
+void Keyboard::on_toolButton_8_clicked()
+{
+    get_key_letter("8");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6bc8
+// SYMBOL: _ZN8Keyboard23on_toolButton_9_clickedEv
+void Keyboard::on_toolButton_9_clicked()
+{
+    get_key_letter("9");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6c18
+// SYMBOL: _ZN8Keyboard23on_toolButton_0_clickedEv
+void Keyboard::on_toolButton_0_clicked()
+{
+    get_key_letter("0");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6c68
+// SYMBOL: _ZN8Keyboard22on_spaceNumber_clickedEv
+void Keyboard::on_spaceNumber_clicked()
+{
+    get_key_letter(" ");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6cb8
+// SYMBOL: _ZN8Keyboard22on_pointNumber_clickedEv
+void Keyboard::on_pointNumber_clicked()
+{
+    get_key_letter(".");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6d08
+// SYMBOL: _ZN8Keyboard23on_specialSpace_clickedEv
+void Keyboard::on_specialSpace_clicked()
+{
+    get_key_letter(" ");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6d58
+// SYMBOL: _ZN8Keyboard16on_point_clickedEv
+void Keyboard::on_point_clicked()
+{
+    get_key_letter(".");
+}
+
+namespace Ui {
+class SetTempDialog {
+public:
+    uint8_t pad0[0x1c];
+    QLabel *label;
+    uint8_t pad1[0x54 - 0x20];
+    QPushButton *numberClear;
+};
+}
+
+class SetTempDialog : public QDialog {
+public:
+    Ui::SetTempDialog *ui;
+    int m_maxTemp;
+    int m_minTemp;
+    int m_curTemp;
+
+    void sig_sendValue(int val);
+    void on_decrease_clicked();
+    void on_increase_clicked();
+    void on_ok_clicked();
+    void on_number0_clicked();
+    void on_number1_clicked();
+    void on_number2_clicked();
+    void on_number3_clicked();
+    void on_number4_clicked();
+    void on_number5_clicked();
+    void on_number6_clicked();
+    void on_number7_clicked();
+    void on_number8_clicked();
+    void on_number9_clicked();
+    void on_numberDelete_clicked();
+    void on_numberClear_clicked();
+    void on_numberClear_pressed();
+    void on_numberClear_released();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0011662c
+// SYMBOL: _ZN13SetTempDialog19on_decrease_clickedEv
+void SetTempDialog::on_decrease_clicked()
+{
+    m_curTemp = ui->label->text().toInt();
+    m_curTemp--;
+    if (m_curTemp <= m_minTemp) {
+        m_curTemp = m_minTemp;
+    }
+    ui->label->setText(QString().number(m_curTemp));
+}
+
+// ADDRESS: FIRMWAREEXE 0x001166fc
+// SYMBOL: _ZN13SetTempDialog19on_increase_clickedEv
+void SetTempDialog::on_increase_clicked()
+{
+    m_curTemp = ui->label->text().toInt();
+    m_curTemp++;
+    if (m_curTemp >= m_maxTemp) {
+        m_curTemp = m_maxTemp;
+    }
+    ui->label->setText(QString().number(m_curTemp));
+}
+
+// ADDRESS: FIRMWAREEXE 0x001167cc
+// SYMBOL: _ZN13SetTempDialog13on_ok_clickedEv
+void SetTempDialog::on_ok_clicked()
+{
+    m_curTemp = ui->label->text().toInt();
+    sig_sendValue(m_curTemp);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00116838
+// SYMBOL: _ZN13SetTempDialog18on_number0_clickedEv
+void SetTempDialog::on_number0_clicked()
+{
+    ui->label->setText(ui->label->text() + "0");
+    if (ui->label->text().toInt() > m_maxTemp) {
+        ui->label->setText("0");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011697c
+// SYMBOL: _ZN13SetTempDialog18on_number1_clickedEv
+void SetTempDialog::on_number1_clicked()
+{
+    ui->label->setText(ui->label->text() + "1");
+    if (ui->label->text().toInt() > m_maxTemp) {
+        ui->label->setText("1");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00116ac0
+// SYMBOL: _ZN13SetTempDialog18on_number2_clickedEv
+void SetTempDialog::on_number2_clicked()
+{
+    ui->label->setText(ui->label->text() + "2");
+    if (ui->label->text().toInt() > m_maxTemp) {
+        ui->label->setText("2");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00116c04
+// SYMBOL: _ZN13SetTempDialog18on_number3_clickedEv
+void SetTempDialog::on_number3_clicked()
+{
+    ui->label->setText(ui->label->text() + "3");
+    if (ui->label->text().toInt() > m_maxTemp) {
+        ui->label->setText("3");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00116d48
+// SYMBOL: _ZN13SetTempDialog18on_number4_clickedEv
+void SetTempDialog::on_number4_clicked()
+{
+    ui->label->setText(ui->label->text() + "4");
+    if (ui->label->text().toInt() > m_maxTemp) {
+        ui->label->setText("4");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00116e8c
+// SYMBOL: _ZN13SetTempDialog18on_number5_clickedEv
+void SetTempDialog::on_number5_clicked()
+{
+    ui->label->setText(ui->label->text() + "5");
+    if (ui->label->text().toInt() > m_maxTemp) {
+        ui->label->setText("5");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00116fd0
+// SYMBOL: _ZN13SetTempDialog18on_number6_clickedEv
+void SetTempDialog::on_number6_clicked()
+{
+    ui->label->setText(ui->label->text() + "6");
+    if (ui->label->text().toInt() > m_maxTemp) {
+        ui->label->setText("6");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00117114
+// SYMBOL: _ZN13SetTempDialog18on_number7_clickedEv
+void SetTempDialog::on_number7_clicked()
+{
+    ui->label->setText(ui->label->text() + "7");
+    if (ui->label->text().toInt() > m_maxTemp) {
+        ui->label->setText("7");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00117258
+// SYMBOL: _ZN13SetTempDialog18on_number8_clickedEv
+void SetTempDialog::on_number8_clicked()
+{
+    ui->label->setText(ui->label->text() + "8");
+    if (ui->label->text().toInt() > m_maxTemp) {
+        ui->label->setText("8");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011739c
+// SYMBOL: _ZN13SetTempDialog18on_number9_clickedEv
+void SetTempDialog::on_number9_clicked()
+{
+    ui->label->setText(ui->label->text() + "9");
+    if (ui->label->text().toInt() > m_maxTemp) {
+        ui->label->setText("9");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001174e0
+// SYMBOL: _ZN13SetTempDialog23on_numberDelete_clickedEv
+void SetTempDialog::on_numberDelete_clicked()
+{
+    QString text = ui->label->text();
+    ui->label->setText(text.mid(0, text.size() - 1));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011755c
+// SYMBOL: _ZN13SetTempDialog22on_numberClear_clickedEv
+void SetTempDialog::on_numberClear_clicked()
+{
+    ui->label->setText("");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001175ac
+// SYMBOL: _ZN13SetTempDialog22on_numberClear_pressedEv
+void SetTempDialog::on_numberClear_pressed()
+{
+    ui->numberClear->setIconSize(QSize(64, 64));
+    ui->numberClear->setIcon(QIcon(ICON_PATH + "main/clear_c.png"));
+}
+
+// ADDRESS: FIRMWAREEXE 0x00117670
+// SYMBOL: _ZN13SetTempDialog23on_numberClear_releasedEv
+void SetTempDialog::on_numberClear_released()
+{
+    ui->numberClear->setIconSize(QSize(64, 64));
+    ui->numberClear->setIcon(QIcon(ICON_PATH + "main/clear.png"));
+}
+
+namespace Ui {
+class CustomTemp {
+public:
+    uint8_t pad0[0x18];
+    QLabel *label;
+    uint8_t pad1[0x50 - 0x1c];
+    QPushButton *numberClear;
+};
+}
+
+class CustomTemp : public QDialog {
+public:
+    Ui::CustomTemp *ui;
+    int m_maxTemp;
+    int m_minTemp;
+    int m_curTemp;
+
+    void sig_sendValue(int val);
+    void appendDigit(const QString &digit);
+    void on_decrease_clicked();
+    void on_increase_clicked();
+    void on_number0_clicked();
+    void on_number1_clicked();
+    void on_number2_clicked();
+    void on_number3_clicked();
+    void on_number4_clicked();
+    void on_number5_clicked();
+    void on_number6_clicked();
+    void on_number7_clicked();
+    void on_number8_clicked();
+    void on_number9_clicked();
+    void on_numberDelete_clicked();
+    void on_numberClear_clicked();
+    void on_ok_clicked();
+    void on_numberClear_pressed();
+    void on_numberClear_released();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0017d094
+// SYMBOL: _ZN10CustomTemp19on_decrease_clickedEv
+void CustomTemp::on_decrease_clicked()
+{
+    m_curTemp = ui->label->text().toInt();
+    m_curTemp--;
+    if (m_curTemp <= m_minTemp) {
+        m_curTemp = m_minTemp;
+    }
+    ui->label->setText(QString().number(m_curTemp));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d164
+// SYMBOL: _ZN10CustomTemp19on_increase_clickedEv
+void CustomTemp::on_increase_clicked()
+{
+    m_curTemp = ui->label->text().toInt();
+    m_curTemp++;
+    if (m_curTemp >= m_maxTemp) {
+        m_curTemp = m_maxTemp;
+    }
+    ui->label->setText(QString().number(m_curTemp));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d234
+// SYMBOL: _ZN10CustomTemp11appendDigitERK7QString
+void CustomTemp::appendDigit(const QString &digit)
+{
+    QString newText = ui->label->text() + digit;
+    int val = newText.toInt();
+    if (val > m_maxTemp) {
+        ui->label->setText(QString::number(m_maxTemp));
+        return;
+    }
+    if (val < m_minTemp && newText.length() > 2) {
+        ui->label->setText(QString::number(m_minTemp));
+        return;
+    }
+    ui->label->setText(newText);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d384
+// SYMBOL: _ZN10CustomTemp18on_number0_clickedEv
+void CustomTemp::on_number0_clicked()
+{
+    appendDigit("0");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d3d4
+// SYMBOL: _ZN10CustomTemp18on_number1_clickedEv
+void CustomTemp::on_number1_clicked()
+{
+    appendDigit("1");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d424
+// SYMBOL: _ZN10CustomTemp18on_number2_clickedEv
+void CustomTemp::on_number2_clicked()
+{
+    appendDigit("2");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d474
+// SYMBOL: _ZN10CustomTemp18on_number3_clickedEv
+void CustomTemp::on_number3_clicked()
+{
+    appendDigit("3");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d4c4
+// SYMBOL: _ZN10CustomTemp18on_number4_clickedEv
+void CustomTemp::on_number4_clicked()
+{
+    appendDigit("4");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d514
+// SYMBOL: _ZN10CustomTemp18on_number5_clickedEv
+void CustomTemp::on_number5_clicked()
+{
+    appendDigit("5");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d564
+// SYMBOL: _ZN10CustomTemp18on_number6_clickedEv
+void CustomTemp::on_number6_clicked()
+{
+    appendDigit("6");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d5b4
+// SYMBOL: _ZN10CustomTemp18on_number7_clickedEv
+void CustomTemp::on_number7_clicked()
+{
+    appendDigit("7");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d604
+// SYMBOL: _ZN10CustomTemp18on_number8_clickedEv
+void CustomTemp::on_number8_clicked()
+{
+    appendDigit("8");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d654
+// SYMBOL: _ZN10CustomTemp18on_number9_clickedEv
+void CustomTemp::on_number9_clicked()
+{
+    appendDigit("9");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d6a4
+// SYMBOL: _ZN10CustomTemp23on_numberDelete_clickedEv
+void CustomTemp::on_numberDelete_clicked()
+{
+    QString text = ui->label->text();
+    ui->label->setText(text.mid(0, text.size() - 1));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d720
+// SYMBOL: _ZN10CustomTemp22on_numberClear_clickedEv
+void CustomTemp::on_numberClear_clicked()
+{
+    ui->label->setText("");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d770
+// SYMBOL: _ZN10CustomTemp13on_ok_clickedEv
+void CustomTemp::on_ok_clicked()
+{
+    m_curTemp = ui->label->text().toInt();
+    if (m_curTemp < m_minTemp) {
+        m_curTemp = m_minTemp;
+    }
+    if (m_curTemp > m_maxTemp) {
+        m_curTemp = m_maxTemp;
+    }
+    sig_sendValue(m_curTemp);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d7dc
+// SYMBOL: _ZN10CustomTemp22on_numberClear_pressedEv
+void CustomTemp::on_numberClear_pressed()
+{
+    ui->numberClear->setIconSize(QSize(64, 64));
+    ui->numberClear->setIcon(QIcon(ICON_PATH + "main/clear_c.png"));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017d8a0
+// SYMBOL: _ZN10CustomTemp23on_numberClear_releasedEv
+void CustomTemp::on_numberClear_released()
+{
+    ui->numberClear->setIconSize(QSize(64, 64));
+    ui->numberClear->setIcon(QIcon(ICON_PATH + "main/clear.png"));
+}
+
+namespace Ui {
+class ExtruderTypeInfo {
+public:
+    uint8_t pad0[0x4];
+    QPushButton *btnType1;
+    QPushButton *btnType2;
+    QPushButton *btnType4;
+    QPushButton *btnType3;
+};
+}
+
+class ExtruderTypeInfo : public QDialog {
+public:
+    Ui::ExtruderTypeInfo *ui;
+
+    void confirmTypeInfo(QString type);
+    void on_btnType1_clicked();
+    void on_btnType2_clicked();
+    void on_btnType3_clicked();
+    void on_btnType4_clicked();
+    void on_btnType1_pressed();
+    void on_btnType2_pressed();
+    void on_btnType3_pressed();
+    void on_btnType4_pressed();
+};
+
+// ADDRESS: FIRMWAREEXE 0x001e53e4
+// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType1_clickedEv
+void ExtruderTypeInfo::on_btnType1_clicked()
+{
+    confirmTypeInfo("0.25mm");
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001e5438
+// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType2_clickedEv
+void ExtruderTypeInfo::on_btnType2_clicked()
+{
+    confirmTypeInfo("0.4mm");
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001e548c
+// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType3_clickedEv
+void ExtruderTypeInfo::on_btnType3_clicked()
+{
+    confirmTypeInfo("0.6mm");
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001e54e0
+// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType4_clickedEv
+void ExtruderTypeInfo::on_btnType4_clicked()
+{
+    confirmTypeInfo("0.8mm");
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001e5538
+// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType1_pressedEv
+void ExtruderTypeInfo::on_btnType1_pressed()
+{
+    ui->btnType1->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
+    ui->btnType2->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnType3->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnType4->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001e5640
+// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType2_pressedEv
+void ExtruderTypeInfo::on_btnType2_pressed()
+{
+    ui->btnType1->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnType2->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
+    ui->btnType3->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnType4->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001e5748
+// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType3_pressedEv
+void ExtruderTypeInfo::on_btnType3_pressed()
+{
+    ui->btnType1->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnType2->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnType3->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
+    ui->btnType4->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001e5850
+// SYMBOL: _ZN16ExtruderTypeInfo19on_btnType4_pressedEv
+void ExtruderTypeInfo::on_btnType4_pressed()
+{
+    ui->btnType1->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnType2->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnType3->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnType4->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
+}
+
