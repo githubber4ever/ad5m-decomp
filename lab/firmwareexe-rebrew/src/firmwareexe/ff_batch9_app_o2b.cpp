@@ -1,15 +1,15 @@
 // TU boundary (consolidation review): mixed-class -O2 leftover TU, NOT a
 // single original class TU. Functions: downloadProgress free func
-// (0x001020f0), Settings slots (0x00079300, 0x0007b234, 0x0007ac1c SKIP/no
-// SIZE), AppClient::appFastUpdateStatus (0x001b11a0). All share
+// (0x001020f0), Settings slots (0x00079300, 0x0007b234, 0x0007ac1c),
+// AppClient::appFastUpdateStatus (0x001b11a0). All share
 // -O2 -ffunction-sections (rebrew-functions.toml) but no Qt includes, so
 // they must not merge with the -O2 Qt-include TUs (ff_batch11_serial_app,
 // settings_ui) nor with -O0 ffsdk/OSS TUs. AppClient::appFastUpdateStatus
 // is VA-contiguous with the AppClient cluster in ff_batch11_serial_app
-// (0x001b1264-0x001b1d2c) and verified RELOC under that TU's Qt flags;
-// a binding move needs rebind (currently blocked: project discovers only
-// .c sources, so rebind refuses .cpp), so keep the binding until fixed.
-// preAutoCalibration (0x0007ac1c) has no SIZE row; do not invent one here.
+// (0x001b1264-0x001b1d2c); a binding move needs rebind (currently blocked:
+// project discovers only .c sources, so rebind refuses .cpp), so keep the
+// binding until fixed. preAutoCalibration (0x0007ac1c, 148B) is bound
+// via its ADDRESS/SYMBOL annotations below and verified RELOC.
 
 #include <stdint.h>
 #include <stddef.h>
