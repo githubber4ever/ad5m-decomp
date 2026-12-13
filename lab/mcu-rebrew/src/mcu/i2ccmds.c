@@ -62,7 +62,7 @@ void command_i2c_modify_bits(uint32_t *args) {
     uint8_t reg_len = args[1];
     uint8_t *reg = command_decode_ptr(args[2]);
     uint32_t clear_set_len = args[3];
-    if (clear_set_len % 2 != 0) {
+    if (clear_set_len % 2 != 0 || clear_set_len / 2 > 255 || reg_len + clear_set_len / 2 > 255) {
         ff_shutdown_code = 28;
         sched_shutdown(lookup_static_string_id("i2c_modify_bits: Odd number of bits!"));
     }

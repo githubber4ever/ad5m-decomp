@@ -174,6 +174,9 @@ int InputCamera::checkCameraSupportFormat()
 // ADDRESS: FIRMWAREEXE 0x0021dca0
 int InputCamera::getConnectedClientNumber()
 {
+    if (!m_clientInfo) {
+        return 0;
+    }
     pthread_mutex_lock(&m_clientInfo->mutex);
     int num = m_clientInfo->clientCount;
     pthread_mutex_unlock(&m_clientInfo->mutex);

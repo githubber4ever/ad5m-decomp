@@ -119,7 +119,7 @@ int NetworkServer::stop()
             return -errno;
         }
     }
-    if (pthread_cancel(m_thread) != 0) {
+    if (m_thread != 0 && pthread_cancel(m_thread) != 0) {
         fprintf(stderr, "NetworkServer::stop(%d) cancel failed: %s\n", 98, strerror(errno));
         return -errno;
     }
