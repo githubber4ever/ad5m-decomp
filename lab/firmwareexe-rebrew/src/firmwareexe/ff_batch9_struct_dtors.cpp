@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <string>
+#include <time.h>
 
 // Struct destructors grab-bag: 31 unrelated POD/string-struct
 // dtors with scattered VAs (no shared original TU). Kept together
@@ -53,19 +54,23 @@ struct MqttMgrRegInfo {
 // SYMBOL: _ZN14MqttMgrRegInfoD1Ev
 MqttMgrRegInfo::~MqttMgrRegInfo() {}
 
+// Canonical names per ff_batch8_structs.cpp PrinterInfo (CloudClient::
+// registerPrinter @0x2c7534 JSON keys registrationCode/printerName/
+// vid/pid/sn/mac/printerType/measure/extruderCount/extruderSepCount/
+// version/authToken at +0x00..+0x2c). Layout/types unchanged.
 struct PrinterInfo {
-    std::string s0; // +0x00 (ff_batch8_structs.cpp PrinterInfo)
-    std::string s1; // +0x04
-    std::string s2; // +0x08
-    std::string s3; // +0x0c
-    std::string s4; // +0x10
-    std::string s5; // +0x14
-    std::string s6; // +0x18
-    std::string s7; // +0x1c
-    int i8;          // +0x20 (ff_batch8_structs.cpp PrinterInfo)
-    int i9;          // +0x24
-    std::string s10; // +0x28
-    std::string s11; // +0x2c
+    std::string registrationCode; // +0x00
+    std::string printerName;      // +0x04
+    std::string vid;              // +0x08
+    std::string pid;              // +0x0c
+    std::string sn;               // +0x10
+    std::string mac;              // +0x14
+    std::string printerType;      // +0x18
+    std::string measure;          // +0x1c
+    int extruderCount;            // +0x20
+    int extruderSepCount;         // +0x24
+    std::string version;          // +0x28
+    std::string authToken;        // +0x2c
     ~PrinterInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x0005f9e8
@@ -303,60 +308,68 @@ struct ThreadArg {
 // SYMBOL: _ZN9ThreadArgD1Ev
 ThreadArg::~ThreadArg() {}
 
-// Canonical per ff_batch8_structs.cpp: StatusRsp{s0,s1,s2,i3,s4,s5,
-// data:StatusRspData{s0..s4}} (11 words, sizeof 0x2c); the old flat
-// s4..s10 spelling here had identical offsets/types, only the tail
-// grouping/names differed. Layout unchanged.
+// Canonical per ff_batch8_structs.cpp (parseRsp @0x2c930c): StatusRsp
+// +0x00 registrationCode, +0x04 authToken, +0x08 printerName, +0x0c
+// errorCode int, +0x10 message, +0x14 command; data StatusRspData
+// jobId/gcodePath/gcodeName/tmpModel/support at +0x18..+0x28
+// (sizeof 0x2c). Layout/types unchanged.
 struct StatusRspData {
-    std::string s0; // +0x18 (StatusRsp::data.s0)
-    std::string s1; // +0x1c
-    std::string s2; // +0x20
-    std::string s3; // +0x24
-    std::string s4; // +0x28
+    std::string jobId;      // +0x18 (StatusRsp::data.jobId)
+    std::string gcodePath;  // +0x1c
+    std::string gcodeName;  // +0x20
+    std::string tmpModel;   // +0x24
+    std::string support;    // +0x28
 };
 
 struct StatusRsp {
-    std::string s0; // +0x00 (ff_batch8_structs.cpp StatusRsp)
-    std::string s1; // +0x04
-    std::string s2; // +0x08
-    int i3;          // +0x0c (ff_batch8_structs.cpp StatusRsp)
-    std::string s4; // +0x10
-    std::string s5; // +0x14
-    StatusRspData data; // +0x18..+0x2b (StatusRspData::s0..s4)
+    std::string registrationCode; // +0x00
+    std::string authToken;        // +0x04
+    std::string printerName;      // +0x08
+    int errorCode;                // +0x0c
+    std::string message;          // +0x10
+    std::string command;          // +0x14
+    StatusRspData data; // +0x18..+0x2b
     ~StatusRsp();
 };
 // ADDRESS: FIRMWAREEXE 0x0010a8d4
 // SYMBOL: _ZN9StatusRspD1Ev
 StatusRsp::~StatusRsp() {}
 
+// Canonical per ff_batch8_structs.cpp StatusDetail (status2json
+// @0x2c875c JSON keys printerName/registrationCode/firmwareVersion/
+// printerType/measure/ipAddress/door/filament/cumulativeFilament/
+// jobId/jobStatus/jobErrorCode/gcodePath/gcodeName/tmpModel/support/
+// printProgress/duration/curTemps/targetTemps/platformCurTemp/
+// platformTargetTemp/downloadProgress/estimateTime/
+// estimateLengthRight/estimateLengthLeft). Layout/types unchanged.
 struct StatusDetail {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    std::string s_3; // +0xc
-    std::string s_4; // +0x10
-    std::string s_5; // +0x14
-    int i6;          // +0x18 (ff_batch8_structs.cpp StatusDetail)
-    int i7;          // +0x1c
-    int i8;          // +0x20
-    std::string s_6; // +0x24
-    std::string s_7; // +0x28
-    int i11;         // +0x2c
-    std::string s_8; // +0x30
-    std::string s_9; // +0x34
-    std::string s_10; // +0x38
-    std::string s_11; // +0x3c
-    int i16;         // +0x40
-    int i17;         // +0x44
+    std::string printerName;       // +0x00
+    std::string registrationCode;  // +0x04
+    std::string firmwareVersion;   // +0x08
+    std::string printerType;       // +0x0c
+    std::string measure;           // +0x10
+    std::string ipAddress;         // +0x14
+    int door;                      // +0x18
+    int filament;                  // +0x1c
+    int cumulativeFilament;        // +0x20
+    std::string jobId;             // +0x24
+    std::string jobStatus;         // +0x28
+    int jobErrorCode;              // +0x2c
+    std::string gcodePath;         // +0x30
+    std::string gcodeName;         // +0x34
+    std::string tmpModel;          // +0x38
+    std::string support;           // +0x3c
+    int printProgress;             // +0x40
+    int duration;                  // +0x44
     struct Pair { int a; int b; };
-    Pair d18;        // +0x48
-    Pair d19;        // +0x50
-    int i20;         // +0x58
-    int i21;         // +0x5c
-    int i22;         // +0x60
-    int i23;         // +0x64
-    int i24;         // +0x68
-    int i25;         // +0x6c (sizeof = 0x70)
+    Pair curTemps;                 // +0x48
+    Pair targetTemps;              // +0x50
+    int platformCurTemp;           // +0x58
+    int platformTargetTemp;        // +0x5c
+    int downloadProgress;          // +0x60
+    int estimateTime;              // +0x64
+    int estimateLengthRight;       // +0x68
+    int estimateLengthLeft;        // +0x6c (sizeof = 0x70)
     ~StatusDetail();
 };
 // ADDRESS: FIRMWAREEXE 0x0010abf0
@@ -391,7 +404,7 @@ enum PackageType { PKG_KERNEL = 0, PKG_CONTROL = 1, PKG_LIBRARY = 2, PKG_SOFTWAR
 struct PackageInfo {
     PackageType type;    // +0x00 (ff_batch8_structs.cpp / ff_batch10_o0_sdk2.cpp)
     int forceUpdate;     // +0x04 (force_update JSON)
-    uint32_t field8;     // +0x08 (zeroed with md5 at pkg construction)
+    time_t buildTime;    // +0x08 (parserPackageInfo JSON "BuildTime", ff_batch8_structs.cpp)
     std::string ver;     // +0x0c (newVer.substr(1))
     std::string md5;     // +0x10 (getUpdateDownLoadUrl md5 out-param)
     std::string url;     // +0x14 (getUpdateDownLoadUrl result)

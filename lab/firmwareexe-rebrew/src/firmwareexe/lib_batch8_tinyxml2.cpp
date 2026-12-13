@@ -393,11 +393,17 @@ public:
     void PushText(double value);
 private:
     // _elementJustOpened @+0x04 proven by SealElementIfJustOpened
-    // @0x34db2c (`ldrb [r3,#4]`/`strb [r3,#4]`); upstream tail after
-    // it is _stack (DynArray<const char*,10>), then _firstElement/
-    // _fp/_depth/... — none accessed by this TU (only PrintSpace/
-    // SealElementIfJustOpened/PushAttribute/PushText forwarders), so
-    // no padding modelled past +0x04. vptr comes from XMLVisitor.
+    // @0x34db2c (`ldrb [r3,#4]`/`strb [r3,#4]`); upstream tinyxml2.h
+    // (third_party/aliyun-oss-cpp-sdk/.../tinyxml2.h:2283) tail after
+    // it: _stack DynArray<const char*,10> @+0x08 (ptr+10 ptrs+2 ints
+    // = 0x38B, ends +0x40), _firstElement/_fp/_depth/_textDepth/
+    // _processEntities/_compactMode to +0x4d (lib_batch7_tinyxml2.cpp
+    // CompactMode ldrb [r3,#0x4d]). None accessed by this TU (only
+    // PrintSpace/SealElementIfJustOpened/PushAttribute/PushText
+    // forwarders), and modelling the non-trivial _stack member here
+    // would add ctor/dtor codegen sibling TUs document as regressing
+    // (lib_batch7_tinyxml2.cpp:456), so no padding modelled past
+    // +0x04. vptr comes from XMLVisitor.
     bool _elementJustOpened; // +0x04
 };
 

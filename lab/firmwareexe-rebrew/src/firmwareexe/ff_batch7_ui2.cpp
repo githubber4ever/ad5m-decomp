@@ -294,6 +294,8 @@ namespace Ui {
 class LoadFilament;
 class ChangeFilament;
 class License;
+class CloudSliceQueueDialog;
+class CloudSliceProgressDialog;
 }
 
 class LoadFilament : public QWidget {
@@ -665,9 +667,12 @@ void CancelDialog::on_close_clicked()
 // CloudSlice closeEvent pair @0x264230/@0x264f28 (VA-ordered)
 // ============================================================
 
+// Canonical per ff_batch11_dialogs.cpp CloudSliceQueueDialog:
+// Ui::CloudSliceQueueDialog* ui@+0x14 (pad1 here owns that word),
+// bool m_closed@+0x18 (set in closeEvent below). Layout unchanged.
 class CloudSliceQueueDialog : public QDialog {
 public:
-    uint8_t pad1[4];
+    Ui::CloudSliceQueueDialog *ui; // +0x14 (canonical Ui::*)
     bool m_closed; // +0x18
     void closeEvent(QCloseEvent *e);
 };
@@ -682,9 +687,12 @@ void CloudSliceQueueDialog::closeEvent(QCloseEvent *e)
     QDialog::closeEvent(e);
 }
 
+// Canonical per ff_batch11_dialogs.cpp CloudSliceProgressDialog:
+// Ui::CloudSliceProgressDialog* ui@+0x14 (pad1 here owns that word),
+// bool m_closed@+0x18. Layout unchanged.
 class CloudSliceProgressDialog : public QDialog {
 public:
-    uint8_t pad1[4];
+    Ui::CloudSliceProgressDialog *ui; // +0x14 (canonical Ui::*)
     bool m_closed; // +0x18
     void closeEvent(QCloseEvent *e);
 };
