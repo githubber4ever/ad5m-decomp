@@ -102,8 +102,10 @@ class Owner {
 public:
     Owner();
 private:
-    _S f0_;
-    _S f1_;
+    // Upstream Owner.h: std::string id_, displayName_ (binary
+    // 0x316a24 calls string C1 at +0,+4 in this order).
+    _S id_;
+    _S displayName_;
 };
 // ADDRESS: FIRMWAREEXE 0x00316a24
 // SYMBOL: _ZN12AlibabaCloud3OSS5OwnerC1Ev
@@ -119,7 +121,10 @@ private:
     _S f3_;
     _S f4_;
     uint8_t p0_[4];
-    _M f5_;
+    // Upstream Bucket.h: Owner owner_ at +24 (8 bytes: id_ +
+    // displayName_); binary 0x316a48 calls Owner C1 at +24, not a
+    // map C1, so _M placeholder was wrong size/type.
+    Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x00316a48
 // SYMBOL: _ZN12AlibabaCloud3OSS6BucketC1Ev

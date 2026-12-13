@@ -51,10 +51,6 @@ enum XMLError {
 
 class StrPair {
 public:
-    enum {
-        NEEDS_FLUSH = 0x100
-    };
-
     int _flags;    // +0x00
     char *_start;  // +0x04
     char *_end;    // +0x08
@@ -64,6 +60,14 @@ public:
     void Set(char *start, char *end, int flags);
     bool Empty() const;
     void SetInternedStr(const char *str);
+
+private:
+    // Upstream tinyxml2 6.2.0 (aliyun-oss-cpp-sdk vendored copy):
+    // private enum, values evidenced by Set() OR-ing 0x100.
+    enum {
+        NEEDS_FLUSH = 0x100,
+        NEEDS_DELETE = 0x200
+    };
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034e018
@@ -235,7 +239,7 @@ public:
 
     XMLDocument *_document;  // +0x04
     XMLNode *_parent;        // +0x08
-    StrPair _value;          // +0x0c (12 bytes -> +0x18)
+    mutable StrPair _value;  // +0x0c (12 bytes -> +0x18; upstream mutable)
     int _parseLineNum;       // +0x18
     XMLNode *_firstChild;    // +0x1c
     XMLNode *_lastChild;     // +0x20
@@ -494,8 +498,8 @@ public:
     // _parseLineNum +0x1c, _next +0x20, _memPool +0x24. Virtual dtor
     // (vtable 0x69c2c8: D1/D0 only) declared in sibling tinyxml2_extra.cpp.
     virtual ~XMLAttribute();
-    StrPair _name;           // +0x04 (12 bytes)
-    StrPair _value;          // +0x10 (12 bytes)
+    mutable StrPair _name;   // +0x04 (12 bytes; upstream mutable)
+    mutable StrPair _value;  // +0x10 (12 bytes; upstream mutable)
     int _parseLineNum;       // +0x1c
     XMLAttribute *_next;     // +0x20
     void *_memPool;          // +0x24
