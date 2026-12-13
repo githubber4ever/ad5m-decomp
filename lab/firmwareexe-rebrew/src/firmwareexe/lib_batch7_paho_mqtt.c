@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <sys/time.h>
 #include <semaphore.h>
+#include <unistd.h>
+#include <stdio.h>
 
 typedef struct ListElementStruct {
     struct ListElementStruct *prev;
@@ -155,4 +157,132 @@ void MQTTProtocol_closeSession(MQTTClientSession *client, int sendwill)
 {
     (void)sendwill;
     nextOrClose(client->c, -3, "closeSession");
+}
+
+extern void StackTrace_entry(const char *name, int line, int level);
+extern void StackTrace_exit(const char *name, int line, int level, int arg);
+extern void *mymalloc(const char *file, int line, size_t size);
+extern void myfree(const char *file, int line, void *ptr);
+extern void MQTTProperties_free(void *props);
+
+// ADDRESS: FIRMWAREEXE 0x00382900
+void MQTTAsync_sleep(int seconds)
+{
+    StackTrace_entry("MQTTAsync_sleep", 105, 3);
+    usleep((useconds_t)seconds * 1000);
+    StackTrace_exit("MQTTAsync_sleep", 111, 0, 3);
+}
+
+// ADDRESS: FIRMWAREEXE 0x003821f8
+void MQTTAsync_free(void *ptr)
+{
+    StackTrace_entry("MQTTAsync_free", 1828, 3);
+    myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1829, ptr);
+    StackTrace_exit("MQTTAsync_free", 1830, 0, 3);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00382234
+void *MQTTAsync_malloc(size_t size)
+{
+    void *result;
+    StackTrace_entry("MQTTAsync_malloc", 1843, 3);
+    result = mymalloc("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1844, size);
+    StackTrace_exit("MQTTAsync_malloc", 1846, result != NULL, 3);
+    return result;
+}
+
+// ADDRESS: FIRMWAREEXE 0x003821a4
+void MQTTAsync_freeMessage(void *msg)
+{
+    void **slot = (void **)msg;
+    StackTrace_entry("MQTTAsync_freeMessage", 1821, 3);
+    MQTTProperties_free((char *)*slot + 32);
+    myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1823, *(void **)((char *)*slot + 12));
+    myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1824, *slot);
+    *slot = NULL;
+    StackTrace_exit("MQTTAsync_freeMessage", 1826, 0, 3);
+}
+
+struct MQTTAsyncVersionInfo {
+    char *name;
+    char *value;
+};
+
+static struct {
+    uint32_t pad0;
+    struct MQTTAsyncVersionInfo entries[3];
+    struct MQTTAsyncVersionInfo terminator;
+    uint8_t pad24[0x68 - 0x24];
+    char errorBuf[30];
+} s_asyncGlobals;
+
+extern void Log(int level, int trace, const char *format, ...);
+
+// ADDRESS: FIRMWAREEXE 0x00382020
+struct MQTTAsyncVersionInfo *MQTTAsync_getVersionInfo(void)
+{
+    s_asyncGlobals.entries[0].name = "Product name";
+    s_asyncGlobals.entries[0].value = "Eclipse Paho Asynchronous MQTT C Client Library";
+    s_asyncGlobals.entries[1].name = "Version";
+    s_asyncGlobals.entries[1].value = "1.3.13";
+    s_asyncGlobals.entries[2].name = "Build level";
+    s_asyncGlobals.entries[2].value = "2026-04-21T08:23:12Z";
+    s_asyncGlobals.terminator.name = NULL;
+    s_asyncGlobals.terminator.value = NULL;
+    return &s_asyncGlobals.entries[0];
+}
+
+// ADDRESS: FIRMWAREEXE 0x00382074
+char *MQTTAsync_strerror(int code)
+{
+    switch (code) {
+    case -19:
+        return "maxBufferedMessages in the connect options must be >= 0";
+    case -18:
+        return "Connect or disconnect command ignored";
+    case -17:
+        return "Zero length will topic on connect";
+    case -16:
+        return "Client created for another version of MQTT";
+    case -15:
+        return "Options for wrong MQTT version";
+    case -14:
+        return "Invalid protocol scheme";
+    case -13:
+        return "SSL is not supported";
+    case -12:
+        return "No more messages can be buffered";
+    case -11:
+        return "Operation discarded before completion";
+    case -10:
+        return "Too many pending commands";
+    case -9:
+        return "Invalid QoS value";
+    case -8:
+        return "Bad structure";
+    case -7:
+        return "Topic containing NULL characters has been truncated";
+    case -6:
+        return "Invalid (NULL) parameter";
+    case -5:
+        return "Invalid UTF8 string";
+    case -4:
+        return "Maximum in-flight messages amount reached";
+    case -3:
+        return "Disconnected";
+    case -2:
+        return "Persistence error";
+    case -1:
+        return "Failure";
+    case 0:
+        return "Success";
+    default: {
+        int n = snprintf(s_asyncGlobals.errorBuf, 30, "Unknown error code %d", code);
+        if ((unsigned int)n > 29) {
+            Log(5, 0, "Error writing %d chars with snprintf", n);
+            s_asyncGlobals.errorBuf[29] = '\0';
+        }
+        return s_asyncGlobals.errorBuf;
+    }
+    }
 }
