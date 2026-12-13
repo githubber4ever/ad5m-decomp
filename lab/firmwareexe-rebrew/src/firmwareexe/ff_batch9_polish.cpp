@@ -4,7 +4,7 @@
 #include <time.h>
 #include <string>
 
-extern "C" void bzero(void *s, size_t n);
+extern "C" void bzero(void *s, unsigned long n);
 
 // ============================================================
 // QrencodeApp::invertAndAddFive
@@ -38,7 +38,7 @@ public:
 std::string AppClient::timeToString(long t)
 {
     char buf[32];
-    bzero(buf, sizeof(buf));
+    bzero(buf, 32);
     struct tm *tm_info = localtime(&t);
     strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", tm_info);
     return std::string(buf);
