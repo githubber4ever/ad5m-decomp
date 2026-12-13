@@ -11,6 +11,15 @@
 #include <QtGui/QWidget>
 #include <stdint.h>
 
+// TU ownership (consolidated view; see rebrew-functions.toml for per-VA
+// flags/status bindings -- do not move bodies without rebrew tooling):
+//   MoreInfo     moreInfo.cpp      VA 0x0008cbc4-0x00091288  -O2 Qt
+//   MachineInfo  machineInfo.cpp   VA 0x0019c4a4-0x0019fc54  -O2 Qt
+// Ranges are disjoint (non-contiguous), so the two classes are kept as
+// separate sections of this file only until their bindings can be split
+// with rebrew tooling; they must not be merged with -O0 (ffsdk/OSS)
+// TUs. Moc bodies for these classes live in moc_*.cpp TUs.
+
 // Stock moreInfo.cpp/machineInfo.cpp each own a file-local ICON_PATH
 // (_ZL9ICON_PATH, 4B in .bss; 173 such copies in .symtab, no global
 // _Z9ICON_PATH). Keep this TU's copy file-local too, not extern.

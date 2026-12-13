@@ -7,6 +7,14 @@
 #include <QtCore/QString>
 #include <QtCore/QTimer>
 
+// TU ownership: MainWindow app TU (class-owned; registered bodies
+// VA 0x00044910-0x0005a408 in file order, see rebrew-functions.toml).
+// Helper stub classes (QWidget/QDialog, ffsdk::Mutex/Singleton,
+// SerialObject/AppClient, dialog stubs) are declarations for this TU's
+// MainWindow bodies only -- canonical definitions live in their own
+// TUs (moc_main_window.cpp for moc signals, serial_object.cpp,
+// ff_batch11_mainwindow.cpp). Do not merge moc bodies into this file.
+
 struct QWidgetData {
     uint32_t winid;
     uint32_t widget_attributes;

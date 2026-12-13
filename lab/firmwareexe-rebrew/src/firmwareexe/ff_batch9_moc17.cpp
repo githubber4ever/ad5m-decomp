@@ -2,7 +2,10 @@
 // qt_static_metacall bodies (part.0 0x00267988, full 0x002679dc) in VA
 // order; qt_metacall bridge below is unregistered here (registered
 // VA 0x00267a18 lives in moc_metacall.cpp).
-//
+// TU ownership: moc_home.cpp -- generated moc TU for class Home only
+// (-O2 Qt moc; registered VAs 0x00267988 .part.0 + 0x002679dc full).
+// Keep separated from Home app bodies and from the all-classes
+// qt_metacall TU (moc_metacall.cpp): moc/app stub vtables differ.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

@@ -4,6 +4,16 @@
 #include <utility>
 #include <vector>
 
+// TU ownership: -O0 struct ctors/copy-assign/dtor TU (rebrew-functions.toml
+// binds every VA below at -O0). Two class clusters, kept together only
+// because both are -O0 plain-struct TUs with no Qt dependency:
+//   PrinterInfo/PrinterStatus/StatusRspData/StatusRsp (+StatusDetail)
+//     VA 0x002ca00c-0x002ca918
+//   ffupserver::CheckParam/PkgDownloadInfo/DownloadParam/PackageInfo/
+//     PackageUpdateInfo/RequestParam   VA 0x002cefa8-0x002d2508
+// Do not merge with -O2 Qt TUs. Canonical layouts are cross-checked in
+// ff_batch9_struct_dtors.cpp / ff_batch10_o0_sdk2.cpp (see below).
+
 struct PrinterInfo {
     std::string s0;
     std::string s1;
