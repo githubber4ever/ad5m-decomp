@@ -273,14 +273,21 @@ public:
 // _ZTV13UpdateManager @0x3de028 slots meta/cast/call/D1/D0;
 // ctor @0x155a89 calls QObjectC2. QObject layout (vptr+0, d_ptr+4)
 // occupies head of pad0; member offsets unchanged.
+// Field names/types canonical per mqtt_update_mgr.cpp UpdateManager:
+// +0x6c is update_firmware_process m_process (set/getCurrentFirmware-
+// UpdateProcess lock m_processMutex at +0x70 @0x152d68/0x152d84),
+// +0xdc is ffupserver::UpdateServer m_updateServer. +0x30 CheckParam
+// slot has no named accessor in canonical TU (m_pkgUpdateInfo +0x14
+// there is a different member); kept.
+enum update_firmware_process { UPDATE_IDLE = 0 };
 class UpdateManager : public QObject {
 public:
     uint8_t pad0[0x30 - 8];
     ffupserver::CheckParam m_checkParam; // +0x30
-    int m_state;                         // +0x6c
-    pthread_mutex_t m_mtx;               // +0x70
+    update_firmware_process m_process;   // +0x6c (mqtt_update_mgr.cpp m_process)
+    pthread_mutex_t m_processMutex;      // +0x70 (24B -> +0x88; mqtt_update_mgr.cpp)
     uint8_t pad88[0x54];
-    ffupserver::UpdateServer m_server;   // +0xdc
+    ffupserver::UpdateServer m_updateServer; // +0xdc (mqtt_update_mgr.cpp m_updateServer)
 
     void onCheckUpdateCallback(const ffupserver::PackageUpdateInfo &info);
     int checkUpdateFromUpdateSever();
@@ -290,10 +297,10 @@ public:
 // SYMBOL: _ZN13UpdateManager26checkUpdateFromUpdateSeverEv
 int UpdateManager::checkUpdateFromUpdateSever()
 {
-    pthread_mutex_lock(&m_mtx);
-    m_state = 0;
-    pthread_mutex_unlock(&m_mtx);
-    int ret = m_server.checkUpdate(
+    pthread_mutex_lock(&m_processMutex);
+    m_process = UPDATE_IDLE;
+    pthread_mutex_unlock(&m_processMutex);
+    int ret = m_updateServer.checkUpdate(
         m_checkParam,
         std::bind(&UpdateManager::onCheckUpdateCallback, this, std::placeholders::_1));
     if (ret != 0) {
@@ -308,7 +315,11 @@ int UpdateManager::checkUpdateFromUpdateSever()
 
 class GlobalApplication : public QApplication {
 public:
-    QTimer *m_timer;        // +0x08
+    // QApplication stub above is empty (QObject 8B); m_timer at +0x08
+    // proves the +0x04 slot is inherited d_ptr (sibling TUs spell it
+    // m_dptr) -- not a new member: adding one shifts m_mutex to +0x10
+    // and breaks ctor @0x1a9c20 (verified). Keep offsets only.
+    QTimer *m_timer;        // +0x08 (new QTimer(0) in ctor below)
     ffsdk::Mutex m_mutex;   // +0x0c
 
     GlobalApplication(int &argc, char **argv);
@@ -339,12 +350,16 @@ public:
 
 class CameraFacade : public QObject {
 public:
-    ffsdk::Mutex m_mtx0;    // +0x08
-    ffsdk::Mutex m_mtx1;    // +0x20
-    ffsdk::Mutex m_mtx2;    // +0x38
-    ffsdk::Mutex m_mtx3;    // +0x50
-    ffsdk::Mutex m_mtx4;    // +0x68
-    ffsdk::Mutex m_mtx5;    // +0x80
+    // Evidenced slots per camera_ui.cpp: m_openMutex +0x20 (openCamera
+    // locks it @0x231324), m_runningMutex +0x68 (set/getCameraRunning
+    // @0x230f5c/0x230f7c). Remaining mutex slots (+0x08/+0x38/+0x50/+0x80)
+    // have no accessor in any TU; kept as opaque pads, not renames.
+    ffsdk::Mutex pad_mtx0;      // +0x08 (unnamed in any TU)
+    ffsdk::Mutex m_openMutex;   // +0x20 (camera_ui.cpp openCamera)
+    ffsdk::Mutex pad_mtx2;      // +0x38 (unnamed in any TU)
+    ffsdk::Mutex pad_mtx3;      // +0x50 (unnamed in any TU)
+    ffsdk::Mutex m_runningMutex; // +0x68 (camera_ui.cpp set/getCameraRunning)
+    ffsdk::Mutex pad_mtx5;      // +0x80 (unnamed in any TU)
     bool m_cameraRunning;   // +0x98 (camera_ui.cpp m_cameraRunning)
     uint8_t pad99[0x02];
     bool m_flag9b;          // +0x9b
@@ -358,11 +373,11 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00230e60
 // SYMBOL: _ZN12CameraFacadeC1Ev
 CameraFacade::CameraFacade()
-    : QObject(0), m_mtx0(), m_mtx1(), m_mtx2(), m_mtx3(), m_mtx4(), m_mtx5()
+    : QObject(0), pad_mtx0(), m_openMutex(), pad_mtx2(), pad_mtx3(), m_runningMutex(), pad_mtx5()
 {
     m_flag9b = false;
     m_control = new CameraControl();
-    m_mtx4.lock();
+    m_runningMutex.lock();
     m_cameraRunning = false;
-    m_mtx4.unlock();
+    m_runningMutex.unlock();
 }

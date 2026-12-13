@@ -307,11 +307,11 @@ public:
 };
 struct Ui_MainWindow {
     uint8_t pad00[0x04]; // +0x00 (pad0a in ff_batch11_mainwindow.cpp; unclaimed)
-    QWidget *w04;    // +4 (ff_batch11_mainwindow.cpp Ui_MainWindow::w04)
-    QPushButton *btnNext08; // +8 (ff_batch11_mainwindow.cpp: btnNext08 "Next")
+    QWidget *guiderWidget; // +0x04 (ff_batch11_mainwindow.cpp Ui_MainWindow::guiderWidget, setObjectName "guiderWidget" in setupUi)
+    QPushButton *btnNext08; // +0x08 (ff_batch11_mainwindow.cpp: btnNext08 "Next")
     uint8_t pad_0c[0x38];
     QPushButton *btnSkip44; // +0x44 (ff_batch11_mainwindow.cpp: btnSkip44 "Skip")
-    QLabel *label48;        // +0x48 (ff_batch11_mainwindow.cpp: label48 "Select the language")
+    QLabel *selectLan;      // +0x48 (ff_batch11_mainwindow.cpp Ui_MainWindow::selectLan, setObjectName "selectLan", QLabel ctor; was label48)
 };
 class MainWindow : public QWidget {
 public:
@@ -342,9 +342,9 @@ void MainWindow::startPolarCloud()
 // ADDRESS: FIRMWAREEXE 0x0004878c
 void MainWindow::on_Next_clicked()
 {
-    ui->w04->setVisible(false);
+    ui->guiderWidget->setVisible(false);
     ui->btnSkip44->setVisible(false);
-    ui->label48->setVisible(false);
+    ui->selectLan->setVisible(false);
     ui->btnNext08->setVisible(false);
     QTimer::singleShot(10, this, "1showGuiderStart()");
     update();

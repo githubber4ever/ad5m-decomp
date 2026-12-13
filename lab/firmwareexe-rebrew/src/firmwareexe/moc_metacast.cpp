@@ -6,6 +6,13 @@
 // ff_batch9_moc_metacall.cpp / ff_batch10_net_cloud2.cpp (-O2 only;
 // never merge -O0 OSS/ffsdk library TUs into this TU). Non-moc
 // bodies stay in their class TUs.
+// Base-class fidelity: metacast-only blocks below inherit QObject
+// directly (only qt_metacast's own slot matters for codegen here);
+// classes with a qt_metacall body inherit their TI-proven base
+// (SelectDialog/NetworkEth/GuiderPrintState : QDialog, _ZTI*
+// base _ZTI7QDialog in ff_batch7_ui/ff_batch11_*). Do not "fix"
+// metacast-only bases without re-test: QDialog::qt_metacall chain
+// changes emitted code for metacall blocks.
 #include <string.h>
 #include <stdint.h>
 #include <string>
