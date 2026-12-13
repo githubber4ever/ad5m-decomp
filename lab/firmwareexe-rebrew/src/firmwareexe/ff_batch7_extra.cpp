@@ -80,12 +80,9 @@ public:
 
 extern bool qRegisterResourceData(int version, const unsigned char *tree, const unsigned char *name, const unsigned char *data);
 extern bool qUnregisterResourceData(int version, const unsigned char *tree, const unsigned char *name, const unsigned char *data);
-extern const unsigned char qt_resource_struct_res[];
-extern const unsigned char qt_resource_name_res[];
-extern const unsigned char qt_resource_data_res[];
-extern const unsigned char qt_resource_struct_lang[];
-extern const unsigned char qt_resource_name_lang[];
-extern const unsigned char qt_resource_data_lang[];
+// qt_resource_*_res/_lang are defined (static, internal linkage) in
+// ff_batch9_utils_app.cpp / ff_batch9_free_funcs.cpp and used only there;
+// extern declarations for them here were unused and linkage-mismatched.
 
 extern "C" int curl_global_init(long flags);
 extern "C" void curl_global_cleanup();

@@ -17,7 +17,7 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class License : public QDialog {
+class License : public QWidget {
 public:
     void on_up_pressed();
     void on_down_pressed();
@@ -44,15 +44,6 @@ void License::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, voi
     }
     (void)_a;
 }
-int License::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
-{
-    _id = QDialog::qt_metacall(_c, _id, _a);
-    if (_id < 0)
-        return _id;
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 4)
-            qt_static_metacall(this, _c, _id, _a);
-        _id -= 4;
-    }
-    return _id;
-}
+// License::qt_metacall (0x0026d95c, 38B) is defined in moc_metacall.cpp; the
+// QDialog-based body formerly here duplicated that symbol with the wrong
+// superclass call and a >=42B shape.
