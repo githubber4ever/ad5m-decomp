@@ -11,7 +11,16 @@ class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-class QDialog : public QObject {
+// True chain QWidget:QObject, QDialog:QWidget per moc_meta_object.cpp
+// (UpdateMainDialog), moc_metacall.cpp (QDialog::qt_metacall hop below)
+// and ff_batch9_qwidget_thunks.cpp (_ZTI16UpdateMainDialog base
+// _ZTI7QDialog, SMO superdata QDialog's). Empty QWidget intermediate
+// adds no members, so qt_metacall/static_metacall codegen is unchanged.
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };

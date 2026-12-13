@@ -21,9 +21,19 @@ public:
     void homeManager(bool x, bool y, bool z);
 };
 
-class Settings {
+// True base QDialog (_ZTI8Settings base _ZTI7QDialog; SMO superdata
+// QDialog::staticMetaObjectE, ff_batch9_qwidget_thunks.cpp /
+// settings_ui.cpp:430). settings_ui.cpp spells the same layout as
+// pad0[0x0c] (QDialog base: vptr+d_ptr+QWidget/QDialog data) +
+// m_serial@+0x14 + ui@+0x18; this TU touches only m_serial, so the
+// 0x14 pad is kept verbatim (offset-identical, no QDialog subobject
+// needed for pthreadGoHome's codegen).
+class QDialog {
 public:
-    uint8_t pad[0x14];
+    uint8_t pad0[0x14];
+};
+class Settings : public QDialog {
+public:
     SerialObject *m_serial; // +0x14
     void saveCfg();
     void doStartShaper();

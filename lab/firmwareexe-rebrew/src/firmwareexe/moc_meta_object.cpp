@@ -30,7 +30,21 @@ public:
     QObjectData *d_ptr;
 };
 
-class MainWindow : public QObject {
+// True Qt base chain per ff_batch9_qwidget_thunks.cpp (_ZTI* bases +
+// staticMetaObject superdata) and moc_metacall.cpp qt_metacall hops
+// (QDialog::/QWidget::/QMainWindow::/QApplication::qt_metacall):
+// QWidget:QObject, QDialog:QWidget, QMainWindow:QWidget,
+// QApplication:QObject. Empty intermediate bases preserve the
+// QObject::d_ptr access in every metaObject() below (offset unchanged:
+// vptr + d_ptr at +4, no added members). Formerly nearly every class
+// here spelled QObject directly, contradicting both sources; only
+// UpdateMainDialog had been corrected (mid-file chain, now removed).
+class QWidget : public QObject {};
+class QDialog : public QWidget {};
+class QMainWindow : public QWidget {};
+class QApplication : public QObject {};
+
+class MainWindow : public QMainWindow {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -43,7 +57,7 @@ const QMetaObject *MainWindow::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class Home : public QObject {
+class Home : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -56,7 +70,7 @@ const QMetaObject *Home::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class ShowFileList : public QObject {
+class ShowFileList : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -69,7 +83,7 @@ const QMetaObject *ShowFileList::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class Filament : public QObject {
+class Filament : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -82,7 +96,7 @@ const QMetaObject *Filament::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class MoreInfo : public QObject {
+class MoreInfo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -95,7 +109,7 @@ const QMetaObject *MoreInfo::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class PreBuild : public QObject {
+class PreBuild : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -160,7 +174,7 @@ const QMetaObject *HotPlug::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class SelectDialog : public QObject {
+class SelectDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -173,7 +187,7 @@ const QMetaObject *SelectDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class ConfirmDialog : public QObject {
+class ConfirmDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -186,7 +200,7 @@ const QMetaObject *ConfirmDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class PrintCompleteDialog : public QObject {
+class PrintCompleteDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -199,7 +213,7 @@ const QMetaObject *PrintCompleteDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class WaitMovieDialog : public QObject {
+class WaitMovieDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -212,7 +226,7 @@ const QMetaObject *WaitMovieDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class ProgressDialog : public QObject {
+class ProgressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -240,7 +254,7 @@ const QMetaObject *WIFINAMESPACE::Wifi::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class NetworkWifi : public QObject {
+class NetworkWifi : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -253,7 +267,7 @@ const QMetaObject *NetworkWifi::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class OneLableDialog : public QObject {
+class OneLableDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -266,7 +280,7 @@ const QMetaObject *OneLableDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class NetworkEth : public QObject {
+class NetworkEth : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -279,7 +293,7 @@ const QMetaObject *NetworkEth::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class NetworkHot : public QObject {
+class NetworkHot : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -292,7 +306,7 @@ const QMetaObject *NetworkHot::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class NetworkStatic : public QObject {
+class NetworkStatic : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -305,7 +319,7 @@ const QMetaObject *NetworkStatic::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class SetTempDialog : public QObject {
+class SetTempDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -318,7 +332,7 @@ const QMetaObject *SetTempDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class SelectFilament : public QObject {
+class SelectFilament : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -331,7 +345,7 @@ const QMetaObject *SelectFilament::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class LoadFilament : public QObject {
+class LoadFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -344,7 +358,7 @@ const QMetaObject *LoadFilament::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class UnloadFilament : public QObject {
+class UnloadFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -357,7 +371,7 @@ const QMetaObject *UnloadFilament::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class ClearFilament : public QObject {
+class ClearFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -370,7 +384,7 @@ const QMetaObject *ClearFilament::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class FlashConfig : public QObject {
+class FlashConfig : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -383,7 +397,7 @@ const QMetaObject *FlashConfig::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class Language : public QObject {
+class Language : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -396,7 +410,7 @@ const QMetaObject *Language::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class SetParameter : public QObject {
+class SetParameter : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -409,7 +423,7 @@ const QMetaObject *SetParameter::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class CloudDownLoadProgress : public QObject {
+class CloudDownLoadProgress : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -435,7 +449,7 @@ const QMetaObject *ClientAPI::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class PolarConfig : public QObject {
+class PolarConfig : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -448,7 +462,7 @@ const QMetaObject *PolarConfig::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class ShowCameraPicture : public QObject {
+class ShowCameraPicture : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -461,7 +475,7 @@ const QMetaObject *ShowCameraPicture::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class ShowBigPicture : public QObject {
+class ShowBigPicture : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -474,7 +488,7 @@ const QMetaObject *ShowBigPicture::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class PlayCameraVideo : public QObject {
+class PlayCameraVideo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -487,7 +501,7 @@ const QMetaObject *PlayCameraVideo::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class CustomTemp : public QObject {
+class CustomTemp : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -500,7 +514,7 @@ const QMetaObject *CustomTemp::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class WaitTempArrive : public QObject {
+class WaitTempArrive : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -513,7 +527,7 @@ const QMetaObject *WaitTempArrive::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class UpdateFirmwareDialog : public QObject {
+class UpdateFirmwareDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -525,14 +539,6 @@ const QMetaObject *UpdateFirmwareDialog::metaObject() const
 {
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
-
-// True base per _ZTI16UpdateMainDialog (ff_batch9_qwidget_thunks.cpp:
-// base _ZTI7QDialog, staticMetaObject superdata QDialog's) and
-// moc_metacall/qt_metacall's QDialog::qt_metacall hop; this TU formerly
-// spelled QObject, contradicting all three. Minimal chain preserves
-// d_ptr (QObject member) access in metaObject() below.
-class QWidget : public QObject {};
-class QDialog : public QWidget {};
 
 class UpdateMainDialog : public QDialog {
 public:
@@ -547,7 +553,7 @@ const QMetaObject *UpdateMainDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class ShowFirmwareLogs : public QObject {
+class ShowFirmwareLogs : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -560,7 +566,7 @@ const QMetaObject *ShowFirmwareLogs::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class Scanner : public QObject {
+class Scanner : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -573,7 +579,7 @@ const QMetaObject *Scanner::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class WeightAdjust : public QObject {
+class WeightAdjust : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -586,7 +592,7 @@ const QMetaObject *WeightAdjust::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class DelayDialog : public QObject {
+class DelayDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -599,7 +605,7 @@ const QMetaObject *DelayDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class GuiderStart : public QObject {
+class GuiderStart : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -612,7 +618,7 @@ const QMetaObject *GuiderStart::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class GuiderFilament : public QObject {
+class GuiderFilament : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -625,7 +631,7 @@ const QMetaObject *GuiderFilament::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class GuiderLevelPrint : public QObject {
+class GuiderLevelPrint : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -638,7 +644,7 @@ const QMetaObject *GuiderLevelPrint::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class GuiderPrintState : public QObject {
+class GuiderPrintState : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -651,7 +657,7 @@ const QMetaObject *GuiderPrintState::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class GuiderComplete : public QObject {
+class GuiderComplete : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -664,7 +670,7 @@ const QMetaObject *GuiderComplete::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class AutoCloseDialog : public QObject {
+class AutoCloseDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -677,7 +683,7 @@ const QMetaObject *AutoCloseDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class License : public QObject {
+class License : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -690,7 +696,7 @@ const QMetaObject *License::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class SetFanDialog : public QObject {
+class SetFanDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -703,7 +709,7 @@ const QMetaObject *SetFanDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class MachineInfo : public QObject {
+class MachineInfo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -716,7 +722,7 @@ const QMetaObject *MachineInfo::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class ChangeFilament : public QObject {
+class ChangeFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -729,7 +735,7 @@ const QMetaObject *ChangeFilament::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class MaintenanceDialog : public QObject {
+class MaintenanceDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -742,7 +748,7 @@ const QMetaObject *MaintenanceDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class MakeImg : public QObject {
+class MakeImg : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -755,7 +761,7 @@ const QMetaObject *MakeImg::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class GlobalApplication : public QObject {
+class GlobalApplication : public QApplication {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -768,7 +774,7 @@ const QMetaObject *GlobalApplication::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class LcdProtect : public QObject {
+class LcdProtect : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -781,7 +787,7 @@ const QMetaObject *LcdProtect::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class QrencodeApp : public QObject {
+class QrencodeApp : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -833,7 +839,7 @@ const QMetaObject *GlobalDomainManager::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class ExtruderTypeInfo : public QObject {
+class ExtruderTypeInfo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -846,7 +852,7 @@ const QMetaObject *ExtruderTypeInfo::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class NetworkMode : public QObject {
+class NetworkMode : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -911,7 +917,7 @@ const QMetaObject *CameraFacade::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class TestQrencode : public QObject {
+class TestQrencode : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -924,7 +930,7 @@ const QMetaObject *TestQrencode::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class CompletePrintDialog : public QObject {
+class CompletePrintDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -937,7 +943,7 @@ const QMetaObject *CompletePrintDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class ErrorDialog : public QObject {
+class ErrorDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -950,7 +956,7 @@ const QMetaObject *ErrorDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class GuiderWifi : public QObject {
+class GuiderWifi : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -963,7 +969,7 @@ const QMetaObject *GuiderWifi::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class GuiderQrencode : public QObject {
+class GuiderQrencode : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -976,7 +982,7 @@ const QMetaObject *GuiderQrencode::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class DrawWidget : public QObject {
+class DrawWidget : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -989,7 +995,7 @@ const QMetaObject *DrawWidget::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class ResumeDialog : public QObject {
+class ResumeDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -1002,7 +1008,7 @@ const QMetaObject *ResumeDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class UncompressDialog : public QObject {
+class UncompressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -1015,7 +1021,7 @@ const QMetaObject *UncompressDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class UncompressPrint : public QObject {
+class UncompressPrint : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -1028,7 +1034,7 @@ const QMetaObject *UncompressPrint::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class RecoveryProgressDialog : public QObject {
+class RecoveryProgressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -1041,7 +1047,7 @@ const QMetaObject *RecoveryProgressDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class CancelDialog : public QObject {
+class CancelDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -1067,7 +1073,7 @@ const QMetaObject *NimManager::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class WaitMovieBtn : public QObject {
+class WaitMovieBtn : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -1093,7 +1099,7 @@ const QMetaObject *OssLogUploader::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class CloudSliceQueueDialog : public QObject {
+class CloudSliceQueueDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -1106,7 +1112,7 @@ const QMetaObject *CloudSliceQueueDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class CloudSliceProgressDialog : public QObject {
+class CloudSliceProgressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -1119,7 +1125,7 @@ const QMetaObject *CloudSliceProgressDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class CloudTaskLoadingDialog : public QObject {
+class CloudTaskLoadingDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
@@ -1132,7 +1138,7 @@ const QMetaObject *CloudTaskLoadingDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class CloudDecompressingDialog : public QObject {
+class CloudDecompressingDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
