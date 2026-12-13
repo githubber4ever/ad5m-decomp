@@ -57,6 +57,25 @@ extern uint32_t ff_tim4_subsec_ticks;
 extern uint8_t ff_tim4_sec_counter;
 extern struct ff_swtimer ff_uart4_timer;
 
+#ifdef BOARD_EBOARD
+#define GPIOB ((GPIO_Module *)0x40010c00UL)
+extern void GPIO_SetBits(GPIO_Module *gpio, uint16_t pin);
+extern void GPIO_ResetBits(GPIO_Module *gpio, uint16_t pin);
+extern uint8_t thermocouple_fault_state;
+extern uint8_t ff_eboard_led_flag;
+
+// ADDRESS: EBOARD 0x08014908
+void ff_eboard_led_init(void) {
+    GPIO_InitType gpio;
+    RCC_EnableAPB2PeriphClk(0x08U, ENABLE);
+    gpio.Pin = 0x80U;
+    gpio.GPIO_Speed = 3;
+    gpio.GPIO_Mode = 0x10;
+    GPIO_InitPeripheral(GPIOB, &gpio);
+    GPIO_SetBits(GPIOB, 0x80U);
+}
+#endif
+
 // ADDRESS: MCU 0x080057ac
 void ff_exti15_init(void) {
     GPIO_InitType gpio;
@@ -189,25 +208,6 @@ extern void uart5_dma_send_10(void);
 extern void uart4_dma_send_10(void);
 extern uint8_t ff_uart5_pending_h7;
 extern uint8_t ff_uart5_tx_buf[16];
-
-#ifdef BOARD_EBOARD
-#define GPIOB ((GPIO_Module *)0x40010c00UL)
-extern void GPIO_SetBits(GPIO_Module *gpio, uint16_t pin);
-extern void GPIO_ResetBits(GPIO_Module *gpio, uint16_t pin);
-extern uint8_t thermocouple_fault_state;
-extern uint8_t ff_eboard_led_flag;
-
-// ADDRESS: EBOARD 0x08014908
-void ff_eboard_led_init(void) {
-    GPIO_InitType gpio;
-    RCC_EnableAPB2PeriphClk(0x08U, ENABLE);
-    gpio.Pin = 0x80U;
-    gpio.GPIO_Speed = 3;
-    gpio.GPIO_Mode = 0x10;
-    GPIO_InitPeripheral(GPIOB, &gpio);
-    GPIO_SetBits(GPIOB, 0x80U);
-}
-#endif
 
 // ADDRESS: MCU 0x080059ac
 // ADDRESS: EBOARD 0x08014c00

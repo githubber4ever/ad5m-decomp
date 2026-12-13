@@ -1,9 +1,12 @@
 #include <stdint.h>
 #include <stddef.h>
 
-// TU layout: two distinct zlib 1.2.11 units (crc32.c get_crc_table
-// 0x002a3548 + adler32.c adler32 0x002a6518), VA order, kept together
-// only by current rebrew bindings. Rows: -O2 (rebrew-functions.toml).
+// LIBRARY zlib 1.2.11 (pinned third_party/zlib): both rows bound to
+// this file in rebrew-functions.toml are kind="LIBRARY" (note
+// "zlib 1.2.11"). TU layout: two distinct zlib units (crc32.c
+// get_crc_table 0x002a3548 + adler32.c adler32 0x002a6518), VA order,
+// kept together only by current rebrew bindings. Rows: -O2
+// (rebrew-functions.toml).
 // Keep separate from -O0/-O3 zlib TUs (adler32.c/crc32.c/zutil.c);
 // crc_table is TU-local here.
 // NOTE get_crc_table (10B, RELOC 33%): stock is movw/movt absolute

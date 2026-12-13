@@ -16,13 +16,12 @@
 // class bodies (onReadFileData/videoOnReadFileData/timezoneWriteCb/
 // wifiCountryWriteCb/fileScanThread/open_max, GlobalApplication +
 // OssLogUploader dtors, ShowFileList/Serial/License/AppRegInfo/
-// CloudDecompressingDialog/CameraFacade/SetParameter). Qt 4.8.6
-// qMetaTypeDeleteHelper/qMetaTypeConstructHelper instantiations
-// (8 VAs, see below) are kept here alongside their byte-identical
-// copies in lib_batch9_oss_dtors.cpp because rebrew-functions.toml
-// binds those VAs to this file pending rebrew library adopt with
-// binary present. Default -O2 unless toml says otherwise; do not
-// merge -O0 ffsdk bodies here.
+// CloudDecompressingDialog/CameraFacade/SetParameter) plus 8 Qt
+// 4.8.6 qMetaTypeDeleteHelper/qMetaTypeConstructHelper weak
+// instantiations (third-party LIBRARY, see below; bodies stay here
+// because rebrew-functions.toml binds those VAs to this file).
+// Default -O2 unless toml says otherwise; do not merge -O0 ffsdk
+// bodies here.
 
 // ============================================================
 // Qt minimal forward declarations
@@ -83,18 +82,23 @@ public:
 // setVerticalScrollBarPolicy on it). Modelled here as the
 // QAbstractScrollArea subclass actually used by on_up/down_pressed
 // so the pointer type matches evidence without pulling real Qt
-// headers (absent in this worktree).
+// headers into this TU.
 class QTextEdit : public QAbstractScrollArea {
 };
 
-// Qt 4.8.6 qMetaTypeDeleteHelper/qMetaTypeConstructHelper instantiations
-// (0x0005dbe8..0x0005dc4c). Bodies are byte-identical copies of those in
-// lib_batch9_oss_dtors.cpp (third-party LIBRARY code, not first-party
-// FUNCTION): rebrew-functions.toml still binds these 8 VAs to this file
-// (kind = "FUNCTION", pending `rebrew library adopt`/`match-lib --apply`
-// retag to LIBRARY with binary present), so the bodies must stay here or
-// `rebrew test` finds no candidate for them (similarity 0.0 previously
-// recorded for the Delete helpers).
+// LIBRARY Qt 4.8.6 (upstream corelib/kernel/qmetatype.h
+// qMetaTypeDeleteHelper/qMetaTypeConstructHelper<T>): weak template
+// instantiations 0x0005dbe8..0x0005dc4c from the stock mainWindow TU.
+// Third-party LIBRARY code, not first-party FUNCTION; the two Ss
+// instantiations @0x0005dc68/0x0005dcb4 are sourceless LIBRARY rows
+// (note "Qt 4.8.6"). Bodies are emitted only here — lib_batch9_oss_dtors.cpp
+// (-O0 -fno-exceptions OSS dtors) declares but never defines them, so
+// duplicating them there would emit the same weak symbols from an
+// incompatible-flag TU. rebrew-functions.toml still binds these 8 VAs
+// to this file as kind="FUNCTION" pending a reviewed LIBRARY retag
+// (`rebrew library adopt` needs a stock archive; none links these
+// header instantiations), so the bodies must stay here or `rebrew test`
+// finds no candidate for them.
 
 enum dev_action_t {};
 enum Filament_Type {};
@@ -115,22 +119,22 @@ void *qMetaTypeConstructHelper(const T *t)
     return new T(*t);
 }
 
-// 0x0005dbe8
+// LIBRARY: FIRMWAREEXE 0x0005dbe8
 template void qMetaTypeDeleteHelper<dev_action_t>(dev_action_t *);
-// 0x0005dbec
+// LIBRARY: FIRMWAREEXE 0x0005dbec
 template void qMetaTypeDeleteHelper<Filament_Type>(Filament_Type *);
-// 0x0005dbf0
+// LIBRARY: FIRMWAREEXE 0x0005dbf0
 template void qMetaTypeDeleteHelper<ExtruderType>(ExtruderType *);
-// 0x0005dbf4
+// LIBRARY: FIRMWAREEXE 0x0005dbf4
 template void qMetaTypeDeleteHelper<Icon_Type>(Icon_Type *);
 
-// 0x0005dbf8
+// LIBRARY: FIRMWAREEXE 0x0005dbf8
 template void *qMetaTypeConstructHelper<dev_action_t>(const dev_action_t *);
-// 0x0005dc14
+// LIBRARY: FIRMWAREEXE 0x0005dc14
 template void *qMetaTypeConstructHelper<Filament_Type>(const Filament_Type *);
-// 0x0005dc30
+// LIBRARY: FIRMWAREEXE 0x0005dc30
 template void *qMetaTypeConstructHelper<ExtruderType>(const ExtruderType *);
-// 0x0005dc4c
+// LIBRARY: FIRMWAREEXE 0x0005dc4c
 template void *qMetaTypeConstructHelper<Icon_Type>(const Icon_Type *);
 
 // ============================================================

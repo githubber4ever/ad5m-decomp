@@ -6,8 +6,10 @@
 #include <iostream>
 #include <functional>
 
-// AlibabaCloud OSS core types: error/credentials/part/url/http
-// accessors. -O0 -std=gnu++11 -fno-exceptions.
+// LIBRARY aliyun-oss-cpp-sdk (master, AlibabaCloud::OSS): core types
+// error/credentials/part/url/http accessors; every row bound to this
+// file in rebrew-functions.toml is kind="LIBRARY" (note
+// "aliyun-oss-cpp-sdk (master)"). -O0 -std=gnu++11 -fno-exceptions.
 // VA spans 0x002d6834-0x0036d8cc. Class-grouped (each class's
 // definitions contiguous; VAs interleave across classes because
 // sibling OSS TUs own the interstitial rows, e.g. HttpRequest
