@@ -59,10 +59,14 @@ typedef struct {
     void *array;
 } MQTTProperties;
 
+/* Only +0x94 is evidenced: MQTTProtocol_closeSession (0x3869fc)
+ * `ldr.w r0,[r0,#148]` then nextOrClose(r0,-3,"closeSession");
+ * upstream Paho MQTTClient* field there. +0x00..0x93 uninspected. */
 typedef struct {
-    uint8_t pad0[0x94];
-    void *c;
+    uint8_t opaque0[0x94]; /* +0x00..0x93, not traversed in this TU */
+    void *c;               /* +0x94 MQTTClient* (closeSession) */
 } MQTTClientSession;
+typedef char MQTTClientSession_size_must_be_0x98[sizeof(MQTTClientSession) == 0x98 ? 1 : -1];
 
 extern void Log_setTraceLevel(int level);
 extern void Log_setTraceCallback(void *callback);
@@ -202,12 +206,14 @@ struct MQTTAsyncVersionInfo {
  * two stock offsets in one TU-local struct purely so the emitted
  * code matches; it is not a stock object (no single 134B symbol). */
 static struct {
-    uint32_t pad0; /* models global_initialized */
+    uint32_t global_initialized; /* models global_initialized @0x6a7538 */
     struct MQTTAsyncVersionInfo entries[3];
     struct MQTTAsyncVersionInfo terminator;
-    uint8_t pad24[0x68 - 0x24];
+    uint8_t opaque_trailing_libinfo[0x68 - 0x24]; /* libinfo +0x20..0x47, untouched here */
     char errorBuf[30]; /* models buf.11032 at stock base+0x68 */
 } s_asyncGlobals;
+/* 134B of modelled stock span, tail-padded to 136 by 4B alignment. */
+typedef char s_asyncGlobals_size_must_be_0x88[sizeof(s_asyncGlobals) == 0x88 ? 1 : -1];
 
 extern void Log(int level, int trace, const char *format, ...);
 

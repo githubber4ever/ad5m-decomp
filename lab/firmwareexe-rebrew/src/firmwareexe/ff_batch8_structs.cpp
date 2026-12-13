@@ -55,6 +55,7 @@ struct PrinterInfo {
     PrinterInfo();
     PrinterInfo &operator=(const PrinterInfo &other);
 };
+typedef char PrinterInfo_size_must_be_0x30[sizeof(PrinterInfo) == 0x30 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x002ca00c
 // SYMBOL: _ZN11PrinterInfoC1Ev
@@ -63,16 +64,18 @@ PrinterInfo::PrinterInfo() {}
 // Canonical layout per ff_batch9_o0_sdk.cpp (same 0x70 size; the old
 // opaque pad hid the string/int members the defaulted copy ops touch).
 // Names from status2json (0x002c875c): JSON keys mapped 1:1 to
-// PrinterStatus detail offsets (absolute: +0x1c PrinterName, +0x20
-// RegistrationCode, +0x24 FirmwareVersion, +0x28 PrinterType, +0x2c
-// Measure, +0x30 IPAddress, +0x34 Door int, +0x38 Filament int, +0x3c
-// CumulativeFilament int-as-double, +0x40 JobId, +0x44 JobStatus,
-// +0x48 JobErrorCode int, +0x4c GcodePath, +0x50 GcodeName, +0x54
-// TmpModel, +0x58 Support, +0x5c PrintProgress int-as-double, +0x60
-// Duration int, CurTemps/TargetTemps int arrays at +0x48/+0x50,
-// +0x58 PlatformCurTemp int, +0x5c PlatformTargetTemp int, +0x60
-// DownloadProgress, +0x64 EstimateTime, +0x68 EstimateLengthRight,
-// +0x6c EstimateLengthLeft, all int-as-double). Types/offsets unchanged.
+// StatusDetail members below (offsets relative to StatusDetail;
+// absolute in PrinterStatus @+0x1c: printerName +0x1c,
+// registrationCode +0x20, firmwareVersion +0x24, printerType +0x28,
+// measure +0x2c, ipAddress +0x30, door +0x34, filament +0x38,
+// cumulativeFilament +0x3c, jobId +0x40, jobStatus +0x44,
+// jobErrorCode +0x48, gcodePath +0x4c, gcodeName +0x50,
+// tmpModel +0x54, support +0x58, printProgress +0x5c, duration
+// +0x60, curTemps +0x64, targetTemps +0x6c, platformCurTemp +0x74,
+// platformTargetTemp +0x78, downloadProgress +0x7c, estimateTime
+// +0x80, estimateLengthRight +0x84, estimateLengthLeft +0x88).
+// CurTemps/TargetTemps/Platform*/DownloadProgress/Estimate* JSON
+// values are int-as-double in status2json. Types/offsets unchanged.
 struct StatusDetail {
     std::string printerName;       // +0x00
     std::string registrationCode;  // +0x04
@@ -171,6 +174,10 @@ struct StatusRsp {
 
     StatusRsp();
 };
+typedef char StatusDetail_size_must_be_0x70[sizeof(StatusDetail) == 0x70 ? 1 : -1];
+typedef char PrinterStatus_size_must_be_0x90[sizeof(PrinterStatus) == 0x90 ? 1 : -1];
+typedef char StatusRspData_size_must_be_0x14[sizeof(StatusRspData) == 0x14 ? 1 : -1];
+typedef char StatusRsp_size_must_be_0x2c[sizeof(StatusRsp) == 0x2c ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x002ca440
 // SYMBOL: _ZN9StatusRspC1Ev
@@ -282,8 +289,8 @@ struct PackageUpdateInfo {
 // the SessionID header value, retry bounds the download retry loop,
 // progressCb/progressData are the curl progress hook (kernel/control/
 // library/softwareDownloadCB). Layout unchanged: initializer values map
-// 1:1 (f0->timeout 0, f4->isPut false, url string->cookie empty,
-// f24->retry 1, f28->progressCb 0, f32->progressData 0).
+// 1:1 (decimal f0->timeout 0, f4->isPut false, url string->cookie empty,
+// f24/+0x18->retry 1, f28/+0x1c->progressCb 0, f32/+0x20->progressData 0).
 struct RequestParam {
     int timeout;                               // +0x00
     bool isPut;                                // +0x04
@@ -295,6 +302,15 @@ struct RequestParam {
 
     RequestParam();
 };
+// Pin sizes claimed above / in ff_batch10_o0_sdk2.cpp (same structs
+// there); unused typedefs emit no code at -O0.
+typedef char PkgVersionInfo_size_must_be_0x1c[sizeof(PkgVersionInfo) == 0x1c ? 1 : -1];
+typedef char CheckParam_size_must_be_0x3c[sizeof(CheckParam) == 0x3c ? 1 : -1];
+typedef char PkgDownloadInfo_size_must_be_0x10[sizeof(PkgDownloadInfo) == 0x10 ? 1 : -1];
+typedef char DownloadParam_size_must_be_0x18[sizeof(DownloadParam) == 0x18 ? 1 : -1];
+typedef char PackageInfo_size_must_be_0x20[sizeof(PackageInfo) == 0x20 ? 1 : -1];
+typedef char PackageUpdateInfo_size_must_be_0x18[sizeof(PackageUpdateInfo) == 0x18 ? 1 : -1];
+typedef char RequestParam_size_must_be_0x24[sizeof(RequestParam) == 0x24 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x002cefa8
 // SYMBOL: _ZN10ffupserver12RequestParamC1Ev
