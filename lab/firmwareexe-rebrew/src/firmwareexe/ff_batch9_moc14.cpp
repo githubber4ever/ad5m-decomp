@@ -27,30 +27,12 @@ struct QMetaObject {
 // QObject's first virtual, putting it at slot 0 instead of slot 2.
 class QObject {
 public:
-    virtual const QMetaObject *metaObject() const;
-    virtual void *qt_metacast(const char *clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    virtual ~QObject();
-    static bool connect(const QObject *sender, const char *signal,
-                        const QObject *receiver, const char *member, int type = 0);
-    static bool disconnect(const QObject *sender, const char *signal,
-                           const QObject *receiver, const char *member);
 };
 
 class QWidget : public QObject {
 public:
-    virtual bool event(void *e);
-    virtual bool eventFilter(QObject *watched, void *event);
-    virtual void timerEvent(void *e);
-    virtual void childEvent(void *e);
-    virtual void customEvent(void *e);
-    virtual void connectNotify(const char *signal);
-    virtual void disconnectNotify(const char *signal);
-    virtual int devType() const;
-    virtual void setVisible(bool visible); // vptr +0x34 (slot 13)
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    bool close();
-    void update();
 };
 
 class QDialog : public QWidget {
