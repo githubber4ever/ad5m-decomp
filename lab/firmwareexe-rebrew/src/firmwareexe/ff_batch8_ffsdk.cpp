@@ -33,7 +33,8 @@ public:
     void unlock();
 };
 
-// 0x00278ea0
+// ADDRESS: FIRMWAREEXE 0x00278ea0
+// SYMBOL: _ZN5ffsdk11MutexLockerC1EPNS_5MutexE
 MutexLocker::MutexLocker(Mutex *mutex)
     : m_mutex(mutex)
 {
@@ -42,13 +43,15 @@ MutexLocker::MutexLocker(Mutex *mutex)
     relock();
 }
 
-// 0x00278ee8
+// ADDRESS: FIRMWAREEXE 0x00278ee8
+// SYMBOL: _ZN5ffsdk11MutexLockerD1Ev
 MutexLocker::~MutexLocker()
 {
     unlock();
 }
 
-// 0x00278f18
+// ADDRESS: FIRMWAREEXE 0x00278f18
+// SYMBOL: _ZN5ffsdk11MutexLocker6relockEv
 void MutexLocker::relock()
 {
     if (m_mutex != 0) {
@@ -56,7 +59,8 @@ void MutexLocker::relock()
     }
 }
 
-// 0x00278f38
+// ADDRESS: FIRMWAREEXE 0x00278f38
+// SYMBOL: _ZN5ffsdk11MutexLocker6unlockEv
 void MutexLocker::unlock()
 {
     if (m_mutex != 0) {
@@ -72,7 +76,8 @@ public:
     static int write(int fd, const void *buf, unsigned int len);
 };
 
-// 0x00278d10
+// ADDRESS: FIRMWAREEXE 0x00278d10
+// SYMBOL: _ZN5ffsdk6IOBase4openEPKci
 int IOBase::open(const char *path, int flags)
 {
     int ret = 0;
@@ -85,7 +90,8 @@ int IOBase::open(const char *path, int flags)
     return ret;
 }
 
-// 0x00278d54
+// ADDRESS: FIRMWAREEXE 0x00278d54
+// SYMBOL: _ZN5ffsdk6IOBase5closeEi
 int IOBase::close(int fd)
 {
     int ret = 0;
@@ -98,7 +104,8 @@ int IOBase::close(int fd)
     return ret;
 }
 
-// 0x00278d88
+// ADDRESS: FIRMWAREEXE 0x00278d88
+// SYMBOL: _ZN5ffsdk6IOBase4readEiPvj
 int IOBase::read(int fd, void *buf, unsigned int len)
 {
     int ret = 0;
@@ -111,7 +118,8 @@ int IOBase::read(int fd, void *buf, unsigned int len)
     return ret;
 }
 
-// 0x00278dc4
+// ADDRESS: FIRMWAREEXE 0x00278dc4
+// SYMBOL: _ZN5ffsdk6IOBase5writeEiPKvj
 int IOBase::write(int fd, const void *buf, unsigned int len)
 {
     int ret = 0;
@@ -129,7 +137,8 @@ public:
     static bool isThreadExists(unsigned long tid);
 };
 
-// 0x0027b62c
+// ADDRESS: FIRMWAREEXE 0x0027b62c
+// SYMBOL: _ZN5ffsdk5Utils14isThreadExistsEm
 bool Utils::isThreadExists(unsigned long tid)
 {
     if (tid == 0) {
@@ -167,7 +176,8 @@ public:
     void notifyDeviceRemoved(const DeviceEvent &event);
 };
 
-// 0x0027284c
+// ADDRESS: FIRMWAREEXE 0x0027284c
+// SYMBOL: _ZN5ffsdk10CommServer19notifyDeviceRemovedERKNS_11DeviceEventE
 void CommServer::notifyDeviceRemoved(const DeviceEvent &event)
 {
     setMode(MODE_NONE);
@@ -186,19 +196,22 @@ public:
     ~FileManager();
 };
 
-// 0x00273c00
+// ADDRESS: FIRMWAREEXE 0x00273c00
+// SYMBOL: _ZN5ffsdk11FileManagerC1Ev
 FileManager::FileManager()
     : m_fileName(), m_thread(0)
 {
 }
 
-// 0x00273c20
+// ADDRESS: FIRMWAREEXE 0x00273c20
+// SYMBOL: _ZN5ffsdk11FileManagerC1ERKSs
 FileManager::FileManager(const std::string &fileName)
     : m_fileName(fileName), m_thread(0)
 {
 }
 
-// 0x00273c44
+// ADDRESS: FIRMWAREEXE 0x00273c44
+// SYMBOL: _ZN5ffsdk11FileManagerD1Ev
 FileManager::~FileManager()
 {
     if (Utils::isThreadExists(m_thread)) {
@@ -220,19 +233,24 @@ struct FileInfo {
     FileInfo &operator=(FileInfo &&other);
 };
 
-// 0x00275508
+// ADDRESS: FIRMWAREEXE 0x00275508
+// SYMBOL: _ZN5ffsdk8FileInfoC1Ev
 FileInfo::FileInfo() = default;
 
-// 0x00275540
+// ADDRESS: FIRMWAREEXE 0x00275540
+// SYMBOL: _ZN5ffsdk8FileInfoC1EOS0_
 FileInfo::FileInfo(FileInfo &&other) = default;
 
-// 0x002776d0
+// ADDRESS: FIRMWAREEXE 0x002776d0
+// SYMBOL: _ZN5ffsdk8FileInfoaSEOS0_
 FileInfo &FileInfo::operator=(FileInfo &&other) = default;
 
-// 0x002787cc
+// ADDRESS: FIRMWAREEXE 0x002787cc
+// SYMBOL: _ZN5ffsdk8FileInfoaSERKS0_
 FileInfo &FileInfo::operator=(const FileInfo &other) = default;
 
-// 0x00278880
+// ADDRESS: FIRMWAREEXE 0x00278880
+// SYMBOL: _ZN5ffsdk8FileInfoC1ERKS0_
 FileInfo::FileInfo(const FileInfo &other) = default;
 
 struct AsyncCopyParam {
@@ -245,10 +263,12 @@ struct AsyncCopyParam {
     ~AsyncCopyParam();
 };
 
-// 0x00275458
+// ADDRESS: FIRMWAREEXE 0x00275458
+// SYMBOL: _ZN5ffsdk14AsyncCopyParamC1Ev
 AsyncCopyParam::AsyncCopyParam() = default;
 
-// 0x0027560c
+// ADDRESS: FIRMWAREEXE 0x0027560c
+// SYMBOL: _ZN5ffsdk14AsyncCopyParamD1Ev
 AsyncCopyParam::~AsyncCopyParam() = default;
 
 struct AsyncEntryListParam {
@@ -262,10 +282,12 @@ struct AsyncEntryListParam {
     ~AsyncEntryListParam();
 };
 
-// 0x002754bc
+// ADDRESS: FIRMWAREEXE 0x002754bc
+// SYMBOL: _ZN5ffsdk19AsyncEntryListParamC1Ev
 AsyncEntryListParam::AsyncEntryListParam() = default;
 
-// 0x002756e0
+// ADDRESS: FIRMWAREEXE 0x002756e0
+// SYMBOL: _ZN5ffsdk19AsyncEntryListParamD1Ev
 AsyncEntryListParam::~AsyncEntryListParam() = default;
 
 class NetworkSocket {
@@ -278,13 +300,15 @@ public:
     ~NetworkSocket();
 };
 
-// 0x0027aab0
+// ADDRESS: FIRMWAREEXE 0x0027aab0
+// SYMBOL: _ZN5ffsdk13NetworkSocketC1Ei
 NetworkSocket::NetworkSocket(int fd)
     : m_connected(true), m_fd(fd), m_mutex(new Mutex())
 {
 }
 
-// 0x0027aaf0
+// ADDRESS: FIRMWAREEXE 0x0027aaf0
+// SYMBOL: _ZN5ffsdk13NetworkSocketD1Ev
 NetworkSocket::~NetworkSocket()
 {
     delete m_mutex;
@@ -305,14 +329,16 @@ public:
     static bool uncompress(const std::string &src, const std::string &dst, const std::string &pwd);
 };
 
-// 0x0027c12c
+// ADDRESS: FIRMWAREEXE 0x0027c12c
+// SYMBOL: _ZN5ffsdk3Zip8compressERKSsS2_S2_
 bool Zip::compress(const std::string &src, const std::string &dst, const std::string &pwd)
 {
     ZipImpl impl;
     return impl.compress(src, dst, pwd);
 }
 
-// 0x0027c15c
+// ADDRESS: FIRMWAREEXE 0x0027c15c
+// SYMBOL: _ZN5ffsdk3Zip10uncompressERKSsS2_S2_
 bool Zip::uncompress(const std::string &src, const std::string &dst, const std::string &pwd)
 {
     ZipImpl impl;
@@ -326,7 +352,8 @@ public:
     ~FileHandle();
 };
 
-// 0x002a2d14
+// ADDRESS: FIRMWAREEXE 0x002a2d14
+// SYMBOL: _ZN5ffsdk10FileHandleD1Ev
 FileHandle::~FileHandle()
 {
     if (m_valid) {

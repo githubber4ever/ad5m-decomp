@@ -28,8 +28,10 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// 0x0026b29c
-// 0x0026b2f0
+// ADDRESS: FIRMWAREEXE 0x0026b29c
+// SYMBOL: _ZN14SelectFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
+// ADDRESS: FIRMWAREEXE 0x0026b2f0
+// SYMBOL: _ZN14SelectFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void SelectFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
