@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Symlink untracked build/ (reference binaries, toolchains, staged Qt 4.8.6 headers)
+"""Symlink untracked original/ (reference binaries) and build/ (toolchains, staged Qt 4.8.6 headers)
 from the primary git checkout into a git worktree (e.g. gauntlet --jobs N lanes).
 
-Safe and idempotent: no-op in the primary checkout or if build/ already exists.
+Safe and idempotent: no-op in the primary checkout or when directories already exist.
 """
 
 from __future__ import annotations
@@ -12,19 +12,47 @@ import sys
 from pathlib import Path
 
 
-def main() -> int:
-    repo_root = Path(__file__).resolve().parent.parent
-    local_build = repo_root / "build"
-    if local_build.is_symlink() and not local_build.exists():
+def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
+    local_dir = repo_root / name
+    if local_dir.is_symlink() and not local_dir.exists():
+        try:
+            target = local_dir.readlink()
+        except OSError:
+            target = ""
         print(
-            f"ERR: {local_build} is a broken symlink to {local_build.resolve(strict=False)}",
+            f"WARN: {local_dir} is a broken symlink to {target}; removing it",
             file=sys.stderr,
         )
-        return 1
-    if local_build.exists():
-        print(f"OK: {local_build} already present")
+        local_dir.unlink()
+    if local_dir.exists():
+        if not local_dir.is_dir():
+            print(f"ERR: {local_dir} exists but is not a directory", file=sys.stderr)
+            return 1
+        print(f"OK: {local_dir} already present")
         return 0
 
+    primary_dir = primary_root / name
+    if not primary_dir.is_dir():
+        print(
+            f"SKIP: primary checkout {name}/ not found at {primary_dir} ({hint})",
+            file=sys.stderr,
+        )
+        return 0
+
+    try:
+        local_dir.symlink_to(primary_dir, target_is_directory=True)
+    except FileExistsError:
+        if local_dir.is_dir():
+            print(f"OK: {local_dir} already present")
+            return 0
+        print(f"ERR: {local_dir} appeared while linking to {primary_dir}", file=sys.stderr)
+        return 1
+    print(f"OK: linked {local_dir} -> {primary_dir}")
+    return 0
+
+
+def main() -> int:
+    repo_root = Path(__file__).resolve().parent.parent
     try:
         common_dir = subprocess.check_output(
             ["git", "rev-parse", "--git-common-dir"],
@@ -37,25 +65,20 @@ def main() -> int:
         return 1
 
     primary_root = (repo_root / common_dir).resolve().parent
-    primary_build = primary_root / "build"
-    if not primary_build.is_dir():
-        print(
-            f"SKIP: primary checkout build/ not found at {primary_build} "
-            "(run 'make setup && make setup-toolchains-labs' in primary checkout first)",
-            file=sys.stderr,
-        )
-        return 0
-
-    try:
-        local_build.symlink_to(primary_build, target_is_directory=True)
-    except FileExistsError:
-        if local_build.is_dir():
-            print(f"OK: {local_build} already present")
-            return 0
-        print(f"ERR: {local_build} appeared while linking to {primary_build}", file=sys.stderr)
-        return 1
-    print(f"OK: linked {local_build} -> {primary_build}")
-    return 0
+    rc = 0
+    rc |= _link_dir(
+        repo_root,
+        primary_root,
+        "original",
+        "install reference binaries via ad5m-decomp-deps/install.sh or extract scripts",
+    )
+    rc |= _link_dir(
+        repo_root,
+        primary_root,
+        "build",
+        "run 'make setup' in primary checkout first",
+    )
+    return rc
 
 
 if __name__ == "__main__":

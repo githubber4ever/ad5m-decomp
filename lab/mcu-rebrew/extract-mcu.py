@@ -60,8 +60,13 @@ def decode_intel_hex(hex_bytes: bytes) -> tuple[int, bytes]:
             raise ValueError(f"Intel HEX line {lineno}: length mismatch")
         if rtype == 0x00:  # Data
             addr = upper + addr16
-            if addr in chunks:
-                raise ValueError(f"Intel HEX line {lineno}: duplicate data address 0x{addr:x}")
+            end = addr + len(data)
+            for start, chunk in chunks.items():
+                if addr < start + len(chunk) and start < end:
+                    raise ValueError(
+                        f"Intel HEX line {lineno}: overlapping data at 0x{addr:x} "
+                        f"(overlaps 0x{start:x})"
+                    )
             chunks[addr] = data
         elif rtype == 0x01:  # EOF
             break
@@ -230,7 +235,7 @@ def verify_sha256(name: str, data: bytes, allow_any: bool) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     repo_root = Path(__file__).resolve().parents[2]
-    default_out = repo_root / "build" / "mcu-rebrew"
+    default_out = repo_root / "original" / "mcu-rebrew"
 
     parser = argparse.ArgumentParser(
         description=(
@@ -275,10 +280,14 @@ def main(argv: list[str] | None = None) -> int:
             elf_path = args.output_dir / (Path(name).stem + ".elf")
             elf_bytes = build_arm32_thumb_elf(data, MAINBOARD_BASE_VA)
             elf_path.write_bytes(elf_bytes)
-            sp, reset = struct.unpack_from("<II", data, 0)
+            if len(data) >= 8:
+                sp, reset = struct.unpack_from("<II", data, 0)
+                vec_info = f"(SP=0x{sp:08x}, Reset=0x{reset:08x})"
+            else:
+                vec_info = "(vector table unreadable: image < 8 B)"
             print(
                 f"Wrapped   {elf_path.name:<24s} ({len(elf_bytes):>6,} B) "
-                f".text @ 0x{MAINBOARD_BASE_VA:08x} (SP=0x{sp:08x}, Reset=0x{reset:08x})"
+                f".text @ 0x{MAINBOARD_BASE_VA:08x} {vec_info}"
             )
         elif name.startswith("Eboard-") and name.endswith(".hex"):
             base_addr, raw_eboard = decode_intel_hex(data)
@@ -296,10 +305,14 @@ def main(argv: list[str] | None = None) -> int:
             elf_path = args.output_dir / (Path(name).stem + ".elf")
             elf_bytes = build_arm32_thumb_elf(raw_eboard, base_addr)
             elf_path.write_bytes(elf_bytes)
-            sp, reset = struct.unpack_from("<II", raw_eboard, 0)
+            if len(raw_eboard) >= 8:
+                sp, reset = struct.unpack_from("<II", raw_eboard, 0)
+                vec_info = f"(SP=0x{sp:08x}, Reset=0x{reset:08x})"
+            else:
+                vec_info = "(vector table unreadable: image < 8 B)"
             print(
                 f"Wrapped   {elf_path.name:<24s} ({len(elf_bytes):>6,} B) "
-                f".text @ 0x{base_addr:08x} (SP=0x{sp:08x}, Reset=0x{reset:08x})"
+                f".text @ 0x{base_addr:08x} {vec_info}"
             )
 
     return 0

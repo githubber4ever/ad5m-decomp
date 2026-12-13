@@ -4,7 +4,7 @@ default_target = "mainboard"
 shared_dir = "src/mcu"
 
 [targets.mainboard]
-binary = "../../build/mcu-rebrew/Mainboard-20230831.elf"
+binary = "../../original/mcu-rebrew/Mainboard-20230831.elf"
 format = "elf"
 arch = "arm32-thumb"
 module = "MCU"
@@ -13,7 +13,7 @@ bin_dir = "bin/mainboard"
 defines = ["BOARD_MAINBOARD=1"]
 
 [targets.eboard]
-binary = "../../build/mcu-rebrew/Eboard-20231012.elf"
+binary = "../../original/mcu-rebrew/Eboard-20231012.elf"
 format = "elf"
 arch = "arm32-thumb"
 module = "EBOARD"

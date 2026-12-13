@@ -69,9 +69,14 @@ public:
     void guiderPrintWidget();
 };
 
+class CloudDownLoadProgress;
+
 extern MainWindow *g_mainWindow;
 extern QWidget *g_waitMovieDialog;
-extern QWidget *g_cloudDownloadProgress;
+// Same symbol as ff_batch8_ui_extra.cpp: CloudDownLoadProgress* (not QWidget*).
+// Mangled name is just `g_cloudDownloadProgress`, but C++ type must agree
+// across TUs; the pointee class is defined below (closeEvent).
+extern CloudDownLoadProgress *g_cloudDownloadProgress;
 
 class ShowFileList {
 public:
@@ -114,6 +119,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00064c8c
+// SYMBOL: _ZN4Home15on_info_clickedEv
 void Home::on_info_clicked()
 {
     initWidget();
@@ -122,6 +128,7 @@ void Home::on_info_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00064cb0
+// SYMBOL: _ZN4Home18on_infoAdm_clickedEv
 void Home::on_infoAdm_clicked()
 {
     initWidget();
@@ -130,12 +137,14 @@ void Home::on_infoAdm_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0006ac68
+// SYMBOL: _Z20CopyProgressCBResultii
 void CopyProgressCBResult(int a, int b)
 {
     g_showFileListHolder.ptr->copyProcess(a, b);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016f61c
+// SYMBOL: _Z20CameraCopyProgressCBii
 void CameraCopyProgressCB(int a, int b)
 {
     g_showCameraHolder.ptr->copyProcess(a, b);
@@ -145,25 +154,27 @@ void CameraCopyProgressCB(int a, int b)
 // Dialog accept/close/refresh slots
 // ============================================================
 
-class SelectDialog : public QWidget {
+class SelectDialog : public QDialog {
 public:
     void on_confirm_clicked();
 };
 
 // ADDRESS: FIRMWAREEXE 0x000cf16c
+// SYMBOL: _ZN12SelectDialog18on_confirm_clickedEv
 void SelectDialog::on_confirm_clicked()
 {
     accept();
     close();
 }
 
-class ConfirmDialog : public QWidget {
+class ConfirmDialog : public QDialog {
 public:
     void sigClose();
     void on_close_clicked();
 };
 
 // ADDRESS: FIRMWAREEXE 0x000d04cc
+// SYMBOL: _ZN13ConfirmDialog16on_close_clickedEv
 void ConfirmDialog::on_close_clicked()
 {
     accept();
@@ -177,6 +188,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000dc678
+// SYMBOL: _ZN11NetworkWifi19closeOneLabelDialogEv
 void NetworkWifi::closeOneLabelDialog()
 {
     if (g_waitMovieDialog) {
@@ -192,6 +204,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00112738
+// SYMBOL: _ZN13NetworkStatic20closeWaitMovieDialogEv
 void NetworkStatic::closeWaitMovieDialog()
 {
     if (g_waitMovieDialog) {
@@ -217,6 +230,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0011b944
+// SYMBOL: _ZN12LoadFilament16on_again_clickedEv
 void LoadFilament::on_again_clicked()
 {
     m_step = 0;
@@ -231,19 +245,21 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0012dea4
+// SYMBOL: _ZN21CloudDownLoadProgress10closeEventEP11QCloseEvent
 void CloudDownLoadProgress::closeEvent(QCloseEvent *e)
 {
     g_cloudDownloadProgress = 0;
     e->m_flags |= 4;
 }
 
-class UpdateFirmwareDialog : public QWidget {
+class UpdateFirmwareDialog : public QDialog {
 public:
     void on_ok_clicked();
     void on_forceUpgrade_clicked();
 };
 
 // ADDRESS: FIRMWAREEXE 0x001804d0
+// SYMBOL: _ZN20UpdateFirmwareDialog13on_ok_clickedEv
 void UpdateFirmwareDialog::on_ok_clicked()
 {
     accept();
@@ -251,18 +267,20 @@ void UpdateFirmwareDialog::on_ok_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00180524
+// SYMBOL: _ZN20UpdateFirmwareDialog23on_forceUpgrade_clickedEv
 void UpdateFirmwareDialog::on_forceUpgrade_clicked()
 {
     accept();
     close();
 }
 
-class DelayDialog : public QWidget {
+class DelayDialog : public QDialog {
 public:
     void on_confirm_clicked();
 };
 
 // ADDRESS: FIRMWAREEXE 0x0018b8b8
+// SYMBOL: _ZN11DelayDialog18on_confirm_clickedEv
 void DelayDialog::on_confirm_clicked()
 {
     accept();
@@ -276,6 +294,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0018c5d8
+// SYMBOL: _ZN11GuiderStart15on_back_clickedEv
 void GuiderStart::on_back_clicked()
 {
     close();
@@ -283,6 +302,7 @@ void GuiderStart::on_back_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0018c5f0
+// SYMBOL: _ZN11GuiderStart15on_drop_clickedEv
 void GuiderStart::on_drop_clicked()
 {
     close();
@@ -296,6 +316,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00197374
+// SYMBOL: _ZN16GuiderPrintState15on_home_clickedEv
 void GuiderPrintState::on_home_clicked()
 {
     g_mainWindow->guiderCompleteGoMain();
@@ -303,6 +324,7 @@ void GuiderPrintState::on_home_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00197390
+// SYMBOL: _ZN16GuiderPrintState16on_again_clickedEv
 void GuiderPrintState::on_again_clicked()
 {
     g_mainWindow->guiderPrintWidget();
@@ -315,6 +337,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001980e4
+// SYMBOL: _ZN14GuiderComplete15on_home_clickedEv
 void GuiderComplete::on_home_clicked()
 {
     g_mainWindow->guiderCompleteGoBuild();
@@ -330,6 +353,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00199234
+// SYMBOL: _ZN7License16on_close_clickedEv
 void License::on_close_clicked()
 {
     if (m_canClose)
@@ -351,6 +375,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001a6a90
+// SYMBOL: _ZN14ChangeFilament16on_again_clickedEv
 void ChangeFilament::on_again_clicked()
 {
     m_step = 0;
@@ -367,25 +392,28 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001aa538
+// SYMBOL: _ZN11QrencodeApp14updateUserInfoEv
 void QrencodeApp::updateUserInfo()
 {
     g_mainWindow->m_appClient->asyncGetUserInfo();
 }
 
 // ADDRESS: FIRMWAREEXE 0x001af578
+// SYMBOL: _ZN11QrencodeApp18on_refresh_clickedEv
 void QrencodeApp::on_refresh_clicked()
 {
     g_mainWindow->mainStartAppClient();
     createQrencode();
 }
 
-class ErrorDialog : public QWidget {
+class ErrorDialog : public QDialog {
 public:
     void sigClose();
     void on_close_clicked();
 };
 
 // ADDRESS: FIRMWAREEXE 0x002366d4
+// SYMBOL: _ZN11ErrorDialog16on_close_clickedEv
 void ErrorDialog::on_close_clicked()
 {
     sigClose();
@@ -399,6 +427,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00242b74
+// SYMBOL: _ZN14GuiderQrencode18on_refresh_clickedEv
 void GuiderQrencode::on_refresh_clicked()
 {
     g_mainWindow->mainStartAppClient();
@@ -417,6 +446,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002444c4
+// SYMBOL: _ZN10DrawWidget16on_xLeft_clickedEv
 void DrawWidget::on_xLeft_clicked()
 {
     m_x -= 20.0f;
@@ -424,6 +454,7 @@ void DrawWidget::on_xLeft_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002444e0
+// SYMBOL: _ZN10DrawWidget17on_xRight_clickedEv
 void DrawWidget::on_xRight_clicked()
 {
     m_x += 20.0f;
@@ -431,6 +462,7 @@ void DrawWidget::on_xRight_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002444fc
+// SYMBOL: _ZN10DrawWidget14on_yUp_clickedEv
 void DrawWidget::on_yUp_clicked()
 {
     m_y += 20.0f;
@@ -438,13 +470,14 @@ void DrawWidget::on_yUp_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00244518
+// SYMBOL: _ZN10DrawWidget16on_yDown_clickedEv
 void DrawWidget::on_yDown_clicked()
 {
     m_y -= 20.0f;
     update();
 }
 
-class CancelDialog : public QWidget {
+class CancelDialog : public QDialog {
 public:
     void sig_close();
     void setStateClear();
@@ -452,6 +485,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00253dd0
+// SYMBOL: _ZN12CancelDialog13setStateClearEv
 void CancelDialog::setStateClear()
 {
     sig_close();
@@ -459,6 +493,7 @@ void CancelDialog::setStateClear()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00253de4
+// SYMBOL: _ZN12CancelDialog16on_close_clickedEv
 void CancelDialog::on_close_clicked()
 {
     sig_close();
@@ -473,6 +508,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00264230
+// SYMBOL: _ZN21CloudSliceQueueDialog10closeEventEP11QCloseEvent
 void CloudSliceQueueDialog::closeEvent(QCloseEvent *e)
 {
     m_closed = true;
@@ -489,6 +525,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00264f28
+// SYMBOL: _ZN24CloudSliceProgressDialog10closeEventEP11QCloseEvent
 void CloudSliceProgressDialog::closeEvent(QCloseEvent *e)
 {
     m_closed = true;

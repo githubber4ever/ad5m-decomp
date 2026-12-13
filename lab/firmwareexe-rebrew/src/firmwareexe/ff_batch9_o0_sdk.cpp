@@ -47,13 +47,16 @@ struct StatusDetail {
     StatusDetail &operator=(const StatusDetail &other);
 };
 
-// 0x002ca0f0
+// ADDRESS: FIRMWAREEXE 0x002ca0f0
+// SYMBOL: _ZN12StatusDetailC1Ev
 StatusDetail::StatusDetail() = default;
 
-// 0x002ca4cc
+// ADDRESS: FIRMWAREEXE 0x002ca4cc
+// SYMBOL: _ZN12StatusDetailC1ERKS_
 StatusDetail::StatusDetail(const StatusDetail &other) = default;
 
-// 0x002ca7b4
+// ADDRESS: FIRMWAREEXE 0x002ca7b4
+// SYMBOL: _ZN12StatusDetailaSERKS_
 StatusDetail &StatusDetail::operator=(const StatusDetail &other) = default;
 
 // ============================================================
@@ -73,7 +76,8 @@ public:
     };
 };
 
-// 0x002723c4
+// ADDRESS: FIRMWAREEXE 0x002723c4
+// SYMBOL: _ZN5ffsdk10CommServer12CommListenerC1Ev
 CommServer::CommListener::CommListener()
     : m_a(0), m_b(0)
 {
@@ -109,7 +113,8 @@ public:
     static int remove(const std::string &path);
 };
 
-// 0x00273ffc
+// ADDRESS: FIRMWAREEXE 0x00273ffc
+// SYMBOL: _ZN5ffsdk11FileManager4typeERKSs
 FileType FileManager::type(const std::string &path)
 {
     struct stat st;
@@ -122,7 +127,8 @@ FileType FileManager::type(const std::string &path)
     return TYPE_FILE;
 }
 
-// 0x002751bc
+// ADDRESS: FIRMWAREEXE 0x002751bc
+// SYMBOL: _ZN5ffsdk11FileManager12makeFileInfoERKSsRK4stat
 FileInfo FileManager::makeFileInfo(const std::string &name, const struct stat &st)
 {
     FileInfo info;
@@ -139,7 +145,8 @@ FileInfo FileManager::makeFileInfo(const std::string &name, const struct stat &s
     return info;
 }
 
-// 0x002741a0
+// ADDRESS: FIRMWAREEXE 0x002741a0
+// SYMBOL: _ZN5ffsdk11FileManager8filePathERKSs
 std::string FileManager::filePath(const std::string &fullPath)
 {
     std::string empty("");
@@ -151,7 +158,8 @@ std::string FileManager::filePath(const std::string &fullPath)
     return fullPath.substr(0, pos);
 }
 
-// 0x002740e4
+// ADDRESS: FIRMWAREEXE 0x002740e4
+// SYMBOL: _ZN5ffsdk11FileManager8fileNameERKSs
 std::string FileManager::fileName(const std::string &fullPath)
 {
     std::string empty("");
@@ -164,7 +172,8 @@ std::string FileManager::fileName(const std::string &fullPath)
 }
 
 
-// 0x002743f4
+// ADDRESS: FIRMWAREEXE 0x002743f4
+// SYMBOL: _ZN5ffsdk11FileManager9removeDirERKSsb
 int FileManager::removeDir(const std::string &path, bool keepRoot)
 {
     if (!exists(path)) {
@@ -180,7 +189,8 @@ int FileManager::removeDir(const std::string &path, bool keepRoot)
     return ret;
 }
 
-// 0x00274258
+// ADDRESS: FIRMWAREEXE 0x00274258
+// SYMBOL: _ZN5ffsdk11FileManager5mkdirERKSs
 int FileManager::mkdir(const std::string &path)
 {
     if (access(path.c_str(), F_OK) != 0) {
@@ -200,7 +210,8 @@ int FileManager::mkdir(const std::string &path)
     return 0;
 }
 
-// 0x00274320
+// ADDRESS: FIRMWAREEXE 0x00274320
+// SYMBOL: _ZN5ffsdk11FileManager6removeERKSs
 int FileManager::remove(const std::string &path)
 {
     if (!exists(path)) {
@@ -228,7 +239,8 @@ public:
     static bool endWith(const std::string &str, const std::string &suffix, bool caseSensitive);
 };
 
-// 0x0027b484
+// ADDRESS: FIRMWAREEXE 0x0027b484
+// SYMBOL: _ZN5ffsdk5Utils9startWithERKSsS2_b
 bool Utils::startWith(const std::string &str, const std::string &prefix, bool caseSensitive)
 {
     if (prefix.empty())
@@ -242,7 +254,8 @@ bool Utils::startWith(const std::string &str, const std::string &prefix, bool ca
     return true;
 }
 
-// 0x0027b554
+// ADDRESS: FIRMWAREEXE 0x0027b554
+// SYMBOL: _ZN5ffsdk5Utils7endWithERKSsS2_b
 bool Utils::endWith(const std::string &str, const std::string &suffix, bool caseSensitive)
 {
     if (suffix.empty())
@@ -273,7 +286,8 @@ public:
     int checkDownloadResult(int ret, const std::string &url, const ResponseResult &resp);
 };
 
-// 0x002ce4b4
+// ADDRESS: FIRMWAREEXE 0x002ce4b4
+// SYMBOL: _ZN10ffupserver16UpdateServerImpl19checkDownloadResultEiRKSsRKNS_14ResponseResultE
 int UpdateServerImpl::checkDownloadResult(int ret, const std::string &url, const ResponseResult &resp)
 {
     int code = ret;

@@ -287,6 +287,9 @@ def build_boot_resource(input_dir: Path, stock_layout: bool = False) -> bytes:
 
 def audit_against_reference(gen: bytes, ref: bytes) -> None:
     """Print a region-by-region byte diff breakdown against reference boot-resource.part."""
+    if len(ref) < DATA_OFFSET:
+        raise ValueError(f"Reference boot-resource.part too small for audit: {len(ref)} bytes < {DATA_OFFSET}")
+
     def count_diffs(a: bytes, b: bytes) -> int:
         return sum(1 for x, y in zip(a, b) if x != y) + abs(len(a) - len(b))
 
@@ -346,6 +349,10 @@ def main() -> int:
     args = parser.parse_args()
 
     image = build_boot_resource(args.input_dir, stock_layout=args.stock_layout)
+    output_resolved = args.output.resolve()
+    input_resolved = args.input_dir.resolve()
+    if output_resolved == input_resolved or input_resolved in output_resolved.parents:
+        raise SystemExit(f"Output {args.output} is inside input directory {args.input_dir}; refusing to overwrite payload files")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(image)
 

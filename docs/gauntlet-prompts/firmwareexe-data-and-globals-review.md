@@ -15,13 +15,13 @@ Ownership boundaries:
 
 First check applicability:
 1. Run `python3 tools/link-worktree-build.py` from repo root.
-2. Verify `build/firmwareexe-rebrew/firmwareExe` and `lab/firmwareexe-rebrew/rebrew-project.toml` exist. If missing, report skip and stop.
+2. Verify `original/firmwareexe-rebrew/firmwareExe` and `lab/firmwareexe-rebrew/rebrew-project.toml` exist. If missing, report skip and stop.
 3. Set `REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"` inside `lab/firmwareexe-rebrew/`.
 
 Review the following:
 1. Conflicting or untyped `extern` global declarations
    - Find global symbols declared with inconsistent types across multiple `src/firmwareexe/*.cpp` files (e.g., `void*` in one TU vs `QString` or `Config*` in another).
-   - Verify exact symbol size and section (`.rodata`, `.data`, `.bss`) from `firmwareExe`'s unstripped `.symtab` (`arm-linux-gnueabi-readelf -sW ../../build/firmwareexe-rebrew/firmwareExe`).
+   - Verify exact symbol size and section (`.rodata`, `.data`, `.bss`) from `firmwareExe`'s unstripped `.symtab` (`arm-linux-gnueabi-readelf -sW ../../original/firmwareexe-rebrew/firmwareExe`).
 2. Qt 4.8.6 meta-object & string tables
    - Cross-check `qt_meta_stringdata_*` and `qt_meta_data_*` symbols in `firmwareExe` against reconstructed signals/slots (`QMetaObject::activate` signal indices must match the exact slot/signal index in `qt_meta_data_*`).
 3. Vtable & singleton ownership

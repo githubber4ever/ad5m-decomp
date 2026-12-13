@@ -272,7 +272,7 @@ private:
     bool _elementJustOpened;
 };
 
-// 0x0034d6a0
+// ADDRESS: FIRMWAREEXE 0x0034d6a0
 void XMLPrinter::PrintSpace(int depth)
 {
     for (int i = 0; i < depth; ++i) {
@@ -280,7 +280,7 @@ void XMLPrinter::PrintSpace(int depth)
     }
 }
 
-// 0x0034db2c
+// ADDRESS: FIRMWAREEXE 0x0034db2c
 void XMLPrinter::SealElementIfJustOpened()
 {
     if (!_elementJustOpened) {
@@ -290,7 +290,7 @@ void XMLPrinter::SealElementIfJustOpened()
     Putc('>');
 }
 
-// 0x0034d96c
+// ADDRESS: FIRMWAREEXE 0x0034d96c
 void XMLPrinter::PushAttribute(const char *name, int v)
 {
     char buf[200];
@@ -298,7 +298,7 @@ void XMLPrinter::PushAttribute(const char *name, int v)
     PushAttribute(name, buf);
 }
 
-// 0x0034d99c
+// ADDRESS: FIRMWAREEXE 0x0034d99c
 void XMLPrinter::PushAttribute(const char *name, unsigned v)
 {
     char buf[200];
@@ -306,7 +306,7 @@ void XMLPrinter::PushAttribute(const char *name, unsigned v)
     PushAttribute(name, buf);
 }
 
-// 0x0034d9cc
+// ADDRESS: FIRMWAREEXE 0x0034d9cc
 void XMLPrinter::PushAttribute(const char *name, int64_t v)
 {
     char buf[200];
@@ -314,7 +314,7 @@ void XMLPrinter::PushAttribute(const char *name, int64_t v)
     PushAttribute(name, buf);
 }
 
-// 0x0034d9fc
+// ADDRESS: FIRMWAREEXE 0x0034d9fc
 void XMLPrinter::PushAttribute(const char *name, bool v)
 {
     char buf[200];
@@ -322,7 +322,7 @@ void XMLPrinter::PushAttribute(const char *name, bool v)
     PushAttribute(name, buf);
 }
 
-// 0x0034da30
+// ADDRESS: FIRMWAREEXE 0x0034da2c
 void XMLPrinter::PushAttribute(const char *name, double v)
 {
     char buf[200];
@@ -330,7 +330,7 @@ void XMLPrinter::PushAttribute(const char *name, double v)
     PushAttribute(name, buf);
 }
 
-// 0x0034dbe8
+// ADDRESS: FIRMWAREEXE 0x0034dbe8
 void XMLPrinter::PushText(int value)
 {
     char buf[200];
@@ -338,7 +338,7 @@ void XMLPrinter::PushText(int value)
     PushText(buf, false);
 }
 
-// 0x0034dc14
+// ADDRESS: FIRMWAREEXE 0x0034dc14
 void XMLPrinter::PushText(unsigned value)
 {
     char buf[200];
@@ -346,7 +346,7 @@ void XMLPrinter::PushText(unsigned value)
     PushText(buf, false);
 }
 
-// 0x0034dbb8
+// ADDRESS: FIRMWAREEXE 0x0034dbb8
 void XMLPrinter::PushText(int64_t value)
 {
     char buf[200];
@@ -354,7 +354,7 @@ void XMLPrinter::PushText(int64_t value)
     PushText(buf, false);
 }
 
-// 0x0034dc40
+// ADDRESS: FIRMWAREEXE 0x0034dc40
 void XMLPrinter::PushText(bool value)
 {
     char buf[200];
@@ -362,7 +362,7 @@ void XMLPrinter::PushText(bool value)
     PushText(buf, false);
 }
 
-// 0x0034dc70
+// ADDRESS: FIRMWAREEXE 0x0034dc70
 void XMLPrinter::PushText(float value)
 {
     char buf[200];
@@ -370,7 +370,7 @@ void XMLPrinter::PushText(float value)
     PushText(buf, false);
 }
 
-// 0x0034dc9c
+// ADDRESS: FIRMWAREEXE 0x0034dc9c
 void XMLPrinter::PushText(double value)
 {
     char buf[200];

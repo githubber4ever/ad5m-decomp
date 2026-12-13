@@ -1,5 +1,11 @@
 #include <stdint.h>
 
+// Canonical NimManager member layout (QObject-derived, vptr at +0):
+//   +0x00 QObject base (meta cast in moc_metacast.cpp), +0x08 NimRegInfo
+//   m_regInfo (ff_batch7_app.cpp: pad[8] + NimRegInfo; ff_batch9_struct_dtors.cpp
+//   NimRegInfo = 5 std::string + 8B pad), +0x1c/+0x20 std::string pair and
+//   +0x30 bool (ff_batch10_net_cloud.cpp sendP2PDataMsg), then the bools below.
+// std::string is 4B on this target, so +0x28/+0x29/+0x34 are unchanged.
 class NimManager {
 public:
     uint8_t pad0[0x28];

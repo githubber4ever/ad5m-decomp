@@ -1,12 +1,21 @@
 #include <stdint.h>
 
-struct QMetaObject {};
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
+};
 struct QObjectData {
     uint8_t pad[0x18];
     QMetaObject *metaObject;
 };
 class QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
     QObjectData *d_ptr;
 };

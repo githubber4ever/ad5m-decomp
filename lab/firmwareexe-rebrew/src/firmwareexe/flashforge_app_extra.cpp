@@ -29,6 +29,9 @@ public:
     void setChecked(bool checked);
 };
 
+class QCheckBox : public QAbstractButton {
+};
+
 class QTimer : public QObject {
 public:
     void stop();
@@ -48,7 +51,7 @@ public:
 class MainWindow {
 public:
     uint8_t pad[0x144];
-    AppClient *m_appClient;
+    AppClient *m_appClient; // +0x144
 };
 
 extern MainWindow *g_mainWindow;
@@ -101,9 +104,9 @@ void Home::on_ossInfo_clicked()
 class ShowFileList : public QWidget {
 public:
     uint8_t pad0[0x28];
-    int m_mode;              // +0x2c
+    int m_fromWhere;           // +0x2c
     uint8_t pad1[0x44];
-    QAbstractButton *m_box[6]; // +0x74..0x88
+    QCheckBox *m_checkBox[6];  // +0x74..0x88
 
     void initLocalFileWidget();
     void initUsbFileWidget();
@@ -117,7 +120,7 @@ public:
 void ShowFileList::disableBox()
 {
     for (int i = 0; i < 6; ++i) {
-        m_box[i]->setEnabled(false);
+        m_checkBox[i]->setEnabled(false);
     }
 }
 
@@ -125,7 +128,7 @@ void ShowFileList::disableBox()
 void ShowFileList::selectBox(bool checked)
 {
     for (int i = 0; i < 6; ++i) {
-        m_box[i]->setChecked(checked);
+        m_checkBox[i]->setChecked(checked);
     }
 }
 
@@ -138,7 +141,7 @@ void ShowFileList::delayClose()
 // ADDRESS: FIRMWAREEXE 0x0006e7d0
 void ShowFileList::flashUDiskFileList(bool)
 {
-    if (m_mode == 0) {
+    if (m_fromWhere == 0) {
         initUsbFileWidget();
     }
 }
@@ -255,7 +258,7 @@ void SetTempDialog::on_stop_clicked()
 class SetParameter : public QWidget {
 public:
     uint8_t pad0[0x1c];
-    int m_value; // +0x20
+    int m_cur; // +0x20
 
     void sig_sendValue(int val);
     void on_ok_clicked();
@@ -265,7 +268,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x001283c0
 void SetParameter::on_ok_clicked()
 {
-    sig_sendValue(m_value);
+    sig_sendValue(m_cur);
     close();
 }
 

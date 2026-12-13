@@ -21,8 +21,11 @@ CROSS = str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-
 
 @unittest.skipUnless(ELFFile is not None
                      and (BUILD / 'build/core/arch/arm/mm/core_mmu.o').exists()
+                     and Path(CROSS + 'gcc').exists()
+                     and (BUILD / 'build/core/kernel/tee_misc.o').exists()
+                     and (ROOT / 'tests/release/stock_optee_memory_bounds_guest.c').exists()
                      and STOCK.exists() and shutil.which('qemu-arm'),
-                     'pyelftools, recorded memory-bounds source build, stock and QEMU required')
+                     'pyelftools, cross gcc, recorded memory-bounds source build, stock and QEMU required')
 class MemoryBoundsTests(unittest.TestCase):
     def test_full_section_and_production_runtime(self):
         with (BUILD / 'build/core/arch/arm/mm/core_mmu.o').open('rb') as stream:

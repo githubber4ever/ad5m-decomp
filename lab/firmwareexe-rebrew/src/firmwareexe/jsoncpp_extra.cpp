@@ -2,6 +2,11 @@
 #include <stddef.h>
 #include <string.h>
 
+// TU layout: AlibabaCloud::OSS::Json (StaticString, Value::CommentInfo,
+// Value::CZString, Value ctors/comparisons/accessors) in VA order.
+// Distinct from Json::* in lib_batch9_jsoncpp.cpp (0x002axxxx);
+// do not merge across namespaces.
+
 namespace AlibabaCloud {
 namespace OSS {
 namespace Json {

@@ -218,8 +218,6 @@ public:
     void on_btnAccount_clicked();
 };
 
-extern void *buzzerThread(void *);
-
 class buzzerPlay {
 public:
     uint8_t pad0[0x10];
@@ -307,8 +305,8 @@ public:
     void on_back_clicked();
     void on_exportBtn_clicked();
     void on_delectBtn_clicked();
-    void slot_copySuccessful();
-    void slot_copyFailed();
+    void copyFinished();
+    void copyFail();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
@@ -525,7 +523,8 @@ size_t AppNetworkManager::write_func_download(void *ptr, size_t size, size_t nme
     return total;
 }
 
-// 0x001e4f78
+// ADDRESS: FIRMWAREEXE 0x001e4f78
+// SYMBOL: _ZN14region_domainsaSERKS_
 region_domains &region_domains::operator=(const region_domains &other)
 {
     a = other.a;
@@ -569,7 +568,8 @@ size_t VideoNetwork::write_func_download(void *ptr, size_t size, size_t nmemb, v
     return total;
 }
 
-// 0x0020fe34
+// ADDRESS: FIRMWAREEXE 0x0020fe34
+// SYMBOL: _ZNK13OrcaMulticast11printerNameEv
 std::string OrcaMulticast::printerName() const
 {
     ffsdk::MutexLocker locker(&m_mutex);
@@ -583,7 +583,8 @@ void OrcaMulticast::setPrinterName(const std::string &name)
     m_printerName = name;
 }
 
-// 0x0020ff14
+// ADDRESS: FIRMWAREEXE 0x0020ff14
+// SYMBOL: _ZNK13OrcaMulticast10statusCodeEv
 int OrcaMulticast::statusCode() const
 {
     ffsdk::MutexLocker locker(&m_mutex);
@@ -644,8 +645,8 @@ void ShowBigPicture::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
         case 2: _t->on_back_clicked(); break;
         case 3: _t->on_exportBtn_clicked(); break;
         case 4: _t->on_delectBtn_clicked(); break;
-        case 5: _t->slot_copySuccessful(); break;
-        case 6: _t->slot_copyFailed(); break;
+        case 5: _t->copyFinished(); break;
+        case 6: _t->copyFail(); break;
         default: ;
         }
     }

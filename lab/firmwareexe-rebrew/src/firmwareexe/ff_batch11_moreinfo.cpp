@@ -52,13 +52,13 @@ namespace Ui {
 
 struct MoreInfo {
     uint8_t pad_00[0x08];
-    QTextEdit *textEdit_08;     // 0x08
+    QTextEdit *textEdit;        // 0x08 (Ui name per ff_batch7_ui.cpp/ff_batch10_ui_core.cpp MoreInfoUi)
     uint8_t pad_0c[0x64 - 0x0c];
     QLineEdit *h_nozzle_t;      // 0x64
     uint8_t pad_68[0xa4 - 0x68];
     QLineEdit *lineEdit;        // 0xa4
     uint8_t pad_a8[0xac - 0xa8];
-    QTextEdit *textEdit_ac;     // 0xac
+    QTextEdit *textEdit2;       // 0xac (second QTextEdit; only use appends M112 reply)
     uint8_t pad_b0[0x104 - 0xb0];
     QLineEdit *bed_val;         // 0x104
     QLineEdit *bed_t;           // 0x108
@@ -276,6 +276,18 @@ public:
     void on_btnLcd_clicked();
 };
 
+// --- MoreInfo (moreinfo.cpp, VA 0x0008cbc4-0x00091288) ---
+// MachineInfo implementations follow after all MoreInfo implementations.
+
+// ADDRESS: FIRMWAREEXE 0x0008cbc4
+// SYMBOL: _ZN8MoreInfo9slot_tempEv
+void MoreInfo::slot_temp()
+{
+    ui->textEdit->append(m_serial->getTemperatureStr().trimmed());
+    ui->tempLabel->setText(m_serial->getTemperatureStr().trimmed());
+    QTimer::singleShot(1000, this, SLOT(slot_temp()));
+}
+
 // ADDRESS: FIRMWAREEXE 0x0008ce1c
 // SYMBOL: _ZN8MoreInfo15on_btn0_clickedEv
 void MoreInfo::on_btn0_clicked()
@@ -439,6 +451,27 @@ void MoreInfo::on_remove_clicked()
     ui->lineEdit->setText(str);
 }
 
+// ADDRESS: FIRMWAREEXE 0x0008e00c
+// SYMBOL: _ZN8MoreInfo15on_M112_clickedEv
+void MoreInfo::on_M112_clicked()
+{
+    QString str = m_serial->sendGcodeCmd("M112", true, APIType_0, false, false);
+    ui->textEdit2->append("M112 ->" + str);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008e5ac
+// SYMBOL: _ZN8MoreInfo18on_testPin_clickedEv
+void MoreInfo::on_testPin_clicked()
+{
+    if (m_testPin) {
+        m_testPin = false;
+        m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=level_pin SPEED=1", true, APIType_0, false, false);
+    } else {
+        m_testPin = true;
+        m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=level_pin SPEED=0", true, APIType_0, false, false);
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x0008e6a4
 // SYMBOL: _ZN8MoreInfo20on_bed_inc_t_clickedEv
 void MoreInfo::on_bed_inc_t_clicked()
@@ -511,6 +544,14 @@ void MoreInfo::on_nozzle_dec_clicked()
     ui->nozzle_val->setText(QString().number(val - 1));
 }
 
+// ADDRESS: FIRMWAREEXE 0x0008ed4c
+// SYMBOL: _ZN8MoreInfo23on_nozzle_start_clickedEv
+void MoreInfo::on_nozzle_start_clicked()
+{
+    m_serial->setNozzleHeat(ui->nozzle_t->text().toInt());
+    QTimer::singleShot(1000, this, SLOT(slot_checkNozzleTemperature()));
+}
+
 // ADDRESS: FIRMWAREEXE 0x0008f0c8
 // SYMBOL: _ZN8MoreInfo16on_xyInc_clickedEv
 void MoreInfo::on_xyInc_clicked()
@@ -543,6 +584,92 @@ void MoreInfo::on_zDec_clicked()
     ui->z_val->setText(QString().number(val - 50));
 }
 
+// ADDRESS: FIRMWAREEXE 0x0008f950
+// SYMBOL: _ZN8MoreInfo15on_setX_clickedEv
+void MoreInfo::on_setX_clicked()
+{
+    QString cmd = "SET_INPUT_SHAPER " + ui->xLineEdit->text();
+    QString ret = m_serial->sendGcodeCmd(cmd.trimmed(), true, APIType_0, false, false);
+    ui->shaperTextEdit->append(ret);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008fa48
+// SYMBOL: _ZN8MoreInfo15on_setY_clickedEv
+void MoreInfo::on_setY_clicked()
+{
+    QString cmd = "SET_INPUT_SHAPER " + ui->yLineEdit->text();
+    QString ret = m_serial->sendGcodeCmd(cmd.trimmed(), true, APIType_0, false, false);
+    ui->shaperTextEdit->append(ret);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008fb40
+// SYMBOL: _ZN8MoreInfo18doShaperCalibrateXEv
+void MoreInfo::doShaperCalibrateX()
+{
+    m_serial->sendGcodeCmd("SHAPER_CALIBRATE AXIS=X", true, APIType_0, false, true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008fbc0
+// SYMBOL: _ZN8MoreInfo18doShaperCalibrateYEv
+void MoreInfo::doShaperCalibrateY()
+{
+    m_serial->sendGcodeCmd("SHAPER_CALIBRATE AXIS=Y", true, APIType_0, false, true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008fc40
+// SYMBOL: _ZN8MoreInfo15on_Home_clickedEv
+void MoreInfo::on_Home_clicked()
+{
+    WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(tr("Homing, please wait."));
+    WaitMovieDialog::instWaitMovieDialog->show();
+    repaint();
+    QCoreApplication::processEvents();
+    m_serial->sendGcodeCmd("G28", true, APIType_0, false, false);
+    if (WaitMovieDialog::instWaitMovieDialog != 0) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008feac
+// SYMBOL: _ZN8MoreInfo21on_filter0Fan_clickedEv
+void MoreInfo::on_filter0Fan_clicked()
+{
+    if (m_filter0Fan) {
+        m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=internal_fan SPEED=0", true, APIType_0, false, false);
+    } else {
+        m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=internal_fan SPEED=1", true, APIType_0, false, false);
+    }
+    m_filter0Fan = !m_filter0Fan;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008ffa0
+// SYMBOL: _ZN8MoreInfo21on_filter1Fan_clickedEv
+void MoreInfo::on_filter1Fan_clicked()
+{
+    if (m_filter1Fan) {
+        m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=external_fan SPEED=0", true, APIType_0, false, false);
+    } else {
+        m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=external_fan SPEED=1", true, APIType_0, false, false);
+    }
+    m_filter1Fan = !m_filter1Fan;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000900a8
+// SYMBOL: _ZN8MoreInfo18on_startXY_clickedEv
+void MoreInfo::on_startXY_clicked()
+{
+    m_serial->sendGcodeCmd("SHAPER_CALIBRATE", true, APIType_0, false, true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0009011c
+// SYMBOL: _ZN8MoreInfo19on_filament_clickedEv
+void MoreInfo::on_filament_clicked()
+{
+    QString str = m_serial->sendGcodeCmd("QUERY_FILAMENT_SENSOR SENSOR=e0_sensor", true, APIType_0, false, false);
+    ui->textEdit->append("eSensor ->" + str);
+}
+
 // ADDRESS: FIRMWAREEXE 0x000903fc
 // SYMBOL: _ZN8MoreInfo21on_filter_inc_clickedEv
 void MoreInfo::on_filter_inc_clicked()
@@ -557,6 +684,14 @@ void MoreInfo::on_filter_dec_clicked()
 {
     int val = ui->filter_val->text().toInt();
     ui->filter_val->setText(QString().number(val - 10));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0009079c
+// SYMBOL: _ZN8MoreInfo14on_pid_clickedEv
+void MoreInfo::on_pid_clicked()
+{
+    QString str = m_serial->sendGcodeCmd("PID_CALIBRATE HEATER=extruder TARGET=280", true, APIType_0, false, false);
+    ui->textEdit->append("PID_CALIBRATE ->" + str);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00090868
@@ -575,6 +710,47 @@ void MoreInfo::on_pid_dec_clicked()
     ui->pid_val->setText(QString().number(val - 5));
 }
 
+// ADDRESS: FIRMWAREEXE 0x00090a20
+// SYMBOL: _ZN8MoreInfo21pthreadDoPidCalibrateEv
+void MoreInfo::pthreadDoPidCalibrate()
+{
+    QString str = m_serial->sendGcodeCmd("PID_CALIBRATE HEATER=extruder TARGET=280", true, APIType_0, false, false);
+    ui->textEdit->append("PID_CALIBRATE ->" + str);
+    sig_pidComplete();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00090bd0
+// SYMBOL: _ZN8MoreInfo20on_setOffset_clickedEv
+void MoreInfo::on_setOffset_clicked()
+{
+    QString str = m_serial->sendGcodeCmd("Z_OFFSET_APPLY_PROBE", true, APIType_0, false, false);
+    ui->textEdit->append("Z_OFFSET_APPLY_PROBE ->" + str);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00090c9c
+// SYMBOL: _ZN8MoreInfo18on_offset1_clickedEv
+void MoreInfo::on_offset1_clicked()
+{
+    QString str = m_serial->sendGcodeCmd("SET_GCODE_OFFSET Z=1.0 MOVE=1", true, APIType_0, false, false);
+    ui->textEdit->append("SET_GCODE_OFFSET Z=1.0 ->" + str);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00090d68
+// SYMBOL: _ZN8MoreInfo18on_offset2_clickedEv
+void MoreInfo::on_offset2_clicked()
+{
+    QString str = m_serial->sendGcodeCmd("SET_GCODE_OFFSET Z=2.0 MOVE=1", true, APIType_0, false, false);
+    ui->textEdit->append("SET_GCODE_OFFSET Z=2.0 ->" + str);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00090e34
+// SYMBOL: _ZN8MoreInfo18on_offset3_clickedEv
+void MoreInfo::on_offset3_clicked()
+{
+    QString str = m_serial->sendGcodeCmd("SET_GCODE_OFFSET Z=3.0 MOVE=1", true, APIType_0, false, false);
+    ui->textEdit->append("SET_GCODE_OFFSET Z=3.0 ->" + str);
+}
+
 // ADDRESS: FIRMWAREEXE 0x00090f00
 // SYMBOL: _ZN8MoreInfo25on_h_nozzle_inc_t_clickedEv
 void MoreInfo::on_h_nozzle_inc_t_clicked()
@@ -589,6 +765,22 @@ void MoreInfo::on_h_nozzle_dec_t_clicked()
 {
     int val = ui->h_nozzle_t->text().toInt();
     ui->h_nozzle_t->setText(QString().number(val - 5));
+}
+
+// ADDRESS: FIRMWAREEXE 0x00091088
+// SYMBOL: _ZN8MoreInfo25on_h_nozzle_start_clickedEv
+void MoreInfo::on_h_nozzle_start_clicked()
+{
+    m_serial->sendGcodeCmd("SET_IDLE_TIMEOUT TIMEOUT=864000", true, APIType_0, false, false);
+    m_serial->setNozzleHeat(ui->nozzle_t->text().toInt());
+}
+
+// ADDRESS: FIRMWAREEXE 0x00091144
+// SYMBOL: _ZN8MoreInfo24on_h_nozzle_stop_clickedEv
+void MoreInfo::on_h_nozzle_stop_clicked()
+{
+    m_serial->sendGcodeCmd("SET_IDLE_TIMEOUT TIMEOUT=6000", true, APIType_0, false, false);
+    m_serial->setNozzleHeat(0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x000911c0
@@ -606,6 +798,8 @@ void MoreInfo::on_tempDec_clicked()
     int val = ui->temp_val->text().toInt();
     ui->temp_val->setText(QString().number(val - 5));
 }
+
+// --- MachineInfo (machineinfo.cpp, VA 0x0019c4a4-0x0019fc54) ---
 
 // ADDRESS: FIRMWAREEXE 0x0019c4a4
 // SYMBOL: _ZN11MachineInfo20on_btnUpdate_pressedEv
@@ -757,6 +951,31 @@ void MachineInfo::on_btnReset_released()
     ui->btnResetIcon->setStyleSheet("border:0px;background-image: url(:/res/icon/info/more.png);");
 }
 
+// ADDRESS: FIRMWAREEXE 0x0019ea64
+// SYMBOL: _ZN11MachineInfo14updatePowerOffEv
+void MachineInfo::updatePowerOff()
+{
+    if (getConfigFile()->configFile()->getPowerStatus()) {
+        ui->btnPowerSwitch->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+    } else {
+        ui->btnPowerSwitch->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+    }
+    update();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019ebd4
+// SYMBOL: _ZN11MachineInfo19on_btnPower_clickedEv
+void MachineInfo::on_btnPower_clicked()
+{
+    if (getConfigFile()->configFile()->getPowerStatus()) {
+        ui->btnPowerSwitch->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+        getConfigFile()->configFile()->setPowerStatus(false);
+    } else {
+        ui->btnPowerSwitch->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+        getConfigFile()->configFile()->setPowerStatus(true);
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x0019eecc
 // SYMBOL: _ZN11MachineInfo18on_btnSale_pressedEv
 void MachineInfo::on_btnSale_pressed()
@@ -787,6 +1006,53 @@ void MachineInfo::on_btnMaintain_released()
 {
     ui->btnMaintain->setStyleSheet("QPushButton{text-align:left;font:18px;color:#FFFFFF;border:none;border-radius:5px;background-color:#3E3E3E;}QPushButton:focus{outline:none;}");
     ui->btnMaintainIcon->setStyleSheet("border:0px;background-image: url(:/res/icon/info/more.png);");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019f154
+// SYMBOL: _ZN11MachineInfo19on_btnSound_clickedEv
+void MachineInfo::on_btnSound_clicked()
+{
+    if (getConfigFile()->configFile()->getBuzzerStatus()) {
+        ui->btnSoundSwitch->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+        getConfigFile()->configFile()->setBuzzerStatus(false);
+    } else {
+        ui->btnSoundSwitch->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+        getConfigFile()->configFile()->setBuzzerStatus(true);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019f2e0
+// SYMBOL: _ZN11MachineInfo15on_left_clickedEv
+void MachineInfo::on_left_clicked()
+{
+    ui->left->setEnabled(false);
+    ui->pageBtn->setText("1/2");
+    ui->right->setEnabled(true);
+    ui->frame1->move(20, 65);
+    ui->frame2->move(370, 65);
+    ui->frame3->move(20, 65);
+    ui->frame4->move(370, 65);
+    ui->frame1->show();
+    ui->frame2->show();
+    ui->frame3->hide();
+    ui->frame4->hide();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019f3d0
+// SYMBOL: _ZN11MachineInfo16on_right_clickedEv
+void MachineInfo::on_right_clicked()
+{
+    ui->left->setEnabled(true);
+    ui->pageBtn->setText("2/2");
+    ui->right->setEnabled(false);
+    ui->frame1->move(20, 65);
+    ui->frame2->move(370, 65);
+    ui->frame3->move(20, 65);
+    ui->frame4->move(370, 65);
+    ui->frame1->hide();
+    ui->frame2->hide();
+    ui->frame3->show();
+    ui->frame4->show();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019f500
@@ -841,267 +1107,6 @@ void MachineInfo::on_btnExtruderType_released()
     ui->btnExtruderTypeIcon->setStyleSheet("border:0px;background-image: url(:/res/icon/info/more.png);");
 }
 
-// ADDRESS: FIRMWAREEXE 0x0008cbc4
-// SYMBOL: _ZN8MoreInfo9slot_tempEv
-void MoreInfo::slot_temp()
-{
-    ui->textEdit_08->append(m_serial->getTemperatureStr().trimmed());
-    ui->tempLabel->setText(m_serial->getTemperatureStr().trimmed());
-    QTimer::singleShot(1000, this, SLOT(slot_temp()));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0008e00c
-// SYMBOL: _ZN8MoreInfo15on_M112_clickedEv
-void MoreInfo::on_M112_clicked()
-{
-    QString str = m_serial->sendGcodeCmd("M112", true, APIType_0, false, false);
-    ui->textEdit_ac->append("M112 ->" + str);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0008e5ac
-// SYMBOL: _ZN8MoreInfo18on_testPin_clickedEv
-void MoreInfo::on_testPin_clicked()
-{
-    if (m_testPin) {
-        m_testPin = false;
-        m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=level_pin SPEED=1", true, APIType_0, false, false);
-    } else {
-        m_testPin = true;
-        m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=level_pin SPEED=0", true, APIType_0, false, false);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0008ed4c
-// SYMBOL: _ZN8MoreInfo23on_nozzle_start_clickedEv
-void MoreInfo::on_nozzle_start_clicked()
-{
-    m_serial->setNozzleHeat(ui->nozzle_t->text().toInt());
-    QTimer::singleShot(1000, this, SLOT(slot_checkNozzleTemperature()));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0008f950
-// SYMBOL: _ZN8MoreInfo15on_setX_clickedEv
-void MoreInfo::on_setX_clicked()
-{
-    QString cmd = "SET_INPUT_SHAPER " + ui->xLineEdit->text();
-    QString ret = m_serial->sendGcodeCmd(cmd.trimmed(), true, APIType_0, false, false);
-    ui->shaperTextEdit->append(ret);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0008fa48
-// SYMBOL: _ZN8MoreInfo15on_setY_clickedEv
-void MoreInfo::on_setY_clicked()
-{
-    QString cmd = "SET_INPUT_SHAPER " + ui->yLineEdit->text();
-    QString ret = m_serial->sendGcodeCmd(cmd.trimmed(), true, APIType_0, false, false);
-    ui->shaperTextEdit->append(ret);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0008fb40
-// SYMBOL: _ZN8MoreInfo18doShaperCalibrateXEv
-void MoreInfo::doShaperCalibrateX()
-{
-    m_serial->sendGcodeCmd("SHAPER_CALIBRATE AXIS=X", true, APIType_0, false, true);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0008fbc0
-// SYMBOL: _ZN8MoreInfo18doShaperCalibrateYEv
-void MoreInfo::doShaperCalibrateY()
-{
-    m_serial->sendGcodeCmd("SHAPER_CALIBRATE AXIS=Y", true, APIType_0, false, true);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0008fc40
-// SYMBOL: _ZN8MoreInfo15on_Home_clickedEv
-void MoreInfo::on_Home_clicked()
-{
-    WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(tr("Homing, please wait."));
-    WaitMovieDialog::instWaitMovieDialog->show();
-    repaint();
-    QCoreApplication::processEvents();
-    m_serial->sendGcodeCmd("G28", true, APIType_0, false, false);
-    if (WaitMovieDialog::instWaitMovieDialog != 0) {
-        WaitMovieDialog::instWaitMovieDialog->close();
-        WaitMovieDialog::instWaitMovieDialog = 0;
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0008feac
-// SYMBOL: _ZN8MoreInfo21on_filter0Fan_clickedEv
-void MoreInfo::on_filter0Fan_clicked()
-{
-    if (m_filter0Fan) {
-        m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=internal_fan SPEED=0", true, APIType_0, false, false);
-    } else {
-        m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=internal_fan SPEED=1", true, APIType_0, false, false);
-    }
-    m_filter0Fan = !m_filter0Fan;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0008ffa0
-// SYMBOL: _ZN8MoreInfo21on_filter1Fan_clickedEv
-void MoreInfo::on_filter1Fan_clicked()
-{
-    if (m_filter1Fan) {
-        m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=external_fan SPEED=0", true, APIType_0, false, false);
-    } else {
-        m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=external_fan SPEED=1", true, APIType_0, false, false);
-    }
-    m_filter1Fan = !m_filter1Fan;
-}
-
-// ADDRESS: FIRMWAREEXE 0x000900a8
-// SYMBOL: _ZN8MoreInfo18on_startXY_clickedEv
-void MoreInfo::on_startXY_clicked()
-{
-    m_serial->sendGcodeCmd("SHAPER_CALIBRATE", true, APIType_0, false, true);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0009011c
-// SYMBOL: _ZN8MoreInfo19on_filament_clickedEv
-void MoreInfo::on_filament_clicked()
-{
-    QString str = m_serial->sendGcodeCmd("QUERY_FILAMENT_SENSOR SENSOR=e0_sensor", true, APIType_0, false, false);
-    ui->textEdit_08->append("eSensor ->" + str);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0009079c
-// SYMBOL: _ZN8MoreInfo14on_pid_clickedEv
-void MoreInfo::on_pid_clicked()
-{
-    QString str = m_serial->sendGcodeCmd("PID_CALIBRATE HEATER=extruder TARGET=280", true, APIType_0, false, false);
-    ui->textEdit_08->append("PID_CALIBRATE ->" + str);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00090a20
-// SYMBOL: _ZN8MoreInfo21pthreadDoPidCalibrateEv
-void MoreInfo::pthreadDoPidCalibrate()
-{
-    QString str = m_serial->sendGcodeCmd("PID_CALIBRATE HEATER=extruder TARGET=280", true, APIType_0, false, false);
-    ui->textEdit_08->append("PID_CALIBRATE ->" + str);
-    sig_pidComplete();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00090bd0
-// SYMBOL: _ZN8MoreInfo20on_setOffset_clickedEv
-void MoreInfo::on_setOffset_clicked()
-{
-    QString str = m_serial->sendGcodeCmd("Z_OFFSET_APPLY_PROBE", true, APIType_0, false, false);
-    ui->textEdit_08->append("Z_OFFSET_APPLY_PROBE ->" + str);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00090c9c
-// SYMBOL: _ZN8MoreInfo18on_offset1_clickedEv
-void MoreInfo::on_offset1_clicked()
-{
-    QString str = m_serial->sendGcodeCmd("SET_GCODE_OFFSET Z=1.0 MOVE=1", true, APIType_0, false, false);
-    ui->textEdit_08->append("SET_GCODE_OFFSET Z=1.0 ->" + str);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00090d68
-// SYMBOL: _ZN8MoreInfo18on_offset2_clickedEv
-void MoreInfo::on_offset2_clicked()
-{
-    QString str = m_serial->sendGcodeCmd("SET_GCODE_OFFSET Z=2.0 MOVE=1", true, APIType_0, false, false);
-    ui->textEdit_08->append("SET_GCODE_OFFSET Z=2.0 ->" + str);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00090e34
-// SYMBOL: _ZN8MoreInfo18on_offset3_clickedEv
-void MoreInfo::on_offset3_clicked()
-{
-    QString str = m_serial->sendGcodeCmd("SET_GCODE_OFFSET Z=3.0 MOVE=1", true, APIType_0, false, false);
-    ui->textEdit_08->append("SET_GCODE_OFFSET Z=3.0 ->" + str);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00091088
-// SYMBOL: _ZN8MoreInfo25on_h_nozzle_start_clickedEv
-void MoreInfo::on_h_nozzle_start_clicked()
-{
-    m_serial->sendGcodeCmd("SET_IDLE_TIMEOUT TIMEOUT=864000", true, APIType_0, false, false);
-    m_serial->setNozzleHeat(ui->nozzle_t->text().toInt());
-}
-
-// ADDRESS: FIRMWAREEXE 0x00091144
-// SYMBOL: _ZN8MoreInfo24on_h_nozzle_stop_clickedEv
-void MoreInfo::on_h_nozzle_stop_clicked()
-{
-    m_serial->sendGcodeCmd("SET_IDLE_TIMEOUT TIMEOUT=6000", true, APIType_0, false, false);
-    m_serial->setNozzleHeat(0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0019ea64
-// SYMBOL: _ZN11MachineInfo14updatePowerOffEv
-void MachineInfo::updatePowerOff()
-{
-    if (getConfigFile()->configFile()->getPowerStatus()) {
-        ui->btnPowerSwitch->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
-    } else {
-        ui->btnPowerSwitch->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
-    }
-    update();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0019ebd4
-// SYMBOL: _ZN11MachineInfo19on_btnPower_clickedEv
-void MachineInfo::on_btnPower_clicked()
-{
-    if (getConfigFile()->configFile()->getPowerStatus()) {
-        ui->btnPowerSwitch->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
-        getConfigFile()->configFile()->setPowerStatus(false);
-    } else {
-        ui->btnPowerSwitch->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
-        getConfigFile()->configFile()->setPowerStatus(true);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0019f154
-// SYMBOL: _ZN11MachineInfo19on_btnSound_clickedEv
-void MachineInfo::on_btnSound_clicked()
-{
-    if (getConfigFile()->configFile()->getBuzzerStatus()) {
-        ui->btnSoundSwitch->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
-        getConfigFile()->configFile()->setBuzzerStatus(false);
-    } else {
-        ui->btnSoundSwitch->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
-        getConfigFile()->configFile()->setBuzzerStatus(true);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0019f2e0
-// SYMBOL: _ZN11MachineInfo15on_left_clickedEv
-void MachineInfo::on_left_clicked()
-{
-    ui->left->setEnabled(false);
-    ui->pageBtn->setText("1/2");
-    ui->right->setEnabled(true);
-    ui->frame1->move(20, 65);
-    ui->frame2->move(370, 65);
-    ui->frame3->move(20, 65);
-    ui->frame4->move(370, 65);
-    ui->frame1->show();
-    ui->frame2->show();
-    ui->frame3->hide();
-    ui->frame4->hide();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0019f3d0
-// SYMBOL: _ZN11MachineInfo16on_right_clickedEv
-void MachineInfo::on_right_clicked()
-{
-    ui->left->setEnabled(true);
-    ui->pageBtn->setText("2/2");
-    ui->right->setEnabled(false);
-    ui->frame1->move(20, 65);
-    ui->frame2->move(370, 65);
-    ui->frame3->move(20, 65);
-    ui->frame4->move(370, 65);
-    ui->frame1->hide();
-    ui->frame2->hide();
-    ui->frame3->show();
-    ui->frame4->show();
-}
-
 // ADDRESS: FIRMWAREEXE 0x0019fc54
 // SYMBOL: _ZN11MachineInfo17on_btnLcd_clickedEv
 void MachineInfo::on_btnLcd_clicked()
@@ -1114,3 +1119,4 @@ void MachineInfo::on_btnLcd_clicked()
         getConfigFile()->configFile()->setLcdProtect(true);
     }
 }
+

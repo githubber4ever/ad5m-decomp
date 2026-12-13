@@ -22,12 +22,15 @@ EXPECTED = {
 
 
 def environment(text):
+    if '\r' in text:
+        raise ValueError('environment must use LF line endings, not CR/CRLF')
     records = text.encode('ascii').splitlines()
     names = [record.split(b'=', 1)[0] for record in records]
     if not records or any(b'=' not in record or b'\0' in record for record in records):
         raise ValueError('environment must contain ordered NAME=value records without NUL bytes')
-    if any(not name for name in names) or len(set(names)) != len(names):
-        raise ValueError('empty or duplicate environment name')
+    if any(not name or name.strip() != name or b' ' in name or b'\t' in name for name in names) \
+            or len(set(names)) != len(names):
+        raise ValueError('empty, whitespace-containing, or duplicate environment name')
     data = b'\0'.join(records) + b'\0\0'
     if len(data) > 128 * 1024 - 5:
         raise ValueError('environment exceeds the stock 128-KiB redundant slot')

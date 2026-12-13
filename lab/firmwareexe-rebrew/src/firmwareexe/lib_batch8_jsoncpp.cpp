@@ -220,200 +220,246 @@ static std::string valueToQuotedStringN(const char *value, unsigned int length);
 std::string valueToString(LargestInt value);
 std::string valueToString(LargestUInt value);
 
-// 0x002ad748
+// ADDRESS: FIRMWAREEXE 0x002ad748
+// SYMBOL: _ZN4Json17ValueIteratorBaseC2Ev
 ValueIteratorBase::ValueIteratorBase()
     : current_(), isNull_(true)
 {
 }
 
-// 0x002ad768
+// ADDRESS: FIRMWAREEXE 0x002ad768
+// SYMBOL: _ZN4Json17ValueIteratorBaseC2ERKSt17_Rb_tree_iteratorISt4pairIKNS_5Value8CZStringES3_EE
 ValueIteratorBase::ValueIteratorBase(const ObjectIterator &current)
     : current_(current), isNull_(false)
 {
 }
 
-// 0x002ad78c
+// ADDRESS: FIRMWAREEXE 0x002ad78c
+// SYMBOL: _ZNK4Json17ValueIteratorBase5derefEv
 Value &ValueIteratorBase::deref() const
 {
     return current_->second;
 }
 
-// 0x002ad7a8
+// ADDRESS: FIRMWAREEXE 0x002ad7a8
+// SYMBOL: _ZN4Json17ValueIteratorBase9incrementEv
 void ValueIteratorBase::increment()
 {
     ++current_;
 }
 
-// 0x002ad7be
+// ADDRESS: FIRMWAREEXE 0x002ad7c0
+// SYMBOL: _ZN4Json17ValueIteratorBase9decrementEv
 void ValueIteratorBase::decrement()
 {
     --current_;
 }
 
-// 0x002ad860
+// ADDRESS: FIRMWAREEXE 0x002ad860
+// SYMBOL: _ZN4Json17ValueIteratorBase4copyERKS0_
 void ValueIteratorBase::copy(const ValueIteratorBase &other)
 {
     current_ = other.current_;
     isNull_ = other.isNull_;
 }
 
-// 0x002adac4
+// ADDRESS: FIRMWAREEXE 0x002adac4
+// SYMBOL: _ZN4Json18ValueConstIteratorC2ERKSt17_Rb_tree_iteratorISt4pairIKNS_5Value8CZStringES3_EE
 ValueConstIterator::ValueConstIterator(const ObjectIterator &current)
     : ValueIteratorBase(current)
 {
 }
 
-// 0x002adb18
+// ADDRESS: FIRMWAREEXE 0x002adb18
+// SYMBOL: _ZN4Json18ValueConstIteratoraSERKNS_17ValueIteratorBaseE
 ValueConstIterator &ValueConstIterator::operator=(const ValueIteratorBase &other)
 {
     copy(other);
     return *this;
 }
 
-// 0x002adb54
+// ADDRESS: FIRMWAREEXE 0x002adb54
+// SYMBOL: _ZN4Json13ValueIteratorC2ERKSt17_Rb_tree_iteratorISt4pairIKNS_5Value8CZStringES3_EE
 ValueIterator::ValueIterator(const ObjectIterator &current)
     : ValueIteratorBase(current)
 {
 }
 
-// 0x002adc14
+// ADDRESS: FIRMWAREEXE 0x002adc14
+// SYMBOL: _ZN4Json13ValueIteratoraSERKS0_
 ValueIterator &ValueIterator::operator=(const ValueIterator &other)
 {
     copy(other);
     return *this;
 }
 
-// 0x002ade04
+// ADDRESS: FIRMWAREEXE 0x002ade04
+// SYMBOL: _ZN4Json5Value11CommentInfoD2Ev
 Value::CommentInfo::~CommentInfo()
 {
     if (comment_)
         releaseStringValue(comment_, 0);
 }
 
-// 0x002ae630
+// ADDRESS: FIRMWAREEXE 0x002ae630
+// SYMBOL: _ZN4Json5ValueC2EOS0_
 Value::Value(Value &&other)
 {
     initBasic(nullValue);
     swap(other);
 }
 
-// 0x002b10cc
+// ADDRESS: FIRMWAREEXE 0x002b10cc
+// SYMBOL: _ZN4Json5Value12removeMemberERKSs
 void Value::removeMember(const std::string &key)
 {
     removeMember(key.c_str());
 }
 
-// 0x002b14ac
+// ADDRESS: FIRMWAREEXE 0x002b14ac
+// SYMBOL: _ZN4JsonL10IsIntegralEd
 static __attribute__((used)) bool IsIntegral(double d)
 {
     double integral_part;
     return modf(d, &integral_part) == 0.0;
 }
 
-// 0x002b1d1c
+// ADDRESS: FIRMWAREEXE 0x002b1d1c
+// SYMBOL: _ZN4Json12PathArgumentC2Ev
 PathArgument::PathArgument()
     : key_(), index_(), kind_(kindNone)
 {
 }
 
-// 0x002b1d44
+// ADDRESS: FIRMWAREEXE 0x002b1d44
+// SYMBOL: _ZN4Json12PathArgumentC2Ej
 PathArgument::PathArgument(unsigned int index)
     : key_(), index_(index), kind_(kindIndex)
 {
 }
 
-// 0x002b6380
+// ADDRESS: FIRMWAREEXE 0x002b6380
+// SYMBOL: _ZN4JsonL15getDecimalPointEv
 static __attribute__((used)) char getDecimalPoint()
 {
     struct lconv *lc = localeconv();
     return lc ? *(lc->decimal_point) : '\0';
 }
 
-// 0x002b8948
+// ADDRESS: FIRMWAREEXE 0x002b8948
+// SYMBOL: _ZN4Json6Reader18addErrorAndRecoverERKSsRNS0_5TokenENS0_9TokenTypeE
 bool Reader::addErrorAndRecover(const std::string &message, Token &token, TokenType skipUntilToken)
 {
     addError(message, token);
     return recoverFromError(skipUntilToken);
 }
 
-// 0x002b8974
+// ADDRESS: FIRMWAREEXE 0x002b8974
+// SYMBOL: _ZN4Json6Reader12currentValueEv
 Value &Reader::currentValue()
 {
     return *(nodes_.top());
 }
 
-// 0x002bb5c0
+// ADDRESS: FIRMWAREEXE 0x002bb5c0
+// SYMBOL: _ZN4Json9OurReader18addErrorAndRecoverERKSsRNS0_5TokenENS0_9TokenTypeE
 bool OurReader::addErrorAndRecover(const std::string &message, Token &token, TokenType skipUntilToken)
 {
     addError(message, token);
     return recoverFromError(skipUntilToken);
 }
 
-// 0x002bb5ec
+// ADDRESS: FIRMWAREEXE 0x002bb5ec
+// SYMBOL: _ZN4Json9OurReader12currentValueEv
 Value &OurReader::currentValue()
 {
     return *(nodes_.top());
 }
 
-// 0x002bca00 / 0x002bca18 / 0x002bca30 / 0x002bca4c
+// ADDRESS: FIRMWAREEXE 0x002bc9dc
+// SYMBOL: _ZN4Json6Reader9ErrorInfoC2Ev
 Reader::ErrorInfo::ErrorInfo() {}
+// ADDRESS: FIRMWAREEXE 0x002bc9f8
+// SYMBOL: _ZN4Json6Reader9ErrorInfoD2Ev
 Reader::ErrorInfo::~ErrorInfo() {}
+// ADDRESS: FIRMWAREEXE 0x002bca14
+// SYMBOL: _ZN4Json6Reader15StructuredErrorC2Ev
 Reader::StructuredError::StructuredError() {}
+// ADDRESS: FIRMWAREEXE 0x002bca30
+// SYMBOL: _ZN4Json6Reader15StructuredErrorD2Ev
 Reader::StructuredError::~StructuredError() {}
 
-// 0x002bcb00
+// ADDRESS: FIRMWAREEXE 0x002bca4c
+// SYMBOL: _ZN4Json9OurReader9ErrorInfoC2Ev
 OurReader::ErrorInfo::ErrorInfo() {}
+// ADDRESS: FIRMWAREEXE 0x002bca68
+// SYMBOL: _ZN4Json9OurReader9ErrorInfoD2Ev
 OurReader::ErrorInfo::~ErrorInfo() {}
+// ADDRESS: FIRMWAREEXE 0x002bca84
+// SYMBOL: _ZN4Json9OurReader15StructuredErrorC2Ev
 OurReader::StructuredError::StructuredError() {}
+// ADDRESS: FIRMWAREEXE 0x002bcaa0
+// SYMBOL: _ZN4Json9OurReader15StructuredErrorD2Ev
 OurReader::StructuredError::~StructuredError() {}
 
-// 0x002bcc60
+// ADDRESS: FIRMWAREEXE 0x002bcc38
+// SYMBOL: _ZN4Json10CharReader7FactoryD2Ev
+// ADDRESS: FIRMWAREEXE 0x002bcc60
+// SYMBOL: _ZN4Json10CharReader7FactoryD0Ev
 CharReader::Factory::~Factory() {}
 
-// 0x002c26e8
+// ADDRESS: FIRMWAREEXE 0x002c26e8
+// SYMBOL: _ZN4Json13valueToStringEi
 std::string valueToString(int value)
 {
     return valueToString(LargestInt(value));
 }
 
-// 0x002c270c
+// ADDRESS: FIRMWAREEXE 0x002c270c
+// SYMBOL: _ZN4Json13valueToStringEj
 std::string valueToString(unsigned int value)
 {
     return valueToString(LargestUInt(value));
 }
 
-// 0x002c3028
+// ADDRESS: FIRMWAREEXE 0x002c3028
+// SYMBOL: _ZN4Json19valueToQuotedStringEPKc
 std::string valueToQuotedString(const char *value)
 {
     return valueToQuotedStringN(value, strlen(value));
 }
 
-// 0x002c3eb4
+// ADDRESS: FIRMWAREEXE 0x002c3eb4
+// SYMBOL: _ZN4Json12StyledWriter15writeWithIndentERKSs
 void StyledWriter::writeWithIndent(const std::string &value)
 {
     writeIndent();
     document_ += value;
 }
 
-// 0x002c4bc8
+// ADDRESS: FIRMWAREEXE 0x002c4bc8
+// SYMBOL: _ZN4Json18StyledStreamWriter11writeIndentEv
 void StyledStreamWriter::writeIndent()
 {
     *document_ << '\n' << indentString_;
 }
 
-// 0x002c4c30
+// ADDRESS: FIRMWAREEXE 0x002c4c30
+// SYMBOL: _ZN4Json18StyledStreamWriter6indentEv
 void StyledStreamWriter::indent()
 {
     indentString_ += indentation_;
 }
 
-// 0x002c5a40
+// ADDRESS: FIRMWAREEXE 0x002c5a40
+// SYMBOL: _ZN4Json23BuiltStyledStreamWriter6indentEv
 void BuiltStyledStreamWriter::indent()
 {
     indentString_ += indentation_;
 }
 
-// 0x002c5e98
+// ADDRESS: FIRMWAREEXE 0x002c5e98
+// SYMBOL: _ZN4Json19StreamWriterBuilderD0Ev
 StreamWriterBuilder::~StreamWriterBuilder() {}
 
 template <typename T, typename U>

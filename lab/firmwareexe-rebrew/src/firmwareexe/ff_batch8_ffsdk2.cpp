@@ -51,20 +51,25 @@ public:
     void notifyListener(const char *data, int len);
 };
 
-// 0x00272538 (D1) and 0x00272574 (D0)
+// ADDRESS: FIRMWAREEXE 0x00272538
+// SYMBOL: _ZN5ffsdk10CommServerD1Ev
+// ADDRESS: FIRMWAREEXE 0x00272574
+// SYMBOL: _ZN5ffsdk10CommServerD0Ev
 CommServer::~CommServer()
 {
     delete m_mutex;
 }
 
-// 0x002725ac
+// ADDRESS: FIRMWAREEXE 0x002725ac
+// SYMBOL: _ZN5ffsdk10CommServer7setModeENS0_8CommModeE
 void CommServer::setMode(CommMode mode)
 {
     MutexLocker locker(m_mutex);
     m_mode = mode;
 }
 
-// 0x00272880
+// ADDRESS: FIRMWAREEXE 0x00272880
+// SYMBOL: _ZN5ffsdk10CommServer14notifyListenerEPKci
 void CommServer::notifyListener(const char *data, int len)
 {
     if (m_listener != 0) {
@@ -79,16 +84,24 @@ void CommServer::notifyListener(const char *data, int len)
 
 class NetworkServer : public CommServer {
 public:
-    uint8_t pad10[0x08];
-    std::string m_host;             // +0x18
-    uint8_t pad1c[0x10];
-    std::vector<unsigned long> m_tids; // +0x2c
+    bool m_flag;                       // +0x10
+    uint8_t pad11[0x03];
+    int m_timeout;                     // +0x14
+    std::string m_ip;                  // +0x18
+    unsigned int m_port;               // +0x1c
+    int m_backlog;                     // +0x20
+    int m_fd;                          // +0x24
+    pthread_t m_thread;                // +0x28
+    std::vector<pthread_t> m_conns;    // +0x2c
 
     void stop();
     virtual ~NetworkServer();
 };
 
-// 0x00279028 (D1) and 0x00279074 (D0)
+// ADDRESS: FIRMWAREEXE 0x00279028
+// SYMBOL: _ZN5ffsdk13NetworkServerD1Ev
+// ADDRESS: FIRMWAREEXE 0x00279074
+// SYMBOL: _ZN5ffsdk13NetworkServerD0Ev
 NetworkServer::~NetworkServer()
 {
     stop();
@@ -99,7 +112,8 @@ public:
     static bool exists(const std::string &path);
 };
 
-// 0x00274078
+// ADDRESS: FIRMWAREEXE 0x00274078
+// SYMBOL: _ZN5ffsdk11FileManager6existsERKSs
 bool FileManager::exists(const std::string &path)
 {
     if (access(path.c_str(), F_OK) != 0) {
@@ -116,7 +130,8 @@ public:
     static int createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsigned int stackSize);
 };
 
-// 0x0027b00c
+// ADDRESS: FIRMWAREEXE 0x0027b00c
+// SYMBOL: _ZN5ffsdk5Utils7toUpperERKSs
 std::string Utils::toUpper(const std::string &str)
 {
     std::string ret(str);
@@ -124,7 +139,8 @@ std::string Utils::toUpper(const std::string &str)
     return ret;
 }
 
-// 0x0027b05c
+// ADDRESS: FIRMWAREEXE 0x0027b05c
+// SYMBOL: _ZN5ffsdk5Utils7toLowerERKSs
 std::string Utils::toLower(const std::string &str)
 {
     std::string ret(str);
@@ -132,7 +148,8 @@ std::string Utils::toLower(const std::string &str)
     return ret;
 }
 
-// 0x0027ba64
+// ADDRESS: FIRMWAREEXE 0x0027ba64
+// SYMBOL: _ZN5ffsdk5Utils12createThreadEPmPFPvS2_ES2_j
 int Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsigned int stackSize)
 {
     pthread_attr_t attr;
@@ -162,6 +179,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002c7e74
+// SYMBOL: _ZN11CloudClient3runEv
 int CloudClient::run()
 {
     if (pthread_create(&m_thread, &m_attr, cloudClientThreadFunc, this) != 0) {
@@ -183,6 +201,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002caa80
+// SYMBOL: _ZN14NetworkManager17write_func_commonEPvjjS0_
 size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     size_t total = size * nmemb;
@@ -220,10 +239,11 @@ struct PackageUpdateInfo {
 
 class UpdateServerImpl {
 public:
-    uint8_t pad0[0x04];
-    std::string m_url;                                                 // +0x04
-    uint8_t pad1[0x1c];
-    CheckParam m_checkParam;                                           // +0x24
+    int m_timeout;                                                       // +0x00
+    std::string m_serverUrl;                                             // +0x04
+    std::vector<std::string> m_serverUrls;                               // +0x08
+    std::function<void(int, const std::string &)> m_errorCb;             // +0x14
+    CheckParam m_checkParam;                                             // +0x24
     uint8_t pad2[0x1c];
     std::function<void(const PackageUpdateInfo &)> m_checkCb;          // +0x7c
     uint8_t pad3[0x55];
@@ -234,20 +254,22 @@ public:
     int checkUpdate(PackageUpdateInfo &info, const CheckParam &param);
 };
 
-// 0x002cb94c
+// ADDRESS: FIRMWAREEXE 0x002cb94c
+// SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERNS_17PackageUpdateInfoERKNS_10CheckParamE
 int UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, const CheckParam &param)
 {
     m_checkParam = param;
     m_checking = true;
     if (m_isTestServer) {
-        m_url = "test_url";
+        m_serverUrl = "test_url";
     } else {
-        m_url = "prod_url";
+        m_serverUrl = "prod_url";
     }
     return checkUpdateForNewServer(info);
 }
 
-// 0x002cde2c
+// ADDRESS: FIRMWAREEXE 0x002cde2c
+// SYMBOL: _ZN10ffupserver15checkThreadFuncEPv
 void *checkThreadFunc(void *arg)
 {
     UpdateServerImpl *impl = (UpdateServerImpl *)arg;
@@ -268,7 +290,8 @@ public:
     static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
 };
 
-// 0x002d2648
+// ADDRESS: FIRMWAREEXE 0x002d2648
+// SYMBOL: _ZN10ffupserver14NetworkManager17write_func_commonEPvjjS1_
 size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     size_t total = size * nmemb;

@@ -1,9 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>
-
-extern int pthread_cond_destroy(void *cond);
-extern int pthread_mutex_destroy(void *mutex);
+#include <pthread.h>
 
 static void *s_log_state[8];
 

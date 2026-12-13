@@ -14,19 +14,22 @@
 // AliLiveUrlGenerator
 // ============================================================
 
+// Member names/offsets canonicalised from ff_batch10_serial_free2.cpp:
+// +0x00 m_pushDomain, +0x04 m_playDomain, +0x08 m_pushKey, +0x0c m_playKey
+// (all std::string, 4B on target; generateHLSPlayUrl uses m_playDomain/m_playKey).
 class AliLiveUrlGenerator {
 public:
-    std::string m_a;
-    std::string m_b;
-    std::string m_c;
-    std::string m_d;
+    std::string m_pushDomain; // +0x00
+    std::string m_playDomain; // +0x04
+    std::string m_pushKey;    // +0x08
+    std::string m_playKey;    // +0x0c
 
     AliLiveUrlGenerator(std::string a, std::string b, std::string c, std::string d);
 };
 
 // 0x002622e0
 AliLiveUrlGenerator::AliLiveUrlGenerator(std::string a, std::string b, std::string c, std::string d)
-    : m_a(std::move(a)), m_b(std::move(b)), m_c(std::move(c)), m_d(std::move(d))
+    : m_pushDomain(std::move(a)), m_playDomain(std::move(b)), m_pushKey(std::move(c)), m_playKey(std::move(d))
 {
 }
 
@@ -36,10 +39,15 @@ AliLiveUrlGenerator::AliLiveUrlGenerator(std::string a, std::string b, std::stri
 
 extern void *PlayerThreadHandler(void *arg);
 
+// Canonical layout from ff_batch10_ui_core.cpp (ctor/play/stop):
+// +0x00..0x0f four std::string (m_str0/m_devPath/m_str2/m_str3),
+// +0x10 m_isPlaying (same bool start() tests/sets), +0x14 std::queue
+// (0x28B) -> pthread_t at +0x3c, +0x40 pthread_mutex_t. Keep pad bytes so
+// this TU's start() codegen (offsets +0x10/+0x3c) is unchanged.
 class buzzerPlay {
 public:
     uint8_t pad0[0x10];
-    bool m_running;       // +0x10
+    bool m_running;       // +0x10 (m_isPlaying in canonical layout)
     uint8_t pad11[0x2b];
     pthread_t m_thread;   // +0x3c
 
@@ -78,8 +86,8 @@ void restartWifiDevice()
 // crashHandler
 // ============================================================
 
-extern char g_crashLogPath[512];
-extern void writeCrashToFd(int fd, int sig, siginfo_t *info, void **frames, int n);
+extern "C" char g_crashLogPath[512];
+static void writeCrashToFd(int fd, int sig, siginfo_t *info, void **frames, int n);
 
 // 0x000cd284
 static __attribute__((used)) void crashHandler(int sig, siginfo_t *info, void *ucontext)
@@ -104,11 +112,14 @@ static __attribute__((used)) void crashHandler(int sig, siginfo_t *info, void *u
 // downloadProgress (0x0015ee68)
 // ============================================================
 
+// Canonical owner: PolarClient (polar_flash_client.cpp) m_downloadProgress
+// at +0x28, mutexes at +0x44/+0x5c -- this view keeps the +0x5c lock target
+// downloadProgress() locks; only the +0x28 progress field is named here.
 struct PolarDownloadCtx {
     uint8_t pad0[0x28];
-    int m_progress;         // +0x28
+    int m_progress;         // +0x28 (PolarClient::m_downloadProgress)
     uint8_t pad2c[0x30];
-    pthread_mutex_t m_mtx;  // +0x5c
+    pthread_mutex_t m_mtx;  // +0x5c (PolarClient second mutex)
 };
 
 // 0x0015ee68

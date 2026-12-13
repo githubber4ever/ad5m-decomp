@@ -1,3 +1,8 @@
+// TU layout: moc qt_metacall dispatchers in VA (0x00267xxx..0x00272xxx)
+// order, one class block each. qt_static_metacall bodies for individual
+// classes live in their ff_batch9_mocNN.cpp units (e.g. GuiderStart moc07,
+// SetTempDialog moc25); do not fold them in here.
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -6,7 +11,17 @@ public:
     virtual ~QObject();
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-extern void qt_static_metacall_slot(QObject *_o);
+
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class QDialog : public QWidget {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
 extern void qt_static_metacall_part0(QObject *_o, int _id);
 extern void qt_static_metacall_part0_a(QObject *_o, int _id, void **_a);
 

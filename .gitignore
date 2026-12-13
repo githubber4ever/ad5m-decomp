@@ -1,5 +1,6 @@
-# Build artifacts & downloaded SDK/toolchain caches
+# Build artifacts, proprietary reference binaries & downloaded SDK/toolchain caches
 /build/
+/original/
 /out/
 /dist/
 *.o

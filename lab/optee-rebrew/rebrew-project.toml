@@ -4,7 +4,7 @@ default_target = "optee"
 shared_dir = ""
 
 [targets.optee]
-binary = "../../build/optee-rebrew/stock-optee.elf"
+binary = "../../original/optee-rebrew/stock-optee.elf"
 format = "elf"
 arch = "arm32-thumb"
 module = "OPTEE"

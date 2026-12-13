@@ -2,6 +2,10 @@
 #include <stddef.h>
 #include <string>
 
+// TU layout (class-owned clusters): CloudDecompressingDialog, NetworkWifi,
+// SerialObject, ShowFileList, MainWindow/Print, Home, Settings
+// (network sub-pages), NimManager. Support-type stubs above are not bodies.
+
 class QObject {
 public:
     virtual ~QObject();
@@ -238,7 +242,8 @@ public:
     void connectOrcaServer(bool enable);
 };
 
-// 0x00130168
+// ADDRESS: FIRMWAREEXE 0x00130168
+// SYMBOL: _ZN5Print15getPrintSetInfoER12PrintSetInfo
 void Print::getPrintSetInfo(PrintSetInfo &info)
 {
     m_mutex.lock();
@@ -246,7 +251,8 @@ void Print::getPrintSetInfo(PrintSetInfo &info)
     m_mutex.unlock();
 }
 
-// 0x001301e8
+// ADDRESS: FIRMWAREEXE 0x001301e8
+// SYMBOL: _ZN5Print15setPrintSetInfoER12PrintSetInfo
 void Print::setPrintSetInfo(PrintSetInfo &info)
 {
     m_mutex.lock();
@@ -306,7 +312,7 @@ void Home::on_extruderL_clicked()
         int temp = (int)g_mainWindow->getNozzleRightTargetTemp();
         g_setTempDialog = new SetTempDialog(m_tempType, temp, 0);
         g_setTempDialog->setVisible(true);
-        QObject::connect(g_setTempDialog, "2sigSetTemp(int)", this, "1slotSetTemp(int)");
+        QObject::connect(g_setTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
     }
 }
 
@@ -320,7 +326,7 @@ void Home::on_platform_clicked()
         int temp = (int)g_mainWindow->getBedTargetTemp();
         g_setTempDialog = new SetTempDialog(m_tempType, temp, 0);
         g_setTempDialog->setVisible(true);
-        QObject::connect(g_setTempDialog, "2sigSetTemp(int)", this, "1slotSetTemp(int)");
+        QObject::connect(g_setTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
     }
 }
 

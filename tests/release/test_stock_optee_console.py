@@ -13,10 +13,14 @@ CONSOLE = 'core/arch/arm/plat-sun8iw20p1/console.c'
 class ConsoleTests(unittest.TestCase):
     def test_port_selection_diagnostics_and_uart_arguments(self):
         initial = (ROOT / 'vendor/optee/stock-patches/0003-t113-reconstruction.patch').read_text()
-        initial = initial.split('+++ b/' + CONSOLE + '\n', 1)[1].split('\ndiff --git ', 1)[0]
+        marker = '+++ b/' + CONSOLE + '\n'
+        self.assertIn(marker, initial, f'missing {CONSOLE} section in 0003 patch')
+        initial = initial.split(marker, 1)[1].split('\ndiff --git ', 1)[0]
         initial = '\n'.join(line[1:] for line in initial.splitlines() if line.startswith('+')) + '\n'
         update = (ROOT / 'vendor/optee/stock-patches/0004-source-header-console-reset.patch').read_text()
-        update = update.split('--- a/' + CONSOLE + '\n', 1)[1].split('\n--- ', 1)[0]
+        marker = '--- a/' + CONSOLE + '\n'
+        self.assertIn(marker, update, f'missing {CONSOLE} section in 0004 patch')
+        update = update.split(marker, 1)[1].split('\n--- ', 1)[0]
         update = '--- a/' + CONSOLE + '\n' + update + '\n'
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)

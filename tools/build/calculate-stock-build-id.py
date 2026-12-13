@@ -37,12 +37,12 @@ def calculate(data, include_headers=False):
             and elf['e_ehsize'] == 52 and elf['e_shentsize'] == 40
             and (not elf['e_phnum'] or elf['e_phentsize'] == 32)):
         raise ValueError('expected the stock pipeline\'s little-endian ARM32 ELF layout')
-    notes = [(section, note) for section in elf.iter_sections()
+    notes = [(index, note) for index, section in enumerate(elf.iter_sections())
              if section['sh_type'] == 'SHT_NOTE' for note in section.iter_notes()
              if note['n_name'] == 'GNU' and note['n_type'] == 'NT_GNU_BUILD_ID']
     if len(notes) != 1 or notes[0][1]['n_namesz'] != 4 or notes[0][1]['n_descsz'] != 20:
         raise ValueError('expected exactly one 20-byte GNU build-ID note')
-    note_section, note = notes[0]
+    note_index, note = notes[0]
     header = bytearray(data[:52])
     struct.pack_into('<II', header, 28, 0, 0)  # BFD zeros e_phoff and e_shoff.
     fields = {key: value for key, value in elf.header.items() if key != 'e_ident'}
@@ -74,7 +74,7 @@ def calculate(data, include_headers=False):
         if skipped:
             continue
         contents = bytearray(section.data())
-        if section_name == _section_name(note_section):
+        if index == note_index:
             offset = note['n_offset'] - section['sh_offset']
             if offset < 0 or offset + 36 > len(contents):
                 raise ValueError('GNU build-ID note extends past its section')

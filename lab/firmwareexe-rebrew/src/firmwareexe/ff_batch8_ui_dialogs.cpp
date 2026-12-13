@@ -95,7 +95,7 @@ void MachineInfo::on_btnLanguage_clicked()
 {
     if (!g_language) {
         g_language = new Language(0);
-        QObject::connect(g_language, "2sigLanguageChanged()", this, "1onLanguageChanged()");
+        QObject::connect(g_language, "2confirmLanguage(Language_Type)", this, "1chooseLanguage(Language_Type)");
         g_language->setVisible(true);
     }
 }
@@ -312,7 +312,8 @@ public:
     CameraRun();
 };
 
-// 0x000f8378
+// ADDRESS: FIRMWAREEXE 0x000f8378
+// SYMBOL: _ZN9CameraRunC1Ev
 CameraRun::CameraRun()
 {
     m_fd = -1;
@@ -329,22 +330,24 @@ public:
     int m_fd;            // +0x08
     char *m_buf;         // +0x0c
     int m_bufSize;       // +0x10
-    int m_f14;           // +0x14
-    int m_f18;           // +0x18
+    int m_len;           // +0x14 (ff_batch7_net.cpp ClientAPI::clientClose zeroes m_len at +20)
+    int m_pos;           // +0x18 (ff_batch7_net.cpp ClientAPI::clientClose zeroes m_pos at +24)
     std::string m_str;   // +0x1c
 
     ClientAPI();
     virtual ~ClientAPI();
 };
 
-// 0x001508a8
+// ADDRESS: FIRMWAREEXE 0x001508a8
+// SYMBOL: _ZN9ClientAPIC1Ev
 ClientAPI::ClientAPI()
-    : QObject(0), m_fd(-1), m_buf(0), m_bufSize(4096), m_f14(0), m_f18(0), m_str("")
+    : QObject(0), m_fd(-1), m_buf(0), m_bufSize(4096), m_len(0), m_pos(0), m_str("")
 {
     m_buf = new char[m_bufSize];
 }
 
-// 0x00150914
+// ADDRESS: FIRMWAREEXE 0x00150914
+// SYMBOL: _ZN9ClientAPID1Ev
 ClientAPI::~ClientAPI()
 {
 }
@@ -371,8 +374,9 @@ public:
     bool getNetworkConnectStatus();
 };
 
+class UpdateMainDialog;
 extern MainWindow *g_mainWindow;
-extern void *g_updateMainDialog;
+extern UpdateMainDialog *g_updateMainDialog;
 
 class UpdateMainDialog {
 public:

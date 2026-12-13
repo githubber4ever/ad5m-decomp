@@ -42,6 +42,10 @@ class Toc1PackerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 PACKER.pack(*payloads)
 
+    def test_all_empty_payloads_rejected(self):
+        with self.assertRaises(ValueError):
+            PACKER.pack(b'', b'', b'')
+
     def test_existing_output_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as folder:
             payload = Path(folder) / 'payload'

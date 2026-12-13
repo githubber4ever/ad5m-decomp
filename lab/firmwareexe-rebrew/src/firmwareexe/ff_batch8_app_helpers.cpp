@@ -65,46 +65,9 @@ public:
     QScrollBar *verticalScrollBar() const;
 };
 
-// ============================================================
-// qMetaTypeDeleteHelper / qMetaTypeConstructHelper
-// ============================================================
-
-enum dev_action_t {};
-enum Filament_Type {};
-enum ExtruderType {};
-enum Icon_Type {};
-
-template <typename T>
-void qMetaTypeDeleteHelper(T *t)
-{
-    delete t;
-}
-
-template <typename T>
-void *qMetaTypeConstructHelper(const T *t)
-{
-    if (!t)
-        return new T();
-    return new T(*t);
-}
-
-// 0x0005dbe8
-template void qMetaTypeDeleteHelper<dev_action_t>(dev_action_t *);
-// 0x0005dbec
-template void qMetaTypeDeleteHelper<Filament_Type>(Filament_Type *);
-// 0x0005dbf0
-template void qMetaTypeDeleteHelper<ExtruderType>(ExtruderType *);
-// 0x0005dbf4
-template void qMetaTypeDeleteHelper<Icon_Type>(Icon_Type *);
-
-// 0x0005dbf8
-template void *qMetaTypeConstructHelper<dev_action_t>(const dev_action_t *);
-// 0x0005dc14
-template void *qMetaTypeConstructHelper<Filament_Type>(const Filament_Type *);
-// 0x0005dc30
-template void *qMetaTypeConstructHelper<ExtruderType>(const ExtruderType *);
-// 0x0005dc4c
-template void *qMetaTypeConstructHelper<Icon_Type>(const Icon_Type *);
+// Qt 4.8.6 qMetaTypeDeleteHelper/qMetaTypeConstructHelper instantiations
+// (0x0005dbe8..0x0005dc4c) moved to lib_batch9_oss_dtors.cpp: third-party
+// LIBRARY code, not first-party FUNCTION. See that file.
 
 // ============================================================
 // Free FlashForge callbacks & helpers
@@ -260,7 +223,7 @@ int Serial::close()
         if (tcsetattr(m_fd, TCSANOW, &m_oldTermios) < 0) {
             printf("tcsetattr error: %s\n", strerror(errno));
         }
-        close(m_fd);
+        ::close(m_fd);
         m_fd = -1;
     }
     return 0;

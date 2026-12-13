@@ -47,7 +47,7 @@ public:
     void Reset();
 };
 
-// 0x00349f8c
+// ADDRESS: FIRMWAREEXE 0x00349f8c
 StrPair::~StrPair()
 {
     Reset();
@@ -59,7 +59,7 @@ public:
     static char *SkipWhiteSpace(char *p, int *curLineNumPtr);
 };
 
-// 0x0034e280
+// ADDRESS: FIRMWAREEXE 0x0034e280
 char *XMLUtil::SkipWhiteSpace(char *p, int *curLineNumPtr)
 {
     return const_cast<char *>(SkipWhiteSpace(const_cast<const char *>(p), curLineNumPtr));
@@ -106,7 +106,7 @@ public:
     virtual void SetTracked() = 0;
 };
 
-// 0x0034e110 (D0Ev)
+// ADDRESS: FIRMWAREEXE 0x0034e110
 MemPool::~MemPool() {}
 
 template <int ITEM_SIZE>
@@ -184,7 +184,7 @@ public:
     virtual ~XMLVisitor();
 };
 
-// 0x0034e15c (D0Ev)
+// ADDRESS: FIRMWAREEXE 0x0034e15c
 XMLVisitor::~XMLVisitor() {}
 
 class XMLNode {
@@ -196,55 +196,55 @@ public:
     XMLElement *NextSiblingElement(const char *name = 0);
 };
 
-// 0x00356f70
+// ADDRESS: FIRMWAREEXE 0x00356f70
 XMLElement *XMLNode::NextSiblingElement(const char *name)
 {
     return const_cast<XMLElement *>(const_cast<const XMLNode *>(this)->NextSiblingElement(name));
 }
 
-// 0x0034ad50 (D0Ev)
+// ADDRESS: FIRMWAREEXE 0x0034ad50
 XMLNode::~XMLNode() {}
 
 class XMLText : public XMLNode {
 public:
     virtual ~XMLText();
 };
-// 0x0034e5d8 (D0Ev)
+// ADDRESS: FIRMWAREEXE 0x0034e5d8
 XMLText::~XMLText() {}
 
 class XMLComment : public XMLNode {
 public:
     virtual ~XMLComment();
 };
-// 0x0034b708 (D0Ev)
+// ADDRESS: FIRMWAREEXE 0x0034b708
 XMLComment::~XMLComment() {}
 
 class XMLDeclaration : public XMLNode {
 public:
     virtual ~XMLDeclaration();
 };
-// 0x0034b880 (D0Ev)
+// ADDRESS: FIRMWAREEXE 0x0034b880
 XMLDeclaration::~XMLDeclaration() {}
 
 class XMLUnknown : public XMLNode {
 public:
     virtual ~XMLUnknown();
 };
-// 0x0034b9f8 (D0Ev)
+// ADDRESS: FIRMWAREEXE 0x0034b9f8
 XMLUnknown::~XMLUnknown() {}
 
 class XMLElement : public XMLNode {
 public:
     virtual ~XMLElement();
 };
-// 0x0034bf00 (D0Ev)
+// ADDRESS: FIRMWAREEXE 0x0034bf00
 XMLElement::~XMLElement() {}
 
 class XMLAttribute {
 public:
     virtual ~XMLAttribute();
 };
-// 0x0034e710 (D0Ev)
+// ADDRESS: FIRMWAREEXE 0x0034e710
 XMLAttribute::~XMLAttribute() {}
 
 class XMLDocument : public XMLNode {
@@ -278,67 +278,67 @@ private:
     int _parsingDepth; // +0x58
 };
 
-// 0x0034cc54 (D0Ev)
+// ADDRESS: FIRMWAREEXE 0x0034cc54
 XMLDocument::~XMLDocument() {}
 
-// 0x00315a68
+// ADDRESS: FIRMWAREEXE 0x00315a68
 XMLElement *XMLDocument::RootElement()
 {
     return FirstChildElement();
 }
 
-// 0x0034e9b0
+// ADDRESS: FIRMWAREEXE 0x0034e9b0
 XMLNode *XMLDocument::ShallowClone(XMLDocument *document) const
 {
     (void)document;
     return 0;
 }
 
-// 0x0034e9c8
+// ADDRESS: FIRMWAREEXE 0x0034e9c8
 bool XMLDocument::ShallowEqual(const XMLNode *compare) const
 {
     (void)compare;
     return false;
 }
 
-// 0x0034e974
+// ADDRESS: FIRMWAREEXE 0x0034e974
 void XMLDocument::ClearError()
 {
     SetError(XML_SUCCESS, 0, 0);
 }
 
-// 0x0034e990
+// ADDRESS: FIRMWAREEXE 0x0034e990
 bool XMLDocument::Error() const
 {
     return _errorID != XML_SUCCESS;
 }
 
-// 0x0034d3c0
+// ADDRESS: FIRMWAREEXE 0x0034d3c0
 const char *XMLDocument::ErrorName() const
 {
     return ErrorIDToName(_errorID);
 }
 
-// 0x0034d3a4
+// ADDRESS: FIRMWAREEXE 0x0034d3a4
 void XMLDocument::PrintError() const
 {
     printf("%s\n", ErrorStr());
 }
 
-// 0x0034d478
+// ADDRESS: FIRMWAREEXE 0x0034d478
 void XMLDocument::PopDepth()
 {
     --_parsingDepth;
 }
 
-// 0x0034e9e0
+// ADDRESS: FIRMWAREEXE 0x0034e9e0
 XMLDocument::DepthTracker::DepthTracker(XMLDocument *document)
 {
     this->_document = document;
     document->PushDepth();
 }
 
-// 0x0034ea00
+// ADDRESS: FIRMWAREEXE 0x0034ea00
 XMLDocument::DepthTracker::~DepthTracker()
 {
     _document->PopDepth();
@@ -355,17 +355,17 @@ private:
     bool _compactMode; // +0x4d
 };
 
-// 0x0034ea64 (D0Ev)
+// ADDRESS: FIRMWAREEXE 0x0034ea64
 XMLPrinter::~XMLPrinter() {}
 
-// 0x0034ea84
+// ADDRESS: FIRMWAREEXE 0x0034ea84
 bool XMLPrinter::VisitExit(const XMLDocument &doc)
 {
     (void)doc;
     return true;
 }
 
-// 0x0034ea9c
+// ADDRESS: FIRMWAREEXE 0x0034ea9c
 bool XMLPrinter::CompactMode(const XMLElement &element)
 {
     (void)element;

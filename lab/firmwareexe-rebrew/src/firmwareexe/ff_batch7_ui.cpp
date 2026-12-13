@@ -106,6 +106,9 @@ void GuiderFilament::on_back2_clicked() { initWidget(); }
 // MoreInfo
 // ============================================================
 
+// Ui::MoreInfo textEdit verified at +8 in ff_batch11_moreinfo.cpp
+// (pad_00[0x08]; textEdit at 0x08) and ff_batch9_final_o2.cpp
+// (btnEnv at +0x40 in the full Ui). Only +8 is used by this TU.
 struct MoreInfoUi {
     void *p0;
     void *p4;
@@ -141,6 +144,9 @@ void MoreInfo::on_tempStop_clicked() { m_serial->setNozzleHeat(0); }
 //          UncompressPrint, RecoveryProgressDialog, WaitMovieBtn
 // ============================================================
 
+// Ui view structs: only the widgets actually dereferenced by this TU are
+// named (inferred owners differ per dialog). Pointer slots keep their
+// verified offsets; p0/p4 are unnamed widget pointers in Ui::* layouts.
 struct UiLabel4 {
     void *p0;
     QLabel *label; // +4
@@ -153,6 +159,11 @@ struct UiLabel8 {
     QLabel *label12; // +12
 };
 
+// Canonical ProgressDialog Ui (ff_batch11_dialogs.cpp Ui::ProgressDialog):
+// pad_00[4] then QProgressBar *progressBar at +4. This TU's setLabelText
+// dereferences +8 and setButtonText +12 through its own view -- neither
+// matches that single +4 slot, so keep the verified offsets and name the
+// slots by their use here rather than claiming the canonical widget type.
 struct UiProgress {
     void *p0;
     void *p4;

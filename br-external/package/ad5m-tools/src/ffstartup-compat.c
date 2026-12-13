@@ -480,6 +480,15 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(argv[i], "--max-restarts") == 0 && i + 1 < argc) {
             cli_max = atoi(argv[++i]);
             cli_max_set = true;
+        } else if ((strcmp(argv[i], "-r") == 0 || strcmp(argv[i], "--root") == 0 ||
+                    strcmp(argv[i], "-c") == 0 || strcmp(argv[i], "--config") == 0 ||
+                    strcmp(argv[i], "-t") == 0 || strcmp(argv[i], "--target") == 0 ||
+                    strcmp(argv[i], "--restart-delay-ms") == 0 ||
+                    strcmp(argv[i], "--max-restarts") == 0) &&
+                   i + 1 >= argc) {
+            fprintf(stderr, "ffstartup-compat: option '%s' requires an argument\n", argv[i]);
+            print_usage(argv[0]);
+            return 2;
         } else if (strcmp(argv[i], "--resolve") == 0 ||
                    strcmp(argv[i], "--dry-run") == 0) {
             cfg.resolve_only = true;
@@ -513,10 +522,10 @@ int main(int argc, char *argv[]) {
         snprintf(cfg.target, sizeof(cfg.target), "%s", cli_target);
     }
     if (cli_delay_set) {
-        cfg.restart_delay_ms = cli_delay;
+        cfg.restart_delay_ms = cli_delay < 0 ? 0 : cli_delay;
     }
     if (cli_max_set) {
-        cfg.max_restarts = cli_max;
+        cfg.max_restarts = cli_max < 0 ? 0 : cli_max;
     }
 
     ResolvedPaths rp;
@@ -664,7 +673,7 @@ int main(int argc, char *argv[]) {
             return last_exit;
         }
         restarts++;
-        if (cfg.max_restarts > 0 && restarts >= cfg.max_restarts) {
+        if (cfg.max_restarts > 0 && restarts > cfg.max_restarts) {
             fprintf(stderr,
                     "ffstartup-compat: reached max restarts (%d), stopping\n",
                     cfg.max_restarts);

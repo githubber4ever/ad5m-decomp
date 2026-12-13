@@ -159,7 +159,8 @@ void Config::setLogLevel(int v) {
     m_mutex.unlock();
 }
 
-// 0x000ed520
+// ADDRESS: FIRMWAREEXE 0x000ed520
+// SYMBOL: _ZN6Config13setLogSaveDirERKSs
 void Config::setLogSaveDir(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x1c) = v;
@@ -170,7 +171,8 @@ void Config::setLogSaveDir(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000ed75c
+// ADDRESS: FIRMWAREEXE 0x000ed75c
+// SYMBOL: _ZN6Config17setFileModifyTimeERKSs
 void Config::setFileModifyTime(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x70) = v;
@@ -280,7 +282,8 @@ void Config::setBrightness(int v) {
     m_mutex.unlock();
 }
 
-// 0x000ee104
+// ADDRESS: FIRMWAREEXE 0x000ee104
+// SYMBOL: _ZN6Config17setSelectExtruderERKSs
 void Config::setSelectExtruder(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x64) = v;
@@ -347,7 +350,8 @@ void Config::setNozzleTempDifferentValue(int v) {
     m_mutex.unlock();
 }
 
-// 0x000eea94
+// ADDRESS: FIRMWAREEXE 0x000eea94
+// SYMBOL: _ZN6Config18setPrinterLanguageERKSs
 void Config::setPrinterLanguage(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x58) = v;
@@ -358,7 +362,8 @@ void Config::setPrinterLanguage(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000eebf0
+// ADDRESS: FIRMWAREEXE 0x000eebf0
+// SYMBOL: _ZN6Config22setPrinterSerialNumberERKSs
 void Config::setPrinterSerialNumber(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x5c) = v;
@@ -369,7 +374,8 @@ void Config::setPrinterSerialNumber(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000eed4c
+// ADDRESS: FIRMWAREEXE 0x000eed4c
+// SYMBOL: _ZN6Config17setWebConsoleUserERKSs
 void Config::setWebConsoleUser(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x1bc) = v;
@@ -380,7 +386,8 @@ void Config::setWebConsoleUser(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000eeeac
+// ADDRESS: FIRMWAREEXE 0x000eeeac
+// SYMBOL: _ZN6Config17setWebConsolePassERKSs
 void Config::setWebConsolePass(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x1c0) = v;
@@ -413,7 +420,8 @@ void Config::setRightFilamentDetect(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000ef2d4
+// ADDRESS: FIRMWAREEXE 0x000ef2d4
+// SYMBOL: _ZN6Config14setPrinterNameERKSs
 void Config::setPrinterName(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x60) = v;
@@ -479,7 +487,8 @@ void Config::setFlashCloudStatus(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000ef9c0
+// ADDRESS: FIRMWAREEXE 0x000ef9c0
+// SYMBOL: _ZN6Config20setFlashCloudRegCodeERKSs
 void Config::setFlashCloudRegCode(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0xd0) = v;
@@ -490,7 +499,8 @@ void Config::setFlashCloudRegCode(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000efb1c
+// ADDRESS: FIRMWAREEXE 0x000efb1c
+// SYMBOL: _ZN6Config22setFlashCloudServerUrlERKSs
 void Config::setFlashCloudServerUrl(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0xd4) = v;
@@ -512,7 +522,8 @@ void Config::setPolarCloudStatus(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000efd68
+// ADDRESS: FIRMWAREEXE 0x000efd68
+// SYMBOL: _ZN6Config20setPolarCloudAccountERKSs
 void Config::setPolarCloudAccount(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0xf4) = v;
@@ -523,7 +534,8 @@ void Config::setPolarCloudAccount(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000efec4
+// ADDRESS: FIRMWAREEXE 0x000efec4
+// SYMBOL: _ZN6Config20setPolarCloudPINCodeERKSs
 void Config::setPolarCloudPINCode(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0xf8) = v;
@@ -534,7 +546,8 @@ void Config::setPolarCloudPINCode(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f0020
+// ADDRESS: FIRMWAREEXE 0x000f0020
+// SYMBOL: _ZN6Config21setPolarCloudSerialNoERKSs
 void Config::setPolarCloudSerialNo(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0xfc) = v;
@@ -556,7 +569,8 @@ void Config::setPrinterOsStatus(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000f03a0
+// ADDRESS: FIRMWAREEXE 0x000f03a0
+// SYMBOL: _ZN6Config16setPrinterOsCodeERKSs
 void Config::setPrinterOsCode(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x11c) = v;
@@ -567,7 +581,8 @@ void Config::setPrinterOsCode(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f0500
+// ADDRESS: FIRMWAREEXE 0x000f0500
+// SYMBOL: _ZN6Config17setPrinterOsTokenERKSs
 void Config::setPrinterOsToken(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x120) = v;
@@ -644,7 +659,8 @@ void Config::setNetworkManualStatus(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000f0cec
+// ADDRESS: FIRMWAREEXE 0x000f0cec
+// SYMBOL: _ZN6Config12setNetworkIpERKSs
 void Config::setNetworkIp(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x168) = v;
@@ -655,7 +671,8 @@ void Config::setNetworkIp(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f0e4c
+// ADDRESS: FIRMWAREEXE 0x000f0e4c
+// SYMBOL: _ZN6Config17setNetworkGatewayERKSs
 void Config::setNetworkGateway(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x16c) = v;
@@ -666,7 +683,8 @@ void Config::setNetworkGateway(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f0fac
+// ADDRESS: FIRMWAREEXE 0x000f0fac
+// SYMBOL: _ZN6Config17setNetworkNetmaskERKSs
 void Config::setNetworkNetmask(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x170) = v;
@@ -677,7 +695,8 @@ void Config::setNetworkNetmask(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f110c
+// ADDRESS: FIRMWAREEXE 0x000f110c
+// SYMBOL: _ZN6Config13setNetworkDnsERKSs
 void Config::setNetworkDns(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x174) = v;
@@ -776,7 +795,8 @@ void Config::setCheckAppFrist(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000f1c0c
+// ADDRESS: FIRMWAREEXE 0x000f1c0c
+// SYMBOL: _ZN6Config19setPrinterLocalNameERKSs
 void Config::setPrinterLocalName(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x68) = v;
@@ -787,7 +807,8 @@ void Config::setPrinterLocalName(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f1d68
+// ADDRESS: FIRMWAREEXE 0x000f1d68
+// SYMBOL: _ZN6Config19setExtruderTypeInfoERKSs
 void Config::setExtruderTypeInfo(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x6c) = v;
@@ -798,7 +819,8 @@ void Config::setExtruderTypeInfo(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f1ec4
+// ADDRESS: FIRMWAREEXE 0x000f1ec4
+// SYMBOL: _ZN6Config14setLanModeCodeERKSs
 void Config::setLanModeCode(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x3c) = v;
@@ -820,7 +842,8 @@ void Config::setLcdProtect(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000f46b8
+// ADDRESS: FIRMWAREEXE 0x000f46b8
+// SYMBOL: _ZN6Config17setPlatformAppUrlERKSs
 void Config::setPlatformAppUrl(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x268) = v;
@@ -831,7 +854,8 @@ void Config::setPlatformAppUrl(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f4720
+// ADDRESS: FIRMWAREEXE 0x000f4720
+// SYMBOL: _ZN6Config21setPlatformHealthxUrlERKSs
 void Config::setPlatformHealthxUrl(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x26c) = v;
@@ -841,7 +865,8 @@ void Config::setPlatformHealthxUrl(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f4780
+// ADDRESS: FIRMWAREEXE 0x000f4780
+// SYMBOL: _ZN6Config15setBootstrapUrlERKSs
 void Config::setBootstrapUrl(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x270) = v;

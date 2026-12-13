@@ -16,6 +16,16 @@ public:
     virtual ~QObject();
 };
 
+// Canonical Serial layout, cross-checked across TUs (offsets unchanged):
+//   +0x08 m_fd        ff_batch7_controllers.cpp / ff_batch8_app_helpers.cpp Serial::close
+//   +0x0c..0x17 strs  ctor params (dev, s2, s3); ff_batch9_dtors_extra.cpp s0/s1/s2
+//   +0x18 m_oldTermios 60B, restored by Serial::close (ff_batch8_app_helpers.cpp)
+//   +0x54 m_newTermios 60B, programmed by Serial::open below
+//   +0x90 m_buf       char[] buffer (new char[] here, delete[] in ~Serial TU)
+//   +0x94 m_bufSize   init 4096 below
+//   +0x98/+0x9c/+0xa4 zero-init only; no cross-TU name evidence, do not guess
+//   +0xa0             init 5 below; no cross-TU name evidence, do not guess
+//   +0xa8 m_shutDown  flashforge_ui.cpp Serial::setShutDown(bool): m_shutDown = flag
 class Serial : public QObject {
 public:
     int m_fd;                    // +0x08
@@ -24,12 +34,13 @@ public:
     std::string m_s3;            // +0x14
     struct termios m_oldTermios; // +0x18 (60B)
     struct termios m_newTermios; // +0x54 (60B)
-    void *m_buf;                 // +0x90
+    char *m_buf;                 // +0x90
     int m_bufSize;               // +0x94
     int m_f98;                   // +0x98
     int m_f9c;                   // +0x9c
     int m_fa0;                   // +0xa0
     int m_fa4;                   // +0xa4
+    int m_shutDown;              // +0xa8
 
     Serial(const std::string &dev, const std::string &s2, const std::string &s3);
     virtual ~Serial();
@@ -64,7 +75,7 @@ int Serial::open()
         puts("serial already opened");
         return 0;
     }
-    int fd = open(m_dev.c_str(), O_RDWR);
+    int fd = ::open(m_dev.c_str(), O_RDWR);
     if (fd < 0) {
         printf("open %s failed: %s\n", m_dev.c_str(), strerror(errno));
         return -errno;
@@ -89,6 +100,9 @@ int Serial::open()
     return 0;
 }
 
+// Canonical QtLog layout, identical in ff_batch9_dtors_extra.cpp (~QtLog)
+// and ff_batch9_utils_app.cpp (openLog/closeLog/getFileSize) — m_s0/m_s1 are
+// ctor dir/name (no evidenced longer names), m_path = dir + "/" + name below.
 class QtLog {
 public:
     std::string m_s0;    // +0x00

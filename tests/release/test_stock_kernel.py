@@ -25,6 +25,24 @@ class StockKernelTest(unittest.TestCase):
             self.assertEqual(reference.read_bytes(), b'original kernel reference')
             self.assertEqual(list(output.iterdir()), [reference])
 
+    def test_dangling_symlink_output_is_rejected_before_any_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'output'
+            output.mkdir()
+            reference = output / 'Image.stock'
+            reference.write_bytes(b'original kernel reference')
+            dangling = Path(tmp) / 'dangling-output'
+            dangling.symlink_to(Path(tmp) / 'missing-target')
+            result = subprocess.run(
+                ['bash', str(SCRIPT), *([str(reference)] * 4)],
+                env={**os.environ, 'OUT': str(dangling), 'STOCK_REF': str(reference)},
+                capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('Output directory must be new', result.stderr)
+            self.assertTrue(dangling.is_symlink())
+            self.assertFalse((Path(tmp) / 'missing-target').exists())
+            self.assertEqual(reference.read_bytes(), b'original kernel reference')
+
 
 if __name__ == '__main__':
     unittest.main()

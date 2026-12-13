@@ -4,7 +4,7 @@ default_target = "firmwareexe"
 shared_dir = ""
 
 [targets.firmwareexe]
-binary = "../../build/firmwareexe-rebrew/firmwareExe"
+binary = "../../original/firmwareexe-rebrew/firmwareExe"
 format = "elf"
 arch = "arm32-thumb"
 module = "FIRMWAREEXE"

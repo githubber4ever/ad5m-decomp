@@ -19,6 +19,12 @@ DEFAULT_BASE_VA = 0x41B00000
 
 def build_arm32_elf(raw: bytes, base_va: int) -> bytes:
     """Wrap raw bytes in a minimal ET_EXEC ARM32 ELF at base_va."""
+    if not raw:
+        raise ValueError("refusing to wrap empty input as an ELF image")
+    if not 0 <= base_va <= 0xFFFFFFFF:
+        raise ValueError(f"base VA out of 32-bit range: {base_va:#x}")
+    if base_va & 0xFFF:
+        raise ValueError(f"base VA must be page-aligned (0x1000): {base_va:#x}")
     text_off = 0x1000
     text_size = len(raw)
 
@@ -100,7 +106,7 @@ def build_arm32_elf(raw: bytes, base_va: int) -> bytes:
 def main(argv: list[str] | None = None) -> int:
     default_out = (
         Path(__file__).resolve().parent.parent.parent
-        / "build"
+        / "original"
         / "optee-rebrew"
         / "stock-optee.elf"
     )

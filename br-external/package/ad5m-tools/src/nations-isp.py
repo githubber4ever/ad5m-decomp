@@ -112,9 +112,11 @@ def encode_ext_erase_pages(pages: Sequence[int] | None = None) -> bytes:
         return bytes([0xFF, 0xFF, 0x00])
     if not pages:
         raise ValueError("Page list must not be empty")
+    if len(pages) > 0x10000 or any(not (0 <= p <= 0xFFFF) for p in pages):
+        raise ValueError("Page numbers must be 0..0xFFFF and count at most 65536")
     buf = bytearray(struct.pack(">H", len(pages) - 1))
     for p in pages:
-        buf.extend(struct.pack(">H", p & 0xFFFF))
+        buf.extend(struct.pack(">H", p))
     buf.append(xor_checksum(bytes(buf)))
     return bytes(buf)
 
@@ -178,6 +180,8 @@ class SerialTransport:
             if not writable:
                 raise ISPError("Serial write timed out")
             n = os.write(self.fd, view[sent:])
+            if n <= 0:
+                raise ISPError("Serial write returned 0 bytes")
             sent += n
         return sent
 
@@ -400,7 +404,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not fw_path.is_file():
             print(f"nations-isp: firmware not found: {fw_path}", file=sys.stderr)
             return 2
-        image = fw_path.read_bytes()
+        try:
+            image = fw_path.read_bytes()
+        except OSError as exc:
+            print(f"nations-isp: cannot read {fw_path}: {exc}", file=sys.stderr)
+            return 2
 
     if args.dry_run:
         if image is None:

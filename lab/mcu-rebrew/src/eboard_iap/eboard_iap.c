@@ -35,7 +35,7 @@
 #define FLASH_PAGE_SIZE     0x00000800UL /* 2 KiB per page */
 
 #define SRAM_BASE           0x20000000UL
-#define SRAM_SP_MASK        0x2FFE0000UL /* valid SP in 0x20000000..0x20020000 */
+#define SRAM_END            0x20020000UL /* valid initial SP: SRAM_BASE < SP <= SRAM_END */
 
 #define BKP_MAGIC_SKIP_IAP  0x1234U
 
@@ -163,11 +163,11 @@ static void usart1_init(void) {
     GPIOA_PH_CFG = ph;
     GPIOA_POD |= (1UL << 10); /* Pull-up on RX (PA10) */
 
-    /* 8,000,000 / 115,200 = 69.444 -> mantissa 69 (0x45), frac 7 -> 0x0457 */
+    /* 8,000,000 / (16*115,200) = 4.3403 -> mantissa 4, frac 5 -> BRR 0x0045 */
     USART1_CTRL1 = 0;
     USART1_CTRL2 = 0;
     USART1_CTRL3 = 0;
-    USART1_BRCF = 0x0457U;
+    USART1_BRCF = 0x0045U;
     /* UE (13) | WL=9bit (12) | PCEN (10, even parity PSEL=0) | TXEN (3) | RXEN (2) */
     USART1_CTRL1 = (uint16_t)((1U << 13) | (1U << 12) | (1U << 10) | (1U << 3) | (1U << 2));
 }
@@ -279,7 +279,7 @@ static int flash_program_word(uint32_t addr, uint32_t word) {
 static int app_is_valid(void) {
     uint32_t sp = *(volatile uint32_t *)(APP_FLASH_BASE + 0UL);
     uint32_t rv = *(volatile uint32_t *)(APP_FLASH_BASE + 4UL);
-    if ((sp & SRAM_SP_MASK) != SRAM_BASE) {
+    if (sp <= SRAM_BASE || sp > SRAM_END || (sp & 3UL) != 0UL) {
         return 0;
     }
     if ((rv & 1UL) == 0UL || rv < APP_FLASH_BASE || rv >= APP_FLASH_END) {
@@ -331,6 +331,7 @@ static void run_iap_download(void) {
     uint32_t write_addr = APP_FLASH_BASE;
     uint32_t erased_up_to = APP_FLASH_BASE;
     uint32_t frame_count = 0;
+    uint8_t expected_seq = 0;
 
     for (;;) {
         uint8_t cmd = 0;
@@ -391,6 +392,7 @@ static void run_iap_download(void) {
                           ((uint16_t)g_frame_buf[4 + FRAME_DATA_SIZE] << 8);
 
         if (valid_len == 0U || valid_len > FRAME_DATA_SIZE ||
+            g_frame_buf[0] != expected_seq ||
             write_addr + FRAME_DATA_SIZE > APP_FLASH_END) {
             usart1_tx_byte(PROTO_NAK);
             continue;
@@ -432,6 +434,7 @@ static void run_iap_download(void) {
 
         write_addr += FRAME_DATA_SIZE;
         frame_count++;
+        expected_seq = (uint8_t)(expected_seq + 1U);
         usart1_tx_byte(PROTO_ACK);
     }
 }

@@ -16,18 +16,23 @@ extern bool qRegisterResourceData(int version, const unsigned char *tree,
 extern bool qUnregisterResourceData(int version, const unsigned char *tree,
                                     const unsigned char *name, const unsigned char *data);
 
-static const unsigned char qt_resource_data_lang[8192] = { 1 };
-static const unsigned char qt_resource_name_lang[4096] = { 4 };
-static const unsigned char qt_resource_struct_lang[4096] = { 5 };
+extern const unsigned char qt_resource_data_lang[];
+extern const unsigned char qt_resource_name_lang[];
+extern const unsigned char qt_resource_struct_lang[];
+const unsigned char qt_resource_data_lang[8192] = { 1 };
+const unsigned char qt_resource_name_lang[4096] = { 4 };
+const unsigned char qt_resource_struct_lang[4096] = { 5 };
 
-// 0x00272360
+// ADDRESS: FIRMWAREEXE 0x00272360
+// SYMBOL: _Z23qInitResources_languagev
 int qInitResources_language()
 {
     qRegisterResourceData(0x01, qt_resource_struct_lang, qt_resource_name_lang, qt_resource_data_lang);
     return 1;
 }
 
-// 0x00272380
+// ADDRESS: FIRMWAREEXE 0x00272380
+// SYMBOL: _Z26qCleanupResources_languagev
 int qCleanupResources_language()
 {
     qUnregisterResourceData(0x01, qt_resource_struct_lang, qt_resource_name_lang, qt_resource_data_lang);
@@ -38,7 +43,8 @@ struct qCleanupResources_language__dest_class__ {
     ~qCleanupResources_language__dest_class__();
 };
 
-// 0x002723a0
+// ADDRESS: FIRMWAREEXE 0x002723a0
+// SYMBOL: _ZN40qCleanupResources_language__dest_class__D1Ev
 qCleanupResources_language__dest_class__::~qCleanupResources_language__dest_class__()
 {
     qUnregisterResourceData(0x01, qt_resource_struct_lang, qt_resource_name_lang, qt_resource_data_lang);
@@ -53,7 +59,8 @@ struct UnwindState {
     int depth;
 };
 
-// 0x000cd2e8
+// ADDRESS: FIRMWAREEXE 0x000cd2e8
+// SYMBOL: _ZL14unwindCallbackP15_Unwind_ContextPv
 static __attribute__((used)) _Unwind_Reason_Code unwindCallback(_Unwind_Context *context, void *arg)
 {
     UnwindState *state = static_cast<UnwindState *>(arg);
@@ -89,7 +96,8 @@ public:
     void hostHeartCheckTemperature();
 };
 
-// 0x000bd690
+// ADDRESS: FIRMWAREEXE 0x000bd690
+// SYMBOL: _Z11pthreadM105Pv
 void *pthreadM105(void *arg)
 {
     SerialObject *obj = static_cast<SerialObject *>(arg);
@@ -110,7 +118,8 @@ struct VpopenState {
 };
 extern VpopenState g_vpopen;
 
-// 0x0015be60
+// ADDRESS: FIRMWAREEXE 0x0015be60
+// SYMBOL: _Z7vpcloseP8_IO_FILE
 int vpclose(FILE *fp)
 {
     if (g_vpopen.childpid == 0)

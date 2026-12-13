@@ -56,18 +56,18 @@ Mutex Singleton<T>::s_mutex;
 template <typename T>
 std::unique_ptr<T> Singleton<T>::s_instance;
 
+} // namespace ffsdk
+
 // ADDRESS: FIRMWAREEXE 0x000cc92c
 // SYMBOL: _ZN5ffsdk9SingletonI10FanRunInfoE8instanceEv
 template <>
-FanRunInfo *Singleton<FanRunInfo>::instance()
+FanRunInfo *ffsdk::Singleton<FanRunInfo>::instance()
 {
-    if (!s_instance) {
-        MutexLocker locker(&s_mutex);
-        if (!s_instance) {
-            s_instance.reset(new FanRunInfo());
+    if (!ffsdk::Singleton<FanRunInfo>::s_instance) {
+        ffsdk::MutexLocker locker(&ffsdk::Singleton<FanRunInfo>::s_mutex);
+        if (!ffsdk::Singleton<FanRunInfo>::s_instance) {
+            ffsdk::Singleton<FanRunInfo>::s_instance.reset(new FanRunInfo());
         }
     }
-    return s_instance.get();
+    return ffsdk::Singleton<FanRunInfo>::s_instance.get();
 }
-
-} // namespace ffsdk

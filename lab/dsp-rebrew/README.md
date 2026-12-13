@@ -98,11 +98,11 @@ echo "3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1  build/st
 
 # 2. Dual clean reference-free rebuild & 100% byte-identical check
 #    (add --backend unshare to both rebuild-dsp.py calls for rootless unshare)
-python3 lab/dsp-rebrew/rebuild-dsp.py build/oc-freertos-dsp-xt build/dsp-full-a \
+uv run --script lab/dsp-rebrew/rebuild-dsp.py build/oc-freertos-dsp-xt build/dsp-full-a \
   --reference build/stock-dsp-static-comparison/stock.elf \
   --reference-part build/stock-dsp-rebuild/dsp0.part
-python3 lab/dsp-rebrew/rebuild-dsp.py build/oc-freertos-dsp-xt build/dsp-full-b
-python3 lab/dsp-rebrew/check-dsp-rebuild.py \
+uv run --script lab/dsp-rebrew/rebuild-dsp.py build/oc-freertos-dsp-xt build/dsp-full-b
+uv run --script lab/dsp-rebrew/check-dsp-rebuild.py \
   build/dsp-full-a build/dsp-full-b \
   build/stock-dsp-static-comparison/stock.elf \
   --reference-part build/stock-dsp-rebuild/dsp0.part
@@ -202,9 +202,9 @@ From the repository root, with `OC_DSP_ROOT` pointing to the pristine
 `STOCK_DSP` pointing to `stock.elf`:
 
 ```sh
-python3 lab/dsp-rebrew/rebuild-dsp.py "$OC_DSP_ROOT" build/dsp-full-a --reference "$STOCK_DSP" --reference-part "$STOCK_PART"
-python3 lab/dsp-rebrew/rebuild-dsp.py "$OC_DSP_ROOT" build/dsp-full-b
-python3 lab/dsp-rebrew/check-dsp-rebuild.py build/dsp-full-a build/dsp-full-b "$STOCK_DSP" --reference-part "$STOCK_PART"
+uv run --script lab/dsp-rebrew/rebuild-dsp.py "$OC_DSP_ROOT" build/dsp-full-a --reference "$STOCK_DSP" --reference-part "$STOCK_PART"
+uv run --script lab/dsp-rebrew/rebuild-dsp.py "$OC_DSP_ROOT" build/dsp-full-b
+uv run --script lab/dsp-rebrew/check-dsp-rebuild.py build/dsp-full-a build/dsp-full-b "$STOCK_DSP" --reference-part "$STOCK_PART"
 cmp build/dsp-full-b/dsp0.elf "$STOCK_DSP"
 cmp build/dsp-full-b/dsp0.part "$STOCK_PART"
 ```

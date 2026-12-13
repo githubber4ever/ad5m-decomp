@@ -89,13 +89,34 @@ def resolve_klipper_includes(
                     raise ValueError(f"Empty [include] directive in {cfg_path}:{lineno}")
 
                 # Klipper resolves relative include paths relative to the including file's dir.
-                pattern_path = Path(spec)
-                if not pattern_path.is_absolute():
-                    pattern_path = cfg_path.parent / pattern_path
+                spec_path = Path(spec)
+                pattern_path = spec_path if spec_path.is_absolute() else cfg_path.parent / spec_path
 
-                pattern_str = str(pattern_path)
-                if glob.has_magic(pattern_str):
-                    matches = sorted(Path(p).resolve() for p in glob.glob(pattern_str))
+                if glob.has_magic(spec):
+                    # Only the spec text is a pattern; escape the literal base dir
+                    # so dirs like cfg[1] are not parsed as glob character classes.
+                    if spec_path.is_absolute():
+                        # Walk existing literal components first: a dir named
+                        # cfg[1] exists literally even though it looks like a glob.
+                        literal_root = Path(spec_path.anchor)
+                        rest = []
+                        for part in spec_path.parts[1:]:
+                            candidate = literal_root / part
+                            if glob.has_magic(part) and not candidate.exists():
+                                rest.append(part)
+                            elif rest:
+                                rest.append(part)
+                            else:
+                                literal_root = candidate
+                        remainder = "/".join(rest)
+                        glob_pattern = (
+                            f"{glob.escape(str(literal_root))}/{remainder}"
+                            if remainder
+                            else glob.escape(str(literal_root))
+                        )
+                    else:
+                        glob_pattern = f"{glob.escape(str(cfg_path.parent))}/{spec}"
+                    matches = sorted(Path(p).resolve() for p in glob.glob(glob_pattern))
                     if not matches:
                         raise FileNotFoundError(
                             f"Klipper [include {spec}] in {cfg_path}:{lineno} matched zero files"
@@ -146,7 +167,9 @@ def stage_model_overlay(
     if dst in src.parents:
         raise ValueError(f"Output directory {dst} must not contain overlay source {src}")
 
-    if dst.exists():
+    if dst.is_symlink() or dst.exists():
+        if dst.exists() and not dst.is_dir():
+            raise ValueError(f"Output path exists and is not a directory: {dst}")
         shutil.rmtree(dst)
     shutil.copytree(src, dst, symlinks=True)
 
@@ -209,7 +232,9 @@ def stage_model_overlay(
         for rel in ("dev", "proc", "sys", "tmp", "run", "mnt", "data", "lib/modules"):
             d = dst / rel
             d.mkdir(parents=True, exist_ok=True)
-            os.chmod(d, 0o755)
+            # Never chmod through a symlink: it would modify the target outside dst.
+            if not d.is_symlink():
+                os.chmod(d, 0o755)
 
     return {
         "model": model,

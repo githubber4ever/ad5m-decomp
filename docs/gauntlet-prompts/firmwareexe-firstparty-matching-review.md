@@ -15,7 +15,7 @@ Ownership boundaries:
 
 First check applicability and environment:
 1. Run `python3 tools/link-worktree-build.py` from the repository root so `build/` is linked in `gauntlet --jobs N` worktrees.
-2. Verify `build/firmwareexe-rebrew/firmwareExe`, `build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-g++`, and `build/upstream-libs/qt-4.8.6/include/QtCore/QString` exist. If `build/upstream-libs/qt-4.8.6/include` is missing, run `make setup-qt`. If `firmwareExe` or Linaro 4.9.4 is unavailable, report the skip and stop.
+2. Verify `original/firmwareexe-rebrew/firmwareExe`, `build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-g++`, and `build/upstream-libs/qt-4.8.6/include/QtCore/QString` exist. If `build/upstream-libs/qt-4.8.6/include` is missing, run `make setup-qt`. If `firmwareExe` or Linaro 4.9.4 is unavailable, report the skip and stop.
 3. Locate `rebrew` on `PATH` (or `../rebrew/.venv/bin/rebrew`) and always set `REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"` when running inside `lab/firmwareexe-rebrew/`.
 
 Canonical compiler configuration (`lab/firmwareexe-rebrew/rebrew-project.toml`):
@@ -26,7 +26,7 @@ Canonical compiler configuration (`lab/firmwareexe-rebrew/rebrew-project.toml`):
 - Qt 4.8.6 headers in `build/upstream-libs/qt-4.8.6/include` are configured with `QT_ARCH_ARM`, `Q_WS_QWS`, `QT_NO_DEBUG`, so Linaro 4.9.4 automatically emits exact ARMv7 `QBasicAtomicInt` (`ldrex`/`add.w`/`strex`/`teq` + `dmb sy`) and `QMutexLocker` sequences with zero inline asm.
 
 Workflow (work in focused, high-ROI batches per run — target 10 to 40 newly matched functions per iteration):
-1. Query unmatched first-party `FUNCTION` candidates using `rebrew todo --json` or by inspecting `lab/firmwareexe-rebrew/rebrew-functions.toml` against the unstripped `.symtab` of `../../build/firmwareexe-rebrew/firmwareExe`. Prioritize cohesive class clusters (same C++ class / namespace, small-to-medium methods first, 16 B to 1,500 B).
+1. Query unmatched first-party `FUNCTION` candidates using `rebrew todo --json` or by inspecting `lab/firmwareexe-rebrew/rebrew-functions.toml` against the unstripped `.symtab` of `../../original/firmwareexe-rebrew/firmwareExe`. Prioritize cohesive class clusters (same C++ class / namespace, small-to-medium methods first, 16 B to 1,500 B).
 2. Inspect disassembly and symbol references with `rebrew binary asm show 0x<VA> --size <N>` (or `arm-linux-gnueabi-objdump -d --start-address=... --stop-address=...`) and `c++filt`.
 3. Implement clean, idiomatic C++11 using real Qt 4.8.6 headers (`<QtCore/...>`, `<QtGui/...>`, `<QtNetwork/...>`, etc.) and matching class layouts. Place `// ADDRESS: 0x<VA>` (and `// SYMBOL: <mangled>` when needed) immediately above each function definition. Never write forbidden format-3 comments (`// STATUS:`, `// SIZE:`, `// CFLAGS:`, `// ORIGIN:`, `// FUNCTION:`, `// STUB:`, `// LIBRARY:`).
 4. Register and verify every new function using `rebrew test <file>` (confirming `EXACT` or `RELOC` with 0 failures), and verify zero regressions across the project with `rebrew test --all --no-promote`.

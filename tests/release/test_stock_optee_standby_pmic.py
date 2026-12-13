@@ -39,6 +39,8 @@ class StandbyPmicTests(unittest.TestCase):
                 self.assertEqual(len(body), size)
                 marker = "'.rel" + section + "'"
                 found = []
+                if relocations_expected:
+                    self.assertIn(marker, relocations, f'missing relocation section for {section}')
                 if marker in relocations:
                     entries = relocations.split(marker, 1)[1].split('Relocation section', 1)[0]
                     found = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\w+)\s+\S+\s+(\S+)', entries, re.M)
@@ -90,7 +92,9 @@ int main(void) {
                                 out / 'pmic.o', out / 'body.bin'], check=True)
                 body = bytearray((out / 'body.bin').read_bytes())
                 self.assertEqual(len(body), size)
-                entries = relocations.split("'.rel" + section + "'", 1)[1].split('Relocation section', 1)[0]
+                marker = "'.rel" + section + "'"
+                self.assertIn(marker, relocations, f'missing relocation section for {section}')
+                entries = relocations.split(marker, 1)[1].split('Relocation section', 1)[0]
                 found = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\w+)\s+\S+\s+(\S+)', entries, re.M)
                 self.assertEqual([(int(a, 16), kind, target) for a, kind, target in found],
                                  [(offset, 'R_ARM_CALL' if name == 'update' else 'R_ARM_JUMP24',

@@ -20,14 +20,14 @@ public:
 class SerialObject {
 public:
     uint8_t pad0[0xf0];
-    QString m_rightCoolFan;
-    QString m_chamberFan;
+    QString m_rightCoolFan;    // +0xf0
+    QString m_chamberFan;      // +0xf4
     uint8_t pad1[0x174 - 0xf8];
-    bool m_flagSpeed;
-    bool m_flagZ;
-    bool pad2;
-    bool m_flagRightCoolFan;
-    bool m_flagChamberFan;
+    bool m_flagSpeed;          // +0x174
+    bool m_flagZ;              // +0x175
+    bool pad2;                 // +0x176
+    bool m_flagRightCoolFan;   // +0x177
+    bool m_flagChamberFan;     // +0x178
 
     void sigDelayCmd(QString cmd);
     void setAsynGcodeAdjustSpeed(QString cmd);

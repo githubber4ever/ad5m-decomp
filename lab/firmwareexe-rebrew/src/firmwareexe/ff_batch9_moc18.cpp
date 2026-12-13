@@ -1,7 +1,21 @@
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
-enum Filament_Type {};
+enum Filament_Type {
+    Filament_None = 0,
+    Filament_PLA = 1,
+    Filament_PLA_CF = 2,
+    Filament_ABS = 3,
+    Filament_PETG = 4,
+    Filament_PETG_CF = 5,
+    Filament_PA = 6,
+    Filament_TPU = 7,
+    Filament_PC = 8,
+    Filament_PAHT = 9,
+    Filament_PA_CF = 10,
+    Filament_PET_CF = 11,
+    Filament_Custom = 12
+};
 class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -28,8 +42,10 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// 0x0026b29c
-// 0x0026b2f0
+// ADDRESS: FIRMWAREEXE 0x0026b29c
+// SYMBOL: _ZN14SelectFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
+// ADDRESS: FIRMWAREEXE 0x0026b2f0
+// SYMBOL: _ZN14SelectFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void SelectFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

@@ -6,6 +6,7 @@
 namespace ffsdk {
 class Mutex {
 public:
+    uint8_t pad[0x18]; // canonical 24-byte pthread_mutex_t wrapper (ff_batch11_mainwindow.cpp, ffsdk.cpp)
     void lock();
     void unlock();
 };
@@ -34,7 +35,7 @@ public:
 class Config {
 public:
     uint8_t raw[0x2f0];
-    ffsdk::Mutex m_mutex;
+    ffsdk::Mutex m_mutex; // +0x2f0 (last member; lock/unlock take this address)
 
     void writeToConfig();
     double getExtruderCalibrationValue();
@@ -125,34 +126,25 @@ public:
     std::string getNetworkDns();
 };
 
-// 0x000ee6ec
-double Config::getExtruderCalibrationValue()
+// ADDRESS: FIRMWAREEXE 0x000ec934
+void Config::initRootConfig()
 {
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
-    if (j.isMember("extruderCalibration")) {
-        *reinterpret_cast<double *>(raw + 0x040) = j["extruderCalibration"].asDouble();
-    } else {
-        m_mutex.unlock();
-        setExtruderCalibrationValue(-3.0);
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<double *>(raw + 0x040);
-}
-
-// 0x000f2240
-void Config::setFilamentType(int v)
-{
-    *reinterpret_cast<int *>(raw + 0x228) = v;
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x230);
-    j["filamentType"] = Json::Value(v);
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    root["filamentConfig"] = Json::Value(j);
-    writeToConfig();
+    root.clear();
+    root["log"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x020));
+    root["general"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x0b0));
+    root["flashCloud"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x0d8));
+    root["polarCloud"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x100));
+    root["camera"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x148));
+    root["network"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x178));
+    root["leftExtruderOffset"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x1a0));
+    root["webConsole"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x1c8));
+    root["filamentConfig"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x230));
+    root["appUserInfo"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x250));
+    root["platform"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x290));
 }
 
-// 0x000ed5ac
+// ADDRESS: FIRMWAREEXE 0x000ed5ac
 std::string Config::getLogSaveDir()
 {
     m_mutex.lock();
@@ -168,7 +160,7 @@ std::string Config::getLogSaveDir()
     return *reinterpret_cast<std::string *>(raw + 0x01c);
 }
 
-// 0x000ed7e8
+// ADDRESS: FIRMWAREEXE 0x000ed7e8
 std::string Config::getFileModifyTime()
 {
     m_mutex.lock();
@@ -184,7 +176,7 @@ std::string Config::getFileModifyTime()
     return *reinterpret_cast<std::string *>(raw + 0x070);
 }
 
-// 0x000ee190
+// ADDRESS: FIRMWAREEXE 0x000ee190
 std::string Config::getSelectExtruder()
 {
     m_mutex.lock();
@@ -200,7 +192,62 @@ std::string Config::getSelectExtruder()
     return *reinterpret_cast<std::string *>(raw + 0x064);
 }
 
-// 0x000eeb20
+// ADDRESS: FIRMWAREEXE 0x000ee660
+void Config::setExtruderCalibrationValue(double v)
+{
+    m_mutex.lock();
+    *reinterpret_cast<double *>(raw + 0x040) = v;
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
+    j["extruderCalibration"] = Json::Value(v);
+    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
+    root["general"] = Json::Value(j);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee6ec
+double Config::getExtruderCalibrationValue()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
+    if (j.isMember("extruderCalibration")) {
+        *reinterpret_cast<double *>(raw + 0x040) = j["extruderCalibration"].asDouble();
+    } else {
+        m_mutex.unlock();
+        setExtruderCalibrationValue(-3.0);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<double *>(raw + 0x040);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee924
+void Config::setPrinterTotalTime(int v)
+{
+    m_mutex.lock();
+    *reinterpret_cast<int *>(raw + 0x050) += v;
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
+    j["totalTime"] = Json::Value(*reinterpret_cast<int *>(raw + 0x050));
+    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
+    root["general"] = Json::Value(j);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000eea08
+void Config::setCmdLastMsgId(unsigned long long v)
+{
+    m_mutex.lock();
+    *reinterpret_cast<unsigned long long *>(raw + 0x0a8) = v;
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
+    j["cmdLastMsgId"] = Json::Value(v);
+    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
+    root["general"] = Json::Value(j);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000eeb20
 std::string Config::getPrinterLanguage()
 {
     m_mutex.lock();
@@ -216,7 +263,7 @@ std::string Config::getPrinterLanguage()
     return *reinterpret_cast<std::string *>(raw + 0x058);
 }
 
-// 0x000eec7c
+// ADDRESS: FIRMWAREEXE 0x000eec7c
 std::string Config::getPrinterSerialNumber()
 {
     m_mutex.lock();
@@ -232,167 +279,7 @@ std::string Config::getPrinterSerialNumber()
     return *reinterpret_cast<std::string *>(raw + 0x05c);
 }
 
-// 0x000ef360
-std::string Config::getPrinterName()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
-    if (j.isMember("printerName")) {
-        *reinterpret_cast<std::string *>(raw + 0x060) = j["printerName"].asString();
-    } else {
-        m_mutex.unlock();
-        setPrinterName("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x060);
-}
-
-// 0x000efa4c
-std::string Config::getFlashCloudRegCode()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0d8);
-    if (j.isMember("regCode")) {
-        *reinterpret_cast<std::string *>(raw + 0x0d0) = j["regCode"].asString();
-    } else {
-        m_mutex.unlock();
-        setFlashCloudRegCode("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x0d0);
-}
-
-// 0x000efba8
-std::string Config::getFlashCloudServerUrl()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0d8);
-    if (j.isMember("serverUrl")) {
-        *reinterpret_cast<std::string *>(raw + 0x0d4) = j["serverUrl"].asString();
-    } else {
-        m_mutex.unlock();
-        setFlashCloudServerUrl("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x0d4);
-}
-
-// 0x000efdf4
-std::string Config::getPolarCloudAccount()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x100);
-    if (j.isMember("account")) {
-        *reinterpret_cast<std::string *>(raw + 0x0f4) = j["account"].asString();
-    } else {
-        m_mutex.unlock();
-        setPolarCloudAccount("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x0f4);
-}
-
-// 0x000eff50
-std::string Config::getPolarCloudPINCode()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x100);
-    if (j.isMember("pinCode")) {
-        *reinterpret_cast<std::string *>(raw + 0x0f8) = j["pinCode"].asString();
-    } else {
-        m_mutex.unlock();
-        setPolarCloudPINCode("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x0f8);
-}
-
-// 0x000f00ac
-std::string Config::getPolarCloudSerialNo()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x100);
-    if (j.isMember("serialNo")) {
-        *reinterpret_cast<std::string *>(raw + 0x0fc) = j["serialNo"].asString();
-    } else {
-        m_mutex.unlock();
-        setPolarCloudSerialNo("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x0fc);
-}
-
-// 0x000f1c98
-std::string Config::getPrinterLocalName()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
-    if (j.isMember("localName")) {
-        *reinterpret_cast<std::string *>(raw + 0x068) = j["localName"].asString();
-    } else {
-        m_mutex.unlock();
-        setPrinterLocalName("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x068);
-}
-
-// 0x000f1df4
-std::string Config::getExtruderTypeInfo()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
-    if (j.isMember("extruderType")) {
-        *reinterpret_cast<std::string *>(raw + 0x06c) = j["extruderType"].asString();
-    } else {
-        m_mutex.unlock();
-        setExtruderTypeInfo("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x06c);
-}
-
-// 0x000f1f50
-std::string Config::getLanModeCode()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
-    if (j.isMember("lanCode")) {
-        *reinterpret_cast<std::string *>(raw + 0x03c) = j["lanCode"].asString();
-    } else {
-        m_mutex.unlock();
-        setLanModeCode("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x03c);
-}
-
-// 0x000f3d58
-std::string Config::getFlashCloudAccount()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0d8);
-    if (j.isMember("account")) {
-        *reinterpret_cast<std::string *>(raw + 0x0cc) = j["account"].asString();
-    } else {
-        m_mutex.unlock();
-        setFlashCloudAccount("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x0cc);
-}
-
-// 0x000eedd8
+// ADDRESS: FIRMWAREEXE 0x000eedd8
 std::string Config::getWebConsoleUser()
 {
     m_mutex.lock();
@@ -408,7 +295,7 @@ std::string Config::getWebConsoleUser()
     return *reinterpret_cast<std::string *>(raw + 0x1bc);
 }
 
-// 0x000eef38
+// ADDRESS: FIRMWAREEXE 0x000eef38
 std::string Config::getWebConsolePass()
 {
     m_mutex.lock();
@@ -424,229 +311,7 @@ std::string Config::getWebConsolePass()
     return *reinterpret_cast<std::string *>(raw + 0x1c0);
 }
 
-// 0x000f042c
-std::string Config::getPrinterOsCode()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x128);
-    if (j.isMember("code")) {
-        *reinterpret_cast<std::string *>(raw + 0x11c) = j["code"].asString();
-    } else {
-        m_mutex.unlock();
-        setPrinterOsCode("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x11c);
-}
-
-// 0x000f058c
-std::string Config::getPrinterOsToken()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x128);
-    if (j.isMember("token")) {
-        *reinterpret_cast<std::string *>(raw + 0x120) = j["token"].asString();
-    } else {
-        m_mutex.unlock();
-        setPrinterOsToken("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x120);
-}
-
-// 0x000f0d78
-std::string Config::getNetworkIp()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x178);
-    if (j.isMember("ip")) {
-        *reinterpret_cast<std::string *>(raw + 0x168) = j["ip"].asString();
-    } else {
-        m_mutex.unlock();
-        setNetworkIp("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x168);
-}
-
-// 0x000f0ed8
-std::string Config::getNetworkGateway()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x178);
-    if (j.isMember("gateway")) {
-        *reinterpret_cast<std::string *>(raw + 0x16c) = j["gateway"].asString();
-    } else {
-        m_mutex.unlock();
-        setNetworkGateway("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x16c);
-}
-
-// 0x000f1038
-std::string Config::getNetworkNetmask()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x178);
-    if (j.isMember("netmask")) {
-        *reinterpret_cast<std::string *>(raw + 0x170) = j["netmask"].asString();
-    } else {
-        m_mutex.unlock();
-        setNetworkNetmask("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x170);
-}
-
-// 0x000f1198
-std::string Config::getNetworkDns()
-{
-    m_mutex.lock();
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x178);
-    if (j.isMember("dns")) {
-        *reinterpret_cast<std::string *>(raw + 0x174) = j["dns"].asString();
-    } else {
-        m_mutex.unlock();
-        setNetworkDns("");
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<std::string *>(raw + 0x174);
-}
-
-// 0x000f2110
-void Config::setFilament(std::string v)
-{
-    *reinterpret_cast<std::string *>(raw + 0x22c) = v;
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x230);
-    j["filament"] = Json::Value(v);
-    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    root["filamentConfig"] = Json::Value(j);
-    writeToConfig();
-}
-
-// 0x000f2188
-std::string Config::getFilament()
-{
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x230);
-    if (j.isMember("filament")) {
-        *reinterpret_cast<std::string *>(raw + 0x22c) = j["filament"].asString();
-    } else {
-        setFilament("PLA");
-    }
-    return *reinterpret_cast<std::string *>(raw + 0x22c);
-}
-
-// 0x000ee924
-void Config::setPrinterTotalTime(int v)
-{
-    m_mutex.lock();
-    *reinterpret_cast<int *>(raw + 0x050) += v;
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
-    j["totalTime"] = Json::Value(*reinterpret_cast<int *>(raw + 0x050));
-    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    root["general"] = Json::Value(j);
-    writeToConfig();
-    m_mutex.unlock();
-}
-
-// 0x000ef7ec
-void Config::setXYZProtectTotalTime(int v)
-{
-    m_mutex.lock();
-    *reinterpret_cast<int *>(raw + 0x054) += v;
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
-    j["xyzProtectTotalTime"] = Json::Value(*reinterpret_cast<int *>(raw + 0x054));
-    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    root["general"] = Json::Value(j);
-    writeToConfig();
-    m_mutex.unlock();
-}
-
-// 0x000ee660
-void Config::setExtruderCalibrationValue(double v)
-{
-    m_mutex.lock();
-    *reinterpret_cast<double *>(raw + 0x040) = v;
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
-    j["extruderCalibration"] = Json::Value(v);
-    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    root["general"] = Json::Value(j);
-    writeToConfig();
-    m_mutex.unlock();
-}
-
-// 0x000eea08
-void Config::setCmdLastMsgId(unsigned long long v)
-{
-    m_mutex.lock();
-    *reinterpret_cast<unsigned long long *>(raw + 0x0a8) = v;
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
-    j["cmdLastMsgId"] = Json::Value(v);
-    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    root["general"] = Json::Value(j);
-    writeToConfig();
-    m_mutex.unlock();
-}
-
-// 0x000f22f4
-void Config::initFilamentConfig()
-{
-    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    if (root.isMember("filamentConfig")) {
-        *reinterpret_cast<Json::Value *>(raw + 0x230) = root["filamentConfig"];
-        getFilament();
-        getFilamentType();
-    } else {
-        setFilament("PLA");
-        setFilamentType(1);
-    }
-}
-
-// 0x000f23a0
-void Config::setUserInfo(const std::string &name, const std::string &img)
-{
-    *reinterpret_cast<std::string *>(raw + 0x24c) = name;
-    *reinterpret_cast<std::string *>(raw + 0x248) = img;
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x250);
-    j["userImage"] = Json::Value(img);
-    j["userName"] = Json::Value(name);
-    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    root["appUserInfo"] = Json::Value(j);
-    writeToConfig();
-}
-
-// 0x000f2450
-std::string Config::getUserName()
-{
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x250);
-    if (j.isMember("userName")) {
-        *reinterpret_cast<std::string *>(raw + 0x248) = j["userName"].asString();
-    } else {
-        setUserInfo("", "");
-    }
-    return *reinterpret_cast<std::string *>(raw + 0x248);
-}
-
-// 0x000f2558
-std::string Config::getUserImage()
-{
-    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x250);
-    if (j.isMember("userImage")) {
-        *reinterpret_cast<std::string *>(raw + 0x24c) = j["userImage"].asString();
-    } else {
-        setUserInfo("", "");
-    }
-    return *reinterpret_cast<std::string *>(raw + 0x24c);
-}
-
-// 0x000ef0f8
+// ADDRESS: FIRMWAREEXE 0x000ef0f8
 void Config::initWebConsoleConfig()
 {
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
@@ -662,36 +327,116 @@ void Config::initWebConsoleConfig()
     }
 }
 
-// 0x000f0660
-void Config::initPrinterosCloudConfig()
+// ADDRESS: FIRMWAREEXE 0x000ef360
+std::string Config::getPrinterName()
 {
-    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    if (root.isMember("printerosCloud")) {
-        *reinterpret_cast<Json::Value *>(raw + 0x128) = root["printerosCloud"];
-        getPrinterOsStatus();
-        getPrinterOsCode();
-        getPrinterOsToken();
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
+    if (j.isMember("printerName")) {
+        *reinterpret_cast<std::string *>(raw + 0x060) = j["printerName"].asString();
     } else {
-        setPrinterOsStatus(false);
-        setPrinterOsCode("");
-        setPrinterOsToken("");
+        m_mutex.unlock();
+        setPrinterName("");
+        m_mutex.lock();
     }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x060);
 }
 
-// 0x000f2660
-void Config::initAppUserInfoConfig()
+// ADDRESS: FIRMWAREEXE 0x000ef7ec
+void Config::setXYZProtectTotalTime(int v)
 {
+    m_mutex.lock();
+    *reinterpret_cast<int *>(raw + 0x054) += v;
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
+    j["xyzProtectTotalTime"] = Json::Value(*reinterpret_cast<int *>(raw + 0x054));
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    if (root.isMember("appUserInfo")) {
-        *reinterpret_cast<Json::Value *>(raw + 0x250) = root["appUserInfo"];
-        getUserName();
-        getUserImage();
-    } else {
-        setUserInfo("", "");
-    }
+    root["general"] = Json::Value(j);
+    writeToConfig();
+    m_mutex.unlock();
 }
 
-// 0x000f017c
+// ADDRESS: FIRMWAREEXE 0x000efa4c
+std::string Config::getFlashCloudRegCode()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0d8);
+    if (j.isMember("regCode")) {
+        *reinterpret_cast<std::string *>(raw + 0x0d0) = j["regCode"].asString();
+    } else {
+        m_mutex.unlock();
+        setFlashCloudRegCode("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x0d0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000efba8
+std::string Config::getFlashCloudServerUrl()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0d8);
+    if (j.isMember("serverUrl")) {
+        *reinterpret_cast<std::string *>(raw + 0x0d4) = j["serverUrl"].asString();
+    } else {
+        m_mutex.unlock();
+        setFlashCloudServerUrl("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x0d4);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000efdf4
+std::string Config::getPolarCloudAccount()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x100);
+    if (j.isMember("account")) {
+        *reinterpret_cast<std::string *>(raw + 0x0f4) = j["account"].asString();
+    } else {
+        m_mutex.unlock();
+        setPolarCloudAccount("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x0f4);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000eff50
+std::string Config::getPolarCloudPINCode()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x100);
+    if (j.isMember("pinCode")) {
+        *reinterpret_cast<std::string *>(raw + 0x0f8) = j["pinCode"].asString();
+    } else {
+        m_mutex.unlock();
+        setPolarCloudPINCode("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x0f8);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f00ac
+std::string Config::getPolarCloudSerialNo()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x100);
+    if (j.isMember("serialNo")) {
+        *reinterpret_cast<std::string *>(raw + 0x0fc) = j["serialNo"].asString();
+    } else {
+        m_mutex.unlock();
+        setPolarCloudSerialNo("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x0fc);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f017c
 void Config::initPolarCloudConfig()
 {
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
@@ -709,7 +454,310 @@ void Config::initPolarCloudConfig()
     }
 }
 
-// 0x000f3e28
+// ADDRESS: FIRMWAREEXE 0x000f042c
+std::string Config::getPrinterOsCode()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x128);
+    if (j.isMember("code")) {
+        *reinterpret_cast<std::string *>(raw + 0x11c) = j["code"].asString();
+    } else {
+        m_mutex.unlock();
+        setPrinterOsCode("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x11c);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f058c
+std::string Config::getPrinterOsToken()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x128);
+    if (j.isMember("token")) {
+        *reinterpret_cast<std::string *>(raw + 0x120) = j["token"].asString();
+    } else {
+        m_mutex.unlock();
+        setPrinterOsToken("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x120);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f0660
+void Config::initPrinterosCloudConfig()
+{
+    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
+    if (root.isMember("printerosCloud")) {
+        *reinterpret_cast<Json::Value *>(raw + 0x128) = root["printerosCloud"];
+        getPrinterOsStatus();
+        getPrinterOsCode();
+        getPrinterOsToken();
+    } else {
+        setPrinterOsStatus(false);
+        setPrinterOsCode("");
+        setPrinterOsToken("");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f0d78
+std::string Config::getNetworkIp()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x178);
+    if (j.isMember("ip")) {
+        *reinterpret_cast<std::string *>(raw + 0x168) = j["ip"].asString();
+    } else {
+        m_mutex.unlock();
+        setNetworkIp("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x168);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f0ed8
+std::string Config::getNetworkGateway()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x178);
+    if (j.isMember("gateway")) {
+        *reinterpret_cast<std::string *>(raw + 0x16c) = j["gateway"].asString();
+    } else {
+        m_mutex.unlock();
+        setNetworkGateway("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x16c);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1038
+std::string Config::getNetworkNetmask()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x178);
+    if (j.isMember("netmask")) {
+        *reinterpret_cast<std::string *>(raw + 0x170) = j["netmask"].asString();
+    } else {
+        m_mutex.unlock();
+        setNetworkNetmask("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x170);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1198
+std::string Config::getNetworkDns()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x178);
+    if (j.isMember("dns")) {
+        *reinterpret_cast<std::string *>(raw + 0x174) = j["dns"].asString();
+    } else {
+        m_mutex.unlock();
+        setNetworkDns("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x174);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f126c
+void Config::initNetworkConfig()
+{
+    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
+    if (root.isMember("network")) {
+        *reinterpret_cast<Json::Value *>(raw + 0x178) = root["network"];
+        getWifiHotspotStatus();
+        getWifiStationStatus();
+        getEthernetStatus();
+        getNetworkUdhcpcStatus();
+        getNetworkIp();
+        getNetworkGateway();
+        getNetworkNetmask();
+        getNetworkDns();
+        getLanModeStatus();
+    } else {
+        setWifiHotspotStatus(false);
+        setWifiStationStatus(false);
+        setEthernetStatus(false);
+        setNetworkUdhcpcStatus(true);
+        setNetworkManualStatus(false);
+        setLanModeStatus(false);
+        setNetworkIp("");
+        setNetworkGateway("");
+        setNetworkNetmask("");
+        setNetworkDns("");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1c98
+std::string Config::getPrinterLocalName()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
+    if (j.isMember("localName")) {
+        *reinterpret_cast<std::string *>(raw + 0x068) = j["localName"].asString();
+    } else {
+        m_mutex.unlock();
+        setPrinterLocalName("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x068);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1df4
+std::string Config::getExtruderTypeInfo()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
+    if (j.isMember("extruderType")) {
+        *reinterpret_cast<std::string *>(raw + 0x06c) = j["extruderType"].asString();
+    } else {
+        m_mutex.unlock();
+        setExtruderTypeInfo("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x06c);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1f50
+std::string Config::getLanModeCode()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
+    if (j.isMember("lanCode")) {
+        *reinterpret_cast<std::string *>(raw + 0x03c) = j["lanCode"].asString();
+    } else {
+        m_mutex.unlock();
+        setLanModeCode("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x03c);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f2110
+void Config::setFilament(std::string v)
+{
+    *reinterpret_cast<std::string *>(raw + 0x22c) = v;
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x230);
+    j["filament"] = Json::Value(v);
+    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
+    root["filamentConfig"] = Json::Value(j);
+    writeToConfig();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f2188
+std::string Config::getFilament()
+{
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x230);
+    if (j.isMember("filament")) {
+        *reinterpret_cast<std::string *>(raw + 0x22c) = j["filament"].asString();
+    } else {
+        setFilament("PLA");
+    }
+    return *reinterpret_cast<std::string *>(raw + 0x22c);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f2240
+void Config::setFilamentType(int v)
+{
+    *reinterpret_cast<int *>(raw + 0x228) = v;
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x230);
+    j["filamentType"] = Json::Value(v);
+    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
+    root["filamentConfig"] = Json::Value(j);
+    writeToConfig();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f22f4
+void Config::initFilamentConfig()
+{
+    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
+    if (root.isMember("filamentConfig")) {
+        *reinterpret_cast<Json::Value *>(raw + 0x230) = root["filamentConfig"];
+        getFilament();
+        getFilamentType();
+    } else {
+        setFilament("PLA");
+        setFilamentType(1);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f23a0
+void Config::setUserInfo(const std::string &name, const std::string &img)
+{
+    *reinterpret_cast<std::string *>(raw + 0x24c) = name;
+    *reinterpret_cast<std::string *>(raw + 0x248) = img;
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x250);
+    j["userImage"] = Json::Value(img);
+    j["userName"] = Json::Value(name);
+    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
+    root["appUserInfo"] = Json::Value(j);
+    writeToConfig();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f2450
+std::string Config::getUserName()
+{
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x250);
+    if (j.isMember("userName")) {
+        *reinterpret_cast<std::string *>(raw + 0x248) = j["userName"].asString();
+    } else {
+        setUserInfo("", "");
+    }
+    return *reinterpret_cast<std::string *>(raw + 0x248);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f2558
+std::string Config::getUserImage()
+{
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x250);
+    if (j.isMember("userImage")) {
+        *reinterpret_cast<std::string *>(raw + 0x24c) = j["userImage"].asString();
+    } else {
+        setUserInfo("", "");
+    }
+    return *reinterpret_cast<std::string *>(raw + 0x24c);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f2660
+void Config::initAppUserInfoConfig()
+{
+    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
+    if (root.isMember("appUserInfo")) {
+        *reinterpret_cast<Json::Value *>(raw + 0x250) = root["appUserInfo"];
+        getUserName();
+        getUserImage();
+    } else {
+        setUserInfo("", "");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f3d58
+std::string Config::getFlashCloudAccount()
+{
+    m_mutex.lock();
+    Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x0d8);
+    if (j.isMember("account")) {
+        *reinterpret_cast<std::string *>(raw + 0x0cc) = j["account"].asString();
+    } else {
+        m_mutex.unlock();
+        setFlashCloudAccount("");
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<std::string *>(raw + 0x0cc);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f3e28
 void Config::initFlashCloudConfig()
 {
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
@@ -725,6 +773,64 @@ void Config::initFlashCloudConfig()
         setFlashCloudRegCode("");
         setFlashCloudServerUrl("");
     }
+}
+
+class GetConfigFile {
+public:
+    Config *configFile();
+};
+extern GetConfigFile *getConfigFile();
+
+class MainWindow {
+public:
+    // Layout cross-checked against polar_flash_client.cpp / ff_batch8_ui_extra.cpp
+    // (same g_mainWindow offsets): cloud state +0x130, polar-state +0x190.
+    uint8_t pad0[0x130];
+    int m_cloudState;   // +0x130 (a.k.a. m_printerState in ff_batch8_ui_extra.cpp)
+    uint8_t pad134[0x5c];
+    int m_polarState;   // +0x190 (a.k.a. m_printJobState in this TU)
+    void mainDoCircleFanControl(std::string a, std::string b);
+    void mainDoCalibration(std::string a, std::string b);
+};
+
+extern MainWindow *g_mainWindow;
+
+class OrcaServer {
+public:
+    void doCircleFanControl(std::string a, std::string b);
+    void doCalibration(std::string a, std::string b);
+};
+
+
+class PolarClient {
+public:
+    uint8_t pad0[0x18];
+    std::string m_videoPath; // +0x18
+    uint8_t pad1c[0x28];
+    pthread_mutex_t m_mtx;   // +0x44
+    uint8_t pad5c[0x98];
+    bool m_cancelFlag;       // +0xf4
+
+    void statusUpdate();
+    void setPolarPrinterJobId(std::string id);
+    void setPrintingFlag(bool flag);
+    int sendCancelStatus();
+    int sendIdleStatus();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00168bfc
+int PolarClient::sendCancelStatus()
+{
+    g_mainWindow->m_polarState = 0;
+    if (g_mainWindow->m_cloudState == 3) {
+        statusUpdate();
+    }
+    setPolarPrinterJobId("");
+    pthread_mutex_lock(&m_mtx);
+    m_cancelFlag = false;
+    pthread_mutex_unlock(&m_mtx);
+    setPrintingFlag(false);
+    return 0;
 }
 
 struct AppPostStatus {
@@ -765,119 +871,18 @@ struct AppPostStatus {
     std::string s_30; // +0x100
     ~AppPostStatus();
 };
-// 0x001d1bbc
-AppPostStatus::~AppPostStatus() = default;
+// ADDRESS: FIRMWAREEXE 0x001d1bbc
+// SYMBOL: _ZN13AppPostStatusD1Ev
+AppPostStatus::~AppPostStatus() {}
 
-// 0x000f126c
-void Config::initNetworkConfig()
-{
-    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    if (root.isMember("network")) {
-        *reinterpret_cast<Json::Value *>(raw + 0x178) = root["network"];
-        getWifiHotspotStatus();
-        getWifiStationStatus();
-        getEthernetStatus();
-        getNetworkUdhcpcStatus();
-        getNetworkIp();
-        getNetworkGateway();
-        getNetworkNetmask();
-        getNetworkDns();
-        getLanModeStatus();
-    } else {
-        setWifiHotspotStatus(false);
-        setWifiStationStatus(false);
-        setEthernetStatus(false);
-        setNetworkUdhcpcStatus(true);
-        setNetworkManualStatus(false);
-        setLanModeStatus(false);
-        setNetworkIp("");
-        setNetworkGateway("");
-        setNetworkNetmask("");
-        setNetworkDns("");
-    }
-}
-
-// 0x000ec934
-void Config::initRootConfig()
-{
-    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    root.clear();
-    root["log"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x020));
-    root["general"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x0b0));
-    root["flashCloud"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x0d8));
-    root["polarCloud"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x100));
-    root["camera"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x148));
-    root["network"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x178));
-    root["leftExtruderOffset"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x1a0));
-    root["webConsole"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x1c8));
-    root["filamentConfig"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x230));
-    root["appUserInfo"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x250));
-    root["platform"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x290));
-}
-
-class MainWindow {
-public:
-    uint8_t pad0[0x130];
-    int m_printerState; // +0x130
-    uint8_t pad134[0x5c];
-    int m_printJobState; // +0x190
-    void mainDoCircleFanControl(std::string a, std::string b);
-    void mainDoCalibration(std::string a, std::string b);
-};
-
-extern MainWindow *g_mainWindow;
-
-class OrcaServer {
-public:
-    void doCircleFanControl(std::string a, std::string b);
-    void doCalibration(std::string a, std::string b);
-};
-
-// 0x001e80e4
+// ADDRESS: FIRMWAREEXE 0x001e80e4
 void OrcaServer::doCircleFanControl(std::string a, std::string b)
 {
     g_mainWindow->mainDoCircleFanControl(a, b);
 }
 
-// 0x001e8174
+// ADDRESS: FIRMWAREEXE 0x001e8174
 void OrcaServer::doCalibration(std::string a, std::string b)
 {
     g_mainWindow->mainDoCalibration(a, b);
-}
-
-class GetConfigFile {
-public:
-    Config *configFile();
-};
-extern GetConfigFile *getConfigFile();
-
-class PolarClient {
-public:
-    uint8_t pad0[0x18];
-    std::string m_videoPath; // +0x18
-    uint8_t pad1c[0x28];
-    pthread_mutex_t m_mtx;   // +0x44
-    uint8_t pad5c[0x98];
-    bool m_cancelFlag;       // +0xf4
-
-    void statusUpdate();
-    void setPolarPrinterJobId(std::string id);
-    void setPrintingFlag(bool flag);
-    int sendCancelStatus();
-    int sendIdleStatus();
-};
-
-// 0x00168bfc
-int PolarClient::sendCancelStatus()
-{
-    g_mainWindow->m_printJobState = 0;
-    if (g_mainWindow->m_printerState == 3) {
-        statusUpdate();
-    }
-    setPolarPrinterJobId("");
-    pthread_mutex_lock(&m_mtx);
-    m_cancelFlag = false;
-    pthread_mutex_unlock(&m_mtx);
-    setPrintingFlag(false);
-    return 0;
 }

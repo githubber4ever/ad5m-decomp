@@ -79,42 +79,49 @@ extern QRcode *QRcode_encodeDataReal(const unsigned char *data, int length, int 
 extern QRcode_List *QRcode_encodeDataStructuredReal(int size, const unsigned char *data, int version, int level, int eightbit, int hint, int casesensitive);
 
 // ADDRESS: FIRMWAREEXE 0x002d3b74
+// SYMBOL: QRinput_new
 QRinput *QRinput_new(void)
 {
     return QRinput_new2(0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d39dc
+// SYMBOL: QRcode_APIVersionString
 char *QRcode_APIVersionString(void)
 {
     return "4.0.2";
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3758
+// SYMBOL: QRcode_encodeString
 QRcode *QRcode_encodeString(const char *string, int version, int level, int hint, int casesensitive)
 {
     return QRcode_encodeStringReal(string, version, level, 0, hint, casesensitive);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d376c
+// SYMBOL: QRcode_encodeStringMQR
 QRcode *QRcode_encodeStringMQR(const char *string, int version, int level, int hint, int casesensitive)
 {
     return QRcode_encodeStringReal(string, version, level, 1, hint, casesensitive);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3780
+// SYMBOL: QRcode_encodeData
 QRcode *QRcode_encodeData(int size, const unsigned char *data, int version, int level)
 {
     return QRcode_encodeDataReal(data, size, version, level, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d37cc
+// SYMBOL: QRcode_encodeDataMQR
 QRcode *QRcode_encodeDataMQR(int size, const unsigned char *data, int version, int level)
 {
     return QRcode_encodeDataReal(data, size, version, level, 1);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d31c4
+// SYMBOL: QRcode_free
 void QRcode_free(QRcode *qrcode)
 {
     if (qrcode != NULL) {
@@ -124,12 +131,14 @@ void QRcode_free(QRcode *qrcode)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3934
+// SYMBOL: QRcode_encodeDataStructured
 QRcode_List *QRcode_encodeDataStructured(int size, const unsigned char *data, int version, int level)
 {
     return QRcode_encodeDataStructuredReal(size, data, version, level, 1, -1, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d4c50
+// SYMBOL: BitStream_free
 void BitStream_free(BitStream *bstream)
 {
     if (bstream != NULL) {
@@ -139,6 +148,7 @@ void BitStream_free(BitStream *bstream)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d4618
+// SYMBOL: QRinput_Struct_new
 QRinput_Struct *QRinput_Struct_new(void)
 {
     QRinput_Struct *s;
@@ -156,6 +166,7 @@ QRinput_Struct *QRinput_Struct_new(void)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3818
+// SYMBOL: QRcode_List_free
 void QRcode_List_free(QRcode_List *qrlist)
 {
     QRcode_List *list = qrlist, *next;
@@ -169,6 +180,7 @@ void QRcode_List_free(QRcode_List *qrlist)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d49fc
+// SYMBOL: QRinput_setFNC1First
 int QRinput_setFNC1First(QRinput *input)
 {
     if (input->mqr) {
@@ -180,6 +192,7 @@ int QRinput_setFNC1First(QRinput *input)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d39ec
+// SYMBOL: QRinput_List_freeEntry
 void QRinput_List_freeEntry(QRinput_List *entry)
 {
     if (entry != NULL) {
@@ -190,6 +203,7 @@ void QRinput_List_freeEntry(QRinput_List *entry)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d4a18
+// SYMBOL: QRinput_setFNC1Second
 int QRinput_setFNC1Second(QRinput *input, unsigned char appid)
 {
     if (input->mqr) {
@@ -202,6 +216,7 @@ int QRinput_setFNC1Second(QRinput *input, unsigned char appid)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3bb8
+// SYMBOL: QRinput_setVersion
 int QRinput_setVersion(QRinput *input, int version)
 {
     if (input->mqr || version < 0 || version > 40) {
@@ -213,6 +228,7 @@ int QRinput_setVersion(QRinput *input, int version)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3c40
+// SYMBOL: QRinput_free
 void QRinput_free(QRinput *input)
 {
     QRinput_List *list, *next;
@@ -229,6 +245,7 @@ void QRinput_free(QRinput *input)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d317c
+// SYMBOL: MQRraw_free
 void MQRraw_free(MQRRawCode *raw)
 {
     if (raw != NULL) {
@@ -240,6 +257,7 @@ void MQRraw_free(MQRRawCode *raw)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d31a0
+// SYMBOL: QRraw_free
 void QRraw_free(QRRawCode *raw)
 {
     if (raw != NULL) {

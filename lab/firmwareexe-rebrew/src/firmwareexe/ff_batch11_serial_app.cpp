@@ -34,7 +34,7 @@ public:
     void getPowerSavingMode(PrintContinueConfig &cfg);
 };
 
-CPowerSavingModeFile *PowerSavingModeFile();
+CPowerSavingModeFile &PowerSavingModeFile();
 
 class MainWindow {
 public:
@@ -81,19 +81,19 @@ public:
 class GlobalDomainManager {
 public:
     uint8_t pad0[0x08];
-    uint8_t m_stopped;
+    uint8_t m_stop;
     uint8_t pad0b[0x14 - 0x09];
     QMutex m_mutex;
     uint8_t pad1[0x1c - 0x18];
-    std::string m_dev1c;
-    std::string m_dev20;
-    std::string m_dev24;
+    std::string m_deviceId;
+    std::string m_deviceType;
+    std::string m_checkCode;
     std::string m_apiDomain;
     uint8_t pad1b[0x3c - 0x2c];
-    bool m_forcePull;
+    bool m_forceRefresh;
     uint8_t pad1c[0x48 - 0x3d];
-    uint64_t m_nextPullMs;
-    uint64_t m_seed;
+    uint64_t m_nextRefreshMs;
+    uint64_t m_rngState;
     int m_emptyDataCount;
 
     void resetEmptyDataCount();
@@ -118,21 +118,21 @@ public:
 class SerialObject {
 public:
     uint8_t pad0[0x28];
-    QMutex m_mutex28;
+    QMutex m_temperatureMutex;
     QMutex m_mutex;
     uint8_t pad1[0x44 - 0x30];
     QString m_temperatureStr;
     uint8_t pad1b[0x74 - 0x48];
-    bool m_flag74;
+    bool m_sendG28Status;
     uint8_t pad2[0x7c - 0x75];
-    bool m_flagCoolLeft;
-    bool m_flagCoolRight;
-    bool m_flagChamber;
-    bool m_flagClear;
+    bool m_coolLeftFanEnabled;
+    bool m_coolRightFanEnabled;
+    bool m_chamberFanEnabled;
+    bool m_clearFanEnabled;
     uint8_t pad3[0xb4 - 0x80];
     PrintContinueConfig m_powerCfg;
-    QMutex m_mutex120;
-    QString m_powerStr124;
+    QMutex m_powerCfgMutex;
+    QString m_powerStr;
     uint8_t pad4[0x198 - 0x128];
     int m_nozzleRightRealTemp;
     int m_nozzleRightTargetTemp;
@@ -209,9 +209,9 @@ void SerialObject::doDelayCmd(QString cmd)
 // SYMBOL: _ZN12SerialObject19cmdProbeCalibrationEv
 QString SerialObject::cmdProbeCalibration()
 {
-    m_flag74 = true;
+    m_sendG28Status = true;
     QString res = sendGcodeCmd("probe_cal", true, APIType_Default, false, false);
-    m_flag74 = false;
+    m_sendG28Status = false;
     return res;
 }
 
@@ -219,9 +219,9 @@ QString SerialObject::cmdProbeCalibration()
 // SYMBOL: _ZN12SerialObject17cmdBedCalibrationEv
 QString SerialObject::cmdBedCalibration()
 {
-    m_flag74 = true;
+    m_sendG28Status = true;
     QString res = sendGcodeCmd("bed_cal", true, APIType_Default, false, true);
-    m_flag74 = false;
+    m_sendG28Status = false;
     return res;
 }
 
@@ -229,9 +229,9 @@ QString SerialObject::cmdBedCalibration()
 // SYMBOL: _ZN12SerialObject20cmdShaperCalibrationEv
 QString SerialObject::cmdShaperCalibration()
 {
-    m_flag74 = true;
+    m_sendG28Status = true;
     QString res = sendGcodeCmd("shaper_cal", true, APIType_Default, false, true);
-    m_flag74 = false;
+    m_sendG28Status = false;
     return res;
 }
 
@@ -239,9 +239,9 @@ QString SerialObject::cmdShaperCalibration()
 // SYMBOL: _ZN12SerialObject17cmdPidCalibrationEv
 void SerialObject::cmdPidCalibration()
 {
-    m_flag74 = true;
+    m_sendG28Status = true;
     QString res = sendGcodeCmd("pid_cal", true, APIType_Default, false, true);
-    m_flag74 = false;
+    m_sendG28Status = false;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000b5ab0
@@ -296,7 +296,7 @@ int SerialObject::getBedTargetTemp()
 // SYMBOL: _ZN12SerialObject20setChamberFanControlEf
 void SerialObject::setChamberFanControl(float val)
 {
-    m_flagChamber = true;
+    m_chamberFanEnabled = true;
     QString tmp;
     m_powerCfg.m_chamberFan = tmp.number(val);
 }
@@ -305,7 +305,7 @@ void SerialObject::setChamberFanControl(float val)
 // SYMBOL: _ZN12SerialObject21setCoolLeftFanControlEf
 void SerialObject::setCoolLeftFanControl(float val)
 {
-    m_flagCoolLeft = true;
+    m_coolLeftFanEnabled = true;
     QString tmp;
     m_powerCfg.m_coolLeftFan = tmp.number(val);
 }
@@ -314,7 +314,7 @@ void SerialObject::setCoolLeftFanControl(float val)
 // SYMBOL: _ZN12SerialObject22setCoolRightFanControlEf
 void SerialObject::setCoolRightFanControl(float val)
 {
-    m_flagCoolRight = true;
+    m_coolRightFanEnabled = true;
     QString tmp;
     m_powerCfg.m_coolRightFan = tmp.number(val);
 }
@@ -323,7 +323,7 @@ void SerialObject::setCoolRightFanControl(float val)
 // SYMBOL: _ZN12SerialObject18setClearFanControlEb
 void SerialObject::setClearFanControl(bool enable)
 {
-    m_flagClear = true;
+    m_clearFanEnabled = true;
     if (enable) {
         m_powerCfg.m_clearFan = "on";
     } else {
@@ -394,16 +394,16 @@ std::string GlobalDomainManager::getApiDomain()
 // SYMBOL: _ZN19GlobalDomainManager13sleepUntilDueEv
 void GlobalDomainManager::sleepUntilDue()
 {
-    while (!m_stopped) {
+    while (!m_stop) {
         {
             QMutexLocker locker(&m_mutex);
-            if (m_forcePull) {
+            if (m_forceRefresh) {
                 return;
             }
             struct timeval tv;
             gettimeofday(&tv, 0);
             uint64_t nowMs = static_cast<uint64_t>(tv.tv_sec) * 1000ULL + (tv.tv_usec / 1000);
-            if (nowMs >= m_nextPullMs) {
+            if (nowMs >= m_nextRefreshMs) {
                 return;
             }
         }
@@ -415,7 +415,7 @@ void GlobalDomainManager::sleepUntilDue()
 // SYMBOL: _ZN12SerialObject17setTemperatureStrE7QString
 void SerialObject::setTemperatureStr(QString str)
 {
-    QMutexLocker locker(&m_mutex28);
+    QMutexLocker locker(&m_temperatureMutex);
     m_temperatureStr = str;
 }
 
@@ -423,9 +423,9 @@ void SerialObject::setTemperatureStr(QString str)
 // SYMBOL: _ZN12SerialObject16loadPowerCfgFileEv
 void SerialObject::loadPowerCfgFile()
 {
-    QMutexLocker locker(&m_mutex120);
-    PowerSavingModeFile()->getPowerSavingMode(m_powerCfg);
-    m_powerStr124 = m_powerCfg.m_str;
+    QMutexLocker locker(&m_powerCfgMutex);
+    PowerSavingModeFile().getPowerSavingMode(m_powerCfg);
+    m_powerStr = m_powerCfg.m_str;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000bb3a0
@@ -461,9 +461,9 @@ bool HttpCmdManager::getRequestInfo(std::string &a, std::string &b, std::string 
 void GlobalDomainManager::setDeviceInfo(const std::string &a, const std::string &b, const std::string &c)
 {
     QMutexLocker locker(&m_mutex);
-    m_dev1c = a;
-    m_dev20 = b;
-    m_dev24 = c;
+    m_deviceId = a;
+    m_deviceType = b;
+    m_checkCode = c;
 }
 
 std::string _b11_qba_pad(QString s)

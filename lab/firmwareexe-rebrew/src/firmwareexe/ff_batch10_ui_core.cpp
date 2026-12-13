@@ -244,6 +244,9 @@ public:
 class PolarClient {
 public:
     void setPolarPrinterJobId(std::string jobId);
+    void sendPauseStatus();
+    void sendIdleStatus();
+    void getCurrentDownloadProgress(int &progress);
 };
 
 class GuiderPrintState : public QWidget {
@@ -327,7 +330,6 @@ public:
 };
 
 class Print;
-extern Print *g_instPrint;
 
 enum APIType {
     API_TYPE_0 = 0
@@ -467,6 +469,63 @@ public:
 };
 }
 
+class FlashClient {
+public:
+    void setPrinterBusy();
+    void setPrinterReady();
+    void getCurrentDownloadProgress(int &progress);
+};
+
+class AppClient {
+public:
+    void getCurrentDownloadProgress(int &progress);
+};
+
+class OrcaServer {
+public:
+    void getCurrentDownloadProgress(int &progress);
+};
+
+class CloudDownLoadProgress : public QWidget {
+public:
+    void setValue(int val);
+};
+extern CloudDownLoadProgress *g_cloudDownloadProgress;
+
+enum Machine_Status {
+    MS_IDLE = 0,
+    MS_BUSY = 1,
+    MS_PAUSED = 10
+};
+
+class Print : public QWidget {
+public:
+    uint8_t pr_pad0[0x18];
+    Ui::Print *ui;
+    uint8_t pr_pad0b[0x30];
+    SerialObject *m_serial;
+    uint8_t pr_pad1[0x34];
+    bool m_autoCalibEveryPrint;
+    uint8_t pr_pad1b[0x0d];
+    bool m_calibError;
+    bool m_levelPinFail;
+    uint8_t pr_pad2[0x08];
+    QMovie *m_tvocMovie;
+    bool m_tvocGreen;
+    bool m_tvocOrange;
+    static Print *instPrint;
+    static const QMetaObject staticMetaObject;
+    static inline QString tr(const char *s, const char *c = 0) {
+        return staticMetaObject.tr(s, c);
+    }
+    void sig_autoCalibrationComplete();
+    std::string trim(const std::string &str);
+    std::string removeCommentPrefix(const std::string &line);
+    void checkTvocFan();
+    void initPrintStep();
+    void doAutoCalibration();
+};
+
 class MainWindow : public QWidget {
 public:
     SerialObject *m_serial;        // +0x14
@@ -475,7 +534,17 @@ public:
     uint8_t mw_pad01[0x34];
     ffsdk::Mutex m_mutex60;        // +0x60 (size 0x18)
     ffsdk::Mutex m_mutex78;        // +0x78 (size 0x18)
-    uint8_t mw_pad02[0xe4];
+    int m_printerState;            // +0x90
+    ffsdk::Mutex m_stateMutex;     // +0x94 (size 0x18)
+    uint8_t mw_pad02a[0x84];
+    int m_cloudSource;             // +0x130
+    int m_downloadProgress;        // +0x134
+    bool m_appDownloading;         // +0x138
+    uint8_t mw_pad02b[0x0b];
+    AppClient *m_appClient;        // +0x144
+    OrcaServer *m_orcaServer;      // +0x148
+    bool m_orcaDownloading;        // +0x14c
+    uint8_t mw_pad02c[0x27];
     pthread_mutex_t m_cameraMutex; // +0x174 (size 0x18)
     bool m_cameraBusy;             // +0x18c
     uint8_t mw_pad0b[0x0b];
@@ -489,6 +558,8 @@ public:
     pthread_mutex_t m_mutex26c;    // +0x26c
     uint8_t mw_pad5[0x54];
     PolarClient *m_polarClient;    // +0x2d8
+    void *mw_pad_2dc;
+    FlashClient *m_flashClient;  // +0x2e0
 
     static MainWindow *instMainWindow;
     static const QMetaObject staticMetaObject;
@@ -508,6 +579,15 @@ public:
     void changeMainwindow(MainWidget w);
     void sigCameraOpFinished(bool isOpen, bool ok);
     void initFanRunInfo();
+    void setStateLocked(int s) {
+        m_stateMutex.lock();
+        m_printerState = s;
+        m_stateMutex.unlock();
+    }
+    void setMainMachineStatus(Machine_Status status);
+    void setPrinterStatus(bool busy, bool paused);
+    void showCloudDownloadProgress();
+    void guiderPrintResult(bool ok);
     void setLocalPrintJobId(std::string jobId);
     void guiderDropPrintLevel();
     void guiderCompleteGoBuild();
@@ -530,13 +610,21 @@ public:
     void on_btnPolish_pressed();
 };
 
-// ADDRESS: FIRMWAREEXE 0x000458c4
-// SYMBOL: _ZN10MainWindow18setLocalPrintJobIdESs
-void MainWindow::setLocalPrintJobId(std::string jobId)
+// ADDRESS: FIRMWAREEXE 0x000449e0
+// SYMBOL: _ZN10MainWindow17guiderPrintResultEb
+void MainWindow::guiderPrintResult(bool ok)
 {
-    if (m_polarClient) {
-        m_polarClient->setPolarPrinterJobId(jobId);
+    ui->w_4c->setVisible(false);
+    ui->w_04->setVisible(true);
+    ui->w_04->move(0, 0);
+    ui->w_4c->move(0, 0);
+    ui->w_44->setVisible(false);
+    ui->w_48->setVisible(false);
+    ui->w_08->setVisible(false);
+    if (!GuiderPrintState::instGuiderPrintState) {
+        GuiderPrintState::instGuiderPrintState = new GuiderPrintState(this, ok);
     }
+    GuiderPrintState::instGuiderPrintState->setVisible(true);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00044a88
@@ -555,6 +643,15 @@ void MainWindow::guiderDropPrintLevel()
     }
     GuiderPrintState::instGuiderPrintState->setLabelText(tr("Guider have been completed."));
     GuiderPrintState::instGuiderPrintState->show();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000458c4
+// SYMBOL: _ZN10MainWindow18setLocalPrintJobIdESs
+void MainWindow::setLocalPrintJobId(std::string jobId)
+{
+    if (m_polarClient) {
+        m_polarClient->setPolarPrinterJobId(jobId);
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x000589b4
@@ -584,6 +681,58 @@ void MainWindow::guiderCompleteGoBuild()
 void __attribute__((used)) _qdebug_func_anchor()
 {
     QDebug(QtDebugMsg) << __func__;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000460a0
+// SYMBOL: _ZN10MainWindow25showCloudDownloadProgressEv
+void MainWindow::showCloudDownloadProgress()
+{
+    int progress = 0;
+    if (m_appDownloading) {
+        m_appClient->getCurrentDownloadProgress(progress);
+        if (m_downloadProgress > progress)
+            return;
+        m_downloadProgress = progress;
+    } else if (m_orcaDownloading) {
+        m_orcaServer->getCurrentDownloadProgress(progress);
+        if (m_downloadProgress > progress)
+            return;
+        m_downloadProgress = progress;
+    } else if (m_cloudSource == 1) {
+        m_flashClient->getCurrentDownloadProgress(progress);
+        if (m_downloadProgress > progress)
+            return;
+        m_downloadProgress = progress;
+    } else if (m_cloudSource == 3) {
+        m_polarClient->getCurrentDownloadProgress(progress);
+        if (m_downloadProgress > progress)
+            return;
+        m_downloadProgress = progress;
+    }
+    if (g_cloudDownloadProgress) {
+        g_cloudDownloadProgress->setValue(m_downloadProgress);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004bd98
+// SYMBOL: _ZN10MainWindow16setPrinterStatusEbb
+void MainWindow::setPrinterStatus(bool busy, bool paused)
+{
+    if (busy) {
+        setStateLocked(2);
+        if (paused) {
+            setMainMachineStatus(MS_PAUSED);
+        } else {
+            setMainMachineStatus(MS_BUSY);
+        }
+        m_flashClient->setPrinterBusy();
+        m_polarClient->sendPauseStatus();
+    } else {
+        setMainMachineStatus(MS_IDLE);
+        setStateLocked(0);
+        m_flashClient->setPrinterReady();
+        m_polarClient->sendIdleStatus();
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x00057ce8
@@ -727,10 +876,10 @@ void MainWindow::changeMainwindow(MainWidget w)
         closeSettingsWidget();
         closeFilamentWidget();
         closeInfoWidget();
-        if (g_instPrint != 0) {
+        if (Print::instPrint != 0) {
             closeHomeWidget();
-            reinterpret_cast<QWidget *>(g_instPrint)->show();
-            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(g_instPrint), 1, 1);
+            reinterpret_cast<QWidget *>(Print::instPrint)->show();
+            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(Print::instPrint), 1, 1);
         } else {
             if (!Home::instHome) {
                 Home::instHome = new Home(0);
@@ -740,8 +889,8 @@ void MainWindow::changeMainwindow(MainWidget w)
         }
         break;
     case 1:
-        if (g_instPrint != 0) {
-            reinterpret_cast<QWidget *>(g_instPrint)->hide();
+        if (Print::instPrint != 0) {
+            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
         }
         closeHomeWidget();
         closeSettingsWidget();
@@ -754,8 +903,8 @@ void MainWindow::changeMainwindow(MainWidget w)
         ui->gridLayout->addWidget(ShowFileList::instShowFileList, 1, 1);
         break;
     case 2:
-        if (g_instPrint != 0) {
-            reinterpret_cast<QWidget *>(g_instPrint)->hide();
+        if (Print::instPrint != 0) {
+            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
         }
         closeHomeWidget();
         closeFileListWidget();
@@ -768,8 +917,8 @@ void MainWindow::changeMainwindow(MainWidget w)
         ui->gridLayout->addWidget(Settings::instSettings, 1, 1);
         break;
     case 3:
-        if (g_instPrint != 0) {
-            reinterpret_cast<QWidget *>(g_instPrint)->hide();
+        if (Print::instPrint != 0) {
+            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
         }
         closeHomeWidget();
         closeFileListWidget();
@@ -784,8 +933,8 @@ void MainWindow::changeMainwindow(MainWidget w)
     case 4:
         break;
     case 5:
-        if (g_instPrint != 0) {
-            reinterpret_cast<QWidget *>(g_instPrint)->hide();
+        if (Print::instPrint != 0) {
+            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
         }
         closeHomeWidget();
         closeFileListWidget();
@@ -802,10 +951,10 @@ void MainWindow::changeMainwindow(MainWidget w)
         closeSettingsWidget();
         closeFilamentWidget();
         closeInfoWidget();
-        if (g_instPrint != 0) {
+        if (Print::instPrint != 0) {
             closeHomeWidget();
-            reinterpret_cast<QWidget *>(g_instPrint)->show();
-            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(g_instPrint), 1, 1);
+            reinterpret_cast<QWidget *>(Print::instPrint)->show();
+            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(Print::instPrint), 1, 1);
         } else {
             if (!Home::instHome) {
                 Home::instHome = new Home(0);
@@ -1096,18 +1245,34 @@ public:
     void on_xyStart_clicked();
 };
 
-// ADDRESS: FIRMWAREEXE 0x000901e8
-// SYMBOL: _ZN8MoreInfo17on_pcbFan_clickedEv
-void MoreInfo::on_pcbFan_clicked()
+// ADDRESS: FIRMWAREEXE 0x0008edb4
+// SYMBOL: _ZN8MoreInfo17on_getCfg_clickedEv
+void MoreInfo::on_getCfg_clicked()
 {
-    if (m_pcbFanOn) {
-        QString ret = m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=pcb_fan SPEED=0", true, API_TYPE_0, false, false);
-        ui->textEdit->append("PCB Fan ->" + ret);
-    } else {
-        QString ret = m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=pcb_fan SPEED=1", true, API_TYPE_0, false, false);
-        ui->textEdit->append("PCB Fan ->" + ret);
+    if (!MainWindow::instMainWindow->m_usbMounted) {
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, tr("Please insert USB Disk !"), tr("Ok"), 0);
+        ConfirmDialog::instConfirmDialog->show();
+        return;
     }
-    m_pcbFanOn = !m_pcbFanOn;
+    if (!WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(tr("Copying config,please wait..."), 0);
+    } else {
+        WaitMovieDialog::instWaitMovieDialog->setLabelText("Copying config,please wait...");
+    }
+    WaitMovieDialog::instWaitMovieDialog->show();
+    repaint();
+    QCoreApplication::processEvents();
+    system("cp /opt/config/printer.cfg /media/printer.cfg");
+    system("cp /opt/config/printer.base.cfg /media/printer.base.cfg");
+    system("cp /opt/config/levelPrint.cfg /media/levelPrint.cfg");
+    sync();
+    sleep(2);
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
+    }
+    repaint();
+    QCoreApplication::processEvents();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0008ef48
@@ -1139,36 +1304,6 @@ void MoreInfo::on_putCfg_clicked()
     QCoreApplication::processEvents();
 }
 
-// ADDRESS: FIRMWAREEXE 0x0008edb4
-// SYMBOL: _ZN8MoreInfo17on_getCfg_clickedEv
-void MoreInfo::on_getCfg_clicked()
-{
-    if (!MainWindow::instMainWindow->m_usbMounted) {
-        ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, tr("Please insert USB Disk !"), tr("Ok"), 0);
-        ConfirmDialog::instConfirmDialog->show();
-        return;
-    }
-    if (!WaitMovieDialog::instWaitMovieDialog) {
-        WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(tr("Copying config,please wait..."), 0);
-    } else {
-        WaitMovieDialog::instWaitMovieDialog->setLabelText("Copying config,please wait...");
-    }
-    WaitMovieDialog::instWaitMovieDialog->show();
-    repaint();
-    QCoreApplication::processEvents();
-    system("cp /opt/config/printer.cfg /media/printer.cfg");
-    system("cp /opt/config/printer.base.cfg /media/printer.base.cfg");
-    system("cp /opt/config/levelPrint.cfg /media/levelPrint.cfg");
-    sync();
-    sleep(2);
-    if (WaitMovieDialog::instWaitMovieDialog) {
-        WaitMovieDialog::instWaitMovieDialog->close();
-        WaitMovieDialog::instWaitMovieDialog = 0;
-    }
-    repaint();
-    QCoreApplication::processEvents();
-}
-
 // ADDRESS: FIRMWAREEXE 0x0008f258
 // SYMBOL: _ZN8MoreInfo18on_xyStart_clickedEv
 void MoreInfo::on_xyStart_clicked()
@@ -1183,6 +1318,20 @@ void MoreInfo::on_xyStart_clicked()
     m_serial->sendGcodeCmd("G1 X-105 Y105 F" + ui->xySpeedEdit->text(), true, API_TYPE_0, false, false);
     m_serial->sendGcodeCmd("G1 X105 Y-105 F" + ui->xySpeedEdit->text(), true, API_TYPE_0, false, false);
     QTimer::singleShot(1000, this, "1slot_xyTest()");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000901e8
+// SYMBOL: _ZN8MoreInfo17on_pcbFan_clickedEv
+void MoreInfo::on_pcbFan_clicked()
+{
+    if (m_pcbFanOn) {
+        QString ret = m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=pcb_fan SPEED=0", true, API_TYPE_0, false, false);
+        ui->textEdit->append("PCB Fan ->" + ret);
+    } else {
+        QString ret = m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=pcb_fan SPEED=1", true, API_TYPE_0, false, false);
+        ui->textEdit->append("PCB Fan ->" + ret);
+    }
+    m_pcbFanOn = !m_pcbFanOn;
 }
 
 // ============================================================
@@ -1258,6 +1407,21 @@ void __attribute__((used)) _buzzerPlay_pop_front_helper(std::deque<buzzerPlay::T
     (void)tmp;
 }
 
+// ADDRESS: FIRMWAREEXE 0x001a8f30
+// SYMBOL: _ZN10buzzerPlay4playENS_6TuneIdE
+int buzzerPlay::play(TuneId id)
+{
+    PthreadMutexGuard lock(m_mutex);
+    m_queue.push(id);
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001a905c
+// SYMBOL: _ZN10buzzerPlayD1Ev
+buzzerPlay::~buzzerPlay()
+{
+}
+
 // ADDRESS: FIRMWAREEXE 0x001a919c
 // SYMBOL: _ZN10buzzerPlayC2ESs
 buzzerPlay::buzzerPlay(std::string pwm)
@@ -1287,21 +1451,6 @@ buzzerPlay::buzzerPlay(std::string pwm)
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x001a905c
-// SYMBOL: _ZN10buzzerPlayD1Ev
-buzzerPlay::~buzzerPlay()
-{
-}
-
-// ADDRESS: FIRMWAREEXE 0x001a8f30
-// SYMBOL: _ZN10buzzerPlay4playENS_6TuneIdE
-int buzzerPlay::play(TuneId id)
-{
-    PthreadMutexGuard lock(m_mutex);
-    m_queue.push(id);
-    return 0;
-}
-
 // ADDRESS: FIRMWAREEXE 0x001a97f8
 // SYMBOL: _ZN10buzzerPlay4stopEv
 bool buzzerPlay::stop()
@@ -1320,55 +1469,8 @@ bool buzzerPlay::stop()
 }
 
 // ============================================================
-// Print
+// Print (class defined before MainWindow above for Print::instPrint)
 // ============================================================
-
-class Print : public QWidget {
-public:
-    uint8_t pr_pad0[0x18];
-    Ui::Print *ui;              // +0x2c
-    uint8_t pr_pad0b[0x30];
-    SerialObject *m_serial;     // +0x60
-    uint8_t pr_pad1[0x34];
-    bool m_autoCalibEveryPrint; // +0x98
-    uint8_t pr_pad1b[0x0d];
-    bool m_calibError;          // +0xa6
-    bool m_levelPinFail;        // +0xa7
-    uint8_t pr_pad2[0x08];
-    QMovie *m_tvocMovie;        // +0xb0
-    bool m_tvocGreen;           // +0xb4
-    bool m_tvocOrange;          // +0xb5
-
-    static const QMetaObject staticMetaObject;
-    static inline QString tr(const char *s, const char *c = 0) {
-        return staticMetaObject.tr(s, c);
-    }
-
-    void sig_autoCalibrationComplete();
-    std::string trim(const std::string &str);
-    std::string removeCommentPrefix(const std::string &line);
-    void checkTvocFan();
-    void initPrintStep();
-    void doAutoCalibration();
-};
-
-// ADDRESS: FIRMWAREEXE 0x00131960
-// SYMBOL: _ZN5Print4trimERKSs
-std::string Print::trim(const std::string &str)
-{
-    if (str.empty()) {
-        return str;
-    }
-    std::string::const_iterator first = str.begin();
-    while (first != str.end() && std::isspace(static_cast<unsigned char>(*first))) {
-        ++first;
-    }
-    std::string::const_iterator last = str.end();
-    while ((last - 1) - first > 0 && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
-        --last;
-    }
-    return std::string(first, last);
-}
 
 // ADDRESS: FIRMWAREEXE 0x0012f334
 // SYMBOL: _ZN5Print13initPrintStepEv
@@ -1396,6 +1498,24 @@ void Print::initPrintStep()
         ui->stepIcon_e8->hide();
         ui->stepLabel4->hide();
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00131960
+// SYMBOL: _ZN5Print4trimERKSs
+std::string Print::trim(const std::string &str)
+{
+    if (str.empty()) {
+        return str;
+    }
+    std::string::const_iterator first = str.begin();
+    while (first != str.end() && std::isspace(static_cast<unsigned char>(*first))) {
+        ++first;
+    }
+    std::string::const_iterator last = str.end();
+    while ((last - 1) - first > 0 && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
+        --last;
+    }
+    return std::string(first, last);
 }
 
 // ============================================================

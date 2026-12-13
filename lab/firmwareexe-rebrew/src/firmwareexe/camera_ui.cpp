@@ -86,11 +86,10 @@ public:
 
 class MainWindow {
 public:
+    static MainWindow *instMainWindow;
     bool getNetworkConnectStatus();
     bool sendRtmpH264Frame(unsigned char *data, int len);
 };
-
-extern MainWindow *g_mainWindow;
 
 struct CameraClientInfo {
     uint8_t pad0[8];
@@ -107,6 +106,182 @@ struct V4l2FmtDesc {
     uint32_t reserved[4];  // +0x30
 };
 
+enum ShowCameraImageVideo {
+    ShowCamera_Image = 0,
+    ShowCamera_Video = 1
+};
+
+struct Ui_ShowCameraPicture {
+    uint8_t pad0[0x50];
+    QWidget *selectBar; // +0x50 (ff_batch11_print_wifi.cpp Ui_ShowCameraPicture)
+    uint8_t pad1[0x10];
+    QWidget *pageBar;   // +0x64 (ff_batch11_print_wifi.cpp Ui_ShowCameraPicture)
+};
+
+class ShowCameraPicture {
+public:
+    uint8_t pad0[0x18];
+    QList<QString> m_selectedList; // +0x18
+    uint8_t pad1[4];
+    Ui_ShowCameraPicture *ui;      // +0x20
+    uint8_t pad2[0x0c];
+    int m_mode;                    // +0x30
+    uint8_t pad3[0x14];
+    QAbstractButton *m_boxes[4];   // +0x48
+    uint8_t pad4[0x24];
+    bool m_isSelecting;            // +0x7c
+
+    void disableBox();
+    void selectBox(bool checked);
+    QString currentRootPath();
+    void sig_copyFailed();
+    void sig_copySuccessful();
+    void copyFail();
+    void copySuccessful();
+    void initWidgetShow(ShowCameraImageVideo mode);
+    void refreshCheckBox(int index, const QString &path);
+    void showVideoInfo();
+    void showVideoPage();
+    void showAlbumInfo();
+    void showPicturePage();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0016cc14
+void ShowCameraPicture::disableBox()
+{
+    for (int i = 0; i < 4; ++i) {
+        m_boxes[i]->setEnabled(false);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016cc30
+void ShowCameraPicture::selectBox(bool checked)
+{
+    for (int i = 0; i < 4; ++i) {
+        m_boxes[i]->setChecked(checked);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016cc4c
+QString ShowCameraPicture::currentRootPath()
+{
+    if (m_mode == 1) {
+        return QString("/data/camera/video");
+    }
+    return QString("/data/camera/jpeg");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016cca4
+void ShowCameraPicture::copyFail()
+{
+    sig_copyFailed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016cca8
+void ShowCameraPicture::copySuccessful()
+{
+    sig_copySuccessful();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016cfe0
+void ShowCameraPicture::initWidgetShow(ShowCameraImageVideo)
+{
+    ui->pageBar->setVisible(true);
+    ui->selectBar->setVisible(false);
+    m_isSelecting = false;
+    m_selectedList.clear();
+    for (int i = 0; i < 4; ++i) {
+        m_boxes[i]->setVisible(false);
+    }
+    for (int i = 0; i < 4; ++i) {
+        m_boxes[i]->setChecked(false);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016d0a8
+void ShowCameraPicture::refreshCheckBox(int index, const QString &path)
+{
+    if (index < 0 || index > 3) {
+        return;
+    }
+    if (!m_isSelecting) {
+        m_boxes[index]->setVisible(false);
+        return;
+    }
+    m_boxes[index]->setChecked(m_selectedList.indexOf(path, 0) >= 0);
+    m_boxes[index]->setVisible(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001725e0
+void ShowCameraPicture::showVideoPage()
+{
+    showVideoInfo();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001726a8
+void ShowCameraPicture::showPicturePage()
+{
+    showAlbumInfo();
+}
+
+struct Ui_PlayCameraVideo {
+    uint8_t pad0[4];
+    QWidget *btn4;  // +0x04
+    QWidget *btn8;  // +0x08
+    QWidget *btn12; // +0x0c
+    uint8_t pad1[8];
+    QWidget *btn24; // +0x18
+};
+
+class PlayCameraVideo : public QWidget {
+public:
+    uint8_t pad0[0x14];
+    Ui_PlayCameraVideo *ui; // +0x18
+
+    void sig_copyFinished();
+    void sig_copyFail();
+    void on_back_clicked();
+    void copyFinished();
+    void copyFail();
+    void delayTime(int msec);
+    void setEnableBtn(bool enable);
+};
+
+// ADDRESS: FIRMWAREEXE 0x001785e8
+void PlayCameraVideo::on_back_clicked()
+{
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00178718
+void PlayCameraVideo::copyFinished()
+{
+    sig_copyFinished();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017871c
+void PlayCameraVideo::copyFail()
+{
+    sig_copyFail();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001787f4
+void PlayCameraVideo::delayTime(int msec)
+{
+    QTime dieTime = QTime::currentTime().addMSecs(msec);
+    while (QTime::currentTime() < dieTime) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017882c
+void PlayCameraVideo::setEnableBtn(bool enable)
+{
+    ui->btn24->setEnabled(enable);
+    ui->btn8->setEnabled(enable);
+    ui->btn4->setEnabled(enable);
+    ui->btn12->setEnabled(enable);
+}
 class InputCamera {
 public:
     uint8_t pad0[0x20];
@@ -264,7 +439,7 @@ bool InputCamera::getCameraThreadExited()
 void InputCamera::sendFrame(unsigned char *data, int len)
 {
     if (getCameraRunning()) {
-        MainWindow *mw = g_mainWindow;
+        MainWindow *mw = MainWindow::instMainWindow;
         if (mw && mw->getNetworkConnectStatus() && m_streamFlag && m_canSendFrame) {
             if (!mw->sendRtmpH264Frame(data, len)) {
                 m_canSendFrame = false;
@@ -468,179 +643,3 @@ int CameraFacade::openCamera()
     return ret;
 }
 
-enum ShowCameraImageVideo {
-    ShowCamera_Image = 0,
-    ShowCamera_Video = 1
-};
-
-struct Ui_ShowCameraPicture {
-    uint8_t pad0[0x50];
-    QWidget *w50; // +0x50
-    uint8_t pad1[0x10];
-    QWidget *w64; // +0x64
-};
-
-class ShowCameraPicture {
-public:
-    uint8_t pad0[0x18];
-    QList<QString> m_selectedList; // +0x18
-    uint8_t pad1[4];
-    Ui_ShowCameraPicture *ui;      // +0x20
-    uint8_t pad2[0x0c];
-    int m_mode;                    // +0x30
-    uint8_t pad3[0x14];
-    QAbstractButton *m_boxes[4];   // +0x48
-    uint8_t pad4[0x24];
-    bool m_isSelecting;            // +0x7c
-
-    void disableBox();
-    void selectBox(bool checked);
-    QString currentRootPath();
-    void sig_copyFailed();
-    void sig_copySuccessful();
-    void copyFail();
-    void copySuccessful();
-    void initWidgetShow(ShowCameraImageVideo mode);
-    void refreshCheckBox(int index, const QString &path);
-    void showVideoInfo();
-    void showVideoPage();
-    void showAlbumInfo();
-    void showPicturePage();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0016cc14
-void ShowCameraPicture::disableBox()
-{
-    for (int i = 0; i < 4; ++i) {
-        m_boxes[i]->setEnabled(false);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0016cc30
-void ShowCameraPicture::selectBox(bool checked)
-{
-    for (int i = 0; i < 4; ++i) {
-        m_boxes[i]->setChecked(checked);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0016cc4c
-QString ShowCameraPicture::currentRootPath()
-{
-    if (m_mode == 1) {
-        return QString("/data/video");
-    }
-    return QString("/data/picture");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0016cca4
-void ShowCameraPicture::copyFail()
-{
-    sig_copyFailed();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0016cca8
-void ShowCameraPicture::copySuccessful()
-{
-    sig_copySuccessful();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0016cfe0
-void ShowCameraPicture::initWidgetShow(ShowCameraImageVideo)
-{
-    ui->w64->setVisible(true);
-    ui->w50->setVisible(false);
-    m_isSelecting = false;
-    m_selectedList.clear();
-    for (int i = 0; i < 4; ++i) {
-        m_boxes[i]->setVisible(false);
-    }
-    for (int i = 0; i < 4; ++i) {
-        m_boxes[i]->setChecked(false);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0016d0a8
-void ShowCameraPicture::refreshCheckBox(int index, const QString &path)
-{
-    if (index < 0 || index > 3) {
-        return;
-    }
-    if (!m_isSelecting) {
-        m_boxes[index]->setVisible(false);
-        return;
-    }
-    m_boxes[index]->setChecked(m_selectedList.indexOf(path, 0) >= 0);
-    m_boxes[index]->setVisible(true);
-}
-
-// ADDRESS: FIRMWAREEXE 0x001725e0
-void ShowCameraPicture::showVideoPage()
-{
-    showVideoInfo();
-}
-
-// ADDRESS: FIRMWAREEXE 0x001726a8
-void ShowCameraPicture::showPicturePage()
-{
-    showAlbumInfo();
-}
-
-struct Ui_PlayCameraVideo {
-    uint8_t pad0[4];
-    QWidget *btn4;  // +0x04
-    QWidget *btn8;  // +0x08
-    QWidget *btn12; // +0x0c
-    uint8_t pad1[8];
-    QWidget *btn24; // +0x18
-};
-
-class PlayCameraVideo : public QWidget {
-public:
-    uint8_t pad0[0x14];
-    Ui_PlayCameraVideo *ui; // +0x18
-
-    void sig_copyFinished();
-    void sig_copyFail();
-    void on_back_clicked();
-    void copyFinished();
-    void copyFail();
-    void delayTime(int msec);
-    void setEnableBtn(bool enable);
-};
-
-// ADDRESS: FIRMWAREEXE 0x001785e8
-void PlayCameraVideo::on_back_clicked()
-{
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00178718
-void PlayCameraVideo::copyFinished()
-{
-    sig_copyFinished();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017871c
-void PlayCameraVideo::copyFail()
-{
-    sig_copyFail();
-}
-
-// ADDRESS: FIRMWAREEXE 0x001787f4
-void PlayCameraVideo::delayTime(int msec)
-{
-    QTime dieTime = QTime::currentTime().addMSecs(msec);
-    while (QTime::currentTime() < dieTime) {
-        QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017882c
-void PlayCameraVideo::setEnableBtn(bool enable)
-{
-    ui->btn24->setEnabled(enable);
-    ui->btn8->setEnabled(enable);
-    ui->btn4->setEnabled(enable);
-    ui->btn12->setEnabled(enable);
-}

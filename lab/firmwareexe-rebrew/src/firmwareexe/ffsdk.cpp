@@ -220,7 +220,7 @@ Mutex *MutexLocker::mutex() const
     return m_mutex;
 }
 
-extern uint32_t s_crc32_table[256];
+extern uint32_t g_crc32_table[256];
 
 class NetworkServer {
 public:
@@ -249,7 +249,7 @@ uint32_t NetworkServer::crc32(const char *data, int len)
 {
     uint32_t crc = 0xffffffffu;
     for (int i = 0; i < len; ++i) {
-        crc = (crc >> 8) ^ s_crc32_table[(crc & 0xff) ^ data[i]];
+        crc = (crc >> 8) ^ g_crc32_table[(crc & 0xff) ^ data[i]];
     }
     crc = ~crc;
     return crc;

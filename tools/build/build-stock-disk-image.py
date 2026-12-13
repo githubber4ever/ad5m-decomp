@@ -236,6 +236,11 @@ def _write_sparse_range(src_fd: int, dst_fd: int, dst_base_offset: int, length: 
                 if data_start >= length:
                     return written
                 hole_start = os.lseek(src_fd, data_start, seek_hole)
+                if hole_start <= data_start:
+                    raise OSError(
+                        errno.EIO,
+                        f"SEEK_HOLE returned {hole_start} <= data start {data_start}",
+                    )
                 data_end = min(hole_start, length)
 
                 os.lseek(src_fd, data_start, os.SEEK_SET)
@@ -255,7 +260,11 @@ def _write_sparse_range(src_fd: int, dst_fd: int, dst_base_offset: int, length: 
             if exc.errno not in (errno.EINVAL, errno.ENOTSUP, errno.EOPNOTSUPP):
                 raise
 
-    # Portable fallback if SEEK_DATA/SEEK_HOLE is unsupported
+    # Portable fallback if SEEK_DATA/SEEK_HOLE is unsupported.
+    # Restart from 0: destination was freshly truncated and the fast path
+    # may have partially written, so recount from the beginning.
+    written = 0
+    pos = 0
     os.lseek(src_fd, 0, os.SEEK_SET)
     while pos < length:
         to_read = min(COPY_CHUNK_SIZE, length - pos)
@@ -329,7 +338,8 @@ def assemble_disk_image(
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = output_path.with_name(output_path.name + ".tmp")
-    if tmp_path.exists():
+    # lexists unlink: a stale .tmp symlink must not be followed by O_TRUNC below.
+    if tmp_path.is_symlink() or tmp_path.exists():
         tmp_path.unlink()
 
     bytes_written: dict[str, int] = {}
@@ -356,7 +366,7 @@ def assemble_disk_image(
 
         tmp_path.replace(output_path)
     except Exception:
-        if tmp_path.exists():
+        if tmp_path.is_symlink() or tmp_path.exists():
             tmp_path.unlink()
         raise
 
@@ -536,7 +546,7 @@ def _verify_boot_part(fh, start_lba: int, size_bytes: int) -> dict[str, object]:
         "magic": "ANDROID!",
         "header_version": header_version,
         "page_size": page_size,
-        "board_name": name_raw.rstrip(b"\x00").decode("utf-8", "replace"),
+        "board_name": name_raw.split(b"\x00", 1)[0].decode("utf-8", "replace"),
         "kernel_size": kernel_size,
         "kernel_addr": f"0x{kernel_addr:08x}",
         "ramdisk_size": ramdisk_size,

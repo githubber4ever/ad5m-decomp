@@ -16,7 +16,10 @@ PATCH = ROOT / 'vendor/optee/stock-patches/0006-source-smc-config.patch'
                      'pinned Linaro 5.3.1 and qemu-arm required')
 class SmcTests(unittest.TestCase):
     def test_original_instructions_unwind_and_register_policy(self):
-        text = PATCH.read_text().split('+++ b/core/arch/arm/plat-sun8iw20p1/smc_asm.S\n', 1)[1]
+        patch = PATCH.read_text()
+        marker = '+++ b/core/arch/arm/plat-sun8iw20p1/smc_asm.S\n'
+        self.assertIn(marker, patch, f'smc_asm.S section missing from {PATCH}')
+        text = patch.split(marker, 1)[1]
         text = text.split('\n--- ', 1)[0]
         assembly = '\n'.join(line[1:] for line in text.splitlines() if line.startswith('+')) + '\n'
         with tempfile.TemporaryDirectory() as folder:
@@ -121,7 +124,9 @@ int main(void) {
             code = bytearray((out / 'smc.text').read_bytes())
             self.assertEqual(len(code), 400)
             rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'smc.o'], text=True)
-            rel = rel.split("'.rel.text.sunxi_smc_config'", 1)[1].split('Relocation section', 1)[0]
+            rel_marker = "'.rel.text.sunxi_smc_config'"
+            self.assertIn(rel_marker, rel, 'relocation section for sunxi_smc_config missing from readelf output')
+            rel = rel.split(rel_marker, 1)[1].split('Relocation section', 1)[0]
             offsets = [int(value, 16) for value in re.findall(r'^([0-9a-f]{8})\s', rel, re.M)]
             self.assertEqual(offsets, [0x1e, 0xa8, 0xb4, 0xd6, 0x104, 0x110, 0x118, 0x16c, 0x170, 0x174, 0x180, 0x184])
             for offset in offsets:

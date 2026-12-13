@@ -4,7 +4,7 @@ default_target = "dsp0"
 shared_dir = ""
 
 [targets.dsp0]
-binary = "../../build/stock-dsp-static-comparison/stock.elf"
+binary = "../../original/dsp-rebrew/stock.elf"
 format = "elf"
 arch = "xtensa"
 module = "DSP0"

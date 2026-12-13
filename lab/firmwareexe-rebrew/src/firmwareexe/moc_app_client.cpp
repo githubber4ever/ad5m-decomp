@@ -10,7 +10,7 @@ public:
     QString(const QString &);
     ~QString();
 };
-enum Icon_Type { ICON_0 = 0 };
+enum Icon_Type { ICON_0 = 0, Icon_Type_Error = 1, Icon_Type_Success = 2 };
 
 class AppClient : public QObject {
 public:

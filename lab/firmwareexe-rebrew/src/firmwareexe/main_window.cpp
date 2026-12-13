@@ -39,6 +39,9 @@ public:
     void update();
 };
 
+class QPushButton : public QWidget {
+};
+
 namespace ffsdk {
 class Mutex {
 public:
@@ -88,16 +91,24 @@ public:
 class Home {
 public:
     void updateLedStatus();
+    static Home *instHome;
 };
 
 class Print {
 public:
     void updateLedStatus();
+    static Print *instPrint;
 };
 
 class Filament {
 public:
     void setOperationFilament(bool b);
+    static Filament *instFilament;
+};
+
+class WaitDialog : public QWidget {
+public:
+    void close();
 };
 
 enum MainWidget {
@@ -134,22 +145,21 @@ enum Language_Type {
 
 struct Ui_MainWindow {
     uint8_t pad0[0x88];
-    QWidget *btn0; // +0x88
-    QWidget *btn1; // +0x8c
-    QWidget *btn2; // +0x90
-    QWidget *btn3; // +0x94
-    QWidget *btn4; // +0x98
-    QWidget *btn5; // +0x9c
+    QPushButton *btn0; // +0x88
+    QPushButton *btn1; // +0x8c
+    QPushButton *btn2; // +0x90
+    QPushButton *btn3; // +0x94
+    QPushButton *btn4; // +0x98
+    QPushButton *btn5; // +0x9c
 };
 
 class MainWindow;
-extern MainWindow *g_mainWindowPtr;
-extern int *g_waitDlgPtr;
-extern QrencodeApp *g_qrencodeAppPtr;
-extern CloudDownLoadProgress *g_cloudProgressPtr;
-extern Home *g_homePtr;
-extern Print *g_printPtr;
-extern Filament *g_filamentPtr;
+extern MainWindow *g_mainWindow;
+extern WaitDialog *g_waitDialog;
+extern QrencodeApp *g_qrencodeApp;
+extern CloudDownLoadProgress *g_cloudDownloadProgress;
+// Home/Print/Filament singletons are class statics (Home::instHome etc.),
+// cf. ff_batch10_ui_core.cpp / ff_batch11_mainwindow.cpp; no g_*Ptr globals.
 
 class MainWindow {
 public:
@@ -297,6 +307,16 @@ void MainWindow::testPrint()
 {
 }
 
+// ADDRESS: FIRMWAREEXE 0x00044c74
+void MainWindow::goHome()
+{
+    m_serial->homeManager(true, true, true);
+    if (g_waitDialog) {
+        delete g_waitDialog;
+        g_waitDialog = 0;
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x00044c98
 void MainWindow::stopRealPthread()
 {
@@ -394,6 +414,14 @@ Move_Mode MainWindow::getMoveMode()
     return ret;
 }
 
+// ADDRESS: FIRMWAREEXE 0x000451c0
+void MainWindow::slotConnectLost()
+{
+    if (g_qrencodeApp) {
+        g_qrencodeApp->connectLost();
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x0004561c
 void MainWindow::mainStartAppClient()
 {
@@ -417,6 +445,20 @@ void MainWindow::doFacadeOpenFinish(bool ok)
     emitFacadeOpenFinish(ok);
 }
 
+// ADDRESS: FIRMWAREEXE 0x00045768
+bool MainWindow::sendRtmpH264Frame(unsigned char *data, int len)
+{
+    m_rtmpMutex.lock();
+    bool ret = false;
+    if (data && len > 0) {
+        if (m_rtmpControl) {
+            ret = m_rtmpControl->sendVideoByRtmp(data, 0, len);
+        }
+    }
+    m_rtmpMutex.unlock();
+    return ret;
+}
+
 // ADDRESS: FIRMWAREEXE 0x000457ac
 void MainWindow::cameraOpFinished(bool a, bool b)
 {
@@ -438,6 +480,29 @@ void MainWindow::cameraOpenDelay()
     m_cameraOpenDelay = false;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00045888
+void MainWindow::dialogUpdateProcess(int val)
+{
+    if (g_cloudDownloadProgress) {
+        g_cloudDownloadProgress->setValue(val);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004589c
+void MainWindow::slot_changePrinterName()
+{
+    g_mainWindow->setPrinterName();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000458ac
+void MainWindow::hideDynamicWaitingDialog()
+{
+    if (g_waitDialog) {
+        delete g_waitDialog;
+        g_waitDialog = 0;
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x00046138
 void MainWindow::mainClearAppJobId()
 {
@@ -449,6 +514,26 @@ void MainWindow::mainClearAppJobId()
 // ADDRESS: FIRMWAREEXE 0x00046144
 void MainWindow::slot_getShotPictureFromFlash()
 {
+}
+
+// ADDRESS: FIRMWAREEXE 0x00046148
+bool MainWindow::getHomeCompleted()
+{
+    pthread_mutex_lock(&m_homeMutex);
+    bool ret = m_serial->getHomedStatus();
+    pthread_mutex_unlock(&m_homeMutex);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00046168
+void MainWindow::doUpdateLedStatus()
+{
+    if (Home::instHome) {
+        Home::instHome->updateLedStatus();
+    }
+    if (Print::instPrint) {
+        Print::instPrint->updateLedStatus();
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x00046190
@@ -499,6 +584,14 @@ void MainWindow::updateMainwindow()
 {
 }
 
+// ADDRESS: FIRMWAREEXE 0x00046580
+void MainWindow::clearNimLog()
+{
+    if (!Print::instPrint) {
+        system("rm -rf /tmp/nim_log/*");
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x0004659c
 void MainWindow::resetPrintStatus()
 {
@@ -508,6 +601,15 @@ void MainWindow::resetPrintStatus()
 // ADDRESS: FIRMWAREEXE 0x000465a4
 void MainWindow::updatePrinterName()
 {
+}
+
+// ADDRESS: FIRMWAREEXE 0x000465a8
+void MainWindow::setOperationFilament(bool b)
+{
+    m_opFilament = b;
+    if (Filament::instFilament) {
+        Filament::instFilament->setOperationFilament(b);
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x000465c0
@@ -536,12 +638,44 @@ void MainWindow::on_top_bed_released()
 {
 }
 
+// ADDRESS: FIRMWAREEXE 0x00048b80
+void MainWindow::setPrintFileName(QString name)
+{
+    m_fileNameMutex.lock();
+    m_printFileName = name;
+    m_fileNameMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00050424
+void MainWindow::actionVideoStream(std::string action)
+{
+    if (action == "open") {
+        if (!m_videoOpen) {
+            openVideoStream();
+        }
+    } else if (action == "close") {
+        closeVideoStream();
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x000536a8
 void MainWindow::checkWifiSuccess(QString ssid)
 {
     m_wifiFailCount = 0;
     m_wifiSsid = ssid;
     connectWifiSuccess();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00058f14
+void MainWindow::on_calibration_clicked()
+{
+    pthread_mutex_lock(&m_pageMutex);
+    if (m_mainWidget != MAIN_WIDGET_CALIBRATION) {
+        m_mainWidget = MAIN_WIDGET_CALIBRATION;
+        changeMainwindow(MAIN_WIDGET_CALIBRATION);
+        update();
+    }
+    pthread_mutex_unlock(&m_pageMutex);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00059214
@@ -639,128 +773,4 @@ void MainWindow::on_btnPolish_clicked()
 {
     m_language = LANG_POLISH;
     chooseLanguage(LANG_POLISH);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00044c74
-void MainWindow::goHome()
-{
-    m_serial->homeManager(true, true, true);
-    if (g_waitDlgPtr) {
-        delete g_waitDlgPtr;
-        g_waitDlgPtr = 0;
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000451c0
-void MainWindow::slotConnectLost()
-{
-    if (g_qrencodeAppPtr) {
-        g_qrencodeAppPtr->connectLost();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00045768
-bool MainWindow::sendRtmpH264Frame(unsigned char *data, int len)
-{
-    m_rtmpMutex.lock();
-    bool ret = false;
-    if (data && len > 0) {
-        if (m_rtmpControl) {
-            ret = m_rtmpControl->sendVideoByRtmp(data, 0, len);
-        }
-    }
-    m_rtmpMutex.unlock();
-    return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00045888
-void MainWindow::dialogUpdateProcess(int val)
-{
-    if (g_cloudProgressPtr) {
-        g_cloudProgressPtr->setValue(val);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0004589c
-void MainWindow::slot_changePrinterName()
-{
-    g_mainWindowPtr->setPrinterName();
-}
-
-// ADDRESS: FIRMWAREEXE 0x000458ac
-void MainWindow::hideDynamicWaitingDialog()
-{
-    if (g_waitDlgPtr) {
-        delete g_waitDlgPtr;
-        g_waitDlgPtr = 0;
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00046148
-bool MainWindow::getHomeCompleted()
-{
-    pthread_mutex_lock(&m_homeMutex);
-    bool ret = m_serial->getHomedStatus();
-    pthread_mutex_unlock(&m_homeMutex);
-    return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00046168
-void MainWindow::doUpdateLedStatus()
-{
-    if (g_homePtr) {
-        g_homePtr->updateLedStatus();
-    }
-    if (g_printPtr) {
-        g_printPtr->updateLedStatus();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00046580
-void MainWindow::clearNimLog()
-{
-    if (!g_printPtr) {
-        system("rm -rf /tmp/nim_log/*");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000465a8
-void MainWindow::setOperationFilament(bool b)
-{
-    m_opFilament = b;
-    if (g_filamentPtr) {
-        g_filamentPtr->setOperationFilament(b);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00048b80
-void MainWindow::setPrintFileName(QString name)
-{
-    m_fileNameMutex.lock();
-    m_printFileName = name;
-    m_fileNameMutex.unlock();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00050424
-void MainWindow::actionVideoStream(std::string action)
-{
-    if (action == "open") {
-        if (!m_videoOpen) {
-            openVideoStream();
-        }
-    } else if (action == "close") {
-        closeVideoStream();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00058f14
-void MainWindow::on_calibration_clicked()
-{
-    pthread_mutex_lock(&m_pageMutex);
-    if (m_mainWidget != MAIN_WIDGET_CALIBRATION) {
-        m_mainWidget = MAIN_WIDGET_CALIBRATION;
-        changeMainwindow(MAIN_WIDGET_CALIBRATION);
-        update();
-    }
-    pthread_mutex_unlock(&m_pageMutex);
 }
