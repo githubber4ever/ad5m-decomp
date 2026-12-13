@@ -313,8 +313,9 @@ struct Ui_PreBuild {
 // _ZTI13ConfirmDialog, _ZTI12ShowFileList, _ZTI15WaitMovieDialog,
 // _ZTI15PlayCameraVideo, _ZTI11NetworkWifi, _ZTI17ShowCameraPicture,
 // _ZTI15AutoCloseDialog, _ZTI10DrawWidget, _ZTI5Print all have base
-// pointer 0x6a17f0 == _ZTI7QDialog (12B OBJECT sec15), not _ZTI7QWidget
-// (0x6a1188). QDialog is empty over QWidget in Qt4.8.6, so member
+// pointer 0x6a17f0 == _ZTI7QDialog (12B OBJECT sec26 .bss), not
+// _ZTI7QWidget (32B OBJECT sec26 .bss @0x6a1188). QDialog is empty
+// over QWidget in Qt4.8.6, so member
 // offsets (+0x14 first field) and emitted code are unchanged.
 class PreBuild : public QDialog {
 public:
