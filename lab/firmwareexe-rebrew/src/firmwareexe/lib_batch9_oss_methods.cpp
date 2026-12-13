@@ -141,107 +141,107 @@ private:
     uint8_t buf_[16];
 };
 
-// 0x00308fc0
+// ADDRESS: FIRMWAREEXE 0x00308fc0
 void DeleteObjectVersionsRequest::addObject(ObjectIdentifier const& v) {
     reinterpret_cast<_Helper*>(buf_ + 64)->op1(v);
 }
 
-// 0x00309010
+// ADDRESS: FIRMWAREEXE 0x00309010
 void DeleteObjectVersionsRequest::clearObjects() {
     reinterpret_cast<_Helper*>(buf_ + 64)->op0();
 }
 
-// 0x00307520
+// ADDRESS: FIRMWAREEXE 0x00307520
 void DeleteObjectsRequest::clearKeyList() {
     reinterpret_cast<_Helper*>(buf_ + 64)->op0();
 }
 
-// 0x0030b07c
+// ADDRESS: FIRMWAREEXE 0x0030b07c
 uint32_t GeneratePresignedUrlRequest::UserMetaData() {
     return reinterpret_cast<_Helper*>(buf_ + 12)->ret0();
 }
 
-// 0x00315aa0
+// ADDRESS: FIRMWAREEXE 0x00315aa0
 void HttpRequest::setTransferProgress(TransferProgress const& v) {
     reinterpret_cast<_Helper*>(buf_ + 88)->op1(v);
 }
 
-// 0x00358694
+// ADDRESS: FIRMWAREEXE 0x00358694
 void InventoryConfiguration::setFilter(InventoryFilter const& v) {
     reinterpret_cast<_Helper*>(buf_ + 8)->op1(v);
 }
 
-// 0x003586d0
+// ADDRESS: FIRMWAREEXE 0x003586d0
 void InventoryConfiguration::setDestination(InventoryDestination const& v) {
     reinterpret_cast<_Helper*>(buf_ + 12)->op1(v);
 }
 
-// 0x003584c4
+// ADDRESS: FIRMWAREEXE 0x003584c4
 void InventoryOSSBucketDestination::setEncryption(InventoryEncryption const& v) {
     reinterpret_cast<_Helper*>(buf_ + 20)->op1(v);
 }
 
-// 0x003604a8
+// ADDRESS: FIRMWAREEXE 0x003604a8
 void LifeCycleTransition::setExpiration(LifeCycleExpiration const& v) {
     reinterpret_cast<_Helper*>(buf_ + 0)->op1(v);
 }
 
-// 0x0035b720
+// ADDRESS: FIRMWAREEXE 0x0035b720
 void LifecycleRule::addTransition(LifeCycleTransition const& v) {
     reinterpret_cast<_Helper*>(buf_ + 20)->op1(v);
 }
 
-// 0x0035b73c
+// ADDRESS: FIRMWAREEXE 0x0035b73c
 void LifecycleRule::addTag(Tag const& v) {
     reinterpret_cast<_Helper*>(buf_ + 40)->op1(v);
 }
 
-// 0x0035b78c
+// ADDRESS: FIRMWAREEXE 0x0035b78c
 void LifecycleRule::addNoncurrentVersionTransition(LifeCycleTransition const& v) {
     reinterpret_cast<_Helper*>(buf_ + 64)->op1(v);
 }
 
-// 0x002dc428
+// ADDRESS: FIRMWAREEXE 0x002dc428
 uint32_t OssBucketRequest::Bucket() const {
     return reinterpret_cast<const _Helper*>(buf_ + 0)->ret0();
 }
 
-// 0x002dc4bc
+// ADDRESS: FIRMWAREEXE 0x002dc4bc
 uint32_t OssObjectRequest::Bucket() const {
     return reinterpret_cast<const _Helper*>(buf_ + 0)->ret0();
 }
 
-// 0x002dc4f4
+// ADDRESS: FIRMWAREEXE 0x002dc4f4
 uint32_t OssObjectRequest::Key() const {
     return reinterpret_cast<const _Helper*>(buf_ + 0)->ret0();
 }
 
-// 0x002dc7e8
+// ADDRESS: FIRMWAREEXE 0x002dc7e8
 uint32_t OssResumableBaseRequest::Bucket() const {
     return reinterpret_cast<const _Helper*>(buf_ + 0)->ret0();
 }
 
-// 0x002dc820
+// ADDRESS: FIRMWAREEXE 0x002dc820
 uint32_t OssResumableBaseRequest::Key() const {
     return reinterpret_cast<const _Helper*>(buf_ + 0)->ret0();
 }
 
-// 0x00301b60
+// ADDRESS: FIRMWAREEXE 0x00301b60
 void Runnable::run() const {
     reinterpret_cast<const _Helper*>(buf_ + 0)->op0();
 }
 
-// 0x002dd6fc
+// ADDRESS: FIRMWAREEXE 0x002dd6fc
 void ServiceRequest::setTransferProgress(TransferProgress const& v) {
     reinterpret_cast<_Helper*>(buf_ + 28)->op1(v);
 }
 
-// 0x003040e0
+// ADDRESS: FIRMWAREEXE 0x003040e0
 void SetBucketCorsRequest::addCORSRule(CORSRule const& v) {
     reinterpret_cast<_Helper*>(buf_ + 56)->op1(v);
 }
 
-// 0x0035dcdc
+// ADDRESS: FIRMWAREEXE 0x0035dcdc
 void Tagging::addTag(Tag const& v) {
     reinterpret_cast<_Helper*>(buf_ + 0)->op1(v);
 }

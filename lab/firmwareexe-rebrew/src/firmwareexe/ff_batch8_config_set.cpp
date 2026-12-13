@@ -159,7 +159,7 @@ void Config::setLogLevel(int v) {
     m_mutex.unlock();
 }
 
-// 0x000ed520
+// ADDRESS: FIRMWAREEXE 0x000ed520
 void Config::setLogSaveDir(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x1c) = v;
@@ -170,7 +170,7 @@ void Config::setLogSaveDir(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000ed75c
+// ADDRESS: FIRMWAREEXE 0x000ed75c
 void Config::setFileModifyTime(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x70) = v;
@@ -280,7 +280,7 @@ void Config::setBrightness(int v) {
     m_mutex.unlock();
 }
 
-// 0x000ee104
+// ADDRESS: FIRMWAREEXE 0x000ee104
 void Config::setSelectExtruder(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x64) = v;
@@ -347,7 +347,7 @@ void Config::setNozzleTempDifferentValue(int v) {
     m_mutex.unlock();
 }
 
-// 0x000eea94
+// ADDRESS: FIRMWAREEXE 0x000eea94
 void Config::setPrinterLanguage(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x58) = v;
@@ -358,7 +358,7 @@ void Config::setPrinterLanguage(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000eebf0
+// ADDRESS: FIRMWAREEXE 0x000eebf0
 void Config::setPrinterSerialNumber(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x5c) = v;
@@ -369,7 +369,7 @@ void Config::setPrinterSerialNumber(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000eed4c
+// ADDRESS: FIRMWAREEXE 0x000eed4c
 void Config::setWebConsoleUser(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x1bc) = v;
@@ -380,7 +380,7 @@ void Config::setWebConsoleUser(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000eeeac
+// ADDRESS: FIRMWAREEXE 0x000eeeac
 void Config::setWebConsolePass(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x1c0) = v;
@@ -413,7 +413,7 @@ void Config::setRightFilamentDetect(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000ef2d4
+// ADDRESS: FIRMWAREEXE 0x000ef2d4
 void Config::setPrinterName(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x60) = v;
@@ -479,7 +479,7 @@ void Config::setFlashCloudStatus(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000ef9c0
+// ADDRESS: FIRMWAREEXE 0x000ef9c0
 void Config::setFlashCloudRegCode(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0xd0) = v;
@@ -490,7 +490,7 @@ void Config::setFlashCloudRegCode(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000efb1c
+// ADDRESS: FIRMWAREEXE 0x000efb1c
 void Config::setFlashCloudServerUrl(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0xd4) = v;
@@ -512,7 +512,7 @@ void Config::setPolarCloudStatus(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000efd68
+// ADDRESS: FIRMWAREEXE 0x000efd68
 void Config::setPolarCloudAccount(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0xf4) = v;
@@ -523,7 +523,7 @@ void Config::setPolarCloudAccount(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000efec4
+// ADDRESS: FIRMWAREEXE 0x000efec4
 void Config::setPolarCloudPINCode(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0xf8) = v;
@@ -534,7 +534,7 @@ void Config::setPolarCloudPINCode(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f0020
+// ADDRESS: FIRMWAREEXE 0x000f0020
 void Config::setPolarCloudSerialNo(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0xfc) = v;
@@ -556,7 +556,7 @@ void Config::setPrinterOsStatus(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000f03a0
+// ADDRESS: FIRMWAREEXE 0x000f03a0
 void Config::setPrinterOsCode(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x11c) = v;
@@ -567,7 +567,7 @@ void Config::setPrinterOsCode(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f0500
+// ADDRESS: FIRMWAREEXE 0x000f0500
 void Config::setPrinterOsToken(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x120) = v;
@@ -644,7 +644,7 @@ void Config::setNetworkManualStatus(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000f0cec
+// ADDRESS: FIRMWAREEXE 0x000f0cec
 void Config::setNetworkIp(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x168) = v;
@@ -655,7 +655,7 @@ void Config::setNetworkIp(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f0e4c
+// ADDRESS: FIRMWAREEXE 0x000f0e4c
 void Config::setNetworkGateway(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x16c) = v;
@@ -666,7 +666,7 @@ void Config::setNetworkGateway(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f0fac
+// ADDRESS: FIRMWAREEXE 0x000f0fac
 void Config::setNetworkNetmask(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x170) = v;
@@ -677,7 +677,7 @@ void Config::setNetworkNetmask(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f110c
+// ADDRESS: FIRMWAREEXE 0x000f110c
 void Config::setNetworkDns(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x174) = v;
@@ -776,7 +776,7 @@ void Config::setCheckAppFrist(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000f1c0c
+// ADDRESS: FIRMWAREEXE 0x000f1c0c
 void Config::setPrinterLocalName(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x68) = v;
@@ -787,7 +787,7 @@ void Config::setPrinterLocalName(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f1d68
+// ADDRESS: FIRMWAREEXE 0x000f1d68
 void Config::setExtruderTypeInfo(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x6c) = v;
@@ -798,7 +798,7 @@ void Config::setExtruderTypeInfo(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f1ec4
+// ADDRESS: FIRMWAREEXE 0x000f1ec4
 void Config::setLanModeCode(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x3c) = v;
@@ -820,7 +820,7 @@ void Config::setLcdProtect(bool v) {
     m_mutex.unlock();
 }
 
-// 0x000f46b8
+// ADDRESS: FIRMWAREEXE 0x000f46b8
 void Config::setPlatformAppUrl(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x268) = v;
@@ -831,7 +831,7 @@ void Config::setPlatformAppUrl(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f4720
+// ADDRESS: FIRMWAREEXE 0x000f4720
 void Config::setPlatformHealthxUrl(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x26c) = v;
@@ -841,7 +841,7 @@ void Config::setPlatformHealthxUrl(const std::string & v) {
     m_mutex.unlock();
 }
 
-// 0x000f4780
+// ADDRESS: FIRMWAREEXE 0x000f4780
 void Config::setBootstrapUrl(const std::string & v) {
     m_mutex.lock();
     *(std::string *)(raw + 0x270) = v;

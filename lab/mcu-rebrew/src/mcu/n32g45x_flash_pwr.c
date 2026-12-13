@@ -7,7 +7,7 @@ typedef struct {
 
 // ADDRESS: MCU 0x08007614
 // ADDRESS: EBOARD 0x080163dc
-/* Nationstech N32G45x StdPeriph SDK (12 B, LIBRARY) */
+/* Nationstech N32G45x StdPeriph SDK */
 void PWR_BackupAccessEnable(FunctionalState Cmd) {
     ((PWR_BB_Module *)0x420E0000UL)->DBKP = (uint32_t)Cmd;
 }
