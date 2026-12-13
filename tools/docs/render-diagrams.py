@@ -5,6 +5,7 @@ Outputs (under docs/assets/ by default):
   - stack-architecture.svg     : AD5M Stock Firmware Stack & Reconstruction Progress (L0 -> L4)
   - emmc-partition-map.svg     : 7.8 GiB eMMC Partition & Boot Layout Map
   - debug-and-recovery-flow.svg: Hardware Debug Interfaces & Unbrick Decision Map
+  - memory-mmio-map.svg        : Memory & MMIO Map
 
 Zero external dependencies (Python 3 stdlib only). Reproducible & deterministic.
 """
