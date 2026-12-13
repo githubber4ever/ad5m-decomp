@@ -20,9 +20,25 @@ except ModuleNotFoundError as error:
     if error.name != 'elftools':
         raise
     MODULE = None
+def _primary_checkout() -> Path:
+    try:
+        common = subprocess.check_output(
+            ['git', 'rev-parse', '--git-common-dir'], cwd=REPO,
+            text=True, stderr=subprocess.DEVNULL).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return REPO
+    if not common:
+        return REPO
+    common_path = Path(common)
+    return (REPO / common_path).resolve().parent if not common_path.is_absolute() else common_path.resolve().parent
+
+
+_PRIMARY = _primary_checkout()
 _ASSEMBLER_CANDIDATES = (
     REPO / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-as',
     REPO / 'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-as',
+    _PRIMARY / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-as',
+    _PRIMARY / 'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-as',
 )
 ASSEMBLER = next((p for p in _ASSEMBLER_CANDIDATES if p.is_file()),
                  Path(shutil.which('arm-linux-gnueabi-as') or _ASSEMBLER_CANDIDATES[0]))
