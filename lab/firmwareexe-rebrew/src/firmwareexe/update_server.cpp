@@ -2,6 +2,7 @@
 #include <memory>
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace ffupserver {
 
@@ -15,7 +16,17 @@ struct DownloadParam;
 
 class UpdateServerImpl {
 public:
-    uint8_t pad[0x108];
+    // Canonical prefix per ff_batch10_o0_sdk2.cpp (UpdateServerImpl ctor
+    // _ZN10ffupserver16UpdateServerImplC2Eib @0x2cb548 evidences
+    // m_timeout/m_serverUrls; ffupserver.cpp stopDownload @0x2ce630
+    // evidences m_stopDownload +0xe0). This TU only forwards through
+    // shared_ptr<UpdateServerImpl>, so member offsets here do not affect
+    // UpdateServer codegen; remaining tail stays opaque.
+    int m_timeout;                                                          // +0x00
+    std::string m_serverUrl;                                                // +0x04
+    std::vector<std::string> m_serverUrls;                                  // +0x08
+    std::function<void(int, const std::string &)> m_errorCb;                  // +0x14
+    uint8_t pad[0xe4 - 0x24];
 
     UpdateServerImpl(int a, bool b);
     void setErrorCB(const std::function<void(int, const std::string &)> &cb);

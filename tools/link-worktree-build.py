@@ -35,8 +35,11 @@ def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
                 return 0
             print(f"WARN: {local_dir} is a broken symlink to {target}; removing it", file=sys.stderr)
             local_dir.unlink()
-        elif not local_dir.exists():
-            print(f"WARN: {local_dir} is a broken symlink to {target}; removing it", file=sys.stderr)
+        elif not primary_dir.is_dir() or resolved != primary_dir:
+            if local_dir.exists() and local_dir.is_dir():
+                print(f"WARN: {local_dir} is a symlink to {target}, not {primary_dir}; removing it", file=sys.stderr)
+            else:
+                print(f"WARN: {local_dir} is a broken symlink to {target}; removing it", file=sys.stderr)
             local_dir.unlink()
     if local_dir.exists():
         if not local_dir.is_dir():
