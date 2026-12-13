@@ -94,7 +94,7 @@ public:
 class QTextEdit : public QAbstractScrollArea {
 };
 
-// LIBRARY Qt 4.8.6 (upstream corelib/kernel/qmetatype.h
+// Qt 4.8.6 (upstream corelib/kernel/qmetatype.h
 // qMetaTypeDeleteHelper/qMetaTypeConstructHelper<T>): weak template
 // instantiations 0x0005dbe8..0x0005dc4c from the stock mainWindow TU.
 // Third-party LIBRARY code, not first-party FUNCTION; the two Ss
@@ -102,10 +102,13 @@ class QTextEdit : public QAbstractScrollArea {
 // (note "Qt 4.8.6"). Bodies are emitted only here — lib_batch9_oss_dtors.cpp
 // (-O0 -fno-exceptions OSS dtors) declares but never defines them, so
 // duplicating them there would emit the same weak symbols from an
-// incompatible-flag TU. rebrew-functions.toml still binds these 8 VAs
-// to this file as kind="FUNCTION" pending a reviewed LIBRARY retag
-// (`rebrew library adopt` needs a stock archive; none links these
-// header instantiations), so the bodies must stay here or `rebrew test`
+// incompatible-flag TU. The 8 anchored VAs below are still bound in
+// rebrew-functions.toml to this file as kind="FUNCTION" (RELOC) — a
+// known mis-tag: they are Qt LIBRARY instantiations. Retagging needs
+// `rebrew library bind-source` after retiring the FUNCTION claim
+// (bind-source refuses an active non-library claim); `rebrew library
+// adopt` needs a stock archive, and none links header instantiations.
+// Until that retag lands, the bodies must stay here or `rebrew test`
 // finds no candidate for them.
 
 enum dev_action_t {};
@@ -124,7 +127,7 @@ void *qMetaTypeConstructHelper(const T *t)
 {
     if (!t)
         return new T();
-    return new T(*t);
+    return new T(*static_cast<const T *>(t));
 }
 
 // 0x0005dbe8

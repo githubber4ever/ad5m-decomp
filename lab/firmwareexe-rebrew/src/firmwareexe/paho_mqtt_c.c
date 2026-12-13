@@ -13,7 +13,10 @@
  * rebrew-functions.toml; do not "unify" flags without a rebind.
  * Socket_addPendingWrite/Socket_clearPendingWrite are empty in the
  * binary: upstream Socket.c guards their FD_SET/FD_CLR bodies with
- * #if defined(USE_SELECT), undefined in this build.
+ * #if defined(USE_SELECT) (Socket.h pending_wset), and this build
+ * uses poll (PAHO_USE_SELECT=OFF upstream default), so USE_SELECT is
+ * undefined here. Socket_error is not in this TU: it is sourceless
+ * LIBRARY RELOC from upstream Socket.o (-O3 -fPIC, match-lib).
  * Consolidation: already library-owned single TU (28 EXACT rows);
  * no merge with lib_batch7/8 fragments without a rebrew rebind. */
 
