@@ -120,7 +120,9 @@ struct AsyncCopyParam {
     std::function<void(int)> finishCb;
 };
 
-extern void *asyncCopyThreadFunc(void *arg);
+// Stock thread entry is ffsdk::asyncCopyThread @0x27524c (_ZN5ffsdk15asyncCopyThreadEPv);
+// asyncCopy loads 0x27524d as the createThread func arg.
+void *asyncCopyThread(void *arg);
 
 class FileManager {
 public:
@@ -174,7 +176,11 @@ public:
     void *m_mutex;
     void *m_listener;
     CommServer();
+    // _ZTVN5ffsdk10CommServerE (24B): D1/D0 slots then two __cxa_pure_virtual
+    // slots, overridden by NetworkServer::start/stop (_ZTVN5ffsdk13NetworkServerE).
     virtual ~CommServer();
+    virtual int start() = 0;
+    virtual int stop() = 0;
     CommMode mode() const;
     void setMode(CommMode m);
     void notifyListener(const char *data, int len);
@@ -193,6 +199,8 @@ public:
     pthread_t m_thread;             // +0x28
     std::vector<pthread_t> m_conns; // +0x2c
 
+    int start();
+    int stop();
     int startup();
     unsigned int maxConnection();
     static unsigned int crc32(const char *data, int len);
@@ -248,7 +256,7 @@ int FileManager::asyncCopy(const std::string &dst,
     param->dst = dst;
     param->progressCb = progressCb;
     param->finishCb = finishCb;
-    if (Utils::createThread(&m_thread, asyncCopyThreadFunc, param, 0x100000) != 0) {
+    if (Utils::createThread(&m_thread, asyncCopyThread, param, 0x100000) != 0) {
         fprintf(stderr, "src/FileManager.cpp[%d]: FileManager: create thread error, %s\n", 117, strerror(errno));
         return -errno;
     }

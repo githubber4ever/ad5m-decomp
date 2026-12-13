@@ -11,7 +11,14 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class QDialog : public QObject {
+// Stock: QDialog derives QWidget derives QObject (_ZTI7QDialog 12B,
+// _ZTI7QWidget 32B; QWidget::qt_metacall UND). Mirrors moc_metacall.cpp.
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
@@ -25,14 +32,9 @@ enum Filament_Type {};
 
 extern void qt_static_metacall_part0(QObject *_o, int _id);
 
-extern bool qRegisterResourceData(int version, const unsigned char *tree, const unsigned char *name, const unsigned char *data);
-extern bool qUnregisterResourceData(int version, const unsigned char *tree, const unsigned char *name, const unsigned char *data);
-extern const unsigned char qt_resource_struct_res[];
-extern const unsigned char qt_resource_name_res[];
-extern const unsigned char qt_resource_data_res[];
-extern const unsigned char qt_resource_struct_lang[];
-extern const unsigned char qt_resource_name_lang[];
-extern const unsigned char qt_resource_data_lang[];
+// Qt resource tables (qt_resource_*_res/_lang) are defined in
+// ff_batch9_utils_app.cpp / ff_batch9_free_funcs.cpp with stock .rodata
+// sizes; this moc TU does not reference them.
 
 // TU layout: one class block per moc unit, VA-sorted by first
 // ADDRESS anchor (consolidated from interleaved ff_batch7_moc sections).

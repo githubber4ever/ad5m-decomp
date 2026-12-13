@@ -19,9 +19,13 @@ extern bool qUnregisterResourceData(int version, const unsigned char *tree,
 extern const unsigned char qt_resource_data_lang[];
 extern const unsigned char qt_resource_name_lang[];
 extern const unsigned char qt_resource_struct_lang[];
-const unsigned char qt_resource_data_lang[8192] = { 1 };
-const unsigned char qt_resource_name_lang[4096] = { 4 };
-const unsigned char qt_resource_struct_lang[4096] = { 5 };
+// Stock rcc lang set is LOCAL .rodata: data @0x597e28 size 0x7267a (468858),
+// name @0x60a4a4 size 664, struct @0x60a73c size 238. Keep external names
+// used by ff_batch7_* TUs but correct sizes (mirrors res set in
+// ff_batch9_utils_app.cpp).
+const unsigned char qt_resource_data_lang[468858] = { 1 };
+const unsigned char qt_resource_name_lang[664] = { 4 };
+const unsigned char qt_resource_struct_lang[238] = { 5 };
 
 // ADDRESS: FIRMWAREEXE 0x00272360
 // SYMBOL: _Z23qInitResources_languagev
@@ -108,23 +112,29 @@ void *pthreadM105(void *arg)
 // vpclose
 // ============================================================
 
-struct VpopenState {
-    int maxfd;
+// Stock vpopen file-statics are LOCAL .bss in declaration order:
+// openmax @0x6a210c (4B), childpid @0x6a2110 (pid_t*), maxfd @0x6a2114 (4B).
+// vpopen/vpclose load base 0x6a210c and use [base+#4] for childpid, so keep
+// that adjacency. TU-local static here would fold the null check (the
+// vpopen writer is not in this TU), so declare the block extern.
+struct VpopenStatics {
+    int openmax;
     pid_t *childpid;
+    int maxfd;
 };
-extern VpopenState g_vpopen;
+extern VpopenStatics vpopen_statics;
 
 // ADDRESS: FIRMWAREEXE 0x0015be60
 // SYMBOL: _Z7vpcloseP8_IO_FILE
 int vpclose(FILE *fp)
 {
-    if (g_vpopen.childpid == 0)
+    if (vpopen_statics.childpid == 0)
         return -1;
     int fd = fileno(fp);
-    pid_t pid = g_vpopen.childpid[fd];
+    pid_t pid = vpopen_statics.childpid[fd];
     if (pid == 0)
         return -1;
-    g_vpopen.childpid[fd] = 0;
+    vpopen_statics.childpid[fd] = 0;
     if (fclose(fp) == EOF)
         return -1;
     int stat;
