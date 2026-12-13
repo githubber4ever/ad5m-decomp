@@ -12,6 +12,13 @@
 // keeps metaObject declared first so GCC emits no vtable here and
 // splits qt_static_metacall exactly as stock (removing it breaks
 // .part.1 extraction). Do not merge with -O0 ffsdk/moc TUs.
+// Consolidation re-verified 2026-12-13: renaming this file to the
+// original moc_drawWidget.cpp and/or folding the moc_metacall.cpp
+// qt_metacall row (0x271c10) in needs a rebrew rehome, which still
+// refuses C++ method names ("does not define
+// DrawWidget::qt_static_metacall" even for the current file), so the
+// ff_batch9_moc16.cpp binding is retained until rehome handles .cpp
+// methods (same blocker as ff_batch8_singletons.cpp above).
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };

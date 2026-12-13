@@ -8,6 +8,12 @@
 // separate from first-party -O2 Qt TUs and from sibling lib_batch*
 // OSS TUs (ctors/dtors/methods) unless bindings are moved with rebrew
 // tooling. Declared-only stub classes above the first ADDRESS block.
+// Consolidation re-verified 2026-12-13: all 212 ADDRESS anchors are
+// VA-ascending with no duplicates and every row shares the single
+// -O0 -fno-exceptions cflags above, so no internal reorder/merge is
+// needed; splitting ctors/dtors across sibling lib_batch* OSS TUs
+// would need rehome/rebind, which refuse C++/.cpp bindings (see
+// ff_batch8_singletons.cpp header), so the split is retained.
 
 namespace AlibabaCloud {
 namespace OSS {

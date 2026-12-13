@@ -9,6 +9,13 @@
 
 // TU ownership: MainWindow app TU (class-owned; registered bodies
 // VA 0x00044910-0x0005a408 in file order, see rebrew-functions.toml).
+// MainWindow::startOpenShotPicture (0x000457d4, between cameraOpenDelay
+// and dialogUpdateProcess) and startCamera (0x00055754, between
+// slot_cameraNotifyEvent and slot_usbNotifyEvent) also belong to this
+// original cluster but stay bound in ff_batch8_singletons.cpp: their
+// bodies match here under this TU's -O2 -ffunction-sections Qt cflags,
+// yet rehome/rebind refuse C++/.cpp binding moves in current rebrew
+// (see ff_batch8_singletons.cpp header). Do not duplicate them here.
 // Helper stub classes (QWidget/QDialog, ffsdk::Mutex/Singleton,
 // SerialObject/AppClient, dialog stubs) are declarations for this TU's
 // MainWindow bodies only -- canonical definitions live in their own

@@ -16,6 +16,16 @@
 // main_window.cpp cluster would need edits outside this file's
 // ownership boundary, so this file remains the Singleton<CameraFacade>
 // instantiation cluster that the two MainWindow methods call into.
+// Consolidation re-verified 2026-12-13: duplicating both bodies into
+// main_window.cpp under its -O2 -ffunction-sections Qt cflags still
+// matches RELOC (104B/13 relocs, 128B/17 relocs), but the binding move
+// is blocked in rebrew tooling: `source rehome` refuses C++ method
+// names ("does not define MainWindow::startOpenShotPicture" even for
+// the current file; the :NAME form would corrupt the mangled symbol)
+// and `source binding rebind` refuses .cpp targets ("replacement is
+// outside the target/shared source discovery roots"; project
+// discovers only .c). Keep both bindings here until rehome/rebind
+// handle .cpp methods; do not duplicate bodies (anchor conflict).
 
 namespace ffsdk {
 
