@@ -2,7 +2,7 @@
 
 // ADDRESS: MCU 0x08007060
 // ADDRESS: EBOARD 0x08015f90
-/* Nationstech N32G45x StdPeriph SDK (28 B, LIBRARY) */
+/* Nationstech N32G45x StdPeriph SDK */
 void RCC_ConfigAdcPllClk(uint32_t RCC_ADCPLLCLKPrescaler, FunctionalState Cmd) {
     uint32_t tmpregister = RCC->CFG2;
     tmpregister &= ~0x000001F0UL;
@@ -17,7 +17,7 @@ void RCC_ConfigAdcPllClk(uint32_t RCC_ADCPLLCLKPrescaler, FunctionalState Cmd) {
 
 // ADDRESS: MCU 0x0800707c
 // ADDRESS: EBOARD 0x08015fac
-/* Nationstech N32G45x StdPeriph SDK (20 B, LIBRARY) */
+/* Nationstech N32G45x StdPeriph SDK */
 __attribute__((optimize("no-schedule-insns")))
 void RCC_ConfigAdcHclk(uint32_t RCC_ADCHCLKPrescaler) {
     uint32_t tmpregister = RCC->CFG2;
