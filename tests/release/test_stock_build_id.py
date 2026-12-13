@@ -19,7 +19,11 @@ except ModuleNotFoundError as error:
 CROSS = ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
 
 
-@unittest.skipUnless(MODEL and Path(str(CROSS) + 'ld').is_file(), 'requires pyelftools and pinned toolchain')
+def _has_toolchain():
+    return all(Path(str(CROSS) + tool).is_file() for tool in ('as', 'ld'))
+
+
+@unittest.skipUnless(MODEL and _has_toolchain(), 'requires pyelftools and pinned toolchain')
 class BuildIdTest(unittest.TestCase):
     def test_linker_digest_and_debug_mutation(self):
         with tempfile.TemporaryDirectory() as directory:

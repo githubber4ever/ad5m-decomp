@@ -62,9 +62,12 @@ def main():
              '16-byte header field at 0x2f8 before checksumming',
     )
     args = parser.parse_args()
-    packed = pack(args.raw_image.read_bytes(), commit_label=args.commit_label)
-    with args.output_image.open('xb') as output:
-        output.write(packed)
+    try:
+        packed = pack(args.raw_image.read_bytes(), commit_label=args.commit_label)
+        with args.output_image.open('xb') as output:
+            output.write(packed)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
 
 
 if __name__ == '__main__':
