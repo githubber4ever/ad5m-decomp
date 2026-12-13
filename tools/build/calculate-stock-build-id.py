@@ -72,8 +72,14 @@ def calculate(data, include_headers=False):
         if include_headers:
             entry['hashed_contents_sha256'] = hashlib.sha256(contents).hexdigest()
     computed = digest.hexdigest()
-    result = {'stored': note['n_desc'], 'computed': computed,
-              'matches': computed == note['n_desc']}
+    # pyelftools returns n_desc as a hex str for GNU build-ID notes in some
+    # versions and as raw bytes in others; normalize to hex str so the
+    # comparison and JSON output work either way.
+    stored = note['n_desc']
+    if isinstance(stored, (bytes, bytearray)):
+        stored = bytes(stored).hex()
+    result = {'stored': stored, 'computed': computed,
+              'matches': computed == stored}
     if include_headers:
         result['headers'] = headers
     return result
