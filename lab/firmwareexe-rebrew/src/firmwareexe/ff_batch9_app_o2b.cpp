@@ -17,9 +17,32 @@
 #include <pthread.h>
 #include <string>
 
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
 class QObject {
 public:
-    virtual ~QObject() {}
+    // Stock slot order (_ZTV8Settings @0x3d5f10 slot0..4 = metaObject,
+    // qt_metacast, qt_metacall, D1, D0; setVisible at slot 13/+0x34;
+    // cf. settings_ui.cpp): previous ~QObject-first stub put D1/D0 at
+    // slots 0/1. Identities corrected; no data member added here, so
+    // Settings layout (vptr at +0x00, m_serial at +0x14) is unchanged
+    // and preAutoCalibration still loads setVisible at +0x34.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
+    virtual bool event(QEvent *e);
+    virtual bool eventFilter(QObject *watched, QEvent *event);
+    virtual void timerEvent(QTimerEvent *e);
+    virtual void childEvent(QChildEvent *e);
+    virtual void customEvent(QEvent *e);
+    virtual void connectNotify(const char *signal);
+    virtual void disconnectNotify(const char *signal);
+    virtual int devType() const;
 };
 
 class QString {

@@ -7,15 +7,31 @@
 // TUs with per-TU stub layouts, and a body move needs a rebrew rebind
 // with binary+toolchain (rebrew source rehome).
 
-class QObject {};
+class QObject;
 struct QMetaObject {
     // Stock _ZN10MainWindow16staticMetaObjectE @0x3d2c20, 16B (.rodata):
-    // {superdata, stringdata, data, extraData}.
+    // {superdata, stringdata, data, extraData}. Verified against
+    // qt_meta_stringdata_MainWindow @0x3d2c30 / qt_meta_data_MainWindow
+    // @0x3d3c0c (149 methods, 18 signals): superdata word 0x6a1260 =
+    // _ZN11QMainWindow16staticMetaObjectE, stringdata @0x3d2c30,
+    // data @0x3d3c0c, extraData @0x3d4908 (8B HIDDEN).
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
     void *extraData;
+    enum Call { InvokeMetaMethod = 0 };
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+class QObject {
+public:
+    // Stock slot order (_ZTV10MainWindow @0x3d4808 slot0..4 = metaObject,
+    // qt_metacast, qt_metacall, D1, D0): previous empty stub omitted
+    // all virtuals. No data member added; signal bodies below call
+    // only QMetaObject::activate, so their codegen is unchanged.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
 };
 class QString {
 public:
