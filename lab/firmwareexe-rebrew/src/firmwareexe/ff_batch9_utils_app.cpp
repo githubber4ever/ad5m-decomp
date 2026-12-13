@@ -18,9 +18,11 @@ extern bool qRegisterResourceData(int version, const unsigned char *tree,
 extern bool qUnregisterResourceData(int version, const unsigned char *tree,
                                     const unsigned char *name, const unsigned char *data);
 
-static const unsigned char qt_resource_data_res[8192] = { 1 };
-static const unsigned char qt_resource_name_res[4096] = { 2 };
-static const unsigned char qt_resource_struct_res[4096] = { 3 };
+// External linkage: ff_batch7_extra.cpp/ff_batch7_moc.cpp declare these
+// `extern const unsigned char qt_resource_*_res[];` (rcc emits non-static).
+const unsigned char qt_resource_data_res[8192] = { 1 };
+const unsigned char qt_resource_name_res[4096] = { 2 };
+const unsigned char qt_resource_struct_res[4096] = { 3 };
 
 // 0x002722fc
 int qInitResources_resource()
@@ -82,9 +84,12 @@ void setCrashLogPath(const char *path)
 
 class QtLog {
 public:
-    uint8_t pad[0x10];
-    int m_fd;              // +0x10
-    const char *m_logPath; // +0x14
+    std::string m_s0; // +0x00 (ctor TU: two strings, maxSize, maxFiles)
+    std::string m_s1; // +0x04
+    uint8_t pad8[0x08];
+    int m_fd;         // +0x10
+    std::string m_logPath; // +0x14 (std::string, not const char *: see
+                           // ff_batch10_serial_qtlog ctor + ff_batch9_dtors_extra dtor)
 
     int openLog();
     int closeLog();
@@ -106,7 +111,7 @@ int QtLog::openLog()
 {
     if (m_fd >= 0)
         return 0;
-    m_fd = open(m_logPath, O_WRONLY | O_CREAT | O_APPEND, 0666);
+    m_fd = open(m_logPath.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0666);
     if (m_fd < 0) {
         fprintf(stderr, "open log failed: %s\n", strerror(errno));
         return -errno;

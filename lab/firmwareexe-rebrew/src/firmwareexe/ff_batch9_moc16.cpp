@@ -52,14 +52,7 @@ void DrawWidget::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
     }
     (void)_a;
 }
-int DrawWidget::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
-{
-    _id = QDialog::qt_metacall(_c, _id, _a);
-    if (_id < 0) return _id;
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 8) qt_static_metacall(this, _c, _id, _a);
-        _id -= 8;
-    }
-    return _id;
-}
+// DrawWidget::qt_metacall (0x00271c10) is defined in moc_metacall.cpp and
+// chains to QObject::qt_metacall; do not redefine it here (duplicate symbol,
+// and QDialog::qt_metacall does not match the bound VA's call target).
 void _b9_seed_caller(int c, int id) { _b9_seed(c, id); if (c == 1) _b9_seed(0, id); }

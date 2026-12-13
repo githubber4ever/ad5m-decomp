@@ -16,15 +16,19 @@ def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     local_build = repo_root / "build"
     if local_build.is_symlink() and not local_build.exists():
+        # Broken or self-referential (ELOOP) symlink, e.g. build -> <primary>/build
+        # where primary build/ is itself a symlink loop. Remove the dangling
+        # link so this worktree can be re-linked below once the primary
+        # checkout provides a real build/ directory.
         try:
-            target = local_build.resolve(strict=False)
-        except RuntimeError:
             target = local_build.readlink()
+        except OSError:
+            target = ""
         print(
-            f"ERR: {local_build} is a broken symlink to {target}",
+            f"WARN: {local_build} is a broken symlink to {target}; removing it",
             file=sys.stderr,
         )
-        return 1
+        local_build.unlink()
     if local_build.exists():
         if not local_build.is_dir():
             print(
