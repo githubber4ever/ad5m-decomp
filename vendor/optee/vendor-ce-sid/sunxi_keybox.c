@@ -103,6 +103,8 @@ int sunxi_keybox_store(struct sunxi_keybox_input *in)
 		return -1;
 
 	memset(lower_name, 0, sizeof(lower_name));
+	if (memchr(in->name, '\0', KEYBOX_NAME_LEN) == NULL)
+		return -1;
 	p = in->name;
 	q = lower_name;
 	while (*p) {
@@ -149,8 +151,12 @@ found:
 	}
 
 	tmp_buf = malloc(KEYBOX_TMP_BUF_SIZE);
-	if (!tmp_buf)
+	if (!tmp_buf) {
+		free(keybox_table[i].data);
+		keybox_table[i].data = NULL;
+		keybox_table[i].len = 0;
 		return -1;
+	}
 
 	if (is_drm_key(lower_name)) {
 		memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);
