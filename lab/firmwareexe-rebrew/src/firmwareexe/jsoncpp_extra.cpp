@@ -190,12 +190,14 @@ private:
 // ostringstream, assert(false && oss.str().c_str()), then abort().
 // The && false short-circuit elides oss.str() even at -O0. Line
 // numbers 2713/2717 are the stock JSON_FAIL_MESSAGE call sites.
-__attribute__((__noreturn__)) void throwRuntimeError(const std::string &msg);
-__attribute__((__noreturn__)) void throwLogicError(const std::string &msg);
+// Stock TU was -fPIC (ldr/add-pc materialisation, 26 insns); TU
+// default is non-PIC, hence per-function optimize("-fpic").
+__attribute__((__noreturn__, optimize("-fpic"))) void throwRuntimeError(const std::string &msg);
+__attribute__((__noreturn__, optimize("-fpic"))) void throwLogicError(const std::string &msg);
 
 // ADDRESS: FIRMWAREEXE 0x0033a0e4
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json17throwRuntimeErrorERKSs
-__attribute__((__noreturn__)) void throwRuntimeError(const std::string &msg)
+__attribute__((__noreturn__, optimize("-fpic"))) void throwRuntimeError(const std::string &msg)
 {
     std::ostringstream oss;
     oss << msg;
@@ -206,7 +208,7 @@ __attribute__((__noreturn__)) void throwRuntimeError(const std::string &msg)
 
 // ADDRESS: FIRMWAREEXE 0x0033a124
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json15throwLogicErrorERKSs
-__attribute__((__noreturn__)) void throwLogicError(const std::string &msg)
+__attribute__((__noreturn__, optimize("-fpic"))) void throwLogicError(const std::string &msg)
 {
     std::ostringstream oss;
     oss << msg;
