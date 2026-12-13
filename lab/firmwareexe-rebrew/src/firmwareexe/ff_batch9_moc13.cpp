@@ -17,6 +17,14 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+// Canonical base: QDialog (Qt 4.8.6: QDialog : QWidget : QObject).
+// ff_batch9_qwidget_thunks.cpp _ZThn8_ SelectDialog dtor thunks prove the
+// QWidget MI offset 8; ff_batch11_dialogs.cpp declares
+// SelectDialog(Icon_Type, QString, QString, QString, QWidget*) and
+// exec()/Accepted via QDialog. Slots below are the moc stringdata order
+// in moc_metacast.cpp (on_close_clicked, on_confirm_clicked); no data
+// members are accessed by qt_static_metacall/qt_metacall in this TU, so
+// no field offsets are asserted here.
 extern void _b9_dummy0(); extern void _b9_dummy1();
 static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
 class SelectDialog : public QDialog {
