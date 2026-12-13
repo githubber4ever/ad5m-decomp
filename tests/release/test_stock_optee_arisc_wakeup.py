@@ -8,7 +8,17 @@ import tempfile
 import unittest
 ROOT=Path(__file__).resolve().parents[2]
 SOURCE=ROOT/'vendor/optee/standby-host-src'
-CROSS=str(ROOT/'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+def _primary_root():
+    # Worktrees share toolchains via primary checkout (cf. tools/setup.sh PRIMARY_ROOT).
+    try:
+        common=(ROOT/subprocess.check_output(['git','rev-parse','--git-common-dir'],cwd=ROOT,text=True,stderr=subprocess.DEVNULL).strip()).resolve()
+    except Exception:
+        return None
+    primary=common.parent
+    return primary if primary!=ROOT else None
+_PRIMARY=_primary_root()
+_TOOLCHAIN_ROOT=_PRIMARY if _PRIMARY and (_PRIMARY/'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-gcc').is_file() else ROOT
+CROSS=str(_TOOLCHAIN_ROOT/'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
 
 @unittest.skipUnless(shutil.which(CROSS+'gcc') and shutil.which('qemu-arm'),
     'pinned Linaro 5.3.1 compiler (vendor/toolchains/) and qemu-arm required')

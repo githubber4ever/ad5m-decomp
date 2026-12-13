@@ -31,7 +31,7 @@ def find_e2fsprog(name: str) -> str | None:
     """
     for prefix in ("/usr/sbin", "/sbin", "/usr/bin", "/bin"):
         candidate = Path(prefix) / name
-        if candidate.is_file() and candidate.stat().st_mode & stat.S_IXUSR:
+        if candidate.is_file() and candidate.stat().st_mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH):
             return str(candidate)
     return shutil.which(name)
 

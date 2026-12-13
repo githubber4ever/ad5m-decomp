@@ -213,6 +213,11 @@ setup_toolchains() {
 
 setup_python_tools() {
   local venv_dir="$REPO_ROOT/.venv"
+  # In a worktree link primary .venv when missing locally so Makefile
+  # (local .venv or PATH only) finds pytest/rebrew without setup-tools.
+  if [ ! -e "$venv_dir" ] && [ -n "$PRIMARY_ROOT" ] && [ -d "$PRIMARY_ROOT/.venv" ]; then
+    ln -s "$PRIMARY_ROOT/.venv" "$venv_dir" || true
+  fi
   local need_rebrew=0
   local need_pytest=0
 
