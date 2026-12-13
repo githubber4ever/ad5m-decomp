@@ -162,9 +162,13 @@ public:
     class CommListener {
     public:
         virtual ~CommListener();
-        virtual void v1();
-        virtual void v2();
+        virtual void cmdReceived(const std::string &ip, int port,
+                                 const std::string &cmd, std::string &rsp,
+                                 bool &handled);
         virtual void deviceEvent(const DeviceEvent &event);
+        virtual void v4();
+        virtual int onCmdReceived(const std::string &ip, int port,
+                                  const std::string &cmd, std::string &rsp);
     };
 
     uint8_t pad0[0x04];
@@ -347,8 +351,8 @@ bool Zip::uncompress(const std::string &src, const std::string &dst, const std::
 
 class FileHandle {
 public:
-    int m_fd;     // +0x00
-    bool m_valid; // +0x04
+    int m_fd;        // +0x00
+    bool m_autoClose; // +0x04
     ~FileHandle();
 };
 
@@ -356,7 +360,7 @@ public:
 // SYMBOL: _ZN5ffsdk10FileHandleD1Ev
 FileHandle::~FileHandle()
 {
-    if (m_valid) {
+    if (m_autoClose) {
         IOBase::close(m_fd);
     }
 }

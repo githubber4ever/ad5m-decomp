@@ -467,7 +467,7 @@ void GuiderLevelPrint::on_drop_clicked()
     close();
 }
 
-extern QWidget *g_oneLabelDialog;
+extern QWidget *g_oneLableDialog;
 extern GuiderLevelPrint *g_guiderLevelPrint;
 
 struct Ui_GuiderWifi {
@@ -510,9 +510,9 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0023773c
 void GuiderWifi::closeOneLabelDialog()
 {
-    if (g_oneLabelDialog) {
-        g_oneLabelDialog->close();
-        g_oneLabelDialog = 0;
+    if (g_oneLableDialog) {
+        g_oneLableDialog->close();
+        g_oneLableDialog = 0;
     }
 }
 

@@ -16,9 +16,12 @@ extern bool qRegisterResourceData(int version, const unsigned char *tree,
 extern bool qUnregisterResourceData(int version, const unsigned char *tree,
                                     const unsigned char *name, const unsigned char *data);
 
-static const unsigned char qt_resource_data_lang[8192] = { 1 };
-static const unsigned char qt_resource_name_lang[4096] = { 4 };
-static const unsigned char qt_resource_struct_lang[4096] = { 5 };
+extern const unsigned char qt_resource_data_lang[];
+extern const unsigned char qt_resource_name_lang[];
+extern const unsigned char qt_resource_struct_lang[];
+const unsigned char qt_resource_data_lang[8192] = { 1 };
+const unsigned char qt_resource_name_lang[4096] = { 4 };
+const unsigned char qt_resource_struct_lang[4096] = { 5 };
 
 // ADDRESS: FIRMWAREEXE 0x00272360
 // SYMBOL: _Z23qInitResources_languagev

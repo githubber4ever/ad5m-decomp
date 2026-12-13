@@ -423,7 +423,7 @@ public:
     void setLabelText(Icon_Type icon, QString msg);
 };
 
-static QString ICON_PATH;
+QString ICON_PATH;
 
 struct Ui_ShowFileList {
     uint8_t pad_00[0x7c];
