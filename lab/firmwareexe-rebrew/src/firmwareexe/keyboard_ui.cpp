@@ -73,7 +73,10 @@ class QToolButton;
 // Canonical Keyboard layout, cross-checked with ff_batch11_kb_temp.cpp
 // (full member list there; this TU's stub QDialog base is 8B, so
 // bytes 0x08..0x13 stay pad and ui lands at +0x14 as in the real Qt
-// hierarchy):
+// hierarchy). Consolidation boundary: qt_metacast 0x0026a450 stays in
+// moc_metacast.cpp, qt_static_metacall 0x0026a29c is unbound in
+// rebrew-functions.toml, and displayMode/slot_*/ctor/dtor siblings
+// stay in ff_batch11_kb_temp.cpp (real Qt headers).
 //   +0x14 Ui::Keyboard *ui  (ui->lineEdit there)
 //   +0x18 m_mode            (m_displayMode int there; Table_Diaplay_Mode
 //     type + MODE_* stores here -- same 4B slot, same codegen)

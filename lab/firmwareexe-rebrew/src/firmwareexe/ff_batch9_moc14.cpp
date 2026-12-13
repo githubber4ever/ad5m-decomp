@@ -1,9 +1,11 @@
 // TU layout: moc_NetworkEth qt_static_metacall (0x0026aeb8,
 // +.part.1 IPA split 0x0026aea8), -O2. First-party FlashForge
 // FUNCTION (moc-generated), not LIBRARY: Qt 4.8.6 moc output.
-// qt_metacall def below is an unannotated duplicate of
-// ff_batch9_moc_metacall.cpp's 0x0026aeec (binder keys on
-// the ADDRESS/SYMBOL above) -- keep moc units separate.
+// qt_metacall def below duplicates moc_metacast.cpp's 0x0026aeec
+// binding; binder keys on the ADDRESS/SYMBOL above. Consolidation:
+// moc_metacast.cpp carries -ffunction-sections, this TU does not,
+// so merging would flip flags and renumber the .part.1 IPA clone
+// (see _b9_seed below) -- keep moc units separate.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -56,7 +58,7 @@ void NetworkEth::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
     }
     (void)_a;
 }
-// Unannotated duplicate of ff_batch9_moc_metacall.cpp's 0x0026aeec def; binder keys on ADDRESS above.
+// Unannotated duplicate of moc_metacast.cpp's 0x0026aeec def; binder keys on ADDRESS above.
 int NetworkEth::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
