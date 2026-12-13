@@ -72,8 +72,10 @@ public:
     void notifyDeviceRemoved(const DeviceEvent &event);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00272440
-// SYMBOL: _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
+// CommListener::cmd_default (VA 0x00272440) is bound in ffsdk.cpp and
+// intentionally carries no ADDRESS annotation here; the definition is kept
+// because this TU drives the -O0 measurement for that VA (see toml
+// source_hash). Symbol: _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
 int ffsdk::CommServer::CommListener::cmd_default(const std::string &ip, int port,
                                                   const std::string &cmd, std::string &rsp)
 {

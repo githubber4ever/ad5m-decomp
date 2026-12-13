@@ -430,12 +430,8 @@ void Print::on_chamberInc_clicked()
     resetChamberFan();
 }
 
-// Print::on_coolRightFanDec_clicked is bound in rebrew-functions.toml to
-// print_ui.cpp (0x0013b0bc). Anchor intentionally omitted here: rebrew
-// binds by ADDRESS comment only once per VA, and the sibling slot below
-// (on_coolRightFanInc_clicked) carries the neighbouring anchor; the
-// toml `file`/`moved_from` fields record the consolidation from
-// ff_batch9_utils_app.cpp. Symbol: _ZN5Print26on_coolRightFanDec_clickedEv
+// ADDRESS: FIRMWAREEXE 0x0013b0bc
+// SYMBOL: _ZN5Print26on_coolRightFanDec_clickedEv
 void Print::on_coolRightFanDec_clicked()
 {
     m_coolFanFlag = true;
