@@ -269,10 +269,16 @@ void *Config::getUpdateConfig()
 
 class GetConfigFile {
 public:
-    void *m_configFile; // +0x00
+    // Binary singleton is _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
+    // (.bss sec26, 4B OBJECT); ctor @0xf8358 stores Config* at +0 and
+    // configFile() @0xf8374 loads [this+0] (ff_batch9_config_str.cpp).
+    // Return type is not in the mangling (_ZN13GetConfigFile10configFileEv),
+    // so Config* vs void* is codegen-neutral: keep the typed form every
+    // sibling TU uses (settings_ui/ff_batch10_ui_core/ff_batch11_dialogs).
+    Config *m_configFile; // +0x00
 
     ~GetConfigFile();
-    void *configFile();
+    Config *configFile();
 };
 
 // ADDRESS: FIRMWAREEXE 0x000f82fc
@@ -281,7 +287,7 @@ GetConfigFile::~GetConfigFile()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f8374
-void *GetConfigFile::configFile()
+Config *GetConfigFile::configFile()
 {
     return m_configFile;
 }
@@ -469,7 +475,7 @@ public:
     bool b1;
     bool chamberFan; // b2, +0x02
     bool b3;
-    uint8_t light;   // b4, +0x04; FanInfo::light (ff_batch10_net_cloud), uint8_t as in ff_batch7_extra ctor (not cleared)
+    bool b4; // +0x04 FanInfo::light (ff_batch10_net_cloud is uint8_t pad[4]+bool light); bool as in ff_batch7_extra ctor (not cleared)
     bool b5;
     bool b6;
     bool b7;
