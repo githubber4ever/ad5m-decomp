@@ -54,6 +54,7 @@ public:
     void on_remove_clicked();
     void on_ossInfo_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual const QMetaObject *metaObject() const;
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x00267988
@@ -100,7 +101,12 @@ void Home::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void *
 // stringdata, meta_data, &staticMetaObjectExtraData 0x3d4cc0={0,wrapper}}.
 // _ZTV4Home @0x3d4bb8 264B: slot0 metaObject 0x267974, slot1 qt_metacast
 // 0x2679ec, slot2 qt_metacall 0x267a18, slot3 D1 0x622cc, slot4 D0 0x6248c.
-// _ZTI4Home @0x3d4bac 12B base _ZTI7QDialog @0x6a17f0: chain below correct.
+// _ZTI4Home @0x3d4bac 12B = {vtable-for-__class_type_info @0x6a1508,
+// _ZTS4Home @0x3d4ba4 "4Home", base _ZTI7QDialog @0x6a17f0}: chain below
+// correct. _ZTV4Home 264B words[59..65] secondary vptr group:
+// offset -8, _ZTI4Home, _ZThn8_N4HomeD1Ev, _ZThn8_N4HomeD0Ev,
+// _ZThn8_NK7QWidget7devTypeEv, _ZThn8_NK7QWidget11paintEngineEv,
+// _ZThn8_NK7QWidget6metricE... (QWidget secondary vtable).
 __attribute__((section(".text.caller"))) int Home::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);

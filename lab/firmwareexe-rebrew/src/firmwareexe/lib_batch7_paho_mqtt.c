@@ -70,10 +70,11 @@ extern int MQTTPacket_VBIlen(int rem_len);
 extern struct timeval MQTTTime_start_clock(void);
 extern void nextOrClose(void *c, int rc, char *message);
 /* Extern types verified vs firmwareExe .symtab (GLOBAL HIDDEN FUNC sec13
- * except nextOrClose LOCAL): Log_setTraceLevel 0x38f748 28B,
+ * except nextOrClose LOCAL DEFAULT): Log_setTraceLevel 0x38f748 28B,
  * Log_setTraceCallback 0x38f73c 12B (def in lib_batch8_paho_mqtt.c,
  * void(void*)), MQTTPacket_VBIlen 0x38c768 30B, MQTTTime_start_clock
- * 0x386c1c 46B (struct timeval by value), nextOrClose 0x3841ec 1048B. */
+ * 0x386c1c 46B (struct timeval by value), nextOrClose 0x3841ec 1048B.
+ * VAs above are even (function start); .symtab stores Thumb VA+1. */
 
 // ADDRESS: FIRMWAREEXE 0x00382018
 void MQTTAsync_setTraceLevel(int level)
@@ -179,7 +180,8 @@ extern void *mymalloc(const char *file, int line, size_t size);
 extern void myfree(const char *file, int line, void *ptr);
 extern void MQTTProperties_free(void *props);
 /* Above verified vs .symtab (GLOBAL HIDDEN FUNC sec13): StackTrace_entry
- * 0x395de4 272B, mymalloc 0x396278 328B, MQTTProperties_free 0x393cc0 236B.
+ * 0x395de4 272B, StackTrace_exit 0x395ef4 276B, mymalloc 0x396278 328B,
+ * myfree 0x3963c0 304B, MQTTProperties_free 0x393cc0 236B.
  * MQTTAsync_freeMessage disasm: MQTTProperties_free(msg+32),
  * myfree(file,1823,*(msg+12)), myfree(file,1824,msg). */
 
@@ -188,18 +190,24 @@ struct MQTTAsyncVersionInfo {
     char *value;
 };
 
+/* Stock .bss sec26 has two distinct OBJECTs, not one struct mirroring
+ * their span: global_initialized @0x6a7538 (4B GLOBAL HIDDEN OBJECT)
+ * and libinfo.11027 @0x6a753c (72B LOCAL OBJECT, ends 0x6a7584).
+ * getVersionInfo bases its stores on 0x6a7538: entries at +4/+12/+20
+ * (libinfo+0/+8/+16), terminator +28/+32 (libinfo+24/+28), returns
+ * base+4. libinfo's trailing 40B (+32..+72) is never touched here.
+ * errorBuf is a separate OBJECT buf.11032 @0x6a75a0 (30B LOCAL sec26):
+ * strerror reaches it as base+104/+133 only via the 0x6a7538 base
+ * register, i.e. 0x6a75a0 and 0x6a75a0+29. s_asyncGlobals keeps those
+ * two stock offsets in one TU-local struct purely so the emitted
+ * code matches; it is not a stock object (no single 134B symbol). */
 static struct {
-    uint32_t pad0;
+    uint32_t pad0; /* models global_initialized */
     struct MQTTAsyncVersionInfo entries[3];
     struct MQTTAsyncVersionInfo terminator;
     uint8_t pad24[0x68 - 0x24];
-    char errorBuf[30];
+    char errorBuf[30]; /* models buf.11032 at stock base+0x68 */
 } s_asyncGlobals;
-/* Stock .bss @0x6a7538: global_initialized (4B OBJECT sec26) at +0,
- * versionInfo array at +4 (getVersionInfo stores at base+4/+12/+20,
- * terminator +28/+32, returns base+4), errorBuf at +104 (strerror
- * snprintf base+104, trunc byte base+133, sizeof base 0x86=134B).
- * pad0 above models global_initialized; stored offsets are stock. */
 
 extern void Log(int level, int trace, const char *format, ...);
 
