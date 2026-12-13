@@ -74,6 +74,10 @@ def calculate(data, include_headers=False):
         if skipped:
             continue
         contents = bytearray(section.data())
+        if len(contents) != section['sh_size']:
+            raise ValueError(
+                f"section {section_name!r} contents truncated: "
+                f"expected {section['sh_size']} bytes, got {len(contents)}")
         if index == note_index:
             offset = note['n_offset'] - section['sh_offset']
             if offset < 0 or offset + 36 > len(contents):

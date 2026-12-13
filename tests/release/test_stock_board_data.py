@@ -27,9 +27,18 @@ class BoardDataTest(unittest.TestCase):
 
     def test_invalid_environment_is_rejected(self):
         for text in ('a=1\na=2\n', '=missing-name\n', 'missing-value-marker\n',
-                     'a=embedded\0nul\n', 'a=' + 'x' * 131067):
+                     'a=embedded\0nul\n', 'a=' + 'x' * 131067,
+                     'a=one\r\nb=two\n', '', '\n', 'a b=1\n', 'a\tb=1\n',
+                     'a =1\n', 'a=caf\xe9\n', 'a=1\n\nb=2\n'):
             with self.subTest(text=text[:30]), self.assertRaises(ValueError):
                 BOARD.environment(text)
+
+    def test_environment_exactly_at_slot_limit_is_accepted(self):
+        # record+double-NUL == 128*1024-5 exactly; one more byte overflows.
+        data = BOARD.environment('a=' + 'x' * 131063)
+        self.assertEqual(len(data), 1024 * 1024)
+        with self.assertRaises(ValueError):
+            BOARD.environment('a=' + 'x' * 131064)
 
     @unittest.skipUnless(shutil.which('dtc'), 'dtc is required for source configuration builds')
     def test_full_stock_configuration_hashes_and_no_overwrite(self):
