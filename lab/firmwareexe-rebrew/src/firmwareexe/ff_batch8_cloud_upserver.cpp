@@ -14,8 +14,9 @@
 // Layouts cross-checked against ff_batch8_structs.cpp (PrinterInfo/PrinterStatus
 // ctors, StatusDetail) and ff_batch9_struct_dtors2.cpp: sizes 0x30 / 0x70 / 0x90
 // unchanged, so CloudClient member offsets below are unaffected.
-// Member names s0..s11/i6..i25 follow ff_batch8_structs.cpp (no longer
-// names evidenced in any TU; do not guess).
+// Member names follow ff_batch8_structs.cpp / ff_batch9_o0_sdk.cpp
+// (offset-indexed s0..s15/i6..i25; no longer names evidenced in any
+// TU; do not guess).
 struct PrinterInfo {
     std::string s0;  // +0x00
     std::string s1;  // +0x04
@@ -45,13 +46,13 @@ struct StatusDetail {
     int i6;              // +0x18 (canonical ff_batch8_structs.cpp)
     int i7;              // +0x1c
     int i8;              // +0x20
-    std::string s6;      // +0x24
-    std::string s7;      // +0x28
+    std::string s9;      // +0x24
+    std::string s10;     // +0x28
     int i11;             // +0x2c
-    std::string s8;      // +0x30
-    std::string s9;      // +0x34
-    std::string s10;     // +0x38
-    std::string s11;     // +0x3c
+    std::string s12;     // +0x30
+    std::string s13;     // +0x34
+    std::string s14;     // +0x38
+    std::string s15;     // +0x3c
     int i16;             // +0x40
     int i17;             // +0x44
     struct Pair { int a; int b; };

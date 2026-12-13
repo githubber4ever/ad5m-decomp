@@ -125,12 +125,13 @@ int Serial::open()
 // ============================================================
 
 // Canonical QtLog layout, identical in ff_batch9_dtors_extra.cpp (~QtLog)
-// and ff_batch9_utils_app.cpp (openLog/closeLog/getFileSize) — m_s0/m_s1 are
-// ctor dir/name (no evidenced longer names), m_path = dir + "/" + name below.
+// and ff_batch9_utils_app.cpp (openLog/closeLog/getFileSize) — m_dir/m_name
+// are the ctor dir/name params (_ZN5QtLogC2EPKcS1_ii below), m_path =
+// dir + "/" + name below.
 class QtLog {
 public:
-    std::string m_s0;    // +0x00
-    std::string m_s1;    // +0x04
+    std::string m_dir;   // +0x00
+    std::string m_name;  // +0x04
     int m_maxSize;       // +0x08
     int m_maxFiles;      // +0x0c
     int m_fd;            // +0x10
@@ -145,9 +146,9 @@ public:
 // ADDRESS: FIRMWAREEXE 0x000cc98c
 // SYMBOL: _ZN5QtLogC2EPKcS1_ii
 QtLog::QtLog(const char *dir, const char *name, int maxSize, int maxFiles)
-    : m_s0(dir), m_s1(name), m_maxSize(maxSize), m_maxFiles(maxFiles), m_fd(-1)
+    : m_dir(dir), m_name(name), m_maxSize(maxSize), m_maxFiles(maxFiles), m_fd(-1)
 {
-    m_path = m_s0 + "/" + m_s1;
+    m_path = m_dir + "/" + m_name;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000cccd0
