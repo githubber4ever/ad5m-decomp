@@ -237,21 +237,26 @@ class SerialTransport:
         if baud not in _BAUD_MAP:
             raise ValueError(f"Unsupported baud rate: {baud}")
         self.fd = os.open(port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
-        attrs = termios.tcgetattr(self.fd)
-        attrs[0] = 0  # raw iflag, INPCK clear (matches stock IAPCommand)
-        attrs[1] = 0
-        cflag = termios.CS8 | termios.CREAD | termios.CLOCAL
-        if even_parity:
-            cflag |= termios.PARENB
-        attrs[2] = cflag
-        attrs[3] = 0
-        speed = _BAUD_MAP[baud]
-        attrs[4] = speed
-        attrs[5] = speed
-        attrs[6][termios.VMIN] = 0
-        attrs[6][termios.VTIME] = 0
-        termios.tcsetattr(self.fd, termios.TCSANOW, attrs)
-        self.flush_input()
+        try:
+            attrs = termios.tcgetattr(self.fd)
+            attrs[0] = 0  # raw iflag, INPCK clear (matches stock IAPCommand)
+            attrs[1] = 0
+            cflag = termios.CS8 | termios.CREAD | termios.CLOCAL
+            if even_parity:
+                cflag |= termios.PARENB
+            attrs[2] = cflag
+            attrs[3] = 0
+            speed = _BAUD_MAP[baud]
+            attrs[4] = speed
+            attrs[5] = speed
+            attrs[6][termios.VMIN] = 0
+            attrs[6][termios.VTIME] = 0
+            termios.tcsetattr(self.fd, termios.TCSANOW, attrs)
+            self.flush_input()
+        except BaseException:
+            os.close(self.fd)
+            self.fd = -1
+            raise
 
     def write(self, data: bytes) -> int:
         view = memoryview(data)

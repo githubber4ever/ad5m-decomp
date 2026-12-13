@@ -92,9 +92,13 @@ static TEE_Result decrypt_ta(void **cipher_ctx, const uint8_t *key,
 					   src + SUNXI_TA_HDR_SIZE, *ta_len,
 					   dst);
 		if (res == TEE_SUCCESS) {
-			*ta_len -= dst[*ta_len - 1];
-			crypto_cipher_final(*cipher_ctx,
-					    TEE_ALG_AES_ECB_NOPAD);
+			if (*ta_len == 0 || dst[*ta_len - 1] > *ta_len) {
+				res = TEE_ERROR_BAD_PARAMETERS;
+			} else {
+				*ta_len -= dst[*ta_len - 1];
+				crypto_cipher_final(*cipher_ctx,
+						    TEE_ALG_AES_ECB_NOPAD);
+			}
 		}
 	}
 	crypto_cipher_free_ctx(*cipher_ctx, TEE_ALG_AES_ECB_NOPAD);
