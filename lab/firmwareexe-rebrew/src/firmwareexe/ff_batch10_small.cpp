@@ -3,18 +3,25 @@
 #include <string>
 #include <pthread.h>
 
-class BaseA {
+class QObject {
 public:
-    void *a;
-    virtual ~BaseA();
+    virtual ~QObject();
 };
 
-class BaseB {
+namespace ffsdk {
+class CommServer {
 public:
-    virtual ~BaseB();
+    class CommListener {
+    public:
+        virtual ~CommListener();
+    };
 };
+}
 
-class ServerListener : public BaseA, public BaseB {
+// Binary _ZTV14ServerListener @0x3da2f8: primary base QObject,
+// secondary ffsdk::CommServer::CommListener at +8 (TI @0x3da2d8
+// bases: QObject, CommListener@0x802). Dtor thunks are _ZThn8_.
+class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
 public:
     virtual ~ServerListener();
 };

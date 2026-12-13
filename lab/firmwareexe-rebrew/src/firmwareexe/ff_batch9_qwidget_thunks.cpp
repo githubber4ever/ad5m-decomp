@@ -747,18 +747,32 @@ public:
 // SYMBOL: _ZThn8_N24CloudDecompressingDialogD0Ev
 CloudDecompressingDialog::~CloudDecompressingDialog() {}
 
-class CommListenerBase {
+namespace ffsdk {
+class CommServer {
 public:
-    virtual ~CommListenerBase();
-    virtual void dataReceived(const char *data, int len, bool &ok);
-    virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
+    struct DeviceEvent {
+    };
+    // Binary _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8,
+    // _ZTIN5ffsdk10CommServer12CommListenerE @0x60ab18 (8B):
+    // slots D1(0), D0(0), cmdReceived, dataReceived(pure), deviceEvent,
+    // cmd_default. ServerListener secondary vtable (@-8) mirrors this
+    // order with _ZThn8_ thunks for cmdReceived/dataReceived.
+    class CommListener {
+    public:
+        virtual ~CommListener();
+        virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
+        virtual void dataReceived(const char *data, int len, bool &ok);
+        virtual void deviceEvent(const DeviceEvent &e);
+        virtual void cmd_default(const std::string &cmd, int id, const std::string &arg, std::string &resp);
+    };
 };
+}
 
-class ServerListener : public QObject, public CommListenerBase {
+class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
 public:
     virtual ~ServerListener();
-    virtual void dataReceived(const char *data, int len, bool &ok);
     virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
+    virtual void dataReceived(const char *data, int len, bool &ok);
 };
 
 // ADDRESS: FIRMWAREEXE 0x000fff28

@@ -78,12 +78,64 @@ GetConfigFile *getConfigFile();
 
 class MainWindow {
 public:
+    // Binary singleton _ZN10MainWindow14instMainWindowE @0x6a1878
+    // (.bss sec26, 4B OBJECT): doReName loads it (movw 0x1878/movt 0x6a).
+    // No g_mainWindow symbol exists in firmwareExe .symtab.
+    static MainWindow *instMainWindow;
     void setPrinterName();
 };
 
-extern MainWindow *g_mainWindow;
-
-static const char qt_meta_stringdata_OrcaServer[] = "OrcaServer\0";
+/* Binary _ZL29qt_meta_stringdata_OrcaServer @0x3e5420, 1255B
+ * (.rodata sec14): classname + 29 method signatures/tags in
+ * qt_meta_data_OrcaServer order (19 signals, indices 0-18). */
+static const char qt_meta_stringdata_OrcaServer[] =
+    "OrcaServer\0"
+    "action\0"
+    "sig_printStateClear(std::string)\0"
+    "sig_printAction(std::string)\0"
+    "sig_regSuccess()\0"
+    "video\0"
+    "emitStateControl(std::string)\0"
+    "name,avatar\0"
+    "emitChangeUserInfo(std::string,std::string)\0"
+    "emitCameraControl(std::string)\0"
+    "status\0"
+    "emitLightControl(std::string)\0"
+    "rename\0"
+    "emitReName(std::string)\0"
+    "level,vibration\0"
+    "emitCalibration(std::string,std::string)\0"
+    "off,timeout\0"
+    "emitPowerOff(std::string,int)\0"
+    "internal,external\0"
+    "emitCircleFanControl(std::string,std::string)\0"
+    "bed,right,left,chamber\0"
+    "emitTemperatureControl(int,int,int,int)\0"
+    "id,action\0"
+    "emitPrintAction(std::string,std::string)\0"
+    "zoffset,speed,chamber,coolling\0"
+    "emitPrintSetControl(float,int,int,int)\0"
+    "sig_notifyWanBind()\0"
+    "sig_cloudDownloadProgressClose()\0"
+    ",,\0"
+    "sig_cloudDownloadProgressShow(QString,QString,bool)\0"
+    ",\0"
+    "sig_cloudDownloadErrorDialogShow(Icon_Type,QString)\0"
+    "path,isLocal,isPrintNow,isLevel\0"
+    "sig_cloudstartprint(QString,bool,bool,bool)\0"
+    "state\0"
+    "doStateControl(std::string)\0"
+    "doLightControl(std::string)\0"
+    "doReName(std::string)\0"
+    "doCalibration(std::string,std::string)\0"
+    "doPowerOff(std::string,int)\0"
+    "doCircleFanControl(std::string,std::string)\0"
+    "doTemperatureControl(int,int,int,int)\0"
+    "doPrintAction(std::string,std::string)\0"
+    "doPrintSetControl(float,int,int,int)\0"
+    "doCameraControl(std::string)\0"
+    "doChangeUserInfo(std::string,std::string)\0"
+;
 
 class OrcaServer : public QObject {
 public:
@@ -129,7 +181,7 @@ public:
 void OrcaServer::doReName(std::string name)
 {
     getConfigFile()->configFile()->setPrinterName(name);
-    g_mainWindow->setPrinterName();
+    MainWindow::instMainWindow->setPrinterName();
 }
 
 // ADDRESS: FIRMWAREEXE 0x001e8228

@@ -19,10 +19,11 @@ public:
 
 class DelayDialog : public QDialog {
 public:
-    // moc slot order per binary qt_static_metacall (0x26d334):
-    // _id 0 -> on_confirm_clicked, 1 -> on_close_clicked, 2 -> slot_delay.
-    void on_confirm_clicked();
+    // moc slot order per qt_meta_data_DelayDialog (0x3e064c, 3 methods)
+    // and qt_static_metacall disasm (0x26d334):
+    // _id 0 -> on_close_clicked, 1 -> on_confirm_clicked, 2 -> slot_delay.
     void on_close_clicked();
+    void on_confirm_clicked();
     void slot_delay();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -36,8 +37,8 @@ void DelayDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
     if (_c == QMetaObject::InvokeMetaMethod) {
         DelayDialog *_t = static_cast<DelayDialog *>(_o);
         switch (_id) {
-        case 0: _t->on_confirm_clicked(); break;
-        case 1: _t->on_close_clicked(); break;
+        case 0: _t->on_close_clicked(); break;
+        case 1: _t->on_confirm_clicked(); break;
         case 2: _t->slot_delay(); break;
         default: ;
         }
