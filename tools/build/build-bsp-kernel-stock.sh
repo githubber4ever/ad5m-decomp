@@ -10,9 +10,11 @@ kernel_archive=$(realpath "$1")
 wifi_archive=$(realpath "$2")
 reference=$(realpath "$3")
 wifi_reference=$(realpath "$4")
-out=$(realpath -m "${5:-${OUT:-$repo/build/bsp-kernel-rebuild-stock}}")
+out_raw="${5:-${OUT:-$repo/build/bsp-kernel-rebuild-stock}}"
 die() { echo "build-bsp-kernel-stock: $*" >&2; exit 1; }
-[[ ! -e "$out" ]] || die "Output directory must be new: $out"
+[[ ! -e "$out_raw" && ! -L "$out_raw" ]] || die "Output directory must be new: $out_raw"
+out=$(realpath -m "$out_raw")
+[[ ! -e "$out" && ! -L "$out" ]] || die "Output directory must be new: $out"
 build_id_mode="${KERNEL_BUILD_ID_MODE:-link}"
 kernel_build_id="${KERNEL_BUILD_ID:-07002ca89d308edcf17b1bdca56d38bc46972263}"
 case "$build_id_mode" in
