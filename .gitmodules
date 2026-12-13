@@ -30,3 +30,7 @@
 	path = third_party/n32g45x-sdk
 	url = https://github.com/NSING-Community/N32G45x-SDK.git
 	shallow = true
+[submodule "third_party/qt"]
+	path = third_party/qt
+	url = https://github.com/qt/qt.git
+	shallow = true

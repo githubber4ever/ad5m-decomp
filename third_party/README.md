@@ -21,9 +21,9 @@ git submodule update --init --depth 1
 | `third_party/rtmpdump` | [`mirror/rtmpdump`](https://github.com/mirror/rtmpdump) | `6f6bb135` (`2.4` era `librtmp`) | LGPL-2.1 | [`lab/firmwareexe-rebrew/`](../lab/firmwareexe-rebrew/README.md) (`rebrew match-lib`) |
 | `third_party/klipper` | [`Klipper3d/klipper`](https://github.com/Klipper3d/klipper) | **`v0.11.0`** (`e02b7256`) | GPL-3.0 | [`lab/mcu-rebrew/`](../lab/mcu-rebrew/README.md) (MCU core reference) |
 | `third_party/n32g45x-sdk` | [`NSING-Community/N32G45x-SDK`](https://github.com/NSING-Community/N32G45x-SDK) | `6e6de862` | BSD-3-Clause | [`lab/mcu-rebrew/`](../lab/mcu-rebrew/README.md) (N32G45x StdPeriph reference) |
+| `third_party/qt` | [`qt/qt`](https://github.com/qt/qt) | **`v4.8.6`** (`343df131`) | LGPL-2.1 | [`lab/firmwareexe-rebrew/`](../lab/firmwareexe-rebrew/README.md) (Qt 4.8.6 headers & inline/template matching) |
 
-## Tarball-Fetched Dependencies (Not Submodules)
+## Binary Toolchains (Not Submodules)
 
-Very large upstream archives and binary cross-toolchains are intentionally kept out of `.gitmodules` (fetched on demand into untracked `build/`):
-- **Qt `4.8.6` headers** (`qt-everywhere-opensource-src-4.8.6.tar.gz`, ~240 MB) — see [`lab/firmwareexe-rebrew/README.md`](../lab/firmwareexe-rebrew/README.md) for staging into `build/upstream-libs/qt-4.8.6/`.
+Binary cross-toolchains are intentionally kept out of `.gitmodules` (fetched on demand into untracked `build/toolchains/`):
 - **Cross-toolchains** (Linaro GCC `4.9.4`, `5.3.1`, `7.2.1`, `gcc-arm-none-eabi 10.3-2021.10`, Xtensa XCC `14.04`) — see [`docs/REBUILDING-FROM-SOURCE.md`](../docs/REBUILDING-FROM-SOURCE.md).

@@ -60,7 +60,7 @@ Extracted from `readelf -d firmwareExe` (`RPATH=/opt/Guider3Plus/qt4.8.6/lib`, `
 ### A. Open-Source `/opt/` Product Libraries (Linaro GCC 4.9.4, `arm-linux-gnueabi`)
 | SONAME(s) | Package & Exact Version | Stock Runtime Path | License | Upstream Source |
 |---|---|---|---|---|
-| `libQtCore.so.4`, `libQtGui.so.4`, `libQtNetwork.so.4` | **Qt Embedded (QWS) `4.8.6`** | `/opt/qt-4.8.6/lib/` | LGPL-2.1 | `download.qt.io/archive/qt/4.8/4.8.6/` |
+| `libQtCore.so.4`, `libQtGui.so.4`, `libQtNetwork.so.4` | **Qt Embedded (QWS) `4.8.6`** | `/opt/qt-4.8.6/lib/` | LGPL-2.1 | [`github.com/qt/qt` (`v4.8.6`)](https://github.com/qt/qt/tree/v4.8.6) (pinned submodule [`../../third_party/qt`](../../third_party/README.md)) |
 | `libts.so.0` | **tslib `1.12`** | `/opt/tslib-1.12/lib/` | LGPL-2.1 | `github.com/libts/tslib` |
 | `libssl.so.1.0.0`, `libcrypto.so.1.0.0` | **OpenSSL `1.0.2d`** | `/opt/openssl-1.0.2d/lib/` | OpenSSL | `openssl.org` (`OpenSSL_1_0_2d`) |
 | `libcurl.so.4` | **cURL `7.55.1`** (linked to OpenSSL 1.0.2d) | `/opt/cloud/curl-7.55.1-https/lib/` | curl (MIT-like) | `curl.se` (`curl-7_55_1`) |
