@@ -28,7 +28,8 @@ public:
     static std::string combine(const std::string &dir, const std::string &name);
 };
 
-// 0x0027b3a4
+// ADDRESS: FIRMWAREEXE 0x0027b3a4
+// SYMBOL: _ZN5ffsdk5Utils7combineERKSsS2_
 std::string Utils::combine(const std::string &dir, const std::string &name)
 {
     std::string prefix = dir;
@@ -73,7 +74,8 @@ public:
     static void close(int fd);
 };
 
-// 0x00278f58
+// ADDRESS: FIRMWAREEXE 0x00278f58
+// SYMBOL: _ZN5ffsdk13NetworkServerC1ERKSsjbi
 NetworkServer::NetworkServer(const std::string &ip, unsigned int port, bool flag, int timeout)
     : CommServer(), m_flag(flag), m_timeout(timeout), m_ip(ip), m_port(port),
       m_backlog(10), m_fd(-1), m_thread(0), m_conns()
@@ -92,7 +94,8 @@ NetworkServer::NetworkServer(const std::string &ip, unsigned int port, bool flag
     }
 }
 
-// 0x002790c4
+// ADDRESS: FIRMWAREEXE 0x002790c4
+// SYMBOL: _ZN5ffsdk13NetworkServer5startEv
 int NetworkServer::start()
 {
     if (Utils::isThreadExists(m_thread)) {
@@ -110,7 +113,8 @@ int NetworkServer::start()
     return 0;
 }
 
-// 0x0027917c
+// ADDRESS: FIRMWAREEXE 0x0027917c
+// SYMBOL: _ZN5ffsdk13NetworkServer4stopEv
 int NetworkServer::stop()
 {
     for (size_t i = 0; i < m_conns.size(); ++i) {
@@ -133,7 +137,8 @@ public:
     int fileTime(const std::string &filename, tm_zip_s &tmzip);
 };
 
-// 0x0027d5cc
+// ADDRESS: FIRMWAREEXE 0x0027d5cc
+// SYMBOL: _ZN5ffsdk7ZipImpl8fileTimeERKSsR8tm_zip_s
 int ZipImpl::fileTime(const std::string &filename, tm_zip_s &tmzip)
 {
     int ret = 0;
@@ -180,7 +185,8 @@ public:
                          const std::string &filter, const std::vector<std::string> &exts);
 };
 
-// 0x002752c8
+// ADDRESS: FIRMWAREEXE 0x002752c8
+// SYMBOL: _ZN5ffsdk20asyncEntryListThreadEPv
 void *asyncEntryListThread(void *arg)
 {
     std::vector<FileInfo> list;
@@ -217,7 +223,8 @@ public:
     int get(const std::string &url, std::string &resp);
 };
 
-// 0x002cab78
+// ADDRESS: FIRMWAREEXE 0x002cab78
+// SYMBOL: _ZN14NetworkManager3getERKSsRSs
 int NetworkManager::get(const std::string &url, std::string &resp)
 {
     int ret = 0;
@@ -271,7 +278,8 @@ public:
     int generateSnapshot();
 };
 
-// 0x002c8464
+// ADDRESS: FIRMWAREEXE 0x002c8464
+// SYMBOL: _ZN11CloudClient16generateSnapshotEv
 int CloudClient::generateSnapshot()
 {
     std::string path;

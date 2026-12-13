@@ -303,7 +303,8 @@ bool OrcaMulticast::getBindStatus()
 }
 
 typedef OrcaMulticast::ConnectStatus OrcaConnectStatus;
-// 0x0020fed4
+// ADDRESS: FIRMWAREEXE 0x0020fed4
+// SYMBOL: _ZNK13OrcaMulticast6statusEv
 OrcaConnectStatus OrcaMulticast::status() const
 {
     ffsdk::MutexLocker locker(&m_mutex);
