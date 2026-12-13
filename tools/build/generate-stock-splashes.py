@@ -218,9 +218,25 @@ def render_splash(spec: SplashSpec) -> bytes:
 def generate_all(
     out_dir: Path, only: Sequence[str] | None = None
 ) -> dict[str, tuple[Path, str, int]]:
-    """Generate splash files into `out_dir` and return {filename: (path, sha256, size)}."""
+    """Generate splash files into `out_dir` and return {filename: (path, sha256, size)}.
+
+    ``only=None`` generates all assets. An explicit empty ``only`` or any
+    unknown filename is an error, so callers never silently get the wrong set.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
-    selected = set(only) if only else None
+    if only is None:
+        selected = None
+    else:
+        selected = set(only)
+        known = {spec.filename for spec in SPLASH_SPECS}
+        unknown = sorted(selected - known)
+        if unknown:
+            raise ValueError(
+                f"Unknown splash filename(s): {', '.join(unknown)}; "
+                f"known: {', '.join(sorted(known))}"
+            )
+        if not selected:
+            raise ValueError("only must name at least one splash, or be None for all")
     results: dict[str, tuple[Path, str, int]] = {}
     for spec in SPLASH_SPECS:
         if selected is not None and spec.filename not in selected:

@@ -28,11 +28,18 @@ PINNED_SHA256 = {
 DEFAULT_EXPECTED_SHA256 = PINNED_SHA256["Adventurer5MPro-5.2.0"]
 
 
+_SOFTWARE_MEMBER_RE = re.compile(
+    r"software-[0-9A-Za-z._-]+\.tar(?:\.(?:xz|gz|bz2))?|software-[0-9A-Za-z._-]+\.(?:tgz|tar\.gz)",
+    re.IGNORECASE,
+)
+_INNER_ARCHIVE_SUFFIXES = (".tgz", ".tar", ".tar.gz", ".tar.xz", ".tar.bz2")
+
+
 def _extract_from_ota_tar(tar_obj: tarfile.TarFile) -> bytes:
     sw_member = None
     for member in tar_obj.getmembers():
         base = os.path.basename(member.name)
-        if re.fullmatch(r"software-[0-9.]+\.tar(?:\.xz|\.gz)?", base):
+        if _SOFTWARE_MEMBER_RE.fullmatch(base):
             sw_member = member
             break
     if sw_member is None:
@@ -57,12 +64,26 @@ def _extract_from_ota_tar(tar_obj: tarfile.TarFile) -> bytes:
 def extract_firmwareexe(archive_path: Path) -> bytes:
     if zipfile.is_zipfile(archive_path):
         with zipfile.ZipFile(archive_path, "r") as zf:
-            tgz_names = [n for n in zf.namelist() if n.endswith((".tgz", ".tar", ".tar.gz"))]
+            tgz_names = [
+                n for n in zf.namelist() if n.lower().endswith(_INNER_ARCHIVE_SUFFIXES)
+            ]
             if not tgz_names:
                 raise FileNotFoundError(f"No inner .tgz/.tar found inside {archive_path}")
-            inner_bytes = zf.read(tgz_names[0])
-            with tarfile.open(fileobj=io.BytesIO(inner_bytes), mode="r:*") as tf:
-                return _extract_from_ota_tar(tf)
+            # Try each candidate in namelist order; skip non-tar entries
+            # instead of crashing on the first or returning a wrong payload.
+            errors: list[str] = []
+            for name in tgz_names:
+                try:
+                    inner_bytes = zf.read(name)
+                    with tarfile.open(fileobj=io.BytesIO(inner_bytes), mode="r:*") as tf:
+                        return _extract_from_ota_tar(tf)
+                except Exception as exc:  # noqa: BLE001 - record and try next
+                    errors.append(f"{name}: {exc}")
+                    continue
+            raise FileNotFoundError(
+                f"firmwareExe not found in any inner archive of {archive_path}: "
+                + "; ".join(errors)
+            )
 
     with tarfile.open(archive_path, mode="r:*") as tf:
         return _extract_from_ota_tar(tf)
@@ -109,8 +130,8 @@ def main(argv: list[str] | None = None) -> int:
     expected = args.expected_sha256
     if expected is None and not args.allow_any_sha256:
         stem = args.ota_archive.name
-        for suffix in (".tar.gz", ".tgz", ".tar.xz", ".tar"):
-            if stem.endswith(suffix):
+        for suffix in (".tar.gz", ".tar.xz", ".tar.bz2", ".tgz", ".tar", ".zip"):
+            if stem.lower().endswith(suffix):
                 stem = stem[: -len(suffix)]
                 break
         else:

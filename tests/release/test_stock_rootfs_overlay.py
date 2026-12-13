@@ -172,7 +172,9 @@ class TestRootfsOverlay(unittest.TestCase):
         for path in OVERLAY_DIR.rglob("*"):
             if not path.is_file():
                 continue
-            content = path.read_text(encoding="utf-8")
+            # Overlay may contain binary payloads; scan bytes so a non-UTF-8
+            # file cannot crash the test (tokens are ASCII, bytes-safe).
+            content = path.read_bytes().decode("utf-8", errors="ignore")
             for token in forbidden_patterns:
                 self.assertNotIn(
                     token,
