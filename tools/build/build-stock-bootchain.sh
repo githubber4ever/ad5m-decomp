@@ -72,40 +72,72 @@ while (( $# > 0 )); do
             BOOT0_SRC="$2"
             shift 2
             ;;
+        --boot0-src=*)
+            BOOT0_SRC="${1#*=}"
+            shift
+            ;;
         --uboot-src)
             (( $# >= 2 )) || { usage; exit 2; }
             UBOOT_SRC="$2"
             shift 2
+            ;;
+        --uboot-src=*)
+            UBOOT_SRC="${1#*=}"
+            shift
             ;;
         --optee-src)
             (( $# >= 2 )) || { usage; exit 2; }
             OPTEE_SRC="$2"
             shift 2
             ;;
+        --optee-src=*)
+            OPTEE_SRC="${1#*=}"
+            shift
+            ;;
         --boot-resource-dir)
             (( $# >= 2 )) || { usage; exit 2; }
             BOOT_RESOURCE_DIR="$2"
             shift 2
+            ;;
+        --boot-resource-dir=*)
+            BOOT_RESOURCE_DIR="${1#*=}"
+            shift
             ;;
         --gcc72-prefix)
             (( $# >= 2 )) || { usage; exit 2; }
             GCC72_PREFIX="$2"
             shift 2
             ;;
+        --gcc72-prefix=*)
+            GCC72_PREFIX="${1#*=}"
+            shift
+            ;;
         --gcc46-prefix)
             (( $# >= 2 )) || { usage; exit 2; }
             GCC46_PREFIX="$2"
             shift 2
+            ;;
+        --gcc46-prefix=*)
+            GCC46_PREFIX="${1#*=}"
+            shift
             ;;
         --gcc53-prefix)
             (( $# >= 2 )) || { usage; exit 2; }
             GCC53_PREFIX="$2"
             shift 2
             ;;
+        --gcc53-prefix=*)
+            GCC53_PREFIX="${1#*=}"
+            shift
+            ;;
         --boot0-commit-label)
             (( $# >= 2 )) || { usage; exit 2; }
             BOOT0_COMMIT_LABEL="$2"
             shift 2
+            ;;
+        --boot0-commit-label=*)
+            BOOT0_COMMIT_LABEL="${1#*=}"
+            shift
             ;;
         --stock-layout)
             STOCK_LAYOUT=1
