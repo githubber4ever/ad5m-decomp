@@ -59,11 +59,8 @@ struct AsyncCopyParam {
 // ADDRESS: FIRMWAREEXE 0x00275590
 // SYMBOL: _ZN5ffsdk14AsyncCopyParamC1ERKS0_
 ffsdk::AsyncCopyParam::AsyncCopyParam(const ffsdk::AsyncCopyParam &other)
+    : src(other.src), dst(other.dst), progressCb(other.progressCb), finishCb(other.finishCb)
 {
-    src = other.src;
-    dst = other.dst;
-    progressCb = other.progressCb;
-    finishCb = other.finishCb;
 }
 
 struct AsyncEntryListParam {
@@ -81,14 +78,8 @@ struct AsyncEntryListParam {
 // ADDRESS: FIRMWAREEXE 0x00275644
 // SYMBOL: _ZN5ffsdk19AsyncEntryListParamC1ERKS0_
 ffsdk::AsyncEntryListParam::AsyncEntryListParam(const ffsdk::AsyncEntryListParam &other)
+    : b0(other.b0), b1(other.b1), b2(other.b2), dir(other.dir), filter(other.filter), exts(other.exts), cb(other.cb)
 {
-    b0 = other.b0;
-    b1 = other.b1;
-    b2 = other.b2;
-    dir = other.dir;
-    filter = other.filter;
-    exts = other.exts;
-    cb = other.cb;
 }
 
 class FileManager {
@@ -171,7 +162,7 @@ std::string ffsdk::Utils::trim(const std::string &str)
     while (end > 0 && isspace(str[end - 1])) {
         end--;
     }
-    return str.substr(start, end - start);
+    return str.substr(start, end);
 }
 
 } // namespace ffsdk
