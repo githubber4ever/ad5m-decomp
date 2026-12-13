@@ -128,13 +128,17 @@ public:
 };
 
 struct MoreInfoUi {
+    // Canonical per ff_batch11_moreinfo.cpp Ui::MoreInfo (setupUi
+    // objectName evidence; slots +0x40/+0x44/+0x180/+0x1b0 here).
+    // Remaining +0x48..+0x17f / +0x184..+0x1af slots unattested in
+    // this TU, kept as pads.
     uint8_t pad0[0x40];
-    QPushButton *btnEnv;     // +0x40
-    QPushButton *btnEnvLock; // +0x44
+    QPushButton *switchEnv; // +0x40 "switchEnv" (was btnEnv; updateEnvButtonText setText/setStyleSheet)
+    QPushButton *envLock;   // +0x44 "envLock" (was btnEnvLock; updateEnvLockButtonText)
     uint8_t pad48[0x138];
-    QLineEdit *z_val;        // +0x180 (ff_batch11_moreinfo.cpp Ui::MoreInfo::z_val)
+    QLineEdit *z_val;        // +0x180 "zValue" (ff_batch11_moreinfo.cpp Ui::MoreInfo::z_val)
     uint8_t pad184[0x2c];
-    QWidget *btnPidSave;     // +0x1b0
+    QPushButton *pidSave;    // +0x1b0 "pidSave" QPushButton (was QWidget* btnPidSave; on_pidSave_clicked setVisible)
 };
 
 class GetConfigFile {
@@ -183,11 +187,11 @@ void MoreInfo::updateEnvButtonText()
 {
     // .rodata @0x3a50f0/@0x3a513c text, @0x3a50fc/@0x3a4a54 styles (0x8ca3c).
     if (getConfigFile()->configFile()->getUpdateTestEnv()) {
-        ui->btnEnv->setText("ENV: TEST");
-        ui->btnEnv->setStyleSheet("color:#ED516D;border:1px solid;border-color:#ED516D;font:12px;");
+        ui->switchEnv->setText("ENV: TEST");
+        ui->switchEnv->setStyleSheet("color:#ED516D;border:1px solid;border-color:#ED516D;font:12px;");
     } else {
-        ui->btnEnv->setText("ENV: RELEASE");
-        ui->btnEnv->setStyleSheet("color:#FFFFFF;border:1px solid;border-color:#FFFFFF;font:12px;");
+        ui->switchEnv->setText("ENV: RELEASE");
+        ui->switchEnv->setStyleSheet("color:#FFFFFF;border:1px solid;border-color:#FFFFFF;font:12px;");
     }
 }
 
@@ -197,11 +201,11 @@ void MoreInfo::updateEnvLockButtonText()
 {
     // .rodata @0x3a514c/@0x3a5158 text, @0x3a50fc/@0x3a4a54 styles (0x8cb00).
     if (getConfigFile()->configFile()->getManualEnvLock()) {
-        ui->btnEnvLock->setText("LOCK: ON");
-        ui->btnEnvLock->setStyleSheet("color:#ED516D;border:1px solid;border-color:#ED516D;font:12px;");
+        ui->envLock->setText("LOCK: ON");
+        ui->envLock->setStyleSheet("color:#ED516D;border:1px solid;border-color:#ED516D;font:12px;");
     } else {
-        ui->btnEnvLock->setText("LOCK: OFF");
-        ui->btnEnvLock->setStyleSheet("color:#FFFFFF;border:1px solid;border-color:#FFFFFF;font:12px;");
+        ui->envLock->setText("LOCK: OFF");
+        ui->envLock->setStyleSheet("color:#FFFFFF;border:1px solid;border-color:#FFFFFF;font:12px;");
     }
 }
 
@@ -236,7 +240,7 @@ void MoreInfo::on_pidSave_clicked()
     }
     m_serial->sendGcodeCmd("", true, API_1, false, false);
     m_serial->setSaveConfig(false);
-    ui->btnPidSave->setVisible(false);
+    ui->pidSave->setVisible(false);
     sync();
 }
 
@@ -293,6 +297,9 @@ public:
 // Field names/types canonical per mqtt_update_mgr.cpp UpdateManager:
 // +0x6c is update_firmware_process m_process (set/getCurrentFirmware-
 // UpdateProcess lock m_processMutex at +0x70 @0x152d68/0x152d84),
+// +0x88..+0xd7 are m_progressMutex/+0xa0 m_checkMutex/+0xb8
+// m_infoMutex (pthread_mutex_t 0x18 each), +0xd0 m_checkTid,
+// +0xd4 m_checkStatus, +0xd5 m_stopFlag, +0xd8 m_progress (int),
 // +0xdc is ffupserver::UpdateServer m_updateServer. +0x30 CheckParam
 // slot has no named accessor in canonical TU (m_pkgUpdateInfo +0x14
 // there is a different member); kept.
@@ -303,7 +310,14 @@ public:
     ffupserver::CheckParam m_checkParam; // +0x30
     update_firmware_process m_process;   // +0x6c (mqtt_update_mgr.cpp m_process)
     pthread_mutex_t m_processMutex;      // +0x70 (24B -> +0x88; mqtt_update_mgr.cpp)
-    uint8_t pad88[0x54];
+    pthread_mutex_t m_progressMutex;     // +0x88 (24B -> +0xa0; mqtt_update_mgr.cpp)
+    pthread_mutex_t m_checkMutex;        // +0xa0 (24B -> +0xb8; mqtt_update_mgr.cpp)
+    pthread_mutex_t m_infoMutex;         // +0xb8 (24B -> +0xd0; mqtt_update_mgr.cpp)
+    pthread_t m_checkTid;                // +0xd0 (mqtt_update_mgr.cpp)
+    bool m_checkStatus;                  // +0xd4 (mqtt_update_mgr.cpp)
+    bool m_stopFlag;                     // +0xd5 (mqtt_update_mgr.cpp)
+    uint8_t pad_d6[0x02];                // +0xd6..+0xd7 (mqtt_update_mgr.cpp)
+    int m_progress;                      // +0xd8 (mqtt_update_mgr.cpp)
     ffupserver::UpdateServer m_updateServer; // +0xdc (mqtt_update_mgr.cpp m_updateServer)
 
     void onCheckUpdateCallback(const ffupserver::PackageUpdateInfo &info);

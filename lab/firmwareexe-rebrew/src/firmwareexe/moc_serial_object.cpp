@@ -8,7 +8,7 @@
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
 #else
-class QObject {};
+class QObject;
 // Stock QMetaObject is 16B (4 words), .rodata: _ZN12SerialObject16staticMetaObjectE
 // @0x3d7bc0 = { superdata _ZN7QObject16staticMetaObjectE @0x6a14b8,
 // stringdata _ZL31qt_meta_stringdata_SerialObject @0x3d7bd0 (840B),
@@ -17,11 +17,25 @@ class QObject {};
 // qt_meta_data header: 34 methods, 29 signals (indices 0..28 below in
 // declaration order match the activate() indices), slots 29..33 elsewhere.
 struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
     const void *superdata;
     const void *stringdata;
     const void *data;
     const void *extraData;
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+// Canonical moc stub per moc_meta_object.cpp/moc_metacast.cpp:
+// stock slot order metaObject/qt_metacast/qt_metacall/D1/D0 with
+// d_ptr at +0x04 (QObject 8B on ARM32). Signal bodies below only
+// pass `this` to QMetaObject::activate, so no member offset in
+// this TU changes; the empty stub previously made SerialObject 1B.
+class QObject {
+public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
+    void *d_ptr; // +0x04
 };
 class QString {
 public:

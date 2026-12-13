@@ -274,10 +274,11 @@ inline FanRunInfo *Singleton<FanRunInfo>::instance()
 } // namespace ffsdk
 
 struct AppRegInfo {
+    // Canonical per ff_batch9_struct_dtors.cpp AppRegInfo (ff_batch8_app_helpers.cpp spelling s00..s40/u48/s50..s7c; offsets unchanged, implicit +0x44 pad before u48 alignment).
     std::string s00, s04, s08, s0c, s10, s14, s18, s1c, s20, s24;
     int i28, i2c;
     std::string s30, s34, s38, s3c, s40;
-    uint64_t u48;
+    uint64_t u48; // +0x48
     std::string s50, s54, s58, s5c, s60, s64, s68, s6c, s70, s74, s78, s7c;
 
     AppRegInfo(const AppRegInfo &other);
@@ -417,13 +418,13 @@ public:
     // qt_meta_data @0x003e7848: signals 0..6 sigNimConnected..sigUpdateMsg.
     static const QMetaObject staticMetaObject;
     uint8_t pad_reg[0x14]; // +0x08..+0x1b (canonical pad_reg)
-    std::string m_s1c; // +0x1c
-    std::string m_s20; // +0x20
+    std::string m_regInfo_d; // +0x1c m_regInfo.d (nim_manager.cpp canonical; sendP2PDataMsg target, was m_s1c)
+    std::string m_regInfo_e; // +0x20 m_regInfo.e (nim_manager.cpp canonical; sendP2PDataMsg target, was m_s20)
     uint8_t pad24[0x04];  // +0x24..+0x27
     bool m_connectStatus; // +0x28
     bool m_kickout;       // +0x29
     uint8_t pad2a[0x06];  // +0x2a..+0x2f
-    bool m_b30;        // +0x30
+    bool m_b30;        // +0x30 (sendP2PDataMsg toggle; nim_manager.cpp m_b30)
 
     void nimP2PSendMessage(std::string msg, std::string target);
     void sendP2PDataMsg(std::string msg);
@@ -829,9 +830,9 @@ int VideoNetwork::post(const std::string &url, const std::vector<std::string> &h
 void NimManager::sendP2PDataMsg(std::string msg)
 {
     m_b30 = false;
-    nimP2PSendMessage(msg, m_s1c);
+    nimP2PSendMessage(msg, m_regInfo_d);
     m_b30 = true;
-    nimP2PSendMessage(msg, m_s20);
+    nimP2PSendMessage(msg, m_regInfo_e);
 }
 
 // --- MqttManager (moc) ---

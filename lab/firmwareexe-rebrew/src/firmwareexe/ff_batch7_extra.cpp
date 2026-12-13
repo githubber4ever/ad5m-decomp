@@ -85,6 +85,7 @@ public:
 };
 // Btn/label slots inherit QWidget::setVisible; only pointer type named.
 class QPushButton : public QWidget {};
+class QToolButton : public QWidget {}; // Qt 4.8.6 QToolButton (ff_batch11_mainwindow.cpp Ui_MainWindow btnNext08)
 class QLabel : public QWidget {};
 // Stock MachineInfo/MoreInfo base (ff_batch11_moreinfo.cpp:
 // _ZTI11MachineInfo/_ZTI8MoreInfo -> _ZTI7QDialog). Empty stub here:
@@ -264,10 +265,19 @@ public:
     PolarClient();
 };
 struct Ui_MainWindow {
-    uint8_t pad00[0x04]; // +0x00 (pad0a in ff_batch11_mainwindow.cpp; unclaimed)
+    // Canonical per ff_batch11_mainwindow.cpp Ui_MainWindow (setupUi
+    // @0x5e304 setObjectName/ctor evidence; slots +0x00..+0x44 here
+    // are pointer-sized, offsets unchanged).
+    QWidget *centralWidget;   // +0x00 "centralWidget" (ff_batch11_mainwindow.cpp)
     QWidget *guiderWidget; // +0x04 (ff_batch11_mainwindow.cpp Ui_MainWindow::guiderWidget, setObjectName "guiderWidget" in setupUi)
-    QPushButton *btnNext08; // +0x08 (ff_batch11_mainwindow.cpp: btnNext08 "Next")
-    uint8_t pad_0c[0x38];
+    QToolButton *btnNext08; // +0x08 "Next" QToolButton (ff_batch11_mainwindow.cpp; was QPushButton*)
+    QWidget *languageWidget;      // +0x0c "languageWidget" (ff_batch11_mainwindow.cpp)
+    QToolButton *btnChinese;      // +0x10 "btnChinese" (ff_batch11_mainwindow.cpp)
+    QToolButton *btnEnglish;      // +0x14 "btnEnglish" (ff_batch11_mainwindow.cpp)
+    QToolButton *btnJapanese;     // +0x18 "btnJapanese" (ff_batch11_mainwindow.cpp)
+    QToolButton *btnKorean;       // +0x1c "btnKorean" (ff_batch11_mainwindow.cpp)
+    QToolButton *btnPolish;       // +0x20 "btnPolish" (ff_batch11_mainwindow.cpp)
+    uint8_t pad_24[0x20];         // +0x24..+0x43 (unattested in this TU)
     QPushButton *btnSkip44; // +0x44 (ff_batch11_mainwindow.cpp: btnSkip44 "Skip")
     QLabel *selectLan;      // +0x48 (ff_batch11_mainwindow.cpp Ui_MainWindow::selectLan, setObjectName "selectLan", QLabel ctor; was label48)
 };
@@ -275,7 +285,7 @@ class MainWindow : public QWidget {
 public:
     uint8_t pad0[0x170];
     pthread_mutex_t m_cameraMutex; // +0x174 (24B -> 0x18c; ff_batch10_ui_core.cpp m_cameraMutex)
-    bool m_cameraBusy;             // +0x18c (ff_batch10_ui_core.cpp m_cameraBusy)
+    bool m_cameraOpBusy;           // +0x18c (main_window.cpp/ff_batch11_mainwindow.cpp m_cameraOpBusy; ff_batch10_ui_core.cpp m_cameraBusy spelling superseded)
     uint8_t pad1[0x0b];
     Ui_MainWindow *ui;        // +0x198
     uint8_t pad2[0x13c];
@@ -295,9 +305,14 @@ struct CameraOpArg {
 };
 
 struct Ui_PreBuild {
-    uint8_t pad[0x20];
-    QWidget *w20; // +32
-    QWidget *w24; // +36
+    // Canonical per ff_batch11_print_wifi.cpp Ui_PreBuild:
+    // btnBoxLevel at +0x18. Slots at +0x20/+0x24 are this TU's
+    // doEndUncompress targets (setVisible/setEnabled on QWidget*).
+    uint8_t pad00[0x18];          // +0x00..+0x17
+    QPushButton *btnBoxLevel;     // +0x18 "btnBoxLevel" (ff_batch11_print_wifi.cpp)
+    uint8_t pad1c[0x04];          // +0x1c (unattested in this TU)
+    QWidget *w20; // +0x20 (doEndUncompress setVisible/setEnabled)
+    QWidget *w24; // +0x24 (doEndUncompress setVisible)
 };
 class UncompressDialog : public QDialog { // _ZTI16UncompressDialog @0x3e716c -> _ZTI7QDialog @0x6a17f0
 public:
@@ -358,10 +373,10 @@ public:
     void getTempValue(int temp);
 };
 
-class LoadFilament : public QWidget {
+class LoadFilament : public QWidget { // stock base QWidget (ff_batch11_dialogs.cpp _ZTI12LoadFilament -> _ZTI7QWidget)
 public:
     uint8_t pad0[0x1c];
-    int m_temp; // +0x20
+    int m_targetTemp; // +0x20 (canonical m_targetTemp, ff_batch11_dialogs.cpp/printer_dialogs.cpp/ff_batch7_ui2.cpp; was m_temp)
     void showFilamentType(Filament_Type t, bool flag);
     void on_showFilamentType_clicked();
     void confirmType(Filament_Type t, int temp);
@@ -370,15 +385,15 @@ public:
 class GuiderFilament : public QDialog { // _ZTI14GuiderFilament @0x3e0bf4 -> _ZTI7QDialog
 public:
     uint8_t pad0[0x1c];
-    int m_temp; // +0x20
+    int m_targetTemp; // +0x20 (canonical m_targetTemp, ff_batch11_dialogs.cpp; was m_temp)
     void showFilamentType(Filament_Type t);
     void confirmType(Filament_Type t, int temp);
 };
 
-class ChangeFilament : public QWidget {
+class ChangeFilament : public QWidget { // stock base QWidget (ff_batch11_dialogs.cpp _ZTI14ChangeFilament -> _ZTI7QWidget)
 public:
     uint8_t pad0[0x1c];
-    int m_temp; // +0x20
+    int m_targetTemp; // +0x20 (canonical m_targetTemp, ff_batch11_dialogs.cpp; was m_temp)
     void showFilamentType(Filament_Type t, bool flag);
     void confirmType(Filament_Type t, int temp);
 };
@@ -394,8 +409,12 @@ public:
 };
 
 struct Ui_MachineInfo {
+    // slot_debug @0x19ed7c loads [ui+0xfc] then calls QWidget
+    // setVisible slot 13 (+0x34). Canonical Ui::MachineInfo calls
+    // +0xfc weightWidget (ff_batch11_moreinfo.cpp setupUi @0x1a2f70:
+    // weightWidget "weightWidget" QWidget); same pointer slot.
     uint8_t pad[0xfc];
-    QWidget *debugBtn; // +0xfc
+    QWidget *weightWidget; // +0xfc (was debugBtn; unnamed in setupUi of this TU, canonical name weightWidget)
 };
 class MachineInfo : public QDialog {
 public:
@@ -458,7 +477,7 @@ void *cameraOpThread(void *arg)
         ok = true;
     }
     pthread_mutex_lock(&mw->m_cameraMutex);
-    mw->m_cameraBusy = false;
+    mw->m_cameraOpBusy = false;
     pthread_mutex_unlock(&mw->m_cameraMutex);
     mw->sigCameraOpFinished(isOpen, ok);
     pthread_exit(0);
@@ -566,7 +585,7 @@ void LoadFilament::confirmType(Filament_Type t, int temp)
 {
     QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
     showFilamentType(t, true);
-    m_temp = temp;
+    m_targetTemp = temp;
 }
 
 // --- FanRunInfo ---
@@ -591,7 +610,7 @@ void GuiderFilament::confirmType(Filament_Type t, int temp)
 {
     QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
     showFilamentType(t);
-    m_temp = temp;
+    m_targetTemp = temp;
 }
 
 // --- MachineInfo ---
@@ -599,7 +618,7 @@ void GuiderFilament::confirmType(Filament_Type t, int temp)
 void MachineInfo::slot_debug()
 {
     m_backTimer->stop();
-    ui->debugBtn->setVisible(true);
+    ui->weightWidget->setVisible(true);
     if (!MoreInfo::instMoreInfo) {
         MoreInfo::instMoreInfo = new MoreInfo(0);
         MoreInfo::instMoreInfo->setVisible(true);
@@ -612,7 +631,7 @@ void ChangeFilament::confirmType(Filament_Type t, int temp)
 {
     QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
     showFilamentType(t, true);
-    m_temp = temp;
+    m_targetTemp = temp;
 }
 
 // --- VideoNetwork ---

@@ -119,14 +119,16 @@ public:
     int asyncEntryList(const std::function<void(int, const std::vector<FileInfo> &)> &cb, bool b0, bool b1, bool b2, const std::string &filter, const std::vector<std::string> &exts);
 };
 
+// Canonical per ff_batch8_o0_extra.cpp/ff_batch8_ffsdk.cpp/
+// ff_batch9_o0_sdk2.cpp AsyncEntryListParam (offsets unchanged).
 struct AsyncEntryListParam {
-    bool b0;
-    bool b1;
-    bool b2;
-    std::string dir;
-    std::string filter;
-    std::vector<std::string> exts;
-    std::function<void(int, const std::vector<FileInfo> &)> cb;
+    bool b0;                                                        // +0x00
+    bool b1;                                                        // +0x01
+    bool b2;                                                        // +0x02
+    std::string dir;                                                // +0x04
+    std::string filter;                                             // +0x08
+    std::vector<std::string> exts;                                  // +0x0c
+    std::function<void(int, const std::vector<FileInfo> &)> cb;     // +0x18
 };
 
 void *asyncEntryListThread(void *arg);
