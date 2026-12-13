@@ -18,32 +18,6 @@ namespace OSS {
 // scalar stores in each ctor are emitted) matches; it is not a real type.
 struct _M { uint32_t d_; _M(); };
 
-class OssResult {
-public:
-    OssResult();
-    virtual ~OssResult();
-private:
-    // +0x04 m_parseDone (bool init 0 by ctor 0x320ae0), +0x08
-    // m_requestId (std::string, 4B _M stand-in) per canonical
-    // lib_batch7_oss_sdk.cpp: ParseDone()/RequestId() accessors.
-    bool m_parseDone;
-    uint8_t p0_[3];
-    _M m_requestId;
-};
-// ADDRESS: FIRMWAREEXE 0x00320ae0
-// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultC1Ev
-OssResult::OssResult() : m_parseDone(0) {}
-
-class OssObjectResult : public OssResult {
-public:
-    OssObjectResult();
-private:
-    _M m_versionId; // +0x0c (std::string stand-in; VersionId() accessor)
-};
-// ADDRESS: FIRMWAREEXE 0x00320be8
-// SYMBOL: _ZN12AlibabaCloud3OSS15OssObjectResultC1Ev
-OssObjectResult::OssObjectResult() {}
-
 class Error;
 class RetryStrategy {
 public:
@@ -126,6 +100,35 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS18ListBucketsRequestC1Ev
 ListBucketsRequest::ListBucketsRequest() : f1_(0), f3_(0), f4_(0), f6_(0) {}
 
+class OssResult {
+public:
+    OssResult();
+    virtual ~OssResult();
+private:
+    // +0x04 m_parseDone (bool init 0 by ctor 0x320ae0), +0x08
+    // m_requestId (std::string, 4B _M stand-in) per canonical
+    // lib_batch7_oss_sdk.cpp: ParseDone()/RequestId() accessors.
+    bool m_parseDone;
+    uint8_t p0_[3];
+    _M m_requestId;
+};
+// ADDRESS: FIRMWAREEXE 0x00320ae0
+// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultC1Ev
+OssResult::OssResult() : m_parseDone(0) {}
+
+class OssObjectResult : public OssResult {
+public:
+    OssObjectResult();
+private:
+    _M m_versionId; // +0x0c (std::string stand-in; VersionId() accessor)
+};
+// ADDRESS: FIRMWAREEXE 0x00320be8
+// SYMBOL: _ZN12AlibabaCloud3OSS15OssObjectResultC1Ev
+OssObjectResult::OssObjectResult() {}
+
+// OssResult/OssObjectResult definitions sit here (out of VA order)
+// because their derived *Result classes below need complete bases;
+// only their ctor *definitions* are VA-ordered within this TU.
 class ServiceResult {
 public:
     ServiceResult();

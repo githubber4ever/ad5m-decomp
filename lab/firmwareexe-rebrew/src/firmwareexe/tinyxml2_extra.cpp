@@ -268,6 +268,12 @@ XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::FirstChildElement(const char *
     return const_cast<XMLElement *>(const_cast<const XMLNode *>(this)->FirstChildElement(name));
 }
 
+// ADDRESS: FIRMWAREEXE 0x00315a4c
+const char *AlibabaCloud::OSS::tinyxml2::XMLElement::Name() const
+{
+    return Value();
+}
+
 // ADDRESS: FIRMWAREEXE 0x0034ad70
 const char *AlibabaCloud::OSS::tinyxml2::XMLNode::Value() const
 {
@@ -581,85 +587,6 @@ void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(float v)
 
 // --- XMLElement methods ---
 
-// ADDRESS: FIRMWAREEXE 0x00315a4c
-const char *AlibabaCloud::OSS::tinyxml2::XMLElement::Name() const
-{
-    return Value();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e730
-void AlibabaCloud::OSS::tinyxml2::XMLElement::SetName(const char *str, bool staticMem)
-{
-    SetValue(str, staticMem);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e778
-XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryIntAttribute(const char *name, int *value) const
-{
-    const XMLAttribute *a = FindAttribute(name);
-    if (!a) {
-        return XML_NO_ATTRIBUTE;
-    }
-    return a->QueryIntValue(value);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e7ac
-XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryUnsignedAttribute(const char *name, unsigned int *value) const
-{
-    const XMLAttribute *a = FindAttribute(name);
-    if (!a) {
-        return XML_NO_ATTRIBUTE;
-    }
-    return a->QueryUnsignedValue(value);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e7e0
-XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryInt64Attribute(const char *name, int64_t *value) const
-{
-    const XMLAttribute *a = FindAttribute(name);
-    if (!a) {
-        return XML_NO_ATTRIBUTE;
-    }
-    return a->QueryInt64Value(value);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e814
-XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryBoolAttribute(const char *name, bool *value) const
-{
-    const XMLAttribute *a = FindAttribute(name);
-    if (!a) {
-        return XML_NO_ATTRIBUTE;
-    }
-    return a->QueryBoolValue(value);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e848
-XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryDoubleAttribute(const char *name, double *value) const
-{
-    const XMLAttribute *a = FindAttribute(name);
-    if (!a) {
-        return XML_NO_ATTRIBUTE;
-    }
-    return a->QueryDoubleValue(value);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e87c
-XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryFloatAttribute(const char *name, float *value) const
-{
-    const XMLAttribute *a = FindAttribute(name);
-    if (!a) {
-        return XML_NO_ATTRIBUTE;
-    }
-    return a->QueryFloatValue(value);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e8b0
-void AlibabaCloud::OSS::tinyxml2::XMLElement::SetAttribute(const char *name, const char *value)
-{
-    XMLAttribute *a = FindOrCreateAttribute(name);
-    a->SetAttribute(value);
-}
-
 // ADDRESS: FIRMWAREEXE 0x0034bfc8
 int AlibabaCloud::OSS::tinyxml2::XMLElement::IntAttribute(const char *name, int defaultValue) const
 {
@@ -802,6 +729,79 @@ float AlibabaCloud::OSS::tinyxml2::XMLElement::FloatText(float defaultValue) con
     float f = defaultValue;
     QueryFloatText(&f);
     return f;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e730
+void AlibabaCloud::OSS::tinyxml2::XMLElement::SetName(const char *str, bool staticMem)
+{
+    SetValue(str, staticMem);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e778
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryIntAttribute(const char *name, int *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryIntValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e7ac
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryUnsignedAttribute(const char *name, unsigned int *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryUnsignedValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e7e0
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryInt64Attribute(const char *name, int64_t *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryInt64Value(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e814
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryBoolAttribute(const char *name, bool *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryBoolValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e848
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryDoubleAttribute(const char *name, double *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryDoubleValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e87c
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryFloatAttribute(const char *name, float *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryFloatValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e8b0
+void AlibabaCloud::OSS::tinyxml2::XMLElement::SetAttribute(const char *name, const char *value)
+{
+    XMLAttribute *a = FindOrCreateAttribute(name);
+    a->SetAttribute(value);
 }
 
 } // namespace tinyxml2
