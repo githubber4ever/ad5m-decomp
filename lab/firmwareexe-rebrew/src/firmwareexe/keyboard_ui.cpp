@@ -103,8 +103,9 @@ class QToolButton : public QAbstractButton {
 // rebrew-functions.toml, and displayMode/slot_*/ctor/dtor siblings
 // stay in ff_batch11_kb_temp.cpp (real Qt headers).
 //   +0x14 Ui::Keyboard *ui  (ui->lineEdit there)
-//   +0x18 m_mode            (m_displayMode int there; Table_Diaplay_Mode
-//     type + MODE_* stores here -- same 4B slot, same codegen)
+//   +0x18 m_displayMode     (canonical name in ff_batch11_kb_temp.cpp;
+//     Table_Diaplay_Mode type + MODE_* stores here -- same 4B slot,
+//     same codegen; former alias spelling removed)
 //   +0x1c m_specialPage     (declared there, no accessor in either TU)
 //   +0x20 m_letterBtns[26]  (slot_click_btn_file compares sender())
 //   +0x88 m_specialBtns[9]  (slot_special_clicked compares sender())
@@ -132,12 +133,19 @@ class Keyboard : public QDialog {
 public:
     uint8_t pad0[0xc];
     Ui::Keyboard *ui;           // +0x14
-    Table_Diaplay_Mode m_mode;  // +0x18
+    Table_Diaplay_Mode m_displayMode;  // +0x18 (canonical: ff_batch11_kb_temp.cpp)
     int m_specialPage;          // +0x1c
     QToolButton *m_letterBtns[26];  // +0x20
     QToolButton *m_specialBtns[9];  // +0x88
     QString m_text;             // +0xac
-    QString m_unkB0;            // +0xb0 (ctor QString arg)
+    // +0xb0 QString ctor arg2 (slot _ZN8KeyboardC1Eb7QStringS0_...:
+    // b,QString,QString,...; str.w [r4,#0xb0] @0xe6e04, released in
+    // ~Keyboard @0xe597c ldr.w [r5,#0xb0] + decref; trimmed source for
+    // m_text @0xe6f84 (QString::trimmed on [this+0xb0]). No evidenced
+    // semantic name in meta/UI strings: keep offset-descriptive name,
+    // do not invent title/content/hint (dialogs-TU ctor param names
+    // title/content are unverified guesses there).
+    QString m_unkB0;            // +0xb0 (ctor QString arg; name kept canonical-identical to ff_batch11_kb_temp.cpp -- no evidenced semantic name in meta/UI strings, do not invent title/content)
     uint32_t m_unkB4;           // +0xb4 (zeroed in ctor, unread)
     bool m_unkB8;               // +0xb8 (zeroed in ctor, unread)
     bool m_hidePasswd;          // +0xb9
@@ -184,7 +192,7 @@ QString Keyboard::SpecialCode[3][9];
 // SYMBOL: _ZN8Keyboard18on_digital_pressedEv
 void Keyboard::on_digital_pressed()
 {
-    m_mode = MODE_DIGITAL;
+    m_displayMode = MODE_DIGITAL;
     displayMode(MODE_DIGITAL);
 }
 
@@ -192,7 +200,7 @@ void Keyboard::on_digital_pressed()
 // SYMBOL: _ZN8Keyboard17on_letter_pressedEv
 void Keyboard::on_letter_pressed()
 {
-    m_mode = MODE_LOWER;
+    m_displayMode = MODE_LOWER;
     displayMode(MODE_LOWER);
 }
 
@@ -200,7 +208,7 @@ void Keyboard::on_letter_pressed()
 // SYMBOL: _ZN8Keyboard15on_sign_pressedEv
 void Keyboard::on_sign_pressed()
 {
-    m_mode = MODE_SIGN;
+    m_displayMode = MODE_SIGN;
     displayMode(MODE_SIGN);
 }
 
@@ -208,11 +216,11 @@ void Keyboard::on_sign_pressed()
 // SYMBOL: _ZN8Keyboard25on_toolButton_cap_pressedEv
 void Keyboard::on_toolButton_cap_pressed()
 {
-    if (m_mode == MODE_LOWER) {
-        m_mode = MODE_UPPER;
+    if (m_displayMode == MODE_LOWER) {
+        m_displayMode = MODE_UPPER;
         displayMode(MODE_UPPER);
-    } else if (m_mode == MODE_UPPER) {
-        m_mode = MODE_LOWER;
+    } else if (m_displayMode == MODE_UPPER) {
+        m_displayMode = MODE_LOWER;
         displayMode(MODE_LOWER);
     }
 }
@@ -244,7 +252,7 @@ void Keyboard::on_toolButton_del_number_clicked()
 // SYMBOL: _ZN8Keyboard21on_singNumber_clickedEv
 void Keyboard::on_singNumber_clicked()
 {
-    m_mode = MODE_SIGN;
+    m_displayMode = MODE_SIGN;
     displayMode(MODE_SIGN);
 }
 
@@ -252,7 +260,7 @@ void Keyboard::on_singNumber_clicked()
 // SYMBOL: _ZN8Keyboard25on_special_letter_clickedEv
 void Keyboard::on_special_letter_clicked()
 {
-    m_mode = MODE_LOWER;
+    m_displayMode = MODE_LOWER;
     displayMode(MODE_LOWER);
 }
 
@@ -260,7 +268,7 @@ void Keyboard::on_special_letter_clicked()
 // SYMBOL: _ZN8Keyboard26on_special_digital_clickedEv
 void Keyboard::on_special_digital_clicked()
 {
-    m_mode = MODE_DIGITAL;
+    m_displayMode = MODE_DIGITAL;
     displayMode(MODE_DIGITAL);
 }
 

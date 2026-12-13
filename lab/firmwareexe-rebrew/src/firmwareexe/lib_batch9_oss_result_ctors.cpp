@@ -23,16 +23,43 @@ namespace OSS {
 // them (_ZTI base words); declaring them here (default ctor +
 // virtual dtor declared-only, defined in def_pic/dtors_pic TUs)
 // keeps delegating-ctor codegen (default-ctor call + operator=)
-// identical while matching stock vtable/typeinfo slots. No member
-// payload is added here: stock offsets live in the defining TUs.
+// identical while matching stock vtable/typeinfo slots.
+// Canonical OssResult/OssObjectResult layouts (identical in
+// oss_sdk.cpp / lib_batch7_oss_sdk.cpp / lib_batch9_oss_ctors_
+// def_pic.cpp / lib_batch9_oss_dtors_pic.cpp; offsets asm-verified
+// via rebrew binary asm show):
+//   OssResult: vptr+0x00, m_parseDone bool+0x04
+//     (ParseDone ldrb [r3,#4] @0x315e3a; ctor strb 0,[this,#4]
+//      @0x320afa), pad[3]+0x05, m_requestId std::string-like+0x08
+//     (RequestId adds r3,#8 @0x325416; ctor calls string ctor on
+//      this+8 @0x320afe). Declared here with real field names/types
+//      (std::string, 4B ptr-sized stand-in on ARM32 as in siblings)
+//      -- no pad_/unk_ members; sizeof stays 0x0c with vptr on
+//      ARM32 (4+1+3+4), matching the empty-base layout's effective
+//      base size for the delegating ctors below (they only call the
+//      default ctor + operator=(string), never touch base fields,
+//      so codegen is unchanged -- verified by rebrew test).
+//   OssObjectResult: OssResult + m_versionId+0x0c
+//     (VersionId adds r3,#0xc @0x32542e). sizeof 0x10 on ARM32.
 class OssResult {
 public:
     OssResult();
     virtual ~OssResult();
+    bool ParseDone();
+    const std::string &RequestId() const;
+
+private:
+    bool m_parseDone;          // +0x04
+    uint8_t pad0_[3];          // +0x05
+    std::string m_requestId;   // +0x08
 };
 class OssObjectResult : public OssResult {
 public:
     OssObjectResult();
+    const std::string &VersionId() const;
+
+private:
+    std::string m_versionId;   // +0x0c
 };
 
 class CompleteMultipartUploadResult : public OssObjectResult {

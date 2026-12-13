@@ -3,20 +3,37 @@
 // TU layout: WIFINAMESPACE::WifiInfo setters (0x000dc4a8..) then
 // getters, contiguous VAs; single original class TU, keep together.
 // First-party FlashForge FUNCTIONs (Qt QString members), not LIBRARY.
-// Canonical layout (sizeof 0x24, ARM32): m_ssid+0x00, m_password+0x04,
-// m_identity+0x08, m_eapMethod+0x0c, m_eapPhase2+0x10, m_locked+0x14,
-// m_signalLevel+0x18, m_wifiMgmt+0x1c, m_connect+0x20 -- identical in
-// ff_batch8_settings_ui.cpp / ff_batch11_print_wifi.cpp bodies.
+// Canonical layout (sizeof 0x24, ARM32), offset-verified against
+// firmwareExe asm (rebrew binary asm show):
+//   m_ssid+0x00 QString   (setSSIDName adds r0,#0x00 @0xdc4cc tail->QString::operator=)
+//   m_password+0x04       (setPassword adds r0,#4 @0xdc4b8)
+//   m_identity+0x08       (setIdentity adds r0,#8 @0xdc4c0)
+//   m_eapMethod+0x0c      (setEapMothod str r1,[r0,#0xc] @0xdc4b0; eapMethod ldr [r0,#0xc] @0xdc4dc)
+//   m_eapPhase2+0x10      (setEapPhase2 str r1,[r0,#0x10] @0xdc4b4; eapPhsae2 ldr [r0,#0x10] @0xdc4e0)
+//   m_locked+0x14         (setLockedFlag str r1,[r0,#0x14] @0xdc4ac; locked ldr [r0,#0x14] @0xdc4e8)
+//   m_signalLevel+0x18    (setSignalLevel str r1,[r0,#0x18] @0xdc4a8; signalLevel ldr [r0,#0x18] @0xdc4e4)
+//   m_wifiMgmt+0x1c       (setWifiMgmt str r1,[r0,#0x1c] @0xdc4c8; wifiMgmt ldr [r0,#0x1c] @0xdc4d8)
+//   m_connect+0x20        (setConnect adds r0,#0x20 @0xdc4d0)
+// -- identical field order/types in ff_batch8_settings_ui.cpp /
+// ff_batch11_print_wifi.cpp WifiInfo declarations; member names here
+// match both sibling TUs exactly (no pad/unk members in this class).
 // Consolidation boundary: ctor/dtor and QString getters
 // ssid/password/identity/connect 0x000dc4ec..0x000dc534 stay in
 // ff_batch11_print_wifi.cpp (-ffunction-sections, real Qt headers);
-// flag sets differ from this stub-Qt TU, so no merge.
-// (ctor _ZN13WIFINAMESPACE8WifiInfoC1Ev init-lists). Enum enumerators
-// stay *_0 singletons: no binary evidence was found in-tree assigning
-// named values beyond 0 (ctors store only the 0 enumerator), so do not
+// flag sets differ from this stub-Qt TU, so no merge, and no shared
+// header is introduced here (scoped lane owns only this TU; sibling
+// declarations stay file-local stubs with identical layout).
+// (ctor _ZN13WIFINAMESPACE8WifiInfoC1Ev @0xdc23c stores 0 to
+// +0x14/+0x18/+0x1c @0xdc288-8c and +0x0c/+0x10 @0xdc30c-0e -- only
+// the 0 enumerator is evidenced). Enum enumerators stay *_0
+// singletons: no binary evidence was found in-tree assigning named
+// values beyond 0 (ctors store only the 0 enumerator), so do not
 // invent WPA/EAP level names. Hand-rolled QString stub (one void* d,
-// 4B on ARM32) kept over real Qt4 header: no Qt headers in-tree here
-// and rebrew codegen must stay byte-identical.
+// 4B on ARM32) kept over real Qt4 header: this TU's rebrew cflags
+// have no Qt include path recorded (headers_hash empty) and real
+// Qt4 QString would change copy/assign codegen; siblings using real
+// headers (ff_batch11_print_wifi.cpp) verify separately. Rebrew
+// codegen must stay byte-identical.
 
 class QString {
 public:
