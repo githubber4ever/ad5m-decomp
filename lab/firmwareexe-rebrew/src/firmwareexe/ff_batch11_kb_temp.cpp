@@ -26,12 +26,11 @@
 // a binding-owned lane rehomes them; do not hand-edit toml or
 // duplicate the ADDRESS anchors here.
 // Settings::on_tabWidget_currentChanged 0x785d4 is the exception:
-// its ADDRESS anchor is duplicated in settings_ui.cpp (outside
-// this lane), where cases 0/1 merged fall through and measure
-// NEAR_MATCHING 35/38B; the separate-case body below measures
-// RELOC 38/38B and is the correct definition. Its toml row is
-// size/cflags-only (no kind/file/symbol) until a binding-owned
-// lane rehomes it here and drops the settings_ui.cpp duplicate.
+// its sole ADDRESS anchor is here (the former settings_ui.cpp
+// duplicate body was removed; see settings_ui.cpp header), and
+// the separate-case body below measures RELOC 38/38B. Its toml
+// row is still size/cflags-only STUB (no kind/file/symbol) until
+// a binding-owned lane rehomes it here.
 #include <stdint.h>
 
 // Stock TUs each own a file-local ICON_PATH (_ZL9ICON_PATH, 4B in
