@@ -50,14 +50,8 @@ void SelectDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
     }
     (void)_a;
 }
-int SelectDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
-{
-    _id = QDialog::qt_metacall(_c, _id, _a);
-    if (_id < 0) return _id;
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 2) qt_static_metacall(this, _c, _id, _a);
-        _id -= 2;
-    }
-    return _id;
-}
+// SelectDialog::qt_metacall is defined/tracked in ff_batch9_moc_metacall.cpp
+// (0x00269908); this TU tracks only qt_static_metacall (0x002698c4/.part.1,
+// 0x002698d4). The duplicate definition emitted a second
+// _ZN12SelectDialog11qt_metacallEN11QMetaObject4CallEiPPv vtable slot.
 void _b9_seed_caller(int c, int id) { _b9_seed(c, id); if (c == 1) _b9_seed(0, id); }
