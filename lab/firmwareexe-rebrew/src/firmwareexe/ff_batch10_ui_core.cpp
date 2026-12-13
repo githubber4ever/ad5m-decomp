@@ -569,7 +569,7 @@ public:
     void getCurrentDownloadProgress(int &progress);
 };
 
-class CloudDownLoadProgress : public QWidget {
+class CloudDownLoadProgress : public QDialog { // _ZTI21CloudDownLoadProgress base _ZTI7QDialog @0x6a17f0
 public:
     void setValue(int val);
     // Stock storage (_ZN21CloudDownLoadProgress25instCloudDownLoadProgressE
@@ -1643,7 +1643,7 @@ public:
 };
 }
 
-class GuiderWifi : public QWidget {
+class GuiderWifi : public QDialog { // _ZTI10GuiderWifi base _ZTI7QDialog @0x6a17f0
 public:
     Ui::GuiderWifi *ui;          // +0x14
     uint8_t gw_pad0[0x4c];
