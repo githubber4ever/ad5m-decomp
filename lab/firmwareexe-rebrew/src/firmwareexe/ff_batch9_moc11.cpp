@@ -27,8 +27,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// 0x00271b14
-// 0x00271b38
+// ADDRESS: FIRMWAREEXE 0x00271b14
+// ADDRESS: FIRMWAREEXE 0x00271b38
 void GuiderQrencode::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
