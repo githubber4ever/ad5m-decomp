@@ -173,7 +173,13 @@ class QObject {
 public:
     virtual ~QObject();
 };
+// Stock QMetaObject is 16B (superdata/stringdata/data/extraData);
+// NetworkHot/ExtruderTypeInfo staticMetaObject are 16B .rodata.
 struct QMetaObject {
+    const void *superdata;
+    const void *stringdata;
+    const void *data;
+    const void *extraData;
     enum Call { InvokeMetaMethod = 0 };
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };

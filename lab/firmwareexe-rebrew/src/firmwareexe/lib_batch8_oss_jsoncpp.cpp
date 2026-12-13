@@ -244,12 +244,32 @@ public:
     class Factory {
     public:
         virtual ~Factory();
+        // _ZTVN12AlibabaCloud3OSS4Json10CharReader7FactoryE @0x69df68
+        // (20B .data.rel.ro): D1/D0 then __cxa_pure_virtual;
+        // CharReaderBuilder overrides slot 2 (newCharReader @0x338f2c).
+        virtual CharReader *newCharReader() const = 0;
     };
 };
 
-class StreamWriterBuilder {
+class StreamWriter {
+public:
+    class Factory {
+    public:
+        Factory();
+        virtual ~Factory();
+        // _ZTV...12StreamWriter7FactoryE (20B): D1/D0 then pure;
+        // StreamWriterBuilder overrides slot 2.
+        virtual StreamWriter *newStreamWriter() const = 0;
+    };
+    StreamWriter();
+    virtual ~StreamWriter();
+    virtual void write(const Value &value, std::ostream *out) = 0;
+};
+
+class StreamWriterBuilder : public StreamWriter::Factory {
 public:
     virtual ~StreamWriterBuilder();
+    StreamWriter *newStreamWriter() const;
 };
 
 static void releaseStringValue(char *value, unsigned int length);

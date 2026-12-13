@@ -1,6 +1,13 @@
 #include <string>
 
+// Stock QMetaObject is 16B (superdata/stringdata/data/extraData);
+// every staticMetaObject is 16B .rodata (e.g. SerialObject
+// @0x3d7bc0, NetworkHot @0x3daa40). Empty stub was 1B.
 struct QMetaObject {
+    const void *superdata;
+    const void *stringdata;
+    const void *data;
+    const void *extraData;
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
