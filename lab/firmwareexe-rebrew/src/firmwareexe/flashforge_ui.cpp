@@ -40,7 +40,7 @@ public:
     virtual void v10();
     virtual void v11();
     virtual void v12();
-    virtual void setVisible(bool visible); // vtable offset +0x34 (slot 13)
+    virtual void setVisible(bool visible); // stock _ZTV4Home slot 11 at +0x34 (ldr [r3,#52] in Home::on_back_clicked 0x61e2c); slot 13/+0x3c is QDialog::setVisible override (0x31c1c UND)
 };
 
 // ================================================================ 
@@ -52,7 +52,8 @@ public:
     // Binary _ZTVN11MqttManager12MqttCallbackE (32B, .rodata 0x398320):
     // D1(0x42ff8), D0(0x43004), connected(0x42fdc mqtt::callback),
     // connection_lost(0x42a1c), message_arrived(0x42bf0),
-    // delivery_complete(0x3d1c8) at vtable +0x14 (slot 5).
+    // delivery_complete(0x3d1c8) at vtable +0x1c (slot 5; +0x14/slot 3
+    // is connection_lost in _ZTVN11MqttManager12MqttCallbackE 32B).
     // Typeinfo base is _ZTIN4mqtt8callbackE; declaration is standalone
     // here so the empty D1/D2 stay 2B (base-dtor call would expand them).
     class MqttCallback {
