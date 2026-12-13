@@ -45,7 +45,11 @@ public:
 
     Serial(const std::string &dev, const std::string &s2, const std::string &s3);
     virtual ~Serial();
-    static int open(const char *path, int flags);
+    // _ZN6Serial4openEPKci (0xb3568, 440B, .text): non-static member
+    // overload (this + path + flags). Declaring it static would demangle
+    // identically but emit a different `this` parameter type; keep the
+    // member form evidenced by the symbol (no static in _symtab).
+    int open(const char *path, int flags);
     int open();
 };
 

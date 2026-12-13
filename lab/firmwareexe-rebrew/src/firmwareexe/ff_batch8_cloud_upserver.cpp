@@ -364,13 +364,13 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002cb930
-void UpdateServerImpl::setErrorCB(const std::function<void(int, const std::string &)> &cb)
+void ffupserver::UpdateServerImpl::setErrorCB(const std::function<void(int, const std::string &)> &cb)
 {
     m_errorCb = cb;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cdb64
-void UpdateServerImpl::errorOccured(int code, const std::string &msg)
+void ffupserver::UpdateServerImpl::errorOccured(int code, const std::string &msg)
 {
     if (m_errorCb) {
         m_errorCb(code, msg);
@@ -378,55 +378,64 @@ void UpdateServerImpl::errorOccured(int code, const std::string &msg)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cdeb4
-void UpdateServerImpl::downloadCB(int code, const std::string &msg)
+void ffupserver::UpdateServerImpl::downloadCB(int code, const std::string &msg)
 {
     if (m_downloadCb) {
         m_downloadCb(code, msg);
     }
 }
 
+    int kernelDownloadCB(void *ctx, double dlTotal, double dlNow);
+    int controlDownloadCB(void *ctx, double dlTotal, double dlNow);
+    int libraryDownloadCB(void *ctx, double dlTotal, double dlNow);
+    int softwareDownloadCB(void *ctx, double dlTotal, double dlNow);
+
+} // namespace ffupserver
+
 // ADDRESS: FIRMWAREEXE 0x002cdee4
-int kernelDownloadCB(void *ctx, double dlTotal, double dlNow)
+int ffupserver::kernelDownloadCB(void *ctx, double dlTotal, double dlNow)
 {
-    UpdateServerImpl *impl = (UpdateServerImpl *)ctx;
+    ffupserver::UpdateServerImpl *impl = (ffupserver::UpdateServerImpl *)ctx;
     if (impl != 0) {
-        return impl->downloadProgressCB(PKG_KERNEL, dlTotal, dlNow);
+        return impl->downloadProgressCB(ffupserver::PKG_KERNEL, dlTotal, dlNow);
     }
     return 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cdf1c
-int controlDownloadCB(void *ctx, double dlTotal, double dlNow)
+int ffupserver::controlDownloadCB(void *ctx, double dlTotal, double dlNow)
 {
-    UpdateServerImpl *impl = (UpdateServerImpl *)ctx;
+    ffupserver::UpdateServerImpl *impl = (ffupserver::UpdateServerImpl *)ctx;
     if (impl != 0) {
-        return impl->downloadProgressCB(PKG_CONTROL, dlTotal, dlNow);
+        return impl->downloadProgressCB(ffupserver::PKG_CONTROL, dlTotal, dlNow);
     }
     return 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cdf54
-int libraryDownloadCB(void *ctx, double dlTotal, double dlNow)
+int ffupserver::libraryDownloadCB(void *ctx, double dlTotal, double dlNow)
 {
-    UpdateServerImpl *impl = (UpdateServerImpl *)ctx;
+    ffupserver::UpdateServerImpl *impl = (ffupserver::UpdateServerImpl *)ctx;
     if (impl != 0) {
-        return impl->downloadProgressCB(PKG_LIBRARY, dlTotal, dlNow);
+        return impl->downloadProgressCB(ffupserver::PKG_LIBRARY, dlTotal, dlNow);
     }
     return 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cdf8c
-int softwareDownloadCB(void *ctx, double dlTotal, double dlNow)
+int ffupserver::softwareDownloadCB(void *ctx, double dlTotal, double dlNow)
 {
-    UpdateServerImpl *impl = (UpdateServerImpl *)ctx;
+    ffupserver::UpdateServerImpl *impl = (ffupserver::UpdateServerImpl *)ctx;
     if (impl != 0) {
-        return impl->downloadProgressCB(PKG_SOFTWARE, dlTotal, dlNow);
+        return impl->downloadProgressCB(ffupserver::PKG_SOFTWARE, dlTotal, dlNow);
     }
     return 0;
 }
 
+namespace ffupserver {
+
 // ADDRESS: FIRMWAREEXE 0x002cdfc4
-int UpdateServerImpl::downloadProgressCB(PackageType type, double dlTotal, double dlNow)
+int ffupserver::UpdateServerImpl::downloadProgressCB(PackageType type, double dlTotal, double dlNow)
 {
     if (m_downloadProgressCb) {
         m_downloadProgressCb(type, dlTotal, dlNow);
@@ -454,7 +463,7 @@ struct RequestParam {
 };
 
 // ADDRESS: FIRMWAREEXE 0x002cf1a4
-RequestParam::~RequestParam() {}
+ffupserver::RequestParam::~RequestParam() {}
 
 struct ResponseResult {
     int code;
@@ -465,10 +474,10 @@ struct ResponseResult {
 };
 
 // ADDRESS: FIRMWAREEXE 0x002cf1cc
-ResponseResult::ResponseResult() {}
+ffupserver::ResponseResult::ResponseResult() {}
 
 // ADDRESS: FIRMWAREEXE 0x002cf1e8
-ResponseResult::~ResponseResult() {}
+ffupserver::ResponseResult::~ResponseResult() {}
 
 class NetworkManager {
 public:
@@ -476,7 +485,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002d26e4
-size_t NetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *stream)
+size_t ffupserver::NetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *stream)
 {
     size_t total = size * nmemb;
     FILE *fp = (FILE *)stream;

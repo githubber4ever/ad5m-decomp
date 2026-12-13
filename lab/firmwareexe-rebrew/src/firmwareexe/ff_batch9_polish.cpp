@@ -128,9 +128,30 @@ struct QtAlignment {
     QtAlignment(int f) : i(f) {}
 };
 
+// _ZN6QLabel12setAlignmentE6QFlagsIN2Qt13AlignmentFlagEE (UND in
+// firmwareExe .symtab, imported from libQtGui): argument is
+// QFlags<Qt::AlignmentFlag> passed by value, not QtAlignment&. The
+// by-value struct has the same 4-byte layout/codegen; only the
+// mangled extern type changes to match the UND symbol.
+namespace Qt {
+enum AlignmentFlag { AlignLeft = 0, AlignVCenter = 0x80, AlignTop = 1, AlignCenter = 0x84 };
+}
+// Global-scope QFlags matches _ZN6QLabel12setAlignmentE6QFlagsIN2Qt...E
+// (Qt4 defines QFlags in global namespace, not Qt::).
+template <typename Enum> struct QFlags {
+    int i;
+    QFlags(Enum f) : i((int)f) {}
+    QFlags(int f) : i(f) {}
+    // Non-trivial copy/dtor: AAPCS passes QFlags by invisible reference
+    // (stack slot), matching initShowMsgPage's str [sp,#4] / r1=sp+4.
+    // Mangling is unchanged (copy ctor does not affect parameter type).
+    QFlags(const QFlags &o) : i(o.i) {}
+    ~QFlags() {}
+};
+
 class QLabel {
 public:
-    void setAlignment(const QtAlignment &align);
+    void setAlignment(QFlags<Qt::AlignmentFlag> align);
 };
 
 // Ui struct named per Qt4 convention (Ui_<Class>); label at +0x14 is the
@@ -157,8 +178,8 @@ public:
 void NetworkHot::initShowMsgPage()
 {
     if (getConfigFile()->configFile()->getPrinterLanguage() == "Arabic") {
-        ui->label->setAlignment(QtAlignment(0x82));
+        ui->label->setAlignment(QFlags<Qt::AlignmentFlag>(0x82));
     } else {
-        ui->label->setAlignment(QtAlignment(0x81));
+        ui->label->setAlignment(QFlags<Qt::AlignmentFlag>(0x81));
     }
 }
