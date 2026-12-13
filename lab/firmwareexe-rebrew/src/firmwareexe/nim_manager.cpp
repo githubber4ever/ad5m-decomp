@@ -21,9 +21,10 @@
 // unchanged. The five bodies here touch only +0x28/+0x29/+0x34, so
 // naming the +0x1c/+0x20/+0x30 slots cannot alter their codegen.
 // Note: ff_batch7_app.cpp models NimRegInfo m_regInfo at +0x08
-// (setRegInfo; 0x1cB per ff_batch9_struct_dtors.cpp), which overlaps
-// m_s1c/m_s20 under the offsets above. Those per-TU spellings are
-// not reconciled field-by-field (cf. InputCamera in
+// (setRegInfo; NimRegInfo is 0x1cB per ff_batch9_struct_dtors.cpp:
+// s_0@+0x0, s_1@+0x4, id@+0x8, s_2@+0x10, s_3@+0x14, s_4@+0x18),
+// which overlaps m_s1c/m_s20 under the offsets above. Those per-TU
+// spellings are not reconciled field-by-field (cf. InputCamera in
 // ff_batch10_camera.cpp); pad_reg below covers +0x08..+0x1b only, so
 // this TU claims neither m_regInfo's tail nor a size for it.
 struct QMetaObject {

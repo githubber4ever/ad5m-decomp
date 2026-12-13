@@ -2,8 +2,22 @@
 
 class QCloseEvent {
 public:
+    // Qt 4.8.6 QEvent (qcoreevent.h:302-322): vptr@0, QEventPrivate
+    // *d@4, ushort t@8, ushort flags@10 (posted:1, spont:1,
+    // m_accept:1). CloudDownLoadProgress::closeEvent @0x12dea4:
+    // ldrb/orr#4/strb [r1,#0xa] sets byte +10 bit2 = m_accept (low
+    // byte of flags@10); QEvent::accept() sets m_accept (qcoreevent.h:309).
     uint8_t pad[10];
-    uint8_t m_flags; // +10, bit 2 = accept
+    // qcoreevent.h:319-322 bitfields (posted:1, spont:1, m_accept:1,
+    // reserved:13) in one ushort word at +10; spelled as unsigned
+    // int bitfields so `e->accept()` below keeps the stock
+    // ldrb/orr#4/strb codegen (a plain uint16_t member widens to
+    // ldrh/strh and breaks the RELOC match).
+    unsigned int m_posted : 1;
+    unsigned int m_spont : 1;
+    unsigned int m_accept : 1;
+    unsigned int m_reserved : 13;
+    void accept() { m_accept = 1; }
 };
 
 class QTimer {
@@ -223,7 +237,24 @@ void NetworkStatic::closeWaitMovieDialog()
     }
 }
 
-enum Filament_Type {};
+// Canonical enum per ff_batch11_dialogs.cpp (Filament_Type_0..12);
+// was an empty `enum Filament_Type {}` here, which still occupies
+// int storage at +0x34/+0x40 but loses the evidenced enumerators.
+enum Filament_Type {
+    Filament_Type_0 = 0,
+    Filament_Type_1 = 1,
+    Filament_Type_2 = 2,
+    Filament_Type_3 = 3,
+    Filament_Type_4 = 4,
+    Filament_Type_5 = 5,
+    Filament_Type_6 = 6,
+    Filament_Type_7 = 7,
+    Filament_Type_8 = 8,
+    Filament_Type_9 = 9,
+    Filament_Type_10 = 10,
+    Filament_Type_11 = 11,
+    Filament_Type_12 = 12
+};
 
 // Canonical layout per ff_batch11_dialogs.cpp LoadFilament
 // (_ZTI12LoadFilament base _ZTI7QWidget @0x3db8f0): ui@+0x14,
@@ -231,11 +262,20 @@ enum Filament_Type {};
 // m_field28@+0x28, m_isIdle@+0x2c, m_state@+0x34, m_filType@+0x40.
 // LoadFilament::on_again_clicked @0x11b944 stores [this+0x34],
 // loads [this+0x18] (timer stop) and [this+0x40] (showFilamentType).
+class SerialObject;
+
+namespace Ui {
+class LoadFilament;
+class ChangeFilament;
+class License;
+}
+
 class LoadFilament : public QWidget {
 public:
-    void *ui;           // +0x14
-    QTimer *m_timer;    // +0x18
-    void *m_serial;     // +0x1c (SerialObject* canonical)
+    Ui::LoadFilament *ui; // +0x14 (canonical Ui::*; void* here: only
+                           // on_again_clicked is defined in this TU)
+    QTimer *m_timer;      // +0x18
+    SerialObject *m_serial; // +0x1c (canonical SerialObject*)
     int m_targetTemp;   // +0x20
     int m_field24;      // +0x24
     int m_field28;      // +0x28
@@ -276,7 +316,7 @@ public:
 void CloudDownLoadProgress::closeEvent(QCloseEvent *e)
 {
     CloudDownLoadProgress::instCloudDownLoadProgress = 0;
-    e->m_flags |= 4;
+    e->accept();
 }
 
 // CameraCopyProgressCB (0x0016f61c) sits at its stock VA between
@@ -387,18 +427,19 @@ void GuiderComplete::on_home_clicked()
 
 // Canonical layout per ff_batch11_dialogs.cpp License
 // (_ZTI7License @0x3e18c8 base _ZTI7QDialog): Ui::License* ui@+0x14,
-// QFile m_file@+0x18 (0x18B QFileData; ctor @0x1994cc builds it at
-// this+0x18), bool m_flag@+0x20 (initWidget @0x199418 strb [r4+0x20]).
+// QFile m_file@+0x18 (8B on target: QObject vptr+d_ptr; ctor
+// @0x1994cc builds it at this+0x18 via blx @0x1994fa), bool
+// m_flag@+0x20 (initWidget @0x199418 strb [r4+0x20] @0x19944e).
 // on_close_clicked @0x199234: ldrb [r0+0x22] (canClose gate) then
-// strb 1,[r4+0x21] -- both inside the m_file tail pad region
-// (+0x21/+0x22); spelled as explicit named bools over the QFileData
-// tail, NOT m_flag@+0x20. Do not rename to m_flag: that would shift
-// the gate byte and break the match.
+// strb 1,[r4+0x21] -- bytes +0x21/+0x22 immediately after m_flag,
+// spelled as explicit named bools, NOT m_flag@+0x20. Do not rename
+// m_closed/m_canClose onto m_flag: that would shift the gate byte
+// and break the match.
 class License : public QDialog {
 public:
-    void *ui;              // +0x14 (Ui::License* canonical)
-    uint8_t m_file[0x08];  // +0x18 QFile (opaque here; see canonical TU)
-    uint8_t pad_20;        // +0x20 m_flag (canonical; untouched here)
+    Ui::License *ui;       // +0x14 (canonical Ui::License*)
+    uint8_t m_file[0x08];  // +0x18 QFile (8B; opaque here, see canonical TU)
+    bool m_flag;           // +0x20 (canonical; initWidget strb @0x19944e)
     bool m_closed;         // +0x21 (strb @0x199244)
     bool m_canClose;       // +0x22 (ldrb @0x199234)
     void on_close_clicked();
@@ -420,9 +461,9 @@ void License::on_close_clicked()
 // on_again_clicked @0x1a6a90 stores [this+0x38], loads [this+0x34].
 class ChangeFilament : public QWidget {
 public:
-    void *ui;             // +0x14
+    Ui::ChangeFilament *ui; // +0x14 (canonical Ui::ChangeFilament*)
     QTimer *m_timer;      // +0x18
-    void *m_serial;       // +0x1c (SerialObject* canonical)
+    SerialObject *m_serial; // +0x1c (canonical SerialObject*)
     int m_targetTemp;     // +0x20
     int m_field24;        // +0x24
     int m_field28;        // +0x28

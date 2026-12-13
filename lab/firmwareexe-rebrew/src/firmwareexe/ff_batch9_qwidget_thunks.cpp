@@ -9,7 +9,12 @@ public:
 
 class QPaintDevice {
 public:
-    int painters;
+    // Qt 4.8.6 qpaintdevice.h:109 `ushort painters; // refcount`
+    // (protected, after vptr; QPaintDevice itself is 8B). Was `int`
+    // (4B) here, inflating every QWidget-derived size by 2B; no
+    // member in this TU is accessed through QPaintDevice, so the
+    // _ZThn8_ thunk codegen below is unaffected.
+    uint16_t painters; // Qt `ushort`
     virtual ~QPaintDevice();
 };
 
