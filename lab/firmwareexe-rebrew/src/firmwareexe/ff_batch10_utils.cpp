@@ -130,11 +130,13 @@ std::vector<std::string> Utils::split(const std::string &str)
     size_t start = 0;
     size_t end = 0;
     while (end < str.size()) {
-        while (start < str.size() && isspace(str[start])) {
+        const char *data = str.data();
+        size_t size = str.size();
+        while (start < size && isspace((unsigned char)data[start])) {
             start++;
         }
         end = start + 1;
-        while (end < str.size() && !isspace(str[end])) {
+        while (end < size && !isspace((unsigned char)data[end])) {
             end++;
         }
         res.push_back(str.substr(start, end - start));
