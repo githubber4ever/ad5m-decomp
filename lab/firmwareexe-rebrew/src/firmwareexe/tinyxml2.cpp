@@ -173,12 +173,26 @@ bool AlibabaCloud::OSS::tinyxml2::XMLVisitor::Visit(const XMLUnknown &)
 
 class XMLUtil {
 public:
+    static const char *SkipWhiteSpace(const char *p, int *curLineNumPtr);
     static bool IsWhiteSpace(char p);
     static bool IsNameStartChar(unsigned char ch);
     static bool IsNameChar(unsigned char ch);
     static bool StringEqual(const char *p, const char *q, int nChar);
     static bool IsUTF8Continuation(const char p);
 };
+
+// ADDRESS: FIRMWAREEXE 0x0034e23c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil14SkipWhiteSpaceEPKcPi
+const char *AlibabaCloud::OSS::tinyxml2::XMLUtil::SkipWhiteSpace(const char *p, int *curLineNumPtr)
+{
+    while (IsWhiteSpace(*p)) {
+        if (curLineNumPtr && *p == '\n') {
+            *curLineNumPtr += 1;
+        }
+        ++p;
+    }
+    return p;
+}
 
 // ADDRESS: FIRMWAREEXE 0x0034e29c
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil12IsWhiteSpaceEc
@@ -497,6 +511,9 @@ public:
     // Stock ctor 0x34e688: vptr +0x00, StrPair ctors at +0x04/+0x10,
     // _parseLineNum +0x1c, _next +0x20, _memPool +0x24. Virtual dtor
     // (vtable 0x69c2c8: D1/D0 only) declared in sibling tinyxml2_extra.cpp.
+    // Ctor/dtor bodies stay sourceless LIBRARY: stock is -fPIC (72/64B,
+    // vtable via _ZTV+8 add-pc), this TU is non-PIC (80/72B), so a body
+    // here SIZE_MISMATCHes. See lib_batch8_tinyxml2.cpp (-fPIC TU).
     virtual ~XMLAttribute();
     mutable StrPair _name;   // +0x04 (12 bytes; upstream mutable)
     mutable StrPair _value;  // +0x10 (12 bytes; upstream mutable)
