@@ -15,14 +15,33 @@
 namespace AlibabaCloud {
 namespace OSS {
 
-class CompleteMultipartUploadResult {
+// Stock bases per _ZTI* (.data.rel.ro/.rodata): OssResult (8B root,
+// _ZTI...9OssResultE, _ZTV 16B: vptr+parseDone+pad+requestId) and
+// OssObjectResult : OssResult (_ZTI...15OssObjectResultE 12B,
+// base _ZTI...9OssResultE). Every Result below derives from one of
+// them (_ZTI base words); declaring them here (default ctor +
+// virtual dtor declared-only, defined in def_pic/dtors_pic TUs)
+// keeps delegating-ctor codegen (default-ctor call + operator=)
+// identical while matching stock vtable/typeinfo slots. No member
+// payload is added here: stock offsets live in the defining TUs.
+class OssResult {
+public:
+    OssResult();
+    virtual ~OssResult();
+};
+class OssObjectResult : public OssResult {
+public:
+    OssObjectResult();
+};
+
+class CompleteMultipartUploadResult : public OssObjectResult {
 public:
     CompleteMultipartUploadResult();
     CompleteMultipartUploadResult(const std::string &data);
     CompleteMultipartUploadResult &operator=(const std::string &data);
 };
 
-class CopyObjectResult {
+class CopyObjectResult : public OssObjectResult {
 public:
     CopyObjectResult();
     CopyObjectResult(const std::string &data);
@@ -30,7 +49,7 @@ public:
     CopyObjectResult &operator=(const std::string &data);
 };
 
-class DeleteObjectVersionsResult {
+class DeleteObjectVersionsResult : public OssResult {
 public:
     DeleteObjectVersionsResult();
     DeleteObjectVersionsResult(const std::string &data);
@@ -38,7 +57,7 @@ public:
     DeleteObjectVersionsResult &operator=(const std::string &data);
 };
 
-class DeleteObjectsResult {
+class DeleteObjectsResult : public OssResult {
 public:
     DeleteObjectsResult();
     DeleteObjectsResult(const std::string &data);
@@ -46,7 +65,7 @@ public:
     DeleteObjectsResult &operator=(const std::string &data);
 };
 
-class GetBucketAclResult {
+class GetBucketAclResult : public OssResult {
 public:
     GetBucketAclResult();
     GetBucketAclResult(const std::string &data);
@@ -54,7 +73,7 @@ public:
     GetBucketAclResult &operator=(const std::string &data);
 };
 
-class GetBucketCorsResult {
+class GetBucketCorsResult : public OssResult {
 public:
     GetBucketCorsResult();
     GetBucketCorsResult(const std::string &data);
@@ -62,7 +81,7 @@ public:
     GetBucketCorsResult &operator=(const std::string &data);
 };
 
-class GetBucketEncryptionResult {
+class GetBucketEncryptionResult : public OssResult {
 public:
     GetBucketEncryptionResult();
     GetBucketEncryptionResult(const std::string &data);
@@ -70,7 +89,7 @@ public:
     GetBucketEncryptionResult &operator=(const std::string &data);
 };
 
-class GetBucketInfoResult {
+class GetBucketInfoResult : public OssResult {
 public:
     GetBucketInfoResult();
     GetBucketInfoResult(const std::string &data);
@@ -78,7 +97,7 @@ public:
     GetBucketInfoResult &operator=(const std::string &data);
 };
 
-class GetBucketInventoryConfigurationResult {
+class GetBucketInventoryConfigurationResult : public OssResult {
 public:
     GetBucketInventoryConfigurationResult();
     GetBucketInventoryConfigurationResult(const std::string &data);
@@ -86,7 +105,7 @@ public:
     GetBucketInventoryConfigurationResult &operator=(const std::string &data);
 };
 
-class GetBucketLifecycleResult {
+class GetBucketLifecycleResult : public OssResult {
 public:
     GetBucketLifecycleResult();
     GetBucketLifecycleResult(const std::string &data);
@@ -94,7 +113,7 @@ public:
     GetBucketLifecycleResult &operator=(const std::string &data);
 };
 
-class GetBucketLocationResult {
+class GetBucketLocationResult : public OssResult {
 public:
     GetBucketLocationResult();
     GetBucketLocationResult(const std::string &data);
@@ -102,7 +121,7 @@ public:
     GetBucketLocationResult &operator=(const std::string &data);
 };
 
-class GetBucketLoggingResult {
+class GetBucketLoggingResult : public OssResult {
 public:
     GetBucketLoggingResult();
     GetBucketLoggingResult(const std::string &data);
@@ -110,7 +129,7 @@ public:
     GetBucketLoggingResult &operator=(const std::string &data);
 };
 
-class GetBucketPaymentResult {
+class GetBucketPaymentResult : public OssResult {
 public:
     GetBucketPaymentResult();
     GetBucketPaymentResult(const std::string &data);
@@ -118,7 +137,7 @@ public:
     GetBucketPaymentResult &operator=(const std::string &data);
 };
 
-class GetBucketPolicyResult {
+class GetBucketPolicyResult : public OssResult {
 public:
     GetBucketPolicyResult();
     GetBucketPolicyResult(const std::string &data);
@@ -126,7 +145,7 @@ public:
     GetBucketPolicyResult &operator=(const std::string &data);
 };
 
-class GetBucketQosInfoResult {
+class GetBucketQosInfoResult : public OssResult {
 public:
     GetBucketQosInfoResult();
     GetBucketQosInfoResult(const std::string &data);
@@ -134,7 +153,7 @@ public:
     GetBucketQosInfoResult &operator=(const std::string &data);
 };
 
-class GetBucketRefererResult {
+class GetBucketRefererResult : public OssResult {
 public:
     GetBucketRefererResult();
     GetBucketRefererResult(const std::string &data);
@@ -142,7 +161,7 @@ public:
     GetBucketRefererResult &operator=(const std::string &data);
 };
 
-class GetBucketStatResult {
+class GetBucketStatResult : public OssResult {
 public:
     GetBucketStatResult();
     GetBucketStatResult(const std::string &data);
@@ -150,7 +169,7 @@ public:
     GetBucketStatResult &operator=(const std::string &data);
 };
 
-class GetBucketStorageCapacityResult {
+class GetBucketStorageCapacityResult : public OssResult {
 public:
     GetBucketStorageCapacityResult();
     GetBucketStorageCapacityResult(const std::string &data);
@@ -158,7 +177,7 @@ public:
     GetBucketStorageCapacityResult &operator=(const std::string &data);
 };
 
-class GetBucketTaggingResult {
+class GetBucketTaggingResult : public OssResult {
 public:
     GetBucketTaggingResult();
     GetBucketTaggingResult(const std::string &data);
@@ -166,7 +185,7 @@ public:
     GetBucketTaggingResult &operator=(const std::string &data);
 };
 
-class GetBucketVersioningResult {
+class GetBucketVersioningResult : public OssResult {
 public:
     GetBucketVersioningResult();
     GetBucketVersioningResult(const std::string &data);
@@ -174,7 +193,7 @@ public:
     GetBucketVersioningResult &operator=(const std::string &data);
 };
 
-class GetBucketWebsiteResult {
+class GetBucketWebsiteResult : public OssResult {
 public:
     GetBucketWebsiteResult();
     GetBucketWebsiteResult(const std::string &data);
@@ -182,7 +201,7 @@ public:
     GetBucketWebsiteResult &operator=(const std::string &data);
 };
 
-class GetBucketWormResult {
+class GetBucketWormResult : public OssResult {
 public:
     GetBucketWormResult();
     GetBucketWormResult(const std::string &data);
@@ -190,7 +209,7 @@ public:
     GetBucketWormResult &operator=(const std::string &data);
 };
 
-class GetLiveChannelHistoryResult {
+class GetLiveChannelHistoryResult : public OssResult {
 public:
     GetLiveChannelHistoryResult();
     GetLiveChannelHistoryResult(const std::string &data);
@@ -198,7 +217,7 @@ public:
     GetLiveChannelHistoryResult &operator=(const std::string &data);
 };
 
-class GetLiveChannelInfoResult {
+class GetLiveChannelInfoResult : public OssResult {
 public:
     GetLiveChannelInfoResult();
     GetLiveChannelInfoResult(const std::string &data);
@@ -206,7 +225,7 @@ public:
     GetLiveChannelInfoResult &operator=(const std::string &data);
 };
 
-class GetLiveChannelStatResult {
+class GetLiveChannelStatResult : public OssResult {
 public:
     GetLiveChannelStatResult();
     GetLiveChannelStatResult(const std::string &data);
@@ -214,7 +233,7 @@ public:
     GetLiveChannelStatResult &operator=(const std::string &data);
 };
 
-class GetObjectAclResult {
+class GetObjectAclResult : public OssObjectResult {
 public:
     GetObjectAclResult();
     GetObjectAclResult(const std::string &data);
@@ -222,7 +241,7 @@ public:
     GetObjectAclResult &operator=(const std::string &data);
 };
 
-class GetObjectTaggingResult {
+class GetObjectTaggingResult : public OssObjectResult {
 public:
     GetObjectTaggingResult();
     GetObjectTaggingResult(const std::string &data);
@@ -230,7 +249,7 @@ public:
     GetObjectTaggingResult &operator=(const std::string &data);
 };
 
-class GetUserQosInfoResult {
+class GetUserQosInfoResult : public OssResult {
 public:
     GetUserQosInfoResult();
     GetUserQosInfoResult(const std::string &data);
@@ -238,7 +257,7 @@ public:
     GetUserQosInfoResult &operator=(const std::string &data);
 };
 
-class GetVodPlaylistResult {
+class GetVodPlaylistResult : public OssResult {
 public:
     GetVodPlaylistResult();
     GetVodPlaylistResult(const std::string &data);
@@ -246,7 +265,7 @@ public:
     GetVodPlaylistResult &operator=(const std::string &data);
 };
 
-class InitiateMultipartUploadResult {
+class InitiateMultipartUploadResult : public OssResult {
 public:
     InitiateMultipartUploadResult();
     InitiateMultipartUploadResult(const std::string &data);
@@ -254,7 +273,7 @@ public:
     InitiateMultipartUploadResult &operator=(const std::string &data);
 };
 
-class ListBucketInventoryConfigurationsResult {
+class ListBucketInventoryConfigurationsResult : public OssResult {
 public:
     ListBucketInventoryConfigurationsResult();
     ListBucketInventoryConfigurationsResult(const std::string &data);
@@ -262,7 +281,7 @@ public:
     ListBucketInventoryConfigurationsResult &operator=(const std::string &data);
 };
 
-class ListBucketsResult {
+class ListBucketsResult : public OssResult {
 public:
     ListBucketsResult();
     ListBucketsResult(const std::string &data);
@@ -270,7 +289,7 @@ public:
     ListBucketsResult &operator=(const std::string &data);
 };
 
-class ListLiveChannelResult {
+class ListLiveChannelResult : public OssResult {
 public:
     ListLiveChannelResult();
     ListLiveChannelResult(const std::string &data);
@@ -278,7 +297,7 @@ public:
     ListLiveChannelResult &operator=(const std::string &data);
 };
 
-class ListMultipartUploadsResult {
+class ListMultipartUploadsResult : public OssResult {
 public:
     ListMultipartUploadsResult();
     ListMultipartUploadsResult(const std::string &data);
@@ -286,7 +305,7 @@ public:
     ListMultipartUploadsResult &operator=(const std::string &data);
 };
 
-class ListObjectVersionsResult {
+class ListObjectVersionsResult : public OssResult {
 public:
     ListObjectVersionsResult();
     ListObjectVersionsResult(const std::string &data);
@@ -294,7 +313,7 @@ public:
     ListObjectVersionsResult &operator=(const std::string &data);
 };
 
-class ListObjectsResult {
+class ListObjectsResult : public OssResult {
 public:
     ListObjectsResult();
     ListObjectsResult(const std::string &data);
@@ -302,7 +321,7 @@ public:
     ListObjectsResult &operator=(const std::string &data);
 };
 
-class ListObjectsV2Result {
+class ListObjectsV2Result : public OssResult {
 public:
     ListObjectsV2Result();
     ListObjectsV2Result(const std::string &data);
@@ -310,7 +329,7 @@ public:
     ListObjectsV2Result &operator=(const std::string &data);
 };
 
-class ListPartsResult {
+class ListPartsResult : public OssResult {
 public:
     ListPartsResult();
     ListPartsResult(const std::string &data);
@@ -318,7 +337,7 @@ public:
     ListPartsResult &operator=(const std::string &data);
 };
 
-class PutLiveChannelResult {
+class PutLiveChannelResult : public OssResult {
 public:
     PutLiveChannelResult();
     PutLiveChannelResult(const std::string &data);
@@ -326,7 +345,7 @@ public:
     PutLiveChannelResult &operator=(const std::string &data);
 };
 
-class UploadPartCopyResult {
+class UploadPartCopyResult : public OssObjectResult {
 public:
     UploadPartCopyResult();
     UploadPartCopyResult(const std::string &data);
