@@ -9,57 +9,13 @@
 #include <list>
 #include <functional>
 
-// ============================================================
 // Qt 4.8.6 qMetaTypeDeleteHelper / qMetaTypeConstructHelper
-// (third_party/qt v4.8.6 src/corelib/kernel/qmetatype.h, global-ns
-// templates; explicit instantiations for first-party enum types)
-// Moved verbatim from ff_batch8_app_helpers.cpp (byte-pinned bodies).
-// rebrew toml still tags these 8 VAs FUNCTION; retag to LIBRARY
-// (note "Qt 4.8.6", cf. Ss instantiations 0x0005dc68/0x0005dcb4)
-// via `rebrew library adopt`/`match-lib --apply` once firmwareExe
-// binary + Linaro 4.9.4 are present (retire/bind-source need binary).
-// ============================================================
-
-enum dev_action_t {};
-enum Filament_Type {};
-enum ExtruderType {};
-enum Icon_Type {};
-
-template <typename T>
-void qMetaTypeDeleteHelper(T *t)
-{
-    delete t;
-}
-
-template <typename T>
-void *qMetaTypeConstructHelper(const T *t)
-{
-    if (!t)
-        return new T();
-    return new T(*t);
-}
-
-// Mirrored from ff_batch8_app_helpers.cpp (canonical owner of these
-// VAs in rebrew-functions.toml); plain hex comments here so rebrew
-// does not bind duplicate ADDRESS annotations to this TU.
-
-// 0x0005dbe8
-template void qMetaTypeDeleteHelper<dev_action_t>(dev_action_t *);
-// 0x0005dbec
-template void qMetaTypeDeleteHelper<Filament_Type>(Filament_Type *);
-// 0x0005dbf0
-template void qMetaTypeDeleteHelper<ExtruderType>(ExtruderType *);
-// 0x0005dbf4
-template void qMetaTypeDeleteHelper<Icon_Type>(Icon_Type *);
-
-// 0x0005dbf8
-template void *qMetaTypeConstructHelper<dev_action_t>(const dev_action_t *);
-// 0x0005dc14
-template void *qMetaTypeConstructHelper<Filament_Type>(const Filament_Type *);
-// 0x0005dc30
-template void *qMetaTypeConstructHelper<ExtruderType>(const ExtruderType *);
-// 0x0005dc4c
-template void *qMetaTypeConstructHelper<Icon_Type>(const Icon_Type *);
+// instantiations (0x0005dbe8..0x0005dc4c, stock mainWindow.cpp TU,
+// WEAK) are bound in rebrew-functions.toml to
+// ff_batch8_app_helpers.cpp (-O2); their byte-identical bodies stay
+// only there. This TU is AlibabaCloud::OSS dtors at
+// -O0 -fno-exceptions, so duplicating them here would emit the
+// same weak symbols from an incompatible-flag TU.
 
 namespace AlibabaCloud {
 namespace OSS {
