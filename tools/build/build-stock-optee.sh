@@ -24,7 +24,23 @@ for filename, expected, label in (
     if filename and hashlib.sha256(Path(filename).read_bytes()).hexdigest() != expected:
         raise SystemExit(label + ' SHA-256 mismatch')
 PYPREFLIGHT
-cross="${CROSS_COMPILE:-$repo/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-}"
+if [[ -z "${CROSS_COMPILE:-}" ]]; then
+    # Worktrees share toolchains via primary checkout (cf. tools/setup.sh PRIMARY_ROOT).
+    _toolchain_rel="vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"
+    cross="$repo/$_toolchain_rel"
+    if [[ ! -x "${cross}gcc" ]]; then
+        _common_dir=$(git -C "$repo" rev-parse --git-common-dir 2>/dev/null || true)
+        if [[ -n "$_common_dir" ]]; then
+            _primary=$(dirname "$(cd "$repo" && cd "$_common_dir" 2>/dev/null && pwd)")
+            if [[ -n "$_primary" && "$_primary" != "$repo" && -x "$_primary/$_toolchain_rel"gcc ]]; then
+                cross="$_primary/$_toolchain_rel"
+            fi
+        fi
+    fi
+    unset _toolchain_rel _common_dir _primary
+else
+    cross="$CROSS_COMPILE"
+fi
 [[ -x "${cross}gcc" ]] || { echo 'Install the pinned Linaro 5.3.1 toolchain first.' >&2; exit 1; }
 python3 -c 'from Crypto.PublicKey import RSA' || exit 1
 python3 - "$archive" "$out" <<'PY'
