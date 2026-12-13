@@ -157,8 +157,8 @@ struct PreBuildUi {
 
 class PreBuild : public QWidget {
 public:
-    uint8_t pad0[0x10];
-    PreBuildUi *ui; // +0x14
+    uint8_t pad0[0x0c];
+    PreBuildUi *ui; // +0x10 (after QWidget vptr)
 
     void sig_endUncompress();
     void on_btnBoxLevel_clicked();
@@ -205,9 +205,9 @@ struct NetworkWifiUi {
 
 class NetworkWifi : public QWidget {
 public:
-    uint8_t pad0[0x10];
-    NetworkWifiUi *ui; // +0x14
-    uint8_t pad1[0x6c];
+    uint8_t pad0[0x0c];
+    NetworkWifiUi *ui; // +0x10 (after QWidget vptr)
+    uint8_t pad1[0x70];
     void *m_keyboard;  // +0x84
 
     void closeKeyboard();
