@@ -48,18 +48,13 @@ def main(argv: list[str]) -> int:
 
     boot_img, outdir = argv[1], Path(argv[2])
     try:
-        outdir.mkdir(parents=True, exist_ok=True)
-    except OSError as exc:
-        sys.stderr.write(f"ERROR: cannot create output directory {outdir}: {exc}\n")
-        return 1
-
-    try:
         img_file = open(boot_img, "rb")
     except OSError as exc:
         sys.stderr.write(f"ERROR: cannot open {boot_img}: {exc.strerror or exc}\n")
         return 1
 
     with img_file as f:
+        img_size = os.fstat(f.fileno()).st_size
         hdr = f.read(HEADER_SIZE)
         if len(hdr) != HEADER_SIZE:
             sys.stderr.write("ERROR: short read on header\n")
@@ -103,6 +98,34 @@ def main(argv: list[str]) -> int:
         name = name.split(b"\x00", 1)[0].decode("utf-8", "replace")
         cmdline = cmdline.split(b"\x00", 1)[0].decode("utf-8", "replace")
         extra_cmdline = extra_cmdline.split(b"\x00", 1)[0].decode("utf-8", "replace")
+        # bootimg.cfg is line-oriented key=value; reject control characters
+        # that would forge extra keys instead of writing an ambiguous cfg.
+        for label, value in (("name", name), ("cmdline", cmdline),
+                             ("extra_cmdline", extra_cmdline)):
+            if any(ord(c) < 0x20 or ord(c) == 0x7f for c in value):
+                sys.stderr.write(f"ERROR: invalid control character in {label}\n")
+                return 1
+
+        # Reject slices extending past EOF before allocating/reading them.
+        # Last slice needs no trailing page padding, matching slice_to.
+        total_size = (
+            page_size
+            + align_up(kernel_size, page_size)
+            + align_up(ramdisk_size, page_size)
+            + second_size
+        )
+        if total_size > img_size:
+            sys.stderr.write(
+                f"ERROR: image truncated: slices need {total_size} bytes, "
+                f"file has {img_size}\n"
+            )
+            return 1
+
+        try:
+            outdir.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            sys.stderr.write(f"ERROR: cannot create output directory {outdir}: {exc}\n")
+            return 1
 
         # Print header summary
         sys.stderr.write(
