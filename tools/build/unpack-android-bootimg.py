@@ -126,7 +126,11 @@ def main(argv: list[str]) -> int:
             if len(data) != size:
                 sys.stderr.write(f"ERROR: short read on {path.name}: expected {size} bytes at {off}, got {len(data)}\n")
                 return False
-            path.write_bytes(data)
+            try:
+                path.write_bytes(data)
+            except OSError as exc:
+                sys.stderr.write(f"ERROR: cannot write {path}: {exc.strerror or exc}\n")
+                return False
             sys.stderr.write(f"[unpack] wrote {path}  ({len(data)} bytes)\n")
             return True
 
@@ -138,7 +142,8 @@ def main(argv: list[str]) -> int:
             return 1
 
         cfg = outdir / "bootimg.cfg"
-        cfg.write_text(
+        try:
+            cfg_text = (
             f"# from {boot_img}\n"
             f"bootsize=0x{os.path.getsize(boot_img):x}\n"
             f"pagesize=0x{page_size:x}\n"
@@ -151,7 +156,11 @@ def main(argv: list[str]) -> int:
             f"extra_cmdline={extra_cmdline}\n"
             f"header_version={header_version}\n"
             f"os_version=0x{os_version:x}\n"
-        )
+            )
+            cfg.write_text(cfg_text)
+        except OSError as exc:
+            sys.stderr.write(f"ERROR: cannot write {cfg}: {exc.strerror or exc}\n")
+            return 1
         sys.stderr.write(f"[unpack] wrote {cfg}\n")
 
     return 0

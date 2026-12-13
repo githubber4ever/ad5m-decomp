@@ -79,6 +79,9 @@ public:
 
 class XMLNode {
 public:
+    // vtable slot 0/1: D0/D1 must precede ToElement (see tinyxml2.cpp, lib_batch7_tinyxml2.cpp)
+    virtual ~XMLNode();
+
     XMLDocument *_document;  // +0x04
     XMLNode *_parent;        // +0x08
     mutable StrPair _value;  // +0x0c (12 bytes -> ends at 0x18)
@@ -112,8 +115,6 @@ public:
     const XMLElement *PreviousSiblingElement(const char *name = 0) const;
     void DeleteChildren();
     void DeleteChild(XMLNode *node);
-
-    virtual ~XMLNode();
 
 protected:
     void Unlink(XMLNode *child);

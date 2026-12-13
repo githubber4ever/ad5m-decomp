@@ -60,18 +60,16 @@ template void *qMetaTypeConstructHelper<Icon_Type>(const Icon_Type *);
 namespace AlibabaCloud {
 namespace OSS {
 
+// Declaration only: real bodies are sourceless match-lib LIBRARY entries
+// (caseInsensitiveLess 0x002d7ab4/216 B, caseSensitiveLess 0x002db66c/30 B).
+// An inline `a < b` body here would emit a wrong weak definition for the
+// case-insensitive comparator if ever instantiated.
 struct caseInsensitiveLess {
-    bool operator()(const std::string &a, const std::string &b) const
-    {
-        return a < b;
-    }
+    bool operator()(const std::string &a, const std::string &b) const;
 };
 
 struct caseSensitiveLess {
-    bool operator()(const std::string &a, const std::string &b) const
-    {
-        return a < b;
-    }
+    bool operator()(const std::string &a, const std::string &b) const;
 };
 
 typedef std::map<std::string, std::string, caseInsensitiveLess> MapCI;
