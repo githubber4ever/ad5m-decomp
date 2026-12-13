@@ -831,6 +831,31 @@ public:
     // ctor @0x15f47a), m_videoMutex/m_dlMutex (pthread_mutex_init
     // @0x15f41a/@0x15f436, lock/unlock in the flag/progress pairs).
     // +0x1c is a bool (ctor strb [r4,#0x1c]=0 @0x15f488), not pad.
+    // Tail (ctor/D1/slot_connect_cloud, beyond field_0xfc):
+    // +0x100..+0x10f, size 0x110 (ff_batch7_extra.cpp pad[0x10c]
+    // after 8B QObject head). +0x100 is a QMutex (8B Qt4.8.6:
+    // d_ptr + contended word): ctor r0=this+0x100, r1=0,
+    // _ZN6QMutexC1ENS_13RecursionModeE @0x15f3de; D1
+    // _ZN6QMutexD1Ev(this+0x100) @0x15f8f2. +0x104/+0x108 are a
+    // std::shared_ptr pair: ctor str 0 [+0x104]/[+0x108]
+    // @0x15f3e6/0x15f3ea, operator new(4) @0x15f3ee then
+    // _ZN4ssio6clientC1Ev @0x15f3f4 (UND in firmwareExe) with
+    // str [+0x10c] @0x15f3f8 storing the heap object ptr into
+    // the shared_ptr's object half (+0x104 is the first half;
+    // +0x108 the control half, _Sp_counted_base::_M_release
+    // @0x15f8e6 in D1). D1 @0x15f8ce: ldr [+0x10c] (object ptr,
+    // ~ssio::client call @0x15f8d6, operator delete @0x15f8dc).
+    // slot_connect_cloud @0x160588: ldr [+0x10c]->r5,
+    // ldmia (shared_ptr copy from a temp local) then
+    // str [+0x104]/str [+0x108] @0x1605ac/0x1605e6 (shared_ptr
+    // assign), ldr [+0x104]->r8 passed as socket this
+    // (mov r0,r8; socket::on @0x160630). No member name for
+    // the pair is evidenced (no metaObject/UI string), so it
+    // keeps offset names; _ZN4ssio6client* are UND, so the
+    // pair is typed by storage shape only, never by the
+    // external class layout. cancelStatusUpdate ldr/str
+    // [+0x40] @0x160e4c/0x160e64 is a lock-free word inside
+    // pad3c (+0x3c..+0x43), not m_videoMutex (+0x44).
     int field_0x08;                  // +0x08 (ctor str 0 @0x15f48a)
     bool field_0x0c;                 // +0x0c (ctor strb 0 @0x15f5f6)
     std::string strings_0x10[3];     // +0x10/+0x14/+0x18 (empty-rep)
@@ -846,7 +871,7 @@ public:
     uint8_t pad3c[0x08];             // +0x3c..+0x43
     pthread_mutex_t m_videoMutex;    // +0x44 (size 0x18 -> 0x5c)
     pthread_mutex_t m_dlMutex;       // +0x5c (size 0x18 -> 0x74)
-    pthread_mutex_t field_0x74;      // +0x74 (mutex_init @0x15f42c)
+    pthread_mutex_t m_jobMutex;      // +0x74 (mutex_init @0x15f42c; locked in setPolarPrinterJobId @0x162622)
     pthread_mutex_t field_0x8c;      // +0x8c (mutex_init @0x15f440)
     std::string strings_0xa4[18];    // +0xa4..+0xe8 (empty-rep)
     bool field_0xec;                 // +0xec (ctor strb 0 @0x15f5e4)
@@ -856,6 +881,12 @@ public:
     uint8_t pad3[0x03];
     QTimer *m_networkTimer;          // +0xf8
     int field_0xfc;                  // +0xfc (ctor str 0 @0x15f5f8)
+    struct {
+        uint8_t m_clientMutex[0x08]; // +0x100 QMutex (ctor @0x15f3de, D1 @0x15f8f2)
+        void *field_0x104;           // +0x104 shared_ptr object half (ssio::client*)
+        void *field_0x108;           // +0x108 shared_ptr control half
+        void *field_0x10c;           // +0x10c (heap object ptr store @0x15f3f8)
+    } m_client;                      // +0x100, sizeof 0x10 -> total 0x110
 
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     virtual const QMetaObject *metaObject() const;
