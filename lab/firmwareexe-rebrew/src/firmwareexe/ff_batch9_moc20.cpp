@@ -1,0 +1,62 @@
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+enum Filament_Type {};
+class QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+extern void _b9_dummy0(); extern void _b9_dummy1();
+static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
+class GuiderFilament : public QDialog {
+public:
+    void closeWidget();
+    void confirmType(Filament_Type, int);
+    void on_filamentType_clicked();
+    void on_load_clicked();
+    void on_cancel_clicked();
+    void doLoadProgress();
+    void on_back_clicked();
+    void on_drop_clicked();
+    void on_back2_clicked();
+    void on_print_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+// 0x0026d444
+// 0x0026d488
+void GuiderFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        GuiderFilament *_t = static_cast<GuiderFilament *>(_o);
+        switch (_id) {
+        case 0: _t->closeWidget(); break;
+        case 1: _t->confirmType((*reinterpret_cast< Filament_Type(*)>(_a[1])),(*reinterpret_cast< int(*)>(_a[2]))); break;
+        case 2: _t->on_filamentType_clicked(); break;
+        case 3: _t->on_load_clicked(); break;
+        case 4: _t->on_cancel_clicked(); break;
+        case 5: _t->doLoadProgress(); break;
+        case 6: _t->on_back_clicked(); break;
+        case 7: _t->on_drop_clicked(); break;
+        case 8: _t->on_back2_clicked(); break;
+        case 9: _t->on_print_clicked(); break;
+        default: ;
+        }
+    }
+}
+int GuiderFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0) return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 10) qt_static_metacall(this, _c, _id, _a);
+        _id -= 10;
+    }
+    return _id;
+}
+void _b9_seed_caller(int c, int id) { _b9_seed(c, id); if (c == 1) _b9_seed(0, id); }

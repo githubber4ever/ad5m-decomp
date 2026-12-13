@@ -1,0 +1,55 @@
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+
+class QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class QDialog : public QWidget {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+extern void _b9_dummy0(); extern void _b9_dummy1();
+static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
+class NetworkMode : public QDialog {
+public:
+    void on_switchMode_clicked();
+    void on_reflash_clicked();
+    void enableSwitch();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+// 0x00270304
+// 0x0027031c
+void NetworkMode::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        NetworkMode *_t = static_cast<NetworkMode *>(_o);
+        switch (_id) {
+        case 0: _t->on_switchMode_clicked(); break;
+        case 1: _t->on_reflash_clicked(); break;
+        case 2: _t->enableSwitch(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+int NetworkMode::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0) return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 3) qt_static_metacall(this, _c, _id, _a);
+        _id -= 3;
+    }
+    return _id;
+}
+void _b9_seed_caller(int c, int id) { _b9_seed(c, id); if (c == 1) _b9_seed(0, id); }

@@ -1,0 +1,67 @@
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+enum Filament_Type {};
+class QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class Home : public QDialog {
+public:
+    void getTemperature();
+    void doTranslationLabel();
+    void on_info_clicked();
+    void on_back_clicked();
+    void on_led_clicked();
+    void on_infoAdm_clicked();
+    void on_platform_clicked();
+    void on_extruderL_clicked();
+    void getTempValue(int);
+    void on_platformAdm_clicked();
+    void on_extruderAdm_clicked();
+    void on_fileList_clicked();
+    void on_remove_clicked();
+    void on_ossInfo_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+// 0x00267988
+// 0x002679dc
+void Home::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        Home *_t = static_cast<Home *>(_o);
+        switch (_id) {
+        case 0: _t->getTemperature(); break;
+        case 1: _t->doTranslationLabel(); break;
+        case 2: _t->on_info_clicked(); break;
+        case 3: _t->on_back_clicked(); break;
+        case 4: _t->on_led_clicked(); break;
+        case 5: _t->on_infoAdm_clicked(); break;
+        case 6: _t->on_platform_clicked(); break;
+        case 7: _t->on_extruderL_clicked(); break;
+        case 8: _t->getTempValue((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 9: _t->on_platformAdm_clicked(); break;
+        case 10: _t->on_extruderAdm_clicked(); break;
+        case 11: _t->on_fileList_clicked(); break;
+        case 12: _t->on_remove_clicked(); break;
+        case 13: _t->on_ossInfo_clicked(); break;
+        default: ;
+        }
+    }
+}
+int Home::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0) return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 14) qt_static_metacall(this, _c, _id, _a);
+        _id -= 14;
+    }
+    return _id;
+}

@@ -1,0 +1,66 @@
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+
+class QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class QDialog : public QWidget {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class WeightAdjust : public QDialog {
+public:
+    void on_close_clicked();
+    void getWeightValue();
+    void on_H1_clicked();
+    void goMove();
+    void on_H2S500_clicked();
+    void on_H3S200_clicked();
+    void on_moveUp_clicked();
+    void on_Point_clicked();
+    void on_moveDown_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+// 0x0026d28c
+// 0x0026d2c4
+void WeightAdjust::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        WeightAdjust *_t = static_cast<WeightAdjust *>(_o);
+        switch (_id) {
+        case 0: _t->on_close_clicked(); break;
+        case 1: _t->getWeightValue(); break;
+        case 2: _t->on_H1_clicked(); break;
+        case 3: _t->goMove(); break;
+        case 4: _t->on_H2S500_clicked(); break;
+        case 5: _t->on_H3S200_clicked(); break;
+        case 6: _t->on_moveUp_clicked(); break;
+        case 7: _t->on_Point_clicked(); break;
+        case 8: _t->on_moveDown_clicked(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+int WeightAdjust::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 9)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 9;
+    }
+    return _id;
+}

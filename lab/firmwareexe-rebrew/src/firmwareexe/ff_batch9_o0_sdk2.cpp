@@ -1,0 +1,295 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <errno.h>
+#include <time.h>
+#include <pthread.h>
+#include <sys/stat.h>
+#include <string>
+#include <vector>
+#include <functional>
+
+struct tm_zip_s {
+    unsigned int tm_sec;
+    unsigned int tm_min;
+    unsigned int tm_hour;
+    unsigned int tm_mday;
+    unsigned int tm_mon;
+    unsigned int tm_year;
+};
+
+namespace ffsdk {
+
+class Utils {
+public:
+    static bool isThreadExists(pthread_t tid);
+    static int createThread(pthread_t *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
+    static std::string combine(const std::string &dir, const std::string &name);
+};
+
+// 0x0027b3a4
+std::string Utils::combine(const std::string &dir, const std::string &name)
+{
+    std::string prefix = dir;
+    if (prefix.empty()) {
+        prefix = "/";
+    } else if (dir[dir.size() - 1] != '/' && !name.empty()) {
+        prefix = dir + "/";
+    }
+    return prefix + name;
+}
+
+extern void *serverThreadFunc(void *arg);
+extern unsigned int g_crc32_table[256];
+
+class CommServer {
+public:
+    uint8_t pad[0x0c];
+    CommServer();
+    virtual ~CommServer();
+};
+
+class NetworkServer : public CommServer {
+public:
+    bool m_flag;                    // +0x10
+    int m_timeout;                  // +0x14
+    std::string m_ip;               // +0x18
+    unsigned int m_port;            // +0x1c
+    int m_backlog;                  // +0x20
+    int m_fd;                       // +0x24
+    pthread_t m_thread;             // +0x28
+    std::vector<pthread_t> m_conns; // +0x2c
+
+    NetworkServer(const std::string &ip, unsigned int port, bool flag, int timeout);
+    virtual ~NetworkServer();
+    int startup();
+    int start();
+    int stop();
+};
+
+class IOBase {
+public:
+    static void close(int fd);
+};
+
+// 0x00278f58
+NetworkServer::NetworkServer(const std::string &ip, unsigned int port, bool flag, int timeout)
+    : CommServer(), m_flag(flag), m_timeout(timeout), m_ip(ip), m_port(port),
+      m_backlog(10), m_fd(-1), m_thread(0), m_conns()
+{
+    unsigned int c;
+    int i, j;
+    for (i = 0; i < 256; ++i) {
+        c = static_cast<unsigned int>(i);
+        for (j = 0; j < 8; ++j) {
+            if (c & 1)
+                c = 0xedb88320U ^ (c >> 1);
+            else
+                c = c >> 1;
+        }
+        g_crc32_table[i] = c;
+    }
+}
+
+// 0x002790c4
+int NetworkServer::start()
+{
+    if (Utils::isThreadExists(m_thread)) {
+        return 0;
+    }
+    m_fd = startup();
+    if (m_fd <= 0) {
+        fprintf(stderr, "NetworkServer::start(%d) startup failed\n", 78);
+        return m_fd;
+    }
+    if (Utils::createThread(&m_thread, serverThreadFunc, this, 0x100000) != 0) {
+        fprintf(stderr, "NetworkServer::start(%d) createThread failed: %s\n", 83, strerror(errno));
+        return -errno;
+    }
+    return 0;
+}
+
+// 0x0027917c
+int NetworkServer::stop()
+{
+    for (size_t i = 0; i < m_conns.size(); ++i) {
+        if (pthread_cancel(m_conns[i]) != 0) {
+            fprintf(stderr, "NetworkServer::stop(%d) cancel failed: %s\n", 93, strerror(errno));
+            return -errno;
+        }
+    }
+    if (pthread_cancel(m_thread) != 0) {
+        fprintf(stderr, "NetworkServer::stop(%d) cancel failed: %s\n", 98, strerror(errno));
+        return -errno;
+    }
+    IOBase::close(m_fd);
+    m_conns.clear();
+    return 0;
+}
+
+class ZipImpl {
+public:
+    int fileTime(const std::string &filename, tm_zip_s &tmzip);
+};
+
+// 0x0027d5cc
+int ZipImpl::fileTime(const std::string &filename, tm_zip_s &tmzip)
+{
+    int ret = 0;
+    time_t t = 0;
+    if (filename != "-") {
+        struct stat64 st;
+        if (stat64(filename.c_str(), &st) == 0) {
+            t = st.st_mtime;
+            ret = 1;
+        }
+    }
+    struct tm *filedate = localtime(&t);
+    tmzip.tm_sec = filedate->tm_sec;
+    tmzip.tm_min = filedate->tm_min;
+    tmzip.tm_hour = filedate->tm_hour;
+    tmzip.tm_mday = filedate->tm_mday;
+    tmzip.tm_mon = filedate->tm_mon;
+    tmzip.tm_year = filedate->tm_year;
+    return ret;
+}
+
+struct FileInfo {
+    uint32_t pad[5];
+    ~FileInfo();
+};
+
+struct AsyncEntryListParam {
+    bool a;                                                         // +0x00
+    bool b;                                                         // +0x01
+    bool c;                                                         // +0x02
+    std::string path;                                               // +0x04
+    std::string filter;                                             // +0x08
+    std::vector<std::string> exts;                                  // +0x0c
+    std::function<void(int, const std::vector<FileInfo> &)> cb;     // +0x18
+
+    AsyncEntryListParam(const AsyncEntryListParam &other);
+    ~AsyncEntryListParam();
+};
+
+class FileManager {
+public:
+    static int entryList(std::vector<FileInfo> &list, const std::string &path,
+                         bool a, bool b, bool c,
+                         const std::string &filter, const std::vector<std::string> &exts);
+};
+
+// 0x002752c8
+void *asyncEntryListThread(void *arg)
+{
+    std::vector<FileInfo> list;
+    AsyncEntryListParam param(*static_cast<AsyncEntryListParam *>(arg));
+    delete static_cast<AsyncEntryListParam *>(arg);
+    int ret = FileManager::entryList(list, param.path, param.a, param.b, param.c, param.filter, param.exts);
+    if (param.cb) {
+        param.cb(ret, list);
+    }
+    pthread_exit(&ret);
+}
+
+} // namespace ffsdk
+
+extern "C" {
+void *curl_easy_init();
+int curl_easy_setopt(void *curl, int opt, ...);
+int curl_easy_perform(void *curl);
+void curl_easy_cleanup(void *curl);
+void free(void *ptr);
+}
+
+extern size_t write_data_cb(void *ptr, size_t size, size_t nmemb, void *userp);
+
+struct MemoryBuf {
+    char *data;
+    size_t size;
+    size_t cap;
+};
+
+class NetworkManager {
+public:
+    int m_timeout;
+    int get(const std::string &url, std::string &resp);
+};
+
+// 0x002cab78
+int NetworkManager::get(const std::string &url, std::string &resp)
+{
+    int ret = 0;
+    void *curl;
+    int res;
+    MemoryBuf buf;
+    buf.data = 0;
+    buf.size = 0;
+    curl = curl_easy_init();
+    if (!curl) {
+        return ret;
+    }
+    do {
+        if (m_timeout > 0) {
+            curl_easy_setopt(curl, 13, m_timeout);
+        }
+        curl_easy_setopt(curl, 64, 0);
+        curl_easy_setopt(curl, 81, 0);
+        curl_easy_setopt(curl, 10002, url.c_str());
+        curl_easy_setopt(curl, 80, 1);
+        curl_easy_setopt(curl, 20011, write_data_cb);
+        curl_easy_setopt(curl, 10001, &buf);
+        res = curl_easy_perform(curl);
+        if (res == 0) {
+            buf.data[buf.size] = '\0';
+            resp = buf.data;
+        } else {
+            resp = "curl_easy_perform failed";
+            ret = -1;
+            break;
+        }
+    } while (0);
+    if (buf.data) {
+        free(buf.data);
+    }
+    if (curl) {
+        curl_easy_cleanup(curl);
+    }
+    return ret;
+}
+
+class CloudClient {
+public:
+    uint8_t pad0[0x158];
+    void (*m_snapCb)(void *, std::string &); // +0x158
+    void *m_snapArg;                         // +0x15c
+    std::string m_snapshot;                  // +0x160
+    pthread_mutex_t m_snapMtx;               // +0x164
+
+    void updateSnapshot(const std::string &path);
+    int generateSnapshot();
+};
+
+// 0x002c8464
+int CloudClient::generateSnapshot()
+{
+    std::string path;
+    pthread_mutex_lock(&m_snapMtx);
+    if (m_snapCb) {
+        m_snapCb(m_snapArg, path);
+        struct stat st;
+        if (path.empty() || stat(path.c_str(), &st) != 0) {
+            path = "";
+        }
+    } else {
+        puts("snapshot callback is null");
+    }
+    if (path.empty()) {
+        m_snapshot = "";
+    } else {
+        updateSnapshot(path);
+    }
+    pthread_mutex_unlock(&m_snapMtx);
+    return 0;
+}

@@ -1,0 +1,63 @@
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+enum Filament_Type {};
+class QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class SelectFilament : public QDialog {
+public:
+    void confirmType(Filament_Type, int);
+    void on_btnPLA_clicked();
+    void on_btnPLA_CF_clicked();
+    void on_btnABS_clicked();
+    void on_btnPETG_clicked();
+    void on_btnPETG_CF_clicked();
+    void on_btnTPU_clicked();
+    void on_defineType_clicked();
+    void getTempValue(int);
+    void on_toolButton_clicked();
+    void on_btnPC_clicked();
+    void on_btnPA_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+// 0x0026b29c
+// 0x0026b2f0
+void SelectFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        SelectFilament *_t = static_cast<SelectFilament *>(_o);
+        switch (_id) {
+        case 0: _t->confirmType((*reinterpret_cast< Filament_Type(*)>(_a[1])),(*reinterpret_cast< int(*)>(_a[2]))); break;
+        case 1: _t->on_btnPLA_clicked(); break;
+        case 2: _t->on_btnPLA_CF_clicked(); break;
+        case 3: _t->on_btnABS_clicked(); break;
+        case 4: _t->on_btnPETG_clicked(); break;
+        case 5: _t->on_btnPETG_CF_clicked(); break;
+        case 6: _t->on_btnTPU_clicked(); break;
+        case 7: _t->on_defineType_clicked(); break;
+        case 8: _t->getTempValue((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 9: _t->on_toolButton_clicked(); break;
+        case 10: _t->on_btnPC_clicked(); break;
+        case 11: _t->on_btnPA_clicked(); break;
+        default: ;
+        }
+    }
+}
+int SelectFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0) return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 12) qt_static_metacall(this, _c, _id, _a);
+        _id -= 12;
+    }
+    return _id;
+}

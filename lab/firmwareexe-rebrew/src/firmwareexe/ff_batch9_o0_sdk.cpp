@@ -1,0 +1,290 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <ctype.h>
+#include <string.h>
+#include <errno.h>
+#include <pwd.h>
+#include <unistd.h>
+#include <sys/stat.h>
+#include <string>
+
+// ============================================================
+// StatusDetail (default ctor, copy ctor, copy assignment)
+// ============================================================
+
+struct StatusDetail {
+    std::string s0;  // +0x00
+    std::string s1;  // +0x04
+    std::string s2;  // +0x08
+    std::string s3;  // +0x0c
+    std::string s4;  // +0x10
+    std::string s5;  // +0x14
+    int i6;          // +0x18
+    int i7;          // +0x1c
+    int i8;          // +0x20
+    std::string s9;  // +0x24
+    std::string s10; // +0x28
+    int i11;         // +0x2c
+    std::string s12; // +0x30
+    std::string s13; // +0x34
+    std::string s14; // +0x38
+    std::string s15; // +0x3c
+    int i16;         // +0x40
+    int i17;         // +0x44
+    struct Pair { int a; int b; };
+    Pair d18;        // +0x48
+    Pair d19;        // +0x50
+    int i20;         // +0x58
+    int i21;         // +0x5c
+    int i22;         // +0x60
+    int i23;         // +0x64
+    int i24;         // +0x68
+    int i25;         // +0x6c
+
+    StatusDetail();
+    StatusDetail(const StatusDetail &other);
+    StatusDetail &operator=(const StatusDetail &other);
+};
+
+// 0x002ca0f0
+StatusDetail::StatusDetail() = default;
+
+// 0x002ca4cc
+StatusDetail::StatusDetail(const StatusDetail &other) = default;
+
+// 0x002ca7b4
+StatusDetail &StatusDetail::operator=(const StatusDetail &other) = default;
+
+// ============================================================
+// ffsdk::CommServer::CommListener & ffsdk::FileManager
+// ============================================================
+
+namespace ffsdk {
+
+class CommServer {
+public:
+    class CommListener {
+    public:
+        void *m_a; // +0x04
+        void *m_b; // +0x08
+        CommListener();
+        virtual ~CommListener();
+    };
+};
+
+// 0x002723c4
+CommServer::CommListener::CommListener()
+    : m_a(0), m_b(0)
+{
+}
+
+enum FileType {
+    TYPE_NONE = 0,
+    TYPE_FILE = 1,
+    TYPE_DIR = 2
+};
+
+struct FileInfo {
+    FileType type;     // +0x00
+    unsigned int size; // +0x04
+    long mtime;        // +0x08
+    std::string name;  // +0x0c
+    std::string user;  // +0x10
+
+    FileInfo();
+    ~FileInfo();
+};
+
+class FileManager {
+public:
+    static FileType type(const std::string &path);
+    static FileInfo makeFileInfo(const std::string &name, const struct stat &st);
+    static std::string filePath(const std::string &fullPath);
+    static std::string fileName(const std::string &fullPath);
+    static bool exists(const std::string &path);
+    static int _removeDir(const std::string &path, bool keepRoot);
+    static int removeDir(const std::string &path, bool keepRoot);
+    static int mkdir(const std::string &path);
+    static int remove(const std::string &path);
+};
+
+// 0x00273ffc
+FileType FileManager::type(const std::string &path)
+{
+    struct stat st;
+    if (stat(path.c_str(), &st) < 0) {
+        fprintf(stderr, "stat(%d) %s failed: %s\n", 156, path.c_str(), strerror(errno));
+        return TYPE_NONE;
+    }
+    if (S_ISDIR(st.st_mode))
+        return TYPE_DIR;
+    return TYPE_FILE;
+}
+
+// 0x002751bc
+FileInfo FileManager::makeFileInfo(const std::string &name, const struct stat &st)
+{
+    FileInfo info;
+    info.type = S_ISDIR(st.st_mode) ? TYPE_DIR : TYPE_FILE;
+    info.name = name;
+    info.size = st.st_size;
+    info.mtime = st.st_mtime;
+    struct passwd *pw = getpwuid(st.st_uid);
+    if (pw) {
+        info.user = pw->pw_name;
+    } else {
+        info.user.clear();
+    }
+    return info;
+}
+
+// 0x002741a0
+std::string FileManager::filePath(const std::string &fullPath)
+{
+    std::string empty("");
+    if (fullPath.empty())
+        return empty;
+    size_t pos = fullPath.find_last_of("/");
+    if (pos == std::string::npos)
+        return empty;
+    return fullPath.substr(0, pos);
+}
+
+// 0x002740e4
+std::string FileManager::fileName(const std::string &fullPath)
+{
+    std::string empty("");
+    if (fullPath.empty())
+        return empty;
+    size_t pos = fullPath.find_last_of("/");
+    if (pos == std::string::npos)
+        return empty;
+    return fullPath.substr(pos + 1);
+}
+
+
+// 0x002743f4
+int FileManager::removeDir(const std::string &path, bool keepRoot)
+{
+    if (!exists(path)) {
+        fprintf(stderr, "removeDir(%d) %s not exist\n", 246, path.c_str());
+        return 0;
+    }
+    if (type(path) != TYPE_DIR) {
+        fprintf(stderr, "removeDir(%d) %s not dir\n", 250, path.c_str());
+        return -1;
+    }
+    int ret = _removeDir(path, keepRoot);
+    sync();
+    return ret;
+}
+
+// 0x00274258
+int FileManager::mkdir(const std::string &path)
+{
+    if (access(path.c_str(), F_OK) != 0) {
+        int ret = ::mkdir(path.c_str(), 0755);
+        if (ret != 0) {
+            fprintf(stderr, "mkdir(%d) %s failed: %s\n", 207, path.c_str(), strerror(errno));
+            return -1;
+        }
+        return 0;
+    }
+    FileType t = type(path);
+    if (t != TYPE_DIR) {
+        fprintf(stderr, "mkdir(%d) %s not dir\n", 214, path.c_str());
+        return -1;
+    }
+    sync();
+    return 0;
+}
+
+// 0x00274320
+int FileManager::remove(const std::string &path)
+{
+    if (!exists(path)) {
+        fprintf(stderr, "remove(%d) %s not exist\n", 224, path.c_str());
+        return 0;
+    }
+    int ret = 0;
+    FileType t = type(path);
+    if (t == TYPE_DIR) {
+        return removeDir(path, false);
+    }
+    if (t == TYPE_FILE) {
+        if (::remove(path.c_str()) != 0) {
+            fprintf(stderr, "remove(%d) %s failed: %s\n", 235, path.c_str(), strerror(errno));
+            ret = -errno;
+        }
+    }
+    sync();
+    return ret;
+}
+
+class Utils {
+public:
+    static bool startWith(const std::string &str, const std::string &prefix, bool caseSensitive);
+    static bool endWith(const std::string &str, const std::string &suffix, bool caseSensitive);
+};
+
+// 0x0027b484
+bool Utils::startWith(const std::string &str, const std::string &prefix, bool caseSensitive)
+{
+    if (prefix.empty())
+        return true;
+    if (str.size() < prefix.size())
+        return false;
+    for (size_t i = 0; i < prefix.size(); ++i) {
+        if (str[i] != prefix[i] && !caseSensitive && tolower(str[i]) != tolower(prefix[i]))
+            return false;
+    }
+    return true;
+}
+
+// 0x0027b554
+bool Utils::endWith(const std::string &str, const std::string &suffix, bool caseSensitive)
+{
+    if (suffix.empty())
+        return true;
+    size_t diff = str.size() - suffix.size();
+    if (diff == 0)
+        return false;
+    for (size_t i = 0; i < suffix.size(); ++i) {
+        if (str[diff + i] != suffix[i] && !caseSensitive && tolower(str[diff + i]) != tolower(suffix[i]))
+            return false;
+    }
+    return true;
+}
+
+} // namespace ffsdk
+
+namespace ffupserver {
+
+struct ResponseResult {
+    int code;
+    std::string msg;
+};
+
+class UpdateServerImpl {
+public:
+    static bool isResponseCodeSuccess(int code);
+    void errorOccured(int err, const std::string &msg);
+    int checkDownloadResult(int ret, const std::string &url, const ResponseResult &resp);
+};
+
+// 0x002ce4b4
+int UpdateServerImpl::checkDownloadResult(int ret, const std::string &url, const ResponseResult &resp)
+{
+    int code = ret;
+    if (code < 0 || (code == 0 && !isResponseCodeSuccess(resp.code))) {
+        code = -1;
+        errorOccured(code, resp.msg);
+        fprintf(stderr, "download %s failed: %s\n", url.c_str(), resp.msg.c_str());
+    } else if (code == 1) {
+        fprintf(stderr, "download canceled\n");
+    }
+    return code;
+}
+
+} // namespace ffupserver

@@ -1,0 +1,215 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/stat.h>
+#include <string>
+
+// ============================================================
+// Qt resource init/cleanup + destructor class
+// ============================================================
+
+extern bool qRegisterResourceData(int version, const unsigned char *tree,
+                                  const unsigned char *name, const unsigned char *data);
+extern bool qUnregisterResourceData(int version, const unsigned char *tree,
+                                    const unsigned char *name, const unsigned char *data);
+
+static const unsigned char qt_resource_data_res[8192] = { 1 };
+static const unsigned char qt_resource_name_res[4096] = { 2 };
+static const unsigned char qt_resource_struct_res[4096] = { 3 };
+
+// 0x002722fc
+int qInitResources_resource()
+{
+    qRegisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
+    return 1;
+}
+
+// 0x0027231c
+int qCleanupResources_resource()
+{
+    qUnregisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
+    return 1;
+}
+
+struct qCleanupResources_resource__dest_class__ {
+    ~qCleanupResources_resource__dest_class__();
+};
+
+// 0x0027233c
+qCleanupResources_resource__dest_class__::~qCleanupResources_resource__dest_class__()
+{
+    qUnregisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
+}
+
+// ============================================================
+// C helpers
+// ============================================================
+
+extern "C" {
+
+// 0x00251dec
+void PRINTFLOG()
+{
+}
+
+extern char g_crashLogPath[512];
+
+// 0x000cd3b4
+void setCrashLogPath(const char *path)
+{
+    if (!path)
+        return;
+    int i = 0;
+    while (path[i] != '\0') {
+        g_crashLogPath[i] = path[i];
+        ++i;
+        if (i == 511)
+            break;
+    }
+    g_crashLogPath[i] = '\0';
+}
+
+} // extern "C"
+
+// ============================================================
+// QtLog
+// ============================================================
+
+class QtLog {
+public:
+    uint8_t pad[0x10];
+    int m_fd;              // +0x10
+    const char *m_logPath; // +0x14
+
+    int openLog();
+    int closeLog();
+    int getFileSize();
+};
+
+// 0x000ccc60
+int QtLog::closeLog()
+{
+    if (m_fd >= 0) {
+        close(m_fd);
+        m_fd = -1;
+    }
+    return 0;
+}
+
+// 0x000ccc10
+int QtLog::openLog()
+{
+    if (m_fd >= 0)
+        return 0;
+    m_fd = open(m_logPath, O_WRONLY | O_CREAT | O_APPEND, 0666);
+    if (m_fd < 0) {
+        fprintf(stderr, "open log failed: %s\n", strerror(errno));
+        return -errno;
+    }
+    return 0;
+}
+
+// 0x000ccc80
+int QtLog::getFileSize()
+{
+    if (m_fd < 0)
+        return 0;
+    struct stat st;
+    if (fstat(m_fd, &st) < 0) {
+        fprintf(stderr, "fstat log failed: %s\n", strerror(errno));
+        return -errno;
+    }
+    return st.st_size;
+}
+
+// ============================================================
+// QrencodeApp, Print, PrintList
+// ============================================================
+
+struct QWidgetData {
+    uint32_t winid;
+    uint32_t widget_attributes;
+};
+
+class QWidgetStub {
+public:
+    uint8_t pad[0x10];
+    QWidgetData *data; // +0x10
+};
+
+struct QrencodeAppUi {
+    void *pad0;
+    QWidgetStub *widget; // +0x04
+};
+
+class QrencodeApp {
+public:
+    uint8_t pad[0x14];
+    QrencodeAppUi *ui; // +0x14
+
+    void createQrencode();
+    void changePrinterName();
+};
+
+// 0x001af01c
+void QrencodeApp::changePrinterName()
+{
+    if (ui->widget->data->widget_attributes & 0x8000) {
+        createQrencode();
+    }
+}
+
+class Print {
+public:
+    uint8_t pad[0x3dc];
+    float m_coolRightFan; // +0x3dc
+    uint8_t pad3e0;       // +0x3e0
+    bool m_fanChanged;    // +0x3e1
+
+    void resetCoollingFan();
+    void on_coolRightFanDec_clicked();
+};
+
+// 0x0013b0bc
+void Print::on_coolRightFanDec_clicked()
+{
+    m_fanChanged = true;
+    m_coolRightFan = static_cast<float>(m_coolRightFan - 0.099);
+    resetCoollingFan();
+}
+
+class QObject {
+public:
+    void *d_ptr;
+    QObject(QObject *parent = 0);
+    virtual ~QObject();
+};
+
+class QTimer {
+public:
+    void *d;
+    QTimer();
+    ~QTimer();
+};
+
+class PrintList : public QObject {
+public:
+    QTimer m_timer; // +0x08
+    int m_a;        // +0x0c
+    int m_b;        // +0x10
+    int m_c;        // +0x14
+
+    PrintList();
+    virtual ~PrintList();
+};
+
+// 0x000aa764
+PrintList::PrintList()
+    : QObject(0), m_a(0), m_b(0), m_c(0)
+{
+}

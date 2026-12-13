@@ -1,0 +1,314 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+#include <string>
+#include <map>
+#include <deque>
+#include <utility>
+
+namespace AlibabaCloud {
+namespace OSS {
+namespace Json {
+
+typedef int Int;
+typedef unsigned int UInt;
+typedef int64_t Int64;
+typedef uint64_t UInt64;
+typedef Int64 LargestInt;
+typedef UInt64 LargestUInt;
+typedef unsigned int ArrayIndex;
+
+enum ValueType {
+    nullValue = 0,
+    intValue,
+    uintValue,
+    realValue,
+    stringValue,
+    booleanValue,
+    arrayValue,
+    objectValue
+};
+
+enum CommentPlacement {
+    commentBefore = 0,
+    commentAfterOnSameLine,
+    commentAfter,
+    numberOfCommentPlacement
+};
+
+class StaticString {
+public:
+    const char *c_str() const { return c_str_; }
+private:
+    const char *c_str_;
+};
+
+class Value {
+public:
+    class CZString {
+    public:
+        enum DuplicationPolicy { noDuplication = 0, duplicate, duplicateOnCopy };
+        CZString(ArrayIndex index);
+        void swap(CZString &other);
+        const char *cstr_;
+        union {
+            ArrayIndex index_;
+            struct {
+                unsigned policy_ : 2;
+                unsigned length_ : 30;
+            } storage_;
+        };
+    };
+
+    typedef std::map<CZString, Value> ObjectValues;
+
+    union ValueHolder {
+        LargestInt int_;
+        LargestUInt uint_;
+        double real_;
+        bool bool_;
+        char *string_;
+        ObjectValues *map_;
+    };
+
+    Value(Int value);
+    Value(UInt value);
+    Value(Int64 value);
+    Value(UInt64 value);
+    Value(double value);
+    Value(const StaticString &value);
+    Value(bool value);
+    Value(const Value &other);
+
+    void initBasic(ValueType type, bool allocated = false);
+    void dupPayload(const Value &other);
+    void releasePayload();
+    void dupMeta(const Value &other);
+    void copyPayload(const Value &other);
+    void swapPayload(Value &other);
+
+    bool operator<(const Value &other) const;
+    bool operator<=(const Value &other) const;
+    bool operator>=(const Value &other) const;
+    bool operator>(const Value &other) const;
+    bool operator==(const Value &other) const;
+    bool operator!=(const Value &other) const;
+
+    bool isNull() const;
+    operator bool() const;
+    ArrayIndex size() const;
+    bool isValidIndex(ArrayIndex index) const;
+
+    Value &operator=(const Value &other);
+    Value &operator[](ArrayIndex index);
+    Value &operator[](const char *key);
+    Value &operator[](const std::string &key);
+    Value &operator[](const StaticString &key);
+    Value &resolveReference(const char *key);
+    Value &resolveReference(const char *key, const char *end);
+    Value &append(const Value &value);
+
+    const Value *find(const char *begin, const char *end) const;
+    bool isMember(const char *key) const;
+    bool isMember(const char *begin, const char *end) const;
+    bool removeMember(const char *key, Value *removed);
+    bool removeMember(const char *begin, const char *end, Value *removed);
+
+    void setComment(const char *comment, size_t len, CommentPlacement placement);
+    void setComment(const char *comment, CommentPlacement placement);
+    void setComment(const std::string &comment, CommentPlacement placement);
+
+    ValueHolder value_;
+    struct {
+        unsigned int value_type_ : 8;
+        unsigned int allocated_ : 1;
+    } bits_;
+    void *comments_;
+    ptrdiff_t start_;
+    ptrdiff_t limit_;
+};
+
+Value::CZString::CZString(ArrayIndex index) : cstr_(0), index_(index) {}
+
+void Value::CZString::swap(CZString &other) {
+    std::swap(cstr_, other.cstr_);
+    std::swap(index_, other.index_);
+}
+
+Value::Value(Int value) {
+    initBasic(intValue);
+    value_.int_ = value;
+}
+
+Value::Value(UInt value) {
+    initBasic(uintValue);
+    value_.uint_ = value;
+}
+
+Value::Value(Int64 value) {
+    initBasic(intValue);
+    value_.int_ = value;
+}
+
+Value::Value(UInt64 value) {
+    initBasic(uintValue);
+    value_.uint_ = value;
+}
+
+Value::Value(double value) {
+    initBasic(realValue);
+    value_.real_ = value;
+}
+
+Value::Value(const StaticString &value) {
+    initBasic(stringValue);
+    value_.string_ = const_cast<char *>(value.c_str());
+}
+
+Value::Value(bool value) {
+    initBasic(booleanValue);
+    value_.bool_ = value;
+}
+
+bool Value::operator<=(const Value &other) const {
+    return !(other < *this);
+}
+
+bool Value::operator>=(const Value &other) const {
+    return !(*this < other);
+}
+
+bool Value::operator!=(const Value &other) const {
+    return !(*this == other);
+}
+
+Value::operator bool() const {
+    return !isNull();
+}
+
+bool Value::isValidIndex(ArrayIndex index) const {
+    return index < size();
+}
+
+Value &Value::operator[](const char *key) {
+    return resolveReference(key, key + strlen(key));
+}
+
+Value &Value::operator[](const StaticString &key) {
+    return resolveReference(key.c_str());
+}
+
+bool Value::removeMember(const char *key, Value *removed) {
+    return removeMember(key, key + strlen(key), removed);
+}
+
+bool Value::isMember(const char *key) const {
+    return isMember(key, key + strlen(key));
+}
+
+void Value::setComment(const char *comment, CommentPlacement placement) {
+    setComment(comment, strlen(comment), placement);
+}
+
+void Value::setComment(const std::string &comment, CommentPlacement placement) {
+    setComment(comment.data(), comment.length(), placement);
+}
+
+class ValueIteratorBase {
+public:
+    typedef Value::ObjectValues::iterator ObjectIterator;
+    bool isEqual(const ValueIteratorBase &other) const;
+protected:
+    ObjectIterator current_;
+    bool isNull_;
+};
+
+bool ValueIteratorBase::isEqual(const ValueIteratorBase &other) const {
+    if (isNull_) {
+        return other.isNull_;
+    }
+    return current_ == other.current_;
+}
+
+class CharReader {
+public:
+    class Factory {
+    public:
+        Factory();
+        virtual ~Factory();
+    };
+    CharReader();
+    virtual ~CharReader();
+};
+
+CharReader::CharReader() {}
+
+CharReader::~CharReader() {}
+
+CharReader::Factory::Factory() {}
+
+class Writer {
+public:
+    Writer();
+    virtual ~Writer();
+};
+
+Writer::Writer() {}
+
+Writer::~Writer() {}
+
+class StreamWriter {
+public:
+    class Factory {
+    public:
+        Factory();
+        virtual ~Factory();
+    };
+    StreamWriter();
+    virtual ~StreamWriter();
+};
+
+StreamWriter::~StreamWriter() {}
+
+StreamWriter::Factory::Factory() {}
+
+StreamWriter::Factory::~Factory() {}
+
+class CharReaderBuilder : public CharReader::Factory {
+public:
+    Value &operator[](const std::string &key);
+    Value settings_;
+};
+
+Value &CharReaderBuilder::operator[](const std::string &key) {
+    return settings_[key];
+}
+
+class StreamWriterBuilder : public StreamWriter::Factory {
+public:
+    Value &operator[](const std::string &key);
+    Value settings_;
+};
+
+Value &StreamWriterBuilder::operator[](const std::string &key) {
+    return settings_[key];
+}
+
+class PathArgument {
+public:
+    PathArgument(const PathArgument &other);
+    PathArgument(PathArgument &&other);
+private:
+    std::string key_;
+    ArrayIndex index_;
+    int kind_;
+};
+
+PathArgument::PathArgument(const PathArgument &other) = default;
+
+PathArgument::PathArgument(PathArgument &&other) = default;
+
+} // namespace Json
+} // namespace OSS
+} // namespace AlibabaCloud

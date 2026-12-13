@@ -1,0 +1,131 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <errno.h>
+#include <unistd.h>
+#include <sys/wait.h>
+#include <unwind.h>
+#include <string>
+
+// ============================================================
+// Qt language resource init/cleanup + destructor class
+// ============================================================
+
+extern bool qRegisterResourceData(int version, const unsigned char *tree,
+                                  const unsigned char *name, const unsigned char *data);
+extern bool qUnregisterResourceData(int version, const unsigned char *tree,
+                                    const unsigned char *name, const unsigned char *data);
+
+static const unsigned char qt_resource_data_lang[8192] = { 1 };
+static const unsigned char qt_resource_name_lang[4096] = { 4 };
+static const unsigned char qt_resource_struct_lang[4096] = { 5 };
+
+// 0x00272360
+int qInitResources_language()
+{
+    qRegisterResourceData(0x01, qt_resource_struct_lang, qt_resource_name_lang, qt_resource_data_lang);
+    return 1;
+}
+
+// 0x00272380
+int qCleanupResources_language()
+{
+    qUnregisterResourceData(0x01, qt_resource_struct_lang, qt_resource_name_lang, qt_resource_data_lang);
+    return 1;
+}
+
+struct qCleanupResources_language__dest_class__ {
+    ~qCleanupResources_language__dest_class__();
+};
+
+// 0x002723a0
+qCleanupResources_language__dest_class__::~qCleanupResources_language__dest_class__()
+{
+    qUnregisterResourceData(0x01, qt_resource_struct_lang, qt_resource_name_lang, qt_resource_data_lang);
+}
+
+// ============================================================
+// unwindCallback
+// ============================================================
+
+struct UnwindState {
+    int fd;
+    int depth;
+};
+
+// 0x000cd2e8
+static __attribute__((used)) _Unwind_Reason_Code unwindCallback(_Unwind_Context *context, void *arg)
+{
+    UnwindState *state = static_cast<UnwindState *>(arg);
+    if (state->depth >= 64) {
+        return _URC_END_OF_STACK;
+    }
+    uintptr_t ip = _Unwind_GetIP(context);
+    dprintf(state->fd, "  #%02d: 0x%08x\n", state->depth, static_cast<unsigned int>(ip));
+    state->depth++;
+    return _URC_NO_REASON;
+}
+
+// ============================================================
+// pthreadM105
+// ============================================================
+
+enum QtMsgType {
+    QtDebugMsg = 0,
+    QtWarningMsg = 1,
+    QtCriticalMsg = 2
+};
+
+class QDebug {
+public:
+    void *stream;
+    QDebug(QtMsgType t);
+    ~QDebug();
+    QDebug &operator<<(const char *s);
+};
+
+class SerialObject {
+public:
+    void hostHeartCheckTemperature();
+};
+
+// 0x000bd690
+void *pthreadM105(void *arg)
+{
+    SerialObject *obj = static_cast<SerialObject *>(arg);
+    QDebug(QtCriticalMsg) << "pthreadM105" << __FUNCTION__;
+    while (true) {
+        obj->hostHeartCheckTemperature();
+        sleep(1);
+    }
+}
+
+// ============================================================
+// vpclose
+// ============================================================
+
+struct VpopenState {
+    int maxfd;
+    pid_t *childpid;
+};
+extern VpopenState g_vpopen;
+
+// 0x0015be60
+int vpclose(FILE *fp)
+{
+    if (g_vpopen.childpid == 0)
+        return -1;
+    int fd = fileno(fp);
+    pid_t pid = g_vpopen.childpid[fd];
+    if (pid == 0)
+        return -1;
+    g_vpopen.childpid[fd] = 0;
+    if (fclose(fp) == EOF)
+        return -1;
+    int stat;
+    while (waitpid(pid, &stat, 0) < 0) {
+        if (errno != EINTR)
+            return -1;
+    }
+    return stat;
+}

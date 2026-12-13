@@ -1,0 +1,67 @@
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+class QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class ShowCameraPicture : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void on_back_clicked();
+    void on_up_pressed();
+    void on_down_pressed();
+    void on_copyBtn_clicked();
+    void slot_click_btn_clicked();
+    void on_selectAllBtn_clicked();
+    void on_deleteBtn_clicked();
+    void slot_usbRemove();
+    void on_select_clicked();
+    void on_selectCancel_clicked();
+    void slot_copySuccessful();
+    void slot_copyFailed();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+// 0x0026ca6c
+// 0x0026cad4
+void ShowCameraPicture::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        ShowCameraPicture *_t = static_cast<ShowCameraPicture *>(_o);
+        switch (_id) {
+        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
+        case 1: QMetaObject::activate(_t, &staticMetaObject, 1, 0); break;
+        case 2: _t->on_back_clicked(); break;
+        case 3: _t->on_up_pressed(); break;
+        case 4: _t->on_down_pressed(); break;
+        case 5: _t->on_copyBtn_clicked(); break;
+        case 6: _t->slot_click_btn_clicked(); break;
+        case 7: _t->on_selectAllBtn_clicked(); break;
+        case 8: _t->on_deleteBtn_clicked(); break;
+        case 9: _t->slot_usbRemove(); break;
+        case 10: _t->on_select_clicked(); break;
+        case 11: _t->on_selectCancel_clicked(); break;
+        case 12: _t->slot_copySuccessful(); break;
+        case 13: _t->slot_copyFailed(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+int ShowCameraPicture::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0) return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 14) qt_static_metacall(this, _c, _id, _a);
+        _id -= 14;
+    }
+    return _id;
+}

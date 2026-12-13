@@ -1,0 +1,75 @@
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+enum Filament_Type {};
+class QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class UnloadFilament : public QDialog {
+public:
+    void closeWidget();
+    void doLoadProgress();
+    void on_close_clicked();
+    void moveCenter();
+    void on_showFilamentType_clicked();
+    void confirmType(Filament_Type, int);
+    void on_start_clicked();
+    void on_btnPLA_clicked();
+    void on_btnPLA_CF_clicked();
+    void on_btnABS_clicked();
+    void on_btnPETG_clicked();
+    void on_btnPETG_CF_clicked();
+    void on_btnPA_clicked();
+    void on_btnPAHT_clicked();
+    void on_btnPA_CF_clicked();
+    void on_btnPET_CF_clicked();
+    void on_defineType_clicked();
+    void getTempValue(int);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+// 0x0026b418
+// 0x0026b488
+void UnloadFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        UnloadFilament *_t = static_cast<UnloadFilament *>(_o);
+        switch (_id) {
+        case 0: _t->closeWidget(); break;
+        case 1: _t->doLoadProgress(); break;
+        case 2: _t->on_close_clicked(); break;
+        case 3: _t->moveCenter(); break;
+        case 4: _t->on_showFilamentType_clicked(); break;
+        case 5: _t->confirmType((*reinterpret_cast< Filament_Type(*)>(_a[1])),(*reinterpret_cast< int(*)>(_a[2]))); break;
+        case 6: _t->on_start_clicked(); break;
+        case 7: _t->on_btnPLA_clicked(); break;
+        case 8: _t->on_btnPLA_CF_clicked(); break;
+        case 9: _t->on_btnABS_clicked(); break;
+        case 10: _t->on_btnPETG_clicked(); break;
+        case 11: _t->on_btnPETG_CF_clicked(); break;
+        case 12: _t->on_btnPA_clicked(); break;
+        case 13: _t->on_btnPAHT_clicked(); break;
+        case 14: _t->on_btnPA_CF_clicked(); break;
+        case 15: _t->on_btnPET_CF_clicked(); break;
+        case 16: _t->on_defineType_clicked(); break;
+        case 17: _t->getTempValue((*reinterpret_cast< int(*)>(_a[1]))); break;
+        default: ;
+        }
+    }
+}
+int UnloadFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0) return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 18) qt_static_metacall(this, _c, _id, _a);
+        _id -= 18;
+    }
+    return _id;
+}

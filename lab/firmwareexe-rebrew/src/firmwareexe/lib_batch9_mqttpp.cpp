@@ -1,0 +1,164 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <string>
+#include <utility>
+
+namespace mqtt {
+
+static inline const char* c_str_opt(const std::string& s) {
+    return s.empty() ? nullptr : s.c_str();
+}
+
+struct MQTTProperties {
+    uint32_t count;
+    uint32_t max_count;
+    uint32_t length;
+    void* array;
+};
+
+class properties {
+public:
+    properties& operator=(const properties& rhs);
+    properties& operator=(properties&& rhs);
+    MQTTProperties& c_struct() { return props_; }
+private:
+    MQTTProperties props_;
+};
+
+class ssl_options {
+public:
+    void set_trust_store(const std::string& trustStore);
+    void set_key_store(const std::string& keyStore);
+    void set_private_key(const std::string& privateKey);
+    void set_private_key_password(const std::string& privateKeyPassword);
+    void set_enabled_cipher_suites(const std::string& enabledCipherSuites);
+    void set_ca_path(const std::string& caPath);
+private:
+    struct {
+        char struct_id[4];
+        int struct_version;
+        const char* trustStore;
+        const char* keyStore;
+        const char* privateKey;
+        const char* privateKeyPassword;
+        const char* enabledCipherSuites;
+        int enableServerCertAuth;
+        int sslVersion;
+        int verify;
+        const char* CApath;
+        uint32_t pad[7];
+    } opts_;
+    std::string trustStore_;
+    std::string keyStore_;
+    std::string privateKey_;
+    std::string privateKeyPassword_;
+    std::string caPath_;
+    std::string enabledCipherSuites_;
+};
+
+// 0x0037c10c
+void ssl_options::set_trust_store(const std::string& trustStore) {
+    trustStore_ = trustStore;
+    opts_.trustStore = c_str_opt(trustStore_);
+}
+
+// 0x0037c128
+void ssl_options::set_key_store(const std::string& keyStore) {
+    keyStore_ = keyStore;
+    opts_.keyStore = c_str_opt(keyStore_);
+}
+
+// 0x0037c144
+void ssl_options::set_private_key(const std::string& privateKey) {
+    privateKey_ = privateKey;
+    opts_.privateKey = c_str_opt(privateKey_);
+}
+
+// 0x0037c160
+void ssl_options::set_private_key_password(const std::string& privateKeyPassword) {
+    privateKeyPassword_ = privateKeyPassword;
+    opts_.privateKeyPassword = c_str_opt(privateKeyPassword_);
+}
+
+// 0x0037c17c
+void ssl_options::set_enabled_cipher_suites(const std::string& enabledCipherSuites) {
+    enabledCipherSuites_ = enabledCipherSuites;
+    opts_.enabledCipherSuites = c_str_opt(enabledCipherSuites_);
+}
+
+// 0x0037c19c
+void ssl_options::set_ca_path(const std::string& caPath) {
+    caPath_ = caPath;
+    opts_.CApath = c_str_opt(caPath_);
+}
+
+class connect_options {
+public:
+    void set_properties(const properties& props);
+    void set_properties(properties&& props);
+    void set_http_proxy(const std::string& httpProxy);
+    void set_https_proxy(const std::string& httpsProxy);
+private:
+    uint8_t pad0_[0x40];
+    int mqttVersion_;
+    uint8_t pad1_[0x18];
+    MQTTProperties* connectProperties_;
+    uint8_t pad2_[0x10];
+    const char* httpProxyPtr_;
+    const char* httpsProxyPtr_;
+    uint8_t pad3_[0x15c - 0x78];
+    properties props_;
+    uint8_t pad4_[0x190 - 0x16c];
+    std::string httpProxy_;
+    std::string httpsProxy_;
+};
+
+// 0x003775a4
+void connect_options::set_properties(const properties& props) {
+    props_ = props;
+    connectProperties_ = &props_.c_struct();
+    mqttVersion_ = 5;
+}
+
+// 0x003775bc
+void connect_options::set_properties(properties&& props) {
+    props_ = std::move(props);
+    connectProperties_ = &props_.c_struct();
+    mqttVersion_ = 5;
+}
+
+// 0x003775d4
+void connect_options::set_http_proxy(const std::string& httpProxy) {
+    httpProxy_ = httpProxy;
+    httpProxyPtr_ = c_str_opt(httpProxy_);
+}
+
+// 0x003775f4
+void connect_options::set_https_proxy(const std::string& httpsProxy) {
+    httpsProxy_ = httpsProxy;
+    httpsProxyPtr_ = c_str_opt(httpsProxy_);
+}
+
+class create_options {
+public:
+    create_options();
+    create_options(int mqttVersion, int maxBufferedMessages);
+private:
+    char struct_id[4];
+    int struct_version;
+    int sendWhileDisconnected;
+    int maxBufferedMessages;
+    int MQTTVersion;
+};
+
+// 0x00379308
+create_options::create_options(int mqttVersion, int maxBufferedMessages)
+    : create_options() {
+    MQTTVersion = mqttVersion;
+    if (maxBufferedMessages != 0) {
+        sendWhileDisconnected = 1;
+        this->maxBufferedMessages = maxBufferedMessages;
+    }
+}
+
+} // namespace mqtt
