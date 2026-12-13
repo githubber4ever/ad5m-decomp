@@ -254,7 +254,7 @@ QImage QrencodeApp::convertToGrayImage(const QImage &src)
 // named base64_chars exists in firmwareExe .symtab; not const (global
 // ctor writes it). Declaration only (defined in its own TU): defining
 // it here lets GCC fold the empty string and diverges from original.
-extern const std::string g_Base64Chars __asm__("_ZL13g_Base64Chars");
+extern const std::string g_Base64Chars __asm__("_ZL13g_Base64Chars"); // const: selects const operator[] matching original codegen; object itself is ctor-initialized in .bss
 
 // ADDRESS: FIRMWAREEXE 0x001b0568
 // SYMBOL: _Z12base64EncodePKhjRSs
@@ -322,7 +322,7 @@ static __attribute__((used)) std::string joinHeaders(const std::vector<std::stri
 // ============================================================
 
 namespace UrlSaveBase64 {
-extern const std::string g_Base64Chars; // _ZN13UrlSaveBase6413g_Base64CharsE: GLOBAL OBJECT @0x6a2470, .bss idx26, size 4 (std::string rep ptr; "-_" variant rodata @0x3c894c)
+extern const std::string g_Base64Chars; // _ZN13UrlSaveBase6413g_Base64CharsE: GLOBAL OBJECT @0x6a2470, .bss idx26, size 4 (std::string rep ptr; "-_" variant rodata @0x3c894c; const selects const operator[] matching original codegen)
 int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std::string &ret);
 } // namespace UrlSaveBase64
 

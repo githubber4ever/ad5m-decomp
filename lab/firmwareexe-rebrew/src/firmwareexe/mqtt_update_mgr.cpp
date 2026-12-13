@@ -74,6 +74,22 @@ public:
 };
 }
 
+// _ZL30qt_meta_stringdata_MqttManager @0x3d73a8 (.rodata, 320B) =
+// "MqttManager\0\0sigMqttConnected()\0sigMqttDisconnected()\0
+//  sigMqttLoginFailed()\0sigLogouted()\0sigUpdateMsg()\0
+//  id,notifyChannel,content\0sigPrivateNoticeMsg(std::string,std::string,std::string)\0
+//  title,content\0sigSystemNoticeMsg(std::string,std::string)\0msg\0
+//  sigNimRecvMsg(std::string)\0sigMqttConnectLost()\0onReconnectedSuccess()\0\0"
+// _ZL24qt_meta_data_MqttManager @0x3d74e8 (.rodata, 260B): revision 6,
+// 10 methods (9 signals, 1 slot: onReconnectedSuccess), signalCount 9.
+// Signal local indices 0-8 below (activate calls) match qt_meta_data_*
+// string offsets 13,19,32,54,75,89,200,248,275. staticMetaObject
+// (_ZN11MqttManager16staticMetaObjectE @0x3d7398, 16B) =
+// {&QObject::staticMetaObject 0x6a14b8, stringdata, data,
+//  _ZN11MqttManager25staticMetaObjectExtraDataE @0x3d7640 (8B)}.
+// Truncated literal below supplies only the qt_metacast strcmp prefix
+// (same pattern as moc_metacast.cpp); defining the full tables here
+// would diverge from the original TU layout.
 static const char qt_meta_stringdata_MqttManager[] = "MqttManager\0";
 
 class MqttManager : public QObject {
@@ -257,6 +273,16 @@ public:
 
 } // namespace ffupserver
 
+// _ZL32qt_meta_stringdata_UpdateManager @0x3ddf38 (.rodata, 85B) =
+// "UpdateManager\0\0sig_findNewVersion()\0sig_isTheLatestVersion()\0sig_upgradeCompleted()\0\0"
+// _ZL26qt_meta_data_UpdateManager @0x3ddf90 (.rodata, 120B): revision 6,
+// 3 methods (3 signals), signalCount 3. Signal local indices 0-2 below
+// match qt_meta_data_* string offsets 15,36,61. staticMetaObject
+// (_ZN13UpdateManager16staticMetaObjectE @0x3ddf28, 16B) =
+// {&QObject::staticMetaObject 0x6a14b8, stringdata, data,
+//  _ZN13UpdateManager25staticMetaObjectExtraDataE @0x3de060 (8B)}.
+// Truncated literal below supplies only the qt_metacast strcmp prefix
+// (same pattern as moc_metacast.cpp).
 static const char qt_meta_stringdata_UpdateManager[] = "UpdateManager\0";
 
 class UpdateManager : public QObject {

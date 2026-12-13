@@ -219,7 +219,10 @@ void curl_easy_cleanup(void *curl);
 void free(void *ptr);
 }
 
-extern size_t write_data_cb(void *ptr, size_t size, size_t nmemb, void *userp);
+// _ZL11onWriteDataPvjjPSs: LOCAL FUNC @0x25d530, 32B (defined in
+// ff_batch10_serial_free.cpp). NetworkManager::get loads 0x2caa81
+// (MOVW/MOVT) as CURLOPT_WRITEFUNCTION. No symbol "write_data_cb" exists.
+extern size_t onWriteData(void *buffer, size_t size, size_t nmemb, std::string *str);
 
 struct MemoryBuf {
     char *data;
@@ -255,7 +258,7 @@ int NetworkManager::get(const std::string &url, std::string &resp)
         curl_easy_setopt(curl, 81, 0);
         curl_easy_setopt(curl, 10002, url.c_str());
         curl_easy_setopt(curl, 80, 1);
-        curl_easy_setopt(curl, 20011, write_data_cb);
+        curl_easy_setopt(curl, 20011, onWriteData);
         curl_easy_setopt(curl, 10001, &buf);
         res = curl_easy_perform(curl);
         if (res == 0) {

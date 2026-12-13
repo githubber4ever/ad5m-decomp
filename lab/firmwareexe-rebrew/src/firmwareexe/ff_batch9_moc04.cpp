@@ -25,6 +25,19 @@ class WaitTempArrive;
 
 // Canonical members per ff_batch11_dialogs.cpp WaitTempArrive
 // (QWidget/QDialog base ends at +0x14; moc codegen here is unaffected).
+// _ZL33qt_meta_stringdata_WaitTempArrive @0x3df6f0 (.rodata, 61B) =
+// "WaitTempArrive\0\0on_close_clicked()\0slot_timer()\0slot_move()\0\0"
+// _ZL27qt_meta_data_WaitTempArrive @0x3df730 (.rodata, 120B): revision 6,
+// 3 methods (0 signals), signalCount 0. Slot local indices 0-2 below
+// (on_close_clicked, slot_timer, slot_move) match qt_meta_data_*
+// offsets 16,35,48. staticMetaObject
+// (_ZN14WaitTempArrive16staticMetaObjectE @0x3df6e0, 16B) =
+// {&QDialog::staticMetaObject 0x6a14c8, stringdata, data,
+//  _ZN14WaitTempArrive25staticMetaObjectExtraDataE @0x3df8d0 (8B)}.
+// _ZTV14WaitTempArrive @0x3df7c8 (264B, .rodata) / _ZTI14WaitTempArrive
+// @0x3df7bc (12B): virtual order here is minimal (qt_metacall only);
+// full QWidget vtable (264B) is emitted by ff_batch11_dialogs.cpp's
+// fuller declaration, not this moc TU.
 class WaitTempArrive : public QDialog {
 public:
     Ui::WaitTempArrive *ui; // +0x14

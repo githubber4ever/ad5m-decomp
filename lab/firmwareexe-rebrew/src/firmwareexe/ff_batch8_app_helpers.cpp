@@ -322,6 +322,18 @@ void CloudDecompressingDialog::showDialog()
     QCoreApplication::processEvents();
 }
 
+// _ZL31qt_meta_stringdata_CameraFacade @0x3e5e30 (.rodata, 74B) =
+// "CameraFacade\0\0isOpen\0sig_mainCameraStatus(bool)\0sig_cameraHappendError()\0\0"
+// _ZL25qt_meta_data_CameraFacade @0x3e5e7c (.rodata, 100B): revision 6,
+// 2 methods (2 signals), signalCount 2 (offsets 21,48). staticMetaObject
+// (_ZN12CameraFacade16staticMetaObjectE @0x3e5e20, 16B) =
+// {&QObject::staticMetaObject 0x6a14b8, stringdata, data,
+//  _ZN12CameraFacade25staticMetaObjectExtraDataE @0x3e5f38 (8B)}.
+// qt_static_metacall (0x2715f4) inlines the moc signal bodies: case 0
+// loads bool from _a[1] and activates index 0 with a rebuilt argv
+// (identical to sig_mainCameraStatus @0x271638, 38B); case 1 activates
+// index 1 (sig_cameraHappendError @0x271660, 16B). Activate-indices
+// 0/1 match qt_meta_data_CameraFacade signalCount order above.
 class CameraFacade : public QObject {
 public:
     static const QMetaObject staticMetaObject;
@@ -329,6 +341,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002715f4
+// SYMBOL: _ZN12CameraFacade18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void CameraFacade::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -348,6 +361,14 @@ void CameraFacade::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
     }
 }
 
+// _ZL31qt_meta_stringdata_SetParameter @0x3dc878 (.rodata, 120B) =
+// "SetParameter\0\0value\0sig_sendValue(int)\0on_decrease_clicked()\0on_increase_clicked()\0on_ok_clicked()\0on_cancel_clicked()\0\0"
+// _ZL25qt_meta_data_SetParameter @0x3dc8f0 (.rodata, 160B): revision 6,
+// 5 methods (1 signal: sig_sendValue (0x26b7b8, 34B) index 0 loads int
+// from _a[1]), 4 slots. staticMetaObject
+// (_ZN12SetParameter16staticMetaObjectE @0x3dc868, 16B) =
+// {&QDialog::staticMetaObject 0x6a14c8, stringdata, data,
+//  _ZN12SetParameter25staticMetaObjectExtraDataE @0x3dcab8 (8B)}.
 class SetParameter : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -359,6 +380,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b760
+// SYMBOL: _ZN12SetParameter18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void SetParameter::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
