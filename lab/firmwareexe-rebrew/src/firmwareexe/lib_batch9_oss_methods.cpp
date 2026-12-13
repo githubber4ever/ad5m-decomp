@@ -196,7 +196,11 @@ typedef std::function<std::shared_ptr<std::iostream>()> IOStreamFactory;
 // @0x2da654 the +0x18 map (lib_batch7_oss_sdk.cpp accessors).
 class ObjectMetaData {
 public:
-    uint32_t UserMetaData();
+    // Stock @0x2da738 (20B) returns this+0x00; @0x2da654 returns
+    // this+0x18: both are HeaderCollection& (conflicting uint32_t
+    // in lib_batch7_oss_sdk.cpp is a 4B string stub there, but the
+    // +0x00/+0x18 24B maps here are evidenced by C1/D1 above).
+    HeaderCollection &UserMetaData();
     HeaderCollection &HttpMetaData();
     HeaderCollection &UserMetaDataMap();
 private:
@@ -328,7 +332,10 @@ enum Method { HttpMethod_Get, HttpMethod_Head, HttpMethod_Post,
 // beyond +0x54 is evidenced in any TU, so tail stays opaque.
 class GeneratePresignedUrlRequest {
 public:
-    uint32_t UserMetaData();
+    // Stock @0x30b07c (28B): adds +0x0c, calls
+    // ObjectMetaData::UserMetaData @0x2da738, returns its result
+    // verbatim (pointer identity) -> HeaderCollection&, not uint32_t.
+    HeaderCollection &UserMetaData();
 private:
     std::string m_bucket;   // +0x00
     std::string m_key;      // +0x04
@@ -762,7 +769,7 @@ void AlibabaCloud::OSS::DeleteObjectVersionsRequest::clearObjects()
 
 // ADDRESS: FIRMWAREEXE 0x0030b07c
 // SYMBOL: _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequest12UserMetaDataEv
-uint32_t AlibabaCloud::OSS::GeneratePresignedUrlRequest::UserMetaData()
+HeaderCollection &AlibabaCloud::OSS::GeneratePresignedUrlRequest::UserMetaData()
 {
     return m_metaData.UserMetaData();
 }
