@@ -26,11 +26,14 @@
 // because stored names carry a "(copy)"/"(move)" suffix no anchor
 // name can carry, so the anchor-vs-metadata name check conflicts.
 // Bodies compile to stored sizes at -O0 (verified RELOC byte-match
-// per VA/size: 250B/108B/186B/134B); unskip via the metadata-side
-// `rebrew source binding rebind <VA> <file> --name <plain-name>
-// --reason ...` (not `source rename`, which rejects `::` names).
-// Blocked today: rebind discovery defaults to `.c` only (project
-// sets no `source_ext`), so this `.cpp` file is outside its roots.
+// per VA/size: 250B/108B/186B/134B); unskip needs a metadata-side
+// rename to the plain anchored names. Blocked today (verified):
+// `rebrew source rename <VA> 'PrinterStatus::PrinterStatus'` rejects
+// `::` ("not a valid C identifier"), and
+// `rebrew source binding rebind <VA> src/firmwareexe/ff_batch8_structs.cpp
+// --name 'PrinterStatus::PrinterStatus'` fails "replacement is
+// outside the target/shared source discovery roots" because the
+// project sets no `source_ext` (discovery defaults to `.c` only).
 
 // Canonical names from CloudClient::registerPrinter
 // (0x002c7534): JSON keys in .rodata mapped 1:1 to offsets (+0x00
