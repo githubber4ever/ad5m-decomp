@@ -819,17 +819,23 @@ public:
 
 class PolarClient {
 public:
-    // No QObject base here: polar_flash_client.cpp models PolarClient
-    // : public QObject (pad0[0x20] before m_downloadProgress@+0x28),
-    // while this TU profiles only sendCancelStatus. Offsets below are
-    // that function's verified accesses (mutex@+0x44, flag@+0xf4) in a
-    // base-less projection; do not add QObject without re-proving them.
-    uint8_t pad0[0x18];
-    std::string m_videoPath; // +0x18
-    uint8_t pad1c[0x28];
-    pthread_mutex_t m_mtx;   // +0x44 (polar_flash_client.cpp: m_videoMutex)
-    uint8_t pad5c[0x98];
-    bool m_cancelFlag;       // +0xf4 (polar_flash_client.cpp: m_sendingVideo)
+    // Canonical names/offsets per polar_flash_client.cpp (QObject
+    // base is 8B there, so its pad0[0x20] puts the int at +0x28;
+    // this base-less projection needs pad0[0x28]). This TU
+    // profiles only sendCancelStatus (0x168bfc); its proven accesses
+    // are mutex@+0x44 and flag@+0xf4 (add.w r6,r4,#0x44 lock,
+    // strb.w [r4,#0xf4]=0). setSendingVideoFlag/getSendingVideoFlag
+    // (0x15ef00/0x15ef20, polar_flash_client.cpp) prove the same pair:
+    // add.w r4/r5,r0,#0x44 + strb/ldrb [r?,#0xf4] under that mutex, so
+    // m_mtx/m_cancelFlag are m_videoMutex/m_sendingVideo here. The
+    // former m_videoPath@+0x18 overlapped the QObject base pad and
+    // is dropped; no access in this TU uses +0x18.
+    uint8_t pad0[0x28];
+    int m_downloadProgress;        // +0x28
+    uint8_t pad1[0x18];
+    pthread_mutex_t m_videoMutex;  // +0x44 (24B -> 0x5c)
+    uint8_t pad5c[0xf4 - 0x5c];
+    bool m_sendingVideo;           // +0xf4
 
     void statusUpdate();
     void setPolarPrinterJobId(std::string id);
@@ -846,9 +852,9 @@ int PolarClient::sendCancelStatus()
         statusUpdate();
     }
     setPolarPrinterJobId("");
-    pthread_mutex_lock(&m_mtx);
-    m_cancelFlag = false;
-    pthread_mutex_unlock(&m_mtx);
+    pthread_mutex_lock(&m_videoMutex);
+    m_sendingVideo = false;
+    pthread_mutex_unlock(&m_videoMutex);
     setPrintingFlag(false);
     return 0;
 }

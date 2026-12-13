@@ -160,14 +160,17 @@ public:
 
 class CameraWorker {
 public:
-    // cameraThreadCancelCleanup (0x0021dfa4, RELOC 100%) only evidences
-    // flag@+0x388 + mutex@+0x38c; do not rename to InputCamera fields
-    // (camera_ui.cpp m_cameraThreadExited@+0x388 / m_exitMutex@+0x38c)
-    // without disassembly of the cleanup body.
+    // cameraThreadCancelCleanup (0x0021dfa4) proven against
+    // InputCamera: add.w r5,r0,#0x38c (ffsdk::Mutex lock 0x278e38),
+    // strb.w #1,[r4,#0x388], unlock via 0x278e74 tail. Same pair as
+    // InputCamera::setCameraThreadExited (0x21df68: add.w #0x38c +
+    // strb [r5,#0x388]) / getCameraThreadExited (0x21df88: ldrb
+    // [r4,#0x388]) in camera_ui.cpp. Names below are that proven
+    // InputCamera projection; m_mutex is the exit mutex at +0x38c.
     uint8_t pad[0x388];
-    bool m_cancelled;     // +0x388
+    bool m_cameraThreadExited; // +0x388
     uint8_t pad2[3];
-    ffsdk::Mutex m_mutex; // +0x38c
+    ffsdk::Mutex m_exitMutex;  // +0x38c
 };
 
 // ============================================================
@@ -434,9 +437,9 @@ void cameraThreadCancelCleanup(void *arg)
     if (!arg)
         return;
     CameraWorker *w = static_cast<CameraWorker *>(arg);
-    w->m_mutex.lock();
-    w->m_cancelled = true;
-    w->m_mutex.unlock();
+    w->m_exitMutex.lock();
+    w->m_cameraThreadExited = true;
+    w->m_exitMutex.unlock();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0022be34

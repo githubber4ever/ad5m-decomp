@@ -59,19 +59,26 @@ typedef struct RTMPSockBuf {
 
 // RTMP layout note (see rtmp.c): +0x14 is shared with rtmp.c's
 // m_nBufferMS, +0x2c with m_nServerBW, +0x30 with m_nClientBW; the two
-// TUs use different names for the same upstream slots. Do not "sync"
-// names across TUs: both spellings are RELOC-verified in place, and
-// this TU's 0x41f8 sizeof tail drives RTMP_Alloc's calloc size.
+// TUs use different names for the same upstream slots. Both spellings
+// are RELOC-verified in place, and this TU's 0x41f8 sizeof tail drives
+// RTMP_Alloc's calloc size. RTMP_UpdateBufferMS (0x24dd5c) loads
+// [r0,#0x14] as the SendCtrl arg and [r0,#0x18] as the stream id, so
+// +0x14 here is the buffer-ms value (rtmp.c m_nBufferMS; RTMP_Init
+// stores 30000 there, rtmp.c:196) -- renamed from m_nClientBW2 to the
+// canonical rtmp.c name. +0x30 (m_nClientBW, 2500000 in RTMP_Init)
+// was implicit pad here and is now named; no function in this TU
+// accesses it yet, so its name carries no codegen change.
 typedef struct RTMP {
     uint8_t pad0[0x14];
-    int m_nClientBW2;           // +0x14 (rtmp.c: m_nBufferMS)
+    int m_nBufferMS;            // +0x14 (rtmp.c: m_nBufferMS)
     int m_stream_id;            // +0x18
     int m_mediaChannel;         // +0x1c
     uint8_t pad1[0x04];
     uint32_t m_pauseStamp;      // +0x24
     uint8_t pad2[0x04];
     int m_nServerBW;            // +0x2c
-    uint8_t pad3[0x05];
+    int m_nClientBW;            // +0x30 (rtmp.c: RTMP_Init stores 2500000)
+    uint8_t m_bSendCtrl;        // +0x34 (rtmp.c: RTMP_Init stores 2)
     uint8_t m_bPlaying;         // +0x35
     uint8_t pad4[0x06];
     int m_numCalls;             // +0x3c
@@ -167,7 +174,7 @@ void RTMP_Free(RTMP *r)
 // ADDRESS: FIRMWAREEXE 0x0024dd5c
 void RTMP_UpdateBufferMS(RTMP *r)
 {
-    RTMP_SendCtrl(r, 3, r->m_stream_id, r->m_nClientBW2);
+    RTMP_SendCtrl(r, 3, r->m_stream_id, r->m_nBufferMS);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024c698
