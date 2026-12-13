@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <string.h>
 #include <string>
 #include <utility>
 
@@ -43,6 +44,11 @@ public:
 private:
     MQTTProperties props_;
 };
+
+extern "C" {
+void MQTTProperties_free(MQTTProperties* properties);
+MQTTProperties MQTTProperties_copy(const MQTTProperties* props);
+}
 
 class ssl_options {
 public:
@@ -263,6 +269,27 @@ void mqtt::ssl_options::set_enabled_cipher_suites(const std::string& enabledCiph
 void mqtt::ssl_options::set_ca_path(const std::string& caPath) {
     caPath_ = caPath;
     opts_.CApath = c_str_opt(caPath_);
+}
+
+// paho-mqtt-cpp 1.2.0 properties.h move-assignment body:
+// move frees own list, steals rhs struct, zeroes rhs field-wise
+// (props_ is 16B MQTTProperties; field stores inline unlike memset
+// call). Copy-assignment @0x0037b1b0 has identical upstream semantics
+// (free + MQTTProperties_copy) but Linaro 4.9.4 here allocates
+// r6/r4+sp#16 vs stock r4/r5+sp#20, so it stays declared-only.
+// Placed after bound rows: file-test picks cflags from first anchor.
+// ADDRESS: FIRMWAREEXE 0x0037b1d8
+// SYMBOL: _ZN4mqtt10propertiesaSEOS0_
+properties& properties::operator=(properties&& rhs) {
+    if (&rhs != this) {
+        MQTTProperties_free(&props_);
+        props_ = rhs.props_;
+        rhs.props_.count = 0;
+        rhs.props_.max_count = 0;
+        rhs.props_.length = 0;
+        rhs.props_.array = 0;
+    }
+    return *this;
 }
 
 } // namespace mqtt
