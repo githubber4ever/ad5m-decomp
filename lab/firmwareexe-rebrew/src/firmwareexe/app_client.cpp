@@ -145,6 +145,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001b1110
+// SYMBOL: _ZN9AppClient23resetGetUserInfoRunningEv
 void AppClient::resetGetUserInfoRunning()
 {
     pthread_mutex_lock(&m_userInfoMutex);
@@ -153,24 +154,28 @@ void AppClient::resetGetUserInfoRunning()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1130
+// SYMBOL: _ZN9AppClient21emitGetUserInfoResultEi
 void AppClient::emitGetUserInfoResult(int res)
 {
     sigGetUserInfoResult(res);
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1134
+// SYMBOL: _ZN9AppClient20emitDownloadUserFailEv
 void AppClient::emitDownloadUserFail()
 {
     sig_DownloadUserFail();
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1138
+// SYMBOL: _ZN9AppClient23emitDownloadUserSuccessEv
 void AppClient::emitDownloadUserSuccess()
 {
     sig_DownloadUserSuccess();
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1164
+// SYMBOL: _ZN9AppClient23setPostStatusThreadExitEb
 void AppClient::setPostStatusThreadExit(bool exit)
 {
     m_postStatusMutex.lock();
@@ -179,6 +184,7 @@ void AppClient::setPostStatusThreadExit(bool exit)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1184
+// SYMBOL: _ZN9AppClient23getPostStatusThreadExitEv
 bool AppClient::getPostStatusThreadExit()
 {
     m_postStatusMutex.lock();
@@ -188,6 +194,7 @@ bool AppClient::getPostStatusThreadExit()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b11ac
+// SYMBOL: _ZN9AppClient12getQuickPostEv
 bool AppClient::getQuickPost()
 {
     pthread_mutex_lock(&m_quickPostMutex);
@@ -197,6 +204,7 @@ bool AppClient::getQuickPost()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b11c8
+// SYMBOL: _ZN9AppClient12setQuickPostEb
 void AppClient::setQuickPost(bool val)
 {
     pthread_mutex_lock(&m_quickPostMutex);
@@ -205,12 +213,14 @@ void AppClient::setQuickPost(bool val)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b12dc
+// SYMBOL: _ZN9AppClient18doExistOutFinishedEv
 void AppClient::doExistOutFinished()
 {
     tellExistOutFinished();
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1980
+// SYMBOL: _ZN9AppClient12ackCmdResultERKSsS1_S1_S1_S1_
 void AppClient::ackCmdResult(const std::string &a, const std::string &b,
                              const std::string &c, const std::string &d,
                              const std::string &e)
@@ -221,6 +231,7 @@ void AppClient::ackCmdResult(const std::string &a, const std::string &b,
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b19dc
+// SYMBOL: _ZN9AppClient26setCurrentDownloadProgressEi
 void AppClient::setCurrentDownloadProgress(int val)
 {
     pthread_mutex_lock(&m_downloadMutex);
@@ -229,6 +240,7 @@ void AppClient::setCurrentDownloadProgress(int val)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b19fc
+// SYMBOL: _ZN9AppClient26getCurrentDownloadProgressERi
 void AppClient::getCurrentDownloadProgress(int &val)
 {
     pthread_mutex_lock(&m_downloadMutex);
@@ -237,30 +249,35 @@ void AppClient::getCurrentDownloadProgress(int &val)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1a1c
+// SYMBOL: _ZN9AppClient13startCheckMd5Ev
 void AppClient::startCheckMd5()
 {
     emitStartCheckMd5();
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1a20
+// SYMBOL: _ZN9AppClient11endCheckMd5Ev
 void AppClient::endCheckMd5()
 {
     emitEndCheckMd5();
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1af8
+// SYMBOL: _ZN9AppClient30emitCloudDownloadProgressCloseEv
 void AppClient::emitCloudDownloadProgressClose()
 {
     sig_cloudDownloadProgressClose();
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1afc
+// SYMBOL: _ZN9AppClient30emitCloudDownloadProgressValueEi
 void AppClient::emitCloudDownloadProgressValue(int val)
 {
     sig_cloudDownloadProgressValue(val);
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b2a80
+// SYMBOL: _ZN9AppClient18testMqttConfigInfoEv
 void AppClient::testMqttConfigInfo()
 {
     if (m_mqttManager) {
@@ -269,6 +286,7 @@ void AppClient::testMqttConfigInfo()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b0c5c
+// SYMBOL: _ZN9AppClient10getBaseUrlEv
 std::string AppClient::getBaseUrl()
 {
     std::string ret;
@@ -279,6 +297,7 @@ std::string AppClient::getBaseUrl()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b0ca8
+// SYMBOL: _ZN9AppClient10setBaseUrlERKSs
 void AppClient::setBaseUrl(const std::string &url)
 {
     pthread_mutex_lock(&m_baseUrlMutex);
@@ -287,6 +306,7 @@ void AppClient::setBaseUrl(const std::string &url)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b113c
+// SYMBOL: _ZN9AppClient7initStrEv
 void AppClient::initStr()
 {
     m_str2cc = "";
@@ -294,6 +314,7 @@ void AppClient::initStr()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b11e8
+// SYMBOL: _ZN9AppClient8closeNimEv
 void AppClient::closeNim()
 {
     if (m_nimManager && m_nimManager->getNimCntStatus()) {
@@ -305,6 +326,7 @@ void AppClient::closeNim()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1220
+// SYMBOL: _ZN9AppClient16doNimLoginFailedEv
 void AppClient::doNimLoginFailed()
 {
     m_str2cc = "";
@@ -317,12 +339,14 @@ void AppClient::doNimLoginFailed()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b196c
+// SYMBOL: _ZN9AppClient10clearJobIdEv
 void AppClient::clearJobId()
 {
     m_jobId = "";
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1ae0
+// SYMBOL: _ZN9AppClient13doEndCheckMd5Ev
 void AppClient::doEndCheckMd5()
 {
     if (g_md5CheckPtr) {
@@ -332,12 +356,14 @@ void AppClient::doEndCheckMd5()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1fcc
+// SYMBOL: _ZN9AppClient21getCumulativeFilamentEv
 float AppClient::getCumulativeFilament()
 {
     return getConfigFile()->configFile()->getFilamentCumulative() / 1000.0f;
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b22cc
+// SYMBOL: _ZN9AppClient8setJobIDESs
 void AppClient::setJobID(std::string id)
 {
     m_jobMutex.lock();
@@ -346,6 +372,7 @@ void AppClient::setJobID(std::string id)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b22f0
+// SYMBOL: _ZN9AppClient8getJobIdEv
 std::string AppClient::getJobId()
 {
     std::string ret;
@@ -356,6 +383,7 @@ std::string AppClient::getJobId()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b27bc
+// SYMBOL: _ZN9AppClient14setSliceTaskIdESs
 void AppClient::setSliceTaskId(std::string id)
 {
     m_jobMutex.lock();
@@ -364,6 +392,7 @@ void AppClient::setSliceTaskId(std::string id)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b27e0
+// SYMBOL: _ZN9AppClient14getSliceTaskIdEv
 std::string AppClient::getSliceTaskId()
 {
     std::string ret;
@@ -374,6 +403,7 @@ std::string AppClient::getSliceTaskId()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b2a3c
+// SYMBOL: _ZN9AppClient17getDelayVideoInfoER17AppDelayVideoInfo
 void AppClient::getDelayVideoInfo(AppDelayVideoInfo &info)
 {
     info = m_delayVideoInfo;

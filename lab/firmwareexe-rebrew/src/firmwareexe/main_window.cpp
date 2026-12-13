@@ -297,12 +297,14 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00044910
+// SYMBOL: _ZN10MainWindow18mainUploadFileListEv
 void MainWindow::mainUploadFileList()
 {
     m_appClient->uploadOssFileList();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000449dc
+// SYMBOL: _ZN10MainWindow9testPrintEv
 void MainWindow::testPrint()
 {
 }
@@ -318,6 +320,7 @@ void MainWindow::goHome()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00044c98
+// SYMBOL: _ZN10MainWindow15stopRealPthreadEv
 void MainWindow::stopRealPthread()
 {
     m_timer->stop();
@@ -325,6 +328,7 @@ void MainWindow::stopRealPthread()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00044e94
+// SYMBOL: _ZN10MainWindow12resetIsErrorEv
 void MainWindow::resetIsError()
 {
     m_isError = false;
@@ -332,6 +336,7 @@ void MainWindow::resetIsError()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00044ea0
+// SYMBOL: _ZN10MainWindow16setPrintTimeUsedEi
 int MainWindow::setPrintTimeUsed(int sec)
 {
     m_printTimeUsed = sec;
@@ -339,48 +344,56 @@ int MainWindow::setPrintTimeUsed(int sec)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00044ea8
+// SYMBOL: _ZN10MainWindow17setPrintBuildTimeEi
 void MainWindow::setPrintBuildTime(int sec)
 {
     m_printBuildTime = sec;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004512c
+// SYMBOL: _ZN10MainWindow22getNozzleRightRealTempEv
 int MainWindow::getNozzleRightRealTemp()
 {
     return m_serial->getNozzleRightRealTemp();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00045134
+// SYMBOL: _ZN10MainWindow24getNozzleRightTargetTempEv
 int MainWindow::getNozzleRightTargetTemp()
 {
     return m_serial->getNozzleRightTargetTemp();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004513c
+// SYMBOL: _ZN10MainWindow14getWeightValueEv
 int MainWindow::getWeightValue()
 {
     return m_serial->getWeightValue();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00045144
+// SYMBOL: _ZN10MainWindow12getTvocValueEv
 int MainWindow::getTvocValue()
 {
     return m_serial->getTvocValue();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004514c
+// SYMBOL: _ZN10MainWindow14getBedRealTempEv
 int MainWindow::getBedRealTemp()
 {
     return m_serial->getBedRealTemp();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00045154
+// SYMBOL: _ZN10MainWindow16getBedTargetTempEv
 int MainWindow::getBedTargetTemp()
 {
     return m_serial->getBedTargetTemp();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004515c
+// SYMBOL: _ZN10MainWindow23mainAppFastUpdateStatusEv
 void MainWindow::mainAppFastUpdateStatus()
 {
     if (m_appClient) {
@@ -389,6 +402,7 @@ void MainWindow::mainAppFastUpdateStatus()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00045168
+// SYMBOL: _ZN10MainWindow20getMainMachineStatusEv
 int MainWindow::getMainMachineStatus()
 {
     m_statusMutex.lock();
@@ -398,6 +412,7 @@ int MainWindow::getMainMachineStatus()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00045184
+// SYMBOL: _ZN10MainWindow11setMoveModeE9Move_Mode
 void MainWindow::setMoveMode(Move_Mode mode)
 {
     m_moveMutex.lock();
@@ -406,6 +421,7 @@ void MainWindow::setMoveMode(Move_Mode mode)
 }
 
 // ADDRESS: FIRMWAREEXE 0x000451a4
+// SYMBOL: _ZN10MainWindow11getMoveModeEv
 Move_Mode MainWindow::getMoveMode()
 {
     m_moveMutex.lock();
@@ -423,6 +439,7 @@ void MainWindow::slotConnectLost()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004561c
+// SYMBOL: _ZN10MainWindow18mainStartAppClientEv
 void MainWindow::mainStartAppClient()
 {
     if (m_appClient) {
@@ -431,6 +448,7 @@ void MainWindow::mainStartAppClient()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00045628
+// SYMBOL: _ZN10MainWindow24mainAppCloseFromQrencodeEv
 void MainWindow::mainAppCloseFromQrencode()
 {
     m_appOpen = false;
@@ -440,6 +458,7 @@ void MainWindow::mainAppCloseFromQrencode()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00045764
+// SYMBOL: _ZN10MainWindow18doFacadeOpenFinishEb
 void MainWindow::doFacadeOpenFinish(bool ok)
 {
     emitFacadeOpenFinish(ok);
@@ -460,12 +479,14 @@ bool MainWindow::sendRtmpH264Frame(unsigned char *data, int len)
 }
 
 // ADDRESS: FIRMWAREEXE 0x000457ac
+// SYMBOL: _ZN10MainWindow16cameraOpFinishedEbb
 void MainWindow::cameraOpFinished(bool a, bool b)
 {
     sigCameraOpFinished(a, b);
 }
 
 // ADDRESS: FIRMWAREEXE 0x000457b0
+// SYMBOL: _ZN10MainWindow14isCameraOpBusyEv
 bool MainWindow::isCameraOpBusy()
 {
     pthread_mutex_lock(&m_cameraMutex);
@@ -475,6 +496,7 @@ bool MainWindow::isCameraOpBusy()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000457cc
+// SYMBOL: _ZN10MainWindow15cameraOpenDelayEv
 void MainWindow::cameraOpenDelay()
 {
     m_cameraOpenDelay = false;
@@ -504,6 +526,7 @@ void MainWindow::hideDynamicWaitingDialog()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00046138
+// SYMBOL: _ZN10MainWindow17mainClearAppJobIdEv
 void MainWindow::mainClearAppJobId()
 {
     if (m_appClient) {
@@ -512,6 +535,7 @@ void MainWindow::mainClearAppJobId()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00046144
+// SYMBOL: _ZN10MainWindow28slot_getShotPictureFromFlashEv
 void MainWindow::slot_getShotPictureFromFlash()
 {
 }
@@ -537,6 +561,7 @@ void MainWindow::doUpdateLedStatus()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00046190
+// SYMBOL: _ZN10MainWindow10getOpenLedEv
 bool MainWindow::getOpenLed()
 {
     pthread_mutex_lock(&m_ledMutex);
@@ -546,6 +571,7 @@ bool MainWindow::getOpenLed()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000461ac
+// SYMBOL: _ZN10MainWindow14setNetworkTypeE11NetworkType
 void MainWindow::setNetworkType(NetworkType type)
 {
     pthread_mutex_lock(&m_netMutex);
@@ -554,6 +580,7 @@ void MainWindow::setNetworkType(NetworkType type)
 }
 
 // ADDRESS: FIRMWAREEXE 0x000461cc
+// SYMBOL: _ZN10MainWindow14getNetworkTypeEv
 NetworkType MainWindow::getNetworkType()
 {
     pthread_mutex_lock(&m_netMutex);
@@ -563,6 +590,7 @@ NetworkType MainWindow::getNetworkType()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000461e8
+// SYMBOL: _ZN10MainWindow23getPrinterStatusManagerEv
 int MainWindow::getPrinterStatusManager()
 {
     pthread_mutex_lock(&m_psMutex);
@@ -572,6 +600,7 @@ int MainWindow::getPrinterStatusManager()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000464d4
+// SYMBOL: _ZN10MainWindow15setExtruderTypeE12ExtruderType
 void MainWindow::setExtruderType(ExtruderType type)
 {
     pthread_mutex_lock(&m_extMutex);
@@ -580,6 +609,7 @@ void MainWindow::setExtruderType(ExtruderType type)
 }
 
 // ADDRESS: FIRMWAREEXE 0x000464f4
+// SYMBOL: _ZN10MainWindow16updateMainwindowEv
 void MainWindow::updateMainwindow()
 {
 }
@@ -593,12 +623,14 @@ void MainWindow::clearNimLog()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004659c
+// SYMBOL: _ZN10MainWindow16resetPrintStatusEv
 void MainWindow::resetPrintStatus()
 {
     m_printStatus = false;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000465a4
+// SYMBOL: _ZN10MainWindow17updatePrinterNameEv
 void MainWindow::updatePrinterName()
 {
 }
@@ -613,6 +645,7 @@ void MainWindow::setOperationFilament(bool b)
 }
 
 // ADDRESS: FIRMWAREEXE 0x000465c0
+// SYMBOL: _ZN10MainWindow22getEnableWhenWaitMovieERbS0_S0_S0_S0_S0_
 void MainWindow::getEnableWhenWaitMovie(bool &b1, bool &b2, bool &b3, bool &b4, bool &b5, bool &b6)
 {
     b1 = ui->btn0->isEnabled();
@@ -624,16 +657,19 @@ void MainWindow::getEnableWhenWaitMovie(bool &b1, bool &b2, bool &b3, bool &b4, 
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004664c
+// SYMBOL: _ZN10MainWindow18on_top_bed_clickedEv
 void MainWindow::on_top_bed_clicked()
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x00046650
+// SYMBOL: _ZN10MainWindow18on_top_bed_pressedEv
 void MainWindow::on_top_bed_pressed()
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x00046654
+// SYMBOL: _ZN10MainWindow19on_top_bed_releasedEv
 void MainWindow::on_top_bed_released()
 {
 }
@@ -659,6 +695,7 @@ void MainWindow::actionVideoStream(std::string action)
 }
 
 // ADDRESS: FIRMWAREEXE 0x000536a8
+// SYMBOL: _ZN10MainWindow16checkWifiSuccessE7QString
 void MainWindow::checkWifiSuccess(QString ssid)
 {
     m_wifiFailCount = 0;
@@ -679,12 +716,14 @@ void MainWindow::on_calibration_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00059214
+// SYMBOL: _ZN10MainWindow15on_drop_clickedEv
 void MainWindow::on_drop_clicked()
 {
     guiderCompleteGoMain();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a378
+// SYMBOL: _ZN10MainWindow24on_btnChineseTra_clickedEv
 void MainWindow::on_btnChineseTra_clicked()
 {
     m_language = LANG_CHINESE_TRA;
@@ -692,6 +731,7 @@ void MainWindow::on_btnChineseTra_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a384
+// SYMBOL: _ZN10MainWindow21on_btnRussian_clickedEv
 void MainWindow::on_btnRussian_clicked()
 {
     m_language = LANG_RUSSIAN;
@@ -699,6 +739,7 @@ void MainWindow::on_btnRussian_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a390
+// SYMBOL: _ZN10MainWindow21on_btnTurkish_clickedEv
 void MainWindow::on_btnTurkish_clicked()
 {
     m_language = LANG_TURKISH;
@@ -706,6 +747,7 @@ void MainWindow::on_btnTurkish_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a39c
+// SYMBOL: _ZN10MainWindow24on_btnPortuguese_clickedEv
 void MainWindow::on_btnPortuguese_clicked()
 {
     m_language = LANG_PORTUGUESE;
@@ -713,6 +755,7 @@ void MainWindow::on_btnPortuguese_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a3a8
+// SYMBOL: _ZN10MainWindow22on_btnItaliano_clickedEv
 void MainWindow::on_btnItaliano_clicked()
 {
     m_language = LANG_ITALIANO;
@@ -720,6 +763,7 @@ void MainWindow::on_btnItaliano_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a3b4
+// SYMBOL: _ZN10MainWindow21on_btnChinese_clickedEv
 void MainWindow::on_btnChinese_clicked()
 {
     m_language = LANG_CHINESE;
@@ -727,6 +771,7 @@ void MainWindow::on_btnChinese_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a3c0
+// SYMBOL: _ZN10MainWindow21on_btnEnglish_clickedEv
 void MainWindow::on_btnEnglish_clicked()
 {
     m_language = LANG_ENGLISH;
@@ -734,6 +779,7 @@ void MainWindow::on_btnEnglish_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a3cc
+// SYMBOL: _ZN10MainWindow22on_btnJapanese_clickedEv
 void MainWindow::on_btnJapanese_clicked()
 {
     m_language = LANG_JAPANESE;
@@ -741,6 +787,7 @@ void MainWindow::on_btnJapanese_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a3d8
+// SYMBOL: _ZN10MainWindow20on_btnGerman_clickedEv
 void MainWindow::on_btnGerman_clicked()
 {
     m_language = LANG_GERMAN;
@@ -748,6 +795,7 @@ void MainWindow::on_btnGerman_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a3e4
+// SYMBOL: _ZN10MainWindow20on_btnFrence_clickedEv
 void MainWindow::on_btnFrence_clicked()
 {
     m_language = LANG_FRENCH;
@@ -755,6 +803,7 @@ void MainWindow::on_btnFrence_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a3f0
+// SYMBOL: _ZN10MainWindow21on_btnSpanish_clickedEv
 void MainWindow::on_btnSpanish_clicked()
 {
     m_language = LANG_SPANISH;
@@ -762,6 +811,7 @@ void MainWindow::on_btnSpanish_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a3fc
+// SYMBOL: _ZN10MainWindow20on_btnKorean_clickedEv
 void MainWindow::on_btnKorean_clicked()
 {
     m_language = LANG_KOREAN;
@@ -769,6 +819,7 @@ void MainWindow::on_btnKorean_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a408
+// SYMBOL: _ZN10MainWindow20on_btnPolish_clickedEv
 void MainWindow::on_btnPolish_clicked()
 {
     m_language = LANG_POLISH;
