@@ -119,22 +119,22 @@ void *qMetaTypeConstructHelper(const T *t)
     return new T(*t);
 }
 
-// LIBRARY: FIRMWAREEXE 0x0005dbe8
+// 0x0005dbe8
 template void qMetaTypeDeleteHelper<dev_action_t>(dev_action_t *);
-// LIBRARY: FIRMWAREEXE 0x0005dbec
+// 0x0005dbec
 template void qMetaTypeDeleteHelper<Filament_Type>(Filament_Type *);
-// LIBRARY: FIRMWAREEXE 0x0005dbf0
+// 0x0005dbf0
 template void qMetaTypeDeleteHelper<ExtruderType>(ExtruderType *);
-// LIBRARY: FIRMWAREEXE 0x0005dbf4
+// 0x0005dbf4
 template void qMetaTypeDeleteHelper<Icon_Type>(Icon_Type *);
 
-// LIBRARY: FIRMWAREEXE 0x0005dbf8
+// 0x0005dbf8
 template void *qMetaTypeConstructHelper<dev_action_t>(const dev_action_t *);
-// LIBRARY: FIRMWAREEXE 0x0005dc14
+// 0x0005dc14
 template void *qMetaTypeConstructHelper<Filament_Type>(const Filament_Type *);
-// LIBRARY: FIRMWAREEXE 0x0005dc30
+// 0x0005dc30
 template void *qMetaTypeConstructHelper<ExtruderType>(const ExtruderType *);
-// LIBRARY: FIRMWAREEXE 0x0005dc4c
+// 0x0005dc4c
 template void *qMetaTypeConstructHelper<Icon_Type>(const Icon_Type *);
 
 // ============================================================
