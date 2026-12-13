@@ -11,8 +11,16 @@
 // in their moc_*/camera_ui.cpp units. _b9_seed below pins the
 // PlayCameraVideo .part.1 clone numbering, so do not inline it.
 
+#include <stdint.h>
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    // 16B per .symtab: every staticMetaObject is sec15 OBJECT 16B;
+    // fields per moc_meta_object.cpp canonical stub.
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
     // First-party moc FUNCTIONs (kind="FUNCTION", 1 EXACT + 4 RELOC);
     // activate is an external QtCore call, not defined here.
     static void activate(class QObject *sender,
@@ -20,6 +28,13 @@ struct QMetaObject {
 };
 class QObject {
 public:
+    // Stock slots 0..2 (_ZTV* = metaObject, qt_metacast, qt_metacall,
+    // then D1/D0: _ZTV15PlayCameraVideo @0x3df128 264B slots 3/4).
+    // ~QObject() omitted: declaring it here flips the 8B
+    // qt_static_metacall thunk to NEAR_MATCHING (7/8B) -- D1/D0
+    // slots are not modelled in this TU (no dtor defined/emitted).
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // True Qt chain (moc_metacall.cpp/moc_metacast.cpp/

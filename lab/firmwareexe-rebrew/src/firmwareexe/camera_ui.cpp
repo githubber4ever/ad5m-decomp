@@ -43,21 +43,36 @@ public:
     int indexOf(const T &t, int from = 0) const;
 };
 
-class QWidget {
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
+};
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
+class QObject {
 public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
+    // Stock slots 0..4 (_ZTV* = metaObject, qt_metacast, qt_metacall,
+    // D1, D0; _ZTV15PlayCameraVideo @0x3df128 slot13 = setVisible);
+    // fillers 5..12 (event..devType), setVisible at slot 13/+0x34.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
+    virtual bool event(QEvent *e);
+    virtual bool eventFilter(QObject *watched, QEvent *event);
+    virtual void timerEvent(QTimerEvent *e);
+    virtual void childEvent(QChildEvent *e);
+    virtual void customEvent(QEvent *e);
+    virtual void connectNotify(const char *signal);
+    virtual void disconnectNotify(const char *signal);
+    virtual int devType() const;
+};
+class QWidget : public QObject {
+public:
     virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
 
     bool close();

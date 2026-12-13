@@ -263,13 +263,20 @@ class CharReader {
 public:
     class Factory {
     public:
+        // _ZTVN4Json10CharReader7FactoryE @0x6165a0 (20B) slots
+        // 0/1 = D1/D0, slot 2 = __cxa_pure_virtual (newCharReader).
         virtual ~Factory();
+        virtual CharReader *newCharReader() const = 0;
     };
 };
 
+class StreamWriter;
 class StreamWriterBuilder {
 public:
+    // _ZTVN4Json19StreamWriterBuilderE @0x616908 (20B) slots
+    // 0/1 = D1/D0, slot 2 = newStreamWriter (_ZNK...15newStreamWriterEv).
     virtual ~StreamWriterBuilder();
+    virtual StreamWriter *newStreamWriter() const;
 };
 
 static void releaseStringValue(char *value, unsigned int length);
