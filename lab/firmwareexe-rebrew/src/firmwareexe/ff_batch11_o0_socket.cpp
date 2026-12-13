@@ -9,6 +9,9 @@
 #include <netinet/in.h>
 #include <vector>
 #include <string>
+// TU layout: NetworkServer.cpp (-O0 ffsdk TU, single socketThread
+// 0x00279b48, 976B). Do not merge with -O2 Qt TUs.
+
 
 namespace ffsdk {
 

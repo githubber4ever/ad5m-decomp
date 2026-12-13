@@ -126,281 +126,13 @@ public:
 };
 }
 
-// ============================================================
-// MachineInfo & ChangeFilament modal launchers
-// ============================================================
-
-class Language : public QDialog {
-public:
-    uint8_t pad[0x14];
-    Language(QWidget *parent = 0);
-    // _ZN8Language12instLanguageE @0x006a20c4 size 4 .bss (no g_language in .symtab)
-    static Language *instLanguage;
-};
-
-class MachineInfo : public QDialog {
-public:
-    void on_btnLanguage_clicked();
-    void on_btnExtruderType_clicked();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0019d65c
-void MachineInfo::on_btnLanguage_clicked()
-{
-    if (!Language::instLanguage) {
-        Language::instLanguage = new Language(0);
-        QObject::connect(Language::instLanguage, "2confirmLanguage(Language_Type)", this, "1chooseLanguage(Language_Type)");
-        Language::instLanguage->setVisible(true);
-    }
-}
-
-class ExtruderTypeInfo : public QDialog {
-public:
-    uint8_t pad[0x14];
-    ExtruderTypeInfo(QWidget *parent = 0);
-    // _ZN16ExtruderTypeInfo20instExtruderTypeInfoE @0x006a2388 size 4 .bss
-    static ExtruderTypeInfo *instExtruderTypeInfo;
-};
-
-// ADDRESS: FIRMWAREEXE 0x0019fb04
-void MachineInfo::on_btnExtruderType_clicked()
-{
-    if (!ExtruderTypeInfo::instExtruderTypeInfo) {
-        ExtruderTypeInfo::instExtruderTypeInfo = new ExtruderTypeInfo(0);
-        QObject::connect(ExtruderTypeInfo::instExtruderTypeInfo, "2confirmTypeInfo(QString)", this, "1chooseExtruderInfo(QString)");
-        ExtruderTypeInfo::instExtruderTypeInfo->setVisible(true);
-    }
-}
-
-class SelectFilament : public QDialog {
-public:
-    uint8_t pad[0x1c];
-    SelectFilament(QWidget *parent = 0);
-    // _ZTI14SelectFilament base == _ZTI7QDialog (not QWidget); singleton
-    // _ZN14SelectFilament18instSelectFilamentE @0x006a2068 size 4 .bss
-    static SelectFilament *instSelectFilament;
-};
-
-class ChangeFilament : public QWidget {
-public:
-    void on_showFilamentType_clicked();
-};
-
-// ADDRESS: FIRMWAREEXE 0x001a69fc
-void ChangeFilament::on_showFilamentType_clicked()
-{
-    if (!SelectFilament::instSelectFilament) {
-        SelectFilament::instSelectFilament = new SelectFilament(0);
-        SelectFilament::instSelectFilament->setVisible(true);
-        QObject::connect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
-    }
-}
-
-// ============================================================
-// GuiderLevelPrint
-// ============================================================
-
-class GuiderFilament : public QDialog {
-public:
-    uint8_t pad[0x3c];
-    GuiderFilament(QWidget *parent = 0);
-    // _ZTI14GuiderFilament base == _ZTI7QDialog (not QWidget); singleton
-    // _ZN14GuiderFilament18instGuiderFilamentE @0x006a2228 size 4 .bss
-    static GuiderFilament *instGuiderFilament;
-};
-
-class GuiderLevelPrint : public QDialog {
-public:
-    struct Ui {
-        void *pad[9];
-        QWidget *waitWidget; // +0x24
-    };
-    struct Point {
-        float x, y, z;
-    };
-    uint8_t pad0[0x10];
-    Ui *ui;                 // +0x14
-    uint8_t pad1[0x04];
-    Point m_points[25];     // +0x1c .. +0x148
-    int m_cnt1;             // +0x148
-    int m_cnt2;             // +0x14c
-    QTimer *m_timer;        // +0x150
-    int m_state;            // +0x154
-
-    void preAutoCalibration();
-    void goLoadFilament();
-};
-
-// ADDRESS: FIRMWAREEXE 0x001906e4
-void GuiderLevelPrint::preAutoCalibration()
-{
-    m_cnt1 = 0;
-    m_cnt2 = 0;
-    for (int i = 0; i < 25; ++i) {
-        m_points[i].x = 0.0f;
-        m_points[i].y = 0.0f;
-        m_points[i].z = 0.0f;
-    }
-    if (!m_timer->isActive()) {
-        m_timer->start(1000);
-    }
-    ui->waitWidget->setVisible(true);
-    QTimer::singleShot(100, this, "1doAutoCalibration()");
-}
-
-// ADDRESS: FIRMWAREEXE 0x001916a8
-void GuiderLevelPrint::goLoadFilament()
-{
-    m_timer->stop();
-    ui->waitWidget->setVisible(false);
-    m_state = 0;
-    if (!GuiderFilament::instGuiderFilament) {
-        GuiderFilament::instGuiderFilament = new GuiderFilament(0);
-    }
-    GuiderFilament::instGuiderFilament->setVisible(true);
-    close();
-}
-
-// ============================================================
-// PrintList::getInstance
-// ============================================================
-
-class PrintList {
-public:
-    PrintList();
-    ~PrintList();
-    static PrintList *getInstance();
-};
-
-// ADDRESS: FIRMWAREEXE 0x000aa794
-PrintList *PrintList::getInstance()
-{
-    static PrintList instance;
-    return &instance;
-}
-
-// ============================================================
-// GlobalApplication::notify
-// ============================================================
-
-class GlobalApplication : public QApplication {
-public:
-    void *m_dptr;         // +0x04
-    QTimer *m_timer;      // +0x08
-    ffsdk::Mutex m_mutex; // +0x0c
-
-    virtual bool notify(QObject *obj, QEvent *e);
-};
-
-// ADDRESS: FIRMWAREEXE 0x001a9cf4
-bool GlobalApplication::notify(QObject *obj, QEvent *e)
-{
-    if (e->type() == 2) {
-        m_mutex.lock();
-        if (m_timer->isActive()) {
-            m_timer->stop();
-        }
-        m_mutex.unlock();
-    } else if (e->type() == 3) {
-        m_mutex.lock();
-        if (!m_timer->isActive()) {
-            m_timer->start();
-        }
-        m_mutex.unlock();
-    }
-    return QApplication::notify(obj, e);
-}
-
-// ============================================================
-// AppClient::getInternalStatus / getExternalStatus
-// ============================================================
-
-class Config {
-public:
-    bool getInternalFilter();
-    bool getExternalFilter();
-};
-
-class GetConfigFile {
-public:
-    Config *configFile();
-};
-
-extern GetConfigFile *getConfigFile();
-
-class GlobalDomainManager {
-public:
-    void requestRefreshNow();
-};
-
-class HttpCmdManager {
-public:
-    void stop();
-};
+// Hoisted decls: UpdateMainDialog/AppClient bodies dereference
+// MainWindow/UpdateManager (bodies in VA order below).
 
 class ServerListener {
 public:
     void setBindStatus(unsigned char status);
 };
-
-class AppClient : public QObject {
-public:
-    uint8_t pad0[0x268 - sizeof(QObject)];
-    bool m_nimBind;      // +0x268
-    bool m_nimOnline;    // +0x269
-    uint8_t pad1[0x29c - 0x26a];
-    HttpCmdManager *m_httpCmdManager; // +0x29c
-    uint8_t pad2[0x2c8 - 0x2a0];
-    std::string m_str2c8; // +0x2c8
-    std::string m_str2cc; // +0x2cc
-    uint8_t pad3[0x2fc - 0x2d0];
-    GlobalDomainManager *m_domainMgr; // +0x2fc
-    uint8_t pad4[0x400 - 0x300];
-    int m_retryTimes;    // +0x400
-    uint8_t pad5[0x440 - 0x404];
-    bool m_connected;    // +0x440
-
-    std::string getInternalStatus();
-    std::string getExternalStatus();
-    std::string getHlsStreamAddress();
-    void appNimStop();
-    void doRemoveFromServer();
-    void registerTimeOut();
-    void doNimLogoutPre();
-    void doNimLogouted();
-    void doNimDisconnected();
-    void closeNim();
-    bool existThread();
-    void tellMainDisconnect();
-    void tellMainRegTimeOut();
-    void emitRetryTimes(int times);
-};
-
-// ADDRESS: FIRMWAREEXE 0x001b1f04
-std::string AppClient::getInternalStatus()
-{
-    bool on = getConfigFile()->configFile()->getInternalFilter();
-    std::string ret;
-    if (on) {
-        ret = "open";
-    } else {
-        ret = "close";
-    }
-    return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b1f68
-std::string AppClient::getExternalStatus()
-{
-    bool on = getConfigFile()->configFile()->getExternalFilter();
-    std::string ret;
-    if (on) {
-        ret = "open";
-    } else {
-        ret = "close";
-    }
-    return ret;
-}
 
 enum update_firmware_process {
     PROC_IDLE = 0
@@ -427,84 +159,32 @@ public:
     bool getNetworkConnectStatus();
 };
 
-// AppClient NIM/HLS helpers (contiguous with getInternal/ExternalStatus above;
-// VA cluster 0x001bxxxx — single class TU per moc_app_client.cpp grouping).
-// ADDRESS: FIRMWAREEXE 0x001b1dbc
-// SYMBOL: _ZN9AppClient19getHlsStreamAddressEv
-std::string AppClient::getHlsStreamAddress()
-{
-    QString addr = MainWindow::instMainWindow->m_hlsStreamAddr;
-    QByteArray ba = addr.toAscii();
-    std::string ret(ba.constData(), ba.size());
-    return ret;
-}
 
-// ADDRESS: FIRMWAREEXE 0x001b8e58
-// SYMBOL: _ZN9AppClient10appNimStopEv
-void AppClient::appNimStop()
-{
-    qDebug() << "appNimStop";
-    m_nimBind = false;
-    m_nimOnline = false;
-    m_str2cc = "";
-    m_str2c8 = "";
-    existThread();
-}
+// TU layout: single -O2 batch TU (no Qt -I path; local stubs above).
+// Bodies in VA order grouped by owning class: PrintList 0x000aa794,
+// CameraRun 0x000f8378, ClientAPI 0x001508a8..0x00150914,
+// UpdateMainDialog 0x00183284, GuiderLevelPrint 0x001906e4..0x001916a8,
+// MachineInfo/ChangeFilament 0x0019d65c..0x001a69fc,
+// GlobalApplication 0x001a9cf4, AppClient 0x001b1dbc..0x001b9ae4.
+// Original per-class TUs: machineinfo.cpp, guiderlevelprint.cpp,
+// appclient.cpp, update_main_dialog.cpp (moc in ff_batch9_moc* TUs).
 
-// ADDRESS: FIRMWAREEXE 0x001b8fe0
-// SYMBOL: _ZN9AppClient18doRemoveFromServerEv
-void AppClient::doRemoveFromServer()
-{
-    qDebug() << "doRemoveFromServer";
-    appNimStop();
-    closeNim();
-    if (m_httpCmdManager) {
-        m_httpCmdManager->stop();
-    }
-    tellMainDisconnect();
-    QTimer::singleShot(1000, this, "doExistOut()");
-}
+// ============================================================
+// PrintList::getInstance
+// ============================================================
 
-// ADDRESS: FIRMWAREEXE 0x001b67a4
-// SYMBOL: _ZN9AppClient15registerTimeOutEv
-void AppClient::registerTimeOut()
-{
-    qDebug() << "registerTimeOut";
-    if (m_domainMgr) {
-        m_domainMgr->requestRefreshNow();
-    }
-    tellMainRegTimeOut();
-}
+class PrintList {
+public:
+    PrintList();
+    ~PrintList();
+    static PrintList *getInstance();
+};
 
-// ADDRESS: FIRMWAREEXE 0x001b992c
-// SYMBOL: _ZN9AppClient14doNimLogoutPreEv
-void AppClient::doNimLogoutPre()
+// ADDRESS: FIRMWAREEXE 0x000aa794
+PrintList *PrintList::getInstance()
 {
-    m_nimBind = true;
-    qDebug() << "doNimLogoutPre";
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b99fc
-// SYMBOL: _ZN9AppClient13doNimLogoutedEv
-void AppClient::doNimLogouted()
-{
-    m_nimOnline = true;
-    m_connected = false;
-    qDebug() << "doNimLogouted";
-    MainWindow::instMainWindow->m_serverListener->setBindStatus(0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b9ae4
-// SYMBOL: _ZN9AppClient17doNimDisconnectedEv
-void AppClient::doNimDisconnected()
-{
-    qDebug() << "doNimDisconnected";
-    m_str2cc = "";
-    m_str2c8 = "";
-    m_connected = false;
-    m_nimBind = false;
-    ++m_retryTimes;
-    emitRetryTimes(m_retryTimes);
+    static PrintList instance;
+    return &instance;
 }
 
 // ============================================================
@@ -601,4 +281,340 @@ void UpdateMainDialog::showCheckProgress()
     if (updateProcess() < 0) {
         m_timer->stop();
     }
+}
+// ============================================================
+// GuiderLevelPrint
+// ============================================================
+
+class GuiderFilament : public QDialog {
+public:
+    uint8_t pad[0x3c];
+    GuiderFilament(QWidget *parent = 0);
+    // _ZTI14GuiderFilament base == _ZTI7QDialog (not QWidget); singleton
+    // _ZN14GuiderFilament18instGuiderFilamentE @0x006a2228 size 4 .bss
+    static GuiderFilament *instGuiderFilament;
+};
+
+class GuiderLevelPrint : public QDialog {
+public:
+    struct Ui {
+        void *pad[9];
+        QWidget *waitWidget; // +0x24
+    };
+    struct Point {
+        float x, y, z;
+    };
+    uint8_t pad0[0x10];
+    Ui *ui;                 // +0x14
+    uint8_t pad1[0x04];
+    Point m_points[25];     // +0x1c .. +0x148
+    int m_cnt1;             // +0x148
+    int m_cnt2;             // +0x14c
+    QTimer *m_timer;        // +0x150
+    int m_state;            // +0x154
+
+    void preAutoCalibration();
+    void goLoadFilament();
+};
+
+// ADDRESS: FIRMWAREEXE 0x001906e4
+void GuiderLevelPrint::preAutoCalibration()
+{
+    m_cnt1 = 0;
+    m_cnt2 = 0;
+    for (int i = 0; i < 25; ++i) {
+        m_points[i].x = 0.0f;
+        m_points[i].y = 0.0f;
+        m_points[i].z = 0.0f;
+    }
+    if (!m_timer->isActive()) {
+        m_timer->start(1000);
+    }
+    ui->waitWidget->setVisible(true);
+    QTimer::singleShot(100, this, "1doAutoCalibration()");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001916a8
+void GuiderLevelPrint::goLoadFilament()
+{
+    m_timer->stop();
+    ui->waitWidget->setVisible(false);
+    m_state = 0;
+    if (!GuiderFilament::instGuiderFilament) {
+        GuiderFilament::instGuiderFilament = new GuiderFilament(0);
+    }
+    GuiderFilament::instGuiderFilament->setVisible(true);
+    close();
+}
+
+// ============================================================
+// MachineInfo & ChangeFilament modal launchers
+// ============================================================
+
+class Language : public QDialog {
+public:
+    uint8_t pad[0x14];
+    Language(QWidget *parent = 0);
+    // _ZN8Language12instLanguageE @0x006a20c4 size 4 .bss (no g_language in .symtab)
+    static Language *instLanguage;
+};
+
+class MachineInfo : public QDialog {
+public:
+    void on_btnLanguage_clicked();
+    void on_btnExtruderType_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0019d65c
+void MachineInfo::on_btnLanguage_clicked()
+{
+    if (!Language::instLanguage) {
+        Language::instLanguage = new Language(0);
+        QObject::connect(Language::instLanguage, "2confirmLanguage(Language_Type)", this, "1chooseLanguage(Language_Type)");
+        Language::instLanguage->setVisible(true);
+    }
+}
+
+class ExtruderTypeInfo : public QDialog {
+public:
+    uint8_t pad[0x14];
+    ExtruderTypeInfo(QWidget *parent = 0);
+    // _ZN16ExtruderTypeInfo20instExtruderTypeInfoE @0x006a2388 size 4 .bss
+    static ExtruderTypeInfo *instExtruderTypeInfo;
+};
+
+// ADDRESS: FIRMWAREEXE 0x0019fb04
+void MachineInfo::on_btnExtruderType_clicked()
+{
+    if (!ExtruderTypeInfo::instExtruderTypeInfo) {
+        ExtruderTypeInfo::instExtruderTypeInfo = new ExtruderTypeInfo(0);
+        QObject::connect(ExtruderTypeInfo::instExtruderTypeInfo, "2confirmTypeInfo(QString)", this, "1chooseExtruderInfo(QString)");
+        ExtruderTypeInfo::instExtruderTypeInfo->setVisible(true);
+    }
+}
+
+class SelectFilament : public QDialog {
+public:
+    uint8_t pad[0x1c];
+    SelectFilament(QWidget *parent = 0);
+    // _ZTI14SelectFilament base == _ZTI7QDialog (not QWidget); singleton
+    // _ZN14SelectFilament18instSelectFilamentE @0x006a2068 size 4 .bss
+    static SelectFilament *instSelectFilament;
+};
+
+class ChangeFilament : public QWidget {
+public:
+    void on_showFilamentType_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x001a69fc
+void ChangeFilament::on_showFilamentType_clicked()
+{
+    if (!SelectFilament::instSelectFilament) {
+        SelectFilament::instSelectFilament = new SelectFilament(0);
+        SelectFilament::instSelectFilament->setVisible(true);
+        QObject::connect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    }
+}
+
+// ============================================================
+// GlobalApplication::notify
+// ============================================================
+
+class GlobalApplication : public QApplication {
+public:
+    void *m_dptr;         // +0x04
+    QTimer *m_timer;      // +0x08
+    ffsdk::Mutex m_mutex; // +0x0c
+
+    virtual bool notify(QObject *obj, QEvent *e);
+};
+
+// ADDRESS: FIRMWAREEXE 0x001a9cf4
+bool GlobalApplication::notify(QObject *obj, QEvent *e)
+{
+    if (e->type() == 2) {
+        m_mutex.lock();
+        if (m_timer->isActive()) {
+            m_timer->stop();
+        }
+        m_mutex.unlock();
+    } else if (e->type() == 3) {
+        m_mutex.lock();
+        if (!m_timer->isActive()) {
+            m_timer->start();
+        }
+        m_mutex.unlock();
+    }
+    return QApplication::notify(obj, e);
+}
+
+// ============================================================
+// AppClient (bodies in VA order)
+// ============================================================
+
+class Config {
+public:
+    bool getInternalFilter();
+    bool getExternalFilter();
+};
+
+class GetConfigFile {
+public:
+    Config *configFile();
+};
+
+extern GetConfigFile *getConfigFile();
+
+class GlobalDomainManager {
+public:
+    void requestRefreshNow();
+};
+
+class HttpCmdManager {
+public:
+    void stop();
+};
+
+// ServerListener decl hoisted above with MainWindow (see TU layout).
+
+class AppClient : public QObject {
+public:
+    uint8_t pad0[0x268 - sizeof(QObject)];
+    bool m_nimBind;      // +0x268
+    bool m_nimOnline;    // +0x269
+    uint8_t pad1[0x29c - 0x26a];
+    HttpCmdManager *m_httpCmdManager; // +0x29c
+    uint8_t pad2[0x2c8 - 0x2a0];
+    std::string m_str2c8; // +0x2c8
+    std::string m_str2cc; // +0x2cc
+    uint8_t pad3[0x2fc - 0x2d0];
+    GlobalDomainManager *m_domainMgr; // +0x2fc
+    uint8_t pad4[0x400 - 0x300];
+    int m_retryTimes;    // +0x400
+    uint8_t pad5[0x440 - 0x404];
+    bool m_connected;    // +0x440
+
+    std::string getInternalStatus();
+    std::string getExternalStatus();
+    std::string getHlsStreamAddress();
+    void appNimStop();
+    void doRemoveFromServer();
+    void registerTimeOut();
+    void doNimLogoutPre();
+    void doNimLogouted();
+    void doNimDisconnected();
+    void closeNim();
+    bool existThread();
+    void tellMainDisconnect();
+    void tellMainRegTimeOut();
+    void emitRetryTimes(int times);
+};
+
+// update_firmware_process/UpdateManager/MainWindow decls hoisted above (see TU layout).
+
+// AppClient NIM/HLS helpers (contiguous with getInternal/ExternalStatus above;
+// VA cluster 0x001bxxxx — single class TU per moc_app_client.cpp grouping).
+// ADDRESS: FIRMWAREEXE 0x001b1dbc
+// SYMBOL: _ZN9AppClient19getHlsStreamAddressEv
+std::string AppClient::getHlsStreamAddress()
+{
+    QString addr = MainWindow::instMainWindow->m_hlsStreamAddr;
+    QByteArray ba = addr.toAscii();
+    std::string ret(ba.constData(), ba.size());
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1f04
+std::string AppClient::getInternalStatus()
+{
+    bool on = getConfigFile()->configFile()->getInternalFilter();
+    std::string ret;
+    if (on) {
+        ret = "open";
+    } else {
+        ret = "close";
+    }
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1f68
+std::string AppClient::getExternalStatus()
+{
+    bool on = getConfigFile()->configFile()->getExternalFilter();
+    std::string ret;
+    if (on) {
+        ret = "open";
+    } else {
+        ret = "close";
+    }
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b67a4
+// SYMBOL: _ZN9AppClient15registerTimeOutEv
+void AppClient::registerTimeOut()
+{
+    qDebug() << "registerTimeOut";
+    if (m_domainMgr) {
+        m_domainMgr->requestRefreshNow();
+    }
+    tellMainRegTimeOut();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b8e58
+// SYMBOL: _ZN9AppClient10appNimStopEv
+void AppClient::appNimStop()
+{
+    qDebug() << "appNimStop";
+    m_nimBind = false;
+    m_nimOnline = false;
+    m_str2cc = "";
+    m_str2c8 = "";
+    existThread();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b8fe0
+// SYMBOL: _ZN9AppClient18doRemoveFromServerEv
+void AppClient::doRemoveFromServer()
+{
+    qDebug() << "doRemoveFromServer";
+    appNimStop();
+    closeNim();
+    if (m_httpCmdManager) {
+        m_httpCmdManager->stop();
+    }
+    tellMainDisconnect();
+    QTimer::singleShot(1000, this, "doExistOut()");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b992c
+// SYMBOL: _ZN9AppClient14doNimLogoutPreEv
+void AppClient::doNimLogoutPre()
+{
+    m_nimBind = true;
+    qDebug() << "doNimLogoutPre";
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b99fc
+// SYMBOL: _ZN9AppClient13doNimLogoutedEv
+void AppClient::doNimLogouted()
+{
+    m_nimOnline = true;
+    m_connected = false;
+    qDebug() << "doNimLogouted";
+    MainWindow::instMainWindow->m_serverListener->setBindStatus(0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b9ae4
+// SYMBOL: _ZN9AppClient17doNimDisconnectedEv
+void AppClient::doNimDisconnected()
+{
+    qDebug() << "doNimDisconnected";
+    m_str2cc = "";
+    m_str2c8 = "";
+    m_connected = false;
+    m_nimBind = false;
+    ++m_retryTimes;
+    emitRetryTimes(m_retryTimes);
 }

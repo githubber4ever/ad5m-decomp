@@ -41,6 +41,11 @@ class QDialog : public QWidget {
 public:
 };
 
+// TU layout: single -O2 batch TU (local Qt stubs, no Qt -I path).
+// Bodies in VA order grouped by owning class: SelectFilament
+// 0x001195d8..0x001196e4, Language 0x00126e88..0x00126f8c.
+// Original per-class TUs: selectfilament.cpp, language.cpp.
+
 // Verified by RTTI (_ZTI8Language base == _ZTI7QDialog).
 class Language : public QDialog {
 public:
@@ -61,103 +66,6 @@ public:
     void on_btnPolish_clicked();
     void on_toolButton_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x00126e88
-void Language::on_btnPortuguese_clicked()
-{
-    confirmLanguage(LANG_PORTUGUESE);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126e9c
-void Language::on_btnItaliano_clicked()
-{
-    confirmLanguage(LANG_ITALIANO);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126eb0
-void Language::on_btnChinese_clicked()
-{
-    confirmLanguage(LANG_CHINESE);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126ec4
-void Language::on_btnEnglish_clicked()
-{
-    confirmLanguage(LANG_ENGLISH);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126ed8
-void Language::on_btnJapanese_clicked()
-{
-    confirmLanguage(LANG_JAPANESE);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126eec
-void Language::on_btnGerman_clicked()
-{
-    confirmLanguage(LANG_GERMAN);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f00
-void Language::on_btnFrence_clicked()
-{
-    confirmLanguage(LANG_FRENCH);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f14
-void Language::on_btnSpanish_clicked()
-{
-    confirmLanguage(LANG_SPANISH);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f28
-void Language::on_btnKorean_clicked()
-{
-    confirmLanguage(LANG_KOREAN);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f3c
-void Language::on_btnTurkish_clicked()
-{
-    confirmLanguage(LANG_TURKISH);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f50
-void Language::on_btnRussian_clicked()
-{
-    confirmLanguage(LANG_RUSSIAN);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f64
-void Language::on_btnChineseTra_clicked()
-{
-    confirmLanguage(LANG_CHINESE_TRA);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f78
-void Language::on_btnPolish_clicked()
-{
-    confirmLanguage(LANG_POLISH);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f8c
-void Language::on_toolButton_clicked()
-{
-    close();
-}
 
 // Verified by RTTI (_ZTI14SelectFilament base == _ZTI7QDialog).
 class SelectFilament : public QDialog {
@@ -253,6 +161,103 @@ void SelectFilament::on_btnPA_clicked()
 
 // ADDRESS: FIRMWAREEXE 0x001196e4
 void SelectFilament::on_toolButton_clicked()
+{
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126e88
+void Language::on_btnPortuguese_clicked()
+{
+    confirmLanguage(LANG_PORTUGUESE);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126e9c
+void Language::on_btnItaliano_clicked()
+{
+    confirmLanguage(LANG_ITALIANO);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126eb0
+void Language::on_btnChinese_clicked()
+{
+    confirmLanguage(LANG_CHINESE);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126ec4
+void Language::on_btnEnglish_clicked()
+{
+    confirmLanguage(LANG_ENGLISH);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126ed8
+void Language::on_btnJapanese_clicked()
+{
+    confirmLanguage(LANG_JAPANESE);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126eec
+void Language::on_btnGerman_clicked()
+{
+    confirmLanguage(LANG_GERMAN);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f00
+void Language::on_btnFrence_clicked()
+{
+    confirmLanguage(LANG_FRENCH);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f14
+void Language::on_btnSpanish_clicked()
+{
+    confirmLanguage(LANG_SPANISH);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f28
+void Language::on_btnKorean_clicked()
+{
+    confirmLanguage(LANG_KOREAN);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f3c
+void Language::on_btnTurkish_clicked()
+{
+    confirmLanguage(LANG_TURKISH);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f50
+void Language::on_btnRussian_clicked()
+{
+    confirmLanguage(LANG_RUSSIAN);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f64
+void Language::on_btnChineseTra_clicked()
+{
+    confirmLanguage(LANG_CHINESE_TRA);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f78
+void Language::on_btnPolish_clicked()
+{
+    confirmLanguage(LANG_POLISH);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f8c
+void Language::on_toolButton_clicked()
 {
     close();
 }

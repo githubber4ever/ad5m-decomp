@@ -1,3 +1,8 @@
+// TU layout: moc_home.cpp (-O2 Qt moc TU for class Home).
+// qt_static_metacall bodies (part.0 0x00267988, full 0x002679dc) in VA
+// order; qt_metacall bridge below is unregistered here (registered
+// VA 0x00267a18 lives in moc_metacall.cpp).
+//
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

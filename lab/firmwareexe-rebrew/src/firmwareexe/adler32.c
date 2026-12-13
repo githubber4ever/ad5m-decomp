@@ -1,5 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
+// TU layout: zlib adler32.c (-O3 LIBRARY TU, zlib 1.2.11).
+// Single function adler32_z 0x002a6224 (754B, EXACT).
 
 typedef unsigned char Bytef;
 typedef unsigned int uInt;
