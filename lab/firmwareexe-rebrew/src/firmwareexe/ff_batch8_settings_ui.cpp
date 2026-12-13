@@ -20,8 +20,10 @@
 // setObjectName "mainWidget", QWidget ctor). showGuiderWidget asm
 // @0x46b6c loads ui+0x4c/+0x04/+0x44/+0x48/+0x08 in that spelling;
 // only setVisible/move are called here, so QWidget* suffices
-// (sibling TUs narrow btnNext08/btnSkip44 to QPushButton*, selectLan
-// to QLabel* where setText/codegen needs it).
+// (canonical narrowing per ff_batch11_mainwindow.cpp Ui_MainWindow:
+// btnNext08 QToolButton* @+0x08 "Next", language buttons QToolButton*
+// @+0x10..+0x40, btnSkip44 QPushButton* @+0x44 "drop", selectLan
+// QLabel* @+0x48; +0x0c QWidget* "languageWidget" -- same offsets).
 // Ui_Settings: +0x64 "tabNetwork" (QTabWidget*, parent of every
 // network page). See ff_batch9_moc14.cpp (NetworkEth moc).
 
@@ -194,10 +196,26 @@ public:
         QWidget *centralWidget; // +0x00 "centralWidget" (setupUi @0x5e390)
         QWidget *guiderWidget;  // +0x04 "guiderWidget" (setupUi @0x5e305)
         QWidget *btnNext08;     // +0x08 btnNext08 "Next" (doGuiderTranlate setText)
-        // +0x0c..+0x40 languageWidget/btnChinese..btnPolish: sibling
-        // Ui::MainWindow names (ff_batch10_ui_core/ff_batch11_mainwindow);
-        // opaque here as this TU only touches +0x44/+0x48/+0x4c below.
-        void *pad0c[14];        // +0x0c..0x43 language buttons et al.
+        // +0x0c..+0x40 canonical Ui::MainWindow per ff_batch11_mainwindow.cpp
+        // (setupUi @0x5e304 ctor/setObjectName): languageWidget QWidget*
+        // +0x0c, language QToolButton* +0x10..+0x40 btnChinese..btnPolish
+        // (ff_batch10_ui_core spells QPushButton*; pointer-sized either way).
+        // Named here (not void* pad) so offsets are evidenced in-TU; only
+        // +0x44/+0x48/+0x4c are dereferenced in this TU.
+        QWidget *languageWidget; // +0x0c "languageWidget"
+        void *btnChinese;        // +0x10
+        void *btnEnglish;        // +0x14
+        void *btnJapanese;       // +0x18
+        void *btnGerman;         // +0x1c
+        void *btnFrence;         // +0x20 (stock spelling)
+        void *btnSpanish;        // +0x24
+        void *btnKorean;         // +0x28
+        void *btnItaliano;       // +0x2c
+        void *btnPortuguese;     // +0x30
+        void *btnTurkish;        // +0x34
+        void *btnRussian;        // +0x38
+        void *btnChineseTra;     // +0x3c
+        void *btnPolish;         // +0x40 "btnPolish"
         QWidget *btnSkip44;     // +0x44 btnSkip44 "Skip" (doGuiderTranlate setText)
         QWidget *selectLan;     // +0x48 "selectLan" (setupUi QLabel ctor; "Select the language")
         QWidget *mainWidget;    // +0x4c "mainWidget" (setupUi QWidget ctor)

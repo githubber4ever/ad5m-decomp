@@ -83,9 +83,10 @@ GetConfigFile *getConfigFile();
 // _ZN7QDialog16staticMetaObjectE (.rodata, 0x3d89d8). QWidget was wrong.
 class WaitMovieDialog : public QDialog {
 public:
-    // Ui::WaitMovieDialog* ui @+0x14 (ff_batch7_ui.cpp setLabelText,
-    // ff_batch11_qt_core.cpp); opaque void* here as no member is
-    // dereferenced in this TU, offset unchanged.
+    // Ui::WaitMovieDialog* ui @+0x14 (ff_batch7_ui.cpp UiShowMessage8
+    // *ui, setLabelText @0xd2128 dereferences ui->showMessage @+0x08;
+    // ff_batch11_qt_core.cpp same void* @+0x14); opaque void* here as
+    // no member is dereferenced in this TU, offset unchanged.
     void *ui; // +0x14
     uint8_t pad_18[0x28 - 0x18];
     static WaitMovieDialog *instWaitMovieDialog;
@@ -457,8 +458,11 @@ struct MachineInfo {
     // handler layout is not shifted.
     QPushButton *btnUpload;          // 0x108 (handlers; setupUi: uploadWidget)
     // +0x10c setupUi btnUpload slot; handler layout keeps it opaque
-    // (ff_batch10_ui_core.cpp Ui::MachineInfo btnUploadLogs +0x10c).
-    uint8_t pad_10c[0x04];           // 0x10c (setupUi: btnUpload)
+    // (ff_batch10_ui_core.cpp Ui::MachineInfo btnUploadLogs +0x10c,
+    // QAbstractButton* there, on_btnUploadLogs_clicked @+0x10c).
+    // Binary @0x19c930 on_btnUpload_pressed: ldr ui,[this+0x14];
+    // ldr [ui+0x108]; [ui+0x110] below -- no +0x10c load in handlers.
+    void *btnUpload_setupUi;         // 0x10c (setupUi: btnUpload)
     QPushButton *btnUploadIcon;      // 0x110
 };
 } // namespace Ui
