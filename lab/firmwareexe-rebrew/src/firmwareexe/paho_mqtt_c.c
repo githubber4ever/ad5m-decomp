@@ -2,6 +2,13 @@
 #include <stddef.h>
 #include <sys/time.h>
 
+/* paho-mqtt-c 1.3.13 (LIBRARY, -O2): 28 EXACT helpers scattered
+ * 0x00382284-0x00396f3c across MQTTClient/MQTTPacket/Socket/List/
+ * TreeIndex TUs (compare callbacks, packet encode/decode, list/tree
+ * walks). Kept in one library-owned TU; do not merge with -O0/-fPIC
+ * fragments in lib_batch7_paho_mqtt.c / lib_batch8_paho_mqtt.c
+ * (different recorded cflags) or first-party -O2 Qt TUs. */
+
 typedef struct {
     unsigned char pad0[0x1c];
     int socket;
