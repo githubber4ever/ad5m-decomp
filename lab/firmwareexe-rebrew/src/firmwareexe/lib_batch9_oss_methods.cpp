@@ -38,7 +38,11 @@ namespace OSS {
 // Requester=2 per upstream Types.h enum class RequestPayer
 // (NotSet=0, BucketOwner=1, Requester=2); OssObjectRequest::
 // specialHeaders compares against it (OssRequest.cc).
-enum RequestPayer { RequestPayer_Default = 0, RequestPayer_Requester = 2 };
+enum RequestPayer {
+    RequestPayer_Default = 0,
+    RequestPayer_BucketOwner = 1,
+    RequestPayer_Requester = 2
+};
 // Same TU evidences these *_Default enums for the scoped slots below.
 enum InventoryFormat { InventoryFormat_Default = 0 };
 enum InventoryFrequency { InventoryFrequency_Daily = 0, InventoryFrequency_Weekly = 1 };
@@ -93,8 +97,10 @@ private:
     // InventorySSEOSS C1 @0x360ee4 is empty (no members init'd);
     // assign body @0x3583ac (setSSEOSS) evidences no uint32 store,
     // so the subobject is empty. Sized via InventoryEncryption C1
-    // @0x360f34: SSEOSS ctor at +0x00, bool at +0x01.
-    uint8_t m_pad[1]; // keeps the +0x00 slot explicit; see below
+    // @0x360f34: SSEOSS ctor at +0x00, bool at +0x01. The 1B
+    // residence is the hasSSEOSS padding gap before the +0x04
+    // SSEKMS string (see InventoryEncryption), not a member.
+    uint8_t m_reserved[1]; // +0x00 residence, see InventoryEncryption
 };
 
 // InventorySSEKMS (lib_batch7_oss_sdk.cpp setKeyId): one string.
@@ -116,12 +122,12 @@ class InventoryEncryption {
 public:
     InventoryEncryption &operator=(const InventoryEncryption &other);
 private:
-    InventorySSEOSS m_sseOSS;      // +0x00 (1B slot per C1 above)
-    bool m_hasSSEOSS;              // +0x01
-    uint8_t m_pad02[2];            // +0x02..+0x03
+    InventorySSEOSS m_sseOSS;      // +0x00 (1B residence per C1 above)
+    bool m_hasSSEOSS;              // +0x01 (strb @0x360f48)
+    uint8_t m_reserved02[2];       // +0x02..+0x03 alignment to string @+0x04
     InventorySSEKMS m_sseKMS;      // +0x04 (4B string)
-    bool m_hasSSEKMS;              // +0x08
-    uint8_t m_pad09[3];            // +0x09..+0x0b (12B total)
+    bool m_hasSSEKMS;              // +0x08 (strb @0x360f58)
+    uint8_t m_reserved09[3];       // +0x09..+0x0b tail pad (12B total)
 };
 
 // InventoryOSSBucketDestination C1 @0x360fc4: format uint32 at
@@ -315,10 +321,10 @@ public:
     void addObject(const ObjectIdentifier &v);
     void clearObjects();
 private:
-    bool m_quiet;
-    uint8_t pad1_[0x3];
-    std::string m_encodingType;
-    std::vector<ObjectIdentifier> m_objects;
+    bool m_quiet;                 // +0x38
+    uint8_t m_reserved39[0x3];    // +0x39..+0x3b alignment to string @+0x3c
+    std::string m_encodingType;   // +0x3c
+    std::vector<ObjectIdentifier> m_objects; // +0x40 (12B)
     RequestPayer m_requestPayer; // +0x4c (lib_batch8_oss_sdk.cpp setRequestPayer)
 };
 
@@ -330,10 +336,10 @@ class DeleteObjectsRequest : public OssRequest {
 public:
     void clearKeyList();
 private:
-    bool m_quiet;
-    uint8_t pad1_[0x3];
-    std::string m_encodingType;
-    std::list<std::string> m_keyList;
+    bool m_quiet;                 // +0x38
+    uint8_t m_reserved39[0x3];    // +0x39..+0x3b alignment to string @+0x3c
+    std::string m_encodingType;   // +0x3c
+    std::list<std::string> m_keyList; // +0x40 (8B)
     RequestPayer m_requestPayer; // +0x48 (lib_batch8_oss_sdk.cpp setRequestPayer)
 };
 
@@ -424,7 +430,7 @@ public:
 private:
     std::string m_id;        // +0x00
     bool m_isEnabled;        // +0x04
-    uint8_t pad0_[0x3];      // +0x05..+0x07
+    uint8_t m_reserved05[0x3]; // +0x05..+0x07 alignment to filter @+0x08
     InventoryFilter m_filter;             // +0x08 (4B)
     InventoryDestination m_destination;   // +0x0c (0x20 -> +0x2c)
     InventoryFrequency m_schedule; // +0x2c (lib_batch8_oss_sdk.cpp setSchedule)
@@ -457,7 +463,7 @@ private:
     LifeCycleExpiration m_abortMultipartUpload; // +0x20 (8B, C1 @0x3604dc)
     std::vector<Tag> m_tags; // +0x28 (40)
     bool m_hasNoncurrentVersionExpiration; // +0x34 (C1 strb at +52)
-    uint8_t pad35_[3]; // +0x35..+0x37
+    uint8_t m_reserved35[3]; // +0x35..+0x37 alignment to expiration @+0x38
     LifeCycleExpiration m_noncurrentVersionExpiration; // +0x38 (8B, C1 at +56)
     std::vector<LifeCycleTransition> m_noncurrentVersionTransitions; // +0x40 (64)
 };
@@ -508,10 +514,10 @@ public:
     virtual int validate() const;
     // +0x38 (after bucket/key strings at +0x30/+0x34): upstream
     // OssObjectRequest.h has requestPayer_ (enum, 4B) then
-    // versionId_ (string). Modelled explicitly so validate()
-    // encodes no invented offsets; Key() at +0x34 is unchanged.
-    uint32_t m_requestPayer; // +0x38
-    std::string m_versionId; // +0x3c
+    // versionId_ (string). specialHeaders @0x2dc574 loads +0x38
+    // and compares against 2 (Requester); Key() at +0x34 unchanged.
+    RequestPayer m_requestPayer; // +0x38 (ldr [this,#0x38] @0x2dc58c)
+    std::string m_versionId;     // +0x3c
 };
 
 class OssResumableBaseRequest : public OssRequest {
@@ -537,8 +543,8 @@ private:
     std::string m_checkpointDir;       // +0x4c
     std::wstring m_checkpointDirW;     // +0x50
     std::string m_objectMtime;         // +0x54
-    uint32_t m_requestPayer;           // +0x58
-    uint8_t pad1_[0x4];                // +0x5c
+    RequestPayer m_requestPayer;       // +0x58 (uint32 RequestPayer() accessor)
+    uint8_t m_reserved5c[0x4];         // +0x5c alignment to ull @+0x60
     unsigned long long m_trafficLimit; // +0x60
     std::string m_versionId;           // +0x68
 };

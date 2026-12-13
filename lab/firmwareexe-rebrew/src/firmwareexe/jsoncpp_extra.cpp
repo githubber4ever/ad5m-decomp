@@ -188,6 +188,17 @@ private:
     Value &resolveReference(const char *key, const char *end);
 };
 
+// Layout guards: ValueHolder(8B) + bits(4B) + comments/start/limit
+// = 0x18 (jsoncpp.cpp canonical Value; offsets at +0x10/+0x14
+// are ptrdiff_t, cf. setOffsetStart @0x33d804).
+static_assert(sizeof(AlibabaCloud::OSS::Json::Value::ValueHolder) == 8, "ValueHolder 8B");
+static_assert(offsetof(AlibabaCloud::OSS::Json::Value, bits_) == 0x08, "Value bits_ +0x08");
+static_assert(offsetof(AlibabaCloud::OSS::Json::Value, comments_) == 0x0c, "Value comments_ +0x0c");
+static_assert(offsetof(AlibabaCloud::OSS::Json::Value, start_) == 0x10, "Value start_ +0x10");
+static_assert(offsetof(AlibabaCloud::OSS::Json::Value, limit_) == 0x14, "Value limit_ +0x14");
+static_assert(sizeof(AlibabaCloud::OSS::Json::Value) == 0x18, "Value 0x18");
+static_assert(sizeof(AlibabaCloud::OSS::Json::Value::CZString) == 8, "CZString 8B");
+
 // jsoncpp.cpp (JSON_USE_EXCEPTION=0): JSONCPP_NORETURN helpers whose
 // bodies are the JSON_FAIL_MESSAGE macro verbatim
 // (sdk/src/external/json/json.h:2208): stream msg into an

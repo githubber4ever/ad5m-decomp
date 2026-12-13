@@ -8,6 +8,7 @@
 // -O2 Qt TUs, and do not merge across those Impl-layout variants.
 
 #include <stdint.h>
+#include <stddef.h>
 #include <memory>
 #include <functional>
 #include <string>
@@ -32,7 +33,7 @@ struct PkgVersionInfo {
     int patch;          // +0x0c
     int appId;          // +0x10
     int platform;       // +0x14
-    int buildTime;      // +0x18 (time_t is 4B on this ARM32 target;
+    time_t buildTime;   // +0x18 (time_t is 4B on this ARM32 target;
                         // ff_batch10_o0_sdk2.cpp spells it time_t)
 }; // 0x1c
 
@@ -93,7 +94,7 @@ public:
     bool m_stopDownload;                                                    // +0xe0
     bool m_checking;                                                        // +0xe1 (ctor @0x2cb548)
     bool m_isTestServer;                                                    // +0xe2 (ctor @0x2cb548)
-    uint8_t pad_e3[1];                                                      // +0xe3
+    uint8_t m_reservedE3[1];                                                // +0xe3 alignment to attr @+0xe4
     pthread_attr_t m_threadAttr;                                            // +0xe4
 
     UpdateServerImpl(int a, bool b);
@@ -109,9 +110,24 @@ public:
     int stopDownload();
 };
 
+// Layout guards (canonical offsets per ff_batch10_o0_sdk2.cpp):
+// converting any pad below into a wrongly-sized member breaks
+// these instead of silently shifting UpdateServerImpl codegen.
+static_assert(offsetof(PkgVersionInfo, buildTime) == 0x18, "PkgVersionInfo buildTime +0x18");
+static_assert(sizeof(PkgVersionInfo) == 0x1c, "PkgVersionInfo 0x1c");
+static_assert(offsetof(CheckParam, hardwareVersion) == 0x14, "CheckParam hardwareVersion +0x14");
+static_assert(offsetof(CheckParam, versions) == 0x30, "CheckParam versions +0x30");
+static_assert(sizeof(CheckParam) == 0x3c, "CheckParam 0x3c");
+static_assert(offsetof(DownloadParam, pkgs) == 0x0c, "DownloadParam pkgs +0x0c");
+static_assert(sizeof(DownloadParam) == 0x18, "DownloadParam 0x18");
+static_assert(offsetof(UpdateServerImpl, m_checkParam) == 0x24, "UpdateServerImpl m_checkParam +0x24");
+static_assert(offsetof(UpdateServerImpl, m_downloadParam) == 0x8c, "UpdateServerImpl m_downloadParam +0x8c");
+static_assert(offsetof(UpdateServerImpl, m_stopDownload) == 0xe0, "UpdateServerImpl m_stopDownload +0xe0");
+static_assert(offsetof(UpdateServerImpl, m_threadAttr) == 0xe4, "UpdateServerImpl m_threadAttr +0xe4");
+
 class UpdateServer {
 public:
-    std::shared_ptr<UpdateServerImpl> m_impl;
+    std::shared_ptr<UpdateServerImpl> m_impl; // +0x00 (8B shared_ptr)
 
     UpdateServer(int a, bool b);
     ~UpdateServer();
