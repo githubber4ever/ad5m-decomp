@@ -359,10 +359,6 @@ public:
     virtual ~Writer();
 };
 
-// ADDRESS: FIRMWAREEXE 0x002c6a58
-// SYMBOL: _ZN4Json6WriterC1Ev
-Writer::Writer() {}
-
 // ADDRESS: FIRMWAREEXE 0x002c304c
 // SYMBOL: _ZN4Json6WriterD1Ev
 Writer::~Writer() {}
@@ -383,10 +379,6 @@ public:
 // SYMBOL: _ZN4Json12StreamWriterD1Ev
 StreamWriter::~StreamWriter() {}
 
-// ADDRESS: FIRMWAREEXE 0x002c6a78
-// SYMBOL: _ZN4Json12StreamWriter7FactoryC1Ev
-StreamWriter::Factory::Factory() {}
-
 // ADDRESS: FIRMWAREEXE 0x002c5dc0
 // SYMBOL: _ZN4Json12StreamWriter7FactoryD1Ev
 // ADDRESS: FIRMWAREEXE 0x002c5de8
@@ -405,5 +397,13 @@ public:
 Value &StreamWriterBuilder::operator[](const std::string &key) {
     return settings_[key];
 }
+
+// ADDRESS: FIRMWAREEXE 0x002c6a58
+// SYMBOL: _ZN4Json6WriterC1Ev
+Writer::Writer() {}
+
+// ADDRESS: FIRMWAREEXE 0x002c6a78
+// SYMBOL: _ZN4Json12StreamWriter7FactoryC1Ev
+StreamWriter::Factory::Factory() {}
 
 } // namespace Json

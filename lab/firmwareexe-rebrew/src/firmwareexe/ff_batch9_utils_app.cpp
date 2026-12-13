@@ -9,6 +9,17 @@
 #include <sys/stat.h>
 #include <string>
 
+// TU layout (plain -O2 utils/app cluster, 10 anchored rows):
+// QtLog openLog/closeLog/getFileSize @0x000ccc10..0x000ccc80,
+// PRINTFLOG @0x00251dec (EXACT, 2B) + setCrashLogPath @0x000cd3b4,
+// QrencodeApp::changePrinterName @0x001af01c, PrintList::PrintList
+// @0x000aa764, resource init/cleanup @0x002722fc..0x0027233c.
+// QtLog ctor/shiftFiles @0x000cc98c/@0x000cccd0 live in
+// ff_batch10_serial_qtlog.cpp (-O2 -std=gnu++11 -ffunction-sections);
+// qInitResources_language lives in ff_batch9_free_funcs.cpp (plain
+// -O2). Cross-file QtLog/resource consolidation needs a rebrew
+// rebind + flag unification, so keep each anchor exactly once here.
+
 // ============================================================
 // QtLog
 // ============================================================

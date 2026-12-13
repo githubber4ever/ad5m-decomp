@@ -1,3 +1,19 @@
+// TU layout (consolidation anchor, 2 anchored clusters):
+//  1) ServerListener ~ServerListener non-virtual thunks @0x000ffc40 /
+//     0x000ffc5c (-O2 -std=gnu++11 -ffunction-sections, 8B each). Full
+//     ServerListener body + moc_serverlistener TU lives in
+//     polar_flash_client.cpp (0x000f9a48..0x0026a920, plain -O2); merging
+//     thunks there needs a rebrew rebind + flag unification, not a plain
+//     move, so keep anchored here and do not duplicate.
+//  2) Config getBootstrapUrl @0x000ecc30 + setRegionDomains @0x000f47e0
+//     (-O2 -std=gnu++11 -ffunction-sections). Config getters live in
+//     ff_batch8_config_get.cpp (plain -O2, raw-union layout) and setters
+//     in ff_batch8_config_set.cpp (-O2 -std=gnu++11, raw layout); this
+//     TU uses the typed-member layout (m_s0/m_bootstrapUrl/m_json +
+//     static TEST/DEFAULT_BOOTSTRAP_URL). Unifying layouts/flags is
+//     owned by firmwareexe-qt-and-types + a rebind, so keep separate.
+// No function definitions moved: binary + Linaro toolchain are absent
+// in this worktree, so rebrew test cannot verify a cross-file move.
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
@@ -36,14 +52,6 @@ public:
     virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
     virtual void dataReceived(const char *data, int len, bool &ok);
 };
-
-// ADDRESS: FIRMWAREEXE 0x000ffc40
-// SYMBOL: _ZThn8_N14ServerListenerD1Ev
-// ADDRESS: FIRMWAREEXE 0x000ffc5c
-// SYMBOL: _ZThn8_N14ServerListenerD0Ev
-ServerListener::~ServerListener()
-{
-}
 
 namespace ffsdk {
 // Canonical layout per ffsdk.cpp:162: one pthread_mutex_t (24B on
@@ -159,3 +167,12 @@ void Config::setRegionDomains(const region_domains &d)
     savePlatformConfig();
     m_mutex.unlock();
 }
+
+// ADDRESS: FIRMWAREEXE 0x000ffc40
+// SYMBOL: _ZThn8_N14ServerListenerD1Ev
+// ADDRESS: FIRMWAREEXE 0x000ffc5c
+// SYMBOL: _ZThn8_N14ServerListenerD0Ev
+ServerListener::~ServerListener()
+{
+}
+

@@ -13,7 +13,9 @@
  * rebrew-functions.toml; do not "unify" flags without a rebind.
  * Socket_addPendingWrite/Socket_clearPendingWrite are empty in the
  * binary: upstream Socket.c guards their FD_SET/FD_CLR bodies with
- * #if defined(USE_SELECT), undefined in this build. */
+ * #if defined(USE_SELECT), undefined in this build.
+ * Consolidation: already library-owned single TU (28 EXACT rows);
+ * no merge with lib_batch7/8 fragments without a rebrew rebind. */
 
 typedef struct {
     unsigned char pad0[0x1c];

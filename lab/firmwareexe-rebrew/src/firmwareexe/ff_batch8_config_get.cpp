@@ -1,3 +1,13 @@
+// TU layout (getter half of Config.cpp, plain -O2, 49 anchored rows):
+// getPlatformAppUrl @0xecba8 .. getLcdProtect @0xf20a8 in VA order.
+// Pair with ff_batch8_config_set.cpp (setter half, -O2 -std=gnu++11,
+// VA-contiguous interleaved 0xed010..0xf4928) and typed-layout
+// offshoots getBootstrapUrl/setRegionDomains in ff_batch10_small.cpp
+// (-O2 -std=gnu++11 -ffunction-sections). The three Config layouts
+// and per-row cflags differ intentionally; unifying them needs
+// firmwareexe-qt-and-types + a rebrew rebind, so do not merge/move
+// definitions across the three files without re-verify. This TU keeps
+// the raw-union Config layout (mutex @+0x2f0).
 #include <stdint.h>
 #include <pthread.h>
 #include <string>
@@ -167,38 +177,6 @@ std::string Config::getPlatformHealthxUrl() {
     return r;
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ed2ec
-// SYMBOL: _ZN6Config22initLeftExtruderOffsetEv
-void Config::initLeftExtruderOffset() {
-    Json::Value &root = *(Json::Value *)raw;
-    if (root.isMember("leftExtruderOffset")) {
-        *(Json::Value *)(raw + 0x1a0) = root["leftExtruderOffset"];
-        getLeftExtruderXOffset();
-        getLeftExtruderYOffset();
-        getLeftExtruderZOffset();
-    } else {
-        setLeftExtruderXOffset(0.0f);
-        setLeftExtruderYOffset(0.0f);
-        setLeftExtruderZOffset(0.0f);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000f1700
-// SYMBOL: _ZN6Config16initCameraConfigEv
-void Config::initCameraConfig() {
-    Json::Value &root = *(Json::Value *)raw;
-    if (root.isMember("camera")) {
-        *(Json::Value *)(raw + 0x148) = root["camera"];
-        getCameraStatus();
-        getCameraVideoStatus();
-        getCameraDelay();
-    } else {
-        setCameraStatus(true);
-        setCameraVideoStatus(false);
-        setCameraDelay(1.0f);
-    }
-}
-
 // ADDRESS: FIRMWAREEXE 0x000ed0a0
 // SYMBOL: _ZN6Config22getLeftExtruderXOffsetEv
 float Config::getLeftExtruderXOffset() {
@@ -248,6 +226,22 @@ float Config::getLeftExtruderZOffset() {
     }
     m_mutex.unlock();
     return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed2ec
+// SYMBOL: _ZN6Config22initLeftExtruderOffsetEv
+void Config::initLeftExtruderOffset() {
+    Json::Value &root = *(Json::Value *)raw;
+    if (root.isMember("leftExtruderOffset")) {
+        *(Json::Value *)(raw + 0x1a0) = root["leftExtruderOffset"];
+        getLeftExtruderXOffset();
+        getLeftExtruderYOffset();
+        getLeftExtruderZOffset();
+    } else {
+        setLeftExtruderXOffset(0.0f);
+        setLeftExtruderYOffset(0.0f);
+        setLeftExtruderZOffset(0.0f);
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed3d8
@@ -860,6 +854,22 @@ bool Config::getCameraVideoStatus() {
     }
     m_mutex.unlock();
     return fld;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f1700
+// SYMBOL: _ZN6Config16initCameraConfigEv
+void Config::initCameraConfig() {
+    Json::Value &root = *(Json::Value *)raw;
+    if (root.isMember("camera")) {
+        *(Json::Value *)(raw + 0x148) = root["camera"];
+        getCameraStatus();
+        getCameraVideoStatus();
+        getCameraDelay();
+    } else {
+        setCameraStatus(true);
+        setCameraVideoStatus(false);
+        setCameraDelay(1.0f);
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f17e8

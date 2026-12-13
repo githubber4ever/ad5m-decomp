@@ -16,6 +16,9 @@
 // them to QWidget or this chain away from QDialog without re-running
 // rebrew test (moc07 qt_static_metacall is EXACT/.part.0 RELOC here;
 // qt_metacall 0x26d408 lives in moc_metacall.cpp as RELOC).
+// Consolidation note: both halves plain -O2. Folding this TU into
+// moc_metacall.cpp needs a rebrew rebind of the two anchored rows
+// (moc_metacall.cpp outside this pass's owned files), so keep split.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
