@@ -220,6 +220,21 @@ public:
     bool sendVideoByRtmp(unsigned char *data, int flag, int len);
 };
 
+// Pointer-only declarations for MainWindow fields below (same
+// spellings as ff_batch11_mainwindow.cpp HotPlug/OrcaServer; no
+// member accessed through them in this TU).
+class HotPlug : public QObject {
+public:
+    HotPlug(QObject *parent = 0);
+    void start();
+};
+
+class OrcaServer : public QObject {
+public:
+    void setLanMode(bool lan);
+    void stopServer();
+};
+
 class CloudDownLoadProgress : public QDialog { // _ZTI21CloudDownLoadProgress base _ZTI7QDialog (ff_batch7_ui.cpp/ff_batch9_qwidget_thunks.cpp)
 public:
     static CloudDownLoadProgress *instCloudDownLoadProgress;
@@ -329,11 +344,21 @@ public:
     bool m_appOpen;                // +0x140
     uint8_t pad0f[0x03];
     AppClient *m_appClient;        // +0x144
-    uint8_t pad0g[0x05];
+    // Pad split per canonical ff_batch11_mainwindow.cpp MainWindow
+    // (same offsets; no access in this TU except m_cameraOpenDelay
+    // @0x14d: cameraOpenDelay @0x457cc strb [r0,#0x14d], inside the
+    // batch11 pad2d word, and m_videoOpen below).
+    OrcaServer *m_orcaServer;      // +0x148 (ff_batch11_mainwindow.cpp)
+    uint8_t pad0g0[0x01];          // +0x14c
     bool m_cameraOpenDelay;        // +0x14d
-    uint8_t pad0h[0x0a];
+    uint8_t pad0g1[0x02];          // +0x14e..+0x150
+    QTimer *m_facadeTimer;         // +0x150 (ff_batch11_mainwindow.cpp)
+    int m_facadeRetryCount;        // +0x154
     bool m_videoOpen;              // +0x158
-    uint8_t pad1[0x13];
+    uint8_t pad0h[0x03];           // +0x159..+0x15c
+    QString m_pushUrl;             // +0x15c (ff_batch11_mainwindow.cpp)
+    uint8_t pad1[0x08];            // +0x160..+0x168
+    QMutex m_ailiMutex;            // +0x168 (ff_batch11_mainwindow.cpp)
     RTMPControl *m_rtmpControl;    // +0x16c
     QMutex m_rtmpMutex;            // +0x170
     pthread_mutex_t m_cameraMutex; // +0x174 (size 0x18 -> 0x18c)
@@ -345,24 +370,45 @@ public:
     uint8_t pad3[0x03];
     int m_errorCode;               // +0x1a4
     bool m_printStatus;            // +0x1a8
-    uint8_t pad4[0x0b];
+    // Pad splits per canonical ff_batch11_mainwindow.cpp MainWindow
+    // (same offsets; no access in this TU except m_fanRunInit.
+    // m_opFilament @0x1d2 sits inside batch11 pad6[0x07]).
+    uint8_t pad4a[0x01];           // +0x1a9
+    bool m_cameraExist;            // +0x1aa (ff_batch11_mainwindow.cpp)
+    uint8_t pad4b[0x01];
+    HotPlug *m_hotPlug;            // +0x1ac (ff_batch11_mainwindow.cpp)
+    uint8_t pad4c[0x04];
     NetworkType m_networkType;     // +0x1b4
     int m_printBuildTime;          // +0x1b8
     int m_printTimeUsed;           // +0x1bc
-    uint8_t pad5[0x10];
+    uint8_t pad5[0x0c];
+    int m_readyKlipperFlag;        // +0x1cc (ff_batch11_mainwindow.cpp)
     bool m_fanRunInit;             // +0x1d0
     uint8_t pad5x[0x01];
     bool m_opFilament;             // +0x1d2
     uint8_t pad5a[0x01];
     int m_printerStatusManager;    // +0x1d4
-    uint8_t pad5b[0x04];
+    // m_networkIp @0x1d8 (ff_batch11_mainwindow.cpp; mainClostHostpod
+    // @0x46204 lock [r0,#0x224]=m_ipMutex, QString assign [r4,#0x1d8])
+    // precedes m_timer @0x1dc (stopRealPthread @0x44c9c ldr [r0,#0x1dc]).
+    QString m_networkIp;           // +0x1d8
     QTimer *m_timer;               // +0x1dc
     int m_wifiFailCount;           // +0x1e0
-    uint8_t pad5c[0x04];
+    bool m_wifiDisconnected;       // +0x1e4 (ff_batch11_mainwindow.cpp)
+    uint8_t pad5c[0x03];
     QString m_wifiSsid;            // +0x1e8
-    uint8_t pad5d[0x20];
+    uint8_t pad5d[0x08];           // +0x1ec..+0x1f4 (canonical pad7 tail)
+    pthread_t m_ntpThread;         // +0x1f4 (ff_batch11_mainwindow.cpp)
+    bool m_ntpSyncStarted;         // +0x1f8 (ff_batch11_mainwindow.cpp)
+    uint8_t pad5d2[0x01];
+    bool m_wifiNoNetStatus;        // +0x1fa (ff_batch11_mainwindow.cpp)
+    uint8_t pad5d3[0x01];
+    QMutex m_wifiNoNetMutex;       // +0x1fc (ff_batch11_mainwindow.cpp)
+    uint8_t pad5d4[0x08];
+    bool m_cameraStatus;           // +0x208 (ff_batch11_mainwindow.cpp)
+    uint8_t pad5d5[0x03];
     pthread_mutex_t m_netMutex;    // +0x20c (size 0x18 -> 0x224)
-    uint8_t pad5e[0x18];
+    pthread_mutex_t m_ipMutex;     // +0x224 (size 0x18 -> 0x23c; ff_batch11_mainwindow.cpp)
     pthread_mutex_t m_psMutex;     // +0x23c (size 0x18 -> 0x254)
     pthread_mutex_t m_extMutex;    // +0x254 (size 0x18 -> 0x26c)
     pthread_mutex_t m_pageMutex;   // +0x26c (size 0x18 -> 0x284)

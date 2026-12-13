@@ -44,20 +44,24 @@ public:
     QObjectData *d_ptr; // +0x04 (QScopedPointer<QObjectData> in Qt 4.8.6)
 };
 
+// Empty stubs as in moc_meta_object.cpp (QWidget:QObject,
+// QDialog:QWidget; DrawWidget inherits the single qt_metacall
+// slot at vtable slot 2). Re-declaring qt_metacall on each stub
+// here added no new slots but diverged from every sibling moc TU.
 class QWidget : public QObject {
-public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QDialog : public QWidget {
-public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 extern void _b9_dummy0(); extern void _b9_dummy1();
 static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
 class DrawWidget : public QDialog {
 public:
+    // _ZN10DrawWidget14instDrawWidgetE 4B GLOBAL @0x6a250c
+    // (ff_batch11_print_wifi.cpp sole definition/use:
+    // `DrawWidget::instDrawWidget = new DrawWidget(...)`).
+    static DrawWidget *instDrawWidget;
     // Data members evidenced in ff_batch7_ui2.cpp (on_xLeft/on_xRight/
     // on_yUp/on_yDown adjust them by 20.0f): m_x +0x20, m_y +0x24 in the
     // real hierarchy. This TU's stub hierarchy is vptr-only (4B), so the

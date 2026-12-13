@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
+#include <list>
 
 // TU ownership: AlibabaCloud::OSS model TU (-O0, -fno-exceptions per
 // rebrew-functions.toml; 212 registered VAs, e.g. 0x002d7810 first /
@@ -18,24 +19,28 @@
 namespace AlibabaCloud {
 namespace OSS {
 
+// Upstream type (third_party/aliyun-oss-cpp-sdk
+// sdk/include/alibabacloud/oss/model/CORSRule.h, as in
+// lib_batch9_oss_methods.cpp): CORSAllowedList = std::list<std::string>
+// (8B on arm32: _M_impl head ptrs), so the four lists sit at
+// +0x00/+0x08/+0x10/+0x18 and m_maxAgeSeconds at +0x20 (stock
+// setMaxAgeSeconds @0x35d4a4 str [r3,#0x20]; AllowedMethods
+// @0x304ad8 adds #8). Prior std::string(4B)+pad[0x4] spelling kept
+// the same offsets/size but mistyped the members.
 class CORSRule {
 public:
     void setMaxAgeSeconds(int v);
     int MaxAgeSeconds() const;
-    const std::string &AllowedOrigins() const;
-    const std::string &AllowedMethods() const;
-    const std::string &AllowedHeaders() const;
-    const std::string &ExposeHeaders() const;
+    const std::list<std::string> &AllowedOrigins() const;
+    const std::list<std::string> &AllowedMethods() const;
+    const std::list<std::string> &AllowedHeaders() const;
+    const std::list<std::string> &ExposeHeaders() const;
 private:
-    std::string m_allowedOrigins;
-    uint8_t pad0_[0x4];
-    std::string m_allowedMethods;
-    uint8_t pad1_[0x4];
-    std::string m_allowedHeaders;
-    uint8_t pad2_[0x4];
-    std::string m_exposeHeaders;
-    uint8_t pad3_[0x4];
-    int m_maxAgeSeconds;
+    std::list<std::string> m_allowedOrigins; // +0x00
+    std::list<std::string> m_allowedMethods; // +0x08
+    std::list<std::string> m_allowedHeaders; // +0x10
+    std::list<std::string> m_exposeHeaders;  // +0x18
+    int m_maxAgeSeconds;                     // +0x20
 };
 
 class CSVOutputFormat {
@@ -1091,28 +1096,28 @@ const std::string &AlibabaCloud::OSS::Tag::Value() const
 
 // ADDRESS: FIRMWAREEXE 0x00304ac4
 // SYMBOL: _ZNK12AlibabaCloud3OSS8CORSRule14AllowedOriginsEv
-const std::string &AlibabaCloud::OSS::CORSRule::AllowedOrigins() const
+const std::list<std::string> &AlibabaCloud::OSS::CORSRule::AllowedOrigins() const
 {
     return m_allowedOrigins;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00304ad8
 // SYMBOL: _ZNK12AlibabaCloud3OSS8CORSRule14AllowedMethodsEv
-const std::string &AlibabaCloud::OSS::CORSRule::AllowedMethods() const
+const std::list<std::string> &AlibabaCloud::OSS::CORSRule::AllowedMethods() const
 {
     return m_allowedMethods;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00304af0
 // SYMBOL: _ZNK12AlibabaCloud3OSS8CORSRule14AllowedHeadersEv
-const std::string &AlibabaCloud::OSS::CORSRule::AllowedHeaders() const
+const std::list<std::string> &AlibabaCloud::OSS::CORSRule::AllowedHeaders() const
 {
     return m_allowedHeaders;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00304b08
 // SYMBOL: _ZNK12AlibabaCloud3OSS8CORSRule13ExposeHeadersEv
-const std::string &AlibabaCloud::OSS::CORSRule::ExposeHeaders() const
+const std::list<std::string> &AlibabaCloud::OSS::CORSRule::ExposeHeaders() const
 {
     return m_exposeHeaders;
 }

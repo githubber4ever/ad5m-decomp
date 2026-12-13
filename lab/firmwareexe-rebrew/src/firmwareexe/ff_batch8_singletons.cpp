@@ -157,14 +157,17 @@ public:
     // reverse, m_control delete at +0x9c). Names m_openMutex/
     // m_runningMutex/m_cameraRunning/m_control are camera_ui.cpp's
     // (accessors lock +0x20/+0x68 around the +0x98 byte); the other
-    // four mutex slots stay offset-named pads, as no TU names them.
+    // four mutex slots are typed ffsdk::Mutex as in
+    // ff_batch9_final_o2.cpp (pad_mtx0/pad_mtx2/pad_mtx3/pad_mtx5),
+    // unnamed in any TU (ff_batch8_final_o2.cpp m_m1/m_m3/m_m4/m_m6).
     // Total sizeof stays 0xa0 (ff_batch11_mainwindow.cpp /
     // ff_batch11_dialogs.cpp pad[0xa0-sizeof(QObject)]).
-    uint8_t pad_08[0x18];          // +0x08 (unnamed Mutex slot)
+    ffsdk::Mutex pad_mtx0;         // +0x08 (unnamed Mutex slot)
     ffsdk::Mutex m_openMutex;      // +0x20 (24B -> 0x38, camera_ui.cpp)
-    uint8_t pad_38[0x30];          // +0x38..+0x67 (two unnamed Mutex slots)
+    ffsdk::Mutex pad_mtx2;         // +0x38 (unnamed Mutex slot)
+    ffsdk::Mutex pad_mtx3;         // +0x50 (unnamed Mutex slot)
     ffsdk::Mutex m_runningMutex;   // +0x68 (24B -> 0x80, camera_ui.cpp)
-    uint8_t pad_80[0x18];          // +0x80 (unnamed Mutex slot)
+    ffsdk::Mutex pad_mtx5;         // +0x80 (unnamed Mutex slot)
     bool m_cameraRunning;          // +0x98 (ctor strb under m_runningMutex)
     uint8_t pad_99[0x03];          // +0x99 (+0x9b strb in ctor)
     CameraControl *m_control;      // +0x9c (ctor stores new CameraControl)
