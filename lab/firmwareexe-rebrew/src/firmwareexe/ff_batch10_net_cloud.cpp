@@ -87,8 +87,8 @@ static inline uint64_t nowMs() {
 
 class GlobalDomainManager : public QObject {
 public:
-    bool m_stop;                  // +0x08
-    pthread_t m_thread;           // +0x0c
+    volatile bool m_stop;         // +0x08
+    volatile pthread_t m_thread;  // +0x0c
     bool m_threadStarted;         // +0x10
     QMutex m_mutex;               // +0x14
     std::string m_s18;            // +0x18
