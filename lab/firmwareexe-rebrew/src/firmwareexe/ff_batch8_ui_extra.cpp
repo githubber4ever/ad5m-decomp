@@ -2,20 +2,28 @@
 #include <stddef.h>
 
 // Minimal QWidget/QObject stubs: only the members used by the
-// function below (Settings::closeAllWidget).
-// TU boundary: this file now owns only Settings::closeAllWidget
-// (0x7c1b4, original settings.cpp, -O2; .symtab Settings block
-// 0x75xxx-0x78xxx, settings_ui.cpp). Print::mainDoPrintSetControl
-// (0x13b028) consolidated into ff_batch11_print_wifi.cpp (same -O2
-// Print TU 0x12f024-0x14xxxx, Qt layout there); its
-// rebrew-functions.toml binding still names this file -- rehome via
-// rebrew tooling once the toml is in scope; no definition here.
-// `rebrew test` on this file therefore reports EXTRACT_ERROR for
-// the four stale rows below until that rehome lands; they are not
-// missing definitions in this TU.
+// functions below (Settings::closeAllWidget, MainWindow::*,
+// Print::mainDoPrintSetControl).
+// TU boundary: this file owns Settings::closeAllWidget (0x7c1b4,
+// original settings.cpp, -O2; .symtab Settings block
+// 0x75xxx-0x78xxx, settings_ui.cpp), MainWindow::guiderPrintResult
+// (0x449e0), MainWindow::showCloudDownloadProgress (0x460a0),
+// MainWindow::setPrinterStatus (0x4bd98) and
+// Print::mainDoPrintSetControl (0x13b028). The rebrew-functions.toml
+// bindings for those four VAs name this file, so they are defined
+// here with anchors. Unanchored copies of the same bodies remain in
+// ff_batch10_ui_core.cpp / ff_batch11_print_wifi.cpp (consolidated
+// TUs); rehoming those bindings needs the toml in scope.
 class QObject {
 public:
     virtual ~QObject();
+};
+
+class QPoint {
+public:
+    int xp;
+    int yp;
+    QPoint(int xpos, int ypos) : xp(xpos), yp(ypos) {}
 };
 
 class QWidget : public QObject {
@@ -26,14 +34,9 @@ public:
     virtual void setVisible(bool visible); // +0x34
     bool close();
     void setEnabled(bool enable);
+    void move(const QPoint &p);
+    inline void move(int x, int y) { move(QPoint(x, y)); }
 };
-
-// MainWindow::guiderPrintResult/showCloudDownloadProgress/setPrinterStatus
-// (0x449e0/0x460a0/0x4bd98) are defined in ff_batch10_ui_core.cpp (same -O2
-// MainWindow TU); their rebrew-functions.toml bindings still name this
-// file -- rehome via rebrew tooling once the toml is in scope; no
-// definitions remain here. Those four stale bindings are the only
-// rows still filed under this TU besides closeAllWidget.
 
 // ============================================================
 // Settings::closeAllWidget
@@ -91,4 +94,229 @@ void Settings::closeAllWidget()
     if (FlashConfig::instFlashConfig) { FlashConfig::instFlashConfig->close(); FlashConfig::instFlashConfig = 0; }
     if (PolarConfig::instPolarConfig) { PolarConfig::instPolarConfig->close(); PolarConfig::instPolarConfig = 0; }
     if (ShowCameraPicture::instShowCameraPicture) { ShowCameraPicture::instShowCameraPicture->close(); ShowCameraPicture::instShowCameraPicture = 0; }
+}
+
+// ============================================================
+// MainWindow
+// ============================================================
+
+namespace ffsdk {
+class Mutex {
+public:
+    uint8_t pad[0x18];
+    void lock();
+    void unlock();
+};
+}
+
+class AppClient {
+public:
+    void getCurrentDownloadProgress(int &progress);
+};
+
+class OrcaServer {
+public:
+    void getCurrentDownloadProgress(int &progress);
+};
+
+class FlashClient {
+public:
+    void setPrinterBusy();
+    void setPrinterReady();
+    void getCurrentDownloadProgress(int &progress);
+};
+
+class PolarClient {
+public:
+    void sendPauseStatus();
+    void sendIdleStatus();
+    void getCurrentDownloadProgress(int &progress);
+};
+
+class CloudDownLoadProgress : public QDialog {
+public:
+    void setValue(int val);
+    static CloudDownLoadProgress *instCloudDownLoadProgress;
+};
+
+class GuiderPrintState : public QDialog {
+public:
+    uint8_t pad[0x14]; // stock QDialog-derived size is 24B (new(24) in guiderPrintResult)
+    GuiderPrintState(QWidget *parent, bool flag);
+    static GuiderPrintState *instGuiderPrintState;
+};
+
+enum Machine_Status {
+    MS_IDLE = 0,
+    MS_BUSY = 1,
+    MS_PAUSED = 10
+};
+
+struct Ui_MainWindow {
+    QWidget *w_00;          // +0x00
+    QWidget *w04;           // +0x04
+    QWidget *w_08;          // +0x08
+    uint8_t pad_0c[0x44 - 0x0c];
+    QWidget *btnSkip44;     // +0x44
+    QWidget *label48;       // +0x48
+    QWidget *w4c;           // +0x4c
+};
+
+// Member offsets are the stock MainWindow offsets (ff_batch10_ui_core.cpp
+// canonical layout): m_printerState +0x90, m_stateMutex +0x94,
+// m_cloudState +0x130, m_downloadProgress +0x134, m_appDownloading
+// +0x138, m_appClient +0x144, m_orcaServer +0x148, m_orcaDownloading
+// +0x14c, ui +0x198, m_polarClient +0x2d8, m_flashClient +0x2e0.
+// Declared non-polymorphic here (pads from +0): none of the three
+// functions below touches a vtable slot of MainWindow itself, and
+// setPrinterStatus goes through instMainWindow in the binary
+// (loads _ZN10MainWindow14instMainWindowE @0x6a1878 repeatedly).
+class MainWindow {
+public:
+    uint8_t pad_00[0x90];
+    int m_printerState;              // +0x90
+    ffsdk::Mutex m_stateMutex;       // +0x94
+    uint8_t pad_ac[0x130 - 0xac];
+    int m_cloudState;                // +0x130
+    int m_downloadProgress;          // +0x134
+    bool m_appDownloading;           // +0x138
+    uint8_t pad_139[0x144 - 0x139];
+    AppClient *m_appClient;          // +0x144
+    OrcaServer *m_orcaServer;        // +0x148
+    bool m_orcaDownloading;          // +0x14c
+    uint8_t pad_14d[0x198 - 0x14d];
+    Ui_MainWindow *ui;               // +0x198
+    uint8_t pad_19c[0x2d8 - 0x19c];
+    PolarClient *m_polarClient;      // +0x2d8
+    uint8_t pad_2dc[4];
+    FlashClient *m_flashClient;      // +0x2e0
+
+    static MainWindow *instMainWindow;
+
+    void setStateLocked(int s) {
+        m_stateMutex.lock();
+        m_printerState = s;
+        m_stateMutex.unlock();
+    }
+    void setMainMachineStatus(Machine_Status status);
+    void guiderPrintResult(bool ok);
+    void showCloudDownloadProgress();
+    void setPrinterStatus(bool busy, bool paused);
+};
+
+// ADDRESS: FIRMWAREEXE 0x000449e0
+// SYMBOL: _ZN10MainWindow17guiderPrintResultEb
+void MainWindow::guiderPrintResult(bool ok)
+{
+    ui->w4c->setVisible(false);
+    ui->w04->setVisible(true);
+    ui->w04->move(0, 0);
+    ui->w4c->move(0, 0);
+    ui->btnSkip44->setVisible(false);
+    ui->label48->setVisible(false);
+    ui->w_08->setVisible(false);
+    if (!GuiderPrintState::instGuiderPrintState) {
+        GuiderPrintState::instGuiderPrintState = new GuiderPrintState(reinterpret_cast<QWidget *>(this), ok);
+    }
+    GuiderPrintState::instGuiderPrintState->setVisible(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000460a0
+// SYMBOL: _ZN10MainWindow25showCloudDownloadProgressEv
+void MainWindow::showCloudDownloadProgress()
+{
+    int progress = 0;
+    if (m_appDownloading) {
+        m_appClient->getCurrentDownloadProgress(progress);
+        if (m_downloadProgress > progress)
+            return;
+        m_downloadProgress = progress;
+    } else if (m_orcaDownloading) {
+        m_orcaServer->getCurrentDownloadProgress(progress);
+        if (m_downloadProgress > progress)
+            return;
+        m_downloadProgress = progress;
+    } else if (m_cloudState == 1) {
+        m_flashClient->getCurrentDownloadProgress(progress);
+        if (m_downloadProgress > progress)
+            return;
+        m_downloadProgress = progress;
+    } else if (m_cloudState == 3) {
+        m_polarClient->getCurrentDownloadProgress(progress);
+        if (m_downloadProgress > progress)
+            return;
+        m_downloadProgress = progress;
+    }
+    if (CloudDownLoadProgress::instCloudDownLoadProgress) {
+        CloudDownLoadProgress::instCloudDownLoadProgress->setValue(m_downloadProgress);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004bd98
+// SYMBOL: _ZN10MainWindow16setPrinterStatusEbb
+void MainWindow::setPrinterStatus(bool busy, bool paused)
+{
+    if (busy) {
+        instMainWindow->setStateLocked(2);
+        if (paused) {
+            instMainWindow->setMainMachineStatus(MS_PAUSED);
+        } else {
+            instMainWindow->setMainMachineStatus(MS_BUSY);
+        }
+        instMainWindow->m_flashClient->setPrinterBusy();
+        instMainWindow->m_polarClient->sendPauseStatus();
+    } else {
+        instMainWindow->setMainMachineStatus(MS_IDLE);
+        instMainWindow->setStateLocked(0);
+        instMainWindow->m_flashClient->setPrinterReady();
+        instMainWindow->m_polarClient->sendIdleStatus();
+    }
+}
+
+// ============================================================
+// Print
+// ============================================================
+
+// Member offsets per ff_batch11_print_wifi.cpp / print_ui.cpp:
+// m_speed +0xb8, m_zOffset +0xbc, m_zOffsetBase +0xc0, m_coolFan
+// +0x3dc, m_chamberFan +0x3e4. Declared non-polymorphic here (pads
+// from +0): mainDoPrintSetControl touches no vtable slot.
+class Print {
+public:
+    uint8_t pad_00[0xb8];
+    int m_speed;                     // +0xb8
+    float m_zOffset;                 // +0xbc
+    float m_zOffsetBase;             // +0xc0
+    uint8_t pad_c4[0x3dc - 0xc4];
+    float m_coolFan;                 // +0x3dc
+    uint8_t pad_3e0[0x3e4 - 0x3e0];
+    float m_chamberFan;              // +0x3e4
+
+    void resetZOffset();
+    void resetSpeed();
+    void resetChamberFan();
+    void resetCoollingFan();
+    void mainDoPrintSetControl(float zOff, int speed, int chamberFan, int coolFan);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0013b028
+// SYMBOL: _ZN5Print21mainDoPrintSetControlEfiii
+void Print::mainDoPrintSetControl(float zOff, int speed, int chamberFan, int coolFan)
+{
+    if (zOff >= -5.0f && zOff <= 5.0f) {
+        m_zOffset = m_zOffsetBase + zOff;
+        resetZOffset();
+    }
+    if (speed >= 0) {
+        m_speed = speed;
+        resetSpeed();
+    }
+    if (chamberFan >= 0) {
+        m_chamberFan = (float)chamberFan / 100.0f;
+        resetChamberFan();
+    }
+    if (coolFan >= 0) {
+        m_coolFan = (float)coolFan / 100.0f;
+        resetCoollingFan();
+    }
 }
