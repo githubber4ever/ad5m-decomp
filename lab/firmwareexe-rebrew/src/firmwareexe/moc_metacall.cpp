@@ -3,7 +3,13 @@
 // TU layout: moc qt_metacall dispatchers in VA (0x00267xxx..0x00272xxx)
 // order, one class block each. qt_static_metacall bodies for individual
 // classes live in their ff_batch9_mocNN.cpp units (e.g. GuiderStart moc07,
-// SetTempDialog moc25); do not fold them in here.
+// SetTempDialog moc25); do not fold them in here. UpdateMainDialog is the
+// canonical split: qt_metacall @0x0026d078 below (VA-ordered between
+// UpdateFirmwareDialog @0x0026cf3c and Scanner @0x0026d248), while
+// qt_static_metacall @0x0026cf78/.part.1 + 0x0026d004 stays in
+// ff_batch9_moc23.cpp -- its _b9_seed pins the .part.1 clone numbering
+// (see that TU) and the inline body here must not be folded in. All
+// rows -O2 per rebrew-functions.toml; bodies unchanged.
 // Bases/super-calls follow ff_batch9_qwidget_thunks.cpp (59f6d5c: _ZTI +
 // staticMetaObject superdata vs firmwareExe): QDialog/QWidget/QMainWindow/
 // QApplication-derived classes dispatch via that base's qt_metacall, not

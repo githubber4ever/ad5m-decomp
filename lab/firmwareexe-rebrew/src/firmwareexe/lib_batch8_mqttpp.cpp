@@ -3,15 +3,22 @@
 #include <string>
 #include <memory>
 
-// TU layout (consolidated): paho-mqtt-cpp 1.2 rows in VA order:
-// callback 0x00042fd8..0x00043010, async_client::is_connected
-// 0x0004303c, token getters 0x00375a7c..0x0037e3f0, ssl/connect
-// setters 0x003772dc..0x00377598, response/property 0x0037b110..
-// 0x0037b3f8, create_options 0x003792f8, async_client
-// 0x003754ac..0x00375b28. Companion ssl/connect string setters
-// (0x003775a4..0x0037c19c) stay in lib_batch9_mqttpp.cpp until
-// rebind can discover .cpp sources; both TUs share -O2
-// -std=gnu++11 -fno-exceptions. Bodies unchanged.
+// TU layout (consolidated): paho-mqtt-cpp 1.2, one class block per
+// original class layout, definitions in VA order within each block:
+// callback 0x00042fd8..0x00043010 (D2/D0 share one body, pinned first),
+// token getters 0x00375a7c..0x00375a8c then ~token 0x003763c8 then
+// on_failure/on_success 0x0037d5d8..0x0037e3f0, ssl_options 0x0037c198
+// (class must precede connect_options, which embeds it; its VA
+// therefore precedes the connect setters -- class-block, not global,
+// VA order, cf. lib_batch9_mqttpp.cpp), connect_options setters
+// 0x003772dc..0x00377598, response_options 0x0037b3f8, property
+// 0x0037b110..0x0037b128, properties 0x0037b168, create_options
+// 0x003792f8, async_client 0x003754ac..0x00375b28. Exception:
+// async_client::is_connected @0x0004303c stays with the async_client
+// block (needs its complete layout) though its VA is callback-adjacent.
+// Companion ssl/connect string setters (0x003775a4..0x0037c19c) stay in
+// lib_batch9_mqttpp.cpp until rebind can discover .cpp sources; both
+// TUs share -O2 -std=gnu++11 -fno-exceptions. Bodies unchanged.
 struct MQTTAsync_failureData;
 struct MQTTAsync_failureData5;
 struct MQTTAsync_successData;
@@ -104,10 +111,6 @@ private:
     bool complete_;         // +0x7c
 };
 
-// ADDRESS: FIRMWAREEXE 0x003763c8
-// SYMBOL: _ZN4mqtt5tokenD0Ev
-mqtt::token::~token() {}
-
 // ADDRESS: FIRMWAREEXE 0x00375a7c
 // SYMBOL: _ZNK4mqtt5token10get_clientEv
 iasync_client *mqtt::token::get_client() const { return cli_; }
@@ -123,6 +126,10 @@ bool mqtt::token::is_complete() const { return complete_; }
 // ADDRESS: FIRMWAREEXE 0x00375a8c
 // SYMBOL: _ZNK4mqtt5token15get_return_codeEv
 int mqtt::token::get_return_code() const { return rc_; }
+
+// ADDRESS: FIRMWAREEXE 0x003763c8
+// SYMBOL: _ZN4mqtt5tokenD0Ev
+mqtt::token::~token() {}
 
 // ADDRESS: FIRMWAREEXE 0x0037d5d8
 // SYMBOL: _ZN4mqtt5token10on_failureEPvP21MQTTAsync_failureData
@@ -360,6 +367,8 @@ std::string mqtt::async_client::get_server_uri() const { return serverURI_; }
 // SYMBOL: _ZNK4mqtt12async_client13get_client_idEv
 std::string mqtt::async_client::get_client_id() const { return clientId_; }
 
+// VA note: 0x0004303c is callback-adjacent, but this definition needs
+// the complete async_client layout above; kept with its class block.
 // ADDRESS: FIRMWAREEXE 0x0004303c
 // SYMBOL: _ZNK4mqtt12async_client12is_connectedEv
 bool mqtt::async_client::is_connected() const { return MQTTAsync_isConnected(cli_) != 0; }

@@ -3,6 +3,13 @@
 #include <stdint.h>
 #include <string>
 
+// TU layout (consolidated): Config (Config.cpp) definitions in VA
+// order 0x000ec934..0x000f3e28, then getInstance @0x000f747c; foreign-
+// class tail (PolarClient/AppPostStatus/OrcaServer, sharing the
+// MainWindow singleton) stays contiguous after Config in source order
+// though its VAs (0x00168bfc..0x001e8174) postdate Config. All rows
+// share this TU's stored -O2 flags (no Qt include path; local stubs
+// below mirror ff_batch11_mainwindow.cpp). Bodies unchanged.
 // Local Qt stubs (mirrors ff_batch11_mainwindow.cpp / ff_batch9_final_o2.cpp
 // pattern): this TU's stored cflags carry no Qt include path, and the real
 // qdebug.h inline ~QDebug teardown does not match firmwareExe, which calls
@@ -304,6 +311,21 @@ void Config::initRootConfig()
     root["platform"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x290));
 }
 
+// ADDRESS: FIRMWAREEXE 0x000ed67c
+// SYMBOL: _ZN6Config13initLogConfigEv
+void Config::initLogConfig()
+{
+    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
+    if (root.isMember("log")) {
+        *reinterpret_cast<Json::Value *>(raw + 0x020) = root["log"];
+        getLogLevel();
+        getLogSaveDir();
+    } else {
+        setLogLevel(1);
+        setLogSaveDir("/opt/test.log");
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x000ed5ac
 std::string Config::getLogSaveDir()
 {
@@ -350,6 +372,24 @@ std::string Config::getSelectExtruder()
     }
     m_mutex.unlock();
     return *reinterpret_cast<std::string *>(raw + 0x064);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee260
+// SYMBOL: _ZN6Config21getSelectExtruderTempEv
+int Config::getSelectExtruderTemp()
+{
+    // Stock releases m_mutex before calling getSelectExtruder(), which
+    // locks the same non-recursive mutex itself; holding it here would
+    // self-deadlock (and stock never unlocks on the size==7 path).
+    QString s = QString::fromAscii(getSelectExtruder().c_str(), -1);
+    int result = 265;
+    if (s.size() == 7) {
+        int from = s.indexOf(QChar('-'), 0, Qt::CaseSensitive) + 1;
+        int to = s.indexOf(QChar('-'), 0, Qt::CaseSensitive);
+        result = s.mid(from, s.size() - to - 1).toInt(0, 10);
+        return result;
+    }
+    return result;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee660
@@ -904,6 +944,38 @@ void Config::initAppUserInfoConfig()
     }
 }
 
+// ADDRESS: FIRMWAREEXE 0x000f353c
+// SYMBOL: _ZN6Config14setOffsetBuildEi
+void Config::setOffsetBuild(int v)
+{
+    m_mutex.lock();
+    qDebug() << "../source/config/Config.cpp" << "setOffsetBuild";
+    Json::Value &general = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
+    *reinterpret_cast<int *>(raw + 0x08c) = v;
+    general["buildOffset"] = Json::Value(v);
+    (*reinterpret_cast<Json::Value *>(raw + 0x000))["general"] = Json::Value(general);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f36bc
+// SYMBOL: _ZN6Config14getOffsetBuildEv
+int Config::getOffsetBuild()
+{
+    m_mutex.lock();
+    qDebug() << "../source/config/Config.cpp" << "getOffsetBuild";
+    Json::Value &general = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
+    if (general.isMember("buildOffset")) {
+        *reinterpret_cast<int *>(raw + 0x08c) = general["buildOffset"].asInt();
+    } else {
+        m_mutex.unlock();
+        setOffsetBuild(0);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<int *>(raw + 0x08c);
+}
+
 // ADDRESS: FIRMWAREEXE 0x000f3d58
 std::string Config::getFlashCloudAccount()
 {
@@ -1089,6 +1161,7 @@ void OrcaServer::doCalibration(std::string a, std::string b)
     MainWindow::instMainWindow->mainDoCalibration(a, b);
 }
 
+// TU tail note: Config consolidated in VA order above; getInstance follows foreign-class block.
 // ADDRESS: FIRMWAREEXE 0x000f747c
 // SYMBOL: _ZN6Config11getInstanceEv
 Config *Config::getInstance()
@@ -1108,67 +1181,3 @@ Config *Config::getInstance()
     return m_singletonConfig;
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ed67c
-// SYMBOL: _ZN6Config13initLogConfigEv
-void Config::initLogConfig()
-{
-    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    if (root.isMember("log")) {
-        *reinterpret_cast<Json::Value *>(raw + 0x020) = root["log"];
-        getLogLevel();
-        getLogSaveDir();
-    } else {
-        setLogLevel(1);
-        setLogSaveDir("/opt/test.log");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000ee260
-// SYMBOL: _ZN6Config21getSelectExtruderTempEv
-int Config::getSelectExtruderTemp()
-{
-    // Stock releases m_mutex before calling getSelectExtruder(), which
-    // locks the same non-recursive mutex itself; holding it here would
-    // self-deadlock (and stock never unlocks on the size==7 path).
-    QString s = QString::fromAscii(getSelectExtruder().c_str(), -1);
-    int result = 265;
-    if (s.size() == 7) {
-        int from = s.indexOf(QChar('-'), 0, Qt::CaseSensitive) + 1;
-        int to = s.indexOf(QChar('-'), 0, Qt::CaseSensitive);
-        result = s.mid(from, s.size() - to - 1).toInt(0, 10);
-        return result;
-    }
-    return result;
-}
-
-// ADDRESS: FIRMWAREEXE 0x000f353c
-// SYMBOL: _ZN6Config14setOffsetBuildEi
-void Config::setOffsetBuild(int v)
-{
-    m_mutex.lock();
-    qDebug() << "../source/config/Config.cpp" << "setOffsetBuild";
-    Json::Value &general = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
-    *reinterpret_cast<int *>(raw + 0x08c) = v;
-    general["buildOffset"] = Json::Value(v);
-    (*reinterpret_cast<Json::Value *>(raw + 0x000))["general"] = Json::Value(general);
-    writeToConfig();
-    m_mutex.unlock();
-}
-
-// ADDRESS: FIRMWAREEXE 0x000f36bc
-// SYMBOL: _ZN6Config14getOffsetBuildEv
-int Config::getOffsetBuild()
-{
-    m_mutex.lock();
-    qDebug() << "../source/config/Config.cpp" << "getOffsetBuild";
-    Json::Value &general = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
-    if (general.isMember("buildOffset")) {
-        *reinterpret_cast<int *>(raw + 0x08c) = general["buildOffset"].asInt();
-    } else {
-        m_mutex.unlock();
-        setOffsetBuild(0);
-        m_mutex.lock();
-    }
-    m_mutex.unlock();
-    return *reinterpret_cast<int *>(raw + 0x08c);
-}

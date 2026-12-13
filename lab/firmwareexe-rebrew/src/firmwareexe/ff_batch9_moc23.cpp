@@ -1,3 +1,8 @@
+// TU boundary (consolidation review): moc_UpdateMainDialog.cpp unit --
+// qt_static_metacall @0x0026cf78 (.part.1) + 0x0026d004 only, -O2 per
+// rebrew-functions.toml, matching moc_metacall.cpp flags. Companion
+// qt_metacall @0x0026d078 stays in moc_metacall.cpp (VA-ordered there);
+// do not merge the two TUs: _b9_seed below pins .part.1 numbering.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     // Stock _ZN16UpdateMainDialog16staticMetaObjectE @0x3dfaf0, 16B (.rodata).
