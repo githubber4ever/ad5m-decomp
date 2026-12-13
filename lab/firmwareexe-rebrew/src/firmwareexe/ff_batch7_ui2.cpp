@@ -99,6 +99,16 @@ public:
     static ShowCameraPicture *instShowCameraPicture;
 };
 
+// Evidenced anchors: each callback loads its TU's file-local ICON_PATH
+// (_ZL9ICON_PATH) and reads the instance pointer at +16, not the
+// instance symbol directly (0x6ac74: ldr r0,[r3,#16] with r3=0x6a18e8;
+// 0x16f628 likewise with r3=0x6a2150). Declared extern (undefined) so
+// GCC emits movw/movt anchor + ldr [r3,#16]; a defined static would be
+// constant-folded. Same extern-anchor pattern as g_Base64Chars in
+// ff_batch10_serial_free.cpp.
+extern char g_iconPathAnchorShowFileList[];
+extern char g_iconPathAnchorShowCameraPicture[];
+
 // ============================================================
 // Home / Copy callbacks
 // ============================================================
@@ -139,14 +149,16 @@ void Home::on_infoAdm_clicked()
 // SYMBOL: _Z20CopyProgressCBResultii
 void CopyProgressCBResult(int a, int b)
 {
-    ShowFileList::instShowFileList->copyProcess(a, b);
+    ShowFileList *inst = *reinterpret_cast<ShowFileList **>(g_iconPathAnchorShowFileList + 16);
+    inst->copyProcess(a, b);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016f61c
 // SYMBOL: _Z20CameraCopyProgressCBii
 void CameraCopyProgressCB(int a, int b)
 {
-    ShowCameraPicture::instShowCameraPicture->copyProcess(a, b);
+    ShowCameraPicture *inst = *reinterpret_cast<ShowCameraPicture **>(g_iconPathAnchorShowCameraPicture + 16);
+    inst->copyProcess(a, b);
 }
 
 // ============================================================
