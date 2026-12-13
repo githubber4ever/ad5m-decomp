@@ -223481,3 +223481,75 @@ size = 68
 
 ["FIRMWAREEXE.0x002265d0"]
 size = 154
+
+["FIRMWAREEXE.0x002b8f50"]
+size = 28
+updated_by = "test"
+updated_at = "2026-12-13T20:02:13+00:00"
+status = "RELOC"
+similarity = 100.0
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0 -std=gnu++11 -fno-exceptions"
+
+["FIRMWAREEXE.0x002b8f50".verification]
+source_hash = "5069a3054ec6aefbfaf5a723173a6d978b424cd751935a7d7e3e6e31be8893c1"
+reference_hash = "a7a273025f7d0194361d4afb5dd17298859a43a2a1544a883a1ce7781463d81b"
+reference_size = "28"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0 -std=gnu++11 -fno-exceptions"
+module = "FIRMWAREEXE"
+va = "0x2b8f50"
+context_hash = ""
+defines = "(none)"
+input_hash = "f4fde3b0dc9e3a542d7f72c372802d6187743c6720e6b55a896edd1a5334d345"
+aligned_pairs = 13
+target_instructions = 13
+candidate_instructions = 13
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-13T20:02:13+00:00"
+
+[["FIRMWAREEXE.0x002b8f50".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-13T20:02:13.483604+00:00"
+updated_by = "test"
+["FIRMWAREEXE.0x002bbbac"]
+size = 28
+updated_by = "test"
+updated_at = "2026-12-13T20:02:19+00:00"
+status = "RELOC"
+similarity = 100.0
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0 -std=gnu++11 -fno-exceptions"
+
+["FIRMWAREEXE.0x002bbbac".verification]
+source_hash = "5069a3054ec6aefbfaf5a723173a6d978b424cd751935a7d7e3e6e31be8893c1"
+reference_hash = "0de972206f624caba44b14a7761ecbd1746814b5f3013da3b210d860245f2dfa"
+reference_size = "28"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0 -std=gnu++11 -fno-exceptions"
+module = "FIRMWAREEXE"
+va = "0x2bbbac"
+context_hash = ""
+defines = "(none)"
+input_hash = "7a3e4f46077b52cb016edb09a8290d103c106fdf79814e7b998d48e40d057fa7"
+aligned_pairs = 13
+target_instructions = 13
+candidate_instructions = 13
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-13T20:02:19+00:00"
+
+
+[["FIRMWAREEXE.0x002bbbac".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-13T20:02:19.841675+00:00"
+updated_by = "test"

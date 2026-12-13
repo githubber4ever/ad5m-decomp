@@ -16,11 +16,9 @@
 // definitions are in stock VA order and class declarations precede
 // them; release* helpers (qualified out-of-line definitions) stay
 // at TU top where they are valid. Reader::good (0x002b8f50) /
-// OurReader::good (0x002bbbac) below carry ADDRESS anchors but no
-// toml SIZE/cflags row yet (28B each in .symtab, both match at
-// -O0 -std=gnu++11 -fno-exceptions). Until those two rows are
-// registered, `rebrew test <file>` SKIPs them (no SIZE row;
-// LINT ERROR Invalid SIZE 0); single-VA tests with --size 28 match.
+// OurReader::good (0x002bbbac, 28B each) are registered RELOC rows
+// with the TU's -O0 -std=gnu++11 -fno-exceptions cflags; they
+// previously SKIPPED for lack of a SIZE row.
 // The C++11 move-assignment declaration is guarded (see
 // Value::operator=): under project-default flags (no -std pin, i.e.
 // gnu++98) `&&` is a compile error, so the pre-C++11 spelling is
