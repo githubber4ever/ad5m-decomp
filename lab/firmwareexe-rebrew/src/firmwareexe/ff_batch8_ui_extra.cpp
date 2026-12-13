@@ -10,10 +10,11 @@
 // (0x449e0), MainWindow::showCloudDownloadProgress (0x460a0),
 // MainWindow::setPrinterStatus (0x4bd98) and
 // Print::mainDoPrintSetControl (0x13b028). The rebrew-functions.toml
-// bindings for those four VAs name this file, so they are defined
-// here with anchors. Unanchored copies of the same bodies remain in
-// ff_batch10_ui_core.cpp / ff_batch11_print_wifi.cpp (consolidated
-// TUs); rehoming those bindings needs the toml in scope.
+// bindings for those five VAs name this file, so they are defined
+// here with anchors. The former unanchored duplicate bodies in
+// ff_batch10_ui_core.cpp / ff_batch11_print_wifi.cpp have been
+// removed (verified: no other definition of these symbols in
+// those TUs); the single anchored copies here are canonical.
 class QObject {
 public:
     virtual ~QObject();
