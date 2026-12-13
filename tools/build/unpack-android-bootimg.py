@@ -110,12 +110,14 @@ def main(argv: list[str]) -> int:
                 return 1
 
         # Reject slices extending past EOF before allocating/reading them.
-        # Last slice needs no trailing page padding, matching slice_to.
+        # Last present slice needs no trailing page padding, matching slice_to.
+        kernel_off = page_size
+        ramdisk_off = kernel_off + align_up(kernel_size, page_size)
+        second_off = ramdisk_off + align_up(ramdisk_size, page_size)
         total_size = (
-            page_size
-            + align_up(kernel_size, page_size)
-            + align_up(ramdisk_size, page_size)
-            + second_size
+            second_off + second_size
+            if second_size
+            else ramdisk_off + ramdisk_size
         )
         if total_size > img_size:
             sys.stderr.write(
@@ -140,11 +142,6 @@ def main(argv: list[str]) -> int:
         sys.stderr.write(f"[unpack] cmdline={cmdline!r}\n")
         if extra_cmdline:
             sys.stderr.write(f"[unpack] extra_cmdline={extra_cmdline!r}\n")
-
-        # Offsets are page-aligned starting at page 1 (header is page 0).
-        kernel_off  = page_size
-        ramdisk_off = kernel_off  + align_up(kernel_size,  page_size)
-        second_off  = ramdisk_off + align_up(ramdisk_size, page_size)
 
         def slice_to(path: Path, off: int, size: int) -> bool:
             f.seek(off)
