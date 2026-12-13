@@ -10,6 +10,11 @@
 #include <deque>
 #include <ostream>
 
+// AlibabaCloud::OSS::Json (bundled jsoncpp) TU, -O0 -std=gnu++11
+// -fno-exceptions (42 LIBRARY rows: 2 EXACT, 40 RELOC; see
+// rebrew-functions.toml / DEPENDENCIES.md). Non-PIC twin of
+// lib_batch9_oss_jsoncpp.cpp (-fPIC subset); do not merge across
+// the PIC boundary. No FUNCTION rows in this TU.
 namespace AlibabaCloud {
 namespace OSS {
 namespace Json {

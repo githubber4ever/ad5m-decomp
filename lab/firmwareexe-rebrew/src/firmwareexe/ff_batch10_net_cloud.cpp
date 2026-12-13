@@ -14,7 +14,9 @@
 // TU layout (consolidated): -O2 -std=gnu++11 -ffunction-sections net/cloud
 // cluster (rebrew-functions.toml: all 18 bound rows share these cflags;
 // the 19th anchor 0x001dec3c GlobalDomainManager ctor is bound by a bare
-// row with identical cflags). All class decls hoisted above; anchored
+// row with identical cflags, verified RELOC 260/260B via `rebrew test
+// --va 0x1dec3c`; needs `rebrew source register` in rebrew-functions.toml,
+// out of scope for this TU). All class decls hoisted above; anchored
 // bodies emitted in VA order grouped by owning class (UpdateManager
 // 0x156640..0x158ec8, DownLoadFile 0x16beb4, AppClient
 // 0x1b0ccc..0x1c89a0, AppRegInfo 0x001d161c, HttpCmdManager 0x1d7a48,
