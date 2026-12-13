@@ -347,7 +347,12 @@ def assemble_disk_image(
 
     bytes_written: dict[str, int] = {}
     try:
-        dst_fd = os.open(tmp_path, os.O_RDWR | os.O_CREAT | os.O_TRUNC, 0o644)
+        # O_EXCL|O_NOFOLLOW: refuse a .tmp recreated as symlink/file after
+        # the unlink above instead of following/truncating through it.
+        _tmp_flags = os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_TRUNC
+        if hasattr(os, "O_NOFOLLOW"):
+            _tmp_flags |= os.O_NOFOLLOW
+        dst_fd = os.open(tmp_path, _tmp_flags, 0o644)
         try:
             os.ftruncate(dst_fd, DISK_TOTAL_SIZE)
 

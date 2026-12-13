@@ -30,7 +30,13 @@ CROSS = str(_TOOLCHAIN_ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64
 SOURCE = ROOT / 'vendor/optee/standby-host-src/resume.S'
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc'), 'pinned Linaro 5.3.1 required')
+def _has_binutils():
+    # Tests also run objcopy/readelf/nm/ld/objdump; gcc alone is not
+    # sufficient (partial toolchain install would fail instead of skip).
+    return all(shutil.which(CROSS + tool) for tool in ('gcc', 'objcopy', 'readelf', 'nm', 'ld', 'objdump'))
+
+
+@unittest.skipUnless(_has_binutils(), 'pinned Linaro 5.3.1 compiler+binutils required')
 class HostResumeTests(unittest.TestCase):
     def test_late_reset_hook_bytes_and_dependencies(self):
         source = ROOT / 'vendor/optee/standby-host-src/reset-late.S'
