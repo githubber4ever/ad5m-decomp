@@ -92,7 +92,7 @@ class _Extractor:
             raise ValueError('toc1: bad end magic')
         if items_nr != len(MEMBERS):
             raise ValueError('toc1: unexpected item count')
-        if toc_length < HEADER_STRUCT.size + items_nr * ITEM_SIZE:
+        if toc_length < HEADER_STRUCT.size + items_nr * ITEM_SIZE or toc_length % 4 != 0:
             raise ValueError('toc1: invalid length')
         if len(data) < TOC_OFFSET + toc_length:
             raise ValueError('truncated: toc1 beyond end of image')
@@ -235,6 +235,17 @@ class StockBootExtractTest(unittest.TestCase):
         struct.pack_into('<I', self.toc, 36, HEADER_STRUCT.size)
         checksum(self.toc, 20)
         self.write()
+        with self.assertRaisesRegex(ValueError, 'toc1: invalid length'):
+            EXTRACTOR.extract(self.source, self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_toc_unaligned_length_rejected(self):
+        struct.pack_into('<I', self.toc, 36, len(self.toc) + 1)
+        checksum(self.toc, 20)
+        self.write()
+        with self.source.open('r+b') as stream:
+            stream.seek(TOC_OFFSET + len(self.toc))
+            stream.write(b'\0')
         with self.assertRaisesRegex(ValueError, 'toc1: invalid length'):
             EXTRACTOR.extract(self.source, self.output)
         self.assertFalse(self.output.exists())
