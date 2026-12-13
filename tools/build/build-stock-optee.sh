@@ -6,11 +6,18 @@ if (( $# < 2 || $# > 3 )); then
     exit 2
 fi
 repo=$(cd "$(dirname "$0")/../.." && pwd)
-archive=$(realpath "$1")
-out=$(realpath -m "$2")
+# realpath -m is GNU-only (absent on macOS/BusyBox); resolve via python3
+# like build-stock-optee-standby.sh abs_path. strict=False handles the
+# not-yet-created OUTPUT_DIR; existing inputs still must exist (checked
+# by the hash preflight / -e test below).
+abs_path() {
+    python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1"
+}
+archive=$(abs_path "$1")
+out=$(abs_path "$2")
 reference=${3:-}
 if [[ -n "$reference" ]]; then
-    reference=$(realpath "$reference")
+    reference=$(abs_path "$reference")
 fi
 [[ ! -e "$out" ]] || { echo "Output directory must be new: $out" >&2; exit 1; }
 python3 - "$archive" "$reference" <<'PYPREFLIGHT'
