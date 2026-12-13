@@ -6,6 +6,7 @@
 namespace ffsdk {
 class Mutex {
 public:
+    uint8_t pad[0x18]; // canonical 24-byte pthread_mutex_t wrapper (ff_batch11_mainwindow.cpp, ffsdk.cpp)
     void lock();
     void unlock();
 };
@@ -34,7 +35,7 @@ public:
 class Config {
 public:
     uint8_t raw[0x2f0];
-    ffsdk::Mutex m_mutex;
+    ffsdk::Mutex m_mutex; // +0x2f0 (last member; lock/unlock take this address)
 
     void writeToConfig();
     double getExtruderCalibrationValue();

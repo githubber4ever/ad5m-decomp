@@ -5,13 +5,53 @@
 #include <vector>
 #include <functional>
 
+// Layouts cross-checked against ff_batch8_structs.cpp (PrinterInfo/PrinterStatus
+// ctors) and ff_batch9_struct_dtors2.cpp (StatusDetailInl): sizes 0x30 / 0x90
+// unchanged, so CloudClient member offsets below are unaffected.
 struct PrinterInfo {
-    uint8_t pad[0x30];
+    std::string s0;  // +0x00
+    std::string s1;  // +0x04
+    std::string s2;  // +0x08
+    std::string s3;  // +0x0c
+    std::string s4;  // +0x10
+    std::string s5;  // +0x14
+    std::string s6;  // +0x18
+    std::string s7;  // +0x1c
+    int i8;          // +0x20
+    int i9;          // +0x24
+    std::string s10; // +0x28
+    std::string s11; // +0x2c (sizeof = 0x30)
     PrinterInfo &operator=(const PrinterInfo &other);
 };
 
+struct StatusDetailInl {
+    std::string s0;      // +0x00
+    std::string s1;      // +0x04
+    std::string s2;      // +0x08
+    std::string s3;      // +0x0c
+    std::string s4;      // +0x10
+    std::string s5;      // +0x14
+    uint8_t pad_18[0x0c];
+    std::string s6;      // +0x24
+    std::string s7;      // +0x28
+    uint8_t pad_2c[0x04];
+    std::string s8;      // +0x30
+    std::string s9;      // +0x34
+    std::string s10;     // +0x38
+    std::string s11;     // +0x3c
+    uint8_t pad_40[0x30]; // sizeof = 0x70
+};
+
 struct PrinterStatus {
-    uint8_t pad[0x90];
+    std::string s0;       // +0x00
+    std::string s1;       // +0x04
+    std::string s2;       // +0x08
+    std::string s3;       // +0x0c
+    std::string s4;       // +0x10
+    int i5;               // +0x14
+    std::string s6;       // +0x18
+    StatusDetailInl detail; // +0x1c
+    std::string s7;       // +0x8c (sizeof = 0x90)
     PrinterStatus &operator=(const PrinterStatus &other);
 };
 

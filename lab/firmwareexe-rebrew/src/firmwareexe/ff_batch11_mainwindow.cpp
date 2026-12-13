@@ -382,12 +382,12 @@ struct Ui_MainWindow {
     QLabel *labelRetry;             // +0x7c
     QLabel *labelMem;               // +0x80
     QWidget *w84;                   // +0x84
-    QPushButton *btn0;              // +0x88
-    QPushButton *btn1;              // +0x8c
-    QPushButton *btn2;              // +0x90
-    QPushButton *btn3;              // +0x94
-    QPushButton *btn4;              // +0x98
-    QPushButton *btn5;              // +0x9c
+    QPushButton *btnHome;           // +0x88 (Ui::MainWindow btnHome in ff_batch10_ui_core.cpp)
+    QPushButton *btnSettings;       // +0x8c (w_8c/btnSettings + settings.png icon there)
+    QPushButton *btnFilament;       // +0x90 (w_90/btnFilament + filament.png icon there)
+    QPushButton *btnCalibration;    // +0x94 (w_94/btnCalibration + calibration.png icon there)
+    QPushButton *btnBuild;          // +0x98 (w_98/btnBuild + build.png icon there)
+    QPushButton *btnInfo;           // +0x9c (w_9c/btnInfo + info.png icon there)
 };
 
 class MainWindow : public QWidget {
@@ -796,11 +796,11 @@ void MainWindow::closeCloudSliceWidget()
 void MainWindow::guiderPrintWidget()
 {
     showMainwindow();
-    ui->btn4->hide();
-    ui->btn2->hide();
-    ui->btn1->hide();
-    ui->btn5->hide();
-    ui->btn3->hide();
+    ui->btnBuild->hide();
+    ui->btnFilament->hide();
+    ui->btnSettings->hide();
+    ui->btnInfo->hide();
+    ui->btnCalibration->hide();
     showPrintWidget("/opt/config/test.gx", false, true, -1);
 }
 
@@ -1130,11 +1130,11 @@ void MainWindow::showMainwindow()
     ui->w4c->move(0, 0);
     ui->w58->show();
     ui->w84->show();
-    ui->btn4->show();
-    ui->btn2->show();
-    ui->btn1->show();
-    ui->btn5->show();
-    ui->btn3->hide();
+    ui->btnBuild->show();
+    ui->btnFilament->show();
+    ui->btnSettings->show();
+    ui->btnInfo->show();
+    ui->btnCalibration->hide();
     m_mainWidget = MAIN_WIDGET_HOME;
     changeMainwindow(MAIN_WIDGET_HOME);
     ui->stacked5c->setCurrentIndex(7);
@@ -1245,8 +1245,8 @@ void MainWindow::doShowHome()
 {
     qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
     pthread_mutex_lock(&m_pageMutex);
-    ui->btn3->setEnabled(false);
-    ui->btn2->setEnabled(true);
+    ui->btnCalibration->setEnabled(false);
+    ui->btnFilament->setEnabled(true);
     ui->w58->show();
     ui->w84->show();
     ui->w4c->show();
@@ -1271,12 +1271,12 @@ void MainWindow::doShowHome()
 void MainWindow::setEnableWhenWaitMovie(bool b1, bool b2, bool b3, bool b4, bool b5, bool b6)
 {
     qDebug() << __FUNCTION__ << b1 << b2 << b3 << b4 << b5 << b6;
-    ui->btn0->setEnabled(b1);
-    ui->btn4->setEnabled(b2);
-    ui->btn1->setEnabled(b3);
-    ui->btn2->setEnabled(b4);
-    ui->btn3->setEnabled(b5);
-    ui->btn5->setEnabled(b6);
+    ui->btnHome->setEnabled(b1);
+    ui->btnBuild->setEnabled(b2);
+    ui->btnSettings->setEnabled(b3);
+    ui->btnFilament->setEnabled(b4);
+    ui->btnCalibration->setEnabled(b5);
+    ui->btnInfo->setEnabled(b6);
 }
 
 // ADDRESS: FIRMWAREEXE 0x000515d0
