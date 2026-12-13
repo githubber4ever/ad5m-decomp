@@ -44,7 +44,9 @@ public:
     ~QString();
 };
 #endif
-enum dev_action_t { DEV_ACTION_0 = 0 };
+// Canonical enumerators (moc_main_window.cpp:55, ff_batch11_mainwindow.cpp:87);
+// DEV_ACTION_0 placeholder had no binary evidence and is unused here.
+enum dev_action_t { DEV_ADD = 0, DEV_REMOVE = 1 };
 
 class SerialObject : public QObject {
 public:

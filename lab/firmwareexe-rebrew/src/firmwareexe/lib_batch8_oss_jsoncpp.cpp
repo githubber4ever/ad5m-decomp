@@ -148,7 +148,7 @@ public:
     char getNextChar();
 
 private:
-    // Canonical layout per jsoncpp.cpp Reader (OSS ctor guards
+    // Canonical layout per jsoncpp.cpp Reader / lib_batch8_jsoncpp.cpp (OSS ctor guards
     // string at +0x50, zero-inits +0x54..+0x64, string-C1 at +0x68,
     // features word at +0x6c; getNextChar @0x3360c0 loads
     // [this+0x58]/[this+0x5c]). libstdc++ sizes (Linaro 4.9.4,
@@ -161,6 +161,11 @@ private:
     const char *begin_;                  // +0x54
     const char *end_;                    // +0x58
     const char *current_;                // +0x5c
+    const char *lastValueBegin_;         // +0x60 (verified in jsoncpp.cpp)
+    Value *lastValue_;                   // +0x64
+    std::string comment_;                // +0x68 (0x04)
+    uint32_t features_;                  // +0x6c (4B word; Features struct lives in jsoncpp.cpp)
+    bool collectComments_;               // +0x70
 };
 
 class OurReader {
@@ -193,11 +198,11 @@ public:
     char getNextChar();
 
 private:
-    // Same canonical layout as Reader above (OurReader ctor
-    // @0x336688: stack C1 at +0x00, errors deque C1 at +0x28,
-    // string C1 at +0x50, zero-inits +0x54/+0x58/+0x60/+0x64,
-    // string C1 at +0x68, features word at +0x6c, byte at +0x78;
-    // getNextChar @0x338954 loads [this+0x58]/[this+0x5c]).
+    // Same canonical layout as Reader above / lib_batch8_jsoncpp.cpp
+    // (OurReader ctor @0x336688: stack C1 at +0x00, errors deque C1
+    // at +0x28, string C1 at +0x50, zero-inits +0x54/+0x58/+0x60/
+    // +0x64, string C1 at +0x68, features word at +0x6c, byte at
+    // +0x78; getNextChar @0x338954 loads [this+0x58]/[this+0x5c]).
     // nodes_ unchanged at +0x00.
     std::stack<Value *> nodes_;          // +0x00 (0x28)
     std::deque<ErrorInfo> errors_;       // +0x28 (0x28)
@@ -205,6 +210,11 @@ private:
     const char *begin_;                  // +0x54
     const char *end_;                    // +0x58
     const char *current_;                // +0x5c
+    const char *lastValueBegin_;         // +0x60
+    Value *lastValue_;                   // +0x64
+    std::string comment_;                // +0x68 (0x04)
+    uint8_t features_[12];               // +0x6c (OurFeatures, 12B)
+    bool collectComments_;               // +0x78
 };
 
 class PathArgument {
@@ -224,8 +234,11 @@ public:
     void writeWithIndent(const std::string &value);
 private:
     // writeWithIndent @0x33f6e8 appends value to string at
-    // this+0x10; preceding 16B are indent_/indentation state not
-    // touched by this TU (kept as pad, offsets above are exact).
+    // this+0x10; preceding 16B are indent state not touched by
+    // this TU (kept as pad, offsets above are exact). No
+    // indentString_ slot is added: unlike Json::StyledWriter
+    // (lib_batch8_jsoncpp.cpp, writeIndent @0x2c3e40 touches
+    // +0x14), no OSS body in this TU attests a string at +0x14.
     uint8_t pad_[16];     // +0x00
     std::string document_; // +0x10
 };

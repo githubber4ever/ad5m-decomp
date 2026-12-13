@@ -7,9 +7,21 @@
 
 enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg };
 
+// Qt 4.8.6 qdebug.h: QDebug::Stream { QTextStream ts; QString buffer;
+// int ref; QtMsgType type; bool space; bool message_output; } *stream.
+// Only the pointer is accessed in this TU (qCritical() << const char*),
+// so ts/buffer stay void* (layout-identical, cf.
+// ff_batch10_serial_free2.cpp); spelling matches upstream.
 class QDebug {
 public:
-    void *stream;
+    struct Stream {
+        void *ts;
+        void *buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+    } *stream;
     QDebug(QtMsgType t);
     ~QDebug();
     QDebug &operator<<(const char *t);

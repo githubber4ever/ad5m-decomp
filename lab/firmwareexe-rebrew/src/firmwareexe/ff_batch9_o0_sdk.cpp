@@ -103,8 +103,13 @@ public:
     // isThreadExists and addressed for createThread). All members
     // in this TU are static; declaring the instance pair here keeps
     // one canonical FileManager layout across TUs without changing
-    // any static function codegen.
-    std::string m_src;     // +0x00
+    // any static function codegen. Name reconciled with
+    // ff_batch8_ffsdk.cpp ctor (m_fileName(fileName), @0x273c20);
+    // ff_batch10_o0_sdk.cpp calls the same slot m_src. Utils
+    // signatures keep the stock unsigned long spelling
+    // (_ZN5ffsdk5Utils14isThreadExistsEm; pthread_t is unsigned
+    // long on ARM32, so the call sites are unchanged).
+    std::string m_fileName; // +0x00
     unsigned long m_thread; // +0x04 (pthread_t, 4B on ARM32)
 
     static FileType type(const std::string &path);
@@ -162,7 +167,7 @@ int ffsdk::FileManager::asyncEntryList(const std::function<void(int, const std::
     param->b0 = b0;
     param->b1 = b1;
     param->b2 = b2;
-    param->dir = m_src;
+    param->dir = m_fileName;
     param->filter = filter;
     param->exts = exts;
     param->cb = cb;

@@ -187,7 +187,10 @@ public:
     uint8_t m_connectMode;        // +0x20 (getConnectMode ldrb @0x20fe64)
     bool m_bindStatus;            // +0x21 (getBindStatus ldrb @0x20fe84)
     uint8_t pad11[2];             // +0x22..+0x23
-    ffsdk::Mutex m_mutex;         // +0x24 (0x18 -> ends +0x3c; dtor add.w +0x24 @0x20ffe6)
+    // mutable per canonical ff_batch7_app.cpp/ff_batch7_net.cpp
+    // (MutexLocker(this+0x24) in const accessors); this TU's dtor
+    // body only calls stop(), so no codegen change here.
+    mutable ffsdk::Mutex m_mutex; // +0x24 (0x18 -> ends +0x3c; dtor add.w +0x24 @0x20ffe6)
     pthread_t m_tid;              // +0x3c (stop ldr @0x20ff4c)
     int m_fd1;                    // +0x40
     int m_fd2;                    // +0x44
