@@ -1,4 +1,4 @@
-// TU: ff_batch7_ui2.cpp - VA-ordered dialog slot/closeEvent remainder cluster (all -O2; do not merge -O0 ffsdk bodies here). Classes here are the slot-only remainders of their canonical class TUs: Home, SelectDialog, ConfirmDialog, NetworkWifi, NetworkStatic, LoadFilament, ChangeFilament, CloudDownLoadProgress, UpdateFirmwareDialog, DelayDialog, GuiderStart, GuiderPrintState, GuiderComplete, License, QrencodeApp, GuiderQrencode, ErrorDialog, DrawWidget, CancelDialog, CloudSliceQueueDialog, CloudSliceProgressDialog, plus free callbacks CopyProgressCBResult and CameraCopyProgressCB (ShowFileList/ShowCameraPicture TUs). Canonical fuller layouts live in ff_batch11_dialogs.cpp; GuiderStart::on_Next_clicked in ff_batch7_app.cpp; GuiderPrintState::setLabelText in ff_batch7_ui.cpp; DrawWidget in ff_batch11_print_wifi.cpp; destructors in ff_batch7_dtors.cpp; non-virtual thunks in ff_batch9_qwidget_thunks.cpp; moc dispatch in ff_batch9_moc07.cpp / moc_guider_print_state.cpp / ff_batch9_moc16.cpp. Bodies stay VA-ordered here and are not moved: per-class members already span those TUs.
+// TU: ff_batch7_ui2.cpp - VA-ordered dialog slot/closeEvent remainder cluster (all -O2; do not merge -O0 ffsdk bodies here). Classes here are the slot-only remainders of their canonical class TUs: Home, SelectDialog, ConfirmDialog, NetworkWifi, NetworkStatic, LoadFilament, ChangeFilament, CloudDownLoadProgress, UpdateFirmwareDialog, DelayDialog, GuiderStart, GuiderPrintState, GuiderComplete, License, QrencodeApp, GuiderQrencode, ErrorDialog, DrawWidget, CancelDialog, CloudSliceQueueDialog, CloudSliceProgressDialog, plus free callbacks CopyProgressCBResult and CameraCopyProgressCB (ShowFileList/ShowCameraPicture TUs). Canonical fuller layouts live in ff_batch11_dialogs.cpp; GuiderStart::on_Next_clicked in ff_batch7_app.cpp; GuiderPrintState::setLabelText in ff_batch7_ui.cpp; DrawWidget in ff_batch11_print_wifi.cpp; destructors in ff_batch7_dtors.cpp; non-virtual thunks in ff_batch9_qwidget_thunks.cpp; moc dispatch in ff_batch9_moc07.cpp / moc_guider_print_state.cpp / ff_batch9_moc16.cpp. Cohesive clusters below (section banners follow .symtab VA contiguity): (1) Home+CopyProgressCBResult @0x64c8c..0x6ac68, (2) accept/close dialog slots @0xcf16c..0x112738, (3) filament dialogs LoadFilament/ChangeFilament (shared m_timer/m_serial/m_filType layout), (4) Guider flow GuiderStart/GuiderPrintState/GuiderComplete @0x18c5d8..0x1980e4, (5) DrawWidget @0x2444c4..0x244518, (6) CloudSlice closeEvent pair @0x264230/@0x264f28. Bodies stay VA-ordered here and are not moved across files: per-class members already span those TUs.
 #include <stdint.h>
 
 class QCloseEvent {
@@ -306,6 +306,10 @@ void LoadFilament::on_again_clicked()
     on_start_clicked();
 }
 
+// ============================================================
+// Cloud/camera/update cluster @0x12dea4..0x180524 (VA-ordered)
+// ============================================================
+
 // _ZTI21CloudDownLoadProgress base _ZTI7QDialog (binary TI;
 // cf. ff_batch11_dialogs.cpp CloudDownLoadProgress:public QDialog).
 class CloudDownLoadProgress : public QDialog {
@@ -369,6 +373,10 @@ void DelayDialog::on_confirm_clicked()
     accept();
     close();
 }
+
+// ============================================================
+// Guider flow cluster @0x18c5d8..0x1980e4 (VA-ordered)
+// ============================================================
 
 // _ZTI11GuiderStart base _ZTI7QDialog (binary TI).
 class GuiderStart : public QDialog {
@@ -542,6 +550,10 @@ void GuiderQrencode::on_refresh_clicked()
     createQrencode();
 }
 
+// ============================================================
+// DrawWidget cluster @0x2444c4..0x244518 (VA-ordered)
+// ============================================================
+
 // _ZTI10DrawWidget @0x3e6e2c base _ZTI7QDialog (binary TI).
 // Ui_DrawWidget::setupUi @0x246ea8 takes QDialog* (_ZN13Ui_DrawWidget7setupUiEP7QDialog).
 // on_xLeft @0x2444c4: ldr/str [r0+0x20] (float += -20.0f); ctor
@@ -612,6 +624,10 @@ void CancelDialog::on_close_clicked()
     sig_close();
     close();
 }
+
+// ============================================================
+// CloudSlice closeEvent pair @0x264230/@0x264f28 (VA-ordered)
+// ============================================================
 
 class CloudSliceQueueDialog : public QDialog {
 public:

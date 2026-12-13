@@ -1,4 +1,4 @@
-// TU: ff_batch9_qwidget_thunks.cpp - QWidget multiple-inheritance destructor thunk cluster (all -O2). Each class block defines an empty destructor whose compiler-emitted _ZThn8_ adjustment thunks are the matched bodies (D1/D0 pairs, 8B each); primary D1/D0/D2 bodies live in ff_batch7_dtors.cpp / moc_metacall.cpp and slot bodies in ff_batch7_ui2.cpp / ff_batch11_dialogs.cpp. The trailing ServerListener block is the ffsdk CommServer::CommListener secondary-vtable analogue (dataReceived @0xfff28, cmdReceived @0x1020a0), appended after the QWidget run so its anchors are out of VA order - kept last because its ffsdk::CommServer declaration must follow the QWidget stubs. Per-file rebrew test cannot bind dual-anchor thunks (each definition carries two ADDRESS anchors); verify via rebrew test --all --no-promote or single-VA test with --symbol/--size.
+// TU: ff_batch9_qwidget_thunks.cpp - QWidget multiple-inheritance destructor thunk cluster (all -O2). Each class block defines an empty destructor whose compiler-emitted _ZThn8_ adjustment thunks are the matched bodies (D1/D0 pairs, 8B each); primary D1/D0/D2 bodies live in ff_batch7_dtors.cpp / moc_metacall.cpp and slot bodies in ff_batch7_ui2.cpp / ff_batch11_dialogs.cpp. Consolidation boundary (original-link .symtab VA): QWidget/QDialog/QMainWindow thunk pairs run @0x49128..0x265f20 strictly VA-ordered (each pair is the _ZThn8_ emitted alongside its class's primary dtor in the defining TU, grouped here by thunk kind only). The ServerListener ffsdk CommServer::CommListener secondary-vtable analogue (dataReceived @0xfff28, cmdReceived @0x1020a0) sits at its VA home between the Keyboard pair (@0xe5a44) and NetworkEth pair (@0x10bf88); its primary bodies ServerListener::dataReceived @0xffc64 / cmdReceived @0x101d04 bracket those VAs in .symtab. Its ffsdk::CommServer declaration follows the QWidget stubs above. Per-file rebrew test cannot bind dual-anchor thunks (each definition carries two ADDRESS anchors); verify via rebrew test --all --no-promote or single-VA test with --symbol/--size.
 #include <stdint.h>
 #include <string>
 
@@ -192,6 +192,41 @@ public:
 // ADDRESS: FIRMWAREEXE 0x000e5a60
 // SYMBOL: _ZThn8_N8KeyboardD0Ev
 Keyboard::~Keyboard() {}
+
+namespace ffsdk {
+class CommServer {
+public:
+    struct DeviceEvent {
+    };
+    // Binary _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8,
+    // _ZTIN5ffsdk10CommServer12CommListenerE @0x60ab18 (8B):
+    // slots D1(0), D0(0), cmdReceived, dataReceived(pure), deviceEvent,
+    // cmd_default. ServerListener secondary vtable (@-8) mirrors this
+    // order with _ZThn8_ thunks for cmdReceived/dataReceived.
+    class CommListener {
+    public:
+        virtual ~CommListener();
+        virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
+        virtual void dataReceived(const char *data, int len, bool &ok);
+        virtual void deviceEvent(const DeviceEvent &e);
+        virtual void cmd_default(const std::string &cmd, int id, const std::string &arg, std::string &resp);
+    };
+};
+}
+
+class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
+public:
+    virtual ~ServerListener();
+    virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
+    virtual void dataReceived(const char *data, int len, bool &ok);
+};
+
+// ADDRESS: FIRMWAREEXE 0x000fff28
+// SYMBOL: _ZThn8_N14ServerListener12dataReceivedEPKciRb
+void ServerListener::dataReceived(const char *data, int len, bool &ok) { (void)data; (void)len; (void)ok; }
+// ADDRESS: FIRMWAREEXE 0x001020a0
+// SYMBOL: _ZThn8_N14ServerListener11cmdReceivedERKSsiS1_RSsRb
+void ServerListener::cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok) { (void)cmd; (void)id; (void)arg; (void)resp; (void)ok; }
 
 class NetworkEth : public QDialog { // _ZTI10NetworkEth base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
@@ -693,16 +728,6 @@ public:
 // SYMBOL: _ZThn8_N15UncompressPrintD0Ev
 UncompressPrint::~UncompressPrint() {}
 
-class RecoveryProgressDialog : public QDialog { // _ZTI22RecoveryProgressDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
-public:
-    virtual ~RecoveryProgressDialog();
-};
-// ADDRESS: FIRMWAREEXE 0x0025341c
-// SYMBOL: _ZThn8_N22RecoveryProgressDialogD1Ev
-// ADDRESS: FIRMWAREEXE 0x00253438
-// SYMBOL: _ZThn8_N22RecoveryProgressDialogD0Ev
-RecoveryProgressDialog::~RecoveryProgressDialog() {}
-
 class CancelDialog : public QDialog { // _ZTI12CancelDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~CancelDialog();
@@ -712,6 +737,16 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00253fb4
 // SYMBOL: _ZThn8_N12CancelDialogD0Ev
 CancelDialog::~CancelDialog() {}
+
+class RecoveryProgressDialog : public QDialog { // _ZTI22RecoveryProgressDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
+public:
+    virtual ~RecoveryProgressDialog();
+};
+// ADDRESS: FIRMWAREEXE 0x0025341c
+// SYMBOL: _ZThn8_N22RecoveryProgressDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x00253438
+// SYMBOL: _ZThn8_N22RecoveryProgressDialogD0Ev
+RecoveryProgressDialog::~RecoveryProgressDialog() {}
 
 class WaitMovieBtn : public QDialog { // _ZTI12WaitMovieBtn base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
@@ -763,37 +798,3 @@ public:
 // SYMBOL: _ZThn8_N24CloudDecompressingDialogD0Ev
 CloudDecompressingDialog::~CloudDecompressingDialog() {}
 
-namespace ffsdk {
-class CommServer {
-public:
-    struct DeviceEvent {
-    };
-    // Binary _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8,
-    // _ZTIN5ffsdk10CommServer12CommListenerE @0x60ab18 (8B):
-    // slots D1(0), D0(0), cmdReceived, dataReceived(pure), deviceEvent,
-    // cmd_default. ServerListener secondary vtable (@-8) mirrors this
-    // order with _ZThn8_ thunks for cmdReceived/dataReceived.
-    class CommListener {
-    public:
-        virtual ~CommListener();
-        virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
-        virtual void dataReceived(const char *data, int len, bool &ok);
-        virtual void deviceEvent(const DeviceEvent &e);
-        virtual void cmd_default(const std::string &cmd, int id, const std::string &arg, std::string &resp);
-    };
-};
-}
-
-class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
-public:
-    virtual ~ServerListener();
-    virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
-    virtual void dataReceived(const char *data, int len, bool &ok);
-};
-
-// ADDRESS: FIRMWAREEXE 0x000fff28
-// SYMBOL: _ZThn8_N14ServerListener12dataReceivedEPKciRb
-void ServerListener::dataReceived(const char *data, int len, bool &ok) { (void)data; (void)len; (void)ok; }
-// ADDRESS: FIRMWAREEXE 0x001020a0
-// SYMBOL: _ZThn8_N14ServerListener11cmdReceivedERKSsiS1_RSsRb
-void ServerListener::cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok) { (void)cmd; (void)id; (void)arg; (void)resp; (void)ok; }
