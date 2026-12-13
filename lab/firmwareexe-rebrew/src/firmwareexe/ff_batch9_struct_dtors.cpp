@@ -83,7 +83,7 @@ struct FileInfo {
     ~FileInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x00074980
-FileInfo::~FileInfo() {}
+ffsdk::FileInfo::~FileInfo() {}
 } // namespace ffsdk
 
 struct EXCLUDE_OBJECT {
@@ -123,7 +123,7 @@ struct wifi_ap_t {
     ~wifi_ap_t();
 };
 // ADDRESS: FIRMWAREEXE 0x000db7c8
-wifi_ap_t::~wifi_ap_t() {}
+WIFINAMESPACE::wifi_ap_t::~wifi_ap_t() {}
 }
 
 struct polar_cloud_config {
@@ -146,7 +146,7 @@ struct PkgDownloadInfo {
     ~PkgDownloadInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x0015acb4
-PkgDownloadInfo::~PkgDownloadInfo() {}
+ffupserver::PkgDownloadInfo::~PkgDownloadInfo() {}
 }
 
 struct PrintSetInfo {
@@ -248,7 +248,7 @@ struct PackageInfo {
     ~PackageInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x0015a530
-PackageInfo::~PackageInfo() {}
+ffupserver::PackageInfo::~PackageInfo() {}
 }
 
 struct AppDelayVideoInfo {

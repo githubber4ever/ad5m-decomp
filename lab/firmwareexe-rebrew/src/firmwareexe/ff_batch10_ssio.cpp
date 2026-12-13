@@ -9,7 +9,8 @@
 // sio_message.h: ssio::message hierarchy (message + int/double/string/
 // object_message). All 26 functions share -O2 -std=gnu++11; VA range is
 // contiguous 0x0016af70-0x0016b754. Kept in one class-owned TU; the
-// in-class string_message destructor must stay inline (see below).
+// string_message destructor must stay inline (out-of-line `inline`
+// definition below; a plain out-of-line def shrinks D0 to 18B).
 // Layout (ARM32, -O2): vptr +0x00, _flag +0x04; derived _v @+0x08
 // proven by get_int/get_double `ldrd [r0,#8]` @0x16af74/0x16af88 and
 // get_string/get_map `adds r0,#8` @0x16af90/0x16af94. int64/double
@@ -51,11 +52,11 @@ public:
 // SYMBOL: _ZN4ssio7messageD1Ev
 // ADDRESS: FIRMWAREEXE 0x0016aff4
 // SYMBOL: _ZN4ssio7messageD0Ev
-message::~message() {}
+ssio::message::~message() {}
 
 // ADDRESS: FIRMWAREEXE 0x0016b068
 // SYMBOL: _ZN4ssio7message10get_vectorEv
-std::vector<message::ptr> &message::get_vector() {
+std::vector<ssio::message::ptr> &ssio::message::get_vector() {
 #line 87 "sio_message.h"
     assert(false);
     static std::vector<ptr> v;
@@ -64,7 +65,7 @@ std::vector<message::ptr> &message::get_vector() {
 
 // ADDRESS: FIRMWAREEXE 0x0016b088
 // SYMBOL: _ZNK4ssio7message10get_vectorEv
-const std::vector<message::ptr> &message::get_vector() const {
+const std::vector<ssio::message::ptr> &ssio::message::get_vector() const {
 #line 79 "sio_message.h"
     assert(false);
     static std::vector<ptr> v;
@@ -73,7 +74,7 @@ const std::vector<message::ptr> &message::get_vector() const {
 
 // ADDRESS: FIRMWAREEXE 0x0016b0a8
 // SYMBOL: _ZNK4ssio7message10get_binaryEv
-const std::shared_ptr<const std::string> &message::get_binary() const {
+const std::shared_ptr<const std::string> &ssio::message::get_binary() const {
 #line 71 "sio_message.h"
     assert(false);
     static std::shared_ptr<const std::string> p;
@@ -82,7 +83,7 @@ const std::shared_ptr<const std::string> &message::get_binary() const {
 
 // ADDRESS: FIRMWAREEXE 0x0016b0c8
 // SYMBOL: _ZNK4ssio7message10get_stringEv
-const std::string &message::get_string() const {
+const std::string &ssio::message::get_string() const {
 #line 63 "sio_message.h"
     assert(false);
     static std::string s;
@@ -91,7 +92,7 @@ const std::string &message::get_string() const {
 
 // ADDRESS: FIRMWAREEXE 0x0016b0e8
 // SYMBOL: _ZNK4ssio7message10get_doubleEv
-double message::get_double() const {
+double ssio::message::get_double() const {
 #line 57 "sio_message.h"
     assert(false);
     return 0.0;
@@ -99,7 +100,7 @@ double message::get_double() const {
 
 // ADDRESS: FIRMWAREEXE 0x0016b108
 // SYMBOL: _ZNK4ssio7message7get_intEv
-int64_t message::get_int() const {
+int64_t ssio::message::get_int() const {
 #line 51 "sio_message.h"
     assert(false);
     return 0;
@@ -107,7 +108,7 @@ int64_t message::get_int() const {
 
 // ADDRESS: FIRMWAREEXE 0x0016b128
 // SYMBOL: _ZNK4ssio7message8get_boolEv
-bool message::get_bool() const {
+bool ssio::message::get_bool() const {
 #line 45 "sio_message.h"
     assert(false);
     return false;
@@ -115,7 +116,7 @@ bool message::get_bool() const {
 
 // ADDRESS: FIRMWAREEXE 0x0016b148
 // SYMBOL: _ZN4ssio7message7get_mapEv
-std::map<std::string, message::ptr> &message::get_map() {
+std::map<std::string, ssio::message::ptr> &ssio::message::get_map() {
 #line 103 "sio_message.h"
     assert(false);
     static std::map<std::string, ptr> m;
@@ -124,7 +125,7 @@ std::map<std::string, message::ptr> &message::get_map() {
 
 // ADDRESS: FIRMWAREEXE 0x0016b168
 // SYMBOL: _ZNK4ssio7message7get_mapEv
-const std::map<std::string, message::ptr> &message::get_map() const {
+const std::map<std::string, ssio::message::ptr> &ssio::message::get_map() const {
 #line 95 "sio_message.h"
     assert(false);
     static std::map<std::string, ptr> m;
@@ -144,17 +145,17 @@ public:
 // SYMBOL: _ZN4ssio11int_messageD2Ev
 // ADDRESS: FIRMWAREEXE 0x0016b00c
 // SYMBOL: _ZN4ssio11int_messageD0Ev
-int_message::~int_message() {}
+ssio::int_message::~int_message() {}
 
 // ADDRESS: FIRMWAREEXE 0x0016af74
 // SYMBOL: _ZNK4ssio11int_message7get_intEv
-int64_t int_message::get_int() const {
+int64_t ssio::int_message::get_int() const {
     return _v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016af7c
 // SYMBOL: _ZNK4ssio11int_message10get_doubleEv
-double int_message::get_double() const {
+double ssio::int_message::get_double() const {
     return static_cast<double>(_v);
 }
 
@@ -170,11 +171,11 @@ public:
 // SYMBOL: _ZN4ssio14double_messageD2Ev
 // ADDRESS: FIRMWAREEXE 0x0016b000
 // SYMBOL: _ZN4ssio14double_messageD0Ev
-double_message::~double_message() {}
+ssio::double_message::~double_message() {}
 
 // ADDRESS: FIRMWAREEXE 0x0016af88
 // SYMBOL: _ZNK4ssio14double_message10get_doubleEv
-double double_message::get_double() const {
+double ssio::double_message::get_double() const {
     return _v;
 }
 
@@ -182,24 +183,25 @@ class string_message : public message {
 public:
     std::string _v; // +0x08 (adds r0,#8 @0x16af90)
     string_message(const std::string &v) : message(flag_string), _v(v) {}
-    // ADDRESS: FIRMWAREEXE 0x0016b358
-    // SYMBOL: _ZN4ssio14string_messageD1Ev
-    // ADDRESS: FIRMWAREEXE 0x0016b460
-    // SYMBOL: _ZN4ssio14string_messageD0Ev
-    virtual ~string_message() {}
+    virtual ~string_message();
     virtual const std::string &get_string() const;
     static message::ptr create(const std::string &v);
 };
+// ADDRESS: FIRMWAREEXE 0x0016b358
+// SYMBOL: _ZN4ssio14string_messageD1Ev
+// ADDRESS: FIRMWAREEXE 0x0016b460
+// SYMBOL: _ZN4ssio14string_messageD0Ev
+inline ssio::string_message::~string_message() {}
 
 // ADDRESS: FIRMWAREEXE 0x0016af90
 // SYMBOL: _ZNK4ssio14string_message10get_stringEv
-const std::string &string_message::get_string() const {
+const std::string &ssio::string_message::get_string() const {
     return _v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016b4cc
 // SYMBOL: _ZN4ssio14string_message6createERKSs
-message::ptr string_message::create(const std::string &v) {
+ssio::message::ptr ssio::string_message::create(const std::string &v) {
     return message::ptr(new string_message(v));
 }
 
@@ -216,17 +218,17 @@ public:
 // SYMBOL: _ZN4ssio14object_messageD1Ev
 // ADDRESS: FIRMWAREEXE 0x0016b754
 // SYMBOL: _ZN4ssio14object_messageD0Ev
-object_message::~object_message() {}
+ssio::object_message::~object_message() {}
 
 // ADDRESS: FIRMWAREEXE 0x0016af94
 // SYMBOL: _ZN4ssio14object_message7get_mapEv
-std::map<std::string, message::ptr> &object_message::get_map() {
+std::map<std::string, ssio::message::ptr> &ssio::object_message::get_map() {
     return _v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016af98
 // SYMBOL: _ZNK4ssio14object_message7get_mapEv
-const std::map<std::string, message::ptr> &object_message::get_map() const {
+const std::map<std::string, ssio::message::ptr> &ssio::object_message::get_map() const {
     return _v;
 }
 
