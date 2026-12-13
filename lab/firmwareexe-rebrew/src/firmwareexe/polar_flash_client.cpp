@@ -166,12 +166,31 @@ struct QObjectData {
     QMetaObject *metaObject;
 };
 
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
 class QObject {
 public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call, int, void **);
     virtual ~QObject();
+    // Stock _ZTV11FlashClient @0x3da820 (56B) / _ZTV11PolarClient
+    // @0x3de8b8 (56B) / primary _ZTV14ServerListener @0x3da2f8:
+    // slots after D1/D0 are QObject::event@0x317e4,
+    // eventFilter@0x313c4, timerEvent@0x2f490, childEvent@0x2f04c,
+    // customEvent@0x2f728, connectNotify@0x2fe9c,
+    // disconnectNotify@0x31cc8 (.symtab UND _ZN7QObject...).
+    // Without these the stub emitted 28B Flash/Polar vtables and
+    // a 68B ServerListener vtable (vs stock 56B/96B), shifting
+    // cmdReceived/dataReceived out of their stock slots.
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
 
     QObjectData *d_ptr;
 };

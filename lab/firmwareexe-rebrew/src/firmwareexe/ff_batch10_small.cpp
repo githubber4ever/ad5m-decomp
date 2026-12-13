@@ -55,12 +55,28 @@ struct QMetaObject {
     const void *extradata;
 };
 
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
 class QObject {
 public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call, int, void **);
     virtual ~QObject();
+    // Stock primary _ZTV14ServerListener @0x3da2f8 (96B): after
+    // D1/D0 come QObject event/eventFilter/timerEvent/childEvent/
+    // customEvent/connectNotify/disconnectNotify, then
+    // cmdReceived@0x101d05 and D0-thunk target @0xffc65. Without
+    // these, this TU emitted a 68B vtable (cmdReceived 7 slots
+    // early); cf. polar_flash_client.cpp same fix.
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
 
     void *d_ptr;
 };
