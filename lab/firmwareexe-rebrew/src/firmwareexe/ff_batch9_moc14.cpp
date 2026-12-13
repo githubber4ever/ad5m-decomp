@@ -1,3 +1,11 @@
+// TU layout: moc_NetworkEth qt_static_metacall (+.part.1 IPA split)
+// 0x0026aea8/0x0026aeb8, -O2 (1 RELOC + 1 EXACT). Single-class moc
+// cluster; NetworkEth::qt_metacall (0x0026aeec) is in
+// ff_batch9_moc_metacall.cpp (-O2 -ffunction-sections) - keep moc
+// units separate, as in sibling moc13/moc15 TUs. The qt_metacall
+// definition below is the untracked IPA seed that forces the
+// .part.1 split (same pattern as moc13).
+
 // NetworkEth is a direct QDialog subclass in the binary
 // (_ZN10NetworkEth16staticMetaObjectE super == _ZN7QDialog16staticMetaObjectE;
 // qt_meta_data_NetworkEth: changeConnectedStatus(), on_switchEth_clicked()).

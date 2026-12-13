@@ -1,3 +1,21 @@
+// TU layout: AlibabaCloud::OSS::Json (jsoncpp) TU, -O0 -std=gnu++11
+// -fno-exceptions -fPIC (15 rows; 1 EXACT, 14 RELOC). Anchored
+// definitions VA-ordered: ValueIteratorBase::isEqual 0x00339ac8,
+// Value::CZString::swap 0x0033a3c0, Value::setComment(string)
+// 0x0033d728, Writer::~Writer 0x0033ea34, StreamWriter::~StreamWriter
+// 0x0034126c, StreamWriter::Factory::~Factory 0x003412c0/0x003412f4,
+// CharReader::~CharReader 0x00341d10, CharReader::CharReader
+// 0x00341f98, CharReader::Factory::Factory 0x003420a4, Writer::Writer
+// 0x0034216c, StreamWriter::Factory::Factory 0x00342198,
+// _Rb_tree_iterator::operator== 0x00342a18, PathArgument ctors
+// 0x00346a88/0x00347f94. Unanchored Value/CZString ctor bodies (no
+// ADDRESS rows; tracked in lib_batch8_oss_jsoncpp.cpp) stay between
+// CZString::swap and setComment. Flag boundary: siblings
+// lib_batch7/8_oss_jsoncpp.cpp carry the same flags minus -fPIC and
+// their VAs interleave (e.g. CharReader::~CharReader twins
+// 0x00341d10 here vs 0x00341d44 in lib_batch7); merging across that
+// boundary needs a rebrew rebind, not a plain move.
+
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -132,6 +150,24 @@ public:
 
 Value::CZString::CZString(ArrayIndex index) : cstr_(0), index_(index) {}
 
+class ValueIteratorBase {
+public:
+    typedef Value::ObjectValues::iterator ObjectIterator;
+    bool isEqual(const ValueIteratorBase &other) const;
+protected:
+    ObjectIterator current_;
+    bool isNull_;
+};
+
+// ADDRESS: FIRMWAREEXE 0x00339ac8
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json17ValueIteratorBase7isEqualERKS2_
+bool AlibabaCloud::OSS::Json::ValueIteratorBase::isEqual(const ValueIteratorBase &other) const {
+    if (isNull_) {
+        return other.isNull_;
+    }
+    return current_ == other.current_;
+}
+
 // ADDRESS: FIRMWAREEXE 0x0033a3c0
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value8CZString4swapERS3_
 void AlibabaCloud::OSS::Json::Value::CZString::swap(CZString &other) {
@@ -220,56 +256,6 @@ void AlibabaCloud::OSS::Json::Value::setComment(const std::string &comment, Comm
     setComment(comment.data(), comment.length(), placement);
 }
 
-class ValueIteratorBase {
-public:
-    typedef Value::ObjectValues::iterator ObjectIterator;
-    bool isEqual(const ValueIteratorBase &other) const;
-protected:
-    ObjectIterator current_;
-    bool isNull_;
-};
-
-// ADDRESS: FIRMWAREEXE 0x00339ac8
-// SYMBOL: _ZNK12AlibabaCloud3OSS4Json17ValueIteratorBase7isEqualERKS2_
-bool AlibabaCloud::OSS::Json::ValueIteratorBase::isEqual(const ValueIteratorBase &other) const {
-    if (isNull_) {
-        return other.isNull_;
-    }
-    return current_ == other.current_;
-}
-
-class CharReader {
-public:
-    class Factory {
-    public:
-        Factory();
-        virtual ~Factory();
-        // Binary _ZTVN12AlibabaCloud3OSS4Json10CharReader7FactoryE (0x69df68,
-        // 20B .data.rel.ro): slots D1, D0, __cxa_pure_virtual; derived
-        // CharReaderBuilder ZTV slot 2 == newCharReader() const.
-        virtual CharReader *newCharReader() const = 0;
-    };
-    CharReader();
-    virtual ~CharReader();
-    // Binary _ZTV...10CharReaderE (0x69df50, 20B): D1, D0, pure virtual;
-    // OurCharReader ZTV slot 2 == parse(const char *, const char *,
-    // Value *, std::string *).
-    virtual bool parse(const char *beginDoc, const char *endDoc,
-                       Value *root, std::string *errorInfo) = 0;
-};
-
-// ADDRESS: FIRMWAREEXE 0x00341f98
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReaderC1Ev
-AlibabaCloud::OSS::Json::CharReader::CharReader() {}
-
-// ADDRESS: FIRMWAREEXE 0x00341d10
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReaderD1Ev
-AlibabaCloud::OSS::Json::CharReader::~CharReader() {}
-
-// ADDRESS: FIRMWAREEXE 0x003420a4
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReader7FactoryC1Ev
-AlibabaCloud::OSS::Json::CharReader::Factory::Factory() {}
-
 class Writer {
 public:
     Writer();
@@ -278,10 +264,6 @@ public:
     // pure virtual; FastWriter/StyledWriter ZTV slot 2 == write(const Value &).
     virtual void write(const Value &value) = 0;
 };
-
-// ADDRESS: FIRMWAREEXE 0x0034216c
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json6WriterC1Ev
-AlibabaCloud::OSS::Json::Writer::Writer() {}
 
 // ADDRESS: FIRMWAREEXE 0x0033ea34
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json6WriterD1Ev
@@ -308,15 +290,51 @@ public:
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12StreamWriterD1Ev
 AlibabaCloud::OSS::Json::StreamWriter::~StreamWriter() {}
 
-// ADDRESS: FIRMWAREEXE 0x00342198
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json12StreamWriter7FactoryC1Ev
-AlibabaCloud::OSS::Json::StreamWriter::Factory::Factory() {}
-
 // ADDRESS: FIRMWAREEXE 0x003412c0
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12StreamWriter7FactoryD1Ev
 // ADDRESS: FIRMWAREEXE 0x003412f4
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12StreamWriter7FactoryD0Ev
 AlibabaCloud::OSS::Json::StreamWriter::Factory::~Factory() {}
+
+class CharReader {
+public:
+    class Factory {
+    public:
+        Factory();
+        virtual ~Factory();
+        // Binary _ZTVN12AlibabaCloud3OSS4Json10CharReader7FactoryE (0x69df68,
+        // 20B .data.rel.ro): slots D1, D0, __cxa_pure_virtual; derived
+        // CharReaderBuilder ZTV slot 2 == newCharReader() const.
+        virtual CharReader *newCharReader() const = 0;
+    };
+    CharReader();
+    virtual ~CharReader();
+    // Binary _ZTV...10CharReaderE (0x69df50, 20B): D1, D0, pure virtual;
+    // OurCharReader ZTV slot 2 == parse(const char *, const char *,
+    // Value *, std::string *).
+    virtual bool parse(const char *beginDoc, const char *endDoc,
+                       Value *root, std::string *errorInfo) = 0;
+};
+
+// ADDRESS: FIRMWAREEXE 0x00341d10
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReaderD1Ev
+AlibabaCloud::OSS::Json::CharReader::~CharReader() {}
+
+// ADDRESS: FIRMWAREEXE 0x00341f98
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReaderC1Ev
+AlibabaCloud::OSS::Json::CharReader::CharReader() {}
+
+// ADDRESS: FIRMWAREEXE 0x003420a4
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReader7FactoryC1Ev
+AlibabaCloud::OSS::Json::CharReader::Factory::Factory() {}
+
+// ADDRESS: FIRMWAREEXE 0x0034216c
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json6WriterC1Ev
+AlibabaCloud::OSS::Json::Writer::Writer() {}
+
+// ADDRESS: FIRMWAREEXE 0x00342198
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json12StreamWriter7FactoryC1Ev
+AlibabaCloud::OSS::Json::StreamWriter::Factory::Factory() {}
 
 class CharReaderBuilder : public CharReader::Factory {
 public:

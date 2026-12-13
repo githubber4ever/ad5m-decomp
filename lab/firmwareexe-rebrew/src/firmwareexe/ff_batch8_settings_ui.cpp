@@ -13,6 +13,17 @@
 // "tabNetwork" (QTabWidget*, parent of every network page).
 // See also ff_batch9_moc14.cpp (NetworkEth moc, direct QDialog).
 
+// TU layout: -O2 Qt UI TU (17 RELOC rows, default project cflags).
+// Class clusters in VA-block order: MainWindow 0x00046b6c, Home
+// 0x00062180, ShowFileList 0x00067ce0, Settings+network pages
+// 0x00075ef0, SerialObject 0x000b6628, NetworkWifi 0x000e09e4, Print
+// 0x0012f024, NimManager 0x00254f44, CloudDecompressingDialog
+// 0x00265d3c; definitions VA-ordered within each class block.
+// Settings::showNetwork* (here) and the rest of Settings
+// (settings_ui.cpp) share -O2; merging needs a rebrew rebind of
+// settings_ui.cpp (out of scope here). moc twin:
+// ff_batch9_moc14.cpp (NetworkEth qt_static_metacall, -O2).
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -297,6 +308,22 @@ public:
     void connectOrcaServer(bool enable);
 };
 
+// ADDRESS: FIRMWAREEXE 0x0012f024
+void Print::connectOrcaServer(bool enable)
+{
+    if (enable) {
+        if (MainWindow::instMainWindow->m_orcaServer) {
+            QObject::connect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintFile(std::string)", this, "1doAppPrintAction(std::string)");
+            QObject::connect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintStateClear(std::string)", this, "1doPrintStateClear(std::string)");
+        }
+    } else {
+        if (MainWindow::instMainWindow->m_orcaServer) {
+            QObject::disconnect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintFile(std::string)", this, "1doAppPrintAction(std::string)");
+            QObject::disconnect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintStateClear(std::string)", this, "1doPrintStateClear(std::string)");
+        }
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x00130168
 // SYMBOL: _ZN5Print15getPrintSetInfoER12PrintSetInfo
 void Print::getPrintSetInfo(PrintSetInfo &info)
@@ -313,22 +340,6 @@ void Print::setPrintSetInfo(PrintSetInfo &info)
     m_mutex.lock();
     m_printSetInfo = info;
     m_mutex.unlock();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0012f024
-void Print::connectOrcaServer(bool enable)
-{
-    if (enable) {
-        if (MainWindow::instMainWindow->m_orcaServer) {
-            QObject::connect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintFile(std::string)", this, "1doAppPrintAction(std::string)");
-            QObject::connect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintStateClear(std::string)", this, "1doPrintStateClear(std::string)");
-        }
-    } else {
-        if (MainWindow::instMainWindow->m_orcaServer) {
-            QObject::disconnect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintFile(std::string)", this, "1doAppPrintAction(std::string)");
-            QObject::disconnect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintStateClear(std::string)", this, "1doPrintStateClear(std::string)");
-        }
-    }
 }
 
 // ============================================================

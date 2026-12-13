@@ -1,3 +1,14 @@
+// TU layout: Json (jsoncpp) library TU, -O0 -std=gnu++11 (33 EXACT
+// rows in rebrew-functions.toml). Anchored definitions VA-ordered
+// throughout (Value block split around StaticString/Features decls
+// at 0x002b25fc/0x002b6524). Flag boundary: sibling Json batches
+// (lib_batch7/8/9_jsoncpp.cpp, jsoncpp_extra.cpp) carry
+// -fno-exceptions and their VAs interleave with the ones here (e.g.
+// Reader::getNextChar 0x002b8990 sits between lib_batch8
+// Reader::currentValue 0x002b8974 and lib_batch7
+// Reader::getFormatedErrorMessages 0x002b8ac8); merging across that
+// boundary needs a rebrew rebind of those files, not a plain move.
+
 #include <stdint.h>
 #include <stddef.h>
 
@@ -20,27 +31,6 @@ enum CommentPlacement {
     commentAfter,
     numberOfCommentPlacement
 };
-
-class StaticString {
-public:
-    explicit StaticString(const char *czstring);
-    const char *c_str() const;
-
-private:
-    const char *c_str_;
-};
-
-// ADDRESS: FIRMWAREEXE 0x002b25fc
-Json::StaticString::StaticString(const char *czstring)
-    : c_str_(czstring)
-{
-}
-
-// ADDRESS: FIRMWAREEXE 0x002b2618
-const char *Json::StaticString::c_str() const
-{
-    return c_str_;
-}
 
 class Value {
 public:
@@ -190,6 +180,37 @@ int Json::Value::getOffsetLimit() const
     return limit_;
 }
 
+class StaticString {
+public:
+    explicit StaticString(const char *czstring);
+    const char *c_str() const;
+
+private:
+    const char *c_str_;
+};
+
+// ADDRESS: FIRMWAREEXE 0x002b25fc
+Json::StaticString::StaticString(const char *czstring)
+    : c_str_(czstring)
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b2618
+const char *Json::StaticString::c_str() const
+{
+    return c_str_;
+}
+
+class Features {
+public:
+    bool allowComments_;
+    bool strictRoot_;
+    bool allowDroppedNullPlaceholders_;
+    bool allowNumericKeys_;
+
+    Features();
+};
+
 // ADDRESS: FIRMWAREEXE 0x002b2630
 void Json::Value::setType(ValueType v)
 {
@@ -207,16 +228,6 @@ void Json::Value::setIsAllocated(bool v)
 {
     bits_.allocated_ = v;
 }
-
-class Features {
-public:
-    bool allowComments_;
-    bool strictRoot_;
-    bool allowDroppedNullPlaceholders_;
-    bool allowNumericKeys_;
-
-    Features();
-};
 
 // ADDRESS: FIRMWAREEXE 0x002b6524
 Json::Features::Features()
