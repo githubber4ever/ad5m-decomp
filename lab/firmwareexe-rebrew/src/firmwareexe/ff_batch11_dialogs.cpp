@@ -766,7 +766,12 @@ public:
     void on_start_clicked();
 };
 
-class SetFanDialog : public QWidget {
+// SetFanDialog derives directly from QDialog in firmwareExe
+// (_ZTI12SetFanDialog base typeinfo = _ZTI7QDialog, and qt_metacall
+// calls QDialog::qt_metacall; Ui_SetFanDialog::setupUi takes QDialog*).
+// QDialog adds no storage over QWidget (both 0x14 with Qt 4.8.6), so
+// ui stays at +0x14 (on_chamberDec_clicked loads [this+20]).
+class SetFanDialog : public QDialog {
 public:
     Ui::SetFanDialog *ui;   // 0x14
     uint8_t pad_18[0x1c - 0x18];
