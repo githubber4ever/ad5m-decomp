@@ -16,7 +16,7 @@
 #include <vector>
 
 // ============================================================
-// 1. writeCrashToFd (0x000cd1c4, 190B)
+// Crash handling: writeCrashToFd (0x000cd1c4, 190B) + registerCrashHandlers (0x000cd328, 140B) — VA-contiguous, shared sigaction/backtrace helpers
 // ============================================================
 
 struct UnwindState {
@@ -60,104 +60,32 @@ static __attribute__((used)) void writeCrashToFd(int fd, int sig, siginfo_t *inf
 }
 
 // ============================================================
-// 2. base64Encode (0x001b0568, 528B)
+// registerCrashHandlers (0x000cd328, 140B)
 // ============================================================
 
-extern const std::string base64_chars;
+extern void crashSignalHandler(int sig, siginfo_t *info, void *ctx);
 
-// ADDRESS: FIRMWAREEXE 0x001b0568
-// SYMBOL: _Z12base64EncodePKhjRSs
-int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std::string &ret)
+// ADDRESS: FIRMWAREEXE 0x000cd328
+// SYMBOL: registerCrashHandlers
+extern "C" void registerCrashHandlers()
 {
-    int i = 0;
-    int j = 0;
-    unsigned char char_array_3[3];
-    unsigned char char_array_4[4];
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_sigaction = crashSignalHandler;
+    sa.sa_flags = SA_SIGINFO | SA_NODEFER;
+    sigemptyset(&sa.sa_mask);
+    sigaddset(&sa.sa_mask, SIGSEGV);
+    sigaddset(&sa.sa_mask, SIGABRT);
+    sigaddset(&sa.sa_mask, SIGFPE);
+    sigaddset(&sa.sa_mask, SIGILL);
+    sigaddset(&sa.sa_mask, SIGBUS);
 
-    ret = "";
-    while (in_len--) {
-        char_array_3[i++] = *(bytes_to_encode++);
-        if (i == 3) {
-            char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
-            char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
-            char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
-            char_array_4[3] = char_array_3[2] & 0x3f;
-
-            for (i = 0; i < 4; i++)
-                ret += base64_chars[char_array_4[i]];
-            i = 0;
+    int sigs[5] = { SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS };
+    for (int i = 0; i < 5; ++i) {
+        if (sigaction(sigs[i], &sa, 0) < 0) {
+            write(2, "registerCrashHandlers: sigaction failed\n", 40);
         }
     }
-
-    if (i) {
-        for (j = i; j < 3; j++)
-            char_array_3[j] = '\0';
-
-        char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
-        char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
-        char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
-        char_array_4[3] = char_array_3[2] & 0x3f;
-
-        for (j = 0; j < i + 1; j++)
-            ret += base64_chars[char_array_4[j]];
-
-        while (i++ < 3)
-            ret += '=';
-    }
-
-    return 0;
-}
-
-// ============================================================
-// 3. UrlSaveBase64::base64Encode (0x0020f478, 528B)
-// ============================================================
-
-namespace UrlSaveBase64 {
-extern const std::string url_base64_chars;
-int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std::string &ret);
-} // namespace UrlSaveBase64
-
-// ADDRESS: FIRMWAREEXE 0x0020f478
-// SYMBOL: _ZN13UrlSaveBase6412base64EncodeEPKhjRSs
-int UrlSaveBase64::base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std::string &ret)
-{
-    int i = 0;
-    int j = 0;
-    unsigned char char_array_3[3];
-    unsigned char char_array_4[4];
-
-    ret = "";
-    while (in_len--) {
-        char_array_3[i++] = *(bytes_to_encode++);
-        if (i == 3) {
-            char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
-            char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
-            char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
-            char_array_4[3] = char_array_3[2] & 0x3f;
-
-            for (i = 0; i < 4; i++)
-                ret += UrlSaveBase64::url_base64_chars[char_array_4[i]];
-            i = 0;
-        }
-    }
-
-    if (i) {
-        for (j = i; j < 3; j++)
-            char_array_3[j] = '\0';
-
-        char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
-        char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
-        char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
-        char_array_4[3] = char_array_3[2] & 0x3f;
-
-        for (j = 0; j < i + 1; j++)
-            ret += UrlSaveBase64::url_base64_chars[char_array_4[j]];
-
-        while (i++ < 3)
-            ret += '=';
-    }
-
-    return 0;
 }
 
 // ============================================================
@@ -215,123 +143,7 @@ int WIFINAMESPACE::Wifi::exec_cmd_get_output(const std::string &cmd, std::string
 }
 
 // ============================================================
-// 5. IsPointOnLine (0x00243dd4, 252B) — aligned to 4 mod 8
-// ============================================================
-
-// ADDRESS: FIRMWAREEXE 0x00243dd4
-// SYMBOL: _Z13IsPointOnLinedddddd
-bool IsPointOnLine(double px0, double py0, double px1, double py1, double px2, double py2)
-{
-    bool flag = false;
-    double d1 = (px1 - px0) * (py2 - py0) - (px2 - px0) * (py1 - py0);
-    if ((fabs(d1) < 1e-6) && ((px0 - px1) * (px0 - px2) <= 0) && ((py0 - py1) * (py0 - py2) <= 0)) {
-        return true;
-    }
-    return flag;
-}
-
-// ============================================================
-// 6. joinHeaders (0x001d56a4, 116B)
-// ============================================================
-
-// ADDRESS: FIRMWAREEXE 0x001d56a4
-// SYMBOL: _ZL11joinHeadersRKSt6vectorISsSaISsEE
-static __attribute__((used)) std::string joinHeaders(const std::vector<std::string> &headers)
-{
-    std::string result;
-    for (size_t i = 0; i < headers.size(); ++i) {
-        if (i > 0) {
-            result += "; ";
-        }
-        result += headers[i];
-    }
-    return result;
-}
-
-// ============================================================
-// 7-10. AliLiveUrlGenerator::md5_hash, generateAuthKey, generateHLSAuthKey, generateHLSPlayUrl
-// ============================================================
-
-extern "C" unsigned char *MD5(const unsigned char *d, size_t n, unsigned char *md);
-
-class AliLiveUrlGenerator {
-public:
-    std::string m_pushDomain; // +0x00
-    std::string m_playDomain; // +0x04
-    std::string m_pushKey;    // +0x08
-    std::string m_playKey;    // +0x0c
-
-    static std::string md5_hash(const std::string &input);
-    static std::string generateAuthKey(const std::string &appName, const std::string &streamName, long timestamp, const std::string &key);
-    static std::string generateHLSAuthKey(const std::string &appName, const std::string &streamName, long timestamp, const std::string &key);
-    std::string generateHLSPlayUrl(const std::string &appName, const std::string &streamName, unsigned int expireSeconds) const;
-};
-
-// ADDRESS: FIRMWAREEXE 0x00262308
-// SYMBOL: _ZN19AliLiveUrlGenerator8md5_hashERKSs
-std::string AliLiveUrlGenerator::md5_hash(const std::string &input)
-{
-    unsigned char digest[16];
-    MD5(reinterpret_cast<const unsigned char *>(input.c_str()), input.length(), digest);
-    std::stringstream ss;
-    ss << std::hex << std::setfill('0');
-    for (int i = 0; i < 16; ++i) {
-        ss << std::setw(2) << static_cast<int>(digest[i]);
-    }
-    return ss.str();
-}
-
-// ADDRESS: FIRMWAREEXE 0x002626dc
-// SYMBOL: _ZN19AliLiveUrlGenerator15generateAuthKeyERKSsS1_lS1_
-std::string AliLiveUrlGenerator::generateAuthKey(const std::string &appName, const std::string &streamName, long timestamp, const std::string &key)
-{
-    std::string uri = "/" + appName + "/" + streamName;
-    std::string ts = std::to_string(static_cast<unsigned long long>(timestamp));
-    std::string s = uri + "-" + ts + "-0-0-" + key;
-    return ts + "-0-0-" + md5_hash(s);
-}
-
-// ADDRESS: FIRMWAREEXE 0x002632b8
-// SYMBOL: _ZN19AliLiveUrlGenerator18generateHLSAuthKeyERKSsS1_lS1_
-std::string AliLiveUrlGenerator::generateHLSAuthKey(const std::string &appName, const std::string &streamName, long timestamp, const std::string &key)
-{
-    std::string uri = "/" + appName + "/" + streamName + ".m3u8";
-    std::string ts = std::to_string(static_cast<unsigned long long>(timestamp));
-    std::string s = uri + "-" + ts + "-0-0-" + key;
-    return ts + "-0-0-" + md5_hash(s);
-}
-
-// ============================================================
-// 10. registerCrashHandlers (0x000cd328, 140B)
-// ============================================================
-
-extern void crashSignalHandler(int sig, siginfo_t *info, void *ctx);
-
-// ADDRESS: FIRMWAREEXE 0x000cd328
-// SYMBOL: registerCrashHandlers
-extern "C" void registerCrashHandlers()
-{
-    struct sigaction sa;
-    memset(&sa, 0, sizeof(sa));
-    sa.sa_sigaction = crashSignalHandler;
-    sa.sa_flags = SA_SIGINFO | SA_NODEFER;
-    sigemptyset(&sa.sa_mask);
-    sigaddset(&sa.sa_mask, SIGSEGV);
-    sigaddset(&sa.sa_mask, SIGABRT);
-    sigaddset(&sa.sa_mask, SIGFPE);
-    sigaddset(&sa.sa_mask, SIGILL);
-    sigaddset(&sa.sa_mask, SIGBUS);
-
-    int sigs[5] = { SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS };
-    for (int i = 0; i < 5; ++i) {
-        if (sigaction(sigs[i], &sa, 0) < 0) {
-            write(2, "registerCrashHandlers: sigaction failed\n", 40);
-        }
-    }
-}
-
-// ============================================================
-// 11. QrencodeApp::convertToGrayImage (0x001ac584, 476B) — aligned to 4 mod 8
+// QrencodeApp::convertToGrayImage (0x001ac584, 476B) — aligned to 4 mod 8
 // ============================================================
 
 namespace Qt {
@@ -425,7 +237,195 @@ QImage QrencodeApp::convertToGrayImage(const QImage &src)
 }
 
 // ============================================================
-// 11. AliLiveUrlGenerator::generateHLSPlayUrl (0x00263820, 892B)
+// 2. base64Encode (0x001b0568, 528B)
+// ============================================================
+
+extern const std::string base64_chars;
+
+// ADDRESS: FIRMWAREEXE 0x001b0568
+// SYMBOL: _Z12base64EncodePKhjRSs
+int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std::string &ret)
+{
+    int i = 0;
+    int j = 0;
+    unsigned char char_array_3[3];
+    unsigned char char_array_4[4];
+
+    ret = "";
+    while (in_len--) {
+        char_array_3[i++] = *(bytes_to_encode++);
+        if (i == 3) {
+            char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
+            char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
+            char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
+            char_array_4[3] = char_array_3[2] & 0x3f;
+
+            for (i = 0; i < 4; i++)
+                ret += base64_chars[char_array_4[i]];
+            i = 0;
+        }
+    }
+
+    if (i) {
+        for (j = i; j < 3; j++)
+            char_array_3[j] = '\0';
+
+        char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
+        char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
+        char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
+        char_array_4[3] = char_array_3[2] & 0x3f;
+
+        for (j = 0; j < i + 1; j++)
+            ret += base64_chars[char_array_4[j]];
+
+        while (i++ < 3)
+            ret += '=';
+    }
+
+    return 0;
+}
+
+// ============================================================
+// 6. joinHeaders (0x001d56a4, 116B)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x001d56a4
+// SYMBOL: _ZL11joinHeadersRKSt6vectorISsSaISsEE
+static __attribute__((used)) std::string joinHeaders(const std::vector<std::string> &headers)
+{
+    std::string result;
+    for (size_t i = 0; i < headers.size(); ++i) {
+        if (i > 0) {
+            result += "; ";
+        }
+        result += headers[i];
+    }
+    return result;
+}
+
+// ============================================================
+// 3. UrlSaveBase64::base64Encode (0x0020f478, 528B)
+// ============================================================
+
+namespace UrlSaveBase64 {
+extern const std::string url_base64_chars;
+int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std::string &ret);
+} // namespace UrlSaveBase64
+
+// ADDRESS: FIRMWAREEXE 0x0020f478
+// SYMBOL: _ZN13UrlSaveBase6412base64EncodeEPKhjRSs
+int UrlSaveBase64::base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std::string &ret)
+{
+    int i = 0;
+    int j = 0;
+    unsigned char char_array_3[3];
+    unsigned char char_array_4[4];
+
+    ret = "";
+    while (in_len--) {
+        char_array_3[i++] = *(bytes_to_encode++);
+        if (i == 3) {
+            char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
+            char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
+            char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
+            char_array_4[3] = char_array_3[2] & 0x3f;
+
+            for (i = 0; i < 4; i++)
+                ret += UrlSaveBase64::url_base64_chars[char_array_4[i]];
+            i = 0;
+        }
+    }
+
+    if (i) {
+        for (j = i; j < 3; j++)
+            char_array_3[j] = '\0';
+
+        char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
+        char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
+        char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
+        char_array_4[3] = char_array_3[2] & 0x3f;
+
+        for (j = 0; j < i + 1; j++)
+            ret += UrlSaveBase64::url_base64_chars[char_array_4[j]];
+
+        while (i++ < 3)
+            ret += '=';
+    }
+
+    return 0;
+}
+
+// ============================================================
+// 5. IsPointOnLine (0x00243dd4, 252B) — aligned to 4 mod 8
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x00243dd4
+// SYMBOL: _Z13IsPointOnLinedddddd
+bool IsPointOnLine(double px0, double py0, double px1, double py1, double px2, double py2)
+{
+    bool flag = false;
+    double d1 = (px1 - px0) * (py2 - py0) - (px2 - px0) * (py1 - py0);
+    if ((fabs(d1) < 1e-6) && ((px0 - px1) * (px0 - px2) <= 0) && ((py0 - py1) * (py0 - py2) <= 0)) {
+        return true;
+    }
+    return flag;
+}
+
+// ============================================================
+// AliLiveUrlGenerator: md5_hash, generateAuthKey, generateHLSAuthKey, generateHLSPlayUrl — VA-contiguous 0x00262308-0x00263820, single class TU in original
+// ============================================================
+
+extern "C" unsigned char *MD5(const unsigned char *d, size_t n, unsigned char *md);
+
+class AliLiveUrlGenerator {
+public:
+    std::string m_pushDomain; // +0x00
+    std::string m_playDomain; // +0x04
+    std::string m_pushKey;    // +0x08
+    std::string m_playKey;    // +0x0c
+
+    static std::string md5_hash(const std::string &input);
+    static std::string generateAuthKey(const std::string &appName, const std::string &streamName, long timestamp, const std::string &key);
+    static std::string generateHLSAuthKey(const std::string &appName, const std::string &streamName, long timestamp, const std::string &key);
+    std::string generateHLSPlayUrl(const std::string &appName, const std::string &streamName, unsigned int expireSeconds) const;
+};
+
+// ADDRESS: FIRMWAREEXE 0x00262308
+// SYMBOL: _ZN19AliLiveUrlGenerator8md5_hashERKSs
+std::string AliLiveUrlGenerator::md5_hash(const std::string &input)
+{
+    unsigned char digest[16];
+    MD5(reinterpret_cast<const unsigned char *>(input.c_str()), input.length(), digest);
+    std::stringstream ss;
+    ss << std::hex << std::setfill('0');
+    for (int i = 0; i < 16; ++i) {
+        ss << std::setw(2) << static_cast<int>(digest[i]);
+    }
+    return ss.str();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002626dc
+// SYMBOL: _ZN19AliLiveUrlGenerator15generateAuthKeyERKSsS1_lS1_
+std::string AliLiveUrlGenerator::generateAuthKey(const std::string &appName, const std::string &streamName, long timestamp, const std::string &key)
+{
+    std::string uri = "/" + appName + "/" + streamName;
+    std::string ts = std::to_string(static_cast<unsigned long long>(timestamp));
+    std::string s = uri + "-" + ts + "-0-0-" + key;
+    return ts + "-0-0-" + md5_hash(s);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002632b8
+// SYMBOL: _ZN19AliLiveUrlGenerator18generateHLSAuthKeyERKSsS1_lS1_
+std::string AliLiveUrlGenerator::generateHLSAuthKey(const std::string &appName, const std::string &streamName, long timestamp, const std::string &key)
+{
+    std::string uri = "/" + appName + "/" + streamName + ".m3u8";
+    std::string ts = std::to_string(static_cast<unsigned long long>(timestamp));
+    std::string s = uri + "-" + ts + "-0-0-" + key;
+    return ts + "-0-0-" + md5_hash(s);
+}
+
+// ============================================================
+// generateHLSPlayUrl (0x00263820, 892B)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x00263820
