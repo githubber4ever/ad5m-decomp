@@ -17,7 +17,9 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DSP_INPUTS = Path("/home/antigravity/maci0/reforge-dsp-inputs")
+DSP_INPUTS = Path(
+    os.environ.get("AD5M_DSP_INPUTS", str(ROOT.parent / "reforge-dsp-inputs"))
+)
 BOOTIMG_SCRIPT = ROOT / "tools/build/build-stock-boot-img.py"
 UNPACK_SCRIPT = ROOT / "tools/build/unpack-android-bootimg.py"
 DISK_SCRIPT = ROOT / "tools/build/build-stock-disk-image.py"
@@ -251,7 +253,7 @@ class StockBootImgWholeDiskIntegrationTest(unittest.TestCase):
         (DSP_INPUTS / "reserved-gpt.bin").is_file()
         and (DSP_INPUTS / "boot-resource.part").is_file()
         and (DSP_INPUTS / "dsp0.part").is_file(),
-        "Real stock inputs not present in /home/antigravity/maci0/reforge-dsp-inputs",
+        f"Real stock inputs not present in DSP_INPUTS (set AD5M_DSP_INPUTS to override, default {DSP_INPUTS})",
     )
     def test_end_to_end_whole_disk_assembly_with_boot_part_and_verify(self):
         fake_time = 1700000000
