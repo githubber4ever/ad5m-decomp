@@ -266,5 +266,3 @@ void Print::mainDoPrintSetControl(float zOff, int speed, int chamberFan, int coo
         resetCoollingFan();
     }
 }
-
-

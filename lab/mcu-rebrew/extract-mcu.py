@@ -59,12 +59,19 @@ def decode_intel_hex(hex_bytes: bytes) -> tuple[int, bytes]:
         if len(data) != count:
             raise ValueError(f"Intel HEX line {lineno}: length mismatch")
         if rtype == 0x00:  # Data
-            chunks[upper + addr16] = data
+            addr = upper + addr16
+            if addr in chunks:
+                raise ValueError(f"Intel HEX line {lineno}: duplicate data address 0x{addr:x}")
+            chunks[addr] = data
         elif rtype == 0x01:  # EOF
             break
         elif rtype == 0x02:  # Extended Segment Address
+            if len(data) != 2:
+                raise ValueError(f"Intel HEX line {lineno}: extended segment address needs 2 bytes")
             upper = ((data[0] << 8) | data[1]) << 4
         elif rtype == 0x04:  # Extended Linear Address
+            if len(data) != 2:
+                raise ValueError(f"Intel HEX line {lineno}: extended linear address needs 2 bytes")
             upper = ((data[0] << 8) | data[1]) << 16
         elif rtype in (0x03, 0x05):  # Start Segment/Linear Address
             continue

@@ -143,6 +143,8 @@ def stage_model_overlay(
     dst = out_dir.resolve()
     if dst == src or src in dst.parents:
         raise ValueError(f"Output directory {dst} must not be inside overlay source {src}")
+    if dst in src.parents:
+        raise ValueError(f"Output directory {dst} must not contain overlay source {src}")
 
     if dst.exists():
         shutil.rmtree(dst)
