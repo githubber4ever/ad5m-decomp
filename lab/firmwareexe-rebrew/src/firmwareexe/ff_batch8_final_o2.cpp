@@ -8,8 +8,18 @@
 #include <sys/socket.h>
 #include <string>
 
+struct QMetaObject {
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
+};
+
 class QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(int _c, int _id, void **_a);
     virtual ~QObject();
 };
 
