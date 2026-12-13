@@ -102,8 +102,18 @@ public:
 
 class FanRunInfo {
 public:
-    uint8_t pad[12];
-    ffsdk::Mutex m_mutex;
+    // Canonical 12-bool block (ff_batch7_extra.cpp/ff_batch10_o0_sdk_o2.cpp:
+    // chamberFan +0x02, light +0x04, tvocFanOn +0x0a; ctor clears all but
+    // +0x04/+0x0a). Unaccessed in this TU (only Singleton/initFanInfo via
+    // pointer), so spelling the bools is codegen-neutral; sizeof stays 0x24.
+    bool b0, b1;
+    bool chamberFan; // +0x02
+    bool b3;
+    bool light; // +0x04
+    bool b5, b6, b7, b8, b9;
+    bool tvocFanOn; // +0x0a
+    bool b11;
+    ffsdk::Mutex m_mutex; // +0x0c
     FanRunInfo();
     ~FanRunInfo();
     void initFanInfo();

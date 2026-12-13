@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <string>
 #include <list>
+#include <vector>
 
 // TU ownership: AlibabaCloud::OSS model TU (-O0, -fno-exceptions per
 // rebrew-functions.toml; 212 registered VAs, e.g. 0x002d7810 first /
@@ -241,23 +242,37 @@ private:
     std::string m_liveRecordList;
 };
 
+// Upstream LiveChannelStatus (Types.h; plain enum, 4B): stock
+// GetLiveChannel{Info,Stat}Result::Status() return it (return type
+// is not mangled, so spelling it here is symbol-neutral).
+enum LiveChannelStatus {
+    EnabledStatus = 0,
+    DisabledStatus = 1,
+    IdleStatus = 2,
+    LiveStatus = 3,
+    UnknownStatus = 99
+};
+
 class GetLiveChannelInfoResult {
 public:
-    uint32_t Status() const;
+    LiveChannelStatus Status() const;
     const std::string &Description() const;
     const std::string &Type() const;
     const std::string &PlaylistName() const;
 private:
     uint8_t pad0_[0xc];
     std::string m_type;
-    uint32_t m_status;
+    LiveChannelStatus m_status;
     std::string m_description;
     std::string m_playlistName;
+    uint8_t pad1_[0x4];
+    uint64_t m_fragDuration; // +0x20 (upstream tail; unaccessed here)
+    uint64_t m_fragCount;    // +0x28
 };
 
 class GetLiveChannelStatResult {
 public:
-    uint32_t Status() const;
+    LiveChannelStatus Status() const;
     uint32_t Width() const;
     uint32_t Height() const;
     const std::string &ConnectedTime() const;
@@ -267,14 +282,17 @@ public:
 private:
     uint8_t pad0_[0xc];
     std::string m_connectedTime;
-    uint32_t m_status;
+    LiveChannelStatus m_status;
     std::string m_remoteAddr;
     uint32_t m_width;
     uint32_t m_height;
-    uint8_t pad1_[0x10];
-    std::string m_videoCodec;
-    uint8_t pad2_[0x14];
-    std::string m_audioCodec;
+    uint64_t m_frameRate;      // +0x20 (8-aligned; was pad1_[0x10])
+    uint64_t m_videoBandWidth; // +0x28
+    std::string m_videoCodec;  // +0x30
+    uint8_t pad2_[0x4];
+    uint64_t m_sampleRate;     // +0x38 (was pad2_[0x14])
+    uint64_t m_audioBandWidth; // +0x40
+    std::string m_audioCodec;  // +0x48
 };
 
 class GetObjectRequest {
@@ -350,6 +368,10 @@ private:
     std::string m_uploadId;
 };
 
+// Upstream InventoryFormat (Types.h, enum class, 4B) is the first
+// member of InventoryOSSBucketDestination (model/InventoryConfiguration.h).
+enum class InventoryFormat { NotSet = 0, CSV = 1 };
+
 class InventoryConfiguration {
 public:
     void setIsEnabled(bool v);
@@ -373,7 +395,7 @@ public:
     void setBucket(const std::string &v);
     void setPrefix(const std::string &v);
 private:
-    uint8_t pad0_[0x4];
+    InventoryFormat m_format; // +0x00 (was pad0_[0x4])
     std::string m_accountId;
     std::string m_roleArn;
     std::string m_bucket;
@@ -437,6 +459,28 @@ private:
     std::string m_noncurrentVersionExpiration;
 };
 
+// Upstream Part (model/Part.h) and LiveChannelInfo
+// (model/ListLiveChannelResult.h): element types of the
+// PartList/LiveChannelList vectors below. Only completeness matters
+// here (vector is 12B on arm32; no element is accessed in this TU).
+class Part {
+public:
+    int32_t partNumber_;
+    int64_t size_;
+    uint64_t cRC64_;
+    std::string lastModified_;
+    std::string eTag_;
+};
+
+struct LiveChannelInfo {
+    std::string name;
+    std::string description;
+    std::string status;
+    std::string lastModified;
+    std::string publishUrl;
+    std::string playUrl;
+};
+
 class ListLiveChannelResult {
 public:
     uint32_t MaxKeys() const;
@@ -444,14 +488,13 @@ public:
     const std::string &Marker() const;
     const std::string &Prefix() const;
     const std::string &NextMarker() const;
-    const std::string &LiveChannelList() const;
+    const std::vector<LiveChannelInfo> &LiveChannelList() const;
 private:
     uint8_t pad0_[0xc];
     std::string m_prefix;
     std::string m_marker;
     std::string m_nextMarker;
-    std::string m_liveChannelList;
-    uint8_t pad1_[0x8];
+    std::vector<LiveChannelInfo> m_liveChannelList; // +0x18 (12B; was string+pad)
     uint32_t m_maxKeys;
     bool m_isTruncated;
 };
@@ -474,7 +517,7 @@ public:
     const std::string &Key() const;
     const std::string &Bucket() const;
     const std::string &EncodingType() const;
-    const std::string &PartList() const;
+    const std::vector<Part> &PartList() const;
 private:
     uint8_t pad0_[0xc];
     std::string m_uploadId;
@@ -486,7 +529,7 @@ private:
     std::string m_bucket;
     bool m_isTruncated;
     uint8_t pad1_[0x3];
-    std::string m_partList;
+    std::vector<Part> m_partList; // PartList = std::vector<Part> (model/Part.h)
 };
 
 class LiveChannelRequest {
@@ -2111,7 +2154,7 @@ uint32_t AlibabaCloud::OSS::ListPartsResult::NextPartNumberMarker() const
 
 // ADDRESS: FIRMWAREEXE 0x0036ebb4
 // SYMBOL: _ZNK12AlibabaCloud3OSS15ListPartsResult8PartListEv
-const std::string &AlibabaCloud::OSS::ListPartsResult::PartList() const
+const std::vector<Part> &AlibabaCloud::OSS::ListPartsResult::PartList() const
 {
     return m_partList;
 }
@@ -2181,14 +2224,14 @@ bool AlibabaCloud::OSS::ListLiveChannelResult::IsTruncated() const
 
 // ADDRESS: FIRMWAREEXE 0x0036f8c4
 // SYMBOL: _ZNK12AlibabaCloud3OSS21ListLiveChannelResult15LiveChannelListEv
-const std::string &AlibabaCloud::OSS::ListLiveChannelResult::LiveChannelList() const
+const std::vector<LiveChannelInfo> &AlibabaCloud::OSS::ListLiveChannelResult::LiveChannelList() const
 {
     return m_liveChannelList;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0037063c
 // SYMBOL: _ZNK12AlibabaCloud3OSS24GetLiveChannelStatResult6StatusEv
-uint32_t AlibabaCloud::OSS::GetLiveChannelStatResult::Status() const
+LiveChannelStatus AlibabaCloud::OSS::GetLiveChannelStatResult::Status() const
 {
     return m_status;
 }
@@ -2244,7 +2287,7 @@ const std::string &AlibabaCloud::OSS::GetLiveChannelInfoResult::Description() co
 
 // ADDRESS: FIRMWAREEXE 0x00370bb8
 // SYMBOL: _ZNK12AlibabaCloud3OSS24GetLiveChannelInfoResult6StatusEv
-uint32_t AlibabaCloud::OSS::GetLiveChannelInfoResult::Status() const
+LiveChannelStatus AlibabaCloud::OSS::GetLiveChannelInfoResult::Status() const
 {
     return m_status;
 }
