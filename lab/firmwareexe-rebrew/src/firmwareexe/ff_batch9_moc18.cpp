@@ -1,6 +1,9 @@
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
+// Canonical Filament_Type (values per printer_dialogs.cpp/
+// language_filament_ui.cpp siblings; moc signature
+// confirmType(Filament_Type,int) _ZN14SelectFilament11confirmTypeE13Filament_Typei).
 enum Filament_Type {
     Filament_None = 0,
     Filament_PLA = 1,

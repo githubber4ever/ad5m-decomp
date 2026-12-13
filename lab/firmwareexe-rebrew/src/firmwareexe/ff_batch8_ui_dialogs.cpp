@@ -104,7 +104,10 @@ public:
     QString(const QString &o) : d(o.d) { d->ref_atomic(); }
     // __builtin_expect(...,0): target lays free() fallthrough after
     // the deref loop (cbnz skip), not in a cold block.
-    ~QString() { if (__builtin_expect(d->deref(), 0)) return; free(d); }
+    // keep-inline-functions: stock EH landing calls out-of-line
+    // _ZN7QStringD1Ev while normal path inlines ~QString (as in
+    // ff_batch9_app_o2b.cpp; fixes getHlsStreamAddress landing pad).
+    __attribute__((optimize("-fkeep-inline-functions"))) inline ~QString() { if (__builtin_expect(d->deref(), 0)) return; free(d); }
     static QString fromAscii(const char *str, int size = -1);
     static void free(Data *data) __attribute__((nothrow)); // _ZN7QString4freeEPNS_4DataE (QtCore UND)
     QByteArray toAscii() const;
@@ -540,6 +543,9 @@ void MachineInfo::on_btnExtruderType_clicked()
 
 class SelectFilament : public QDialog {
 public:
+    // Canonical head (language_filament_ui.cpp SelectFilament + binary
+    // on_btnPLA_clicked 0x001195ec: str [this+0x18]=temp, [this+0x1c]=type):
+    // pad to +0x18, m_temp +0x18, m_type +0x1c. Singleton only used here.
     uint8_t pad[0x1c];
     SelectFilament(QWidget *parent = 0);
     // _ZTI14SelectFilament base == _ZTI7QDialog (not QWidget); singleton
@@ -635,8 +641,10 @@ public:
     uint8_t pad1[0x29c - 0x26a];
     HttpCmdManager *m_httpCmdManager; // +0x29c
     uint8_t pad2[0x2c8 - 0x2a0];
-    std::string m_str2c8; // +0x2c8 (name unverified; kept per ff_batch9_o0_sdk2.cpp precedent)
-    std::string m_str2cc; // +0x2cc (name unverified; kept per ff_batch9_o0_sdk2.cpp precedent)
+    std::string m_str2c8; // +0x2c8 (4B std::string, pre-dual-ABI; cleared with
+                          // +0x2cc in initStr 0x001b113c/appNimStop 0x001b8e58;
+                          // name unverified, kept per app_client.cpp precedent)
+    std::string m_str2cc; // +0x2cc (4B std::string; same evidence as +0x2c8)
     uint8_t pad3[0x2fc - 0x2d0];
     GlobalDomainManager *m_domainMgr; // +0x2fc
     uint8_t pad4[0x400 - 0x300];

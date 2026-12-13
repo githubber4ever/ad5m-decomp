@@ -48,8 +48,9 @@ public:
 
 class NetworkServer : public CommServer {
 public:
+    // Canonical layout (ff_batch10_o0_sdk.cpp NetworkServer): CommServer
+    // base 0x10B, then m_flag at +0x10 (implicit padding to +0x14).
     bool m_flag;                    // +0x10
-    uint8_t pad0[3];
     int m_bufSize;                  // +0x14
     std::string m_ip;               // +0x18
     unsigned int m_port;            // +0x1c
@@ -65,9 +66,11 @@ public:
     unsigned int maxConnection();
 };
 
+// Canonical ffsdk::ReceiveThreadParam (ff_batch10_o0_sdk.cpp receiveThread
+// 0x002795dc copies fd +0x00, server +0x04; socketThread below stores both).
 struct ReceiveThreadParam {
-    int fd;
-    NetworkServer *server;
+    int fd;                 // +0x00
+    NetworkServer *server;  // +0x04
 };
 
 void *receiveThread(void *param);
