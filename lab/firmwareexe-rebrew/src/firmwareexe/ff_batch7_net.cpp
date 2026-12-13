@@ -342,12 +342,10 @@ void *HttpCmdManager::httpCmdThread(void *arg)
     pthread_exit(0);
 }
 
-// The stock 68B body is code(56B) + nop.w pad(4B) + 8B pool: GCC
-// 8-aligns the literal pool within .text, so the pad appears only
-// when this function starts at 4 mod 8 in the section (as linked
-// at 0x1df264). httpCmdThread above ends 0 mod 8 in this TU, so
-// skip 4B to reproduce the stock offset. Fragile to preceding
-// function size changes; recheck with rebrew test on this symbol.
+// 68B stock body = 56B code + 4B pad + 8B pool; GCC 8-aligns the
+// literal pool, so the pad appears only at 4 mod 8 (stock 0x1df264).
+// httpCmdThread above ends 0 mod 8 here, so this directive inserts
+// the 4B pad. Fragile to preceding sizes; recheck via rebrew test.
 __asm__(".balign 4\n.skip 4\n");
 
 // ADDRESS: FIRMWAREEXE 0x001df264
