@@ -197,10 +197,10 @@ def byte_differences(left, right, excluded=()):
     for range_start, range_end in merged:
         if range_end <= common:
             continue
-        start = max(range_start, common)
+        start = min(max(range_start, common), limit)
         if start > cursor:
             tail_span(cursor, start)
-        cursor = max(cursor, range_end)
+        cursor = max(cursor, min(range_end, limit))
     if cursor < limit:
         tail_span(cursor, limit)
     return {'count': count, 'first_offset': first, 'samples': samples}
