@@ -1222,28 +1222,16 @@ int PolarClient::sendCancelStatus()
     return 0;
 }
 
-// Canonical AppPrintingInfo/AppPostStatus per ff_batch10_net_cloud.cpp
-// (AppClient +0x90, size 0x108). The former pad_40/pad_88/pad_ac/pad_c0
-// and s_25..s_30 tail hid printingInfo's typed fields; the string
-// member set (hence ~AppPostStatus's string-dtor calls) is unchanged:
-// printingInfo strings land at +0xb0/+0xb4/+0xb8/+0xbc/+0xfc/+0x100.
-struct AppPrintingInfo {
-    std::string s0;              // +0x00
-    std::string s1;              // +0x04
-    std::string thumUrl;         // +0x08
-    std::string s3;              // +0x0c
-    float u0;                    // +0x10
-    int u1, u2, u3, u4, u5, u6;  // +0x14..0x28
-    float u7;                    // +0x2c
-    int u8, u9, u10, u11;        // +0x30..0x3c
-    float u12, u13, u14;         // +0x40..0x48
-    std::string s4;              // +0x4c
-    std::string s5;              // +0x50
-};
-
+// AppPrintingInfo layout per ff_batch10_net_cloud.cpp (AppClient
+// +0x90, size 0x108), kept flat here: nesting printingInfo as a
+// member makes ~AppPostStatus emit an out-of-line ~AppPrintingInfo
+// call (6 string dtors, 259 insns vs stock 317) under this TU's
+// --param max-inline-insns-single=9. Flat strings at
+// +0xb0/+0xb4/+0xb8/+0xbc/+0xfc/+0x100 inline identically to stock
+// (pre-84dc40a RELOC), same offsets/types/order.
 // Member names are the canonical ff_batch10_net_cloud.cpp spelling
-// for this layout (s00..s3c/s80/s84/s90..sa8, i40..iac, b104/b105);
-// no semantic names are evidenced, offsets/types/order unchanged.
+// for this layout (s00..s3c/s80/s84/s90..sa8/sb0..sbc/sfc/s100,
+// i40..iac, pi_u0..pi_u14, b104/b105); no semantic names evidenced.
 struct AppPostStatus {
     std::string s00; // +0x00
     std::string s04; // +0x04
@@ -1277,7 +1265,17 @@ struct AppPostStatus {
     std::string sa4; // +0xa4
     std::string sa8; // +0xa8
     int iac;                      // +0xac
-    AppPrintingInfo printingInfo; // +0xb0 (size 0x54 -> 0x104)
+    std::string sb0;              // +0xb0 (printingInfo.s0)
+    std::string sb4;              // +0xb4 (printingInfo.s1)
+    std::string sb8;              // +0xb8 (printingInfo.thumUrl)
+    std::string sbc;              // +0xbc (printingInfo.s3)
+    float pi_u0;                  // +0xc0 (printingInfo.u0)
+    int pi_u1, pi_u2, pi_u3, pi_u4, pi_u5, pi_u6; // +0xc4..0xd8
+    float pi_u7;                  // +0xdc (printingInfo.u7)
+    int pi_u8, pi_u9, pi_u10, pi_u11; // +0xe0..0xec
+    float pi_u12, pi_u13, pi_u14; // +0xf0..0xf8
+    std::string sfc;              // +0xfc (printingInfo.s4)
+    std::string s100;             // +0x100 (printingInfo.s5)
     bool b104;                    // +0x104
     bool b105;                    // +0x105
     ~AppPostStatus();
