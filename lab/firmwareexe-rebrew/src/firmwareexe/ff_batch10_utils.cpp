@@ -112,16 +112,15 @@ bool Utils::endWith(const std::string &str, const std::string &suffix, bool igno
 {
     if (suffix.empty())
         return true;
-    if (str.size() < suffix.size())
-        return false;
     size_t off = str.size() - suffix.size();
-    if (off == 0)
-        return false;
-    for (size_t i = 0; i < suffix.size(); ++i) {
-        if (str[off + i] != suffix[i] && !ignoreCase && tolower((unsigned char)str[off + i]) != tolower((unsigned char)suffix[i]))
-            return false;
+    if (off != 0) {
+        for (size_t i = 0; i < suffix.size(); ++i) {
+            if (str[off + i] != suffix[i] && !ignoreCase && tolower((unsigned char)str[off + i]) != tolower((unsigned char)suffix[i]))
+                return false;
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00216f20
