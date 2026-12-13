@@ -1,3 +1,7 @@
+// FUNCTION FlashForge first-party (MCU + EBOARD rows in
+// rebrew-functions.toml are kind="FUNCTION"): EXTI15/TIM4/swtimer
+// helpers; no third-party LIBRARY bodies in this TU (Klipper SPI
+// LIBRARY rows live in spicmds.c).
 #include <stdint.h>
 #include "n32g45x_regs.h"
 

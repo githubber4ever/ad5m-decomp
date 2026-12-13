@@ -174,13 +174,35 @@ def byte_differences(left, right, excluded=()):
         if start < end:
             scan(start, end)
     # Tail past the common length, minus any excluded span covering it.
-    tail_start = common
-    for offset in range(tail_start, limit):
-        if any(s <= offset < e for s, e in merged):
+    # Walk excluded-span gaps in 64 KiB chunks like scan(): count via
+    # len() (C-speed), and only materialize samples for first bytes.
+    def tail_span(start, end):
+        nonlocal count, first
+        pos = start
+        while pos < end:
+            nxt = min(pos + 65536, end)
+            if first is None:
+                first = pos
+            for offset in range(pos, nxt):
+                if len(samples) < SAMPLE_LIMIT:
+                    samples.append({'offset': offset,
+                                    'stock': left[offset] if offset < len(left) else None,
+                                    'candidate': right[offset] if offset < len(right) else None})
+                if len(samples) >= SAMPLE_LIMIT:
+                    break
+            count += nxt - pos
+            pos = nxt
+
+    cursor = common
+    for range_start, range_end in merged:
+        if range_end <= common:
             continue
-        note(offset,
-             left[offset] if offset < len(left) else None,
-             right[offset] if offset < len(right) else None)
+        start = max(range_start, common)
+        if start > cursor:
+            tail_span(cursor, start)
+        cursor = max(cursor, range_end)
+    if cursor < limit:
+        tail_span(cursor, limit)
     return {'count': count, 'first_offset': first, 'samples': samples}
 
 
