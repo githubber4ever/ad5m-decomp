@@ -1,5 +1,6 @@
 """Compare resume instructions and verify ARM/Thumb symbolic call linkage."""
 import hashlib
+import os
 from pathlib import Path
 import re
 import shutil
@@ -8,25 +9,46 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
+_PINNED = ('vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi'
+           '/bin/arm-linux-gnueabi-')
 
 
-def _primary_root():
-    # Worktrees share toolchains via primary checkout (cf. tools/setup.sh PRIMARY_ROOT).
+def _find_cross():
+    """Pinned Linaro 5.3.1 prefix, honouring CROSS_COMPILE like the build scripts.
+
+    Mirrors test_stock_optee_standby_clock._find_cross: a PATH-relative
+    CROSS_COMPILE (e.g. ``arm-linux-gnueabi-``) wins verbatim via
+    shutil.which, in-tree/build pinned paths are fallbacks, and in a
+    git worktree the primary checkout (which vendors the toolchain
+    untracked) is resolved via the shared git dir against ROOT, not
+    the process cwd.
+    """
+    env = os.environ.get('CROSS_COMPILE', '')
+    if env and shutil.which(env + 'gcc'):
+        return env
+    candidates = [env, str(ROOT / _PINNED),
+                  str(ROOT / 'build/toolchains' / _PINNED.removeprefix('vendor/toolchains/'))]
     try:
-        common = (ROOT / subprocess.check_output(
+        common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
-            stderr=subprocess.DEVNULL).strip()).resolve()
+            stderr=subprocess.DEVNULL).strip()
     except Exception:
-        return None
-    primary = common.parent
-    return primary if primary != ROOT else None
+        common = ''
+    if common:
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = ROOT / common_path
+        primary = common_path.resolve().parent
+        candidates.append(str(primary / _PINNED))
+        candidates.append(str(primary / 'build/toolchains'
+                              / _PINNED.removeprefix('vendor/toolchains/')))
+    for prefix in candidates:
+        if prefix and Path(prefix + 'gcc').is_file():
+            return prefix
+    return candidates[0] or candidates[1]
 
 
-_PRIMARY = _primary_root()
-_TOOLCHAIN_ROOT = _PRIMARY if _PRIMARY and (
-    _PRIMARY / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-gcc'
-).is_file() else ROOT
-CROSS = str(_TOOLCHAIN_ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+CROSS = _find_cross()
 SOURCE = ROOT / 'vendor/optee/standby-host-src/resume.S'
 
 
