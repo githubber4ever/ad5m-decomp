@@ -206,11 +206,13 @@ def render_splash(spec: SplashSpec) -> bytes:
 
     if spec.fmt == "bmp":
         data = canvas.to_bmp24()
-        assert len(data) == BMP_TOTAL_SIZE
+        if len(data) != BMP_TOTAL_SIZE:
+            raise ValueError(f"BMP splash size {len(data)} != {BMP_TOTAL_SIZE}")
         return data
     if spec.fmt == "fb32":
         data = canvas.to_bgra32_double_buffer()
-        assert len(data) == FB_DOUBLE_SIZE
+        if len(data) != FB_DOUBLE_SIZE:
+            raise ValueError(f"fb32 splash size {len(data)} != {FB_DOUBLE_SIZE}")
         return data
     raise ValueError(f"Unsupported splash format: {spec.fmt}")
 
