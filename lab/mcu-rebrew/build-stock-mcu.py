@@ -396,10 +396,26 @@ def verify_target(target: str, elf_path: Path, bin_path: Path, hex_path: Path | 
         return verify_cleanroom_iap(elf_path, bin_path, hex_path)
     cfg = TARGETS[target]
     ref_path: Path = cfg["ref_bin"]
-    readelf = find_tool("arm-none-eabi-readelf")
+    try:
+        readelf = find_tool("arm-none-eabi-readelf")
+    except FileNotFoundError as exc:
+        print(f"\n=== [{target}] Post-Build Verification vs {ref_path.name} ===")
+        print(f"  Toolchain   : FAIL ({exc})")
+        print(f"  Overall     : FAIL")
+        return False
 
+    if not ref_path.is_file():
+        print(f"\n=== [{target}] Post-Build Verification vs {ref_path.name} ===")
+        print(f"  Reference   : FAIL (missing {ref_path}; staged reference binary required)")
+        print(f"  Overall     : FAIL")
+        return False
     built = bin_path.read_bytes()
     ref = ref_path.read_bytes()
+    if len(ref) < 400 or len(built) < 400:
+        print(f"\n=== [{target}] Post-Build Verification vs {ref_path.name} ===")
+        print(f"  Binary size : FAIL (built={len(built):,} B stock={len(ref):,} B, need >=400 B for vector table)")
+        print(f"  Overall     : FAIL")
+        return False
     ident_json = (SCRIPT_DIR / "src" / "mcu_boot" / "identify_dict.json").read_bytes()
     ident_zlib = zlib.compress(ident_json, 9)
 
@@ -432,10 +448,12 @@ def verify_target(target: str, elf_path: Path, bin_path: Path, hex_path: Path | 
     ident_ok = (b_id_off != -1) and (r_id_off != -1)
     if not ident_ok:
         ok = False
+    b_id_str = f"0x{cfg['flash_base'] + b_id_off:08x}" if b_id_off != -1 else "absent"
+    r_id_str = f"0x{cfg['flash_base'] + r_id_off:08x}" if r_id_off != -1 else "absent"
     print(
         f"  Identify dict: {'PASS' if ident_ok else 'FAIL'} "
         f"(zlib level=9, {len(ident_zlib):,} B exact match: "
-        f"built@0x{cfg['flash_base'] + b_id_off:08x}, stock@0x{cfg['flash_base'] + r_id_off:08x})"
+        f"built@{b_id_str}, stock@{r_id_str})"
     )
 
     # 4. ELF section summary
@@ -470,9 +488,10 @@ def verify_target(target: str, elf_path: Path, bin_path: Path, hex_path: Path | 
     sha_ok = (built_sha == ref_sha) and (diff_bytes == 0)
     if not sha_ok:
         ok = False
+    byte_pct = 100.0 * same_bytes / len(ref) if len(ref) else 0.0
     print(
         f"  Byte match  : {same_bytes:,}/{len(ref):,} B identical "
-        f"({100.0 * same_bytes / len(ref):.2f}%, {diff_bytes:,} differing B)"
+        f"({byte_pct:.2f}%, {diff_bytes:,} differing B)"
     )
     print(f"  SHA-256     : {'PASS (EXACT 1:1 MATCH)' if sha_ok else 'FAIL'}")
     print(f"    built     : {built_sha}")

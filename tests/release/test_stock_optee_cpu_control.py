@@ -33,7 +33,9 @@ class CpuControlTests(unittest.TestCase):
                                 out / 'cpu.o', out / (name + '.bin')], check=True)
                 code = bytearray((out / (name + '.bin')).read_bytes())
                 self.assertEqual(len(code), size)
-                section = relocations.split("Relocation section '.rel.text." + name + "'",1)[1].split('Relocation section',1)[0]
+                marker = "Relocation section '.rel.text." + name + "'"
+                self.assertIn(marker, relocations, f'missing relocation section for {name}')
+                section = relocations.split(marker,1)[1].split('Relocation section',1)[0]
                 self.assertEqual([int(x,16) for x in re.findall(r'^([0-9a-f]{8})\s',section,re.MULTILINE)],offsets)
                 for offset in offsets:
                     code[offset:offset+4] = bytes(4)
