@@ -137,37 +137,8 @@ template void *qMetaTypeConstructHelper<Icon_Type>(const Icon_Type *);
 // Free FlashForge callbacks & helpers
 // ============================================================
 
-// ADDRESS: FIRMWAREEXE 0x0025d550
-size_t onReadFileData(void *ptr, size_t size, size_t nmemb, FILE *fp)
-{
-    return fread(ptr, size, nmemb, fp);
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b0958
-size_t videoOnReadFileData(void *ptr, size_t size, size_t nmemb, FILE *fp)
-{
-    if (!fp)
-        return 0;
-    return fread(ptr, size, nmemb, fp);
-}
-
 // ADDRESS: FIRMWAREEXE 0x00044864
 size_t timezoneWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
-{
-    if (!userp)
-        return 0;
-    size_t total = size * nmemb;
-    static_cast<std::string *>(userp)->append(static_cast<const char *>(contents), total);
-    return total;
-}
-
-namespace WIFINAMESPACE {
-size_t wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp);
-}
-
-// ADDRESS: FIRMWAREEXE 0x000d372c
-// SYMBOL: _ZN13WIFINAMESPACE18wifiCountryWriteCbEPvjjS0_
-size_t WIFINAMESPACE::wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
 {
     if (!userp)
         return 0;
@@ -182,11 +153,28 @@ public:
     void doFileScan();
 };
 
+
 // ADDRESS: FIRMWAREEXE 0x000b17d8
 void *fileScanThread(void *)
 {
     PrintList::getInstance()->doFileScan();
     return 0;
+}
+
+namespace WIFINAMESPACE {
+size_t wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp);
+}
+
+
+// ADDRESS: FIRMWAREEXE 0x000d372c
+// SYMBOL: _ZN13WIFINAMESPACE18wifiCountryWriteCbEPvjjS0_
+size_t WIFINAMESPACE::wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
+{
+    if (!userp)
+        return 0;
+    size_t total = size * nmemb;
+    static_cast<std::string *>(userp)->append(static_cast<const char *>(contents), total);
+    return total;
 }
 
 // _ZL7openmax @0x6a210c (.bss sec26, 4B OBJECT LOCAL, vpopen TU static
@@ -212,6 +200,22 @@ long open_max()
     }
     return openmax;
 }
+
+// ADDRESS: FIRMWAREEXE 0x001b0958
+size_t videoOnReadFileData(void *ptr, size_t size, size_t nmemb, FILE *fp)
+{
+    if (!fp)
+        return 0;
+    return fread(ptr, size, nmemb, fp);
+}
+
+
+// ADDRESS: FIRMWAREEXE 0x0025d550
+size_t onReadFileData(void *ptr, size_t size, size_t nmemb, FILE *fp)
+{
+    return fread(ptr, size, nmemb, fp);
+}
+
 
 // ============================================================
 // Destructors: GlobalApplication, OssLogUploader
@@ -425,45 +429,6 @@ void CloudDecompressingDialog::showDialog()
     QCoreApplication::processEvents();
 }
 
-// _ZL31qt_meta_stringdata_CameraFacade @0x3e5e30 (.rodata, 74B) =
-// "CameraFacade\0\0isOpen\0sig_mainCameraStatus(bool)\0sig_cameraHappendError()\0\0"
-// _ZL25qt_meta_data_CameraFacade @0x3e5e7c (.rodata, 100B): revision 6,
-// 2 methods (2 signals), signalCount 2 (offsets 21,48). staticMetaObject
-// (_ZN12CameraFacade16staticMetaObjectE @0x3e5e20, 16B) =
-// {&QObject::staticMetaObject 0x6a14b8, stringdata, data,
-//  _ZN12CameraFacade25staticMetaObjectExtraDataE @0x3e5f38 (8B)}.
-// qt_static_metacall (0x2715f4) inlines the moc signal bodies: case 0
-// loads bool from _a[1] and activates index 0 with a rebuilt argv
-// (identical to sig_mainCameraStatus @0x271638, 38B); case 1 activates
-// index 1 (sig_cameraHappendError @0x271660, 16B). Activate-indices
-// 0/1 match qt_meta_data_CameraFacade signalCount order above.
-class CameraFacade : public QObject {
-public:
-    static const QMetaObject staticMetaObject;
-    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
-};
-
-// ADDRESS: FIRMWAREEXE 0x002715f4
-// SYMBOL: _ZN12CameraFacade18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void CameraFacade::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        CameraFacade *_t = static_cast<CameraFacade *>(_o);
-        switch (_id) {
-        case 0: {
-            bool arg = (*reinterpret_cast<bool *>(_a[1]));
-            void *_args[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&arg)) };
-            QMetaObject::activate(_t, &staticMetaObject, 0, _args);
-            break;
-        }
-        case 1:
-            QMetaObject::activate(_t, &staticMetaObject, 1, 0);
-            break;
-        default: ;
-        }
-    }
-}
-
 // _ZL31qt_meta_stringdata_SetParameter @0x3dc878 (.rodata, 120B) =
 // "SetParameter\0\0value\0sig_sendValue(int)\0on_decrease_clicked()\0on_increase_clicked()\0on_ok_clicked()\0on_cancel_clicked()\0\0"
 // _ZL25qt_meta_data_SetParameter @0x3dc8f0 (.rodata, 160B): revision 6,
@@ -503,3 +468,42 @@ void SetParameter::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
         }
     }
 }
+// _ZL31qt_meta_stringdata_CameraFacade @0x3e5e30 (.rodata, 74B) =
+// "CameraFacade\0\0isOpen\0sig_mainCameraStatus(bool)\0sig_cameraHappendError()\0\0"
+// _ZL25qt_meta_data_CameraFacade @0x3e5e7c (.rodata, 100B): revision 6,
+// 2 methods (2 signals), signalCount 2 (offsets 21,48). staticMetaObject
+// (_ZN12CameraFacade16staticMetaObjectE @0x3e5e20, 16B) =
+// {&QObject::staticMetaObject 0x6a14b8, stringdata, data,
+//  _ZN12CameraFacade25staticMetaObjectExtraDataE @0x3e5f38 (8B)}.
+// qt_static_metacall (0x2715f4) inlines the moc signal bodies: case 0
+// loads bool from _a[1] and activates index 0 with a rebuilt argv
+// (identical to sig_mainCameraStatus @0x271638, 38B); case 1 activates
+// index 1 (sig_cameraHappendError @0x271660, 16B). Activate-indices
+// 0/1 match qt_meta_data_CameraFacade signalCount order above.
+class CameraFacade : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ADDRESS: FIRMWAREEXE 0x002715f4
+// SYMBOL: _ZN12CameraFacade18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void CameraFacade::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        CameraFacade *_t = static_cast<CameraFacade *>(_o);
+        switch (_id) {
+        case 0: {
+            bool arg = (*reinterpret_cast<bool *>(_a[1]));
+            void *_args[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&arg)) };
+            QMetaObject::activate(_t, &staticMetaObject, 0, _args);
+            break;
+        }
+        case 1:
+            QMetaObject::activate(_t, &staticMetaObject, 1, 0);
+            break;
+        default: ;
+        }
+    }
+}
+

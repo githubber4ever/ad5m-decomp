@@ -18,301 +18,8 @@
 // StatusDetail (ints/Pairs; ff_batch8_structs.cpp) and AppRegInfo
 // (ints +0x28/+0x2c, uint64 +0x48; ff_batch10_net_cloud.cpp).
 
-class UpdateManager {
-public:
-    struct download_packet_info {
-        int type;        // +0x0 (UpdatePacket type, ff_batch10_net_cloud.cpp)
-        std::string path; // +0x4
-        std::string url;  // +0x8
-        std::string md5;  // +0xc
-        ~download_packet_info();
-    };
-};
-// ADDRESS: FIRMWAREEXE 0x0015ada0
-UpdateManager::download_packet_info::~download_packet_info() {}
-
-class HttpCmdManager {
-public:
-    struct AckItem {
-        std::string a; // +0x00 (ff_batch10_net_cloud.cpp HttpCmdManager::AckItem)
-        std::string b; // +0x04
-        std::string c; // +0x08
-        std::string d; // +0x0c
-        std::string e; // +0x10
-        ~AckItem();
-    };
-};
-// ADDRESS: FIRMWAREEXE 0x001ddf90
-HttpCmdManager::AckItem::~AckItem() {}
-
-struct web_console_config {
-    uint8_t pad_0[0x4];
-    std::string s_0; // +0x4
-    std::string s_1; // +0x8
-    ~web_console_config();
-};
-// ADDRESS: FIRMWAREEXE 0x000f7b44
-web_console_config::~web_console_config() {}
-
-struct app_user_config {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    ~app_user_config();
-};
-// ADDRESS: FIRMWAREEXE 0x000f7e60
-app_user_config::~app_user_config() {}
-
-struct printeros_cloud_config {
-    uint8_t pad_0[0x4];
-    std::string s_0; // +0x4
-    std::string s_1; // +0x8
-    ~printeros_cloud_config();
-};
-// ADDRESS: FIRMWAREEXE 0x000f7968
-printeros_cloud_config::~printeros_cloud_config() {}
-
-namespace ffsdk {
-// Canonical layout ff_batch8_ffsdk.cpp: type/size/mtime/name/user.
-enum FileType { TYPE_NONE = 0, TYPE_FILE = 1, TYPE_DIR = 2 };
-struct FileInfo {
-    FileType type;        // +0x00
-    unsigned int size;    // +0x04
-    long mtime;           // +0x08
-    std::string name;     // +0x0c
-    std::string user;     // +0x10
-    ~FileInfo();
-};
-// ADDRESS: FIRMWAREEXE 0x00074980
-ffsdk::FileInfo::~FileInfo() {}
-} // namespace ffsdk
-
-struct EXCLUDE_OBJECT {
-    std::string s_0; // +0x0
-    uint8_t pad_4[0x10];
-    std::string s_1; // +0x14
-    ~EXCLUDE_OBJECT();
-};
-// ADDRESS: FIRMWAREEXE 0x00150340
-EXCLUDE_OBJECT::~EXCLUDE_OBJECT() {}
-
-struct ThreadDownloadFileArg {
-    uint8_t pad_0[0x4];
-    std::string s_0; // +0x4
-    std::string s_1; // +0x8
-    ~ThreadDownloadFileArg();
-};
-// ADDRESS: FIRMWAREEXE 0x0016b3bc
-ThreadDownloadFileArg::~ThreadDownloadFileArg() {}
-
-struct flash_cloud_config {
-    uint8_t pad_0[0x4];
-    std::string s_0; // +0x4
-    std::string s_1; // +0x8
-    std::string s_2; // +0xc
-    ~flash_cloud_config();
-};
-// ADDRESS: FIRMWAREEXE 0x000f7790
-flash_cloud_config::~flash_cloud_config() {}
-
-namespace WIFINAMESPACE {
-struct wifi_ap_t {
-    std::string ssid;  // +0x0 (ff_batch11_print_wifi.cpp: wifi_ap_t{ssid})
-    uint8_t pad_4[0x8];
-    std::string s_1; // +0xc
-    std::string s_2; // +0x10
-    ~wifi_ap_t();
-};
-// ADDRESS: FIRMWAREEXE 0x000db7c8
-WIFINAMESPACE::wifi_ap_t::~wifi_ap_t() {}
-}
-
-struct polar_cloud_config {
-    uint8_t pad_0[0x4];
-    std::string s_0; // +0x4
-    std::string s_1; // +0x8
-    std::string s_2; // +0xc
-    ~polar_cloud_config();
-};
-// ADDRESS: FIRMWAREEXE 0x000f787c
-polar_cloud_config::~polar_cloud_config() {}
-
-namespace ffupserver {
-enum PackageType { PKG_KERNEL = 0, PKG_CONTROL = 1, PKG_LIBRARY = 2, PKG_SOFTWARE = 3 };
-struct PkgDownloadInfo {
-    PackageType type;   // +0x0 (ff_batch8_structs.cpp)
-    std::string ver;      // +0x4
-    std::string url;      // +0x8
-    std::string savePath; // +0xc (ff_batch10_o0_sdk2.cpp)
-    ~PkgDownloadInfo();
-};
-// ADDRESS: FIRMWAREEXE 0x0015acb4
-ffupserver::PkgDownloadInfo::~PkgDownloadInfo() {}
-}
-
-struct PrintSetInfo {
-    std::string s0; // +0x00 (ff_batch8_settings_ui.cpp PrintSetInfo)
-    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10; // +0x04..0x2c
-    std::string s1; // +0x30
-    std::string s2; // +0x34
-    ~PrintSetInfo();
-};
-// ADDRESS: FIRMWAREEXE 0x00150254
-PrintSetInfo::~PrintSetInfo() {}
-
-struct network_config {
-    uint8_t pad_0[0x8];
-    std::string s_0; // +0x8
-    std::string s_1; // +0xc
-    std::string s_2; // +0x10
-    std::string s_3; // +0x14
-    ~network_config();
-};
-// ADDRESS: FIRMWAREEXE 0x000f7a0c
-network_config::~network_config() {}
-
-struct OssUploadInfo {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    std::string s_3; // +0xc
-    ~OssUploadInfo();
-};
-// ADDRESS: FIRMWAREEXE 0x001d2364
-OssUploadInfo::~OssUploadInfo() {}
-
-struct AppLocalIDInfo {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    std::string s_3; // +0xc
-    ~AppLocalIDInfo();
-};
-// ADDRESS: FIRMWAREEXE 0x001d222c
-AppLocalIDInfo::~AppLocalIDInfo() {}
-
-// Canonical names per ff_batch10_net_cloud.cpp: Config::setRegionDomains
-// @0xf47e0 loads JSON keys appUrl@0x3adde0, sliceWeb@0x3ade04,
-// web@0x3ade10, version@0x39792c, report@0x3ade14 in +0x00..+0x10
-// offset order (binary-verified); the old api/s1..s4 spelling here
-// disagreed with that defining TU. Layout unchanged (5 strings).
-struct region_domains {
-    std::string appUrl;   // +0x00 (JSON key "appUrl" @0x3adde0)
-    std::string sliceWeb; // +0x04 (JSON key "sliceWeb" @0x3ade04)
-    std::string web;      // +0x08 (JSON key "web" @0x3ade10)
-    std::string version;  // +0x0c (JSON key "version" @0x39792c)
-    std::string report;   // +0x10 (JSON key "report" @0x3ade14)
-    ~region_domains();
-};
-// ADDRESS: FIRMWAREEXE 0x000f7f04
-region_domains::~region_domains() {}
-
-struct current_version {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    std::string s_3; // +0xc
-    std::string s_4; // +0x10
-    ~current_version();
-};
-// ADDRESS: FIRMWAREEXE 0x00060588
-current_version::~current_version() {}
-
-struct NimRegInfo {
-    std::string a; // +0x0 (ff_batch7_app.cpp NimRegInfo a/b/id/c/d/e)
-    std::string b; // +0x4
-    int64_t id;    // +0x8
-    std::string c; // +0x10
-    std::string d; // +0x14
-    std::string e; // +0x18
-    ~NimRegInfo();
-};
-// ADDRESS: FIRMWAREEXE 0x001d249c
-NimRegInfo::~NimRegInfo() {}
-
-struct AppDownloadInfo {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    std::string s_3; // +0xc
-    std::string s_4; // +0x10
-    ~AppDownloadInfo();
-};
-// ADDRESS: FIRMWAREEXE 0x001d1f2c
-AppDownloadInfo::~AppDownloadInfo() {}
-
-namespace ffupserver {
-struct PackageInfo {
-    PackageType type;    // +0x00 (ff_batch8_structs.cpp / ff_batch10_o0_sdk2.cpp)
-    int forceUpdate;     // +0x04 (force_update JSON)
-    uint32_t field8;     // +0x08 (zeroed with md5 at pkg construction)
-    std::string ver;     // +0x0c (newVer.substr(1))
-    std::string md5;     // +0x10 (getUpdateDownLoadUrl md5 out-param)
-    std::string url;     // +0x14 (getUpdateDownLoadUrl result)
-    std::string changelistZhCN; // +0x18 (changelist zh-CN)
-    std::string changelistEn;   // +0x1c (changelist en)
-    ~PackageInfo();
-};
-// ADDRESS: FIRMWAREEXE 0x0015a530
-ffupserver::PackageInfo::~PackageInfo() {}
-}
-
-struct AppDelayVideoInfo {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    std::string s_3; // +0xc
-    std::string s_4; // +0x10
-    ~AppDelayVideoInfo();
-};
-// ADDRESS: FIRMWAREEXE 0x001d20ac
-AppDelayVideoInfo::~AppDelayVideoInfo() {}
-
-struct platform_config {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    std::string s_3; // +0xc
-    std::string s_4; // +0x10
-    std::string s_5; // +0x14
-    std::string s_6; // +0x18
-    std::string s_7; // +0x1c
-    ~platform_config();
-};
-// ADDRESS: FIRMWAREEXE 0x000f8084
-platform_config::~platform_config() {}
-
-struct general_config {
-    uint8_t pad_0[0x4];
-    std::string s_0; // +0x4
-    uint8_t pad_8[0x18];
-    std::string s_1; // +0x20
-    std::string s_2; // +0x24
-    std::string s_3; // +0x28
-    std::string s_4; // +0x2c
-    std::string s_5; // +0x30
-    std::string s_6; // +0x34
-    std::string s_7; // +0x38
-    ~general_config();
-};
-// ADDRESS: FIRMWAREEXE 0x000f7518
-general_config::~general_config() {}
-
-struct webConsole_info {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    uint8_t pad_c[0x20];
-    std::string s_3; // +0x2c
-    std::string s_4; // +0x30
-    std::string s_5; // +0x34
-    uint8_t pad_38[0x4];
-    std::string s_6; // +0x3c
-    uint8_t pad_40[0x4];
-    std::string s_7; // +0x44
-    ~webConsole_info();
-};
-// ADDRESS: FIRMWAREEXE 0x000f7be8
-webConsole_info::~webConsole_info() {}
+// Bodies in ascending VA order (consolidated from scattered
+// order; each struct definition travels with its dtor).
 
 struct MqttMgrRegInfo {
     std::string s_0; // +0x0
@@ -329,24 +36,6 @@ struct MqttMgrRegInfo {
 };
 // ADDRESS: FIRMWAREEXE 0x000434e8
 MqttMgrRegInfo::~MqttMgrRegInfo() {}
-
-struct ThreadArg {
-    uint8_t pad_0[0x4];
-    std::string s_0; // +0x4
-    std::string s_1; // +0x8
-    std::string s_2; // +0xc
-    uint8_t pad_10[0x4];
-    std::string s_3; // +0x14
-    std::string s_4; // +0x18
-    std::string s_5; // +0x1c
-    std::string s_6; // +0x20
-    std::string s_7; // +0x24
-    std::string s_8; // +0x28
-    std::string s_9; // +0x2c
-    ~ThreadArg();
-};
-// ADDRESS: FIRMWAREEXE 0x0010a5b8
-ThreadArg::~ThreadArg() {}
 
 struct PrinterInfo {
     std::string s0; // +0x00 (ff_batch8_structs.cpp PrinterInfo)
@@ -365,65 +54,6 @@ struct PrinterInfo {
 };
 // ADDRESS: FIRMWAREEXE 0x0005f9e8
 PrinterInfo::~PrinterInfo() {}
-
-// Canonical per ff_batch8_structs.cpp: StatusRsp{s0,s1,s2,i3,s4,s5,
-// data:StatusRspData{s0..s4}} (11 words, sizeof 0x2c); the old flat
-// s4..s10 spelling here had identical offsets/types, only the tail
-// grouping/names differed. Layout unchanged.
-struct StatusRspData {
-    std::string s0; // +0x18 (StatusRsp::data.s0)
-    std::string s1; // +0x1c
-    std::string s2; // +0x20
-    std::string s3; // +0x24
-    std::string s4; // +0x28
-};
-
-struct StatusRsp {
-    std::string s0; // +0x00 (ff_batch8_structs.cpp StatusRsp)
-    std::string s1; // +0x04
-    std::string s2; // +0x08
-    int i3;          // +0x0c (ff_batch8_structs.cpp StatusRsp)
-    std::string s4; // +0x10
-    std::string s5; // +0x14
-    StatusRspData data; // +0x18..+0x2b (StatusRspData::s0..s4)
-    ~StatusRsp();
-};
-// ADDRESS: FIRMWAREEXE 0x0010a8d4
-StatusRsp::~StatusRsp() {}
-
-
-struct StatusDetail {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    std::string s_3; // +0xc
-    std::string s_4; // +0x10
-    std::string s_5; // +0x14
-    int i6;          // +0x18 (ff_batch8_structs.cpp StatusDetail)
-    int i7;          // +0x1c
-    int i8;          // +0x20
-    std::string s_6; // +0x24
-    std::string s_7; // +0x28
-    int i11;         // +0x2c
-    std::string s_8; // +0x30
-    std::string s_9; // +0x34
-    std::string s_10; // +0x38
-    std::string s_11; // +0x3c
-    int i16;         // +0x40
-    int i17;         // +0x44
-    struct Pair { int a; int b; };
-    Pair d18;        // +0x48
-    Pair d19;        // +0x50
-    int i20;         // +0x58
-    int i21;         // +0x5c
-    int i22;         // +0x60
-    int i23;         // +0x64
-    int i24;         // +0x68
-    int i25;         // +0x6c (sizeof = 0x70)
-    ~StatusDetail();
-};
-// ADDRESS: FIRMWAREEXE 0x0010abf0
-StatusDetail::~StatusDetail() {}
 
 struct AppRegInfo {
     std::string s_0; // +0x0
@@ -461,5 +91,382 @@ struct AppRegInfo {
 };
 // ADDRESS: FIRMWAREEXE 0x0005fd04
 AppRegInfo::~AppRegInfo() {}
+
+struct current_version {
+    std::string s_0; // +0x0
+    std::string s_1; // +0x4
+    std::string s_2; // +0x8
+    std::string s_3; // +0xc
+    std::string s_4; // +0x10
+    ~current_version();
+};
+// ADDRESS: FIRMWAREEXE 0x00060588
+current_version::~current_version() {}
+
+namespace ffsdk {
+// Canonical layout ff_batch8_ffsdk.cpp: type/size/mtime/name/user.
+enum FileType { TYPE_NONE = 0, TYPE_FILE = 1, TYPE_DIR = 2 };
+struct FileInfo {
+    FileType type;        // +0x00
+    unsigned int size;    // +0x04
+    long mtime;           // +0x08
+    std::string name;     // +0x0c
+    std::string user;     // +0x10
+    ~FileInfo();
+};
+// ADDRESS: FIRMWAREEXE 0x00074980
+ffsdk::FileInfo::~FileInfo() {}
+
+}
+
+namespace WIFINAMESPACE {
+struct wifi_ap_t {
+    std::string ssid;  // +0x0 (ff_batch11_print_wifi.cpp: wifi_ap_t{ssid})
+    uint8_t pad_4[0x8];
+    std::string s_1; // +0xc
+    std::string s_2; // +0x10
+    ~wifi_ap_t();
+};
+// ADDRESS: FIRMWAREEXE 0x000db7c8
+WIFINAMESPACE::wifi_ap_t::~wifi_ap_t() {}
+
+}
+
+struct general_config {
+    uint8_t pad_0[0x4];
+    std::string s_0; // +0x4
+    uint8_t pad_8[0x18];
+    std::string s_1; // +0x20
+    std::string s_2; // +0x24
+    std::string s_3; // +0x28
+    std::string s_4; // +0x2c
+    std::string s_5; // +0x30
+    std::string s_6; // +0x34
+    std::string s_7; // +0x38
+    ~general_config();
+};
+// ADDRESS: FIRMWAREEXE 0x000f7518
+general_config::~general_config() {}
+
+struct flash_cloud_config {
+    uint8_t pad_0[0x4];
+    std::string s_0; // +0x4
+    std::string s_1; // +0x8
+    std::string s_2; // +0xc
+    ~flash_cloud_config();
+};
+// ADDRESS: FIRMWAREEXE 0x000f7790
+flash_cloud_config::~flash_cloud_config() {}
+
+
+struct polar_cloud_config {
+    uint8_t pad_0[0x4];
+    std::string s_0; // +0x4
+    std::string s_1; // +0x8
+    std::string s_2; // +0xc
+    ~polar_cloud_config();
+};
+// ADDRESS: FIRMWAREEXE 0x000f787c
+polar_cloud_config::~polar_cloud_config() {}
+
+struct printeros_cloud_config {
+    uint8_t pad_0[0x4];
+    std::string s_0; // +0x4
+    std::string s_1; // +0x8
+    ~printeros_cloud_config();
+};
+// ADDRESS: FIRMWAREEXE 0x000f7968
+printeros_cloud_config::~printeros_cloud_config() {}
+
+struct network_config {
+    uint8_t pad_0[0x8];
+    std::string s_0; // +0x8
+    std::string s_1; // +0xc
+    std::string s_2; // +0x10
+    std::string s_3; // +0x14
+    ~network_config();
+};
+// ADDRESS: FIRMWAREEXE 0x000f7a0c
+network_config::~network_config() {}
+
+struct web_console_config {
+    uint8_t pad_0[0x4];
+    std::string s_0; // +0x4
+    std::string s_1; // +0x8
+    ~web_console_config();
+};
+// ADDRESS: FIRMWAREEXE 0x000f7b44
+web_console_config::~web_console_config() {}
+
+struct webConsole_info {
+    std::string s_0; // +0x0
+    std::string s_1; // +0x4
+    std::string s_2; // +0x8
+    uint8_t pad_c[0x20];
+    std::string s_3; // +0x2c
+    std::string s_4; // +0x30
+    std::string s_5; // +0x34
+    uint8_t pad_38[0x4];
+    std::string s_6; // +0x3c
+    uint8_t pad_40[0x4];
+    std::string s_7; // +0x44
+    ~webConsole_info();
+};
+// ADDRESS: FIRMWAREEXE 0x000f7be8
+webConsole_info::~webConsole_info() {}
+
+struct app_user_config {
+    std::string s_0; // +0x0
+    std::string s_1; // +0x4
+    ~app_user_config();
+};
+// ADDRESS: FIRMWAREEXE 0x000f7e60
+app_user_config::~app_user_config() {}
+
+// Canonical names per ff_batch10_net_cloud.cpp: Config::setRegionDomains
+// @0xf47e0 loads JSON keys appUrl@0x3adde0, sliceWeb@0x3ade04,
+// web@0x3ade10, version@0x39792c, report@0x3ade14 in +0x00..+0x10
+// offset order (binary-verified); the old api/s1..s4 spelling here
+// disagreed with that defining TU. Layout unchanged (5 strings).
+struct region_domains {
+    std::string appUrl;   // +0x00 (JSON key "appUrl" @0x3adde0)
+    std::string sliceWeb; // +0x04 (JSON key "sliceWeb" @0x3ade04)
+    std::string web;      // +0x08 (JSON key "web" @0x3ade10)
+    std::string version;  // +0x0c (JSON key "version" @0x39792c)
+    std::string report;   // +0x10 (JSON key "report" @0x3ade14)
+    ~region_domains();
+};
+// ADDRESS: FIRMWAREEXE 0x000f7f04
+region_domains::~region_domains() {}
+
+struct platform_config {
+    std::string s_0; // +0x0
+    std::string s_1; // +0x4
+    std::string s_2; // +0x8
+    std::string s_3; // +0xc
+    std::string s_4; // +0x10
+    std::string s_5; // +0x14
+    std::string s_6; // +0x18
+    std::string s_7; // +0x1c
+    ~platform_config();
+};
+// ADDRESS: FIRMWAREEXE 0x000f8084
+platform_config::~platform_config() {}
+
+struct ThreadArg {
+    uint8_t pad_0[0x4];
+    std::string s_0; // +0x4
+    std::string s_1; // +0x8
+    std::string s_2; // +0xc
+    uint8_t pad_10[0x4];
+    std::string s_3; // +0x14
+    std::string s_4; // +0x18
+    std::string s_5; // +0x1c
+    std::string s_6; // +0x20
+    std::string s_7; // +0x24
+    std::string s_8; // +0x28
+    std::string s_9; // +0x2c
+    ~ThreadArg();
+};
+// ADDRESS: FIRMWAREEXE 0x0010a5b8
+ThreadArg::~ThreadArg() {}
+
+// Canonical per ff_batch8_structs.cpp: StatusRsp{s0,s1,s2,i3,s4,s5,
+// data:StatusRspData{s0..s4}} (11 words, sizeof 0x2c); the old flat
+// s4..s10 spelling here had identical offsets/types, only the tail
+// grouping/names differed. Layout unchanged.
+struct StatusRspData {
+    std::string s0; // +0x18 (StatusRsp::data.s0)
+    std::string s1; // +0x1c
+    std::string s2; // +0x20
+    std::string s3; // +0x24
+    std::string s4; // +0x28
+};
+
+struct StatusRsp {
+    std::string s0; // +0x00 (ff_batch8_structs.cpp StatusRsp)
+    std::string s1; // +0x04
+    std::string s2; // +0x08
+    int i3;          // +0x0c (ff_batch8_structs.cpp StatusRsp)
+    std::string s4; // +0x10
+    std::string s5; // +0x14
+    StatusRspData data; // +0x18..+0x2b (StatusRspData::s0..s4)
+    ~StatusRsp();
+};
+// ADDRESS: FIRMWAREEXE 0x0010a8d4
+StatusRsp::~StatusRsp() {}
+
+struct StatusDetail {
+    std::string s_0; // +0x0
+    std::string s_1; // +0x4
+    std::string s_2; // +0x8
+    std::string s_3; // +0xc
+    std::string s_4; // +0x10
+    std::string s_5; // +0x14
+    int i6;          // +0x18 (ff_batch8_structs.cpp StatusDetail)
+    int i7;          // +0x1c
+    int i8;          // +0x20
+    std::string s_6; // +0x24
+    std::string s_7; // +0x28
+    int i11;         // +0x2c
+    std::string s_8; // +0x30
+    std::string s_9; // +0x34
+    std::string s_10; // +0x38
+    std::string s_11; // +0x3c
+    int i16;         // +0x40
+    int i17;         // +0x44
+    struct Pair { int a; int b; };
+    Pair d18;        // +0x48
+    Pair d19;        // +0x50
+    int i20;         // +0x58
+    int i21;         // +0x5c
+    int i22;         // +0x60
+    int i23;         // +0x64
+    int i24;         // +0x68
+    int i25;         // +0x6c (sizeof = 0x70)
+    ~StatusDetail();
+};
+// ADDRESS: FIRMWAREEXE 0x0010abf0
+StatusDetail::~StatusDetail() {}
+
+
+struct PrintSetInfo {
+    std::string s0; // +0x00 (ff_batch8_settings_ui.cpp PrintSetInfo)
+    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10; // +0x04..0x2c
+    std::string s1; // +0x30
+    std::string s2; // +0x34
+    ~PrintSetInfo();
+};
+// ADDRESS: FIRMWAREEXE 0x00150254
+PrintSetInfo::~PrintSetInfo() {}
+
+
+struct EXCLUDE_OBJECT {
+    std::string s_0; // +0x0
+    uint8_t pad_4[0x10];
+    std::string s_1; // +0x14
+    ~EXCLUDE_OBJECT();
+};
+// ADDRESS: FIRMWAREEXE 0x00150340
+EXCLUDE_OBJECT::~EXCLUDE_OBJECT() {}
+
+namespace ffupserver {
+enum PackageType { PKG_KERNEL = 0, PKG_CONTROL = 1, PKG_LIBRARY = 2, PKG_SOFTWARE = 3 };
+struct PackageInfo {
+    PackageType type;    // +0x00 (ff_batch8_structs.cpp / ff_batch10_o0_sdk2.cpp)
+    int forceUpdate;     // +0x04 (force_update JSON)
+    uint32_t field8;     // +0x08 (zeroed with md5 at pkg construction)
+    std::string ver;     // +0x0c (newVer.substr(1))
+    std::string md5;     // +0x10 (getUpdateDownLoadUrl md5 out-param)
+    std::string url;     // +0x14 (getUpdateDownLoadUrl result)
+    std::string changelistZhCN; // +0x18 (changelist zh-CN)
+    std::string changelistEn;   // +0x1c (changelist en)
+    ~PackageInfo();
+};
+// ADDRESS: FIRMWAREEXE 0x0015a530
+ffupserver::PackageInfo::~PackageInfo() {}
+
+struct PkgDownloadInfo {
+    PackageType type;   // +0x0 (ff_batch8_structs.cpp)
+    std::string ver;      // +0x4
+    std::string url;      // +0x8
+    std::string savePath; // +0xc (ff_batch10_o0_sdk2.cpp)
+    ~PkgDownloadInfo();
+};
+// ADDRESS: FIRMWAREEXE 0x0015acb4
+ffupserver::PkgDownloadInfo::~PkgDownloadInfo() {}
+
+}
+
+class UpdateManager {
+public:
+    struct download_packet_info {
+        int type;        // +0x0 (UpdatePacket type, ff_batch10_net_cloud.cpp)
+        std::string path; // +0x4
+        std::string url;  // +0x8
+        std::string md5;  // +0xc
+        ~download_packet_info();
+    };
+};
+// ADDRESS: FIRMWAREEXE 0x0015ada0
+UpdateManager::download_packet_info::~download_packet_info() {}
+
+struct ThreadDownloadFileArg {
+    uint8_t pad_0[0x4];
+    std::string s_0; // +0x4
+    std::string s_1; // +0x8
+    ~ThreadDownloadFileArg();
+};
+// ADDRESS: FIRMWAREEXE 0x0016b3bc
+ThreadDownloadFileArg::~ThreadDownloadFileArg() {}
+
+struct AppDownloadInfo {
+    std::string s_0; // +0x0
+    std::string s_1; // +0x4
+    std::string s_2; // +0x8
+    std::string s_3; // +0xc
+    std::string s_4; // +0x10
+    ~AppDownloadInfo();
+};
+// ADDRESS: FIRMWAREEXE 0x001d1f2c
+AppDownloadInfo::~AppDownloadInfo() {}
+
+
+struct AppDelayVideoInfo {
+    std::string s_0; // +0x0
+    std::string s_1; // +0x4
+    std::string s_2; // +0x8
+    std::string s_3; // +0xc
+    std::string s_4; // +0x10
+    ~AppDelayVideoInfo();
+};
+// ADDRESS: FIRMWAREEXE 0x001d20ac
+AppDelayVideoInfo::~AppDelayVideoInfo() {}
+
+struct AppLocalIDInfo {
+    std::string s_0; // +0x0
+    std::string s_1; // +0x4
+    std::string s_2; // +0x8
+    std::string s_3; // +0xc
+    ~AppLocalIDInfo();
+};
+// ADDRESS: FIRMWAREEXE 0x001d222c
+AppLocalIDInfo::~AppLocalIDInfo() {}
+
+struct OssUploadInfo {
+    std::string s_0; // +0x0
+    std::string s_1; // +0x4
+    std::string s_2; // +0x8
+    std::string s_3; // +0xc
+    ~OssUploadInfo();
+};
+// ADDRESS: FIRMWAREEXE 0x001d2364
+OssUploadInfo::~OssUploadInfo() {}
+
+struct NimRegInfo {
+    std::string a; // +0x0 (ff_batch7_app.cpp NimRegInfo a/b/id/c/d/e)
+    std::string b; // +0x4
+    int64_t id;    // +0x8
+    std::string c; // +0x10
+    std::string d; // +0x14
+    std::string e; // +0x18
+    ~NimRegInfo();
+};
+// ADDRESS: FIRMWAREEXE 0x001d249c
+NimRegInfo::~NimRegInfo() {}
+
+class HttpCmdManager {
+public:
+    struct AckItem {
+        std::string a; // +0x00 (ff_batch10_net_cloud.cpp HttpCmdManager::AckItem)
+        std::string b; // +0x04
+        std::string c; // +0x08
+        std::string d; // +0x0c
+        std::string e; // +0x10
+        ~AckItem();
+    };
+};
+// ADDRESS: FIRMWAREEXE 0x001ddf90
+HttpCmdManager::AckItem::~AckItem() {}
 
 

@@ -408,7 +408,41 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PrintSpace(int depth)
         Print("    ");
     }
 }
-
+// ADDRESS: FIRMWAREEXE 0x0034d96c
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, int v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    PushAttribute(name, buf);
+}
+// ADDRESS: FIRMWAREEXE 0x0034d99c
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, unsigned v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    PushAttribute(name, buf);
+}
+// ADDRESS: FIRMWAREEXE 0x0034d9cc
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, int64_t v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    PushAttribute(name, buf);
+}
+// ADDRESS: FIRMWAREEXE 0x0034d9fc
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, bool v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    PushAttribute(name, buf);
+}
+// ADDRESS: FIRMWAREEXE 0x0034da2c
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, double v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    PushAttribute(name, buf);
+}
 // ADDRESS: FIRMWAREEXE 0x0034db2c
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::SealElementIfJustOpened()
 {
@@ -418,63 +452,6 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::SealElementIfJustOpened()
     _elementJustOpened = false;
     Putc('>');
 }
-
-// ADDRESS: FIRMWAREEXE 0x0034d96c
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, int v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    PushAttribute(name, buf);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034d99c
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, unsigned v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    PushAttribute(name, buf);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034d9cc
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, int64_t v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    PushAttribute(name, buf);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034d9fc
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, bool v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    PushAttribute(name, buf);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034da2c
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, double v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    PushAttribute(name, buf);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034dbe8
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(int value)
-{
-    char buf[200];
-    XMLUtil::ToStr(value, buf, 200);
-    PushText(buf, false);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034dc14
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(unsigned value)
-{
-    char buf[200];
-    XMLUtil::ToStr(value, buf, 200);
-    PushText(buf, false);
-}
-
 // ADDRESS: FIRMWAREEXE 0x0034dbb8
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(int64_t value)
 {
@@ -482,7 +459,20 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(int64_t value)
     XMLUtil::ToStr(value, buf, 200);
     PushText(buf, false);
 }
-
+// ADDRESS: FIRMWAREEXE 0x0034dbe8
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(int value)
+{
+    char buf[200];
+    XMLUtil::ToStr(value, buf, 200);
+    PushText(buf, false);
+}
+// ADDRESS: FIRMWAREEXE 0x0034dc14
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(unsigned value)
+{
+    char buf[200];
+    XMLUtil::ToStr(value, buf, 200);
+    PushText(buf, false);
+}
 // ADDRESS: FIRMWAREEXE 0x0034dc40
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(bool value)
 {
@@ -490,7 +480,6 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(bool value)
     XMLUtil::ToStr(value, buf, 200);
     PushText(buf, false);
 }
-
 // ADDRESS: FIRMWAREEXE 0x0034dc70
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(float value)
 {
@@ -498,7 +487,6 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(float value)
     XMLUtil::ToStr(value, buf, 200);
     PushText(buf, false);
 }
-
 // ADDRESS: FIRMWAREEXE 0x0034dc9c
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(double value)
 {
