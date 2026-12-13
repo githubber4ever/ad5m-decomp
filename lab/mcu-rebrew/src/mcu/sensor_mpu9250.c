@@ -112,10 +112,7 @@ void mpu9250_query(struct mpu9250 *mp, uint8_t oid) {
         mp->limit_count++;
 
     uint8_t reg[1] = { AR_FIFO };
-    if (mp->data_count >= BYTES_PER_BLOCK)
-        mpu9250_report(mp, oid);
-    uint32_t max_bytes = mp->data_count < BYTES_PER_BLOCK
-        ? BYTES_PER_BLOCK - mp->data_count : 0;
+    uint32_t max_bytes = BYTES_PER_BLOCK - mp->data_count;
     uint8_t to_read = fifo_bytes < max_bytes ? (uint8_t)fifo_bytes : (uint8_t)max_bytes;
     to_read = (to_read / BYTES_PER_SAMPLE) * BYTES_PER_SAMPLE;
     if (to_read) {
