@@ -157,7 +157,7 @@ void UnloadFilament::on_showFilamentType_clicked()
     if (!g_selectFilament) {
         g_selectFilament = new SelectFilament(0);
         g_selectFilament->setVisible(true);
-        QObject::connect(g_selectFilament, "2sig_confirmType(Filament_Type,int)",
+        QObject::connect(g_selectFilament, "2confirmType(Filament_Type,int)",
                          this, "1confirmType(Filament_Type,int)");
     }
 }
@@ -166,7 +166,7 @@ void UnloadFilament::on_showFilamentType_clicked()
 // SYMBOL: _ZN14UnloadFilament11confirmTypeE13Filament_Typei
 void UnloadFilament::confirmType(Filament_Type type, int temp)
 {
-    QObject::disconnect(g_selectFilament, "2sig_confirmType(Filament_Type,int)",
+    QObject::disconnect(g_selectFilament, "2confirmType(Filament_Type,int)",
                         this, "1confirmType(Filament_Type,int)");
     showFilamentType(type);
     m_targetTemp = temp;
