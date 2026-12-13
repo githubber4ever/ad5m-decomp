@@ -4,15 +4,16 @@
 #include <string.h>
 #include <string>
 #include <map>
-#include <deque>
 #include <utility>
 
 // TU layout: Json (jsoncpp 1.8.4, vendored in aliyun-oss-cpp-sdk
 // sdk/src/external/json/) LIBRARY TU, -O0 -std=gnu++11 -fno-exceptions
-// (42 RELOC rows in rebrew-functions.toml, kind=LIBRARY). Anchored
-// definitions VA-ordered; distinct from AlibabaCloud::OSS::Json in
-// lib_batch9_oss_jsoncpp.cpp / jsoncpp_extra.cpp -- do not merge
-// across namespaces.
+// (42 rows in rebrew-functions.toml, kind=LIBRARY: 38 RELOC + 4 EXACT,
+// incl. 5 implicit std::* instantiations from <map>/<utility> --
+// _Rb_tree_iterator eq, move/swap -- with no explicit anchor below).
+// Anchored definitions VA-ordered; distinct from
+// AlibabaCloud::OSS::Json in lib_batch9_oss_jsoncpp.cpp /
+// jsoncpp_extra.cpp -- do not merge across namespaces.
 
 namespace Json {
 
