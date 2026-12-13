@@ -53,6 +53,29 @@ _INNER_ARCHIVE_SUFFIXES = (".tgz", ".tar", ".tar.gz", ".tar.xz", ".tar.bz2")
 # cap recursion so a crafted deeply-nested zip fails cleanly, not with
 # RecursionError traceback / stack exhaustion.
 _MAX_NESTING_DEPTH = 32
+# Bound any single decompressed member so a crafted zip/tar bomb fails
+# closed instead of exhausting memory (stock firmwareExe is ~9.5 MB and
+# software tars are far below this cap).
+_MAX_MEMBER_BYTES = 512 * 1024 * 1024
+
+
+def _read_capped(fh, label: str = "archive member") -> bytes:
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = fh.read(1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > _MAX_MEMBER_BYTES:
+            raise ValueError(f"{label} exceeds {_MAX_MEMBER_BYTES}-byte cap")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _zip_read_capped(zf: zipfile.ZipFile, name: str) -> bytes:
+    with zf.open(name) as fh:
+        return _read_capped(fh, name)
 
 
 def _extract_from_software_member(tar_obj: tarfile.TarFile, sw_member: tarfile.TarInfo) -> bytes:
@@ -61,14 +84,14 @@ def _extract_from_software_member(tar_obj: tarfile.TarFile, sw_member: tarfile.T
         raise RuntimeError(f"Could not read {sw_member.name} from OTA archive")
 
     # Stock FlashForge software-*.tar.xz archives are often uncompressed GNU tar.
-    sw_bytes = sw_fh.read()
+    sw_bytes = _read_capped(sw_fh, sw_member.name)
     with tarfile.open(fileobj=io.BytesIO(sw_bytes), mode="r:*") as sw_tar:
         for member in sw_tar.getmembers():
             if os.path.basename(member.name) == "firmwareExe" and member.isfile():
                 fh = sw_tar.extractfile(member)
                 if fh is None:
                     continue
-                data = fh.read()
+                data = _read_capped(fh, member.name)
                 if not data:
                     continue
                 return data
@@ -105,17 +128,17 @@ def _extract_from_zip_bytes(data: bytes, _depth: int = 0) -> bytes:
             n for n in zf.namelist() if n.lower().endswith(_INNER_ARCHIVE_SUFFIXES)
         ):
             try:
-                return _extract_from_tar_bytes(zf.read(name), _depth)
+                return _extract_from_tar_bytes(_zip_read_capped(zf, name), _depth)
             except Exception:  # noqa: BLE001 - try next candidate
                 continue
         for name in zf.namelist():
             if name.lower().endswith(".zip"):
                 try:
-                    return _extract_from_zip_bytes(zf.read(name), _depth + 1)
+                    return _extract_from_zip_bytes(_zip_read_capped(zf, name), _depth + 1)
                 except Exception:  # noqa: BLE001 - try next candidate
                     continue
             if os.path.basename(name) == "firmwareExe":
-                payload = zf.read(name)
+                payload = _zip_read_capped(zf, name)
                 if payload:
                     return payload
     raise FileNotFoundError("firmwareExe not found in nested zip archive")
@@ -151,7 +174,7 @@ def _extract_from_tar_bytes(data: bytes, _depth: int = 0) -> bytes:
             if fh is None:
                 continue
             try:
-                return _extract_from_tar_bytes(fh.read(), _depth + 1)
+                return _extract_from_tar_bytes(_read_capped(fh, member.name), _depth + 1)
             except Exception as exc:  # noqa: BLE001 - record and try next
                 nested_errors.append(f"{member.name}: {exc}")
                 continue
@@ -159,7 +182,7 @@ def _extract_from_tar_bytes(data: bytes, _depth: int = 0) -> bytes:
             if member.isfile() and os.path.basename(member.name) == "firmwareExe":
                 fh = tf.extractfile(member)
                 if fh is not None:
-                    payload = fh.read()
+                    payload = _read_capped(fh, member.name)
                     if payload:
                         return payload
         if nested_errors:
@@ -178,7 +201,7 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
             errors: list[str] = []
             for name in tgz_names:
                 try:
-                    return _extract_from_tar_bytes(zf.read(name))
+                    return _extract_from_tar_bytes(_zip_read_capped(zf, name))
                 except Exception as exc:  # noqa: BLE001 - record and try next
                     errors.append(f"{name}: {exc}")
                     continue
@@ -186,14 +209,14 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
             for name in zf.namelist():
                 if name.lower().endswith(".zip"):
                     try:
-                        return _extract_from_zip_bytes(zf.read(name))
+                        return _extract_from_zip_bytes(_zip_read_capped(zf, name))
                     except Exception as exc:  # noqa: BLE001 - record and try next
                         errors.append(f"{name}: {exc}")
                         continue
             # Fall back to a firmwareExe carried directly in the zip.
             for name in zf.namelist():
                 if os.path.basename(name) == "firmwareExe":
-                    data = zf.read(name)
+                    data = _zip_read_capped(zf, name)
                     if data:
                         return data
             if not tgz_names:

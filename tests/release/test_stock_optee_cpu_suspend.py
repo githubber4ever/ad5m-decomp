@@ -20,8 +20,8 @@ def _find_cross():
     # runs instead of silently skipping (cf. standby_clock test).
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
-                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ''
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
@@ -44,9 +44,9 @@ class CpuSuspendTests(unittest.TestCase):
     def test_bytes_unwind_and_modeled_suspend(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'suspend.o'], check=True)
+            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'suspend.o'], check=True, timeout=30)
             rel = subprocess.check_output(
-                [CROSS + 'readelf', '-rW', out / 'suspend.o'], text=True
+                [CROSS + 'readelf', '-rW', out / 'suspend.o'], text=True, timeout=30
             )
             fields = [0xe, 0x26, 0x38, 0x5c, 0x6c, 0x70, 0x74, 0x7a, 0xb0, 0xb4, 0xb8, 0xbc, 0xc8]
             text = rel.split("Relocation section '.rel.text.psci_cpu_suspend'", 1)[1].split(
@@ -74,7 +74,7 @@ class CpuSuspendTests(unittest.TestCase):
                 subprocess.run(
                     [CROSS + 'objcopy', '-O', 'binary', '-j', '.text.' + name,
                      out / 'suspend.o', out / (name + '.bin')],
-                    check=True,
+                    check=True, timeout=30,
                 )
                 code = bytearray((out / (name + '.bin')).read_bytes())
                 self.assertEqual(len(code), size)
@@ -84,14 +84,14 @@ class CpuSuspendTests(unittest.TestCase):
             subprocess.run(
                 [CROSS + 'objcopy', '-O', 'binary', '-j', '.ARM.exidx.text.psci_cpu_suspend',
                  out / 'suspend.o', out / 'unwind'],
-                check=True,
+                check=True, timeout=30,
             )
             self.assertEqual((out / 'unwind').read_bytes()[4:8], bytes.fromhex('b0ac0380'))
             subprocess.run(
                 [CROSS + 'gcc', '-static', '-Os', '-marm', '-mcpu=cortex-a7', '-Wall', '-Wextra',
                  ROOT / 'tests/release/stock_optee_cpu_suspend_guest.c', SOURCE,
                  '-o', out / 'guest'],
-                check=True,
+                check=True, timeout=60,
             )
             subprocess.run(['qemu-arm', out / 'guest'], check=True, timeout=20)
 

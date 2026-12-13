@@ -173,6 +173,30 @@ INIT_FINI_SIG = bytes.fromhex("f8b500bff8bc08bc9e467047")  # push {r3-r7,lr}; no
 SRAM_START = 0x20000000
 SRAM_END = 0x20024000  # 144 KB SRAM on N32G455
 
+# Bound decompressed archive members and HEX spans so a crafted OTA/HEX
+# fails closed instead of exhausting memory (stock MCU blobs are <1 MB).
+_MAX_MEMBER_BYTES = 512 * 1024 * 1024
+_MAX_HEX_SPAN_BYTES = 64 * 1024 * 1024
+
+
+def _read_capped(fh, label: str = "archive member") -> bytes:
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = fh.read(1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > _MAX_MEMBER_BYTES:
+            raise ValueError(f"{label} exceeds {_MAX_MEMBER_BYTES}-byte cap")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _zip_read_capped(zf: zipfile.ZipFile, name: str) -> bytes:
+    with zf.open(name) as fh:
+        return _read_capped(fh, name)
+
 
 def periph_name(addr: int) -> str | None:
     for lo, hi, name in PERIPH_RANGES:
@@ -249,6 +273,8 @@ def decode_intel_hex(hex_bytes: bytes) -> tuple[int, bytes]:
         raise ValueError("Empty Intel HEX file: no data records")
     min_addr = min(chunks)
     max_addr = max(a + len(d) for a, d in chunks.items())
+    if max_addr - min_addr > _MAX_HEX_SPAN_BYTES:
+        raise ValueError(f"Intel HEX span {max_addr - min_addr} bytes exceeds {_MAX_HEX_SPAN_BYTES}-byte cap")
     buf = bytearray([0xFF] * (max_addr - min_addr))
     for a, d in chunks.items():
         buf[a - min_addr : a - min_addr + len(d)] = d
@@ -1048,7 +1074,7 @@ def scan_stock_archives(stock_dir: Path) -> list[dict[str, Any]]:
                     fh = ct.extractfile(cm)
                     if fh is not None:
                         try:
-                            record_blob(ota_name, ctrl_name, cb, fh.read())
+                            record_blob(ota_name, ctrl_name, cb, _read_capped(fh, cm.name))
                         except (ValueError, UnicodeDecodeError):
                             continue
 
@@ -1060,7 +1086,7 @@ def scan_stock_archives(stock_dir: Path) -> list[dict[str, Any]]:
             if re.fullmatch(r"control-[0-9.]+\.tar(?:\.xz|\.gz)?", base):
                 fh = tf.extractfile(m)
                 if fh is not None:
-                    scan_control_tar(fh.read(), ota_name, base)
+                    scan_control_tar(_read_capped(fh, m.name), ota_name, base)
 
     for p in sorted(stock_dir.iterdir()):
         if not p.is_file():
@@ -1072,9 +1098,9 @@ def scan_stock_archives(stock_dir: Path) -> list[dict[str, Any]]:
                     if base.startswith("._"):
                         continue
                     if re.fullmatch(r"control-[0-9.]+\.tar(?:\.xz|\.gz)?", base):
-                        scan_control_tar(zf.read(n), p.name, base)
+                        scan_control_tar(_zip_read_capped(zf, n), p.name, base)
                     elif base.endswith((".tgz", ".tar", ".tar.gz")):
-                        with tarfile.open(fileobj=io.BytesIO(zf.read(n)), mode="r:*") as tf:
+                        with tarfile.open(fileobj=io.BytesIO(_zip_read_capped(zf, n)), mode="r:*") as tf:
                             scan_ota_tar(tf, p.name)
         else:
             # Handles .tgz as well as Adventurer5MPro-3.1.4.rar (actually a POSIX tar archive)
