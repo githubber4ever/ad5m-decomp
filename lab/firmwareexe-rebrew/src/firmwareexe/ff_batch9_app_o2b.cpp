@@ -76,10 +76,12 @@ public:
 };
 
 // Field offsets follow ff_batch11_kb_temp.cpp's Settings layout
-// (QWidget base): m_serial +0x14, ui +0x18, mesh data +0x4c,
-// m_calibrating +0x1e8. +0x40/+0x44 are floats there (m_unk40/m_unk44);
-// named m_recommendX/Y after the Settings::doRecommendX/Y slots
-// (flashforge_ui.cpp), as preAutoCalibration only zeroes them.
+// (QWidget base at +0x00..0x14, vptr incl.): m_serial +0x14, ui +0x18, mesh data +0x4c,
+// m_calibrating +0x1e8. _ZTI8Settings base is _ZTI7QDialog (0x3d5f00),
+// _ZTV8Settings first entries are _ZThn8 thunks: QWidget subobject +8.
+// +0x40/+0x44 are floats there (m_unk40/m_unk44); named m_recommendX/Y
+// after the Settings::doRecommendX/Y slots (flashforge_ui.cpp), as
+// preAutoCalibration only zeroes them.
 struct MeshPoint {
     float x;
     float y;
@@ -88,8 +90,8 @@ struct MeshPoint {
 
 class Settings : public QObject {
 public:
-    uint8_t pad0[0x14];
-    SerialObject *m_serial; // +0x14
+    uint8_t pad0[0x10];
+    SerialObject *m_serial; // +0x14 (vptr + pad0)
     SettingsUi *ui;         // +0x18
     uint8_t pad1c[0x40 - 0x1c];
     float m_recommendX;     // +0x40 (ff_batch11_kb_temp.cpp m_unk40)
