@@ -229,6 +229,29 @@ public:
 // SYMBOL: _ZN15WaitMovieDialog12setLabelTextE7QString
 void WaitMovieDialog::setLabelText(QString text) { ui->label_08->setText(text); }
 
+// Shared percent computation: ProgressDialog::setValue (0xd2a5c)
+// and RecoveryProgressDialog::setValue (0x253040) are byte-identical
+// 82B bodies in firmwareExe (float path cmp/bgt join with
+// fallthrough return, else tail IT eq/moveq/beq/movs) over the same
+// m_max@+0x18 / Ui progressBar@+4 layout, so both delegate here.
+// Guard-at-end shape reproduces the head; the seq-cst signal fence
+// in the else arm blocks GCC 4.9 if-conversion to ITE so the
+// then-store stays predicated with the branch retained
+// (semantically a no-op; emits no code). Inlined at both sites.
+static inline __attribute__((always_inline)) int progressPercent(int m_max, int value)
+{
+    int percent;
+    if (m_max > value) {
+        percent = (int)((float)value / (float)m_max * 100.0f);
+    } else if (m_max == value) {
+        percent = 100;
+    } else {
+        percent = 1;
+        __atomic_signal_fence(__ATOMIC_SEQ_CST);
+    }
+    return percent;
+}
+
 class ProgressDialog : public QDialog { // _ZTI14ProgressDialog @0x3d8c00 base _ZTI7QDialog; SMO @0x3d8b68 super QDialog
 public:
     UiProgress *ui; // +0x14
@@ -247,25 +270,11 @@ void ProgressDialog::setButtonText(QString text) { ui->btn_0c->setText(text); }
 // SYMBOL: _ZN14ProgressDialog12setLabelTextE7QString
 void ProgressDialog::setLabelText(QString text) { ui->label_08->setText(text); }
 
-// ProgressDialog::setValue (0x000d2a5c, 82B): stock layout is
-// float path cmp/bgt join with fallthrough return, else tail
-// IT eq/moveq/beq/movs. Guard-at-end shape reproduces the head;
-// the seq-cst signal fence in the else arm blocks GCC 4.9
-// if-conversion to ITE so the then-store stays predicated with
-// the branch retained (semantically a no-op; emits no code).
 // ADDRESS: FIRMWAREEXE 0x000d2a5c
 // SYMBOL: _ZN14ProgressDialog8setValueEi
 void ProgressDialog::setValue(int value)
 {
-    int percent;
-    if (m_max > value) {
-        percent = (int)((float)value / (float)m_max * 100.0f);
-    } else if (m_max == value) {
-        percent = 100;
-    } else {
-        percent = 1;
-        __atomic_signal_fence(__ATOMIC_SEQ_CST);
-    }
+    int percent = progressPercent(m_max, value);
     if (percent > 0) {
         ui->progressBar->setValue(percent);
         ui->progressBar->repaint();
@@ -623,22 +632,11 @@ public:
 // SYMBOL: _ZN22RecoveryProgressDialog12setLabelTextE7QString
 void RecoveryProgressDialog::setLabelText(QString text) { ui->label_08->setText(text); }
 
-// RecoveryProgressDialog::setValue (0x00253040, 82B in binary;
-// See ProgressDialog::setValue: guard-at-end + else-arm barrier
-// reproduces stock IT eq/moveq/beq/movs tail (82B).
 // ADDRESS: FIRMWAREEXE 0x00253040
 // SYMBOL: _ZN22RecoveryProgressDialog8setValueEi
 void RecoveryProgressDialog::setValue(int value)
 {
-    int percent;
-    if (m_max > value) {
-        percent = (int)((float)value / (float)m_max * 100.0f);
-    } else if (m_max == value) {
-        percent = 100;
-    } else {
-        percent = 1;
-        __atomic_signal_fence(__ATOMIC_SEQ_CST);
-    }
+    int percent = progressPercent(m_max, value);
     if (percent > 0) {
         ui->progressBar->setValue(percent);
         ui->progressBar->repaint();
