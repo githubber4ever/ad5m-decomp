@@ -1,8 +1,29 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <string>
+#include <functional>
+#include <memory>
+#include <iostream>
+#include <map>
+#include <mutex>
+#include <condition_variable>
+#include <atomic>
 
 namespace AlibabaCloud {
 namespace OSS {
+
+struct caseInsensitiveLess {
+    bool operator()(const std::string &lhs, const std::string &rhs) const;
+};
+
+struct TransferProgress {
+    std::function<void(unsigned long, long, long, void *)> Handler;
+    void *UserData;
+    ~TransferProgress();
+};
+
+typedef std::function<std::shared_ptr<std::iostream>()> IOStreamFactory;
+typedef std::map<std::string, std::string, caseInsensitiveLess> HeaderCollection;
 
 struct _M {
     uint32_t d_;
@@ -27,29 +48,27 @@ class ServiceRequest {
 public:
     virtual ~ServiceRequest();
 private:
-    uint8_t p0_[4];
-    _M m0_;
-    _M m1_;
-    uint8_t p1_[12];
-    _M m2_;
+    int flags_;                         // +0x04
+    std::string path_;                  // +0x08
+    IOStreamFactory responseStreamFactory_; // +0x0c
+    TransferProgress transferProgress_; // +0x1c
 };
 // ADDRESS: FIRMWAREEXE 0x002d7be0
 // SYMBOL: _ZN12AlibabaCloud3OSS14ServiceRequestD1Ev
 AlibabaCloud::OSS::ServiceRequest::~ServiceRequest() {}
 
-class OssRequest : public _VBase {
+class OssRequest : public ServiceRequest {
 public:
     virtual ~OssRequest();
-private:
-    uint8_t p0_[44];
-    _M m0_;
-    _M m1_;
+protected:
+    std::string bucket_; // +0x30
+    std::string key_;    // +0x34
 };
 // ADDRESS: FIRMWAREEXE 0x002d7c54
 // SYMBOL: _ZN12AlibabaCloud3OSS10OssRequestD1Ev
 AlibabaCloud::OSS::OssRequest::~OssRequest() {}
 
-class OssBucketRequest : public _VBase {
+class OssBucketRequest : public OssRequest {
 public:
     virtual ~OssBucketRequest();
 private:
@@ -58,12 +77,11 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS16OssBucketRequestD1Ev
 AlibabaCloud::OSS::OssBucketRequest::~OssBucketRequest() {}
 
-class LiveChannelRequest : public _VBase {
+class LiveChannelRequest : public OssRequest {
 public:
     virtual ~LiveChannelRequest();
-private:
-    uint8_t p0_[52];
-    _M m0_;
+protected:
+    std::string channelName_; // +0x38
 };
 // ADDRESS: FIRMWAREEXE 0x002dd278
 // SYMBOL: _ZN12AlibabaCloud3OSS18LiveChannelRequestD1Ev
@@ -84,11 +102,12 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS23OssResumableBaseRequestD1Ev
 AlibabaCloud::OSS::OssResumableBaseRequest::~OssResumableBaseRequest() {}
 
+class OssClientImpl;
 class OssClient {
 public:
     virtual ~OssClient();
-private:
-    _M m0_;
+protected:
+    std::shared_ptr<OssClientImpl> client_;
 };
 // ADDRESS: FIRMWAREEXE 0x002de19c
 // SYMBOL: _ZN12AlibabaCloud3OSS9OssClientD1Ev
@@ -511,48 +530,82 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS17CopyObjectRequestD1Ev
 AlibabaCloud::OSS::CopyObjectRequest::~CopyObjectRequest() {}
 
-class SimpleCredentialsProvider : public _VBase {
+class Credentials {
+public:
+    ~Credentials();
+private:
+    std::string accessKeyId_;
+    std::string accessKeySecret_;
+    std::string sessionToken_;
+};
+
+class CredentialsProvider {
+public:
+    virtual ~CredentialsProvider();
+};
+
+class SimpleCredentialsProvider : public CredentialsProvider {
 public:
     virtual ~SimpleCredentialsProvider();
 private:
-    _M m0_;
+    Credentials credentials_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f4678
 // SYMBOL: _ZN12AlibabaCloud3OSS25SimpleCredentialsProviderD1Ev
 AlibabaCloud::OSS::SimpleCredentialsProvider::~SimpleCredentialsProvider() {}
 
-class CredentialsProvider {
-public:
-    virtual ~CredentialsProvider();
-private:
-};
 // ADDRESS: FIRMWAREEXE 0x002f4770
 // SYMBOL: _ZN12AlibabaCloud3OSS19CredentialsProviderD1Ev
 AlibabaCloud::OSS::CredentialsProvider::~CredentialsProvider() {}
 
-class HttpRequest : public _VBase {
+class HttpMessage {
+public:
+    virtual ~HttpMessage();
+private:
+    HeaderCollection headers_;
+    std::shared_ptr<std::iostream> body_;
+};
+
+class Url {
+public:
+    ~Url();
+private:
+    std::string scheme_;
+    std::string userName_;
+    std::string password_;
+    std::string host_;
+    std::string path_;
+    int port_;
+    std::string query_;
+    std::string fragment_;
+};
+
+enum HttpMethod { HttpGet, HttpHead, HttpPost, HttpPut, HttpDelete, HttpConnect, HttpOptions, HttpPatch, HttpTrace };
+
+class HttpRequest : public HttpMessage {
 public:
     virtual ~HttpRequest();
 private:
-    uint8_t p0_[36];
-    _M m0_;
-    uint8_t p1_[28];
-    _M m1_;
-    uint8_t p2_[12];
-    _M m2_;
+    HttpMethod method_;                     // +0x24
+    Url url_;                               // +0x28
+    IOStreamFactory responseStreamFactory_; // +0x48
+    TransferProgress transferProgress_;     // +0x58
+    bool hasCheckCrc64_;                    // +0x6c
+    uint64_t crc64Result_;                  // +0x70 (align 8)
+    int64_t transferedBytes_;
+    bool chunkedEncoding_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f85b4
 // SYMBOL: _ZN12AlibabaCloud3OSS11HttpRequestD1Ev
 AlibabaCloud::OSS::HttpRequest::~HttpRequest() {}
 
-class HttpResponse : public _VBase {
+class HttpResponse : public HttpMessage {
 public:
     virtual ~HttpResponse();
 private:
-    uint8_t p0_[32];
-    _M m0_;
-    uint8_t p1_[8];
-    _M m1_;
+    std::shared_ptr<HttpRequest> request_;
+    int statusCode_;
+    std::string statusMsg_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f89e8
 // SYMBOL: _ZN12AlibabaCloud3OSS12HttpResponseD1Ev
@@ -562,10 +615,10 @@ class ServiceResult {
 public:
     virtual ~ServiceResult();
 private:
-    _M m0_;
-    _M m1_;
-    uint8_t p0_[4];
-    _M m2_;
+    std::string requestId_;
+    std::shared_ptr<std::iostream> payload_;
+    HeaderCollection headerCollection_;
+    int responseCode_;
 };
 // ADDRESS: FIRMWAREEXE 0x00315d08
 // SYMBOL: _ZN12AlibabaCloud3OSS13ServiceResultD1Ev
@@ -1128,9 +1181,9 @@ class Signer {
 public:
     virtual ~Signer();
 private:
-    uint8_t p0_[4];
-    _M m0_;
-    _M m1_;
+    int type_;
+    std::string name_;
+    std::string version_;
 };
 // ADDRESS: FIRMWAREEXE 0x00350124
 // SYMBOL: _ZN12AlibabaCloud3OSS6SignerD1Ev
@@ -1153,22 +1206,15 @@ AlibabaCloud::OSS::Client::~Client() {}
 class HttpClient {
 public:
     virtual ~HttpClient();
-private:
-    uint8_t p0_[28];
-    _M m0_;
+protected:
+    std::atomic<bool> disable_;
+    std::mutex requestLock_;
+    std::condition_variable requestSignal_;
 };
 // ADDRESS: FIRMWAREEXE 0x00351fdc
 // SYMBOL: _ZN12AlibabaCloud3OSS10HttpClientD1Ev
 AlibabaCloud::OSS::HttpClient::~HttpClient() {}
 
-class HttpMessage {
-public:
-    virtual ~HttpMessage();
-private:
-    _M m0_;
-    uint8_t p0_[20];
-    _M m1_;
-};
 // ADDRESS: FIRMWAREEXE 0x00352aa4
 // SYMBOL: _ZN12AlibabaCloud3OSS11HttpMessageD1Ev
 AlibabaCloud::OSS::HttpMessage::~HttpMessage() {}
