@@ -27,12 +27,6 @@ static void fault(int signal, siginfo_t *info, void *context) {
     _exit(signal == SIGSEGV && (uintptr_t)info->si_addr == fault_expected ? 0 : 90);
 }
 extern int stack_probe(void);
-__asm__(".text\n.arm\n.global stack_probe\nstack_probe:\n"
-        "push {r4,r5,lr}\nmov r4,sp\nbl standby_stack_switch\n"
-        "mov r5,sp\nbl standby_stack_restore\n"
-        "cmp sp,r4\nmovne r0,#1\nbne 1f\n"
-        "movw r1,#0x7ff0\nmovt r1,#2\ncmp r5,r1\n"
-        "moveq r0,#0\nmovne r0,#2\n1: pop {r4,r5,pc}\n");
 static int set_case(struct standby_pmic_device *dev, unsigned index, unsigned uv,
                     unsigned byte, unsigned expected_code, int result_expected, unsigned writes_expected) {
     const struct standby_pmic_entry *entry = &dev->entries[index];

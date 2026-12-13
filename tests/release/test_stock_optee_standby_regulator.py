@@ -66,9 +66,17 @@ class StandbyRegulatorTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(body).hexdigest(),
                              '9a19fe0779a925ffccd3b56538b604fd3dd83a3ab4790760dd81c7d16c79d4c2')
             # Keep the test executable outside the guest SRAM stack page.
+            (out / 'stack_probe.S').write_text(
+                '.text\n.arm\n.global stack_probe\nstack_probe:\n'
+                'push {r4,r5,lr}\nmov r4,sp\nbl standby_stack_switch\n'
+                'mov r5,sp\nbl standby_stack_restore\n'
+                'cmp sp,r4\nmovne r0,#1\nbne 1f\n'
+                'movw r1,#0x7ff0\nmovt r1,#2\ncmp r5,r1\n'
+                'moveq r0,#0\nmovne r0,#2\n1: pop {r4,r5,pc}\n')
             subprocess.run([CROSS + 'gcc', '-static', *FLAGS, '-Wall', '-Wextra',
                             '-Wl,-Ttext-segment=0x100000', '-I' + str(SOURCE),
                             ROOT / 'tests/release/stock_optee_standby_regulator_guest.c',
+                            out / 'stack_probe.S',
                             *[out / (name + '.o') for name in ('regulator', 'pmic', 'pmic-data', 'stack', 'runtime')],
                             '-o', out / 'guest'], check=True)
             for mode in ('', 's', 'g', 'e', 'q'):
