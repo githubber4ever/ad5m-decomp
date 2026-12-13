@@ -30,8 +30,12 @@
 // retag (no source binding change here needed for byte matching).
 // unwindCallback @0xcd2e8 is libgcc/eglibc _Unwind helper code
 // (LIBRARY upstream), likewise row kind="FUNCTION" pending retag.
-// All other rows in this TU are first-party FUNCTION. See
-// DEPENDENCIES.md section 1 for the LIBRARY/FUNCTION convention.
+// All other rows are first-party FUNCTION (see DEPENDENCIES.md s.1).
+// Verified via `rebrew match-lib --dry-run`: archives fully bound
+// (libstdc++ 5, libgcc/libsupc++ 0 new); sourceless candidates not
+// yet in toml: eglibc 5 (__libc_csu_init/fini, __stat/__fstat/stat64)
+// and paho.mqtt.c 25 (MQTTProtocol_*/MQTTPacket_send_*/MQTTPersistence_*).
+// Apply requires toml owner (`match-lib --apply`); no binding change.
 // ============================================================
 
 extern bool qRegisterResourceData(int version, const unsigned char *tree,
