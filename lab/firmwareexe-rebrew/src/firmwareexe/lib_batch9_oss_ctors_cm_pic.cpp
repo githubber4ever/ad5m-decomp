@@ -2,6 +2,12 @@
 #include <stddef.h>
 #include <utility>
 
+// PIC copy/move-ctor layout stubs for AlibabaCloud::OSS (aliyun-oss-cpp-sdk).
+// _MC<N> = N-byte copyable member, _MM<N> = N-byte movable member,
+// _VBaseC<N>/_VBaseM<N> = polymorphic base with N bytes payload after vptr,
+// _VBaseC0/_VBaseM0 = empty polymorphic base (vptr only). Field splits are
+// sized so each ctor emits the stock memcpy/move sequence; do not rename
+// or merge fields without re-verifying every ctor in this TU.
 namespace AlibabaCloud {
 namespace OSS {
 

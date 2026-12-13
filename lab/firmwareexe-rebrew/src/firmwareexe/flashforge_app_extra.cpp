@@ -24,12 +24,18 @@ public:
     void update();
 };
 
+class QDialog : public QWidget {
+};
+
 class QAbstractButton : public QWidget {
 public:
     void setChecked(bool checked);
 };
 
 class QCheckBox : public QAbstractButton {
+};
+
+class QPushButton : public QAbstractButton {
 };
 
 class QTimer : public QObject {
@@ -152,7 +158,7 @@ void ShowFileList::flashUDiskFileList(bool)
 
 struct PreBuildUi {
     uint8_t pad[0x08];
-    QWidget *btnCopy; // +0x08
+    QPushButton *btnCopy; // +0x08
 };
 
 class PreBuild : public QWidget {
@@ -200,7 +206,7 @@ void PreBuild::on_boxLevel_clicked()
 
 struct NetworkWifiUi {
     uint8_t pad[0x24];
-    QWidget *btnSwitch; // +0x24
+    QPushButton *btnSwitch; // +0x24
 };
 
 class NetworkWifi : public QWidget {
@@ -231,7 +237,7 @@ void NetworkWifi::enableSwitch()
 // SetTempDialog
 // ============================================================
 
-class SetTempDialog : public QWidget {
+class SetTempDialog : public QDialog {
 public:
     void sig_sendValue(int val);
     void on_cancel_clicked();
@@ -255,7 +261,7 @@ void SetTempDialog::on_stop_clicked()
 // SetParameter
 // ============================================================
 
-class SetParameter : public QWidget {
+class SetParameter : public QDialog {
 public:
     uint8_t pad0[0x1c];
     int m_cur; // +0x20
@@ -282,7 +288,7 @@ void SetParameter::on_cancel_clicked()
 // UpdateMainDialog
 // ============================================================
 
-class UpdateMainDialog : public QWidget {
+class UpdateMainDialog : public QDialog {
 public:
     uint8_t pad0[0x24];
     QTimer *m_timer; // +0x28

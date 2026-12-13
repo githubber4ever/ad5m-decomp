@@ -1,6 +1,10 @@
 #include <stdint.h>
 #include <pthread.h>
 
+// Minimal Qt 4.8.6 stubs (4B on ARM32, matching real QString/QMutex size).
+// Real headers cannot be used here: offsets below are absolute from object
+// base (pad0 covers QObject base 8B); batch11 TUs use staged Qt headers only
+// where QMutexLocker/atomic sequences must match byte-exactly.
 class QString {
 public:
     void *d;
