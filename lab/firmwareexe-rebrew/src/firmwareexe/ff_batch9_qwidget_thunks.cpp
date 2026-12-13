@@ -26,576 +26,720 @@ class MainWindow : public QWidget {
 public:
     virtual ~MainWindow();
 };
-// 0x00049128
-// 0x00049144
+// ADDRESS: FIRMWAREEXE 0x00049128
+// SYMBOL: _ZThn8_N10MainWindowD1Ev
+// ADDRESS: FIRMWAREEXE 0x00049144
+// SYMBOL: _ZThn8_N10MainWindowD0Ev
 MainWindow::~MainWindow() {}
 
 class Home : public QWidget {
 public:
     virtual ~Home();
 };
-// 0x00062484
-// 0x000624a0
+// ADDRESS: FIRMWAREEXE 0x00062484
+// SYMBOL: _ZThn8_N4HomeD1Ev
+// ADDRESS: FIRMWAREEXE 0x000624a0
+// SYMBOL: _ZThn8_N4HomeD0Ev
 Home::~Home() {}
 
 class ShowFileList : public QWidget {
 public:
     virtual ~ShowFileList();
 };
-// 0x00068ae4
-// 0x00068b00
+// ADDRESS: FIRMWAREEXE 0x00068ae4
+// SYMBOL: _ZThn8_N12ShowFileListD1Ev
+// ADDRESS: FIRMWAREEXE 0x00068b00
+// SYMBOL: _ZThn8_N12ShowFileListD0Ev
 ShowFileList::~ShowFileList() {}
 
 class Settings : public QWidget {
 public:
     virtual ~Settings();
 };
-// 0x0007d428
-// 0x0007d444
+// ADDRESS: FIRMWAREEXE 0x0007d428
+// SYMBOL: _ZThn8_N8SettingsD1Ev
+// ADDRESS: FIRMWAREEXE 0x0007d444
+// SYMBOL: _ZThn8_N8SettingsD0Ev
 Settings::~Settings() {}
 
 class Filament : public QWidget {
 public:
     virtual ~Filament();
 };
-// 0x0008b634
-// 0x0008b650
+// ADDRESS: FIRMWAREEXE 0x0008b634
+// SYMBOL: _ZThn8_N8FilamentD1Ev
+// ADDRESS: FIRMWAREEXE 0x0008b650
+// SYMBOL: _ZThn8_N8FilamentD0Ev
 Filament::~Filament() {}
 
 class MoreInfo : public QWidget {
 public:
     virtual ~MoreInfo();
 };
-// 0x00092530
-// 0x0009254c
+// ADDRESS: FIRMWAREEXE 0x00092530
+// SYMBOL: _ZThn8_N8MoreInfoD1Ev
+// ADDRESS: FIRMWAREEXE 0x0009254c
+// SYMBOL: _ZThn8_N8MoreInfoD0Ev
 MoreInfo::~MoreInfo() {}
 
 class PreBuild : public QWidget {
 public:
     virtual ~PreBuild();
 };
-// 0x0009ba38
-// 0x0009ba54
+// ADDRESS: FIRMWAREEXE 0x0009ba38
+// SYMBOL: _ZThn8_N8PreBuildD1Ev
+// ADDRESS: FIRMWAREEXE 0x0009ba54
+// SYMBOL: _ZThn8_N8PreBuildD0Ev
 PreBuild::~PreBuild() {}
 
 class SelectDialog : public QWidget {
 public:
     virtual ~SelectDialog();
 };
-// 0x000cf328
-// 0x000cf344
+// ADDRESS: FIRMWAREEXE 0x000cf328
+// SYMBOL: _ZThn8_N12SelectDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x000cf344
+// SYMBOL: _ZThn8_N12SelectDialogD0Ev
 SelectDialog::~SelectDialog() {}
 
 class ConfirmDialog : public QWidget {
 public:
     virtual ~ConfirmDialog();
 };
-// 0x000d0688
-// 0x000d06a4
+// ADDRESS: FIRMWAREEXE 0x000d0688
+// SYMBOL: _ZThn8_N13ConfirmDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x000d06a4
+// SYMBOL: _ZThn8_N13ConfirmDialogD0Ev
 ConfirmDialog::~ConfirmDialog() {}
 
 class PrintCompleteDialog : public QWidget {
 public:
     virtual ~PrintCompleteDialog();
 };
-// 0x000d1660
-// 0x000d167c
+// ADDRESS: FIRMWAREEXE 0x000d1660
+// SYMBOL: _ZThn8_N19PrintCompleteDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x000d167c
+// SYMBOL: _ZThn8_N19PrintCompleteDialogD0Ev
 PrintCompleteDialog::~PrintCompleteDialog() {}
 
 class WaitMovieDialog : public QWidget {
 public:
     virtual ~WaitMovieDialog();
 };
-// 0x000d22fc
-// 0x000d2318
+// ADDRESS: FIRMWAREEXE 0x000d22fc
+// SYMBOL: _ZThn8_N15WaitMovieDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x000d2318
+// SYMBOL: _ZThn8_N15WaitMovieDialogD0Ev
 WaitMovieDialog::~WaitMovieDialog() {}
 
 class ProgressDialog : public QWidget {
 public:
     virtual ~ProgressDialog();
 };
-// 0x000d2e3c
-// 0x000d2e58
+// ADDRESS: FIRMWAREEXE 0x000d2e3c
+// SYMBOL: _ZThn8_N14ProgressDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x000d2e58
+// SYMBOL: _ZThn8_N14ProgressDialogD0Ev
 ProgressDialog::~ProgressDialog() {}
 
 class NetworkWifi : public QWidget {
 public:
     virtual ~NetworkWifi();
 };
-// 0x000e1bc0
-// 0x000e1bdc
+// ADDRESS: FIRMWAREEXE 0x000e1bc0
+// SYMBOL: _ZThn8_N11NetworkWifiD1Ev
+// ADDRESS: FIRMWAREEXE 0x000e1bdc
+// SYMBOL: _ZThn8_N11NetworkWifiD0Ev
 NetworkWifi::~NetworkWifi() {}
 
 class OneLableDialog : public QWidget {
 public:
     virtual ~OneLableDialog();
 };
-// 0x000e4aa8
-// 0x000e4ac4
+// ADDRESS: FIRMWAREEXE 0x000e4aa8
+// SYMBOL: _ZThn8_N14OneLableDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x000e4ac4
+// SYMBOL: _ZThn8_N14OneLableDialogD0Ev
 OneLableDialog::~OneLableDialog() {}
 
 class Keyboard : public QWidget {
 public:
     virtual ~Keyboard();
 };
-// 0x000e5a44
-// 0x000e5a60
+// ADDRESS: FIRMWAREEXE 0x000e5a44
+// SYMBOL: _ZThn8_N8KeyboardD1Ev
+// ADDRESS: FIRMWAREEXE 0x000e5a60
+// SYMBOL: _ZThn8_N8KeyboardD0Ev
 Keyboard::~Keyboard() {}
 
 class NetworkEth : public QWidget {
 public:
     virtual ~NetworkEth();
 };
-// 0x0010bf88
-// 0x0010bfa4
+// ADDRESS: FIRMWAREEXE 0x0010bf88
+// SYMBOL: _ZThn8_N10NetworkEthD1Ev
+// ADDRESS: FIRMWAREEXE 0x0010bfa4
+// SYMBOL: _ZThn8_N10NetworkEthD0Ev
 NetworkEth::~NetworkEth() {}
 
 class NetworkHot : public QWidget {
 public:
     virtual ~NetworkHot();
 };
-// 0x0010e8b0
-// 0x0010e8cc
+// ADDRESS: FIRMWAREEXE 0x0010e8b0
+// SYMBOL: _ZThn8_N10NetworkHotD1Ev
+// ADDRESS: FIRMWAREEXE 0x0010e8cc
+// SYMBOL: _ZThn8_N10NetworkHotD0Ev
 NetworkHot::~NetworkHot() {}
 
 class NetworkStatic : public QWidget {
 public:
     virtual ~NetworkStatic();
 };
-// 0x001128f4
-// 0x00112910
+// ADDRESS: FIRMWAREEXE 0x001128f4
+// SYMBOL: _ZThn8_N13NetworkStaticD1Ev
+// ADDRESS: FIRMWAREEXE 0x00112910
+// SYMBOL: _ZThn8_N13NetworkStaticD0Ev
 NetworkStatic::~NetworkStatic() {}
 
 class SetTempDialog : public QWidget {
 public:
     virtual ~SetTempDialog();
 };
-// 0x001178d4
-// 0x001178f0
+// ADDRESS: FIRMWAREEXE 0x001178d4
+// SYMBOL: _ZThn8_N13SetTempDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x001178f0
+// SYMBOL: _ZThn8_N13SetTempDialogD0Ev
 SetTempDialog::~SetTempDialog() {}
 
 class SelectFilament : public QWidget {
 public:
     virtual ~SelectFilament();
 };
-// 0x00119888
-// 0x001198a4
+// ADDRESS: FIRMWAREEXE 0x00119888
+// SYMBOL: _ZThn8_N14SelectFilamentD1Ev
+// ADDRESS: FIRMWAREEXE 0x001198a4
+// SYMBOL: _ZThn8_N14SelectFilamentD0Ev
 SelectFilament::~SelectFilament() {}
 
 class LoadFilament : public QWidget {
 public:
     virtual ~LoadFilament();
 };
-// 0x0011bb44
-// 0x0011bb60
+// ADDRESS: FIRMWAREEXE 0x0011bb44
+// SYMBOL: _ZThn8_N12LoadFilamentD1Ev
+// ADDRESS: FIRMWAREEXE 0x0011bb60
+// SYMBOL: _ZThn8_N12LoadFilamentD0Ev
 LoadFilament::~LoadFilament() {}
 
 class UnloadFilament : public QWidget {
 public:
     virtual ~UnloadFilament();
 };
-// 0x0011fa0c
-// 0x0011fa28
+// ADDRESS: FIRMWAREEXE 0x0011fa0c
+// SYMBOL: _ZThn8_N14UnloadFilamentD1Ev
+// ADDRESS: FIRMWAREEXE 0x0011fa28
+// SYMBOL: _ZThn8_N14UnloadFilamentD0Ev
 UnloadFilament::~UnloadFilament() {}
 
 class ClearFilament : public QWidget {
 public:
     virtual ~ClearFilament();
 };
-// 0x00121abc
-// 0x00121ad8
+// ADDRESS: FIRMWAREEXE 0x00121abc
+// SYMBOL: _ZThn8_N13ClearFilamentD1Ev
+// ADDRESS: FIRMWAREEXE 0x00121ad8
+// SYMBOL: _ZThn8_N13ClearFilamentD0Ev
 ClearFilament::~ClearFilament() {}
 
 class FlashConfig : public QWidget {
 public:
     virtual ~FlashConfig();
 };
-// 0x00122574
-// 0x00122590
+// ADDRESS: FIRMWAREEXE 0x00122574
+// SYMBOL: _ZThn8_N11FlashConfigD1Ev
+// ADDRESS: FIRMWAREEXE 0x00122590
+// SYMBOL: _ZThn8_N11FlashConfigD0Ev
 FlashConfig::~FlashConfig() {}
 
 class Language : public QWidget {
 public:
     virtual ~Language();
 };
-// 0x00127130
-// 0x0012714c
+// ADDRESS: FIRMWAREEXE 0x00127130
+// SYMBOL: _ZThn8_N8LanguageD1Ev
+// ADDRESS: FIRMWAREEXE 0x0012714c
+// SYMBOL: _ZThn8_N8LanguageD0Ev
 Language::~Language() {}
 
 class SetParameter : public QWidget {
 public:
     virtual ~SetParameter();
 };
-// 0x00128578
-// 0x00128594
+// ADDRESS: FIRMWAREEXE 0x00128578
+// SYMBOL: _ZThn8_N12SetParameterD1Ev
+// ADDRESS: FIRMWAREEXE 0x00128594
+// SYMBOL: _ZThn8_N12SetParameterD0Ev
 SetParameter::~SetParameter() {}
 
 class CloudDownLoadProgress : public QWidget {
 public:
     virtual ~CloudDownLoadProgress();
 };
-// 0x0012e30c
-// 0x0012e328
+// ADDRESS: FIRMWAREEXE 0x0012e30c
+// SYMBOL: _ZThn8_N21CloudDownLoadProgressD1Ev
+// ADDRESS: FIRMWAREEXE 0x0012e328
+// SYMBOL: _ZThn8_N21CloudDownLoadProgressD0Ev
 CloudDownLoadProgress::~CloudDownLoadProgress() {}
 
 class Print : public QWidget {
 public:
     virtual ~Print();
 };
-// 0x00133598
-// 0x001335b4
+// ADDRESS: FIRMWAREEXE 0x00133598
+// SYMBOL: _ZThn8_N5PrintD1Ev
+// ADDRESS: FIRMWAREEXE 0x001335b4
+// SYMBOL: _ZThn8_N5PrintD0Ev
 Print::~Print() {}
 
 class PolarConfig : public QWidget {
 public:
     virtual ~PolarConfig();
 };
-// 0x0015cc18
-// 0x0015cc34
+// ADDRESS: FIRMWAREEXE 0x0015cc18
+// SYMBOL: _ZThn8_N11PolarConfigD1Ev
+// ADDRESS: FIRMWAREEXE 0x0015cc34
+// SYMBOL: _ZThn8_N11PolarConfigD0Ev
 PolarConfig::~PolarConfig() {}
 
 class ShowCameraPicture : public QWidget {
 public:
     virtual ~ShowCameraPicture();
 };
-// 0x0016d7bc
-// 0x0016d7d8
+// ADDRESS: FIRMWAREEXE 0x0016d7bc
+// SYMBOL: _ZThn8_N17ShowCameraPictureD1Ev
+// ADDRESS: FIRMWAREEXE 0x0016d7d8
+// SYMBOL: _ZThn8_N17ShowCameraPictureD0Ev
 ShowCameraPicture::~ShowCameraPicture() {}
 
 class ShowBigPicture : public QWidget {
 public:
     virtual ~ShowBigPicture();
 };
-// 0x00176698
-// 0x001766b4
+// ADDRESS: FIRMWAREEXE 0x00176698
+// SYMBOL: _ZThn8_N14ShowBigPictureD1Ev
+// ADDRESS: FIRMWAREEXE 0x001766b4
+// SYMBOL: _ZThn8_N14ShowBigPictureD0Ev
 ShowBigPicture::~ShowBigPicture() {}
 
 class PlayCameraVideo : public QWidget {
 public:
     virtual ~PlayCameraVideo();
 };
-// 0x00178a1c
-// 0x00178a38
+// ADDRESS: FIRMWAREEXE 0x00178a1c
+// SYMBOL: _ZThn8_N15PlayCameraVideoD1Ev
+// ADDRESS: FIRMWAREEXE 0x00178a38
+// SYMBOL: _ZThn8_N15PlayCameraVideoD0Ev
 PlayCameraVideo::~PlayCameraVideo() {}
 
 class CustomTemp : public QWidget {
 public:
     virtual ~CustomTemp();
 };
-// 0x0017db04
-// 0x0017db20
+// ADDRESS: FIRMWAREEXE 0x0017db04
+// SYMBOL: _ZThn8_N10CustomTempD1Ev
+// ADDRESS: FIRMWAREEXE 0x0017db20
+// SYMBOL: _ZThn8_N10CustomTempD0Ev
 CustomTemp::~CustomTemp() {}
 
 class WaitTempArrive : public QWidget {
 public:
     virtual ~WaitTempArrive();
 };
-// 0x0017fbc4
-// 0x0017fbe0
+// ADDRESS: FIRMWAREEXE 0x0017fbc4
+// SYMBOL: _ZThn8_N14WaitTempArriveD1Ev
+// ADDRESS: FIRMWAREEXE 0x0017fbe0
+// SYMBOL: _ZThn8_N14WaitTempArriveD0Ev
 WaitTempArrive::~WaitTempArrive() {}
 
 class UpdateFirmwareDialog : public QWidget {
 public:
     virtual ~UpdateFirmwareDialog();
 };
-// 0x00180774
-// 0x00180790
+// ADDRESS: FIRMWAREEXE 0x00180774
+// SYMBOL: _ZThn8_N20UpdateFirmwareDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x00180790
+// SYMBOL: _ZThn8_N20UpdateFirmwareDialogD0Ev
 UpdateFirmwareDialog::~UpdateFirmwareDialog() {}
 
 class UpdateMainDialog : public QWidget {
 public:
     virtual ~UpdateMainDialog();
 };
-// 0x001826bc
-// 0x001826d8
+// ADDRESS: FIRMWAREEXE 0x001826bc
+// SYMBOL: _ZThn8_N16UpdateMainDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x001826d8
+// SYMBOL: _ZThn8_N16UpdateMainDialogD0Ev
 UpdateMainDialog::~UpdateMainDialog() {}
 
 class ShowFirmwareLogs : public QWidget {
 public:
     virtual ~ShowFirmwareLogs();
 };
-// 0x00184d68
-// 0x00184d84
+// ADDRESS: FIRMWAREEXE 0x00184d68
+// SYMBOL: _ZThn8_N16ShowFirmwareLogsD1Ev
+// ADDRESS: FIRMWAREEXE 0x00184d84
+// SYMBOL: _ZThn8_N16ShowFirmwareLogsD0Ev
 ShowFirmwareLogs::~ShowFirmwareLogs() {}
 
 class Scanner : public QWidget {
 public:
     virtual ~Scanner();
 };
-// 0x001862a0
-// 0x001862bc
+// ADDRESS: FIRMWAREEXE 0x001862a0
+// SYMBOL: _ZThn8_N7ScannerD1Ev
+// ADDRESS: FIRMWAREEXE 0x001862bc
+// SYMBOL: _ZThn8_N7ScannerD0Ev
 Scanner::~Scanner() {}
 
 class WeightAdjust : public QWidget {
 public:
     virtual ~WeightAdjust();
 };
-// 0x0018a774
-// 0x0018a790
+// ADDRESS: FIRMWAREEXE 0x0018a774
+// SYMBOL: _ZThn8_N12WeightAdjustD1Ev
+// ADDRESS: FIRMWAREEXE 0x0018a790
+// SYMBOL: _ZThn8_N12WeightAdjustD0Ev
 WeightAdjust::~WeightAdjust() {}
 
 class DelayDialog : public QWidget {
 public:
     virtual ~DelayDialog();
 };
-// 0x0018bcbc
-// 0x0018bcd8
+// ADDRESS: FIRMWAREEXE 0x0018bcbc
+// SYMBOL: _ZThn8_N11DelayDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x0018bcd8
+// SYMBOL: _ZThn8_N11DelayDialogD0Ev
 DelayDialog::~DelayDialog() {}
 
 class GuiderStart : public QWidget {
 public:
     virtual ~GuiderStart();
 };
-// 0x0018c7a8
-// 0x0018c7c4
+// ADDRESS: FIRMWAREEXE 0x0018c7a8
+// SYMBOL: _ZThn8_N11GuiderStartD1Ev
+// ADDRESS: FIRMWAREEXE 0x0018c7c4
+// SYMBOL: _ZThn8_N11GuiderStartD0Ev
 GuiderStart::~GuiderStart() {}
 
 class GuiderFilament : public QWidget {
 public:
     virtual ~GuiderFilament();
 };
-// 0x0018de98
-// 0x0018deb4
+// ADDRESS: FIRMWAREEXE 0x0018de98
+// SYMBOL: _ZThn8_N14GuiderFilamentD1Ev
+// ADDRESS: FIRMWAREEXE 0x0018deb4
+// SYMBOL: _ZThn8_N14GuiderFilamentD0Ev
 GuiderFilament::~GuiderFilament() {}
 
 class GuiderLevelPrint : public QWidget {
 public:
     virtual ~GuiderLevelPrint();
 };
-// 0x00191e34
-// 0x00191e50
+// ADDRESS: FIRMWAREEXE 0x00191e34
+// SYMBOL: _ZThn8_N16GuiderLevelPrintD1Ev
+// ADDRESS: FIRMWAREEXE 0x00191e50
+// SYMBOL: _ZThn8_N16GuiderLevelPrintD0Ev
 GuiderLevelPrint::~GuiderLevelPrint() {}
 
 class GuiderPrintState : public QWidget {
 public:
     virtual ~GuiderPrintState();
 };
-// 0x0019754c
-// 0x00197568
+// ADDRESS: FIRMWAREEXE 0x0019754c
+// SYMBOL: _ZThn8_N16GuiderPrintStateD1Ev
+// ADDRESS: FIRMWAREEXE 0x00197568
+// SYMBOL: _ZThn8_N16GuiderPrintStateD0Ev
 GuiderPrintState::~GuiderPrintState() {}
 
 class GuiderComplete : public QWidget {
 public:
     virtual ~GuiderComplete();
 };
-// 0x001982a0
-// 0x001982bc
+// ADDRESS: FIRMWAREEXE 0x001982a0
+// SYMBOL: _ZThn8_N14GuiderCompleteD1Ev
+// ADDRESS: FIRMWAREEXE 0x001982bc
+// SYMBOL: _ZThn8_N14GuiderCompleteD0Ev
 GuiderComplete::~GuiderComplete() {}
 
 class AutoCloseDialog : public QWidget {
 public:
     virtual ~AutoCloseDialog();
 };
-// 0x00198c30
-// 0x00198c4c
+// ADDRESS: FIRMWAREEXE 0x00198c30
+// SYMBOL: _ZThn8_N15AutoCloseDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x00198c4c
+// SYMBOL: _ZThn8_N15AutoCloseDialogD0Ev
 AutoCloseDialog::~AutoCloseDialog() {}
 
 class License : public QWidget {
 public:
     virtual ~License();
 };
-// 0x001993f4
-// 0x00199410
+// ADDRESS: FIRMWAREEXE 0x001993f4
+// SYMBOL: _ZThn8_N7LicenseD1Ev
+// ADDRESS: FIRMWAREEXE 0x00199410
+// SYMBOL: _ZThn8_N7LicenseD0Ev
 License::~License() {}
 
 class SetFanDialog : public QWidget {
 public:
     virtual ~SetFanDialog();
 };
-// 0x0019a98c
-// 0x0019a9a8
+// ADDRESS: FIRMWAREEXE 0x0019a98c
+// SYMBOL: _ZThn8_N12SetFanDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x0019a9a8
+// SYMBOL: _ZThn8_N12SetFanDialogD0Ev
 SetFanDialog::~SetFanDialog() {}
 
 class MachineInfo : public QWidget {
 public:
     virtual ~MachineInfo();
 };
-// 0x001a1090
-// 0x001a10ac
+// ADDRESS: FIRMWAREEXE 0x001a1090
+// SYMBOL: _ZThn8_N11MachineInfoD1Ev
+// ADDRESS: FIRMWAREEXE 0x001a10ac
+// SYMBOL: _ZThn8_N11MachineInfoD0Ev
 MachineInfo::~MachineInfo() {}
 
 class ChangeFilament : public QWidget {
 public:
     virtual ~ChangeFilament();
 };
-// 0x001a6c90
-// 0x001a6cac
+// ADDRESS: FIRMWAREEXE 0x001a6c90
+// SYMBOL: _ZThn8_N14ChangeFilamentD1Ev
+// ADDRESS: FIRMWAREEXE 0x001a6cac
+// SYMBOL: _ZThn8_N14ChangeFilamentD0Ev
 ChangeFilament::~ChangeFilament() {}
 
 class MaintenanceDialog : public QWidget {
 public:
     virtual ~MaintenanceDialog();
 };
-// 0x001a8080
-// 0x001a809c
+// ADDRESS: FIRMWAREEXE 0x001a8080
+// SYMBOL: _ZThn8_N17MaintenanceDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x001a809c
+// SYMBOL: _ZThn8_N17MaintenanceDialogD0Ev
 MaintenanceDialog::~MaintenanceDialog() {}
 
 class MakeImg : public QWidget {
 public:
     virtual ~MakeImg();
 };
-// 0x001a8a9c
-// 0x001a8ab8
+// ADDRESS: FIRMWAREEXE 0x001a8a9c
+// SYMBOL: _ZThn8_N7MakeImgD1Ev
+// ADDRESS: FIRMWAREEXE 0x001a8ab8
+// SYMBOL: _ZThn8_N7MakeImgD0Ev
 MakeImg::~MakeImg() {}
 
 class LcdProtect : public QWidget {
 public:
     virtual ~LcdProtect();
 };
-// 0x001aa0b0
-// 0x001aa0cc
+// ADDRESS: FIRMWAREEXE 0x001aa0b0
+// SYMBOL: _ZThn8_N10LcdProtectD1Ev
+// ADDRESS: FIRMWAREEXE 0x001aa0cc
+// SYMBOL: _ZThn8_N10LcdProtectD0Ev
 LcdProtect::~LcdProtect() {}
 
 class QrencodeApp : public QWidget {
 public:
     virtual ~QrencodeApp();
 };
-// 0x001ab088
-// 0x001ab0a4
+// ADDRESS: FIRMWAREEXE 0x001ab088
+// SYMBOL: _ZThn8_N11QrencodeAppD1Ev
+// ADDRESS: FIRMWAREEXE 0x001ab0a4
+// SYMBOL: _ZThn8_N11QrencodeAppD0Ev
 QrencodeApp::~QrencodeApp() {}
 
 class ExtruderTypeInfo : public QWidget {
 public:
     virtual ~ExtruderTypeInfo();
 };
-// 0x001e5af8
-// 0x001e5b14
+// ADDRESS: FIRMWAREEXE 0x001e5af8
+// SYMBOL: _ZThn8_N16ExtruderTypeInfoD1Ev
+// ADDRESS: FIRMWAREEXE 0x001e5b14
+// SYMBOL: _ZThn8_N16ExtruderTypeInfoD0Ev
 ExtruderTypeInfo::~ExtruderTypeInfo() {}
 
 class NetworkMode : public QWidget {
 public:
     virtual ~NetworkMode();
 };
-// 0x001e6a50
-// 0x001e6a6c
+// ADDRESS: FIRMWAREEXE 0x001e6a50
+// SYMBOL: _ZThn8_N11NetworkModeD1Ev
+// ADDRESS: FIRMWAREEXE 0x001e6a6c
+// SYMBOL: _ZThn8_N11NetworkModeD0Ev
 NetworkMode::~NetworkMode() {}
 
 class TestQrencode : public QWidget {
 public:
     virtual ~TestQrencode();
 };
-// 0x0023489c
-// 0x002348b8
+// ADDRESS: FIRMWAREEXE 0x0023489c
+// SYMBOL: _ZThn8_N12TestQrencodeD1Ev
+// ADDRESS: FIRMWAREEXE 0x002348b8
+// SYMBOL: _ZThn8_N12TestQrencodeD0Ev
 TestQrencode::~TestQrencode() {}
 
 class CompletePrintDialog : public QWidget {
 public:
     virtual ~CompletePrintDialog();
 };
-// 0x00235680
-// 0x0023569c
+// ADDRESS: FIRMWAREEXE 0x00235680
+// SYMBOL: _ZThn8_N19CompletePrintDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x0023569c
+// SYMBOL: _ZThn8_N19CompletePrintDialogD0Ev
 CompletePrintDialog::~CompletePrintDialog() {}
 
 class ErrorDialog : public QWidget {
 public:
     virtual ~ErrorDialog();
 };
-// 0x00236888
-// 0x002368a4
+// ADDRESS: FIRMWAREEXE 0x00236888
+// SYMBOL: _ZThn8_N11ErrorDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x002368a4
+// SYMBOL: _ZThn8_N11ErrorDialogD0Ev
 ErrorDialog::~ErrorDialog() {}
 
 class GuiderWifi : public QWidget {
 public:
     virtual ~GuiderWifi();
 };
-// 0x00238fe4
-// 0x00239000
+// ADDRESS: FIRMWAREEXE 0x00238fe4
+// SYMBOL: _ZThn8_N10GuiderWifiD1Ev
+// ADDRESS: FIRMWAREEXE 0x00239000
+// SYMBOL: _ZThn8_N10GuiderWifiD0Ev
 GuiderWifi::~GuiderWifi() {}
 
 class GuiderQrencode : public QWidget {
 public:
     virtual ~GuiderQrencode();
 };
-// 0x0023f6a8
-// 0x0023f6c4
+// ADDRESS: FIRMWAREEXE 0x0023f6a8
+// SYMBOL: _ZThn8_N14GuiderQrencodeD1Ev
+// ADDRESS: FIRMWAREEXE 0x0023f6c4
+// SYMBOL: _ZThn8_N14GuiderQrencodeD0Ev
 GuiderQrencode::~GuiderQrencode() {}
 
 class DrawWidget : public QWidget {
 public:
     virtual ~DrawWidget();
 };
-// 0x002449d0
-// 0x002449ec
+// ADDRESS: FIRMWAREEXE 0x002449d0
+// SYMBOL: _ZThn8_N10DrawWidgetD1Ev
+// ADDRESS: FIRMWAREEXE 0x002449ec
+// SYMBOL: _ZThn8_N10DrawWidgetD0Ev
 DrawWidget::~DrawWidget() {}
 
 class ResumeDialog : public QWidget {
 public:
     virtual ~ResumeDialog();
 };
-// 0x00247b20
-// 0x00247b3c
+// ADDRESS: FIRMWAREEXE 0x00247b20
+// SYMBOL: _ZThn8_N12ResumeDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x00247b3c
+// SYMBOL: _ZThn8_N12ResumeDialogD0Ev
 ResumeDialog::~ResumeDialog() {}
 
 class UncompressDialog : public QWidget {
 public:
     virtual ~UncompressDialog();
 };
-// 0x00251fc4
-// 0x00251fe0
+// ADDRESS: FIRMWAREEXE 0x00251fc4
+// SYMBOL: _ZThn8_N16UncompressDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x00251fe0
+// SYMBOL: _ZThn8_N16UncompressDialogD0Ev
 UncompressDialog::~UncompressDialog() {}
 
 class UncompressPrint : public QWidget {
 public:
     virtual ~UncompressPrint();
 };
-// 0x002528e8
-// 0x00252904
+// ADDRESS: FIRMWAREEXE 0x002528e8
+// SYMBOL: _ZThn8_N15UncompressPrintD1Ev
+// ADDRESS: FIRMWAREEXE 0x00252904
+// SYMBOL: _ZThn8_N15UncompressPrintD0Ev
 UncompressPrint::~UncompressPrint() {}
 
 class RecoveryProgressDialog : public QWidget {
 public:
     virtual ~RecoveryProgressDialog();
 };
-// 0x0025341c
-// 0x00253438
+// ADDRESS: FIRMWAREEXE 0x0025341c
+// SYMBOL: _ZThn8_N22RecoveryProgressDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x00253438
+// SYMBOL: _ZThn8_N22RecoveryProgressDialogD0Ev
 RecoveryProgressDialog::~RecoveryProgressDialog() {}
 
 class CancelDialog : public QWidget {
 public:
     virtual ~CancelDialog();
 };
-// 0x00253f98
-// 0x00253fb4
+// ADDRESS: FIRMWAREEXE 0x00253f98
+// SYMBOL: _ZThn8_N12CancelDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x00253fb4
+// SYMBOL: _ZThn8_N12CancelDialogD0Ev
 CancelDialog::~CancelDialog() {}
 
 class WaitMovieBtn : public QWidget {
 public:
     virtual ~WaitMovieBtn();
 };
-// 0x0025c970
-// 0x0025c98c
+// ADDRESS: FIRMWAREEXE 0x0025c970
+// SYMBOL: _ZThn8_N12WaitMovieBtnD1Ev
+// ADDRESS: FIRMWAREEXE 0x0025c98c
+// SYMBOL: _ZThn8_N12WaitMovieBtnD0Ev
 WaitMovieBtn::~WaitMovieBtn() {}
 
 class CloudSliceQueueDialog : public QWidget {
 public:
     virtual ~CloudSliceQueueDialog();
 };
-// 0x00263e90
-// 0x00263eac
+// ADDRESS: FIRMWAREEXE 0x00263e90
+// SYMBOL: _ZThn8_N21CloudSliceQueueDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x00263eac
+// SYMBOL: _ZThn8_N21CloudSliceQueueDialogD0Ev
 CloudSliceQueueDialog::~CloudSliceQueueDialog() {}
 
 class CloudSliceProgressDialog : public QWidget {
 public:
     virtual ~CloudSliceProgressDialog();
 };
-// 0x00264c04
-// 0x00264c20
+// ADDRESS: FIRMWAREEXE 0x00264c04
+// SYMBOL: _ZThn8_N24CloudSliceProgressDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x00264c20
+// SYMBOL: _ZThn8_N24CloudSliceProgressDialogD0Ev
 CloudSliceProgressDialog::~CloudSliceProgressDialog() {}
 
 class CloudTaskLoadingDialog : public QWidget {
 public:
     virtual ~CloudTaskLoadingDialog();
 };
-// 0x0026561c
-// 0x00265638
+// ADDRESS: FIRMWAREEXE 0x0026561c
+// SYMBOL: _ZThn8_N22CloudTaskLoadingDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x00265638
+// SYMBOL: _ZThn8_N22CloudTaskLoadingDialogD0Ev
 CloudTaskLoadingDialog::~CloudTaskLoadingDialog() {}
 
 class CloudDecompressingDialog : public QWidget {
 public:
     virtual ~CloudDecompressingDialog();
 };
-// 0x00265f04
-// 0x00265f20
+// ADDRESS: FIRMWAREEXE 0x00265f04
+// SYMBOL: _ZThn8_N24CloudDecompressingDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x00265f20
+// SYMBOL: _ZThn8_N24CloudDecompressingDialogD0Ev
 CloudDecompressingDialog::~CloudDecompressingDialog() {}
 
 class CommListenerBase {
@@ -612,7 +756,9 @@ public:
     virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
 };
 
-// 0x000fff28
+// ADDRESS: FIRMWAREEXE 0x000fff28
+// SYMBOL: _ZThn8_N14ServerListener12dataReceivedEPKciRb
 void ServerListener::dataReceived(const char *data, int len, bool &ok) { (void)data; (void)len; (void)ok; }
-// 0x001020a0
+// ADDRESS: FIRMWAREEXE 0x001020a0
+// SYMBOL: _ZThn8_N14ServerListener11cmdReceivedERKSsiS1_RSsRb
 void ServerListener::cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok) { (void)cmd; (void)id; (void)arg; (void)resp; (void)ok; }

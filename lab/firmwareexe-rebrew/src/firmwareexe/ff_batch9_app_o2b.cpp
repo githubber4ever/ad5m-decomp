@@ -14,7 +14,8 @@ struct FlashDownloadCtx {
     pthread_mutex_t m_mtx;  // +0xfc
 };
 
-// 0x001020f0
+// ADDRESS: FIRMWAREEXE 0x001020f0
+// SYMBOL: _Z16downloadProgressPvdddd
 int downloadProgress(void *ptr, double totalToDownload, double nowDownloaded,
                      double totalToUpload, double nowUploaded)
 {
@@ -66,7 +67,8 @@ public:
     void on_zAutoStop_clicked();
 };
 
-// 0x00079300
+// ADDRESS: FIRMWAREEXE 0x00079300
+// SYMBOL: _ZN8Settings25setCalibratonButtonEnableEbb
 void Settings::setCalibratonButtonEnable(bool enable, bool flag)
 {
     if (enable) {
@@ -82,7 +84,8 @@ void Settings::setCalibratonButtonEnable(bool enable, bool flag)
     }
 }
 
-// 0x0007b234
+// ADDRESS: FIRMWAREEXE 0x0007b234
+// SYMBOL: _ZN8Settings20on_zAutoStop_clickedEv
 void Settings::on_zAutoStop_clicked()
 {
     setCalibratonButtonEnable(true, false);
@@ -105,7 +108,8 @@ public:
     void appFastUpdateStatus();
 };
 
-// 0x001b11a0
+// ADDRESS: FIRMWAREEXE 0x001b11a0
+// SYMBOL: _ZN9AppClient19appFastUpdateStatusEv
 void AppClient::appFastUpdateStatus()
 {
     if (!m_connected)
