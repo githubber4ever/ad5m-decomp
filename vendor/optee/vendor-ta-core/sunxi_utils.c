@@ -153,7 +153,9 @@ static TEE_Result efuse_burn(TEE_Param params[TEE_NUM_PARAMS])
 	}
 
 	info = params[0].memref.buffer;
-	if (params[0].memref.size < info->len + sizeof(sunxi_efuse_key_info_t)) {
+	/* Overflow-safe: reject len that wraps or exceeds buf.raw/copy src. */
+	if (info->len > sizeof(buf.raw) - 96 ||
+	    params[0].memref.size < info->len + 96) {
 		EMSG_RAW("buffer too small for efuse data\n");
 		return TEE_ERROR_BAD_PARAMETERS;
 	}
