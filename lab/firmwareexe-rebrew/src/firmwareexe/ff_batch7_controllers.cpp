@@ -129,10 +129,17 @@ struct OutputHttp {
 
 class FanRunInfo {
 public:
-    // ff_batch7_extra.cpp/ff_flashforge_ui.cpp: 12 flag bytes b0..b11
-    // before m_mutex; ff_batch7_extra.cpp ctor clears b0,b1,b2,b3,b5,b6,
-    // b7,b8,b9,b11. This TU only locks m_mutex and returns this.
-    uint8_t flags[12];
+    // Canonical 12 flag bytes per ff_batch7_extra.cpp (ctor clears
+    // all but +0x04/+0x0a; chamberFan @+0x02 and light @+0x04 are
+    // the cross-TU-evidenced names there). This TU only locks
+    // m_mutex and returns this; offsets unchanged.
+    bool b0, b1;
+    bool chamberFan; // +0x02
+    bool b3;
+    bool light;      // +0x04
+    bool b5, b6, b7, b8, b9;
+    bool b10;        // +0x0a
+    bool b11;
     ffsdk::Mutex m_mutex; // +12
     FanRunInfo *getFanInfo();
 };
@@ -311,6 +318,7 @@ void *WIFINAMESPACE::pthreadWifiNoNetMonitor(void *arg)
 {
     if (arg)
         static_cast<Wifi *>(arg)->doWifiNoNetMonitor();
+    return 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000db7bc
@@ -375,6 +383,7 @@ void *startApThread(void *arg)
 void *pthreadBuildMeshCalibration(void *arg)
 {
     static_cast<Print *>(arg)->doAutoCalibration();
+    return 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013eb6c

@@ -983,6 +983,25 @@ int PolarClient::sendCancelStatus()
     return 0;
 }
 
+// Canonical AppPrintingInfo/AppPostStatus per ff_batch10_net_cloud.cpp
+// (AppClient +0x90, size 0x108). The former pad_40/pad_88/pad_ac/pad_c0
+// and s_25..s_30 tail hid printingInfo's typed fields; the string
+// member set (hence ~AppPostStatus's string-dtor calls) is unchanged:
+// printingInfo strings land at +0xb0/+0xb4/+0xb8/+0xbc/+0xfc/+0x100.
+struct AppPrintingInfo {
+    std::string s0;              // +0x00
+    std::string s1;              // +0x04
+    std::string thumUrl;         // +0x08
+    std::string s3;              // +0x0c
+    float u0;                    // +0x10
+    int u1, u2, u3, u4, u5, u6;  // +0x14..0x28
+    float u7;                    // +0x2c
+    int u8, u9, u10, u11;        // +0x30..0x3c
+    float u12, u13, u14;         // +0x40..0x48
+    std::string s4;              // +0x4c
+    std::string s5;              // +0x50
+};
+
 struct AppPostStatus {
     std::string s_0;  // +0x00
     std::string s_1;  // +0x04
@@ -1000,10 +1019,14 @@ struct AppPostStatus {
     std::string s_13; // +0x34
     std::string s_14; // +0x38
     std::string s_15; // +0x3c
-    uint8_t pad_40[0x40];
+    int i40, i44;                 // +0x40
+    float i48;                    // +0x48
+    int i4c, i50, i54, i58, i5c;  // +0x4c..0x5c
+    int i60, i64, i68, i6c, i70, i74, i78, i7c; // +0x60..0x7c
     std::string s_16; // +0x80
     std::string s_17; // +0x84
-    uint8_t pad_88[0x08];
+    int i88;                      // +0x88
+    float i8c;                    // +0x8c
     std::string s_18; // +0x90
     std::string s_19; // +0x94
     std::string s_20; // +0x98
@@ -1011,14 +1034,10 @@ struct AppPostStatus {
     std::string s_22; // +0xa0
     std::string s_23; // +0xa4
     std::string s_24; // +0xa8
-    uint8_t pad_ac[0x04];
-    std::string s_25; // +0xb0
-    std::string s_26; // +0xb4
-    std::string s_27; // +0xb8
-    std::string s_28; // +0xbc
-    uint8_t pad_c0[0x3c];
-    std::string s_29; // +0xfc
-    std::string s_30; // +0x100
+    int iac;                      // +0xac
+    AppPrintingInfo printingInfo; // +0xb0 (size 0x54 -> 0x104)
+    bool b104;                    // +0x104
+    bool b105;                    // +0x105
     ~AppPostStatus();
 };
 // ADDRESS: FIRMWAREEXE 0x001d1bbc
