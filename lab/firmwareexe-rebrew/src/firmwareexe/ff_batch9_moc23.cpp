@@ -1,5 +1,10 @@
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    // Stock _ZN16UpdateMainDialog16staticMetaObjectE @0x3dfaf0, 16B (.rodata).
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    void *extraData;
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 class QObject {

@@ -208,7 +208,26 @@ AlibabaCloud::OSS::tinyxml2::XMLVisitor::~XMLVisitor() {}
 
 class XMLNode {
 public:
+    // Stock _ZTVN...XMLNodeE @0x69e040 (80B): slots 0-11 To* (non-const
+    // then const), 12-14 pure ShallowClone/ShallowEqual/Accept,
+    // 15-16 D1/D0, 17 ParseDeep. Destructor declared after Accept.
+    virtual XMLElement *ToElement();
+    virtual XMLText *ToText();
+    virtual XMLComment *ToComment();
+    virtual XMLDocument *ToDocument();
+    virtual XMLDeclaration *ToDeclaration();
+    virtual XMLUnknown *ToUnknown();
+    virtual const XMLElement *ToElement() const;
+    virtual const XMLText *ToText() const;
+    virtual const XMLComment *ToComment() const;
+    virtual const XMLDocument *ToDocument() const;
+    virtual const XMLDeclaration *ToDeclaration() const;
+    virtual const XMLUnknown *ToUnknown() const;
+    virtual XMLNode *ShallowClone(XMLDocument *document) const = 0;
+    virtual bool ShallowEqual(const XMLNode *compare) const = 0;
+    virtual bool Accept(XMLVisitor *visitor) const = 0;
     virtual ~XMLNode();
+    virtual char *ParseDeep(char *p, StrPair *pair, int *curLineNumPtr);
     const XMLElement *FirstChildElement(const char *name = 0) const;
     XMLElement *FirstChildElement(const char *name = 0);
     const XMLElement *NextSiblingElement(const char *name = 0) const;

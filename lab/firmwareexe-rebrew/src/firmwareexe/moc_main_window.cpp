@@ -1,5 +1,11 @@
 class QObject {};
 struct QMetaObject {
+    // Stock _ZN10MainWindow16staticMetaObjectE @0x3d2c20, 16B (.rodata):
+    // {superdata, stringdata, data, extraData}.
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    void *extraData;
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 class QString {

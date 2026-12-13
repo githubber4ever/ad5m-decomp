@@ -27,6 +27,15 @@ int curl_global_init(long flags);
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    // Stock staticMetaObject symbols are 16B (.rodata), e.g.
+    // _ZN19GlobalDomainManager16staticMetaObjectE @0x3e4da0,
+    // _ZN14HttpCmdManager16staticMetaObjectE @0x3e4cb0,
+    // _ZN11MqttManager16staticMetaObjectE @0x3d7398:
+    // {superdata, stringdata, data, extraData}.
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    void *extraData;
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 
@@ -195,25 +204,40 @@ public:
     FanRunInfo();
     ~FanRunInfo();
     FanInfo *getFanInfo();
+};
 
-    static FanRunInfo *m_instance;
-    static ffsdk::Mutex m_mutex;
+// Stock singleton is ffsdk::Singleton<FanRunInfo>, not FanRunInfo members:
+// _ZN5ffsdk9SingletonI10FanRunInfoE10m_instanceE @0x006a18b4 (4B, .bss)
+// _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE   @0x006a189c (24B, .bss)
+// _ZN5ffsdk9SingletonI10FanRunInfoE8instanceEv @0x000cc92c (94B, .text)
+// FanRunInfo::getInstance()/m_instance/m_mutex have no .symtab entry;
+// canonical def in ff_batch10_o0_sdk_o2.cpp (unique_ptr<T> m_instance).
+namespace ffsdk {
+template <typename T>
+class Singleton {
+public:
+    static Mutex m_mutex;
+    static T *m_instance;
+    static T *instance();
+};
 
-    static inline FanRunInfo *getInstance() {
+template <>
+inline FanRunInfo *Singleton<FanRunInfo>::instance()
+{
+    if (!m_instance) {
+        MutexLocker locker(&m_mutex);
         if (!m_instance) {
-            ffsdk::MutexLocker locker(&m_mutex);
-            if (!m_instance) {
-                FanRunInfo *tmp = new FanRunInfo();
-                FanRunInfo *old = m_instance;
-                m_instance = tmp;
-                if (old) {
-                    delete old;
-                }
+            FanRunInfo *p = new FanRunInfo();
+            FanRunInfo *old = m_instance;
+            m_instance = p;
+            if (old) {
+                delete old;
             }
         }
-        return m_instance;
     }
-};
+    return m_instance;
+}
+} // namespace ffsdk
 
 struct AppRegInfo {
     std::string s00, s04, s08, s0c, s10, s14, s18, s1c, s20, s24;
@@ -463,7 +487,7 @@ void AppClient::setPrintingInfo(AppPrintingInfo &info)
 std::string AppClient::getLightStatus()
 {
     std::string res;
-    if (FanRunInfo::getInstance()->getFanInfo()->light) {
+    if (ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->light) {
         res = "open";
     } else {
         res = "close";
@@ -727,10 +751,14 @@ void MqttManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
 void GlobalDomainManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
-        GlobalDomainManager *_t = static_cast<GlobalDomainManager *>(_o);
         switch (_id) {
-        case 0: _t->sigDomainChanged((*reinterpret_cast<std::string *>(_a[1]))); break;
-        case 1: _t->sigAccountCleared(); break;
+        case 0: {
+            std::string t1 = (*reinterpret_cast<std::string *>(_a[1]));
+            void *args[] = { 0, &t1 };
+            QMetaObject::activate(_o, &staticMetaObject, 0, args);
+            break;
+        }
+        case 1: QMetaObject::activate(_o, &staticMetaObject, 1, 0); break;
         default: ;
         }
     }
@@ -741,9 +769,13 @@ void GlobalDomainManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, 
 void HttpCmdManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
-        HttpCmdManager *_t = static_cast<HttpCmdManager *>(_o);
         switch (_id) {
-        case 0: _t->sigCmdMsg((*reinterpret_cast<std::string *>(_a[1]))); break;
+        case 0: {
+            std::string t1 = (*reinterpret_cast<std::string *>(_a[1]));
+            void *args[] = { 0, &t1 };
+            QMetaObject::activate(_o, &staticMetaObject, 0, args);
+            break;
+        }
         default: ;
         }
     }

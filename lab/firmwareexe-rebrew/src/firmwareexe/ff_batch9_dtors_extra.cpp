@@ -113,7 +113,7 @@ public:
     uint8_t pad18[0x78];
     char *m_buf;        // +0x90
 
-    void close();
+    int close();
     virtual ~Serial();
 };
 
