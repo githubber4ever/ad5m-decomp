@@ -28,7 +28,9 @@ namespace ffsdk {
 // ----- CommServer.cpp (0x002723f0-0x00272bc8) -----
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    // Stock ffsdk::Mutex wraps pthread_mutex_t (24B ARM32; ctor calls
+    // pthread_mutex_init, cf. ff_batch11_dialogs.cpp ffsdk::Mutex).
+    pthread_mutex_t m_mutex; // +0x00 (24B)
     Mutex();
     ~Mutex();
 };
@@ -214,6 +216,10 @@ int ffsdk::Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *ar
 // cloudClientThreadFunc has no .symtab symbol; declare the real one.
 extern void *threadStatus(void *arg);
 
+// Canonical head in ff_batch8_final_o0.cpp / ff_batch8_cloud_upserver.cpp
+// (NetworkManager* +0x00, mutexes +0x38/+0xe0/+0xfc, callbacks from +0x114,
+// m_thread +0x17c, m_attr +0x180). This TU only evidences the tail;
+// pad covers +0x00..0x17b with no intervening member access.
 class CloudClient {
 public:
     uint8_t pad[0x17c];
@@ -276,22 +282,36 @@ struct CheckParam {
     CheckParam &operator=(const CheckParam &other);
 };
 
+// Size: ff_batch8_cloud_upserver.cpp PackageUpdateInfo is 0x18;
+// ff_batch10_o0_sdk2.cpp spells 0x10. Kept 0x18 here: UpdateServerImpl
+// offsets below (checkCb +0x7c) are bound to this TU, unchanged either way.
 struct PackageUpdateInfo {
     uint8_t pad[0x18];
     PackageUpdateInfo();
     ~PackageUpdateInfo();
 };
 
+// Canonical layout in ff_batch10_o0_sdk2.cpp / ff_batch8_cloud_upserver.cpp:
+// +0x60 checkMutex, +0x78 checkThread, +0x8c downloadParam, +0xa4
+// downloadCb, +0xb4 progressCb, +0xc4 downloadMutex, +0xdc downloadThread,
+// +0xe0 stopDownload. pad2/pad3 here hid those; spelled out below with
+// identical offsets for every member this TU touches.
 class UpdateServerImpl {
 public:
     int m_timeout;                                                       // +0x00
     std::string m_serverUrl;                                             // +0x04
     std::vector<std::string> m_serverUrls;                               // +0x08
     std::function<void(int, const std::string &)> m_errorCb;             // +0x14
-    CheckParam m_checkParam;                                             // +0x24
-    uint8_t pad2[0x1c];
-    std::function<void(const PackageUpdateInfo &)> m_checkCb;          // +0x7c
-    uint8_t pad3[0x55];
+    CheckParam m_checkParam;                                             // +0x24 (0x3c -> +0x60)
+    pthread_mutex_t m_checkMutex;                                        // +0x60 (0x18 -> +0x78)
+    pthread_t m_checkThread;                                             // +0x78
+    std::function<void(const PackageUpdateInfo &)> m_checkCb;          // +0x7c (16B -> +0x8c)
+    uint8_t m_downloadParam[0x18];                                       // +0x8c (DownloadParam, ff_batch8_cloud_upserver.cpp)
+    std::function<void(int, const std::string &)> m_downloadCb;          // +0xa4
+    std::function<void(int, double, double)> m_downloadProgressCb;       // +0xb4
+    pthread_mutex_t m_downloadMutex;                                     // +0xc4 (0x18 -> +0xdc)
+    pthread_t m_downloadThread;                                          // +0xdc
+    bool m_stopDownload;                                                 // +0xe0
     bool m_checking;                                                   // +0xe1
     bool m_isTestServer;                                               // +0xe2
 

@@ -5,8 +5,35 @@
 // qt_meta_data/stringdata order documented at SetFanDialog below. Flags
 // per rebrew-functions.toml (-O2). Do not merge across -O0/-O2.
 
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as moc02 in this batch / moc_serial_object.cpp);
+// stub fallback preserves EXACT/RELOC matches under the default no-Qt
+// cflags recorded in rebrew-functions.toml. Real Q_OBJECT declares
+// virtual int qt_metacall(QMetaObject::Call, int, void **) on QObject,
+// QWidget and QDialog (qobjectdefs.h), so the stub signatures match.
+// Stub QMetaObject holds only the Call enum used here; stock
+// staticMetaObject is 16B (superdata/stringdata/data/extraData), but
+// this TU takes no QMetaObject object, so codegen is unchanged.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#else
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order.
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
 };
 
 class QObject {
@@ -23,6 +50,7 @@ class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#endif
 
 // Qt 4.8.6 meta-object evidence (firmwareExe .symtab, .rodata sec15):
 // qt_meta_stringdata_SetFanDialog @0x3e19f8, 115B; qt_meta_data_SetFanDialog

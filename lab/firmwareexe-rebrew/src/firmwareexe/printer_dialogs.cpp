@@ -14,6 +14,26 @@
 #include <stdio.h>
 #include <list>
 
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as ff_batch9_moc02.cpp/moc_serial_object.cpp);
+// stub fallback preserves EXACT/RELOC matches under the default no-Qt
+// cflags recorded in rebrew-functions.toml. Stub QWidget sizes the
+// object as vptr-only (4B) and pads below are sizeof-relative
+// (0x14 - sizeof(QDialog) etc., cf. ff_batch11_mainwindow.cpp), so
+// member offsets agree under both. Stub setVisible is slot 13
+// (vtable +0x34), matching stock QWidget::setVisible; QDialog stub
+// adds no virtuals/data, so the chain QDialog->QWidget->QObject
+// keeps that slot. Real QString is a single Data* (4B ARM32),
+// matching the stub member at GuiderWifi +0x38.
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QString>
+#include <QtCore/QObject>
+#include <QtCore/QTimer>
+#include <QtCore/QCoreApplication>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+extern void qDebug(const char *, ...);
+#else
 extern void qDebug(const char *, ...);
 
 namespace Qt {
@@ -52,6 +72,11 @@ public:
     void setEnabled(bool enable);
 };
 
+class QDialog : public QWidget {
+public:
+    QDialog(QWidget *parent = 0);
+};
+
 class QString {
 public:
     void *d;
@@ -81,6 +106,7 @@ class QTimer {
 public:
     static void singleShot(int msec, QObject *receiver, const char *member);
 };
+#endif
 
 // ============================================================
 // HotPlug
@@ -142,7 +168,9 @@ bool HotPlug::start()
 // PrintCompleteDialog & CompletePrintDialog
 // ============================================================
 
-class PrintCompleteDialog : public QWidget {
+// Stock base is QDialog (_ZTI19PrintCompleteDialog base _ZTI7QDialog,
+// ff_batch9_qwidget_thunks.cpp), not QWidget.
+class PrintCompleteDialog : public QDialog {
 public:
     void sig_confirm();
     void sig_next();
@@ -197,33 +225,49 @@ enum Filament_Type {
     Filament_Custom = 12
 };
 
-class SelectFilament : public QWidget {
+// Stock base is QDialog (_ZTI14SelectFilament base _ZTI7QDialog,
+// ff_batch9_qwidget_thunks.cpp / ff_batch8_ui_dialogs.cpp).
+class SelectFilament : public QDialog {
 public:
     // firmwareExe .symtab: _ZN14SelectFilament18instSelectFilamentE
     // @0x6a2068, OBJECT GLOBAL sec26 (.bss), size 4. No SelectFilament::instSelectFilament
     // symbol exists; UnloadFilament::on_showFilamentType_clicked loads
     // 0x6a2068 (0x11f6aa).
     static SelectFilament *instSelectFilament;
-    uint8_t pad0[0x1c];
+    // Stock sizeof 0x20 (movs r0,#0x20 before _Znwj @0x11f6c4 in
+    // UnloadFilament::on_showFilamentType_clicked); pad sized from
+    // the absolute total so stub and real-Qt totals both match.
+    uint8_t pad0[0x20 - sizeof(QDialog)];
     SelectFilament(QWidget *parent = 0);
 };
 
 // Complete declaration before UnloadFilament (definition of
 // on_cancel_clicked stays in the customTemp.cpp block below, VA order):
 // UnloadFilament's slots reference the CustomTemp singleton.
-class CustomTemp : public QWidget {
+// Stock base is QDialog (_ZTI10CustomTemp base _ZTI7QDialog;
+// ff_batch11_kb_temp.cpp CustomTemp : QDialog, ui at +0x14).
+class CustomTemp : public QDialog {
 public:
     // complete-type forward copy of the singleton declaration below;
     // instCustomTemp storage/definition unchanged.
     static CustomTemp *instCustomTemp;
-    uint8_t pad0_fwd[0x20];
+    // Stock sizeof 0x24 (movs r0,#0x24 before _Znwj in
+    // UnloadFilament::on_defineType_clicked); ui +0x14, m_maxTemp
+    // +0x18 per ff_batch11_kb_temp.cpp (inside this pad).
+    uint8_t pad0_fwd[0x24 - sizeof(QDialog)];
     CustomTemp(QWidget *parent = 0);
     void on_cancel_clicked();
 };
 
+// Stock base is QWidget (_ZTI14UnloadFilament base _ZTI7QWidget,
+// ff_batch9_moc19.cpp). Head per ff_batch11_dialogs.cpp UnloadFilament:
+// ui +0x14, m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20.
 class UnloadFilament : public QWidget {
 public:
-    uint8_t pad0[0x1c];
+    uint8_t pad0[0x14 - sizeof(QWidget)];
+    void *ui;      // +0x14 (Ui::UnloadFilament*, incomplete here)
+    void *m_timer; // +0x18
+    void *m_serial; // +0x1c
     int m_targetTemp; // +0x20
 
     void closeWidget();
@@ -396,33 +440,51 @@ struct Ui_GuiderLevelPrint {
     QWidget *w20; // +0x20
 };
 
-class GuiderStart : public QWidget {
+// Stock base is QDialog (_ZTI11GuiderStart base _ZTI7QDialog,
+// ff_batch7_app.cpp/ff_batch9_qwidget_thunks.cpp).
+class GuiderStart : public QDialog {
 public:
     // firmwareExe .symtab sec26 (.bss) 4B OBJECT _ZN11GuiderStart15instGuiderStartE @0x6a2214.
     // No GuiderStart::instGuiderStart symbol exists; GuiderLevelPrint::on_back_clicked loads 0x6a2214 (0x191be2).
     static GuiderStart *instGuiderStart;
-    uint8_t pad0[0x14];
+    // Stock sizeof 0x18 (movs r0,#0x18 before _Znwj in
+    // GuiderLevelPrint::on_back_clicked).
+    uint8_t pad0[0x18 - sizeof(QDialog)];
     GuiderStart(QWidget *parent = 0);
 };
 
-class GuiderFilament : public QWidget {
+// Stock base is QDialog (_ZTI14GuiderFilament base _ZTI7QDialog,
+// ff_batch11_dialogs.cpp/ff_batch8_ui_dialogs.cpp).
+class GuiderFilament : public QDialog {
 public:
     // _ZN14GuiderFilament18instGuiderFilamentE @0x6a2228, 4B .bss.
     // No GuiderFilament::instGuiderFilament symbol exists; GuiderLevelPrint::on_zAutoStop_clicked loads 0x6a2228 (0x191706).
     static GuiderFilament *instGuiderFilament;
-    uint8_t pad0[0x3c];
+    // Head per ff_batch11_dialogs.cpp GuiderFilament: ui +0x14,
+    // m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20 (pad covers
+    // +0x14..0x3f; only ui/targetTemp offsets evidenced here).
+    uint8_t pad0[0x40 - sizeof(QDialog)];
     GuiderFilament(QWidget *parent = 0);
 };
 
-class GuiderLevelPrint : public QWidget {
+// Stock base is QDialog (_ZTI16GuiderLevelPrint base _ZTI7QDialog,
+// ff_batch11_dialogs.cpp). Head: ui +0x14, m_serial +0x18, pad to
+// m_remainTime +0x154 (ff_batch11_dialogs.cpp); this TU's pad1 hides
+// it, offsets below unchanged.
+class GuiderLevelPrint : public QDialog {
 public:
     // firmwareExe .symtab: _ZN16GuiderLevelPrint20instGuiderLevelPrintE
     // @0x6a223c, OBJECT GLOBAL sec26 (.bss), size 4. No GuiderLevelPrint::instGuiderLevelPrint
     // symbol exists; GuiderWifi::on_drop_clicked loads 0x6a223c (0x237baa).
     static GuiderLevelPrint *instGuiderLevelPrint;
-    uint8_t pad0[0x10];
+    uint8_t pad0[0x14 - sizeof(QDialog)];
     Ui_GuiderLevelPrint *ui; // +0x14
-    uint8_t pad1[0x150];
+    void *m_serial;          // +0x18 (ff_batch11_dialogs.cpp)
+    uint8_t pad1[0x154 - 0x1c];
+    int m_remainTime;        // +0x154 (ff_batch11_dialogs.cpp)
+    // Trailing pad to stock sizeof 0x168 (mov.w r0,#0x168 before
+    // _Znwj in GuiderWifi::on_drop_clicked); 0x158+0x10=0x168.
+    uint8_t pad2[0x10];
 
     GuiderLevelPrint(QWidget *parent = 0);
     void on_zAutoStop_clicked();
@@ -470,7 +532,9 @@ void GuiderLevelPrint::on_drop_clicked()
     close();
 }
 
-class CompletePrintDialog : public QWidget {
+// Stock base is QDialog (_ZTI19CompletePrintDialog base _ZTI7QDialog,
+// ff_batch9_qwidget_thunks.cpp), not QWidget.
+class CompletePrintDialog : public QDialog {
 public:
     void sig_next();
     void sig_close();
@@ -506,7 +570,8 @@ void CompletePrintDialog::on_next_clicked()
 // symbol exists; GuiderWifi::closeOneLabelDialog @0x23773c loads 0x6a1dfc
 // (movw 0x1dfc / movt 0x6a). Declared via WaitMovieDialog so the
 // reference emits the same anchor as sibling TUs (ff_batch8_final_o2.cpp).
-class WaitMovieDialog : public QWidget {
+// Stock base is QDialog (_ZTI15WaitMovieDialog base _ZTI7QDialog).
+class WaitMovieDialog : public QDialog {
 public:
     static WaitMovieDialog *instWaitMovieDialog;
 };
@@ -516,9 +581,13 @@ struct Ui_GuiderWifi {
     QWidget *w34; // +0x34
 };
 
-class GuiderWifi : public QWidget {
+// Stock base is QDialog (_ZTI10GuiderWifi base _ZTI7QDialog,
+// ff_batch11_dialogs.cpp; ff_batch7_app.cpp notes m_scanning +0x68,
+// total 0x7c). Head pad0 covers ui slot +0x14 (ff_batch10_ui_core.cpp
+// GuiderWifi : QWidget ui +0x14, m_wifi +0x64).
+class GuiderWifi : public QDialog {
 public:
-    uint8_t pad0[0x10];
+    uint8_t pad0[0x14 - sizeof(QDialog)];
     Ui_GuiderWifi *ui;                          // +0x14
     uint8_t pad1[0x10];
     std::list<WIFINAMESPACE::wifi_ap_t> m_apList; // +0x28 (8B -> 0x30)
@@ -527,7 +596,7 @@ public:
     WIFINAMESPACE::WifiInfo m_wifiInfo;         // +0x3c (4B -> 0x40)
     uint8_t pad3[0x24];
     WIFINAMESPACE::Wifi *m_wifi;                // +0x64 (doInitWifi @0x237600)
-    bool m_isScanning;                          // +0x68 (endInitWiFiListAndShow @0x237820: strb [r4,#0x68]=0)
+    bool m_isScanning;                          // +0x68 (endInitWiFiListAndShow @0x237820: strb [r4,#0x68]=0; ff_batch7_app.cpp m_scanning)
     uint8_t pad4[3];
     int m_pageIndex;                            // +0x6c
     uint8_t pad5[8];

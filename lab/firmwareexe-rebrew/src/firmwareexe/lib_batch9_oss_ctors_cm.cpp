@@ -13,6 +13,14 @@
 namespace AlibabaCloud {
 namespace OSS {
 
+// _MC<N>/_MM<N> are N-byte copy-/move-only member stubs (declared
+// ctors, never defined): member copy/move calls stay RELOC
+// placeholders for the real std::string/std::map/vector ctors, as in
+// lib_batch9_oss_ctors_def.cpp _S/_M. Field splits are sized so each
+// ctor emits the stock memcpy/move sequence; do not rename or merge
+// fields without re-verifying every ctor in this TU (cf. the _pic
+// sibling header). _VBaseC/_VBaseM are polymorphic bases whose
+// payload follows the vptr; _VBaseC0/_VBaseM0 are vptr-only.
 template<size_t N> struct _MC { uint8_t d_[N]; _MC(); _MC(const _MC&); };
 template<size_t N> struct _MM { uint8_t d_[N]; _MM(); _MM(const _MM&); _MM(_MM&&); };
 template<size_t N> class _VBaseC { public: _VBaseC(); _VBaseC(const _VBaseC&); virtual ~_VBaseC(); private: uint8_t d_[N]; };
