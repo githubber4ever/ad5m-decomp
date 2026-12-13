@@ -30,15 +30,15 @@
 // @0x834c4; Settings flags per initSetting*Widget stores
 // (0x756d8/0x7586c/0x75b14).
 //
-// Real Qt 4.8.6 headers (staged under build/upstream-libs/qt-4.8.6/include,
-// -I in rebrew-functions.toml Batch-11 flags) replace the former
-// hand-rolled QString/QObject/QWidget stubs: upstream qstring.h
-// provides the exact armv6 QBasicAtomicInt ref/deref (ldrex/add.w/
-// strex/teq, no dmb) and operator+ overloads the binary uses, so
-// no inline asm is needed. Guarded by __has_include like
-// moc_serial_object.cpp/ff_batch9_free_funcs.cpp so non-Qt cflags
-// still parse; stub fallback below preserves proven offsets.
-#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtGui/QDialog>) && __has_include(<QtGui/QLabel>) && __has_include(<QtGui/QPushButton>) && __has_include(<QtGui/QToolButton>) && __has_include(<QtGui/QFrame>) && __has_include(<QtGui/QTabWidget>) && __has_include(<QtCore/QTimer>) && __has_include(<QtGui/QIcon>)
+// Stub Qt surface below is the measured match for this TU: under
+// upstream Qt 4.8.6 headers initSettingCalibrationWidget/
+// FilterWidget/CameraWidget overshoot by 20/12/2B (410-424 vs 404,
+// 692 vs 680, 988 vs 986) via duplicated EH cleanup blocks, while
+// the stub surface is exact-size RELOC for all three (404/680/986)
+// and keeps every other Settings function RELOC/EXACT at its
+// recorded size. The real-Qt include block is therefore disabled;
+// re-enable only with a header change that restores those sizes.
+#if 0
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
@@ -66,7 +66,7 @@ struct QMetaObject {
     };
 
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
-    static class QString tr(const char *s, const char *c);
+    static class QString tr(const char *s, const char *c, int n);
 };
 
 class QObjectData {
@@ -633,7 +633,7 @@ public:
     bool m_cameraOpenRequested; // +0x1f2: set @0x75ddc before openCamera
 
     static const QMetaObject staticMetaObject;
-    static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
+    static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c, 0); }
 
     void showNetworkWifi();
     void showNetworkNone();
@@ -718,15 +718,13 @@ void Settings::initSettingCalibrationWidget()
     ui->boxPid->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
     ui->boxLevel->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
     ui->boxVitration->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
-    // Named tr() result: keeps the {r4,r5,r6} / sp,#8 frame exact
-    // (direct setText(tr(...)) spills r7). Remaining delta is
-    // tail scheduling only (obj 408 vs 404: stepTip reload and
-    // movt/strb interleave @0x75814-0x7582a).
-    QString tip = tr("0.00", "");
+    // Bool stores precede the direct setText(tr(...)): orig
+    // interleaves them with the tr() argument setup, and
+    // Settings::tr forwards n=0 (mov r3,r0) as in the binary.
     m_levelChecked = true;
     m_vitrationChecked = true;
     m_pidChecked = false;
-    ui->stepTip->setText(tip);
+    ui->stepTip->setText(tr("0.00", ""));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007586c
