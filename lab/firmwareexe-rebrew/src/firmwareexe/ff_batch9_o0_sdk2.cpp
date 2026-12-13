@@ -50,6 +50,8 @@ std::string ffsdk::Utils::combine(const std::string &dir, const std::string &nam
 // _ZN5ffsdk12socketThreadEPv (GLOBAL FUNC @0x279b48, 976B; defined in
 // ff_batch11_o0_socket.cpp). NetworkServer::start loads 0x279b49
 // (MOVW/MOVT) as createThread arg. No symbol "serverThreadFunc" exists.
+// Declared inside namespace ffsdk so it mangles to that symbol; a
+// free-global declaration here would emit the phantom _Z12socketThreadPv.
 void *socketThread(void *arg);
 // _ZN5ffsdk13NetworkServer8crcTableE: GLOBAL OBJECT @0x6a2808, .bss
 // idx26, size 1024 (unsigned int[256]). Ctor loads 0x6a2808 via
@@ -62,6 +64,12 @@ void *socketThread(void *arg);
 // NetworkServer fields below keep their offsets. m_listener typed
 // void* here (no CommListener TU needed); m_mutex is Mutex* in the
 // defining TU, void* is offset-identical.
+// Vtable evidence: _ZTVN5ffsdk10CommServerE @0x60aac0 (24B .rodata)
+// = [offset0, _ZTI@0x60aaf8, D1=0, D0=0, __cxa_pure_virtual,
+// __cxa_pure_virtual] (slots 4/5 = pure start/stop); declaring only
+// ~CommServer would emit an 16B vtable (D1/D0 only) and shift every
+// derived virtual call by one slot. Same layout as
+// ff_batch8_ffsdk2.cpp/ff_batch10_o0_sdk.cpp CommServer.
 class CommServer {
 public:
     enum CommMode {
@@ -73,6 +81,8 @@ public:
     void *m_listener;  // +0x0c
     CommServer();
     virtual ~CommServer();
+    virtual int start() = 0;
+    virtual int stop() = 0;
 };
 
 class NetworkServer : public CommServer {
@@ -92,10 +102,15 @@ public:
 
     static unsigned int crcTable[256]; // @0x6a2808 .bss 1024B
     NetworkServer(const std::string &ip, unsigned int port, bool flag, int timeout);
+    // _ZTVN5ffsdk13NetworkServerE @0x60b830 (24B .rodata):
+    // [offset0, _ZTI@0x60b848, D1@0x279029, D0@0x279075,
+    //  start@0x2790c5, stop@0x27917d] -- start/stop must stay virtual
+    // (slots 4/5, matching CommServer pure slots) so derived vtable
+    // emission/codegen matches; cf. ff_batch8_ffsdk2.cpp.
     virtual ~NetworkServer();
     int startup();
-    int start();
-    int stop();
+    virtual int start();
+    virtual int stop();
 };
 
 class IOBase {
@@ -241,10 +256,15 @@ void curl_easy_cleanup(void *curl);
 void free(void *ptr);
 }
 
-// _ZL11onWriteDataPvjjPSs: LOCAL FUNC @0x25d530, 32B (defined in
-// ff_batch10_serial_free.cpp). NetworkManager::get loads 0x2caa81
-// (MOVW/MOVT) as CURLOPT_WRITEFUNCTION. No symbol "write_data_cb" exists.
-extern size_t onWriteData(void *buffer, size_t size, size_t nmemb, std::string *str);
+// NetworkManager::get (@0x2cab78) loads 0x2caa81 (MOVW/MOVT at
+// 0x2cabea) as CURLOPT_WRITEFUNCTION (20011): that is
+// _ZN14NetworkManager17write_func_commonEPvjjS0_ (GLOBAL FUNC
+// @0x2caa80, 156B; defined in ff_batch8_ffsdk2.cpp), verified in
+// .symtab and by disassembly. The former free `onWriteData` extern
+// mangled to _Z11onWriteDataPvjjPSs, a symbol absent from firmwareExe
+// (the like-named _ZL11onWriteDataPvjjPSs @0x25d530, 32B, is a
+// different LOCAL function in ff_batch10_serial_free.cpp and is not
+// loaded here). No symbol "write_data_cb" exists.
 
 // Layout-compatible view of the std::string handed to onWriteData:
 // data=_M_dataplus._M_p, size=_M_string_length, cap=_M_allocated_capacity.
@@ -259,6 +279,7 @@ struct MemoryBuf {
 class NetworkManager {
 public:
     int m_timeout;
+    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
     int get(const std::string &url, std::string &resp);
 };
 
@@ -284,7 +305,7 @@ int NetworkManager::get(const std::string &url, std::string &resp)
         curl_easy_setopt(curl, 81, 0);
         curl_easy_setopt(curl, 10002, url.c_str());
         curl_easy_setopt(curl, 80, 1);
-        curl_easy_setopt(curl, 20011, onWriteData);
+        curl_easy_setopt(curl, 20011, NetworkManager::write_func_common);
         curl_easy_setopt(curl, 10001, &buf);
         res = curl_easy_perform(curl);
         if (res == 0) {
