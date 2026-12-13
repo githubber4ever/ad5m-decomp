@@ -69,10 +69,11 @@ public:
 
 class MainWindow {
 public:
+    // _ZN10MainWindow14instMainWindowE (settings_ui.cpp, ff_batch11_*
+    // ff_batch10_ui_core.cpp): class-static singleton, not g_mainWindow.
+    static MainWindow *instMainWindow;
     void setPrinterStatus(bool busy, bool flag);
 };
-
-extern MainWindow *g_mainWindow;
 
 // Field offsets follow ff_batch11_kb_temp.cpp's Settings layout
 // (QWidget base): m_serial +0x14, ui +0x18, mesh data +0x4c,
@@ -120,12 +121,12 @@ void Settings::setCalibratonButtonEnable(bool enable, bool flag)
         setMainWindowButtonEnable(true, true, true, true, true, true);
         ui->tabWidget->setEnabled(true);
         m_serial->setCanPoweroff(true);
-        g_mainWindow->setPrinterStatus(false, flag);
+        MainWindow::instMainWindow->setPrinterStatus(false, flag);
     } else {
         setMainWindowButtonEnable(false, false, false, false, false, false);
         ui->tabWidget->setEnabled(false);
         m_serial->setCanPoweroff(false);
-        g_mainWindow->setPrinterStatus(true, flag);
+        MainWindow::instMainWindow->setPrinterStatus(true, flag);
     }
 }
 
