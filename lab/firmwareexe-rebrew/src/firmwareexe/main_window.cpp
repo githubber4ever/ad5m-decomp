@@ -392,6 +392,14 @@ void MainWindow::stopRealPthread()
     m_serial->closeRealPthread();
 }
 
+// ADDRESS: FIRMWAREEXE 0x00044cb0
+// SYMBOL: _ZN10MainWindow14initFanRunInfoEv
+void MainWindow::initFanRunInfo()
+{
+    m_fanRunInit = true;
+    ffsdk::Singleton<FanRunInfo>::instance()->initFanInfo();
+}
+
 // ADDRESS: FIRMWAREEXE 0x00044e94
 // SYMBOL: _ZN10MainWindow12resetIsErrorEv
 void MainWindow::resetIsError()
@@ -608,14 +616,6 @@ void MainWindow::mainClearAppJobId()
 // SYMBOL: _ZN10MainWindow28slot_getShotPictureFromFlashEv
 void MainWindow::slot_getShotPictureFromFlash()
 {
-}
-
-// ADDRESS: FIRMWAREEXE 0x00044cb0
-// SYMBOL: _ZN10MainWindow14initFanRunInfoEv
-void MainWindow::initFanRunInfo()
-{
-    m_fanRunInit = true;
-    ffsdk::Singleton<FanRunInfo>::instance()->initFanInfo();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00046148

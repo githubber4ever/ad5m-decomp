@@ -11,63 +11,6 @@
 #include <utility>
 
 // ============================================================
-// AliLiveUrlGenerator
-// ============================================================
-
-// Member names/offsets canonicalised from ff_batch10_serial_free2.cpp:
-// +0x00 m_pushDomain, +0x04 m_playDomain, +0x08 m_pushKey, +0x0c m_playKey
-// (all std::string, 4B on target; generateHLSPlayUrl uses m_playDomain/m_playKey).
-class AliLiveUrlGenerator {
-public:
-    std::string m_pushDomain; // +0x00
-    std::string m_playDomain; // +0x04
-    std::string m_pushKey;    // +0x08
-    std::string m_playKey;    // +0x0c
-
-    AliLiveUrlGenerator(std::string a, std::string b, std::string c, std::string d);
-};
-
-// ADDRESS: FIRMWAREEXE 0x002622e0
-// SYMBOL: _ZN19AliLiveUrlGeneratorC1ESsSsSsSs
-AliLiveUrlGenerator::AliLiveUrlGenerator(std::string a, std::string b, std::string c, std::string d)
-    : m_pushDomain(std::move(a)), m_playDomain(std::move(b)), m_pushKey(std::move(c)), m_playKey(std::move(d))
-{
-}
-
-// ============================================================
-// buzzerPlay::start
-// ============================================================
-
-extern void *PlayerThreadHandler(void *arg);
-
-// Canonical layout from ff_batch10_ui_core.cpp (ctor/play/stop):
-// +0x00..0x0f four std::string (m_str0/m_devPath/m_str2/m_str3),
-// +0x10 m_isPlaying (same bool start() tests/sets), +0x14 std::queue
-// (0x28B) -> pthread_t at +0x3c, +0x40 pthread_mutex_t. Keep pad bytes so
-// this TU's start() codegen (offsets +0x10/+0x3c) is unchanged.
-class buzzerPlay {
-public:
-    uint8_t pad0[0x10];
-    bool m_running;       // +0x10 (m_isPlaying in canonical layout)
-    uint8_t pad11[0x2b];
-    pthread_t m_thread;   // +0x3c
-
-    bool start();
-};
-
-// ADDRESS: FIRMWAREEXE 0x001a8f04
-// SYMBOL: _ZN10buzzerPlay5startEv
-bool buzzerPlay::start()
-{
-    if (m_running)
-        return true;
-    if (pthread_create(&m_thread, 0, PlayerThreadHandler, this) != 0)
-        return false;
-    m_running = true;
-    return true;
-}
-
-// ============================================================
 // restartWifiDevice
 // ============================================================
 
@@ -143,6 +86,39 @@ static __attribute__((used)) int downloadProgress(void *ptr, double totalToDownl
 }
 
 // ============================================================
+// buzzerPlay::start
+// ============================================================
+
+extern void *PlayerThreadHandler(void *arg);
+
+// Canonical layout from ff_batch10_ui_core.cpp (ctor/play/stop):
+// +0x00..0x0f four std::string (m_str0/m_devPath/m_str2/m_str3),
+// +0x10 m_isPlaying (same bool start() tests/sets), +0x14 std::queue
+// (0x28B) -> pthread_t at +0x3c, +0x40 pthread_mutex_t. Keep pad bytes so
+// this TU's start() codegen (offsets +0x10/+0x3c) is unchanged.
+class buzzerPlay {
+public:
+    uint8_t pad0[0x10];
+    bool m_running;       // +0x10 (m_isPlaying in canonical layout)
+    uint8_t pad11[0x2b];
+    pthread_t m_thread;   // +0x3c
+
+    bool start();
+};
+
+// ADDRESS: FIRMWAREEXE 0x001a8f04
+// SYMBOL: _ZN10buzzerPlay5startEv
+bool buzzerPlay::start()
+{
+    if (m_running)
+        return true;
+    if (pthread_create(&m_thread, 0, PlayerThreadHandler, this) != 0)
+        return false;
+    m_running = true;
+    return true;
+}
+
+// ============================================================
 // domainsEqual
 // ============================================================
 
@@ -159,4 +135,28 @@ struct region_domains {
 static __attribute__((used)) bool domainsEqual(const region_domains &a, const region_domains &b)
 {
     return a.s0 == b.s0 && a.s1 == b.s1 && a.s2 == b.s2 && a.s3 == b.s3 && a.s4 == b.s4;
+}
+
+// ============================================================
+// AliLiveUrlGenerator
+// ============================================================
+
+// Member names/offsets canonicalised from ff_batch10_serial_free2.cpp:
+// +0x00 m_pushDomain, +0x04 m_playDomain, +0x08 m_pushKey, +0x0c m_playKey
+// (all std::string, 4B on target; generateHLSPlayUrl uses m_playDomain/m_playKey).
+class AliLiveUrlGenerator {
+public:
+    std::string m_pushDomain; // +0x00
+    std::string m_playDomain; // +0x04
+    std::string m_pushKey;    // +0x08
+    std::string m_playKey;    // +0x0c
+
+    AliLiveUrlGenerator(std::string a, std::string b, std::string c, std::string d);
+};
+
+// ADDRESS: FIRMWAREEXE 0x002622e0
+// SYMBOL: _ZN19AliLiveUrlGeneratorC1ESsSsSsSs
+AliLiveUrlGenerator::AliLiveUrlGenerator(std::string a, std::string b, std::string c, std::string d)
+    : m_pushDomain(std::move(a)), m_playDomain(std::move(b)), m_pushKey(std::move(c)), m_playKey(std::move(d))
+{
 }

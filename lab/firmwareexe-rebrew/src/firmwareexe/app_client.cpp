@@ -149,6 +149,26 @@ public:
     std::string getExternalStatus();
 };
 
+// ADDRESS: FIRMWAREEXE 0x001b0c5c
+// SYMBOL: _ZN9AppClient10getBaseUrlEv
+std::string AppClient::getBaseUrl()
+{
+    std::string ret;
+    pthread_mutex_lock(&m_baseUrlMutex);
+    ret = m_baseUrl;
+    pthread_mutex_unlock(&m_baseUrlMutex);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b0ca8
+// SYMBOL: _ZN9AppClient10setBaseUrlERKSs
+void AppClient::setBaseUrl(const std::string &url)
+{
+    pthread_mutex_lock(&m_baseUrlMutex);
+    m_baseUrl = url;
+    pthread_mutex_unlock(&m_baseUrlMutex);
+}
+
 // ADDRESS: FIRMWAREEXE 0x001b1110
 // SYMBOL: _ZN9AppClient23resetGetUserInfoRunningEv
 void AppClient::resetGetUserInfoRunning()
@@ -177,6 +197,14 @@ void AppClient::emitDownloadUserFail()
 void AppClient::emitDownloadUserSuccess()
 {
     sig_DownloadUserSuccess();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b113c
+// SYMBOL: _ZN9AppClient7initStrEv
+void AppClient::initStr()
+{
+    m_str2cc = "";
+    m_str2c8 = "";
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1164
@@ -217,11 +245,43 @@ void AppClient::setQuickPost(bool val)
     pthread_mutex_unlock(&m_quickPostMutex);
 }
 
+// ADDRESS: FIRMWAREEXE 0x001b11e8
+// SYMBOL: _ZN9AppClient8closeNimEv
+void AppClient::closeNim()
+{
+    if (m_nimManager && m_nimManager->getNimCntStatus()) {
+        m_nimManager->stopConnectNim();
+    }
+    if (m_mqttManager && m_mqttManager->getMqttCntStatus()) {
+        m_mqttManager->stopConnectMqtt();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1220
+// SYMBOL: _ZN9AppClient16doNimLoginFailedEv
+void AppClient::doNimLoginFailed()
+{
+    m_str2cc = "";
+    m_str2c8 = "";
+    m_connected = false;
+    if (m_domainMgr) {
+        m_domainMgr->requestRefreshNow();
+    }
+    tellMainNimLoginFailed();
+}
+
 // ADDRESS: FIRMWAREEXE 0x001b12dc
 // SYMBOL: _ZN9AppClient18doExistOutFinishedEv
 void AppClient::doExistOutFinished()
 {
     tellExistOutFinished();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b196c
+// SYMBOL: _ZN9AppClient10clearJobIdEv
+void AppClient::clearJobId()
+{
+    m_jobId = "";
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1980
@@ -267,6 +327,16 @@ void AppClient::endCheckMd5()
     emitEndCheckMd5();
 }
 
+// ADDRESS: FIRMWAREEXE 0x001b1ae0
+// SYMBOL: _ZN9AppClient13doEndCheckMd5Ev
+void AppClient::doEndCheckMd5()
+{
+    if (g_md5CheckPtr) {
+        g_md5CheckPtr->close();
+        g_md5CheckPtr = 0;
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x001b1af8
 // SYMBOL: _ZN9AppClient30emitCloudDownloadProgressCloseEv
 void AppClient::emitCloudDownloadProgressClose()
@@ -279,85 +349,6 @@ void AppClient::emitCloudDownloadProgressClose()
 void AppClient::emitCloudDownloadProgressValue(int val)
 {
     sig_cloudDownloadProgressValue(val);
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b2a80
-// SYMBOL: _ZN9AppClient18testMqttConfigInfoEv
-void AppClient::testMqttConfigInfo()
-{
-    if (m_mqttManager) {
-        m_mqttManager->getMqttConnectInfo();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b0c5c
-// SYMBOL: _ZN9AppClient10getBaseUrlEv
-std::string AppClient::getBaseUrl()
-{
-    std::string ret;
-    pthread_mutex_lock(&m_baseUrlMutex);
-    ret = m_baseUrl;
-    pthread_mutex_unlock(&m_baseUrlMutex);
-    return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b0ca8
-// SYMBOL: _ZN9AppClient10setBaseUrlERKSs
-void AppClient::setBaseUrl(const std::string &url)
-{
-    pthread_mutex_lock(&m_baseUrlMutex);
-    m_baseUrl = url;
-    pthread_mutex_unlock(&m_baseUrlMutex);
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b113c
-// SYMBOL: _ZN9AppClient7initStrEv
-void AppClient::initStr()
-{
-    m_str2cc = "";
-    m_str2c8 = "";
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b11e8
-// SYMBOL: _ZN9AppClient8closeNimEv
-void AppClient::closeNim()
-{
-    if (m_nimManager && m_nimManager->getNimCntStatus()) {
-        m_nimManager->stopConnectNim();
-    }
-    if (m_mqttManager && m_mqttManager->getMqttCntStatus()) {
-        m_mqttManager->stopConnectMqtt();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b1220
-// SYMBOL: _ZN9AppClient16doNimLoginFailedEv
-void AppClient::doNimLoginFailed()
-{
-    m_str2cc = "";
-    m_str2c8 = "";
-    m_connected = false;
-    if (m_domainMgr) {
-        m_domainMgr->requestRefreshNow();
-    }
-    tellMainNimLoginFailed();
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b196c
-// SYMBOL: _ZN9AppClient10clearJobIdEv
-void AppClient::clearJobId()
-{
-    m_jobId = "";
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b1ae0
-// SYMBOL: _ZN9AppClient13doEndCheckMd5Ev
-void AppClient::doEndCheckMd5()
-{
-    if (g_md5CheckPtr) {
-        g_md5CheckPtr->close();
-        g_md5CheckPtr = 0;
-    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1fcc
@@ -412,4 +403,13 @@ std::string AppClient::getSliceTaskId()
 void AppClient::getDelayVideoInfo(AppDelayVideoInfo &info)
 {
     info = m_delayVideoInfo;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b2a80
+// SYMBOL: _ZN9AppClient18testMqttConfigInfoEv
+void AppClient::testMqttConfigInfo()
+{
+    if (m_mqttManager) {
+        m_mqttManager->getMqttConnectInfo();
+    }
 }
