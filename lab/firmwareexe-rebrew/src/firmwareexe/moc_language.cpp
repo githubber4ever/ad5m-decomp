@@ -1,3 +1,7 @@
+// moc_language.cpp: Language meta-object TU (qt_static_metacall + qt_metacall,
+// 28 slots incl. confirmLanguage signal). Renamed from ff_batch9_moc26.cpp;
+// code unchanged. Original .symtab: .part.0 @0x26b5d4 (236B, LOCAL) +
+// HIDDEN wrapper @0x26b6c0 (16B).
 enum Language_Type {
     LANG_ENGLISH = 0,
     LANG_CHINESE = 1,

@@ -104275,7 +104275,7 @@ status = "EXACT"
 measured_at = "2026-12-13T06:57:03+00:00"
 ["FIRMWAREEXE.0x0026b5d4"]
 size = 236
-file = "src/firmwareexe/ff_batch9_moc26.cpp"
+file = "src/firmwareexe/moc_language.cpp"
 name = "Language::qt_static_metacall"
 kind = "FUNCTION"
 symbol = "_ZN8Language18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0"
@@ -104307,7 +104307,7 @@ status = "RELOC"
 measured_at = "2026-12-13T06:57:03+00:00"
 ["FIRMWAREEXE.0x0026b6c0"]
 size = 16
-file = "src/firmwareexe/ff_batch9_moc26.cpp"
+file = "src/firmwareexe/moc_language.cpp"
 name = "Language::qt_static_metacall"
 kind = "FUNCTION"
 symbol = "_ZN8Language18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv"
@@ -104979,7 +104979,7 @@ status = "EXACT"
 measured_at = "2026-12-13T06:57:03+00:00"
 ["FIRMWAREEXE.0x0026d79c"]
 size = 16
-file = "src/firmwareexe/ff_batch9_moc01.cpp"
+file = "src/firmwareexe/moc_guider_print_state.cpp"
 name = "GuiderPrintState::qt_static_metacall"
 kind = "FUNCTION"
 symbol = "_ZN16GuiderPrintState18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0"
@@ -105011,7 +105011,7 @@ status = "RELOC"
 measured_at = "2026-12-13T06:57:03+00:00"
 ["FIRMWAREEXE.0x0026d7ac"]
 size = 8
-file = "src/firmwareexe/ff_batch9_moc01.cpp"
+file = "src/firmwareexe/moc_guider_print_state.cpp"
 name = "GuiderPrintState::qt_static_metacall"
 kind = "FUNCTION"
 symbol = "_ZN16GuiderPrintState18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv"

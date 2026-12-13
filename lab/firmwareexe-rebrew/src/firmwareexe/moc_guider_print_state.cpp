@@ -1,3 +1,8 @@
+// moc_guiderPrintState.cpp: GuiderPrintState meta-object TU (qt_static_metacall +
+// qt_metacall for on_home_clicked/on_again_clicked). Renamed from
+// ff_batch9_moc01.cpp; code unchanged. Original .symtab: .part.0 @0x26d79c
+// (16B, LOCAL) + HIDDEN wrapper @0x26d7ac (8B); qt_metacall @0x26d7e0 is
+// anchored in ff_batch9_moc_metacall.cpp (sibling anchor, not duplicated here).
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
