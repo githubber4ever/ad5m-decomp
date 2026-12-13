@@ -371,9 +371,13 @@ void ffsdk::MutexLocker::unlock()
 
 class NetworkSocket {
 public:
-    bool m_connected; // +0x00
-    int m_fd;         // +0x04
-    Mutex *m_mutex;   // +0x08
+    // Canonical (ffsdk.cpp/ff_batch10_o0_sdk.cpp): m_valid +0x00
+    // (isValid @0x27ab38), m_socketFd +0x04 (socketFd @0x27ab20);
+    // m_mutex +0x08 Mutex* (ctor new Mutex 0x18B @0x27aab0).
+    bool m_valid;      // +0x00
+    uint8_t pad0[0x03];
+    int m_socketFd;    // +0x04
+    Mutex *m_mutex;    // +0x08
 
     NetworkSocket(int fd);
     ~NetworkSocket();
@@ -382,7 +386,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0027aab0
 // SYMBOL: _ZN5ffsdk13NetworkSocketC1Ei
 ffsdk::NetworkSocket::NetworkSocket(int fd)
-    : m_connected(true), m_fd(fd), m_mutex(new Mutex())
+    : m_valid(true), m_socketFd(fd), m_mutex(new Mutex())
 {
 }
 
@@ -391,7 +395,7 @@ ffsdk::NetworkSocket::NetworkSocket(int fd)
 ffsdk::NetworkSocket::~NetworkSocket()
 {
     delete m_mutex;
-    IOBase::close(m_fd);
+    IOBase::close(m_socketFd);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0027b62c

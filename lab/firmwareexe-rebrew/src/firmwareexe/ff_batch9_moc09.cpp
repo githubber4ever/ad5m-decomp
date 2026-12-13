@@ -6,8 +6,20 @@ struct QMetaObject {
 
 class QObject {
 public:
+    void *d_ptr; // +4 (QObjectData*; ff_batch7_ui2.cpp QFile base)
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+
+// QFile (Qt 4.8.6 QFile : QIODevice : QObject, 8B: vptr+d_ptr only).
+// Canonical per ff_batch7_ui2.cpp License::m_file; typed member here
+// replaces opaque uint8_t[8] at identical offset/size.
+class QFile : public QObject {
+public:
+    QFile();
+    ~QFile();
+};
+
+namespace Ui { class License; }
 
 class QWidget : public QObject {
 public:
@@ -27,8 +39,12 @@ public:
     // m_canClose +0x22 from on_close_clicked @0x199234). Only the moc
     // dispatch below is defined in this TU, so the fields are spelled
     // here solely to pin the canonical offsets; no member is accessed.
-    void *ui;       // +0x14 Ui::License* (ff_batch11_dialogs.cpp/ff_batch7_ui2.cpp)
-    uint8_t m_file[0x08]; // +0x18 QFile m_file (8B on target; ff_batch11_dialogs.cpp QFile m_file, ff_batch7_ui2.cpp opaque 8B here)
+    // Stub QDialog chain here is 8B (vptr+d_ptr) vs stock 0x14;
+    // pad0 0x0c brings fields to canonical absolute offsets.
+    // No member accessed in moc dispatch below.
+    uint8_t pad0[0x0c];
+    Ui::License *ui; // +0x14 Ui::License* (ff_batch11_dialogs.cpp/ff_batch7_ui2.cpp)
+    QFile m_file;    // +0x18 QFile (8B: vptr+d_ptr; _ZN5QFileC1Ev @0x1994cc)
     bool m_flag;    // +0x20
     bool m_closed;  // +0x21
     bool m_canClose; // +0x22

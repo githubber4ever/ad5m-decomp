@@ -146,30 +146,76 @@ namespace ffupserver {
 // Types for the canonical UpdateServerImpl head (ff_batch10_o0_sdk2.cpp):
 // CheckParam 0x3c and DownloadParam 0x18 spelled with their evidenced
 // members; only the +0xe0 slot is touched by this TU, offsets unchanged.
+enum PackageType {
+    PKG_KERNEL = 0,
+    PKG_CONTROL = 1,
+    PKG_LIBRARY = 2,
+    PKG_SOFTWARE = 3
+};
+
+struct PkgVersionInfo {
+    PackageType type; // +0x00
+    int major;        // +0x04
+    int minor;        // +0x08
+    int patch;        // +0x0c
+    int appId;        // +0x10
+    int platform;     // +0x14
+    int buildTime;    // +0x18 time_t (4B ARM32)
+}; // 0x1c (ff_batch10_o0_sdk2.cpp canonical)
+
+struct PkgDownloadInfo {
+    PackageType type;   // +0x00
+    std::string ver;    // +0x04
+    std::string url;    // +0x08
+    std::string savePath; // +0x0c
+    PkgDownloadInfo(const PkgDownloadInfo &);
+    ~PkgDownloadInfo();
+    PkgDownloadInfo &operator=(const PkgDownloadInfo &);
+}; // 0x10 (ff_batch10_o0_sdk2.cpp canonical head)
+
 struct CheckParam {
     std::string sn;                       // +0x00
     std::string vid;                      // +0x04
     std::string pid;                      // +0x08
     std::string name;                     // +0x0c
     std::string oemName;                  // +0x10
-    uint8_t hardwareVersion[0x1c];        // +0x14 (PkgVersionInfo, ff_batch10_o0_sdk2.cpp)
-    uint8_t versions[0x0c];               // +0x30 (vector<PkgVersionInfo>, 12B)
+    PkgVersionInfo hardwareVersion;       // +0x14 (0x1c -> +0x30)
+    std::vector<PkgVersionInfo> versions; // +0x30 (12B -> +0x3c)
     CheckParam();
     ~CheckParam();
     CheckParam &operator=(const CheckParam &other);
 }; // 0x3c
 
+struct PackageInfo {
+    PackageType type;              // +0x00
+    int forceUpdate;               // +0x04
+    int buildTime;                 // +0x08 time_t
+    std::string ver;               // +0x0c
+    std::string md5;               // +0x10
+    std::string url;               // +0x14
+    std::string changelistZhCN;    // +0x18
+    std::string changelistEn;      // +0x1c
+    PackageInfo();
+    PackageInfo(const PackageInfo &);
+    ~PackageInfo();
+    PackageInfo &operator=(const PackageInfo &);
+}; // 0x20 (ff_batch10_o0_sdk2.cpp canonical head)
+
 struct PackageUpdateInfo {
-    uint8_t pad[0x10]; // ff_batch10_o0_sdk2.cpp: int code + msg/sessionId + pkgs vector
+    int code;                      // +0x00
+    std::string msg;               // +0x04
+    std::string sessionId;         // +0x08
+    std::vector<PackageInfo> pkgs; // +0x0c (12B -> +0x18)
     PackageUpdateInfo();
     ~PackageUpdateInfo();
+    PackageUpdateInfo &operator=(const PackageUpdateInfo &);
 };
 
 struct DownloadParam {
     std::string vid;       // +0x00
     std::string pid;       // +0x04
     std::string sessionId; // +0x08
-    uint8_t pkgs[0x0c];    // +0x0c (vector<PkgDownloadInfo>, 12B)
+    std::vector<PkgDownloadInfo> pkgs; // +0x0c (12B -> +0x18)
     DownloadParam();
     ~DownloadParam();
     DownloadParam &operator=(const DownloadParam &other);

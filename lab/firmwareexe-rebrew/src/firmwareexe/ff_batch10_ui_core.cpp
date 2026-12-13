@@ -277,9 +277,9 @@ extern GetConfigFile *getConfigFile();
 struct FanInfoData {
     bool b0;
     bool b1;
-    bool b2;
+    bool chamberFan; // +0x02 (b2; ff_batch10_o0_sdk_o2/flashforge_ui getFanInfo()->chamberFan)
     bool b3;
-    bool ledOn;     // +0x04 (canonical name light, ff_batch10_o0_sdk_o2.cpp)
+    bool light;     // +0x04 (b4; ff_batch10_net_cloud getFanInfo()->light; was ledOn)
     bool b5;
     bool b6;
     bool b7;

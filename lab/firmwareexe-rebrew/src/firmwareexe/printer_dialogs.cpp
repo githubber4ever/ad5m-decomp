@@ -82,6 +82,13 @@ public:
     void *d;
     ~QString();
     QString &operator=(const QString &other);
+    bool isEmpty() const;
+};
+
+class SerialObject {
+public:
+    void setNozzleHeat(int temp);
+    QString sendGcodeCmd(const QString &cmd, bool wait, int type, bool a, bool b);
 };
 
 class QEventLoop {
@@ -131,7 +138,7 @@ public:
     // in this TU; spelling the base as bytes keeps codegen identical.
     uint8_t pad0[8]; // QObject base (vptr+d_ptr)
     pthread_t m_thread; // +0x08
-    void *m_devName_d;  // +0x0c QString Data* (ff_batch11_print_wifi.cpp m_devName QString @+0xc)
+    QString m_devName;  // +0x0c (ff_batch11_print_wifi.cpp QString m_devName; stub/real both 4B)
 
     void cameraNotifyEvent(dev_action_t action);
     void StartSearchUdisk();
@@ -265,9 +272,14 @@ public:
     // instCustomTemp storage/definition unchanged.
     static CustomTemp *instCustomTemp;
     // Stock sizeof 0x24 (movs r0,#0x24 before _Znwj in
-    // UnloadFilament::on_defineType_clicked); ui +0x14, m_maxTemp
-    // +0x18 per ff_batch11_kb_temp.cpp (inside this pad).
-    uint8_t pad0_fwd[0x24 - sizeof(QDialog)];
+    // UnloadFilament::on_defineType_clicked). Canonical head
+    // (ff_batch11_kb_temp.cpp CustomTemp): ui +0x14, m_maxTemp +0x18,
+    // m_minTemp +0x1c, m_curTemp +0x20 -- total 0x24 matches pad.
+    uint8_t pad0_fwd[0x14 - sizeof(QDialog)];
+    void *ui;        // +0x14 Ui::CustomTemp*
+    int m_maxTemp;   // +0x18
+    int m_minTemp;   // +0x1c
+    int m_curTemp;   // +0x20
     CustomTemp(QWidget *parent = 0);
     void on_cancel_clicked();
 };
@@ -280,7 +292,7 @@ public:
     uint8_t pad0[0x14 - sizeof(QWidget)];
     void *ui;      // +0x14 (Ui::UnloadFilament*, incomplete here)
     QTimer *m_timer; // +0x18 (ff_batch11_dialogs.cpp UnloadFilament QTimer* m_timer; not called in this TU)
-    void *m_serial; // +0x1c (SerialObject* in ff_batch11_dialogs.cpp; kept void* here, no member calls in this TU)
+    SerialObject *m_serial; // +0x1c (ff_batch11_dialogs.cpp SerialObject* m_serial; pointer-only, no call here)
     int m_targetTemp; // +0x20
 
     void closeWidget();
@@ -446,11 +458,21 @@ void CustomTemp::on_cancel_clicked()
 // ============================================================
 
 namespace WIFINAMESPACE {
+// Canonical wifi_ap_t (ff_batch11_print_wifi.cpp): std::string ssid
+// +0x00, pad to s_1 +0x0c, s_2 +0x10; only ssid-sized head needed here,
+// list element size must match canonical 0x14 for scan() ABI.
 struct wifi_ap_t {
-    uint8_t data[4];
+    uint8_t data[0x14];
 };
+enum WifiLockFlag { LOCK_FLAG_0 = 0 };
+enum WifiSignalLevel { SIGNAL_LEVEL_0 = 0 };
+enum WI_FI_key_mgmt { KEY_MGMT_0 = 0 };
+// Canonical WifiInfo (ff_batch11_print_wifi.cpp/wifi_info.cpp,
+// sizeof 0x24): 9 x 4B fields. Spelled as 0x24 bytes here: this TU
+// only passes &m_wifiInfo to wifiConnect(); full QString members
+// would change GuiderWifi ctor codegen in sibling TUs, not here.
 struct WifiInfo {
-    uint8_t data[4];
+    uint8_t data[0x24];
 };
 class Wifi {
 public:
@@ -460,13 +482,21 @@ public:
 };
 } // namespace WIFINAMESPACE
 
-struct Ui_GuiderLevelPrint {
-    QWidget *w0;  // +0x00
-    uint8_t pad0[4];
-    QWidget *w8;  // +0x08
-    uint8_t pad1[0x14];
-    QWidget *w20; // +0x20
+// Ui::GuiderLevelPrint (ff_batch11_dialogs.cpp: w_08 +0x08, w_20 +0x20,
+// label_24/28 +0x24/+0x28). +0x00 is a widget in stock
+// (on_zAutoAgain @0x19176c ldr [ui,#0] setVisible) but pad in canonical
+// TU; keep w_00 here so this TU's anchored body stays exact.
+namespace Ui {
+struct GuiderLevelPrint {
+    QWidget *w_00;    // +0x00
+    uint8_t pad_04[0x04];
+    QWidget *w_08;    // +0x08
+    uint8_t pad_0c[0x20 - 0x0c];
+    QWidget *w_20;    // +0x20
+    void *label_24;   // +0x24 QLabel* in canonical TU (QLabel fwd only here)
+    void *label_28;   // +0x28
 };
+} // namespace Ui
 
 // Stock base is QDialog (_ZTI11GuiderStart base _ZTI7QDialog,
 // ff_batch7_app.cpp/ff_batch9_qwidget_thunks.cpp).
@@ -488,10 +518,22 @@ public:
     // _ZN14GuiderFilament18instGuiderFilamentE @0x6a2228, 4B .bss.
     // No GuiderFilament::instGuiderFilament symbol exists; GuiderLevelPrint::on_zAutoStop_clicked loads 0x6a2228 (0x191706).
     static GuiderFilament *instGuiderFilament;
-    // Head per ff_batch11_dialogs.cpp GuiderFilament: ui +0x14,
-    // m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20 (pad covers
-    // +0x14..0x3f; only ui/targetTemp offsets evidenced here).
-    uint8_t pad0[0x40 - sizeof(QDialog)];
+    // Canonical head (ff_batch11_dialogs.cpp GuiderFilament): ui
+    // +0x14, m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20,
+    // m_field24/28 +0x24/+0x28, m_isIdle +0x2c, pad to m_state +0x34,
+    // m_field38/3c +0x38/+0x3c -- total 0x40 matches pad.
+    uint8_t pad0[0x14 - sizeof(QDialog)];
+    void *ui;           // +0x14 Ui::GuiderFilament*
+    QTimer *m_timer;    // +0x18
+    SerialObject *m_serial; // +0x1c
+    int m_targetTemp;   // +0x20
+    int m_field24;      // +0x24 (canonical name kept; no evidenced rename)
+    int m_field28;      // +0x28
+    bool m_isIdle;      // +0x2c
+    uint8_t pad_2d[0x34 - 0x2d];
+    int m_state;        // +0x34
+    int m_field38;      // +0x38
+    int m_field3c;      // +0x3c
     GuiderFilament(QWidget *parent = 0);
 };
 
@@ -506,8 +548,8 @@ public:
     // symbol exists; GuiderWifi::on_drop_clicked loads 0x6a223c (0x237baa).
     static GuiderLevelPrint *instGuiderLevelPrint;
     uint8_t pad0[0x14 - sizeof(QDialog)];
-    Ui_GuiderLevelPrint *ui; // +0x14
-    void *m_serial;          // +0x18 (ff_batch11_dialogs.cpp)
+    Ui::GuiderLevelPrint *ui; // +0x14
+    SerialObject *m_serial;   // +0x18 (ff_batch11_dialogs.cpp)
     uint8_t pad1[0x154 - 0x1c];
     int m_remainTime;        // +0x154 (ff_batch11_dialogs.cpp)
     // Trailing pad to stock sizeof 0x168 (mov.w r0,#0x168 before
@@ -536,9 +578,9 @@ void GuiderLevelPrint::on_zAutoStop_clicked()
 // SYMBOL: _ZN16GuiderLevelPrint21on_zAutoAgain_clickedEv
 void GuiderLevelPrint::on_zAutoAgain_clicked()
 {
-    ui->w20->setVisible(true);
-    ui->w8->setVisible(false);
-    ui->w0->setVisible(false);
+    ui->w_20->setVisible(true);
+    ui->w_08->setVisible(false);
+    ui->w_00->setVisible(false);
     QTimer::singleShot(10, this, "1doAutoCalibration()");
 }
 
@@ -611,10 +653,15 @@ public:
     static WaitMovieDialog *instWaitMovieDialog;
 };
 
-struct Ui_GuiderWifi {
-    uint8_t pad0[0x34];
+namespace Ui {
+struct GuiderWifi {
+    QWidget *heatWidget;  // +0x00 "heatWidget" (Ui_GuiderWifi::setupUi @0x23e188)
+    uint8_t pad_04[0x10];
+    QWidget *widgetPage;  // +0x14 "widgetPage" (ff_batch8_final_o2.cpp Ui)
+    uint8_t pad_18[0x34 - 0x18];
     QWidget *w34; // +0x34
 };
+} // namespace Ui
 
 // Stock base is QDialog (_ZTI10GuiderWifi base _ZTI7QDialog,
 // ff_batch11_dialogs.cpp; ff_batch7_app.cpp notes m_scanning +0x68,
@@ -623,18 +670,19 @@ struct Ui_GuiderWifi {
 class GuiderWifi : public QDialog {
 public:
     uint8_t pad0[0x14 - sizeof(QDialog)];
-    Ui_GuiderWifi *ui;                          // +0x14
+    Ui::GuiderWifi *ui;                          // +0x14
     uint8_t pad1[0x10];
     std::list<WIFINAMESPACE::wifi_ap_t> m_apList; // +0x28 (8B -> 0x30)
     uint8_t pad2[0x08];
     QString m_connectedSsid;                    // +0x38 (changeUIForWIFIConnected @0x237b80: strb [r4,#0x78]=1 after assign)
-    WIFINAMESPACE::WifiInfo m_wifiInfo;         // +0x3c (4B -> 0x40)
-    uint8_t pad3[0x24];
+    WIFINAMESPACE::WifiInfo m_wifiInfo;         // +0x3c (0x24B -> +0x60); pad3 shrinks 0x24->0x04, m_wifi stays +0x64
+    uint8_t pad3[0x04];
     WIFINAMESPACE::Wifi *m_wifi;                // +0x64 (doInitWifi @0x237600)
     bool m_isScanning;                          // +0x68 (endInitWiFiListAndShow @0x237820: strb [r4,#0x68]=0; ff_batch7_app.cpp m_scanning)
     uint8_t pad4[3];
-    int m_pageIndex;                            // +0x6c
-    uint8_t pad5[8];
+    int m_pageIndex;                            // +0x6c (page index; getShowList reads +0x70 pageSize below)
+    int m_pageSize;                             // +0x70 (ctor str 7 @0x23a310; getShowList ldr [r4,#112])
+    int m_showListCount;                        // +0x74 (getShowList str [r4,#116] @0x239b0a, ff_batch8_final_o2.cpp)
     bool m_isConnecting;                        // +0x78 (ff_batch11_dialogs.cpp canonical GuiderWifi)
 
     void sig_hideOneLableDialog();
