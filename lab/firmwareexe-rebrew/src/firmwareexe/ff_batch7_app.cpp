@@ -577,6 +577,7 @@ std::string OrcaMulticast::printerName() const
 }
 
 // ADDRESS: FIRMWAREEXE 0x0020fea4
+// SYMBOL: _ZN13OrcaMulticast14setPrinterNameERKSs
 void OrcaMulticast::setPrinterName(const std::string &name)
 {
     ffsdk::MutexLocker locker(&m_mutex);

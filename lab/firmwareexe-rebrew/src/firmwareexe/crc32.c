@@ -30,6 +30,7 @@ static void gf2_matrix_square(unsigned long *square, unsigned long *mat)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a33b8
+// SYMBOL: crc32_combine_
 uLong crc32_combine_(uLong crc1, uLong crc2, z_off64_t len2)
 {
     int n;
