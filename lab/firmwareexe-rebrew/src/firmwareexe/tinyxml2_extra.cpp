@@ -11,7 +11,7 @@
 // upstream -fPIC flags (-O0 -fPIC -fno-exceptions, updated_by="match");
 // both spellings byte-match (RELOC) under this TU's non-PIC compile, so
 // the twins are proven duplicates, not missing bindings. No VA changed.
-// errorNameTable stays immediately before ErrorIDToName.
+// _errorNames stays immediately before ErrorIDToName.
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -86,7 +86,7 @@ public:
     virtual void Clear() = 0;
 };
 
-class XMLUtil {
+class __attribute__((visibility("hidden"))) XMLUtil {
 public:
     static bool StringEqual(const char *p, const char *q, int nChar = 0x7fffffff);
     static void ToStr(int v, char *buffer, int bufferSize);
@@ -104,7 +104,7 @@ public:
     static bool ToInt64(const char *str, int64_t *value);
 };
 
-class XMLVisitor {
+class __attribute__((visibility("hidden"))) XMLVisitor {
 public:
     virtual ~XMLVisitor() {}
     virtual bool VisitEnter(const XMLDocument &doc);
@@ -117,7 +117,7 @@ public:
     virtual bool Visit(const XMLUnknown &unknown);
 };
 
-class XMLNode {
+class __attribute__((visibility("hidden"))) XMLNode {
 public:
     // Stock _ZTVN12AlibabaCloud3OSS8tinyxml27XMLNodeE (0x0069e040, 80B,
     // .data.rel.ro): slots 0-11 To* (non-const then const), 12-14
@@ -178,7 +178,7 @@ protected:
     const XMLElement *ToElementWithName(const char *name) const;
 };
 
-class XMLText : public XMLNode {
+class __attribute__((visibility("hidden"))) XMLText : public XMLNode {
 public:
     bool _isCData; // +0x34
 
@@ -196,7 +196,7 @@ public:
     virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
 };
 
-class XMLComment : public XMLNode {
+class __attribute__((visibility("hidden"))) XMLComment : public XMLNode {
 public:
     // Stock _ZTV...10XMLCommentE (0x0069c1e8, 80B): ToComment/const
     // ToComment and ParseDeep are XMLComment's own entries.
@@ -208,7 +208,7 @@ public:
     virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
 };
 
-class XMLDeclaration : public XMLNode {
+class __attribute__((visibility("hidden"))) XMLDeclaration : public XMLNode {
 public:
     // Stock _ZTV...14XMLDeclarationE (0x0069c198, 80B): ToDeclaration/
     // const ToDeclaration and ParseDeep are its own entries.
@@ -220,7 +220,7 @@ public:
     virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
 };
 
-class XMLUnknown : public XMLNode {
+class __attribute__((visibility("hidden"))) XMLUnknown : public XMLNode {
 public:
     // Stock _ZTV...10XMLUnknownE (0x0069c148, 80B): ToUnknown/const
     // ToUnknown and ParseDeep are XMLUnknown's own entries.
@@ -232,7 +232,7 @@ public:
     virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
 };
 
-class XMLAttribute {
+class __attribute__((visibility("hidden"))) XMLAttribute {
 public:
     mutable StrPair _name;   // +0x04
     mutable StrPair _value;  // +0x10
@@ -262,7 +262,7 @@ public:
     void SetAttribute(float value);
 };
 
-class XMLElement : public XMLNode {
+class __attribute__((visibility("hidden"))) XMLElement : public XMLNode {
 public:
     // Stock _ZTV...10XMLElementE (0x0069c0f8, 80B): ToElement/const
     // ToElement, ShallowClone/ShallowEqual/Accept and ParseDeep are
@@ -334,7 +334,7 @@ public:
     float FloatText(float defaultValue = 0) const;
 };
 
-class XMLDocument : public XMLNode {
+class __attribute__((visibility("hidden"))) XMLDocument : public XMLNode {
 public:
     // Stock _ZTV...11XMLDocumentE (0x0069c0a8, 80B): ToDocument/const
     // ToDocument and ShallowClone/ShallowEqual/Accept are its own;
@@ -370,6 +370,11 @@ public:
     int _parseCurLineNum;  // +0x54 (ctor str [r3,#0x54])
     int _parsingDepth;     // +0x58 (ctor str [r3,#0x58]; PopDepth in lib_batch7)
     static const char *ErrorIDToName(XMLError errorID);
+    // Stock _ZN12AlibabaCloud3OSS8tinyxml211XMLDocument11_errorNamesE:
+    // GLOBAL HIDDEN OBJECT, 84B (21 entries), .data @0x006a0ee0.
+    // Non-const element type keeps the definition in .data (a const
+    // array lands in .rodata); size is the 21-entry count.
+    static const char *_errorNames[];
     const char *ErrorStr() const;
     XMLComment *NewComment(const char *str);
     XMLText *NewText(const char *str);
@@ -1101,12 +1106,10 @@ void AlibabaCloud::OSS::tinyxml2::XMLElement::DeleteAttribute(XMLAttribute *attr
 
 // --- XMLDocument methods ---
 
-// Stock table is XMLDocument::_errorNames (_ZN12AlibabaCloud3OSS8tinyxml2
-// 11XMLDocument11_errorNamesE): GLOBAL HIDDEN OBJECT, 84B (21 entries),
-// .data at 0x006a0ee0; ErrorIDToName loads it PC-relative (0x0034d368).
-// A file-local table keeps this TU's verified RELOC codegen; do not
-// reference the extern _errorNames here (rebrew SIZE_MISMATCH 9/36B).
-static const char *errorNameTable[] = {
+// Stock XMLDocument::_errorNames definition (see declaration above):
+// ErrorIDToName loads it via movw/movt + R_ARM_THM_MOVW_ABS_NC/MOVT_ABS
+// against this symbol (stock: PC-relative ldr/add at 0x0034d368).
+const char *AlibabaCloud::OSS::tinyxml2::XMLDocument::_errorNames[] = {
     "XML_SUCCESS",
     "XML_NO_ATTRIBUTE",
     "XML_WRONG_ATTRIBUTE_TYPE",
@@ -1134,7 +1137,7 @@ static const char *errorNameTable[] = {
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml211XMLDocument13ErrorIDToNameENS1_8XMLErrorE
 const char *AlibabaCloud::OSS::tinyxml2::XMLDocument::ErrorIDToName(XMLError errorID)
 {
-    const char *ret = errorNameTable[errorID];
+    const char *ret = _errorNames[errorID];
     return ret;
 }
 
