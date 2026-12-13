@@ -242,7 +242,8 @@ public:
     void connectOrcaServer(bool enable);
 };
 
-// 0x00130168
+// ADDRESS: FIRMWAREEXE 0x00130168
+// SYMBOL: _ZN5Print15getPrintSetInfoER12PrintSetInfo
 void Print::getPrintSetInfo(PrintSetInfo &info)
 {
     m_mutex.lock();
@@ -250,7 +251,8 @@ void Print::getPrintSetInfo(PrintSetInfo &info)
     m_mutex.unlock();
 }
 
-// 0x001301e8
+// ADDRESS: FIRMWAREEXE 0x001301e8
+// SYMBOL: _ZN5Print15setPrintSetInfoER12PrintSetInfo
 void Print::setPrintSetInfo(PrintSetInfo &info)
 {
     m_mutex.lock();
