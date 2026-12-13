@@ -33,11 +33,11 @@ Review and fix:
    - Record unresolved structural blockers cleanly via `rebrew blocker set <VA> "<exact Thumb-2 diff>"` rather than leaving silent regressions.
 
 Instructions:
-- Work one function at a time: inspect `rebrew diff <file-or-VA> --json`, apply clean C++11 edit (zero inline asm, format=3 comments only), and verify with `rebrew test <file>`.
+- Work one function at a time: inspect `rebrew diff <file-or-VA> --json`, apply clean C++11 edit (zero inline asm, format=3 comments only), and verify with `rebrew test <file>` **WITHOUT `--no-promote`** so `STUB`/`NEAR_MATCHING`/`SIZE_MISMATCH` promotions to `RELOC`/`EXACT` are persisted in `rebrew-functions.toml`.
 - Never regress an existing `EXACT` or `RELOC` match in the same TU.
-- Never hand-edit `rebrew-functions.toml`; let `rebrew test` promote verdicts.
+- Never hand-edit `rebrew-functions.toml`; let `rebrew test <file>` promote verdicts.
 - Never use `rebrew match flags` winners as ad-hoc per-function flag hacks when canonical `-O2`/`-O0` + Qt 4.8.6 flags suffice.
-- Run `rebrew test --all --no-promote` before finishing.
+- Run `rebrew test --all --no-promote` (or per touched file) before finishing.
 
 Output format:
 
