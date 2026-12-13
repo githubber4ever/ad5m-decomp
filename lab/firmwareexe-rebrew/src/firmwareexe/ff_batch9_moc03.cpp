@@ -17,7 +17,7 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class FlashConfig : public QDialog {
+class FlashConfig : public QWidget {
 public:
     void on_switchStatus_clicked();
     void printerNameChange();
