@@ -133,7 +133,7 @@ static int write_wav_file(const char *path, const int16_t *pcm,
 
     uint32_t data_bytes = (uint32_t)(n_samples * sizeof(int16_t));
     uint32_t riff_size = 36U + data_bytes;
-    uint8_t hdr[44];
+    uint8_t hdr[44] = {0};
     memcpy(hdr + 0, "RIFF", 4);
     put_le32(hdr + 4, riff_size);
     memcpy(hdr + 8, "WAVE", 4);
