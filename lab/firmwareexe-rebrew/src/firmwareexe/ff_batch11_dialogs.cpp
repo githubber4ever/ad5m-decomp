@@ -13,6 +13,7 @@
 #include <QtGui/QTextEdit>
 #include <QtGui/QWidget>
 #include <memory>
+#include <pthread.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string>
@@ -35,7 +36,15 @@ enum NetworkType {
 };
 
 namespace ffsdk {
-class Mutex {};
+// Stock Singleton<T>::m_mutex is 24B OBJECT GLOBAL sec 26 (.bss), e.g.
+// _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE @0x6a189c size 24 and
+// _ZN5ffsdk9SingletonI12CameraFacadeE7m_mutexE @0x6a18b8 size 24:
+// one pthread_mutex_t (24B ARM32), as in ff_batch10_camera.cpp. An
+// empty class would size this TU's static at 1B.
+class Mutex {
+public:
+    pthread_mutex_t m_pthreadMutex;
+};
 class MutexLocker {
 public:
     MutexLocker(Mutex *m);
@@ -97,7 +106,11 @@ public:
 #include <QtGui/QIcon>
 #include <QtGui/QPushButton>
 
-extern QString ICON_PATH;
+// Stock: no global _Z9ICON_PATH; each original TU owns a file-local
+// _ZL9ICON_PATH (OBJECT LOCAL, size 4, sec 26/.bss; 173 copies in
+// firmwareExe .symtab). Keep this TU's copy file-local, matching
+// ff_batch11_moreinfo.cpp/kb_temp/print_wifi/settings_ui.cpp.
+static QString ICON_PATH;
 
 class SerialObject {
 public:
@@ -807,6 +820,10 @@ public:
 
 class PolarConfig : public QDialog { // _ZTI11PolarConfig base _ZTI7QDialog
 public:
+    // _ZN11PolarConfig16staticMetaObjectE: OBJECT GLOBAL sec 15
+    // (.rodata), size 16 @0x3de068 (superdata QDialog). Present in
+    // stock moc_polarConfig, missing here unlike Scanner et al.
+    static const QMetaObject staticMetaObject;
     void polarSwitch();
     void on_save_clicked();
     void disconnectedPolarCloud();

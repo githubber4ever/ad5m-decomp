@@ -19,6 +19,14 @@ public:
 
 class GuiderQrencode : public QWidget { // _ZTI14GuiderQrencode base _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE
 public:
+    // _ZN14GuiderQrencode16staticMetaObjectE: OBJECT GLOBAL sec 15
+    // (.rodata), size 16 @0x3e6a48; superdata QWidget (0x6a1820),
+    // stringdata qt_meta_stringdata_GuiderQrencode (109B @0x3e6a58),
+    // data qt_meta_data_GuiderQrencode (160B @0x3e6ac8, 5 methods:
+    // on_back/on_out/on_Next/on_drop/on_refresh_clicked, matching
+    // qt_static_metacall cases 0-4 below). Declaration only: moc11
+    // defines qt_static_metacall/qt_metacall, not the moc table.
+    static const QMetaObject staticMetaObject;
     void on_back_clicked();
     void on_out_clicked();
     void on_Next_clicked();
