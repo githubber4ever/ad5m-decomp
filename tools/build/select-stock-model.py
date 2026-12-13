@@ -25,7 +25,7 @@ from typing import Sequence
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OVERLAY_SRC = (
-    REPO_ROOT / "br-external" / "board" / "reforge" / "stock" / "rootfs-overlay"
+    REPO_ROOT / "br-external" / "board" / "ad5m" / "stock" / "rootfs-overlay"
 )
 
 INCLUDE_SECTION_RE = re.compile(r"^\[\s*include\s+(.+?)\s*\]\s*(?:[#;].*)?$")

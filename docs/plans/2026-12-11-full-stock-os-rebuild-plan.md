@@ -6,7 +6,7 @@
 **Evidence base:**
 - Direct inspection of stock OTA archives in `ff5adm-fw-archive/blobs/stock/` (specifically `Adventurer5M-5.2.0.tgz`, `Adventurer5MPro-5.2.0.tgz`, plus historical transitions `2.3.1`, `3.1.3`, `3.2.5`).
 - Verified bring-up artifacts and gap ledger: [`docs/board-notes/byte-identical-bringup-gaps.md`](../board-notes/byte-identical-bringup-gaps.md), [`docs/board-notes/stock-boot-artifacts.json`](../board-notes/stock-boot-artifacts.json), [`docs/board-notes/partition-map.md`](../board-notes/partition-map.md).
-- Stock rootfs & upgrade provenance: [`docs/board-notes/stock-rootfs-provenance.md`](../board-notes/stock-rootfs-provenance.md), [`docs/board-notes/fw-upgrade-mechanisms.md`](../board-notes/fw-upgrade-mechanisms.md), [`docs/research/2026-06-04-klipper-v0.11-fork-deltas.md`](../research/2026-06-04-klipper-v0.11-fork-deltas.md), [`docs/reverse-engineering/stock-ui/firmwareexe-filesystem-and-system.md`](../reverse-engineering/stock-ui/firmwareexe-filesystem-and-system.md).
+- Stock rootfs & upgrade provenance: [`docs/board-notes/stock-rootfs-provenance.md`](../board-notes/stock-rootfs-provenance.md), [`docs/board-notes/fw-upgrade-mechanisms.md`](../board-notes/fw-upgrade-mechanisms.md), [`docs/research/2026-06-04-klipper-v0.11-fork-deltas.md`](https://github.com/maci0/reforge/blob/main/docs/research/2026-06-04-klipper-v0.11-fork-deltas.md), [`docs/reverse-engineering/stock-ui/firmwareexe-filesystem-and-system.md`](../reverse-engineering/stock-ui/firmwareexe-filesystem-and-system.md).
 
 ---
 
@@ -47,12 +47,12 @@ Both profiles use the exact same Phases 0, 1, 5, and 6 below; only Phases 2–4 
 | `boot0.bin` (primary & backup) | Raw LBA `16` (`0x2000`) & `256` (`0x20000`) | 49,152 B | **100% byte-identical** (`f9397c28...` with `BOOT0_COMMIT_LABEL=5224261`; default archive-only `dcc60dce...`) | `tools/build/build-stock-boot0.sh`, `tools/build/pack-stock-boot0.py` |
 | U-Boot 2023 primary | Inside primary TOC1 @ LBA `24576` | 966,656 B | **100% byte-identical** (`31aaa8a0...`) | `tools/build/build-stock-uboot.sh` |
 | U-Boot 2025 backup | Inside backup TOC1 @ LBA `32800` | 966,656 B | **100% byte-identical** (`b3194065...`) | `tools/build/build-stock-uboot.sh` |
-| All 4 DTBs (`kernel`, `toc`, `toc-backup`, `u-boot-control`) | p1 `sunxi.dtb`, TOC1s, U-Boot embedded | 55,093 / 59,392 / 17,784 B | **100% byte-identical** | `br-external/board/reforge/stock/*.dts` |
+| All 4 DTBs (`kernel`, `toc`, `toc-backup`, `u-boot-control`) | p1 `sunxi.dtb`, TOC1s, U-Boot embedded | 55,093 / 59,392 / 17,784 B | **100% byte-identical** | `br-external/board/ad5m/stock/*.dts` |
 | OP-TEE (`optee.bin`) + SRAM standby | Inside primary & backup TOC1s | 300,248 B (8,400 B standby / 16 KiB wrapper) | **Standby & 16 KiB wrapper 100% byte-identical**; main carrier **0-byte delta, 1,219/1,229 (99.2%) `.ARM.exidx` matched** (G02 in progress) | `tools/build/build-stock-optee.sh`, `tools/build/build-stock-optee-standby.sh` |
 | `sunxi-package` TOC1 packer | Raw LBA `24576` (`0xc00000`) & `32800` (`0x1004000`) | 1,343,488 B each | **100% byte-identical** (`9345c28b...`, `8f6d7336...`) once source OP-TEE plugs in | `tools/build/pack-stock-toc1.py` |
 | 36-MiB `reserved-gpt.bin` | Raw LBA `0..73727` | 37,748,736 B | **100% byte-identical** (`e5ac1cab...`) incl. MBR, GPT, `sdmmc_arg`, 20-MiB mirror | `tools/build/build-stock-reserved-gpt.py` |
 | `boot-resource.part` (FAT16) | p1 (`LBA 73728..142603`) | 35,264,512 B | **0 diffs across BPB, FAT1/2, all active dir entries & all 26 payloads** (G06) | `tools/build/build-stock-boot-resource.py` |
-| `env` & `env-redund` | p2 (`142604..144651`) & p3 (`144652..146699`) | 1,048,576 B each | **100% byte-identical** (`6c8985dc...`, CRC `0xe1e6741d`) | `tools/build/build-stock-board-data.py` + `br-external/board/reforge/stock/environment.txt` |
+| `env` & `env-redund` | p2 (`142604..144651`) & p3 (`144652..146699`) | 1,048,576 B each | **100% byte-identical** (`6c8985dc...`, CRC `0xe1e6741d`) | `tools/build/build-stock-board-data.py` + `br-external/board/ad5m/stock/environment.txt` |
 | BSP Linux 5.4.61 `uImage` / `zImage` / `Image` | p1 `/uImage` | 5,195,072 B | **100% byte-identical** (with authorized 20-B build-ID patch; G08 accepted) | `tools/build/build-bsp-kernel-stock.sh` |
 | `8821cu.ko` (Realtek RTL8821CU Wi-Fi) | p6 `/lib/modules/8821cu.ko` (and `/lib/modules/5.4.61/`) | 2,441,368 B | **100% byte-identical** (`7c0a0367...`, natural build-ID) | `tools/build/build-bsp-kernel-stock.sh` |
 | `dsp0.elf` & `dsp0.part` (HiFi4 FreeRTOS) | p5 (`LBA 217100..219147`) | 261,240 B / 1,048,576 B | **100% byte-identical** (`61ed4f19...` / `3ce7c4ff...`) | `lab/dsp-rebrew/` |

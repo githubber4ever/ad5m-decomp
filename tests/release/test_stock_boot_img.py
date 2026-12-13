@@ -260,7 +260,7 @@ class StockBootImgWholeDiskIntegrationTest(unittest.TestCase):
 
             # 1. Source-built env.part and sunxi.dtb
             env_text = (
-                ROOT / "br-external/board/reforge/stock/environment.txt"
+                ROOT / "br-external/board/ad5m/stock/environment.txt"
             ).read_text(encoding="ascii")
             env_path = td_path / "env.part"
             env_path.write_bytes(BOARD.environment(env_text))
@@ -276,7 +276,7 @@ class StockBootImgWholeDiskIntegrationTest(unittest.TestCase):
                         "dtb",
                         "-o",
                         str(dtb_path),
-                        str(ROOT / "br-external/board/reforge/stock/kernel.dts"),
+                        str(ROOT / "br-external/board/ad5m/stock/kernel.dts"),
                     ],
                     check=True,
                     capture_output=True,

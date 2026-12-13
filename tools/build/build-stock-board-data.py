@@ -10,7 +10,7 @@ import struct
 import subprocess
 import zlib
 
-SOURCE = Path(__file__).resolve().parents[2] / 'br-external/board/reforge/stock'
+SOURCE = Path(__file__).resolve().parents[2] / 'br-external/board/ad5m/stock'
 EXPECTED = {
     'sunxi.dtb': '27501dc48c5ad4c71e3a12742e3ef2a162d6a2d8285bbbac82488c7fade79e21',
     'toc.dtb': 'c6984cf79fc07fa5ad898f6828f13b4689809b9d3cdf6301444ee69a6a15103d',

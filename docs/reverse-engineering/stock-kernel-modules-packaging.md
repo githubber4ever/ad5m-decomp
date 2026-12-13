@@ -11,9 +11,9 @@
 + OTA + golden eMMC dump). Informs how ReForge ships its own modules.
 **See also:**
 [`../board-notes/README.md`](../board-notes/README.md) (hardware inventory,
-loaded module list), [`../boot.md`](../boot.md) §4 (the `auto_run.sh`
+loaded module list), [`../boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §4 (the `auto_run.sh`
 USB-update + WiFi-insmod path),
-[`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md)
+[`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md)
 (why the rebuilt kernel reproduces stock's vermagic byte-for-byte).
 
 ---
@@ -155,7 +155,7 @@ factory state.
 
 ## 4. The runtime loader — `auto_run.sh` against the flat path
 
-Per [`../boot.md`](../boot.md) §4, the stock `/opt/auto_run.sh` runs at
+Per [`../boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §4, the stock `/opt/auto_run.sh` runs at
 `rcS:50` and includes:
 
 ```sh
@@ -487,12 +487,12 @@ it no longer exists in a form that can.
 
 - **FF treats the kernel as immutable.** Our rebuilt BSP kernel hits "kernel
   parity" once (already done — see
-  [`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md))
+  [`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md))
   and never needs to track ongoing FF changes; there aren't any.
 - **The OTA infrastructure is designed for hotfixes but the firmware author
   has lost (or never had) the ability to ship them.** ReForge can credibly
   own the "actually-updateable kernel + drivers" story — with the OTA
-  pipeline already documented (see [`../ota.md`](../ota.md)), a ReForge
+  pipeline already documented (see [`../ota.md`](https://github.com/maci0/reforge/blob/main/docs/ota.md)), a ReForge
   WiFi-driver hotfix would just be another release artifact.
 - **The `wsl/wsl` provenance** suggests FF's build environment has degraded
   to "untar a long-term-stored bundle". Anything we want to verify about the

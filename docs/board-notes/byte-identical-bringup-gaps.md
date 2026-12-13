@@ -406,7 +406,7 @@ the backup TOC DTB now reproduce 100% byte-identically from source.**
   `b31940650d2072b403cd109b4def5e435abf1326f8fd1292d67c83d0898ecfe3` (0 differing
   bytes), while preserving 100% byte-identical 2023 primary U-Boot
   (`31aaa8a0...`).
-- **Backup TOC DTB:** `br-external/board/reforge/stock/toc-backup.dts` (PWM7,
+- **Backup TOC DTB:** `br-external/board/ad5m/stock/toc-backup.dts` (PWM7,
   padded to 59,392 bytes) reproduces SHA-256
   `9cc6dbe97217514628c34741d905224e75e28c0958745cc552cbe438fc7f1e04` (0
   differing bytes).

@@ -12,7 +12,7 @@ Verified against `tools/recovery/forge-x-20260531-152104.partitions.txt`
 **Boot-path correction (2026-10-25):** the partition geometry and p4 Android
 image below remain captured evidence. The validated redundant environments
 select `boot_uImage`, loading `uImage` and `sunxi.dtb` from FAT p1, not p4.
-See the [boot reference](../boot.md#1-the-boot-chain-verified),
+See the [boot reference](https://github.com/maci0/reforge/blob/main/docs/boot.md#1-the-boot-chain-verified),
 [rebuild evidence](stock-bringup-rebuild.md#reference-identity-and-configured-boot-path)
 and [artifact hashes](stock-boot-artifacts.json). Earlier interpretations of
 p4 as the active kernel source are superseded.
@@ -73,7 +73,7 @@ So in practice the *real* brick line is:
 
 ReForge in **live mode** skips installation, but creates `/reforge` on p6
 and binds eMMC `/data` into the chroot so uploaded gcode persists on p7.
-See the [write topology](../live-mode.md#write-topology).
+See the [write topology](https://github.com/maci0/reforge/blob/main/docs/live-mode.md#write-topology).
 
 ReForge in **install mode** (`.tgz` over USB, per Plan 3) writes overlays
 under `/data/.mod/.reforge/` on **p7** and adds the boot-hook symlink on p6; first boot also creates
@@ -93,12 +93,12 @@ place. The tree below includes files from the rootfs, installer and OTA:
 ```
 
 The installer uses `/etc/init.d/S01reforge`, pointing to its own boot hook;
-forge-x uses the separate S00 slot. See [boot.md](../boot.md) and
-[`packaging/flashforge_init.sh`](../../packaging/flashforge_init.sh).
+forge-x uses the separate S00 slot. See [boot.md](https://github.com/maci0/reforge/blob/main/docs/boot.md) and
+[`packaging/flashforge_init.sh`](https://github.com/maci0/reforge/blob/main/packaging/flashforge_init.sh).
 
 The rootfs ships the initial `lkg/` copy. The installer creates it if absent.
 At the end of the installed init loop, `S99ok` calls the helper that refreshes
-the copy and resets the counter. See [OTA rollback](../ota.md#safety--boot-trial--last-known-good-lkg).
+the copy and resets the counter. See [OTA rollback](https://github.com/maci0/reforge/blob/main/docs/ota.md#safety--boot-trial--last-known-good-lkg).
 
 ## Capturing / verifying the layout yourself
 
@@ -125,15 +125,15 @@ table on this device fits in the first ~50 KB after the protective MBR.)
 
 ## See also
 
-- [`docs/boot.md`](../boot.md) — boot chain, intervention points, brick-safety
+- [`docs/boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) — boot chain, intervention points, brick-safety
   recipes
-- [`tools/recovery/RUNBOOK.md`](../../tools/recovery/RUNBOOK.md) — Path A
+- [`tools/recovery/RUNBOOK.md`](https://github.com/maci0/reforge/blob/main/tools/recovery/RUNBOOK.md) — Path A
   (USB stock `.tgz`) and Path B (eMMC reader) procedures
 - [`docs/board-notes/README.md`](README.md) — kernel cmdline (where the
   `partitions=…@…` line was captured from) and other board reference data
 - [`docs/board-notes/device-overview.md`](device-overview.md) — hardware
   inventory (SoC, DRAM, peripherals)
-- [`tools/recovery/forge-x-20260531-152104.partitions.txt`](../../tools/recovery/forge-x-20260531-152104.partitions.txt)
+- [`tools/recovery/forge-x-20260531-152104.partitions.txt`](https://github.com/maci0/reforge/blob/main/tools/recovery/forge-x-20260531-152104.partitions.txt)
   — raw `/proc/partitions` from a running forge-x install on the same unit
 - `tools/recovery/golden.img.gz` — local eMMC image used to check these numbers.
-  See the [recovery source notes](../../tools/recovery/recovery-sources.md).
+  See the [recovery source notes](https://github.com/maci0/reforge/blob/main/tools/recovery/recovery-sources.md).

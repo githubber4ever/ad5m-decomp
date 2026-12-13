@@ -10,9 +10,9 @@ shaper figure quoted below is one observed sample, not "the" stock value. See
 1. **Stock firmwareExe 5.1.4** — recovered verbatim from embedded config fragments in
    `/opt/PROGRAM/software/5.1.4/firmwareExe` (not stripped).
 2. **Stock factory 3.1.3** — `printer.cfg`/`printer.base.cfg` from the ff5m 1.2.0 factory image
-   ([`reference/ad5m-factory-config/`](../../reference/ad5m-factory-config/)).
+   ([`reference/ad5m-factory-config/`](https://github.com/maci0/reforge/tree/main/reference/ad5m-factory-config)).
 3. **forge-x live** — the on-unit `/opt/config/printer.cfg` (forge-x restructures it; values same;
-   captured copies in [`reference/ad5m-forge-x-config/`](../../reference/ad5m-forge-x-config/)).
+   captured copies in [`reference/ad5m-forge-x-config/`](https://github.com/maci0/reforge/tree/main/reference/ad5m-forge-x-config)).
 
 Live on-device paths: `/opt/config/printer.cfg`, `/opt/config/printer.base.cfg`
 (`[include printer.base.cfg]`), `/opt/config/levelPrint.cfg`. Needed to author a from-scratch

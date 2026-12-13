@@ -35,7 +35,7 @@ that exits 0 from `auto_run.sh` either:
 - **Falls through to launch the stock UI** (`ffstartup-arm`) — the default
   path when nothing is being upgraded.
 
-See [`boot.md`](../boot.md) §4 for the full `auto_run.sh` timeline.
+See [`boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §4 for the full `auto_run.sh` timeline.
 
 ## The five upgrade paths
 
@@ -110,7 +110,7 @@ The script runs **directly from the USB stick** — nothing is staged to
 `/data/update/` first. This is the **hook ReForge live mode rides on**
 (`packaging/live/flashforge_init.sh` is exactly that file at the USB
 root). The packaged **ReForge installer** uses the tarball hook, path #1
-([deployment modes](../deployment-modes.md)).
+([deployment modes](https://github.com/maci0/reforge/blob/main/docs/deployment-modes.md)).
 
 ### Path #3 in detail — MCU firmware (the bin/hex flash)
 
@@ -206,7 +206,7 @@ rcS              → /etc/init.d/rcS
 
 This is a captured stock-USB path for replacing the active `uImage` and
 `sunxi.dtb` on FAT p1; it does not write p4 `boot.img`
-([boot.md §1](../boot.md#1-the-boot-chain-verified)). Recovery still requires
+([boot.md §1](https://github.com/maci0/reforge/blob/main/docs/boot.md#1-the-boot-chain-verified)). Recovery still requires
 working userspace that reaches the updater, and the selected package must contain
 the required payload. It cannot rescue a kernel failure that prevents startup.
 
@@ -224,7 +224,7 @@ and #4, just initiated server-side instead of user-side.
 ReForge’s image does not include the stock cloud SDK or keys, but an installed
 Mode 2a chroot leaves the stock filesystem and UI running beside it. The cloud
 path remains present there. Live mode blocks the stock UI launch; see the
-[current closure table](../security-findings.md#summary-table).
+[current closure table](https://github.com/maci0/reforge/blob/main/docs/security-findings.md#summary-table).
 
 ## What stock updates touch vs don't touch
 
@@ -332,16 +332,16 @@ follow-up.
 
 | Stock path | ReForge equivalent | Notes |
 |---|---|---|
-| #1 USB tarball (`Adventurer5MPro-*.tgz`) | **USB `.tgz` installer route** in [`deployment-modes.md`](../deployment-modes.md) — the stock-format `reforge-<ver>.tgz`. `auto_run.sh` only matches `Adventurer5MPro-*.tgz`, so the file must be renamed to that pattern on the stick | Same hook, same exit-0 → sleep 100000 semantics. We **don't** modify `/opt/PROGRAM/*` through the `.tgz` installer route; we write to `/data/.mod/.reforge/` instead. |
+| #1 USB tarball (`Adventurer5MPro-*.tgz`) | **USB `.tgz` installer route** in [`deployment-modes.md`](https://github.com/maci0/reforge/blob/main/docs/deployment-modes.md) — the stock-format `reforge-<ver>.tgz`. `auto_run.sh` only matches `Adventurer5MPro-*.tgz`, so the file must be renamed to that pattern on the stick | Same hook, same exit-0 → sleep 100000 semantics. We **don't** modify `/opt/PROGRAM/*` through the `.tgz` installer route; we write to `/data/.mod/.reforge/` instead. |
 | #2 USB bare `flashforge_init.sh` | **live mode** (`packaging/live/flashforge_init.sh`) | Same hook. The live launcher exits non-zero from `auto_run.sh`'s perspective only if it fails to mount/start — normally it blocks forever inside its own `while true; do sleep; done` so the stock flow never resumes. |
 | #3 MCU firmware (`Update` flag) | **NOT TOUCHED today.** ReForge runs against the stock-shipped MCU firmware (v0.11). If we ever ship a different MCU image (for v0.13 upgrade), we'd reuse this same path: drop the new `.bin`/`.hex` into `/opt/PROGRAM/control/<newver>/` and create the `Update` flag. | We **hold the binaries** for path #3 (`Mainboard-20230831.bin`, `Eboard-20231012.hex`, `NationsCommand`, `IAPCommand`, `mcu.img`) — see `docs/research/2026-06-04-klipper-v0.11-fork-deltas.md` §4 and the FF fork's `fw-Ad5m/` dir. Useful for emergency MCU re-flash. |
-| #4 host software | **OTA mechanism** in [`ota.md`](../ota.md) — we publish per-component `.zip` bundles (`klipper.zip`, `moonraker.zip`, `guppyscreen.zip`, `reforge.zip`) for Moonraker's `update_manager` `type: zip`; Mainsail uses `type: web` against upstream releases | Different transport (HTTPS pull, not USB push), different target dir (`/opt/<component>` or `/mod` inside the chroot, not `/opt/PROGRAM/<sub>/<ver>/`). Same fundamental "drop a tree, run a hook, swap pointers" pattern. |
+| #4 host software | **OTA mechanism** in [`ota.md`](https://github.com/maci0/reforge/blob/main/docs/ota.md) — we publish per-component `.zip` bundles (`klipper.zip`, `moonraker.zip`, `guppyscreen.zip`, `reforge.zip`) for Moonraker's `update_manager` `type: zip`; Mainsail uses `type: web` against upstream releases | Different transport (HTTPS pull, not USB push), different target dir (`/opt/<component>` or `/mod` inside the chroot, not `/opt/PROGRAM/<sub>/<ver>/`). Same fundamental "drop a tree, run a hook, swap pointers" pattern. |
 | #5 kernel/library | **NOT TOUCHED today.** Mode 2 (install-on-stock) explicitly does not replace the kernel or `/opt/PROGRAM/library/`. **Mode 3** (full-replacement, Plan 5) will own the kernel build but should keep this hook so a stock `.tgz` can downgrade to factory. | Forward-compat thing to remember when designing Mode 3's update mechanism. |
-| #6 cloud OTA | Absent after successful live startup and in planned Modes 2b/3; still present in installed Mode 2a because the stock UI runs. | [Current closure status](../security-findings.md). |
+| #6 cloud OTA | Absent after successful live startup and in planned Modes 2b/3; still present in installed Mode 2a because the stock UI runs. | [Current closure status](https://github.com/maci0/reforge/blob/main/docs/security-findings.md). |
 
 ## Implications for Mode 3 (full-replacement) design
 
-When ReForge builds its own rootfs (per [`deployment-modes.md`](../deployment-modes.md)
+When ReForge builds its own rootfs (per [`deployment-modes.md`](https://github.com/maci0/reforge/blob/main/docs/deployment-modes.md)
 Mode 3), the upgrade-mechanism question becomes: **how much of the stock
 upgrade infrastructure do we re-implement?**
 
@@ -362,14 +362,14 @@ Recommended baseline:
 
 ## See also
 
-- [`boot.md`](../boot.md) §4 — the `auto_run.sh` boot-chain position
+- [`boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §4 — the `auto_run.sh` boot-chain position
 - [`stock-rootfs-provenance.md`](stock-rootfs-provenance.md) — what's in
   `/opt/PROGRAM/`, who put it there
 - [`partition-map.md`](partition-map.md) — the eMMC layout and brick-safety
   tier per partition
-- [`../deployment-modes.md`](../deployment-modes.md) — ReForge's three
+- [`../deployment-modes.md`](https://github.com/maci0/reforge/blob/main/docs/deployment-modes.md) — ReForge's three
   modes + two installer invocation paths
-- [`../ota.md`](../ota.md) — ReForge's own OTA mechanism (the path-#4
+- [`../ota.md`](https://github.com/maci0/reforge/blob/main/docs/ota.md) — ReForge's own OTA mechanism (the path-#4
   equivalent we ship)
-- [`../research/2026-06-04-klipper-v0.11-fork-deltas.md`](../research/2026-06-04-klipper-v0.11-fork-deltas.md)
+- [`../research/2026-06-04-klipper-v0.11-fork-deltas.md`](https://github.com/maci0/reforge/blob/main/docs/research/2026-06-04-klipper-v0.11-fork-deltas.md)
   §4 — the MCU firmware binaries we hold (path #3 ammo)

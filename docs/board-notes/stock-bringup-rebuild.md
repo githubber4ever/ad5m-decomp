@@ -155,7 +155,7 @@ kept separate from the byte-identical U-Boot/kernel delivery outputs.
 
 ## Reproducible board configuration
 
-The [recovered source configuration](../../br-external/board/reforge/stock/README.md)
+The [recovered source configuration](../../br-external/board/ad5m/stock/README.md)
 compiles the kernel DTB, primary-TOC DTB, U-Boot control DTB and both redundant
 environment partitions without reading a reference firmware image:
 

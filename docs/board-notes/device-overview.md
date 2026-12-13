@@ -11,11 +11,11 @@ Top-level map of the FlashForge Adventurer 5M Pro hardware/software stack (this 
   `p6` 1280M, **`p7` 6068M → `/data`**.
 - **Kernel**: stock **5.4.61** (`sun8iw20p1` BSP). Loaded modules: `8821cu` (Realtek RTL8821CU USB
   WiFi), `zram`, `zsmalloc`. **Mainline work:** upstream drivers cover the main board peripherals, including
-  RTL8821CU (`rtw88`/`rtw8821cu`). The [7.3 build study](../research/kernel/2026-10-27-mainline-board-kernel.md)
+  RTL8821CU (`rtw88`/`rtw8821cu`). The [7.3 build study](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-10-27-mainline-board-kernel.md)
   remains a size proxy: board DTS, display and runtime validation are still open. See
-  [`../research/kernel/2026-06-01-t113-mainline-kernel-support.md`](../research/kernel/2026-06-01-t113-mainline-kernel-support.md).
+  [`../research/kernel/2026-06-01-t113-mainline-kernel-support.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-01-t113-mainline-kernel-support.md).
 - **Video Engine (Cedar)** @ `0x01C0E000`, ver 0x1667 — **JPEG/MJPEG encode works; no H.264 encoder**
-  ([final investigation](../research/ui-camera/2026-06-04-cedar-ve-encode-and-camera-fw.md)); stock uses x264 **software** H.264.
+  ([final investigation](https://github.com/maci0/reforge/blob/main/docs/research/ui-camera/2026-06-04-cedar-ve-encode-and-camera-fw.md)); stock uses x264 **software** H.264.
 - **Camera**: USB-UVC, **MJPEG-native** 640×480/1280×720.
 - **MCUs**: 2× **Nationstech N32G455** (GD32/STM32-F4 work-alike) — main board `/dev/ttyS5` +
   toolhead `eboard` `/dev/ttyS1`, both Klipper @ 230400. Stock MCU fw = Klipper 0.11; mods flash
@@ -52,7 +52,7 @@ Top-level map of the FlashForge Adventurer 5M Pro hardware/software stack (this 
 ## Consolidated security findings (stock firmware)
 
 *Abbreviated digest — the canonical set of **15** findings is
-[`../security-findings.md`](../security-findings.md) (keep that in sync; this is a summary).*
+[`../security-findings.md`](https://github.com/maci0/reforge/blob/main/docs/security-findings.md) (keep that in sync; this is a summary).*
 
 1. **Unsigned OTA** (MD5-only) → root RCE via in-package `run.sh`; dev HTTP update server shipped.
 2. **Unauthenticated LAN**: raw TCP 8899 (take-control + arbitrary gcode upload/print + identity
@@ -66,5 +66,5 @@ Top-level map of the FlashForge Adventurer 5M Pro hardware/software stack (this 
    camera RTMP, full logs, continuous status.
 
 ReForge closure status and remaining exposure vary by deployment mode; see
-[security-findings.md](../security-findings.md). Signed OTA and per-device keys
+[security-findings.md](https://github.com/maci0/reforge/blob/main/docs/security-findings.md). Signed OTA and per-device keys
 are proposals, not guarantees of the current release path.

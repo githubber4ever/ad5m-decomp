@@ -3,7 +3,7 @@
 #
 # Invokes the verified source-rebuild stages in deterministic order:
 #   1. build-stock-board-data.py   -> sunxi.dtb, toc-padded.dtb, u-boot-control.dtb, env.bin, env-redund.bin
-#   2. toc-backup-padded.dtb       -> compiled from br-external/board/reforge/stock/toc-backup.dts (59,392 B)
+#   2. toc-backup-padded.dtb       -> compiled from br-external/board/ad5m/stock/toc-backup.dts (59,392 B)
 #   3. build-stock-boot0.sh        -> boot0.bin (49,152 B)
 #   4. build-stock-uboot.sh        -> u-boot-primary (2023-primary) & u-boot-backup (2025-backup)
 #   5. build-stock-optee.sh        -> optee.bin (300,248 B)
@@ -18,7 +18,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TOOLS_DIR="$REPO_ROOT/tools/build"
-BOARD_STOCK_DIR="$REPO_ROOT/br-external/board/reforge/stock"
+BOARD_STOCK_DIR="$REPO_ROOT/br-external/board/ad5m/stock"
 
 OUT_DIR="$REPO_ROOT/build/stock-os/bootchain"
 BOOT0_SRC="${BOOT0_SRC:-$REPO_ROOT/downloads/boot0-src.tar.gz}"

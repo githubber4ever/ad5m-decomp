@@ -18,7 +18,7 @@ import unittest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BR_EXTERNAL = REPO_ROOT / "br-external"
-OVERLAY_DIR = BR_EXTERNAL / "board" / "reforge" / "stock" / "rootfs-overlay"
+OVERLAY_DIR = BR_EXTERNAL / "board" / "ad5m" / "stock" / "rootfs-overlay"
 CONFIG_DIR = OVERLAY_DIR / "opt" / "config"
 KLIPPER_PKG_DIR = BR_EXTERNAL / "package" / "ad5m-klipper"
 DEFCONFIG = BR_EXTERNAL / "configs" / "ad5m_stock_abi_defconfig"
@@ -343,9 +343,9 @@ class TestPhase3EndToEndWholeDiskIntegration(unittest.TestCase):
             )
             self.assertEqual(sel_res.returncode, 0, sel_res.stdout + sel_res.stderr)
 
-            # 3. Source-build env.part from br-external/board/reforge/stock/environment.txt
+            # 3. Source-build env.part from br-external/board/ad5m/stock/environment.txt
             env_text = (
-                REPO_ROOT / "br-external" / "board" / "reforge" / "stock" / "environment.txt"
+                REPO_ROOT / "br-external" / "board" / "ad5m" / "stock" / "environment.txt"
             ).read_text(encoding="ascii")
             env_path = td_path / "env.part"
             env_path.write_bytes(board.environment(env_text))

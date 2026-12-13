@@ -74,29 +74,35 @@ disp_reserve=1536000,0x448ee000 androidboot.dramsize=128
   The mainline size proxy selects `CONFIG_RTW88_8821CU` (rtw88 family) for Wi-Fi
   and omits Bluetooth. Driver availability does not establish AD5M board or
   access-point validation. See the
-  [mainline build study](../research/kernel/2026-10-27-mainline-board-kernel.md).
-- The `dsp0@p5` partition holds DSP firmware loaded by U-Boot. Its FreeRTOS
-  kernel C component now reproduces byte-identically; the complete firmware and
-  partition tail remain open. See the [recipe and proof](../../lab/dsp-rebrew/README.md).
-  Preserve the partition map and existing image during ordinary ReForge packaging.
+  [mainline build study](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-10-27-mainline-board-kernel.md) in `maci0/reforge`.
+- The `dsp0@p5` partition holds HiFi4 DSP firmware loaded by U-Boot. Both `dsp0.elf`
+  (261,240 B) and `dsp0.part` (1 MiB) now reproduce 100% byte-identically from source.
+  See [`lab/dsp-rebrew/README.md`](../../lab/dsp-rebrew/README.md).
 
 ---
 
 ## Documentation index
 
-This dir holds **device/platform reference**. The **stock-firmware reverse-engineering finding
-reports** (firmwareExe analysis + the stock Klipper pin map) live in
-[`../reverse-engineering/`](../reverse-engineering/) — see its
-[`README.md`](../reverse-engineering/README.md).
+This dir holds **device/platform reference**, **rebuild tracking**, and **machine-readable proof JSONs**. The **stock-firmware reverse-engineering finding
+reports** (`firmwareExe` analysis + the stock Klipper pin map + kernel provenance) live in
+[`../reverse-engineering/`](../reverse-engineering/README.md).
 
-### Device, hardware & mod architecture (this dir)
-- [device-overview.md](device-overview.md) — hardware/stack inventory + consolidated security findings.
-- [forge-x-boot-architecture.md](forge-x-boot-architecture.md) — the forge-x mod boot/chroot/service stack.
-- [forge-x-camera.md](forge-x-camera.md) — the mod camera (mjpg_streamer MJPEG passthrough) + how to configure it.
-- [usb-serial-kmod.md](usb-serial-kmod.md) — building out-of-tree USB-serial kmods (ftdi_sio/ch341/pl2303) against the 5.4.61 BSP + sources.
-- [t113-s4-256mb-ram-upgrade.md](t113-s4-256mb-ram-upgrade.md) — SoC swap to T113-S4 for 256 MB RAM (FEL enablement + boot0/DTB flash), the permanent fix for the 128 MB OOM pressure; includes the USB-2.0/swap analysis. (The stock-2.7.2 eMMC dump teardown it references lives in `fw-archive/analysis/stock-emmc-dump-2.7.2-aceofbase.md`.)
-- `stock-kernel-config-5.4.61.txt.gz`, `running-unit-probe.txt` — captured kernel config + unit probe.
+### Rebuild Tracking, Hardware & Mod Architecture (this dir)
+- [`full-firmware-rebuild-tracker.md`](full-firmware-rebuild-tracker.md) — live ✅/🔄/❌ completion status across all layers (L0 → L4) with toolchains.
+- [`stock-bringup-rebuild.md`](stock-bringup-rebuild.md) — historical stock bring-up source-build audit and reference hashes.
+- [`byte-identical-bringup-gaps.md`](byte-identical-bringup-gaps.md) — byte-identity gap ledger (G01..G12) and closure criteria.
+- [`partition-map.md`](partition-map.md) — canonical eMMC GPT partition layout (`mmcblk0p1`..`p7`).
+- [`stock-rootfs-provenance.md`](stock-rootfs-provenance.md) — Tina SDK base vs FlashForge additions in `p6`.
+- [`fw-upgrade-mechanisms.md`](fw-upgrade-mechanisms.md) — the five stock firmware-upgrade paths.
+- [`device-overview.md`](device-overview.md) — hardware/stack inventory + security summary.
+- [`forge-x-boot-architecture.md`](forge-x-boot-architecture.md) — the forge-x mod boot/chroot/service stack.
+- [`forge-x-camera.md`](forge-x-camera.md) — the mod camera (`mjpg_streamer` MJPEG passthrough) + configuration.
+- [`forge-x-overclock-and-ram-mods.md`](forge-x-overclock-and-ram-mods.md) — CPU/eMMC overclocking and `+7,232 kB` software Extra RAM analysis.
+- [`usb-serial-kmod.md`](usb-serial-kmod.md) — building out-of-tree USB-serial kmods (`ftdi_sio`/`ch341`/`pl2303`) against the 5.4.61 BSP.
+- [`t113-s4-256mb-ram-upgrade.md`](t113-s4-256mb-ram-upgrade.md) — pin-compatible T113-S3 (128 MB) → T113-S4 (256 MB) SoC swap, FEL wiring, and 256 MB `boot0`.
+- `stock-kernel-config-5.4.61.txt.gz`, `running-unit-probe.txt`, `stock-*.json` — captured kernel config, unit probe, and machine-readable verification proofs.
 
 ### Related
+- End-to-end build guide: [`../REBUILDING-FROM-SOURCE.md`](../REBUILDING-FROM-SOURCE.md).
 - MCU firmware + config-baseline detail:
   [`../reverse-engineering/ad5m-mcu-firmware-and-config.md`](../reverse-engineering/ad5m-mcu-firmware-and-config.md).

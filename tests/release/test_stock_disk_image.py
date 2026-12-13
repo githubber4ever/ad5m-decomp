@@ -225,9 +225,9 @@ class StockWholeDiskAssemblyTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             td_path = Path(td)
 
-            # 1. Source-built env.part from br-external/board/reforge/stock/environment.txt
+            # 1. Source-built env.part from br-external/board/ad5m/stock/environment.txt
             env_text = (
-                ROOT / "br-external/board/reforge/stock/environment.txt"
+                ROOT / "br-external/board/ad5m/stock/environment.txt"
             ).read_text(encoding="ascii")
             env_bytes = BOARD.environment(env_text)
             self.assertEqual(len(env_bytes), 1024 * 1024)

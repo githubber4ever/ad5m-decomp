@@ -44,7 +44,7 @@ if [[ "$selected_profile" == "2025-backup" ]]; then
 else
     source_patch="$repo/tools/build/patches/stock-uboot-2023.patch"
 fi
-control_dts="$repo/br-external/board/reforge/stock/u-boot-control.dts"
+control_dts="$repo/br-external/board/ad5m/stock/u-boot-control.dts"
 python3 - "$source_zip" "$work" "$out" "$source_patch" "$selected_profile" "$reference" <<'PY'
 import hashlib
 import calendar
@@ -166,7 +166,7 @@ manifest = {'status': 'candidate-unverified',
             'reference_used_during_build': False,
             'challenge_sha256': hashlib.sha256(challenge).hexdigest(),
             'timestamp': f'{date} {time} {zone}',
-            'control_dtb_source': 'br-external/board/reforge/stock/u-boot-control.dts (compiled from source)',
+            'control_dtb_source': 'br-external/board/ad5m/stock/u-boot-control.dts (compiled from source)',
             'packing': '16-KiB alignment, 0xff fill, regenerated lengths and additive checksum',
             'limitations': ['Original complete FlashForge defconfig and historical Git repository remain unrecovered.',
                             '128-byte sunxi_challenge[] non-executable /dev/urandom build metadata and build timestamp are fixed to the factory values.',

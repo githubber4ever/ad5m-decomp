@@ -15,7 +15,7 @@ import unittest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BR_EXTERNAL = REPO_ROOT / "br-external"
-OVERLAY_DIR = BR_EXTERNAL / "board" / "reforge" / "stock" / "rootfs-overlay"
+OVERLAY_DIR = BR_EXTERNAL / "board" / "ad5m" / "stock" / "rootfs-overlay"
 DEFCONFIG = BR_EXTERNAL / "configs" / "ad5m_stock_abi_defconfig"
 BOOTCHAIN_SH = REPO_ROOT / "tools" / "build" / "build-stock-bootchain.sh"
 EXT4_BUILDER = REPO_ROOT / "tools" / "build" / "build-stock-ext4-parts.py"
@@ -86,7 +86,7 @@ class TestBuildrootExternalStructure(unittest.TestCase):
             "BR2_PACKAGE_OPENSSL=y",
             "BR2_PACKAGE_CA_CERTIFICATES=y",
             "BR2_PACKAGE_AD5M_TOOLS=y",
-            'BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_AD5M_STOCK_PATH)/board/reforge/stock/rootfs-overlay"',
+            'BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_AD5M_STOCK_PATH)/board/ad5m/stock/rootfs-overlay"',
         )
         for token in required_lines:
             self.assertIn(token, text, f"Missing {token!r} in {DEFCONFIG}")

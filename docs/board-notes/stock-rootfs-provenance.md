@@ -63,7 +63,7 @@ when exact provenance matters.
 | `/etc/init.d/S01syslogd S02klogd S10udev S20urandom S30dbus S40network S50postgresql S50telnet S80dnsmasq` | **Tina** (Buildroot defaults for each package) |
 | `/etc/init.d/S00init` | **Unverified origin** in the modded capture; installer/recovery policy treats any `S00init` as mod residue. A pristine factory comparison is needed before calling it stock. |
 | `/etc/adb_conf.sh` | **Tina/Allwinner** — Android Debug Bridge daemon launcher (Tina supports adb-over-usb even on Linux builds) |
-| `/etc/preinit` (absent on stock) | **Tina** — the slot is wired into inittab (`::sysinit:/etc/preinit`) but the file is not shipped. Designed as an Allwinner-specific early-boot hook — see [`boot.md`](../boot.md) §2 row #6 |
+| `/etc/preinit` (absent on stock) | **Tina** — the slot is wired into inittab (`::sysinit:/etc/preinit`) but the file is not shipped. Designed as an Allwinner-specific early-boot hook — see [`boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §2 row #6 |
 | `/etc/wpa_supplicant.conf`, `/etc/wifi/` | **FlashForge** (WiFi creds + Realtek/Allwinner wlan-connect.sh wrapper) |
 | `/etc/MAC` | **FlashForge** — a per-unit MAC address used by `rcS:2` to set `ifconfig eth0 hw ether` |
 | `/etc/udev/rules.d/`, `/etc/network/`, `/etc/dbus-1/`, `/etc/dnsmasq.conf` | **Tina** |
@@ -137,7 +137,7 @@ a 79-line shell script. It:
 5. Launches the stock UI (`ffstartup-arm`).
 
 It is hooked into the boot chain as the **last line of `/etc/init.d/rcS`**
-(backgrounded). See [`boot.md`](../boot.md) §4 for the full timeline.
+(backgrounded). See [`boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §4 for the full timeline.
 
 The Tina SDK does **not** ship this script — a clean Tina rootfs's `rcS` ends
 after the `S??` loop + Allwinner audio/adb setup. FF added the
@@ -146,7 +146,7 @@ after the `S??` loop + Allwinner audio/adb setup. FF added the
 
 ## Implications for Mode 3 (full-replacement rootfs)
 
-When ReForge builds its own rootfs (per [`deployment-modes.md`](../deployment-modes.md)
+When ReForge builds its own rootfs (per [`deployment-modes.md`](https://github.com/maci0/reforge/blob/main/docs/deployment-modes.md)
 Mode 3), we can drop everything in the "FlashForge added" column except the
 parts we replace with our own equivalents. Concretely:
 
@@ -177,7 +177,7 @@ The **Tina-side** entries we KEEP for the Mode 3 base:
 The **stock-recovery-`.tgz` hook** — the USB scan loop + the
 `/data/update/flashforge_init.sh` path from `auto_run.sh` — we keep in our
 own init script. This is the user's emergency "flash stock to recover" path,
-per the [Mode 3 definition](../deployment-modes.md#mode-3--full-replacement-own-kernel--rootfs):
+per the [Mode 3 definition](https://github.com/maci0/reforge/blob/main/docs/deployment-modes.md#mode-3--full-replacement-own-kernel--rootfs):
 "the factory USB recovery hook is preserved".
 
 ## See also
@@ -189,8 +189,8 @@ per the [Mode 3 definition](../deployment-modes.md#mode-3--full-replacement-own-
   the kernel `.config` (Tina-side)
 - [`../reverse-engineering/stock-kernel-modules-packaging.md`](../reverse-engineering/stock-kernel-modules-packaging.md):
   the kernel module layout
-- [`../research/2026-06-04-klipper-v0.11-fork-deltas.md`](../research/2026-06-04-klipper-v0.11-fork-deltas.md):
+- [`../research/2026-06-04-klipper-v0.11-fork-deltas.md`](https://github.com/maci0/reforge/blob/main/docs/research/2026-06-04-klipper-v0.11-fork-deltas.md):
   what FF changed in their Klipper fork
-- [`boot.md`](../boot.md) §4 — the auto_run.sh timeline
-- [`deployment-modes.md`](../deployment-modes.md) — Mode 3 plan that this provenance
+- [`boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §4 — the auto_run.sh timeline
+- [`deployment-modes.md`](https://github.com/maci0/reforge/blob/main/docs/deployment-modes.md) — Mode 3 plan that this provenance
   doc informs

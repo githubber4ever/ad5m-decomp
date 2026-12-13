@@ -38,7 +38,7 @@ What the patch does (5 items, see in-patch commentary for details):
    (matches stock's no-g++ build host).
 
 Full analysis + reproduction steps:
-[`../../../docs/research/kernel/2026-06-04-byte-identical-kernel-reproduction.md`](../../../docs/research/kernel/2026-06-04-byte-identical-kernel-reproduction.md).
+[`../../../docs/research/kernel/2026-06-04-byte-identical-kernel-reproduction.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-byte-identical-kernel-reproduction.md).
 
 ## Convention for this historical patch
 

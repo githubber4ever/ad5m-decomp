@@ -15,8 +15,8 @@ The caller must establish source provenance of those three files. The packer
 cannot infer provenance from executable bytes. Both the 2023 primary U-Boot
 (`--profile 2023-primary`) and the April 18, 2025 backup U-Boot
 (`--profile 2025-backup`) are now reconstructed byte-identically from source,
-as are both the primary (`br-external/board/reforge/stock/toc.dts`, PWM6) and
-backup (`br-external/board/reforge/stock/toc-backup.dts`, PWM7) 59,392-byte
+as are both the primary (`br-external/board/ad5m/stock/toc.dts`, PWM6) and
+backup (`br-external/board/ad5m/stock/toc-backup.dts`, PWM7) 59,392-byte
 padded TOC DTBs. OP-TEE source closure is tracked separately (G02).
 
 The 64-byte main and 368-byte item structures follow the published BSP's
@@ -40,16 +40,16 @@ checksum field temporarily set to `0x5f0a6c39`, modulo 2^32.
   to Allwinner's `uboot2018:2023-08-29 10:12:00` driver plus
   `drivers/sunxi_flash/sunxi_flashmap.c`, and applies FlashForge's
   `ifreq = CLK_25M;` eMMC clock cap in `sunxi_switch_to_best_bus`. Control DTB
-  (`br-external/board/reforge/stock/u-boot-control.dts`, SHA-256 `488d06df...`)
+  (`br-external/board/ad5m/stock/u-boot-control.dts`, SHA-256 `488d06df...`)
   is identical to primary 2023. The 128-byte non-executable `/dev/urandom`
   `sunxi_challenge[]` initializer, `LOCALVERSION=-g2a24076-dirty`, and build
   timestamp (`Apr 18 2025 - 11:25:23 +0800`) are fixed build metadata recovered
   from the factory binary; the original private Git repository remains unrecovered.
 - **Primary TOC DTB** (`2629b7fca484cad18a8a80094a6d3dcc544720637ea3ff0f28fb7ab385672c29`, 59,392 B):
-  `br-external/board/reforge/stock/toc.dts` (PWM6) compiled with `dtc` and
+  `br-external/board/ad5m/stock/toc.dts` (PWM6) compiled with `dtc` and
   zero-padded to 59,392 bytes.
 - **Backup TOC DTB** (`9cc6dbe97217514628c34741d905224e75e28c0958745cc552cbe438fc7f1e04`, 59,392 B):
-  `br-external/board/reforge/stock/toc-backup.dts` (PWM7, matching `kernel.dts`,
+  `br-external/board/ad5m/stock/toc-backup.dts` (PWM7, matching `kernel.dts`,
   1-byte diff vs primary at offset `0x8a67`) compiled with `dtc` and zero-padded
   to 59,392 bytes.
 

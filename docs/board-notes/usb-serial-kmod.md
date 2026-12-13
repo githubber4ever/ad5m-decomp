@@ -88,7 +88,7 @@ CDC-ACM is independent and already built into this stock kernel, so it needs no 
   **7.4.1**; standalone `modules/*/build.sh` scripts use **GCC 9.5.0**,
   while the shipping zram package uses Buildroot’s GCC 15. Matching vermagic is necessary but not sufficient:
   vendor source, configuration and ABI must also match (see the
-  [zram module findings](../../modules/zram-bsp/README.md)).
+  [zram module findings](https://github.com/maci0/reforge/blob/main/modules/zram-bsp/README.md)).
 - **Brick-safety:** loading a USB-serial `.ko` at runtime is non-persistent and reversible
   (`rmmod`); only the permanent `/lib/modules` + `S50usbserialmod` step survives reboot, and a
   bad init script is removable over SSH. A kernel module can still crash or corrupt the running kernel; test on an idle

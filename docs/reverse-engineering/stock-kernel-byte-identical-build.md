@@ -18,9 +18,9 @@ for its arguments and validation boundaries.
 **See also:**
 [`stock-kernel-modules-packaging.md`](stock-kernel-modules-packaging.md)
 (how FF packages the resulting modules + flat `8821cu.ko` slot),
-[`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md)
+[`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md)
 (earlier Tier 1+2+3 functional-equivalence rebuild with GCC 9.5.0),
-[`../research/kernel/2026-06-04-brick-safe-kernel-test-paths.md`](../research/kernel/2026-06-04-brick-safe-kernel-test-paths.md)
+[`../research/kernel/2026-06-04-brick-safe-kernel-test-paths.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-brick-safe-kernel-test-paths.md)
 (why we needed a reproducible build in the first place — Path A enablement
 for `CONFIG_KEXEC=y`).
 
@@ -74,8 +74,8 @@ the existing **stock kernel**; neither the `.tgz` installer nor the live launche
 installs a kernel. Buildroot separately produces a BSP kernel artifact with its
 own **GCC 15** toolchain at `-Os` (`make kernel`). The standalone **GCC 9.5.0**
 crosstool build (`build-bsp-kernel.sh`) is another reference/comparison artifact — see
-[`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md)
-and [`../research/kernel/2026-06-06-kernel-compiler-and-size-options.md`](../research/kernel/2026-06-06-kernel-compiler-and-size-options.md).
+[`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md)
+and [`../research/kernel/2026-06-06-kernel-compiler-and-size-options.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-06-kernel-compiler-and-size-options.md).
 
 ---
 
@@ -281,7 +281,7 @@ by the current userland packaging. The GCC 9.5.0 reference
 build estimated **~60 KB** of `.text` removable from the table below; the later
 gcc-15 analysis went much further (`-Os` is already on, and a lean-config pass
 predicts **~1.5 MB** strippable) — see
-[`../research/kernel/2026-06-06-kernel-compiler-and-size-options.md`](../research/kernel/2026-06-06-kernel-compiler-and-size-options.md).
+[`../research/kernel/2026-06-06-kernel-compiler-and-size-options.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-06-kernel-compiler-and-size-options.md).
 The dead-driver candidates:
 
 | Drop | Saved | Why safe |
@@ -303,7 +303,7 @@ above lists candidates, not deployed kernel changes.
 
 | Tier | Goal | Status |
 |---|---|---|
-| **L1** Functional equivalence | Tier 1+2+3 functional checks pass | ✅ done — see [`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md) (GCC 9.5.0 build) |
+| **L1** Functional equivalence | Tier 1+2+3 functional checks pass | ✅ done — see [`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md) (GCC 9.5.0 build) |
 | **L2** `vermagic` + banner byte-identical | toolchain identification + build metadata match | ✅ done (Linaro 5.3.1 build) |
 | **L3** Image byte-identical | `Image.ours == Image.stock` | ⚠️ +128 B (alignment artifact) |
 | **L4** Byte-identical `boot.img` (`mmcblk0p4`) | Image + ramdisk + Android-boot-image header byte-identical | Pending L3; mechanical after that (have stock ramdisk + DTB + header parameters) |
@@ -516,7 +516,7 @@ closed (Path C in §8).
 - [`../../tools/build/build-bsp-kernel-stock.sh`](../../tools/build/build-bsp-kernel-stock.sh)
   — the byte-identical-attempt build script (every reproducibility
   knob documented in inline comments)
-- [`../../tools/build/build-bsp-kernel.sh`](../../tools/build/build-bsp-kernel.sh)
+- [`../../tools/build/build-bsp-kernel.sh`](https://github.com/maci0/reforge/blob/main/tools/build/build-bsp-kernel.sh)
   — the functional-equivalence build with GCC 9.5.0 (companion script;
   no Linaro toolchain needed)
 - [`../../vendor/kernels/patches/0001-byte-identical-reproduction.patch`](../../vendor/kernels/patches/0001-byte-identical-reproduction.patch)
@@ -602,7 +602,7 @@ The +128 B residual was reached in two passes plus an autoresearch loop.
 vermagic differs by toolchain version string (`9.5.0` vs `5.3.1`).
 Tier 1 (boots in qemu), Tier 2 (modules cross-load against stock),
 Tier 3 (exports byte-identical) all PASS. Documented in
-[`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md).
+[`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md).
 
 ### Pass 2 — byte-identical attempt (Linaro 5.3.1)
 
