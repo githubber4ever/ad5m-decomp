@@ -150,9 +150,11 @@ ffupserver::DownloadParam::~DownloadParam() {}
 namespace ffsdk {
 class Mutex {
 public:
-    // Single pthread_mutex_t member per canonical ffsdk.cpp definition
-    // (0x18 on ARM32); opaque here to preserve OrcaMulticast layout.
-    uint8_t m_mutex[0x18]; // +0x00
+    // Canonical ffsdk::Mutex (ffsdk.cpp:242, ff_batch7_controllers.cpp:78):
+    // single pthread_mutex_t member, 0x18B on ARM32. Typed here (was
+    // uint8_t[0x18]) so OrcaMulticast's layout reads as the evidenced
+    // type; sizeof/offset unchanged, dtor codegen unchanged.
+    pthread_mutex_t m_mutex; // +0x00 (0x18 -> ends +0x18)
     ~Mutex();
 };
 }

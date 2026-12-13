@@ -18,7 +18,14 @@
 #include <stdlib.h>
 #include <string>
 
-// QString stub for the Serial/ClientAPI qt_static_metacall bodies
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as serial_object.cpp / ff_batch9_free_funcs.cpp:
+// real headers supply the inlined QBasicAtomicInt ref/deref, no inline
+// asm in source); the hand-rolled stub below is the fallback preserving
+// RELOC matches under the default no-Qt cflags recorded in
+// rebrew-functions.toml for this TU. Real QString/QMetaObject are
+// single-pointer/16B on ARM32, matching the stub layout.
+// QString for the Serial/ClientAPI qt_static_metacall bodies
 // below (single QString signal sig_bedMesh, moc index 0 each).
 // Stock disasm (0x268cc8/0x26c17c, 124B) copies _a[1] via inline
 // QBasicAtomicInt ref(), activates with a rebuilt argv, then
@@ -26,6 +33,13 @@
 // RELOC in ff_batch9_free_funcs.cpp (NetworkHot/ExtruderTypeInfo
 // qt_static_metacall). Metacast bodies do not reference QString,
 // so existing codegen is unaffected.
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QString>
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#else
 struct QBasicAtomicInt {
     volatile int _q_value;
     bool ref() {
@@ -111,6 +125,7 @@ class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#endif
 
 // Unanchored padding function: absorbs the literal-pool/movw flip
 // that QDialog-derived bodies below trigger in the first function
