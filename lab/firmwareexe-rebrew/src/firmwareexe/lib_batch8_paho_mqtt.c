@@ -34,7 +34,7 @@ const char *MQTTPacket_name(int ptype)
 int Thread_destroy_cond(void *condvar)
 {
     int rc = 0;
-    rc = pthread_cond_destroy((char *)condvar + 48);
+    rc = pthread_cond_destroy((pthread_cond_t *)((char *)condvar + 48));
     rc = pthread_mutex_destroy(condvar);
     free(condvar);
     return rc;

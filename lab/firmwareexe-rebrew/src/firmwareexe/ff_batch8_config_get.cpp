@@ -477,7 +477,7 @@ float Config::getFilamentCumulative() {
     Json::Value &sec = *(Json::Value *)(raw + 0xb0);
     float &fld = *(float *)(raw + 0x48);
     if (sec.isMember("filamentCumulative")) {
-        fld = sec["filamentCumulative"].asInt();
+        fld = sec["filamentCumulative"].asFloat();
     } else {
         m_mutex.unlock();
         setFilamentCumulative(0.0f);
