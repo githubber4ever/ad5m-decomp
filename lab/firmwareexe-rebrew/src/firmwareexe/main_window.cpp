@@ -39,6 +39,9 @@ public:
     void update();
 };
 
+class QPushButton : public QWidget {
+};
+
 namespace ffsdk {
 class Mutex {
 public:
@@ -142,12 +145,12 @@ enum Language_Type {
 
 struct Ui_MainWindow {
     uint8_t pad0[0x88];
-    QWidget *btn0; // +0x88
-    QWidget *btn1; // +0x8c
-    QWidget *btn2; // +0x90
-    QWidget *btn3; // +0x94
-    QWidget *btn4; // +0x98
-    QWidget *btn5; // +0x9c
+    QPushButton *btn0; // +0x88
+    QPushButton *btn1; // +0x8c
+    QPushButton *btn2; // +0x90
+    QPushButton *btn3; // +0x94
+    QPushButton *btn4; // +0x98
+    QPushButton *btn5; // +0x9c
 };
 
 class MainWindow;
