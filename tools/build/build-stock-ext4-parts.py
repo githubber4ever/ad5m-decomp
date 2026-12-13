@@ -63,9 +63,15 @@ UDISK_FACTORY_DIRS = (
 def find_tool(name: str, env_var: str | None = None) -> str:
     """Locate an e2fsprogs binary, preferring system /usr/sbin and /sbin over SDK shims."""
     if env_var and os.environ.get(env_var):
-        candidate = shutil.which(os.environ[env_var])
+        override = os.environ[env_var]
+        candidate = shutil.which(override)
         if candidate:
             return candidate
+        # Explicit override must not silently fall back to a system tool:
+        # that would build with a different binary than requested.
+        raise FileNotFoundError(
+            f"{env_var}={override!r} does not resolve to an executable"
+        )
     for prefix in ("/usr/sbin", "/sbin", "/usr/bin", "/bin"):
         candidate = Path(prefix) / name
         if candidate.is_file() and os.access(candidate, os.X_OK):
@@ -95,7 +101,17 @@ def normalize_tree_timestamps(root: Path, timestamp: int) -> None:
 
 
 def _escape_debugfs_path(path_str: str) -> str:
-    """Quote a path for a debugfs command script."""
+    """Quote a path for a debugfs command script.
+
+    debugfs reads commands line-by-line, so a filename containing a
+    newline or carriage return cannot be quoted safely: escaping the
+    embedded newline's line would still terminate the quoted argument
+    and let the rest be parsed as a new command. Reject such names.
+    """
+    if "\n" in path_str or "\r" in path_str:
+        raise ValueError(
+            f"filename cannot be represented safely in a debugfs script: {path_str!r}"
+        )
     escaped = path_str.replace("\\", "\\\\").replace('"', '\\"')
     return f'"{escaped}"'
 
@@ -480,10 +496,15 @@ def main(argv: list[str] | None = None) -> int:
         default=DEFAULT_UDISK_UUID,
         help=f"Fixed UUID for udisk.ext4 (default: {DEFAULT_UDISK_UUID})",
     )
+    _sde = os.environ.get("SOURCE_DATE_EPOCH")
+    try:
+        _sde_default = int(_sde) if _sde is not None else DEFAULT_FAKE_TIME
+    except ValueError:
+        parser.error(f"SOURCE_DATE_EPOCH={_sde!r} is not a valid integer timestamp")
     parser.add_argument(
         "--fake-time",
         type=int,
-        default=int(os.environ.get("SOURCE_DATE_EPOCH", str(DEFAULT_FAKE_TIME))),
+        default=_sde_default,
         help=f"E2FSPROGS_FAKE_TIME Unix timestamp (default: SOURCE_DATE_EPOCH or {DEFAULT_FAKE_TIME})",
     )
     parser.add_argument(
@@ -511,7 +532,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         used = info.get("used_bytes")
         used_str = f", used {used / (1024 * 1024):.1f} MiB" if isinstance(used, int) else ""
-        print(f"Wrote {args.rootfs_out} ({info['size_bytes']} B{used_str}, e2fsck OK)")
+        verify_str = ", e2fsck OK" if verify else ", verification skipped"
+        print(f"Wrote {args.rootfs_out} ({info['size_bytes']} B{used_str}{verify_str})")
 
     if args.udisk_out is not None:
         info = build_udisk_image(
@@ -525,7 +547,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         used = info.get("used_bytes")
         used_str = f", used {used / (1024 * 1024):.1f} MiB" if isinstance(used, int) else ""
-        print(f"Wrote {args.udisk_out} ({info['size_bytes']} B{used_str}, e2fsck OK)")
+        verify_str = ", e2fsck OK" if verify else ", verification skipped"
+        print(f"Wrote {args.udisk_out} ({info['size_bytes']} B{used_str}{verify_str})")
 
     return 0
 
