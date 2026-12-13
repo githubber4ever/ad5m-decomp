@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <cctype>
 #include <string>
 
 struct QMetaObject {
@@ -40,10 +41,18 @@ public:
     QObjectData *d_ptr; // +0x04
 };
 
+class QString;
+
 class QWidget : public QObject {
 public:
     bool close();
     void update();
+    // initPrintStep (0x12f334, consolidated from ff_batch10_ui_core.cpp)
+    // uses the real Qt show()/hide() inline spelling; ff_batch10 spells
+    // them on QWidget as setVisible wrappers (vtable +0x34, slot 13).
+    inline void show() { setVisible(true); }
+    inline void hide() { setVisible(false); }
+    void setStyleSheet(const QString &styleSheet);
 };
 
 class QDialog : public QWidget {
@@ -68,6 +77,7 @@ public:
 class QLabel : public QWidget {
 public:
     QString text() const;
+    void setText(const QString &text);
 };
 
 class QTimer {
@@ -152,7 +162,24 @@ enum ExtruderType {
     EXTRUDER_LEFT = 0
 };
 
-// No g_*Dialog/g_mainWindow symbols exist in firmwareExe .symtab; the
+// Consolidation note: Print::initPrintStep (0x12f334) and Print::trim
+// (0x131960) moved here from ff_batch10_ui_core.cpp (same -O2 Print TU:
+// VA-interleaved with this file's 0x12f108..0x13432c block; bodies
+// verbatim, anchors omitted pending rehome). Their toml rows still name
+// ff_batch10_ui_core.cpp -- rehome via `rebrew source rehome` where
+// toml is in scope. Print::tr inline added for initPrintStep.
+class Config {
+public:
+    bool getAutoCalibratonEveryPrint();
+};
+
+class GetConfigFile {
+public:
+    Config *configFile();
+};
+extern GetConfigFile *getConfigFile();
+
+// No g_*Dialog or g_mainWindow symbols exist in firmwareExe .symtab; the
 // originals load the class-static inst* singletons above via MOVW/MOVT
 // (e.g. doPrintStateClear loads 0x6a2560/0x6a24c8, delayPauseStatus
 // loads 0x6a1878, homePrintStartSendGcode loads 0x6a2514).
@@ -160,7 +187,19 @@ enum ExtruderType {
 struct Ui_Print {
     uint8_t pad0[0xd0];
     QWidget *btnExclude; // +0xd0
-    uint8_t pad1[0x90];
+    uint8_t pad1[0x18];
+    // initPrintStep step widgets; canonical offsets in
+    // ff_batch10_ui_core.cpp Ui::Print (stepIcon_e8 +0xe8,
+    // stepLabel1..4 +0xf0..+0xfc, stepLine_104 +0x104).
+    QWidget *stepIcon_e8;  // +0xe8
+    uint8_t pad1b[0x04];
+    QLabel *stepLabel1;    // +0xf0
+    QLabel *stepLabel2;    // +0xf4
+    QLabel *stepLabel3;    // +0xf8
+    QLabel *stepLabel4;    // +0xfc
+    uint8_t pad1c[0x04];
+    QWidget *stepLine_104; // +0x104
+    uint8_t pad1d[0x5c];
     QLabel *labelLayer;  // +0x164
 };
 
@@ -188,7 +227,10 @@ public:
     SerialObject *m_serial;   // +0x60
     uint8_t pad4[0x01];
     bool m_bPrepared;         // +0x65 (ff_batch11_print_wifi.cpp)
-    uint8_t pad5[0x33];
+    uint8_t pad5[0x32];
+    bool m_autoCalibEveryPrint; // +0x98 (initPrintStep strb/ldrb
+                                // [this+0x98] @0x12f350/0x12f39c;
+                                // ff_batch10_ui_core.cpp Print)
     bool m_detailShown;       // +0x99
     uint8_t pad6[0x0b];
     bool m_dataReply;         // +0xa5
@@ -229,7 +271,14 @@ public:
     QListData m_excludeList;  // +0x424
 
     static const QMetaObject staticMetaObject;
+    static Print *instPrint;
+    static inline QString tr(const char *s, const char *c = 0) {
+        (void)c;
+        return QString(s);
+    }
 
+    void initPrintStep();
+    std::string trim(const std::string &str);
     void doPrintStateClear(std::string state);
     void checkLevelEachPrint();
     void preparationFinished();
@@ -292,6 +341,35 @@ void Print::doPrintStateClear(std::string state)
         }
     }
 }
+
+// 0x0012f334 Print::initPrintStep (_ZN5Print13initPrintStepEv) bound to ff_batch10_ui_core.cpp in toml;
+// definition consolidated here, anchor omitted pending rehome.
+void Print::initPrintStep()
+{
+    m_autoCalibEveryPrint = getConfigFile()->configFile()->getAutoCalibratonEveryPrint();
+    ui->stepLabel1->setText(tr("Homing"));
+    ui->stepLabel1->setStyleSheet("font:18px;border:0px;color:#FFFFFF;font-weight:bold;");
+    if (m_autoCalibEveryPrint) {
+        ui->stepLabel2->setText(tr("Calibration"));
+        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLabel3->setText(tr("Move to start position"));
+        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLabel4->setText(tr("Preheating"));
+        ui->stepLabel4->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLine_104->show();
+        ui->stepIcon_e8->show();
+        ui->stepLabel4->show();
+    } else {
+        ui->stepLabel2->setText(tr("Move to start position"));
+        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLabel3->setText(tr("Preheating"));
+        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLine_104->hide();
+        ui->stepIcon_e8->hide();
+        ui->stepLabel4->hide();
+    }
+}
+
 
 // ADDRESS: FIRMWAREEXE 0x0012f5b8
 void Print::checkLevelEachPrint()
@@ -411,6 +489,24 @@ void Print::on_extruderAdm_clicked()
 void Print::on_platformAdm_clicked()
 {
     on_platform_clicked();
+}
+
+// 0x00131960 Print::trim (_ZN5Print4trimERKSs) bound to ff_batch10_ui_core.cpp in toml;
+// definition consolidated here, anchor omitted pending rehome.
+std::string Print::trim(const std::string &str)
+{
+    if (str.empty()) {
+        return str;
+    }
+    std::string::const_iterator first = str.begin();
+    while (first != str.end() && std::isspace(static_cast<unsigned char>(*first))) {
+        ++first;
+    }
+    std::string::const_iterator last = str.end();
+    while ((last - 1) - first > 0 && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
+        --last;
+    }
+    return std::string(first, last);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013432c

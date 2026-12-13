@@ -13,10 +13,10 @@
 #include <queue>
 #include <memory>
 
-// TU layout: consolidated -O2 UI core (MainWindow, MoreInfo, Print,
+// TU layout: consolidated -O2 UI core (MainWindow, MoreInfo,
 // MachineInfo, buzzerPlay, GuiderWifi), class blocks in VA order:
 // MainWindow 0x00044a88..0x000589b4, MoreInfo 0x0008edb4..0x000901e8,
-// Print 0x0012f334..0x00131960, MachineInfo 0x0019c134,
+// MachineInfo 0x0019c134,
 // buzzerPlay 0x001a8f30..0x001a97f8, GuiderWifi 0x00237600.
 // All 30 rows: -O2 -std=gnu++11 -ffunction-sections (rebrew-functions.toml). MainWindow::guiderPrintResult / showCloudDownloadProgress
 // / setPrinterStatus remain bound to ff_batch8_ui_extra.cpp in
@@ -1443,51 +1443,10 @@ void MoreInfo::on_pcbFan_clicked()
 // definitions in VA order)
 // ============================================================
 
-// ADDRESS: FIRMWAREEXE 0x0012f334
-// SYMBOL: _ZN5Print13initPrintStepEv
-void Print::initPrintStep()
-{
-    m_autoCalibEveryPrint = getConfigFile()->configFile()->getAutoCalibratonEveryPrint();
-    ui->stepLabel1->setText(tr("Homing"));
-    ui->stepLabel1->setStyleSheet("font:18px;border:0px;color:#FFFFFF;font-weight:bold;");
-    if (m_autoCalibEveryPrint) {
-        ui->stepLabel2->setText(tr("Calibration"));
-        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLabel3->setText(tr("Move to start position"));
-        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLabel4->setText(tr("Preheating"));
-        ui->stepLabel4->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLine_104->show();
-        ui->stepIcon_e8->show();
-        ui->stepLabel4->show();
-    } else {
-        ui->stepLabel2->setText(tr("Move to start position"));
-        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLabel3->setText(tr("Preheating"));
-        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLine_104->hide();
-        ui->stepIcon_e8->hide();
-        ui->stepLabel4->hide();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00131960
-// SYMBOL: _ZN5Print4trimERKSs
-std::string Print::trim(const std::string &str)
-{
-    if (str.empty()) {
-        return str;
-    }
-    std::string::const_iterator first = str.begin();
-    while (first != str.end() && std::isspace(static_cast<unsigned char>(*first))) {
-        ++first;
-    }
-    std::string::const_iterator last = str.end();
-    while ((last - 1) - first > 0 && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
-        --last;
-    }
-    return std::string(first, last);
-}
+// Print::initPrintStep (0x12f334) and Print::trim (0x131960) consolidated
+// into print_ui.cpp (same -O2 Print TU, VA-interleaved there; bodies
+// verbatim). Their rebrew-functions.toml bindings still name this file
+// -- rehome via `rebrew source rehome` where toml is in scope.
 
 
 // ============================================================
