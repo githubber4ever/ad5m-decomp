@@ -2,9 +2,51 @@
 #include <stddef.h>
 #include <unistd.h>
 #include <string>
-#include <QtCore/QDebug>
-#include <QtCore/QString>
-#include <QtCore/QByteArray>
+
+// Local Qt stubs (this TU predates the Qt-header batch-11 pattern and its
+// recorded cflags carry no Qt -I path; stub layouts match the disassembly:
+// QString/QByteArray are single shared-Data pointers with atomic refcounts).
+class QDebug;
+QDebug qDebug();
+class QDebug {
+public:
+    QDebug &operator<<(const char *s);
+};
+
+class QByteArray {
+public:
+    struct Data { int ref; int size; uint8_t pad[4]; char *data; };
+    Data *d;
+    QByteArray() : d(0) {}
+    QByteArray(const QByteArray &o) : d(o.d) {
+        if (d) __sync_fetch_and_add(&d->ref, 1);
+    }
+    ~QByteArray() {
+        if (d && __sync_fetch_and_sub(&d->ref, 1) == 1) {
+            extern void QByteArray_free(Data *);
+            QByteArray_free(d);
+        }
+    }
+    const char *constData() const { return d ? d->data : ""; }
+    int size() const { return d ? d->size : 0; }
+};
+
+class QString {
+public:
+    struct Data { int ref; int size; uint8_t pad[4]; char *data; };
+    Data *d;
+    QString() : d(0) {}
+    QString(const QString &o) : d(o.d) {
+        if (d) __sync_fetch_and_add(&d->ref, 1);
+    }
+    ~QString() {
+        if (d && __sync_fetch_and_sub(&d->ref, 1) == 1) {
+            extern void QString_free(Data *);
+            QString_free(d);
+        }
+    }
+    QByteArray toAscii() const;
+};
 
 class QObject {
 public:

@@ -46,12 +46,9 @@ struct LongFitsIntoSizeTMinusOne {
 
 // ADDRESS: FIRMWAREEXE 0x0034f1dc
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml225LongFitsIntoSizeTMinusOneILb1EE4FitsEm
-template<bool B>
-bool LongFitsIntoSizeTMinusOne<B>::Fits(unsigned long value) {
+template<> bool AlibabaCloud::OSS::tinyxml2::LongFitsIntoSizeTMinusOne<true>::Fits(unsigned long value) {
     return value < static_cast<size_t>(-1);
 }
-
-template struct LongFitsIntoSizeTMinusOne<true>;
 
 class XMLUtil {
 public:
@@ -69,37 +66,37 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0034a79c
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToStrEiPci
-void XMLUtil::ToStr(int v, char* buffer, int bufferSize) {
+void AlibabaCloud::OSS::tinyxml2::XMLUtil::ToStr(int v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%d", v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034a7c0
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToStrEjPci
-void XMLUtil::ToStr(unsigned v, char* buffer, int bufferSize) {
+void AlibabaCloud::OSS::tinyxml2::XMLUtil::ToStr(unsigned v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%u", v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034a824
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToStrEfPci
-void XMLUtil::ToStr(float v, char* buffer, int bufferSize) {
+void AlibabaCloud::OSS::tinyxml2::XMLUtil::ToStr(float v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%.8g", v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034a858
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToStrEdPci
-void XMLUtil::ToStr(double v, char* buffer, int bufferSize) {
+void AlibabaCloud::OSS::tinyxml2::XMLUtil::ToStr(double v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%.17g", v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034a888
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToStrExPci
-void XMLUtil::ToStr(int64_t v, char* buffer, int bufferSize) {
+void AlibabaCloud::OSS::tinyxml2::XMLUtil::ToStr(int64_t v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%lld", static_cast<long long>(v));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034a8b8
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToIntEPKcPi
-bool XMLUtil::ToInt(const char* str, int* value) {
+bool AlibabaCloud::OSS::tinyxml2::XMLUtil::ToInt(const char* str, int* value) {
     if (sscanf(str, "%d", value) == 1) {
         return true;
     }
@@ -108,7 +105,7 @@ bool XMLUtil::ToInt(const char* str, int* value) {
 
 // ADDRESS: FIRMWAREEXE 0x0034a8f4
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil10ToUnsignedEPKcPj
-bool XMLUtil::ToUnsigned(const char* str, unsigned* value) {
+bool AlibabaCloud::OSS::tinyxml2::XMLUtil::ToUnsigned(const char* str, unsigned* value) {
     if (sscanf(str, "%u", value) == 1) {
         return true;
     }
@@ -117,7 +114,7 @@ bool XMLUtil::ToUnsigned(const char* str, unsigned* value) {
 
 // ADDRESS: FIRMWAREEXE 0x0034a9b8
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil7ToFloatEPKcPf
-bool XMLUtil::ToFloat(const char* str, float* value) {
+bool AlibabaCloud::OSS::tinyxml2::XMLUtil::ToFloat(const char* str, float* value) {
     if (sscanf(str, "%f", value) == 1) {
         return true;
     }
@@ -126,7 +123,7 @@ bool XMLUtil::ToFloat(const char* str, float* value) {
 
 // ADDRESS: FIRMWAREEXE 0x0034a9f4
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil8ToDoubleEPKcPd
-bool XMLUtil::ToDouble(const char* str, double* value) {
+bool AlibabaCloud::OSS::tinyxml2::XMLUtil::ToDouble(const char* str, double* value) {
     if (sscanf(str, "%lf", value) == 1) {
         return true;
     }
@@ -145,7 +142,7 @@ private:
 
 // ADDRESS: FIRMWAREEXE 0x00349ff0
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27StrPair5ResetEv
-void StrPair::Reset() {
+void AlibabaCloud::OSS::tinyxml2::StrPair::Reset() {
     if (_flags & NEEDS_DELETE) {
         delete[] _start;
     }
@@ -171,11 +168,11 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0034b6a8
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLCommentC1EPNS1_11XMLDocumentE
-XMLComment::XMLComment(XMLDocument* doc) : XMLNode(doc) {}
+AlibabaCloud::OSS::tinyxml2::XMLComment::XMLComment(XMLDocument* doc) : XMLNode(doc) {}
 
 // ADDRESS: FIRMWAREEXE 0x0034b6d4
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLCommentD1Ev
-XMLComment::~XMLComment() {}
+AlibabaCloud::OSS::tinyxml2::XMLComment::~XMLComment() {}
 
 class __attribute__((visibility("hidden"))) XMLDeclaration : public XMLNode {
 public:
@@ -185,11 +182,11 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0034b820
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml214XMLDeclarationC1EPNS1_11XMLDocumentE
-XMLDeclaration::XMLDeclaration(XMLDocument* doc) : XMLNode(doc) {}
+AlibabaCloud::OSS::tinyxml2::XMLDeclaration::XMLDeclaration(XMLDocument* doc) : XMLNode(doc) {}
 
 // ADDRESS: FIRMWAREEXE 0x0034b84c
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml214XMLDeclarationD1Ev
-XMLDeclaration::~XMLDeclaration() {}
+AlibabaCloud::OSS::tinyxml2::XMLDeclaration::~XMLDeclaration() {}
 
 class __attribute__((visibility("hidden"))) XMLUnknown : public XMLNode {
 public:
@@ -199,11 +196,11 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0034b998
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLUnknownC1EPNS1_11XMLDocumentE
-XMLUnknown::XMLUnknown(XMLDocument* doc) : XMLNode(doc) {}
+AlibabaCloud::OSS::tinyxml2::XMLUnknown::XMLUnknown(XMLDocument* doc) : XMLNode(doc) {}
 
 // ADDRESS: FIRMWAREEXE 0x0034b9c4
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLUnknownD1Ev
-XMLUnknown::~XMLUnknown() {}
+AlibabaCloud::OSS::tinyxml2::XMLUnknown::~XMLUnknown() {}
 
 class __attribute__((visibility("hidden"))) XMLText : public XMLNode {
 public:
@@ -217,11 +214,11 @@ private:
 
 // ADDRESS: FIRMWAREEXE 0x0034e570
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLTextC1EPNS1_11XMLDocumentE
-XMLText::XMLText(XMLDocument* doc) : XMLNode(doc), _isCData(false) {}
+AlibabaCloud::OSS::tinyxml2::XMLText::XMLText(XMLDocument* doc) : XMLNode(doc), _isCData(false) {}
 
 // ADDRESS: FIRMWAREEXE 0x0034e5a4
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLTextD1Ev
-XMLText::~XMLText() {}
+AlibabaCloud::OSS::tinyxml2::XMLText::~XMLText() {}
 
 class __attribute__((visibility("hidden"))) XMLVisitor {
 public:
@@ -231,11 +228,11 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0034eadc
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLVisitorC1Ev
-XMLVisitor::XMLVisitor() {}
+AlibabaCloud::OSS::tinyxml2::XMLVisitor::XMLVisitor() {}
 
 // ADDRESS: FIRMWAREEXE 0x0034e130
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLVisitorD1Ev
-XMLVisitor::~XMLVisitor() {}
+AlibabaCloud::OSS::tinyxml2::XMLVisitor::~XMLVisitor() {}
 
 class XMLPrinter : public XMLVisitor {
 public:
@@ -258,34 +255,34 @@ private:
 
 // ADDRESS: FIRMWAREEXE 0x0034eab8
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5WriteEPKc
-void XMLPrinter::Write(const char* data) {
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::Write(const char* data) {
     Write(data, strlen(data));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034dfa0
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_10XMLCommentE
-bool XMLPrinter::Visit(const XMLComment& comment) {
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLComment& comment) {
     PushComment(comment.Value());
     return true;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034dfc8
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_14XMLDeclarationE
-bool XMLPrinter::Visit(const XMLDeclaration& declaration) {
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLDeclaration& declaration) {
     PushDeclaration(declaration.Value());
     return true;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034dff0
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_10XMLUnknownE
-bool XMLPrinter::Visit(const XMLUnknown& unknown) {
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLUnknown& unknown) {
     PushUnknown(unknown.Value());
     return true;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034df70
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_7XMLTextE
-bool XMLPrinter::Visit(const XMLText& text) {
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLText& text) {
     PushText(text.Value(), text.CData());
     return true;
 }
