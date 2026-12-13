@@ -217,14 +217,14 @@ class TestFFStartupCompat(unittest.TestCase):
             # Verify SIGTERM terminates supervisor cleanly.
             ui.write_text("#!/bin/sh\nsleep 30\n", encoding="utf-8")
             ui.chmod(0o755)
-            proc = subprocess.Popen(
+            with subprocess.Popen(
                 [str(self.bin_path), "--root", str(root)],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
-            )
-            time.sleep(0.1)
-            proc.send_signal(signal.SIGTERM)
-            rc = proc.wait(timeout=5)
+            ) as proc:
+                time.sleep(0.1)
+                proc.send_signal(signal.SIGTERM)
+                rc = proc.wait(timeout=5)
             self.assertEqual(rc, 0)
 
 
