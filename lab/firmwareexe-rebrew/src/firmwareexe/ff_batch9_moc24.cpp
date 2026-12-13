@@ -1,3 +1,12 @@
+// TU layout: moc_customTemp.cpp (original FILE symbol) - the
+// qt_static_metacall dispatch for CustomTemp only (-O2, same flags as
+// the moc_meta_object/moc_metacall TUs). Companions: metaObject
+// 0x0026cd04 in moc_meta_object.cpp, qt_metacall 0x0026ce28 in
+// moc_metacall.cpp. The unanchored qt_metacall body below duplicates
+// that VA but is load-bearing: without a caller in this TU, -O2
+// partial inlining no longer emits the .part.0 clone at 0x0026cd18
+// (verified: removal turns 0x0026cdc8 into a 176B SIZE_MISMATCH).
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);

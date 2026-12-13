@@ -1,5 +1,12 @@
 #include <stdint.h>
 
+// TU layout: metaObject() accessors in VA order (one class block
+// each). Original layout is one moc_<Class>.cpp TU per class (FILE
+// symbols, e.g. moc_customTemp.cpp, moc_nimManager.cpp); the matching
+// qt_static_metacall dispatches live in ff_batch9_mocNN.cpp /
+// ff_batch10_net_cloud2.cpp, qt_metacall in moc_metacall.cpp and
+// qt_metacast in moc_metacast.cpp. Keep this TU metaObject-only.
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     const QMetaObject *superdata;

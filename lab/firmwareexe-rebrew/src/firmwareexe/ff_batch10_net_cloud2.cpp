@@ -1,3 +1,11 @@
+// TU layout: moc_nimManager.cpp (original FILE symbol) - the
+// qt_static_metacall dispatch for NimManager only (-O2
+// -ffunction-sections, same flags as moc_meta_object/moc_metacall).
+// Companions stay in their moc TUs: metaObject 0x00271e24 in
+// moc_meta_object.cpp, qt_metacall 0x00272040 and qt_metacast in
+// moc_metacall.cpp/moc_metacast.cpp; nimManager.cpp bodies live in
+// nim_manager.cpp/ff_batch10_net_cloud.cpp. Do not fold them in here.
+
 #include <stdint.h>
 #include <stddef.h>
 #include <string>

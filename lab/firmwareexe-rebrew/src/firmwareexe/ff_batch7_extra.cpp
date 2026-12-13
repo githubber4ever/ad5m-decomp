@@ -8,6 +8,14 @@
 #include <pthread.h>
 #include <termios.h>
 
+// TU layout: single -O2 (project-default) batch TU; bodies below in VA
+// order grouped by owning class cluster (Config/GetConfigFile,
+// MainWindow/cameraOpThread, filament dialogs, FanRunInfo, VideoNetwork).
+// Original per-class TUs (mainwindow.cpp, moreInfo.cpp, ...) map to the
+// ff_batchNN class clusters; moc_* bodies for these classes live in the
+// moc_* TUs (moc_meta_object/moc_metacall/moc_metacast) and
+// ff_batch9_mocNN.cpp - do not fold them in here.
+
 class QObject {
 public:
     QObject(QObject *parent = 0);
@@ -98,12 +106,12 @@ public:
     };
 };
 
+// --- MqttManager::MqttCallback (0x00043004) ---
 // ADDRESS: FIRMWAREEXE 0x00043004
 // SYMBOL: _ZN11MqttManager12MqttCallbackD0Ev
 MqttManager::MqttCallback::~MqttCallback()
 {
 }
-
 class Config {
 public:
     uint8_t pad0[0xa8];
@@ -115,7 +123,6 @@ public:
     static Config *getInstance();
     uint64_t getCmdLastMsgId();
 };
-
 // ADDRESS: FIRMWAREEXE 0x000ecb18
 uint64_t Config::getCmdLastMsgId()
 {
@@ -128,14 +135,12 @@ uint64_t Config::getCmdLastMsgId()
     m_mutex.unlock();
     return m_cmdLastMsgId;
 }
-
 class GetConfigFile {
 public:
     Config *m_cfg;
     GetConfigFile();
     ~GetConfigFile();
 };
-
 // ADDRESS: FIRMWAREEXE 0x000f8358
 // SYMBOL: _ZN13GetConfigFileC1Ev
 GetConfigFile::GetConfigFile()
@@ -149,7 +154,6 @@ GetConfigFile *getConfigFile()
     static GetConfigFile instance;
     return &instance;
 }
-
 class FanRunInfo {
 public:
     bool b0, b1, b2, b3;
@@ -161,7 +165,6 @@ public:
     FanRunInfo();
     ~FanRunInfo();
 };
-
 // ADDRESS: FIRMWAREEXE 0x00184b3c
 // SYMBOL: _ZN10FanRunInfoC1Ev
 FanRunInfo::FanRunInfo()
@@ -176,7 +179,6 @@ FanRunInfo::FanRunInfo()
 FanRunInfo::~FanRunInfo()
 {
 }
-
 class VideoNetwork {
 public:
     long m_timeout;        // +0
@@ -184,7 +186,6 @@ public:
     VideoNetwork(long timeout);
     ~VideoNetwork();
 };
-
 // ADDRESS: FIRMWAREEXE 0x0020f8f0
 // SYMBOL: _ZN12VideoNetworkC1El
 VideoNetwork::VideoNetwork(long timeout)
@@ -199,13 +200,11 @@ VideoNetwork::~VideoNetwork()
 {
     pthread_mutex_destroy(&m_mtx);
 }
-
 class OssLogUploader : public QObject {
 public:
     OssLogUploader(QObject *parent = 0);
     virtual ~OssLogUploader();
 };
-
 // ADDRESS: FIRMWAREEXE 0x0025d71c
 // SYMBOL: _ZN14OssLogUploaderC2EP7QObject
 OssLogUploader::OssLogUploader(QObject *parent) : QObject(parent)
@@ -214,7 +213,7 @@ OssLogUploader::OssLogUploader(QObject *parent) : QObject(parent)
 }
 
 // ============================================================
-// Serial / SerialObject / MainWindow / PreBuild / Filament / MachineInfo / AppClient
+// SerialObject / MainWindow / PreBuild / NetworkWifi / filament dialogs
 // ============================================================
 
 struct VirtualSdcardInfo {
@@ -226,7 +225,6 @@ struct VirtualSdcardInfo {
     int i12;          // +12
     int i16;          // +16
 };
-
 class SerialObject {
 public:
     uint8_t pad0[0x1b4];
@@ -235,7 +233,6 @@ public:
 
     void getVSInfoFilament(VirtualSdcardInfo &out);
 };
-
 // ADDRESS: FIRMWAREEXE 0x000b6670
 void SerialObject::getVSInfoFilament(VirtualSdcardInfo &out)
 {
@@ -248,13 +245,11 @@ void SerialObject::getVSInfoFilament(VirtualSdcardInfo &out)
     out.i16 = m_vsInfo.i16;
     m_vsMutex.unlock();
 }
-
 class PolarClient : public QObject {
 public:
     uint8_t pad[0x10c]; // total 272B
     PolarClient();
 };
-
 struct Ui_MainWindow {
     void *p0;
     QWidget *w4;    // +4
@@ -263,7 +258,6 @@ struct Ui_MainWindow {
     QWidget *w44;   // +0x44
     QWidget *w48;   // +0x48
 };
-
 class MainWindow : public QWidget {
 public:
     uint8_t pad0[0x170];
@@ -281,7 +275,6 @@ public:
     void doCloseCameraSync();
     void sigCameraOpFinished(bool isOpen, bool ok);
 };
-
 // ADDRESS: FIRMWAREEXE 0x0004583c
 void MainWindow::startPolarCloud()
 {
@@ -301,11 +294,11 @@ void MainWindow::on_Next_clicked()
     QTimer::singleShot(10, this, "1showGuiderStart()");
     update();
 }
-
 struct CameraOpArg {
     MainWindow *mw;
     bool isOpen;
 };
+
 
 // ADDRESS: FIRMWAREEXE 0x000524ac
 void *cameraOpThread(void *arg)
@@ -327,13 +320,11 @@ void *cameraOpThread(void *arg)
     mw->sigCameraOpFinished(isOpen, ok);
     pthread_exit(0);
 }
-
 struct Ui_PreBuild {
     uint8_t pad[0x20];
     QWidget *w20; // +32
     QWidget *w24; // +36
 };
-
 extern QWidget *g_uncompressDialog;
 
 class PreBuild : public QWidget {
@@ -345,7 +336,6 @@ public:
     void getFileInfo();
     void doEndUncompress();
 };
-
 // ADDRESS: FIRMWAREEXE 0x0009f494
 void PreBuild::doEndUncompress()
 {
@@ -361,30 +351,27 @@ void PreBuild::doEndUncompress()
     }
     getFileInfo();
 }
-
 class NetworkWifi : public QWidget {
 public:
     uint8_t pad[0x34];
     QString m_ssid; // +0x38
     void changeUIForWIFIConnected(QString ssid);
 };
-
 // ADDRESS: FIRMWAREEXE 0x000dc76c
 void NetworkWifi::changeUIForWIFIConnected(QString ssid)
 {
     m_ssid = ssid;
     QTimer::singleShot(1000, this, "1showWifiList()");
 }
-
 enum Filament_Type {
     FILAMENT_CUSTOM = 12
 };
-
 class CustomTemp : public QWidget {
 public:
     uint8_t pad[0x20]; // total 36B
     CustomTemp(QWidget *parent = 0);
 };
+
 extern CustomTemp *g_customTemp;
 
 class SelectFilament : public QWidget {
@@ -417,7 +404,6 @@ void SelectFilament::getTempValue(int temp)
     chooseFilamentFinished(FILAMENT_CUSTOM);
     QObject::disconnect(g_customTemp, "2sig_temp(int)", this, "1getTempValue(int)");
 }
-
 class LoadFilament : public QWidget {
 public:
     uint8_t pad0[0x1c];
@@ -426,7 +412,6 @@ public:
     void on_showFilamentType_clicked();
     void confirmType(Filament_Type t, int temp);
 };
-
 // ADDRESS: FIRMWAREEXE 0x0011b8b0
 void LoadFilament::on_showFilamentType_clicked()
 {
@@ -444,7 +429,6 @@ void LoadFilament::confirmType(Filament_Type t, int temp)
     showFilamentType(t, true);
     m_temp = temp;
 }
-
 class GuiderFilament : public QWidget {
 public:
     uint8_t pad0[0x1c];
@@ -452,7 +436,6 @@ public:
     void showFilamentType(Filament_Type t);
     void confirmType(Filament_Type t, int temp);
 };
-
 // ADDRESS: FIRMWAREEXE 0x0018d88c
 void GuiderFilament::confirmType(Filament_Type t, int temp)
 {
@@ -460,7 +443,6 @@ void GuiderFilament::confirmType(Filament_Type t, int temp)
     showFilamentType(t);
     m_temp = temp;
 }
-
 class ChangeFilament : public QWidget {
 public:
     uint8_t pad0[0x1c];
@@ -468,7 +450,6 @@ public:
     void showFilamentType(Filament_Type t, bool flag);
     void confirmType(Filament_Type t, int temp);
 };
-
 // ADDRESS: FIRMWAREEXE 0x001a6a58
 void ChangeFilament::confirmType(Filament_Type t, int temp)
 {
@@ -476,19 +457,18 @@ void ChangeFilament::confirmType(Filament_Type t, int temp)
     showFilamentType(t, true);
     m_temp = temp;
 }
-
 class MoreInfo : public QWidget {
 public:
     uint8_t pad[0x28]; // total 44B
     MoreInfo(QWidget *parent = 0);
 };
+
 extern MoreInfo *g_moreInfo;
 
 struct Ui_MachineInfo {
     uint8_t pad[0xfc];
     QWidget *debugBtn; // +0xfc
 };
-
 class MachineInfo : public QWidget {
 public:
     uint8_t pad0[0x10];
@@ -497,7 +477,6 @@ public:
     QTimer *m_timer;    // +0x1c
     void slot_debug();
 };
-
 // ADDRESS: FIRMWAREEXE 0x0019ed7c
 void MachineInfo::slot_debug()
 {
@@ -508,5 +487,3 @@ void MachineInfo::slot_debug()
         g_moreInfo->setVisible(true);
     }
 }
-
-
