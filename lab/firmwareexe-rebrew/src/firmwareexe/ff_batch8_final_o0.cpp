@@ -1,3 +1,6 @@
+// -O0 TU (do not merge with -O2 Qt TUs): CloudClient + ffupserver
+// UpdateServerImpl tail functions; VAs verified contiguous per class
+// (0x2c72c0-0x2c73c8, 0x2cb870/0x2ce560) via rebrew-functions.toml.
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -46,7 +49,8 @@ public:
     int readRegistrationCodeFromLocal(const std::string &path, std::string &code);
 };
 
-// 0x002c72c0
+// ADDRESS: FIRMWAREEXE 0x002c72c0
+// SYMBOL: _ZN11CloudClientD1Ev
 CloudClient::~CloudClient()
 {
     if (m_thread != 0) {
@@ -65,7 +69,8 @@ CloudClient::~CloudClient()
     pthread_attr_destroy(&m_attr);
 }
 
-// 0x002c73c8
+// ADDRESS: FIRMWAREEXE 0x002c73c8
+// SYMBOL: _ZN11CloudClient29readRegistrationCodeFromLocalERKSsRSs
 int CloudClient::readRegistrationCodeFromLocal(const std::string &path, std::string &code)
 {
     char buf[32];
@@ -134,8 +139,9 @@ public:
                  const std::function<void(PackageType, double, double)> &progressCb);
 };
 
-// 0x002cb870
-UpdateServerImpl::~UpdateServerImpl()
+// ADDRESS: FIRMWAREEXE 0x002cb870
+// SYMBOL: _ZN10ffupserver16UpdateServerImplD1Ev
+ffupserver::UpdateServerImpl::~UpdateServerImpl()
 {
     if (threadExist(m_checkThread)) {
         pthread_cancel(m_checkThread);
@@ -148,8 +154,8 @@ UpdateServerImpl::~UpdateServerImpl()
     pthread_attr_destroy(&m_attr);
 }
 
-// 0x002ce560
-int UpdateServerImpl::download(const DownloadParam &param,
+// 0x002ce560 (bare anchor retained: toml name is download(async); format-3 anchor mismatches, see ff_batch8_final_o0 warning)
+int ffupserver::UpdateServerImpl::download(const DownloadParam &param,
                                const std::function<void(int, const std::string &)> &cb,
                                const std::function<void(PackageType, double, double)> &progressCb)
 {

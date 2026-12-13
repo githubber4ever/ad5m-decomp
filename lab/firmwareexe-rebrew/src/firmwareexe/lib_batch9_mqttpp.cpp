@@ -56,6 +56,60 @@ private:
     std::string enabledCipherSuites_;
 };
 
+// ADDRESS: FIRMWAREEXE 0x003775a4
+// SYMBOL: _ZN4mqtt15connect_options14set_propertiesERKNS_10propertiesE
+void mqtt::connect_options::set_properties(const properties& props) {
+    props_ = props;
+    connectProperties_ = &props_.c_struct();
+    mqttVersion_ = 5;
+}
+
+// ADDRESS: FIRMWAREEXE 0x003775bc
+// SYMBOL: _ZN4mqtt15connect_options14set_propertiesEONS_10propertiesE
+void mqtt::connect_options::set_properties(properties&& props) {
+    props_ = std::move(props);
+    connectProperties_ = &props_.c_struct();
+    mqttVersion_ = 5;
+}
+
+// ADDRESS: FIRMWAREEXE 0x003775d4
+// SYMBOL: _ZN4mqtt15connect_options14set_http_proxyERKSs
+void mqtt::connect_options::set_http_proxy(const std::string& httpProxy) {
+    httpProxy_ = httpProxy;
+    httpProxyPtr_ = c_str_opt(httpProxy_);
+}
+
+// ADDRESS: FIRMWAREEXE 0x003775f4
+// SYMBOL: _ZN4mqtt15connect_options15set_https_proxyERKSs
+void mqtt::connect_options::set_https_proxy(const std::string& httpsProxy) {
+    httpsProxy_ = httpsProxy;
+    httpsProxyPtr_ = c_str_opt(httpsProxy_);
+}
+
+class create_options {
+public:
+    create_options();
+    create_options(int mqttVersion, int maxBufferedMessages);
+private:
+    char struct_id[4];
+    int struct_version;
+    int sendWhileDisconnected;
+    int maxBufferedMessages;
+    int MQTTVersion;
+};
+
+// ADDRESS: FIRMWAREEXE 0x00379308
+// SYMBOL: _ZN4mqtt14create_optionsC1Eii
+mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages)
+    : create_options() {
+    MQTTVersion = mqttVersion;
+    if (maxBufferedMessages != 0) {
+        sendWhileDisconnected = 1;
+        this->maxBufferedMessages = maxBufferedMessages;
+    }
+}
+
+} // namespace mqtt
 // ADDRESS: FIRMWAREEXE 0x0037c10c
 // SYMBOL: _ZN4mqtt11ssl_options15set_trust_storeERKSs
 void mqtt::ssl_options::set_trust_store(const std::string& trustStore) {
@@ -119,57 +173,3 @@ private:
     std::string httpsProxy_;
 };
 
-// ADDRESS: FIRMWAREEXE 0x003775a4
-// SYMBOL: _ZN4mqtt15connect_options14set_propertiesERKNS_10propertiesE
-void mqtt::connect_options::set_properties(const properties& props) {
-    props_ = props;
-    connectProperties_ = &props_.c_struct();
-    mqttVersion_ = 5;
-}
-
-// ADDRESS: FIRMWAREEXE 0x003775bc
-// SYMBOL: _ZN4mqtt15connect_options14set_propertiesEONS_10propertiesE
-void mqtt::connect_options::set_properties(properties&& props) {
-    props_ = std::move(props);
-    connectProperties_ = &props_.c_struct();
-    mqttVersion_ = 5;
-}
-
-// ADDRESS: FIRMWAREEXE 0x003775d4
-// SYMBOL: _ZN4mqtt15connect_options14set_http_proxyERKSs
-void mqtt::connect_options::set_http_proxy(const std::string& httpProxy) {
-    httpProxy_ = httpProxy;
-    httpProxyPtr_ = c_str_opt(httpProxy_);
-}
-
-// ADDRESS: FIRMWAREEXE 0x003775f4
-// SYMBOL: _ZN4mqtt15connect_options15set_https_proxyERKSs
-void mqtt::connect_options::set_https_proxy(const std::string& httpsProxy) {
-    httpsProxy_ = httpsProxy;
-    httpsProxyPtr_ = c_str_opt(httpsProxy_);
-}
-
-class create_options {
-public:
-    create_options();
-    create_options(int mqttVersion, int maxBufferedMessages);
-private:
-    char struct_id[4];
-    int struct_version;
-    int sendWhileDisconnected;
-    int maxBufferedMessages;
-    int MQTTVersion;
-};
-
-// ADDRESS: FIRMWAREEXE 0x00379308
-// SYMBOL: _ZN4mqtt14create_optionsC1Eii
-mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages)
-    : create_options() {
-    MQTTVersion = mqttVersion;
-    if (maxBufferedMessages != 0) {
-        sendWhileDisconnected = 1;
-        this->maxBufferedMessages = maxBufferedMessages;
-    }
-}
-
-} // namespace mqtt

@@ -1,3 +1,6 @@
+// Consolidated 2026-12-13: printer_dialogs.cpp UnloadFilament /
+// GuiderLevelPrint / GuiderWifi slots merged here by VA among siblings
+// (see printer_dialogs.cpp header). -O2 Qt flags unchanged.
 #include <QtCore/QCoreApplication>
 #include <QtCore/QEvent>
 #include <QtCore/QFile>
@@ -12,6 +15,7 @@
 #include <QtGui/QProgressBar>
 #include <QtGui/QTextEdit>
 #include <QtGui/QWidget>
+#include <list>
 #include <memory>
 #include <stdint.h>
 #include <stdlib.h>
@@ -86,10 +90,19 @@ public:
 };
 
 namespace WIFINAMESPACE {
+struct wifi_ap_t {
+    uint8_t data[4];
+};
+struct WifiInfo {
+    uint8_t data[4];
+};
 class Wifi {
 public:
     void wifiApStop();
     void wifiStaStop();
+    void wifiStaStart();
+    void wifiConnect(WifiInfo &info);
+    void scan(std::list<wifi_ap_t> &list);
 };
 } // namespace WIFINAMESPACE
 
@@ -342,7 +355,8 @@ struct NetworkEth {
 };
 
 struct GuiderLevelPrint {
-    uint8_t pad_00[0x08];
+    QWidget *w_00;    // 0x00
+    uint8_t pad_04[0x08 - 0x04];
     QWidget *w_08;    // 0x08
     uint8_t pad_0c[0x20 - 0x0c];
     QWidget *w_20;    // 0x20
@@ -400,6 +414,11 @@ struct SetFanDialog {
     QLabel *label_04; // 0x04
 };
 
+struct GuiderWifi {
+    uint8_t pad_00[0x34];
+    QWidget *w_34; // 0x34
+};
+
 struct WaitTempArrive {
     uint8_t pad_00[0x0c];
     QLabel *label_0c; // 0x0c
@@ -440,6 +459,9 @@ public:
     {
         return staticMetaObject.tr(s, c);
     }
+
+    static GuiderLevelPrint *instGuiderLevelPrint;
+    GuiderLevelPrint(QWidget *parent = 0);
 
     Ui::GuiderLevelPrint *ui; // 0x14
     SerialObject *m_serial;   // 0x18
@@ -525,6 +547,33 @@ public:
     void on_btn_cancel_clicked();
 };
 
+// Singleton stubs for cross-dialog navigation from the consolidated
+// printer_dialogs.cpp slots below (firmwareExe .symtab statics:
+// SelectFilament::instSelectFilament @0x6a2068, CustomTemp::
+// instCustomTemp @0x6a2190, GuiderStart::instGuiderStart @0x6a2214,
+// GuiderFilament::instGuiderFilament @0x6a2228,
+// GuiderLevelPrint::instGuiderLevelPrint @0x6a223c; each 4B .bss).
+class SelectFilament : public QWidget {
+public:
+    uint8_t pad0[0x08];
+    SelectFilament(QWidget *parent = 0);
+    static SelectFilament *instSelectFilament;
+};
+
+class CustomTemp : public QWidget {
+public:
+    uint8_t pad0[0x0c];
+    CustomTemp(QWidget *parent = 0);
+    static CustomTemp *instCustomTemp;
+};
+
+class GuiderStart : public QWidget {
+public:
+    uint8_t pad0[0x00];
+    GuiderStart(QWidget *parent = 0);
+    static GuiderStart *instGuiderStart;
+};
+
 class GuiderFilament : public QDialog { // _ZTI14GuiderFilament base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
@@ -544,6 +593,9 @@ public:
     int m_state;            // 0x34
     int m_field38;          // 0x38
     int m_field3c;          // 0x3c
+
+    static GuiderFilament *instGuiderFilament;
+    GuiderFilament(QWidget *parent = 0);
 
     void initWidget();
     void on_cancel_clicked();
@@ -578,9 +630,23 @@ public:
         return staticMetaObject.tr(s, c);
     }
 
-    uint8_t pad_14[0x78 - 0x14];
-    bool m_isConnecting; // 0x78
+    Ui::GuiderWifi *ui;                          // 0x14
+    uint8_t pad_18[0x28 - 0x18];
+    std::list<WIFINAMESPACE::wifi_ap_t> m_apList; // +0x28 (8B -> 0x30)
+    uint8_t pad_30[0x38 - 0x30];
+    QString m_connectedSsid;                      // +0x38
+    WIFINAMESPACE::WifiInfo m_wifiInfo;           // +0x3c (4B -> 0x40)
+    uint8_t pad_40[0x64 - 0x40];
+    WIFINAMESPACE::Wifi *m_wifi;                  // +0x64
+    bool m_isScanning;                            // +0x68
+    uint8_t pad_69[0x6c - 0x69];
+    int m_pageIndex; // +0x6c
+    uint8_t pad_70[0x78 - 0x70];
+    bool m_isConnected; // 0x78 (printer_dialogs name for ff m_isConnecting slot)
 
+    void sig_hideOneLableDialog();
+    void closeOneLabelDialog();
+    void endInitWiFiListAndShow();
     void openOneLabelDialog(QString text);
     void closeMovieDialog();
     void changeUIForWIFIConnected(QString ssid = "");
@@ -603,6 +669,9 @@ public:
     void startSearchWifi();
     void slot_connected();
     void doInitWifi();
+    void startInitWiFiList();
+    void getWIFIList();
+    void getShowList(int page);
     void on_drop_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
@@ -739,7 +808,22 @@ public:
 
     void moveCenter();
     void closeWidget();
+    void showFilamentType(Filament_Type type);
     void on_start_clicked();
+    void on_close_clicked();
+    void on_showFilamentType_clicked();
+    void confirmType(Filament_Type type, int temp);
+    void on_btnPLA_clicked();
+    void on_btnPLA_CF_clicked();
+    void on_btnABS_clicked();
+    void on_btnPETG_clicked();
+    void on_btnPETG_CF_clicked();
+    void on_btnPA_clicked();
+    void on_btnPAHT_clicked();
+    void on_btnPA_CF_clicked();
+    void on_btnPET_CF_clicked();
+    void on_defineType_clicked();
+    void getTempValue(int temp);
 };
 
 class ChangeFilament : public QWidget {
@@ -914,6 +998,27 @@ void GuiderLevelPrint::saveCfg()
     sig_saveCfg();
 }
 
+// Moved from printer_dialogs.cpp (was anchor 0x0x00191704; rehome pending, toml out of scope)
+// Symbol: _ZN16GuiderLevelPrint20on_zAutoStop_clickedEv
+void GuiderLevelPrint::on_zAutoStop_clicked()
+{
+    if (!GuiderFilament::instGuiderFilament) {
+        GuiderFilament::instGuiderFilament = new GuiderFilament(0);
+        GuiderFilament::instGuiderFilament->setVisible(true);
+    }
+    close();
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0019174c; rehome pending, toml out of scope)
+// Symbol: _ZN16GuiderLevelPrint21on_zAutoAgain_clickedEv
+void GuiderLevelPrint::on_zAutoAgain_clicked()
+{
+    ui->w_20->setVisible(true);
+    ui->w_08->setVisible(false);
+    ui->w_00->setVisible(false);
+    QTimer::singleShot(10, this, "1doAutoCalibration()");
+}
+
 // ADDRESS: FIRMWAREEXE 0x00191788
 // SYMBOL: _ZN16GuiderLevelPrint13preTestShaperEv
 void GuiderLevelPrint::preTestShaper()
@@ -950,6 +1055,28 @@ void GuiderLevelPrint::doStartShaper()
 {
     m_serial->cmdShaperCalibration();
     sig_shapeComplete();
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x00191be0; rehome pending, toml out of scope)
+// Symbol: _ZN16GuiderLevelPrint15on_back_clickedEv
+void GuiderLevelPrint::on_back_clicked()
+{
+    if (!GuiderStart::instGuiderStart) {
+        GuiderStart::instGuiderStart = new GuiderStart(0);
+    }
+    GuiderStart::instGuiderStart->setVisible(true);
+    close();
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x00191c24; rehome pending, toml out of scope)
+// Symbol: _ZN16GuiderLevelPrint15on_drop_clickedEv
+void GuiderLevelPrint::on_drop_clicked()
+{
+    if (!GuiderFilament::instGuiderFilament) {
+        GuiderFilament::instGuiderFilament = new GuiderFilament(0);
+        GuiderFilament::instGuiderFilament->setVisible(true);
+    }
+    close();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026d504
@@ -1241,6 +1368,17 @@ void CloudDownLoadProgress::setValue(int value)
     ui->label_10->setText(QString("%1%").arg(percent));
 }
 
+// Moved from printer_dialogs.cpp (was anchor 0x0x0023773c; rehome pending, toml out of scope)
+// Symbol: _ZN10GuiderWifi19closeOneLabelDialogEv
+void GuiderWifi::closeOneLabelDialog()
+{
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        QWidget *w = WaitMovieDialog::instWaitMovieDialog;
+        WaitMovieDialog::instWaitMovieDialog = 0;
+        w->hide();
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x00237754
 // SYMBOL: _ZN10GuiderWifi18openOneLabelDialogE7QString
 void GuiderWifi::openOneLabelDialog(QString text)
@@ -1253,6 +1391,67 @@ void GuiderWifi::openOneLabelDialog(QString text)
     WaitMovieDialog::instWaitMovieDialog->show();
     QCoreApplication::processEvents();
     update();
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x00237820; rehome pending, toml out of scope)
+// Symbol: _ZN10GuiderWifi22endInitWiFiListAndShowEv
+void GuiderWifi::endInitWiFiListAndShow()
+{
+    sig_hideOneLableDialog();
+    m_isScanning = false;
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x00237830; rehome pending, toml out of scope)
+// Symbol: _ZN10GuiderWifi13closeKeyboardEv
+void GuiderWifi::closeKeyboard()
+{
+    ui->w_34->setEnabled(true);
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0023783c; rehome pending, toml out of scope)
+// Symbol: _ZN10GuiderWifi12enableSwitchEv
+void GuiderWifi::enableSwitch()
+{
+    ui->w_34->setEnabled(true);
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x00237b80; rehome pending, toml out of scope)
+// Symbol: _ZN10GuiderWifi24changeUIForWIFIConnectedE7QString
+void GuiderWifi::changeUIForWIFIConnected(QString ssid)
+{
+    m_connectedSsid = ssid;
+    m_isConnected = true;
+    QTimer::singleShot(1000, this, "1on_drop_clicked()");
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x00237ba8; rehome pending, toml out of scope)
+// Symbol: _ZN10GuiderWifi15on_drop_clickedEv
+void GuiderWifi::on_drop_clicked()
+{
+    if (!GuiderLevelPrint::instGuiderLevelPrint) {
+        GuiderLevelPrint::instGuiderLevelPrint = new GuiderLevelPrint(0);
+    }
+    GuiderLevelPrint::instGuiderLevelPrint->setVisible(true);
+    close();
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0023817c; rehome pending, toml out of scope)
+// Symbol: _ZN10GuiderWifi16connectedEapWifiEv
+void GuiderWifi::connectedEapWifi()
+{
+    changeUIForWIFIConnecting();
+    QCoreApplication::processEvents();
+    m_wifi->wifiStaStart();
+    m_wifi->wifiConnect(m_wifiInfo);
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0023b348; rehome pending, toml out of scope)
+// Symbol: _ZN10GuiderWifi17startInitWiFiListEv
+void GuiderWifi::startInitWiFiList()
+{
+    m_wifi->scan(m_apList);
+    getWIFIList();
+    getShowList(m_pageIndex);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00271890
@@ -1691,6 +1890,129 @@ void UnloadFilament::moveCenter()
     if (Print::instPrint == 0) {
         MainWindow::instMainWindow->setPrinterStatus(true, false);
     }
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f6a4; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament16on_close_clickedEv
+void UnloadFilament::on_close_clicked()
+{
+    closeWidget();
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f6a8; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament27on_showFilamentType_clickedEv
+void UnloadFilament::on_showFilamentType_clicked()
+{
+    if (!SelectFilament::instSelectFilament) {
+        SelectFilament::instSelectFilament = new SelectFilament(0);
+        SelectFilament::instSelectFilament->setVisible(true);
+        QObject::connect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)",
+                         this, "1confirmType(Filament_Type,int)");
+    }
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f704; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament11confirmTypeE13Filament_Typei
+void UnloadFilament::confirmType(Filament_Type type, int temp)
+{
+    QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)",
+                        this, "1confirmType(Filament_Type,int)");
+    showFilamentType(type);
+    m_targetTemp = temp;
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f738; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament17on_btnPLA_clickedEv
+void UnloadFilament::on_btnPLA_clicked()
+{
+    m_targetTemp = 220;
+    showFilamentType(Filament_Type_1);
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f744; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament20on_btnPLA_CF_clickedEv
+void UnloadFilament::on_btnPLA_CF_clicked()
+{
+    m_targetTemp = 220;
+    showFilamentType(Filament_Type_2);
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f750; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament17on_btnABS_clickedEv
+void UnloadFilament::on_btnABS_clicked()
+{
+    m_targetTemp = 240;
+    showFilamentType(Filament_Type_3);
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f75c; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament18on_btnPETG_clickedEv
+void UnloadFilament::on_btnPETG_clicked()
+{
+    m_targetTemp = 240;
+    showFilamentType(Filament_Type_4);
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f768; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament21on_btnPETG_CF_clickedEv
+void UnloadFilament::on_btnPETG_CF_clicked()
+{
+    m_targetTemp = 250;
+    showFilamentType(Filament_Type_5);
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f774; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament16on_btnPA_clickedEv
+void UnloadFilament::on_btnPA_clicked()
+{
+    m_targetTemp = 260;
+    showFilamentType(Filament_Type_6);
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f780; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament18on_btnPAHT_clickedEv
+void UnloadFilament::on_btnPAHT_clicked()
+{
+    m_targetTemp = 280;
+    showFilamentType(Filament_Type_9);
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f78c; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament19on_btnPA_CF_clickedEv
+void UnloadFilament::on_btnPA_CF_clicked()
+{
+    m_targetTemp = 300;
+    showFilamentType(Filament_Type_10);
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f798; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament20on_btnPET_CF_clickedEv
+void UnloadFilament::on_btnPET_CF_clicked()
+{
+    m_targetTemp = 300;
+    showFilamentType(Filament_Type_11);
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f7a4; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament21on_defineType_clickedEv
+void UnloadFilament::on_defineType_clicked()
+{
+    if (!CustomTemp::instCustomTemp) {
+        CustomTemp::instCustomTemp = new CustomTemp(0);
+        CustomTemp::instCustomTemp->setVisible(true);
+        QObject::connect(CustomTemp::instCustomTemp, "2sig_sendValue(int)",
+                         this, "1getTempValue(int)");
+    }
+}
+
+// Moved from printer_dialogs.cpp (was anchor 0x0x0011f800; rehome pending, toml out of scope)
+// Symbol: _ZN14UnloadFilament12getTempValueEi
+void UnloadFilament::getTempValue(int temp)
+{
+    m_targetTemp = temp;
+    showFilamentType(Filament_Type_12);
+    QObject::disconnect(CustomTemp::instCustomTemp, "2sig_sendValue(int)",
+                        this, "1getTempValue(int)");
 }
 
 // ADDRESS: FIRMWAREEXE 0x001a5d68
