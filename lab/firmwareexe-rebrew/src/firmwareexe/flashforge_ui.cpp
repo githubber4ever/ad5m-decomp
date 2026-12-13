@@ -119,39 +119,6 @@ void ShowFileList::on_listChara_released()
 {
 }
 
-class Settings {
-public:
-    uint8_t pad0[0x1f0];
-    bool m_flag; // +0x1f0
-
-    void initSettingMaualWidget();
-    void initSettingNetworkWidget();
-    void doRecommendX();
-    void doRecommendY();
-};
-
-// ADDRESS: FIRMWAREEXE 0x000756c8
-void Settings::initSettingMaualWidget()
-{
-    m_flag = false;
-}
-
-// ADDRESS: FIRMWAREEXE 0x000756d0
-void Settings::initSettingNetworkWidget()
-{
-    m_flag = false;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0007b608
-void Settings::doRecommendX()
-{
-}
-
-// ADDRESS: FIRMWAREEXE 0x0007b60c
-void Settings::doRecommendY()
-{
-}
-
 class Filament {
 public:
     uint8_t pad0[0x18];

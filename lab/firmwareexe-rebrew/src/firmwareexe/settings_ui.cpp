@@ -151,6 +151,10 @@ public:
     void on_boxVitration_clicked();
     void on_btnBoxLevel_clicked();
     void on_boxLevel_clicked();
+    void initSettingMaualWidget();
+    void initSettingNetworkWidget();
+    void doRecommendX();
+    void doRecommendY();
 
     const QMetaObject *metaObject() const;
     __attribute__((noinline)) void sig_homeFinished();
@@ -164,6 +168,18 @@ public:
     int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
+
+// ADDRESS: FIRMWAREEXE 0x000756c8
+void Settings::initSettingMaualWidget()
+{
+    m_cloudFlag = false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000756d0
+void Settings::initSettingNetworkWidget()
+{
+    m_cloudFlag = false;
+}
 
 // ADDRESS: FIRMWAREEXE 0x00075f84
 void Settings::showNetworkNone()
@@ -275,6 +291,16 @@ void Settings::on_boxVitration_clicked()
 void Settings::on_boxLevel_clicked()
 {
     on_btnBoxLevel_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0007b608
+void Settings::doRecommendX()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x0007b60c
+void Settings::doRecommendY()
+{
 }
 
 // ADDRESS: FIRMWAREEXE 0x00267cdc
