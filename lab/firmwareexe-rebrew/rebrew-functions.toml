@@ -20731,26 +20731,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000e538c".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "9ca295bbcdda037f161d77311344c901ba90fc6b6ca7ff0f27a6c0af3474674c"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xe538c"
 context_hash = ""
 defines = "(none)"
-input_hash = "e009607dd4dc2b622756728838a28d049a0835d26ba7c785590f54dbfdda4c80"
+input_hash = "d64021830e85b3e38b811c062158d556d206cd14e5bb0644f0ce070adaf4166e"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
 hunks = 1
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x000e5394"]
 size = 8
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -20763,26 +20763,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000e5394".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "44d7a02651398b3aed15c0bdf57f74055327e4ed1d1fd0c7789745fb74c8ba06"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xe5394"
 context_hash = ""
 defines = "(none)"
-input_hash = "d2c7804de6901041c905dc9977db4620f72a858a48510c8b74fbe6280c742c1a"
+input_hash = "d367e7b6d6f2e3f4b05fcb7877dbdf53322377745a1d6d2eeb81a9e935519c84"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
 hunks = 1
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x000e539c"]
 size = 8
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -20795,26 +20795,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000e539c".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "ec0e3431ebb12801471c1146b324e1898af18313629880b12e879f347eb1db74"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xe539c"
 context_hash = ""
 defines = "(none)"
-input_hash = "297bfb3f1405655b92c30332b49436540d236cff4cff1a058afc23df93e9bf72"
+input_hash = "b90b50b74cbd6760d84a096bc8c81c2e21f5b4a162fda540d96b29a764e21c90"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
 hunks = 1
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x000e53a4"]
 size = 28
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -20827,26 +20827,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000e53a4".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "b2531cf9112afe2465b4ba8cf298b140c18215339ef2360ba556af911cb6e50a"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xe53a4"
 context_hash = ""
 defines = "(none)"
-input_hash = "124fcc0b25504caa5eef4acd6ecfa4ae11b89640581879953f1053b4b64896f0"
+input_hash = "106c691598bae829ba1072a595f226a073cb3e2666fa885207c8208609153eca"
 aligned_pairs = 10
 target_instructions = 12
 candidate_instructions = 12
 hunks = 2
 similarity = 83.333333
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x000e5484"]
 size = 18
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -20859,26 +20859,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000e5484".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "0c363acdd168a4aa472786155c9c145e23b1ad4da364cc42d8e070a0b7d4ce24"
 reference_size = "18"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xe5484"
 context_hash = ""
 defines = "(none)"
-input_hash = "4016bb8f432aa8c9a98f7d9b0811a58fdb3f0ca65f1ec89c29d3d517678fe4a4"
+input_hash = "68be0e309617e73c92f82ddcb526025cb57c39ee4c3312a861aeaa7d53e92838"
 aligned_pairs = 4
 target_instructions = 6
 candidate_instructions = 6
 hunks = 2
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x000e56c0"]
 size = 18
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -20891,26 +20891,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000e56c0".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "1e035cb0c61a5cb5d8482ed156d3b845a086db86092b745d58e1e5dadfb260e7"
 reference_size = "18"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xe56c0"
 context_hash = ""
 defines = "(none)"
-input_hash = "51b375784d3c68d8e632ebd0aadb256b7cbe72bb7de2b0975c071d58c210c8a8"
+input_hash = "4355ca8e9556636e14064f0d1f2b3e08a224dcd6e564c2e792d2408bc0d9ca1f"
 aligned_pairs = 4
 target_instructions = 6
 candidate_instructions = 6
 hunks = 2
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x000e56d4"]
 size = 4
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -20923,26 +20923,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000e56d4".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "66b423e536aa7f982bfed0d0dbd56aab2f4cbc4ff40cb7dc3399cb7de6aa2670"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xe56d4"
 context_hash = ""
 defines = "(none)"
-input_hash = "b54f5fecf811512c9378fda730da9880b2a16fbbabc1e780b99e977b14083d0f"
+input_hash = "36d2dfa1e9c68f8971413f5766dbff0429e2eacced48e77c1803a4c5af943dd4"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
 hunks = 1
 similarity = 0.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x000e56d8"]
 size = 8
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -20955,26 +20955,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000e56d8".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "6f8a422901bd36f3ac9320b2acd2d0848a43fbfe5494c54c984ad00d14f8ceea"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xe56d8"
 context_hash = ""
 defines = "(none)"
-input_hash = "1fdb41644c3338dca43de120d704ce8f88e3cc911b0f23655ffce432a7a5b286"
+input_hash = "c3340b99c3ab2445ba586144c3b66079b2a1f5920227e7bf09d59c652970ea67"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
 hunks = 1
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x000e56e0"]
 size = 8
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -20987,26 +20987,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000e56e0".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "dbd3f531b4f25fa77238d89ea1e23fde65cb16826da2825562ee701ba985c95a"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xe56e0"
 context_hash = ""
 defines = "(none)"
-input_hash = "ceec611686b3e350f129adcb2a01505113d729e5c54feef4fffd1e94f5bd39b8"
+input_hash = "8a2b30908b6fc8b3f464b5740bcf2915c16b2c1a26a4db27ba06d641a200ac21"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
 hunks = 1
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x000e56e8"]
 size = 8
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -21019,26 +21019,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000e56e8".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "86a8c87be40f296ccc2292845ae6721c700726465a2aaac44e54ca7d90193978"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xe56e8"
 context_hash = ""
 defines = "(none)"
-input_hash = "31470076e2c86666a6b32549a1068a0229bb25ffc64d362d7573bb0d1c2de7b2"
+input_hash = "34169797fbfaa27ede554dc40a345e03450e459cf89f355f8220c134f1afb84b"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
 hunks = 1
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x000e56f0"]
 size = 18
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -21051,26 +21051,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000e56f0".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "914564a958d7f1ce8297876b25f096e6c2aa55cfa08ffcb9e9703be8b648dae5"
 reference_size = "18"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xe56f0"
 context_hash = ""
 defines = "(none)"
-input_hash = "27d0687e91354f9e8767e2dd8176df02f25548aa069dab59ca230a6e4784d706"
+input_hash = "6f1021beea9ff27cc1fd841091c2e7cc945f6d709128544461ed6bf7be64c135"
 aligned_pairs = 4
 target_instructions = 6
 candidate_instructions = 6
 hunks = 2
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x000e5704"]
 size = 4
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -21083,26 +21083,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000e5704".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "26d150abf14f0ca4b2249a5d914f7e1c890d7837005c155234b54a262311f74d"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xe5704"
 context_hash = ""
 defines = "(none)"
-input_hash = "44891b8dfc57601387eb3636a14f88aa0ce4496a084117984679dcae8ea14af1"
+input_hash = "22d9e24cb2eb9aca04664422ff7f5c8130e6f9bb28cba0fc986400090e6500f9"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
 hunks = 1
 similarity = 0.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x000e5844"]
 size = 18
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -21115,26 +21115,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000e5844".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "7bf12d7ac5020e69d14834d6f5777b469764d416d136e1c1a3fd06671a596810"
 reference_size = "18"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xe5844"
 context_hash = ""
 defines = "(none)"
-input_hash = "409f65d924925f3b4b52157138d743acfd7c5a4a7a3419da8897203529890334"
+input_hash = "6d977a7870fa8c8cda769bb74249d926f889db7ebc740741efced73a7078a3ad"
 aligned_pairs = 4
 target_instructions = 6
 candidate_instructions = 6
 hunks = 2
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x0026a288"]
 size = 20
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -21147,26 +21147,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a288".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "b6a71c809b2d65525cc4d4b471e4cda08a04e98703f3a3fc8749434018e3d01e"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a288"
 context_hash = ""
 defines = "(none)"
-input_hash = "281daa1ab33f326adda33c899b7b4e953c0b5abd94ca9887cf05249d38aa8c79"
+input_hash = "c357c0e20be19806773a4247e0682ef79cdfc0f3004e60f96f5a40abae523a19"
 aligned_pairs = 6
 target_instructions = 8
 candidate_instructions = 8
 hunks = 1
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x0026a420"]
 size = 30
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -21179,26 +21179,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a420".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "e352bfc4c3c8b0c727b897406efe9662566bc40fde1fa5ddea297fc8cf84d5c6"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a420"
 context_hash = ""
 defines = "(none)"
-input_hash = "82f412afec0ee101586389573f3f12bafda874a91d8d1a26f4a2e293c5b57068"
+input_hash = "3f041e70780d982ff4e3b395d691c4429f5b6e5dd2657500b75a82657cc43a50"
 aligned_pairs = 9
 target_instructions = 12
 candidate_instructions = 12
 hunks = 3
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x0026a440"]
 size = 16
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -21211,26 +21211,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a440".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "6ec458494bac50f7ce12ede06e9136be4bfa0541cc1e49f815629863067149cf"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a440"
 context_hash = ""
 defines = "(none)"
-input_hash = "1696f4fc4e17937e0e45ae69a5b86670f07ce29e1f3148c94c517cb2641b7020"
+input_hash = "5a92dfd6fe24de266dd309163c6c111fb4ac4c87706477d98f8ff581805ec977"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x0026a47c"]
 size = 48
 file = "src/firmwareexe/keyboard_ui.cpp"
@@ -21243,26 +21243,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a47c".verification]
-source_hash = "24ff42f72a7ba24f63665d5c402cef41506b6fbafe65bd7d64807d4d34164158"
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
 reference_hash = "038878d0d0925e911ba79478a8b62b3d0785332bfb3f19a15286292e139f3438"
 reference_size = "48"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a47c"
 context_hash = ""
 defines = "(none)"
-input_hash = "17f9fc0724d550e7dec86c3b4cf0bbce9cdc911538f7995e4105d3f07980f763"
+input_hash = "710a5a09fd22c6d45af437e6be180b4006f8a8b37c2ade8681381f5082a08644"
 aligned_pairs = 21
 target_instructions = 22
 candidate_instructions = 22
 hunks = 1
 similarity = 95.454545
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T23:32:27+00:00"
 ["FIRMWAREEXE.0x00075f84"]
 size = 4
 file = "src/firmwareexe/settings_ui.cpp"
@@ -225502,3 +225502,37 @@ similarity = 85.507246
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-13T22:30:45+00:00"
+
+["FIRMWAREEXE.0x000e57a8"]
+size = 156
+updated_by = "test"
+updated_at = "2026-12-13T23:31:02+00:00"
+status = "RELOC"
+similarity = 81.132075
+
+["FIRMWAREEXE.0x000e57a8".verification]
+source_hash = "a074a2a7f96d1da8d4a02a2cf172c84983263cdef19c6ee890869acd7c4f28c5"
+reference_hash = "8128cab93399ae20a2b60727ba35b24362aac8f38082b490989768d7fb03552f"
+reference_size = "156"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0xe57a8"
+context_hash = ""
+defines = "(none)"
+input_hash = "e2796923422c4e4712c920a4e516ef16166fb399148704e359a0734d5710b64b"
+aligned_pairs = 43
+target_instructions = 53
+candidate_instructions = 53
+hunks = 7
+similarity = 81.132075
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-13T23:31:02+00:00"
+
+["FIRMWAREEXE.0x000e5708"]
+blocker = "register allocation: stock mov r6,r0 + case2 ptrs r4/r5/r6/r7 vs candidate mov r4,r0 ptrs r5/r6/r7/r4; const0 via ldr pool vs movw/movt ANCHOR; 156B candidate vs 160B stock"
+updated_by = "blocker"
+updated_at = "2026-12-13T23:32:03+00:00"
