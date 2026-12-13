@@ -150,7 +150,7 @@ void CameraCopyProgressCB(int a, int b)
 // Dialog accept/close/refresh slots
 // ============================================================
 
-class SelectDialog : public QWidget {
+class SelectDialog : public QDialog {
 public:
     void on_confirm_clicked();
 };
@@ -162,7 +162,7 @@ void SelectDialog::on_confirm_clicked()
     close();
 }
 
-class ConfirmDialog : public QWidget {
+class ConfirmDialog : public QDialog {
 public:
     void sigClose();
     void on_close_clicked();
@@ -242,7 +242,7 @@ void CloudDownLoadProgress::closeEvent(QCloseEvent *e)
     e->m_flags |= 4;
 }
 
-class UpdateFirmwareDialog : public QWidget {
+class UpdateFirmwareDialog : public QDialog {
 public:
     void on_ok_clicked();
     void on_forceUpgrade_clicked();
@@ -262,7 +262,7 @@ void UpdateFirmwareDialog::on_forceUpgrade_clicked()
     close();
 }
 
-class DelayDialog : public QWidget {
+class DelayDialog : public QDialog {
 public:
     void on_confirm_clicked();
 };
@@ -384,7 +384,7 @@ void QrencodeApp::on_refresh_clicked()
     createQrencode();
 }
 
-class ErrorDialog : public QWidget {
+class ErrorDialog : public QDialog {
 public:
     void sigClose();
     void on_close_clicked();
@@ -449,7 +449,7 @@ void DrawWidget::on_yDown_clicked()
     update();
 }
 
-class CancelDialog : public QWidget {
+class CancelDialog : public QDialog {
 public:
     void sig_close();
     void setStateClear();

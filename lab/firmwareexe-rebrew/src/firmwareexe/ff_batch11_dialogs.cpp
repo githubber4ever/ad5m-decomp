@@ -470,7 +470,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
-class CloudSliceQueueDialog : public QWidget {
+class CloudSliceQueueDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0)
@@ -479,7 +479,7 @@ public:
     }
 
     Ui::CloudSliceQueueDialog *ui; // 0x14
-    bool m_flag;                   // 0x18
+    bool m_closed;                 // 0x18 (set in closeEvent, ff_batch7_ui2.cpp)
 
     void sig_cancelQueue();
     void setQueueNumber(int num);
@@ -505,7 +505,7 @@ public:
     void on_increase_clicked();
 };
 
-class CloudSliceProgressDialog : public QWidget {
+class CloudSliceProgressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0)
@@ -514,7 +514,7 @@ public:
     }
 
     Ui::CloudSliceProgressDialog *ui; // 0x14
-    bool m_flag;                      // 0x18
+    bool m_closed;                    // 0x18 (set in closeEvent, ff_batch7_ui2.cpp)
 
     void sig_cancelSlice();
     void setProgressValue(int value);
@@ -1058,7 +1058,7 @@ void CloudSliceQueueDialog::on_btn_cancel_clicked()
     SelectDialog *dlg = new SelectDialog(Icon_Type_1, tr("Cancel queue?"), tr("Yes"), tr("No"), 0);
     dlg->setModal(true);
     bool ret = (dlg->exec() == QDialog::Accepted);
-    if (!m_flag && ret) {
+    if (!m_closed && ret) {
         sig_cancelQueue();
         close();
     }
@@ -1071,7 +1071,7 @@ void CloudSliceProgressDialog::on_btn_cancel_clicked()
     SelectDialog *dlg = new SelectDialog(Icon_Type_1, tr("Cancel slicing?"), tr("Yes"), tr("No"), 0);
     dlg->setModal(true);
     bool ret = (dlg->exec() == QDialog::Accepted);
-    if (!m_flag && ret) {
+    if (!m_closed && ret) {
         sig_cancelSlice();
         close();
     }

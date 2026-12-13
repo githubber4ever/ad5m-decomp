@@ -18,6 +18,11 @@ public:
     virtual ~QWidget();
 };
 
+class QDialog : public QWidget {
+public:
+    virtual ~QDialog();
+};
+
 // ============================================================
 // QWidget / QDialog multiple-inheritance destructor thunks
 // ============================================================
@@ -92,7 +97,7 @@ public:
 // SYMBOL: _ZThn8_N8PreBuildD0Ev
 PreBuild::~PreBuild() {}
 
-class SelectDialog : public QWidget {
+class SelectDialog : public QDialog {
 public:
     virtual ~SelectDialog();
 };
@@ -102,7 +107,7 @@ public:
 // SYMBOL: _ZThn8_N12SelectDialogD0Ev
 SelectDialog::~SelectDialog() {}
 
-class ConfirmDialog : public QWidget {
+class ConfirmDialog : public QDialog {
 public:
     virtual ~ConfirmDialog();
 };
@@ -132,7 +137,7 @@ public:
 // SYMBOL: _ZThn8_N15WaitMovieDialogD0Ev
 WaitMovieDialog::~WaitMovieDialog() {}
 
-class ProgressDialog : public QWidget {
+class ProgressDialog : public QDialog {
 public:
     virtual ~ProgressDialog();
 };
@@ -362,7 +367,7 @@ public:
 // SYMBOL: _ZThn8_N14WaitTempArriveD0Ev
 WaitTempArrive::~WaitTempArrive() {}
 
-class UpdateFirmwareDialog : public QWidget {
+class UpdateFirmwareDialog : public QDialog {
 public:
     virtual ~UpdateFirmwareDialog();
 };
@@ -412,7 +417,7 @@ public:
 // SYMBOL: _ZThn8_N12WeightAdjustD0Ev
 WeightAdjust::~WeightAdjust() {}
 
-class DelayDialog : public QWidget {
+class DelayDialog : public QDialog {
 public:
     virtual ~DelayDialog();
 };
@@ -472,7 +477,7 @@ public:
 // SYMBOL: _ZThn8_N14GuiderCompleteD0Ev
 GuiderComplete::~GuiderComplete() {}
 
-class AutoCloseDialog : public QWidget {
+class AutoCloseDialog : public QDialog {
 public:
     virtual ~AutoCloseDialog();
 };
@@ -592,7 +597,7 @@ public:
 // SYMBOL: _ZThn8_N12TestQrencodeD0Ev
 TestQrencode::~TestQrencode() {}
 
-class CompletePrintDialog : public QWidget {
+class CompletePrintDialog : public QDialog {
 public:
     virtual ~CompletePrintDialog();
 };
@@ -602,7 +607,7 @@ public:
 // SYMBOL: _ZThn8_N19CompletePrintDialogD0Ev
 CompletePrintDialog::~CompletePrintDialog() {}
 
-class ErrorDialog : public QWidget {
+class ErrorDialog : public QDialog {
 public:
     virtual ~ErrorDialog();
 };
@@ -642,7 +647,7 @@ public:
 // SYMBOL: _ZThn8_N10DrawWidgetD0Ev
 DrawWidget::~DrawWidget() {}
 
-class ResumeDialog : public QWidget {
+class ResumeDialog : public QDialog {
 public:
     virtual ~ResumeDialog();
 };
@@ -682,7 +687,7 @@ public:
 // SYMBOL: _ZThn8_N22RecoveryProgressDialogD0Ev
 RecoveryProgressDialog::~RecoveryProgressDialog() {}
 
-class CancelDialog : public QWidget {
+class CancelDialog : public QDialog {
 public:
     virtual ~CancelDialog();
 };
@@ -702,7 +707,7 @@ public:
 // SYMBOL: _ZThn8_N12WaitMovieBtnD0Ev
 WaitMovieBtn::~WaitMovieBtn() {}
 
-class CloudSliceQueueDialog : public QWidget {
+class CloudSliceQueueDialog : public QDialog {
 public:
     virtual ~CloudSliceQueueDialog();
 };
@@ -712,7 +717,7 @@ public:
 // SYMBOL: _ZThn8_N21CloudSliceQueueDialogD0Ev
 CloudSliceQueueDialog::~CloudSliceQueueDialog() {}
 
-class CloudSliceProgressDialog : public QWidget {
+class CloudSliceProgressDialog : public QDialog {
 public:
     virtual ~CloudSliceProgressDialog();
 };
