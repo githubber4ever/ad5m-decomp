@@ -173,28 +173,10 @@ public:
 // initSettingCloudWidget, 3 to initSettingCalibrationWidget, 4 to
 // initSettingCameraWidget, 5 to initSettingFilterWidget.
 
-// ADDRESS: FIRMWAREEXE 0x000785d4
-// SYMBOL: _ZN8Settings25on_tabWidget_currentChangedEi
-void Settings::on_tabWidget_currentChanged(int index)
-{
-    switch (index) {
-    case 2:
-        initSettingCloudWidget();
-        return;
-    case 3:
-        initSettingCalibrationWidget();
-        return;
-    case 4:
-        initSettingCameraWidget();
-        return;
-    case 5:
-        initSettingFilterWidget();
-        return;
-    default:
-        break;
-    }
-    m_unk1f0 = false;
-}
+// Settings::on_tabWidget_currentChanged (0x000785d4) is defined in
+// ff_batch11_kb_temp.cpp as _ZN8Settings27on_tabWidget_currentChangedEi
+// (name is 27 chars; the former 25 prefix here truncated it). Not
+// redefined here to avoid a duplicate ADDRESS definition.
 
 // ADDRESS: FIRMWAREEXE 0x0007ac1c
 // SYMBOL: _ZN8Settings18preAutoCalibrationEv

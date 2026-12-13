@@ -33,7 +33,9 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026d444
+// SYMBOL: _ZN14GuiderFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
 // ADDRESS: FIRMWAREEXE 0x0026d488
+// SYMBOL: _ZN14GuiderFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void GuiderFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

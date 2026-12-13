@@ -471,10 +471,6 @@ std::string _b11_qba_pad(QString s)
     return s.toStdString();
 }
 
-// ADDRESS: FIRMWAREEXE 0x001b1dbc
-// SYMBOL: _ZN9AppClient19getHlsStreamAddressEv
-std::string AppClient::getHlsStreamAddress()
-{
-    QString s = MainWindow::instMainWindow->m_hlsStreamAddr;
-    return s.toStdString();
-}
+// AppClient::getHlsStreamAddress (0x001b1dbc) is defined in
+// ff_batch8_ui_dialogs.cpp; not redefined here to avoid a duplicate
+// ADDRESS definition.
