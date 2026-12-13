@@ -112,3 +112,14 @@ void command_st7920_send_data(uint32_t *args) {
     if (len)
         st7920_xmit(s, len, data);
 }
+
+// ADDRESS: MCU 0x08002508
+// ADDRESS: EBOARD 0x08011e6c
+void lcd_st7920_shutdown(void) {
+    uint8_t oid = 0xff;
+    struct st7920 *s;
+    while ((s = oid_next(&oid, command_config_st7920)) != 0) {
+        gpio_out_write(s->sclk, 0);
+        gpio_out_write(s->sid, 0);
+    }
+}

@@ -109,16 +109,16 @@ void command_buttons_add(uint32_t *args) {
     b->pins[pos] = gpio_in_setup(args[2], args[3]);
 }
 
+// ADDRESS: MCU 0x080011e8
+// ADDRESS: EBOARD 0x08010b4c
 void command_buttons_query(uint32_t *args) {
     struct buttons *b = oid_lookup(args[0], command_config_buttons);
     sched_del_timer(&b->timer);
     b->timer.waketime = args[1];
     b->rest_ticks = args[2];
+    b->pressed = b->last_pressed = args[4];
     b->reports_count = 0;
-    uint8_t invert = args[4];
     b->ack_count = 0;
-    b->last_pressed = invert;
-    b->pressed = invert;
     b->retransmit_state = RETRANSMIT_IDLE;
     b->retransmit_count = args[3];
     if ((int8_t)b->retransmit_count < 0) {

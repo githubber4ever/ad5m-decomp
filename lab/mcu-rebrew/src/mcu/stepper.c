@@ -250,7 +250,7 @@ void command_set_next_step_dir(uint32_t *args) {
     irq_enable();
 }
 
-/* 0x08003e28 (near-match: 70/76 B) */
+/* 0x08003e28 / 0x08013770 (near-match: 70/76 B, 2-store swap) */
 void command_reset_step_clock(uint32_t *args) {
     struct stepper *s = oid_lookup(args[0], command_config_stepper);
     uint32_t waketime = args[1];
@@ -260,8 +260,8 @@ void command_reset_step_clock(uint32_t *args) {
         sched_shutdown(lookup_static_string_id("Can't reset time when stepper active"));
     }
     s->time.waketime = waketime;
-    s->flags &= ~SF_NEED_RESET;
     s->next_step_time = waketime;
+    s->flags &= ~SF_NEED_RESET;
     irq_enable();
 }
 

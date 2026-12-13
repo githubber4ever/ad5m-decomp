@@ -125,15 +125,15 @@ static void thermocouple_handle_max31865(struct thermocouple_spi *spi,
 
 static void thermocouple_handle_max6675(struct thermocouple_spi *spi,
                                         uint32_t next_begin_time, uint8_t oid) {
-    uint16_t msg = 0;
-    spidev_transfer(spi->spi, 1, sizeof(msg), (uint8_t *)&msg);
-    uint16_t value = __builtin_bswap16(msg);
+    uint8_t msg[2] = { 0, 0 };
+    spidev_transfer(spi->spi, 1, sizeof(msg), msg);
+    uint16_t value = ((uint16_t)msg[0] << 8) | msg[1];
     thermocouple_respond(spi, next_begin_time, value, 0, oid);
     if (value & 0x04)
         sched_try_shutdown(lookup_static_string_id("Thermocouple reader fault"));
 }
 
-/* 0x08003fc8 (MB) / 0x0801390c (EB) thermocouple_task */
+// ADDRESS: EBOARD 0x0801390c
 void thermocouple_task(void) {
     if (!sched_check_wake(&thermocouple_wake))
         return;

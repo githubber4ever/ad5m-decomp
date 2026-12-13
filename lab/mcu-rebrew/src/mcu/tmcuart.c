@@ -95,23 +95,24 @@ void command_config_tmcuart(uint32_t *args) {
     t->flags = flags;
 }
 
-/* 0x08004204 (near-match: 138/140 B, cmp r3,lr vs cmp lr,r3) */
+// ADDRESS: MCU 0x08004204
+// ADDRESS: EBOARD 0x08013a90
 uint_fast8_t tmcuart_send_event(struct timer *timer) {
     struct tmcuart_s *t = container_of(timer, struct tmcuart_s, timer);
     gpio_out_toggle_noirq(t->tx_pin);
-    uint8_t next_bit = (t->flags ^= TUF_LAST_BIT) & TUF_LAST_BIT;
-    uint8_t pos = t->pos + 1;
-    uint8_t write_count = t->write_count;
+    uint8_t flags = t->flags ^ TUF_LAST_BIT;
+    t->flags = flags;
+    uint8_t next_bit = flags & TUF_LAST_BIT;
+    uint8_t pos = t->pos;
     uint32_t bit_time = t->bit_time;
     uint32_t next_time = bit_time;
-    while (pos < write_count) {
+    while (++pos < t->write_count) {
         uint8_t bit = (t->data[pos / 8] >> (pos % 8)) & 1;
-        if (next_bit != bit) {
+        if (bit != next_bit) {
             t->pos = pos;
             t->timer.waketime += next_time;
             return SF_RESCHEDULE;
         }
-        pos++;
         next_time += bit_time;
     }
     t->timer.waketime += next_time;

@@ -183,15 +183,28 @@ error:
     sched_shutdown(lookup_static_string_id("Message encode error"));
 }
 
+static inline uint8_t readb(const void *addr) {
+    uint8_t v = *(const volatile uint8_t *)addr;
+    __atomic_signal_fence(__ATOMIC_SEQ_CST);
+    return v;
+}
+
+static inline void writeb(void *addr, uint8_t val) {
+    __atomic_signal_fence(__ATOMIC_SEQ_CST);
+    *(volatile uint8_t *)addr = val;
+}
+
+// ADDRESS: MCU 0x080014f8
+// ADDRESS: EBOARD 0x08010e5c
 void command_sendf(const struct command_encoder *ce, ...) {
-    if (*(volatile uint8_t *)&in_sendf)
+    if (readb(&in_sendf))
         return;
-    in_sendf = 1;
+    writeb(&in_sendf, 1);
     va_list args;
     va_start(args, ce);
     console_sendf(ce, args);
     va_end(args);
-    in_sendf = 0;
+    writeb(&in_sendf, 0);
 }
 
 // ADDRESS: MCU 0x08001524
@@ -254,16 +267,22 @@ nak:
     return -1;
 }
 
+static const struct command_parser *command_lookup_parser(uint_fast8_t cmdid) {
+    if (!cmdid || cmdid >= command_index_size) {
+        ff_shutdown_code = 36;
+        sched_shutdown(lookup_static_string_id("Invalid command"));
+    }
+    return &command_index[cmdid];
+}
+
+// ADDRESS: MCU 0x08001610
+// ADDRESS: EBOARD 0x08010f74
 void command_dispatch(uint8_t *buf, uint_fast8_t msglen) {
     uint8_t *p = &buf[MESSAGE_HEADER_SIZE];
     uint8_t *msgend = &buf[msglen - MESSAGE_TRAILER_SIZE];
     while (p < msgend) {
-        uint8_t cmdid = *p++;
-        if (!cmdid || cmdid >= command_index_size) {
-            ff_shutdown_code = 36;
-            sched_shutdown(lookup_static_string_id("Invalid command"));
-        }
-        const struct command_parser *cp = &command_index[cmdid];
+        uint_fast8_t cmdid = *p++;
+        const struct command_parser *cp = command_lookup_parser(cmdid);
         uint32_t args[cp->num_args];
         p = command_parsef(p, msgend, cp, args);
         if (sched_is_shutdown() && !(cp->flags & HF_IN_SHUTDOWN)) {

@@ -72,6 +72,7 @@ void command_config_digital_out(uint32_t *args) {
     move_queue_setup(&d->mq, sizeof(struct digital_move));
 }
 
+/* 0x08001978 / 0x080112dc (draft: 348/380 B) */
 static uint_fast8_t digital_load_event(struct timer *t) {
     struct digital_out_s *d = (struct digital_out_s *)t;
     if (move_queue_empty(&d->mq)) {
@@ -86,14 +87,17 @@ static uint_fast8_t digital_load_event(struct timer *t) {
     move_free(m);
 
     uint32_t end_time = 0;
-    uint32_t max_duration = d->max_duration;
-    if (on_duration && on_duration < d->cycle_time)
+    if (on_duration && on_duration < d->cycle_time) {
         flags |= DF_TOGGLING;
-    else if (!on_duration == !(d->flags & DF_DEFAULT_ON))
-        max_duration = 0;
-    if (max_duration) {
-        flags |= DF_CHECK_END;
-        end_time = d->timer.waketime + max_duration;
+        if (d->max_duration) {
+            flags |= DF_CHECK_END;
+            end_time = d->timer.waketime + d->max_duration;
+        }
+    } else if (!on_duration != !(d->flags & DF_DEFAULT_ON)) {
+        if (d->max_duration) {
+            flags |= DF_CHECK_END;
+            end_time = d->timer.waketime + d->max_duration;
+        }
     }
 
     if (!move_queue_empty(&d->mq)) {

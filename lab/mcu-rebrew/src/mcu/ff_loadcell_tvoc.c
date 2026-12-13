@@ -26,9 +26,9 @@ typedef struct {
 } TIM_TimeBaseInitType;
 
 struct ff_swtimer {
-    uint8_t active;
-    uint8_t expired;
-    uint8_t paused;
+    _Bool active;
+    _Bool expired;
+    _Bool paused;
     uint8_t pad;
     uint32_t start;
     uint32_t period;
@@ -170,7 +170,18 @@ void ff_swtimer_start(struct ff_swtimer *t, uint32_t period) {
     ff_swtimer_tick = 0;
 }
 
-extern uint8_t ff_swtimer_check(struct ff_swtimer *t);
+// ADDRESS: MCU 0x0800597c
+// ADDRESS: EBOARD 0x08014bd0
+__attribute__((noinline))
+_Bool ff_swtimer_check(struct ff_swtimer *t) {
+    if (t->active && !t->expired && !t->paused) {
+        if (t->period <= ff_swtimer_tick - t->start) {
+            t->active = 0;
+            t->expired = 1;
+        }
+    }
+    return t->expired;
+}
 
 extern void uart5_dma_send_10(void);
 extern void uart4_dma_send_10(void);

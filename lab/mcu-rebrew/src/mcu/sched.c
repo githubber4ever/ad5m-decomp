@@ -154,10 +154,16 @@ void sched_wake_task(struct task_wake *w) {
     w->wake = 1;
 }
 
-/* 0x08002c04 (unmatched: uxtb vs and.w) */
+static inline uint8_t readb(const void *addr) {
+    uint8_t v = *(const volatile uint8_t *)addr;
+    barrier();
+    return v;
+}
+
+// ADDRESS: MCU 0x08002c04
+// ADDRESS: EBOARD 0x08012568
 uint8_t sched_check_wake(struct task_wake *w) {
-    uint8_t wake = *(volatile uint8_t *)&w->wake;
-    if (!wake)
+    if (!readb(&w->wake))
         return 0;
     w->wake = 0;
     return 1;

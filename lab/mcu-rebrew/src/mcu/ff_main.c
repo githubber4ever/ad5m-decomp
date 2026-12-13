@@ -51,3 +51,63 @@ void serial_init(void) {
     gpio_peripheral(10, 0x72, 1);
     gpio_peripheral(9, 0x72, 0);
 }
+
+extern void *memmove(void *dst, const void *src, uint32_t n);
+extern int memcmp(const void *s1, const void *s2, uint32_t n);
+extern uint8_t receive_pos;
+extern uint8_t receive_buf[];
+extern int_fast8_t command_find_block(uint8_t *buf, uint_fast8_t buf_len, uint_fast8_t *pop_count);
+extern void command_dispatch(uint8_t *buf, uint_fast8_t msglen);
+extern void command_send_ack(void);
+extern void sched_wake_tasks(void);
+#ifdef BOARD_EBOARD
+extern const uint8_t ff_eboard_magic[32];
+extern void ff_eboard_magic_cb(void);
+#endif
+
+static inline uint8_t readb(const void *addr) {
+    uint8_t v = *(const volatile uint8_t *)addr;
+    __atomic_signal_fence(__ATOMIC_SEQ_CST);
+    return v;
+}
+
+static void console_pop_input(uint_fast8_t len) {
+    uint_fast8_t copied = 0;
+    for (;;) {
+        uint_fast8_t rpos = readb(&receive_pos);
+        uint_fast8_t needcopy = rpos - len;
+        if (needcopy) {
+            memmove(&receive_buf[copied], &receive_buf[copied + len], needcopy - copied);
+            copied = needcopy;
+            sched_wake_tasks();
+        }
+        uint32_t flag = irq_save();
+        if (rpos != readb(&receive_pos)) {
+            irq_restore(flag);
+            continue;
+        }
+        receive_pos = needcopy;
+        irq_restore(flag);
+        break;
+    }
+}
+
+// ADDRESS: MCU 0x080068f0
+// ADDRESS: EBOARD 0x08015af0
+void console_task(void) {
+    uint_fast8_t rpos = readb(&receive_pos);
+    uint_fast8_t pop_count;
+    int_fast8_t ret = command_find_block(receive_buf, rpos, &pop_count);
+    if (ret > 0)
+        command_dispatch(receive_buf, pop_count);
+    if (ret) {
+#ifdef BOARD_EBOARD
+        if (ret < 0 && pop_count == 32 && memcmp(receive_buf, ff_eboard_magic, 32) == 0) {
+            ff_eboard_magic_cb();
+        }
+#endif
+        console_pop_input(pop_count);
+        if (ret > 0)
+            command_send_ack();
+    }
+}

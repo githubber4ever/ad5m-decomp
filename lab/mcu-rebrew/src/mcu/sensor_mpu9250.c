@@ -104,7 +104,7 @@ static inline uint16_t mpu9250_read_fifo_bytes(struct mpu9250 *mp) {
     return (hi << 8) | fifo[1];
 }
 
-/* 0x080033b8 (near-match: epilogue crossjump diff) */
+/* 0x080033b8 / 0x08012d00 (near-match: epilogue crossjump diff) */
 void mpu9250_query(struct mpu9250 *mp, uint8_t oid) {
     uint16_t fifo_bytes = mpu9250_read_fifo_bytes(mp);
     if (fifo_bytes >= 512 - BYTES_PER_SAMPLE)
@@ -159,7 +159,7 @@ static inline void mpu9250_stop(struct mpu9250 *mp, uint8_t oid) {
     mpu9250_status(mp, oid, time1, time2, 0);
 }
 
-/* 0x080034cc (near-match: 263/284 B) */
+/* 0x080034cc / 0x08012e14 (near-match: 284/284 B, reg hoisting diff) */
 void command_query_mpu9250(uint32_t *args) {
     struct mpu9250 *mp = oid_lookup(args[0], command_config_mpu9250);
     if (!args[2]) {

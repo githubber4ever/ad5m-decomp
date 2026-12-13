@@ -45,6 +45,43 @@ void timer_kick(void) {
 void timer_init_noop(void) {
 }
 
+extern uint32_t sched_timer_dispatch(void);
+extern uint8_t sched_tasks_busy(void);
+extern void sched_try_shutdown(uint8_t reason);
+
+/* 0x08006b40 / 0x08015d60 (draft: 156/184 B, spin-loop unroll diff) */
+void SysTick_Handler(void) {
+    irq_disable();
+    uint32_t tru = timer_repeat_until;
+    uint32_t diff;
+    for (;;) {
+        uint32_t next = sched_timer_dispatch();
+        uint32_t now = DWT->CYCCNT;
+        diff = next - now;
+        if ((int32_t)diff > 288)
+            break;
+        if (__builtin_expect((int32_t)(tru - now) < 0, 0)) {
+            if (__builtin_expect((int32_t)diff < -144000, 0))
+                sched_try_shutdown(lookup_static_string_id("Rescheduled timer in the past"));
+            if (sched_tasks_busy()) {
+                timer_repeat_until = now + 14400;
+                diff = 720;
+                break;
+            }
+            tru = now + 72000;
+            timer_repeat_until = tru;
+        }
+        irq_enable();
+        while (__builtin_expect((int32_t)(next - now) > 0, 1))
+            now = DWT->CYCCNT;
+        irq_disable();
+    }
+    SCS->SYST_LOAD = diff;
+    SCS->SYST_VAL = 0;
+    SCS->SYST_LOAD = 0;
+    irq_enable();
+}
+
 // ADDRESS: MCU 0x08006bf8
 // ADDRESS: EBOARD 0x08015e18
 void timer_reset(void) {

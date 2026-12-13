@@ -176,6 +176,33 @@ static uint32_t regs_to_pin(GPIO_Module *regs, uint32_t bit) {
     return 0;
 }
 
+/* 0x08005bb8 / 0x08014e0c (near-match: r7/r8 swap) */
+__attribute__((noipa))
+void gpio_out_reset(struct gpio_out g, uint32_t val) {
+    uint32_t pin = regs_to_pin(g.regs, g.bit);
+    uint32_t flag = irq_save();
+    g.regs->PBSC = val ? g.bit : (g.bit << 16);
+    gpio_peripheral(pin, 1, 0);
+    irq_restore(flag);
+}
+
+/* 0x08005c28 / 0x08014e7c (near-match: 89/96 B, r6/r7 swap) */
+struct gpio_out gpio_out_setup(uint32_t pin, uint32_t val) {
+    if (pin >= 7U * 16U) {
+        ff_shutdown_code = 11;
+        sched_shutdown(lookup_static_string_id("Not an output pin"));
+    }
+    GPIO_Module *regs = digital_regs[pin >> 4];
+    if (!regs) {
+        ff_shutdown_code = 11;
+        sched_shutdown(lookup_static_string_id("Not an output pin"));
+    }
+    enable_pclock((uint32_t)regs);
+    struct gpio_out g = { .regs = regs, .bit = 1UL << (pin & 15U) };
+    gpio_out_reset(g, val);
+    return g;
+}
+
 // ADDRESS: MCU 0x08005c88
 // ADDRESS: EBOARD 0x08014edc
 void gpio_out_toggle_noirq(struct gpio_out g) {

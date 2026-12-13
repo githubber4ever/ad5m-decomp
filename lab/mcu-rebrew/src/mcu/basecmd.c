@@ -216,6 +216,7 @@ void command_get_config(uint32_t *args) {
                   move_count != 0, config_crc, sched_is_shutdown(), move_count);
 }
 
+/* 0x08000e68 / 0x080107e8 (160/160 B, loop rotation diff) */
 void command_finalize_config(uint32_t *args) {
     if (move_count) {
         ff_shutdown_code = 44;
@@ -230,15 +231,19 @@ void command_finalize_config(uint32_t *args) {
     void *end = dynalloc_end();
     uint32_t count = 0;
     do {
-        if (pos + item_size > end)
+        if (__builtin_expect(pos + item_size > end, 0)) {
+            if (!count) {
+                ff_shutdown_code = 41;
+                sched_shutdown(lookup_static_string_id("alloc_chunks failed"));
+            }
             break;
+        }
         pos += item_size;
-        count++;
-    } while (count < 1024);
-    if (!count) {
-        ff_shutdown_code = 41;
-        sched_shutdown(lookup_static_string_id("alloc_chunks failed"));
-    }
+#ifdef BOARD_EBOARD
+    } while (++count < 2048);
+#else
+    } while (++count < 1024);
+#endif
     move_list = alloc_chunk(pos - dynalloc_pos);
     move_count = count;
     move_free_init();
@@ -252,12 +257,12 @@ void command_get_clock(uint32_t *args) {
     command_sendf(lookup_encoder("clock clock=%u"), timer_read_time());
 }
 
+// ADDRESS: MCU 0x08000f28
+// ADDRESS: EBOARD 0x080108a8
 void command_get_uptime(uint32_t *args) {
     (void)args;
     uint32_t cur = timer_read_time();
-    uint32_t high = uptime_high;
-    if (cur < uptime_clock)
-        high++;
+    uint32_t high = uptime_high + (cur < uptime_clock);
     command_sendf(lookup_encoder("uptime high=%u clock=%u"), high, cur);
 }
 

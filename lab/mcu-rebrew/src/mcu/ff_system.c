@@ -63,6 +63,35 @@ void SystemInit(void) {
 #endif
 }
 
+struct rcc_info {
+    volatile uint32_t *en_reg;
+    volatile uint32_t *rst_reg;
+    uint32_t bit;
+};
+
+// ADDRESS: MCU 0x08006494
+// ADDRESS: EBOARD 0x080156a0
+struct rcc_info get_rcc_info(uint32_t periph_base) {
+    if (periph_base >= 0x40018000UL) {
+        return (struct rcc_info){
+            .en_reg = &RCC->AHBPCLKEN,
+            .bit = 1UL << ((periph_base - 0x40018000UL) / 0x400UL),
+        };
+    }
+    if (periph_base >= 0x40010000UL) {
+        return (struct rcc_info){
+            .en_reg = &RCC->APB2PCLKEN,
+            .rst_reg = &RCC->APB2PRST,
+            .bit = 1UL << ((periph_base - 0x40010000UL) / 0x400UL),
+        };
+    }
+    return (struct rcc_info){
+        .en_reg = &RCC->APB1PCLKEN,
+        .rst_reg = &RCC->APB1PRST,
+        .bit = 1UL << ((periph_base - 0x40000000UL) / 0x400UL),
+    };
+}
+
 // ADDRESS: MCU 0x0800651c
 // ADDRESS: EBOARD 0x08015728
 uint32_t get_pclock_frequency(uint32_t periph_base) {
