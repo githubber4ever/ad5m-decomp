@@ -28,10 +28,15 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
 #include <map>
 #include <stack>
 #include <deque>
 #include <string>
+#include <utility>
+#include <algorithm>
+#include <stdexcept>
 
 namespace Json {
 
@@ -53,6 +58,9 @@ enum CommentPlacement {
     numberOfCommentPlacement
 };
 
+class ValueConstIterator;
+class ValueIterator;
+
 class StaticString {
 public:
     explicit StaticString(const char *czstring);
@@ -72,8 +80,12 @@ public:
             duplicateOnCopy
         };
 
+        CZString(const char *cstr, unsigned int length,
+                 DuplicationPolicy duplicationPolicy);
         CZString(const CZString &other);
         ~CZString();
+        bool operator<(const CZString &other) const;
+        bool operator==(const CZString &other) const;
 
         struct StringStorage {
             unsigned policy_ : 2;
@@ -98,6 +110,8 @@ public:
     struct CommentInfo {
         char *comment_;
         CommentInfo();
+        ~CommentInfo();
+        void setComment(const char *text, unsigned int length);
     };
 
     typedef std::map<CZString, Value> ObjectValues;
@@ -129,14 +143,36 @@ public:
     ptrdiff_t start_;        // +0x10
     ptrdiff_t limit_;        // +0x14
 
+    typedef unsigned int UInt;
+    typedef int64_t Int64;
+    typedef uint64_t UInt64;
+
+    Value(ValueType valueType);
+    Value(const char *value);
     Value(unsigned int value);
     Value(const char *begin, const char *end);
     Value(const StaticString &value);
+    Value(const Value &other);
+    ~Value();
 
     void initBasic(ValueType type, bool allocated = false);
+    void dupPayload(const Value &other);
+    void releasePayload();
+    void dupMeta(const Value &other);
+    void copyPayload(const Value &other);
+    void copy(const Value &other);
+    void swapPayload(Value &other);
+    void swap(Value &other);
+
+    static const Value &nullSingleton();
 
     ValueType type() const;
     bool hasComment(CommentPlacement placement) const;
+    std::string getComment(CommentPlacement placement) const;
+    void setComment(const char *comment, unsigned int length,
+                    CommentPlacement placement);
+    void setComment(const char *comment, CommentPlacement placement);
+    void setComment(const std::string &comment, CommentPlacement placement);
     void setOffsetStart(int start);
     void setOffsetLimit(int limit);
     int getOffsetStart() const;
@@ -144,6 +180,59 @@ public:
     void setType(ValueType v);
     bool isAllocated() const;
     void setIsAllocated(bool v);
+    bool isDouble() const;
+    Value &operator=(const Value &other);
+    Value get(UInt index, const Value &defaultValue) const;
+    Value get(const std::string &key, const Value &defaultValue) const;
+    Value get(const char *key, const Value &defaultValue) const;
+    const Value &operator[](UInt index) const;
+    bool operator==(const Value &other) const;
+    Value &operator[](const char *key);
+    bool isMember(const char *begin, const char *end) const;
+    bool isMember(const char *key) const;
+    bool isMember(const std::string &key) const;
+    const Value *find(const char *begin, const char *end) const;
+    ValueConstIterator begin() const;
+    ValueConstIterator end() const;
+    ValueIterator begin();
+    ValueIterator end();
+};
+
+class Exception : public std::exception {
+public:
+    explicit Exception(std::string msg);
+    virtual ~Exception() throw();
+    virtual const char *what() const throw();
+protected:
+    std::string msg_;
+};
+
+class RuntimeError : public Exception {
+public:
+    explicit RuntimeError(const std::string &msg);
+};
+
+class LogicError : public Exception {
+public:
+    explicit LogicError(const std::string &msg);
+};
+
+__attribute__((__noreturn__)) void throwRuntimeError(const std::string &msg);
+__attribute__((__noreturn__)) void throwLogicError(const std::string &msg);
+
+class PathArgument {
+public:
+    enum Kind { kindNone = 0, kindIndex, kindKey };
+    PathArgument();
+    PathArgument(unsigned int index);
+    PathArgument(const char *key);
+    PathArgument(const std::string &key);
+    PathArgument(const PathArgument &other);
+    PathArgument(PathArgument &&other);
+private:
+    std::string key_;
+    unsigned int index_;
+    Kind kind_;
 };
 
 class ValueIteratorBase {
@@ -166,14 +255,130 @@ class ValueIterator;
 
 class ValueConstIterator : public ValueIteratorBase {
 public:
-    explicit ValueConstIterator(const ValueIterator &other);
+    ValueConstIterator(const ValueIterator &other);
+    explicit ValueConstIterator(const Value::ObjectValues::const_iterator &it);
+    explicit ValueConstIterator(const Value::ObjectValues::const_iterator &it,
+                                bool isNull);
 };
 
 class ValueIterator : public ValueIteratorBase {
 public:
-    explicit ValueIterator(const ValueIterator &other);
+    ValueIterator(const ValueIterator &other);
     explicit ValueIterator(const ValueConstIterator &other);
+    explicit ValueIterator(const Value::ObjectValues::iterator &it);
+    explicit ValueIterator(const Value::ObjectValues::iterator &it, bool isNull);
 };
+
+// SYMBOL: _ZN4Json5Value8CZStringC2EPKcjNS1_17DuplicationPolicyE
+Json::Value::CZString::CZString(const char *cstr, unsigned int length,
+                                DuplicationPolicy duplicationPolicy)
+    : cstr_(0)
+{
+    cstr_ = const_cast<char *>(cstr);
+    union {
+        unsigned int raw;
+        StringStorage storage;
+    } u;
+    u.storage.policy_ = duplicationPolicy;
+    u.storage.length_ = length;
+    index_ = u.raw;
+}
+
+// SYMBOL: _ZN4Json5Value8CZStringC2ERKS1_
+Json::Value::CZString::CZString(const CZString &other)
+    : cstr_(0), index_(0)
+{
+    cstr_ = other.cstr_;
+    index_ = other.index_;
+    if (other.storage_.policy_ == duplicateOnCopy && other.cstr_) {
+        unsigned int len = other.storage_.length_;
+        char *dup = static_cast<char *>(malloc(len + 1));
+        if (dup == 0)
+            throwRuntimeError("in Json::Value::duplicateAndPrefixStringValue(): "
+                              "Failed to allocate string value buffer");
+        memcpy(dup, other.cstr_, len);
+        dup[len] = '\0';
+        cstr_ = dup;
+    }
+    if (other.cstr_ == 0) {
+        // keep index_ as other.index_ (already assigned)
+    } else {
+        union Ugly { unsigned int raw; StringStorage storage; } u;
+        u.raw = index_;
+        u.storage.policy_ = other.cstr_ ? (other.storage_.policy_ == duplicateOnCopy ? duplicate : other.storage_.policy_) : other.storage_.policy_;
+        index_ = u.raw;
+    }
+}
+
+// SYMBOL: _ZN4Json5Value8CZStringD1Ev
+Json::Value::CZString::~CZString()
+{
+    if (cstr_ && storage_.policy_ == duplicate)
+        free(const_cast<char *>(cstr_));
+}
+
+// SYMBOL: _ZNK4Json5Value8CZStringltERKS1_
+bool Json::Value::CZString::operator<(const CZString &other) const
+{
+    if (cstr_ == 0 && other.cstr_ == 0)
+        return index_ < other.index_;
+    unsigned int len1 = cstr_ ? storage_.length_ : 0;
+    unsigned int len2 = other.cstr_ ? other.storage_.length_ : 0;
+    if (len1 != len2)
+        return len1 < len2;
+    if (cstr_ == 0 || other.cstr_ == 0)
+        throwLogicError("ConstIterator to Iterator should never be allowed.");
+    return memcmp(cstr_, other.cstr_, len1) < 0;
+}
+
+// SYMBOL: _ZNK4Json5Value8CZStringeqERKS1_
+bool Json::Value::CZString::operator==(const CZString &other) const
+{
+    if (cstr_ == 0)
+        return index_ == other.index_;
+    if (storage_.length_ != other.storage_.length_)
+        return false;
+    if (cstr_ == 0 || other.cstr_ == 0)
+        throwLogicError("assert json failed");
+    return memcmp(cstr_, other.cstr_, storage_.length_) == 0;
+}
+
+// SYMBOL: _ZN4Json9ExceptionC2ESs
+Json::Exception::Exception(std::string msg)
+    : msg_(msg)
+{
+}
+
+// SYMBOL: _ZN4Json12RuntimeErrorC2ERKSs
+Json::RuntimeError::RuntimeError(const std::string &msg)
+    : Exception(msg)
+{
+}
+
+Json::Value::CommentInfo::~CommentInfo()
+{
+    free(comment_);
+}
+
+void Json::Value::CommentInfo::setComment(const char *text, unsigned int length)
+{
+    if (comment_) {
+        free(comment_);
+        comment_ = 0;
+    }
+    if (text == 0)
+        throwLogicError("assert json failed");
+    if (text[0] != 0 && text[0] != '/') {
+        std::string msg = "in Json::Value::setComment(): Comments must start with /";
+        throwLogicError(msg);
+    }
+    comment_ = static_cast<char *>(malloc(length + 1));
+    if (comment_ == 0)
+        throwRuntimeError("in Json::Value::duplicateStringValue(): "
+                          "Failed to allocate string value buffer");
+    memcpy(comment_, text, length);
+    comment_[length] = 0;
+}
 
 // ADDRESS: FIRMWAREEXE 0x002ad7d8
 // SYMBOL: _ZNK4Json17ValueIteratorBase15computeDistanceERKS0_
@@ -545,6 +750,9 @@ public:
     bool allowConstObject_;
     bool allowArrayExpr_;
     bool allowExpression_;
+    bool all();
+    bool stackLimit_;
+    bool allowEmptyString_;
 };
 
 class OurReader {
@@ -682,6 +890,344 @@ public:
     void dropNullPlaceholders();
     void omitEndingLineFeed();
 };
+
+// SYMBOL: _ZNK4Json5Value5beginEv
+Json::ValueConstIterator Json::Value::begin() const
+{
+    if (type() == arrayValue || type() == objectValue)
+        return ValueConstIterator(value_.map_->begin());
+    return ValueConstIterator(value_.map_->begin(), true);
+}
+
+// SYMBOL: _ZN4Json5Value3endEv
+Json::ValueIterator Json::Value::end()
+{
+    if (type() == arrayValue || type() == objectValue) {
+        ValueIterator it(value_.map_->end());
+        return it;
+    }
+    ValueIterator it(value_.map_->begin(), true);
+    return it;
+}
+
+// SYMBOL: _ZN4Json5Value5beginEv
+Json::ValueIterator Json::Value::begin()
+{
+    if (type() == arrayValue || type() == objectValue) {
+        ValueIterator it(value_.map_->begin());
+        return it;
+    }
+    ValueIterator it(value_.map_->begin(), true);
+    return it;
+}
+
+// SYMBOL: _ZN4Json12PathArgumentC2EPKc
+Json::PathArgument::PathArgument(const char *key)
+    : index_(0), kind_(kindKey)
+{
+    std::string tmp(key ? key : "");
+    key_ = tmp;
+}
+
+// SYMBOL: _ZN4Json12PathArgumentC2ERKSs
+Json::PathArgument::PathArgument(const std::string &key)
+    : index_(0), kind_(kindKey)
+{
+    std::string tmp = key;
+    key_ = tmp;
+}
+
+// SYMBOL: _ZN4Json11OurFeatures3allEv
+bool Json::OurFeatures::all()
+{
+    return this != 0;
+}
+
+// SYMBOL: _ZN4Json5ValueC2ENS_9ValueTypeE
+Json::Value::Value(ValueType valueType)
+    : value_(), bits_(), comments_(0), start_(0), limit_(0)
+{
+    initBasic(valueType);
+    switch (valueType) {
+    case nullValue:
+        value_.int_ = 0;
+        break;
+    case intValue:
+        value_.int_ = 0;
+        break;
+    case uintValue:
+        value_.uint_ = 0;
+        break;
+    case realValue:
+        value_.real_ = 0.0;
+        break;
+    case stringValue:
+        value_.string_ = 0;
+        break;
+    case booleanValue:
+        value_.bool_ = false;
+        break;
+    case arrayValue:
+        value_.map_ = new ObjectValues();
+        break;
+    case objectValue:
+        value_.map_ = new ObjectValues();
+        break;
+    default:
+        throwLogicError("Invalid type");
+        break;
+    }
+}
+
+// SYMBOL: _ZN4Json5ValueC2EPKc
+Json::Value::Value(const char *value)
+{
+    if (value == 0)
+        throwLogicError("Null Value Passed to Value Constructor");
+    char *duplicated = static_cast<char *>(malloc(strlen(value) + 1));
+    if (duplicated == 0)
+        throwRuntimeError("in Json::Value::duplicateStringValue(): "
+                          "Failed to allocate string value buffer");
+    strcpy(duplicated, value);
+    initBasic(stringValue, true);
+    value_.string_ = duplicated;
+}
+
+// SYMBOL: _ZN4Json5ValueC2EPKcS2_
+Json::Value::Value(const char *begin, const char *end)
+{
+    unsigned int length = static_cast<unsigned int>(end - begin);
+    char *duplicated = static_cast<char *>(malloc(length + 1));
+    if (duplicated == 0)
+        throwRuntimeError("in Json::Value::duplicateStringValue(): "
+                          "Failed to allocate string value buffer");
+    memcpy(duplicated, begin, length);
+    duplicated[length] = 0;
+    initBasic(stringValue, true);
+    value_.string_ = duplicated;
+}
+
+// SYMBOL: _ZN4Json5ValueD2Ev
+Json::Value::~Value()
+{
+    releasePayload();
+    if (comments_) {
+        delete comments_;
+        comments_ = 0;
+    }
+}
+
+// SYMBOL: _ZN4Json5ValueaSERKS0_
+Json::Value &Json::Value::operator=(const Value &other)
+{
+    Value copyOther(other);
+    swap(copyOther);
+    return *this;
+}
+
+// SYMBOL: _ZN4Json5Value11swapPayloadERS0_
+void Json::Value::swapPayload(Value &other)
+{
+    std::swap(bits_, other.bits_);
+    std::swap(value_, other.value_);
+}
+
+// SYMBOL: _ZN4Json5Value4swapERS0_
+void Json::Value::swap(Value &other)
+{
+    swapPayload(other);
+    std::swap(comments_, other.comments_);
+    std::swap(start_, other.start_);
+    std::swap(limit_, other.limit_);
+}
+
+// SYMBOL: _ZN4Json5Value4copyERKS0_
+void Json::Value::copy(const Value &other)
+{
+    copyPayload(other);
+    dupMeta(other);
+}
+
+// SYMBOL: _ZNK4Json5Value8isDoubleEv
+bool Json::Value::isDouble() const
+{
+    return type() == intValue || type() == uintValue || type() == realValue;
+}
+
+// SYMBOL: _ZNK4Json5Value8isMemberEPKcS2_
+bool Json::Value::isMember(const char *begin, const char *end) const
+{
+    return find(begin, end) != 0;
+}
+
+// SYMBOL: _ZNK4Json5Value8isMemberERKSs
+bool Json::Value::isMember(const std::string &key) const
+{
+    return find(key.data(), key.data() + key.size()) != 0;
+}
+
+// SYMBOL: _ZNK4Json5Value3getERKSsRKS0_
+Json::Value Json::Value::get(const std::string &key,
+                             const Value &defaultValue) const
+{
+    const Value *found = find(key.data(), key.data() + key.size());
+    return found ? *found : defaultValue;
+}
+
+// SYMBOL: _ZNK4Json5Value3getEjRKS0_
+Json::Value Json::Value::get(UInt index, const Value &defaultValue) const
+{
+    const Value &v = (*this)[index];
+    if (v == nullSingleton())
+        return defaultValue;
+    return v;
+}
+
+// SYMBOL: _ZN4Json5Value10setCommentEPKcjNS_16CommentPlacementE
+void Json::Value::setComment(const char *comment, unsigned int length,
+                             CommentPlacement placement)
+{
+    if (length > 0 && comment[length - 1] == '\n')
+        --length;
+    if (comments_ == 0)
+        comments_ = new CommentInfo[numberOfCommentPlacement];
+    comments_[placement].setComment(comment, length);
+}
+
+// SYMBOL: _ZNK4Json5Value10getCommentENS_16CommentPlacementE
+std::string Json::Value::getComment(CommentPlacement placement) const
+{
+    if (hasComment(placement))
+        return std::string(comments_[placement].comment_);
+    return std::string();
+}
+
+void Json::Value::dupPayload(const Value &other)
+{
+    value_.map_ = other.value_.map_;
+    bits_ = other.bits_;
+    if (bits_.allocated_ && other.value_.string_) {
+        if (type() == nullValue)
+            value_.map_ = 0;
+        else if (type() == stringValue) {
+            unsigned int length = static_cast<unsigned int>(strlen(other.value_.string_));
+            value_.string_ = static_cast<char *>(malloc(length + 1));
+            if (value_.string_ == 0)
+                throwRuntimeError("in Json::Value::duplicateStringValue(): "
+                                  "Failed to allocate string value buffer");
+            memcpy(value_.string_, other.value_.string_, length);
+            value_.string_[length] = 0;
+        } else if (type() == arrayValue || type() == objectValue) {
+            value_.map_ = new ObjectValues(*other.value_.map_);
+        }
+    }
+}
+
+void Json::Value::releasePayload()
+{
+    if (bits_.allocated_) {
+        if (type() == stringValue)
+            free(value_.string_);
+        else if (type() == arrayValue || type() == objectValue)
+            delete value_.map_;
+    }
+}
+
+void Json::Value::dupMeta(const Value &other)
+{
+    start_ = other.start_;
+    limit_ = other.limit_;
+    if (other.comments_) {
+        comments_ = new CommentInfo[numberOfCommentPlacement];
+        for (CommentPlacement placement = commentBefore;
+             placement != numberOfCommentPlacement;
+             placement = static_cast<CommentPlacement>(placement + 1)) {
+            if (other.comments_[placement].comment_ == 0)
+                comments_[placement].comment_ = 0;
+            else
+                comments_[placement].setComment(other.comments_[placement].comment_,
+                    static_cast<unsigned int>(strlen(other.comments_[placement].comment_)));
+        }
+    } else {
+        comments_ = 0;
+    }
+}
+
+void Json::Value::copyPayload(const Value &other)
+{
+    releasePayload();
+    dupPayload(other);
+}
+
+Json::Value::Value(const Value &other)
+{
+    dupPayload(other);
+    dupMeta(other);
+}
+
+const Json::Value &Json::Value::nullSingleton()
+{
+    static Value *value = new Value(nullValue);
+    return *value;
+}
+
+Json::ValueConstIterator::ValueConstIterator(const Value::ObjectValues::const_iterator &it)
+    : ValueIteratorBase()
+{
+    current_ = *reinterpret_cast<Value::ObjectValues::iterator *>(const_cast<Value::ObjectValues::const_iterator *>(&it));
+    isNull_ = false;
+}
+
+Json::ValueConstIterator::ValueConstIterator(const Value::ObjectValues::const_iterator &it, bool isNull)
+    : ValueIteratorBase()
+{
+    current_ = *reinterpret_cast<Value::ObjectValues::iterator *>(const_cast<Value::ObjectValues::const_iterator *>(&it));
+    isNull_ = isNull;
+}
+
+Json::ValueIterator::ValueIterator(const Value::ObjectValues::iterator &it)
+    : ValueIteratorBase()
+{
+    current_ = it;
+    isNull_ = false;
+}
+
+Json::ValueIterator::ValueIterator(const Value::ObjectValues::iterator &it, bool isNull)
+    : ValueIteratorBase()
+{
+    current_ = it;
+    isNull_ = isNull;
+}
+
+__attribute__((__noreturn__)) void throwRuntimeError(const std::string &msg)
+{
+    throw RuntimeError(msg);
+}
+
+__attribute__((__noreturn__)) void throwLogicError(const std::string &msg)
+{
+    throw LogicError(msg);
+}
+
+Json::PathArgument::PathArgument()
+    : index_(0), kind_(kindNone)
+{
+}
+
+Json::PathArgument::PathArgument(unsigned int index)
+    : index_(index), kind_(kindIndex)
+{
+}
+
+Json::PathArgument::PathArgument(const PathArgument &other)
+    : key_(other.key_), index_(other.index_), kind_(other.kind_)
+{
+}
+
+Json::PathArgument::PathArgument(PathArgument &&other)
+    : key_(std::move(other.key_)), index_(other.index_), kind_(kindNone)
+{
+}
 
 // ADDRESS: FIRMWAREEXE 0x002c30e4
 void Json::FastWriter::enableYAMLCompatibility()
