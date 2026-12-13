@@ -1108,38 +1108,41 @@ struct AppPrintingInfo {
     std::string s5;              // +0x50
 };
 
+// Member names are the canonical ff_batch10_net_cloud.cpp spelling
+// for this layout (s00..s3c/s80/s84/s90..sa8, i40..iac, b104/b105);
+// no semantic names are evidenced, offsets/types/order unchanged.
 struct AppPostStatus {
-    std::string s_0;  // +0x00
-    std::string s_1;  // +0x04
-    std::string s_2;  // +0x08
-    std::string s_3;  // +0x0c
-    std::string s_4;  // +0x10
-    std::string s_5;  // +0x14
-    std::string s_6;  // +0x18
-    std::string s_7;  // +0x1c
-    std::string s_8;  // +0x20
-    std::string s_9;  // +0x24
-    std::string s_10; // +0x28
-    std::string s_11; // +0x2c
-    std::string s_12; // +0x30
-    std::string s_13; // +0x34
-    std::string s_14; // +0x38
-    std::string s_15; // +0x3c
+    std::string s00; // +0x00
+    std::string s04; // +0x04
+    std::string s08; // +0x08
+    std::string s0c; // +0x0c
+    std::string s10; // +0x10
+    std::string s14; // +0x14
+    std::string s18; // +0x18
+    std::string s1c; // +0x1c
+    std::string s20; // +0x20
+    std::string s24; // +0x24
+    std::string s28; // +0x28
+    std::string s2c; // +0x2c
+    std::string s30; // +0x30
+    std::string s34; // +0x34
+    std::string s38; // +0x38
+    std::string s3c; // +0x3c
     int i40, i44;                 // +0x40
     float i48;                    // +0x48
     int i4c, i50, i54, i58, i5c;  // +0x4c..0x5c
     int i60, i64, i68, i6c, i70, i74, i78, i7c; // +0x60..0x7c
-    std::string s_16; // +0x80
-    std::string s_17; // +0x84
+    std::string s80; // +0x80
+    std::string s84; // +0x84
     int i88;                      // +0x88
     float i8c;                    // +0x8c
-    std::string s_18; // +0x90
-    std::string s_19; // +0x94
-    std::string s_20; // +0x98
-    std::string s_21; // +0x9c
-    std::string s_22; // +0xa0
-    std::string s_23; // +0xa4
-    std::string s_24; // +0xa8
+    std::string s90; // +0x90
+    std::string s94; // +0x94
+    std::string s98; // +0x98
+    std::string s9c; // +0x9c
+    std::string sa0; // +0xa0
+    std::string sa4; // +0xa4
+    std::string sa8; // +0xa8
     int iac;                      // +0xac
     AppPrintingInfo printingInfo; // +0xb0 (size 0x54 -> 0x104)
     bool b104;                    // +0x104

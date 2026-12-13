@@ -15,7 +15,16 @@
 // QApplication-derived classes dispatch via that base's qt_metacall, not
 // QObject:: directly. QObject-derived remains for the rest.
 
+// Stock Qt 4.8.6 QMetaObject is 16B (superdata/stringdata/data/extraData);
+// every staticMetaObject (e.g. UpdateMainDialog @0x3dfaf0 in
+// ff_batch9_moc23.cpp) is 16B .rodata. This TU only passes
+// QMetaObject* around; the typed tail keeps sizeof honest and is
+// codegen-neutral for qt_metacall (cf. ff_batch9_moc03.cpp).
 struct QMetaObject {
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    void *extraData;
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };

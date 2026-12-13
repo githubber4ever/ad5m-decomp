@@ -199,8 +199,15 @@ private:
     int maxRetryInterval_;  // +0x4c
     uint8_t pad_0x50_[0x8]; // +0x50..+0x57
     int cleanstart_;        // +0x58 (set_clean_start strgt [r0,#0x58] @0x00377310)
-    uint8_t pad_0x5c_[0x5c]; // +0x5c..+0xb7
-    ssl_options ssl_;       // +0xb8 (set_ssl: add.w r5,r0,#0xb8 @0x003772dc)
+    // +0x5c..+0xb7 subdivided per lib_batch9_mqttpp.cpp connect_options
+    // offsets (connectProperties_ +0x5c, willOptionsPtr_ +0x60, will_
+    // +0x78, ssl_ +0xb8), unaccessed in this TU; sizes sum to 0x5c so
+    // ssl_ offset is unchanged.
+    void *connectProperties_; // +0x5c
+    void *willOptionsPtr_;    // +0x60
+    uint8_t pad_0x64_[0x14];  // +0x64..+0x77
+    uint8_t will_[0x40];      // +0x78..+0xb7 (will_options bytes)
+    ssl_options ssl_;         // +0xb8 (set_ssl: add.w r5,r0,#0xb8 @0x003772dc)
 };
 
 // ADDRESS: FIRMWAREEXE 0x003772dc

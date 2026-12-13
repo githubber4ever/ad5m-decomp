@@ -141,14 +141,16 @@ class FanRunInfo {
 public:
     // Canonical 12 flag bytes per ff_batch7_extra.cpp (ctor clears
     // all but +0x04/+0x0a; chamberFan @+0x02 and light @+0x04 are
-    // the cross-TU-evidenced names there). This TU only locks
-    // m_mutex and returns this; offsets unchanged.
+    // the cross-TU-evidenced names there, and tvocFanOn @+0x0a is
+    // spelled identically in ff_batch7_extra.cpp, flashforge_ui.cpp,
+    // serial_object.cpp and ff_batch10_o0_sdk_o2.cpp FanRunInfo).
+    // This TU only locks m_mutex and returns this; offsets unchanged.
     bool b0, b1;
     bool chamberFan; // +0x02
     bool b3;
     bool light;      // +0x04
     bool b5, b6, b7, b8, b9;
-    bool b10;        // +0x0a
+    bool tvocFanOn;  // +0x0a (b10)
     bool b11;
     ffsdk::Mutex m_mutex; // +12
     FanRunInfo *getFanInfo();
