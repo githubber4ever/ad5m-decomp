@@ -77,16 +77,12 @@ static __attribute__((used)) _Unwind_Reason_Code unwindCallback(_Unwind_Context 
 // pthreadM105
 // ============================================================
 
-enum QtMsgType {
-    QtDebugMsg = 0,
-    QtWarningMsg = 1,
-    QtCriticalMsg = 2
-};
-
+enum QtMsgTypeFake { QtDebugMsgFake = 0, QtWarningMsgFake = 1, QtCriticalMsgFake = 2 };
+// pthreadM105 uses this fake QDebug (68B orig); real Qt QDebug inlines to 140B.
 class QDebug {
 public:
     void *stream;
-    QDebug(QtMsgType t);
+    QDebug(int t);
     ~QDebug();
     QDebug &operator<<(const char *s);
 };
@@ -101,7 +97,7 @@ public:
 void *pthreadM105(void *arg)
 {
     SerialObject *obj = static_cast<SerialObject *>(arg);
-    QDebug(QtCriticalMsg) << "pthreadM105" << __FUNCTION__;
+    QDebug(2) << "pthreadM105" << __FUNCTION__;
     while (true) {
         obj->hostHeartCheckTemperature();
         sleep(1);
@@ -137,4 +133,105 @@ int vpclose(FILE *fp)
             return -1;
     }
     return stat;
+}
+
+// ============================================================
+// moc qt_static_metacall (QString-signal slots)
+// Real Qt headers (when -I qt-4.8.6) give exact QBasicAtomicInt
+// refcount sequences; fake fallback keeps this TU compilable
+// under the default no-Qt cflags used by functions above.
+// ============================================================
+
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>)
+#include <QtCore/QString>
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#define FF_MOC_HAVE_QT 1
+#else
+#define FF_MOC_HAVE_QT 0
+class QObject;
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+    static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+class QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QString {
+public:
+    struct Data { int ref; };
+    Data *d;
+    QString(const QString &o) : d(o.d) { __atomic_add_fetch(&d->ref, 1, __ATOMIC_RELAXED); }
+    ~QString() { if (__atomic_sub_fetch(&d->ref, 1, __ATOMIC_RELAXED) == 0) free(d); }
+    static void free(Data *x);
+};
+#endif
+
+class NetworkHot : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+    void on_hidePasswd_pressed();
+    void receiveData(QString data);
+    void on_switchHot_clicked();
+    void doApThreadEnd();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0026af2c
+// SYMBOL: _ZN10NetworkHot18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void NetworkHot::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        NetworkHot *_t = static_cast<NetworkHot *>(_o);
+        switch (_id) {
+        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
+        case 1: _t->on_hidePasswd_pressed(); break;
+        case 2: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 3: _t->on_switchHot_clicked(); break;
+        case 4: _t->doApThreadEnd(); break;
+        default: ;
+        }
+    }
+}
+
+class ExtruderTypeInfo : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+    void on_toolButton_clicked();
+    void on_btnType1_pressed();
+    void on_btnType2_pressed();
+    void on_btnType3_pressed();
+    void on_btnType4_pressed();
+    void on_btnType1_clicked();
+    void on_btnType2_clicked();
+    void on_btnType3_clicked();
+    void on_btnType4_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ADDRESS: FIRMWAREEXE 0x002701c8
+// SYMBOL: _ZN16ExtruderTypeInfo18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void ExtruderTypeInfo::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        ExtruderTypeInfo *_t = static_cast<ExtruderTypeInfo *>(_o);
+        switch (_id) {
+        case 0: {
+            QString _t1 = (*reinterpret_cast< QString(*)>(_a[1]));
+            void *_a2[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
+            QMetaObject::activate(_t, &staticMetaObject, 0, _a2);
+        } break;
+        case 1: _t->on_toolButton_clicked(); break;
+        case 2: _t->on_btnType1_pressed(); break;
+        case 3: _t->on_btnType2_pressed(); break;
+        case 4: _t->on_btnType3_pressed(); break;
+        case 5: _t->on_btnType4_pressed(); break;
+        case 6: _t->on_btnType1_clicked(); break;
+        case 7: _t->on_btnType2_clicked(); break;
+        case 8: _t->on_btnType3_clicked(); break;
+        case 9: _t->on_btnType4_clicked(); break;
+        default: ;
+        }
+    }
 }
