@@ -101,6 +101,10 @@ struct QMetaObject {
     const char *stringdata;
     const uint32_t *data;
     const void *extradata;
+    enum Call { InvokeMetaMethod = 0, ReadProperty = 1, WriteProperty = 2,
+                ResetProperty = 3, QueryPropertyDesignable = 4,
+                QueryPropertyScriptable = 5, QueryPropertyStored = 6,
+                QueryPropertyEditable = 7, QueryPropertyUser = 8 };
     QString tr(const char *s, const char *c) const;
 };
 
@@ -167,6 +171,25 @@ public:
 class QLineEdit : public QWidget {
 public:
     QString text() const;
+};
+
+// Stock _ZTI bases (firmwareExe .symtab/.rodata): dialog classes below
+// derive QDialog (_ZTI7QDialog @0x6a17f0, 12B) and MainWindow derives
+// QMainWindow (_ZTI11QMainWindow @0x6a12f8, 12B); verified per-class ZTI
+// base words (Print/MachineInfo/MoreInfo/GuiderPrintState/WaitMovie/
+// Confirm/ShowFileList/Settings/Filament/Home/MoreInfo all -> QDialog,
+// MainWindow -> QMainWindow). QDialog/QMainWindow add no data members
+// here, so member offsets below (QWidget size 0x14 + pads) are unchanged.
+class QDialog : public QWidget {
+public:
+    void *qt_metacast(const char *_clname);
+    int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class QMainWindow : public QWidget {
+public:
+    void *qt_metacast(const char *_clname);
+    int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QAbstractButton : public QWidget {
@@ -283,7 +306,7 @@ public:
     void getCurrentDownloadProgress(int &progress);
 };
 
-class GuiderPrintState : public QWidget {
+class GuiderPrintState : public QDialog {
 public:
     uint8_t gps_pad[0x04]; // total 0x18 = 24B
     GuiderPrintState(QWidget *parent, bool flag);
@@ -291,7 +314,7 @@ public:
     static GuiderPrintState *instGuiderPrintState;
 };
 
-class WaitMovieDialog : public QWidget {
+class WaitMovieDialog : public QDialog {
 public:
     uint8_t wmd_pad[0x14]; // total 0x28 = 40B
     WaitMovieDialog(QString text, QWidget *parent = 0);
@@ -304,7 +327,7 @@ enum Icon_Type {
     ICON_TYPE_1 = 1
 };
 
-class ConfirmDialog : public QWidget {
+class ConfirmDialog : public QDialog {
 public:
     uint8_t cd_pad[0x04]; // total 0x18 = 24B
     ConfirmDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
@@ -315,14 +338,14 @@ enum ShowFilesFromWhere {
     SHOW_FILES_LOCAL = 1
 };
 
-class ShowFileList : public QWidget {
+class ShowFileList : public QDialog {
 public:
     uint8_t sfl_pad[0xc8]; // total 0xdc = 220B
     ShowFileList(ShowFilesFromWhere where, QWidget *parent = 0);
     static ShowFileList *instShowFileList;
 };
 
-class Settings : public QWidget {
+class Settings : public QDialog {
 public:
     uint8_t set_pad[0x1e4]; // total 0x1f8 = 504B
     Settings(QWidget *parent = 0);
@@ -331,14 +354,14 @@ public:
     static Settings *instSettings;
 };
 
-class Filament : public QWidget {
+class Filament : public QDialog {
 public:
     uint8_t fil_pad[0x08]; // total 0x1c = 28B
     Filament(QWidget *parent = 0);
     static Filament *instFilament;
 };
 
-class Home : public QWidget {
+class Home : public QDialog {
 public:
     uint8_t home_pad[0x14]; // total 0x28 = 40B
     Home(QWidget *parent = 0);
@@ -349,7 +372,7 @@ namespace Ui {
 class MachineInfo;
 }
 
-class MachineInfo : public QWidget {
+class MachineInfo : public QDialog {
 public:
     Ui::MachineInfo *ui;   // +0x14
     uint8_t mi_pad[0x08];  // total 0x20 = 32B
@@ -389,7 +412,7 @@ enum MainWidget {
 
 struct CameraOpArg {
     class MainWindow *mw;
-    bool open;
+    bool isOpen; // matches defining TU ff_batch7_extra.cpp cameraOpThread (a->isOpen)
 };
 extern void *cameraOpThread(void *arg);
 
@@ -561,7 +584,7 @@ enum Machine_Status {
     MS_PAUSED = 10
 };
 
-class Print : public QWidget {
+class Print : public QDialog {
 public:
     uint8_t pr_pad0[0x18];
     Ui::Print *ui;
@@ -589,7 +612,7 @@ public:
     void doAutoCalibration();
 };
 
-class MainWindow : public QWidget {
+class MainWindow : public QMainWindow {
 public:
     SerialObject *m_serial;        // +0x14
     uint8_t mw_pad00[0x10];
@@ -1287,7 +1310,7 @@ void MainWindow::guiderCompleteGoBuild()
 // MoreInfo
 // ============================================================
 
-class MoreInfo : public QWidget {
+class MoreInfo : public QDialog {
 public:
     Ui::MoreInfo *ui;            // +0x14
     SerialObject *m_serial;      // +0x18

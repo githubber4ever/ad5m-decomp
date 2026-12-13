@@ -12,6 +12,9 @@ enum StorageClass { StorageClass_Default = 0 };
 enum CannedAccessControlList { CannedAccessControlList_Default = 0 };
 namespace Http { enum Method { Method_Default = 0 }; }
 class ObjectMetaData;
+class ServiceRequest;
+class HttpResponse;
+class HttpRequest;
 
 struct DummyOutcome {
     uint32_t data_[4];
@@ -305,6 +308,14 @@ class UploadPartRequest;
 
 class OssClientImpl {
 public:
+    // Stock _ZTVN12AlibabaCloud3OSS13OssClientImplE @0x69d6a0, .data.rel.ro,
+    // 24B: [offset-to-top, _ZTI @0x69d6b8, D1@0x30c579, D0@0x30c5dd,
+    // buildHttpRequest@0x30c641, hasResponseError@0x30c775]. _ZTI base is
+    // _ZTIN12AlibabaCloud3OSS6ClientE @0x69e1e0 (Client, abstract: its own
+    // vtable @0x69e1c8 has D1/D0=0 + __cxa_pure_virtual + hasResponseError).
+    virtual ~OssClientImpl();
+    virtual HttpRequest buildHttpRequest(std::string const&, ServiceRequest const&, Http::Method) const; // returns HttpRequest (upstream OSS SDK; HttpResponse ctor takes shared_ptr<HttpRequest>)
+    virtual bool hasResponseError(std::shared_ptr<HttpResponse> const&) const;
     DummyOutcome AbortBucketWorm(const AbortBucketWormRequest &) const;
     DummyOutcome AbortMultipartUpload(const AbortMultipartUploadRequest &) const;
     DummyOutcome AppendObject(const AppendObjectRequest &) const;
