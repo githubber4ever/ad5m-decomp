@@ -11,6 +11,8 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <map>
+#include <string>
 
 namespace Json {
 
@@ -32,6 +34,15 @@ enum CommentPlacement {
     numberOfCommentPlacement
 };
 
+class StaticString {
+public:
+    explicit StaticString(const char *czstring);
+    const char *c_str() const;
+
+private:
+    const char *c_str_;
+};
+
 class Value {
 public:
     class CZString {
@@ -41,6 +52,9 @@ public:
             duplicate,
             duplicateOnCopy
         };
+
+        CZString(const CZString &other);
+        ~CZString();
 
         struct StringStorage {
             unsigned policy_ : 2;
@@ -90,6 +104,14 @@ public:
     ptrdiff_t start_;        // +0x10
     ptrdiff_t limit_;        // +0x14
 
+    typedef std::map<CZString, Value> ObjectValues;
+
+    Value(unsigned int value);
+    Value(const char *begin, const char *end);
+    Value(const StaticString &value);
+
+    void initBasic(ValueType type, bool allocated = false);
+
     ValueType type() const;
     bool hasComment(CommentPlacement placement) const;
     void setOffsetStart(int start);
@@ -100,6 +122,105 @@ public:
     bool isAllocated() const;
     void setIsAllocated(bool v);
 };
+
+class ValueIteratorBase {
+public:
+    typedef Value::ObjectValues::iterator ObjectIterator;
+
+    int computeDistance(const ValueIteratorBase &other) const;
+    Value key() const;
+    unsigned int index() const;
+    std::string name() const;
+    const char *memberName() const;
+    const char *memberName(const char **end) const;
+
+protected:
+    ObjectIterator current_;
+    bool isNull_;
+};
+
+class ValueIterator;
+
+class ValueConstIterator : public ValueIteratorBase {
+public:
+    explicit ValueConstIterator(const ValueIterator &other);
+};
+
+class ValueIterator : public ValueIteratorBase {
+public:
+    explicit ValueIterator(const ValueIterator &other);
+    explicit ValueIterator(const ValueConstIterator &other);
+};
+
+// ADDRESS: FIRMWAREEXE 0x002ad7d8
+// SYMBOL: _ZNK4Json17ValueIteratorBase15computeDistanceERKS0_
+int Json::ValueIteratorBase::computeDistance(const ValueIteratorBase &other) const
+{
+    if (isNull_ || other.isNull_)
+        return 0;
+    int dist = 0;
+    for (ObjectIterator it = current_; it != other.current_; ++it)
+        ++dist;
+    return dist;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ad884
+// SYMBOL: _ZNK4Json17ValueIteratorBase3keyEv
+Json::Value Json::ValueIteratorBase::key() const
+{
+    Value::CZString czstring = current_->first;
+    if (czstring.data()) {
+        if (czstring.isStaticString())
+            return Value(StaticString(czstring.data()));
+        return Value(czstring.data(), czstring.data() + czstring.length());
+    }
+    return Value(czstring.index());
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ad960
+// SYMBOL: _ZNK4Json17ValueIteratorBase5indexEv
+unsigned int Json::ValueIteratorBase::index() const
+{
+    Value::CZString czstring = current_->first;
+    if (czstring.data() != 0)
+        return czstring.index();
+    return 0xffffffffU;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ada24
+// SYMBOL: _ZNK4Json17ValueIteratorBase10memberNameEv
+const char *Json::ValueIteratorBase::memberName() const
+{
+    const char *name = current_->first.data();
+    return name ? name : "Null Value";
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ada58
+// SYMBOL: _ZNK4Json17ValueIteratorBase10memberNameEPPKc
+const char *Json::ValueIteratorBase::memberName(const char **end) const
+{
+    const char *name = current_->first.data();
+    if (!name) {
+        *end = 0;
+        return 0;
+    }
+    *end = name + current_->first.length();
+    return name;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002adae4
+// SYMBOL: _ZN4Json18ValueConstIteratorC2ERKNS_13ValueIteratorE
+Json::ValueConstIterator::ValueConstIterator(const ValueIterator &other)
+    : ValueIteratorBase(other)
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x002adbe0
+// SYMBOL: _ZN4Json13ValueIteratorC2ERKS0_
+Json::ValueIterator::ValueIterator(const ValueIterator &other)
+    : ValueIteratorBase(other)
+{
+}
 
 // ADDRESS: FIRMWAREEXE 0x002adde8
 Json::Value::CommentInfo::CommentInfo()
@@ -194,15 +315,6 @@ int Json::Value::getOffsetLimit() const
     return limit_;
 }
 
-class StaticString {
-public:
-    explicit StaticString(const char *czstring);
-    const char *c_str() const;
-
-private:
-    const char *c_str_;
-};
-
 // ADDRESS: FIRMWAREEXE 0x002b25fc
 Json::StaticString::StaticString(const char *czstring)
     : c_str_(czstring)
@@ -223,7 +335,21 @@ public:
     bool allowNumericKeys_;
 
     Features();
+
+    static Features all();
+    static Features strictMode();
 };
+
+// ADDRESS: FIRMWAREEXE 0x002b04a8
+// SYMBOL: _ZN4Json5Value9initBasicENS_9ValueTypeEb
+void Json::Value::initBasic(ValueType type, bool allocated)
+{
+    setType(type);
+    setIsAllocated(allocated);
+    comments_ = 0;
+    start_ = 0;
+    limit_ = 0;
+}
 
 // ADDRESS: FIRMWAREEXE 0x002b2630
 void Json::Value::setType(ValueType v)
@@ -250,6 +376,25 @@ Json::Features::Features()
       allowDroppedNullPlaceholders_(false),
       allowNumericKeys_(false)
 {
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b6550
+// SYMBOL: _ZN4Json8Features3allEv
+Json::Features Json::Features::all()
+{
+    return Features();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b6584
+// SYMBOL: _ZN4Json8Features10strictModeEv
+Json::Features Json::Features::strictMode()
+{
+    Features features;
+    features.allowComments_ = false;
+    features.strictRoot_ = true;
+    features.allowDroppedNullPlaceholders_ = false;
+    features.allowNumericKeys_ = false;
+    return features;
 }
 
 class Reader {
