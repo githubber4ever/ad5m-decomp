@@ -38,12 +38,17 @@ cross="${CROSS_COMPILE:-$repo/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_
 [[ -x "${cross}gcc" ]] || die 'install the pinned Linaro 5.3.1 toolchain first'
 pins_lock="${PINS_LOCK:-$repo/pins.lock}"
 tina_bsp_kernel="${TINA_BSP_KERNEL:-$repo/vendor/kernels/tina-bsp-kernel}"
-stock_src=/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/kernel/linux-5.4
-stock_out="${STOCK_OUT_DIR:-/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/out/kernel/build}"
-wifi_src=/home/linux/work/hard_t113/T113-Linux-Auto-v1.1/kernel/linux-5.4
-wifi_out=/home/linux/work/hard_t113/T113-Linux-Auto-v1.1/out/kernel/build
+# Original factory build paths exist only inside the private namespace below
+# (they are embedded in stock __FILE__ strings, so they must match the factory
+# layout for a byte-identical build). They are configured, not hardcoded:
+# set STOCK_SRC_DIR, STOCK_OUT_DIR, WIFI_SRC_DIR, WIFI_OUT_DIR and
+# STOCK_TOOLCHAIN_DIR to the factory paths on this host.
+stock_src="${STOCK_SRC_DIR:?set STOCK_SRC_DIR to the factory kernel source path}"
+stock_out="${STOCK_OUT_DIR:?set STOCK_OUT_DIR to the factory kernel output path}"
+wifi_src="${WIFI_SRC_DIR:?set WIFI_SRC_DIR to the earlier-checkout kernel source path}"
+wifi_out="${WIFI_OUT_DIR:?set WIFI_OUT_DIR to the earlier-checkout kernel output path}"
 # shortcut: use the vendor SDK toolchain layout until factory build metadata establishes its exact path.
-stock_toolchain="${STOCK_TOOLCHAIN_DIR:-/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/out/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi}"
+stock_toolchain="${STOCK_TOOLCHAIN_DIR:?set STOCK_TOOLCHAIN_DIR to the factory toolchain path}"
 patchdir="$repo/vendor/kernels/stock-patches"
 mkdir -p "$(dirname "$out")"
 python3 - "$pins_lock" "$tina_bsp_kernel" "$kernel_archive" "$wifi_archive" "$reference" "$wifi_reference" "$out" "$build_id_mode" "$stock_out" "$stock_toolchain" <<'PY'
