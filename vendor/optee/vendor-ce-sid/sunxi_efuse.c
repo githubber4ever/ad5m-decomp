@@ -222,8 +222,8 @@ int sunxi_efuse_read(const char *key_name, void *rd_buf)
 
 	if (rem_bits) {
 		tmp = sid_sram_read(k_src);
-		memcpy(k_dst + ret, &tmp, (rem_bits + 7) & ~7);
-		ret += (rem_bits + 7) & ~7;
+		memcpy(k_dst + ret, &tmp, (unsigned int)(rem_bits + 7) / 8);
+		ret += (int)((unsigned int)(rem_bits + 7) / 8);
 	}
 
 	return ret;
