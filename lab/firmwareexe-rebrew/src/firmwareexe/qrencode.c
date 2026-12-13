@@ -1,3 +1,8 @@
+// libqrencode 4.0.2 TU (consolidated subset): FrameFiller_next,
+// QRcode_List_size/APIVersion/clearCache, QRinput getters/estimators,
+// QRinput_Struct_setParity in VA order (0x002d30cc-0x002d4634).
+// -O2 C flags (see rebrew-functions.toml); remaining qrencode.c
+// functions live in lib_batch7_qrencode.c. Do not merge -O0 TUs here.
 #include <stddef.h>
 
 typedef struct _QRcode QRcode;

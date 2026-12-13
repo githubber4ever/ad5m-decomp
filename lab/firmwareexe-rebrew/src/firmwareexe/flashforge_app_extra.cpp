@@ -1,8 +1,11 @@
 #include <stdint.h>
 
-// Multi-class app-extra TU: Home, ShowFileList, PreBuild, NetworkWifi,
-// SetTempDialog, SetParameter, UpdateMainDialog, NimManager slot thunks
-// in VA order (0x00062xxx-0x00254xxx). All share -O2 Qt flags (see
+// Multi-class app-extra TU (consolidated slot thunks): Home
+// (0x00062288-0x000622b8), ShowFileList (0x00067904-0x0006e7d0),
+// PreBuild (0x000999dc-0x0009a0dc), NetworkWifi (0x000dc750-0x000dc760),
+// SetTempDialog (0x00116820-0x00116824), SetParameter
+// (0x001283c0-0x001283d4), UpdateMainDialog (0x001823d8-0x001824cc),
+// NimManager (0x00254f30-0x00254fe8) in VA order. All share -O2 Qt flags (see
 // rebrew-functions.toml); -O0 ffsdk/OSS TUs must not be merged here.
 // NimManager layout here (+0x28 only) matches nim_manager.cpp's
 // canonical offset; full NimManager body lives in nim_manager.cpp.

@@ -1,7 +1,14 @@
-// Dialogs TU (class-grouped): bodies grouped by owning class in VA order;
+// Dialogs TU (class-grouped consolidation): bodies grouped by owning
+// class in VA order (section headers below give each class VA range);
 // VA contiguity per class verified in firmwareExe .symtab. moc
-// qt_static_metacall bodies grouped at the end of each class section.
-// All functions share -O2 Qt flags; do not merge -O0 TUs here.
+// qt_static_metacall bodies grouped at end of each class section, in
+// their own VA cluster (0x0026xxxx), out of body VA order. All 53
+// functions share -O2 Qt flags (-ffunction-sections + Qt 4.8.6
+// headers, see rebrew-functions.toml); do not merge -O0 TUs here
+// (-O0 ffsdk/ffupserver/OSS TUs keep their own files). Original
+// per-class TUs (e.g. guiderFilament.cpp, networkEth.cpp) are
+// consolidated here into one rebrew TU; bindings stay per-VA in
+// rebrew-functions.toml, so no VA moves files between TUs.
 #include <QtCore/QCoreApplication>
 #include <QtCore/QEvent>
 #include <QtCore/QFile>
