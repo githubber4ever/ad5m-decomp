@@ -59,6 +59,23 @@ struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
 
+namespace Qt {
+enum ConnectionType { AutoConnection = 0 };
+}
+
+class QEventLoop {
+public:
+    enum ProcessEventsFlag { AllEvents = 0x00 };
+};
+
+template <typename Enum>
+class QFlags {
+public:
+    int i;
+    QFlags(Enum f) : i(f) {}
+    QFlags(const QFlags &f) : i(f.i) {}
+};
+
 class QObject {
 public:
     // Binary _ZTV10NetworkEth/_ZTV24CloudDecompressingDialog first slots
@@ -73,18 +90,15 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
     static bool connect(const QObject *sender, const char *signal,
-                        const QObject *receiver, const char *member, int type = 0);
+                        const QObject *receiver, const char *member,
+                        Qt::ConnectionType type = Qt::AutoConnection);
     static bool disconnect(const QObject *sender, const char *signal,
                            const QObject *receiver, const char *member);
 };
 
 class QCoreApplication {
 public:
-    struct ProcessEventsFlags {
-        int i;
-        ProcessEventsFlags(int f = 0) : i(f) {}
-    };
-    static void processEvents(const ProcessEventsFlags &flags = ProcessEventsFlags());
+    static void processEvents(QFlags<QEventLoop::ProcessEventsFlag> flags = QEventLoop::AllEvents);
 };
 
 class QMutex {
@@ -496,10 +510,12 @@ void Home::on_platform_clicked()
 // NimAutoReloginCB/NimKickOutCB/NimMultispotCB/NimSubscribeBathPushCB/
 // NimSubscribePushCB — declared with their real signatures so the
 // relocations name the binary's symbols (registerNimCallBack @0x254f44).
+enum NIMDataSyncType {};
+enum NIMDataSyncStatus {};
 extern "C" {
 void nim_talk_reg_receive_cb(const char *, void (*)(const char *, const char *, const void *), void *);
 void nim_talk_reg_ack_cb(const char *, void (*)(const char *, const void *), void *);
-void nim_data_sync_reg_complete_cb(void (*)(int, int, const char *, const void *), void *);
+void nim_data_sync_reg_complete_cb(void (*)(NIMDataSyncType, NIMDataSyncStatus, const char *, const void *), void *);
 void nim_client_reg_disconnect_cb(const char *, void (*)(const char *, const void *), void *);
 void nim_client_reg_auto_relogin_cb(const char *, void (*)(const char *, const void *), void *);
 void nim_client_reg_kickout_cb(const char *, void (*)(const char *, const void *), void *);
@@ -509,7 +525,7 @@ void nim_subscribe_event_reg_push_event_cb(const char *, void (*)(int, const cha
 }
 void NimReceiveMsgCB(const char *, const char *, const void *);
 void NimSendMsgCB(const char *, const void *);
-void NimSyncDataCB(int, int, const char *, const void *);
+void NimSyncDataCB(NIMDataSyncType, NIMDataSyncStatus, const char *, const void *);
 void NimDisconnectCB(const char *, const void *);
 void NimAutoReloginCB(const char *, const void *);
 void NimKickOutCB(const char *, const void *);

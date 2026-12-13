@@ -40,10 +40,10 @@ struct TransferProgress {
 typedef std::function<std::shared_ptr<std::iostream>()> IOStreamFactory;
 typedef std::map<std::string, std::string, caseInsensitiveLess> HeaderCollection;
 
-struct _M {
-    uint32_t d_;
-    ~_M();
-};
+// _M members are std::string in stock (OssRequestD1 @0x2d7c54 calls
+// _ZNSsD1Ev via PLT 0x322b0 at this+0x30/+0x34; no _ZN...OSS2_MD1Ev in
+// firmwareExe .symtab). Typedef keeps the _M spelling at member sites.
+typedef std::string _M;
 
 // Stock TI bases (.symtab _ZTIN...9OssResultE 8B root; _ZTV... 16B):
 // OssResult{bool+pad,_M requestId} 12B, OssObjectResult:+_M versionId 16B.
