@@ -6,11 +6,11 @@
 // only by current rebrew bindings. Rows: -O2 (rebrew-functions.toml).
 // Keep separate from -O0/-O3 zlib TUs (adler32.c/crc32.c/zutil.c);
 // crc_table is TU-local here.
-// NOTE get_crc_table (10B, RELOC 33%): target is PC-relative
-// (ldr/add pc/bx/nop/.word), emitted only under -fPIC/-fpie
-// (Linaro 5.3.1 verified: plain -O2/-O3 -> movw/movt, -fpic -> ldr+add).
-// Recorded -O2 row lacks pic; fix is toml cflags via rebrew CLI, source
-// `return crc_table;` below is correct as-is.
+// NOTE get_crc_table (10B, RELOC 33%): stock is movw/movt absolute
+// (0x61286c = crc_table), matching plain -O2; the 33% is the two
+// reloc-masked movw/movt immediates. -fPIC/-fpie on Linaro 4.9.4
+// emits ldr/add/pc-relative 12B (SIZE_MISMATCH, verified) — do not
+// add PIC flags here. Source `return crc_table;` is correct as-is.
 
 extern unsigned long adler32_z(unsigned long adler, const unsigned char *buf, size_t len);
 
