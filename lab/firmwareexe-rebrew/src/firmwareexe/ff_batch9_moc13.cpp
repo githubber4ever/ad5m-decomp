@@ -80,7 +80,7 @@ void SelectDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
     }
     (void)_a;
 }
-// SelectDialog::qt_metacall is defined/tracked in ff_batch9_moc_metacall.cpp
+// SelectDialog::qt_metacall is defined/tracked in moc_metacall.cpp
 // (0x00269908); this TU tracks only qt_static_metacall (0x002698c4/.part.1,
 // 0x002698d4). The duplicate definition emitted a second
 // _ZN12SelectDialog11qt_metacallEN11QMetaObject4CallEiPPv vtable slot.

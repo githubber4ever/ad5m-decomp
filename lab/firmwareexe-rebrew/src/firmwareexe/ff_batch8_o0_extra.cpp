@@ -14,7 +14,8 @@
 // TU layout: single -O0 -std=gnu++11 batch TU (ffsdk -O0 cluster, NOT the
 // -O2 project-default Qt TUs -- do not merge across that flag boundary).
 // `rebrew test --all` tests all 12 anchors RELOC; a single-file run
-// skips 0x275590/0x275644/0x2cb9b0 with an anchor-name warning because
+// tests 9 RELOC and skips 0x275590/0x275644/0x2cb9b0 with an
+// anchor-name warning because
 // their stored names in rebrew-functions.toml carry "(copy)"/"(async)"
 // suffixes the anchor parser never produces. Rebind via CLI only;
 // never hand-edit the toml. Definitions/SYMBOLs below are unchanged.
