@@ -206,12 +206,12 @@ enum Language_Type {
 
 struct Ui_MainWindow {
     uint8_t pad0[0x88];
-    QPushButton *btn0; // +0x88
-    QPushButton *btn1; // +0x8c
-    QPushButton *btn2; // +0x90
-    QPushButton *btn3; // +0x94
-    QPushButton *btn4; // +0x98
-    QPushButton *btn5; // +0x9c
+    QPushButton *btnHome;        // +0x88 (ff_batch10_ui_core.cpp Ui::MainWindow btnHome)
+    QPushButton *btnSettings;    // +0x8c (w_8c/btnSettings, settings.png there)
+    QPushButton *btnFilament;    // +0x90 (w_90/btnFilament, filament.png there)
+    QPushButton *btnCalibration; // +0x94 (w_94/btnCalibration, calibration.png there)
+    QPushButton *btnBuild;       // +0x98 (w_98/btnBuild, build.png there)
+    QPushButton *btnInfo;        // +0x9c (w_9c/btnInfo, info.png there)
 };
 
 class MainWindow;
@@ -730,12 +730,12 @@ void MainWindow::setOperationFilament(bool b)
 // SYMBOL: _ZN10MainWindow22getEnableWhenWaitMovieERbS0_S0_S0_S0_S0_
 void MainWindow::getEnableWhenWaitMovie(bool &b1, bool &b2, bool &b3, bool &b4, bool &b5, bool &b6)
 {
-    b1 = ui->btn0->isEnabled();
-    b2 = ui->btn4->isEnabled();
-    b3 = ui->btn1->isEnabled();
-    b4 = ui->btn2->isEnabled();
-    b5 = ui->btn3->isEnabled();
-    b6 = ui->btn5->isEnabled();
+    b1 = ui->btnHome->isEnabled();
+    b2 = ui->btnBuild->isEnabled();
+    b3 = ui->btnSettings->isEnabled();
+    b4 = ui->btnFilament->isEnabled();
+    b5 = ui->btnCalibration->isEnabled();
+    b6 = ui->btnInfo->isEnabled();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004664c

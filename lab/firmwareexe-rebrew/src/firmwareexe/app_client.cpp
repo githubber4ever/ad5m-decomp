@@ -51,11 +51,11 @@ public:
 };
 
 struct AppDelayVideoInfo {
-    std::string a;
-    std::string b;
-    std::string c;
-    std::string d;
-    std::string e;
+    std::string s_0; // +0x00 (ff_batch9_struct_dtors.cpp AppDelayVideoInfo)
+    std::string s_1; // +0x04
+    std::string s_2; // +0x08
+    std::string s_3; // +0x0c
+    std::string s_4; // +0x10
 };
 
 class WaitMovieDialog {
