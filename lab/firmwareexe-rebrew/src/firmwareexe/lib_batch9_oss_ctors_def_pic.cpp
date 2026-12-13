@@ -1,6 +1,10 @@
 #include <stdint.h>
 #include <stddef.h>
 
+// aliyun-oss-cpp-sdk default-ctor TU (-O0 -fno-exceptions -fPIC), VA order.
+// Copy/move ctors are separate TUs (*_cm*, *_cm_pic) with different shapes
+// and stay separate; do not merge across those flag/shape boundaries.
+
 namespace AlibabaCloud {
 namespace OSS {
 

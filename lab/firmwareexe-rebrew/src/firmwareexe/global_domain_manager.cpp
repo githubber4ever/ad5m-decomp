@@ -1,5 +1,9 @@
 #include <stdint.h>
 
+// GlobalDomainManager TU (first-party, -O2): only nextFailBackoffMs lives
+// here; sibling GDM methods are bound in ff_batch10_net_cloud/ff_batch11_*
+// and moc_* TUs. Moving them here needs rebrew rebinding (out of scope).
+
 // GlobalDomainManager is polymorphic (QObject-derived; _ZTV19GlobalDomainManager,
 // _ZN19GlobalDomainManagerD0Ev/D2Ev, qt_metacast/qt_metacall in moc_* TUs), so the
 // vptr occupies +0x00..+0x03. Keep member offsets (+0x40/+0x48/+0x50) unchanged.

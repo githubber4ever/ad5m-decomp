@@ -3,6 +3,11 @@
 #include <string.h>
 #include <ctype.h>
 
+// tinyxml2 TU (upstream tinyxml2.cpp, vendored in aliyun-oss-cpp-sdk).
+// Functions below are in firmwareExe VA order (0x34e018..0x34e95c); sibling
+// fragments (lib_batch7/8/9, tinyxml2_extra) hold other VAs at different
+// -fno-exceptions flags and stay separate TUs. Verified flags: -O0 gnu++11.
+
 namespace AlibabaCloud {
 namespace OSS {
 namespace tinyxml2 {
