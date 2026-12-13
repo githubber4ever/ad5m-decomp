@@ -48,7 +48,7 @@ class QWidget : public QObject {
 // @0x10d10c: ldr r2,[r4,#24]).
 class QDialog : public QWidget {
 public:
-    uint8_t pad[0xc]; // +0x08..+0x13 filler to stock 0x14 prefix
+    uint8_t m_pad[0xc]; // +0x08..+0x13 filler to stock 0x14 prefix
 };
 
 namespace ffsdk {
@@ -59,23 +59,25 @@ public:
 };
 }
 
-// s0 is the api/cloud domain: ff_batch10_net_cloud.cpp names it api and
-// ff_batch10_small.cpp Config::setRegionDomains stores d.s0 there; s1..s4
-// have no evidenced names in any TU, so they stay s1..s4.
+// Field names per Config::setRegionDomains @0xf47e0 JSON-key loads
+// (ff_batch10_net_cloud.cpp/global_domain_manager.cpp: appUrl@0x3adde0,
+// sliceWeb@0x3ade04, web@0x3ade10, version@0x39792c, report@0x3ade14
+// for +0x00..+0x10). Former api/s1..s4 names followed ff_batch10_small.cpp
+// cloud_domain keys not present in firmwareExe .rodata.
 struct region_domains {
-    std::string api; // +0x00 (cloud_domain, per above)
-    std::string s1;  // +0x04
-    std::string s2;  // +0x08
-    std::string s3;  // +0x0c
-    std::string s4;  // +0x10
+    std::string appUrl;    // +0x00 (JSON key "appUrl" @0x3adde0)
+    std::string sliceWeb;  // +0x04 (JSON key "sliceWeb" @0x3ade04)
+    std::string web;       // +0x08 (JSON key "web" @0x3ade10)
+    std::string version;   // +0x0c (JSON key "version" @0x39792c)
+    std::string report;    // +0x10 (JSON key "report" @0x3ade14)
     ~region_domains() = default;
 };
 
 // Canonical Config layout (ff_batch7_controllers.cpp:83 typed:
 // m_lastDomainSyncMs +0x288, m_updateTestEnv +0x2a8, m_manualEnvLock
 // +0x2a9, m_mutex +0x2f0; ff_batch10_small.cpp same members typed):
-// +0x274 region_domains m_domains (5 x std::string, s0=api per
-// ff_batch10_net_cloud.cpp/ff_batch10_small.cpp setRegionDomains),
+// +0x274 region_domains m_domains (5 x std::string, names per
+// ff_batch10_net_cloud.cpp/global_domain_manager.cpp @0xf47e0 loads),
 // +0x288 int64_t m_lastDomainSyncMs, +0x2a8 bool m_updateTestEnv,
 // +0x2a9 bool m_manualEnvLock, +0x2f0 ffsdk::Mutex m_mutex
 // (getRegionDomains @0x000ecc9c: lock at this+0x2f0 via r6=r1+752,
@@ -138,7 +140,7 @@ public:
 // +0x14/+0x18 are pointers after the QObject/vptr prefix; keep this
 // TU's pad to preserve its EXACT codegen (label offset within ui).
 struct Ui_NetworkHot {
-    uint8_t pad0[0x14];
+    uint8_t m_pad0[0x14];
     QLabel *label; // +0x14
 };
 

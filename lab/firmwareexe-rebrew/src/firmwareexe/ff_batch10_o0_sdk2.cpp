@@ -52,7 +52,7 @@ enum ValueType {
 
 class Value {
 public:
-    uint64_t pad[3];
+    uint64_t m_pad[3];
 
     Value(ValueType type = nullValue);
     Value(int value);
@@ -78,7 +78,7 @@ public:
 
 class FastWriter {
 public:
-    uint32_t pad[3];
+    uint32_t m_pad[3];
     FastWriter();
     ~FastWriter();
     std::string write(const Value &root);
@@ -86,7 +86,7 @@ public:
 
 class Reader {
 public:
-    uint32_t pad[29];
+    uint32_t m_pad[29];
     Reader();
     ~Reader();
     bool parse(const std::string &document, Value &root, bool collectComments = true);
@@ -223,7 +223,8 @@ public:
     double m_lastNow;                            // +0x08 (progressCB lastNow)
     int m_field10;                               // +0x10 (ctor @0x2d2604 str #1 [r3,#0x10]
                                    // @0x2d262c; progressCB reads +0x08/+0x14/+0x18
-                                   // only — no evidenced name, do not rename)
+                                   // only — name not evidenced (ffupserver.cpp
+                                   // canonical spelling, keep m_field10)
     int (*m_progressCb)(void *, double, double); // +0x14
     void *m_progressCtx;                         // +0x18
 

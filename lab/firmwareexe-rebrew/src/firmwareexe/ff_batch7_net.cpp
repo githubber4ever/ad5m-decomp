@@ -60,7 +60,7 @@ public:
 
 class AppClient {
 public:
-    uint8_t pad[0x3ec];
+    uint8_t m_pad0[0x3ec];
     bool m_localFileUpdateStatus; // +0x3ec (setLocalFileUpdateStatus
     // _ZN9AppClient24setLocalFileUpdateStatusEb @0x1b19d4: strb [r0,#0x3ec];
     // appLocalFileListThread @0x1cd5b0 clears/sets it around
@@ -77,7 +77,7 @@ public:
 
 class GlobalDomainManager {
 public:
-    uint8_t pad[0x50];
+    uint8_t m_pad0[0x50];
     uint64_t m_rngState; // +0x50
     void threadLoop();
     uint64_t nextRandom();
@@ -98,10 +98,10 @@ public:
 
 class ClientAPI {
 public:
-    uint8_t pad0[8];
+    uint8_t m_pad0[8];
     int m_fd;        // +8
     char *m_buf;     // +12
-    uint8_t pad1[4];
+    uint8_t m_pad1[4];
     int m_len;       // +20
     int m_pos;       // +24
     void clientClose();
@@ -152,10 +152,10 @@ public:
     // are deliberately not invented here.
     enum ConnectStatus {};
     std::string m_printerName;    // +0x00 (printerName/setPrinterName pass this as the string object)
-    uint8_t pad0[0x1c];           // +0x04..+0x1f
+    uint8_t m_pad0[0x1c];           // +0x04..+0x1f
     uint8_t m_connectMode;        // +0x20 (getConnectMode: ldrb [r4,#0x20] @0x0020fe64)
     bool m_bindStatus;            // +0x21 (getBindStatus: ldrb [r4,#0x21] @0x0020fe84)
-    uint8_t pad1[2];              // +0x22..+0x23
+    uint8_t m_pad1[2];              // +0x22..+0x23
     mutable ffsdk::Mutex m_mutex; // +0x24 (MutexLocker(this+0x24) in every accessor; 0x18 -> ends +0x3c)
     pthread_t m_tid;              // +0x3c (stop: ldr [r0,#0x3c] @0x0020ff48)
     int m_fd1;                    // +0x40 (stop)
@@ -172,11 +172,11 @@ public:
 typedef OrcaMulticast::ConnectStatus OrcaConnectStatus;
 
 
-struct x264_nal_t_stub { uint8_t pad[32]; };
+struct x264_nal_t_stub { uint8_t m_pad[32]; };
 struct x264_picture_t_stub {
-    uint8_t pad0[60];
+    uint8_t m_pad0[60];
     unsigned char *plane[3];
-    uint8_t pad1[120];
+    uint8_t m_pad1[120];
 };
 
 extern "C" void x264_picture_init(x264_picture_t_stub *);
@@ -185,15 +185,15 @@ extern "C" void rtmpX264EncodeFailLog(const char *);
 
 class RTMPControl {
 public:
-    uint8_t pad0[0x374];
+    uint8_t m_pad0[0x374];
     x264_nal_t_stub *m_nal;      // +0x374
     x264_picture_t_stub m_pic;  // +0x378
-    uint8_t pad1[0x438 - (0x378 + sizeof(x264_picture_t_stub))];
+    uint8_t m_pad1[0x438 - (0x378 + sizeof(x264_picture_t_stub))];
     void *m_enc;                // +0x438
-    uint8_t pad2[0x454 - 0x43c];
+    uint8_t m_pad2[0x454 - 0x43c];
     bool m_encodeFlag;         // +0x454
     bool m_isConnect;          // +0x455
-    uint8_t pad3[2];
+    uint8_t m_pad3[2];
     QMutex m_mutex;            // +0x458
 
     int X264Encode(unsigned char *img, int *result);
