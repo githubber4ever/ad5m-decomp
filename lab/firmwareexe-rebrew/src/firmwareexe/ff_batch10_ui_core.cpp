@@ -586,19 +586,32 @@ enum Machine_Status {
 
 class Print : public QDialog {
 public:
+    // Canonical Print layout (ff_batch11_print_wifi.cpp / print_ui.cpp):
+    // ui +0x2c, m_serial +0x60, m_autoCalibEveryPrint +0x98 (initPrintStep
+    // strb/ldrb [this+0x98] @0x12f350/0x12f39c), m_detailShown +0x99
+    // (on_detail_clicked ldrb/strb [this+0x99] @0x130c88; not used in this TU).
     uint8_t pr_pad0[0x18];
-    Ui::Print *ui;
+    Ui::Print *ui;             // +0x2c
     uint8_t pr_pad0b[0x30];
-    SerialObject *m_serial;
+    SerialObject *m_serial;    // +0x60
     uint8_t pr_pad1[0x34];
-    bool m_autoCalibEveryPrint;
+    bool m_autoCalibEveryPrint; // +0x98
     uint8_t pr_pad1b[0x0d];
-    bool m_calibError;
-    bool m_levelPinFail;
-    uint8_t pr_pad2[0x08];
-    QMovie *m_tvocMovie;
-    bool m_tvocGreen;
-    bool m_tvocOrange;
+    // +0xa6/+0xa7/+0xa8 are doAutoCalibrationComplete's OR-branch flags
+    // (ldrb [this+0xa6]/[+0xa8]/[+0xa7] @0x13432c; doAutoCalibration
+    // strb [this+0xa7] @0x12fb8e, [this+0xa6] @0x12fc38; ctor zeroes all).
+    // Prior m_calibError/m_levelPinFail names had no attesting access.
+    bool m_autoCalibClose_a6;  // +0xa6
+    bool m_autoCalibClose_a7;  // +0xa7
+    bool m_autoCalibClose_a8;  // +0xa8
+    uint8_t pr_pad2[0x07];
+    // checkTvocFan @0x12f140: [this+0xb0] QMovie* setFileName(green gif
+    // @0x12f19a when tvoc>0x1d and +0xb5 clear; orange gif @0x12f272 when
+    // tvoc<=0x1d and +0xb4 clear), then +0xb4/+0xb5 updated. So +0xb4 is
+    // set on the orange path and +0xb5 on the green path.
+    QMovie *m_tvocMovie;       // +0xb0
+    bool m_tvocOrangeShown;    // +0xb4 (set on orange path @0x12f2d2)
+    bool m_tvocGreenShown;     // +0xb5 (set on green path @0x12f1f8)
     static Print *instPrint;
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0) {

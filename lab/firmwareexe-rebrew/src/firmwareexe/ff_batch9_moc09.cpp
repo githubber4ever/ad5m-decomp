@@ -1,3 +1,5 @@
+#include <stdint.h>
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -19,6 +21,17 @@ public:
 
 class License : public QDialog {
 public:
+    // Canonical layout per ff_batch11_dialogs.cpp License (_ZTI7License
+    // base _ZTI7QDialog): Ui::License *ui @+0x14, QFile m_file @+0x18,
+    // bool m_flag @+0x20 (ff_batch7_ui2.cpp adds m_closed +0x21 /
+    // m_canClose +0x22 from on_close_clicked @0x199234). Only the moc
+    // dispatch below is defined in this TU, so the fields are spelled
+    // here solely to pin the canonical offsets; no member is accessed.
+    void *ui;       // +0x14 Ui::License*
+    uint8_t m_file[0x08]; // +0x18 QFile (8B on target)
+    bool m_flag;    // +0x20
+    bool m_closed;  // +0x21
+    bool m_canClose; // +0x22
     void on_up_pressed();
     void on_down_pressed();
     void showLicenses();

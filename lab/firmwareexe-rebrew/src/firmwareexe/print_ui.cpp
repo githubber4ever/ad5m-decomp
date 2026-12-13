@@ -56,7 +56,13 @@ class QString {
 public:
     void *d;
     QString(const QString &other);
+    QString(const char *s);
     ~QString();
+};
+
+class QMovie {
+public:
+    void setFileName(const QString &fileName);
 };
 
 class QLabel : public QWidget {
@@ -186,13 +192,23 @@ public:
     bool m_detailShown;       // +0x99
     uint8_t pad6[0x0b];
     bool m_dataReply;         // +0xa5
-    // +0xa6/+0xa7/+0xa8: only use is doAutoCalibrationComplete's
-    // OR-branch (closeDataWidget + hideDataWidget singleShot); no TU
-    // attests a more specific name. Names from that use only.
-    bool m_autoCalibClose_a6; // +0xa6 (see doAutoCalibrationComplete)
+    // +0xa6/+0xa7/+0xa8: doAutoCalibrationComplete's OR-branch flags
+    // (ldrb a6/a8/a7 @0x13432c); doAutoCalibration writes a7 @0x12fb8e
+    // and a6 @0x12fc38, ctor zeroes all three. a8's writer is unattested
+    // beyond ctor/reader, so it keeps the _a8 suffix; no TU attests a
+    // more specific name for a6/a7 either (ff_batch10_ui_core.cpp Print
+    // now uses these same names/offsets).
+    bool m_autoCalibClose_a6; // +0xa6
     bool m_autoCalibClose_a7; // +0xa7
     bool m_autoCalibClose_a8; // +0xa8
-    uint8_t pad7[0x0f];
+    uint8_t pad7[0x07];
+    // checkTvocFan @0x12f140 (ff_batch10_ui_core.cpp Print): +0xb0 movie
+    // plays tvoc_green.gif when tvoc>0x1d (+0xb5 clear) and
+    // tvoc_orange.gif when tvoc<=0x1d (+0xb4 clear).
+    QMovie *m_tvocMovie;       // +0xb0
+    bool m_tvocOrangeShown;    // +0xb4 (set on orange path @0x12f2d2)
+    bool m_tvocGreenShown;     // +0xb5 (set on green path @0x12f1f8)
+    uint8_t pad7b[0x02];
     int m_speed;              // +0xb8
     float m_zOffset;          // +0xbc
     float m_zOffsetBase;      // +0xc0 (mainDoPrintSetControl in
