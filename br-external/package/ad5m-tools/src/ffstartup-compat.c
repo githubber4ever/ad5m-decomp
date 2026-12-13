@@ -462,17 +462,32 @@ int main(int argc, char *argv[]) {
     for (int i = 1; i < argc; i++) {
         if ((strcmp(argv[i], "-r") == 0 || strcmp(argv[i], "--root") == 0) &&
             i + 1 < argc) {
-            snprintf(cli_root, sizeof(cli_root), "%s", argv[++i]);
+            if (snprintf(cli_root, sizeof(cli_root), "%s", argv[i + 1]) >=
+                (int)sizeof(cli_root)) {
+                fprintf(stderr, "ffstartup-compat: '--root' path too long\n");
+                return 2;
+            }
+            i++;
             cli_root_set = true;
         } else if ((strcmp(argv[i], "-c") == 0 ||
                     strcmp(argv[i], "--config") == 0) &&
                    i + 1 < argc) {
-            snprintf(cfg.config_path, sizeof(cfg.config_path), "%s", argv[++i]);
+            if (snprintf(cfg.config_path, sizeof(cfg.config_path), "%s",
+                         argv[i + 1]) >= (int)sizeof(cfg.config_path)) {
+                fprintf(stderr, "ffstartup-compat: '--config' path too long\n");
+                return 2;
+            }
+            i++;
             cli_config_set = true;
         } else if ((strcmp(argv[i], "-t") == 0 ||
                     strcmp(argv[i], "--target") == 0) &&
                    i + 1 < argc) {
-            snprintf(cli_target, sizeof(cli_target), "%s", argv[++i]);
+            if (snprintf(cli_target, sizeof(cli_target), "%s", argv[i + 1]) >=
+                (int)sizeof(cli_target)) {
+                fprintf(stderr, "ffstartup-compat: '--target' path too long\n");
+                return 2;
+            }
+            i++;
             cli_target_set = true;
         } else if (strcmp(argv[i], "--restart-delay-ms") == 0 && i + 1 < argc) {
             char *end = NULL;
@@ -521,8 +536,12 @@ int main(int argc, char *argv[]) {
         snprintf(cfg.program_root, sizeof(cfg.program_root), "%s", cli_root);
     }
     if (!cli_config_set) {
-        snprintf(cfg.config_path, sizeof(cfg.config_path), "%s/ffstartup.cfg",
-                 cfg.program_root);
+        if (snprintf(cfg.config_path, sizeof(cfg.config_path),
+                     "%s/ffstartup.cfg", cfg.program_root) >=
+            (int)sizeof(cfg.config_path)) {
+            fprintf(stderr, "ffstartup-compat: config path too long\n");
+            return 2;
+        }
     }
 
     /* Config file is optional; defaults still apply if absent. */

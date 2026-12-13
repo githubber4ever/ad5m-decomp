@@ -99,9 +99,11 @@ static int16_t *render_pcm(const Note *notes, size_t n_notes, int sample_rate,
             uint32_t idx = (phase >> 16) & 63U;
             int32_t sample = SINE_LUT[idx];
             if (s < fade) {
-                sample = (sample * (int32_t)s) / (int32_t)fade;
+                sample = (int32_t)(((int64_t)sample * (int64_t)s) /
+                                   (int64_t)fade);
             } else if (s + fade > count) {
-                sample = (sample * (int32_t)(count - s)) / (int32_t)fade;
+                sample = (int32_t)(((int64_t)sample * (int64_t)(count - s)) /
+                                   (int64_t)fade);
             }
             buf[pos + s] = (int16_t)sample;
             phase += step;

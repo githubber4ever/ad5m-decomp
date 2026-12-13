@@ -65,6 +65,26 @@ class Transport(Protocol):
     def close(self) -> None: ...
 
 
+def _positive_int(s: str, name: str) -> int:
+    try:
+        v = int(s, 0)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{name} must be a positive integer, got {s!r}") from None
+    if v <= 0:
+        raise argparse.ArgumentTypeError(f"{name} must be a positive integer, got {s!r}")
+    return v
+
+
+def _u32(s: str) -> int:
+    try:
+        v = int(s, 0)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"address must be a 32-bit unsigned integer, got {s!r}") from None
+    if not 0 <= v <= 0xFFFFFFFF:
+        raise argparse.ArgumentTypeError(f"address must be a 32-bit unsigned integer, got {s!r}")
+    return v
+
+
 def xor_checksum(data: bytes) -> int:
     """Compute single-byte XOR checksum over data."""
     acc = 0
@@ -371,7 +391,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
         description="Clean-room Nationstech N32G45x USART ROM bootloader ISP flasher.",
     )
     p.add_argument("-p", "--port", default=DEFAULT_PORT, help="UART device path")
-    p.add_argument("-b", "--baud", type=int, default=DEFAULT_BAUD, help="UART baud rate")
+    p.add_argument(
+        "-b",
+        "--baud",
+        type=lambda s: _positive_int(s, "baud"),
+        default=DEFAULT_BAUD,
+        help="UART baud rate",
+    )
     p.add_argument(
         "--parity", choices=("even", "none", "odd"), default="even", help="UART parity"
     )
@@ -380,7 +406,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--addr",
-        type=lambda s: int(s, 0),
+        type=_u32,
         default=DEFAULT_FLASH_BASE,
         help="Target flash base address (default: 0x08000000)",
     )
@@ -390,8 +416,18 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--v", "-v", "--verify", dest="verify", action="store_true", help="Verify via CRC32"
     )
     p.add_argument("-r", "--reset", action="store_true", help="Reset/boot app after flash")
-    p.add_argument("--boot0-gpio", type=int, default=None, help="Linux GPIO number for BOOT0")
-    p.add_argument("--reset-gpio", type=int, default=None, help="Linux GPIO number for NRST")
+    p.add_argument(
+        "--boot0-gpio",
+        type=lambda s: _positive_int(s, "boot0-gpio"),
+        default=None,
+        help="Linux GPIO number for BOOT0",
+    )
+    p.add_argument(
+        "--reset-gpio",
+        type=lambda s: _positive_int(s, "reset-gpio"),
+        default=None,
+        help="Linux GPIO number for NRST",
+    )
     p.add_argument("--gpio-root", default="/sys/class/gpio", help="GPIO sysfs root")
     p.add_argument(
         "--dry-run", action="store_true", help="Validate image & compute CRC32 without UART"
