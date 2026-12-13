@@ -96,7 +96,10 @@ public:
 #include <QtGui/QIcon>
 #include <QtGui/QPushButton>
 
-extern QString ICON_PATH;
+// Stock TUs each own a file-local ICON_PATH (_ZL9ICON_PATH, 4B in
+// .bss, e.g. NetworkStatic @0x6a203c / NetworkEth @0x6a2014; no global
+// _Z9ICON_PATH exists). Keep this TU's copy file-local, not extern.
+static QString ICON_PATH;
 
 class SerialObject {
 public:

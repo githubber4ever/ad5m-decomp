@@ -18,14 +18,16 @@ class CommServer {
 public:
     class CommListener {
     public:
+        // _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8, .rodata, 32B:
+        // [D1=0, D0=0, cmdReceived, __cxa_pure_virtual, deviceEvent,
+        // cmd_default]. cmdReceived calls vptr+0x14 (cmd_default slot);
+        // no onCmdReceived/v4 symbols exist in .symtab.
         virtual ~CommListener();
         virtual void cmdReceived(const std::string &ip, int port,
                                  const std::string &cmd, std::string &rsp,
                                  bool &handled);
+        virtual void dataReceived(const char *data, int len, bool &ok) = 0;
         virtual void deviceEvent(const DeviceEvent &event);
-        virtual void v4();
-        virtual int onCmdReceived(const std::string &ip, int port,
-                                  const std::string &cmd, std::string &rsp);
         virtual int cmd_default(const std::string &ip, int port,
                                 const std::string &cmd, std::string &rsp);
     };
@@ -46,7 +48,7 @@ void CommServer::CommListener::cmdReceived(const std::string &ip, int port,
                                            const std::string &cmd, std::string &rsp,
                                            bool &handled)
 {
-    handled = onCmdReceived(ip, port, cmd, rsp);
+    handled = cmd_default(ip, port, cmd, rsp);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0027242c
@@ -240,10 +242,13 @@ Mutex *MutexLocker::mutex() const
     return m_mutex;
 }
 
-extern uint32_t g_crc32_table[256];
-
+// _ZN5ffsdk13NetworkServer8crcTableE: GLOBAL OBJECT @0x6a2808, .bss
+// (ndx 26), 1024B = uint32_t[256]; NetworkServer ctor fills it and
+// crc32 loads 0x6a2808 via MOVW/MOVT. No g_crc32_table symbol exists.
 class NetworkServer {
 public:
+    static uint32_t crcTable[256];
+
     uint8_t pad0[0x20];
     int m_maxConnection; // +0x20
 
@@ -269,7 +274,7 @@ uint32_t NetworkServer::crc32(const char *data, int len)
 {
     uint32_t crc = 0xffffffffu;
     for (int i = 0; i < len; ++i) {
-        crc = (crc >> 8) ^ g_crc32_table[(crc & 0xff) ^ data[i]];
+        crc = (crc >> 8) ^ crcTable[(crc & 0xff) ^ data[i]];
     }
     crc = ~crc;
     return crc;

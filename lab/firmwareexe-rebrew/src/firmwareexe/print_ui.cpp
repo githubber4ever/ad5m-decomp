@@ -83,17 +83,29 @@ struct QListData {
 
 class CancelDialog : public QWidget {
 public:
+    // _ZN12CancelDialog16instCancelDialogE @0x6a2560, .bss, 4B GLOBAL.
+    static CancelDialog *instCancelDialog;
     void setStateClear();
 };
 
 class CompletePrintDialog : public QWidget {
 public:
+    // _ZN19CompletePrintDialog23instCompletePrintDialogE @0x6a24c8, .bss, 4B.
+    static CompletePrintDialog *instCompletePrintDialog;
     void setStateClear();
 };
 
 class RecoveryProgressDialog : public QWidget {
 public:
+    // _ZN22RecoveryProgressDialog26instRecoveryProgressDialogE @0x6a2558, .bss, 4B.
+    static RecoveryProgressDialog *instRecoveryProgressDialog;
     void setValue(int val);
+};
+
+class ResumeDialog : public QWidget {
+public:
+    // _ZN12ResumeDialog16instResumeDialogE @0x6a2514, .bss, 4B.
+    static ResumeDialog *instResumeDialog;
 };
 
 class FlashClient {
@@ -110,6 +122,8 @@ public:
 
 class MainWindow {
 public:
+    // _ZN10MainWindow14instMainWindowE @0x6a1878, .bss, 4B GLOBAL.
+    static MainWindow *instMainWindow;
     uint8_t pad0[0x2d8];
     PolarClient *m_polarClient; // +0x2d8
     uint8_t pad1[0x04];
@@ -125,11 +139,10 @@ enum ExtruderType {
     EXTRUDER_LEFT = 0
 };
 
-extern CancelDialog *g_cancelDialog;
-extern CompletePrintDialog *g_completePrintDialog;
-extern MainWindow *g_mainWindow;
-extern QWidget *g_homeDialog;
-extern RecoveryProgressDialog *g_recoveryProgressDialog;
+// No g_*Dialog/g_mainWindow symbols exist in firmwareExe .symtab; the
+// originals load the class-static inst* singletons above via MOVW/MOVT
+// (e.g. doPrintStateClear loads 0x6a2560/0x6a24c8, delayPauseStatus
+// loads 0x6a1878, homePrintStartSendGcode loads 0x6a2514).
 
 struct Ui_Print {
     uint8_t pad0[0xd0];
@@ -224,11 +237,11 @@ public:
 void Print::doPrintStateClear(std::string state)
 {
     if (state.compare("setClearPlatform") == 0) {
-        if (g_cancelDialog) {
-            g_cancelDialog->setStateClear();
+        if (CancelDialog::instCancelDialog) {
+            CancelDialog::instCancelDialog->setStateClear();
         }
-        if (g_completePrintDialog) {
-            g_completePrintDialog->setStateClear();
+        if (CompletePrintDialog::instCompletePrintDialog) {
+            CompletePrintDialog::instCompletePrintDialog->setStateClear();
         }
     }
 }
@@ -262,17 +275,17 @@ QString Print::getLayerValue()
 // ADDRESS: FIRMWAREEXE 0x00130a44
 void Print::delayPauseStatus()
 {
-    g_mainWindow->m_flashClient->doCmdPause();
-    g_mainWindow->m_polarClient->sendPauseStatus();
+    MainWindow::instMainWindow->m_flashClient->doCmdPause();
+    MainWindow::instMainWindow->m_polarClient->sendPauseStatus();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130a68
 void Print::homePrintStartSendGcode()
 {
     m_printStatus = 2;
-    if (g_homeDialog) {
-        g_homeDialog->close();
-        g_homeDialog = 0;
+    if (ResumeDialog::instResumeDialog) {
+        ResumeDialog::instResumeDialog->close();
+        ResumeDialog::instResumeDialog = 0;
     }
     if (m_excludeList.size() > 1) {
         ui->btnExclude->setVisible(true);
@@ -291,8 +304,8 @@ void Print::cancelDialogClose()
 // ADDRESS: FIRMWAREEXE 0x00130c64
 void Print::delayResumeStatus()
 {
-    g_mainWindow->m_flashClient->doCmdResume();
-    g_mainWindow->m_polarClient->sendResumeStatus();
+    MainWindow::instMainWindow->m_flashClient->doCmdResume();
+    MainWindow::instMainWindow->m_polarClient->sendResumeStatus();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130c88
@@ -327,17 +340,17 @@ void Print::doCloseRecoveryProgressDialog()
     if (m_recoveryTimer) {
         m_recoveryTimer->stop();
     }
-    if (g_recoveryProgressDialog) {
-        g_recoveryProgressDialog->close();
-        g_recoveryProgressDialog = 0;
+    if (RecoveryProgressDialog::instRecoveryProgressDialog) {
+        RecoveryProgressDialog::instRecoveryProgressDialog->close();
+        RecoveryProgressDialog::instRecoveryProgressDialog = 0;
     }
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013142c
 void Print::getRecoveryProgress()
 {
-    if (g_recoveryProgressDialog) {
-        g_recoveryProgressDialog->setValue(m_serial->getRecoveryPrintSize());
+    if (RecoveryProgressDialog::instRecoveryProgressDialog) {
+        RecoveryProgressDialog::instRecoveryProgressDialog->setValue(m_serial->getRecoveryPrintSize());
     }
 }
 
