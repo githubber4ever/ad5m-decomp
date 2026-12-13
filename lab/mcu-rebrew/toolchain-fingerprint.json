@@ -1,0 +1,80 @@
+{
+  "target": {
+    "product": "FlashForge Adventurer 5M / 5M Pro",
+    "mcu": "Nationstech N32G455 (ARM Cortex-M4F, 144 MHz, 144 KiB SRAM, 512 KiB Flash)",
+    "source_archive": "Adventurer5MPro-5.2.0.tgz -> control-2.2.3.tar.xz -> ./Mainboard-20230831.bin & ./Eboard-20231012.hex",
+    "artifacts": {
+      "mainboard": {
+        "binary_name": "Mainboard-20230831.bin",
+        "sha256": "8b5d42a78de773c105bc037a49bf0fb5e4d30dcd378d1709b4e3ace7fac8dd3a",
+        "size_bytes": 38812,
+        "load_address": "0x08000000",
+        "initial_sp": "0x20020000",
+        "reset_handler": "0x08006c5d",
+        "data_lma": "0x0800974c",
+        "data_vma": "0x20000000",
+        "data_size_bytes": 80,
+        "bss_start": "0x20000050",
+        "bss_end": "0x200002dc",
+        "bss_size_bytes": 652,
+        "klipper_dict_va": "0x080086a0",
+        "klipper_dict_compressed_bytes": 2742,
+        "klipper_dict_raw_bytes": 7539,
+        "command_index_va": "0x08009168",
+        "command_count": 75,
+        "response_count": 28
+      },
+      "eboard": {
+        "hex_name": "Eboard-20231012.hex",
+        "hex_sha256": "c8621a4279770d1c13e0e32c17d608979536bc4eb3f4516443d15c13dd65bcac",
+        "hex_size_bytes": 94590,
+        "decoded_name": "Eboard-20231012.bin",
+        "decoded_sha256": "fd56bf0baa636e254a5db4124b95f5416e9b6dbae54472a4d0a17b0d6979b3a8",
+        "decoded_size_bytes": 33608,
+        "load_address": "0x08010000",
+        "initial_sp": "0x20020000",
+        "reset_handler": "0x08015e7d",
+        "klipper_dict_va": "0x08017280",
+        "note": "First 64 KiB (0x08000000..0x0800ffff) is the retained Nationstech/FlashForge IAP bootloader, absent from all stock OTA archives."
+      }
+    }
+  },
+  "inferred_toolchain": {
+    "compiler_family": "gcc",
+    "compiler_version": "9.2.1 20191025 (release) [ARM/arm-9-branch revision 277599]",
+    "embedded_build_versions": "gcc: (15:9-2019-q4-0ubuntu1) 9.2.1 20191025 (release) [ARM/arm-9-branch revision 277599] binutils: (2.34-4ubuntu1+13ubuntu1) 2.34",
+    "klipper_version_string": "?-20230317_182329-ubuntu20-virtual-machine",
+    "upstream_tarball": "gcc-arm-none-eabi-9-2019-q4-major-x86_64-linux.tar.bz2",
+    "upstream_tarball_sha256": "bcd840f839d5bf49279638e9f67890b2ef3a7c9c7a9b25271e83ec4ff41d177a",
+    "target_triple": "arm-none-eabi",
+    "libc": "newlib-nano (specs=nano.specs)",
+    "abi": {
+      "cpu": "cortex-m4",
+      "isa": "Thumb-2 (-mthumb)",
+      "fpu": "fpv4-sp-d16 (-mfpu=fpv4-sp-d16)",
+      "float_abi": "softfp (-mfloat-abi=softfp)",
+      "fpu_evidence": [
+        "Mainboard 0x080040c4 (thermocouple.c loadcell/TVOC float scaling): vldr s15, [pc, #180]; vmov s14, r0; vdiv.f32 s15, s14, s15; vmov r0, s15 (passes float in integer r0, proving softfp)",
+        "Mainboard 0x08002608 & Eboard 0x08011f6c (neopixel.c): vmov s16, r3 / vmov r1, s16 (GCC spills integer register into FPU s16 under -mfpu=fpv4-sp-d16)",
+        "SystemInit enables CPACR CP10/CP11 full FPU access at boot"
+      ]
+    },
+    "optimization": {
+      "inferred_level": "-O2",
+      "lto": false,
+      "evidence": [
+        "Verified via 73/73 byte-exact/reloc-exact Rebrew matches (43 EXACT + 30 RELOC) with GCC 9.2.1 -O2, including FLASH_Unlock dual literal-pool loads (vs -Os add.w folding), FLASH_GetSTS, TIM_Enable/TIM_ConfigInt, RCC_Enable*, DMA_*, ADC_*, and Klipper command handlers",
+        "No -flto: Klipper modules retain separate compilation boundaries in alphabetical TU order, and runtime lookup helpers (0x08004970, 0x08004db4) are called across TUs instead of being LTO-inlined"
+      ]
+    },
+    "recommended_rebrew_cflags": "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+  },
+  "build_system": {
+    "type": "Out-of-tree Nationstech N32G45x StdPeriph SDK project (outside Klipper Makefile)",
+    "evidence": [
+      "Reuses a single pre-generated 2023-03-17 compile_time_request.c (identical 2,742 B zlib identify dictionary in both Mainboard and Eboard reporting MCU=stm32f103xe, CLOCK_FREQ=144000000)",
+      "Replaces Klipper compile_time_request.py static string/encoder macros with runtime lookup functions (0x08004970 static_string_id lookup, 0x08004db4 command_encoder lookup)",
+      "Links Nationstech N32G45x StdPeriph SDK drivers (GPIO_InitPeripheral @ 0x08006ca8, GPIO_ConfigPinRemap @ 0x08006d68, RCC, USART, DMA, TIM, ADC, SPI, I2C, NVIC) alongside Klipper v0.11 core C sources"
+    ]
+  }
+}

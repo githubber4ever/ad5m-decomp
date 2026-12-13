@@ -1,0 +1,25 @@
+[project]
+name = "stock-mcu-n32g455"
+default_target = "mainboard"
+shared_dir = ""
+
+[targets.mainboard]
+binary = "../../build/mcu-rebrew/Mainboard-20230831.elf"
+format = "elf"
+arch = "arm32-thumb"
+module = "MCU"
+reversed_dir = "src/mainboard"
+bin_dir = "bin/mainboard"
+
+[targets.eboard]
+binary = "../../build/mcu-rebrew/Eboard-20231012.elf"
+format = "elf"
+arch = "arm32-thumb"
+module = "EBOARD"
+reversed_dir = "src/eboard"
+bin_dir = "bin/eboard"
+
+[compiler]
+profile = "arm-none-eabi-9.2.1"
+base_cflags = "-fdebug-prefix-map=.=."
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"

@@ -10,7 +10,8 @@ Clean-room decompilation, reverse engineering, and byte-identical from-source re
 |---|---|---|---|---|
 | [`lab/dsp-rebrew/`](lab/dsp-rebrew/README.md) | `dsp0.elf` (261,240 B) + `dsp0.part` (1 MiB) | Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`) | **261,240/261,240 B (100%)**, 31/31 sections, 58/58 kernel C funcs, 12/12 checks | ✅ **100% byte-identical** |
 | [`lab/optee-rebrew/`](lab/optee-rebrew/README.md) | `optee.bin` (300,248 B) + `standby.bin` (8,400 B) | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM) | **300,248/300,248 B (100.00%, 0 diffs)**, **1,229/1,229** `.ARM.exidx`, **7/7 sections 100%**, `0` warnings (`7ccd7a54…`) | ✅ **100% byte-identical** |
-| [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | **1,061 matched (371 EXACT + 690 RELOC, 33,060 B, 42 TUs)**: **680/5,209 (13.05%)** first-party `FUNCTION` + **381/11,101 (3.43%)** `LIBRARY` | 🔄 **Active (1,061 matched)** |
+| [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | **1,403 matched (371 EXACT + 1,032 RELOC, 43,114 B, 47 TUs)**: **1,022/5,209 (19.62%)** first-party `FUNCTION` + **381/11,101 (3.43%)** `LIBRARY` | 🔄 **Active (1,403 matched)** |
+| [`lab/mcu-rebrew/`](lab/mcu-rebrew/README.md) | `Mainboard-20230831.bin` (38,812 B) + `Eboard-20231012.hex` (33,608 B) | `gcc-arm-none-eabi` 9.2.1 (`9-2019-q4-major`, `-O2`, Thumb-2) + N32G45x SDK | **73 matched (43 EXACT + 30 RELOC, 1,734/38,812 B = 4.47%, 18 TUs)**: **46** Klipper/FF `FUNCTION` + **27** N32G45x SDK `LIBRARY` | 🔄 **Active (73 matched)** |
 
 ## Stack Architecture & Reconstruction Progress
 
@@ -21,13 +22,13 @@ flowchart TB
     classDef todo fill:#7f1d1d,stroke:#ef4444,color:#ffffff
 
     subgraph L4["Layer 4: External N32G455 MCUs (Stock Klipper v0.11, UART ttyS5 / ttyS1)"]
-        mcu_stock["Stock Klipper v0.11 Mainboard / Eboard Apps — 0%"]:::todo
+        mcu_stock["Stock Klipper v0.11 Mainboard (4.47% — 73 funcs, 1,734 B) / Eboard (0%)"]:::wip
         mcu_iap["Eboard 64-KiB IAP (0x08000000) — 0% (No Dump)"]:::todo
     end
 
     subgraph L3["Layer 3: Userspace Rootfs (p6 ext4, 1.28 GiB) & Data (p7 ext4, 6.07 GiB)"]
         rootfs["p6: Stock-ABI Open-Source Rootfs (Buildroot + Klipper v0.11 + ad5m-tools + ext4) — 100%"]:::done
-        fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI) — 13.05% First-Party (680) + 381 LIBRARY (1,061 total, 33,060 B)"]:::wip
+        fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI) — 19.62% First-Party (1,022) + 381 LIBRARY (1,403 total, 43,114 B)"]:::wip
         udisk["p7: UDISK (/data/) + Whole-Disk Assembler & Backup GPT — 100%"]:::done
     end
 
@@ -76,7 +77,7 @@ Legend: **Green** = 100% byte-identical / source-built · **Orange** = In progre
 
 ## Repository Layout
 
-- `lab/` — Rebrew projects (`dsp-rebrew/`, `optee-rebrew/`, `firmwareexe-rebrew/`) and stock image/UI analysis helpers.
+- `lab/` — Rebrew projects (`dsp-rebrew/`, `optee-rebrew/`, `firmwareexe-rebrew/`, `mcu-rebrew/`) and stock image/UI analysis helpers.
 - `vendor/` — Clean-room reconstructed OP-TEE standby/carrier sources & patches (`vendor/optee/`), kernel stock patches (`vendor/kernels/`), and GCC runtime sources (`vendor/runtime/`).
 - `tools/build/` — Reproducible build & packing scripts for `boot0`, 2023 primary & 2025 backup U-Boot, OP-TEE, TOC1, BSP Linux 5.4.61 + `rtl8821cu.ko`, `boot-resource.part`, `env`, and `reserved-gpt.bin`.
 - `br-external/board/reforge/stock/` — Stock Device Trees (`kernel.dts`, `toc.dts`, `toc-backup.dts`, `u-boot-control.dts`) and U-Boot environment.

@@ -1,0 +1,364 @@
+#include <stdint.h>
+
+class QObject {};
+
+class QWidget : public QObject {
+public:
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
+
+    bool close();
+    void setEnabled(bool enable);
+    void update();
+};
+
+class QAbstractButton : public QWidget {
+public:
+    void setChecked(bool checked);
+};
+
+class QTimer : public QObject {
+public:
+    void stop();
+};
+
+// ============================================================
+// Home
+// ============================================================
+
+class AppClient {
+public:
+    void ossSendLocalFileList(int count);
+    void ossRemoveLocalFileList();
+    void ossInfo();
+};
+
+class MainWindow {
+public:
+    uint8_t pad[0x144];
+    AppClient *m_appClient;
+};
+
+extern MainWindow *g_mainWindow;
+
+class Home : public QWidget {
+public:
+    void on_extruderL_clicked();
+    void on_platform_clicked();
+    void on_extruderAdm_clicked();
+    void on_platformAdm_clicked();
+    void on_fileList_clicked();
+    void on_remove_clicked();
+    void on_ossInfo_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00062288
+void Home::on_extruderAdm_clicked()
+{
+    on_extruderL_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0006228c
+void Home::on_platformAdm_clicked()
+{
+    on_platform_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00062290
+void Home::on_fileList_clicked()
+{
+    g_mainWindow->m_appClient->ossSendLocalFileList(10);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000622a4
+void Home::on_remove_clicked()
+{
+    g_mainWindow->m_appClient->ossRemoveLocalFileList();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000622b8
+void Home::on_ossInfo_clicked()
+{
+    g_mainWindow->m_appClient->ossInfo();
+}
+
+// ============================================================
+// ShowFileList
+// ============================================================
+
+class ShowFileList : public QWidget {
+public:
+    uint8_t pad0[0x28];
+    int m_mode;              // +0x2c
+    uint8_t pad1[0x44];
+    QAbstractButton *m_box[6]; // +0x74..0x88
+
+    void initLocalFileWidget();
+    void initUsbFileWidget();
+    void disableBox();
+    void selectBox(bool checked);
+    void delayClose();
+    void flashUDiskFileList(bool flag);
+};
+
+// ADDRESS: FIRMWAREEXE 0x00067904
+void ShowFileList::disableBox()
+{
+    for (int i = 0; i < 6; ++i) {
+        m_box[i]->setEnabled(false);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00067940
+void ShowFileList::selectBox(bool checked)
+{
+    for (int i = 0; i < 6; ++i) {
+        m_box[i]->setChecked(checked);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0006e698
+void ShowFileList::delayClose()
+{
+    initLocalFileWidget();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0006e7d0
+void ShowFileList::flashUDiskFileList(bool)
+{
+    if (m_mode == 0) {
+        initUsbFileWidget();
+    }
+}
+
+// ============================================================
+// PreBuild
+// ============================================================
+
+struct PreBuildUi {
+    uint8_t pad[0x08];
+    QWidget *btnCopy; // +0x08
+};
+
+class PreBuild : public QWidget {
+public:
+    uint8_t pad0[0x10];
+    PreBuildUi *ui; // +0x14
+
+    void sig_endUncompress();
+    void on_btnBoxLevel_clicked();
+    void flashCopyButton(bool flag);
+    void on_close_clicked();
+    void endUncompress();
+    void on_boxLevel_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000999dc
+void PreBuild::flashCopyButton(bool)
+{
+    ui->btnCopy->setVisible(true);
+    update();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000999fc
+void PreBuild::on_close_clicked()
+{
+    setVisible(false);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00099a14
+void PreBuild::endUncompress()
+{
+    sig_endUncompress();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0009a0dc
+void PreBuild::on_boxLevel_clicked()
+{
+    on_btnBoxLevel_clicked();
+}
+
+// ============================================================
+// NetworkWifi
+// ============================================================
+
+struct NetworkWifiUi {
+    uint8_t pad[0x24];
+    QWidget *btnSwitch; // +0x24
+};
+
+class NetworkWifi : public QWidget {
+public:
+    uint8_t pad0[0x10];
+    NetworkWifiUi *ui; // +0x14
+    uint8_t pad1[0x6c];
+    void *m_keyboard;  // +0x84
+
+    void closeKeyboard();
+    void enableSwitch();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000dc750
+void NetworkWifi::closeKeyboard()
+{
+    m_keyboard = 0;
+    ui->btnSwitch->setEnabled(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc760
+void NetworkWifi::enableSwitch()
+{
+    ui->btnSwitch->setEnabled(true);
+}
+
+// ============================================================
+// SetTempDialog
+// ============================================================
+
+class SetTempDialog : public QWidget {
+public:
+    void sig_sendValue(int val);
+    void on_cancel_clicked();
+    void on_stop_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00116820
+void SetTempDialog::on_cancel_clicked()
+{
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00116824
+void SetTempDialog::on_stop_clicked()
+{
+    sig_sendValue(0);
+    close();
+}
+
+// ============================================================
+// SetParameter
+// ============================================================
+
+class SetParameter : public QWidget {
+public:
+    uint8_t pad0[0x1c];
+    int m_value; // +0x20
+
+    void sig_sendValue(int val);
+    void on_ok_clicked();
+    void on_cancel_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x001283c0
+void SetParameter::on_ok_clicked()
+{
+    sig_sendValue(m_value);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001283d4
+void SetParameter::on_cancel_clicked()
+{
+    close();
+}
+
+// ============================================================
+// UpdateMainDialog
+// ============================================================
+
+class UpdateMainDialog : public QWidget {
+public:
+    uint8_t pad0[0x24];
+    QTimer *m_timer; // +0x28
+
+    void on_btnRecord_clicked();
+    void on_btnUpdate_clicked();
+    void on_btnLogs_clicked();
+    void on_btnUpdateForce_clicked();
+    void on_btnNo_clicked();
+    void on_restart_clicked();
+    void on_cancel_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x001823d8
+void UpdateMainDialog::on_btnLogs_clicked()
+{
+    on_btnRecord_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001824c0
+void UpdateMainDialog::on_btnUpdateForce_clicked()
+{
+    on_btnUpdate_clicked();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001824c4
+void UpdateMainDialog::on_btnNo_clicked()
+{
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001824c8
+void UpdateMainDialog::on_restart_clicked()
+{
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001824cc
+void UpdateMainDialog::on_cancel_clicked()
+{
+    m_timer->stop();
+    close();
+}
+
+// ============================================================
+// NimManager
+// ============================================================
+
+typedef void (*nim_logout_cb_t)(const char *, const void *);
+extern "C" void nim_client_logout(int logout_type, const char *json_extension, nim_logout_cb_t cb, const void *user_data);
+
+class NimManager : public QObject {
+public:
+    uint8_t pad0[0x28];
+    bool m_isLoggingIn; // +0x28
+
+    static void onLogoutCallback(const char *res, const void *user_data);
+    void sigNimLoginFailed();
+    void stopConnectNim();
+    void nimLoginFailed();
+    int nimLogout();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00254f30
+void NimManager::stopConnectNim()
+{
+    nim_client_logout(1, 0, &NimManager::onLogoutCallback, this);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00254fdc
+void NimManager::nimLoginFailed()
+{
+    m_isLoggingIn = false;
+    sigNimLoginFailed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00254fe8
+int NimManager::nimLogout()
+{
+    nim_client_logout(1, 0, &NimManager::onLogoutCallback, this);
+    return 0;
+}

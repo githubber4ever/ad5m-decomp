@@ -1,0 +1,8 @@
+["arm-none-eabi-9.2.1"]
+binary = "arm-none-eabi-gcc"
+runtime = "native"
+flags_style = "posix"
+obj_ext = ".o"
+bits = 32
+host_path = "/home/antigravity/maci0/ad5m-decomp/build/toolchains/gcc-arm-none-eabi-9-2019-q4-major/bin"
+description = "GNU Arm Embedded Toolchain 9-2019-q4-major (GCC 9.2.1, Binutils 2.34, newlib-nano, Cortex-M4F Thumb-2)"

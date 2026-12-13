@@ -1,0 +1,2391 @@
+format = 3
+
+# src/mainboard/armcm_timer.c (10 functions)
+
+["MCU.0x08006a20"]
+size = 8
+file = "src/mainboard/armcm_timer.c"
+name = "dynalloc_end"
+kind = "FUNCTION"
+symbol = "dynalloc_end"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08006a20".verification]
+source_hash = "ac45d6d1edd0eb5d0a31bb9000b1b28c284df6a91d8616707888e7c3646d476b"
+reference_hash = "e393443921562881ae710e59d2aa12bb13b062f087fca76586a14854bff31147"
+reference_size = "8"
+headers_hash = "9ce136f75ce9eb9f0c2598d49dc7eea516ea2aba62601402f67f8a5642eb10f3"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8006a20"
+context_hash = ""
+defines = "(none)"
+input_hash = "aaaeaa2aee4789bcb8b8f7c24b9373c53910163959a9660e5ff06f8d3f16d98d"
+aligned_pairs = 3
+target_instructions = 3
+candidate_instructions = 3
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08006a48"]
+size = 2
+file = "src/mainboard/armcm_timer.c"
+name = "irq_wait"
+kind = "FUNCTION"
+symbol = "irq_wait"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08006a48".verification]
+source_hash = "ac45d6d1edd0eb5d0a31bb9000b1b28c284df6a91d8616707888e7c3646d476b"
+reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+reference_size = "2"
+headers_hash = "9ce136f75ce9eb9f0c2598d49dc7eea516ea2aba62601402f67f8a5642eb10f3"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8006a48"
+context_hash = ""
+defines = "(none)"
+input_hash = "d063cdc2eec27bf09b477f4495f39369787d6e635924d8075d949f3495450084"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08006aac"]
+size = 8
+file = "src/mainboard/armcm_timer.c"
+name = "timer_from_us"
+kind = "FUNCTION"
+symbol = "timer_from_us"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08006aac".verification]
+source_hash = "ac45d6d1edd0eb5d0a31bb9000b1b28c284df6a91d8616707888e7c3646d476b"
+reference_hash = "697b3a3d7d9be486b4801937d21be2f417d6daa7dd403a9c18a5cf09fd6aba86"
+reference_size = "8"
+headers_hash = "9ce136f75ce9eb9f0c2598d49dc7eea516ea2aba62601402f67f8a5642eb10f3"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8006aac"
+context_hash = ""
+defines = "(none)"
+input_hash = "857e977fd4b4d2aabeb768a264170355d38a57a0f244c7af831d40eaef3c50ae"
+aligned_pairs = 3
+target_instructions = 3
+candidate_instructions = 3
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08006ab4"]
+size = 6
+file = "src/mainboard/armcm_timer.c"
+name = "timer_is_before"
+kind = "FUNCTION"
+symbol = "timer_is_before"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08006ab4".verification]
+source_hash = "ac45d6d1edd0eb5d0a31bb9000b1b28c284df6a91d8616707888e7c3646d476b"
+reference_hash = "fec91dd4cd97959230d7d805b19bd86d105e6ba0a78b74ed9315b4a76556ff34"
+reference_size = "6"
+headers_hash = "9ce136f75ce9eb9f0c2598d49dc7eea516ea2aba62601402f67f8a5642eb10f3"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8006ab4"
+context_hash = ""
+defines = "(none)"
+input_hash = "9856a64dd953da8d14733e726ee38bcda33febe5d086d4bc11eadf41290d6cd7"
+aligned_pairs = 3
+target_instructions = 3
+candidate_instructions = 3
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08006abc"]
+size = 12
+file = "src/mainboard/armcm_timer.c"
+name = "timer_read_time"
+kind = "FUNCTION"
+symbol = "timer_read_time"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08006abc".verification]
+source_hash = "ac45d6d1edd0eb5d0a31bb9000b1b28c284df6a91d8616707888e7c3646d476b"
+reference_hash = "9acffc5f4cc3229f866c620baacd0afbb12b7687d0c46e902df2adc96eeeff08"
+reference_size = "12"
+headers_hash = "9ce136f75ce9eb9f0c2598d49dc7eea516ea2aba62601402f67f8a5642eb10f3"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8006abc"
+context_hash = ""
+defines = "(none)"
+input_hash = "0886c948a57bab8364c3109f3d5f37b323522c32f9c6b44e325840ee19922f1f"
+aligned_pairs = 6
+target_instructions = 6
+candidate_instructions = 6
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08006ac8"]
+size = 24
+file = "src/mainboard/armcm_timer.c"
+name = "timer_kick"
+kind = "FUNCTION"
+symbol = "timer_kick"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08006ac8".verification]
+source_hash = "ac45d6d1edd0eb5d0a31bb9000b1b28c284df6a91d8616707888e7c3646d476b"
+reference_hash = "db0dafa2841f127dd1ff916e5197f7897c51136f932280ea7862270cbcac5007"
+reference_size = "24"
+headers_hash = "9ce136f75ce9eb9f0c2598d49dc7eea516ea2aba62601402f67f8a5642eb10f3"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8006ac8"
+context_hash = ""
+defines = "(none)"
+input_hash = "29eac8f8b919e246bbd2ff75390e3b122ed38f553483ec964763377977b855d2"
+aligned_pairs = 9
+target_instructions = 9
+candidate_instructions = 9
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08006ae0"]
+size = 2
+file = "src/mainboard/armcm_timer.c"
+name = "timer_init_noop"
+kind = "FUNCTION"
+symbol = "timer_init_noop"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08006ae0".verification]
+source_hash = "ac45d6d1edd0eb5d0a31bb9000b1b28c284df6a91d8616707888e7c3646d476b"
+reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+reference_size = "2"
+headers_hash = "9ce136f75ce9eb9f0c2598d49dc7eea516ea2aba62601402f67f8a5642eb10f3"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8006ae0"
+context_hash = ""
+defines = "(none)"
+input_hash = "96c904a6d41866f17b3f958d012ba3f61c8f7062736e1033022bea0c156b4fcc"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08006bf8"]
+size = 40
+file = "src/mainboard/armcm_timer.c"
+name = "timer_reset"
+kind = "FUNCTION"
+symbol = "timer_reset"
+status = "RELOC"
+similarity = 88.235294
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08006bf8".verification]
+source_hash = "ac45d6d1edd0eb5d0a31bb9000b1b28c284df6a91d8616707888e7c3646d476b"
+reference_hash = "1e3e2b1a5fd6c8d2f2e5f310e9b588b4b9414c1d863ded611073cb07d8f34c2f"
+reference_size = "40"
+headers_hash = "9ce136f75ce9eb9f0c2598d49dc7eea516ea2aba62601402f67f8a5642eb10f3"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8006bf8"
+context_hash = ""
+defines = "(none)"
+input_hash = "b38203e9403dba75d1d8b23412b8d942446e12bbd0745d40ab06403a8d9b8e8a"
+aligned_pairs = 15
+target_instructions = 17
+candidate_instructions = 17
+hunks = 1
+similarity = 88.235294
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x080016d0"]
+size = 72
+file = "src/mainboard/debugcmds.c"
+name = "command_debug_read"
+kind = "FUNCTION"
+symbol = "command_debug_read"
+status = "RELOC"
+similarity = 93.103448
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x080016d0".verification]
+source_hash = "e01fd3b49015cef8155d8fb3fab585430b93b10df9c36d9559cbd1bd774047c0"
+reference_hash = "7f9ec5b2bf6a06da38fc0180697ec4b3f46d58326b840743595412ae3ebe827f"
+reference_size = "72"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x80016d0"
+context_hash = ""
+defines = "(none)"
+input_hash = "f052d7bb04efde32896bf010f29140dd31973a68f7ab2d827c7a406f99462425"
+aligned_pairs = 27
+target_instructions = 29
+candidate_instructions = 29
+hunks = 1
+similarity = 93.103448
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08001718"]
+size = 64
+file = "src/mainboard/debugcmds.c"
+name = "command_debug_write"
+kind = "FUNCTION"
+symbol = "command_debug_write"
+status = "RELOC"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08001718".verification]
+source_hash = "e01fd3b49015cef8155d8fb3fab585430b93b10df9c36d9559cbd1bd774047c0"
+reference_hash = "1a198af089e79dedaffbbf9fe865ac688d05334268cdb15dde816a2fcc5da202"
+reference_size = "64"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8001718"
+context_hash = ""
+defines = "(none)"
+input_hash = "68fd9197fac6a7fb5a08578c0cc4e6d06b0f4c10eef6df8a734814486e4b6207"
+aligned_pairs = 23
+target_instructions = 23
+candidate_instructions = 23
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08001758"]
+size = 40
+file = "src/mainboard/debugcmds.c"
+name = "command_debug_ping"
+kind = "FUNCTION"
+symbol = "command_debug_ping"
+status = "RELOC"
+similarity = 86.666666
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08001758".verification]
+source_hash = "e01fd3b49015cef8155d8fb3fab585430b93b10df9c36d9559cbd1bd774047c0"
+reference_hash = "c37294f26b52abc93f9f6157b2d1b6405daf45177119c8d3677cc28edb93ec90"
+reference_size = "40"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8001758"
+context_hash = ""
+defines = "(none)"
+input_hash = "f61f520a4bdba07c079e489494c6754803d9ec83ba7b754e4f6d834c05008666"
+aligned_pairs = 13
+target_instructions = 15
+candidate_instructions = 15
+hunks = 1
+similarity = 86.666666
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08001780"]
+size = 2
+file = "src/mainboard/debugcmds.c"
+name = "command_debug_nop"
+kind = "FUNCTION"
+symbol = "command_debug_nop"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+["MCU.0x08001780".verification]
+source_hash = "e01fd3b49015cef8155d8fb3fab585430b93b10df9c36d9559cbd1bd774047c0"
+reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+reference_size = "2"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8001780"
+context_hash = ""
+defines = "(none)"
+input_hash = "5640c54339cccd423a314aed50da29eb30b6faa3625f5a0ac0a384e7f54f9ef1"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007620"]
+size = 24
+file = "src/mainboard/n32g45x_flash_pwr.c"
+name = "FLASH_Unlock"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_pwr.c / n32g45x_flash.c)"
+symbol = "FLASH_Unlock"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007620".verification]
+source_hash = "c360f904c4bcbcd25899abd86cbbf77e68a857dde93adc0e9feddd5d3dea6789"
+reference_hash = "a9b929c74246e2c728ec621599d6f89e8ddd39040974a0a40729df0173978522"
+reference_size = "24"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007620"
+context_hash = ""
+defines = "(none)"
+input_hash = "8d368b06985f28e966b8c271f1ce24fe395c0337737909417746d14a9f713e28"
+aligned_pairs = 12
+target_instructions = 12
+candidate_instructions = 12
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007638"]
+size = 16
+file = "src/mainboard/n32g45x_flash_pwr.c"
+name = "FLASH_Lock"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_pwr.c / n32g45x_flash.c)"
+symbol = "FLASH_Lock"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007638".verification]
+source_hash = "c360f904c4bcbcd25899abd86cbbf77e68a857dde93adc0e9feddd5d3dea6789"
+reference_hash = "aaf4584e606e7257a502d73fedb8267cf0cef292bf634b5cc0e85e2c29474b4a"
+reference_size = "16"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007638"
+context_hash = ""
+defines = "(none)"
+input_hash = "9eea7baeb6aa4dc446e357fe2d3c67592ab09a0a93a76fbe678ff4ac32818ee9"
+aligned_pairs = 7
+target_instructions = 7
+candidate_instructions = 7
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007648"]
+size = 60
+file = "src/mainboard/n32g45x_flash_pwr.c"
+name = "FLASH_GetSTS"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_pwr.c / n32g45x_flash.c)"
+symbol = "FLASH_GetSTS"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+["MCU.0x08007648".verification]
+source_hash = "c360f904c4bcbcd25899abd86cbbf77e68a857dde93adc0e9feddd5d3dea6789"
+reference_hash = "7e209f3d832a160da6beba9aefff8d2e349155571b0f5970e309b0e332bd8595"
+reference_size = "60"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007648"
+context_hash = ""
+defines = "(none)"
+input_hash = "24454bbd72cc2b0ca713658ddc16cd1cc52b8f95bf7a3a8a6c72a158a3d869bc"
+aligned_pairs = 29
+target_instructions = 29
+candidate_instructions = 29
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08005944"]
+size = 2
+file = "src/mainboard/n32g45x_it.c"
+name = "NMI_Handler"
+kind = "FUNCTION"
+symbol = "NMI_Handler"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08005944".verification]
+source_hash = "84d0808f5afb49bf77b349e79f03e3e8cc0e243a8dd03295ffd0af6ae3b50600"
+reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+reference_size = "2"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8005944"
+context_hash = ""
+defines = "(none)"
+input_hash = "29779a4af4a8a64361139c1ba6ad5cf007ee5f1a84410492f83059dcfcef3ac9"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08005948"]
+size = 2
+file = "src/mainboard/n32g45x_it.c"
+name = "HardFault_Handler"
+kind = "FUNCTION"
+symbol = "HardFault_Handler"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08005948".verification]
+source_hash = "84d0808f5afb49bf77b349e79f03e3e8cc0e243a8dd03295ffd0af6ae3b50600"
+reference_hash = "575fc8fa9e92ffe7d57a6aef6f1168f39da04f07d6bcd5b5e17883bff7b33165"
+reference_size = "2"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8005948"
+context_hash = ""
+defines = "(none)"
+input_hash = "3fb8cb96f3e60e398303bba7ddab7f524669b4e4a2b2532468bf6ace52cfd8c4"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x0800594c"]
+size = 2
+file = "src/mainboard/n32g45x_it.c"
+name = "MemManage_Handler"
+kind = "FUNCTION"
+symbol = "MemManage_Handler"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x0800594c".verification]
+source_hash = "84d0808f5afb49bf77b349e79f03e3e8cc0e243a8dd03295ffd0af6ae3b50600"
+reference_hash = "575fc8fa9e92ffe7d57a6aef6f1168f39da04f07d6bcd5b5e17883bff7b33165"
+reference_size = "2"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x800594c"
+context_hash = ""
+defines = "(none)"
+input_hash = "d8f5d7f6b2e1ade80454f1f65022fe80eb2347f1fdbec02f4250b986fa828f60"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08005950"]
+size = 2
+file = "src/mainboard/n32g45x_it.c"
+name = "BusFault_Handler"
+kind = "FUNCTION"
+symbol = "BusFault_Handler"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08005950".verification]
+source_hash = "84d0808f5afb49bf77b349e79f03e3e8cc0e243a8dd03295ffd0af6ae3b50600"
+reference_hash = "575fc8fa9e92ffe7d57a6aef6f1168f39da04f07d6bcd5b5e17883bff7b33165"
+reference_size = "2"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8005950"
+context_hash = ""
+defines = "(none)"
+input_hash = "4b8baad0e83a080a008eaa2eac316bccb8bf4ed68ebb6baa8f598babcafeb497"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08005954"]
+size = 2
+file = "src/mainboard/n32g45x_it.c"
+name = "UsageFault_Handler"
+kind = "FUNCTION"
+symbol = "UsageFault_Handler"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08005954".verification]
+source_hash = "84d0808f5afb49bf77b349e79f03e3e8cc0e243a8dd03295ffd0af6ae3b50600"
+reference_hash = "575fc8fa9e92ffe7d57a6aef6f1168f39da04f07d6bcd5b5e17883bff7b33165"
+reference_size = "2"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8005954"
+context_hash = ""
+defines = "(none)"
+input_hash = "73a6628461a3a01dc7e219050f34e4a6aceb39bc225efd57caf9fd2d704bc860"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08005958"]
+size = 2
+file = "src/mainboard/n32g45x_it.c"
+name = "SVC_Handler"
+kind = "FUNCTION"
+symbol = "SVC_Handler"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08005958".verification]
+source_hash = "84d0808f5afb49bf77b349e79f03e3e8cc0e243a8dd03295ffd0af6ae3b50600"
+reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+reference_size = "2"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8005958"
+context_hash = ""
+defines = "(none)"
+input_hash = "0f99c657a3bef457c24fc26c5c5b07dd550bbbe272c53b3a6519aa9aec62bc9c"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x0800595c"]
+size = 2
+file = "src/mainboard/n32g45x_it.c"
+name = "DebugMon_Handler"
+kind = "FUNCTION"
+symbol = "DebugMon_Handler"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+["MCU.0x0800595c".verification]
+source_hash = "84d0808f5afb49bf77b349e79f03e3e8cc0e243a8dd03295ffd0af6ae3b50600"
+reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+reference_size = "2"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x800595c"
+context_hash = ""
+defines = "(none)"
+input_hash = "af6f81807c361fee17aba98d082aaf7ce190bf3a1550fe89b80741e4808bd448"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007170"]
+size = 24
+file = "src/mainboard/n32g45x_rcc.c"
+name = "RCC_EnableAHBPeriphClk"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_rcc.c)"
+symbol = "RCC_EnableAHBPeriphClk"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007170".verification]
+source_hash = "431bd8b6d4b10b4c17725093e80f4b26e7f6a032b19c3612eae80de7d33b53ce"
+reference_hash = "66f4df42c7f8cc5f48f37019e9720512125e802983e90c516357c27e3cd1aad1"
+reference_size = "24"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007170"
+context_hash = ""
+defines = "(none)"
+input_hash = "2f2c24b951226e5ce157a68939164188c4f01968ab9532093bbd87f815331bbb"
+aligned_pairs = 11
+target_instructions = 11
+candidate_instructions = 11
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007188"]
+size = 24
+file = "src/mainboard/n32g45x_rcc.c"
+name = "RCC_EnableAPB2PeriphClk"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_rcc.c)"
+symbol = "RCC_EnableAPB2PeriphClk"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007188".verification]
+source_hash = "431bd8b6d4b10b4c17725093e80f4b26e7f6a032b19c3612eae80de7d33b53ce"
+reference_hash = "fd7e454bbf146a3685f98a5dce04c37f797033732394c54597f799dcc345c605"
+reference_size = "24"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007188"
+context_hash = ""
+defines = "(none)"
+input_hash = "a41b8e40a935318cf177bf32553ab5e431a8a437c379b3bd0639b2f99dd57946"
+aligned_pairs = 11
+target_instructions = 11
+candidate_instructions = 11
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x080071a0"]
+size = 24
+file = "src/mainboard/n32g45x_rcc.c"
+name = "RCC_EnableAPB1PeriphClk"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_rcc.c)"
+symbol = "RCC_EnableAPB1PeriphClk"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+["MCU.0x080071a0".verification]
+source_hash = "431bd8b6d4b10b4c17725093e80f4b26e7f6a032b19c3612eae80de7d33b53ce"
+reference_hash = "1aefdc0a70e526dc5150b83d0901819cdc67be755d80755a84904611a6f2b9e2"
+reference_size = "24"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x80071a0"
+context_hash = ""
+defines = "(none)"
+input_hash = "6c1a1689c406be0f2186b6a15abe0626ee0280b96cc1803081b592049da5f494"
+aligned_pairs = 11
+target_instructions = 11
+candidate_instructions = 11
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x080075c8"]
+size = 20
+file = "src/mainboard/n32g45x_tim.c"
+name = "TIM_Enable"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_tim.c)"
+symbol = "TIM_Enable"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x080075c8".verification]
+source_hash = "ef59e0f516b9011e40e0c78d609457a7bde734eba20c37a70968078e73bd7550"
+reference_hash = "cdcd7a89188fbfacb6646365e6fc2e274d07d6d228332d9e9348a4861c19bf4d"
+reference_size = "20"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x80075c8"
+context_hash = ""
+defines = "(none)"
+input_hash = "8aa7d69951fa610e746b55ce93f3f76b8208be0878f17d92c9126840e30eeb61"
+aligned_pairs = 8
+target_instructions = 8
+candidate_instructions = 8
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x080075dc"]
+size = 20
+file = "src/mainboard/n32g45x_tim.c"
+name = "TIM_ConfigInt"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_tim.c)"
+symbol = "TIM_ConfigInt"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x080075dc".verification]
+source_hash = "ef59e0f516b9011e40e0c78d609457a7bde734eba20c37a70968078e73bd7550"
+reference_hash = "a169939d4fe1367370f9db5bfd3a6baa2581f4a48a3ae33755684f3dc2ccddc2"
+reference_size = "20"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x80075dc"
+context_hash = ""
+defines = "(none)"
+input_hash = "8774602576408b3f40c2915f1c2e866cbc4590916cf331f9c9a3b73ab7d560cc"
+aligned_pairs = 9
+target_instructions = 9
+candidate_instructions = 9
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007608"]
+size = 10
+file = "src/mainboard/n32g45x_tim.c"
+name = "TIM_ClrIntPendingBit"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_tim.c)"
+symbol = "TIM_ClrIntPendingBit"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+["MCU.0x08007608".verification]
+source_hash = "ef59e0f516b9011e40e0c78d609457a7bde734eba20c37a70968078e73bd7550"
+reference_hash = "50795ffd60c9af92d407085286624515cd267f313f702f7b5d080b4bbc2e6d7d"
+reference_size = "10"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007608"
+context_hash = ""
+defines = "(none)"
+input_hash = "9fd1ada278f53cb5571a1c4b39f81bcd87c50c37df6761e3b3bc0e4e1f83bce7"
+aligned_pairs = 4
+target_instructions = 4
+candidate_instructions = 4
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08000c88"]
+size = 6
+file = "src/mainboard/basecmd.c"
+name = "move_queue_clear"
+kind = "FUNCTION"
+symbol = "move_queue_clear"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08000c88".verification]
+source_hash = "797410dc1fccc1123b79215a5c09458b8c3a4cedb7347f86b9568f72b8213538"
+reference_hash = "285f5983f2a36ffd9ae0bb59d9767f4c426ca82ab28f49461c89f1a31f2c30da"
+reference_size = "6"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8000c88"
+context_hash = ""
+defines = "(none)"
+input_hash = "ea26c7a05a5b8d424ce0338550925f75de0d5719e923ff189c03ccec1676ec5f"
+aligned_pairs = 3
+target_instructions = 3
+candidate_instructions = 3
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08000c90"]
+size = 44
+file = "src/mainboard/basecmd.c"
+name = "move_queue_setup"
+kind = "FUNCTION"
+symbol = "move_queue_setup"
+status = "RELOC"
+similarity = 78.947368
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08000c90".verification]
+source_hash = "797410dc1fccc1123b79215a5c09458b8c3a4cedb7347f86b9568f72b8213538"
+reference_hash = "bfd737a2fd6e6a57718c5f92e77c2a70989a70e9d647b7a3d90d6e26463e9b4c"
+reference_size = "44"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8000c90"
+context_hash = ""
+defines = "(none)"
+input_hash = "4049944773c5561e551b865a395fdafb3aff32ce4099f4c06c3dd6c5cb377ac7"
+aligned_pairs = 15
+target_instructions = 19
+candidate_instructions = 19
+hunks = 1
+similarity = 78.947368
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08000d0c"]
+size = 64
+file = "src/mainboard/basecmd.c"
+name = "oid_lookup"
+kind = "FUNCTION"
+symbol = "oid_lookup"
+status = "RELOC"
+similarity = 71.428571
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08000d0c".verification]
+source_hash = "797410dc1fccc1123b79215a5c09458b8c3a4cedb7347f86b9568f72b8213538"
+reference_hash = "250598d9d045c0d5166339babb40768302dd36307adede7e00c55d0d3bce807d"
+reference_size = "64"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8000d0c"
+context_hash = ""
+defines = "(none)"
+input_hash = "fd1b1cbfded8ef4c1febbc414ee2ae17241361f6b302f05f12b3a582bcf36e30"
+aligned_pairs = 20
+target_instructions = 28
+candidate_instructions = 28
+hunks = 1
+similarity = 71.428571
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08000de8"]
+size = 60
+file = "src/mainboard/basecmd.c"
+name = "command_allocate_oids"
+kind = "FUNCTION"
+symbol = "command_allocate_oids"
+status = "RELOC"
+similarity = 70.37037
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08000de8".verification]
+source_hash = "797410dc1fccc1123b79215a5c09458b8c3a4cedb7347f86b9568f72b8213538"
+reference_hash = "ef2b5dd8f3281d82aa54998e2a7d5f1ab7426ae8264c670d686fe70f0c288a8f"
+reference_size = "60"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8000de8"
+context_hash = ""
+defines = "(none)"
+input_hash = "5b20705f09d3db6b9d15aaf24fe3d8c3c789f7c7d723b7f4e4312c00701c39c6"
+aligned_pairs = 19
+target_instructions = 27
+candidate_instructions = 27
+hunks = 1
+similarity = 70.37037
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08000e24"]
+size = 68
+file = "src/mainboard/basecmd.c"
+name = "command_get_config"
+kind = "FUNCTION"
+symbol = "command_get_config"
+status = "RELOC"
+similarity = 80.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08000e24".verification]
+source_hash = "797410dc1fccc1123b79215a5c09458b8c3a4cedb7347f86b9568f72b8213538"
+reference_hash = "a53fe3d6768d963d9ecc75e6a4906625642d282dd231cdf0090dea1205469bac"
+reference_size = "68"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8000e24"
+context_hash = ""
+defines = "(none)"
+input_hash = "181462424bb81097a3ff8bab8653fa721670e6a8fb27390321b8cf39fc930be1"
+aligned_pairs = 24
+target_instructions = 30
+candidate_instructions = 30
+hunks = 1
+similarity = 80.0
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08000f08"]
+size = 32
+file = "src/mainboard/basecmd.c"
+name = "command_get_clock"
+kind = "FUNCTION"
+symbol = "command_get_clock"
+status = "RELOC"
+similarity = 83.333333
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08000f08".verification]
+source_hash = "797410dc1fccc1123b79215a5c09458b8c3a4cedb7347f86b9568f72b8213538"
+reference_hash = "ad921186f659fe70dbbce4f9914dffd7651ba411daadd96c57792de8ba3073f4"
+reference_size = "32"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8000f08"
+context_hash = ""
+defines = "(none)"
+input_hash = "b2ed22f5a7f992d8f4790bb7665dbe7c0e9d2f44afb07488ff352a9e98a623bc"
+aligned_pairs = 10
+target_instructions = 12
+candidate_instructions = 12
+hunks = 1
+similarity = 83.333333
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08001020"]
+size = 28
+file = "src/mainboard/basecmd.c"
+name = "command_emergency_stop"
+kind = "FUNCTION"
+symbol = "command_emergency_stop"
+status = "RELOC"
+similarity = 66.666666
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08001020".verification]
+source_hash = "797410dc1fccc1123b79215a5c09458b8c3a4cedb7347f86b9568f72b8213538"
+reference_hash = "f1457a027676447291c13a4f75d613e5d8a32991ec85001e7aef73a2a5f2147f"
+reference_size = "28"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8001020"
+context_hash = ""
+defines = "(none)"
+input_hash = "882ecb1543ce43b834fbab89db3c8786eb32ea098df12582177d9cb71ebdc2ac"
+aligned_pairs = 8
+target_instructions = 12
+candidate_instructions = 12
+hunks = 1
+similarity = 66.666666
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x0800103c"]
+size = 4
+file = "src/mainboard/basecmd.c"
+name = "command_clear_shutdown"
+kind = "FUNCTION"
+symbol = "command_clear_shutdown"
+status = "RELOC"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x0800103c".verification]
+source_hash = "797410dc1fccc1123b79215a5c09458b8c3a4cedb7347f86b9568f72b8213538"
+reference_hash = "dfd6ca327980eae5f037cde60c6c2f2093450d397d397772eb247e823637e6ee"
+reference_size = "4"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x800103c"
+context_hash = ""
+defines = "(none)"
+input_hash = "fc61cf56b55c870cc415d56df4cc7376787315c8926b90d1eaf445337f0fe696"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08002bd8"]
+size = 12
+file = "src/mainboard/sched.c"
+name = "sched_wake_tasks"
+kind = "FUNCTION"
+symbol = "sched_wake_tasks"
+status = "RELOC"
+similarity = 66.666666
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08002bd8".verification]
+source_hash = "f985fba38af7b3942df1e0d533406f1ea359bfee80766d07cd653ec8cdf73adc"
+reference_hash = "53b96fe235a130ebbd26b973ae154e26edb06c731434dd953fa2d7871f484287"
+reference_size = "12"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8002bd8"
+context_hash = ""
+defines = "(none)"
+input_hash = "a52365fcb525dad171d8a4d5d908f5664373d219c3b4cde4681b80b33e3873ec"
+aligned_pairs = 4
+target_instructions = 6
+candidate_instructions = 6
+hunks = 1
+similarity = 66.666666
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08002be4"]
+size = 16
+file = "src/mainboard/sched.c"
+name = "sched_tasks_busy"
+kind = "FUNCTION"
+symbol = "sched_tasks_busy"
+status = "RELOC"
+similarity = 71.428571
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08002be4".verification]
+source_hash = "f985fba38af7b3942df1e0d533406f1ea359bfee80766d07cd653ec8cdf73adc"
+reference_hash = "1d814e5acfcba92d71d097b68e58b28eedb50571498ca03cf3a5b49ca6a6323f"
+reference_size = "16"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8002be4"
+context_hash = ""
+defines = "(none)"
+input_hash = "c177395326321b349d518f6dc4cdeaef1e0c6d66bd2fc052fdd378dd6f64853f"
+aligned_pairs = 5
+target_instructions = 7
+candidate_instructions = 7
+hunks = 1
+similarity = 71.428571
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08002c14"]
+size = 16
+file = "src/mainboard/sched.c"
+name = "sched_is_shutdown"
+kind = "FUNCTION"
+symbol = "sched_is_shutdown"
+status = "RELOC"
+similarity = 75.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08002c14".verification]
+source_hash = "f985fba38af7b3942df1e0d533406f1ea359bfee80766d07cd653ec8cdf73adc"
+reference_hash = "08445ed63148b4bd50a7b2468cb6b19563b574924d29fa79cc10d0f4d4892093"
+reference_size = "16"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8002c14"
+context_hash = ""
+defines = "(none)"
+input_hash = "fec313b76a383097850fd1bdb660bd81efc2c29ce3a4fb2fa032bc3fab2bdcca"
+aligned_pairs = 6
+target_instructions = 8
+candidate_instructions = 8
+hunks = 1
+similarity = 75.0
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08002c24"]
+size = 28
+file = "src/mainboard/sched.c"
+name = "sched_report_shutdown"
+kind = "FUNCTION"
+symbol = "sched_report_shutdown"
+status = "RELOC"
+similarity = 63.636363
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08002c24".verification]
+source_hash = "f985fba38af7b3942df1e0d533406f1ea359bfee80766d07cd653ec8cdf73adc"
+reference_hash = "b77e382baf526a5dca40a964ff0d3b068045f4858bcc34125f5e9e09ac9a8e27"
+reference_size = "28"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8002c24"
+context_hash = ""
+defines = "(none)"
+input_hash = "4f8b720ddf74e6ec840ad6de0b0f4e7dafe5f10a1e35b3d3f71cdbde8c263c6b"
+aligned_pairs = 7
+target_instructions = 11
+candidate_instructions = 11
+hunks = 1
+similarity = 63.636363
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08002c40"]
+size = 24
+file = "src/mainboard/sched.c"
+name = "sched_shutdown"
+kind = "FUNCTION"
+symbol = "sched_shutdown"
+status = "RELOC"
+similarity = 80.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08002c40".verification]
+source_hash = "f985fba38af7b3942df1e0d533406f1ea359bfee80766d07cd653ec8cdf73adc"
+reference_hash = "1788ed64cf2ca3508bcb661694e125539bffe80a8cb13ff8d6453720d7fdf81b"
+reference_size = "24"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8002c40"
+context_hash = ""
+defines = "(none)"
+input_hash = "95ddcd983259177ab118b8b706d30b28e58da7426ae7b5310ac73ffc544ebc9b"
+aligned_pairs = 8
+target_instructions = 10
+candidate_instructions = 10
+hunks = 1
+similarity = 80.0
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08002c58"]
+size = 16
+file = "src/mainboard/sched.c"
+name = "sentinel_event"
+kind = "FUNCTION"
+symbol = "sentinel_event"
+status = "RELOC"
+similarity = 66.666666
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08002c58".verification]
+source_hash = "f985fba38af7b3942df1e0d533406f1ea359bfee80766d07cd653ec8cdf73adc"
+reference_hash = "b88ca67eba187556ffede374c269d0a4c7f2b9f37432a26637b29ca34522a947"
+reference_size = "16"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8002c58"
+context_hash = ""
+defines = "(none)"
+input_hash = "10fd30a446273870deee03f279f3fed583701684ac033b717e9abd2d42b4ba5e"
+aligned_pairs = 4
+target_instructions = 6
+candidate_instructions = 6
+hunks = 1
+similarity = 66.666666
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08002c68"]
+size = 48
+file = "src/mainboard/sched.c"
+name = "sched_clear_shutdown"
+kind = "FUNCTION"
+symbol = "sched_clear_shutdown"
+status = "RELOC"
+similarity = 72.727272
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08002c68".verification]
+source_hash = "f985fba38af7b3942df1e0d533406f1ea359bfee80766d07cd653ec8cdf73adc"
+reference_hash = "69d5fdde06105c9dd5af35611ac9010d693e2b34a1be24bcfd3323a4f2e7cec5"
+reference_size = "48"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8002c68"
+context_hash = ""
+defines = "(none)"
+input_hash = "f75583c617d721b2e0f67fa08742f69bb4ecbbccca1c6ff9505eb55eebc4a95f"
+aligned_pairs = 16
+target_instructions = 22
+candidate_instructions = 22
+hunks = 1
+similarity = 72.727272
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08002c98"]
+size = 20
+file = "src/mainboard/sched.c"
+name = "sched_try_shutdown"
+kind = "FUNCTION"
+symbol = "sched_try_shutdown"
+status = "RELOC"
+similarity = 77.777777
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+["MCU.0x08002c98".verification]
+source_hash = "f985fba38af7b3942df1e0d533406f1ea359bfee80766d07cd653ec8cdf73adc"
+reference_hash = "50e08be6317ccd02b036c99234c7874b932ccb5a22bb9c026a0c35374a3e21f1"
+reference_size = "20"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8002c98"
+context_hash = ""
+defines = "(none)"
+input_hash = "b8068cc45348a474613989d45b86d1429fb3a2c7d8c291c16cd92de64937a650"
+aligned_pairs = 7
+target_instructions = 9
+candidate_instructions = 9
+hunks = 1
+similarity = 77.777777
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08006fb0"]
+size = 26
+file = "src/mainboard/n32g45x_usart.c"
+name = "USART_Enable"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_usart.c)"
+symbol = "USART_Enable"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08006fb0".verification]
+source_hash = "873b9cb5a517dfd439b2e0b27ce76674003d002add6aa1650a416780b46ceb47"
+reference_hash = "5d62cc9dc2befcb6f5cd601062754c6a27038718c231b280d64d79189f6d832d"
+reference_size = "26"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8006fb0"
+context_hash = ""
+defines = "(none)"
+input_hash = "4d71f3f7faf692651a17b92ae79323e4f99f6a2a69aca1834839f64257afb810"
+aligned_pairs = 11
+target_instructions = 11
+candidate_instructions = 11
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007000"]
+size = 20
+file = "src/mainboard/n32g45x_usart.c"
+name = "USART_EnableDMA"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_usart.c)"
+symbol = "USART_EnableDMA"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007000".verification]
+source_hash = "873b9cb5a517dfd439b2e0b27ce76674003d002add6aa1650a416780b46ceb47"
+reference_hash = "0733b21b1b031dea039a9b92d4796fbd3d4cd856b5983dddab24cf2e8dceecd5"
+reference_size = "20"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007000"
+context_hash = ""
+defines = "(none)"
+input_hash = "2dc5300c95fae00c4ee5d8e891bf63ae1da0569c6821d38aaffbe5fff4d6815a"
+aligned_pairs = 9
+target_instructions = 9
+candidate_instructions = 9
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007014"]
+size = 8
+file = "src/mainboard/n32g45x_usart.c"
+name = "USART_ClrFlag"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_usart.c)"
+symbol = "USART_ClrFlag"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007014".verification]
+source_hash = "873b9cb5a517dfd439b2e0b27ce76674003d002add6aa1650a416780b46ceb47"
+reference_hash = "08faef3541bd4f4a6e7254444a4e6e7c0b14be4b835558fbbb454b700d8c8975"
+reference_size = "8"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007014"
+context_hash = ""
+defines = "(none)"
+input_hash = "750f921bf7ef0ca1e559ce97f7a005da0260cf18f6d3a29144461f18e1790565"
+aligned_pairs = 4
+target_instructions = 4
+candidate_instructions = 4
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x0800723c"]
+size = 20
+file = "src/mainboard/n32g45x_adc.c"
+name = "ADC_Enable"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_adc.c)"
+symbol = "ADC_Enable"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x0800723c".verification]
+source_hash = "f75c5f24a2c3388bc08bc8c4802abcd4a95b3363be39adf5efb0ed481e1a84ca"
+reference_hash = "50baae00c68ea5b46d150eaa28aad5a61240f76d848388f294f4a2f71b04cec0"
+reference_size = "20"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x800723c"
+context_hash = ""
+defines = "(none)"
+input_hash = "6ccb33296518b6da93442a3af35dd4c8eff4a2c7ffdf539aa594f53f287c594d"
+aligned_pairs = 8
+target_instructions = 8
+candidate_instructions = 8
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007250"]
+size = 10
+file = "src/mainboard/n32g45x_adc.c"
+name = "ADC_StartCalibration"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_adc.c)"
+symbol = "ADC_StartCalibration"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007250".verification]
+source_hash = "f75c5f24a2c3388bc08bc8c4802abcd4a95b3363be39adf5efb0ed481e1a84ca"
+reference_hash = "75bc93826ae093b5cda39b10f107c81d9105e2289ae22ccf940b23dc5a15424d"
+reference_size = "10"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007250"
+context_hash = ""
+defines = "(none)"
+input_hash = "3ab87e4bc8e2edb25835b29ae442f55969ecf56807887caade3c974d6cc08986"
+aligned_pairs = 4
+target_instructions = 4
+candidate_instructions = 4
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x0800725c"]
+size = 8
+file = "src/mainboard/n32g45x_adc.c"
+name = "ADC_GetCalibrationStatus"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_adc.c)"
+symbol = "ADC_GetCalibrationStatus"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x0800725c".verification]
+source_hash = "f75c5f24a2c3388bc08bc8c4802abcd4a95b3363be39adf5efb0ed481e1a84ca"
+reference_hash = "53b9abc246ec857b892d9c1de5f13edea7ae7677b64c656baeb61e961adb9810"
+reference_size = "8"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x800725c"
+context_hash = ""
+defines = "(none)"
+input_hash = "28a894d28550b336e78fbee0f04580219ed5e7e92c1df37781f745e8276a94b1"
+aligned_pairs = 3
+target_instructions = 3
+candidate_instructions = 3
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007264"]
+size = 20
+file = "src/mainboard/n32g45x_adc.c"
+name = "ADC_EnableSoftwareStartConv"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_adc.c)"
+symbol = "ADC_EnableSoftwareStartConv"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007264".verification]
+source_hash = "f75c5f24a2c3388bc08bc8c4802abcd4a95b3363be39adf5efb0ed481e1a84ca"
+reference_hash = "81fb964e1f1cd1a9af3a27ea45189c833dba65cb1d792bf7bfe07cfd51beda58"
+reference_size = "20"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007264"
+context_hash = ""
+defines = "(none)"
+input_hash = "3f632475283bfdade75e7ac93527a383a0e385254011cceb27d4298affe9e08f"
+aligned_pairs = 8
+target_instructions = 8
+candidate_instructions = 8
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x0800732c"]
+size = 12
+file = "src/mainboard/n32g45x_adc.c"
+name = "ADC_GetFlagStatusNew"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_adc.c)"
+symbol = "ADC_GetFlagStatusNew"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x0800732c".verification]
+source_hash = "f75c5f24a2c3388bc08bc8c4802abcd4a95b3363be39adf5efb0ed481e1a84ca"
+reference_hash = "1f93767edc2fe1464f46913fc5de4a60900fef5cad7a81b5ee9042a68f8f17c9"
+reference_size = "12"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x800732c"
+context_hash = ""
+defines = "(none)"
+input_hash = "4dd43e998a84aa78468d1bd60740760246ee63d196eb16a3692a6e6b076ae05d"
+aligned_pairs = 6
+target_instructions = 6
+candidate_instructions = 6
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007338"]
+size = 44
+file = "src/mainboard/n32g45x_adc.c"
+name = "ADC_ConfigClk"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_adc.c)"
+symbol = "ADC_ConfigClk"
+status = "RELOC"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+
+["MCU.0x08007338".verification]
+source_hash = "f75c5f24a2c3388bc08bc8c4802abcd4a95b3363be39adf5efb0ed481e1a84ca"
+reference_hash = "d84542e9a662447e08a2bedd7a2f494d470f678ccf8007ae4af5d88343fabed0"
+reference_size = "44"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007338"
+context_hash = ""
+defines = "(none)"
+input_hash = "5951040da70e7175c72021745600a6251d977c7e251fabd48e499605e6047f64"
+aligned_pairs = 15
+target_instructions = 15
+candidate_instructions = 15
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007228"]
+size = 18
+file = "src/mainboard/n32g45x_misc_exti.c"
+name = "SysTick_CLKSourceConfig"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (misc.c / n32g45x_exti.c)"
+symbol = "SysTick_CLKSourceConfig"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007228".verification]
+source_hash = "fc44d940ce54e44a391d41b94d2a84d9df9f668cced6be7fe3930555efd0ac7d"
+reference_hash = "4484326ccb53db083f28478fa4fadd5c92c7a2e060ebe437209aabbcdecd25d4"
+reference_size = "18"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007228"
+context_hash = ""
+defines = "(none)"
+input_hash = "c04ad72662c11113d868304045b8405aa1d769fef7e90fb530793ce3799ab454"
+aligned_pairs = 7
+target_instructions = 7
+candidate_instructions = 7
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x080073ec"]
+size = 28
+file = "src/mainboard/n32g45x_misc_exti.c"
+name = "EXTI_GetITStatus"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (misc.c / n32g45x_exti.c)"
+symbol = "EXTI_GetITStatus"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x080073ec".verification]
+source_hash = "fc44d940ce54e44a391d41b94d2a84d9df9f668cced6be7fe3930555efd0ac7d"
+reference_hash = "a791a3cdf3e6140966101dd796e5f05f9f772157c3a78c1c1cd6c3ed4070cf6a"
+reference_size = "28"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x80073ec"
+context_hash = ""
+defines = "(none)"
+input_hash = "e4e3cccf242f316c60ed833ebd9f1f23f345dcbd053057ddced864cf3e711d3e"
+aligned_pairs = 14
+target_instructions = 14
+candidate_instructions = 14
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007408"]
+size = 12
+file = "src/mainboard/n32g45x_misc_exti.c"
+name = "EXTI_ClrITPendBit"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (misc.c / n32g45x_exti.c)"
+symbol = "EXTI_ClrITPendBit"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+["MCU.0x08007408".verification]
+source_hash = "fc44d940ce54e44a391d41b94d2a84d9df9f668cced6be7fe3930555efd0ac7d"
+reference_hash = "1ad68f3bda38b980c0e0b0b37a5960153f4b6197605e4dc9807a04e2cbddfce1"
+reference_size = "12"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007408"
+context_hash = ""
+defines = "(none)"
+input_hash = "1de2a948c887a2fc3d35d186a199fab11e58359406ec9f10f93756f51f906553"
+aligned_pairs = 6
+target_instructions = 6
+candidate_instructions = 6
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007854"]
+size = 28
+file = "src/mainboard/n32g45x_dma_bkp.c"
+name = "BKP_WriteBkpData"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_bkp.c / n32g45x_dma.c)"
+symbol = "BKP_WriteBkpData"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007854".verification]
+source_hash = "847f00deb81cde6806ebbf6aea0dd307726d06190956de746af9fb6d712b78c0"
+reference_hash = "63528eb707848c50508e95f460b377e819be3d991ece9ea8277a25b7d3397af0"
+reference_size = "28"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007854"
+context_hash = ""
+defines = "(none)"
+input_hash = "e7653ff869a3a140650fc699e4dd6c72ff110e22007e0e26128cf7c8441639e5"
+aligned_pairs = 14
+target_instructions = 14
+candidate_instructions = 14
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007a30"]
+size = 22
+file = "src/mainboard/n32g45x_dma_bkp.c"
+name = "DMA_EnableChannel"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_bkp.c / n32g45x_dma.c)"
+symbol = "DMA_EnableChannel"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007a30".verification]
+source_hash = "847f00deb81cde6806ebbf6aea0dd307726d06190956de746af9fb6d712b78c0"
+reference_hash = "53875fa0b18c0d772a315018e64fc62bf106dc07fa1c73a31b847871c12bcabb"
+reference_size = "22"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007a30"
+context_hash = ""
+defines = "(none)"
+input_hash = "2aa04ec3b5a0b0da51ea2b2fa0226a1e2e1b081b63c660e050f333ac5d66e588"
+aligned_pairs = 9
+target_instructions = 9
+candidate_instructions = 9
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007a48"]
+size = 18
+file = "src/mainboard/n32g45x_dma_bkp.c"
+name = "DMA_ConfigInt"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_bkp.c / n32g45x_dma.c)"
+symbol = "DMA_ConfigInt"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007a48".verification]
+source_hash = "847f00deb81cde6806ebbf6aea0dd307726d06190956de746af9fb6d712b78c0"
+reference_hash = "a69896a9e37b239aa85f01b7909f9721664dc6edfc2e67fa1387fbb811e80869"
+reference_size = "18"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007a48"
+context_hash = ""
+defines = "(none)"
+input_hash = "1a9ab6141aadab277010f5812a03ff51cf92d60d339c02d9112939be6a65776a"
+aligned_pairs = 8
+target_instructions = 8
+candidate_instructions = 8
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007a5c"]
+size = 4
+file = "src/mainboard/n32g45x_dma_bkp.c"
+name = "DMA_SetCurrDataCounter"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_bkp.c / n32g45x_dma.c)"
+symbol = "DMA_SetCurrDataCounter"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007a5c".verification]
+source_hash = "847f00deb81cde6806ebbf6aea0dd307726d06190956de746af9fb6d712b78c0"
+reference_hash = "35670bb79141dd43ff99efdf7b3389dba10de780c792cf02a685a59f85553750"
+reference_size = "4"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007a5c"
+context_hash = ""
+defines = "(none)"
+input_hash = "fec842655eec6de41a3ca17cff000816bd640aa9b3f98af3d5100ca783dc864f"
+aligned_pairs = 2
+target_instructions = 2
+candidate_instructions = 2
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007a60"]
+size = 6
+file = "src/mainboard/n32g45x_dma_bkp.c"
+name = "DMA_GetCurrDataCounter"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_bkp.c / n32g45x_dma.c)"
+symbol = "DMA_GetCurrDataCounter"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08007a60".verification]
+source_hash = "847f00deb81cde6806ebbf6aea0dd307726d06190956de746af9fb6d712b78c0"
+reference_hash = "0b3ad59974b66a5aecd17fd4f7e0a00931e57c1d12eb66c02c09fb7144d0e866"
+reference_size = "6"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007a60"
+context_hash = ""
+defines = "(none)"
+input_hash = "99c2cd4c07101a74c0e39d2d4130cb0821067f8679a6de7ea26f556efaefe04f"
+aligned_pairs = 3
+target_instructions = 3
+candidate_instructions = 3
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08007a74"]
+size = 4
+file = "src/mainboard/n32g45x_dma_bkp.c"
+name = "DMA_ClearFlag"
+kind = "LIBRARY"
+note = "Nationstech N32G45x StdPeriph SDK (n32g45x_bkp.c / n32g45x_dma.c)"
+symbol = "DMA_ClearFlag"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+
+["MCU.0x08007a74".verification]
+source_hash = "847f00deb81cde6806ebbf6aea0dd307726d06190956de746af9fb6d712b78c0"
+reference_hash = "8c2c645968777e3729e98eb98b94a63a487690d07b24501612397a76a169f9b8"
+reference_size = "4"
+headers_hash = "4ddf493117f3b27d07a4a74a79dead6633c198a83a52fee36ca53024ce5e1e1d"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8007a74"
+context_hash = ""
+defines = "(none)"
+input_hash = "429c070c7f1bae248bc7f4ff029c06dd8d3aaa6430164f642832cac80adaaf20"
+aligned_pairs = 2
+target_instructions = 2
+candidate_instructions = 2
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08001d68"]
+size = 12
+file = "src/mainboard/i2ccmds.c"
+name = "i2cdev_oid_lookup"
+kind = "FUNCTION"
+symbol = "i2cdev_oid_lookup"
+status = "RELOC"
+similarity = 60.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08001d68".verification]
+source_hash = "7812416bd7e007154fe47e51be179fdd31a6aa829cfbac5b428932a059407131"
+reference_hash = "6bd1edb0540f9482b57f26c51504afd62191394d3b4eb879fea3106570ea15b5"
+reference_size = "12"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8001d68"
+context_hash = ""
+defines = "(none)"
+input_hash = "5c230192ea76d0a84fd3111ace63619e6a0df49ea02160abb551a6c60de8407f"
+aligned_pairs = 3
+target_instructions = 5
+candidate_instructions = 5
+hunks = 1
+similarity = 60.0
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08001d74"]
+size = 48
+file = "src/mainboard/i2ccmds.c"
+name = "command_i2c_write"
+kind = "FUNCTION"
+symbol = "command_i2c_write"
+status = "RELOC"
+similarity = 89.473684
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08001d74".verification]
+source_hash = "7812416bd7e007154fe47e51be179fdd31a6aa829cfbac5b428932a059407131"
+reference_hash = "30fc4a48e0cd85482b46e53ca24a16862eda6cbf4dda2988aab6107b3264a799"
+reference_size = "48"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8001d74"
+context_hash = ""
+defines = "(none)"
+input_hash = "32ad9f94f6d273a7360459e7640b1717775a5706c0a9fca2fa92404f26a4d0cc"
+aligned_pairs = 17
+target_instructions = 19
+candidate_instructions = 19
+hunks = 1
+similarity = 89.473684
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08001da4"]
+size = 96
+file = "src/mainboard/i2ccmds.c"
+name = "command_i2c_read"
+kind = "FUNCTION"
+symbol = "command_i2c_read"
+status = "RELOC"
+similarity = 88.888888
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+
+["MCU.0x08001da4".verification]
+source_hash = "7812416bd7e007154fe47e51be179fdd31a6aa829cfbac5b428932a059407131"
+reference_hash = "64e39e2f9bb8b5646c74d378f2f5e2f3a7d7ad9b0913f9fa469de5477f3966cc"
+reference_size = "96"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8001da4"
+context_hash = ""
+defines = "(none)"
+input_hash = "ff09ae9172ecc504b810b24f468a3648456d21e6fe71a46e8c5f7aabed2ba1dc"
+aligned_pairs = 32
+target_instructions = 36
+candidate_instructions = 36
+hunks = 1
+similarity = 88.888888
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08003a08"]
+size = 48
+file = "src/mainboard/spicmds.c"
+name = "command_spi_send"
+kind = "FUNCTION"
+symbol = "command_spi_send"
+status = "RELOC"
+similarity = 90.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+
+["MCU.0x08003a08".verification]
+source_hash = "7e2d0c0574741713524d5f5d25bb2b10ba5831d77834cd8dbbc396e15fe44e23"
+reference_hash = "659fc23e04069207fe4242f2318e06c37df7768b51b0fe58b9aed6b53ab9f7e7"
+reference_size = "48"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8003a08"
+context_hash = ""
+defines = "(none)"
+input_hash = "749e4f93b34e2056290df32cc314b188826cfbff3d6ea73c8a55b37cf6282102"
+aligned_pairs = 18
+target_instructions = 20
+candidate_instructions = 20
+hunks = 1
+similarity = 90.0
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08001d18"]
+size = 22
+file = "src/mainboard/gpiocmds.c"
+name = "command_set_digital_out"
+kind = "FUNCTION"
+symbol = "command_set_digital_out"
+status = "RELOC"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+
+["MCU.0x08001d18".verification]
+source_hash = "20c2905101dea805a888fb94e43e3fd7149cca6909a004a474ea213eba36b5cc"
+reference_hash = "11e644c7b3d81f3b33692cbcac6c9d5deb4dd6469100b10f6c4481f1f738fbd8"
+reference_size = "22"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8001d18"
+context_hash = ""
+defines = "(none)"
+input_hash = "8153a8792985c155245f3319c2f4bbcbae6e9d496cc9ea022d2e0cc17575f274"
+aligned_pairs = 8
+target_instructions = 8
+candidate_instructions = 8
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08004740"]
+size = 72
+file = "src/mainboard/trsync.c"
+name = "command_trsync_set_timeout"
+kind = "FUNCTION"
+symbol = "command_trsync_set_timeout"
+status = "RELOC"
+similarity = 92.307692
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+["MCU.0x08004740".verification]
+source_hash = "a23924c1624f3696dc447fb1106f0f9ff0b87e111e14e42f9f6236a63a26d345"
+reference_hash = "03d4acc35d9964b19df2e2116704cb9fdf463e59a9458bbce292af73a0dbd5fb"
+reference_size = "72"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8004740"
+context_hash = ""
+defines = "(none)"
+input_hash = "25d51caf3caf5b071ae1c3d13fc9c6bb194e36bb6c98a6079880e393a7925a73"
+aligned_pairs = 24
+target_instructions = 26
+candidate_instructions = 26
+hunks = 1
+similarity = 92.307692
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08003df0"]
+size = 56
+file = "src/mainboard/stepper.c"
+name = "command_set_next_step_dir"
+kind = "FUNCTION"
+symbol = "command_set_next_step_dir"
+status = "RELOC"
+similarity = 90.47619
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08003df0".verification]
+source_hash = "24ae2c66fc103a7a239a8e02c14fea13c20fe94125d1c74e127d74d451a6888a"
+reference_hash = "8edc2bc67a8efc94b8ddcc60045f6a094e97bb557c18e36b22f53e6012c23d07"
+reference_size = "56"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8003df0"
+context_hash = ""
+defines = "(none)"
+input_hash = "d59c3c8d8fe6df0ecf4402bb288082663a036ce550e731887d8a682663a58882"
+aligned_pairs = 19
+target_instructions = 21
+candidate_instructions = 21
+hunks = 1
+similarity = 90.47619
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08003ec0"]
+size = 44
+file = "src/mainboard/stepper.c"
+name = "command_stepper_stop_on_trigger"
+kind = "FUNCTION"
+symbol = "command_stepper_stop_on_trigger"
+status = "RELOC"
+similarity = 76.470588
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+
+["MCU.0x08003ec0".verification]
+source_hash = "24ae2c66fc103a7a239a8e02c14fea13c20fe94125d1c74e127d74d451a6888a"
+reference_hash = "f514101c06aea111717142e4b2b61748d9405f9c37c8486a5cbc24b07e7cfafa"
+reference_size = "44"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8003ec0"
+context_hash = ""
+defines = "(none)"
+input_hash = "f57936a6207e2ed3cf4402f5e84b9f37df2912dfcbd81b2e312ce10fc4f694e7"
+aligned_pairs = 13
+target_instructions = 17
+candidate_instructions = 17
+hunks = 1
+similarity = 76.470588
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08002a98"]
+size = 10
+file = "src/mainboard/pwmcmds.c"
+name = "command_set_pwm_out"
+kind = "FUNCTION"
+symbol = "command_set_pwm_out"
+status = "RELOC"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+
+["MCU.0x08002a98".verification]
+source_hash = "640edf9b29f89f23aa89540bf97c9b7eb56559b9df6d942e53c4358d59188364"
+reference_hash = "418073c4ab6a9f87f4caebf9650023fe22d4761104a6bcb73a042b9da5f6d65b"
+reference_size = "10"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8002a98"
+context_hash = ""
+defines = "(none)"
+input_hash = "d4df2fdbbe594fdc8a08b466270237c376758f62af40659354600444e7cd35ea"
+aligned_pairs = 4
+target_instructions = 4
+candidate_instructions = 4
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08003860"]
+size = 12
+file = "src/mainboard/spicmds.c"
+name = "spidev_oid_lookup"
+kind = "FUNCTION"
+symbol = "spidev_oid_lookup"
+status = "RELOC"
+similarity = 60.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+
+
+["MCU.0x08003860".verification]
+source_hash = "7e2d0c0574741713524d5f5d25bb2b10ba5831d77834cd8dbbc396e15fe44e23"
+reference_hash = "38c8d83ffed79e2dbf6915b0b7d1001c80ad09166189b86c16426cb2ed45e464"
+reference_size = "12"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8003860"
+context_hash = ""
+defines = "(none)"
+input_hash = "408b465fbaabe8d45bce636ddce71df1cd6f5df29941ae80fbf31684218c1e81"
+aligned_pairs = 3
+target_instructions = 5
+candidate_instructions = 5
+hunks = 1
+similarity = 60.0
+writer = "verify"
+status = "RELOC"
+measured_at = "2026-12-13T01:40:17+00:00"
+["MCU.0x08002aa4"]
+size = 4
+file = "src/mainboard/sched.c"
+name = "deleted_event"
+kind = "FUNCTION"
+symbol = "deleted_event"
+status = "EXACT"
+similarity = 100.0
+updated_by = "verify"
+updated_at = "2026-12-13T01:40:17+00:00"
+
+["MCU.0x08002aa4".verification]
+source_hash = "f985fba38af7b3942df1e0d533406f1ea359bfee80766d07cd653ec8cdf73adc"
+reference_hash = "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4"
+reference_size = "4"
+headers_hash = "9057813b46787e82a67d16b568b43931045c5c05b6531ed45c1f13e2938aa99f"
+compiler_hash = "e92aac2c86a1b3b3bbb70fac4a35194ba821deac96e0c1a03fea871ca0988adb"
+toolchain = "(default)"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+module = "MCU"
+va = "0x8002aa4"
+context_hash = ""
+defines = "(none)"
+input_hash = "c2fa11dd83f5fa3b2221fdcacedde2e699b49c7d6e267f4a2e087dbe4c1f7636"
+aligned_pairs = 2
+target_instructions = 2
+candidate_instructions = 2
+hunks = 0
+similarity = 100.0
+writer = "verify"
+status = "EXACT"
+measured_at = "2026-12-13T01:40:17+00:00"
