@@ -95,13 +95,18 @@ int FileManager::rename(const std::string &oldPath, const std::string &newPath)
 // ADDRESS: FIRMWAREEXE 0x0027524c
 void *asyncCopyThread(void *arg)
 {
+    if (arg == 0) {
+        pthread_exit(0);
+        return 0;
+    }
     AsyncCopyParam param(*((AsyncCopyParam *)arg));
     delete (AsyncCopyParam *)arg;
     int ret = FileManager::copy(param.src, param.dst, param.progressCb);
     if (param.finishCb) {
         param.finishCb(ret);
     }
-    pthread_exit(&ret);
+    pthread_exit((void *)(intptr_t)ret);
+    return 0;
 }
 
 class Utils {
@@ -242,6 +247,7 @@ void *downloadThreadFunc(void *arg)
     if (impl == 0) {
         fprintf(stderr, "%s: impl is null\n", "downloadThreadFunc");
         pthread_exit(0);
+        return 0;
     }
     int ret = impl->download(impl->m_downloadParam, impl->m_downloadProgressCb);
     std::string msg;

@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -498,8 +499,12 @@ size_t AppNetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb
     NetBuffer *buf = static_cast<NetBuffer *>(userdata);
     if (!buf || !ptr)
         return 0;
+    if (size != 0 && nmemb > SIZE_MAX / size)
+        return 0;
     size_t total = size * nmemb;
     if (total == 0)
+        return 0;
+    if (buf->len > SIZE_MAX - total - 1)
         return 0;
     if (!buf->data) {
         buf->data = static_cast<char *>(malloc(total + 1));
@@ -522,6 +527,10 @@ size_t AppNetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb
 size_t AppNetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     FILE *fp = static_cast<FILE *>(userdata);
+    if (!fp || !ptr)
+        return 0;
+    if (size != 0 && nmemb > SIZE_MAX / size)
+        return 0;
     size_t total = size * nmemb;
     if (fwrite(ptr, 1, total, fp) < total) {
         printf("write error %d\n", ferror(fp));
@@ -547,8 +556,12 @@ size_t VideoNetwork::write_func_common(void *ptr, size_t size, size_t nmemb, voi
     NetBuffer *buf = static_cast<NetBuffer *>(userdata);
     if (!buf || !ptr)
         return 0;
+    if (size != 0 && nmemb > SIZE_MAX / size)
+        return 0;
     size_t total = size * nmemb;
     if (total == 0)
+        return 0;
+    if (buf->len > SIZE_MAX - total - 1)
         return 0;
     if (!buf->data) {
         buf->data = static_cast<char *>(malloc(total + 1));
@@ -571,6 +584,10 @@ size_t VideoNetwork::write_func_common(void *ptr, size_t size, size_t nmemb, voi
 size_t VideoNetwork::write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     FILE *fp = static_cast<FILE *>(userdata);
+    if (!fp || !ptr)
+        return 0;
+    if (size != 0 && nmemb > SIZE_MAX / size)
+        return 0;
     size_t total = size * nmemb;
     if (fwrite(ptr, 1, total, fp) < total) {
         printf("write error %d\n", ferror(fp));

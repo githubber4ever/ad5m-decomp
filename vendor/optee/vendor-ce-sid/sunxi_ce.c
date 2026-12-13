@@ -315,6 +315,11 @@ int sunxi_aes_decrypt_with_hardware_rssk(int len)
 	int ret;
 
 	memset(&desc, 0, sizeof(desc));
+	if (len < 0) {
+		trace_printf(__func__, 318, TRACE_ERROR, true,
+			     "aes decrypt rssk fail: len invalid\n");
+		return -1;
+	}
 	if (len == 0)
 		len = 288;
 
@@ -343,6 +348,7 @@ int sunxi_aes_decrypt_with_hardware_rssk(int len)
 	if (!key_buf) {
 		trace_printf(__func__, 403, TRACE_ERROR, true,
 			     "aes encrypt fail: cant malloc memory for key\n");
+		free(hdcp_buf);
 		return -1;
 	}
 
@@ -465,6 +471,11 @@ int sunxi_aes_algorithm_with_hardware(uint32_t dst_pa, uint32_t src_pa, int len,
 	memset(iv, 0, sizeof(iv));
 	key_buf = (uint8_t *)(((uintptr_t)key_raw + 63U) & ~63U);
 	arg = phys_to_virt(arg_pa, MEM_AREA_NSEC_SHM);
+	if (!arg) {
+		trace_printf(__func__, 466, TRACE_ERROR, true,
+			     "aes algorithm fail: arg invalid\n");
+		return -1;
+	}
 	smc_base = (vaddr_t)phys_to_virt_io(SMC_S_BASE);
 	ce_base = (vaddr_t)phys_to_virt_io(CE_S_BASE);
 	key_va = phys_to_virt(arg->key_pa, MEM_AREA_NSEC_SHM);
