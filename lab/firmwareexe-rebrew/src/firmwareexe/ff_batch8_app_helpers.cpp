@@ -145,20 +145,30 @@ long open_max()
 // ============================================================
 
 namespace ffsdk {
+// Canonical layout per ffsdk.cpp Mutex (pthread_mutex_t is 0x18B on target).
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    pthread_mutex_t m_mutex; // +0x00
     ~Mutex() throw();
 };
+// Canonical layout per ff_batch8_ffsdk.cpp FileInfo: f0/f4/f8 (uint32),
+// s1/s2 (std::string) at +0x0c/+0x10, 5*4B on target. Kept as a trivial
+// pad here: string members would make vector<FileInfo> non-trivial and
+// change this TU's vector instantiation codegen (see ff_batch8_ffsdk.cpp
+// for the defining TU with the real layout).
 struct FileInfo {
     uint32_t pad[5];
 };
 }
 
+class QTimer;
+
+// Canonical layout per ff_batch9_final_o2.cpp GlobalApplication ctor:
+// m_timer = new QTimer(0) at +0x08, m_mutex at +0x0c.
 class GlobalApplication : public QApplication {
 public:
     void *m_dptr;         // +0x04 (QObject::d_ptr)
-    void *m_f08;          // +0x08
+    QTimer *m_timer;      // +0x08
     ffsdk::Mutex m_mutex; // +0x0c
     virtual ~GlobalApplication();
 };
@@ -206,6 +216,10 @@ void ShowFileList::getQueueListFile(std::vector<ffsdk::FileInfo> &out)
     out = m_queueList;
 }
 
+// Canonical layout per ff_batch10_serial_qtlog.cpp Serial:
+// +0x0c/+0x10/+0x14 are the dev/s2/s3 ctor strings (4B each on target)
+// between m_fd and m_oldTermios at +0x18. Kept as a pad here so
+// Serial::close's &m_oldTermios offset is compiler-independent.
 class Serial {
 public:
     uint8_t pad0[0x08];
@@ -269,11 +283,14 @@ void License::on_up_pressed()
     }
 }
 
+// Canonical layout per ff_batch10_net_cloud.cpp AppRegInfo (size 0x80,
+// offsets unchanged): i28/i2c ints, u48 uint64 at +0x48.
 struct AppRegInfo {
     std::string s0, s1, s2, s3, s4, s5, s6, s7, s8, s9;
-    uint32_t p10, p11;
+    int i28, i2c;
     std::string s12, s13, s14, s15, s16;
-    uint32_t p17, p18, p19;
+    uint8_t pad_44[0x04];
+    uint64_t u48;
     std::string s20, s21, s22, s23, s24, s25, s26, s27, s28, s29, s30, s31;
 
     AppRegInfo();

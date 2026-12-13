@@ -165,11 +165,12 @@ struct FileInfo {
     ~FileInfo();
 };
 
+// Canonical names per ff_batch8_o0_extra.cpp AsyncEntryListParam (offsets unchanged).
 struct AsyncEntryListParam {
-    bool a;                                                         // +0x00
-    bool b;                                                         // +0x01
-    bool c;                                                         // +0x02
-    std::string path;                                               // +0x04
+    bool b0;                                                        // +0x00
+    bool b1;                                                        // +0x01
+    bool b2;                                                        // +0x02
+    std::string dir;                                                // +0x04
     std::string filter;                                             // +0x08
     std::vector<std::string> exts;                                  // +0x0c
     std::function<void(int, const std::vector<FileInfo> &)> cb;     // +0x18
@@ -196,7 +197,7 @@ void *ffsdk::asyncEntryListThread(void *arg)
     std::vector<ffsdk::FileInfo> list;
     ffsdk::AsyncEntryListParam param(*static_cast<ffsdk::AsyncEntryListParam *>(arg));
     delete static_cast<ffsdk::AsyncEntryListParam *>(arg);
-    int ret = ffsdk::FileManager::entryList(list, param.path, param.a, param.b, param.c, param.filter, param.exts);
+    int ret = ffsdk::FileManager::entryList(list, param.dir, param.b0, param.b1, param.b2, param.filter, param.exts);
     if (param.cb) {
         param.cb(ret, list);
     }
@@ -268,13 +269,15 @@ int NetworkManager::get(const std::string &url, std::string &resp)
     return ret;
 }
 
+// Canonical snapshot members per ff_batch8_cloud_upserver.cpp CloudClient
+// (offsets unchanged): m_snapCtx/m_snapMutex set by setSnapshotGenerateCB.
 class CloudClient {
 public:
     uint8_t pad0[0x158];
     void (*m_snapCb)(void *, std::string &); // +0x158
-    void *m_snapArg;                         // +0x15c
+    void *m_snapCtx;                         // +0x15c
     std::string m_snapshot;                  // +0x160
-    pthread_mutex_t m_snapMtx;               // +0x164
+    pthread_mutex_t m_snapMutex;             // +0x164
 
     void updateSnapshot(const std::string &path);
     int generateSnapshot();
@@ -285,9 +288,9 @@ public:
 int CloudClient::generateSnapshot()
 {
     std::string path;
-    pthread_mutex_lock(&m_snapMtx);
+    pthread_mutex_lock(&m_snapMutex);
     if (m_snapCb) {
-        m_snapCb(m_snapArg, path);
+        m_snapCb(m_snapCtx, path);
         struct stat st;
         if (path.empty() || stat(path.c_str(), &st) != 0) {
             path = "";
@@ -300,6 +303,6 @@ int CloudClient::generateSnapshot()
     } else {
         updateSnapshot(path);
     }
-    pthread_mutex_unlock(&m_snapMtx);
+    pthread_mutex_unlock(&m_snapMutex);
     return 0;
 }

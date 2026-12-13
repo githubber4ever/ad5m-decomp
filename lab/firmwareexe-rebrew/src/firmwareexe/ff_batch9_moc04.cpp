@@ -17,8 +17,19 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+class SerialObject;
+
+namespace Ui {
+class WaitTempArrive;
+}
+
+// Canonical members per ff_batch11_dialogs.cpp WaitTempArrive
+// (QWidget/QDialog base ends at +0x14; moc codegen here is unaffected).
 class WaitTempArrive : public QDialog {
 public:
+    Ui::WaitTempArrive *ui; // +0x14
+    SerialObject *m_serial; // +0x18
+
     void on_close_clicked();
     void slot_timer();
     void slot_move();

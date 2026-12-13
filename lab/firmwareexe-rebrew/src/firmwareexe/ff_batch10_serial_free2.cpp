@@ -160,11 +160,12 @@ public:
     inline QFlags(const QFlags &o) : i(o.i) {}
 };
 
+// Canonical per ff_batch9_qwidget_thunks.cpp QPaintDevice: int painters
+// at +0x04 (vptr +0x00); QImage::d stays at +0x08.
 class QPaintDevice {
 public:
     virtual ~QPaintDevice();
-    uint16_t painters;
-    uint16_t pad;
+    int painters; // +0x04
 };
 
 class QImage : public QPaintDevice {

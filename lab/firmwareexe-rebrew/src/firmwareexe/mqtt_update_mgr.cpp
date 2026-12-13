@@ -222,19 +222,31 @@ enum update_firmware_process {
 
 namespace ffupserver {
 
+// Canonical enumerators per ff_batch10_o0_sdk2.cpp ffupserver::PackageType.
 enum PackageType {
-    PACKAGE_UNKNOWN = 0
+    PKG_KERNEL = 0,
+    PKG_CONTROL = 1,
+    PKG_LIBRARY = 2,
+    PKG_SOFTWARE = 3
 };
 
+// Canonical layout per ff_batch10_o0_sdk2.cpp PackageInfo: type,
+// forceUpdate, field8, then ver/md5/url/changelistZhCN/changelistEn
+// strings at +0x0c..0x1c. Kept as a trivial pad here: string members
+// would make vector<PackageInfo> non-trivial and change this TU's
+// vector instantiation codegen (see ff_batch10_o0_sdk2.cpp for the
+// defining TU with the real layout). PackageUpdateInfo itself stays
+// 0x18B on target either way, so UpdateManager offsets are unaffected.
 struct PackageInfo {
     uint8_t pad[0x18];
 };
 
+// Canonical names per ff_batch8_structs.cpp PackageUpdateInfo.
 struct PackageUpdateInfo {
-    int field0;
-    std::string field1;
-    std::string field2;
-    std::vector<PackageInfo> packages;
+    int code;                      // +0x00
+    std::string msg;               // +0x04
+    std::string sessionId;         // +0x08
+    std::vector<PackageInfo> pkgs; // +0x0c
 };
 
 class UpdateServer {
