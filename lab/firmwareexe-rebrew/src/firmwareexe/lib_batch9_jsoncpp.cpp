@@ -127,6 +127,24 @@ public:
     ptrdiff_t limit_;
 };
 
+class ValueIteratorBase {
+public:
+    typedef Value::ObjectValues::iterator ObjectIterator;
+    bool isEqual(const ValueIteratorBase &other) const;
+protected:
+    ObjectIterator current_;
+    bool isNull_;
+};
+
+// ADDRESS: FIRMWAREEXE 0x002ad830
+// SYMBOL: _ZNK4Json17ValueIteratorBase7isEqualERKS0_
+bool ValueIteratorBase::isEqual(const ValueIteratorBase &other) const {
+    if (isNull_) {
+        return other.isNull_;
+    }
+    return current_ == other.current_;
+}
+
 // ADDRESS: FIRMWAREEXE 0x002adf14
 // SYMBOL: _ZN4Json5Value8CZStringC1Ej
 Value::CZString::CZString(ArrayIndex index) : cstr_(0), index_(index) {}
@@ -273,23 +291,23 @@ void Value::setComment(const std::string &comment, CommentPlacement placement) {
     setComment(comment.data(), comment.length(), placement);
 }
 
-class ValueIteratorBase {
+class PathArgument {
 public:
-    typedef Value::ObjectValues::iterator ObjectIterator;
-    bool isEqual(const ValueIteratorBase &other) const;
-protected:
-    ObjectIterator current_;
-    bool isNull_;
+    PathArgument(const PathArgument &other);
+    PathArgument(PathArgument &&other);
+private:
+    std::string key_;
+    ArrayIndex index_;
+    int kind_;
 };
 
-// ADDRESS: FIRMWAREEXE 0x002ad830
-// SYMBOL: _ZNK4Json17ValueIteratorBase7isEqualERKS0_
-bool ValueIteratorBase::isEqual(const ValueIteratorBase &other) const {
-    if (isNull_) {
-        return other.isNull_;
-    }
-    return current_ == other.current_;
-}
+// ADDRESS: FIRMWAREEXE 0x002b4cc4
+// SYMBOL: _ZN4Json12PathArgumentC1ERKS0_
+PathArgument::PathArgument(const PathArgument &other) = default;
+
+// ADDRESS: FIRMWAREEXE 0x002b5680
+// SYMBOL: _ZN4Json12PathArgumentC1EOS0_
+PathArgument::PathArgument(PathArgument &&other) = default;
 
 class CharReader {
 public:
@@ -301,6 +319,18 @@ public:
     CharReader();
     virtual ~CharReader();
 };
+
+class CharReaderBuilder : public CharReader::Factory {
+public:
+    Value &operator[](const std::string &key);
+    Value settings_;
+};
+
+// ADDRESS: FIRMWAREEXE 0x002bc2d0
+// SYMBOL: _ZN4Json17CharReaderBuilderixERKSs
+Value &CharReaderBuilder::operator[](const std::string &key) {
+    return settings_[key];
+}
 
 // ADDRESS: FIRMWAREEXE 0x002bcabc
 // SYMBOL: _ZN4Json10CharReaderC1Ev
@@ -353,18 +383,6 @@ StreamWriter::Factory::Factory() {}
 // SYMBOL: _ZN4Json12StreamWriter7FactoryD0Ev
 StreamWriter::Factory::~Factory() {}
 
-class CharReaderBuilder : public CharReader::Factory {
-public:
-    Value &operator[](const std::string &key);
-    Value settings_;
-};
-
-// ADDRESS: FIRMWAREEXE 0x002bc2d0
-// SYMBOL: _ZN4Json17CharReaderBuilderixERKSs
-Value &CharReaderBuilder::operator[](const std::string &key) {
-    return settings_[key];
-}
-
 class StreamWriterBuilder : public StreamWriter::Factory {
 public:
     Value &operator[](const std::string &key);
@@ -376,23 +394,5 @@ public:
 Value &StreamWriterBuilder::operator[](const std::string &key) {
     return settings_[key];
 }
-
-class PathArgument {
-public:
-    PathArgument(const PathArgument &other);
-    PathArgument(PathArgument &&other);
-private:
-    std::string key_;
-    ArrayIndex index_;
-    int kind_;
-};
-
-// ADDRESS: FIRMWAREEXE 0x002b4cc4
-// SYMBOL: _ZN4Json12PathArgumentC1ERKS0_
-PathArgument::PathArgument(const PathArgument &other) = default;
-
-// ADDRESS: FIRMWAREEXE 0x002b5680
-// SYMBOL: _ZN4Json12PathArgumentC1EOS0_
-PathArgument::PathArgument(PathArgument &&other) = default;
 
 } // namespace Json

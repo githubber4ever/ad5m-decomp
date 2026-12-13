@@ -82,6 +82,22 @@ void CommServer::notifyListener(const char *data, int len)
     }
 }
 
+class FileManager {
+public:
+    static bool exists(const std::string &path);
+};
+
+// ADDRESS: FIRMWAREEXE 0x00274078
+// SYMBOL: _ZN5ffsdk11FileManager6existsERKSs
+bool FileManager::exists(const std::string &path)
+{
+    if (access(path.c_str(), F_OK) != 0) {
+        fprintf(stderr, "FileManager::exists line %d: %s (%s)\n", 168, path.c_str(), strerror(errno));
+        return false;
+    }
+    return true;
+}
+
 class NetworkServer : public CommServer {
 public:
     bool m_flag;                       // +0x10
@@ -105,22 +121,6 @@ public:
 NetworkServer::~NetworkServer()
 {
     stop();
-}
-
-class FileManager {
-public:
-    static bool exists(const std::string &path);
-};
-
-// ADDRESS: FIRMWAREEXE 0x00274078
-// SYMBOL: _ZN5ffsdk11FileManager6existsERKSs
-bool FileManager::exists(const std::string &path)
-{
-    if (access(path.c_str(), F_OK) != 0) {
-        fprintf(stderr, "FileManager::exists line %d: %s (%s)\n", 168, path.c_str(), strerror(errno));
-        return false;
-    }
-    return true;
 }
 
 class Utils {

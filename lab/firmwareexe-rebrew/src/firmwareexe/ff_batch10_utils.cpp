@@ -78,6 +78,19 @@ std::string Utils::toLower(const std::string &str)
     return res;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00216ce4
+// SYMBOL: _ZN5Utils7combineERKSsS1_
+std::string Utils::combine(const std::string &dir, const std::string &name)
+{
+    std::string prefix = dir;
+    if (prefix.empty()) {
+        prefix = "./";
+    } else if (dir[dir.size() - 1] != '/' && !name.empty()) {
+        prefix = dir + "/";
+    }
+    return prefix + name;
+}
+
 // ADDRESS: FIRMWAREEXE 0x00216e64
 // SYMBOL: _ZN5Utils9startWithERKSsS1_b
 bool Utils::startWith(const std::string &str, const std::string &prefix, bool ignoreCase)
@@ -115,19 +128,6 @@ bool Utils::endWith(const std::string &str, const std::string &suffix, bool igno
         }
     }
     return true;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00216ce4
-// SYMBOL: _ZN5Utils7combineERKSsS1_
-std::string Utils::combine(const std::string &dir, const std::string &name)
-{
-    std::string prefix = dir;
-    if (prefix.empty()) {
-        prefix = "./";
-    } else if (dir[dir.size() - 1] != '/' && !name.empty()) {
-        prefix = dir + "/";
-    }
-    return prefix + name;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00216f20

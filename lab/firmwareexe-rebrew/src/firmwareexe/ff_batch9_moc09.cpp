@@ -44,8 +44,9 @@ void License::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, voi
     }
     (void)_a;
 }
-// ADDRESS: FIRMWAREEXE 0x0026d95c
-// SYMBOL: _ZN7License11qt_metacallEN11QMetaObject4CallEiPPv
+// License::qt_metacall (VA 0x0026d95c) is bound in moc_metacall.cpp and
+// intentionally carries no ADDRESS annotation here; the definition is kept
+// because the caller in this TU drives the .part.0 split of qt_static_metacall.
 int License::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);

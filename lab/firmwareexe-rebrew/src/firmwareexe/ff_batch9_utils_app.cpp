@@ -10,45 +10,60 @@
 #include <string>
 
 // ============================================================
-// Qt resource init/cleanup + destructor class
+// QtLog
 // ============================================================
 
-extern bool qRegisterResourceData(int version, const unsigned char *tree,
-                                  const unsigned char *name, const unsigned char *data);
-extern bool qUnregisterResourceData(int version, const unsigned char *tree,
-                                    const unsigned char *name, const unsigned char *data);
+class QtLog {
+public:
+    std::string m_s0; // +0x00 (ctor TU: two strings, maxSize, maxFiles)
+    std::string m_s1; // +0x04
+    int m_maxSize;    // +0x08 (ctor TU ff_batch10_serial_qtlog.cpp)
+    int m_maxFiles;   // +0x0c (ctor TU ff_batch10_serial_qtlog.cpp)
+    int m_fd;         // +0x10
+    std::string m_path; // +0x14 (ctor TU ff_batch10_serial_qtlog.cpp: m_path = m_s0 + "/" + m_s1)
 
-// External linkage: ff_batch7_extra.cpp/ff_batch7_moc.cpp declare these
-// `extern const unsigned char qt_resource_*_res[];` (rcc emits non-static).
-const unsigned char qt_resource_data_res[8192] = { 1 };
-const unsigned char qt_resource_name_res[4096] = { 2 };
-const unsigned char qt_resource_struct_res[4096] = { 3 };
-
-// ADDRESS: FIRMWAREEXE 0x002722fc
-// SYMBOL: _Z23qInitResources_resourcev
-int qInitResources_resource()
-{
-    qRegisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
-    return 1;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0027231c
-// SYMBOL: _Z26qCleanupResources_resourcev
-int qCleanupResources_resource()
-{
-    qUnregisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
-    return 1;
-}
-
-struct qCleanupResources_resource__dest_class__ {
-    ~qCleanupResources_resource__dest_class__();
+    int openLog();
+    int closeLog();
+    int getFileSize();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0027233c
-// SYMBOL: _ZN40qCleanupResources_resource__dest_class__D1Ev
-qCleanupResources_resource__dest_class__::~qCleanupResources_resource__dest_class__()
+// ADDRESS: FIRMWAREEXE 0x000ccc10
+// SYMBOL: _ZN5QtLog7openLogEv
+int QtLog::openLog()
 {
-    qUnregisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
+    if (m_fd >= 0)
+        return 0;
+    m_fd = open(m_path.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0666);
+    if (m_fd < 0) {
+        fprintf(stderr, "open log failed: %s\n", strerror(errno));
+        return -errno;
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ccc60
+// SYMBOL: _ZN5QtLog8closeLogEv
+int QtLog::closeLog()
+{
+    if (m_fd >= 0) {
+        close(m_fd);
+        m_fd = -1;
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ccc80
+// SYMBOL: _ZN5QtLog11getFileSizeEv
+int QtLog::getFileSize()
+{
+    if (m_fd < 0)
+        return 0;
+    struct stat st;
+    if (fstat(m_fd, &st) < 0) {
+        fprintf(stderr, "fstat log failed: %s\n", strerror(errno));
+        return -errno;
+    }
+    return st.st_size;
 }
 
 // ============================================================
@@ -80,63 +95,6 @@ void setCrashLogPath(const char *path)
 }
 
 } // extern "C"
-
-// ============================================================
-// QtLog
-// ============================================================
-
-class QtLog {
-public:
-    std::string m_s0; // +0x00 (ctor TU: two strings, maxSize, maxFiles)
-    std::string m_s1; // +0x04
-    int m_maxSize;    // +0x08 (ctor TU ff_batch10_serial_qtlog.cpp)
-    int m_maxFiles;   // +0x0c (ctor TU ff_batch10_serial_qtlog.cpp)
-    int m_fd;         // +0x10
-    std::string m_path; // +0x14 (ctor TU ff_batch10_serial_qtlog.cpp: m_path = m_s0 + "/" + m_s1)
-
-    int openLog();
-    int closeLog();
-    int getFileSize();
-};
-
-// ADDRESS: FIRMWAREEXE 0x000ccc60
-// SYMBOL: _ZN5QtLog8closeLogEv
-int QtLog::closeLog()
-{
-    if (m_fd >= 0) {
-        close(m_fd);
-        m_fd = -1;
-    }
-    return 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x000ccc10
-// SYMBOL: _ZN5QtLog7openLogEv
-int QtLog::openLog()
-{
-    if (m_fd >= 0)
-        return 0;
-    m_fd = open(m_path.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0666);
-    if (m_fd < 0) {
-        fprintf(stderr, "open log failed: %s\n", strerror(errno));
-        return -errno;
-    }
-    return 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x000ccc80
-// SYMBOL: _ZN5QtLog11getFileSizeEv
-int QtLog::getFileSize()
-{
-    if (m_fd < 0)
-        return 0;
-    struct stat st;
-    if (fstat(m_fd, &st) < 0) {
-        fprintf(stderr, "fstat log failed: %s\n", strerror(errno));
-        return -errno;
-    }
-    return st.st_size;
-}
 
 // ============================================================
 // QrencodeApp, Print, PrintList
@@ -226,4 +184,46 @@ public:
 PrintList::PrintList()
     : QObject(0), m_a(0), m_b(0), m_c(0)
 {
+}
+
+// ============================================================
+// Qt resource init/cleanup + destructor class
+// ============================================================
+
+extern bool qRegisterResourceData(int version, const unsigned char *tree,
+                                  const unsigned char *name, const unsigned char *data);
+extern bool qUnregisterResourceData(int version, const unsigned char *tree,
+                                    const unsigned char *name, const unsigned char *data);
+
+// External linkage: ff_batch7_extra.cpp/ff_batch7_moc.cpp declare these
+// `extern const unsigned char qt_resource_*_res[];` (rcc emits non-static).
+const unsigned char qt_resource_data_res[8192] = { 1 };
+const unsigned char qt_resource_name_res[4096] = { 2 };
+const unsigned char qt_resource_struct_res[4096] = { 3 };
+
+// ADDRESS: FIRMWAREEXE 0x002722fc
+// SYMBOL: _Z23qInitResources_resourcev
+int qInitResources_resource()
+{
+    qRegisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
+    return 1;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0027231c
+// SYMBOL: _Z26qCleanupResources_resourcev
+int qCleanupResources_resource()
+{
+    qUnregisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
+    return 1;
+}
+
+struct qCleanupResources_resource__dest_class__ {
+    ~qCleanupResources_resource__dest_class__();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0027233c
+// SYMBOL: _ZN40qCleanupResources_resource__dest_class__D1Ev
+qCleanupResources_resource__dest_class__::~qCleanupResources_resource__dest_class__()
+{
+    qUnregisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
 }
