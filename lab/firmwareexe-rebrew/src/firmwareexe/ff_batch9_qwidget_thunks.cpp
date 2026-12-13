@@ -230,8 +230,9 @@ public:
         virtual void deviceEvent(const DeviceEvent &e);
         // int return per binary _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
         // @0x272440 (ffsdk.cpp def); void here mangled same symbol with
-        // conflicting return type across TUs. Vtable slot5 @0x60aad8 =
-        // __cxa_pure_virtual for dataReceived, cf. canonical stubs.
+        // conflicting return type across TUs. Vtable (32B @0x60aad8:
+        // [0,TI,0,0,cmdReceived,pure_virtual,deviceEvent,cmd_default])
+        // dataReceived slot holds __cxa_pure_virtual PLT @0x314dc.
         virtual int cmd_default(const std::string &cmd, int id, const std::string &arg, std::string &resp);
     };
 };

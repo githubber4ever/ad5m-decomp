@@ -146,9 +146,10 @@ struct UiRecoveryProgress {
 // VA-ordered class clusters (ELF .symtab): unit sort key is its
 // first ADDRESS VA; decl-only Ui structs/enum pinned above.
 // Bases verified vs firmwareExe _ZTI* (12B si_class_type_info) +
-// staticMetaObject superdata (.rodata, 16B): QDialog-derived classes
-// below have _ZTI base _ZTI7QDialog and superdata
-// _ZN7QDialog16staticMetaObjectE @0x6a14c8; only LoadFilament,
+// staticMetaObject superdata (16B; UND/B imports in .bss):
+// QDialog-derived classes below have _ZTI base _ZTI7QDialog and
+// superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8 (.bss, 16B);
+// only LoadFilament,
 // ChangeFilament, QrencodeApp keep _ZTI7QWidget (252B vtable, 61 slots
 // vs QDialog 264B/64 slots). QDialog stub adds no members, so the
 // +0x14 ui offsets (sizeof QWidget stub pad) are unchanged.
@@ -510,8 +511,8 @@ void MaintenanceDialog::on_previous_clicked()
 // Qt 4.8.6: QApplication : public QGuiApplication : public
 // QCoreApplication : public QObject (UND in firmwareExe, from
 // libQtGui/libQtCore). Former QWidget base was wrong: ctor
-// _ZN17GlobalApplicationC1ERiPPc @0x1a9c30 calls
-// _ZN12QApplicationC2ERiPPci via PLT (R_ARM_JUMP_SLOT @0x69eee4),
+// _ZN17GlobalApplicationC1ERiPPc @0x1a9c20 (132B) calls
+// UND _ZN12QApplicationC2ERiPPci (dynsym) via PLT,
 // _ZTV17GlobalApplication is 68B/15 slots (QApplication-derived),
 // and SMO superdata is _ZN12QApplication16staticMetaObjectE below.
 // Stub chain adds no members, so onTimeOut codegen is unchanged.
