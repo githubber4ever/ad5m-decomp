@@ -102,16 +102,16 @@ Serial::Serial(const std::string &dev, const std::string &s2, const std::string 
 int Serial::open()
 {
     if (m_fd >= 0) {
-        puts("serial already opened");
+        puts("Serial: device already opened");
         return 0;
     }
     int fd = ::open(m_dev.c_str(), O_RDWR);
     if (fd < 0) {
-        printf("open %s failed: %s\n", m_dev.c_str(), strerror(errno));
+        printf("Serial: serial (%s) open fail, %s\n", m_dev.c_str(), strerror(errno));
         return -errno;
     }
     if (tcgetattr(fd, &m_oldTermios) < 0) {
-        printf("tcgetattr failed: %s\n", strerror(errno));
+        printf("Serial: tcgetattr error, %s\n", strerror(errno));
         return -errno;
     }
     m_newTermios = m_oldTermios;
@@ -123,7 +123,7 @@ int Serial::open()
     cfsetispeed(&m_newTermios, B230400);
     cfsetospeed(&m_newTermios, B230400);
     if (tcsetattr(fd, TCSANOW, &m_newTermios) < 0) {
-        printf("tcsetattr failed: %s\n", strerror(errno));
+        printf("Serial: tcsetattr error, %s\n", strerror(errno));
         return -errno;
     }
     m_fd = fd;

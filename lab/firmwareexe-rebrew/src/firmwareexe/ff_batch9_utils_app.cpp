@@ -70,7 +70,7 @@ int QtLog::getFileSize()
         return 0;
     struct stat st;
     if (fstat(m_fd, &st) < 0) {
-        fprintf(stderr, "fstat log failed: %s\n", strerror(errno));
+        fprintf(stderr, "get file size failed: %s\n", strerror(errno));
         return -errno;
     }
     return st.st_size;

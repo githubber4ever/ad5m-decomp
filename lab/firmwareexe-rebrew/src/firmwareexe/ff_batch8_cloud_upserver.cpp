@@ -341,7 +341,7 @@ size_t NetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb,
     FILE *fp = (FILE *)stream;
     size_t written = fwrite(ptr, 1, total, fp);
     if (written < total) {
-        printf("fwrite error: %d\n", ferror(fp));
+        printf("save download file failed: %d\n", ferror(fp));
         return (size_t)-1;
     }
     return total;
@@ -583,7 +583,7 @@ size_t ffupserver::NetworkManager::write_func_download(void *ptr, size_t size, s
     FILE *fp = (FILE *)stream;
     size_t written = fwrite(ptr, 1, total, fp);
     if (written < total) {
-        printf("fwrite error: %d\n", ferror(fp));
+        printf("save download file failed: %d\n", ferror(fp));
         return (size_t)-1;
     }
     return total;
