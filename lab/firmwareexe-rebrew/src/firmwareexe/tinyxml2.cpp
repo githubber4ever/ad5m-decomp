@@ -511,9 +511,9 @@ public:
     // Stock ctor 0x34e688: vptr +0x00, StrPair ctors at +0x04/+0x10,
     // _parseLineNum +0x1c, _next +0x20, _memPool +0x24. Virtual dtor
     // (vtable 0x69c2c8: D1/D0 only) declared in sibling tinyxml2_extra.cpp.
-    // Ctor/dtor bodies stay sourceless LIBRARY: stock is -fPIC (72/64B,
+    // Ctor/dtor bodies stay sourceless library entries: stock is -fPIC (72/64B,
     // vtable via _ZTV+8 add-pc), this TU is non-PIC (80/72B), so a body
-    // here SIZE_MISMATCHes. See lib_batch8_tinyxml2.cpp (-fPIC TU).
+    // here mismatches on size. See lib_batch8_tinyxml2.cpp (-fPIC TU).
     virtual ~XMLAttribute();
     mutable StrPair _name;   // +0x04 (12 bytes; upstream mutable)
     mutable StrPair _value;  // +0x10 (12 bytes; upstream mutable)
