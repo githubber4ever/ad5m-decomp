@@ -88,16 +88,24 @@ public:
 class Home {
 public:
     void updateLedStatus();
+    static Home *instHome;
 };
 
 class Print {
 public:
     void updateLedStatus();
+    static Print *instPrint;
 };
 
 class Filament {
 public:
     void setOperationFilament(bool b);
+    static Filament *instFilament;
+};
+
+class WaitDialog : public QWidget {
+public:
+    void close();
 };
 
 enum MainWidget {
@@ -143,13 +151,12 @@ struct Ui_MainWindow {
 };
 
 class MainWindow;
-extern MainWindow *g_mainWindowPtr;
-extern int *g_waitDlgPtr;
-extern QrencodeApp *g_qrencodeAppPtr;
-extern CloudDownLoadProgress *g_cloudProgressPtr;
-extern Home *g_homePtr;
-extern Print *g_printPtr;
-extern Filament *g_filamentPtr;
+extern MainWindow *g_mainWindow;
+extern WaitDialog *g_waitDialog;
+extern QrencodeApp *g_qrencodeApp;
+extern CloudDownLoadProgress *g_cloudDownloadProgress;
+// Home/Print/Filament singletons are class statics (Home::instHome etc.),
+// cf. ff_batch10_ui_core.cpp / ff_batch11_mainwindow.cpp; no g_*Ptr globals.
 
 class MainWindow {
 public:
@@ -645,17 +652,17 @@ void MainWindow::on_btnPolish_clicked()
 void MainWindow::goHome()
 {
     m_serial->homeManager(true, true, true);
-    if (g_waitDlgPtr) {
-        delete g_waitDlgPtr;
-        g_waitDlgPtr = 0;
+    if (g_waitDialog) {
+        delete g_waitDialog;
+        g_waitDialog = 0;
     }
 }
 
 // ADDRESS: FIRMWAREEXE 0x000451c0
 void MainWindow::slotConnectLost()
 {
-    if (g_qrencodeAppPtr) {
-        g_qrencodeAppPtr->connectLost();
+    if (g_qrencodeApp) {
+        g_qrencodeApp->connectLost();
     }
 }
 
@@ -676,23 +683,23 @@ bool MainWindow::sendRtmpH264Frame(unsigned char *data, int len)
 // ADDRESS: FIRMWAREEXE 0x00045888
 void MainWindow::dialogUpdateProcess(int val)
 {
-    if (g_cloudProgressPtr) {
-        g_cloudProgressPtr->setValue(val);
+    if (g_cloudDownloadProgress) {
+        g_cloudDownloadProgress->setValue(val);
     }
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004589c
 void MainWindow::slot_changePrinterName()
 {
-    g_mainWindowPtr->setPrinterName();
+    g_mainWindow->setPrinterName();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000458ac
 void MainWindow::hideDynamicWaitingDialog()
 {
-    if (g_waitDlgPtr) {
-        delete g_waitDlgPtr;
-        g_waitDlgPtr = 0;
+    if (g_waitDialog) {
+        delete g_waitDialog;
+        g_waitDialog = 0;
     }
 }
 
@@ -708,18 +715,18 @@ bool MainWindow::getHomeCompleted()
 // ADDRESS: FIRMWAREEXE 0x00046168
 void MainWindow::doUpdateLedStatus()
 {
-    if (g_homePtr) {
-        g_homePtr->updateLedStatus();
+    if (Home::instHome) {
+        Home::instHome->updateLedStatus();
     }
-    if (g_printPtr) {
-        g_printPtr->updateLedStatus();
+    if (Print::instPrint) {
+        Print::instPrint->updateLedStatus();
     }
 }
 
 // ADDRESS: FIRMWAREEXE 0x00046580
 void MainWindow::clearNimLog()
 {
-    if (!g_printPtr) {
+    if (!Print::instPrint) {
         system("rm -rf /tmp/nim_log/*");
     }
 }
@@ -728,8 +735,8 @@ void MainWindow::clearNimLog()
 void MainWindow::setOperationFilament(bool b)
 {
     m_opFilament = b;
-    if (g_filamentPtr) {
-        g_filamentPtr->setOperationFilament(b);
+    if (Filament::instFilament) {
+        Filament::instFilament->setOperationFilament(b);
     }
 }
 
