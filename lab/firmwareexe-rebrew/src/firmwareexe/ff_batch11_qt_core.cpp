@@ -42,10 +42,25 @@ public:
 
 class SerialObject {
 public:
-    uint8_t pad0[0xf0];
-    QString m_rightCoolFan;    // +0xf0
-    QString m_chamberFan;      // +0xf4
-    uint8_t pad1[0x174 - 0xf8];
+    // Canonical flat layout per serial_object.cpp (offsets verified by
+    // `rebrew binary asm show` there and in ff_batch11_serial_app.cpp):
+    // QObject base +0x00..0x07, then the typed head below; only the
+    // spans this TU touches are split out, the rest stays pad so
+    // async-adjust codegen (strb.w [r0,#0x174] @0xb6482 etc.) is unchanged.
+    uint8_t pad0[0xd0];
+    // PrintContinueConfig at +0xb4 (ff_batch11_serial_app.cpp
+    // PrintContinueConfig: pad0 0x1c, m_speedPrinting cfg+0x1c,
+    // pad1 to cfg+0x38; SerialObject+0xd0 = cfg+0x1c).
+    int m_speedPrinting;              // +0xd0
+    uint8_t padPower0b[0x18];         // +0xd4..0xeb
+    QString m_powerCfgCoolLeftFan;    // +0xec (m_powerCfg.m_coolLeftFan)
+    QString m_rightCoolFan;           // +0xf0 (m_powerCfg.m_coolRightFan)
+    QString m_chamberFan;             // +0xf4 (m_powerCfg.m_chamberFan)
+    QString m_powerCfgClearFan;       // +0xf8 (m_powerCfg.m_clearFan)
+    QString m_zAdjustPrinting;        // +0xfc
+    uint8_t padPower1[0x1c];          // +0x100..0x11b
+    QString m_powerCfgStr;            // +0x11c (m_powerCfg.m_str)
+    uint8_t pad1[0x174 - 0x120];
     bool m_flagSpeed;          // +0x174
     bool m_flagZ;              // +0x175
     bool m_pad176;             // +0x176 (serial_object.cpp canonical name;
@@ -65,7 +80,9 @@ public:
 // ff_batch7_ui.cpp/settings_ui.cpp); show() slot unchanged via QWidget.
 class WaitMovieDialog : public QDialog {
 public:
-    uint8_t pad_14[0x28 - 0x14];
+    void *ui; // +0x14 (Ui::WaitMovieDialog*; ff_batch7_ui.cpp setLabelText
+              // dereferences ui->label_08 @0xd2128, skeleton type there)
+    uint8_t pad_18[0x28 - 0x18];
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
     void setLabelText(QString text);

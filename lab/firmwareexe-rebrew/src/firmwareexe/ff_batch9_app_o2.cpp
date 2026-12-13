@@ -78,11 +78,17 @@ static __attribute__((used)) void crashHandler(int sig, siginfo_t *info, void *u
 // Canonical owner: PolarClient (polar_flash_client.cpp) m_downloadProgress
 // at +0x28, m_videoMutex at +0x44, m_dlMutex at +0x5c -- downloadProgress()
 // locks m_dlMutex (set/getCurrentDownloadProgress guard +0x28 with it).
+// Full ctor-typed head (polar_flash_client.cpp: field_0x08/0x0c,
+// strings_0x10[3], field_0x20/0x24/0x25, field_0x2c, strings_0x30[3],
+// m_videoMutex +0x44) was tried here and regressed downloadProgress to
+// NEAR_MATCHING (76/78B); the pad form below preserves RELOC and keeps
+// the canonical names in comments. Do not re-type the head without
+// re-verifying 78/78B.
 struct PolarDownloadCtx {
     uint8_t pad0[0x28];
-    int m_progress;         // +0x28 (PolarClient::m_downloadProgress)
-    uint8_t pad2c[0x30];
-    pthread_mutex_t m_dlMutex;    // +0x5c (PolarClient::m_dlMutex)
+    int m_downloadProgress;          // +0x28 (was m_progress)
+    uint8_t pad2c[0x30];             // +0x2c..+0x5b (incl. m_videoMutex +0x44, 0x18B)
+    pthread_mutex_t m_dlMutex;       // +0x5c (PolarClient::m_dlMutex)
 };
 
 // ADDRESS: FIRMWAREEXE 0x0015ee68
@@ -95,7 +101,7 @@ static __attribute__((used)) int downloadProgress(void *ptr, double totalToDownl
     if (totalToDownload >= 1.0) {
         PolarDownloadCtx *ctx = static_cast<PolarDownloadCtx *>(ptr);
         pthread_mutex_lock(&ctx->m_dlMutex);
-        ctx->m_progress = static_cast<int>(static_cast<float>(nowDownloaded / totalToDownload) * 100.0f);
+        ctx->m_downloadProgress = static_cast<int>(static_cast<float>(nowDownloaded / totalToDownload) * 100.0f);
         pthread_mutex_unlock(&ctx->m_dlMutex);
     }
     return 0;
@@ -120,10 +126,19 @@ void *PlayerThreadHandler(void *arg);
 // this TU's start() codegen (offsets +0x10/+0x3c) is unchanged.
 class buzzerPlay {
 public:
-    uint8_t pad0[0x10];
-    bool m_isPlaying;     // +0x10
+    // Canonical layout per ff_batch10_ui_core.cpp (ctor/play/stop):
+    // four std::string (m_str0/m_devPath/m_str2/m_str3) +0x00..0x0f,
+    // m_isPlaying +0x10, pad 0x03, std::queue +0x14 (0x28B) -> thread
+    // +0x3c, mutex +0x40. Spelled with pads here so start()'s codegen
+    // (+0x10/+0x3c) is unchanged (see TU-boundary note above).
+    std::string m_str0;    // +0x00
+    std::string m_devPath; // +0x04
+    std::string m_str2;    // +0x08
+    std::string m_str3;    // +0x0c
+    bool m_isPlaying;      // +0x10
     uint8_t pad11[0x2b];
-    pthread_t m_thread;   // +0x3c
+    pthread_t m_thread;    // +0x3c
+    pthread_mutex_t m_mutex; // +0x40
 
     bool start();
 };
@@ -145,19 +160,23 @@ bool buzzerPlay::start()
 // ============================================================
 
 struct region_domains {
-    std::string api; // +0x00 (ff_batch9_polish.cpp: s0 is api/cloud domain,
-                     // ff_batch10_net_cloud.cpp names it api; s1..s4 unnamed)
-    std::string s1;  // +0x04
-    std::string s2;  // +0x08
-    std::string s3;  // +0x0c
-    std::string s4;  // +0x10
+    // Field JSON keys per Config::setRegionDomains @0xf47e0
+    // (ff_batch10_net_cloud.cpp: appUrl@0x3adde0, sliceWeb@0x3ade04,
+    // web@0x3ade10, version@0x39792c, report@0x3ade14 for +0x00..+0x10).
+    // ff_batch9_polish.cpp's api/s1..s4 view is the same slots; the
+    // setRegionDomains loads are the primary evidence, so use them.
+    std::string appUrl;    // +0x00
+    std::string sliceWeb;  // +0x04
+    std::string web;       // +0x08
+    std::string version;   // +0x0c
+    std::string report;    // +0x10
 };
 
 // ADDRESS: FIRMWAREEXE 0x001de8e8
 // SYMBOL: _ZL12domainsEqualRK14region_domainsS1_
 static __attribute__((used)) bool domainsEqual(const region_domains &a, const region_domains &b)
 {
-    return a.api == b.api && a.s1 == b.s1 && a.s2 == b.s2 && a.s3 == b.s3 && a.s4 == b.s4;
+    return a.appUrl == b.appUrl && a.sliceWeb == b.sliceWeb && a.web == b.web && a.version == b.version && a.report == b.report;
 }
 
 // ============================================================

@@ -17,6 +17,9 @@
 // 28 slots incl. confirmLanguage signal). Renamed from ff_batch9_moc26.cpp;
 // code unchanged. Original .symtab: .part.0 @0x26b5d4 (236B, LOCAL) +
 // HIDDEN wrapper @0x26b6c0 (16B).
+// Canonical Language_Type per language_filament_ui.cpp / main_window.cpp
+// (identical enumerators; LANG_* = 7 is skipped in all three TUs --
+// no enumerator evidenced for 7, do not invent one).
 enum Language_Type {
     LANG_ENGLISH = 0,
     LANG_CHINESE = 1,

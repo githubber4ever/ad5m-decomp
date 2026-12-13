@@ -223,8 +223,31 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0034e15c
 AlibabaCloud::OSS::tinyxml2::XMLVisitor::~XMLVisitor() {}
 
+enum Whitespace {
+    PRESERVE_WHITESPACE,
+    COLLAPSE_WHITESPACE
+};
+
 class XMLNode {
 public:
+    // Canonical tinyxml2 layout (tinyxml2_extra.cpp / lib_batch9_oss_tinyxml2.cpp
+    // XMLNode; offsets proven by _firstChild/_lastChild/_prev/_next walks
+    // there): vptr +0x00, then _document +0x04, _parent +0x08,
+    // _value(StrPair) +0x0c, _parseLineNum +0x18, _firstChild +0x1c,
+    // _lastChild +0x20, _prev +0x24, _next +0x28, _userData +0x2c,
+    // _memPool +0x30 (sizeof 0x34). Spelled here so XMLDocument tail
+    // offsets (+0x34...) are typed, not pad; NextSiblingElement bodies
+    // forward to the const overload exactly as before.
+    XMLDocument *_document;  // +0x04
+    XMLNode *_parent;        // +0x08
+    StrPair _value;          // +0x0c (12B -> 0x18)
+    int _parseLineNum;       // +0x18
+    XMLNode *_firstChild;    // +0x1c
+    XMLNode *_lastChild;     // +0x20
+    XMLNode *_prev;          // +0x24
+    XMLNode *_next;          // +0x28
+    void *_userData;         // +0x2c
+    MemPool *_memPool;       // +0x30 (sizeof == 0x34)
     // Stock _ZTVN...XMLNodeE @0x69e040 (80B): slots 0-11 To* (non-const
     // then const), 12-14 pure ShallowClone/ShallowEqual/Accept,
     // 15-16 D1/D0, 17 ParseDeep. Destructor declared after Accept.
@@ -327,15 +350,15 @@ public:
     void PopDepth();
 
 private:
-    // XMLNode base (upstream tinyxml2.h, 0x34B: vptr + _document/
-    // _parent/_value(StrPair)/_parseLineNum/_firstChild/_lastChild/
-    // _prev/_next/_userData/_memPool) occupies the head.
-    uint8_t pad0_[0x30];
-    bool _writeBOM;        // +0x34 (upstream; stub base is vptr-only)
-    bool _processEntities; // +0x35 (upstream)
-    uint8_t pad36_[2];
+    // XMLNode base (0x34B, typed above) occupies the head; tail per
+    // tinyxml2_extra.cpp XMLDocument ctor @0x34cb2c (strb +0x34/+0x35,
+    // str +0x38/+0x3c, StrPair at +0x40, str +0x4c/+0x50/+0x54/+0x58):
+    // +0x36..0x37 is the alignment hole before _errorID, reproduced by
+    // natural enum alignment (no explicit pad needed).
+    bool _writeBOM;        // +0x34 (ctor 0x34cb2c strb [r3,#0x34])
+    bool _processEntities; // +0x35 (ctor strb [r3,#0x35])
     XMLError _errorID; // +0x38 (Error() ldr [r3,#0x38])
-    int _whitespaceMode;   // +0x3c (upstream Whitespace enum)
+    Whitespace _whitespaceMode;   // +0x3c (ctor str [r3,#0x3c])
     StrPair _errorStr;     // +0x40 (12B upstream mutable StrPair)
     int _errorLineNum;     // +0x4c (upstream)
     char *_charBuffer;     // +0x50 (upstream)
@@ -426,9 +449,14 @@ public:
 
 private:
     // Upstream XMLPrinter head: XMLVisitor vptr + _elementJustOpened
-    // + _stack DynArray<const char*,10> + _firstElement/_fp/_depth/
-    // _textDepth/_processEntities = 0x4d; only _compactMode is
-    // touched by recovered bodies (CompactMode ldrb [r3,#0x4d]).
+    // +0x04 (lib_batch8_tinyxml2.cpp SealElementIfJustOpened @0x34db2c
+    // ldrb/strb [r3,#4]) + _stack DynArray<const char*,10> +
+    // _firstElement/_fp/_depth/_textDepth/_processEntities = 0x4d;
+    // only _compactMode is touched by recovered bodies here
+    // (CompactMode ldrb [r3,#0x4d] @0x34ea9c). _elementJustOpened was
+    // tried as a typed head member and regressed CompactMode to
+    // NEAR_MATCHING (25/26B); keep the 0x49 pad (lib_batch9_oss_tinyxml2.cpp
+    // precedent) and the canonical name in this comment only.
     uint8_t pad0_[0x49];
     bool _compactMode; // +0x4d
 };
