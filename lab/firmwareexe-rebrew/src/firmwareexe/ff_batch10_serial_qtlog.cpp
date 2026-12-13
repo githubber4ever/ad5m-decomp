@@ -114,6 +114,8 @@ public:
 
     QtLog(const char *dir, const char *name, int maxSize, int maxFiles);
     int shiftFiles();
+    int openLog();
+    int getFileSize();
 };
 
 // ADDRESS: FIRMWAREEXE 0x000cc98c
@@ -132,18 +134,18 @@ int QtLog::shiftFiles()
     char newName[256];
     for (int i = m_maxFiles; i > 0; --i) {
         snprintf(oldName, 256, "%s.%d", m_path.c_str(), i);
-        if (access(oldName, F_OK) == 0) {
-            if (i == m_maxFiles) {
-                if (remove(oldName) < 0) {
-                    fprintf(stderr, "remove failed: %s\n", strerror(errno));
-                    return -errno;
-                }
-            } else {
-                snprintf(newName, 256, "%s.%d", m_path.c_str(), i + 1);
-                if (rename(oldName, newName) < 0) {
-                    fprintf(stderr, "rename %s failed: %s\n", m_path.c_str(), strerror(errno));
-                    return -errno;
-                }
+        if (access(oldName, F_OK) != 0)
+            continue;
+        if (i == m_maxFiles) {
+            if (unlink(oldName) < 0) {
+                fprintf(stderr, "unlink file failed: %s\n", strerror(errno));
+                return -errno;
+            }
+        } else {
+            snprintf(newName, 256, "%s.%d", m_path.c_str(), i + 1);
+            if (rename(oldName, newName) < 0) {
+                fprintf(stderr, "rename file %s failed: %s\n", m_path.c_str(), strerror(errno));
+                return -errno;
             }
         }
     }
@@ -152,9 +154,9 @@ int QtLog::shiftFiles()
         m_fd = -1;
     }
     snprintf(newName, 256, "%s.1", m_path.c_str());
-    if (rename(m_path.c_str(), newName) < 0) {
-        fprintf(stderr, "rename %s failed: %s\n", m_path.c_str(), strerror(errno));
-        return -errno;
-    }
-    return 0;
+    if (rename(m_path.c_str(), newName) >= 0)
+        return 0;
+    fprintf(stderr, "rename file %s failed: %s\n", m_path.c_str(), strerror(errno));
+    return -errno;
 }
+
