@@ -121,6 +121,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001e8204
+// SYMBOL: _ZN10OrcaServer8doReNameESs
 void OrcaServer::doReName(std::string name)
 {
     getConfigFile()->configFile()->setPrinterName(name);
@@ -128,6 +129,7 @@ void OrcaServer::doReName(std::string name)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001e8228
+// SYMBOL: _ZN10OrcaServer17setUploadProgressEii
 void OrcaServer::setUploadProgress(int cur, int total)
 {
     m_progressMutex.lock();
@@ -136,6 +138,7 @@ void OrcaServer::setUploadProgress(int cur, int total)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001e8298
+// SYMBOL: _ZN10OrcaServer26setCurrentDownloadProgressEi
 void OrcaServer::setCurrentDownloadProgress(int val)
 {
     m_progressMutex.lock();
@@ -144,6 +147,7 @@ void OrcaServer::setCurrentDownloadProgress(int val)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001e82b8
+// SYMBOL: _ZN10OrcaServer26getCurrentDownloadProgressERi
 void OrcaServer::getCurrentDownloadProgress(int &val)
 {
     m_progressMutex.lock();
@@ -152,12 +156,14 @@ void OrcaServer::getCurrentDownloadProgress(int &val)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00270378
+// SYMBOL: _ZNK10OrcaServer10metaObjectEv
 const QMetaObject *OrcaServer::metaObject() const
 {
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002703d4
+// SYMBOL: _ZN10OrcaServer19sig_printStateClearESs
 void OrcaServer::sig_printStateClear(std::string _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -165,6 +171,7 @@ void OrcaServer::sig_printStateClear(std::string _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002703f4
+// SYMBOL: _ZN10OrcaServer15sig_printActionESs
 void OrcaServer::sig_printAction(std::string _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -172,12 +179,14 @@ void OrcaServer::sig_printAction(std::string _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00270414
+// SYMBOL: _ZN10OrcaServer14sig_regSuccessEv
 void OrcaServer::sig_regSuccess()
 {
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00270424
+// SYMBOL: _ZN10OrcaServer16emitStateControlESs
 void OrcaServer::emitStateControl(std::string _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -185,6 +194,7 @@ void OrcaServer::emitStateControl(std::string _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00270444
+// SYMBOL: _ZN10OrcaServer18emitChangeUserInfoESsSs
 void OrcaServer::emitChangeUserInfo(std::string _t1, std::string _t2)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
@@ -192,6 +202,7 @@ void OrcaServer::emitChangeUserInfo(std::string _t1, std::string _t2)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00270464
+// SYMBOL: _ZN10OrcaServer17emitCameraControlESs
 void OrcaServer::emitCameraControl(std::string _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -199,6 +210,7 @@ void OrcaServer::emitCameraControl(std::string _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00270484
+// SYMBOL: _ZN10OrcaServer16emitLightControlESs
 void OrcaServer::emitLightControl(std::string _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -206,6 +218,7 @@ void OrcaServer::emitLightControl(std::string _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002704a4
+// SYMBOL: _ZN10OrcaServer10emitReNameESs
 void OrcaServer::emitReName(std::string _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -213,6 +226,7 @@ void OrcaServer::emitReName(std::string _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002704c4
+// SYMBOL: _ZN10OrcaServer15emitCalibrationESsSs
 void OrcaServer::emitCalibration(std::string _t1, std::string _t2)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
@@ -220,6 +234,7 @@ void OrcaServer::emitCalibration(std::string _t1, std::string _t2)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002704e4
+// SYMBOL: _ZN10OrcaServer12emitPowerOffESsi
 void OrcaServer::emitPowerOff(std::string _t1, int _t2)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
@@ -227,6 +242,7 @@ void OrcaServer::emitPowerOff(std::string _t1, int _t2)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00270508
+// SYMBOL: _ZN10OrcaServer20emitCircleFanControlESsSs
 void OrcaServer::emitCircleFanControl(std::string _t1, std::string _t2)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
@@ -234,6 +250,7 @@ void OrcaServer::emitCircleFanControl(std::string _t1, std::string _t2)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00270528
+// SYMBOL: _ZN10OrcaServer22emitTemperatureControlEiiii
 void OrcaServer::emitTemperatureControl(int _t1, int _t2, int _t3, int _t4)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
@@ -241,6 +258,7 @@ void OrcaServer::emitTemperatureControl(int _t1, int _t2, int _t3, int _t4)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00270560
+// SYMBOL: _ZN10OrcaServer15emitPrintActionESsSs
 void OrcaServer::emitPrintAction(std::string _t1, std::string _t2)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
@@ -248,6 +266,7 @@ void OrcaServer::emitPrintAction(std::string _t1, std::string _t2)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00270580
+// SYMBOL: _ZN10OrcaServer19emitPrintSetControlEfiii
 void OrcaServer::emitPrintSetControl(float _t1, int _t2, int _t3, int _t4)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
@@ -255,18 +274,21 @@ void OrcaServer::emitPrintSetControl(float _t1, int _t2, int _t3, int _t4)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002705b8
+// SYMBOL: _ZN10OrcaServer17sig_notifyWanBindEv
 void OrcaServer::sig_notifyWanBind()
 {
     QMetaObject::activate(this, &staticMetaObject, 14, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002705c8
+// SYMBOL: _ZN10OrcaServer30sig_cloudDownloadProgressCloseEv
 void OrcaServer::sig_cloudDownloadProgressClose()
 {
     QMetaObject::activate(this, &staticMetaObject, 15, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002705d8
+// SYMBOL: _ZN10OrcaServer29sig_cloudDownloadProgressShowE7QStringS0_b
 void OrcaServer::sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
@@ -274,6 +296,7 @@ void OrcaServer::sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t
 }
 
 // ADDRESS: FIRMWAREEXE 0x00270604
+// SYMBOL: _ZN10OrcaServer32sig_cloudDownloadErrorDialogShowE9Icon_Type7QString
 void OrcaServer::sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
@@ -281,6 +304,7 @@ void OrcaServer::sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00270628
+// SYMBOL: _ZN10OrcaServer19sig_cloudstartprintE7QStringbbb
 void OrcaServer::sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
@@ -288,6 +312,7 @@ void OrcaServer::sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002714ac
+// SYMBOL: _ZN10OrcaServer11qt_metacastEPKc
 void *OrcaServer::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -297,6 +322,7 @@ void *OrcaServer::qt_metacast(const char *_clname)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002714d8
+// SYMBOL: _ZN10OrcaServer11qt_metacallEN11QMetaObject4CallEiPPv
 int OrcaServer::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
