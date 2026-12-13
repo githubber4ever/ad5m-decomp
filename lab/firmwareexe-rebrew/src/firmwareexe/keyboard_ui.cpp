@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stddef.h>
 #include <string.h>
 
 // TU layout: first-party FlashForge Keyboard UI (Qt 4.8.6
@@ -95,12 +96,20 @@ enum Table_Diaplay_Mode {
     MODE_SIGN = 3
 };
 
+class QLineEdit;
+
 namespace Ui {
+// Canonical Ui::Keyboard offsets (ff_batch11_kb_temp.cpp / Enter asm):
+// specialUp +0xfc (ldr [ui,#0xfc] on_specialUp/Down), specialDown
+// +0x100, lineEdit +0x118 (ldr.w [ui,#0x118] @0xe5af8 in Enter,
+// QLineEdit* there). Tail [0x104,0x118) unnamed widgets: pad only.
 class Keyboard {
 public:
     uint8_t pad0[0xfc];
     QPushButton *specialUp;   // +0xfc
     QPushButton *specialDown; // +0x100
+    uint8_t pad_104[0x118 - 0x104]; // +0x104
+    QLineEdit *lineEdit;            // +0x118
 };
 }
 
@@ -143,7 +152,7 @@ class QToolButton : public QAbstractButton {
 //   keeps sizeof/offsets canonical without touching codegen.
 class Keyboard : public QDialog {
 public:
-    uint8_t pad0[0xc];
+    uint8_t pad_08[0xc]; // +0x08..0x13: real-Qt QDialog tail (stub base is 8B)
     Ui::Keyboard *ui;           // +0x14
     Table_Diaplay_Mode m_displayMode;  // +0x18 (canonical: ff_batch11_kb_temp.cpp)
     int m_specialPage;          // +0x1c
@@ -164,7 +173,7 @@ public:
     bool m_hidePasswdVisible;   // +0xba (ff_batch11_kb_temp.cpp canonical)
     bool m_notEmpty;            // +0xbb (ctor bool: reject-empty gate)
     bool m_checkLength;         // +0xbc (ctor bool: range-check gate)
-    uint8_t pad_bd[3];          // +0xbd
+    uint8_t pad_0xbd[3];        // +0xbd..0xbf: alignment to m_minLength
     int m_minLength;            // +0xc0 (ctor int: range lower bound)
     int m_maxLength;            // +0xc4 (ctor int: range upper bound)
 
@@ -211,6 +220,30 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
+
+// Offset-verified layout pins (ARM32, stub-Qt base as above): fail
+// compile if any evidenced offset drifts. Evidence: ctor stores
+// @0xe6e04..0xe6e30, Enter reads @0xe5c64..0xe60b0, Ui loads
+// [ui,#0xfc/#0x100/#0x118]. C-array typedef (pre-C++11 TU default).
+typedef char kb_assert_specialUp[(offsetof(Ui::Keyboard, specialUp) == 0xfc) ? 1 : -1];
+typedef char kb_assert_specialDown[(offsetof(Ui::Keyboard, specialDown) == 0x100) ? 1 : -1];
+typedef char kb_assert_lineEdit[(offsetof(Ui::Keyboard, lineEdit) == 0x118) ? 1 : -1];
+typedef char kb_assert_ui[(offsetof(Keyboard, ui) == 0x14) ? 1 : -1];
+typedef char kb_assert_displayMode[(offsetof(Keyboard, m_displayMode) == 0x18) ? 1 : -1];
+typedef char kb_assert_specialPage[(offsetof(Keyboard, m_specialPage) == 0x1c) ? 1 : -1];
+typedef char kb_assert_letterBtns[(offsetof(Keyboard, m_letterBtns) == 0x20) ? 1 : -1];
+typedef char kb_assert_specialBtns[(offsetof(Keyboard, m_specialBtns) == 0x88) ? 1 : -1];
+typedef char kb_assert_text[(offsetof(Keyboard, m_text) == 0xac) ? 1 : -1];
+typedef char kb_assert_unkB0[(offsetof(Keyboard, m_unkB0) == 0xb0) ? 1 : -1];
+typedef char kb_assert_unkB4[(offsetof(Keyboard, m_unkB4) == 0xb4) ? 1 : -1];
+typedef char kb_assert_unkB8[(offsetof(Keyboard, m_unkB8) == 0xb8) ? 1 : -1];
+typedef char kb_assert_hidePasswd[(offsetof(Keyboard, m_hidePasswd) == 0xb9) ? 1 : -1];
+typedef char kb_assert_hidePasswdVisible[(offsetof(Keyboard, m_hidePasswdVisible) == 0xba) ? 1 : -1];
+typedef char kb_assert_notEmpty[(offsetof(Keyboard, m_notEmpty) == 0xbb) ? 1 : -1];
+typedef char kb_assert_checkLength[(offsetof(Keyboard, m_checkLength) == 0xbc) ? 1 : -1];
+typedef char kb_assert_minLength[(offsetof(Keyboard, m_minLength) == 0xc0) ? 1 : -1];
+typedef char kb_assert_maxLength[(offsetof(Keyboard, m_maxLength) == 0xc4) ? 1 : -1];
+typedef char kb_assert_size[(sizeof(Keyboard) == 0xc8) ? 1 : -1];
 
 // Stock: _ZN8Keyboard11SpecialCodeE @0x6a1f08, 108B OBJECT GLOBAL
 // sec26 (.bss) = 27 x 4B QString, matches [3][9] (27) here and in

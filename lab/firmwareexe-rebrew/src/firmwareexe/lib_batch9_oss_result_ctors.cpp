@@ -57,7 +57,7 @@ public:
 
 private:
     bool m_parseDone;          // +0x04
-    uint8_t pad0_[3];          // +0x05
+    uint8_t pad_0x05[3];       // +0x05..0x07: alignment to m_requestId
     std::string m_requestId;   // +0x08
 };
 class OssObjectResult : public OssResult {
@@ -386,6 +386,15 @@ public:
     GetVodPlaylistResult(const std::shared_ptr<std::iostream> &data);
     GetVodPlaylistResult &operator=(const std::string &data);
 };
+
+// Offset-verified sizeof pins (ARM32): OssResult 0x0c
+// (m_parseDone+0x04 ldrb @0x315e3a, m_requestId+0x08 adds @0x325416);
+// OssObjectResult 0x10 (m_versionId+0x0c adds @0x32542e).
+// Member offsets (+0x04/+0x08/+0x0c) pinned by asm cited in header;
+// private-member offsetof is ill-formed here, so sizeof pins only.
+// C-array typedef; no code emitted.
+typedef char oss_assert_ossresult_size[(sizeof(OssResult) == 0x0c) ? 1 : -1];
+typedef char oss_assert_ossobjectresult_size[(sizeof(OssObjectResult) == 0x10) ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x00356828
 // SYMBOL: _ZN12AlibabaCloud3OSS17ListBucketsResultC1ERKSs

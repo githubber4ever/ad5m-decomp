@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stddef.h>
 
 // TU layout: WIFINAMESPACE::WifiInfo setters (0x000dc4a8..) then
 // getters, contiguous VAs; single original class TU, keep together.
@@ -104,6 +105,21 @@ public:
 };
 
 } // namespace WIFINAMESPACE
+
+// Offset-verified layout pins (ARM32, sizeof 0x24): evidenced by
+// setter/getter asm @0xdc4a8..0xdc4e8 (adds/str/ldr offsets in TU
+// header) and ctor zero stores @0xdc288..0xdc30e. C-array typedef
+// (TU has no -std flag; pre-C++11 default). No code emitted.
+typedef char wifi_assert_ssid[(offsetof(WIFINAMESPACE::WifiInfo, m_ssid) == 0x00) ? 1 : -1];
+typedef char wifi_assert_password[(offsetof(WIFINAMESPACE::WifiInfo, m_password) == 0x04) ? 1 : -1];
+typedef char wifi_assert_identity[(offsetof(WIFINAMESPACE::WifiInfo, m_identity) == 0x08) ? 1 : -1];
+typedef char wifi_assert_eapMethod[(offsetof(WIFINAMESPACE::WifiInfo, m_eapMethod) == 0x0c) ? 1 : -1];
+typedef char wifi_assert_eapPhase2[(offsetof(WIFINAMESPACE::WifiInfo, m_eapPhase2) == 0x10) ? 1 : -1];
+typedef char wifi_assert_locked[(offsetof(WIFINAMESPACE::WifiInfo, m_locked) == 0x14) ? 1 : -1];
+typedef char wifi_assert_signalLevel[(offsetof(WIFINAMESPACE::WifiInfo, m_signalLevel) == 0x18) ? 1 : -1];
+typedef char wifi_assert_wifiMgmt[(offsetof(WIFINAMESPACE::WifiInfo, m_wifiMgmt) == 0x1c) ? 1 : -1];
+typedef char wifi_assert_connect[(offsetof(WIFINAMESPACE::WifiInfo, m_connect) == 0x20) ? 1 : -1];
+typedef char wifi_assert_size[(sizeof(WIFINAMESPACE::WifiInfo) == 0x24) ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x000dc4a8
 // SYMBOL: _ZN13WIFINAMESPACE8WifiInfo14setSignalLevelENS_15WifiSignalLevelE
