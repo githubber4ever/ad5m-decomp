@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -119,6 +120,11 @@ def _sparse_files_identical(path_a: Path, path_b: Path) -> bool:
                     if not part:
                         break
                     chunk_b += part
+                # A short chunk means EOF raced the stat/extent scan;
+                # equal short chunks do not prove the remaining bytes
+                # of this chunk identical, so fail rather than skip.
+                if len(chunk_a) != n or len(chunk_b) != n:
+                    return False
                 if chunk_a != chunk_b:
                     return False
                 cur += n
@@ -242,6 +248,29 @@ class StockExt4PartsTest(unittest.TestCase):
             self.assertEqual(info_u1["e2fsck_rc"], 0)
             self.assertEqual(info_u2["e2fsck_rc"], 0)
             self.assertTrue(_sparse_files_identical(u1, u2), "Full udisk.ext4 dual-run differed")
+
+
+class SparseFilesIdenticalTest(unittest.TestCase):
+    def test_short_pread_chunk_is_not_identical(self):
+        # EOF racing the extent scan yields a short chunk; equal short
+        # chunks must not be treated as proven-identical (bytes skipped).
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            a = td_path / "a.bin"
+            b = td_path / "b.bin"
+            data = b"A" * 4096
+            a.write_bytes(data)
+            b.write_bytes(data)
+            self.assertTrue(_sparse_files_identical(a, b))
+            real_pread = os.pread
+
+            def short_pread(fd, count, offset):
+                if offset == 0:
+                    return real_pread(fd, 1, offset)
+                return b""
+
+            with mock.patch.object(os, "pread", short_pread):
+                self.assertFalse(_sparse_files_identical(a, b))
 
 
 class StockWholeDiskAssemblyTest(unittest.TestCase):
