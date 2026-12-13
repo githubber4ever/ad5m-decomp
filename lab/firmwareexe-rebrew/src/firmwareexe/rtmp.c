@@ -5,6 +5,15 @@
 #include <assert.h>
 extern void __assert_fail(const char *, const char *, unsigned int, const char *);
 
+// TU layout: librtmp rtmp.c subset -O2 (handshake.h helpers
+// GetDigestOffset/GetDHOffset* + RTMP_* accessors). ADDRESS order is
+// deliberately non-monotonic: GetDigestOffset2 0x24b134 leads, the
+// RTMPPacket/RTMP accessors follow 0x24bab0.., then the __assert_fail
+// anchor prime recreates stock .rodata pooling for the handshake
+// helpers at 0x24b588..0x24b63c, with RTMP_Init 0x24bbc0 last.
+// Do not VA-sort across the anchor prime -- the __func__ pool order
+// (and thus EXACT/RELOC) regresses.
+
 // RTMPPacket layout is byte-identical in lib_batch7_rtmp.c (the other TU
 // defining this type); both use the same field order. 32-bit offsets:
 //   +0x00 m_headerType       +0x08 m_nTimeStamp

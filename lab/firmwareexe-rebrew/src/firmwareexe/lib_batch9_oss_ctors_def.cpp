@@ -1,3 +1,11 @@
+// TU layout: AlibabaCloud::OSS default-ctor cluster -O0
+// -std=gnu++11 -fno-exceptions (per-function flags in
+// rebrew-functions.toml verification rows); bodies in firmwareExe
+// .symtab VA order 0x2d7dac..0x37100c. Distinct OSS model classes
+// (ObjectMetaData..LiveRecord) sharing only the _M/_S member stubs
+// below; sibling OSS ctor/result/method TUs (lib_batch9_oss_ctors_cm*,
+// lib_batch9_oss_result_ctors, lib_batch9_oss_methods) stay separate
+// -- do not merge with -O2 Qt TUs.
 #include <stdint.h>
 #include <stddef.h>
 

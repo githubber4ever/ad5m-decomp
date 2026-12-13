@@ -1,3 +1,11 @@
+// TU layout: residual -O2 first-party UI fragments in firmwareExe
+// .symtab VA order; each class block below owns only the VAs cited
+// (bodies/canon layouts live in sibling batch TUs named in situ).
+// Keyboard::on_hidePasswd_{pressed,released} 0xe56b8/0xe56bc are
+// VA-interior to the Keyboard block in ff_batch11_kb_temp.cpp
+// (0xe53c0-0xe6d58, same -O2 flags); kept here only because their
+// toml binding is owned outside this lane (see ff_batch11_kb_temp.cpp
+// consolidation audit).
 #include <stdint.h>
 #include <stddef.h>
 #include <string>

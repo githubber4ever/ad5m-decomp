@@ -15,6 +15,16 @@
 // 0x11662c-0x117670, CustomTemp 0x17d094-0x17d8a0, ExtruderTypeInfo
 // 0x1e53e4-0x1e5850). All blocks share the per-function -O2 Qt flags
 // recorded in rebrew-functions.toml; moc_* units stay separate.
+// Consolidation audit (2026-12-13): Settings::showStepDetail
+// 0x79b20 (ff_batch8_final_o2.cpp, VA-interior to Settings block
+// above, same -O2 flags) and Keyboard::on_hidePasswd_{pressed,
+// released} 0xe56b8/0xe56bc (flashforge_ui.cpp, VA-interior to
+// Keyboard block) belong to these class TUs by VA contiguity, but
+// their rebrew-functions.toml file bindings are owned outside this
+// lane and rebrew rehome discovery does not resolve C++ qualified
+// definitions there, so the bodies stay in their current TUs until
+// a binding-owned lane rehomes them; do not hand-edit toml or
+// duplicate the ADDRESS anchors here.
 #include <stdint.h>
 
 // Stock TUs each own a file-local ICON_PATH (_ZL9ICON_PATH, 4B in

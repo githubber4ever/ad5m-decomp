@@ -4,6 +4,15 @@
 // are bound here (ADDRESS annotations below); WeightAdjust bodies live
 // in ff_batch7_ui.cpp (on_close_clicked) / ff_batch9_qwidget_thunks.cpp
 // (dtor thunks), metaObject in moc_meta_object.cpp -- do not fold them in.
+// Full moc_WeightAdjust VA cluster (firmwareExe .symtab, contiguous):
+//   0x26d278 metaObject      -> moc_meta_object.cpp
+//   0x26d28c qt_static_metacall.part.0 -> THIS TU (RELOC)
+//   0x26d2c4 qt_static_metacall        -> THIS TU (EXACT)
+//   0x26d2cc qt_metacast     -> moc_metacast.cpp
+//   0x26d2f8 qt_metacall     -> moc_metacall.cpp
+// moc_* units stay separated by moc method (qt_metacall/qt_metacast/
+// metaObject/qt_static_metacall), matching stock moc output; do not
+// merge this TU with the WeightAdjust body TUs above.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };

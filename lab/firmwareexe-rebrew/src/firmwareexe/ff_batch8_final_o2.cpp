@@ -13,6 +13,12 @@
 // WIFINAMESPACE 0xd3790, DownLoadFile 0x16be24, OrcaMulticast
 // 0x20ff48, CameraFacade 0x23153c, GuiderWifi 0x23c80c). Shared
 // stub prelude above; no class body here owns sibling batch TUs.
+// Settings::showStepDetail 0x79b20 is VA-interior to the Settings
+// block in ff_batch11_kb_temp.cpp (0x75674-0x7bcb4, same -O2 flags);
+// kept here only because its toml binding is owned outside this
+// lane (see ff_batch11_kb_temp.cpp consolidation audit) -- the
+// non-derived Settings stub below is load-bearing for the match
+// (deriving from QDialog regresses NEAR_MATCHING).
 class QObject {
 public:
     virtual ~QObject();
