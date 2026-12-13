@@ -10,7 +10,7 @@
 
 // TU layout (plain -O2 utils/app cluster, 10 anchored rows):
 // QtLog openLog/closeLog/getFileSize @0x000ccc10..0x000ccc80,
-// PRINTFLOG @0x00251dec (EXACT, 2B) + setCrashLogPath @0x000cd3b4,
+// setCrashLogPath @0x000cd3b4 + PRINTFLOG @0x00251dec (EXACT, 2B),
 // QrencodeApp::changePrinterName @0x001af01c, PrintList::PrintList
 // @0x000aa764, resource init/cleanup @0x002722fc..0x0027233c.
 // QtLog ctor/shiftFiles @0x000cc98c/@0x000cccd0 live in
@@ -82,11 +82,6 @@ int QtLog::getFileSize()
 
 extern "C" {
 
-// ADDRESS: FIRMWAREEXE 0x00251dec
-void PRINTFLOG()
-{
-}
-
 // _ZL9s_logPath @0x6a1bbc, size 512, .bss LOCAL (setCrashLogPath literal pool 0x6a1bbb+1, bound 511).
 static char s_logPath[512];
 
@@ -103,6 +98,11 @@ void setCrashLogPath(const char *path)
             break;
     }
     s_logPath[i] = '\0';
+}
+
+// ADDRESS: FIRMWAREEXE 0x00251dec
+void PRINTFLOG()
+{
 }
 
 } // extern "C"

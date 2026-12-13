@@ -5,6 +5,8 @@
 //                                     0x002cb930-0x002d26e4
 // All 34 rows -O0 -std=gnu++11 (verified in rebrew-functions.toml); no -O2 mixing.
 // ::NetworkManager and ffupserver::NetworkManager are distinct classes.
+// ffupserver layouts (UpdateServerImpl/RequestParam/ResponseResult/
+// NetworkManager) declared in one block below; definitions VA-ordered.
 // Cross-TU layouts: ff_batch8_structs.cpp (PrinterInfo/StatusDetail/PrinterStatus),
 // ffupserver.cpp (CloudClient::doNotify/doConnectionStatusNotify), update_server.cpp.
 #include <stdint.h>
@@ -458,6 +460,35 @@ int controlDownloadCB(void *ctx, double dlTotal, double dlNow);
 int libraryDownloadCB(void *ctx, double dlTotal, double dlNow);
 int softwareDownloadCB(void *ctx, double dlTotal, double dlNow);
 
+// Canonical layout per ff_batch8_structs.cpp (ffupserver::RequestParam ctor
+// 0x002cefa8: timeout 0, isPut false, cookie empty, retry 1, cb/data 0).
+// Was pad[8]+url+headers, which hid timeout/isPut and misnamed cookie as
+// url; headers offset (+0x0c) and function symbols unchanged.
+struct RequestParam {
+    int timeout;                               // +0x00
+    bool isPut;                                // +0x04
+    std::string cookie;                        // +0x08 (was: url)
+    std::vector<std::string> headers;          // +0x0c
+    int retry;                                 // +0x18
+    int (*progressCb)(void *, double, double); // +0x1c
+    void *progressData;                        // +0x20
+
+    ~RequestParam();
+};
+
+struct ResponseResult {
+    int code;
+    std::string body;
+
+    ResponseResult();
+    ~ResponseResult();
+};
+
+class NetworkManager {
+public:
+    static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *stream);
+};
+
 // ADDRESS: FIRMWAREEXE 0x002cb930
 void ffupserver::UpdateServerImpl::setErrorCB(const std::function<void(int, const std::string &)> &cb)
 {
@@ -536,43 +567,14 @@ int ffupserver::UpdateServerImpl::downloadProgressCB(PackageType type, double dl
     return 0;
 }
 
-// Canonical layout per ff_batch8_structs.cpp (ffupserver::RequestParam ctor
-// 0x002cefa8: timeout 0, isPut false, cookie empty, retry 1, cb/data 0).
-// Was pad[8]+url+headers, which hid timeout/isPut and misnamed cookie as
-// url; headers offset (+0x0c) and function symbols unchanged.
-struct RequestParam {
-    int timeout;                               // +0x00
-    bool isPut;                                // +0x04
-    std::string cookie;                        // +0x08 (was: url)
-    std::vector<std::string> headers;          // +0x0c
-    int retry;                                 // +0x18
-    int (*progressCb)(void *, double, double); // +0x1c
-    void *progressData;                        // +0x20
-
-    ~RequestParam();
-};
-
 // ADDRESS: FIRMWAREEXE 0x002cf1a4
 ffupserver::RequestParam::~RequestParam() {}
-
-struct ResponseResult {
-    int code;
-    std::string body;
-
-    ResponseResult();
-    ~ResponseResult();
-};
 
 // ADDRESS: FIRMWAREEXE 0x002cf1cc
 ffupserver::ResponseResult::ResponseResult() {}
 
 // ADDRESS: FIRMWAREEXE 0x002cf1e8
 ffupserver::ResponseResult::~ResponseResult() {}
-
-class NetworkManager {
-public:
-    static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *stream);
-};
 
 // ADDRESS: FIRMWAREEXE 0x002d26e4
 size_t ffupserver::NetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *stream)

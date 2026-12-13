@@ -11,7 +11,9 @@
 // (42 rows in rebrew-functions.toml, LIBRARY kind - 38 RELOC + 4 EXACT,
 // incl. 5 implicit std::* instantiations from <map>/<utility> --
 // _Rb_tree_iterator eq, move/swap -- with no explicit anchor below).
-// Anchored definitions VA-ordered; distinct from
+// Anchored definitions VA-ordered under one hoisted layout
+// block (all Json classes declared above, no interleaved decls);
+// distinct from
 // AlibabaCloud::OSS::Json in lib_batch9_oss_jsoncpp.cpp /
 // jsoncpp_extra.cpp -- do not merge across namespaces.
 
@@ -142,6 +144,67 @@ public:
 protected:
     ObjectIterator current_;
     bool isNull_;
+};
+
+
+// ============================================================
+// Remaining Json class layouts (PathArgument / CharReader /
+// Writer / StreamWriter families): declarations hoisted here so
+// this TU has one layout block; definitions below stay VA-ordered.
+// ============================================================
+
+class PathArgument {
+public:
+    PathArgument(const PathArgument &other);
+    PathArgument(PathArgument &&other);
+private:
+    std::string key_;
+    ArrayIndex index_;
+    int kind_;
+};
+
+class CharReader {
+public:
+    class Factory {
+    public:
+        Factory();
+        virtual ~Factory();
+        virtual CharReader *newCharReader() const = 0;
+    };
+    CharReader();
+    virtual ~CharReader();
+};
+
+class CharReaderBuilder : public CharReader::Factory {
+public:
+    Value &operator[](const std::string &key);
+    CharReader *newCharReader() const;
+    Value settings_;
+};
+
+class Writer {
+public:
+    Writer();
+    virtual ~Writer();
+};
+
+class StreamWriter {
+public:
+    class Factory {
+    public:
+        Factory();
+        virtual ~Factory();
+        virtual StreamWriter *newStreamWriter() const = 0;
+    };
+    StreamWriter();
+    virtual ~StreamWriter();
+};
+
+class StreamWriterBuilder : public StreamWriter::Factory {
+public:
+    Value &operator[](const std::string &key);
+    StreamWriter *newStreamWriter() const;
+    Value settings_;
 };
 
 // ADDRESS: FIRMWAREEXE 0x002ad830
@@ -299,16 +362,6 @@ void Json::Value::setComment(const std::string &comment, CommentPlacement placem
     setComment(comment.data(), comment.length(), placement);
 }
 
-class PathArgument {
-public:
-    PathArgument(const PathArgument &other);
-    PathArgument(PathArgument &&other);
-private:
-    std::string key_;
-    ArrayIndex index_;
-    int kind_;
-};
-
 // ADDRESS: FIRMWAREEXE 0x002b4cc4
 // SYMBOL: _ZN4Json12PathArgumentC1ERKS0_
 Json::PathArgument::PathArgument(const PathArgument &other) : key_(other.key_), index_(other.index_), kind_(other.kind_) {}
@@ -316,25 +369,6 @@ Json::PathArgument::PathArgument(const PathArgument &other) : key_(other.key_), 
 // ADDRESS: FIRMWAREEXE 0x002b5680
 // SYMBOL: _ZN4Json12PathArgumentC1EOS0_
 Json::PathArgument::PathArgument(PathArgument &&other) : key_(other.key_), index_(other.index_), kind_(other.kind_) {}
-
-class CharReader {
-public:
-    class Factory {
-    public:
-        Factory();
-        virtual ~Factory();
-        virtual CharReader *newCharReader() const = 0;
-    };
-    CharReader();
-    virtual ~CharReader();
-};
-
-class CharReaderBuilder : public CharReader::Factory {
-public:
-    Value &operator[](const std::string &key);
-    CharReader *newCharReader() const;
-    Value settings_;
-};
 
 // ADDRESS: FIRMWAREEXE 0x002bc2d0
 // SYMBOL: _ZN4Json17CharReaderBuilderixERKSs
@@ -354,27 +388,9 @@ Json::CharReader::~CharReader() {}
 // SYMBOL: _ZN4Json10CharReader7FactoryC1Ev
 Json::CharReader::Factory::Factory() {}
 
-class Writer {
-public:
-    Writer();
-    virtual ~Writer();
-};
-
 // ADDRESS: FIRMWAREEXE 0x002c304c
 // SYMBOL: _ZN4Json6WriterD1Ev
 Json::Writer::~Writer() {}
-
-class StreamWriter {
-public:
-    class Factory {
-    public:
-        Factory();
-        virtual ~Factory();
-        virtual StreamWriter *newStreamWriter() const = 0;
-    };
-    StreamWriter();
-    virtual ~StreamWriter();
-};
 
 // ADDRESS: FIRMWAREEXE 0x002c5d78
 // SYMBOL: _ZN4Json12StreamWriterD1Ev
@@ -385,13 +401,6 @@ Json::StreamWriter::~StreamWriter() {}
 // ADDRESS: FIRMWAREEXE 0x002c5de8
 // SYMBOL: _ZN4Json12StreamWriter7FactoryD0Ev
 Json::StreamWriter::Factory::~Factory() {}
-
-class StreamWriterBuilder : public StreamWriter::Factory {
-public:
-    Value &operator[](const std::string &key);
-    StreamWriter *newStreamWriter() const;
-    Value settings_;
-};
 
 // ADDRESS: FIRMWAREEXE 0x002c66b0
 // SYMBOL: _ZN4Json19StreamWriterBuilderixERKSs
