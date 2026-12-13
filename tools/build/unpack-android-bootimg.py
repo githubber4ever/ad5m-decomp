@@ -95,9 +95,10 @@ def main(argv: list[str]) -> int:
             sys.stderr.write("ERROR: invalid kernel_size 0\n")
             return 1
 
-        name = name.rstrip(b"\x00").decode("utf-8", "replace")
-        cmdline = cmdline.rstrip(b"\x00").decode("utf-8", "replace")
-        extra_cmdline = extra_cmdline.rstrip(b"\x00").decode("utf-8", "replace")
+        # Fixed-size C strings: stop at first NUL, ignore any trailing junk.
+        name = name.split(b"\x00", 1)[0].decode("utf-8", "replace")
+        cmdline = cmdline.split(b"\x00", 1)[0].decode("utf-8", "replace")
+        extra_cmdline = extra_cmdline.split(b"\x00", 1)[0].decode("utf-8", "replace")
 
         # Print header summary
         sys.stderr.write(
