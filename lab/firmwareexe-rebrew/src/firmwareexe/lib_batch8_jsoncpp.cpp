@@ -57,7 +57,26 @@ public:
     void removeMember(const char *key);
     void removeMember(const std::string &key);
 
-    uint8_t pad_[16];
+    // Canonical Json::Value layout (jsoncpp.cpp / lib_batch9_jsoncpp.cpp):
+    // value_ +0x00 (8B), bits_ +0x08 (value_type_/allocated_),
+    // comments_ +0x0c, start_ +0x10, limit_ +0x14; sizeof 0x18.
+    // Evidence: initBasic 0x2b04a8 stores [this+#0xc/#0x10/#0x14],
+    // Value::swap 0x2ae758 swaps +0xc/+0x10/+0x14.
+    union {
+        LargestInt int_;
+        LargestUInt uint_;
+        double real_;
+        bool bool_;
+        char *string_;
+        void *map_;
+    } value_;
+    struct {
+        unsigned int value_type_ : 8;
+        unsigned int allocated_ : 1;
+    } bits_;
+    CommentInfo *comments_;
+    ptrdiff_t start_;
+    ptrdiff_t limit_;
 };
 
 class ValueIteratorBase {
@@ -116,8 +135,13 @@ public:
     char getNextChar();
 
 private:
+    // nodes_ +0x00; begin_/end_/current_ at +0x54/+0x58/+0x5c
+    // (Reader::getNextChar 0x2b8990 loads [this+#0x58/#0x5c];
+    //  canonical pad0[0x54] layout in jsoncpp.cpp). The 0x18 pad
+    //  here put begin_ at +0x1c; enlarging it does not move nodes_,
+    //  so currentValue()/addErrorAndRecover() codegen is unchanged.
     std::stack<Value *> nodes_;
-    uint8_t pad_[0x18];
+    uint8_t pad_[0x50];
     const char *begin_;
     const char *end_;
     const char *current_;
@@ -153,8 +177,9 @@ public:
     char getNextChar();
 
 private:
+    // Same layout as Reader above: begin_ at +0x54 (see Reader note).
     std::stack<Value *> nodes_;
-    uint8_t pad_[0x18];
+    uint8_t pad_[0x50];
     const char *begin_;
     const char *end_;
     const char *current_;
