@@ -38,3 +38,10 @@ old_status = "EXTRACT_ERROR"
 new_status = "EXACT"
 changed_at = "2026-10-30T08:48:56.027944+00:00"
 updated_by = "test"
+
+["DSP0.0x3200bb60"]
+size = 28
+file = "src/dsp0/main.c"
+symbol = "main"
+name = "main"
+kind = "FUNCTION"
