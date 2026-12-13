@@ -59,10 +59,16 @@ public:
     void getPowerSavingMode(PrintContinueConfig &cfg);
 };
 
-int g_bss_pad_before_psm;
+// Stock .bss: guard @0x6a20d4 (4B), instance @0x6a20d8 (12B,
+// _ZZ19PowerSavingModeFilevE19PowerSavingModeFile); the preceding word
+// @0x6a20d0 belongs to another TU's _ZL9ICON_PATH. This TU-local pad
+// reproduces the guard/instance adjacency the factory codegen needs
+// (removing it shrinks _Z19PowerSavingModeFilev 92B->88B); it is not a
+// stock named global (no g_bss_pad_before_psm in .symtab).
+static int psm_bss_pad_before_guard;
 static void __attribute__((used)) touch_bss_pad()
 {
-    g_bss_pad_before_psm = 1;
+    psm_bss_pad_before_guard = 1;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0012b34c

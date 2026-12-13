@@ -1,7 +1,16 @@
 #include <string>
 
 class QObject {};
+// Stock staticMetaObject: 16B OBJECT GLOBAL .rodata (e.g.
+// _ZN12ShowFileList16staticMetaObjectE, _ZN11FlashConfig16staticMetaObjectE
+// @0x3dc000) = {superclass, stringdata, data, static_metacall}. An empty
+// struct (sizeof 1) misstates the size/type for any other TU taking its
+// address/size; only the address is used here, so codegen is unchanged.
 struct QMetaObject {
+    const QMetaObject *superclass;
+    const void *stringdata;
+    const void *data;
+    void *static_metacall;
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 class QString {

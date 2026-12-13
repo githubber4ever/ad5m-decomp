@@ -2,9 +2,17 @@ struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
 
+// Stock Qt 4.8.6 QObject virtual order (_ZTV11FlashConfig @0x3dc0f8,
+// 252B .rodata; _ZTV13ConfirmDialog @0x3d8658 same layout):
+// [offset, _ZTI, metaObject, qt_metacast, qt_metacall, D1, D0, ...].
+// Declaring only qt_metacall put it in slot 0 (after implicit D1/D0)
+// instead of slot 2 after metaObject/qt_metacast.
 class QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
 };
 
 class QWidget : public QObject {
@@ -22,7 +30,10 @@ public:
     void on_switchStatus_clicked();
     void printerNameChange();
     void setRegisterCode();
+    static const QMetaObject staticMetaObject; // 16B .rodata @0x3dc000
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026b54c
