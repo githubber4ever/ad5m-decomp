@@ -19,6 +19,8 @@ def _find_cross() -> str:
     worktree (vendor/toolchains/ is untracked there, see
     test_stock_optee_standby_clock.py) so the test is not silently
     skipped on checkouts where vendor/toolchains/ was never fetched.
+    A PATH-relative CROSS_COMPILE (e.g. ``arm-linux-gnueabi-``) is honoured
+    via shutil.which, not only Path(...).is_file().
     """
     candidates = [
         os.environ.get('CROSS_COMPILE', ''),
@@ -26,16 +28,22 @@ def _find_cross() -> str:
         str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
     ]
     try:
-        common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
-                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+        common = subprocess.check_output(
+            ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
+            stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ''
     if common:
-        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
+        # git-common-dir is relative to cwd (ROOT) in a worktree; resolve
+        # against ROOT, not the process cwd (cf. test_stock_optee_standby_clock).
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = ROOT / common_path
+        primary = common_path.resolve().parent
         candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
         candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
     for prefix in candidates:
-        if prefix and Path(prefix + 'gcc').is_file():
+        if prefix and (Path(prefix + 'gcc').is_file() or shutil.which(prefix + 'gcc')):
             return prefix
     return candidates[1]
 
