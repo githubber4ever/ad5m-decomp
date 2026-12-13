@@ -714,7 +714,24 @@ public:
     QMutex m_mutex;                  // +0x50
     uint8_t pad_54[0x65 - 0x54];
     bool m_bPrepared;                // +0x65
-    uint8_t pad_66[0x3ec - 0x66];
+    uint8_t pad_66[0xa5 - 0x66];
+    bool m_dataReply;                // +0xa5 (print_ui.cpp)
+    bool m_flagA6;                   // +0xa6 (print_ui.cpp)
+    bool m_flagA7;                   // +0xa7 (print_ui.cpp)
+    bool m_flagA8;                   // +0xa8 (print_ui.cpp)
+    uint8_t pad_a9[0xb8 - 0xa9];
+    int m_speed;                     // +0xb8 (print_ui.cpp)
+    float m_zOffset;                 // +0xbc (print_ui.cpp)
+    float m_zOffsetBase;             // +0xc0 (mainDoPrintSetControl only;
+                                     //      print_ui.cpp pad6 region)
+    uint8_t pad_c4[0x3dc - 0xc4];
+    float m_coolFan;                 // +0x3dc (print_ui.cpp)
+    uint8_t pad_3e0[0x01];
+    bool m_coolFanFlag;              // +0x3e1 (print_ui.cpp)
+    uint8_t pad_3e2[0x02];
+    float m_chamberFan;              // +0x3e4 (print_ui.cpp)
+    bool m_chamberFanFlag;           // +0x3e8 (print_ui.cpp)
+    uint8_t pad_3e9[0x3ec - 0x3e9];
     PrintSetInfo m_printSetInfo;     // +0x3ec
     QList<EXCLUDE_OBJECT> m_exclude; // +0x424
 
@@ -723,6 +740,11 @@ public:
     void homePrintRightExtruder();
     void getPrintSetInfo(PrintSetInfo &info);
     void setPrintSetInfo(PrintSetInfo &info);
+    void resetZOffset();
+    void resetSpeed();
+    void resetChamberFan();
+    void resetCoollingFan();
+    void mainDoPrintSetControl(float zOff, int speed, int chamberFan, int coolFan);
     void on_info_clicked();
     void on_infoAdm_clicked();
     void on_exclude_clicked();
@@ -781,6 +803,36 @@ void Print::on_exclude_clicked()
 {
     DrawWidget::instDrawWidget = new DrawWidget(m_exclude, 0);
     DrawWidget::instDrawWidget->show();
+}
+
+// Consolidated from ff_batch8_ui_extra.cpp (same -O2 Print TU);
+// member offsets verified against print_ui.cpp +0xb8/+0xbc/+0xc0/
+// +0x3dc/+0x3e4 and the ff_batch8_ui_extra.cpp stub layout.
+// 0x0013b028 Print::mainDoPrintSetControl
+// (_ZN5Print21mainDoPrintSetControlEfiii) remains bound to
+// ff_batch8_ui_extra.cpp in rebrew-functions.toml; definition
+// consolidated here, anchor omitted to avoid duplicate-VA binding
+// conflict (precedent: ff_batch10_ui_core.cpp MainWindow block);
+// rehome via `rebrew source rehome` when the toolchain/toml are
+// in scope, then restore the format-3 anchor.
+void Print::mainDoPrintSetControl(float zOff, int speed, int chamberFan, int coolFan)
+{
+    if (zOff >= -5.0f && zOff <= 5.0f) {
+        m_zOffset = m_zOffsetBase + zOff;
+        resetZOffset();
+    }
+    if (speed >= 0) {
+        m_speed = speed;
+        resetSpeed();
+    }
+    if (chamberFan >= 0) {
+        m_chamberFan = (float)chamberFan / 100.0f;
+        resetChamberFan();
+    }
+    if (coolFan >= 0) {
+        m_coolFan = (float)coolFan / 100.0f;
+        resetCoollingFan();
+    }
 }
 
 // ============================================================

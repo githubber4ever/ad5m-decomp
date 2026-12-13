@@ -1,8 +1,12 @@
 #include <stdint.h>
 #include <stddef.h>
 
-// Minimal QWidget/QObject stubs: only the members used by the two
-// functions below (Settings::closeAllWidget, Print::mainDoPrintSetControl).
+// Minimal QWidget/QObject stubs: only the members used by the
+// function below (Settings::closeAllWidget).
+// Print::mainDoPrintSetControl (0x13b028) consolidated into
+// ff_batch11_print_wifi.cpp (same -O2 Print TU, Qt layout there);
+// its rebrew-functions.toml binding still names this file, rehome
+// via rebrew tooling once toolchain available -- no definition here.
 class QObject {
 public:
     virtual ~QObject();
@@ -20,8 +24,9 @@ public:
 
 // MainWindow::guiderPrintResult/showCloudDownloadProgress/setPrinterStatus
 // (0x449e0/0x460a0/0x4bd98) are defined in ff_batch10_ui_core.cpp (same -O2
-// MainWindow TU); their rebrew-functions.toml bindings still name this file
-// and await rehome -- no definitions remain here.
+// MainWindow TU); their rebrew-functions.toml bindings still name this
+// file -- rehome via rebrew tooling once toolchain available; no
+// definitions remain here.
 
 // ============================================================
 // Settings::closeAllWidget
@@ -69,62 +74,3 @@ void Settings::closeAllWidget()
     if (PolarConfig::instPolarConfig) { PolarConfig::instPolarConfig->close(); PolarConfig::instPolarConfig = 0; }
     if (ShowCameraPicture::instShowCameraPicture) { ShowCameraPicture::instShowCameraPicture->close(); ShowCameraPicture::instShowCameraPicture = 0; }
 }
-
-// ============================================================
-// Print::mainDoPrintSetControl
-// ============================================================
-
-// QWidget-derived in the binary (print_ui.cpp Print : QDialog), but
-// declared non-polymorphic here: the stub QWidget above carries a
-// vptr, and deriving would shift every member by 4B (verified:
-// target stores at +0xb8/+0xbc/+0xc0/+0x3dc/+0x3e4). Member offsets
-// below mirror print_ui.cpp where evidenced there; functions in this
-// TU only access the named members, rest stays opaque padding.
-class Print {
-public:
-    uint8_t pad0[0xa5];
-    bool m_dataReply;     // +0xa5 (print_ui.cpp)
-    bool m_flagA6;        // +0xa6 (print_ui.cpp)
-    bool m_flagA7;        // +0xa7 (print_ui.cpp)
-    bool m_flagA8;        // +0xa8 (print_ui.cpp)
-    uint8_t pad1[0x0f];
-    int m_speed;          // +0xb8 (print_ui.cpp)
-    float m_zOffset;      // +0xbc (print_ui.cpp)
-    float m_zOffsetBase;  // +0xc0 (mainDoPrintSetControl only)
-    uint8_t pad2[0x318];
-    float m_coolFan;      // +0x3dc (print_ui.cpp)
-    uint8_t pad_3e0[0x01];
-    bool m_coolFanFlag;   // +0x3e1 (print_ui.cpp Print layout)
-    uint8_t pad_3e2[0x02];
-    float m_chamberFan;   // +0x3e4
-    bool m_chamberFanFlag; // +0x3e8 (print_ui.cpp Print layout)
-
-    void resetZOffset();
-    void resetSpeed();
-    void resetChamberFan();
-    void resetCoollingFan();
-    void mainDoPrintSetControl(float zOff, int speed, int chamberFan, int coolFan);
-};
-
-// ADDRESS: FIRMWAREEXE 0x0013b028
-void Print::mainDoPrintSetControl(float zOff, int speed, int chamberFan, int coolFan)
-{
-    if (zOff >= -5.0f && zOff <= 5.0f) {
-        m_zOffset = m_zOffsetBase + zOff;
-        resetZOffset();
-    }
-    if (speed >= 0) {
-        m_speed = speed;
-        resetSpeed();
-    }
-    if (chamberFan >= 0) {
-        m_chamberFan = (float)chamberFan / 100.0f;
-        resetChamberFan();
-    }
-    if (coolFan >= 0) {
-        m_coolFan = (float)coolFan / 100.0f;
-        resetCoollingFan();
-    }
-}
-
-
