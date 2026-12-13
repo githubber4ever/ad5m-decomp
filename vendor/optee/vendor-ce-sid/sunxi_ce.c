@@ -106,6 +106,11 @@ int sunxi_aes_decrypt_with_hardware_key(uint32_t dst_pa, uint32_t src_pa,
 	ce_base = (vaddr_t)phys_to_virt_io(CE_S_BASE);
 
 	memset(key_buf, 0, 256);
+	if (key && key_len > 256U) {
+		trace_printf(__func__, 110, TRACE_ERROR, true,
+			     "aes decrypt fail: key too large\n");
+		return -1;
+	}
 	if (key)
 		memcpy(key_buf, key, key_len);
 	memset(&desc, 0, sizeof(desc));
@@ -465,6 +470,11 @@ int sunxi_aes_algorithm_with_hardware(uint32_t dst_pa, uint32_t src_pa, int len,
 	key_va = phys_to_virt(arg->key_pa, MEM_AREA_NSEC_SHM);
 
 	memset(key_buf, 0, 64);
+	if (key_va && arg->key_len > 64U) {
+		trace_printf(__func__, 469, TRACE_ERROR, true,
+			     "aes algorithm fail: key too large\n");
+		return -1;
+	}
 	if (key_va)
 		memcpy(key_buf, key_va, arg->key_len);
 	memset(&desc, 0, sizeof(desc));

@@ -496,7 +496,11 @@ void *getUserInfoThread(void *arg)
 size_t AppNetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     NetBuffer *buf = static_cast<NetBuffer *>(userdata);
+    if (!buf || !ptr)
+        return 0;
     size_t total = size * nmemb;
+    if (total == 0)
+        return 0;
     if (!buf->data) {
         buf->data = static_cast<char *>(malloc(total + 1));
         if (!buf->data)
@@ -510,6 +514,7 @@ size_t AppNetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb
     memcpy(buf->data + buf->len, ptr, total);
     buf->len += total;
     buf->cap = buf->len + 1;
+    buf->data[buf->len] = '\0';
     return total;
 }
 
@@ -540,7 +545,11 @@ region_domains &region_domains::operator=(const region_domains &other)
 size_t VideoNetwork::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     NetBuffer *buf = static_cast<NetBuffer *>(userdata);
+    if (!buf || !ptr)
+        return 0;
     size_t total = size * nmemb;
+    if (total == 0)
+        return 0;
     if (!buf->data) {
         buf->data = static_cast<char *>(malloc(total + 1));
         if (!buf->data)
@@ -554,6 +563,7 @@ size_t VideoNetwork::write_func_common(void *ptr, size_t size, size_t nmemb, voi
     memcpy(buf->data + buf->len, ptr, total);
     buf->len += total;
     buf->cap = buf->len + 1;
+    buf->data[buf->len] = '\0';
     return total;
 }
 
