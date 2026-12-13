@@ -32,12 +32,12 @@ def pack(raw, commit_label=None):
     result = bytearray().join(struct.pack('<I', value)
                               for value in vendor_random_words(length // 4))
     result[:len(raw)] = raw
-    if commit_label:
+    if commit_label is not None:
         try:
             encoded = commit_label.encode('ascii')
         except UnicodeEncodeError as exc:
             raise ValueError('commit label must be printable ASCII') from exc
-        if len(encoded) >= COMMIT_LABEL_SIZE or any(b < 0x20 or b >= 0x7f for b in encoded):
+        if not encoded or len(encoded) >= COMMIT_LABEL_SIZE or any(b < 0x20 or b >= 0x7f for b in encoded):
             raise ValueError('commit label must be 1..15 printable ASCII characters')
         if len(raw) < COMMIT_LABEL_OFFSET + COMMIT_LABEL_SIZE:
             raise ValueError('raw image too short for boot0 commit label field')
