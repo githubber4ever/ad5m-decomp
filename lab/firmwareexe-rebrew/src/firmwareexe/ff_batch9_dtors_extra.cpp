@@ -5,6 +5,7 @@
 #include <termios.h>
 #include <time.h>
 #include <vector>
+#include <pthread.h>
 
 class QObject {
 public:
@@ -134,17 +135,29 @@ public:
 };
 }
 
-// Canonical per ff_batch7_app.cpp/ff_batch7_net.cpp: m_printerName is
-// the only named string head; s1..s3 stay offset-named (no evidence),
-// mutex at +0x24 matches those TUs.
+// Canonical per ff_batch7_app.cpp/ff_batch7_net.cpp (evidenced
+// offsets only): +0x00 std::string (printerName/setPrinterName);
+// +0x20 m_connectMode, +0x21 m_bindStatus; +0x24 ffsdk::Mutex.
+// Dtor @0x20ffd4 destroys strings at +0x00/+0x04/+0x08/+0x0c, so
+// +0x04..+0x0f are std::string too; s1..s3 names stay offset-named.
 class OrcaMulticast {
 public:
-    std::string m_printerName; // +0x00
-    std::string s1;            // +0x04
-    std::string s2;            // +0x08
-    std::string s3;            // +0x0c
-    uint8_t pad10[0x14];
-    ffsdk::Mutex m_mtx; // +0x24
+    enum ConnectStatus {};
+    std::string m_printerName;    // +0x00
+    std::string s1;               // +0x04
+    std::string s2;               // +0x08
+    std::string s3;               // +0x0c
+    uint8_t pad10[0x10];          // +0x10..+0x1f
+    uint8_t m_connectMode;        // +0x20 (getConnectMode ldrb @0x20fe64)
+    bool m_bindStatus;            // +0x21 (getBindStatus ldrb @0x20fe84)
+    uint8_t pad11[2];             // +0x22..+0x23
+    ffsdk::Mutex m_mutex;         // +0x24 (0x18 -> ends +0x3c; dtor add.w +0x24 @0x20ffe6)
+    pthread_t m_tid;              // +0x3c (stop ldr @0x20ff4c)
+    int m_fd1;                    // +0x40
+    int m_fd2;                    // +0x44
+    int m_fd3;                    // +0x48
+    int m_fd4;                    // +0x4c
+    ConnectStatus m_status;       // +0x50
 
     void stop();
     ~OrcaMulticast();

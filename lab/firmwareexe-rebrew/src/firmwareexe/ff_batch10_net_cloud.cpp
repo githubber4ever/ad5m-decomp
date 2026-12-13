@@ -71,12 +71,18 @@ public:
     int download(const std::string &url, const std::string &savePath, int (*progressCb)(void *, double, double, double, double), void *progressData);
 };
 
+// Field JSON keys per Config::setRegionDomains @0xf47e0 (movw/movt
+// string loads in offset order): appUrl@0x3adde0, sliceWeb@0x3ade04,
+// web@0x3ade10, version@0x39792c, report@0x3ade14 for +0x00..+0x10.
+// ff_batch10_small.cpp's cloud_domain/mqtt_domain/... keys are
+// not in firmwareExe .rodata and do not match these loads; do not
+// trust that TU's key strings.
 struct region_domains {
-    std::string api;
-    std::string s1;
-    std::string s2;
-    std::string s3;
-    std::string s4;
+    std::string appUrl;    // +0x00
+    std::string sliceWeb;  // +0x04
+    std::string web;       // +0x08
+    std::string version;   // +0x0c
+    std::string report;    // +0x10
 };
 
 static inline uint64_t nowMs() {
@@ -688,18 +694,23 @@ void NimManager::sendP2PDataMsg(std::string msg)
 class MqttManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
-    inline void sig0() { QMetaObject::activate(this, &staticMetaObject, 0, 0); }
-    inline void sig1() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
-    inline void sig2() { QMetaObject::activate(this, &staticMetaObject, 2, 0); }
-    inline void sig3() { QMetaObject::activate(this, &staticMetaObject, 3, 0); }
-    inline void sig4() { QMetaObject::activate(this, &staticMetaObject, 4, 0); }
+    // Signal names/indices per qt_meta_stringdata_MqttManager
+    // @0x3d73a8 (mqtt_update_mgr.cpp): 0 sigMqttConnected,
+    // 1 sigMqttDisconnected, 2 sigMqttLoginFailed, 3 sigLogouted,
+    // 4 sigUpdateMsg, 5 sigPrivateNoticeMsg, 6 sigSystemNoticeMsg,
+    // 7 sigNimRecvMsg, 8 sigMqttConnectLost; 9 onReconnectedSuccess.
+    inline void sigMqttConnected() { QMetaObject::activate(this, &staticMetaObject, 0, 0); }
+    inline void sigMqttDisconnected() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
+    inline void sigMqttLoginFailed() { QMetaObject::activate(this, &staticMetaObject, 2, 0); }
+    inline void sigLogouted() { QMetaObject::activate(this, &staticMetaObject, 3, 0); }
+    inline void sigUpdateMsg() { QMetaObject::activate(this, &staticMetaObject, 4, 0); }
     void sigPrivateNoticeMsg(std::string a, std::string b, std::string c);
     void sigSystemNoticeMsg(std::string a, std::string b);
-    inline void sig7(const std::string &_t1) {
+    inline void sigNimRecvMsg(const std::string &_t1) {
         void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
         QMetaObject::activate(this, &staticMetaObject, 7, _a);
     }
-    inline void sig8() { QMetaObject::activate(this, &staticMetaObject, 8, 0); }
+    inline void sigMqttConnectLost() { QMetaObject::activate(this, &staticMetaObject, 8, 0); }
     void onReconnectedSuccess();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
@@ -711,15 +722,15 @@ void MqttManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
     if (_c == QMetaObject::InvokeMetaMethod) {
         MqttManager *_t = static_cast<MqttManager *>(_o);
         switch (_id) {
-        case 0: _t->sig0(); break;
-        case 1: _t->sig1(); break;
-        case 2: _t->sig2(); break;
-        case 3: _t->sig3(); break;
-        case 4: _t->sig4(); break;
+        case 0: _t->sigMqttConnected(); break;
+        case 1: _t->sigMqttDisconnected(); break;
+        case 2: _t->sigMqttLoginFailed(); break;
+        case 3: _t->sigLogouted(); break;
+        case 4: _t->sigUpdateMsg(); break;
         case 5: _t->sigPrivateNoticeMsg((*reinterpret_cast<std::string(*)>(_a[1])), (*reinterpret_cast<std::string(*)>(_a[2])), (*reinterpret_cast<std::string(*)>(_a[3]))); break;
         case 6: _t->sigSystemNoticeMsg((*reinterpret_cast<std::string(*)>(_a[1])), (*reinterpret_cast<std::string(*)>(_a[2]))); break;
-        case 7: _t->sig7((*reinterpret_cast<const std::string(*)>(_a[1]))); break;
-        case 8: _t->sig8(); break;
+        case 7: _t->sigNimRecvMsg((*reinterpret_cast<const std::string(*)>(_a[1]))); break;
+        case 8: _t->sigMqttConnectLost(); break;
         case 9: _t->onReconnectedSuccess(); break;
         default: ;
         }
