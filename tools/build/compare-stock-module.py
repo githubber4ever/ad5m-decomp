@@ -7,8 +7,16 @@ from io import BytesIO
 import json
 from pathlib import Path
 
-from elftools.common.exceptions import ELFError
-from elftools.elf.elffile import ELFFile
+try:
+    from elftools.common.exceptions import ELFError
+    from elftools.elf.elffile import ELFFile
+except ModuleNotFoundError as _elf_error:
+    if _elf_error.name != 'elftools':
+        raise
+    ELFFile = None  # type: ignore[assignment]
+
+    class ELFError(Exception):
+        pass
 
 PROVENANCE_SECTIONS = {'.modinfo', '.note.gnu.build-id'}
 
@@ -18,6 +26,8 @@ def digest(data):
 
 
 def inspect(path):
+    if ELFFile is None:
+        raise ModuleNotFoundError('pyelftools (elftools) is required: pip install pyelftools')
     data = Path(path).read_bytes()
     elf = ELFFile(BytesIO(data))
     abi = {
@@ -171,7 +181,7 @@ def main():
         parser.error('report must not overwrite either input module')
     try:
         report = compare(args.stock_module, args.candidate)
-    except (OSError, ELFError, ValueError, IndexError, KeyError) as error:
+    except (OSError, ELFError, ModuleNotFoundError, ValueError, IndexError, KeyError) as error:
         report = {'full_file_equal': False, 'runtime_equivalent': False, 'error': str(error)}
     args.report.write_text(json.dumps(report, indent=2) + '\n')
     return 0 if report['runtime_equivalent'] else 1

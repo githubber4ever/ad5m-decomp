@@ -28,6 +28,10 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 h1()  { echo ""; echo "##############################################################################"; echo "## $*"; echo "##############################################################################"; }
 h2()  { echo ""; echo "--- $* ---"; }
 
+for tool in file readelf strings nm c++filt python3; do
+    command -v "${tool}" >/dev/null 2>&1 || die "required tool not found on PATH: ${tool} (install binutils / file)"
+done
+
 [ -f "${FW_EXE}" ] || die "firmwareExe not found at ${FW_EXE} — run extract.sh first."
 
 echo "============================================================"

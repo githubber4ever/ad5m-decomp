@@ -44,6 +44,10 @@ log()  { echo "[extract] $*"; }
 die()  { echo "[extract] ERROR: $*" >&2; exit 1; }
 warn() { echo "[extract] WARN:  $*" >&2; }
 
+for tool in md5sum du file readelf; do
+    command -v "${tool}" >/dev/null 2>&1 || die "required tool not found on PATH: ${tool}"
+done
+
 # ---------------------------------------------------------------------------
 # Safety: confirm extracted/ is gitignored
 # ---------------------------------------------------------------------------
@@ -119,6 +123,9 @@ elif [ ! -f "${ROOTFS_IMG}" ]; then
 elif [ "$(id -u)" -ne 0 ]; then
     warn "Not running as root — loop mount requires sudo.  Re-run with: sudo $0"
     warn "Skipping Qt/tslib lib extraction."
+elif ! command -v losetup >/dev/null 2>&1 || ! command -v mountpoint >/dev/null 2>&1; then
+    warn "losetup/mountpoint not found on PATH — skipping Qt/tslib lib extraction."
+    warn "Install util-linux and re-run with: sudo $0"
 else
     trap cleanup_loop EXIT INT TERM
 
