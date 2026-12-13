@@ -640,11 +640,14 @@ const std::string &AlibabaCloud::OSS::OssObjectRequest::Key() const
 
 // OssObjectRequest::specialHeaders (VA 0x002dc574, 148B,
 // symbol _ZNK12AlibabaCloud3OSS16OssObjectRequest14specialHeadersEv):
-// no rebrew-functions.toml row yet, so deliberately unanchored --
-// an ADDRESS anchor with SIZE 0 makes rebrew test compile this TU
-// again under project-default -O2 (no -std=gnu++11) and fail the
-// whole file. Re-add the ADDRESS/SYMBOL anchors when registering
-// SIZE/CFLAGS (-O0 -std=gnu++11 -fno-exceptions) for this VA.
+// deliberately unanchored -- registration needs SIZE/CFLAGS rows
+// in rebrew-functions.toml (owned by firmwareexe-library-attribution);
+// that store is outside this pass's allowed paths, and an ADDRESS
+// anchor with SIZE 0 makes rebrew test compile this TU under
+// project-default -O2 (no -std=gnu++11) and fail the whole file.
+// Body is verified RELOC-matching at 148/148B (-O0 -std=gnu++11
+// -fno-exceptions, optimize("-fpic") below); add the anchors
+// together with the metadata rows in the attribution pass.
 // Stock TU is -fPIC (ldr/add-pc materialisation of the
 // "x-oss-request-payer" literal, cf. jsoncpp_extra.cpp
 // throw*Error); TU default is non-PIC, hence per-function
@@ -660,8 +663,8 @@ __attribute__((optimize("-fpic"))) HeaderCollection AlibabaCloud::OSS::OssObject
 
 // OssObjectRequest::specialParameters (VA 0x002dc608, 132B,
 // symbol _ZNK12AlibabaCloud3OSS16OssObjectRequest17specialParametersEv):
-// unanchored for the same reason as specialHeaders above; re-add
-// ADDRESS/SYMBOL anchors when registering SIZE/CFLAGS for this VA.
+// unanchored for the same reason as specialHeaders above
+// (verified 132/132B RELOC with the same flags).
 __attribute__((optimize("-fpic"))) ParameterCollection AlibabaCloud::OSS::OssObjectRequest::specialParameters() const
 {
     auto parameters = OssRequest::specialParameters();
@@ -763,10 +766,11 @@ int AlibabaCloud::OSS::LiveChannelRequest::validate() const
     return 0;
 }
 
-const std::string &AlibabaCloud::OSS::LiveChannelRequest::Bucket() const
-{
-    return m_bucket;
-}
+// LiveChannelRequest::Bucket @0x002dca98 lives in
+// lib_batch7_oss_sdk.cpp (its canonical TU); this TU's duplicate
+// definition is removed so the OssRequest cluster defines each
+// symbol once (VAs between hasCheckpointDir 0x002dca38 and
+// validate 0x002dcaf0 belong to that TU's cluster).
 
 // ADDRESS: FIRMWAREEXE 0x002dd6fc
 // SYMBOL: _ZN12AlibabaCloud3OSS14ServiceRequest19setTransferProgressERKNS0_16TransferProgressE
