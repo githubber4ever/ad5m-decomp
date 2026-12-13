@@ -367,6 +367,10 @@ AlibabaCloud::OSS::Json::Writer::Writer() {}
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12StreamWriter7FactoryC1Ev
 AlibabaCloud::OSS::Json::StreamWriter::Factory::Factory() {}
 
+// Builder classes (unanchored; bound by file/SYMBOL, no ADDRESS
+// rows): grouped with their Factory bases above. VA clusters
+// CharReaderBuilder::operator[] @0x339480 / StreamWriterBuilder::
+// operator[] @0x3418fc match the compiled 0x20B bodies exactly.
 class CharReaderBuilder : public CharReader::Factory {
 public:
     CharReaderBuilder();
