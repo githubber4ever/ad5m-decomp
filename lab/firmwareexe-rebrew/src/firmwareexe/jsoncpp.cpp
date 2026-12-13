@@ -31,13 +31,13 @@ private:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002b25fc
-StaticString::StaticString(const char *czstring)
+Json::StaticString::StaticString(const char *czstring)
     : c_str_(czstring)
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b2618
-const char *StaticString::c_str() const
+const char *Json::StaticString::c_str() const
 {
     return c_str_;
 }
@@ -98,20 +98,22 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002adde8
-Value::CommentInfo::CommentInfo()
+Json::Value::CommentInfo::CommentInfo()
     : comment_(0)
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae010
-Value::CZString::CZString(CZString &&other)
+// SYMBOL: _ZN4Json5Value8CZStringC2EOS1_
+Json::Value::CZString::CZString(CZString &&other)
     : cstr_(other.cstr_), index_(other.index_)
 {
     other.cstr_ = 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae0a8
-Value::CZString &Value::CZString::operator=(const CZString &other)
+// SYMBOL: _ZN4Json5Value8CZStringaSERKS1_
+Json::Value::CZString &Json::Value::CZString::operator=(const CZString &other)
 {
     cstr_ = other.cstr_;
     index_ = other.index_;
@@ -119,7 +121,8 @@ Value::CZString &Value::CZString::operator=(const CZString &other)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae0d0
-Value::CZString &Value::CZString::operator=(CZString &&other)
+// SYMBOL: _ZN4Json5Value8CZStringaSEOS1_
+Json::Value::CZString &Json::Value::CZString::operator=(CZString &&other)
 {
     cstr_ = other.cstr_;
     index_ = other.index_;
@@ -128,79 +131,79 @@ Value::CZString &Value::CZString::operator=(CZString &&other)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae2a4
-unsigned int Value::CZString::index() const
+unsigned int Json::Value::CZString::index() const
 {
     return index_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae2bc
-const char *Value::CZString::data() const
+const char *Json::Value::CZString::data() const
 {
     return cstr_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae2d4
-unsigned int Value::CZString::length() const
+unsigned int Json::Value::CZString::length() const
 {
     return storage_.length_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae2f0
-bool Value::CZString::isStaticString() const
+bool Json::Value::CZString::isStaticString() const
 {
     return storage_.policy_ == noDuplication;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae800
-ValueType Value::type() const
+Json::ValueType Json::Value::type() const
 {
     return static_cast<ValueType>(bits_.value_type_);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b19e8
-bool Value::hasComment(CommentPlacement placement) const
+bool Json::Value::hasComment(CommentPlacement placement) const
 {
     return comments_ != 0 && comments_[placement].comment_ != 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b1ab4
-void Value::setOffsetStart(int start)
+void Json::Value::setOffsetStart(int start)
 {
     start_ = start;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b1acc
-void Value::setOffsetLimit(int limit)
+void Json::Value::setOffsetLimit(int limit)
 {
     limit_ = limit;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b1ae4
-int Value::getOffsetStart() const
+int Json::Value::getOffsetStart() const
 {
     return start_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b1afc
-int Value::getOffsetLimit() const
+int Json::Value::getOffsetLimit() const
 {
     return limit_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b2630
-void Value::setType(ValueType v)
+void Json::Value::setType(ValueType v)
 {
     bits_.value_type_ = static_cast<unsigned char>(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b264c
-bool Value::isAllocated() const
+bool Json::Value::isAllocated() const
 {
     return bits_.allocated_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b2674
-void Value::setIsAllocated(bool v)
+void Json::Value::setIsAllocated(bool v)
 {
     bits_.allocated_ = v;
 }
@@ -216,7 +219,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002b6524
-Features::Features()
+Json::Features::Features()
     : allowComments_(true),
       strictRoot_(false),
       allowDroppedNullPlaceholders_(false),
@@ -242,7 +245,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002b65c8
-bool Reader::containsNewLine(Location begin, Location end)
+bool Json::Reader::containsNewLine(Location begin, Location end)
 {
     for (; begin < end; ++begin)
         if (*begin == '\n' || *begin == '\r')
@@ -251,7 +254,7 @@ bool Reader::containsNewLine(Location begin, Location end)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b7128
-void Reader::skipSpaces()
+void Json::Reader::skipSpaces()
 {
     while (current_ != end_) {
         Char c = *current_;
@@ -263,7 +266,7 @@ void Reader::skipSpaces()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b7170
-bool Reader::match(Location pattern, int patternLength)
+bool Json::Reader::match(Location pattern, int patternLength)
 {
     if (end_ - current_ < patternLength)
         return false;
@@ -276,7 +279,7 @@ bool Reader::match(Location pattern, int patternLength)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b8990
-Reader::Char Reader::getNextChar()
+Json::Reader::Char Json::Reader::getNextChar()
 {
     if (current_ == end_)
         return 0;
@@ -284,7 +287,7 @@ Reader::Char Reader::getNextChar()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b89c0
-void Reader::getLocationLineAndColumn(Location location, int &line, int &column) const
+void Json::Reader::getLocationLineAndColumn(Location location, int &line, int &column) const
 {
     Location current = begin_;
     Location lastLineStart = current;
@@ -323,7 +326,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002b8f94
-bool OurReader::containsNewLine(Location begin, Location end)
+bool Json::OurReader::containsNewLine(Location begin, Location end)
 {
     for (; begin < end; ++begin)
         if (*begin == '\n' || *begin == '\r')
@@ -332,7 +335,7 @@ bool OurReader::containsNewLine(Location begin, Location end)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b9c14
-void OurReader::skipSpaces()
+void Json::OurReader::skipSpaces()
 {
     while (current_ != end_) {
         Char c = *current_;
@@ -344,7 +347,7 @@ void OurReader::skipSpaces()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b9c5c
-bool OurReader::match(Location pattern, int patternLength)
+bool Json::OurReader::match(Location pattern, int patternLength)
 {
     if (end_ - current_ < patternLength)
         return false;
@@ -357,7 +360,7 @@ bool OurReader::match(Location pattern, int patternLength)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002bb608
-OurReader::Char OurReader::getNextChar()
+Json::OurReader::Char Json::OurReader::getNextChar()
 {
     if (current_ == end_)
         return 0;
@@ -365,7 +368,7 @@ OurReader::Char OurReader::getNextChar()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002bb638
-void OurReader::getLocationLineAndColumn(Location location, int &line, int &column) const
+void Json::OurReader::getLocationLineAndColumn(Location location, int &line, int &column) const
 {
     Location current = begin_;
     Location lastLineStart = current;
@@ -399,19 +402,19 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002c30e4
-void FastWriter::enableYAMLCompatibility()
+void Json::FastWriter::enableYAMLCompatibility()
 {
     yamlCompatibilityEnabled_ = true;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002c30fc
-void FastWriter::dropNullPlaceholders()
+void Json::FastWriter::dropNullPlaceholders()
 {
     dropNullPlaceholders_ = true;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002c3114
-void FastWriter::omitEndingLineFeed()
+void Json::FastWriter::omitEndingLineFeed()
 {
     omitEndingLineFeed_ = true;
 }
