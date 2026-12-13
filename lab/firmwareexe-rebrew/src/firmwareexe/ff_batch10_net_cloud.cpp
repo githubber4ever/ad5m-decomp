@@ -59,6 +59,15 @@ public:
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 QMetaObject is 16B on ARM32 (superclass, stringdata,
+    // data, static_metacall), per firmwareExe .symtab every
+    // staticMetaObject is 16B OBJECT in .rodata (e.g.
+    // _ZN11MqttManager16staticMetaObjectE @0x003d7398) and the
+    // moc_serial_object.cpp stub below. Empty stub here was 1B.
+    const QMetaObject *superclass;
+    const char *stringdata;
+    const uint *data;
+    void *static_metacall;
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 
@@ -128,6 +137,9 @@ static inline uint64_t nowMs() {
 
 class GlobalDomainManager : public QObject {
 public:
+    // 16B .rodata OBJECT @0x003e4da0 (_ZN19GlobalDomainManager16staticMetaObjectE);
+    // qt_meta_data @0x003e4e04: 2 signals sigDomainChanged(0)/sigAccountCleared(1).
+    static const QMetaObject staticMetaObject;
     volatile bool m_stop;         // +0x08
     volatile pthread_t m_thread;  // +0x0c
     bool m_threadStarted;         // +0x10
@@ -192,6 +204,9 @@ public:
     uint64_t m_u48;               // +0x48
     AppNetworkManager *m_net;     // +0x50
 
+    // 16B .rodata OBJECT @0x003e4cb0 (_ZN14HttpCmdManager16staticMetaObjectE);
+    // qt_meta_data @0x003e4cec: 1 signal sigCmdMsg(0).
+    static const QMetaObject staticMetaObject;
     ~HttpCmdManager();
     void stop();
     void sigCmdMsg(std::string _t1);
@@ -359,6 +374,9 @@ struct UpdatePacket {
 // ctor calls QObjectC2). This TU's bodies touch only m_packets.
 class UpdateManager : public QObject {
 public:
+    // 16B .rodata OBJECT @0x003ddf28 (_ZN13UpdateManager16staticMetaObjectE);
+    // qt_meta_data @0x003ddf90: 3 signals (signalCount=3).
+    static const QMetaObject staticMetaObject;
     std::vector<UpdatePacket> m_packets; // +8 (QObject base +0x00..+0x07)
     int getFileMD5SUM(std::string &path, std::string &md5);
     int checkPacketDamage(std::string &path, std::string &expectedMd5);
@@ -394,6 +412,9 @@ public:
 // +0x1c/+0x20 strings and +0x30 toggle are used by this TU.
 class NimManager : public QObject {
 public:
+    // 16B .rodata OBJECT @0x003e7788 (_ZN10NimManager16staticMetaObjectE);
+    // qt_meta_data @0x003e7848: signals 0..6 sigNimConnected..sigUpdateMsg.
+    static const QMetaObject staticMetaObject;
     uint8_t pad_reg[0x14]; // +0x08..+0x1b (canonical pad_reg)
     std::string m_s1c; // +0x1c
     std::string m_s20; // +0x20

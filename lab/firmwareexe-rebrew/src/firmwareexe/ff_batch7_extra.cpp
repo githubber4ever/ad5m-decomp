@@ -317,12 +317,12 @@ public:
     void doEndUncompress();
 };
 
-// Stock base is QDialog (_ZTI11NetworkWifi -> _ZTI7QDialog @.rodata;
-// ff_batch11_print_wifi.cpp NetworkWifi : public QDialog). QWidget stub
-// here is 4B (vptr only) and QDialog adds no data members, so m_ssid
-// stays at +0x38 either way; QWidget kept to avoid base-size churn in
-// this TU whose other QWidget-derived classes rely on the 4B stub head.
-class NetworkWifi : public QWidget {
+// Stock base is QDialog (_ZTI11NetworkWifi @0x003d94c4 -> _ZTI7QDialog
+// @0x006a17f0; ff_batch11_print_wifi.cpp NetworkWifi : public QDialog).
+// QWidget/QDialog stubs here are both 4B (vptr only) with no added data
+// members, so m_ssid stays at +0x38 either way; declaring the stock
+// QDialog base keeps _ZTI11NetworkWifi's base pointer correct.
+class NetworkWifi : public QDialog {
 public:
     uint8_t pad[0x34];
     QString m_ssid; // +0x38 (WifiInfo::m_ssid is the same name in wifi_info.cpp)
