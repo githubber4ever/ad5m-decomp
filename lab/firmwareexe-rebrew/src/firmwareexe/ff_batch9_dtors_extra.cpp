@@ -2,6 +2,8 @@
 #include <stddef.h>
 #include <unistd.h>
 #include <string>
+#include <termios.h>
+#include <time.h>
 #include <vector>
 
 class QObject {
@@ -10,14 +12,18 @@ public:
     virtual ~QObject();
 };
 
+// Canonical Serial layout per ff_batch10_serial_qtlog.cpp (ctor
+// Serial(dev,s2,s3)): m_fd +0x08, m_dev/m_s2/m_s3 +0x0c/+0x10/+0x14,
+// m_oldTermios/m_newTermios 60B each +0x18/+0x54, m_buf +0x90.
 class Serial : public QObject {
 public:
-    uint32_t pad8;      // +0x08
-    std::string s0;     // +0x0c
-    std::string s1;     // +0x10
-    std::string s2;     // +0x14
-    uint8_t pad18[0x78];
-    char *m_buf;        // +0x90
+    int m_fd;                    // +0x08
+    std::string m_dev;           // +0x0c
+    std::string m_s2;            // +0x10
+    std::string m_s3;            // +0x14
+    struct termios m_oldTermios; // +0x18 (60B)
+    struct termios m_newTermios; // +0x54 (60B)
+    char *m_buf;                 // +0x90
 
     int close();
     virtual ~Serial();
@@ -37,8 +43,8 @@ class QtLog {
 public:
     // Layout per ctor TU ff_batch10_serial_qtlog.cpp (QtLog(dir,name,maxSize,maxFiles)):
     // +0x00/+0x04 dir/name strings, +0x08 maxSize, +0x0c maxFiles, +0x10 fd, +0x14 path.
-    std::string m_s0;     // +0x00
-    std::string m_s1;     // +0x04
+    std::string m_dir;    // +0x00
+    std::string m_name;   // +0x04
     int m_maxSize;        // +0x08
     int m_maxFiles;       // +0x0c
     int m_fd;             // +0x10
@@ -59,14 +65,33 @@ QtLog::~QtLog()
 
 namespace ffupserver {
 
+// Canonical layouts per ff_batch10_o0_sdk2.cpp / ff_batch8_structs.cpp
+// (CheckParam ctor/operator=, getCheckParamJson JSON keys).
+enum PackageType {
+    PKG_KERNEL = 0,
+    PKG_CONTROL = 1,
+    PKG_LIBRARY = 2,
+    PKG_SOFTWARE = 3
+};
+
+struct PkgVersionInfo {
+    PackageType type; // +0x00
+    int major;        // +0x04
+    int minor;        // +0x08
+    int patch;        // +0x0c
+    int appId;        // +0x10
+    int platform;     // +0x14
+    time_t buildTime; // +0x18 (28B total -> ends +0x30 from CheckParam+0x14)
+};
+
 struct CheckParam {
-    std::string s0;        // +0x00
-    std::string s1;        // +0x04
-    std::string s2;        // +0x08
-    std::string s3;        // +0x0c
-    std::string s4;        // +0x10
-    uint8_t pad14[0x1c];
-    std::vector<int> pkgs; // +0x30
+    std::string sn;                       // +0x00
+    std::string vid;                      // +0x04
+    std::string pid;                      // +0x08
+    std::string name;                     // +0x0c
+    std::string oemName;                  // +0x10
+    PkgVersionInfo hardwareVersion;       // +0x14 (28B -> ends 0x30)
+    std::vector<PkgVersionInfo> versions; // +0x30
 
     ~CheckParam();
 };
@@ -75,18 +100,20 @@ struct CheckParam {
 // SYMBOL: _ZN10ffupserver10CheckParamD1Ev
 ffupserver::CheckParam::~CheckParam() {}
 
-struct PkgDownloadInfoInl {
-    int type;
-    std::string s1;
-    std::string s2;
-    std::string s3;
+// PkgDownloadInfo dtor is bound in ff_batch9_struct_dtors.cpp; implicit
+// here keeps DownloadParam::~DownloadParam codegen as matched.
+struct PkgDownloadInfo {
+    PackageType type;   // +0x00
+    std::string ver;    // +0x04
+    std::string url;    // +0x08
+    std::string savePath; // +0x0c
 };
 
 struct DownloadParam {
-    std::string s0;                       // +0x00
-    std::string s1;                       // +0x04
-    std::string s2;                       // +0x08
-    std::vector<PkgDownloadInfoInl> pkgs; // +0x0c
+    std::string vid;                   // +0x00
+    std::string pid;                   // +0x04
+    std::string sessionId;             // +0x08
+    std::vector<PkgDownloadInfo> pkgs; // +0x0c
 
     ~DownloadParam();
 };
@@ -107,12 +134,15 @@ public:
 };
 }
 
+// Canonical per ff_batch7_app.cpp/ff_batch7_net.cpp: m_printerName is
+// the only named string head; s1..s3 stay offset-named (no evidence),
+// mutex at +0x24 matches those TUs.
 class OrcaMulticast {
 public:
-    std::string s0;     // +0x00
-    std::string s1;     // +0x04
-    std::string s2;     // +0x08
-    std::string s3;     // +0x0c
+    std::string m_printerName; // +0x00
+    std::string s1;            // +0x04
+    std::string s2;            // +0x08
+    std::string s3;            // +0x0c
     uint8_t pad10[0x14];
     ffsdk::Mutex m_mtx; // +0x24
 

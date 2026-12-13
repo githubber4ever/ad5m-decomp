@@ -55,9 +55,11 @@ public:
 };
 
 namespace ffsdk {
+// Canonical per ffsdk.cpp: single pthread_mutex_t member (0x18 on
+// ARM32), lock/unlock wrap pthread_mutex_lock/unlock on it.
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    pthread_mutex_t m_mutex; // +0x00 (0x18)
     void lock();
     void unlock();
 };
@@ -80,12 +82,14 @@ public:
     int download(const std::string &url, const std::string &savePath, int (*progressCb)(void *, double, double, double, double), void *progressData);
 };
 
+// Canonical per ff_batch9_polish.cpp/ff_batch9_app_o2.cpp: api is the
+// evidenced name (cloud_domain); s1..s4 have no cross-TU names.
 struct region_domains {
-    std::string api;
-    std::string s1;
-    std::string s2;
-    std::string s3;
-    std::string s4;
+    std::string api; // +0x00
+    std::string s1;  // +0x04
+    std::string s2;  // +0x08
+    std::string s3;  // +0x0c
+    std::string s4;  // +0x10
 };
 
 static inline uint64_t nowMs() {

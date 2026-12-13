@@ -14,9 +14,12 @@ struct QMetaObject {
     const uint32_t *data;
     const void *extradata;
 };
+// Qt 4.8.6 QObjectData: metaObject field is the only member these
+// metaObject() accessors touch; the 0x18 prefix holds the earlier
+// QObjectData fields (unnamed here, offsets preserved).
 struct QObjectData {
-    uint8_t pad[0x18];
-    QMetaObject *metaObject;
+    uint8_t reserved[0x18]; // +0x00..0x17
+    QMetaObject *metaObject; // +0x18
 };
 class QObject {
 public:

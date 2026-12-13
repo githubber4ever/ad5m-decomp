@@ -310,6 +310,10 @@ public:
     void PopDepth();
 
 private:
+    // XMLNode base occupies the head; remaining upstream tinyxml2
+    // XMLDocument storage (_charBuffer/_parseCurLineNumPtr/_errorStr)
+    // is kept opaque here — only _errorID/_parsingDepth are touched
+    // by the recovered bodies, offsets preserved.
     uint8_t pad0_[0x34];
     XMLError _errorID; // +0x38
     uint8_t pad1_[0x1c];
