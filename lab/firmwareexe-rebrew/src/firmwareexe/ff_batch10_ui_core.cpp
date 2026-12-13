@@ -514,8 +514,11 @@ public:
 class CloudDownLoadProgress : public QWidget {
 public:
     void setValue(int val);
+    // Stock storage (_ZN21CloudDownLoadProgress25instCloudDownLoadProgressE
+    // @0x6a20e4, .bss, 4B); showCloudDownloadProgress loads 0x6a20e4.
+    // No g_cloudDownloadProgress symbol exists in .symtab.
+    static CloudDownLoadProgress *instCloudDownLoadProgress;
 };
-extern CloudDownLoadProgress *g_cloudDownloadProgress;
 
 enum Machine_Status {
     MS_IDLE = 0,
@@ -707,8 +710,8 @@ void MainWindow::showCloudDownloadProgress()
             return;
         m_downloadProgress = progress;
     }
-    if (g_cloudDownloadProgress) {
-        g_cloudDownloadProgress->setValue(m_downloadProgress);
+    if (CloudDownLoadProgress::instCloudDownLoadProgress) {
+        CloudDownLoadProgress::instCloudDownLoadProgress->setValue(m_downloadProgress);
     }
 }
 

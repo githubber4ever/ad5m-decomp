@@ -165,10 +165,19 @@ public:
 
     class CommListener {
     public:
+        // Stock _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8, .rodata,
+        // 32B: [0, _ZTI, D1=0, D0=0, cmdReceived@0x2723f0,
+        // __cxa_pure_virtual, deviceEvent@0x27242c, cmd_default@0x272440].
+        // deviceEvent is at vptr+0x10, as notifyDeviceRemoved emits
+        // (ldr [vptr+16]); canonical layout in ffsdk.cpp/ff_batch9_o0_sdk.cpp.
         virtual ~CommListener();
-        virtual void v1();
-        virtual void v2();
+        virtual void cmdReceived(const std::string &ip, int port,
+                                 const std::string &cmd, std::string &rsp,
+                                 bool &handled);
+        virtual void dataReceived(const char *data, int len, bool &ok) = 0;
         virtual void deviceEvent(const DeviceEvent &event);
+        virtual int cmd_default(const std::string &ip, int port,
+                                const std::string &cmd, std::string &rsp);
     };
 
     uint8_t pad0[0x04];
