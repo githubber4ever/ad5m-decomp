@@ -588,8 +588,9 @@ public:
     // (ff_batch10_ui_core.cpp FanInfoData::tvocFanOn; ff_batch7_extra.cpp
     // b10 note); getFanInfo() returns this, so offsets are shared.
     // initFanInfo clears b0,b1,b2,b3,b5,b6,b7,b8,b9,b11 -- not b4/b10,
-    // matching ctor in ff_batch7_extra.cpp. Do not rename/move without
-    // disassembly.
+    // matching ctor in ff_batch7_extra.cpp (canonical FanRunInfo there;
+    // remaining b* have no cross-TU name evidence, kept offset-named per
+    // ff_batch7_extra.cpp). Do not rename/move without disassembly.
     bool b0;
     bool b1;
     bool chamberFan; // b2, +0x02
@@ -733,10 +734,8 @@ public:
     uint8_t pad0[0x3ec];
     bool m_localFileUpdateStatus; // +0x3ec (setLocalFileUpdateStatus 0x1b19d4: strb [r0,#0x3ec])
     uint8_t pad1[0x53];
-    // +0x440 canonical name m_connected per app_client.cpp
-    // (getAppConnection 0x1b1108: ldrb [r0,#0x440]); kept as
-    // m_appConnection here (accessor name), same offset.
-    bool m_appConnection;         // +0x440
+    bool m_connected;             // +0x440 (canonical per app_client.cpp;
+                                  // getAppConnection 0x1b1108: ldrb [r0,#0x440])
 
     bool getAppConnection();
     void setLocalFileUpdateStatus(bool status);
@@ -745,7 +744,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x001b1108
 bool AppClient::getAppConnection()
 {
-    return m_appConnection;
+    return m_connected;
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b19d4
