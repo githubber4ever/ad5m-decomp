@@ -49,7 +49,13 @@ def main(argv: list[str]) -> int:
     boot_img, outdir = argv[1], Path(argv[2])
     outdir.mkdir(parents=True, exist_ok=True)
 
-    with open(boot_img, "rb") as f:
+    try:
+        img_file = open(boot_img, "rb")
+    except OSError as exc:
+        sys.stderr.write(f"ERROR: cannot open {boot_img}: {exc.strerror or exc}\n")
+        return 1
+
+    with img_file as f:
         hdr = f.read(HEADER_SIZE)
         if len(hdr) != HEADER_SIZE:
             sys.stderr.write("ERROR: short read on header\n")
@@ -77,8 +83,16 @@ def main(argv: list[str]) -> int:
             sys.stderr.write(f"ERROR: bad magic {magic!r}\n")
             return 1
 
-        if page_size == 0 or page_size & (page_size - 1):
+        if page_size < HEADER_SIZE or page_size & (page_size - 1):
             sys.stderr.write(f"ERROR: invalid page_size {page_size}\n")
+            return 1
+
+        if header_version != 0:
+            sys.stderr.write(f"ERROR: unsupported header_version {header_version} (only v0)\n")
+            return 1
+
+        if kernel_size == 0:
+            sys.stderr.write("ERROR: invalid kernel_size 0\n")
             return 1
 
         name = name.rstrip(b"\x00").decode("utf-8", "replace")
