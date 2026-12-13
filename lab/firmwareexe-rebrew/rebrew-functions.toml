@@ -103889,7 +103889,7 @@ status = "EXACT"
 measured_at = "2026-12-13T06:57:02+00:00"
 ["FIRMWAREEXE.0x00269908"]
 size = 42
-file = "src/firmwareexe/ff_batch9_moc_metacall.cpp"
+file = "src/firmwareexe/moc_metacast.cpp"
 name = "SelectDialog::qt_metacall"
 kind = "FUNCTION"
 symbol = "_ZN12SelectDialog11qt_metacallEN11QMetaObject4CallEiPPv"
@@ -103986,7 +103986,7 @@ status = "EXACT"
 measured_at = "2026-12-13T06:57:02+00:00"
 ["FIRMWAREEXE.0x0026aeec"]
 size = 42
-file = "src/firmwareexe/ff_batch9_moc_metacall.cpp"
+file = "src/firmwareexe/moc_metacast.cpp"
 name = "NetworkEth::qt_metacall"
 kind = "FUNCTION"
 symbol = "_ZN10NetworkEth11qt_metacallEN11QMetaObject4CallEiPPv"
@@ -104979,7 +104979,7 @@ status = "EXACT"
 measured_at = "2026-12-13T06:57:03+00:00"
 ["FIRMWAREEXE.0x0026d7e0"]
 size = 42
-file = "src/firmwareexe/ff_batch9_moc_metacall.cpp"
+file = "src/firmwareexe/moc_metacast.cpp"
 name = "GuiderPrintState::qt_metacall"
 kind = "FUNCTION"
 symbol = "_ZN16GuiderPrintState11qt_metacallEN11QMetaObject4CallEiPPv"
@@ -128618,7 +128618,7 @@ writer = "test"
 measured_at = "2026-12-13T17:48:04+00:00"
 ["FIRMWAREEXE.0x00271e38"]
 size = 348
-file = "src/firmwareexe/ff_batch10_net_cloud2.cpp"
+file = "src/firmwareexe/moc_metacast.cpp"
 name = "NimManager::qt_static_metacall"
 kind = "FUNCTION"
 symbol = "_ZN10NimManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv"
