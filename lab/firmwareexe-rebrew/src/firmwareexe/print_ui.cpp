@@ -191,7 +191,7 @@ extern GetConfigFile *getConfigFile();
 struct Ui_Print {
     uint8_t pad0[0xd0];
     QWidget *btnExclude; // +0xd0
-    uint8_t pad1[0x18];
+    uint8_t pad1[0x14]; // +0xd4..+0xe7
     // initPrintStep step widgets; canonical offsets in
     // ff_batch10_ui_core.cpp Ui::Print (stepIcon_e8 +0xe8,
     // stepLabel1..4 +0xf0..+0xfc, stepLine_104 +0x104).
