@@ -40,13 +40,3 @@ void FlashConfig::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
     }
     (void)_a;
 }
-int FlashConfig::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
-{
-    _id = QDialog::qt_metacall(_c, _id, _a);
-    if (_id < 0) return _id;
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 3) qt_static_metacall(this, _c, _id, _a);
-        _id -= 3;
-    }
-    return _id;
-}
