@@ -698,8 +698,8 @@ void Config::initFilamentConfig()
 // SYMBOL: _ZN6Config11setUserInfoERKSsS1_
 void Config::setUserInfo(const std::string &name, const std::string &img)
 {
-    *reinterpret_cast<std::string *>(raw + 0x24c) = img;
-    *reinterpret_cast<std::string *>(raw + 0x248) = name;
+    *reinterpret_cast<std::string *>(raw + 0x24c) = name;
+    *reinterpret_cast<std::string *>(raw + 0x248) = img;
     Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x250);
     j["userImage"] = Json::Value(img);
     j["userName"] = Json::Value(name);
