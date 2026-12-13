@@ -98,7 +98,8 @@ size_t timezoneWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
 }
 
 namespace WIFINAMESPACE {
-// 0x000d372c
+// ADDRESS: FIRMWAREEXE 0x000d372c
+// SYMBOL: _ZN13WIFINAMESPACE18wifiCountryWriteCbEPvjjS0_
 size_t wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
 {
     if (!userp)
@@ -162,7 +163,10 @@ public:
     virtual ~GlobalApplication();
 };
 
-// 0x001a9ca4 (D1) and 0x001a9cc0 (D0)
+// ADDRESS: FIRMWAREEXE 0x001a9ca4
+// SYMBOL: _ZN17GlobalApplicationD1Ev
+// ADDRESS: FIRMWAREEXE 0x001a9cc0
+// SYMBOL: _ZN17GlobalApplicationD0Ev
 GlobalApplication::~GlobalApplication()
 {
 }
@@ -173,7 +177,10 @@ public:
     virtual ~OssLogUploader();
 };
 
-// 0x0025d740 (D1) and 0x0025d75c (D0)
+// ADDRESS: FIRMWAREEXE 0x0025d740
+// SYMBOL: _ZN14OssLogUploaderD1Ev
+// ADDRESS: FIRMWAREEXE 0x0025d75c
+// SYMBOL: _ZN14OssLogUploaderD0Ev
 OssLogUploader::~OssLogUploader()
 {
     cancel();
@@ -192,7 +199,8 @@ public:
     void getQueueListFile(std::vector<ffsdk::FileInfo> &out);
 };
 
-// 0x00068688
+// ADDRESS: FIRMWAREEXE 0x00068688
+// SYMBOL: _ZN12ShowFileList16getQueueListFileERSt6vectorIN5ffsdk8FileInfoESaIS2_EE
 void ShowFileList::getQueueListFile(std::vector<ffsdk::FileInfo> &out)
 {
     out = m_queueList;
@@ -271,7 +279,8 @@ struct AppRegInfo {
     AppRegInfo();
 };
 
-// 0x001d261c
+// ADDRESS: FIRMWAREEXE 0x001d261c
+// SYMBOL: _ZN10AppRegInfoC1Ev
 AppRegInfo::AppRegInfo() {}
 
 class CloudDecompressingDialog : public QWidget {

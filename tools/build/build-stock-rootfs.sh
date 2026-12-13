@@ -179,6 +179,11 @@ case "$MODEL" in
         ;;
 esac
 
+if ! [[ "$FAKE_TIME" =~ ^[0-9]+$ ]]; then
+    echo "ERROR: --fake-time must be a non-negative integer epoch, got '$FAKE_TIME'" >&2
+    exit 2
+fi
+
 run_stage() {
     local stage="$1"
     shift

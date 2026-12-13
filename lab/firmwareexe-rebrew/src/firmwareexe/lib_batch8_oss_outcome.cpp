@@ -4,6 +4,11 @@
 #include <string>
 #include <memory>
 
+// LIBRARY: AlibabaCloud::OSS::Outcome<...> instantiations (208 VAs,
+// see rebrew-functions.toml file=this) — third-party Aliyun OSS C++
+// SDK template code, not first-party FUNCTION. Explicit-instantiation
+// tail below emits them; anchor comments live in rebrew metadata.
+
 namespace AlibabaCloud {
 namespace OSS {
 
