@@ -97,7 +97,7 @@ int main(void) {
     uint32_t saved[106], parameters[60] = {0};
     unsigned trial, i, lane, index, value, mode, flag, polls;
     for (i = 0; i < 4; ++i)
-        if (mmap((void *)bases[i], 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0) != (void *)bases[i]) return 1;
+        if (mmap((void *)(uintptr_t)bases[i], 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0) != (void *)(uintptr_t)bases[i]) return 1;
     action.sa_sigaction = fault; action.sa_flags = SA_SIGINFO; sigemptyset(&action.sa_mask);
     if (sigaction(SIGSEGV, &action, 0)) return 2;
     for (trial = 0; trial < 3; ++trial) {

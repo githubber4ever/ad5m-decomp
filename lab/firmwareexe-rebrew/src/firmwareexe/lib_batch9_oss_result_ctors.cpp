@@ -338,9 +338,12 @@ CopyObjectResult::CopyObjectResult(const std::string &data) : CopyObjectResult()
 
 // ADDRESS: FIRMWAREEXE 0x003684cc
 CopyObjectResult::CopyObjectResult(const std::shared_ptr<std::iostream> &data) : CopyObjectResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -351,9 +354,12 @@ DeleteObjectVersionsResult::DeleteObjectVersionsResult(const std::string &data) 
 
 // ADDRESS: FIRMWAREEXE 0x00364b88
 DeleteObjectVersionsResult::DeleteObjectVersionsResult(const std::shared_ptr<std::iostream> &data) : DeleteObjectVersionsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -364,9 +370,12 @@ DeleteObjectsResult::DeleteObjectsResult(const std::string &data) : DeleteObject
 
 // ADDRESS: FIRMWAREEXE 0x00365ccc
 DeleteObjectsResult::DeleteObjectsResult(const std::shared_ptr<std::iostream> &data) : DeleteObjectsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -377,9 +386,12 @@ GetBucketAclResult::GetBucketAclResult(const std::string &data) : GetBucketAclRe
 
 // ADDRESS: FIRMWAREEXE 0x00359eb4
 GetBucketAclResult::GetBucketAclResult(const std::shared_ptr<std::iostream> &data) : GetBucketAclResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -390,9 +402,12 @@ GetBucketCorsResult::GetBucketCorsResult(const std::string &data) : GetBucketCor
 
 // ADDRESS: FIRMWAREEXE 0x0035cf44
 GetBucketCorsResult::GetBucketCorsResult(const std::shared_ptr<std::iostream> &data) : GetBucketCorsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -403,9 +418,12 @@ GetBucketEncryptionResult::GetBucketEncryptionResult(const std::string &data) : 
 
 // ADDRESS: FIRMWAREEXE 0x0035a23c
 GetBucketEncryptionResult::GetBucketEncryptionResult(const std::shared_ptr<std::iostream> &data) : GetBucketEncryptionResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -416,9 +434,12 @@ GetBucketInfoResult::GetBucketInfoResult(const std::string &data) : GetBucketInf
 
 // ADDRESS: FIRMWAREEXE 0x00359580
 GetBucketInfoResult::GetBucketInfoResult(const std::shared_ptr<std::iostream> &data) : GetBucketInfoResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -429,9 +450,12 @@ GetBucketInventoryConfigurationResult::GetBucketInventoryConfigurationResult(con
 
 // ADDRESS: FIRMWAREEXE 0x00357a60
 GetBucketInventoryConfigurationResult::GetBucketInventoryConfigurationResult(const std::shared_ptr<std::iostream> &data) : GetBucketInventoryConfigurationResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -442,9 +466,12 @@ GetBucketLifecycleResult::GetBucketLifecycleResult(const std::string &data) : Ge
 
 // ADDRESS: FIRMWAREEXE 0x0035aa5c
 GetBucketLifecycleResult::GetBucketLifecycleResult(const std::shared_ptr<std::iostream> &data) : GetBucketLifecycleResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -455,9 +482,12 @@ GetBucketLocationResult::GetBucketLocationResult(const std::string &data) : GetB
 
 // ADDRESS: FIRMWAREEXE 0x0035d768
 GetBucketLocationResult::GetBucketLocationResult(const std::shared_ptr<std::iostream> &data) : GetBucketLocationResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -468,9 +498,12 @@ GetBucketLoggingResult::GetBucketLoggingResult(const std::string &data) : GetBuc
 
 // ADDRESS: FIRMWAREEXE 0x0035f1d4
 GetBucketLoggingResult::GetBucketLoggingResult(const std::shared_ptr<std::iostream> &data) : GetBucketLoggingResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -481,9 +514,12 @@ GetBucketPaymentResult::GetBucketPaymentResult(const std::string &data) : GetBuc
 
 // ADDRESS: FIRMWAREEXE 0x0035a80c
 GetBucketPaymentResult::GetBucketPaymentResult(const std::shared_ptr<std::iostream> &data) : GetBucketPaymentResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -494,9 +530,12 @@ GetBucketPolicyResult::GetBucketPolicyResult(const std::string &data) : GetBucke
 
 // ADDRESS: FIRMWAREEXE 0x0035f010
 GetBucketPolicyResult::GetBucketPolicyResult(const std::shared_ptr<std::iostream> &data) : GetBucketPolicyResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -507,9 +546,12 @@ GetBucketQosInfoResult::GetBucketQosInfoResult(const std::string &data) : GetBuc
 
 // ADDRESS: FIRMWAREEXE 0x0035f784
 GetBucketQosInfoResult::GetBucketQosInfoResult(const std::shared_ptr<std::iostream> &data) : GetBucketQosInfoResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -520,9 +562,12 @@ GetBucketRefererResult::GetBucketRefererResult(const std::string &data) : GetBuc
 
 // ADDRESS: FIRMWAREEXE 0x0035a4fc
 GetBucketRefererResult::GetBucketRefererResult(const std::shared_ptr<std::iostream> &data) : GetBucketRefererResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -533,9 +578,12 @@ GetBucketStatResult::GetBucketStatResult(const std::string &data) : GetBucketSta
 
 // ADDRESS: FIRMWAREEXE 0x0035cc48
 GetBucketStatResult::GetBucketStatResult(const std::shared_ptr<std::iostream> &data) : GetBucketStatResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -546,9 +594,12 @@ GetBucketStorageCapacityResult::GetBucketStorageCapacityResult(const std::string
 
 // ADDRESS: FIRMWAREEXE 0x003574a8
 GetBucketStorageCapacityResult::GetBucketStorageCapacityResult(const std::shared_ptr<std::iostream> &data) : GetBucketStorageCapacityResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -559,9 +610,12 @@ GetBucketTaggingResult::GetBucketTaggingResult(const std::string &data) : GetBuc
 
 // ADDRESS: FIRMWAREEXE 0x0035d998
 GetBucketTaggingResult::GetBucketTaggingResult(const std::shared_ptr<std::iostream> &data) : GetBucketTaggingResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -572,9 +626,12 @@ GetBucketVersioningResult::GetBucketVersioningResult(const std::string &data) : 
 
 // ADDRESS: FIRMWAREEXE 0x0035d518
 GetBucketVersioningResult::GetBucketVersioningResult(const std::shared_ptr<std::iostream> &data) : GetBucketVersioningResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -585,9 +642,12 @@ GetBucketWebsiteResult::GetBucketWebsiteResult(const std::string &data) : GetBuc
 
 // ADDRESS: FIRMWAREEXE 0x0035f4a0
 GetBucketWebsiteResult::GetBucketWebsiteResult(const std::shared_ptr<std::iostream> &data) : GetBucketWebsiteResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -598,9 +658,12 @@ GetBucketWormResult::GetBucketWormResult(const std::string &data) : GetBucketWor
 
 // ADDRESS: FIRMWAREEXE 0x00357714
 GetBucketWormResult::GetBucketWormResult(const std::shared_ptr<std::iostream> &data) : GetBucketWormResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -611,9 +674,12 @@ GetLiveChannelHistoryResult::GetLiveChannelHistoryResult(const std::string &data
 
 // ADDRESS: FIRMWAREEXE 0x00370d00
 GetLiveChannelHistoryResult::GetLiveChannelHistoryResult(const std::shared_ptr<std::iostream> &data) : GetLiveChannelHistoryResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -624,9 +690,12 @@ GetLiveChannelInfoResult::GetLiveChannelInfoResult(const std::string &data) : Ge
 
 // ADDRESS: FIRMWAREEXE 0x0037084c
 GetLiveChannelInfoResult::GetLiveChannelInfoResult(const std::shared_ptr<std::iostream> &data) : GetLiveChannelInfoResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -637,9 +706,12 @@ GetLiveChannelStatResult::GetLiveChannelStatResult(const std::string &data) : Ge
 
 // ADDRESS: FIRMWAREEXE 0x00370120
 GetLiveChannelStatResult::GetLiveChannelStatResult(const std::shared_ptr<std::iostream> &data) : GetLiveChannelStatResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -650,9 +722,12 @@ GetObjectAclResult::GetObjectAclResult(const std::string &data) : GetObjectAclRe
 
 // ADDRESS: FIRMWAREEXE 0x00363174
 GetObjectAclResult::GetObjectAclResult(const std::shared_ptr<std::iostream> &data) : GetObjectAclResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -663,9 +738,12 @@ GetObjectTaggingResult::GetObjectTaggingResult(const std::string &data) : GetObj
 
 // ADDRESS: FIRMWAREEXE 0x003635a4
 GetObjectTaggingResult::GetObjectTaggingResult(const std::shared_ptr<std::iostream> &data) : GetObjectTaggingResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -676,9 +754,12 @@ GetUserQosInfoResult::GetUserQosInfoResult(const std::string &data) : GetUserQos
 
 // ADDRESS: FIRMWAREEXE 0x0035fe90
 GetUserQosInfoResult::GetUserQosInfoResult(const std::shared_ptr<std::iostream> &data) : GetUserQosInfoResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -689,9 +770,12 @@ GetVodPlaylistResult::GetVodPlaylistResult(const std::string &data) : GetVodPlay
 
 // ADDRESS: FIRMWAREEXE 0x00371704
 GetVodPlaylistResult::GetVodPlaylistResult(const std::shared_ptr<std::iostream> &data) : GetVodPlaylistResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -702,9 +786,12 @@ InitiateMultipartUploadResult::InitiateMultipartUploadResult(const std::string &
 
 // ADDRESS: FIRMWAREEXE 0x0036cddc
 InitiateMultipartUploadResult::InitiateMultipartUploadResult(const std::shared_ptr<std::iostream> &data) : InitiateMultipartUploadResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -715,9 +802,12 @@ ListBucketInventoryConfigurationsResult::ListBucketInventoryConfigurationsResult
 
 // ADDRESS: FIRMWAREEXE 0x0035ddf0
 ListBucketInventoryConfigurationsResult::ListBucketInventoryConfigurationsResult(const std::shared_ptr<std::iostream> &data) : ListBucketInventoryConfigurationsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -728,9 +818,12 @@ ListBucketsResult::ListBucketsResult(const std::string &data) : ListBucketsResul
 
 // ADDRESS: FIRMWAREEXE 0x0035684c
 ListBucketsResult::ListBucketsResult(const std::shared_ptr<std::iostream> &data) : ListBucketsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -741,9 +834,12 @@ ListLiveChannelResult::ListLiveChannelResult(const std::string &data) : ListLive
 
 // ADDRESS: FIRMWAREEXE 0x0036f308
 ListLiveChannelResult::ListLiveChannelResult(const std::shared_ptr<std::iostream> &data) : ListLiveChannelResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -754,9 +850,12 @@ ListMultipartUploadsResult::ListMultipartUploadsResult(const std::string &data) 
 
 // ADDRESS: FIRMWAREEXE 0x0036ad80
 ListMultipartUploadsResult::ListMultipartUploadsResult(const std::shared_ptr<std::iostream> &data) : ListMultipartUploadsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -767,9 +866,12 @@ ListObjectVersionsResult::ListObjectVersionsResult(const std::string &data) : Li
 
 // ADDRESS: FIRMWAREEXE 0x003611b0
 ListObjectVersionsResult::ListObjectVersionsResult(const std::shared_ptr<std::iostream> &data) : ListObjectVersionsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -780,9 +882,12 @@ ListObjectsResult::ListObjectsResult(const std::string &data) : ListObjectsResul
 
 // ADDRESS: FIRMWAREEXE 0x0036917c
 ListObjectsResult::ListObjectsResult(const std::shared_ptr<std::iostream> &data) : ListObjectsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -793,9 +898,12 @@ ListObjectsV2Result::ListObjectsV2Result(const std::string &data) : ListObjectsV
 
 // ADDRESS: FIRMWAREEXE 0x00363a38
 ListObjectsV2Result::ListObjectsV2Result(const std::shared_ptr<std::iostream> &data) : ListObjectsV2Result() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -806,9 +914,12 @@ ListPartsResult::ListPartsResult(const std::string &data) : ListPartsResult() {
 
 // ADDRESS: FIRMWAREEXE 0x0036e428
 ListPartsResult::ListPartsResult(const std::shared_ptr<std::iostream> &data) : ListPartsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
@@ -819,9 +930,12 @@ PutLiveChannelResult::PutLiveChannelResult(const std::string &data) : PutLiveCha
 
 // ADDRESS: FIRMWAREEXE 0x0036efec
 PutLiveChannelResult::PutLiveChannelResult(const std::shared_ptr<std::iostream> &data) : PutLiveChannelResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
+    std::string str;
+    if (data) {
+        std::istreambuf_iterator<char> isb(*data.get());
+        std::istreambuf_iterator<char> end;
+        str.assign(isb, end);
+    }
     *this = str;
 }
 
