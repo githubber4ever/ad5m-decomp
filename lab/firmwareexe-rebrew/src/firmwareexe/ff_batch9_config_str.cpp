@@ -692,10 +692,11 @@ void Config::initFilamentConfig()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f23a0
+// SYMBOL: _ZN6Config11setUserInfoERKSsS1_
 void Config::setUserInfo(const std::string &name, const std::string &img)
 {
-    *reinterpret_cast<std::string *>(raw + 0x24c) = name;
-    *reinterpret_cast<std::string *>(raw + 0x248) = img;
+    *reinterpret_cast<std::string *>(raw + 0x24c) = img;
+    *reinterpret_cast<std::string *>(raw + 0x248) = name;
     Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x250);
     j["userImage"] = Json::Value(img);
     j["userName"] = Json::Value(name);
@@ -705,6 +706,7 @@ void Config::setUserInfo(const std::string &name, const std::string &img)
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f2450
+// SYMBOL: _ZN6Config11getUserNameEv
 std::string Config::getUserName()
 {
     Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x250);
@@ -717,6 +719,7 @@ std::string Config::getUserName()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f2558
+// SYMBOL: _ZN6Config12getUserImageEv
 std::string Config::getUserImage()
 {
     Json::Value &j = *reinterpret_cast<Json::Value *>(raw + 0x250);
