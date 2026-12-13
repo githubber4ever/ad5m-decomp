@@ -89,6 +89,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000684c4
+// SYMBOL: _ZN12ShowFileList15refreshCheckBoxEiRK7QString
 void ShowFileList::refreshCheckBox(int idx, const QString &name)
 {
     if ((unsigned int)idx > 5)
@@ -106,8 +107,11 @@ void ShowFileList::refreshCheckBox(int idx, const QString &name)
 // ============================================================
 
 namespace WIFINAMESPACE {
+bool isCountryKeyLine(const std::string &line);
+}
 // ADDRESS: FIRMWAREEXE 0x000d3790
-bool isCountryKeyLine(const std::string &line)
+// SYMBOL: _ZN13WIFINAMESPACE16isCountryKeyLineERKSs
+bool WIFINAMESPACE::isCountryKeyLine(const std::string &line)
 {
     size_t pos = line.find("country=");
     if (pos == std::string::npos)
@@ -117,7 +121,6 @@ bool isCountryKeyLine(const std::string &line)
             return false;
     }
     return true;
-}
 }
 
 class Utils {
@@ -148,6 +151,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0023c80c
+// SYMBOL: _ZN10GuiderWifi18hideOneLableDialogEv
 void GuiderWifi::hideOneLableDialog()
 {
     showList();
@@ -191,6 +195,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0023153c
+// SYMBOL: _ZN12CameraFacadeD1Ev
 CameraFacade::~CameraFacade()
 {
     if (m_camera) {
@@ -224,6 +229,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00079b20
+// SYMBOL: _ZN8Settings14showStepDetailEv
 void Settings::showStepDetail()
 {
     if (m_b1 && m_b2) {
@@ -256,6 +262,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0020ff48
+// SYMBOL: _ZN13OrcaMulticast4stopEv
 int OrcaMulticast::stop()
 {
     if (Utils::isThreadExists(m_tid)) {
@@ -309,6 +316,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0016be24
+// SYMBOL: _ZN12DownLoadFile17downloadSaveToStrEPKcPc
 int DownLoadFile::downloadSaveToStr(const char *url, char *out)
 {
     int ret = -1;

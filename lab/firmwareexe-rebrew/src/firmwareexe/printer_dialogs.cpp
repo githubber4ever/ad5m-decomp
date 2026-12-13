@@ -84,6 +84,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0017d7d8
+// SYMBOL: _ZN10CustomTemp17on_cancel_clickedEv
 void CustomTemp::on_cancel_clicked()
 {
     close();
@@ -143,12 +144,14 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0011f6a4
+// SYMBOL: _ZN14UnloadFilament16on_close_clickedEv
 void UnloadFilament::on_close_clicked()
 {
     closeWidget();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011f6a8
+// SYMBOL: _ZN14UnloadFilament27on_showFilamentType_clickedEv
 void UnloadFilament::on_showFilamentType_clicked()
 {
     if (!g_selectFilament) {
@@ -160,6 +163,7 @@ void UnloadFilament::on_showFilamentType_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011f704
+// SYMBOL: _ZN14UnloadFilament11confirmTypeE13Filament_Typei
 void UnloadFilament::confirmType(Filament_Type type, int temp)
 {
     QObject::disconnect(g_selectFilament, "2sig_confirmType(Filament_Type,int)",
@@ -169,6 +173,7 @@ void UnloadFilament::confirmType(Filament_Type type, int temp)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011f738
+// SYMBOL: _ZN14UnloadFilament17on_btnPLA_clickedEv
 void UnloadFilament::on_btnPLA_clicked()
 {
     m_targetTemp = 220;
@@ -176,6 +181,7 @@ void UnloadFilament::on_btnPLA_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011f744
+// SYMBOL: _ZN14UnloadFilament20on_btnPLA_CF_clickedEv
 void UnloadFilament::on_btnPLA_CF_clicked()
 {
     m_targetTemp = 220;
@@ -183,6 +189,7 @@ void UnloadFilament::on_btnPLA_CF_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011f750
+// SYMBOL: _ZN14UnloadFilament17on_btnABS_clickedEv
 void UnloadFilament::on_btnABS_clicked()
 {
     m_targetTemp = 240;
@@ -190,6 +197,7 @@ void UnloadFilament::on_btnABS_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011f75c
+// SYMBOL: _ZN14UnloadFilament18on_btnPETG_clickedEv
 void UnloadFilament::on_btnPETG_clicked()
 {
     m_targetTemp = 240;
@@ -197,6 +205,7 @@ void UnloadFilament::on_btnPETG_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011f768
+// SYMBOL: _ZN14UnloadFilament21on_btnPETG_CF_clickedEv
 void UnloadFilament::on_btnPETG_CF_clicked()
 {
     m_targetTemp = 250;
@@ -204,6 +213,7 @@ void UnloadFilament::on_btnPETG_CF_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011f774
+// SYMBOL: _ZN14UnloadFilament16on_btnPA_clickedEv
 void UnloadFilament::on_btnPA_clicked()
 {
     m_targetTemp = 260;
@@ -211,6 +221,7 @@ void UnloadFilament::on_btnPA_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011f780
+// SYMBOL: _ZN14UnloadFilament18on_btnPAHT_clickedEv
 void UnloadFilament::on_btnPAHT_clicked()
 {
     m_targetTemp = 280;
@@ -218,6 +229,7 @@ void UnloadFilament::on_btnPAHT_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011f78c
+// SYMBOL: _ZN14UnloadFilament19on_btnPA_CF_clickedEv
 void UnloadFilament::on_btnPA_CF_clicked()
 {
     m_targetTemp = 300;
@@ -225,6 +237,7 @@ void UnloadFilament::on_btnPA_CF_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011f798
+// SYMBOL: _ZN14UnloadFilament20on_btnPET_CF_clickedEv
 void UnloadFilament::on_btnPET_CF_clicked()
 {
     m_targetTemp = 300;
@@ -232,6 +245,7 @@ void UnloadFilament::on_btnPET_CF_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011f7a4
+// SYMBOL: _ZN14UnloadFilament21on_defineType_clickedEv
 void UnloadFilament::on_defineType_clicked()
 {
     if (!g_customTemp) {
@@ -243,6 +257,7 @@ void UnloadFilament::on_defineType_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011f800
+// SYMBOL: _ZN14UnloadFilament12getTempValueEi
 void UnloadFilament::getTempValue(int temp)
 {
     m_targetTemp = temp;
@@ -275,6 +290,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000cd4bc
+// SYMBOL: _ZN7HotPlug4stopEv
 bool HotPlug::stop()
 {
     if (m_thread != 0) {
@@ -285,12 +301,14 @@ bool HotPlug::stop()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000cd4d8
+// SYMBOL: _ZN7HotPlug21emitCameraNotifyEventE12dev_action_t
 void HotPlug::emitCameraNotifyEvent(dev_action_t action)
 {
     cameraNotifyEvent(action);
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ce668
+// SYMBOL: _ZN7HotPlug5startEv
 bool HotPlug::start()
 {
     if (m_thread != 0) {
@@ -321,6 +339,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000d146c
+// SYMBOL: _ZN19PrintCompleteDialog18on_confirm_clickedEv
 void PrintCompleteDialog::on_confirm_clicked()
 {
     setVisible(false);
@@ -329,6 +348,7 @@ void PrintCompleteDialog::on_confirm_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000d1488
+// SYMBOL: _ZN19PrintCompleteDialog15on_next_clickedEv
 void PrintCompleteDialog::on_next_clicked()
 {
     setVisible(false);
@@ -337,6 +357,7 @@ void PrintCompleteDialog::on_next_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000d14a4
+// SYMBOL: _ZN19PrintCompleteDialog16on_close_clickedEv
 void PrintCompleteDialog::on_close_clicked()
 {
     setVisible(false);
@@ -355,6 +376,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002354a4
+// SYMBOL: _ZN19CompletePrintDialog13setStateClearEv
 void CompletePrintDialog::setStateClear()
 {
     sig_close();
@@ -362,6 +384,7 @@ void CompletePrintDialog::setStateClear()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002354b8
+// SYMBOL: _ZN19CompletePrintDialog16on_close_clickedEv
 void CompletePrintDialog::on_close_clicked()
 {
     sig_close();
@@ -369,6 +392,7 @@ void CompletePrintDialog::on_close_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002354cc
+// SYMBOL: _ZN19CompletePrintDialog15on_next_clickedEv
 void CompletePrintDialog::on_next_clicked()
 {
     sig_next();
@@ -431,6 +455,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00191704
+// SYMBOL: _ZN16GuiderLevelPrint20on_zAutoStop_clickedEv
 void GuiderLevelPrint::on_zAutoStop_clicked()
 {
     if (!g_guiderFilament) {
@@ -441,6 +466,7 @@ void GuiderLevelPrint::on_zAutoStop_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019174c
+// SYMBOL: _ZN16GuiderLevelPrint21on_zAutoAgain_clickedEv
 void GuiderLevelPrint::on_zAutoAgain_clicked()
 {
     ui->w20->setVisible(true);
@@ -450,6 +476,7 @@ void GuiderLevelPrint::on_zAutoAgain_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00191be0
+// SYMBOL: _ZN16GuiderLevelPrint15on_back_clickedEv
 void GuiderLevelPrint::on_back_clicked()
 {
     if (!g_guiderStart) {
@@ -460,6 +487,7 @@ void GuiderLevelPrint::on_back_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00191c24
+// SYMBOL: _ZN16GuiderLevelPrint15on_drop_clickedEv
 void GuiderLevelPrint::on_drop_clicked()
 {
     if (!g_guiderFilament) {
@@ -510,6 +538,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0023773c
+// SYMBOL: _ZN10GuiderWifi19closeOneLabelDialogEv
 void GuiderWifi::closeOneLabelDialog()
 {
     if (g_oneLableDialog) {
@@ -519,6 +548,7 @@ void GuiderWifi::closeOneLabelDialog()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00237820
+// SYMBOL: _ZN10GuiderWifi22endInitWiFiListAndShowEv
 void GuiderWifi::endInitWiFiListAndShow()
 {
     sig_hideOneLableDialog();
@@ -526,18 +556,21 @@ void GuiderWifi::endInitWiFiListAndShow()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00237830
+// SYMBOL: _ZN10GuiderWifi13closeKeyboardEv
 void GuiderWifi::closeKeyboard()
 {
     ui->w34->setEnabled(true);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0023783c
+// SYMBOL: _ZN10GuiderWifi12enableSwitchEv
 void GuiderWifi::enableSwitch()
 {
     ui->w34->setEnabled(true);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00237b80
+// SYMBOL: _ZN10GuiderWifi24changeUIForWIFIConnectedE7QString
 void GuiderWifi::changeUIForWIFIConnected(QString ssid)
 {
     m_connectedSsid = ssid;
@@ -546,6 +579,7 @@ void GuiderWifi::changeUIForWIFIConnected(QString ssid)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00237ba8
+// SYMBOL: _ZN10GuiderWifi15on_drop_clickedEv
 void GuiderWifi::on_drop_clicked()
 {
     if (!g_guiderLevelPrint) {
@@ -556,6 +590,7 @@ void GuiderWifi::on_drop_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0023817c
+// SYMBOL: _ZN10GuiderWifi16connectedEapWifiEv
 void GuiderWifi::connectedEapWifi()
 {
     changeUIForWIFIConnecting();
@@ -565,6 +600,7 @@ void GuiderWifi::connectedEapWifi()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0023b348
+// SYMBOL: _ZN10GuiderWifi17startInitWiFiListEv
 void GuiderWifi::startInitWiFiList()
 {
     m_wifi->scan(m_apList);

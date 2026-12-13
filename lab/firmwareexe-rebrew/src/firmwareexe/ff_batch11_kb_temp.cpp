@@ -1042,6 +1042,33 @@ bool Settings::checkGoHome()
     return isHome;
 }
 
+// ADDRESS: FIRMWAREEXE 0x000785d4
+// SYMBOL: _ZN8Settings27on_tabWidget_currentChangedEi
+void Settings::on_tabWidget_currentChanged(int index)
+{
+    switch (index) {
+    case 0:
+    case 1:
+        m_unk1f0 = false;
+        break;
+    case 2:
+        initSettingCloudWidget();
+        break;
+    case 3:
+        initSettingCalibrationWidget();
+        break;
+    case 4:
+        initSettingCameraWidget();
+        break;
+    case 5:
+        initSettingFilterWidget();
+        break;
+    default:
+        m_unk1f0 = false;
+        break;
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x000785fc
 // SYMBOL: _ZN8Settings24on_cameraPicture_clickedEv
 void Settings::on_cameraPicture_clicked()
