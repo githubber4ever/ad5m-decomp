@@ -9,7 +9,9 @@ repo=$(cd "$(dirname "$0")/../.." && pwd)
 archive=$(realpath "$1")
 out=$(realpath -m "$2")
 reference=${3:-}
-[[ -z "$reference" ]] || reference=$(realpath "$reference")
+if [[ -n "$reference" ]]; then
+    reference=$(realpath "$reference")
+fi
 [[ ! -e "$out" ]] || { echo "Output directory must be new: $out" >&2; exit 1; }
 python3 - "$archive" "$reference" <<'PYPREFLIGHT'
 from pathlib import Path
@@ -109,6 +111,9 @@ post_copy_patches=("$patchdir/0032-source-standby-host-unwind-directives.patch"
                    "$patchdir/0044-source-wave12-keybox.patch"
                    "$patchdir/0045-source-wave12-utils.patch"
                    "$patchdir/0046-source-wave12-drm.patch")
+for f in "${patches[@]}" "${post_copy_patches[@]}"; do
+    [[ -f "$f" ]] || { echo "Missing patch file: $f" >&2; exit 1; }
+done
 for source_patch in "${patches[@]}"; do
     patch --batch --forward --fuzz=0 -s -p1 -d "$out/source-tree" < "$source_patch"
 done

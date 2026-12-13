@@ -73,6 +73,10 @@ void XMLUtil::ToStr(unsigned v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%u", v);
 }
 
+void XMLUtil::ToStr(bool v, char* buffer, int bufferSize) {
+    snprintf(buffer, bufferSize, "%d", v ? 1 : 0);
+}
+
 // ADDRESS: FIRMWAREEXE 0x0034a824
 void XMLUtil::ToStr(float v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%.8g", v);
@@ -134,6 +138,8 @@ private:
 void StrPair::Reset() {
     if (_flags & NEEDS_DELETE) {
         delete[] _start;
+        _start = 0;
+        _end = 0;
     }
     _flags = 0;
     _start = 0;
@@ -189,8 +195,6 @@ class __attribute__((visibility("hidden"))) XMLText : public XMLNode {
 public:
     explicit XMLText(XMLDocument* doc);
     virtual ~XMLText();
-private:
-    public:
     bool CData() const;
 private:
     bool _isCData;
@@ -201,6 +205,10 @@ XMLText::XMLText(XMLDocument* doc) : XMLNode(doc), _isCData(false) {}
 
 // ADDRESS: FIRMWAREEXE 0x0034e5a4
 XMLText::~XMLText() {}
+
+bool XMLText::CData() const {
+    return _isCData;
+}
 
 class XMLVisitor {
 public:

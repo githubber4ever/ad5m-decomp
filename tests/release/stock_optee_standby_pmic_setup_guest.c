@@ -11,7 +11,8 @@ static uint32_t init_value;
 static int read_error, write_error, init_error, prepare_status[4];
 int standby_twi_transfer(unsigned write, unsigned address, unsigned reg, uint8_t *value) {
     unsigned n = calls++;
-    if (!value || write > 1 || address != expected_address) bad = 1;
+    if (!value) { bad = 1; return -99; }
+    if (write > 1 || address != expected_address) bad = 1;
     if (prepare_mode) {
         static const unsigned regs[] = {0x48, 0x49, 0x4a, 0x26};
         if (n >= 4 || !write || reg != regs[n] || *value != (n == 3 ? 0x1d : 0xff)) {
@@ -50,7 +51,8 @@ int main(void) {
     for (flags = 0; flags < 65536; ++flags) for (c = 0; c < 4; ++c) {
         unsigned selected = 0;
         for (i = 0; i < 16; ++i)
-            if ((flags & (1u << i)) && standby_pmic_entries[i].control_reg == controls[c])
+            if ((flags & (1u << i)) && (standby_pmic_entries[i].control_mask & 0xff) &&
+                standby_pmic_entries[i].control_reg == controls[c])
                 selected |= (uint8_t)standby_pmic_entries[i].control_mask;
         for (b = 0; b < 4; ++b) {
             unsigned needs_write = (bytes[b] & selected) != (15u & ~selected);

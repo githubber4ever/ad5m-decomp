@@ -237,6 +237,7 @@ class CoreTargetAuditTests(unittest.TestCase):
         self.assertEqual(callee['status'], 'callee-body-match')
         proof_path = Path('docs/board-notes/stock-optee-core-immediates-proof.json')
         proof = json.loads((ROOT / proof_path).read_text())
+        _EmbeddedAudit.ROOT = ROOT
         next(r for r in proof['routines'] if r['section'] == '.text.core_mmu_get_entry')['stock_offset'] = '0xd630'
         with tempfile.TemporaryDirectory() as folder:
             altered = Path(folder) / proof_path

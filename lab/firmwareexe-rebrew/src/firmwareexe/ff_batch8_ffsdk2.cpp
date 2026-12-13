@@ -187,15 +187,29 @@ public:
 // ADDRESS: FIRMWAREEXE 0x002caa80
 size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
-    size_t total = size * nmemb;
+    if (!ptr || !userdata) {
+        return 0;
+    }
+    size_t total;
+    if (__builtin_mul_overflow(size, nmemb, &total)) {
+        return 0;
+    }
     WriteBuffer *buf = (WriteBuffer *)userdata;
     if (buf->data == 0) {
+        if (total == static_cast<size_t>(-1)) {
+            return 0;
+        }
         buf->data = (char *)malloc(total + 1);
         if (buf->data == 0) {
             return 0;
         }
     } else {
-        char *p = (char *)realloc(buf->data, buf->len + total + 1);
+        size_t needed;
+        if (__builtin_add_overflow(buf->len, total, &needed) ||
+            __builtin_add_overflow(needed, static_cast<size_t>(1), &needed)) {
+            return 0;
+        }
+        char *p = (char *)realloc(buf->data, needed);
         if (p == 0) {
             return 0;
         }
@@ -273,15 +287,29 @@ public:
 // ADDRESS: FIRMWAREEXE 0x002d2648
 size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
-    size_t total = size * nmemb;
+    if (!ptr || !userdata) {
+        return 0;
+    }
+    size_t total;
+    if (__builtin_mul_overflow(size, nmemb, &total)) {
+        return 0;
+    }
     WriteBuffer *buf = (WriteBuffer *)userdata;
     if (buf->data == 0) {
+        if (total == static_cast<size_t>(-1)) {
+            return 0;
+        }
         buf->data = (char *)malloc(total + 1);
         if (buf->data == 0) {
             return 0;
         }
     } else {
-        char *p = (char *)realloc(buf->data, buf->len + total + 1);
+        size_t needed;
+        if (__builtin_add_overflow(buf->len, total, &needed) ||
+            __builtin_add_overflow(needed, static_cast<size_t>(1), &needed)) {
+            return 0;
+        }
+        char *p = (char *)realloc(buf->data, needed);
         if (p == 0) {
             return 0;
         }
