@@ -40,6 +40,7 @@ class XMLText;
 class XMLDeclaration;
 class XMLAttribute;
 class XMLUnknown;
+class XMLVisitor;
 
 // TU layout: single -O0 -fPIC -fno-exceptions library TU
 // (AlibabaCloud::OSS::tinyxml2, embedded tinyxml2). Class decls hoisted
@@ -111,37 +112,84 @@ public:
     void* _userData;         // +0x2c
     void* _memPool;          // +0x30 (sizeof == 0x34)
 
+    // Stock _ZTVN...XMLNodeE @0x69e040 (80B, .data.rel.ro): slots
+    // 0-11 To* (non-const then const), 12-14 ShallowClone/
+    // ShallowEqual/Accept (pure in base), 15-16 ~XMLNode (NULL,NULL
+    // in abstract base, concrete D1/D0 in derived vtables),
+    // 17 ParseDeep. Declaring only ~XMLNode here emitted 16B
+    // derived vtables (_ZTV...XMLCommentE etc.) whose slot layout
+    // diverges from stock 80B vtables at e.g. 0x69c1e8; pure dtor
+    // between Accept and ParseDeep keeps stock slot order (cf.
+    // tinyxml2.cpp/tinyxml2_extra.cpp XMLNode). Declared-only:
+    // bodies live in sibling TUs; this TU defines only derived
+    // ctors/dtors, whose vptr stores reference these vtables.
     explicit XMLNode(XMLDocument* doc);
-    virtual ~XMLNode();
+    virtual XMLElement* ToElement();
+    virtual XMLText* ToText();
+    virtual XMLComment* ToComment();
+    virtual XMLDocument* ToDocument();
+    virtual XMLDeclaration* ToDeclaration();
+    virtual XMLUnknown* ToUnknown();
+    virtual const XMLElement* ToElement() const;
+    virtual const XMLText* ToText() const;
+    virtual const XMLComment* ToComment() const;
+    virtual const XMLDocument* ToDocument() const;
+    virtual const XMLDeclaration* ToDeclaration() const;
+    virtual const XMLUnknown* ToUnknown() const;
+    virtual XMLNode* ShallowClone(XMLDocument* document) const = 0;
+    virtual bool ShallowEqual(const XMLNode* compare) const = 0;
+    virtual bool Accept(XMLVisitor* visitor) const = 0;
+    virtual ~XMLNode() = 0;
+    virtual char* ParseDeep(char* p, StrPair* pair, int* curLineNumPtr);
     const char* Value() const;
 };
 
 class __attribute__((visibility("hidden"))) XMLComment : public XMLNode {
 public:
     explicit XMLComment(XMLDocument* doc);
+    virtual XMLComment* ToComment();
+    virtual const XMLComment* ToComment() const;
+    virtual XMLNode* ShallowClone(XMLDocument* document) const;
+    virtual bool ShallowEqual(const XMLNode* compare) const;
+    virtual bool Accept(XMLVisitor* visitor) const;
     virtual ~XMLComment();
 };
 
 class __attribute__((visibility("hidden"))) XMLDeclaration : public XMLNode {
 public:
     explicit XMLDeclaration(XMLDocument* doc);
+    virtual XMLDeclaration* ToDeclaration();
+    virtual const XMLDeclaration* ToDeclaration() const;
+    virtual XMLNode* ShallowClone(XMLDocument* document) const;
+    virtual bool ShallowEqual(const XMLNode* compare) const;
+    virtual bool Accept(XMLVisitor* visitor) const;
     virtual ~XMLDeclaration();
 };
 
 class __attribute__((visibility("hidden"))) XMLUnknown : public XMLNode {
 public:
     explicit XMLUnknown(XMLDocument* doc);
+    virtual XMLUnknown* ToUnknown();
+    virtual const XMLUnknown* ToUnknown() const;
+    virtual XMLNode* ShallowClone(XMLDocument* document) const;
+    virtual bool ShallowEqual(const XMLNode* compare) const;
+    virtual bool Accept(XMLVisitor* visitor) const;
     virtual ~XMLUnknown();
 };
 
 class __attribute__((visibility("hidden"))) XMLText : public XMLNode {
 public:
     explicit XMLText(XMLDocument* doc);
+    virtual XMLText* ToText();
+    virtual const XMLText* ToText() const;
+    virtual XMLNode* ShallowClone(XMLDocument* document) const;
+    virtual bool ShallowEqual(const XMLNode* compare) const;
+    virtual bool Accept(XMLVisitor* visitor) const;
     virtual ~XMLText();
 public:
     bool CData() const;
 private:
-    bool _isCData;
+    bool _isCData; // +0x34 (after 0x34-byte XMLNode base)
 };
 
 // _ZTVN12AlibabaCloud3OSS8tinyxml210XMLVisitorE (48B, .data.rel.ro):
