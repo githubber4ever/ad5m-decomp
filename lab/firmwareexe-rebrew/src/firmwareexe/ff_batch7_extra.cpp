@@ -341,7 +341,11 @@ struct Ui_PreBuild {
     QWidget *w24; // +36
 };
 
-extern QWidget *g_uncompressDialog;
+class UncompressDialog : public QWidget {
+public:
+    static UncompressDialog *instUncompressDialog;
+    void hide();
+};
 
 class PreBuild : public QWidget {
 public:
@@ -356,10 +360,10 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0009f494
 void PreBuild::doEndUncompress()
 {
-    if (g_uncompressDialog) {
-        g_uncompressDialog->setVisible(false);
-        g_uncompressDialog->close();
-        g_uncompressDialog = 0;
+    if (UncompressDialog::instUncompressDialog) {
+        UncompressDialog::instUncompressDialog->hide();
+        UncompressDialog::instUncompressDialog->close();
+        UncompressDialog::instUncompressDialog = 0;
     }
     if (m_count > 1) {
         ui->w20->setVisible(true);
