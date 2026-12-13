@@ -78,7 +78,7 @@ public:
 // SYMBOL: _ZN8PreBuild9sig_printE7QStringbi
 void PreBuild::sig_print(QString _t1, bool _t2, int _t3)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1), static_cast<void*>(&_t2), static_cast<void*>(&_t3) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -86,7 +86,7 @@ void PreBuild::sig_print(QString _t1, bool _t2, int _t3)
 // SYMBOL: _ZN8PreBuild10sig_removeE7QString
 void PreBuild::sig_remove(QString _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 1, _a);
 }
 
@@ -94,7 +94,7 @@ void PreBuild::sig_remove(QString _t1)
 // SYMBOL: _ZN8PreBuild8sig_copyE7QString
 void PreBuild::sig_copy(QString _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 2, _a);
 }
 
@@ -115,7 +115,7 @@ public:
 // SYMBOL: _ZN6Serial11sig_bedMeshE7QString
 void Serial::sig_bedMesh(QString _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -130,7 +130,7 @@ public:
 // SYMBOL: _ZN7HotPlug14usbNotifyEventE7QString12dev_action_tS0_
 void HotPlug::usbNotifyEvent(QString _t1, dev_action_t _t2, QString _t3)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1), static_cast<void*>(&_t2), static_cast<void*>(&_t3) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -138,7 +138,7 @@ void HotPlug::usbNotifyEvent(QString _t1, dev_action_t _t2, QString _t3)
 // SYMBOL: _ZN7HotPlug17cameraNotifyEventE12dev_action_t
 void HotPlug::cameraNotifyEvent(dev_action_t _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 1, _a);
 }
 
@@ -202,7 +202,7 @@ public:
 // SYMBOL: _ZN13WIFINAMESPACE4Wifi18evt_wificonnectingE7QString
 void WIFINAMESPACE::Wifi::evt_wificonnecting(QString _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -210,7 +210,7 @@ void WIFINAMESPACE::Wifi::evt_wificonnecting(QString _t1)
 // SYMBOL: _ZN13WIFINAMESPACE4Wifi23evt_wificonnect_successE7QString
 void WIFINAMESPACE::Wifi::evt_wificonnect_success(QString _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 1, _a);
 }
 
@@ -218,7 +218,7 @@ void WIFINAMESPACE::Wifi::evt_wificonnect_success(QString _t1)
 // SYMBOL: _ZN13WIFINAMESPACE4Wifi22evt_wificonnect_failedE7QString
 void WIFINAMESPACE::Wifi::evt_wificonnect_failed(QString _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 2, _a);
 }
 
@@ -226,7 +226,7 @@ void WIFINAMESPACE::Wifi::evt_wificonnect_failed(QString _t1)
 // SYMBOL: _ZN13WIFINAMESPACE4Wifi18evt_wifidisconnectE7QString
 void WIFINAMESPACE::Wifi::evt_wifidisconnect(QString _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 3, _a);
 }
 
@@ -241,7 +241,7 @@ void WIFINAMESPACE::Wifi::evt_delay_start()
 // SYMBOL: _ZN13WIFINAMESPACE4Wifi16emitScanFinishedEi
 void WIFINAMESPACE::Wifi::emitScanFinished(int _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 5, _a);
 }
 
@@ -249,7 +249,7 @@ void WIFINAMESPACE::Wifi::emitScanFinished(int _t1)
 // SYMBOL: _ZN13WIFINAMESPACE4Wifi12sigWifiNoNetEb
 void WIFINAMESPACE::Wifi::sigWifiNoNet(bool _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 6, _a);
 }
 
@@ -289,7 +289,7 @@ public:
 // SYMBOL: _ZN13SetTempDialog13sig_sendValueEi
 void SetTempDialog::sig_sendValue(int _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -303,7 +303,7 @@ public:
 // SYMBOL: _ZN14SelectFilament11confirmTypeE13Filament_Typei
 void SelectFilament::confirmType(Filament_Type _t1, int _t2)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1), static_cast<void*>(&_t2) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -317,7 +317,7 @@ public:
 // SYMBOL: _ZN8Language15confirmLanguageE13Language_Type
 void Language::confirmLanguage(Language_Type _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -331,7 +331,7 @@ public:
 // SYMBOL: _ZN12SetParameter13sig_sendValueEi
 void SetParameter::sig_sendValue(int _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -345,7 +345,7 @@ public:
 // SYMBOL: _ZN9ClientAPI11sig_bedMeshE7QString
 void ClientAPI::sig_bedMesh(QString _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -422,7 +422,7 @@ public:
 // SYMBOL: _ZN10CustomTemp13sig_sendValueEi
 void CustomTemp::sig_sendValue(int _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -473,7 +473,7 @@ public:
 // SYMBOL: _ZN7Scanner15sig_showScanStrE7QString
 void Scanner::sig_showScanStr(QString _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -491,7 +491,7 @@ public:
 // SYMBOL: _ZN16GuiderLevelPrint25sig_doAutoCalibrationMeshE7QString
 void GuiderLevelPrint::sig_doAutoCalibrationMesh(QString _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -593,7 +593,7 @@ public:
 // SYMBOL: _ZN16ExtruderTypeInfo15confirmTypeInfoE7QString
 void ExtruderTypeInfo::confirmTypeInfo(QString _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -608,7 +608,7 @@ public:
 // SYMBOL: _ZN12CameraFacade20sig_mainCameraStatusEb
 void CameraFacade::sig_mainCameraStatus(bool _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 

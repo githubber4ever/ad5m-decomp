@@ -384,7 +384,7 @@ int ffupserver::NetworkManager::post(const std::string &url, const std::string &
     curl_easy_setopt(curl, 20011, write_func_common);
     curl_easy_setopt(curl, 10001, &chunk);
     curl_easy_setopt(curl, 10015, data.c_str());
-    curl_easy_setopt(curl, 60, (uint64_t)data.size());
+    curl_easy_setopt(curl, 60, static_cast<uint64_t>(data.size()));
 
     if (!param.cookie.empty()) {
         curl_easy_setopt(curl, 10022, param.cookie.c_str());
@@ -488,7 +488,7 @@ int ffupserver::NetworkManager::download(const std::string &url, const std::stri
             curl_easy_setopt(curl, 10001, fp);
             curl_easy_setopt(curl, 30116, pos);
 
-            m_resumeFrom = (double)pos;
+            m_resumeFrom = static_cast<double>(pos);
 
             CURLcode res = curl_easy_perform(curl);
             if (res == CURLE_OK) {
@@ -864,7 +864,7 @@ void ffupserver::UpdateServerImpl::feedback(PackageType type, const std::string 
     Json::Value root;
     root["VID"] = m_downloadParam.vid;
     root["PID"] = m_downloadParam.pid;
-    root["Type"] = (int)type;
+    root["Type"] = static_cast<int>(type);
     root["Version"] = ver;
     root["ClientSN"] = m_checkParam.sn;
     root["ClientName"] = m_checkParam.name;
