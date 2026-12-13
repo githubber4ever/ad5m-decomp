@@ -92,16 +92,18 @@ public:
 
 class CloudDecompressingDialog : public QDialog {
 public:
-    static CloudDecompressingDialog *s_instance;
+    // firmwareExe .symtab: _ZN24CloudDecompressingDialog28instCloudDecompressingDialogE
+    // @0x6a25c8, 4B OBJECT GLOBAL sec26 (.bss); _ZTI base == _ZTI7QDialog.
+    static CloudDecompressingDialog *instCloudDecompressingDialog;
     static void closeDialog();
 };
 
 // ADDRESS: FIRMWAREEXE 0x00265d3c
 void CloudDecompressingDialog::closeDialog()
 {
-    if (s_instance) {
-        s_instance->close();
-        s_instance = 0;
+    if (instCloudDecompressingDialog) {
+        instCloudDecompressingDialog->close();
+        instCloudDecompressingDialog = 0;
         QCoreApplication::processEvents();
     }
 }
@@ -124,6 +126,8 @@ public:
 
 class NetworkWifi : public QDialog {
 public:
+    // .symtab _ZN11NetworkWifi15instNetworkWifiE @0x6a1e2c, 4B sec26 (.bss).
+    static NetworkWifi *instNetworkWifi;
     uint8_t pad0[0x38];
     WIFINAMESPACE::WifiInfo m_info; // +0x3c
     uint8_t pad1[0x08];
@@ -238,13 +242,17 @@ public:
     uint8_t pad1[0x4c];
     Ui *ui;                   // +0x198
 
+    // float: binary Home handlers call __aeabi_f2iz (PLT 0x32120) on the
+    // result before SetTempDialog ctor (asm 0x621ae/0x62232).
     float getNozzleRightTargetTemp();
     float getBedTargetTemp();
+    // firmwareExe .symtab: _ZN10MainWindow14instMainWindowE @0x6a1878,
+    // 4B OBJECT GLOBAL sec26 (.bss). No g_mainWindow symbol exists.
+    static MainWindow *instMainWindow;
     void guiderInitLanguage();
     void showGuiderWidget();
 };
 
-extern MainWindow *g_mainWindow;
 
 // ADDRESS: FIRMWAREEXE 0x00046b6c
 void MainWindow::showGuiderWidget()
@@ -294,14 +302,14 @@ void Print::setPrintSetInfo(PrintSetInfo &info)
 void Print::connectOrcaServer(bool enable)
 {
     if (enable) {
-        if (g_mainWindow->m_orcaServer) {
-            QObject::connect(g_mainWindow->m_orcaServer, "2sendPrintFile(std::string)", this, "1doAppPrintAction(std::string)");
-            QObject::connect(g_mainWindow->m_orcaServer, "2sendPrintStateClear(std::string)", this, "1doPrintStateClear(std::string)");
+        if (MainWindow::instMainWindow->m_orcaServer) {
+            QObject::connect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintFile(std::string)", this, "1doAppPrintAction(std::string)");
+            QObject::connect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintStateClear(std::string)", this, "1doPrintStateClear(std::string)");
         }
     } else {
-        if (g_mainWindow->m_orcaServer) {
-            QObject::disconnect(g_mainWindow->m_orcaServer, "2sendPrintFile(std::string)", this, "1doAppPrintAction(std::string)");
-            QObject::disconnect(g_mainWindow->m_orcaServer, "2sendPrintStateClear(std::string)", this, "1doPrintStateClear(std::string)");
+        if (MainWindow::instMainWindow->m_orcaServer) {
+            QObject::disconnect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintFile(std::string)", this, "1doAppPrintAction(std::string)");
+            QObject::disconnect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintStateClear(std::string)", this, "1doPrintStateClear(std::string)");
         }
     }
 }
@@ -318,9 +326,11 @@ enum SetTempType {
 class SetTempDialog : public QDialog {
 public:
     uint8_t pad[0x20];
+    // firmwareExe .symtab: _ZN13SetTempDialog17instSetTempDialogE @0x6a2054,
+    // 4B OBJECT GLOBAL sec26 (.bss); ctor _ZN13SetTempDialogC1E11SetTempTypeiP7QWidget.
+    static SetTempDialog *instSetTempDialog;
     SetTempDialog(SetTempType type, int temp, QWidget *parent = 0);
 };
-extern SetTempDialog *g_setTempDialog;
 
 class Home : public QDialog {
 public:
@@ -338,11 +348,11 @@ void Home::on_extruderL_clicked()
     if (!checkNozzleTemperature())
         return;
     m_tempType = TEMP_EXTRUDER_L;
-    if (!g_setTempDialog) {
-        int temp = (int)g_mainWindow->getNozzleRightTargetTemp();
-        g_setTempDialog = new SetTempDialog(m_tempType, temp, 0);
-        g_setTempDialog->setVisible(true);
-        QObject::connect(g_setTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
+    if (!SetTempDialog::instSetTempDialog) {
+        int temp = (int)MainWindow::instMainWindow->getNozzleRightTargetTemp();
+        SetTempDialog::instSetTempDialog = new SetTempDialog(m_tempType, temp, 0);
+        SetTempDialog::instSetTempDialog->setVisible(true);
+        QObject::connect(SetTempDialog::instSetTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
     }
 }
 
@@ -352,11 +362,11 @@ void Home::on_platform_clicked()
     if (!checkNozzleTemperature())
         return;
     m_tempType = TEMP_PLATFORM;
-    if (!g_setTempDialog) {
-        int temp = (int)g_mainWindow->getBedTargetTemp();
-        g_setTempDialog = new SetTempDialog(m_tempType, temp, 0);
-        g_setTempDialog->setVisible(true);
-        QObject::connect(g_setTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
+    if (!SetTempDialog::instSetTempDialog) {
+        int temp = (int)MainWindow::instMainWindow->getBedTargetTemp();
+        SetTempDialog::instSetTempDialog = new SetTempDialog(m_tempType, temp, 0);
+        SetTempDialog::instSetTempDialog->setVisible(true);
+        QObject::connect(SetTempDialog::instSetTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
     }
 }
 
@@ -367,32 +377,36 @@ void Home::on_platform_clicked()
 class NetworkEth : public QDialog {
 public:
     uint8_t pad[0x18];
+    // .symtab _ZN10NetworkEth14instNetworkEthE @0x6a2024, 4B sec26 (.bss).
+    static NetworkEth *instNetworkEth;
     NetworkEth(QWidget *parent = 0);
 };
 
 class NetworkHot : public QDialog {
 public:
     uint8_t pad[0x34];
+    // .symtab _ZN10NetworkHot14instNetworkHotE @0x6a2038, 4B sec26 (.bss).
+    static NetworkHot *instNetworkHot;
     NetworkHot(QWidget *parent = 0);
 };
 
 class NetworkStatic : public QDialog {
 public:
     uint8_t pad[0x20];
+    // .symtab _ZN13NetworkStatic17instNetworkStaticE @0x6a204c, 4B sec26 (.bss).
+    static NetworkStatic *instNetworkStatic;
     NetworkStatic(QWidget *parent = 0);
 };
 
 class NetworkMode : public QDialog {
 public:
     uint8_t pad[0x14];
+    // .symtab _ZN11NetworkMode15instNetworkModeE @0x6a239c, 4B sec26 (.bss).
+    static NetworkMode *instNetworkMode;
     NetworkMode(QWidget *parent = 0);
 };
-
-extern NetworkWifi *g_netWifi;
-extern NetworkEth *g_netEth;
-extern NetworkHot *g_netHot;
-extern NetworkStatic *g_netStatic;
-extern NetworkMode *g_netMode;
+// NetworkWifi singleton: .symtab _ZN11NetworkWifi15instNetworkWifiE
+// @0x6a1e2c, 4B sec26 (.bss) (declared on NetworkWifi above).
 
 class Settings : public QDialog {
 public:
@@ -413,13 +427,13 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00075ef0
 void Settings::showNetworkWifi()
 {
-    if (g_netEth) { g_netEth->close(); g_netEth = 0; }
-    if (g_netHot) { g_netHot->close(); g_netHot = 0; }
-    if (g_netStatic) { g_netStatic->close(); g_netStatic = 0; }
-    if (g_netMode) { g_netMode->close(); g_netMode = 0; }
-    if (!g_netWifi) {
-        g_netWifi = new NetworkWifi(ui->tabNetwork);
-        g_netWifi->setVisible(true);
+    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
+    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
+    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
+    if (!NetworkWifi::instNetworkWifi) {
+        NetworkWifi::instNetworkWifi = new NetworkWifi(ui->tabNetwork);
+        NetworkWifi::instNetworkWifi->setVisible(true);
         update();
     }
 }
@@ -427,13 +441,13 @@ void Settings::showNetworkWifi()
 // ADDRESS: FIRMWAREEXE 0x00075f88
 void Settings::showNetworkEth()
 {
-    if (g_netWifi) { g_netWifi->close(); g_netWifi = 0; }
-    if (g_netHot) { g_netHot->close(); g_netHot = 0; }
-    if (g_netStatic) { g_netStatic->close(); g_netStatic = 0; }
-    if (g_netMode) { g_netMode->close(); g_netMode = 0; }
-    if (!g_netEth) {
-        g_netEth = new NetworkEth(ui->tabNetwork);
-        g_netEth->setVisible(true);
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
+    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
+    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
+    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
+    if (!NetworkEth::instNetworkEth) {
+        NetworkEth::instNetworkEth = new NetworkEth(ui->tabNetwork);
+        NetworkEth::instNetworkEth->setVisible(true);
         update();
     }
 }
@@ -441,13 +455,13 @@ void Settings::showNetworkEth()
 // ADDRESS: FIRMWAREEXE 0x0007601c
 void Settings::showNetworkHotspot()
 {
-    if (g_netWifi) { g_netWifi->close(); g_netWifi = 0; }
-    if (g_netEth) { g_netEth->close(); g_netEth = 0; }
-    if (g_netStatic) { g_netStatic->close(); g_netStatic = 0; }
-    if (g_netMode) { g_netMode->close(); g_netMode = 0; }
-    if (!g_netHot) {
-        g_netHot = new NetworkHot(ui->tabNetwork);
-        g_netHot->setVisible(true);
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
+    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
+    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
+    if (!NetworkHot::instNetworkHot) {
+        NetworkHot::instNetworkHot = new NetworkHot(ui->tabNetwork);
+        NetworkHot::instNetworkHot->setVisible(true);
         update();
     }
 }
@@ -455,13 +469,13 @@ void Settings::showNetworkHotspot()
 // ADDRESS: FIRMWAREEXE 0x000760b0
 void Settings::showNetworkStatic()
 {
-    if (g_netWifi) { g_netWifi->close(); g_netWifi = 0; }
-    if (g_netEth) { g_netEth->close(); g_netEth = 0; }
-    if (g_netHot) { g_netHot->close(); g_netHot = 0; }
-    if (g_netMode) { g_netMode->close(); g_netMode = 0; }
-    if (!g_netStatic) {
-        g_netStatic = new NetworkStatic(ui->tabNetwork);
-        g_netStatic->setVisible(true);
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
+    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
+    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
+    if (!NetworkStatic::instNetworkStatic) {
+        NetworkStatic::instNetworkStatic = new NetworkStatic(ui->tabNetwork);
+        NetworkStatic::instNetworkStatic->setVisible(true);
         update();
     }
 }
@@ -469,13 +483,13 @@ void Settings::showNetworkStatic()
 // ADDRESS: FIRMWAREEXE 0x000781d4
 void Settings::showNetworkMode()
 {
-    if (g_netWifi) { g_netWifi->close(); g_netWifi = 0; }
-    if (g_netEth) { g_netEth->close(); g_netEth = 0; }
-    if (g_netHot) { g_netHot->close(); g_netHot = 0; }
-    if (g_netStatic) { g_netStatic->close(); g_netStatic = 0; }
-    if (!g_netMode) {
-        g_netMode = new NetworkMode(ui->tabNetwork);
-        g_netMode->setVisible(true);
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
+    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
+    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
+    if (!NetworkMode::instNetworkMode) {
+        NetworkMode::instNetworkMode = new NetworkMode(ui->tabNetwork);
+        NetworkMode::instNetworkMode->setVisible(true);
         update();
     }
 }
