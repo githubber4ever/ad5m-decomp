@@ -41,7 +41,10 @@ public:
         virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
         virtual void dataReceived(const char *data, int len, bool &ok);
         virtual void deviceEvent(const DeviceEvent &e);
-        virtual void cmd_default(const std::string &cmd, int id, const std::string &arg, std::string &resp);
+        // int return per symtab _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
+        // @0x272440 (ffsdk.cpp def); void here mangled the same symbol
+        // with a conflicting return type across TUs.
+        virtual int cmd_default(const std::string &cmd, int id, const std::string &arg, std::string &resp);
     };
 };
 }
