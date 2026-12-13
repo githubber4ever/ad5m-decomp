@@ -45,7 +45,117 @@ public:
 
 class Config {
 public:
-    uint8_t raw[0x2f0];
+    // Typed view over the raw store: member names/types/offsets are
+    // evidenced by this TU's setter bodies (and ff_batch9 getters for
+    // +0xcc) and match ff_batch8_config_get.cpp's raw layout. Bodies
+    // keep raw+off accesses (identical addressing); the typed view
+    // names the slots. Json::Value slots are the per-section cached
+    // JSON objects (root["general"]=m_generalJson etc.).
+    union {
+        uint8_t raw[0x2f0];
+        struct {
+    Json::Value m_rootJson; // +0x00
+    int m_logLevel; // +0x18
+    std::string m_logSaveDir; // +0x1c
+    Json::Value m_logJson; // +0x20
+    bool m_leftFilamentDetect; // +0x38
+    bool m_rightFilamentDetect; // +0x39
+    bool m_buzzerStatus; // +0x3a
+    bool m_ledStatus; // +0x3b
+    std::string m_lanModeCode; // +0x3c
+    uint8_t pad_40[0x8]; // +0x40..+0x47
+    float m_filamentCumulative; // +0x48
+    int m_nozzleTempDifferentValue; // +0x4c
+    uint8_t pad_50[0x8]; // +0x50..+0x57
+    std::string m_printerLanguage; // +0x58
+    std::string m_printerSerialNumber; // +0x5c
+    std::string m_printerName; // +0x60
+    std::string m_selectExtruder; // +0x64
+    std::string m_printerLocalName; // +0x68
+    std::string m_extruderTypeInfo; // +0x6c
+    std::string m_fileModifyTime; // +0x70
+    int m_brightness; // +0x74
+    bool m_fanStatus; // +0x78
+    uint8_t pad_79[0x3]; // +0x79..+0x7b
+    int m_fanSpeed; // +0x7c
+    bool m_guideStatus; // +0x80
+    bool m_firstBuild; // +0x81
+    uint8_t pad_82[0x2]; // +0x82..+0x83
+    int m_extruderLight; // +0x84
+    int m_keepTempTime; // +0x88
+    uint8_t pad_8c[0x4]; // +0x8c..+0x8f
+    int m_powerDelayTime; // +0x90
+    bool m_recoverStatus; // +0x94
+    bool m_powerStatus; // +0x95
+    bool m_lcdProtect; // +0x96
+    bool m_airStatus; // +0x97
+    bool m_autoCalibratonEveryPrint; // +0x98
+    bool m_autoCalibratonAppData; // +0x99
+    bool m_internalFilter; // +0x9a
+    bool m_externalFilter; // +0x9b
+    bool m_checkZFrist; // +0x9c
+    bool m_checkAppFrist; // +0x9d
+    uint8_t pad_9e[0x2]; // +0x9e..+0x9f
+    float m_levelPrintPointZ; // +0xa0
+    uint8_t pad_a4[0xc]; // +0xa4..+0xaf
+    Json::Value m_generalJson; // +0xb0
+    bool m_flashCloudStatus; // +0xc8
+    uint8_t pad_c9[0x3]; // +0xc9..+0xcb
+    std::string m_flashCloudAccount; // +0xcc
+    std::string m_flashCloudRegCode; // +0xd0
+    std::string m_flashCloudServerUrl; // +0xd4
+    Json::Value m_flashCloudJson; // +0xd8
+    bool m_polarCloudStatus; // +0xf0
+    uint8_t pad_f1[0x3]; // +0xf1..+0xf3
+    std::string m_polarCloudAccount; // +0xf4
+    std::string m_polarCloudPINCode; // +0xf8
+    std::string m_polarCloudSerialNo; // +0xfc
+    Json::Value m_polarCloudJson; // +0x100
+    bool m_printerOsStatus; // +0x118
+    uint8_t pad_119[0x3]; // +0x119..+0x11b
+    std::string m_printerOsCode; // +0x11c
+    std::string m_printerOsToken; // +0x120
+    uint8_t pad_124[0x4]; // +0x124..+0x127
+    Json::Value m_printerOsJson; // +0x128
+    float m_cameraDelay; // +0x140
+    bool m_cameraStatus; // +0x144
+    bool m_cameraVideoStatus; // +0x145
+    uint8_t pad_146[0x2]; // +0x146..+0x147
+    Json::Value m_cameraJson; // +0x148
+    bool m_wifiHotspotStatus; // +0x160
+    bool m_wifiStationStatus; // +0x161
+    bool m_ethernetStatus; // +0x162
+    bool m_lanModeStatus; // +0x163
+    bool m_networkUdhcpcStatus; // +0x164
+    bool m_networkManualStatus; // +0x165
+    uint8_t pad_166[0x2]; // +0x166..+0x167
+    std::string m_networkIp; // +0x168
+    std::string m_networkGateway; // +0x16c
+    std::string m_networkNetmask; // +0x170
+    std::string m_networkDns; // +0x174
+    Json::Value m_networkJson; // +0x178
+    float m_leftExtruderXOffset; // +0x190
+    float m_leftExtruderYOffset; // +0x194
+    float m_leftExtruderZOffset; // +0x198
+    float m_zProbeOffset; // +0x19c
+    Json::Value m_leftExtruderOffsetJson; // +0x1a0
+    bool m_webConsoleFirst; // +0x1b8
+    uint8_t pad_1b9[0x3]; // +0x1b9..+0x1bb
+    std::string m_webConsoleUser; // +0x1bc
+    std::string m_webConsolePass; // +0x1c0
+    uint8_t pad_1c4[0x4]; // +0x1c4..+0x1c7
+    Json::Value m_webConsoleJson; // +0x1c8
+    uint8_t pad_1e0[0x88]; // +0x1e0..+0x267
+    std::string m_platformAppUrl; // +0x268
+    std::string m_platformHealthxUrl; // +0x26c
+    std::string m_bootstrapUrl; // +0x270
+    std::string m_s0; // +0x274
+    uint8_t pad_278[0x10]; // +0x278..+0x287
+    long long m_lastDomainSyncMs; // +0x288
+    Json::Value m_platformJson; // +0x290
+    uint8_t pad_2a8[0x48]; // +0x2a8..+0x2ef
+        } typed;
+    };
     ffsdk::Mutex m_mutex;
 
     void writeToConfig();

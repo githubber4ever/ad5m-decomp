@@ -145,16 +145,32 @@ void mqtt::ssl_options::set_ca_path(const std::string& caPath) {
 
 // Canonical layout: connect_options is defined before its member
 // definitions (it previously sat after them, outside namespace mqtt,
-// so this TU did not compile). Offsets below match upstream
-// paho-mqtt-cpp 1.2.0 (opts_ MQTTAsync_connectOptions, then will_,
-// ssl_, userName_/password_, tok_/serverURIs_, props_, httpHeaders_,
-// httpProxy_/httpsProxy_) and lib_batch8_mqttpp.cpp (mqttVersion_
-// +0x40, ssl_ +0xb8 via add.w r5,r0,#0xb8 @0x3772dc). This TU only
-// evidences: mqttVersion_ +0x40 (str [r4,#0x40] @0x3775b6),
-// connectProperties_ +0x5c (&props_ str [r4,#0x5c] @0x3775b4),
-// httpProxyPtr_ +0x70 (str [r4,#0x70] @0x3775ee), props_ +0x15c
-// (add.w r5,r0,#0x15c @0x3775a6), httpProxy_ +0x190 (add.w @0x3775d8);
-// intermediate pads are the unaccessed upstream members.
+// so this TU did not compile). Layout reconciles this TU's accesses
+// with lib_batch8_mqttpp.cpp (cleansession_ +0x0c, mqttVersion_
+// +0x40, automaticReconnect_/min/maxRetryInterval_ +0x44/+0x48/
+// +0x4c, cleanstart_ +0x58, ssl_ptr_ +0x28, ssl_ +0xb8) and stock
+// paho-mqtt-cpp 1.2 disassembly beyond either TU:
+//   opts_ (MQTTAsync_connectOptions v5) head @+0x00; willPtr_
+//     str [r4,#20] @0x37714a (set_will copy at +0x78),
+//   userNamePtr_/passwordPtr_ @+0x18/+0x1c (update_c_struct
+//     str [r0,#24] @0x377050 / str [r0,#28] @0x377068),
+//   serversPtr_ @+0x24 (update_c_struct str [r0,#36] @0x377074),
+//   will_ @+0x78 (will_options ctor +0x78 @0x377aa4, copy
+//     @0x37713a), ssl_ @+0xb8 (ssl_options ctor +0xb8 @0x377aac),
+//   userName_/password_ buffer_ref pairs @+0x13c/+0x144
+//     (set_user_name str @0x37718c/0x377192, set_password
+//     str @0x377238/0x37723e), tok_ shared_ptr pair @+0x14c
+//     (set_token ldmia/str @0x377320/0x37732c), serverURIs_
+//     shared_ptr pair @+0x154 (set_servers str @0x37746e),
+//   httpHeaders_ @+0x170 (ctor _Rb_tree self-pointer stores
+//     @0x377afc/0x377b00: [+0x178]=[+0x17c]=this+0x170, zero stores
+//     at +0x170/+0x174/+0x180/+0x184/+0x188/+0x18c), props_
+//     @+0x15c (add.w r5,r0,#0x15c @0x3775a6), httpProxy_ @+0x190,
+//     httpsProxy_ @+0x194. Unnamed scalar slots in opts_/will_/
+//     ssl_ stay pads (no member name is evidenced for them here).
+// This TU evidences: mqttVersion_ +0x40 (str [r4,#0x40] @0x3775b6),
+// connectProperties_ +0x5c (&props_.c_struct() str [r4,#0x5c]
+// @0x3775b4), httpProxyPtr_ +0x70 (str [r4,#0x70] @0x3775ee).
 class connect_options {
 public:
     void set_properties(const properties& props);
@@ -162,18 +178,46 @@ public:
     void set_http_proxy(const std::string& httpProxy);
     void set_https_proxy(const std::string& httpsProxy);
 private:
-    uint8_t pad0_[0x40];
-    int mqttVersion_;
-    uint8_t pad1_[0x18];
-    MQTTProperties* connectProperties_;
-    uint8_t pad2_[0x10];
-    const char* httpProxyPtr_;
-    const char* httpsProxyPtr_;
-    uint8_t pad3_[0x15c - 0x78];
-    properties props_;
-    uint8_t pad4_[0x190 - 0x16c];
-    std::string httpProxy_;
-    std::string httpsProxy_;
+    // opts_ (MQTTAsync_connectOptions, v5) projection: only the
+    // pointer slots named by set_will/update_c_struct are typed;
+    // the remaining bytes are scalar C-struct fields.
+    uint8_t pad0_[0x0c];          // +0x00..+0x0b
+    int cleansession_;            // +0x0c (lib_batch8_mqttpp.cpp)
+    uint8_t pad0c_[0x04];         // +0x10..+0x13
+    void* willPtr_;               // +0x14 (set_will str [r4,#20])
+    const char* userNamePtr_;     // +0x18 (update_c_struct)
+    const char* passwordPtr_;     // +0x1c (update_c_struct)
+    uint8_t pad1c_[0x04];         // +0x20..+0x23
+    void* serversPtr_;            // +0x24 (update_c_struct)
+    void* ssl_ptr_;               // +0x28 (lib_batch8_mqttpp.cpp)
+    uint8_t pad28_[0x14];         // +0x2c..+0x3f
+    int mqttVersion_;             // +0x40
+    int automaticReconnect_;      // +0x44
+    int minRetryInterval_;        // +0x48
+    int maxRetryInterval_;        // +0x4c
+    uint8_t pad4c_[0x08];         // +0x50..+0x57
+    int cleanstart_;              // +0x58
+    MQTTProperties* connectProperties_; // +0x5c
+    void* willOptionsPtr_;        // +0x60 (set_will conditional str)
+    uint8_t pad60_[0x0c];         // +0x64..+0x6f
+    const char* httpProxyPtr_;    // +0x70 (str [r4,#0x70] @0x3775ee)
+    const char* httpsProxyPtr_;   // +0x74 (str [r4,#0x74] @0x37760e)
+    uint8_t will_[0x40];          // +0x78..+0xb7 (will_options bytes)
+    ssl_options ssl_;             // +0xb8 (ctor +0xb8 @0x377aac)
+    uint8_t pad118_[0x13c - 0xb8 - sizeof(ssl_options)]; // -> +0x13c
+    void* userName_;              // +0x13c buffer_ref buf
+    int userNameLen_;             // +0x140 buffer_ref len
+    void* password_;              // +0x144 buffer_ref buf
+    int passwordLen_;             // +0x148 buffer_ref len
+    void* tokPtr_;                // +0x14c shared_ptr ptr
+    void* tokCtrl_;               // +0x150 shared_ptr ctrl
+    void* serverURIsPtr_;         // +0x154 shared_ptr ptr
+    void* serverURIsCtrl_;        // +0x158 shared_ptr ctrl
+    properties props_;            // +0x15c
+    uint8_t pad16c_[0x04];        // +0x16c..+0x16f
+    uint8_t httpHeaders_[0x20];   // +0x170..+0x18f (_Rb_tree stores)
+    std::string httpProxy_;       // +0x190
+    std::string httpsProxy_;      // +0x194
 };
 
 // ADDRESS: FIRMWAREEXE 0x003775a4

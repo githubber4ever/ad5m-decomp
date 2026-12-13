@@ -70,11 +70,14 @@ public:
 class QTimer {
 public:
     // Minimal stub: only isActive()/start() are touched here
-    // (PolarClient::checkTheNetworkStatus via m_networkTimer +0xf8).
+    // (PolarClient::checkTheNetworkStatus via m_networkTimer +0xf8:
+    // ldr [r0,#8] cmp #0 blt -> start @0x15f004). The +0x08 slot is
+    // the timer id (isActive() tests id >= 0); no field name beyond
+    // that is evidenced in this TU, so the slot keeps its offset name.
     uint8_t pad[0x08];
-    int id; // +0x08 (timer id; isActive() tests id >= 0)
+    int timerId; // +0x08 (isActive() tests timerId >= 0)
 
-    bool isActive() const { return id >= 0; }
+    bool isActive() const { return timerId >= 0; }
     void start();
 };
 
@@ -603,15 +606,39 @@ class PolarClient : public QObject {
 public:
     static const QMetaObject staticMetaObject;
 
-    uint8_t pad0[0x20];
+    // Head/tail slots typed from PolarClient ctor @0x15f36c (not in
+    // this TU): empty-rep stores (0x6a12ac) at +0x10/+0x14/+0x18,
+    // +0x30/+0x34/+0x38, +0xa4..+0xe8 (4B step) and +0xf0 mark
+    // std::string slots (_ZNSs6assignEPKcj @+0x18); pthread_mutex_init
+    // at +0x44/+0x5c/+0x74/+0x8c marks four mutexes; strb @+0x0c/
+    // +0x24/+0xec and str @+0x08/+0x20/+0x2c/+0xfc mark scalar slots.
+    // No semantic names are evidenced for the string slots, so they
+    // keep offset names. m_downloadProgress @+0x28 is proven by
+    // get/setCurrentDownloadProgress (str/ldr [r0,#40] @0x15efd8).
+    int field_0x08;                  // +0x08 (ctor str 0)
+    bool field_0x0c;                 // +0x0c (ctor strb 0)
+    std::string strings_0x10[3];     // +0x10/+0x14/+0x18 (empty-rep)
+    uint8_t pad1c[0x04];             // +0x1c (untouched in ctor)
+    int field_0x20;                  // +0x20 (ctor str 0)
+    bool field_0x24;                 // +0x24 (ctor strb 0)
+    bool field_0x25;                 // +0x25 (ctor strb 1)
+    uint8_t pad26[0x02];             // +0x26..+0x27
     int m_downloadProgress;          // +0x28
-    uint8_t pad1[0x18];
+    int field_0x2c;                  // +0x2c (ctor str 0)
+    std::string strings_0x30[3];     // +0x30/+0x34/+0x38 (empty-rep)
+    uint8_t pad3c[0x08];             // +0x3c..+0x43
     pthread_mutex_t m_videoMutex;    // +0x44 (size 0x18 -> 0x5c)
     pthread_mutex_t m_dlMutex;       // +0x5c (size 0x18 -> 0x74)
-    uint8_t pad2[0x80];
+    pthread_mutex_t field_0x74;      // +0x74 (mutex_init; -> 0x8c)
+    pthread_mutex_t field_0x8c;      // +0x8c (mutex_init; -> 0xa4)
+    std::string strings_0xa4[18];    // +0xa4..+0xe8 (empty-rep)
+    bool field_0xec;                 // +0xec (ctor strb 0)
+    uint8_t pad_ed[0x03];            // +0xed..+0xef
+    std::string string_0xf0;         // +0xf0 (empty-rep)
     bool m_sendingVideo;             // +0xf4
     uint8_t pad3[0x03];
     QTimer *m_networkTimer;          // +0xf8
+    int field_0xfc;                  // +0xfc (ctor str 0)
 
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     virtual const QMetaObject *metaObject() const;

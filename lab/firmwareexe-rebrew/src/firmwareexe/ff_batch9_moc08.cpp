@@ -8,6 +8,8 @@
 // moc_maintenanceDialog.cpp (.symtab FILE segment); the non-.part
 // qt_static_metacall symbol is GLOBAL/HIDDEN at 0x0026df64.
 
+#include <stdint.h>
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -25,13 +27,30 @@ public:
 class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    // Sized so derived members land at the canonical QDialog end
+    // (+0x14, ff_batch7_ui.cpp MaintenanceDialog: ui @+0x14).
+    uint8_t pad_04[0x10];
 };
+
+enum Enum_Maintenance_Page {
+    MAINT_PAGE_0 = 0,
+    MAINT_PAGE_1 = 1
+};
+
+struct MaintenanceDialogUi;
 
 class MaintenanceDialog : public QDialog {
 public:
+    // Canonical layout per ff_batch7_ui.cpp (ui/on_*_clicked/page);
+    // the moc bodies below touch no members, so this is layout-only.
+    MaintenanceDialogUi *ui;      // +0x14
+    void *pad_18;                 // +0x18
+    Enum_Maintenance_Page page;   // +0x1c
+
     void on_next_clicked();
     void on_close_clicked();
     void on_previous_clicked();
+    void setMaintenanceText(Enum_Maintenance_Page p);
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };

@@ -21,12 +21,15 @@ class Mutex;
 
 class CommServer {
 public:
-    // Canonical per ff_batch8_ffsdk.cpp/ff_batch11_o0_socket.cpp:
-    // ctor @0x2724f0 stores mode 0/+4, new Mutex/+8, listener 0/+0xc.
-    // Only MODE_NONE/MODE_CMD attested; MODE_NONE kept (no TU here
-    // references MODE_DATA), m_mode stays int-sized at +0x04.
+    // Canonical per ff_batch8_ffsdk.cpp/ff_batch9_o0_sdk2.cpp/
+    // ff_batch10_o0_sdk.cpp/ff_batch11_o0_socket.cpp: ctor @0x2724f0
+    // stores mode 0/+4, new Mutex/+8, listener 0/+0xc. MODE_CMD=0 /
+    // MODE_DATA=1 are the attested enumerators (ff_batch10_o0_sdk.cpp
+    // mode()==MODE_CMD, setMode(MODE_DATA)); MODE_NONE in older TUs
+    // named the same 0 slot. This TU references neither enumerator.
     enum CommMode {
-        MODE_NONE = 0
+        MODE_CMD = 0,
+        MODE_DATA = 1
     };
 
     class CommListener {
@@ -308,15 +311,24 @@ class NetworkServer {
 public:
     static uint32_t crcTable[256];
 
-    // +0x00..+0x1f: CommServer base (vptr/mode/mutex/listener) plus
-    // NetworkServer flag/timeout/ip/port per ff_batch9_o0_sdk2.cpp
-    // ctor @0x278f58. This TU's setMaxConnection/maxConnection touch
-    // only +0x20 (str [r3,#0x20] @0x27909c), the slot the canonical
-    // ctor initialises as m_backlog(10); stock symbol names the
+    // CommServer base (+0x00..+0x0f: vptr/mode/mutex/listener; this
+    // TU's projection has no vptr, hence pad0) plus NetworkServer
+    // head per ff_batch9_o0_sdk2.cpp ctor @0x278f58: flag @+0x10
+    // (strb [r3,#16]), timeout/bufSize @+0x14 (str [r3,#20]; name
+    // conflicts across TUs, see ff_batch9_o0_sdk2.cpp), ip @+0x18
+    // (adds #24 -> string assign), port @+0x1c (str [r3,#28]).
+    // This TU's setMaxConnection/maxConnection touch only +0x20
+    // (str [r3,#0x20] @0x27909c), the slot the canonical ctor
+    // initialises as m_backlog(10); stock symbol names the
     // accessors maxConnection, so the member keeps the canonical
     // ctor name with the alias noted here.
-    uint8_t pad0[0x20];
-    int m_backlog; // +0x20 (setMaxConnection/maxConnection slot)
+    uint8_t pad0[0x10];
+    bool m_flag;     // +0x10
+    uint8_t pad10[0x03];
+    int m_timeout;   // +0x14 (ff_batch10_o0_sdk.cpp: m_bufSize)
+    std::string m_ip; // +0x18
+    unsigned int m_port; // +0x1c
+    int m_backlog;   // +0x20 (setMaxConnection/maxConnection slot)
 
     void setMaxConnection(int maxConn);
     int maxConnection();

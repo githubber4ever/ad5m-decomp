@@ -15,7 +15,14 @@
 // Layout (ARM32, -O2): vptr +0x00, _flag +0x04; derived _v @+0x08
 // proven by get_int/get_double `ldrd [r0,#8]` @0x16af74/0x16af88 and
 // get_string/get_map `adds r0,#8` @0x16af90/0x16af94. int64/double
-// _v @+0x08 is 8-aligned (ldrd), matching base size 8.
+// _v @+0x08 is 8-aligned (ldrd), matching base size 8. Flag values:
+// string_message::create stores 1 at +0x04 (movs r3,#1; stmia
+// {vptr,r3} @0x16b4f8), so flag_string==1 in stock; the enumerator
+// order below (flag_integer==0) is NOT stock-verified and is kept
+// only because every anchored function here is unaffected by it
+// (create is RELOC either way). Sizes: string_message 12B (create
+// allocs 12 @0x16b4f0), object_message 32B (map @+0x08, _M_erase on
+// [r0,#16] @0x16b742), base/int/double 16B.
 namespace ssio {
 
 class message {
