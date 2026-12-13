@@ -101,7 +101,10 @@ public:
     void append(const T &t);
 };
 
-extern QObject *g_preBuild;
+class PreBuild : public QObject {
+public:
+    static PreBuild *instPreBuild; // _ZN8PreBuild12instPreBuildE, see ff_batch11_print_wifi.cpp
+};
 
 class ShowFileList : public QWidget {
 public:
@@ -119,9 +122,9 @@ public:
 // 0x0006fbd4
 void ShowFileList::preBuildRemove(QString file)
 {
-    QObject::disconnect(g_preBuild, "2sig1()", this, "1slot1()");
-    QObject::disconnect(g_preBuild, "2sig2()", this, "1slot2()");
-    QObject::disconnect(g_preBuild, "2sig3()", this, "1slot3()");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_remove(QString)", this, "1slot1()");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_copy(QString)", this, "1slot2()");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_endUncompress()", this, "1slot3()");
     m_selectedFiles.clear();
     m_selectedFiles.append(file);
     on_deleteBtn_clicked();
@@ -130,9 +133,9 @@ void ShowFileList::preBuildRemove(QString file)
 // 0x0006a2fc
 void ShowFileList::preBuildCopy(QString file)
 {
-    QObject::disconnect(g_preBuild, "2sig1()", this, "1slot1()");
-    QObject::disconnect(g_preBuild, "2sig2()", this, "1slot2()");
-    QObject::disconnect(g_preBuild, "2sig3()", this, "1slot3()");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_remove(QString)", this, "1slot1()");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_copy(QString)", this, "1slot2()");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_endUncompress()", this, "1slot3()");
     m_copyFlag = true;
     m_selectedFiles.clear();
     m_selectedFiles.append(file);
