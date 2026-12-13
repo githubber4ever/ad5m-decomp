@@ -87,7 +87,10 @@ public:
     pthread_mutex_t m_baseUrlMutex;     // +0x2e4 (size 0x18 -> 0x2fc)
     GlobalDomainManager *m_domainMgr;   // +0x2fc
     uint8_t pad3[0x04];
-    pthread_mutex_t m_userInfoMutex;    // +0x304 (size 0x18 -> 0x31c)
+    pthread_mutex_t m_regMutex;         // +0x304 (size 0x18 -> 0x31c; canonical
+                                        // name per ff_batch10_net_cloud.cpp:
+                                        // getAppRegInfo locks +0x304; this TU's
+                                        // resetGetUserInfoRunning locks same slot)
     uint8_t pad4[0x18];
     pthread_mutex_t m_quickPostMutex;   // +0x334 (size 0x18 -> 0x34c)
     uint8_t pad5[0x34];
@@ -174,9 +177,9 @@ void AppClient::setBaseUrl(const std::string &url)
 // SYMBOL: _ZN9AppClient23resetGetUserInfoRunningEv
 void AppClient::resetGetUserInfoRunning()
 {
-    pthread_mutex_lock(&m_userInfoMutex);
+    pthread_mutex_lock(&m_regMutex);
     m_getUserInfoRunning = false;
-    pthread_mutex_unlock(&m_userInfoMutex);
+    pthread_mutex_unlock(&m_regMutex);
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1130

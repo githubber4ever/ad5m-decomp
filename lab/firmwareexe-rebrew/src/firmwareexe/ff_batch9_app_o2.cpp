@@ -63,13 +63,13 @@ static __attribute__((used)) void crashHandler(int sig, siginfo_t *info, void *u
 // ============================================================
 
 // Canonical owner: PolarClient (polar_flash_client.cpp) m_downloadProgress
-// at +0x28, mutexes at +0x44/+0x5c -- this view keeps the +0x5c lock target
-// downloadProgress() locks; only the +0x28 progress field is named here.
+// at +0x28, m_videoMutex at +0x44, m_dlMutex at +0x5c -- downloadProgress()
+// locks m_dlMutex (set/getCurrentDownloadProgress guard +0x28 with it).
 struct PolarDownloadCtx {
     uint8_t pad0[0x28];
     int m_progress;         // +0x28 (PolarClient::m_downloadProgress)
     uint8_t pad2c[0x30];
-    pthread_mutex_t m_mtx;  // +0x5c (PolarClient second mutex)
+    pthread_mutex_t m_dlMutex;    // +0x5c (PolarClient::m_dlMutex)
 };
 
 // ADDRESS: FIRMWAREEXE 0x0015ee68
@@ -81,9 +81,9 @@ static __attribute__((used)) int downloadProgress(void *ptr, double totalToDownl
     (void)nowUploaded;
     if (totalToDownload >= 1.0) {
         PolarDownloadCtx *ctx = static_cast<PolarDownloadCtx *>(ptr);
-        pthread_mutex_lock(&ctx->m_mtx);
+        pthread_mutex_lock(&ctx->m_dlMutex);
         ctx->m_progress = static_cast<int>(static_cast<float>(nowDownloaded / totalToDownload) * 100.0f);
-        pthread_mutex_unlock(&ctx->m_mtx);
+        pthread_mutex_unlock(&ctx->m_dlMutex);
     }
     return 0;
 }
@@ -96,13 +96,13 @@ extern void *PlayerThreadHandler(void *arg);
 
 // Canonical layout from ff_batch10_ui_core.cpp (ctor/play/stop):
 // +0x00..0x0f four std::string (m_str0/m_devPath/m_str2/m_str3),
-// +0x10 m_isPlaying (same bool start() tests/sets), +0x14 std::queue
+// +0x10 m_isPlaying (start() tests/sets it), +0x14 std::queue
 // (0x28B) -> pthread_t at +0x3c, +0x40 pthread_mutex_t. Keep pad bytes so
 // this TU's start() codegen (offsets +0x10/+0x3c) is unchanged.
 class buzzerPlay {
 public:
     uint8_t pad0[0x10];
-    bool m_running;       // +0x10 (m_isPlaying in canonical layout)
+    bool m_isPlaying;     // +0x10
     uint8_t pad11[0x2b];
     pthread_t m_thread;   // +0x3c
 
@@ -113,11 +113,11 @@ public:
 // SYMBOL: _ZN10buzzerPlay5startEv
 bool buzzerPlay::start()
 {
-    if (m_running)
+    if (m_isPlaying)
         return true;
     if (pthread_create(&m_thread, 0, PlayerThreadHandler, this) != 0)
         return false;
-    m_running = true;
+    m_isPlaying = true;
     return true;
 }
 
