@@ -1,12 +1,16 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <pthread.h>
 #include <memory>
 
 namespace ffsdk {
 
+// Canonical layout (ffsdk.cpp:204): sole member is pthread_mutex_t,
+// 24B on ARM32 (matches Singleton<FanRunInfo>::m_mutex symtab sz24
+// @0x6a189c below). Decl-only here: instance() uses the address only.
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    pthread_mutex_t m_mutex;
     Mutex();
     ~Mutex();
 };
@@ -20,10 +24,26 @@ public:
 
 } // namespace ffsdk
 
+// Canonical layout (ff_batch7_extra.cpp:187, ff_batch7_extra ctor
+// _ZN10FanRunInfoC1Ev @0x184b3c; flashforge_ui.cpp:468): 12 bools
+// +0x00..+0x0b, then m_mutex at +12. Only evidencable names kept:
+// b2=chamberFan (flashforge_ui.cpp), b4=light/ledOn (+0x04),
+// b10=tvocFanOn (+0x0a); the rest have no binary-evidenced name.
 class FanRunInfo {
 public:
-    uint8_t pad[12];
-    ffsdk::Mutex m_mutex;
+    bool b0;        // +0x00
+    bool b1;        // +0x01
+    bool chamberFan; // +0x02 (b2)
+    bool b3;        // +0x03
+    bool light;     // +0x04 (b4; ledOn in ff_batch7_extra/ff_batch10_ui_core)
+    bool b5;        // +0x05
+    bool b6;        // +0x06
+    bool b7;        // +0x07
+    bool b8;        // +0x08
+    bool b9;        // +0x09
+    bool tvocFanOn; // +0x0a (b10)
+    bool b11;       // +0x0b
+    ffsdk::Mutex m_mutex; // +12
     FanRunInfo();
     ~FanRunInfo();
 };
@@ -58,7 +78,7 @@ std::unique_ptr<T> Singleton<T>::m_instance;
 
 // Static names/offsets verified in firmwareExe .symtab/.bss (sec 26,
 // UNIQUE): _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE @0x006a189c sz24
-// (= Mutex pad[0x18] above), _ZN5ffsdk9SingletonI10FanRunInfoE10m_instanceE
+// (= Mutex pthread_mutex_t above), _ZN5ffsdk9SingletonI10FanRunInfoE10m_instanceE
 // @0x006a18b4 sz4 (= unique_ptr sole member); guards _ZGV...7m_mutexE
 // @0x006a188c sz4 and _ZGV...10m_instanceE @0x006a1890 sz4; instance()
 // _ZN5ffsdk9SingletonI10FanRunInfoE8instanceEv @0x000cc92d sz94 WEAK.

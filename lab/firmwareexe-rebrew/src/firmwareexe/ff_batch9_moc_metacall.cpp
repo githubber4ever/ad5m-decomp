@@ -13,6 +13,8 @@ public:
 // Each class below: SMO 16B .rodata, superdata = QDialog SMO, _ZTV* 264B
 // (64 slots); qt_meta_data_* (100B, 2 private-slot methods, 0 signals)
 // counts match the qt_metacall subtract constants (2) in this TU.
+// Stub QObject/QWidget/QDialog add no data members at the offsets used
+// here (this-pointer only), so declared bases do not affect codegen.
 class QWidget : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
