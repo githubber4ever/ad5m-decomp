@@ -1,3 +1,10 @@
+// TU: ff_batch9_moc04.cpp — moc_WaitTempArrive.cpp cluster (batch9 moc
+// series moc01..moc26): qt_static_metacall .part.0 + full symbol only.
+// WaitTempArrive::qt_metacall's canonical body is in moc_metacall.cpp
+// (0x26ceb4, __builtin_expect variant); the qt_metacall body below is
+// the moc04 TU-local copy emitted alongside qt_static_metacall in the
+// original moc unit. metaObject/qt_metacast live in moc_meta_object.cpp
+// / moc_metacast.cpp. All -O2; do not merge -O0 units here.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

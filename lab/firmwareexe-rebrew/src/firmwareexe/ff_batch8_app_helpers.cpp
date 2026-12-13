@@ -12,6 +12,17 @@
 #include <string>
 #include <vector>
 
+// TU: ff_batch8_app_helpers.cpp — first-party free helpers and small
+// class bodies (onReadFileData/videoOnReadFileData/timezoneWriteCb/
+// wifiCountryWriteCb/fileScanThread/open_max, GlobalApplication +
+// OssLogUploader dtors, ShowFileList/Serial/License/AppRegInfo/
+// CloudDecompressingDialog/CameraFacade/SetParameter). Qt 4.8.6
+// qMetaTypeDeleteHelper/qMetaTypeConstructHelper instantiations
+// formerly bound here now live in lib_batch9_oss_dtors.cpp (see note
+// below); toml still tags those 8 VAs to this file pending rebrew
+// library adopt with binary present. Default -O2 unless toml says
+// otherwise; do not merge -O0 ffsdk bodies here.
+
 // ============================================================
 // Qt minimal forward declarations
 // ============================================================
@@ -196,11 +207,10 @@ OssLogUploader::~OssLogUploader()
     cancel();
 }
 
-// ============================================================
-// Class methods: ShowFileList, Serial, Settings, License,
-// Print, GlobalDomainManager, AppRegInfo,
-// CloudDecompressingDialog, CameraFacade, SetParameter
-// ============================================================
+// Class methods in this TU: ShowFileList, Serial, License,
+// AppRegInfo, CloudDecompressingDialog, CameraFacade, SetParameter.
+// (Settings/Print/GlobalDomainManager bodies live in their own
+// batch8/batch9 TUs, not here.)
 
 class ShowFileList {
 public:

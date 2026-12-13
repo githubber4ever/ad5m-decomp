@@ -15,6 +15,14 @@
 #include <string>
 #include <vector>
 
+// TU cluster (all -O2 -std=gnu++11 per rebrew-functions.toml; do not
+// merge -O0 ffsdk bodies here): CrashBacktrace (writeCrashToFd +
+// registerCrashHandlers, VA-contiguous 0xcd1c4..0xcd328),
+// WIFINAMESPACE::Wifi::exec_cmd_get_output, QrencodeApp::
+// convertToGrayImage, base64Encode / UrlSaveBase64::base64Encode,
+// joinHeaders, IsPointOnLine, AliLiveUrlGenerator (VA-contiguous
+// 0x262308..0x263820). Bodies below are in ascending VA order.
+
 // ============================================================
 // Crash handling: writeCrashToFd (0x000cd1c4, 190B) + registerCrashHandlers (0x000cd328, 140B) — VA-contiguous, shared sigaction/backtrace helpers
 // ============================================================
@@ -94,9 +102,7 @@ extern "C" void registerCrashHandlers()
     }
 }
 
-// ============================================================
-// 4. WIFINAMESPACE::Wifi::exec_cmd_get_output (0x000d7200, 364B)
-// ============================================================
+// WIFINAMESPACE::Wifi::exec_cmd_get_output (0x000d7200, 364B)
 
 enum QtMsgType {
     QtDebugMsg = 0,
@@ -148,9 +154,7 @@ int WIFINAMESPACE::Wifi::exec_cmd_get_output(const std::string &cmd, std::string
     return 0;
 }
 
-// ============================================================
 // QrencodeApp::convertToGrayImage (0x001ac584, 476B) — aligned to 4 mod 8
-// ============================================================
 
 namespace Qt {
 enum ImageConversionFlag {
@@ -243,9 +247,7 @@ QImage QrencodeApp::convertToGrayImage(const QImage &src)
     return gray;
 }
 
-// ============================================================
-// 2. base64Encode (0x001b0568, 528B)
-// ============================================================
+// base64Encode (0x001b0568, 528B)
 
 // _ZL13g_Base64Chars: LOCAL OBJECT @0x6a230c, .bss idx26, size 4
 // (std::string rep ptr; initialized by _GLOBAL__sub_I_... to
@@ -299,9 +301,7 @@ int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std:
     return 0;
 }
 
-// ============================================================
-// 6. joinHeaders (0x001d56a4, 116B)
-// ============================================================
+// joinHeaders (0x001d56a4, 116B)
 
 // ADDRESS: FIRMWAREEXE 0x001d56a4
 // SYMBOL: _ZL11joinHeadersRKSt6vectorISsSaISsEE
@@ -317,9 +317,7 @@ static __attribute__((used)) std::string joinHeaders(const std::vector<std::stri
     return result;
 }
 
-// ============================================================
-// 3. UrlSaveBase64::base64Encode (0x0020f478, 528B)
-// ============================================================
+// UrlSaveBase64::base64Encode (0x0020f478, 528B)
 
 namespace UrlSaveBase64 {
 extern const std::string g_Base64Chars; // _ZN13UrlSaveBase6413g_Base64CharsE: GLOBAL OBJECT @0x6a2470, .bss idx26, size 4 (std::string rep ptr; "-_" variant rodata @0x3c894c; const selects const operator[] matching original codegen)
@@ -369,9 +367,7 @@ int UrlSaveBase64::base64Encode(const unsigned char *bytes_to_encode, unsigned i
     return 0;
 }
 
-// ============================================================
-// 5. IsPointOnLine (0x00243dd4, 252B) — aligned to 4 mod 8
-// ============================================================
+// IsPointOnLine (0x00243dd4, 252B) — aligned to 4 mod 8
 
 // ADDRESS: FIRMWAREEXE 0x00243dd4
 // SYMBOL: _Z13IsPointOnLinedddddd

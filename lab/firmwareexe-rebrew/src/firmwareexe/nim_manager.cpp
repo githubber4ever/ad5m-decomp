@@ -1,5 +1,11 @@
 #include <stdint.h>
 
+// TU: nim_manager.cpp — original NimManager class TU (moc trio +
+// dtor live in moc_meta_object.cpp / moc_metacast.cpp /
+// moc_metacall.cpp; sendP2PDataMsg/setRegInfo in ff_batch10_net_cloud.cpp
+// / ff_batch7_app.cpp). All five bodies below are -O2 (rebrew
+// default) and VA-ordered 0x254f20..0x25500c; do not merge -O0
+// ffsdk bodies into this TU.
 // Canonical NimManager member layout (QObject-derived, vptr at +0):
 //   +0x00 QObject base (meta cast in moc_metacast.cpp), +0x08 NimRegInfo
 //   m_regInfo (ff_batch7_app.cpp: pad[8] + NimRegInfo; ff_batch9_struct_dtors.cpp

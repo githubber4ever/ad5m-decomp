@@ -10,6 +10,12 @@
 #include <vector>
 #include <functional>
 
+// TU: ff_batch9_o0_sdk2.cpp — -O0 -std=gnu++11 SDK cluster (per-function
+// cflags in rebrew-functions.toml; do NOT merge -O2 Qt bodies here):
+// ffsdk::Utils::combine, ffsdk::NetworkServer (ctor/start/stop),
+// ffsdk::ZipImpl::fileTime, ffsdk::asyncEntryListThread,
+// NetworkManager::get, CloudClient::generateSnapshot. Bodies below
+// are grouped by owning class; VA order per function is in toml.
 struct tm_zip_s {
     unsigned int tm_sec;
     unsigned int tm_min;
