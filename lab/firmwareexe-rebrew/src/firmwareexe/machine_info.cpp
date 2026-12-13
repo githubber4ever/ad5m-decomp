@@ -19,20 +19,23 @@ public:
 };
 
 // MachineInfo layout (QWidget-derived in the binary; see
-// ff_batch7_extra.cpp / ff_batch10_ui_core.cpp):
-//   +0x14 Ui_MachineInfo *ui  (ff_batch7_extra: pad0[0x10] there is one
-//        slot (4B) short -- its ui/m_timer comments claim +0x14/+0x1c
-//        while the pads compute +0x10/+0x18; the +0x14/+0x1c
-//        pair is corroborated by ff_batch10_ui_core's `Ui::* *ui; // +0x14`
-//        and by the m_backTimer/m_timer accesses at +0x1c here and in
-//        ff_batch7_extra::slot_debug).
-//   +0x1c QTimer *m_backTimer -- only member accessed in this TU
-//        (on_back_pressed/on_back_released).
+// ff_batch7_extra.cpp / ff_batch10_ui_core.cpp / ff_batch11_moreinfo.cpp):
+//   +0x14 Ui_MachineInfo *ui  (ff_batch10_ui_core.cpp `Ui::* *ui; // +0x14`
+//        and ff_batch11_moreinfo.cpp `Ui::MachineInfo *ui; // 0x14`;
+//        ff_batch7_extra.cpp pad0[0x10] there is one slot (4B) short --
+//        its ui/m_timer comments claim +0x14/+0x1c while the pads compute
+//        +0x10/+0x18).
+//   +0x1c QTimer *m_timer / m_backTimer -- on_back_pressed/
+//        on_back_released here access +0x1c; ff_batch7_extra::slot_debug
+//        accesses its m_timer at +0x1c too. Named m_backTimer here after
+//        the on_back_* handlers that are its only users in this TU.
 //   Rest of the class is QWidget storage never touched by the functions
 //   below, so it stays opaque padding rather than invented fields.
 class MachineInfo {
 public:
-    uint8_t pad0[0x1c];      // QWidget base + ui (+0x14) + slot at +0x18
+    uint8_t pad0[0x14];      // QWidget base storage before ui
+    void *ui;                // +0x14 Ui_MachineInfo* (ff_batch11_moreinfo.cpp)
+    uint8_t pad_18[0x04];    // +0x18 slot before the timer pointer
     QTimer *m_backTimer;     // +0x1c
 
     void on_btnUpdate_pressed();

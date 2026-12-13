@@ -83,14 +83,20 @@ public:
     QString connect() const;
 };
 
+// Layout s_0@+0x00, pad@+0x04, s_1@+0x0c, s_2@+0x10 per
+// ff_batch9_struct_dtors.cpp wifi_ap_t dtor (0x000db7c8); only the
+// first string is accessed in this TU, rest kept as sized padding.
 struct wifi_ap_t {
-    std::string ssid;
+    std::string ssid;   // +0x00
+    uint8_t pad_04[0x08];
+    std::string s_1;    // +0x0c
+    std::string s_2;    // +0x10
 };
 
 struct SavedWifiItem {
-    std::string ssid;
+    std::string ssid;   // +0x00
     uint8_t pad[12];
-    std::string flags;
+    std::string flags;  // +0x14
 };
 
 class Wifi : public QObject {
@@ -653,8 +659,12 @@ public:
     AutoCloseDialog(QString text, int secs, QWidget *parent = 0);
 };
 
+// Layout s_0@+0x00, pad@+0x04, s_1@+0x14 (0x18B total) per
+// ff_batch9_struct_dtors.cpp EXCLUDE_OBJECT dtor (0x00150340).
 struct EXCLUDE_OBJECT {
-    uint8_t data[32];
+    std::string s_0;    // +0x00
+    uint8_t pad_04[0x10];
+    std::string s_1;    // +0x14
 };
 
 class DrawWidget : public QWidget {
@@ -664,11 +674,15 @@ public:
     DrawWidget(QList<EXCLUDE_OBJECT> list, QWidget *parent = 0);
 };
 
+// Layout s_0@+0x00, pad@+0x04, s_1@+0x30, s_2@+0x34 (0x38B total) per
+// ff_batch9_struct_dtors.cpp PrintSetInfo dtor (0x00150254). Same size
+// and string offsets as the prior int-field spelling; no field in the
+// padded region is accessed in this TU, so codegen is unchanged.
 struct PrintSetInfo {
-    std::string s0;
-    int f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10;
-    std::string s1;
-    std::string s2;
+    std::string s_0;    // +0x00
+    uint8_t pad_04[0x2c];
+    std::string s_1;    // +0x30
+    std::string s_2;    // +0x34
 };
 
 struct Ui_Print {
@@ -764,9 +778,14 @@ void Print::on_exclude_clicked()
 // HttpCmdManager
 // ============================================================
 
+// Layout mirrors ff_batch10_net_cloud.cpp HttpCmdManager:
+// m_stop@+0x08, m_mqttOnline@+0x09, m_mutex@+0x14. isMqttOnline()
+// reads m_mqttOnline under m_mutex exactly as in ff_batch10_net_cloud.cpp.
+// m_mqttOnline stays volatile: target emits `ldrb`+`uxtb` for the read
+// (verified via rebrew --instructions); dropping volatile changes codegen.
 class HttpCmdManager : public QObject {
 public:
-    uint8_t pad_08;
+    bool m_stop;                     // +0x08
     volatile bool m_mqttOnline;      // +0x09
     uint8_t pad_0a[0x14 - 0x0a];
     QMutex m_mutex;                  // +0x14

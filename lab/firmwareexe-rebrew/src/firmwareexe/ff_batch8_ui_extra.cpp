@@ -29,6 +29,10 @@ public:
 
 extern QWidget *g_sw1, *g_sw2, *g_sw3, *g_sw4, *g_sw5, *g_sw6, *g_sw7, *g_sw8;
 
+// QWidget-derived in the binary (settings_ui.cpp, ff_batch10_ui_core.cpp),
+// but declared non-polymorphic here: the stub QWidget above carries a
+// vptr, and deriving would shift every member by 4B. closeAllWidget()
+// touches no member, so the bare declaration emits identical code.
 class Settings {
 public:
     void closeAllWidget();
@@ -51,14 +55,25 @@ void Settings::closeAllWidget()
 // Print::mainDoPrintSetControl
 // ============================================================
 
+// QWidget-derived in the binary (print_ui.cpp Print : QDialog), but
+// declared non-polymorphic here: the stub QWidget above carries a
+// vptr, and deriving would shift every member by 4B (verified:
+// target stores at +0xb8/+0xbc/+0xc0/+0x3dc/+0x3e4). Member offsets
+// below mirror print_ui.cpp where evidenced there; functions in this
+// TU only access the named members, rest stays opaque padding.
 class Print {
 public:
-    uint8_t pad0[0xb8];
-    int m_speed;          // +0xb8
-    float m_zOffset;      // +0xbc
-    float m_zOffsetBase;  // +0xc0
-    uint8_t pad1[0x318];
-    float m_coolFan;      // +0x3dc
+    uint8_t pad0[0xa5];
+    bool m_dataReply;     // +0xa5 (print_ui.cpp)
+    bool m_flagA6;        // +0xa6 (print_ui.cpp)
+    bool m_flagA7;        // +0xa7 (print_ui.cpp)
+    bool m_flagA8;        // +0xa8 (print_ui.cpp)
+    uint8_t pad1[0x0f];
+    int m_speed;          // +0xb8 (print_ui.cpp)
+    float m_zOffset;      // +0xbc (print_ui.cpp)
+    float m_zOffsetBase;  // +0xc0 (mainDoPrintSetControl only)
+    uint8_t pad2[0x31c];
+    float m_coolFan;      // +0x3dc (print_ui.cpp)
     uint8_t pad_3e0[0x01];
     bool m_coolFanFlag;   // +0x3e1 (print_ui.cpp Print layout)
     uint8_t pad_3e2[0x02];
