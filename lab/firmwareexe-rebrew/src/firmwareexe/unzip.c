@@ -2,7 +2,14 @@
 #include <stdint.h>
 
 /* TU layout: minizip unzip.c (unzip.c FILE block 0x002a6f9c..0x002a8d90
-   locals + globals through unzeof 0x002a9914), -O0. Anchored definitions
+   locals + globals through unzeof 0x002a9914), -O0. Verified in
+   firmwareExe .symtab (nm -S): FILE locals decrypt_byte 0x002a6f9c /
+   update_keys 0x002a6fd0 / init_keys 0x002a7064 /
+   unz64local_getByte 0x002a70c0 are contiguous; globals
+   unzGetGlobalInfo64 0x002a8018 / unzGetGlobalInfo 0x002a804c /
+   unz64local_DosDateToTmuDate 0x002a8088 are contiguous; unztell
+   0x002a9890 / unztell64 0x002a98cc / unzeof 0x002a9914 are
+   contiguous. Anchored definitions
    VA-ordered (update_keys 0x002a6fd0..decrypt_byte 0x002a9ce0):
    decrypt_byte's bound row 0x002a9ce0 is the zip.c FILE twin
    (zip.c locals 0x002a9ce0..), so it sits last by VA as the unz
@@ -113,19 +120,6 @@ typedef struct unz64_s {
     int isOpen; /* +0xe8 */
 } unz64_s;
 
-// ADDRESS: FIRMWAREEXE 0x002a6fd0
-int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
-{
-    (*(pkeys + 0)) = (*(pcrc_32_tab + (((int)(*(pkeys + 0)) ^ c) & 0xff))) ^ ((*(pkeys + 0)) >> 8);
-    (*(pkeys + 1)) += (*(pkeys + 0)) & 0xff;
-    (*(pkeys + 1)) = (*(pkeys + 1)) * 134775813L + 1;
-    {
-        register int keyshift = (int)((*(pkeys + 1)) >> 24);
-        (*(pkeys + 2)) = (*(pcrc_32_tab + (((int)(*(pkeys + 2)) ^ keyshift) & 0xff))) ^ ((*(pkeys + 2)) >> 8);
-    }
-    return c;
-}
-
 typedef unsigned long (*unz_read_file_func)(void *opaque, void *stream, void *buf, unsigned long size);
 typedef int (*unz_testerror_file_func)(void *opaque, void *stream);
 
@@ -146,6 +140,19 @@ typedef struct {
     void *ztell32_file;
     void *zseek32_file;
 } unz_filefunc64_32_def;
+
+// ADDRESS: FIRMWAREEXE 0x002a6fd0
+int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
+{
+    (*(pkeys + 0)) = (*(pcrc_32_tab + (((int)(*(pkeys + 0)) ^ c) & 0xff))) ^ ((*(pkeys + 0)) >> 8);
+    (*(pkeys + 1)) += (*(pkeys + 0)) & 0xff;
+    (*(pkeys + 1)) = (*(pkeys + 1)) * 134775813L + 1;
+    {
+        register int keyshift = (int)((*(pkeys + 1)) >> 24);
+        (*(pkeys + 2)) = (*(pcrc_32_tab + (((int)(*(pkeys + 2)) ^ keyshift) & 0xff))) ^ ((*(pkeys + 2)) >> 8);
+    }
+    return c;
+}
 
 // ADDRESS: FIRMWAREEXE 0x002a70c0
 int unz64local_getByte(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, int *pi)

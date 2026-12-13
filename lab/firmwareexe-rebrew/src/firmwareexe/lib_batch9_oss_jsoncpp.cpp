@@ -1,5 +1,10 @@
 // TU layout: AlibabaCloud::OSS::Json (jsoncpp) TU, -O0 -std=gnu++11
-// -fno-exceptions -fPIC (15 rows; 1 EXACT, 14 RELOC). Fragment note:
+// -fno-exceptions -fPIC (15 rows; 1 EXACT, 14 RELOC). Verified in
+// firmwareExe .symtab (nm -S): Anchored VAs are weak/indirect
+// instantiations scattered across 0x00339ac8..0x00347f94 (not one
+// contiguous FILE block; original OSS copy is the single symtab
+// FILE jsoncpp.cpp, locals 0x00333d38..0x00341cac -- see below), so
+// this file is the -fPIC fragment of that TU only. Fragment note:
 // original OSS copy is the single symtab FILE jsoncpp.cpp
 // (0x00333d38..0x00341cac locals); this batch file holds only the
 // -fPIC subset (siblings lib_batch7/8_oss_jsoncpp.cpp are non-PIC
@@ -400,7 +405,9 @@ private:
 
 // 0x00342a18 _ZNKSt17_Rb_tree_iteratorISt4pairIKN12AlibabaCloud3OSS4Json5Value8CZStringES4_EEeqERKS8_
 // (no ADDRESS anchor: explicit instantiation is not a declaration
-// rebrew can bind; row bound via this instantiation in toml)
+// rebrew can bind; row bound via this instantiation in toml). Must
+// stay at enclosing scope: an explicit instantiation of a std::
+// member is ill-formed inside AlibabaCloud::OSS::Json.
 template bool AlibabaCloud::OSS::Json::Value::ObjectValues::iterator::operator==(
     const AlibabaCloud::OSS::Json::Value::ObjectValues::iterator &) const;
 

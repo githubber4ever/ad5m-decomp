@@ -1,5 +1,10 @@
 // TU layout: Json (jsoncpp) library TU, -O0 -std=gnu++11 (43 rows;
-// 35 EXACT + 8 RELOC on retest). Anchored definitions VA-ordered
+// 35 EXACT + 8 RELOC on retest). Verified in firmwareExe .symtab
+// (nm -S): Value/StaticString cluster 0x002b25fc..0x002b2674 is
+// contiguous (sole neighbour PathArgument D1 0x002b269c tracked
+// elsewhere); Features 0x002b6524..0x002b6584 is contiguous with
+// Reader 0x002b65c8; FastWriter 0x002c30e4..0x002c3114 sits between
+// FastWriter ctor 0x002c3094 and write 0x002c312c. Anchored definitions VA-ordered
 // throughout, except the three CZString move/copy bodies
 // (0x002ae010/0x002ae0a8/0x002ae0d0), which carry no ADDRESS anchor:
 // their stored names keep a "(CZString&&)"/"(const CZString&)"
@@ -350,19 +355,6 @@ const char *Json::StaticString::c_str() const
     return c_str_;
 }
 
-class Features {
-public:
-    bool allowComments_;
-    bool strictRoot_;
-    bool allowDroppedNullPlaceholders_;
-    bool allowNumericKeys_;
-
-    Features();
-
-    static Features all();
-    static Features strictMode();
-};
-
 // ADDRESS: FIRMWAREEXE 0x002b2630
 void Json::Value::setType(ValueType v)
 {
@@ -380,6 +372,22 @@ void Json::Value::setIsAllocated(bool v)
 {
     bits_.allocated_ = v;
 }
+
+// json_reader.cpp FILE block (0x002b6524..): Features decl grouped
+// with its definitions; the Value/StaticString cluster above
+// (json_value.cpp FILE block, 0x002ad7d8..0x002b2674) is contiguous.
+class Features {
+public:
+    bool allowComments_;
+    bool strictRoot_;
+    bool allowDroppedNullPlaceholders_;
+    bool allowNumericKeys_;
+
+    Features();
+
+    static Features all();
+    static Features strictMode();
+};
 
 // ADDRESS: FIRMWAREEXE 0x002b6524
 Json::Features::Features()
