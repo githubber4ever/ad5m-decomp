@@ -288,9 +288,12 @@ void ShowFileList::getQueueListFile(std::vector<ffsdk::FileInfo> &out)
 // m_fd (+0x08) and &m_oldTermios (+0x18), so naming the strings
 // cannot alter their codegen; spelling them keeps this TU's layout
 // identical to the defining TU instead of an anonymous pad.
+// Canonical per ff_batch10_serial_qtlog.cpp: Serial derives QObject
+// (vptr + d_ptr = 8B here, spelled as pad0 since this TU's QObject
+// above carries no data member); m_fd/d strings follow at +0x08.
 class Serial {
 public:
-    uint8_t pad0[0x08];
+    uint8_t pad0[0x08]; // QObject base (vptr + d_ptr)
     int m_fd;                    // +0x08
     std::string m_dev;           // +0x0c (ff_batch10_serial_qtlog ctor arg dev)
     std::string m_s2;            // +0x10 (ctor arg s2, name per defining TU)
@@ -325,6 +328,10 @@ int Serial::close()
 // _ZTI7License -> _ZTI7QDialog): Ui::License* ui at +0x14 with
 // textEdit (QTextEdit*) at Ui+0x04. This TU's License is otherwise
 // pad-only; on_up/down_pressed touch only ui->textEdit(+0x04).
+// NOTE: spelling `class License : public QDialog` (this TU's stub
+// QWidget has 11 virtuals + setVisible) shifts ui->textEdit
+// addressing by one byte and drops both slots to NEAR_MATCHING
+// (verified) — keep the flat pad spelling here.
 class License {
 public:
     struct Ui {

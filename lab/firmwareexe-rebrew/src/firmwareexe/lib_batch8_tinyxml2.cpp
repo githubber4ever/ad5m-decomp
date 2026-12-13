@@ -364,7 +364,15 @@ template class MemPoolT<52>;
 template class MemPoolT<56>;
 template class MemPoolT<60>;
 
-class XMLPrinter {
+// Upstream tinyxml2.h (aliyun-oss-cpp-sdk): XMLPrinter : public
+// XMLVisitor (virtual dtor only in base, so vptr at +0x00 exactly as
+// modelled below); _elementJustOpened is the first derived member.
+class XMLVisitor {
+public:
+    virtual ~XMLVisitor() {}
+};
+
+class XMLPrinter : public XMLVisitor {
 public:
     void Putc(char ch);
     void Print(const char *format, ...);
@@ -384,11 +392,12 @@ public:
     void PushText(float value);
     void PushText(double value);
 private:
-    // XMLVisitor base: vptr @+0x00. _elementJustOpened @+0x04 proven
-    // by SealElementIfJustOpened @0x34db2c (`ldrb [r3,#4]`/`strb [r3,#4]`);
-    // remaining tinyxml2 XMLPrinter tail (depth/compact) after it is
-    // not accessed by this TU, so no padding modelled past +0x04.
-    void *vptr_;
+    // _elementJustOpened @+0x04 proven by SealElementIfJustOpened
+    // @0x34db2c (`ldrb [r3,#4]`/`strb [r3,#4]`); upstream tail after
+    // it is _stack (DynArray<const char*,10>), then _firstElement/
+    // _fp/_depth/... — none accessed by this TU (only PrintSpace/
+    // SealElementIfJustOpened/PushAttribute/PushText forwarders), so
+    // no padding modelled past +0x04. vptr comes from XMLVisitor.
     bool _elementJustOpened; // +0x04
 };
 

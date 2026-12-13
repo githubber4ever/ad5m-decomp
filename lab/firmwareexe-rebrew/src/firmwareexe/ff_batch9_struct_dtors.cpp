@@ -191,11 +191,11 @@ struct AppLocalIDInfo {
 AppLocalIDInfo::~AppLocalIDInfo() {}
 
 struct region_domains {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    std::string s_3; // +0xc
-    std::string s_4; // +0x10
+    std::string api; // +0x0 (ff_batch10_net_cloud.cpp / ff_batch9_polish.cpp)
+    std::string s1;  // +0x4
+    std::string s2;  // +0x8
+    std::string s3;  // +0xc
+    std::string s4;  // +0x10
     ~region_domains();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7f04
@@ -213,12 +213,12 @@ struct current_version {
 current_version::~current_version() {}
 
 struct NimRegInfo {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    int64_t id;      // +0x8 (ff_batch7_app.cpp NimRegInfo a/b/id/c/d/e)
-    std::string s_2; // +0x10
-    std::string s_3; // +0x14
-    std::string s_4; // +0x18
+    std::string a; // +0x0 (ff_batch7_app.cpp NimRegInfo a/b/id/c/d/e)
+    std::string b; // +0x4
+    int64_t id;    // +0x8
+    std::string c; // +0x10
+    std::string d; // +0x14
+    std::string e; // +0x18
     ~NimRegInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x001d249c

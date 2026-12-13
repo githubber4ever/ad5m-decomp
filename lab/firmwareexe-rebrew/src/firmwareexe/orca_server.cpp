@@ -6,8 +6,13 @@
 #include <pthread.h>
 #include <string>
 
+// Canonical per ff_batch11_print_wifi.cpp / moc_app_client.cpp
+// (Icon_Type_Error=1, Icon_Type_Success=2); this TU's signal emitter
+// only forwards the value, so spelling cannot alter its codegen.
 enum Icon_Type {
-    ICON_NONE = 0
+    ICON_NONE = 0,
+    Icon_Type_Error = 1,
+    Icon_Type_Success = 2
 };
 
 class QString {
@@ -79,7 +84,19 @@ public:
 
 GetConfigFile *getConfigFile();
 
-class MainWindow {
+// Binary: _ZTI10MainWindow base is _ZTI11QMainWindow (ff_batch9_qwidget_thunks.cpp,
+// ff_batch10_ui_core.cpp; ff_batch11_mainwindow.cpp reads m_serial at
+// +0x14 through the QWidget part); doReName only calls
+// setPrinterName() on the singleton, so the base cannot alter it.
+class QWidget {
+public:
+    uint8_t pad[0x14];
+};
+
+class QMainWindow : public QWidget {
+};
+
+class MainWindow : public QMainWindow {
 public:
     // Binary singleton _ZN10MainWindow14instMainWindowE @0x6a1878
     // (.bss sec26, 4B OBJECT): doReName loads it (movw 0x1878/movt 0x6a).

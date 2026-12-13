@@ -156,9 +156,31 @@ int WIFINAMESPACE::Wifi::exec_cmd_get_output(const std::string &cmd, std::string
 
 // QrencodeApp::convertToGrayImage (0x001ac584, 476B) — aligned to 4 mod 8
 
+// Qt 4.8.6 qnamespace.h ImageConversionFlag (subset used here) +
+// Q_DECLARE_FLAGS (QFlags<ImageConversionFlag> typedef
+// Qt::ImageConversionFlags). convertToGrayImage passes only the
+// AutoColor default (r3 zeroed at 0x1ac5aa in binary).
 namespace Qt {
 enum ImageConversionFlag {
-    AutoColor = 0x00000000
+    ColorMode_Mask = 0x00000003,
+    AutoColor = 0x00000000,
+    ColorOnly = 0x00000003,
+    MonoOnly = 0x00000002,
+    AlphaDither_Mask = 0x0000000c,
+    ThresholdAlphaDither = 0x00000000,
+    OrderedAlphaDither = 0x00000004,
+    DiffuseAlphaDither = 0x00000008,
+    NoAlpha = 0x0000000c,
+    Dither_Mask = 0x00000030,
+    DiffuseDither = 0x00000000,
+    OrderedDither = 0x00000010,
+    ThresholdDither = 0x00000020,
+    DitherMode_Mask = 0x000000c0,
+    AutoDither = 0x00000000,
+    PreferDither = 0x00000040,
+    AvoidDither = 0x00000080,
+    NoOpaqueDetection = 0x00000100,
+    NoFormatConversion = 0x00000200
 };
 }
 
@@ -166,32 +188,61 @@ template <typename Enum>
 class QFlags {
     int i;
 public:
-    inline QFlags(Enum f) : i(f) {}
+    inline QFlags(Enum f = Enum(0)) : i(f) {}
     inline QFlags(const QFlags &o) : i(o.i) {}
+    inline QFlags &operator|(Enum f) { i |= f; return *this; }
+    inline QFlags &operator&=(Enum f) { i &= f; return *this; }
+    inline QFlags &operator|=(Enum f) { i |= f; return *this; }
+    inline QFlags operator|(QFlags f) const { QFlags c(*this); c.i |= f.i; return c; }
+    inline QFlags operator&(QFlags f) const { QFlags c(*this); c.i &= f.i; return c; }
+    inline operator Enum() const { return Enum(i); }
+    inline bool operator==(Enum f) const { return i == f; }
+    inline bool operator!=(Enum f) const { return i != f; }
 };
 
-// Canonical per ff_batch9_qwidget_thunks.cpp QPaintDevice: int painters
-// at +0x04 (vptr +0x00); QImage::d stays at +0x08.
+namespace Qt {
+typedef QFlags<ImageConversionFlag> ImageConversionFlags;
+}
+
+// Qt 4.8.6 qpaintdevice.h: ushort painters (refcount) at +0x04 behind
+// vptr; ff_batch9_qwidget_thunks.cpp int spelling kept QImage::d at
+// +0x08 identically on ARM32, uint16_t is the upstream type.
 class QPaintDevice {
 public:
     virtual ~QPaintDevice();
-    int painters; // +0x04
+    uint16_t painters; // +0x04 (ushort in Qt 4.8.6)
 };
 
 class QImage : public QPaintDevice {
 public:
+    // Qt 4.8.6 qimage.h Format order (value-proven: format()==5 is
+    // Format_ARGB32, cmp r0,#5 at 0x1ac5a2 in convertToGrayImage).
     enum Format {
         Format_Invalid = 0,
-        Format_ARGB32 = 5
+        Format_Mono,
+        Format_MonoLSB,
+        Format_Indexed8,
+        Format_RGB32,
+        Format_ARGB32,
+        Format_ARGB32_Premultiplied,
+        Format_RGB16,
+        Format_ARGB8565_Premultiplied,
+        Format_RGB666,
+        Format_ARGB6666_Premultiplied,
+        Format_RGB555,
+        Format_ARGB8555_Premultiplied,
+        Format_RGB888,
+        Format_RGB444,
+        Format_ARGB4444_Premultiplied
     };
-    void *d;
+    void *d; // +0x08 (QImageData* upstream)
     QImage();
     QImage(int width, int height, Format format);
     QImage(const QImage &other);
     ~QImage();
     bool isNull() const;
     Format format() const;
-    QImage convertToFormat(Format f, QFlags<Qt::ImageConversionFlag> flags = Qt::AutoColor) const;
+    QImage convertToFormat(Format f, Qt::ImageConversionFlags flags = Qt::AutoColor) const;
     int width() const;
     int height() const;
     int bytesPerLine() const;
@@ -204,7 +255,16 @@ static inline int qRound(float d)
     return d >= 0.0f ? int(d + 0.5f) : int(d - int(d - 1) + 0.5f) + int(d - 1);
 }
 
-class QrencodeApp {
+// Binary: _ZTI11QrencodeApp base is _ZTI7QWidget (0x6a1188) and
+// _ZTV11QrencodeApp is 252B (ff_batch9_polish.cpp, ff_batch7_ui2.cpp),
+// i.e. QWidget-derived, not standalone. convertToGrayImage does not
+// touch `this`, so the base cannot alter its codegen.
+class QWidget {
+public:
+    uint8_t pad[0x14];
+};
+
+class QrencodeApp : public QWidget {
 public:
     QImage convertToGrayImage(const QImage &src);
 };
