@@ -279,11 +279,16 @@ void free(void *ptr);
 // (offsets unchanged): m_snapCb/m_snapCtx/m_snapshot/m_snapMutex at
 // +0x158/+0x15c/+0x160/+0x164; head fields (+0x00..+0x157: m_netMgr,
 // m_baseUrl, m_printerInfo, info/status/interval/notify/conn mutexes
-// and callbacks) stay pad0 here because generateSnapshot touches
-// only the snapshot slots. setSnapshotGenerateCB sets snap members.
+// and callbacks) stay as named head storage here because
+// generateSnapshot touches only the snapshot slots. Head layout
+// (+0x00 m_netMgr, +0x04 m_baseUrl, +0x08 m_printerInfo, ...,
+// +0x140 m_connMutex) is proven in ff_batch8_cloud_upserver.cpp;
+// named storage_0x158 keeps sizeof/offsets without pulling its
+// full member types into this -O0 TU. setSnapshotGenerateCB sets
+// snap members.
 class CloudClient {
 public:
-    uint8_t pad0[0x158]; // +0x00..+0x157 (ff_batch8_cloud_upserver head)
+    uint8_t head_storage_0x158[0x158]; // +0x00..+0x157 (ff_batch8_cloud_upserver head)
     void (*m_snapCb)(void *, std::string &); // +0x158
     void *m_snapCtx;                         // +0x15c
     std::string m_snapshot;                  // +0x160

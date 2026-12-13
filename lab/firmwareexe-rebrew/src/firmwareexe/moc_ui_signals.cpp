@@ -19,7 +19,10 @@
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
 #else
-class QObject {};
+// Stock QObject (Qt 4.8.6 qobject.h): polymorphic, vptr@+0x00,
+// d_ptr@+0x04 (QObjectData*). Mirrors moc_metacall.cpp spine.
+// Signal emitters only pass `this` to QMetaObject::activate, so
+// adding the vptr/d_ptr words is codegen-neutral here.
 // Stock staticMetaObject: 16B OBJECT GLOBAL .rodata (e.g.
 // _ZN12ShowFileList16staticMetaObjectE, _ZN11FlashConfig16staticMetaObjectE
 // @0x3dc000) = {superdata, stringdata, data, extraData} per Qt 4.8.6
@@ -28,12 +31,32 @@ class QObject {};
 // (4 words, 16B on ARM32). An empty struct (sizeof 1) misstates the
 // size/type for any other TU taking its address/size; only the address
 // is used here, so codegen is unchanged.
+class QObject {
+public:
+    virtual ~QObject();
+    void *d_ptr; // +0x04 QObjectData* (qobject.h)
+};
 struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
     const void *extraData;
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+// Stock bases per _ZTI<cls> base slot in firmwareExe .rodata (12B
+// __si_class_type_info: vtable, name, base): QDialog-derived classes
+// below have base _ZTI7QDialog@0x6a17f0 (e.g. ShowFileList
+// _ZTI12ShowFileList@0x3d5250, MachineInfo, SetTempDialog); the rest
+// base _ZTI7QObject@0x6a14d8 (Serial, HotPlug, ClientAPI,
+// GlobalDomainManager, CameraFacade, NimManager, WIFINAMESPACE::Wifi).
+// Mirrors ff_batch9_qwidget_thunks.cpp / moc_metacall.cpp.
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(void *_c, int _id, void **_a);
+};
+class QDialog : public QWidget {
+public:
+    virtual int qt_metacall(void *_c, int _id, void **_a);
 };
 class QString {
 public:
@@ -46,7 +69,7 @@ enum dev_action_t { DEV_ACTION_0 = 0 };
 enum Filament_Type { FILAMENT_TYPE_0 = 0 };
 enum Language_Type { LANGUAGE_TYPE_0 = 0 };
 
-class ShowFileList : public QObject {
+class ShowFileList : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_copySuccessful();
@@ -75,7 +98,7 @@ void ShowFileList::sig_endUncompress()
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
 }
 
-class MoreInfo : public QObject {
+class MoreInfo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_pidComplete();
@@ -88,7 +111,7 @@ void MoreInfo::sig_pidComplete()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
-class PreBuild : public QObject {
+class PreBuild : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_print(QString _t1, bool _t2, int _t3);
@@ -165,7 +188,7 @@ void HotPlug::cameraNotifyEvent(dev_action_t _t1)
     QMetaObject::activate(this, &staticMetaObject, 1, _a);
 }
 
-class ConfirmDialog : public QObject {
+class ConfirmDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sigClose();
@@ -178,7 +201,7 @@ void ConfirmDialog::sigClose()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
-class PrintCompleteDialog : public QObject {
+class PrintCompleteDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_confirm();
@@ -276,7 +299,7 @@ void WIFINAMESPACE::Wifi::sigWifiNoNet(bool _t1)
     QMetaObject::activate(this, &staticMetaObject, 6, _a);
 }
 
-class NetworkWifi : public QObject {
+class NetworkWifi : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_hideOneLableDialog();
@@ -289,7 +312,7 @@ void NetworkWifi::sig_hideOneLableDialog()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
-class NetworkHot : public QObject {
+class NetworkHot : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void apThreadEnd();
@@ -302,7 +325,7 @@ void NetworkHot::apThreadEnd()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
-class SetTempDialog : public QObject {
+class SetTempDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_sendValue(int _t1);
@@ -316,7 +339,7 @@ void SetTempDialog::sig_sendValue(int _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
-class SelectFilament : public QObject {
+class SelectFilament : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void confirmType(Filament_Type _t1, int _t2);
@@ -330,7 +353,7 @@ void SelectFilament::confirmType(Filament_Type _t1, int _t2)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
-class Language : public QObject {
+class Language : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void confirmLanguage(Language_Type _t1);
@@ -344,7 +367,7 @@ void Language::confirmLanguage(Language_Type _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
-class SetParameter : public QObject {
+class SetParameter : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_sendValue(int _t1);
@@ -372,7 +395,7 @@ void ClientAPI::sig_bedMesh(QString _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
-class ShowCameraPicture : public QObject {
+class ShowCameraPicture : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_copySuccessful();
@@ -393,7 +416,7 @@ void ShowCameraPicture::sig_copyFailed()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
-class ShowBigPicture : public QObject {
+class ShowBigPicture : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_copySuccessful();
@@ -414,7 +437,7 @@ void ShowBigPicture::sig_copyFailed()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
-class PlayCameraVideo : public QObject {
+class PlayCameraVideo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_copyFinished();
@@ -435,7 +458,7 @@ void PlayCameraVideo::sig_copyFail()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
-class CustomTemp : public QObject {
+class CustomTemp : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_sendValue(int _t1);
@@ -449,7 +472,7 @@ void CustomTemp::sig_sendValue(int _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
-class UpdateMainDialog : public QObject {
+class UpdateMainDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_updateProgress();
@@ -486,7 +509,7 @@ void UpdateMainDialog::sig_findNewFirmware()
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
 }
 
-class Scanner : public QObject {
+class Scanner : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_showScanStr(QString _t1);
@@ -500,7 +523,7 @@ void Scanner::sig_showScanStr(QString _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
-class GuiderLevelPrint : public QObject {
+class GuiderLevelPrint : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_doAutoCalibrationMesh(QString _t1);
@@ -546,7 +569,7 @@ void GuiderLevelPrint::sig_saveCfg()
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
 }
 
-class MachineInfo : public QObject {
+class MachineInfo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_copySuccessful();
@@ -606,7 +629,7 @@ void GlobalDomainManager::sigAccountCleared()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
-class ExtruderTypeInfo : public QObject {
+class ExtruderTypeInfo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void confirmTypeInfo(QString _t1);
@@ -642,7 +665,7 @@ void CameraFacade::sig_cameraHappendError()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
-class CompletePrintDialog : public QObject {
+class CompletePrintDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_next();
@@ -663,7 +686,7 @@ void CompletePrintDialog::sig_close()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
-class ErrorDialog : public QObject {
+class ErrorDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sigClose();
@@ -676,7 +699,7 @@ void ErrorDialog::sigClose()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
-class GuiderWifi : public QObject {
+class GuiderWifi : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_hideOneLableDialog();
@@ -689,7 +712,7 @@ void GuiderWifi::sig_hideOneLableDialog()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
-class CancelDialog : public QObject {
+class CancelDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_close();
@@ -756,7 +779,7 @@ void NimManager::sigUpdateMsg()
     QMetaObject::activate(this, &staticMetaObject, 6, 0);
 }
 
-class CloudSliceQueueDialog : public QObject {
+class CloudSliceQueueDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_cancelQueue();
@@ -769,7 +792,7 @@ void CloudSliceQueueDialog::sig_cancelQueue()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
-class CloudSliceProgressDialog : public QObject {
+class CloudSliceProgressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     void sig_cancelSlice();

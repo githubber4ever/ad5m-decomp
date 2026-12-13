@@ -31,10 +31,17 @@ struct QMetaObject {
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 
+// Stock Qt 4.8.6 QObject (qobject.h): vptr@+0x00, d_ptr@+0x04.
+// qt_metacall slot kept at slot 1 as in moc_metacall.cpp spine
+// (key function elsewhere, no vtable emitted here; reordering
+// proven to flip IPA .part numbering - see moc_metacall.cpp).
+// Derived bases below verified vs _ZTI base slots (.rodata):
+// QDialog/QWidget/QObject/QApplication as declared.
 class QObject {
 public:
     virtual ~QObject();
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    void *d_ptr; // +0x04 QObjectData*
 };
 
 // Stock: QDialog derives QWidget derives QObject (_ZTI7QDialog 12B,

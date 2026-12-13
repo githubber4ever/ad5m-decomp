@@ -108,20 +108,35 @@ static __attribute__((used)) _Unwind_Reason_Code unwindCallback(_Unwind_Context 
 
 enum QtMsgTypeFake { QtDebugMsgFake = 0, QtWarningMsgFake = 1, QtCriticalMsgFake = 2 };
 // pthreadM105 uses this fake QDebug (68B orig); real Qt QDebug inlines to 140B.
+// Stock Qt 4.8.6 QDebug (qdebug.h:74) is a single `Stream *stream`
+// (QDebug::Stream{ QTextStream ts; QString buffer; int ref; ... }).
+// Only the pointer is touched via out-of-line ctor/dtor/operator<<
+// here, so the pointee stays opaque; naming the nested type keeps
+// the layout honest without inlining the 68B Stream construction.
 class QDebug {
 public:
-    void *stream;
+    struct Stream;
+    Stream *stream; // +0x00 (only member, Qt 4.8.6 qdebug.h)
     QDebug(int t);
     ~QDebug();
     QDebug &operator<<(const char *s);
 };
 
 // SerialObject : public QObject in moc_serial_object.cpp (29
-// signals, staticMetaObject @0x3d7bc0); only this slot is called
-// here (pthreadM105 @0xbd690). Declared without base because this
-// is a free-function/thread TU: the this-pointer passes through
-// unchanged, so no call-site codegen depends on the base.
-class SerialObject {
+// signals, staticMetaObject @0x3d7bc0, _ZTI12SerialObject@0x3d820c
+// base _ZTI7QObject@0x6a14d8 in firmwareExe .rodata); only this
+// slot is called here (pthreadM105 @0xbd690). Base declared for
+// layout fidelity (vptr@+0x00, d_ptr@+0x04); the this-pointer
+// passes through unchanged, so call-site codegen is unaffected.
+// Minimal complete QObject head (vptr@+0x00, d_ptr@+0x04 per
+// Qt 4.8.6 qobject.h); moc block below reopens with fuller stub
+// in the #else branch - kept separate to preserve its codegen.
+class QObject {
+public:
+    virtual ~QObject();
+    void *d_ptr; // +0x04 QObjectData*
+};
+class SerialObject : public QObject {
 public:
     void hostHeartCheckTemperature();
 };
@@ -195,10 +210,8 @@ int vpclose(FILE *fp)
 #include <QtCore/QObject>
 #include <QtGui/QDialog>
 #else
-class QObject {
-public:
-    virtual ~QObject();
-};
+// QObject already defined above (SerialObject head); d_ptr word
+// there keeps this stub layout-identical.
 // Stock QMetaObject is 16B (superdata/stringdata/data/extraData);
 // NetworkHot/ExtruderTypeInfo staticMetaObject are 16B .rodata.
 struct QMetaObject {

@@ -74,7 +74,11 @@ struct regex_traits {};
 template <class charT, class traits = regex_traits<charT> >
 class basic_regex {
 public:
-    uint8_t pad[8];
+    // Boost 1.58 basic_regex head is `boost::shared_ptr<...> m_pimpl`
+    // (8B on ARM32: ptr + control-block ptr); only size is touched
+    // by parseCommand here (ctor/dtor out-of-line), so keep the
+    // 8B storage as the named impl pointer pair.
+    void *m_impl[2]; // +0x00 shared_ptr<basic_regex_impl> (8B)
     basic_regex(const charT *p, unsigned int f = 0);
     ~basic_regex();
 };
@@ -94,7 +98,11 @@ struct sub_match {
 template <class BidiIterator, class Allocator = std::allocator<sub_match<BidiIterator> > >
 class match_results {
 public:
-    uint32_t pad[11];
+    // 44B (11 words) preserved: what[]/prefix()/suffix() are
+    // out-of-line here, so internal vector storage is never
+    // accessed in this TU. Named storage_ (was pad[]) - no
+    // per-field evidence in parseCommand; do not guess fields.
+    uint32_t storage_[11];
     explicit match_results(const Allocator &a = Allocator());
     ~match_results();
     const sub_match<BidiIterator> &operator[](int sub) const;
