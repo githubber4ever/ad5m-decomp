@@ -49,12 +49,14 @@ public:
     void update();
 };
 
-// Settings/ShowFileList/MoreInfo/MachineInfo: QDialog per
+// Settings/ShowFileList/MoreInfo/MachineInfo and Guider*/License/
+// MaintenanceDialog/ShowBigPicture/PrintCompleteDialog: QDialog per
 // ff_batch9_qwidget_thunks.cpp (_ZTI base _ZTI7QDialog +
-// staticMetaObject superdata) and moc_metacall.cpp dispatches.
-// Guider*/License/MaintenanceDialog/QrencodeApp/NetworkStatic/
-// ShowBigPicture/PrintCompleteDialog keep QWidget: their ctors
-// (e.g. GuiderStart 0x18c7cc) call QWidget ctor 0xdd038 directly.
+// staticMetaObject superdata _ZN7QDialog16staticMetaObjectE,
+// _ZThn8_ dtor thunks) and moc_metacall.cpp QDialog::qt_metacall hops.
+// QDialog ctor chains to QWidget ctor 0xdd038, so direct-QWidget
+// ctor calls do not imply : public QWidget. QrencodeApp/NetworkStatic/
+// MainWindow keep QWidget here (_ZTI11QrencodeApp base _ZTI7QWidget).
 // Pad totals below use sizeof(stub QWidget)==4 (vptr only); real
 // QWidget/QDialog object size is 0x14 (QObject 8B + QWidget data),
 // so pad[0x38-4] etc. place members at the binary offsets.
@@ -105,7 +107,7 @@ public:
 };
 extern GetConfigFile *getConfigFile();
 
-class GuiderStart : public QWidget {
+class GuiderStart : public QDialog { // _ZTI11GuiderStart base _ZTI7QDialog
 public:
     // firmwareExe .symtab sec26 (.bss) 4B OBJECT _ZN11GuiderStart15instGuiderStartE @0x6a2214
     static GuiderStart *instGuiderStart;
@@ -114,7 +116,7 @@ public:
     void on_Next_clicked();
 };
 
-class GuiderWifi : public QWidget {
+class GuiderWifi : public QDialog { // _ZTI10GuiderWifi base _ZTI7QDialog
 public:
     // _ZN10GuiderWifi14instGuiderWifiE @0x6a24e4, 4B .bss
     static GuiderWifi *instGuiderWifi;
@@ -126,7 +128,7 @@ public:
     void sig_hideOneLableDialog();
 };
 
-class GuiderLevelPrint : public QWidget {
+class GuiderLevelPrint : public QDialog { // _ZTI16GuiderLevelPrint base _ZTI7QDialog
 public:
     // _ZN16GuiderLevelPrint20instGuiderLevelPrintE @0x6a223c, 4B .bss
     static GuiderLevelPrint *instGuiderLevelPrint;
@@ -134,7 +136,7 @@ public:
     GuiderLevelPrint(QWidget *parent = 0);
 };
 
-class License : public QWidget {
+class License : public QDialog { // _ZTI7License base _ZTI7QDialog
 public:
     // _ZN7License11instLicenseE @0x6a2280, 4B .bss
     static License *instLicense;
@@ -142,7 +144,7 @@ public:
     License(QWidget *parent = 0);
 };
 
-class MaintenanceDialog : public QWidget {
+class MaintenanceDialog : public QDialog { // _ZTI17MaintenanceDialog base _ZTI7QDialog
 public:
     // _ZN17MaintenanceDialog21instMaintenanceDialogE @0x6a22c4, 4B .bss
     static MaintenanceDialog *instMaintenanceDialog;
@@ -237,7 +239,7 @@ public:
     void on_switchStatic_clicked();
 };
 
-class GuiderFilament : public QWidget {
+class GuiderFilament : public QDialog { // _ZTI14GuiderFilament base _ZTI7QDialog
 public:
     void on_back_clicked();
     void on_drop_clicked();
@@ -338,7 +340,7 @@ public:
     void setRegInfo(NimRegInfo info);
 };
 
-class ShowBigPicture : public QWidget {
+class ShowBigPicture : public QDialog { // _ZTI14ShowBigPicture base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
     void on_back_clicked();
@@ -351,7 +353,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
-class PrintCompleteDialog : public QWidget {
+class PrintCompleteDialog : public QDialog { // _ZTI19PrintCompleteDialog base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
     void on_confirm_clicked();

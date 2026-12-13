@@ -94,7 +94,7 @@ public:
     void append(const T &t);
 };
 
-class PreBuild : public QObject {
+class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog (moc_metacall.cpp QDialog::qt_metacall, _id<15)
 public:
     static PreBuild *instPreBuild; // _ZN8PreBuild12instPreBuildE, see ff_batch11_print_wifi.cpp
 };
