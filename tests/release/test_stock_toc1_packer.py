@@ -46,6 +46,28 @@ class Toc1PackerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             PACKER.pack(b'', b'', b'')
 
+    def test_align_rejects_non_power_of_two_boundary(self):
+        for boundary in (0, 3, -2):
+            with self.assertRaises(ValueError):
+                PACKER.align(10, boundary)
+        with self.assertRaises(ValueError):
+            PACKER.align(-1, 2048)
+        self.assertEqual(PACKER.align(0, 2048), 0)
+        self.assertEqual(PACKER.align(2049, 2048), 4096)
+
+    def test_non_bytes_payload_rejected(self):
+        for payload in ('x', None, 123):
+            with self.assertRaises(TypeError):
+                PACKER.pack(payload, b't', b'd')
+
+    def test_multibyte_memoryview_rejected_and_byte_views_accepted(self):
+        with self.assertRaises(TypeError):
+            PACKER.pack(memoryview(b'abcd').cast('H'), b't', b'd')
+        packed = PACKER.pack(memoryview(b'ab'), bytearray(b'cd'), memoryview(b'ef'))
+        for i, payload in enumerate((b'ab', b'cd', b'ef')):
+            record = PACKER.ITEM.unpack_from(packed, 64 + i * 368)
+            self.assertEqual(bytes(packed[record[1]:record[1] + record[2]]), payload)
+
     def test_existing_output_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as folder:
             payload = Path(folder) / 'payload'

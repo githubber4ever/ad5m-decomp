@@ -28,7 +28,7 @@ class ConsoleTests(unittest.TestCase):
             target.parent.mkdir(parents=True)
             target.write_text(initial)
             subprocess.run(['patch', '--batch', '--fuzz=0', '-p1', '-d', out],
-                           input=update, text=True, check=True, capture_output=True)
+                           input=update, text=True, check=True, capture_output=True, timeout=30)
             headers = {
                 'console.h': 'struct serial_chip { unsigned tag; };\nvoid register_serial_console(struct serial_chip *);\n',
                 'drivers/serial8250_uart.h': '#include <stdint.h>\nstruct serial8250_uart_data { struct serial_chip chip; };\nvoid serial8250_uart_init(struct serial8250_uart_data *, uintptr_t, unsigned, unsigned);\n',
@@ -92,7 +92,7 @@ int main(void) {
 }
 ''')
             subprocess.run(['cc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
-                            '-I' + str(out / 'include'), target, out / 'test.c', '-o', out / 'test'], check=True)
+                            '-I' + str(out / 'include'), target, out / 'test.c', '-o', out / 'test'], check=True, timeout=60)
             subprocess.run([out / 'test'], check=True, timeout=10)
 
 
