@@ -261,7 +261,7 @@ std::vector<std::string> UpdateServerImpl::httpHeaders;
 
 // ADDRESS: FIRMWAREEXE 0x002d2740
 // SYMBOL: _ZN10ffupserver14NetworkManager3getERKSsRKNS_12RequestParamERNS_14ResponseResultE
-int NetworkManager::get(const std::string &url, const RequestParam &param, ResponseResult &result)
+int ffupserver::NetworkManager::get(const std::string &url, const RequestParam &param, ResponseResult &result)
 {
     int ret = 0;
     MemoryStruct chunk;
@@ -337,7 +337,7 @@ int NetworkManager::get(const std::string &url, const RequestParam &param, Respo
 
 // ADDRESS: FIRMWAREEXE 0x002d2978
 // SYMBOL: _ZN10ffupserver14NetworkManager4postERKSsS2_RKNS_12RequestParamERNS_14ResponseResultE
-int NetworkManager::post(const std::string &url, const std::string &data, const RequestParam &param, ResponseResult &result)
+int ffupserver::NetworkManager::post(const std::string &url, const std::string &data, const RequestParam &param, ResponseResult &result)
 {
     int ret = 0;
     MemoryStruct chunk;
@@ -421,7 +421,7 @@ int NetworkManager::post(const std::string &url, const std::string &data, const 
 
 // ADDRESS: FIRMWAREEXE 0x002d2c08
 // SYMBOL: _ZN10ffupserver14NetworkManager8downloadERKSsS2_RKNS_12RequestParamERNS_14ResponseResultE
-int NetworkManager::download(const std::string &url, const std::string &savePath, const RequestParam &param, ResponseResult &result)
+int ffupserver::NetworkManager::download(const std::string &url, const std::string &savePath, const RequestParam &param, ResponseResult &result)
 {
     int ret = 0;
     void *curl = 0;
@@ -536,7 +536,7 @@ int NetworkManager::download(const std::string &url, const std::string &savePath
 
 // ADDRESS: FIRMWAREEXE 0x002cb548
 // SYMBOL: _ZN10ffupserver16UpdateServerImplC2Eib
-UpdateServerImpl::UpdateServerImpl(int timeout, bool isTestServer)
+ffupserver::UpdateServerImpl::UpdateServerImpl(int timeout, bool isTestServer)
     : m_timeout(timeout),
       m_checkThread(0),
       m_downloadThread(0),
@@ -563,7 +563,7 @@ UpdateServerImpl::UpdateServerImpl(int timeout, bool isTestServer)
 
 // ADDRESS: FIRMWAREEXE 0x002cce8c
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERNS_17PackageUpdateInfoE
-int UpdateServerImpl::checkUpdate(PackageUpdateInfo &info)
+int ffupserver::UpdateServerImpl::checkUpdate(PackageUpdateInfo &info)
 {
     info.code = 0;
     info.msg.clear();
@@ -615,7 +615,7 @@ int UpdateServerImpl::checkUpdate(PackageUpdateInfo &info)
 
 // ADDRESS: FIRMWAREEXE 0x002cd104
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERNS_17PackageUpdateInfoERmRKSsS5_
-int UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, unsigned long &costTime, const std::string &serverUrl, const std::string &json)
+int ffupserver::UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, unsigned long &costTime, const std::string &serverUrl, const std::string &json)
 {
     int ret = 0;
     std::string url = serverUrl + "/update";
@@ -687,7 +687,7 @@ int UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, unsigned long &costTi
 
 // ADDRESS: FIRMWAREEXE 0x002cc7ac
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl20getUpdateDownLoadUrlESsSsSsSsSsRSs
-std::string UpdateServerImpl::getUpdateDownLoadUrl(std::string appId, std::string platform, std::string version,
+std::string ffupserver::UpdateServerImpl::getUpdateDownLoadUrl(std::string appId, std::string platform, std::string version,
                                                    std::string hwVersion, std::string entityId, std::string &md5)
 {
     std::string url = "https://update.voxelshare.com/api/updates/v2/download_url";
@@ -743,7 +743,7 @@ std::string UpdateServerImpl::getUpdateDownLoadUrl(std::string appId, std::strin
 
 // ADDRESS: FIRMWAREEXE 0x002cd648
 // SYMBOL: _ZNK10ffupserver16UpdateServerImpl17getCheckParamJsonERKNS_10CheckParamE
-std::string UpdateServerImpl::getCheckParamJson(const CheckParam &param) const
+std::string ffupserver::UpdateServerImpl::getCheckParamJson(const CheckParam &param) const
 {
     Json::Value root;
     root["SN"] = param.sn;
@@ -788,7 +788,7 @@ std::string UpdateServerImpl::getCheckParamJson(const CheckParam &param) const
 
 // ADDRESS: FIRMWAREEXE 0x002ce014
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl8downloadERKNS_13DownloadParamERKSt8functionIFvNS_11PackageTypeEddEE
-int UpdateServerImpl::download(const DownloadParam &param, const std::function<void(PackageType, double, double)> &cb)
+int ffupserver::UpdateServerImpl::download(const DownloadParam &param, const std::function<void(PackageType, double, double)> &cb)
 {
     RequestParam reqParam;
     if (m_checking) {
@@ -859,7 +859,7 @@ int UpdateServerImpl::download(const DownloadParam &param, const std::function<v
 
 // ADDRESS: FIRMWAREEXE 0x002ce70c
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl8feedbackENS_11PackageTypeERKSsiS3_
-void UpdateServerImpl::feedback(PackageType type, const std::string &ver, int status, const std::string &sessionId)
+void ffupserver::UpdateServerImpl::feedback(PackageType type, const std::string &ver, int status, const std::string &sessionId)
 {
     Json::Value root;
     root["VID"] = m_downloadParam.vid;
@@ -929,7 +929,7 @@ void UpdateServerImpl::feedback(PackageType type, const std::string &ver, int st
 
 // ADDRESS: FIRMWAREEXE 0x002cba50
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl23checkUpdateForNewServerERNS_17PackageUpdateInfoE
-int UpdateServerImpl::checkUpdateForNewServer(PackageUpdateInfo &info)
+int ffupserver::UpdateServerImpl::checkUpdateForNewServer(PackageUpdateInfo &info)
 {
     info.code = 0;
     info.msg.clear();
