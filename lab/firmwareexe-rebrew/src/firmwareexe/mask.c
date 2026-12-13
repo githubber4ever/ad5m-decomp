@@ -6,6 +6,8 @@
 // consolidated, do not merge with C++ batch TUs.
 
 #include <stddef.h>
+#include <stdlib.h>
+#include <errno.h>
 
 #define N1 (3)
 #define N3 (40)
@@ -104,6 +106,72 @@ int Mask_calcN1N3(int length, int *runLength)
     }
 
     return demerit;
+}
+
+extern int QRspec_getFormatInfo(int mask, int version);
+
+/* Format-information writer (0x002d5d38, 150B): near-miss, kept
+ * unanchored until its register allocation matches stock. Returns
+ * twice the count of set format bits (Mask_mask penalty input). */
+int Mask_writeFormatInformation(int width, unsigned char *frame, int mask, int version)
+{
+    unsigned int data = (unsigned int)QRspec_getFormatInfo(mask, version);
+    int i;
+    int black = 0;
+
+    for (i = 0; i < 8; i++) {
+        unsigned char mod;
+        if (data & 1U) {
+            mod = 133;
+            black += 2;
+        } else {
+            mod = 132;
+        }
+        frame[(width - 1) + (8 - i) * width] = mod;
+        if (i < 6)
+            frame[8 + i * width] = mod;
+        else
+            frame[8 + (i + 1) * width] = mod;
+        data >>= 1;
+    }
+    for (i = 8; i < 15; i++) {
+        unsigned char mod;
+        if (data & 1U) {
+            mod = 133;
+            black += 2;
+        } else {
+            mod = 132;
+        }
+        frame[8 + (width - 7 + (i - 8)) * width] = mod;
+        if (i == 8)
+            frame[7 + 8 * width] = mod;
+        else
+            frame[(14 - i) + 8 * width] = mod;
+        data >>= 1;
+    }
+    return black;
+}
+
+static int (*maskfns[8])(unsigned int, const unsigned char *, unsigned char *) = {
+    Mask_mask0, Mask_mask1, Mask_mask2, Mask_mask3,
+    Mask_mask4, Mask_mask5, Mask_mask6, Mask_mask7
+};
+
+// ADDRESS: FIRMWAREEXE 0x002d5dd0
+unsigned char *Mask_makeMask(int width, unsigned char *frame, int mask, int version)
+{
+    unsigned char *buf;
+
+    if ((unsigned int)mask > 7) {
+        errno = EINVAL;
+        return NULL;
+    }
+    buf = (unsigned char *)malloc(width * width);
+    if (buf != NULL) {
+        maskfns[mask](width, frame, buf);
+        Mask_writeFormatInformation(width, buf, mask, version);
+    }
+    return buf;
 }
 
 #define N2 (3)
