@@ -1,3 +1,11 @@
+// Consolidated TU: zlib 1.2.11 inflate.c (stock STT_FILE inflate.c,
+// locals from 0x002a356c with TU-local tables lenfix/distfix/order).
+// Only the 8 state-check glue functions are source-backed here (VA
+// order 0x002a356c..0x002a57ac, -O3 per rebrew-functions.toml); the
+// main inflate() body and table builders in the same STT_FILE range
+// stay sourceless/match-lib entries. Do not merge with crc32.c,
+// adler32.c, zutil.c (separate STT_FILEs) or -O0/-O2 minizip TUs.
+
 #include <stddef.h>
 #include <stdint.h>
 

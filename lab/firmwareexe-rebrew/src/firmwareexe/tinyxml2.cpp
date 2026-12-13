@@ -3,10 +3,25 @@
 #include <string.h>
 #include <ctype.h>
 
-// tinyxml2 TU (upstream tinyxml2.cpp, vendored in aliyun-oss-cpp-sdk).
-// Functions below are in firmwareExe VA order (0x34e018..0x34e95c); sibling
-// fragments (lib_batch7/8/9, tinyxml2_extra) hold other VAs at different
-// -fno-exceptions flags and stay separate TUs. Verified flags: -O0 gnu++11.
+// Consolidated tinyxml2 TU (upstream tinyxml2.cpp, vendored in
+// aliyun-oss-cpp-sdk): single original TU per stock .symtab STT_FILE
+// tinyxml2.cpp (contiguous local symbols 0x0034e018.., interleaved
+// $d literal pools). This file holds the non-PIC subset in VA order
+// (0x34e018..0x34e95c, -O0 -std=gnu++11, no -fno-exceptions/-fPIC per
+// rebrew-functions.toml), class-grouped (StrPair, XMLVisitor, XMLUtil,
+// XMLNode, XMLText, XMLComment, XMLDeclaration, XMLUnknown,
+// XMLAttribute, XMLElement, XMLDocument). Sibling fragments stay
+// separate TUs on flag grounds only: lib_batch7_tinyxml2.cpp and
+// tinyxml2_extra.cpp (-O0 -fno-exceptions, D0/Shallow*/Query bodies
+// interleaved in the same STT_FILE range), lib_batch8_tinyxml2.cpp
+// and lib_batch9_oss_tinyxml2.cpp (-O0 -fno-exceptions -fPIC,
+// MemPoolT/DynArray/XMLPrinter bodies). Do not merge across those
+// flag splits, and do not split this file per-class: XMLNode-derived
+// classes share its layout helpers in this TU. VA 0x0034e23c
+// (XMLUtil::SkipWhiteSpace) has its body here and verifies RELOC
+// 68/68B; its toml row is currently a match-lib LIBRARY row without
+// a file binding (-fPIC cflags), so rebrew counts 54 bound rows for
+// 55 ADDRESS anchors here.
 
 namespace AlibabaCloud {
 namespace OSS {

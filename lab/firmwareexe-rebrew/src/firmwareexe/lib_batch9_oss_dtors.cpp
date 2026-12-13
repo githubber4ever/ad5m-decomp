@@ -9,6 +9,16 @@
 #include <list>
 #include <functional>
 
+// Consolidated TU: AlibabaCloud::OSS non-virtual destructors (D1) at
+// -O0 -std=gnu++11 -fno-exceptions (non-PIC), class-grouped in VA
+// order (0x002d7bc4..0x0035f120, 25 bound VAs = 25 ADDRESS anchors);
+// each class definition travels with its dtor body so member-dtor
+// calls keep stock offsets. Flag split stays separate:
+// lib_batch9_oss_dtors_pic.cpp holds the -fPIC subset (103 VAs) and
+// lib_batch8_oss_dtors.cpp the deleting-destructor (D0) subset
+// (116 VAs, no ADDRESS anchors); do not merge across -fPIC or
+// D0/D1 splits, and do not merge with -O2 Qt TUs (imcompatible flags).
+
 // Qt 4.8.6 qMetaTypeDeleteHelper / qMetaTypeConstructHelper
 // instantiations (0x0005dbe8..0x0005dc4c, stock mainWindow.cpp TU,
 // WEAK) are bound in rebrew-functions.toml to
