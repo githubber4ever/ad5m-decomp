@@ -139,14 +139,21 @@ public:
     static CloudDownLoadProgress *instCloudDownLoadProgress;
 };
 
+struct UiGuiderPrintState {
+    uint8_t pad_00[0x20];
+    void *showMessage; // +0x20 QLabel* in ff_batch7_ui.cpp (setLabelText)
+};
+
 class GuiderPrintState : public QDialog {
 public:
     // Canonical ui slot +0x14 per ff_batch7_ui.cpp GuiderPrintState
     // (UiGuiderPrintState *ui; setLabelText loads ui+0x14). Stub
-    // QDialog/QWidget here is vptr-only (4B), so pad keeps ui
-    // offset; stock size 24B (new(24) in guiderPrintResult @0x449e0).
+    // QDialog/QWidget here is vptr-only (4B), so pad[0x10] keeps the
+    // stock +0x14 offset; stock size 24B (new(24) in
+    // guiderPrintResult @0x449e0) is preserved (4+0x10+4).
     // No member accessed in this TU.
-    uint8_t pad[0x14];
+    uint8_t pad[0x10];
+    UiGuiderPrintState *ui; // +0x14
     GuiderPrintState(QWidget *parent, bool flag);
     static GuiderPrintState *instGuiderPrintState;
 };
@@ -185,10 +192,23 @@ struct Ui_MainWindow {
 // functions below touches a vtable slot of MainWindow itself, and
 // setPrinterStatus goes through instMainWindow in the binary
 // (loads _ZN10MainWindow14instMainWindowE @0x6a1878 repeatedly).
+class SerialObject;
+
 class MainWindow {
 public:
-    uint8_t pad_00[0x90];
-    int m_printerState;              // +0x90
+    // Head/pad splits per canonical main_window.cpp MainWindow
+    // (same offsets; only POD members added here, none accessed
+    // in this TU except the pre-existing ones).
+    uint8_t pad_00[0x14];
+    SerialObject *m_serial;          // +0x14 (main_window.cpp)
+    uint8_t pad_18[0x28 - 0x18];
+    int m_machineStatus;             // +0x28 Machine_Status in main_window.cpp
+    uint8_t pad_2c[0x90 - 0x2c];
+    int m_printerState;              // +0x90 (same storage as Move_Mode
+                                     // m_moveMode in main_window.cpp:
+                                     // setMoveMode @0x45185 locks +0x94
+                                     // and stores +0x90, as does
+                                     // setPrinterStatus @0x4bda8)
     ffsdk::Mutex m_stateMutex;       // +0x94
     uint8_t pad_ac[0x130 - 0xac];
     int m_cloudState;                // +0x130
@@ -198,11 +218,15 @@ public:
     AppClient *m_appClient;          // +0x144
     OrcaServer *m_orcaServer;        // +0x148
     bool m_orcaDownloading;          // +0x14c
-    uint8_t pad_14d[0x198 - 0x14d];
+    uint8_t pad_14d[0x150 - 0x14d];
+    void *m_facadeTimer;             // +0x150 QTimer* in main_window.cpp
+    int m_facadeRetryCount;          // +0x154 (main_window.cpp)
+    bool m_videoOpen;                // +0x158 (main_window.cpp)
+    uint8_t pad_159[0x198 - 0x159];
     Ui_MainWindow *ui;               // +0x198
     uint8_t pad_19c[0x2d8 - 0x19c];
     PolarClient *m_polarClient;      // +0x2d8
-    uint8_t pad_2dc[4];
+    uint8_t pad_2dc[4];              // QThread* m_polarThread in ff_batch10_ui_core.cpp
     FlashClient *m_flashClient;      // +0x2e0
 
     static MainWindow *instMainWindow;
@@ -297,11 +321,24 @@ void MainWindow::setPrinterStatus(bool busy, bool paused)
 // from +0): mainDoPrintSetControl touches no vtable slot.
 class Print {
 public:
-    uint8_t pad_00[0xb8];
+    // Pad splits per canonical print_ui.cpp Print (same offsets;
+    // only POD members added, none accessed in this TU).
+    uint8_t pad_00[0x98];
+    bool m_autoCalibEveryPrint;      // +0x98 (print_ui.cpp)
+    bool m_detailShown;              // +0x99 (print_ui.cpp)
+    uint8_t pad_9a[0xb0 - 0x9a];
+    void *m_tvocMovie;               // +0xb0 QMovie* in print_ui.cpp
+    bool m_tvocOrangeShown;          // +0xb4 (print_ui.cpp)
+    bool m_tvocGreenShown;           // +0xb5 (print_ui.cpp)
+    uint8_t pad_b6[0xb8 - 0xb6];
     int m_speed;                     // +0xb8
     float m_zOffset;                 // +0xbc
     float m_zOffsetBase;             // +0xc0
-    uint8_t pad_c4[0x3dc - 0xc4];
+    uint8_t pad_c4[0x100 - 0xc4];
+    int m_progressValue;             // +0x100 (print_ui.cpp)
+    uint8_t pad_104[0x110 - 0x104];
+    int m_printStatus;               // +0x110 (print_ui.cpp)
+    uint8_t pad_114[0x3dc - 0x114];
     float m_coolFan;                 // +0x3dc
     uint8_t pad_3e0[0x3e4 - 0x3e0];
     float m_chamberFan;              // +0x3e4

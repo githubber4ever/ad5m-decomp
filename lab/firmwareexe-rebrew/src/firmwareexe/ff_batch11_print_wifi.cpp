@@ -20,6 +20,7 @@
 #include <QtCore/QObject>
 #include <QtCore/QSize>
 #include <QtCore/QString>
+#include <QtCore/QTimer>
 #include <QtGui/QAbstractButton>
 #include <QtGui/QCheckBox>
 #include <QtGui/QIcon>
@@ -302,6 +303,8 @@ void HotPlug::slot_mountfailed()
 // ============================================================
 // PreBuild
 // ============================================================
+
+class SerialObject;
 
 struct Ui_PreBuild {
     uint8_t pad_00[0x18];
@@ -882,7 +885,24 @@ struct Ui_Print {
     QLabel *before;           // +0x98 (was beforeM114Label)
     uint8_t pad_9c[0xc4 - 0x9c];
     QLabel *status;           // +0xc4 (was statusLabel)
-    uint8_t pad_c8[0x140 - 0xc8];
+    // Pad split per canonical print_ui.cpp Ui_Print (same offsets;
+    // no field below is accessed in this TU).
+    uint8_t pad_c8[0xd0 - 0xc8];
+    QWidget *btnExclude;      // +0xd0 (print_ui.cpp)
+    uint8_t pad_d4[0xe8 - 0xd4];
+    QWidget *stepIcon_e8;     // +0xe8 (print_ui.cpp)
+    uint8_t pad_ec[0x04];
+    QLabel *stepLabel1;       // +0xf0 (print_ui.cpp)
+    QLabel *stepLabel2;       // +0xf4 (print_ui.cpp)
+    QLabel *stepLabel3;       // +0xf8 (print_ui.cpp)
+    QLabel *stepLabel4;       // +0xfc (print_ui.cpp)
+    uint8_t pad_100[0x04];
+    QWidget *stepLine_104;    // +0x104 (print_ui.cpp)
+    uint8_t pad_108[0x0c];
+    QWidget *btnLed;          // +0x114 (print_ui.cpp)
+    uint8_t pad_118[0x04];
+    QLabel *tvocLabel;        // +0x11c (print_ui.cpp)
+    uint8_t pad_120[0x140 - 0x120];
     QWidget *widgetTwo;       // +0x140 (was infoPage)
     uint8_t pad_144[0x1b0 - 0x144];
     QPushButton *back;        // +0x1b0 (was detailsBtn)
@@ -893,25 +913,41 @@ public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
 
-    uint8_t pad_14[0x2c - 0x14];
+    // Pad splits per canonical print_ui.cpp Print (same offsets; no
+    // added member is accessed in this TU, so codegen is unchanged).
+    QTimer *m_recoveryTimer;         // +0x14 (print_ui.cpp)
+    uint8_t pad_18[0x2c - 0x18];
     Ui_Print *ui;                    // +0x2c
     uint8_t pad_30[0x50 - 0x30];
     QMutex m_mutex;                  // +0x50
-    uint8_t pad_54[0x65 - 0x54];
+    uint8_t pad_54[0x60 - 0x54];
+    SerialObject *m_serial;          // +0x60 (print_ui.cpp)
+    uint8_t pad_64[0x65 - 0x64];
     bool m_bPrepared;                // +0x65
-    uint8_t pad_66[0xa5 - 0x66];
+    uint8_t pad_66[0x98 - 0x66];
+    bool m_autoCalibEveryPrint;      // +0x98 (print_ui.cpp)
+    bool m_detailShown;              // +0x99 (print_ui.cpp)
+    uint8_t pad_9a[0xa5 - 0x9a];
     bool m_dataReply;                // +0xa5 (print_ui.cpp)
     // Canonical vs print_ui.cpp Print layout / doAutoCalibrationComplete
     // (0x13432c) OR-branch; unused in this TU, offset-identical rename.
     bool m_autoCalibClose_a6;        // +0xa6 (was m_flagA6)
     bool m_autoCalibClose_a7;        // +0xa7 (was m_flagA7)
     bool m_autoCalibClose_a8;        // +0xa8 (was m_flagA8)
-    uint8_t pad_a9[0xb8 - 0xa9];
+    uint8_t pad_a9[0xb0 - 0xa9];
+    void *m_tvocMovie;               // +0xb0 QMovie* in print_ui.cpp
+    bool m_tvocOrangeShown;          // +0xb4 (print_ui.cpp)
+    bool m_tvocGreenShown;           // +0xb5 (print_ui.cpp)
+    uint8_t pad_b6[0xb8 - 0xb6];
     int m_speed;                     // +0xb8 (print_ui.cpp)
     float m_zOffset;                 // +0xbc (print_ui.cpp)
     float m_zOffsetBase;             // +0xc0 (mainDoPrintSetControl only;
                                      //      print_ui.cpp pad6 region)
-    uint8_t pad_c4[0x3dc - 0xc4];
+    uint8_t pad_c4[0x100 - 0xc4];
+    int m_progressValue;             // +0x100 (print_ui.cpp)
+    uint8_t pad_104[0x110 - 0x104];
+    int m_printStatus;               // +0x110 (print_ui.cpp)
+    uint8_t pad_114[0x3dc - 0x114];
     float m_coolFan;                 // +0x3dc (print_ui.cpp)
     uint8_t pad_3e0[0x01];
     bool m_coolFanFlag;              // +0x3e1 (print_ui.cpp)

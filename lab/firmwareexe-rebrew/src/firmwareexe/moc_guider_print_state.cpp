@@ -47,8 +47,10 @@ public:
     // canonical GuiderPrintState has UiGuiderPrintState *ui @+0x14
     // and setLabelText loads ui+0x14; stock new(24) in
     // MainWindow::guiderPrintResult @0x449e0. Stub QDialog chain
-    // here is vptr-only, so no member is declared (would shift
-    // nothing; kept declaration-free to preserve IPA clone shape).
+    // here is vptr-only (4B), so pad[0x10] keeps ui at stock +0x14
+    // and sizeof at 24B.
+    void *ui_pad[0x10];
+    void *ui; // +0x14 UiGuiderPrintState* in ff_batch7_ui.cpp
     void on_home_clicked();
     void on_again_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
