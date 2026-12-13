@@ -221787,3 +221787,35 @@ size = 680
 
 ["FIRMWAREEXE.0x00075b14"]
 size = 986
+
+["FIRMWAREEXE.0x001b1a24"]
+size = 188
+
+["FIRMWAREEXE.0x001c0040"]
+size = 172
+status = "RELOC"
+similarity = 64.406779
+updated_by = "test"
+updated_at = "2026-12-13T17:12:03+00:00"
+
+["FIRMWAREEXE.0x001c0040".verification]
+source_hash = "26de104e9acca6674bcbcb0c7b213af86de188a3f1439a99b26765b5c6d5aac3"
+reference_hash = "e0eb111290717e3fcfae1deabe2f99513645879625de0c3dcca9015c4ca1ede7"
+reference_size = "172"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x1c0040"
+context_hash = ""
+defines = "(none)"
+input_hash = "2beb369e6e5b2e3364f78ef1c2c662b88c4cf0aaaded5105e18f4cf9ad7fdc3c"
+aligned_pairs = 38
+target_instructions = 59
+candidate_instructions = 59
+hunks = 12
+similarity = 64.406779
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-13T17:12:03+00:00"

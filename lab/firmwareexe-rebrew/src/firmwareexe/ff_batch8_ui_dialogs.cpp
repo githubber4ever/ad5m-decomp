@@ -301,6 +301,7 @@ public:
     UpdateManager *m_updateMgr; // +0x2e4
     static MainWindow *instMainWindow;
     bool getNetworkConnectStatus();
+    void setPrinterName();
 };
 
 
@@ -601,6 +602,7 @@ class Config {
 public:
     bool getInternalFilter();
     bool getExternalFilter();
+    void setPrinterName(const std::string &name);
 };
 
 class GetConfigFile {
@@ -652,6 +654,8 @@ public:
     void doNimLogouted();
     void doNimDisconnected();
     void closeNim();
+    void doReName(std::string name);
+    void appFastUpdateStatus();
     bool existThread();
     void tellMainDisconnect();
     void tellMainRegTimeOut();
@@ -764,4 +768,16 @@ void AppClient::doNimDisconnected()
     m_isCnt = false;
     ++m_retryTimes;
     emitRetryTimes(m_retryTimes);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001c0040
+// SYMBOL: _ZN9AppClient8doReNameESs
+void AppClient::doReName(std::string name)
+{
+    { QDebug dbg = qDebug(); qDebugFunc(qDebugFunc(dbg, __FILE__), __func__); }
+    getConfigFile()->configFile()->setPrinterName(name);
+    MainWindow::instMainWindow->setPrinterName();
+    if (m_connected) {
+        appFastUpdateStatus();
+    }
 }
