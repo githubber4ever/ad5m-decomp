@@ -44,9 +44,11 @@ public:
 class MainWindow {
 public:
     void lowerLcdDisplay();
+    // _ZN10MainWindow14instMainWindowE @0x006a1878 size 4 .bss (symtab);
+    // no g_mainWindow symbol exists. onTimeOut loads 0x6a1878 then calls
+    // lowerLcdDisplay (objdump 0x1a9ce4).
+    static MainWindow *instMainWindow;
 };
-
-extern MainWindow *g_mainWindow;
 
 
 // ============================================================
@@ -459,7 +461,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x001a9ce4
 // SYMBOL: _ZN17GlobalApplication9onTimeOutEv
-void GlobalApplication::onTimeOut() { g_mainWindow->lowerLcdDisplay(); }
+void GlobalApplication::onTimeOut() { MainWindow::instMainWindow->lowerLcdDisplay(); }
 
 class QrencodeApp : public QWidget {
 public:
