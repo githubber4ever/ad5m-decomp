@@ -6,6 +6,15 @@
 // Real headers cannot be used here: offsets below are absolute from object
 // base (pad0 covers QObject base 8B); batch11 TUs use staged Qt headers only
 // where QMutexLocker/atomic sequences must match byte-exactly.
+// Canonical SerialObject layout (reconciled 2026-12-13): this TU is the
+// stub-codegen view; ff_batch11_serial_app.cpp (staged Qt, same offsets)
+// and ff_batch11_qt_core.cpp supply the field names/types for pad regions
+// split below. Every offset was verified against `rebrew binary asm show`
+// of the owning function (see per-field VA comments); stub-used fields keep
+// their original offsets/types/names, so this TU's codegen is unchanged.
+// A shared header for all SerialObject TUs is NOT possible yet: stub and
+// staged-Qt views must keep separate declarations (QMutexLocker/atomic
+// sequences differ), and batch TUs are owned by other lanes.
 class QString {
 public:
     void *d;
@@ -44,16 +53,24 @@ struct VirtualSdcardInfo {
 
 class SerialObject {
 public:
-    uint8_t pad0[0x08];
+    uint8_t pad0[0x08];              // QObject base (vptr + d_ptr)
     QMutex m_recoveryMutex;         // +0x08
     uint8_t pad0b[0x0d];
     bool m_canPoweroff;             // +0x19
-    uint8_t pad1[0x1a];
+    uint8_t pad1a[0x0e];            // +0x1a..0x27
+    // ff_batch11_serial_app.cpp: setTemperatureStr (0xb5a10) locks +0x28;
+    // temp getters (0xb5ab0..) lock +0x2c via QMutexLocker.
+    QMutex m_temperatureMutex;      // +0x28 (0xb5a10 adds r4,r0,#0x28)
+    QMutex m_mutex;                 // +0x2c (0xb5ab0 adds r5,r0,#0x2c)
+    uint8_t pad1b2[0x04];           // +0x30..0x33
     QMutex m_e0Mutex;               // +0x34
     QMutex m_homedMutex;            // +0x38
     QMutex m_printingMutex;         // +0x3c
     QMutex m_filamentLenMutex;      // +0x40
-    uint8_t pad1b[0x08];
+    // ff_batch11_serial_app.cpp: setTemperatureStr stores QString at +0x44
+    // (0xb5a52 add.w r0,r5,#0x44; blx QString::operator=).
+    QString m_temperatureStr;       // +0x44
+    uint8_t pad1c2[0x04];           // +0x48..0x4b
     int m_recoveryPrintSize;        // +0x4c
     uint8_t pad1c[0x04];
     float m_currentPrintFilamentLength; // +0x54
@@ -72,18 +89,54 @@ public:
     uint8_t pad3[0x01];
     bool m_e0Filament;              // +0x79
     bool m_rightFilamentDetect;     // +0x7a
-    uint8_t pad3b[0x05];
+    uint8_t pad3b[0x01];            // +0x7b
+    // ff_batch11_serial_app.cpp fan setters: strb.w [r0,#0x7c/7d/7e/7f].
+    bool m_coolLeftFanEnabled;      // +0x7c (0xb5598)
+    bool m_coolRightFanEnabled;     // +0x7d (0xb5628)
+    bool m_chamberFanEnabled;       // +0x7e (0xb5508)
+    bool m_clearFanEnabled;         // +0x7f (0xb56b8)
     float m_coolRightFanValue;      // +0x80
     QMutex m_coolRightFanMutex;     // +0x84
     int m_realPrintSpeed;           // +0x88
     QMutex m_realPrintSpeedMutex;   // +0x8c
-    uint8_t pad3c[0x40];
+    uint8_t pad3c[0x24];            // +0x90..0xb3
+    // PrintContinueConfig sub-fields (ff_batch11_serial_app.cpp): config
+    // object at +0xb4 (loadPowerCfgFile 0xb7904 add.w r1,r4,#0xb4);
+    // QString stores at +0xec (0xb55d8), +0xf0 (0xb5668), +0xf4, +0xf8
+    // (0xb56d8). Stub-used m_speedPrinting/m_zAdjustPrinting sit inside
+    // this span at +0xd0/+0xfc, so fields stay flat (no nested struct).
+    // +0xf0/+0xf4 are m_rightCoolFan/m_chamberFan in ff_batch11_qt_core.cpp.
+    uint8_t padPower0a[0x1c];       // +0xb4..0xcf (PrintContinueConfig pad0)
     int m_speedPrinting;            // +0xd0
-    uint8_t pad3d[0x28];
+    uint8_t padPower0b[0x18];       // +0xd4..0xeb
+    QString m_powerCfgCoolLeftFan;  // +0xec (m_powerCfg.m_coolLeftFan)
+    QString m_coolRightFan;         // +0xf0 (m_powerCfg.m_coolRightFan)
+    QString m_chamberFan;           // +0xf4 (m_powerCfg.m_chamberFan)
+    QString m_powerCfgClearFan;     // +0xf8 (m_powerCfg.m_clearFan)
     QString m_zAdjustPrinting;      // +0xfc
-    uint8_t pad4[0x40];
+    uint8_t padPower1[0x1c];        // +0x100..0x11b
+    QString m_powerCfgStr;          // +0x11c (m_powerCfg.m_str; 0xb790c)
+    QMutex m_powerCfgMutex;         // +0x120 (0xb78c2 adds r5,r0,#0x120)
+    QString m_powerStr;             // +0x124 (0xb7910 add.w r0,r4,#0x124)
+    uint8_t pad4[0x18];             // +0x128..0x13f
     int m_printFileTemperature;     // +0x140
-    uint8_t pad5[0x6c];
+    uint8_t pad5a[0x30];            // +0x144..0x173
+    // ff_batch11_qt_core.cpp async-adjust flags: strb.w [r0,#0x174]
+    // (0xb6482), #0x177 (0xb652c); +0x176 is named pad2 there.
+    bool m_flagSpeed;               // +0x174
+    bool m_flagZ;                   // +0x175
+    bool m_pad176;                  // +0x176
+    bool m_flagRightCoolFan;        // +0x177
+    bool m_flagChamberFan;          // +0x178
+    uint8_t pad5b2[0x1f];           // +0x179..0x197
+    // ff_batch11_serial_app.cpp temp getters under m_mutex (+0x2c):
+    // ldr.w [r4,#0x198/19c/1a0/1a4/1a8/1ac].
+    int m_nozzleRightRealTemp;      // +0x198 (0xb5ae8)
+    int m_nozzleRightTargetTemp;    // +0x19c (0xb5b6c)
+    int m_bedRealTemp;              // +0x1a0 (0xb5cf8)
+    int m_bedTargetTemp;            // +0x1a4 (0xb5d7c)
+    int m_weightValue;              // +0x1a8 (0xb5bf0)
+    int m_tvocValue;                // +0x1ac (0xb5c74)
     bool m_homedStatus;             // +0x1b0
     uint8_t pad5b[0x03];
     VirtualSdcardInfo m_vsInfo;     // +0x1b4 (20B -> 0x1c8)
