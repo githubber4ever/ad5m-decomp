@@ -90,6 +90,9 @@ def _elf(path):
         str_off, str_size = raw[link][4], raw[link][5]
         strs = blob[str_off:str_off + str_size]
         data = secs[name(stab, nm)][0]
+        # Elf32_Sym is 16B; a trailing partial entry means truncated table.
+        if len(data) % 16:
+            raise AssertionError('invalid reference')
         for i in range(len(data) // 16):
             st_name, st_val, st_size, st_info, _o, st_shndx = \
                 struct.unpack_from('<IIIBBH', data, i * 16)
@@ -278,6 +281,39 @@ class EmbeddedAuditHelperTests(unittest.TestCase):
                 path.write_bytes(blob)
                 with self.assertRaises(AssertionError):
                     _elf(path)
+
+    def test_elf_rejects_truncated_symtab(self):
+        # Symtab byte length not a multiple of 16B Elf32_Sym must reject.
+        shstr = b'\x00.text\x00.symtab\x00.strtab\x00.shstrtab\x00'
+        text = b'\x00' * 16
+        strtab = b'\x00foo\x00'
+        sym = struct.pack('<IIIBBH', 1, 0x1000, 4, 0x12, 0, 1) + b'\xde\xad\xbe\xef'
+        layout = [text, sym, strtab, shstr]
+        offs = []
+        cur = 52
+        for data in layout:
+            offs.append(cur)
+            cur += len(data)
+        shoff = (cur + 3) & ~3
+        blob = bytearray(shoff + 5 * 40)
+        blob[:5] = b'\x7fELF\x01'
+        struct.pack_into('<I', blob, 32, shoff)
+        struct.pack_into('<HHH', blob, 46, 40, 5, 4)
+        for base, data in zip(offs, layout):
+            blob[base:base + len(data)] = data
+        entries = [(0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+                   (1, 1, 6, 0x1000, offs[0], len(text), 0, 0, 4, 0),
+                   (7, 2, 0, 0, offs[1], len(sym), 3, 1, 4, 16),
+                   (15, 3, 0, 0, offs[2], len(strtab), 0, 0, 1, 0),
+                   (23, 3, 0, 0, offs[3], len(shstr), 0, 0, 1, 0)]
+        for i, entry in enumerate(entries):
+            struct.pack_into('<IIIIIIIIII', blob, shoff + i * 40, *entry)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'bad.elf'
+            path.write_bytes(bytes(blob))
+            with self.assertRaises(AssertionError):
+                _elf(path)
+
     def test_elf_rejects_section_extending_past_eof(self):
         # A section whose sh_offset+sh_size runs past EOF must be
         # rejected, not silently truncated by slicing; covers both

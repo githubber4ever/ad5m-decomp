@@ -170,9 +170,28 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
+    # Write via a temp file in the output dir + os.replace, refusing to
+    # follow a symlink at the output path (write_bytes would clobber the
+    # symlink target, bypassing the same-file guard above).
     try:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_bytes(elf_bytes)
+        if args.output.is_symlink():
+            print(f"error: output must differ from input: {args.output}", file=sys.stderr)
+            return 2
+        import os
+        import tempfile
+        fd, tmp_name = tempfile.mkstemp(
+            dir=str(args.output.parent), prefix=".stock-optee-", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(elf_bytes)
+            os.replace(tmp_name, args.output)
+        except BaseException:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+            raise
     except OSError as exc:
         print(f"error: cannot write output {args.output}: {exc.strerror or exc}", file=sys.stderr)
         return 2
