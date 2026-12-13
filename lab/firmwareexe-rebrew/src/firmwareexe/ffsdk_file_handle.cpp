@@ -11,28 +11,32 @@ public:
     void setAutoClose(bool autoClose);
 };
 
+} // namespace ffsdk
+
 // ADDRESS: FIRMWAREEXE 0x002a2cec
-FileHandle::FileHandle(int handle, bool autoClose)
+// SYMBOL: _ZN5ffsdk10FileHandleC1Eib
+ffsdk::FileHandle::FileHandle(int handle, bool autoClose)
     : m_handle(handle), m_autoClose(autoClose)
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a2d38
-int FileHandle::handle() const
+// SYMBOL: _ZNK5ffsdk10FileHandle6handleEv
+int ffsdk::FileHandle::handle() const
 {
     return m_handle;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a2d50
-bool FileHandle::autoClose() const
+// SYMBOL: _ZNK5ffsdk10FileHandle9autoCloseEv
+bool ffsdk::FileHandle::autoClose() const
 {
     return m_autoClose;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a2d68
-void FileHandle::setAutoClose(bool autoClose)
+// SYMBOL: _ZN5ffsdk10FileHandle12setAutoCloseEb
+void ffsdk::FileHandle::setAutoClose(bool autoClose)
 {
     m_autoClose = autoClose;
 }
-
-} // namespace ffsdk
