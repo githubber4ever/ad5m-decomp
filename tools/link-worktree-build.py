@@ -45,11 +45,13 @@ def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
             print(f"WARN: {local_dir} is a broken symlink to {target}; removing it", file=sys.stderr)
             local_dir.unlink()
         elif not primary_dir.is_dir():
-            print(
-                f"SKIP: primary checkout {name}/ not found at {primary_dir} ({hint})",
-                file=sys.stderr,
-            )
-            return 0
+            # Only a correct-pointing symlink is preserved while the primary
+            # checkout is missing (handled above). A symlink to anywhere
+            # else (or a loop) would silently bind builds to the wrong
+            # directory once the primary appears, so drop it and let the
+            # SKIP below report the missing primary.
+            print(f"WARN: {local_dir} is a symlink to {target}, not {primary_dir}; removing it", file=sys.stderr)
+            local_dir.unlink()
         elif local_dir.exists() and local_dir.is_dir():
             print(f"WARN: {local_dir} is a symlink to {target}, not {primary_dir}; removing it", file=sys.stderr)
             local_dir.unlink()

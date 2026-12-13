@@ -48,6 +48,19 @@ def _parse_klipper_cfg(path: Path) -> configparser.ConfigParser:
     return parser
 
 
+def _find_debugfs() -> str | None:
+    """Locate debugfs like build-stock-ext4-parts.py find_tool: sbin first
+    (minimal-PATH CI omit /sbin), then PATH. Exec check mirrors os.access."""
+    for prefix in ("/usr/sbin", "/sbin", "/usr/bin", "/bin"):
+        candidate = Path(prefix) / "debugfs"
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return shutil.which("debugfs")
+
+
+DEBUGFS = _find_debugfs()
+
+
 class TestPrinterHardwareConfigs(unittest.TestCase):
     def test_printer_base_cfg_hardware_pins_and_structure(self):
         base_path = CONFIG_DIR / "printer.base.cfg"
@@ -307,7 +320,7 @@ class TestPhase3EndToEndWholeDiskIntegration(unittest.TestCase):
         f"Real stock inputs not present in {DSP_INPUTS} (set AD5M_DSP_INPUTS)",
     )
     @unittest.skipUnless(
-        shutil.which("debugfs") or Path("/sbin/debugfs").is_file(),
+        DEBUGFS,
         "debugfs (e2fsprogs) required for ext4 verification",
     )
     def test_full_phase3_pipeline_model_splashes_ext4_and_whole_disk_verify(self):
@@ -379,7 +392,8 @@ class TestPhase3EndToEndWholeDiskIntegration(unittest.TestCase):
             self.assertEqual(ext4_res.returncode, 0, ext4_res.stdout + ext4_res.stderr)
 
             # Confirm staged Pro configs & splashes landed inside rootfs.ext4
-            debugfs = shutil.which("debugfs") or "/sbin/debugfs"
+            assert DEBUGFS is not None  # skipUnless guards entry
+            debugfs = DEBUGFS
             for rel in (
                 "opt/config/printer.cfg",
                 "opt/config/printer.base.cfg",
