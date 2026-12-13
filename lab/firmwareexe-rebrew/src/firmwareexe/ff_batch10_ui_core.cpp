@@ -216,6 +216,15 @@ public:
     void setMovie(QMovie *movie);
 };
 
+// Minimal QPushButton stub (QWidget-derived, no data members):
+// Ui::MainWindow drop/btn* slots are QPushButton in stock
+// Ui_MainWindow::setupUi @0x5e304 (QPushButton ctor PLT); this TU
+// only calls setText/setStyleSheet/setVisible/isEnabled on them.
+class QPushButton : public QWidget {
+public:
+    void setText(const QString &text);
+};
+
 class QLayout : public QObject {
 public:
     void update();
@@ -419,41 +428,63 @@ extern void *cameraOpThread(void *arg);
 namespace Ui {
 class MainWindow {
 public:
-    QWidget *w_00;
-    QWidget *w04;
-    QWidget *w_08;
-    QWidget *w_0c;
-    QWidget *btnChinese;    // +0x10
-    QWidget *btnEnglish;    // +0x14
-    QWidget *btnJapanese;   // +0x18
-    QWidget *btnGerman;     // +0x1c
-    QWidget *btnFrence;     // +0x20
-    QWidget *btnSpanish;    // +0x24
-    QWidget *btnKorean;     // +0x28
-    QWidget *btnItaliano;   // +0x2c
-    QWidget *btnPortuguese; // +0x30
-    QWidget *btnTurkish;    // +0x34
-    QWidget *btnRussian;    // +0x38
-    QWidget *btnChineseTra; // +0x3c
-    QWidget *btnPolish;     // +0x40
-    QWidget *btnSkip44; // +0x44 (ff_batch11_mainwindow.cpp QPushButton btnSkip44 "Skip"; QWidget* here: only hide/setVisible used)
-    QLabel *label48;               // +0x48 (ff_batch11_mainwindow.cpp label48 "Select the language")
-    QWidget *w4c;
-    QWidget *w_50;
+    // Canonical Ui::MainWindow (Ui_MainWindow::setupUi @0x5e304:
+    // setObjectName at each str [r4,#off]; retranslateUi @0x5dd6c:
+    // ldr [r5,#off] + setText). Renamed: w_00->centralWidget (+0x00),
+    // w04->guiderWidget (+0x04), w_08->btnNext08 (+0x08, QPushButton),
+    // w_0c->languageWidget (+0x0c), btnSkip44->drop (+0x44,
+    // QPushButton ctor, objectName "drop", text "Skip"),
+    // label48->selectLan (+0x48, QLabel ctor, "Select the language"),
+    // w4c->mainWidget (+0x4c), w_50->gridLayoutWidget (+0x50),
+    // w58->widgetbar (+0x58), stacked5c->printerName (+0x5c, QLabel;
+    // no QStackedWidget ctor in setupUi), pad_60->top_wifi/top_bed/
+    // top_R/top_usb/top_cloud/top_camera (+0x60..+0x74, QLabel),
+    // labelIp->paValue (+0x78), labelRetry->pushButton (+0x7c),
+    // labelMem->memInfo (+0x80), w84->widgetBtn (+0x84),
+    // btnHome->home/btnSettings->settings/btnFilament->filament/
+    // btnCalibration->calibration/btnBuild->build/btnInfo->info
+    // (+0x88..+0x9c, QPushButton). Language btn* are QPushButton
+    // (setupUi ctor PLT); only setText/setStyleSheet used here.
+    QWidget *centralWidget;   // +0x00
+    QWidget *guiderWidget;    // +0x04
+    QPushButton *btnNext08;   // +0x08
+    QWidget *languageWidget;  // +0x0c
+    QPushButton *btnChinese;    // +0x10
+    QPushButton *btnEnglish;    // +0x14
+    QPushButton *btnJapanese;   // +0x18
+    QPushButton *btnGerman;     // +0x1c
+    QPushButton *btnFrence;     // +0x20
+    QPushButton *btnSpanish;    // +0x24
+    QPushButton *btnKorean;     // +0x28
+    QPushButton *btnItaliano;   // +0x2c
+    QPushButton *btnPortuguese; // +0x30
+    QPushButton *btnTurkish;    // +0x34
+    QPushButton *btnRussian;    // +0x38
+    QPushButton *btnChineseTra; // +0x3c
+    QPushButton *btnPolish;     // +0x40
+    QPushButton *drop; // +0x44
+    QLabel *selectLan;               // +0x48
+    QWidget *mainWidget;
+    QWidget *gridLayoutWidget;
     QGridLayout *gridLayout; // +0x54
-    QWidget *w58;
-    QStackedWidget *stacked5c; // +0x5c (ff_batch11_mainwindow.cpp stacked5c)
-    uint8_t pad_60[0x18];
-    QLabel *labelIp;         // +0x78 (ff_batch11_mainwindow.cpp labelIp)
-    QLabel *labelRetry;      // +0x7c
-    QLabel *labelMem;        // +0x80
-    QWidget *w84;            // +0x84
-    QWidget *btnHome;        // +0x88
-    QWidget *btnSettings;    // +0x8c (w_8c/btnSettings, settings.png there)
-    QWidget *btnFilament;    // +0x90 (w_90/btnFilament, filament.png there)
-    QWidget *btnCalibration; // +0x94 (w_94/btnCalibration, calibration.png there)
-    QWidget *btnBuild;       // +0x98 (w_98/btnBuild, build.png there)
-    QWidget *btnInfo;        // +0x9c (w_9c/btnInfo, info.png there)
+    QWidget *widgetbar;
+    QLabel *printerName; // +0x5c
+    QLabel *top_wifi;    // +0x60
+    QLabel *top_bed;     // +0x64
+    QLabel *top_R;       // +0x68
+    QLabel *top_usb;     // +0x6c
+    QLabel *top_cloud;   // +0x70
+    QLabel *top_camera;  // +0x74
+    QLabel *paValue;         // +0x78
+    QLabel *pushButton;      // +0x7c
+    QLabel *memInfo;         // +0x80
+    QWidget *widgetBtn;            // +0x84
+    QPushButton *home;        // +0x88
+    QPushButton *settings;    // +0x8c
+    QPushButton *filament;    // +0x90
+    QPushButton *calibration; // +0x94
+    QPushButton *build;       // +0x98
+    QPushButton *info;        // +0x9c
 };
 
 class MoreInfo {
@@ -715,13 +746,13 @@ public:
 // `rebrew source rehome` when toml edit is in scope.
 void MainWindow::guiderPrintResult(bool ok)
 {
-    ui->w4c->setVisible(false);
-    ui->w04->setVisible(true);
-    ui->w04->move(0, 0);
-    ui->w4c->move(0, 0);
-    ui->btnSkip44->setVisible(false);
-    ui->label48->setVisible(false);
-    ui->w_08->setVisible(false);
+    ui->mainWidget->setVisible(false);
+    ui->guiderWidget->setVisible(true);
+    ui->guiderWidget->move(0, 0);
+    ui->mainWidget->move(0, 0);
+    ui->drop->setVisible(false);
+    ui->selectLan->setVisible(false);
+    ui->btnNext08->setVisible(false);
     if (!GuiderPrintState::instGuiderPrintState) {
         GuiderPrintState::instGuiderPrintState = new GuiderPrintState(this, ok);
     }
@@ -732,13 +763,13 @@ void MainWindow::guiderPrintResult(bool ok)
 // SYMBOL: _ZN10MainWindow20guiderDropPrintLevelEv
 void MainWindow::guiderDropPrintLevel()
 {
-    ui->w4c->hide();
-    ui->w04->show();
-    ui->w04->move(0, 0);
-    ui->w4c->move(0, 0);
-    ui->btnSkip44->hide();
-    ui->label48->hide();
-    ui->w_08->hide();
+    ui->mainWidget->hide();
+    ui->guiderWidget->show();
+    ui->guiderWidget->move(0, 0);
+    ui->mainWidget->move(0, 0);
+    ui->drop->hide();
+    ui->selectLan->hide();
+    ui->btnNext08->hide();
     if (!GuiderPrintState::instGuiderPrintState) {
         GuiderPrintState::instGuiderPrintState = new GuiderPrintState(this, false);
     }
@@ -1069,124 +1100,124 @@ void MainWindow::showMainIcon(MainWidget w)
     switch (w) {
     case 0:
         QDebug(QtDebugMsg) << __func__ << "Main_Home";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home_c.png);}");
-        ui->btnBuild->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
-        ui->btnSettings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
-        if (ui->btnFilament->isEnabled()) {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        ui->home->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home_c.png);}");
+        ui->build->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->settings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->filament->isEnabled()) {
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
         } else {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
         }
-        if (ui->btnCalibration->isEnabled()) {
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        if (ui->calibration->isEnabled()) {
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
         } else {
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
         }
-        ui->btnInfo->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        ui->info->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
         break;
     case 1:
         QDebug(QtDebugMsg) << __func__ << "Main_Build";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
-        ui->btnBuild->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build_c.png);}");
-        ui->btnSettings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
-        if (ui->btnFilament->isEnabled()) {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        ui->home->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->build->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build_c.png);}");
+        ui->settings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->filament->isEnabled()) {
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
         } else {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
         }
-        if (ui->btnCalibration->isEnabled()) {
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        if (ui->calibration->isEnabled()) {
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
         } else {
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
         }
-        ui->btnInfo->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        ui->info->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
         break;
     case 2:
         QDebug(QtDebugMsg) << __func__ << "Main_Settings";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
-        ui->btnBuild->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
-        ui->btnSettings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings_c.png);}");
-        if (ui->btnFilament->isEnabled()) {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        ui->home->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->build->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->settings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings_c.png);}");
+        if (ui->filament->isEnabled()) {
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
         } else {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
         }
-        if (ui->btnCalibration->isEnabled()) {
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        if (ui->calibration->isEnabled()) {
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
         } else {
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
         }
-        ui->btnInfo->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        ui->info->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
         break;
     case 3:
         QDebug(QtDebugMsg) << __func__ << "Main_Filament";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
-        ui->btnBuild->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
-        ui->btnSettings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
-        if (ui->btnFilament->isEnabled()) {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_c.png);}");
+        ui->home->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->build->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->settings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->filament->isEnabled()) {
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_c.png);}");
         } else {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
         }
-        if (ui->btnCalibration->isEnabled()) {
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        if (ui->calibration->isEnabled()) {
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
         } else {
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
         }
-        ui->btnInfo->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        ui->info->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
         break;
     case 4:
         QDebug(QtDebugMsg) << __func__ << "Main_Calibration";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
-        ui->btnBuild->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
-        ui->btnSettings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
-        if (ui->btnFilament->isEnabled()) {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        ui->home->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->build->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->settings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->filament->isEnabled()) {
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
         } else {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
         }
-        if (ui->btnCalibration->isEnabled()) {
+        if (ui->calibration->isEnabled()) {
             QDebug(QtDebugMsg) << " calibration isEnabled = true";
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_c.png);}");
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_c.png);}");
         } else {
             QDebug(QtDebugMsg) << " calibration isEnabled = false";
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
         }
-        ui->btnInfo->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        ui->info->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
         break;
     case 5:
         QDebug(QtDebugMsg) << __func__ << "Main_Info";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
-        ui->btnBuild->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
-        ui->btnSettings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
-        if (ui->btnFilament->isEnabled()) {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        ui->home->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->build->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->settings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->filament->isEnabled()) {
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
         } else {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
         }
-        if (ui->btnCalibration->isEnabled()) {
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        if (ui->calibration->isEnabled()) {
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
         } else {
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
         }
-        ui->btnInfo->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info_c.png);}");
+        ui->info->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info_c.png);}");
         break;
     default:
         QDebug(QtDebugMsg) << __func__ << "Main_Default";
-        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home_c.png);}");
-        ui->btnBuild->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
-        ui->btnSettings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
-        if (ui->btnFilament->isEnabled()) {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        ui->home->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home_c.png);}");
+        ui->build->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->settings->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->filament->isEnabled()) {
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
         } else {
-            ui->btnFilament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+            ui->filament->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
         }
-        if (ui->btnCalibration->isEnabled()) {
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        if (ui->calibration->isEnabled()) {
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
         } else {
-            ui->btnCalibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+            ui->calibration->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
         }
-        ui->btnInfo->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        ui->info->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
         break;
     }
     update();
@@ -1300,16 +1331,16 @@ void MainWindow::changeMainwindow(MainWidget w)
 void MainWindow::guiderCompleteGoBuild()
 {
     getConfigFile()->configFile()->setGuideStatus(false);
-    ui->w58->show();
-    ui->w84->show();
-    ui->w4c->show();
-    ui->w04->hide();
-    ui->w4c->move(0, 0);
-    ui->btnBuild->show();
-    ui->btnFilament->show();
-    ui->btnSettings->show();
-    ui->btnInfo->show();
-    ui->btnCalibration->hide();
+    ui->widgetbar->show();
+    ui->widgetBtn->show();
+    ui->mainWidget->show();
+    ui->guiderWidget->hide();
+    ui->mainWidget->move(0, 0);
+    ui->build->show();
+    ui->filament->show();
+    ui->settings->show();
+    ui->info->show();
+    ui->calibration->hide();
     pthread_mutex_lock(&m_mutex26c);
     if (m_curWidget != MAIN_WIDGET_BUILD) {
         m_curWidget = MAIN_WIDGET_BUILD;

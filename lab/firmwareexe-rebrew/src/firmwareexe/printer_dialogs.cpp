@@ -123,8 +123,15 @@ extern void *hotPlugMonitor(void *arg);
 
 class HotPlug {
 public:
-    uint8_t pad0[8];
+    // Canonical HotPlug (QObject-derived, ff_batch11_print_wifi.cpp/
+    // ff_batch11_mainwindow.cpp): QObject base 8B (vptr+d_ptr, ctor
+    // @0xcd434 stores vptr [r4,#0]/thread 0 [r4,#8]/QString d
+    // [r4,#12]), m_thread +0x08, m_devName +0x0c (QString, slot
+    // @0xcd4dc ldr [r0,#12]/[r3,#8] isEmpty). Only m_thread accessed
+    // in this TU; spelling the base as bytes keeps codegen identical.
+    uint8_t pad0[8]; // QObject base (vptr+d_ptr)
     pthread_t m_thread; // +0x08
+    void *m_devName_d;  // +0x0c QString Data* (ff_batch11_print_wifi.cpp m_devName QString @+0xc)
 
     void cameraNotifyEvent(dev_action_t action);
     void StartSearchUdisk();
@@ -272,8 +279,8 @@ class UnloadFilament : public QWidget {
 public:
     uint8_t pad0[0x14 - sizeof(QWidget)];
     void *ui;      // +0x14 (Ui::UnloadFilament*, incomplete here)
-    void *m_timer; // +0x18
-    void *m_serial; // +0x1c
+    QTimer *m_timer; // +0x18 (ff_batch11_dialogs.cpp UnloadFilament QTimer* m_timer; not called in this TU)
+    void *m_serial; // +0x1c (SerialObject* in ff_batch11_dialogs.cpp; kept void* here, no member calls in this TU)
     int m_targetTemp; // +0x20
 
     void closeWidget();

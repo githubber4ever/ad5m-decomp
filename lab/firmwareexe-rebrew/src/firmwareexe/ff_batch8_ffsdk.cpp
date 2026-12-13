@@ -52,12 +52,14 @@ public:
 
 class CommServer {
 public:
-    // Only MODE_NONE is attested across TUs (ctor/setMode in
-    // ff_batch8_ffsdk2.cpp / ff_batch8_o0_extra.cpp store 0; no TU
-    // references MODE_USB/MODE_NET). Unattested enumerators removed;
+    // Canonical CommMode (ffsdk.cpp/ff_batch10_o0_sdk.cpp/
+    // ff_batch11_o0_socket.cpp): MODE_CMD=0/MODE_DATA=1 attested by
+    // mode()==MODE_CMD and setMode(MODE_DATA) there; ctor @0x2724f0
+    // stores 0 at +4. MODE_NONE in older TUs named the same 0 slot.
     // m_mode stays int-sized at +0x04.
     enum CommMode {
-        MODE_NONE = 0
+        MODE_CMD = 0,
+        MODE_DATA = 1
     };
 
     class CommListener {
@@ -77,7 +79,10 @@ public:
                                 const std::string &cmd, std::string &rsp);
     };
 
-    uint8_t pad0[0x04];
+    void *vptr;               // +0x00 CommServer is polymorphic
+                              // (ffsdk.cpp/ff_batch11_o0_socket.cpp
+                              // virtual ~CommServer/start/stop; vptr
+                              // slot, no vtable emitted by this TU)
     CommMode m_mode;          // +0x04
     Mutex *m_mutex;           // +0x08 (canonical in ff_batch8_ffsdk2.cpp)
     CommListener *m_listener; // +0x0c
@@ -109,7 +114,7 @@ int ffsdk::CommServer::CommListener::cmd_default(const std::string &ip, int port
 // SYMBOL: _ZN5ffsdk10CommServer19notifyDeviceRemovedERKNS_11DeviceEventE
 void ffsdk::CommServer::notifyDeviceRemoved(const DeviceEvent &event)
 {
-    setMode(MODE_NONE);
+    setMode(MODE_CMD);
     if (m_listener != 0) {
         m_listener->deviceEvent(event);
     }

@@ -27,8 +27,8 @@ public:
     // m_canClose +0x22 from on_close_clicked @0x199234). Only the moc
     // dispatch below is defined in this TU, so the fields are spelled
     // here solely to pin the canonical offsets; no member is accessed.
-    void *ui;       // +0x14 Ui::License*
-    uint8_t m_file[0x08]; // +0x18 QFile (8B on target)
+    void *ui;       // +0x14 Ui::License* (ff_batch11_dialogs.cpp/ff_batch7_ui2.cpp)
+    uint8_t m_file[0x08]; // +0x18 QFile m_file (8B on target; ff_batch11_dialogs.cpp QFile m_file, ff_batch7_ui2.cpp opaque 8B here)
     bool m_flag;    // +0x20
     bool m_closed;  // +0x21
     bool m_canClose; // +0x22

@@ -44,6 +44,7 @@ public:
     uint8_t pad_135[3];
     ConnStatusNotifyCb m_connCb; // +0x138
     void *m_connCtx;             // +0x13c
+    pthread_mutex_t m_connMutex; // +0x140 (0x18, canonical ff_batch8_cloud_upserver.cpp; guards m_connCb/m_connCtx, not accessed in this TU)
 
     int doNotify(StatusRsp *rsp);
     int doConnectionStatusNotify();
