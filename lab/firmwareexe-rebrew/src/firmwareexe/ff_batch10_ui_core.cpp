@@ -584,6 +584,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000449e0
+// SYMBOL: _ZN10MainWindow17guiderPrintResultEb
 void MainWindow::guiderPrintResult(bool ok)
 {
     ui->w_4c->setVisible(false);
@@ -656,6 +657,7 @@ void __attribute__((used)) _qdebug_func_anchor()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000460a0
+// SYMBOL: _ZN10MainWindow25showCloudDownloadProgressEv
 void MainWindow::showCloudDownloadProgress()
 {
     int progress = 0;
@@ -686,6 +688,7 @@ void MainWindow::showCloudDownloadProgress()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004bd98
+// SYMBOL: _ZN10MainWindow16setPrinterStatusEbb
 void MainWindow::setPrinterStatus(bool busy, bool paused)
 {
     if (busy) {
