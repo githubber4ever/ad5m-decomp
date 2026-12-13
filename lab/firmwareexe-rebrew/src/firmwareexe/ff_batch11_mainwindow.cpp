@@ -9,6 +9,7 @@
 #include <QtGui/QDialog>
 #include <QtGui/QGridLayout>
 #include <QtGui/QLabel>
+#include <QtGui/QMainWindow>
 #include <QtGui/QPushButton>
 #include <QtGui/QStackedWidget>
 #include <QtGui/QWidget>
@@ -194,35 +195,35 @@ public:
     void stopServer();
 };
 
-class Home : public QWidget {
+class Home : public QDialog { // _ZTI4Home base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
-    uint8_t pad[0x28 - sizeof(QWidget)];
+    uint8_t pad[0x28 - sizeof(QDialog)];
     static Home *instHome;
     Home(QWidget *parent = 0);
 };
 
-class NetworkWifi : public QWidget {
+class NetworkWifi : public QDialog { // _ZTI11NetworkWifi base _ZTI7QDialog
 public:
     static NetworkWifi *instNetworkWifi;
     void changeUIForWIFIDisconnect();
 };
 
-class NetworkEth : public QWidget {
+class NetworkEth : public QDialog { // _ZTI10NetworkEth base _ZTI7QDialog
 public:
     static NetworkEth *instNetworkEth;
 };
 
-class NetworkHot : public QWidget {
+class NetworkHot : public QDialog { // _ZTI10NetworkHot base _ZTI7QDialog
 public:
     static NetworkHot *instNetworkHot;
 };
 
-class NetworkStatic : public QWidget {
+class NetworkStatic : public QDialog { // _ZTI13NetworkStatic base _ZTI7QDialog
 public:
     static NetworkStatic *instNetworkStatic;
 };
 
-class NetworkMode : public QWidget {
+class NetworkMode : public QDialog { // _ZTI11NetworkMode base _ZTI7QDialog
 public:
     static NetworkMode *instNetworkMode;
 };
@@ -232,22 +233,22 @@ public:
     static FlashConfig *instFlashConfig;
 };
 
-class PolarConfig : public QWidget {
+class PolarConfig : public QDialog { // _ZTI11PolarConfig base _ZTI7QDialog
 public:
     static PolarConfig *instPolarConfig;
 };
 
-class ShowCameraPicture : public QWidget {
+class ShowCameraPicture : public QDialog { // _ZTI17ShowCameraPicture base _ZTI7QDialog
 public:
     static ShowCameraPicture *instShowCameraPicture;
 };
 
-class ShowBigPicture : public QWidget {
+class ShowBigPicture : public QDialog { // _ZTI14ShowBigPicture base _ZTI7QDialog
 public:
     static ShowBigPicture *instShowBigPicture;
 };
 
-class PlayCameraVideo : public QWidget {
+class PlayCameraVideo : public QDialog { // _ZTI15PlayCameraVideo base _ZTI7QDialog
 public:
     static PlayCameraVideo *instPlayCameraVideo;
 };
@@ -274,7 +275,7 @@ public:
     void showUserThum(bool show);
 };
 
-class Settings : public QWidget {
+class Settings : public QDialog { // _ZTI8Settings base _ZTI7QDialog
 public:
     static Settings *instSettings;
     void updateCameraPage(bool exist);
@@ -283,7 +284,7 @@ public:
     void appDoCalibration(std::string a, std::string b);
 };
 
-class Print : public QWidget {
+class Print : public QDialog { // _ZTI5Print base _ZTI7QDialog
 public:
     static Print *instPrint;
     void connectOrcaServer(bool enable);
@@ -304,63 +305,63 @@ public:
     static ClearFilament *instClearFilament;
 };
 
-class Filament : public QWidget {
+class Filament : public QDialog { // _ZTI8Filament base _ZTI7QDialog
 public:
     static Filament *instFilament;
 };
 
-class OneLableDialog : public QWidget {
+class OneLableDialog : public QDialog { // _ZTI14OneLableDialog base _ZTI7QDialog
 public:
-    uint8_t pad[0x1c - sizeof(QWidget)];
+    uint8_t pad[0x1c - sizeof(QDialog)];
     static OneLableDialog *instOneLableDialog;
     OneLableDialog(QString msg, QWidget *parent = 0);
 };
 
-class SelectDialog : public QWidget {
+class SelectDialog : public QDialog { // _ZTI12SelectDialog base _ZTI7QDialog
 public:
     static SelectDialog *instSelectDialog;
 };
 
-class ConfirmDialog : public QWidget {
+class ConfirmDialog : public QDialog { // _ZTI13ConfirmDialog base _ZTI7QDialog
 public:
     static ConfirmDialog *instConfirmDialog;
 };
 
-class WaitMovieDialog : public QWidget {
+class WaitMovieDialog : public QDialog { // _ZTI15WaitMovieDialog base _ZTI7QDialog
 public:
     static WaitMovieDialog *instWaitMovieDialog;
 };
 
-class UncompressDialog : public QWidget {
+class UncompressDialog : public QDialog { // _ZTI16UncompressDialog base _ZTI7QDialog
 public:
     static UncompressDialog *instUncompressDialog;
 };
 
-class CloudDownLoadProgress : public QWidget {
+class CloudDownLoadProgress : public QDialog { // _ZTI21CloudDownLoadProgress base _ZTI7QDialog
 public:
     static CloudDownLoadProgress *instCloudDownLoadProgress;
 };
 
-class CloudDecompressingDialog : public QWidget {
+class CloudDecompressingDialog : public QDialog { // _ZTI22CloudDecompressingDialog base _ZTI7QDialog
 public:
     static void closeDialog();
 };
 
-class CloudSliceQueueDialog : public QWidget {
+class CloudSliceQueueDialog : public QDialog { // _ZTI21CloudSliceQueueDialog base _ZTI7QDialog
 public:
     static CloudSliceQueueDialog *instCloudSliceQueueDialog;
     void setQueueNumber(int num);
 };
 
-class CloudSliceProgressDialog : public QWidget {
+class CloudSliceProgressDialog : public QDialog { // _ZTI24CloudSliceProgressDialog base _ZTI7QDialog
 public:
     static CloudSliceProgressDialog *instCloudSliceProgressDialog;
     void setProgressValue(int val);
 };
 
-class CloudTaskLoadingDialog : public QWidget {
+class CloudTaskLoadingDialog : public QDialog { // _ZTI22CloudTaskLoadingDialog base _ZTI7QDialog
 public:
-    uint8_t pad[0x1c - sizeof(QWidget)];
+    uint8_t pad[0x1c - sizeof(QDialog)];
     static CloudTaskLoadingDialog *instCloudTaskLoadingDialog;
     CloudTaskLoadingDialog(QWidget *parent = 0);
 };
@@ -397,7 +398,7 @@ public:
     void initFanInfo();
 };
 
-class MainWindow : public QWidget {
+class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow; staticMetaObject superdata _ZN11QMainWindow16staticMetaObjectE (0x6a1260)
 public:
     static MainWindow *instMainWindow;
     static const QMetaObject staticMetaObject;
