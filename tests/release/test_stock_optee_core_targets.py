@@ -73,13 +73,26 @@ def _elf(path):
         raise AssertionError('invalid reference') from None
 
     def name(tab, n):
+        # An offset past the table, or a string with no terminator
+        # inside it, names nothing: reject rather than silently
+        # keying the section under '' (colliding with the NULL
+        # section and hiding the corruption from the audit).
+        if n >= len(tab):
+            raise AssertionError('invalid reference')
         e = tab.find(b'\x00', n)
-        return tab[n:e].decode('utf-8', 'replace') if e >= 0 else ''
+        if e < 0:
+            raise AssertionError('invalid reference')
+        return tab[n:e].decode('utf-8', 'replace')
 
     secs = {}
     order = []
-    for nm, _t, _f, addr, off, size, link, _i, _a, _e in raw:
-        secs[name(stab, nm)] = (blob[off:off + size], addr)
+    for nm, typ, _f, addr, off, size, link, _i, _a, _e in raw:
+        # SHT_NOBITS (8) has no file bytes: its contents are zeros
+        # by definition, regardless of sh_offset (which may point
+        # anywhere, commonly past EOF). Slicing the blob there
+        # silently truncated it to a short/garbled body.
+        data = bytes(size) if typ == 8 else blob[off:off + size]
+        secs[name(stab, nm)] = (data, addr)
         order.append(name(stab, nm))
     funcs = {}
     for nm, typ, _f, _addr, _off, _size, link, _i, _a, _e in raw:
@@ -346,6 +359,47 @@ class EmbeddedAuditHelperTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as folder:
                 path = Path(folder) / 'bad.elf'
                 path.write_bytes(build(shstrtab, sections))
+                with self.assertRaises(AssertionError):
+                    _elf(path)
+
+    def test_elf_zero_fills_nobits_and_rejects_bad_names(self):
+        # SHT_NOBITS occupies no file bytes (sh_offset may point past
+        # EOF): its body is zeros of sh_size, not a slice of the blob.
+        # A section name offset past the shstrtab, or pointing at the
+        # final byte (no terminator), must reject instead of silently
+        # keying the section under ''.
+        def build(sections):
+            shstr = b'\x00.text\x00.bss\x00.shstrtab\x00'
+            shstr_off = 52 + 16
+            shoff = (shstr_off + len(shstr) + 3) & ~3
+            blob = bytearray(shoff + (len(sections) + 1) * 40)
+            blob[:5] = b'\x7fELF\x01'
+            struct.pack_into('<I', blob, 32, shoff)
+            struct.pack_into('<HHH', blob, 46, 40,
+                             len(sections) + 1, len(sections))
+            blob[52:68] = b'\xaa' * 16
+            blob[shstr_off:shstr_off + len(shstr)] = shstr
+            for i, (name, typ, addr, off, size) in enumerate(sections, 1):
+                struct.pack_into('<IIIIIIIIII', blob, shoff + i * 40,
+                                 name, typ, 6, addr, off, size,
+                                 0, 0, 4, 0)
+            return bytes(blob), shstr
+
+        shstr_len = len(b'\x00.text\x00.bss\x00.shstrtab\x00')
+        good, shstr = build([(1, 1, 0x1000, 52, 16),
+                             (7, 8, 0x2000, 999999, 0x40),
+                             (13, 3, 0, 52 + 16, shstr_len)])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'ok.elf'
+            path.write_bytes(good)
+            secs, _funcs = _elf(path)
+            self.assertEqual(secs['.text'][0], b'\xaa' * 16)
+            self.assertEqual(secs['.bss'], (bytes(0x40), 0x2000))
+            for name_off in (0x9999, len(shstr)):
+                bad = bytearray(good)
+                shoff, = struct.unpack_from('<I', bad, 32)
+                struct.pack_into('<I', bad, shoff + 40, name_off)
+                path.write_bytes(bytes(bad))
                 with self.assertRaises(AssertionError):
                     _elf(path)
 
