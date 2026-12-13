@@ -51,8 +51,8 @@ done
 # ---------------------------------------------------------------------------
 # Safety: confirm extracted/ is gitignored
 # ---------------------------------------------------------------------------
-if ! grep -qE '^[[:space:]]*(/\*)?extracted/?[[:space:]]*$' "${SPIKE_DIR}/.gitignore" 2>/dev/null \
-    && ! grep -qE '^[[:space:]]*lab/spike-stockui/extracted/?[[:space:]]*$' "${REPO_ROOT}/.gitignore" 2>/dev/null; then
+if ! grep -qE '^[[:space:]]*(/|\*)?/?extracted/?[[:space:]]*$|^[[:space:]]*\*\*/extracted/?[[:space:]]*$' "${SPIKE_DIR}/.gitignore" 2>/dev/null \
+    && ! grep -qE '^[[:space:]]*(/)?lab/spike-stockui/extracted/?[[:space:]]*$|^[[:space:]]*\*\*/extracted/?[[:space:]]*$' "${REPO_ROOT}/.gitignore" 2>/dev/null; then
     die "lab/spike-stockui/extracted/ is NOT in .gitignore — add 'extracted/' to lab/spike-stockui/.gitignore before extracting!"
 fi
 log "Confirmed: lab/spike-stockui/extracted/ is gitignored."

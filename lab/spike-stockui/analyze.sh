@@ -97,7 +97,7 @@ for line in sys.stdin:
 " 2>/dev/null || true
 
 h2 "Config sections referenced in gcode/startup patterns"
-strings "${FW_EXE}" | grep -E '^\[(temperature_sensor|fan_generic|filament_switch_sensor|gcode_button|heater_bed|extruder|toolhead|pause_resume|print_stats|virtual_sdcard|webhooks)' | sort -u || true
+strings "${FW_EXE}" | grep -E '^\[(temperature_sensor|fan_generic|filament_switch_sensor|gcode_button|heater_bed|extruder|toolhead|pause_resume|print_stats|virtual_sdcard|webhooks)([[:space:]]|\])' | sort -u || true
 
 # ---------------------------------------------------------------------------
 h1 "4. FLASHFORGE CUSTOM OBJECTS (the gap vs upstream klippy)"
@@ -115,7 +115,7 @@ h2 "QUERY_BUTTON check_level_pin references"
 strings "${FW_EXE}" | grep -iE '(check_level_pin|QUERY_BUTTON)' | sort -u || true
 
 h2 "Custom config sections (from printer.cfg includes)"
-strings "${FW_EXE}" | grep -E '^\[(fan_generic (pcb_fan|internal_fan|external_fan|level_pin|fanM106|chamber_fan)|filament_switch_sensor e[01]_sensor)' | sort -u || true
+strings "${FW_EXE}" | grep -E '^\[(fan_generic (pcb_fan|internal_fan|external_fan|level_pin|fanM106|chamber_fan)|filament_switch_sensor e[01]_sensor)(\]|[[:space:]])' | sort -u || true
 
 h2 "SET_FAN_SPEED gcode commands (verify fan names)"
 strings "${FW_EXE}" | grep -E '^SET_FAN_SPEED' | sort -u || true
