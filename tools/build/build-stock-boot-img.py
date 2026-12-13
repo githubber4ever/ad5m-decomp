@@ -165,6 +165,8 @@ def build_cpio_newc(entries: list[tuple[str, int, bytes]], *, mtime: int = 0) ->
     normalized: list[tuple[str, int, bytes]] = []
     seen: set[str] = set()
     for raw_name, mode, data in entries:
+        if "\x00" in raw_name:
+            raise ValueError(f"cpio entry name must not contain NUL: {raw_name!r}")
         if not raw_name.strip("/"):
             continue
         parts = [p for p in Path(raw_name).parts if p not in ("/", ".", "")]
@@ -332,11 +334,16 @@ def build_boot_image(
         raise ValueError(f"board_name must be < 16 UTF-8 bytes, got {len(name_bytes)}")
     name_padded = name_bytes.ljust(16, b"\x00")
 
+    if "\x00" in cmdline or "\x00" in extra_cmdline or "\x00" in board_name:
+        raise ValueError("cmdline, extra_cmdline and board_name must not contain NUL")
     cmd_bytes = cmdline.encode("utf-8")
     extra_bytes = extra_cmdline.encode("utf-8")
     if not extra_bytes and len(cmd_bytes) > 511:
-        extra_bytes = cmd_bytes[511:]
-        cmd_bytes = cmd_bytes[:511]
+        split = 511
+        while (cmd_bytes[split] & 0xC0) == 0x80:
+            split -= 1
+        extra_bytes = cmd_bytes[split:]
+        cmd_bytes = cmd_bytes[:split]
     if len(cmd_bytes) >= 512:
         raise ValueError(f"cmdline must be < 512 UTF-8 bytes, got {len(cmd_bytes)}")
     if len(extra_bytes) >= 1024:
