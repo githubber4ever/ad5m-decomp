@@ -74,7 +74,7 @@ class KernelWrappersTest(unittest.TestCase):
                                (str(dummy), 'STOCK_UIMAGE SHA-256')]:
             result = subprocess.run(['bash', str(script), *([str(dummy)] * 4), str(output)],
                                     env={**os.environ, 'STOCK_UIMAGE': value},
-                                    capture_output=True, text=True)
+                                    capture_output=True, text=True, timeout=30)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(message, result.stderr)
             self.assertFalse(output.exists())

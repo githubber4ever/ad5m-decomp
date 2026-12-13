@@ -102,6 +102,8 @@ def verify(layout, output, reference):
             except ELFError as exc:
                 raise ValueError(f"malformed ELF input{i}.o: {exc}") from exc
             table = elf.get_section_by_name(".symtab")
+            if table is None:
+                raise ValueError(f"missing .symtab in input{i}.o")
             placements = {
                 s["name"]: int(s["address"], 16)
                 for s in obj["sections"]

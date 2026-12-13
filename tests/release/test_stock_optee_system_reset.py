@@ -29,8 +29,8 @@ def _find_cross() -> str:
     try:
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
-            stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+            stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ''
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
@@ -52,19 +52,19 @@ class SystemResetTests(unittest.TestCase):
     def test_reset_bytes_unwind_and_private_watchdog_writes(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'reset.o'], check=True)
+            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'reset.o'], check=True, timeout=30)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.psci_system_reset',
-                            out / 'reset.o', out / 'reset.bin'], check=True)
+                            out / 'reset.o', out / 'reset.bin'], check=True, timeout=30)
             code = bytearray((out / 'reset.bin').read_bytes())
             self.assertEqual(len(code), 32)
-            rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'reset.o'], text=True)
+            rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'reset.o'], text=True, timeout=30)
             text = rel.split("Relocation section '.rel.text.psci_system_reset'", 1)[1].split('Relocation section', 1)[0]
             rows = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\S+)\s+\S+\s+(.+)$', text, re.MULTILINE)
             self.assertEqual(rows, [('00000004', 'R_ARM_THM_CALL', 'phys_to_virt_io')])
             code[4:8] = bytes(4)
             self.assertEqual(hashlib.sha256(code).hexdigest(), '5143bfe56f0d239d33b6ce28a7f2a5bae308097bab2b291bb9f5cca5cf22654a')
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.ARM.extab.text.psci_system_reset',
-                            out / 'reset.o', out / 'reset.extab'], check=True)
+                            out / 'reset.o', out / 'reset.extab'], check=True, timeout=30)
             self.assertEqual((out / 'reset.extab').read_bytes(), bytes.fromhex('08b10181b0b0008400000000'))
             (out / 'test.c').write_text(r'''
 #define _GNU_SOURCE
@@ -109,7 +109,7 @@ int main(void) {
 }
 ''')
             subprocess.run([CROSS + 'gcc', '-static', '-Os', '-marm', '-mcpu=cortex-a7', '-Wall', '-Wextra',
-                            out / 'test.c', SOURCE, '-o', out / 'test'], check=True)
+                            out / 'test.c', SOURCE, '-o', out / 'test'], check=True, timeout=60)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=10)
 
 
