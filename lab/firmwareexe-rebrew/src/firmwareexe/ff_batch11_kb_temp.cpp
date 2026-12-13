@@ -164,7 +164,8 @@ void CustomTemp::on_number9_clicked()
 void CustomTemp::on_numberDelete_clicked()
 {
     QString text = ui->label->text();
-    ui->label->setText(text.mid(0, text.size() - 1));
+    if (!text.isEmpty())
+        ui->label->setText(text.mid(0, text.size() - 1));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0017d720
@@ -380,7 +381,8 @@ void SetTempDialog::on_number9_clicked()
 void SetTempDialog::on_numberDelete_clicked()
 {
     QString text = ui->label->text();
-    ui->label->setText(text.mid(0, text.size() - 1));
+    if (!text.isEmpty())
+        ui->label->setText(text.mid(0, text.size() - 1));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011755c
