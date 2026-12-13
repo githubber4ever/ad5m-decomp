@@ -6,11 +6,11 @@
 // TU boundary (consolidation review): single original librtmp amf.c
 // TU (STT_FILE amf.c; verified nm -S VA run 0x2488a8..0x249afc --
 // DecodeInt16..AMF3Prop_Decode contiguous). Bodies here are VA-ordered
-// (21 file=-bound rows + 4 match-lib rows EncodeNamedString
-// 0x248a9c/EncodeNamedBoolean 0x248b70/AMF_Reset 0x24921c/
-// AMFProp_Reset 0x24924c whose toml rows carry no file= binding, so
-// rebrew counts 21 bound rows for 25 ADDRESS anchors). Neighbours
-// EncodeString 0x2489b4..EncodeNamedNumber 0x248ae0, AMF3ReadString
+// (21 file=-bound rows + EncodeString 0x2489b4 + 4 match-lib rows
+// EncodeNamedString 0x248a9c/EncodeNamedBoolean 0x248b70/AMF_Reset
+// 0x24921c/AMFProp_Reset 0x24924c whose toml rows carry no file=
+// binding, so rebrew counts 21 bound rows for 26 ADDRESS anchors).
+// Remaining neighbours EncodeNamedNumber 0x248ae0, AMF3ReadString
 // 0x248c80..AMF_EncodeEcmaArray 0x248f04, AMF_GetProp 0x248fe0..
 // AMF3Prop_Decode 0x2494f0 are match-lib only (no source body
 // anywhere) -- do not invent bodies here. Already class-owned;
@@ -61,9 +61,6 @@ typedef struct AMFObjectProperty {
     int16_t p_UTCoffset;
 } AMFObjectProperty;
 
-// Match-lib only (0x2489b4, no source body); declared up top so
-// AMF_EncodeNamedString (0x248a9c, VA-ordered below) has a prototype.
-char *AMF_EncodeString(char *output, char *outend, const AVal *bv);
 void AMFProp_Reset(AMFObjectProperty *prop);
 
 // ADDRESS: FIRMWAREEXE 0x002488a8
@@ -165,6 +162,26 @@ char *AMF_EncodeInt32(char *output, char *outend, int nVal)
     output[1] = nVal >> 16;
     output[0] = nVal >> 24;
     return output + 4;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002489b4
+char *AMF_EncodeString(char *output, char *outend, const AVal *bv)
+{
+    if ((bv->av_len < 65536 && output + 1 + 2 + bv->av_len > outend) ||
+        output + 1 + 4 + bv->av_len > outend)
+        return NULL;
+
+    if (bv->av_len < 65536) {
+        *output++ = AMF_STRING;
+        output = AMF_EncodeInt16(output, outend, bv->av_len);
+    } else {
+        *output++ = AMF_LONG_STRING;
+        output = AMF_EncodeInt32(output, outend, bv->av_len);
+    }
+    memcpy(output, bv->av_val, bv->av_len);
+    output += bv->av_len;
+
+    return output;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248a2c
