@@ -179,7 +179,7 @@ unsigned int GetDHOffset2(uint8_t *handshake, unsigned int len)
 
 
 extern void *RTMP_TLS_ctx;
-extern void *RTMP_TLS_Init(void);
+extern void RTMP_TLS_Init(void);
 
 // ADDRESS: FIRMWAREEXE 0x0024bbc0
 void RTMP_Init(RTMP *r)
