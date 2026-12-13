@@ -98,7 +98,8 @@ public:
     };
 };
 
-// 0x00043004
+// ADDRESS: FIRMWAREEXE 0x00043004
+// SYMBOL: _ZN11MqttManager12MqttCallbackD0Ev
 MqttManager::MqttCallback::~MqttCallback()
 {
 }
@@ -135,7 +136,8 @@ public:
     ~GetConfigFile();
 };
 
-// 0x000f8358
+// ADDRESS: FIRMWAREEXE 0x000f8358
+// SYMBOL: _ZN13GetConfigFileC1Ev
 GetConfigFile::GetConfigFile()
 {
     m_cfg = Config::getInstance();
@@ -160,7 +162,8 @@ public:
     ~FanRunInfo();
 };
 
-// 0x00184b3c
+// ADDRESS: FIRMWAREEXE 0x00184b3c
+// SYMBOL: _ZN10FanRunInfoC1Ev
 FanRunInfo::FanRunInfo()
 {
     b2 = false; b3 = false; b0 = false; b1 = false;
@@ -168,7 +171,8 @@ FanRunInfo::FanRunInfo()
     b7 = false; b11 = false;
 }
 
-// 0x00184b60
+// ADDRESS: FIRMWAREEXE 0x00184b60
+// SYMBOL: _ZN10FanRunInfoD1Ev
 FanRunInfo::~FanRunInfo()
 {
 }
@@ -181,14 +185,16 @@ public:
     ~VideoNetwork();
 };
 
-// 0x0020f8f0
+// ADDRESS: FIRMWAREEXE 0x0020f8f0
+// SYMBOL: _ZN12VideoNetworkC1El
 VideoNetwork::VideoNetwork(long timeout)
 {
     m_timeout = timeout;
     pthread_mutex_init(&m_mtx, 0);
 }
 
-// 0x0020f904
+// ADDRESS: FIRMWAREEXE 0x0020f904
+// SYMBOL: _ZN12VideoNetworkD2Ev
 VideoNetwork::~VideoNetwork()
 {
     pthread_mutex_destroy(&m_mtx);
@@ -200,7 +206,8 @@ public:
     virtual ~OssLogUploader();
 };
 
-// 0x0025d71c
+// ADDRESS: FIRMWAREEXE 0x0025d71c
+// SYMBOL: _ZN14OssLogUploaderC2EP7QObject
 OssLogUploader::OssLogUploader(QObject *parent) : QObject(parent)
 {
     curl_global_init(3);
