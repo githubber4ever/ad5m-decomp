@@ -195,6 +195,14 @@ static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_
 // 4. update_keys (0x0027c1c0, 146B)
 // ============================================================
 
+// ADDRESS: FIRMWAREEXE 0x0027c18c
+// SYMBOL: _ZL12decrypt_bytePmPKj
+static __attribute__((used, optimize("O0"))) unsigned char decrypt_byte(unsigned long *pkeys, const unsigned int *key)
+{
+    unsigned int v = ((*(pkeys + 2)) & 0xffff) | 2;
+    return (unsigned char)((v * (v ^ 1)) >> 8);
+}
+
 // ADDRESS: FIRMWAREEXE 0x0027c1c0
 // SYMBOL: _ZL11update_keysPmPKji
 static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkeys, const unsigned int *pcrc_32_tab, int c)
