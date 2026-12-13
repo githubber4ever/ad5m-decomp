@@ -7,7 +7,8 @@
 
 // TU layout: library (AlibabaCloud OSS) Result ctors, -O0
 // -std=gnu++11 -fno-exceptions per rebrew-functions.toml (78 bindings;
-// no -ffunction-sections, no -fPIC) batch TU; VA-ordered by class.
+// no -ffunction-sections, no -fPIC) batch TU; class declarations
+// grouped by base, bodies in strict VA order.
 // Every definition below is tagged LIBRARY in rebrew-functions.toml
 // (aliyun-oss-cpp-sdk, third_party/aliyun-oss-cpp-sdk) -- none
 // are first-party FlashForge FUNCTIONs. Do not merge across
@@ -352,246 +353,15 @@ public:
     UploadPartCopyResult &operator=(const std::string &data);
 };
 
-// ADDRESS: FIRMWAREEXE 0x0036bed8
-// SYMBOL: _ZN12AlibabaCloud3OSS29CompleteMultipartUploadResultC1ERKSs
-AlibabaCloud::OSS::CompleteMultipartUploadResult::CompleteMultipartUploadResult(const std::string &data) : CompleteMultipartUploadResult() {
+// ADDRESS: FIRMWAREEXE 0x00356828
+// SYMBOL: _ZN12AlibabaCloud3OSS17ListBucketsResultC1ERKSs
+AlibabaCloud::OSS::ListBucketsResult::ListBucketsResult(const std::string &data) : ListBucketsResult() {
     *this = data;
 }
 
-// ADDRESS: FIRMWAREEXE 0x003684a8
-// SYMBOL: _ZN12AlibabaCloud3OSS16CopyObjectResultC1ERKSs
-AlibabaCloud::OSS::CopyObjectResult::CopyObjectResult(const std::string &data) : CopyObjectResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x003684cc
-// SYMBOL: _ZN12AlibabaCloud3OSS16CopyObjectResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::CopyObjectResult::CopyObjectResult(const std::shared_ptr<std::iostream> &data) : CopyObjectResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00364b64
-// SYMBOL: _ZN12AlibabaCloud3OSS26DeleteObjectVersionsResultC1ERKSs
-AlibabaCloud::OSS::DeleteObjectVersionsResult::DeleteObjectVersionsResult(const std::string &data) : DeleteObjectVersionsResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00364b88
-// SYMBOL: _ZN12AlibabaCloud3OSS26DeleteObjectVersionsResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::DeleteObjectVersionsResult::DeleteObjectVersionsResult(const std::shared_ptr<std::iostream> &data) : DeleteObjectVersionsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00365ca8
-// SYMBOL: _ZN12AlibabaCloud3OSS19DeleteObjectsResultC1ERKSs
-AlibabaCloud::OSS::DeleteObjectsResult::DeleteObjectsResult(const std::string &data) : DeleteObjectsResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00365ccc
-// SYMBOL: _ZN12AlibabaCloud3OSS19DeleteObjectsResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::DeleteObjectsResult::DeleteObjectsResult(const std::shared_ptr<std::iostream> &data) : DeleteObjectsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00359e90
-// SYMBOL: _ZN12AlibabaCloud3OSS18GetBucketAclResultC1ERKSs
-AlibabaCloud::OSS::GetBucketAclResult::GetBucketAclResult(const std::string &data) : GetBucketAclResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00359eb4
-// SYMBOL: _ZN12AlibabaCloud3OSS18GetBucketAclResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketAclResult::GetBucketAclResult(const std::shared_ptr<std::iostream> &data) : GetBucketAclResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035cf20
-// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketCorsResultC1ERKSs
-AlibabaCloud::OSS::GetBucketCorsResult::GetBucketCorsResult(const std::string &data) : GetBucketCorsResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035cf44
-// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketCorsResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketCorsResult::GetBucketCorsResult(const std::shared_ptr<std::iostream> &data) : GetBucketCorsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035a218
-// SYMBOL: _ZN12AlibabaCloud3OSS25GetBucketEncryptionResultC1ERKSs
-AlibabaCloud::OSS::GetBucketEncryptionResult::GetBucketEncryptionResult(const std::string &data) : GetBucketEncryptionResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035a23c
-// SYMBOL: _ZN12AlibabaCloud3OSS25GetBucketEncryptionResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketEncryptionResult::GetBucketEncryptionResult(const std::shared_ptr<std::iostream> &data) : GetBucketEncryptionResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035955c
-// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketInfoResultC1ERKSs
-AlibabaCloud::OSS::GetBucketInfoResult::GetBucketInfoResult(const std::string &data) : GetBucketInfoResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00359580
-// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketInfoResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketInfoResult::GetBucketInfoResult(const std::shared_ptr<std::iostream> &data) : GetBucketInfoResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00357a3c
-// SYMBOL: _ZN12AlibabaCloud3OSS37GetBucketInventoryConfigurationResultC1ERKSs
-AlibabaCloud::OSS::GetBucketInventoryConfigurationResult::GetBucketInventoryConfigurationResult(const std::string &data) : GetBucketInventoryConfigurationResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00357a60
-// SYMBOL: _ZN12AlibabaCloud3OSS37GetBucketInventoryConfigurationResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketInventoryConfigurationResult::GetBucketInventoryConfigurationResult(const std::shared_ptr<std::iostream> &data) : GetBucketInventoryConfigurationResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035aa38
-// SYMBOL: _ZN12AlibabaCloud3OSS24GetBucketLifecycleResultC1ERKSs
-AlibabaCloud::OSS::GetBucketLifecycleResult::GetBucketLifecycleResult(const std::string &data) : GetBucketLifecycleResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035aa5c
-// SYMBOL: _ZN12AlibabaCloud3OSS24GetBucketLifecycleResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketLifecycleResult::GetBucketLifecycleResult(const std::shared_ptr<std::iostream> &data) : GetBucketLifecycleResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035d744
-// SYMBOL: _ZN12AlibabaCloud3OSS23GetBucketLocationResultC1ERKSs
-AlibabaCloud::OSS::GetBucketLocationResult::GetBucketLocationResult(const std::string &data) : GetBucketLocationResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035d768
-// SYMBOL: _ZN12AlibabaCloud3OSS23GetBucketLocationResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketLocationResult::GetBucketLocationResult(const std::shared_ptr<std::iostream> &data) : GetBucketLocationResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035f1b0
-// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketLoggingResultC1ERKSs
-AlibabaCloud::OSS::GetBucketLoggingResult::GetBucketLoggingResult(const std::string &data) : GetBucketLoggingResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035f1d4
-// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketLoggingResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketLoggingResult::GetBucketLoggingResult(const std::shared_ptr<std::iostream> &data) : GetBucketLoggingResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035a7e8
-// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketPaymentResultC1ERKSs
-AlibabaCloud::OSS::GetBucketPaymentResult::GetBucketPaymentResult(const std::string &data) : GetBucketPaymentResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035a80c
-// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketPaymentResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketPaymentResult::GetBucketPaymentResult(const std::shared_ptr<std::iostream> &data) : GetBucketPaymentResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035efec
-// SYMBOL: _ZN12AlibabaCloud3OSS21GetBucketPolicyResultC1ERKSs
-AlibabaCloud::OSS::GetBucketPolicyResult::GetBucketPolicyResult(const std::string &data) : GetBucketPolicyResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035f010
-// SYMBOL: _ZN12AlibabaCloud3OSS21GetBucketPolicyResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketPolicyResult::GetBucketPolicyResult(const std::shared_ptr<std::iostream> &data) : GetBucketPolicyResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035f760
-// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketQosInfoResultC1ERKSs
-AlibabaCloud::OSS::GetBucketQosInfoResult::GetBucketQosInfoResult(const std::string &data) : GetBucketQosInfoResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035f784
-// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketQosInfoResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketQosInfoResult::GetBucketQosInfoResult(const std::shared_ptr<std::iostream> &data) : GetBucketQosInfoResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035a4d8
-// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketRefererResultC1ERKSs
-AlibabaCloud::OSS::GetBucketRefererResult::GetBucketRefererResult(const std::string &data) : GetBucketRefererResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035a4fc
-// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketRefererResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketRefererResult::GetBucketRefererResult(const std::shared_ptr<std::iostream> &data) : GetBucketRefererResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035cc24
-// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketStatResultC1ERKSs
-AlibabaCloud::OSS::GetBucketStatResult::GetBucketStatResult(const std::string &data) : GetBucketStatResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035cc48
-// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketStatResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketStatResult::GetBucketStatResult(const std::shared_ptr<std::iostream> &data) : GetBucketStatResult() {
+// ADDRESS: FIRMWAREEXE 0x0035684c
+// SYMBOL: _ZN12AlibabaCloud3OSS17ListBucketsResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::ListBucketsResult::ListBucketsResult(const std::shared_ptr<std::iostream> &data) : ListBucketsResult() {
     std::istreambuf_iterator<char> isb(*data.get());
     std::istreambuf_iterator<char> end;
     std::string str(isb, end);
@@ -613,15 +383,150 @@ AlibabaCloud::OSS::GetBucketStorageCapacityResult::GetBucketStorageCapacityResul
     *this = str;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0035d974
-// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketTaggingResultC1ERKSs
-AlibabaCloud::OSS::GetBucketTaggingResult::GetBucketTaggingResult(const std::string &data) : GetBucketTaggingResult() {
+// ADDRESS: FIRMWAREEXE 0x003576f0
+// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketWormResultC1ERKSs
+AlibabaCloud::OSS::GetBucketWormResult::GetBucketWormResult(const std::string &data) : GetBucketWormResult() {
     *this = data;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0035d998
-// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketTaggingResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketTaggingResult::GetBucketTaggingResult(const std::shared_ptr<std::iostream> &data) : GetBucketTaggingResult() {
+// ADDRESS: FIRMWAREEXE 0x00357714
+// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketWormResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketWormResult::GetBucketWormResult(const std::shared_ptr<std::iostream> &data) : GetBucketWormResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00357a3c
+// SYMBOL: _ZN12AlibabaCloud3OSS37GetBucketInventoryConfigurationResultC1ERKSs
+AlibabaCloud::OSS::GetBucketInventoryConfigurationResult::GetBucketInventoryConfigurationResult(const std::string &data) : GetBucketInventoryConfigurationResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00357a60
+// SYMBOL: _ZN12AlibabaCloud3OSS37GetBucketInventoryConfigurationResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketInventoryConfigurationResult::GetBucketInventoryConfigurationResult(const std::shared_ptr<std::iostream> &data) : GetBucketInventoryConfigurationResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035955c
+// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketInfoResultC1ERKSs
+AlibabaCloud::OSS::GetBucketInfoResult::GetBucketInfoResult(const std::string &data) : GetBucketInfoResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00359580
+// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketInfoResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketInfoResult::GetBucketInfoResult(const std::shared_ptr<std::iostream> &data) : GetBucketInfoResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00359e90
+// SYMBOL: _ZN12AlibabaCloud3OSS18GetBucketAclResultC1ERKSs
+AlibabaCloud::OSS::GetBucketAclResult::GetBucketAclResult(const std::string &data) : GetBucketAclResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00359eb4
+// SYMBOL: _ZN12AlibabaCloud3OSS18GetBucketAclResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketAclResult::GetBucketAclResult(const std::shared_ptr<std::iostream> &data) : GetBucketAclResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035a218
+// SYMBOL: _ZN12AlibabaCloud3OSS25GetBucketEncryptionResultC1ERKSs
+AlibabaCloud::OSS::GetBucketEncryptionResult::GetBucketEncryptionResult(const std::string &data) : GetBucketEncryptionResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035a23c
+// SYMBOL: _ZN12AlibabaCloud3OSS25GetBucketEncryptionResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketEncryptionResult::GetBucketEncryptionResult(const std::shared_ptr<std::iostream> &data) : GetBucketEncryptionResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035a4d8
+// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketRefererResultC1ERKSs
+AlibabaCloud::OSS::GetBucketRefererResult::GetBucketRefererResult(const std::string &data) : GetBucketRefererResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035a4fc
+// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketRefererResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketRefererResult::GetBucketRefererResult(const std::shared_ptr<std::iostream> &data) : GetBucketRefererResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035a7e8
+// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketPaymentResultC1ERKSs
+AlibabaCloud::OSS::GetBucketPaymentResult::GetBucketPaymentResult(const std::string &data) : GetBucketPaymentResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035a80c
+// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketPaymentResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketPaymentResult::GetBucketPaymentResult(const std::shared_ptr<std::iostream> &data) : GetBucketPaymentResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035aa38
+// SYMBOL: _ZN12AlibabaCloud3OSS24GetBucketLifecycleResultC1ERKSs
+AlibabaCloud::OSS::GetBucketLifecycleResult::GetBucketLifecycleResult(const std::string &data) : GetBucketLifecycleResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035aa5c
+// SYMBOL: _ZN12AlibabaCloud3OSS24GetBucketLifecycleResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketLifecycleResult::GetBucketLifecycleResult(const std::shared_ptr<std::iostream> &data) : GetBucketLifecycleResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035cc24
+// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketStatResultC1ERKSs
+AlibabaCloud::OSS::GetBucketStatResult::GetBucketStatResult(const std::string &data) : GetBucketStatResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035cc48
+// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketStatResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketStatResult::GetBucketStatResult(const std::shared_ptr<std::iostream> &data) : GetBucketStatResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035cf20
+// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketCorsResultC1ERKSs
+AlibabaCloud::OSS::GetBucketCorsResult::GetBucketCorsResult(const std::string &data) : GetBucketCorsResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035cf44
+// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketCorsResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketCorsResult::GetBucketCorsResult(const std::shared_ptr<std::iostream> &data) : GetBucketCorsResult() {
     std::istreambuf_iterator<char> isb(*data.get());
     std::istreambuf_iterator<char> end;
     std::string str(isb, end);
@@ -643,6 +548,81 @@ AlibabaCloud::OSS::GetBucketVersioningResult::GetBucketVersioningResult(const st
     *this = str;
 }
 
+// ADDRESS: FIRMWAREEXE 0x0035d744
+// SYMBOL: _ZN12AlibabaCloud3OSS23GetBucketLocationResultC1ERKSs
+AlibabaCloud::OSS::GetBucketLocationResult::GetBucketLocationResult(const std::string &data) : GetBucketLocationResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035d768
+// SYMBOL: _ZN12AlibabaCloud3OSS23GetBucketLocationResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketLocationResult::GetBucketLocationResult(const std::shared_ptr<std::iostream> &data) : GetBucketLocationResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035d974
+// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketTaggingResultC1ERKSs
+AlibabaCloud::OSS::GetBucketTaggingResult::GetBucketTaggingResult(const std::string &data) : GetBucketTaggingResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035d998
+// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketTaggingResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketTaggingResult::GetBucketTaggingResult(const std::shared_ptr<std::iostream> &data) : GetBucketTaggingResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035ddcc
+// SYMBOL: _ZN12AlibabaCloud3OSS39ListBucketInventoryConfigurationsResultC1ERKSs
+AlibabaCloud::OSS::ListBucketInventoryConfigurationsResult::ListBucketInventoryConfigurationsResult(const std::string &data) : ListBucketInventoryConfigurationsResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035ddf0
+// SYMBOL: _ZN12AlibabaCloud3OSS39ListBucketInventoryConfigurationsResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::ListBucketInventoryConfigurationsResult::ListBucketInventoryConfigurationsResult(const std::shared_ptr<std::iostream> &data) : ListBucketInventoryConfigurationsResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035efec
+// SYMBOL: _ZN12AlibabaCloud3OSS21GetBucketPolicyResultC1ERKSs
+AlibabaCloud::OSS::GetBucketPolicyResult::GetBucketPolicyResult(const std::string &data) : GetBucketPolicyResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035f010
+// SYMBOL: _ZN12AlibabaCloud3OSS21GetBucketPolicyResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketPolicyResult::GetBucketPolicyResult(const std::shared_ptr<std::iostream> &data) : GetBucketPolicyResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035f1b0
+// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketLoggingResultC1ERKSs
+AlibabaCloud::OSS::GetBucketLoggingResult::GetBucketLoggingResult(const std::string &data) : GetBucketLoggingResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035f1d4
+// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketLoggingResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketLoggingResult::GetBucketLoggingResult(const std::shared_ptr<std::iostream> &data) : GetBucketLoggingResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
 // ADDRESS: FIRMWAREEXE 0x0035f47c
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketWebsiteResultC1ERKSs
 AlibabaCloud::OSS::GetBucketWebsiteResult::GetBucketWebsiteResult(const std::string &data) : GetBucketWebsiteResult() {
@@ -658,60 +638,45 @@ AlibabaCloud::OSS::GetBucketWebsiteResult::GetBucketWebsiteResult(const std::sha
     *this = str;
 }
 
-// ADDRESS: FIRMWAREEXE 0x003576f0
-// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketWormResultC1ERKSs
-AlibabaCloud::OSS::GetBucketWormResult::GetBucketWormResult(const std::string &data) : GetBucketWormResult() {
+// ADDRESS: FIRMWAREEXE 0x0035f760
+// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketQosInfoResultC1ERKSs
+AlibabaCloud::OSS::GetBucketQosInfoResult::GetBucketQosInfoResult(const std::string &data) : GetBucketQosInfoResult() {
     *this = data;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00357714
-// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketWormResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetBucketWormResult::GetBucketWormResult(const std::shared_ptr<std::iostream> &data) : GetBucketWormResult() {
+// ADDRESS: FIRMWAREEXE 0x0035f784
+// SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketQosInfoResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetBucketQosInfoResult::GetBucketQosInfoResult(const std::shared_ptr<std::iostream> &data) : GetBucketQosInfoResult() {
     std::istreambuf_iterator<char> isb(*data.get());
     std::istreambuf_iterator<char> end;
     std::string str(isb, end);
     *this = str;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00370cdc
-// SYMBOL: _ZN12AlibabaCloud3OSS27GetLiveChannelHistoryResultC1ERKSs
-AlibabaCloud::OSS::GetLiveChannelHistoryResult::GetLiveChannelHistoryResult(const std::string &data) : GetLiveChannelHistoryResult() {
+// ADDRESS: FIRMWAREEXE 0x0035fe6c
+// SYMBOL: _ZN12AlibabaCloud3OSS20GetUserQosInfoResultC1ERKSs
+AlibabaCloud::OSS::GetUserQosInfoResult::GetUserQosInfoResult(const std::string &data) : GetUserQosInfoResult() {
     *this = data;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00370d00
-// SYMBOL: _ZN12AlibabaCloud3OSS27GetLiveChannelHistoryResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetLiveChannelHistoryResult::GetLiveChannelHistoryResult(const std::shared_ptr<std::iostream> &data) : GetLiveChannelHistoryResult() {
+// ADDRESS: FIRMWAREEXE 0x0035fe90
+// SYMBOL: _ZN12AlibabaCloud3OSS20GetUserQosInfoResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetUserQosInfoResult::GetUserQosInfoResult(const std::shared_ptr<std::iostream> &data) : GetUserQosInfoResult() {
     std::istreambuf_iterator<char> isb(*data.get());
     std::istreambuf_iterator<char> end;
     std::string str(isb, end);
     *this = str;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00370828
-// SYMBOL: _ZN12AlibabaCloud3OSS24GetLiveChannelInfoResultC1ERKSs
-AlibabaCloud::OSS::GetLiveChannelInfoResult::GetLiveChannelInfoResult(const std::string &data) : GetLiveChannelInfoResult() {
+// ADDRESS: FIRMWAREEXE 0x0036118c
+// SYMBOL: _ZN12AlibabaCloud3OSS24ListObjectVersionsResultC1ERKSs
+AlibabaCloud::OSS::ListObjectVersionsResult::ListObjectVersionsResult(const std::string &data) : ListObjectVersionsResult() {
     *this = data;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0037084c
-// SYMBOL: _ZN12AlibabaCloud3OSS24GetLiveChannelInfoResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetLiveChannelInfoResult::GetLiveChannelInfoResult(const std::shared_ptr<std::iostream> &data) : GetLiveChannelInfoResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x003700fc
-// SYMBOL: _ZN12AlibabaCloud3OSS24GetLiveChannelStatResultC1ERKSs
-AlibabaCloud::OSS::GetLiveChannelStatResult::GetLiveChannelStatResult(const std::string &data) : GetLiveChannelStatResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00370120
-// SYMBOL: _ZN12AlibabaCloud3OSS24GetLiveChannelStatResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetLiveChannelStatResult::GetLiveChannelStatResult(const std::shared_ptr<std::iostream> &data) : GetLiveChannelStatResult() {
+// ADDRESS: FIRMWAREEXE 0x003611b0
+// SYMBOL: _ZN12AlibabaCloud3OSS24ListObjectVersionsResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::ListObjectVersionsResult::ListObjectVersionsResult(const std::shared_ptr<std::iostream> &data) : ListObjectVersionsResult() {
     std::istreambuf_iterator<char> isb(*data.get());
     std::istreambuf_iterator<char> end;
     std::string str(isb, end);
@@ -748,120 +713,60 @@ AlibabaCloud::OSS::GetObjectTaggingResult::GetObjectTaggingResult(const std::sha
     *this = str;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0035fe6c
-// SYMBOL: _ZN12AlibabaCloud3OSS20GetUserQosInfoResultC1ERKSs
-AlibabaCloud::OSS::GetUserQosInfoResult::GetUserQosInfoResult(const std::string &data) : GetUserQosInfoResult() {
+// ADDRESS: FIRMWAREEXE 0x00363a14
+// SYMBOL: _ZN12AlibabaCloud3OSS19ListObjectsV2ResultC1ERKSs
+AlibabaCloud::OSS::ListObjectsV2Result::ListObjectsV2Result(const std::string &data) : ListObjectsV2Result() {
     *this = data;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0035fe90
-// SYMBOL: _ZN12AlibabaCloud3OSS20GetUserQosInfoResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetUserQosInfoResult::GetUserQosInfoResult(const std::shared_ptr<std::iostream> &data) : GetUserQosInfoResult() {
+// ADDRESS: FIRMWAREEXE 0x00363a38
+// SYMBOL: _ZN12AlibabaCloud3OSS19ListObjectsV2ResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::ListObjectsV2Result::ListObjectsV2Result(const std::shared_ptr<std::iostream> &data) : ListObjectsV2Result() {
     std::istreambuf_iterator<char> isb(*data.get());
     std::istreambuf_iterator<char> end;
     std::string str(isb, end);
     *this = str;
 }
 
-// ADDRESS: FIRMWAREEXE 0x003716e0
-// SYMBOL: _ZN12AlibabaCloud3OSS20GetVodPlaylistResultC1ERKSs
-AlibabaCloud::OSS::GetVodPlaylistResult::GetVodPlaylistResult(const std::string &data) : GetVodPlaylistResult() {
+// ADDRESS: FIRMWAREEXE 0x00364b64
+// SYMBOL: _ZN12AlibabaCloud3OSS26DeleteObjectVersionsResultC1ERKSs
+AlibabaCloud::OSS::DeleteObjectVersionsResult::DeleteObjectVersionsResult(const std::string &data) : DeleteObjectVersionsResult() {
     *this = data;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00371704
-// SYMBOL: _ZN12AlibabaCloud3OSS20GetVodPlaylistResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::GetVodPlaylistResult::GetVodPlaylistResult(const std::shared_ptr<std::iostream> &data) : GetVodPlaylistResult() {
+// ADDRESS: FIRMWAREEXE 0x00364b88
+// SYMBOL: _ZN12AlibabaCloud3OSS26DeleteObjectVersionsResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::DeleteObjectVersionsResult::DeleteObjectVersionsResult(const std::shared_ptr<std::iostream> &data) : DeleteObjectVersionsResult() {
     std::istreambuf_iterator<char> isb(*data.get());
     std::istreambuf_iterator<char> end;
     std::string str(isb, end);
     *this = str;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0036cdb8
-// SYMBOL: _ZN12AlibabaCloud3OSS29InitiateMultipartUploadResultC1ERKSs
-AlibabaCloud::OSS::InitiateMultipartUploadResult::InitiateMultipartUploadResult(const std::string &data) : InitiateMultipartUploadResult() {
+// ADDRESS: FIRMWAREEXE 0x00365ca8
+// SYMBOL: _ZN12AlibabaCloud3OSS19DeleteObjectsResultC1ERKSs
+AlibabaCloud::OSS::DeleteObjectsResult::DeleteObjectsResult(const std::string &data) : DeleteObjectsResult() {
     *this = data;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0036cddc
-// SYMBOL: _ZN12AlibabaCloud3OSS29InitiateMultipartUploadResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::InitiateMultipartUploadResult::InitiateMultipartUploadResult(const std::shared_ptr<std::iostream> &data) : InitiateMultipartUploadResult() {
+// ADDRESS: FIRMWAREEXE 0x00365ccc
+// SYMBOL: _ZN12AlibabaCloud3OSS19DeleteObjectsResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::DeleteObjectsResult::DeleteObjectsResult(const std::shared_ptr<std::iostream> &data) : DeleteObjectsResult() {
     std::istreambuf_iterator<char> isb(*data.get());
     std::istreambuf_iterator<char> end;
     std::string str(isb, end);
     *this = str;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0035ddcc
-// SYMBOL: _ZN12AlibabaCloud3OSS39ListBucketInventoryConfigurationsResultC1ERKSs
-AlibabaCloud::OSS::ListBucketInventoryConfigurationsResult::ListBucketInventoryConfigurationsResult(const std::string &data) : ListBucketInventoryConfigurationsResult() {
+// ADDRESS: FIRMWAREEXE 0x003684a8
+// SYMBOL: _ZN12AlibabaCloud3OSS16CopyObjectResultC1ERKSs
+AlibabaCloud::OSS::CopyObjectResult::CopyObjectResult(const std::string &data) : CopyObjectResult() {
     *this = data;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0035ddf0
-// SYMBOL: _ZN12AlibabaCloud3OSS39ListBucketInventoryConfigurationsResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::ListBucketInventoryConfigurationsResult::ListBucketInventoryConfigurationsResult(const std::shared_ptr<std::iostream> &data) : ListBucketInventoryConfigurationsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00356828
-// SYMBOL: _ZN12AlibabaCloud3OSS17ListBucketsResultC1ERKSs
-AlibabaCloud::OSS::ListBucketsResult::ListBucketsResult(const std::string &data) : ListBucketsResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035684c
-// SYMBOL: _ZN12AlibabaCloud3OSS17ListBucketsResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::ListBucketsResult::ListBucketsResult(const std::shared_ptr<std::iostream> &data) : ListBucketsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0036f2e4
-// SYMBOL: _ZN12AlibabaCloud3OSS21ListLiveChannelResultC1ERKSs
-AlibabaCloud::OSS::ListLiveChannelResult::ListLiveChannelResult(const std::string &data) : ListLiveChannelResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0036f308
-// SYMBOL: _ZN12AlibabaCloud3OSS21ListLiveChannelResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::ListLiveChannelResult::ListLiveChannelResult(const std::shared_ptr<std::iostream> &data) : ListLiveChannelResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0036ad5c
-// SYMBOL: _ZN12AlibabaCloud3OSS26ListMultipartUploadsResultC1ERKSs
-AlibabaCloud::OSS::ListMultipartUploadsResult::ListMultipartUploadsResult(const std::string &data) : ListMultipartUploadsResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0036ad80
-// SYMBOL: _ZN12AlibabaCloud3OSS26ListMultipartUploadsResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::ListMultipartUploadsResult::ListMultipartUploadsResult(const std::shared_ptr<std::iostream> &data) : ListMultipartUploadsResult() {
-    std::istreambuf_iterator<char> isb(*data.get());
-    std::istreambuf_iterator<char> end;
-    std::string str(isb, end);
-    *this = str;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0036118c
-// SYMBOL: _ZN12AlibabaCloud3OSS24ListObjectVersionsResultC1ERKSs
-AlibabaCloud::OSS::ListObjectVersionsResult::ListObjectVersionsResult(const std::string &data) : ListObjectVersionsResult() {
-    *this = data;
-}
-
-// ADDRESS: FIRMWAREEXE 0x003611b0
-// SYMBOL: _ZN12AlibabaCloud3OSS24ListObjectVersionsResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::ListObjectVersionsResult::ListObjectVersionsResult(const std::shared_ptr<std::iostream> &data) : ListObjectVersionsResult() {
+// ADDRESS: FIRMWAREEXE 0x003684cc
+// SYMBOL: _ZN12AlibabaCloud3OSS16CopyObjectResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::CopyObjectResult::CopyObjectResult(const std::shared_ptr<std::iostream> &data) : CopyObjectResult() {
     std::istreambuf_iterator<char> isb(*data.get());
     std::istreambuf_iterator<char> end;
     std::string str(isb, end);
@@ -883,19 +788,46 @@ AlibabaCloud::OSS::ListObjectsResult::ListObjectsResult(const std::shared_ptr<st
     *this = str;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00363a14
-// SYMBOL: _ZN12AlibabaCloud3OSS19ListObjectsV2ResultC1ERKSs
-AlibabaCloud::OSS::ListObjectsV2Result::ListObjectsV2Result(const std::string &data) : ListObjectsV2Result() {
+// ADDRESS: FIRMWAREEXE 0x0036ad5c
+// SYMBOL: _ZN12AlibabaCloud3OSS26ListMultipartUploadsResultC1ERKSs
+AlibabaCloud::OSS::ListMultipartUploadsResult::ListMultipartUploadsResult(const std::string &data) : ListMultipartUploadsResult() {
     *this = data;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00363a38
-// SYMBOL: _ZN12AlibabaCloud3OSS19ListObjectsV2ResultC1ERKSt10shared_ptrISdE
-AlibabaCloud::OSS::ListObjectsV2Result::ListObjectsV2Result(const std::shared_ptr<std::iostream> &data) : ListObjectsV2Result() {
+// ADDRESS: FIRMWAREEXE 0x0036ad80
+// SYMBOL: _ZN12AlibabaCloud3OSS26ListMultipartUploadsResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::ListMultipartUploadsResult::ListMultipartUploadsResult(const std::shared_ptr<std::iostream> &data) : ListMultipartUploadsResult() {
     std::istreambuf_iterator<char> isb(*data.get());
     std::istreambuf_iterator<char> end;
     std::string str(isb, end);
     *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0036bed8
+// SYMBOL: _ZN12AlibabaCloud3OSS29CompleteMultipartUploadResultC1ERKSs
+AlibabaCloud::OSS::CompleteMultipartUploadResult::CompleteMultipartUploadResult(const std::string &data) : CompleteMultipartUploadResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0036cdb8
+// SYMBOL: _ZN12AlibabaCloud3OSS29InitiateMultipartUploadResultC1ERKSs
+AlibabaCloud::OSS::InitiateMultipartUploadResult::InitiateMultipartUploadResult(const std::string &data) : InitiateMultipartUploadResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0036cddc
+// SYMBOL: _ZN12AlibabaCloud3OSS29InitiateMultipartUploadResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::InitiateMultipartUploadResult::InitiateMultipartUploadResult(const std::shared_ptr<std::iostream> &data) : InitiateMultipartUploadResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0036dfb8
+// SYMBOL: _ZN12AlibabaCloud3OSS20UploadPartCopyResultC1ERKSs
+AlibabaCloud::OSS::UploadPartCopyResult::UploadPartCopyResult(const std::string &data) : UploadPartCopyResult() {
+    *this = data;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0036e404
@@ -928,10 +860,79 @@ AlibabaCloud::OSS::PutLiveChannelResult::PutLiveChannelResult(const std::shared_
     *this = str;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0036dfb8
-// SYMBOL: _ZN12AlibabaCloud3OSS20UploadPartCopyResultC1ERKSs
-AlibabaCloud::OSS::UploadPartCopyResult::UploadPartCopyResult(const std::string &data) : UploadPartCopyResult() {
+// ADDRESS: FIRMWAREEXE 0x0036f2e4
+// SYMBOL: _ZN12AlibabaCloud3OSS21ListLiveChannelResultC1ERKSs
+AlibabaCloud::OSS::ListLiveChannelResult::ListLiveChannelResult(const std::string &data) : ListLiveChannelResult() {
     *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0036f308
+// SYMBOL: _ZN12AlibabaCloud3OSS21ListLiveChannelResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::ListLiveChannelResult::ListLiveChannelResult(const std::shared_ptr<std::iostream> &data) : ListLiveChannelResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x003700fc
+// SYMBOL: _ZN12AlibabaCloud3OSS24GetLiveChannelStatResultC1ERKSs
+AlibabaCloud::OSS::GetLiveChannelStatResult::GetLiveChannelStatResult(const std::string &data) : GetLiveChannelStatResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00370120
+// SYMBOL: _ZN12AlibabaCloud3OSS24GetLiveChannelStatResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetLiveChannelStatResult::GetLiveChannelStatResult(const std::shared_ptr<std::iostream> &data) : GetLiveChannelStatResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00370828
+// SYMBOL: _ZN12AlibabaCloud3OSS24GetLiveChannelInfoResultC1ERKSs
+AlibabaCloud::OSS::GetLiveChannelInfoResult::GetLiveChannelInfoResult(const std::string &data) : GetLiveChannelInfoResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0037084c
+// SYMBOL: _ZN12AlibabaCloud3OSS24GetLiveChannelInfoResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetLiveChannelInfoResult::GetLiveChannelInfoResult(const std::shared_ptr<std::iostream> &data) : GetLiveChannelInfoResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00370cdc
+// SYMBOL: _ZN12AlibabaCloud3OSS27GetLiveChannelHistoryResultC1ERKSs
+AlibabaCloud::OSS::GetLiveChannelHistoryResult::GetLiveChannelHistoryResult(const std::string &data) : GetLiveChannelHistoryResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00370d00
+// SYMBOL: _ZN12AlibabaCloud3OSS27GetLiveChannelHistoryResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetLiveChannelHistoryResult::GetLiveChannelHistoryResult(const std::shared_ptr<std::iostream> &data) : GetLiveChannelHistoryResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x003716e0
+// SYMBOL: _ZN12AlibabaCloud3OSS20GetVodPlaylistResultC1ERKSs
+AlibabaCloud::OSS::GetVodPlaylistResult::GetVodPlaylistResult(const std::string &data) : GetVodPlaylistResult() {
+    *this = data;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00371704
+// SYMBOL: _ZN12AlibabaCloud3OSS20GetVodPlaylistResultC1ERKSt10shared_ptrISdE
+AlibabaCloud::OSS::GetVodPlaylistResult::GetVodPlaylistResult(const std::shared_ptr<std::iostream> &data) : GetVodPlaylistResult() {
+    std::istreambuf_iterator<char> isb(*data.get());
+    std::istreambuf_iterator<char> end;
+    std::string str(isb, end);
+    *this = str;
 }
 
 } // namespace OSS
