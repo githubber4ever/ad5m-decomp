@@ -276,8 +276,12 @@ public:
     // Binary _ZTVN12AlibabaCloud3OSS4Json6WriterE (0x69de68, 20B): NULL,
     // NULL, pure (pure dtor + write); FastWriter/StyledWriter ZTV slot 2
     // == write(const Value &). Pure dtor still defined below.
+    // write returns std::string by value (.symtab
+    // _ZN12AlibabaCloud3OSS4Json10FastWriter5writeERKNS1_5ValueE
+    // @0x33eb1c: r0=sret, r1=this, r2=value). Was void, conflicting
+    // with lib_batch7_jsoncpp.cpp std::string decl.
     virtual ~Writer() = 0;
-    virtual void write(const Value &value) = 0;
+    virtual std::string write(const Value &value) = 0;
 };
 
 // ADDRESS: FIRMWAREEXE 0x0033ea34
@@ -353,27 +357,25 @@ AlibabaCloud::OSS::Json::StreamWriter::Factory::Factory() {}
 
 class CharReaderBuilder : public CharReader::Factory {
 public:
-    Value &operator[](const std::string &key);
+    Value &operator[](const std::string key);
     Value settings_;
 };
 
-Value &CharReaderBuilder::operator[](const std::string &key) {
-    // Unanchored helper: stock _ixESs (by-value std::string,
-    // match-lib 0x00339480) vs this const-ref form -- kept for
-    // settings_ access in unanchored ctor bodies, no ADDRESS row.
+// .symtab _ZN12AlibabaCloud3OSS4Json17CharReaderBuilderixESs
+// @0x339480 (by-value std::string, unlike Json:: twin _ixERKSs).
+Value &CharReaderBuilder::operator[](const std::string key) {
     return settings_[key];
 }
 
 class StreamWriterBuilder : public StreamWriter::Factory {
 public:
-    Value &operator[](const std::string &key);
+    Value &operator[](const std::string key);
     Value settings_;
 };
 
-Value &StreamWriterBuilder::operator[](const std::string &key) {
-    // Unanchored helper: stock _ixESs (by-value std::string,
-    // match-lib 0x003418fc) vs this const-ref form -- kept for
-    // settings_ access in unanchored ctor bodies, no ADDRESS row.
+// .symtab _ZN12AlibabaCloud3OSS4Json19StreamWriterBuilderixESs
+// @0x3418fc (by-value std::string, unlike Json:: twin _ixERKSs).
+Value &StreamWriterBuilder::operator[](const std::string key) {
     return settings_[key];
 }
 

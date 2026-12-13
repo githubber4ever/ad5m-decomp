@@ -655,8 +655,12 @@ public:
     // Binary _ZTVN4Json6WriterE (0x6168f0, 20B .rodata): NULL, NULL, pure
     // (pure dtor + write); Writer::~Writer defined in
     // lib_batch9_jsoncpp.cpp. Pure dtor keeps FastWriter slot order.
+    // write returns std::string by value (.symtab
+    // _ZN4Json10FastWriter5writeERKNS_5ValueE @0x2c312c: r0=sret,
+    // r1=this, r2=value; copies document_ to sret at end). Was void,
+    // conflicting with lib_batch7_jsoncpp.cpp std::string decl.
     virtual ~Writer() = 0;
-    virtual void write(const Value &value) = 0;
+    virtual std::string write(const Value &value) = 0;
 };
 
 class FastWriter : public Writer {

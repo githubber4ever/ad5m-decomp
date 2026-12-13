@@ -16,6 +16,9 @@ typedef unsigned long uLong;
 typedef uint64_t ZPOS64_T;
 typedef void *unzFile;
 
+/* .rodata global (.symtab: unz_copyright @0x6154d4, 81B, sec 15). */
+const char unz_copyright[] = " unzip 1.01 Copyright 1998-2004 Gilles Vollant - http://www.winimage.com/zLibDll";
+
 #define UNZ_OK (0)
 #define UNZ_END_OF_LIST_OF_FILE (-100)
 #define UNZ_PARAMERROR (-102)
