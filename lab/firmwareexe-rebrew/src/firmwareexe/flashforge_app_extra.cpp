@@ -59,9 +59,11 @@ class MainWindow {
 public:
     uint8_t pad[0x144];
     AppClient *m_appClient; // +0x144
+    // firmwareExe .symtab: _ZN10MainWindow14instMainWindowE @0x6a1878,
+    // OBJECT GLOBAL sec26 (.bss), size 4. No g_mainWindow symbol exists;
+    // Home::on_fileList_clicked loads 0x6a1878 (movw 0x1878/movt 0x6a).
+    static MainWindow *instMainWindow;
 };
-
-extern MainWindow *g_mainWindow;
 
 class Home : public QWidget {
 public:
@@ -89,19 +91,19 @@ void Home::on_platformAdm_clicked()
 // ADDRESS: FIRMWAREEXE 0x00062290
 void Home::on_fileList_clicked()
 {
-    g_mainWindow->m_appClient->ossSendLocalFileList(10);
+    MainWindow::instMainWindow->m_appClient->ossSendLocalFileList(10);
 }
 
 // ADDRESS: FIRMWAREEXE 0x000622a4
 void Home::on_remove_clicked()
 {
-    g_mainWindow->m_appClient->ossRemoveLocalFileList();
+    MainWindow::instMainWindow->m_appClient->ossRemoveLocalFileList();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000622b8
 void Home::on_ossInfo_clicked()
 {
-    g_mainWindow->m_appClient->ossInfo();
+    MainWindow::instMainWindow->m_appClient->ossInfo();
 }
 
 // ============================================================
@@ -164,8 +166,8 @@ struct PreBuildUi {
 
 class PreBuild : public QWidget {
 public:
-    uint8_t pad0[0x0c];
-    PreBuildUi *ui; // +0x10 (after QWidget vptr)
+    uint8_t pad0[0x10];
+    PreBuildUi *ui; // +0x14 (QWidget vptr+QObject dpointer; ff_batch11_print_wifi.cpp Ui_PreBuild *ui +0x14)
 
     void sig_endUncompress();
     void on_btnBoxLevel_clicked();
@@ -212,9 +214,9 @@ struct NetworkWifiUi {
 
 class NetworkWifi : public QWidget {
 public:
-    uint8_t pad0[0x0c];
-    NetworkWifiUi *ui; // +0x10 (after QWidget vptr)
-    uint8_t pad1[0x70];
+    uint8_t pad0[0x10];
+    NetworkWifiUi *ui; // +0x14 (QWidget vptr+QObject dpointer; target closeKeyboard ldr [r0,#20])
+    uint8_t pad1[0x6c];
     void *m_keyboard;  // +0x84
 
     void closeKeyboard();
@@ -343,8 +345,8 @@ extern "C" void nim_client_logout(int logout_type, const char *json_extension, n
 
 class NimManager : public QObject {
 public:
-    uint8_t pad0[0x28];
-    bool m_connectStatus; // +0x28 (canonical NimManager layout, nim_manager.cpp)
+    uint8_t pad0[0x24];
+    bool m_connectStatus; // +0x28 (canonical NimManager layout, nim_manager.cpp; QObject vptr at +0)
 
     static void onLogoutCallback(const char *res, const void *user_data);
     void sigNimLoginFailed();
