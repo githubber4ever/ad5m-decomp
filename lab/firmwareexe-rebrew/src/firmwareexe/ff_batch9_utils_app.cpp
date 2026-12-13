@@ -144,10 +144,22 @@ public:
     QWidgetData *data;   // +0x10 QWidget::data
 };
 
-// Canonical Ui member named widget in flashforge_ui.cpp (Ui_QrencodeApp); only +0x04 slot touched by changePrinterName(), layout unchanged.
+// Ui::QrencodeApp slots per Ui::QrencodeApp::setupUi @0x1af599:
+// [ui+0]="back", [ui+4]="qrcodeWidget", [ui+8]="qrcodeTip",
+// [ui+0xc]="widget", [ui+0x10]="labelQrencode", [ui+0x14]="refresh".
+// changePrinterName @0x1af01c dereferences only [ui+4]->data
+// (qrcodeWidget, a QWidget); registerTimeOut @0x1aa800 reads
+// [ui+0x14] ("refresh", flashforge_ui.cpp spelling: widget@+0x14
+// there is a collapsed view of the same +0x14 slot). Only +0x04
+// is touched in this TU; spelling the full evidenced head keeps
+// the offset and documents why +0x04 is a QWidgetStub.
 struct QrencodeAppUi {
-    void *pad0;              // +0x00 (unnamed widget ptr in Ui_QrencodeApp view)
-    QWidgetStub *widget;     // +0x04 (flashforge_ui.cpp Ui_QrencodeApp::widget)
+    void *back;             // +0x00 "back" (QToolButton*, setupUi @0x1af65a)
+    QWidgetStub *qrcodeWidget; // +0x04 "qrcodeWidget" (changePrinterName @0x1af01e)
+    void *qrcodeTip;        // +0x08 "qrcodeTip"
+    void *widget;           // +0x0c "widget"
+    void *labelQrencode;    // +0x10 "labelQrencode"
+    void *refresh;          // +0x14 "refresh" (registerTimeOut @0x1aa800)
 };
 
 class QrencodeApp {
@@ -171,7 +183,7 @@ public:
 // SYMBOL: _ZN11QrencodeApp17changePrinterNameEv
 void QrencodeApp::changePrinterName()
 {
-    if (ui->widget->data->widget_attributes & 0x8000) {
+    if (ui->qrcodeWidget->data->widget_attributes & 0x8000) {
         createQrencode();
     }
 }

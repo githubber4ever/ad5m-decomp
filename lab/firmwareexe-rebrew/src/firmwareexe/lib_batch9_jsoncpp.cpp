@@ -127,12 +127,23 @@ public:
     void setComment(const char *comment, CommentPlacement placement);
     void setComment(const std::string &comment, CommentPlacement placement);
 
+    // Canonical jsoncpp CommentInfo (cf. lib_batch9_oss_jsoncpp.cpp
+    // AlibabaCloud::OSS::Json::Value::CommentInfo, jsoncpp_extra.cpp):
+    // char* comment_ at +0x00; setComment bodies are unanchored decls
+    // here. Same 4B slot at +0x0c as the former void* spelling.
+    struct CommentInfo {
+        char *comment_;
+        CommentInfo();
+        ~CommentInfo();
+        void setComment(const char *text, unsigned int length);
+    };
+
     ValueHolder value_;
     struct {
         unsigned int value_type_ : 8;
         unsigned int allocated_ : 1;
     } bits_;
-    void *comments_;
+    CommentInfo *comments_;
     ptrdiff_t start_;
     ptrdiff_t limit_;
 };
