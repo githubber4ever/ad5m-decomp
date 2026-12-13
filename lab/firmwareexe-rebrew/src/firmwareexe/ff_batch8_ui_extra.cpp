@@ -27,7 +27,22 @@ public:
 // Settings::closeAllWidget
 // ============================================================
 
-extern QWidget *g_sw1, *g_sw2, *g_sw3, *g_sw4, *g_sw5, *g_sw6, *g_sw7, *g_sw8;
+// Target Settings::closeAllWidget (0x7c1b4) loads eight 4B GLOBAL
+// .bss singletons (sec 26), in order: NetworkEth::instNetworkEth
+// (0x6a2024), NetworkWifi::instNetworkWifi (0x6a1e2c),
+// NetworkHot::instNetworkHot (0x6a2038), NetworkMode::instNetworkMode
+// (0x6a239c), NetworkStatic::instNetworkStatic (0x6a204c),
+// FlashConfig::instFlashConfig (0x6a20b0), PolarConfig::instPolarConfig
+// (0x6a2128), ShowCameraPicture::instShowCameraPicture (0x6a2160).
+// No g_sw* symbols exist in .symtab; the prior externs were phantom.
+class NetworkEth : public QWidget { public: static NetworkEth *instNetworkEth; };
+class NetworkWifi : public QWidget { public: static NetworkWifi *instNetworkWifi; };
+class NetworkHot : public QWidget { public: static NetworkHot *instNetworkHot; };
+class NetworkMode : public QWidget { public: static NetworkMode *instNetworkMode; };
+class NetworkStatic : public QWidget { public: static NetworkStatic *instNetworkStatic; };
+class FlashConfig : public QWidget { public: static FlashConfig *instFlashConfig; };
+class PolarConfig : public QWidget { public: static PolarConfig *instPolarConfig; };
+class ShowCameraPicture : public QWidget { public: static ShowCameraPicture *instShowCameraPicture; };
 
 // QWidget-derived in the binary (settings_ui.cpp, ff_batch10_ui_core.cpp),
 // but declared non-polymorphic here: the stub QWidget above carries a
@@ -41,14 +56,14 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0007c1b4
 void Settings::closeAllWidget()
 {
-    if (g_sw1) { g_sw1->close(); g_sw1 = 0; }
-    if (g_sw2) { g_sw2->close(); g_sw2 = 0; }
-    if (g_sw3) { g_sw3->close(); g_sw3 = 0; }
-    if (g_sw4) { g_sw4->close(); g_sw4 = 0; }
-    if (g_sw5) { g_sw5->close(); g_sw5 = 0; }
-    if (g_sw6) { g_sw6->close(); g_sw6 = 0; }
-    if (g_sw7) { g_sw7->close(); g_sw7 = 0; }
-    if (g_sw8) { g_sw8->close(); g_sw8 = 0; }
+    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
+    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
+    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
+    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
+    if (FlashConfig::instFlashConfig) { FlashConfig::instFlashConfig->close(); FlashConfig::instFlashConfig = 0; }
+    if (PolarConfig::instPolarConfig) { PolarConfig::instPolarConfig->close(); PolarConfig::instPolarConfig = 0; }
+    if (ShowCameraPicture::instShowCameraPicture) { ShowCameraPicture::instShowCameraPicture->close(); ShowCameraPicture::instShowCameraPicture = 0; }
 }
 
 // ============================================================

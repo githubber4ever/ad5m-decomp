@@ -322,7 +322,11 @@ public:
     void setLabelText(Icon_Type icon, QString msg);
 };
 
-QString ICON_PATH;
+// Stock ShowFileList TU owns a file-local copy (_ZL9ICON_PATH, 4B LOCAL
+// .bss, e.g. 0x6a18e8 referenced by on_listTime_clicked); no GLOBAL
+// _Z9ICON_PATH exists in .symtab (173 local copies). Keep file-local,
+// as in ff_batch11_moreinfo.cpp.
+static QString ICON_PATH;
 
 struct Ui_ShowFileList {
     uint8_t pad_00[0x7c];
