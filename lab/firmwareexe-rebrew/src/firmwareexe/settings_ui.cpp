@@ -15,6 +15,12 @@
 //  data=_ZL21qt_meta_data_Settings (0x3d5990, 1380B: revision 6,
 //    66 methods, signalCount 8),
 //  extradata=_ZN8Settings25staticMetaObjectExtraDataE (0x3d6018, 8B)}.
+// Peer bases: PolarConfig/WaitMovieDialog are QDialog per
+// _ZTI11PolarConfig/_ZTI15WaitMovieDialog (ff_batch9_qwidget_thunks.cpp,
+// ff_batch11_moreinfo.cpp wait-movie note). FlashConfig stays QWidget:
+// ff_batch9_qwidget_thunks.cpp lists it QWidget, conflicting with
+// ff_batch9_moc03.cpp's QDialog qt_metacall stub; binary absent in this
+// worktree, so no guess (empty stubs: sizeof unchanged either way).
 struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
@@ -87,14 +93,14 @@ public:
     static FlashConfig *instFlashConfig; // _ZN11FlashConfig15instFlashConfigE
 };
 
-class PolarConfig : public QWidget {
+class PolarConfig : public QDialog { // _ZTI11PolarConfig base _ZTI7QDialog
 public:
     uint8_t pad[0x20]; // sizeof(PolarConfig) == 40 (0x28)
     PolarConfig(QWidget *parent);
     static PolarConfig *instPolarConfig; // _ZN11PolarConfig15instPolarConfigE
 };
 
-class WaitMovieDialog : public QWidget {
+class WaitMovieDialog : public QDialog { // _ZTI15WaitMovieDialog base _ZTI7QDialog
 public:
     static WaitMovieDialog *instWaitMovieDialog; // _ZN15WaitMovieDialog19instWaitMovieDialogE
 };

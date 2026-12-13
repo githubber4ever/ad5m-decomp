@@ -6,6 +6,12 @@
 // rebrew-functions.toml); -O0 ffsdk/OSS TUs must not be merged here.
 // NimManager layout here (+0x28 only) matches nim_manager.cpp's
 // canonical offset; full NimManager body lives in nim_manager.cpp.
+// Bases below are the canonical Qt 4.8.6 chains verified in
+// ff_batch9_qwidget_thunks.cpp against _ZTI*/staticMetaObject superdata
+// (_ZTI4Home->_ZTI7QDialog, _ZTI12ShowFileList->_ZTI7QDialog,
+// _ZTI8PreBuild->_ZTI7QDialog, _ZTI11NetworkWifi->_ZTI7QDialog,
+// _ZTI10MainWindow->_ZTI11QMainWindow); the empty QDialog/QMainWindow
+// stubs add no data members, so every member offset is unchanged.
 
 class QObject {
 public:
@@ -35,6 +41,9 @@ public:
 class QDialog : public QWidget {
 };
 
+class QMainWindow : public QWidget {
+};
+
 class QAbstractButton : public QWidget {
 public:
     void setChecked(bool checked);
@@ -62,17 +71,17 @@ public:
     void ossInfo();
 };
 
-class MainWindow {
+class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow
 public:
-    uint8_t pad[0x144];
-    AppClient *m_appClient; // +0x144
+    uint8_t pad[0x140];
+    AppClient *m_appClient; // +0x144 (QMainWindow vptr at +0; also main_window.cpp:246)
     // firmwareExe .symtab: _ZN10MainWindow14instMainWindowE @0x6a1878,
     // OBJECT GLOBAL sec26 (.bss), size 4. No g_mainWindow symbol exists;
     // Home::on_fileList_clicked loads 0x6a1878 (movw 0x1878/movt 0x6a).
     static MainWindow *instMainWindow;
 };
 
-class Home : public QWidget {
+class Home : public QDialog { // _ZTI4Home base _ZTI7QDialog (ff_batch9_moc17.cpp _ZTV4Home)
 public:
     void on_extruderL_clicked();
     void on_platform_clicked();
@@ -117,7 +126,7 @@ void Home::on_ossInfo_clicked()
 // ShowFileList
 // ============================================================
 
-class ShowFileList : public QWidget {
+class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
     uint8_t pad0[0x28];
     int m_fromWhere;           // +0x2c
@@ -166,15 +175,15 @@ void ShowFileList::flashUDiskFileList(bool)
 // PreBuild
 // ============================================================
 
-struct PreBuildUi {
+struct Ui_PreBuild {
     uint8_t pad[0x08];
-    QPushButton *btnCopy; // +0x08
+    QPushButton *btnCopy; // +0x08 (ff_batch11_print_wifi.cpp Ui_PreBuild subset: btnBoxLevel +0x18)
 };
 
-class PreBuild : public QWidget {
+class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog
 public:
     uint8_t pad0[0x10];
-    PreBuildUi *ui; // +0x14 (QWidget vptr+QObject dpointer; ff_batch11_print_wifi.cpp Ui_PreBuild *ui +0x14)
+    Ui_PreBuild *ui; // +0x14 (QWidget vptr+QObject dpointer; ff_batch11_print_wifi.cpp Ui_PreBuild *ui +0x14)
 
     void sig_endUncompress();
     void on_btnBoxLevel_clicked();
@@ -219,7 +228,7 @@ struct NetworkWifiUi {
     QPushButton *btnSwitch; // +0x24
 };
 
-class NetworkWifi : public QWidget {
+class NetworkWifi : public QDialog { // _ZTI11NetworkWifi base _ZTI7QDialog
 public:
     uint8_t pad0[0x10];
     NetworkWifiUi *ui; // +0x14 (QWidget vptr+QObject dpointer; target closeKeyboard ldr [r0,#20])
@@ -354,6 +363,9 @@ class NimManager : public QObject {
 public:
     uint8_t pad0[0x24];
     bool m_connectStatus; // +0x28 (canonical NimManager layout, nim_manager.cpp; QObject vptr at +0)
+    bool m_kickout;       // +0x29 (nim_manager.cpp doKickout)
+    uint8_t pad1[0x0a];
+    bool m_delayLogin;    // +0x34 (nim_manager.cpp delayLogin)
 
     static void onLogoutCallback(const char *res, const void *user_data);
     void sigNimLoginFailed();
