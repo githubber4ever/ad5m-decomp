@@ -113,6 +113,18 @@ install_tarball_toolchain() {
     return 0
   fi
 
+  # In a worktree, vendor/toolchains is not symlinked from the primary
+  # checkout (unlike build/, see tools/link-worktree-build.py), but
+  # check_env and the release tests already resolve the primary copy.
+  # Reuse it instead of downloading a second multi-GB toolchain per lane.
+  if [ "$FORCE" != "1" ] && [ -n "$PRIMARY_ROOT" ]; then
+    local primary_dest="$PRIMARY_ROOT${dest_dir#"$REPO_ROOT"}"
+    if [ -x "$primary_dest/$probe_bin" ]; then
+      ok "$name already installed at ${primary_dest#"$PRIMARY_ROOT/"} (primary checkout, shared with worktree)"
+      return 0
+    fi
+  fi
+
   command -v curl >/dev/null 2>&1 || die "curl is required to download toolchains."
   mkdir -p "$dest_parent"
 
