@@ -54,6 +54,10 @@ def calculate(data, include_headers=False):
     digest = hashlib.sha1(header)
     for index in range(elf['e_phnum']):
         offset = elf['e_phoff'] + index * 32
+        if offset + 32 > len(data):
+            raise ValueError(
+                f"program header {index} truncated: "
+                f"expected {offset + 32} bytes, got {len(data)}")
         digest.update(data[offset:offset + 32])
         if include_headers:
             headers['program'].append({'index': index,
@@ -61,6 +65,10 @@ def calculate(data, include_headers=False):
                 'hashed_bytes': data[offset:offset + 32].hex()})
     for index, section in enumerate(elf.iter_sections()):
         offset = elf['e_shoff'] + index * 40
+        if offset + 40 > len(data):
+            raise ValueError(
+                f"section header {index} truncated: "
+                f"expected {offset + 40} bytes, got {len(data)}")
         header = bytearray(data[offset:offset + 40])
         struct.pack_into('<I', header, 16, 0)  # BFD zeros sh_offset.
         digest.update(header)
