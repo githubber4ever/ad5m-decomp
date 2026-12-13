@@ -31,7 +31,13 @@ def _find_cross():
     except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ''
     if common:
-        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
+        # git-common-dir is relative to cwd (ROOT) in a worktree; resolve
+        # against ROOT, not the process cwd, so a relocated checkout or a
+        # pytest invocation from elsewhere still finds the pinned toolchain.
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = ROOT / common_path
+        primary = common_path.resolve().parent
         candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
     for prefix in candidates:
         if prefix and Path(prefix + 'gcc').is_file():
