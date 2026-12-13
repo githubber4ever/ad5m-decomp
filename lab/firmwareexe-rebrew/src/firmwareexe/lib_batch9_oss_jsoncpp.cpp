@@ -329,6 +329,13 @@ private:
     int kind_;
 };
 
+// ADDRESS: FIRMWAREEXE 0x00342a18
+// SYMBOL: _ZNKSt17_Rb_tree_iteratorISt4pairIKN12AlibabaCloud3OSS4Json5Value8CZStringES4_EEeqERKS8_
+__attribute__((used)) static bool _oss_json_map_key_eq(
+    const Value::ObjectValues::iterator &a, const Value::ObjectValues::iterator &b) {
+    return a == b;
+}
+
 // ADDRESS: FIRMWAREEXE 0x00346a88
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12PathArgumentC1ERKS2_
 AlibabaCloud::OSS::Json::PathArgument::PathArgument(const PathArgument &other)
