@@ -171,6 +171,7 @@ def normalize_ext4_ctimes(
             capture_output=True,
             text=True,
             check=False,
+            timeout=120,
         )
         # debugfs exits 0 even when a command line fails to parse
         # ("Unbalanced quotes"), which would silently skip normalization
@@ -220,6 +221,7 @@ def verify_ext4_image(
         capture_output=True,
         text=True,
         check=False,
+        timeout=120,
     )
     if res.returncode != 0:
         raise RuntimeError(
@@ -244,6 +246,7 @@ def verify_ext4_image(
             capture_output=True,
             text=True,
             check=True,
+            timeout=30,
         )
         fields: dict[str, str] = {}
         for line in dump.stdout.splitlines():
@@ -362,7 +365,7 @@ def build_ext4_image(
         with tmp_path.open("wb") as f:
             f.truncate(size_bytes)
 
-        res = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
+        res = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False, timeout=600)
         if res.returncode != 0:
             raise RuntimeError(
                 f"mke2fs failed for {output_path} (rc={res.returncode}):\n"

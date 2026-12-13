@@ -28,8 +28,8 @@ def _find_cross() -> str:
     try:
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
-            stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+            stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ''
     if common:
         # git-common-dir is relative to cwd (ROOT) in a worktree; resolve
@@ -56,12 +56,12 @@ class HostSuspendTests(unittest.TestCase):
     def test_source_bytes_relocations_and_parameter_transfer(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'suspend.o'], check=True)
+            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'suspend.o'], check=True, timeout=30)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.standby_host_suspend',
-                            out / 'suspend.o', out / 'suspend.bin'], check=True)
+                            out / 'suspend.o', out / 'suspend.bin'], check=True, timeout=30)
             code = bytearray((out / 'suspend.bin').read_bytes())
             self.assertEqual(len(code), 532)
-            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'suspend.o'], text=True)
+            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'suspend.o'], text=True, timeout=30)
             rows = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\S+)\s+\S+\s+(.+)$',
                               relocations, re.MULTILINE)
             calls = [int(offset, 16) for offset, kind, _ in rows if kind == 'R_ARM_THM_CALL']
@@ -81,7 +81,7 @@ class HostSuspendTests(unittest.TestCase):
                             ROOT / 'tests/release/stock_optee_host_suspend_guest.c',
                             ROOT / 'tests/release/stock_optee_host_suspend_fixture.S', SOURCE,
                             ROOT / 'vendor/optee/standby-host-src/type.S',
-                            '-o', out / 'guest'], check=True)
+                            '-o', out / 'guest'], check=True, timeout=60)
             subprocess.run(['qemu-arm', out / 'guest'], check=True, timeout=15)
 
 
