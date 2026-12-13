@@ -924,8 +924,11 @@ Json::PathArgument::PathArgument(const PathArgument &other)
 {
 }
 
+// Binary @0x002b5680 copies index_ (+4) and kind_ (+8) from other;
+// COW string has no move ctor (std::move(other.key_) == copy).
+// Matches sibling lib_batch9_jsoncpp.cpp canonical form.
 Json::PathArgument::PathArgument(PathArgument &&other)
-    : key_(std::move(other.key_)), index_(other.index_), kind_(kindNone)
+    : key_(other.key_), index_(other.index_), kind_(other.kind_)
 {
 }
 

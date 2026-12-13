@@ -145,14 +145,21 @@ typedef struct {
     void *opaque;                      /* +0x1c */
 } unz_filefunc64_def;
 
-/* 32-bit compat slots: zopen32 (open32 sig), ztell32/zseek32.
-   Kept as void* here: no call_*32 dereference in this TU proves
-   their exact signatures (zip.c twin leaves them void* too). */
+/* 32-bit compat slots: typed per ioapi.c sibling (canonical
+   zlib_filefunc_def shapes): call_zopen64 @0x002acfe0 calls
+   zopen32 (const char*), call_zseek64 @0x002ad020 calls zseek32
+   (unsigned long offset), call_ztell64 @0x002ad088 calls ztell32
+   (long); fill_.._from_filefunc32 @0x002ad0e4 copies them from the
+   32-bit def. Same 4B slots/offsets as void*; no use in this TU
+   beyond unz64local_getByte's zread/zerror dereference. */
+typedef void *(*unz_open32_file_func)(void *opaque, const char *filename, int mode);
+typedef long (*unz_tell32_file_func)(void *opaque, void *stream);
+typedef long (*unz_seek32_file_func)(void *opaque, void *stream, unsigned long offset, int origin);
 typedef struct {
     unz_filefunc64_def zfile_func64;
-    void *zopen32_file;
-    void *ztell32_file;
-    void *zseek32_file;
+    unz_open32_file_func zopen32_file;
+    unz_tell32_file_func ztell32_file;
+    unz_seek32_file_func zseek32_file;
 } unz_filefunc64_32_def;
 
 // ADDRESS: FIRMWAREEXE 0x002a6fd0
