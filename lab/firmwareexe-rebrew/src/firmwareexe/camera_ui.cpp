@@ -86,11 +86,10 @@ public:
 
 class MainWindow {
 public:
+    static MainWindow *instMainWindow;
     bool getNetworkConnectStatus();
     bool sendRtmpH264Frame(unsigned char *data, int len);
 };
-
-extern MainWindow *g_mainWindow;
 
 struct CameraClientInfo {
     uint8_t pad0[8];
@@ -440,7 +439,7 @@ bool InputCamera::getCameraThreadExited()
 void InputCamera::sendFrame(unsigned char *data, int len)
 {
     if (getCameraRunning()) {
-        MainWindow *mw = g_mainWindow;
+        MainWindow *mw = MainWindow::instMainWindow;
         if (mw && mw->getNetworkConnectStatus() && m_streamFlag && m_canSendFrame) {
             if (!mw->sendRtmpH264Frame(data, len)) {
                 m_canSendFrame = false;

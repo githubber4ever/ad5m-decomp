@@ -330,7 +330,6 @@ public:
 };
 
 class Print;
-extern Print *g_instPrint;
 
 enum APIType {
     API_TYPE_0 = 0
@@ -497,6 +496,34 @@ enum Machine_Status {
     MS_IDLE = 0,
     MS_BUSY = 1,
     MS_PAUSED = 10
+};
+
+class Print : public QWidget {
+public:
+    uint8_t pr_pad0[0x18];
+    Ui::Print *ui;
+    uint8_t pr_pad0b[0x30];
+    SerialObject *m_serial;
+    uint8_t pr_pad1[0x34];
+    bool m_autoCalibEveryPrint;
+    uint8_t pr_pad1b[0x0d];
+    bool m_calibError;
+    bool m_levelPinFail;
+    uint8_t pr_pad2[0x08];
+    QMovie *m_tvocMovie;
+    bool m_tvocGreen;
+    bool m_tvocOrange;
+    static Print *instPrint;
+    static const QMetaObject staticMetaObject;
+    static inline QString tr(const char *s, const char *c = 0) {
+        return staticMetaObject.tr(s, c);
+    }
+    void sig_autoCalibrationComplete();
+    std::string trim(const std::string &str);
+    std::string removeCommentPrefix(const std::string &line);
+    void checkTvocFan();
+    void initPrintStep();
+    void doAutoCalibration();
 };
 
 class MainWindow : public QWidget {
@@ -849,10 +876,10 @@ void MainWindow::changeMainwindow(MainWidget w)
         closeSettingsWidget();
         closeFilamentWidget();
         closeInfoWidget();
-        if (g_instPrint != 0) {
+        if (Print::instPrint != 0) {
             closeHomeWidget();
-            reinterpret_cast<QWidget *>(g_instPrint)->show();
-            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(g_instPrint), 1, 1);
+            reinterpret_cast<QWidget *>(Print::instPrint)->show();
+            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(Print::instPrint), 1, 1);
         } else {
             if (!Home::instHome) {
                 Home::instHome = new Home(0);
@@ -862,8 +889,8 @@ void MainWindow::changeMainwindow(MainWidget w)
         }
         break;
     case 1:
-        if (g_instPrint != 0) {
-            reinterpret_cast<QWidget *>(g_instPrint)->hide();
+        if (Print::instPrint != 0) {
+            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
         }
         closeHomeWidget();
         closeSettingsWidget();
@@ -876,8 +903,8 @@ void MainWindow::changeMainwindow(MainWidget w)
         ui->gridLayout->addWidget(ShowFileList::instShowFileList, 1, 1);
         break;
     case 2:
-        if (g_instPrint != 0) {
-            reinterpret_cast<QWidget *>(g_instPrint)->hide();
+        if (Print::instPrint != 0) {
+            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
         }
         closeHomeWidget();
         closeFileListWidget();
@@ -890,8 +917,8 @@ void MainWindow::changeMainwindow(MainWidget w)
         ui->gridLayout->addWidget(Settings::instSettings, 1, 1);
         break;
     case 3:
-        if (g_instPrint != 0) {
-            reinterpret_cast<QWidget *>(g_instPrint)->hide();
+        if (Print::instPrint != 0) {
+            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
         }
         closeHomeWidget();
         closeFileListWidget();
@@ -906,8 +933,8 @@ void MainWindow::changeMainwindow(MainWidget w)
     case 4:
         break;
     case 5:
-        if (g_instPrint != 0) {
-            reinterpret_cast<QWidget *>(g_instPrint)->hide();
+        if (Print::instPrint != 0) {
+            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
         }
         closeHomeWidget();
         closeFileListWidget();
@@ -924,10 +951,10 @@ void MainWindow::changeMainwindow(MainWidget w)
         closeSettingsWidget();
         closeFilamentWidget();
         closeInfoWidget();
-        if (g_instPrint != 0) {
+        if (Print::instPrint != 0) {
             closeHomeWidget();
-            reinterpret_cast<QWidget *>(g_instPrint)->show();
-            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(g_instPrint), 1, 1);
+            reinterpret_cast<QWidget *>(Print::instPrint)->show();
+            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(Print::instPrint), 1, 1);
         } else {
             if (!Home::instHome) {
                 Home::instHome = new Home(0);
@@ -1442,37 +1469,8 @@ bool buzzerPlay::stop()
 }
 
 // ============================================================
-// Print
+// Print (class defined before MainWindow above for Print::instPrint)
 // ============================================================
-
-class Print : public QWidget {
-public:
-    uint8_t pr_pad0[0x18];
-    Ui::Print *ui;              // +0x2c
-    uint8_t pr_pad0b[0x30];
-    SerialObject *m_serial;     // +0x60
-    uint8_t pr_pad1[0x34];
-    bool m_autoCalibEveryPrint; // +0x98
-    uint8_t pr_pad1b[0x0d];
-    bool m_calibError;          // +0xa6
-    bool m_levelPinFail;        // +0xa7
-    uint8_t pr_pad2[0x08];
-    QMovie *m_tvocMovie;        // +0xb0
-    bool m_tvocGreen;           // +0xb4
-    bool m_tvocOrange;          // +0xb5
-
-    static const QMetaObject staticMetaObject;
-    static inline QString tr(const char *s, const char *c = 0) {
-        return staticMetaObject.tr(s, c);
-    }
-
-    void sig_autoCalibrationComplete();
-    std::string trim(const std::string &str);
-    std::string removeCommentPrefix(const std::string &line);
-    void checkTvocFan();
-    void initPrintStep();
-    void doAutoCalibration();
-};
 
 // ADDRESS: FIRMWAREEXE 0x0012f334
 // SYMBOL: _ZN5Print13initPrintStepEv
