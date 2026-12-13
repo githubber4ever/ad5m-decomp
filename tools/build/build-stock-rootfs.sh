@@ -18,7 +18,12 @@ abs_path() {
     python3 -c 'import os,sys; print(os.path.normpath(sys.argv[1] if os.path.isabs(sys.argv[1]) else os.path.join(os.getcwd(), sys.argv[1])))' "$1"
 }
 
-REPO_ROOT="$(abs_path "${0%/*}/../..")"
+SCRIPT_PATH="$0"
+if [[ "$SCRIPT_PATH" != */* ]]; then
+    SCRIPT_PATH="$(command -v -- "$SCRIPT_PATH" || true)"
+    [[ -n "$SCRIPT_PATH" ]] || { echo "ERROR: cannot locate script '$0' on PATH" >&2; exit 2; }
+fi
+REPO_ROOT="$(abs_path "${SCRIPT_PATH%/*}/../..")"
 TOOLS_DIR="$REPO_ROOT/tools/build"
 BR_EXTERNAL_DIR="$REPO_ROOT/br-external"
 
