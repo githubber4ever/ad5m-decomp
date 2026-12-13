@@ -51,6 +51,13 @@ struct MaintenanceDialogUi;
 
 class MaintenanceDialog : public QDialog {
 public:
+    // Stock SMO _ZN17MaintenanceDialog16staticMetaObjectE @0x3e2ed8
+    // 16B (super _ZN7QDialog16staticMetaObjectE; ff_batch7_ui.cpp
+    // TI/SMO comment, moc_meta_object.cpp metaObject TU); declaring
+    // it matches every sibling moc TU (ff_batch9_moc19/ff_batch9_moc05
+    // precedent) and is codegen-neutral here (no moc body touches it).
+    // TI _ZTI17MaintenanceDialog @0x3e2fc4 base _ZTI7QDialog.
+    static const QMetaObject staticMetaObject;
     // Canonical layout per ff_batch7_ui.cpp (ui/on_*_clicked/page);
     // the moc bodies below touch no members, so this is layout-only.
     MaintenanceDialogUi *ui;      // +0x14

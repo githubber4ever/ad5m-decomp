@@ -295,6 +295,12 @@ public:
     PrintSetInfo m_printSetInfo; // +0x3ec (ff_batch11_print_wifi.cpp)
     QList<EXCLUDE_OBJECT> m_excludeList;  // +0x424 (sizeof QListData == 4B header)
 
+    // Stock SMO _ZN5Print16staticMetaObjectE (16B, superdata
+    // _ZN7QDialog16staticMetaObjectE); signal local indices 0..10
+    // below (beforeM114..sig_endUncompress, activate calls at
+    // 0x26b8d8..0x26b9f8) match qt_meta_data_Print order, and
+    // qt_metacall @0x26c138 subtracts 93 total methods -- the
+    // declarations after metaObject() are in that qt_meta_data order.
     static const QMetaObject staticMetaObject;
     static Print *instPrint;
     // Canonical Qt moc spelling (ff_batch11_print_wifi.cpp Print /

@@ -15,6 +15,11 @@ public:
     bool m_autoClose; // +0x04
 
     FileHandle(int fd, bool autoClose);
+    // Non-virtual dtor declared to match the canonical FileHandle
+    // spelling in ff_batch8_ffsdk.cpp/ff_batch10_o0_sdk.cpp/
+    // ff_batch11_o0_socket.cpp (_ZN5ffsdk10FileHandleD1Ev @0x2a2d14,
+    // closes fd when m_autoClose); definition stays in ff_batch8_ffsdk.cpp.
+    ~FileHandle();
     int handle() const;
     bool autoClose() const;
     void setAutoClose(bool autoClose);
