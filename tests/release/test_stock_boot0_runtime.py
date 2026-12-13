@@ -7,7 +7,25 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-CROSS = os.environ.get('BOOT0_RUNTIME_CROSS', 'arm-linux-gnueabi-')
+
+
+def _find_cross():
+    env = os.environ.get('BOOT0_RUNTIME_CROSS', '')
+    if env and shutil.which(env + 'gcc'):
+        return env
+    candidates = [
+        ROOT / 'vendor/toolchains/gcc-linaro-7.2.1-2017.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+        ROOT / 'build/toolchains/gcc-linaro-7.2.1-2017.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+        ROOT / 'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+        ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+    ]
+    for cand in candidates:
+        if (cand.parent / (cand.name + 'gcc')).is_file() or Path(str(cand) + 'gcc').is_file():
+            return str(cand)
+    return env or 'arm-linux-gnueabi-'
+
+
+CROSS = _find_cross()
 
 
 @unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),

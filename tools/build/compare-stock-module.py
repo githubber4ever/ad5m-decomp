@@ -13,10 +13,26 @@ try:
 except ModuleNotFoundError as _elf_error:
     if _elf_error.name != 'elftools':
         raise
-    ELFFile = None  # type: ignore[assignment]
+    # A venv python may miss pyelftools while the system python3 provides it
+    # (e.g. /usr/lib/python3/dist-packages). Retry once from well-known
+    # system site-packages so `make test-release` does not fail spuriously.
+    import sys as _sys
+    for _candidate in (
+            f'/usr/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages',
+            f'/usr/lib/python{_sys.version_info.major}/dist-packages',
+            f'/usr/local/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages',
+            '/usr/lib/python3/dist-packages'):
+        if _candidate not in _sys.path and Path(_candidate, 'elftools').is_dir():
+            _sys.path.append(_candidate)
+            break
+    try:
+        from elftools.common.exceptions import ELFError
+        from elftools.elf.elffile import ELFFile
+    except ModuleNotFoundError:
+        ELFFile = None  # type: ignore[assignment]
 
-    class ELFError(Exception):
-        pass
+        class ELFError(Exception):
+            pass
 
 PROVENANCE_SECTIONS = {'.modinfo', '.note.gnu.build-id'}
 

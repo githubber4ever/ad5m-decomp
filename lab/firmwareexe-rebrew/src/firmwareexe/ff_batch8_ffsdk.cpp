@@ -207,7 +207,8 @@ ffsdk::FileManager::FileManager()
 {
 }
 
-// 0x00273c20
+// ADDRESS: FIRMWAREEXE 0x00273c20
+// SYMBOL: _ZN5ffsdk11FileManagerC1ERKSs
 ffsdk::FileManager::FileManager(const std::string &fileName)
     : m_fileName(fileName), m_thread(0)
 {
@@ -245,9 +246,11 @@ struct FileInfo {
 };
 
 // ADDRESS: FIRMWAREEXE 0x00275508
+// SYMBOL: _ZN5ffsdk8FileInfoC1Ev
 ffsdk::FileInfo::FileInfo() {}
 
-// 0x00275540
+// ADDRESS: FIRMWAREEXE 0x00275540
+// SYMBOL: _ZN5ffsdk8FileInfoC1EOS0_
 ffsdk::FileInfo::FileInfo(FileInfo &&other)
     : type(other.type), size(other.size), mtime(other.mtime),
       name(static_cast<std::string &&>(other.name)),
@@ -255,7 +258,8 @@ ffsdk::FileInfo::FileInfo(FileInfo &&other)
 {
 }
 
-// 0x002776d0
+// ADDRESS: FIRMWAREEXE 0x002776d0
+// SYMBOL: _ZN5ffsdk8FileInfoaSEOS0_
 FileInfo &ffsdk::FileInfo::operator=(FileInfo &&other) {
     type = other.type;
     size = other.size;
@@ -266,6 +270,7 @@ FileInfo &ffsdk::FileInfo::operator=(FileInfo &&other) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x002787cc
+// SYMBOL: _ZN5ffsdk8FileInfoaSERKS0_
 FileInfo &ffsdk::FileInfo::operator=(const FileInfo &other) {
     type = other.type;
     size = other.size;
@@ -275,7 +280,8 @@ FileInfo &ffsdk::FileInfo::operator=(const FileInfo &other) {
     return *this;
 }
 
-// 0x00278880
+// ADDRESS: FIRMWAREEXE 0x00278880
+// SYMBOL: _ZN5ffsdk8FileInfoC1ERKS0_
 ffsdk::FileInfo::FileInfo(const FileInfo &other)
     : type(other.type), size(other.size), mtime(other.mtime),
       name(other.name), user(other.user)

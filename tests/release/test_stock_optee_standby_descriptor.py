@@ -8,7 +8,25 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'vendor/optee/standby-src/descriptor.S'
-CROSS = str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+
+
+def _find_cross():
+    import os
+    env = os.environ.get('STANDBY_CROSS', os.environ.get('CROSS_COMPILE', ''))
+    if env and shutil.which(env + 'gcc'):
+        return env
+    candidates = [
+        ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+        ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+        ROOT / 'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+    ]
+    for cand in candidates:
+        if Path(str(cand) + 'gcc').is_file():
+            return str(cand)
+    return str(candidates[0])
+
+
+CROSS = _find_cross()
 
 
 @unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
