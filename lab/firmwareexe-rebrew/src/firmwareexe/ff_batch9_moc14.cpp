@@ -10,7 +10,10 @@
 // (_ZN10NetworkEth16staticMetaObjectE super == _ZN7QDialog16staticMetaObjectE;
 // qt_meta_data_NetworkEth: changeConnectedStatus(), on_switchEth_clicked()).
 // Hierarchy below matches that (QObject -> QWidget -> QDialog); stubs
-// mirror ff_batch8_settings_ui.cpp canonical layout definitions.
+// mirror ff_batch8_settings_ui.cpp canonical layout definitions
+// exactly for the slots this TU touches: metaObject/qt_metacast/
+// qt_metacall at slots 0/1/2, ~QObject D1/D0, QWidget::event..
+// devType at slots 5..12, setVisible at slot 13 (vptr+0x34).
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
@@ -27,11 +30,27 @@ public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
+    static bool connect(const QObject *sender, const char *signal,
+                        const QObject *receiver, const char *member, int type = 0);
+    static bool disconnect(const QObject *sender, const char *signal,
+                           const QObject *receiver, const char *member);
 };
 
 class QWidget : public QObject {
 public:
+    virtual bool event(void *e);
+    virtual bool eventFilter(QObject *watched, void *event);
+    virtual void timerEvent(void *e);
+    virtual void childEvent(void *e);
+    virtual void customEvent(void *e);
+    virtual void connectNotify(const char *signal);
+    virtual void disconnectNotify(const char *signal);
+    virtual int devType() const;
+    virtual void setVisible(bool visible); // vptr +0x34 (slot 13)
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    bool close();
+    void update();
 };
 
 class QDialog : public QWidget {

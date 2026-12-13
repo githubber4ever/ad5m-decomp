@@ -67,14 +67,28 @@ public:
         CommentInfo();
     };
 
-    uint64_t value_;         // +0x00
+    // Canonical jsoncpp ValueHolder (jsoncpp_extra.cpp,
+    // lib_batch8/9_jsoncpp.cpp): union payload +0x00 (8B),
+    // bits_ +0x08, comments_ +0x0c, start_ +0x10, limit_ +0x14;
+    // sizeof 0x18 on ARM32. uint64_t value_ has identical ARM32
+    // offsets but cannot express int_/uint_/real_/bool_/string_/
+    // map_ accessors used by sibling TUs; ptrdiff_t (not int)
+    // matches initBasic/swap stores at +0x10/+0x14.
+    union ValueHolder {
+        int64_t int_;
+        uint64_t uint_;
+        double real_;
+        bool bool_;
+        char *string_;
+        void *map_;
+    } value_;                // +0x00
     struct {
         unsigned int value_type_ : 8; // +0x08
         unsigned int allocated_ : 1;  // +0x09 bit 0
     } bits_;
     CommentInfo *comments_;  // +0x0c
-    int start_;              // +0x10
-    int limit_;              // +0x14
+    ptrdiff_t start_;        // +0x10
+    ptrdiff_t limit_;        // +0x14
 
     ValueType type() const;
     bool hasComment(CommentPlacement placement) const;
@@ -243,6 +257,9 @@ public:
     typedef const char *Location;
     typedef char Char;
 
+    // nodes_ stack<Value*> occupies +0x00..0x53 in the binary
+    // (lib_batch8_jsoncpp.cpp canonical spelling); begin_/end_/
+    // current_ at +0x54/+0x58/+0x5c (getNextChar 0x2b8990).
     uint8_t pad0[0x54];
     Location begin_;   // +0x54
     Location end_;     // +0x58
@@ -324,6 +341,8 @@ public:
     typedef const char *Location;
     typedef char Char;
 
+    // Same +0x54/+0x58/+0x5c tail as Reader (OurReader::getNextChar
+    // 0x2bb608); prefix is the nodes_ stack spelling in siblings.
     uint8_t pad0[0x54];
     Location begin_;   // +0x54
     Location end_;     // +0x58
@@ -401,14 +420,18 @@ void Json::OurReader::getLocationLineAndColumn(Location location, int &line, int
 }
 
 // Binary _ZTIN4Json10FastWriterE (0x6169a0, 12B __si_class_type_info) base
-// == _ZTIN4Json6WriterE (0x6169c0): FastWriter : public Writer. Writer
-// carries the vptr (+0x00) plus a 4B slot at +0x04 in this build, so the
-// bools below stay at +0x08/+0x09/+0x0a (setters store [this+8/9/10]).
+// == _ZTIN4Json6WriterE (0x6169c0): FastWriter : public Writer (slot 4
+// __cxa_pure_virtual, lib_batch7_jsoncpp.cpp). Writer carries the vptr
+// (+0x00) plus a 4B slot at +0x04 in this build, so the bools below stay
+// at +0x08/+0x09/+0x0a (setters store [this+8/9/10]). pad0[0x04] after
+// the vptr reproduces that +0x04 slot; write() is pure virtual here
+// only via the sibling declaration (no body defined in this TU).
 class Writer {
 public:
     uint8_t pad0[0x04];
     Writer();
     virtual ~Writer();
+    virtual void write(const Value &value) = 0;
 };
 
 class FastWriter : public Writer {

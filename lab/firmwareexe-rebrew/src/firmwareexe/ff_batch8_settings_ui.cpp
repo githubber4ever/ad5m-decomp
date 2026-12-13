@@ -8,12 +8,18 @@
 // MainWindow:QMainWindow; Home/Print/ShowFileList/SetTempDialog/
 // NetworkWifi/NetworkEth/NetworkHot/NetworkStatic/NetworkMode/
 // CloudDecompressingDialog(Settings):QDialog; SerialObject:QObject.
-// Ui_MainWindow: +0x04 guiderWidget, +0x08 Next, +0x44 "drop",
-// +0x48 "selectLan" (QToolButtons under Next). Ui_Settings: +0x64
-// "tabNetwork" (QTabWidget*, parent of every network page).
-// See also ff_batch9_moc14.cpp (NetworkEth moc, direct QDialog).
+// Ui_MainWindow (Ui::MainWindow offsets shared with
+// ff_batch10_ui_core/ff_batch11_mainwindow): +0x04 w04 (guider
+// container shown by showGuiderWidget), +0x08 w_08/btnNext08,
+// +0x44 btnSkip44, +0x48 label48, +0x4c w4c. Names drop/selectLan
+// previously used here at +0x44/+0x48 have no sibling evidence and
+// conflict with btnSkip44/label48 setText("Skip"/"Select the
+// language") in doGuiderTranlate (ff_batch11_mainwindow.cpp), so
+// canonical sibling names are used; offsets unchanged.
+// Ui_Settings: +0x64 "tabNetwork" (QTabWidget*, parent of every
+// network page). See ff_batch9_moc14.cpp (NetworkEth moc).
 
-// TU layout: -O2 Qt UI TU (17 RELOC rows, default project cflags).
+// TU layout: -O2 Qt UI TU (RELOC rows, default project cflags).
 // Class clusters in VA-block order: MainWindow 0x00046b6c, Home
 // 0x00062180, ShowFileList 0x00067ce0, Settings+network pages
 // 0x00075ef0, SerialObject 0x000b6628, NetworkWifi 0x000e09e4, Print
@@ -141,9 +147,29 @@ void CloudDecompressingDialog::closeDialog()
 // ============================================================
 
 namespace WIFINAMESPACE {
+// Canonical WifiInfo layout (wifi_info.cpp, ff_batch11_print_wifi.cpp):
+// QString m_ssid +0x00, m_password +0x04, m_identity +0x08,
+// eap_method +0x0c, eap_phase_authentication +0x10, WifiLockFlag
+// +0x14, WifiSignalLevel +0x18, WI_FI_key_mgmt +0x1c, m_connect
+// +0x20; sizeof 0x24 on ARM32 (ptr-sized QString stub). Previous
+// pad[0x20] truncated m_connect and put m_wifi at +0x5c, not +0x64.
+enum WifiSignalLevel { SIGNAL_LEVEL_0 = 0 };
+enum WifiLockFlag { LOCK_FLAG_0 = 0 };
+enum eap_method { EAP_METHOD_0 = 0 };
+enum eap_phase_authentication { EAP_PHASE2_0 = 0 };
+enum WI_FI_key_mgmt { KEY_MGMT_0 = 0 };
+
 class WifiInfo {
 public:
-    uint8_t pad[0x20];
+    ::QString m_ssid;                      // +0x00
+    ::QString m_password;                  // +0x04
+    ::QString m_identity;                  // +0x08
+    eap_method m_eapMethod;              // +0x0c
+    eap_phase_authentication m_eapPhase2;// +0x10
+    WifiLockFlag m_locked;               // +0x14
+    WifiSignalLevel m_signalLevel;       // +0x18
+    WI_FI_key_mgmt m_wifiMgmt;           // +0x1c
+    ::QString m_connect;                   // +0x20
 };
 class Wifi {
 public:
@@ -156,9 +182,10 @@ class NetworkWifi : public QDialog {
 public:
     // .symtab _ZN11NetworkWifi15instNetworkWifiE @0x6a1e2c, 4B sec26 (.bss).
     static NetworkWifi *instNetworkWifi;
-    uint8_t pad0[0x38];
-    WIFINAMESPACE::WifiInfo m_info; // +0x3c
-    uint8_t pad1[0x08];
+    uint8_t pad0[0x04]; // object starts at +0x04 (vptr); pad tracks absolute offset
+    uint8_t pad0b[0x34];
+    WIFINAMESPACE::WifiInfo m_info; // +0x3c (sizeof 0x24 -> +0x60)
+    uint8_t pad1[0x04];
     WIFINAMESPACE::Wifi *m_wifi;    // +0x64 (connectedEapWifi asm)
     uint8_t pad2[0x20];
 
@@ -180,17 +207,20 @@ void NetworkWifi::connectedEapWifi()
 // SerialObject::setVSInfoFilament
 // ============================================================
 
+struct VirtualSdcardInfo {
+    bool b0;
+    bool b1;
+    uint8_t pad[2];
+    std::string name; // +4
+    float f8;         // +8
+    int i12;          // +12
+    int i16;          // +16
+};
 class SerialObject : public QObject {
 public:
-    uint8_t pad0[0x1b0];
-    bool m_b1;           // +0x1b4
-    bool m_b2;           // +0x1b5
-    uint8_t pad1[2];
-    std::string m_str;   // +0x1b8
-    float m_f1;          // +0x1bc
-    int m_i1;            // +0x1c0
-    int m_i2;            // +0x1c4
-    QMutex m_mutex;      // +0x1c8
+    uint8_t pad0[0x1b0]; // +0x04..+0x1b3 after QObject vptr
+    VirtualSdcardInfo m_vsInfo; // +0x1b4 (20B -> +0x1c8; ff_batch7_extra.cpp)
+    QMutex m_mutex;             // +0x1c8
 
     void setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s);
 };
@@ -199,12 +229,12 @@ public:
 void SerialObject::setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s)
 {
     m_mutex.lock();
-    m_b2 = b2;
-    m_f1 = f1;
-    m_i1 = i1;
-    m_i2 = i2;
-    m_b1 = b1;
-    m_str = s;
+    m_vsInfo.b1 = b2;
+    m_vsInfo.f8 = f1;
+    m_vsInfo.i12 = i1;
+    m_vsInfo.i16 = i2;
+    m_vsInfo.b0 = b1;
+    m_vsInfo.name = s;
     m_mutex.unlock();
 }
 
@@ -257,13 +287,13 @@ class OrcaServer : public QObject {};
 class MainWindow : public QMainWindow {
 public:
     struct Ui {
-        QWidget *centralWidget; // +0x00 "centralWidget"
-        QWidget *guiderWidget;  // +0x04 "guiderWidget"
-        QWidget *Next;          // +0x08 "Next"
-        void *pad0c[14];        // +0x0c..0x43 language buttons et al.
-        QWidget *drop;          // +0x44 QToolButton "drop"
-        QWidget *selectLan;     // +0x48 QToolButton "selectLan"
-        QWidget *w4c;           // +0x4c third guider QToolButton
+        QWidget *w_00;         // +0x00 centralWidget (Ui::MainWindow)
+        QWidget *w04;          // +0x04 guider container (shown by showGuiderWidget)
+        QWidget *w_08;         // +0x08 btnNext08 "Next"
+        void *pad0c[14];       // +0x0c..0x43 language buttons et al.
+        QWidget *btnSkip44;    // +0x44 btnSkip44 "Skip" (doGuiderTranlate)
+        QWidget *label48;      // +0x48 label48 "Select the language"
+        QWidget *w4c;          // +0x4c third guider widget
     };
     uint8_t pad0[0x144];
     OrcaServer *m_orcaServer; // +0x148
@@ -286,12 +316,12 @@ public:
 void MainWindow::showGuiderWidget()
 {
     ui->w4c->setVisible(false);
-    ui->guiderWidget->setVisible(true);
-    ui->guiderWidget->move(0, 0);
+    ui->w04->setVisible(true);
+    ui->w04->move(0, 0);
     ui->w4c->move(0, 0);
-    ui->drop->setVisible(false);
-    ui->selectLan->setVisible(true);
-    ui->Next->setVisible(true);
+    ui->btnSkip44->setVisible(false);
+    ui->label48->setVisible(true);
+    ui->w_08->setVisible(true);
     guiderInitLanguage();
     update();
 }
