@@ -51,7 +51,7 @@ static bool sunxi_hash_name_matches(const char *name,
 	if (!name || !entry)
 		return false;
 	len = strlen(name);
-	if (len >= sizeof(entry->name))
+	if (len > sizeof(entry->name))
 		return false;
 	while (entry_len < sizeof(entry->name) && entry->name[entry_len])
 		entry_len++;

@@ -8,6 +8,9 @@ import struct
 HEADER = struct.Struct('<16s12I')
 ITEM = struct.Struct('<64s76I')
 STAMP = 0x5f0a6c39
+# Mirrors _verify_toc1 (build-stock-disk-image.py): longer containers are
+# rejected as invalid there, so pack() must refuse before allocating.
+MAX_LENGTH = 8 * 1024 * 1024
 
 
 def align(length, boundary):
@@ -44,8 +47,9 @@ def pack(uboot, optee, dtb):
         offsets.append(offset)
         offset = align(offset + len(payload), 2048)
     length = align(offset, 16384)
-    if length > 0xffffffff:
-        raise ValueError('TOC1 length exceeds its 32-bit field')
+    if length > MAX_LENGTH:
+        raise ValueError(
+            f'TOC1 length {length} exceeds the {MAX_LENGTH}-byte maximum')
     result = bytearray(length)
     HEADER.pack_into(result, 0, b'sunxi-package', 0x89119800, STAMP,
                      0, 0, 3, length, 0, 0, 0, 0, 0, 0x3b45494d)
