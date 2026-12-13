@@ -25,18 +25,38 @@ class QString {
 public:
     struct Data {
         int ref;
+        // Qt 4.8.6 qatomic_armv6.h QBasicAtomicInt::deref (no dmb);
+        // __atomic_* emits 16-bit subs/cmp, absent in target.
+        inline bool deref() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "sub %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            return newValue != 0;
+        }
     };
     Data *d;
     QString(const QString &other) : d(other.d) { __atomic_add_fetch(&d->ref, 1, __ATOMIC_RELAXED); }
     QString(const char *str) : d(fromAscii_helper(str, -1)) {}
-    inline ~QString();
+    // __builtin_expect(...,0): target lays free() fallthrough after
+    // the deref loop (cbnz skip), not in a cold block.
+    // keep-inline-functions: stock EH landing calls out-of-line
+    // _ZN7QStringD1Ev while normal path inlines ~QString.
+    __attribute__((optimize("-fkeep-inline-functions"))) inline ~QString() { if (__builtin_expect(d->deref(), 0)) return; free(d); }
     static Data *fromAscii_helper(const char *str, int size = -1);
     static QString fromAscii(const char *str, int size = -1);
 private:
     static void free(Data *data);
 };
-
-inline QString::~QString() { if (__atomic_sub_fetch(&d->ref, 1, __ATOMIC_RELAXED) == 0) free(d); }
 
 // ============================================================
 // downloadProgress (0x001020f0)
@@ -245,9 +265,9 @@ void Settings::preAutoCalibration()
     m_recommendX = 0;
     m_recommendY = 0;
     for (int i = 0; i < 25; ++i) {
-        m_mesh[i].x = 0.0f;
-        m_mesh[i].y = 0.0f;
-        m_mesh[i].z = 0.0f;
+        *reinterpret_cast<int*>(&m_mesh[i].x) = 0;
+        *reinterpret_cast<int*>(&m_mesh[i].y) = 0;
+        *reinterpret_cast<int*>(&m_mesh[i].z) = 0;
         m_meshLabels[i]->setText(QString("0.00"));
     }
     m_calibrating = true;
