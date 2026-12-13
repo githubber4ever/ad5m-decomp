@@ -817,10 +817,12 @@ void Config::initRootConfig()
 
 class MainWindow {
 public:
+    // Layout cross-checked against polar_flash_client.cpp / ff_batch8_ui_extra.cpp
+    // (same g_mainWindow offsets): cloud state +0x130, polar-state +0x190.
     uint8_t pad0[0x130];
-    int m_printerState; // +0x130
+    int m_cloudState;   // +0x130 (a.k.a. m_printerState in ff_batch8_ui_extra.cpp)
     uint8_t pad134[0x5c];
-    int m_printJobState; // +0x190
+    int m_polarState;   // +0x190 (a.k.a. m_printJobState in this TU)
     void mainDoCircleFanControl(std::string a, std::string b);
     void mainDoCalibration(std::string a, std::string b);
 };
@@ -870,8 +872,8 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00168bfc
 int PolarClient::sendCancelStatus()
 {
-    g_mainWindow->m_printJobState = 0;
-    if (g_mainWindow->m_printerState == 3) {
+    g_mainWindow->m_polarState = 0;
+    if (g_mainWindow->m_cloudState == 3) {
         statusUpdate();
     }
     setPolarPrinterJobId("");
