@@ -1,0 +1,437 @@
+#include <stdint.h>
+#include <pthread.h>
+#include <unistd.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+extern "C" int tcflush(int fd, int queue_selector);
+
+class MainWindow {
+public:
+    void mainStartUncompress();
+    void doFacadeOpenStreamer();
+    void doFacadeStopStreamer();
+    void readyKlipper();
+};
+
+class SerialObject {
+public:
+    void homeManager(bool x, bool y, bool z);
+};
+
+class Settings {
+public:
+    uint8_t pad[0x14];
+    SerialObject *m_serial; // +0x14
+    void saveCfg();
+    void doStartShaper();
+    void doAutoCalibrationMesh();
+    void doStartPidCalibrate();
+    void sig_homeFinished();
+};
+
+class MoreInfo {
+public:
+    void doShaperCalibrateX();
+    void doShaperCalibrateY();
+    void pthreadDoPidCalibrate();
+};
+
+class GuiderLevelPrint {
+public:
+    void saveCfg();
+    void doStartShaper();
+    void doAutoCalibrationMesh();
+};
+
+class Print {
+public:
+    void doAutoCalibration();
+    void doPreparation();
+    void sig_preparationFinished();
+    int do3MfPrintFile();
+    void endUncompress(int ret);
+};
+
+class PreBuild {
+public:
+    void startUncompress();
+    void sig_endUncompress();
+};
+
+namespace ffsdk {
+class Mutex {
+public:
+    void lock();
+    void unlock();
+};
+
+class MutexLocker {
+public:
+    Mutex *m_mutex;
+    MutexLocker(Mutex *m);
+    ~MutexLocker();
+};
+}
+
+class Config {
+public:
+    uint8_t pad0[0x288];
+    int64_t m_lastDomainSyncMs; // +0x288
+    uint8_t pad1[0x18];
+    bool m_updateTestEnv;       // +0x2a8
+    bool m_manualEnvLock;       // +0x2a9
+    uint8_t pad2[0x46];
+    ffsdk::Mutex m_mutex;       // +0x2f0
+
+    static Config *getInstance();
+    bool getUpdateTestEnv();
+    bool getManualEnvLock();
+    int64_t getLastDomainSyncMs();
+};
+
+class GetConfigFile {
+public:
+    Config *m_cfg;
+    Config *getConfig();
+};
+
+class Serial {
+public:
+    uint8_t pad[8];
+    int m_fd; // +8
+    void tcflush();
+    void close();
+    bool open();
+    bool reopen();
+};
+
+class CameraRun {
+public:
+    void stopMjpgStreamer();
+};
+
+class Utils {
+public:
+    static bool isThreadExists(unsigned long tid);
+};
+
+struct OutputHttp {
+    uint8_t pad[8];
+    int m_running; // +8
+};
+
+class FanRunInfo {
+public:
+    uint8_t pad[12];
+    ffsdk::Mutex m_mutex; // +12
+    FanRunInfo *getFanInfo();
+};
+
+namespace WIFINAMESPACE {
+class Wifi {
+public:
+    void startWifiNoNetMonitor();
+    void doWifiNoNetMonitor() __attribute__((noreturn));
+    void scan();
+    void wifiApStart();
+    void checkAndSetWifiCountry();
+};
+
+void *pthreadWifiNoNetMonitor(void *arg);
+void *pthreadScanWifi(void *arg);
+}
+
+class NetworkHot {
+public:
+    uint8_t pad[0x14];
+    WIFINAMESPACE::Wifi *m_wifi; // +0x14
+    void pthreadApThreadEnd();
+};
+
+class CameraWorker {
+public:
+    uint8_t pad[0x388];
+    bool m_cancelled;     // +0x388
+    uint8_t pad2[3];
+    ffsdk::Mutex m_mutex; // +0x38c
+};
+
+// ============================================================
+// Free thread entrypoints and hardware helpers
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x00049744
+void *pthreadCheckKlipperStart(void *arg)
+{
+    puts("pthreadCheckKlipperStart");
+    sleep(10);
+    static_cast<MainWindow *>(arg)->readyKlipper();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000502d4
+void *facadeOpenStreamer(void *arg)
+{
+    static_cast<MainWindow *>(arg)->doFacadeOpenStreamer();
+    pthread_exit(0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00051830
+void *facadeStopStreamer(void *arg)
+{
+    static_cast<MainWindow *>(arg)->doFacadeStopStreamer();
+    pthread_exit(0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00054f2c
+void *pthreadMainUncompress(void *arg)
+{
+    static_cast<MainWindow *>(arg)->mainStartUncompress();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00075440
+void *pthreadGoHome(void *arg)
+{
+    Settings *s = static_cast<Settings *>(arg);
+    s->m_serial->homeManager(true, true, true);
+    sleep(1);
+    s->sig_homeFinished();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0007adc4
+void *pthreadSaveCfg(void *arg)
+{
+    static_cast<Settings *>(arg)->saveCfg();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0007b644
+void *pthreadShaperXY(void *arg)
+{
+    static_cast<Settings *>(arg)->doStartShaper();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0007cefc
+void *pthreadSettingsCalibration(void *arg)
+{
+    static_cast<Settings *>(arg)->doAutoCalibrationMesh();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0007d240
+void *pthreadPidCalibrate(void *arg)
+{
+    static_cast<Settings *>(arg)->doStartPidCalibrate();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008fbb4
+void *pthreadShaperX(void *arg)
+{
+    static_cast<MoreInfo *>(arg)->doShaperCalibrateX();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008fc34
+void *pthreadShaperY(void *arg)
+{
+    static_cast<MoreInfo *>(arg)->doShaperCalibrateY();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00090af0
+void *pthreadPIDCalibrate(void *arg)
+{
+    static_cast<MoreInfo *>(arg)->pthreadDoPidCalibrate();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0009ae30
+void *pthreadUncompressPrebuild(void *arg)
+{
+    PreBuild *p = static_cast<PreBuild *>(arg);
+    p->startUncompress();
+    p->sig_endUncompress();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000a240c
+uint64_t getDeviceCapability()
+{
+    return 1ULL;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b2eac
+void Serial::tcflush()
+{
+    ::tcflush(m_fd, 2);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b3830
+bool Serial::reopen()
+{
+    close();
+    return open();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5810
+void *pthreadAsyncRecv(void *)
+{
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000d8ac8
+void WIFINAMESPACE::Wifi::checkAndSetWifiCountry()
+{
+    startWifiNoNetMonitor();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000d919c
+void *WIFINAMESPACE::pthreadWifiNoNetMonitor(void *arg)
+{
+    if (arg)
+        static_cast<Wifi *>(arg)->doWifiNoNetMonitor();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000db7bc
+void *WIFINAMESPACE::pthreadScanWifi(void *arg)
+{
+    static_cast<Wifi *>(arg)->scan();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ecb68
+bool Config::getUpdateTestEnv()
+{
+    m_mutex.lock();
+    bool v = m_updateTestEnv;
+    m_mutex.unlock();
+    return v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ecb84
+bool Config::getManualEnvLock()
+{
+    m_mutex.lock();
+    bool v = m_manualEnvLock;
+    m_mutex.unlock();
+    return v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ecd5c
+int64_t Config::getLastDomainSyncMs()
+{
+    m_mutex.lock();
+    int64_t v = m_lastDomainSyncMs;
+    m_mutex.unlock();
+    return v;
+}
+
+typedef Config *ConfigPtr;
+// ADDRESS: FIRMWAREEXE 0x000f8368
+ConfigPtr GetConfigFile::getConfig()
+{
+    m_cfg = Config::getInstance();
+    return m_cfg;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f851c
+void CameraRun::stopMjpgStreamer()
+{
+    puts("stopMjpgStreamer");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0010d5c8
+void *startApThread(void *arg)
+{
+    NetworkHot *n = static_cast<NetworkHot *>(arg);
+    n->m_wifi->wifiApStart();
+    sleep(3);
+    n->pthreadApThreadEnd();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0012fda4
+void *pthreadBuildMeshCalibration(void *arg)
+{
+    static_cast<Print *>(arg)->doAutoCalibration();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0013eb6c
+void *pthreadUncompressPrint(void *arg)
+{
+    Print *p = static_cast<Print *>(arg);
+    p->endUncompress(p->do3MfPrintFile());
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00140c74
+void *pthreadPreparation(void *arg)
+{
+    Print *p = static_cast<Print *>(arg);
+    p->doPreparation();
+    p->sig_preparationFinished();
+    return 0;
+}
+
+typedef FanRunInfo *FanRunInfoPtr;
+// ADDRESS: FIRMWAREEXE 0x00184b70
+FanRunInfoPtr FanRunInfo::getFanInfo()
+{
+    ffsdk::MutexLocker locker(&m_mutex);
+    return this;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00190c2c
+void *pthreadGuiderSaveCfg(void *arg)
+{
+    static_cast<GuiderLevelPrint *>(arg)->saveCfg();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00191bd4
+void *pthreadGuiderShaperXY(void *arg)
+{
+    static_cast<GuiderLevelPrint *>(arg)->doStartShaper();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00195a28
+void *pthreadGuiderCalibration(void *arg)
+{
+    static_cast<GuiderLevelPrint *>(arg)->doAutoCalibrationMesh();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00216f0c
+bool Utils::isThreadExists(unsigned long tid)
+{
+    if (!tid)
+        return false;
+    return pthread_kill(tid, 0) != 3;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021dfa4
+void cameraThreadCancelCleanup(void *arg)
+{
+    if (!arg)
+        return;
+    CameraWorker *w = static_cast<CameraWorker *>(arg);
+    w->m_mutex.lock();
+    w->m_cancelled = true;
+    w->m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0022be34
+void server_early_exit(OutputHttp *http, int fd)
+{
+    if (fd >= 0)
+        close(fd);
+    if (http)
+        http->m_running = 0;
+}

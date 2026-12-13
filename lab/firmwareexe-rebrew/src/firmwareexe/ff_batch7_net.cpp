@@ -1,0 +1,347 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <string.h>
+#include <string>
+#include <pthread.h>
+#include <unistd.h>
+#include <sys/socket.h>
+
+class QMutex {
+public:
+    void lock();
+    void unlock();
+};
+
+namespace ffsdk {
+class Mutex {
+public:
+    void lock();
+    void unlock();
+};
+
+class MutexLocker {
+public:
+    Mutex *m_mutex;
+    MutexLocker(Mutex *m);
+    ~MutexLocker();
+};
+}
+
+class AppClient {
+public:
+    uint8_t pad[0x3ec];
+    bool m_localFileDone; // +0x3ec
+    void doExistOut();
+    void doLocalFileUpdate();
+};
+
+class HttpCmdManager {
+public:
+    void threadLoop();
+    static void *httpCmdThread(void *arg);
+};
+
+class GlobalDomainManager {
+public:
+    void threadLoop();
+    static void *domainThread(void *arg);
+};
+
+class NimManager {
+public:
+    void disconnectNim();
+    void nimLogoutSucess();
+};
+
+class PolarClient {
+public:
+    void statusUpdate();
+    void polarPictureUpdate();
+};
+
+class ClientAPI {
+public:
+    uint8_t pad0[8];
+    int m_fd;        // +8
+    char *m_buf;     // +12
+    uint8_t pad1[4];
+    int m_len;       // +20
+    int m_pos;       // +24
+    void clientClose();
+    int clientSend(std::string data);
+};
+
+class DownLoadFile {
+public:
+    long m_timeout;               // +0
+    long m_connectTime;           // +4
+    pthread_mutex_t m_timeoutMtx; // +8 (24 bytes)
+    pthread_mutex_t m_connectMtx; // +32 (24 bytes)
+
+    static size_t write_func_buf(void *ptr, size_t size, size_t nmemb, void *userdata);
+    long getTimeout();
+    int setTimeout(long timeout);
+    long getConnectTime();
+    int setConnectTime(long timeout);
+};
+
+class AppNetworkManager {
+public:
+    long m_timeout;        // +0
+    pthread_mutex_t m_mtx; // +4
+    long getTimeout();
+    int setTimeout(long timeout);
+};
+
+class VideoNetwork {
+public:
+    long m_timeout;        // +0
+    pthread_mutex_t m_mtx; // +4
+    long getTimeout();
+    int setTimeout(long timeout);
+};
+
+class OrcaMulticast {
+public:
+    enum ConnectStatus {};
+    uint8_t pad0[0x20];
+    uint8_t m_connectMode;        // +0x20
+    bool m_bindStatus;            // +0x21
+    uint8_t pad1[2];
+    mutable ffsdk::Mutex m_mutex; // +0x24
+    uint8_t pad2[0x28];
+    ConnectStatus m_status;       // +0x50
+
+    uint8_t getConnectMode();
+    bool getBindStatus();
+    ConnectStatus status() const;
+    void setStatus(ConnectStatus s);
+};
+
+class RTMPControl {
+public:
+    uint8_t pad0[0x455];
+    bool m_isConnect; // +0x455
+    uint8_t pad1[2];
+    QMutex m_mutex;   // +0x458
+
+    bool getIsConnect();
+    void setIsConnect(bool v);
+};
+
+// ============================================================
+// ClientAPI
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x00150994
+void ClientAPI::clientClose()
+{
+    memset(m_buf, 0, 4096);
+    m_len = 0;
+    m_pos = 0;
+    close(m_fd);
+    m_fd = -1;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001509b8
+int ClientAPI::clientSend(std::string data)
+{
+    return send(m_fd, data.c_str(), strlen(data.c_str()), 0);
+}
+
+// ============================================================
+// PolarClient / DownLoadFile
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x0016af54
+void *polarUpdateStatus(void *arg)
+{
+    PolarClient *c = static_cast<PolarClient *>(arg);
+    while (true) {
+        pthread_testcancel();
+        c->statusUpdate();
+        c->polarPictureUpdate();
+        sleep(5);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016bda0
+size_t DownLoadFile::write_func_buf(void *ptr, size_t size, size_t nmemb, void *userdata)
+{
+    size_t total = size * nmemb;
+    memcpy(userdata, ptr, total);
+    return total;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016bdb4
+long DownLoadFile::getTimeout()
+{
+    pthread_mutex_lock(&m_timeoutMtx);
+    long v = m_timeout;
+    pthread_mutex_unlock(&m_timeoutMtx);
+    return v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016bdd0
+int DownLoadFile::setTimeout(long timeout)
+{
+    pthread_mutex_lock(&m_timeoutMtx);
+    m_timeout = timeout;
+    pthread_mutex_unlock(&m_timeoutMtx);
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016bdec
+long DownLoadFile::getConnectTime()
+{
+    pthread_mutex_lock(&m_connectMtx);
+    long v = m_connectTime;
+    pthread_mutex_unlock(&m_connectMtx);
+    return v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016be08
+int DownLoadFile::setConnectTime(long timeout)
+{
+    pthread_mutex_lock(&m_connectMtx);
+    m_connectTime = timeout;
+    pthread_mutex_unlock(&m_connectMtx);
+    return 0;
+}
+
+// ============================================================
+// AppClient / AppNetworkManager / HttpCmdManager / GlobalDomainManager
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x001b9920
+void *existOutThread(void *arg)
+{
+    static_cast<AppClient *>(arg)->doExistOut();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001cd5b0
+void *appLocalFileListThread(void *arg)
+{
+    AppClient *c = static_cast<AppClient *>(arg);
+    c->m_localFileDone = false;
+    c->doLocalFileUpdate();
+    c->m_localFileDone = true;
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001d37d4
+long AppNetworkManager::getTimeout()
+{
+    pthread_mutex_lock(&m_mtx);
+    long v = m_timeout;
+    pthread_mutex_unlock(&m_mtx);
+    return v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001d37ec
+int AppNetworkManager::setTimeout(long timeout)
+{
+    pthread_mutex_lock(&m_mtx);
+    m_timeout = timeout;
+    pthread_mutex_unlock(&m_mtx);
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001ddf80
+void *HttpCmdManager::httpCmdThread(void *arg)
+{
+    if (!arg)
+        pthread_exit(0);
+    static_cast<HttpCmdManager *>(arg)->threadLoop();
+    pthread_exit(0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001e4f68
+void *GlobalDomainManager::domainThread(void *arg)
+{
+    if (!arg)
+        pthread_exit(0);
+    static_cast<GlobalDomainManager *>(arg)->threadLoop();
+    pthread_exit(0);
+}
+
+// ============================================================
+// VideoNetwork / OrcaMulticast / RTMPControl / NimManager
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x0020f914
+long VideoNetwork::getTimeout()
+{
+    pthread_mutex_lock(&m_mtx);
+    long v = m_timeout;
+    pthread_mutex_unlock(&m_mtx);
+    return v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0020f92c
+int VideoNetwork::setTimeout(long timeout)
+{
+    pthread_mutex_lock(&m_mtx);
+    m_timeout = timeout;
+    pthread_mutex_unlock(&m_mtx);
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0020fe64
+uint8_t OrcaMulticast::getConnectMode()
+{
+    ffsdk::MutexLocker locker(&m_mutex);
+    return m_connectMode;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0020fe84
+bool OrcaMulticast::getBindStatus()
+{
+    ffsdk::MutexLocker locker(&m_mutex);
+    return m_bindStatus;
+}
+
+typedef OrcaMulticast::ConnectStatus OrcaConnectStatus;
+// 0x0020fed4
+OrcaConnectStatus OrcaMulticast::status() const
+{
+    ffsdk::MutexLocker locker(&m_mutex);
+    return m_status;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0020fef4
+void OrcaMulticast::setStatus(OrcaMulticast::ConnectStatus s)
+{
+    ffsdk::MutexLocker locker(&m_mutex);
+    m_status = s;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00226594
+bool RTMPControl::getIsConnect()
+{
+    m_mutex.lock();
+    bool v = m_isConnect;
+    m_mutex.unlock();
+    return v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002265b0
+void RTMPControl::setIsConnect(bool v)
+{
+    m_mutex.lock();
+    m_isConnect = v;
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002551b0
+void NimDisconnectCB(const char *, const void *user_data)
+{
+    const_cast<NimManager *>(static_cast<const NimManager *>(user_data))->disconnectNim();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00255360
+void NimLogoutCB(const char *, const void *user_data)
+{
+    const_cast<NimManager *>(static_cast<const NimManager *>(user_data))->nimLogoutSucess();
+}

@@ -21,7 +21,7 @@ flowchart TB
 
     subgraph L3["Layer 3: Userspace Rootfs (p6 ext4, 1.28 GiB) & Data (p7 ext4, 6.07 GiB)"]
         rootfs["p6: Stock-ABI Open-Source Rootfs (Buildroot + Klipper v0.11 + ad5m-tools + ext4) — 100%"]:::done
-        fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI) — 19.62% First-Party (1,022) + 381 LIBRARY (1,403 total, 43,114 B)"]:::wip
+        fwexe["p6 /opt/PROGRAM/firmwareExe (Qt 4.8 UI) — 25.94% First-Party (1,351) + 752 LIBRARY (2,103 total, 59,980 B)"]:::wip
         udisk["p7: UDISK (/data/) + Whole-Disk Assembler & Backup GPT — 100%"]:::done
     end
 
@@ -107,7 +107,7 @@ flowchart TB
 
 | Component | Target | Toolchain | Status | Notes / Proof |
 |---|---|---|:---:|---|
-| FlashForge `firmwareExe` UI binary | 9.95 MB, unstripped `.symtab`, 23,553 non-zero funcs | **Linaro GCC 4.9.4 (`4.9-2017.01`)** + GNU AS 2.24.0 + `eglibc 2.19` + `GLIBCXX_3.4.20` (`-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mthumb -O2 -std=gnu++11`) + **Qt 4.8.6 `qmake`** | 🔄 | **1,403 / 1,403 matched (371 EXACT + 1,032 RELOC, 43,114 B, 47 TUs)**: **1,022/5,209 (19.62%)** first-party `FUNCTION` + **381/11,101 (3.43%)** `LIBRARY` ([`lab/firmwareexe-rebrew/`](../../lab/firmwareexe-rebrew/README.md), [`DEPENDENCIES.md`](../../lab/firmwareexe-rebrew/DEPENDENCIES.md)) |
+| FlashForge `firmwareExe` UI binary | 9.95 MB, unstripped `.symtab`, 23,553 non-zero funcs | **Linaro GCC 4.9.4 (`4.9-2017.01`)** + GNU AS 2.24.0 + `eglibc 2.19` + `GLIBCXX_3.4.20` (`-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mthumb -O2 -std=gnu++11`) + **Qt 4.8.6 `qmake`** | 🔄 | **2,103 / 2,103 matched (584 EXACT + 1,519 RELOC, 59,980 B, 62 TUs)**: **1,351/5,209 (25.94%)** first-party `FUNCTION` + **752/11,101 (6.77%)** `LIBRARY` ([`lab/firmwareexe-rebrew/`](../../lab/firmwareexe-rebrew/README.md), [`DEPENDENCIES.md`](../../lab/firmwareexe-rebrew/DEPENDENCIES.md)) |
 | Stock-ABI open-source rootfs stack (`ad5m-tools`, `ad5m-klipper` v0.11, `BR2_EXTERNAL`, overlay, `select-stock-model.py`, `build-stock-rootfs.sh`, `build-stock-bootchain.sh`, splashes) | `p6` rootfs | Buildroot `2026.08.2` + Linaro GCC 5.3.1 (`arm-linux-gnueabi`, soft-float) | ✅ | **Full `rootfs.tar` + `rootfs.ext4` built & ABI-verified (`0x5000202`, `/lib/ld-linux.so.3`, `e2fsck -fn` PASS)** + **35/35 pytest** |
 | Factory N32G455 MCU apps — **Stock Klipper v0.11** (`Mainboard-20230831.bin`, `Eboard-20231012.hex`) | N32G455 (`38,812 B` / `33,608 B`, unified `#ifdef` tree) | `gcc-arm-none-eabi` `10.3-2021.10` (`-O2 -fno-shrink-wrap -ffixed-r10`, Thumb-2, `newlib-nano`, `-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp`) + Klipper v0.11.0 + Nationstech N32G45x StdPeriph SDK | 🔄 | **Mainboard: 282/282 (79.19% `.text`, `24,662 B`)** (`79` FF `FUNCTION` + `152` Klipper + `51` SDK/newlib) · **Eboard: 257/257 (83.65% `.text`, `21,742 B`)** (`66` FF `FUNCTION` + `154` Klipper + `37` SDK/newlib; 240 twins + 17 `#ifdef`) ([`lab/mcu-rebrew/`](../../lab/mcu-rebrew/README.md), [`DEPENDENCIES.md`](../../lab/mcu-rebrew/DEPENDENCIES.md)) *(ReForge's Klipper 13 is a separate replacement upgrade, not stock)* |
 | Factory Eboard 64-KiB IAP bootloader (`0x08000000..0x0800ffff`) | N32G455 | Unknown (ARM Cortex-M4) | ❌ | Absent from all OTAs; requires physical SWD/JTAG dump |

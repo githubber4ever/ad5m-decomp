@@ -1,0 +1,377 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+
+namespace AlibabaCloud {
+namespace OSS {
+namespace tinyxml2 {
+
+class XMLDocument;
+class XMLElement;
+class XMLAttribute;
+class XMLComment;
+class XMLText;
+class XMLDeclaration;
+class XMLUnknown;
+class XMLNode;
+
+enum XMLError {
+    XML_SUCCESS = 0,
+    XML_NO_ATTRIBUTE,
+    XML_WRONG_ATTRIBUTE_TYPE,
+    XML_ERROR_FILE_NOT_FOUND,
+    XML_ERROR_FILE_COULD_NOT_BE_OPENED,
+    XML_ERROR_FILE_READ_ERROR,
+    XML_ERROR_PARSING_ELEMENT,
+    XML_ERROR_PARSING_ATTRIBUTE,
+    XML_ERROR_PARSING_TEXT,
+    XML_ERROR_PARSING_CDATA,
+    XML_ERROR_PARSING_COMMENT,
+    XML_ERROR_PARSING_DECLARATION,
+    XML_ERROR_PARSING_UNKNOWN,
+    XML_ERROR_EMPTY_DOCUMENT,
+    XML_ERROR_MISMATCHED_ELEMENT,
+    XML_ERROR_PARSING,
+    XML_CAN_NOT_CONVERT_TEXT,
+    XML_NO_TEXT_NODE,
+    XML_ERROR_COUNT
+};
+
+class StrPair {
+public:
+    int _flags;
+    char *_start;
+    char *_end;
+
+    ~StrPair();
+    void Reset();
+};
+
+// 0x00349f8c
+StrPair::~StrPair()
+{
+    Reset();
+}
+
+class XMLUtil {
+public:
+    static const char *SkipWhiteSpace(const char *p, int *curLineNumPtr);
+    static char *SkipWhiteSpace(char *p, int *curLineNumPtr);
+};
+
+// 0x0034e280
+char *XMLUtil::SkipWhiteSpace(char *p, int *curLineNumPtr)
+{
+    return const_cast<char *>(SkipWhiteSpace(const_cast<const char *>(p), curLineNumPtr));
+}
+
+template <class T, int INITIAL_SIZE>
+class DynArray {
+public:
+    int Size() const;
+    bool Empty() const;
+    T &operator[](int i);
+
+private:
+    T *_mem;
+    T _pool[INITIAL_SIZE];
+    int _allocated;
+    int _size;
+};
+
+template <class T, int INITIAL_SIZE>
+int DynArray<T, INITIAL_SIZE>::Size() const
+{
+    return _size;
+}
+
+template <class T, int INITIAL_SIZE>
+bool DynArray<T, INITIAL_SIZE>::Empty() const
+{
+    return _size == 0;
+}
+
+template <class T, int INITIAL_SIZE>
+T &DynArray<T, INITIAL_SIZE>::operator[](int i)
+{
+    return _mem[i];
+}
+
+class MemPool {
+public:
+    virtual ~MemPool();
+    virtual int ItemSize() const = 0;
+    virtual void *Alloc() = 0;
+    virtual void Free(void *) = 0;
+    virtual void SetTracked() = 0;
+};
+
+// 0x0034e110 (D0Ev)
+MemPool::~MemPool() {}
+
+template <int ITEM_SIZE>
+class MemPoolT : public MemPool {
+public:
+    struct Block {
+        uint8_t items[ITEM_SIZE];
+    };
+
+    virtual ~MemPoolT();
+    virtual int ItemSize() const;
+    virtual void *Alloc();
+    virtual void Free(void *);
+    virtual void SetTracked();
+
+private:
+    DynArray<Block *, 10> _blockPtrs;
+    void *_root;
+    int _currentAllocs;
+    int _nAllocs;
+    int _maxAllocs;
+    int _nUntracked;
+};
+
+template <int ITEM_SIZE>
+MemPoolT<ITEM_SIZE>::~MemPoolT()
+{
+}
+
+template <int ITEM_SIZE>
+int MemPoolT<ITEM_SIZE>::ItemSize() const
+{
+    return ITEM_SIZE;
+}
+
+template <int ITEM_SIZE>
+void *MemPoolT<ITEM_SIZE>::Alloc()
+{
+    return 0;
+}
+
+template <int ITEM_SIZE>
+void MemPoolT<ITEM_SIZE>::Free(void *)
+{
+}
+
+template <int ITEM_SIZE>
+void MemPoolT<ITEM_SIZE>::SetTracked()
+{
+    _nUntracked--;
+}
+
+// Explicit instantiations for MemPoolT<40, 52, 56, 60> and DynArray
+template int MemPoolT<52>::ItemSize() const;
+template int MemPoolT<56>::ItemSize() const;
+template int MemPoolT<40>::ItemSize() const;
+template int MemPoolT<60>::ItemSize() const;
+template void MemPoolT<52>::SetTracked();
+template void MemPoolT<56>::SetTracked();
+template void MemPoolT<40>::SetTracked();
+template void MemPoolT<60>::SetTracked();
+template MemPoolT<52>::~MemPoolT();
+template MemPoolT<56>::~MemPoolT();
+template MemPoolT<40>::~MemPoolT();
+template MemPoolT<60>::~MemPoolT();
+template int DynArray<XMLNode *, 10>::Size() const;
+template XMLNode *&DynArray<XMLNode *, 10>::operator[](int i);
+template bool DynArray<MemPoolT<60>::Block *, 10>::Empty() const;
+template bool DynArray<MemPoolT<40>::Block *, 10>::Empty() const;
+template bool DynArray<MemPoolT<56>::Block *, 10>::Empty() const;
+template bool DynArray<MemPoolT<52>::Block *, 10>::Empty() const;
+
+class XMLVisitor {
+public:
+    virtual ~XMLVisitor();
+};
+
+// 0x0034e15c (D0Ev)
+XMLVisitor::~XMLVisitor() {}
+
+class XMLNode {
+public:
+    virtual ~XMLNode();
+    const XMLElement *FirstChildElement(const char *name = 0) const;
+    XMLElement *FirstChildElement(const char *name = 0);
+    const XMLElement *NextSiblingElement(const char *name = 0) const;
+    XMLElement *NextSiblingElement(const char *name = 0);
+};
+
+// 0x00356f70
+XMLElement *XMLNode::NextSiblingElement(const char *name)
+{
+    return const_cast<XMLElement *>(const_cast<const XMLNode *>(this)->NextSiblingElement(name));
+}
+
+// 0x0034ad50 (D0Ev)
+XMLNode::~XMLNode() {}
+
+class XMLText : public XMLNode {
+public:
+    virtual ~XMLText();
+};
+// 0x0034e5d8 (D0Ev)
+XMLText::~XMLText() {}
+
+class XMLComment : public XMLNode {
+public:
+    virtual ~XMLComment();
+};
+// 0x0034b708 (D0Ev)
+XMLComment::~XMLComment() {}
+
+class XMLDeclaration : public XMLNode {
+public:
+    virtual ~XMLDeclaration();
+};
+// 0x0034b880 (D0Ev)
+XMLDeclaration::~XMLDeclaration() {}
+
+class XMLUnknown : public XMLNode {
+public:
+    virtual ~XMLUnknown();
+};
+// 0x0034b9f8 (D0Ev)
+XMLUnknown::~XMLUnknown() {}
+
+class XMLElement : public XMLNode {
+public:
+    virtual ~XMLElement();
+};
+// 0x0034bf00 (D0Ev)
+XMLElement::~XMLElement() {}
+
+class XMLAttribute {
+public:
+    virtual ~XMLAttribute();
+};
+// 0x0034e710 (D0Ev)
+XMLAttribute::~XMLAttribute() {}
+
+class XMLDocument : public XMLNode {
+public:
+    class DepthTracker {
+    public:
+        explicit DepthTracker(XMLDocument *document);
+        ~DepthTracker();
+    private:
+        XMLDocument *_document;
+    };
+
+    virtual ~XMLDocument();
+    XMLElement *RootElement();
+    virtual XMLNode *ShallowClone(XMLDocument *document) const;
+    virtual bool ShallowEqual(const XMLNode *compare) const;
+    void ClearError();
+    bool Error() const;
+    const char *ErrorName() const;
+    static const char *ErrorIDToName(XMLError errorID);
+    const char *ErrorStr() const;
+    void PrintError() const;
+    void SetError(XMLError error, int lineNum, const char *format, ...);
+    void PushDepth();
+    void PopDepth();
+
+private:
+    uint8_t pad0_[0x34];
+    XMLError _errorID; // +0x38
+    uint8_t pad1_[0x1c];
+    int _parsingDepth; // +0x58
+};
+
+// 0x0034cc54 (D0Ev)
+XMLDocument::~XMLDocument() {}
+
+// 0x00315a68
+XMLElement *XMLDocument::RootElement()
+{
+    return FirstChildElement();
+}
+
+// 0x0034e9b0
+XMLNode *XMLDocument::ShallowClone(XMLDocument *document) const
+{
+    (void)document;
+    return 0;
+}
+
+// 0x0034e9c8
+bool XMLDocument::ShallowEqual(const XMLNode *compare) const
+{
+    (void)compare;
+    return false;
+}
+
+// 0x0034e974
+void XMLDocument::ClearError()
+{
+    SetError(XML_SUCCESS, 0, 0);
+}
+
+// 0x0034e990
+bool XMLDocument::Error() const
+{
+    return _errorID != XML_SUCCESS;
+}
+
+// 0x0034d3c0
+const char *XMLDocument::ErrorName() const
+{
+    return ErrorIDToName(_errorID);
+}
+
+// 0x0034d3a4
+void XMLDocument::PrintError() const
+{
+    printf("%s\n", ErrorStr());
+}
+
+// 0x0034d478
+void XMLDocument::PopDepth()
+{
+    --_parsingDepth;
+}
+
+// 0x0034e9e0
+XMLDocument::DepthTracker::DepthTracker(XMLDocument *document)
+{
+    this->_document = document;
+    document->PushDepth();
+}
+
+// 0x0034ea00
+XMLDocument::DepthTracker::~DepthTracker()
+{
+    _document->PopDepth();
+}
+
+class XMLPrinter : public XMLVisitor {
+public:
+    virtual ~XMLPrinter();
+    virtual bool VisitExit(const XMLDocument &doc);
+    virtual bool CompactMode(const XMLElement &element);
+
+private:
+    uint8_t pad0_[0x49];
+    bool _compactMode; // +0x4d
+};
+
+// 0x0034ea64 (D0Ev)
+XMLPrinter::~XMLPrinter() {}
+
+// 0x0034ea84
+bool XMLPrinter::VisitExit(const XMLDocument &doc)
+{
+    (void)doc;
+    return true;
+}
+
+// 0x0034ea9c
+bool XMLPrinter::CompactMode(const XMLElement &element)
+{
+    (void)element;
+    return _compactMode;
+}
+
+} // namespace tinyxml2
+} // namespace OSS
+} // namespace AlibabaCloud

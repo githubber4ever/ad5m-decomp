@@ -1,0 +1,251 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdarg.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/times.h>
+
+typedef struct AVal {
+    char *av_val;
+    int av_len;
+} AVal;
+
+typedef struct AMF3ClassDef {
+    AVal cd_name;
+    char cd_externalizable;
+    char cd_dynamic;
+    int cd_num;
+    AVal *cd_props;
+} AMF3ClassDef;
+
+typedef struct AMFObject {
+    int o_num;
+    struct AMFObjectProperty *o_props;
+} AMFObject;
+
+typedef struct AMFObjectProperty {
+    AVal p_name;
+    int p_type;
+    union {
+        double p_number;
+        AVal p_aval;
+        AMFObject p_object;
+    } p_vu;
+    int16_t p_UTCoffset;
+} AMFObjectProperty;
+
+typedef struct RTMPPacket {
+    uint8_t m_headerType;
+    uint8_t m_packetType;
+    uint8_t m_hasAbsTimestamp;
+    int m_nChannel;
+    uint32_t m_nTimeStamp;
+    int32_t m_nInfoField2;
+    uint32_t m_nBodySize;
+    uint32_t m_nBytesRead;
+    void *m_chunk;
+    char *m_body;
+} RTMPPacket;
+
+typedef struct RTMPSockBuf {
+    int sb_socket;
+    int sb_size;
+    char *sb_start;
+    char sb_buf[16384];
+    int sb_timedout;
+    void *sb_ssl;
+} RTMPSockBuf;
+
+typedef struct RTMP {
+    uint8_t pad0[0x14];
+    int m_nClientBW2;           // +0x14
+    int m_stream_id;            // +0x18
+    int m_mediaChannel;         // +0x1c
+    uint8_t pad1[0x04];
+    uint32_t m_pauseStamp;      // +0x24
+    uint8_t pad2[0x04];
+    int m_nServerBW;            // +0x2c
+    uint8_t pad3[0x05];
+    uint8_t m_bPlaying;         // +0x35
+    uint8_t pad4[0x06];
+    int m_numCalls;             // +0x3c
+    void *m_methodCalls;        // +0x40
+    int m_channelsAllocatedIn;  // +0x44
+    uint8_t pad5[0x0c];
+    int *m_channelTimestamp;    // +0x54
+    uint8_t pad6[0x41f8 - 0x58];
+} RTMP;
+
+typedef void (RTMP_LogCallback)(int level, const char *fmt, va_list);
+
+static FILE *fmsg;
+unsigned int RTMP_debuglevel = 2;
+static RTMP_LogCallback *cb;
+int RTMP_ctrlC;
+static unsigned int clk_tck;
+
+extern void SSL_CTX_free(void *ctx);
+extern int SSL_write(void *ssl, const char *buf, int len);
+extern int RTMP_SendCtrl(RTMP *r, short nType, unsigned int nObject, unsigned int nTime);
+extern void AV_erase(void *vals, int *num, int i, int freeit);
+extern int send_with_timeout(int sock, const char *buf, int len, int timeout);
+extern int RTMP_SendCreateStream(RTMP *r);
+extern int RTMP_ConnectStream(RTMP *r, int seekTime);
+extern int RTMP_SendPause(RTMP *r, int DoPause, int dTime);
+extern int SendDeleteStream(RTMP *r, double dStreamId);
+extern char *AMF_EncodeInt32(char *output, char *outend, int nVal);
+extern int RTMP_SendPacket(RTMP *r, RTMPPacket *packet, int queue);
+extern void AMFProp_Dump(AMFObjectProperty *prop);
+
+// ADDRESS: FIRMWAREEXE 0x0024a768
+void RTMP_LogSetOutput(FILE *file)
+{
+    fmsg = file;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024a774
+void RTMP_LogSetLevel(unsigned int level)
+{
+    RTMP_debuglevel = level;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024a780
+void RTMP_LogSetCallback(RTMP_LogCallback *cbp)
+{
+    cb = cbp;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024a78c
+unsigned int RTMP_LogGetLevel(void)
+{
+    return RTMP_debuglevel;
+}
+
+extern void RTMP_Log(unsigned int level, const char *format, ...);
+
+// ADDRESS: FIRMWAREEXE 0x0024baa0
+void RTMP_UserInterrupt(void)
+{
+    RTMP_ctrlC = 1;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024bbac
+void RTMP_TLS_FreeServerContext(void *ctx)
+{
+    SSL_CTX_free(ctx);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024bbb0
+RTMP *RTMP_Alloc(void)
+{
+    return (RTMP *)calloc(1, sizeof(RTMP));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024bbbc
+void RTMP_Free(RTMP *r)
+{
+    free(r);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024dd5c
+void RTMP_UpdateBufferMS(RTMP *r)
+{
+    RTMP_SendCtrl(r, 3, r->m_stream_id, r->m_nClientBW2);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024c698
+void RTMP_DropRequest(RTMP *r, int i, int freeit)
+{
+    AV_erase(r->m_methodCalls, &r->m_numCalls, i, freeit);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024bad0
+void RTMPPacket_Free(RTMPPacket *p)
+{
+    if (p->m_body) {
+        free(p->m_body - 18);
+        p->m_body = NULL;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024d880
+void RTMP_DeleteStream(RTMP *r)
+{
+    if (r->m_stream_id < 0)
+        return;
+    r->m_bPlaying = 0;
+    SendDeleteStream(r, r->m_stream_id);
+    r->m_stream_id = -1;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00251360
+int RTMP_ReconnectStream(RTMP *r, int seekTime)
+{
+    RTMP_DeleteStream(r);
+    RTMP_SendCreateStream(r);
+    return RTMP_ConnectStream(r, seekTime);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024db10
+int RTMP_Pause(RTMP *r, int DoPause)
+{
+    if (DoPause)
+        r->m_pauseStamp = r->m_mediaChannel < r->m_channelsAllocatedIn ?
+            r->m_channelTimestamp[r->m_mediaChannel] : 0;
+    return RTMP_SendPause(r, DoPause, r->m_pauseStamp);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024cb30
+int RTMPSockBuf_Send(RTMPSockBuf *sb, const char *buf, int len)
+{
+    if (sb->sb_ssl)
+        return SSL_write(sb->sb_ssl, buf, len);
+    return send_with_timeout(sb->sb_socket, buf, len, 5);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00248be0
+int AMFProp_GetBoolean(AMFObjectProperty *prop)
+{
+    return prop->p_vu.p_number != 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024927c
+void AMF3CD_AddProp(AMF3ClassDef *cd, AVal *prop)
+{
+    if (!(cd->cd_num & 0x0f))
+        cd->cd_props = (AVal *)realloc(cd->cd_props, (cd->cd_num + 16) * sizeof(AVal));
+    cd->cd_props[cd->cd_num++] = *prop;
+}
+
+
+
+// ADDRESS: FIRMWAREEXE 0x0024dbc8
+int RTMP_SendServerBW(RTMP *r)
+{
+    RTMPPacket packet;
+    char pbuf[256], *pend = pbuf + sizeof(pbuf);
+
+    packet.m_nChannel = 0x02;
+    packet.m_headerType = 0;
+    packet.m_packetType = 0x05;
+    packet.m_nTimeStamp = 0;
+    packet.m_nInfoField2 = 0;
+    packet.m_hasAbsTimestamp = 0;
+    packet.m_body = pbuf + 18;
+    packet.m_nBodySize = 4;
+
+    AMF_EncodeInt32(packet.m_body, pend, r->m_nServerBW);
+    return RTMP_SendPacket(r, &packet, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00249040
+void AMF_Dump(AMFObject *obj)
+{
+    int n;
+    RTMP_Log(4, "(object begin)");
+    for (n = 0; n < obj->o_num; n++) {
+        AMFProp_Dump(&obj->o_props[n]);
+    }
+    RTMP_Log(4, "(object end)");
+}

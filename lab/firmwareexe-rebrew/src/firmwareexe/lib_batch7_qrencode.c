@@ -1,0 +1,251 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <errno.h>
+
+typedef struct {
+    int version;
+    int width;
+    unsigned char *data;
+} QRcode;
+
+typedef struct _QRcode_List {
+    QRcode *code;
+    struct _QRcode_List *next;
+} QRcode_List;
+
+typedef struct {
+    size_t length;
+    size_t datasize;
+    unsigned char *data;
+} BitStream;
+
+typedef struct _QRinput_List {
+    int mode;
+    int size;
+    unsigned char *data;
+    BitStream *bstream;
+    struct _QRinput_List *next;
+} QRinput_List;
+
+typedef struct _QRinput {
+    int version;
+    int level;
+    QRinput_List *head;
+    QRinput_List *tail;
+    int mqr;
+    int fnc1;
+    unsigned char appid;
+} QRinput;
+
+typedef struct _QRinput_InputList {
+    QRinput *input;
+    struct _QRinput_InputList *next;
+} QRinput_InputList;
+
+typedef struct _QRinput_Struct {
+    int size;
+    int parity;
+    QRinput_InputList *head;
+    QRinput_InputList *tail;
+} QRinput_Struct;
+
+typedef struct {
+    int version;
+    int dataLength;
+    int eccLength;
+    unsigned char *datacode;
+    unsigned char *ecccode;
+    int b1;
+    int blocks;
+    void *rsblock;
+    int count;
+} QRRawCode;
+
+typedef struct {
+    int version;
+    int dataLength;
+    int eccLength;
+    unsigned char *datacode;
+    unsigned char *ecccode;
+    void *rsblock;
+    int oddbits;
+    int count;
+} MQRRawCode;
+
+extern QRinput *QRinput_new2(int version, int level);
+extern QRcode *QRcode_encodeStringReal(const char *string, int version, int level, int mqr, int hint, int casesensitive);
+extern QRcode *QRcode_encodeDataReal(const unsigned char *data, int length, int version, int level, int mqr);
+extern QRcode_List *QRcode_encodeDataStructuredReal(int size, const unsigned char *data, int version, int level, int eightbit, int hint, int casesensitive);
+
+// ADDRESS: FIRMWAREEXE 0x002d3b74
+QRinput *QRinput_new(void)
+{
+    return QRinput_new2(0, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d39dc
+char *QRcode_APIVersionString(void)
+{
+    return "4.0.2";
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d3758
+QRcode *QRcode_encodeString(const char *string, int version, int level, int hint, int casesensitive)
+{
+    return QRcode_encodeStringReal(string, version, level, 0, hint, casesensitive);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d376c
+QRcode *QRcode_encodeStringMQR(const char *string, int version, int level, int hint, int casesensitive)
+{
+    return QRcode_encodeStringReal(string, version, level, 1, hint, casesensitive);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d3780
+QRcode *QRcode_encodeData(int size, const unsigned char *data, int version, int level)
+{
+    return QRcode_encodeDataReal(data, size, version, level, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d37cc
+QRcode *QRcode_encodeDataMQR(int size, const unsigned char *data, int version, int level)
+{
+    return QRcode_encodeDataReal(data, size, version, level, 1);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d31c4
+void QRcode_free(QRcode *qrcode)
+{
+    if (qrcode != NULL) {
+        free(qrcode->data);
+        free(qrcode);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d3934
+QRcode_List *QRcode_encodeDataStructured(int size, const unsigned char *data, int version, int level)
+{
+    return QRcode_encodeDataStructuredReal(size, data, version, level, 1, -1, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d4c50
+void BitStream_free(BitStream *bstream)
+{
+    if (bstream != NULL) {
+        free(bstream->data);
+        free(bstream);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d4618
+QRinput_Struct *QRinput_Struct_new(void)
+{
+    QRinput_Struct *s;
+
+    s = (QRinput_Struct *)malloc(sizeof(QRinput_Struct));
+    if (s == NULL)
+        return NULL;
+
+    s->size = 0;
+    s->parity = -1;
+    s->head = NULL;
+    s->tail = NULL;
+
+    return s;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d3818
+void QRcode_List_free(QRcode_List *qrlist)
+{
+    QRcode_List *list = qrlist, *next;
+
+    while (list != NULL) {
+        next = list->next;
+        QRcode_free(list->code);
+        free(list);
+        list = next;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d49fc
+int QRinput_setFNC1First(QRinput *input)
+{
+    if (input->mqr) {
+        errno = EINVAL;
+        return -1;
+    }
+    input->fnc1 = 1;
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d39ec
+void QRinput_List_freeEntry(QRinput_List *entry)
+{
+    if (entry != NULL) {
+        free(entry->data);
+        BitStream_free(entry->bstream);
+        free(entry);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d4a18
+int QRinput_setFNC1Second(QRinput *input, unsigned char appid)
+{
+    if (input->mqr) {
+        errno = EINVAL;
+        return -1;
+    }
+    input->fnc1 = 2;
+    input->appid = appid;
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d3bb8
+int QRinput_setVersion(QRinput *input, int version)
+{
+    if (input->mqr || version < 0 || version > 40) {
+        errno = EINVAL;
+        return -1;
+    }
+    input->version = version;
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d3c40
+void QRinput_free(QRinput *input)
+{
+    QRinput_List *list, *next;
+
+    if (input != NULL) {
+        list = input->head;
+        while (list != NULL) {
+            next = list->next;
+            QRinput_List_freeEntry(list);
+            list = next;
+        }
+        free(input);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d317c
+void MQRraw_free(MQRRawCode *raw)
+{
+    if (raw != NULL) {
+        free(raw->datacode);
+        free(raw->ecccode);
+        free(raw->rsblock);
+        free(raw);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d31a0
+void QRraw_free(QRRawCode *raw)
+{
+    if (raw != NULL) {
+        free(raw->datacode);
+        free(raw->ecccode);
+        free(raw->rsblock);
+        free(raw);
+    }
+}

@@ -1,0 +1,505 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <string>
+#include <time.h>
+#include <errno.h>
+#include <pthread.h>
+#include <termios.h>
+
+class QObject {
+public:
+    QObject(QObject *parent = 0);
+    virtual ~QObject();
+    static bool connect(const QObject *sender, const char *signal, const QObject *receiver, const char *member, int type = 0);
+    static bool disconnect(const QObject *sender, const char *signal, const QObject *receiver, const char *member);
+    void moveToThread(class QThread *thread);
+};
+
+class QThread : public QObject {
+public:
+    void *m_d;
+    QThread(QObject *parent = 0);
+    void start(int priority = 7);
+};
+
+class QTimer : public QObject {
+public:
+    void stop();
+    static void singleShot(int msec, QObject *receiver, const char *member);
+};
+
+class QMutex {
+public:
+    void lock();
+    void unlock();
+};
+
+class QString {
+public:
+    void *d;
+    ~QString();
+    QString &operator=(const QString &other);
+};
+
+class QWidget : public QObject {
+public:
+    virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
+    virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void setVisible(bool visible); // +0x34
+    bool close();
+    void update();
+    void setEnabled(bool enable);
+};
+
+class QApplication : public QObject {
+public:
+    virtual ~QApplication();
+};
+
+namespace ffsdk {
+class Mutex {
+public:
+    Mutex();
+    ~Mutex();
+    void lock();
+    void unlock();
+};
+}
+
+namespace Json {
+class Value {
+public:
+    bool isMember(const char *key) const;
+    Value &operator[](const char *key);
+    uint64_t asUInt64() const;
+};
+}
+
+extern bool qRegisterResourceData(int version, const unsigned char *tree, const unsigned char *name, const unsigned char *data);
+extern bool qUnregisterResourceData(int version, const unsigned char *tree, const unsigned char *name, const unsigned char *data);
+extern const unsigned char qt_resource_struct_res[];
+extern const unsigned char qt_resource_name_res[];
+extern const unsigned char qt_resource_data_res[];
+extern const unsigned char qt_resource_struct_lang[];
+extern const unsigned char qt_resource_name_lang[];
+extern const unsigned char qt_resource_data_lang[];
+
+extern "C" int curl_global_init(long flags);
+extern "C" void curl_global_cleanup();
+
+class MqttManager {
+public:
+    class MqttCallback {
+    public:
+        virtual ~MqttCallback();
+    };
+};
+
+// 0x00043004
+MqttManager::MqttCallback::~MqttCallback()
+{
+}
+
+class Config {
+public:
+    uint8_t pad0[0xa8];
+    uint64_t m_cmdLastMsgId; // +0xa8
+    Json::Value m_cmdJson;   // +0xb0
+    uint8_t pad1[0x23f];
+    ffsdk::Mutex m_mutex;    // +0x2f0
+
+    static Config *getInstance();
+    uint64_t getCmdLastMsgId();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000ecb18
+uint64_t Config::getCmdLastMsgId()
+{
+    m_mutex.lock();
+    if (m_cmdJson.isMember("lastMsgId")) {
+        m_cmdLastMsgId = m_cmdJson["lastMsgId"].asUInt64();
+    } else {
+        m_cmdLastMsgId = 0;
+    }
+    m_mutex.unlock();
+    return m_cmdLastMsgId;
+}
+
+class GetConfigFile {
+public:
+    Config *m_cfg;
+    GetConfigFile();
+    ~GetConfigFile();
+};
+
+// 0x000f8358
+GetConfigFile::GetConfigFile()
+{
+    m_cfg = Config::getInstance();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f8300
+GetConfigFile *getConfigFile()
+{
+    static GetConfigFile instance;
+    return &instance;
+}
+
+class FanRunInfo {
+public:
+    bool b0, b1, b2, b3;
+    uint8_t b4;
+    bool b5, b6, b7, b8, b9;
+    uint8_t b10;
+    bool b11;
+    ffsdk::Mutex m_mutex; // +12
+    FanRunInfo();
+    ~FanRunInfo();
+};
+
+// 0x00184b3c
+FanRunInfo::FanRunInfo()
+{
+    b2 = false; b3 = false; b0 = false; b1 = false;
+    b5 = false; b8 = false; b9 = false; b6 = false;
+    b7 = false; b11 = false;
+}
+
+// 0x00184b60
+FanRunInfo::~FanRunInfo()
+{
+}
+
+class VideoNetwork {
+public:
+    long m_timeout;        // +0
+    pthread_mutex_t m_mtx; // +4
+    VideoNetwork(long timeout);
+    ~VideoNetwork();
+};
+
+// 0x0020f8f0
+VideoNetwork::VideoNetwork(long timeout)
+{
+    m_timeout = timeout;
+    pthread_mutex_init(&m_mtx, 0);
+}
+
+// 0x0020f904
+VideoNetwork::~VideoNetwork()
+{
+    pthread_mutex_destroy(&m_mtx);
+}
+
+class OssLogUploader : public QObject {
+public:
+    OssLogUploader(QObject *parent = 0);
+    virtual ~OssLogUploader();
+};
+
+// 0x0025d71c
+OssLogUploader::OssLogUploader(QObject *parent) : QObject(parent)
+{
+    curl_global_init(3);
+}
+
+// ============================================================
+// Serial / SerialObject / MainWindow / PreBuild / Filament / MachineInfo / AppClient
+// ============================================================
+
+struct VirtualSdcardInfo {
+    bool b0;
+    bool b1;
+    uint8_t pad[2];
+    std::string name; // +4
+    float f8;         // +8
+    int i12;          // +12
+    int i16;          // +16
+};
+
+class SerialObject {
+public:
+    uint8_t pad0[0x1b4];
+    VirtualSdcardInfo m_vsInfo; // +0x1b4 (20 bytes -> 0x1c8)
+    QMutex m_vsMutex;           // +0x1c8
+
+    void getVSInfoFilament(VirtualSdcardInfo &out);
+};
+
+// ADDRESS: FIRMWAREEXE 0x000b6670
+void SerialObject::getVSInfoFilament(VirtualSdcardInfo &out)
+{
+    m_vsMutex.lock();
+    out.b0 = m_vsInfo.b0;
+    out.b1 = m_vsInfo.b1;
+    out.name = m_vsInfo.name;
+    out.f8 = m_vsInfo.f8;
+    out.i12 = m_vsInfo.i12;
+    out.i16 = m_vsInfo.i16;
+    m_vsMutex.unlock();
+}
+
+class PolarClient : public QObject {
+public:
+    uint8_t pad[0x10c]; // total 272B
+    PolarClient();
+};
+
+struct Ui_MainWindow {
+    void *p0;
+    QWidget *w4;    // +4
+    QWidget *w8;    // +8
+    uint8_t pad[0x38];
+    QWidget *w44;   // +0x44
+    QWidget *w48;   // +0x48
+};
+
+class MainWindow : public QWidget {
+public:
+    uint8_t pad0[0x170];
+    pthread_mutex_t m_camMtx; // +0x174 (24B -> 0x18c)
+    bool m_camBusy;           // +0x18c
+    uint8_t pad1[0x0b];
+    Ui_MainWindow *ui;        // +0x198
+    uint8_t pad2[0x13c];
+    PolarClient *m_polar;     // +0x2d8
+    QThread *m_polarThread;   // +0x2dc
+
+    void startPolarCloud();
+    void on_Next_clicked();
+    int doOpenCameraSync();
+    void doCloseCameraSync();
+    void sigCameraOpFinished(bool isOpen, bool ok);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0004583c
+void MainWindow::startPolarCloud()
+{
+    m_polar = new PolarClient();
+    m_polarThread = new QThread(0);
+    m_polar->moveToThread(m_polarThread);
+    m_polarThread->start(7);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004878c
+void MainWindow::on_Next_clicked()
+{
+    ui->w4->setVisible(false);
+    ui->w44->setVisible(false);
+    ui->w48->setVisible(false);
+    ui->w8->setVisible(false);
+    QTimer::singleShot(10, this, "1showGuiderStart()");
+    update();
+}
+
+struct CameraOpArg {
+    MainWindow *mw;
+    bool isOpen;
+};
+
+// ADDRESS: FIRMWAREEXE 0x000524ac
+void *cameraOpThread(void *arg)
+{
+    CameraOpArg *a = static_cast<CameraOpArg *>(arg);
+    MainWindow *mw = a->mw;
+    bool isOpen = a->isOpen;
+    delete a;
+    bool ok;
+    if (isOpen) {
+        ok = mw->doOpenCameraSync() >= 0;
+    } else {
+        mw->doCloseCameraSync();
+        ok = true;
+    }
+    pthread_mutex_lock(&mw->m_camMtx);
+    mw->m_camBusy = false;
+    pthread_mutex_unlock(&mw->m_camMtx);
+    mw->sigCameraOpFinished(isOpen, ok);
+    pthread_exit(0);
+}
+
+struct Ui_PreBuild {
+    uint8_t pad[0x20];
+    QWidget *w20; // +32
+    QWidget *w24; // +36
+};
+
+extern QWidget *g_uncompressDialog;
+
+class PreBuild : public QWidget {
+public:
+    uint8_t pad0[0x10];
+    Ui_PreBuild *ui; // +0x14
+    uint8_t pad1[0x10];
+    int m_count;     // +0x28
+    void getFileInfo();
+    void doEndUncompress();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0009f494
+void PreBuild::doEndUncompress()
+{
+    if (g_uncompressDialog) {
+        g_uncompressDialog->setVisible(false);
+        g_uncompressDialog->close();
+        g_uncompressDialog = 0;
+    }
+    if (m_count > 1) {
+        ui->w20->setVisible(true);
+        ui->w24->setVisible(true);
+        ui->w20->setEnabled(false);
+    }
+    getFileInfo();
+}
+
+class NetworkWifi : public QWidget {
+public:
+    uint8_t pad[0x34];
+    QString m_ssid; // +0x38
+    void changeUIForWIFIConnected(QString ssid);
+};
+
+// ADDRESS: FIRMWAREEXE 0x000dc76c
+void NetworkWifi::changeUIForWIFIConnected(QString ssid)
+{
+    m_ssid = ssid;
+    QTimer::singleShot(1000, this, "1showWifiList()");
+}
+
+enum Filament_Type {
+    FILAMENT_CUSTOM = 12
+};
+
+class CustomTemp : public QWidget {
+public:
+    uint8_t pad[0x20]; // total 36B
+    CustomTemp(QWidget *parent = 0);
+};
+extern CustomTemp *g_customTemp;
+
+class SelectFilament : public QWidget {
+public:
+    uint8_t pad0[0x14];
+    int m_temp;          // +0x18
+    Filament_Type m_type; // +0x1c
+    SelectFilament(QWidget *parent = 0);
+    void chooseFilamentFinished(Filament_Type t);
+    void on_defineType_clicked();
+    void getTempValue(int temp);
+};
+extern SelectFilament *g_selectFilament;
+
+// ADDRESS: FIRMWAREEXE 0x00119654
+void SelectFilament::on_defineType_clicked()
+{
+    if (!g_customTemp) {
+        g_customTemp = new CustomTemp(0);
+        g_customTemp->setVisible(true);
+        QObject::connect(g_customTemp, "2sig_temp(int)", this, "1getTempValue(int)");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001196b0
+void SelectFilament::getTempValue(int temp)
+{
+    m_temp = temp;
+    m_type = FILAMENT_CUSTOM;
+    chooseFilamentFinished(FILAMENT_CUSTOM);
+    QObject::disconnect(g_customTemp, "2sig_temp(int)", this, "1getTempValue(int)");
+}
+
+class LoadFilament : public QWidget {
+public:
+    uint8_t pad0[0x1c];
+    int m_temp; // +0x20
+    void showFilamentType(Filament_Type t, bool flag);
+    void on_showFilamentType_clicked();
+    void confirmType(Filament_Type t, int temp);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0011b8b0
+void LoadFilament::on_showFilamentType_clicked()
+{
+    if (!g_selectFilament) {
+        g_selectFilament = new SelectFilament(0);
+        g_selectFilament->setVisible(true);
+        QObject::connect(g_selectFilament, "2sig_type(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011b90c
+void LoadFilament::confirmType(Filament_Type t, int temp)
+{
+    QObject::disconnect(g_selectFilament, "2sig_type(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    showFilamentType(t, true);
+    m_temp = temp;
+}
+
+class GuiderFilament : public QWidget {
+public:
+    uint8_t pad0[0x1c];
+    int m_temp; // +0x20
+    void showFilamentType(Filament_Type t);
+    void confirmType(Filament_Type t, int temp);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0018d88c
+void GuiderFilament::confirmType(Filament_Type t, int temp)
+{
+    QObject::disconnect(g_selectFilament, "2sig_type(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    showFilamentType(t);
+    m_temp = temp;
+}
+
+class ChangeFilament : public QWidget {
+public:
+    uint8_t pad0[0x1c];
+    int m_temp; // +0x20
+    void showFilamentType(Filament_Type t, bool flag);
+    void confirmType(Filament_Type t, int temp);
+};
+
+// ADDRESS: FIRMWAREEXE 0x001a6a58
+void ChangeFilament::confirmType(Filament_Type t, int temp)
+{
+    QObject::disconnect(g_selectFilament, "2sig_type(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    showFilamentType(t, true);
+    m_temp = temp;
+}
+
+class MoreInfo : public QWidget {
+public:
+    uint8_t pad[0x28]; // total 44B
+    MoreInfo(QWidget *parent = 0);
+};
+extern MoreInfo *g_moreInfo;
+
+struct Ui_MachineInfo {
+    uint8_t pad[0xfc];
+    QWidget *debugBtn; // +0xfc
+};
+
+class MachineInfo : public QWidget {
+public:
+    uint8_t pad0[0x10];
+    Ui_MachineInfo *ui; // +0x14
+    void *pad18;
+    QTimer *m_timer;    // +0x1c
+    void slot_debug();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0019ed7c
+void MachineInfo::slot_debug()
+{
+    m_timer->stop();
+    ui->debugBtn->setVisible(true);
+    if (!g_moreInfo) {
+        g_moreInfo = new MoreInfo(0);
+        g_moreInfo->setVisible(true);
+    }
+}
+
+

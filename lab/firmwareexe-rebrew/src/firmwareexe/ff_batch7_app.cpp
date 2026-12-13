@@ -1,0 +1,670 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <string>
+#include <pthread.h>
+#include <unistd.h>
+#include <sys/resource.h>
+
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+
+class QObject {
+public:
+    virtual ~QObject();
+};
+
+class QTimer : public QObject {
+public:
+    static void singleShot(int msec, QObject *receiver, const char *member);
+};
+
+class QMutex {
+public:
+    void lock();
+    void unlock();
+};
+
+class QWidget : public QObject {
+public:
+    virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
+    virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void setVisible(bool visible); // +0x34 (slot 13)
+    bool close();
+    void update();
+};
+
+namespace ffsdk {
+class Mutex {
+public:
+    void lock();
+    void unlock();
+};
+class MutexLocker {
+public:
+    Mutex *m_mutex;
+    MutexLocker(Mutex *m);
+    ~MutexLocker();
+};
+}
+
+namespace Json {
+class Value {
+public:
+    bool isMember(const char *key) const;
+    Value &operator[](const char *key);
+    int asInt() const;
+};
+}
+
+class Config {
+public:
+    uint8_t pad0[0x228];
+    int m_filamentType;   // +0x228
+    uint8_t pad1[4];
+    Json::Value m_root;   // +0x230
+
+    void setFilamentType(int type);
+    int getFilamentType();
+    void setGuideStatus(bool status);
+    bool getNetworkManualStatus();
+};
+
+class GetConfigFile {
+public:
+    Config *configFile();
+};
+extern GetConfigFile *getConfigFile();
+
+class GuiderStart : public QWidget {
+public:
+    uint8_t pad[0x14]; // total 24B
+    GuiderStart(QWidget *parent = 0);
+    void on_Next_clicked();
+};
+
+class GuiderWifi : public QWidget {
+public:
+    uint8_t pad[0x64];
+    bool m_scanning; // +0x68
+    uint8_t pad2[0x13]; // total 0x7c = 124B
+    GuiderWifi(QWidget *parent = 0);
+    void startInitWiFiList();
+    void sig_hideOneLableDialog();
+};
+
+class GuiderLevelPrint : public QWidget {
+public:
+    uint8_t pad[0x164]; // total 360B
+    GuiderLevelPrint(QWidget *parent = 0);
+};
+
+class License : public QWidget {
+public:
+    uint8_t pad[0x20]; // total 36B
+    License(QWidget *parent = 0);
+};
+
+class MaintenanceDialog : public QWidget {
+public:
+    uint8_t pad[0x1c]; // total 32B
+    MaintenanceDialog(QWidget *parent = 0);
+};
+
+class QrencodeApp : public QWidget {
+public:
+    uint8_t pad[0x1c]; // total 32B
+    QrencodeApp(QWidget *parent = 0);
+    void showUserName(bool show);
+    void showUserThum(bool show);
+    void showNoNetwork();
+    void connectLost();
+    void onQrAutoRefresh();
+    void on_back_clicked();
+    void on_out_clicked();
+    void on_refresh_clicked();
+    void updateUserInfo();
+    void onGetUserInfoResult(int res);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+class MainWindow : public QWidget {
+public:
+    bool getNetworkConnectStatus();
+    void guiderCompleteGoMain();
+    void showGuiderStart();
+};
+
+extern MainWindow *g_mainWindow;
+extern GuiderStart *g_guiderStart;
+extern GuiderWifi *g_guiderWifi;
+extern GuiderLevelPrint *g_guiderLevelPrint;
+extern License *g_license;
+extern MaintenanceDialog *g_maintenance;
+extern QrencodeApp *g_qrencodeApp;
+
+struct Ui_ShowFileList {
+    uint8_t pad0[0x7c];
+    QWidget *w7c; // +0x7c
+    uint8_t pad1[0x0c];
+    QWidget *w8c; // +0x8c
+};
+
+class ShowFileList : public QWidget {
+public:
+    uint8_t pad[0x3c];
+    Ui_ShowFileList *ui; // +0x40
+    void initLocalFileWidget();
+    void initUsbFileWidget();
+    void on_local_clicked();
+    void on_usb_clicked();
+};
+
+class Settings : public QWidget {
+public:
+    uint8_t pad[0x1ec];
+    bool m_flag; // +0x1f0
+    void initSettingCalibrationWidget();
+    void initSettingFilterWidget();
+    void initSettingCameraWidget();
+    void initSettingCloudWidget();
+    void on_tabWidget_currentChanged(int index);
+};
+
+struct Ui_MoreInfo {
+    uint8_t pad[0x1b0];
+    QWidget *pidBtn; // +0x1b0
+};
+
+class MoreInfo : public QWidget {
+public:
+    uint8_t pad[0x10];
+    Ui_MoreInfo *ui; // +0x14
+    void on_pidStart_clicked();
+};
+
+class SerialObject {
+public:
+    uint8_t pad0[0x38];
+    QMutex m_mutex; // +0x38
+    uint8_t pad1[0x177];
+    bool m_homed;   // +0x1b0
+    void setHomedStatus(std::string status);
+};
+
+class NetworkStatic : public QWidget {
+public:
+    void openStaticSetting();
+    void closeStaticSetting();
+    void setEnableInput();
+    void on_switchStatic_clicked();
+};
+
+class GuiderFilament : public QWidget {
+public:
+    void on_back_clicked();
+    void on_drop_clicked();
+};
+
+class MachineInfo : public QWidget {
+public:
+    void on_btnLicense_clicked();
+    void on_btnMaintain_clicked();
+    void on_btnAccount_clicked();
+};
+
+extern void *buzzerThread(void *);
+
+class buzzerPlay {
+public:
+    uint8_t pad0[0x10];
+    bool m_running;       // +0x10
+    uint8_t pad1[0x2b];
+    pthread_t m_tid;      // +0x3c
+    bool start();
+};
+
+class LcdDisplay {
+public:
+    void initLcdDisplay();
+};
+
+class AppClient {
+public:
+    uint8_t pad0[0x304];
+    pthread_mutex_t m_mtx; // +0x304
+    uint8_t pad1[0x125];
+    bool m_getting;        // +0x441
+    int getUserInfo();
+    void sigGetUserInfoResult(int res);
+};
+
+struct NetBuffer {
+    char *data;
+    size_t len;
+    size_t cap;
+};
+
+class AppNetworkManager {
+public:
+    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
+    static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata);
+};
+
+class VideoNetwork {
+public:
+    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
+    static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata);
+};
+
+struct region_domains {
+    std::string a;
+    std::string b;
+    std::string c;
+    std::string d;
+    std::string e;
+    region_domains &operator=(const region_domains &other);
+};
+
+class OrcaMulticast {
+public:
+    enum ConnectStatus {};
+    std::string m_printerName;    // +0x00
+    uint8_t pad0[0x20];
+    mutable ffsdk::Mutex m_mutex; // +0x24
+    uint8_t pad2[0x28];
+    ConnectStatus m_status;       // +0x50
+
+    std::string printerName() const;
+    void setPrinterName(const std::string &name);
+    int statusCode() const;
+};
+
+struct NimRegInfo {
+    std::string a;
+    std::string b;
+    int64_t id;
+    std::string c;
+    std::string d;
+    std::string e;
+};
+
+class NimManager {
+public:
+    uint8_t pad[8];
+    NimRegInfo m_regInfo; // +8
+    void setRegInfo(NimRegInfo info);
+};
+
+class ShowBigPicture : public QWidget {
+public:
+    static const QMetaObject staticMetaObject;
+    void on_back_clicked();
+    void on_exportBtn_clicked();
+    void on_delectBtn_clicked();
+    void slot_copySuccessful();
+    void slot_copyFailed();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+class PrintCompleteDialog : public QWidget {
+public:
+    static const QMetaObject staticMetaObject;
+    void on_confirm_clicked();
+    void on_next_clicked();
+    void on_close_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ============================================================
+// Implementations
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x0003b87c
+int allow_core()
+{
+    puts("allow_core");
+    struct rlimit rl;
+    rl.rlim_cur = RLIM_INFINITY;
+    rl.rlim_max = RLIM_INFINITY;
+    return setrlimit(RLIMIT_CORE, &rl) < 0 ? -1 : 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000487e4
+void MainWindow::showGuiderStart()
+{
+    if (!g_guiderStart)
+        g_guiderStart = new GuiderStart(0);
+    g_guiderStart->setVisible(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0006e69c
+void ShowFileList::on_local_clicked()
+{
+    initLocalFileWidget();
+    ui->w7c->setVisible(true);
+    ui->w8c->setVisible(false);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0006e7dc
+void ShowFileList::on_usb_clicked()
+{
+    initUsbFileWidget();
+    ui->w7c->setVisible(true);
+    ui->w8c->setVisible(false);
+}
+
+
+
+// ADDRESS: FIRMWAREEXE 0x000909f8
+void MoreInfo::on_pidStart_clicked()
+{
+    ui->pidBtn->setVisible(false);
+    QTimer::singleShot(50, this, "1doPidStart()");
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b66ec
+void SerialObject::setHomedStatus(std::string status)
+{
+    m_mutex.lock();
+    if (status.compare("xyz") == 0)
+        m_homed = true;
+    else
+        m_homed = false;
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f22b4
+int Config::getFilamentType()
+{
+    if (m_root.isMember("filamentType")) {
+        m_filamentType = m_root["filamentType"].asInt();
+    } else {
+        setFilamentType(1);
+    }
+    return m_filamentType;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00112c20
+void NetworkStatic::on_switchStatic_clicked()
+{
+    if (getConfigFile()->configFile()->getNetworkManualStatus()) {
+        closeStaticSetting();
+        setEnableInput();
+    } else {
+        openStaticSetting();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0018c594
+void GuiderStart::on_Next_clicked()
+{
+    if (!g_guiderWifi)
+        g_guiderWifi = new GuiderWifi(0);
+    g_guiderWifi->setVisible(true);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0018d460
+void GuiderFilament::on_back_clicked()
+{
+    if (!g_guiderLevelPrint)
+        g_guiderLevelPrint = new GuiderLevelPrint(0);
+    g_guiderLevelPrint->setVisible(true);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0018dcac
+void GuiderFilament::on_drop_clicked()
+{
+    getConfigFile()->configFile()->setGuideStatus(false);
+    g_mainWindow->guiderCompleteGoMain();
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019d35c
+void MachineInfo::on_btnLicense_clicked()
+{
+    if (!g_license) {
+        g_license = new License(0);
+        g_license->setVisible(true);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019eff4
+void MachineInfo::on_btnMaintain_clicked()
+{
+    if (!g_maintenance) {
+        g_maintenance = new MaintenanceDialog(0);
+        g_maintenance->setVisible(true);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019f4c0
+void MachineInfo::on_btnAccount_clicked()
+{
+    if (!g_qrencodeApp) {
+        g_qrencodeApp = new QrencodeApp(this);
+        g_qrencodeApp->setVisible(true);
+        update();
+    }
+}
+
+
+
+// ADDRESS: FIRMWAREEXE 0x001a999c
+void LcdDisplay::initLcdDisplay()
+{
+    puts("cmd1");
+    puts("cmd2");
+    puts("cmd3");
+    puts("cmd4");
+    puts("cmd5");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001ad5bc
+void QrencodeApp::connectLost()
+{
+    if (!g_mainWindow->getNetworkConnectStatus()) {
+        showNoNetwork();
+    } else {
+        showUserName(false);
+        showUserThum(false);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001bcc98
+void *getUserInfoThread(void *arg)
+{
+    if (!arg)
+        return 0;
+    AppClient *c = static_cast<AppClient *>(arg);
+    int r = c->getUserInfo();
+    pthread_mutex_lock(&c->m_mtx);
+    c->m_getting = false;
+    pthread_mutex_unlock(&c->m_mtx);
+    c->sigGetUserInfoResult(r);
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001d3758
+size_t AppNetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
+{
+    NetBuffer *buf = static_cast<NetBuffer *>(userdata);
+    size_t total = size * nmemb;
+    if (!buf->data) {
+        buf->data = static_cast<char *>(malloc(total + 1));
+        if (!buf->data)
+            return 0;
+    } else {
+        char *p = static_cast<char *>(realloc(buf->data, buf->len + total + 1));
+        if (!p)
+            return 0;
+        buf->data = p;
+    }
+    memcpy(buf->data + buf->len, ptr, total);
+    buf->len += total;
+    buf->cap = buf->len + 1;
+    return total;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001d37a0
+size_t AppNetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata)
+{
+    FILE *fp = static_cast<FILE *>(userdata);
+    size_t total = size * nmemb;
+    if (fwrite(ptr, 1, total, fp) < total) {
+        printf("write error %d\n", ferror(fp));
+        return (size_t)-1;
+    }
+    return total;
+}
+
+// 0x001e4f78
+region_domains &region_domains::operator=(const region_domains &other)
+{
+    a = other.a;
+    b = other.b;
+    c = other.c;
+    d = other.d;
+    e = other.e;
+    return *this;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0020f874
+size_t VideoNetwork::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
+{
+    NetBuffer *buf = static_cast<NetBuffer *>(userdata);
+    size_t total = size * nmemb;
+    if (!buf->data) {
+        buf->data = static_cast<char *>(malloc(total + 1));
+        if (!buf->data)
+            return 0;
+    } else {
+        char *p = static_cast<char *>(realloc(buf->data, buf->len + total + 1));
+        if (!p)
+            return 0;
+        buf->data = p;
+    }
+    memcpy(buf->data + buf->len, ptr, total);
+    buf->len += total;
+    buf->cap = buf->len + 1;
+    return total;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0020f8bc
+size_t VideoNetwork::write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata)
+{
+    FILE *fp = static_cast<FILE *>(userdata);
+    size_t total = size * nmemb;
+    if (fwrite(ptr, 1, total, fp) < total) {
+        printf("write error %d\n", ferror(fp));
+        return (size_t)-1;
+    }
+    return total;
+}
+
+// 0x0020fe34
+std::string OrcaMulticast::printerName() const
+{
+    ffsdk::MutexLocker locker(&m_mutex);
+    return m_printerName;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0020fea4
+void OrcaMulticast::setPrinterName(const std::string &name)
+{
+    ffsdk::MutexLocker locker(&m_mutex);
+    m_printerName = name;
+}
+
+// 0x0020ff14
+int OrcaMulticast::statusCode() const
+{
+    ffsdk::MutexLocker locker(&m_mutex);
+    if ((int)m_status == 1)
+        return 1;
+    if ((int)m_status == 2)
+        return 2;
+    if ((int)m_status == 3)
+        return 3;
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0023b368
+void *pthreadGuiderScanWifi(void *arg)
+{
+    GuiderWifi *w = static_cast<GuiderWifi *>(arg);
+    puts("pthreadGuiderScanWifi");
+    sleep(3);
+    w->startInitWiFiList();
+    sleep(1);
+    w->sig_hideOneLableDialog();
+    w->m_scanning = false;
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00254ed8
+void NimManager::setRegInfo(NimRegInfo info)
+{
+    m_regInfo = info;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002699e8
+void PrintCompleteDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        PrintCompleteDialog *_t = static_cast<PrintCompleteDialog *>(_o);
+        switch (_id) {
+        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
+        case 1: QMetaObject::activate(_t, &staticMetaObject, 1, 0); break;
+        case 2: QMetaObject::activate(_t, &staticMetaObject, 2, 0); break;
+        case 3: _t->on_confirm_clicked(); break;
+        case 4: _t->on_next_clicked(); break;
+        case 5: _t->on_close_clicked(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026cb64
+void ShowBigPicture::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        ShowBigPicture *_t = static_cast<ShowBigPicture *>(_o);
+        switch (_id) {
+        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
+        case 1: QMetaObject::activate(_t, &staticMetaObject, 1, 0); break;
+        case 2: _t->on_back_clicked(); break;
+        case 3: _t->on_exportBtn_clicked(); break;
+        case 4: _t->on_delectBtn_clicked(); break;
+        case 5: _t->slot_copySuccessful(); break;
+        case 6: _t->slot_copyFailed(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026e104
+void QrencodeApp::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        QrencodeApp *_t = static_cast<QrencodeApp *>(_o);
+        switch (_id) {
+        case 0: _t->on_back_clicked(); break;
+        case 1: _t->on_out_clicked(); break;
+        case 2: _t->on_refresh_clicked(); break;
+        case 3: _t->updateUserInfo(); break;
+        case 4: _t->onGetUserInfoResult((*reinterpret_cast<int *>(_a[1]))); break;
+        case 5: _t->onQrAutoRefresh(); break;
+        default: ;
+        }
+    }
+}
