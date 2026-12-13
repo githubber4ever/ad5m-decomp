@@ -222,6 +222,39 @@ static std::string valueToQuotedStringN(const char *value, unsigned int length);
 std::string valueToString(LargestInt value);
 std::string valueToString(LargestUInt value);
 
+// ADDRESS: FIRMWAREEXE 0x00333d38
+static __attribute__((used)) char getDecimalPoint()
+{
+    struct lconv *lc = localeconv();
+    return lc ? *(lc->decimal_point) : '\0';
+}
+
+// ADDRESS: FIRMWAREEXE 0x00336078
+bool Reader::addErrorAndRecover(const std::string &message, Token &token, TokenType skipUntilToken)
+{
+    addError(message, token);
+    return recoverFromError(skipUntilToken);
+}
+
+// ADDRESS: FIRMWAREEXE 0x003360a4
+Value &Reader::currentValue()
+{
+    return *(nodes_.top());
+}
+
+// ADDRESS: FIRMWAREEXE 0x0033890c
+bool OurReader::addErrorAndRecover(const std::string &message, Token &token, TokenType skipUntilToken)
+{
+    addError(message, token);
+    return recoverFromError(skipUntilToken);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00338938
+Value &OurReader::currentValue()
+{
+    return *(nodes_.top());
+}
+
 // ADDRESS: FIRMWAREEXE 0x003399e0
 ValueIteratorBase::ValueIteratorBase()
     : current_(), isNull_(true)
@@ -324,60 +357,6 @@ PathArgument::PathArgument(unsigned int index)
 {
 }
 
-// ADDRESS: FIRMWAREEXE 0x00333d38
-static __attribute__((used)) char getDecimalPoint()
-{
-    struct lconv *lc = localeconv();
-    return lc ? *(lc->decimal_point) : '\0';
-}
-
-// ADDRESS: FIRMWAREEXE 0x00336078
-bool Reader::addErrorAndRecover(const std::string &message, Token &token, TokenType skipUntilToken)
-{
-    addError(message, token);
-    return recoverFromError(skipUntilToken);
-}
-
-// ADDRESS: FIRMWAREEXE 0x003360a4
-Value &Reader::currentValue()
-{
-    return *(nodes_.top());
-}
-
-// ADDRESS: FIRMWAREEXE 0x0033890c
-bool OurReader::addErrorAndRecover(const std::string &message, Token &token, TokenType skipUntilToken)
-{
-    addError(message, token);
-    return recoverFromError(skipUntilToken);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00338938
-Value &OurReader::currentValue()
-{
-    return *(nodes_.top());
-}
-
-// ADDRESS: FIRMWAREEXE 0x00341eb8
-Reader::ErrorInfo::ErrorInfo() {}
-// ADDRESS: FIRMWAREEXE 0x00341ed4
-Reader::ErrorInfo::~ErrorInfo() {}
-// ADDRESS: FIRMWAREEXE 0x00341ef0
-Reader::StructuredError::StructuredError() {}
-// ADDRESS: FIRMWAREEXE 0x00341f0c
-Reader::StructuredError::~StructuredError() {}
-
-// ADDRESS: FIRMWAREEXE 0x00341f28
-OurReader::ErrorInfo::ErrorInfo() {}
-// ADDRESS: FIRMWAREEXE 0x00341f44
-OurReader::ErrorInfo::~ErrorInfo() {}
-// ADDRESS: FIRMWAREEXE 0x00341f60
-OurReader::StructuredError::StructuredError() {}
-// ADDRESS: FIRMWAREEXE 0x00341f7c
-OurReader::StructuredError::~StructuredError() {}
-
-// ADDRESS: FIRMWAREEXE 0x00341d98
-CharReader::Factory::~Factory() {}
-
 // ADDRESS: FIRMWAREEXE 0x0033e218
 std::string valueToString(int value)
 {
@@ -423,6 +402,33 @@ void BuiltStyledStreamWriter::indent()
 
 // ADDRESS: FIRMWAREEXE 0x003413a4
 StreamWriterBuilder::~StreamWriterBuilder() {}
+
+// ADDRESS: FIRMWAREEXE 0x00341d98
+CharReader::Factory::~Factory() {}
+
+// ADDRESS: FIRMWAREEXE 0x00341eb8
+Reader::ErrorInfo::ErrorInfo() {}
+
+// ADDRESS: FIRMWAREEXE 0x00341ed4
+Reader::ErrorInfo::~ErrorInfo() {}
+
+// ADDRESS: FIRMWAREEXE 0x00341ef0
+Reader::StructuredError::StructuredError() {}
+
+// ADDRESS: FIRMWAREEXE 0x00341f0c
+Reader::StructuredError::~StructuredError() {}
+
+// ADDRESS: FIRMWAREEXE 0x00341f28
+OurReader::ErrorInfo::ErrorInfo() {}
+
+// ADDRESS: FIRMWAREEXE 0x00341f44
+OurReader::ErrorInfo::~ErrorInfo() {}
+
+// ADDRESS: FIRMWAREEXE 0x00341f60
+OurReader::StructuredError::StructuredError() {}
+
+// ADDRESS: FIRMWAREEXE 0x00341f7c
+OurReader::StructuredError::~StructuredError() {}
 
 template <typename T, typename U>
 static bool InRange(double d, T min, U max)
