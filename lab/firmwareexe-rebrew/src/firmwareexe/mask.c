@@ -110,14 +110,17 @@ int Mask_calcN1N3(int length, int *runLength)
 
 extern int QRspec_getFormatInfo(int mask, int version);
 
-/* Format-information writer (0x002d5d38, 150B): near-miss, kept
- * unanchored until its register allocation matches stock. Returns
- * twice the count of set format bits (Mask_mask penalty input). */
+// ADDRESS: FIRMWAREEXE 0x002d5d38
+/* Format-information writer (0x002d5d38, 150B). Returns twice the
+ * count of set format bits (Mask_mask penalty input). Stock first
+ * store walks row 8 descending columns via pre-decrement pointer
+ * (strb [ptr,#-1]!); second loop counter runs 0..6. */
 int Mask_writeFormatInformation(int width, unsigned char *frame, int mask, int version)
 {
     unsigned int data = (unsigned int)QRspec_getFormatInfo(mask, version);
-    int i;
     int black = 0;
+    unsigned char *p = frame + 9 * width;
+    int i;
 
     for (i = 0; i < 8; i++) {
         unsigned char mod;
@@ -127,14 +130,14 @@ int Mask_writeFormatInformation(int width, unsigned char *frame, int mask, int v
         } else {
             mod = 132;
         }
-        frame[(width - 1) + (8 - i) * width] = mod;
+        *--p = mod;
         if (i < 6)
             frame[8 + i * width] = mod;
         else
             frame[8 + (i + 1) * width] = mod;
         data >>= 1;
     }
-    for (i = 8; i < 15; i++) {
+    for (i = 0; i < 7; i++) {
         unsigned char mod;
         if (data & 1U) {
             mod = 133;
@@ -142,11 +145,11 @@ int Mask_writeFormatInformation(int width, unsigned char *frame, int mask, int v
         } else {
             mod = 132;
         }
-        frame[8 + (width - 7 + (i - 8)) * width] = mod;
-        if (i == 8)
+        frame[8 + (width - 7 + i) * width] = mod;
+        if (i == 0)
             frame[7 + 8 * width] = mod;
         else
-            frame[(14 - i) + 8 * width] = mod;
+            frame[(6 - i) + 8 * width] = mod;
         data >>= 1;
     }
     return black;
