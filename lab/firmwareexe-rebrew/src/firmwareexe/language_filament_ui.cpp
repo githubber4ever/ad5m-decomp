@@ -117,12 +117,18 @@ public:
 // Offset pins (stub-QDialog-relative pads keep these TU-local; they
 // guard against accidental pad edits here). Language::ui asserted
 // only on 32-bit targets: on 64-bit hosts void* alignment shifts it.
+// static_assert needs C++11; these rows carry no toml cflags pin, so
+// a default-flag compile (project -O2, no -std) rejects them even
+// though the functions match. Guards emit no code, so the bytes are
+// unchanged under either flag set (cf. machine_info.cpp).
+#if __cplusplus >= 201103L
 #if __SIZEOF_POINTER__ == 4
 static_assert(offsetof(Language, ui) == 0x14, "Language::ui");
 #endif
 static_assert(offsetof(SelectFilament, m_temp) == 0x18, "SelectFilament::m_temp");
 static_assert(offsetof(SelectFilament, m_type) == 0x1c, "SelectFilament::m_type");
 static_assert(sizeof(SelectFilament) == 0x20, "SelectFilament size");
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x001195d8
 void SelectFilament::chooseFilamentFinished(Filament_Type type)
