@@ -754,7 +754,13 @@ public:
     bool allowConstObject_;
     bool allowArrayExpr_;
     bool allowExpression_;
-    bool all();
+    // Binary _ZN4Json11OurFeatures3allEv @0x2b8f6c (38B): static,
+    // returns OurFeatures by value (sret=r0, caller CharReaderBuilder::
+    // newCharReader @0x2bbca4 passes local buffer as sret, then fills
+    // fields bytewise). Body zeroes the 12B return object (3 word
+    // stores). Was bool all() returning this!=0 (wrong return type:
+    // bool vs 12B struct, sret vs this).
+    static OurFeatures all();
     bool stackLimit_;
     bool allowEmptyString_;
 };
@@ -949,9 +955,22 @@ Json::PathArgument::PathArgument(const std::string &key)
 }
 
 // SYMBOL: _ZN4Json11OurFeatures3allEv
-bool Json::OurFeatures::all()
+Json::OurFeatures Json::OurFeatures::all()
 {
-    return this != 0;
+    OurFeatures features;
+    features.allowComments_ = false;
+    features.allowTrailingCommas_ = false;
+    features.strictRoot_ = false;
+    features.allowDroppedNullPlaceholders_ = false;
+    features.allowNumericKeys_ = false;
+    features.allowSingleQuotes_ = false;
+    features.allowSpecialFloats_ = false;
+    features.failIfExtra_ = false;
+    features.rejectDupKeys_ = false;
+    features.allowConstObject_ = false;
+    features.allowArrayExpr_ = false;
+    features.allowExpression_ = false;
+    return features;
 }
 
 // SYMBOL: _ZN4Json5ValueC2ENS_9ValueTypeE
@@ -1178,8 +1197,12 @@ Json::Value::Value(const Value &other)
 
 const Json::Value &Json::Value::nullSingleton()
 {
-    static Value *value = new Value(nullValue);
-    return *value;
+    // Binary _ZZN4Json5Value13nullSingletonEvE10nullStatic @0x6a2ca8,
+    // 24B .bss (sizeof(Value)), guard _ZGV...E10nullStatic @0x6a2ca0;
+    // constructed in place (call Value C1 @0x2ae318 on &nullStatic),
+    // never heap-allocated. Was static Value* = new (4B ptr).
+    static Value nullStatic(nullValue);
+    return nullStatic;
 }
 
 Json::ValueConstIterator::ValueConstIterator(const Value::ObjectValues::const_iterator &it)
