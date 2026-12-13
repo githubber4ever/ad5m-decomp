@@ -11,6 +11,8 @@ extern void GPIO_ConfigPinRemap(uint32_t remap, FunctionalState cmd);
 extern void PWR_BackupAccessEnable(FunctionalState cmd);
 extern void BKP_WriteBkpData(uint16_t bkp_dat, uint16_t data);
 extern uint32_t afio_mapr;
+extern uint32_t _sidata, _sdata, _edata, _sbss, _ebss;
+extern void __libc_init_array(void);
 
 // ADDRESS: MCU 0x08006790
 // ADDRESS: EBOARD 0x080159a0
@@ -106,73 +108,33 @@ void armcm_reset(void) {
 
 // ADDRESS: MCU 0x08006c5c
 // ADDRESS: EBOARD 0x08015e7c
-__attribute__((naked))
 void Reset_Handler(void) {
-    __asm__ volatile(
-        "movs   r1, #0\n\t"
-        "b      2f\n"
-        "1:\n\t"
-        "ldr    r3, =_sidata\n\t"
-        "ldr    r3, [r3, r1]\n\t"
-        "str    r3, [r0, r1]\n\t"
-        "adds   r1, r1, #4\n"
-        "2:\n\t"
-        "ldr    r0, =_sdata\n\t"
-        "ldr    r3, =_edata\n\t"
-        "adds   r2, r0, r1\n\t"
-        "cmp    r2, r3\n\t"
-        "bcc    1b\n\t"
-        "ldr    r2, =_sbss\n\t"
-        "b      4f\n"
-        "3:\n\t"
-        "movs   r3, #0\n\t"
-        "str    r3, [r2], #4\n"
-        "4:\n\t"
-        "ldr    r3, =_ebss\n\t"
-        "cmp    r2, r3\n\t"
-        "bcc    3b\n\t"
-        "bl     SystemInit\n\t"
-        "bl     __libc_init_array\n\t"
-        "bl     main\n\t"
-        "bx     lr\n\t"
-        ".ltorg\n"
-    );
+    uint32_t *src = &_sidata;
+    uint32_t *dst = &_sdata;
+    while (dst < &_edata) {
+        *dst++ = *src++;
+    }
+    for (dst = &_sbss; dst < &_ebss; dst++) {
+        *dst = 0;
+    }
+    SystemInit();
+    __libc_init_array();
+    main();
 }
 
 // ADDRESS: MCU 0x08006ca4
 // ADDRESS: EBOARD 0x08015ec4
-__attribute__((naked))
 void Default_Handler(void) {
-    __asm__ volatile(
-        "1:\n\t"
-        "b      1b\n"
-    );
+    for (;;) {
+    }
 }
 
 // ADDRESS: MCU 0x08007b20
 // ADDRESS: EBOARD 0x08016700
-__attribute__((naked))
 void _init(void) {
-    __asm__ volatile(
-        "push   {r3, r4, r5, r6, r7, lr}\n\t"
-        "nop\n\t"
-        "pop    {r3, r4, r5, r6, r7}\n\t"
-        "pop    {r3}\n\t"
-        "mov    lr, r3\n\t"
-        "bx     lr\n"
-    );
 }
 
 // ADDRESS: MCU 0x08007b2c
 // ADDRESS: EBOARD 0x0801670c
-__attribute__((naked))
 void _fini(void) {
-    __asm__ volatile(
-        "push   {r3, r4, r5, r6, r7, lr}\n\t"
-        "nop\n\t"
-        "pop    {r3, r4, r5, r6, r7}\n\t"
-        "pop    {r3}\n\t"
-        "mov    lr, r3\n\t"
-        "bx     lr\n"
-    );
 }
