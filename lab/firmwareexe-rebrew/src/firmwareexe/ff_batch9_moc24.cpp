@@ -14,7 +14,7 @@ public:
 class CustomTemp : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
-    inline void sig_val(int _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
+    inline void sig_sendValue(int _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
     void on_decrease_clicked();
     void on_increase_clicked();
     void on_ok_clicked();
@@ -43,7 +43,7 @@ void CustomTemp::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
     if (_c == QMetaObject::InvokeMetaMethod) {
         CustomTemp *_t = static_cast<CustomTemp *>(_o);
         switch (_id) {
-        case 0: _t->sig_val((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 0: _t->sig_sendValue((*reinterpret_cast< int(*)>(_a[1]))); break;
         case 1: _t->on_decrease_clicked(); break;
         case 2: _t->on_increase_clicked(); break;
         case 3: _t->on_ok_clicked(); break;
