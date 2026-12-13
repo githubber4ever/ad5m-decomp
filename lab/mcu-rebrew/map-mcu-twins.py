@@ -351,6 +351,10 @@ class FirmwareImage:
 
         # Vector table is 400 B (0x190) on N32G45x
         self.vec_size = 0x190
+        if len(raw) < self.vec_size:
+            raise ValueError(
+                f"{name}: image too small for vector table ({len(raw)} B < {self.vec_size} B)"
+            )
         self.code_start = base_va + self.vec_size
         self.code_end = self._detect_code_end()
 
@@ -377,13 +381,25 @@ class FirmwareImage:
         return self.code_start <= addr < self.code_end
 
     def read_u16(self, va: int) -> int:
-        return struct.unpack_from("<H", self.raw, va - self.base_va)[0]
+        off = va - self.base_va
+        if off < 0 or off + 2 > len(self.raw):
+            raise ValueError(f"read_u16 out of bounds: va=0x{va:08x} in {self.name}")
+        return struct.unpack_from("<H", self.raw, off)[0]
 
     def read_u32(self, va: int) -> int:
-        return struct.unpack_from("<I", self.raw, va - self.base_va)[0]
+        off = va - self.base_va
+        if off < 0 or off + 4 > len(self.raw):
+            raise ValueError(f"read_u32 out of bounds: va=0x{va:08x} in {self.name}")
+        return struct.unpack_from("<I", self.raw, off)[0]
 
     def read_bytes(self, va: int, size: int) -> bytes:
+        if size < 0:
+            raise ValueError(f"read_bytes negative size: {size}")
         off = va - self.base_va
+        if off < 0 or off + size > len(self.raw):
+            raise ValueError(
+                f"read_bytes out of bounds: va=0x{va:08x} size={size} in {self.name}"
+            )
         return self.raw[off : off + size]
 
     def read_cstr(self, va: int, max_len: int = 64) -> str | None:

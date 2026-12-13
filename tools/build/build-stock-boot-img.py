@@ -540,7 +540,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="Print build metadata as JSON")
     args = parser.parse_args(argv)
 
-    mtime = _default_mtime() if args.mtime is None else args.mtime
+    if args.mtime is None:
+        try:
+            mtime = _default_mtime()
+        except ValueError as exc:
+            parser.error(str(exc))
+    else:
+        try:
+            mtime = _validate_mtime(args.mtime)
+        except ValueError as exc:
+            parser.error(str(exc))
 
     if not args.kernel.is_file():
         parser.error(f"kernel file not found: {args.kernel}")
