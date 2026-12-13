@@ -521,10 +521,16 @@ def _verify_boot_part(fh, start_lba: int, size_bytes: int) -> dict[str, object]:
     base = start_lba * SECTOR_SIZE
     fh.seek(base + kernel_off)
     kernel_data = fh.read(kernel_size)
+    if len(kernel_data) != kernel_size:
+        raise ValueError(f"p4 boot at LBA {start_lba}: truncated kernel ({len(kernel_data)} < {kernel_size})")
     fh.seek(base + ramdisk_off)
     ramdisk_data = fh.read(ramdisk_size) if ramdisk_size else b""
+    if len(ramdisk_data) != ramdisk_size:
+        raise ValueError(f"p4 boot at LBA {start_lba}: truncated ramdisk ({len(ramdisk_data)} < {ramdisk_size})")
     fh.seek(base + second_off)
     second_data = fh.read(second_size) if second_size else b""
+    if len(second_data) != second_size:
+        raise ValueError(f"p4 boot at LBA {start_lba}: truncated second ({len(second_data)} < {second_size})")
 
     sha = hashlib.sha1()
     sha.update(kernel_data)

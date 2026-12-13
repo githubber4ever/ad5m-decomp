@@ -36,7 +36,7 @@ void trace_printf(const char *name, int line, int level, int prefix, const char 
     require(stage == 4 && traps == 2 && modeled_nsacr == (initial_nsacr | 0xc00));
     require(!strcmp(name,"generic_boot_resume_primary") && line == 1248 && level == 3 && prefix == 1);
     require(!strcmp(format,"Primary CPU switching to normal world boot, cpu_resume:0x%x\n"));
-    va_start(args, format); require(va_arg(args, unsigned) == standby_ns_resume_entry); va_end(args);
+    va_start(args, format); require(va_arg(args, uint32_t) == standby_ns_resume_entry); va_end(args);
     ++logs; stage = 5;
 }
 int main(void) {

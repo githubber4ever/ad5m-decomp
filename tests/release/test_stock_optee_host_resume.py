@@ -24,6 +24,7 @@ class HostResumeTests(unittest.TestCase):
             code = bytearray((out / 'late.bin').read_bytes())
             self.assertEqual(len(code), 232)
             relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'late.o'], text=True)
+            self.assertIn('Relocation section', relocations)
             relocations = relocations.split('Relocation section', 2)[1]
             self.assertEqual(relocations.count('R_ARM_'), 9)
             expected = [(2, 'thread_get_exceptions'), (0x12, '_assert_log'), (0x16, '_assert_break'),
@@ -52,6 +53,7 @@ class HostResumeTests(unittest.TestCase):
             code = bytearray((out / 'resume.bin').read_bytes())
             self.assertEqual(len(code), 156)
             relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'resume.o'], text=True)
+            self.assertIn("'.rel.text.standby_host_resume'", relocations)
             self.assertIn('R_ARM_JUMP24', relocations.split("'.rel.text.standby_host_resume'", 1)[0])
             body = relocations.split("'.rel.text.standby_host_resume'", 1)[1]
             rows = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\S+)\s+\S+\s+(.+)$', body, re.MULTILINE)
