@@ -39,22 +39,26 @@ void *qMetaTypeConstructHelper(const T *t)
     return new T(*t);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0005dbe8
+// Mirrored from ff_batch8_app_helpers.cpp (canonical owner of these
+// VAs in rebrew-functions.toml); plain hex comments here so rebrew
+// does not bind duplicate ADDRESS annotations to this TU.
+
+// 0x0005dbe8
 template void qMetaTypeDeleteHelper<dev_action_t>(dev_action_t *);
-// ADDRESS: FIRMWAREEXE 0x0005dbec
+// 0x0005dbec
 template void qMetaTypeDeleteHelper<Filament_Type>(Filament_Type *);
-// ADDRESS: FIRMWAREEXE 0x0005dbf0
+// 0x0005dbf0
 template void qMetaTypeDeleteHelper<ExtruderType>(ExtruderType *);
-// ADDRESS: FIRMWAREEXE 0x0005dbf4
+// 0x0005dbf4
 template void qMetaTypeDeleteHelper<Icon_Type>(Icon_Type *);
 
-// ADDRESS: FIRMWAREEXE 0x0005dbf8
+// 0x0005dbf8
 template void *qMetaTypeConstructHelper<dev_action_t>(const dev_action_t *);
-// ADDRESS: FIRMWAREEXE 0x0005dc14
+// 0x0005dc14
 template void *qMetaTypeConstructHelper<Filament_Type>(const Filament_Type *);
-// ADDRESS: FIRMWAREEXE 0x0005dc30
+// 0x0005dc30
 template void *qMetaTypeConstructHelper<ExtruderType>(const ExtruderType *);
-// ADDRESS: FIRMWAREEXE 0x0005dc4c
+// 0x0005dc4c
 template void *qMetaTypeConstructHelper<Icon_Type>(const Icon_Type *);
 
 namespace AlibabaCloud {
@@ -85,14 +89,15 @@ public:
     virtual ~_VBase();
 };
 
-// ADDRESS: FIRMWAREEXE 0x002d7bc4
 class TransferProgress {
 public:
     ~TransferProgress();
 private:
     _M m0_;
 };
-TransferProgress::~TransferProgress() {}
+// ADDRESS: FIRMWAREEXE 0x002d7bc4
+// SYMBOL: _ZN12AlibabaCloud3OSS16TransferProgressD1Ev
+AlibabaCloud::OSS::TransferProgress::~TransferProgress() {}
 
 class ObjectMetaData {
 public:
@@ -102,7 +107,8 @@ private:
     MapCI m1_;
 };
 // ADDRESS: FIRMWAREEXE 0x002d7dd0
-ObjectMetaData::~ObjectMetaData() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS14ObjectMetaDataD1Ev
+AlibabaCloud::OSS::ObjectMetaData::~ObjectMetaData() {}
 
 class GeneratePresignedUrlRequest {
 public:
@@ -115,7 +121,8 @@ private:
     MapCS m3_;
 };
 // ADDRESS: FIRMWAREEXE 0x002ea2f8
-GeneratePresignedUrlRequest::~GeneratePresignedUrlRequest() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequestD1Ev
+AlibabaCloud::OSS::GeneratePresignedUrlRequest::~GeneratePresignedUrlRequest() {}
 
 class Owner {
 public:
@@ -125,7 +132,8 @@ private:
     std::string m1_;
 };
 // ADDRESS: FIRMWAREEXE 0x002eb338
-Owner::~Owner() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS5OwnerD1Ev
+AlibabaCloud::OSS::Owner::~Owner() {}
 
 class CORSRule {
 public:
@@ -137,7 +145,8 @@ private:
     std::list<std::string> m3_;
 };
 // ADDRESS: FIRMWAREEXE 0x002ecfe8
-CORSRule::~CORSRule() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS8CORSRuleD1Ev
+AlibabaCloud::OSS::CORSRule::~CORSRule() {}
 
 class Tag {
 public:
@@ -147,7 +156,8 @@ private:
     std::string m1_;
 };
 // ADDRESS: FIRMWAREEXE 0x002ed9ec
-Tag::~Tag() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS3TagD1Ev
+AlibabaCloud::OSS::Tag::~Tag() {}
 
 class ObjectSummary {
 public:
@@ -162,7 +172,8 @@ private:
     Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x002ee6d0
-ObjectSummary::~ObjectSummary() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS13ObjectSummaryD1Ev
+AlibabaCloud::OSS::ObjectSummary::~ObjectSummary() {}
 
 class TransferState {
 public:
@@ -172,7 +183,8 @@ private:
     _M m0_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f67b4
-TransferState::~TransferState() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS13TransferStateD1Ev
+AlibabaCloud::OSS::TransferState::~TransferState() {}
 
 class Url {
 public:
@@ -188,7 +200,8 @@ private:
     std::string m6_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f8c64
-Url::~Url() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS3UrlD1Ev
+AlibabaCloud::OSS::Url::~Url() {}
 
 class PartRecord {
 public:
@@ -209,7 +222,8 @@ private:
     std::string m5_;
 };
 // ADDRESS: FIRMWAREEXE 0x003164bc
-DownloadRecord::~DownloadRecord() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS14DownloadRecordD1Ev
+AlibabaCloud::OSS::DownloadRecord::~DownloadRecord() {}
 
 class MultiCopyRecord {
 public:
@@ -226,7 +240,8 @@ private:
     std::string m7_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031666c
-MultiCopyRecord::~MultiCopyRecord() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS15MultiCopyRecordD1Ev
+AlibabaCloud::OSS::MultiCopyRecord::~MultiCopyRecord() {}
 
 class Error {
 public:
@@ -238,7 +253,8 @@ private:
     MapCI m2_;
 };
 // ADDRESS: FIRMWAREEXE 0x00316980
-Error::~Error() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS5ErrorD1Ev
+AlibabaCloud::OSS::Error::~Error() {}
 
 class UploadRecord {
 public:
@@ -254,7 +270,8 @@ private:
     std::string m6_;
 };
 // ADDRESS: FIRMWAREEXE 0x00316d44
-UploadRecord::~UploadRecord() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS12UploadRecordD1Ev
+AlibabaCloud::OSS::UploadRecord::~UploadRecord() {}
 
 class Tagging {
 public:
@@ -263,7 +280,8 @@ private:
     std::vector<Tag> tags_;
 };
 // ADDRESS: FIRMWAREEXE 0x003183f0
-Tagging::~Tagging() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS7TaggingD1Ev
+AlibabaCloud::OSS::Tagging::~Tagging() {}
 
 class LifeCycleExpiration {
 public:
@@ -273,7 +291,8 @@ private:
     std::string m0_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031bb2c
-LifeCycleExpiration::~LifeCycleExpiration() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleExpirationD1Ev
+AlibabaCloud::OSS::LifeCycleExpiration::~LifeCycleExpiration() {}
 
 class LifeCycleTransition {
 public:
@@ -282,7 +301,8 @@ private:
     LifeCycleExpiration exp_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031c958
-LifeCycleTransition::~LifeCycleTransition() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransitionD1Ev
+AlibabaCloud::OSS::LifeCycleTransition::~LifeCycleTransition() {}
 
 class LifecycleRule {
 public:
@@ -300,7 +320,8 @@ private:
     std::vector<LifeCycleTransition> v2_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031c9f4
-LifecycleRule::~LifecycleRule() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRuleD1Ev
+AlibabaCloud::OSS::LifecycleRule::~LifecycleRule() {}
 
 class ObjectVersionSummary {
 public:
@@ -316,7 +337,8 @@ private:
     Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031e3f0
-ObjectVersionSummary::~ObjectVersionSummary() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS20ObjectVersionSummaryD1Ev
+AlibabaCloud::OSS::ObjectVersionSummary::~ObjectVersionSummary() {}
 
 class DeleteMarkerSummary {
 public:
@@ -329,7 +351,8 @@ private:
     Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031e4a0
-DeleteMarkerSummary::~DeleteMarkerSummary() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS19DeleteMarkerSummaryD1Ev
+AlibabaCloud::OSS::DeleteMarkerSummary::~DeleteMarkerSummary() {}
 
 class DeletedObject {
 public:
@@ -340,7 +363,8 @@ private:
     std::string m2_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031e530
-DeletedObject::~DeletedObject() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS13DeletedObjectD1Ev
+AlibabaCloud::OSS::DeletedObject::~DeletedObject() {}
 
 class MultipartUpload {
 public:
@@ -351,7 +375,8 @@ private:
     std::string m2_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031e5b8
-MultipartUpload::~MultipartUpload() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS15MultipartUploadD1Ev
+AlibabaCloud::OSS::MultipartUpload::~MultipartUpload() {}
 
 class LiveRecord {
 public:
@@ -362,7 +387,8 @@ private:
     std::string m2_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031e6c0
-LiveRecord::~LiveRecord() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS10LiveRecordD1Ev
+AlibabaCloud::OSS::LiveRecord::~LiveRecord() {}
 
 class Runnable {
 public:
@@ -371,7 +397,8 @@ private:
     _M m0_;
 };
 // ADDRESS: FIRMWAREEXE 0x00353df8
-Runnable::~Runnable() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS8RunnableD1Ev
+AlibabaCloud::OSS::Runnable::~Runnable() {}
 
 class SignUtils {
 public:
@@ -381,7 +408,8 @@ private:
     std::string m1_;
 };
 // ADDRESS: FIRMWAREEXE 0x00355690
-SignUtils::~SignUtils() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS9SignUtilsD1Ev
+AlibabaCloud::OSS::SignUtils::~SignUtils() {}
 
 class Bucket {
 public:
@@ -396,7 +424,8 @@ private:
     Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x0035f120
-Bucket::~Bucket() {}
+// SYMBOL: _ZN12AlibabaCloud3OSS6BucketD1Ev
+AlibabaCloud::OSS::Bucket::~Bucket() {}
 
 } // namespace OSS
 } // namespace AlibabaCloud
