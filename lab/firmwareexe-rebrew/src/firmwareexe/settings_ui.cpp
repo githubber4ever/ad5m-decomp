@@ -103,12 +103,48 @@ class QString {
 public:
     struct Data {
         int ref;
+        // Qt 4.8.6 qatomic_armv6.h QBasicAtomicInt::ref/deref (no dmb);
+        // __atomic_* emits 16-bit subs/cmp, absent in target.
+        inline void ref_atomic() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "add %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            (void)newValue;
+        }
+        inline bool deref() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "sub %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            return newValue != 0;
+        }
     };
     Data *d;
     QString() : d(0) {}
-    QString(const QString &other) : d(other.d) { __atomic_add_fetch(&d->ref, 1, __ATOMIC_RELAXED); }
+    QString(const QString &other) : d(other.d) { d->ref_atomic(); }
     QString(const char *str) : d(fromAscii_helper(str, -1)) {}
-    ~QString() { if (__atomic_sub_fetch(&d->ref, 1, __ATOMIC_RELAXED) == 0) free(d); }
+    // __builtin_expect(...,0): target lays free() fallthrough after
+    // the deref loop (cbnz skip), not in a cold block.
+    ~QString() { if (__builtin_expect(d->deref(), 0)) return; free(d); }
     static Data *fromAscii_helper(const char *str, int size = -1);
     static QString fromAscii(const char *str, int size);
     QString &append(const QString &other);
