@@ -107,6 +107,8 @@ RESCUE_BUSYBOX_APPLETS = (
 def align_up(n: int, align: int) -> int:
     if align <= 0:
         raise ValueError(f"alignment must be positive, got {align}")
+    if n < 0:
+        raise ValueError(f"cannot align negative value, got {n}")
     return ((n + align - 1) // align) * align
 
 
@@ -163,11 +165,16 @@ def build_cpio_newc(entries: list[tuple[str, int, bytes]], *, mtime: int = 0) ->
     normalized: list[tuple[str, int, bytes]] = []
     seen: set[str] = set()
     for raw_name, mode, data in entries:
-        name = raw_name.strip("/")
-        if not name or name == ".":
+        if not raw_name.strip("/"):
             continue
-        if ".." in Path(name).parts:
+        parts = [p for p in Path(raw_name).parts if p not in ("/", ".", "")]
+        name = "/".join(parts)
+        if not name:
+            continue
+        if ".." in parts:
             raise ValueError(f"Refusing path traversal in cpio entry: {raw_name!r}")
+        if stat.S_ISDIR(mode) and data:
+            raise ValueError(f"Directory cpio entry must not carry data: {raw_name!r}")
         if name in seen or name == "TRAILER!!!":
             raise ValueError(f"Duplicate cpio entry: {name!r}")
         seen.add(name)

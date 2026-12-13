@@ -191,19 +191,39 @@ def decode_intel_hex(hex_bytes: bytes) -> tuple[int, bytes]:
             continue
         if not line.startswith(":"):
             raise ValueError(f"Invalid Intel HEX line: {line[:30]!r}")
-        rec = bytes.fromhex(line[1:])
+        try:
+            rec = bytes.fromhex(line[1:])
+        except ValueError as error:
+            raise ValueError(f"Invalid Intel HEX line: {line[:30]!r}") from error
+        if len(rec) < 5:
+            raise ValueError(f"Truncated Intel HEX record: {line[:30]!r}")
         count = rec[0]
+        if len(rec) != count + 5:
+            raise ValueError(f"Truncated Intel HEX record: {line[:30]!r}")
+        if sum(rec) & 0xFF:
+            raise ValueError(f"Bad Intel HEX checksum: {line[:30]!r}")
         addr16 = (rec[1] << 8) | rec[2]
         rtype = rec[3]
         data = rec[4 : 4 + count]
         if rtype == 0x00:
-            chunks[upper + addr16] = data
+            addr = upper + addr16
+            if addr in chunks and chunks[addr] != data:
+                raise ValueError(f"Conflicting Intel HEX data at 0x{addr:08x}")
+            chunks[addr] = data
         elif rtype == 0x01:
             break
         elif rtype == 0x02:
+            if count != 2:
+                raise ValueError(f"Bad extended segment address record: {line[:30]!r}")
             upper = ((data[0] << 8) | data[1]) << 4
         elif rtype == 0x04:
+            if count != 2:
+                raise ValueError(f"Bad extended linear address record: {line[:30]!r}")
             upper = ((data[0] << 8) | data[1]) << 16
+        else:
+            raise ValueError(f"Unsupported Intel HEX record type {rtype}: {line[:30]!r}")
+    if not chunks:
+        raise ValueError("Empty Intel HEX file: no data records")
     min_addr = min(chunks)
     max_addr = max(a + len(d) for a, d in chunks.items())
     buf = bytearray([0xFF] * (max_addr - min_addr))
