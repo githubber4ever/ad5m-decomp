@@ -2,6 +2,10 @@
 #include <stddef.h>
 
 // aliyun-oss-cpp-sdk default-ctor TU (-O0 -fno-exceptions -fPIC), VA order.
+// Class declarations grouped by base (OssResult/OssObjectResult bases
+// first, complete for derived Result classes); ctor definitions
+// below are in strict VA order. Same flags for all 55 rows;
+// copy/move ctor TUs stay separate (different shape).
 // Copy/move ctors are separate TUs (*_cm*, *_cm_pic) with different shapes
 // and stay separate; do not merge across those flag/shape boundaries.
 
@@ -112,23 +116,15 @@ private:
     uint8_t p0_[3];
     _M m_requestId;
 };
-// ADDRESS: FIRMWAREEXE 0x00320ae0
-// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultC1Ev
-AlibabaCloud::OSS::OssResult::OssResult() : m_parseDone(0) {}
-
 class OssObjectResult : public OssResult {
 public:
     OssObjectResult();
 private:
     _M m_versionId; // +0x0c (std::string stand-in; VersionId() accessor)
 };
-// ADDRESS: FIRMWAREEXE 0x00320be8
-// SYMBOL: _ZN12AlibabaCloud3OSS15OssObjectResultC1Ev
-AlibabaCloud::OSS::OssObjectResult::OssObjectResult() {}
-
-// OssResult/OssObjectResult definitions sit here (out of VA order)
-// because their derived *Result classes below need complete bases;
-// only their ctor *definitions* are VA-ordered within this TU.
+// OssResult/OssObjectResult class definitions sit here because their
+// derived Result classes below need complete bases; their ctor
+// definitions are VA-ordered with the rest below.
 class ServiceResult {
 public:
     ServiceResult();
@@ -139,36 +135,45 @@ private:
     uint8_t p0_[4];
     _M f2_;
 };
-// ADDRESS: FIRMWAREEXE 0x00315cc0
-// SYMBOL: _ZN12AlibabaCloud3OSS13ServiceResultC1Ev
-AlibabaCloud::OSS::ServiceResult::ServiceResult() {}
-
 class SetObjectTaggingResult : public OssObjectResult {
 public:
     SetObjectTaggingResult();
 private:
 };
-// ADDRESS: FIRMWAREEXE 0x00315fd4
-// SYMBOL: _ZN12AlibabaCloud3OSS22SetObjectTaggingResultC1Ev
-AlibabaCloud::OSS::SetObjectTaggingResult::SetObjectTaggingResult() {}
-
 class DeleteObjectTaggingResult : public OssObjectResult {
 public:
     DeleteObjectTaggingResult();
 private:
 };
-// ADDRESS: FIRMWAREEXE 0x00316038
-// SYMBOL: _ZN12AlibabaCloud3OSS25DeleteObjectTaggingResultC1Ev
-AlibabaCloud::OSS::DeleteObjectTaggingResult::DeleteObjectTaggingResult() {}
-
 class VoidResult : public OssResult {
 public:
     VoidResult();
 private:
 };
+
+// ADDRESS: FIRMWAREEXE 0x00315cc0
+// SYMBOL: _ZN12AlibabaCloud3OSS13ServiceResultC1Ev
+AlibabaCloud::OSS::ServiceResult::ServiceResult() {}
+
+// ADDRESS: FIRMWAREEXE 0x00315fd4
+// SYMBOL: _ZN12AlibabaCloud3OSS22SetObjectTaggingResultC1Ev
+AlibabaCloud::OSS::SetObjectTaggingResult::SetObjectTaggingResult() {}
+
+// ADDRESS: FIRMWAREEXE 0x00316038
+// SYMBOL: _ZN12AlibabaCloud3OSS25DeleteObjectTaggingResultC1Ev
+AlibabaCloud::OSS::DeleteObjectTaggingResult::DeleteObjectTaggingResult() {}
+
 // ADDRESS: FIRMWAREEXE 0x00316a94
 // SYMBOL: _ZN12AlibabaCloud3OSS10VoidResultC1Ev
 AlibabaCloud::OSS::VoidResult::VoidResult() {}
+
+// ADDRESS: FIRMWAREEXE 0x00320ae0
+// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultC1Ev
+AlibabaCloud::OSS::OssResult::OssResult() : m_parseDone(0) {}
+
+// ADDRESS: FIRMWAREEXE 0x00320be8
+// SYMBOL: _ZN12AlibabaCloud3OSS15OssObjectResultC1Ev
+AlibabaCloud::OSS::OssObjectResult::OssObjectResult() {}
 
 class HttpMessage {
 public:

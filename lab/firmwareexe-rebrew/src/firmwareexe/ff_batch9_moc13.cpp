@@ -1,3 +1,12 @@
+// moc_selectDialog.cpp TU (-O2, default project cflags): SelectDialog
+// qt_static_metacall only (0x2698c4 .part.1 + 0x2698d4 wrapper).
+// qt_metacall/metaObject/qt_metacast companions live in moc_metacall.cpp/
+// moc_meta_object.cpp/moc_metacast.cpp (same generated moc family,
+// VA-contiguous 0x2698xx-0x2699xx); keep separate from the hand-written
+// SelectDialog class TU (ff_batch11_dialogs.cpp), as in sibling moc TUs.
+// The untracked in-TU qt_metacall + _b9_seed helpers below exist solely
+// to give GCC 4.9 IPA the call edges that emit the .part.1 split (see
+// stock-split note); do not remove them without re-verifying both rows.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

@@ -18,14 +18,17 @@
 // parser never produces, so rebrew skips those three records (9 of 12
 // anchors test). Repair is `rebrew source binding rebind` via CLI only;
 // never hand-edit the toml. Definitions/SYMBOLs below are unchanged.
-// Blocks below in VA order grouped by owning class: ffsdk CommServer
-// (0x2724f0), FileManager/asyncCopy (0x2746b8..0x275644), Utils trim
-// (0x27aebc..0x27af74), then the ffupserver/CloudClient -O0 cluster
-// (0x2c7498..0x2d2fb8) whose companions live in ffupserver.cpp
+// Blocks below in VA order grouped by owning class inside a single
+// ffsdk namespace block (CommServer, FileManager/asyncCopy, Utils):
+// CommServer 0x2724f0, FileManager/asyncCopy 0x2746b8..0x275644,
+// Utils trim 0x27aebc..0x27af74. Then the ffupserver/CloudClient -O0
+// cluster (0x2c7498..0x2d2fb8) whose companions live in ffupserver.cpp
 // (doNotify/doConnectionStatusNotify 0x2c7fdc/0x2c80bc, stopDownload/
 // threadExist/isResponseCodeSuccess 0x2ce630..0x2cef2c, NetworkManager
 // 0x2d2604) -- same class, contiguous VAs, same -O0 flags; keep in sync
-// when touching UpdateServerImpl/CloudClient layouts.
+// when touching UpdateServerImpl/CloudClient layouts. The three
+// toml-skipped rows (0x275590/0x275644/0x2cb9b0) stay skipped until the
+// toml-owning run rebinds them; definitions here are unchanged.
 
 namespace ffsdk {
 
@@ -108,6 +111,11 @@ void *asyncCopyThread(void *arg);
 
 } // namespace ffsdk
 
+// asyncCopyThread is defined outside namespace ffsdk (qualified below):
+// inside the namespace the anchor parser would name it
+// ffsdk::asyncCopyThread and skip the 0x27524c row. Class declarations
+// above and AsyncCopyParam/AsyncEntryListParam/Utils below share the
+// surrounding ffsdk blocks.
 // ADDRESS: FIRMWAREEXE 0x0027524c
 // SYMBOL: _ZN5ffsdk15asyncCopyThreadEPv
 void *ffsdk::asyncCopyThread(void *arg)
@@ -148,10 +156,6 @@ ffsdk::AsyncEntryListParam::AsyncEntryListParam(const ffsdk::AsyncEntryListParam
     : b0(other.b0), b1(other.b1), b2(other.b2), dir(other.dir), filter(other.filter), exts(other.exts), cb(other.cb)
 {
 }
-
-} // namespace ffsdk
-
-namespace ffsdk {
 
 class Utils {
 public:
