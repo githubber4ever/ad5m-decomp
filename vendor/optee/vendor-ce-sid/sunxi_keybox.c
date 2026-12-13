@@ -142,7 +142,9 @@ exist:
 
 found:
 	keybox_table[i].len = in->len;
+	memset(keybox_table[i].name, 0, sizeof(keybox_table[i].name));
 	memcpy(keybox_table[i].name, lower_name, strlen(lower_name));
+	free(keybox_table[i].data);
 	keybox_table[i].data = malloc(in->len);
 	if (!keybox_table[i].data) {
 		trace_printf(__func__, 213, TRACE_ERROR, true,
@@ -175,6 +177,9 @@ found:
 									sunxi_keybox_cbc_key) != 0) {
 					trace_printf(__func__, 247, TRACE_ERROR, true,
 						     "sunxi_aes_decrypt_with_hardware run fail\n");
+					free(keybox_table[i].data);
+					keybox_table[i].data = NULL;
+					keybox_table[i].len = 0;
 					free(tmp_buf);
 					return -1;
 				}
@@ -185,6 +190,9 @@ found:
 		} else {
 			trace_printf(__func__, 227, TRACE_ERROR, true,
 				     "sunxi_aes_decrypt_with_hardware_ssk run fail\n");
+			free(keybox_table[i].data);
+			keybox_table[i].data = NULL;
+			keybox_table[i].len = 0;
 			free(tmp_buf);
 			return -1;
 		}
@@ -203,6 +211,9 @@ found:
 			} else {
 				trace_printf(__func__, 268, TRACE_ERROR, true,
 					     "keybox decrytp fail\n");
+				free(keybox_table[i].data);
+				keybox_table[i].data = NULL;
+				keybox_table[i].len = 0;
 				free(tmp_buf);
 				return -1;
 			}

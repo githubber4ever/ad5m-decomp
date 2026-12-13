@@ -29,6 +29,7 @@ def main():
     parser.add_argument('output', type=Path, help='new file for the patched Image')
     args = parser.parse_args()
     created = False
+    original = None
     try:
         if args.input.resolve() == args.output.resolve():
             raise ValueError('input and output must be different files')
@@ -46,6 +47,8 @@ def main():
             except OSError:
                 pass
         parser.exit(1, f'{error}\n')
+    if original is None:
+        parser.exit(1, 'internal error: no input read\n')
     print(json.dumps({'operation': 'explicit GNU build-ID metadata patch',
                       'input_sha256': hashlib.sha256(original).hexdigest(),
                       'old_build_id': original[ID_OFFSET:ID_OFFSET + 20].hex(),
