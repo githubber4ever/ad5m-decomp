@@ -227,7 +227,11 @@ struct PackageUpdateInfo {
     std::vector<PackageInfo> pkgs; // +0x0c (sizeof = 0x18)
 };
 
-extern void *downloadThreadFunc(void *arg);
+// _ZN10ffupserver18downloadThreadFuncEPv (FUNC GLOBAL sec13 @0x2ce64d,
+// 192B; defined ff_batch8_o0_extra.cpp as ffupserver::downloadThreadFunc).
+// Declared inside ffupserver: a global-scope extern would mangle to
+// _Z18downloadThreadFuncPv, absent from firmwareExe .symtab.
+void *downloadThreadFunc(void *arg);
 
 class UpdateServerImpl {
 public:
