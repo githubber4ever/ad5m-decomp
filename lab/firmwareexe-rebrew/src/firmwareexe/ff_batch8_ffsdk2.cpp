@@ -154,8 +154,10 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x00279028
 // SYMBOL: _ZN5ffsdk13NetworkServerD1Ev
-// ADDRESS: FIRMWAREEXE 0x00279074
-// SYMBOL: _ZN5ffsdk13NetworkServerD0Ev
+// D0 @0x00279074 (30B, _ZN5ffsdk13NetworkServerD0Ev) is generated from
+// this definition; stacking a second anchor here names the same
+// declaration twice and rebrew skips the D0 record (cf. CommServerD0,
+// generated with no anchor in this TU).
 ffsdk::NetworkServer::~NetworkServer()
 {
     stop();
