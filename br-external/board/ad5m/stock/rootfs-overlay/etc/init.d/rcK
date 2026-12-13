@@ -3,14 +3,15 @@
 
 # Collect S??* in ascending glob order, then replay in reverse.
 # Avoids `ls` output parsing (word-splitting breaks names with spaces).
-rev=""
+# NUL-free shell has no portable delimiter safe for spaces+newlines in
+# filenames; busybox `set --` positional params carry names verbatim.
+set --
 for i in /etc/init.d/S??*; do
     [ -f "$i" ] || continue
-    rev="${i}
-${rev}"
+    set -- "$i" "$@"
 done
 
-printf '%s' "$rev" | while IFS= read -r i; do
+for i in "$@"; do
     case "$i" in
         *.sh)
             (

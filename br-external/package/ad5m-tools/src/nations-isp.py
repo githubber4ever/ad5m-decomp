@@ -414,9 +414,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     gpio = GpioController(args.boot0_gpio, args.reset_gpio, args.gpio_root)
-    gpio.enter_bootloader()
+    try:
+        gpio.enter_bootloader()
+    except OSError as exc:
+        print(f"nations-isp: GPIO sequencing failed: {exc}", file=sys.stderr)
+        return 2
 
-    transport = SerialTransport(args.port, args.baud, parity=args.parity)
+    try:
+        transport = SerialTransport(args.port, args.baud, parity=args.parity)
+    except (OSError, ValueError) as exc:
+        print(f"nations-isp: cannot open {args.port}: {exc}", file=sys.stderr)
+        return 2
     try:
         client = NationsISPClient(transport)
         client.sync()
@@ -446,6 +454,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 gpio.reset_to_app()
             else:
                 client.go(args.addr)
+    except ISPError as exc:
+        print(f"nations-isp: {exc}", file=sys.stderr)
+        return 1
+    except OSError as exc:
+        print(f"nations-isp: {exc}", file=sys.stderr)
+        return 2
     finally:
         transport.close()
     return 0

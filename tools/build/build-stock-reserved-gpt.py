@@ -216,12 +216,23 @@ def main() -> int:
     parser.add_argument("--verify", type=Path, default=None, help="Optional reference reserved-gpt.bin to compare byte-for-byte")
     args = parser.parse_args()
 
-    boot0 = args.boot0.read_bytes()
-    boot0_backup = args.boot0_backup.read_bytes() if args.boot0_backup else None
-    toc1_primary = args.toc1_primary.read_bytes()
-    toc1_backup = args.toc1_backup.read_bytes()
+    def _read(path: Path) -> bytes:
+        try:
+            return path.read_bytes()
+        except OSError as exc:
+            print(f"ERROR: cannot read {path}: {exc.strerror or exc}", file=sys.stderr)
+            raise SystemExit(2) from exc
 
-    image = build_reserved_gpt(boot0, toc1_primary, toc1_backup, boot0_backup)
+    boot0 = _read(args.boot0)
+    boot0_backup = _read(args.boot0_backup) if args.boot0_backup else None
+    toc1_primary = _read(args.toc1_primary)
+    toc1_backup = _read(args.toc1_backup)
+
+    try:
+        image = build_reserved_gpt(boot0, toc1_primary, toc1_backup, boot0_backup)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(image)
 
@@ -229,7 +240,7 @@ def main() -> int:
     print(f"Wrote {args.output} ({len(image)} bytes, SHA-256 {digest})")
 
     if args.verify is not None:
-        ref = args.verify.read_bytes()
+        ref = _read(args.verify)
         if image == ref:
             print(f"PASS: 100% byte-identical to {args.verify} ({len(ref)} bytes)")
             return 0

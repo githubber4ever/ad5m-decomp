@@ -404,7 +404,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"eboard-iap: firmware not found: {fw_path}", file=sys.stderr)
         return 2
 
-    image = parse_intel_hex(fw_path.read_text(encoding="ascii"))
+    try:
+        image = parse_intel_hex(fw_path.read_text(encoding="ascii"))
+    except (IAPError, UnicodeDecodeError, OSError) as exc:
+        print(f"eboard-iap: {exc}", file=sys.stderr)
+        return 2
     base_addr, flat = image.to_flat_bytes()
     img_crc = crc16_ccitt(flat)
 
@@ -416,7 +420,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 0
 
-    transport = SerialTransport(port, args.baud, even_parity=True)
+    try:
+        transport = SerialTransport(port, args.baud, even_parity=True)
+    except (OSError, ValueError) as exc:
+        print(f"eboard-iap: cannot open {port}: {exc}", file=sys.stderr)
+        return 2
     try:
         client = EboardIAPClient(transport)
         written = client.flash_image(image, boot_after=not args.no_boot)
@@ -424,6 +432,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"eboard-iap: flashed {written} bytes to {port} @ 0x{base_addr:08x} "
             f"(crc16=0x{img_crc:04x})"
         )
+    except IAPError as exc:
+        print(f"eboard-iap: {exc}", file=sys.stderr)
+        return 1
     finally:
         transport.close()
     return 0
