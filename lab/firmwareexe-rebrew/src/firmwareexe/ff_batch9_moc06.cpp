@@ -26,6 +26,10 @@ public:
     void on_confirm_clicked();
     void slot_delay();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    // qt_metacall dispatcher (0x0026d380) is defined in moc_metacall.cpp
+    // (calls qt_static_metacall_part0(this,_id)); defining it here too
+    // emitted a duplicate _ZN11DelayDialog11qt_metacall... symbol with
+    // wrong call shape. Declaration kept to match moc_metacall.cpp class.
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026d334
@@ -44,16 +48,4 @@ void DelayDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         }
     }
     (void)_a;
-}
-int DelayDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
-{
-    _id = QDialog::qt_metacall(_c, _id, _a);
-    if (_id < 0)
-        return _id;
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 3)
-            qt_static_metacall(this, _c, _id, _a);
-        _id -= 3;
-    }
-    return _id;
 }
