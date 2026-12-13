@@ -17,6 +17,7 @@ enum Language_Type {
 };
 
 enum Filament_Type {
+    FILAMENT_TYPE_0 = 0,
     FILAMENT_PLA = 1,
     FILAMENT_PLA_CF = 2,
     FILAMENT_ABS = 3,
@@ -24,7 +25,11 @@ enum Filament_Type {
     FILAMENT_PETG_CF = 5,
     FILAMENT_PA = 6,
     FILAMENT_TPU = 7,
-    FILAMENT_PC = 8
+    FILAMENT_PC = 8,
+    FILAMENT_PAHT = 9,
+    FILAMENT_PA_CF = 10,
+    FILAMENT_PET_CF = 11,
+    FILAMENT_CUSTOM = 12
 };
 
 class QWidget {
@@ -32,7 +37,12 @@ public:
     bool close();
 };
 
-class Language : public QWidget {
+class QDialog : public QWidget {
+public:
+};
+
+// Verified by RTTI (_ZTI8Language base == _ZTI7QDialog).
+class Language : public QDialog {
 public:
     void confirmLanguage(Language_Type lang);
 
@@ -149,7 +159,8 @@ void Language::on_toolButton_clicked()
     close();
 }
 
-class SelectFilament : public QWidget {
+// Verified by RTTI (_ZTI14SelectFilament base == _ZTI7QDialog).
+class SelectFilament : public QDialog {
 public:
     uint8_t pad0[0x18];
     int m_temp;            // +0x18

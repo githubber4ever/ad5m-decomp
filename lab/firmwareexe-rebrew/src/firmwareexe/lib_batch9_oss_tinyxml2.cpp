@@ -153,11 +153,18 @@ void AlibabaCloud::OSS::tinyxml2::StrPair::Reset() {
 
 class XMLNode {
 public:
+    XMLDocument* _document;  // +0x04
+    XMLNode* _parent;        // +0x08
+    StrPair _value;          // +0x0c
+    uint8_t pad0[4];         // +0x18..+0x1b
+    XMLNode* _firstChild;    // +0x1c
+    uint8_t pad1[8];         // +0x20..+0x27
+    XMLNode* _next;          // +0x28
+    uint8_t pad2[8];         // +0x2c..+0x33 (sizeof == 0x34)
+
     explicit XMLNode(XMLDocument* doc);
     virtual ~XMLNode();
     const char* Value() const;
-protected:
-    uint8_t pad_[48];
 };
 
 class __attribute__((visibility("hidden"))) XMLComment : public XMLNode {

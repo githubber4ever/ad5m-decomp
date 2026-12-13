@@ -97,6 +97,13 @@ public:
     bool close();
 };
 
+// Link-only stub: no data/virtuals added, so sizeof/vtable slots used by
+// this TU are unchanged. Real bases verified by RTTI (_ZTI* -> _ZTI7QDialog).
+class QDialog : public QWidget {
+public:
+    QDialog(QWidget *parent = 0);
+};
+
 class QProgressBar : public QWidget {
 public:
     void setValue(int value);
@@ -122,14 +129,14 @@ public:
 // MachineInfo & ChangeFilament modal launchers
 // ============================================================
 
-class Language : public QWidget {
+class Language : public QDialog {
 public:
     uint8_t pad[0x14];
     Language(QWidget *parent = 0);
 };
 extern Language *g_language;
 
-class MachineInfo : public QWidget {
+class MachineInfo : public QDialog {
 public:
     void on_btnLanguage_clicked();
     void on_btnExtruderType_clicked();
@@ -145,7 +152,7 @@ void MachineInfo::on_btnLanguage_clicked()
     }
 }
 
-class ExtruderTypeInfo : public QWidget {
+class ExtruderTypeInfo : public QDialog {
 public:
     uint8_t pad[0x14];
     ExtruderTypeInfo(QWidget *parent = 0);
@@ -157,7 +164,7 @@ void MachineInfo::on_btnExtruderType_clicked()
 {
     if (!g_extruderTypeInfo) {
         g_extruderTypeInfo = new ExtruderTypeInfo(0);
-        QObject::connect(g_extruderTypeInfo, "2confirmTypeInfo(QString)", this, "1onConfirmTypeInfo(QString)");
+        QObject::connect(g_extruderTypeInfo, "2confirmTypeInfo(QString)", this, "1chooseExtruderInfo(QString)");
         g_extruderTypeInfo->setVisible(true);
     }
 }
@@ -195,7 +202,7 @@ public:
 };
 extern GuiderFilament *g_guiderFilament;
 
-class GuiderLevelPrint : public QWidget {
+class GuiderLevelPrint : public QDialog {
 public:
     struct Ui {
         void *pad[9];
@@ -554,9 +561,11 @@ class UpdateMainDialog;
 extern MainWindow *g_mainWindow;
 extern UpdateMainDialog *g_updateMainDialog;
 
-class UpdateMainDialog {
+// Verified by RTTI (_ZTI16UpdateMainDialog base == _ZTI7QDialog;
+// ctor stores bool args at +0x1c/+0x1d, ui at +0x14).
+class UpdateMainDialog : public QDialog {
 public:
-    uint8_t pad[0x28];
+    uint8_t pad[0x24];
     QTimer *m_timer; // +0x28
     bool m_first;    // +0x2c
 

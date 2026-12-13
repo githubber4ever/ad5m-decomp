@@ -1,7 +1,6 @@
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
-enum Filament_Type {};
 class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);

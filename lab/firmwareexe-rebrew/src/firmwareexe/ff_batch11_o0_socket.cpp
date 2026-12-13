@@ -8,6 +8,7 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <vector>
+#include <string>
 
 namespace ffsdk {
 
@@ -26,14 +27,25 @@ public:
     static int createThread(pthread_t *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
 };
 
-class NetworkServer {
+class CommServer {
 public:
-    uint8_t pad0[0x24];
-    int m_fd;
-    uint8_t pad1[0x2c - 0x28];
-    std::vector<pthread_t> m_threads;
+    uint8_t pad[0x0c]; // +0x04..+0x0f (vptr at +0x00, sizeof == 0x10)
+    virtual ~CommServer();
+};
 
-    int maxConnection();
+class NetworkServer : public CommServer {
+public:
+    bool m_flag;                    // +0x10
+    uint8_t pad0[3];
+    int m_bufSize;                  // +0x14
+    std::string m_ip;               // +0x18
+    unsigned int m_port;            // +0x1c
+    int m_backlog;                  // +0x20
+    int m_fd;                       // +0x24
+    pthread_t m_thread;             // +0x28
+    std::vector<pthread_t> m_conns; // +0x2c
+
+    unsigned int maxConnection();
 };
 
 struct ReceiveThreadParam {
@@ -67,13 +79,13 @@ void *ffsdk::socketThread(void *param)
         tv.tv_sec = 30;
         tv.tv_usec = 0;
 
-        std::vector<pthread_t>::iterator it = server->m_threads.begin();
-        while (it != server->m_threads.end()) {
+        std::vector<pthread_t>::iterator it = server->m_conns.begin();
+        while (it != server->m_conns.end()) {
             if (Utils::isThreadExists(*it)) {
                 ++it;
             } else {
                 pthread_join(*it, &retval);
-                server->m_threads.erase(it);
+                server->m_conns.erase(it);
             }
         }
 
@@ -94,7 +106,7 @@ void *ffsdk::socketThread(void *param)
             }
 
             FileHandle fh(clientFd, true);
-            if (server->m_threads.size() < server->maxConnection()) {
+            if (server->m_conns.size() < server->maxConnection()) {
                 ReceiveThreadParam *p = new ReceiveThreadParam();
                 p->fd = clientFd;
                 p->server = server;
@@ -106,7 +118,7 @@ void *ffsdk::socketThread(void *param)
                     send(clientFd, msg, strlen(msg), 0);
                     delete p;
                 } else {
-                    server->m_threads.push_back(tid);
+                    server->m_conns.push_back(tid);
                 }
             } else {
                 fprintf(stderr, "src/NetworkServer.cpp[%d]: socketThread: max connection arrived, exit\n",
