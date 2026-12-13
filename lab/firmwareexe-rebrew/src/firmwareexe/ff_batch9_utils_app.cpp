@@ -15,12 +15,12 @@
 
 class QtLog {
 public:
-    std::string m_s0; // +0x00 (ctor TU: two strings, maxSize, maxFiles)
-    std::string m_s1; // +0x04
+    std::string m_dir; // +0x00 (ctor TU ff_batch10_serial_qtlog.cpp: QtLog(dir,name,...), m_path = dir + "/" + name)
+    std::string m_name; // +0x04
     int m_maxSize;    // +0x08 (ctor TU ff_batch10_serial_qtlog.cpp)
     int m_maxFiles;   // +0x0c (ctor TU ff_batch10_serial_qtlog.cpp)
     int m_fd;         // +0x10
-    std::string m_path; // +0x14 (ctor TU ff_batch10_serial_qtlog.cpp: m_path = m_s0 + "/" + m_s1)
+    std::string m_path; // +0x14 (ctor TU ff_batch10_serial_qtlog.cpp: m_path = m_dir + "/" + m_name)
 
     int openLog();
     int closeLog();
@@ -111,6 +111,7 @@ public:
     QWidgetData *data; // +0x10
 };
 
+// Canonical Ui member named widget in flashforge_ui.cpp (Ui_QrencodeApp); only +0x04 slot touched by changePrinterName(), layout unchanged.
 struct QrencodeAppUi {
     void *pad0;
     QWidgetStub *widget; // +0x04
@@ -137,9 +138,9 @@ void QrencodeApp::changePrinterName()
 class Print {
 public:
     uint8_t pad[0x3dc];
-    float m_coolRightFan; // +0x3dc
+    float m_coolFan;      // +0x3dc (canonical name in print_ui.cpp Print)
     uint8_t pad3e0;       // +0x3e0
-    bool m_fanChanged;    // +0x3e1
+    bool m_coolFanFlag;   // +0x3e1 (canonical name in print_ui.cpp)
 
     void resetCoollingFan();
     void on_coolRightFanDec_clicked();
@@ -149,8 +150,8 @@ public:
 // SYMBOL: _ZN5Print26on_coolRightFanDec_clickedEv
 void Print::on_coolRightFanDec_clicked()
 {
-    m_fanChanged = true;
-    m_coolRightFan = static_cast<float>(m_coolRightFan - 0.099);
+    m_coolFanFlag = true;
+    m_coolFan = static_cast<float>(m_coolFan - 0.099);
     resetCoollingFan();
 }
 

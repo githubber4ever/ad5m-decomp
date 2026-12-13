@@ -226,13 +226,44 @@ size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, v
 
 namespace ffupserver {
 
+// Canonical layout (0x3c bytes) from ff_batch10_o0_sdk2.cpp/ff_batch8_structs.cpp:
+// sn/vid/pid/name/oemName strings, hardwareVersion (0x1c), versions vector at +0x30.
+// Member names/types only; offsets and pad-derived size unchanged, so field
+// accesses below (operator= at +0x24) keep identical codegen.
+struct PkgVersionInfo {
+    int type;        // +0x00
+    int major;       // +0x04
+    int minor;       // +0x08
+    int patch;       // +0x0c
+    int appId;       // +0x10
+    int platform;    // +0x14
+    int buildTime;   // +0x18 (time_t, 4B on ARM32)
+};
+
 struct CheckParam {
-    uint8_t pad[0x3c];
+    std::string sn;                       // +0x00
+    std::string vid;                      // +0x04
+    std::string pid;                      // +0x08
+    std::string name;                     // +0x0c
+    std::string oemName;                  // +0x10
+    PkgVersionInfo hardwareVersion;       // +0x14 (size 0x1c -> ends 0x30)
+    std::vector<PkgVersionInfo> versions; // +0x30 (size 0x0c -> ends 0x3c)
+
     CheckParam &operator=(const CheckParam &other);
 };
 
+// Canonical layout from ff_batch10_o0_sdk2.cpp/ff_batch8_structs.cpp;
+// PackageInfo is opaque here (only passed by ref / stored in pkgs vector).
+struct PackageInfo {
+    uint8_t pad[0x20];
+};
+
 struct PackageUpdateInfo {
-    uint8_t pad[0x18];
+    int code;                      // +0x00
+    std::string msg;               // +0x04
+    std::string sessionId;         // +0x08
+    std::vector<PackageInfo> pkgs; // +0x0c (size 0x0c -> ends 0x18)
+
     PackageUpdateInfo();
     ~PackageUpdateInfo();
 };

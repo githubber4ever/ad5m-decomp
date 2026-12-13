@@ -61,6 +61,7 @@ public:
 
 class QTimer {
 public:
+    // Minimal stub: only isActive()/start() at +0x08 id are touched here.
     uint8_t pad[0x08];
     int id; // +0x08
 
