@@ -165,6 +165,7 @@ public:
     ConnectStatus status() const;
     void setStatus(ConnectStatus s);
 };
+typedef OrcaMulticast::ConnectStatus OrcaConnectStatus;
 
 class RTMPControl {
 public:
@@ -368,7 +369,6 @@ bool OrcaMulticast::getBindStatus()
     return m_bindStatus;
 }
 
-typedef OrcaMulticast::ConnectStatus OrcaConnectStatus;
 // ADDRESS: FIRMWAREEXE 0x0020fed4
 // SYMBOL: _ZNK13OrcaMulticast6statusEv
 OrcaConnectStatus OrcaMulticast::status() const

@@ -1,12 +1,15 @@
 // TU layout (consolidated): -O0 -std=gnu++11 SDK cluster, bodies in
-// firmwareExe VA order grouped by original TU: ffsdk AsyncEntryList /
-// NetworkServer / Utils / ZipImpl subset 0x002752c8..0x0027d5cc, then
+// firmwareExe VA order grouped by original TU: ffsdk asyncEntryListThread
+// 0x002752c8, NetworkServer ctor/start/stop 0x00278f58..0x0027917c,
+// Utils::combine 0x0027b3a4, ZipImpl::fileTime 0x0027d5cc, then
 // CloudClient.cpp generateSnapshot 0x002c8464, then NetworkManager.cpp
 // get 0x002cab78. Interleaved companions live in ff_batch8_ffsdk.cpp /
 // ff_batch8_ffsdk2.cpp / ff_batch8_o0_extra.cpp / ff_batch9_o0_sdk.cpp /
 // ff_batch10_o0_sdk.cpp / ff_batch11_o0_socket.cpp (bound there; not
 // moved). All 8 rows share identical -O0 -std=gnu++11 cflags (toml).
-// Do not merge with -O2 Qt TUs.
+// Do not merge with -O2 Qt TUs. Class declarations for all eight bodies
+// are hoisted above the bodies (ZipImpl/FileInfo/AsyncEntryListParam/
+// FileManager after IOBase); only bodies follow, in VA order.
 
 #include <stdint.h>
 #include <stddef.h>
@@ -20,12 +23,6 @@
 #include <vector>
 #include <functional>
 
-// TU: ff_batch9_o0_sdk2.cpp — -O0 -std=gnu++11 SDK cluster (per-function
-// cflags in rebrew-functions.toml; do NOT merge -O2 Qt bodies here):
-// ffsdk::Utils::combine, ffsdk::NetworkServer (ctor/start/stop),
-// ffsdk::ZipImpl::fileTime, ffsdk::asyncEntryListThread,
-// NetworkManager::get, CloudClient::generateSnapshot. Bodies below
-// are grouped by owning class; VA order per function is in toml.
 struct tm_zip_s {
     unsigned int tm_sec;
     unsigned int tm_min;
@@ -115,6 +112,64 @@ public:
     static void close(int fd);
 };
 
+class ZipImpl {
+public:
+    int fileTime(const std::string &filename, tm_zip_s &tmzip);
+};
+
+// Canonical layout per ff_batch9_o0_sdk.cpp makeFileInfo @0x2751bc
+// (type store +0x00, size +0x04, mtime +0x08, name string +0x0c,
+// user string +0x10); sizeof stays 0x14 (5 words), offsets unchanged.
+// FileType enum spelled as int here to avoid pulling the enum
+// redefinition used in ff_batch9_o0_sdk.cpp (TYPE_NONE/FILE/DIR).
+struct FileInfo {
+    int type;            // +0x00 (FileType: 0 none, 1 file, 2 dir)
+    unsigned int size;   // +0x04
+    long mtime;          // +0x08
+    std::string name;    // +0x0c
+    std::string user;    // +0x10
+    ~FileInfo();
+};
+
+// Canonical names per ff_batch8_o0_extra.cpp AsyncEntryListParam (offsets unchanged).
+struct AsyncEntryListParam {
+    bool b0;                                                        // +0x00
+    bool b1;                                                        // +0x01
+    bool b2;                                                        // +0x02
+    std::string dir;                                                // +0x04
+    std::string filter;                                             // +0x08
+    std::vector<std::string> exts;                                  // +0x0c
+    std::function<void(int, const std::vector<FileInfo> &)> cb;     // +0x18
+
+    AsyncEntryListParam(const AsyncEntryListParam &other);
+    ~AsyncEntryListParam();
+};
+
+class FileManager {
+public:
+    static int entryList(std::vector<FileInfo> &list, const std::string &path,
+                         bool a, bool b, bool c,
+                         const std::string &filter, const std::vector<std::string> &exts);
+};
+
+void *asyncEntryListThread(void *arg);
+
+} // namespace ffsdk
+
+// ADDRESS: FIRMWAREEXE 0x002752c8
+// SYMBOL: _ZN5ffsdk20asyncEntryListThreadEPv
+void *ffsdk::asyncEntryListThread(void *arg)
+{
+    std::vector<ffsdk::FileInfo> list;
+    ffsdk::AsyncEntryListParam param(*static_cast<ffsdk::AsyncEntryListParam *>(arg));
+    delete static_cast<ffsdk::AsyncEntryListParam *>(arg);
+    int ret = ffsdk::FileManager::entryList(list, param.dir, param.b0, param.b1, param.b2, param.filter, param.exts);
+    if (param.cb) {
+        param.cb(ret, list);
+    }
+    pthread_exit(&ret);
+}
+
 // ADDRESS: FIRMWAREEXE 0x00278f58
 // SYMBOL: _ZN5ffsdk13NetworkServerC1ERKSsjbi
 ffsdk::NetworkServer::NetworkServer(const std::string &ip, unsigned int port, bool flag, int timeout)
@@ -186,11 +241,6 @@ std::string ffsdk::Utils::combine(const std::string &dir, const std::string &nam
     return prefix + name;
 }
 
-class ZipImpl {
-public:
-    int fileTime(const std::string &filename, tm_zip_s &tmzip);
-};
-
 // ADDRESS: FIRMWAREEXE 0x0027d5cc
 // SYMBOL: _ZN5ffsdk7ZipImpl8fileTimeERKSsR8tm_zip_s
 int ffsdk::ZipImpl::fileTime(const std::string &filename, tm_zip_s &tmzip)
@@ -212,59 +262,6 @@ int ffsdk::ZipImpl::fileTime(const std::string &filename, tm_zip_s &tmzip)
     tmzip.tm_mon = filedate->tm_mon;
     tmzip.tm_year = filedate->tm_year;
     return ret;
-}
-
-// Canonical layout per ff_batch9_o0_sdk.cpp makeFileInfo @0x2751bc
-// (type store +0x00, size +0x04, mtime +0x08, name string +0x0c,
-// user string +0x10); sizeof stays 0x14 (5 words), offsets unchanged.
-// FileType enum spelled as int here to avoid pulling the enum
-// redefinition used in ff_batch9_o0_sdk.cpp (TYPE_NONE/FILE/DIR).
-struct FileInfo {
-    int type;            // +0x00 (FileType: 0 none, 1 file, 2 dir)
-    unsigned int size;   // +0x04
-    long mtime;          // +0x08
-    std::string name;    // +0x0c
-    std::string user;    // +0x10
-    ~FileInfo();
-};
-
-// Canonical names per ff_batch8_o0_extra.cpp AsyncEntryListParam (offsets unchanged).
-struct AsyncEntryListParam {
-    bool b0;                                                        // +0x00
-    bool b1;                                                        // +0x01
-    bool b2;                                                        // +0x02
-    std::string dir;                                                // +0x04
-    std::string filter;                                             // +0x08
-    std::vector<std::string> exts;                                  // +0x0c
-    std::function<void(int, const std::vector<FileInfo> &)> cb;     // +0x18
-
-    AsyncEntryListParam(const AsyncEntryListParam &other);
-    ~AsyncEntryListParam();
-};
-
-class FileManager {
-public:
-    static int entryList(std::vector<FileInfo> &list, const std::string &path,
-                         bool a, bool b, bool c,
-                         const std::string &filter, const std::vector<std::string> &exts);
-};
-
-void *asyncEntryListThread(void *arg);
-
-} // namespace ffsdk
-
-// ADDRESS: FIRMWAREEXE 0x002752c8
-// SYMBOL: _ZN5ffsdk20asyncEntryListThreadEPv
-void *ffsdk::asyncEntryListThread(void *arg)
-{
-    std::vector<ffsdk::FileInfo> list;
-    ffsdk::AsyncEntryListParam param(*static_cast<ffsdk::AsyncEntryListParam *>(arg));
-    delete static_cast<ffsdk::AsyncEntryListParam *>(arg);
-    int ret = ffsdk::FileManager::entryList(list, param.dir, param.b0, param.b1, param.b2, param.filter, param.exts);
-    if (param.cb) {
-        param.cb(ret, list);
-    }
-    pthread_exit(&ret);
 }
 
 extern "C" {
