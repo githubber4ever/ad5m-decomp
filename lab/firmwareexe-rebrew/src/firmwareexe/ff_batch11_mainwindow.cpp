@@ -390,6 +390,13 @@ struct Ui_MainWindow {
     QPushButton *btnInfo;           // +0x9c (w_9c/btnInfo + info.png icon there)
 };
 
+class FanRunInfo {
+public:
+    uint8_t pad[0x24];
+    FanRunInfo();
+    void initFanInfo();
+};
+
 class MainWindow : public QWidget {
 public:
     static MainWindow *instMainWindow;
@@ -462,6 +469,7 @@ public:
 
     static void *ntpSyncThread(void *arg);
 
+    void initFanRunInfo();
     void doErrorKlipper(QString msg);
     QString getErrorCode();
     void setWifiNoNetStatus(bool status);
@@ -530,6 +538,14 @@ public:
     void doCloudSliceEnd();
     void doCloudSliceCompleted();
 };
+
+// ADDRESS: FIRMWAREEXE 0x00044cb0
+// SYMBOL: _ZN10MainWindow14initFanRunInfoEv
+void MainWindow::initFanRunInfo()
+{
+    m_isPausePrint = true;
+    ffsdk::Singleton<FanRunInfo>::instance()->initFanInfo();
+}
 
 // ADDRESS: FIRMWAREEXE 0x00044968
 // SYMBOL: _ZN10MainWindow14doErrorKlipperE7QString
