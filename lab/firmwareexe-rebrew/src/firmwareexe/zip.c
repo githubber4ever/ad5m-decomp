@@ -92,7 +92,8 @@ typedef struct unz_file_info64_s {
     uint8_t pad[0x28];
     unsigned long size_filename;    /* +0x28 */
     unsigned long size_extrafield;  /* +0x2c */
-    uint8_t pad2[0x28];
+    unsigned long size_comment;     /* +0x30 (unzip.c twin layout) */
+    uint8_t pad2[0x24];
 } unz_file_info64;
 typedef struct unz_file_info64_internal_s {
     uint8_t pad[0x40];
