@@ -15,6 +15,7 @@ public:
 namespace ffsdk {
 class Mutex {
 public:
+    pthread_mutex_t m_mutex;
     void lock();
     void unlock();
 };

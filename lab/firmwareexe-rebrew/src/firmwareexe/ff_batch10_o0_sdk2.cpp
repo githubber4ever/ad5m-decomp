@@ -214,7 +214,7 @@ public:
     static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *stream);
 };
 
-extern std::vector<std::string> g_defaultHeaders;
+std::vector<std::string> g_defaultHeaders;
 
 class UpdateServerImpl {
 public:

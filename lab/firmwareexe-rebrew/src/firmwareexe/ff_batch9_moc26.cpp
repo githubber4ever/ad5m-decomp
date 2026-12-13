@@ -6,12 +6,12 @@ class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-class QDialog : public QObject {
+class QWidget : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class Language : public QDialog {
+class Language : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
     inline void sig_val(int _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
@@ -88,7 +88,7 @@ void Language::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, vo
 }
 int Language::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
-    _id = QDialog::qt_metacall(_c, _id, _a);
+    _id = QWidget::qt_metacall(_c, _id, _a);
     if (_id < 0) return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
         if (_id < 28) qt_static_metacall(this, _c, _id, _a);
