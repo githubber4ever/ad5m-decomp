@@ -9,14 +9,14 @@ struct gpio_out {
 
 extern void ff_flash_write_boot_flag(uint32_t flag);
 #ifdef BOARD_EBOARD
-extern uint8_t ff_eboard_led_flag;
+extern uint8_t ff_button0_state;
 extern uint8_t ff_eboard_swtimer_flag;
 #else
 extern void uart5_dma_send_10(void);
 extern uint8_t uart5_tx_buf[16];
-extern uint8_t ff_exti15_flag;
-extern uint8_t ff_loadcell_h1_ack;
 extern uint8_t ff_button0_state;
+extern uint8_t ff_loadcell_h1_ack;
+extern uint8_t ff_button1_state;
 #endif
 
 static inline void ff_nvic_system_reset(void) {
@@ -48,7 +48,7 @@ void gpio_out_write(struct gpio_out g, uint32_t val) {
                 ff_flash_write_boot_flag(1U);
                 ff_nvic_system_reset();
             } else if (g.bit == 2U) {
-                ff_eboard_led_flag = 0;
+                ff_button0_state = 0;
             }
         } else {
             regs->PBSC = g.bit;
@@ -60,7 +60,7 @@ void gpio_out_write(struct gpio_out g, uint32_t val) {
             regs->PBSC = g.bit;
         } else if (regs == (GPIO_Module *)0x40011400UL) {
             if (g.bit == 0x0400U)
-                ff_exti15_flag = 0;
+                ff_loadcell_h1_ack = 0;
         } else if (regs == (GPIO_Module *)0x40012000UL) {
             switch (g.bit) {
             case 1U:
@@ -69,7 +69,7 @@ void gpio_out_write(struct gpio_out g, uint32_t val) {
                 ff_nvic_system_reset();
                 break;
             case 2U:
-                ff_loadcell_h1_ack = 0;
+                ff_button0_state = 0;
                 break;
             case 4U:
                 uart5_tx_buf[0] = 'H';
@@ -109,7 +109,7 @@ void gpio_out_write(struct gpio_out g, uint32_t val) {
 #ifdef BOARD_EBOARD
             ff_eboard_swtimer_flag = 0;
 #else
-            ff_button0_state = 0;
+            ff_button1_state = 0;
 #endif
             return;
         }

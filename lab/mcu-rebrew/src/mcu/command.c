@@ -47,7 +47,7 @@ extern const struct command_parser command_index[];
 extern const struct command_encoder encode_ack;
 extern uint16_t crc16_ccitt(uint8_t *buf, uint_fast8_t len);
 extern void console_sendf(const struct command_encoder *ce, va_list args);
-extern void irq_poll(void);
+extern void irq_wait(void);
 extern void sched_report_shutdown(void);
 
 // ADDRESS: MCU 0x08001318
@@ -289,7 +289,7 @@ void command_dispatch(uint8_t *buf, uint_fast8_t msglen) {
             sched_report_shutdown();
             continue;
         }
-        irq_poll();
+        irq_wait();
         cp->func(args);
     }
 }

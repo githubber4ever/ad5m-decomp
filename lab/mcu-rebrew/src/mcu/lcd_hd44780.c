@@ -31,12 +31,12 @@ extern struct gpio_out gpio_out_setup(uint32_t pin, uint32_t val);
 extern void gpio_out_write(struct gpio_out g, uint32_t val);
 extern void gpio_out_toggle(struct gpio_out g);
 extern uint32_t timer_from_us(uint32_t us);
-extern void irq_poll(void);
+extern void irq_wait(void);
 
 static inline void ndelay(uint32_t nsecs) {
     uint32_t end = timer_read_time() + timer_from_us(nsecs * 1000) / 1000000;
     while (timer_is_before(timer_read_time(), end))
-        irq_poll();
+        irq_wait();
 }
 
 // ADDRESS: MCU 0x08001ecc
@@ -107,7 +107,7 @@ static inline void hd44780_xmit(struct hd44780 *h, uint8_t len, uint8_t *data) {
     while (len--) {
         uint8_t b = *data++;
         while (timer_read_time() - last_cmd_time < cmd_wait_ticks)
-            irq_poll();
+            irq_wait();
         hd44780_xmit_byte(h, b);
         last_cmd_time = timer_read_time();
     }

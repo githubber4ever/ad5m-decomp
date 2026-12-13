@@ -60,9 +60,11 @@ COMMON_LINK_ALIASES = [
     "neopixel_shutdown=lcd_st7920_shutdown",
     "endstop_shutdown=hd44780_shutdown",
     "thermocouple_shutdown=tmcuart_shutdown",
-    "stepper_task=tmcuart_task",
-    "mpu9250_task=counter_task",
     "stepper_event=stepper_event_edge",
+    "NVIC_PriorityGroupConfig=SysTick_CLKSourceConfig",
+    "run_init_funcs=ctr_run_initfuncs",
+    "run_shutdown_funcs=ctr_run_shutdownfuncs",
+    "run_task_funcs=ctr_run_taskfuncs",
 ]
 
 TARGETS = {
@@ -76,6 +78,8 @@ TARGETS = {
         "expected_active_vecs": 18,
         "link_aliases": [
             *COMMON_LINK_ALIASES,
+            "stepper_task=tmcuart_task",
+            "mpu9250_task=counter_task",
             "init_fn_1=ff_swtimer_init",
             "init_fn_2=uart5_init",
             "init_fn_3=uart4_init",
@@ -85,8 +89,13 @@ TARGETS = {
             "watchdog_reset=ff_swtimer_poll",
             "DMA_GetIntStatus=DMA_GetFlagStatus",
             "DMA_ClrIntPendingBit=DMA_ClearFlag",
+            "ff_boot_buf=uart5_tx_buf",
+            "ff_uart5_tx_buf=uart5_tx_buf",
+            "ff_button2_state=ff_loadcell_h1_ack",
+            "ff_pt100_temp_x10=ff_tvoc_value",
+            "ff_sensor_raw=ff_loadcell_val1",
         ],
-        "link_undefined": ["SysTick_CLKSourceConfig", "_fini"],
+        "link_undefined": ["_fini"],
     },
     "eboard": {
         "define": "-DBOARD_EBOARD=1",
@@ -98,11 +107,15 @@ TARGETS = {
         "expected_active_vecs": 12,
         "link_aliases": [
             *COMMON_LINK_ALIASES,
+            "stepper_task=tmcuart_task",
+            "mpu9250_task=counter_task",
             "init_fn_1=ff_eboard_led_init",
             "init_fn_2=ff_swtimer_init",
             "init_fn_3=ff_tim4_init",
+            "ff_eboard_magic_cb=DebugMon_Handler",
+            "ff_therm_err_code=ff_shutdown_code",
         ],
-        "link_undefined": ["ff_swtimer_poll", "ff_uart_noop", "SysTick_CLKSourceConfig", "_fini"],
+        "link_undefined": ["ff_swtimer_poll", "ff_uart_noop", "_fini"],
     },
     "eboard_iap": {
         "define": "-DBOARD_EBOARD_IAP=1",
@@ -210,16 +223,39 @@ def build_target(target: str, verbose: bool = False) -> tuple[Path, Path, Path |
             boot_dir / "cmsis_irq.c",
             boot_dir / "compile_time_request.c",
         ]
-        mcu_srcs = sorted(mcu_dir.glob("*.c"))
-        all_srcs = boot_srcs + mcu_srcs
+        # Pass Klipper core TUs before ff_lookup/board/boot objects so GNU ld
+        # SHF_MERGE string deduplication preserves exact stock string order.
+        klipper_stems = [
+            "adccmds", "basecmd", "buttons", "command", "debugcmds", "endstop",
+            "gpiocmds", "i2ccmds", "lcd_hd44780", "lcd_st7920", "neopixel",
+            "pulse_counter", "pwmcmds", "sched", "sensor_adxl345", "sensor_angle",
+            "sensor_mpu9250", "spi_software", "spicmds", "stepper",
+            "thermocouple", "tmcuart", "trsync",
+        ]
+        board_stems = [
+            "ff_lookup", "ff_uart_dma", "ff_system", "ff_loadcell_tvoc",
+            "n32g45x_it", "ff_gpio_adc", "ff_gpio_write", "armcm_timer",
+            "ff_spi_i2c_pwm", "armcm_boot", "ff_main",
+        ]
+        mcu_by_stem = {p.stem: p for p in mcu_dir.glob("*.c")}
+        ordered_mcu = [mcu_by_stem[s] for s in klipper_stems if s in mcu_by_stem]
+        ordered_mcu += [mcu_by_stem[s] for s in board_stems if s in mcu_by_stem]
+        seen = {p.stem for p in ordered_mcu}
+        ordered_mcu += sorted(p for s, p in mcu_by_stem.items() if s not in seen)
+        all_srcs = ordered_mcu + boot_srcs
 
-        print(f"[{target}] Compiling {len(all_srcs)} sources ({len(boot_srcs)} boot + {len(mcu_srcs)} mcu)...")
+        print(f"[{target}] Compiling {len(all_srcs)} sources ({len(boot_srcs)} boot + {len(ordered_mcu)} mcu)...")
         objs = []
         for src in all_srcs:
             obj = obj_dir / f"{src.stem}.o"
+            cflags = list(COMMON_CFLAGS)
+            if src.name == "newlib_crt.c":
+                cflags = ["-Os" if f == "-O2" else f for f in cflags]
+            elif src.name == "compile_time_request.c":
+                cflags.append("-fno-toplevel-reorder")
             cmd = [
                 cc,
-                *COMMON_CFLAGS,
+                *cflags,
                 cfg["define"],
                 f"-I{inc_dir}",
                 "-c",
@@ -416,13 +452,22 @@ def verify_target(target: str, elf_path: Path, bin_path: Path, hex_path: Path | 
             f"({hex_path.name}, {hex_path.stat().st_size:,} B, {len(hex_lines)} records)"
         )
 
-    # 6. Byte-level prefix / overlap summary
+    # 6. Byte-level diff & SHA-256 exact match check
     min_len = min(len(built), len(ref))
     same_bytes = sum(1 for i in range(min_len) if built[i] == ref[i])
+    diff_bytes = max(len(built), len(ref)) - same_bytes
+    built_sha = hashlib.sha256(built).hexdigest()
+    ref_sha = hashlib.sha256(ref).hexdigest()
+    sha_ok = (built_sha == ref_sha) and (diff_bytes == 0)
+    if not sha_ok:
+        ok = False
     print(
-        f"  Raw overlap : {same_bytes:,}/{min_len:,} B identical at same offset "
-        f"({100.0 * same_bytes / min_len:.2f}%)"
+        f"  Byte match  : {same_bytes:,}/{len(ref):,} B identical "
+        f"({100.0 * same_bytes / len(ref):.2f}%, {diff_bytes:,} differing B)"
     )
+    print(f"  SHA-256     : {'PASS (EXACT 1:1 MATCH)' if sha_ok else 'FAIL'}")
+    print(f"    built     : {built_sha}")
+    print(f"    stock     : {ref_sha}")
     print(f"  Overall     : {'PASS' if ok else 'FAIL'}")
     return ok
 

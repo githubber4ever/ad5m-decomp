@@ -163,12 +163,12 @@ void ctr_run_taskfuncs(void) {
     console_task();
     irq_wait();
 #else
-    stepper_task();
+    thermocouple_task();
     irq_wait();
     adxl345_task();
     irq_wait();
     buttons_task();
-    thermocouple_task();
+    stepper_task();
     irq_wait();
     mpu9250_task();
     irq_wait();

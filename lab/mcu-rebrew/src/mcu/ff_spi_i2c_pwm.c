@@ -96,7 +96,33 @@ struct spi_info {
 };
 
 static const struct gpio_pwm_info pwm_regs[24] = {
-    { (TIM_PwmModule *)0x40000000UL, 0, 1, 0x22 },
+    /* TIM2 (0x40000000): PA0..PA3 (no remap), PA15/PB3/PB10/PB11 (full remap) */
+    { (TIM_PwmModule *)0x40000000UL, 0x00, 1, 0x22 },
+    { (TIM_PwmModule *)0x40000000UL, 0x01, 2, 0x22 },
+    { (TIM_PwmModule *)0x40000000UL, 0x02, 3, 0x22 },
+    { (TIM_PwmModule *)0x40000000UL, 0x03, 4, 0x22 },
+    { (TIM_PwmModule *)0x40000000UL, 0x0f, 1, 0x12 },
+    { (TIM_PwmModule *)0x40000000UL, 0x13, 2, 0x12 },
+    { (TIM_PwmModule *)0x40000000UL, 0x1a, 3, 0x12 },
+    { (TIM_PwmModule *)0x40000000UL, 0x1b, 4, 0x12 },
+    /* TIM3 (0x40000400): PA6/PA7/PB0/PB1 (no remap), PC6..PC9 (full remap) */
+    { (TIM_PwmModule *)0x40000400UL, 0x06, 1, 0x12 },
+    { (TIM_PwmModule *)0x40000400UL, 0x07, 2, 0x12 },
+    { (TIM_PwmModule *)0x40000400UL, 0x10, 3, 0x12 },
+    { (TIM_PwmModule *)0x40000400UL, 0x11, 4, 0x12 },
+    { (TIM_PwmModule *)0x40000400UL, 0x26, 1, 0x22 },
+    { (TIM_PwmModule *)0x40000400UL, 0x27, 2, 0x22 },
+    { (TIM_PwmModule *)0x40000400UL, 0x28, 3, 0x22 },
+    { (TIM_PwmModule *)0x40000400UL, 0x29, 4, 0x22 },
+    /* TIM4 (0x40000800): PD12..PD15 (remap), PB6..PB9 (no remap) */
+    { (TIM_PwmModule *)0x40000800UL, 0x3c, 1, 0x22 },
+    { (TIM_PwmModule *)0x40000800UL, 0x3d, 2, 0x22 },
+    { (TIM_PwmModule *)0x40000800UL, 0x3e, 3, 0x22 },
+    { (TIM_PwmModule *)0x40000800UL, 0x3f, 4, 0x22 },
+    { (TIM_PwmModule *)0x40000800UL, 0x16, 1, 0x22 },
+    { (TIM_PwmModule *)0x40000800UL, 0x17, 2, 0x22 },
+    { (TIM_PwmModule *)0x40000800UL, 0x18, 3, 0x22 },
+    { (TIM_PwmModule *)0x40000800UL, 0x19, 4, 0x22 },
 };
 
 extern const struct i2c_info i2c_bus[3];
@@ -184,7 +210,7 @@ struct gpio_pwm gpio_pwm_setup(uint8_t pin, uint32_t cycle_time, uint8_t val) {
         break;
     default:
         ff_shutdown_code = 10;
-        sched_shutdown(lookup_static_string_id("Internal error in PWM"));
+        sched_shutdown(lookup_static_string_id("Invalid PWM channel"));
     }
     regs->CTRL1 |= 1UL;
     return (struct gpio_pwm){ .reg = ccr };
@@ -310,7 +336,7 @@ void i2c_read(struct i2c_config config, uint8_t reg_len, uint8_t *reg,
 struct spi_config spi_setup(uint32_t bus, uint8_t mode, uint32_t rate) {
     if (bus >= 5) {
         ff_shutdown_code = 4;
-        sched_shutdown(lookup_static_string_id("Invalid spi config"));
+        sched_shutdown(lookup_static_string_id("Invalid spi bus"));
     }
     SPI_Module *spi = spi_bus[bus].spi;
     if (!is_enabled_pclock((uint32_t)spi)) {

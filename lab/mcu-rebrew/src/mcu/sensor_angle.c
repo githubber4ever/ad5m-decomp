@@ -50,7 +50,7 @@ extern void sched_del_timer(struct timer *t);
 extern void sched_add_timer(struct timer *t);
 extern void sched_wake_task(struct task_wake *w);
 extern uint32_t timer_from_us(uint32_t us);
-extern void irq_poll(void);
+extern void irq_wait(void);
 
 static uint_fast8_t spi_angle_event(struct timer *timer);
 
@@ -130,7 +130,7 @@ void command_spi_angle_transfer(uint32_t *args) {
         gpio_out_write(cs, 0);
         uint32_t end = timer_read_time() + timer_from_us(1);
         while (!timer_is_before(end, timer_read_time()))
-            irq_poll();
+            irq_wait();
         irq_disable();
         gpio_out_write(cs, 1);
         clock = timer_read_time();

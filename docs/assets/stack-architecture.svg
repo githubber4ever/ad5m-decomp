@@ -195,7 +195,7 @@
   <text x="440.7" y="912.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#4ade80" text-anchor="middle">100%</text>
   <text x="134.0" y="913.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Mainboard Klipper v0.11</text>
   <text x="134.0" y="936.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Mainboard-20230831.bin · UART ttyS5</text>
-  <text x="134.0" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">334/334 funcs matched (31,014 B code)</text>
+  <text x="134.0" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">38,812/38,812 B · 1:1 SHA-256 (334/334)</text>
   <rect x="134.0" y="974" width="330.7" height="8" rx="4" fill="#0b1220"/>
   <rect x="134.0" y="974" width="330.7" height="8" rx="4" fill="#22c55e"/>
   <rect x="492.7" y="886" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
@@ -204,7 +204,7 @@
   <text x="813.3" y="912.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#4ade80" text-anchor="middle">100%</text>
   <text x="506.7" y="913.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Eboard Klipper v0.11</text>
   <text x="506.7" y="936.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Eboard-20231012.hex · UART ttyS1</text>
-  <text x="506.7" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">300/300 funcs matched (25,904 B code)</text>
+  <text x="506.7" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">33,608/33,608 B · 1:1 SHA-256 (300/300)</text>
   <rect x="506.7" y="974" width="330.7" height="8" rx="4" fill="#0b1220"/>
   <rect x="506.7" y="974" width="330.7" height="8" rx="4" fill="#22c55e"/>
   <rect x="865.3" y="886" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>

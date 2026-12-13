@@ -82,18 +82,20 @@ void ff_exti15_init(void) {
     NVIC_Init(&nvic);
 }
 
+extern uint8_t ff_button0_state;
+
 // ADDRESS: MCU 0x08005818
 // ADDRESS: EBOARD 0x08014a6c
 void EXTI15_10_IRQHandler(void) {
 #ifdef BOARD_EBOARD
     if (EXTI_GetITStatus(0x0800UL) != RESET) {
         EXTI_ClrITPendBit(0x0800UL);
-        ff_exti15_flag = 1;
+        ff_button0_state = 1;
     }
 #else
     if (EXTI_GetITStatus(0x8000UL) != RESET) {
         EXTI_ClrITPendBit(0x8000UL);
-        ff_exti15_flag = 1;
+        ff_button0_state = 1;
     }
 #endif
 }
@@ -192,7 +194,7 @@ extern uint8_t ff_uart5_tx_buf[16];
 #define GPIOB ((GPIO_Module *)0x40010c00UL)
 extern void GPIO_SetBits(GPIO_Module *gpio, uint16_t pin);
 extern void GPIO_ResetBits(GPIO_Module *gpio, uint16_t pin);
-extern uint8_t ff_eboard_swtimer_flag;
+extern uint8_t thermocouple_fault_state;
 extern uint8_t ff_eboard_led_flag;
 
 // ADDRESS: EBOARD 0x08014908
@@ -211,7 +213,7 @@ void ff_eboard_led_init(void) {
 // ADDRESS: EBOARD 0x08014c00
 void ff_swtimer_init(void) {
 #ifdef BOARD_EBOARD
-    ff_eboard_swtimer_flag = 0;
+    thermocouple_fault_state = 0;
     ff_swtimer_start(&ff_uart4_timer, 10000U);
 #else
     ff_uart_noop();

@@ -33,7 +33,7 @@ static const uint8_t adc_pins[15] = {
     0, 4, 5, 17, 7, 36, 32, 33, 34, 35, 82, 2, 37, 18, 254
 #endif
 };
-static GPIO_Module *const digital_regs[7] = {
+GPIO_Module *const digital_regs[7] = {
     (GPIO_Module *)0x40010800UL,
     (GPIO_Module *)0x40010C00UL,
     (GPIO_Module *)0x40011000UL,

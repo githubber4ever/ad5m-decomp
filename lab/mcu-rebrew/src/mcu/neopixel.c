@@ -20,7 +20,7 @@ extern struct gpio_out gpio_out_setup(uint32_t pin, uint32_t val);
 extern void gpio_out_toggle_noirq(struct gpio_out g);
 extern void gpio_out_write(struct gpio_out g, uint32_t val);
 extern uint32_t timer_from_us(uint32_t us);
-extern void irq_poll(void);
+extern void irq_wait(void);
 extern void *memcpy(void *dst, const void *src, uint32_t n);
 
 static inline uint32_t ns_to_ticks(uint32_t ns) {
@@ -126,7 +126,7 @@ void command_neopixel_send(uint32_t *args) {
     uint32_t diff = timer_read_time() - last_req_time;
     if (__builtin_expect(diff < reset_min_ticks, 1)) {
         do {
-            irq_poll();
+            irq_wait();
             diff = timer_read_time() - last_req_time;
         } while (diff < reset_min_ticks);
     }

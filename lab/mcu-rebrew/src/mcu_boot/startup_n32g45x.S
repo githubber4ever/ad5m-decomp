@@ -62,7 +62,6 @@ LoopFillZerobss:
     .size Reset_Handler, .-Reset_Handler
 
     .section .text.Default_Handler, "ax", %progbits
-    .weak Default_Handler
     .type Default_Handler, %function
 Default_Handler:
 Infinite_Loop:

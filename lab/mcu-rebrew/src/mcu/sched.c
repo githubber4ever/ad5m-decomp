@@ -11,11 +11,15 @@ struct sched_state {
 #define SF_DONE 0
 #define SF_RESCHEDULE 1
 
-static struct sched_state SchedStatus;
 extern uint32_t shutdown_jmp_buf[16];
 extern struct timer deleted_timer;
 extern struct timer periodic_timer;
 extern struct timer sentinel_timer;
+
+static struct sched_state SchedStatus = {
+    .timer_list = &periodic_timer,
+    .last_insert = &periodic_timer,
+};
 extern uint32_t timer_from_us(uint32_t us);
 extern uint_fast8_t stepper_event(struct timer *t);
 extern int setjmp(void *env) __attribute__((returns_twice));
@@ -31,7 +35,7 @@ extern void init_fn_2(void);
 extern void init_fn_3(void);
 extern void init_fn_4(void);
 extern void init_fn_5(void);
-extern void watchdog_reset(void);
+extern void ff_swtimer_poll(void);
 extern uint8_t ff_boot_buf[4];
 extern uint32_t last_stats_time;
 
@@ -264,14 +268,14 @@ static void run_shutdown(int reason) {
 static void run_tasks(void) {
     last_stats_time = timer_read_time();
     for (;;) {
-        irq_poll();
+        irq_wait();
         if (SchedStatus.tasks_status != 0) {
             last_stats_time -= timer_read_time();
             irq_disable();
             if (SchedStatus.tasks_status != 0) {
                 SchedStatus.tasks_status = -1;
                 do {
-                    irq_wait();
+                    irq_poll();
                 } while (SchedStatus.tasks_status != 0);
             }
             irq_enable();
@@ -282,7 +286,7 @@ static void run_tasks(void) {
         uint32_t cur = timer_read_time();
         stats_update(last_stats_time, cur);
         last_stats_time = cur;
-        watchdog_reset();
+        ff_swtimer_poll();
     }
 }
 

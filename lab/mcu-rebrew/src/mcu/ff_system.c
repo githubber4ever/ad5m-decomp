@@ -75,7 +75,6 @@ struct rcc_info get_rcc_info(uint32_t periph_base) {
     if (periph_base >= 0x40018000UL) {
         return (struct rcc_info){
             .en_reg = &RCC->AHBPCLKEN,
-            .rst_reg = (volatile uint32_t *)0,
             .bit = 1UL << ((periph_base - 0x40018000UL) / 0x400UL),
         };
     }

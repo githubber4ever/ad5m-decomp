@@ -70,14 +70,14 @@ void move_free(void *m) {
 // ADDRESS: MCU 0x08000c1c
 // ADDRESS: EBOARD 0x0801059c
 void *move_alloc(void) {
-    irq_disable();
+    uint32_t flag = irq_save();
     struct move_node *mf = move_free_list;
     if (!mf) {
         ff_shutdown_code = 42;
         sched_shutdown(lookup_static_string_id("Move queue overflow"));
     }
     move_free_list = mf->next;
-    irq_enable();
+    irq_restore(flag);
     return mf;
 }
 

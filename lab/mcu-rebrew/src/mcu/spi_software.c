@@ -25,7 +25,7 @@ extern struct gpio_in gpio_in_setup(uint32_t pin, int32_t pull_up);
 extern uint8_t gpio_in_read(struct gpio_in g);
 extern struct gpio_out gpio_out_setup(uint32_t pin, uint32_t val);
 extern void gpio_out_write(struct gpio_out g, uint32_t val);
-extern void gpio_out_toggle_noirq(struct gpio_out g);
+extern void gpio_out_toggle(struct gpio_out g);
 
 // ADDRESS: MCU 0x08003670
 // ADDRESS: EBOARD 0x08012fb8
@@ -60,19 +60,19 @@ void spi_software_transfer(struct spi_software *ss, uint8_t receive_data,
         uint8_t inbuf = 0;
         for (uint_fast8_t i = 0; i < 8; i++) {
             if (ss->mode & 0x01) {
-                gpio_out_toggle_noirq(ss->sclk);
+                gpio_out_toggle(ss->sclk);
                 gpio_out_write(ss->mosi, outbuf & 0x80);
                 outbuf <<= 1;
-                gpio_out_toggle_noirq(ss->sclk);
+                gpio_out_toggle(ss->sclk);
                 inbuf <<= 1;
                 inbuf |= gpio_in_read(ss->miso);
             } else {
                 gpio_out_write(ss->mosi, outbuf & 0x80);
                 outbuf <<= 1;
-                gpio_out_toggle_noirq(ss->sclk);
+                gpio_out_toggle(ss->sclk);
                 inbuf <<= 1;
                 inbuf |= gpio_in_read(ss->miso);
-                gpio_out_toggle_noirq(ss->sclk);
+                gpio_out_toggle(ss->sclk);
             }
         }
 

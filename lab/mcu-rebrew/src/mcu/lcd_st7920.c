@@ -18,12 +18,12 @@ extern void *oid_lookup(uint8_t oid, void *type);
 extern struct gpio_out gpio_out_setup(uint32_t pin, uint32_t val);
 extern void gpio_out_toggle(struct gpio_out g);
 extern uint32_t timer_from_us(uint32_t us);
-extern void irq_poll(void);
+extern void irq_wait(void);
 
 static inline void ndelay(uint32_t nsecs) {
     uint32_t end = timer_read_time() + timer_from_us(nsecs * 1000) / 1000000;
     while (timer_is_before(timer_read_time(), end))
-        irq_poll();
+        irq_wait();
 }
 
 // ADDRESS: MCU 0x080022bc
@@ -75,7 +75,7 @@ static inline uint32_t
 st7920_xmit_one(struct st7920 *s, uint8_t b, uint32_t last_cmd_time, uint32_t wait_ticks) {
     st7920_xmit_byte(s, b & 0xf0);
     while (wait_ticks > timer_read_time() - last_cmd_time)
-        irq_poll();
+        irq_wait();
     st7920_xmit_byte(s, (b << 4) & 0xf0);
     return timer_read_time();
 }

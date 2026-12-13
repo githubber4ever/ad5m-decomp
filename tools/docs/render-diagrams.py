@@ -394,7 +394,7 @@ def render_stack_architecture() -> str:
                 StackCard(
                     title="Mainboard Klipper v0.11",
                     line1="Mainboard-20230831.bin · UART ttyS5",
-                    line2="334/334 funcs matched (31,014 B code)",
+                    line2="38,812/38,812 B · 1:1 SHA-256 (334/334)",
                     pct=100.0,
                     pct_label="100%",
                     status="done",
@@ -402,7 +402,7 @@ def render_stack_architecture() -> str:
                 StackCard(
                     title="Eboard Klipper v0.11",
                     line1="Eboard-20231012.hex · UART ttyS1",
-                    line2="300/300 funcs matched (25,904 B code)",
+                    line2="33,608/33,608 B · 1:1 SHA-256 (300/300)",
                     pct=100.0,
                     pct_label="100%",
                     status="done",

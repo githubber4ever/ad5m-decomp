@@ -39,8 +39,15 @@ extern void DMA1_Channel8_IRQHandler(void);
 typedef void (*vector_fn)(void);
 
 #ifdef BOARD_EBOARD
+extern void ff_uart_noop(void);
+#define VEC_NMI      ff_uart_noop
+#define VEC_SVC      NMI_Handler
+#define VEC_DEBUGMON SVC_Handler
 #define VEC_TRAILER ((vector_fn)0xFFFFFFFFUL)
 #else
+#define VEC_NMI      NMI_Handler
+#define VEC_SVC      SVC_Handler
+#define VEC_DEBUGMON DebugMon_Handler
 #define VEC_TRAILER ((vector_fn)0x00000000UL)
 #endif
 
@@ -49,7 +56,7 @@ const vector_fn g_pfnVectors[100] = {
     /* Cortex-M4 Core Exceptions (0..15) */
     (vector_fn)(&_estack),          /*  0: Initial Stack Pointer (0x20020000) */
     Reset_Handler,                  /*  1: Reset_Handler */
-    NMI_Handler,                    /*  2: NMI_Handler */
+    VEC_NMI,                        /*  2: NMI_Handler */
     HardFault_Handler,              /*  3: HardFault_Handler */
     MemManage_Handler,              /*  4: MemManage_Handler */
     BusFault_Handler,               /*  5: BusFault_Handler */
@@ -58,8 +65,8 @@ const vector_fn g_pfnVectors[100] = {
     0,                              /*  8: Reserved */
     0,                              /*  9: Reserved */
     0,                              /* 10: Reserved */
-    SVC_Handler,                    /* 11: SVC_Handler */
-    DebugMon_Handler,               /* 12: DebugMon_Handler */
+    VEC_SVC,                        /* 11: SVC_Handler */
+    VEC_DEBUGMON,                   /* 12: DebugMon_Handler */
     0,                              /* 13: Reserved */
     Default_Handler,                /* 14: PendSV_Handler */
     SysTick_Handler,                /* 15: SysTick_Handler */
