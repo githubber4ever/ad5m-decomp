@@ -80,11 +80,22 @@ class QToolButton;
 //   +0x20 m_letterBtns[26]  (slot_click_btn_file compares sender())
 //   +0x88 m_specialBtns[9]  (slot_special_clicked compares sender())
 //   +0xac m_text            (on_toolButton_del_pressed edits it)
-//   +0xb0.. tail names/offsets carried over verbatim from
-//   ff_batch11_kb_temp.cpp (still opaque where that TU has no evidence;
-//   m_hidePasswd is the evidenced name). None of the tail members are
-//   accessed by this TU; declaring them keeps sizeof/offsets canonical
-//   without touching any defined function's codegen.
+//   +0xb0.. tail cross-checked against ctor _ZN8KeyboardC1Eb7QString
+//   S0_bbiiS0_P7QWidget 0xe6da8 / dtor 0xe5858 / Enter 0xe5a68:
+//   +0xb0 QString ctor arg2->m_text trimmed source (0xe6e04,0xe597c)
+//   +0xb4 zeroed 0xe6f7a, never read in ctor/dtor/Enter/get_key_letter
+//   +0xb8 zeroed 0xe70be, never read in those functions
+//   +0xb9 m_hidePasswd ctor arg1 (0xe6e1e), read del 0xe53e4/get_key
+//   +0xba toggled with +0xb9 in on_hidePasswd_clicked 0xe5498
+//   +0xbb ctor bool arg3 (0xe6e22); Enter: empty text -> ConfirmDialog
+//     "Can not is empty." (0x3ad61c) at 0xe5c64/0xe5f48
+//   +0xbc ctor bool arg4 (0xe6e2c); Enter: gates range check 0xe5c6e
+//   +0xc0 ctor int arg1 (0xe6e26); Enter: "range is <c0>~<c4>" lower
+//     bound printed 0xe5d3c, compared to trimmed length 0xe5ce4
+//   +0xc4 ctor int arg2 (0xe6e30); Enter: upper bound printed
+//     0xe5dce, compared to trimmed length 0xe60b0
+//   None of the tail members are accessed by this TU; declaring them
+//   keeps sizeof/offsets canonical without touching codegen.
 class Keyboard : public QDialog {
 public:
     uint8_t pad0[0xc];
@@ -94,16 +105,16 @@ public:
     QToolButton *m_letterBtns[26];  // +0x20
     QToolButton *m_specialBtns[9];  // +0x88
     QString m_text;             // +0xac
-    QString m_unkB0;            // +0xb0 (kb_temp: ctor QString arg)
-    uint32_t m_unkB4;           // +0xb4 (kb_temp: zero-init in ctor)
-    bool m_unkB8;               // +0xb8 (kb_temp: zero-init in ctor)
+    QString m_unkB0;            // +0xb0 (ctor QString arg)
+    uint32_t m_unkB4;           // +0xb4 (zeroed in ctor, unread)
+    bool m_unkB8;               // +0xb8 (zeroed in ctor, unread)
     bool m_hidePasswd;          // +0xb9
-    bool m_unkBa;               // +0xba (kb_temp: toggled with m_hidePasswd)
-    bool m_unkBb;               // +0xbb (kb_temp: ctor bool arg)
-    bool m_unkBc;               // +0xbc (kb_temp: ctor bool arg)
+    bool m_unkBa;               // +0xba (toggled with m_hidePasswd)
+    bool m_unkBb;               // +0xbb (ctor bool: reject-empty gate)
+    bool m_unkBc;               // +0xbc (ctor bool: range-check gate)
     uint8_t pad_bd[3];          // +0xbd
-    int m_unkC0;                // +0xc0 (kb_temp: ctor int arg)
-    int m_unkC4;                // +0xc4 (kb_temp: ctor int arg)
+    int m_minLength;            // +0xc0 (ctor int: range lower bound)
+    int m_maxLength;            // +0xc4 (ctor int: range upper bound)
 
     static const QMetaObject staticMetaObject;
 
