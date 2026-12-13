@@ -164,12 +164,16 @@ public:
     ~QTimer();
 };
 
+// m_timer is a pointer, not a by-value QTimer: sibling TUs prove
+// "m_timer = new QTimer(0) at +0x08" (ff_batch8_app_helpers.cpp:240,
+// ff_batch8_ui_dialogs.cpp:578). By-value QTimer (8B) would push
+// m_a/m_b/m_c to +0x10/+0x14/+0x18; pointer keeps them at +0x0c..+0x14.
 class PrintList : public QObject {
 public:
-    QTimer m_timer; // +0x08
-    int m_a;        // +0x0c
-    int m_b;        // +0x10
-    int m_c;        // +0x14
+    QTimer *m_timer; // +0x08
+    int m_a;         // +0x0c
+    int m_b;         // +0x10
+    int m_c;         // +0x14
 
     PrintList();
     virtual ~PrintList();
