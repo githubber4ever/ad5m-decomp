@@ -214,6 +214,10 @@ def stage_model_overlay(
 
     # Validate selected model JSON descriptor.
     descriptor = json.loads(json_keep.read_text(encoding="utf-8"))
+    if not isinstance(descriptor, dict):
+        raise ValueError(
+            f"Model JSON {json_keep} must contain a JSON object, got {type(descriptor).__name__}"
+        )
     if descriptor.get("model_id") != model:
         raise ValueError(
             f"Model JSON {json_keep} has model_id={descriptor.get('model_id')!r}, expected {model!r}"
@@ -303,7 +307,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             splashes_dir=args.splashes_dir,
             ensure_mountpoints=not args.no_mountpoints,
         )
-    except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
