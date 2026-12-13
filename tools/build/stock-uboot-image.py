@@ -103,7 +103,7 @@ def read(path):
 
 if __name__ == '__main__':
     try:
-        operation = sys.argv[1]
+        operation = sys.argv[1] if len(sys.argv) > 1 else ''
         if operation == 'extract-dtb' and len(sys.argv) == 4:
             result = reference_dtb(read(Path(sys.argv[2])))
         elif operation == 'pack' and len(sys.argv) == 6:

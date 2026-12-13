@@ -23,7 +23,15 @@ class StandbyWrapperTests(unittest.TestCase):
             marker = '+++ b/core/arch/arm/plat-sun8iw20p1/standby_blob.S\n'
             self.assertIn(marker, patch)
             text = patch.split(marker, 1)[1]
-            assembly = '\n'.join(line[1:] for line in text.splitlines() if line.startswith('+')) + '\n'
+            # Bound to this file's diff: stop at the next file header so a
+            # later diff in the patch cannot leak into the generated asm.
+            lines = []
+            for line in text.splitlines():
+                if line.startswith('--- ') or line.startswith('diff --git '):
+                    break
+                if line.startswith('+') and not line.startswith('+++'):
+                    lines.append(line[1:])
+            assembly = '\n'.join(lines) + '\n'
             (out / 'wrapper.S').write_text(assembly)
             subprocess.run([CROSS + 'gcc', '-c', '-marm', '-march=armv7-a',
                             '-DSUNXI_STANDBY_BINARY="' + str(out / 'payload/standby.bin') + '"',
