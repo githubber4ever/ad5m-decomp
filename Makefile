@@ -1,8 +1,9 @@
 # Top-level Makefile for maci0/ad5m-decomp
 SHELL := /usr/bin/env bash
 
-REBREW ?= $(shell command -v rebrew 2>/dev/null || ([ -x .venv/bin/rebrew ] && echo "$$PWD/.venv/bin/rebrew") || ([ -x ../rebrew/.venv/bin/rebrew ] && echo "$$PWD/../rebrew/.venv/bin/rebrew") || echo rebrew)
-PYTEST ?= $(shell ([ -x .venv/bin/pytest ] && echo "$$PWD/.venv/bin/pytest") || command -v pytest 2>/dev/null || echo "python3 -m pytest")
+PRIMARY_ROOT := $(shell d=$$(git rev-parse --git-common-dir 2>/dev/null) && cd "$$d/.." 2>/dev/null && pwd || pwd)
+REBREW ?= $(shell command -v rebrew 2>/dev/null || ([ -x .venv/bin/rebrew ] && echo "$$PWD/.venv/bin/rebrew") || ([ -x "$(PRIMARY_ROOT)/.venv/bin/rebrew" ] && echo "$(PRIMARY_ROOT)/.venv/bin/rebrew") || ([ -x ../rebrew/.venv/bin/rebrew ] && echo "$$PWD/../rebrew/.venv/bin/rebrew") || echo rebrew)
+PYTEST ?= $(shell ([ -x .venv/bin/pytest ] && echo "$$PWD/.venv/bin/pytest") || ([ -x "$(PRIMARY_ROOT)/.venv/bin/pytest" ] && echo "$(PRIMARY_ROOT)/.venv/bin/pytest") || command -v pytest 2>/dev/null || echo "python3 -m pytest")
 PYTHON ?= python3
 
 .PHONY: help setup setup-submodules setup-qt setup-toolchains setup-toolchains-labs setup-tools \

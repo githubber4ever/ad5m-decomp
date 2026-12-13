@@ -91,6 +91,12 @@ def main() -> int:
         "build",
         "run 'make setup' in primary checkout first",
     )
+    rc |= _link_dir(
+        repo_root,
+        primary_root,
+        ".venv",
+        "run 'make setup-tools' in primary checkout first",
+    )
     return rc
 
 

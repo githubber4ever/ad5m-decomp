@@ -1,6 +1,6 @@
 # Build artifacts, proprietary reference binaries & downloaded SDK/toolchain caches
-/build/
-/original/
+/build
+/original
 /out/
 /dist/
 *.o
@@ -18,7 +18,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.venv/
+.venv
 
 # Proprietary reference inputs (never commit)
 stock.elf
