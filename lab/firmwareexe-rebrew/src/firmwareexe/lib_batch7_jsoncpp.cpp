@@ -19,8 +19,8 @@
 // OurReader::good (0x002bbbac) below carry ADDRESS anchors but no
 // toml SIZE/cflags row yet (28B each in .symtab, both match at
 // -O0 -std=gnu++11 -fno-exceptions). Until those two rows are
-// registered, `rebrew test <file>` (pinned) and single-VA tests
-// skip them (no SIZE); the pinned flag set is authoritative.
+// registered, `rebrew test <file>` SKIPs them (no SIZE row;
+// LINT ERROR Invalid SIZE 0); single-VA tests with --size 28 match.
 // The C++11 move-assignment declaration is guarded (see
 // Value::operator=): under project-default flags (no -std pin, i.e.
 // gnu++98) `&&` is a compile error, so the pre-C++11 spelling is
