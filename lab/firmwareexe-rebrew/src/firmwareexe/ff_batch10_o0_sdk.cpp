@@ -56,6 +56,8 @@ struct sub_match {
     BidiIterator second;
     bool matched;
     std::string str() const;
+    template <class ST, class SA>
+    operator std::basic_string<char, ST, SA>() const;
 };
 
 template <class BidiIterator, class Allocator = std::allocator<sub_match<BidiIterator> > >
@@ -65,6 +67,8 @@ public:
     explicit match_results(const Allocator &a = Allocator());
     ~match_results();
     const sub_match<BidiIterator> &operator[](int sub) const;
+    const sub_match<BidiIterator> &prefix() const;
+    const sub_match<BidiIterator> &suffix() const;
 };
 
 typedef match_results<std::string::const_iterator> smatch;
@@ -96,14 +100,29 @@ class Utils {
 public:
     static bool isThreadExists(pthread_t tid);
     static int createThread(pthread_t *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
+    static std::string trim(const std::string &str);
     static std::vector<std::string> split(const std::string &str);
+    static std::vector<std::string> split(const std::string &str, const boost::regex &reg, bool keepEmpty);
     static int killall(const std::string &name);
     static int system(const std::string &cmd);
 };
 
 
+struct unz_global_info_s {
+    unsigned long number_entry;
+    unsigned long size_comment;
+};
+typedef struct unz_global_info_s unz_global_info;
+
+extern "C" {
+int unzGetGlobalInfo(void *file, unz_global_info *pInfo);
+int unzGoToNextFile(void *file);
+}
+
 class ZipImpl {
 public:
+    int uncompress(void *uf, const std::string &filename, const std::string &unzipDir);
+    int uncompressFile(void *uf, const std::string &filename, const std::string &unzipDir);
     int getFileCrc(const std::string &filename, unsigned char *buf, unsigned long size_buf, unsigned long &result_crc);
 };
 
@@ -675,6 +694,28 @@ std::vector<std::string> ffsdk::Utils::split(const std::string &str)
     return res;
 }
 
+// ADDRESS: FIRMWAREEXE 0x0027b1a0
+// SYMBOL: _ZN5ffsdk5Utils5splitERKSsRKN5boost11basic_regexIcNS3_12regex_traitsIcNS3_16cpp_regex_traitsIcEEEEEEb
+std::vector<std::string> ffsdk::Utils::split(const std::string &str, const boost::regex &reg, bool keepEmpty)
+{
+    std::vector<std::string> res;
+    std::string cur = str;
+    std::string item;
+    boost::smatch what;
+    while (boost::regex_search(cur, what, reg)) {
+        item = trim(std::string(what.prefix()));
+        if (!item.empty() || keepEmpty) {
+            res.push_back(item);
+        }
+        cur = std::string(what.suffix());
+    }
+    item = trim(cur);
+    if (!item.empty() || keepEmpty) {
+        res.push_back(item);
+    }
+    return res;
+}
+
 // ADDRESS: FIRMWAREEXE 0x0027b65c
 // SYMBOL: _ZN5ffsdk5Utils7killallERKSs
 int ffsdk::Utils::killall(const std::string &name)
@@ -743,6 +784,32 @@ int ffsdk::Utils::system(const std::string &cmd)
 }
 
 // --- ZipImpl (ZipImpl.cpp) ---
+
+// ADDRESS: FIRMWAREEXE 0x0027cdac
+// SYMBOL: _ZN5ffsdk7ZipImpl10uncompressEPvRKSsS3_
+int ffsdk::ZipImpl::uncompress(void *uf, const std::string &filename, const std::string &unzipDir)
+{
+    int ret = 0;
+    unz_global_info info;
+    ret = unzGetGlobalInfo(uf, &info);
+    if (ret != 0) {
+        fprintf(stderr, "src/ZipImpl.cpp[%d]: unzGetGlobalInfo error, %d\n", 211, ret);
+        return -1;
+    }
+    for (unsigned long i = 0; i < info.number_entry; ++i) {
+        if (uncompressFile(uf, filename, unzipDir) != 0) {
+            break;
+        }
+        if (i + 1 < info.number_entry) {
+            ret = unzGoToNextFile(uf);
+            if (ret != 0) {
+                fprintf(stderr, "src/ZipImpl.cpp[%d]: unzGoToNextFile error %d\n", 222, ret);
+                break;
+            }
+        }
+    }
+    return ret;
+}
 
 // ADDRESS: FIRMWAREEXE 0x0027d4c4
 // SYMBOL: _ZN5ffsdk7ZipImpl10getFileCrcERKSsPhmRm
