@@ -54,4 +54,26 @@ void SelectDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
 // (0x00269908); this TU tracks only qt_static_metacall (0x002698c4/.part.1,
 // 0x002698d4). The duplicate definition emitted a second
 // _ZN12SelectDialog11qt_metacallEN11QMetaObject4CallEiPPv vtable slot.
+//
+// Stock split (moc_selectDialog.cpp, .symtab): .part.1 @0x2698c4 (16B,
+// LOCAL) takes (_c in r1, _id in r2) and tails to on_close/on_confirm;
+// the GLOBAL wrapper @0x2698d4 (8B, HIDDEN) forwards r2->r1 and branches
+// to .part.1. qt_metacall @0x269908 calls .part.1 directly. Without an
+// in-TU caller of qt_static_metacall, GCC 4.9 -O2 emits no .part.1 clone
+// (EXTRACT_ERROR) and the wrapper alone is 1/8B. The in-TU qt_metacall
+// below (untracked here; tracked copy lives in moc_metacall.cpp) gives
+// IPA the call edge that produces the split, exactly as in sibling
+// moc15/moc14 TUs.
+int SelectDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 2)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 2;
+    }
+    return _id;
+}
 void _b9_seed_caller(int c, int id) { _b9_seed(c, id); if (c == 1) _b9_seed(0, id); }
