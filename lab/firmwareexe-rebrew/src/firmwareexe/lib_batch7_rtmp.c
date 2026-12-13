@@ -120,6 +120,32 @@ extern int SendDeleteStream(RTMP *r, double dStreamId);
 extern char *AMF_EncodeInt32(char *output, char *outend, int nVal);
 extern int RTMP_SendPacket(RTMP *r, RTMPPacket *packet, int queue);
 extern void AMFProp_Dump(AMFObjectProperty *prop);
+extern void RTMP_Log(unsigned int level, const char *format, ...);
+
+// ADDRESS: FIRMWAREEXE 0x00248be0
+int AMFProp_GetBoolean(AMFObjectProperty *prop)
+{
+    return prop->p_vu.p_number != 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00249040
+void AMF_Dump(AMFObject *obj)
+{
+    int n;
+    RTMP_Log(4, "(object begin)");
+    for (n = 0; n < obj->o_num; n++) {
+        AMFProp_Dump(&obj->o_props[n]);
+    }
+    RTMP_Log(4, "(object end)");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024927c
+void AMF3CD_AddProp(AMF3ClassDef *cd, AVal *prop)
+{
+    if (!(cd->cd_num & 0x0f))
+        cd->cd_props = (AVal *)realloc(cd->cd_props, (cd->cd_num + 16) * sizeof(AVal));
+    cd->cd_props[cd->cd_num++] = *prop;
+}
 
 // ADDRESS: FIRMWAREEXE 0x0024a768
 void RTMP_LogSetOutput(FILE *file)
@@ -145,12 +171,19 @@ unsigned int RTMP_LogGetLevel(void)
     return RTMP_debuglevel;
 }
 
-extern void RTMP_Log(unsigned int level, const char *format, ...);
-
 // ADDRESS: FIRMWAREEXE 0x0024baa0
 void RTMP_UserInterrupt(void)
 {
     RTMP_ctrlC = 1;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024bad0
+void RTMPPacket_Free(RTMPPacket *p)
+{
+    if (p->m_body) {
+        free(p->m_body - 18);
+        p->m_body = NULL;
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bbac
@@ -171,25 +204,18 @@ void RTMP_Free(RTMP *r)
     free(r);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0024dd5c
-void RTMP_UpdateBufferMS(RTMP *r)
-{
-    RTMP_SendCtrl(r, 3, r->m_stream_id, r->m_nBufferMS);
-}
-
 // ADDRESS: FIRMWAREEXE 0x0024c698
 void RTMP_DropRequest(RTMP *r, int i, int freeit)
 {
     AV_erase(r->m_methodCalls, &r->m_numCalls, i, freeit);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0024bad0
-void RTMPPacket_Free(RTMPPacket *p)
+// ADDRESS: FIRMWAREEXE 0x0024cb30
+int RTMPSockBuf_Send(RTMPSockBuf *sb, const char *buf, int len)
 {
-    if (p->m_body) {
-        free(p->m_body - 18);
-        p->m_body = NULL;
-    }
+    if (sb->sb_ssl)
+        return SSL_write(sb->sb_ssl, buf, len);
+    return send_with_timeout(sb->sb_socket, buf, len, 5);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024d880
@@ -202,14 +228,6 @@ void RTMP_DeleteStream(RTMP *r)
     r->m_stream_id = -1;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00251360
-int RTMP_ReconnectStream(RTMP *r, int seekTime)
-{
-    RTMP_DeleteStream(r);
-    RTMP_SendCreateStream(r);
-    return RTMP_ConnectStream(r, seekTime);
-}
-
 // ADDRESS: FIRMWAREEXE 0x0024db10
 int RTMP_Pause(RTMP *r, int DoPause)
 {
@@ -218,30 +236,6 @@ int RTMP_Pause(RTMP *r, int DoPause)
             r->m_channelTimestamp[r->m_mediaChannel] : 0;
     return RTMP_SendPause(r, DoPause, r->m_pauseStamp);
 }
-
-// ADDRESS: FIRMWAREEXE 0x0024cb30
-int RTMPSockBuf_Send(RTMPSockBuf *sb, const char *buf, int len)
-{
-    if (sb->sb_ssl)
-        return SSL_write(sb->sb_ssl, buf, len);
-    return send_with_timeout(sb->sb_socket, buf, len, 5);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00248be0
-int AMFProp_GetBoolean(AMFObjectProperty *prop)
-{
-    return prop->p_vu.p_number != 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0024927c
-void AMF3CD_AddProp(AMF3ClassDef *cd, AVal *prop)
-{
-    if (!(cd->cd_num & 0x0f))
-        cd->cd_props = (AVal *)realloc(cd->cd_props, (cd->cd_num + 16) * sizeof(AVal));
-    cd->cd_props[cd->cd_num++] = *prop;
-}
-
-
 
 // ADDRESS: FIRMWAREEXE 0x0024dbc8
 int RTMP_SendServerBW(RTMP *r)
@@ -262,13 +256,17 @@ int RTMP_SendServerBW(RTMP *r)
     return RTMP_SendPacket(r, &packet, 0);
 }
 
-// ADDRESS: FIRMWAREEXE 0x00249040
-void AMF_Dump(AMFObject *obj)
+// ADDRESS: FIRMWAREEXE 0x0024dd5c
+void RTMP_UpdateBufferMS(RTMP *r)
 {
-    int n;
-    RTMP_Log(4, "(object begin)");
-    for (n = 0; n < obj->o_num; n++) {
-        AMFProp_Dump(&obj->o_props[n]);
-    }
-    RTMP_Log(4, "(object end)");
+    RTMP_SendCtrl(r, 3, r->m_stream_id, r->m_nBufferMS);
 }
+
+// ADDRESS: FIRMWAREEXE 0x00251360
+int RTMP_ReconnectStream(RTMP *r, int seekTime)
+{
+    RTMP_DeleteStream(r);
+    RTMP_SendCreateStream(r);
+    return RTMP_ConnectStream(r, seekTime);
+}
+

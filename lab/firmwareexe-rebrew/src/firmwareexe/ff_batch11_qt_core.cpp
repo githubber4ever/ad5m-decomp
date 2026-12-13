@@ -105,14 +105,6 @@ void SerialObject::setAsynGcodeAdjustChamberFan(QString cmd, QString val)
     sigDelayCmd(cmd);
 }
 
-// ADDRESS: FIRMWAREEXE 0x001b1b8c
-// SYMBOL: _ZN9AppClient32emitCloudDownloadErrorDialogShowE7QStringS0_
-void AppClient::emitCloudDownloadErrorDialogShow(QString, QString msg)
-{
-    MainWindow::instMainWindow->setMainMachineStatus(Machine_Status_Idle);
-    sig_cloudDownloadErrorDialogShow(Icon_Type_Error, msg);
-}
-
 // ADDRESS: FIRMWAREEXE 0x001b1a24
 // SYMBOL: _ZN9AppClient15doStartCheckMd5Ev
 void AppClient::doStartCheckMd5()
@@ -124,4 +116,12 @@ void AppClient::doStartCheckMd5()
     }
     WaitMovieDialog::instWaitMovieDialog->show();
     QCoreApplication::processEvents();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1b8c
+// SYMBOL: _ZN9AppClient32emitCloudDownloadErrorDialogShowE7QStringS0_
+void AppClient::emitCloudDownloadErrorDialogShow(QString, QString msg)
+{
+    MainWindow::instMainWindow->setMainMachineStatus(Machine_Status_Idle);
+    sig_cloudDownloadErrorDialogShow(Icon_Type_Error, msg);
 }
