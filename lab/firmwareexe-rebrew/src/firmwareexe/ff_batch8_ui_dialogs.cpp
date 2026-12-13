@@ -388,61 +388,6 @@ std::string AppClient::getExternalStatus()
     return ret;
 }
 
-// ============================================================
-// CameraRun::CameraRun
-// ============================================================
-
-class CameraRun {
-public:
-    std::string m_dev; // +0x00
-    int m_fd;          // +0x04
-    CameraRun();
-};
-
-// ADDRESS: FIRMWAREEXE 0x000f8378
-// SYMBOL: _ZN9CameraRunC1Ev
-CameraRun::CameraRun()
-{
-    m_fd = -1;
-    m_dev = "/dev/video0";
-}
-
-// ============================================================
-// ClientAPI::ClientAPI / ~ClientAPI
-// ============================================================
-
-class ClientAPI : public QObject {
-public:
-    void *m_dptr;        // +0x04
-    int m_fd;            // +0x08
-    char *m_buf;         // +0x0c
-    int m_bufSize;       // +0x10
-    int m_len;           // +0x14 (ff_batch7_net.cpp ClientAPI::clientClose zeroes m_len at +20)
-    int m_pos;           // +0x18 (ff_batch7_net.cpp ClientAPI::clientClose zeroes m_pos at +24)
-    std::string m_str;   // +0x1c
-
-    ClientAPI();
-    virtual ~ClientAPI();
-};
-
-// ADDRESS: FIRMWAREEXE 0x001508a8
-// SYMBOL: _ZN9ClientAPIC1Ev
-ClientAPI::ClientAPI()
-    : QObject(0), m_fd(-1), m_buf(0), m_bufSize(4096), m_len(0), m_pos(0), m_str("")
-{
-    m_buf = new char[m_bufSize];
-}
-
-// ADDRESS: FIRMWAREEXE 0x00150914
-// SYMBOL: _ZN9ClientAPID1Ev
-ClientAPI::~ClientAPI()
-{
-}
-
-// ============================================================
-// UpdateMainDialog::showCheckProgress
-// ============================================================
-
 enum update_firmware_process {
     PROC_IDLE = 0
 };
@@ -454,6 +399,8 @@ public:
     void setCurrentFirmwareUpdateProcess(update_firmware_process p);
 };
 
+// MainWindow/UpdateManager hoisted above AppClient helpers (same TU):
+// getHlsStreamAddress/doNimLogouted dereference MainWindow::instMainWindow.
 class MainWindow {
 public:
     uint8_t pad0[0x164];
@@ -466,41 +413,8 @@ public:
     bool getNetworkConnectStatus();
 };
 
-class UpdateMainDialog;
-extern MainWindow *g_mainWindow;
-extern UpdateMainDialog *g_updateMainDialog;
-
-class UpdateMainDialog {
-public:
-    uint8_t pad[0x28];
-    QTimer *m_timer; // +0x28
-    bool m_first;    // +0x2c
-
-    int updateProcess();
-    void showCheckProgress();
-};
-
-// ADDRESS: FIRMWAREEXE 0x00183284
-void UpdateMainDialog::showCheckProgress()
-{
-    if (!g_updateMainDialog)
-        return;
-    if (m_first) {
-        m_first = false;
-        if (g_mainWindow->getNetworkConnectStatus()) {
-            update_firmware_process proc;
-            g_mainWindow->m_updateMgr->getCurrentFirmwareUpdateProcess(proc);
-            if (proc == 4 || proc == 8) {
-                g_mainWindow->m_updateMgr->setCheckUpdateStatus(true);
-                g_mainWindow->m_updateMgr->setCurrentFirmwareUpdateProcess(PROC_IDLE);
-            }
-        }
-    }
-    if (updateProcess() < 0) {
-        m_timer->stop();
-    }
-}
-
+// AppClient NIM/HLS helpers (contiguous with getInternal/ExternalStatus above;
+// VA cluster 0x001bxxxx — single class TU per moc_app_client.cpp grouping).
 // ADDRESS: FIRMWAREEXE 0x001b1dbc
 // SYMBOL: _ZN9AppClient19getHlsStreamAddressEv
 std::string AppClient::getHlsStreamAddress()
@@ -577,4 +491,96 @@ void AppClient::doNimDisconnected()
     m_nimBind = false;
     ++m_retryTimes;
     emitRetryTimes(m_retryTimes);
+}
+
+// ============================================================
+// CameraRun::CameraRun
+// ============================================================
+
+class CameraRun {
+public:
+    std::string m_dev; // +0x00
+    int m_fd;          // +0x04
+    CameraRun();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000f8378
+// SYMBOL: _ZN9CameraRunC1Ev
+CameraRun::CameraRun()
+{
+    m_fd = -1;
+    m_dev = "/dev/video0";
+}
+
+// ============================================================
+// ClientAPI::ClientAPI / ~ClientAPI
+// ============================================================
+
+class ClientAPI : public QObject {
+public:
+    void *m_dptr;        // +0x04
+    int m_fd;            // +0x08
+    char *m_buf;         // +0x0c
+    int m_bufSize;       // +0x10
+    int m_len;           // +0x14 (ff_batch7_net.cpp ClientAPI::clientClose zeroes m_len at +20)
+    int m_pos;           // +0x18 (ff_batch7_net.cpp ClientAPI::clientClose zeroes m_pos at +24)
+    std::string m_str;   // +0x1c
+
+    ClientAPI();
+    virtual ~ClientAPI();
+};
+
+// ADDRESS: FIRMWAREEXE 0x001508a8
+// SYMBOL: _ZN9ClientAPIC1Ev
+ClientAPI::ClientAPI()
+    : QObject(0), m_fd(-1), m_buf(0), m_bufSize(4096), m_len(0), m_pos(0), m_str("")
+{
+    m_buf = new char[m_bufSize];
+}
+
+// ADDRESS: FIRMWAREEXE 0x00150914
+// SYMBOL: _ZN9ClientAPID1Ev
+ClientAPI::~ClientAPI()
+{
+}
+
+// ============================================================
+// UpdateMainDialog::showCheckProgress
+// ============================================================
+
+// update_firmware_process/UpdateManager/MainWindow: see hoisted definitions above AppClient helpers.
+
+class UpdateMainDialog;
+extern MainWindow *g_mainWindow;
+extern UpdateMainDialog *g_updateMainDialog;
+
+class UpdateMainDialog {
+public:
+    uint8_t pad[0x28];
+    QTimer *m_timer; // +0x28
+    bool m_first;    // +0x2c
+
+    int updateProcess();
+    void showCheckProgress();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00183284
+void UpdateMainDialog::showCheckProgress()
+{
+    if (!g_updateMainDialog)
+        return;
+    if (m_first) {
+        m_first = false;
+        if (g_mainWindow->getNetworkConnectStatus()) {
+            update_firmware_process proc;
+            g_mainWindow->m_updateMgr->getCurrentFirmwareUpdateProcess(proc);
+            if (proc == 4 || proc == 8) {
+                g_mainWindow->m_updateMgr->setCheckUpdateStatus(true);
+                g_mainWindow->m_updateMgr->setCurrentFirmwareUpdateProcess(PROC_IDLE);
+            }
+        }
+    }
+    if (updateProcess() < 0) {
+        m_timer->stop();
+    }
 }
