@@ -24,9 +24,33 @@
 // FlashConfig -> QWidget (_ZTI11FlashConfig@0x3dc0e8, base TI at +8).
 // Ui_Settings per-field ctor+setObjectName in Ui_Settings::setupUi
 // @0x834c4; Settings flags per initSetting*Widget stores
-// (0x756d8/0x7586c/0x75b14). Qt headers (../third_party/qt via
-// build/upstream-libs) are absent in worktrees; stub bases below
-// preserve the proven offsets, so no Qt include is added here.
+// (0x756d8/0x7586c/0x75b14).
+//
+// Real Qt 4.8.6 headers (staged under build/upstream-libs/qt-4.8.6/include,
+// -I in rebrew-functions.toml Batch-11 flags) replace the former
+// hand-rolled QString/QObject/QWidget stubs: upstream qstring.h
+// provides the exact armv6 QBasicAtomicInt ref/deref (ldrex/add.w/
+// strex/teq, no dmb) and operator+ overloads the binary uses, so
+// no inline asm is needed. Guarded by __has_include like
+// moc_serial_object.cpp/ff_batch9_free_funcs.cpp so non-Qt cflags
+// still parse; stub fallback below preserves proven offsets.
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtGui/QDialog>) && __has_include(<QtGui/QLabel>) && __has_include(<QtGui/QPushButton>) && __has_include(<QtGui/QToolButton>) && __has_include(<QtGui/QFrame>) && __has_include(<QtGui/QTabWidget>) && __has_include(<QtCore/QTimer>) && __has_include(<QtGui/QIcon>)
+#include <QtCore/QString>
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtCore/QTimer>
+#include <QtGui/QDialog>
+#include <QtGui/QFrame>
+#include <QtGui/QIcon>
+#include <QtGui/QLabel>
+#include <QtGui/QPushButton>
+#include <QtGui/QTabWidget>
+#include <QtGui/QToolButton>
+#include <QtGui/QWidget>
+#define SETTINGS_UI_REAL_QT 1
+#endif
+
+#ifndef SETTINGS_UI_REAL_QT
 struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
@@ -200,17 +224,32 @@ inline const QString operator+(const QString &s1, const QString &s2)
     t.append(s2);
     return t;
 }
+#endif // SETTINGS_UI_REAL_QT
 
 class FlashConfig : public QWidget {
 public:
-    uint8_t pad[0x18]; // sizeof(FlashConfig) == 32 (0x20)
+    // sizeof 0x20 (_Znwj in showFlashCloud); -0x0c under real Qt.
+    uint8_t pad[
+#ifdef SETTINGS_UI_REAL_QT
+        0x0c
+#else
+        0x18
+#endif
+    ];
     FlashConfig(QWidget *parent);
     static FlashConfig *instFlashConfig; // _ZN11FlashConfig15instFlashConfigE
 };
 
 class PolarConfig : public QDialog { // _ZTI11PolarConfig base _ZTI7QDialog
 public:
-    uint8_t pad[0x20]; // sizeof(PolarConfig) == 40 (0x28)
+    // sizeof 0x28; -0x0c under real Qt.
+    uint8_t pad[
+#ifdef SETTINGS_UI_REAL_QT
+        0x14
+#else
+        0x20
+#endif
+    ];
     PolarConfig(QWidget *parent);
     static PolarConfig *instPolarConfig; // _ZN11PolarConfig15instPolarConfigE
 };
@@ -231,8 +270,15 @@ public:
 class NetworkWifi : public QDialog {
 public:
     static NetworkWifi *instNetworkWifi; // _ZN11NetworkWifi15instNetworkWifiE
-    uint8_t pad0[0x04]; // +0x08 after vptr+d_ptr
-    uint8_t pad0b[0x34];
+    // sizeof 0x88; pads -0x0c total under real Qt (pad0b).
+    uint8_t pad0[0x04]; // +0x08 after vptr+d_ptr (stub)
+    uint8_t pad0b[
+#ifdef SETTINGS_UI_REAL_QT
+        0x28
+#else
+        0x34
+#endif
+    ];
     uint8_t m_info[0x24]; // WIFINAMESPACE::WifiInfo (ff_batch8_settings_ui.cpp)
     uint8_t pad1[0x04];
     void *m_wifi;         // WIFINAMESPACE::Wifi*
@@ -241,25 +287,53 @@ public:
 };
 class NetworkEth : public QDialog {
 public:
-    uint8_t pad[0x14];
+    // sizeof 0x1c; -0x0c under real Qt.
+    uint8_t pad[
+#ifdef SETTINGS_UI_REAL_QT
+        0x08
+#else
+        0x14
+#endif
+    ];
     static NetworkEth *instNetworkEth; // _ZN10NetworkEth14instNetworkEthE
     NetworkEth(QWidget *parent = 0);
 };
 class NetworkHot : public QDialog {
 public:
-    uint8_t pad[0x30];
+    // sizeof 0x38; -0x0c under real Qt.
+    uint8_t pad[
+#ifdef SETTINGS_UI_REAL_QT
+        0x24
+#else
+        0x30
+#endif
+    ];
     static NetworkHot *instNetworkHot; // _ZN10NetworkHot14instNetworkHotE
     NetworkHot(QWidget *parent = 0);
 };
 class NetworkStatic : public QDialog {
 public:
-    uint8_t pad[0x1c];
+    // sizeof 0x24; -0x0c under real Qt.
+    uint8_t pad[
+#ifdef SETTINGS_UI_REAL_QT
+        0x10
+#else
+        0x1c
+#endif
+    ];
     static NetworkStatic *instNetworkStatic; // _ZN13NetworkStatic17instNetworkStaticE
     NetworkStatic(QWidget *parent = 0);
 };
 class NetworkMode : public QDialog {
 public:
-    uint8_t pad[0x10];
+    // sizeof 0x18; -0x0c under real Qt (would underflow: 0x04).
+    uint8_t pad[
+#ifdef SETTINGS_UI_REAL_QT
+        0x04
+#else
+        0x10
+#endif
+    ];
     static NetworkMode *instNetworkMode; // _ZN11NetworkMode15instNetworkModeE
     NetworkMode(QWidget *parent = 0);
 };
@@ -293,12 +367,22 @@ public:
 template <typename T>
 class Singleton {
 public:
+    // unique_ptr reset() inlines the old-pointer delete
+    // (initSettingCameraWidget cold tails @0x75e38/0x75e56:
+    // ldr/ldr/blx vslot+0x10); raw-pointer assignment leaked it
+    // and shrank the function by 4B under -std=gnu++11 cflags.
     static T *instance()
     {
 #if defined(__GXX_EXPERIMENTAL_CXX0X__) || __cplusplus >= 201103L
         if (!m_instance) {
             MutexLocker locker(&m_mutex);
             if (!m_instance) {
+                // reset(new T()) directly: GCC 4.9.4 evaluates
+                // the argument (operator new 0xa0 + ctor, cold
+                // tails @0x75e38) before reading m_instance for
+                // the delete-old, matching target register use.
+                // A named fresh-pointer local lets GCC reuse the
+                // leftover `1` register for the size (-4B).
                 m_instance.reset(new T());
             }
         }
@@ -476,7 +560,17 @@ struct Ui_Settings {
 
 class Settings : public QDialog {
 public:
-    uint8_t pad0[0x0c];
+    // Base sizes differ stub vs real Qt (see header note): stub
+    // QDialog/QWidget/QObject ends at +0x08, real Qt at +0x14.
+    // pad0 shrinks by 0x0c under real Qt so m_serial/ui and all
+    // later fields keep binary-proven offsets (+0x14/+0x18/+0x24).
+    uint8_t pad0[
+#ifdef SETTINGS_UI_REAL_QT
+        0x00
+#else
+        0x0c
+#endif
+    ];
     SerialObject *m_serial; // +0x14
     Ui_Settings *ui;        // +0x18
     uint8_t pad1[0x24 - 0x1c];
@@ -586,6 +680,10 @@ void Settings::initSettingCalibrationWidget()
     ui->boxPid->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
     ui->boxLevel->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
     ui->boxVitration->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+    // Target stores 1,1,0 interleaved with tr() arg setup
+    // (@0x75814-0x75824: strb 1dc, ldr/tr movt, strb 1dd,
+    // movt, mov r3,r0, strb 1de); grouping/splitting around
+    // the call lets GCC sink stores past it (+8B).
     m_levelChecked = true;
     m_vitrationChecked = true;
     m_pidChecked = false;
@@ -613,7 +711,7 @@ void Settings::initSettingFilterWidget()
 // SYMBOL: _ZN8Settings23initSettingCameraWidgetEv
 void Settings::initSettingCameraWidget()
 {
-    m_cameraWidgetInited = true;
+    m_cameraWidgetInited = 1;
     m_cameraStatus = ffsdk::Singleton<CameraFacade>::instance()->getCameraRunning();
     if (m_cameraStatus) {
         ui->cameraSwitch->setIcon(QIcon(ICON_PATH + "ON.png"));
