@@ -1,3 +1,12 @@
+// TU layout: ffupserver::UpdateServer wrapper (pImpl forwarder),
+// -O0 -std=gnu++11, VA-contiguous 0x002cb160-0x002cb294. Class-owned
+// counterpart to ffupserver.cpp (UpdateServerImpl::stopDownload
+// 0x002ce630 et al.): those Impl bodies live in ff_batch8/9/10_o0_*
+// TUs with fuller UpdateServerImpl layouts; this TU only forwards
+// through shared_ptr<UpdateServerImpl>. Kept separate until a rebrew
+// rebind reconciles the conflicting Impl layouts - do not merge with
+// -O2 Qt TUs, and do not merge across those Impl-layout variants.
+
 #include <stdint.h>
 #include <memory>
 #include <functional>
@@ -66,29 +75,34 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002cb160
+// SYMBOL: _ZN10ffupserver12UpdateServerC1Eib
 ffupserver::UpdateServer::UpdateServer(int a, bool b)
     : m_impl(new UpdateServerImpl(a, b))
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cb1a4
+// SYMBOL: _ZN10ffupserver12UpdateServerD1Ev
 ffupserver::UpdateServer::~UpdateServer()
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cb1c0
+// SYMBOL: _ZN10ffupserver12UpdateServer10setErrorCBERKSt8functionIFviRKSsEE
 void ffupserver::UpdateServer::setErrorCB(const std::function<void(int, const std::string &)> &cb)
 {
     m_impl->setErrorCB(cb);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cb1e4
+// SYMBOL: _ZN10ffupserver12UpdateServer11checkUpdateERNS_17PackageUpdateInfoERKNS_10CheckParamE
 int ffupserver::UpdateServer::checkUpdate(PackageUpdateInfo &info, const CheckParam &param)
 {
     return m_impl->checkUpdate(info, param);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cb210
+// SYMBOL: _ZN10ffupserver12UpdateServer11checkUpdateERKNS_10CheckParamERKSt8functionIFvRKNS_17PackageUpdateInfoEEE
 int ffupserver::UpdateServer::checkUpdate(const CheckParam &param,
                               const std::function<void(const PackageUpdateInfo &)> &cb)
 {
@@ -96,6 +110,7 @@ int ffupserver::UpdateServer::checkUpdate(const CheckParam &param,
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cb23c
+// SYMBOL: _ZN10ffupserver12UpdateServer8downloadERKNS_13DownloadParamERKSt8functionIFvNS_11PackageTypeEddEE
 int ffupserver::UpdateServer::download(const DownloadParam &param,
                            const std::function<void(PackageType, double, double)> &progressCb)
 {
@@ -103,6 +118,7 @@ int ffupserver::UpdateServer::download(const DownloadParam &param,
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cb268
+// SYMBOL: _ZN10ffupserver12UpdateServer8downloadERKNS_13DownloadParamERKSt8functionIFviRKSsEERKS4_IFvNS_11PackageTypeEddEE
 int ffupserver::UpdateServer::download(const DownloadParam &param,
                            const std::function<void(int, const std::string &)> &errCb,
                            const std::function<void(PackageType, double, double)> &progressCb)
@@ -111,6 +127,7 @@ int ffupserver::UpdateServer::download(const DownloadParam &param,
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cb294
+// SYMBOL: _ZN10ffupserver12UpdateServer12stopDownloadEv
 int ffupserver::UpdateServer::stopDownload()
 {
     return m_impl->stopDownload();

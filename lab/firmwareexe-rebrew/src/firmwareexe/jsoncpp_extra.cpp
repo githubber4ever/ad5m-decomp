@@ -9,8 +9,12 @@
 
 // TU layout: AlibabaCloud::OSS::Json Value cluster 0x0033a164..0x0033d84c
 // (-O0 -fno-exceptions -fPIC, LIBRARY) plus StaticString::c_str
-// 0x00341cdc (same class, later VA). Distinct from Json::* in
-// lib_batch9_jsoncpp.cpp (0x002axxxx) - do not merge across namespaces.
+// 0x00341cdc (same class, later VA, kept first for its StaticString
+// definition). Distinct from Json::* in lib_batch9_jsoncpp.cpp
+// (0x002axxxx) and from the interleaved AlibabaCloud::OSS::Json
+// twins in lib_batch9_oss_jsoncpp.cpp / lib_batch8_oss_jsoncpp.cpp
+// (same VAs, non-PIC flags) - do not merge across namespaces or
+// across the -fPIC boundary without a rebrew rebind.
 
 namespace AlibabaCloud {
 namespace OSS {

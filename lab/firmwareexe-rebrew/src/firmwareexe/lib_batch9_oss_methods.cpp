@@ -2,6 +2,11 @@
 // (rebrew-functions.toml LIBRARY rows). VAs span 0x002dc428..0x003604a8
 // across many small OSS classes; each class's other methods live in the
 // other lib_batch9_oss_* TUs by VA cluster - do not merge across -O0/-O2.
+// Class bodies here are deliberately partial (one/two methods per
+// class): sibling ctors/dtors/accessors stay in oss_sdk.cpp and
+// lib_batch7/8/9_oss_{sdk,dtors,ctors_*} with the layouts cited per
+// class below. Consolidating a class into one TU needs a rebrew
+// rebind reconciling those per-TU layouts, not a plain file move.
 
 #include <cstdint>
 #include <string>
