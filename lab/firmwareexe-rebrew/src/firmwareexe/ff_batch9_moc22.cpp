@@ -1,11 +1,15 @@
-// TU boundary (consolidation review): moc unit for PlayCameraVideo
-// only, -O2 per rebrew-functions.toml, VA-contiguous
-// 0x0026cc3c (.part.1 clone) + 0x0026cc88 (qt_static_metacall).
-// Already consolidated as a single-class moc TU; the non-static
-// qt_metacall body (@0x0026ccdc) stays in moc_metacall.cpp and the
-// PlayCameraVideo app slots stay in camera_ui.cpp -- a body move needs
-// a rebrew rebind with binary+toolchain (rebrew source rehome), and
-// _b9_seed below pins the .part.1 clone numbering, so do not inline it.
+// TU boundary (consolidation review): moc qt_static_metacall bodies
+// for PlayCameraVideo (moc_playCameraVideo.cpp STT_FILE unit
+// 0x0026cc3c .part.1 + 0x0026cc88), PrintCompleteDialog
+// (moc_printCompleteDialog.cpp: 0x002699e8), ShowBigPicture
+// (moc_showBigPicture.cpp: 0x0026cb64) and QrencodeApp
+// (moc_qrencodeApp.cpp: 0x0026e104), all -O2 per
+// rebrew-functions.toml. The latter three were rehomed from
+// ff_batch7_app.cpp (mixed-class -O2 leftover TU). qt_metacall
+// dispatcher @0x0026ccdc stays in moc_metacall.cpp; sig_* emitters
+// @0x0026cc90/0x0026cca0, qt_metacast @0x0026ccb0 and app slots stay
+// in their moc_*/camera_ui.cpp units. _b9_seed below pins the
+// PlayCameraVideo .part.1 clone numbering, so do not inline it.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
@@ -16,6 +20,13 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 class QDialog : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+// Stub layouts for the rehomed moc bodies below (PrintCompleteDialog/
+// ShowBigPicture : QDialog, QrencodeApp : QWidget per RTTI in
+// ff_batch7_app.cpp); qt_metacall dispatchers stay in moc_metacall.cpp.
+class QWidget : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
@@ -84,3 +95,103 @@ int PlayCameraVideo::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     return _id;
 }
 void _b9_seed_caller(int c, int id) { _b9_seed(c, id); if (c == 1) _b9_seed(0, id); }
+
+class PrintCompleteDialog : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void on_confirm_clicked();
+    void on_next_clicked();
+    void on_close_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+class ShowBigPicture : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void on_back_clicked();
+    void on_exportBtn_clicked();
+    void on_delectBtn_clicked();
+    void copyFinished();
+    void copyFail();
+    void slot_copySuccessful();
+    void slot_copyFailed();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+class QrencodeApp : public QWidget {
+public:
+    static const QMetaObject staticMetaObject;
+    void showUserName(bool show);
+    void showUserThum(bool show);
+    void showNoNetwork();
+    void connectLost();
+    void onQrAutoRefresh();
+    void on_back_clicked();
+    void on_out_clicked();
+    void on_refresh_clicked();
+    void updateUserInfo();
+    void onGetUserInfoResult(int res);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ADDRESS: FIRMWAREEXE 0x002699e8
+// SYMBOL: _ZN19PrintCompleteDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void PrintCompleteDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        PrintCompleteDialog *_t = static_cast<PrintCompleteDialog *>(_o);
+        switch (_id) {
+        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
+        case 1: QMetaObject::activate(_t, &staticMetaObject, 1, 0); break;
+        case 2: QMetaObject::activate(_t, &staticMetaObject, 2, 0); break;
+        case 3: _t->on_confirm_clicked(); break;
+        case 4: _t->on_next_clicked(); break;
+        case 5: _t->on_close_clicked(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026cb64
+// SYMBOL: _ZN14ShowBigPicture18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// qt_meta_data_ShowBigPicture @0x3ded70: 7 methods, 2 signals (flags 5,5);
+// methods 5,6 are slot_copySuccessful/slot_copyFailed (flags 0xa), stringdata
+// @0x3decd0. Binary tbb dispatch: case5 -> 0x1760b8 slot_copySuccessful,
+// case6 -> 0x1762a8 slot_copyFailed. copyFinished/copyFail @0x1760ac/0x1760b0
+// are non-meta thunks to sig_copySuccessful/sig_copyFailed (signals 0/1).
+void ShowBigPicture::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        ShowBigPicture *_t = static_cast<ShowBigPicture *>(_o);
+        switch (_id) {
+        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
+        case 1: QMetaObject::activate(_t, &staticMetaObject, 1, 0); break;
+        case 2: _t->on_back_clicked(); break;
+        case 3: _t->on_exportBtn_clicked(); break;
+        case 4: _t->on_delectBtn_clicked(); break;
+        case 5: _t->slot_copySuccessful(); break;
+        case 6: _t->slot_copyFailed(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026e104
+// SYMBOL: _ZN11QrencodeApp18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void QrencodeApp::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        QrencodeApp *_t = static_cast<QrencodeApp *>(_o);
+        switch (_id) {
+        case 0: _t->on_back_clicked(); break;
+        case 1: _t->on_out_clicked(); break;
+        case 2: _t->on_refresh_clicked(); break;
+        case 3: _t->updateUserInfo(); break;
+        case 4: _t->onGetUserInfoResult((*reinterpret_cast<int *>(_a[1]))); break;
+        case 5: _t->onQrAutoRefresh(); break;
+        default: ;
+        }
+    }
+}

@@ -47078,12 +47078,15 @@ status = "RELOC"
 measured_at = "2026-12-13T06:57:02+00:00"
 ["FIRMWAREEXE.0x002699e8"]
 size = 78
-file = "src/firmwareexe/ff_batch7_app.cpp"
+file = "src/firmwareexe/ff_batch9_moc22.cpp"
 name = "PrintCompleteDialog::qt_static_metacall"
 kind = "FUNCTION"
 symbol = "_ZN19PrintCompleteDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv"
 status = "RELOC"
 similarity = 53.846153
+moved_from = "src/firmwareexe/ff_batch7_app.cpp"
+updated_by = "rehome"
+updated_at = "2026-12-13T19:01:51+00:00"
 
 ["FIRMWAREEXE.0x002699e8".verification]
 source_hash = "babd8757aa5410b76ac673b913c5fea1e05908d5306acc204b04b158b01c48bc"
@@ -47108,11 +47111,12 @@ status = "RELOC"
 measured_at = "2026-12-13T06:57:02+00:00"
 ["FIRMWAREEXE.0x0026cb64"]
 size = 72
-file = "src/firmwareexe/ff_batch7_app.cpp"
+file = "src/firmwareexe/ff_batch9_moc22.cpp"
 name = "ShowBigPicture::qt_static_metacall"
 kind = "FUNCTION"
 symbol = "_ZN14ShowBigPicture18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv"
 status = "RELOC"
+moved_from = "src/firmwareexe/ff_batch7_app.cpp"
 similarity = 75.0
 
 ["FIRMWAREEXE.0x0026cb64".verification]
@@ -47138,11 +47142,12 @@ status = "RELOC"
 measured_at = "2026-12-13T06:57:03+00:00"
 ["FIRMWAREEXE.0x0026e104"]
 size = 46
-file = "src/firmwareexe/ff_batch7_app.cpp"
+file = "src/firmwareexe/ff_batch9_moc22.cpp"
 name = "QrencodeApp::qt_static_metacall"
 kind = "FUNCTION"
 symbol = "_ZN11QrencodeApp18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv"
 status = "RELOC"
+moved_from = "src/firmwareexe/ff_batch7_app.cpp"
 
 
 # src/firmwareexe/ff_batch7_controllers.cpp (36 functions)
