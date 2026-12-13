@@ -4,9 +4,12 @@
 #include <string>
 
 namespace ffsdk {
+// Canonical layout per ffsdk.cpp/ff_batch8_config_get.cpp: one
+// pthread_mutex_t (24B on ARM32). Same size as the former opaque
+// pad[0x18], so Config m_mutex stays at +0x2f0.
 class Mutex {
 public:
-    uint8_t pad[0x18]; // canonical 24-byte pthread_mutex_t wrapper (ff_batch11_mainwindow.cpp, ffsdk.cpp)
+    pthread_mutex_t m_mutex;
     void lock();
     void unlock();
 };
@@ -786,12 +789,13 @@ extern GetConfigFile *getConfigFile();
 
 class MainWindow {
 public:
-    // Layout cross-checked against polar_flash_client.cpp / ff_batch8_ui_extra.cpp
-    // (same g_mainWindow offsets): cloud state +0x130, polar-state +0x190.
+    // Canonical vs polar_flash_client.cpp:81 (same names/offsets).
+    // ff_batch8_ui_extra.cpp's m_printerState@+0x130 is a different TU's
+    // alias for the same slot; keep m_cloudState.
     uint8_t pad0[0x130];
-    int m_cloudState;   // +0x130 (a.k.a. m_printerState in ff_batch8_ui_extra.cpp)
+    int m_cloudState;   // +0x130
     uint8_t pad134[0x5c];
-    int m_polarState;   // +0x190 (a.k.a. m_printJobState in this TU)
+    int m_polarState;   // +0x190
     void mainDoCircleFanControl(std::string a, std::string b);
     void mainDoCalibration(std::string a, std::string b);
 };
@@ -807,12 +811,17 @@ public:
 
 class PolarClient {
 public:
+    // No QObject base here: polar_flash_client.cpp models PolarClient
+    // : public QObject (pad0[0x20] before m_downloadProgress@+0x28),
+    // while this TU profiles only sendCancelStatus. Offsets below are
+    // that function's verified accesses (mutex@+0x44, flag@+0xf4) in a
+    // base-less projection; do not add QObject without re-proving them.
     uint8_t pad0[0x18];
     std::string m_videoPath; // +0x18
     uint8_t pad1c[0x28];
-    pthread_mutex_t m_mtx;   // +0x44
+    pthread_mutex_t m_mtx;   // +0x44 (polar_flash_client.cpp: m_videoMutex)
     uint8_t pad5c[0x98];
-    bool m_cancelFlag;       // +0xf4
+    bool m_cancelFlag;       // +0xf4 (polar_flash_client.cpp: m_sendingVideo)
 
     void statusUpdate();
     void setPolarPrinterJobId(std::string id);

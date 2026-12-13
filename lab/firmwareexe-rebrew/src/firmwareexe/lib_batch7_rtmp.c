@@ -57,9 +57,14 @@ typedef struct RTMPSockBuf {
     void *sb_ssl;
 } RTMPSockBuf;
 
+// RTMP layout note (see rtmp.c): +0x14 is shared with rtmp.c's
+// m_nBufferMS, +0x2c with m_nServerBW, +0x30 with m_nClientBW; the two
+// TUs use different names for the same upstream slots. Do not "sync"
+// names across TUs: both spellings are RELOC-verified in place, and
+// this TU's 0x41f8 sizeof tail drives RTMP_Alloc's calloc size.
 typedef struct RTMP {
     uint8_t pad0[0x14];
-    int m_nClientBW2;           // +0x14
+    int m_nClientBW2;           // +0x14 (rtmp.c: m_nBufferMS)
     int m_stream_id;            // +0x18
     int m_mediaChannel;         // +0x1c
     uint8_t pad1[0x04];

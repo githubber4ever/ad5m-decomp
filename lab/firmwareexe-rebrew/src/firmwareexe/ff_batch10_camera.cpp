@@ -18,6 +18,12 @@ static inline QDebug qCritical() { return QDebug(QtCriticalMsg); }
 
 class InputCamera {
 public:
+    // Offsets proven by the three RELOC bodies below. camera_ui.cpp's
+    // fuller InputCamera puts m_snapShot@+0x338 / m_cameraOpenStatus@
+    // +0x339 then pad[0x0e] to +0x348: +0x33c/+0x340 here land inside
+    // that pad, so the two spellings are not reconciled field-by-field;
+    // keep the byte-proven +0x33c/+0x340 (see camera_ui.cpp) until
+    // setSnapshotDir disassembly is re-checked.
     uint8_t pad00[0x33c];
     std::string m_snapDir;      // +0x33c
     std::string m_snapFileName; // +0x340

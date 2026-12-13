@@ -11,6 +11,12 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+// PlayCameraVideo is a QWidget in camera_ui.cpp/ff_batch11_print_wifi.cpp
+// (Ui_PlayCameraVideo* ui @+0x18) and QObject in other moc TUs; this TU
+// uses QDialog only as the qt_metacall base hop. Bodies are EXACT
+// (0x0026cc88) / RELOC (0x0026cc3c): do not change the base spelling
+// here without re-verifying qt_metacall at 0x0026ccdc (moc_metacall.cpp).
+
 extern void _b9_dummy0(); extern void _b9_dummy1();
 static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
 class PlayCameraVideo : public QDialog {

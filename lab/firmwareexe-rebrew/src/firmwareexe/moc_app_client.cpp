@@ -10,7 +10,9 @@ public:
     QString(const QString &);
     ~QString();
 };
-enum Icon_Type { ICON_0 = 0, Icon_Type_Error = 1, Icon_Type_Success = 2 };
+// ff_batch11_print_wifi.cpp/orca_server.cpp: Icon_Type_Error=1,
+// Icon_Type_Success=2, no zero enumerator named.
+enum Icon_Type { Icon_Type_Error = 1, Icon_Type_Success = 2 };
 
 class AppClient : public QObject {
 public:

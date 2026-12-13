@@ -62,8 +62,12 @@ public:
 };
 
 namespace ffsdk {
+// Canonical layout per ffsdk.cpp: one pthread_mutex_t (24B on ARM32).
+// Replaces the former empty stub (same &m_mutex offsets everywhere:
+// Config +0x2f0, FanRunInfo +12, CameraWorker +0x38c are all 4-aligned).
 class Mutex {
 public:
+    pthread_mutex_t m_mutex;
     void lock();
     void unlock();
 };
@@ -125,7 +129,10 @@ struct OutputHttp {
 
 class FanRunInfo {
 public:
-    uint8_t pad[12];
+    // ff_batch7_extra.cpp/ff_flashforge_ui.cpp: 12 flag bytes b0..b11
+    // before m_mutex; ff_batch7_extra.cpp ctor clears b0,b1,b2,b3,b5,b6,
+    // b7,b8,b9,b11. This TU only locks m_mutex and returns this.
+    uint8_t flags[12];
     ffsdk::Mutex m_mutex; // +12
     FanRunInfo *getFanInfo();
 };
@@ -153,6 +160,10 @@ public:
 
 class CameraWorker {
 public:
+    // cameraThreadCancelCleanup (0x0021dfa4, RELOC 100%) only evidences
+    // flag@+0x388 + mutex@+0x38c; do not rename to InputCamera fields
+    // (camera_ui.cpp m_cameraThreadExited@+0x388 / m_exitMutex@+0x38c)
+    // without disassembly of the cleanup body.
     uint8_t pad[0x388];
     bool m_cancelled;     // +0x388
     uint8_t pad2[3];
