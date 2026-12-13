@@ -77,6 +77,7 @@ extern QRinput *QRinput_new2(int version, int level);
 extern QRcode *QRcode_encodeStringReal(const char *string, int version, int level, int mqr, int hint, int casesensitive);
 extern QRcode *QRcode_encodeDataReal(const unsigned char *data, int length, int version, int level, int mqr);
 extern QRcode_List *QRcode_encodeDataStructuredReal(int size, const unsigned char *data, int version, int level, int eightbit, int hint, int casesensitive);
+void BitStream_free(BitStream *bstream);
 
 // ADDRESS: FIRMWAREEXE 0x002d317c
 // SYMBOL: MQRraw_free
