@@ -258,7 +258,10 @@ class SerialTransport:
             _, writable, _ = select.select([], [self.fd], [], 2.0)
             if not writable:
                 raise IAPError("Serial write timed out")
-            sent += os.write(self.fd, view[sent:])
+            n = os.write(self.fd, view[sent:])
+            if n <= 0:
+                raise IAPError("Serial write returned 0 bytes")
+            sent += n
         return sent
 
     def read_exact(self, length: int, timeout: float = 5.0) -> bytes:
@@ -409,7 +412,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (IAPError, UnicodeDecodeError, OSError) as exc:
         print(f"eboard-iap: {exc}", file=sys.stderr)
         return 2
-    base_addr, flat = image.to_flat_bytes()
+    try:
+        base_addr, flat = image.to_flat_bytes()
+    except IAPError as exc:
+        print(f"eboard-iap: {exc}", file=sys.stderr)
+        return 2
     img_crc = crc16_ccitt(flat)
 
     if args.dry_run:

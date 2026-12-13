@@ -178,6 +178,8 @@ class SerialTransport:
             if not writable:
                 raise ISPError("Serial write timed out")
             n = os.write(self.fd, view[sent:])
+            if n <= 0:
+                raise ISPError("Serial write returned 0 bytes")
             sent += n
         return sent
 
@@ -400,7 +402,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not fw_path.is_file():
             print(f"nations-isp: firmware not found: {fw_path}", file=sys.stderr)
             return 2
-        image = fw_path.read_bytes()
+        try:
+            image = fw_path.read_bytes()
+        except OSError as exc:
+            print(f"nations-isp: cannot read {fw_path}: {exc}", file=sys.stderr)
+            return 2
 
     if args.dry_run:
         if image is None:
