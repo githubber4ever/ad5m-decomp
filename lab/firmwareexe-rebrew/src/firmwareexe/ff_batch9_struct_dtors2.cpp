@@ -9,20 +9,6 @@ struct CameraRun {
 // SYMBOL: _ZN9CameraRunD1Ev
 CameraRun::~CameraRun() {}
 
-struct AppPrintingInfo {
-    std::string s_0; // +0x00
-    std::string s_1; // +0x04
-    std::string s_2; // +0x08
-    std::string s_3; // +0x0c
-    uint8_t pad_10[0x3c];
-    std::string s_4; // +0x4c
-    std::string s_5; // +0x50
-    ~AppPrintingInfo();
-};
-// ADDRESS: FIRMWAREEXE 0x001d19e8
-// SYMBOL: _ZN15AppPrintingInfoD1Ev
-AppPrintingInfo::~AppPrintingInfo() {}
-
 struct StatusDetailInl {
     std::string s0;  // +0x00
     std::string s1;  // +0x04
@@ -56,3 +42,17 @@ struct PrinterStatus {
 // ADDRESS: FIRMWAREEXE 0x0010afb4
 // SYMBOL: _ZN13PrinterStatusD1Ev
 PrinterStatus::~PrinterStatus() {}
+struct AppPrintingInfo {
+    std::string s_0; // +0x00
+    std::string s_1; // +0x04
+    std::string s_2; // +0x08
+    std::string s_3; // +0x0c
+    uint8_t pad_10[0x3c];
+    std::string s_4; // +0x4c
+    std::string s_5; // +0x50
+    ~AppPrintingInfo();
+};
+// ADDRESS: FIRMWAREEXE 0x001d19e8
+// SYMBOL: _ZN15AppPrintingInfoD1Ev
+AppPrintingInfo::~AppPrintingInfo() {}
+

@@ -71,49 +71,6 @@ public:
     static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *stream);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002ca9e0
-NetworkManager::NetworkManager(long timeout)
-{
-    m_timeout = timeout;
-    pthread_mutex_init(&m_mutex, 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x002caa08
-NetworkManager::~NetworkManager()
-{
-    pthread_mutex_destroy(&m_mutex);
-}
-
-// ADDRESS: FIRMWAREEXE 0x002caa24
-long NetworkManager::getTimeout()
-{
-    pthread_mutex_lock(&m_mutex);
-    long t = m_timeout;
-    pthread_mutex_unlock(&m_mutex);
-    return t;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002caa50
-int NetworkManager::setTimeout(long timeout)
-{
-    pthread_mutex_lock(&m_mutex);
-    m_timeout = timeout;
-    pthread_mutex_unlock(&m_mutex);
-    return 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002cab1c
-size_t NetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *stream)
-{
-    size_t total = size * nmemb;
-    FILE *fp = (FILE *)stream;
-    size_t written = fwrite(ptr, 1, total, fp);
-    if (written < total) {
-        printf("fwrite error: %d\n", ferror(fp));
-        return (size_t)-1;
-    }
-    return total;
-}
 
 class CloudClient {
 public:
@@ -311,6 +268,50 @@ int CloudClient::download(const std::string &path, const std::string &savePath,
 {
     std::string url = m_baseUrl + path;
     return m_netMgr->download(url, savePath, progressCb, ctx);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ca9e0
+NetworkManager::NetworkManager(long timeout)
+{
+    m_timeout = timeout;
+    pthread_mutex_init(&m_mutex, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002caa08
+NetworkManager::~NetworkManager()
+{
+    pthread_mutex_destroy(&m_mutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002caa24
+long NetworkManager::getTimeout()
+{
+    pthread_mutex_lock(&m_mutex);
+    long t = m_timeout;
+    pthread_mutex_unlock(&m_mutex);
+    return t;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002caa50
+int NetworkManager::setTimeout(long timeout)
+{
+    pthread_mutex_lock(&m_mutex);
+    m_timeout = timeout;
+    pthread_mutex_unlock(&m_mutex);
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002cab1c
+size_t NetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *stream)
+{
+    size_t total = size * nmemb;
+    FILE *fp = (FILE *)stream;
+    size_t written = fwrite(ptr, 1, total, fp);
+    if (written < total) {
+        printf("fwrite error: %d\n", ferror(fp));
+        return (size_t)-1;
+    }
+    return total;
 }
 
 namespace ffupserver {

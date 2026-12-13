@@ -596,6 +596,14 @@ QString MainWindow::getMainNetworkIp()
     return ip;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00046338
+// SYMBOL: _ZN10MainWindow23getNetworkConnectStatusEv
+bool MainWindow::getNetworkConnectStatus()
+{
+    QString ip = getMainNetworkIp().trimmed();
+    return !ip.isEmpty() && ip != "192.168.0.240";
+}
+
 // ADDRESS: FIRMWAREEXE 0x00046418
 // SYMBOL: _ZN10MainWindow12doRetryTimesEi
 void MainWindow::doRetryTimes(int times)
@@ -613,6 +621,15 @@ void MainWindow::doRetryTimes(int times)
 void MainWindow::doDebugMemInfo(int mem)
 {
     ui->labelMem->setText(QString().number(mem));
+}
+
+// ADDRESS: FIRMWAREEXE 0x00048820
+// SYMBOL: _ZN10MainWindow16doGuiderTranlateEv
+void MainWindow::doGuiderTranlate()
+{
+    ui->label48->setText(tr("Select the language"));
+    ui->btnSkip44->setText(tr("Skip"));
+    ui->btnNext08->setText(tr("Next"));
 }
 
 // ADDRESS: FIRMWAREEXE 0x00048b34
@@ -636,6 +653,55 @@ void MainWindow::doReadyKlipper()
     QTimer::singleShot(1000, this, SLOT(checkSendCmd()));
 }
 
+// ADDRESS: FIRMWAREEXE 0x00049910
+// SYMBOL: _ZN10MainWindow14showLcdProtectEv
+void MainWindow::showLcdProtect()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    if (getConfigFile()->configFile()->getLcdProtect()) {
+        if (!LcdProtect::instLcdProtect) {
+            LcdProtect::instLcdProtect = new LcdProtect(this);
+            LcdProtect::instLcdProtect->setWindowModality(Qt::WindowModal);
+            LcdProtect::instLcdProtect->setModal(true);
+            LcdProtect::instLcdProtect->show();
+            QCoreApplication::processEvents();
+        }
+    } else {
+        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "lcd protect close";
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004a774
+// SYMBOL: _ZN10MainWindow18initFilamentDetectEv
+void MainWindow::initFilamentDetect()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    if (getConfigFile()->configFile()->getRightFilamentDetect()) {
+        m_serial->setRightFilamentDetect(true);
+    } else {
+        m_serial->setRightFilamentDetect(false);
+    }
+    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=pcb_fan SPEED=0", true, APIType_0, false, false);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004a884
+// SYMBOL: _ZN10MainWindow18initClearEthStatusEv
+void MainWindow::initClearEthStatus()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    if (ethInsertStatus()) {
+        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+        system("killall udhcpc");
+        system("ifconfig eth0 down");
+        sleep(1);
+        system("ifconfig eth0 up");
+        sleep(1);
+        system("ipaddr flush dev eth0");
+        sleep(1);
+    }
+    system("rm /data/camera/*.jpg");
+}
+
 // ADDRESS: FIRMWAREEXE 0x0004aae8
 // SYMBOL: _ZN10MainWindow12setErrorCodeE7QString
 void MainWindow::setErrorCode(QString code)
@@ -646,6 +712,83 @@ void MainWindow::setErrorCode(QString code)
     m_errorCodeMutex.unlock();
 }
 
+// ADDRESS: FIRMWAREEXE 0x0004be28
+// SYMBOL: _ZN10MainWindow12startHotPlugEv
+void MainWindow::startHotPlug()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    m_hotPlug = new HotPlug(0);
+    connect(m_hotPlug, SIGNAL(usbNotifyEvent(QString, dev_action_t, QString)),
+            this, SLOT(slot_usbNotifyEvent(QString, dev_action_t, QString)));
+    connect(m_hotPlug, SIGNAL(cameraNotifyEvent(dev_action_t)),
+            this, SLOT(slot_cameraNotifyEvent(dev_action_t)));
+    m_hotPlug->start();
+    connect(this, SIGNAL(ethNotifyEvent(QString, dev_action_t)),
+            this, SLOT(slot_ethNotifyEvent(QString, dev_action_t)));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004d7a8
+// SYMBOL: _ZN10MainWindow16doChangeUserNameEv
+void MainWindow::doChangeUserName()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    if (m_appClient->getAppConnection()) {
+        if (QrencodeApp::instQrencodeApp) {
+            QrencodeApp::instQrencodeApp->showUserName(true);
+        }
+        if (GuiderQrencode::instGuiderQrencode) {
+            GuiderQrencode::instGuiderQrencode->showUserName(true);
+        }
+    } else {
+        qWarning() << "../source/mainWindow.cpp" << __FUNCTION__ << " disconnect appclient";
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004d8bc
+// SYMBOL: _ZN10MainWindow16doChangeUserThumEv
+void MainWindow::doChangeUserThum()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    if (m_appClient->getAppConnection()) {
+        if (QrencodeApp::instQrencodeApp) {
+            QrencodeApp::instQrencodeApp->showUserThum(true);
+        }
+        if (GuiderQrencode::instGuiderQrencode) {
+            GuiderQrencode::instGuiderQrencode->showUserThum(true);
+        }
+    } else {
+        qWarning() << "../source/mainWindow.cpp" << __FUNCTION__ << " disconnect appclient";
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004dd30
+// SYMBOL: _ZN10MainWindow24startOrcaServerAlwayOpenEv
+void MainWindow::startOrcaServerAlwayOpen()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    m_orcaMutex.lock();
+    if (m_orcaServer) {
+        disconnect(m_orcaServer, SIGNAL(sig_cloudDownloadProgressShow(QString,QString,bool)),
+                   this, SLOT(orcaStartDownload(QString,QString,bool)));
+        disconnect(m_orcaServer, SIGNAL(sig_cloudDownloadProgressClose()),
+                   this, SLOT(cloudProgressClose()));
+        disconnect(m_orcaServer, SIGNAL(sig_cloudstartprint(QString,bool,bool,bool)),
+                   this, SLOT(slot_ThreadM23(QString,bool,bool,bool)));
+        disconnect(m_orcaServer, SIGNAL(sig_cloudDownloadErrorDialogShow(Icon_Type,QString)),
+                   this, SLOT(dialogOneButtonShow(Icon_Type,QString)));
+        disconnect(m_orcaServer, SIGNAL(sig_notifyWanBind()),
+                   this, SLOT(doNotifyWanBind()));
+        if (Print::instPrint) {
+            Print::instPrint->connectOrcaServer(false);
+        }
+        m_orcaServer->stopServer();
+        delete m_orcaServer;
+        m_orcaServer = 0;
+    }
+    m_orcaMutex.unlock();
+    QTimer::singleShot(1000, this, SLOT(doStartOrcaServer()));
+}
+
 // ADDRESS: FIRMWAREEXE 0x0004e20c
 // SYMBOL: _ZN10MainWindow18doMainNimConnectedEv
 void MainWindow::doMainNimConnected()
@@ -654,6 +797,22 @@ void MainWindow::doMainNimConnected()
     m_appOpen = false;
     if (getConfigFile()->configFile()->getCheckAppFrist()) {
         getConfigFile()->configFile()->setCheckAppFrist(false);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004e5c8
+// SYMBOL: _ZN10MainWindow14stopOrcaServerEv
+void MainWindow::stopOrcaServer()
+{
+    qDebug() << __FUNCTION__ << 1901;
+    if (m_appClient) {
+        m_appClient->appStartRegister();
+    }
+    bool lanMode = getConfigFile()->configFile()->getLanModeStatus();
+    if (m_orcaServer) {
+        m_orcaServer->setLanMode(lanMode);
+    } else {
+        qDebug() << __FUNCTION__ << 1907 << " no m_orcaServer";
     }
 }
 
@@ -705,6 +864,95 @@ void MainWindow::slotFacadeOpenFinish(bool isCnt)
     }
 }
 
+// ADDRESS: FIRMWAREEXE 0x000502e0
+// SYMBOL: _ZN10MainWindow16closeVideoStreamEv
+void MainWindow::closeVideoStream()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    m_facadeTimer->stop();
+    m_facadeRetryCount = 0;
+    pthread_attr_t attr;
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, 2 * 1024 * 1024);
+    pthread_t pid = 0;
+    size_t stacksize;
+    if (pthread_create(&pid, &attr, facadeStopStreamer, this) != 0) {
+        qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "create pthread error";
+    }
+    pthread_detach(pid);
+    pthread_attr_getstacksize(&attr, &stacksize);
+    pthread_attr_destroy(&attr);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000514b4
+// SYMBOL: _ZN10MainWindow19doMainAppDisconnectEv
+void MainWindow::doMainAppDisconnect()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "will closeVideoStream. m_videoOpen: " << m_videoOpen;
+    if (m_videoOpen) {
+        closeVideoStream();
+    }
+    if (CloudTaskLoadingDialog::instCloudTaskLoadingDialog) {
+        CloudTaskLoadingDialog::instCloudTaskLoadingDialog->close();
+    }
+    if (CloudSliceQueueDialog::instCloudSliceQueueDialog) {
+        CloudSliceQueueDialog::instCloudSliceQueueDialog->close();
+    }
+    if (CloudSliceProgressDialog::instCloudSliceProgressDialog) {
+        CloudSliceProgressDialog::instCloudSliceProgressDialog->close();
+    }
+    if (CloudDownLoadProgress::instCloudDownLoadProgress) {
+        CloudDownLoadProgress::instCloudDownLoadProgress->close();
+    }
+    CloudDecompressingDialog::closeDialog();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000515d0
+// SYMBOL: _ZN10MainWindow20doFacadeStopStreamerEv
+void MainWindow::doFacadeStopStreamer()
+{
+    m_streamMutex.lock();
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << " start";
+    if (!m_videoOpen) {
+        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "m_videoOpen: " << m_videoOpen << " will return";
+        m_streamMutex.unlock();
+        return;
+    }
+    m_videoOpen = false;
+    if (m_rtmpControl) {
+        ffsdk::Singleton<CameraFacade>::instance()->setRtmpStreamStatus(false);
+        sleep(3);
+        m_rtmpMutex.lock();
+        if (m_rtmpControl) {
+            delete m_rtmpControl;
+            m_rtmpControl = 0;
+        }
+        m_rtmpMutex.unlock();
+    }
+    system("echo 3 > /proc/sys/vm/drop_caches");
+    sleep(2);
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << " end";
+    m_streamMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005183c
+// SYMBOL: _ZN10MainWindow19doCameraErrorReopenEv
+void MainWindow::doCameraErrorReopen()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    pthread_attr_t attr;
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, 2 * 1024 * 1024);
+    pthread_t pid = 0;
+    size_t stacksize;
+    if (pthread_create(&pid, &attr, cameraHappendError, this) != 0) {
+        qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "create pthread error";
+    }
+    pthread_detach(pid);
+    pthread_attr_getstacksize(&attr, &stacksize);
+    pthread_attr_destroy(&attr);
+}
+
 // ADDRESS: FIRMWAREEXE 0x00051974
 // SYMBOL: _ZN10MainWindow17doSetCameraStatusEb
 void MainWindow::doSetCameraStatus(bool status)
@@ -717,6 +965,20 @@ void MainWindow::doSetCameraStatus(bool status)
     }
 }
 
+// ADDRESS: FIRMWAREEXE 0x000522d8
+// SYMBOL: _ZN10MainWindow17doCloseCameraSyncEv
+void MainWindow::doCloseCameraSync()
+{
+    bool isRunning = ffsdk::Singleton<CameraFacade>::instance()->getCameraRunning();
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "isRunning:" << isRunning;
+    if (!isRunning) {
+        return;
+    }
+    doSetCameraStatus(false);
+    ffsdk::Singleton<CameraFacade>::instance()->setRtmpStreamStatus(false);
+    ffsdk::Singleton<CameraFacade>::instance()->closeCamera();
+}
+
 // ADDRESS: FIRMWAREEXE 0x000531b8
 // SYMBOL: _ZN10MainWindow15startConnectEthEv
 void MainWindow::startConnectEth()
@@ -727,6 +989,93 @@ void MainWindow::startConnectEth()
     connectEthSuccess();
 }
 
+// ADDRESS: FIRMWAREEXE 0x000552a4
+// SYMBOL: _ZN10MainWindow13clearAgoStateEv
+void MainWindow::clearAgoState()
+{
+    if (OneLableDialog::instOneLableDialog) {
+        OneLableDialog::instOneLableDialog->close();
+        OneLableDialog::instOneLableDialog = 0;
+    }
+    if (SelectDialog::instSelectDialog) {
+        SelectDialog::instSelectDialog->close();
+        SelectDialog::instSelectDialog = 0;
+    }
+    if (ConfirmDialog::instConfirmDialog) {
+        ConfirmDialog::instConfirmDialog->close();
+        ConfirmDialog::instConfirmDialog = 0;
+    }
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
+    }
+    if (UncompressDialog::instUncompressDialog) {
+        UncompressDialog::instUncompressDialog->hide();
+        UncompressDialog::instUncompressDialog->close();
+        UncompressDialog::instUncompressDialog = 0;
+        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "UncompressDialog::instUncompressDialog will close";
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00055618
+// SYMBOL: _ZN10MainWindow22slot_cameraNotifyEventE12dev_action_t
+void MainWindow::slot_cameraNotifyEvent(dev_action_t action)
+{
+    if (action == DEV_ADD) {
+        m_cameraExist = true;
+        ffsdk::Singleton<CameraFacade>::instance()->startShotPictureThread();
+    } else {
+        m_cameraExist = false;
+    }
+    if (Settings::instSettings) {
+        Settings::instSettings->updateCameraPage(m_cameraExist);
+    }
+    qDebug() << __FUNCTION__ << "m_cameraExist: " << m_cameraExist;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00055c80
+// SYMBOL: _ZN10MainWindow7initLedEv
+void MainWindow::initLed()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    setOpenLed(true);
+    m_serial->sendGcodeCmd("SET_LED LED=chamber_led WHITE=1", true, APIType_0, false, false);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00055e5c
+// SYMBOL: _ZN10MainWindow12startPthreadEv
+void MainWindow::startPthread()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    pthread_t pid = 0;
+    if (pthread_create(&pid, 0, pthreadUpdateMainwindow, this) != 0) {
+        qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "create pthread error";
+    }
+    pthread_detach(pid);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000564ec
+// SYMBOL: _ZN10MainWindow16createPrintVideoE7QString
+void MainWindow::createPrintVideo(QString file)
+{
+    if (!getConfigFile()->configFile()->getCameraStatus() || !getConfigFile()->configFile()->getCameraVideoStatus()) {
+        return;
+    }
+    m_videoFile = file;
+    m_appClient->setDelayVideoInfo();
+    pthread_attr_t attr;
+    pthread_t pid = 0;
+    size_t stacksize;
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, 8 * 1024 * 1024);
+    if (pthread_create(&pid, &attr, threadSnapShotVideo, this) != 0) {
+        qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "create pthread error";
+    }
+    pthread_attr_getstacksize(&attr, &stacksize);
+    pthread_attr_destroy(&attr);
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "pthread size: " << stacksize;
+    pthread_detach(pid);
+}
 // ADDRESS: FIRMWAREEXE 0x00056d14
 // SYMBOL: _ZN10MainWindow13slotWifiNoNetEb
 void MainWindow::slotWifiNoNet(bool noNet)
@@ -734,6 +1083,59 @@ void MainWindow::slotWifiNoNet(bool noNet)
     setWifiNoNetStatus(noNet);
     qDebug() << __FUNCTION__ << 1305 << "noNet:" << noNet;
     updateStatusBarInfo();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00057940
+// SYMBOL: _ZN10MainWindow19closeSettingsWidgetEv
+void MainWindow::closeSettingsWidget()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    if (NetworkWifi::instNetworkWifi) {
+        NetworkWifi::instNetworkWifi->close();
+        NetworkWifi::instNetworkWifi = 0;
+    }
+    if (NetworkEth::instNetworkEth) {
+        NetworkEth::instNetworkEth->close();
+        NetworkEth::instNetworkEth = 0;
+    }
+    if (NetworkHot::instNetworkHot) {
+        NetworkHot::instNetworkHot->close();
+        NetworkHot::instNetworkHot = 0;
+    }
+    if (NetworkStatic::instNetworkStatic) {
+        NetworkStatic::instNetworkStatic->close();
+        NetworkStatic::instNetworkStatic = 0;
+    }
+    if (NetworkMode::instNetworkMode) {
+        NetworkMode::instNetworkMode->close();
+        NetworkMode::instNetworkMode = 0;
+    }
+    if (FlashConfig::instFlashConfig) {
+        FlashConfig::instFlashConfig->close();
+        FlashConfig::instFlashConfig = 0;
+    }
+    if (PolarConfig::instPolarConfig) {
+        PolarConfig::instPolarConfig->close();
+        PolarConfig::instPolarConfig = 0;
+    }
+    if (ShowCameraPicture::instShowCameraPicture) {
+        ShowCameraPicture::instShowCameraPicture->close();
+        ShowCameraPicture::instShowCameraPicture = 0;
+    }
+    if (ShowBigPicture::instShowBigPicture) {
+        ShowBigPicture::instShowBigPicture->close();
+        ShowBigPicture::instShowBigPicture = 0;
+    }
+    if (PlayCameraVideo::instPlayCameraVideo) {
+        PlayCameraVideo::instPlayCameraVideo->close();
+        PlayCameraVideo::instPlayCameraVideo = 0;
+    }
+    if (Settings::instSettings) {
+        ui->gridLayout->removeWidget(Settings::instSettings);
+        Settings::instSettings->close();
+        Settings::instSettings = 0;
+    }
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "end";
 }
 
 // ADDRESS: FIRMWAREEXE 0x00057b0c
@@ -760,6 +1162,28 @@ void MainWindow::closeFilamentWidget()
     }
 }
 
+// ADDRESS: FIRMWAREEXE 0x00059080
+// SYMBOL: _ZN10MainWindow14showMainwindowEv
+void MainWindow::showMainwindow()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    pthread_mutex_lock(&m_pageMutex);
+    ui->w4c->show();
+    ui->w04->hide();
+    ui->w4c->move(0, 0);
+    ui->w58->show();
+    ui->w84->show();
+    ui->btnBuild->show();
+    ui->btnFilament->show();
+    ui->btnSettings->show();
+    ui->btnInfo->show();
+    ui->btnCalibration->hide();
+    m_mainWidget = MAIN_WIDGET_HOME;
+    changeMainwindow(MAIN_WIDGET_HOME);
+    ui->stacked5c->setCurrentIndex(7);
+    pthread_mutex_unlock(&m_pageMutex);
+}
+
 // ADDRESS: FIRMWAREEXE 0x000591c4
 // SYMBOL: _ZN10MainWindow20guiderCompleteGoMainEv
 void MainWindow::guiderCompleteGoMain()
@@ -769,6 +1193,46 @@ void MainWindow::guiderCompleteGoMain()
     if (!getMainNetworkIp().isEmpty()) {
         checkFirmwareVersion();
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000597d0
+// SYMBOL: _ZN10MainWindow10doShowHomeEv
+void MainWindow::doShowHome()
+{
+    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    pthread_mutex_lock(&m_pageMutex);
+    ui->btnCalibration->setEnabled(false);
+    ui->btnFilament->setEnabled(true);
+    ui->w58->show();
+    ui->w84->show();
+    ui->w4c->show();
+    ui->w04->hide();
+    closeFileListWidget();
+    closeFilamentWidget();
+    closeSettingsWidget();
+    closeInfoWidget();
+    ui->w4c->move(0, 0);
+    m_mainWidget = MAIN_WIDGET_HOME;
+    showMainIcon(MAIN_WIDGET_HOME);
+    if (!Home::instHome) {
+        Home::instHome = new Home(0);
+    }
+    Home::instHome->show();
+    ui->gridLayout->addWidget(Home::instHome, 1, 1);
+    pthread_mutex_unlock(&m_pageMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00059aec
+// SYMBOL: _ZN10MainWindow22setEnableWhenWaitMovieEbbbbbb
+void MainWindow::setEnableWhenWaitMovie(bool b1, bool b2, bool b3, bool b4, bool b5, bool b6)
+{
+    qDebug() << __FUNCTION__ << b1 << b2 << b3 << b4 << b5 << b6;
+    ui->btnHome->setEnabled(b1);
+    ui->btnBuild->setEnabled(b2);
+    ui->btnSettings->setEnabled(b3);
+    ui->btnFilament->setEnabled(b4);
+    ui->btnCalibration->setEnabled(b5);
+    ui->btnInfo->setEnabled(b6);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0005a414
@@ -895,467 +1359,3 @@ void MainWindow::doCloudSliceCompleted()
     setMainMachineStatus(Machine_Status_CloudLoading);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0004a774
-// SYMBOL: _ZN10MainWindow18initFilamentDetectEv
-void MainWindow::initFilamentDetect()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    if (getConfigFile()->configFile()->getRightFilamentDetect()) {
-        m_serial->setRightFilamentDetect(true);
-    } else {
-        m_serial->setRightFilamentDetect(false);
-    }
-    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=pcb_fan SPEED=0", true, APIType_0, false, false);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0004be28
-// SYMBOL: _ZN10MainWindow12startHotPlugEv
-void MainWindow::startHotPlug()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    m_hotPlug = new HotPlug(0);
-    connect(m_hotPlug, SIGNAL(usbNotifyEvent(QString, dev_action_t, QString)),
-            this, SLOT(slot_usbNotifyEvent(QString, dev_action_t, QString)));
-    connect(m_hotPlug, SIGNAL(cameraNotifyEvent(dev_action_t)),
-            this, SLOT(slot_cameraNotifyEvent(dev_action_t)));
-    m_hotPlug->start();
-    connect(this, SIGNAL(ethNotifyEvent(QString, dev_action_t)),
-            this, SLOT(slot_ethNotifyEvent(QString, dev_action_t)));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0004d7a8
-// SYMBOL: _ZN10MainWindow16doChangeUserNameEv
-void MainWindow::doChangeUserName()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    if (m_appClient->getAppConnection()) {
-        if (QrencodeApp::instQrencodeApp) {
-            QrencodeApp::instQrencodeApp->showUserName(true);
-        }
-        if (GuiderQrencode::instGuiderQrencode) {
-            GuiderQrencode::instGuiderQrencode->showUserName(true);
-        }
-    } else {
-        qWarning() << "../source/mainWindow.cpp" << __FUNCTION__ << " disconnect appclient";
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0004d8bc
-// SYMBOL: _ZN10MainWindow16doChangeUserThumEv
-void MainWindow::doChangeUserThum()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    if (m_appClient->getAppConnection()) {
-        if (QrencodeApp::instQrencodeApp) {
-            QrencodeApp::instQrencodeApp->showUserThum(true);
-        }
-        if (GuiderQrencode::instGuiderQrencode) {
-            GuiderQrencode::instGuiderQrencode->showUserThum(true);
-        }
-    } else {
-        qWarning() << "../source/mainWindow.cpp" << __FUNCTION__ << " disconnect appclient";
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000514b4
-// SYMBOL: _ZN10MainWindow19doMainAppDisconnectEv
-void MainWindow::doMainAppDisconnect()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "will closeVideoStream. m_videoOpen: " << m_videoOpen;
-    if (m_videoOpen) {
-        closeVideoStream();
-    }
-    if (CloudTaskLoadingDialog::instCloudTaskLoadingDialog) {
-        CloudTaskLoadingDialog::instCloudTaskLoadingDialog->close();
-    }
-    if (CloudSliceQueueDialog::instCloudSliceQueueDialog) {
-        CloudSliceQueueDialog::instCloudSliceQueueDialog->close();
-    }
-    if (CloudSliceProgressDialog::instCloudSliceProgressDialog) {
-        CloudSliceProgressDialog::instCloudSliceProgressDialog->close();
-    }
-    if (CloudDownLoadProgress::instCloudDownLoadProgress) {
-        CloudDownLoadProgress::instCloudDownLoadProgress->close();
-    }
-    CloudDecompressingDialog::closeDialog();
-}
-
-// ADDRESS: FIRMWAREEXE 0x000552a4
-// SYMBOL: _ZN10MainWindow13clearAgoStateEv
-void MainWindow::clearAgoState()
-{
-    if (OneLableDialog::instOneLableDialog) {
-        OneLableDialog::instOneLableDialog->close();
-        OneLableDialog::instOneLableDialog = 0;
-    }
-    if (SelectDialog::instSelectDialog) {
-        SelectDialog::instSelectDialog->close();
-        SelectDialog::instSelectDialog = 0;
-    }
-    if (ConfirmDialog::instConfirmDialog) {
-        ConfirmDialog::instConfirmDialog->close();
-        ConfirmDialog::instConfirmDialog = 0;
-    }
-    if (WaitMovieDialog::instWaitMovieDialog) {
-        WaitMovieDialog::instWaitMovieDialog->close();
-        WaitMovieDialog::instWaitMovieDialog = 0;
-    }
-    if (UncompressDialog::instUncompressDialog) {
-        UncompressDialog::instUncompressDialog->hide();
-        UncompressDialog::instUncompressDialog->close();
-        UncompressDialog::instUncompressDialog = 0;
-        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "UncompressDialog::instUncompressDialog will close";
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00055c80
-// SYMBOL: _ZN10MainWindow7initLedEv
-void MainWindow::initLed()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    setOpenLed(true);
-    m_serial->sendGcodeCmd("SET_LED LED=chamber_led WHITE=1", true, APIType_0, false, false);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00055e5c
-// SYMBOL: _ZN10MainWindow12startPthreadEv
-void MainWindow::startPthread()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    pthread_t pid = 0;
-    if (pthread_create(&pid, 0, pthreadUpdateMainwindow, this) != 0) {
-        qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "create pthread error";
-    }
-    pthread_detach(pid);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00049910
-// SYMBOL: _ZN10MainWindow14showLcdProtectEv
-void MainWindow::showLcdProtect()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    if (getConfigFile()->configFile()->getLcdProtect()) {
-        if (!LcdProtect::instLcdProtect) {
-            LcdProtect::instLcdProtect = new LcdProtect(this);
-            LcdProtect::instLcdProtect->setWindowModality(Qt::WindowModal);
-            LcdProtect::instLcdProtect->setModal(true);
-            LcdProtect::instLcdProtect->show();
-            QCoreApplication::processEvents();
-        }
-    } else {
-        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "lcd protect close";
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0004a884
-// SYMBOL: _ZN10MainWindow18initClearEthStatusEv
-void MainWindow::initClearEthStatus()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    if (ethInsertStatus()) {
-        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-        system("killall udhcpc");
-        system("ifconfig eth0 down");
-        sleep(1);
-        system("ifconfig eth0 up");
-        sleep(1);
-        system("ipaddr flush dev eth0");
-        sleep(1);
-    }
-    system("rm /data/camera/*.jpg");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0004e5c8
-// SYMBOL: _ZN10MainWindow14stopOrcaServerEv
-void MainWindow::stopOrcaServer()
-{
-    qDebug() << __FUNCTION__ << 1901;
-    if (m_appClient) {
-        m_appClient->appStartRegister();
-    }
-    bool lanMode = getConfigFile()->configFile()->getLanModeStatus();
-    if (m_orcaServer) {
-        m_orcaServer->setLanMode(lanMode);
-    } else {
-        qDebug() << __FUNCTION__ << 1907 << " no m_orcaServer";
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000502e0
-// SYMBOL: _ZN10MainWindow16closeVideoStreamEv
-void MainWindow::closeVideoStream()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    m_facadeTimer->stop();
-    m_facadeRetryCount = 0;
-    pthread_attr_t attr;
-    pthread_attr_init(&attr);
-    pthread_attr_setstacksize(&attr, 2 * 1024 * 1024);
-    pthread_t pid = 0;
-    size_t stacksize;
-    if (pthread_create(&pid, &attr, facadeStopStreamer, this) != 0) {
-        qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "create pthread error";
-    }
-    pthread_detach(pid);
-    pthread_attr_getstacksize(&attr, &stacksize);
-    pthread_attr_destroy(&attr);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0005183c
-// SYMBOL: _ZN10MainWindow19doCameraErrorReopenEv
-void MainWindow::doCameraErrorReopen()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    pthread_attr_t attr;
-    pthread_attr_init(&attr);
-    pthread_attr_setstacksize(&attr, 2 * 1024 * 1024);
-    pthread_t pid = 0;
-    size_t stacksize;
-    if (pthread_create(&pid, &attr, cameraHappendError, this) != 0) {
-        qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "create pthread error";
-    }
-    pthread_detach(pid);
-    pthread_attr_getstacksize(&attr, &stacksize);
-    pthread_attr_destroy(&attr);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00059080
-// SYMBOL: _ZN10MainWindow14showMainwindowEv
-void MainWindow::showMainwindow()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    pthread_mutex_lock(&m_pageMutex);
-    ui->w4c->show();
-    ui->w04->hide();
-    ui->w4c->move(0, 0);
-    ui->w58->show();
-    ui->w84->show();
-    ui->btnBuild->show();
-    ui->btnFilament->show();
-    ui->btnSettings->show();
-    ui->btnInfo->show();
-    ui->btnCalibration->hide();
-    m_mainWidget = MAIN_WIDGET_HOME;
-    changeMainwindow(MAIN_WIDGET_HOME);
-    ui->stacked5c->setCurrentIndex(7);
-    pthread_mutex_unlock(&m_pageMutex);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00046338
-// SYMBOL: _ZN10MainWindow23getNetworkConnectStatusEv
-bool MainWindow::getNetworkConnectStatus()
-{
-    QString ip = getMainNetworkIp().trimmed();
-    return !ip.isEmpty() && ip != "192.168.0.240";
-}
-
-// ADDRESS: FIRMWAREEXE 0x00048820
-// SYMBOL: _ZN10MainWindow16doGuiderTranlateEv
-void MainWindow::doGuiderTranlate()
-{
-    ui->label48->setText(tr("Select the language"));
-    ui->btnSkip44->setText(tr("Skip"));
-    ui->btnNext08->setText(tr("Next"));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0004dd30
-// SYMBOL: _ZN10MainWindow24startOrcaServerAlwayOpenEv
-void MainWindow::startOrcaServerAlwayOpen()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    m_orcaMutex.lock();
-    if (m_orcaServer) {
-        disconnect(m_orcaServer, SIGNAL(sig_cloudDownloadProgressShow(QString,QString,bool)),
-                   this, SLOT(orcaStartDownload(QString,QString,bool)));
-        disconnect(m_orcaServer, SIGNAL(sig_cloudDownloadProgressClose()),
-                   this, SLOT(cloudProgressClose()));
-        disconnect(m_orcaServer, SIGNAL(sig_cloudstartprint(QString,bool,bool,bool)),
-                   this, SLOT(slot_ThreadM23(QString,bool,bool,bool)));
-        disconnect(m_orcaServer, SIGNAL(sig_cloudDownloadErrorDialogShow(Icon_Type,QString)),
-                   this, SLOT(dialogOneButtonShow(Icon_Type,QString)));
-        disconnect(m_orcaServer, SIGNAL(sig_notifyWanBind()),
-                   this, SLOT(doNotifyWanBind()));
-        if (Print::instPrint) {
-            Print::instPrint->connectOrcaServer(false);
-        }
-        m_orcaServer->stopServer();
-        delete m_orcaServer;
-        m_orcaServer = 0;
-    }
-    m_orcaMutex.unlock();
-    QTimer::singleShot(1000, this, SLOT(doStartOrcaServer()));
-}
-
-// ADDRESS: FIRMWAREEXE 0x00057940
-// SYMBOL: _ZN10MainWindow19closeSettingsWidgetEv
-void MainWindow::closeSettingsWidget()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    if (NetworkWifi::instNetworkWifi) {
-        NetworkWifi::instNetworkWifi->close();
-        NetworkWifi::instNetworkWifi = 0;
-    }
-    if (NetworkEth::instNetworkEth) {
-        NetworkEth::instNetworkEth->close();
-        NetworkEth::instNetworkEth = 0;
-    }
-    if (NetworkHot::instNetworkHot) {
-        NetworkHot::instNetworkHot->close();
-        NetworkHot::instNetworkHot = 0;
-    }
-    if (NetworkStatic::instNetworkStatic) {
-        NetworkStatic::instNetworkStatic->close();
-        NetworkStatic::instNetworkStatic = 0;
-    }
-    if (NetworkMode::instNetworkMode) {
-        NetworkMode::instNetworkMode->close();
-        NetworkMode::instNetworkMode = 0;
-    }
-    if (FlashConfig::instFlashConfig) {
-        FlashConfig::instFlashConfig->close();
-        FlashConfig::instFlashConfig = 0;
-    }
-    if (PolarConfig::instPolarConfig) {
-        PolarConfig::instPolarConfig->close();
-        PolarConfig::instPolarConfig = 0;
-    }
-    if (ShowCameraPicture::instShowCameraPicture) {
-        ShowCameraPicture::instShowCameraPicture->close();
-        ShowCameraPicture::instShowCameraPicture = 0;
-    }
-    if (ShowBigPicture::instShowBigPicture) {
-        ShowBigPicture::instShowBigPicture->close();
-        ShowBigPicture::instShowBigPicture = 0;
-    }
-    if (PlayCameraVideo::instPlayCameraVideo) {
-        PlayCameraVideo::instPlayCameraVideo->close();
-        PlayCameraVideo::instPlayCameraVideo = 0;
-    }
-    if (Settings::instSettings) {
-        ui->gridLayout->removeWidget(Settings::instSettings);
-        Settings::instSettings->close();
-        Settings::instSettings = 0;
-    }
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "end";
-}
-
-// ADDRESS: FIRMWAREEXE 0x000597d0
-// SYMBOL: _ZN10MainWindow10doShowHomeEv
-void MainWindow::doShowHome()
-{
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
-    pthread_mutex_lock(&m_pageMutex);
-    ui->btnCalibration->setEnabled(false);
-    ui->btnFilament->setEnabled(true);
-    ui->w58->show();
-    ui->w84->show();
-    ui->w4c->show();
-    ui->w04->hide();
-    closeFileListWidget();
-    closeFilamentWidget();
-    closeSettingsWidget();
-    closeInfoWidget();
-    ui->w4c->move(0, 0);
-    m_mainWidget = MAIN_WIDGET_HOME;
-    showMainIcon(MAIN_WIDGET_HOME);
-    if (!Home::instHome) {
-        Home::instHome = new Home(0);
-    }
-    Home::instHome->show();
-    ui->gridLayout->addWidget(Home::instHome, 1, 1);
-    pthread_mutex_unlock(&m_pageMutex);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00059aec
-// SYMBOL: _ZN10MainWindow22setEnableWhenWaitMovieEbbbbbb
-void MainWindow::setEnableWhenWaitMovie(bool b1, bool b2, bool b3, bool b4, bool b5, bool b6)
-{
-    qDebug() << __FUNCTION__ << b1 << b2 << b3 << b4 << b5 << b6;
-    ui->btnHome->setEnabled(b1);
-    ui->btnBuild->setEnabled(b2);
-    ui->btnSettings->setEnabled(b3);
-    ui->btnFilament->setEnabled(b4);
-    ui->btnCalibration->setEnabled(b5);
-    ui->btnInfo->setEnabled(b6);
-}
-
-// ADDRESS: FIRMWAREEXE 0x000515d0
-// SYMBOL: _ZN10MainWindow20doFacadeStopStreamerEv
-void MainWindow::doFacadeStopStreamer()
-{
-    m_streamMutex.lock();
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << " start";
-    if (!m_videoOpen) {
-        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "m_videoOpen: " << m_videoOpen << " will return";
-        m_streamMutex.unlock();
-        return;
-    }
-    m_videoOpen = false;
-    if (m_rtmpControl) {
-        ffsdk::Singleton<CameraFacade>::instance()->setRtmpStreamStatus(false);
-        sleep(3);
-        m_rtmpMutex.lock();
-        if (m_rtmpControl) {
-            delete m_rtmpControl;
-            m_rtmpControl = 0;
-        }
-        m_rtmpMutex.unlock();
-    }
-    system("echo 3 > /proc/sys/vm/drop_caches");
-    sleep(2);
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << " end";
-    m_streamMutex.unlock();
-}
-
-// ADDRESS: FIRMWAREEXE 0x000522d8
-// SYMBOL: _ZN10MainWindow17doCloseCameraSyncEv
-void MainWindow::doCloseCameraSync()
-{
-    bool isRunning = ffsdk::Singleton<CameraFacade>::instance()->getCameraRunning();
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "isRunning:" << isRunning;
-    if (!isRunning) {
-        return;
-    }
-    doSetCameraStatus(false);
-    ffsdk::Singleton<CameraFacade>::instance()->setRtmpStreamStatus(false);
-    ffsdk::Singleton<CameraFacade>::instance()->closeCamera();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00055618
-// SYMBOL: _ZN10MainWindow22slot_cameraNotifyEventE12dev_action_t
-void MainWindow::slot_cameraNotifyEvent(dev_action_t action)
-{
-    if (action == DEV_ADD) {
-        m_cameraExist = true;
-        ffsdk::Singleton<CameraFacade>::instance()->startShotPictureThread();
-    } else {
-        m_cameraExist = false;
-    }
-    if (Settings::instSettings) {
-        Settings::instSettings->updateCameraPage(m_cameraExist);
-    }
-    qDebug() << __FUNCTION__ << "m_cameraExist: " << m_cameraExist;
-}
-
-// ADDRESS: FIRMWAREEXE 0x000564ec
-// SYMBOL: _ZN10MainWindow16createPrintVideoE7QString
-void MainWindow::createPrintVideo(QString file)
-{
-    if (!getConfigFile()->configFile()->getCameraStatus() || !getConfigFile()->configFile()->getCameraVideoStatus()) {
-        return;
-    }
-    m_videoFile = file;
-    m_appClient->setDelayVideoInfo();
-    pthread_attr_t attr;
-    pthread_t pid = 0;
-    size_t stacksize;
-    pthread_attr_init(&attr);
-    pthread_attr_setstacksize(&attr, 8 * 1024 * 1024);
-    if (pthread_create(&pid, &attr, threadSnapShotVideo, this) != 0) {
-        qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "create pthread error";
-    }
-    pthread_attr_getstacksize(&attr, &stacksize);
-    pthread_attr_destroy(&attr);
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "pthread size: " << stacksize;
-    pthread_detach(pid);
-}
