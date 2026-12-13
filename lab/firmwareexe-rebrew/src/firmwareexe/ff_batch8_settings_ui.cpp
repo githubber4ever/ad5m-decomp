@@ -154,7 +154,7 @@ void NetworkWifi::connectedEapWifi()
 
 class SerialObject : public QObject {
 public:
-    uint8_t pad0[0x1b4];
+    uint8_t pad0[0x1b0];
     bool m_b1;           // +0x1b4
     bool m_b2;           // +0x1b5
     uint8_t pad1[2];
@@ -186,7 +186,7 @@ void SerialObject::setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2,
 
 class ShowFileList : public QDialog {
 public:
-    uint8_t pad[0x2c];
+    uint8_t pad[0x28];
     int m_tab; // +0x2c
 
     QString currentRootPath();
