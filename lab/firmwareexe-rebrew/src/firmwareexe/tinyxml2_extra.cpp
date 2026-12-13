@@ -126,8 +126,14 @@ public:
 template <int ITEM_SIZE>
 class MemPoolT : public MemPool {
 public:
+    enum { ITEMS_PER_BLOCK = (4 * 1024) / ITEM_SIZE };
+
+    union Item {
+        Item *next;
+        char itemData[ITEM_SIZE];
+    };
     struct Block {
-        uint8_t items[ITEM_SIZE];
+        Item items[ITEMS_PER_BLOCK];
     };
 
     virtual ~MemPoolT();
@@ -139,7 +145,7 @@ public:
 
 private:
     DynArray<Block *, 10> _blockPtrs;
-    void *_root;
+    Item *_root;
     int _currentAllocs;
     int _nAllocs;
     int _maxAllocs;
@@ -453,17 +459,14 @@ public:
     // symbol exists in firmwareExe .symtab). Same pattern as the
     // mutable _value/_name members above.
     mutable StrPair _errorStr;   // +0x40 (ctor StrPair at this+0x40)
-    // Tail beyond _errorStr is ctor/dtor-proven but untouched by
-    // this TU's bodies (no allocation, no tail access): _errorLineNum
-    // +0x4c, _charBuffer +0x50, _parseCurLineNum +0x54, _parsingDepth
-    // +0x58 (ctor stores), DynArray<XMLNode*,10> +0x5c, then
-    // MemPoolT<60>+0x90, MemPoolT<40>+0xdc, MemPoolT<56>+0x128,
-    // MemPoolT<52>+0x174 (ctor/dtor calls). Modelled in the sibling
-    // TUs (lib_batch7_tinyxml2.cpp head, lib_batch8_tinyxml2.cpp
-    // DynArray/MemPoolT); declaring the pools here would drag those
-    // templates into this -O0 TU for no tested function; the four
-    // scalar fields below are the ctor-proven slots before the
-    // DynArray, named as in lib_batch7_tinyxml2.cpp.
+    // Tail beyond _errorStr is ctor/dtor-proven (ctor 0x34cb2c
+    // stores, pool ctor/dtor calls): _errorLineNum +0x4c,
+    // _charBuffer +0x50, _parseCurLineNum +0x54, _parsingDepth
+    // +0x58, DynArray<XMLNode*,10> +0x5c, then MemPoolT<60> +0x90,
+    // MemPoolT<40> +0xdc, MemPoolT<56> +0x128, MemPoolT<52> +0x174.
+    // DynArray/MemPoolT declarations above give those offsets
+    // (DynArray<XMLNode*,10> is 52B: _mem + _pool[10] + 2 ints);
+    // named as in lib_batch7_tinyxml2.cpp.
     int _errorLineNum;     // +0x4c (ctor str [r3,#0x4c])
     char *_charBuffer;     // +0x50 (ctor str [r3,#0x50])
     int _parseCurLineNum;  // +0x54 (ctor str [r3,#0x54])
@@ -489,7 +492,6 @@ public:
     bool SaveFile(const char *filename, bool compact = false) const;
     bool LoadFile(const char *filename);
     XMLNode *Parse(char *xml, int nBytes = -1);
-    char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
     void Print(FILE *fp) const;
     template <class T, int SIZE>
     T *CreateUnlinkedNode(MemPoolT<SIZE> &pool);
