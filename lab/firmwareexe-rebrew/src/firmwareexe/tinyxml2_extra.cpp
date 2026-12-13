@@ -1,5 +1,9 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <new>
 
 // Consolidated tinyxml2 TU (single original -O0 -std=gnu++11 -fno-exceptions
 // unit; do not merge -O2 Qt or ffsdk TUs): 79 anchored methods in strict
@@ -65,12 +69,29 @@ public:
     char *_start;  // +0x04
     char *_end;    // +0x08
 
+    ~StrPair();
+    void Reset();
+    void TransferTo(StrPair *pair);
+    void Set(char *start, char *end, int flags);
     void SetStr(const char *str, int flags = 0);
     void SetInternedStr(const char *str);
-    const char *GetStr();
+    char *GetStr();
     bool Empty() const;
     const char *GetStr() const;
+    char *ParseText(char *p, const char *endTag, int flags, int *curLineNum);
+    char *ParseName(char *p);
+    void CollapseWhitespace();
+
+private:
+    enum {
+        NEEDS_FLUSH = 0x100,
+        NEEDS_DELETE = 0x200
+    };
 };
+
+// Stock StrPair layout pin (tinyxml2.cpp ASSERT_STATIC):
+// sizeof(StrPair)==12; preserved from the original 79-method TU.
+typedef char StrPairSizePin[sizeof(StrPair) == 12 ? 1 : -1];
 
 class MemPool {
 public:
@@ -84,6 +105,42 @@ public:
     virtual void Free(void *) = 0;
     virtual void SetTracked() = 0;
     virtual void Clear() = 0;
+};
+
+template <class T, int INITIAL_SIZE>
+class DynArray {
+public:
+    int Size() const;
+    T &operator[](int i);
+    void Push(T item);
+    void SwapRemove(int index);
+    T *_mem;
+    T _pool[INITIAL_SIZE];
+    int _allocated;
+    int _size;
+};
+
+template <int ITEM_SIZE>
+class MemPoolT : public MemPool {
+public:
+    struct Block {
+        uint8_t items[ITEM_SIZE];
+    };
+
+    virtual ~MemPoolT();
+    virtual int ItemSize() const;
+    virtual void *Alloc();
+    virtual void Free(void *);
+    virtual void SetTracked();
+    virtual void Clear();
+
+private:
+    DynArray<Block *, 10> _blockPtrs;
+    void *_root;
+    int _currentAllocs;
+    int _nAllocs;
+    int _maxAllocs;
+    int _nUntracked;
 };
 
 class __attribute__((visibility("hidden"))) XMLUtil {
@@ -102,6 +159,18 @@ public:
     static bool ToFloat(const char *str, float *value);
     static bool ToDouble(const char *str, double *value);
     static bool ToInt64(const char *str, int64_t *value);
+    static void SetBoolSerialization(const char *pTrue, const char *pFalse);
+    static const char *ReadBOM(const char *p, bool *bom);
+    static void ConvertUTF32ToUTF8(unsigned long input, char *buffer, int *len);
+    static const char *GetCharacterRef(const char *p, char *buffer, int *len);
+    static const char *SkipWhiteSpace(const char *p, int *curLineNumPtr);
+    static char *SkipWhiteSpace(char *p, int *curLineNumPtr);
+    static bool IsWhiteSpace(char p);
+    static bool IsNameStartChar(unsigned char ch);
+    static bool IsNameChar(unsigned char ch);
+    static bool IsUTF8Continuation(char p);
+    static const char *writeBoolTrue;
+    static const char *writeBoolFalse;
 };
 
 class __attribute__((visibility("hidden"))) XMLVisitor {
@@ -169,8 +238,13 @@ public:
     XMLDocument *GetDocument();
     const XMLNode *FirstChild() const;
     XMLNode *FirstChild();
-    void InsertFirstChild(XMLNode *child);
-    void InsertEndChild(XMLNode *child);
+    XMLNode *InsertFirstChild(XMLNode *child);
+    XMLNode *InsertEndChild(XMLNode *child);
+    XMLNode *InsertAfterChild(XMLNode *prevChild, XMLNode *newChild);
+    XMLNode *DeepClone(XMLDocument *document) const;
+    void InsertChildPreamble(XMLNode *newChild) const;
+    const XMLNode *Parent() const;
+    const XMLNode *NextSibling() const;
 
 protected:
     void Unlink(XMLNode *child);
@@ -245,6 +319,8 @@ public:
     const char *Name() const;
     const char *Value() const;
     void SetName(const char *name);
+    char *ParseDeep(char *p, bool processEntities, int *lineNum);
+    const XMLAttribute *Next() const;
 
     XMLError QueryIntValue(int *value) const;
     XMLError QueryUnsignedValue(unsigned int *value) const;
@@ -277,6 +353,8 @@ public:
     void DeleteAttribute(const char *name);
     static void DeleteAttribute(XMLAttribute *attribute);
     XMLAttribute *CreateAttribute();
+    char *ParseAttributes(char *p, int *lineNum);
+    const XMLAttribute *FirstAttribute() const;
     const char *Attribute(const char *name, const char *value = 0) const;
     const char *GetText() const;
 
@@ -285,6 +363,8 @@ public:
         CLOSED,
         CLOSING
     };
+
+    ElementClosingType ClosingType() const;
 
     ElementClosingType _closingType; // +0x34
     XMLAttribute *_rootAttribute;    // +0x38
@@ -346,6 +426,18 @@ public:
     virtual bool ShallowEqual(const XMLNode *compare) const;
     virtual bool Accept(XMLVisitor *visitor) const;
 
+    class DepthTracker {
+    public:
+        explicit DepthTracker(XMLDocument *document);
+        ~DepthTracker();
+
+    private:
+        XMLDocument *_document;
+    };
+
+    void PushDepth();
+    void PopDepth();
+
     bool _writeBOM;              // +0x34 (ctor 0x34cb2c strb [r3,#0x34])
     bool _processEntities;       // +0x35 (ctor strb [r3,#0x35])
     // +0x36..0x37: alignment hole before _errorID (ctor 0x34cb2c
@@ -369,6 +461,11 @@ public:
     char *_charBuffer;     // +0x50 (ctor str [r3,#0x50])
     int _parseCurLineNum;  // +0x54 (ctor str [r3,#0x54])
     int _parsingDepth;     // +0x58 (ctor str [r3,#0x58]; PopDepth in lib_batch7)
+    DynArray<XMLNode *, 10> _unlinked;  // +0x5c
+    MemPoolT<60> _nodePool;             // +0x90
+    MemPoolT<40> _attributePool;        // +0xdc
+    MemPoolT<56> _elementPool;          // +0x128
+    MemPoolT<52> _textPool;             // +0x174
     static const char *ErrorIDToName(XMLError errorID);
     // Stock _ZN12AlibabaCloud3OSS8tinyxml211XMLDocument11_errorNamesE:
     // GLOBAL HIDDEN OBJECT, 84B (21 entries), .data @0x006a0ee0.
@@ -380,6 +477,19 @@ public:
     XMLText *NewText(const char *str);
     XMLDeclaration *NewDeclaration(const char *str = 0);
     XMLUnknown *NewUnknown(const char *str);
+    XMLElement *NewElement(const char *name);
+    void SetError(XMLError error, int lineNumber, const char *format, ...);
+    bool SaveFile(const char *filename, bool compact = false) const;
+    bool LoadFile(const char *filename);
+    XMLNode *Parse(char *xml, int nBytes = -1);
+    char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
+    void Print(FILE *fp) const;
+    template <class T, int SIZE>
+    T *CreateUnlinkedNode(MemPoolT<SIZE> &pool);
+    bool Error() const;
+    char *Identify(char *p, XMLNode **node);
+    void MarkInUse(XMLNode *node);
+    bool HasBOM() const;
 };
 
 // --- XMLNode methods ---
@@ -401,6 +511,68 @@ const char *AlibabaCloud::OSS::tinyxml2::XMLElement::Name() const
 }
 
 // --- XMLNode methods ---
+
+// --- StrPair / XMLUtil methods ---
+
+// ADDRESS: FIRMWAREEXE 0x0034a088
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27StrPair9ParseTextEPcPKciPi
+char *AlibabaCloud::OSS::tinyxml2::StrPair::ParseText(char *p, const char *endTag, int flags, int *curLineNum)
+{
+    char *start = p;
+    char endChar = endTag[0];
+    size_t len = strlen(endTag);
+    while (*p) {
+        if (*p == endChar && strncmp(p, endTag, len) == 0) {
+            Set(start, p, flags);
+            return p + len;
+        }
+        if (*p == '\n') {
+            ++*curLineNum;
+        }
+        ++p;
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034a104
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27StrPair9ParseNameEPc
+char *AlibabaCloud::OSS::tinyxml2::StrPair::ParseName(char *p)
+{
+    if (!p || !*p) {
+        return 0;
+    }
+    if (!XMLUtil::IsNameStartChar((unsigned char)*p)) {
+        return 0;
+    }
+    char *start = p;
+    ++p;
+    while (*p && XMLUtil::IsNameChar((unsigned char)*p)) {
+        ++p;
+    }
+    Set(start, p, 0);
+    return p;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034a43c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil20SetBoolSerializationEPKcS4_
+void AlibabaCloud::OSS::tinyxml2::XMLUtil::SetBoolSerialization(const char *pTrue, const char *pFalse)
+{
+    writeBoolTrue = pTrue ? pTrue : writeBoolTrue;
+    writeBoolFalse = pFalse ? pFalse : writeBoolFalse;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034a48c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil7ReadBOMEPKcPb
+const char *AlibabaCloud::OSS::tinyxml2::XMLUtil::ReadBOM(const char *p, bool *bom)
+{
+    *bom = false;
+    const char *q = p;
+    if ((unsigned char)*q == 0xef && (unsigned char)q[1] == 0xbb && (unsigned char)q[2] == 0xbf) {
+        *bom = true;
+        p += 3;
+    }
+    return p;
+}
 
 // ADDRESS: FIRMWAREEXE 0x0034ad70
 // SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml27XMLNode5ValueEv
@@ -493,6 +665,91 @@ const XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::PreviousSiblingElement(c
 }
 
 // --- XMLText methods ---
+
+
+// ADDRESS: FIRMWAREEXE 0x0034ae70
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode6UnlinkEPS2_
+void AlibabaCloud::OSS::tinyxml2::XMLNode::Unlink(XMLNode *child)
+{
+    if (_firstChild == child) {
+        _firstChild = _firstChild->_next;
+    }
+    if (_lastChild == child) {
+        _lastChild = _lastChild->_prev;
+    }
+    if (child->_prev) {
+        child->_prev->_next = child->_next;
+    }
+    if (child->_next) {
+        child->_next->_prev = child->_prev;
+    }
+    child->_next = 0;
+    child->_prev = 0;
+    child->_parent = 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034af00
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode14InsertEndChildEPS2_
+XMLNode *AlibabaCloud::OSS::tinyxml2::XMLNode::InsertEndChild(XMLNode *child)
+{
+    if (child->_document != _document) {
+        return 0;
+    }
+    InsertChildPreamble(child);
+    if (_lastChild) {
+        _lastChild->_next = child;
+        child->_prev = _lastChild;
+        _lastChild = child;
+        child->_next = 0;
+    } else {
+        _lastChild = child;
+        _firstChild = _lastChild;
+        child->_prev = 0;
+        child->_next = 0;
+    }
+    child->_parent = this;
+    return child;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034afe8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode16InsertAfterChildEPS2_S3_
+XMLNode *AlibabaCloud::OSS::tinyxml2::XMLNode::InsertAfterChild(XMLNode *prevChild, XMLNode *newChild)
+{
+    if (newChild->_document != _document) {
+        return 0;
+    }
+    if (prevChild->_parent != this) {
+        return 0;
+    }
+    if (prevChild == newChild) {
+        return newChild;
+    }
+    if (!prevChild->_next) {
+        return InsertEndChild(newChild);
+    }
+    InsertChildPreamble(newChild);
+    newChild->_prev = prevChild;
+    newChild->_next = prevChild->_next;
+    prevChild->_next->_prev = newChild;
+    prevChild->_next = newChild;
+    newChild->_parent = this;
+    return newChild;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034b418
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode10DeleteNodeEPS2_
+void AlibabaCloud::OSS::tinyxml2::XMLNode::DeleteNode(XMLNode *node)
+{
+    if (!node) {
+        return;
+    }
+    if (!node->ToDocument()) {
+        node->_document->MarkInUse(node);
+    }
+    MemPool *pool = node->_memPool;
+    node->~XMLNode();
+    pool->Free(node);
+}
 
 // ADDRESS: FIRMWAREEXE 0x0034b5ec
 // SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml27XMLText12ShallowCloneEPNS1_11XMLDocumentE
@@ -620,6 +877,7 @@ const char *AlibabaCloud::OSS::tinyxml2::XMLAttribute::Value() const
 {
     return _value.GetStr();
 }
+
 
 // ADDRESS: FIRMWAREEXE 0x0034bbf0
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml212XMLAttribute7SetNameEPKc
@@ -1132,6 +1390,7 @@ const char *AlibabaCloud::OSS::tinyxml2::XMLDocument::_errorNames[] = {
     "XML_NO_TEXT_NODE",
     "XML_ELEMENT_DEPTH_EXCEEDED",
 };
+
 
 // ADDRESS: FIRMWAREEXE 0x0034d348
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml211XMLDocument13ErrorIDToNameENS1_8XMLErrorE
