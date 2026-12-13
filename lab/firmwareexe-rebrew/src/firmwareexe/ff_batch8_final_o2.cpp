@@ -222,9 +222,18 @@ int curl_global_init(long flags);
 
 class DownLoadFile {
 public:
-    uint32_t pad0;
-    int m_timeout; // +0x04
-    static size_t write_str_cb(void *, size_t, size_t, void *);
+    // Canonical per ff_batch7_net.cpp: ctor 0x16c21c stores arg1
+    // [r0,#0] / arg2 [r5,#4]; get/setTimeout @0x16bdb4/0x16bdd0 use
+    // +0x00, get/setConnectTime @0x16bdec/0x16be08 use +0x04. This
+    // TU's downloadSaveToStr @0x16be3e loads [r6,#4] for
+    // CURLOPT_TIMEOUT (78): stock checks the
+    // same +0x04 word it passes (bug-for-bug: the connect-time value
+    // is used as the timeout here, unlike postFormData which passes
+    // its r5 argument). Typed `long` (not int) per the
+    // getTimeout/setTimeoutEl mangling.
+    long m_timeout;       // +0x00
+    long m_connectTime;   // +0x04
+    static size_t write_func_buf(void *ptr, size_t size, size_t nmemb, void *userdata);
     int downloadSaveToStr(const char *url, char *out);
 };
 
@@ -236,12 +245,12 @@ int DownLoadFile::downloadSaveToStr(const char *url, char *out)
     void *curl = curl_easy_init();
     if (curl) {
         curl_easy_setopt(curl, 10002, url);
-        if (m_timeout > 0) {
-            curl_easy_setopt(curl, 78, m_timeout);
+        if (m_connectTime > 0) {
+            curl_easy_setopt(curl, 78, m_connectTime);
         }
         curl_easy_setopt(curl, 64, 0);
         curl_easy_setopt(curl, 81, 0);
-        curl_easy_setopt(curl, 20011, write_str_cb);
+        curl_easy_setopt(curl, 20011, write_func_buf);
         curl_easy_setopt(curl, 10001, out);
         int res = curl_easy_perform(curl);
         if (res == 0) {

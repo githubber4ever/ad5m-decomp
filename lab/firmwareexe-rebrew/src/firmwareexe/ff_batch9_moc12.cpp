@@ -35,8 +35,12 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-// Canonical base: QDialog (moc_metacall.cpp defers to QObject::qt_metacall
-// with 9 methods; ff_batch9_qwidget_thunks.cpp _ZThn8_ dtor thunks prove the
+// Canonical base: QDialog (moc_metacall.cpp defers to QDialog::qt_metacall
+// with 9 methods -- qt_meta_data_WeightAdjust @0x3e03dc (240B, .rodata):
+// methodCount=9, signalCount=0, method string offsets in
+// qt_meta_stringdata_WeightAdjust @0x3e0328 match the switch cases below
+// 0..8; _ZTI12WeightAdjust @0x3e04dc base word = _ZTI7QDialog.
+// ff_batch9_qwidget_thunks.cpp _ZThn8_ dtor thunks prove the
 // QWidget MI offset 8, consistent with QDialog : QWidget in Qt 4.8.6).
 // ff_batch7_ui.cpp declares its single on_close_clicked() slot against
 // QWidget directly -- same slot, layout-irrelevant for a declaration-only TU.
