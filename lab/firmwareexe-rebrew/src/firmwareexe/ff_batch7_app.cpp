@@ -18,11 +18,14 @@
 // ff_batch9_moc21.cpp per stored rebrew bindings (rehome unavailable
 // without binary/toolchain); qt_metacall stays in moc_metacall.cpp.
 // TU boundary (consolidation review): mixed-class -O2 leftover TU, NOT
-// a single original TU -- VAs span 0x0003b87c..0x0026e104 across many
-// original class TUs. Splitting it into class-owned files (mainwindow
-// /settings/showfilelist/serialobject/...) needs a rebrew rebind with
-// binary+toolchain (rebrew source rehome) reconciling per-TU stub
-// layouts; do not move bodies by hand or merge with -O0 ffsdk TUs.
+// a single original TU -- VAs span 0x0003b87c..0x00254ed8 across many
+// original class TUs. Shared stubs (QObject::disconnect, Config camera
+// setters, MainWindow::closeCamera, QString/QList/PreBuild/QTabWidget/
+// SettingsUi, unified ShowFileList/Settings layouts) are reconciled
+// with ff_batch9_app_o2c.cpp below, so its three bodies
+// (preBuildCopy/Remove, updateCameraPage) can rehome here with a
+// rebrew source rehome -- the remaining step needs the toml binding
+// store. Do not merge with -O0 ffsdk TUs.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
@@ -32,6 +35,8 @@ struct QMetaObject {
 class QObject {
 public:
     virtual ~QObject();
+    static bool disconnect(const QObject *sender, const char *signal,
+                           const QObject *receiver, const char *member);
 };
 
 class QTimer : public QObject {
@@ -114,6 +119,8 @@ public:
     int getFilamentType();
     void setGuideStatus(bool status);
     bool getNetworkManualStatus();
+    void setCameraStatus(bool v);
+    void setCameraVideoStatus(bool v);
 };
 
 class GetConfigFile {
@@ -193,6 +200,32 @@ public:
     bool getNetworkConnectStatus();
     void guiderCompleteGoMain();
     void showGuiderStart();
+    void closeCamera();
+};
+
+class QString {
+public:
+    void *d;
+    QString(const QString &other);
+    ~QString();
+};
+
+template <typename T>
+class QList {
+public:
+    void *d;
+    void clear();
+    void append(const T &t);
+};
+
+class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog
+public:
+    static PreBuild *instPreBuild;
+};
+
+class QTabWidget : public QWidget {
+public:
+    void setCurrentIndex(int index);
 };
 
 struct Ui_ShowFileList {
@@ -202,25 +235,44 @@ struct Ui_ShowFileList {
     QWidget *selectBar; // +0x8c
 };
 
+struct SettingsUi {
+    QTabWidget *tabWidget; // +0x00
+    uint8_t pad4[0x1f0];
+    QWidget *hideCamera; // +0x1f4
+};
+
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
-    uint8_t pad[0x3c];
+    // Unified with ff_batch9_app_o2c.cpp (offsets unchanged):
+    // preBuild* members from o2c, ui@+0x40 from on_local/usb here.
+    uint8_t pad0[0x10];
+    QList<QString> m_selectedList; // +0x14
+    uint8_t pad18[0x1b];
+    bool m_bPreBuildCopy;           // +0x33
+    uint8_t pad34[0xc]; // +0x34..+0x3f
     Ui_ShowFileList *ui; // +0x40
     void initLocalFileWidget();
     void initUsbFileWidget();
     void on_local_clicked();
     void on_usb_clicked();
+    void on_deleteBtn_clicked();
+    void on_copyBtn_clicked();
+    void preBuildRemove(QString file);
+    void preBuildCopy(QString file);
 };
 
 class Settings : public QDialog { // _ZTI8Settings base _ZTI7QDialog
 public:
-    uint8_t pad[0x1ec];
+    uint8_t pad0[0x14];
+    SettingsUi *ui;         // +0x18 (ff_batch9_app_o2c.cpp unified)
+    uint8_t pad1c[0x1d4];
     bool m_cameraWidgetInited; // +0x1f0 (ff_batch11_kb_temp.cpp; set only by initSettingCameraWidget @0x75b14 strb #1 @0x75b2c, cleared by all other init*Widget incl. cloud @0x76528 + tab-change default @0x785d4; settings_ui.cpp calls same byte m_cloudFlag)
     void initSettingCalibrationWidget();
     void initSettingFilterWidget();
     void initSettingCameraWidget();
     void initSettingCloudWidget();
     void on_tabWidget_currentChanged(int index);
+    void updateCameraPage(bool hasCamera);
 };
 
 // Ui::MoreInfo in ff_batch11_moreinfo.cpp/flashforge_ui.cpp;

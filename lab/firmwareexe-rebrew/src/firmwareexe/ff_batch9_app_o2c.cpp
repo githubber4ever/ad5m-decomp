@@ -5,11 +5,10 @@
 // TU boundary (consolidation review): -O2 leftover TU, 3 fns / 2 classes
 // (ShowFileList::preBuildCopy @0x0006a2fc, ShowFileList::preBuildRemove
 // @0x0006fbd4, Settings::updateCameraPage @0x000755ec, VA-ordered below).
-// Class-owned homes (settings_ui.cpp / ff_batch11_print_wifi.cpp) are outside
-// this TU; definitions stay here per stored rebrew bindings at -O2.
-// Consolidating them into the class-owned homes needs a rebrew rebind
-// with binary+toolchain (rebrew source rehome) reconciling the per-TU
-// Settings/ShowFileList stub layouts -- not a plain file move.
+// Stub layouts are unified with ff_batch7_app.cpp (same -O2 flags);
+// moving these bodies there now needs only a rebrew source rehome of
+// the three toml bindings -- not a plain file move (anchor/binding
+// conflict otherwise). Do not merge with -O0 ffsdk TUs.
 // ============================================================
 // Settings::updateCameraPage
 // ============================================================
@@ -80,6 +79,11 @@ public:
     bool m_cameraWidgetInited; // +0x1f0 (ff_batch11_kb_temp.cpp canonical name)
 
     void updateCameraPage(bool hasCamera);
+    void initSettingCalibrationWidget();
+    void initSettingFilterWidget();
+    void initSettingCameraWidget();
+    void initSettingCloudWidget();
+    void on_tabWidget_currentChanged(int index);
 };
 
 // ============================================================
@@ -106,17 +110,31 @@ public:
     static PreBuild *instPreBuild; // _ZN8PreBuild12instPreBuildE, see ff_batch11_print_wifi.cpp
 };
 
+struct Ui_ShowFileList {
+    uint8_t pad0[0x7c];
+    QWidget *pageBar; // +0x7c
+    uint8_t pad1[0x0c];
+    QWidget *selectBar; // +0x8c
+};
+
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
+    // Unified with ff_batch7_app.cpp (offsets unchanged).
     uint8_t pad0[0x10];
     QList<QString> m_selectedList; // +0x14
     uint8_t pad18[0x1b];
     bool m_bPreBuildCopy;           // +0x33
+    uint8_t pad34[0xc]; // +0x34..+0x3f
+    Ui_ShowFileList *ui; // +0x40
 
     void on_deleteBtn_clicked();
     void on_copyBtn_clicked();
     void preBuildRemove(QString file);
     void preBuildCopy(QString file);
+    void initLocalFileWidget();
+    void initUsbFileWidget();
+    void on_local_clicked();
+    void on_usb_clicked();
 };
 
 // ADDRESS: FIRMWAREEXE 0x0006a2fc
