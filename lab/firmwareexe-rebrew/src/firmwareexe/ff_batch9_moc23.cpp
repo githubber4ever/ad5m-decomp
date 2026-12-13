@@ -31,8 +31,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// 0x0026cf78
-// 0x0026d004
+// ADDRESS: FIRMWAREEXE 0x0026cf78
+// ADDRESS: FIRMWAREEXE 0x0026d004
 void UpdateMainDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

@@ -101,11 +101,15 @@ done
 MNT_DIR=""
 LOOP_DEV=""
 cleanup_loop() {
-    [ -n "${MNT_DIR}" ] && mountpoint -q "${MNT_DIR}" 2>/dev/null && \
+    if [ -n "${MNT_DIR}" ] && mountpoint -q "${MNT_DIR}" 2>/dev/null; then
         umount "${MNT_DIR}" 2>/dev/null || true
-    [ -n "${LOOP_DEV}" ] && losetup "${LOOP_DEV}" &>/dev/null 2>&1 && \
+    fi
+    if [ -n "${LOOP_DEV}" ] && losetup "${LOOP_DEV}" &>/dev/null 2>&1; then
         losetup -d "${LOOP_DEV}" 2>/dev/null || true
-    [ -n "${MNT_DIR}" ] && rm -rf "${MNT_DIR}" 2>/dev/null || true
+    fi
+    if [ -n "${MNT_DIR}" ]; then
+        rm -rf "${MNT_DIR}" 2>/dev/null || true
+    fi
 }
 
 if [ "${SKIP_LOOP_MOUNT}" = "1" ]; then
@@ -195,7 +199,7 @@ log ""
 log "=== Extraction complete ==="
 log "Contents of ${EXTRACTED}:"
 find "${EXTRACTED}" -type f | sort | while read -r f; do
-    echo "  $(du -sh "${f}" | cut -f1)  ${f#${EXTRACTED}/}"
+    echo "  $(du -sh "${f}" | cut -f1)  ${f#"${EXTRACTED}"/}"
 done
 
 if [ -f "${EXTRACTED}/firmwareExe" ]; then
@@ -206,7 +210,7 @@ fi
 
 log ""
 log "Manifest:"
-cat "${EXTRACTED}/manifest.txt" | sed 's/^/  /'
+sed 's/^/  /' "${EXTRACTED}/manifest.txt"
 
 log ""
 log "IMPORTANT: ${EXTRACTED}/ is gitignored — do NOT commit blobs."

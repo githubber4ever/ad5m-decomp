@@ -123,10 +123,10 @@ strings "${FW_EXE}" | grep -E '(/dev/tty|bootserial|eboard)' | grep -vE '_ZN|_ZT
 h1 "5. QT EMBEDDED DISPLAY REQUIREMENTS"
 # ---------------------------------------------------------------------------
 h2 "Qt display backend (from env.cfg)"
-cat "${SCRIPT_DIR}/extracted/env.cfg" 2>/dev/null | grep -E '(QWS|QT|TSLIB|LD_PRELOAD|LD_LIBRARY)' | grep -v '^#' | head -30 || true
+grep -E '(QWS|QT|TSLIB|LD_PRELOAD|LD_LIBRARY)' "${SCRIPT_DIR}/extracted/env.cfg" 2>/dev/null | grep -v '^#' | head -30 || true
 
 h2 "Launch arguments (from ffstartup.cfg AppArgs)"
-cat "${SCRIPT_DIR}/extracted/ffstartup.cfg" 2>/dev/null | grep -E '(AppArgs|AppName|EnvFile)' || true
+grep -E '(AppArgs|AppName|EnvFile)' "${SCRIPT_DIR}/extracted/ffstartup.cfg" 2>/dev/null || true
 
 h2 "Required devices"
 echo "  /dev/fb0         — framebuffer (LinuxFB backend, 480×800 portrait)"
