@@ -120,8 +120,12 @@ public:
 // GCC emits movw/movt anchor + ldr [r3,#16]; a defined static would be
 // constant-folded. Same extern-anchor pattern as g_Base64Chars in
 // ff_batch10_serial_free.cpp.
-extern char g_iconPathAnchorShowFileList[];
-extern char g_iconPathAnchorShowCameraPicture[];
+// __asm__ label binds the stock LOCAL symbol (_ZL9ICON_PATH, 4B
+// OBJECT sec26 (.bss) @0x6a18e8 / @0x6a2150 respectively); plain
+// extern would emit undefined g_iconPathAnchor* names absent from
+// firmwareExe .symtab. Same pattern as g_Base64Chars above.
+extern char g_iconPathAnchorShowFileList[] __asm__("_ZL9ICON_PATH");
+extern char g_iconPathAnchorShowCameraPicture[] __asm__("_ZL9ICON_PATH");
 
 // ============================================================
 // Home / Copy callbacks
