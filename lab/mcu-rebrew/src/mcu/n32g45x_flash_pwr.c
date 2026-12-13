@@ -92,7 +92,7 @@ FLASH_STS FLASH_ProgramWord(uint32_t Address, uint32_t Data) {
 
     if (status == FLASH_COMPL) {
         FLASH->CTRL |= 0x00000001UL;
-        *(volatile uint32_t *)Address = Data;
+        *(volatile uint32_t *)(uintptr_t)Address = Data;
         status = FLASH_WaitForLastOpt(0x00002000UL);
         FLASH->CTRL &= 0x00003FFEUL;
     }

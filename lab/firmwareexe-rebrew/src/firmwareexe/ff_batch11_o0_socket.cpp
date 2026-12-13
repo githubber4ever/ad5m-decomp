@@ -73,7 +73,7 @@ void *ffsdk::socketThread(void *param)
                 ++it;
             } else {
                 pthread_join(*it, &retval);
-                server->m_threads.erase(it);
+                it = server->m_threads.erase(it);
             }
         }
 
