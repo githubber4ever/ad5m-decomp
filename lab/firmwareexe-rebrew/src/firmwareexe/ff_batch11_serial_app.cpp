@@ -70,9 +70,12 @@ public:
     uint8_t pad0b[0x14 - 0x0a];
     QMutex m_mutex;
     uint8_t pad1[0x24 - 0x18];
-    std::string m_s24;
-    std::string m_s28;
-    std::string m_s2c;
+    // +0x24/+0x28/+0x2c strings returned by getRequestInfo; offsets match
+    // ff_batch10_net_cloud.cpp HttpCmdManager (m_s24/m_s28/m_s2c there too —
+    // no evidenced names in repo, kept offset-named to avoid guessing).
+    std::string m_s24; // +0x24
+    std::string m_s28; // +0x28
+    std::string m_s2c; // +0x2c
 
     bool isMqttOnline();
     bool getRequestInfo(std::string &a, std::string &b, std::string &c);
@@ -81,7 +84,7 @@ public:
 class GlobalDomainManager {
 public:
     uint8_t pad0[0x08];
-    uint8_t m_stop;
+    bool m_stop; // +0x08 (ff_batch10_net_cloud.cpp GlobalDomainManager)
     uint8_t pad0b[0x14 - 0x09];
     QMutex m_mutex;
     uint8_t pad1[0x1c - 0x18];

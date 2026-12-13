@@ -118,6 +118,9 @@ struct Ui_ShowCameraPicture {
     QWidget *pageBar;   // +0x64 (ff_batch11_print_wifi.cpp Ui_ShowCameraPicture)
 };
 
+// QWidget-derived (ff_batch11_print_wifi.cpp: ui at +0x20 under a 0x14
+// QWidget base; ff_batch9_qwidget_thunks.cpp _ZThn8 thunk). Enumerated
+// here as pad0 so verified member offsets (+0x18..+0x7c) are unchanged.
 class ShowCameraPicture {
 public:
     uint8_t pad0[0x18];
@@ -224,9 +227,13 @@ void ShowCameraPicture::showPicturePage()
     showAlbumInfo();
 }
 
+// Ui members are QPushButton in the real Ui_PlayCameraVideo (slots
+// on_exportBtn_clicked/on_delectBtn_clicked/on_playBtn_clicked in
+// ff_batch9_moc22.cpp), but typed QWidget* here so setEnableBtn's
+// setEnabled resolves to the inherited QWidget::setEnabled symbol.
 struct Ui_PlayCameraVideo {
     uint8_t pad0[4];
-    QWidget *btn4;  // +0x04
+    QWidget *btn4;  // +0x04 (offset-named; setEnableBtn only)
     QWidget *btn8;  // +0x08
     QWidget *btn12; // +0x0c
     uint8_t pad1[8];

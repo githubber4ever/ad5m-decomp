@@ -58,7 +58,8 @@ public:
 struct SettingsUi {
     QWidget *tabWidget; // +0x00
     uint8_t pad04[0x108 - 0x04];
-    QWidget *widget108; // +0x108
+    // calibrationWidget at +0x108 (ff_batch11_kb_temp.cpp Ui::Settings)
+    QWidget *calibrationWidget; // +0x108
 };
 
 class SerialObject {
@@ -73,21 +74,32 @@ public:
 
 extern MainWindow *g_mainWindow;
 
+// Field offsets follow ff_batch11_kb_temp.cpp's Settings layout
+// (QWidget base): m_serial +0x14, ui +0x18, mesh data +0x4c,
+// m_calibrating +0x1e8. +0x40/+0x44 are floats there (m_unk40/m_unk44);
+// named m_recommendX/Y after the Settings::doRecommendX/Y slots
+// (flashforge_ui.cpp), as preAutoCalibration only zeroes them.
+struct MeshPoint {
+    float x;
+    float y;
+    float z;
+};
+
 class Settings : public QObject {
 public:
     uint8_t pad0[0x14];
     SerialObject *m_serial; // +0x14
     SettingsUi *ui;         // +0x18
     uint8_t pad1c[0x40 - 0x1c];
-    int m_unk40;            // +0x40
-    int m_unk44;            // +0x44
-    int m_unk48;            // +0x48
-    float m_mesh[75];       // +0x4c
+    float m_recommendX;     // +0x40 (ff_batch11_kb_temp.cpp m_unk40)
+    float m_recommendY;     // +0x44 (ff_batch11_kb_temp.cpp m_unk44)
+    uint32_t m_unk48;       // +0x48 (ff_batch11_kb_temp.cpp)
+    MeshPoint m_mesh[25];   // +0x4c (25*12B -> +0x178; ff_batch11_kb_temp.cpp)
     QLabel *m_meshLabels[25]; // +0x178
     uint8_t pad1dc[0x1e8 - 0x1dc];
-    bool m_unk1e8;          // +0x1e8
+    bool m_calibrating;     // +0x1e8 (ff_batch11_kb_temp.cpp)
     uint8_t pad1e9[0x1f0 - 0x1e9];
-    bool m_unk1f0;          // +0x1f0
+    bool m_cloudFlag;       // +0x1f0 (settings_ui.cpp / flashforge_ui.cpp m_flag)
 
     void setMainWindowButtonEnable(bool a, bool b, bool c, bool d, bool e, bool f);
     void initSettingCalibrationWidget();
@@ -169,7 +181,7 @@ public:
 // ============================================================
 // Settings::on_tabWidget_currentChanged (0x000785d4)
 // ============================================================
-// TBB dispatch: index 0/1 fall through to the m_unk1f0 clear; 2 tails to
+// TBB dispatch: index 0/1 fall through to the m_cloudFlag clear; 2 tails to
 // initSettingCloudWidget, 3 to initSettingCalibrationWidget, 4 to
 // initSettingCameraWidget, 5 to initSettingFilterWidget.
 
@@ -182,15 +194,15 @@ public:
 // SYMBOL: _ZN8Settings18preAutoCalibrationEv
 void Settings::preAutoCalibration()
 {
-    m_unk40 = 0;
-    m_unk44 = 0;
+    m_recommendX = 0;
+    m_recommendY = 0;
     for (int i = 0; i < 25; ++i) {
-        m_mesh[i * 3] = 0.0f;
-        m_mesh[i * 3 + 1] = 0.0f;
-        m_mesh[i * 3 + 2] = 0.0f;
+        m_mesh[i].x = 0.0f;
+        m_mesh[i].y = 0.0f;
+        m_mesh[i].z = 0.0f;
         m_meshLabels[i]->setText(QString::fromAscii("0.00"));
     }
-    m_unk1e8 = true;
-    ui->widget108->setVisible(true);
+    m_calibrating = true;
+    ui->calibrationWidget->setVisible(true);
     QTimer::singleShot(100, this, "1doAutoCalibration()");
 }
