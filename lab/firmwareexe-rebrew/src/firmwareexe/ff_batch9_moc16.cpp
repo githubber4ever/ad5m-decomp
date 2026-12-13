@@ -45,10 +45,14 @@ public:
     void on_yUp_clicked();
     void on_yDown_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    // Declared after qt_metacall so this TU stays the key-function
-    // TU for _ZTV10DrawWidget (first defined virtual wins).
+    // Declared before qt_metacall (moc order, as in moc_meta_object.cpp
+    // where metaObject is defined): metaObject is then the key function,
+    // so this TU emits no vtable/D1/D0. With qt_metacall first, this TU
+    // became the key-function TU and GCC placed the qt_metacall section
+    // between qt_static_metacall.part.1 and its wrapper, stretching the
+    // wrapper's branch to .part.1 from the stock 52B to 92B.
     virtual const QMetaObject *metaObject() const;
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x00271ba8
 // SYMBOL: _ZN10DrawWidget18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1

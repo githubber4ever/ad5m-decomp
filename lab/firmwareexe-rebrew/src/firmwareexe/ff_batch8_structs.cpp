@@ -234,7 +234,11 @@ ffupserver::PackageInfo::PackageInfo(const PackageInfo &other) : type(other.type
 
 // ADDRESS: FIRMWAREEXE 0x002d2508
 // SYMBOL: _ZN10ffupserver11PackageInfoC1EOS0_
-ffupserver::PackageInfo::PackageInfo(PackageInfo &&other) : type(other.type), f4(other.f4), f8(other.f8), s1(std::move(other.s1)), s2(std::move(other.s2)), s3(std::move(other.s3)), s4(std::move(other.s4)), s5(std::move(other.s5)) {}
+// Stock calls the std::string move ctor directly per member (134B, no
+// EH pads: string move is noexcept). std::move(other.sX) miscompiles at
+// GCC 4.9 -O0 in a move-ctor init list (materializes a PackageInfo
+// temporary via this ctor, 176B with r4 saved), so cast to string&&.
+ffupserver::PackageInfo::PackageInfo(PackageInfo &&other) : type(other.type), f4(other.f4), f8(other.f8), s1(static_cast<std::string &&>(other.s1)), s2(static_cast<std::string &&>(other.s2)), s3(static_cast<std::string &&>(other.s3)), s4(static_cast<std::string &&>(other.s4)), s5(static_cast<std::string &&>(other.s5)) {}
 
 // ADDRESS: FIRMWAREEXE 0x002d1ddc
 // SYMBOL: _ZN10ffupserver11PackageInfoaSERKS0_
