@@ -2,6 +2,14 @@
 #include <stddef.h>
 #include <stdio.h>
 
+// TU boundary (consolidation review): single original tinyxml2.cpp TU
+// (AlibabaCloud::OSS::tinyxml2, -O0 -std=gnu++11 -fno-exceptions per
+// rebrew-functions.toml; 44 bound VAs 0x00315a68..0x00356f8c in one VA
+// cluster under one STT_FILE tinyxml2.cpp). Keep as one file: do not
+// merge -O0 tinyxml2 with -O2 Qt or -O0-fPIC jsoncpp/OSS TUs, do not
+// split per-class (XMLElement/XMLDocument/XMLPrinter share StrPair/
+// MemPoolT/DynArray helpers in this TU).
+
 namespace AlibabaCloud {
 namespace OSS {
 namespace tinyxml2 {

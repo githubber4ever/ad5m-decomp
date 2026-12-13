@@ -72,6 +72,15 @@ void ShowCameraPicture::qt_static_metacall(QObject *_o, QMetaObject::Call _c, in
     }
     (void)_a;
 }
+// ShowCameraPicture::qt_metacall (stock 0x0026cb28, moc_showCameraPicture.cpp
+// .symtab TU; bound VA row lives in moc_metacall.cpp) must stay defined
+// out-of-line HERE: rebinding proves this by compiling THIS file alone, and
+// the -O2 partial-inline split that yields the bound .part.0 (0x0026ca6c,
+// 104B) + HIDDEN wrapper qt_static_metacall (0x0026cad4, 8B) only occurs
+// when the in-TU qt_metacall caller calls qt_static_metacall. Deleting it
+// collapses the split (single 106B symbol, EXTRACT_ERROR/SIZE_MISMATCH).
+// Same mechanism as moc_language.cpp. The duplicate mangled definition
+// across moc TUs is never linked together by rebrew (per-function compare).
 int ShowCameraPicture::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
