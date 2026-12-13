@@ -78,8 +78,8 @@ void restartWifiDevice()
 // crashHandler
 // ============================================================
 
-extern char g_crashLogPath[512];
-extern void writeCrashToFd(int fd, int sig, siginfo_t *info, void **frames, int n);
+extern "C" char g_crashLogPath[512];
+static void writeCrashToFd(int fd, int sig, siginfo_t *info, void **frames, int n);
 
 // 0x000cd284
 static __attribute__((used)) void crashHandler(int sig, siginfo_t *info, void *ucontext)
