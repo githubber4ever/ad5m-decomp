@@ -163,11 +163,11 @@ static void usart1_init(void) {
     GPIOA_PH_CFG = ph;
     GPIOA_POD |= (1UL << 10); /* Pull-up on RX (PA10) */
 
-    /* 8,000,000 / 115,200 = 69.444 -> mantissa 69 (0x45), frac 7 -> 0x0457 */
+    /* 8,000,000 / (16*115,200) = 4.3403 -> mantissa 4, frac 5 -> BRR 0x0045 */
     USART1_CTRL1 = 0;
     USART1_CTRL2 = 0;
     USART1_CTRL3 = 0;
-    USART1_BRCF = 0x0457U;
+    USART1_BRCF = 0x0045U;
     /* UE (13) | WL=9bit (12) | PCEN (10, even parity PSEL=0) | TXEN (3) | RXEN (2) */
     USART1_CTRL1 = (uint16_t)((1U << 13) | (1U << 12) | (1U << 10) | (1U << 3) | (1U << 2));
 }

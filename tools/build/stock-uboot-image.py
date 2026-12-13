@@ -63,11 +63,16 @@ def reference_dtb(image):
     return matches[0]
 
 
+BOOT_SLOT_SIZE = 0x400000
+
+
 def pack_standalone(core, dtb):
     alignment = header(core)
     validate_dtb(dtb)
     content_size = len(core) + len(dtb)
     packed_size = (content_size + alignment - 1) // alignment * alignment
+    if packed_size > BOOT_SLOT_SIZE:
+        raise ValueError(f'source payload needs {packed_size} bytes; exceeds the {BOOT_SLOT_SIZE}-byte boot slot')
     image = bytearray(core + dtb + b'\xff' * (packed_size - content_size))
     struct.pack_into('<II', image, 20, packed_size, packed_size)
     struct.pack_into('<I', image, 12, checksum(image))
