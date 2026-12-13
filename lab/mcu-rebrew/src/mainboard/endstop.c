@@ -28,6 +28,7 @@ extern void trsync_do_trigger(struct trsync *ts, uint8_t reason);
 
 static uint_fast8_t endstop_event(struct timer *t);
 
+// ADDRESS: MCU 0x08001784
 void command_config_endstop(uint32_t *args) {
     struct endstop *e = oid_alloc(args[0], command_config_endstop, sizeof(*e));
     e->pin = gpio_in_setup(args[1], args[2]);
@@ -67,6 +68,7 @@ static uint_fast8_t endstop_event(struct timer *t) {
     return endstop_oversample_event(t);
 }
 
+// ADDRESS: MCU 0x08001868
 void command_endstop_home(uint32_t *args) {
     struct endstop *e = oid_lookup(args[0], command_config_endstop);
     sched_del_timer(&e->time);
@@ -87,6 +89,7 @@ void command_endstop_home(uint32_t *args) {
     sched_add_timer(&e->time);
 }
 
+// ADDRESS: MCU 0x080018cc
 void command_endstop_query_state(uint32_t *args) {
     uint8_t oid = args[0];
     struct endstop *e = oid_lookup(oid, command_config_endstop);

@@ -90,13 +90,12 @@ static inline void adxl345_reschedule_timer(struct adxl345 *ax) {
     irq_enable();
 }
 
+// ADDRESS: MCU 0x08002e74
 static void adxl345_query(struct adxl345 *ax, uint8_t oid) {
     uint8_t msg[9] = { AR_DATAX0 | AM_READ | AM_MULTI, 0, 0, 0, 0, 0, 0, 0, 0 };
     spidev_transfer(ax->spi, 1, sizeof(msg), msg);
 
-    uint_fast8_t x_low = msg[1], x_high = msg[2];
-    uint_fast8_t y_low = msg[3], y_high = msg[4];
-    uint_fast8_t z_low = msg[5], z_high = msg[6];
+    uint_fast8_t x_high = msg[2], y_high = msg[4], z_high = msg[6];
     uint_fast8_t fifo_ctl = msg[7];
     uint_fast8_t fifo_status = msg[8] & ~0x80;
 
@@ -105,9 +104,9 @@ static void adxl345_query(struct adxl345 *ax, uint8_t oid) {
         ((y_high & 0xf0) == 0 || (y_high & 0xf0) == 0xf0) &&
         ((z_high & 0xf0) == 0 || (z_high & 0xf0) == 0xf0) &&
         fifo_ctl == 0x90 && fifo_status <= 32) {
-        d[0] = x_low;
-        d[1] = y_low;
-        d[2] = z_low;
+        d[0] = msg[1];
+        d[1] = msg[3];
+        d[2] = msg[5];
         d[3] = (x_high & 0x1f) | (z_high << 5);
         d[4] = (y_high & 0x1f) | ((z_high << 2) & 0x60);
     } else {
@@ -161,6 +160,7 @@ static inline void adxl345_stop(struct adxl345 *ax, uint8_t oid) {
     adxl345_status(ax, oid, time1, time2, msg[1]);
 }
 
+// ADDRESS: MCU 0x08002fac
 void command_query_adxl345(uint32_t *args) {
     struct adxl345 *ax = oid_lookup(args[0], command_config_adxl345);
     if (!args[2]) {
@@ -170,6 +170,7 @@ void command_query_adxl345(uint32_t *args) {
     adxl345_start(ax, args);
 }
 
+// ADDRESS: MCU 0x080030a0
 void command_query_adxl345_status(uint32_t *args) {
     struct adxl345 *ax = oid_lookup(args[0], command_config_adxl345);
     uint8_t msg[2] = { AR_FIFO_STATUS | AM_READ, 0 };
@@ -179,6 +180,7 @@ void command_query_adxl345_status(uint32_t *args) {
     adxl345_status(ax, args[0], time1, time2, msg[1]);
 }
 
+// ADDRESS: MCU 0x08003100
 void adxl345_task(void) {
     if (!sched_check_wake(&adxl345_wake))
         return;

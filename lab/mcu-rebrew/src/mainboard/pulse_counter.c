@@ -32,17 +32,17 @@ extern struct task_wake counter_wake;
 
 uint_fast8_t counter_event(struct timer *t);
 
-/* 0x080027a4 (near-match: 6B ldrd vs ldr/ldr) */
+// ADDRESS: MCU 0x080027a4
 void command_config_counter(uint32_t *args) {
     struct counter_s *c = oid_alloc(args[0], command_config_counter, sizeof(*c));
     c->pin = gpio_in_setup(args[1], args[2]);
     c->time.func = counter_event;
 }
 
-/* 0x080027e0 (near-match: ldrd vs add+ldmia for 8B gpio_in) */
+// ADDRESS: MCU 0x080027e0
 uint_fast8_t counter_event(struct timer *t) {
     struct counter_s *c = (struct counter_s *)t;
-    uint32_t last_state = c->count & 1;
+    uint8_t last_state = c->count & 1;
     uint32_t waketime = c->time.waketime;
     uint8_t val = gpio_in_read(c->pin);
     if (val != last_state) {
@@ -70,7 +70,7 @@ void command_query_counter(uint32_t *args) {
     sched_add_timer(&c->time);
 }
 
-/* 0x08002874 (near-match: 6B str/strb schedule swap) */
+// ADDRESS: MCU 0x08002874
 void counter_task(void) {
     if (!sched_check_wake(&counter_wake))
         return;
@@ -82,11 +82,11 @@ void counter_task(void) {
         irq_disable();
         uint32_t next_clock = c->time.waketime;
         uint32_t count = c->count;
-        c->flags &= ~CF_PENDING;
-        __atomic_signal_fence(__ATOMIC_SEQ_CST);
         uint32_t count_clock = c->count_clock;
+        c->flags &= ~CF_PENDING;
         irq_enable();
         command_sendf(lookup_encoder("counter_state oid=%c next_clock=%u count=%u count_clock=%u"),
                       oid, next_clock, count, count_clock);
     }
 }
+

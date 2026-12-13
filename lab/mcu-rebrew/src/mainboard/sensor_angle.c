@@ -54,6 +54,7 @@ extern void irq_poll(void);
 
 static uint_fast8_t spi_angle_event(struct timer *timer);
 
+// ADDRESS: MCU 0x08003188
 void command_config_spi_angle(uint32_t *args) {
     uint8_t type = args[2];
     if (type > SA_CHIP_MAX) {
@@ -71,6 +72,7 @@ void command_config_spi_angle(uint32_t *args) {
     sa->type = type;
 }
 
+// ADDRESS: MCU 0x080031e8
 static uint_fast8_t spi_angle_event(struct timer *timer) {
     struct spi_angle *sa = container_of(timer, struct spi_angle, timer);
     if (sa->flags & SA_PENDING)
@@ -110,6 +112,7 @@ void command_query_spi_angle(uint32_t *args) {
     sched_add_timer(&sa->timer);
 }
 
+// ADDRESS: MCU 0x08003298
 void command_spi_angle_transfer(uint32_t *args) {
     uint8_t oid = args[0];
     struct spi_angle *sa = oid_lookup(oid, command_config_spi_angle);

@@ -48,7 +48,7 @@ extern void sched_add_timer(struct timer *t);
 uint_fast8_t pwm_event(struct timer *t);
 uint_fast8_t pwm_end_event(struct timer *t);
 
-/* 0x080028f4 (near-match: 4B adds/movs schedule swap) */
+// ADDRESS: MCU 0x080028f4
 void command_config_pwm_out(uint32_t *args) {
     struct gpio_pwm pin = gpio_pwm_setup(args[1], args[2], args[3]);
     struct pwm_out_s *p = oid_alloc(args[0], command_config_pwm_out, sizeof(*p));
@@ -59,7 +59,7 @@ void command_config_pwm_out(uint32_t *args) {
     move_queue_setup(&p->mq, sizeof(struct pwm_move));
 }
 
-/* 0x08002930 (near-match: 14B strd/ldr schedule diff) */
+// ADDRESS: MCU 0x08002930
 uint_fast8_t pwm_event(struct timer *t) {
     struct pwm_out_s *p = (struct pwm_out_s *)t;
     struct move_node *mn = move_queue_pop(&p->mq);
@@ -94,7 +94,7 @@ uint_fast8_t pwm_end_event(struct timer *t) {
     sched_shutdown(lookup_static_string_id("Missed scheduling of next hard pwm event"));
 }
 
-/* 0x080029d4 (near-match: 3B r2/r3 swap in strd) */
+// ADDRESS: MCU 0x080029d4
 void command_queue_pwm_out(uint32_t *args) {
     struct pwm_out_s *p = oid_lookup(args[0], command_config_pwm_out);
     struct pwm_move *m = move_alloc();
@@ -111,8 +111,8 @@ void command_queue_pwm_out(uint32_t *args) {
             ff_shutdown_code = 25;
             sched_shutdown(lookup_static_string_id("Scheduled pwm event will exceed max_duration"));
         }
-        p->timer.waketime = m->waketime;
         p->timer.func = pwm_event;
+        p->timer.waketime = m->waketime;
         sched_add_timer(&p->timer);
     }
 }

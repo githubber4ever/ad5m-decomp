@@ -37,3 +37,55 @@ FLASH_STS FLASH_GetSTS(void) {
     }
     return flashstatus;
 }
+
+static FLASH_STS FLASH_WaitForLastOpt(uint32_t Timeout) {
+    FLASH_STS status = FLASH_COMPL;
+
+    status = FLASH_GetSTS();
+    while ((status == FLASH_BUSY) && (Timeout != 0x00)) {
+        status = FLASH_GetSTS();
+        Timeout--;
+    }
+    if (Timeout == 0x00) {
+        status = FLASH_TIMEOUT;
+    }
+    return status;
+}
+
+// ADDRESS: MCU 0x08007684
+FLASH_STS FLASH_EraseOnePage(uint32_t Page_Address) {
+    FLASH_STS status = FLASH_COMPL;
+
+    FLASH->STS |= 0x0000007CUL;
+    status = FLASH_WaitForLastOpt(0x000B0000UL);
+
+    if (status == FLASH_COMPL) {
+        FLASH->CTRL |= 0x00000002UL;
+        FLASH->ADD = Page_Address;
+        FLASH->CTRL |= 0x00000040UL;
+        status = FLASH_WaitForLastOpt(0x000B0000UL);
+        FLASH->CTRL &= 0x00003FFDUL;
+    }
+    return status;
+}
+
+// ADDRESS: MCU 0x08007764
+FLASH_STS FLASH_ProgramWord(uint32_t Address, uint32_t Data) {
+    FLASH_STS status = FLASH_COMPL;
+    volatile uint32_t tmp = 0;
+
+    if ((Address & 0x03UL) != 0) {
+        return FLASH_ERR_ADD;
+    }
+
+    FLASH->STS |= 0x0000007CUL;
+    status = FLASH_WaitForLastOpt(0x00002000UL);
+
+    if (status == FLASH_COMPL) {
+        FLASH->CTRL |= 0x00000001UL;
+        *(volatile uint32_t *)Address = Data;
+        status = FLASH_WaitForLastOpt(0x00002000UL);
+        FLASH->CTRL &= 0x00003FFEUL;
+    }
+    return status;
+}

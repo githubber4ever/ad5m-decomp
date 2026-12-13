@@ -26,6 +26,7 @@ static inline void ndelay(uint32_t nsecs) {
         irq_poll();
 }
 
+// ADDRESS: MCU 0x080022bc
 static void __attribute__((noinline))
 st7920_xmit_byte(struct st7920 *s, uint8_t data) {
     struct gpio_out sclk = s->sclk, sid = s->sid;
@@ -43,6 +44,7 @@ st7920_xmit_byte(struct st7920 *s, uint8_t data) {
     }
 }
 
+// ADDRESS: MCU 0x08002378
 void command_config_st7920(uint32_t *args) {
     struct st7920 *s = oid_alloc(args[0], command_config_st7920, sizeof(*s));
     s->sclk = gpio_out_setup(args[2], 0);

@@ -38,3 +38,15 @@ void timer_reset(void) {
         timer_repeat_until = cur;
     irq_enable();
 }
+
+// ADDRESS: MCU 0x08006c20
+uint16_t crc16_ccitt(uint8_t *buf, uint_fast8_t len) {
+    uint16_t crc = 0xffff;
+    while (len--) {
+        uint8_t data = *buf++;
+        data ^= crc & 0xff;
+        data ^= data << 4;
+        crc = ((((uint16_t)data << 8) | (crc >> 8)) ^ (uint8_t)(data >> 4) ^ ((uint16_t)data << 3));
+    }
+    return crc;
+}

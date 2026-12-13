@@ -102,6 +102,7 @@ static inline uint16_t mpu9250_read_fifo_bytes(struct mpu9250 *mp) {
     return (hi << 8) | fifo[1];
 }
 
+/* 0x080033b8 (near-match: epilogue crossjump diff) */
 void mpu9250_query(struct mpu9250 *mp, uint8_t oid) {
     uint16_t fifo_bytes = mpu9250_read_fifo_bytes(mp);
     if (fifo_bytes >= 512 - BYTES_PER_SAMPLE)
@@ -109,7 +110,7 @@ void mpu9250_query(struct mpu9250 *mp, uint8_t oid) {
 
     uint8_t reg[1] = { AR_FIFO };
     uint32_t max_bytes = BYTES_PER_BLOCK - mp->data_count;
-    uint8_t to_read = fifo_bytes < max_bytes ? fifo_bytes : max_bytes;
+    uint8_t to_read = fifo_bytes < max_bytes ? (uint8_t)fifo_bytes : (uint8_t)max_bytes;
     to_read = (to_read / BYTES_PER_SAMPLE) * BYTES_PER_SAMPLE;
     if (to_read) {
         i2c_read(mp->i2c->i2c_config, sizeof(reg), reg, to_read,
@@ -156,6 +157,7 @@ static inline void mpu9250_stop(struct mpu9250 *mp, uint8_t oid) {
     mpu9250_status(mp, oid, time1, time2, 0);
 }
 
+/* 0x080034cc (near-match: 263/284 B) */
 void command_query_mpu9250(uint32_t *args) {
     struct mpu9250 *mp = oid_lookup(args[0], command_config_mpu9250);
     if (!args[2]) {
@@ -165,6 +167,7 @@ void command_query_mpu9250(uint32_t *args) {
     mpu9250_start(mp, args);
 }
 
+// ADDRESS: MCU 0x080035e8
 void command_query_mpu9250_status(uint32_t *args) {
     struct mpu9250 *mp = oid_lookup(args[0], command_config_mpu9250);
     uint32_t time1 = timer_read_time();

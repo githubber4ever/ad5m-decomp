@@ -17,16 +17,19 @@ extern void i2c_write(struct i2c_config config, uint8_t write_len, uint8_t *writ
 extern void i2c_read(struct i2c_config config, uint8_t reg_len, uint8_t *reg,
                      uint8_t read_len, uint8_t *read);
 
+// ADDRESS: MCU 0x08001d30
 void command_config_i2c(uint32_t *args) {
     uint8_t addr = args[3] & 0x7f;
     struct i2cdev_s *i2c = oid_alloc(args[0], command_config_i2c, sizeof(*i2c));
     i2c->i2c_config = i2c_setup(args[1], args[2], addr);
 }
 
+// ADDRESS: MCU 0x08001d68
 struct i2cdev_s *i2cdev_oid_lookup(uint8_t oid) {
     return oid_lookup(oid, command_config_i2c);
 }
 
+// ADDRESS: MCU 0x08001d74
 void command_i2c_write(uint32_t *args) {
     struct i2cdev_s *i2c = i2cdev_oid_lookup(args[0]);
     uint8_t data_len = args[1];
@@ -34,6 +37,7 @@ void command_i2c_write(uint32_t *args) {
     i2c_write(i2c->i2c_config, data_len, data);
 }
 
+// ADDRESS: MCU 0x08001da4
 void command_i2c_read(uint32_t *args) {
     uint8_t oid = args[0];
     struct i2cdev_s *i2c = i2cdev_oid_lookup(oid);
@@ -46,6 +50,7 @@ void command_i2c_read(uint32_t *args) {
                   oid, data_len, data);
 }
 
+// ADDRESS: MCU 0x08001e04
 void command_i2c_modify_bits(uint32_t *args) {
     uint8_t oid = args[0];
     struct i2cdev_s *i2c = i2cdev_oid_lookup(oid);

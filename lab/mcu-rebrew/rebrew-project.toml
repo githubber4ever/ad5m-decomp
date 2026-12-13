@@ -20,6 +20,6 @@ reversed_dir = "src/eboard"
 bin_dir = "bin/eboard"
 
 [compiler]
-profile = "arm-none-eabi-9.2.1"
+profile = "arm-none-eabi-10.3.1"
 base_cflags = "-fdebug-prefix-map=.=."
-cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+cflags = "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -fno-shrink-wrap -ffixed-r10 -ffunction-sections -fdata-sections -fno-common"

@@ -39,7 +39,7 @@ uint_fast8_t thermocouple_event(struct timer *t) {
     return SF_RESCHEDULE;
 }
 
-/* 0x08003f48 (near-match: 10B mov r4,r0 schedule diff) */
+// ADDRESS: MCU 0x08003f48
 void command_config_thermocouple(uint32_t *args) {
     uint8_t chip_type = args[2];
     if (chip_type > 3)
@@ -80,10 +80,10 @@ static void thermocouple_handle_max31855(struct thermocouple_spi *spi,
 
 static void thermocouple_handle_max31856(struct thermocouple_spi *spi,
                                          uint32_t next_begin_time, uint8_t oid) {
-    int32_t v = (int32_t)((double)ff_sensor_raw * 128.0 + 0.5);
+    int32_t v = (int32_t)((double)(int)ff_sensor_raw * 128.0 + 0.5);
     if (v < 0)
         v = 0;
-    else if (v > 0x3ffff)
+    if (v > 0x3ffff)
         v = 0x3ffff;
     thermocouple_respond(spi, next_begin_time, (uint32_t)v << 5, 0, oid);
 }
@@ -108,7 +108,7 @@ static void thermocouple_handle_max6675(struct thermocouple_spi *spi,
         sched_try_shutdown(lookup_static_string_id("Thermocouple reader fault"));
 }
 
-/* 0x08003fc8 (FlashForge PT100 Callendar-Van Dusen + sensor float logic; vpush s16 LICM diff) */
+/* 0x08003fc8 (FlashForge PT100 Callendar-Van Dusen + sensor float logic; lookup_encoder hoisting diff) */
 void thermocouple_task(void) {
     if (!sched_check_wake(&thermocouple_wake))
         return;

@@ -1,7 +1,31 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* newlib-nano string helpers (compiled with -Os in libc_nano.a) */
+/* newlib-nano CRT and string helpers (compiled with -Os in libc_nano.a) */
+
+extern void (*__preinit_array_start[])(void);
+extern void (*__preinit_array_end[])(void);
+extern void (*__init_array_start[])(void);
+extern void (*__init_array_end[])(void);
+extern void _init(void);
+
+// ADDRESS: MCU 0x08007a78
+void __libc_init_array(void) {
+    size_t count;
+    size_t i;
+
+    count = __preinit_array_end - __preinit_array_start;
+    for (i = 0; i < count; i++) {
+        __preinit_array_start[i]();
+    }
+
+    _init();
+
+    count = __init_array_end - __init_array_start;
+    for (i = 0; i < count; i++) {
+        __init_array_start[i]();
+    }
+}
 
 // ADDRESS: MCU 0x08007ac0
 /* newlib-nano memcpy (28 B, LIBRARY) */

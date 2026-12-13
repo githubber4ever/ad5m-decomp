@@ -8,6 +8,7 @@
         "binary_name": "Mainboard-20230831.bin",
         "sha256": "8b5d42a78de773c105bc037a49bf0fb5e4d30dcd378d1709b4e3ace7fac8dd3a",
         "size_bytes": 38812,
+        "text_size_bytes": 31144,
         "load_address": "0x08000000",
         "initial_sp": "0x20020000",
         "reset_handler": "0x08006c5d",
@@ -31,23 +32,40 @@
         "decoded_name": "Eboard-20231012.bin",
         "decoded_sha256": "fd56bf0baa636e254a5db4124b95f5416e9b6dbae54472a4d0a17b0d6979b3a8",
         "decoded_size_bytes": 33608,
+        "text_size_bytes": 25992,
         "load_address": "0x08010000",
         "initial_sp": "0x20020000",
         "reset_handler": "0x08015e7d",
         "klipper_dict_va": "0x08017280",
+        "command_index_va": "0x08017d48",
         "note": "First 64 KiB (0x08000000..0x0800ffff) is the retained Nationstech/FlashForge IAP bootloader, absent from all stock OTA archives."
       }
+    },
+    "mainboard_eboard_twin_overlap": {
+      "shared_source_tree": true,
+      "twin_pairs": 277,
+      "exact_twins": 88,
+      "reloc_twins": 189,
+      "shared_text_bytes": 23394,
+      "eboard_shared_pct": 90.00,
+      "mainboard_shared_pct": 75.12,
+      "link_order_monotonic_pairs": "257/257 (0 inversions)",
+      "anchored_mainboard_twins_in_eboard": "240/282 (85.1%, 20,250/24,662 B = 82.1%)"
     }
   },
   "inferred_toolchain": {
     "compiler_family": "gcc",
-    "compiler_version": "9.2.1 20191025 (release) [ARM/arm-9-branch revision 277599]",
+    "compiler_version": "10.3.1 20210824 (release) [GNU Arm Embedded Toolchain 10.3-2021.10]",
+    "binutils_version": "2.36.1.20210621",
+    "upstream_tarball": "gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2",
+    "upstream_tarball_url": "https://developer.arm.com/-/media/Files/downloads/gnu-rm/10.3-2021.10/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2",
+    "upstream_tarball_sha256": "97dbb4f019ad1650b732faffcc881689cedc14e2b7ee863d390e0a41ef16c9a3",
+    "rebrew_profile": "arm-none-eabi-10.3.1",
+    "embedded_build_versions_note": "The embedded build_versions string in compile_time_request.c says 'gcc: (15:9-2019-q4-0ubuntu1) 9.2.1 20191025 ... binutils: 2.34' because FlashForge generated compile_time_request.c once on an Ubuntu 20.04 VM on 2023-03-17 (klipper version '?-20230317_182329-ubuntu20-virtual-machine') and then compiled the out-of-tree Nationstech SDK project on a newer GCC 10.3-2021.10 toolchain.",
     "embedded_build_versions": "gcc: (15:9-2019-q4-0ubuntu1) 9.2.1 20191025 (release) [ARM/arm-9-branch revision 277599] binutils: (2.34-4ubuntu1+13ubuntu1) 2.34",
     "klipper_version_string": "?-20230317_182329-ubuntu20-virtual-machine",
-    "upstream_tarball": "gcc-arm-none-eabi-9-2019-q4-major-x86_64-linux.tar.bz2",
-    "upstream_tarball_sha256": "bcd840f839d5bf49279638e9f67890b2ef3a7c9c7a9b25271e83ec4ff41d177a",
     "target_triple": "arm-none-eabi",
-    "libc": "newlib-nano (specs=nano.specs)",
+    "libc": "newlib-nano (specs=nano.specs, compiled at -Os)",
     "abi": {
       "cpu": "cortex-m4",
       "isa": "Thumb-2 (-mthumb)",
@@ -61,20 +79,30 @@
     },
     "optimization": {
       "inferred_level": "-O2",
+      "extra_flags": [
+        "-fno-shrink-wrap",
+        "-ffixed-r10"
+      ],
       "lto": false,
-      "evidence": [
-        "Verified via 73/73 byte-exact/reloc-exact Rebrew matches (43 EXACT + 30 RELOC) with GCC 9.2.1 -O2, including FLASH_Unlock dual literal-pool loads (vs -Os add.w folding), FLASH_GetSTS, TIM_Enable/TIM_ConfigInt, RCC_Enable*, DMA_*, ADC_*, and Klipper command handlers",
-        "No -flto: Klipper modules retain separate compilation boundaries in alphabetical TU order, and runtime lookup helpers (0x08004970, 0x08004db4) are called across TUs instead of being LTO-inlined"
+      "sweep_evidence": [
+        "13-toolchain sweep (GCC 5.4, 6.3, 7.3, 8.3, 9.2.1, 9.3.1, 10.2.1, 10.3-2021.07, 10.3-2021.10, 11.2, 11.3, 12.2, 12.3): GCC <= 8.3 ruled out by libgcc/libc_nano diffs; GCC >= 11.2 ruled out by crtbegin.o register_tm_clones and 14/152 Wave 1 regressions.",
+        "12/12 runtime objects (crtbegin.o, libgcc.a _arm_muldf3/_arm_addsubdf3/_arm_fixdfsi/_arm_truncdfsf2, libc_nano.a memchr/setjmp/strcmp/memcpy-stub/memmove/memset/lib_a-init) match 100% in thumb/v7e-m+fp/softfp on both Mainboard and Eboard.",
+        "GCC 9.2.1/9.3.1 score 0/19 on unanchored benchmark (emit ldrd instead of adds+ldmia on 8-byte struct gpio_out); GCC 10.3.1 uniquely reproduces command_neopixel_send (0x08002610/0x08002630) and GPIO_InitPeripheral (0x08006ca8) register allocation.",
+        "-fno-shrink-wrap: zero shrink-wrapped functions exist in stock .text; disabling shrink-wrap flips +5 benchmark functions to 100% RELOC.",
+        "-ffixed-r10: register histogram across ALL compiled .text in BOTH Mainboard-20230831.bin (r8=268, r9=187, sl/r10=0, fp=113, ip=144) and Eboard-20231012.bin (r8=224, r9=164, sl/r10=0, fp=92, ip=108) proves r10 is never allocated anywhere in stock firmware.",
+        "Verified via 282/282 byte-exact/reloc-exact Rebrew matches (80 EXACT + 202 RELOC, 24,662 B = 79.17% of .text) across 41 TUs with zero inline asm.",
+        "No -flto: Klipper modules retain separate compilation boundaries in alphabetical TU order, and runtime lookup helpers (0x08004970, 0x08004db4) are called across TUs instead of being LTO-inlined."
       ]
     },
-    "recommended_rebrew_cflags": "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -ffunction-sections -fdata-sections -fno-common"
+    "recommended_rebrew_cflags": "-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb -O2 -fno-shrink-wrap -ffixed-r10 -ffunction-sections -fdata-sections -fno-common"
   },
   "build_system": {
-    "type": "Out-of-tree Nationstech N32G45x StdPeriph SDK project (outside Klipper Makefile)",
+    "type": "Out-of-tree Nationstech N32G45x StdPeriph SDK project (unified source tree with #ifdef board selection for Mainboard and Eboard)",
     "evidence": [
       "Reuses a single pre-generated 2023-03-17 compile_time_request.c (identical 2,742 B zlib identify dictionary in both Mainboard and Eboard reporting MCU=stm32f103xe, CLOCK_FREQ=144000000)",
       "Replaces Klipper compile_time_request.py static string/encoder macros with runtime lookup functions (0x08004970 static_string_id lookup, 0x08004db4 command_encoder lookup)",
-      "Links Nationstech N32G45x StdPeriph SDK drivers (GPIO_InitPeripheral @ 0x08006ca8, GPIO_ConfigPinRemap @ 0x08006d68, RCC, USART, DMA, TIM, ADC, SPI, I2C, NVIC) alongside Klipper v0.11 core C sources"
+      "Links Nationstech N32G45x StdPeriph SDK drivers (GPIO_InitPeripheral @ 0x08006ca8, RCC, USART, DMA, TIM, ADC, FLASH, NVIC, SystemInit) alongside Klipper v0.11.0 core C sources using the same GCC 10.3.1 -O2 toolchain",
+      "Mainboard and Eboard share 277 twin functions (23,394 B = 90.00% of Eboard .text / 75.12% of Mainboard .text) in strictly monotonic link order (257/257 pairs, 0 inversions)"
     ]
   }
 }

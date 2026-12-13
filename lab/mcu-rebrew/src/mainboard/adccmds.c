@@ -31,11 +31,12 @@ extern uint16_t ff_adc_last_value;
 
 static uint_fast8_t analog_in_event(struct timer *timer);
 
+// ADDRESS: MCU 0x08000960
 void command_config_analog_in(uint32_t *args) {
     struct gpio_adc pin = gpio_adc_setup(args[1]);
     struct analog_in *a = oid_alloc(args[0], command_config_analog_in, sizeof(*a));
-    a->pin = pin;
     a->timer.func = analog_in_event;
+    a->pin = pin;
     a->state = 1;
 }
 

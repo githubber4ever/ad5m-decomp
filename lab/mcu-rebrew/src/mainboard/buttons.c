@@ -37,19 +37,20 @@ extern struct task_wake buttons_wake;
 extern uint8_t ff_button0_state;
 extern uint8_t ff_button2_state;
 
+// ADDRESS: MCU 0x08001088
 static uint_fast8_t buttons_event(struct timer *t) {
     struct buttons *b = (struct buttons *)t;
-    uint8_t status = 0;
-    for (uint8_t i = 0, m = 1; i < b->button_count; i++, m <<= 1) {
+    uint8_t m = 1, status = 0;
+    for (uint8_t i = 0; i < b->button_count; i++, m <<= 1) {
         if (i == 0) {
             if (!ff_button0_state)
-                status |= m;
+                status = m | status;
         } else if (i == 2) {
             if (!ff_button2_state)
-                status |= m;
+                status = m | status;
         } else {
             if (gpio_in_read(b->pins[i]))
-                status |= m;
+                status = m | status;
         }
     }
     uint8_t diff = status ^ b->pressed;
@@ -79,6 +80,7 @@ done:
     return 1;
 }
 
+// ADDRESS: MCU 0x08001158
 void command_config_buttons(uint32_t *args) {
     uint8_t button_count = args[1];
     if (button_count > 8) {
@@ -91,6 +93,7 @@ void command_config_buttons(uint32_t *args) {
     b->timer.func = buttons_event;
 }
 
+// ADDRESS: MCU 0x08001194
 void command_buttons_add(uint32_t *args) {
     struct buttons *b = oid_lookup(args[0], command_config_buttons);
     uint8_t pos = args[1];
@@ -107,9 +110,10 @@ void command_buttons_query(uint32_t *args) {
     b->timer.waketime = args[1];
     b->rest_ticks = args[2];
     b->reports_count = 0;
-    b->ack_count = 0;
     uint8_t invert = args[4];
-    b->last_pressed = b->pressed = invert;
+    b->ack_count = 0;
+    b->last_pressed = invert;
+    b->pressed = invert;
     b->retransmit_state = RETRANSMIT_IDLE;
     b->retransmit_count = args[3];
     if ((int8_t)b->retransmit_count < 0) {
@@ -121,6 +125,7 @@ void command_buttons_query(uint32_t *args) {
     sched_add_timer(&b->timer);
 }
 
+// ADDRESS: MCU 0x08001244
 void command_buttons_ack(uint32_t *args) {
     struct buttons *b = oid_lookup(args[0], command_config_buttons);
     uint8_t count = args[1];

@@ -45,6 +45,7 @@ extern void spi_software_transfer(struct spi_software *ss, uint8_t receive_data,
                                   uint8_t len, uint8_t *data);
 struct spidev_s *spidev_oid_lookup(uint8_t oid);
 
+// ADDRESS: MCU 0x080037c8
 void command_config_spi(uint32_t *args) {
     struct spidev_s *spi = oid_alloc(args[0], command_config_spi, sizeof(*spi));
     uint32_t cs_active_high = args[2];
@@ -52,6 +53,7 @@ void command_config_spi(uint32_t *args) {
     spi->flags |= SF_HAVE_PIN | (cs_active_high ? SF_CS_ACTIVE_HIGH : 0);
 }
 
+// ADDRESS: MCU 0x08003810
 void command_config_spi_shutdown(uint32_t *args) {
     struct spidev_s *spi = spidev_oid_lookup(args[1]);
     uint8_t msg_len = args[2];
@@ -63,6 +65,7 @@ void command_config_spi_shutdown(uint32_t *args) {
     memcpy(sd->shutdown_msg, shutdown_msg, msg_len);
 }
 
+// ADDRESS: MCU 0x08003850
 void command_config_spi_without_cs(uint32_t *args) {
     oid_alloc(args[0], command_config_spi, sizeof(struct spidev_s));
 }
@@ -71,6 +74,7 @@ struct spidev_s *spidev_oid_lookup(uint8_t oid) {
     return oid_lookup(oid, command_config_spi);
 }
 
+// ADDRESS: MCU 0x0800386c
 void command_spi_set_bus(uint32_t *args) {
     struct spidev_s *spi = spidev_oid_lookup(args[0]);
     uint8_t mode = args[2];
@@ -97,39 +101,36 @@ uint_fast8_t spidev_have_cs_pin(struct spidev_s *spi) {
     return !!(spi->flags & SF_HAVE_PIN);
 }
 
+// ADDRESS: MCU 0x080038fc
 struct gpio_out spidev_get_cs_pin(struct spidev_s *spi) {
     return spi->pin;
 }
 
+// ADDRESS: MCU 0x0800390c
 void spidev_transfer(struct spidev_s *spi, uint8_t receive_data,
                      uint8_t data_len, uint8_t *data) {
     uint_fast8_t flags = spi->flags;
     if (!(flags & (SF_SOFTWARE | SF_HARDWARE)))
         return;
 
-    if (flags & SF_SOFTWARE) {
+    if (flags & SF_SOFTWARE)
         spi_software_prepare(spi->spi_software);
-        if (flags & SF_HAVE_PIN) {
-            uint_fast8_t cs = !!(flags & SF_CS_ACTIVE_HIGH);
-            gpio_out_write(spi->pin, cs);
-            spi_software_transfer(spi->spi_software, receive_data, data_len, data);
-            gpio_out_write(spi->pin, !cs);
-        } else {
-            spi_software_transfer(spi->spi_software, receive_data, data_len, data);
-        }
-    } else {
+    else
         spi_prepare(spi->spi_config);
-        if (flags & SF_HAVE_PIN) {
-            uint_fast8_t cs = !!(flags & SF_CS_ACTIVE_HIGH);
-            gpio_out_write(spi->pin, cs);
-            spi_transfer(spi->spi_config, receive_data, data_len, data);
-            gpio_out_write(spi->pin, !cs);
-        } else {
-            spi_transfer(spi->spi_config, receive_data, data_len, data);
-        }
-    }
+
+    if (flags & SF_HAVE_PIN)
+        gpio_out_write(spi->pin, !!(flags & SF_CS_ACTIVE_HIGH));
+
+    if (flags & SF_SOFTWARE)
+        spi_software_transfer(spi->spi_software, receive_data, data_len, data);
+    else
+        spi_transfer(spi->spi_config, receive_data, data_len, data);
+
+    if (flags & SF_HAVE_PIN)
+        gpio_out_write(spi->pin, !(flags & SF_CS_ACTIVE_HIGH));
 }
 
+// ADDRESS: MCU 0x080039bc
 void command_spi_transfer(uint32_t *args) {
     uint8_t oid = args[0];
     struct spidev_s *spi = spidev_oid_lookup(oid);
@@ -146,3 +147,21 @@ void command_spi_send(uint32_t *args) {
     uint8_t *data = command_decode_ptr(args[2]);
     spidev_transfer(spi, 0, data_len, data);
 }
+
+extern void *oid_next(uint8_t *i, void *type);
+
+// ADDRESS: MCU 0x08003a38
+void spidev_shutdown(void) {
+    uint8_t i = 0xff;
+    struct spidev_s *spi;
+    while ((spi = oid_next(&i, command_config_spi)) != 0) {
+        if (spi->flags & SF_HAVE_PIN)
+            gpio_out_write(spi->pin, !(spi->flags & SF_CS_ACTIVE_HIGH));
+    }
+    i = 0xff;
+    struct spidev_shutdown_s *sd;
+    while ((sd = oid_next(&i, command_config_spi_shutdown)) != 0) {
+        spidev_transfer(sd->spi, 0, sd->shutdown_msg_len, sd->shutdown_msg);
+    }
+}
+

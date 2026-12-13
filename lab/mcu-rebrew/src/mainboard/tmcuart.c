@@ -79,6 +79,7 @@ static inline uint_fast8_t tmcuart_finish(struct tmcuart_s *t) {
     return SF_DONE;
 }
 
+// ADDRESS: MCU 0x0800418c
 void command_config_tmcuart(uint32_t *args) {
     struct tmcuart_s *t = oid_alloc(args[0], command_config_tmcuart, sizeof(*t));
     uint32_t rx_pin = args[1];
@@ -93,18 +94,18 @@ void command_config_tmcuart(uint32_t *args) {
     t->flags = flags;
 }
 
+/* 0x08004204 (near-match: 138/140 B, cmp r3,lr vs cmp lr,r3) */
 uint_fast8_t tmcuart_send_event(struct timer *timer) {
     struct tmcuart_s *t = container_of(timer, struct tmcuart_s, timer);
     gpio_out_toggle_noirq(t->tx_pin);
-    uint8_t next_bit = !(t->flags & TUF_LAST_BIT);
-    t->flags ^= TUF_LAST_BIT;
+    uint8_t next_bit = (t->flags ^= TUF_LAST_BIT) & TUF_LAST_BIT;
     uint8_t pos = t->pos + 1;
     uint8_t write_count = t->write_count;
     uint32_t bit_time = t->bit_time;
     uint32_t next_time = bit_time;
     while (pos < write_count) {
         uint8_t bit = (t->data[pos / 8] >> (pos % 8)) & 1;
-        if (bit != next_bit) {
+        if (next_bit != bit) {
             t->pos = pos;
             t->timer.waketime += next_time;
             return SF_RESCHEDULE;
@@ -117,6 +118,7 @@ uint_fast8_t tmcuart_send_event(struct timer *timer) {
     return SF_RESCHEDULE;
 }
 
+// ADDRESS: MCU 0x08004290
 uint_fast8_t tmcuart_send_sync_event(struct timer *timer) {
     struct tmcuart_s *t = container_of(timer, struct tmcuart_s, timer);
     gpio_out_toggle_noirq(t->tx_pin);
@@ -138,6 +140,7 @@ uint_fast8_t tmcuart_send_sync_event(struct timer *timer) {
     return SF_RESCHEDULE;
 }
 
+// ADDRESS: MCU 0x080042f8
 uint_fast8_t tmcuart_send_end_event(struct timer *timer) {
     struct tmcuart_s *t = container_of(timer, struct tmcuart_s, timer);
     if (!t->read_count)
@@ -150,15 +153,19 @@ uint_fast8_t tmcuart_send_end_event(struct timer *timer) {
     return SF_RESCHEDULE;
 }
 
+// ADDRESS: MCU 0x0800436c
 uint_fast8_t tmcuart_read_event(struct timer *timer) {
     struct tmcuart_s *t = container_of(timer, struct tmcuart_s, timer);
     uint8_t v = gpio_in_read(t->rx_pin);
     uint8_t pos = t->pos;
+    uint8_t *d = &t->data[pos / 8];
     uint8_t mask = 1 << (pos % 8);
+    uint8_t data = *d;
     if (v)
-        t->data[pos / 8] |= mask;
+        data |= mask;
     else
-        t->data[pos / 8] &= ~mask;
+        data &= ~mask;
+    *d = data;
     pos++;
     if (pos >= t->read_count)
         return tmcuart_finish(t);
@@ -167,6 +174,7 @@ uint_fast8_t tmcuart_read_event(struct timer *timer) {
     return SF_RESCHEDULE;
 }
 
+// ADDRESS: MCU 0x080043f0
 uint_fast8_t tmcuart_read_sync_event(struct timer *timer) {
     struct tmcuart_s *t = container_of(timer, struct tmcuart_s, timer);
     uint8_t v = gpio_in_read(t->rx_pin);
@@ -187,6 +195,7 @@ uint_fast8_t tmcuart_read_sync_event(struct timer *timer) {
     return SF_RESCHEDULE;
 }
 
+// ADDRESS: MCU 0x08004474
 void command_tmcuart_send(uint32_t *args) {
     struct tmcuart_s *t = oid_lookup(args[0], command_config_tmcuart);
     if (t->flags & TUF_ACTIVE)
@@ -233,6 +242,7 @@ void tmcuart_task(void) {
     }
 }
 
+// ADDRESS: MCU 0x08004594
 void tmcuart_shutdown(void) {
     uint8_t i;
     struct tmcuart_s *t;

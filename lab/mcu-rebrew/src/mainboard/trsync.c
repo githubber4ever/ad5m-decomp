@@ -40,6 +40,7 @@ static struct task_wake trsync_wake;
 void command_config_trsync(uint32_t *args);
 uint_fast8_t trsync_expire_event(struct timer *t);
 
+// ADDRESS: MCU 0x080045e4
 uint_fast8_t trsync_report_event(struct timer *t) {
     struct trsync *ts = container_of(t, struct trsync, report_time);
     ts->flags |= TSF_REPORT;
@@ -48,12 +49,14 @@ uint_fast8_t trsync_report_event(struct timer *t) {
     return SF_RESCHEDULE;
 }
 
+// ADDRESS: MCU 0x0800460c
 void command_config_trsync(uint32_t *args) {
     struct trsync *ts = oid_alloc(args[0], command_config_trsync, sizeof(*ts));
     ts->report_time.func = trsync_report_event;
     ts->expire_time.func = trsync_expire_event;
 }
 
+// ADDRESS: MCU 0x08004630
 void __attribute__((noinline)) trsync_do_trigger(struct trsync *ts, uint8_t reason) {
     uint8_t flags = ts->flags;
     if (!(flags & TSF_CAN_TRIGGER))
@@ -98,6 +101,7 @@ void trsync_add_signal(struct trsync *ts, struct trsync_signal *tss,
     irq_restore(flag);
 }
 
+// ADDRESS: MCU 0x080046d0
 void command_trsync_start(uint32_t *args) {
     struct trsync *ts = oid_lookup(args[0], command_config_trsync);
     irq_disable();
@@ -140,6 +144,7 @@ static inline void trsync_report(uint8_t oid, uint8_t can_trigger,
         oid, can_trigger, trigger_reason, clock);
 }
 
+// ADDRESS: MCU 0x08004788
 void command_trsync_trigger(uint32_t *args) {
     uint8_t oid = args[0];
     struct trsync *ts = oid_lookup(oid, command_config_trsync);
@@ -153,6 +158,7 @@ void command_trsync_trigger(uint32_t *args) {
     trsync_report(oid, 0, trigger_reason, 0);
 }
 
+// ADDRESS: MCU 0x080047e4
 void trsync_task(void) {
     if (!sched_check_wake(&trsync_wake))
         return;

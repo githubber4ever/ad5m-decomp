@@ -39,14 +39,16 @@ static inline void ndelay(uint32_t nsecs) {
         irq_poll();
 }
 
+// ADDRESS: MCU 0x08001ecc
 void initial_pins_setup(void) {
     int i;
-    const struct initial_pin_s *ip = initial_pins;
-    for (i = 0; i < initial_pins_size; i++, ip++) {
+    for (i = 0; i < initial_pins_size; i++) {
+        const struct initial_pin_s *ip = &initial_pins[i];
         gpio_out_setup(ip->pin, ip->flags & 1);
     }
 }
 
+// ADDRESS: MCU 0x08001f00
 static void __attribute__((noinline))
 hd44780_xmit_nibble(uint8_t toggle, struct gpio_out e, struct gpio_out d4,
                     struct gpio_out d5, struct gpio_out d6, struct gpio_out d7) {
@@ -63,6 +65,7 @@ hd44780_xmit_nibble(uint8_t toggle, struct gpio_out e, struct gpio_out d4,
     gpio_out_toggle(e);
 }
 
+// ADDRESS: MCU 0x08001fa0
 static void __attribute__((noinline))
 hd44780_xmit_byte(struct hd44780 *h, uint8_t data) {
     struct gpio_out e = h->e, d4 = h->d4, d5 = h->d5, d6 = h->d6, d7 = h->d7;
@@ -94,7 +97,7 @@ void command_config_hd44780(uint32_t *args) {
         h->cmd_wait_ticks = delay_ticks - diff;
 }
 
-static inline void hd44780_xmit(struct hd44780 *h, uint_fast8_t len, uint8_t *data) {
+static inline void hd44780_xmit(struct hd44780 *h, uint8_t len, uint8_t *data) {
     uint32_t last_cmd_time = h->last_cmd_time;
     uint32_t cmd_wait_ticks = h->cmd_wait_ticks;
     while (len--) {
@@ -107,16 +110,18 @@ static inline void hd44780_xmit(struct hd44780 *h, uint_fast8_t len, uint8_t *da
     h->last_cmd_time = last_cmd_time;
 }
 
+// ADDRESS: MCU 0x0800216c
 void command_hd44780_send_cmds(uint32_t *args) {
     struct hd44780 *h = oid_lookup(args[0], command_config_hd44780);
     gpio_out_write(h->rs, 0);
-    hd44780_xmit(h, (uint8_t)args[1], command_decode_ptr(args[2]));
+    hd44780_xmit(h, args[1], command_decode_ptr(args[2]));
 }
 
+// ADDRESS: MCU 0x080021d4
 void command_hd44780_send_data(uint32_t *args) {
     struct hd44780 *h = oid_lookup(args[0], command_config_hd44780);
     gpio_out_write(h->rs, 1);
-    hd44780_xmit(h, (uint8_t)args[1], command_decode_ptr(args[2]));
+    hd44780_xmit(h, args[1], command_decode_ptr(args[2]));
 }
 
 // ADDRESS: MCU 0x0800223c

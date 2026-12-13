@@ -30,6 +30,55 @@ void ADC_EnableSoftwareStartConv(ADC_Module *ADCx, FunctionalState Cmd) {
     }
 }
 
+// ADDRESS: MCU 0x08007278
+void ADC_ConfigRegularChannel(ADC_Module *ADCx, uint8_t ADC_Channel, uint8_t Rank, uint8_t ADC_SampleTime) {
+    uint32_t tmpreg1 = 0, tmpreg2 = 0;
+
+    if (ADC_Channel == 18) {
+        tmpreg1 = ADCx->SAMPT3;
+        tmpreg1 &= ~0x00000007U;
+        tmpreg1 |= (uint32_t)ADC_SampleTime;
+        ADCx->SAMPT3 = tmpreg1;
+    } else if (ADC_Channel > 9) {
+        tmpreg1 = ADCx->SAMPT1;
+        tmpreg2 = 0x00000007U << (3 * (ADC_Channel - 10));
+        tmpreg1 &= ~tmpreg2;
+        tmpreg2 = (uint32_t)ADC_SampleTime << (3 * (ADC_Channel - 10));
+        tmpreg1 |= tmpreg2;
+        ADCx->SAMPT1 = tmpreg1;
+    } else {
+        tmpreg1 = ADCx->SAMPT2;
+        tmpreg2 = 0x00000007U << (3 * ADC_Channel);
+        tmpreg1 &= ~tmpreg2;
+        tmpreg2 = (uint32_t)ADC_SampleTime << (3 * ADC_Channel);
+        tmpreg1 |= tmpreg2;
+        ADCx->SAMPT2 = tmpreg1;
+    }
+
+    if (Rank < 7) {
+        tmpreg1 = ADCx->RSEQ3;
+        tmpreg2 = 0x0000001FU << (5 * (Rank - 1));
+        tmpreg1 &= ~tmpreg2;
+        tmpreg2 = (uint32_t)ADC_Channel << (5 * (Rank - 1));
+        tmpreg1 |= tmpreg2;
+        ADCx->RSEQ3 = tmpreg1;
+    } else if (Rank < 13) {
+        tmpreg1 = ADCx->RSEQ2;
+        tmpreg2 = 0x0000001FU << (5 * (Rank - 7));
+        tmpreg1 &= ~tmpreg2;
+        tmpreg2 = (uint32_t)ADC_Channel << (5 * (Rank - 7));
+        tmpreg1 |= tmpreg2;
+        ADCx->RSEQ2 = tmpreg1;
+    } else {
+        tmpreg1 = ADCx->RSEQ1;
+        tmpreg2 = 0x0000001FU << (5 * (Rank - 13));
+        tmpreg1 &= ~tmpreg2;
+        tmpreg2 = (uint32_t)ADC_Channel << (5 * (Rank - 13));
+        tmpreg1 |= tmpreg2;
+        ADCx->RSEQ1 = tmpreg1;
+    }
+}
+
 FlagStatus ADC_GetFlagStatusNew(ADC_Module *ADCx, uint8_t ADC_FLAG_NEW) {
     if ((ADCx->CTRL3 & ADC_FLAG_NEW) != 0) {
         return SET;

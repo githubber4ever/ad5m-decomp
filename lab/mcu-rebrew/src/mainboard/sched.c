@@ -45,6 +45,16 @@ uint_fast8_t deleted_event(struct timer *t) {
 #define unlikely(x) __builtin_expect(!!(x), 0)
 #define WRITE_ONCE(x, v) (*(volatile typeof(x) *)&(x) = (v))
 
+// ADDRESS: MCU 0x08002aa8
+uint_fast8_t periodic_event(struct timer *t) {
+    (void)t;
+    SchedStatus.tasks_status = 0;
+    uint32_t next = timer_from_us(100000);
+    periodic_timer.waketime += next;
+    sentinel_timer.waketime = periodic_timer.waketime + 0x80000000;
+    return SF_RESCHEDULE;
+}
+
 // ADDRESS: MCU 0x08002adc
 void sched_del_timer(struct timer *del) {
     uint32_t flag = irq_save();
@@ -67,6 +77,58 @@ void sched_del_timer(struct timer *del) {
     irq_restore(flag);
 }
 
+/* 0x08002b2c (near-match: 116/124 B) */
+uint32_t sched_timer_dispatch(void) {
+    struct timer *t = SchedStatus.timer_list;
+    uint_fast8_t res;
+    uint32_t updated_waketime;
+    if (likely(!t->func)) {
+        res = stepper_event(t);
+        updated_waketime = t->waketime;
+    } else {
+        res = t->func(t);
+        updated_waketime = t->waketime;
+    }
+
+    uint32_t next_waketime = updated_waketime;
+    if (unlikely(res == SF_DONE)) {
+        next_waketime = t->next->waketime;
+        SchedStatus.timer_list = t->next;
+        if (SchedStatus.last_insert == t)
+            SchedStatus.last_insert = t->next;
+        return next_waketime;
+    }
+
+    if (timer_is_before(updated_waketime, t->next->waketime))
+        return next_waketime;
+
+    struct timer *pos = SchedStatus.last_insert;
+    next_waketime = t->next->waketime;
+    SchedStatus.timer_list = t->next;
+    if (timer_is_before(updated_waketime, pos->waketime))
+        pos = SchedStatus.timer_list;
+    for (;;) {
+        struct timer *pn = pos->next;
+        if (timer_is_before(updated_waketime, pn->waketime)) {
+            t->next = pn;
+            SchedStatus.last_insert = t;
+            WRITE_ONCE(pos->next, t);
+            return next_waketime;
+        }
+        pos = pn;
+    }
+}
+
+// ADDRESS: MCU 0x08002ba8
+void sched_timer_reset(void) {
+    SchedStatus.timer_list = &deleted_timer;
+    deleted_timer.waketime = periodic_timer.waketime;
+    SchedStatus.last_insert = &periodic_timer;
+    deleted_timer.next = &periodic_timer;
+    periodic_timer.next = &sentinel_timer;
+    timer_kick();
+}
+
 void sched_wake_tasks(void) {
     SchedStatus.tasks_status = 0;
 }
@@ -80,6 +142,15 @@ void sched_wake_task(struct task_wake *w) {
     SchedStatus.tasks_status = 0;
     barrier();
     w->wake = 1;
+}
+
+/* 0x08002c04 (unmatched: uxtb vs and.w) */
+uint8_t sched_check_wake(struct task_wake *w) {
+    uint8_t wake = *(volatile uint8_t *)&w->wake;
+    if (!wake)
+        return 0;
+    w->wake = 0;
+    return 1;
 }
 
 uint8_t sched_is_shutdown(void) {
@@ -145,3 +216,66 @@ void sched_add_timer(struct timer *add) {
     }
     irq_restore(flag);
 }
+
+static void run_shutdown(int reason) {
+    irq_disable();
+    uint32_t cur = timer_read_time();
+    if (!SchedStatus.shutdown_status)
+        SchedStatus.shutdown_reason = reason;
+    SchedStatus.shutdown_status = 2;
+    sched_timer_reset();
+    run_shutdown_funcs();
+    SchedStatus.shutdown_status = 1;
+    irq_enable();
+    command_sendf(lookup_encoder("shutdown clock=%u static_string_id=%hu"),
+                  cur, SchedStatus.shutdown_reason);
+}
+
+static void run_tasks(void) {
+    last_stats_time = timer_read_time();
+    for (;;) {
+        irq_poll();
+        if (SchedStatus.tasks_status != 0) {
+            last_stats_time -= timer_read_time();
+            irq_disable();
+            if (SchedStatus.tasks_status != 0) {
+                SchedStatus.tasks_status = -1;
+                do {
+                    irq_wait();
+                } while (SchedStatus.tasks_status != 0);
+            }
+            irq_enable();
+            last_stats_time += timer_read_time();
+        }
+        SchedStatus.tasks_status = 1;
+        run_task_funcs();
+        uint32_t cur = timer_read_time();
+        stats_update(last_stats_time, cur);
+        last_stats_time = cur;
+        watchdog_reset();
+    }
+}
+
+// ADDRESS: MCU 0x08002d28
+void sched_main(void) {
+    run_init_funcs();
+    init_fn_1();
+    init_fn_2();
+    init_fn_3();
+    init_fn_4();
+    init_fn_5();
+    ff_boot_buf[0] = 'H';
+    ff_boot_buf[1] = '7';
+    ff_boot_buf[2] = ' ';
+    usart_init_extra();
+
+    command_sendf(lookup_encoder("starting"));
+
+    irq_disable();
+    int ret = setjmp(shutdown_jmp_buf);
+    if (ret)
+        run_shutdown(ret);
+    irq_enable();
+    run_tasks();
+}
+

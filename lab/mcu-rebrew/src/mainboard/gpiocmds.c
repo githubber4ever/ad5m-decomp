@@ -58,6 +58,7 @@ extern void gpio_out_toggle_noirq(struct gpio_out g);
 
 static uint_fast8_t digital_toggle_event(struct timer *t);
 
+// ADDRESS: MCU 0x0800191c
 void command_config_digital_out(uint32_t *args) {
     struct gpio_out pin = gpio_out_setup(args[1], !!args[2]);
     struct digital_out_s *d = oid_alloc(args[0], command_config_digital_out, sizeof(*d));
@@ -84,15 +85,14 @@ static uint_fast8_t digital_load_event(struct timer *t) {
     move_free(m);
 
     uint32_t end_time = 0;
-    if (on_duration && on_duration < d->cycle_time) {
+    uint32_t max_duration = d->max_duration;
+    if (on_duration && on_duration < d->cycle_time)
         flags |= DF_TOGGLING;
-        if (d->max_duration) {
-            flags |= DF_CHECK_END;
-            end_time = d->timer.waketime + d->max_duration;
-        }
-    } else if (!!on_duration != !!(d->flags & DF_DEFAULT_ON) && d->max_duration) {
+    else if (!on_duration == !(d->flags & DF_DEFAULT_ON))
+        max_duration = 0;
+    if (max_duration) {
         flags |= DF_CHECK_END;
-        end_time = d->timer.waketime + d->max_duration;
+        end_time = d->timer.waketime + max_duration;
     }
 
     if (!move_queue_empty(&d->mq)) {
@@ -127,16 +127,20 @@ static uint_fast8_t digital_load_event(struct timer *t) {
     return 0;
 }
 
+// ADDRESS: MCU 0x08001af4
 static uint_fast8_t digital_toggle_event(struct timer *t) {
     struct digital_out_s *d = (struct digital_out_s *)t;
     gpio_out_toggle_noirq(d->pin);
     uint8_t flags = d->flags ^ DF_ON;
     d->flags = flags;
-    uint32_t wake = d->timer.waketime + (flags & DF_ON ? d->on_duration : d->off_duration);
+    uint32_t wake = d->timer.waketime;
+    if (flags & DF_ON)
+        wake += d->on_duration;
+    else
+        wake += d->off_duration;
     if (flags & DF_CHECK_END && !timer_is_before(wake, d->end_time)) {
         d->timer.func = digital_load_event;
-        d->timer.waketime = d->end_time;
-        return 1;
+        wake = d->end_time;
     }
     d->timer.waketime = wake;
     return 1;
@@ -154,6 +158,7 @@ void command_set_digital_out_pwm_cycle(uint32_t *args) {
     irq_enable();
 }
 
+// ADDRESS: MCU 0x08001b88
 void command_queue_digital_out(uint32_t *args) {
     struct digital_out_s *d = oid_lookup(args[0], command_config_digital_out);
     struct digital_move *m = move_alloc();
@@ -181,6 +186,7 @@ void command_queue_digital_out(uint32_t *args) {
     irq_enable();
 }
 
+// ADDRESS: MCU 0x08001c24
 void command_update_digital_out(uint32_t *args) {
     struct digital_out_s *d = oid_lookup(args[0], command_config_digital_out);
     sched_del_timer(&d->timer);
@@ -192,7 +198,7 @@ void command_update_digital_out(uint32_t *args) {
     uint8_t flags = d->flags;
     uint8_t on = value ? DF_ON : 0;
     gpio_out_write(d->pin, on);
-    if (!!value != !!(flags & DF_DEFAULT_ON) && d->max_duration) {
+    if (!value != !(flags & DF_DEFAULT_ON) && d->max_duration) {
         uint32_t end_time = timer_read_time() + d->max_duration;
         d->flags = (flags & DF_DEFAULT_ON) | on | DF_CHECK_END;
         d->timer.func = digital_load_event;
@@ -204,6 +210,7 @@ void command_update_digital_out(uint32_t *args) {
     }
 }
 
+// ADDRESS: MCU 0x08001cc4
 void digital_out_shutdown(void) {
     uint8_t i = -1;
     struct digital_out_s *d;
@@ -214,6 +221,7 @@ void digital_out_shutdown(void) {
     }
 }
 
+// ADDRESS: MCU 0x08001d18
 void command_set_digital_out(uint32_t *args) {
     gpio_out_setup(args[0], args[1]);
 }

@@ -1,0 +1,8 @@
+["arm-none-eabi-10.3.1"]
+binary = "arm-none-eabi-gcc"
+runtime = "native"
+flags_style = "posix"
+obj_ext = ".o"
+bits = 32
+host_path = "/home/antigravity/maci0/ad5m-decomp/build/toolchains/gcc-arm-none-eabi-10.3-2021.10/bin"
+description = "GNU Arm Embedded Toolchain 10.3-2021.10 (GCC 10.3.1 20210824, newlib-nano, Cortex-M4F Thumb-2)"

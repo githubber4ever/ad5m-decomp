@@ -2,6 +2,14 @@
 #include "n32g45x_regs.h"
 #include "klipper_mcu.h"
 
+#define ADC1  ((ADC_Module *)0x40020C00UL)
+#define GPIOC ((GPIO_Module *)0x40011000UL)
+
+struct gpio_adc {
+    ADC_Module *adc;
+    uint32_t chan;
+};
+
 struct gpio_out {
     GPIO_Module *regs;
     uint32_t bit;
@@ -13,16 +21,140 @@ struct rcc_info {
     uint32_t bit;
 };
 
+static const uint8_t adc_pins[15] = {
+    0, 4, 5, 17, 7, 36, 32, 33, 34, 35, 82, 2, 37, 18, 254
+};
+static GPIO_Module *const digital_regs[7] = {
+    (GPIO_Module *)0x40010800UL,
+    (GPIO_Module *)0x40010C00UL,
+    (GPIO_Module *)0x40011000UL,
+    (GPIO_Module *)0x40011400UL,
+    (GPIO_Module *)0x40011800UL,
+    (GPIO_Module *)0x40011C00UL,
+    (GPIO_Module *)0x40012000UL,
+};
+
 extern struct rcc_info get_rcc_info(uint32_t periph_base);
+extern uint32_t is_enabled_pclock(uint32_t periph_base);
+extern void enable_pclock(uint32_t periph_base);
+extern void gpio_peripheral(uint32_t gpio, uint32_t mode, int pullup);
+extern uint32_t timer_from_us(uint32_t us);
+extern void RCC_EnableAHBPeriphClk(uint32_t periph, FunctionalState cmd);
+extern void RCC_EnableAPB2PeriphClk(uint32_t periph, FunctionalState cmd);
+extern void ADC_ConfigClk(uint32_t mode, uint32_t prescaler);
+extern void ADC_Enable(ADC_Module *adc, FunctionalState cmd);
+extern FlagStatus ADC_GetFlagStatusNew(ADC_Module *adc, uint8_t flag);
+extern void ADC_StartCalibration(ADC_Module *adc);
+extern FlagStatus ADC_GetCalibrationStatus(ADC_Module *adc);
+extern void ADC_ConfigRegularChannel(ADC_Module *adc, uint8_t ch, uint8_t rank, uint8_t sample_time);
+extern void ADC_EnableSoftwareStartConv(ADC_Module *adc, FunctionalState cmd);
+extern void GPIO_InitPeripheral(GPIO_Module *gpio, GPIO_InitType *init);
 extern void FLASH_Unlock(void);
 extern void FLASH_Lock(void);
 extern FLASH_STS FLASH_EraseOnePage(uint32_t page_addr);
 extern FLASH_STS FLASH_ProgramWord(uint32_t addr, uint32_t data);
 
+// ADDRESS: MCU 0x08005a10
+struct gpio_adc gpio_adc_setup(uint32_t pin) {
+    int chan;
+    for (chan = 0; chan < 15; chan++) {
+        if (adc_pins[chan] == pin)
+            break;
+    }
+    if (chan == 15) {
+        ff_shutdown_code = 13;
+        sched_shutdown(lookup_static_string_id("Not a valid ADC pin"));
+    }
+    if (!is_enabled_pclock((uint32_t)ADC1)) {
+        RCC_EnableAHBPeriphClk(0x2000U, ENABLE);
+        ADC_ConfigClk(0, 7);
+        ADC_Enable(ADC1, ENABLE);
+        while (ADC_GetFlagStatusNew(ADC1, 0x20) == RESET) {
+        }
+        ADC_StartCalibration(ADC1);
+        while (ADC_GetCalibrationStatus(ADC1) != RESET) {
+        }
+    }
+    RCC_EnableAPB2PeriphClk(0x10U, ENABLE);
+    GPIO_InitType gpio;
+    gpio.Pin = 0x000CU;
+    gpio.GPIO_Mode = 0;
+    GPIO_InitPeripheral(GPIOC, &gpio);
+    return (struct gpio_adc){ .adc = ADC1, .chan = (uint32_t)chan };
+}
+
+// ADDRESS: MCU 0x08005ac0
+uint32_t gpio_adc_sample(struct gpio_adc g) {
+    ADC_ConfigRegularChannel(g.adc, (uint8_t)g.chan, 1, 5);
+    ADC_EnableSoftwareStartConv(g.adc, ENABLE);
+    uint32_t sr = g.adc->STS;
+    if (sr & 0x10UL) {
+        if ((sr & 0x02UL) && g.adc->RSEQ3 == g.chan)
+            return 0;
+        return timer_from_us(20);
+    }
+    g.adc->RSEQ3 = g.chan;
+    g.adc->CTRL2 = 0x00de0001UL;
+    return timer_from_us(20);
+}
+
+// ADDRESS: MCU 0x08005b18
+uint16_t gpio_adc_read(struct gpio_adc g) {
+    g.adc->STS = ~0x10UL;
+    return (uint16_t)g.adc->DAT;
+}
+
+// ADDRESS: MCU 0x08005b30
+void gpio_adc_cancel_sample(struct gpio_adc g) {
+    ADC_Module *adc = g.adc;
+    uint32_t chan = g.chan;
+    uint32_t flag = irq_save();
+    if ((adc->STS & 0x10UL) && adc->RSEQ3 == chan) {
+        adc->STS = ~0x10UL;
+        (void)adc->DAT;
+    }
+    irq_restore(flag);
+}
+
+// ADDRESS: MCU 0x08005b6c
+void enable_pclock_rcc(uint32_t periph_base) {
+    struct rcc_info info = get_rcc_info(periph_base);
+    uint32_t flag = irq_save();
+    *info.en_reg |= info.bit;
+    (void)*info.en_reg;
+    if (info.rst_reg) {
+        *info.rst_reg = info.bit;
+        *info.rst_reg = 0;
+    }
+    irq_restore(flag);
+}
+
 // ADDRESS: MCU 0x08005b9c
+__attribute__((noinline))
 uint32_t is_enabled_pclock(uint32_t periph_base) {
     struct rcc_info info = get_rcc_info(periph_base);
     return *info.en_reg & info.bit;
+}
+
+static uint32_t regs_to_pin(GPIO_Module *regs, uint32_t bit) {
+    uint32_t i;
+    for (i = 0; i < 7; i++) {
+        if (digital_regs[i] == regs) {
+            uint32_t pin = i * 16U;
+            int j;
+            for (j = 0; j < 16; j++) {
+                if (bit & (1U << j))
+                    return pin + (uint32_t)j;
+            }
+            return pin;
+        }
+    }
+    return 0;
+}
+
+// ADDRESS: MCU 0x08005c88
+void gpio_out_toggle_noirq(struct gpio_out g) {
+    g.regs->POD ^= g.bit;
 }
 
 static inline void gpio_out_toggle_inner(struct gpio_out g) {
@@ -43,4 +175,39 @@ void ff_flash_write_boot_flag(uint32_t flag) {
     FLASH_EraseOnePage(0x0807F800UL);
     FLASH_ProgramWord(0x0807F800UL, flag);
     FLASH_Lock();
+}
+
+struct gpio_in {
+    GPIO_Module *regs;
+    uint32_t bit;
+};
+
+// ADDRESS: MCU 0x08005e00
+__attribute__((noipa))
+void gpio_in_reset(struct gpio_in g, int32_t pull_up) {
+    uint32_t pin = regs_to_pin(g.regs, g.bit);
+    uint32_t flag = irq_save();
+    gpio_peripheral(pin, 0, pull_up);
+    irq_restore(flag);
+}
+
+// ADDRESS: MCU 0x08005e68
+struct gpio_in gpio_in_setup(uint32_t pin, int32_t pull_up) {
+    if (pin >= 7U * 16U) {
+        ff_shutdown_code = 12;
+        sched_shutdown(lookup_static_string_id("Not a valid input pin"));
+    }
+    GPIO_Module *regs = digital_regs[pin >> 4];
+    if (!regs) {
+        ff_shutdown_code = 12;
+        sched_shutdown(lookup_static_string_id("Not a valid input pin"));
+    }
+    struct gpio_in g = { .regs = regs, .bit = 1UL << (pin & 15U) };
+    gpio_in_reset(g, pull_up);
+    return g;
+}
+
+// ADDRESS: MCU 0x08005eb8
+uint8_t gpio_in_read(struct gpio_in g) {
+    return !!(g.regs->PID & g.bit);
 }

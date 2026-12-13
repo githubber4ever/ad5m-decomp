@@ -39,9 +39,9 @@ struct command_encoder {
 #define CF_NEED_SYNC (1 << 0)
 #define CF_NEED_VALID (1 << 1)
 
-extern uint8_t next_sequence;
-extern uint8_t in_sendf;
-extern uint8_t sync_state;
+static uint8_t next_sequence = MESSAGE_DEST;
+static uint8_t in_sendf;
+static uint8_t sync_state;
 extern const uint8_t command_index_size;
 extern const struct command_parser command_index[];
 extern const struct command_encoder encode_ack;
@@ -82,6 +82,7 @@ f4: *p++ = v & 0x7f;
     return p;
 }
 
+// ADDRESS: MCU 0x0800131c
 uint8_t *command_parsef(uint8_t *p, uint8_t *maxend,
                         const struct command_parser *cp, uint32_t *args) {
     uint_fast8_t num_params = cp->num_params;
@@ -117,16 +118,17 @@ error:
     sched_shutdown(lookup_static_string_id("Command parser error"));
 }
 
+// ADDRESS: MCU 0x080013ac
 uint_fast8_t command_encode_and_frame(uint8_t *buf, const struct command_encoder *ce,
                                       va_list args) {
     uint_fast8_t msglen = ce->max_size;
     if (msglen <= MESSAGE_MIN)
         goto add_frame;
-    uint8_t *p = &buf[MESSAGE_HEADER_SIZE];
-    uint8_t *maxend = &buf[msglen - MESSAGE_TRAILER_SIZE];
-    *p++ = ce->msg_id;
     uint_fast8_t num_params = ce->num_params;
     const uint8_t *param_types = ce->param_types;
+    uint8_t *maxend = &buf[msglen - MESSAGE_TRAILER_SIZE];
+    uint8_t *p = &buf[MESSAGE_HEADER_SIZE];
+    *p++ = ce->msg_id;
     while (num_params--) {
         if (p > maxend)
             goto error;
@@ -179,7 +181,7 @@ error:
 }
 
 void command_sendf(const struct command_encoder *ce, ...) {
-    if (in_sendf)
+    if (*(volatile uint8_t *)&in_sendf)
         return;
     in_sendf = 1;
     va_list args;
@@ -194,27 +196,20 @@ void sendf_shutdown(void) {
     in_sendf = 0;
 }
 
+// ADDRESS: MCU 0x08001530
 int_fast8_t command_find_block(uint8_t *buf, uint_fast8_t buf_len, uint_fast8_t *pop_count) {
-    if (!buf_len) {
-        *pop_count = 0;
-        return 0;
-    }
-    if (sync_state & CF_NEED_SYNC)
+    if (buf_len && sync_state & CF_NEED_SYNC)
         goto need_sync;
-    if (buf_len < MESSAGE_MIN) {
-        *pop_count = 0;
-        return 0;
-    }
+    if (buf_len < MESSAGE_MIN)
+        goto need_more_data;
     uint_fast8_t msglen = buf[MESSAGE_POS_LEN];
     if (msglen < MESSAGE_MIN || msglen > MESSAGE_MAX)
         goto error;
     uint_fast8_t msgseq = buf[MESSAGE_POS_SEQ];
     if ((msgseq & ~MESSAGE_SEQ_MASK) != MESSAGE_DEST)
         goto error;
-    if (buf_len < msglen) {
-        *pop_count = 0;
-        return 0;
-    }
+    if (buf_len < msglen)
+        goto need_more_data;
     if (buf[msglen - MESSAGE_TRAILER_SYNC] != MESSAGE_SYNC)
         goto error;
     uint16_t msgcrc = ((buf[msglen - MESSAGE_TRAILER_CRC] << 8)
@@ -224,45 +219,46 @@ int_fast8_t command_find_block(uint8_t *buf, uint_fast8_t buf_len, uint_fast8_t 
         goto error;
     sync_state &= ~CF_NEED_VALID;
     *pop_count = msglen;
-    if (msgseq != next_sequence) {
-        command_sendf(&encode_ack);
-        return -1;
-    }
+    if (msgseq != next_sequence)
+        goto nak;
     next_sequence = ((msgseq + 1) & MESSAGE_SEQ_MASK) | MESSAGE_DEST;
     return 1;
 
+need_more_data:
+    *pop_count = 0;
+    return 0;
 error:
     if (buf[0] == MESSAGE_SYNC) {
         *pop_count = 1;
         return -1;
     }
     sync_state |= CF_NEED_SYNC;
-need_sync: {
-        uint8_t *next_sync = memchr(buf, MESSAGE_SYNC, buf_len);
-        if (next_sync) {
-            sync_state &= ~CF_NEED_SYNC;
-            *pop_count = next_sync - buf + 1;
-        } else {
-            *pop_count = buf_len;
-        }
-        if (sync_state & CF_NEED_VALID)
-            return -1;
-        sync_state |= CF_NEED_VALID;
-        command_sendf(&encode_ack);
-        return -1;
+need_sync: ;
+    uint8_t *next_sync = memchr(buf, MESSAGE_SYNC, buf_len);
+    if (next_sync) {
+        sync_state &= ~CF_NEED_SYNC;
+        *pop_count = next_sync - buf + 1;
+    } else {
+        *pop_count = buf_len;
     }
+    if (sync_state & CF_NEED_VALID)
+        return -1;
+    sync_state |= CF_NEED_VALID;
+nak:
+    command_sendf(&encode_ack);
+    return -1;
 }
 
 void command_dispatch(uint8_t *buf, uint_fast8_t msglen) {
     uint8_t *p = &buf[MESSAGE_HEADER_SIZE];
     uint8_t *msgend = &buf[msglen - MESSAGE_TRAILER_SIZE];
     while (p < msgend) {
-        uint_fast8_t cmdid = *p++;
+        uint8_t cmdid = *p++;
         if (!cmdid || cmdid >= command_index_size) {
             ff_shutdown_code = 36;
             sched_shutdown(lookup_static_string_id("Invalid command"));
         }
-        const struct command_parser *cp = &command_index[cmdid - 1];
+        const struct command_parser *cp = &command_index[cmdid];
         uint32_t args[cp->num_args];
         p = command_parsef(p, msgend, cp, args);
         if (sched_is_shutdown() && !(cp->flags & HF_IN_SHUTDOWN)) {

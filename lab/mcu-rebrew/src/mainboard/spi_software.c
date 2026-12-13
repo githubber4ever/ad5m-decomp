@@ -27,6 +27,7 @@ extern struct gpio_out gpio_out_setup(uint32_t pin, uint32_t val);
 extern void gpio_out_write(struct gpio_out g, uint32_t val);
 extern void gpio_out_toggle_noirq(struct gpio_out g);
 
+// ADDRESS: MCU 0x08003670
 void command_spi_set_sw_bus(uint32_t *args) {
     uint8_t mode = args[4];
     if (mode > 3) {
@@ -43,10 +44,12 @@ void command_spi_set_sw_bus(uint32_t *args) {
     spidev_set_software_bus(spi, ss);
 }
 
+// ADDRESS: MCU 0x08003700
 void spi_software_prepare(struct spi_software *ss) {
     gpio_out_write(ss->sclk, ss->mode & 0x02);
 }
 
+// ADDRESS: MCU 0x08003714
 void spi_software_transfer(struct spi_software *ss, uint8_t receive_data,
                            uint8_t len, uint8_t *data) {
     while (len--) {

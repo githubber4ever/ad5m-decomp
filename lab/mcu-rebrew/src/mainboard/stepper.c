@@ -114,17 +114,18 @@ uint_fast8_t __attribute__((noinline)) stepper_load_next(struct stepper *s) {
     return SF_RESCHEDULE;
 }
 
+// ADDRESS: MCU 0x08003b18
 uint_fast8_t stepper_event_full(struct timer *t) {
     struct stepper *s = container_of(t, struct stepper, time);
     gpio_out_toggle_noirq(s->step_pin);
     uint32_t curtime = timer_read_time();
     uint32_t min_next_time = curtime + s->step_pulse_ticks;
     s->count--;
-    if (s->count & 1) {
+    if (__builtin_expect(s->count & 1, 1)) {
         s->time.waketime = min_next_time;
         return SF_RESCHEDULE;
     }
-    if (s->count) {
+    if (__builtin_expect(!!s->count, 1)) {
         s->next_step_time += s->interval;
         s->interval += s->add;
         if (timer_is_before(s->next_step_time, min_next_time)) {
@@ -146,6 +147,7 @@ uint_fast8_t stepper_event_full(struct timer *t) {
     return SF_RESCHEDULE;
 }
 
+// ADDRESS: MCU 0x08003bac
 void command_config_stepper(uint32_t *args) {
     struct stepper *s = oid_alloc(args[0], command_config_stepper, sizeof(*s));
     int_fast8_t invert_step = args[3];
@@ -161,6 +163,7 @@ void command_config_stepper(uint32_t *args) {
         s->time.func = stepper_event_full;
 }
 
+// ADDRESS: MCU 0x08003c84
 void stepper_stop(struct trsync_signal *tss, uint8_t reason) {
     (void)reason;
     struct stepper *s = container_of(tss, struct stepper, stop_signal);
@@ -186,6 +189,7 @@ void stepper_stop(struct trsync_signal *tss, uint8_t reason) {
     }
 }
 
+// ADDRESS: MCU 0x08003d08
 uint_fast8_t stepper_event_edge(struct timer *t) {
     struct stepper *s = container_of(t, struct stepper, time);
     gpio_out_toggle_noirq(s->step_pin);
@@ -199,6 +203,7 @@ uint_fast8_t stepper_event_edge(struct timer *t) {
     return stepper_load_next(s);
 }
 
+// ADDRESS: MCU 0x08003d40
 void command_queue_step(uint32_t *args) {
     struct stepper *s = oid_lookup(args[0], command_config_stepper);
     struct stepper_move *m = move_alloc();
@@ -238,6 +243,7 @@ void command_set_next_step_dir(uint32_t *args) {
     irq_enable();
 }
 
+/* 0x08003e28 (near-match: 70/76 B) */
 void command_reset_step_clock(uint32_t *args) {
     struct stepper *s = oid_lookup(args[0], command_config_stepper);
     uint32_t waketime = args[1];
@@ -247,8 +253,8 @@ void command_reset_step_clock(uint32_t *args) {
         sched_shutdown(lookup_static_string_id("Can't reset time when stepper active"));
     }
     s->time.waketime = waketime;
-    s->next_step_time = waketime;
     s->flags &= ~SF_NEED_RESET;
+    s->next_step_time = waketime;
     irq_enable();
 }
 
@@ -278,7 +284,7 @@ void command_stepper_stop_on_trigger(uint32_t *args) {
 extern void *oid_next(uint8_t *i, void *type);
 extern void move_queue_clear(struct move_queue_head *mh);
 
-/* 0x08003eec (near-match: 6B movs/add.w swap) */
+// ADDRESS: MCU 0x08003eec
 void stepper_shutdown(void) {
     uint8_t i = 0xff;
     struct stepper *s;
