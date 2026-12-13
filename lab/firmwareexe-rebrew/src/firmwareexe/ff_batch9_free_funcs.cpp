@@ -22,10 +22,7 @@
 // the inline QString ref()/deref() stub below to reproduce stock
 // refcount sequences, which ff_batch7_moc.cpp does not provide.
 // Keep the qrc_language VA block contiguous; bindings name this file.
-// Registration pending - moc_NetworkHot/ExtruderTypeInfo metacalls
-// are fresh RELOC (140/140B, 170/170B) but have no file/kind binding
-// in rebrew-functions.toml yet (verification-only records); register
-// via a promoting rebrew test run, never by hand-editing the toml.
+// Registered RELOC (140/140B, 170/170B) via promoting rebrew test.
 // ============================================================
 
 extern bool qRegisterResourceData(int version, const unsigned char *tree,
