@@ -1,11 +1,16 @@
 // TU layout: moc_NetworkMode qt_static_metacall (+.part.1 IPA split)
-// 0x00270304/0x0027031c, -O2. Single-class moc cluster; qt_metacall
-// (0x00270350) lives in moc_metacall.cpp - keep moc units separate.
+// 0x00270304/0x0027031c, -O2 (project-default cflags; no per-row pin
+// in rebrew-functions.toml). Single-class moc cluster; qt_metacall
+// lives in moc_metacall.cpp - keep moc units separate.
 // Original moc_networkMode.cpp TU (.symtab FILE symbol) spans
-// 0x2702f0 metaObject .. 0x270350 qt_metacall contiguously, but the
-// cross-method moc split (moc_meta_object/moc_metacast/moc_metacall)
-// is the verified per-symbol layout in rebrew-functions.toml; only
-// the two qt_static_metacall VAs anchored below belong to this TU.
+// 0x2702f0 metaObject .. 0x270350 qt_metacall contiguously, verified
+// in firmwareExe .symtab (nm -S): metaObject 0x2702f0 (0x14 B),
+// qt_static_metacall.part.1 0x270304 (0x18 B, local t),
+// qt_static_metacall 0x27031c (0x08 B), qt_metacast 0x270324
+// (0x2c B), qt_metacall 0x270350 (0x26 B). The cross-method moc
+// split (moc_meta_object/moc_metacast/moc_metacall) is the verified
+// per-symbol layout in rebrew-functions.toml; only the two
+// qt_static_metacall VAs anchored below belong to this TU.
 // A duplicate unanchored qt_metacall definition previously here
 // shadowed moc_metacall.cpp's anchored 0x00270350 definition (same
 // VA/symbol) - removed; anchored function bytes unchanged.
@@ -64,6 +69,9 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+// _b9_seed/_b9_dummy*: load-bearing IPA seed.
+// Verified by removal test: deleting it loses the .part.1 clone
+// (EXTRACT_ERROR on 0x00270304); do not remove.
 extern void _b9_dummy0(); extern void _b9_dummy1();
 static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
 // Base is QDialog: _ZTI11NetworkMode base == _ZTI7QDialog and

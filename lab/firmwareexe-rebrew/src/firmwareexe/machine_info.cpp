@@ -2,12 +2,20 @@
 #include <stddef.h>
 
 // TU layout: original machineInfo.cpp (STT_FILE in firmwareExe),
-// class-owned MachineInfo TU, all -O2 -std=gnu++11. Definitions
-// below are the thin forwarding wrappers (0x0019c570..0x0019fddc,
-// VA-ascending) that this file binds; the heavier MachineInfo
-// methods in the same VA neighbourhood (initWidget, slot_debug,
-// receiveData, qt_static_metacall in moc_machineInfo.cpp, ...) are
-// bound in their own TUs and are not duplicated here.
+// class-owned MachineInfo TU, -O2 (project-default cflags; no
+// per-row pin in rebrew-functions.toml, so no -std pin applies --
+// see static_assert guard below). Definitions below are the thin
+// forwarding wrappers (0x0019c570..0x0019fddc, VA-ascending) that
+// this file binds (26 rows, all RELOC); the heavier MachineInfo
+// methods in the same VA neighbourhood (initWidget 0x19b590,
+// slot_debug, receiveData, qt_static_metacall in the
+// moc_machineInfo.cpp FILE block, ...) are bound in their own TUs
+// and are not duplicated here. Verified in .symtab: the full
+// MachineInfo cluster spans 0x19b590..0x1a2f70 (98 FUNC symbols
+// incl. Ui_MachineInfo setupUi/retranslateUi weak templates);
+// only the 26 thin wrappers above are owned here. Consolidating
+// the heavier methods in would need rebinding their file= entries
+// in rebrew-functions.toml (out of scope) -- not a plain move.
 
 // QTimer stub in canonical Qt 4.8.6 member shape (qtimer.h:
 // `int id, inter, del; uint single : 1; uint nulltimer : 1;`,

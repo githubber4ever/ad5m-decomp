@@ -5,27 +5,31 @@
 #include <ostream>
 #include <string>
 
-// TU layout: two original jsoncpp.cpp TUs consolidated here, both
+// TU layout: two original jsoncpp TUs consolidated here, both
 // -O0 -std=gnu++11 -fno-exceptions (all 46 bound rows in
 // rebrew-functions.toml pin this flag set; do not merge with -O2 Qt
-// or -O3 paho TUs):
-//   Json (0x002ad71c..0x002c7050) and AlibabaCloud::OSS::Json
-//   (0x002fe338..0x00349f48, OSS SDK's vendored jsoncpp copy).
+// or -O3 paho TUs, nor with jsoncpp.cpp whose rows pin -O0
+// -std=gnu++11 without -fno-exceptions -- VAs interleave, see
+// jsoncpp.cpp header):
+//   Json json_value.cpp/json_reader.cpp/json_writer.cpp FILE
+//   blocks (0x002ad71c..0x002c7050) and AlibabaCloud::OSS::Json
+//   jsoncpp.cpp FILE block (0x002fe338..0x00349f48, OSS SDK's
+//   vendored jsoncpp copy; single FILE symbol in .symtab).
 // VA ranges are disjoint, so they stay as two clearly separated
 // namespace sections in one file. Within each scope, member
 // definitions are in stock VA order and class declarations precede
 // them; release* helpers (qualified out-of-line definitions) stay
 // at TU top where they are valid. Reader::good (0x002b8f50) /
 // OurReader::good (0x002bbbac, 28B each) are registered RELOC rows
-// with the TU's -O0 -std=gnu++11 -fno-exceptions cflags; they
-// previously SKIPPED for lack of a SIZE row.
+// with the TU's -O0 -std=gnu++11 -fno-exceptions cflags (fixed in
+// 1a0de8e; they previously SKIPPED for lack of a SIZE row).
 // The C++11 move-assignment declaration is guarded (see
 // Value::operator=): under project-default flags (no -std pin, i.e.
 // gnu++98) `&&` is a compile error, so the pre-C++11 spelling is
 // asm-labelled to the same _ZN4Json5ValueaSEOS0_ symbol. Under
 // -std=gnu++11 the genuine `Value&&` spelling is used unchanged, so
-// pinned rows are byte-identical. Registering the two good rows
-// remains the proper metadata fix (out of scope for this TU).
+// pinned rows are byte-identical. The two good rows are already
+// registered (above); no metadata change is pending here.
 
 namespace Json {
 
