@@ -96,6 +96,11 @@ public:
 // ShowFileList::refreshCheckBox
 // ============================================================
 
+// _ZTI12ShowFileList @0x3d5250 (12B) base word +8 = 0x6a17f0 =
+// _ZTI7QDialog (cf. ff_batch11_print_wifi.cpp canonical layout).
+// Kept non-derived here: deriving from this TU's QDialog stub adds a
+// vtable level and regresses refreshCheckBox (verified SIZE_MISMATCH);
+// offsets below match the QDialog-derived canonical layout.
 class ShowFileList {
 public:
     uint8_t pad0[0x14];
@@ -126,15 +131,23 @@ void ShowFileList::refreshCheckBox(int idx, const QString &name)
 // Settings::showStepDetail
 // ============================================================
 
+// _ZTI8Settings @0x3d5f00 (12B) base word +8 = 0x6a17f0 =
+// _ZTI7QDialog (cf. settings_ui.cpp canonical layout). Ui field names
+// are the Ui_Settings::setupUi @0x834c4 objectNames at those offsets
+// (settings_ui.cpp): +0xe0 "framePrePrint" (QFrame), +0xfc "line",
+// +0x100 "step4" (QToolButton), +0x104 "step4_tip" (QLabel) -- all
+// setVisible/move/setGeometry targets here, QWidget-typed as there.
+// Kept non-derived here for the same vtable-level reason as
+// ShowFileList above (showStepDetail regresses NEAR_MATCHING).
 class Settings {
 public:
     struct Ui {
         void *pad0[56];
-        QWidget *w_e0;   // +0xe0
+        QWidget *framePrePrint; // +0xe0 "framePrePrint"
         void *pad1[6];
-        QWidget *w_fc;   // +0xfc
-        QWidget *w_100;  // +0x100
-        QWidget *w_104;  // +0x104
+        QWidget *line;          // +0xfc "line"
+        QWidget *step4;         // +0x100 "step4"
+        QWidget *step4_tip;     // +0x104 "step4_tip"
     };
     uint8_t pad0[0x18];
     Ui *ui;              // +0x18
@@ -150,15 +163,15 @@ public:
 void Settings::showStepDetail()
 {
     if (m_levelChecked && m_vitrationChecked) {
-        ui->w_e0->move(0, 160);
-        ui->w_100->setVisible(true);
-        ui->w_104->setVisible(true);
-        ui->w_fc->setGeometry(QRect(77, 20, 540, 1));
+        ui->framePrePrint->move(0, 160);
+        ui->step4->setVisible(true);
+        ui->step4_tip->setVisible(true);
+        ui->line->setGeometry(QRect(77, 20, 540, 1));
     } else {
-        ui->w_e0->move(80, 160);
-        ui->w_100->setVisible(false);
-        ui->w_104->setVisible(false);
-        ui->w_fc->setGeometry(QRect(77, 20, 360, 1));
+        ui->framePrePrint->move(80, 160);
+        ui->step4->setVisible(false);
+        ui->step4_tip->setVisible(false);
+        ui->line->setGeometry(QRect(77, 20, 360, 1));
     }
 }
 
@@ -341,17 +354,29 @@ public:
     static WaitMovieDialog *instWaitMovieDialog;
 };
 
+// _ZTI10GuiderWifi @0x3e6928 (12B) base word +8 = 0x6a17f0 =
+// _ZTI7QDialog (cf. ff_batch11_dialogs.cpp). Ui field names are the
+// Ui_GuiderWifi::setupUi @0x23e188 objectNames at those offsets:
+// +0x00 "heatWidget", +0x14 "widgetPage" (stores at +0/+0x14 in
+// setupUi; hideOneLableDialog toggles ui+0x14, always shows ui+0x00).
+// +0x74 is the remaining-item count written by getShowList @0x239b0a
+// (str r7,[r4,#116] where r7 = listSize - page*pageSize, pageSize at
+// +0x70 ctor-stored 7 @0x23a310; cf. printer_dialogs.cpp GuiderWifi
+// m_pageIndex +0x6c). hideOneLableDialog @0x23c836 compares it to 6:
+// widgetPage hidden when the tail page holds <= 6 entries.
+// Kept non-derived here for the same vtable-level reason as
+// ShowFileList above (hideOneLableDialog regresses NEAR_MATCHING).
 class GuiderWifi {
 public:
     struct Ui {
-        QWidget *w00;    // +0x00
+        QWidget *heatWidget;  // +0x00 "heatWidget"
         void *pad[4];
-        QWidget *w14;    // +0x14
+        QWidget *widgetPage;  // +0x14 "widgetPage"
     };
     uint8_t pad0[0x14];
     Ui *ui;              // +0x14
     uint8_t pad1[0x5c];
-    int m_count;         // +0x74
+    int m_showListCount; // +0x74 (getShowList remaining count)
 
     void showList();
     void hideOneLableDialog();
@@ -367,11 +392,11 @@ void GuiderWifi::hideOneLableDialog()
         WaitMovieDialog::instWaitMovieDialog = 0;
     }
     QCoreApplication::processEvents();
-    if (m_count <= 6) {
-        ui->w14->setVisible(false);
+    if (m_showListCount <= 6) {
+        ui->widgetPage->setVisible(false);
     } else {
-        ui->w14->setVisible(true);
+        ui->widgetPage->setVisible(true);
     }
-    ui->w00->setVisible(true);
+    ui->heatWidget->setVisible(true);
 }
 

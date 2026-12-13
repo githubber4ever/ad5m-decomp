@@ -69,6 +69,10 @@ struct Ui_Home {
     QWidgetBase *w54;     // +0x54
 };
 
+// _ZTI4Home @0x3d4bac (12B) base word +8 = 0x6a17f0 = _ZTI7QDialog;
+// kept plain here (QDialog stub would shift the setVisible vtable
+// slot, cf. ff_batch8_final_o2.cpp). ui at +0x14 matches the
+// QDialog-derived layout (0x14 = QObject+QWidget/QPaintDevice data).
 class Home {
 public:
     uint8_t pad0[0x14];
@@ -150,11 +154,23 @@ struct Ui_MoreInfo {
     QWidgetBase *widget; // +0x1b0
 };
 
+// _ZTI8MoreInfo @0x3d727c (12B) base word +8 = 0x6a17f0 =
+// _ZTI7QDialog; kept plain here (QDialog stub would shift the
+// setVisible vtable slot, cf. ff_batch8_final_o2.cpp). Bool block
+// +0x1d..+0x24 names per ff_batch11_moreinfo.cpp canonical layout
+// (consolidated across TUs; m_xyStop/m_zStop stores verified by
+// on_xyStop_clicked/on_zStop_clicked below).
 class MoreInfo {
 public:
     uint8_t pad0[0x14];
     Ui_MoreInfo *ui; // +0x14
-    uint8_t pad1[0x0b];
+    uint8_t pad1[0x1d - 0x18];
+    bool m_extruderHeaterFanOff; // +0x1d (ff_batch11_moreinfo.cpp)
+    bool m_testPin;              // +0x1e
+    bool m_filter0Fan;           // +0x1f
+    bool m_filter1Fan;           // +0x20
+    bool m_pcbFanOn;             // +0x21
+    uint8_t pad2;                // +0x22
     bool m_xyStop;   // +0x23
     bool m_zStop;    // +0x24
 
@@ -480,7 +496,7 @@ public:
     bool b1;
     bool chamberFan; // b2, +0x02
     bool b3;
-    bool b4; // +0x04 FanInfo::light (ff_batch10_net_cloud is uint8_t pad[4]+bool light); bool as in ff_batch7_extra ctor (not cleared)
+    bool light; // +0x04 (b4) FanInfo::light (ff_batch10_net_cloud getFanInfo()->light, RELOC-verified; ff_batch7_extra.cpp canonical name; not cleared by ctor/initFanInfo)
     bool b5;
     bool b6;
     bool b7;

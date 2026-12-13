@@ -183,7 +183,8 @@ public:
     uint8_t pad_1c[4];
     int m_moveStep;
     bool m_cameraStatus;
-    uint8_t pad_25[3];
+    bool m_cameraVideoStatus; // +0x25: cached getCameraVideoStatus() (settings_ui.cpp @0x75b14)
+    uint8_t pad_26[2];
     float m_xPos;
     float m_yPos;
     float m_zPos;
@@ -815,12 +816,21 @@ public:
 };
 }
 
+// Stock spelling Table_Diaplay_Mode (keyboard_ui.cpp canonical enum;
+// MODE_DIGITAL=0, MODE_UPPER=1, MODE_LOWER=2, MODE_SIGN=3).
+enum Table_Diaplay_Mode {
+    MODE_DIGITAL = 0,
+    MODE_UPPER = 1,
+    MODE_LOWER = 2,
+    MODE_SIGN = 3
+};
+
 class Keyboard : public QDialog {
 public:
     static QString SpecialCode[3][9];
 
     Ui::Keyboard *ui;
-    int m_displayMode;            // +0x18: Table_Diaplay_Mode passed to displayMode(); 0=digital/2=letter/3=sign slots (0xe538c-0xe53a0)
+    Table_Diaplay_Mode m_displayMode; // +0x18: passed to displayMode(); 0=digital/2=letter/3=sign slots (0xe538c-0xe53a0); type per keyboard_ui.cpp
     int m_specialPage;
     QToolButton *m_letterBtns[26];
     QToolButton *m_specialBtns[9];
