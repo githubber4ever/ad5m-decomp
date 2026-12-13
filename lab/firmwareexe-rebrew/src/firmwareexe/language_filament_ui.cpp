@@ -39,6 +39,12 @@ enum Filament_Type {
 
 class QWidget {
 public:
+    // Real Qt QWidget is polymorphic (QObject vptr): sibling stubs
+    // (ff_batch8_ui_dialogs.cpp/printer_dialogs.cpp) carry the vptr, so
+    // sizeof(QDialog)==4 here too. Non-polymorphic stub made
+    // sizeof(QDialog)==1, diverging from every sibling TU's layout;
+    // pad below is base-relative so m_temp/m_type offsets are unchanged.
+    virtual ~QWidget();
     bool close();
 };
 
@@ -84,7 +90,7 @@ public:
 // Verified by RTTI (_ZTI14SelectFilament base == _ZTI7QDialog).
 class SelectFilament : public QDialog {
 public:
-    uint8_t pad0[0x18];
+    uint8_t pad0[0x18 - sizeof(QDialog)];
     int m_temp;            // +0x18 (str [this+0x18] in on_btn*_clicked, e.g. 220 @0x1195f0)
     Filament_Type m_type;  // +0x1c (str [this+0x1c], e.g. 1 @0x1195f2)
 

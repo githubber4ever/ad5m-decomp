@@ -76,8 +76,12 @@ typedef struct unz_global_info64_s {
     uLong size_comment;
 } unz_global_info64;
 
-extern unzFile unzOpenInternal(const void *path, void *pzlib_filefunc64_32_def, int is64bitOpenFunction);
-extern void fill_zlib_filefunc64_32_def_from_filefunc32(void *p_filefunc64_32, const zlib_filefunc_def *p_filefunc32);
+/* pzlib_filefunc64_32_def is the typed unz_filefunc64_32_def*
+ * (ioapi.c/unzip.c twin), not void*: unzOpen2/unzOpen2_64 build it
+ * on-stack and pass its address. Same void* spelling exists in
+ * lib_batch7_zlib_minizip.c (outside this run's scope). */
+extern unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_filefunc64_32_def, int is64bitOpenFunction);
+extern void fill_zlib_filefunc64_32_def_from_filefunc32(unz_filefunc64_32_def *p_filefunc64_32, const zlib_filefunc_def *p_filefunc32);
 /* Upstream unzip.c: unz64local_GetCurrentFileInfoInternal(file, pfile_info,
  * pfile_info_internal, szFileName, fileNameBufferSize, extraField,
  * extraFieldBufferSize, szComment, commentBufferSize). The first two
