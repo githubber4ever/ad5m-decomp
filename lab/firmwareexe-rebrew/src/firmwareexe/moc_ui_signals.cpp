@@ -21,18 +21,21 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00267c50
+// SYMBOL: _ZN12ShowFileList18sig_copySuccessfulEv
 void ShowFileList::sig_copySuccessful()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00267c60
+// SYMBOL: _ZN12ShowFileList12sig_copyFailEv
 void ShowFileList::sig_copyFail()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00267c70
+// SYMBOL: _ZN12ShowFileList17sig_endUncompressEv
 void ShowFileList::sig_endUncompress()
 {
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
@@ -45,6 +48,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002685a4
+// SYMBOL: _ZN8MoreInfo15sig_pidCompleteEv
 void MoreInfo::sig_pidComplete()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
@@ -60,6 +64,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00268a24
+// SYMBOL: _ZN8PreBuild9sig_printE7QStringbi
 void PreBuild::sig_print(QString _t1, bool _t2, int _t3)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
@@ -67,6 +72,7 @@ void PreBuild::sig_print(QString _t1, bool _t2, int _t3)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268bc0
+// SYMBOL: _ZN8PreBuild10sig_removeE7QString
 void PreBuild::sig_remove(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -74,6 +80,7 @@ void PreBuild::sig_remove(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268be0
+// SYMBOL: _ZN8PreBuild8sig_copyE7QString
 void PreBuild::sig_copy(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -81,6 +88,7 @@ void PreBuild::sig_copy(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268c00
+// SYMBOL: _ZN8PreBuild17sig_endUncompressEv
 void PreBuild::sig_endUncompress()
 {
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
@@ -93,6 +101,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00268d44
+// SYMBOL: _ZN6Serial11sig_bedMeshE7QString
 void Serial::sig_bedMesh(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -107,6 +116,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026973c
+// SYMBOL: _ZN7HotPlug14usbNotifyEventE7QString12dev_action_tS0_
 void HotPlug::usbNotifyEvent(QString _t1, dev_action_t _t2, QString _t3)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
@@ -114,6 +124,7 @@ void HotPlug::usbNotifyEvent(QString _t1, dev_action_t _t2, QString _t3)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269830
+// SYMBOL: _ZN7HotPlug17cameraNotifyEventE12dev_action_t
 void HotPlug::cameraNotifyEvent(dev_action_t _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -127,6 +138,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269968
+// SYMBOL: _ZN13ConfirmDialog8sigCloseEv
 void ConfirmDialog::sigClose()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
@@ -141,18 +153,21 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269a38
+// SYMBOL: _ZN19PrintCompleteDialog11sig_confirmEv
 void PrintCompleteDialog::sig_confirm()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269a48
+// SYMBOL: _ZN19PrintCompleteDialog8sig_nextEv
 void PrintCompleteDialog::sig_next()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269a58
+// SYMBOL: _ZN19PrintCompleteDialog9sig_closeEv
 void PrintCompleteDialog::sig_close()
 {
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
@@ -173,6 +188,7 @@ public:
 } // namespace WIFINAMESPACE
 
 // ADDRESS: FIRMWAREEXE 0x00269e88
+// SYMBOL: _ZN13WIFINAMESPACE4Wifi18evt_wificonnectingE7QString
 void WIFINAMESPACE::Wifi::evt_wificonnecting(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -180,6 +196,7 @@ void WIFINAMESPACE::Wifi::evt_wificonnecting(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269ea8
+// SYMBOL: _ZN13WIFINAMESPACE4Wifi23evt_wificonnect_successE7QString
 void WIFINAMESPACE::Wifi::evt_wificonnect_success(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -187,6 +204,7 @@ void WIFINAMESPACE::Wifi::evt_wificonnect_success(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269ec8
+// SYMBOL: _ZN13WIFINAMESPACE4Wifi22evt_wificonnect_failedE7QString
 void WIFINAMESPACE::Wifi::evt_wificonnect_failed(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -194,6 +212,7 @@ void WIFINAMESPACE::Wifi::evt_wificonnect_failed(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269ee8
+// SYMBOL: _ZN13WIFINAMESPACE4Wifi18evt_wifidisconnectE7QString
 void WIFINAMESPACE::Wifi::evt_wifidisconnect(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -201,12 +220,14 @@ void WIFINAMESPACE::Wifi::evt_wifidisconnect(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269f08
+// SYMBOL: _ZN13WIFINAMESPACE4Wifi15evt_delay_startEv
 void WIFINAMESPACE::Wifi::evt_delay_start()
 {
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269f18
+// SYMBOL: _ZN13WIFINAMESPACE4Wifi16emitScanFinishedEi
 void WIFINAMESPACE::Wifi::emitScanFinished(int _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -214,6 +235,7 @@ void WIFINAMESPACE::Wifi::emitScanFinished(int _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269f3c
+// SYMBOL: _ZN13WIFINAMESPACE4Wifi12sigWifiNoNetEb
 void WIFINAMESPACE::Wifi::sigWifiNoNet(bool _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -227,6 +249,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026a1d4
+// SYMBOL: _ZN11NetworkWifi22sig_hideOneLableDialogEv
 void NetworkWifi::sig_hideOneLableDialog()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
@@ -239,6 +262,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026afb8
+// SYMBOL: _ZN10NetworkHot11apThreadEndEv
 void NetworkHot::apThreadEnd()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
@@ -251,6 +275,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b1e4
+// SYMBOL: _ZN13SetTempDialog13sig_sendValueEi
 void SetTempDialog::sig_sendValue(int _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -264,6 +289,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b274
+// SYMBOL: _ZN14SelectFilament11confirmTypeE13Filament_Typei
 void SelectFilament::confirmType(Filament_Type _t1, int _t2)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
@@ -277,6 +303,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b6d0
+// SYMBOL: _ZN8Language15confirmLanguageE13Language_Type
 void Language::confirmLanguage(Language_Type _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -290,6 +317,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b7b8
+// SYMBOL: _ZN12SetParameter13sig_sendValueEi
 void SetParameter::sig_sendValue(int _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -303,6 +331,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026c1f8
+// SYMBOL: _ZN9ClientAPI11sig_bedMeshE7QString
 void ClientAPI::sig_bedMesh(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -317,12 +346,14 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026cadc
+// SYMBOL: _ZN17ShowCameraPicture18sig_copySuccessfulEv
 void ShowCameraPicture::sig_copySuccessful()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026caec
+// SYMBOL: _ZN17ShowCameraPicture14sig_copyFailedEv
 void ShowCameraPicture::sig_copyFailed()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
@@ -336,12 +367,14 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026cbac
+// SYMBOL: _ZN14ShowBigPicture18sig_copySuccessfulEv
 void ShowBigPicture::sig_copySuccessful()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026cbbc
+// SYMBOL: _ZN14ShowBigPicture14sig_copyFailedEv
 void ShowBigPicture::sig_copyFailed()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
@@ -355,12 +388,14 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026cc90
+// SYMBOL: _ZN15PlayCameraVideo16sig_copyFinishedEv
 void PlayCameraVideo::sig_copyFinished()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026cca0
+// SYMBOL: _ZN15PlayCameraVideo12sig_copyFailEv
 void PlayCameraVideo::sig_copyFail()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
@@ -373,6 +408,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026cdd8
+// SYMBOL: _ZN10CustomTemp13sig_sendValueEi
 void CustomTemp::sig_sendValue(int _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -389,24 +425,28 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d00c
+// SYMBOL: _ZN16UpdateMainDialog18sig_updateProgressEv
 void UpdateMainDialog::sig_updateProgress()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026d01c
+// SYMBOL: _ZN16UpdateMainDialog19sig_showProgressBarEv
 void UpdateMainDialog::sig_showProgressBar()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026d02c
+// SYMBOL: _ZN16UpdateMainDialog19sig_hideProgressBarEv
 void UpdateMainDialog::sig_hideProgressBar()
 {
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026d03c
+// SYMBOL: _ZN16UpdateMainDialog19sig_findNewFirmwareEv
 void UpdateMainDialog::sig_findNewFirmware()
 {
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
@@ -419,6 +459,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d1fc
+// SYMBOL: _ZN7Scanner15sig_showScanStrE7QString
 void Scanner::sig_showScanStr(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -436,6 +477,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d6cc
+// SYMBOL: _ZN16GuiderLevelPrint25sig_doAutoCalibrationMeshE7QString
 void GuiderLevelPrint::sig_doAutoCalibrationMesh(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -443,24 +485,28 @@ void GuiderLevelPrint::sig_doAutoCalibrationMesh(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026d6ec
+// SYMBOL: _ZN16GuiderLevelPrint14sig_recommendXEv
 void GuiderLevelPrint::sig_recommendX()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026d6fc
+// SYMBOL: _ZN16GuiderLevelPrint14sig_recommendYEv
 void GuiderLevelPrint::sig_recommendY()
 {
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026d70c
+// SYMBOL: _ZN16GuiderLevelPrint17sig_shapeCompleteEv
 void GuiderLevelPrint::sig_shapeComplete()
 {
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026d71c
+// SYMBOL: _ZN16GuiderLevelPrint11sig_saveCfgEv
 void GuiderLevelPrint::sig_saveCfg()
 {
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
@@ -477,30 +523,35 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026dde0
+// SYMBOL: _ZN11MachineInfo18sig_copySuccessfulEv
 void MachineInfo::sig_copySuccessful()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026ddf0
+// SYMBOL: _ZN11MachineInfo14sig_copyFailedEv
 void MachineInfo::sig_copyFailed()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026de00
+// SYMBOL: _ZN11MachineInfo20sig_uploadSuccessfulEv
 void MachineInfo::sig_uploadSuccessful()
 {
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026de10
+// SYMBOL: _ZN11MachineInfo16sig_uploadFailedEv
 void MachineInfo::sig_uploadFailed()
 {
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026de20
+// SYMBOL: _ZN11MachineInfo16translationLabelEv
 void MachineInfo::translationLabel()
 {
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
@@ -513,6 +564,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00270148
+// SYMBOL: _ZN19GlobalDomainManager17sigAccountClearedEv
 void GlobalDomainManager::sigAccountCleared()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
@@ -525,6 +577,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00270274
+// SYMBOL: _ZN16ExtruderTypeInfo15confirmTypeInfoE7QString
 void ExtruderTypeInfo::confirmTypeInfo(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -539,6 +592,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271638
+// SYMBOL: _ZN12CameraFacade20sig_mainCameraStatusEb
 void CameraFacade::sig_mainCameraStatus(bool _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -546,6 +600,7 @@ void CameraFacade::sig_mainCameraStatus(bool _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00271660
+// SYMBOL: _ZN12CameraFacade22sig_cameraHappendErrorEv
 void CameraFacade::sig_cameraHappendError()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
@@ -559,12 +614,14 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271760
+// SYMBOL: _ZN19CompletePrintDialog8sig_nextEv
 void CompletePrintDialog::sig_next()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00271770
+// SYMBOL: _ZN19CompletePrintDialog9sig_closeEv
 void CompletePrintDialog::sig_close()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
@@ -577,6 +634,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271810
+// SYMBOL: _ZN11ErrorDialog8sigCloseEv
 void ErrorDialog::sigClose()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
@@ -589,6 +647,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271a94
+// SYMBOL: _ZN10GuiderWifi22sig_hideOneLableDialogEv
 void GuiderWifi::sig_hideOneLableDialog()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
@@ -601,6 +660,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271db8
+// SYMBOL: _ZN12CancelDialog9sig_closeEv
 void CancelDialog::sig_close()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
@@ -618,36 +678,42 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271f94
+// SYMBOL: _ZN10NimManager15sigNimConnectedEv
 void NimManager::sigNimConnected()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00271fa4
+// SYMBOL: _ZN10NimManager17sigNimLoginFailedEv
 void NimManager::sigNimLoginFailed()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00271fd4
+// SYMBOL: _ZN10NimManager12sigLogoutPreEv
 void NimManager::sigLogoutPre()
 {
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00271fe4
+// SYMBOL: _ZN10NimManager11sigLogoutedEv
 void NimManager::sigLogouted()
 {
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00271ff4
+// SYMBOL: _ZN10NimManager18sigNimDisconnectedEv
 void NimManager::sigNimDisconnected()
 {
     QMetaObject::activate(this, &staticMetaObject, 5, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00272004
+// SYMBOL: _ZN10NimManager12sigUpdateMsgEv
 void NimManager::sigUpdateMsg()
 {
     QMetaObject::activate(this, &staticMetaObject, 6, 0);
@@ -660,6 +726,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00272160
+// SYMBOL: _ZN21CloudSliceQueueDialog15sig_cancelQueueEv
 void CloudSliceQueueDialog::sig_cancelQueue()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
@@ -672,6 +739,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00272200
+// SYMBOL: _ZN24CloudSliceProgressDialog15sig_cancelSliceEv
 void CloudSliceProgressDialog::sig_cancelSlice()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);

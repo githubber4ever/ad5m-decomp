@@ -12,64 +12,6 @@
 #include <string>
 #include <vector>
 
-// ============================================================
-// 1. onWriteData (0x0025d530, 32B)
-// ============================================================
-
-// ADDRESS: FIRMWAREEXE 0x0025d530
-// SYMBOL: _ZL11onWriteDataPvjjPSs
-static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_t nmemb, std::string *str)
-{
-    try {
-        size_t total = size * nmemb;
-        str->append(static_cast<const char *>(buffer), total);
-        return total;
-    } catch (...) {
-        return 0;
-    }
-}
-
-// ============================================================
-// 2. PowerSavingModeFile (0x0012b34c, 92B)
-// ============================================================
-
-class CPowerSavingModeFile {
-public:
-    CPowerSavingModeFile();
-    ~CPowerSavingModeFile();
-};
-
-int g_bss_pad_before_psm;
-static void __attribute__((used)) touch_bss_pad()
-{
-    g_bss_pad_before_psm = 1;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0012b34c
-// SYMBOL: _Z19PowerSavingModeFilev
-CPowerSavingModeFile &PowerSavingModeFile()
-{
-    static CPowerSavingModeFile instance;
-    return instance;
-}
-
-// ============================================================
-// 4. update_keys (0x0027c1c0, 146B)
-// ============================================================
-
-// ADDRESS: FIRMWAREEXE 0x0027c1c0
-// SYMBOL: _ZL11update_keysPmPKji
-static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkeys, const unsigned int *pcrc_32_tab, int c)
-{
-    (*(pkeys + 0)) = (*(pcrc_32_tab + (((int)(*(pkeys + 0)) ^ (c)) & 0xff))) ^ ((*(pkeys + 0)) >> 8);
-    (*(pkeys + 1)) += (*(pkeys + 0)) & 0xff;
-    (*(pkeys + 1)) = (*(pkeys + 1)) * 134775813L + 1;
-    {
-        register int keyshift = (int)((*(pkeys + 1)) >> 24);
-        (*(pkeys + 2)) = (*(pcrc_32_tab + (((int)(*(pkeys + 2)) ^ (keyshift)) & 0xff))) ^ ((*(pkeys + 2)) >> 8);
-    }
-    return c;
-}
 
 // ============================================================
 // 5. AnalysisGcodeOffset (0x000a22bc, 164B)
@@ -103,35 +45,27 @@ char *AnalysisGcodeOffset(const char *src, const char *startTag, const char *end
 }
 
 // ============================================================
-// 6. ProgressCallback (0x001b09d0, 204B)
+// 2. PowerSavingModeFile (0x0012b34c, 92B)
 // ============================================================
 
-// ADDRESS: FIRMWAREEXE 0x001b09d0
-// SYMBOL: _Z16ProgressCallbackjxxPv
-void ProgressCallback(size_t increment, int64_t transfered, int64_t total, void *userData)
+class CPowerSavingModeFile {
+public:
+    CPowerSavingModeFile();
+    ~CPowerSavingModeFile();
+};
+
+int g_bss_pad_before_psm;
+static void __attribute__((used)) touch_bss_pad()
 {
-    std::cout << "ProgressCallback[" << userData << "] => " << increment << " ," << transfered << "," << total << std::endl;
+    g_bss_pad_before_psm = 1;
 }
 
-// ============================================================
-// 7. IsIntersect (0x00243ed0, 364B)
-// ============================================================
-
-// ADDRESS: FIRMWAREEXE 0x00243ed0
-// SYMBOL: _Z11IsIntersectdddddddd
-bool IsIntersect(double px1, double py1, double px2, double py2,
-                 double px3, double py3, double px4, double py4)
+// ADDRESS: FIRMWAREEXE 0x0012b34c
+// SYMBOL: _Z19PowerSavingModeFilev
+CPowerSavingModeFile &PowerSavingModeFile()
 {
-    bool flag = false;
-    double d = (px2 - px1) * (py4 - py3) - (py2 - py1) * (px4 - px3);
-    if (d != 0) {
-        double r = ((py1 - py3) * (px4 - px3) - (px1 - px3) * (py4 - py3)) / d;
-        double s = ((py1 - py3) * (px2 - px1) - (px1 - px3) * (py2 - py1)) / d;
-        if ((r >= 0) && (r <= 1) && (s >= 0) && (s <= 1)) {
-            flag = true;
-        }
-    }
-    return flag;
+    static CPowerSavingModeFile instance;
+    return instance;
 }
 
 // ============================================================
@@ -189,4 +123,71 @@ int base64Decode(const std::string &encoded_string, std::string &ret)
     }
 
     return 0;
+}
+
+// ============================================================
+// 6. ProgressCallback (0x001b09d0, 204B)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x001b09d0
+// SYMBOL: _Z16ProgressCallbackjxxPv
+void ProgressCallback(size_t increment, int64_t transfered, int64_t total, void *userData)
+{
+    std::cout << "ProgressCallback[" << userData << "] => " << increment << " ," << transfered << "," << total << std::endl;
+}
+
+// ============================================================
+// 7. IsIntersect (0x00243ed0, 364B)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x00243ed0
+// SYMBOL: _Z11IsIntersectdddddddd
+bool IsIntersect(double px1, double py1, double px2, double py2,
+                 double px3, double py3, double px4, double py4)
+{
+    bool flag = false;
+    double d = (px2 - px1) * (py4 - py3) - (py2 - py1) * (px4 - px3);
+    if (d != 0) {
+        double r = ((py1 - py3) * (px4 - px3) - (px1 - px3) * (py4 - py3)) / d;
+        double s = ((py1 - py3) * (px2 - px1) - (px1 - px3) * (py2 - py1)) / d;
+        if ((r >= 0) && (r <= 1) && (s >= 0) && (s <= 1)) {
+            flag = true;
+        }
+    }
+    return flag;
+}
+
+// ============================================================
+// 1. onWriteData (0x0025d530, 32B)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x0025d530
+// SYMBOL: _ZL11onWriteDataPvjjPSs
+static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_t nmemb, std::string *str)
+{
+    try {
+        size_t total = size * nmemb;
+        str->append(static_cast<const char *>(buffer), total);
+        return total;
+    } catch (...) {
+        return 0;
+    }
+}
+
+// ============================================================
+// 4. update_keys (0x0027c1c0, 146B)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x0027c1c0
+// SYMBOL: _ZL11update_keysPmPKji
+static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkeys, const unsigned int *pcrc_32_tab, int c)
+{
+    (*(pkeys + 0)) = (*(pcrc_32_tab + (((int)(*(pkeys + 0)) ^ (c)) & 0xff))) ^ ((*(pkeys + 0)) >> 8);
+    (*(pkeys + 1)) += (*(pkeys + 0)) & 0xff;
+    (*(pkeys + 1)) = (*(pkeys + 1)) * 134775813L + 1;
+    {
+        register int keyshift = (int)((*(pkeys + 1)) >> 24);
+        (*(pkeys + 2)) = (*(pcrc_32_tab + (((int)(*(pkeys + 2)) ^ (keyshift)) & 0xff))) ^ ((*(pkeys + 2)) >> 8);
+    }
+    return c;
 }
