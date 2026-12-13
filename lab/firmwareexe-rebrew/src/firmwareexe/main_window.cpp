@@ -43,6 +43,18 @@ public:
 class QPushButton : public QWidget {
 };
 
+// Stock base is QDialog (not QWidget): _ZTI15WaitMovieDialog ->
+// _ZTI7QDialog, staticMetaObject super = _ZN7QDialog16staticMetaObjectE
+// (ff_batch11_moreinfo.cpp, ff_batch9_qwidget_thunks.cpp, settings_ui.cpp).
+// Stub chain keeps QDialog size == QWidget size (no extra members), so
+// offsets of existing members are unchanged.
+class QDialog : public QWidget {
+public:
+    QDialog(QWidget *parent = 0);
+    void show();
+    void close();
+};
+
 namespace ffsdk {
 class Mutex {
 public:
@@ -119,21 +131,6 @@ private:
     T *p_;
     unique_ptr(const unique_ptr &);
     unique_ptr &operator=(const unique_ptr &);
-};
-} // namespace std
-#endif
-
-#if __cplusplus >= 201103L
-// Stock emits one destroy call on replacement (instance @0xcc92c,
-// initFanRunInfo @0x44cb0), not inline ~FanRunInfo + operator delete;
-// same specialization as ff_batch10_o0_sdk_o2.cpp.
-namespace std {
-template <>
-struct default_delete<FanRunInfo> {
-    static __attribute__((noinline)) void destroy(FanRunInfo *p) {
-        delete p;
-    }
-    void operator()(FanRunInfo *p) const { destroy(p); }
 };
 } // namespace std
 #endif
@@ -230,10 +227,12 @@ public:
     static Filament *instFilament;
 };
 
-class WaitMovieDialog : public QWidget {
+class WaitMovieDialog : public QDialog {
 public:
     static WaitMovieDialog *instWaitMovieDialog;
+    WaitMovieDialog(QString msg, QWidget *parent = 0);
     void close();
+    void show();
 };
 
 enum Machine_Status {

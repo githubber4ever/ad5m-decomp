@@ -191,6 +191,8 @@ public:
     void sig_pidComplete(); // Qt signal, local index 0 (qt_meta_data_MoreInfo 0x3d6a64: 100 methods, 1 signal)
 
     void slot_temp();
+    void slot_checkBedTemperature();
+    void slot_checkNozzleTemperature();
 
     void on_btn0_clicked();
     void on_btn1_clicked();

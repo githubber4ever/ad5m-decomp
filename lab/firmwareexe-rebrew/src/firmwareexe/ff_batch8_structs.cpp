@@ -172,11 +172,14 @@ ffupserver::CheckParam::CheckParam() {}
 // SYMBOL: _ZN10ffupserver10CheckParamaSERKS0_
 ffupserver::CheckParam &ffupserver::CheckParam::operator=(const CheckParam &other) { sn=other.sn; vid=other.vid; pid=other.pid; name=other.name; oemName=other.oemName; hardwareVersion=other.hardwareVersion; versions=other.versions; return *this; }
 
+// Canonical names per ff_batch10_o0_sdk2.cpp: ver (feedback()
+// "Version" arg), url (NetworkManager::download url), savePath
+// (download savePath). Layout unchanged (type + 3 strings, 0x10).
 struct PkgDownloadInfo {
-    PackageType type; // +0x00
-    std::string s1;   // +0x04
-    std::string s2;   // +0x08
-    std::string s3;   // +0x0c
+    PackageType type;   // +0x00
+    std::string ver;      // +0x04
+    std::string url;      // +0x08
+    std::string savePath; // +0x0c
 
     PkgDownloadInfo(const PkgDownloadInfo &other);
     PkgDownloadInfo &operator=(const PkgDownloadInfo &other);
@@ -184,17 +187,19 @@ struct PkgDownloadInfo {
 
 // ADDRESS: FIRMWAREEXE 0x002cf360
 // SYMBOL: _ZN10ffupserver15PkgDownloadInfoC1ERKS0_
-ffupserver::PkgDownloadInfo::PkgDownloadInfo(const PkgDownloadInfo &other) : type(other.type), s1(other.s1), s2(other.s2), s3(other.s3) {}
+ffupserver::PkgDownloadInfo::PkgDownloadInfo(const PkgDownloadInfo &other) : type(other.type), ver(other.ver), url(other.url), savePath(other.savePath) {}
 
 // ADDRESS: FIRMWAREEXE 0x002d2098
 // SYMBOL: _ZN10ffupserver15PkgDownloadInfoaSERKS0_
-ffupserver::PkgDownloadInfo &ffupserver::PkgDownloadInfo::operator=(const PkgDownloadInfo &other) { type=other.type; s1=other.s1; s2=other.s2; s3=other.s3; return *this; }
+ffupserver::PkgDownloadInfo &ffupserver::PkgDownloadInfo::operator=(const PkgDownloadInfo &other) { type=other.type; ver=other.ver; url=other.url; savePath=other.savePath; return *this; }
 
+// Canonical names per ff_batch10_o0_sdk2.cpp: vid/pid (feedback JSON
+// "VID"/"PID"), sessionId ("SessionID=" cookie). Layout unchanged.
 struct DownloadParam {
-    std::string s0;
-    std::string s1;
-    std::string s2;
-    std::vector<PkgDownloadInfo> pkgs;
+    std::string vid;       // +0x00
+    std::string pid;       // +0x04
+    std::string sessionId; // +0x08
+    std::vector<PkgDownloadInfo> pkgs; // +0x0c
 
     DownloadParam();
     DownloadParam &operator=(const DownloadParam &other);
@@ -206,17 +211,21 @@ ffupserver::DownloadParam::DownloadParam() {}
 
 // ADDRESS: FIRMWAREEXE 0x002cf30c
 // SYMBOL: _ZN10ffupserver13DownloadParamaSERKS0_
-ffupserver::DownloadParam &ffupserver::DownloadParam::operator=(const DownloadParam &other) { s0=other.s0; s1=other.s1; s2=other.s2; pkgs=other.pkgs; return *this; }
+ffupserver::DownloadParam &ffupserver::DownloadParam::operator=(const DownloadParam &other) { vid=other.vid; pid=other.pid; sessionId=other.sessionId; pkgs=other.pkgs; return *this; }
 
+// Canonical names per ff_batch10_o0_sdk2.cpp: forceUpdate
+// ("force_update" JSON), field8 (zeroed with md5 at construction),
+// ver/md5/url/changelistZhCN/changelistEn (getUpdateDownLoadUrl and
+// changelist detail). Layout unchanged (0x20).
 struct PackageInfo {
-    PackageType type; // +0x00
-    int f4;           // +0x04
-    uint32_t f8;      // +0x08
-    std::string s1;   // +0x0c
-    std::string s2;   // +0x10
-    std::string s3;   // +0x14
-    std::string s4;   // +0x18
-    std::string s5;   // +0x1c
+    PackageType type;              // +0x00
+    int forceUpdate;               // +0x04
+    uint32_t field8;               // +0x08
+    std::string ver;               // +0x0c
+    std::string md5;               // +0x10
+    std::string url;               // +0x14
+    std::string changelistZhCN;    // +0x18
+    std::string changelistEn;      // +0x1c
 
     PackageInfo();
     PackageInfo(const PackageInfo &other);
@@ -230,7 +239,7 @@ ffupserver::PackageInfo::PackageInfo() {}
 
 // ADDRESS: FIRMWAREEXE 0x002d0eec
 // SYMBOL: _ZN10ffupserver11PackageInfoC1ERKS0_
-ffupserver::PackageInfo::PackageInfo(const PackageInfo &other) : type(other.type), f4(other.f4), f8(other.f8), s1(other.s1), s2(other.s2), s3(other.s3), s4(other.s4), s5(other.s5) {}
+ffupserver::PackageInfo::PackageInfo(const PackageInfo &other) : type(other.type), forceUpdate(other.forceUpdate), field8(other.field8), ver(other.ver), md5(other.md5), url(other.url), changelistZhCN(other.changelistZhCN), changelistEn(other.changelistEn) {}
 
 // ADDRESS: FIRMWAREEXE 0x002d2508
 // SYMBOL: _ZN10ffupserver11PackageInfoC1EOS0_
@@ -238,11 +247,11 @@ ffupserver::PackageInfo::PackageInfo(const PackageInfo &other) : type(other.type
 // EH pads: string move is noexcept). std::move(other.sX) miscompiles at
 // GCC 4.9 -O0 in a move-ctor init list (materializes a PackageInfo
 // temporary via this ctor, 176B with r4 saved), so cast to string&&.
-ffupserver::PackageInfo::PackageInfo(PackageInfo &&other) : type(other.type), f4(other.f4), f8(other.f8), s1(static_cast<std::string &&>(other.s1)), s2(static_cast<std::string &&>(other.s2)), s3(static_cast<std::string &&>(other.s3)), s4(static_cast<std::string &&>(other.s4)), s5(static_cast<std::string &&>(other.s5)) {}
+ffupserver::PackageInfo::PackageInfo(PackageInfo &&other) : type(other.type), forceUpdate(other.forceUpdate), field8(other.field8), ver(static_cast<std::string &&>(other.ver)), md5(static_cast<std::string &&>(other.md5)), url(static_cast<std::string &&>(other.url)), changelistZhCN(static_cast<std::string &&>(other.changelistZhCN)), changelistEn(static_cast<std::string &&>(other.changelistEn)) {}
 
 // ADDRESS: FIRMWAREEXE 0x002d1ddc
 // SYMBOL: _ZN10ffupserver11PackageInfoaSERKS0_
-ffupserver::PackageInfo &ffupserver::PackageInfo::operator=(const PackageInfo &other) { type=other.type; f4=other.f4; f8=other.f8; s1=other.s1; s2=other.s2; s3=other.s3; s4=other.s4; s5=other.s5; return *this; }
+ffupserver::PackageInfo &ffupserver::PackageInfo::operator=(const PackageInfo &other) { type=other.type; forceUpdate=other.forceUpdate; field8=other.field8; ver=other.ver; md5=other.md5; url=other.url; changelistZhCN=other.changelistZhCN; changelistEn=other.changelistEn; return *this; }
 
 // Canonical names per ff_batch10_o0_sdk2.cpp (layout unchanged):
 // code/msg/sessionId, pkgs vector at +0x0c.
