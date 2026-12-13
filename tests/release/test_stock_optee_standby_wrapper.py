@@ -19,7 +19,10 @@ class StandbyWrapperTests(unittest.TestCase):
             out = Path(folder)
             subprocess.run([ROOT / 'tools/build/build-stock-optee-standby.sh', out / 'payload'],
                            check=True, capture_output=True, text=True, env=dict(os.environ, CROSS_COMPILE=CROSS))
-            text = PATCH.read_text().split('+++ b/core/arch/arm/plat-sun8iw20p1/standby_blob.S\n', 1)[1]
+            patch = PATCH.read_text()
+            marker = '+++ b/core/arch/arm/plat-sun8iw20p1/standby_blob.S\n'
+            self.assertIn(marker, patch)
+            text = patch.split(marker, 1)[1]
             assembly = '\n'.join(line[1:] for line in text.splitlines() if line.startswith('+')) + '\n'
             (out / 'wrapper.S').write_text(assembly)
             subprocess.run([CROSS + 'gcc', '-c', '-marm', '-march=armv7-a',
@@ -38,7 +41,10 @@ class StandbyWrapperTests(unittest.TestCase):
             for address, name in [('00000000', 'sunxi_standby_wrapper_start'),
                                   ('000020d0', 'sunxi_standby_payload_end'),
                                   ('00004000', 'sunxi_standby_wrapper_end')]:
-                self.assertIn(address, next(line for line in symbols.splitlines() if line.endswith(' ' + name)))
+                line = next((entry for entry in symbols.splitlines()
+                             if entry.endswith(' ' + name)), None)
+                self.assertIsNotNone(line, f'missing symbol {name}')
+                self.assertIn(address, line)
             self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'wrapper.o']).strip())
             self.assertIn('There are no relocations', subprocess.check_output(
                 [CROSS + 'readelf', '-rW', out / 'wrapper.o'], text=True))

@@ -20,9 +20,18 @@ except ModuleNotFoundError as _elf_error:
     ELFFile = None  # type: ignore[assignment]
 
 
+def _section_name(section):
+    name = section.name
+    if isinstance(name, (bytes, bytearray)):
+        return bytes(name).decode('utf-8', 'replace')
+    return name
+
+
 def calculate(data, include_headers=False):
     if ELFFile is None:
         raise ModuleNotFoundError('pyelftools (elftools) is required: pip install pyelftools')
+    if len(data) < 52:
+        raise ValueError('expected at least a 52-byte ELF32 header')
     elf = ELFFile(BytesIO(data))
     if not (elf.elfclass == 32 and elf.little_endian and elf['e_machine'] == 'EM_ARM'
             and elf['e_ehsize'] == 52 and elf['e_shentsize'] == 40
@@ -53,9 +62,10 @@ def calculate(data, include_headers=False):
         header = bytearray(data[offset:offset + 40])
         struct.pack_into('<I', header, 16, 0)  # BFD zeros sh_offset.
         digest.update(header)
+        section_name = _section_name(section)
         skipped = (section['sh_type'] == 'SHT_NOBITS'
-                   or section.name in {'.symtab', '.strtab', '.shstrtab'})
-        entry = {'index': index, 'name': section.name,
+                   or section_name in {'.symtab', '.strtab', '.shstrtab'})
+        entry = {'index': index, 'name': section_name,
                  'fields': dict(section.header, sh_offset=0),
                  'hashed_bytes': header.hex(), 'contents_hashed': not skipped}
         if include_headers:
@@ -64,8 +74,10 @@ def calculate(data, include_headers=False):
         if skipped:
             continue
         contents = bytearray(section.data())
-        if section.name == note_section.name:
+        if section_name == _section_name(note_section):
             offset = note['n_offset'] - section['sh_offset']
+            if offset < 0 or offset + 36 > len(contents):
+                raise ValueError('GNU build-ID note extends past its section')
             # The entire generated GNU note is still zero in the hashed buffer.
             contents[offset:offset + 36] = bytes(36)
         digest.update(contents)

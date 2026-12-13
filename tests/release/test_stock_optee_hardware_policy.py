@@ -16,7 +16,10 @@ PATCH = ROOT / 'vendor/optee/stock-patches/0007-source-hardware-policy.patch'
                      'pinned Linaro 5.3.1 and qemu-arm required')
 class HardwarePolicyTests(unittest.TestCase):
     def test_instructions_unwind_and_original_policy(self):
-        text = PATCH.read_text().split('+++ b/core/arch/arm/plat-sun8iw20p1/hardware_info_asm.S\n', 1)[1]
+        patch = PATCH.read_text()
+        marker = '+++ b/core/arch/arm/plat-sun8iw20p1/hardware_info_asm.S\n'
+        self.assertIn(marker, patch)
+        text = patch.split(marker, 1)[1]
         text = text.split('\n--- ', 1)[0]
         assembly = '\n'.join(line[1:] for line in text.splitlines() if line.startswith('+')) + '\n'
         with tempfile.TemporaryDirectory() as folder:
@@ -113,7 +116,9 @@ int main(void) {
             code = bytearray((out / 'policy.text').read_bytes())
             self.assertEqual(len(code), 336)
             rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'policy.o'], text=True)
-            rel = rel.split("'.rel.text.check_hardware_info'", 1)[1].split('Relocation section', 1)[0]
+            rel_marker = "'.rel.text.check_hardware_info'"
+            self.assertIn(rel_marker, rel)
+            rel = rel.split(rel_marker, 1)[1].split('Relocation section', 1)[0]
             offsets = [int(value, 16) for value in re.findall(r'^([0-9a-f]{8})\s', rel, re.M)]
             self.assertEqual(offsets, [0x14,0x20,0x48,0x6a,0xe2,0x10e,0x11e,0x130,0x134,0x138,0x13c,0x140,0x144,0x148,0x14c])
             for offset in offsets:
