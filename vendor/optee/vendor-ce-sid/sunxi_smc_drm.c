@@ -97,6 +97,8 @@ void *tee_shm_phys_to_virt(paddr_t pa)
 
 	if (p < default_nsec_shm_paddr ||
 	    p > default_nsec_shm_paddr + default_nsec_shm_size) {
+		/* tee_mm_sec_ddr is struct tee_mm { entry, lo, hi }: lo/hi
+		 * sit at +4/+8, not +0/+4 (stock loads [r2,#4]/[r2,#8]). */
 		if (p >= tee_mm_sec_ddr.lo && p < tee_mm_sec_ddr.hi)
 			return phys_to_virt(p, MEM_AREA_TA_RAM);
 	} else {
