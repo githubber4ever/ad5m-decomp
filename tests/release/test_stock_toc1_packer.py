@@ -75,7 +75,7 @@ class Toc1PackerTests(unittest.TestCase):
             payload.write_bytes(b'example')
             output.write_bytes(b'keep')
             result = subprocess.run([sys.executable, SCRIPT, payload, payload, payload, output],
-                                    capture_output=True)
+                                    capture_output=True, timeout=30)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(output.read_bytes(), b'keep')
 
