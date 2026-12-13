@@ -20,11 +20,14 @@ struct QMetaObject {
     // Stock _ZN14GuiderFilament16staticMetaObjectE @0x3e09e8, 16B
     // OBJECT GLOBAL .rodata: {superdata=0x6a14c8 (_ZN7QDialog16-
     // staticMetaObjectE), stringdata=0x3e09f8 (227B), data=0x3e0adc
-    // (260B), extraData=0x3e0d08}. Empty stub would be size 1.
-    const QMetaObject *d_superclass;
-    const char *d_stringdata;
-    const unsigned int *d_data;
-    void *d_static_metacall;
+    // (260B), extradata=0x3e0d08 (_ZN14GuiderFilament25-
+    // staticMetaObjectExtraDataE {0, qt_static_metacall@0x26d489};
+    // Qt 4.8.6 qobjectdefs.h QMetaObject::d.extradata is const
+    // void*, not the fn ptr). Empty stub would be size 1.
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
@@ -50,6 +53,14 @@ enum Filament_Type {
 };
 class QObject {
 public:
+    // Stock _ZTV14GuiderFilament @0x3e0c00 (264B .rodata): slot0
+    // metaObject, slot1 qt_metacast, slot2 qt_metacall @0x26d4c5,
+    // slot3 D1, slot4 D0. Declaring only qt_metacall put it at
+    // slot 0; declare the moc trio (ff_batch9_moc08.cpp precedent).
+    // No ~QObject: declaring it makes GCC emit local dtor thunks
+    // shifting qt_static_metacall .part.1.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 class QWidget : public QObject {
@@ -85,6 +96,8 @@ public:
     void on_back2_clicked();
     void on_print_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026d444

@@ -38,17 +38,28 @@ enum Language_Type {
 
 struct QMetaObject {
     // Stock: OBJECT size 16, .rodata (e.g. _ZN8Language16staticMetaObjectE
-    // @0x3dc200: {superclass@0x6a14c8, stringdata@0x3dc210, data@0x3dc4d0,
-    // static_metacall@0x3dc861}). Empty stub would be size 1.
-    const QMetaObject *d_superclass;
-    const char *d_stringdata;
-    const unsigned int *d_data;
-    void *d_static_metacall;
+    // @0x3dc200: {superdata@0x6a14c8 (_ZN7QDialog16staticMetaObjectE),
+    // stringdata@0x3dc210 (703B), data@0x3dc4d0 (620B),
+    // extradata@0x3dc860 (_ZN8Language25staticMetaObjectExtraDataE
+    // {0, qt_static_metacall@0x26b6c1}; Qt 4.8.6 qobjectdefs.h
+    // QMetaObject::d.extradata is const void*, not the fn ptr).
+    // Empty stub would be size 1.
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 class QObject {
 public:
+    // Stock _ZTV8Language @0x3dc758 (264B .rodata): slot0 metaObject,
+    // slot1 qt_metacast, slot2 qt_metacall @0x26b721, slot3 D1,
+    // slot4 D0. Declaring only qt_metacall put it at slot 0; declare
+    // the moc trio (ff_batch9_moc08.cpp precedent). No ~QObject:
+    // declaring it makes GCC emit local dtor thunks shifting .part.0.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 class QWidget : public QObject {
@@ -95,6 +106,8 @@ public:
     void on_btnPolish_clicked();
     void on_btnPolish_pressed();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026b5d4
