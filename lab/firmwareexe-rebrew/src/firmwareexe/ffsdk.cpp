@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <pthread.h>
+#include <stdio.h>
 #include <string>
 #include <vector>
 
@@ -25,6 +26,8 @@ public:
         virtual void v4();
         virtual int onCmdReceived(const std::string &ip, int port,
                                   const std::string &cmd, std::string &rsp);
+        virtual int cmd_default(const std::string &ip, int port,
+                                const std::string &cmd, std::string &rsp);
     };
 
     uint8_t pad0[0x04];
@@ -50,6 +53,23 @@ void CommServer::CommListener::cmdReceived(const std::string &ip, int port,
 void CommServer::CommListener::deviceEvent(const DeviceEvent &event)
 {
     (void)event;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00272440
+// SYMBOL: _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
+int CommServer::CommListener::cmd_default(const std::string &ip, int port,
+                                          const std::string &cmd, std::string &rsp)
+{
+    char buf[1024];
+    snprintf(buf, 1024, "CMD %s%i ", ip.c_str(), port);
+    rsp = buf;
+    if (!cmd.empty()) {
+        rsp.append(cmd);
+        rsp.append(" ");
+    }
+    rsp.append("Received.\r\n");
+    rsp.append("ok\r\n");
+    return 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00272594
