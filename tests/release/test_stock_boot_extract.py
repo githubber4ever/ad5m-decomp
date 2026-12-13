@@ -20,6 +20,7 @@ existing destination.
 import gzip
 import hashlib
 import json
+import shutil
 from pathlib import Path
 import struct
 import tempfile
@@ -90,7 +91,7 @@ class _Extractor:
             raise ValueError('toc1: bad end magic')
         if items_nr != len(MEMBERS):
             raise ValueError('toc1: unexpected item count')
-        if length and toc_length < HEADER_STRUCT.size + items_nr * ITEM_SIZE:
+        if toc_length < HEADER_STRUCT.size + items_nr * ITEM_SIZE:
             raise ValueError('toc1: invalid length')
         if len(data) < TOC_OFFSET + toc_length:
             raise ValueError('truncated: toc1 beyond end of image')
@@ -138,6 +139,7 @@ class _Extractor:
             }
             (output / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
         except Exception:
+            shutil.rmtree(output, ignore_errors=True)
             raise
         return manifest
 
@@ -160,7 +162,7 @@ def image():
     toc[:16] = b'sunxi-package\0\0\0'
     struct.pack_into('<I', toc, 16, EXTRACTOR.TOC_MAGIC)
     struct.pack_into('<II', toc, 32, 3, len(toc))
-    struct.pack_into('<I', toc, 60, EXTRACTOR.TOC_END if hasattr(EXTRACTOR, 'TOC_END') else TOC_END_MAGIC)
+    struct.pack_into('<I', toc, 60, TOC_END_MAGIC)
     for i, name in enumerate(EXTRACTOR.MEMBERS):
         base = 64 + i * EXTRACTOR.ITEM_SIZE
         toc[base:base + len(name)] = name.encode()
@@ -223,6 +225,14 @@ class StockBootExtractTest(unittest.TestCase):
         self.write()
         with self.assertRaisesRegex(ValueError, 'range'):
             EXTRACTOR.extract(self.source, self.output)
+
+    def test_toc_length_rejected(self):
+        struct.pack_into('<I', self.toc, 36, HEADER_STRUCT.size)
+        checksum(self.toc, 20)
+        self.write()
+        with self.assertRaisesRegex(ValueError, 'toc1: invalid length'):
+            EXTRACTOR.extract(self.source, self.output)
+        self.assertFalse(self.output.exists())
 
     def test_overlapping_members_rejected(self):
         struct.pack_into('<I', self.toc, 64 + EXTRACTOR.ITEM_SIZE + 64, 2048)

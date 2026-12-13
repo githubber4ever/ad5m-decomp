@@ -139,10 +139,10 @@ std::string Utils::trim(const std::string &str)
     while (start < str.size() && isspace(str[start])) {
         start++;
     }
-    while (end > 0 && isspace(str[end - 1])) {
+    while (end > start && isspace(str[end - 1])) {
         end--;
     }
-    return str.substr(start, end);
+    return str.substr(start, end - start);
 }
 
 } // namespace ffsdk

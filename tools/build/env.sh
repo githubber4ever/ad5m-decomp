@@ -6,5 +6,5 @@ export REFORGE_ROOT
 export BUILDROOT_GIT="$REFORGE_ROOT/vendor/buildroot"
 export BR2_EXTERNAL_DIR="$REFORGE_ROOT/br-external"
 export OUTPUT_DIR="$REFORGE_ROOT/build/output"
-MULTICORE="-j$(nproc)"
+MULTICORE="-j$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"
 export MULTICORE
