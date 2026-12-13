@@ -16,15 +16,18 @@
 // the 19th anchor 0x001dec3c GlobalDomainManager ctor is bound by a bare
 // row with identical cflags). All class decls hoisted above; anchored
 // bodies emitted in VA order grouped by owning class (UpdateManager
-// 0x156640..0x158ec8, DownLoadFile 0x16beb4, AppClient/AppRegInfo
-// 0x1b0ccc..0x1c89a0, HttpCmdManager 0x1d7a48, GlobalDomainManager
-// 0x1dec3c..0x1dfb24, VideoNetwork 0x20fa80, NimManager 0x259fcc,
-// MqttManager::qt_static_metacall 0x2686b8 moc unit). AppClient stays
-// flat-headed per the note at its decl (do not derive from stub QObject
-// here). moc bodies for these classes live in the moc_* TUs except the
-// MqttManager static_metacall above. Bodies unchanged; do not merge
-// with -O0 ffsdk/OSS library TUs or plain -O2 Qt TUs.
-
+// 0x156640..0x158ec8, DownLoadFile 0x16beb4, AppClient
+// 0x1b0ccc..0x1c89a0, AppRegInfo 0x001d161c, HttpCmdManager 0x1d7a48,
+// GlobalDomainManager 0x1dec3c..0x1dfb24, VideoNetwork 0x20fa80,
+// NimManager 0x259fcc, MqttManager::qt_static_metacall 0x2686b8 moc unit).
+// AppClient stays flat-headed per the note at its decl (do not derive
+// from stub QObject here). moc bodies for these classes live in the
+// moc_* TUs except the MqttManager static_metacall above. Companions
+// bound elsewhere (GDM qt_static 0x00270040 in
+// ff_batch9_dtors_extra.cpp, HttpCmdManager qt_static 0x0026fee0 in
+// moc_metacall.cpp, MqttManager qt_metacall in mqtt_update_mgr.cpp)
+// stay until rebind can discover .cpp sources. Bodies unchanged; do
+// not merge with -O0 ffsdk/OSS library TUs or plain -O2 Qt TUs.
 extern "C" {
 typedef void CURL;
 struct curl_slist;

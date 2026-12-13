@@ -3,6 +3,15 @@
 #include <string>
 #include <memory>
 
+// TU layout (consolidated): paho-mqtt-cpp 1.2 rows in VA order:
+// callback 0x00042fd8..0x00043010, async_client::is_connected
+// 0x0004303c, token getters 0x00375a7c..0x0037e3f0, ssl/connect
+// setters 0x003772dc..0x00377598, response/property 0x0037b110..
+// 0x0037b3f8, create_options 0x003792f8, async_client
+// 0x003754ac..0x00375b28. Companion ssl/connect string setters
+// (0x003775a4..0x0037c19c) stay in lib_batch9_mqttpp.cpp until
+// rebind can discover .cpp sources; both TUs share -O2
+// -std=gnu++11 -fno-exceptions. Bodies unchanged.
 struct MQTTAsync_failureData;
 struct MQTTAsync_failureData5;
 struct MQTTAsync_successData;
@@ -107,13 +116,13 @@ iasync_client *mqtt::token::get_client() const { return cli_; }
 // SYMBOL: _ZNK4mqtt5token14get_message_idEv
 int mqtt::token::get_message_id() const { return msgId_; }
 
-// ADDRESS: FIRMWAREEXE 0x00375a8c
-// SYMBOL: _ZNK4mqtt5token15get_return_codeEv
-int mqtt::token::get_return_code() const { return rc_; }
-
 // ADDRESS: FIRMWAREEXE 0x00375a84
 // SYMBOL: _ZNK4mqtt5token11is_completeEv
 bool mqtt::token::is_complete() const { return complete_; }
+
+// ADDRESS: FIRMWAREEXE 0x00375a8c
+// SYMBOL: _ZNK4mqtt5token15get_return_codeEv
+int mqtt::token::get_return_code() const { return rc_; }
 
 // ADDRESS: FIRMWAREEXE 0x0037d5d8
 // SYMBOL: _ZN4mqtt5token10on_failureEPvP21MQTTAsync_failureData
@@ -187,6 +196,22 @@ private:
     ssl_options ssl_;       // +0xb8 (set_ssl: add.w r5,r0,#0xb8 @0x003772dc)
 };
 
+// ADDRESS: FIRMWAREEXE 0x003772dc
+// SYMBOL: _ZN4mqtt15connect_options7set_sslERKNS_11ssl_optionsE
+void mqtt::connect_options::set_ssl(const ssl_options &ssl)
+{
+    ssl_ = ssl;
+    ssl_ptr_ = &ssl_;
+}
+
+// ADDRESS: FIRMWAREEXE 0x003772f0
+// SYMBOL: _ZN4mqtt15connect_options7set_sslEONS_11ssl_optionsE
+void mqtt::connect_options::set_ssl(ssl_options &&ssl)
+{
+    ssl_ = ssl;
+    ssl_ptr_ = &ssl_;
+}
+
 // ADDRESS: FIRMWAREEXE 0x00377304
 // SYMBOL: _ZN4mqtt15connect_options17set_clean_sessionEb
 void mqtt::connect_options::set_clean_session(bool cleanSession)
@@ -203,15 +228,6 @@ void mqtt::connect_options::set_clean_start(bool cleanStart)
         cleanstart_ = cleanStart ? 1 : 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00377598
-// SYMBOL: _ZN4mqtt15connect_options23set_automatic_reconnectEii
-void mqtt::connect_options::set_automatic_reconnect(int minRetryInterval, int maxRetryInterval)
-{
-    automaticReconnect_ = 1;
-    minRetryInterval_ = minRetryInterval;
-    maxRetryInterval_ = maxRetryInterval;
-}
-
 // ADDRESS: FIRMWAREEXE 0x00377588
 // SYMBOL: _ZN4mqtt15connect_options16set_mqtt_versionEi
 void mqtt::connect_options::set_mqtt_version(int mqttVersion)
@@ -223,20 +239,13 @@ void mqtt::connect_options::set_mqtt_version(int mqttVersion)
         cleansession_ = 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x003772dc
-// SYMBOL: _ZN4mqtt15connect_options7set_sslERKNS_11ssl_optionsE
-void mqtt::connect_options::set_ssl(const ssl_options &ssl)
+// ADDRESS: FIRMWAREEXE 0x00377598
+// SYMBOL: _ZN4mqtt15connect_options23set_automatic_reconnectEii
+void mqtt::connect_options::set_automatic_reconnect(int minRetryInterval, int maxRetryInterval)
 {
-    ssl_ = ssl;
-    ssl_ptr_ = &ssl_;
-}
-
-// ADDRESS: FIRMWAREEXE 0x003772f0
-// SYMBOL: _ZN4mqtt15connect_options7set_sslEONS_11ssl_optionsE
-void mqtt::connect_options::set_ssl(ssl_options &&ssl)
-{
-    ssl_ = ssl;
-    ssl_ptr_ = &ssl_;
+    automaticReconnect_ = 1;
+    minRetryInterval_ = minRetryInterval;
+    maxRetryInterval_ = maxRetryInterval;
 }
 
 class subscribe_options {

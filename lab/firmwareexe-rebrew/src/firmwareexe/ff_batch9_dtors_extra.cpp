@@ -7,6 +7,16 @@
 #include <vector>
 #include <pthread.h>
 
+// TU layout (consolidated): D1Ev owning-destructor cluster
+// 0x000b30c8..0x000ccb18 (Serial/QtLog), 0x0015a3a8..0x0015aac0
+// (ffupserver CheckParam/DownloadParam), 0x0020ffd4 OrcaMulticast,
+// plus the moc_GlobalDomainManager.cpp qt_static_metacall
+// 0x00270040 (VA-adjacent to HttpCmdManager qt_metacall 0x00270000
+// in moc_metacall.cpp). All rows -O2 -std=gnu++11
+// -ffunction-sections (rebrew-functions.toml); bodies unchanged,
+// VA order preserved. GDM qt_static stays here (not
+// moc_metacall.cpp) until rebind can discover .cpp sources; see
+// ff_batch11_serial_app.cpp header. Do not merge -O0 TUs.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
