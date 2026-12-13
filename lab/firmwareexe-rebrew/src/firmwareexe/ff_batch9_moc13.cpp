@@ -45,8 +45,13 @@ public:
 // virtual call through this stub occurs in this TU. ui field kept
 // as opaque pointer: no member access in this TU, offset asserted
 // by ctor evidence only.
-extern void _b9_dummy0(); extern void _b9_dummy1();
-static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
+// _b9_dummy0/1 externs removed: no such symbols in firmwareExe
+// .symtab (grep count 0); they emitted undefined _Z10_b9_dummy0v/1v
+// with no binary counterpart (cf. ff_batch9_moc14.cpp/moc20.cpp).
+// _b9_seed/_b9_seed_caller retained: removing them renumbers the
+// qt_static_metacall IPA clone (.part.1 -> .part.0 in Linaro GCC
+// 4.9.4) and drops the EXACT row's symbol name.
+static void _b9_seed(int c, int id) { (void)c; (void)id; }
 struct Ui_SelectDialog;
 class SelectDialog : public QDialog {
 public:

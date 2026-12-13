@@ -50,16 +50,18 @@ struct _M {
     ~_M();
 };
 
-class _VBase {
-public:
-    virtual ~_VBase();
-};
-
+// TransferProgressD1 @0x2d7bc4 bl _ZNSt8functionIFvjxxPvEED1Ev (+0x00);
+// 20B total: std::function(16B) + void* UserData (cf.
+// lib_batch9_oss_dtors_pic.cpp / oss_sdk.cpp TransferProgress).
+// Invented _M emitted _ZN12AlibabaCloud3OSS2_MD1Ev, absent from
+// firmwareExe .symtab; RELOC hid the wrong target. _VBase deleted:
+// no _ZTV/_ZTI/_ZN..._VBase in .symtab (cf. PIC TU note), unused here.
 class TransferProgress {
 public:
     ~TransferProgress();
 private:
-    _M m0_;
+    std::function<void(unsigned long, long, long, void *)> m_handler_; // +0x00
+    void *m_userData_;                                                 // +0x10
 };
 // ADDRESS: FIRMWAREEXE 0x002d7bc4
 // SYMBOL: _ZN12AlibabaCloud3OSS16TransferProgressD1Ev
@@ -151,7 +153,8 @@ public:
     ~TransferState();
 private:
     uint8_t p0_[56];
-    _M m0_;
+    // D1 @0x2f67b4 bl _ZNSt8functionIFvjxxPvEED1Ev at +0x38 (16B).
+    std::function<void(unsigned long, long, long, void *)> m_handler_; // +0x38
 };
 // ADDRESS: FIRMWAREEXE 0x002f67b4
 // SYMBOL: _ZN12AlibabaCloud3OSS13TransferStateD1Ev
@@ -373,7 +376,8 @@ class Runnable {
 public:
     ~Runnable();
 private:
-    _M m0_;
+    // D1 @0x353df8 bl _ZNSt8functionIFvvEED1Ev at +0x00 (16B).
+    std::function<void()> m_task_; // +0x00
 };
 // ADDRESS: FIRMWAREEXE 0x00353df8
 // SYMBOL: _ZN12AlibabaCloud3OSS8RunnableD1Ev
