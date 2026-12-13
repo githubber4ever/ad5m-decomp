@@ -73,9 +73,14 @@ public:
 // stubs declare no data members, so the base is codegen-neutral.
 
 namespace ffsdk {
+// ffsdk::Mutex is 0x18 bytes wrapping pthread_mutex_t (stock ctor
+// _ZN5ffsdk5MutexC1Ev calls pthread_mutex_init(&m_mutex);
+// ff_batch8_singletons.cpp/ff_batch7_extra.cpp canonical spelling).
+// Only lock()/unlock() are called through this stub in this TU, so
+// typing the member is codegen-neutral (sizeof stays 0x18).
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    pthread_mutex_t m_mutex;
     Mutex();
     ~Mutex();
     void lock();

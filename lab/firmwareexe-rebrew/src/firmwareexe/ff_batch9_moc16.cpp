@@ -54,8 +54,13 @@ class QWidget : public QObject {
 class QDialog : public QWidget {
 };
 
-extern void _b9_dummy0(); extern void _b9_dummy1();
-static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
+// _b9_dummy0/1 externs removed: no such symbols in firmwareExe
+// .symtab (grep count 0); they emitted undefined _Z10_b9_dummy0v/1v
+// with no binary counterpart (cf. ff_batch9_moc13.cpp/moc14.cpp).
+// _b9_seed/_b9_seed_caller retained: removing them renumbers the
+// qt_static_metacall IPA clone (.part.1 -> .part.0 in Linaro GCC
+// 4.9.4) and drops the EXACT row's symbol name.
+static void _b9_seed(int c, int id) { (void)c; (void)id; }
 class DrawWidget : public QDialog {
 public:
     // _ZN10DrawWidget14instDrawWidgetE 4B GLOBAL @0x6a250c
