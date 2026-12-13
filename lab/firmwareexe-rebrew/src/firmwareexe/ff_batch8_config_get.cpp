@@ -4,6 +4,10 @@
 namespace ffsdk {
 class Mutex {
 public:
+    // Single pthread_mutex_t member (ffsdk.cpp Mutex::Mutex/lock/un:
+    // pthread_mutex_init/lock/unlock(&m_mutex)); 0x18 on ARM32, kept as
+    // opaque bytes here so Config layout (+0x2f0) matches binary exactly.
+    uint8_t m_mutex[0x18]; // +0x00
     void lock();
     void unlock();
 };

@@ -86,10 +86,10 @@ class QtLog {
 public:
     std::string m_s0; // +0x00 (ctor TU: two strings, maxSize, maxFiles)
     std::string m_s1; // +0x04
-    uint8_t pad8[0x08];
+    int m_maxSize;    // +0x08 (ctor TU ff_batch10_serial_qtlog.cpp)
+    int m_maxFiles;   // +0x0c (ctor TU ff_batch10_serial_qtlog.cpp)
     int m_fd;         // +0x10
-    std::string m_logPath; // +0x14 (std::string, not const char *: see
-                           // ff_batch10_serial_qtlog ctor + ff_batch9_dtors_extra dtor)
+    std::string m_path; // +0x14 (ctor TU ff_batch10_serial_qtlog.cpp: m_path = m_s0 + "/" + m_s1)
 
     int openLog();
     int closeLog();
@@ -111,7 +111,7 @@ int QtLog::openLog()
 {
     if (m_fd >= 0)
         return 0;
-    m_fd = open(m_logPath.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0666);
+    m_fd = open(m_path.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0666);
     if (m_fd < 0) {
         fprintf(stderr, "open log failed: %s\n", strerror(errno));
         return -errno;

@@ -52,13 +52,13 @@ namespace Ui {
 
 struct MoreInfo {
     uint8_t pad_00[0x08];
-    QTextEdit *textEdit_08;     // 0x08
+    QTextEdit *textEdit;        // 0x08 (Ui name per ff_batch7_ui.cpp/ff_batch10_ui_core.cpp MoreInfoUi)
     uint8_t pad_0c[0x64 - 0x0c];
     QLineEdit *h_nozzle_t;      // 0x64
     uint8_t pad_68[0xa4 - 0x68];
     QLineEdit *lineEdit;        // 0xa4
     uint8_t pad_a8[0xac - 0xa8];
-    QTextEdit *textEdit_ac;     // 0xac
+    QTextEdit *textEdit2;       // 0xac (second QTextEdit; only use appends M112 reply)
     uint8_t pad_b0[0x104 - 0xb0];
     QLineEdit *bed_val;         // 0x104
     QLineEdit *bed_t;           // 0x108
@@ -283,7 +283,7 @@ public:
 // SYMBOL: _ZN8MoreInfo9slot_tempEv
 void MoreInfo::slot_temp()
 {
-    ui->textEdit_08->append(m_serial->getTemperatureStr().trimmed());
+    ui->textEdit->append(m_serial->getTemperatureStr().trimmed());
     ui->tempLabel->setText(m_serial->getTemperatureStr().trimmed());
     QTimer::singleShot(1000, this, SLOT(slot_temp()));
 }
@@ -456,7 +456,7 @@ void MoreInfo::on_remove_clicked()
 void MoreInfo::on_M112_clicked()
 {
     QString str = m_serial->sendGcodeCmd("M112", true, APIType_0, false, false);
-    ui->textEdit_ac->append("M112 ->" + str);
+    ui->textEdit2->append("M112 ->" + str);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0008e5ac
@@ -667,7 +667,7 @@ void MoreInfo::on_startXY_clicked()
 void MoreInfo::on_filament_clicked()
 {
     QString str = m_serial->sendGcodeCmd("QUERY_FILAMENT_SENSOR SENSOR=e0_sensor", true, APIType_0, false, false);
-    ui->textEdit_08->append("eSensor ->" + str);
+    ui->textEdit->append("eSensor ->" + str);
 }
 
 // ADDRESS: FIRMWAREEXE 0x000903fc
@@ -691,7 +691,7 @@ void MoreInfo::on_filter_dec_clicked()
 void MoreInfo::on_pid_clicked()
 {
     QString str = m_serial->sendGcodeCmd("PID_CALIBRATE HEATER=extruder TARGET=280", true, APIType_0, false, false);
-    ui->textEdit_08->append("PID_CALIBRATE ->" + str);
+    ui->textEdit->append("PID_CALIBRATE ->" + str);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00090868
@@ -715,7 +715,7 @@ void MoreInfo::on_pid_dec_clicked()
 void MoreInfo::pthreadDoPidCalibrate()
 {
     QString str = m_serial->sendGcodeCmd("PID_CALIBRATE HEATER=extruder TARGET=280", true, APIType_0, false, false);
-    ui->textEdit_08->append("PID_CALIBRATE ->" + str);
+    ui->textEdit->append("PID_CALIBRATE ->" + str);
     sig_pidComplete();
 }
 
@@ -724,7 +724,7 @@ void MoreInfo::pthreadDoPidCalibrate()
 void MoreInfo::on_setOffset_clicked()
 {
     QString str = m_serial->sendGcodeCmd("Z_OFFSET_APPLY_PROBE", true, APIType_0, false, false);
-    ui->textEdit_08->append("Z_OFFSET_APPLY_PROBE ->" + str);
+    ui->textEdit->append("Z_OFFSET_APPLY_PROBE ->" + str);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00090c9c
@@ -732,7 +732,7 @@ void MoreInfo::on_setOffset_clicked()
 void MoreInfo::on_offset1_clicked()
 {
     QString str = m_serial->sendGcodeCmd("SET_GCODE_OFFSET Z=1.0 MOVE=1", true, APIType_0, false, false);
-    ui->textEdit_08->append("SET_GCODE_OFFSET Z=1.0 ->" + str);
+    ui->textEdit->append("SET_GCODE_OFFSET Z=1.0 ->" + str);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00090d68
@@ -740,7 +740,7 @@ void MoreInfo::on_offset1_clicked()
 void MoreInfo::on_offset2_clicked()
 {
     QString str = m_serial->sendGcodeCmd("SET_GCODE_OFFSET Z=2.0 MOVE=1", true, APIType_0, false, false);
-    ui->textEdit_08->append("SET_GCODE_OFFSET Z=2.0 ->" + str);
+    ui->textEdit->append("SET_GCODE_OFFSET Z=2.0 ->" + str);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00090e34
@@ -748,7 +748,7 @@ void MoreInfo::on_offset2_clicked()
 void MoreInfo::on_offset3_clicked()
 {
     QString str = m_serial->sendGcodeCmd("SET_GCODE_OFFSET Z=3.0 MOVE=1", true, APIType_0, false, false);
-    ui->textEdit_08->append("SET_GCODE_OFFSET Z=3.0 ->" + str);
+    ui->textEdit->append("SET_GCODE_OFFSET Z=3.0 ->" + str);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00090f00

@@ -83,7 +83,9 @@ extern MainWindow *g_mainWindow;
 namespace ffsdk {
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    // Single pthread_mutex_t member per canonical ffsdk.cpp definition
+    // (0x18 on ARM32); opaque here to preserve ServerListener layout.
+    uint8_t m_mutex[0x18]; // +0x00
     void lock();
     void unlock();
 };

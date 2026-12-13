@@ -44,11 +44,14 @@ DownloadParam::~DownloadParam() = default;
 
 class QtLog {
 public:
-    std::string s0;     // +0x00
-    std::string s1;     // +0x04
-    uint8_t pad8[0x08];
-    int m_fd;           // +0x10
-    std::string s2;     // +0x14
+    // Layout per ctor TU ff_batch10_serial_qtlog.cpp (QtLog(dir,name,maxSize,maxFiles)):
+    // +0x00/+0x04 dir/name strings, +0x08 maxSize, +0x0c maxFiles, +0x10 fd, +0x14 path.
+    std::string m_s0;     // +0x00
+    std::string m_s1;     // +0x04
+    int m_maxSize;        // +0x08
+    int m_maxFiles;       // +0x0c
+    int m_fd;             // +0x10
+    std::string m_path;   // +0x14
 
     ~QtLog();
 };
@@ -65,7 +68,9 @@ QtLog::~QtLog()
 namespace ffsdk {
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    // Single pthread_mutex_t member per canonical ffsdk.cpp definition
+    // (0x18 on ARM32); opaque here to preserve OrcaMulticast layout.
+    uint8_t m_mutex[0x18]; // +0x00
     ~Mutex();
 };
 }
