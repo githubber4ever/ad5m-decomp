@@ -13,6 +13,8 @@
 // them needs a rebrew rebind owned by that file's lane. Remaining
 // Settings slots live in sibling batch TUs (ff_batch9/ff_batch11)
 // outside this consolidation; do not merge -O0 SDK TUs here.
+// on_tabWidget_currentChanged (0x785d4) duplicate removed: sole
+// ADDRESS anchor now in ff_batch11_kb_temp.cpp (RELOC 38/38B).
 //
 // Qt 4.8.6 QMetaObject is 16B: Settings::staticMetaObject
 // (_ZN8Settings16staticMetaObjectE, .rodata 0x3d5370, size 16) =
@@ -882,39 +884,14 @@ void Settings::showNetworkMode()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x000785d4
-// SYMBOL: _ZN8Settings27on_tabWidget_currentChangedEi
-void Settings::on_tabWidget_currentChanged(int index)
-{
-    // Stock TBB table @0x785dc bytes 07 0d 03 03 09 0b (base 0x785dc,
-    // entries x2): 0->0x785ea calibration, 1->0x785f6 cloud,
-    // 2/3->0x785e2 clear, 4->0x785ee filter, 5->0x785f2 camera;
-    // out-of-range (>5) also lands on the clear block @0x785e2.
-    // GCC 4.9 canonicalizes TBB tail-block layout independent of
-    // case source order (verified all 24 tail permutations emit
-    // identical bytes: filter, calibration, cloud, camera), so
-    // this stays NEAR_MATCHING on block order alone while every
-    // case target is stock-correct.
-    switch (index) {
-    case 0:
-        initSettingCalibrationWidget();
-        break;
-    case 1:
-        initSettingCloudWidget();
-        break;
-    case 4:
-        initSettingFilterWidget();
-        break;
-    case 5:
-        initSettingCameraWidget();
-        break;
-    case 2:
-    case 3:
-    default:
-        m_cameraWidgetInited = false;
-        break;
-    }
-}
+// Settings::on_tabWidget_currentChanged (0x000785d4) is bound in
+// ff_batch11_kb_temp.cpp, whose separate-case body measures
+// RELOC 38/38B (verified `rebrew test` there). The former duplicate
+// body here mapped cases 0/1 (calibration/cloud) and measured
+// STUB 15/38B; stock TBB @0x785dc targets are 0/1 clear, 2 cloud,
+// 3 calibration, 4 camera, 5 filter. Kept out to zero duplicate
+// VAs across TUs; this TU's toml row for 0x785d4 is size/cflags-only
+// (no kind/file/symbol) until a binding-owned lane rehomes it.
 
 // ADDRESS: FIRMWAREEXE 0x00078f3c
 void Settings::closeWaitDialog()

@@ -1,3 +1,13 @@
+// MainWindow batch TU: 53 bound bodies, VA-contiguous in stock
+// mainWindow.cpp (0x00044968..0x0005b82c), -O2 Qt flags in
+// rebrew-functions.toml (same as main_window.cpp, which holds the
+// interleaved VA-interior bodies 0x00044910..0x0005a408 plus
+// initFanRunInfo 0x00044cb0). Split is by bound-row ownership,
+// not flag/class: merging into main_window.cpp needs a
+// binding-owned rebrew rehome per VA (toml not hand-edited);
+// until then this TU stays the VA-ordered complement, sharing
+// no VA with it. moc_main_window/moc_meta_object/moc_metacall
+// stay separate generated moc TUs (stock moc_mainWindow.cpp).
 #include <QtCore/QCoreApplication>
 #include <QtCore/QMetaObject>
 #include <QtCore/QMutex>
