@@ -754,4 +754,3 @@ uint8_t ff_uart5_pending_h7;
 uint8_t uart4_rx_buf[10] __attribute__((aligned(4)));
 uint8_t uart5_rx_buf[50];
 #endif
-

@@ -36,7 +36,7 @@ cross=$(dirname "$(realpath "$(command -v "${cross}gcc")")")/$(basename "$cross"
 # A fresh output directory cannot contain symlinks or overwrite the reference.
 mkdir -p "$(dirname "$out")"
 mkdir "$out" || { echo 'output directory must be new; choose another path' >&2; exit 1; }
-work=$(mktemp -d /tmp/reforge-stock-uboot.XXXXXX)
+work=$(mktemp -d "${TMPDIR:-/tmp}/reforge-stock-uboot.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 selected_profile="${profile:-2023-primary}"
 if [[ "$selected_profile" == "2025-backup" ]]; then
