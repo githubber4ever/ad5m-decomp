@@ -98,25 +98,32 @@ def normalize_tree_timestamps(root: Path, timestamp: int) -> None:
         for dname in dirnames:
             dpath = dp / dname
             # os.walk(followlinks=False) still lists symlinked dirs in
-            # dirnames; utime() would touch the target outside the tree.
-            os.utime(dpath, (timestamp, timestamp), follow_symlinks=False)
+            # dirnames; utime() would touch the target outside the tree,
+            # and leave the symlink's own timestamps host-dependent.
+            try:
+                os.utime(dpath, (timestamp, timestamp), follow_symlinks=False)
+            except (NotImplementedError, OSError):
+                if not dpath.is_symlink():
+                    raise
     os.utime(root, (timestamp, timestamp))
 
 
 def _escape_debugfs_path(path_str: str) -> str:
     """Quote a path for a debugfs command script.
 
-    debugfs reads commands line-by-line, so a filename containing a
-    newline or carriage return cannot be quoted safely: escaping the
-    embedded newline's line would still terminate the quoted argument
-    and let the rest be parsed as a new command. Reject such names.
+    debugfs's command parser (lib/ss) is not C-style: inside double quotes
+    a literal quote is written doubled (``""``) and backslash is an
+    ordinary character, so backslash-escaping makes every such command
+    fail with ``Unbalanced quotes`` while debugfs still exits 0, silently
+    leaking host uid/gid/ctime into the image.
+    debugfs also reads commands line-by-line, so a filename containing a
+    newline or carriage return cannot be quoted safely on one command
+    line at all: reject such names instead of silently skipping
+    normalization.
     """
     if "\n" in path_str or "\r" in path_str:
-        raise ValueError(
-            f"filename cannot be represented safely in a debugfs script: {path_str!r}"
-        )
-    escaped = path_str.replace("\\", "\\\\").replace('"', '\\"')
-    return f'"{escaped}"'
+        raise ValueError(f"debugfs cannot address paths containing newline: {path_str!r}")
+    return '"' + path_str.replace('"', '""') + '"'
 
 
 def normalize_ext4_ctimes(
@@ -166,7 +173,12 @@ def normalize_ext4_ctimes(
             text=True,
             check=False,
         )
-        if res.returncode != 0:
+        # debugfs exits 0 even when a command line fails to parse
+        # ("Unbalanced quotes"), which would silently skip normalization
+        # for that inode and leak host uid/gid/ctime. Treat any such
+        # diagnostic on stderr as a hard failure.
+        diag = res.stderr.strip()
+        if res.returncode != 0 or "Unbalanced" in diag or "not found" in diag.lower():
             raise RuntimeError(
                 f"debugfs ctime normalization failed on {image_path} (rc={res.returncode}):\n"
                 f"{res.stdout}\n{res.stderr}"
