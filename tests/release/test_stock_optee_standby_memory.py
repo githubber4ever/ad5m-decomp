@@ -16,25 +16,34 @@ def _find_cross() -> str:
     Falls back to build/toolchains/ and to the primary checkout in a git
     worktree (vendor/toolchains/ is untracked there) so the test is not
     silently skipped where the toolchain lives in the primary checkout.
+    A PATH-relative CROSS_COMPILE (e.g. ``arm-linux-gnueabi-``) must survive
+    verbatim so ``shutil.which`` in skipUnless can find it (mirrors
+    test_stock_optee_host_resume._find_cross).
     """
+    env = os.environ.get('CROSS_COMPILE', '')
+    if env and shutil.which(env + 'gcc'):
+        return env
     candidates = [
-        os.environ.get('CROSS_COMPILE', ''),
+        env,
         str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
         str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
     ]
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
                                          cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
         common = ''
     if common:
-        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = ROOT / common_path
+        primary = common_path.resolve().parent
         candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
         candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
     for prefix in candidates:
         if prefix and Path(prefix + 'gcc').is_file():
             return prefix
-    return candidates[1]
+    return candidates[0] or candidates[1]
 
 
 CROSS = _find_cross()

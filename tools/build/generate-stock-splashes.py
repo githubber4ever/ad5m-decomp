@@ -101,17 +101,28 @@ SPLASH_SPECS: tuple[SplashSpec, ...] = (
 )
 
 
+def _check_rgb(rgb: RGB, where: str) -> tuple[int, int, int]:
+    try:
+        r, g, b = rgb
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{where} must be an (r, g, b) triple, got {rgb!r}") from exc
+    if not all(isinstance(c, int) and 0 <= c <= 255 for c in (r, g, b)):
+        raise ValueError(f"{where} components must be ints in 0..255, got {rgb!r}")
+    return r, g, b
+
+
 class BGRCanvas:
     """Fast 800x480 top-down BGR24 canvas using bytearray slice fills."""
 
     def __init__(self, bg_rgb: RGB):
-        b, g, r = bg_rgb[2], bg_rgb[1], bg_rgb[0]
+        r, g, b = _check_rgb(bg_rgb, "bg_rgb")
         row = bytes([b, g, r]) * WIDTH
         self.buf = bytearray(row * HEIGHT)
 
     def fill_rect(self, x: int, y: int, w: int, h: int, rgb: RGB) -> None:
         if w < 0 or h < 0:
             raise ValueError(f"fill_rect size must be non-negative, got {w}x{h}")
+        _check_rgb(rgb, "fill_rect rgb")
         x0 = max(0, x)
         y0 = max(0, y)
         x1 = min(WIDTH, x + w)
