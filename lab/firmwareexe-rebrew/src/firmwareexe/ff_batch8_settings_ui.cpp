@@ -35,13 +35,9 @@
 // uncompressPrint.cpp (CloudDecompressingDialog::closeDialog
 // 0x00265d3c). All share -O2 Qt flags (never merge -O0 ffsdk TUs).
 // Definitions VA-ordered within each class block (see bodies below).
-// Consolidation blocked by file scope: Settings::showNetwork* here
-// belong in settings_ui.cpp (rest of Settings, same -O2, contiguous
-// 0x00075xxx-0x0007bxxx block) and its moc twin NetworkEth
-// qt_static_metacall in ff_batch9_moc14.cpp; both targets are outside
-// this run's allowed paths, so no cross-file move is possible without
-// a rebrew rebind of files this run may not edit. Bodies below are
-// already grouped/class-owned within this TU; do not merge -O0 here.
+// Settings::showNetwork* consolidated into settings_ui.cpp (see block
+// below); remaining bodies are grouped class-owned within this TU.
+// do not merge -O0 here.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
@@ -453,128 +449,15 @@ void Home::on_platform_clicked()
 }
 
 // ============================================================
-// Settings::showNetworkWifi / Eth / Hotspot / Static / Mode
+// Settings::showNetwork* -- consolidated into settings_ui.cpp
 // ============================================================
-
-class NetworkEth : public QDialog {
-public:
-    uint8_t pad[0x18];
-    // .symtab _ZN10NetworkEth14instNetworkEthE @0x6a2024, 4B sec26 (.bss).
-    static NetworkEth *instNetworkEth;
-    NetworkEth(QWidget *parent = 0);
-};
-
-class NetworkHot : public QDialog {
-public:
-    uint8_t pad[0x34];
-    // .symtab _ZN10NetworkHot14instNetworkHotE @0x6a2038, 4B sec26 (.bss).
-    static NetworkHot *instNetworkHot;
-    NetworkHot(QWidget *parent = 0);
-};
-
-class NetworkStatic : public QDialog {
-public:
-    uint8_t pad[0x20];
-    // .symtab _ZN13NetworkStatic17instNetworkStaticE @0x6a204c, 4B sec26 (.bss).
-    static NetworkStatic *instNetworkStatic;
-    NetworkStatic(QWidget *parent = 0);
-};
-
-class NetworkMode : public QDialog {
-public:
-    uint8_t pad[0x14];
-    // .symtab _ZN11NetworkMode15instNetworkModeE @0x6a239c, 4B sec26 (.bss).
-    static NetworkMode *instNetworkMode;
-    NetworkMode(QWidget *parent = 0);
-};
-// NetworkWifi singleton: .symtab _ZN11NetworkWifi15instNetworkWifiE
-// @0x6a1e2c, 4B sec26 (.bss) (declared on NetworkWifi above).
-
-class Settings : public QDialog {
-public:
-    struct Ui {
-        void *pad[25];
-        QTabWidget *tabNetwork; // +0x64 "tabNetwork" (Ui_Settings::setupUi)
-    };
-    uint8_t pad[0x14];
-    Ui *ui; // +0x18
-
-    void showNetworkWifi();
-    void showNetworkEth();
-    void showNetworkHotspot();
-    void showNetworkStatic();
-    void showNetworkMode();
-};
-
-// ADDRESS: FIRMWAREEXE 0x00075ef0
-void Settings::showNetworkWifi()
-{
-    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
-    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
-    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
-    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
-    if (!NetworkWifi::instNetworkWifi) {
-        NetworkWifi::instNetworkWifi = new NetworkWifi(ui->tabNetwork);
-        NetworkWifi::instNetworkWifi->setVisible(true);
-        update();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00075f88
-void Settings::showNetworkEth()
-{
-    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
-    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
-    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
-    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
-    if (!NetworkEth::instNetworkEth) {
-        NetworkEth::instNetworkEth = new NetworkEth(ui->tabNetwork);
-        NetworkEth::instNetworkEth->setVisible(true);
-        update();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0007601c
-void Settings::showNetworkHotspot()
-{
-    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
-    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
-    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
-    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
-    if (!NetworkHot::instNetworkHot) {
-        NetworkHot::instNetworkHot = new NetworkHot(ui->tabNetwork);
-        NetworkHot::instNetworkHot->setVisible(true);
-        update();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000760b0
-void Settings::showNetworkStatic()
-{
-    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
-    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
-    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
-    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
-    if (!NetworkStatic::instNetworkStatic) {
-        NetworkStatic::instNetworkStatic = new NetworkStatic(ui->tabNetwork);
-        NetworkStatic::instNetworkStatic->setVisible(true);
-        update();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000781d4
-void Settings::showNetworkMode()
-{
-    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
-    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
-    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
-    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
-    if (!NetworkMode::instNetworkMode) {
-        NetworkMode::instNetworkMode = new NetworkMode(ui->tabNetwork);
-        NetworkMode::instNetworkMode->setVisible(true);
-        update();
-    }
-}
+// Settings::showNetworkWifi/Eth/Hotspot/Static/Mode
+// (0x00075ef0/0x00075f88/0x0007601c/0x000760b0/0x000781d4) are bound and
+// defined in settings_ui.cpp (settings.cpp block, same -O2 Qt flags,
+// contiguous 0x00075xxx-0x0007bxxx; rebrew-functions.toml rows updated_by
+// "rehome"). Duplicate definitions previously here shadowed that TU and
+// made `rebrew test ff_batch8_settings_ui.cpp` fail with an address-anchor
+// conflict; removed. Network sub-page singletons declared in settings_ui.cpp.
 
 // ============================================================
 // NimManager::registerNimCallBack

@@ -111,6 +111,61 @@ typedef struct unz64_s {
     unz_file_info64_internal cur_file_info_internal;
 } unz64_s;
 
+/* TU layout: minizip zip.c+unzip.c fragments, -O0 (toml rows). Bodies in binary
+ * VA order (unzip.c FILE block 0x002a7ef8..0x002a9c38 first, then zip.c FILE
+ * block 0x002a9d14..0x002aa3f0). unzOpen2/unzOpen2_64/unzSetOffset64 are
+ * upstream unzip.c; they stay here because unzip.c is outside this run's
+ * allowed paths (no cross-file rebind possible), grouped at their true VA
+ * position instead of trailing the zip.c bodies. */
+// ADDRESS: FIRMWAREEXE 0x002a7ef8
+// SYMBOL: unzOpen2
+unzFile unzOpen2(const char *path, zlib_filefunc_def *filefunc32)
+{
+    unz_filefunc64_32_def filefunc64_32;
+
+    if (filefunc32 != NULL) {
+        fill_zlib_filefunc64_32_def_from_filefunc32(&filefunc64_32, filefunc32);
+        return unzOpenInternal(path, &filefunc64_32, 0);
+    }
+    else {
+        return unzOpenInternal(path, NULL, 0);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a7f3c
+// SYMBOL: unzOpen2_64
+unzFile unzOpen2_64(const char *path, unz_filefunc64_def *filefunc64)
+{
+    unz_filefunc64_32_def filefunc64_32;
+
+    if (filefunc64 != NULL) {
+        filefunc64_32.zfile_func64 = *filefunc64;
+        filefunc64_32.ztell32_file = NULL;
+        filefunc64_32.zseek32_file = NULL;
+        return unzOpenInternal(path, &filefunc64_32, 1);
+    }
+    else {
+        return unzOpenInternal(path, NULL, 1);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a9c38
+// SYMBOL: unzSetOffset64
+int unzSetOffset64(unzFile file, ZPOS64_T offset)
+{
+    unz64_s *s;
+    int err;
+
+    if (file == NULL)
+        return -102;
+    s = (unz64_s *)file;
+    s->pos_in_central_dir = offset;
+    s->num_file = s->gi.number_entry;
+    err = unz64local_GetCurrentFileInfoInternal(file, &s->cur_file_info, &s->cur_file_info_internal, NULL, 0, NULL, 0, NULL, 0);
+    s->current_file_ok = (err == 0);
+    return err;
+}
+
 // ADDRESS: FIRMWAREEXE 0x002a9d14
 // SYMBOL: update_keys
 int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
@@ -131,6 +186,59 @@ void init_linkedlist(linkedlist_data *ll)
 {
     ll->first_block = ll->last_block = NULL;
 }
+
+// ADDRESS: FIRMWAREEXE 0x002aa128
+// SYMBOL: zip64local_putValue
+int zip64local_putValue(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, ZPOS64_T x, int nbByte)
+{
+    unsigned char buf[8];
+    int n;
+    for (n = 0; n < nbByte; n++) {
+        buf[n] = (unsigned char)(x & 0xff);
+        x >>= 8;
+    }
+    if (x != 0) {
+        for (n = 0; n < nbByte; n++) {
+            buf[n] = 0xff;
+        }
+    }
+    if ((*(pzlib_filefunc_def->zfile_func64.zwrite_file))(pzlib_filefunc_def->zfile_func64.opaque, filestream, buf, (unsigned long)nbByte) != (unsigned long)nbByte)
+        return -1;
+    else
+        return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002aa1bc
+// SYMBOL: zip64local_putValue_inmemory
+void zip64local_putValue_inmemory(void *dest, ZPOS64_T x, int nbByte)
+{
+    unsigned char *buf = (unsigned char *)dest;
+    int n;
+    for (n = 0; n < nbByte; n++) {
+        buf[n] = (unsigned char)(x & 0xff);
+        x >>= 8;
+    }
+
+    if (x != 0) {
+        for (n = 0; n < nbByte; n++) {
+            buf[n] = 0xff;
+        }
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002aa228
+// SYMBOL: zip64local_TmzDateToDosDate
+unsigned long zip64local_TmzDateToDosDate(const tm_zip *ptm)
+{
+    unsigned long year = (unsigned long)ptm->tm_year;
+    if (year >= 1980)
+        year -= 1980;
+    else if (year >= 80)
+        year -= 80;
+    return (unsigned long)(((ptm->tm_mday) + (32 * (ptm->tm_mon + 1)) + (512 * year)) << 16) |
+           ((ptm->tm_sec / 2) + (32 * ptm->tm_min) + (2048 * (unsigned long)ptm->tm_hour));
+}
+
 
 // ADDRESS: FIRMWAREEXE 0x002aa290
 // SYMBOL: zip64local_getByte
@@ -231,113 +339,3 @@ int zip64local_getLong64(const zip_filefunc64_32_def *pzlib_filefunc_def, void *
     return err;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002aa128
-// SYMBOL: zip64local_putValue
-int zip64local_putValue(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, ZPOS64_T x, int nbByte)
-{
-    unsigned char buf[8];
-    int n;
-    for (n = 0; n < nbByte; n++) {
-        buf[n] = (unsigned char)(x & 0xff);
-        x >>= 8;
-    }
-    if (x != 0) {
-        for (n = 0; n < nbByte; n++) {
-            buf[n] = 0xff;
-        }
-    }
-    if ((*(pzlib_filefunc_def->zfile_func64.zwrite_file))(pzlib_filefunc_def->zfile_func64.opaque, filestream, buf, (unsigned long)nbByte) != (unsigned long)nbByte)
-        return -1;
-    else
-        return 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002aa1bc
-// SYMBOL: zip64local_putValue_inmemory
-void zip64local_putValue_inmemory(void *dest, ZPOS64_T x, int nbByte)
-{
-    unsigned char *buf = (unsigned char *)dest;
-    int n;
-    for (n = 0; n < nbByte; n++) {
-        buf[n] = (unsigned char)(x & 0xff);
-        x >>= 8;
-    }
-
-    if (x != 0) {
-        for (n = 0; n < nbByte; n++) {
-            buf[n] = 0xff;
-        }
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x002aa228
-// SYMBOL: zip64local_TmzDateToDosDate
-unsigned long zip64local_TmzDateToDosDate(const tm_zip *ptm)
-{
-    unsigned long year = (unsigned long)ptm->tm_year;
-    if (year >= 1980)
-        year -= 1980;
-    else if (year >= 80)
-        year -= 80;
-    return (unsigned long)(((ptm->tm_mday) + (32 * (ptm->tm_mon + 1)) + (512 * year)) << 16) |
-           ((ptm->tm_sec / 2) + (32 * ptm->tm_min) + (2048 * (unsigned long)ptm->tm_hour));
-}
-
-/* unzOpen2/unzOpen2_64/unzSetOffset64 below are upstream unzip.c, not
- * zip.c (toml note "minizip (unzip.c)"): .symtab FILE unzip.c FUNC range
- * 0x002a70c0..0x002a9056 holds unz64local_* helpers, unzOpenInternal
- * 0x002a798c, strcmpcasenosensitive_internal 0x002a740c; unzOpen2
- * 0x002a7ef8/unzOpen2_64/unzSetOffset64 0x002a9c38 are VA-contiguous
- * with it, while zip.c FUNC range 0x002aa128..0x002ac0fa holds
- * zip64local_* helpers plus zipOpen/zipClose families (in lib_batch7_zlib_minizip.c).
- * Consolidation blocked by file scope: moving the three unz* bodies
- * into unzip.c requires editing/rebinding that out-of-scope file, so
- * they stay here for VA locality; zip64local_* above are true zip.c. */
-// ADDRESS: FIRMWAREEXE 0x002a7ef8
-// SYMBOL: unzOpen2
-unzFile unzOpen2(const char *path, zlib_filefunc_def *filefunc32)
-{
-    unz_filefunc64_32_def filefunc64_32;
-
-    if (filefunc32 != NULL) {
-        fill_zlib_filefunc64_32_def_from_filefunc32(&filefunc64_32, filefunc32);
-        return unzOpenInternal(path, &filefunc64_32, 0);
-    }
-    else {
-        return unzOpenInternal(path, NULL, 0);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a7f3c
-// SYMBOL: unzOpen2_64
-unzFile unzOpen2_64(const char *path, unz_filefunc64_def *filefunc64)
-{
-    unz_filefunc64_32_def filefunc64_32;
-
-    if (filefunc64 != NULL) {
-        filefunc64_32.zfile_func64 = *filefunc64;
-        filefunc64_32.ztell32_file = NULL;
-        filefunc64_32.zseek32_file = NULL;
-        return unzOpenInternal(path, &filefunc64_32, 1);
-    }
-    else {
-        return unzOpenInternal(path, NULL, 1);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a9c38
-// SYMBOL: unzSetOffset64
-int unzSetOffset64(unzFile file, ZPOS64_T offset)
-{
-    unz64_s *s;
-    int err;
-
-    if (file == NULL)
-        return -102;
-    s = (unz64_s *)file;
-    s->pos_in_central_dir = offset;
-    s->num_file = s->gi.number_entry;
-    err = unz64local_GetCurrentFileInfoInternal(file, &s->cur_file_info, &s->cur_file_info_internal, NULL, 0, NULL, 0, NULL, 0);
-    s->current_file_ok = (err == 0);
-    return err;
-}
