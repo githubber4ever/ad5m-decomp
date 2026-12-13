@@ -26,13 +26,24 @@ public:
     void stop();
 };
 
+// Stub vtable (NOT stock QWidget): no QObject prefix (metaObject/
+// qt_metacast/qt_metacall) and no D1/D0 destructor slots, so stub
+// slot N emits at byte offset N*4. Offsets below were padded to the
+// stock byte offsets (+0x34=setVisible, +0xdc=accept) verified in
+// _ZTV15WaitTempArrive/_ZTV4Home (264B, .rodata): slot13/+0x34 =
+// _ZN7QDialog10setVisibleEb, slot55/+0xdc = _ZN7QDialog6acceptEv.
+// Do NOT add ~QWidget() to this stub: it shifts every slot +8
+// (setVisible +0x34->+0x3c, hide +0x10->+0x18) and breaks RELOC.
 class QWidget {
 public:
     virtual void v0();
     virtual void v1();
     virtual void v2();
     virtual void v3();
-    virtual void hide(); // +0x10 (slot 4); was v4(), see NetworkWifi::closeOneLabelDialog
+    // Stub slot 4 (+0x10). Stock QWidget::hide() is non-virtual inline
+    // (setVisible(false)); NetworkWifi::closeOneLabelDialog @0xdc68a
+    // loads +0x10, matched only by this stub placement.
+    virtual void hide();
     virtual void v5();
     virtual void v6();
     virtual void v7();
@@ -41,7 +52,7 @@ public:
     virtual void v10();
     virtual void v11();
     virtual void v12();
-    virtual void setVisible(bool visible); // +0x34
+    virtual void setVisible(bool visible); // stub slot 13, +0x34 (stock _ZN7QDialog10setVisibleEb)
     virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17();
     virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21();
     virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25();
@@ -53,7 +64,7 @@ public:
     virtual void v46(); virtual void v47(); virtual void v48(); virtual void v49();
     virtual void v50(); virtual void v51(); virtual void v52(); virtual void v53();
     virtual void v54();
-    virtual void accept(); // +0xdc (slot 55)
+    virtual void accept(); // stub slot 55, +0xdc (stock _ZN7QDialog6acceptEv; QDialog, not QWidget)
 
     uint8_t pad[0x10]; // vptr(4) + 0x10 = 0x14
 
@@ -140,9 +151,11 @@ struct Ui_Home {
 
 // _ZTI4Home @0x3d4bac: binary base _ZTI7QDialog (cf.
 // ff_batch11_dialogs.cpp Home:public QDialog, Ui::Home* ui@+0x14).
-// Kept :public QWidget here: with this TU's 0x14-minimal QObject/
-// QWidget/QDialog stubs, QDialog adds a vptr level that shifts
-// on_info* slot codegen (verified regression); offsets unchanged.
+// Kept :public QWidget here (stub-local, contradicts _ZTI4Home
+// base _ZTI7QDialog above): this TU's QDialog adds no virtuals, so
+// either base emits ui@+0x14 + setVisible@+0x34 identically; the
+// QWidget spelling is retained because it is the verified-RELOC
+// form and changing the base has no codegen benefit here.
 class Home : public QWidget {
 public:
     Ui_Home *ui; // +0x14
