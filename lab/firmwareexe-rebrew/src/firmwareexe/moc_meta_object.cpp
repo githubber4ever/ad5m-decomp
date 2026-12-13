@@ -22,11 +22,19 @@ struct QMetaObject {
     const uint32_t *data;
     const void *extradata;
 };
-// Qt 4.8.6 QObjectData: metaObject field is the only member these
-// metaObject() accessors touch; the 0x18 prefix holds the earlier
-// QObjectData fields (unnamed here, offsets preserved).
+// Qt 4.8.6 QObjectData (third_party/qt/src/corelib/kernel/qobject.h):
+// vptr +0x00, q_ptr +0x04, parent +0x08, children +0x0c (QList 4B),
+// flags word +0x10 (isWidget/pendTimer/blockSig/...:1 bits),
+// postedEvents +0x14, metaObject +0x18. Only metaObject is touched
+// by these accessors; naming the prefix preserves offsets exactly.
+class QObject;
 struct QObjectData {
-    uint8_t reserved[0x18]; // +0x00..0x17
+    void *vptr;              // +0x00 (virtual ~QObjectData)
+    QObject *q_ptr;          // +0x04
+    QObject *parent;         // +0x08
+    void *children;          // +0x0c (QObjectList, 4B Qt4 QList)
+    uint32_t flags;          // +0x10 (isWidget...unused bitfield word)
+    int postedEvents;        // +0x14
     QMetaObject *metaObject; // +0x18
 };
 class QObject {

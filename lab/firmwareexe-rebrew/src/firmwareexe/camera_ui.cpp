@@ -307,12 +307,17 @@ void ShowCameraPicture::showPicturePage()
 // on_delectBtn_clicked/on_playBtn_clicked/on_back_clicked in
 // ff_batch9_moc22.cpp. Members stay QToolButton* here, but setEnableBtn
 // still resolves to the inherited QWidget::setEnabled symbol.
+// Gap slots: setupUi stores label@+0x10 (str [r4,#0x10] @0x17cb1e,
+// objectName "label" @0x39ed8c) and fileName@+0x14 (str [r4,#0x14]
+// @0x17cb86, objectName "fileName" @0x3b2ae8); both are QWidget*
+// widgets (ctor 0x30048/PLT + setObjectName), not pads.
 struct Ui_PlayCameraVideo {
     QWidget *dataWidget;     // +0x00 (setupUi, setObjectName "dataWidget")
     QToolButton *playBtn;    // +0x04
     QToolButton *exportBtn;  // +0x08
     QToolButton *back;       // +0x0c
-    uint8_t pad1[8];
+    QWidget *label;          // +0x10 (setupUi @0x17cb1e)
+    QWidget *fileName;       // +0x14 (setupUi @0x17cb86)
     QToolButton *delectBtn;  // +0x18
 };
 

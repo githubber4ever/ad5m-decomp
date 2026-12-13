@@ -427,10 +427,16 @@ public:
     int statusCode() const;
 };
 
-// Canonical names per ff_batch9_struct_dtors.cpp NimRegInfo
-// (same a/b/id/c/d/e spellings, offsets +0x00/+0x04/+0x08/+0x10/
-// +0x14/+0x18, size 0x1c). Rust rename was rejected: ff_batch7_app is
-// the cited source there, so keep a/b/c/d/e verbatim here.
+// Canonical names per ff_batch9_struct_dtors.cpp NimRegInfo and
+// nim_manager.cpp (m_regInfo@+0x08 in NimManager: string-inits in
+// ctor @0x255cc0 at abs +0x08/+0x0c/+0x18/+0x1c/+0x20 = a/b/d/e slots;
+// int64 id@+0x08 rel). No meta-object string evidences semantic
+// names for a/b/c/d/e (qt_meta_stringdata_NimManager lists only
+// signals), so the cross-TU a/b/id/c/d/e spellings (offsets
+// +0x00/+0x04/+0x08/+0x10/+0x14/+0x18, size 0x1c) are kept verbatim;
+// guessing names would violate binary-evidence rule. Only
+// setRegInfo @0x254ed8 (m_regInfo = info, 70B) touches this struct
+// here; d/e are the sendP2PDataMsg targets in ff_batch10_net_cloud.
 struct NimRegInfo {
     std::string a; // +0x00
     std::string b; // +0x04
