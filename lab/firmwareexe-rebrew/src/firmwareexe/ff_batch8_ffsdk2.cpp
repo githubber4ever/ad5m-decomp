@@ -29,6 +29,8 @@ public:
     ~MutexLocker();
 };
 
+struct DeviceEvent;
+
 class CommServer {
 public:
     enum CommMode {
@@ -38,8 +40,10 @@ public:
     class CommListener {
     public:
         virtual ~CommListener();
-        virtual void v1();
-        virtual void onDataReceived(const char *data, int len, bool &closed);
+        virtual void cmdReceived(const std::string &type, int code, const std::string &param, std::string &resp, bool &closed);
+        virtual void dataReceived(const char *data, int len, bool &ok) = 0;
+        virtual void deviceEvent(const DeviceEvent &ev);
+        virtual int cmd_default(const std::string &type, int code, const std::string &param, std::string &resp);
     };
 
     CommMode m_mode;          // +0x04
@@ -47,6 +51,8 @@ public:
     CommListener *m_listener; // +0x0c
 
     virtual ~CommServer();
+    virtual int start() = 0;
+    virtual int stop() = 0;
     void setMode(CommMode mode);
     void notifyListener(const char *data, int len);
 };
@@ -74,7 +80,7 @@ void CommServer::notifyListener(const char *data, int len)
 {
     if (m_listener != 0) {
         bool closed = false;
-        m_listener->onDataReceived(data, len, closed);
+        m_listener->dataReceived(data, len, closed);
         if (closed) {
             fprintf(stderr, "CommServer::notifyListener line %d\n", 142);
             setMode(MODE_NONE);
@@ -110,9 +116,13 @@ public:
     pthread_t m_thread;                // +0x28
     std::vector<pthread_t> m_conns;    // +0x2c
 
-    virtual void start(); // _ZTVN5ffsdk13NetworkServerE slot 4 (after D1/D0)
-    virtual void stop();  // _ZTVN5ffsdk13NetworkServerE slot 5
     virtual ~NetworkServer();
+    virtual int start(); // _ZTVN5ffsdk13NetworkServerE slot 4 (after D1/D0)
+    virtual int stop();  // _ZTVN5ffsdk13NetworkServerE slot 5
+    unsigned int maxConnection();
+    void setMaxConnection(int n);
+    static unsigned int crcTable[256]; // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808, .bss, 1024B
+    static unsigned int crc32(const char *buf, int len);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00279028

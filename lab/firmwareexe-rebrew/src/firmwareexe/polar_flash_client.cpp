@@ -576,14 +576,24 @@ int FlashClient::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 // ServerListener (serverlistener.cpp + moc_serverlistener.cpp, moc VA 0x0026a4ac+)
 // =========================================================================
 
-class ServerListenerBase {
+namespace ffsdk {
+struct DeviceEvent;
+class CommServer {
 public:
-    virtual ~ServerListenerBase();
+    class CommListener {
+    public:
+        virtual ~CommListener();
+        virtual void cmdReceived(const std::string &type, int code, const std::string &param, std::string &resp, bool &closed);
+        virtual void dataReceived(const char *data, int len, bool &ok);
+        virtual void deviceEvent(const DeviceEvent &ev);
+        virtual int cmd_default(const std::string &type, int code, const std::string &param, std::string &resp);
+    };
 };
+} // namespace ffsdk
 
 static const char qt_meta_stringdata_ServerListener[] = "ServerListener\0";
 
-class ServerListener : public QObject, public ServerListenerBase {
+class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
 public:
     static const QMetaObject staticMetaObject;
 
@@ -611,6 +621,8 @@ public:
     void setMulticaseStatus(OrcaMulticast::ConnectStatus status);
     void setConnectMode(unsigned char mode);
     void setBindStatus(unsigned char status);
+    virtual void cmdReceived(const std::string &type, int code, const std::string &param, std::string &resp, bool &closed);
+    virtual void dataReceived(const char *data, int len, bool &ok);
 
     void sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4);
     void sig_printAction(std::string _t1);
@@ -800,8 +812,8 @@ void *ServerListener::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_ServerListener))
         return static_cast<void*>(const_cast<ServerListener*>(this));
-    if (!strcmp(_clname, "ServerListenerBase"))
-        return static_cast<ServerListenerBase*>(const_cast<ServerListener*>(this));
+    if (!strcmp(_clname, "ffsdk::CommServer::CommListener"))
+        return static_cast<ffsdk::CommServer::CommListener*>(const_cast<ServerListener*>(this));
     return QObject::qt_metacast(_clname);
 }
 

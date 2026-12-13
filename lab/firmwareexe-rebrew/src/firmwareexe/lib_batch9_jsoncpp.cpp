@@ -303,11 +303,11 @@ private:
 
 // ADDRESS: FIRMWAREEXE 0x002b4cc4
 // SYMBOL: _ZN4Json12PathArgumentC1ERKS0_
-PathArgument::PathArgument(const PathArgument &other) = default;
+PathArgument::PathArgument(const PathArgument &other) : key_(other.key_), index_(other.index_), kind_(other.kind_) {}
 
 // ADDRESS: FIRMWAREEXE 0x002b5680
 // SYMBOL: _ZN4Json12PathArgumentC1EOS0_
-PathArgument::PathArgument(PathArgument &&other) = default;
+PathArgument::PathArgument(PathArgument &&other) : key_(other.key_), index_(other.index_), kind_(other.kind_) {}
 
 class CharReader {
 public:
@@ -315,6 +315,7 @@ public:
     public:
         Factory();
         virtual ~Factory();
+        virtual CharReader *newCharReader() const = 0;
     };
     CharReader();
     virtual ~CharReader();
@@ -323,6 +324,7 @@ public:
 class CharReaderBuilder : public CharReader::Factory {
 public:
     Value &operator[](const std::string &key);
+    CharReader *newCharReader() const;
     Value settings_;
 };
 
@@ -364,6 +366,7 @@ public:
     public:
         Factory();
         virtual ~Factory();
+        virtual StreamWriter *newStreamWriter() const = 0;
     };
     StreamWriter();
     virtual ~StreamWriter();
@@ -386,6 +389,7 @@ StreamWriter::Factory::~Factory() {}
 class StreamWriterBuilder : public StreamWriter::Factory {
 public:
     Value &operator[](const std::string &key);
+    StreamWriter *newStreamWriter() const;
     Value settings_;
 };
 
