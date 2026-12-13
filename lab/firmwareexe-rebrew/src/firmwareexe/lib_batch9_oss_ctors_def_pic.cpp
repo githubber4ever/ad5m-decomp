@@ -41,10 +41,16 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS15OssObjectResultC1Ev
 OssObjectResult::OssObjectResult() {}
 
+class Error;
 class RetryStrategy {
 public:
     RetryStrategy();
-    virtual ~RetryStrategy();
+    // Binary _ZTV...13RetryStrategyE 0x69c5a0 is 24B: NULL,NULL,pure,pure
+    // (pure dtor + shouldRetry/calcDelayTimeMs, per _ZTV20DefaultRetryStrategy
+    // slots 2-3). Non-pure dtor-only here would emit a 16B vtable.
+    virtual ~RetryStrategy() = 0;
+    virtual bool shouldRetry(const Error &, long) const = 0;
+    virtual long calcDelayTimeMs(const Error &, long) const = 0;
 private:
 };
 // ADDRESS: FIRMWAREEXE 0x002d68b8
@@ -54,7 +60,15 @@ RetryStrategy::RetryStrategy() {}
 class ServiceRequest {
 public:
     ServiceRequest();
-    virtual ~ServiceRequest();
+    // Binary _ZTV...14ServiceRequestE 0x3c0478 (.rodata) is 28B:
+    // NULL,NULL,pure,pure,pure (pure dtor + Headers/Parameters/Body,
+    // overridden by OssRequest slots 2-4). Declaring only a non-pure
+    // dtor here emits a 16B base vtable and breaks OssRequest's
+    // inherited-slot layout (its 7 decls below still follow in order).
+    virtual ~ServiceRequest() = 0;
+    virtual const _M &Headers() const = 0;
+    virtual const _M &Parameters() const = 0;
+    virtual const _M &Body() const = 0;
 private:
     uint8_t p0_[44];
 };
@@ -79,7 +93,10 @@ OssRequest::OssRequest() {}
 class CredentialsProvider {
 public:
     CredentialsProvider();
-    virtual ~CredentialsProvider();
+    // Binary _ZTV...19CredentialsProviderE 0x69cd88 is 20B: NULL,NULL,pure
+    // (pure dtor + getCredentials, per _ZTV...25SimpleCredentialsProviderE).
+    virtual ~CredentialsProvider() = 0;
+    virtual _M getCredentials() = 0;
 private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f4700
@@ -160,10 +177,14 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS11HttpMessageC1Ev
 HttpMessage::HttpMessage() {}
 
+class Runnable;
 class Executor {
 public:
     Executor();
-    virtual ~Executor();
+    // Binary _ZTV...8ExecutorE 0x69e280 is 20B: NULL,NULL,pure
+    // (pure dtor + execute(Runnable*), per _ZTV...14ThreadExecutorE).
+    virtual ~Executor() = 0;
+    virtual void execute(Runnable *) = 0;
 private:
 };
 // ADDRESS: FIRMWAREEXE 0x003555e8
@@ -588,7 +609,13 @@ GetSymlinkResult::GetSymlinkResult() {}
 class OutputFormat {
 public:
     OutputFormat();
-    virtual ~OutputFormat();
+    // Binary _ZTV...12OutputFormatE 0x69e490 is 28B: NULL,NULL,validate,
+    // pure,pure (pure dtor; validate concrete; toXML/Type pure per
+    // _ZTV...15CSVOutputFormatE/_ZTV...16JSONOutputFormatE slots 3-4).
+    virtual ~OutputFormat() = 0;
+    virtual const _M &validate() const;
+    virtual const _M &toXML() const = 0;
+    virtual const _M &Type() const = 0;
 private:
     uint8_t f0_;
     uint8_t f1_;

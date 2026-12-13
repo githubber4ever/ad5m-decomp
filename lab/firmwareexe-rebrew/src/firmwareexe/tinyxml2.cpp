@@ -236,7 +236,10 @@ public:
     virtual XMLNode *ShallowClone(XMLDocument *document) const = 0;
     virtual bool ShallowEqual(const XMLNode *compare) const = 0;
     virtual bool Accept(XMLVisitor *visitor) const = 0;
-    virtual ~XMLNode();
+    // Pure: binary _ZTV...XMLNodeE 0x69e040 slots 15-16 are NULL,NULL
+    // (derived vtables put concrete D1/D0 there); a non-pure dtor would
+    // emit weak D1/D0 entries in this abstract base vtable instead.
+    virtual ~XMLNode() = 0;
     virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
     const XMLNode *Parent() const;
     const XMLNode *FirstChild() const;
