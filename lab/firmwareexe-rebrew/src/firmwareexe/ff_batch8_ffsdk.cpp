@@ -6,6 +6,7 @@
 #include <signal.h>
 #include <pthread.h>
 #include <assert.h>
+#include <stdio.h>
 #include <string>
 #include <vector>
 #include <functional>
@@ -70,6 +71,23 @@ public:
     void setMode(CommMode mode);
     void notifyDeviceRemoved(const DeviceEvent &event);
 };
+
+// ADDRESS: FIRMWAREEXE 0x00272440
+// SYMBOL: _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
+int ffsdk::CommServer::CommListener::cmd_default(const std::string &ip, int port,
+                                                  const std::string &cmd, std::string &rsp)
+{
+    char buf[1024];
+    snprintf(buf, 1024, "CMD %s%i ", ip.c_str(), port);
+    rsp = buf;
+    if (!cmd.empty()) {
+        rsp.append(cmd);
+        rsp.append(" ");
+    }
+    rsp.append("Received.\r\n");
+    rsp.append("ok\r\n");
+    return 0;
+}
 
 // ADDRESS: FIRMWAREEXE 0x0027284c
 // SYMBOL: _ZN5ffsdk10CommServer19notifyDeviceRemovedERKNS_11DeviceEventE

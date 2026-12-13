@@ -218857,3 +218857,33 @@ old_status = "NEAR_MATCHING"
 new_status = "EXACT"
 changed_at = "2026-12-13T16:09:39.929073+00:00"
 updated_by = "test"
+
+["FIRMWAREEXE.0x00272440"]
+size = 174
+updated_by = "test"
+updated_at = "2026-12-13T16:25:21+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0 -std=gnu++11"
+status = "RELOC"
+similarity = 71.929824
+
+["FIRMWAREEXE.0x00272440".verification]
+source_hash = "6d4a685a60f537000ce5915b9ad7397ffa6a49c5cb924e42e594ed928f81e3fe"
+reference_hash = "3e68737d6b9c688fec60d8733cdb2abd566cb8e1b4746b4bcae96cbb564803c8"
+reference_size = "174"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0 -std=gnu++11"
+module = "FIRMWAREEXE"
+va = "0x272440"
+context_hash = ""
+defines = "(none)"
+input_hash = "3191b518ee787ae79b1fcf001db35ee116041b0fddf974a2c101d58858963812"
+aligned_pairs = 41
+target_instructions = 57
+candidate_instructions = 57
+hunks = 9
+similarity = 71.929824
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-13T16:25:21+00:00"
