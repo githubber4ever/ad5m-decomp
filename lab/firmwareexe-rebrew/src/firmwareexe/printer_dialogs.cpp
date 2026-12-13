@@ -12,6 +12,7 @@
 #include <stdint.h>
 #include <pthread.h>
 #include <stdio.h>
+#include <string>
 #include <list>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
@@ -459,20 +460,32 @@ void CustomTemp::on_cancel_clicked()
 
 namespace WIFINAMESPACE {
 // Canonical wifi_ap_t (ff_batch11_print_wifi.cpp): std::string ssid
-// +0x00, pad to s_1 +0x0c, s_2 +0x10; only ssid-sized head needed here,
-// list element size must match canonical 0x14 for scan() ABI.
+// +0x00, pad to s_1 +0x0c, s_2 +0x10; sizeof 0x14 for scan() ABI.
+// Typed layout only here (no ctor/dtor anchored in this TU).
 struct wifi_ap_t {
-    uint8_t data[0x14];
+    std::string ssid;   // +0x00
+    uint8_t pad_04[0x08];
+    std::string s_1;    // +0x0c
+    std::string s_2;    // +0x10 (sizeof = 0x14)
 };
 enum WifiLockFlag { LOCK_FLAG_0 = 0 };
+enum eap_method { EAP_METHOD_0 = 0 };
+enum eap_phase_authentication { EAP_PHASE2_0 = 0 };
 enum WifiSignalLevel { SIGNAL_LEVEL_0 = 0 };
 enum WI_FI_key_mgmt { KEY_MGMT_0 = 0 };
 // Canonical WifiInfo (ff_batch11_print_wifi.cpp/wifi_info.cpp,
-// sizeof 0x24): 9 x 4B fields. Spelled as 0x24 bytes here: this TU
-// only passes &m_wifiInfo to wifiConnect(); full QString members
-// would change GuiderWifi ctor codegen in sibling TUs, not here.
+// sizeof 0x24): 9 x 4B fields in canonical order. Typed layout
+// only here (no ctor/dtor anchored in this TU).
 struct WifiInfo {
-    uint8_t data[0x24];
+    QString m_ssid;                   // +0x00
+    QString m_password;               // +0x04
+    QString m_identity;               // +0x08
+    eap_method m_eapMethod;           // +0x0c
+    eap_phase_authentication m_eapPhase2; // +0x10
+    WifiLockFlag m_locked;            // +0x14
+    WifiSignalLevel m_signalLevel;    // +0x18
+    WI_FI_key_mgmt m_wifiMgmt;        // +0x1c
+    QString m_connect;                // +0x20 (sizeof = 0x24)
 };
 class Wifi {
 public:

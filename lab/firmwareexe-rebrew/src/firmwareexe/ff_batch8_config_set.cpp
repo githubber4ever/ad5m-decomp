@@ -149,11 +149,15 @@ public:
     std::string m_platformAppUrl; // +0x268
     std::string m_platformHealthxUrl; // +0x26c
     std::string m_bootstrapUrl; // +0x270
-    std::string m_s0; // +0x274 (region_domains s0/api slot; setRegionDomains/setPlatformAppUrl raw+0x274 below)
-    std::string m_s1; // +0x278
-    std::string m_s2; // +0x27c
-    std::string m_s3; // +0x280
-    std::string m_s4; // +0x284
+    // +0x274..+0x288 region_domains (ff_batch10_small.cpp
+    // setRegionDomains: s0->"cloud_domain", s1->"mqtt_domain",
+    // s2->"oss_domain", s3->"cdn_domain", s4->"api_domain";
+    // ff_batch9_polish.cpp m_domains). Bodies keep raw+off access.
+    std::string m_cloudDomain; // +0x274 (region_domains s0)
+    std::string m_mqttDomain;  // +0x278 (region_domains s1)
+    std::string m_ossDomain;   // +0x27c (region_domains s2)
+    std::string m_cdnDomain;   // +0x280 (region_domains s3)
+    std::string m_apiDomain;   // +0x284 (region_domains s4)
     int64_t m_lastDomainSyncMs; // +0x288 (ff_batch7_controllers.cpp int64_t; setLastDomainSyncMs(long long) symbol)
     Json::Value m_platformJson; // +0x290
     bool m_updateTestEnv; // +0x2a8 (ff_batch7_controllers.cpp Config)

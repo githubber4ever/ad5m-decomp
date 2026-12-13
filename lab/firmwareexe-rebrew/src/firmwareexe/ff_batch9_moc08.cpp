@@ -10,6 +10,18 @@
 
 #include <stdint.h>
 
+// Qt 4.8.6 QString is a single Data* (4B ARM32), matching the
+// +0x18 slot (ff_batch7_ui.cpp: QString maintenanceText +0x18).
+// Moc bodies here touch no members, so this is layout-only.
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+#include <QtCore/QString>
+#else
+class QString {
+public:
+    void *d;
+};
+#endif
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -61,7 +73,7 @@ public:
     // Canonical layout per ff_batch7_ui.cpp (ui/on_*_clicked/page);
     // the moc bodies below touch no members, so this is layout-only.
     MaintenanceDialogUi *ui;      // +0x14
-    void *pad_18;                 // +0x18 (QString null-rep @0x6a1598 slot; ff_batch7_ui.cpp, no evidenced name)
+    QString maintenanceText;      // +0x18 (Qt 4.8.6 QString Data*; ff_batch7_ui.cpp)
     Enum_Maintenance_Page page;   // +0x1c
 
     void on_next_clicked();
