@@ -42,10 +42,10 @@ public:
         return m_instance.get();
     }
 
-    // Stock mangled names verified in repo evidence:
-    // _ZN5ffsdk9SingletonI12CameraFacadeE10m_instanceE (0x64ffa8,
-    // docs/reverse-engineering/stock-ui/firmwareexe-reverse-engineering.md)
-    // and Singleton<T>::m_mutex/m_instance unanimous in
+    // Stock mangled names verified in firmwareExe .symtab:
+    // _ZN5ffsdk9SingletonI12CameraFacadeE10m_instanceE 4B @0x6a18d0
+    // (.bss) and _ZN5ffsdk9SingletonI12CameraFacadeE7m_mutexE 24B
+    // @0x6a18b8 (.bss); Singleton<T>::m_mutex/m_instance unanimous in
     // ff_batch11_mainwindow/ff_batch11_dialogs/ff_batch11_print_wifi/
     // main_window. `s_*` here emitted wrong .bss symbols.
     static Mutex m_mutex;
@@ -85,22 +85,33 @@ enum dev_action_t {
 // D0. Declaring the inherited slots (no overrides here) keeps
 // D1/+0x0c, D0/+0x10 and total 56B exact. pad keeps
 // total sizeof == 0xa0 as in ff_batch11_mainwindow/dialogs.
-namespace detail {
+// Global ::QMetaObject (not detail::) is canonical: stock mangling
+// _ZN7QObject11qt_metacallEN11QMetaObject4CallEiPPv and
+// _ZNK12CameraFacade10metaObjectEv use global QMetaObject, as in
+// moc_meta_object.cpp/moc_metacall.cpp/ff_batch9_moc16.cpp. The
+// detail:: spelling here mangled qt_metacall's Call parameter into a
+// different nested name (declared-only in this TU, so codegen-neutral;
+// corrected so any future definition matches stock). Event slots use
+// real Qt 4.8.6 parameter types (QTimerEvent/QChildEvent) matching
+// .symtab _ZN7QObject10timerEventEP11QTimerEvent and
+// _ZN7QObject10childEventEP11QChildEvent UND entries; void* here
+// mangled to different names. All declared-only in this TU.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
-} // namespace detail
 class QEvent;
+class QTimerEvent;
+class QChildEvent;
 class QObject {
 public:
-    virtual const detail::QMetaObject *metaObject() const;
+    virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
-    virtual int qt_metacall(detail::QMetaObject::Call _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
     virtual bool event(QEvent *);
     virtual bool eventFilter(QObject *, QEvent *);
-    virtual void timerEvent(void *);
-    virtual void childEvent(void *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
     virtual void customEvent(QEvent *);
     virtual void connectNotify(const char *);
     virtual void disconnectNotify(const char *);
