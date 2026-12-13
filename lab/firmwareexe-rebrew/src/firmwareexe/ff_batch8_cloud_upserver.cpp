@@ -351,16 +351,56 @@ enum PackageType {
     PKG_SOFTWARE = 3
 };
 
+struct PkgVersionInfo {
+    PackageType type; // +0x00
+    int major;        // +0x04
+    int minor;        // +0x08
+    int patch;        // +0x0c
+    int appId;        // +0x10
+    int platform;     // +0x14
+    time_t buildTime; // +0x18
+};
+
 struct CheckParam {
-    uint8_t pad[0x3c]; // canonical ff_batch10_o0_sdk2.cpp CheckParam (0x3c)
+    std::string sn;                       // +0x00
+    std::string vid;                      // +0x04
+    std::string pid;                      // +0x08
+    std::string name;                     // +0x0c
+    std::string oemName;                  // +0x10
+    PkgVersionInfo hardwareVersion;       // +0x14 (28B -> 0x30)
+    std::vector<PkgVersionInfo> versions; // +0x30 (12B -> 0x3c)
+};
+
+struct PkgDownloadInfo {
+    PackageType type;     // +0x00
+    std::string ver;      // +0x04
+    std::string url;      // +0x08
+    std::string savePath; // +0x0c
 };
 
 struct DownloadParam {
-    uint8_t pad[0x18]; // canonical ff_batch10_o0_sdk2.cpp DownloadParam (0x18)
+    std::string vid;                   // +0x00
+    std::string pid;                   // +0x04
+    std::string sessionId;             // +0x08
+    std::vector<PkgDownloadInfo> pkgs; // +0x0c (12B -> 0x18)
+};
+
+struct PackageInfo {
+    PackageType type;              // +0x00
+    int forceUpdate;               // +0x04
+    uint32_t field8;               // +0x08 (no evidenced name)
+    std::string ver;               // +0x0c
+    std::string md5;               // +0x10
+    std::string url;               // +0x14
+    std::string changelistZhCN;    // +0x18
+    std::string changelistEn;      // +0x1c
 };
 
 struct PackageUpdateInfo {
-    uint8_t pad[0x18]; // canonical ff_batch10_o0_sdk2.cpp PackageUpdateInfo (0x18)
+    int code;                      // +0x00
+    std::string msg;               // +0x04
+    std::string sessionId;         // +0x08
+    std::vector<PackageInfo> pkgs; // +0x0c (12B -> 0x18)
 };
 
 class UpdateServerImpl {

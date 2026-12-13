@@ -26,6 +26,13 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+class QLabel;
+struct UiLabel8 {
+    uint8_t pad_00[0x08];
+    QLabel *label_08; // +8
+    QLabel *label_0c; // +12 (DelayDialog::setLabelText, ff_batch7_ui.cpp)
+};
+
 class DelayDialog : public QDialog {
 public:
     // _ZN11DelayDialog16staticMetaObjectE @0x3e05f8 (16B .rodata,
@@ -41,7 +48,7 @@ public:
     virtual ~DelayDialog();
     // Ui pointer at +0x14 (setLabelText 0x18b8b0: ldr r3,[r0,#20];
     // ctor 0x18bce0 str [r4,#20]); QWidget pad above lands it there.
-    void *ui; // +0x14 in full hierarchy (ff_batch7_ui.cpp UiLabel8 *ui)
+    UiLabel8 *ui; // +0x14 (ff_batch7_ui.cpp UiLabel8 *ui)
     // moc slot order per qt_meta_data_DelayDialog (0x3e064c, 3 methods)
     // and qt_static_metacall disasm (0x26d334):
     // _id 0 -> on_close_clicked, 1 -> on_confirm_clicked, 2 -> slot_delay.
