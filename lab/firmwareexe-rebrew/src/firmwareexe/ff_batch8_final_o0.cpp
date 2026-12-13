@@ -183,7 +183,7 @@ int UpdateServerImpl::download(const DownloadParam &param,
     }
     m_stopDownload = false;
     int ret = pthread_create(&m_downloadThread, &m_attr, downloadThreadFunc, this);
-    if (ret < 0) {
+    if (ret != 0) {
         fprintf(stderr, "%s: pthread_create failed %d\n", "download", ret);
         return ret;
     }
