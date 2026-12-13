@@ -8,6 +8,7 @@
 #include <QtGui/QAbstractButton>
 #include <QtGui/QCheckBox>
 #include <QtGui/QIcon>
+#include <QtGui/QDialog>
 #include <QtGui/QLabel>
 #include <QtGui/QPushButton>
 #include <QtGui/QWidget>
@@ -292,7 +293,14 @@ struct Ui_PreBuild {
     QPushButton *btnBoxLevel; // +0x18
 };
 
-class PreBuild : public QWidget {
+// Binary TI evidence (firmwareExe .symtab/.rodata): _ZTI8PreBuild,
+// _ZTI13ConfirmDialog, _ZTI12ShowFileList, _ZTI15WaitMovieDialog,
+// _ZTI15PlayCameraVideo, _ZTI11NetworkWifi, _ZTI17ShowCameraPicture,
+// _ZTI15AutoCloseDialog, _ZTI10DrawWidget, _ZTI5Print all have base
+// pointer 0x6a17f0 == _ZTI7QDialog (12B OBJECT sec15), not _ZTI7QWidget
+// (0x6a1188). QDialog is empty over QWidget in Qt4.8.6, so member
+// offsets (+0x14 first field) and emitted code are unchanged.
+class PreBuild : public QDialog {
 public:
     static PreBuild *instPreBuild;
     Ui_PreBuild *ui;                 // +0x14
@@ -348,7 +356,7 @@ enum Icon_Type {
     Icon_Type_Success = 2
 };
 
-class ConfirmDialog : public QWidget {
+class ConfirmDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
@@ -378,7 +386,7 @@ struct Ui_ShowFileList {
     QWidget *usbBtn;         // +0xa8
 };
 
-class ShowFileList : public QWidget {
+class ShowFileList : public QDialog {
 public:
     QList<QString> m_selectedList;        // +0x14
     uint8_t pad_18[8];                    // +0x18
@@ -523,7 +531,7 @@ void ShowFileList::copyFail()
 // PlayCameraVideo & NetworkWifi
 // ============================================================
 
-class WaitMovieDialog : public QWidget {
+class WaitMovieDialog : public QDialog {
 public:
     static WaitMovieDialog *instWaitMovieDialog;
     uint8_t pad_14[0x28 - 0x14];
@@ -531,7 +539,7 @@ public:
     void setLabelText(QString text);
 };
 
-class PlayCameraVideo : public QWidget {
+class PlayCameraVideo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
@@ -563,7 +571,7 @@ void PlayCameraVideo::slot_copyFail()
     oneButtonDialogShow(Icon_Type_Error, tr("Copy failed, please try again."));
 }
 
-class NetworkWifi : public QWidget {
+class NetworkWifi : public QDialog {
 public:
     static NetworkWifi *instNetworkWifi;
     struct Ui {
@@ -670,7 +678,7 @@ struct Ui_ShowCameraPicture {
     QWidget *pageBar;      // +0x64
 };
 
-class ShowCameraPicture : public QWidget {
+class ShowCameraPicture : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
@@ -781,7 +789,7 @@ void ShowCameraPicture::showAlbumInfo()
 // Print
 // ============================================================
 
-class AutoCloseDialog : public QWidget {
+class AutoCloseDialog : public QDialog {
 public:
     static AutoCloseDialog *instAutoCloseDialog;
     uint8_t pad_14[0x1c - 0x14];
@@ -796,7 +804,7 @@ struct EXCLUDE_OBJECT {
     std::string s_1;    // +0x14
 };
 
-class DrawWidget : public QWidget {
+class DrawWidget : public QDialog {
 public:
     static DrawWidget *instDrawWidget;
     uint8_t pad_14[0x30 - 0x14];
@@ -826,7 +834,7 @@ struct Ui_Print {
     QPushButton *detailsBtn;    // +0x1b0
 };
 
-class Print : public QWidget {
+class Print : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
