@@ -608,7 +608,11 @@ const std::string &AlibabaCloud::OSS::OssObjectRequest::Key() const
 
 // ADDRESS: FIRMWAREEXE 0x002dc574
 // SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest14specialHeadersEv
-HeaderCollection AlibabaCloud::OSS::OssObjectRequest::specialHeaders() const
+// Stock TU is -fPIC (ldr/add-pc materialisation of the
+// "x-oss-request-payer" literal, cf. jsoncpp_extra.cpp
+// throw*Error); TU default is non-PIC, hence per-function
+// optimize("-fpic") like those helpers.
+__attribute__((optimize("-fpic"))) HeaderCollection AlibabaCloud::OSS::OssObjectRequest::specialHeaders() const
 {
     auto headers = OssRequest::specialHeaders();
     if (m_requestPayer == RequestPayer_Requester) {
@@ -619,7 +623,7 @@ HeaderCollection AlibabaCloud::OSS::OssObjectRequest::specialHeaders() const
 
 // ADDRESS: FIRMWAREEXE 0x002dc608
 // SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest17specialParametersEv
-ParameterCollection AlibabaCloud::OSS::OssObjectRequest::specialParameters() const
+__attribute__((optimize("-fpic"))) ParameterCollection AlibabaCloud::OSS::OssObjectRequest::specialParameters() const
 {
     auto parameters = OssRequest::specialParameters();
     if (!m_versionId.empty()) {
