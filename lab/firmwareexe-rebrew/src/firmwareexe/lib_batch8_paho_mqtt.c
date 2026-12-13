@@ -31,14 +31,9 @@ static const char *const packet_names[] = {
 };
 
 // TU: lib_batch8_paho_mqtt.c — paho-mqtt-c 1.3.13 (LIBRARY, -O2 -fPIC)
-// cluster: three bodies from three distinct upstream TUs held in one
-// rebrew TU (VA-ordered): MQTTPacket_name @0x38b3dc (MQTTPacket.c,
-// packet_names table above), Log_setTraceCallback @0x38f73c (Log.c,
-// s_log_state above), Thread_destroy_cond @0x391310 (Thread.c). The
-// .symtab ranges are interleaved with the remaining paho bodies in
-// paho_mqtt_c.c / lib_batch7_paho_mqtt.c (original link order), so no
-// cross-file merge is VA-contiguous; kept together here as the
-// batch8 LIBRARY remainder. Do not merge -O0 ffsdk bodies here.
+// cluster (see TU-boundary note above): VA-ordered remainder bodies,
+// interleaved with the remaining paho bodies in paho_mqtt_c.c /
+// lib_batch7_paho_mqtt.c (original link order).
 
 // ADDRESS: FIRMWAREEXE 0x0038b3dc
 const char *MQTTPacket_name(int ptype)

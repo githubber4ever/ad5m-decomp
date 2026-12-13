@@ -24,12 +24,8 @@
 // thunks (match-lib remainder). This TU holds only the five VA-
 // contiguous accessor bodies @0x254f20..0x25500c that need no NIM SDK
 // link symbols.
-// TU: nim_manager.cpp — original NimManager class TU (moc trio +
-// dtor live in moc_meta_object.cpp / moc_metacast.cpp /
-// moc_metacall.cpp; sendP2PDataMsg/setRegInfo in ff_batch10_net_cloud.cpp
-// / ff_batch7_app.cpp). All five bodies below are -O2 (rebrew
-// default) and VA-ordered 0x254f20..0x25500c; do not merge -O0
-// ffsdk bodies into this TU.
+// TU: nim_manager.cpp — original NimManager class TU (see TU-boundary
+// note above; sendP2PDataMsg also in ff_batch10_net_cloud.cpp).
 // Canonical NimManager member layout (QObject-derived, vptr at +0;
 // offsets taken from the defining TUs cited and cross-checked
 // against original/firmwareexe-rebrew/firmwareExe):

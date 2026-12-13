@@ -2,18 +2,14 @@
 // -O2 -std=gnu++11). Name says o0_sdk_o2 for historical reasons; the sole
 // row carries -O2 overrides in rebrew-functions.toml, so this file must
 // not be merged with -O0 ffsdk TUs (ffsdk.cpp/ff_batch9_o0_sdk*.cpp).
-// .symtab: instance @0x000cc92c sits between RecoveryPrintInfo dtor
-// @0x000cc87c and QtLog ctor @0x000cc98c (weak instantiation, not a
-// class-owned TU) - kept standalone with its FanRunInfo/Mutex layout
-// evidence, shared with ff_batch8_singletons.cpp's Singleton template.
 // TU boundary (consolidation review): single weak instantiation,
 // not a class-owned TU. Verified in firmwareExe .symtab (nm -S):
 // instance() 0xcc92c (0x5e B, WEAK) sits between
 // RecoveryPrintInfo::~RecoveryPrintInfo 0xcc87c (0xb0 B) and
 // QtLog::QtLog 0xcc98c (0x18c B) -- neighbour-owned weak emission,
-// no contiguous FanRunInfo TU to rejoin. Sole row carries -O2
-// -std=gnu++11 overrides, unlike the -O0 ffsdk TUs; never merge
-// with them. Kept standalone (see evidence note above).
+// no contiguous FanRunInfo TU to rejoin; kept standalone with its
+// FanRunInfo/Mutex layout evidence, shared with
+// ff_batch8_singletons.cpp's Singleton template.
 #include <stdint.h>
 #include <stddef.h>
 #include <pthread.h>
