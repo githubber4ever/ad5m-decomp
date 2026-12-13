@@ -23,6 +23,9 @@ if [[ "$SCRIPT_PATH" != */* ]]; then
     SCRIPT_PATH="$(command -v -- "$SCRIPT_PATH" || true)"
     [[ -n "$SCRIPT_PATH" ]] || { echo "ERROR: cannot locate script '$0' on PATH" >&2; exit 2; }
 fi
+# Resolve symlinks (installed/linked script) so REPO_ROOT points at the
+# real checkout, not the directory holding the link.
+SCRIPT_PATH="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$SCRIPT_PATH")"
 REPO_ROOT="$(abs_path "${SCRIPT_PATH%/*}/../..")"
 TOOLS_DIR="$REPO_ROOT/tools/build"
 BR_EXTERNAL_DIR="$REPO_ROOT/br-external"
