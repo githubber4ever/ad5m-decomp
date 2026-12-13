@@ -65,6 +65,7 @@ class QDialog : public QWidget {
 namespace ffsdk {
 class Mutex {
 public:
+    pthread_mutex_t m_mutex; // 0x18B on this glibc (ff_batch7_net.cpp); sized so OrcaMulticast members land at stop/statusCode offsets
     void lock();
     void unlock();
 };
@@ -197,7 +198,7 @@ public:
 class Settings : public QDialog { // _ZTI8Settings base _ZTI7QDialog
 public:
     uint8_t pad[0x1ec];
-    bool m_cameraWidgetInited; // +0x1f0 (ff_batch11_kb_temp.cpp; cleared by init*Widget, set by initSettingCameraWidget @0x75b2c)
+    bool m_cameraWidgetInited; // +0x1f0 (ff_batch11_kb_temp.cpp; set only by initSettingCameraWidget @0x75b14 strb #1 @0x75b2c, cleared by all other init*Widget incl. cloud @0x76528 + tab-change default @0x785d4; settings_ui.cpp calls same byte m_cloudFlag)
     void initSettingCalibrationWidget();
     void initSettingFilterWidget();
     void initSettingCameraWidget();
@@ -304,10 +305,17 @@ class OrcaMulticast {
 public:
     enum ConnectStatus {};
     std::string m_printerName;    // +0x00
-    uint8_t pad0[0x20];
-    mutable ffsdk::Mutex m_mutex; // +0x24
-    uint8_t pad2[0x28];
-    ConnectStatus m_status;       // +0x50
+    uint8_t pad0[0x1c];           // +0x04..+0x1f
+    uint8_t m_connectMode;        // +0x20 (getConnectMode: ldrb [r4,#0x20] @0x0020fe64, ff_batch7_net.cpp)
+    bool m_bindStatus;            // +0x21 (getBindStatus: ldrb [r4,#0x21] @0x0020fe84)
+    uint8_t pad1[2];              // +0x22..+0x23
+    mutable ffsdk::Mutex m_mutex; // +0x24 (MutexLocker(this+0x24), 0x18 -> ends +0x3c)
+    pthread_t m_tid;              // +0x3c (stop: ldr [r0,#0x3c] @0x0020ff48)
+    int m_fd1;                    // +0x40 (stop)
+    int m_fd2;                    // +0x44 (stop)
+    int m_fd3;                    // +0x48 (stop)
+    int m_fd4;                    // +0x4c (stop)
+    ConnectStatus m_status;       // +0x50 (statusCode: ldr [r4,#0x50] @0x0020ff24)
 
     std::string printerName() const;
     void setPrinterName(const std::string &name);
