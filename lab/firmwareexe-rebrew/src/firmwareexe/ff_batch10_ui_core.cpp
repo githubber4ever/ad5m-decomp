@@ -92,7 +92,13 @@ public:
     QPoint(int xpos, int ypos) : xp(xpos), yp(ypos) {}
 };
 
+// Qt 4.8.6 QMetaObject is 16B (superdata/stringdata/data/extradata);
+// stock _ZN<cls>16staticMetaObjectE symbols are size 16 in .rodata.
 struct QMetaObject {
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
     QString tr(const char *s, const char *c) const;
 };
 
@@ -235,19 +241,30 @@ public:
     ~FanRunInfo();
     void initFanInfo();
     FanInfoData *getFanInfo();
+};
 
-    static ffsdk::Mutex m_mutex;
-    static std::unique_ptr<FanRunInfo> m_instance;
-    static FanRunInfo *getInstance() {
+// Stock singleton storage is ffsdk::Singleton<FanRunInfo> (no
+// _ZN10FanRunInfo7m_mutexE/10m_instanceE in .symtab): m_mutex 24B
+// @0x6a189c, m_instance 4B @0x6a18b4, instance() @0xcc92d. main_window.cpp
+// initFanRunInfo calls Singleton<FanRunInfo>::instance()->initFanInfo().
+namespace ffsdk {
+template <typename T>
+class Singleton {
+public:
+    static T *instance() {
         if (!m_instance) {
-            ffsdk::MutexLocker locker(&m_mutex);
+            MutexLocker locker(&m_mutex);
             if (!m_instance) {
-                m_instance.reset(new FanRunInfo());
+                m_instance.reset(new T());
             }
         }
         return m_instance.get();
     }
+
+    static Mutex m_mutex;
+    static std::unique_ptr<T> m_instance;
 };
+} // namespace ffsdk
 
 class PolarClient {
 public:
