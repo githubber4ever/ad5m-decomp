@@ -190,6 +190,8 @@ public:
     void sig_showMemoryList();
     void sig_fileTransferProcessUpdated(int _t1);
     void sig_changePrinterName();
+    void slot_checkSendFile();
+    void slot_checkHeartBeat();
 };
 
 // ADDRESS: FIRMWAREEXE 0x000f9a48
@@ -379,6 +381,32 @@ void *ServerListener::qt_metacast(const char *_clname)
     return QObject::qt_metacast(_clname);
 }
 
+// qt_static_metacall bodies (stock VAs 0x0026a5bc; unanchored here pending
+// SIZE registration + exact TBH/inline-QString codegen in near-miss lane)
+void ServerListener::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        ServerListener *_t = static_cast<ServerListener *>(_o);
+        switch (_id) {
+        case 0: _t->sig_cloudstartprint((*reinterpret_cast<QString *>(_a[1])), (*reinterpret_cast<bool *>(_a[2])), (*reinterpret_cast<bool *>(_a[3])), (*reinterpret_cast<bool *>(_a[4]))); break;
+        case 1: _t->sig_printAction((*reinterpret_cast<std::string *>(_a[1]))); break;
+        case 2: _t->sig_printSpeed((*reinterpret_cast<int *>(_a[1]))); break;
+        case 3: _t->sig_M601(); break;
+        case 4: _t->sig_M602(); break;
+        case 5: _t->sig_cloudDownloadProgressClose(); break;
+        case 6: _t->sig_cloudDownloadProgressShow((*reinterpret_cast<QString *>(_a[1])), (*reinterpret_cast<QString *>(_a[2])), (*reinterpret_cast<bool *>(_a[3]))); break;
+        case 7: _t->sig_dialogOneButtonShow((*reinterpret_cast<Icon_Type *>(_a[1])), (*reinterpret_cast<QString *>(_a[2]))); break;
+        case 8: _t->sig_showMemoryList(); break;
+        case 9: _t->sig_fileTransferProcessUpdated((*reinterpret_cast<int *>(_a[1]))); break;
+        case 10: _t->sig_changePrinterName(); break;
+        case 11: _t->slot_checkSendFile(); break;
+        case 12: _t->slot_checkHeartBeat(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+
 // ADDRESS: FIRMWAREEXE 0x0026a920
 // SYMBOL: _ZN14ServerListener11qt_metacallEN11QMetaObject4CallEiPPv
 int ServerListener::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
@@ -431,6 +459,18 @@ public:
     void sig_printAction(std::string _t1);
     void sig_printernameorauthtokenchange();
     __attribute__((noinline)) void sig_getShotFromFlash();
+
+    void startPrint(QString _t1);
+    void doCmdPause();
+    void doCmdResume();
+    void doCmdCancel();
+    void doDownloadFile(StatusRsp *_t1);
+    void completePrint();
+    void idlePrint();
+    void cancelthreadPrint();
+    void setPrinterBusy();
+    void setPrinterReady();
+    void delaySetStatus();
 };
 
 // ADDRESS: FIRMWAREEXE 0x00102a08
@@ -581,6 +621,41 @@ void *FlashClient::qt_metacast(const char *_clname)
     return QObject::qt_metacast(_clname);
 }
 
+// qt_static_metacall bodies (stock VAs 0x0026aa2c; unanchored here pending
+// SIZE registration + exact TBH/inline-QString codegen in near-miss lane)
+void FlashClient::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        FlashClient *_t = static_cast<FlashClient *>(_o);
+        switch (_id) {
+        case 0: _t->sig_cloudDownloadProgressClose(); break;
+        case 1: _t->sig_cloudDownloadProgressShow((*reinterpret_cast<QString *>(_a[1])), (*reinterpret_cast<QString *>(_a[2])), (*reinterpret_cast<bool *>(_a[3]))); break;
+        case 2: _t->sig_cloudDownloadErrorDialogShow((*reinterpret_cast<Icon_Type *>(_a[1])), (*reinterpret_cast<QString *>(_a[2]))); break;
+        case 3: _t->sig_cloudregister_success(); break;
+        case 4: _t->sig_cloudregister_failed(); break;
+        case 5: _t->sig_cloudregister_code(); break;
+        case 6: _t->sig_cloudstartprint((*reinterpret_cast<QString *>(_a[1])), (*reinterpret_cast<bool *>(_a[2])), (*reinterpret_cast<bool *>(_a[3])), (*reinterpret_cast<bool *>(_a[4]))); break;
+        case 7: if (_a[0]) { *reinterpret_cast<int *>(_a[0]) = _t->sig_downloadfile((reinterpret_cast<StatusRsp *>(_a[1]))); } break;
+        case 8: _t->sig_printAction((*reinterpret_cast<std::string *>(_a[1]))); break;
+        case 9: _t->sig_printernameorauthtokenchange(); break;
+        case 10: _t->sig_getShotFromFlash(); break;
+        case 11: _t->startPrint((*reinterpret_cast<QString *>(_a[1]))); break;
+        case 12: _t->doCmdPause(); break;
+        case 13: _t->doCmdResume(); break;
+        case 14: _t->doCmdCancel(); break;
+        case 15: _t->doDownloadFile((reinterpret_cast<StatusRsp *>(_a[1]))); break;
+        case 16: _t->completePrint(); break;
+        case 17: _t->idlePrint(); break;
+        case 18: _t->cancelthreadPrint(); break;
+        case 19: _t->setPrinterBusy(); break;
+        case 20: _t->setPrinterReady(); break;
+        case 21: _t->delaySetStatus(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+
 // ADDRESS: FIRMWAREEXE 0x0026ae64
 // SYMBOL: _ZN11FlashClient11qt_metacallEN11QMetaObject4CallEiPPv
 int FlashClient::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
@@ -672,6 +747,18 @@ public:
     void sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2);
     __attribute__((noinline)) void sig_emitShotPic();
     void sig_reconnect();
+
+    void polarCloudStart();
+    void polarCloudStop();
+    void func_emit_cloudPrint(QString _t1);
+    void file_download_completed(QString _t1);
+    void slot_connect_cloud();
+    void cancelStatusUpdate();
+    int sendCancelStatus();
+    int sendIdleStatus();
+    void slot_checkNetwork();
+    void polarPictureUpdate();
+    void slot_reconnect();
 };
 
 // ADDRESS: FIRMWAREEXE 0x0015ef00
@@ -885,6 +972,47 @@ void *PolarClient::qt_metacast(const char *_clname)
     if (!strcmp(_clname, qt_meta_stringdata_PolarClient))
         return static_cast<void*>(const_cast<PolarClient*>(this));
     return QObject::qt_metacast(_clname);
+}
+
+// qt_static_metacall bodies (stock VAs 0x0026c558; unanchored here pending
+// SIZE registration + exact TBH/inline-QString codegen in near-miss lane)
+void PolarClient::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        PolarClient *_t = static_cast<PolarClient *>(_o);
+        switch (_id) {
+        case 0: _t->sig_Register_success(); break;
+        case 1: _t->sig_start_Register((*reinterpret_cast<QString *>(_a[1]))); break;
+        case 2: _t->sig_conneted_polarcloud(); break;
+        case 3: _t->sig_error_close_polarcloud(); break;
+        case 4: _t->sig_cloudstartprint((*reinterpret_cast<QString *>(_a[1])), (*reinterpret_cast<bool *>(_a[2])), (*reinterpret_cast<bool *>(_a[3])), (*reinterpret_cast<bool *>(_a[4]))); break;
+        case 5: _t->sig_printAction((*reinterpret_cast<std::string *>(_a[1]))); break;
+        case 6: _t->sig_cloudDownloadProgressClose(); break;
+        case 7: _t->sig_cloudDownloadProgressShow((*reinterpret_cast<QString *>(_a[1])), (*reinterpret_cast<QString *>(_a[2])), (*reinterpret_cast<bool *>(_a[3]))); break;
+        case 8: _t->sig_cloudDownloadErrorDialogShow((*reinterpret_cast<Icon_Type *>(_a[1])), (*reinterpret_cast<QString *>(_a[2]))); break;
+        case 9: _t->sig_emitShotPic(); break;
+        case 10: _t->sig_reconnect(); break;
+        case 11: _t->polarCloudStart(); break;
+        case 12: _t->polarCloudStop(); break;
+        case 13: _t->func_emit_cloudPrint((*reinterpret_cast<QString *>(_a[1]))); break;
+        case 14: _t->file_download_completed((*reinterpret_cast<QString *>(_a[1]))); break;
+        case 15: _t->slot_connect_cloud(); break;
+        case 16: _t->statusUpdate(); break;
+        case 17: _t->cancelStatusUpdate(); break;
+        case 18: if (_a[0]) { *reinterpret_cast<int *>(_a[0]) = _t->sendPrintingStatus((*reinterpret_cast<QString *>(_a[1]))); } break;
+        case 19: if (_a[0]) { *reinterpret_cast<int *>(_a[0]) = _t->sendPauseStatus(); } break;
+        case 20: if (_a[0]) { *reinterpret_cast<int *>(_a[0]) = _t->sendCancelStatus(); } break;
+        case 21: if (_a[0]) { *reinterpret_cast<int *>(_a[0]) = _t->sendResumeStatus(); } break;
+        case 22: if (_a[0]) { *reinterpret_cast<int *>(_a[0]) = _t->sendCompleteStatus(); } break;
+        case 23: if (_a[0]) { *reinterpret_cast<int *>(_a[0]) = _t->sendIdleStatus(); } break;
+        case 24: _t->slot_checkNetwork(); break;
+        case 25: _t->emitShotPic(); break;
+        case 26: _t->polarPictureUpdate(); break;
+        case 27: _t->slot_reconnect(); break;
+        default: ;
+        }
+    }
+    (void)_a;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026ca28

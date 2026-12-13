@@ -26,6 +26,24 @@ def _resolve_cross():
                  ROOT / 'build/toolchains' / suffix):
         if Path(str(cand) + 'gcc').exists():
             return str(cand)
+    # Mirror the build script's git-common-dir fallback so linked
+    # worktrees (toolchain installed only in the primary checkout)
+    # do not false-skip.
+    try:
+        common = subprocess.check_output(
+            ['git', '-C', str(ROOT), 'rev-parse', '--git-common-dir'],
+            text=True, stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        common = ''
+    if common:
+        primary = Path(common)
+        if not primary.is_absolute():
+            primary = ROOT / primary
+        primary = primary.parent
+        for cand in (primary / 'vendor/toolchains' / suffix,
+                     primary / 'build/toolchains' / suffix):
+            if Path(str(cand) + 'gcc').exists():
+                return str(cand)
     return str(ROOT / 'vendor/toolchains' / suffix)
 
 
