@@ -23,7 +23,10 @@ public:
 
 extern void _b9_dummy0(); extern void _b9_dummy1();
 static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
-class NetworkMode : public QDialog {
+// Base is QWidget (unanimous in ff_batch7_ui, ff_batch8_settings_ui,
+// ff_batch9_qwidget_thunks _ZThn8_ thunks, ff_batch11_mainwindow);
+// QDialog here was the lone outlier.
+class NetworkMode : public QWidget {
 public:
     void on_switchMode_clicked();
     void on_reflash_clicked();
@@ -50,7 +53,7 @@ void NetworkMode::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
 }
 int NetworkMode::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
-    _id = QDialog::qt_metacall(_c, _id, _a);
+    _id = QWidget::qt_metacall(_c, _id, _a);
     if (_id < 0) return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
         if (_id < 3) qt_static_metacall(this, _c, _id, _a);
