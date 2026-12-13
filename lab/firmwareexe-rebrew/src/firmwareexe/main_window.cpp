@@ -70,9 +70,9 @@ public:
     void initFanInfo();
 };
 
-namespace std {
-template <>
-struct default_delete<FanRunInfo> {
+namespace ffsdk {
+
+struct FanRunInfoDeleter {
     static __attribute__((noinline)) void destroy(FanRunInfo *p) {
         delete p;
     }
@@ -80,15 +80,12 @@ struct default_delete<FanRunInfo> {
         destroy(p);
     }
 };
-} // namespace std
-
-namespace ffsdk {
 
 template <typename T>
 class Singleton {
 public:
     static Mutex m_mutex;
-    static std::unique_ptr<T> m_instance;
+    static T *m_instance;
     static T *instance();
 };
 
@@ -96,7 +93,7 @@ template <typename T>
 Mutex Singleton<T>::m_mutex;
 
 template <typename T>
-std::unique_ptr<T> Singleton<T>::m_instance;
+T *Singleton<T>::m_instance;
 
 template <>
 inline FanRunInfo *Singleton<FanRunInfo>::instance()
@@ -104,10 +101,15 @@ inline FanRunInfo *Singleton<FanRunInfo>::instance()
     if (!Singleton<FanRunInfo>::m_instance) {
         MutexLocker locker(&Singleton<FanRunInfo>::m_mutex);
         if (!Singleton<FanRunInfo>::m_instance) {
-            Singleton<FanRunInfo>::m_instance.reset(new FanRunInfo());
+            FanRunInfo *p = new FanRunInfo();
+            FanRunInfo *old = Singleton<FanRunInfo>::m_instance;
+            Singleton<FanRunInfo>::m_instance = p;
+            if (old) {
+                FanRunInfoDeleter()(old);
+            }
         }
     }
-    return Singleton<FanRunInfo>::m_instance.get();
+    return Singleton<FanRunInfo>::m_instance;
 }
 
 } // namespace ffsdk
