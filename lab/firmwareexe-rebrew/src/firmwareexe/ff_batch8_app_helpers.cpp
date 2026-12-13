@@ -260,7 +260,7 @@ int Serial::close()
         if (tcsetattr(m_fd, TCSANOW, &m_oldTermios) < 0) {
             printf("tcsetattr error: %s\n", strerror(errno));
         }
-        close(m_fd);
+        ::close(m_fd);
         m_fd = -1;
     }
     return 0;
