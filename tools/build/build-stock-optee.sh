@@ -13,6 +13,18 @@ repo=$(cd "$(dirname "$0")/../.." && pwd)
 abs_path() {
     python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1"
 }
+# Portable checksum (cf. tools/setup.sh verify_checksum): GNU sha256sum
+# is absent on macOS, where shasum -a 256 emits the same "<hash>  <file>" lines.
+sha256_files() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        LC_ALL=C sha256sum "$@"
+    elif command -v shasum >/dev/null 2>&1; then
+        LC_ALL=C shasum -a 256 "$@"
+    else
+        echo "sha256sum or shasum is required" >&2
+        return 1
+    fi
+}
 archive=$(abs_path "$1")
 out=$(abs_path "$2")
 reference=${3:-}
@@ -48,7 +60,7 @@ if [[ -z "${CROSS_COMPILE:-}" ]]; then
 else
     cross="$CROSS_COMPILE"
     # Bare prefix (e.g. "arm-linux-gnueabi-") names tools on PATH, not files:
-    # resolve via the gcc companion so sha256sum/toolchain.txt below work,
+    # resolve via the gcc companion so sha256_files/toolchain.txt below work,
     # mirroring build-stock-optee-standby.sh. Slash prefixes pass through.
     case "$cross" in
         */*) ;;
@@ -70,7 +82,11 @@ expected = '1662d74cd682ebfe1d52b3ced8a61c2d490a12a011b9c4255a73bd6b460e1b58'
 revision = 'a2fa5018cb595a9cd9ab62e82c7485ca57a62084'
 root = 'optee_os-' + revision
 with archive.open('rb') as stream:
-    actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+    # hashlib.file_digest is Python 3.11+; chunked read works on older python3.
+    _h = hashlib.sha256()
+    for _chunk in iter(lambda: stream.read(1 << 20), b''):
+        _h.update(_chunk)
+    actual = _h.hexdigest()
 if actual != expected:
     raise SystemExit('OP-TEE source archive SHA-256 mismatch')
 with tarfile.open(archive) as source:
@@ -149,7 +165,7 @@ done
 for source_patch in "${patches[@]}"; do
     patch --batch --forward --fuzz=0 -s -p1 -d "$out/source-tree" < "$source_patch"
 done
-sha256sum "${patches[@]}" "${post_copy_patches[@]}" > "$out/source-patches.sha256"
+sha256_files "${patches[@]}" "${post_copy_patches[@]}" > "$out/source-patches.sha256"
 # Compile the entire SRAM payload before embedding; the stock reference is comparison-only.
 CROSS_COMPILE="$cross" "$repo/tools/build/build-stock-optee-standby.sh" "$out/standby-build" \
     > "$out/standby-build.log"
@@ -182,7 +198,7 @@ cp "$repo/vendor/optee/vendor-ta-core/sunxi_utils.c" "$out/source-tree/core/pta/
 for post_patch in "${post_copy_patches[@]}"; do
     patch --batch --forward --fuzz=0 -s -p1 -d "$out/source-tree" < "$post_patch"
 done
-sha256sum "$repo/vendor/optee/standby-host-src/reset-late.S" \
+sha256_files "$repo/vendor/optee/standby-host-src/reset-late.S" \
     "$repo/vendor/optee/standby-host-src/psci-identification.c" \
     "$repo/vendor/optee/standby-host-src/cpu-control.S" \
     "$repo/vendor/optee/standby-host-src/system-reset.S" \
@@ -211,7 +227,7 @@ sha256sum "$repo/vendor/optee/standby-host-src/reset-late.S" \
 {
     "${cross}gcc" --version
     "${cross}ld" --version
-    sha256sum "${cross}gcc" "${cross}ld" "$("${cross}gcc" -print-prog-name=cc1)"
+    sha256_files "${cross}gcc" "${cross}ld" "$("${cross}gcc" -print-prog-name=cc1)"
 } > "$out/toolchain.txt"
 export LC_ALL=C TZ=UTC
 make_meta_args=()
