@@ -71,7 +71,8 @@ class iaction_listener;
 class token {
 public:
     virtual ~token();
-    // Virtual order per stock _ZTVN4mqtt5tokenE @0x69e990 (slots 2..13):
+    // Virtual order per stock _ZTVN4mqtt5tokenE @0x69e990 (64B,
+    // .data.rel.ro; address-point slots 0/1 = D1/D0, slots 2..13):
     // get_action_callback, get_client, get_message_id, get_topics,
     // get_user_context, is_complete, get_return_code,
     // set_action_callback, set_user_context, wait, try_wait, wait_for.
@@ -354,20 +355,31 @@ public:
     // Only D0 is anchored in this TU (@0x003754ac); upstream paho
     // async_client (1.2) declares connect/disconnect/publish/subscribe
     // etc. virtuals after the dtor, so this minimal spine emits a
-    // truncated vtable vs stock _ZTVN4mqtt12async_clientE. No virtual
-    // call in this TU goes through async_client (is_connected is
-    // non-virtual, getters read members directly), so codegen here is
-    // unaffected; full slot order needs _ZTV evidence (binary absent
-    // in this lane) before declaring more slots -- do not invent them.
+    // truncated vtable vs stock _ZTVN4mqtt12async_clientE (332B,
+    // .data.rel.ro @0x69e7a8; primary address point @+0xa4:
+    // remove_token(token*) D1 D0 connect... is_connected slot 17
+    // @+0xe8, _ZTTN4mqtt12async_clientE @0x69e7a0 both entries
+    // 0x69e84c; secondary iasync_client subtable occupies +0x00..
+    // +0x9f). No virtual call in this TU goes through async_client
+    // (is_connected is called directly here, getters read members),
+    // so codegen here is unaffected; declaring the full slot spine
+    // (iasync_client base + thunks _ZTv0_n*) belongs to the
+    // qt-and-types owner -- do not invent slots beyond _ZTV evidence.
     virtual ~async_client();
     std::string get_server_uri() const;
     std::string get_client_id() const;
     bool is_connected() const;
 private:
+    // Stock offsets (firmwareExe disasm): cli_ ldr [r0,#28]
+    // @0x004303e (is_connected), serverURI_ adds r1,#32
+    // @0x00375afa, clientId_ adds r1,#36 @0x00375b2a. With the
+    // implicit vptr at +0x00, pad0_[0x18] lands cli_ at +0x1c
+    // (the +0x04..+0x1b span covers the secondary iasync_client
+    // subobject); do not widen pad0_ -- that double-counts vptr.
     uint8_t pad0_[0x18];
-    void *cli_;
-    std::string serverURI_;
-    std::string clientId_;
+    void *cli_;              // +0x1c
+    std::string serverURI_;  // +0x20
+    std::string clientId_;   // +0x24
 };
 
 // ADDRESS: FIRMWAREEXE 0x003754ac
