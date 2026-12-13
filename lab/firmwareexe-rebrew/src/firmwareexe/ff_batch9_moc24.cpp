@@ -8,7 +8,19 @@
 // (verified: removal turns 0x0026cdc8 into a 176B SIZE_MISMATCH).
 
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 QMetaObject is 16B in stock (every
+    // _ZN<Class>16staticMetaObjectE in firmwareExe .symtab is OBJECT
+    // 16 .rodata: superdata, stringdata, data, extraData). Canonical
+    // stub per moc_metacall.cpp / moc_serial_object.cpp; an empty
+    // stub would type staticMetaObject as 1B and misstate its size.
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    void *extraData;
+    enum Call { InvokeMetaMethod = 0, ReadProperty = 1, WriteProperty = 2,
+                ResetProperty = 3, QueryPropertyDesignable = 4,
+                QueryPropertyScriptable = 5, QueryPropertyStored = 6,
+                QueryPropertyEditable = 7, QueryPropertyUser = 8 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 class QObject {

@@ -11,8 +11,19 @@
 // every class here has ONLY the virtual destructor declared in this TU,
 // so the emitted vtable is truncated vs stock (16B here vs 16..44B stock:
 // e.g. UploadPartCopyResult/GetObjectResult 16B, OssRequest/OssBucketRequest
-// 44B/9 slots). Verified D0 slot: slot0=D1/D2, slot1=D0 in every stock
-// _ZTV* (checked OssRequest @0x69c738 44B: slot1 == ...OssRequestD0Ev);
+// 44B/9 slots). Verified D0 slot: slot0=D1/D2, slot1=D0 in every CONCRETE
+// stock _ZTV* (checked OssRequest @0x69c738 44B: slot1 == ...OssRequestD0Ev).
+// Exception: 8 abstract classes have a PURE-VIRTUAL destructor in stock
+// (null D1/D0 slots, 8B __class_type_info vs 12B si_class, D0 bodies still
+// emitted out-of-line): RetryStrategy (_ZTV @0x69c708 24B, _ZTI @0x69c690),
+// ServiceRequest (_ZTI @0x3d5be4 .rodata - its _ZTV is in .rodata sec21
+// 28B with null slots, D1 @0x2d06e1 84B/D0 @0x2d07b5 30B),
+// CredentialsProvider (_ZTV @0x69de38 20B), Signer (_ZTV @0x69e078 20B),
+// Client (_ZTV @0x69e0a0 24B), HttpClient (_ZTV @0x69e1d8 20B),
+// Executor (_ZTV @0x69e314 20B) and OutputFormat (_ZTV @0x69e8d8 28B,
+// D1 @0x36fb39 52B/D0 @0x36fb75 30B). Declaring those `= 0` above keeps
+// this TU's truncated _ZTV null-slotted like stock; the out-of-line
+// `X::~X() {}` definitions below still emit their D1/D0 bodies for rebrew.
 // rebrew compares only the 30B D0 bodies (RELOC), not the vtables, and
 // full virtual sets live in the oss_* TUs. Do not add virtuals here.
 
@@ -21,14 +32,14 @@ namespace OSS {
 
 class RetryStrategy {
 public:
-    virtual ~RetryStrategy();
+    virtual ~RetryStrategy() = 0;
 };
 
 RetryStrategy::~RetryStrategy() {}
 
 class ServiceRequest {
 public:
-    virtual ~ServiceRequest();
+    virtual ~ServiceRequest() = 0;
 };
 
 ServiceRequest::~ServiceRequest() {}
@@ -343,7 +354,7 @@ SimpleCredentialsProvider::~SimpleCredentialsProvider() {}
 
 class CredentialsProvider {
 public:
-    virtual ~CredentialsProvider();
+    virtual ~CredentialsProvider() = 0;
 };
 
 CredentialsProvider::~CredentialsProvider() {}
@@ -756,21 +767,21 @@ HmacSha1Signer::~HmacSha1Signer() {}
 
 class Signer {
 public:
-    virtual ~Signer();
+    virtual ~Signer() = 0;
 };
 
 Signer::~Signer() {}
 
 class Client {
 public:
-    virtual ~Client();
+    virtual ~Client() = 0;
 };
 
 Client::~Client() {}
 
 class HttpClient {
 public:
-    virtual ~HttpClient();
+    virtual ~HttpClient() = 0;
 };
 
 HttpClient::~HttpClient() {}
@@ -791,7 +802,7 @@ ThreadExecutor::~ThreadExecutor() {}
 
 class Executor {
 public:
-    virtual ~Executor();
+    virtual ~Executor() = 0;
 };
 
 Executor::~Executor() {}
@@ -805,7 +816,7 @@ SelectObjectRequest::~SelectObjectRequest() {}
 
 class OutputFormat {
 public:
-    virtual ~OutputFormat();
+    virtual ~OutputFormat() = 0;
 };
 
 OutputFormat::~OutputFormat() {}
