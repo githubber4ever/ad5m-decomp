@@ -192,7 +192,7 @@ public:
     void clearJobId();
 };
 
-class QrencodeApp {
+class QrencodeApp : public QWidget { // _ZTI11QrencodeApp base _ZTI7QWidget (ff_batch9_polish.cpp 252B _ZTV11QrencodeApp)
 public:
     static QrencodeApp *instQrencodeApp;
     void connectLost();
@@ -203,25 +203,25 @@ public:
     bool sendVideoByRtmp(unsigned char *data, int flag, int len);
 };
 
-class CloudDownLoadProgress {
+class CloudDownLoadProgress : public QDialog { // _ZTI21CloudDownLoadProgress base _ZTI7QDialog (ff_batch7_ui.cpp/ff_batch9_qwidget_thunks.cpp)
 public:
     static CloudDownLoadProgress *instCloudDownLoadProgress;
     void setValue(int val);
 };
 
-class Home {
+class Home : public QDialog { // _ZTI4Home base _ZTI7QDialog (ff_batch9_moc17.cpp _ZTV4Home 264B)
 public:
     void updateLedStatus();
     static Home *instHome;
 };
 
-class Print {
+class Print : public QDialog { // _ZTI5Print base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     void updateLedStatus();
     static Print *instPrint;
 };
 
-class Filament {
+class Filament : public QDialog { // _ZTI8Filament @0x3d60f8 base _ZTI7QDialog (ff_batch7_ui.cpp)
 public:
     void setOperationFilament(bool b);
     static Filament *instFilament;
