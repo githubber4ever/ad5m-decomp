@@ -1,7 +1,12 @@
 /* Original initialized settings and the complete handler-indexed wake bitmap. */
 #include <stddef.h>
 #include "standby-state.h"
-struct standby_host_settings standby_host_settings = {1, 0x40000000, 0x100, 0};
+struct standby_host_settings standby_host_settings = {
+    .enabled = 1,
+    .argument1 = 0x40000000,
+    .argument2 = 0x100,
+    .wakeup_ms = 0,
+};
 uint32_t standby_host_request[32];
 uint8_t standby_host_configuration[240];
 _Static_assert(sizeof(struct standby_host_settings) == 16, "Original settings ABI");

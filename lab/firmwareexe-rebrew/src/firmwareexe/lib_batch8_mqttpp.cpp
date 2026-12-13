@@ -3,6 +3,13 @@
 #include <string>
 #include <memory>
 
+// LIBRARY paho-mqtt-cpp 1.2 (pinned third_party/paho.mqtt.cpp),
+// kind="LIBRARY" (note "paho-mqtt-cpp 1.2") in rebrew-functions.toml,
+// -O2 -std=gnu++11 -fno-exceptions. Third-party LIBRARY code, not
+// first-party FUNCTION. Verified against pinned upstream headers
+// (callback/token/ssl_options/connect_options/create_options/
+// properties/async_client) and stock disasm.
+//
 // TU layout (consolidated): paho-mqtt-cpp 1.2, one class block per
 // original class layout, definitions in VA order within each block:
 // callback 0x00042fd8..0x00043010 (D2/D0 share one body, pinned first),
@@ -343,18 +350,22 @@ mqtt::properties::properties()
 class create_options {
 public:
     create_options();
-    create_options(int sendWhileDisconnected);
+    create_options(int mqttVersion);
 private:
+    // +0x00..+0x0f cover struct_id_/version_/sendWhileDisconnected_/
+    // maxBufferedMessages_ (pinned upstream create_options.h, cf.
+    // lib_batch9_mqttpp.cpp); the int ctor stores at +0x10, which is
+    // MQTTVersion_ -- stock disasm @0x00379302: str r5,[r4,#16].
     uint8_t pad0_[0x10];
-    int sendWhileDisconnected_;
+    int MQTTVersion_; // +0x10
 };
 
 // ADDRESS: FIRMWAREEXE 0x003792f8
 // SYMBOL: _ZN4mqtt14create_optionsC2Ei
-mqtt::create_options::create_options(int sendWhileDisconnected)
+mqtt::create_options::create_options(int mqttVersion)
     : create_options()
 {
-    sendWhileDisconnected_ = sendWhileDisconnected;
+    MQTTVersion_ = mqttVersion;
 }
 
 class async_client {
