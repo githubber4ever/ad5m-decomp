@@ -8,26 +8,30 @@ typedef long (*tell_file_func)(void *opaque, void *stream);
 typedef ZPOS64_T (*tell64_file_func)(void *opaque, void *stream);
 typedef long (*seek_file_func)(void *opaque, void *stream, unsigned long offset, int origin);
 typedef long (*seek64_file_func)(void *opaque, void *stream, ZPOS64_T offset, int origin);
+typedef unsigned long (*read_file_func)(void *opaque, void *stream, void *buf, unsigned long size);
+typedef unsigned long (*write_file_func)(void *opaque, void *stream, const void *buf, unsigned long size);
+typedef int (*close_file_func)(void *opaque, void *stream);
+typedef int (*error_file_func)(void *opaque, void *stream);
 
 typedef struct zlib_filefunc_def_s {
     open_file_func zopen_file;
-    void *zread_file;
-    void *zwrite_file;
+    read_file_func zread_file;
+    write_file_func zwrite_file;
     tell_file_func ztell_file;
     seek_file_func zseek_file;
-    void *zclose_file;
-    void *zerror_file;
+    close_file_func zclose_file;
+    error_file_func zerror_file;
     void *opaque;
 } zlib_filefunc_def;
 
 typedef struct zlib_filefunc64_def_s {
     open64_file_func zopen64_file;
-    void *zread_file;
-    void *zwrite_file;
+    read_file_func zread_file;
+    write_file_func zwrite_file;
     tell64_file_func ztell64_file;
     seek64_file_func zseek64_file;
-    void *zclose_file;
-    void *zerror_file;
+    close_file_func zclose_file;
+    error_file_func zerror_file;
     void *opaque;
 } zlib_filefunc64_def;
 

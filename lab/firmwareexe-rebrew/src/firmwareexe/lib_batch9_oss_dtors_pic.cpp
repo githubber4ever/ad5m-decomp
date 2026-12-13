@@ -134,12 +134,17 @@ class OssResumableBaseRequest : public OssRequest {
 public:
     virtual ~OssResumableBaseRequest();
 private:
+    // Upstream OssRequest.h (+0x38): partSize_/objectSize_ (u64,
+    // 16B) + threadNum_ (u32) + pad = 20B; checkpointDir_ +
+    // checkpointDirW_ + mtime_ strings at +0x4c/+0x50/+0x54
+    // (stock D1 0x2dd2e0); requestPayer_ + pad + trafficLimit_
+    // (u64) = 16B; versionId_ string +0x68.
     uint8_t p0_[20];
-    _M m0_;
-    _M m1_;
-    _M m2_;
+    _M checkpointDir_;  // +0x4c
+    _M checkpointDirW_; // +0x50
+    _M mtime_;          // +0x54
     uint8_t p1_[16];
-    _M m3_;
+    _M versionId_; // +0x68
 };
 // ADDRESS: FIRMWAREEXE 0x002dd2e0
 // SYMBOL: _ZN12AlibabaCloud3OSS23OssResumableBaseRequestD1Ev
@@ -160,22 +165,25 @@ class UploadPartCopyResult : public OssObjectResult {
 public:
     virtual ~UploadPartCopyResult();
 private:
-    _M m0_;
-    _M m1_;
-    _M m2_;
+    _M lastModified_;     // +0x10 (upstream UploadPartCopyResult.h)
+    _M eTag_;             // +0x14
+    _M sourceVersionId_;  // +0x18
 };
 // ADDRESS: FIRMWAREEXE 0x002f122c
 // SYMBOL: _ZN12AlibabaCloud3OSS20UploadPartCopyResultD1Ev
 AlibabaCloud::OSS::UploadPartCopyResult::~UploadPartCopyResult() {}
 
 // Stock TI base OssRequest; _ZTV...16OssObjectRequestE 44B (inherits
-// OssRequest slots), size 64B (OssRequest 56B + _M objectName + _M key).
+// OssRequest slots), size 64B. Upstream OssRequest.h: requestPayer_
+// (enum, +0x38) then versionId_ (string, +0x3c); bucket_/key_ live
+// in OssRequest (+0x30/+0x34). _M stand-ins keep the stock D1 call
+// at +0x3c (string dtor via base 0x1d1410) byte-identical.
 class OssObjectRequest : public OssRequest {
 public:
     virtual ~OssObjectRequest();
 private:
-    _M m_objectName_;
-    _M m_key_;
+    _M requestPayer_; // +0x38 (upstream RequestPayer enum)
+    _M versionId_;    // +0x3c (upstream std::string)
 };
 
 class HeadObjectRequest : public OssObjectRequest {
@@ -191,11 +199,11 @@ class GetObjectResult : public OssObjectResult {
 public:
     virtual ~GetObjectResult();
 private:
-    _M m0_;
-    _M m1_;
-    _M m2_;
+    _M bucket_;     // +0x10 (upstream GetObjectResult.h)
+    _M key_;        // +0x14
+    _M metaDataLo_; // +0x18 ObjectMetaData userMetaData_ (MetaData=map, 44B span incl. p1_)
     uint8_t p1_[44];
-    _M m3_;
+    _M content_; // +0x48 shared_ptr<istream> (stock D1 0x2f1304)
 };
 // ADDRESS: FIRMWAREEXE 0x002f1304
 // SYMBOL: _ZN12AlibabaCloud3OSS15GetObjectResultD1Ev
@@ -205,15 +213,17 @@ class ListObjectVersionsRequest : public OssBucketRequest {
 public:
     virtual ~ListObjectVersionsRequest();
 private:
-    _M m0_;
+    // Upstream ListObjectVersionsRequest.h: string+bool quadruples +
+    // maxKeys_ int+bool at +0x48 (stock D1 0x2f1388 offsets).
+    _M delimiter_;     // +0x38
     uint8_t p1_[4];
-    _M m1_;
+    _M keyMarker_;     // +0x40
     uint8_t p2_[12];
-    _M m2_;
+    _M prefix_;        // +0x50
     uint8_t p3_[4];
-    _M m3_;
+    _M encodingType_;  // +0x58
     uint8_t p4_[4];
-    _M m4_;
+    _M versionIdMarker_; // +0x60
 };
 // ADDRESS: FIRMWAREEXE 0x002f1388
 // SYMBOL: _ZN12AlibabaCloud3OSS25ListObjectVersionsRequestD1Ev
@@ -251,11 +261,14 @@ class ListBucketsRequest : public OssRequest {
 public:
     virtual ~ListBucketsRequest();
 private:
-    _M m0_;
+    // Upstream ListBucketsRequest.h: prefix_/marker_ strings,
+    // maxKeys_ int+bool, tag_ Tag{key_,value_} at +0x50 (stock
+    // D1 0x2f1538 calls Tag dtor 0x2ed9ec there).
+    _M prefix_;     // +0x38
     uint8_t p1_[4];
-    _M m1_;
+    _M marker_;     // +0x40
     uint8_t p2_[12];
-    _M m2_;
+    _M tag_;        // +0x50 (Tag: key_+value_ pair)
 };
 // ADDRESS: FIRMWAREEXE 0x002f1538
 // SYMBOL: _ZN12AlibabaCloud3OSS18ListBucketsRequestD1Ev
@@ -453,17 +466,23 @@ class GetObjectRequest : public OssObjectRequest {
 public:
     virtual ~GetObjectRequest();
 private:
+    // Upstream GetObjectRequest.h (+0x40): range_[2] i64 + bool +
+    // pad = 20B; modifiedSince_/unmodifiedSince_/process_ strings
+    // at +0x54/+0x58/+0x5c (stock D1 0x2f1d80); matchingETags_ +
+    // nonmatchingETags_ vectors at +0x68/+0x74; responseHeaderParameters_
+    // map span to +0x9c; trafficLimit_ u64; rangeIsStandardMode_
+    // + pad + userAgent_ string at +0x9c.
     uint8_t p0_[20];
-    _M m0_;
-    _M m1_;
-    _M m2_;
+    _M modifiedSince_;    // +0x54
+    _M unmodifiedSince_;  // +0x58
+    _M process_;          // +0x5c
     uint8_t p1_[8];
-    _M m3_;
+    _M matchingETags_;    // +0x68 (vector<string>)
     uint8_t p2_[8];
-    _M m4_;
-    _M m5_;
+    _M nonmatchingETags_; // +0x74 (vector<string>)
+    _M m5_;               // +0x78 (responseHeaderParameters_ map head; span via p3_)
     uint8_t p3_[32];
-    _M m6_;
+    _M userAgent_; // +0x9c
 };
 // ADDRESS: FIRMWAREEXE 0x002f1d80
 // SYMBOL: _ZN12AlibabaCloud3OSS16GetObjectRequestD1Ev
