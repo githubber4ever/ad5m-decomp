@@ -24,6 +24,16 @@ if [ -n "$REFERENCE" ]; then
     REFERENCE=$(abs_path "$REFERENCE")
 fi
 CROSS=${CROSS_COMPILE:-}
+# A bare prefix (e.g. "arm-linux-gnueabi-") names tools on PATH, not a
+# filesystem path: resolve it via the gcc companion so the -x checks and
+# later "${CROSS}gcc" invocations work, mirroring shutil.which in the
+# Python tests. Absolute/relative prefixes containing "/" pass through.
+if [ -n "$CROSS" ]; then
+    case "$CROSS" in
+        */*) ;;
+        *) if _gcc_path=$(command -v "${CROSS}gcc" 2>/dev/null); then CROSS=$(dirname "$_gcc_path")/${CROSS}; fi ;;
+    esac
+fi
 if [ -z "$CROSS" ]; then
     for cand in "$ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-" \
                 "$ROOT/build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"; do
