@@ -6,6 +6,13 @@
 // by VA ownership (moc05 owns 0x0026cef0/0x0026cf08 only); keep as shipped.
 
 struct QMetaObject {
+    // Stock Qt 4.8.6 QMetaObject is 16B: _ZN20UpdateFirmwareDialog16staticMetaObjectE
+    // @0x3df8d8 is 16B OBJECT .rodata (superdata/stringdata/data/extraData
+    // @0x3df8e8/0x3df940/0x3dfae8); the former empty stub understated size.
+    const QMetaObject *superdata;   // +0x00
+    const char *stringdata;         // +0x04
+    const unsigned int *data;       // +0x08
+    const void *extraData;          // +0x0c
     enum Call { InvokeMetaMethod = 0 };
 };
 

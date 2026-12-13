@@ -28,6 +28,14 @@
 // ============================================================
 
 struct QMetaObject {
+    // Stock Qt 4.8.6 QMetaObject is 16B: _ZN12SetParameter16staticMetaObjectE
+    // @0x3dc868 and _ZN12CameraFacade16staticMetaObjectE @0x3e5e20 are
+    // 16B OBJECT .rodata (superdata/stringdata/data/extraData); the
+    // former empty stub understated size (activate only takes ptr).
+    const QMetaObject *superdata;   // +0x00
+    const char *stringdata;         // +0x04
+    const uint32_t *data;           // +0x08
+    const void *extraData;          // +0x0c
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
