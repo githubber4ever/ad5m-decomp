@@ -108,7 +108,7 @@ static TEE_Result decrypt_ta(void **cipher_ctx, const uint8_t *key,
 TEE_Result sunxi_ta_preprocess(void **ta_buf, size_t *ta_len,
 			       struct mobj **mobj_ptr)
 {
-	struct sunxi_ta_hdr *hdr = *ta_buf;
+	struct sunxi_ta_hdr *hdr = NULL;
 	struct mobj *mobj = NULL;
 	uint8_t *dst = NULL;
 	TEE_Result res;
@@ -118,6 +118,11 @@ TEE_Result sunxi_ta_preprocess(void **ta_buf, size_t *ta_len,
 	uint8_t *src;
 	uint8_t key_type;
 
+	if (!ta_buf || !ta_len || !mobj_ptr || !*ta_buf || *ta_len < SUNXI_TA_HDR_SIZE) {
+		res = TEE_SUCCESS;
+		goto exit;
+	}
+	hdr = *ta_buf;
 	if (hdr->magic != SUNXI_TA_MAGIC ||
 	    hdr->payload_len != *ta_len - SUNXI_TA_HDR_SIZE) {
 		trace_printf(__func__, 138, TRACE_DEBUG, true,
@@ -127,7 +132,16 @@ TEE_Result sunxi_ta_preprocess(void **ta_buf, size_t *ta_len,
 	}
 
 	mobj = mobj_mm_alloc(mobj_sec_ddr, *ta_len, &tee_mm_sec_ddr);
+	if (!mobj) {
+		res = TEE_ERROR_OUT_OF_MEMORY;
+		goto exit;
+	}
 	dst = mobj_get_va(mobj, 0);
+	if (!dst) {
+		res = TEE_ERROR_OUT_OF_MEMORY;
+		mobj_free(mobj);
+		goto exit;
+	}
 
 	*ta_len -= SUNXI_TA_HDR_SIZE;
 	src = *ta_buf;
