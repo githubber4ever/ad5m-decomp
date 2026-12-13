@@ -8,7 +8,7 @@
 
 // TU layout: Json (jsoncpp 1.8.4, vendored in aliyun-oss-cpp-sdk
 // sdk/src/external/json/) LIBRARY TU, -O0 -std=gnu++11 -fno-exceptions
-// (42 rows in rebrew-functions.toml, kind=LIBRARY: 38 RELOC + 4 EXACT,
+// (42 rows in rebrew-functions.toml, LIBRARY kind - 38 RELOC + 4 EXACT,
 // incl. 5 implicit std::* instantiations from <map>/<utility> --
 // _Rb_tree_iterator eq, move/swap -- with no explicit anchor below).
 // Anchored definitions VA-ordered; distinct from

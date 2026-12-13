@@ -29,7 +29,7 @@ def _find_cross():
         common = subprocess.check_output(
             ['git', '-C', str(ROOT), 'rev-parse', '--git-common-dir'],
             text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except (subprocess.CalledProcessError, OSError):
         common = ''
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() \

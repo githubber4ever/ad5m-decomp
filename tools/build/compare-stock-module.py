@@ -114,6 +114,9 @@ def inspect(path):
         if not target['sh_flags'] & 2:
             continue
         symbols = elf.get_section(section['sh_link'])
+        if not hasattr(symbols, 'get_symbol'):
+            raise ValueError(f'{path}: relocation section {section.name} '
+                             'links to a non-symbol-table section')
         for relocation in section.iter_relocations():
             if relocation['r_offset'] >= target['sh_size']:
                 raise ValueError(f'{path}: relocation outside {target.name}')
@@ -201,7 +204,7 @@ def main():
         parser.error('report must not overwrite either input module')
     try:
         report = compare(args.stock_module, args.candidate)
-    except (OSError, ELFError, ModuleNotFoundError, ValueError, IndexError, KeyError, TypeError) as error:
+    except (OSError, ELFError, ModuleNotFoundError, ValueError, IndexError, KeyError, TypeError, AttributeError) as error:
         report = {'full_file_equal': False, 'runtime_equivalent': False, 'error': str(error)}
     try:
         args.report.write_text(json.dumps(report, indent=2) + '\n')
