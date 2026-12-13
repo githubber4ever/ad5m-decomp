@@ -27,12 +27,14 @@ def _find_cross():
     try:
         common = subprocess.check_output(
             ['git', '-C', str(ROOT), 'rev-parse', '--git-common-dir'],
-            text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, OSError):
+            text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, OSError, subprocess.TimeoutExpired):
         common = ''
     if common:
-        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() \
-            else Path(common).resolve().parent
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = ROOT / common_path
+        primary = common_path.resolve().parent
         candidates += [primary / rel for rel in rels]
     for cand in candidates:
         if Path(str(cand) + 'gcc').is_file():
@@ -53,7 +55,8 @@ class Boot0RuntimeTests(unittest.TestCase):
             for unit in ('udivsi3', 'divsi3', 'dvmd_lnx'):
                 obj = out / (unit + '.o')
                 subprocess.run([CROSS + 'gcc', '-c', '-g', '-O2', '-fPIC', '-DL_' + unit,
-                                ROOT / 'vendor/runtime/gcc-7.2.0-arm/lib1funcs.S', '-o', obj], check=True)
+                                ROOT / 'vendor/runtime/gcc-7.2.0-arm/lib1funcs.S', '-o', obj],
+                               check=True, timeout=30)
                 objects.append(obj)
             source = out / 'test.c'
             source.write_text(r'''
@@ -83,8 +86,9 @@ __asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
 ''')
             binary = out / 'test'
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-O2',
-                            '-Wl,-e,_start', source, *objects, '-o', binary], check=True)
-            subprocess.run(['qemu-arm', binary], check=True)
+                            '-Wl,-e,_start', source, *objects, '-o', binary],
+                           check=True, timeout=30)
+            subprocess.run(['qemu-arm', binary], check=True, timeout=10)
 
 
 if __name__ == '__main__':

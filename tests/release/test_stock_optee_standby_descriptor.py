@@ -28,12 +28,14 @@ def _find_cross():
     try:
         common = subprocess.check_output(
             ['git', '-C', str(ROOT), 'rev-parse', '--git-common-dir'],
-            text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, OSError):
+            text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, OSError, subprocess.TimeoutExpired):
         common = ''
     if common:
-        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() \
-            else Path(common).resolve().parent
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = ROOT / common_path
+        primary = common_path.resolve().parent
         candidates += [primary / rel for rel in rels]
     for cand in candidates:
         if Path(str(cand) + 'gcc').is_file():
@@ -51,16 +53,17 @@ class StandbyDescriptorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
             subprocess.run([CROSS + 'gcc', '-c', '-marm', '-march=armv7-a', SOURCE,
-                            '-o', out / 'descriptor.o'], check=True)
+                            '-o', out / 'descriptor.o'], check=True, timeout=30)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.standby_find_descriptor',
-                            out / 'descriptor.o', out / 'descriptor.bin'], check=True)
+                            out / 'descriptor.o', out / 'descriptor.bin'], check=True, timeout=30)
             body = (out / 'descriptor.bin').read_bytes()
             self.assertEqual(len(body), 88)
             self.assertEqual(hashlib.sha256(body).hexdigest(),
                              'c2ccd9a776d6e8f8c467636e496ff1fd918cf46bcf6df6b78421151779e444ac')
             self.assertIn('There are no relocations', subprocess.check_output(
-                [CROSS + 'readelf', '-rW', out / 'descriptor.o'], text=True))
-            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'descriptor.o']).strip())
+                [CROSS + 'readelf', '-rW', out / 'descriptor.o'], text=True, timeout=30))
+            self.assertFalse(subprocess.check_output(
+                [CROSS + 'nm', '-u', out / 'descriptor.o'], timeout=30).strip())
             (out / 'test.c').write_text(r'''
 #include <stdint.h>
 extern uint32_t standby_find_descriptor(const uint32_t *, uint32_t);
@@ -90,7 +93,7 @@ __asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
 ''')
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-march=armv7-a',
                             '-O2', '-fno-builtin', '-Wl,-e,_start', out / 'test.c',
-                            out / 'descriptor.o', '-o', out / 'test'], check=True)
+                            out / 'descriptor.o', '-o', out / 'test'], check=True, timeout=30)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=10)
 
 
