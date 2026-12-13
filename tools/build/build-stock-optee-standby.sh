@@ -2,14 +2,14 @@
 # Source-only SRAM reconstruction. Optional reference is read only after linking.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-[ "$#" -ge 1 ] && [ "$#" -le 2 ] || { echo "usage: $0 OUTPUT_DIR [REFERENCE_BIN]" >&2; exit 2; }
+if ! { [ "$#" -ge 1 ] && [ "$#" -le 2 ]; }; then echo "usage: $0 OUTPUT_DIR [REFERENCE_BIN]" >&2; exit 2; fi
 OUT=$(realpath -m "$1")
 [ ! -e "$OUT" ] || { echo "OUTPUT_DIR must be a fresh path" >&2; exit 2; }
 case "$OUT/" in "$ROOT/vendor/optee/standby-src/"*) echo "OUTPUT_DIR must be outside the source tree" >&2; exit 2;; esac
 REFERENCE=${2:-}
 if [ -n "$REFERENCE" ]; then REFERENCE=$(realpath "$REFERENCE"); fi
 CROSS=${CROSS_COMPILE:-"$ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"}
-[ -x "${CROSS}gcc" ] && [ -x "${CROSS}ld" ] && [ -x "${CROSS}nm" ] && [ -x "${CROSS}objcopy" ] || { echo "cross toolchain missing: ${CROSS}gcc (set CROSS_COMPILE or run make setup-toolchains)" >&2; exit 2; }
+if ! { [ -x "${CROSS}gcc" ] && [ -x "${CROSS}ld" ] && [ -x "${CROSS}nm" ] && [ -x "${CROSS}objcopy" ]; }; then echo "cross toolchain missing: ${CROSS}gcc (set CROSS_COMPILE or run make setup-toolchains)" >&2; exit 2; fi
 mkdir -p "$OUT/source" "$OUT/objects"
 cp -a "$ROOT/vendor/optee/standby-src/." "$OUT/source/"
 cd "$OUT/objects"
