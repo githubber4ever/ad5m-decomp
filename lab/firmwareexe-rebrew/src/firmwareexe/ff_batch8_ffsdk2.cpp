@@ -86,8 +86,6 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x00272538
 // SYMBOL: _ZN5ffsdk10CommServerD1Ev
-// ADDRESS: FIRMWAREEXE 0x00272574
-// SYMBOL: _ZN5ffsdk10CommServerD0Ev
 ffsdk::CommServer::~CommServer()
 {
     delete m_mutex;
@@ -156,9 +154,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x00279028
 // SYMBOL: _ZN5ffsdk13NetworkServerD1Ev
-// ADDRESS: FIRMWAREEXE 0x00279074
-// SYMBOL: _ZN5ffsdk13NetworkServerD0Ev
-NetworkServer::~NetworkServer()
+ffsdk::NetworkServer::~NetworkServer()
 {
     stop();
 }
@@ -333,22 +329,28 @@ int ffupserver::UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, const Che
     return checkUpdateForNewServer(info);
 }
 
+void *checkThreadFunc(void *arg);
+
+} // namespace ffupserver
+
 // ADDRESS: FIRMWAREEXE 0x002cde2c
 // SYMBOL: _ZN10ffupserver15checkThreadFuncEPv
-void *checkThreadFunc(void *arg)
+void *ffupserver::checkThreadFunc(void *arg)
 {
-    UpdateServerImpl *impl = (UpdateServerImpl *)arg;
+    ffupserver::UpdateServerImpl *impl = (ffupserver::UpdateServerImpl *)arg;
     if (impl == 0) {
         fprintf(stderr, "%s: impl is null\n", "checkThreadFunc");
         pthread_exit(0);
     }
-    PackageUpdateInfo info;
+    ffupserver::PackageUpdateInfo info;
     impl->checkUpdate(info, impl->m_checkParam);
     if (impl->m_checkCb) {
         impl->m_checkCb(info);
     }
     pthread_exit(0);
 }
+
+namespace ffupserver {
 
 class NetworkManager {
 public:
