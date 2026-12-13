@@ -1,6 +1,14 @@
 #include <stdint.h>
 #include <string>
 
+// Interleaved neighbours (same original TU, canonical bodies elsewhere):
+// setRegInfo @0x254ed8 (ff_batch7_app.cpp), stopConnectNim @0x254f30 /
+// registerNimCallBack @0x254f44 (flashforge_app_extra.cpp /
+// ff_batch8_settings_ui.cpp), nimLoginFailed/nimLogout @0x254fdd/0x254fe9
+// (flashforge_app_extra.cpp), disconnectNim @0x255014 + NIM callback
+// thunks (match-lib remainder). This TU holds only the five VA-
+// contiguous accessor bodies @0x254f20..0x25500c that need no NIM SDK
+// link symbols.
 // TU: nim_manager.cpp — original NimManager class TU (moc trio +
 // dtor live in moc_meta_object.cpp / moc_metacast.cpp /
 // moc_metacall.cpp; sendP2PDataMsg/setRegInfo in ff_batch10_net_cloud.cpp

@@ -1,3 +1,17 @@
+// TU: ff_batch10_serial_free.cpp — VA-ordered free-function remainder
+// cluster (all -O2 except the trailing minizip twins, which carry
+// optimize("O0") attributes; do not merge -O0 ffsdk TUs here):
+//   AnalysisGcodeOffset @0xa22bc, PowerSavingModeFile @0x12b34c,
+//   base64Decode @0x1b0778 + ProgressCallback @0x1b09d0 (adjacent in
+//   .symtab; base64Encode twin lives in ff_batch10_serial_free2.cpp),
+//   IsIntersect @0x243ed0 (geometry TU with IsPointOnLine /
+//   Point_In_Polygon_2D), onWriteData @0x25d530 (static curl callback
+//   in the AesGcmUtil neighbourhood), minizip zip-crypto twins
+//   decrypt_byte/update_keys/init_keys @0x27c18c..0x27c254 (C++ locals
+//   of the ffsdk::ZipImpl TU; C twins in unzip.c/zip.c). No two bodies
+//   share an original class TU, so this file stays a free-function
+//   remainder; class bodies belong to their canonical TUs
+//   (serial_object.cpp, main_window.cpp — see ff_batch11_serial_app.cpp).
 #define __NO_CTYPE 1
 #include <stdint.h>
 #include <stddef.h>

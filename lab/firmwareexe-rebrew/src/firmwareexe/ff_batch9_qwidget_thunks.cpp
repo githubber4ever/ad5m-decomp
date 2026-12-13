@@ -1,3 +1,4 @@
+// TU: ff_batch9_qwidget_thunks.cpp - QWidget multiple-inheritance destructor thunk cluster (all -O2). Each class block defines an empty destructor whose compiler-emitted _ZThn8_ adjustment thunks are the matched bodies (D1/D0 pairs, 8B each); primary D1/D0/D2 bodies live in ff_batch7_dtors.cpp / moc_metacall.cpp and slot bodies in ff_batch7_ui2.cpp / ff_batch11_dialogs.cpp. The trailing ServerListener block is the ffsdk CommServer::CommListener secondary-vtable analogue (dataReceived @0xfff28, cmdReceived @0x1020a0), appended after the QWidget run so its anchors are out of VA order - kept last because its ffsdk::CommServer declaration must follow the QWidget stubs. Per-file rebrew test cannot bind dual-anchor thunks (each definition carries two ADDRESS anchors); verify via rebrew test --all --no-promote or single-VA test with --symbol/--size.
 #include <stdint.h>
 #include <string>
 

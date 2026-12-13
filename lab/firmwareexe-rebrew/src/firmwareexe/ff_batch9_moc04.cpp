@@ -1,3 +1,11 @@
+// Consolidation note: this is the WaitTempArrive slice of the batch9
+// moc series (moc01..moc26, each one moc_<Class>.cpp unit). The full
+// original moc unit also emitted metaObject @0x26ce54 (moc_meta_object.cpp),
+// qt_metacast @0x26ce88 (moc_metacast.cpp) and qt_metacall @0x26ceb4
+// (moc_metacall.cpp); those canonical homes are outside this TU and
+// must not be duplicated here. Kept as the moc04 TU-local pair
+// (qt_static_metacall .part.0 @0x26ce68 + full @0x26ce80, adjacent in
+// .symtab between metaObject and qt_metacast).
 // TU: ff_batch9_moc04.cpp — moc_WaitTempArrive.cpp cluster (batch9 moc
 // series moc01..moc26): qt_static_metacall .part.0 + full symbol only.
 // WaitTempArrive::qt_metacall's canonical body is in moc_metacall.cpp
