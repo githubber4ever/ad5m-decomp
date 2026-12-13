@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <errno.h>
 #include <pthread.h>
 #include <unistd.h>
 #include <signal.h>
@@ -360,6 +361,7 @@ void *startApThread(void *arg)
 void *pthreadBuildMeshCalibration(void *arg)
 {
     static_cast<Print *>(arg)->doAutoCalibration();
+    return 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013eb6c
@@ -413,7 +415,7 @@ bool Utils::isThreadExists(unsigned long tid)
 {
     if (!tid)
         return false;
-    return pthread_kill(tid, 0) != 3;
+    return pthread_kill(tid, 0) != ESRCH;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021dfa4

@@ -14,7 +14,7 @@ static uint32_t test_entry;
 #endif
 extern const unsigned char sunxi_standby_wrapper_start[], sunxi_standby_wrapper_end[];
 uint32_t standby_host_settings[4];
-uint32_t standby_host_request[2];
+uint32_t standby_host_request[32];
 uint32_t standby_host_configuration[52];
 unsigned char tee_spare_head[172];
 static unsigned char expected[240];

@@ -27,9 +27,6 @@ public:
     int getSnapShotFilePathName(std::string &out);
 };
 
-// Helper to trigger std::string::_Rep::_M_dispose.part.1
-void _force_dispose_cam(std::string a, std::string b) { (void)a; (void)b; }
-
 // ADDRESS: FIRMWAREEXE 0x0021dcfc
 // SYMBOL: _ZN11InputCamera19setSnapShotFileNameERKSs
 int InputCamera::setSnapShotFileName(const std::string &name)
