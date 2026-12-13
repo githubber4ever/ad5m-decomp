@@ -41,9 +41,11 @@ public:
         virtual int cmd_default(const std::string &ip, int port,
                                 const std::string &cmd, std::string &rsp);
         CommListener();
-        // Ctor @0x2723c4 stores vptr@+0, 0@+4, 0@+8. Member names
-        // unattested in any TU (ffsdk.cpp CommListener has no data
-        // members); kept opaque but offsets now evidenced above.
+        // Ctor @0x2723c4 stores vptr@+0, 0@+4, 0@+8; vtable
+        // @0x60aae0 = {D1,D0,cmdReceived@0x2723f0,pure,dataReceived
+        // slot placeholder,deviceEvent@0x27242c,cmd_default@0x272440}
+        // confirms virtual order above. Member names unattested in
+        // any TU; kept opaque but offsets now evidenced above.
         void *m_a; // +0x04 (0-initialised in ctor)
         void *m_b; // +0x08 (0-initialised in ctor)
     };
@@ -63,6 +65,10 @@ enum FileType {
 };
 
 struct FileInfo {
+    // Offsets per makeFileInfo @0x2751bc (type store +0x00, size
+    // +0x04, mtime +0x08, name string +0x0c, user string +0x10) and
+    // default ctor @0x275508 (string ctors at +12/+16 only; first
+    // three fields are plain scalars).
     FileType type;     // +0x00
     unsigned int size; // +0x04
     long mtime;        // +0x08
@@ -75,6 +81,16 @@ struct FileInfo {
 
 class FileManager {
 public:
+    // Instance layout shared with ff_batch10_o0_sdk.cpp FileManager
+    // (asyncCopy @0x273d44: src string object at this+0x00 passed as
+    // assignment target, thread id at this+0x04 loaded for
+    // isThreadExists and addressed for createThread). All members
+    // in this TU are static; declaring the instance pair here keeps
+    // one canonical FileManager layout across TUs without changing
+    // any static function codegen.
+    std::string m_src;     // +0x00
+    unsigned long m_thread; // +0x04 (pthread_t, 4B on ARM32)
+
     static FileType type(const std::string &path);
     static FileInfo makeFileInfo(const std::string &name, const struct stat &st);
     static std::string filePath(const std::string &fullPath);

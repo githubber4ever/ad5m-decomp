@@ -28,7 +28,27 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-enum Filament_Type {};
+// Filament_Type enumerators 0..12 per ff_batch11_dialogs.cpp
+// (Filament_Type_0..Filament_Type_12; showFilamentType switch
+// cases 1..12) and language_filament_ui.cpp (PLA=1..CUSTOM=12).
+// Only the type identity matters in this moc TU (confirmType
+// dispatch loads _a[1] as Filament_Type); enumerator names are
+// kept in those defining TUs.
+enum Filament_Type {
+    Filament_Type_0 = 0,
+    Filament_Type_1 = 1,
+    Filament_Type_2 = 2,
+    Filament_Type_3 = 3,
+    Filament_Type_4 = 4,
+    Filament_Type_5 = 5,
+    Filament_Type_6 = 6,
+    Filament_Type_7 = 7,
+    Filament_Type_8 = 8,
+    Filament_Type_9 = 9,
+    Filament_Type_10 = 10,
+    Filament_Type_11 = 11,
+    Filament_Type_12 = 12
+};
 
 extern void qt_static_metacall_part0(QObject *_o, int _id);
 

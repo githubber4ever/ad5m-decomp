@@ -91,6 +91,11 @@ public:
     QDebug &operator<<(const char *s);
 };
 
+// SerialObject : public QObject in moc_serial_object.cpp (29
+// signals, staticMetaObject @0x3d7bc0); only this slot is called
+// here (pthreadM105 @0xbd690). Declared without base because this
+// is a free-function/thread TU: the this-pointer passes through
+// unchanged, so no call-site codegen depends on the base.
 class SerialObject {
 public:
     void hostHeartCheckTemperature();

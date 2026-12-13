@@ -130,8 +130,11 @@ void *receiveThread(void *param);
 
 class FileManager {
 public:
-    std::string m_src;
-    pthread_t m_thread;
+    // Canonical instance layout (mirrored in ff_batch9_o0_sdk.cpp):
+    // asyncCopy @0x273d44 assigns src string at this+0x00, reads
+    // thread id at this+0x04, passes &m_thread to createThread.
+    std::string m_src;      // +0x00
+    pthread_t m_thread;     // +0x04
 
     static FileType type(const std::string &path);
     static int _removeDir(const std::string &path, bool keepRoot);
@@ -154,6 +157,9 @@ public:
 
 class NetworkSocket {
 public:
+    // send @0x27ab50 / recv @0x27ad2c: fd selected at this+0x04,
+    // valid flag cleared at this+0x00 on disconnect; mutex pointer
+    // at this+0x08 per ctor (see ffsdk.cpp NetworkSocket).
     bool m_valid;  // +0x00
     int m_fd;      // +0x04
     void *m_mutex; // +0x08

@@ -202,8 +202,11 @@ public:
     void writeIndent();
     void writeWithIndent(const std::string &value);
 private:
-    uint8_t pad_[16];
-    std::string document_;
+    // writeWithIndent @0x33f6e8 appends value to string at
+    // this+0x10; preceding 16B are indent_/indentation state not
+    // touched by this TU (kept as pad, offsets above are exact).
+    uint8_t pad_[16];     // +0x00
+    std::string document_; // +0x10
 };
 
 class StyledStreamWriter {
@@ -211,21 +214,29 @@ public:
     void writeIndent();
     void indent();
 private:
-    uint8_t pad0_[12];
-    std::ostream *document_;
-    std::string indentString_;
-    uint32_t rightMargin_;
-    std::string indentation_;
+    // writeIndent @0x340264 loads ostream* at this+0x0c and
+    // streams indentString_ at this+0x10; indent() appends
+    // indentation_ (+0x18) to indentString_. rightMargin_ word
+    // at +0x14 is inferred from jsoncpp StyledStreamWriter layout
+    // (untouched here); preceding 12B are indent state.
+    uint8_t pad0_[12];       // +0x00
+    std::ostream *document_; // +0x0c
+    std::string indentString_; // +0x10
+    uint32_t rightMargin_;   // +0x14
+    std::string indentation_; // +0x18
 };
 
 class BuiltStyledStreamWriter {
 public:
     void indent();
 private:
-    uint8_t pad0_[20];
-    std::string indentString_;
-    uint32_t rightMargin_;
-    std::string indentation_;
+    // indent() @0x340f64: string+= at this+0x14 from string at
+    // this+0x1c, confirming indentString_@+0x14 / indentation_@+0x1c;
+    // 20B prefix is stream/indent state untouched in this TU.
+    uint8_t pad0_[20];       // +0x00
+    std::string indentString_; // +0x14
+    uint32_t rightMargin_;   // +0x18
+    std::string indentation_; // +0x1c
 };
 
 class CharReader {
