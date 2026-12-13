@@ -6,14 +6,42 @@
 
 // Staged Qt 4.8.6 headers live in the untracked build/ tree; rebrew
 // compiles with the per-function cflags recorded in
-// rebrew-functions.toml (-I../../build/upstream-libs/qt-4.8.6/include),
-// so a bare `rebrew test` with default flags fails here by design.
-// GCC 4.9 has no #pragma GCC diagnostic push for include-path fallback,
-// so do not "fix" this with relative includes into build/ (forbidden).
+// rebrew-functions.toml (-I../../build/upstream-libs/qt-4.8.6/include).
+// 32 bound functions carry no Qt cflags (project-default -O2) and must
+// compile without the staged headers, so use __has_include (GCC 4.9
+// supports it): real Qt when -I is present (loop-fan functions below
+// need the inlined QString dtor/ctor), else 4B stubs matching the
+// stock layout (.symtab: _ZN7QStringD1E/_ZN7QMutex4lockEv are
+// out-of-line PLT calls in the stub-flag functions, e.g. setRecvId
+// @0xb5818 calls QMutex::lock @0x31570 and unlock @0x319fc via blx,
+// setzAdjustPrinting @0xb7c38 calls QString::operator= @0x31a1c).
+// Do not "fix" this with relative includes into build/ (forbidden).
+#if defined(__has_include) && __has_include(<QtCore/QString>)
 #include <QtCore/QString>
 #include <QtCore/QMutex>
 #include <QtCore/QTextStream>
 #include <QtCore/QDebug>
+#else
+class QString {
+public:
+    void *d;
+    QString();
+    ~QString();
+    QString(const QString &other);
+    QString &operator=(const QString &other);
+    QString(const char *str);
+};
+class QMutex {
+public:
+    void *d;
+    QMutex();
+    ~QMutex();
+    void lock();
+    void unlock();
+};
+class QTextStream;
+class QDebug;
+#endif
 
 // Real Qt 4.8.6 headers (staged, -std=gnu++11 -ffunction-sections flags):
 // QString/QMutex are 4B on ARM32, so offsets below are unchanged from the
@@ -75,6 +103,7 @@ public:
     FanInfo *getFanInfo();
 };
 
+#if defined(__has_include) && __has_include(<QtCore/QString>)
 namespace std {
 template <>
 struct default_delete<FanRunInfo> {
@@ -116,6 +145,55 @@ inline FanRunInfo *Singleton<FanRunInfo>::instance()
     return Singleton<FanRunInfo>::m_instance.get();
 }
 } // namespace ffsdk
+#else
+// No staged Qt headers and no -std=gnu++11 (project-default gnu++98):
+// std::unique_ptr does not exist. Layout-identical stand-ins per
+// firmwareExe .symtab (_ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE
+// @0x6a189c OBJECT UNIQUE size 24 = pthread_mutex_t;
+// ...10m_instanceE @0x6a18b4 size 4 = unique_ptr sole pointer):
+// FanRunInfoPtr wraps the same single pointer; instance() keeps the
+// stock double-checked idiom for the loop-fan-free stub functions.
+namespace ffsdk {
+struct FanRunInfoPtr {
+    FanRunInfo *p;
+    FanRunInfoPtr() : p(0) {}
+    operator bool() const { return p != 0; }
+    FanRunInfo *get() const { return p; }
+    void reset(FanRunInfo *q) {
+        if (p) {
+            delete p;
+        }
+        p = q;
+    }
+};
+
+template <typename T>
+class Singleton {
+public:
+    static Mutex m_mutex;
+    static FanRunInfoPtr m_instance;
+    static T *instance();
+};
+
+template <typename T>
+Mutex Singleton<T>::m_mutex;
+
+template <typename T>
+FanRunInfoPtr Singleton<T>::m_instance;
+
+template <>
+inline FanRunInfo *Singleton<FanRunInfo>::instance()
+{
+    if (!Singleton<FanRunInfo>::m_instance) {
+        MutexLocker locker(&Singleton<FanRunInfo>::m_mutex);
+        if (!Singleton<FanRunInfo>::m_instance) {
+            Singleton<FanRunInfo>::m_instance.reset(new FanRunInfo());
+        }
+    }
+    return Singleton<FanRunInfo>::m_instance.get();
+}
+} // namespace ffsdk
+#endif
 
 class Config {
 public:
