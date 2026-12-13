@@ -32,8 +32,10 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// 0x00271ba8
-// 0x00271bdc
+// ADDRESS: FIRMWAREEXE 0x00271ba8
+// SYMBOL: _ZN10DrawWidget18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
+// ADDRESS: FIRMWAREEXE 0x00271bdc
+// SYMBOL: _ZN10DrawWidget18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void DrawWidget::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

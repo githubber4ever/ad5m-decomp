@@ -38,6 +38,7 @@ typedef struct tm_zip_s {
 } tm_zip;
 
 // ADDRESS: FIRMWAREEXE 0x002a9d14
+// SYMBOL: update_keys
 int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
 {
     (*(pkeys + 0)) = (*(pcrc_32_tab + (((int)(*(pkeys + 0)) ^ c) & 0xff))) ^ ((*(pkeys + 0)) >> 8);
@@ -51,12 +52,14 @@ int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a9fe8
+// SYMBOL: init_linkedlist
 void init_linkedlist(linkedlist_data *ll)
 {
     ll->first_block = ll->last_block = NULL;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002aa128
+// SYMBOL: zip64local_putValue
 int zip64local_putValue(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, ZPOS64_T x, int nbByte)
 {
     unsigned char buf[8];
@@ -77,6 +80,7 @@ int zip64local_putValue(const zip_filefunc64_32_def *pzlib_filefunc_def, void *f
 }
 
 // ADDRESS: FIRMWAREEXE 0x002aa1bc
+// SYMBOL: zip64local_putValue_inmemory
 void zip64local_putValue_inmemory(void *dest, ZPOS64_T x, int nbByte)
 {
     unsigned char *buf = (unsigned char *)dest;
@@ -94,6 +98,7 @@ void zip64local_putValue_inmemory(void *dest, ZPOS64_T x, int nbByte)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002aa228
+// SYMBOL: zip64local_TmzDateToDosDate
 unsigned long zip64local_TmzDateToDosDate(const tm_zip *ptm)
 {
     unsigned long year = (unsigned long)ptm->tm_year;

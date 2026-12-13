@@ -96,6 +96,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000e538c
+// SYMBOL: _ZN8Keyboard18on_digital_pressedEv
 void Keyboard::on_digital_pressed()
 {
     m_mode = MODE_DIGITAL;
@@ -103,6 +104,7 @@ void Keyboard::on_digital_pressed()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e5394
+// SYMBOL: _ZN8Keyboard17on_letter_pressedEv
 void Keyboard::on_letter_pressed()
 {
     m_mode = MODE_LOWER;
@@ -110,6 +112,7 @@ void Keyboard::on_letter_pressed()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e539c
+// SYMBOL: _ZN8Keyboard15on_sign_pressedEv
 void Keyboard::on_sign_pressed()
 {
     m_mode = MODE_SIGN;
@@ -117,6 +120,7 @@ void Keyboard::on_sign_pressed()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e53a4
+// SYMBOL: _ZN8Keyboard25on_toolButton_cap_pressedEv
 void Keyboard::on_toolButton_cap_pressed()
 {
     if (m_mode == MODE_LOWER) {
@@ -129,6 +133,7 @@ void Keyboard::on_toolButton_cap_pressed()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e5484
+// SYMBOL: _ZN8Keyboard15on_back_clickedEv
 void Keyboard::on_back_clicked()
 {
     backDialog();
@@ -136,6 +141,7 @@ void Keyboard::on_back_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e56c0
+// SYMBOL: _ZN8Keyboard21on_backNumber_clickedEv
 void Keyboard::on_backNumber_clicked()
 {
     backDialog();
@@ -143,12 +149,14 @@ void Keyboard::on_backNumber_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e56d4
+// SYMBOL: _ZN8Keyboard32on_toolButton_del_number_clickedEv
 void Keyboard::on_toolButton_del_number_clicked()
 {
     on_toolButton_del_pressed();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e56d8
+// SYMBOL: _ZN8Keyboard21on_singNumber_clickedEv
 void Keyboard::on_singNumber_clicked()
 {
     m_mode = MODE_SIGN;
@@ -156,6 +164,7 @@ void Keyboard::on_singNumber_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e56e0
+// SYMBOL: _ZN8Keyboard25on_special_letter_clickedEv
 void Keyboard::on_special_letter_clicked()
 {
     m_mode = MODE_LOWER;
@@ -163,6 +172,7 @@ void Keyboard::on_special_letter_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e56e8
+// SYMBOL: _ZN8Keyboard26on_special_digital_clickedEv
 void Keyboard::on_special_digital_clicked()
 {
     m_mode = MODE_DIGITAL;
@@ -170,6 +180,7 @@ void Keyboard::on_special_digital_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e56f0
+// SYMBOL: _ZN8Keyboard22on_backSpecial_clickedEv
 void Keyboard::on_backSpecial_clicked()
 {
     backDialog();
@@ -177,12 +188,14 @@ void Keyboard::on_backSpecial_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e5704
+// SYMBOL: _ZN8Keyboard21on_specialDel_clickedEv
 void Keyboard::on_specialDel_clicked()
 {
     on_toolButton_del_pressed();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e5844
+// SYMBOL: _ZN8Keyboard16on_back2_clickedEv
 void Keyboard::on_back2_clicked()
 {
     backDialog();
@@ -190,12 +203,14 @@ void Keyboard::on_back2_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026a288
+// SYMBOL: _ZNK8Keyboard10metaObjectEv
 const QMetaObject *Keyboard::metaObject() const
 {
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026a420
+// SYMBOL: _ZN8Keyboard8sendDataE7QString
 void Keyboard::sendData(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -203,12 +218,14 @@ void Keyboard::sendData(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026a440
+// SYMBOL: _ZN8Keyboard10backDialogEv
 void Keyboard::backDialog()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026a47c
+// SYMBOL: _ZN8Keyboard11qt_metacallEN11QMetaObject4CallEiPPv
 int Keyboard::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
