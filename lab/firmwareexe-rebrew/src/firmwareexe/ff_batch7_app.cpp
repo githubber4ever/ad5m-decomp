@@ -8,6 +8,15 @@
 #include <unistd.h>
 #include <sys/resource.h>
 
+// -O2 app TU (30 fns, VA-ordered defs below): MainWindow/ShowFileList/
+// MoreInfo/SerialObject/Config/NetworkStatic/Guider*/MachineInfo/
+// LcdDisplay/QrencodeApp/AppNetworkManager/VideoNetwork/OrcaMulticast/
+// NimManager + moc qt_static_metacall for PrintCompleteDialog,
+// ShowBigPicture, QrencodeApp. ShowCameraPicture moc21 body
+// (@0x0026ca6c/@0x0026cad4) belongs here by VA but stays in
+// ff_batch9_moc21.cpp per stored rebrew bindings (rehome unavailable
+// without binary/toolchain); qt_metacall stays in moc_metacall.cpp.
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);

@@ -2,6 +2,10 @@
 #include <stddef.h>
 #include <string>
 
+// -O2 TU: ShowFileList::preBuildCopy @0x0006a2fc, ShowFileList::preBuildRemove
+// @0x0006fbd4, Settings::updateCameraPage @0x000755ec (VA-ordered below).
+// Class-owned homes (settings_ui.cpp / ff_batch11_print_wifi.cpp) are outside
+// this TU; definitions stay here per stored rebrew bindings at -O2.
 // ============================================================
 // Settings::updateCameraPage
 // ============================================================
@@ -64,28 +68,6 @@ public:
     void updateCameraPage(bool hasCamera);
 };
 
-// ADDRESS: FIRMWAREEXE 0x000755ec
-// SYMBOL: _ZN8Settings16updateCameraPageEb
-void Settings::updateCameraPage(bool hasCamera)
-{
-    if (hasCamera) {
-        ui->noCameraLabel->setVisible(false);
-        getConfigFile()->configFile()->setCameraStatus(false);
-        getConfigFile()->configFile()->setCameraVideoStatus(false);
-    } else {
-        ui->noCameraLabel->setVisible(true);
-        MainWindow::instMainWindow->closeCamera();
-        // Binary @0x75618/0x75626: movs r1,#0 before both calls (hasCamera
-        // is 0 in this branch; r4-relative form would not match).
-        getConfigFile()->configFile()->setCameraStatus(hasCamera);
-        getConfigFile()->configFile()->setCameraVideoStatus(hasCamera);
-        if (m_cameraTabActive) {
-            ui->tabWidget->setCurrentIndex(0);
-            update();
-        }
-    }
-}
-
 // ============================================================
 // ShowFileList::preBuildRemove & preBuildCopy
 // ============================================================
@@ -123,6 +105,21 @@ public:
     void preBuildCopy(QString file);
 };
 
+// ADDRESS: FIRMWAREEXE 0x0006a2fc
+// SYMBOL: _ZN12ShowFileList12preBuildCopyE7QString
+// Same three .rodata disconnect pairs as preBuildRemove (@0x3a0090/0x3a00b4
+// etc.); order in binary: sig_print, sig_copy, sig_remove.
+void ShowFileList::preBuildCopy(QString file)
+{
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_print(QString,bool,int)", this, "1preBuildPrint(QString,bool,int)");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_copy(QString)", this, "1preBuildCopy(QString)");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_remove(QString)", this, "1preBuildRemove(QString)");
+    m_bPreBuildCopy = true;
+    m_selectedList.clear();
+    m_selectedList.append(file);
+    on_copyBtn_clicked();
+}
+
 // ADDRESS: FIRMWAREEXE 0x0006fbd4
 // SYMBOL: _ZN12ShowFileList14preBuildRemoveE7QString
 // .rodata disconnect strings @0x3a0090/0x3a00b4, 0x3a00d4/0x3a00ec,
@@ -137,17 +134,24 @@ void ShowFileList::preBuildRemove(QString file)
     on_deleteBtn_clicked();
 }
 
-// ADDRESS: FIRMWAREEXE 0x0006a2fc
-// SYMBOL: _ZN12ShowFileList12preBuildCopyE7QString
-// Same three .rodata disconnect pairs as preBuildRemove (@0x3a0090/0x3a00b4
-// etc.); order in binary: sig_print, sig_copy, sig_remove.
-void ShowFileList::preBuildCopy(QString file)
+// ADDRESS: FIRMWAREEXE 0x000755ec
+// SYMBOL: _ZN8Settings16updateCameraPageEb
+void Settings::updateCameraPage(bool hasCamera)
 {
-    QObject::disconnect(PreBuild::instPreBuild, "2sig_print(QString,bool,int)", this, "1preBuildPrint(QString,bool,int)");
-    QObject::disconnect(PreBuild::instPreBuild, "2sig_copy(QString)", this, "1preBuildCopy(QString)");
-    QObject::disconnect(PreBuild::instPreBuild, "2sig_remove(QString)", this, "1preBuildRemove(QString)");
-    m_bPreBuildCopy = true;
-    m_selectedList.clear();
-    m_selectedList.append(file);
-    on_copyBtn_clicked();
+    if (hasCamera) {
+        ui->noCameraLabel->setVisible(false);
+        getConfigFile()->configFile()->setCameraStatus(false);
+        getConfigFile()->configFile()->setCameraVideoStatus(false);
+    } else {
+        ui->noCameraLabel->setVisible(true);
+        MainWindow::instMainWindow->closeCamera();
+        // Binary @0x75618/0x75626: movs r1,#0 before both calls (hasCamera
+        // is 0 in this branch; r4-relative form would not match).
+        getConfigFile()->configFile()->setCameraStatus(hasCamera);
+        getConfigFile()->configFile()->setCameraVideoStatus(hasCamera);
+        if (m_cameraTabActive) {
+            ui->tabWidget->setCurrentIndex(0);
+            update();
+        }
+    }
 }
