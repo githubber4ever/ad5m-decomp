@@ -90,6 +90,7 @@ public:
  * qt_meta_data_OrcaServer order (19 signals, indices 0-18). */
 static const char qt_meta_stringdata_OrcaServer[] =
     "OrcaServer\0"
+    "\0"
     "action\0"
     "sig_printStateClear(std::string)\0"
     "sig_printAction(std::string)\0"
@@ -135,6 +136,7 @@ static const char qt_meta_stringdata_OrcaServer[] =
     "doPrintSetControl(float,int,int,int)\0"
     "doCameraControl(std::string)\0"
     "doChangeUserInfo(std::string,std::string)\0"
+    "\0"
 ;
 
 class OrcaServer : public QObject {
