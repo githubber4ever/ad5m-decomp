@@ -207,8 +207,14 @@ def decode_intel_hex(hex_bytes: bytes) -> tuple[int, bytes]:
         data = rec[4 : 4 + count]
         if rtype == 0x00:
             addr = upper + addr16
-            if addr in chunks and chunks[addr] != data:
-                raise ValueError(f"Conflicting Intel HEX data at 0x{addr:08x}")
+            for existing_addr, existing_data in chunks.items():
+                overlap_start = max(addr, existing_addr)
+                overlap_end = min(addr + len(data), existing_addr + len(existing_data))
+                if overlap_start < overlap_end:
+                    new_slice = data[overlap_start - addr : overlap_end - addr]
+                    old_slice = existing_data[overlap_start - existing_addr : overlap_end - existing_addr]
+                    if new_slice != old_slice:
+                        raise ValueError(f"Conflicting Intel HEX data at 0x{overlap_start:08x}")
             chunks[addr] = data
         elif rtype == 0x01:
             break
@@ -235,20 +241,34 @@ def decode_intel_hex(hex_bytes: bytes) -> tuple[int, bytes]:
 def load_elf_text(path: Path) -> tuple[int, bytes]:
     """Extract .text (sh_addr, raw_bytes) from an ELF32 little-endian ARM image."""
     blob = path.read_bytes()
-    if blob[:4] != b"\x7fELF" or blob[4] != 1 or blob[5] != 1:
+    if len(blob) < 52 or blob[:4] != b"\x7fELF" or blob[4] != 1 or blob[5] != 1:
         raise ValueError(f"{path}: not an ELF32 little-endian file")
-    e_shoff = struct.unpack_from("<I", blob, 32)[0]
-    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", blob, 46)
-    shstr_off = struct.unpack_from("<I", blob, e_shoff + e_shstrndx * e_shentsize + 16)[0]
-    shstr_sz = struct.unpack_from("<I", blob, e_shoff + e_shstrndx * e_shentsize + 20)[0]
-    shstr = blob[shstr_off : shstr_off + shstr_sz]
-    for i in range(e_shnum):
-        ent = e_shoff + i * e_shentsize
-        sh_name, _sh_type, _sh_flags, sh_addr, sh_offset, sh_size = struct.unpack_from("<IIIIII", blob, ent)
-        end = shstr.find(b"\x00", sh_name)
-        name = shstr[sh_name:end].decode("ascii", errors="replace")
-        if name == ".text":
-            return sh_addr, blob[sh_offset : sh_offset + sh_size]
+    try:
+        e_shoff = struct.unpack_from("<I", blob, 32)[0]
+        e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", blob, 46)
+        if e_shoff == 0 or e_shentsize < 24 or e_shnum == 0 or e_shstrndx >= e_shnum:
+            raise ValueError(f"{path}: invalid ELF section header table")
+        shstr_base = e_shoff + e_shstrndx * e_shentsize
+        shstr_off = struct.unpack_from("<I", blob, shstr_base + 16)[0]
+        shstr_sz = struct.unpack_from("<I", blob, shstr_base + 20)[0]
+        if shstr_off + shstr_sz > len(blob):
+            raise ValueError(f"{path}: truncated ELF string table")
+        shstr = blob[shstr_off : shstr_off + shstr_sz]
+        for i in range(e_shnum):
+            ent = e_shoff + i * e_shentsize
+            sh_name, _sh_type, _sh_flags, sh_addr, sh_offset, sh_size = struct.unpack_from("<IIIIII", blob, ent)
+            if sh_name >= len(shstr):
+                raise ValueError(f"{path}: ELF section name out of range")
+            end = shstr.find(b"\x00", sh_name)
+            if end < 0:
+                raise ValueError(f"{path}: unterminated ELF section name")
+            name = shstr[sh_name:end].decode("ascii", errors="replace")
+            if name == ".text":
+                if sh_offset + sh_size > len(blob):
+                    raise ValueError(f"{path}: truncated ELF .text section")
+                return sh_addr, blob[sh_offset : sh_offset + sh_size]
+    except struct.error as error:
+        raise ValueError(f"{path}: truncated ELF file") from error
     raise ValueError(f"{path}: no .text section found")
 
 
