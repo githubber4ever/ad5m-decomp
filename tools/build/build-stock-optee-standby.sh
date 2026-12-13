@@ -10,6 +10,7 @@ REFERENCE=${2:-}
 if [ -n "$REFERENCE" ]; then REFERENCE=$(realpath "$REFERENCE"); fi
 CROSS=${CROSS_COMPILE:-"$ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"}
 if ! { [ -x "${CROSS}gcc" ] && [ -x "${CROSS}ld" ] && [ -x "${CROSS}nm" ] && [ -x "${CROSS}objcopy" ]; }; then echo "cross toolchain missing: ${CROSS}gcc (set CROSS_COMPILE or run make setup-toolchains)" >&2; exit 2; fi
+for tool in patch python3; do command -v "$tool" >/dev/null 2>&1 || { echo "required host tool missing: $tool" >&2; exit 2; }; done
 mkdir -p "$OUT/source" "$OUT/objects"
 cp -a "$ROOT/vendor/optee/standby-src/." "$OUT/source/"
 cd "$OUT/objects"
