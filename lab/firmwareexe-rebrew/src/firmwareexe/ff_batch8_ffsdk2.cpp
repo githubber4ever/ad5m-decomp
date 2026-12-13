@@ -1,3 +1,13 @@
+// TU layout (consolidated): ffsdk -O0 -std=gnu++11 original TUs in VA order.
+// Original .o boundaries (firmwareExe .symtab STT_FILE): CommServer.cpp
+// (0x002723f0-0x00272???), FileManager.cpp (0x00274078), NetworkServer.cpp
+// (0x00279028), Utils.cpp (ffsdk::Utils 0x0027b00c). CloudClient/NetworkManager
+// and ffupserver blocks originally in CloudClient.cpp/NetworkManager.cpp/
+// UpdateServerImpl.cpp -O0 -std=gnu++11 live canonically in ffupserver.cpp and
+// ff_batch8_cloud_upserver.cpp; they are kept here VA-sorted after the ffsdk
+// blocks because rebrew-functions.toml binds these VAs to this file and must
+// not be hand-edited. Bodies unchanged. Do not merge with -O2 Qt TUs.
+
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -15,6 +25,7 @@
 
 namespace ffsdk {
 
+// ----- CommServer.cpp (0x002723f0-0x00272bc8) -----
 class Mutex {
 public:
     uint8_t pad[0x18];
@@ -102,6 +113,24 @@ void ffsdk::CommServer::notifyListener(const char *data, int len)
     }
 }
 
+// ----- FileManager.cpp (0x00274078) -----
+class FileManager {
+public:
+    static bool exists(const std::string &path);
+};
+
+// ADDRESS: FIRMWAREEXE 0x00274078
+// SYMBOL: _ZN5ffsdk11FileManager6existsERKSs
+bool ffsdk::FileManager::exists(const std::string &path)
+{
+    if (access(path.c_str(), F_OK) != 0) {
+        fprintf(stderr, "FileManager::exists line %d: %s (%s)\n", 168, path.c_str(), strerror(errno));
+        return false;
+    }
+    return true;
+}
+
+// ----- NetworkServer.cpp (0x00279028) -----
 class NetworkServer : public CommServer {
 public:
     bool m_flag;                       // +0x10
@@ -132,22 +161,7 @@ NetworkServer::~NetworkServer()
     stop();
 }
 
-class FileManager {
-public:
-    static bool exists(const std::string &path);
-};
-
-// ADDRESS: FIRMWAREEXE 0x00274078
-// SYMBOL: _ZN5ffsdk11FileManager6existsERKSs
-bool ffsdk::FileManager::exists(const std::string &path)
-{
-    if (access(path.c_str(), F_OK) != 0) {
-        fprintf(stderr, "FileManager::exists line %d: %s (%s)\n", 168, path.c_str(), strerror(errno));
-        return false;
-    }
-    return true;
-}
-
+// ----- Utils.cpp (ffsdk::Utils, 0x0027b00c) -----
 class Utils {
 public:
     static std::string toUpper(const std::string &str);
@@ -189,7 +203,10 @@ int ffsdk::Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *ar
 } // namespace ffsdk
 
 // ============================================================
-// CloudClient::run and NetworkManager::write_func_common
+// CloudClient.cpp / NetworkManager.cpp (0x002c7e74, 0x002caa80)
+// ffupserver UpdateServerImpl.cpp (0x002cb94c, 0x002cde2c, 0x002d2648)
+// -O0 -std=gnu++11; canonical homes ffupserver.cpp /
+// ff_batch8_cloud_upserver.cpp. Kept VA-sorted here (see header).
 // ============================================================
 
 // Stock pthread entry is threadStatus (@0x2c9cb4, _Z12threadStatusPv):

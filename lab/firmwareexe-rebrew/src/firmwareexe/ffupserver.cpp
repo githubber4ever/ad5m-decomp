@@ -1,11 +1,18 @@
-// TU layout: -O0 -std=gnu++11 ffupserver cluster (CloudClient notify +
-// ffupserver::UpdateServerImpl/NetworkManager). Companions with contiguous
-// VAs and identical -O0 flags live in ff_batch8_o0_extra.cpp:
-// CloudClient::saveRegistrationCodeToLocal 0x2c7498,
-// UpdateServerImpl::checkUpdate 0x2cb9b0, downloadThreadFunc 0x2ce64c,
-// progressCB 0x2d2fb8 (layouts there are the full UpdateServerImpl ones;
-// this file's pad-only view shares only the m_stopDownload +0xe0 slot).
-// Do not merge with -O2 Qt TUs.
+// TU layout (consolidated): -O0 cluster, blocks VA-sorted by original TU
+// (firmwareExe .symtab STT_FILE): CloudClient.cpp (doNotify 0x2c7fdc,
+// doConnectionStatusNotify 0x2c80bc), UpdateServerImpl.cpp (stopDownload
+// 0x2ce630, threadExist 0x2ceef8, isResponseCodeSuccess 0x2cef2c),
+// NetworkManager.cpp [ffupserver] (NetworkManager ctor 0x2d2604).
+// Companions with contiguous VAs and identical -O0 flags live in
+// ff_batch8_o0_extra.cpp: CloudClient::saveRegistrationCodeToLocal
+// 0x2c7498, UpdateServerImpl::checkUpdate 0x2cb9b0, downloadThreadFunc
+// 0x2ce64c, progressCB 0x2d2fb8 (layouts there are the full
+// UpdateServerImpl ones; this file's pad-only view shares only the
+// m_stopDownload +0xe0 slot), and ff_batch8_ffsdk2.cpp: CloudClient::run
+// 0x2c7e74, NetworkManager::write_func_common 0x2caa80,
+// ffupserver::UpdateServerImpl::checkUpdate 0x2cb94c, checkThreadFunc
+// 0x2cde2c, ffupserver::NetworkManager::write_func_common 0x2d2648
+// (VAs bound to that file; do not merge with -O2 Qt TUs).
 
 #include <stdint.h>
 #include <signal.h>

@@ -1,3 +1,10 @@
+// TU layout: moc_setFanDialog.cpp -O2 (generated meta-object TU;
+// firmwareExe .symtab STT_FILE moc_setFanDialog.cpp: qt_static_metacall
+// .part.0 0x0026d998 + qt_metacall 0x0026d9b8, both SetFanDialog).
+// Kept separate from setFanDialog.cpp (-O2 dialog slots) per moc boundary;
+// qt_meta_data/stringdata order documented at SetFanDialog below. Flags
+// per rebrew-functions.toml (-O2). Do not merge across -O0/-O2.
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

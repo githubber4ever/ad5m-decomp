@@ -1,3 +1,14 @@
+// TU layout (consolidated, VA-sorted): -O2 dialog cluster, blocks by
+// original TU (firmwareExe .symtab STT_FILE) in VA order:
+// hotPlug.cpp HotPlug (0x000cd4bc), unloadFilament.cpp UnloadFilament
+// (0x0011f6a4) + customTemp.cpp CustomTemp::on_cancel_clicked 0x0017d7d8,
+// printCompleteDialog.cpp PrintCompleteDialog (0x000d146c),
+// completePrintDialog.cpp CompletePrintDialog (0x002354a4),
+// guiderLevelPrint.cpp GuiderLevelPrint (0x00191704),
+// guiderWifi.cpp GuiderWifi (0x0023773c). Shared Qt stubs above are
+// per-TU copies bound to this file; canonical singleton/layout notes stay
+// at each class. Bodies unchanged; do not merge with -O0 TUs.
+
 #include <stdint.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -72,24 +83,97 @@ public:
 };
 
 // ============================================================
-// CustomTemp
+// HotPlug
 // ============================================================
 
-class CustomTemp : public QWidget {
-public:
-    // firmwareExe .symtab: _ZN10CustomTemp14instCustomTempE @0x6a2190,
-    // OBJECT GLOBAL sec26 (.bss), size 4. No CustomTemp::instCustomTemp symbol exists;
-    // UnloadFilament::on_defineType_clicked loads 0x6a2190 (0x11f7a6).
-    static CustomTemp *instCustomTemp;
-    uint8_t pad0[0x20];
-
-    CustomTemp(QWidget *parent = 0);
-    void on_cancel_clicked();
+enum dev_action_t {
+    DEV_ADD = 0,
+    DEV_REMOVE = 1
 };
 
-// ADDRESS: FIRMWAREEXE 0x0017d7d8
-void CustomTemp::on_cancel_clicked()
+// Stock thread entry is hotPlugMonitor (@0xcea64, _Z14hotPlugMonitorPv):
+// HotPlug::start passes 0xcea64 as pthread start routine (0xce672).
+extern void *hotPlugMonitor(void *arg);
+
+class HotPlug {
+public:
+    uint8_t pad0[8];
+    pthread_t m_thread; // +0x08
+
+    void cameraNotifyEvent(dev_action_t action);
+    void StartSearchUdisk();
+    bool stop();
+    void emitCameraNotifyEvent(dev_action_t action);
+    bool start();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000cd4bc
+bool HotPlug::stop()
 {
+    if (m_thread != 0) {
+        pthread_cancel(m_thread);
+        m_thread = 0;
+    }
+    return true;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000cd4d8
+void HotPlug::emitCameraNotifyEvent(dev_action_t action)
+{
+    cameraNotifyEvent(action);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ce668
+bool HotPlug::start()
+{
+    if (m_thread != 0) {
+        return true;
+    }
+    if (pthread_create(&m_thread, 0, hotPlugMonitor, this) != 0) {
+        perror("HotPlug pthread_create failed");
+        return false;
+    }
+    StartSearchUdisk();
+    qDebug("HotPlug start success");
+    return true;
+}
+
+// ============================================================
+// PrintCompleteDialog & CompletePrintDialog
+// ============================================================
+
+class PrintCompleteDialog : public QWidget {
+public:
+    void sig_confirm();
+    void sig_next();
+    void sig_close();
+
+    void on_confirm_clicked();
+    void on_next_clicked();
+    void on_close_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000d146c
+void PrintCompleteDialog::on_confirm_clicked()
+{
+    setVisible(false);
+    sig_confirm();
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000d1488
+void PrintCompleteDialog::on_next_clicked()
+{
+    setVisible(false);
+    sig_next();
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000d14a4
+void PrintCompleteDialog::on_close_clicked()
+{
+    setVisible(false);
+    sig_close();
     close();
 }
 
@@ -122,6 +206,19 @@ public:
     static SelectFilament *instSelectFilament;
     uint8_t pad0[0x1c];
     SelectFilament(QWidget *parent = 0);
+};
+
+// Complete declaration before UnloadFilament (definition of
+// on_cancel_clicked stays in the customTemp.cpp block below, VA order):
+// UnloadFilament's slots reference the CustomTemp singleton.
+class CustomTemp : public QWidget {
+public:
+    // complete-type forward copy of the singleton declaration below;
+    // instCustomTemp storage/definition unchanged.
+    static CustomTemp *instCustomTemp;
+    uint8_t pad0_fwd[0x20];
+    CustomTemp(QWidget *parent = 0);
+    void on_cancel_clicked();
 };
 
 class UnloadFilament : public QWidget {
@@ -258,128 +355,17 @@ void UnloadFilament::getTempValue(int temp)
 }
 
 // ============================================================
-// HotPlug
+// CustomTemp
 // ============================================================
 
-enum dev_action_t {
-    DEV_ADD = 0,
-    DEV_REMOVE = 1
-};
+// Class declared above (before UnloadFilament); address-anchored body here.
+// firmwareExe .symtab: _ZN10CustomTemp14instCustomTempE @0x6a2190,
+// OBJECT GLOBAL sec26 (.bss), size 4. No CustomTemp::instCustomTemp symbol exists;
+// UnloadFilament::on_defineType_clicked loads 0x6a2190 (0x11f7a6).
 
-// Stock thread entry is hotPlugMonitor (@0xcea64, _Z14hotPlugMonitorPv):
-// HotPlug::start passes 0xcea64 as pthread start routine (0xce672).
-extern void *hotPlugMonitor(void *arg);
-
-class HotPlug {
-public:
-    uint8_t pad0[8];
-    pthread_t m_thread; // +0x08
-
-    void cameraNotifyEvent(dev_action_t action);
-    void StartSearchUdisk();
-    bool stop();
-    void emitCameraNotifyEvent(dev_action_t action);
-    bool start();
-};
-
-// ADDRESS: FIRMWAREEXE 0x000cd4bc
-bool HotPlug::stop()
+// ADDRESS: FIRMWAREEXE 0x0017d7d8
+void CustomTemp::on_cancel_clicked()
 {
-    if (m_thread != 0) {
-        pthread_cancel(m_thread);
-        m_thread = 0;
-    }
-    return true;
-}
-
-// ADDRESS: FIRMWAREEXE 0x000cd4d8
-void HotPlug::emitCameraNotifyEvent(dev_action_t action)
-{
-    cameraNotifyEvent(action);
-}
-
-// ADDRESS: FIRMWAREEXE 0x000ce668
-bool HotPlug::start()
-{
-    if (m_thread != 0) {
-        return true;
-    }
-    if (pthread_create(&m_thread, 0, hotPlugMonitor, this) != 0) {
-        perror("HotPlug pthread_create failed");
-        return false;
-    }
-    StartSearchUdisk();
-    qDebug("HotPlug start success");
-    return true;
-}
-
-// ============================================================
-// PrintCompleteDialog & CompletePrintDialog
-// ============================================================
-
-class PrintCompleteDialog : public QWidget {
-public:
-    void sig_confirm();
-    void sig_next();
-    void sig_close();
-
-    void on_confirm_clicked();
-    void on_next_clicked();
-    void on_close_clicked();
-};
-
-// ADDRESS: FIRMWAREEXE 0x000d146c
-void PrintCompleteDialog::on_confirm_clicked()
-{
-    setVisible(false);
-    sig_confirm();
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x000d1488
-void PrintCompleteDialog::on_next_clicked()
-{
-    setVisible(false);
-    sig_next();
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x000d14a4
-void PrintCompleteDialog::on_close_clicked()
-{
-    setVisible(false);
-    sig_close();
-    close();
-}
-
-class CompletePrintDialog : public QWidget {
-public:
-    void sig_next();
-    void sig_close();
-
-    void setStateClear();
-    void on_close_clicked();
-    void on_next_clicked();
-};
-
-// ADDRESS: FIRMWAREEXE 0x002354a4
-void CompletePrintDialog::setStateClear()
-{
-    sig_close();
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x002354b8
-void CompletePrintDialog::on_close_clicked()
-{
-    sig_close();
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x002354cc
-void CompletePrintDialog::on_next_clicked()
-{
-    sig_next();
     close();
 }
 
@@ -481,6 +467,37 @@ void GuiderLevelPrint::on_drop_clicked()
         GuiderFilament::instGuiderFilament = new GuiderFilament(0);
         GuiderFilament::instGuiderFilament->setVisible(true);
     }
+    close();
+}
+
+class CompletePrintDialog : public QWidget {
+public:
+    void sig_next();
+    void sig_close();
+
+    void setStateClear();
+    void on_close_clicked();
+    void on_next_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x002354a4
+void CompletePrintDialog::setStateClear()
+{
+    sig_close();
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002354b8
+void CompletePrintDialog::on_close_clicked()
+{
+    sig_close();
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002354cc
+void CompletePrintDialog::on_next_clicked()
+{
+    sig_next();
     close();
 }
 

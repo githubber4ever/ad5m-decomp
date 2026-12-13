@@ -1,3 +1,11 @@
+// TU layout: global Utils -O2 -std=gnu++11, single original TU Utils.cpp
+// (firmwareExe .symtab: Utils cluster 0x00216b18-0x00216f20; leftTrim
+// 0x216b18 through split 0x216f20 in VA order, all 9 same flags - see
+// rebrew-functions.toml). Distinct from ffsdk::Utils (-O0, ff_batch8_ffsdk2.cpp
+// Utils.cpp block) and from Utils::isThreadExists 0x216f0c bound to
+// ff_batch7_controllers.cpp (-O2); not merged here (binding-owned elsewhere).
+// Do not merge with -O0 ffsdk TUs.
+
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
