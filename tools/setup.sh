@@ -17,6 +17,23 @@ cd "$REPO_ROOT"
 FORCE="${FORCE:-0}"
 KEEP_TARBALLS="${KEEP_TARBALLS:-0}"
 
+# In a git worktree, .venv/build/toolchains live in the primary checkout.
+PRIMARY_ROOT=""
+if _common_dir="$(git -C "$REPO_ROOT" rev-parse --git-common-dir 2>/dev/null)"; then
+  PRIMARY_ROOT="$(dirname "$(cd "$REPO_ROOT" && cd "$_common_dir" 2>/dev/null && pwd)")"
+fi
+[ -n "$PRIMARY_ROOT" ] && [ "$PRIMARY_ROOT" = "$REPO_ROOT" ] && PRIMARY_ROOT=""
+
+primary_venv_bin() {
+  if [ -n "$PRIMARY_ROOT" ] && [ -x "$PRIMARY_ROOT/.venv/bin/$1" ]; then
+    printf '%s\n' "$PRIMARY_ROOT/.venv/bin/$1"
+  elif [ -x "$REPO_ROOT/../rebrew/.venv/bin/$1" ]; then
+    printf '%s\n' "$REPO_ROOT/../rebrew/.venv/bin/$1"
+  else
+    return 1
+  fi
+}
+
 log()  { printf '\033[1;34m[setup]\033[0m %s\n' "$*"; }
 ok()   { printf '  \033[1;32m[OK]\033[0m   %s\n' "$*"; }
 warn() { printf '  \033[1;33m[MISS]\033[0m %s\n' "$*"; }
@@ -201,7 +218,7 @@ setup_python_tools() {
 
   if command -v rebrew >/dev/null 2>&1 || \
      [ -x "$venv_dir/bin/rebrew" ] || \
-     [ -x "$REPO_ROOT/../rebrew/.venv/bin/rebrew" ]; then
+     primary_venv_bin rebrew >/dev/null 2>&1; then
     ok "rebrew CLI already available"
   else
     need_rebrew=1
@@ -209,6 +226,7 @@ setup_python_tools() {
 
   if command -v pytest >/dev/null 2>&1 || \
      [ -x "$venv_dir/bin/pytest" ] || \
+     primary_venv_bin pytest >/dev/null 2>&1 || \
      python3 -m pytest --version >/dev/null 2>&1; then
     ok "pytest already available"
   else
@@ -246,7 +264,7 @@ check_env() {
     fi
   done
 
-  if command -v pytest >/dev/null 2>&1 || [ -x "$REPO_ROOT/.venv/bin/pytest" ] || python3 -m pytest --version >/dev/null 2>&1; then
+  if command -v pytest >/dev/null 2>&1 || [ -x "$REPO_ROOT/.venv/bin/pytest" ] || primary_venv_bin pytest >/dev/null 2>&1 || python3 -m pytest --version >/dev/null 2>&1; then
     ok "host tool: pytest"
   else
     warn "host tool missing: pytest (run: make setup-tools)"
@@ -262,8 +280,8 @@ check_env() {
     ok "rebrew CLI: $(command -v rebrew)"
   elif [ -x "$REPO_ROOT/.venv/bin/rebrew" ]; then
     ok "rebrew CLI (local venv): $REPO_ROOT/.venv/bin/rebrew"
-  elif [ -x "$REPO_ROOT/../rebrew/.venv/bin/rebrew" ]; then
-    ok "rebrew CLI (sibling venv): $REPO_ROOT/../rebrew/.venv/bin/rebrew"
+  elif _pvb="$(primary_venv_bin rebrew 2>/dev/null)" && [ -n "$_pvb" ]; then
+    ok "rebrew CLI (venv): $_pvb"
   else
     warn "rebrew CLI not installed (run: make setup-tools)"
   fi
@@ -279,6 +297,9 @@ check_env() {
   if [ -f "$REPO_ROOT/build/upstream-libs/qt-4.8.6/include/QtCore/QString" ] && \
      [ -f "$REPO_ROOT/build/upstream-libs/qt-4.8.6/include/QtCore/qconfig.h" ]; then
     ok "Qt 4.8.6 headers staged: build/upstream-libs/qt-4.8.6/include"
+  elif [ -n "$PRIMARY_ROOT" ] && [ -f "$PRIMARY_ROOT/build/upstream-libs/qt-4.8.6/include/QtCore/QString" ] && \
+     [ -f "$PRIMARY_ROOT/build/upstream-libs/qt-4.8.6/include/QtCore/qconfig.h" ]; then
+    ok "Qt 4.8.6 headers staged: build/upstream-libs/qt-4.8.6/include (primary checkout)"
   else
     warn "Qt 4.8.6 headers not staged (run: make setup-qt)"
   fi
@@ -293,7 +314,7 @@ check_env() {
   for entry in "${tc_checks[@]}"; do
     local rel="${entry%%|*}"
     local label="${entry#*|}"
-    if [ -x "$REPO_ROOT/$rel" ]; then
+    if [ -x "$REPO_ROOT/$rel" ] || { [ -n "$PRIMARY_ROOT" ] && [ -x "$PRIMARY_ROOT/$rel" ]; }; then
       ok "toolchain: $label"
     else
       warn "toolchain missing: $label"
