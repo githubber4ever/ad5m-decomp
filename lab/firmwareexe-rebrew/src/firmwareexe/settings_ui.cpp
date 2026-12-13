@@ -16,12 +16,14 @@
 //  data=_ZL21qt_meta_data_Settings (0x3d5990, 1380B: revision 6,
 //    66 methods, signalCount 8),
 //  extradata=_ZN8Settings25staticMetaObjectExtraDataE (0x3d6018, 8B)}.
-// Peer bases: PolarConfig/WaitMovieDialog are QDialog per
-// _ZTI11PolarConfig/_ZTI15WaitMovieDialog (ff_batch9_qwidget_thunks.cpp,
-// ff_batch11_moreinfo.cpp wait-movie note). FlashConfig stays QWidget:
-// ff_batch9_qwidget_thunks.cpp lists it QWidget, conflicting with
-// ff_batch9_moc03.cpp's QDialog qt_metacall stub; binary absent in this
-// worktree, so no guess (empty stubs: sizeof unchanged either way).
+// Peer bases per typeinfo in binary: PolarConfig/WaitMovieDialog ->
+// QDialog (_ZTI11PolarConfig@0x3de200, _ZTI15WaitMovieDialog@0x3d8a4c),
+// FlashConfig -> QWidget (_ZTI11FlashConfig@0x3dc0e8, base TI at +8).
+// Ui_Settings per-field ctor+setObjectName in Ui_Settings::setupUi
+// @0x834c4; Settings flags per initSetting*Widget stores
+// (0x756d8/0x7586c/0x75b14). Qt headers (../third_party/qt via
+// build/upstream-libs) are absent in worktrees; stub bases below
+// preserve the proven offsets, so no Qt include is added here.
 struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
@@ -86,6 +88,17 @@ public:
 };
 
 class QPushButton : public QAbstractButton {
+};
+
+// QToolButton ctor _ZN11QToolButtonC1EP7QWidget in setupUi; same
+// QAbstractButton surface (setIcon/setText/setEnabled) as QPushButton.
+class QToolButton : public QAbstractButton {
+};
+
+class QFrame : public QWidget {
+};
+
+class QTabWidget : public QWidget {
 };
 
 class QDialog : public QWidget {
@@ -270,35 +283,136 @@ public:
     static MainWindow *instMainWindow; // _ZN10MainWindow14instMainWindowE
 };
 
+// Ui_Settings layout from Ui_Settings::setupUi @0x834c4: each field's
+// ctor PLT + setObjectName string immediately after its [r4,#off] store.
+// Types: QWidget C1, QLabel C1, QPushButton C1, QToolButton C1, QFrame C1.
 struct Ui_Settings {
-    QWidget *tabWidget;    // +0x00
-    uint8_t pad0[0x94 - 0x04];
-    QWidget *cloudPage;      // +0x94
-    uint8_t pad1[0xb4 - 0x98];
-    QWidget *btnStart;       // +0xb4
-    uint8_t pad2[0xbc - 0xb8];
-    QWidget *btnBoxLevel;    // +0xbc
-    uint8_t pad3[0xc8 - 0xc0];
-    QPushButton *move_1;     // +0xc8
-    QPushButton *move_10;    // +0xcc
-    QPushButton *move_50;    // +0xd0
-    uint8_t pad4[0xd8 - 0xd4];
-    QWidget *btnBoxVitration; // +0xd8
-    QPushButton *btnPosition; // +0xdc
-    uint8_t pad5[0x174 - 0xe0];
-    QWidget *filterWidget;   // +0x174
-    uint8_t pad6[0x188 - 0x178];
-    QWidget *manualWidget;   // +0x188
-    uint8_t pad7[0x1b0 - 0x18c];
-    QPushButton *cameraVideo; // +0x1b0
-    QPushButton *camera;      // +0x1b4
-    uint8_t pad8[0x1c4 - 0x1b8];
-    QWidget *widgetCameraVideo;   // +0x1c4
-    QWidget *widgetCameraPicture; // +0x1c8
-    uint8_t pad9[0x1d8 - 0x1cc];
-    QPushButton *internal;   // +0x1d8
-    uint8_t pad10[0x1e8 - 0x1dc];
-    QPushButton *external;   // +0x1e8
+    QTabWidget *tabWidget;       // +0x00 "tabWidget"
+    QWidget *tabManual;          // +0x04 "tabManual"
+    QWidget *moveWidget;         // +0x08 "moveWidget"
+    QPushButton *move_y_up;      // +0x0c "move_y_up"
+    QPushButton *move_x_left;    // +0x10 "move_x_left"
+    QPushButton *move_x_right;   // +0x14 "move_x_right"
+    QPushButton *move_y_down;    // +0x18 "move_y_down"
+    QPushButton *move_z_up;      // +0x1c "move_z_up"
+    QPushButton *move_z_down;    // +0x20 "move_z_down"
+    QToolButton *xyIcon;         // +0x24 "xyIcon"
+    QToolButton *move_10;        // +0x28 "move_10"
+    QToolButton *move_50;        // +0x2c "move_50"
+    QToolButton *move_100;       // +0x30 "move_100"
+    QToolButton *move_home;      // +0x34 "move_home"
+    QToolButton *zIcon;          // +0x38 "zIcon"
+    QToolButton *xyzMutex;       // +0x3c "xyzMutex" (widget, not QMutex)
+    QPushButton *pos;            // +0x40 "pos"
+    QPushButton *yAxis;          // +0x44 "yAxis"
+    QPushButton *zAxis;          // +0x48 "zAxis"
+    QPushButton *xAxis;          // +0x4c "xAxis"
+    QPushButton *xAxis_2;        // +0x50 "xAxis_2"
+    QPushButton *yAxis_2;        // +0x54 "yAxis_2"
+    QPushButton *zAxis_2;        // +0x58 "zAxis_2"
+    QToolButton *move_test;      // +0x5c "move_test"
+    QToolButton *move_1;         // +0x60 "move_1"
+    QWidget *tabNetwork;         // +0x64 "tabNetwork"
+    QWidget *widget_3;           // +0x68 "widget_3"
+    QToolButton *network_eth;    // +0x6c "network_eth"
+    QToolButton *network_wifi;   // +0x70 "network_wifi"
+    QToolButton *network_host;   // +0x74 "network_host"
+    QToolButton *network_static; // +0x78 "network_static"
+    QLabel *network_wifi_icon;   // +0x7c "network_wifi_icon"
+    QLabel *network_eth_icon;    // +0x80 "network_eth_icon"
+    QLabel *network_host_icon;   // +0x84 "network_host_icon"
+    QLabel *network_static_icon; // +0x88 "network_static_icon"
+    QLabel *network_mode_icon;   // +0x8c "network_mode_icon"
+    QToolButton *network_mode;   // +0x90 "network_mode"
+    QWidget *tabCloud;           // +0x94 "tabCloud"
+    QWidget *widget_10;          // +0x98 "widget_10"
+    QLabel *boxPrinterOs;        // +0x9c "boxPrinterOs"
+    QLabel *boxFlashCloud;       // +0xa0 "boxFlashCloud"
+    QToolButton *btnPrinterOs;   // +0xa4 "btnPrinterOs"
+    QToolButton *btnFlashCloud;  // +0xa8 "btnFlashCloud"
+    QToolButton *btnApp;         // +0xac "btnApp"
+    QWidget *tabCalibration;     // +0xb0 "tabCalibration"
+    QWidget *readyWidget;        // +0xb4 "readyWidget"
+    QLabel *readyTip;            // +0xb8 "readyTip"
+    QToolButton *start;          // +0xbc "start"
+    QPushButton *btnBoxLevel;    // +0xc0 "btnBoxLevel"
+    QPushButton *btnBoxVitration;// +0xc4 "btnBoxVitration" (stock spelling)
+    QToolButton *boxLevel;       // +0xc8 "boxLevel"
+    QToolButton *boxVitration;   // +0xcc "boxVitration"
+    QToolButton *boxPid;         // +0xd0 "boxPid"
+    QPushButton *btnBoxPid;      // +0xd4 "btnBoxPid"
+    QWidget *calibrateWidget;    // +0xd8 "calibrateWidget"
+    QLabel *stepTip;             // +0xdc "stepTip" (label, setText target)
+    QFrame *framePrePrint;       // +0xe0 "framePrePrint"
+    QLabel *step2_tip;           // +0xe4 "step2_tip"
+    QToolButton *step1;          // +0xe8 "step1"
+    QToolButton *step3;          // +0xec "step3"
+    QLabel *step3_tip;           // +0xf0 "step3_tip"
+    QToolButton *step2;          // +0xf4 "step2"
+    QLabel *step1_tip;           // +0xf8 "step1_tip"
+    QLabel *line;                // +0xfc "line"
+    QToolButton *step4;          // +0x100 "step4"
+    QLabel *step4_tip;           // +0x104 "step4_tip"
+    QLabel *remain;              // +0x108 "remain"
+    QWidget *dataWidget;         // +0x10c "dataWidget"
+    QLabel *point4;              // +0x110 "point4"
+    QLabel *point5;              // +0x114 "point5"
+    QLabel *point1;              // +0x118 "point1"
+    QLabel *point3;              // +0x11c "point3"
+    QLabel *point2;              // +0x120 "point2"
+    QLabel *point9;              // +0x124 "point9"
+    QLabel *point6;              // +0x128 "point6"
+    QLabel *point10;             // +0x12c "point10"
+    QLabel *point8;              // +0x130 "point8"
+    QLabel *point7;              // +0x134 "point7"
+    QLabel *point11;             // +0x138 "point11"
+    QLabel *point12;             // +0x13c "point12"
+    QLabel *point13;             // +0x140 "point13"
+    QLabel *point14;             // +0x144 "point14"
+    QLabel *point15;             // +0x148 "point15"
+    QLabel *point18;             // +0x14c "point18"
+    QLabel *point17;             // +0x150 "point17"
+    QLabel *point19;             // +0x154 "point19"
+    QLabel *point16;             // +0x158 "point16"
+    QLabel *point20;             // +0x15c "point20"
+    QLabel *point23;             // +0x160 "point23"
+    QLabel *point25;             // +0x164 "point25"
+    QLabel *point24;             // +0x168 "point24"
+    QLabel *point21;             // +0x16c "point21"
+    QLabel *point22;             // +0x170 "point22"
+    QWidget *errorWidget;        // +0x174 "errorWidget"
+    QToolButton *zAutoStop;      // +0x178 "zAutoStop"
+    QLabel *warn;                // +0x17c "warn"
+    QToolButton *zAutoAgain;     // +0x180 "zAutoAgain"
+    QLabel *warnRed;             // +0x184 "warnRed"
+    QWidget *pidWidget;          // +0x188 "pidWidget"
+    QWidget *doWidget;           // +0x18c "doWidget"
+    QLabel *pidTip;              // +0x190 "pidTip"
+    QLabel *tempTip;             // +0x194 "tempTip"
+    QWidget *comWidget;          // +0x198 "comWidget"
+    QLabel *comIcon;             // +0x19c "comIcon"
+    QLabel *comTip;              // +0x1a0 "comTip"
+    QWidget *tabCamera;          // +0x1a4 "tabCamera"
+    QWidget *widget_11;          // +0x1a8 "widget_11"
+    QToolButton *cameraVideo;    // +0x1ac "cameraVideo"
+    QToolButton *cameraSwitch;   // +0x1b0 "cameraSwitch"
+    QToolButton *videoSwitch;    // +0x1b4 "videoSwitch"
+    QToolButton *camera;         // +0x1b8 "camera"
+    QToolButton *cameraPicture;  // +0x1bc "cameraPicture"
+    QToolButton *video;          // +0x1c0 "video"
+    QLabel *pictureIcon;         // +0x1c4 "pictureIcon"
+    QLabel *videoIcon;           // +0x1c8 "videoIcon"
+    QWidget *tabFilter;          // +0x1cc "tabFilter"
+    QLabel *levelTip1;           // +0x1d0 "levelTip1"
+    QWidget *widget;             // +0x1d4 "widget"
+    QToolButton *internal;       // +0x1d8 "internal"
+    QLabel *internalTip;         // +0x1dc "internalTip"
+    QWidget *widget_2;           // +0x1e0 "widget_2"
+    QLabel *externalTip;         // +0x1e4 "externalTip"
+    QToolButton *external;       // +0x1e8 "external"
+    QLabel *levelTip1_2;         // +0x1ec "levelTip1_2"
+    QLabel *hideFilter;          // +0x1f0 "hideFilter"
+    QLabel *hideCamera;          // +0x1f4 "hideCamera"
 };
 
 class Settings : public QDialog {
@@ -307,16 +421,25 @@ public:
     SerialObject *m_serial; // +0x14
     Ui_Settings *ui;        // +0x18
     uint8_t pad1[0x24 - 0x1c];
-    bool m_cameraRunning;   // +0x24
-    bool m_cameraVideoStatus; // +0x25
+    // +0x24: getCameraRunning() result cached here in
+    // initSettingCameraWidget @0x75b2c, cleared (false) before
+    // openCamera; changeCameraPage @0x78f54 writes true here
+    // (ff_batch11_kb_temp.cpp m_cameraStatus). Not a live query.
+    bool m_cameraStatus;    // +0x24
+    bool m_cameraVideoStatus; // +0x25: getCameraVideoStatus() @0x75b14
     uint8_t pad1a[0x1dc - 0x26];
-    bool calibrationFlag;   // +0x1dc
-    bool btnPositionFlag;   // +0x1dd
-    bool preAutoCalibration; // +0x1de
+    // initSettingCalibrationWidget @0x756d8 stores 1,1,0 in order.
+    bool m_levelChecked;    // +0x1dc (ff_batch11_kb_temp.cpp)
+    bool m_vitrationChecked;// +0x1dd (stock spelling)
+    bool m_pidChecked;      // +0x1de
     uint8_t pad1b[0x1f0 - 0x1df];
-    bool m_cloudFlag;       // +0x1f0
-    bool m_isCameraInit;    // +0x1f1
-    bool m_cameraOpenRequested; // +0x1f2
+    // +0x1f0 cleared by every initSetting*Widget except Camera (sets
+    // 1); cleared by on_tabWidget_currentChanged tabs 0/1/default.
+    // Canonical name m_cameraWidgetInited (ff_batch11_kb_temp.cpp,
+    // gates changeCameraPage); alias kept for sibling-TU readers.
+    bool m_cameraWidgetInited; // +0x1f0
+    bool m_isCameraInit;    // +0x1f1: tested @0x75db4, set @0x75de4
+    bool m_cameraOpenRequested; // +0x1f2: set @0x75ddc before openCamera
 
     static const QMetaObject staticMetaObject;
     static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
@@ -373,13 +496,13 @@ public:
 // ADDRESS: FIRMWAREEXE 0x000756c8
 void Settings::initSettingMaualWidget()
 {
-    m_cloudFlag = false;
+    m_cameraWidgetInited = false;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000756d0
 void Settings::initSettingNetworkWidget()
 {
-    m_cloudFlag = false;
+    m_cameraWidgetInited = false;
 }
 
 static QString ICON_PATH;
@@ -388,29 +511,29 @@ static QString ICON_PATH;
 // SYMBOL: _ZN8Settings28initSettingCalibrationWidgetEv
 void Settings::initSettingCalibrationWidget()
 {
-    m_cloudFlag = false;
-    ui->btnStart->setVisible(true);
-    ui->btnBoxLevel->setVisible(true);
-    ui->btnBoxVitration->setVisible(false);
-    ui->filterWidget->setVisible(false);
-    ui->manualWidget->setVisible(false);
-    ui->move_1->setEnabled(true);
-    ui->move_10->setEnabled(true);
-    ui->move_50->setEnabled(true);
-    ui->move_50->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
-    ui->move_1->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
-    ui->move_10->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
-    calibrationFlag = true;
-    btnPositionFlag = true;
-    preAutoCalibration = false;
-    ui->btnPosition->setText(tr("0.00", ""));
+    m_cameraWidgetInited = false;
+    ui->readyWidget->setVisible(true);
+    ui->start->setVisible(true);
+    ui->calibrateWidget->setVisible(false);
+    ui->errorWidget->setVisible(false);
+    ui->pidWidget->setVisible(false);
+    ui->boxLevel->setEnabled(true);
+    ui->boxVitration->setEnabled(true);
+    ui->boxPid->setEnabled(true);
+    ui->boxPid->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+    ui->boxLevel->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+    ui->boxVitration->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+    m_levelChecked = true;
+    m_vitrationChecked = true;
+    m_pidChecked = false;
+    ui->stepTip->setText(tr("0.00", ""));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007586c
 // SYMBOL: _ZN8Settings23initSettingFilterWidgetEv
 void Settings::initSettingFilterWidget()
 {
-    m_cloudFlag = false;
+    m_cameraWidgetInited = false;
     if (getConfigFile()->configFile()->getInternalFilter()) {
         ui->internal->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
     } else {
@@ -427,21 +550,21 @@ void Settings::initSettingFilterWidget()
 // SYMBOL: _ZN8Settings23initSettingCameraWidgetEv
 void Settings::initSettingCameraWidget()
 {
-    m_cloudFlag = true;
-    m_cameraRunning = ffsdk::Singleton<CameraFacade>::instance()->getCameraRunning();
-    if (m_cameraRunning) {
-        ui->cameraVideo->setIcon(QIcon(ICON_PATH + "ON.png"));
+    m_cameraWidgetInited = true;
+    m_cameraStatus = ffsdk::Singleton<CameraFacade>::instance()->getCameraRunning();
+    if (m_cameraStatus) {
+        ui->cameraSwitch->setIcon(QIcon(ICON_PATH + "ON.png"));
     } else {
-        ui->cameraVideo->setIcon(QIcon(ICON_PATH + "OFF.png"));
+        ui->cameraSwitch->setIcon(QIcon(ICON_PATH + "OFF.png"));
     }
     m_cameraVideoStatus = getConfigFile()->configFile()->getCameraVideoStatus();
     if (m_cameraVideoStatus) {
-        ui->camera->setIcon(QIcon(ICON_PATH + "ON.png"));
+        ui->videoSwitch->setIcon(QIcon(ICON_PATH + "ON.png"));
     } else {
-        ui->camera->setIcon(QIcon(ICON_PATH + "OFF.png"));
+        ui->videoSwitch->setIcon(QIcon(ICON_PATH + "OFF.png"));
     }
-    ui->widgetCameraVideo->setVisible(false);
-    ui->widgetCameraPicture->setVisible(false);
+    ui->pictureIcon->setVisible(false);
+    ui->videoIcon->setVisible(false);
     if (m_cameraVideoStatus) {
         if (ffsdk::Singleton<CameraFacade>::instance()->getCameraRunning()) {
             return;
@@ -452,10 +575,10 @@ void Settings::initSettingCameraWidget()
         if (MainWindow::instMainWindow->isCameraOpBusy()) {
             return;
         }
-        m_cameraRunning = false;
-        ui->cameraVideo->setEnabled(true);
+        m_cameraStatus = false;
         m_cameraOpenRequested = true;
         m_isCameraInit = true;
+        ui->cameraSwitch->setEnabled(false);
         MainWindow::instMainWindow->openCamera();
     }
 }
@@ -467,7 +590,7 @@ void Settings::on_tabWidget_currentChanged(int index)
     switch (index) {
     case 0:
     case 1:
-        m_cloudFlag = false;
+        m_cameraWidgetInited = false;
         break;
     case 2:
         initSettingCloudWidget();
@@ -482,7 +605,7 @@ void Settings::on_tabWidget_currentChanged(int index)
         initSettingFilterWidget();
         break;
     default:
-        m_cloudFlag = false;
+        m_cameraWidgetInited = false;
         break;
     }
 }
@@ -514,7 +637,7 @@ void Settings::showFlashCloud()
         PolarConfig::instPolarConfig = 0;
     }
     if (!FlashConfig::instFlashConfig) {
-        FlashConfig::instFlashConfig = new FlashConfig(ui->cloudPage);
+        FlashConfig::instFlashConfig = new FlashConfig(ui->tabCloud);
         FlashConfig::instFlashConfig->show();
         update();
     }
@@ -528,7 +651,7 @@ void Settings::showPrinterOsCloud()
         FlashConfig::instFlashConfig = 0;
     }
     if (!PolarConfig::instPolarConfig) {
-        PolarConfig::instPolarConfig = new PolarConfig(ui->cloudPage);
+        PolarConfig::instPolarConfig = new PolarConfig(ui->tabCloud);
         PolarConfig::instPolarConfig->show();
         update();
     }
@@ -537,7 +660,7 @@ void Settings::showPrinterOsCloud()
 // ADDRESS: FIRMWAREEXE 0x00076528
 void Settings::initSettingCloudWidget()
 {
-    m_cloudFlag = false;
+    m_cameraWidgetInited = false;
     bool flash = getConfigFile()->configFile()->getFlashCloudStatus();
     bool polar = getConfigFile()->configFile()->getPrinterOsStatus();
     if (flash) {
