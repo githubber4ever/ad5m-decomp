@@ -78,8 +78,20 @@ int ffsdk::FileManager::rename(const std::string &oldPath, const std::string &ne
     return 0;
 }
 
+enum FileType {
+    TYPE_NONE = 0,
+    TYPE_FILE = 1,
+    TYPE_DIR = 2
+};
+
+// Canonical layout per ff_batch8_ffsdk.cpp / ff_batch11_print_wifi.cpp
+// (same enum values; FileInfo ctor 0x275508, copy/move ctors there).
 struct FileInfo {
-    uint32_t pad[5];
+    FileType type;      // +0x00
+    unsigned int size;  // +0x04
+    long mtime;         // +0x08
+    std::string name;   // +0x0c
+    std::string user;   // +0x10
 };
 
 struct AsyncCopyParam {

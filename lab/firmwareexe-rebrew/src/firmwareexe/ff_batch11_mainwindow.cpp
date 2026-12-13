@@ -367,21 +367,21 @@ public:
 
 struct Ui_MainWindow {
     uint8_t pad0a[0x04];
-    QWidget *w04;                   // +0x04
+    QWidget *guiderWidget;          // +0x04 (setupUi 0x5e305: setObjectName "guiderWidget", QWidget ctor)
     QPushButton *btnNext08;         // +0x08
     uint8_t pad0b[0x38];
     QPushButton *btnSkip44;         // +0x44
-    QLabel *label48;                // +0x48
-    QWidget *w4c;                   // +0x4c
+    QLabel *selectLan;              // +0x48 (setupUi: setObjectName "selectLan", QLabel ctor)
+    QWidget *mainWidget;            // +0x4c (setupUi: setObjectName "mainWidget", QWidget ctor)
     uint8_t pad0c[0x04];
     QGridLayout *gridLayout;        // +0x54
-    QWidget *w58;                   // +0x58
+    QWidget *widgetbar;             // +0x58 (setupUi: setObjectName "widgetbar", QWidget ctor)
     QStackedWidget *stacked5c;      // +0x5c
     uint8_t pad0d[0x18];
     QLabel *labelIp;                // +0x78
-    QLabel *labelRetry;             // +0x7c
-    QLabel *labelMem;               // +0x80
-    QWidget *w84;                   // +0x84
+    QLabel *pushButton;             // +0x7c (setupUi: setObjectName "pushButton"; doRetryTimes writes retry count)
+    QLabel *memInfo;                // +0x80 (setupUi: setObjectName "memInfo"; doDebugMemInfo writes it)
+    QWidget *widgetBtn;             // +0x84 (setupUi: setObjectName "widgetBtn", QWidget ctor)
     QPushButton *btnHome;           // +0x88 (Ui::MainWindow btnHome in ff_batch10_ui_core.cpp)
     QPushButton *btnSettings;       // +0x8c (w_8c/btnSettings + settings.png icon there)
     QPushButton *btnFilament;       // +0x90 (w_90/btnFilament + filament.png icon there)
@@ -624,7 +624,7 @@ bool MainWindow::getNetworkConnectStatus()
 // SYMBOL: _ZN10MainWindow12doRetryTimesEi
 void MainWindow::doRetryTimes(int times)
 {
-    ui->labelRetry->setText(QString().number(times));
+    ui->pushButton->setText(QString().number(times));
     if (!getMainNetworkIp().isEmpty()) {
         if (m_appClient) {
             m_appClient->appStartRegister();
@@ -636,14 +636,14 @@ void MainWindow::doRetryTimes(int times)
 // SYMBOL: _ZN10MainWindow14doDebugMemInfoEi
 void MainWindow::doDebugMemInfo(int mem)
 {
-    ui->labelMem->setText(QString().number(mem));
+    ui->memInfo->setText(QString().number(mem));
 }
 
 // ADDRESS: FIRMWAREEXE 0x00048820
 // SYMBOL: _ZN10MainWindow16doGuiderTranlateEv
 void MainWindow::doGuiderTranlate()
 {
-    ui->label48->setText(tr("Select the language"));
+    ui->selectLan->setText(tr("Select the language"));
     ui->btnSkip44->setText(tr("Skip"));
     ui->btnNext08->setText(tr("Next"));
 }
@@ -1185,11 +1185,11 @@ void MainWindow::showMainwindow()
 {
     qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
     pthread_mutex_lock(&m_pageMutex);
-    ui->w4c->show();
-    ui->w04->hide();
-    ui->w4c->move(0, 0);
-    ui->w58->show();
-    ui->w84->show();
+    ui->mainWidget->show();
+    ui->guiderWidget->hide();
+    ui->mainWidget->move(0, 0);
+    ui->widgetbar->show();
+    ui->widgetBtn->show();
     ui->btnBuild->show();
     ui->btnFilament->show();
     ui->btnSettings->show();
@@ -1220,15 +1220,15 @@ void MainWindow::doShowHome()
     pthread_mutex_lock(&m_pageMutex);
     ui->btnCalibration->setEnabled(false);
     ui->btnFilament->setEnabled(true);
-    ui->w58->show();
-    ui->w84->show();
-    ui->w4c->show();
-    ui->w04->hide();
+    ui->widgetbar->show();
+    ui->widgetBtn->show();
+    ui->mainWidget->show();
+    ui->guiderWidget->hide();
     closeFileListWidget();
     closeFilamentWidget();
     closeSettingsWidget();
     closeInfoWidget();
-    ui->w4c->move(0, 0);
+    ui->mainWidget->move(0, 0);
     m_mainWidget = MAIN_WIDGET_HOME;
     showMainIcon(MAIN_WIDGET_HOME);
     if (!Home::instHome) {
