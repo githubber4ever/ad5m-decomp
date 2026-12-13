@@ -359,6 +359,10 @@ void UpdateMainDialog::on_cancel_clicked()
 typedef void (*nim_logout_cb_t)(const char *, const void *);
 extern "C" void nim_client_logout(int logout_type, const char *json_extension, nim_logout_cb_t cb, const void *user_data);
 
+// Stock logout callback (_Z11NimLogoutCBPKcPKv, defined in ff_batch7_net.cpp);
+// no NimManager::onLogoutCallback symbol exists in firmwareExe .symtab.
+void NimLogoutCB(const char *, const void *);
+
 class NimManager : public QObject {
 public:
     uint8_t pad0[0x24];
@@ -367,7 +371,6 @@ public:
     uint8_t pad1[0x0a];
     bool m_delayLogin;    // +0x34 (nim_manager.cpp delayLogin)
 
-    static void onLogoutCallback(const char *res, const void *user_data);
     void sigNimLoginFailed();
     void stopConnectNim();
     void nimLoginFailed();
@@ -377,7 +380,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00254f30
 void NimManager::stopConnectNim()
 {
-    nim_client_logout(1, 0, &NimManager::onLogoutCallback, this);
+    nim_client_logout(1, 0, &NimLogoutCB, this);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00254fdc
@@ -390,6 +393,6 @@ void NimManager::nimLoginFailed()
 // ADDRESS: FIRMWAREEXE 0x00254fe8
 int NimManager::nimLogout()
 {
-    nim_client_logout(1, 0, &NimManager::onLogoutCallback, this);
+    nim_client_logout(1, 0, &NimLogoutCB, this);
     return 0;
 }
