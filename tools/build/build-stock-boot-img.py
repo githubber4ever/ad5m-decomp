@@ -110,6 +110,12 @@ def align_up(n: int, align: int) -> int:
     return ((n + align - 1) // align) * align
 
 
+def _validate_mtime(mtime: int) -> int:
+    if not 0 <= mtime <= 0xFFFFFFFF:
+        raise ValueError(f"mtime out of range (0..4294967295): {mtime}")
+    return mtime
+
+
 def _pad4(data: bytes) -> bytes:
     rem = len(data) % 4
     return data if rem == 0 else data + b"\x00" * (4 - rem)
@@ -125,6 +131,7 @@ def _cpio_newc_entry(
     nlink: int,
 ) -> bytes:
     """Encode a single SVR4 `newc` (070701) CPIO archive entry."""
+    _validate_mtime(mtime)
     name_bytes = name.encode("utf-8") + b"\x00"
     header = (
         f"070701"
@@ -152,6 +159,7 @@ def build_cpio_newc(entries: list[tuple[str, int, bytes]], *, mtime: int = 0) ->
     Paths are normalized to relative POSIX paths without leading `/` and sorted
     lexicographically. All entries use uid=0, gid=0, sequential inodes, and fixed `mtime`.
     """
+    _validate_mtime(mtime)
     normalized: list[tuple[str, int, bytes]] = []
     seen: set[str] = set()
     for raw_name, mode, data in entries:
@@ -203,7 +211,7 @@ def build_cpio_newc(entries: list[tuple[str, int, bytes]], *, mtime: int = 0) ->
 
 def compress_cpio_gz(cpio_bytes: bytes, *, mtime: int = 0) -> bytes:
     """Deterministically gzip-compress a CPIO archive with fixed mtime and no filename."""
-    return gzip.compress(cpio_bytes, compresslevel=9, mtime=mtime)
+    return gzip.compress(cpio_bytes, compresslevel=9, mtime=_validate_mtime(mtime))
 
 
 def build_initramfs_from_dir(root_dir: Path, *, mtime: int = 0) -> bytes:

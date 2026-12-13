@@ -63,7 +63,7 @@ struct region_domains {
     std::string s2;
     std::string s3;
     std::string s4;
-    ~region_domains();
+    ~region_domains() = default;
 };
 
 class Config {
@@ -78,10 +78,12 @@ public:
 // ADDRESS: FIRMWAREEXE 0x000ecc9c
 region_domains Config::getRegionDomains()
 {
-    m_mutex.lock();
-    region_domains r = *reinterpret_cast<region_domains *>(raw + 0x274);
-    m_mutex.unlock();
-    return r;
+    struct MutexGuard {
+        ffsdk::Mutex &mutex;
+        explicit MutexGuard(ffsdk::Mutex &m) : mutex(m) { mutex.lock(); }
+        ~MutexGuard() { mutex.unlock(); }
+    } guard(m_mutex);
+    return *reinterpret_cast<region_domains *>(raw + 0x274);
 }
 
 // ============================================================

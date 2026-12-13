@@ -1,14 +1,8 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <ctype.h>
 #include <string>
-#include <vector>
 #include <algorithm>
-
-extern "C" {
-int isspace(int c);
-int toupper(int c);
-int tolower(int c);
-}
 
 class Utils {
 public:
