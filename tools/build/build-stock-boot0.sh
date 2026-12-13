@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 # Build the source reconstruction candidate and optionally require an exact reference match.
 set -euo pipefail
+command -v python3 >/dev/null 2>&1 || { echo "required host tool missing: python3" >&2; exit 2; }
+# Resolve fresh output paths without GNU realpath -m (absent on BSD/macOS);
+# cf. build-stock-optee-standby.sh abs_path. strict realpath stays for
+# existing archive/reference/tool inputs.
+abs_path_missing_ok() {
+    python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1"
+}
 usage() {
     cat >&2 <<EOF
 usage: $0 [--commit-label LABEL] PINNED_SOURCE_TAR_GZ GCC72_PREFIX GCC46_PREFIX [STOCK_BOOT0_BIN] NEW_OUTPUT_DIR
@@ -45,13 +52,13 @@ if (( $# == 4 )); then
     cross=$2
     oldcross=$3
     reference=""
-    out=$(realpath -m "$4")
+    out=$(abs_path_missing_ok "$4")
 elif (( $# == 5 )); then
     archive=$(realpath "$1")
     cross=$2
     oldcross=$3
     reference=$(realpath "$4")
-    out=$(realpath -m "$5")
+    out=$(abs_path_missing_ok "$5")
 else
     usage
 fi
