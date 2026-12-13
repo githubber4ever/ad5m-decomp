@@ -39,10 +39,30 @@
 // _ZTIN5ffsdk10CommServer12CommListenerE @0x60ab18 (+8, flags 0x802);
 // _ZTV14ServerListener @0x3da2f8 (96B) secondary vtable has
 // offset-to-top -8 and _ZThn8_ D1/D0 thunks (@0x3da328/@0x3da32c).
+// Primary vtable @0x3da2f8: [0, _ZTI, metaObject@0x26a4ad,
+// qt_metacast@0x26a8e1, qt_metacall@0x26a921, D1@0xffb61, D0@0xffc49,
+// ...QtGui event slots..., cmdReceived@0x101d05, D0-thunk-target
+// 0xffc65] then secondary [-8, _ZTI, _ZThn8 D1/D0, _ZThn8 cmdReceived,
+// _ZThn8 dataReceived, CommListener::deviceEvent, cmd_default].
+// QObject stub must carry metaObject/qt_metacast/qt_metacall before
+// ~QObject (same order as polar_flash_client.cpp) or this TU emits
+// a 56B primary vtable with cmdReceived in the metaObject slot.
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
+};
+
 class QObject {
 public:
-    void *d_ptr;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
     virtual ~QObject();
+
+    void *d_ptr;
 };
 
 namespace ffsdk {
@@ -54,7 +74,11 @@ public:
     public:
         virtual ~CommListener();
         virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
-        virtual void dataReceived(const char *data, int len, bool &ok);
+        // Pure in stock _ZTVN5ffsdk10CommServer12CommListenerE
+        // @0x60aad8 (32B): [D1=0, D0=0, cmdReceived, __cxa_pure_virtual,
+        // deviceEvent, cmd_default]; non-pure here emitted a concrete
+        // dataReceived slot in the ServerListener secondary vtable.
+        virtual void dataReceived(const char *data, int len, bool &ok) = 0;
         virtual void deviceEvent(const DeviceEvent &e);
         // int return per symtab _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
         // @0x272440 (ffsdk.cpp def); void here mangled the same symbol
@@ -67,6 +91,9 @@ public:
 class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
 public:
     virtual ~ServerListener();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
     virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
     virtual void dataReceived(const char *data, int len, bool &ok);
 };

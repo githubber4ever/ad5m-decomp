@@ -37,18 +37,32 @@ struct QMetaObject {
     const void *extradata;
 };
 
+// _ZTV11GuiderStart @0x3e08d8 (264B .rodata): primary slots
+// [0, _ZTI, metaObject@0x26d3a9, qt_metacast@0x26d3dd,
+// qt_metacall@0x26d409, D1@0x18c609, D0@0x18c7b1, ...QWidget...]
+// then secondary (offset -8) [_ZThn8 D1/D0, ...]. Declaring only
+// qt_metacall emitted a 12B vtable with qt_metacall in the
+// metaObject slot; the chain below mirrors polar_flash_client.cpp
+// QObject order (metaObject/qt_metacast/qt_metacall/~QObject).
 class QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
 };
 
 class QWidget : public QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QDialog : public QWidget {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
@@ -58,7 +72,10 @@ public:
     void on_back_clicked();
     void on_drop_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~GuiderStart();
 };
 // ADDRESS: FIRMWAREEXE 0x0026d3bc
 // SYMBOL: _ZN11GuiderStart18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
