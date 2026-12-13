@@ -149,11 +149,16 @@ public:
     std::string m_platformAppUrl; // +0x268
     std::string m_platformHealthxUrl; // +0x26c
     std::string m_bootstrapUrl; // +0x270
-    std::string m_s0; // +0x274
-    uint8_t pad_278[0x10]; // +0x278..+0x287
+    std::string m_s0; // +0x274 (region_domains api/appUrl slot)
+    std::string m_s1; // +0x278 (ff_batch10_small.cpp Config / region_domains)
+    std::string m_s2; // +0x27c
+    std::string m_s3; // +0x280
+    std::string m_s4; // +0x284
     long long m_lastDomainSyncMs; // +0x288
     Json::Value m_platformJson; // +0x290
-    uint8_t pad_2a8[0x48]; // +0x2a8..+0x2ef
+    bool m_updateTestEnv; // +0x2a8 (ff_batch7_controllers.cpp Config)
+    bool m_manualEnvLock; // +0x2a9 (ff_batch7_controllers.cpp Config)
+    uint8_t pad_2aa[0x46]; // +0x2aa..+0x2ef
         } typed;
     };
     ffsdk::Mutex m_mutex;

@@ -54,7 +54,7 @@ public:
     // Canonical layout per ff_batch7_ui.cpp (ui/on_*_clicked/page);
     // the moc bodies below touch no members, so this is layout-only.
     MaintenanceDialogUi *ui;      // +0x14
-    void *pad_18;                 // +0x18
+    void *pad_18;                 // +0x18 (QString null-rep @0x6a1598 slot; ff_batch7_ui.cpp, no evidenced name)
     Enum_Maintenance_Page page;   // +0x1c
 
     void on_next_clicked();

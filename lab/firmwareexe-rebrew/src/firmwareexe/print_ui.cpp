@@ -104,6 +104,19 @@ struct QListData {
     inline int size() const { return d->end - d->begin; }
 };
 
+// Canonical element per ff_batch9_struct_dtors.cpp EXCLUDE_OBJECT
+// (dtor @0x150340) / ff_batch11_print_wifi.cpp m_exclude; this TU
+// only needs the list header (d pointer, 4B) and size().
+struct EXCLUDE_OBJECT {
+    std::string s_0; // +0x00
+    uint8_t pad_4[0x10];
+    std::string s_1; // +0x14
+};
+template <typename T> struct QList : QListData {
+    T *begin() const { return reinterpret_cast<T *>(d->begin); }
+    T *end() const { return reinterpret_cast<T *>(d->end); }
+};
+
 class CancelDialog : public QDialog { // _ZTI12CancelDialog base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     // _ZN12CancelDialog16instCancelDialogE @0x6a2560, .bss, 4B GLOBAL.
@@ -272,7 +285,7 @@ public:
     bool m_chamberFanFlag;    // +0x3e8
     uint8_t pad13[0x03];
     PrintSetInfo m_printSetInfo; // +0x3ec (ff_batch11_print_wifi.cpp)
-    QListData m_excludeList;  // +0x424
+    QList<EXCLUDE_OBJECT> m_excludeList;  // +0x424 (sizeof QListData == 4B header)
 
     static const QMetaObject staticMetaObject;
     static Print *instPrint;
