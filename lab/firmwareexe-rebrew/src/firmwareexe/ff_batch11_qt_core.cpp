@@ -1,6 +1,7 @@
 #include <QtCore/QString>
 #include <QtCore/QCoreApplication>
 #include <QtGui/QWidget>
+#include <QtGui/QDialog>
 #include <stdint.h>
 
 enum Machine_Status {
@@ -38,7 +39,9 @@ public:
     void setAsynGcodeAdjustChamberFan(QString cmd, QString val);
 };
 
-class WaitMovieDialog : public QWidget {
+// Canonical superclass QDialog (_ZTI15WaitMovieDialog base _ZTI7QDialog,
+// ff_batch7_ui.cpp/settings_ui.cpp); show() slot unchanged via QWidget.
+class WaitMovieDialog : public QDialog {
 public:
     uint8_t pad_14[0x28 - 0x14];
     static WaitMovieDialog *instWaitMovieDialog;
