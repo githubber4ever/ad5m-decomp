@@ -3190,22 +3190,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow12resetIsErrorEv"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T08:18:36+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:36:11+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00044e94".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "98bd4ef94d18bbc617ec7d51dd67dab2895bb8439b6798113afedacefa253cd9"
 reference_size = "12"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x44e94"
 context_hash = ""
 defines = "(none)"
-input_hash = "4ea9bdb0ab277d2ee5b37302d584c5405b8f1c0742a51434a6ec91ee5f99262c"
+input_hash = "824e1dc252597647b40aa385b642e5b4e6b2654356e2a87c1fbbd50558a1a36d"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
@@ -3213,7 +3214,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00044ea0"]
 size = 8
 file = "src/firmwareexe/main_window.cpp"
@@ -3222,22 +3223,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow16setPrintTimeUsedEi"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T08:18:36+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:37:09+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00044ea0".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "740efb87b72e37caf5773c5e7d2ca4a2a08021e4adac4f85c88bbfb26e6521d4"
 reference_size = "8"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x44ea0"
 context_hash = ""
 defines = "(none)"
-input_hash = "a321521e9288b3d3383aaff1822979c7b5c1cad94fca4f3724f5bf80dc0a95f3"
+input_hash = "03607097edb90774192665add9f2343cb9fa038e2274dfa79420bf1e6fe9d293"
 aligned_pairs = 3
 target_instructions = 3
 candidate_instructions = 3
@@ -3245,7 +3247,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00044ea8"]
 size = 6
 file = "src/firmwareexe/main_window.cpp"
@@ -3254,22 +3256,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow17setPrintBuildTimeEi"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T08:18:36+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:37:19+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00044ea8".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "1659035703c87503020947e6a08cc0afcf77c0e71a13a1d9777a3dbb48dbc552"
 reference_size = "6"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x44ea8"
 context_hash = ""
 defines = "(none)"
-input_hash = "a1fc4fdbc24cdd23f3c6a354c67d5270ff0df90323ae3cffeb6ad846e22b08c6"
+input_hash = "4624a9c96eaa1fc415fe2569f449828e6704b23d55b41319e4c6e01e12919a49"
 aligned_pairs = 2
 target_instructions = 2
 candidate_instructions = 2
@@ -3277,7 +3280,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000457cc"]
 size = 8
 file = "src/firmwareexe/main_window.cpp"
@@ -3286,22 +3289,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow15cameraOpenDelayEv"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T08:18:36+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:37:26+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000457cc".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "da031de6b29e2bf87d74178e850de4937025b58234408a8a46a3c0f275e36a66"
 reference_size = "8"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x457cc"
 context_hash = ""
 defines = "(none)"
-input_hash = "e05982cd5d49958690a38cd94b4dab1effcc19f40ed677bb74094f17645727b3"
+input_hash = "66c56f7cf44e8edb292c9d8e721872a7948f5e02444b1b63f35e6b0c272a00f0"
 aligned_pairs = 3
 target_instructions = 3
 candidate_instructions = 3
@@ -3309,7 +3313,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000465c0"]
 size = 138
 file = "src/firmwareexe/main_window.cpp"
@@ -3318,22 +3322,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow22getEnableWhenWaitMovieERbS0_S0_S0_S0_S0_"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T08:18:36+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:37:33+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000465c0".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "c9a816d779fb53f29c3ed58fd264a86d03b47a1007aa0149598654255c0b8791"
 reference_size = "138"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x465c0"
 context_hash = ""
 defines = "(none)"
-input_hash = "b2898b1482c4b889081702998a2492cb67cedf09e494d4fb174175cae96927f8"
+input_hash = "47dc274d7e687c0c8cb1370223f8da850aa185da7c11531fb4988be8dea4d94e"
 aligned_pairs = 42
 target_instructions = 42
 candidate_instructions = 42
@@ -3341,7 +3346,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00067be4"]
 size = 8
 file = "src/firmwareexe/flashforge_ui.cpp"
@@ -4094,22 +4099,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow9testPrintEv"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T12:41:24+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:37:40+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000449dc".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
 reference_size = "2"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x449dc"
 context_hash = ""
 defines = "(none)"
-input_hash = "5a1089afdfdc2d320f2b8290187d6dcf9d2983d270b04134df3e63a1af1d7f37"
+input_hash = "5bc81e9b0a4125da723a061a7ba1d0663a541ae9301bd93a7ef96164c4b291d7"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -4117,7 +4123,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00046144"]
 size = 2
 file = "src/firmwareexe/main_window.cpp"
@@ -4126,22 +4132,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow28slot_getShotPictureFromFlashEv"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T12:41:24+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:37:47+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00046144".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
 reference_size = "2"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x46144"
 context_hash = ""
 defines = "(none)"
-input_hash = "b51d52b64ecc1e0037847f286d95e42d204fbc0eec3dae3177920ea3932932b6"
+input_hash = "d89779888975aed877ba84a699bfd529d991d697ff03b7bdbe65e1684c6f8a4a"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -4149,7 +4156,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000464f4"]
 size = 2
 file = "src/firmwareexe/main_window.cpp"
@@ -4158,22 +4165,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow16updateMainwindowEv"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T12:41:24+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:37:56+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000464f4".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
 reference_size = "2"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x464f4"
 context_hash = ""
 defines = "(none)"
-input_hash = "1e733d4bf7bd1a323238ca558bf64dbe48ca6250e028db1d8067140d21228458"
+input_hash = "f21c47b1a78ef3be3ffc531abdce6471ec6c6ba4ca5a7f5f87167871bf70f69a"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -4181,7 +4189,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0004659c"]
 size = 8
 file = "src/firmwareexe/main_window.cpp"
@@ -4190,22 +4198,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow16resetPrintStatusEv"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T12:41:24+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:38:04+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0004659c".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "fc330558f0dd76d3d5e016f3754a6dd44c0732d4d5b3c26856bcc1f1df76e43b"
 reference_size = "8"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x4659c"
 context_hash = ""
 defines = "(none)"
-input_hash = "8013e1f7d9ab864b80301024c4ae115df4531ced9c68c8bb71e00377a7324d57"
+input_hash = "fcd6cbae7d43c4ef5660d447f63919f1432d0f70edd8c7bf84dca2e64b5f3b67"
 aligned_pairs = 3
 target_instructions = 3
 candidate_instructions = 3
@@ -4213,7 +4222,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000465a4"]
 size = 2
 file = "src/firmwareexe/main_window.cpp"
@@ -4222,22 +4231,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow17updatePrinterNameEv"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T12:41:24+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:38:10+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000465a4".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
 reference_size = "2"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x465a4"
 context_hash = ""
 defines = "(none)"
-input_hash = "2957d77d2af6637aaca638fa86c9c498d92c2b5a782feadde5fac6a821c717af"
+input_hash = "dd36773e1112d14aa7ed2ba248d97ba7539820a6798b0b9732275a3b30412535"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -4245,7 +4255,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0004664c"]
 size = 2
 file = "src/firmwareexe/main_window.cpp"
@@ -4254,22 +4264,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow18on_top_bed_clickedEv"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T12:41:24+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:38:16+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0004664c".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
 reference_size = "2"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x4664c"
 context_hash = ""
 defines = "(none)"
-input_hash = "0ddce76653a0c01c0f8c1605ec7133099d4f335ef533ba76289507ee6e4e56ca"
+input_hash = "1f20ba910a15faa6c3abe26864b962cc30116645b84e4796d180164e8fa6916f"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -4277,7 +4288,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00046650"]
 size = 2
 file = "src/firmwareexe/main_window.cpp"
@@ -4286,22 +4297,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow18on_top_bed_pressedEv"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T12:41:24+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:38:19+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00046650".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
 reference_size = "2"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x46650"
 context_hash = ""
 defines = "(none)"
-input_hash = "b53a507f16f48999c1ba778fde4cd7c07a5873bf63e35932128601faa05c7709"
+input_hash = "e14bc76f59866573df8f082cced414a3d0a555a497ee70641926f3d85c5ba206"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -4309,7 +4321,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00046654"]
 size = 2
 file = "src/firmwareexe/main_window.cpp"
@@ -4318,22 +4330,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow19on_top_bed_releasedEv"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T12:41:24+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:38:23+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00046654".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
 reference_size = "2"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x46654"
 context_hash = ""
 defines = "(none)"
-input_hash = "8b0a3fa026f14bf0a182f93fea0864ac5d353080596d3a13c3fee0b941d1be68"
+input_hash = "e74890ef766c6295c3f0cebd78e1c04d75ff2c5755589ceead1e8b6ea58ed375"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -4341,7 +4354,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000b5500"]
 size = 2
 file = "src/firmwareexe/serial_object.cpp"
@@ -9182,22 +9195,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow18mainUploadFileListEv"
 status = "RELOC"
 similarity = 50.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:38:28+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00044910".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "073a52bfbd278f3031a3b166d7ae4b77460141ab91cf7c677058a088624b269a"
 reference_size = "8"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x44910"
 context_hash = ""
 defines = "(none)"
-input_hash = "3d695f983070c7d7d4d7045cbd9cc3d7d47190951cda5f13e05938a85f92ec59"
+input_hash = "fe45ee693d3bd31a31e3e7f9ecd6e62686426e019ba8fc4d802ef9c1d652650d"
 aligned_pairs = 1
 target_instructions = 2
 candidate_instructions = 2
@@ -9205,7 +9219,7 @@ hunks = 1
 similarity = 50.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00044c98"]
 size = 22
 file = "src/firmwareexe/main_window.cpp"
@@ -9214,22 +9228,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow15stopRealPthreadEv"
 status = "RELOC"
 similarity = 71.428571
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:38:32+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00044c98".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "035a55a49fb2418af376346608faaf28efc27d5422edef2017590ed1bfcece52"
 reference_size = "22"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x44c98"
 context_hash = ""
 defines = "(none)"
-input_hash = "076dbd9abd37653971fa1eecb1de6dc557fbdee1a61a270d7d390f9f49c4b6a0"
+input_hash = "d7399c8ffe102e4715a55fb78e1b6e50de6fde615a4467a40ee3a943e09fe77a"
 aligned_pairs = 5
 target_instructions = 7
 candidate_instructions = 7
@@ -9237,7 +9252,7 @@ hunks = 2
 similarity = 71.428571
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0004512c"]
 size = 6
 file = "src/firmwareexe/main_window.cpp"
@@ -9246,22 +9261,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow22getNozzleRightRealTempEv"
 status = "RELOC"
 similarity = 50.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:38:38+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0004512c".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "6c65b6e639f5f8e585933f70c6f98865f3355179cbec366eb24ddf23158f8bb1"
 reference_size = "6"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x4512c"
 context_hash = ""
 defines = "(none)"
-input_hash = "0a391482e35ef4faf56d619d06bb9eda9c00e28d698b84183045a8a30c8078ab"
+input_hash = "8ba875017057caf56052ded29cd16cdbddd7d590f1505f4fc543546004efa5e4"
 aligned_pairs = 1
 target_instructions = 2
 candidate_instructions = 2
@@ -9269,7 +9285,7 @@ hunks = 1
 similarity = 50.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00045134"]
 size = 6
 file = "src/firmwareexe/main_window.cpp"
@@ -9278,22 +9294,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow24getNozzleRightTargetTempEv"
 status = "RELOC"
 similarity = 50.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:38:43+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00045134".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "a06b5bda2446465559af79986dc71b148fc0f0e24f59aec6356bfc7c789848b7"
 reference_size = "6"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x45134"
 context_hash = ""
 defines = "(none)"
-input_hash = "497499e7ac031683381c6c92fc70cead4ffa85d3cd69daf9156bb91076dd469d"
+input_hash = "9070b967fb3e9afedb5df544c9b35f7c90f6d72fd6750aa6bd168591aa6ebcb1"
 aligned_pairs = 1
 target_instructions = 2
 candidate_instructions = 2
@@ -9301,7 +9318,7 @@ hunks = 1
 similarity = 50.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0004513c"]
 size = 6
 file = "src/firmwareexe/main_window.cpp"
@@ -9310,22 +9327,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow14getWeightValueEv"
 status = "RELOC"
 similarity = 50.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:38:50+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0004513c".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "4b8ad80f20b13c77c17efe4112903923fbf2a9bc37c6a2aa4ee30591aab62386"
 reference_size = "6"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x4513c"
 context_hash = ""
 defines = "(none)"
-input_hash = "fbdaa7800a6e0b699f342e98440a3effbdc16ef37f8ae706eefae3769dd1b995"
+input_hash = "8eac3a4c8b80d858a6577453b73b39f6f75925fd753a52778020d63c82eed29f"
 aligned_pairs = 1
 target_instructions = 2
 candidate_instructions = 2
@@ -9333,7 +9351,7 @@ hunks = 1
 similarity = 50.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00045144"]
 size = 6
 file = "src/firmwareexe/main_window.cpp"
@@ -9342,22 +9360,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow12getTvocValueEv"
 status = "RELOC"
 similarity = 50.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:38:53+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00045144".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "42b33dfc684ba8a5a5ec5a554ee30f6e70a632027e29dffce5437b5cd50689dd"
 reference_size = "6"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x45144"
 context_hash = ""
 defines = "(none)"
-input_hash = "46c7a1a10e8596bdb6c4d08936323ae322c16b21830eb7617bc86c5c4c42e556"
+input_hash = "6bc1c9cd7fdfc5a32fcfb2d70e60bb399ceba77095e056ec9da9cc32bc1aab73"
 aligned_pairs = 1
 target_instructions = 2
 candidate_instructions = 2
@@ -9365,7 +9384,7 @@ hunks = 1
 similarity = 50.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0004514c"]
 size = 6
 file = "src/firmwareexe/main_window.cpp"
@@ -9374,22 +9393,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow14getBedRealTempEv"
 status = "RELOC"
 similarity = 50.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:38:59+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0004514c".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "d8d5ce357d0303e72b993f61ea9b0ff1010bedf074b4fed41c77e1304f61f154"
 reference_size = "6"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x4514c"
 context_hash = ""
 defines = "(none)"
-input_hash = "e224bac033237543f699a9d0fabd0beb06f1f4f2c2048f156b6993f68e4ab19f"
+input_hash = "98a90109fb03c78a2495bd2d4c8345ea5b7df471f230b2fdfeb377b1578d485c"
 aligned_pairs = 1
 target_instructions = 2
 candidate_instructions = 2
@@ -9397,7 +9417,7 @@ hunks = 1
 similarity = 50.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00045154"]
 size = 6
 file = "src/firmwareexe/main_window.cpp"
@@ -9406,22 +9426,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow16getBedTargetTempEv"
 status = "RELOC"
 similarity = 50.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:40:00+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00045154".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "ed8c60ab383f48188041ccd86466e048aa4ccc38a6b0168a2d680972ee4092dd"
 reference_size = "6"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x45154"
 context_hash = ""
 defines = "(none)"
-input_hash = "78555737679ff70fc37c20b3ce02a09fe4d8817e11725716d305797575a5bd5c"
+input_hash = "86272c58d67d1d0c39f950a1976d3ff1e008773142fff9c4221cc8ccdf4c21b0"
 aligned_pairs = 1
 target_instructions = 2
 candidate_instructions = 2
@@ -9429,7 +9450,7 @@ hunks = 1
 similarity = 50.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0004515c"]
 size = 12
 file = "src/firmwareexe/main_window.cpp"
@@ -9438,22 +9459,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow23mainAppFastUpdateStatusEv"
 status = "RELOC"
 similarity = 75.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:40:05+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0004515c".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "884e46b49a034629b693b21c20dd0a4e78018f4f3212552c9f671998f2a887a8"
 reference_size = "12"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x4515c"
 context_hash = ""
 defines = "(none)"
-input_hash = "f020ba6d84e35d38da492e098f661f240035bec3c65608f81d9a9999b314adca"
+input_hash = "161f0b547edcf26b23e3abbf4d95634d2b0f8552512ac2b4aef4bc481c1088cf"
 aligned_pairs = 3
 target_instructions = 4
 candidate_instructions = 4
@@ -9461,7 +9483,7 @@ hunks = 1
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00045168"]
 size = 26
 file = "src/firmwareexe/main_window.cpp"
@@ -9470,22 +9492,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow20getMainMachineStatusEv"
 status = "RELOC"
 similarity = 80.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:40:10+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00045168".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "03331b6d234a3241b9918e677edd09683eeee29e91da5a85a46651cb2dd07b22"
 reference_size = "26"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x45168"
 context_hash = ""
 defines = "(none)"
-input_hash = "bcca6d9aa87c79ac51ab762337ea46d74219e7b86fa8a2cfd23773fb3bba76ca"
+input_hash = "85e56fe090c0faf40d3156f2dba2b869ac6e771b95accd84ee9b58367eb73433"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
@@ -9493,7 +9516,7 @@ hunks = 2
 similarity = 80.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00045184"]
 size = 30
 file = "src/firmwareexe/main_window.cpp"
@@ -9502,22 +9525,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow11setMoveModeE9Move_Mode"
 status = "RELOC"
 similarity = 80.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:40:14+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00045184".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "3daf675d70eb26b361be3b375ab71b3ea0b7e45dab3c02de0d0f12d8a6a8175e"
 reference_size = "30"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x45184"
 context_hash = ""
 defines = "(none)"
-input_hash = "e7e5c75b0320b672c2caa24ea8a8a8ddeaaae90b0fe50c5da6c5e1a05a54c1eb"
+input_hash = "fcbd250a2738b57398b123ecfe83b0f1277b81ad05ac5ba620d0006365c9c421"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
@@ -9525,7 +9549,7 @@ hunks = 2
 similarity = 80.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000451a4"]
 size = 28
 file = "src/firmwareexe/main_window.cpp"
@@ -9534,22 +9558,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow11getMoveModeEv"
 status = "RELOC"
 similarity = 80.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:40:18+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000451a4".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "08e18f303a4eb186c6c31c639ca257b91a3b6279755a321d53924e50d84ad810"
 reference_size = "28"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x451a4"
 context_hash = ""
 defines = "(none)"
-input_hash = "6dff56d95779898569d3426b64b8616afcb1f446270062c6d2d248ae55dff657"
+input_hash = "0b109c75b8153067778e9fbc5ff76cfb073ae01a976920bf09e09302c378cda3"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
@@ -9557,7 +9582,7 @@ hunks = 2
 similarity = 80.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0004561c"]
 size = 12
 file = "src/firmwareexe/main_window.cpp"
@@ -9566,22 +9591,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow18mainStartAppClientEv"
 status = "RELOC"
 similarity = 75.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:40:22+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0004561c".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "f0db6cd63fd85e5f40fd2175d15f9f3257360e66d430ba9cf82112fca669bef8"
 reference_size = "12"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x4561c"
 context_hash = ""
 defines = "(none)"
-input_hash = "06eb4384a282a047289c6f4ac8d168bed72c288b895d7ff96c591e5d3d81d383"
+input_hash = "960eb64a4221290163fffb017e16854022552eb7c5460f7b1a38a6b32786fd1b"
 aligned_pairs = 3
 target_instructions = 4
 candidate_instructions = 4
@@ -9589,7 +9615,7 @@ hunks = 1
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00045628"]
 size = 20
 file = "src/firmwareexe/main_window.cpp"
@@ -9598,22 +9624,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow24mainAppCloseFromQrencodeEv"
 status = "RELOC"
 similarity = 85.714285
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:40:24+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00045628".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "5b11f1caa103e4ff6d7121d9cb20e18fe90fd249b7ea80792bf1572cd8518eaa"
 reference_size = "20"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x45628"
 context_hash = ""
 defines = "(none)"
-input_hash = "2b7cf147fddb28989a82b4d86882db884aa8eb9c5242677574d5b01bb63445f8"
+input_hash = "cad8458fc43c510aa4b1154f5393c4a68fff46d625e5bab75215c6f4a2cfc7a4"
 aligned_pairs = 6
 target_instructions = 7
 candidate_instructions = 7
@@ -9621,7 +9648,7 @@ hunks = 1
 similarity = 85.714285
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00045764"]
 size = 4
 file = "src/firmwareexe/main_window.cpp"
@@ -9630,22 +9657,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow18doFacadeOpenFinishEb"
 status = "RELOC"
 similarity = 0.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:40:29+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00045764".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "5b07cbeff92a941a3a102d5a6f172cc952f83b5b65d9abffd537147ebc900190"
 reference_size = "4"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x45764"
 context_hash = ""
 defines = "(none)"
-input_hash = "fa4534ecee2a0f7eb65cfd6af42977d1aa3443d34d90d334edd3b03c142011ab"
+input_hash = "9285afaa672ddc964129874797ee1bbf8a1b32a2f26c56368b466dca421f49a0"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -9653,7 +9681,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000457ac"]
 size = 4
 file = "src/firmwareexe/main_window.cpp"
@@ -9662,22 +9690,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow16cameraOpFinishedEbb"
 status = "RELOC"
 similarity = 0.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:40:34+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000457ac".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "319e39edaf6c75c66bd9539da7890d87fd3d7ca9bcade05a421afdbacd0bf827"
 reference_size = "4"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x457ac"
 context_hash = ""
 defines = "(none)"
-input_hash = "d3dd90bc835e95b05394cfd9082db73b4c19b7ecd285214bf0d2ae5d0cbbb503"
+input_hash = "464518d600386c422dd7d10f305d1c17d4974dbe3c5920bafd35cce08e10c024"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -9685,7 +9714,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000457b0"]
 size = 28
 file = "src/firmwareexe/main_window.cpp"
@@ -9694,22 +9723,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow14isCameraOpBusyEv"
 status = "RELOC"
 similarity = 80.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:40:39+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000457b0".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "e79f5ee51579e701c7562295468ad7e8751133512b1e59ff998901741509704b"
 reference_size = "28"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x457b0"
 context_hash = ""
 defines = "(none)"
-input_hash = "8d0109a3f6e96df0a7027bfb590e0c643ce6fcb9bd32e15411a2429db65a69f8"
+input_hash = "4ff02119b1926edda58f2eae6047ae32efa6b2da1e289bed20b6f129aeb65a5b"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
@@ -9717,7 +9747,7 @@ hunks = 2
 similarity = 80.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00046138"]
 size = 12
 file = "src/firmwareexe/main_window.cpp"
@@ -9726,22 +9756,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow17mainClearAppJobIdEv"
 status = "RELOC"
 similarity = 75.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:40:45+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00046138".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "943b5954339a26cc052fddb7a08c19542e28588cdfb5aaa82f12b87c1bebd9d4"
 reference_size = "12"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x46138"
 context_hash = ""
 defines = "(none)"
-input_hash = "dbd38d121aaac4c432ade23e27baad67fb7a2de965e1bc10132c75664016eae5"
+input_hash = "4c69dbb23372e840f30bdf2b7d13dd458e8722ab202385bfe3f7e1696acecfa7"
 aligned_pairs = 3
 target_instructions = 4
 candidate_instructions = 4
@@ -9749,7 +9780,7 @@ hunks = 1
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00046190"]
 size = 28
 file = "src/firmwareexe/main_window.cpp"
@@ -9758,22 +9789,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow10getOpenLedEv"
 status = "RELOC"
 similarity = 80.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:40:52+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00046190".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "dc6da72e3cda13a0daa6a3201220f390d1afd911220a529a4a5a53e3a2a523ad"
 reference_size = "28"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x46190"
 context_hash = ""
 defines = "(none)"
-input_hash = "57c94a8356b0fd60096efb224d29cc32714cdc7d8fdeef70326f2d2caf28d744"
+input_hash = "886648268251d0a6765cdcb269bd913527cf9d45baf079d510775cb08aaf1775"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
@@ -9781,7 +9813,7 @@ hunks = 2
 similarity = 80.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000461ac"]
 size = 30
 file = "src/firmwareexe/main_window.cpp"
@@ -9790,22 +9822,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow14setNetworkTypeE11NetworkType"
 status = "RELOC"
 similarity = 80.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:40:58+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000461ac".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "e5654c1b1511380968ffd1274135269291ccfa62e60330d90e1e3c9abe1d2c30"
 reference_size = "30"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x461ac"
 context_hash = ""
 defines = "(none)"
-input_hash = "543cc85c9abb321d85bf5c490055603e04662cf893776cf3b283f3673eadb799"
+input_hash = "d3c6b1bc6ed4bdb87491179a2876d58c117f05fe4e4714f688b5e9e9e3b1f660"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
@@ -9813,7 +9846,7 @@ hunks = 2
 similarity = 80.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000461cc"]
 size = 28
 file = "src/firmwareexe/main_window.cpp"
@@ -9822,22 +9855,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow14getNetworkTypeEv"
 status = "RELOC"
 similarity = 80.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:41:04+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000461cc".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "603d7fd115b58fd5fc563cc86cc0e365202db9c145e45d1f43a5b299b09bac7c"
 reference_size = "28"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x461cc"
 context_hash = ""
 defines = "(none)"
-input_hash = "abdf4c4481d010e624305d78b0fd07e7043c1b4bd391683f3620a8c5cd745a35"
+input_hash = "b252dbe3577fd3399ba4f13032cd4479e9c588c2ee666a70a9918d0d1ac23ad7"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
@@ -9845,7 +9879,7 @@ hunks = 2
 similarity = 80.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000461e8"]
 size = 28
 file = "src/firmwareexe/main_window.cpp"
@@ -9854,22 +9888,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow23getPrinterStatusManagerEv"
 status = "RELOC"
 similarity = 80.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:41:09+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000461e8".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "1da6c221469f2879f5afaa4935ddd4133dc557fed44672ba3dd4aedb3c82da93"
 reference_size = "28"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x461e8"
 context_hash = ""
 defines = "(none)"
-input_hash = "5b25210b3a1ef0c634bf198806a257fe713c49ffa6791b94e6bbbaad0f7d38e1"
+input_hash = "c227d7d5d5af5cfd08a3ae35c848a528e2349401bda980350ff341d71f29aac6"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
@@ -9877,7 +9912,7 @@ hunks = 2
 similarity = 80.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000464d4"]
 size = 30
 file = "src/firmwareexe/main_window.cpp"
@@ -9886,22 +9921,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow15setExtruderTypeE12ExtruderType"
 status = "RELOC"
 similarity = 80.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:11+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:41:15+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000464d4".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "aa64c88343e1c77be6fae9bd6477ce60abf73dd4e139016e1470c0090ec02fa8"
 reference_size = "30"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x464d4"
 context_hash = ""
 defines = "(none)"
-input_hash = "2e7b34f0931f9c0db6ee2ab5ded9b1a297cfdd852bb9d3982c36312ac27cf20f"
+input_hash = "34eec0b8e4993d606688dfe5381d66fc0d71bcb005cb30c44ce4793046164910"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
@@ -9909,7 +9945,7 @@ hunks = 2
 similarity = 80.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000536a8"]
 size = 28
 file = "src/firmwareexe/main_window.cpp"
@@ -9918,22 +9954,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow16checkWifiSuccessE7QString"
 status = "RELOC"
 similarity = 77.777777
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:41:19+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000536a8".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "3e0d84dbc75229b86e5aadc068968c94b9116cf5df77e7c8ce6bf2754e55cc8e"
 reference_size = "28"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x536a8"
 context_hash = ""
 defines = "(none)"
-input_hash = "12d867a19285d35555657892c912262ee222f1920ff6c35ad938924aa7198674"
+input_hash = "f19c9b72af11870b2b648ca621cfc2c5bd0d205ac239d3fdca6c1be83b1a28d8"
 aligned_pairs = 7
 target_instructions = 9
 candidate_instructions = 9
@@ -9941,7 +9978,7 @@ hunks = 2
 similarity = 77.777777
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00059214"]
 size = 4
 file = "src/firmwareexe/main_window.cpp"
@@ -9950,22 +9987,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow15on_drop_clickedEv"
 status = "RELOC"
 similarity = 0.0
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:41:24+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00059214".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "9c49aa744ce176a9ea6107b1f1520b786cc52337ce772920817402ccc7e45440"
 reference_size = "4"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x59214"
 context_hash = ""
 defines = "(none)"
-input_hash = "c004b39d51b83ec0a28a608b1db297cd76e9881ad7233559f72a9f7817e3eb0b"
+input_hash = "c1a349b07bdf47f0cf45d8f22ec5555ef796023844fb19e77a92a2940a2ea5e6"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -9973,7 +10011,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0005a378"]
 size = 10
 file = "src/firmwareexe/main_window.cpp"
@@ -9982,22 +10020,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow24on_btnChineseTra_clickedEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:41:27+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0005a378".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "c592390608ca71a65fe9a588147c6232e2814bc1f6ada452fd2e0a760be1aba7"
 reference_size = "10"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x5a378"
 context_hash = ""
 defines = "(none)"
-input_hash = "7c677f26166c76a354bb627a3e82aa35b2457175c89c964d43c63a9088642b70"
+input_hash = "88f11d6e33b5aca60e41403926215a24334baeee52d7e74f5118c21448d0b010"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -10005,7 +10044,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0005a384"]
 size = 10
 file = "src/firmwareexe/main_window.cpp"
@@ -10014,22 +10053,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow21on_btnRussian_clickedEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:41:30+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0005a384".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "4dea367c207c979777a5ed03c02909e5f3f182c34f017302e387c6c69c8e0f5f"
 reference_size = "10"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x5a384"
 context_hash = ""
 defines = "(none)"
-input_hash = "1e60ddc222ed4de4bfceaaf5348259c853b5e290249d2ec7c9c3de340927e2e0"
+input_hash = "6b7a6a860cb1c9c4e259806f376ec48916b28f85bd06c9f5a09932ac5ae651f5"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -10037,7 +10077,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0005a390"]
 size = 10
 file = "src/firmwareexe/main_window.cpp"
@@ -10046,22 +10086,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow21on_btnTurkish_clickedEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:41:32+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0005a390".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "92457b39f45e2a2fac2bdcd26db61ea0e174638e54fd89e796a738fa2469676b"
 reference_size = "10"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x5a390"
 context_hash = ""
 defines = "(none)"
-input_hash = "a7aba4fb9b07fcfc633857de1c0e402849f9c8b5c13bcabfc47ba202382f31e0"
+input_hash = "e01a2b123387dcfc126600109001b80910c974e2b81e6cfaacbf342fd59dcfa2"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -10069,7 +10110,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0005a39c"]
 size = 10
 file = "src/firmwareexe/main_window.cpp"
@@ -10078,22 +10119,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow24on_btnPortuguese_clickedEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:41:34+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0005a39c".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "12ec53badaf3a6fb61885a2f27af24b62cbec1b80dd1c2ae39e007e58e6dd6ce"
 reference_size = "10"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x5a39c"
 context_hash = ""
 defines = "(none)"
-input_hash = "49c09f37e583227fd3f1bc5309337bf9af543578ebbafaee3e11989d4ddf857a"
+input_hash = "6c07048b292495af054fa6e8d5f2aaf2baf5e81bd060d26575bbfdb7c94759b2"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -10101,7 +10143,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0005a3a8"]
 size = 10
 file = "src/firmwareexe/main_window.cpp"
@@ -10110,22 +10152,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow22on_btnItaliano_clickedEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:41:49+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0005a3a8".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "3c34d66baaab5240182986cba85b158004b2277b2982893ba755b92650255967"
 reference_size = "10"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x5a3a8"
 context_hash = ""
 defines = "(none)"
-input_hash = "f31adf6a61315da1478e28eebf84f5f53c6cfcd398f346189c0a7644f2172351"
+input_hash = "6d1bf2677ba6b404ddae78fb133de011498717daefb3a440803752a38c18ee44"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -10133,7 +10176,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0005a3b4"]
 size = 10
 file = "src/firmwareexe/main_window.cpp"
@@ -10142,22 +10185,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow21on_btnChinese_clickedEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:41:55+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0005a3b4".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "bfdfe03a22ef4225140d255cf05d8c475f5c05349e35924e5c4ff6ad412014fa"
 reference_size = "10"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x5a3b4"
 context_hash = ""
 defines = "(none)"
-input_hash = "a2bdf824fe9bb21a191f286064ad35a796936aeb425e937a49c45ce61403b2e8"
+input_hash = "2dafe7d01a96210e5412f54a39a447f3b8231776b4e8df880e16726664f73531"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -10165,7 +10209,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0005a3c0"]
 size = 10
 file = "src/firmwareexe/main_window.cpp"
@@ -10174,22 +10218,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow21on_btnEnglish_clickedEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:41:59+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0005a3c0".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "795addc4a8004d1072d223ccf59b733c2f8da2c3580919a9c3a17e0c41034bdb"
 reference_size = "10"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x5a3c0"
 context_hash = ""
 defines = "(none)"
-input_hash = "3c75d2f93718209c0f20a5793371dab3b740c93b3e9a298598f8b9bcbf6dc7da"
+input_hash = "a505b5e8c5984e5a4b8fbb5ceecfe95cb58751d49d507f597afa00ee83cd1fe1"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -10197,7 +10242,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0005a3cc"]
 size = 10
 file = "src/firmwareexe/main_window.cpp"
@@ -10206,22 +10251,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow22on_btnJapanese_clickedEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:02+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0005a3cc".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "e778a7bde938ba17a6188bcc01e85043b82df15223fa6079821656634621d062"
 reference_size = "10"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x5a3cc"
 context_hash = ""
 defines = "(none)"
-input_hash = "da972680dc40549dd554a2ea200352f6aa1fa94202d22cfa98b8751ecdaa17b0"
+input_hash = "e4ca296b618cecafab369b68a80730f8b8792f7fd1c8179320cf4a8af36462d7"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -10229,7 +10275,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0005a3d8"]
 size = 10
 file = "src/firmwareexe/main_window.cpp"
@@ -10238,22 +10284,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow20on_btnGerman_clickedEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:07+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0005a3d8".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "b3299d623b35adacfb39d9611c9eb87bfb3a35c3fd19c7829617f4342476bf8b"
 reference_size = "10"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x5a3d8"
 context_hash = ""
 defines = "(none)"
-input_hash = "0f52e1d825c866bbb8e49355fde06cb61c27f41fcb3ffd1efac475daa2dad970"
+input_hash = "af2c2145a90bd6902283c7186f50dbb1c86c15a7b10499a2b6c047d9b17c683e"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -10261,7 +10308,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0005a3e4"]
 size = 10
 file = "src/firmwareexe/main_window.cpp"
@@ -10270,22 +10317,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow20on_btnFrence_clickedEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:12+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0005a3e4".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "c223c4596e93f217c4474469fec0793df82311beca2300f0a5a2a1867be3b628"
 reference_size = "10"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x5a3e4"
 context_hash = ""
 defines = "(none)"
-input_hash = "6ca7a2c00edba20d57f616f60b60df53f4918e6bf6fa1204c8b83f0d6da1c362"
+input_hash = "87f627e23530f42d495b9f3c93e7888b034961891ebd51fb4fe9df859b0f35e7"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -10293,7 +10341,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0005a3f0"]
 size = 10
 file = "src/firmwareexe/main_window.cpp"
@@ -10302,22 +10350,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow21on_btnSpanish_clickedEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:17+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0005a3f0".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "d02bb42b0611e80e21f8b1d720246e0abc8fb9f16162bf5289818fd946586b15"
 reference_size = "10"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x5a3f0"
 context_hash = ""
 defines = "(none)"
-input_hash = "1c9ad27c829c301a6ba7bc5331110b1c35b53a8cca08525714246ffad64eaba4"
+input_hash = "cf9bef9ee76752eb64cdce3e2a2e7cdabf32ee333b45cd5ade67305ef0ad960b"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -10325,7 +10374,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0005a3fc"]
 size = 10
 file = "src/firmwareexe/main_window.cpp"
@@ -10334,22 +10383,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow20on_btnKorean_clickedEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:20+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0005a3fc".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "f23530743b2d33cd91bcad7d3b1c60804791f368e415a74154340e065619c140"
 reference_size = "10"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x5a3fc"
 context_hash = ""
 defines = "(none)"
-input_hash = "b1d1578f17767f18d6f3d3236662f89bb18430954bf72e2ea643bc1d35a5a3ec"
+input_hash = "d4e8bdd87b134582643b53dbef43a4e9caa11fd6f4da70975cc25b82530d019a"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -10357,7 +10407,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0005a408"]
 size = 10
 file = "src/firmwareexe/main_window.cpp"
@@ -10366,22 +10416,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow20on_btnPolish_clickedEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T14:59:12+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:23+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0005a408".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "45ed9ca06ac7935c308d58bf021b658be922da37dedf4faeeba2d8ee7ee3286a"
 reference_size = "10"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x5a408"
 context_hash = ""
 defines = "(none)"
-input_hash = "097f347c0b3243a85f46b54693b79dc8f7715ef843dcfef5623d3e139dc053bb"
+input_hash = "e9a3fc7e70fd6308db64fb24e71215b92939618e3773005989a62dcf084e19bd"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -10389,7 +10440,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0019c570"]
 size = 4
 file = "src/firmwareexe/machine_info.cpp"
@@ -15863,22 +15914,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow6goHomeEv"
 status = "RELOC"
 similarity = 71.428571
-updated_by = "verify"
-updated_at = "2026-12-12T16:56:47+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:25+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00044c74".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "fc172c8dd573e605142beb7219ad00d7717c7403d763d015e6c4b0d471c36124"
 reference_size = "36"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x44c74"
 context_hash = ""
 defines = "(none)"
-input_hash = "ff74686d675080b6e695d203cb375576b5ab4e7e32872db74d859aa43c0c2f7c"
+input_hash = "d77947f363405e55efd0998fae5596ee595fcd41f039b7f69f3ca089e43365ea"
 aligned_pairs = 10
 target_instructions = 14
 candidate_instructions = 14
@@ -15886,7 +15938,7 @@ hunks = 3
 similarity = 71.428571
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000451c0"]
 size = 18
 file = "src/firmwareexe/main_window.cpp"
@@ -15895,22 +15947,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow15slotConnectLostEv"
 status = "RELOC"
 similarity = 50.0
-updated_by = "verify"
-updated_at = "2026-12-12T16:56:47+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:29+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000451c0".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "4ed30abeae22af2ce2a7413190b701a0bc3af2391a60d7ea71dced8fe0e92080"
 reference_size = "18"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x451c0"
 context_hash = ""
 defines = "(none)"
-input_hash = "3f7d86139a85537dc42ffed28b541a29a0e3cc9255287e172a742d81ef27c4cb"
+input_hash = "c0cd37f2b799db677296f577b8c964c0661bf5181a94410262b854bcc416709b"
 aligned_pairs = 3
 target_instructions = 6
 candidate_instructions = 6
@@ -15918,7 +15971,7 @@ hunks = 2
 similarity = 50.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00045768"]
 size = 66
 file = "src/firmwareexe/main_window.cpp"
@@ -15927,22 +15980,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow17sendRtmpH264FrameEPhi"
 status = "RELOC"
 similarity = 88.461538
-updated_by = "verify"
-updated_at = "2026-12-12T16:56:47+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:32+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00045768".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "f5e2a5fc3cb587a9e53e42923af3425452dcc2637ca3de1ac836db86e0161135"
 reference_size = "66"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x45768"
 context_hash = ""
 defines = "(none)"
-input_hash = "15f31b3b34de804a8e8de4bb9d55350bd6be3369b0ec0921fda22011b222c2dd"
+input_hash = "8657c551162252f376eee05ace1ecc441e8ac6aef123d6434345c48a83fbcd1a"
 aligned_pairs = 23
 target_instructions = 26
 candidate_instructions = 26
@@ -15950,7 +16004,7 @@ hunks = 3
 similarity = 88.461538
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00045888"]
 size = 18
 file = "src/firmwareexe/main_window.cpp"
@@ -15959,22 +16013,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow19dialogUpdateProcessEi"
 status = "RELOC"
 similarity = 50.0
-updated_by = "verify"
-updated_at = "2026-12-12T16:56:47+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:35+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00045888".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "22e037c9b5c18128b8f4f443ce0337ca5b74edbe8d687d19fc79840849e5fda9"
 reference_size = "18"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x45888"
 context_hash = ""
 defines = "(none)"
-input_hash = "c5c57cd247c2236c292e3015573142c8479910088ad2df49886fd3c4a0806061"
+input_hash = "a7ee24d7f3b0341cc57b1bccdab46b4b0df9cb6658ce5fe71f6f628fbfe21298"
 aligned_pairs = 3
 target_instructions = 6
 candidate_instructions = 6
@@ -15982,7 +16037,7 @@ hunks = 2
 similarity = 50.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0004589c"]
 size = 14
 file = "src/firmwareexe/main_window.cpp"
@@ -15991,22 +16046,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow22slot_changePrinterNameEv"
 status = "RELOC"
 similarity = 25.0
-updated_by = "verify"
-updated_at = "2026-12-12T16:56:47+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:38+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x0004589c".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "4f1a60501c33b31b085b8d64fa23f0925f4bb598ab46981a4e376fe86b5e518a"
 reference_size = "14"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x4589c"
 context_hash = ""
 defines = "(none)"
-input_hash = "7714772e2b783f595a2705d59c7802df500b457eff65bd5c8d5a05ae54b7d6bd"
+input_hash = "95215189878def1c982533974e67250d894918162e9ec7c7e46711b3880c9981"
 aligned_pairs = 1
 target_instructions = 4
 candidate_instructions = 4
@@ -16014,7 +16070,7 @@ hunks = 2
 similarity = 25.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000458ac"]
 size = 24
 file = "src/firmwareexe/main_window.cpp"
@@ -16023,22 +16079,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow24hideDynamicWaitingDialogEv"
 status = "RELOC"
 similarity = 66.666666
-updated_by = "verify"
-updated_at = "2026-12-12T16:56:47+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:43+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000458ac".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "f1fde1c565e14b0d0190e4a35579c8b3a41cc4d06baf9cf60d0fd0512dd1a358"
 reference_size = "24"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x458ac"
 context_hash = ""
 defines = "(none)"
-input_hash = "5dfd5f2e806dbb50c90d6b4ed0dfdb4d14f3b62d522400fb4a8c03a831cc07c9"
+input_hash = "82d95abc22363dd4940fa809a6a60b5a5067a98912668e943f879e018342f658"
 aligned_pairs = 6
 target_instructions = 9
 candidate_instructions = 9
@@ -16046,7 +16103,7 @@ hunks = 2
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00046148"]
 size = 32
 file = "src/firmwareexe/main_window.cpp"
@@ -16055,22 +16112,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow16getHomeCompletedEv"
 status = "RELOC"
 similarity = 75.0
-updated_by = "verify"
-updated_at = "2026-12-12T16:56:47+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:47+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00046148".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "7bed495e8204d36f037472e7c2d6ce4f02a5f84377006159df319879a8bda70a"
 reference_size = "32"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x46148"
 context_hash = ""
 defines = "(none)"
-input_hash = "4a95dddc04ec97aca156d8c4fa06aa24023f83b309a226b4f46b6e6a74382d38"
+input_hash = "bb46c899e5fb0a2850cbbe978f88b36131bbafd671e8b01cbbc88c9af4f46a82"
 aligned_pairs = 9
 target_instructions = 12
 candidate_instructions = 12
@@ -16078,7 +16136,7 @@ hunks = 3
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00046168"]
 size = 40
 file = "src/firmwareexe/main_window.cpp"
@@ -16087,22 +16145,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow17doUpdateLedStatusEv"
 status = "RELOC"
 similarity = 53.846153
-updated_by = "verify"
-updated_at = "2026-12-12T16:56:47+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:50+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00046168".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "2f266a0c5ec2c2a432dcb6bd1cdafaf1fd20e0da1b5abf3e014db5dd429864bc"
 reference_size = "40"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x46168"
 context_hash = ""
 defines = "(none)"
-input_hash = "892252726164a940f03d59bf2ab75a6f746522fc3f0ff2521f7b49a32223e3fc"
+input_hash = "0560716f350a5fbd26819e0b1659a13721ed80f6d8b2f7d10d429dbaade79ae5"
 aligned_pairs = 7
 target_instructions = 13
 candidate_instructions = 13
@@ -16110,7 +16169,7 @@ hunks = 3
 similarity = 53.846153
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00046580"]
 size = 26
 file = "src/firmwareexe/main_window.cpp"
@@ -16119,22 +16178,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow11clearNimLogEv"
 status = "RELOC"
 similarity = 37.5
-updated_by = "verify"
-updated_at = "2026-12-12T16:56:47+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:53+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00046580".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "7fb52b82dfeee7297ebbe967cfabe09aa567944e12ac9df034388d2ef219f475"
 reference_size = "26"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x46580"
 context_hash = ""
 defines = "(none)"
-input_hash = "ce2165a6b9618a086d9e27484e9511b66afccaa3177b77752c7416b459e32efe"
+input_hash = "c3a107657e43ddb4db52ea636151a5471fbbc49d57dea713075b55a5108ffe87"
 aligned_pairs = 3
 target_instructions = 8
 candidate_instructions = 8
@@ -16142,7 +16202,7 @@ hunks = 2
 similarity = 37.5
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x000465a8"]
 size = 22
 file = "src/firmwareexe/main_window.cpp"
@@ -16151,22 +16211,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow20setOperationFilamentEb"
 status = "RELOC"
 similarity = 57.142857
-updated_by = "verify"
-updated_at = "2026-12-12T16:56:47+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:55+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x000465a8".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "b73e2566fa1c1c4130fd9f8e830e375f79c5584c1d28e74a510446b2852219f5"
 reference_size = "22"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x465a8"
 context_hash = ""
 defines = "(none)"
-input_hash = "a08f37e2da182e2feb85c3098e9c2a72b7ff7b5b390b70a4bc9d36b273980fbe"
+input_hash = "a35962543addad63b5b7d8ea7554dec719e364c4f6ea7f611b4dcc379be02a39"
 aligned_pairs = 4
 target_instructions = 7
 candidate_instructions = 7
@@ -16174,7 +16235,7 @@ hunks = 3
 similarity = 57.142857
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00048b80"]
 size = 36
 file = "src/firmwareexe/main_window.cpp"
@@ -16183,22 +16244,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow16setPrintFileNameE7QString"
 status = "RELOC"
 similarity = 75.0
-updated_by = "verify"
-updated_at = "2026-12-12T16:56:47+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:42:57+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00048b80".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "802b5e7956432a2acc7eaba0ab15e6194a7e042b3ea33b154fe09c49a65f0589"
 reference_size = "36"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x48b80"
 context_hash = ""
 defines = "(none)"
-input_hash = "18e37f0d7c301691851c72e36ddbfee390272c58249021821dd8439948339cd5"
+input_hash = "f8fafc72423416acc121402c55a3da0577feac56d6f9f8cf2a97c356146db2f6"
 aligned_pairs = 9
 target_instructions = 12
 candidate_instructions = 12
@@ -16206,7 +16268,7 @@ hunks = 3
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00050424"]
 size = 68
 file = "src/firmwareexe/main_window.cpp"
@@ -16215,22 +16277,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow17actionVideoStreamESs"
 status = "RELOC"
 similarity = 65.217391
-updated_by = "verify"
-updated_at = "2026-12-12T16:56:47+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:43:00+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00050424".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "97bf6a23a37ba134013e5c722c0c475e463073f92db341a41119e7fe26f5143b"
 reference_size = "68"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x50424"
 context_hash = ""
 defines = "(none)"
-input_hash = "bd8bbe3db67b7c672103c0c3c4bf7a10246dda2390f7a410bb41cbe5fca0321f"
+input_hash = "2f1b80200015811c90ef16c6602ed47b3e4100a452cb4ef225b1d1b1abc7ab04"
 aligned_pairs = 15
 target_instructions = 23
 candidate_instructions = 23
@@ -16238,7 +16301,7 @@ hunks = 7
 similarity = 65.217391
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x00058f14"]
 size = 50
 file = "src/firmwareexe/main_window.cpp"
@@ -16247,22 +16310,23 @@ kind = "FUNCTION"
 symbol = "_ZN10MainWindow22on_calibration_clickedEv"
 status = "RELOC"
 similarity = 76.470588
-updated_by = "verify"
-updated_at = "2026-12-12T16:56:47+00:00"
+updated_by = "test"
+updated_at = "2026-12-13T18:43:02+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 
 ["FIRMWAREEXE.0x00058f14".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "baf6063a11abfb329eb6346229b67fd60db63f7f7673898faca6efbca6391800"
 reference_size = "50"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x58f14"
 context_hash = ""
 defines = "(none)"
-input_hash = "7cd7fda12745d1adb454f9db58c82ad1b40b30661c6cd9035cccfaf3c3a972cf"
+input_hash = "dae0fe3345633481a472c1b80e2cb4ad4f5f7015e658a8e42b3efd407da7bdd1"
 aligned_pairs = 13
 target_instructions = 17
 candidate_instructions = 17
@@ -16270,7 +16334,7 @@ hunks = 4
 similarity = 76.470588
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
+measured_at = "2026-12-13T18:32:05+00:00"
 ["FIRMWAREEXE.0x0026e1a4"]
 size = 30
 file = "src/firmwareexe/moc_app_client.cpp"
@@ -221007,18 +221071,18 @@ updated_by = "test"
 updated_at = "2026-12-13T17:19:01+00:00"
 
 ["FIRMWAREEXE.0x00044cb0".verification]
-source_hash = "e7de80593b394b3beac22652556467713e3b4e0ae6f4c57f46812c7ecbc027c5"
+source_hash = "74c59f75cbf86203bbef139b5d06385751c06870844fb834c1ab5aefb659fad9"
 reference_hash = "d48eec3c89755710becfb89b3f4f46a1cdec0362b91ed76699fb673a2957b915"
 reference_size = "108"
-headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+headers_hash = "6b076751a6093ef43e14b5bcccf5760c17c51be856257df1b64f906cc4ede6be"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 module = "FIRMWAREEXE"
 va = "0x44cb0"
 context_hash = ""
 defines = "(none)"
-input_hash = "2996123db91b5914b95ffe75912b0467cd01d2649588268cd5880e37b6206a88"
+input_hash = "4e497f7d439ca89ec748196262bf98f89c5eef8ce2b62f744e6b6b45725af85a"
 aligned_pairs = 25
 target_instructions = 39
 candidate_instructions = 39
@@ -221026,8 +221090,7 @@ hunks = 12
 similarity = 64.102564
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:19:01+00:00"
-
+measured_at = "2026-12-13T18:32:05+00:00"
 
 [["FIRMWAREEXE.0x00044cb0".status_history]]
 old_status = "SIZE_MISMATCH"

@@ -3,26 +3,9 @@
 #include <pthread.h>
 #include <string>
 #include <memory>
-
-class QString {
-public:
-    void *d;
-    QString(const QString &other);
-    ~QString();
-    QString &operator=(const QString &other);
-};
-
-class QMutex {
-public:
-    void *d;
-    void lock();
-    void unlock();
-};
-
-class QTimer {
-public:
-    void stop();
-};
+#include <QtCore/QMutex>
+#include <QtCore/QString>
+#include <QtCore/QTimer>
 
 struct QWidgetData {
     uint32_t winid;
