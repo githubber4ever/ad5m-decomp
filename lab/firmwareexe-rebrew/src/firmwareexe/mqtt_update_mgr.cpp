@@ -95,10 +95,15 @@ public:
 // (_ZN11MqttManager16staticMetaObjectE @0x3d7398, 16B) =
 // {&QObject::staticMetaObject 0x6a14b8, stringdata, data,
 //  _ZN11MqttManager25staticMetaObjectExtraDataE @0x3d7640 (8B)}.
-// Truncated literal below supplies only the qt_metacast strcmp prefix
-// (same pattern as moc_metacast.cpp); defining the full tables here
-// would diverge from the original TU layout.
-static const char qt_meta_stringdata_MqttManager[] = "MqttManager\0";
+// Full 320B literal per .rodata above (incl. trailing empty string).
+static const char qt_meta_stringdata_MqttManager[] =
+    "MqttManager\0\0sigMqttConnected()\0sigMqttDisconnected()\0"
+    "sigMqttLoginFailed()\0sigLogouted()\0sigUpdateMsg()\0"
+    "id,notifyChannel,content\0"
+    "sigPrivateNoticeMsg(std::string,std::string,std::string)\0"
+    "title,content\0sigSystemNoticeMsg(std::string,std::string)\0msg\0"
+    "sigNimRecvMsg(std::string)\0sigMqttConnectLost()\0"
+    "onReconnectedSuccess()\0\0";
 
 class MqttManager : public QObject {
 public:
@@ -300,9 +305,10 @@ public:
 // (_ZN13UpdateManager16staticMetaObjectE @0x3ddf28, 16B) =
 // {&QObject::staticMetaObject 0x6a14b8, stringdata, data,
 //  _ZN13UpdateManager25staticMetaObjectExtraDataE @0x3de060 (8B)}.
-// Truncated literal below supplies only the qt_metacast strcmp prefix
-// (same pattern as moc_metacast.cpp).
-static const char qt_meta_stringdata_UpdateManager[] = "UpdateManager\0";
+// Full 85B literal per .rodata above (incl. trailing empty string).
+static const char qt_meta_stringdata_UpdateManager[] =
+    "UpdateManager\0\0sig_findNewVersion()\0sig_isTheLatestVersion()\0"
+    "sig_upgradeCompleted()\0\0";
 
 class UpdateManager : public QObject {
 public:
