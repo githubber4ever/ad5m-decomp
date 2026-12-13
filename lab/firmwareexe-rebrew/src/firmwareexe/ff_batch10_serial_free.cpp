@@ -66,6 +66,14 @@ struct PrintContinueConfig;
 
 class CPowerSavingModeFile {
 public:
+    // Stock instance is 12B (_ZZ19PowerSavingModeFilevE19PowerSavingModeFile
+    // @0x6a20d8, size 12 in .symtab; ctor @0x12af9c reads path at +8 in
+    // factory @0x12b34c). Members are QString-typed in canonical
+    // ff_batch11_serial_app.cpp PrintContinueConfig layout only via
+    // getPowerSavingMode's cfg argument; this TU's instance payload
+    // (+0x00..+0x0b) is not accessed by any body here, so its three
+    // 4B words stay opaque rather than inventing names/types.
+    uint8_t pad_00[0x0c]; // +0x00..+0x0b (12B instance, factory str @+8)
     CPowerSavingModeFile();
     ~CPowerSavingModeFile();
     // Evidenced in ff_batch11_serial_app.cpp (SerialObject::loadPowerCfgFile):
