@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract FlashForge firmwareExe from a stock OTA tarball (.tgz/.tar/.zip).
 
-Writes to build/firmwareexe-rebrew/firmwareExe by default (gitignored) and
+Writes to original/firmwareexe-rebrew/firmwareExe by default (gitignored) and
 verifies the pinned SHA-256 for Adventurer5MPro-5.2.0.tgz (or any known
 release when --allow-any-sha256 is not set).
 """
@@ -51,16 +51,7 @@ _SOFTWARE_MEMBER_RE = re.compile(
 _INNER_ARCHIVE_SUFFIXES = (".tgz", ".tar", ".tar.gz", ".tar.xz", ".tar.bz2")
 
 
-def _extract_from_ota_tar(tar_obj: tarfile.TarFile) -> bytes:
-    sw_member = None
-    for member in tar_obj.getmembers():
-        base = os.path.basename(member.name)
-        if _SOFTWARE_MEMBER_RE.fullmatch(base):
-            sw_member = member
-            break
-    if sw_member is None:
-        raise FileNotFoundError("No software-*.tar* member found in OTA archive")
-
+def _extract_from_software_member(tar_obj: tarfile.TarFile, sw_member: tarfile.TarInfo) -> bytes:
     sw_fh = tar_obj.extractfile(sw_member)
     if sw_fh is None:
         raise RuntimeError(f"Could not read {sw_member.name} from OTA archive")
@@ -72,12 +63,33 @@ def _extract_from_ota_tar(tar_obj: tarfile.TarFile) -> bytes:
             if os.path.basename(member.name) == "firmwareExe" and member.isfile():
                 fh = sw_tar.extractfile(member)
                 if fh is None:
-                    raise RuntimeError("Could not extract firmwareExe from software archive")
+                    continue
                 data = fh.read()
                 if not data:
-                    raise RuntimeError(f"firmwareExe member is empty in {sw_member.name}")
+                    continue
                 return data
     raise FileNotFoundError(f"firmwareExe not found inside {sw_member.name}")
+
+
+def _extract_from_ota_tar(tar_obj: tarfile.TarFile) -> bytes:
+    sw_members = [
+        member
+        for member in tar_obj.getmembers()
+        if member.isfile() and _SOFTWARE_MEMBER_RE.fullmatch(os.path.basename(member.name))
+    ]
+    if not sw_members:
+        raise FileNotFoundError("No software-*.tar* member found in OTA archive")
+
+    errors: list[str] = []
+    for sw_member in sw_members:
+        try:
+            return _extract_from_software_member(tar_obj, sw_member)
+        except Exception as exc:  # noqa: BLE001 - record and try next candidate
+            errors.append(f"{sw_member.name}: {exc}")
+            continue
+    raise FileNotFoundError(
+        "firmwareExe not found in any software archive: " + "; ".join(errors)
+    )
 
 
 def extract_firmwareexe(archive_path: Path) -> bytes:
@@ -105,7 +117,33 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
             )
 
     with tarfile.open(archive_path, mode="r:*") as tf:
-        return _extract_from_ota_tar(tf)
+        try:
+            return _extract_from_ota_tar(tf)
+        except FileNotFoundError:
+            # Some OTA bundles nest the software-bearing tar one level
+            # deeper (e.g. a plain .tar member inside the outer .tgz).
+            # Retry each regular archive member as its own OTA tar.
+            nested_errors: list[str] = []
+            for member in tf.getmembers():
+                if not member.isfile():
+                    continue
+                if not member.name.lower().endswith(_INNER_ARCHIVE_SUFFIXES):
+                    continue
+                fh = tf.extractfile(member)
+                if fh is None:
+                    continue
+                try:
+                    with tarfile.open(fileobj=io.BytesIO(fh.read()), mode="r:*") as inner:
+                        return _extract_from_ota_tar(inner)
+                except Exception as exc:  # noqa: BLE001 - record and try next
+                    nested_errors.append(f"{member.name}: {exc}")
+                    continue
+            if nested_errors:
+                raise FileNotFoundError(
+                    f"firmwareExe not found in any nested archive of {archive_path}: "
+                    + "; ".join(nested_errors)
+                ) from None
+            raise
 
 
 def main(argv: list[str] | None = None) -> int:
