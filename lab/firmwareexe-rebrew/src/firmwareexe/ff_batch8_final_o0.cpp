@@ -46,7 +46,7 @@ public:
     int readRegistrationCodeFromLocal(const std::string &path, std::string &code);
 };
 
-// 0x002c72c0
+// ADDRESS: FIRMWAREEXE 0x002c72c0
 CloudClient::~CloudClient()
 {
     if (m_thread != 0) {
@@ -65,7 +65,7 @@ CloudClient::~CloudClient()
     pthread_attr_destroy(&m_attr);
 }
 
-// 0x002c73c8
+// ADDRESS: FIRMWAREEXE 0x002c73c8
 int CloudClient::readRegistrationCodeFromLocal(const std::string &path, std::string &code)
 {
     char buf[32];
@@ -134,7 +134,7 @@ public:
                  const std::function<void(PackageType, double, double)> &progressCb);
 };
 
-// 0x002cb870
+// ADDRESS: FIRMWAREEXE 0x002cb870
 UpdateServerImpl::~UpdateServerImpl()
 {
     if (threadExist(m_checkThread)) {
@@ -148,7 +148,7 @@ UpdateServerImpl::~UpdateServerImpl()
     pthread_attr_destroy(&m_attr);
 }
 
-// 0x002ce560
+// ADDRESS: FIRMWAREEXE 0x002ce560
 int UpdateServerImpl::download(const DownloadParam &param,
                                const std::function<void(int, const std::string &)> &cb,
                                const std::function<void(PackageType, double, double)> &progressCb)

@@ -64,6 +64,7 @@ void USART_Init(USART_Module *USARTx, USART_InitType *USART_InitStruct) {
     USARTx->BRCF = (uint16_t)tmpregister;
 }
 
+// ADDRESS: MCU 0x08006fb0
 void USART_Enable(USART_Module *USARTx, FunctionalState Cmd) {
     if (Cmd != DISABLE) {
         USARTx->CTRL1 |= 0x2000U;
@@ -97,6 +98,7 @@ void USART_ConfigInt(USART_Module *USARTx, uint16_t USART_INT, FunctionalState C
     }
 }
 
+// ADDRESS: MCU 0x08007000
 void USART_EnableDMA(USART_Module *USARTx, uint16_t USART_DMAReq, FunctionalState Cmd) {
     if (Cmd != DISABLE) {
         USARTx->CTRL3 |= USART_DMAReq;
@@ -105,6 +107,7 @@ void USART_EnableDMA(USART_Module *USARTx, uint16_t USART_DMAReq, FunctionalStat
     }
 }
 
+// ADDRESS: MCU 0x08007014
 void USART_ClrFlag(USART_Module *USARTx, uint16_t USART_FLAG) {
     USARTx->STS = (uint16_t)~USART_FLAG;
 }
