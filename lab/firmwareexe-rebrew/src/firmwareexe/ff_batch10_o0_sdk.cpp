@@ -21,6 +21,37 @@
 #include <string>
 #include <vector>
 #include <functional>
+#if defined(__cplusplus) && __cplusplus < 201103L
+// Bare file-level compiles fall back to project default -O2 (gnu++98),
+// where <functional> has no std::function and nullptr is an identifier.
+// Toml pins this TU to -O0 -std=gnu++11 per function (authoritative);
+// this parse-only shim (inactive under C++11) lets the TU compile
+// standalone without changing -O0 codegen or mangled names.
+namespace std {
+template <typename S> class function;
+template <typename R, typename A1>
+class function<R(A1)> {
+public:
+    function();
+    function(int);
+    operator bool() const;
+    R operator()(A1) const;
+private:
+    void *storage_[2];
+};
+template <typename R, typename A1, typename A2>
+class function<R(A1, A2)> {
+public:
+    function();
+    function(int);
+    operator bool() const;
+    R operator()(A1, A2) const;
+private:
+    void *storage_[2];
+};
+} // namespace std
+#define nullptr 0
+#endif
 
 extern "C" {
 unsigned long crc32(unsigned long crc, const unsigned char *buf, unsigned int len);
