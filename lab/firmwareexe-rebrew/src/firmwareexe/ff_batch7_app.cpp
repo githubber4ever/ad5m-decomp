@@ -25,6 +25,7 @@ public:
 
 class QMutex {
 public:
+    void *d;
     void lock();
     void unlock();
 };
@@ -150,9 +151,9 @@ extern QrencodeApp *g_qrencodeApp;
 
 struct Ui_ShowFileList {
     uint8_t pad0[0x7c];
-    QWidget *w7c; // +0x7c
+    QWidget *pageBar; // +0x7c
     uint8_t pad1[0x0c];
-    QWidget *w8c; // +0x8c
+    QWidget *selectBar; // +0x8c
 };
 
 class ShowFileList : public QWidget {
@@ -191,9 +192,9 @@ public:
 class SerialObject {
 public:
     uint8_t pad0[0x38];
-    QMutex m_mutex; // +0x38
-    uint8_t pad1[0x177];
-    bool m_homed;   // +0x1b0
+    QMutex m_homedMutex; // +0x38
+    uint8_t pad1[0x174];
+    bool m_homedStatus; // +0x1b0
     void setHomedStatus(std::string status);
 };
 
@@ -237,7 +238,7 @@ public:
     uint8_t pad0[0x304];
     pthread_mutex_t m_mtx; // +0x304
     uint8_t pad1[0x125];
-    bool m_getting;        // +0x441
+    bool m_getUserInfoRunning; // +0x441
     int getUserInfo();
     void sigGetUserInfoResult(int res);
 };
@@ -345,16 +346,16 @@ void MainWindow::showGuiderStart()
 void ShowFileList::on_local_clicked()
 {
     initLocalFileWidget();
-    ui->w7c->setVisible(true);
-    ui->w8c->setVisible(false);
+    ui->pageBar->setVisible(true);
+    ui->selectBar->setVisible(false);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0006e7dc
 void ShowFileList::on_usb_clicked()
 {
     initUsbFileWidget();
-    ui->w7c->setVisible(true);
-    ui->w8c->setVisible(false);
+    ui->pageBar->setVisible(true);
+    ui->selectBar->setVisible(false);
 }
 
 
@@ -369,12 +370,12 @@ void MoreInfo::on_pidStart_clicked()
 // ADDRESS: FIRMWAREEXE 0x000b66ec
 void SerialObject::setHomedStatus(std::string status)
 {
-    m_mutex.lock();
+    m_homedMutex.lock();
     if (status.compare("xyz") == 0)
-        m_homed = true;
+        m_homedStatus = true;
     else
-        m_homed = false;
-    m_mutex.unlock();
+        m_homedStatus = false;
+    m_homedMutex.unlock();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f22b4
@@ -484,7 +485,7 @@ void *getUserInfoThread(void *arg)
     AppClient *c = static_cast<AppClient *>(arg);
     int r = c->getUserInfo();
     pthread_mutex_lock(&c->m_mtx);
-    c->m_getting = false;
+    c->m_getUserInfoRunning = false;
     pthread_mutex_unlock(&c->m_mtx);
     c->sigGetUserInfoResult(r);
     return 0;

@@ -110,9 +110,9 @@ public:
 class ShowFileList : public QWidget {
 public:
     uint8_t pad0[0x10];
-    QList<QString> m_selectedFiles; // +0x14
+    QList<QString> m_selectedList; // +0x14
     uint8_t pad18[0x1b];
-    bool m_copyFlag;                // +0x33
+    bool m_bPreBuildCopy;           // +0x33
 
     void on_deleteBtn_clicked();
     void on_copyBtn_clicked();
@@ -127,8 +127,8 @@ void ShowFileList::preBuildRemove(QString file)
     QObject::disconnect(PreBuild::instPreBuild, "2sig_remove(QString)", this, "1slot1()");
     QObject::disconnect(PreBuild::instPreBuild, "2sig_copy(QString)", this, "1slot2()");
     QObject::disconnect(PreBuild::instPreBuild, "2sig_endUncompress()", this, "1slot3()");
-    m_selectedFiles.clear();
-    m_selectedFiles.append(file);
+    m_selectedList.clear();
+    m_selectedList.append(file);
     on_deleteBtn_clicked();
 }
 
@@ -139,8 +139,8 @@ void ShowFileList::preBuildCopy(QString file)
     QObject::disconnect(PreBuild::instPreBuild, "2sig_remove(QString)", this, "1slot1()");
     QObject::disconnect(PreBuild::instPreBuild, "2sig_copy(QString)", this, "1slot2()");
     QObject::disconnect(PreBuild::instPreBuild, "2sig_endUncompress()", this, "1slot3()");
-    m_copyFlag = true;
-    m_selectedFiles.clear();
-    m_selectedFiles.append(file);
+    m_bPreBuildCopy = true;
+    m_selectedList.clear();
+    m_selectedList.append(file);
     on_copyBtn_clicked();
 }
