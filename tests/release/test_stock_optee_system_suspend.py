@@ -1,5 +1,6 @@
 """Check PSCI wrapper bytes and execute it through the real recovered caller/type reader."""
 import hashlib
+import os
 from pathlib import Path
 import re
 import shutil
@@ -8,12 +9,32 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-CROSS = str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+
+
+def _find_cross() -> str:
+    """Pinned Linaro 5.3.1 prefix, honouring CROSS_COMPILE like the build scripts.
+
+    Falls back to a toolchain staged under build/toolchains/ (the
+    link-worktree-build layout) so the test is not silently skipped on
+    checkouts where vendor/toolchains/ was never fetched.
+    """
+    candidates = [
+        os.environ.get('CROSS_COMPILE', ''),
+        str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+        str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+    ]
+    for prefix in candidates:
+        if prefix and Path(prefix + 'gcc').is_file():
+            return prefix
+    return candidates[1]
+
+
+CROSS = _find_cross()
 SOURCE = ROOT / 'vendor/optee/standby-host-src/system-suspend.c'
 
 
 @unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
-                     'pinned Linaro 5.3.1 and qemu-arm required')
+                     'pinned Linaro 5.3.1 (vendor/toolchains or build/toolchains) and qemu-arm required')
 class SystemSuspendTests(unittest.TestCase):
     def test_wrapper_bytes_unwind_and_complete_parameter_path(self):
         with tempfile.TemporaryDirectory() as folder:
