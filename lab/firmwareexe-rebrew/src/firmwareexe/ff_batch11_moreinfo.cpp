@@ -13,6 +13,7 @@
 #include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 #include <stdint.h>
+#include <unistd.h>
 
 // TU ownership (consolidated view; see rebrew-functions.toml for per-VA
 // flags/status bindings -- do not move bodies without rebrew tooling):
@@ -50,6 +51,8 @@ class SerialObject {
 public:
     void setPlatformHeat(int temp);
     void setNozzleHeat(int temp);
+    void setSaveConfig(bool v);
+    int apiClientOpen();
     QString getTemperatureStr();
     QString sendGcodeCmd(QString cmd, bool wait = true, APIType type = APIType_0, bool a = false, bool b = false);
 };
@@ -259,6 +262,8 @@ public:
     uint8_t pad_22;           // 0x22
     bool m_xyStop;            // 0x23
     bool m_zStop;             // 0x24
+    uint8_t pad_25[3];        // 0x25..0x27
+    int m_servoAngle;         // 0x28 (on_servo_clicked: if >270 set 10; +=10/step)
 
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0) {
@@ -270,6 +275,9 @@ public:
     void slot_temp();
     void slot_checkBedTemperature();
     void slot_checkNozzleTemperature();
+    void on_restart_clicked();
+    void slot_xyTest();
+    void slot_zTest();
 
     void on_btn0_clicked();
     void on_btn1_clicked();
@@ -294,7 +302,11 @@ public:
     void on_btnZ_clicked();
     void on_btnSpace_clicked();
     void on_remove_clicked();
+    void on_send_clicked();
     void on_M112_clicked();
+    void on_restart2_clicked();
+    void on_chamberFan_clicked();
+    void on_extruderHeaterFan_clicked();
     void on_testPin_clicked();
 
     void on_bed_inc_t_clicked();
@@ -316,6 +328,10 @@ public:
     void doShaperCalibrateX();
     void doShaperCalibrateY();
     void on_Home_clicked();
+    void on_saveconfig_clicked();
+    void on_servo_clicked();
+    void on_internelFan_clicked();
+    void on_external_clicked();
     void on_filter0Fan_clicked();
     void on_filter1Fan_clicked();
     void on_startXY_clicked();
