@@ -11,7 +11,7 @@ Clean-room decompilation, reverse engineering, and byte-identical from-source re
 | [`lab/dsp-rebrew/`](lab/dsp-rebrew/README.md) | `dsp0.elf` (261,240 B) + `dsp0.part` (1 MiB) | Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`) | **261,240/261,240 B (100%)**, 31/31 sections, 58/58 kernel C funcs, 12/12 checks | ✅ **100% byte-identical** |
 | [`lab/optee-rebrew/`](lab/optee-rebrew/README.md) | `optee.bin` (300,248 B) + `standby.bin` (8,400 B) | Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM) | **300,248/300,248 B (100.00%, 0 diffs)**, **1,229/1,229** `.ARM.exidx`, **7/7 sections 100%**, `0` warnings (`7ccd7a54…`) | ✅ **100% byte-identical** |
 | [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md) | `firmwareExe` (9.95 MB, unstripped `.symtab`) | Linaro GCC 4.9.4 (`4.9-2017.01`) + Qt 4.8.6 (`eglibc 2.19`) | **1,403 matched (371 EXACT + 1,032 RELOC, 43,114 B, 47 TUs)**: **1,022/5,209 (19.62%)** first-party `FUNCTION` + **381/11,101 (3.43%)** `LIBRARY` | 🔄 **Active (1,403 matched)** |
-| [`lab/mcu-rebrew/`](lab/mcu-rebrew/README.md) | `Mainboard-20230831.bin` (38,812 B) + `Eboard-20231012.hex` (33,608 B) | `gcc-arm-none-eabi` 9.2.1 (`9-2019-q4-major`, `-O2`, Thumb-2) + N32G45x SDK | **152 matched (63 EXACT + 89 RELOC, 7,432/38,812 B = 19.15% flash / 23.86% `.text`, 38 TUs)**: **117** Klipper/FF `FUNCTION` (6,588 B) + **35** N32G45x SDK/newlib `LIBRARY` (844 B) | 🔄 **Active (152 matched)** |
+| [`lab/mcu-rebrew/`](lab/mcu-rebrew/README.md) | `Mainboard-20230831.bin` (`38,812 B`) + `Eboard-20231012.hex` (`33,608 B`) — **unified `#ifdef` source tree** | `gcc-arm-none-eabi` `10.3-2021.10` (`-O2 -fno-shrink-wrap -ffixed-r10`, Thumb-2) + Klipper v0.11.0 + N32G45x SDK | **Mainboard: 282/282 (79.19% `.text`, `24,662 B`)** (`79` FF `FUNCTION` + `152` Klipper + `51` SDK/newlib) · **Eboard: 257/257 (83.65% `.text`, `21,742 B`)** (`66` FF `FUNCTION` + `154` Klipper + `37` SDK/newlib; 240 twins + 17 `#ifdef`) | 🔄 **Active (539 total across 2 targets)** |
 
 ## Stack Architecture & Reconstruction Progress
 
@@ -21,8 +21,8 @@ flowchart TB
     classDef wip fill:#e65100,stroke:#ff9800,color:#ffffff
     classDef todo fill:#7f1d1d,stroke:#ef4444,color:#ffffff
 
-    subgraph L4["Layer 4: External N32G455 MCUs (Stock Klipper v0.11, UART ttyS5 / ttyS1)"]
-        mcu_stock["Stock Klipper v0.11 Mainboard (19.15% flash / 23.86% .text — 152 funcs, 7,432 B) / Eboard (0%)"]:::wip
+    subgraph L4["Layer 4: External N32G455 MCUs (Stock Klipper v0.11, Unified #ifdef Tree, UART ttyS5 / ttyS1)"]
+        mcu_stock["Stock Klipper v0.11 Mainboard (79.19% .text — 282 funcs) & Eboard (83.65% .text — 257 funcs)"]:::wip
         mcu_iap["Eboard 64-KiB IAP (0x08000000) — 0% (No Dump)"]:::todo
     end
 

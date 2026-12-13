@@ -7,17 +7,29 @@ Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and forensic toolcha
 
 ## Reconstruction Metrics
 
+Both targets build from a **single unified Rebrew shared-source tree** ([`src/mcu/`](src/mcu/), `shared_dir = "src/mcu"`) with per-target compile-time defines (`BOARD_MAINBOARD=1` / `BOARD_EBOARD=1`) and dual `// ADDRESS: MCU 0x<va>` + `// ADDRESS: EBOARD 0x<va>` anchors on shared twin functions. All reconstructed C TUs are clean-room C (zero inline asm / raw opcode blobs) compiled with GNU Arm Embedded GCC `10.3-2021.10` (`10.3.1 20210824`, `-O2 -fno-shrink-wrap -ffixed-r10`, `-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb`).
+
+### Target 1: `mainboard` (`Mainboard-20230831.bin`, `module = "MCU"`)
+
 | Metric | Value | Notes |
 |---|---|---|
-| **Reconstruction scope (`mainboard`)** | **282 functions / 24,662 B across 41 TUs** | Clean-room C matching (zero inline asm / raw opcode blobs) compiled with GNU Arm Embedded GCC `10.3-2021.10` (`10.3.1 20210824`, `-O2 -fno-shrink-wrap -ffixed-r10`, `-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb`) |
 | **Target binary (`Mainboard-20230831.bin`)** | **38,812 B** (`31,144 B` `.text`, `0x08000000`) | Wrapped as `Mainboard-20230831.elf` (`arch = "arm32-thumb"`), SHA-256 `8b5d42a7…`, 335 discovered functions (`31,016 B` code) |
-| **FlashForge Custom & Modified (`FUNCTION`)** | **79 functions — 25 EXACT + 54 RELOC (100.0%)** | **8,276 B** across 13 TUs (`ff_lookup.c`: 6 / 2,042 B, `ff_uart_dma.c`: 16 / 1,798 B, `ff_spi_i2c_pwm.c`: 10 / 1,474 B, `ff_system.c`: 5 / 720 B, `ff_gpio_adc.c`: 12 / 714 B, `ff_loadcell_tvoc.c`: 8 / 536 B, `ff_main.c`: 3 / 172 B, `armcm_timer.c`: 8 / 102 B, `n32g45x_it.c`: 7 / 14 B, plus 4 FlashForge-modified Klipper hooks: `sched_main` 264 B, `buttons_event` 208 B, `analog_in_event` 172 B, `command_config_thermocouple` 60 B) |
-| **Upstream Klipper v0.11.0 Core (`LIBRARY`)** | **152 functions — 11 EXACT + 141 RELOC (100.0%)** | **12,780 B** across 24 TUs (`note = "Klipper v0.11.0"`; 13 TUs at 100%: `adccmds`, `debugcmds`, `endstop`, `i2ccmds`, `lcd_hd44780`, `neopixel`, `pulse_counter`, `pwmcmds`, `sensor_adxl345`, `sensor_angle`, `spi_software`, `spicmds`, `trsync`; plus `basecmd`, `buttons`, `command`, `gpiocmds`, `lcd_st7920`, `sched`, `sensor_mpu9250`, `stepper`, `thermocouple`, `tmcuart`, and `crc16_ccitt`) |
-| **Vendor SDK & C Runtime (`LIBRARY`)** | **51 functions — 44 EXACT + 7 RELOC (100.0%)** | **3,606 B** across 10 TUs: **Nationstech N32G45x StdPeriph SDK** (47 / 3,438 B: `n32g45x_flash_pwr.c` 576 B, `n32g45x_dma_bkp.c` 542 B, `n32g45x_tim.c` 508 B, `n32g45x_rcc.c` 344 B, `n32g45x_usart.c` 334 B, `n32g45x_misc_exti.c` 306 B, `SystemInit` 300 B, `n32g45x_adc.c` 292 B, `n32g45x_gpio.c` 236 B) + **`newlib-nano`** (4 / 168 B in `newlib_crt.c`, `__libc_init_array` at `-Os`) |
-| **Total Reconstructed / Matched (`mainboard`)** | **282 / 282 (100.0%) — 80 EXACT + 202 RELOC** | **24,662 / 38,812 B (63.54% of full flash; 79.17% of `31,144 B` `.text`)** across 41 TUs (`80 EXACT (28.3%)`, `202 RELOC (71.6%)`) |
-| **Secondary target (`Eboard-20231012.hex`)** | **Extracted, ELF-wrapped & twin-mapped** | `94,590 B` Intel HEX (`c8621a42…`) -> `33,608 B` flash @ `0x08010000` (`fd56bf0b…`). **240 / 282 (85.1%)** anchored Mainboard functions (**20,250 B**) are direct twins in Eboard; whole-binary overlap is **277 twins / 23,394 B (90.00% of Eboard `.text`)** — see [`map-mcu-twins.py`](map-mcu-twins.py) |
-| **Toolchain & ABI fingerprint** | **100% verified (13-toolchain sweep)** | GNU Arm Embedded `10.3-2021.10` (GCC `10.3.1 20210824`, Binutils `2.36.1`, `newlib-nano`), Cortex-M4F Thumb-2 (`fpv4-sp-d16`, `softfp`), `-O2 -fno-shrink-wrap -ffixed-r10` |
-| **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --all --no-promote`: `282 functions tested across 41 file(s)`, `EXACT 80 (28.3%)`, `RELOC 202 (71.6%)`, `No status changes.` |
+| **FlashForge Custom & Modified (`FUNCTION`)** | **79 functions — 25 EXACT + 54 RELOC (100.0%)** | **8,276 B** across 13 TUs (`ff_lookup.c`, `ff_uart_dma.c`, `ff_spi_i2c_pwm.c`, `ff_system.c`, `ff_gpio_adc.c`, `ff_loadcell_tvoc.c`, `ff_main.c`, `armcm_timer.c`, `n32g45x_it.c`, plus 4 FlashForge-modified Klipper hooks: `sched_main`, `buttons_event`, `analog_in_event`, `command_config_thermocouple`) |
+| **Upstream Klipper v0.11.0 Core (`LIBRARY`)** | **152 functions — 11 EXACT + 141 RELOC (100.0%)** | **12,780 B** across 24 TUs (`note = "Klipper v0.11.0"`) |
+| **Vendor SDK & C Runtime (`LIBRARY`)** | **51 functions — 44 EXACT + 7 RELOC (100.0%)** | **3,606 B** across 10 TUs: **Nationstech N32G45x StdPeriph SDK** (47 / `41 EXACT + 6 RELOC` / 3,438 B across 9 TUs) + **`newlib-nano`** (4 / `3 EXACT + 1 RELOC` / 168 B in `newlib_crt.c`) |
+| **Total Matched (`mainboard`)** | **282 / 282 (100.0%) — 80 EXACT + 202 RELOC** | **24,662 / 31,144 B (79.19% of `.text`; 63.54% of `38,812 B` flash)** across 41 TUs |
+| **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --target mainboard --all --no-promote`: `282 functions tested across 41 file(s)`, `EXACT 80 (28.3%)`, `RELOC 202 (71.6%)`, `No status changes.` |
+
+### Target 2: `eboard` (`Eboard-20231012.hex`, `module = "EBOARD"`)
+
+| Metric | Value | Notes |
+|---|---|---|
+| **Target binary (`Eboard-20231012.hex`)** | **33,608 B** (`25,992 B` `.text`, `0x08010000`) | `94,590 B` Intel HEX (`c8621a42…`) -> decoded `33,608 B` (`fd56bf0b…`), wrapped as `Eboard-20231012.elf`, 300 discovered functions (`25,902 B` code) |
+| **FlashForge Custom & Modified (`FUNCTION`)** | **66 functions — 25 EXACT + 41 RELOC (100.0%)** | **6,512 B** across 13 TUs (55 shared twins + 11 `#ifdef BOARD_EBOARD` deltas: `analog_in_event` hotend thermistor safety interlock, `buttons_event`, `sched_main`, `command_config_thermocouple`, `ctr_run_initfuncs`, `ctr_run_taskfuncs`, `EXTI15_10_IRQHandler`, `ff_swtimer_init`, `ff_swtimer_poll`, `ff_eboard_led_init`, `serial_init`) |
+| **Upstream Klipper v0.11.0 Core (`LIBRARY`)** | **154 functions — 13 EXACT + 141 RELOC (100.0%)** | **12,832 B** across 25 TUs (`note = "Klipper v0.11.0"`; 152 shared twins + Eboard IWDG `watchdog_init` & `watchdog_reset`) |
+| **Vendor SDK & C Runtime (`LIBRARY`)** | **37 functions — 32 EXACT + 5 RELOC (100.0%)** | **2,398 B** across 9 TUs: **Nationstech N32G45x StdPeriph SDK** (32 / `28 EXACT + 4 RELOC` / 2,198 B across 8 TUs, incl. `SystemInit` VTOR `0x08010000`, `GPIO_SetBits`, `GPIO_ResetBits`) + **`newlib-nano`** (5 / `4 EXACT + 1 RELOC` / 200 B in `newlib_crt.c`, incl. `memcmp`) |
+| **Total Matched (`eboard`)** | **257 / 257 (100.0%) — 70 EXACT + 187 RELOC** | **21,742 / 25,992 B (83.65% of `.text`; 64.69% of `33,608 B` flash)** across 40 TUs (**240 shared 1:1 twins + 17 `#ifdef BOARD_EBOARD` deltas**) |
+| **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --target eboard --all --no-promote`: `257 functions tested across 40 file(s)`, `EXACT 70 (27.2%)`, `RELOC 187 (72.7%)`, `No status changes.` |
 
 ## Setup Instructions
 
@@ -64,29 +76,34 @@ Run [`extract-mcu.py`](extract-mcu.py) to stage both raw images, decode the Inte
 ```
 
 ### 4. Upstream Reference Sources (Optional, for Decompilation Reference)
-Not required to run `rebrew test`, since all reconstructed C TUs live self-contained under `src/mainboard/`. When extending coverage, consult the upstream sources cataloged in [`DEPENDENCIES.md`](DEPENDENCIES.md):
+Not required to run `rebrew test`, since all reconstructed C TUs live self-contained under [`src/mcu/`](src/mcu/). When extending coverage, consult the upstream sources cataloged in [`DEPENDENCIES.md`](DEPENDENCIES.md):
 
 - **Klipper `v0.11.0` MCU core:** <https://github.com/Klipper3d/klipper/tree/v0.11.0> (`src/*.c`)
 - **Nationstech N32G45x StdPeriph SDK:** Nationstech N32G45x Firmware Library (`n32g45x_*.c`, `system_n32g45x.c`, `startup_n32g45x.s`)
 - **`newlib-nano` & `libgcc`:** bundled inside `gcc-arm-none-eabi-10.3-2021.10`
 
-### 5. Verify Setup & Run Rebrew
+### 5. Verify Setup & Run Rebrew (Both Targets)
 ```bash
 cd lab/mcu-rebrew
 export REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"
 
 rebrew toolchain status arm-none-eabi-10.3.1 --json
-rebrew test --all --no-promote
 
-# Optional: compare Mainboard <-> Eboard twin overlap
-./map-mcu-twins.py
+# Verify Mainboard (282/282: 80 EXACT + 202 RELOC)
+rebrew test --target mainboard --all --no-promote
+
+# Verify Extruder Board (257/257: 70 EXACT + 187 RELOC)
+rebrew test --target eboard --all --no-promote
+
+# Optional: inspect whole-binary Mainboard <-> Eboard twin overlap
+./map-mcu-twins.py --no-stock-scan
 ```
 
 Omit `--no-promote` to record verified `EXACT`/`RELOC` status and digests back into `rebrew-functions.toml`.
 
 ## Target Binaries & Mainboard ↔ Eboard Shared Source Analysis
 
-Both firmwares are built from a **single unified source tree with `#ifdef` board selection** (confirmed by [`map-mcu-twins.py`](map-mcu-twins.py)):
+Both firmwares are built from a **single unified source tree with `#ifdef BOARD_MAINBOARD` / `#ifdef BOARD_EBOARD` board selection** (confirmed by [`map-mcu-twins.py`](map-mcu-twins.py) and verified natively in `rebrew-project.toml` via `shared_dir = "src/mcu"`):
 
 - **Mainboard (`Mainboard-20230831.bin`):** `38,812 B` (`31,144 B` `.text`, flash base `0x08000000`, `Reset_Handler` `0x08006c5d`, initial SP `0x20020000`, SHA-256 `8b5d42a78de773c105bc037a49bf0fb5e4d30dcd378d1709b4e3ace7fac8dd3a`). Identical across all **29/29** stock OTAs.
 - **Extruder Board (`Eboard-20231012.hex`):** `94,590 B` Intel HEX (`c8621a42…`) -> decoded `33,608 B` (`25,992 B` `.text`, flash base `0x08010000`, `Reset_Handler` `0x08015e7d`, SHA-256 `fd56bf0baa636e254a5db4124b95f5416e9b6dbae54472a4d0a17b0d6979b3a8`). Identical across **27** OTAs (`2.4.5..5.2.0`); the first 64 KiB (`0x08000000..0x0800ffff`) is the retained Nationstech/FlashForge IAP bootloader, absent from stock OTA archives.

@@ -1,23 +1,25 @@
 [project]
 name = "stock-mcu-n32g455"
 default_target = "mainboard"
-shared_dir = ""
+shared_dir = "src/mcu"
 
 [targets.mainboard]
 binary = "../../build/mcu-rebrew/Mainboard-20230831.elf"
 format = "elf"
 arch = "arm32-thumb"
 module = "MCU"
-reversed_dir = "src/mainboard"
+reversed_dir = "src/mcu"
 bin_dir = "bin/mainboard"
+defines = ["BOARD_MAINBOARD=1"]
 
 [targets.eboard]
 binary = "../../build/mcu-rebrew/Eboard-20231012.elf"
 format = "elf"
 arch = "arm32-thumb"
 module = "EBOARD"
-reversed_dir = "src/eboard"
+reversed_dir = "src/mcu"
 bin_dir = "bin/eboard"
+defines = ["BOARD_EBOARD=1"]
 
 [compiler]
 profile = "arm-none-eabi-10.3.1"

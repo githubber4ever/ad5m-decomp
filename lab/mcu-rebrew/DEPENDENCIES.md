@@ -12,19 +12,24 @@ Complete provenance and Rebrew attribution inventory for FlashForge's factory **
 To keep reconstruction metrics honest and cleanly separate FlashForge's proprietary/modified code from unmodified upstream third-party frameworks, vendor SDKs, and C runtime libraries:
 
 1. **FlashForge Custom & Modified Firmware (`kind = "FUNCTION"`)**:
-   - **79 functions (25 EXACT + 54 RELOC, 8,276 B)** across 13 TUs.
+   - **`mainboard`**: **79 functions (25 EXACT + 54 RELOC, 8,276 B)** across 13 TUs.
+   - **`eboard`**: **66 functions (25 EXACT + 41 RELOC, 6,512 B)** across 13 TUs (55 shared twins + 11 `#ifdef BOARD_EBOARD` deltas).
    - Covers:
-     - **FlashForge N32G455 board port & proprietary drivers**: `ff_lookup.c` (out-of-tree runtime `lookup_static_string_id` / `lookup_encoder` / `ctr_run_*` glue), `ff_uart_dma.c` (UART4/UART5 + DMA1/DMA2 + console TX), `ff_spi_i2c_pwm.c` (N32G455 SPI/I2C/PWM drivers), `ff_system.c` (`gpio_peripheral` and system helpers), `ff_gpio_adc.c` (GPIO/ADC HAL), `ff_loadcell_tvoc.c` (EXTI15/TIM4/swtimer loadcell/TVOC drivers), `ff_main.c` (`serial_init`, startup glue), `armcm_timer.c` (Cortex-M4 timer/IRQ/allocator stubs), `n32g45x_it.c` (IRQ handlers).
-     - **FlashForge-modified Klipper functions** (4 functions with FlashForge-specific hooks, also confirmed as board-specific deltas vs `Eboard-20231012.bin`): `analog_in_event` (`adccmds.c`, `ff_adc_last_value` hook), `buttons_event` (`buttons.c`, `ff_button0_state`/`ff_button2_state` hooks), `sched_main` (`sched.c`, custom boot/watchdog init), `command_config_thermocouple` (`thermocouple.c`, Mainboard SPI loadcell/TVOC hook).
+     - **FlashForge N32G455 board port & proprietary drivers**: `ff_lookup.c` (out-of-tree runtime `lookup_static_string_id` / `lookup_encoder` / `ctr_run_*` glue), `ff_uart_dma.c` (Mainboard-only UART4/UART5 + DMA1/DMA2 + console TX), `ff_spi_i2c_pwm.c` (N32G455 SPI/I2C/PWM drivers), `ff_system.c` (`gpio_peripheral`, `dynalloc_start`, and system helpers), `ff_gpio_adc.c` (GPIO/ADC HAL), `ff_loadcell_tvoc.c` (Mainboard EXTI15/TIM4/swtimer loadcell/TVOC drivers; Eboard EXTI11/TIM4/swtimer + PB7 heater-interlock LED), `ff_main.c` (`USART1_IRQHandler`, `serial_enable_tx_irq`, `serial_init`), `armcm_timer.c` (Cortex-M4 timer/IRQ/allocator stubs), `n32g45x_it.c` (IRQ handlers).
+     - **FlashForge-modified Klipper functions** (4 functions with `#ifdef BOARD_EBOARD` board-specific hooks): `analog_in_event` (`adccmds.c`, Eboard hotend thermistor out-of-range interlock), `buttons_event` (`buttons.c`, `ff_button0_state` on both + `ff_button2_state` on Mainboard), `sched_main` (`sched.c`, board-specific init sequence), `command_config_thermocouple` (`thermocouple.c`, Mainboard SPI lookup vs Eboard error code).
 2. **Upstream Klipper v0.11.0 MCU Core (`kind = "LIBRARY"`, `note = "Klipper v0.11.0"`)**:
-   - **152 functions (11 EXACT + 141 RELOC, 12,780 B)** across 24 TUs.
-   - Covers unmodified upstream Klipper v0.11.0 MCU core modules (`adccmds.c`, `basecmd.c`, `buttons.c`, `command.c`, `debugcmds.c`, `endstop.c`, `gpiocmds.c`, `i2ccmds.c`, `lcd_hd44780.c`, `lcd_st7920.c`, `neopixel.c`, `pulse_counter.c`, `pwmcmds.c`, `sched.c`, `sensor_adxl345.c`, `sensor_angle.c`, `sensor_mpu9250.c`, `spi_software.c`, `spicmds.c`, `stepper.c`, `thermocouple.c`, `tmcuart.c`, `trsync.c`, plus `crc16_ccitt` in `armcm_timer.c`).
+   - **`mainboard`**: **152 functions (11 EXACT + 141 RELOC, 12,780 B)** across 24 TUs.
+   - **`eboard`**: **154 functions (13 EXACT + 141 RELOC, 12,832 B)** across 25 TUs (all 152 Mainboard Klipper core twins + Eboard hardware IWDG `watchdog_init` & `watchdog_reset` in `ff_system.c`).
+   - Covers unmodified upstream Klipper v0.11.0 MCU core modules (`adccmds.c`, `basecmd.c`, `buttons.c`, `command.c`, `debugcmds.c`, `endstop.c`, `gpiocmds.c`, `i2ccmds.c`, `lcd_hd44780.c`, `lcd_st7920.c`, `neopixel.c`, `pulse_counter.c`, `pwmcmds.c`, `sched.c`, `sensor_adxl345.c`, `sensor_angle.c`, `sensor_mpu9250.c`, `spi_software.c`, `spicmds.c`, `stepper.c`, `thermocouple.c`, `tmcuart.c`, `trsync.c`, `crc16_ccitt` in `armcm_timer.c`, and Eboard `watchdog_*` in `ff_system.c`).
 3. **Vendor SDK & C Runtime Libraries (`kind = "LIBRARY"`)**:
-   - **51 functions (44 EXACT + 7 RELOC, 3,606 B)** across 10 TUs:
+   - **`mainboard`**: **51 functions (44 EXACT + 7 RELOC, 3,606 B)** across 10 TUs:
      - **Nationstech N32G45x StdPeriph SDK (`note = "Nationstech N32G45x StdPeriph SDK"`)**: **47 functions (41 EXACT + 6 RELOC, 3,438 B)** across 9 TUs (`n32g45x_adc.c`, `n32g45x_dma_bkp.c`, `n32g45x_flash_pwr.c`, `n32g45x_gpio.c`, `n32g45x_misc_exti.c`, `n32g45x_rcc.c`, `n32g45x_tim.c`, `n32g45x_usart.c`, plus `SystemInit` in `ff_system.c`).
-     - **`newlib-nano` (`note = "newlib-nano"`)**: **4 functions (3 EXACT + 1 RELOC, 168 B)** in `newlib_crt.c` (`__libc_init_array` compiled at `-Os` to match `libc_nano.a`, plus `memcpy`, `memset`, `memmove`).
+     - **`newlib-nano` (`note = "newlib-nano"`)**: **4 functions (3 EXACT + 1 RELOC, 168 B)** in `newlib_crt.c` (`__libc_init_array`, `memcpy`, `memmove`, `memset`).
+   - **`eboard`**: **37 functions (32 EXACT + 5 RELOC, 2,398 B)** across 9 TUs:
+     - **Nationstech N32G45x StdPeriph SDK (`note = "Nationstech N32G45x StdPeriph SDK"`)**: **32 functions (28 EXACT + 4 RELOC, 2,198 B)** across 8 TUs (29 shared twins + `SystemInit` with VTOR `0x08010000`, `GPIO_SetBits`, `GPIO_ResetBits`).
+     - **`newlib-nano` (`note = "newlib-nano"`)**: **5 functions (4 EXACT + 1 RELOC, 200 B)** in `newlib_crt.c` (`__libc_init_array`, `memcmp`, `memcpy`, `memmove`, `memset`).
 
-> **Format=3 Annotation Rule:** Source files in `src/mainboard/*.c` carry only `// ADDRESS: MCU 0x<va>` markers; `kind`, `note`, `size`, `symbol`, and per-function `cflags` live exclusively in `rebrew-functions.toml`.
+> **Format=3 Annotation Rule:** Source files in `src/mcu/*.c` carry only `// ADDRESS: MCU 0x<va>` and/or `// ADDRESS: EBOARD 0x<va>` markers (with `#ifdef BOARD_EBOARD` / `#ifdef BOARD_MAINBOARD` deltas); `kind`, `note`, `size`, `symbol`, and per-function `cflags` live exclusively in `rebrew-functions.toml`.
 
 ---
 
