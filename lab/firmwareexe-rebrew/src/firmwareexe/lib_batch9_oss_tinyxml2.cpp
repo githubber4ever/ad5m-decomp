@@ -204,6 +204,9 @@ public:
     bool CData() const;
 private:
     bool _isCData; // +0x34 (after 0x34-byte XMLNode base)
+#if __SIZEOF_POINTER__ == 4
+    static_assert(sizeof(XMLNode) == 0x34, "XMLNode size (_isCData follows at +0x34)");
+#endif
 };
 
 // _ZTVN12AlibabaCloud3OSS8tinyxml210XMLVisitorE (48B, .data.rel.ro):
@@ -265,8 +268,11 @@ private:
     // is unchanged. Intermediate upstream members between +0x04 and
     // +0x4d (_stack DynArray, _firstElement/_fp/_depth, ...) are not
     // evidenced by any body in this TU and stay unmodelled pad.
-    uint8_t pad_[0x49];
+    uint8_t reserved_head[0x49]; /* upstream DynArray<const char*,10> _stack etc. unmodelled; see above */
     bool _compactMode; // +0x4d
+#if __SIZEOF_POINTER__ == 4
+    static_assert(sizeof(XMLVisitor) + sizeof(reserved_head) == 0x4d, "XMLPrinter::_compactMode at +0x4d");
+#endif
 };
 
 // ADDRESS: FIRMWAREEXE 0x00349ff0

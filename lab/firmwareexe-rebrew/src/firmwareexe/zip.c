@@ -92,28 +92,39 @@ extern void fill_zlib_filefunc64_32_def_from_filefunc32(unz_filefunc64_32_def *p
  * +0x2c (stack base+0x58/+0x5c); previous layout put them at
  * +0x18/+0x70 and made sizeof 0x74, shifting the embedded
  * cur_file_info_internal in unzSetOffset64 from stock +0xd8 to +0xf4. */
+/* Canonical twin layout per unzip.c (same FILE block): reserved_*
+ * names, cur_file_info at +0x80 (0x58), only the first 0x08 of
+ * cur_file_info_internal precede pfile_in_zip_read at +0xe0
+ * (unzClose ldr [this,#224]) and isOpen at +0xe8 (unzOpenInternal
+ * str.w [this,#232]); sizeof 0xf0. Previous 0x40 tail made
+ * sizeof 0x118. This TU's bodies only pass &cur_file_info (+0x80)
+ * and &cur_file_info_internal (+0xd8), unchanged either way. */
 typedef struct unz_file_info64_s {
-    uint8_t pad[0x28];
+    uint8_t reserved_head[0x28];
     unsigned long size_filename;    /* +0x28 */
     unsigned long size_extrafield;  /* +0x2c */
-    unsigned long size_comment;     /* +0x30 (unzip.c twin layout) */
-    uint8_t pad2[0x24];
+    unsigned long size_comment;     /* +0x30 */
+    uint8_t reserved_tail[0x24];
 } unz_file_info64;
 typedef struct unz_file_info64_internal_s {
-    uint8_t pad[0x40];
+    uint8_t reserved[0x08]; /* +0xd8..0xdf in unz64_s; rest lives past isOpen in stock alloc */
 } unz_file_info64_internal;
 extern int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info, unz_file_info64_internal *pfile_info_internal, char *szFileName, unsigned long fileNameBufferSize, void *extraField, unsigned long extraFieldBufferSize, char *szComment, unsigned long commentBufferSize);
 
+typedef struct file_in_zip64_read_info_s file_in_zip64_read_info_s;
 typedef struct unz64_s {
-    uint8_t pad0[0x38];
-    unz_global_info64 gi;
-    uint8_t pad1[0x08];
-    ZPOS64_T num_file;
-    ZPOS64_T pos_in_central_dir;
-    ZPOS64_T current_file_ok;
-    uint8_t pad2[0x18];
-    unz_file_info64 cur_file_info;
-    unz_file_info64_internal cur_file_info_internal;
+    uint8_t reserved_zfile_func[0x38]; /* +0x00: unz_filefunc64_def */
+    unz_global_info64 gi;              /* +0x38 */
+    uint8_t reserved_after_gi[0x08];   /* +0x48..0x4f (ARM 8-align pads gi 0x38..0x47) */
+    ZPOS64_T num_file;                 /* +0x50 */
+    ZPOS64_T pos_in_central_dir;       /* +0x58 */
+    ZPOS64_T current_file_ok;          /* +0x60 */
+    uint8_t reserved_after_current_file_ok[0x18]; /* +0x68..0x7f */
+    unz_file_info64 cur_file_info;     /* +0x80 (0x58) */
+    unz_file_info64_internal cur_file_info_internal; /* +0xd8 (0x08 here) */
+    file_in_zip64_read_info_s *pfile_in_zip_read;    /* +0xe0 */
+    uint8_t reserved_after_curfile[0x04];            /* +0xe4..0xe7 */
+    int isOpen;                        /* +0xe8 */
 } unz64_s;
 
 /* TU layout: minizip zip.c+unzip.c fragments, -O0 (toml rows). Bodies in binary

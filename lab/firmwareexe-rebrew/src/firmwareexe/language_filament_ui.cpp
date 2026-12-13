@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stddef.h>
 
 enum Language_Type {
     LANG_ENGLISH = 0,
@@ -67,8 +68,13 @@ public:
 // no VA move is possible here without touching forbidden files.
 
 // Verified by RTTI (_ZTI8Language base == _ZTI7QDialog).
+// Head per ff_batch8_ui_dialogs.cpp canonical decl: ui at +0x14
+// (Ui::Language * in stock; unnamed void* here, no body in this TU
+// accesses it, so codegen is unchanged).
 class Language : public QDialog {
 public:
+    uint8_t pad0[0x14 - sizeof(QDialog)];
+    void *ui; // +0x14
     void confirmLanguage(Language_Type lang);
 
     void on_btnPortuguese_clicked();
@@ -90,9 +96,9 @@ public:
 // Verified by RTTI (_ZTI14SelectFilament base == _ZTI7QDialog).
 class SelectFilament : public QDialog {
 public:
-    uint8_t pad0[0x18 - sizeof(QDialog)];
+    uint8_t reserved_head[0x18 - sizeof(QDialog)]; /* +0x04..0x17 stub-QDialog-relative; stock Qt fields unmodelled */
     int m_temp;            // +0x18 (str [this+0x18] in on_btn*_clicked, e.g. 220 @0x1195f0)
-    Filament_Type m_type;  // +0x1c (str [this+0x1c], e.g. 1 @0x1195f2)
+    Filament_Type m_type;  // +0x1c (str [this+0x1c], e.g. 1 @0x1195f2); sizeof 0x20 (printer_dialogs.cpp _Znwj 0x20 @0x11f6c4)
 
     void confirmType(Filament_Type type, int temp);
     void chooseFilamentFinished(Filament_Type type);
@@ -107,6 +113,16 @@ public:
     void on_btnPA_clicked();
     void on_toolButton_clicked();
 };
+
+// Offset pins (stub-QDialog-relative pads keep these TU-local; they
+// guard against accidental pad edits here). Language::ui asserted
+// only on 32-bit targets: on 64-bit hosts void* alignment shifts it.
+#if __SIZEOF_POINTER__ == 4
+static_assert(offsetof(Language, ui) == 0x14, "Language::ui");
+#endif
+static_assert(offsetof(SelectFilament, m_temp) == 0x18, "SelectFilament::m_temp");
+static_assert(offsetof(SelectFilament, m_type) == 0x1c, "SelectFilament::m_type");
+static_assert(sizeof(SelectFilament) == 0x20, "SelectFilament size");
 
 // ADDRESS: FIRMWAREEXE 0x001195d8
 void SelectFilament::chooseFilamentFinished(Filament_Type type)
