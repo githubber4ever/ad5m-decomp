@@ -100,9 +100,6 @@ public:
 
 class Value {
 public:
-    // Nested types only (no data members added; sizeof unchanged):
-    // canonical CZString/ObjectValues per jsoncpp.cpp /
-    // lib_batch8_jsoncpp.cpp, needed for ValueIteratorBase::ObjectIterator.
     class CZString {
     public:
         const char *cstr_;
@@ -110,6 +107,33 @@ public:
         bool operator<(const CZString &other) const;
     };
     typedef std::map<CZString, Value> ObjectValues;
+    struct CommentInfo {
+        char *comment_;
+        ~CommentInfo();
+    };
+    // Canonical Json::Value layout (jsoncpp.cpp / lib_batch8_jsoncpp.cpp):
+    // ValueHolder union +0x00 (8B on ARM32), bits_ +0x08, comments_ +0x0c,
+    // start_ +0x10, limit_ +0x14; sizeof 0x18. Evidence: initBasic
+    // 0x2b04a8 stores [this+#0xc/#0x10/#0x14], Value::swap 0x2ae758 swaps
+    // +0xc/+0x10/+0x14. This TU previously had no data members (sizeof 1):
+    // bound bodies (swap via other.swap, type()/is* via callees) never
+    // touch members directly, so adding the canonical layout is
+    // codegen-neutral for bound rows.
+    union {
+        LargestInt int_;
+        LargestUInt uint_;
+        double real_;
+        bool bool_;
+        char *string_;
+        ObjectValues *map_;
+    } value_;
+    struct {
+        unsigned int value_type_ : 8;
+        unsigned int allocated_ : 1;
+    } bits_;
+    CommentInfo *comments_;
+    ptrdiff_t start_;
+    ptrdiff_t limit_;
 #if __cplusplus >= 201103L
 #define JSON_VALUE_MOVE_PARAM Value &&
 #define JSON_VALUE_MOVE_ASM
@@ -551,6 +575,11 @@ static __attribute__((used)) void AlibabaCloud::OSS::Json::releaseStringValue(ch
 
 namespace AlibabaCloud { namespace OSS { namespace Json {
 
+typedef int64_t Int64;
+typedef uint64_t UInt64;
+typedef Int64 LargestInt;
+typedef UInt64 LargestUInt;
+
 class Value {
 public:
     class CZString {
@@ -560,6 +589,29 @@ public:
         bool operator<(const CZString &other) const;
     };
     typedef std::map<CZString, Value> ObjectValues;
+    struct CommentInfo {
+        char *comment_;
+        ~CommentInfo();
+    };
+    // Canonical OSS Json::Value payload prefix (lib_batch8_oss_jsoncpp.cpp
+    // / lib_batch9_oss_jsoncpp.cpp): ValueHolder union +0x00 (8B),
+    // bits_ +0x08, comments_ +0x0c; sizeof 0x10 in sibling TUs (no
+    // start_/limit_ here, preserving their pad layout). Bound bodies
+    // here (ValueIterator++/Reader::good/FastWriter setters) never
+    // touch Value members, so codegen is unchanged.
+    union ValueHolder {
+        LargestInt int_;
+        LargestUInt uint_;
+        double real_;
+        bool bool_;
+        char *string_;
+        ObjectValues *map_;
+    } value_; // +0x00
+    struct {
+        unsigned int value_type_ : 8; // +0x08
+        unsigned int allocated_ : 1;
+    } bits_;
+    CommentInfo *comments_; // +0x0c (sizeof(Value) == 0x10 as in lib_batch8_oss_jsoncpp.cpp)
 };
 
 class ValueIteratorBase {

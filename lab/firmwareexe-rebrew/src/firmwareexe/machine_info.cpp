@@ -40,8 +40,14 @@ class QWidget : public QObject {
 public:
     // Declared-only stub (no definition in this TU): real QWidget
     // is QObject-derived; its vtable slot order drives
-    // _ZTV11MachineInfo (264B) below. Empty: MachineInfo bodies
-    // here touch only ui/m_serial/m_backTimer offsets.
+    // _ZTV11MachineInfo (264B) below. Bodies here touch only
+    // ui/m_serial/m_backTimer offsets. Real QWidget adds 0x0c
+    // data after the 8B QObject (QWidget sizeof 0x14 on ARM32 in
+    // sibling TUs with real Qt headers, ff_batch11_moreinfo.cpp
+    // `Ui::* *ui; // 0x14`): the 8B QObject part comes from the
+    // base, the remaining 12B live here so pad_00 in MachineInfo
+    // no longer double-counts base storage (offsetof unchanged).
+    uint8_t pad_widget_data[0x0c]; // QWidget data +0x08..+0x13
 };
 
 class QDialog : public QWidget {
@@ -49,7 +55,7 @@ public:
     // Declared-only stub: _ZTI7QDialog @0x6a17f0 (.bss, 12B) is
     // _ZTI11MachineInfo @0x3e2ae0 base, and _ZN11MachineInfo16staticMetaObjectE
     // @0x3e1c28 (16B, .rodata) superdata == _ZN7QDialog16staticMetaObjectE
-    // @0x6a14c8 (.bss, 16B). Empty so ui stays at +0x14.
+    // @0x6a14c8 (.bss, 16B). Adds no data members beyond QWidget.
 };
 
 class QTimer : public QObject {
@@ -100,8 +106,7 @@ public:
     // here (defined in ff_batch10_ui_core.cpp cluster); bodies
     // below never touch it, so codegen is unchanged.
     static MachineInfo *instMachineInfo;
-    uint8_t pad_00[0x0c];      // stub QDialog base (vptr+d_ptr=8B via QObject) storage before ui at +0x14; 4B-stub siblings (ff_batch7_extra) use pad0[0x10] for same +0x14
-    Ui::MachineInfo *ui;     // +0x14 (ff_batch11_moreinfo.cpp Ui::MachineInfo widgets)
+    Ui::MachineInfo *ui;     // +0x14 (ff_batch11_moreinfo.cpp Ui::MachineInfo widgets; base is real-QObject 8B + QWidget 12B above)
     SerialObject *m_serial;  // +0x18 (ctor 0x19ff0c getInstance store; on_btnFilament 0x19e9c0 load)
     QTimer *m_backTimer;     // +0x1c
 
@@ -112,10 +117,11 @@ public:
     void on_btnUpdate2_released();
     void on_btnUpdate2_clicked();
 
-    void sig_copySuccessful();
-    void sig_copyFailed();
-    void sig_uploadSuccessful();
-    void sig_uploadFailed();
+    void sig_copySuccessful();    // signal, qt_meta_data_MachineInfo @0x3e2404 index 0
+    void sig_copyFailed();        // signal, index 1
+    void sig_uploadSuccessful();  // signal, index 2
+    void sig_uploadFailed();      // signal, index 3
+    void translationLabel();      // signal, index 4 (_ZN11MachineInfo16translationLabelEv @0x26de20, moc_ui_signals.cpp / ff_batch11_moreinfo.cpp)
     void copySuccessful();
     void copyFailed();
     void uploadSuccessful();
@@ -177,6 +183,7 @@ public:
 // though the functions match. Guards emit no code, so the bytes are
 // unchanged under either flag set.
 #if !defined(__LP64__) && !defined(_WIN64) && __cplusplus >= 201103L
+static_assert(sizeof(QWidget) == 0x14, "QWidget stub sizeof 0x14");
 static_assert(offsetof(MachineInfo, ui) == 0x14, "MachineInfo ui +0x14");
 static_assert(offsetof(MachineInfo, m_serial) == 0x18, "MachineInfo m_serial +0x18");
 static_assert(offsetof(MachineInfo, m_backTimer) == 0x1c, "MachineInfo m_backTimer +0x1c");
