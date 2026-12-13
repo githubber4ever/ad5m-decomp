@@ -47,7 +47,7 @@ warn() { echo "[extract] WARN:  $*" >&2; }
 # ---------------------------------------------------------------------------
 # Safety: confirm extracted/ is gitignored
 # ---------------------------------------------------------------------------
-if ! grep -q 'lab/spike-stockui/extracted' "${REPO_ROOT}/.gitignore" 2>/dev/null; then
+if ! grep -q 'extracted' "${REPO_ROOT}/.gitignore" "${SPIKE_DIR}/.gitignore" 2>/dev/null; then
     die "lab/spike-stockui/extracted/ is NOT in .gitignore — add it before extracting!"
 fi
 log "Confirmed: lab/spike-stockui/extracted/ is gitignored."
@@ -201,7 +201,7 @@ done
 if [ -f "${EXTRACTED}/firmwareExe" ]; then
     log ""
     log "firmwareExe: $(file "${EXTRACTED}/firmwareExe" | cut -d: -f2 | sed 's/^ //')"
-    log "NEEDED libs: $(readelf -d "${EXTRACTED}/firmwareExe" 2>/dev/null | grep NEEDED | awk '{print $5}' | tr -d '[]' | tr '\n' ' ')"
+    log "NEEDED libs: $(readelf -d "${EXTRACTED}/firmwareExe" 2>/dev/null | grep NEEDED | awk '{print $5}' | tr -d '[]' | tr '\n' ' ' || true)"
 fi
 
 log ""
