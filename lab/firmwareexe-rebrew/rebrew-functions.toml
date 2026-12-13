@@ -75583,12 +75583,15 @@ status = "RELOC"
 measured_at = "2026-12-13T06:56:59+00:00"
 ["FIRMWAREEXE.0x00075ef0"]
 size = 146
-file = "src/firmwareexe/ff_batch8_settings_ui.cpp"
+file = "src/firmwareexe/settings_ui.cpp"
 name = "Settings::showNetworkWifi"
 kind = "FUNCTION"
 symbol = "_ZN8Settings15showNetworkWifiEv"
 status = "RELOC"
 similarity = 64.150943
+moved_from = "src/firmwareexe/ff_batch8_settings_ui.cpp"
+updated_by = "rehome"
+updated_at = "2026-12-13T18:29:52+00:00"
 
 ["FIRMWAREEXE.0x00075ef0".verification]
 source_hash = "3b93653982e09090cd43ad5af9325c8c12593bb23717d940085abd62d8ab7a7e"
@@ -75613,12 +75616,15 @@ status = "RELOC"
 measured_at = "2026-12-13T06:56:59+00:00"
 ["FIRMWAREEXE.0x00075f88"]
 size = 146
-file = "src/firmwareexe/ff_batch8_settings_ui.cpp"
+file = "src/firmwareexe/settings_ui.cpp"
 name = "Settings::showNetworkEth"
 kind = "FUNCTION"
 symbol = "_ZN8Settings14showNetworkEthEv"
 status = "RELOC"
 similarity = 64.150943
+moved_from = "src/firmwareexe/ff_batch8_settings_ui.cpp"
+updated_by = "rehome"
+updated_at = "2026-12-13T18:29:52+00:00"
 
 ["FIRMWAREEXE.0x00075f88".verification]
 source_hash = "3b93653982e09090cd43ad5af9325c8c12593bb23717d940085abd62d8ab7a7e"
@@ -75643,12 +75649,15 @@ status = "RELOC"
 measured_at = "2026-12-13T06:56:59+00:00"
 ["FIRMWAREEXE.0x0007601c"]
 size = 146
-file = "src/firmwareexe/ff_batch8_settings_ui.cpp"
+file = "src/firmwareexe/settings_ui.cpp"
 name = "Settings::showNetworkHotspot"
 kind = "FUNCTION"
 symbol = "_ZN8Settings18showNetworkHotspotEv"
 status = "RELOC"
 similarity = 64.150943
+moved_from = "src/firmwareexe/ff_batch8_settings_ui.cpp"
+updated_by = "rehome"
+updated_at = "2026-12-13T18:29:52+00:00"
 
 ["FIRMWAREEXE.0x0007601c".verification]
 source_hash = "3b93653982e09090cd43ad5af9325c8c12593bb23717d940085abd62d8ab7a7e"
@@ -75673,12 +75682,15 @@ status = "RELOC"
 measured_at = "2026-12-13T06:56:59+00:00"
 ["FIRMWAREEXE.0x000760b0"]
 size = 146
-file = "src/firmwareexe/ff_batch8_settings_ui.cpp"
+file = "src/firmwareexe/settings_ui.cpp"
 name = "Settings::showNetworkStatic"
 kind = "FUNCTION"
 symbol = "_ZN8Settings17showNetworkStaticEv"
 status = "RELOC"
 similarity = 64.150943
+moved_from = "src/firmwareexe/ff_batch8_settings_ui.cpp"
+updated_by = "rehome"
+updated_at = "2026-12-13T18:29:52+00:00"
 
 ["FIRMWAREEXE.0x000760b0".verification]
 source_hash = "3b93653982e09090cd43ad5af9325c8c12593bb23717d940085abd62d8ab7a7e"
@@ -75703,12 +75715,15 @@ status = "RELOC"
 measured_at = "2026-12-13T06:56:59+00:00"
 ["FIRMWAREEXE.0x000781d4"]
 size = 146
-file = "src/firmwareexe/ff_batch8_settings_ui.cpp"
+file = "src/firmwareexe/settings_ui.cpp"
 name = "Settings::showNetworkMode"
 kind = "FUNCTION"
 symbol = "_ZN8Settings15showNetworkModeEv"
 status = "RELOC"
 similarity = 64.150943
+moved_from = "src/firmwareexe/ff_batch8_settings_ui.cpp"
+updated_by = "rehome"
+updated_at = "2026-12-13T18:29:52+00:00"
 
 ["FIRMWAREEXE.0x000781d4".verification]
 source_hash = "3b93653982e09090cd43ad5af9325c8c12593bb23717d940085abd62d8ab7a7e"

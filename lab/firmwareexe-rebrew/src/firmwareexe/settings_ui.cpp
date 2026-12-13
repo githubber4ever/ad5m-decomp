@@ -6,8 +6,11 @@
 // (metaObject/signals/qt_metacall) at 0x00267xxx-0x00268150, in .symtab
 // VA order. Both groups share the -O2 Qt flags recorded in
 // rebrew-functions.toml, so they stay in this one class-owned TU.
-// Remaining Settings slots live in sibling batch TUs (ff_batch8/ff_batch9/
-// ff_batch11) outside this consolidation; do not merge -O0 SDK TUs here.
+// Consolidated from ff_batch8_settings_ui.cpp: Settings::showNetwork*
+// (0x00075ef0/0x00075f88/0x0007601c/0x000760b0/0x000781d4, contiguous
+// with showNetworkNone @0x00075f84 in the settings.cpp block). Remaining
+// Settings slots live in sibling batch TUs (ff_batch9/ff_batch11)
+// outside this consolidation; do not merge -O0 SDK TUs here.
 //
 // Qt 4.8.6 QMetaObject is 16B: Settings::staticMetaObject
 // (_ZN8Settings16staticMetaObjectE, .rodata 0x3d5370, size 16) =
@@ -215,6 +218,50 @@ public:
 class WaitMovieDialog : public QDialog { // _ZTI15WaitMovieDialog base _ZTI7QDialog
 public:
     static WaitMovieDialog *instWaitMovieDialog; // _ZN15WaitMovieDialog19instWaitMovieDialogE
+};
+
+// Network sub-pages switched by Settings::showNetwork* (below): each is
+// a QDialog singleton parented to ui->tabNetwork (+0x64). Sizes proven by
+// the _Znwj args in showNetwork* (Wifi 0x88, Eth 0x1c, Hot 0x38,
+// Static 0x24, Mode 0x18); pads below are 4B short of the
+// ff_batch8_settings_ui.cpp originals because this TU's QObject stub
+// carries d_ptr (+0x04) that theirs lacks. Singletons:
+// NetworkEth @0x6a2024, NetworkHot @0x6a2038, NetworkStatic @0x6a204c,
+// NetworkMode @0x6a239c, NetworkWifi @0x6a1e2c.
+class NetworkWifi : public QDialog {
+public:
+    static NetworkWifi *instNetworkWifi; // _ZN11NetworkWifi15instNetworkWifiE
+    uint8_t pad0[0x04]; // +0x08 after vptr+d_ptr
+    uint8_t pad0b[0x34];
+    uint8_t m_info[0x24]; // WIFINAMESPACE::WifiInfo (ff_batch8_settings_ui.cpp)
+    uint8_t pad1[0x04];
+    void *m_wifi;         // WIFINAMESPACE::Wifi*
+    uint8_t pad2[0x1c];
+    NetworkWifi(QWidget *parent = 0);
+};
+class NetworkEth : public QDialog {
+public:
+    uint8_t pad[0x14];
+    static NetworkEth *instNetworkEth; // _ZN10NetworkEth14instNetworkEthE
+    NetworkEth(QWidget *parent = 0);
+};
+class NetworkHot : public QDialog {
+public:
+    uint8_t pad[0x30];
+    static NetworkHot *instNetworkHot; // _ZN10NetworkHot14instNetworkHotE
+    NetworkHot(QWidget *parent = 0);
+};
+class NetworkStatic : public QDialog {
+public:
+    uint8_t pad[0x1c];
+    static NetworkStatic *instNetworkStatic; // _ZN13NetworkStatic17instNetworkStaticE
+    NetworkStatic(QWidget *parent = 0);
+};
+class NetworkMode : public QDialog {
+public:
+    uint8_t pad[0x10];
+    static NetworkMode *instNetworkMode; // _ZN11NetworkMode15instNetworkModeE
+    NetworkMode(QWidget *parent = 0);
 };
 
 class Config {
@@ -458,6 +505,10 @@ public:
 
     void showNetworkWifi();
     void showNetworkNone();
+    void showNetworkEth();
+    void showNetworkHotspot();
+    void showNetworkStatic();
+    void showNetworkMode();
     void on_btnApp_clicked();
     void showFlashCloud();
     void showPrinterOsCloud();
@@ -626,6 +677,76 @@ void Settings::on_tabWidget_currentChanged(int index)
 void Settings::showNetworkNone()
 {
     showNetworkWifi();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00075ef0
+void Settings::showNetworkWifi()
+{
+    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
+    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
+    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
+    if (!NetworkWifi::instNetworkWifi) {
+        NetworkWifi::instNetworkWifi = new NetworkWifi(ui->tabNetwork);
+        NetworkWifi::instNetworkWifi->setVisible(true);
+        update();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00075f88
+void Settings::showNetworkEth()
+{
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
+    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
+    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
+    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
+    if (!NetworkEth::instNetworkEth) {
+        NetworkEth::instNetworkEth = new NetworkEth(ui->tabNetwork);
+        NetworkEth::instNetworkEth->setVisible(true);
+        update();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0007601c
+void Settings::showNetworkHotspot()
+{
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
+    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
+    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
+    if (!NetworkHot::instNetworkHot) {
+        NetworkHot::instNetworkHot = new NetworkHot(ui->tabNetwork);
+        NetworkHot::instNetworkHot->setVisible(true);
+        update();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000760b0
+void Settings::showNetworkStatic()
+{
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
+    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
+    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
+    if (!NetworkStatic::instNetworkStatic) {
+        NetworkStatic::instNetworkStatic = new NetworkStatic(ui->tabNetwork);
+        NetworkStatic::instNetworkStatic->setVisible(true);
+        update();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000781d4
+void Settings::showNetworkMode()
+{
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
+    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
+    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
+    if (!NetworkMode::instNetworkMode) {
+        NetworkMode::instNetworkMode = new NetworkMode(ui->tabNetwork);
+        NetworkMode::instNetworkMode->setVisible(true);
+        update();
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x00076144
