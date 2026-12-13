@@ -162,6 +162,7 @@ struct AsyncCopyParam {
 };
 
 // ADDRESS: FIRMWAREEXE 0x00275458
+// SYMBOL: _ZN5ffsdk14AsyncCopyParamC1Ev
 ffsdk::AsyncCopyParam::AsyncCopyParam() {}
 
 // Canonical layout (ff_batch8_o0_extra.cpp/ff_batch9_o0_sdk2.cpp):
@@ -182,6 +183,7 @@ struct AsyncEntryListParam {
 };
 
 // ADDRESS: FIRMWAREEXE 0x002754bc
+// SYMBOL: _ZN5ffsdk19AsyncEntryListParamC1Ev
 ffsdk::AsyncEntryListParam::AsyncEntryListParam() {}
 
 enum FileType {
@@ -218,9 +220,11 @@ ffsdk::FileInfo::FileInfo(FileInfo &&other)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0027560c
+// SYMBOL: _ZN5ffsdk14AsyncCopyParamD1Ev
 ffsdk::AsyncCopyParam::~AsyncCopyParam() {}
 
 // ADDRESS: FIRMWAREEXE 0x002756e0
+// SYMBOL: _ZN5ffsdk19AsyncEntryListParamD1Ev
 ffsdk::AsyncEntryListParam::~AsyncEntryListParam() {}
 
 // ADDRESS: FIRMWAREEXE 0x002776d0
