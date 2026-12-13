@@ -158,6 +158,13 @@ public:
 
     static QString SpecialCode[3][9];
 
+    // Stock: _ZN8Keyboard16staticMetaObjectE @0x3d9770, 16B OBJECT
+    // sec15 (.rodata) = {super _ZN7QDialog16staticMetaObjectE
+    // @0x6a14c8, stringdata _ZL27qt_meta_stringdata_Keyboard
+    // @0x3d9780 964B, data _ZL21qt_meta_data_Keyboard @0x3d9b44
+    // 840B, extraData @0x3d9fb0}; data header: 39 methods, 2
+    // signals (index 0 sendData(QString) flags 5, index 1
+    // backDialog() flags 5) -- activate() indices 0/1 below match.
     static const QMetaObject staticMetaObject;
 
     void displayMode(Table_Diaplay_Mode mode);
@@ -186,6 +193,9 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
+// Stock: _ZN8Keyboard11SpecialCodeE @0x6a1f08, 108B OBJECT GLOBAL
+// sec26 (.bss) = 27 x 4B QString, matches [3][9] (27) here and in
+// ff_batch11_kb_temp.cpp.
 QString Keyboard::SpecialCode[3][9];
 
 // ADDRESS: FIRMWAREEXE 0x000e538c
