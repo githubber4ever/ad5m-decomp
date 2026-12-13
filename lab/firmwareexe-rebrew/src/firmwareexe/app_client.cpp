@@ -2,6 +2,16 @@
 #include <pthread.h>
 #include <string>
 
+// TU boundary (consolidation review): canonical AppClient class TU
+// (30 rows, VA 0x1b0c5c..0x1b2a80, plain -O2 cflags, no Qt includes).
+// AppClient::doStartCheckMd5 @0x1b1a24 and
+// emitCloudDownloadErrorDialogShow @0x1b1b8c are VA-contiguous here
+// (startCheckMd5 @0x1b1a1c / doEndCheckMd5 @0x1b1ae0) but live in
+// ff_batch11_qt_core.cpp under Qt -O2 cflags; verified 2026-12-13 that
+// moving them here drops doStartCheckMd5 to SIZE_MISMATCH (QString
+// inlining needs real Qt headers, which break this TU's plain rows).
+// Do not merge until this TU's rows are switched to Qt cflags and
+// `rebrew source rehome` updates the bindings in one change.
 namespace ffsdk {
 class Mutex {
 public:

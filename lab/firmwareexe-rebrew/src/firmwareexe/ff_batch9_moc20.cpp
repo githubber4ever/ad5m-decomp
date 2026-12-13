@@ -1,8 +1,14 @@
 // TU boundary (consolidation review): moc_*.cpp unit for GuiderFilament
 // only: qt_static_metacall (.part.1 0x0026d444 + full 0x0026d488) and
 // qt_metacall. Keep moc units separate from class body TUs; GuiderFilament
-// body slots live in ff_batch11 CPE/dialog TUs. Superclass is QWidget
-// (see below), not QDialog; do not merge with -O0 or Qt-include TUs.
+// body slots live in ff_batch11 CPE/dialog TUs. Superclass is QDialog
+// (see below), not QWidget; do not merge with -O0 or Qt-include TUs.
+// Consolidation verdict (verified): rename to moc_guider_filament.cpp
+// would be the class-owned name, but the file binding in
+// rebrew-functions.toml (ff_batch9_moc20.cpp) cannot change without a
+// `rebrew source rehome`/rename in one change; the sibling qt_metacall
+// definition @0x26d4c4 is bound in moc_metacall.cpp (out of scope), so
+// merging here would duplicate that symbol. Keep name and split as-is.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };

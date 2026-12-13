@@ -4,6 +4,18 @@
 #include <QtGui/QDialog>
 #include <stdint.h>
 
+// TU boundary (consolidation review): mixed-class Qt-core fragment, NOT
+// a single original TU — MainWindow @0x44918, SerialObject async-adjust
+// @0xb6478..0xb6584, AppClient @0x1b1a24/0x1b1b8c. All rows share the
+// Qt -O2 cflags (-std=gnu++11 -ffunction-sections -I qt-4.8.6/include)
+// recorded in rebrew-functions.toml, so they must never merge into the
+// plain -O2 app_client.cpp TU (verified: doStartCheckMd5 drops to
+// SIZE_MISMATCH 152B/188B there without real Qt headers) nor into -O0
+// ffsdk TUs. Canonical class homes (documented, not moved — each needs
+// a `rebrew source rehome` row update plus compatible cflags):
+// MainWindow -> main_window.cpp, SerialObject -> serial_object.cpp,
+// AppClient -> app_client.cpp (with Qt cflags); WaitMovieDialog is a
+// helper declaration only here. Keep as-is until rehome is in scope.
 enum Machine_Status {
     Machine_Status_Idle = 0
 };

@@ -3,6 +3,11 @@
 // ff_batch9_moc01.cpp; code unchanged. Original .symtab: .part.0 @0x26d79c
 // (16B, LOCAL) + HIDDEN wrapper @0x26d7ac (8B); qt_metacall @0x26d7e0 is
 // anchored in ff_batch9_moc_metacall.cpp (sibling anchor, not duplicated here).
+// Consolidation verdict (verified): already the class-owned moc unit;
+// the unanchored qt_metacall body below duplicates the anchored copy in
+// moc_metacast.cpp (out of scope, -O2 -ffunction-sections cflags) —
+// removing it here or rehoming needs moc_metacast.cpp in scope, so keep
+// as-is. Sibling moc20 (GuiderFilament) likewise stays separate.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

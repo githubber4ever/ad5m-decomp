@@ -6,6 +6,13 @@
 #include <unistd.h>
 #include <sys/times.h>
 
+// TU boundary (consolidation review): third-party librtmp fragment
+// (AMF @0x248be0.. + RTMP_* @0x24a768.., 19 RELOC rows, LIBRARY kind).
+// Canonical home is rtmp.c/amf.c (out of scope here); rows are bound
+// to this file in rebrew-functions.toml, so merging needs a
+// `rebrew source rehome` update in one change verified by
+// `rebrew test src/firmwareexe/rtmp.c`. Keep as-is until then; do not
+// merge with first-party -O2/-O0 TUs (different provenance/cflags).
 typedef struct AVal {
     char *av_val;
     int av_len;

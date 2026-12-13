@@ -10,6 +10,16 @@
 #include <string>
 #include <utility>
 
+// TU boundary (consolidation review): free-function / fragment TU, six
+// unrelated rows @0xa218c..0x2622e0 (restartWifiDevice, crashHandler,
+// downloadProgress, buzzerPlay::start, domainsEqual,
+// AliLiveUrlGenerator ctor), all -O2 -std=gnu++11. No two rows share a
+// class TU with a scoped destination: buzzerPlay siblings live in
+// ff_batch10_ui_core.cpp and AliLiveUrlGenerator siblings in
+// ff_batch10_serial_free2.cpp (both out of scope; moving one row needs
+// a `rebrew source rehome` update plus matching class layout, and the
+// buzzerPlay stub layout here (+0x10/+0x3c only) must stay as-is for
+// start()'s codegen). Keep as-is until rehome is in scope.
 // ============================================================
 // restartWifiDevice
 // ============================================================
