@@ -76,11 +76,21 @@ public:
     pthread_t m_thread;             // +0x28
     std::vector<pthread_t> m_conns; // +0x2c
 
-    // _ZTVN5ffsdk13NetworkServerE (24B): D1,D0,start,stop after header;
-    // _ZTVN5ffsdk10CommServerE has start/stop pure (__cxa_pure_virtual).
+    // _ZTVN5ffsdk13NetworkServerE @0x60b830 (24B .rodata .symtab):
+    // [offset0, _ZTI@0x60b848, D1@0x279029, D0@0x279075,
+    //  start@0x2790c5, stop@0x27917d]; _ZTVN5ffsdk10CommServerE
+    // @0x60aac0 (24B) has start/stop pure (__cxa_pure_virtual).
+    // virtual ~NetworkServer() required or start/stop shift from
+    // slots 4/5 to 2/3 (cf. ff_batch10_o0_sdk.cpp/ff_batch8_ffsdk2.cpp).
+    virtual ~NetworkServer();
     virtual int start();
     virtual int stop();
     unsigned int maxConnection();
+    // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808, .bss sec26,
+    // 1024B OBJECT (.symtab); canonical per ff_batch8_ffsdk2.cpp/
+    // ffsdk.cpp (uint32_t). Decl-only here (definition in ffsdk.cpp);
+    // omitted decl made this TU's NetworkServer layout diverge.
+    static uint32_t crcTable[256];
 };
 
 // Canonical ffsdk::ReceiveThreadParam (ff_batch10_o0_sdk.cpp receiveThread

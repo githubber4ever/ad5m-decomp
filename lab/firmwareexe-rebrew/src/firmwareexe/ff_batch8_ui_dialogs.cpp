@@ -243,6 +243,13 @@ public:
 class QDialog : public QWidget {
 public:
     QDialog(QWidget *parent = 0);
+    // Slot 13 (+0x34) in every QDialog-derived vtable checked
+    // (_ZTV14GuiderFilament, _ZTV8Language, _ZTV14SelectFilament,
+    // _ZTV16GuiderLevelPrint) is _ZN7QDialog10setVisibleEb @0x31c1c
+    // (.symtab UND/global), not _ZN7QWidget10setVisibleEb @0x30cb4.
+    // Redeclaring the override (cf. ff_batch8_settings_ui.cpp) keeps
+    // the +0x34 call target faithful; offset unchanged.
+    virtual void setVisible(bool visible);
 };
 
 namespace ffsdk {
@@ -362,12 +369,17 @@ public:
 // PrintList::getInstance
 // ============================================================
 
-class PrintList {
+class PrintList : public QObject {
 public:
+    // _ZTI9PrintList @0x3d7a9c base == _ZTI7QObject @0x6a14d8 and
+    // _ZTV9PrintList @0x3d7aa8 is 56B (metaObject/qt_metacast/
+    // qt_metacall/D1/D0 slots), so PrintList is a QObject, not a
+    // plain class (cf. moc_metacall.cpp/moc_meta_object.cpp).
     // _ZZN9PrintList11getInstanceEvE8instance is 24B .bss @0x6a196c
-    // (.symtab); empty class was 1B. Members unnamed here -- only
-    // getInstance() touches the singleton, size is codegen-neutral.
-    uint8_t pad[24];
+    // (.symtab); QObject stub here is 4B (vptr), so pad shrinks by 4
+    // to keep sizeof==24. Members unnamed -- only getInstance()
+    // touches the singleton, offsets unchanged.
+    uint8_t pad[24 - sizeof(QObject)];
     PrintList();
     ~PrintList();
     static PrintList *getInstance();
