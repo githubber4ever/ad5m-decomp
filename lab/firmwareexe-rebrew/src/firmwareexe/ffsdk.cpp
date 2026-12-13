@@ -44,7 +44,8 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002723f0
-void CommServer::CommListener::cmdReceived(const std::string &ip, int port,
+// SYMBOL: _ZN5ffsdk10CommServer12CommListener11cmdReceivedERKSsiS3_RSsRb
+void ffsdk::CommServer::CommListener::cmdReceived(const std::string &ip, int port,
                                            const std::string &cmd, std::string &rsp,
                                            bool &handled)
 {
@@ -52,14 +53,15 @@ void CommServer::CommListener::cmdReceived(const std::string &ip, int port,
 }
 
 // ADDRESS: FIRMWAREEXE 0x0027242c
-void CommServer::CommListener::deviceEvent(const DeviceEvent &event)
+// SYMBOL: _ZN5ffsdk10CommServer12CommListener11deviceEventERKNS_11DeviceEventE
+void ffsdk::CommServer::CommListener::deviceEvent(const DeviceEvent &event)
 {
     (void)event;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00272440
 // SYMBOL: _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
-int CommServer::CommListener::cmd_default(const std::string &ip, int port,
+int ffsdk::CommServer::CommListener::cmd_default(const std::string &ip, int port,
                                           const std::string &cmd, std::string &rsp)
 {
     char buf[1024];
@@ -75,19 +77,22 @@ int CommServer::CommListener::cmd_default(const std::string &ip, int port,
 }
 
 // ADDRESS: FIRMWAREEXE 0x00272594
-int CommServer::mode() const
+// SYMBOL: _ZNK5ffsdk10CommServer4modeEv
+int ffsdk::CommServer::mode() const
 {
     return m_mode;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002725dc
-void CommServer::setListener(CommListener *listener)
+// SYMBOL: _ZN5ffsdk10CommServer11setListenerEPNS0_12CommListenerE
+void ffsdk::CommServer::setListener(CommListener *listener)
 {
     m_listener = listener;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002728e0
-void CommServer::notifyListener(const std::string &ip, int port,
+// SYMBOL: _ZN5ffsdk10CommServer14notifyListenerERKSsiS2_RSs
+void ffsdk::CommServer::notifyListener(const std::string &ip, int port,
                                 const std::string &cmd, std::string &rsp)
 {
     if (m_listener) {
@@ -122,49 +127,57 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00273c7c
-const std::string &FileManager::fileName() const
+// SYMBOL: _ZNK5ffsdk11FileManager8fileNameEv
+const std::string &ffsdk::FileManager::fileName() const
 {
     return m_fileName;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00273c90
-void FileManager::setFileName(const std::string &fileName)
+// SYMBOL: _ZN5ffsdk11FileManager11setFileNameERKSs
+void ffsdk::FileManager::setFileName(const std::string &fileName)
 {
     m_fileName = fileName;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00273cac
-int FileManager::type() const
+// SYMBOL: _ZNK5ffsdk11FileManager4typeEv
+int ffsdk::FileManager::type() const
 {
     return type(m_fileName);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00273cc8
-bool FileManager::exists() const
+// SYMBOL: _ZNK5ffsdk11FileManager6existsEv
+bool ffsdk::FileManager::exists() const
 {
     return exists(m_fileName);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00273ce4
-bool FileManager::remove()
+// SYMBOL: _ZN5ffsdk11FileManager6removeEv
+bool ffsdk::FileManager::remove()
 {
     return remove(m_fileName);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00273d00
-bool FileManager::rename(const std::string &newName)
+// SYMBOL: _ZN5ffsdk11FileManager6renameERKSs
+bool ffsdk::FileManager::rename(const std::string &newName)
 {
     return rename(m_fileName, newName);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00273d20
-bool FileManager::copy(const std::string &newName, const std::function<void(int, int)> &cb)
+// SYMBOL: _ZN5ffsdk11FileManager4copyERKSsRKSt8functionIFviiEE
+bool ffsdk::FileManager::copy(const std::string &newName, const std::function<void(int, int)> &cb)
 {
     return copy(m_fileName, newName, cb);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00273e74
-bool FileManager::entryList(std::vector<FileInfo> &list, bool a, bool b, bool c,
+// SYMBOL: _ZN5ffsdk11FileManager9entryListERSt6vectorINS_8FileInfoESaIS2_EEbbbRKSsRKS1_ISsSaISsEE
+bool ffsdk::FileManager::entryList(std::vector<FileInfo> &list, bool a, bool b, bool c,
                             const std::string &filter, const std::vector<std::string> &filters)
 {
     return entryList(list, m_fileName, a, b, c, filter, filters);
@@ -175,11 +188,18 @@ struct FileInfo {
     int m_time; // +0x08
 };
 
+bool compareFileInfo(const FileInfo &a, const FileInfo &b);
+
+} // namespace ffsdk
+
 // ADDRESS: FIRMWAREEXE 0x00274c64
-bool compareFileInfo(const FileInfo &a, const FileInfo &b)
+// SYMBOL: _ZN5ffsdk15compareFileInfoERKNS_8FileInfoES2_
+bool ffsdk::compareFileInfo(const ffsdk::FileInfo &a, const ffsdk::FileInfo &b)
 {
     return a.m_time > b.m_time;
 }
+
+namespace ffsdk {
 
 class Mutex {
 public:
@@ -194,37 +214,43 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00278e00
-Mutex::Mutex()
+// SYMBOL: _ZN5ffsdk5MutexC2Ev
+ffsdk::Mutex::Mutex()
 {
     pthread_mutex_init(&m_mutex, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00278e1c
-Mutex::~Mutex()
+// SYMBOL: _ZN5ffsdk5MutexD2Ev
+ffsdk::Mutex::~Mutex()
 {
     pthread_mutex_destroy(&m_mutex);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00278e38
-void Mutex::lock()
+// SYMBOL: _ZN5ffsdk5Mutex4lockEv
+void ffsdk::Mutex::lock()
 {
     pthread_mutex_lock(&m_mutex);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00278e50
-bool Mutex::tryLock()
+// SYMBOL: _ZN5ffsdk5Mutex7tryLockEv
+bool ffsdk::Mutex::tryLock()
 {
     return pthread_mutex_trylock(&m_mutex) == 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00278e74
-void Mutex::unlock()
+// SYMBOL: _ZN5ffsdk5Mutex6unlockEv
+void ffsdk::Mutex::unlock()
 {
     pthread_mutex_unlock(&m_mutex);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00278e8c
-void *Mutex::threadMutex()
+// SYMBOL: _ZN5ffsdk5Mutex11threadMutexEv
+void *ffsdk::Mutex::threadMutex()
 {
     return &m_mutex;
 }
@@ -237,7 +263,8 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00278f00
-Mutex *MutexLocker::mutex() const
+// SYMBOL: _ZNK5ffsdk11MutexLocker5mutexEv
+Mutex *ffsdk::MutexLocker::mutex() const
 {
     return m_mutex;
 }
@@ -258,19 +285,22 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00279094
-void NetworkServer::setMaxConnection(int maxConn)
+// SYMBOL: _ZN5ffsdk13NetworkServer16setMaxConnectionEi
+void ffsdk::NetworkServer::setMaxConnection(int maxConn)
 {
     m_maxConnection = maxConn;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002790ac
-int NetworkServer::maxConnection()
+// SYMBOL: _ZN5ffsdk13NetworkServer13maxConnectionEv
+int ffsdk::NetworkServer::maxConnection()
 {
     return m_maxConnection;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002793e4
-uint32_t NetworkServer::crc32(const char *data, int len)
+// SYMBOL: _ZN5ffsdk13NetworkServer5crc32EPKci
+uint32_t ffsdk::NetworkServer::crc32(const char *data, int len)
 {
     uint32_t crc = 0xffffffffu;
     for (int i = 0; i < len; ++i) {
@@ -291,13 +321,15 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0027ab20
-int NetworkSocket::socketFd() const
+// SYMBOL: _ZNK5ffsdk13NetworkSocket8socketFdEv
+int ffsdk::NetworkSocket::socketFd() const
 {
     return m_socketFd;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0027ab38
-bool NetworkSocket::isValid() const
+// SYMBOL: _ZNK5ffsdk13NetworkSocket7isValidEv
+bool ffsdk::NetworkSocket::isValid() const
 {
     return m_valid;
 }
@@ -308,7 +340,8 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0027c2b0
-ZipImpl::ZipImpl()
+// SYMBOL: _ZN5ffsdk7ZipImplC1Ev
+ffsdk::ZipImpl::ZipImpl()
 {
 }
 
