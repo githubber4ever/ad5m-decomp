@@ -24,8 +24,8 @@ def _primary_checkout() -> Path:
     try:
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=REPO,
-            text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+            text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         return REPO
     if not common:
         return REPO
@@ -84,7 +84,7 @@ entry:
 {extra}
 ''')
         subprocess.run([str(ASSEMBLER), '-o', str(output), str(source)], check=True,
-                       capture_output=True)
+                       capture_output=True, timeout=30)
         return output
 
     def test_identical_and_metadata_only(self):
@@ -102,7 +102,7 @@ entry:
         self.assertTrue({'.modinfo', '.strtab'} <= changed)
         output = self.root / 'report.json'
         result = subprocess.run([sys.executable, str(HELPER), str(stock), str(candidate),
-                                 str(output)], capture_output=True)
+                                 str(output)], capture_output=True, timeout=30)
         self.assertEqual(result.returncode, 0)
         self.assertFalse(json.loads(output.read_text())['full_file_equal'])
 
@@ -182,7 +182,7 @@ entry:
         invalid.write_bytes(b'not ELF')
         report = self.root / 'report.json'
         result = subprocess.run([sys.executable, str(HELPER), str(stock), str(invalid), str(report)],
-                                capture_output=True)
+                                capture_output=True, timeout=30)
         self.assertEqual(result.returncode, 1)
         self.assertFalse(json.loads(report.read_text())['runtime_equivalent'])
         self.assertIn('error', json.loads(report.read_text()))

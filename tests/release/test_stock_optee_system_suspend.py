@@ -26,8 +26,8 @@ def _find_cross() -> str:
     ]
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
-                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ''
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
@@ -57,12 +57,12 @@ int psci_system_suspend(uintptr_t, uint32_t, struct sm_nsec_ctx *);
 ''')
             subprocess.run([CROSS + 'gcc', '-c', '-Os', '-mthumb', '-mcpu=cortex-a7',
                             '-ffunction-sections', '-funwind-tables', '-I' + str(out), SOURCE,
-                            '-o', out / 'suspend.o'], check=True)
+                            '-o', out / 'suspend.o'], check=True, timeout=30)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.psci_system_suspend',
-                            out / 'suspend.o', out / 'suspend.bin'], check=True)
+                            out / 'suspend.o', out / 'suspend.bin'], check=True, timeout=30)
             body = bytearray((out / 'suspend.bin').read_bytes())
             self.assertEqual(len(body), 28)
-            rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'suspend.o'], text=True)
+            rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'suspend.o'], text=True, timeout=30)
             text = rel.split("Relocation section '.rel.text.psci_system_suspend'",1)[1].split('Relocation section',1)[0]
             rows = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\S+)\s+\S+\s+(.+)$', text, re.MULTILINE)
             self.assertEqual([(int(o,16),k,n) for o,k,n in rows],
@@ -73,10 +73,10 @@ int psci_system_suspend(uintptr_t, uint32_t, struct sm_nsec_ctx *);
                 off = int(off,16); body[off:off+4] = bytes(4)
             self.assertEqual(hashlib.sha256(body).hexdigest(), '74695e7c022a44e39e670b6d8bc752fbd3181c9bec05c3a6fa5433c75f5fbecd')
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.ARM.exidx.text.psci_system_suspend',
-                            out / 'suspend.o', out / 'unwind.bin'], check=True)
+                            out / 'suspend.o', out / 'unwind.bin'], check=True, timeout=30)
             self.assertEqual((out / 'unwind.bin').read_bytes()[4:8], bytes.fromhex('a908b180'))
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.standby_system_suspend_hook',
-                            out / 'suspend.o', out / 'hook.bin'], check=True)
+                            out / 'suspend.o', out / 'hook.bin'], check=True, timeout=30)
             self.assertEqual((out / 'hook.bin').read_bytes(), bytes.fromhex('7047'))
             subprocess.run([CROSS + 'gcc', '-static', '-O2', '-mthumb', '-mcpu=cortex-a7',
                             '-fno-builtin', '-Wall', '-Wextra', '-DTEST_PSCI_WRAPPER', '-I' + str(out),
@@ -84,7 +84,7 @@ int psci_system_suspend(uintptr_t, uint32_t, struct sm_nsec_ctx *);
                             ROOT / 'tests/release/stock_optee_host_suspend_guest.c',
                             ROOT / 'tests/release/stock_optee_host_suspend_fixture.S',
                             ROOT / 'vendor/optee/standby-host-src/suspend.S',
-                            ROOT / 'vendor/optee/standby-host-src/type.S', '-o', out / 'guest'], check=True)
+                            ROOT / 'vendor/optee/standby-host-src/type.S', '-o', out / 'guest'], check=True, timeout=60)
             subprocess.run(['qemu-arm', out / 'guest'], check=True, timeout=15)
 
 
