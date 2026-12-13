@@ -26,9 +26,14 @@ typedef struct RTMPPacket {
 //   +0x14 m_nBufferMS        +0xe0 m_sb_socket (RTMPSockBuf field, inlined
 //   +0x70 m_fDuration         here rather than modelled as a sub-struct)
 //   +0x40ec m_sb_timedout    +0x4188 m_link_protocol
-// The full field set lives in lib_batch7_rtmp.c, whose RTMP has the same
-// +0x14 head but models m_sb_socket/m_sb_timedout via the separate
-// RTMPSockBuf type; keep the head fields in sync between the two TUs.
+// lib_batch7_rtmp.c (the other TU defining RTMP/RTMPSockBuf) accesses the
+// same +0x14 slot as m_nClientBW2 (RTMP_UpdateBufferMS), modelled at its
+// own offset there. Both offsets are byte-verified (EXACT/RELOC in
+// rebrew-functions.toml), so the slot is shared but the two names cannot
+// both denote distinct upstream fields; do not "sync" this TU by renaming
+// m_nBufferMS to match. This TU's struct also ends at +0x418c, short of
+// lib_batch7_rtmp.c's 0x41f8 tail; harmless here (no sizeof/alloc use),
+// but this TU must not allocate an RTMP.
 typedef struct RTMP {
     uint8_t pad0[0x14];
     int m_nBufferMS;            // +0x14

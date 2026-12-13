@@ -20,9 +20,9 @@ public:
 
 // MachineInfo layout (QWidget-derived in the binary; see
 // ff_batch7_extra.cpp / ff_batch10_ui_core.cpp):
-//   +0x14 Ui_MachineInfo *ui  (ff_batch7_extra: pad0[0x10] below its
-//        comment is two slots short -- its ui/m_timer comments claim
-//        +0x14/+0x1c while the pads compute +0x10/+0x18; the +0x14/+0x1c
+//   +0x14 Ui_MachineInfo *ui  (ff_batch7_extra: pad0[0x10] there is one
+//        slot (4B) short -- its ui/m_timer comments claim +0x14/+0x1c
+//        while the pads compute +0x10/+0x18; the +0x14/+0x1c
 //        pair is corroborated by ff_batch10_ui_core's `Ui::* *ui; // +0x14`
 //        and by the m_backTimer/m_timer accesses at +0x1c here and in
 //        ff_batch7_extra::slot_debug).
