@@ -48,10 +48,15 @@ char *AnalysisGcodeOffset(const char *src, const char *startTag, const char *end
 // 2. PowerSavingModeFile (0x0012b34c, 92B)
 // ============================================================
 
+struct PrintContinueConfig;
+
 class CPowerSavingModeFile {
 public:
     CPowerSavingModeFile();
     ~CPowerSavingModeFile();
+    // Evidenced in ff_batch11_serial_app.cpp (SerialObject::loadPowerCfgFile):
+    // PowerSavingModeFile().getPowerSavingMode(m_powerCfg).
+    void getPowerSavingMode(PrintContinueConfig &cfg);
 };
 
 int g_bss_pad_before_psm;

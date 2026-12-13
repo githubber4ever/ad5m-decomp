@@ -17,7 +17,7 @@ public:
     virtual void v1();
     virtual void v2();
     virtual void v3();
-    virtual void v4();
+    virtual void hide(); // +0x10 (slot 4); was v4(), see NetworkWifi::closeOneLabelDialog
     virtual void v5();
     virtual void v6();
     virtual void v7();
@@ -194,7 +194,7 @@ void NetworkWifi::closeOneLabelDialog()
     if (g_waitMovieDialog) {
         QWidget *w = g_waitMovieDialog;
         g_waitMovieDialog = 0;
-        w->v4();
+        w->hide();
     }
 }
 
@@ -220,9 +220,9 @@ public:
     void *ui;           // +0x14
     QTimer *m_timer;    // +0x18
     uint8_t pad1[0x18];
-    int m_step;         // +0x34
+    int m_state;        // +0x34 (ff_batch11_dialogs.cpp: LoadFilament::m_state)
     uint8_t pad2[0x08];
-    Filament_Type m_type; // +0x40
+    Filament_Type m_filType; // +0x40 (ff_batch11_dialogs.cpp: LoadFilament::m_filType)
 
     void showFilamentType(Filament_Type t, bool flag);
     void on_start_clicked();
@@ -233,9 +233,9 @@ public:
 // SYMBOL: _ZN12LoadFilament16on_again_clickedEv
 void LoadFilament::on_again_clicked()
 {
-    m_step = 0;
+    m_state = 0;
     m_timer->stop();
-    showFilamentType(m_type, false);
+    showFilamentType(m_filType, false);
     on_start_clicked();
 }
 
@@ -366,8 +366,8 @@ public:
     void *ui;             // +0x14
     QTimer *m_timer;      // +0x18
     uint8_t pad1[0x18];
-    Filament_Type m_type; // +0x34
-    int m_step;           // +0x38
+    Filament_Type m_filType; // +0x34 (ff_batch11_dialogs.cpp: ChangeFilament::m_filType)
+    int m_state;          // +0x38 (ff_batch11_dialogs.cpp: ChangeFilament::m_state)
 
     void showFilamentType(Filament_Type t, bool flag);
     void on_start_clicked();
@@ -378,9 +378,9 @@ public:
 // SYMBOL: _ZN14ChangeFilament16on_again_clickedEv
 void ChangeFilament::on_again_clicked()
 {
-    m_step = 0;
+    m_state = 0;
     m_timer->stop();
-    showFilamentType(m_type, false);
+    showFilamentType(m_filType, false);
     on_start_clicked();
 }
 

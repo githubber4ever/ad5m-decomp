@@ -1,3 +1,5 @@
+#include <string>
+
 class QObject {};
 struct QMetaObject {
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
@@ -560,6 +562,8 @@ void MachineInfo::translationLabel()
 class GlobalDomainManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    // sigDomainChanged(std::string) is moc index 0, defined in ff_batch7_moc.cpp (0x00270128).
+    void sigDomainChanged(std::string _t1);
     void sigAccountCleared();
 };
 
@@ -671,6 +675,7 @@ public:
     static const QMetaObject staticMetaObject;
     void sigNimConnected();
     void sigNimLoginFailed();
+    // sigNimRecvMsg(std::string) is moc index 2, defined in ff_batch7_moc.cpp (0x00271fb4).
     void sigLogoutPre();
     void sigLogouted();
     void sigNimDisconnected();

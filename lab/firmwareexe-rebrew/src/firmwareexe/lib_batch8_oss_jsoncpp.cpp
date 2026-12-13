@@ -53,13 +53,28 @@ public:
         ~CommentInfo();
     };
 
+    // Canonical jsoncpp payload prefix (lib_batch9_oss_jsoncpp.cpp Value,
+    // jsoncpp.cpp Value): ValueHolder union + bits + comments_ = 16 bytes,
+    // preserving this TU's sizeof(Value) == 0x10 pad layout exactly.
+    union ValueHolder {
+        LargestInt int_;
+        LargestUInt uint_;
+        double real_;
+        bool bool_;
+        char *string_;
+        ObjectValues *map_;
+    } value_; // +0x00
+    struct {
+        unsigned int value_type_ : 8; // +0x08
+        unsigned int allocated_ : 1;
+    } bits_;
+    CommentInfo *comments_; // +0x0c (sizeof(Value) == 0x10 in this TU)
+
     Value(Value &&other);
     void initBasic(ValueType type, bool allocated = false);
     void swap(Value &other);
     void removeMember(const char *key);
     void removeMember(const std::string &key);
-
-    uint8_t pad_[16];
 };
 
 class ValueIteratorBase {
