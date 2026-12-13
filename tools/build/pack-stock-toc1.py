@@ -16,6 +16,9 @@ def align(length, boundary):
 
 def pack(uboot, optee, dtb):
     payloads = (uboot, optee, dtb)
+    if any(not isinstance(payload, (bytes, bytearray, memoryview))
+           for payload in payloads):
+        raise TypeError('all three TOC1 payloads must be bytes-like')
     if any(not payload for payload in payloads):
         raise ValueError('all three TOC1 payloads must be nonempty')
     offset = align(HEADER.size + 3 * ITEM.size, 2048)

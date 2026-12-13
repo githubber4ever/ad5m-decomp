@@ -1076,6 +1076,7 @@ void MainWindow::createPrintVideo(QString file)
     qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "pthread size: " << stacksize;
     pthread_detach(pid);
 }
+
 // ADDRESS: FIRMWAREEXE 0x00056d14
 // SYMBOL: _ZN10MainWindow13slotWifiNoNetEb
 void MainWindow::slotWifiNoNet(bool noNet)
