@@ -165,26 +165,202 @@ public:
 // (network sub-pages), NimManager. Class bodies stay TU-local because
 // their mangled signatures are already pinned by rebrew verdicts.
 
+// Class blocks are VA-ascending by body (see header runs):
+// MainWindow 0x00046b6c, Home 0x00062180/0x00062204,
+// ShowFileList 0x00067ce0/0x00067d2c, SerialObject 0x000b6628,
+// NetworkWifi 0x000e09e4, Print 0x0012f024..0x001301e8,
+// NimManager 0x00254f44, CloudDecompressingDialog 0x00265d3c.
+// MainWindow/PrintSetInfo decls are hoisted above Home/Print
+// bodies that use them; all bodies stay in this -O2 TU.
+
 // ============================================================
-// CloudDecompressingDialog::closeDialog
+// Print::getPrintSetInfo / setPrintSetInfo / connectOrcaServer
 // ============================================================
 
-class CloudDecompressingDialog : public QDialog {
-public:
-    // firmwareExe .symtab: _ZN24CloudDecompressingDialog28instCloudDecompressingDialogE
-    // @0x6a25c8, 4B OBJECT GLOBAL sec26 (.bss); _ZTI base == _ZTI7QDialog.
-    static CloudDecompressingDialog *instCloudDecompressingDialog;
-    static void closeDialog();
+struct PrintSetInfo {
+    std::string s0;
+    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10;
+    std::string s1;
+    std::string s2;
 };
 
-// ADDRESS: FIRMWAREEXE 0x00265d3c
-void CloudDecompressingDialog::closeDialog()
+class OrcaServer : public QObject {};
+
+class MainWindow : public QMainWindow {
+public:
+    struct Ui {
+        QWidget *w_00;         // +0x00 centralWidget (Ui::MainWindow)
+        QWidget *guiderWidget; // +0x04 "guiderWidget" (setupUi @0x5e305)
+        QWidget *btnNext08;    // +0x08 btnNext08 "Next" (doGuiderTranlate setText)
+        void *pad0c[14];       // +0x0c..0x43 language buttons et al.
+        QWidget *btnSkip44;    // +0x44 btnSkip44 "Skip" (doGuiderTranlate setText)
+        QWidget *selectLan;    // +0x48 "selectLan" (setupUi QLabel ctor; "Select the language")
+        QWidget *mainWidget;   // +0x4c "mainWidget" (setupUi QWidget ctor)
+    };
+    uint8_t pad0[0x144];
+    OrcaServer *m_orcaServer; // +0x148
+    uint8_t pad1[0x4c];
+    Ui *ui;                   // +0x198
+
+    // float: binary Home handlers call __aeabi_f2iz (PLT 0x32120) on the
+    // result before SetTempDialog ctor (asm 0x621ae/0x62232).
+    float getNozzleRightTargetTemp();
+    float getBedTargetTemp();
+    // firmwareExe .symtab: _ZN10MainWindow14instMainWindowE @0x6a1878,
+    // 4B OBJECT GLOBAL sec26 (.bss). No g_mainWindow symbol exists.
+    static MainWindow *instMainWindow;
+    void guiderInitLanguage();
+    void showGuiderWidget();
+};
+
+
+// ADDRESS: FIRMWAREEXE 0x00046b6c
+void MainWindow::showGuiderWidget()
 {
-    if (instCloudDecompressingDialog) {
-        instCloudDecompressingDialog->close();
-        instCloudDecompressingDialog = 0;
-        QCoreApplication::processEvents();
+    ui->mainWidget->setVisible(false);
+    ui->guiderWidget->setVisible(true);
+    ui->guiderWidget->move(0, 0);
+    ui->mainWidget->move(0, 0);
+    ui->btnSkip44->setVisible(false);
+    ui->selectLan->setVisible(true);
+    ui->btnNext08->setVisible(true);
+    guiderInitLanguage();
+    update();
+}
+
+// ============================================================
+// Home::on_extruderL_clicked / on_platform_clicked
+// ============================================================
+
+enum SetTempType {
+    TEMP_EXTRUDER_L = 2,
+    TEMP_PLATFORM = 3
+};
+
+class SetTempDialog : public QDialog {
+public:
+    uint8_t pad[0x20];
+    // firmwareExe .symtab: _ZN13SetTempDialog17instSetTempDialogE @0x6a2054,
+    // 4B OBJECT GLOBAL sec26 (.bss); ctor _ZN13SetTempDialogC1E11SetTempTypeiP7QWidget.
+    static SetTempDialog *instSetTempDialog;
+    SetTempDialog(SetTempType type, int temp, QWidget *parent = 0);
+};
+
+class Home : public QDialog {
+public:
+    uint8_t pad[0x18];
+    SetTempType m_tempType; // +0x1c
+
+    bool checkNozzleTemperature();
+    void on_extruderL_clicked();
+    void on_platform_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00062180
+void Home::on_extruderL_clicked()
+{
+    if (!checkNozzleTemperature())
+        return;
+    m_tempType = TEMP_EXTRUDER_L;
+    if (!SetTempDialog::instSetTempDialog) {
+        int temp = (int)MainWindow::instMainWindow->getNozzleRightTargetTemp();
+        SetTempDialog::instSetTempDialog = new SetTempDialog(m_tempType, temp, 0);
+        SetTempDialog::instSetTempDialog->setVisible(true);
+        QObject::connect(SetTempDialog::instSetTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00062204
+void Home::on_platform_clicked()
+{
+    if (!checkNozzleTemperature())
+        return;
+    m_tempType = TEMP_PLATFORM;
+    if (!SetTempDialog::instSetTempDialog) {
+        int temp = (int)MainWindow::instMainWindow->getBedTargetTemp();
+        SetTempDialog::instSetTempDialog = new SetTempDialog(m_tempType, temp, 0);
+        SetTempDialog::instSetTempDialog->setVisible(true);
+        QObject::connect(SetTempDialog::instSetTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
+    }
+}
+
+// ============================================================
+// ShowFileList::currentRootPath / copyDestRoot
+// ============================================================
+
+class ShowFileList : public QDialog {
+public:
+    uint8_t pad[0x28];
+    // +0x2c: ctor stores ShowFilesFromWhere arg here (ff_batch10_ui_core.cpp
+    // ShowFileList(ShowFilesFromWhere) / flashforge_app_extra.cpp
+    // m_fromWhere spelling; currentRootPath/copyDestRoot asm loads
+    // [this+0x2c] and tests 0/1/2). Kept int here: only =1 (LOCAL)
+    // is evidenced in-tree, so no enum values are invented for 0/2.
+    int m_fromWhere; // +0x2c
+
+    QString currentRootPath();
+    QString copyDestRoot();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00067ce0
+QString ShowFileList::currentRootPath()
+{
+    if (m_fromWhere == 2)
+        return QString("/data");
+    if (m_fromWhere == 0)
+        return QString("/mnt");
+    return QString("/usr/data");
+}
+
+// ADDRESS: FIRMWAREEXE 0x00067d2c
+QString ShowFileList::copyDestRoot()
+{
+    if (m_fromWhere == 1)
+        return QString("/mnt");
+    if (m_fromWhere == 0)
+        return QString("/usr/data");
+    return QString("");
+}
+
+// ============================================================
+// SerialObject::setVSInfoFilament
+// ============================================================
+
+// Layout proven by setVSInfoFilament @0xb6628 / getVSInfoFilament
+// @0xb6670 (ff_batch7_extra.cpp, serial_object.cpp): mutex lock at
+// this+0x1c8, strb b1->+0x1b5, strb b0->+0x1b4, string assign at
+// this+0x1b8, f8->+0x1bc, i12->+0x1c0, i16->+0x1c4. Member names
+// b0/b1/f8/i12/i16 are the sibling-TU spellings (no public-name
+// evidence in metaObject/.symtab for this plain struct; kept).
+struct VirtualSdcardInfo {
+    bool b0;                  // +0x00 (strb [this+0x1b4])
+    bool b1;                  // +0x01 (strb [this+0x1b5])
+    uint8_t pad[2];           // +0x02
+    std::string name;         // +0x04 (assign at this+0x1b8)
+    float f8;                 // +0x08 (str [this+0x1bc])
+    int i12;                  // +0x0c (str [this+0x1c0])
+    int i16;                  // +0x10 (str [this+0x1c4])
+};
+class SerialObject : public QObject {
+public:
+    uint8_t pad0[0x1b0]; // +0x04..+0x1b3 after QObject vptr
+    VirtualSdcardInfo m_vsInfo; // +0x1b4 (20B -> +0x1c8; ff_batch7_extra.cpp)
+    QMutex m_vsMutex;           // +0x1c8 (canonical spelling: ff_batch7_extra.cpp getVSInfoFilament, serial_object.cpp)
+
+    void setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s);
+};
+
+// ADDRESS: FIRMWAREEXE 0x000b6628
+void SerialObject::setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s)
+{
+    m_vsMutex.lock();
+    m_vsInfo.b1 = b2;
+    m_vsInfo.f8 = f1;
+    m_vsInfo.i12 = i1;
+    m_vsInfo.i16 = i2;
+    m_vsInfo.b0 = b1;
+    m_vsInfo.name = s;
+    m_vsMutex.unlock();
 }
 
 // ============================================================
@@ -248,139 +424,6 @@ void NetworkWifi::connectedEapWifi()
     m_wifi->wifiConnect(m_info);
 }
 
-// ============================================================
-// SerialObject::setVSInfoFilament
-// ============================================================
-
-// Layout proven by setVSInfoFilament @0xb6628 / getVSInfoFilament
-// @0xb6670 (ff_batch7_extra.cpp, serial_object.cpp): mutex lock at
-// this+0x1c8, strb b1->+0x1b5, strb b0->+0x1b4, string assign at
-// this+0x1b8, f8->+0x1bc, i12->+0x1c0, i16->+0x1c4. Member names
-// b0/b1/f8/i12/i16 are the sibling-TU spellings (no public-name
-// evidence in metaObject/.symtab for this plain struct; kept).
-struct VirtualSdcardInfo {
-    bool b0;                  // +0x00 (strb [this+0x1b4])
-    bool b1;                  // +0x01 (strb [this+0x1b5])
-    uint8_t pad[2];           // +0x02
-    std::string name;         // +0x04 (assign at this+0x1b8)
-    float f8;                 // +0x08 (str [this+0x1bc])
-    int i12;                  // +0x0c (str [this+0x1c0])
-    int i16;                  // +0x10 (str [this+0x1c4])
-};
-class SerialObject : public QObject {
-public:
-    uint8_t pad0[0x1b0]; // +0x04..+0x1b3 after QObject vptr
-    VirtualSdcardInfo m_vsInfo; // +0x1b4 (20B -> +0x1c8; ff_batch7_extra.cpp)
-    QMutex m_vsMutex;           // +0x1c8 (canonical spelling: ff_batch7_extra.cpp getVSInfoFilament, serial_object.cpp)
-
-    void setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s);
-};
-
-// ADDRESS: FIRMWAREEXE 0x000b6628
-void SerialObject::setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s)
-{
-    m_vsMutex.lock();
-    m_vsInfo.b1 = b2;
-    m_vsInfo.f8 = f1;
-    m_vsInfo.i12 = i1;
-    m_vsInfo.i16 = i2;
-    m_vsInfo.b0 = b1;
-    m_vsInfo.name = s;
-    m_vsMutex.unlock();
-}
-
-// ============================================================
-// ShowFileList::currentRootPath / copyDestRoot
-// ============================================================
-
-class ShowFileList : public QDialog {
-public:
-    uint8_t pad[0x28];
-    // +0x2c: ctor stores ShowFilesFromWhere arg here (ff_batch10_ui_core.cpp
-    // ShowFileList(ShowFilesFromWhere) / flashforge_app_extra.cpp
-    // m_fromWhere spelling; currentRootPath/copyDestRoot asm loads
-    // [this+0x2c] and tests 0/1/2). Kept int here: only =1 (LOCAL)
-    // is evidenced in-tree, so no enum values are invented for 0/2.
-    int m_fromWhere; // +0x2c
-
-    QString currentRootPath();
-    QString copyDestRoot();
-};
-
-// ADDRESS: FIRMWAREEXE 0x00067ce0
-QString ShowFileList::currentRootPath()
-{
-    if (m_fromWhere == 2)
-        return QString("/data");
-    if (m_fromWhere == 0)
-        return QString("/mnt");
-    return QString("/usr/data");
-}
-
-// ADDRESS: FIRMWAREEXE 0x00067d2c
-QString ShowFileList::copyDestRoot()
-{
-    if (m_fromWhere == 1)
-        return QString("/mnt");
-    if (m_fromWhere == 0)
-        return QString("/usr/data");
-    return QString("");
-}
-
-// ============================================================
-// Print::getPrintSetInfo / setPrintSetInfo / connectOrcaServer
-// ============================================================
-
-struct PrintSetInfo {
-    std::string s0;
-    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10;
-    std::string s1;
-    std::string s2;
-};
-
-class OrcaServer : public QObject {};
-
-class MainWindow : public QMainWindow {
-public:
-    struct Ui {
-        QWidget *w_00;         // +0x00 centralWidget (Ui::MainWindow)
-        QWidget *guiderWidget; // +0x04 "guiderWidget" (setupUi @0x5e305)
-        QWidget *btnNext08;    // +0x08 btnNext08 "Next" (doGuiderTranlate setText)
-        void *pad0c[14];       // +0x0c..0x43 language buttons et al.
-        QWidget *btnSkip44;    // +0x44 btnSkip44 "Skip" (doGuiderTranlate setText)
-        QWidget *selectLan;    // +0x48 "selectLan" (setupUi QLabel ctor; "Select the language")
-        QWidget *mainWidget;   // +0x4c "mainWidget" (setupUi QWidget ctor)
-    };
-    uint8_t pad0[0x144];
-    OrcaServer *m_orcaServer; // +0x148
-    uint8_t pad1[0x4c];
-    Ui *ui;                   // +0x198
-
-    // float: binary Home handlers call __aeabi_f2iz (PLT 0x32120) on the
-    // result before SetTempDialog ctor (asm 0x621ae/0x62232).
-    float getNozzleRightTargetTemp();
-    float getBedTargetTemp();
-    // firmwareExe .symtab: _ZN10MainWindow14instMainWindowE @0x6a1878,
-    // 4B OBJECT GLOBAL sec26 (.bss). No g_mainWindow symbol exists.
-    static MainWindow *instMainWindow;
-    void guiderInitLanguage();
-    void showGuiderWidget();
-};
-
-
-// ADDRESS: FIRMWAREEXE 0x00046b6c
-void MainWindow::showGuiderWidget()
-{
-    ui->mainWidget->setVisible(false);
-    ui->guiderWidget->setVisible(true);
-    ui->guiderWidget->move(0, 0);
-    ui->mainWidget->move(0, 0);
-    ui->btnSkip44->setVisible(false);
-    ui->selectLan->setVisible(true);
-    ui->btnNext08->setVisible(true);
-    guiderInitLanguage();
-    update();
-}
 
 class Print : public QDialog {
 public:
@@ -427,73 +470,6 @@ void Print::setPrintSetInfo(PrintSetInfo &info)
     m_printSetInfo = info;
     m_mutex.unlock();
 }
-
-// ============================================================
-// Home::on_extruderL_clicked / on_platform_clicked
-// ============================================================
-
-enum SetTempType {
-    TEMP_EXTRUDER_L = 2,
-    TEMP_PLATFORM = 3
-};
-
-class SetTempDialog : public QDialog {
-public:
-    uint8_t pad[0x20];
-    // firmwareExe .symtab: _ZN13SetTempDialog17instSetTempDialogE @0x6a2054,
-    // 4B OBJECT GLOBAL sec26 (.bss); ctor _ZN13SetTempDialogC1E11SetTempTypeiP7QWidget.
-    static SetTempDialog *instSetTempDialog;
-    SetTempDialog(SetTempType type, int temp, QWidget *parent = 0);
-};
-
-class Home : public QDialog {
-public:
-    uint8_t pad[0x18];
-    SetTempType m_tempType; // +0x1c
-
-    bool checkNozzleTemperature();
-    void on_extruderL_clicked();
-    void on_platform_clicked();
-};
-
-// ADDRESS: FIRMWAREEXE 0x00062180
-void Home::on_extruderL_clicked()
-{
-    if (!checkNozzleTemperature())
-        return;
-    m_tempType = TEMP_EXTRUDER_L;
-    if (!SetTempDialog::instSetTempDialog) {
-        int temp = (int)MainWindow::instMainWindow->getNozzleRightTargetTemp();
-        SetTempDialog::instSetTempDialog = new SetTempDialog(m_tempType, temp, 0);
-        SetTempDialog::instSetTempDialog->setVisible(true);
-        QObject::connect(SetTempDialog::instSetTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00062204
-void Home::on_platform_clicked()
-{
-    if (!checkNozzleTemperature())
-        return;
-    m_tempType = TEMP_PLATFORM;
-    if (!SetTempDialog::instSetTempDialog) {
-        int temp = (int)MainWindow::instMainWindow->getBedTargetTemp();
-        SetTempDialog::instSetTempDialog = new SetTempDialog(m_tempType, temp, 0);
-        SetTempDialog::instSetTempDialog->setVisible(true);
-        QObject::connect(SetTempDialog::instSetTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
-    }
-}
-
-// ============================================================
-// Settings::showNetwork* -- consolidated into settings_ui.cpp
-// ============================================================
-// Settings::showNetworkWifi/Eth/Hotspot/Static/Mode
-// (0x00075ef0/0x00075f88/0x0007601c/0x000760b0/0x000781d4) are bound and
-// defined in settings_ui.cpp (settings.cpp block, same -O2 Qt flags,
-// contiguous 0x00075xxx-0x0007bxxx; rebrew-functions.toml rows updated_by
-// "rehome"). Duplicate definitions previously here shadowed that TU and
-// made `rebrew test ff_batch8_settings_ui.cpp` fail with an address-anchor
-// conflict; removed. Network sub-page singletons declared in settings_ui.cpp.
 
 // ============================================================
 // NimManager::registerNimCallBack
@@ -554,3 +530,36 @@ void NimManager::registerNimCallBack()
     nim_subscribe_event_reg_batch_push_event_cb(0, NimSubscribeBathPushCB, this);
     nim_subscribe_event_reg_push_event_cb(0, NimSubscribePushCB, this);
 }
+// ============================================================
+// CloudDecompressingDialog::closeDialog
+// ============================================================
+
+class CloudDecompressingDialog : public QDialog {
+public:
+    // firmwareExe .symtab: _ZN24CloudDecompressingDialog28instCloudDecompressingDialogE
+    // @0x6a25c8, 4B OBJECT GLOBAL sec26 (.bss); _ZTI base == _ZTI7QDialog.
+    static CloudDecompressingDialog *instCloudDecompressingDialog;
+    static void closeDialog();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00265d3c
+void CloudDecompressingDialog::closeDialog()
+{
+    if (instCloudDecompressingDialog) {
+        instCloudDecompressingDialog->close();
+        instCloudDecompressingDialog = 0;
+        QCoreApplication::processEvents();
+    }
+}
+
+// ============================================================
+// Settings::showNetwork* -- consolidated into settings_ui.cpp
+// ============================================================
+// Settings::showNetworkWifi/Eth/Hotspot/Static/Mode
+// (0x00075ef0/0x00075f88/0x0007601c/0x000760b0/0x000781d4) are bound and
+// defined in settings_ui.cpp (settings.cpp block, same -O2 Qt flags,
+// contiguous 0x00075xxx-0x0007bxxx; rebrew-functions.toml rows updated_by
+// "rehome"). Duplicate definitions previously here shadowed that TU and
+// made `rebrew test ff_batch8_settings_ui.cpp` fail with an address-anchor
+// conflict; removed. Network sub-page singletons declared in settings_ui.cpp.
+
