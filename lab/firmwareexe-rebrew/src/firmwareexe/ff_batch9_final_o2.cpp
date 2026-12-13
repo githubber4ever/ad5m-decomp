@@ -49,15 +49,17 @@ public:
 };
 
 // TU layout: single -O2 (-std=gnu++11) batch TU; bodies in VA order
-// grouped by owning class (MoreInfo cluster, Config, UpdateManager,
-// GlobalApplication, CameraFacade). Original per-class TUs:
+// grouped by owning class (MoreInfo cluster 0x0008ca3c..0x00090b0c,
+// Config 0x000ec878, UpdateManager, GlobalApplication, CameraFacade).
+// Original per-class TUs:
 // moreInfo.cpp (MoreInfo cluster), Config/GlobalApplication/
 // CameraFacade/UpdateManager each own remaining bodies in their
 // batch clusters; moc bodies live in the moc TUs.
 
 // ============================================================
-// Config::initWebConsoleInfo (decl hoisted: MoreInfo bodies call
-// Config getters via getConfigFile()->configFile())
+// Config decl hoisted: MoreInfo bodies call Config getters via
+// getConfigFile()->configFile(); body in VA order after MoreInfo
+// cluster (0x0008ca3c..0x00090b0c), see below.
 // ============================================================
 
 class Config {
@@ -69,32 +71,6 @@ public:
     bool getCameraVideoStatus();
     void setCameraVideoStatus(bool v);
 };
-
-// ADDRESS: FIRMWAREEXE 0x000ec878
-// SYMBOL: _ZN6Config18initWebConsoleInfoEv
-void Config::initWebConsoleInfo()
-{
-    // .rodata @0x3ad734/0x3ad744/0x3ad754 (verified in firmwareExe).
-    reinterpret_cast<std::string *>(raw + 0x1e0)->assign("50-300 microns", 14);
-    reinterpret_cast<std::string *>(raw + 0x1e4)->assign("Bed 0-100 \xe2\x84\x83", 13);
-    reinterpret_cast<std::string *>(raw + 0x1e8)->assign("Nozzle 0-280 \xe2\x84\x83", 16);
-    *reinterpret_cast<uint32_t *>(raw + 0x1ec) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x1f0) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x1f4) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x1f8) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x1fc) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x200) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x204) = 0;
-    reinterpret_cast<std::string *>(raw + 0x20c)->assign("", 0);
-    reinterpret_cast<std::string *>(raw + 0x210)->assign("", 0);
-    reinterpret_cast<std::string *>(raw + 0x214)->assign("", 0);
-    *reinterpret_cast<uint32_t *>(raw + 0x218) = 200;
-    // .rodata @0x3ad768: \"idle\\0\\0\\0\\0general\"; n=7 reads \"idle\\0\\0\\0\" (0xec910).
-    reinterpret_cast<std::string *>(raw + 0x21c)->assign("idle\0\0\0general\0flashcloud", 7);
-    *reinterpret_cast<uint32_t *>(raw + 0x208) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x220) = 0;
-    reinterpret_cast<std::string *>(raw + 0x224)->assign("1234", 4);
-}
 
 // ============================================================
 // MoreInfo (moreInfo.cpp cluster)
@@ -229,6 +205,32 @@ void MoreInfo::on_pidSave_clicked()
     m_serial->setSaveConfig(false);
     ui->btnPidSave->setVisible(false);
     sync();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ec878
+// SYMBOL: _ZN6Config18initWebConsoleInfoEv
+void Config::initWebConsoleInfo()
+{
+    // .rodata @0x3ad734/0x3ad744/0x3ad754 (verified in firmwareExe).
+    reinterpret_cast<std::string *>(raw + 0x1e0)->assign("50-300 microns", 14);
+    reinterpret_cast<std::string *>(raw + 0x1e4)->assign("Bed 0-100 \xe2\x84\x83", 13);
+    reinterpret_cast<std::string *>(raw + 0x1e8)->assign("Nozzle 0-280 \xe2\x84\x83", 16);
+    *reinterpret_cast<uint32_t *>(raw + 0x1ec) = 0;
+    *reinterpret_cast<uint32_t *>(raw + 0x1f0) = 0;
+    *reinterpret_cast<uint32_t *>(raw + 0x1f4) = 0;
+    *reinterpret_cast<uint32_t *>(raw + 0x1f8) = 0;
+    *reinterpret_cast<uint32_t *>(raw + 0x1fc) = 0;
+    *reinterpret_cast<uint32_t *>(raw + 0x200) = 0;
+    *reinterpret_cast<uint32_t *>(raw + 0x204) = 0;
+    reinterpret_cast<std::string *>(raw + 0x20c)->assign("", 0);
+    reinterpret_cast<std::string *>(raw + 0x210)->assign("", 0);
+    reinterpret_cast<std::string *>(raw + 0x214)->assign("", 0);
+    *reinterpret_cast<uint32_t *>(raw + 0x218) = 200;
+    // .rodata @0x3ad768: \"idle\\0\\0\\0\\0general\"; n=7 reads \"idle\\0\\0\\0\" (0xec910).
+    reinterpret_cast<std::string *>(raw + 0x21c)->assign("idle\0\0\0general\0flashcloud", 7);
+    *reinterpret_cast<uint32_t *>(raw + 0x208) = 0;
+    *reinterpret_cast<uint32_t *>(raw + 0x220) = 0;
+    reinterpret_cast<std::string *>(raw + 0x224)->assign("1234", 4);
 }
 
 // ============================================================
