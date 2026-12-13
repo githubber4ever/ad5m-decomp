@@ -12,7 +12,17 @@
 // Consolidated TU: OSS PIC (-O0 -fPIC) destructors in VA order
 // (0x002d6864..0x00371a18); class defs travel with their dtors except
 // HttpMessage/Signer pinned above (derived VA precedes base VA).
-// No VA/SYMBOL or cflags changed.
+// Seven dtors in this TU verify RELOC from here but their toml rows
+// are sourceless match-lib LIBRARY rows without a file binding
+// (103 bound of 110 anchors): ObjectIdentifier 0x002f453c,
+// InventorySSEKMS 0x00315ecc, InventoryEncryption 0x00315ee8,
+// InventoryOSSBucketDestination 0x00315f04, InventoryFilter
+// 0x00315f48, InventoryDestination 0x00315f64 and
+// InventoryConfiguration 0x00315f80. The last three rows are recorded
+// under the D2 alias (stock .symtab aliases D1/D2 at the same THUMB
+// VA+1); the SYMBOL anchors below keep the D1 name the compiled TU
+// emits. Bind the rows only via rebrew promote/match-lib, never by
+// hand-editing rebrew-functions.toml (cf. tinyxml2.cpp header).
 
 namespace AlibabaCloud {
 namespace OSS {
