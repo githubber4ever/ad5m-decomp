@@ -120,20 +120,32 @@ typedef struct unz64_s {
     int isOpen; /* +0xe8 */
 } unz64_s;
 
+/* Upstream minizip 1.01 filefunc64 signatures (zip.c twin layout;
+   call_zopen64 @0x002acfe0 passes opaque/path/mode, getByte passes
+   opaque/stream/buf/size + testerror opaque/stream). Typed slots
+   replace void* stubs; offsets unchanged (all 4B slots). */
+typedef void *(*unz_open_file_func)(void *opaque, const char *filename, int mode);
 typedef unsigned long (*unz_read_file_func)(void *opaque, void *stream, void *buf, unsigned long size);
+typedef unsigned long (*unz_write_file_func)(void *opaque, void *stream, const void *buf, unsigned long size);
+typedef ZPOS64_T (*unz_tell_file_func)(void *opaque, void *stream);
+typedef long (*unz_seek_file_func)(void *opaque, void *stream, ZPOS64_T offset, int origin);
+typedef int (*unz_close_file_func)(void *opaque, void *stream);
 typedef int (*unz_testerror_file_func)(void *opaque, void *stream);
 
 typedef struct {
-    void *zopen64_file;
-    unz_read_file_func zread_file;
-    void *zwrite_file;
-    void *ztell64_file;
-    void *zseek64_file;
-    void *zclose_file;
-    unz_testerror_file_func zerror_file;
-    void *opaque;
+    unz_open_file_func zopen64_file;   /* +0x00 */
+    unz_read_file_func zread_file;     /* +0x04 */
+    unz_write_file_func zwrite_file;   /* +0x08 */
+    unz_tell_file_func ztell64_file;   /* +0x0c */
+    unz_seek_file_func zseek64_file;   /* +0x10 */
+    unz_close_file_func zclose_file;   /* +0x14 */
+    unz_testerror_file_func zerror_file; /* +0x18 */
+    void *opaque;                      /* +0x1c */
 } unz_filefunc64_def;
 
+/* 32-bit compat slots: zopen32 (open32 sig), ztell32/zseek32.
+   Kept as void* here: no call_*32 dereference in this TU proves
+   their exact signatures (zip.c twin leaves them void* too). */
 typedef struct {
     unz_filefunc64_def zfile_func64;
     void *zopen32_file;

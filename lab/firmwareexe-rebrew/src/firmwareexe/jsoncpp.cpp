@@ -627,15 +627,19 @@ public:
     typedef const char *Location;
     typedef char Char;
 
-    struct ErrorInfo {
-        // ErrorInfo layout at errors_ elements (lib_batch8_jsoncpp.cpp
-        // canonical): token_ +0x00 (type_/start_/end_), message_ +0x0c,
-        // extra_ +0x10. Only declared here for the deque element type;
-    };
     struct Token {
         unsigned int type_;    // +0x00
         Location start_;       // +0x04
         Location end_;         // +0x08
+    };
+    struct ErrorInfo {
+        // Canonical layout (lib_batch8_jsoncpp.cpp): token_ +0x00,
+        // message_ +0x0c, extra_ +0x10 (sizeof 0x14). Was empty stub.
+        Token token_;
+        std::string message_;
+        const char *extra_;
+        ErrorInfo();
+        ~ErrorInfo();
     };
 
     // Offset-verified against Reader ctor 0x002b6604 (stackDeque C1
@@ -760,12 +764,19 @@ public:
     typedef const char *Location;
     typedef char Char;
 
-    struct ErrorInfo {
-    };
     struct Token {
         unsigned int type_;
         Location start_;
         Location end_;
+    };
+    struct ErrorInfo {
+        // Canonical layout (lib_batch8_jsoncpp.cpp): token_ +0x00,
+        // message_ +0x0c, extra_ +0x10 (sizeof 0x14). Was empty stub.
+        Token token_;
+        std::string message_;
+        const char *extra_;
+        ErrorInfo();
+        ~ErrorInfo();
     };
 
     // Same verified prefix as Reader (OurReader ctor 0x002b8fd0:

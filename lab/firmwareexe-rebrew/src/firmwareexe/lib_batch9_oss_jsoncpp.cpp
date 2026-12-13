@@ -96,9 +96,16 @@ public:
     // lib_batch8_oss_jsoncpp.cpp Value::CommentInfo): char* comment_
     // at +0x00. Declared here (was void* comments_) so this TU names
     // the same type as its siblings; member offset +0x0c unchanged.
+    // Full member set per .symtab: CommentInfo() @0x0033a165,
+    // ~CommentInfo() @0x0033a181 (releaseStringValue, not free()
+    // as in Json:: twin), setComment @0x0033a1a9. Bodies live in
+    // lib_batch8_oss_jsoncpp.cpp; declarations only here keep this
+    // TU's codegen unchanged (no CommentInfo use in this TU).
     struct CommentInfo {
         char *comment_;
         CommentInfo();
+        ~CommentInfo();
+        void setComment(const char *text, unsigned int length);
     };
 
     union ValueHolder {
@@ -362,8 +369,14 @@ AlibabaCloud::OSS::Json::StreamWriter::Factory::Factory() {}
 
 class CharReaderBuilder : public CharReader::Factory {
 public:
+    CharReaderBuilder();
+    virtual ~CharReaderBuilder();
     Value &operator[](const std::string key);
-    Value settings_;
+    CharReader *newCharReader() const;
+    void validate(Value *root) const;
+    void setDefaults(Value *root);
+    void strictMode(Value *root);
+    Value settings_; // +0x08 (C1 @0x00338e9a: Value ctor at this+8)
 };
 
 // .symtab _ZN12AlibabaCloud3OSS4Json17CharReaderBuilderixESs
@@ -374,8 +387,13 @@ Value &CharReaderBuilder::operator[](const std::string key) {
 
 class StreamWriterBuilder : public StreamWriter::Factory {
 public:
+    StreamWriterBuilder();
+    virtual ~StreamWriterBuilder();
     Value &operator[](const std::string key);
-    Value settings_;
+    StreamWriter *newStreamWriter() const;
+    void validate(Value *root) const;
+    void setDefaults(Value *root);
+    Value settings_; // +0x08 (D1 @0x00341374: Value dtor at this+8)
 };
 
 // .symtab _ZN12AlibabaCloud3OSS4Json19StreamWriterBuilderixESs
