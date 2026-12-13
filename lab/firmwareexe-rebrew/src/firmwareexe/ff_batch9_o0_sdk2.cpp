@@ -85,11 +85,14 @@ public:
 class NetworkServer : public CommServer {
 public:
     bool m_flag;                    // +0x10
-    // +0x14: m_timeout in this TU's ctor / ff_batch8_ffsdk2.cpp,
-    // m_bufSize in ff_batch10_o0_sdk.cpp / ff_batch11_o0_socket.cpp.
-    // Same slot, conflicting names across TUs; kept as m_timeout
-    // (this TU's ctor arg name) — do not reconcile by guessing.
-    int m_timeout;                  // +0x14
+    // +0x14 is m_bufSize (canonical): ctor arg stored here at
+    // 0x278f7c-0x278f7e is used as receive buffer size at
+    // 0x279660-0x279668 (ldr [server,#0x14] -> bufSize ->
+    // CRC_DATA_SIZE/readSize in ff_batch10_o0_sdk.cpp receiveThread),
+    // never as a timeout (recv timeout is literal 10 there).
+    // Renamed from m_timeout (this TU's former ctor-arg name);
+    // ctor param renamed to match. Offset/size unchanged.
+    int m_bufSize;                  // +0x14
     std::string m_ip;               // +0x18
     unsigned int m_port;            // +0x1c
     int m_backlog;                  // +0x20
@@ -98,7 +101,7 @@ public:
     std::vector<pthread_t> m_conns; // +0x2c
 
     static unsigned int crcTable[256]; // @0x6a2808 .bss 1024B
-    NetworkServer(const std::string &ip, unsigned int port, bool flag, int timeout);
+    NetworkServer(const std::string &ip, unsigned int port, bool flag, int bufSize);
     // _ZTVN5ffsdk13NetworkServerE @0x60b830 (24B .rodata):
     // [offset0, _ZTI@0x60b848, D1@0x279029, D0@0x279075,
     //  start@0x2790c5, stop@0x27917d] -- start/stop must stay virtual
@@ -175,8 +178,8 @@ void *ffsdk::asyncEntryListThread(void *arg)
 
 // ADDRESS: FIRMWAREEXE 0x00278f58
 // SYMBOL: _ZN5ffsdk13NetworkServerC1ERKSsjbi
-ffsdk::NetworkServer::NetworkServer(const std::string &ip, unsigned int port, bool flag, int timeout)
-    : CommServer(), m_flag(flag), m_timeout(timeout), m_ip(ip), m_port(port),
+ffsdk::NetworkServer::NetworkServer(const std::string &ip, unsigned int port, bool flag, int bufSize)
+    : CommServer(), m_flag(flag), m_bufSize(bufSize), m_ip(ip), m_port(port),
       m_backlog(10), m_fd(-1), m_thread(0), m_conns()
 {
     unsigned int c;
@@ -275,20 +278,33 @@ void curl_easy_cleanup(void *curl);
 void free(void *ptr);
 }
 
-// Canonical snapshot members per ff_batch8_cloud_upserver.cpp CloudClient
-// (offsets unchanged): m_snapCb/m_snapCtx/m_snapshot/m_snapMutex at
-// +0x158/+0x15c/+0x160/+0x164; head fields (+0x00..+0x157: m_netMgr,
-// m_baseUrl, m_printerInfo, info/status/interval/notify/conn mutexes
-// and callbacks) stay as named head storage here because
-// generateSnapshot touches only the snapshot slots. Head layout
-// (+0x00 m_netMgr, +0x04 m_baseUrl, +0x08 m_printerInfo, ...,
-// +0x140 m_connMutex) is proven in ff_batch8_cloud_upserver.cpp;
-// named storage_0x158 keeps sizeof/offsets without pulling its
-// full member types into this -O0 TU. setSnapshotGenerateCB sets
-// snap members.
+// Canonical CloudClient layout per ff_batch8_cloud_upserver.cpp
+// (verified there vs ctor/setter/getter disassembly; offsets
+// unchanged here): head +0x00..+0x157 typed below (m_netMgr/
+// m_baseUrl/m_printerInfo +0x00/+0x04/+0x08, mutexes/callbacks to
+// +0x140 m_connMutex), snapshot slots +0x158.. as before.
+// generateSnapshot touches only the snapshot slots, so spelling
+// the head with the canonical types (opaque PrinterInfo/Status
+// sizes 0x30/0x90, pthread_mutex_t 0x18) is layout-identical and
+// eliminates the raw head_storage_0x158 blob.
 class CloudClient {
 public:
-    uint8_t head_storage_0x158[0x158]; // +0x00..+0x157 (ff_batch8_cloud_upserver head)
+    void *m_netMgr;                        // +0x00 NetworkManager*
+    std::string m_baseUrl;                 // +0x04
+    uint8_t m_printerInfo[0x30];           // +0x08 PrinterInfo (12 strings/ints, ff_batch8_structs.cpp)
+    pthread_mutex_t m_infoMutex;           // +0x38
+    uint8_t m_status[0x90];                // +0x50 PrinterStatus (strings + StatusDetail 0x70)
+    pthread_mutex_t m_statusMutex;         // +0xe0
+    int m_interval;                        // +0xf8
+    pthread_mutex_t m_intervalMutex;       // +0xfc
+    void (*m_notifyCb)(void *, void *);    // +0x114 (StatusRsp* opaque here)
+    void *m_notifyCtx;                     // +0x118
+    pthread_mutex_t m_notifyMutex;         // +0x11c
+    bool m_connStatus;                     // +0x134
+    uint8_t align_135[3];                  // +0x135..0x137
+    void (*m_connCb)(void *);              // +0x138
+    void *m_connCtx;                       // +0x13c
+    pthread_mutex_t m_connMutex;           // +0x140
     void (*m_snapCb)(void *, std::string &); // +0x158
     void *m_snapCtx;                         // +0x15c
     std::string m_snapshot;                  // +0x160

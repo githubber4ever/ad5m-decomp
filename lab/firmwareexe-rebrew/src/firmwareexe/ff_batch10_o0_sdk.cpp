@@ -285,6 +285,8 @@ public:
 class NetworkServer : public CommServer {
 public:
     bool m_flag;                    // +0x10
+    // +0x14 canonical m_bufSize (ff_batch9_o0_sdk2.cpp now aligned;
+    // ctor store 0x278f7e, receiveThread use 0x279666).
     int m_bufSize;                  // +0x14
     std::string m_ip;               // +0x18
     unsigned int m_port;            // +0x1c
