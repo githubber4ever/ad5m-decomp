@@ -34,6 +34,22 @@ public:
     void *d_ptr; // +0x04
 };
 
+class QWidget : public QObject {
+public:
+    // Declared-only stub (no definition in this TU): real QWidget
+    // is QObject-derived; its vtable slot order drives
+    // _ZTV11MachineInfo (264B) below. Empty: MachineInfo bodies
+    // here touch only ui/m_serial/m_backTimer offsets.
+};
+
+class QDialog : public QWidget {
+public:
+    // Declared-only stub: _ZTI7QDialog @0x6a17f0 (.bss, 12B) is
+    // _ZTI11MachineInfo @0x3e2ae0 base, and _ZN11MachineInfo16staticMetaObjectE
+    // @0x3e1c28 (16B, .rodata) superdata == _ZN7QDialog16staticMetaObjectE
+    // @0x6a14c8 (.bss, 16B). Empty so ui stays at +0x14.
+};
+
 class QTimer : public QObject {
 public:
     int id;        // +0x08
@@ -74,9 +90,15 @@ public:
 namespace Ui { class MachineInfo; }
 class SerialObject;
 
-class MachineInfo {
+class MachineInfo : public QDialog {
 public:
-    uint8_t pad_00[0x14];      // QDialog base storage before ui (stock _ZTI11MachineInfo->QDialog, ff_batch11_moreinfo.cpp)
+    // Stock singleton: _ZN11MachineInfo15instMachineInfoE @0x6a22ac
+    // (4B OBJECT GLOBAL, .bss) -- same 4B .bss slot shape as
+    // _ZN11NetworkMode15instNetworkModeE @0x6a239c. Declared-only
+    // here (defined in ff_batch10_ui_core.cpp cluster); bodies
+    // below never touch it, so codegen is unchanged.
+    static MachineInfo *instMachineInfo;
+    uint8_t pad_00[0x0c];      // stub QDialog base (vptr+d_ptr=8B via QObject) storage before ui at +0x14; 4B-stub siblings (ff_batch7_extra) use pad0[0x10] for same +0x14
     Ui::MachineInfo *ui;     // +0x14 (ff_batch11_moreinfo.cpp Ui::MachineInfo widgets)
     SerialObject *m_serial;  // +0x18 (ctor 0x19ff0c getInstance store; on_btnFilament 0x19e9c0 load)
     QTimer *m_backTimer;     // +0x1c

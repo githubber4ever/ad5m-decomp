@@ -601,6 +601,13 @@ public:
     };
     std::string getFormatedErrorMessages() const;
     std::string getFormattedErrorMessages() const;
+    // Binary _ZNK12AlibabaCloud3OSS4Json6Reader4goodEv @0x3365dc
+    // (38B): errors_ deque size()==0 at this+0x28 (cf. Json scope
+    // Reader::good @0x2b8f50, 28B empty()). Declared-only here;
+    // body below stays unanchored pending a toml file= bind (rows
+    // 0x3365dc/0x338e54 are LIBRARY-kind in rebrew-functions.toml,
+    // no file= -- library-attribution owns binding).
+    bool good() const;
 private:
     // Canonical layout (OSS ctor 0x334094: stack move into +0x00,
     // errors deque C1 at +0x28, string C1 +0x50, ptr nulls +0x54..+0x64,
@@ -617,6 +624,41 @@ private:
     Value *lastValue_;
     std::string comment_;
     uint32_t features_;
+    bool collectComments_;
+};
+
+class OurReader {
+public:
+    struct Token {
+        unsigned int type_;
+        const char *start_;
+        const char *end_;
+    };
+    struct ErrorInfo {
+        Token token_;
+        std::string message_;
+        const char *extra_;
+    };
+    // Binary _ZNK12AlibabaCloud3OSS4Json9OurReader4goodEv
+    // @0x338e54 (38B): errors_.size()==0 at this+0x28, same shape
+    // as OSS Reader::good above. Body below unanchored (LIBRARY
+    // row, no file= bind in rebrew-functions.toml).
+    bool good() const;
+private:
+    // Same canonical prefix as Reader (OSS OurReader ctor
+    // @0x336688 -- lib_batch8_oss_jsoncpp.cpp): stack +0x00,
+    // errors deque +0x28, string +0x50, ptrs +0x54..+0x64,
+    // string +0x68, features word +0x6c, byte +0x78.
+    std::stack<Value *> nodes_;
+    std::deque<ErrorInfo> errors_;
+    std::string document_;
+    const char *begin_;
+    const char *end_;
+    const char *current_;
+    const char *lastValueBegin_;
+    Value *lastValue_;
+    std::string comment_;
+    uint64_t features_; // 12B OurFeatures span + collectComments byte tail (12B+bool fits 16B slot ending +0x78)
     bool collectComments_;
 };
 
@@ -711,6 +753,20 @@ Value &AlibabaCloud::OSS::Json::ValueIterator::operator*() const
 std::string AlibabaCloud::OSS::Json::Reader::getFormatedErrorMessages() const
 {
     return getFormattedErrorMessages();
+}
+
+// Unanchored (stock 0x003365dc, 38B, LIBRARY row no file= bind):
+// errors_.size()==0 at this+0x28, size() call then cmp/ite --
+// spelling errors_.empty() would call deque::empty (Json scope
+// 28B shape), wrong for OSS 38B shape, so explicit size compare.
+bool AlibabaCloud::OSS::Json::Reader::good() const
+{
+    return errors_.size() == 0;
+}
+
+bool AlibabaCloud::OSS::Json::OurReader::good() const
+{
+    return errors_.size() == 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00339d20
