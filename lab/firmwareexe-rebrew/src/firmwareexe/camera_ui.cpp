@@ -10,6 +10,7 @@
 
 #include <stdint.h>
 #include <string>
+#include <vector>
 #include <pthread.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -150,12 +151,22 @@ enum ShowCameraImageVideo {
 // Ui_ShowCameraPicture (setupUi 0x174da0 objectNames): +0x18 back,
 // +0x4c widgetTip, +0x50 groupBox2, +0x60 selectAllBtn, +0x64 groupBox.
 // camera_ui bodies load only +0x50/+0x64 here (initWidgetShow
-// 0x16cff2/0x16cffe); the other slots stay pad so codegen is unchanged.
+// 0x16cff2/0x16cffe); naming the remaining slots (same sizes/types
+// as the canonical TU) does not change codegen.
 struct Ui_ShowCameraPicture {
-    uint8_t pad0[0x50];
-    QWidget *groupBox2; // +0x50 (was selectBar)
-    uint8_t pad1[0x10];
-    QWidget *groupBox;  // +0x64 (was pageBar)
+    uint8_t pad_00[0x18];
+    QWidget *back;         // +0x18 (was w18)
+    uint8_t pad_1c[0x30];
+    QPushButton *widgetTip; // +0x4c (was titleBtn)
+    QWidget *groupBox2;    // +0x50 (was selectBar)
+    uint8_t pad_54[0x0c];
+    QWidget *selectAllBtn; // +0x60 (was selectBtn)
+    QWidget *groupBox;     // +0x64 (was pageBar)
+};
+
+// Canonical per ff_batch11_print_wifi.cpp (20B element).
+struct CameraFileItem {
+    uint8_t data[20];
 };
 
 // QWidget-derived (ff_batch11_print_wifi.cpp: ui at +0x20 under a 0x14
@@ -168,13 +179,13 @@ public:
     QList<QString> m_selectedList; // +0x18 (initWidgetShow add r0,#0x18 -> QList::clear)
     uint8_t pad1[4];
     Ui_ShowCameraPicture *ui;      // +0x20
-    // +0x24..0x2f is m_files vector<CameraFileItem> (12B) in
-    // ff_batch11_print_wifi.cpp ShowCameraPicture; opaque here because
-    // no camera_ui body touches it (on_select_clicked reads size there).
-    uint8_t pad2[0x30 - 0x24];
+    // m_files vector<CameraFileItem> (12B) per
+    // ff_batch11_print_wifi.cpp ShowCameraPicture (on_select_clicked
+    // reads size there); no camera_ui body touches it, layout only.
+    std::vector<CameraFileItem> m_files; // +0x24 (12B)
     ShowCameraImageVideo m_mode;   // +0x30 (initWidgetShow/currentRootPath cmp #1; was int)
     uint8_t pad3[4];
-    uint8_t padPicBtns[0x48 - 0x38]; // m_picBtns[4] QPushButton* in print_wifi TU
+    QPushButton *m_picBtns[4];     // +0x38 (ff_batch11_print_wifi.cpp)
     QCheckBox *m_checkBoxes[4];    // +0x48 (ff_batch11_print_wifi.cpp; was m_boxes QAbstractButton*)
     uint8_t pad4[0x6c - 0x58];
     int m_page;                    // +0x6c (print_wifi TU; untouched here, kept for parity)
@@ -355,7 +366,15 @@ public:
     pthread_mutex_t m_openMutex;    // +0x320 (24B -> 0x338)
     bool m_snapShot;                // +0x338
     bool m_cameraOpenStatus;        // +0x339
-    uint8_t pad5[0x0e];
+    uint8_t pad33a[2];
+    // Canonical per ff_batch10_camera.cpp: std::string (4B COW) at
+    // +0x33c/+0x340 (setSnapshotDir 0x21dfc8 add.w #0x33c;
+    // setSnapShotFileName 0x21dcfc add.w #0x340), wait-time int at
+    // +0x344 (ctor 0x21ec02 str.w [r4,#0x344]=0x4e20). Same +0x348
+    // tail as before; no camera_ui body touches these slots.
+    std::string m_snapDir;          // +0x33c
+    std::string m_snapFileName;     // +0x340
+    int m_cameraCaptureWaitTime;    // +0x344
     bool m_transforImageError;      // +0x348
     uint8_t pad6[3];
     int m_streamFlag;               // +0x34c

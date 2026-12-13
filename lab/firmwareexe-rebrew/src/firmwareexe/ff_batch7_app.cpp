@@ -401,13 +401,17 @@ public:
     int statusCode() const;
 };
 
+// Canonical names per ff_batch9_struct_dtors.cpp NimRegInfo
+// (same a/b/id/c/d/e spellings, offsets +0x00/+0x04/+0x08/+0x10/
+// +0x14/+0x18, size 0x1c). Rust rename was rejected: ff_batch7_app is
+// the cited source there, so keep a/b/c/d/e verbatim here.
 struct NimRegInfo {
-    std::string a;
-    std::string b;
-    int64_t id;
-    std::string c;
-    std::string d;
-    std::string e;
+    std::string a; // +0x00
+    std::string b; // +0x04
+    int64_t id;    // +0x08
+    std::string c; // +0x10
+    std::string d; // +0x14
+    std::string e; // +0x18
 };
 
 class NimManager {

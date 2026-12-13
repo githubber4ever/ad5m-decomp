@@ -142,16 +142,26 @@ public:
     char getNextChar();
 
 private:
-    // nodes_ +0x00; begin_/end_/current_ at +0x54/+0x58/+0x5c
-    // (Reader::getNextChar 0x2b8990 loads [this+#0x58/#0x5c];
-    //  canonical pad0[0x54] layout in jsoncpp.cpp). The 0x18 pad
-    //  here put begin_ at +0x1c; enlarging it does not move nodes_,
-    //  so currentValue()/addErrorAndRecover() codegen is unchanged.
+    // Canonical layout per jsoncpp.cpp Reader (ctor 0x2b6604: stack
+    // move +0x00, errors deque C1 +0x28, string C1 +0x50/+0x68, ptr
+    // nulls +0x54..+0x64, features word +0x6c, collectComments +
+    // 0x70; parse 0x2b6860 document_ at +0x50 feeding begin_/end_/
+    // current_ +0x54/+0x58/+0x5c). libstdc++ sizes (Linaro 4.9.4
+    // ARM32): stack/deque 0x28 each, string 0x04 (COW), so begin_
+    // lands at +0x54 as before. Naming errors_/document_ (same
+    // offsets/sizes) does not move nodes_, so currentValue()/
+    // addErrorAndRecover() codegen is unchanged.
     std::stack<Value *> nodes_;
-    uint8_t pad_[0x50];
-    const char *begin_;
-    const char *end_;
-    const char *current_;
+    std::deque<ErrorInfo> errors_;  // +0x28 (0x28)
+    std::string document_;          // +0x50 (0x04)
+    const char *begin_;             // +0x54
+    const char *end_;               // +0x58
+    const char *current_;           // +0x5c
+    const char *lastValueBegin_;    // +0x60 (verified in jsoncpp.cpp)
+    Value *lastValue_;              // +0x64
+    std::string comment_;           // +0x68 (0x04)
+    uint32_t features_;             // +0x6c (4B word; Features struct lives in jsoncpp.cpp)
+    bool collectComments_;          // +0x70
 };
 
 class OurReader {
@@ -184,12 +194,22 @@ public:
     char getNextChar();
 
 private:
-    // Same layout as Reader above: begin_ at +0x54 (see Reader note).
+    // Canonical layout per jsoncpp.cpp OurReader (ctor 0x2b8fd0:
+    // stack +0x00, errors deque +0x28, strings +0x50/+0x68, ptr
+    // nulls +0x54..+0x64; tail differs from Reader: 12B OurFeatures
+    // copy at +0x6c, collectComments at +0x78). begin_ stays +
+    // 0x54; naming the slots does not change codegen here.
     std::stack<Value *> nodes_;
-    uint8_t pad_[0x50];
-    const char *begin_;
-    const char *end_;
-    const char *current_;
+    std::deque<ErrorInfo> errors_;  // +0x28 (0x28)
+    std::string document_;          // +0x50 (0x04)
+    const char *begin_;             // +0x54
+    const char *end_;               // +0x58
+    const char *current_;           // +0x5c
+    const char *lastValueBegin_;    // +0x60
+    Value *lastValue_;              // +0x64
+    std::string comment_;           // +0x68 (0x04)
+    uint8_t features_[12];          // +0x6c (OurFeatures, 12B)
+    bool collectComments_;          // +0x78
 };
 
 class PathArgument {
