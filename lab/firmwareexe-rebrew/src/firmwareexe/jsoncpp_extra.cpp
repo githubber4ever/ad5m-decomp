@@ -10,8 +10,9 @@
 
 // TU layout: AlibabaCloud::OSS::Json Value cluster 0x0033a164..0x0033d84c
 // (-O0 -fno-exceptions -fPIC, LIBRARY) plus StaticString::c_str
-// 0x00341cdc (same class, later VA, kept first for its StaticString
-// definition). Distinct from Json::* in lib_batch9_jsoncpp.cpp
+// 0x00341cdc (same class, later VA, last by VA order; its
+// StaticString declaration stays above class Value). Distinct
+// from Json::* in lib_batch9_jsoncpp.cpp
 // (0x002axxxx) and from the interleaved AlibabaCloud::OSS::Json
 // twins in lib_batch9_oss_jsoncpp.cpp / lib_batch8_oss_jsoncpp.cpp
 // (same VAs, non-PIC flags) - do not merge across namespaces or
@@ -55,13 +56,6 @@ public:
 private:
     const char *c_str_;
 };
-
-// ADDRESS: FIRMWAREEXE 0x00341cdc
-// SYMBOL: _ZNK12AlibabaCloud3OSS4Json12StaticString5c_strEv
-const char *StaticString::c_str() const
-{
-    return c_str_;
-}
 
 class Value {
 public:
@@ -594,6 +588,13 @@ ptrdiff_t Value::getOffsetStart() const
 ptrdiff_t Value::getOffsetLimit() const
 {
     return limit_;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00341cdc
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json12StaticString5c_strEv
+const char *StaticString::c_str() const
+{
+    return c_str_;
 }
 
 } // namespace Json

@@ -384,88 +384,25 @@ private:
     TransferProgress m_transferProgress;     // +0x1c (28)
 };
 
-// ADDRESS: FIRMWAREEXE 0x00308fc0
-// SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequest9addObjectERKNS0_16ObjectIdentifierE
-void DeleteObjectVersionsRequest::addObject(const ObjectIdentifier &v)
+// ADDRESS: FIRMWAREEXE 0x002dc31c
+// SYMBOL: _ZNK12AlibabaCloud3OSS10OssRequest15validateMessageEi
+const char *OssRequest::validateMessage(int code) const
 {
-    m_objects.push_back(v);
+    return GetModelErrorMsg(code);
 }
 
-// ADDRESS: FIRMWAREEXE 0x00309010
-// SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequest12clearObjectsEv
-void DeleteObjectVersionsRequest::clearObjects()
+// ADDRESS: FIRMWAREEXE 0x002dc374
+// SYMBOL: _ZNK12AlibabaCloud3OSS10OssRequest14specialHeadersEv
+HeaderCollection OssRequest::specialHeaders() const
 {
-    m_objects.clear();
+    return HeaderCollection();
 }
 
-// ADDRESS: FIRMWAREEXE 0x00307520
-// SYMBOL: _ZN12AlibabaCloud3OSS20DeleteObjectsRequest12clearKeyListEv
-void DeleteObjectsRequest::clearKeyList()
+// ADDRESS: FIRMWAREEXE 0x002dc38c
+// SYMBOL: _ZNK12AlibabaCloud3OSS10OssRequest17specialParametersEv
+ParameterCollection OssRequest::specialParameters() const
 {
-    m_keyList.clear();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0030b07c
-// SYMBOL: _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequest12UserMetaDataEv
-uint32_t GeneratePresignedUrlRequest::UserMetaData()
-{
-    return m_metaData.UserMetaData();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00315aa0
-// SYMBOL: _ZN12AlibabaCloud3OSS11HttpRequest19setTransferProgressERKNS0_16TransferProgressE
-void HttpRequest::setTransferProgress(const TransferProgress &v)
-{
-    m_transferProgress = v;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00358694
-// SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfiguration9setFilterERKNS0_15InventoryFilterE
-void InventoryConfiguration::setFilter(const InventoryFilter &v)
-{
-    m_filter = v;
-}
-
-// ADDRESS: FIRMWAREEXE 0x003586d0
-// SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfiguration14setDestinationERKNS0_20InventoryDestinationE
-void InventoryConfiguration::setDestination(const InventoryDestination &v)
-{
-    m_destination = v;
-}
-
-// ADDRESS: FIRMWAREEXE 0x003584c4
-// SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestination13setEncryptionERKNS0_19InventoryEncryptionE
-void InventoryOSSBucketDestination::setEncryption(const InventoryEncryption &v)
-{
-    m_encryption = v;
-}
-
-// ADDRESS: FIRMWAREEXE 0x003604a8
-// SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransition13setExpirationERKNS0_19LifeCycleExpirationE
-void LifeCycleTransition::setExpiration(const LifeCycleExpiration &v)
-{
-    m_expirationSlot = v;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035b720
-// SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule13addTransitionERKNS0_19LifeCycleTransitionE
-void LifecycleRule::addTransition(const LifeCycleTransition &v)
-{
-    m_transitions.push_back(v);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035b73c
-// SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule6addTagERKNS0_3TagE
-void LifecycleRule::addTag(const Tag &v)
-{
-    m_tags.push_back(v);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0035b78c
-// SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule30addNoncurrentVersionTransitionERKNS0_19LifeCycleTransitionE
-void LifecycleRule::addNoncurrentVersionTransition(const LifeCycleTransition &v)
-{
-    m_noncurrentVersionTransitions.push_back(v);
+    return ParameterCollection();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc428
@@ -489,39 +426,18 @@ const std::string &OssObjectRequest::Key() const
     return key();
 }
 
-// ADDRESS: FIRMWAREEXE 0x002dc7e8
-// SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest6BucketEv
-const std::string &OssResumableBaseRequest::Bucket() const
-{
-    return bucket();
-}
-
-// ADDRESS: FIRMWAREEXE 0x002dc31c
-// SYMBOL: _ZNK12AlibabaCloud3OSS10OssRequest15validateMessageEi
-const char *OssRequest::validateMessage(int code) const
-{
-    return GetModelErrorMsg(code);
-}
-
-// ADDRESS: FIRMWAREEXE 0x002dc374
-// SYMBOL: _ZNK12AlibabaCloud3OSS10OssRequest14specialHeadersEv
-HeaderCollection OssRequest::specialHeaders() const
-{
-    return HeaderCollection();
-}
-
-// ADDRESS: FIRMWAREEXE 0x002dc38c
-// SYMBOL: _ZNK12AlibabaCloud3OSS10OssRequest17specialParametersEv
-ParameterCollection OssRequest::specialParameters() const
-{
-    return ParameterCollection();
-}
-
 // ADDRESS: FIRMWAREEXE 0x002dc7b0
 // SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest15validateMessageEi
 const char *OssResumableBaseRequest::validateMessage(int code) const
 {
     return GetModelErrorMsg(code);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dc7e8
+// SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest6BucketEv
+const std::string &OssResumableBaseRequest::Bucket() const
+{
+    return bucket();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc820
@@ -531,18 +447,18 @@ const std::string &OssResumableBaseRequest::Key() const
     return key();
 }
 
-// ADDRESS: FIRMWAREEXE 0x00301b60
-// SYMBOL: _ZNK12AlibabaCloud3OSS8Runnable3runEv
-void Runnable::run() const
-{
-    m_func();
-}
-
 // ADDRESS: FIRMWAREEXE 0x002dd6fc
 // SYMBOL: _ZN12AlibabaCloud3OSS14ServiceRequest19setTransferProgressERKNS0_16TransferProgressE
 void ServiceRequest::setTransferProgress(const TransferProgress &v)
 {
     m_transferProgress = v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00301b60
+// SYMBOL: _ZNK12AlibabaCloud3OSS8Runnable3runEv
+void Runnable::run() const
+{
+    m_func();
 }
 
 // ADDRESS: FIRMWAREEXE 0x003040e0
@@ -552,11 +468,95 @@ void SetBucketCorsRequest::addCORSRule(const CORSRule &v)
     m_corsRules.push_back(v);
 }
 
+// ADDRESS: FIRMWAREEXE 0x00307520
+// SYMBOL: _ZN12AlibabaCloud3OSS20DeleteObjectsRequest12clearKeyListEv
+void DeleteObjectsRequest::clearKeyList()
+{
+    m_keyList.clear();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00308fc0
+// SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequest9addObjectERKNS0_16ObjectIdentifierE
+void DeleteObjectVersionsRequest::addObject(const ObjectIdentifier &v)
+{
+    m_objects.push_back(v);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00309010
+// SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequest12clearObjectsEv
+void DeleteObjectVersionsRequest::clearObjects()
+{
+    m_objects.clear();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0030b07c
+// SYMBOL: _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequest12UserMetaDataEv
+uint32_t GeneratePresignedUrlRequest::UserMetaData()
+{
+    return m_metaData.UserMetaData();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00315aa0
+// SYMBOL: _ZN12AlibabaCloud3OSS11HttpRequest19setTransferProgressERKNS0_16TransferProgressE
+void HttpRequest::setTransferProgress(const TransferProgress &v)
+{
+    m_transferProgress = v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x003584c4
+// SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestination13setEncryptionERKNS0_19InventoryEncryptionE
+void InventoryOSSBucketDestination::setEncryption(const InventoryEncryption &v)
+{
+    m_encryption = v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00358694
+// SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfiguration9setFilterERKNS0_15InventoryFilterE
+void InventoryConfiguration::setFilter(const InventoryFilter &v)
+{
+    m_filter = v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x003586d0
+// SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfiguration14setDestinationERKNS0_20InventoryDestinationE
+void InventoryConfiguration::setDestination(const InventoryDestination &v)
+{
+    m_destination = v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035b720
+// SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule13addTransitionERKNS0_19LifeCycleTransitionE
+void LifecycleRule::addTransition(const LifeCycleTransition &v)
+{
+    m_transitions.push_back(v);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035b73c
+// SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule6addTagERKNS0_3TagE
+void LifecycleRule::addTag(const Tag &v)
+{
+    m_tags.push_back(v);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0035b78c
+// SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule30addNoncurrentVersionTransitionERKNS0_19LifeCycleTransitionE
+void LifecycleRule::addNoncurrentVersionTransition(const LifeCycleTransition &v)
+{
+    m_noncurrentVersionTransitions.push_back(v);
+}
+
 // ADDRESS: FIRMWAREEXE 0x0035dcdc
 // SYMBOL: _ZN12AlibabaCloud3OSS7Tagging6addTagERKNS0_3TagE
 void Tagging::addTag(const Tag &v)
 {
     m_tags.push_back(v);
+}
+
+// ADDRESS: FIRMWAREEXE 0x003604a8
+// SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransition13setExpirationERKNS0_19LifeCycleExpirationE
+void LifeCycleTransition::setExpiration(const LifeCycleExpiration &v)
+{
+    m_expirationSlot = v;
 }
 
 } // namespace OSS
