@@ -69,6 +69,11 @@ extern void Log_setTraceCallback(void *callback);
 extern int MQTTPacket_VBIlen(int rem_len);
 extern struct timeval MQTTTime_start_clock(void);
 extern void nextOrClose(void *c, int rc, char *message);
+/* Extern types verified vs firmwareExe .symtab (GLOBAL HIDDEN FUNC sec13
+ * except nextOrClose LOCAL): Log_setTraceLevel 0x38f748 28B,
+ * Log_setTraceCallback 0x38f73c 12B (def in lib_batch8_paho_mqtt.c,
+ * void(void*)), MQTTPacket_VBIlen 0x38c768 30B, MQTTTime_start_clock
+ * 0x386c1c 46B (struct timeval by value), nextOrClose 0x3841ec 1048B. */
 
 // ADDRESS: FIRMWAREEXE 0x00382018
 void MQTTAsync_setTraceLevel(int level)
@@ -173,6 +178,10 @@ extern void StackTrace_exit(const char *name, int line, int *arg, int level);
 extern void *mymalloc(const char *file, int line, size_t size);
 extern void myfree(const char *file, int line, void *ptr);
 extern void MQTTProperties_free(void *props);
+/* Above verified vs .symtab (GLOBAL HIDDEN FUNC sec13): StackTrace_entry
+ * 0x395de4 272B, mymalloc 0x396278 328B, MQTTProperties_free 0x393cc0 236B.
+ * MQTTAsync_freeMessage disasm: MQTTProperties_free(msg+32),
+ * myfree(file,1823,*(msg+12)), myfree(file,1824,msg). */
 
 struct MQTTAsyncVersionInfo {
     char *name;
@@ -186,6 +195,11 @@ static struct {
     uint8_t pad24[0x68 - 0x24];
     char errorBuf[30];
 } s_asyncGlobals;
+/* Stock .bss @0x6a7538: global_initialized (4B OBJECT sec26) at +0,
+ * versionInfo array at +4 (getVersionInfo stores at base+4/+12/+20,
+ * terminator +28/+32, returns base+4), errorBuf at +104 (strerror
+ * snprintf base+104, trunc byte base+133, sizeof base 0x86=134B).
+ * pad0 above models global_initialized; stored offsets are stock. */
 
 extern void Log(int level, int trace, const char *format, ...);
 

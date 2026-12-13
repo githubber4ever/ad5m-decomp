@@ -87,7 +87,20 @@ void Home::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void *
 // (all-classes qt_metacall TU); this definition is the moc_<class> bridge
 // called via qt_static_metacall above. Do not add an ADDRESS for it here.
 // Caller in its own section: keeps .part.0/wrapper clones adjacent in
-// .text (stock distance), so the wrapper branch offset stays EXACT.
+// .text (stock distance), so the wrapper branch offset stays EXACT (verified).
+// Meta-object evidence (firmwareExe .symtab/.rodata sec15):
+// qt_meta_stringdata_Home @0x3d4920 301B, qt_meta_data_Home @0x3d4a50 340B
+// (rev6, 14 methods at word14): string order Home,getTemperature,
+// doTranslationLabel,on_info_clicked,on_back_clicked,on_led_clicked,
+// on_infoAdm_clicked,on_platform_clicked,on_extruderL_clicked,
+// value/getTempValue(int),on_platformAdm_clicked,on_extruderAdm_clicked,
+// on_fileList_clicked,on_remove_clicked,on_ossInfo_clicked -- matches
+// cases 0..13 above (getTempValue case 8, param "value" offset 163).
+// staticMetaObject @0x3d4910 16B = {QDialog::staticMetaObject 0x6a14c8,
+// stringdata, meta_data, &staticMetaObjectExtraData 0x3d4cc0={0,wrapper}}.
+// _ZTV4Home @0x3d4bb8 264B: slot0 metaObject 0x267974, slot1 qt_metacast
+// 0x2679ec, slot2 qt_metacall 0x267a18, slot3 D1 0x622cc, slot4 D0 0x6248c.
+// _ZTI4Home @0x3d4bac 12B base _ZTI7QDialog @0x6a17f0: chain below correct.
 __attribute__((section(".text.caller"))) int Home::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
