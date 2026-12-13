@@ -28,17 +28,23 @@ class Singleton {
 public:
     static T *instance()
     {
-        if (!s_instance) {
-            MutexLocker locker(&s_mutex);
-            if (!s_instance) {
-                s_instance.reset(new T());
+        if (!m_instance) {
+            MutexLocker locker(&m_mutex);
+            if (!m_instance) {
+                m_instance.reset(new T());
             }
         }
-        return s_instance.get();
+        return m_instance.get();
     }
 
-    static Mutex s_mutex;
-    static std::unique_ptr<T> s_instance;
+    // Stock mangled names verified in repo evidence:
+    // _ZN5ffsdk9SingletonI12CameraFacadeE10m_instanceE (0x64ffa8,
+    // docs/reverse-engineering/stock-ui/firmwareexe-reverse-engineering.md)
+    // and Singleton<T>::m_mutex/m_instance unanimous in
+    // ff_batch11_mainwindow/ff_batch11_dialogs/ff_batch11_print_wifi/
+    // main_window. `s_*` here emitted wrong .bss symbols.
+    static Mutex m_mutex;
+    static std::unique_ptr<T> m_instance;
 };
 
 } // namespace ffsdk
@@ -47,12 +53,39 @@ enum dev_action_t {
     DEV_ADD = 0
 };
 
-class CameraFacade {
+// CameraFacade is a QObject-derived class with staticMetaObject +
+// metaObject/qt_metacast/qt_metacall (moc_meta_object/moc_metacall/
+// moc_ui_signals, ff_batch8_final_o2 D1, ff_batch9_final_o2/f
+// f_batch11_mainwindow ctor at sizeof 0xa0). The previous local
+// declaration (pad[0x9c] + invented v0/v1/v2, no QObject base) made
+// _ZTV12CameraFacade/_ZTI12CameraFacade layout wrong: sizeof was
+// 0xa0 only by accident, D1/D0 slots (+0x0c/+0x10) assume QObject's
+// metaObject/qt_metacast/qt_metacall precede ~CameraFacade.
+// QObject stub mirrors moc_meta_object.cpp: virtuals in order
+// metaObject, qt_metacast, qt_metacall, ~QObject (D1 then D0).
+// CameraFacade overrides only ~CameraFacade (D1/D0 slots follow
+// QObject's qt_metacall slot), so _ZTV12CameraFacade D1/+0x0c and
+// D0/+0x10 match ff_batch8_final_o2/ff_batch7_dtors. pad keeps
+// total sizeof == 0xa0 as in ff_batch11_mainwindow/dialogs.
+namespace detail {
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+} // namespace detail
+class QObject {
 public:
-    uint8_t pad[0x9c];
+    virtual const detail::QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(detail::QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
+    void *d_ptr;
+};
+
+class CameraFacade : public QObject {
+public:
+    uint8_t pad[0xa0 - sizeof(QObject)];
     CameraFacade();
-    virtual void v0(); virtual void v1(); virtual void v2();
-    virtual ~CameraFacade(); // D1 at +0x0c, D0 at +0x10
+    virtual ~CameraFacade();
     void startShotPictureThread();
 };
 
