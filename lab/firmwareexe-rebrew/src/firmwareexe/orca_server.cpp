@@ -15,14 +15,66 @@ enum Icon_Type {
     Icon_Type_Success = 2
 };
 
-// Qt 4.8.6 qstring.h: struct Data { ... } *d; (Data shared_null/
-// shared_empty). Pointer size/layout identical to the old void* stub;
-// name/type match upstream and ff_batch7_ui.cpp's QString stub.
+// Qt 4.8.6 qstring.h:725,880 copy-ctor/dtor inline the
+// QBasicAtomicInt ref/deref ldrex/strex loops (Data.ref at +0;
+// free() on deref-to-zero). Out-of-line declaration compiled
+// qt_static_metacall 174B short: stock inlines the refcount
+// sequence at every QString-by-value dispatch case
+// (e.g. sig_cloudstartprint @0x270628). Same stub as
+// ff_batch9_free_funcs.cpp.
+struct QBasicAtomicInt {
+    volatile int _q_value;
+    bool ref() {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "add %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_q_value)
+                     : [_q_value] "r" (&_q_value)
+                     : "cc", "memory");
+        return newValue != 0;
+    }
+    bool deref() {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "sub %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_q_value)
+                     : [_q_value] "r" (&_q_value)
+                     : "cc", "memory");
+        return newValue != 0;
+    }
+};
 class QString {
 public:
-    struct Data *d;
-    QString(const QString &other);
-    ~QString();
+    struct Data {
+        QBasicAtomicInt ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+    };
+    Data *d;
+    QString(const QString &other) : d(other.d) { d->ref.ref(); }
+    ~QString() { if (!d->ref.deref()) free(d); }
+    static void free(Data *dd);
 };
 
 class QObject;
