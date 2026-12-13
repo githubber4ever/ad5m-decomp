@@ -21,12 +21,15 @@ public:
     // m_timeout/m_serverUrls; ffupserver.cpp stopDownload @0x2ce630
     // evidences m_stopDownload +0xe0). This TU only forwards through
     // shared_ptr<UpdateServerImpl>, so member offsets here do not affect
-    // UpdateServer codegen; remaining tail stays opaque.
+    // UpdateServer codegen; remaining tail stays opaque except the
+    // evidenced m_stopDownload slot, previously buried in the pad.
     int m_timeout;                                                          // +0x00
     std::string m_serverUrl;                                                // +0x04
     std::vector<std::string> m_serverUrls;                                  // +0x08
     std::function<void(int, const std::string &)> m_errorCb;                  // +0x14
-    uint8_t pad[0x108 - 0x24];
+    uint8_t pad[0xe0 - 0x24];
+    bool m_stopDownload;                                                    // +0xe0
+    uint8_t pad_tail[0x108 - 0xe1];
 
     UpdateServerImpl(int a, bool b);
     void setErrorCB(const std::function<void(int, const std::string &)> &cb);

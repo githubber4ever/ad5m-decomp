@@ -21,6 +21,11 @@
 namespace AlibabaCloud {
 namespace OSS {
 
+// lib_batch8_oss_sdk.cpp: enum RequestPayer { RequestPayer_Default = 0 };
+// DeleteObjectVersionsRequest::setRequestPayer stores it at +0x4c,
+// DeleteObjectsRequest at +0x48 (both byte-matched there).
+enum RequestPayer { RequestPayer_Default = 0 };
+
 class ObjectIdentifier {
 public:
     ObjectIdentifier &operator=(const ObjectIdentifier &other);
@@ -174,7 +179,7 @@ private:
     uint8_t pad1_[0x3];
     std::string m_encodingType;
     std::vector<ObjectIdentifier> m_objects;
-    int m_requestPayer; // +0x4c (RequestPayer enum, lib_batch8_oss_sdk.cpp)
+    RequestPayer m_requestPayer; // +0x4c (lib_batch8_oss_sdk.cpp setRequestPayer)
 };
 
 // lib_batch7_oss_sdk.cpp: pad0_[0x38], bool m_quiet (+0x38),
@@ -295,11 +300,12 @@ private:
     std::vector<LifeCycleTransition> m_noncurrentVersionTransitions; // +0x40 (64)
 };
 
-// lib_batch9_oss_dtors_pic.cpp: pad0_[52] (+0x00..+0x33), list
-// m0_ (+0x34). NOTE: addCORSRule() below pushes at +56 (0x38),
-// so the list sits at +0x38 in this TU's layout; the 4B gap is
-// the RequestPayer-style enum slot evidenced for sibling
-// requests (lib_batch8_oss_sdk.cpp). Kept as pad + list at +56.
+// lib_batch9_oss_dtors_pic.cpp: _VBase (vptr) + p0_[52] + _M m0_,
+// i.e. list at +0x38 (56) in stock layout. addCORSRule() below
+// pushes at +56, confirming the list offset; bytes +0x04..+0x37
+// stay opaque pad (no accessor in any TU evidences a named slot
+// there), and the 4B word at +0x34 is not claimed as RequestPayer
+// without a setRequestPayer body for this class in any TU.
 class SetBucketCorsRequest {
 public:
     void addCORSRule(const CORSRule &v);
