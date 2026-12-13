@@ -16,6 +16,16 @@ struct QMetaObject {
 
 class QObject {
 public:
+    // Binary slot order per _ZTV17MaintenanceDialog (0x3e2fd0, 264B
+    // .rodata): metaObject, qt_metacast, qt_metacall, D1, D0, ...
+    // Declaring only qt_metacall put it in slot 0 instead of slot 2
+    // (+0x08 from vptr); moc03/moc05 use this same declaration.
+    // No virtual ~QObject here: declaring it makes GCC emit local
+    // dtor thunks for the vtable slots, shifting qt_static_metacall
+    // .part.0 (moc05 precedent). Destructor slots are key-function
+    // (metaObject) TU business, as in stock moc_maintenanceDialog.cpp.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
@@ -52,6 +62,8 @@ public:
     void on_previous_clicked();
     void setMaintenanceText(Enum_Maintenance_Page p);
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026df4c

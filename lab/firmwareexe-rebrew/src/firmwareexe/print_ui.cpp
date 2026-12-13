@@ -175,6 +175,10 @@ public:
 
 class GetConfigFile {
 public:
+    // Binary singleton _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
+    // (.bss sec26, 4B OBJECT; ff_batch9_config_str.cpp): ctor stores
+    // Config* at +0, configFile() loads [this+0]. Empty class was 1B.
+    Config *m_cfg; // +0x00
     Config *configFile();
 };
 extern GetConfigFile *getConfigFile();
