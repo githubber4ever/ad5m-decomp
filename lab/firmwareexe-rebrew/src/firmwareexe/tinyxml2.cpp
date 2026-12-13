@@ -600,7 +600,11 @@ class __attribute__((visibility("hidden"))) XMLDocument : public XMLNode {
 public:
     bool _writeBOM;              // +0x34
     bool _processEntities;       // +0x35
-    uint8_t pad0[0x02];          // +0x36
+    // Upstream tinyxml2 XMLDocument: char _errorString[XML_ERROR_COUNT][...]
+    // follows; only its first 2B pad slot is evidenced at +0x36 here
+    // (_errorID at +0x38 per ctor 0x34cb2c), so no string member is
+    // invented in this TU.
+    uint8_t _errorStringPad[0x02]; // +0x36
     XMLError _errorID;           // +0x38 (ctor 0x34cb2c str [r3,#0x38])
     Whitespace _whitespaceMode;  // +0x3c
 

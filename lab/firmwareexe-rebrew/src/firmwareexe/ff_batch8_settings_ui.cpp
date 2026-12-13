@@ -9,17 +9,19 @@
 // NetworkWifi/NetworkEth/NetworkHot/NetworkStatic/NetworkMode/
 // CloudDecompressingDialog(Settings):QDialog; SerialObject:QObject.
 // Ui_MainWindow (Ui::MainWindow offsets shared with
-// ff_batch10_ui_core/ff_batch11_mainwindow): +0x04 guiderWidget
+// ff_batch10_ui_core/ff_batch11_mainwindow): +0x00 centralWidget
+// (setupUi @0x5e390), +0x04 guiderWidget
 // (setupUi @0x5e305 setObjectName "guiderWidget", QWidget ctor;
 // ff_batch11_mainwindow.cpp), +0x08 btnNext08 ("Next" setText in
-// doGuiderTranlate), +0x44 btnSkip44 ("Skip"), +0x48 selectLan
-// (setupUi setObjectName "selectLan", QLabel ctor; "Select the
-// language" setText), +0x4c mainWidget (setupUi setObjectName
-// "mainWidget", QWidget ctor). showGuiderWidget asm @0x46b6c loads
-// ui+0x4c/+0x04/+0x44/+0x48/+0x08 in that spelling; only
-// setVisible/move are called here, so QWidget* suffices (sibling
-// TUs narrow btnNext08/btnSkip44 to QPushButton*, selectLan to
-// QLabel* where setText/codegen needs it).
+// doGuiderTranlate), +0x0c..+0x40 languageWidget/btnChinese..
+// btnPolish (sibling Ui::MainWindow), +0x44 btnSkip44 ("Skip"),
+// +0x48 selectLan (setupUi setObjectName "selectLan", QLabel ctor;
+// "Select the language" setText), +0x4c mainWidget (setupUi
+// setObjectName "mainWidget", QWidget ctor). showGuiderWidget asm
+// @0x46b6c loads ui+0x4c/+0x04/+0x44/+0x48/+0x08 in that spelling;
+// only setVisible/move are called here, so QWidget* suffices
+// (sibling TUs narrow btnNext08/btnSkip44 to QPushButton*, selectLan
+// to QLabel* where setText/codegen needs it).
 // Ui_Settings: +0x64 "tabNetwork" (QTabWidget*, parent of every
 // network page). See ff_batch9_moc14.cpp (NetworkEth moc).
 
@@ -189,13 +191,16 @@ class OrcaServer : public QObject {};
 class MainWindow : public QMainWindow {
 public:
     struct Ui {
-        QWidget *w_00;         // +0x00 centralWidget (Ui::MainWindow)
-        QWidget *guiderWidget; // +0x04 "guiderWidget" (setupUi @0x5e305)
-        QWidget *btnNext08;    // +0x08 btnNext08 "Next" (doGuiderTranlate setText)
-        void *pad0c[14];       // +0x0c..0x43 language buttons et al.
-        QWidget *btnSkip44;    // +0x44 btnSkip44 "Skip" (doGuiderTranlate setText)
-        QWidget *selectLan;    // +0x48 "selectLan" (setupUi QLabel ctor; "Select the language")
-        QWidget *mainWidget;   // +0x4c "mainWidget" (setupUi QWidget ctor)
+        QWidget *centralWidget; // +0x00 "centralWidget" (setupUi @0x5e390)
+        QWidget *guiderWidget;  // +0x04 "guiderWidget" (setupUi @0x5e305)
+        QWidget *btnNext08;     // +0x08 btnNext08 "Next" (doGuiderTranlate setText)
+        // +0x0c..+0x40 languageWidget/btnChinese..btnPolish: sibling
+        // Ui::MainWindow names (ff_batch10_ui_core/ff_batch11_mainwindow);
+        // opaque here as this TU only touches +0x44/+0x48/+0x4c below.
+        void *pad0c[14];        // +0x0c..0x43 language buttons et al.
+        QWidget *btnSkip44;     // +0x44 btnSkip44 "Skip" (doGuiderTranlate setText)
+        QWidget *selectLan;     // +0x48 "selectLan" (setupUi QLabel ctor; "Select the language")
+        QWidget *mainWidget;    // +0x4c "mainWidget" (setupUi QWidget ctor)
     };
     uint8_t pad0[0x144];
     OrcaServer *m_orcaServer; // +0x148
@@ -288,15 +293,25 @@ void Home::on_platform_clicked()
 // ShowFileList::currentRootPath / copyDestRoot
 // ============================================================
 
+enum ShowFilesFromWhere {
+    SHOW_FILES_LOCAL = 1
+};
+
 class ShowFileList : public QDialog {
 public:
+    // Canonical head per ff_batch11_print_wifi.cpp ShowFileList:
+    // QList<QString> m_selectedList +0x14 (4B), pad +0x18 (8B),
+    // vector m_queue +0x20 (12B) -> m_fromWhere +0x2c. Opaque bytes
+    // before +0x2c: QDialog base is 0x14 with stub vptr-only QObject
+    // here, so a flat pad keeps +0x2c exact without QList/vector types.
     uint8_t pad[0x28];
     // +0x2c: ctor stores ShowFilesFromWhere arg here (ff_batch10_ui_core.cpp
     // ShowFileList(ShowFilesFromWhere) / flashforge_app_extra.cpp
     // m_fromWhere spelling; currentRootPath/copyDestRoot asm loads
-    // [this+0x2c] and tests 0/1/2). Kept int here: only =1 (LOCAL)
-    // is evidenced in-tree, so no enum values are invented for 0/2.
-    int m_fromWhere; // +0x2c
+    // [this+0x2c] and tests 0/1/2). Typed ShowFilesFromWhere as in
+    // ff_batch10_ui_core.cpp; only =1 (LOCAL) is evidenced in-tree,
+    // so no enum values are invented for 0/2.
+    ShowFilesFromWhere m_fromWhere; // +0x2c
 
     QString currentRootPath();
     QString copyDestRoot();

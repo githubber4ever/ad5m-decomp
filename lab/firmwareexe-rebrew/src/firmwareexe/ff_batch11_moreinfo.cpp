@@ -83,7 +83,11 @@ GetConfigFile *getConfigFile();
 // _ZN7QDialog16staticMetaObjectE (.rodata, 0x3d89d8). QWidget was wrong.
 class WaitMovieDialog : public QDialog {
 public:
-    uint8_t pad_14[0x28 - 0x14];
+    // Ui::WaitMovieDialog* ui @+0x14 (ff_batch7_ui.cpp setLabelText,
+    // ff_batch11_qt_core.cpp); opaque void* here as no member is
+    // dereferenced in this TU, offset unchanged.
+    void *ui; // +0x14
+    uint8_t pad_18[0x28 - 0x18];
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
 };
@@ -452,6 +456,8 @@ struct MachineInfo {
     // uploadWidget/btnUpload slot, kept as named pad so the
     // handler layout is not shifted.
     QPushButton *btnUpload;          // 0x108 (handlers; setupUi: uploadWidget)
+    // +0x10c setupUi btnUpload slot; handler layout keeps it opaque
+    // (ff_batch10_ui_core.cpp Ui::MachineInfo btnUploadLogs +0x10c).
     uint8_t pad_10c[0x04];           // 0x10c (setupUi: btnUpload)
     QPushButton *btnUploadIcon;      // 0x110
 };
@@ -464,7 +470,9 @@ struct MachineInfo {
 class MachineInfo : public QDialog {
 public:
     Ui::MachineInfo *ui;      // 0x14
-    uint8_t pad_18[0x04];     // 0x18 (no accessor in any TU yet)
+    // SerialObject *m_serial @+0x18 (machine_info.cpp ctor 0x19ff0c
+    // getInstance store, on_btnFilament 0x19e9c0 load); unused here.
+    SerialObject *m_serial;   // 0x18
     // +0x1c back-timer: machine_info.cpp on_back_pressed/released
     // (start/stop via m_backTimer), ff_batch7_extra.cpp slot_debug
     // (m_timer->stop() at same slot). Not touched by this TU.
