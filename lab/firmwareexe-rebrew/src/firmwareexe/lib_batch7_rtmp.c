@@ -84,8 +84,19 @@ typedef struct RTMP {
 
 typedef void (RTMP_LogCallback)(int level, const char *fmt, va_list);
 
+/* Log state adjacency (firmwareExe .symtab/.data): RTMP_LogSetOutput
+ * stores FILE* at 0x6a2520 (fmsg, .bss sec26, 4B); rtmp_log_default
+ * (0x24a6c0) reads [0x6a2520+4]=neednl then, when set, clears it and
+ * puts "\n". RTMP_LogSetCallback stores the callback pointer at
+ * [0x6a07b8+4] (cb, .data sec25, 4B, init 0x0024a6c1 =
+ * rtmp_log_default|1): the .data word at 0x6a07b8 is RTMP_debuglevel
+ * (=1, sec25 4B), immediately followed by cb. This TU keeps cb as a
+ * separate static (2 relocs, RELOC): the access offset is the same.
+ * clk_tck (0x6a2528, .bss) sits between neednl and the next TU block;
+ * RTMP_ctrlC is 0x724dcc (.bss sec26, 4B). */
 static FILE *fmsg;
-unsigned int RTMP_debuglevel = 2;
+static int neednl;
+unsigned int RTMP_debuglevel = 1;
 static RTMP_LogCallback *cb;
 int RTMP_ctrlC;
 static unsigned int clk_tck;

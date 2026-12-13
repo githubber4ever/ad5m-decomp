@@ -792,6 +792,12 @@ public:
     // Canonical vs polar_flash_client.cpp:81 (same names/offsets).
     // ff_batch8_ui_extra.cpp's m_printerState@+0x130 is a different TU's
     // alias for the same slot; keep m_cloudState.
+    // Binary singleton is _ZN10MainWindow14instMainWindowE @0x6a1878
+    // (.bss sec26, 4B OBJECT); no g_mainWindow symbol exists in
+    // firmwareExe .symtab. sendCancelStatus loads 0x6a1878 (movw
+    // 0x1878/movt 0x6a), OrcaServer::doCircleFanControl/doCalibration
+    // likewise, so the class-static spelling is the only correct one.
+    static MainWindow *instMainWindow;
     uint8_t pad0[0x130];
     int m_cloudState;   // +0x130
     uint8_t pad134[0x5c];
@@ -799,8 +805,6 @@ public:
     void mainDoCircleFanControl(std::string a, std::string b);
     void mainDoCalibration(std::string a, std::string b);
 };
-
-extern MainWindow *g_mainWindow;
 
 class OrcaServer {
 public:
@@ -833,8 +837,8 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00168bfc
 int PolarClient::sendCancelStatus()
 {
-    g_mainWindow->m_polarState = 0;
-    if (g_mainWindow->m_cloudState == 3) {
+    MainWindow::instMainWindow->m_polarState = 0;
+    if (MainWindow::instMainWindow->m_cloudState == 3) {
         statusUpdate();
     }
     setPolarPrinterJobId("");
@@ -890,11 +894,11 @@ AppPostStatus::~AppPostStatus() {}
 // ADDRESS: FIRMWAREEXE 0x001e80e4
 void OrcaServer::doCircleFanControl(std::string a, std::string b)
 {
-    g_mainWindow->mainDoCircleFanControl(a, b);
+    MainWindow::instMainWindow->mainDoCircleFanControl(a, b);
 }
 
 // ADDRESS: FIRMWAREEXE 0x001e8174
 void OrcaServer::doCalibration(std::string a, std::string b)
 {
-    g_mainWindow->mainDoCalibration(a, b);
+    MainWindow::instMainWindow->mainDoCalibration(a, b);
 }

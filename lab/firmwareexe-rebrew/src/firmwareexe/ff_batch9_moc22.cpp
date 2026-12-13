@@ -11,11 +11,13 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-// PlayCameraVideo is a QWidget in camera_ui.cpp/ff_batch11_print_wifi.cpp
-// (Ui_PlayCameraVideo* ui @+0x18) and QObject in other moc TUs; this TU
-// uses QDialog only as the qt_metacall base hop. Bodies are EXACT
-// (0x0026cc88) / RELOC (0x0026cc3c): do not change the base spelling
-// here without re-verifying qt_metacall at 0x0026ccdc (moc_metacall.cpp).
+// PlayCameraVideo : public QDialog in firmwareExe: _ZTI15PlayCameraVideo
+// @0x3df118 (12B) base slot = 0x6a17f0 = _ZTI7QDialog (12B); _ZTV15Play-
+// CameraVideo @0x3df128 (264B) and qt_metacall's base hop at 0x0026ccdc
+// agree. camera_ui.cpp/ff_batch11_print_wifi.cpp model it as QWidget
+// (Ui_PlayCameraVideo* ui @+0x18, same offset either way: QDialog adds
+// no non-virtual members) -- align them to QDialog with this TU.
+// Bodies are EXACT (0x0026cc88) / RELOC (0x0026cc3c).
 
 extern void _b9_dummy0(); extern void _b9_dummy1();
 static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
@@ -40,6 +42,10 @@ void PlayCameraVideo::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int 
     if (_c == QMetaObject::InvokeMetaMethod) {
         PlayCameraVideo *_t = static_cast<PlayCameraVideo *>(_o);
         switch (_id) {
+        // qt_meta_data_PlayCameraVideo @0x3df028: 8 methods, 2 signals.
+        // .part.1 (0x26cc3c) tbb order is 1,0,7,6,2,3,4,5 with cases
+        // 0/1 = QMetaObject::activate(this,&staticMetaObject,0/1,0)
+        // (staticMetaObject @0x3def68, r2=0/1 at 0x26cc50/0x26cc60).
         case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
         case 1: QMetaObject::activate(_t, &staticMetaObject, 1, 0); break;
         case 2: _t->on_back_clicked(); break;
