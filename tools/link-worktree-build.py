@@ -16,8 +16,12 @@ def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     local_build = repo_root / "build"
     if local_build.is_symlink() and not local_build.exists():
+        try:
+            target = local_build.resolve(strict=False)
+        except RuntimeError:
+            target = local_build.readlink()
         print(
-            f"ERR: {local_build} is a broken symlink to {local_build.resolve(strict=False)}",
+            f"ERR: {local_build} is a broken symlink to {target}",
             file=sys.stderr,
         )
         return 1
