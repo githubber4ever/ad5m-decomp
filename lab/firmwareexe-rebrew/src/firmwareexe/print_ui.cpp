@@ -81,28 +81,28 @@ struct QListData {
     inline int size() const { return d->end - d->begin; }
 };
 
-class CancelDialog : public QWidget {
+class CancelDialog : public QDialog { // _ZTI12CancelDialog base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     // _ZN12CancelDialog16instCancelDialogE @0x6a2560, .bss, 4B GLOBAL.
     static CancelDialog *instCancelDialog;
     void setStateClear();
 };
 
-class CompletePrintDialog : public QWidget {
+class CompletePrintDialog : public QDialog { // _ZTI19CompletePrintDialog base _ZTI7QDialog class (ff_batch9_qwidget_thunks.cpp)
 public:
     // _ZN19CompletePrintDialog23instCompletePrintDialogE @0x6a24c8, .bss, 4B.
     static CompletePrintDialog *instCompletePrintDialog;
     void setStateClear();
 };
 
-class RecoveryProgressDialog : public QWidget {
+class RecoveryProgressDialog : public QDialog { // _ZTI22RecoveryProgressDialog base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     // _ZN22RecoveryProgressDialog26instRecoveryProgressDialogE @0x6a2558, .bss, 4B.
     static RecoveryProgressDialog *instRecoveryProgressDialog;
     void setValue(int val);
 };
 
-class ResumeDialog : public QWidget {
+class ResumeDialog : public QDialog { // _ZTI12ResumeDialog base _ZTI7QDialog class (ff_batch9_qwidget_thunks.cpp)
 public:
     // _ZN12ResumeDialog16instResumeDialogE @0x6a2514, .bss, 4B.
     static ResumeDialog *instResumeDialog;

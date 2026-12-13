@@ -6,6 +6,7 @@
 #include <QtCore/QStringList>
 #include <QtCore/QTimer>
 #include <QtGui/QDialog>
+#include <QtGui/QMainWindow>
 #include <QtGui/QFont>
 #include <QtGui/QLabel>
 #include <QtGui/QProgressBar>
@@ -168,7 +169,7 @@ public:
     void versionDetail(const QString &version, int &major, int &minor, int &patch);
 };
 
-class MainWindow : public QWidget {
+class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow (ff_batch9_qwidget_thunks.cpp)
 public:
     static MainWindow *instMainWindow;
     uint8_t pad_14[0x1b0 - 0x14];
@@ -191,26 +192,26 @@ public:
     void mainAppFastUpdateStatus();
 };
 
-class Keyboard : public QWidget {
+class Keyboard : public QDialog { // _ZTI8Keyboard base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     static Keyboard *instKeyboard;
     uint8_t pad_14[0xc8 - 0x14];
     Keyboard(bool a, QString title, QString content, bool b, bool c, int d, int e, QString f, QWidget *parent = 0);
 };
 
-class GuiderQrencode : public QWidget {
+class GuiderQrencode : public QDialog { // _ZTI14GuiderQrencode base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     static GuiderQrencode *instGuiderQrencode;
     uint8_t pad_14[0x18 - 0x14];
     GuiderQrencode(QWidget *parent = 0);
 };
 
-class Print : public QWidget {
+class Print : public QDialog { // _ZTI5Print base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp, print_ui.cpp)
 public:
     static Print *instPrint;
 };
 
-class WaitMovieDialog : public QWidget {
+class WaitMovieDialog : public QDialog { // _ZTI15WaitMovieDialog base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     uint8_t pad_14[0x28 - 0x14];
     static WaitMovieDialog *instWaitMovieDialog;
@@ -432,7 +433,7 @@ struct Home {
 
 class QTableWidgetItem;
 
-class GuiderLevelPrint : public QWidget {
+class GuiderLevelPrint : public QDialog { // _ZTI16GuiderLevelPrint base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0)
@@ -489,7 +490,7 @@ public:
     void on_btn_cancel_clicked();
 };
 
-class ProgressDialog : public QWidget {
+class ProgressDialog : public QDialog { // _ZThn8_N14ProgressDialogD* thunk (ff_batch9_qwidget_thunks.cpp)
 public:
     Ui::ProgressDialog *ui; // 0x14
     int m_max;              // 0x18
@@ -497,7 +498,7 @@ public:
     void setValue(int value);
 };
 
-class SetParameter : public QWidget {
+class SetParameter : public QDialog { // _ZTI12SetParameter base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     Ui::SetParameter *ui; // 0x14
     int m_max;            // 0x18
@@ -524,7 +525,7 @@ public:
     void on_btn_cancel_clicked();
 };
 
-class GuiderFilament : public QWidget {
+class GuiderFilament : public QDialog { // _ZTI14GuiderFilament base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0)
@@ -551,7 +552,7 @@ public:
     void showFilamentType(Filament_Type type);
 };
 
-class License : public QWidget {
+class License : public QDialog { // _ZTI7License base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     Ui::License *ui; // 0x14
     QFile m_file;    // 0x18
@@ -560,7 +561,7 @@ public:
     void initWidget();
 };
 
-class CloudDownLoadProgress : public QWidget {
+class CloudDownLoadProgress : public QDialog { // _ZTI21CloudDownLoadProgress base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     Ui::CloudDownLoadProgress *ui; // 0x14
     uint8_t pad_18[0x20 - 0x18];
@@ -569,7 +570,7 @@ public:
     void setValue(int value);
 };
 
-class GuiderWifi : public QWidget {
+class GuiderWifi : public QDialog { // _ZTI10GuiderWifi base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0)
@@ -606,7 +607,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
-class NetworkStatic : public QWidget {
+class NetworkStatic : public QDialog { // _ZTI13NetworkStatic base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0)
@@ -665,7 +666,7 @@ public:
     void updateProgress();
 };
 
-class NetworkEth : public QWidget {
+class NetworkEth : public QDialog { // _ZTI10NetworkEth base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0)
@@ -785,12 +786,12 @@ public:
     void on_chamberInc_clicked();
 };
 
-class ShowBigPicture : public QWidget {
+class ShowBigPicture : public QDialog { // _ZTI14ShowBigPicture base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     void oneButtonDialogShow(Icon_Type type, QString text);
 };
 
-class Home : public QWidget {
+class Home : public QDialog { // _ZTI4Home base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0)
@@ -812,7 +813,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
-class PolarConfig : public QWidget {
+class PolarConfig : public QDialog { // _ZTI11PolarConfig base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     void polarSwitch();
     void on_save_clicked();
@@ -824,7 +825,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
-class Scanner : public QWidget {
+class Scanner : public QDialog { // _ZTI7Scanner base _ZTI7QDialog (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
 
