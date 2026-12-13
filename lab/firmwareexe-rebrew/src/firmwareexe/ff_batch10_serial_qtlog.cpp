@@ -47,6 +47,13 @@ public:
 //   +0xa8 m_shutDown  flashforge_ui.cpp Serial::setShutDown(bool): m_shutDown = flag
 class Serial : public QObject {
 public:
+    // Stock SMO _ZN6Serial16staticMetaObjectE @0x3d7ae8 (16B .rodata
+    // sec15 OBJECT GLOBAL): {super _ZN7QObject16staticMetaObjectE
+    // @0x6a14b8, stringdata _ZL25qt_meta_stringdata_Serial @0x3d7af8
+    // (34B), data _ZL19qt_meta_data_Serial @0x3d7b1c (80B: 1 signal
+    // `msg`), extra @0x3d7bb8}. Decl only here (ctor TU, cf.
+    // moc_meta_object.cpp metaObject()): definition owned by moc TU.
+    static const QMetaObject staticMetaObject;
     int m_fd;                    // +0x08
     std::string m_dev;           // +0x0c
     std::string m_s2;            // +0x10

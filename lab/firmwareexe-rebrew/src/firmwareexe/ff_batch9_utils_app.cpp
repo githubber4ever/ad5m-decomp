@@ -182,6 +182,13 @@ private:
 // this TU, keep as opaque 12B array (ctor only zeroes it).
 class PrintList : public QObject {
 public:
+    // Stock SMO _ZN9PrintList16staticMetaObjectE @0x3d7a38 (16B
+    // .rodata sec15 OBJECT GLOBAL): {super _ZN7QObject16staticMetaObjectE
+    // @0x6a14b8, stringdata _ZL28qt_meta_stringdata_PrintList
+    // @0x3d7a48 (11B), data _ZL22qt_meta_data_PrintList @0x3d7a54
+    // (60B, 0 methods), extra @0x3d7ae0}. Decl only here (ctor TU,
+    // cf. moc_meta_object.cpp metaObject()).
+    static const QMetaObject staticMetaObject;
     QReadWriteLock m_lock; // +0x08 (4B)
     uint32_t m_vec[3];     // +0x0c..+0x17 (zeroed by ctor)
 
@@ -211,12 +218,17 @@ extern bool qRegisterResourceData(int version, const unsigned char *tree,
 extern bool qUnregisterResourceData(int version, const unsigned char *tree,
                                     const unsigned char *name, const unsigned char *data);
 
-// Stock rcc res set is LOCAL .rodata: data @0x3e8330 size 0x1ab756,
-// name @0x593a88 size 10954, struct @0x596554 size 6356 (qInitResources_resource
-// literal pool). Keep external names used by ff_batch7_* TUs but correct sizes.
-const unsigned char qt_resource_data_res[0x1ab756] = { 1 };
-const unsigned char qt_resource_name_res[10954] = { 2 };
-const unsigned char qt_resource_struct_res[6356] = { 3 };
+// Stock rcc res set is LOCAL .rodata (.symtab sec15 OBJECT LOCAL:
+// _ZL16qt_resource_data @0x3e8330 size 0x1ab756, _ZL16qt_resource_name
+// @0x593a88 size 10954, _ZL18qt_resource_struct @0x596554 size 6356;
+// qInitResources_resource literal pool). No qt_resource_*_res globals
+// exist in .symtab (cf. ff_batch7_extra.cpp), and no other TU
+// references these names, so keep them TU-local: external linkage
+// here invented GLOBAL _Z16qt_resource_data_res etc. and would
+// collide with the lang set if linked together.
+static const unsigned char qt_resource_data_res[0x1ab756] = { 1 };
+static const unsigned char qt_resource_name_res[10954] = { 2 };
+static const unsigned char qt_resource_struct_res[6356] = { 3 };
 
 // ADDRESS: FIRMWAREEXE 0x002722fc
 // SYMBOL: _Z23qInitResources_resourcev
