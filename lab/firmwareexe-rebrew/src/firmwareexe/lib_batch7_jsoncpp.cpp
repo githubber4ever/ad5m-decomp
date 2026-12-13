@@ -239,12 +239,25 @@ public:
     std::string getFormattedErrorMessages() const;
 
 private:
-    // nodes_ stack at +0x00 (0x28, libstdc++ std::stack is a
-    // deque wrapper; Reader ctor 0x2b6604 stackDeque C1 move
-    // into +0x00, jsoncpp.cpp canonical layout), errors_ deque
-    // at +0x28 (Reader::good 0x2b8f50 loads this+0x28).
-    std::stack<Value *> nodes_;
-    std::deque<ErrorInfo> errors_;
+    // Canonical full layout per jsoncpp.cpp/lib_batch8_jsoncpp.cpp
+    // (Reader ctor 0x2b6604: stackDeque C1 move into +0x00, errors_
+    // deque C1 at +0x28, string C1 +0x50/+0x68, ptr nulls
+    // +0x54..+0x64, features word +0x6c, bool +0x70; libstdc++
+    // stack/deque 0x28 each, string 0x04 COW, so begin_ at +0x54).
+    // Reader::good 0x2b8f50 loads only this+0x28 (errors_), so the
+    // tail beyond errors_ changes no bound bytes; prior 2-member
+    // stub (sizeof 0x50) mis-stated the stock 0x74 object.
+    std::stack<Value *> nodes_;          // +0x00 (0x28)
+    std::deque<ErrorInfo> errors_;       // +0x28 (0x28)
+    std::string document_;               // +0x50 (0x04)
+    const char *begin_;                  // +0x54
+    const char *end_;                    // +0x58
+    const char *current_;                // +0x5c
+    const char *lastValueBegin_;         // +0x60
+    Value *lastValue_;                   // +0x64
+    std::string comment_;                // +0x68 (0x04)
+    uint32_t features_;                  // +0x6c (4B Features word)
+    bool collectComments_;               // +0x70
 };
 
 
@@ -264,10 +277,24 @@ public:
     bool good() const;
 
 private:
-    // Same prefix as Reader: nodes_ at +0x00, errors_ at +0x28
-    // (OurReader ctor 0x2b8fd0, OurReader::good 0x2bbbac this+0x28).
-    std::stack<Value *> nodes_;
-    std::deque<ErrorInfo> errors_;
+    // Canonical full layout per jsoncpp.cpp/lib_batch8_jsoncpp.cpp
+    // (OurReader ctor 0x2b8fd0: same prefix as Reader -- stack
+    // +0x00, errors_ deque +0x28, strings +0x50/+0x68, ptr nulls
+    // +0x54..+0x64 -- but 12B OurFeatures copy at +0x6c and
+    // collectComments bool at +0x78, parse 0x2b908c). OurReader::
+    // good 0x2bbbac loads only this+0x28, so tail past errors_
+    // changes no bound bytes; prior 2-member stub was sizeof 0x50.
+    std::stack<Value *> nodes_;          // +0x00 (0x28)
+    std::deque<ErrorInfo> errors_;       // +0x28 (0x28)
+    std::string document_;               // +0x50 (0x04)
+    const char *begin_;                  // +0x54
+    const char *end_;                    // +0x58
+    const char *current_;                // +0x5c
+    const char *lastValueBegin_;         // +0x60
+    Value *lastValue_;                   // +0x64
+    std::string comment_;                // +0x68 (0x04)
+    uint32_t features_[3];               // +0x6c (12B OurFeatures)
+    bool collectComments_;               // +0x78
 };
 
 
