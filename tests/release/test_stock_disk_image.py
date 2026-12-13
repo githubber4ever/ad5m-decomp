@@ -68,6 +68,10 @@ def _iter_data_extents(fd: int, size: int) -> list[tuple[int, int]]:
             if exc.errno in (errno.EINVAL, errno.EOPNOTSUPP):
                 return [(0, size)]
             raise
+        if hole_start <= data_start:
+            # Degenerate SEEK_HOLE result would not advance pos; fall back
+            # to a single full-file extent instead of looping forever.
+            return [(0, size)]
         data_end = min(hole_start, size)
         extents.append((data_start, data_end))
         pos = data_end

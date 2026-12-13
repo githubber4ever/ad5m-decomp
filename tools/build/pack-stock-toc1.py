@@ -11,6 +11,12 @@ STAMP = 0x5f0a6c39
 
 
 def align(length, boundary):
+    # Mask trick only valid for positive power-of-two boundaries; other
+    # values silently misalign (0 -> 0, 3 -> wrong) and corrupt offsets.
+    if boundary <= 0 or boundary & (boundary - 1):
+        raise ValueError('alignment boundary must be a positive power of two')
+    if length < 0:
+        raise ValueError('length must be nonnegative')
     return (length + boundary - 1) & -boundary
 
 

@@ -32,8 +32,9 @@ FLAGS = ['-O2', '-marm', '-march=armv7-a', '-mtune=cortex-a9', '-ffreestanding',
          '-fno-builtin', '-fno-unwind-tables', '-ffunction-sections', '-fno-section-anchors']
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
-                     'pinned Linaro 5.3.1 and qemu-arm required')
+@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm')
+                     and shutil.which('patch'),
+                     'pinned Linaro 5.3.1, qemu-arm, and patch required')
 class StandbyPmicSetupTests(unittest.TestCase):
     def test_connected_block_preparation_group_masks_and_initialization(self):
         with tempfile.TemporaryDirectory() as folder:
