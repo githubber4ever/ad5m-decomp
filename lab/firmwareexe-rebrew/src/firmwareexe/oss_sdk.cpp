@@ -505,6 +505,24 @@ private:
     bool chunkedEncoding_;      // +0x80 (upstream HttpRequest.h; inline-only in binary, no out-of-line symbol)
 };
 
+// ADDRESS: FIRMWAREEXE 0x002f6410
+bool AlibabaCloud::OSS::HttpRequest::hasCheckCrc64() const
+{
+    return hasCheckCrc64_;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002f6428
+void AlibabaCloud::OSS::HttpRequest::setCrc64Result(uint64_t crc)
+{
+    crc64Result_ = crc;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002f6448
+void AlibabaCloud::OSS::HttpRequest::setTransferedBytes(int64_t value)
+{
+    transferedBytes_ = value;
+}
+
 // ADDRESS: FIRMWAREEXE 0x002f8630
 Http::Method AlibabaCloud::OSS::HttpRequest::method() const
 {
@@ -529,12 +547,6 @@ Url AlibabaCloud::OSS::HttpRequest::url() const
     return url_;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002f6410
-bool AlibabaCloud::OSS::HttpRequest::hasCheckCrc64() const
-{
-    return hasCheckCrc64_;
-}
-
 // ADDRESS: FIRMWAREEXE 0x00315abc
 void AlibabaCloud::OSS::HttpRequest::setCheckCrc64(bool enable)
 {
@@ -547,22 +559,10 @@ uint64_t AlibabaCloud::OSS::HttpRequest::Crc64Result() const
     return crc64Result_;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002f6428
-void AlibabaCloud::OSS::HttpRequest::setCrc64Result(uint64_t crc)
-{
-    crc64Result_ = crc;
-}
-
 // ADDRESS: FIRMWAREEXE 0x00315af4
 int64_t AlibabaCloud::OSS::HttpRequest::TransferedBytes() const
 {
     return transferedBytes_;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002f6448
-void AlibabaCloud::OSS::HttpRequest::setTransferedBytes(int64_t value)
-{
-    transferedBytes_ = value;
 }
 
 class HttpResponse : public HttpMessage {

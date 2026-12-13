@@ -4,6 +4,8 @@
 // qt_static_metacall_part0 extern + __builtin_expect, this TU defines the real static -
 // merging changes .part.0 placement. qt_metacall body below duplicates moc_metacall.cpp
 // by VA ownership (moc05 owns 0x0026cef0/0x0026cf08 only); keep as shipped.
+// (Removing the duplicate body was verified to break .part.0 emission:
+// GCC only clones qt_static_metacall when qt_metacall calls it in-TU.)
 
 struct QMetaObject {
     // Stock Qt 4.8.6 QMetaObject is 16B: _ZN20UpdateFirmwareDialog16staticMetaObjectE
