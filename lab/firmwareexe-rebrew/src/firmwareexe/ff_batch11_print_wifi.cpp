@@ -212,8 +212,13 @@ enum dev_action_t {
 
 class HotPlug : public QObject {
 public:
-    pthread_t m_thread;
-    QString m_devName;
+    // firmwareExe HotPlug::slot_mountfailed (0xcd4dc) reads the
+    // QString d-pointer at this+0xc ([r0,#0xc] then [r3,#8] isEmpty
+    // check), i.e. m_devName starts at +0xc: QObject base is 8B
+    // (vptr + d_ptr), pthread_t thread id occupies +8 (4B). The
+    // constructor stores 0 there, ~HotPlug cancels via +8.
+    pthread_t m_thread;    // +8
+    QString m_devName;     // +0xc
 
     HotPlug(QObject *parent = 0);
     virtual ~HotPlug();

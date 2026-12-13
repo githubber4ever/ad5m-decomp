@@ -234,6 +234,9 @@ std::string Reader::getFormatedErrorMessages() const
 class CharReader {
 public:
     virtual ~CharReader();
+    // firmwareExe _ZTVN4Json10CharReaderE slot 4 is __cxa_pure_virtual
+    // (abstract); OurCharReader::parse overrides it at the same slot.
+    virtual bool parse(const char *, const char *, Value *, std::string *) = 0;
 };
 // ADDRESS: FIRMWAREEXE 0x002bcb04
 // SYMBOL: _ZN4Json10CharReaderD0Ev
@@ -242,6 +245,7 @@ CharReader::~CharReader() {}
 class OurCharReader : public CharReader {
 public:
     virtual ~OurCharReader();
+    bool parse(const char *, const char *, Value *, std::string *);
 };
 // ADDRESS: FIRMWAREEXE 0x002c24d4
 // SYMBOL: _ZN4Json13OurCharReaderD0Ev
@@ -250,6 +254,9 @@ OurCharReader::~OurCharReader() {}
 class Writer {
 public:
     virtual ~Writer();
+    // firmwareExe _ZTVN4Json6WriterE slot 4 is __cxa_pure_virtual
+    // (abstract); FastWriter/StyledWriter::write override it there.
+    virtual std::string write(const Value &) = 0;
 };
 // ADDRESS: FIRMWAREEXE 0x002c3074
 // SYMBOL: _ZN4Json6WriterD0Ev
@@ -393,6 +400,9 @@ std::string Reader::getFormatedErrorMessages() const
 class Writer {
 public:
     virtual ~Writer();
+    // firmwareExe _ZTVN12AlibabaCloud3OSS4Json6WriterE slot 4 is
+    // __cxa_pure_virtual (abstract); FastWriter/StyledWriter override it.
+    virtual std::string write(const Value &) = 0;
 };
 // ADDRESS: FIRMWAREEXE 0x0033ea68
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json6WriterD0Ev
@@ -401,6 +411,9 @@ Writer::~Writer() {}
 class FastWriter : public Writer {
 public:
     virtual ~FastWriter();
+    // _ZTVN12AlibabaCloud3OSS4Json10FastWriterE slot 4:
+    // FastWriter::write(const Value&) overrides Writer::write.
+    std::string write(const Value &);
     void enableYAMLCompatibility();
     void dropNullPlaceholders();
     void omitEndingLineFeed();
@@ -439,6 +452,7 @@ void FastWriter::omitEndingLineFeed()
 class StyledWriter : public Writer {
 public:
     virtual ~StyledWriter();
+    std::string write(const Value &);
 };
 // ADDRESS: FIRMWAREEXE 0x00341e7c
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12StyledWriterD0Ev
@@ -463,6 +477,9 @@ BuiltStyledStreamWriter::~BuiltStyledStreamWriter() {}
 class CharReader {
 public:
     virtual ~CharReader();
+    // firmwareExe _ZTVN12AlibabaCloud3OSS4Json10CharReaderE slot 4 is
+    // __cxa_pure_virtual (abstract); OurCharReader::parse overrides it.
+    virtual bool parse(const char *, const char *, Value *, std::string *) = 0;
 };
 // ADDRESS: FIRMWAREEXE 0x00341d44
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReaderD0Ev
@@ -471,6 +488,7 @@ CharReader::~CharReader() {}
 class OurCharReader : public CharReader {
 public:
     virtual ~OurCharReader();
+    bool parse(const char *, const char *, Value *, std::string *);
 };
 // ADDRESS: FIRMWAREEXE 0x00349f48
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json13OurCharReaderD0Ev

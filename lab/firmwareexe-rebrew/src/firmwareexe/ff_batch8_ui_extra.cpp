@@ -33,7 +33,11 @@ public:
 // NetworkHot::instNetworkHot (0x6a2038), NetworkMode::instNetworkMode
 // (0x6a239c), NetworkStatic::instNetworkStatic (0x6a204c),
 // FlashConfig::instFlashConfig (0x6a20b0), PolarConfig::instPolarConfig
-// (0x6a2128), ShowCameraPicture::instShowCameraPicture (0x6a2160).
+// (0x6a2128), ShowCameraPicture::instShowCameraPicture (0x6a2160,
+// _ZN17ShowCameraPicture21instShowCameraPictureE -- 21-char member
+// name in the mangling). Adjacent .bss singleton not touched here:
+// DrawWidget::instDrawWidget (0x6a250c,
+// _ZN10DrawWidget14instDrawWidgetE, 4B GLOBAL sec 26).
 // No g_sw* symbols exist in .symtab; the prior externs were phantom.
 class NetworkEth : public QWidget { public: static NetworkEth *instNetworkEth; };
 class NetworkWifi : public QWidget { public: static NetworkWifi *instNetworkWifi; };
