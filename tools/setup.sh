@@ -206,6 +206,18 @@ check_env() {
     fi
   done
 
+  if command -v pytest >/dev/null 2>&1 || python3 -m pytest --version >/dev/null 2>&1; then
+    ok "host tool: pytest"
+  else
+    warn "host tool missing: pytest (required by 'make test-release'; install with: pip install pytest)"
+  fi
+
+  if command -v qemu-arm >/dev/null 2>&1; then
+    ok "host tool: qemu-arm"
+  else
+    warn "host tool missing: qemu-arm (OP-TEE guest tests will skip)"
+  fi
+
   if command -v rebrew >/dev/null 2>&1; then
     ok "rebrew CLI: $(command -v rebrew)"
   elif [ -x "$REPO_ROOT/../rebrew/.venv/bin/rebrew" ]; then
