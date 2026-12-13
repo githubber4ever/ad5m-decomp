@@ -30,22 +30,24 @@
 // offsets taken from the defining TUs cited and cross-checked
 // against original/firmwareexe-rebrew/firmwareExe):
 //   +0x00 QObject base (8B on target: vptr + d_ptr),
-//   +0x1c/+0x20 std::string m_s1c/m_s20 and +0x30 bool m_b30
-//   (ff_batch10_net_cloud.cpp sendP2PDataMsg passes m_s1c/m_s20 as
-//   nimP2PSendMessage targets around m_b30 toggles; names kept
-//   verbatim — no longer name is evidenced by metaObject strings).
+//   +0x08 NimRegInfo m_regInfo (0x1cB: a@+0x00, b@+0x04, id@+0x08,
+//   c@+0x10, d@+0x14, e@+0x18 as std::string/int64_t per
+//   ff_batch7_app.cpp/ff_batch9_struct_dtors.cpp; the earlier
+//   s_0..s_4 spelling here was stale). Ctor @0x255cc0 string-inits
+//   the reg fields at abs +0x08/+0x0c/+0x18/+0x1c/+0x20
+//   (add r0,r4,#imm + PLT string-init) -- so the slots previously
+//   spelled m_s1c@+0x1c/m_s20@+0x20 are m_regInfo.d/e, and
+//   ff_batch10_net_cloud.cpp sendP2PDataMsg passes them as the
+//   nimP2PSendMessage targets. Modelled flat below (pad_reg head +
+//   m_regInfo_d/e) because this TU's five bodies touch only
+//   +0x28/+0x29/+0x34; the flat spelling keeps offsets identical.
 //   +0x28 bool returned by getNimCntStatus(), set by
 //   setConnectStatus(bool) and nimLoginFailed (flashforge_app_extra).
+//   +0x30 bool m_b30 (ff_batch10_net_cloud sendP2PDataMsg toggle;
+//   ctor zeroes +0x28/+0x29/+0x30..+0x34 individually @0x255e48).
 // std::string is 4B on this target, so +0x28/+0x29/+0x34 below are
 // unchanged. The five bodies here touch only +0x28/+0x29/+0x34, so
 // naming the +0x1c/+0x20/+0x30 slots cannot alter their codegen.
-// Note: ff_batch7_app.cpp models NimRegInfo m_regInfo at +0x08
-// (setRegInfo; NimRegInfo is 0x1cB per ff_batch9_struct_dtors.cpp:
-// s_0@+0x0, s_1@+0x4, id@+0x8, s_2@+0x10, s_3@+0x14, s_4@+0x18),
-// which overlaps m_s1c/m_s20 under the offsets above. Those per-TU
-// spellings are not reconciled field-by-field (cf. InputCamera in
-// ff_batch10_camera.cpp); pad_reg below covers +0x08..+0x1b only, so
-// this TU claims neither m_regInfo's tail nor a size for it.
 // Real Qt 4.8.6 QObject/QMetaObject when built with the Qt include
 // path (same __has_include pattern as moc_serial_object.cpp); stub
 // fallback preserves EXACT matches under the default no-Qt cflags.
@@ -75,9 +77,9 @@ public:
 
 class NimManager : public QObject {
 public:
-    uint8_t pad_reg[0x14];     // +0x08..+0x1b (ff_batch7_app NimRegInfo head; unclaimed here)
-    std::string m_s1c;         // +0x1c (ff_batch10_net_cloud sendP2PDataMsg target)
-    std::string m_s20;         // +0x20 (ff_batch10_net_cloud sendP2PDataMsg target)
+    uint8_t pad_reg[0x14];     // +0x08..+0x1b m_regInfo.a/b/id/c (flat; see layout note)
+    std::string m_regInfo_d;   // +0x1c m_regInfo.d (ff_batch10_net_cloud sendP2PDataMsg target)
+    std::string m_regInfo_e;   // +0x20 m_regInfo.e (ff_batch10_net_cloud sendP2PDataMsg target)
     uint8_t pad24[0x04];       // +0x24..+0x27
     bool m_connectStatus;      // +0x28
     bool m_kickout;            // +0x29

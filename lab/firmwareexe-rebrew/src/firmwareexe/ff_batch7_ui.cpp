@@ -3,10 +3,16 @@
 // Real Qt 4.8.6 QString when built with the Qt include path (same
 // __has_include pattern as moc_serial_object.cpp); stub fallback
 // preserves RELOC matches under the default no-Qt cflags. Real
-// QString is a single Data* (4B, ARM32), matching the stub. QWidget/
-// QLabel/QProgressBar/QTextEdit stay stubs below: real QWidget is far
-// larger than the 0x14 stub, which would shift every `ui` slot at
-// +0x14 verified against asm, so those must not be swapped wholesale.
+// QString is a single Data* (4B, ARM32), matching the stub. The
+// QWidget stub below mirrors the real Qt 4.8.6 head shape exactly:
+// QObject 8B (vptr+d_ptr), QPaintDevice 8B (vptr+ushort painters,
+// qpaintdevice.h:109) at +8, QWidgetData *data at +0x10 (qwidget.h
+// private `data`), sizeof 0x14 -- which is why every dialog `ui`
+// member sits at +0x14 (e.g. MaintenanceDialog ctor str [r5,#20]).
+// Swapping in real <QtGui/QWidget> wholesale is still avoided here:
+// its full vtable/member declarations would pull in far more than
+// these TU bodies use and risks codegen drift, so only the
+// offset-verified head fragments are modelled.
 #if defined(__has_include) && __has_include(<QtCore/QString>)
 #include <QtCore/QString>
 #else
@@ -17,9 +23,21 @@ public:
 };
 #endif
 
-class QWidget {
+class QObject {
 public:
-    uint8_t pad[0x14];
+    void *d_ptr; // +0x04
+    virtual ~QObject();
+};
+
+class QPaintDevice {
+public:
+    uint16_t painters; // protected ushort painters (qpaintdevice.h:109)
+    virtual ~QPaintDevice();
+};
+
+class QWidget : public QObject, public QPaintDevice {
+public:
+    void *data; // +0x10 QWidgetData* (qwidget.h private `data`)
     bool close();
     void setEnabled(bool enable);
 };
@@ -90,16 +108,42 @@ struct MoreInfoUi {
 
 // Ui view structs: only the widgets actually dereferenced by this TU are
 // named (inferred owners differ per dialog). Pointer slots keep their
-// verified offsets; p0/p4 are unnamed widget pointers in Ui::* layouts.
+// verified offsets. Widget names below are the setObjectName strings
+// stored to that ui slot by the owning Ui::*::setupUi in firmwareExe
+// (store [ui,#off] immediately before QObject::setObjectName(name)):
+//   OneLableDialog/AutoCloseDialog ctor (setupUi inlined,
+//   @0xe4acc/@0x198c54): widget@+0, label@+4.
+//   WaitMovieDialog/UncompressDialog/UncompressPrint ctor (inlined,
+//   @0xd2320/@0x251fe8/@0x25290c): widget@+0, label@+4, showMessage@+8.
+//   SelectDialog Ui setupUi @0xcfa14: widget@+0, close@+4, confirm@+8,
+//   label@+12, icon@+16. DelayDialog @0x18bf3c: +12 is likewise label.
+//   CloudDownLoadProgress @0x12e5fc: widget@+0, progressBar@+4,
+//   label@+8, title@+12, progressNum@+16.
+// The shared UiLabel4-style views therefore cannot carry one name
+// for every owner: +8 is label for CloudDownLoadProgress but
+// showMessage for WaitMovie/Uncompress, +12 is label for
+// Select/Delay but title for CloudDownLoadProgress. Keep per-offset
+// views split by evidenced name; layouts are identical (pointer at
+// the same offset), so codegen is unchanged.
 struct UiLabel4 {
     uint8_t pad_00[0x04];
-    QLabel *label_04; // +4
+    QLabel *label; // +4 "label" (OneLableDialog/AutoCloseDialog)
 };
 
-struct UiLabel8 {
+struct UiShowMessage8 {
     uint8_t pad_00[0x08];
-    QLabel *label_08; // +8
-    QLabel *label_0c; // +12
+    QLabel *showMessage; // +8 "showMessage" (WaitMovieDialog/Uncompress*)
+};
+
+struct UiLabel12 {
+    uint8_t pad_00[0x0c];
+    QLabel *label; // +12 "label" (SelectDialog/DelayDialog)
+};
+
+struct UiTitle12 {
+    uint8_t pad_00[0x08];
+    QLabel *label;        // +8 "label" (CloudDownLoadProgress)
+    QLabel *title;        // +12 "title" (CloudDownLoadProgress)
 };
 
 // Canonical ProgressDialog Ui (ff_batch11_dialogs.cpp Ui::ProgressDialog):
@@ -111,24 +155,24 @@ struct UiLabel8 {
 // slots by offset rather than claiming the canonical widget type.
 struct UiProgress {
     uint8_t pad_00[0x04];
-    QProgressBar *progressBar; // +4
-    QLabel *label_08; // +8
-    QAbstractButton *btn_0c; // +12
+    QProgressBar *progressBar; // +4 "progressBar" (setupUi @0xd3128)
+    QLabel *label;             // +8 "label"
+    QAbstractButton *ok;       // +12 "ok" (setupUi @0xd3128 store [ui,#12])
 };
 
 struct UiUpdateFirmware {
     uint8_t pad_00[0x18];
-    QTextEdit *desc; // +24 (0x1804e8: ldr [ui,#0x18])
+    QTextEdit *description; // +24 "description" (setupUi @0x180b0c; 0x1804e8: ldr [ui,#0x18])
 };
 
 struct UiGuiderPrintState {
     uint8_t pad_00[0x20];
-    QLabel *label_20; // +32 (0x19736c: ldr [ui,#0x20])
+    QLabel *showMessage; // +32 "showMessage" (setupUi @0x1977a8; 0x19736c: ldr [ui,#0x20])
 };
 
 struct UiNetworkMode {
     uint8_t pad_00[0x10];
-    QWidget *btn_10; // +16 (0x1e68a0: ldr [ui,#0x10])
+    QWidget *switchMode; // +16 "switchMode" (setupUi @0x1e6f34; 0x1e68a0: ldr [ui,#0x10])
 };
 
 enum Enum_Maintenance_Page {
@@ -138,8 +182,8 @@ enum Enum_Maintenance_Page {
 
 struct UiRecoveryProgress {
     uint8_t pad_00[0x04];
-    QProgressBar *progressBar; // +4
-    QLabel *label_08; // +8
+    QProgressBar *progressBar; // +4 "progressBar" (setupUi @0x253708)
+    QLabel *label;             // +8 "label"
 };
 
 // ============================================================
@@ -206,14 +250,14 @@ void MoreInfo::on_tempStop_clicked() { m_serial->setNozzleHeat(0); }
 
 class SelectDialog : public QDialog { // _ZTI12SelectDialog @0x3d847c base _ZTI7QDialog; SMO @0x3d83c0 super QDialog
 public:
-    UiLabel8 *ui; // +0x14
+    UiLabel12 *ui; // +0x14
     void setLabelText(QString text);
     void on_close_clicked();
 };
 
 // ADDRESS: FIRMWAREEXE 0x000cf164
 // SYMBOL: _ZN12SelectDialog12setLabelTextE7QString
-void SelectDialog::setLabelText(QString text) { ui->label_0c->setText(text); }
+void SelectDialog::setLabelText(QString text) { ui->label->setText(text); }
 
 // ADDRESS: FIRMWAREEXE 0x000cf184
 // SYMBOL: _ZN12SelectDialog16on_close_clickedEv
@@ -221,13 +265,13 @@ void SelectDialog::on_close_clicked() { close(); }
 
 class WaitMovieDialog : public QDialog { // _ZTI15WaitMovieDialog @0x3d8a4c base _ZTI7QDialog; SMO @0x3d89d8 super QDialog
 public:
-    UiLabel8 *ui; // +0x14
+    UiShowMessage8 *ui; // +0x14
     void setLabelText(QString text);
 };
 
 // ADDRESS: FIRMWAREEXE 0x000d2128
 // SYMBOL: _ZN15WaitMovieDialog12setLabelTextE7QString
-void WaitMovieDialog::setLabelText(QString text) { ui->label_08->setText(text); }
+void WaitMovieDialog::setLabelText(QString text) { ui->showMessage->setText(text); }
 
 // Shared percent computation: ProgressDialog::setValue (0xd2a5c)
 // and RecoveryProgressDialog::setValue (0x253040) are byte-identical
@@ -264,11 +308,11 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x000d2a4c
 // SYMBOL: _ZN14ProgressDialog13setButtonTextE7QString
-void ProgressDialog::setButtonText(QString text) { ui->btn_0c->setText(text); }
+void ProgressDialog::setButtonText(QString text) { ui->ok->setText(text); }
 
 // ADDRESS: FIRMWAREEXE 0x000d2a54
 // SYMBOL: _ZN14ProgressDialog12setLabelTextE7QString
-void ProgressDialog::setLabelText(QString text) { ui->label_08->setText(text); }
+void ProgressDialog::setLabelText(QString text) { ui->label->setText(text); }
 
 // ADDRESS: FIRMWAREEXE 0x000d2a5c
 // SYMBOL: _ZN14ProgressDialog8setValueEi
@@ -293,7 +337,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x000e48e0
 // SYMBOL: _ZN14OneLableDialog12setLabelTextE7QString
-void OneLableDialog::setLabelText(QString text) { ui->label_04->setText(text); }
+void OneLableDialog::setLabelText(QString text) { ui->label->setText(text); }
 
 class LoadFilament : public QWidget {
 public:
@@ -307,18 +351,18 @@ void LoadFilament::on_close_clicked() { closeWidget(); }
 
 class CloudDownLoadProgress : public QDialog { // _ZTI21CloudDownLoadProgress @0x3dcb88 base _ZTI7QDialog; SMO @0x3dcac0 super QDialog
 public:
-    UiLabel8 *ui; // +0x14
+    UiTitle12 *ui; // +0x14
     void setLabelText(QString text);
     void setTitle(QString text);
 };
 
 // ADDRESS: FIRMWAREEXE 0x0012debc
 // SYMBOL: _ZN21CloudDownLoadProgress12setLabelTextE7QString
-void CloudDownLoadProgress::setLabelText(QString text) { ui->label_08->setText(text); }
+void CloudDownLoadProgress::setLabelText(QString text) { ui->label->setText(text); }
 
 // ADDRESS: FIRMWAREEXE 0x0012dec4
 // SYMBOL: _ZN21CloudDownLoadProgress8setTitleE7QString
-void CloudDownLoadProgress::setTitle(QString text) { ui->label_0c->setText(text); }
+void CloudDownLoadProgress::setTitle(QString text) { ui->title->setText(text); }
 
 class PolarConfig : public QDialog { // _ZTI11PolarConfig @0x3de200 base _ZTI7QDialog; SMO @0x3de068 super QDialog
 public:
@@ -368,7 +412,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x001804e8
 // SYMBOL: _ZN20UpdateFirmwareDialog14setDescriptionE7QString
-void UpdateFirmwareDialog::setDescription(QString text) { ui->desc->setText(text); }
+void UpdateFirmwareDialog::setDescription(QString text) { ui->description->setText(text); }
 
 // ADDRESS: FIRMWAREEXE 0x0018053c
 // SYMBOL: _ZN20UpdateFirmwareDialog17on_cancel_clickedEv
@@ -404,14 +448,14 @@ void WeightAdjust::on_close_clicked() { close(); }
 
 class DelayDialog : public QDialog { // _ZTI11DelayDialog @0x3e06d4 base _ZTI7QDialog; SMO @0x3e05f8 super QDialog
 public:
-    UiLabel8 *ui; // +0x14
+    UiLabel12 *ui; // +0x14
     void setLabelText(QString text);
     void on_close_clicked();
 };
 
 // ADDRESS: FIRMWAREEXE 0x0018b8b0
 // SYMBOL: _ZN11DelayDialog12setLabelTextE7QString
-void DelayDialog::setLabelText(QString text) { ui->label_0c->setText(text); }
+void DelayDialog::setLabelText(QString text) { ui->label->setText(text); }
 
 // ADDRESS: FIRMWAREEXE 0x0018bb18
 // SYMBOL: _ZN11DelayDialog16on_close_clickedEv
@@ -435,7 +479,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0019736c
 // SYMBOL: _ZN16GuiderPrintState12setLabelTextE7QString
-void GuiderPrintState::setLabelText(QString text) { ui->label_20->setText(text); }
+void GuiderPrintState::setLabelText(QString text) { ui->showMessage->setText(text); }
 
 class AutoCloseDialog : public QDialog { // _ZTI15AutoCloseDialog @0x3e16b4 base _ZTI7QDialog; SMO @0x3e1620 super QDialog
 public:
@@ -446,7 +490,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x00198a64
 // SYMBOL: _ZN15AutoCloseDialog12setLabelTextE7QString
-void AutoCloseDialog::setLabelText(QString text) { ui->label_04->setText(text); }
+void AutoCloseDialog::setLabelText(QString text) { ui->label->setText(text); }
 
 // ADDRESS: FIRMWAREEXE 0x00198a6c
 // SYMBOL: _ZN15AutoCloseDialog9autoCloseEv
@@ -480,11 +524,16 @@ void ChangeFilament::on_close_clicked() { closeWidget(); }
 // (str r1,[r0,#28] @0x1a7eae/@0x1a7eba); +0x18 holds the QString
 // null-rep singleton @0x6a1598 refcounted in ctor/setMaintenanceText,
 // left as an opaque slot (no evidenced member name).
+// Ui_MaintenanceDialog::setupUi @0x1a8304 stores, in order:
+// widget@+0, label@+4, previous@+8, next@+12, close@+16 (store
+// [ui,#off] before setObjectName). setMaintenanceText page1
+// (@0x1a7e04) sets label text, hides next ([ui,#12] @0x1a7e14) and
+// shows previous ([ui,#8] @0x1a7e1e) -- consistent with those names.
 struct UiMaintenanceDialog {
-    uint8_t pad_00[0x04];
-    QWidget *widget_04; // +4 (setMaintenanceText [ui,#4])
-    QWidget *widget_08; // +8 (setMaintenanceText [ui,#8])
-    QWidget *widget_0c; // +12 (setMaintenanceText [ui,#12])
+    QWidget *widget;   // +0 "widget"
+    QLabel *label;     // +4 "label"
+    QWidget *previous; // +8 "previous"
+    QWidget *next;     // +12 "next"
 };
 
 class MaintenanceDialog : public QDialog { // _ZTI17MaintenanceDialog @0x3e2fc4 base _ZTI7QDialog; SMO @0x3e2ed8 super QDialog
@@ -531,12 +580,8 @@ void MaintenanceDialog::on_previous_clicked()
 // word2=metaObject); declare the vptr so sizeof/offsets match.
 // QGuiApplication intermediate (between QCoreApplication and
 // QApplication) adds no members used here.
-class QObject {
-public:
-    virtual ~QObject();
-    void *d_ptr; // QObjectData* @+0x04 (after vptr)
-};
-
+// QObject stub is the one at the top of this TU (vptr+d_ptr, 8B);
+// this chain adds no members, so onTimeOut codegen is unchanged.
 class QCoreApplication : public QObject {
 };
 
@@ -585,7 +630,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x001e68a0
 // SYMBOL: _ZN11NetworkMode12enableSwitchEv
-void NetworkMode::enableSwitch() { ui->btn_10->setEnabled(true); }
+void NetworkMode::enableSwitch() { ui->switchMode->setEnabled(true); }
 
 // ADDRESS: FIRMWAREEXE 0x001e68ac
 // SYMBOL: _ZN11NetworkMode18on_reflash_clickedEv
@@ -602,23 +647,23 @@ void ResumeDialog::on_close_clicked() { close(); }
 
 class UncompressDialog : public QDialog { // _ZTI16UncompressDialog @0x3e716c base _ZTI7QDialog; SMO @0x3e70f8 super QDialog
 public:
-    UiLabel8 *ui; // +0x14
+    UiShowMessage8 *ui; // +0x14
     void setLabelText(QString text);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00251df0
 // SYMBOL: _ZN16UncompressDialog12setLabelTextE7QString
-void UncompressDialog::setLabelText(QString text) { ui->label_08->setText(text); }
+void UncompressDialog::setLabelText(QString text) { ui->showMessage->setText(text); }
 
 class UncompressPrint : public QDialog { // _ZTI15UncompressPrint @0x3e72fc base _ZTI7QDialog; SMO @0x3e7288 super QDialog
 public:
-    UiLabel8 *ui; // +0x14
+    UiShowMessage8 *ui; // +0x14
     void setLabelText(QString text);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00252714
 // SYMBOL: _ZN15UncompressPrint12setLabelTextE7QString
-void UncompressPrint::setLabelText(QString text) { ui->label_08->setText(text); }
+void UncompressPrint::setLabelText(QString text) { ui->showMessage->setText(text); }
 
 class RecoveryProgressDialog : public QDialog { // _ZTI22RecoveryProgressDialog @0x3e7498 base _ZTI7QDialog; SMO @0x3e7418 super QDialog
 public:
@@ -630,7 +675,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x00253038
 // SYMBOL: _ZN22RecoveryProgressDialog12setLabelTextE7QString
-void RecoveryProgressDialog::setLabelText(QString text) { ui->label_08->setText(text); }
+void RecoveryProgressDialog::setLabelText(QString text) { ui->label->setText(text); }
 
 // ADDRESS: FIRMWAREEXE 0x00253040
 // SYMBOL: _ZN22RecoveryProgressDialog8setValueEi
@@ -645,14 +690,14 @@ void RecoveryProgressDialog::setValue(int value)
 
 class WaitMovieBtn : public QDialog { // _ZTI12WaitMovieBtn @0x3e7a2c base _ZTI7QDialog; SMO @0x3e7998 super QDialog
 public:
-    UiLabel8 *ui; // +0x14
+    UiShowMessage8 *ui; // +0x14
     void setLabelText(QString text);
     void on_close_clicked();
 };
 
 // ADDRESS: FIRMWAREEXE 0x0025c798
 // SYMBOL: _ZN12WaitMovieBtn12setLabelTextE7QString
-void WaitMovieBtn::setLabelText(QString text) { ui->label_08->setText(text); }
+void WaitMovieBtn::setLabelText(QString text) { ui->showMessage->setText(text); }
 
 // ADDRESS: FIRMWAREEXE 0x0025c7a0
 // SYMBOL: _ZN12WaitMovieBtn16on_close_clickedEv

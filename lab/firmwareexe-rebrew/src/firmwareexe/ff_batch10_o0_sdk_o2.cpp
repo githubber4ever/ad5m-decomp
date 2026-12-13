@@ -36,8 +36,8 @@ public:
 
 } // namespace ffsdk
 
-// Canonical layout (ff_batch7_extra.cpp:187, ff_batch7_extra ctor
-// _ZN10FanRunInfoC1Ev @0x184b3c; flashforge_ui.cpp:468): 12 bools
+// Canonical layout (ff_batch7_extra.cpp FanRunInfo, ctor
+// _ZN10FanRunInfoC1Ev @0x184b3c; flashforge_ui.cpp FanRunInfo): 12 bools
 // +0x00..+0x0b, then m_mutex at +12 (ctor stores at +12, clears
 // +0x00..+0x03/+0x05..+0x09/+0x0b, leaves +0x04/+0x0a untouched;
 // verified objdump 0x184b40-0x184b5c). Only evidencable names kept:
@@ -55,7 +55,7 @@ public:
     bool chamberFan; // +0x02 (b2)
     bool b3;        // +0x03
     bool light;     // +0x04 (b4; ledOn in ff_batch7_extra/ff_batch10_ui_core)
-    bool b5;        // +0x05
+    bool b5;        // +0x05 (loop-fan state, serial_object.cpp; no evidenced name)
     bool b6;        // +0x06
     bool b7;        // +0x07
     bool b8;        // +0x08

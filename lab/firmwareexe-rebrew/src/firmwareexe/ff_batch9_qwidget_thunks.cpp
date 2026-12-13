@@ -225,15 +225,20 @@ public:
     class CommListener {
     public:
         virtual ~CommListener();
-        virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
+        // Param names/types canonical per ffsdk.cpp CommListener
+        // (ip/port/cmd/rsp/handled; mangling ERKSsiS3_RSsRb identical).
+        virtual void cmdReceived(const std::string &ip, int port,
+                                 const std::string &cmd, std::string &rsp,
+                                 bool &handled);
         virtual void dataReceived(const char *data, int len, bool &ok) = 0;
-        virtual void deviceEvent(const DeviceEvent &e);
+        virtual void deviceEvent(const DeviceEvent &event);
         // int return per binary _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
         // @0x272440 (ffsdk.cpp def); void here mangled same symbol with
         // conflicting return type across TUs. Vtable (32B @0x60aad8:
         // [0,TI,0,0,cmdReceived,pure_virtual,deviceEvent,cmd_default])
         // dataReceived slot holds __cxa_pure_virtual PLT @0x314dc.
-        virtual int cmd_default(const std::string &cmd, int id, const std::string &arg, std::string &resp);
+        virtual int cmd_default(const std::string &ip, int port,
+                                  const std::string &cmd, std::string &rsp);
     };
 };
 }
@@ -241,7 +246,9 @@ public:
 class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
 public:
     virtual ~ServerListener();
-    virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
+    virtual void cmdReceived(const std::string &ip, int port,
+                                 const std::string &cmd, std::string &rsp,
+                                 bool &handled);
     virtual void dataReceived(const char *data, int len, bool &ok);
 };
 
@@ -250,7 +257,9 @@ public:
 void ServerListener::dataReceived(const char *data, int len, bool &ok) { (void)data; (void)len; (void)ok; }
 // ADDRESS: FIRMWAREEXE 0x001020a0
 // SYMBOL: _ZThn8_N14ServerListener11cmdReceivedERKSsiS1_RSsRb
-void ServerListener::cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok) { (void)cmd; (void)id; (void)arg; (void)resp; (void)ok; }
+void ServerListener::cmdReceived(const std::string &ip, int port,
+                                 const std::string &cmd, std::string &rsp,
+                                 bool &handled) { (void)ip; (void)port; (void)cmd; (void)rsp; (void)handled; }
 
 class NetworkEth : public QDialog { // _ZTI10NetworkEth base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:

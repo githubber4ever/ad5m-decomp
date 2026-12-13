@@ -52,18 +52,32 @@ public:
     virtual ~QObject();
 };
 
-class QWidget : public QObject {
+class QPaintDevice {
 public:
+    uint16_t painters; // protected ushort painters (qpaintdevice.h:109)
+    virtual ~QPaintDevice();
+};
+
+// Real Qt 4.8.6 QWidget head: QObject 8B + QPaintDevice 8B at +8 +
+// QWidgetData *data at +0x10, sizeof 0x14 (cf. ff_batch9_qwidget_thunks.cpp
+// stub, ui@+0x14 in every QDialog/QWidget-derived ctor). The earlier
+// QObject-only stub was 8B, so FlashConfig's ui slot was misplaced
+// even though this TU's metacall bodies touch no members.
+class QWidget : public QObject, public QPaintDevice {
+public:
+    void *data; // +0x10 QWidgetData*
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 #endif
 
-// _ZTI11FlashConfig @0x3dc0e8: base _ZTI7QWidget (binary TI;
-// cf. ff_batch11_dialogs.cpp FlashConfig:public QWidget,
-// Ui::FlashConfig* ui@+0x14). Was QDialog here; QDialog/QWidget
-// stubs both size 0x14, so slot offsets and codegen are unchanged.
+// _ZTI11FlashConfig @0x3dc0e8: base _ZTI7QWidget (binary TI word2
+// @0x6a1188 = _ZTI7QWidget reloc; cf. ff_batch11_dialogs.cpp
+// FlashConfig:public QWidget, Ui::FlashConfig* ui@+0x14). Was
+// QDialog here; with the 0x14 QWidget head above, slot offsets and
+// metacall codegen are unchanged (no member access in this TU).
 class FlashConfig : public QWidget {
 public:
+    void *ui; // +0x14 Ui::FlashConfig* (ff_batch11_dialogs.cpp; opaque here)
     void on_switchStatus_clicked();
     void printerNameChange();
     void setRegisterCode();
