@@ -7,6 +7,8 @@
 // The untracked in-TU qt_metacall + _b9_seed helpers below exist solely
 // to give GCC 4.9 IPA the call edges that emit the .part.1 split (see
 // stock-split note); do not remove them without re-verifying both rows.
+#include <stdint.h>
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -37,14 +39,14 @@ public:
 // @0xcf16c) / @0x2698d0 (on_close @0xcf184 via tail).
 // Layout (ff_batch11_dialogs/canonical): QDialog base 0x14 under real
 // Qt; first derived field is Ui_SelectDialog *ui at +0x14 (ctor
-// @0xcf34c: str [r4,#20] + Ui_SelectDialog::setupUi call @0xcf474,
-// operator new 0x14 for ui). Stub hierarchy above is codegen-only:
-// stub qt_metacall is slot 0, not binary slot 2 (metaObject/
-// qt_metacast/qt_metacall) -- aligning it flips qt_static_metacall
-// to NEAR_MATCHING (IPA clone renumbering, cf. moc14 note); no
-// virtual call through this stub occurs in this TU. ui field kept
-// as opaque pointer: no member access in this TU, offset asserted
-// by ctor evidence only.
+// @0xcf34c: str [r4,#20] after operator new 0x14, setupUi @0xcf474).
+// Stub hierarchy above is codegen-only (QObject stub is vptr-only,
+// 4B, no d_ptr), so pad below puts ui at +0x14 in the stub view too,
+// matching the binary ctor store; no member access in this TU, so
+// the pad emits no code. Stub qt_metacall is slot 0, not binary
+// slot 2 (metaObject/qt_metacast/qt_metacall) -- aligning it flips
+// qt_static_metacall to NEAR_MATCHING (IPA clone renumbering, cf.
+// moc14 note); no virtual call through this stub occurs in this TU.
 // _b9_dummy0/1 externs removed: no such symbols in firmwareExe
 // .symtab (grep count 0); they emitted undefined _Z10_b9_dummy0v/1v
 // with no binary counterpart (cf. ff_batch9_moc14.cpp/moc20.cpp).
@@ -55,7 +57,8 @@ static void _b9_seed(int c, int id) { (void)c; (void)id; }
 struct Ui_SelectDialog;
 class SelectDialog : public QDialog {
 public:
-    Ui_SelectDialog *ui; // +0x14 under real Qt (ctor @0xcf34c str [r4,#20])
+    uint8_t pad[0x10]; // stub QDialog 4B -> ui at +0x14 (binary ctor @0xcf34c)
+    Ui_SelectDialog *ui; // +0x14 (ctor @0xcf34c str [r4,#20])
     void on_close_clicked();
     void on_confirm_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);

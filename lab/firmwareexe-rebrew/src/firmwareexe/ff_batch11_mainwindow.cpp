@@ -58,6 +58,11 @@ inline QDebug qDebug() { return QDebug(QtDebugMsg); }
 inline QDebug qWarning() { return QDebug(QtWarningMsg); }
 inline QDebug qCritical() { return QDebug(QtCriticalMsg); }
 
+// s_rodata_anchor_fn retained (measured): removing it shrinks
+// doReadyKlipper 220B->102B (RELOC->STUB @0x49764) -- GCC 4.9 uses
+// the used() __FUNCTION__ string anchor to keep the qDebug()/
+// __FUNCTION__ .rodata pool feeding that body. No .symtab symbol
+// (grep 0); kept as codegen seed only, does not name binary data.
 static const char *__attribute__((used)) s_rodata_anchor_fn() { return __FUNCTION__; }
 
 namespace ffsdk {

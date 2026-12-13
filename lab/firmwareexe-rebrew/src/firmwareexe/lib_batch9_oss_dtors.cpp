@@ -45,17 +45,12 @@ struct caseSensitiveLess {
 typedef std::map<std::string, std::string, caseInsensitiveLess> MapCI;
 typedef std::map<std::string, std::string, caseSensitiveLess> MapCS;
 
-struct _M {
-    uint32_t d_;
-    ~_M();
-};
-
 // TransferProgressD1 @0x2d7bc4 bl _ZNSt8functionIFvjxxPvEED1Ev (+0x00);
 // 20B total: std::function(16B) + void* UserData (cf.
 // lib_batch9_oss_dtors_pic.cpp / oss_sdk.cpp TransferProgress).
-// Invented _M emitted _ZN12AlibabaCloud3OSS2_MD1Ev, absent from
-// firmwareExe .symtab; RELOC hid the wrong target. _VBase deleted:
-// no _ZTV/_ZTI/_ZN..._VBase in .symtab (cf. PIC TU note), unused here.
+// No _M/_VBase member type: no _ZTV/_ZTI/_ZN..._VBase in .symtab
+// (cf. PIC TU note), and _ZN12AlibabaCloud3OSS2_MD1Ev absent from
+// .symtab (grep 0); unused here.
 class TransferProgress {
 public:
     ~TransferProgress();
