@@ -210,21 +210,26 @@ public:
     void writeIndent();
     void indent();
 private:
+    // +0x00..0x0b: base subobject (StreamWriter vptr + pendingComment/pre/post fields in upstream jsoncpp)
     uint8_t pad0_[12];
-    std::ostream *document_;
-    std::string indentString_;
-    uint32_t rightMargin_;
-    std::string indentation_;
+    std::ostream *document_;      // +0x0c (writeIndent 0x2c4bc8: ldr [this+12])
+    std::string indentString_;    // +0x10 (indent 0x2c4c30: this+16)
+    uint32_t rightMargin_;        // +0x14
+    std::string indentation_;     // +0x18 (indent: this+24)
+    uint8_t needIndent_;          // +0x1c: writeWithIndent 0x2c4bf0 ldrb [this+28], ubfx bit1, bfc bit1
 };
 
 class BuiltStyledStreamWriter {
 public:
     void indent();
 private:
+    // +0x00..0x13: base subobject (StreamWriter vptr + document_/collectionRoot_/commentStyle etc. in upstream jsoncpp)
     uint8_t pad0_[20];
-    std::string indentString_;
-    uint32_t rightMargin_;
-    std::string indentation_;
+    std::string indentString_;    // +0x14 (indent 0x2c5a40: this+20)
+    uint32_t rightMargin_;        // +0x18
+    std::string indentation_;     // +0x1c (indent: this+28)
+    uint8_t pad1_[16];
+    uint8_t needIndent_;          // +0x30: writeWithIndent 0x2c59f8 ldrb [this+48], ubfx bit1, bfc bit1
 };
 
 class CharReader {
