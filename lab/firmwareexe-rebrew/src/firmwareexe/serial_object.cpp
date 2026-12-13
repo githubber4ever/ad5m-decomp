@@ -518,12 +518,6 @@ void SerialObject::setSpeedPrinting(int speed)
     savePowerCfgFile();
 }
 
-// ADDRESS: FIRMWAREEXE 0x000bda4c
-void SerialObject::setNozzleHeat(int temp)
-{
-    setRightNozzleTemp(temp);
-}
-
 // ADDRESS: FIRMWAREEXE 0x000bbc28
 // SYMBOL: _ZN12SerialObject19openExternalLoopFanEv
 void SerialObject::openExternalLoopFan()
@@ -558,6 +552,12 @@ void SerialObject::closeLoopFan()
     getConfigFile()->configFile()->setInternalFilter(false);
     getConfigFile()->configFile()->setExternalFilter(false);
     ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->b5 = false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000bda4c
+void SerialObject::setNozzleHeat(int temp)
+{
+    setRightNozzleTemp(temp);
 }
 
 // --- Consolidation provenance (SerialObject fragmented TUs) ---

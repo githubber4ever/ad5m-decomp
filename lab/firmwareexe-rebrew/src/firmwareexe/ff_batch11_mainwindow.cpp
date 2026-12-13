@@ -540,13 +540,10 @@ public:
     void doCloudSliceCompleted();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00044cb0
-// SYMBOL: _ZN10MainWindow14initFanRunInfoEv
-void MainWindow::initFanRunInfo()
-{
-    m_isPausePrint = true;
-    ffsdk::Singleton<FanRunInfo>::instance()->initFanInfo();
-}
+// initFanRunInfo (0x00044cb0) is bound in main_window.cpp; the duplicate
+// ADDRESS body formerly here duplicated that VA across TUs. Kept out to
+// zero duplicate VAs: this TU's row for 0x44cb0 in rebrew-functions.toml
+// carries no file= and resolves via main_window.cpp.
 
 // ADDRESS: FIRMWAREEXE 0x00044968
 // SYMBOL: _ZN10MainWindow14doErrorKlipperE7QString
