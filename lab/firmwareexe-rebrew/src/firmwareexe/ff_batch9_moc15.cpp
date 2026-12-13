@@ -1,6 +1,14 @@
 // TU layout: moc_NetworkMode qt_static_metacall (+.part.1 IPA split)
 // 0x00270304/0x0027031c, -O2. Single-class moc cluster; qt_metacall
 // (0x00270350) lives in moc_metacall.cpp - keep moc units separate.
+// Original moc_networkMode.cpp TU (.symtab FILE symbol) spans
+// 0x2702f0 metaObject .. 0x270350 qt_metacall contiguously, but the
+// cross-method moc split (moc_meta_object/moc_metacast/moc_metacall)
+// is the verified per-symbol layout in rebrew-functions.toml; only
+// the two qt_static_metacall VAs anchored below belong to this TU.
+// A duplicate unanchored qt_metacall definition previously here
+// shadowed moc_metacall.cpp's anchored 0x00270350 definition (same
+// VA/symbol) - removed; anchored function bytes unchanged.
 //
 // Qt meta-object evidence (.symtab): _ZTI11NetworkMode @0x3e52f4
 // (12B, .rodata) base pointer == _ZTI7QDialog @0x6a17f0, and
@@ -68,14 +76,7 @@ void NetworkMode::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
     }
     (void)_a;
 }
-int NetworkMode::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
-{
-    _id = QDialog::qt_metacall(_c, _id, _a);
-    if (_id < 0) return _id;
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        if (__builtin_expect(_id < 3, 1)) qt_static_metacall(this, _c, _id, _a);
-        _id -= 3;
-    }
-    return _id;
-}
 void _b9_seed_caller(int c, int id) { _b9_seed(c, id); if (c == 1) _b9_seed(0, id); }
+// qt_metacall (0x00270350, _ZN11NetworkMode11qt_metacall...)
+// intentionally not defined here: anchored definition lives in
+// moc_metacall.cpp; see TU note at top of file.
