@@ -230,8 +230,7 @@ if (( SKIP_BUILDROOT == 0 )); then
         "BR2_ROOTFS_OVERLAY=$MODEL_OVERLAY_DIR"
     )
     if [[ -n "$BR_TARGETS" ]]; then
-        # shellcheck disable=SC2206
-        br_extra=( $BR_TARGETS )
+        read -r -a br_extra <<< "$BR_TARGETS"
         br_make_cmd+=("${br_extra[@]}")
     fi
     run_stage "buildroot-build" "${br_make_cmd[@]}"
