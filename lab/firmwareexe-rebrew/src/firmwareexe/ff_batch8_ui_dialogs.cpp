@@ -110,6 +110,9 @@ class QByteArray {
 public:
     struct Data {
         int ref; int alloc; int size; char *data;
+        char array[1]; // Qt 4.8.6 qbytearray.h Data trailing array[1]:
+                       // sizeof(Data)==20 == _ZN10QByteArray11shared_nullE
+                       // (.symtab 20B .bss @0x6a1654); without it 16B.
         inline bool deref() {
             register int newValue;
             register int result;
@@ -361,6 +364,10 @@ public:
 
 class PrintList {
 public:
+    // _ZZN9PrintList11getInstanceEvE8instance is 24B .bss @0x6a196c
+    // (.symtab); empty class was 1B. Members unnamed here -- only
+    // getInstance() touches the singleton, size is codegen-neutral.
+    uint8_t pad[24];
     PrintList();
     ~PrintList();
     static PrintList *getInstance();
