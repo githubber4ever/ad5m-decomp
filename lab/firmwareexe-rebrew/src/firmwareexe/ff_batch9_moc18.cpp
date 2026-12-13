@@ -41,7 +41,7 @@ public:
 // Stub hierarchy intentionally mirrors moc19's direct QObject base
 // only in spelling; vtable slot order here (QWidget intermediate)
 // is load-bearing for qt_static_metacall codegen, do not flatten
-// without rebrew verification (toolchain unavailable).
+// without rebrew:test verification on this TU.
 class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -103,9 +103,13 @@ void SelectFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
 // confirmType 0x26b274 (0x28 B), qt_static_metacall.part.0
 // 0x26b29c (0x52 B, local t), qt_static_metacall 0x26b2f0 (0x10 B),
 // qt_metacast 0x26b300 (0x2c B), qt_metacall 0x26b32c (0x2a B).
-// Currently split across moc_meta_object/moc_ui_signals/
-// moc_metacast/moc_metacall.cpp + this file. Rejoining needs
-// rebinding those file= entries in rebrew-functions.toml (outside
+// Currently split by moc method kind: metaObject 0x26b260 in
+// moc_meta_object.cpp, confirmType (slot emitter) 0x26b274 in
+// moc_ui_signals.cpp, qt_metacast 0x26b300 in moc_metacast.cpp,
+// qt_metacall 0x26b32c in moc_metacall.cpp, and this TU holds
+// only qt_static_metacall 0x26b29c/.part.0 + 0x26b2f0. Rejoining
+// into moc_SelectFilament.cpp needs rebinding those file= entries
+// in rebrew-functions.toml via `rebrew source rehome` (outside
 // this lane's writable scope); the unanchored bridge below must
 // keep calling qt_static_metacall so GCC IPA-splits the .part.0
 // clone (see following note).

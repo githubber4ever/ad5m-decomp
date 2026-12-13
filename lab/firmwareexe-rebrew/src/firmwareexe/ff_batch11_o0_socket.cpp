@@ -17,9 +17,11 @@
 // (0x3d0 B), vector<pthread_t> weak cluster 0x279f18+.
 // All one original NetworkServer.cpp TU (-O0); socketThread here
 // is VA-contiguous with receiveThread (ff_batch10_o0_sdk.cpp,
-// -O0). Merging there needs rebinding its file= entry in
-// rebrew-functions.toml and aligning cflags (-ffunction-sections
-// here vs none there) -- outside this lane's writable scope.
+// -O0). Merging there needs `rebrew source rehome` to rebind its
+// file= entry in rebrew-functions.toml and aligning cflags
+// (-ffunction-sections here vs none there) -- outside this lane's
+// writable scope. Single anchored function is already TU-clean;
+// no in-file split/merge applies.
 // Never merge with -O2 Qt TUs.
 // TU layout: NetworkServer.cpp (-O0 ffsdk TU, single socketThread
 // 0x00279b48, 976B).

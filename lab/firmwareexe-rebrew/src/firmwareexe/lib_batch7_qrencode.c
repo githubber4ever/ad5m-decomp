@@ -3,6 +3,19 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+// TU boundary (consolidation review): one -O2 C flag set, bodies
+// grouped by upstream libqrencode 4.0.2 file in VA order because the
+// original per-file TUs interleave in firmwareExe .symtab and must
+// not be split without rebinding file= rows in
+// rebrew-functions.toml (outside this lane's writable scope).
+// Verified clusters (nm -S): qrencode.c raw/free + encode wrappers
+// 0x2d317c..0x2d39ec (QRcode_encodeInput 0x2d31dc tracked elsewhere),
+// qrinput.c entries 0x2d39ec..0x2d4a18 (QRinput_List_freeEntry
+// 0x2d39ec .. setFNC1Second 0x2d4a18; most QRinput_* tracked in
+// qrencode.c), bitstream.c BitStream_free 0x2d4c50, mmask.c
+// Mask_mask0..3 0x2d60dc..0x2d626a (Mask_makeMask 0x2d5dd0 / mask.c
+// cluster tracked in mask.c). Section banners below keep that
+// grouping explicit. Never merge with C++ batch TUs.
 
 typedef struct {
     int version;
@@ -94,6 +107,10 @@ extern QRcode_List *QRcode_encodeDataStructuredReal(int size, const unsigned cha
 // (static unused helpers are dropped by GCC -O2); bytes match.
 void BitStream_free(BitStream *bstream);
 
+// ============================================================
+// qrencode.c: MQRraw_free / QRraw_free / QRcode_free (0x2d317c..)
+// ============================================================
+
 // ADDRESS: FIRMWAREEXE 0x002d317c
 // SYMBOL: MQRraw_free
 // Upstream is static (STATIC_IN_RELEASE); kept global here for
@@ -134,9 +151,11 @@ void QRcode_free(QRcode *qrcode)
 // SYMBOL: QRcode_encodeString
 QRcode *QRcode_encodeString(const char *string, int version, int level, int hint, int casesensitive)
 {
+    // qrencode.c wrapper block (0x2d3758..): VA order kept below.
     return QRcode_encodeStringReal(string, version, level, 0, hint, casesensitive);
 }
 
+// qrencode.c wrapper block (0x2d3758..; VA order kept below).
 // ADDRESS: FIRMWAREEXE 0x002d376c
 // SYMBOL: QRcode_encodeStringMQR
 QRcode *QRcode_encodeStringMQR(const char *string, int version, int level, int hint, int casesensitive)
@@ -173,6 +192,9 @@ QRcode *QRcode_encodeString8bitMQR(const char *string, int version, int level)
     return QRcode_encodeDataReal((const unsigned char *)string, (int)strlen(string), version, level, 1);
 }
 
+// Note: encodeDataMQR 0x2d37cc precedes encodeString8bitMQR
+// 0x2d37e4 in the binary; source order here is load-bearing-neutral
+// (rebrew extracts per-function bytes) -- do not reorder blindly.
 // ADDRESS: FIRMWAREEXE 0x002d37cc
 // SYMBOL: QRcode_encodeDataMQR
 QRcode *QRcode_encodeDataMQR(int size, const unsigned char *data, int version, int level)
@@ -229,6 +251,11 @@ char *QRcode_APIVersionString(void)
 {
     return "4.0.2";
 }
+
+// ============================================================
+// qrinput.c: List_freeEntry / new / setVersion / free / Struct
+// (0x2d39ec..0x2d4618)
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x002d39ec
 // SYMBOL: QRinput_List_freeEntry
@@ -295,6 +322,7 @@ QRinput_Struct *QRinput_Struct_new(void)
     return s;
 }
 
+// qrinput.c FNC1 setters (0x2d49fc..0x2d4a38, BitStream_expand next).
 // ADDRESS: FIRMWAREEXE 0x002d49fc
 // SYMBOL: QRinput_setFNC1First
 int QRinput_setFNC1First(QRinput *input)
@@ -319,6 +347,10 @@ int QRinput_setFNC1Second(QRinput *input, unsigned char appid)
     input->appid = appid;
     return 0;
 }
+
+// ============================================================
+// bitstream.c: BitStream_free (0x2d4c50)
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x002d4c50
 // SYMBOL: BitStream_free

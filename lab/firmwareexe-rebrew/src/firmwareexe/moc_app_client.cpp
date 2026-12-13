@@ -1,5 +1,21 @@
 #include <string>
 #include <stdint.h>
+// TU boundary (consolidation review): generated moc_AppClient unit,
+// already class-owned in one file. Verified contiguous in
+// firmwareExe .symtab (nm -S): metaObject 0x26e190 (0x14 B, tracked
+// in moc_meta_object.cpp), signal/slot emitters 0x26e1a4..0x26e74e
+// (this TU, indices 0..53), qt_static_metacall 0x26e750 (0x16fe B,
+// tracked elsewhere), qt_metacast 0x26fe70/qt_metacall 0x26fe9c
+// after sig_excludeObjectsCmd (moc_metacast/moc_metacall.cpp).
+// sig_excludeObjectsCmd 0x26fe50 (index 53) follows
+// qt_static_metacall in VA but shares this
+// emitter flag set (-O2, no Qt -I; local stubs below), so it stays
+// here rather than joining the metacall TU without rebinding its
+// file= row in rebrew-functions.toml (outside this lane's writable
+// scope). Bodies stay in VA/index order. Never merge with -O0
+// ffsdk TUs or non-moc AppClient bodies (ff_batch8_ui_dialogs.cpp
+// AppClient 0x1b1dbc.. uses real QString/QByteArray stubs --
+// different TU context despite -O2).
 
 class QObject {};
 struct QMetaObject {

@@ -353,9 +353,13 @@ public:
 // _ZGVZN9PrintList11getInstanceEvE8instance @0x6a1968), not
 // VA-contiguous with neighbours, so VA proximity alone must not
 // merge them. Splitting per class needs a new target file +
-// rebrew-functions.toml rebinding (outside this lane's writable
-// scope); do not merge with -O0 ffsdk or moc_* TUs. Bodies stay
-// VA-ordered and grouped by owning class (see section banners).
+// `rebrew source rehome` rebinding in rebrew-functions.toml
+// (outside this lane's writable scope); do not merge with -O0
+// ffsdk or moc_* TUs (moc_app_client.cpp AppClient emitters are
+// -O2 like this TU but use a different local QString stub and
+// moc index order -- rebinding without the stub swap breaks
+// bytes). Bodies stay VA-ordered and grouped by owning class
+// (see section banners).
 // TU layout: single -O2 batch TU (no Qt -I path; local stubs above).
 // Bodies in VA order grouped by owning class: PrintList 0x000aa794,
 // CameraRun 0x000f8378, ClientAPI 0x001508a8..0x00150914 (cont.)
