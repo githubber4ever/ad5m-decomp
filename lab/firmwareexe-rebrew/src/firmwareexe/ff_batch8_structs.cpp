@@ -224,13 +224,14 @@ ffupserver::DownloadParam::DownloadParam() {}
 ffupserver::DownloadParam &ffupserver::DownloadParam::operator=(const DownloadParam &other) { vid=other.vid; pid=other.pid; sessionId=other.sessionId; pkgs=other.pkgs; return *this; }
 
 // Canonical names per ff_batch10_o0_sdk2.cpp: forceUpdate
-// ("force_update" JSON), field8 (zeroed with md5 at construction),
-// ver/md5/url/changelistZhCN/changelistEn (getUpdateDownLoadUrl and
-// changelist detail). Layout unchanged (0x20).
+// ("force_update" JSON), buildTime (parserPackageInfo @0x2cdb94
+// reads JSON "BuildTime" via strptime, zeroed with md5 at
+// construction), ver/md5/url/changelistZhCN/changelistEn
+// (getUpdateDownLoadUrl and changelist detail). Layout unchanged (0x20).
 struct PackageInfo {
     PackageType type;              // +0x00
     int forceUpdate;               // +0x04
-    uint32_t field8;               // +0x08
+    time_t buildTime;              // +0x08
     std::string ver;               // +0x0c
     std::string md5;               // +0x10
     std::string url;               // +0x14
@@ -249,7 +250,7 @@ ffupserver::PackageInfo::PackageInfo() {}
 
 // ADDRESS: FIRMWAREEXE 0x002d0eec
 // SYMBOL: _ZN10ffupserver11PackageInfoC1ERKS0_
-ffupserver::PackageInfo::PackageInfo(const PackageInfo &other) : type(other.type), forceUpdate(other.forceUpdate), field8(other.field8), ver(other.ver), md5(other.md5), url(other.url), changelistZhCN(other.changelistZhCN), changelistEn(other.changelistEn) {}
+ffupserver::PackageInfo::PackageInfo(const PackageInfo &other) : type(other.type), forceUpdate(other.forceUpdate), buildTime(other.buildTime), ver(other.ver), md5(other.md5), url(other.url), changelistZhCN(other.changelistZhCN), changelistEn(other.changelistEn) {}
 
 // ADDRESS: FIRMWAREEXE 0x002d2508
 // SYMBOL: _ZN10ffupserver11PackageInfoC1EOS0_
@@ -257,11 +258,11 @@ ffupserver::PackageInfo::PackageInfo(const PackageInfo &other) : type(other.type
 // EH pads: string move is noexcept). std::move(other.sX) miscompiles at
 // GCC 4.9 -O0 in a move-ctor init list (materializes a PackageInfo
 // temporary via this ctor, 176B with r4 saved), so cast to string&&.
-ffupserver::PackageInfo::PackageInfo(PackageInfo &&other) : type(other.type), forceUpdate(other.forceUpdate), field8(other.field8), ver(static_cast<std::string &&>(other.ver)), md5(static_cast<std::string &&>(other.md5)), url(static_cast<std::string &&>(other.url)), changelistZhCN(static_cast<std::string &&>(other.changelistZhCN)), changelistEn(static_cast<std::string &&>(other.changelistEn)) {}
+ffupserver::PackageInfo::PackageInfo(PackageInfo &&other) : type(other.type), forceUpdate(other.forceUpdate), buildTime(other.buildTime), ver(static_cast<std::string &&>(other.ver)), md5(static_cast<std::string &&>(other.md5)), url(static_cast<std::string &&>(other.url)), changelistZhCN(static_cast<std::string &&>(other.changelistZhCN)), changelistEn(static_cast<std::string &&>(other.changelistEn)) {}
 
 // ADDRESS: FIRMWAREEXE 0x002d1ddc
 // SYMBOL: _ZN10ffupserver11PackageInfoaSERKS0_
-ffupserver::PackageInfo &ffupserver::PackageInfo::operator=(const PackageInfo &other) { type=other.type; forceUpdate=other.forceUpdate; field8=other.field8; ver=other.ver; md5=other.md5; url=other.url; changelistZhCN=other.changelistZhCN; changelistEn=other.changelistEn; return *this; }
+ffupserver::PackageInfo &ffupserver::PackageInfo::operator=(const PackageInfo &other) { type=other.type; forceUpdate=other.forceUpdate; buildTime=other.buildTime; ver=other.ver; md5=other.md5; url=other.url; changelistZhCN=other.changelistZhCN; changelistEn=other.changelistEn; return *this; }
 
 // Canonical names per ff_batch10_o0_sdk2.cpp (layout unchanged):
 // code/msg/sessionId, pkgs vector at +0x0c.
