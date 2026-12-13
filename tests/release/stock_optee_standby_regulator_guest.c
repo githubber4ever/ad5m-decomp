@@ -9,7 +9,7 @@
 
 static unsigned old, written, calls, reads, writes, bad, reg_expected;
 static int read_error, write_error;
-static unsigned fault_expected;
+static volatile unsigned fault_expected;
 int standby_twi_transfer(unsigned write, unsigned address, unsigned reg, uint8_t *value) {
     if (address != 0x34 || reg != reg_expected || !value || write > 1) bad = 1;
     ++calls;

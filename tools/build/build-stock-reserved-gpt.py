@@ -8,6 +8,8 @@ Allwinner logical-offset mirror), and the Allwinner sdmmc_arg record at
 LBA 24504 (0x00bf7000). Never copies bytes from a reference reserved-gpt.bin.
 """
 
+from __future__ import annotations
+
 import argparse
 import hashlib
 from pathlib import Path

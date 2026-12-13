@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
+
 ROOT = Path(__file__).resolve().parents[2]
 CROSS = str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
 SOURCE = ROOT / 'vendor/optee/standby-host-src/psci-identification.c'

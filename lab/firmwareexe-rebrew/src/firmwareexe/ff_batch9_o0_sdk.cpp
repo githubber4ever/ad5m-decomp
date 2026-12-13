@@ -47,16 +47,13 @@ struct StatusDetail {
     StatusDetail &operator=(const StatusDetail &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002ca0f0
-// SYMBOL: _ZN12StatusDetailC1Ev
+// 0x002ca0f0
 StatusDetail::StatusDetail() = default;
 
-// ADDRESS: FIRMWAREEXE 0x002ca4cc
-// SYMBOL: _ZN12StatusDetailC1ERKS_
+// 0x002ca4cc
 StatusDetail::StatusDetail(const StatusDetail &other) = default;
 
-// ADDRESS: FIRMWAREEXE 0x002ca7b4
-// SYMBOL: _ZN12StatusDetailaSERKS_
+// 0x002ca7b4
 StatusDetail &StatusDetail::operator=(const StatusDetail &other) = default;
 
 // ============================================================

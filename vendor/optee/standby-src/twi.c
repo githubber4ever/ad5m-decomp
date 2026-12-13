@@ -17,6 +17,7 @@ int standby_twi_init(unsigned index)
     while (r[6] & 1) {}
     return 0;
 }
+
 void standby_twi_set_divider(void)
 {
     standby_twi_state.base[5] = 0x28;
