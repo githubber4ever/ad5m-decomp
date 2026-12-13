@@ -5,10 +5,16 @@
 // TU boundary (consolidation review): -O2 leftover TU, 3 fns / 2 classes
 // (ShowFileList::preBuildCopy @0x0006a2fc, ShowFileList::preBuildRemove
 // @0x0006fbd4, Settings::updateCameraPage @0x000755ec, VA-ordered below).
-// Stub layouts are unified with ff_batch7_app.cpp (same -O2 flags);
-// moving these bodies there now needs only a rebrew source rehome of
-// the three toml bindings -- not a plain file move (anchor/binding
-// conflict otherwise). Do not merge with -O0 ffsdk TUs.
+// Stub layouts are unified with ff_batch7_app.cpp (same -O2 flags,
+// VA-interleaved with its ShowFileList::on_local/on_usb @0x6e69c/
+// 0x6e7dc), so the only blocker to folding this TU into that file is
+// the toml binding store: verified 2026-12-13 `rebrew source rehome`
+// refuses C++ method names ("does not define
+// ShowFileList::preBuildCopy" even for this current file; same
+// blocker as ff_batch9_moc21.cpp). Not a plain file move here
+// (anchor/binding conflict otherwise), and the toml is owned
+// outside this consolidation scope. Keep this 3-fn TU intact until
+// rehome handles .cpp methods. Do not merge with -O0 ffsdk TUs.
 // ============================================================
 // Settings::updateCameraPage
 // ============================================================

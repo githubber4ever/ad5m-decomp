@@ -10,6 +10,13 @@
 // @0x0026cc90/0x0026cca0, qt_metacast @0x0026ccb0 and app slots stay
 // in their moc_*/camera_ui.cpp units. _b9_seed below pins the
 // PlayCameraVideo .part.1 clone numbering, so do not inline it.
+// review-loop: keep - body/declaration order here is load-bearing:
+// reordering PlayCameraVideo::qt_static_metacall after the
+// PrintCompleteDialog/ShowBigPicture bodies (or removing the
+// unanchored PlayCameraVideo::qt_metacall body below) renumbers
+// its IPA clone (.part.1 -> EXTRACT_ERROR, base thunk ->
+// SIZE_MISMATCH 1/8B, verified 2026-12-13); VA order is therefore
+// intentionally not applied in this TU.
 
 #include <stdint.h>
 
@@ -61,8 +68,8 @@ public:
 // QDialog adds no non-virtual members).
 // Bodies are EXACT (0x0026cc88) / RELOC (0x0026cc3c).
 
-// _b9_dummy0/1 and _b9_seed removed: no such symbols in firmwareExe
-// .symtab (verified absent); former externs emitted undefined
+// _b9_dummy0/1 removed: no such symbols in firmwareExe .symtab
+// (verified absent); former externs emitted undefined
 // _Z10_b9_dummy0v/_Z10_b9_dummy1v with no binary counterpart.
 // _b9_seed/_b9_seed_caller are retained deliberately: removing them
 // renumbers the qt_static_metacall IPA clone (.part.1 -> .part.0 in

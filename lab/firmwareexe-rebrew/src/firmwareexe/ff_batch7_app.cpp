@@ -15,17 +15,22 @@
 // PrintCompleteDialog/ShowBigPicture/QrencodeApp were rehomed to
 // ff_batch9_moc22.cpp; ShowCameraPicture moc21 body
 // (@0x0026ca6c/@0x0026cad4) belongs here by VA but stays in
-// ff_batch9_moc21.cpp per stored rebrew bindings (rehome unavailable
-// without binary/toolchain); qt_metacall stays in moc_metacall.cpp.
+// ff_batch9_moc21.cpp per stored rebrew bindings (same rehome
+// blocker below); qt_metacall stays in moc_metacall.cpp.
 // TU boundary (consolidation review): mixed-class -O2 leftover TU, NOT
 // a single original TU -- VAs span 0x0003b87c..0x00254ed8 across many
 // original class TUs. Shared stubs (QObject::disconnect, Config camera
 // setters, MainWindow::closeCamera, QString/QList/PreBuild/QTabWidget/
 // SettingsUi, unified ShowFileList/Settings layouts) are reconciled
 // with ff_batch9_app_o2c.cpp below, so its three bodies
-// (preBuildCopy/Remove, updateCameraPage) can rehome here with a
-// rebrew source rehome -- the remaining step needs the toml binding
-// store. Do not merge with -O0 ffsdk TUs.
+// (preBuildCopy @0x6a2fc, preBuildRemove @0x6fbd4, updateCameraPage
+// @0x755ec, all -O2) can rehome here; verified 2026-12-13 that
+// `rebrew source rehome` still refuses C++ method names ("does not
+// define ShowFileList::preBuildCopy" even for the current file), so
+// the bindings stay in ff_batch9_app_o2c.cpp until rehome handles
+// .cpp methods (same blocker as ff_batch9_moc21.cpp/ff_batch9_app_o2b.cpp).
+// Duplicating the bodies here fails test with anchor/binding conflict.
+// Do not merge with -O0 ffsdk TUs.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
