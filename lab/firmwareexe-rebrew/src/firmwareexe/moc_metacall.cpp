@@ -46,6 +46,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00267944
+// SYMBOL: _ZN10MainWindow11qt_metacallEN11QMetaObject4CallEiPPv
 int MainWindow::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QMainWindow::qt_metacall(_c, _id, _a);
@@ -65,6 +66,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00267a18
+// SYMBOL: _ZN4Home11qt_metacallEN11QMetaObject4CallEiPPv
 int Home::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -85,6 +87,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00267cac
+// SYMBOL: _ZN12ShowFileList11qt_metacallEN11QMetaObject4CallEiPPv
 int ShowFileList::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -104,6 +107,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002681e0
+// SYMBOL: _ZN8Filament11qt_metacallEN11QMetaObject4CallEiPPv
 int Filament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -124,6 +128,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002685e0
+// SYMBOL: _ZN8MoreInfo11qt_metacallEN11QMetaObject4CallEiPPv
 int MoreInfo::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -144,6 +149,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00268c3c
+// SYMBOL: _ZN8PreBuild11qt_metacallEN11QMetaObject4CallEiPPv
 int PreBuild::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -163,6 +169,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00268cb0
+// SYMBOL: _ZN9PrintList11qt_metacallEN11QMetaObject4CallEiPPv
 int PrintList::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -178,6 +185,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00268d90
+// SYMBOL: _ZN6Serial11qt_metacallEN11QMetaObject4CallEiPPv
 int Serial::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -198,6 +206,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002696f8
+// SYMBOL: _ZN12SerialObject11qt_metacallEN11QMetaObject4CallEiPPv
 int SerialObject::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -218,6 +227,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269880
+// SYMBOL: _ZN7HotPlug11qt_metacallEN11QMetaObject4CallEiPPv
 int HotPlug::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -244,6 +254,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002699a4
+// SYMBOL: _ZN13ConfirmDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int ConfirmDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -264,6 +275,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269a94
+// SYMBOL: _ZN19PrintCompleteDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int PrintCompleteDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -283,6 +295,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269b08
+// SYMBOL: _ZN15WaitMovieDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int WaitMovieDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -306,6 +319,7 @@ public:
 } // namespace WIFINAMESPACE
 
 // ADDRESS: FIRMWAREEXE 0x00269f90
+// SYMBOL: _ZN13WIFINAMESPACE4Wifi11qt_metacallEN11QMetaObject4CallEiPPv
 int WIFINAMESPACE::Wifi::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -326,6 +340,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026a210
+// SYMBOL: _ZN11NetworkWifi11qt_metacallEN11QMetaObject4CallEiPPv
 int NetworkWifi::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -345,6 +360,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026a284
+// SYMBOL: _ZN14OneLableDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int OneLableDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -366,6 +382,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026aff4
+// SYMBOL: _ZN10NetworkHot11qt_metacallEN11QMetaObject4CallEiPPv
 int NetworkHot::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -386,6 +403,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b0dc
+// SYMBOL: _ZN13NetworkStatic11qt_metacallEN11QMetaObject4CallEiPPv
 int NetworkStatic::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -405,6 +423,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b234
+// SYMBOL: _ZN13SetTempDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int SetTempDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -424,6 +443,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b32c
+// SYMBOL: _ZN14SelectFilament11qt_metacallEN11QMetaObject4CallEiPPv
 int SelectFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -444,6 +464,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b3d4
+// SYMBOL: _ZN12LoadFilament11qt_metacallEN11QMetaObject4CallEiPPv
 int LoadFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QWidget::qt_metacall(_c, _id, _a);
@@ -463,6 +484,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b4c4
+// SYMBOL: _ZN14UnloadFilament11qt_metacallEN11QMetaObject4CallEiPPv
 int UnloadFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QWidget::qt_metacall(_c, _id, _a);
@@ -482,6 +504,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b534
+// SYMBOL: _ZN13ClearFilament11qt_metacallEN11QMetaObject4CallEiPPv
 int ClearFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QWidget::qt_metacall(_c, _id, _a);
@@ -496,6 +519,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b598
+// SYMBOL: _ZN11FlashConfig11qt_metacallEN11QMetaObject4CallEiPPv
 int FlashConfig::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QWidget::qt_metacall(_c, _id, _a);
@@ -515,6 +539,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b720
+// SYMBOL: _ZN8Language11qt_metacallEN11QMetaObject4CallEiPPv
 int Language::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -535,6 +560,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b808
+// SYMBOL: _ZN12SetParameter11qt_metacallEN11QMetaObject4CallEiPPv
 int SetParameter::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -555,6 +581,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b894
+// SYMBOL: _ZN21CloudDownLoadProgress11qt_metacallEN11QMetaObject4CallEiPPv
 int CloudDownLoadProgress::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -575,6 +602,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026c244
+// SYMBOL: _ZN9ClientAPI11qt_metacallEN11QMetaObject4CallEiPPv
 int ClientAPI::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -595,6 +623,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026c40c
+// SYMBOL: _ZN11PolarConfig11qt_metacallEN11QMetaObject4CallEiPPv
 int PolarConfig::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -614,6 +643,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026cb28
+// SYMBOL: _ZN17ShowCameraPicture11qt_metacallEN11QMetaObject4CallEiPPv
 int ShowCameraPicture::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -634,6 +664,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026cbf8
+// SYMBOL: _ZN14ShowBigPicture11qt_metacallEN11QMetaObject4CallEiPPv
 int ShowBigPicture::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -653,6 +684,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026ccdc
+// SYMBOL: _ZN15PlayCameraVideo11qt_metacallEN11QMetaObject4CallEiPPv
 int PlayCameraVideo::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -672,6 +704,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026ce28
+// SYMBOL: _ZN10CustomTemp11qt_metacallEN11QMetaObject4CallEiPPv
 int CustomTemp::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -691,6 +724,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026ceb4
+// SYMBOL: _ZN14WaitTempArrive11qt_metacallEN11QMetaObject4CallEiPPv
 int WaitTempArrive::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -710,6 +744,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026cf3c
+// SYMBOL: _ZN20UpdateFirmwareDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int UpdateFirmwareDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -729,6 +764,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d078
+// SYMBOL: _ZN16UpdateMainDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int UpdateMainDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -755,6 +791,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d248
+// SYMBOL: _ZN7Scanner11qt_metacallEN11QMetaObject4CallEiPPv
 int Scanner::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -774,6 +811,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d2f8
+// SYMBOL: _ZN12WeightAdjust11qt_metacallEN11QMetaObject4CallEiPPv
 int WeightAdjust::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -793,6 +831,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d380
+// SYMBOL: _ZN11DelayDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int DelayDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -812,6 +851,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d408
+// SYMBOL: _ZN11GuiderStart11qt_metacallEN11QMetaObject4CallEiPPv
 int GuiderStart::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -831,6 +871,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d4c4
+// SYMBOL: _ZN14GuiderFilament11qt_metacallEN11QMetaObject4CallEiPPv
 int GuiderFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -851,6 +892,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d758
+// SYMBOL: _ZN16GuiderLevelPrint11qt_metacallEN11QMetaObject4CallEiPPv
 int GuiderLevelPrint::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -888,6 +930,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d95c
+// SYMBOL: _ZN7License11qt_metacallEN11QMetaObject4CallEiPPv
 int License::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -907,6 +950,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d9ec
+// SYMBOL: _ZN12SetFanDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int SetFanDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -927,6 +971,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026de5c
+// SYMBOL: _ZN11MachineInfo11qt_metacallEN11QMetaObject4CallEiPPv
 int MachineInfo::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -947,6 +992,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026df08
+// SYMBOL: _ZN14ChangeFilament11qt_metacallEN11QMetaObject4CallEiPPv
 int ChangeFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QWidget::qt_metacall(_c, _id, _a);
@@ -966,6 +1012,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026df98
+// SYMBOL: _ZN17MaintenanceDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int MaintenanceDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -985,6 +1032,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026e004
+// SYMBOL: _ZN7MakeImg11qt_metacallEN11QMetaObject4CallEiPPv
 int MakeImg::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1012,6 +1060,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026e160
+// SYMBOL: _ZN11QrencodeApp11qt_metacallEN11QMetaObject4CallEiPPv
 int QrencodeApp::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QWidget::qt_metacall(_c, _id, _a);
@@ -1032,6 +1081,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026fe9c
+// SYMBOL: _ZN9AppClient11qt_metacallEN11QMetaObject4CallEiPPv
 int AppClient::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -1052,6 +1102,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00270000
+// SYMBOL: _ZN14HttpCmdManager11qt_metacallEN11QMetaObject4CallEiPPv
 int HttpCmdManager::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -1072,6 +1123,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00270184
+// SYMBOL: _ZN19GlobalDomainManager11qt_metacallEN11QMetaObject4CallEiPPv
 int GlobalDomainManager::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -1092,6 +1144,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002702c0
+// SYMBOL: _ZN16ExtruderTypeInfo11qt_metacallEN11QMetaObject4CallEiPPv
 int ExtruderTypeInfo::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1111,6 +1164,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00270350
+// SYMBOL: _ZN11NetworkMode11qt_metacallEN11QMetaObject4CallEiPPv
 int NetworkMode::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1130,6 +1184,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0027154c
+// SYMBOL: _ZN11InputCamera11qt_metacallEN11QMetaObject4CallEiPPv
 int InputCamera::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -1144,6 +1199,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271594
+// SYMBOL: _ZN11RTMPControl11qt_metacallEN11QMetaObject4CallEiPPv
 int RTMPControl::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -1158,6 +1214,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002715dc
+// SYMBOL: _ZN13CameraControl11qt_metacallEN11QMetaObject4CallEiPPv
 int CameraControl::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -1173,6 +1230,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0027169c
+// SYMBOL: _ZN12CameraFacade11qt_metacallEN11QMetaObject4CallEiPPv
 int CameraFacade::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -1192,6 +1250,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271710
+// SYMBOL: _ZN12TestQrencode11qt_metacallEN11QMetaObject4CallEiPPv
 int TestQrencode::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1207,6 +1266,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002717ac
+// SYMBOL: _ZN19CompletePrintDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int CompletePrintDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1227,6 +1287,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0027184c
+// SYMBOL: _ZN11ErrorDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int ErrorDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1247,6 +1308,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271ad0
+// SYMBOL: _ZN10GuiderWifi11qt_metacallEN11QMetaObject4CallEiPPv
 int GuiderWifi::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1266,6 +1328,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271b6c
+// SYMBOL: _ZN14GuiderQrencode11qt_metacallEN11QMetaObject4CallEiPPv
 int GuiderQrencode::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1285,6 +1348,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271c10
+// SYMBOL: _ZN10DrawWidget11qt_metacallEN11QMetaObject4CallEiPPv
 int DrawWidget::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1310,6 +1374,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271cf0
+// SYMBOL: _ZN16UncompressDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int UncompressDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1324,6 +1389,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271d38
+// SYMBOL: _ZN15UncompressPrint11qt_metacallEN11QMetaObject4CallEiPPv
 int UncompressPrint::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1338,6 +1404,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271d80
+// SYMBOL: _ZN22RecoveryProgressDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int RecoveryProgressDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1353,6 +1420,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271df4
+// SYMBOL: _ZN12CancelDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int CancelDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1373,6 +1441,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00272040
+// SYMBOL: _ZN10NimManager11qt_metacallEN11QMetaObject4CallEiPPv
 int NimManager::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -1398,6 +1467,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00272128
+// SYMBOL: _ZN14OssLogUploader11qt_metacallEN11QMetaObject4CallEiPPv
 int OssLogUploader::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -1413,6 +1483,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0027219c
+// SYMBOL: _ZN21CloudSliceQueueDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int CloudSliceQueueDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1433,6 +1504,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0027223c
+// SYMBOL: _ZN24CloudSliceProgressDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int CloudSliceProgressDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1452,6 +1524,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002722b0
+// SYMBOL: _ZN22CloudTaskLoadingDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int CloudTaskLoadingDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -1466,6 +1539,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002722f8
+// SYMBOL: _ZN24CloudDecompressingDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int CloudDecompressingDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
