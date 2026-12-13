@@ -76,7 +76,10 @@ public:
 
 class GlobalDomainManager {
 public:
+    uint8_t pad[0x50];
+    uint64_t m_rngState; // +0x50
     void threadLoop();
+    uint64_t nextRandom();
     static void *domainThread(void *arg);
 };
 
@@ -167,13 +170,32 @@ public:
 };
 typedef OrcaMulticast::ConnectStatus OrcaConnectStatus;
 
+
+struct x264_nal_t_stub { uint8_t pad[32]; };
+struct x264_picture_t_stub {
+    uint8_t pad0[60];
+    unsigned char *plane[3];
+    uint8_t pad1[120];
+};
+
+extern "C" void x264_picture_init(x264_picture_t_stub *);
+extern "C" int x264_encoder_encode(void *, x264_nal_t_stub **, int *, x264_picture_t_stub *, x264_picture_t_stub *);
+extern "C" void rtmpX264EncodeFailLog(const char *);
+
 class RTMPControl {
 public:
-    uint8_t pad0[0x455];
-    bool m_isConnect; // +0x455
-    uint8_t pad1[2];
-    QMutex m_mutex;   // +0x458
+    uint8_t pad0[0x374];
+    x264_nal_t_stub *m_nal;      // +0x374
+    x264_picture_t_stub m_pic;  // +0x378
+    uint8_t pad1[0x438 - (0x378 + sizeof(x264_picture_t_stub))];
+    void *m_enc;                // +0x438
+    uint8_t pad2[0x454 - 0x43c];
+    bool m_encodeFlag;         // +0x454
+    bool m_isConnect;          // +0x455
+    uint8_t pad3[2];
+    QMutex m_mutex;            // +0x458
 
+    int X264Encode(unsigned char *img, int *result);
     bool getIsConnect();
     void setIsConnect(bool v);
 };
@@ -319,6 +341,14 @@ void *HttpCmdManager::httpCmdThread(void *arg)
     pthread_exit(0);
 }
 
+// ADDRESS: FIRMWAREEXE 0x001df264
+// SYMBOL: _ZN19GlobalDomainManager10nextRandomEv
+uint64_t GlobalDomainManager::nextRandom()
+{
+    m_rngState = m_rngState * 0x5851f42d4c957f2dULL + 0x14057b7ef767814fULL;
+    return m_rngState >> 33;
+}
+
 // ADDRESS: FIRMWAREEXE 0x001e4f68
 // SYMBOL: _ZN19GlobalDomainManager12domainThreadEPv
 void *GlobalDomainManager::domainThread(void *arg)
@@ -383,6 +413,40 @@ void OrcaMulticast::setStatus(OrcaMulticast::ConnectStatus s)
 {
     ffsdk::MutexLocker locker(&m_mutex);
     m_status = s;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002265d0
+// SYMBOL: _ZN11RTMPControl10X264EncodeEPhPi
+int RTMPControl::X264Encode(unsigned char *img, int *result)
+{
+    x264_picture_t_stub pic;
+    if (m_encodeFlag)
+        return 0;
+    int bothNull = (result == 0) ? ((img == 0) ? 1 : 0) : 0;
+    if (bothNull)
+        return 0;
+    if (!m_enc)
+        return 0;
+    {
+        unsigned char *dst1 = m_pic.plane[1] - 1;
+        unsigned char *dst2 = m_pic.plane[2] - 1;
+        unsigned char *dst0 = m_pic.plane[0];
+        unsigned char *src = img;
+        int i = bothNull;
+        do {
+            dst0[i] = img[i * 2];
+            src += 4;
+            dst0[i + 1] = src[-2];
+            *++dst1 = src[-3];
+            *++dst2 = src[-1];
+            i += 2;
+        } while (i != 307200);
+    }
+    x264_picture_init(&pic);
+    if (x264_encoder_encode(m_enc, &m_nal, result, &m_pic, &pic) >= 0)
+        return 1;
+    rtmpX264EncodeFailLog("x264_encoder_encode failed");
+    return 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00226594

@@ -223350,3 +223350,9 @@ similarity = 100.0
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-13T17:49:36+00:00"
+
+["FIRMWAREEXE.0x001df264"]
+size = 68
+
+["FIRMWAREEXE.0x002265d0"]
+size = 154
