@@ -116,10 +116,10 @@ struct CheckParam {
 };
 
 struct PkgDownloadInfo {
-    PackageType type; // +0x00
-    std::string s1;   // +0x04
-    std::string s2;   // +0x08
-    std::string s3;   // +0x0c
+    PackageType type;   // +0x00
+    std::string ver;    // +0x04 (feedback() "Version" arg)
+    std::string url;    // +0x08 (NetworkManager::download url)
+    std::string savePath; // +0x0c (NetworkManager::download savePath)
 
     PkgDownloadInfo(const PkgDownloadInfo &other);
     ~PkgDownloadInfo();
@@ -127,9 +127,9 @@ struct PkgDownloadInfo {
 };
 
 struct DownloadParam {
-    std::string s0;                    // +0x00
-    std::string s1;                    // +0x04
-    std::string s2;                    // +0x08
+    std::string vid;                   // +0x00 (feedback JSON "VID")
+    std::string pid;                   // +0x04 (feedback JSON "PID")
+    std::string sessionId;             // +0x08 ("SessionID=" cookie)
     std::vector<PkgDownloadInfo> pkgs; // +0x0c
 
     DownloadParam();
@@ -138,14 +138,14 @@ struct DownloadParam {
 };
 
 struct PackageInfo {
-    PackageType type; // +0x00
-    int f4;           // +0x04
-    uint32_t f8;      // +0x08
-    std::string s1;   // +0x0c
-    std::string s2;   // +0x10
-    std::string s3;   // +0x14
-    std::string s4;   // +0x18
-    std::string s5;   // +0x1c
+    PackageType type;              // +0x00
+    int forceUpdate;               // +0x04 ("force_update" JSON)
+    uint32_t field8;               // +0x08 (zeroed with md5 at pkg construction)
+    std::string ver;               // +0x0c (newVer.substr(1))
+    std::string md5;               // +0x10 (getUpdateDownLoadUrl md5 out-param)
+    std::string url;               // +0x14 (getUpdateDownLoadUrl result)
+    std::string changelistZhCN;    // +0x18 ("changelist" detail language "zh-CN")
+    std::string changelistEn;      // +0x1c ("changelist" detail language "en")
 
     PackageInfo();
     PackageInfo(const PackageInfo &other);
@@ -232,7 +232,7 @@ public:
     pthread_mutex_t m_downloadMutex;                                         // +0xc4
     pthread_t m_downloadThread;                                              // +0xdc
     bool m_stopDownload;                                                     // +0xe0
-    bool m_fieldE1;                                                          // +0xe1
+    bool m_checking;                                                          // +0xe1
     bool m_isTestServer;                                                     // +0xe2
     pthread_attr_t m_threadAttr;                                             // +0xe4
 
@@ -533,7 +533,7 @@ UpdateServerImpl::UpdateServerImpl(int timeout, bool isTestServer)
       m_checkThread(0),
       m_downloadThread(0),
       m_stopDownload(false),
-      m_fieldE1(false),
+      m_checking(false),
       m_isTestServer(isTestServer)
 {
     if (isTestServer) {
@@ -783,8 +783,8 @@ std::string UpdateServerImpl::getCheckParamJson(const CheckParam &param) const
 int UpdateServerImpl::download(const DownloadParam &param, const std::function<void(PackageType, double, double)> &cb)
 {
     RequestParam reqParam;
-    if (m_fieldE1) {
-        if (param.s0.empty() || param.s1.empty() || param.pkgs.empty()) {
+    if (m_checking) {
+        if (param.vid.empty() || param.pid.empty() || param.pkgs.empty()) {
             fprintf(stderr, "invaid param\n");
             return -1;
         }
@@ -793,15 +793,15 @@ int UpdateServerImpl::download(const DownloadParam &param, const std::function<v
         reqParam.headers.clear();
         reqParam.cookie = "";
     } else {
-        if (param.s0.empty() || param.s1.empty() || param.pkgs.empty() || param.s2.empty()) {
+        if (param.vid.empty() || param.pid.empty() || param.pkgs.empty() || param.sessionId.empty()) {
             fprintf(stderr, "invaid param\n");
             return -1;
         }
         reqParam.timeout = 60;
         reqParam.retry = 50;
         reqParam.headers = g_defaultHeaders;
-        if (!param.s2.empty()) {
-            reqParam.cookie = "SessionID=" + param.s2;
+        if (!param.sessionId.empty()) {
+            reqParam.cookie = "SessionID=" + param.sessionId;
         }
     }
 
@@ -814,31 +814,31 @@ int UpdateServerImpl::download(const DownloadParam &param, const std::function<v
     for (auto pkg : param.pkgs) {
         if (pkg.type == PKG_KERNEL) {
             reqParam.progressCb = kernelDownloadCB;
-            ret = NetworkManager().download(pkg.s2, pkg.s3, reqParam, result);
-            ret = checkDownloadResult(ret, pkg.s2, result);
-            if (!m_fieldE1) {
-                feedback(PKG_KERNEL, pkg.s1, ret, param.s2);
+            ret = NetworkManager().download(pkg.url, pkg.savePath, reqParam, result);
+            ret = checkDownloadResult(ret, pkg.url, result);
+            if (!m_checking) {
+                feedback(PKG_KERNEL, pkg.ver, ret, param.sessionId);
             }
         } else if (pkg.type == PKG_CONTROL) {
             reqParam.progressCb = controlDownloadCB;
-            ret = NetworkManager().download(pkg.s2, pkg.s3, reqParam, result);
-            ret = checkDownloadResult(ret, pkg.s2, result);
-            if (!m_fieldE1) {
-                feedback(PKG_CONTROL, pkg.s1, ret, param.s2);
+            ret = NetworkManager().download(pkg.url, pkg.savePath, reqParam, result);
+            ret = checkDownloadResult(ret, pkg.url, result);
+            if (!m_checking) {
+                feedback(PKG_CONTROL, pkg.ver, ret, param.sessionId);
             }
         } else if (pkg.type == PKG_LIBRARY) {
             reqParam.progressCb = libraryDownloadCB;
-            ret = NetworkManager().download(pkg.s2, pkg.s3, reqParam, result);
-            ret = checkDownloadResult(ret, pkg.s2, result);
-            if (!m_fieldE1) {
-                feedback(PKG_LIBRARY, pkg.s1, ret, param.s2);
+            ret = NetworkManager().download(pkg.url, pkg.savePath, reqParam, result);
+            ret = checkDownloadResult(ret, pkg.url, result);
+            if (!m_checking) {
+                feedback(PKG_LIBRARY, pkg.ver, ret, param.sessionId);
             }
         } else if (pkg.type == PKG_SOFTWARE) {
             reqParam.progressCb = softwareDownloadCB;
-            ret = NetworkManager().download(pkg.s2, pkg.s3, reqParam, result);
-            ret = checkDownloadResult(ret, pkg.s2, result);
-            if (!m_fieldE1) {
-                feedback(PKG_SOFTWARE, pkg.s1, ret, param.s2);
+            ret = NetworkManager().download(pkg.url, pkg.savePath, reqParam, result);
+            ret = checkDownloadResult(ret, pkg.url, result);
+            if (!m_checking) {
+                feedback(PKG_SOFTWARE, pkg.ver, ret, param.sessionId);
             }
         }
         if (ret != 0) {
@@ -854,8 +854,8 @@ int UpdateServerImpl::download(const DownloadParam &param, const std::function<v
 void UpdateServerImpl::feedback(PackageType type, const std::string &ver, int status, const std::string &sessionId)
 {
     Json::Value root;
-    root["VID"] = m_downloadParam.s0;
-    root["PID"] = m_downloadParam.s1;
+    root["VID"] = m_downloadParam.vid;
+    root["PID"] = m_downloadParam.pid;
     root["Type"] = (int)type;
     root["Version"] = ver;
     root["ClientSN"] = m_checkParam.sn;
@@ -1003,10 +1003,10 @@ int UpdateServerImpl::checkUpdateForNewServer(PackageUpdateInfo &info)
             } else if (root["data"].isObject() && root["data"]["list"].isArray()) {
                 Json::Value list = root["data"]["list"];
                 PackageInfo pkg;
-                pkg.s2 = "";
-                pkg.f8 = 0;
-                pkg.s4 = "";
-                pkg.s5 = "";
+                pkg.md5 = "";
+                pkg.field8 = 0;
+                pkg.changelistZhCN = "";
+                pkg.changelistEn = "";
                 pkg.type = pkgVer.type;
                 if (list.size() != 0) {
                     Json::Value item = list[0];
@@ -1016,17 +1016,17 @@ int UpdateServerImpl::checkUpdateForNewServer(PackageUpdateInfo &info)
                             Json::Value detail = details[i];
                             std::string lang = detail["language"].asString();
                             if (lang == "zh-CN") {
-                                pkg.s4 = detail["changelist"].asString();
+                                pkg.changelistZhCN = detail["changelist"].asString();
                             } else if (lang == "en") {
-                                pkg.s5 = detail["changelist"].asString();
+                                pkg.changelistEn = detail["changelist"].asString();
                             }
                         }
                     }
-                    pkg.f4 = item["force_update"].asInt();
+                    pkg.forceUpdate = item["force_update"].asInt();
                     std::string newVer = item["version"].asString();
-                    pkg.s1 = newVer.substr(1);
-                    pkg.s3 = getUpdateDownLoadUrl(appIdStr, platStr, newVer, hwBuf, m_checkParam.sn, pkg.s2);
-                    if (!pkg.s3.empty() && !pkg.s2.empty()) {
+                    pkg.ver = newVer.substr(1);
+                    pkg.url = getUpdateDownLoadUrl(appIdStr, platStr, newVer, hwBuf, m_checkParam.sn, pkg.md5);
+                    if (!pkg.url.empty() && !pkg.md5.empty()) {
                         info.pkgs.push_back(pkg);
                         info.code = 0;
                     }
