@@ -62,6 +62,15 @@ struct QMetaObject {
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 
+// Real Qt 4.8.6 QMutex (single QMutexData* d, 4B on ARM32; qmutex.h)
+// when built with the Qt include path; stub fallback preserves RELOC
+// matches under the default no-Qt cflags recorded in
+// rebrew-functions.toml. Stub member `void *d` matches the real header
+// layout (sizeof(QMutex)==4), so m_mutex at +0x14 in
+// GlobalDomainManager/HttpCmdManager below is unchanged either way.
+#if defined(__has_include) && __has_include(<QtCore/QMutex>)
+#include <QtCore/QMutex>
+#else
 class QMutex {
 public:
     enum RecursionMode { NonRecursive, Recursive };
@@ -69,6 +78,7 @@ public:
     ~QMutex();
     void *d;
 };
+#endif
 
 namespace ffsdk {
 class Mutex {
@@ -122,14 +132,15 @@ public:
     volatile pthread_t m_thread;  // +0x0c
     bool m_threadStarted;         // +0x10
     QMutex m_mutex;               // +0x14
-    std::string m_s18;            // +0x18
-    std::string m_deviceId;       // +0x1c
-    std::string m_deviceType;     // +0x20
-    std::string m_checkCode;      // +0x24
+    std::string m_s18;            // +0x18 (name not evidenced; sets at +0x1c..+0x27 only)
+    std::string m_deviceId;       // +0x1c ("sn=" arg in doPullOnce @0x1e3116)
+    std::string m_model;          // +0x20 ("model=" arg in doPullOnce @0x1e2b7e; was m_deviceType)
+    std::string m_fwVersion;      // +0x24 ("fw_version=" arg in doPullOnce @0x1e2bda; was m_checkCode)
     region_domains m_domains;     // +0x28
     bool m_forceRefresh;          // +0x3c
-    bool m_b3d;                   // +0x3d
-    bool m_fastRefresh;           // +0x3e
+    bool m_accelerate;            // +0x3d (setAccelerate @0x1e0068; was m_b3d)
+    bool m_keepAlive;             // +0x3e (setKeepAlive @0x1e0334; calcNextRefreshMs
+                                  // branches on it; was m_fastRefresh)
     uint32_t m_failCount;         // +0x40
     uint64_t m_nextRefreshMs;     // +0x48
     uint64_t m_rngState;          // +0x50
@@ -189,14 +200,29 @@ public:
 
 // Stock getFanInfo() returns this (FanRunInfo*, _ZN10FanRunInfo10getFanInfoEv
 // @0x184b70 sz28: MutexLocker(this+12) then mov r0,r4); there is no
-// separate FanInfo type in .symtab. Canonical layout (ff_batch7_extra.cpp:
-// 12 bools +0x00..+0x0b, mutex +12): the +0x04 bool is light, spelled
-// `light` here because getLightStatus below reads it through this accessor.
+// separate FanInfo type in .symtab. Canonical layout (ff_batch7_extra.cpp /
+// ff_batch10_o0_sdk_o2.cpp FanRunInfo: 12 bools +0x00..+0x0b, mutex +12):
+// evidenced names only -- chamberFan +0x02 (flashforge_ui.cpp/ff_batch11_dialogs.cpp
+// getFanInfo()->chamberFan), light +0x04 (getLightStatus below reads it
+// through this accessor), tvocFanOn +0x0a (serial_object.cpp FanRunInfo::tvocFanOn).
+// Previous uint8_t pad hid the 12-bool block and made sizeof 0x24;
+// Mutex at +12 now keeps sizeof == 0x24 (0x0c + 0x18). getLightStatus
+// touches only light (+0x04), so codegen is unchanged.
 class FanRunInfo {
 public:
-    uint8_t pad0[4];
-    bool light; // +0x04
-    uint8_t pad[0x24 - 5];
+    bool b0;         // +0x00
+    bool b1;         // +0x01
+    bool chamberFan; // +0x02
+    bool b3;         // +0x03
+    bool light;      // +0x04
+    bool b5;         // +0x05
+    bool b6;         // +0x06
+    bool b7;         // +0x07
+    bool b8;         // +0x08
+    bool b9;         // +0x09
+    bool tvocFanOn;  // +0x0a
+    bool b11;        // +0x0b
+    ffsdk::Mutex m_mutex; // +0x0c (MutexLocker(this+12) in getFanInfo)
     FanRunInfo();
     ~FanRunInfo();
     FanRunInfo *getFanInfo();
@@ -692,7 +718,7 @@ HttpCmdManager::~HttpCmdManager()
 // ADDRESS: FIRMWAREEXE 0x001dec3c
 // SYMBOL: _ZN19GlobalDomainManagerC1EP7QObject
 GlobalDomainManager::GlobalDomainManager(QObject *parent)
-    : QObject(parent), m_stop(false), m_thread(0), m_threadStarted(false), m_forceRefresh(false), m_b3d(false), m_fastRefresh(false), m_failCount(0), m_nextRefreshMs(0), m_rngState(0), m_emptyDataCount(0), m_net(new AppNetworkManager(10))
+    : QObject(parent), m_stop(false), m_thread(0), m_threadStarted(false), m_forceRefresh(false), m_accelerate(false), m_keepAlive(false), m_failCount(0), m_nextRefreshMs(0), m_rngState(0), m_emptyDataCount(0), m_net(new AppNetworkManager(10))
 {
     m_rngState = nowMs() ^ reinterpret_cast<unsigned long>(this);
 }
@@ -702,7 +728,7 @@ GlobalDomainManager::GlobalDomainManager(QObject *parent)
 uint64_t GlobalDomainManager::calcNextRefreshMs()
 {
     uint64_t now = nowMs();
-    if (m_fastRefresh) {
+    if (m_keepAlive) {
         return now + 30000ULL + nextRandom() % 7500ULL;
     }
     return now + 21600000ULL + nextRandom() % 1800000ULL;

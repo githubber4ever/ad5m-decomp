@@ -268,34 +268,38 @@ bool ffsdk::Utils::endWith(const std::string &str, const std::string &suffix, bo
 // StatusDetail (default ctor, copy ctor, copy assignment)
 // ============================================================
 
+// Member names canonical per ff_batch8_structs.cpp StatusDetail
+// (status2json @0x2c875c JSON keys mapped 1:1 to offsets; types/sizes
+// unchanged, confirmation below stays defaulted so RELOC codegen is
+// identical -- =default copy/assign emit per-member calls in decl order).
 struct StatusDetail {
-    std::string s0;  // +0x00
-    std::string s1;  // +0x04
-    std::string s2;  // +0x08
-    std::string s3;  // +0x0c
-    std::string s4;  // +0x10
-    std::string s5;  // +0x14
-    int i6;          // +0x18
-    int i7;          // +0x1c
-    int i8;          // +0x20
-    std::string s9;  // +0x24
-    std::string s10; // +0x28
-    int i11;         // +0x2c
-    std::string s12; // +0x30
-    std::string s13; // +0x34
-    std::string s14; // +0x38
-    std::string s15; // +0x3c
-    int i16;         // +0x40
-    int i17;         // +0x44
+    std::string printerName;        // +0x00
+    std::string registrationCode;   // +0x04
+    std::string firmwareVersion;    // +0x08
+    std::string printerType;        // +0x0c
+    std::string measure;            // +0x10
+    std::string ipAddress;          // +0x14
+    int door;                       // +0x18
+    int filament;                   // +0x1c
+    int cumulativeFilament;         // +0x20
+    std::string jobId;              // +0x24
+    std::string jobStatus;          // +0x28
+    int jobErrorCode;               // +0x2c
+    std::string gcodePath;          // +0x30
+    std::string gcodeName;          // +0x34
+    std::string tmpModel;           // +0x38
+    std::string support;            // +0x3c
+    int printProgress;              // +0x40
+    int duration;                   // +0x44
     struct Pair { int a; int b; };
-    Pair d18;        // +0x48
-    Pair d19;        // +0x50
-    int i20;         // +0x58
-    int i21;         // +0x5c
-    int i22;         // +0x60
-    int i23;         // +0x64
-    int i24;         // +0x68
-    int i25;         // +0x6c
+    Pair curTemps;                  // +0x48 (CurTemps int array)
+    Pair targetTemps;               // +0x50 (TargetTemps int array)
+    int platformCurTemp;            // +0x58
+    int platformTargetTemp;         // +0x5c
+    int downloadProgress;           // +0x60
+    int estimateTime;               // +0x64
+    int estimateLengthRight;        // +0x68
+    int estimateLengthLeft;         // +0x6c (sizeof = 0x70)
 
     StatusDetail();
     StatusDetail(const StatusDetail &other);

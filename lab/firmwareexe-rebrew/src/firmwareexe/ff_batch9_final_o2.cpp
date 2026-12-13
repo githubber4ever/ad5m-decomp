@@ -81,6 +81,13 @@ public:
 // MoreInfo (moreInfo.cpp cluster)
 // ============================================================
 
+// Real Qt 4.8.6 QString when built with the Qt include path; stub
+// fallback preserves RELOC matches under the default no-Qt cflags.
+// Stub `void *d` matches real QString layout (single Data*, 4B on
+// ARM32), so operator+ codegen in on_zStart_clicked is unchanged.
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+#include <QtCore/QString>
+#else
 class QString {
 public:
     void *d;
@@ -90,6 +97,7 @@ public:
     static QString fromAscii(const char *str, int size = -1);
     QString &append(const QString &s);
 };
+#endif
 
 class QWidget : public QObject {
 public:

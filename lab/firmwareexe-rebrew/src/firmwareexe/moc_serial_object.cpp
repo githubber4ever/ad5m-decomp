@@ -3,7 +3,7 @@
 // preserves RELOC matches under the default no-Qt cflags recorded in
 // rebrew-functions.toml. Real QString is a single Data* (4B, ARM32),
 // matching the stub layout.
-#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>)
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>

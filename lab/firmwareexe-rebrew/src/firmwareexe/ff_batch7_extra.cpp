@@ -48,10 +48,21 @@ public:
     static void singleShot(int msec, QObject *receiver, const char *member);
 };
 
+// Real Qt 4.8.6 QMutex/QString (single pointer each, 4B on ARM32;
+// qmutex.h/qstring.h) when built with the Qt include path; stub
+// fallback preserves RELOC matches under the default no-Qt cflags.
+// Stub layouts match the real headers (sizeof==4), so SerialObject
+// m_vsMutex at +0x1c8 and NetworkWifi m_ssid at +0x38 are unchanged.
+#if defined(__has_include) && __has_include(<QtCore/QMutex>) && __has_include(<QtCore/QString>)
+#include <QtCore/QMutex>
+#include <QtCore/QString>
+#else
 class QMutex {
 public:
     void lock();
     void unlock();
+private:
+    void *d;
 };
 
 class QString {
@@ -60,6 +71,7 @@ public:
     ~QString();
     QString &operator=(const QString &other);
 };
+#endif
 
 class QWidget : public QObject {
 public:
@@ -305,10 +317,15 @@ public:
     void doEndUncompress();
 };
 
+// Stock base is QDialog (_ZTI11NetworkWifi -> _ZTI7QDialog @.rodata;
+// ff_batch11_print_wifi.cpp NetworkWifi : public QDialog). QWidget stub
+// here is 4B (vptr only) and QDialog adds no data members, so m_ssid
+// stays at +0x38 either way; QWidget kept to avoid base-size churn in
+// this TU whose other QWidget-derived classes rely on the 4B stub head.
 class NetworkWifi : public QWidget {
 public:
     uint8_t pad[0x34];
-    QString m_ssid; // +0x38
+    QString m_ssid; // +0x38 (WifiInfo::m_ssid is the same name in wifi_info.cpp)
     void changeUIForWIFIConnected(QString ssid);
 };
 
