@@ -26,9 +26,9 @@ public:
     // strb/ldrb [this,#0x338]; set/getCameraOpenStatus 0x21ded8/
     // 0x21def8: add.w #0x320 + strb/ldrb [this,#0x339]). The strings
     // then follow: C2 0x21ebe0/0x21ebee and D2 0x221f3e/0x221f30 prove
-    // std::string @+0x33c (snapshot dir, default "/tmp" in
+    // std::string @+0x33c (snapshot dir, default "/data/camera" in
     // setSnapshotDir 0x21dfc8: add.w r4,r0,#0x33c) and @+0x340
-    // (snapshot file name, default "snapshot.jpg" in
+    // (snapshot file name, default "camera.jpg" in
     // setSnapShotFileName 0x21dcfc: add.w r4,r0,#0x340;
     // getSnapShotFilePathName 0x21dda0: add.w #0x33c/#0x340).
     // +0x344 is m_cameraCaptureWaitTime (flashforge_ui.cpp / ctor
@@ -57,7 +57,7 @@ int InputCamera::setSnapShotFileName(const std::string &name)
 {
     m_snapFileName = name;
     if (m_snapFileName == "") {
-        m_snapFileName = std::string("snapshot.jpg");
+        m_snapFileName = std::string("camera.jpg");
     }
     return 0;
 }
@@ -68,11 +68,11 @@ int InputCamera::setSnapshotDir(const std::string &dir)
 {
     m_snapDir = dir;
     if (m_snapDir == "") {
-        m_snapDir = std::string("/tmp");
+        m_snapDir = std::string("/data/camera");
     }
     if (access(m_snapDir.c_str(), F_OK) < 0) {
         if (mkdir(m_snapDir.c_str(), 0775) < 0) {
-            qCritical() << "mkdir failed" << __func__ << "error";
+            qCritical() << "../source/videoStreamer/InputCamera.cpp" << "setSnapshotDir" << "mkdir error.";
             return -1;
         }
     }
@@ -83,6 +83,9 @@ int InputCamera::setSnapshotDir(const std::string &dir)
 // SYMBOL: _ZN11InputCamera23getSnapShotFilePathNameERSs
 int InputCamera::getSnapShotFilePathName(std::string &out)
 {
-    out = m_snapDir + "/" + m_snapFileName;
+    std::string path = m_snapDir;
+    path.append("/", 1);
+    path.append(m_snapFileName);
+    out = path;
     return 0;
 }

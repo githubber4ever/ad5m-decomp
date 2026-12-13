@@ -106,6 +106,11 @@ public:
     ~QMutex();
     void lock();
     void unlock();
+    // Stock QMutex is 4B (QBasicAtomicPointer d_ptr); guard+mutex
+    // in getInstance proves it: guard @0x6a1f98, mutex @0x6a1f9c
+    // (4B slot), singletonConfig @0x6a1fa0. A pointer member would
+    // make protectedMutex 4B only if d is the sole member -- it is,
+    // but layout must stay void* (4B), not larger.
     void *d;
 };
 
@@ -257,7 +262,7 @@ void Config::initRootConfig()
     root["general"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x0b0));
     root["flashCloud"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x0d8));
     root["polarCloud"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x100));
-    root["camera"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x148));
+    root["cameraInfo"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x148));
     root["network"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x178));
     root["leftExtruderOffset"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x1a0));
     root["webConsole"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x1c8));
@@ -1036,12 +1041,20 @@ void OrcaServer::doCalibration(std::string a, std::string b)
 // SYMBOL: _ZN6Config11getInstanceEv
 Config *Config::getInstance()
 {
-    static QMutex protectedMutex;
-    protectedMutex.lock();
+    // Stock (0xf747c): fast path returns singleton without lock when
+    // already set; slow path locks protectedMutex, rechecks, news
+    // Config (776B), unlocks. Function-local static QMutex guard
+    // is emitted by GCC only when the static is first touched on
+    // every call via the guard check -- keep lock inside the if
+    // block exactly as stock so guard placement matches.
     if (m_singletonConfig == 0) {
-        m_singletonConfig = new Config();
+        static QMutex protectedMutex;
+        protectedMutex.lock();
+        if (m_singletonConfig == 0) {
+            m_singletonConfig = new Config();
+        }
+        protectedMutex.unlock();
     }
-    protectedMutex.unlock();
     return m_singletonConfig;
 }
 
@@ -1050,16 +1063,14 @@ Config *Config::getInstance()
 void Config::initLogConfig()
 {
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    Json::Value &log = *reinterpret_cast<Json::Value *>(raw + 0x020);
     if (root.isMember("log")) {
-        log = root["log"];
+        *reinterpret_cast<Json::Value *>(raw + 0x020) = root["log"];
+        getLogLevel();
+        getLogSaveDir();
     } else {
         setLogLevel(1);
         setLogSaveDir("/opt/test.log");
     }
-    getLogLevel();
-    std::string logDir = getLogSaveDir();
-    (void)logDir;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee260
@@ -1072,7 +1083,9 @@ int Config::getSelectExtruderTemp()
     if (s.size() == 7) {
         int from = s.indexOf(QChar('-'), 0, Qt::CaseSensitive) + 1;
         int to = s.indexOf(QChar('-'), 0, Qt::CaseSensitive);
-        result = s.mid(from, to - from - 1).toInt(0, 10);
+        result = s.mid(from, s.size() - to - 1).toInt(0, 10);
+        m_mutex.unlock();
+        return result;
     }
     m_mutex.unlock();
     return result;
