@@ -15,9 +15,12 @@ enum Icon_Type {
     Icon_Type_Success = 2
 };
 
+// Qt 4.8.6 qstring.h: struct Data { ... } *d; (Data shared_null/
+// shared_empty). Pointer size/layout identical to the old void* stub;
+// name/type match upstream and ff_batch7_ui.cpp's QString stub.
 class QString {
 public:
-    void *d;
+    struct Data *d;
     QString(const QString &other);
     ~QString();
 };

@@ -190,12 +190,17 @@ struct AppLocalIDInfo {
 // ADDRESS: FIRMWAREEXE 0x001d222c
 AppLocalIDInfo::~AppLocalIDInfo() {}
 
+// Canonical names per ff_batch10_net_cloud.cpp: Config::setRegionDomains
+// @0xf47e0 loads JSON keys appUrl@0x3adde0, sliceWeb@0x3ade04,
+// web@0x3ade10, version@0x39792c, report@0x3ade14 in +0x00..+0x10
+// offset order (binary-verified); the old api/s1..s4 spelling here
+// disagreed with that defining TU. Layout unchanged (5 strings).
 struct region_domains {
-    std::string api; // +0x0 (ff_batch10_net_cloud.cpp / ff_batch9_polish.cpp)
-    std::string s1;  // +0x4
-    std::string s2;  // +0x8
-    std::string s3;  // +0xc
-    std::string s4;  // +0x10
+    std::string appUrl;   // +0x00 (JSON key "appUrl" @0x3adde0)
+    std::string sliceWeb; // +0x04 (JSON key "sliceWeb" @0x3ade04)
+    std::string web;      // +0x08 (JSON key "web" @0x3ade10)
+    std::string version;  // +0x0c (JSON key "version" @0x39792c)
+    std::string report;   // +0x10 (JSON key "report" @0x3ade14)
     ~region_domains();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7f04
@@ -361,18 +366,26 @@ struct PrinterInfo {
 // ADDRESS: FIRMWAREEXE 0x0005f9e8
 PrinterInfo::~PrinterInfo() {}
 
+// Canonical per ff_batch8_structs.cpp: StatusRsp{s0,s1,s2,i3,s4,s5,
+// data:StatusRspData{s0..s4}} (11 words, sizeof 0x2c); the old flat
+// s4..s10 spelling here had identical offsets/types, only the tail
+// grouping/names differed. Layout unchanged.
+struct StatusRspData {
+    std::string s0; // +0x18 (StatusRsp::data.s0)
+    std::string s1; // +0x1c
+    std::string s2; // +0x20
+    std::string s3; // +0x24
+    std::string s4; // +0x28
+};
+
 struct StatusRsp {
-    std::string s0; // +0x00 (ff_batch8_structs.cpp StatusRsp; tail is StatusRspData s0..s4 @+0x10)
+    std::string s0; // +0x00 (ff_batch8_structs.cpp StatusRsp)
     std::string s1; // +0x04
     std::string s2; // +0x08
     int i3;          // +0x0c (ff_batch8_structs.cpp StatusRsp)
-    std::string s4; // +0x10 (StatusRspData::s0)
+    std::string s4; // +0x10
     std::string s5; // +0x14
-    std::string s6; // +0x18
-    std::string s7; // +0x1c
-    std::string s8; // +0x20
-    std::string s9; // +0x24
-    std::string s10; // +0x28
+    StatusRspData data; // +0x18..+0x2b (StatusRspData::s0..s4)
     ~StatusRsp();
 };
 // ADDRESS: FIRMWAREEXE 0x0010a8d4

@@ -111,9 +111,20 @@ enum QtMsgType {
     QtFatalMsg = 3
 };
 
+// Qt 4.8.6 qdebug.h: Stream { QTextStream ts; QString buffer; int ref;
+// QtMsgType type; bool space; bool message_output; } *stream; — only
+// the pointer is accessed in this TU, spelling matches upstream
+// (void* was layout-identical but typed opaque).
 class QDebug {
 public:
-    void *stream;
+    struct Stream {
+        void *ts;
+        void *buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+    } *stream;
     QDebug(QtMsgType t);
     ~QDebug();
     QDebug &operator<<(const char *s);
@@ -235,7 +246,7 @@ public:
         Format_RGB444,
         Format_ARGB4444_Premultiplied
     };
-    void *d; // +0x08 (QImageData* upstream)
+    struct QImageData *d; // +0x08 (QImageData* upstream, qimage.h)
     QImage();
     QImage(int width, int height, Format format);
     QImage(const QImage &other);
