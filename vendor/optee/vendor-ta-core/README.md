@@ -40,4 +40,4 @@ Clean source-only reconstructions for G02 OP-TEE (`optee.bin`, stock 300,248 B, 
 
 ## Integration into `tools/build/build-stock-optee.sh`
 
-Patches `0022`..`0025` live canonically in `vendor/optee/stock-patches/` (alongside wiring patch `0026-source-vendor-ce-sid-and-sunxi-utils-wiring.patch`), and `tools/build/build-stock-optee.sh` applies `0001`..`0026` with `patch --batch --forward --fuzz=0 -p1` and copies `vendor/optee/vendor-ta-core/sunxi_utils.c` plus `vendor/optee/vendor-ce-sid/*.{c,h}` into the extracted upstream source tree.
+Patches `0022`..`0025` live canonically in `vendor/optee/stock-patches/` (alongside wiring patch `0026-source-vendor-ce-sid-and-sunxi-utils-wiring.patch`), and `tools/build/build-stock-optee.sh` applies its `patches` list (`0001`..`0041`, excluding the post-copy set) plus its `post_copy_patches` list (`0032`, `0034`, `0037`, `0039`, `0042`..`0046`) from `vendor/optee/stock-patches/` with `patch --batch --forward --fuzz=0 -p1`, copies `vendor/optee/vendor-ta-core/sunxi_utils.c` plus `vendor/optee/vendor-ce-sid/*.{c,h}` into the extracted upstream source tree, then applies the post-copy patches.

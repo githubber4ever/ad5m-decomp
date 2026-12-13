@@ -6,6 +6,7 @@ import sys
 
 STAMP = 0x5F0A6C39
 FDT_MAGIC = b'\xd0\x0d\xfe\xed'
+BOOT_SLOT_SIZE = 0x400000
 
 
 def header(image):
@@ -63,9 +64,6 @@ def reference_dtb(image):
     return matches[0]
 
 
-BOOT_SLOT_SIZE = 0x400000
-
-
 def pack_standalone(core, dtb):
     alignment = header(core)
     validate_dtb(dtb)
@@ -96,7 +94,7 @@ def pack(core, dtb, reference):
 
 
 def read(path):
-    if path.stat().st_size > 0x400000:
+    if path.stat().st_size > BOOT_SLOT_SIZE:
         raise ValueError('AD5M U-Boot input exceeds its four-MiB boot slot')
     return path.read_bytes()
 

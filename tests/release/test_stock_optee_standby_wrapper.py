@@ -9,7 +9,37 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 PATCH = ROOT / 'vendor/optee/stock-patches/0008-source-standby-wrapper.patch'
-CROSS = str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+
+
+def _find_cross() -> str:
+    """Pinned Linaro 5.3.1 prefix, honouring CROSS_COMPILE like the build scripts.
+
+    Falls back to build/toolchains/ (the link-worktree-build layout) and to
+    the primary checkout in a git worktree (vendor/toolchains/ is untracked
+    there, see tools/setup.sh PRIMARY_ROOT) so this gate runs instead of
+    silently skipping on worktree checkouts.
+    """
+    candidates = [
+        os.environ.get('CROSS_COMPILE', ''),
+        str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+        str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+    ]
+    try:
+        common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
+                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        common = ''
+    if common:
+        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
+        candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+        candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+    for prefix in candidates:
+        if prefix and Path(prefix + 'gcc').is_file():
+            return prefix
+    return candidates[1]
+
+
+CROSS = _find_cross()
 
 
 @unittest.skipUnless(shutil.which(CROSS + 'gcc'), 'pinned Linaro 5.3.1 required')
