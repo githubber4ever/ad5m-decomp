@@ -248,20 +248,39 @@ struct FileInfo {
 ffsdk::FileInfo::FileInfo() {}
 
 // 0x00275540
-ffsdk::FileInfo::FileInfo(FileInfo &&other) {}
+ffsdk::FileInfo::FileInfo(FileInfo &&other)
+    : type(other.type), size(other.size), mtime(other.mtime),
+      name(static_cast<std::string &&>(other.name)),
+      user(static_cast<std::string &&>(other.user))
+{
+}
 
 // 0x002776d0
 FileInfo &ffsdk::FileInfo::operator=(FileInfo &&other) {
+    type = other.type;
+    size = other.size;
+    mtime = other.mtime;
+    name = static_cast<std::string &&>(other.name);
+    user = static_cast<std::string &&>(other.user);
     return *this;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002787cc
 FileInfo &ffsdk::FileInfo::operator=(const FileInfo &other) {
+    type = other.type;
+    size = other.size;
+    mtime = other.mtime;
+    name = other.name;
+    user = other.user;
     return *this;
 }
 
 // 0x00278880
-ffsdk::FileInfo::FileInfo(const FileInfo &other) {}
+ffsdk::FileInfo::FileInfo(const FileInfo &other)
+    : type(other.type), size(other.size), mtime(other.mtime),
+      name(other.name), user(other.user)
+{
+}
 
 struct AsyncCopyParam {
     std::string src;
