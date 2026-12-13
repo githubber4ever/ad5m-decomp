@@ -17,7 +17,7 @@ for i in "$@"; do
             (
                 trap - INT QUIT TSTP
                 set stop
-                # shellcheck disable=SC1090
+                # shellcheck disable=SC1090  # S??* scripts are board-provided at runtime
                 . "$i"
             )
             ;;

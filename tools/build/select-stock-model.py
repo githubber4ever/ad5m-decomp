@@ -116,7 +116,13 @@ def resolve_klipper_includes(
                         )
                     else:
                         glob_pattern = f"{glob.escape(str(cfg_path.parent))}/{spec}"
-                    matches = sorted(Path(p).resolve() for p in glob.glob(glob_pattern))
+                    # Klipper glob includes name files only; skip directories
+                    # (e.g. a "*.cfg" directory) instead of crashing on read.
+                    matches = sorted(
+                        Path(p).resolve()
+                        for p in glob.glob(glob_pattern)
+                        if Path(p).is_file()
+                    )
                     if not matches:
                         raise FileNotFoundError(
                             f"Klipper [include {spec}] in {cfg_path}:{lineno} matched zero files"
