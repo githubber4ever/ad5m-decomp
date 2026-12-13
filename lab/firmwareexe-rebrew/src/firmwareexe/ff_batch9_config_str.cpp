@@ -766,7 +766,8 @@ struct AppPostStatus {
     ~AppPostStatus();
 };
 // ADDRESS: FIRMWAREEXE 0x001d1bbc
-AppPostStatus::~AppPostStatus() = default;
+// SYMBOL: _ZN13AppPostStatusD1Ev
+AppPostStatus::~AppPostStatus() {}
 
 // ADDRESS: FIRMWAREEXE 0x000f126c
 void Config::initNetworkConfig()

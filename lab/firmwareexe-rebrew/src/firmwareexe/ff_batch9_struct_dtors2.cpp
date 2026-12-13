@@ -6,7 +6,8 @@ struct CameraRun {
     ~CameraRun();
 };
 // ADDRESS: FIRMWAREEXE 0x000f83bc
-CameraRun::~CameraRun() = default;
+// SYMBOL: _ZN9CameraRunD1Ev
+CameraRun::~CameraRun() {}
 
 struct AppPrintingInfo {
     std::string s_0; // +0x00
@@ -19,7 +20,8 @@ struct AppPrintingInfo {
     ~AppPrintingInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x001d19e8
-AppPrintingInfo::~AppPrintingInfo() = default;
+// SYMBOL: _ZN15AppPrintingInfoD1Ev
+AppPrintingInfo::~AppPrintingInfo() {}
 
 struct StatusDetailInl {
     std::string s0;  // +0x00
@@ -52,4 +54,5 @@ struct PrinterStatus {
     ~PrinterStatus();
 };
 // ADDRESS: FIRMWAREEXE 0x0010afb4
-PrinterStatus::~PrinterStatus() = default;
+// SYMBOL: _ZN13PrinterStatusD1Ev
+PrinterStatus::~PrinterStatus() {}
