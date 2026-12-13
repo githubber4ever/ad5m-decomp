@@ -137,7 +137,10 @@ class NetworkServer : public CommServer {
 public:
     bool m_flag;                       // +0x10
     uint8_t pad11[0x03];
-    int m_timeout;                     // +0x14
+    // +0x14 canonical m_bufSize (ff_batch9_o0_sdk2.cpp: ctor arg
+    // stored @0x278f7c used as receive bufSize @0x279666, never a
+    // timeout). Renamed from m_timeout; offset/size unchanged.
+    int m_bufSize;                     // +0x14
     std::string m_ip;                  // +0x18
     unsigned int m_port;               // +0x1c
     int m_backlog;                     // +0x20
@@ -154,11 +157,11 @@ public:
     // unchanged, but the unsigned spelling conflicted across TUs.
     int maxConnection();
     void setMaxConnection(int n);
-    // Canonical spelling per ffsdk.cpp / ff_batch9_o0_sdk2.cpp
-    // (uint32_t == unsigned int on ARM32 ILP32); definition lives in
-    // ffsdk.cpp, decl only here.
+    // Canonical spelling per ffsdk.cpp (uint32_t crc32 return +
+    // crcTable); definition lives there, decl only here. Return
+    // type is not mangled, so this TU's codegen is unchanged.
     static uint32_t crcTable[256]; // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808, .bss, 1024B
-    static unsigned int crc32(const char *buf, int len);
+    static uint32_t crc32(const char *data, int len);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00279028
@@ -229,12 +232,79 @@ extern void *threadStatus(void *arg);
 // mutexes +0x38/+0xe0/+0xfc, callbacks from +0x114, m_thread +0x17c,
 // m_attr +0x180). The full evidenced member spelling below replaces the
 // former pad[0x17c] (same offsets/sizeof; this TU accesses only the tail,
-// so codegen is unchanged). PrinterInfo/PrinterStatus typed as opaque
-// byte arrays of canonical sizeof (0x30/0x90) here: no member of either
-// is accessed in this TU, and spelling their string/vector members would
-// add ctor/dtor calls to nothing. StatusRsp is fwd-declared only for the
-// +0x114 callback signature (as in ffupserver.cpp).
+// so codegen is unchanged). PrinterInfo/StatusDetail/PrinterStatus are
+// spelled with their canonical ff_batch8_structs.cpp member names/types
+// (JSON-key evidence there; sizes 0x30/0x70/0x90 unchanged): no member of
+// either is accessed in this TU, and declaring the structs here adds no
+// ctor/dtor call (none is defined or default-constructed here).
+// StatusRsp is fwd-declared only for the +0x114 callback signature
+// (as in ffupserver.cpp).
 struct StatusRsp;
+
+// Canonical per ff_batch8_structs.cpp PrinterInfo (registerPrinter
+// @0x2c7534 JSON keys at +0x00..+0x2c; sizeof 0x30).
+struct PrinterInfo {
+    std::string registrationCode; // +0x00
+    std::string printerName;      // +0x04
+    std::string vid;              // +0x08
+    std::string pid;              // +0x0c
+    std::string sn;               // +0x10
+    std::string mac;              // +0x14
+    std::string printerType;      // +0x18
+    std::string measure;          // +0x1c
+    int extruderCount;            // +0x20
+    int extruderSepCount;         // +0x24
+    std::string version;          // +0x28
+    std::string authToken;        // +0x2c
+    PrinterInfo &operator=(const PrinterInfo &other);
+};
+
+// Canonical per ff_batch8_structs.cpp StatusDetail (status2json
+// @0x2c875c JSON keys; sizeof 0x70).
+struct StatusDetail {
+    std::string printerName;       // +0x00
+    std::string registrationCode;  // +0x04
+    std::string firmwareVersion;   // +0x08
+    std::string printerType;       // +0x0c
+    std::string measure;           // +0x10
+    std::string ipAddress;         // +0x14
+    int door;                      // +0x18
+    int filament;                  // +0x1c
+    int cumulativeFilament;        // +0x20
+    std::string jobId;             // +0x24
+    std::string jobStatus;         // +0x28
+    int jobErrorCode;              // +0x2c
+    std::string gcodePath;         // +0x30
+    std::string gcodeName;         // +0x34
+    std::string tmpModel;          // +0x38
+    std::string support;           // +0x3c
+    int printProgress;             // +0x40
+    int duration;                  // +0x44
+    struct Pair { int a; int b; };
+    Pair curTemps;                 // +0x48
+    Pair targetTemps;            // +0x50
+    int platformCurTemp;         // +0x58
+    int platformTargetTemp;      // +0x5c
+    int downloadProgress;        // +0x60
+    int estimateTime;            // +0x64
+    int estimateLengthRight;     // +0x68
+    int estimateLengthLeft;      // +0x6c (sizeof = 0x70)
+};
+
+// Canonical per ff_batch8_structs.cpp PrinterStatus (status2json
+// outer object; sizeof 0x90).
+struct PrinterStatus {
+    std::string registrationCode;  // +0x00
+    std::string sn;                // +0x04
+    std::string mac;               // +0x08
+    std::string authToken;         // +0x0c
+    std::string status;            // +0x10
+    int errorCode;                 // +0x14
+    std::string message;           // +0x18
+    StatusDetail detail;           // +0x1c (0x70 -> +0x8c)
+    std::string snapshot;          // +0x8c
+    PrinterStatus &operator=(const PrinterStatus &other);
+};
 
 class NetworkManager;
 
@@ -242,9 +312,9 @@ class CloudClient {
 public:
     NetworkManager *m_netMgr;                     // +0x00
     std::string m_baseUrl;                        // +0x04
-    uint8_t m_printerInfo[0x30];                  // +0x08 (PrinterInfo, ff_batch8_cloud_upserver.cpp)
+    PrinterInfo m_printerInfo;                    // +0x08 (0x30 -> +0x38)
     pthread_mutex_t m_infoMutex;                  // +0x38 (0x18 -> +0x50)
-    uint8_t m_status[0x90];                       // +0x50 (PrinterStatus, canonical)
+    PrinterStatus m_status;                       // +0x50 (0x90 -> +0xe0)
     pthread_mutex_t m_statusMutex;                // +0xe0 (0x18 -> +0xf8)
     int m_interval;                               // +0xf8
     pthread_mutex_t m_intervalMutex;              // +0xfc (0x18 -> +0x114)
@@ -277,9 +347,11 @@ int CloudClient::run()
     return 0;
 }
 
+// Canonical per ff_batch10_o0_sdk2.cpp MemoryStruct (curl write
+// callback userdata: memory/size/cap at +0x00/+0x04/+0x08).
 struct WriteBuffer {
-    char *data;
-    size_t len;
+    char *memory;
+    size_t size;
     size_t cap;
 };
 
@@ -294,21 +366,21 @@ size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, v
 {
     size_t total = size * nmemb;
     WriteBuffer *buf = (WriteBuffer *)userdata;
-    if (buf->data == 0) {
-        buf->data = (char *)malloc(total + 1);
-        if (buf->data == 0) {
+    if (buf->memory == 0) {
+        buf->memory = (char *)malloc(total + 1);
+        if (buf->memory == 0) {
             return 0;
         }
     } else {
-        char *p = (char *)realloc(buf->data, buf->len + total + 1);
+        char *p = (char *)realloc(buf->memory, buf->size + total + 1);
         if (p == 0) {
             return 0;
         }
-        buf->data = p;
+        buf->memory = p;
     }
-    memcpy(buf->data + buf->len, ptr, total);
-    buf->len += total;
-    buf->cap = buf->len + 1;
+    memcpy(buf->memory + buf->size, ptr, total);
+    buf->size += total;
+    buf->cap = buf->size + 1;
     return total;
 }
 
@@ -328,13 +400,19 @@ enum PackageType {
 };
 
 // Canonical CheckParam/DownloadParam per ff_batch8_cloud_upserver.cpp /
-// ff_batch10_o0_sdk2.cpp (PkgVersionInfo hdrVersion 0x1c at +0x14,
-// versions vector 12B at +0x30). Members spelled with the same types
-// those TUs evidence; PkgVersionInfo's own members are not accessed
-// here, so it stays an opaque 0x1c block. Sizeof unchanged (0x3c).
-// The operator= decl is kept: checkUpdate assigns m_checkParam = param.
+// ff_batch8_structs.cpp (PkgVersionInfo hardwareVersion 0x1c at +0x14,
+// versions vector 12B at +0x30; sizeof 0x3c unchanged). PkgVersionInfo
+// members spelled canonically (type/major/minor/patch/appId/platform/
+// buildTime); none is accessed here, so no codegen change. The
+// operator= decl is kept: checkUpdate assigns m_checkParam = param.
 struct PkgVersionInfo {
-    uint8_t pad[0x1c]; // PackageType type, major/minor/patch/appId/platform, time_t buildTime
+    PackageType type; // +0x00
+    int major;        // +0x04
+    int minor;        // +0x08
+    int patch;        // +0x0c
+    int appId;        // +0x10
+    int platform;     // +0x14
+    int buildTime;    // +0x18 time_t slot (4B on ARM32; <time.h> not included here)
 };
 
 struct CheckParam {
@@ -348,18 +426,38 @@ struct CheckParam {
     CheckParam &operator=(const CheckParam &other);
 };
 
+// Canonical per ff_batch8_structs.cpp DownloadParam (vid/pid/
+// sessionId JSON keys, pkgs vector<PkgDownloadInfo> 12B at +0x0c).
+struct PkgDownloadInfo {
+    PackageType type;   // +0x00
+    std::string ver;    // +0x04
+    std::string url;    // +0x08
+    std::string savePath; // +0x0c
+};
+
 struct DownloadParam {
-    std::string vid;       // +0x8c (member offset in UpdateServerImpl)
+    std::string vid;       // +0x00 (member at UpdateServerImpl +0x8c)
     std::string pid;
     std::string sessionId;
-    uint8_t pkgs[0x0c];    // vector<PkgDownloadInfo>, 12B (no access here)
+    std::vector<PkgDownloadInfo> pkgs; // +0x0c (12B -> 0x18)
 }; // 0x18
 
-// Canonical PackageUpdateInfo per ff_batch8_cloud_upserver.cpp (0x18:
-// int code, string msg/sessionId, vector pkgs 12B). The 0x10 spelling
-// in ff_batch10_o0_sdk2.cpp/ffupserver.cpp omits the +0x14 word; 0x18
-// here is sizeof-evidence and does not affect offsets in this TU.
-struct PackageInfo;
+// Canonical PackageUpdateInfo/PackageInfo per
+// ff_batch8_cloud_upserver.cpp / ff_batch8_structs.cpp (PackageInfo
+// 0x20: type/forceUpdate/buildTime/ver/md5/url/changelistZhCN/
+// changelistEn; PackageUpdateInfo 0x18). PackageInfo members are
+// not accessed here (pkgs vector only); spelling them keeps the
+// vector instantiation canonical with no codegen change in this TU.
+struct PackageInfo {
+    PackageType type;              // +0x00
+    int forceUpdate;               // +0x04
+    int buildTime;                 // +0x08 time_t slot (4B; <time.h> not included)
+    std::string ver;               // +0x0c
+    std::string md5;               // +0x10
+    std::string url;               // +0x14
+    std::string changelistZhCN;    // +0x18
+    std::string changelistEn;      // +0x1c
+};
 
 struct PackageUpdateInfo {
     int code;                            // +0x00
@@ -452,21 +550,21 @@ size_t ffupserver::NetworkManager::write_func_common(void *ptr, size_t size, siz
 {
     size_t total = size * nmemb;
     WriteBuffer *buf = (WriteBuffer *)userdata;
-    if (buf->data == 0) {
-        buf->data = (char *)malloc(total + 1);
-        if (buf->data == 0) {
+    if (buf->memory == 0) {
+        buf->memory = (char *)malloc(total + 1);
+        if (buf->memory == 0) {
             return 0;
         }
     } else {
-        char *p = (char *)realloc(buf->data, buf->len + total + 1);
+        char *p = (char *)realloc(buf->memory, buf->size + total + 1);
         if (p == 0) {
             return 0;
         }
-        buf->data = p;
+        buf->memory = p;
     }
-    memcpy(buf->data + buf->len, ptr, total);
-    buf->len += total;
-    buf->cap = buf->len + 1;
+    memcpy(buf->memory + buf->size, ptr, total);
+    buf->size += total;
+    buf->cap = buf->size + 1;
     return total;
 }
 

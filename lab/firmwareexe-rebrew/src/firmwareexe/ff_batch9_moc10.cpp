@@ -5,6 +5,7 @@
 // Kept separate from the -O2 dialog-slot TUs per moc boundary;
 // qt_meta_data/stringdata order documented at SetFanDialog below. Flags
 // per rebrew-functions.toml (-O2). Do not merge across -O0/-O2.
+#include <stdint.h>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as moc02 in this batch / moc_serial_object.cpp);
@@ -63,8 +64,26 @@ public:
 // cmp r1,#3; tbb -> on_chamberDec/Inc/clearFanSwitch/toolButton (cases 0..3,
 // matching qt_meta_data order + switch below). Indices must not be
 // reordered without updating qt_meta_data_* in the moc TU.
+// Canonical member head per ff_batch11_dialogs.cpp SetFanDialog
+// (ui +0x14, pad +0x18, m_chamberSpeed +0x1c, m_serial +0x20) and
+// its Ui::SetFanDialog (label_04 +0x04; chamber slots load ui then
+// label_04, dec/inc m_chamberSpeed, send via m_serial @0x19a3d8/
+// 0x19a5e0). Declared here (moc TU touches none of them) so the
+// class shape matches the canonical TU; no codegen change.
+namespace Ui {
+struct SetFanDialog {
+    uint8_t pad_00[0x04];
+    void *label_04; // +0x04 QLabel slot (4B ptr-sized stub)
+};
+}
+class SerialObject;
+
 class SetFanDialog : public QDialog {
 public:
+    Ui::SetFanDialog *ui; // +0x14
+    uint8_t pad_18[4];      // +0x18
+    float m_chamberSpeed;   // +0x1c
+    SerialObject *m_serial; // +0x20
     void on_chamberDec_clicked();
     void on_chamberInc_clicked();
     void on_clearFanSwitch_clicked();

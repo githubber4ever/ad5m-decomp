@@ -158,15 +158,24 @@ void Home::on_ossInfo_clicked()
 
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
-    // Canonical head per ff_batch11_print_wifi.cpp ShowFileList:
-    // QList<QString> m_selectedList +0x14 (4B), pad +0x18 (8B), vector
-    // m_queue +0x20 (12B) -> m_fromWhere +0x2c. Typed as opaque bytes
-    // here: no member before +0x2c is accessed in this TU.
+    // Canonical head per ff_batch11_print_wifi.cpp ShowFileList
+    // (m_selectedList +0x14 QList 4B, m_queue +0x20 vector 12B,
+    // m_fromWhere +0x2c, m_bSubDir +0x32, m_bPreBuildCopy +0x33,
+    // m_curPath +0x38, ui +0x40, m_clickBtns +0x44, m_bgFrames +0x5c,
+    // m_checkBox +0x74). Size-typed pads here: no member before
+    // m_checkBox is accessed in this TU, and QList<QString> needs
+    // the real Qt headers (not on this TU's recorded include path).
     uint8_t pad0[0x28];
     int m_fromWhere;           // +0x2c (canonical, ff_batch11_print_wifi.cpp)
-    // +0x30..+0x33 m_bSubDir/m_bPreBuildCopy, +0x38 m_curPath, +0x44
-    // m_clickBtns[6], +0x5c m_bgFrames[6] (canonical) -- not accessed here.
-    uint8_t pad1[0x44];
+    uint8_t pad_30[2];
+    bool m_bSubDir;            // +0x32 (canonical)
+    bool m_bPreBuildCopy;      // +0x33 (canonical)
+    uint8_t pad_34[4];
+    void *m_curPath;           // +0x38 QString slot (4B ptr-sized stub)
+    uint8_t pad_3c[4];
+    void *ui;                  // +0x40 Ui_ShowFileList* (canonical)
+    QPushButton *m_clickBtns[6]; // +0x44 (canonical)
+    QWidget *m_bgFrames[6];    // +0x5c (canonical)
     QCheckBox *m_checkBox[6];  // +0x74..0x88 (canonical)
 
     void initLocalFileWidget();
@@ -218,12 +227,16 @@ struct Ui_PreBuild {
     // +0x0c..+0x17 unattested here.
     uint8_t pad[0x08];
     QPushButton *btnCopy; // +0x08
+    uint8_t pad_0c[0x0c];
+    QPushButton *btnBoxLevel; // +0x18 (canonical, ff_batch11_print_wifi.cpp)
 };
 
 class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog
 public:
     uint8_t pad0[0x10];
     Ui_PreBuild *ui; // +0x14 (canonical, ff_batch11_print_wifi.cpp PreBuild ui +0x14)
+    uint8_t pad_18[4];       // +0x18
+    void *m_filePath;        // +0x1c QString slot (canonical)
 
     void sig_endUncompress();
     void on_btnBoxLevel_clicked();
@@ -270,10 +283,11 @@ struct NetworkWifiUi {
 
 class NetworkWifi : public QDialog { // _ZTI11NetworkWifi base _ZTI7QDialog
 public:
+    static NetworkWifi *instNetworkWifi; // _ZN11NetworkWifi15instNetworkWifiE @0x6a1e2c
     uint8_t pad0[0x10];
-    NetworkWifiUi *ui; // +0x14 (QWidget vptr+QObject dpointer; target closeKeyboard ldr [r0,#20])
+    NetworkWifiUi *ui; // +0x14 (target closeKeyboard ldr [r0,#0x14], then [ui,#0x24])
     uint8_t pad1[0x6c];
-    void *m_keyboard;  // +0x84
+    void *m_keyboard;  // +0x84 (str.w r2,[r0,#0x84] @0xdc754)
 
     void closeKeyboard();
     void enableSwitch();
@@ -322,8 +336,14 @@ void SetTempDialog::on_stop_clicked()
 
 class SetParameter : public QDialog {
 public:
-    uint8_t pad0[0x1c];
-    int m_cur; // +0x20
+    // Canonical per ff_batch11_dialogs.cpp SetParameter (ui +0x14,
+    // m_max +0x18, m_min +0x1c, m_cur +0x20; ui typed opaque here).
+    // Stub QDialog base is 4B here vs 0x14 real, so pad0 is 0x10.
+    uint8_t pad0[0x10];
+    void *ui;   // +0x14 Ui::SetParameter*
+    int m_max;  // +0x18
+    int m_min;  // +0x1c
+    int m_cur;  // +0x20
 
     void sig_sendValue(int val);
     void on_ok_clicked();
@@ -349,8 +369,21 @@ void SetParameter::on_cancel_clicked()
 
 class UpdateMainDialog : public QDialog {
 public:
-    uint8_t pad0[0x24];
-    QTimer *m_timer; // +0x28
+    // Canonical per ff_batch8_ui_dialogs.cpp UpdateMainDialog ctor
+    // 0x183300 (m_isForce2 +0x1c, m_isForce +0x1d, ui +0x20,
+    // m_b24/m_b25 +0x24/+0x25, m_timer +0x28, m_first +0x2c;
+    // ff_batch11_dialogs.cpp agrees on m_isForce/ui). Names at
+    // +0x1c/+0x24/+0x25 are unverified in both TUs; kept opaque.
+    uint8_t pad0[0x18]; // stub QDialog 4B vs 0x14 real (see SetParameter)
+    uint8_t m_b1c;           // +0x1c (canonical slot, name unverified)
+    bool m_isForce;          // +0x1d
+    uint8_t pad1e[2];
+    void *ui;                // +0x20 Ui::UpdateMainDialog*
+    uint8_t m_b24;           // +0x24 (name unverified)
+    uint8_t m_b25;           // +0x25 (name unverified)
+    uint8_t pad26[2];
+    QTimer *m_timer;         // +0x28
+    bool m_first;            // +0x2c
 
     void on_btnRecord_clicked();
     void on_btnUpdate_clicked();
@@ -405,12 +438,21 @@ void NimLogoutCB(const char *, const void *);
 
 class NimManager : public QObject {
 public:
-    uint8_t pad0[0x24];
-    bool m_connectStatus; // +0x28 (canonical NimManager layout, nim_manager.cpp; QObject vptr at +0)
-    bool m_kickout;       // +0x29 (nim_manager.cpp doKickout)
-    uint8_t pad2[0x0a]; // +0x2a..+0x33; canonical nim_manager.cpp has
-    // m_b30 bool at +0x30 here (ff_batch10_net_cloud sendP2PDataMsg toggle)
-    bool m_delayLogin;    // +0x34 (nim_manager.cpp delayLogin)
+    // Canonical per nim_manager.cpp (QObject 8B; m_s1c/m_s20
+    // std::string targets of sendP2PDataMsg, m_b30 toggle there).
+    // std::string is 4B on this target; only +0x28/+0x29/+0x34 are
+    // touched here, and spelling the strings adds no ctor calls
+    // (no NimManager ctor defined in this TU).
+    uint8_t pad0[0x18];      // stub QObject 4B vs 8B real: +0x04..+0x1b
+    void *m_s1c;             // +0x1c std::string slot (4B)
+    void *m_s20;             // +0x20 std::string slot (4B)
+    uint8_t pad24[0x04];     // +0x24..+0x27
+    bool m_connectStatus;    // +0x28
+    bool m_kickout;          // +0x29
+    uint8_t pad2a[0x06];
+    bool m_b30;              // +0x30 (sendP2PDataMsg toggle)
+    uint8_t pad31[0x03];
+    bool m_delayLogin;       // +0x34
 
     void sigNimLoginFailed();
     void stopConnectNim();
