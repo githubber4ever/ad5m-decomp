@@ -2,6 +2,7 @@
 #include <QtCore/QMetaObject>
 #include <QtCore/QString>
 #include <QtCore/QTimer>
+#include <QtGui/QDialog>
 #include <QtGui/QIcon>
 #include <QtGui/QLabel>
 #include <QtGui/QLineEdit>
@@ -44,7 +45,10 @@ public:
 
 GetConfigFile *getConfigFile();
 
-class WaitMovieDialog : public QWidget {
+// Stock base is QDialog: _ZTI15WaitMovieDialog -> _ZTI7QDialog and
+// _ZN15WaitMovieDialog16staticMetaObjectE superdata ->
+// _ZN7QDialog16staticMetaObjectE (.rodata, 0x3d89d8). QWidget was wrong.
+class WaitMovieDialog : public QDialog {
 public:
     uint8_t pad_14[0x28 - 0x14];
     static WaitMovieDialog *instWaitMovieDialog;
@@ -154,7 +158,10 @@ struct MachineInfo {
 
 } // namespace Ui
 
-class MoreInfo : public QWidget {
+// Stock base is QDialog: _ZTI8MoreInfo -> _ZTI7QDialog, staticMetaObject
+// (0x3d6218) super = _ZN7QDialog16staticMetaObjectE, qt_metacall PLT ->
+// QDialog::qt_metacall, 100 methods / 1 signal in qt_meta_data_MoreInfo.
+class MoreInfo : public QDialog {
 public:
     Ui::MoreInfo *ui;         // 0x14
     SerialObject *m_serial;   // 0x18
@@ -239,7 +246,9 @@ public:
     void on_tempDec_clicked();
 };
 
-class MachineInfo : public QWidget {
+// Stock base is QDialog: _ZTI11MachineInfo -> _ZTI7QDialog, staticMetaObject
+// super = _ZN7QDialog16staticMetaObjectE (same evidence as MoreInfo).
+class MachineInfo : public QDialog {
 public:
     Ui::MachineInfo *ui;      // 0x14
 
