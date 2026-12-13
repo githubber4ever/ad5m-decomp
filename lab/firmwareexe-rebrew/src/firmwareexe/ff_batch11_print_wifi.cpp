@@ -16,7 +16,33 @@
 #include <pthread.h>
 #include <stdint.h>
 #include <string>
+#include <cctype>
+#include <unistd.h>
 #include <vector>
+
+#include <QtCore/QTextStream>
+
+class QDebug {
+    struct Stream {
+        Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
+        QTextStream ts;
+        QString buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+    } *stream;
+public:
+    inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    ~QDebug();
+    inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
+    inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
+    inline QDebug &operator<<(char t) { stream->ts << t; return maybeSpace(); }
+    inline QDebug &operator<<(const QString &t) { stream->ts << '"' << t << '"'; return maybeSpace(); }
+};
+
+inline QDebug qDebug() { return QDebug(QtDebugMsg); }
+inline QDebug qCritical() { return QDebug(QtCriticalMsg); }
 
 extern template int QList<QString>::indexOf(const QString &, int) const;
 
@@ -384,6 +410,10 @@ public:
     void slot_click_btn_pressed();
     void slot_click_btn_released();
     void initLocalFileWidget();
+    void copySuccessful();
+    void copyFail();
+    void sig_copySuccessful();
+    void sig_copyFail();
 };
 
 // ADDRESS: FIRMWAREEXE 0x00067988
@@ -464,6 +494,26 @@ void ShowFileList::on_listChara_clicked()
     update();
 }
 
+// ADDRESS: FIRMWAREEXE 0x0006a5ec
+// SYMBOL: _ZN12ShowFileList14copySuccessfulEv
+void ShowFileList::copySuccessful()
+{
+    qCritical() << "../source/UI/showFileList.cpp" << __FUNCTION__;
+    m_bPreBuildCopy = false;
+    sig_copySuccessful();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0006a4a4
+// SYMBOL: _ZN12ShowFileList8copyFailEv
+void ShowFileList::copyFail()
+{
+    qCritical() << "../source/UI/showFileList.cpp" << __FUNCTION__;
+    m_bSubDir = false;
+    m_bPreBuildCopy = false;
+    m_curPath = "";
+    sig_copyFail();
+}
+
 // ============================================================
 // PlayCameraVideo & NetworkWifi
 // ============================================================
@@ -510,7 +560,22 @@ void PlayCameraVideo::slot_copyFail()
 
 class NetworkWifi : public QWidget {
 public:
+    static NetworkWifi *instNetworkWifi;
+    struct Ui {
+        uint8_t pad_00[0x14];
+        QWidget *w14; // +0x14
+    };
+    Ui *ui;             // +0x14 (QWidget base is 0x14 bytes here:
+                        // vptr/d-ptr + pad as in sibling stub classes)
+    uint8_t pad_18[0x24 - 0x18];
+    int m_field24;      // +0x24
+    uint8_t pad_28[0x7c - 0x28];
+    int m_field7c;      // +0x7c
+
     void openOneLabelDialog(QString text);
+    void showList();
+    void hideOneLableDialog();
+    std::string trim(const std::string &str);
 };
 
 // ADDRESS: FIRMWAREEXE 0x000dc690
@@ -524,6 +589,50 @@ void NetworkWifi::openOneLabelDialog(QString text)
     }
     WaitMovieDialog::instWaitMovieDialog->show();
     update();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000df9fc
+// SYMBOL: _ZN11NetworkWifi18hideOneLableDialogEv
+void NetworkWifi::hideOneLableDialog()
+{
+    // Stock networkWifi.cpp TU: instNetworkWifi sits 16B after the
+    // file-local ICON_PATH QString in .bss (0x6a1e1c -> 0x6a1e2c);
+    // reference encodes the load as [ICON_PATH,#16].
+    NetworkWifi **instSlot = reinterpret_cast<NetworkWifi **>(reinterpret_cast<char *>(&ICON_PATH) + 16);
+    if (*instSlot == 0)
+        return;
+    if (m_field24 == 1)
+        return;
+    showList();
+    sleep(1);
+    if (m_field7c <= 1)
+        ui->w14->setVisible(false);
+    else
+        ui->w14->setVisible(true);
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog *w = WaitMovieDialog::instWaitMovieDialog;
+        WaitMovieDialog::instWaitMovieDialog = 0;
+        delete w;
+    }
+    QCoreApplication::processEvents();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc78c
+// SYMBOL: _ZN11NetworkWifi4trimERKSs
+std::string NetworkWifi::trim(const std::string &str)
+{
+    if (str.empty()) {
+        return str;
+    }
+    std::string::const_iterator first = str.begin();
+    while (first != str.end() && std::isspace(static_cast<unsigned char>(*first))) {
+        ++first;
+    }
+    std::string::const_iterator last = str.end();
+    while ((last - 1) - first > 0 && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
+        --last;
+    }
+    return std::string(first, last);
 }
 
 // ============================================================
@@ -699,7 +808,9 @@ struct PrintSetInfo {
 };
 
 struct Ui_Print {
-    uint8_t pad_00[0xc4];
+    uint8_t pad_00[0x98];
+    QLabel *beforeM114Label;    // +0x98
+    uint8_t pad_9c[0xc4 - 0x9c];
     QLabel *statusLabel;        // +0xc4
     uint8_t pad_c8[0x140 - 0xc8];
     QWidget *infoPage;          // +0x140
@@ -752,6 +863,7 @@ public:
     void on_info_clicked();
     void on_infoAdm_clicked();
     void on_exclude_clicked();
+    void slot_beforeM114(QString file);
 };
 
 // ADDRESS: FIRMWAREEXE 0x0012f0b4
@@ -807,6 +919,15 @@ void Print::on_exclude_clicked()
 {
     DrawWidget::instDrawWidget = new DrawWidget(m_exclude, 0);
     DrawWidget::instDrawWidget->show();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00135670
+// SYMBOL: _ZN5Print15slot_beforeM114E7QString
+void Print::slot_beforeM114(QString file)
+{
+    qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << file;
+    ui->beforeM114Label->setText(file);
+    update();
 }
 
 // Consolidated from ff_batch8_ui_extra.cpp (same -O2 Print TU);
