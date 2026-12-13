@@ -53,10 +53,21 @@ enum Table_Diaplay_Mode {
     MODE_SIGN = 3
 };
 
+namespace Ui {
+class Keyboard;
+}
+
+// Canonical Keyboard head, cross-checked with ff_batch11_kb_temp.cpp:
+//   +0x14 Ui::Keyboard *ui  (ui->lineEdit there; stub QDialog base is 8B,
+//                            so bytes 0x08..0x13 stay pad, ui lands at +0x14)
+//   +0x18 m_mode            (m_unk18 at +0x18 there; enum values/stores here)
+// Later members (m_specialPage +0x1c, letter/special buttons, m_text,
+// m_hidePasswd) are not accessed by this TU, so they stay undeclared here.
 class Keyboard : public QDialog {
 public:
-    uint8_t pad0[0x10];
-    Table_Diaplay_Mode m_mode; // +0x18
+    uint8_t pad0[0xc];
+    Ui::Keyboard *ui;           // +0x14
+    Table_Diaplay_Mode m_mode;  // +0x18
 
     static const QMetaObject staticMetaObject;
 

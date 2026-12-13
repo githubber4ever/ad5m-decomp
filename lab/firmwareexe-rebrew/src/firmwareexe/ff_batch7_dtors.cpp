@@ -1,4 +1,11 @@
 // First-party FlashForge deleting destructors (D0Ev)
+//
+// Each class below is intentionally a dtor-only stub: only the D0Ev symbol
+// is recovered in this TU, so no data members or base classes are declared
+// (adding a QObject/QDialog base would append vtable slots and change the
+// D0 codegen). Canonical layouts live in the TUs that recover ctors/bodies
+// (e.g. Serial/QtLog in ff_batch10_serial_qtlog.cpp, Keyboard in
+// keyboard_ui.cpp); keep these stubs in sync by class name only.
 
 extern void dtor_cleanup(void *);
 
