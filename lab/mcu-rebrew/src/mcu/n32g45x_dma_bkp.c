@@ -113,6 +113,7 @@ void DMA_Init(DMA_ChannelType *DMAyChx, DMA_InitType *DMA_InitParam) {
     DMAyChx->MADDR = DMA_InitParam->MemAddr;
 }
 
+// ADDRESS: MCU 0x08007a30
 void DMA_EnableChannel(DMA_ChannelType *DMAyChx, FunctionalState Cmd) {
     if (Cmd != DISABLE) {
         DMAyChx->CHCFG |= 0x00000001UL;
@@ -121,6 +122,7 @@ void DMA_EnableChannel(DMA_ChannelType *DMAyChx, FunctionalState Cmd) {
     }
 }
 
+// ADDRESS: MCU 0x08007a48
 void DMA_ConfigInt(DMA_ChannelType *DMAyChx, uint32_t DMAInt, FunctionalState Cmd) {
     if (Cmd != DISABLE) {
         DMAyChx->CHCFG |= DMAInt;
@@ -129,10 +131,12 @@ void DMA_ConfigInt(DMA_ChannelType *DMAyChx, uint32_t DMAInt, FunctionalState Cm
     }
 }
 
+// ADDRESS: MCU 0x08007a5c
 void DMA_SetCurrDataCounter(DMA_ChannelType *DMAyChx, uint16_t DataNumber) {
     DMAyChx->TXNUM = DataNumber;
 }
 
+// ADDRESS: MCU 0x08007a60
 uint16_t DMA_GetCurrDataCounter(DMA_ChannelType *DMAyChx) {
     return (uint16_t)(DMAyChx->TXNUM);
 }
@@ -144,6 +148,7 @@ FlagStatus DMA_GetFlagStatus(uint32_t DMAyFlag, DMA_Module *DMAy) {
     return (FlagStatus)((flag & tmpreg) != 0);
 }
 
+// ADDRESS: MCU 0x08007a74
 void DMA_ClearFlag(uint32_t DMAFlag, DMA_Module *DMAy) {
     DMAy->INTCLR = DMAFlag;
 }

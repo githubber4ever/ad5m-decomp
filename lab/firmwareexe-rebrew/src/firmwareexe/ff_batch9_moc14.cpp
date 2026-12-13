@@ -26,8 +26,10 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// 0x0026aea8
-// 0x0026aeb8
+// ADDRESS: FIRMWAREEXE 0x0026aea8
+// SYMBOL: _ZN10NetworkEth18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
+// ADDRESS: FIRMWAREEXE 0x0026aeb8
+// SYMBOL: _ZN10NetworkEth18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void NetworkEth::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

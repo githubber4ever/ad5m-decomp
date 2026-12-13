@@ -7,6 +7,7 @@ Safe and idempotent: no-op in the primary checkout or when directories already e
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
