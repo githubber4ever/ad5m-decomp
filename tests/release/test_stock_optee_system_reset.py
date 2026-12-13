@@ -22,16 +22,16 @@ class SystemResetTests(unittest.TestCase):
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.psci_system_reset',
                             out / 'reset.o', out / 'reset.bin'], check=True)
             code = bytearray((out / 'reset.bin').read_bytes())
-            self.assertEqual(len(code),32)
+            self.assertEqual(len(code), 32)
             rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'reset.o'], text=True)
-            text = rel.split("Relocation section '.rel.text.psci_system_reset'",1)[1].split('Relocation section',1)[0]
-            rows = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\S+)\s+\S+\s+(.+)$',text,re.MULTILINE)
-            self.assertEqual(rows,[('00000004','R_ARM_THM_CALL','phys_to_virt_io')])
+            text = rel.split("Relocation section '.rel.text.psci_system_reset'", 1)[1].split('Relocation section', 1)[0]
+            rows = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\S+)\s+\S+\s+(.+)$', text, re.MULTILINE)
+            self.assertEqual(rows, [('00000004', 'R_ARM_THM_CALL', 'phys_to_virt_io')])
             code[4:8] = bytes(4)
-            self.assertEqual(hashlib.sha256(code).hexdigest(),'5143bfe56f0d239d33b6ce28a7f2a5bae308097bab2b291bb9f5cca5cf22654a')
+            self.assertEqual(hashlib.sha256(code).hexdigest(), '5143bfe56f0d239d33b6ce28a7f2a5bae308097bab2b291bb9f5cca5cf22654a')
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.ARM.extab.text.psci_system_reset',
                             out / 'reset.o', out / 'reset.extab'], check=True)
-            self.assertEqual((out / 'reset.extab').read_bytes(),bytes.fromhex('08b10181b0b0008400000000'))
+            self.assertEqual((out / 'reset.extab').read_bytes(), bytes.fromhex('08b10181b0b0008400000000'))
             (out / 'test.c').write_text(r'''
 #define _GNU_SOURCE
 #include <stdint.h>
