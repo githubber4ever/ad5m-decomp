@@ -50,6 +50,20 @@ public:
     virtual void disconnectNotify(const char *signal);
     virtual int devType() const;
 };
+// True Qt chain per _ZTI8Settings @0x3d5f00 base word 0x6a17f0 =
+// _ZTI7QDialog and _ZN8Settings16staticMetaObjectE @0x3d5370
+// superdata 0x6a14c8 = _ZN7QDialog16staticMetaObjectE (.bss, 16B;
+// QDialog:QWidget:QObject): the former `Settings : public QObject`
+// contradicted both. Empty intermediates (no members/virtuals
+// added) keep every field offset (+0x14/+0x18/...) byte-identical.
+// The standalone QWidget vtable-slot stub further below
+// (v0..v12/setVisible for the remain dispatch) cannot double as
+// this base -- it has no QObject base and its slot numbering
+// differs from stock -- so the chain uses distinct names.
+class SettingsQWidgetBase : public QObject {
+};
+class SettingsQDialogBase : public SettingsQWidgetBase {
+};
 
 class QString {
 public:
@@ -188,7 +202,7 @@ public:
 // (QWidget base at +0x00..0x14, vptr incl.): m_serial +0x14, ui +0x18, mesh data +0x4c,
 // m_calibrating +0x1e8. _ZTI8Settings base is _ZTI7QDialog (0x3d5f00),
 // _ZTV8Settings first entries are _ZThn8 thunks: QWidget subobject +8.
-// Base here stays the QObject stub above (no QDialog/QWidget data
+// Base here is the empty SettingsQDialogBase chain above (no data
 // added, so +0x14/+0x18 offsets are unchanged and the +0x34
 // setVisible dispatch in preAutoCalibration is untouched).
 // +0x40/+0x44 floats are zeroed by preAutoCalibration
@@ -206,7 +220,7 @@ struct MeshPoint {
     float z;
 };
 
-class Settings : public QObject {
+class Settings : public SettingsQDialogBase { // _ZTI8Settings base _ZTI7QDialog
 public:
     uint8_t pad0[0x10];
     SerialObject *m_serial; // +0x14 (vptr + pad0)

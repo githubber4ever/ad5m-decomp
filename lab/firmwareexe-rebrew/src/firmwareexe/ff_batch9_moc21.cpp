@@ -27,6 +27,18 @@ struct QMetaObject {
 };
 class QObject {
 public:
+    // Stock Qt 4.8.6 slot order (_ZTV17ShowCameraPicture @0x3debb0
+    // primary vtable words 2..6 = metaObject 0x26ca59, qt_metacast
+    // 0x26cafd, qt_metacall 0x26cb29, D1 0x16d459, D0 0x16d7c5;
+    // correctly qt_metacall is slot 2/+0x08, not slot 0). This
+    // qt_metacall-only stub intentionally keeps the former order:
+    // reordering to the full spine (metaObject/qt_metacast added,
+    // ~QObject last) flips the HIDDEN wrapper qt_static_metacall
+    // 0x0026cad4 EXACT->NEAR_MATCHING (branch to .part.0 distance
+    // changes, verified 2026-12-13) via IPA clone layout -- same
+    // trap documented in moc_metacall.cpp. No tested body below
+    // dispatches through this stub vtable (activate/slots +
+    // QDialog::qt_metacall only), so codegen is unaffected.
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // Canonical chain per moc_metacall.cpp/ff_batch9_qwidget_thunks.cpp:

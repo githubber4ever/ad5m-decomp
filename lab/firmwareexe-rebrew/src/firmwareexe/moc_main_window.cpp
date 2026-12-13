@@ -33,6 +33,18 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
 };
+// True Qt chain per _ZTI10MainWindow @0x3d47fc base word 0x6a12f8 =
+// _ZTI11QMainWindow and staticMetaObject superdata 0x6a1260 =
+// _ZN11QMainWindow16staticMetaObjectE (.bss, 16B, R_ARM_COPY from
+// libQtCore; QMainWindow:QWidget:QObject): the former
+// `MainWindow : public QObject` contradicted both. Empty
+// intermediates add no members/virtuals, so signal-body codegen
+// (activate-only) is unchanged -- same pattern as
+// moc_meta_object.cpp / moc_metacall.cpp.
+class QWidget : public QObject {
+};
+class QMainWindow : public QWidget {
+};
 class QString {
 public:
     void *d;
@@ -43,7 +55,7 @@ public:
 // DEV_ACTION_0 had no binary evidence and is unused in this TU.
 enum dev_action_t { DEV_ADD = 0, DEV_REMOVE = 1 };
 
-class MainWindow : public QObject {
+class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow
 public:
     static const QMetaObject staticMetaObject;
     void emitShowLcdProtect();
