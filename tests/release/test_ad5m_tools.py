@@ -733,8 +733,12 @@ class TestFormat3Hygiene(unittest.TestCase):
     def test_no_forbidden_format3_comments_in_lab_sources(self):
         import re
 
+        # `// LIBRARY: FIRMWAREEXE 0x...` above an explicit instantiation
+        # (ff_batch8_app_helpers.cpp qMetaType*Helper<T>) is an address
+        # anchor, not a stale status pin; other LIBRARY: forms stay banned.
         forbidden = re.compile(
-            r"//\s*(STATUS|SIZE|CFLAGS|ORIGIN|FUNCTION|STUB|LIBRARY)\s*:"
+            r"//\s*(STATUS|SIZE|CFLAGS|ORIGIN|FUNCTION|STUB)\s*:"
+            r"|//\s*LIBRARY\s*:(?!.*\bFIRMWAREEXE\s+0x[0-9a-fA-F]+)"
         )
         for lab in ("firmwareexe-rebrew", "mcu-rebrew"):
             src = ROOT / "lab" / lab / "src"
