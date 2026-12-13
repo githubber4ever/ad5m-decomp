@@ -341,6 +341,14 @@ void *HttpCmdManager::httpCmdThread(void *arg)
     pthread_exit(0);
 }
 
+// The stock 68B body is code(56B) + nop.w pad(4B) + 8B pool: GCC
+// 8-aligns the literal pool within .text, so the pad appears only
+// when this function starts at 4 mod 8 in the section (as linked
+// at 0x1df264). httpCmdThread above ends 0 mod 8 in this TU, so
+// skip 4B to reproduce the stock offset. Fragile to preceding
+// function size changes; recheck with rebrew test on this symbol.
+__asm__(".balign 4\n.skip 4\n");
+
 // ADDRESS: FIRMWAREEXE 0x001df264
 // SYMBOL: _ZN19GlobalDomainManager10nextRandomEv
 uint64_t GlobalDomainManager::nextRandom()
@@ -422,9 +430,13 @@ int RTMPControl::X264Encode(unsigned char *img, int *result)
     x264_picture_t_stub pic;
     if (m_encodeFlag)
         return 0;
-    if (!img || !result)
+    // i is the guard result (0 on the loop path); seeding the loop
+    // variable from it is what the stock codegen does (moveq/movne
+    // into r3, reused as the loop index). dst0[i-1] after i += 2
+    // likewise matches the stock add.w/strb [lr,#-1] scheduling.
+    int i = (!img || !result);
+    if (i)
         return 0;
-    int bothNull = 0;
     if (!m_enc)
         return 0;
     {
@@ -432,14 +444,13 @@ int RTMPControl::X264Encode(unsigned char *img, int *result)
         unsigned char *dst2 = m_pic.plane[2] - 1;
         unsigned char *dst0 = m_pic.plane[0];
         unsigned char *src = img;
-        int i = bothNull;
         do {
-            dst0[i] = img[i * 2];
+            dst0[i] = img[i << 1];
             src += 4;
-            dst0[i + 1] = src[-2];
             *++dst1 = src[-3];
-            *++dst2 = src[-1];
             i += 2;
+            dst0[i - 1] = src[-2];
+            *++dst2 = src[-1];
         } while (i != 307200);
     }
     x264_picture_init(&pic);
