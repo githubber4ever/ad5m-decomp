@@ -6,6 +6,16 @@ public:
     virtual void *qt_metacast(const char *_clname);
 };
 
+class QWidget : public QObject {
+public:
+    virtual void *qt_metacast(const char *_clname);
+};
+
+class QDialog : public QWidget {
+public:
+    virtual void *qt_metacast(const char *_clname);
+};
+
 static const char qt_meta_stringdata_MainWindow[] = "MainWindow";
 class MainWindow : public QObject {
 public:
@@ -294,7 +304,7 @@ void *OneLableDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_Keyboard[] = "Keyboard";
-class Keyboard : public QObject {
+class Keyboard : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -305,7 +315,7 @@ void *Keyboard::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_Keyboard))
         return static_cast<void*>(const_cast<Keyboard*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_NetworkEth[] = "NetworkEth";
@@ -444,7 +454,7 @@ void *FlashConfig::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_Language[] = "Language";
-class Language : public QObject {
+class Language : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -455,7 +465,7 @@ void *Language::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_Language))
         return static_cast<void*>(const_cast<Language*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_SetParameter[] = "SetParameter";
@@ -849,7 +859,7 @@ void *ChangeFilament::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_MaintenanceDialog[] = "MaintenanceDialog";
-class MaintenanceDialog : public QObject {
+class MaintenanceDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -860,7 +870,7 @@ void *MaintenanceDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_MaintenanceDialog))
         return static_cast<void*>(const_cast<MaintenanceDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_MakeImg[] = "MakeImg";

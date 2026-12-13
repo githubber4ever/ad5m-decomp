@@ -19,20 +19,17 @@ public:
 template <typename T>
 class Singleton {
 public:
-    static T *instance()
-    {
-        if (!s_instance) {
-            MutexLocker locker(&s_mutex);
-            if (!s_instance) {
-                s_instance.reset(new T());
-            }
-        }
-        return s_instance.get();
-    }
+    static T *instance();
 
     static Mutex s_mutex;
     static std::unique_ptr<T> s_instance;
 };
+
+template <typename T>
+Mutex Singleton<T>::s_mutex;
+
+template <typename T>
+std::unique_ptr<T> Singleton<T>::s_instance;
 
 } // namespace ffsdk
 
@@ -49,9 +46,23 @@ public:
     void startShotPictureThread();
 };
 
+namespace ffsdk {
+
 // ADDRESS: FIRMWAREEXE 0x00060998
 // SYMBOL: _ZN5ffsdk9SingletonI12CameraFacadeE8instanceEv
-template CameraFacade *ffsdk::Singleton<CameraFacade>::instance();
+template <>
+CameraFacade *Singleton<CameraFacade>::instance()
+{
+    if (!s_instance) {
+        MutexLocker locker(&s_mutex);
+        if (!s_instance) {
+            s_instance.reset(new CameraFacade());
+        }
+    }
+    return s_instance.get();
+}
+
+} // namespace ffsdk
 
 class Config {
 public:
