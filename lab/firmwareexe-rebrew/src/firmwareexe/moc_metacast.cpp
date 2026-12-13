@@ -42,7 +42,7 @@
 #else
 struct QBasicAtomicInt {
     volatile int _q_value;
-    bool ref() {
+    bool ref() __attribute__((always_inline)) {
         register int newValue;
         register int result;
         asm volatile("0:\n"
@@ -58,7 +58,7 @@ struct QBasicAtomicInt {
                      : "cc", "memory");
         return newValue != 0;
     }
-    bool deref() {
+    bool deref() __attribute__((always_inline)) {
         register int newValue;
         register int result;
         asm volatile("0:\n"
@@ -91,7 +91,7 @@ public:
     };
     Data *d;
     QString(const QString &other) : d(other.d) { d->ref.ref(); }
-    ~QString() { if (!d->ref.deref()) free(d); }
+    ~QString() __attribute__((always_inline)) { if (!d->ref.deref()) free(d); }
     static void free(Data *dd);
 };
 
