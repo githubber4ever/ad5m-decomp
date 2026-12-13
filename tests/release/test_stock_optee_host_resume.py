@@ -32,7 +32,7 @@ def _find_cross():
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
             stderr=subprocess.DEVNULL).strip()
-    except Exception:
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
         common = ''
     if common:
         common_path = Path(common)

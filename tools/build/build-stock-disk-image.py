@@ -456,7 +456,7 @@ def _verify_toc1(fh, lba: int, label: str) -> dict[str, object]:
     }
 
 
-def _verify_env(fh, lba: int, label: str) -> dict[str, object]:
+def _verify_env(fh, lba: int, label: str, partition_size: int = ENV_REDUND_SLOT_SIZE) -> dict[str, object]:
     fh.seek(lba * SECTOR_SIZE)
     slot = fh.read(ENV_REDUND_SLOT_SIZE)
     if len(slot) != ENV_REDUND_SLOT_SIZE:
@@ -469,6 +469,19 @@ def _verify_env(fh, lba: int, label: str) -> dict[str, object]:
             f"{label} at LBA {lba}: env CRC32 mismatch: "
             f"stored=0x{stored_crc:08x}, computed=0x{calc_crc:08x}"
         )
+    # Stock env partitions are 1 MiB: one 128-KiB redundant slot followed
+    # by zero padding (see build-stock-board-data.environment()). Non-zero
+    # tail bytes are non-stock even though U-Boot ignores them.
+    if partition_size < ENV_REDUND_SLOT_SIZE:
+        raise ValueError(f"{label} at LBA {lba}: partition size {partition_size} < env slot")
+    remaining = partition_size - ENV_REDUND_SLOT_SIZE
+    while remaining:
+        chunk = fh.read(min(remaining, COPY_CHUNK_SIZE))
+        if not chunk:
+            raise ValueError(f"{label} at LBA {lba}: truncated env partition tail")
+        if any(chunk):
+            raise ValueError(f"{label} at LBA {lba}: non-zero env partition tail past slot")
+        remaining -= len(chunk)
     return {
         "lba": lba,
         "flags": flags,
@@ -701,8 +714,10 @@ def verify_disk_image(disk_path: Path, run_sgdisk: bool = True) -> dict[str, obj
         boot0_bak = _verify_boot0(fh, LBA_BOOT0_BACKUP, "boot0-backup")
         toc1_pri = _verify_toc1(fh, LBA_TOC1_PRIMARY, "toc1-primary")
         toc1_bak = _verify_toc1(fh, LBA_TOC1_BACKUP, "toc1-backup")
-        env_pri = _verify_env(fh, PARTITION_BY_NAME["env"][0], "env")
-        env_red = _verify_env(fh, PARTITION_BY_NAME["env-redund"][0], "env-redund")
+        env_pri = _verify_env(fh, PARTITION_BY_NAME["env"][0], "env", PARTITION_BY_NAME["env"][2])
+        env_red = _verify_env(
+            fh, PARTITION_BY_NAME["env-redund"][0], "env-redund", PARTITION_BY_NAME["env-redund"][2]
+        )
         boot_part_info = _verify_boot_part(
             fh, PARTITION_BY_NAME["boot"][0], PARTITION_BY_NAME["boot"][2]
         )
