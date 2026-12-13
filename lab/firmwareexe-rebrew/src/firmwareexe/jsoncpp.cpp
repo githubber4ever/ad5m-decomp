@@ -156,7 +156,7 @@ public:
 // SYMBOL: _ZNK4Json17ValueIteratorBase15computeDistanceERKS0_
 int Json::ValueIteratorBase::computeDistance(const ValueIteratorBase &other) const
 {
-    if (isNull_ || other.isNull_)
+    if (isNull_ && other.isNull_)
         return 0;
     int dist = 0;
     for (ObjectIterator it = current_; it != other.current_; ++it)
@@ -182,7 +182,7 @@ Json::Value Json::ValueIteratorBase::key() const
 unsigned int Json::ValueIteratorBase::index() const
 {
     Value::CZString czstring = current_->first;
-    if (czstring.data() != 0)
+    if (czstring.data() == 0)
         return czstring.index();
     return 0xffffffffU;
 }
