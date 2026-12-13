@@ -2,6 +2,15 @@
 
 // TU layout: WIFINAMESPACE::WifiInfo setters (0x000dc4a8..) then
 // getters, contiguous VAs; single original class TU, keep together.
+// Class-owned TU boundary (verified via .symtab contiguity +
+// rebrew-functions.toml flag sets): this file binds the 14
+// scalar setters/getters 0x000dc4a8..0x000dc4e8 under stub-Qt
+// flags (no -ffunction-sections); the QString-accessor tail
+// (ctor/dtor, ssid/password/identity/connect,
+// 0x000dc4ec..0x000dc534) stays in ff_batch11_print_wifi.cpp
+// under real Qt headers + -ffunction-sections. Merging across
+// those flag sets would break codegen, so fragmentation here
+// is flag-driven, not accidental; see consolidation note below.
 // First-party FlashForge FUNCTIONs (Qt QString members), not LIBRARY.
 // Canonical layout (sizeof 0x24, ARM32), offset-verified against
 // firmwareExe asm (rebrew binary asm show):

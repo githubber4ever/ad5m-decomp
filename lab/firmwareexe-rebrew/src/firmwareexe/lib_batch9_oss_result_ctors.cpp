@@ -7,12 +7,21 @@
 
 // TU layout: library (AlibabaCloud OSS) Result ctors, -O0
 // -std=gnu++11 -fno-exceptions per rebrew-functions.toml (78 bindings;
-// no -ffunction-sections, no -fPIC) batch TU; class declarations
-// grouped by base, bodies in strict VA order.
+// no -ffunction-sections, no -fPIC) batch TU; class declarations in
+// first-definition VA order (see below), bodies in strict VA order
+// 0x00356828..0x00371704. Declarations precede bodies, so declaration
+// order does not affect codegen; keeping it VA-ordered makes the
+// file read as one class-owned TU instead of alphabetical blocks.
 // Every definition below is tagged LIBRARY in rebrew-functions.toml
 // (aliyun-oss-cpp-sdk, third_party/aliyun-oss-cpp-sdk) -- none
 // are first-party FlashForge FUNCTIONs. Do not merge across
-// flag sets with lib_batch9_oss_ctors_cm*.cpp siblings.
+// flag sets with lib_batch9_oss_ctors_cm*.cpp siblings (same -O0
+// flags but different overload families: copy ctors there vs
+// string/shared_ptr delegating ctors + operator= here) or with
+// the -fPIC def_pic/dtors_pic siblings. Default ctors and
+// operator=(string) are declared-only here, defined in the
+// def_pic/dtors_pic TUs; this TU defines only the string and
+// shared_ptr<string> delegating ctors (78 bindings).
 namespace AlibabaCloud {
 namespace OSS {
 
@@ -60,139 +69,12 @@ private:
     std::string m_versionId;   // +0x0c
 };
 
-class CompleteMultipartUploadResult : public OssObjectResult {
+class ListBucketsResult : public OssResult {
 public:
-    CompleteMultipartUploadResult();
-    CompleteMultipartUploadResult(const std::string &data);
-    CompleteMultipartUploadResult &operator=(const std::string &data);
-};
-
-class CopyObjectResult : public OssObjectResult {
-public:
-    CopyObjectResult();
-    CopyObjectResult(const std::string &data);
-    CopyObjectResult(const std::shared_ptr<std::iostream> &data);
-    CopyObjectResult &operator=(const std::string &data);
-};
-
-class DeleteObjectVersionsResult : public OssResult {
-public:
-    DeleteObjectVersionsResult();
-    DeleteObjectVersionsResult(const std::string &data);
-    DeleteObjectVersionsResult(const std::shared_ptr<std::iostream> &data);
-    DeleteObjectVersionsResult &operator=(const std::string &data);
-};
-
-class DeleteObjectsResult : public OssResult {
-public:
-    DeleteObjectsResult();
-    DeleteObjectsResult(const std::string &data);
-    DeleteObjectsResult(const std::shared_ptr<std::iostream> &data);
-    DeleteObjectsResult &operator=(const std::string &data);
-};
-
-class GetBucketAclResult : public OssResult {
-public:
-    GetBucketAclResult();
-    GetBucketAclResult(const std::string &data);
-    GetBucketAclResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketAclResult &operator=(const std::string &data);
-};
-
-class GetBucketCorsResult : public OssResult {
-public:
-    GetBucketCorsResult();
-    GetBucketCorsResult(const std::string &data);
-    GetBucketCorsResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketCorsResult &operator=(const std::string &data);
-};
-
-class GetBucketEncryptionResult : public OssResult {
-public:
-    GetBucketEncryptionResult();
-    GetBucketEncryptionResult(const std::string &data);
-    GetBucketEncryptionResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketEncryptionResult &operator=(const std::string &data);
-};
-
-class GetBucketInfoResult : public OssResult {
-public:
-    GetBucketInfoResult();
-    GetBucketInfoResult(const std::string &data);
-    GetBucketInfoResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketInfoResult &operator=(const std::string &data);
-};
-
-class GetBucketInventoryConfigurationResult : public OssResult {
-public:
-    GetBucketInventoryConfigurationResult();
-    GetBucketInventoryConfigurationResult(const std::string &data);
-    GetBucketInventoryConfigurationResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketInventoryConfigurationResult &operator=(const std::string &data);
-};
-
-class GetBucketLifecycleResult : public OssResult {
-public:
-    GetBucketLifecycleResult();
-    GetBucketLifecycleResult(const std::string &data);
-    GetBucketLifecycleResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketLifecycleResult &operator=(const std::string &data);
-};
-
-class GetBucketLocationResult : public OssResult {
-public:
-    GetBucketLocationResult();
-    GetBucketLocationResult(const std::string &data);
-    GetBucketLocationResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketLocationResult &operator=(const std::string &data);
-};
-
-class GetBucketLoggingResult : public OssResult {
-public:
-    GetBucketLoggingResult();
-    GetBucketLoggingResult(const std::string &data);
-    GetBucketLoggingResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketLoggingResult &operator=(const std::string &data);
-};
-
-class GetBucketPaymentResult : public OssResult {
-public:
-    GetBucketPaymentResult();
-    GetBucketPaymentResult(const std::string &data);
-    GetBucketPaymentResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketPaymentResult &operator=(const std::string &data);
-};
-
-class GetBucketPolicyResult : public OssResult {
-public:
-    GetBucketPolicyResult();
-    GetBucketPolicyResult(const std::string &data);
-    GetBucketPolicyResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketPolicyResult &operator=(const std::string &data);
-};
-
-class GetBucketQosInfoResult : public OssResult {
-public:
-    GetBucketQosInfoResult();
-    GetBucketQosInfoResult(const std::string &data);
-    GetBucketQosInfoResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketQosInfoResult &operator=(const std::string &data);
-};
-
-class GetBucketRefererResult : public OssResult {
-public:
-    GetBucketRefererResult();
-    GetBucketRefererResult(const std::string &data);
-    GetBucketRefererResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketRefererResult &operator=(const std::string &data);
-};
-
-class GetBucketStatResult : public OssResult {
-public:
-    GetBucketStatResult();
-    GetBucketStatResult(const std::string &data);
-    GetBucketStatResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketStatResult &operator=(const std::string &data);
+    ListBucketsResult();
+    ListBucketsResult(const std::string &data);
+    ListBucketsResult(const std::shared_ptr<std::iostream> &data);
+    ListBucketsResult &operator=(const std::string &data);
 };
 
 class GetBucketStorageCapacityResult : public OssResult {
@@ -203,12 +85,84 @@ public:
     GetBucketStorageCapacityResult &operator=(const std::string &data);
 };
 
-class GetBucketTaggingResult : public OssResult {
+class GetBucketWormResult : public OssResult {
 public:
-    GetBucketTaggingResult();
-    GetBucketTaggingResult(const std::string &data);
-    GetBucketTaggingResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketTaggingResult &operator=(const std::string &data);
+    GetBucketWormResult();
+    GetBucketWormResult(const std::string &data);
+    GetBucketWormResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketWormResult &operator=(const std::string &data);
+};
+
+class GetBucketInventoryConfigurationResult : public OssResult {
+public:
+    GetBucketInventoryConfigurationResult();
+    GetBucketInventoryConfigurationResult(const std::string &data);
+    GetBucketInventoryConfigurationResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketInventoryConfigurationResult &operator=(const std::string &data);
+};
+
+class GetBucketInfoResult : public OssResult {
+public:
+    GetBucketInfoResult();
+    GetBucketInfoResult(const std::string &data);
+    GetBucketInfoResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketInfoResult &operator=(const std::string &data);
+};
+
+class GetBucketAclResult : public OssResult {
+public:
+    GetBucketAclResult();
+    GetBucketAclResult(const std::string &data);
+    GetBucketAclResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketAclResult &operator=(const std::string &data);
+};
+
+class GetBucketEncryptionResult : public OssResult {
+public:
+    GetBucketEncryptionResult();
+    GetBucketEncryptionResult(const std::string &data);
+    GetBucketEncryptionResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketEncryptionResult &operator=(const std::string &data);
+};
+
+class GetBucketRefererResult : public OssResult {
+public:
+    GetBucketRefererResult();
+    GetBucketRefererResult(const std::string &data);
+    GetBucketRefererResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketRefererResult &operator=(const std::string &data);
+};
+
+class GetBucketPaymentResult : public OssResult {
+public:
+    GetBucketPaymentResult();
+    GetBucketPaymentResult(const std::string &data);
+    GetBucketPaymentResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketPaymentResult &operator=(const std::string &data);
+};
+
+class GetBucketLifecycleResult : public OssResult {
+public:
+    GetBucketLifecycleResult();
+    GetBucketLifecycleResult(const std::string &data);
+    GetBucketLifecycleResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketLifecycleResult &operator=(const std::string &data);
+};
+
+class GetBucketStatResult : public OssResult {
+public:
+    GetBucketStatResult();
+    GetBucketStatResult(const std::string &data);
+    GetBucketStatResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketStatResult &operator=(const std::string &data);
+};
+
+class GetBucketCorsResult : public OssResult {
+public:
+    GetBucketCorsResult();
+    GetBucketCorsResult(const std::string &data);
+    GetBucketCorsResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketCorsResult &operator=(const std::string &data);
 };
 
 class GetBucketVersioningResult : public OssResult {
@@ -219,6 +173,46 @@ public:
     GetBucketVersioningResult &operator=(const std::string &data);
 };
 
+class GetBucketLocationResult : public OssResult {
+public:
+    GetBucketLocationResult();
+    GetBucketLocationResult(const std::string &data);
+    GetBucketLocationResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketLocationResult &operator=(const std::string &data);
+};
+
+class GetBucketTaggingResult : public OssResult {
+public:
+    GetBucketTaggingResult();
+    GetBucketTaggingResult(const std::string &data);
+    GetBucketTaggingResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketTaggingResult &operator=(const std::string &data);
+};
+
+class ListBucketInventoryConfigurationsResult : public OssResult {
+public:
+    ListBucketInventoryConfigurationsResult();
+    ListBucketInventoryConfigurationsResult(const std::string &data);
+    ListBucketInventoryConfigurationsResult(const std::shared_ptr<std::iostream> &data);
+    ListBucketInventoryConfigurationsResult &operator=(const std::string &data);
+};
+
+class GetBucketPolicyResult : public OssResult {
+public:
+    GetBucketPolicyResult();
+    GetBucketPolicyResult(const std::string &data);
+    GetBucketPolicyResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketPolicyResult &operator=(const std::string &data);
+};
+
+class GetBucketLoggingResult : public OssResult {
+public:
+    GetBucketLoggingResult();
+    GetBucketLoggingResult(const std::string &data);
+    GetBucketLoggingResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketLoggingResult &operator=(const std::string &data);
+};
+
 class GetBucketWebsiteResult : public OssResult {
 public:
     GetBucketWebsiteResult();
@@ -227,36 +221,28 @@ public:
     GetBucketWebsiteResult &operator=(const std::string &data);
 };
 
-class GetBucketWormResult : public OssResult {
+class GetBucketQosInfoResult : public OssResult {
 public:
-    GetBucketWormResult();
-    GetBucketWormResult(const std::string &data);
-    GetBucketWormResult(const std::shared_ptr<std::iostream> &data);
-    GetBucketWormResult &operator=(const std::string &data);
+    GetBucketQosInfoResult();
+    GetBucketQosInfoResult(const std::string &data);
+    GetBucketQosInfoResult(const std::shared_ptr<std::iostream> &data);
+    GetBucketQosInfoResult &operator=(const std::string &data);
 };
 
-class GetLiveChannelHistoryResult : public OssResult {
+class GetUserQosInfoResult : public OssResult {
 public:
-    GetLiveChannelHistoryResult();
-    GetLiveChannelHistoryResult(const std::string &data);
-    GetLiveChannelHistoryResult(const std::shared_ptr<std::iostream> &data);
-    GetLiveChannelHistoryResult &operator=(const std::string &data);
+    GetUserQosInfoResult();
+    GetUserQosInfoResult(const std::string &data);
+    GetUserQosInfoResult(const std::shared_ptr<std::iostream> &data);
+    GetUserQosInfoResult &operator=(const std::string &data);
 };
 
-class GetLiveChannelInfoResult : public OssResult {
+class ListObjectVersionsResult : public OssResult {
 public:
-    GetLiveChannelInfoResult();
-    GetLiveChannelInfoResult(const std::string &data);
-    GetLiveChannelInfoResult(const std::shared_ptr<std::iostream> &data);
-    GetLiveChannelInfoResult &operator=(const std::string &data);
-};
-
-class GetLiveChannelStatResult : public OssResult {
-public:
-    GetLiveChannelStatResult();
-    GetLiveChannelStatResult(const std::string &data);
-    GetLiveChannelStatResult(const std::shared_ptr<std::iostream> &data);
-    GetLiveChannelStatResult &operator=(const std::string &data);
+    ListObjectVersionsResult();
+    ListObjectVersionsResult(const std::string &data);
+    ListObjectVersionsResult(const std::shared_ptr<std::iostream> &data);
+    ListObjectVersionsResult &operator=(const std::string &data);
 };
 
 class GetObjectAclResult : public OssObjectResult {
@@ -275,68 +261,36 @@ public:
     GetObjectTaggingResult &operator=(const std::string &data);
 };
 
-class GetUserQosInfoResult : public OssResult {
+class ListObjectsV2Result : public OssResult {
 public:
-    GetUserQosInfoResult();
-    GetUserQosInfoResult(const std::string &data);
-    GetUserQosInfoResult(const std::shared_ptr<std::iostream> &data);
-    GetUserQosInfoResult &operator=(const std::string &data);
+    ListObjectsV2Result();
+    ListObjectsV2Result(const std::string &data);
+    ListObjectsV2Result(const std::shared_ptr<std::iostream> &data);
+    ListObjectsV2Result &operator=(const std::string &data);
 };
 
-class GetVodPlaylistResult : public OssResult {
+class DeleteObjectVersionsResult : public OssResult {
 public:
-    GetVodPlaylistResult();
-    GetVodPlaylistResult(const std::string &data);
-    GetVodPlaylistResult(const std::shared_ptr<std::iostream> &data);
-    GetVodPlaylistResult &operator=(const std::string &data);
+    DeleteObjectVersionsResult();
+    DeleteObjectVersionsResult(const std::string &data);
+    DeleteObjectVersionsResult(const std::shared_ptr<std::iostream> &data);
+    DeleteObjectVersionsResult &operator=(const std::string &data);
 };
 
-class InitiateMultipartUploadResult : public OssResult {
+class DeleteObjectsResult : public OssResult {
 public:
-    InitiateMultipartUploadResult();
-    InitiateMultipartUploadResult(const std::string &data);
-    InitiateMultipartUploadResult(const std::shared_ptr<std::iostream> &data);
-    InitiateMultipartUploadResult &operator=(const std::string &data);
+    DeleteObjectsResult();
+    DeleteObjectsResult(const std::string &data);
+    DeleteObjectsResult(const std::shared_ptr<std::iostream> &data);
+    DeleteObjectsResult &operator=(const std::string &data);
 };
 
-class ListBucketInventoryConfigurationsResult : public OssResult {
+class CopyObjectResult : public OssObjectResult {
 public:
-    ListBucketInventoryConfigurationsResult();
-    ListBucketInventoryConfigurationsResult(const std::string &data);
-    ListBucketInventoryConfigurationsResult(const std::shared_ptr<std::iostream> &data);
-    ListBucketInventoryConfigurationsResult &operator=(const std::string &data);
-};
-
-class ListBucketsResult : public OssResult {
-public:
-    ListBucketsResult();
-    ListBucketsResult(const std::string &data);
-    ListBucketsResult(const std::shared_ptr<std::iostream> &data);
-    ListBucketsResult &operator=(const std::string &data);
-};
-
-class ListLiveChannelResult : public OssResult {
-public:
-    ListLiveChannelResult();
-    ListLiveChannelResult(const std::string &data);
-    ListLiveChannelResult(const std::shared_ptr<std::iostream> &data);
-    ListLiveChannelResult &operator=(const std::string &data);
-};
-
-class ListMultipartUploadsResult : public OssResult {
-public:
-    ListMultipartUploadsResult();
-    ListMultipartUploadsResult(const std::string &data);
-    ListMultipartUploadsResult(const std::shared_ptr<std::iostream> &data);
-    ListMultipartUploadsResult &operator=(const std::string &data);
-};
-
-class ListObjectVersionsResult : public OssResult {
-public:
-    ListObjectVersionsResult();
-    ListObjectVersionsResult(const std::string &data);
-    ListObjectVersionsResult(const std::shared_ptr<std::iostream> &data);
-    ListObjectVersionsResult &operator=(const std::string &data);
+    CopyObjectResult();
+    CopyObjectResult(const std::string &data);
+    CopyObjectResult(const std::shared_ptr<std::iostream> &data);
+    CopyObjectResult &operator=(const std::string &data);
 };
 
 class ListObjectsResult : public OssResult {
@@ -347,12 +301,34 @@ public:
     ListObjectsResult &operator=(const std::string &data);
 };
 
-class ListObjectsV2Result : public OssResult {
+class ListMultipartUploadsResult : public OssResult {
 public:
-    ListObjectsV2Result();
-    ListObjectsV2Result(const std::string &data);
-    ListObjectsV2Result(const std::shared_ptr<std::iostream> &data);
-    ListObjectsV2Result &operator=(const std::string &data);
+    ListMultipartUploadsResult();
+    ListMultipartUploadsResult(const std::string &data);
+    ListMultipartUploadsResult(const std::shared_ptr<std::iostream> &data);
+    ListMultipartUploadsResult &operator=(const std::string &data);
+};
+
+class CompleteMultipartUploadResult : public OssObjectResult {
+public:
+    CompleteMultipartUploadResult();
+    CompleteMultipartUploadResult(const std::string &data);
+    CompleteMultipartUploadResult &operator=(const std::string &data);
+};
+
+class InitiateMultipartUploadResult : public OssResult {
+public:
+    InitiateMultipartUploadResult();
+    InitiateMultipartUploadResult(const std::string &data);
+    InitiateMultipartUploadResult(const std::shared_ptr<std::iostream> &data);
+    InitiateMultipartUploadResult &operator=(const std::string &data);
+};
+
+class UploadPartCopyResult : public OssObjectResult {
+public:
+    UploadPartCopyResult();
+    UploadPartCopyResult(const std::string &data);
+    UploadPartCopyResult &operator=(const std::string &data);
 };
 
 class ListPartsResult : public OssResult {
@@ -371,11 +347,44 @@ public:
     PutLiveChannelResult &operator=(const std::string &data);
 };
 
-class UploadPartCopyResult : public OssObjectResult {
+class ListLiveChannelResult : public OssResult {
 public:
-    UploadPartCopyResult();
-    UploadPartCopyResult(const std::string &data);
-    UploadPartCopyResult &operator=(const std::string &data);
+    ListLiveChannelResult();
+    ListLiveChannelResult(const std::string &data);
+    ListLiveChannelResult(const std::shared_ptr<std::iostream> &data);
+    ListLiveChannelResult &operator=(const std::string &data);
+};
+
+class GetLiveChannelStatResult : public OssResult {
+public:
+    GetLiveChannelStatResult();
+    GetLiveChannelStatResult(const std::string &data);
+    GetLiveChannelStatResult(const std::shared_ptr<std::iostream> &data);
+    GetLiveChannelStatResult &operator=(const std::string &data);
+};
+
+class GetLiveChannelInfoResult : public OssResult {
+public:
+    GetLiveChannelInfoResult();
+    GetLiveChannelInfoResult(const std::string &data);
+    GetLiveChannelInfoResult(const std::shared_ptr<std::iostream> &data);
+    GetLiveChannelInfoResult &operator=(const std::string &data);
+};
+
+class GetLiveChannelHistoryResult : public OssResult {
+public:
+    GetLiveChannelHistoryResult();
+    GetLiveChannelHistoryResult(const std::string &data);
+    GetLiveChannelHistoryResult(const std::shared_ptr<std::iostream> &data);
+    GetLiveChannelHistoryResult &operator=(const std::string &data);
+};
+
+class GetVodPlaylistResult : public OssResult {
+public:
+    GetVodPlaylistResult();
+    GetVodPlaylistResult(const std::string &data);
+    GetVodPlaylistResult(const std::shared_ptr<std::iostream> &data);
+    GetVodPlaylistResult &operator=(const std::string &data);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00356828

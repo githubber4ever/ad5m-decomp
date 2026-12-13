@@ -4,6 +4,18 @@
 // TU layout: first-party FlashForge Keyboard UI (Qt 4.8.6
 // widget slots), FUNCTION not LIBRARY. VA-ordered slots
 // 0x000e538c..; keep declaration order (vtable/layout pinned).
+// Class-owned TU: this file holds Keyboard widget slots
+// 0x000e538c..0x000e5844 plus this class's moc methods
+// (metaObject/sendData/backDialog/qt_metacall,
+// 0x0026a288..0x0026a47c). Sibling Keyboard bodies
+// (displayMode, on_toolButton_del_pressed, slot_*,
+// on_toolButton_*_clicked, ctor/dtor/Enter/get_key_letter)
+// live in ff_batch11_kb_temp.cpp / ff_batch11_dialogs.cpp
+// under real Qt headers + -ffunction-sections; those siblings
+// cannot merge into this stub-Qt TU without changing
+// codegen for the 17 bound RELOC functions here, so the
+// split stays and only the layout contract is shared
+// (see Keyboard layout note below).
 
 struct QMetaObject {
     const QMetaObject *superdata;
