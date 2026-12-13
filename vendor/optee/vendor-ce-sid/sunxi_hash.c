@@ -27,6 +27,10 @@ void sunxi_dump(const void *inbuf, int len)
 	char line[52];
 	char *p = line;
 
+	/* Trace-only helper: NULL/negative len must not deref buf or
+	 * read uninitialized stack in the final partial-line flush. */
+	if (!inbuf || len <= 0)
+		return;
 	trace_printf(NULL, 0, TRACE_ERROR, true, "inbuf:%p\n", inbuf);
 	for (i = 0; i < len; i++) {
 		snprintf(p, 5, "%02x ", buf[i]);

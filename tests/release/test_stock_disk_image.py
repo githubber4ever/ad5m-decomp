@@ -110,6 +110,8 @@ def _sparse_files_identical(path_a: Path, path_b: Path) -> bool:
                 # actually read, else differing tail bytes are skipped.
                 chunk_a = bytearray()
                 chunk_b = bytearray()
+                # pread may return short reads legally; require both
+                # buffers filled or fail closed (empty only at EOF).
                 while len(chunk_a) < n:
                     part = os.pread(fd_a, n - len(chunk_a), cur + len(chunk_a))
                     if not part:

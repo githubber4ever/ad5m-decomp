@@ -41,6 +41,11 @@ def pack(uboot, optee, dtb):
     # record a wrong length and fail the checksum unpack far from the cause.
     if any(isinstance(p, memoryview) and p.itemsize != 1 for p in payloads):
         raise TypeError('all three TOC1 payloads must be byte-like buffers')
+    # Refuse oversized payloads before allocating the result buffer:
+    # total aligned length is at least header+items plus payloads.
+    if sum(len(payload) for payload in payloads) > MAX_LENGTH:
+        raise ValueError(
+            f'TOC1 payloads exceed the {MAX_LENGTH}-byte maximum')
     offset = align(HEADER.size + 3 * ITEM.size, 2048)
     offsets = []
     for payload in payloads:
