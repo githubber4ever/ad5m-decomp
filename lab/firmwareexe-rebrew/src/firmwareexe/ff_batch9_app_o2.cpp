@@ -45,10 +45,13 @@ void restartWifiDevice()
 // crashHandler
 // ============================================================
 
-// _ZL9s_logPath @0x6a1bbc, size 512, .bss LOCAL (ff_batch9_utils_app.cpp
-// setCrashLogPath, literal pool 0x6a1bbb+1, bound 511). No exported
-// g_crashLogPath symbol exists; crashHandler reads this TU-local buffer.
-static char s_logPath[512];
+// _ZL9s_logPath @0x6a1bbc, size 512, .bss LOCAL (CrashBacktrace.cpp
+// STT_FILE; ff_batch9_utils_app.cpp setCrashLogPath, literal pool
+// 0x6a1bbb+1, bound 511). Single stock buffer shared with
+// setCrashLogPath -- no exported g_crashLogPath symbol exists. Bind
+// by asm name so the reloc references the stock local symbol, not a
+// second TU-local copy that setCrashLogPath could never write.
+extern char s_logPath[512] asm("_ZL9s_logPath");
 static void writeCrashToFd(int fd, int sig, siginfo_t *info, void **frames, int n);
 
 // ADDRESS: FIRMWAREEXE 0x000cd284
