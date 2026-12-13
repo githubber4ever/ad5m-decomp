@@ -208,3 +208,16 @@ static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkey
     }
     return c;
 }
+
+// ADDRESS: FIRMWAREEXE 0x0027c254
+// SYMBOL: _ZL9init_keysPKcPmPKj
+static __attribute__((used, optimize("O0"))) void init_keys(const char *password, unsigned long *keys, const unsigned int *pcrc_32_tab)
+{
+    keys[0] = 0x12345678UL;
+    keys[1] = 0x23456789UL;
+    keys[2] = 0x34567890UL;
+    while (*password) {
+        update_keys(keys, pcrc_32_tab, (unsigned char)*password);
+        password++;
+    }
+}
