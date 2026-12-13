@@ -76,6 +76,10 @@ MqttManager::MqttCallback::~MqttCallback()
 }
 
 struct Ui_Home {
+    // +0x00/+0x54 setVisible targets in Home::on_back_clicked
+    // (0x61e20: ldr [ui], [ui,#0x54]); no evidenced widget name
+    // in any TU (Ui::Home in ff_batch11_dialogs.cpp spells the
+    // +0x5c button, a different field), kept offset-named.
     QWidgetBase *w0;      // +0x00
     uint8_t pad0[0x50];
     QWidgetBase *w54;     // +0x54
@@ -494,10 +498,10 @@ void PlayCameraVideo::copyProcess(int, int)
 
 struct Ui_UpdateFirmwareDialog {
     uint8_t pad0[0x08];
-    QWidgetBase *w8;   // +0x08
-    QWidgetBase *w12;  // +0x0c
+    QWidgetBase *w_08; // +0x08 (setForeUpgrade 0x1804f0: ldr [ui,#8])
+    QWidgetBase *w_0c; // +0x0c (ldr [ui,#0xc])
     uint8_t pad1[0x10];
-    QWidgetBase *w32;  // +0x20
+    QWidgetBase *w_20; // +0x20 (ldr [ui,#0x20])
 };
 
 // ================================================================ 
@@ -515,19 +519,22 @@ public:
 // ADDRESS: FIRMWAREEXE 0x001804f0
 void UpdateFirmwareDialog::setForeUpgrade(bool fore)
 {
-    ui->w8->setVisible(!fore);
-    ui->w12->setVisible(!fore);
-    ui->w32->setVisible(fore);
+    ui->w_08->setVisible(!fore);
+    ui->w_0c->setVisible(!fore);
+    ui->w_20->setVisible(fore);
 }
 
+// Canonical Ui::UpdateMainDialog offsets per ff_batch11_dialogs.cpp
+// (progressBar_08 +0x08, w_20 +0x20, w_34 +0x34); show/hideProgressBar
+// (0x181a94/0x181acc) touch exactly +0x08/+0x34/+0x20/+0x00.
 struct Ui_UpdateMainDialog {
-    QWidgetBase *w0;   // +0x00
+    QWidgetBase *w_00;          // +0x00
     uint8_t pad0[0x04];
-    QWidgetBase *w8;   // +0x08
+    QWidgetBase *progressBar_08; // +0x08
     uint8_t pad1[0x14];
-    QWidgetBase *w32;  // +0x20
+    QWidgetBase *w_20;          // +0x20
     uint8_t pad2[0x10];
-    QWidgetBase *w52;  // +0x34
+    QWidgetBase *w_34;          // +0x34
 };
 
 // ================================================================ 
@@ -546,19 +553,19 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00181a94
 void UpdateMainDialog::showProgressBar()
 {
-    ui->w8->setVisible(true);
-    ui->w52->setVisible(false);
-    ui->w32->setVisible(false);
-    ui->w0->setVisible(true);
+    ui->progressBar_08->setVisible(true);
+    ui->w_34->setVisible(false);
+    ui->w_20->setVisible(false);
+    ui->w_00->setVisible(true);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00181acc
 void UpdateMainDialog::hideProgressBar()
 {
-    ui->w8->setVisible(false);
-    ui->w52->setVisible(false);
-    ui->w32->setVisible(false);
-    ui->w0->setVisible(true);
+    ui->progressBar_08->setVisible(false);
+    ui->w_34->setVisible(false);
+    ui->w_20->setVisible(false);
+    ui->w_00->setVisible(true);
 }
 
 // ================================================================ 
@@ -717,8 +724,11 @@ void QrencodeApp::registerTimeOut()
 class AppClient {
 public:
     uint8_t pad0[0x3ec];
-    bool m_localFileUpdateStatus; // +0x3ec
+    bool m_localFileUpdateStatus; // +0x3ec (setLocalFileUpdateStatus 0x1b19d4: strb [r0,#0x3ec])
     uint8_t pad1[0x53];
+    // +0x440 canonical name m_connected per app_client.cpp
+    // (getAppConnection 0x1b1108: ldrb [r0,#0x440]); kept as
+    // m_appConnection here (accessor name), same offset.
     bool m_appConnection;         // +0x440
 
     bool getAppConnection();
@@ -787,15 +797,17 @@ void OutputHttp::getHttPrivateData()
 {
 }
 
+// showAccountPage (0x23f328) touches +0x14/+0x1c/+0x00/+0x34;
+// registerTimeOut (0x23f360) touches +0x10 (widget). Offset-named.
 struct Ui_GuiderQrencode {
-    QWidgetBase *w0;     // +0x00
+    QWidgetBase *w_00;     // +0x00
     uint8_t pad0[0x0c];
-    QWidgetBase *widget; // +0x10
-    QWidgetBase *w20;    // +0x14
+    QWidgetBase *widget;   // +0x10
+    QWidgetBase *w_14;     // +0x14
     uint8_t pad1[0x04];
-    QWidgetBase *w28;    // +0x1c
+    QWidgetBase *w_1c;     // +0x1c
     uint8_t pad2[0x14];
-    QWidgetBase *w52;    // +0x34
+    QWidgetBase *w_34;     // +0x34
 };
 
 // ================================================================ 
@@ -814,10 +826,10 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0023f328
 void GuiderQrencode::showAccountPage()
 {
-    ui->w20->setVisible(false);
-    ui->w28->setVisible(true);
-    ui->w0->setVisible(false);
-    ui->w52->setVisible(false);
+    ui->w_14->setVisible(false);
+    ui->w_1c->setVisible(true);
+    ui->w_00->setVisible(false);
+    ui->w_34->setVisible(false);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0023f360

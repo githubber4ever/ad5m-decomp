@@ -24,13 +24,16 @@ struct _M { uint32_t d_; _M(); };
 struct _S { uint32_t d_; _S(); };
 
 // ObjectMetaData (0x002d7dac, 1 functions)
+// Canonical names per lib_batch9_oss_dtors.cpp: m_userMetaData_ +0x00,
+// m_httpMetaData_ +0x18 (ctor 0x2d7dac: map C1 at +0x00/+0x18, bl
+// 0x2d7e28); 5-word pad between is the MapCI value/node storage head.
 class ObjectMetaData {
 public:
     ObjectMetaData();
 private:
-    _M f0_;
+    _M m_userMetaData_;
     uint8_t p0_[20];
-    _M f1_;
+    _M m_httpMetaData_;
 };
 // ADDRESS: FIRMWAREEXE 0x002d7dac
 // SYMBOL: _ZN12AlibabaCloud3OSS14ObjectMetaDataC1Ev
@@ -48,12 +51,14 @@ private:
 AlibabaCloud::OSS::TransferProgress::TransferProgress() {}
 
 // Tag (0x0030338c, 1 functions)
+// Canonical names per lib_batch9_oss_dtors.cpp/lib_batch7_oss_sdk.cpp:
+// m_key_ +0x00 (Key()), m_value_ +0x04 (Value()).
 class Tag {
 public:
     Tag();
 private:
-    _S f0_;
-    _S f1_;
+    _S m_key_;
+    _S m_value_;
 };
 // ADDRESS: FIRMWAREEXE 0x0030338c
 // SYMBOL: _ZN12AlibabaCloud3OSS3TagC1Ev
@@ -164,14 +169,17 @@ private:
 AlibabaCloud::OSS::UploadRecord::UploadRecord() {}
 
 // Error (0x00351054, 1 functions)
+// Canonical names per lib_batch9_oss_dtors.cpp (oss_sdk.cpp accessors):
+// m_status_ int +0x00, m_code_ +0x04, m_message_ +0x08, m_headers_ +0x0c
+// (ctor 0x351054: string C1 at +4/+8, map C1 at +0xc). Trimmed spelling.
 class Error {
 public:
     Error();
 private:
     uint8_t p0_[4];
-    _S f0_;
-    _S f1_;
-    _M f2_;
+    _S m_code_;
+    _S m_message_;
+    _M m_headers_;
 };
 // ADDRESS: FIRMWAREEXE 0x00351054
 // SYMBOL: _ZN12AlibabaCloud3OSS5ErrorC1Ev
@@ -294,6 +302,8 @@ private:
 AlibabaCloud::OSS::InventoryDestination::InventoryDestination() {}
 
 // ObjectVersionSummary (0x0036215c, 1 functions)
+// Tail owner per lib_batch9_oss_dtors.cpp: Owner (+0x24, id_ +
+// displayName_); ctor 0x36215c calls Owner C1 at tail, not map C1.
 class ObjectVersionSummary {
 public:
     ObjectVersionSummary();
@@ -305,13 +315,14 @@ private:
     _S f4_;
     _S f5_;
     uint8_t p0_[12];
-    _M f6_;
+    Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x0036215c
 // SYMBOL: _ZN12AlibabaCloud3OSS20ObjectVersionSummaryC1Ev
 AlibabaCloud::OSS::ObjectVersionSummary::ObjectVersionSummary() {}
 
 // DeleteMarkerSummary (0x003621b4, 1 functions)
+// Tail owner per lib_batch9_oss_dtors.cpp (see ObjectVersionSummary).
 class DeleteMarkerSummary {
 public:
     DeleteMarkerSummary();
@@ -320,13 +331,15 @@ private:
     _S f1_;
     _S f2_;
     uint8_t p0_[4];
-    _M f3_;
+    Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x003621b4
 // SYMBOL: _ZN12AlibabaCloud3OSS19DeleteMarkerSummaryC1Ev
 AlibabaCloud::OSS::DeleteMarkerSummary::DeleteMarkerSummary() {}
 
 // ObjectSummary (0x00364574, 1 functions)
+// Tail owner per lib_batch9_oss_dtors.cpp (ctor 0x364574: Owner C1
+// bl 0x316a24 at +0x1c; strings at +0x00/+0x04/+0x10/+0x14/+0x18).
 class ObjectSummary {
 public:
     ObjectSummary();
@@ -337,25 +350,28 @@ private:
     _S f2_;
     _S f3_;
     _S f4_;
-    _M f5_;
+    Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x00364574
 // SYMBOL: _ZN12AlibabaCloud3OSS13ObjectSummaryC1Ev
 AlibabaCloud::OSS::ObjectSummary::ObjectSummary() {}
 
 // DeletedObject (0x003650ec, 1 functions)
+// Canonical names per lib_batch9_oss_dtors.cpp/lib_batch7_oss_sdk.cpp:
+// m_key_ +0x00, m_versionId_ +0x04, m_deleteMarkerVersionId_ +0x08,
+// m_deleteMarker bool +0x0c (ctor 0x3650ec: strb [r3,#0xc]).
 class DeletedObject {
 public:
     DeletedObject();
 private:
-    _S f0_;
-    _S f1_;
-    _S f2_;
-    uint8_t f3_;
+    _S m_key_;
+    _S m_versionId_;
+    _S m_deleteMarkerVersionId_;
+    uint8_t m_deleteMarker_;
 };
 // ADDRESS: FIRMWAREEXE 0x003650ec
 // SYMBOL: _ZN12AlibabaCloud3OSS13DeletedObjectC1Ev
-AlibabaCloud::OSS::DeletedObject::DeletedObject() : f3_(0) {}
+AlibabaCloud::OSS::DeletedObject::DeletedObject() : m_deleteMarker_(0) {}
 
 // MultipartUpload (0x0036b67c, 1 functions)
 class MultipartUpload {

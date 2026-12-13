@@ -216,7 +216,11 @@ struct DownloadParam {
 struct PackageInfo {
     PackageType type;              // +0x00
     int forceUpdate;               // +0x04
-    uint32_t field8;               // +0x08
+    // Canonical buildTime per ff_batch8_structs.cpp/ff_batch10_o0_sdk2.cpp:
+    // parserPackageInfo @0x2cdb94 reads JSON "BuildTime", strptime then
+    // str [r3,#8] @0x2cdc5e; zeroed with md5 at construction. Same
+    // 4B slot as the former field8 (ARM32 time_t/glbc-2.19).
+    time_t buildTime;              // +0x08
     std::string ver;               // +0x0c
     std::string md5;               // +0x10
     std::string url;               // +0x14

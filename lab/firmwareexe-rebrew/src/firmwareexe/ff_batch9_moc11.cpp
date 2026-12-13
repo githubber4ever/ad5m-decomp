@@ -1,9 +1,53 @@
+// TU layout (consolidation review): moc_guiderQrencode.cpp unit
+// (-O2 Qt moc TU for class GuiderQrencode only), VA-contiguous
+// 0x00271b14..0x00271b6c -- verified in firmwareExe .symtab
+// (nm -S): qt_static_metacall.part.0 0x271b14 (0x24 B, local t),
+// qt_static_metacall 0x271b38 (8 B), qt_metacast 0x271b40 (0x2c B,
+// moc_metacast.cpp), qt_metacall 0x271b6c (0x26 B, moc_metacall.cpp
+// canonical; TU-local bridge below). metaObject lives in
+// moc_meta_object.cpp. Rejoining needs rebinding those file=
+// entries in rebrew-functions.toml (outside this lane's writable
+// scope); keep separated from GuiderQrencode app bodies.
+#include <stdint.h>
+
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order
+    // (InvokeMetaMethod=0 is the only value the moc dispatch compares).
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
+    // Binary staticMetaObject is 16B .rodata
+    // (_ZN14GuiderQrencode16staticMetaObjectE @0x3e6a48 sz16:
+    // {superdata, stringdata, data, extradata}); pad to true size.
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
 };
 
+// Stock Qt 4.8.6 QObject virtual order (_ZTV14GuiderQrencode
+// @0x3e6b88, 252B .rodata): [offset, _ZTI, metaObject(0x271b01),
+// qt_metacast(0x271b41), qt_metacall(0x271b6d), D1(0x23f509),
+// D0(0x23f6b1), ...]. Declaring only qt_metacall put it in slot 0
+// instead of slot 2 after metaObject/qt_metacast (cf.
+// ff_batch9_moc03.cpp/ff_batch9_moc05.cpp, same fix). No virtual
+// ~QObject here: declaring it makes GCC emit local UFD D1/D0 thunks
+// for the vtable slots, shifting qt_static_metacall.part.0 relative
+// to its 8B thunk (cf. ff_batch9_moc05.cpp). Destructor slots 3/4
+// are key-function TU business (D1/D2 @0x23f508 in dialog TU).
 class QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
@@ -17,7 +61,14 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class GuiderQrencode : public QWidget { // _ZTI14GuiderQrencode base _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE
+// _ZTI14GuiderQrencode @0x3e6b7c (12B) base word +8 = 0x6a1188 =
+// _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE
+// (0x6a1820). qt_meta_stringdata_GuiderQrencode @0x3e6a58 (109B) =
+// "GuiderQrencode\0on_back_clicked()\0on_out_clicked()\0
+// on_Next_clicked()\0on_drop_clicked()\0on_refresh_clicked()\0";
+// qt_meta_data_GuiderQrencode @0x3e6ac8 (160B): revision 6,
+// methodCount 5, matching qt_static_metacall cases 0-4 below.
+class GuiderQrencode : public QWidget {
 public:
     // _ZN14GuiderQrencode16staticMetaObjectE: OBJECT GLOBAL sec 15
     // (.rodata), size 16 @0x3e6a48; superdata QWidget (0x6a1820),
@@ -35,9 +86,9 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// ================================================================ 
+// ================================================================
 // GuiderQrencode moc (0x00271b14-0x00271b6c, 2 functions)
-// ================================================================ 
+// ================================================================
 
 // Original TU moc_guiderQrencode.cpp (STT_FILE): qt_static_metacall
 // (.part.0 @0x00271b14 RELOC + full @0x00271b38 EXACT) is this TU;
