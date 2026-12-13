@@ -29,6 +29,29 @@ public:
 };
 } // namespace ffsdk
 
+// Head members per camera_ui.cpp canonical InputCamera (same
+// offsets; this TU's three bodies touch only +0x33c/+0x340, so
+// naming the head changes no codegen here, only documents sizeof):
+// m_rtmpStreamStatus@+0x20 (getRtmpStreamStatus 0x21df30 locks
+// m_rtmpMutex@+0x24, ffsdk::Mutex 24B),
+// m_fd@+0x58 (checkCameraSupportFormat ioctl fd), m_fmtDesc@+0xcc
+// (V4l2FmtDesc 64B, ioctl 0xc0405602), m_clientInfo@+0x304
+// (getConnectedClientNumber locks m_clientInfo->mutex).
+struct V4l2FmtDesc {
+    uint32_t index;          // +0x00
+    uint32_t type;           // +0x04
+    uint32_t flags;          // +0x08
+    uint8_t description[32]; // +0x0c
+    uint32_t pixelformat;    // +0x2c
+    uint32_t reserved[4];    // +0x30 (64B total)
+};
+
+struct CameraClientInfo {
+    uint8_t pad0[8];       // +0x00
+    int clientCount;       // +0x08
+    pthread_mutex_t mutex; // +0x0c (24B)
+};
+
 class InputCamera {
 public:
     // Reconciled with camera_ui.cpp's fuller InputCamera (verified
@@ -48,7 +71,16 @@ public:
     // +0x348 m_transforImageError (0x21df14 ldrb [r4,#0x348] under
     // mutex +0x354), +0x34c m_streamFlag (D2 0x221f02 str.w 0),
     // +0x350 m_canSendFrame (camera_ui sendFrame).
-    uint8_t pad0[0x308];
+    uint8_t pad0[0x20];             // +0x00..+0x1f
+    bool m_rtmpStreamStatus;        // +0x20
+    uint8_t pad21[3];               // +0x21..+0x23
+    ffsdk::Mutex m_rtmpMutex;       // +0x24 (24B -> 0x3c)
+    uint8_t pad3c[0x1c];            // +0x3c..+0x57
+    int m_fd;                       // +0x58
+    uint8_t pad5c[0x70];            // +0x5c..+0xcb
+    V4l2FmtDesc m_fmtDesc;          // +0xcc (64B -> 0x10c)
+    uint8_t pad10c[0x1f8];          // +0x10c..+0x303
+    CameraClientInfo *m_clientInfo; // +0x304
     pthread_mutex_t m_snapMutex;    // +0x308 (24B -> 0x320)
     pthread_mutex_t m_openMutex;    // +0x320 (24B -> 0x338)
     bool m_snapShot;                // +0x338
