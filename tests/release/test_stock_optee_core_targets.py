@@ -43,16 +43,27 @@ def _elf(path):
     maps symbol name -> list of (addr, size, sec_name). No pyelftools
     dependency (unavailable in this tree; cf. memory-bounds test).
     """
-    blob = Path(path).read_bytes()
-    if blob[:4] != b'\x7fELF' or blob[4] != 1:
-        raise AssertionError('invalid reference')
-    e_shoff, = struct.unpack_from('<I', blob, 32)
-    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from('<HHH', blob, 46)
-    raw = []
-    for i in range(e_shnum):
-        o = e_shoff + i * e_shentsize
-        raw.append(struct.unpack_from('<IIIIIIIIII', blob, o))
-    stab = blob[raw[e_shstrndx][4]:raw[e_shstrndx][4] + raw[e_shstrndx][5]]
+    try:
+        blob = Path(path).read_bytes()
+        if blob[:4] != b'\x7fELF' or blob[4] != 1:
+            raise AssertionError('invalid reference')
+        e_shoff, = struct.unpack_from('<I', blob, 32)
+        e_shentsize, e_shnum, e_shstrndx = struct.unpack_from('<HHH', blob, 46)
+        if e_shoff == 0 or e_shentsize < 40 or e_shnum == 0 or e_shstrndx >= e_shnum:
+            raise AssertionError('invalid reference')
+        raw = []
+        for i in range(e_shnum):
+            o = e_shoff + i * e_shentsize
+            if o + 40 > len(blob):
+                raise AssertionError('invalid reference')
+            raw.append(struct.unpack_from('<IIIIIIIIII', blob, o))
+        if raw[e_shstrndx][4] + raw[e_shstrndx][5] > len(blob):
+            raise AssertionError('invalid reference')
+        stab = blob[raw[e_shstrndx][4]:raw[e_shstrndx][4] + raw[e_shstrndx][5]]
+    except AssertionError:
+        raise
+    except (struct.error, IndexError):
+        raise AssertionError('invalid reference') from None
 
     def name(tab, n):
         e = tab.find(b'\x00', n)
@@ -67,6 +78,8 @@ def _elf(path):
     for nm, typ, _f, _addr, _off, _size, link, _i, _a, _e in raw:
         if typ != 2:  # SHT_SYMTAB
             continue
+        if link >= len(raw) or name(stab, nm) not in secs:
+            raise AssertionError('invalid reference')
         str_off, str_size = raw[link][4], raw[link][5]
         strs = blob[str_off:str_off + str_size]
         data = secs[name(stab, nm)][0]
@@ -244,6 +257,20 @@ class EmbeddedAuditHelperTests(unittest.TestCase):
     def test_audit_rejects_bad_stock_before_reading_proof(self):
         with self.assertRaises(AssertionError):
             _EmbeddedAudit.audit(BUILD, b'invalid reference')
+
+    def test_elf_rejects_malformed_headers(self):
+        hdr = bytearray(92)
+        hdr[:5] = b'\x7fELF\x01'
+        struct.pack_into('<I', hdr, 32, 52)
+        struct.pack_into('<HHH', hdr, 46, 40, 1, 5)
+        for blob in (b'\x7fELF\x01' + b'\x00' * 10,
+                     b'\x7fELF\x02' + b'\x00' * 48,
+                     bytes(hdr)):
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / 'bad.elf'
+                path.write_bytes(blob)
+                with self.assertRaises(AssertionError):
+                    _elf(path)
 
 
 @unittest.skipUnless((BUILD / 'build/core/tee.elf').exists() and STOCK.exists(),

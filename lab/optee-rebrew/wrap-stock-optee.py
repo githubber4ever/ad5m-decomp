@@ -170,8 +170,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_bytes(elf_bytes)
+    try:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_bytes(elf_bytes)
+    except OSError as exc:
+        print(f"error: cannot write output {args.output}: {exc.strerror or exc}", file=sys.stderr)
+        return 2
 
     match_note = "matches stock G02" if digest == STOCK_OPTEE_SHA256 else "non-stock SHA-256"
     print(f"wrapped {args.optee_bin} ({len(raw)} bytes, sha256={digest}, {match_note})")
