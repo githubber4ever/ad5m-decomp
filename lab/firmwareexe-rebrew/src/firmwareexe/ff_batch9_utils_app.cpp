@@ -123,8 +123,8 @@ void PRINTFLOG()
 // Qt 4.8.6 qwidget.h QWidgetData: winid (WId) at +0x00,
 // widget_attributes at +0x04 (defs below are that fragment).
 struct QWidgetData {
-    uint32_t winid;             // +0x00 WId
-    uint32_t widget_attributes; // +0x04
+    uint32_t winid;             // +0x00 WId (Qt 4.8.6 qwidget.h:117)
+    uint32_t widget_attributes; // +0x04 (uint qwidget.h:118; changePrinterName tests bit 0x8000)
 };
 
 // QWidget head fragment evidenced by changePrinterName

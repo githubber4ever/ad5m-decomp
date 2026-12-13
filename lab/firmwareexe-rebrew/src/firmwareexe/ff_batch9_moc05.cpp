@@ -57,7 +57,7 @@ public:
 class QTextEdit;
 struct UiUpdateFirmware {
     unsigned char pad_00[0x18];
-    QTextEdit *desc; // +0x18 (ff_batch7_ui.cpp: QTextEdit* desc, setDescription @0x001804e8 ldr [ui,#0x18]; not accessed here)
+    QTextEdit *description; // +0x18 (canonical per ff_batch7_ui.cpp UiUpdateFirmware::description, setupUi @0x180b0c; setDescription @0x001804e8 ldr [ui,#0x18]; not accessed here)
 };
 class UpdateFirmwareDialog : public QDialog {
 public:

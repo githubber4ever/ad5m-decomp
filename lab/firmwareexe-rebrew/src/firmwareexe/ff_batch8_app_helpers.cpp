@@ -301,11 +301,14 @@ OssLogUploader::~OssLogUploader()
 
 class ShowFileList {
 public:
-    // QDialog head here is the flat pad (stock _ZTI12ShowFileList ->
-    // _ZTI7QDialog, ff_batch9_qwidget_thunks.cpp); +0x20 vector is
-    // the only member this TU's getQueueListFile @0x00068688 touches.
-    uint8_t pad[0x20];
-    std::vector<ffsdk::FileInfo> m_queueList; // +0x20
+    // Canonical per ff_batch11_print_wifi.cpp ShowFileList: QDialog
+    // head 0x14 (stock _ZTI12ShowFileList -> _ZTI7QDialog,
+    // ff_batch9_qwidget_thunks.cpp), QList<QString> m_selectedList
+    // +0x14 (4B), pad +0x18 (8B), vector m_queue +0x20. Kept as flat
+    // bytes here (this TU has no QString/QList types); +0x20 vector
+    // is the only member getQueueListFile @0x00068688 touches.
+    uint8_t head[0x20]; // +0x00..0x1f (QDialog + m_selectedList + pad)
+    std::vector<ffsdk::FileInfo> m_queue; // +0x20 (canonical name per ff_batch11_print_wifi.cpp)
     void getQueueListFile(std::vector<ffsdk::FileInfo> &out);
 };
 
@@ -313,7 +316,7 @@ public:
 // SYMBOL: _ZN12ShowFileList16getQueueListFileERSt6vectorIN5ffsdk8FileInfoESaIS2_EE
 void ShowFileList::getQueueListFile(std::vector<ffsdk::FileInfo> &out)
 {
-    out = m_queueList;
+    out = m_queue;
 }
 
 // Canonical layout per ff_batch10_serial_qtlog.cpp Serial ctor

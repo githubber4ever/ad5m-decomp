@@ -20,24 +20,26 @@
  * Consolidation: already library-owned single TU (28 EXACT rows);
  * no merge with lib_batch7/8 fragments without a rebrew rebind. */
 
+/* Leading bytes are upstream members not traversed by these compare
+ * callbacks; only the proven offsets below are evidenced here. */
 typedef struct {
-    unsigned char pad0[0x1c];
-    int socket;
+    unsigned char opaque0[0x1c];
+    int socket; /* +0x1c (clientSockCompare @0x382284 ldr [net,#0x1c]) */
 } MQTTNetwork;
 
 typedef struct {
-    unsigned char pad0[0x0c];
-    MQTTNetwork *net;
+    unsigned char opaque0[0x0c];
+    MQTTNetwork *net; /* +0x0c (clientSockCompare/clientStructCompare) */
 } MQTTClientObj;
 
 typedef struct {
-    unsigned char pad0[0x14];
-    int msgid;
+    unsigned char opaque0[0x14];
+    int msgid; /* +0x14 (cmdMessageIDCompare @0x3822a0) */
 } MQTTCommand;
 
 typedef struct {
-    unsigned char pad0[0x08];
-    int msgid;
+    unsigned char opaque0[0x08];
+    int msgid; /* +0x08 (messageIDCompare @0x386d30) */
 } MQTTMessageObj;
 
 typedef struct {
@@ -60,8 +62,8 @@ typedef struct {
 } List;
 
 typedef struct {
-    unsigned char pad0[0x08];
-    void *ptr;
+    unsigned char opaque0[0x08];
+    void *ptr; /* +0x08 (ptrCompare @0x396260) */
 } HeapItem;
 
 typedef struct NodeStruct {
