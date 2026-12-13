@@ -54,6 +54,10 @@ public:
     bool m_snapShot;                // +0x338
     bool m_cameraOpenStatus;        // +0x339
     uint8_t pad33a[2];
+    // std::string is 4B (single _M_dataplus ptr, pre-C++11 ABI):
+    // m_snapDir@0x33c (add.w #0x33c in setSnapshotDir 0x21dfc8),
+    // m_snapFileName@0x340 (add.w #0x340 in setSnapShotFileName
+    // 0x21dcfc). Size 4 verified; total tail unchanged.
     std::string m_snapDir;          // +0x33c
     std::string m_snapFileName;     // +0x340
     int m_cameraCaptureWaitTime;    // +0x344

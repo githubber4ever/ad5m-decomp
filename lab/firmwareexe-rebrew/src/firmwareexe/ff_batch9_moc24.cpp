@@ -13,6 +13,13 @@ struct QMetaObject {
 };
 class QObject {
 public:
+    // Stock slot order (_ZTV10CustomTemp @0x3df5d0 264B: slot0
+    // metaObject 0x26cd04, slot1 qt_metacast 0x26cd0c, slot2
+    // qt_metacall 0x26ce28, slot3 D1 0x17d964, slot4 D0 0x17db0c):
+    // metaObject/qt_metacast precede qt_metacall; no dtor here so
+    // this TU emits no D1/D0 and qt_metacall dispatch is unaffected.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // Stock chain QObject <- QWidget <- QDialog (_ZTI7QDialog @0x6a17f0
