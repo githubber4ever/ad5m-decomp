@@ -136,6 +136,7 @@ public:
 
 class QrencodeApp {
 public:
+    static QrencodeApp *instQrencodeApp;
     void connectLost();
 };
 
@@ -146,6 +147,7 @@ public:
 
 class CloudDownLoadProgress {
 public:
+    static CloudDownLoadProgress *instCloudDownLoadProgress;
     void setValue(int val);
 };
 
@@ -167,8 +169,9 @@ public:
     static Filament *instFilament;
 };
 
-class WaitDialog : public QWidget {
+class WaitMovieDialog : public QWidget {
 public:
+    static WaitMovieDialog *instWaitMovieDialog;
     void close();
 };
 
@@ -214,16 +217,16 @@ struct Ui_MainWindow {
     QPushButton *btnInfo;        // +0x9c (w_9c/btnInfo, info.png there)
 };
 
-class MainWindow;
-extern MainWindow *g_mainWindow;
-extern WaitDialog *g_waitDialog;
-extern QrencodeApp *g_qrencodeApp;
-extern CloudDownLoadProgress *g_cloudDownloadProgress;
-// Home/Print/Filament singletons are class statics (Home::instHome etc.),
-// cf. ff_batch10_ui_core.cpp / ff_batch11_mainwindow.cpp; no g_*Ptr globals.
+// Binary singletons are class statics, not g_* globals:
+// _ZN10MainWindow14instMainWindowE @0x6a1878, size 4, .bss (polar_flash_client.cpp,
+// orca_server.cpp: "No g_mainWindow symbol exists in firmwareExe .symtab");
+// _ZN15WaitMovieDialog19instWaitMovieDialogE (settings_ui.cpp);
+// QrencodeApp::instQrencodeApp / CloudDownLoadProgress::instCloudDownLoadProgress
+// (ff_batch11_mainwindow.cpp). Home/Print/Filament likewise class statics below.
 
 class MainWindow {
 public:
+    static MainWindow *instMainWindow;
     uint8_t pad0[0x14];
     SerialObject *m_serial;        // +0x14
     uint8_t pad0b[0x10];
@@ -378,9 +381,9 @@ void MainWindow::testPrint()
 void MainWindow::goHome()
 {
     m_serial->homeManager(true, true, true);
-    if (g_waitDialog) {
-        delete g_waitDialog;
-        g_waitDialog = 0;
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        delete WaitMovieDialog::instWaitMovieDialog;
+        WaitMovieDialog::instWaitMovieDialog = 0;
     }
 }
 
@@ -507,8 +510,8 @@ Move_Mode MainWindow::getMoveMode()
 // SYMBOL: _ZN10MainWindow15slotConnectLostEv
 void MainWindow::slotConnectLost()
 {
-    if (g_qrencodeApp) {
-        g_qrencodeApp->connectLost();
+    if (QrencodeApp::instQrencodeApp) {
+        QrencodeApp::instQrencodeApp->connectLost();
     }
 }
 
@@ -581,8 +584,8 @@ void MainWindow::cameraOpenDelay()
 // SYMBOL: _ZN10MainWindow19dialogUpdateProcessEi
 void MainWindow::dialogUpdateProcess(int val)
 {
-    if (g_cloudDownloadProgress) {
-        g_cloudDownloadProgress->setValue(val);
+    if (CloudDownLoadProgress::instCloudDownLoadProgress) {
+        CloudDownLoadProgress::instCloudDownLoadProgress->setValue(val);
     }
 }
 
@@ -590,16 +593,16 @@ void MainWindow::dialogUpdateProcess(int val)
 // SYMBOL: _ZN10MainWindow22slot_changePrinterNameEv
 void MainWindow::slot_changePrinterName()
 {
-    g_mainWindow->setPrinterName();
+    instMainWindow->setPrinterName();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000458ac
 // SYMBOL: _ZN10MainWindow24hideDynamicWaitingDialogEv
 void MainWindow::hideDynamicWaitingDialog()
 {
-    if (g_waitDialog) {
-        delete g_waitDialog;
-        g_waitDialog = 0;
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        delete WaitMovieDialog::instWaitMovieDialog;
+        WaitMovieDialog::instWaitMovieDialog = 0;
     }
 }
 

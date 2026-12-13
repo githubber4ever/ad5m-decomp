@@ -60,10 +60,11 @@ struct AppDelayVideoInfo {
 
 class WaitMovieDialog {
 public:
+    // _ZN15WaitMovieDialog19instWaitMovieDialogE (settings_ui.cpp,
+    // ff_batch11_mainwindow.cpp): md5-check dialog is the shared singleton.
+    static WaitMovieDialog *instWaitMovieDialog;
     void close();
 };
-
-static WaitMovieDialog *g_md5CheckPtr;
 
 class AppClient {
 public:
@@ -331,9 +332,9 @@ void AppClient::endCheckMd5()
 // SYMBOL: _ZN9AppClient13doEndCheckMd5Ev
 void AppClient::doEndCheckMd5()
 {
-    if (g_md5CheckPtr) {
-        g_md5CheckPtr->close();
-        g_md5CheckPtr = 0;
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
     }
 }
 

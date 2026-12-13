@@ -32,7 +32,10 @@ void restartWifiDevice()
 // crashHandler
 // ============================================================
 
-extern "C" char g_crashLogPath[512];
+// _ZL9s_logPath @0x6a1bbc, size 512, .bss LOCAL (ff_batch9_utils_app.cpp
+// setCrashLogPath, literal pool 0x6a1bbb+1, bound 511). No exported
+// g_crashLogPath symbol exists; crashHandler reads this TU-local buffer.
+static char s_logPath[512];
 static void writeCrashToFd(int fd, int sig, siginfo_t *info, void **frames, int n);
 
 // ADDRESS: FIRMWAREEXE 0x000cd284
@@ -43,8 +46,8 @@ static __attribute__((used)) void crashHandler(int sig, siginfo_t *info, void *u
     void *frames[64];
     int n = backtrace(frames, 64);
     writeCrashToFd(STDERR_FILENO, sig, info, frames, n);
-    if (g_crashLogPath[0] != '\0') {
-        int fd = open(g_crashLogPath, O_WRONLY | O_CREAT | O_APPEND, 0666);
+    if (s_logPath[0] != '\0') {
+        int fd = open(s_logPath, O_WRONLY | O_CREAT | O_APPEND, 0666);
         if (fd >= 0) {
             writeCrashToFd(fd, sig, info, frames, n);
             close(fd);
