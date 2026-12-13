@@ -2,8 +2,12 @@
 #include <pthread.h>
 #include <string>
 
-// Config.cpp (setter half): Config setters, VA-contiguous
-// 0x000ed010-0x000f4928, all -O2 -std=gnu++11. Pair with ff_batch8_config_get.cpp.
+// Config.cpp (setter half, class-owned TU): Config setters,
+// VA-contiguous 0x000ed010-0x000f4928, all -O2 -std=gnu++11. Pair
+// with ff_batch8_config_get.cpp (getter half of the same original
+// Config.cpp TU). Separate from ff_batch9_config_str.cpp: that TU
+// carries per-row -ffunction-sections/--param flags and a typed
+// Config layout, so its functions must not move here.
 // Mutex layout canonical per ff_batch8_config_get.cpp / ffsdk.cpp:
 // one pthread_mutex_t (24B on ARM32); Config::m_mutex stays at +0x2f0
 // after raw[0x2f0].

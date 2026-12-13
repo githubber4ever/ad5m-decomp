@@ -4,12 +4,13 @@
 #include <pthread.h>
 #include <string>
 
-// TU layout: consolidated -O2 client/listener TUs in VA order:
-// ServerListener 0x000f9a48..0x0026a920 (body + moc_serverlistener),
-// FlashClient 0x00102a08..0x0026ae64 (body + moc_flashclient),
-// PolarClient 0x0015ef00..0x0026ca28 (body + moc_polarclient).
-// All 66 rows: -O2 (rebrew-functions.toml); moc methods kept with their
-// owning class in this file. Do not merge -O0 ffsdk TUs here.
+// TU layout: consolidated -O2 client/listener TUs in VA order
+// (class-owned sections below): ServerListener
+// 0x000f9a48..0x0026a920 (body + moc_serverlistener), FlashClient
+// 0x00102a08..0x0026ae64 (body + moc_flashclient), PolarClient
+// 0x0015ef00..0x0026ca28 (body + moc_polarclient).
+// All 66 rows: -O2 (rebrew-functions.toml); moc methods kept with
+// their owning class in this file. Do not merge -O0 ffsdk TUs here.
 
 enum Icon_Type {
     ICON_NONE = 0

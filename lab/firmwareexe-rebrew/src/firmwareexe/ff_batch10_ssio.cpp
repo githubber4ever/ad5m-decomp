@@ -6,11 +6,12 @@
 #include <map>
 #include <memory>
 
-// sio_message.h: ssio::message hierarchy (message + int/double/string/
-// object_message). All 26 functions share -O2 -std=gnu++11; VA range is
-// contiguous 0x0016af70-0x0016b754. Kept in one class-owned TU; the
-// string_message destructor must stay inline (out-of-line `inline`
-// definition below; a plain out-of-line def shrinks D0 to 18B).
+// sio_message.h (class-owned TU): ssio::message hierarchy (message +
+// int/double/string/object_message). All 26 functions share -O2
+// -std=gnu++11; VA range is contiguous 0x0016af70-0x0016b754, kept
+// in that VA order per class in this one TU. The string_message
+// destructor must stay inline (out-of-line `inline` definition
+// below; a plain out-of-line def shrinks D0 to 18B).
 // Layout (ARM32, -O2): vptr +0x00, _flag +0x04; derived _v @+0x08
 // proven by get_int/get_double `ldrd [r0,#8]` @0x16af74/0x16af88 and
 // get_string/get_map `adds r0,#8` @0x16af90/0x16af94. int64/double

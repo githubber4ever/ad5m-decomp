@@ -1,6 +1,9 @@
-// TU layout: moc_MaintenanceDialog.cpp unit (qt_static_metacall .part.0
-// at 0x0026df4c + qt_metacall at 0x0026df64). Keep moc units separate from
-// the qt_metacall dispatcher TU (moc_metacall.cpp).
+// TU layout: moc_MaintenanceDialog.cpp unit (class-owned moc TU:
+// qt_static_metacall .part.0 at 0x0026df4c + qt_metacall at
+// 0x0026df64). Keep moc units separate from the qt_metacall
+// dispatcher TU (moc_metacall.cpp, whose MaintenanceDialog
+// qt_metacall @0x0026df98 is a distinct VA) and from the
+// metaObject/metacast units (moc_meta_object.cpp/moc_metacast.cpp).
 // Rows: -O2 (rebrew-functions.toml). .part.0 is LOCAL in
 // moc_maintenanceDialog.cpp (.symtab FILE segment); the non-.part
 // qt_static_metacall symbol is GLOBAL/HIDDEN at 0x0026df64.

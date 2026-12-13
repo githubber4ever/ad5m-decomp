@@ -3,6 +3,11 @@
 #include <string>
 #include <utility>
 
+// mqttpp options (class-owned TU): create_options + ssl_options +
+// connect_options setters. All 11 rows share -O2 -std=gnu++11
+// -fno-exceptions (rebrew-functions.toml); kept separate from
+// lib_batch8_mqttpp.cpp, whose remaining rows are the paho-mqtt-cpp
+// 1.2 originals this TU only backs with layout evidence.
 namespace mqtt {
 
 static inline const char* c_str_opt(const std::string& s) {
