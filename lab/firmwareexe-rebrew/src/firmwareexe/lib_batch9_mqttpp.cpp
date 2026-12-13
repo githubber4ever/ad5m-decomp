@@ -57,36 +57,42 @@ private:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0037c10c
+// SYMBOL: _ZN4mqtt11ssl_options15set_trust_storeERKSs
 void ssl_options::set_trust_store(const std::string& trustStore) {
     trustStore_ = trustStore;
     opts_.trustStore = c_str_opt(trustStore_);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0037c128
+// SYMBOL: _ZN4mqtt11ssl_options13set_key_storeERKSs
 void ssl_options::set_key_store(const std::string& keyStore) {
     keyStore_ = keyStore;
     opts_.keyStore = c_str_opt(keyStore_);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0037c144
+// SYMBOL: _ZN4mqtt11ssl_options15set_private_keyERKSs
 void ssl_options::set_private_key(const std::string& privateKey) {
     privateKey_ = privateKey;
     opts_.privateKey = c_str_opt(privateKey_);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0037c160
+// SYMBOL: _ZN4mqtt11ssl_options24set_private_key_passwordERKSs
 void ssl_options::set_private_key_password(const std::string& privateKeyPassword) {
     privateKeyPassword_ = privateKeyPassword;
     opts_.privateKeyPassword = c_str_opt(privateKeyPassword_);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0037c17c
+// SYMBOL: _ZN4mqtt11ssl_options25set_enabled_cipher_suitesERKSs
 void ssl_options::set_enabled_cipher_suites(const std::string& enabledCipherSuites) {
     enabledCipherSuites_ = enabledCipherSuites;
     opts_.enabledCipherSuites = c_str_opt(enabledCipherSuites_);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0037c19c
+// SYMBOL: _ZN4mqtt11ssl_options11set_ca_pathERKSs
 void ssl_options::set_ca_path(const std::string& caPath) {
     caPath_ = caPath;
     opts_.CApath = c_str_opt(caPath_);
@@ -114,6 +120,7 @@ private:
 };
 
 // ADDRESS: FIRMWAREEXE 0x003775a4
+// SYMBOL: _ZN4mqtt15connect_options14set_propertiesERKNS_10propertiesE
 void connect_options::set_properties(const properties& props) {
     props_ = props;
     connectProperties_ = &props_.c_struct();
@@ -121,6 +128,7 @@ void connect_options::set_properties(const properties& props) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x003775bc
+// SYMBOL: _ZN4mqtt15connect_options14set_propertiesEONS_10propertiesE
 void connect_options::set_properties(properties&& props) {
     props_ = std::move(props);
     connectProperties_ = &props_.c_struct();
@@ -128,12 +136,14 @@ void connect_options::set_properties(properties&& props) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x003775d4
+// SYMBOL: _ZN4mqtt15connect_options14set_http_proxyERKSs
 void connect_options::set_http_proxy(const std::string& httpProxy) {
     httpProxy_ = httpProxy;
     httpProxyPtr_ = c_str_opt(httpProxy_);
 }
 
 // ADDRESS: FIRMWAREEXE 0x003775f4
+// SYMBOL: _ZN4mqtt15connect_options15set_https_proxyERKSs
 void connect_options::set_https_proxy(const std::string& httpsProxy) {
     httpsProxy_ = httpsProxy;
     httpsProxyPtr_ = c_str_opt(httpsProxy_);
@@ -152,6 +162,7 @@ private:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00379308
+// SYMBOL: _ZN4mqtt14create_optionsC1Eii
 create_options::create_options(int mqttVersion, int maxBufferedMessages)
     : create_options() {
     MQTTVersion = mqttVersion;
