@@ -1,3 +1,11 @@
+// moc TU for FlashConfig (2 rows: 0x0026b54c .part.0 + 0x0026b564, -O2).
+// Original moc_FlashConfig.cpp cluster in firmwareExe .symtab is contiguous:
+// metaObject 0x0026b538, qt_static_metacall(.part.0) 0x0026b54c/0x0026b564,
+// qt_metacast 0x0026b56c, qt_metacall 0x0026b598. The first and third are
+// owned by moc_meta_object.cpp/moc_metacast.cpp; this TU owns only the
+// static_metacall pair, which is why its second definition below is the
+// 8B cold-split tail. FlashConfig ordinary methods live in
+// ff_batch11_dialogs.cpp, dtors in ff_batch7_dtors.cpp/ff_batch9_qwidget_thunks.cpp.
 #include <stdint.h>
 
 struct QMetaObject {
@@ -27,11 +35,6 @@ public:
 };
 
 class QWidget : public QObject {
-public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-};
-
-class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };

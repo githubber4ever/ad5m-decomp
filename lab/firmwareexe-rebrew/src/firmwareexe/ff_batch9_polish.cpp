@@ -1,9 +1,15 @@
-// Consolidated polish TU (5 classes, flags -O2 -std=gnu++11 -ffunction-sections -fno-builtin-bzero):
-//   QrencodeApp::invertAndAddFive 0x001aa54c | AppClient::timeToString 0x001b199c (VA-adjacent to
-//     app_client.cpp 0x001b196c/0x001b1980/0x001b19dc, but flags differ - do not merge without retest)
-//   Config::getRegionDomains 0x000ecc9c      | NimSendMsgCB 0x00256444 | NetworkHot::initShowMsgPage 0x0010d0d4
-// Config decl below is required by NetworkHot::initShowMsgPage (getPrinterLanguage); keep order.
-// No bodies changed by consolidation banner.
+// Consolidated polish TU (5 orphan singletons, -O2 -std=gnu++11 -ffunction-sections -fno-builtin-bzero):
+//   Config::getRegionDomains 0x000ecc9c | NetworkHot::initShowMsgPage 0x0010d0d4 |
+//   QrencodeApp::invertAndAddFive 0x001aa54c | AppClient::timeToString 0x001b199c |
+//   NimSendMsgCB 0x00256444
+// These 5 were never one original TU: .symtab shows each contiguous with its
+// owning class cluster (Config 0x000ecba0.., NetworkHot 0x0010d0d4..,
+// QrencodeApp 0x001aa538.., AppClient 0x001b196c.., NimManager 0x00255f48..).
+// They stay here only because their -ffunction-sections -fno-builtin-bzero
+// overrides differ from the bulk class TUs (e.g. app_client.cpp/flashforge_ui.cpp);
+// do not merge into those files without re-testing under their flags.
+// Bodies below in firmwareExe .symtab VA order; shared stubs (QObject/
+// QWidget/QDialog/Config/GetConfigFile/QLabel) hoisted once at top.
 #include <stdint.h>
 #include <stddef.h>
 #include <ctype.h>
@@ -12,10 +18,7 @@
 
 extern "C" void bzero(void *s, unsigned long n);
 
-// ============================================================
-// QrencodeApp::invertAndAddFive
-// ============================================================
-
+// ---- Shared stubs, used by every cluster below (declared once) ----
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -35,47 +38,16 @@ public:
 class QWidget : public QObject {
 };
 
-// Binary: _ZTI11QrencodeApp base is _ZTI7QWidget (0x6a1188) and
-// _ZTV11QrencodeApp is 252B, i.e. QWidget-derived, not standalone.
-class QrencodeApp : public QWidget {
+// Binary: _ZTI10NetworkHot base is _ZTI7QDialog (0x3dab74, 264B vtable).
+// QDialog derives from this TU's QWidget stub (vptr + QObjectData*
+// d_ptr = 8B; QWidget adds no members, so base size stays 8B) and the
+// explicit pad restores the stock 0x14 prefix (QWidgetData etc.),
+// keeping m_wifi at +0x14 / ui at +0x18 (ctor _ZN10NetworkHotC1EP7QWidget
+// @0x1104a4: str r0,[r4,#24]; initShowMsgPage @0x10d10c: ldr r2,[r4,#24]).
+class QDialog : public QWidget {
 public:
-    std::string invertAndAddFive(const std::string &str);
+    uint8_t pad[0xc]; // +0x08..+0x13 filler to stock 0x14 prefix
 };
-
-// ADDRESS: FIRMWAREEXE 0x001aa54c
-std::string QrencodeApp::invertAndAddFive(const std::string &str)
-{
-    std::string res = str;
-    for (char &c : res) {
-        c = static_cast<char>(~c + 5);
-    }
-    return res;
-}
-
-// ============================================================
-// AppClient::timeToString
-// ============================================================
-
-// Binary: _ZTI9AppClient base is _ZTI7QObject (0x6a14d8),
-// _ZTV9AppClient 56B, _ZL28qt_meta_stringdata_AppClient 3352B.
-class AppClient : public QObject {
-public:
-    std::string timeToString(long t);
-};
-
-// ADDRESS: FIRMWAREEXE 0x001b199c
-std::string AppClient::timeToString(long t)
-{
-    char buf[32];
-    bzero(buf, 32);
-    struct tm *tm_info = localtime(&t);
-    strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", tm_info);
-    return std::string(buf);
-}
-
-// ============================================================
-// Config::getRegionDomains
-// ============================================================
 
 namespace ffsdk {
 class Mutex {
@@ -119,35 +91,6 @@ public:
     region_domains getRegionDomains();
 };
 
-// ADDRESS: FIRMWAREEXE 0x000ecc9c
-region_domains Config::getRegionDomains()
-{
-    m_mutex.lock();
-    region_domains r = *reinterpret_cast<region_domains *>(m_domains_raw); // +0x274
-    m_mutex.unlock();
-    return r;
-}
-
-// ============================================================
-// NimSendMsgCB
-// ============================================================
-
-class NimManager {
-public:
-    void doNimSendMsgCB(std::string s);
-};
-
-// ADDRESS: FIRMWAREEXE 0x00256444
-void NimSendMsgCB(const char *json_extension, const void *user_data)
-{
-    NimManager *mgr = static_cast<NimManager *>(const_cast<void *>(user_data));
-    mgr->doNimSendMsgCB(std::string(json_extension));
-}
-
-// ============================================================
-// NetworkHot::initShowMsgPage
-// ============================================================
-
 class GetConfigFile {
 public:
     // Binary singleton _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
@@ -159,16 +102,11 @@ public:
 };
 extern GetConfigFile *getConfigFile();
 
-struct QtAlignment {
-    int i;
-    QtAlignment(int f) : i(f) {}
-};
-
 // _ZN6QLabel12setAlignmentE6QFlagsIN2Qt13AlignmentFlagEE (UND in
 // firmwareExe .symtab, imported from libQtGui): argument is
-// QFlags<Qt::AlignmentFlag> passed by value, not QtAlignment&. The
-// by-value struct has the same 4-byte layout/codegen; only the
-// mangled extern type changes to match the UND symbol.
+// QFlags<Qt::AlignmentFlag> passed by value. The by-value struct has
+// the same 4-byte layout/codegen; only the mangled extern type
+// matches the UND symbol.
 namespace Qt {
 enum AlignmentFlag { AlignLeft = 0, AlignVCenter = 0x80, AlignTop = 1, AlignCenter = 0x84 };
 }
@@ -202,20 +140,25 @@ struct Ui_NetworkHot {
     QLabel *label; // +0x14
 };
 
-// Binary: _ZTI10NetworkHot @0x3dab74 (12B) base _ZTI7QDialog,
-// _ZTV10NetworkHot 264B (QDialog-derived, 64 slots). Former
-// standalone pad stub misstated the base; QDialog now derives
-// from this TU's QWidget stub (vptr + QObjectData* d_ptr = 8B;
-// QWidget adds no members, so base size stays 8B) and the
-// explicit pad restores the stock 0x14 prefix (QWidgetData
-// etc.), keeping m_wifi at +0x14 / ui at +0x18 (ctor
-// _ZN10NetworkHotC1EP7QWidget @0x1104a4: str r0,[r4,#24];
-// initShowMsgPage @0x10d10c: ldr r2,[r4,#24]).
-class QDialog : public QWidget {
-public:
-    uint8_t pad[0xc]; // +0x08..+0x13 filler to stock 0x14 prefix
-};
+// ============================================================
+// Config::getRegionDomains (0x000ecc9c)
+// ============================================================
 
+// ADDRESS: FIRMWAREEXE 0x000ecc9c
+region_domains Config::getRegionDomains()
+{
+    m_mutex.lock();
+    region_domains r = *reinterpret_cast<region_domains *>(m_domains_raw); // +0x274
+    m_mutex.unlock();
+    return r;
+}
+
+// ============================================================
+// NetworkHot::initShowMsgPage (0x0010d0d4)
+// ============================================================
+
+// Binary: _ZTI10NetworkHot @0x3dab74 (12B) base _ZTI7QDialog,
+// _ZTV10NetworkHot 264B (QDialog-derived, 64 slots).
 class NetworkHot : public QDialog {
 public:
     void *m_wifi; // +0x14 (WIFINAMESPACE::Wifi* in ff_batch7_controllers.cpp)
@@ -232,4 +175,62 @@ void NetworkHot::initShowMsgPage()
     } else {
         ui->label->setAlignment(QFlags<Qt::AlignmentFlag>(0x81));
     }
+}
+
+// ============================================================
+// QrencodeApp::invertAndAddFive (0x001aa54c)
+// ============================================================
+
+// Binary: _ZTI11QrencodeApp base is _ZTI7QWidget (0x6a1188) and
+// _ZTV11QrencodeApp is 252B, i.e. QWidget-derived, not standalone.
+class QrencodeApp : public QWidget {
+public:
+    std::string invertAndAddFive(const std::string &str);
+};
+
+// ADDRESS: FIRMWAREEXE 0x001aa54c
+std::string QrencodeApp::invertAndAddFive(const std::string &str)
+{
+    std::string res = str;
+    for (char &c : res) {
+        c = static_cast<char>(~c + 5);
+    }
+    return res;
+}
+
+// ============================================================
+// AppClient::timeToString (0x001b199c)
+// ============================================================
+
+// Binary: _ZTI9AppClient base is _ZTI7QObject (0x6a14d8),
+// _ZTV9AppClient 56B, _ZL28qt_meta_stringdata_AppClient 3352B.
+class AppClient : public QObject {
+public:
+    std::string timeToString(long t);
+};
+
+// ADDRESS: FIRMWAREEXE 0x001b199c
+std::string AppClient::timeToString(long t)
+{
+    char buf[32];
+    bzero(buf, 32);
+    struct tm *tm_info = localtime(&t);
+    strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", tm_info);
+    return std::string(buf);
+}
+
+// ============================================================
+// NimSendMsgCB (0x00256444)
+// ============================================================
+
+class NimManager {
+public:
+    void doNimSendMsgCB(std::string s);
+};
+
+// ADDRESS: FIRMWAREEXE 0x00256444
+void NimSendMsgCB(const char *json_extension, const void *user_data)
+{
+    NimManager *mgr = static_cast<NimManager *>(const_cast<void *>(user_data));
+    mgr->doNimSendMsgCB(std::string(json_extension));
 }

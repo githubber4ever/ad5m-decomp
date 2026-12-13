@@ -1,3 +1,11 @@
+// Singleton<FanRunInfo>::instance TU (1 row: 0x000cc92c, WEAK, 94B,
+// -O2 -std=gnu++11). Name says o0_sdk_o2 for historical reasons; the sole
+// row carries -O2 overrides in rebrew-functions.toml, so this file must
+// not be merged with -O0 ffsdk TUs (ffsdk.cpp/ff_batch9_o0_sdk*.cpp).
+// .symtab: instance @0x000cc92c sits between RecoveryPrintInfo dtor
+// @0x000cc87c and QtLog ctor @0x000cc98c (weak instantiation, not a
+// class-owned TU) - kept standalone with its FanRunInfo/Mutex layout
+// evidence, shared with ff_batch8_singletons.cpp's Singleton template.
 #include <stdint.h>
 #include <stddef.h>
 #include <pthread.h>
@@ -88,7 +96,7 @@ std::unique_ptr<T> Singleton<T>::m_instance;
 // (= Mutex pthread_mutex_t above), _ZN5ffsdk9SingletonI10FanRunInfoE10m_instanceE
 // @0x006a18b4 sz4 (= unique_ptr sole member); guards _ZGV...7m_mutexE
 // @0x006a188c sz4 and _ZGV...10m_instanceE @0x006a1890 sz4; instance()
-// _ZN5ffsdk9SingletonI10FanRunInfoE8instanceEv @0x000cc92d sz94 WEAK.
+// _ZN5ffsdk9SingletonI10FanRunInfoE8instanceEv @0x000cc92c sz94 WEAK.
 // (asm @0xcc92c loads instance via 0x6a18b4, mutex via 0x6a189c).
 template <typename T>
 T *Singleton<T>::instance()
