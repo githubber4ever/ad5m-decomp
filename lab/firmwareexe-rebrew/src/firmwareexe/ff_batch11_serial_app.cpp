@@ -50,6 +50,10 @@ struct PrintContinueConfig {
 
 class CPowerSavingModeFile {
 public:
+    // Stock singleton _ZZ19PowerSavingModeFilevE19PowerSavingModeFile
+    // @0x6a20d8, OBJECT .bss, size 12 (guard @0x6a20d4, size 4); ctor
+    // initializes member at this+8. Empty class here would be size 1.
+    uint8_t pad0[12];
     void getPowerSavingMode(PrintContinueConfig &cfg);
 };
 

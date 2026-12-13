@@ -19,6 +19,13 @@ enum Language_Type {
 };
 
 struct QMetaObject {
+    // Stock: OBJECT size 16, .rodata (e.g. _ZN8Language16staticMetaObjectE
+    // @0x3dc200: {superclass@0x6a14c8, stringdata@0x3dc210, data@0x3dc4d0,
+    // static_metacall@0x3dc861}). Empty stub would be size 1.
+    const QMetaObject *d_superclass;
+    const char *d_stringdata;
+    const unsigned int *d_data;
+    void *d_static_metacall;
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
