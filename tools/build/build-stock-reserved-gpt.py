@@ -175,25 +175,33 @@ def build_reserved_gpt(
     gpt_block = mbr + gpt_header + gpt_entries
     sdmmc_arg = build_sdmmc_arg()
 
+    # Each component must fit its own slot, not merely the gap before the
+    # next placement: an oversized boot0 fits the padding before LBA 256
+    # yet corrupts the reserved area. boot0 is exactly 49,152 B (see
+    # build-stock-boot0.sh); toc1 slots run to the next toc1 LBA.
+    if len(boot0) != 49152 or len(boot0_backup) != 49152:
+        raise ValueError(
+            f"boot0 must be exactly 49152 bytes, got boot0={len(boot0)} boot0_backup={len(boot0_backup)}"
+        )
     placements = (
-        ("MBR+GPT (physical LBA 0)", LBA_MBR * SECTOR_SIZE, gpt_block),
-        ("boot0 primary", LBA_BOOT0_PRIMARY * SECTOR_SIZE, boot0),
-        ("boot0 backup", LBA_BOOT0_BACKUP * SECTOR_SIZE, boot0_backup),
-        ("sdmmc_arg", LBA_SDMMC_ARG * SECTOR_SIZE, sdmmc_arg),
-        ("sunxi-package primary", LBA_TOC1_PRIMARY * SECTOR_SIZE, toc1_primary),
-        ("sunxi-package backup", LBA_TOC1_BACKUP * SECTOR_SIZE, toc1_backup),
-        ("MBR+GPT (logical LBA 40960)", LBA_LOGICAL_OFFSET * SECTOR_SIZE, gpt_block),
+        ("MBR+GPT (physical LBA 0)", LBA_MBR * SECTOR_SIZE, gpt_block, LBA_BOOT0_PRIMARY * SECTOR_SIZE),
+        ("boot0 primary", LBA_BOOT0_PRIMARY * SECTOR_SIZE, boot0, LBA_BOOT0_BACKUP * SECTOR_SIZE),
+        ("boot0 backup", LBA_BOOT0_BACKUP * SECTOR_SIZE, boot0_backup, LBA_SDMMC_ARG * SECTOR_SIZE),
+        ("sdmmc_arg", LBA_SDMMC_ARG * SECTOR_SIZE, sdmmc_arg, LBA_TOC1_PRIMARY * SECTOR_SIZE),
+        ("sunxi-package primary", LBA_TOC1_PRIMARY * SECTOR_SIZE, toc1_primary, LBA_TOC1_BACKUP * SECTOR_SIZE),
+        ("sunxi-package backup", LBA_TOC1_BACKUP * SECTOR_SIZE, toc1_backup, LBA_LOGICAL_OFFSET * SECTOR_SIZE),
+        ("MBR+GPT (logical LBA 40960)", LBA_LOGICAL_OFFSET * SECTOR_SIZE, gpt_block, TOTAL_SIZE),
     )
 
-    prev_end = 0
-    for label, off, blob in placements:
+    for label, off, blob, slot_end in placements:
         end = off + len(blob)
-        if off < prev_end:
-            raise ValueError(f"Region overlap at {label}: 0x{off:x} < 0x{prev_end:x}")
-        if end > TOTAL_SIZE:
-            raise ValueError(f"Region {label} exceeds 36 MiB: 0x{end:x} > 0x{TOTAL_SIZE:x}")
+        if not blob:
+            raise ValueError(f"Region {label} is empty")
+        if end > slot_end:
+            raise ValueError(
+                f"Region {label} ({len(blob)} bytes at 0x{off:x}) exceeds its slot end 0x{slot_end:x}"
+            )
         image[off:end] = blob
-        prev_end = end
 
     return bytes(image)
 

@@ -134,6 +134,11 @@ def parse_intel_hex(text: str) -> IntelHexImage:
             raw_chunks.append((upper_addr + addr16, payload))
         elif rec_type == 0x01:
             saw_eof = True
+            # Trailing non-empty lines after EOF are ignored today; reject
+            # them so appended/corrupt records cannot pass silently.
+            trailing = [ln.strip() for ln in text.splitlines()[lineno:] if ln.strip()]
+            if trailing:
+                raise IAPError(f"Line {lineno + 1}: record after EOF (0x01) record")
             break
         elif rec_type == 0x02:
             if byte_count != 2:
@@ -158,11 +163,19 @@ def parse_intel_hex(text: str) -> IntelHexImage:
     for addr, data in raw_chunks:
         if not data:
             continue
-        if merged and merged[-1][0] + len(merged[-1][1]) == addr:
+        if merged:
             prev_addr, prev_data = merged[-1]
-            merged[-1] = (prev_addr, prev_data + data)
-        else:
-            merged.append((addr, data))
+            prev_end = prev_addr + len(prev_data)
+            if addr < prev_end:
+                # Overlapping records previously flattened last-wins,
+                # silently flashing bytes the file order did not intend.
+                raise IAPError(
+                    f"Overlapping Intel-HEX data at 0x{addr:x} (previous segment ends 0x{prev_end:x})"
+                )
+            if prev_end == addr:
+                merged[-1] = (prev_addr, prev_data + data)
+                continue
+        merged.append((addr, data))
 
     return IntelHexImage(segments=merged, start_addr=start_addr)
 
