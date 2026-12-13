@@ -404,14 +404,14 @@ void License::on_up_pressed()
 
 // Canonical layout per ff_batch10_net_cloud.cpp AppRegInfo (size 0x80,
 // offsets unchanged): s00..s24 strings (4B each), i28/i2c ints,
-// s30..s40 strings, u48 uint64 at +0x48 (pad_44 is the 4B alignment
-// gap before it, also in ff_batch9_struct_dtors.cpp), s50..s7c.
+// s30..s40 strings, u48 uint64 at +0x48 (4B alignment gap before it
+// is implicit in the uint64_t alignment, as in the canonical TU;
+// explicit pad_44 here was raw byte-padding for a proven gap), s50..s7c.
 struct AppRegInfo {
     std::string s00, s04, s08, s0c, s10, s14, s18, s1c, s20, s24;
     int i28, i2c;
     std::string s30, s34, s38, s3c, s40;
-    uint8_t pad_44[0x04]; // alignment gap before u48 @+0x48
-    uint64_t u48;
+    uint64_t u48; // +0x48
     std::string s50, s54, s58, s5c, s60, s64, s68, s6c, s70, s74, s78, s7c;
 
     AppRegInfo();

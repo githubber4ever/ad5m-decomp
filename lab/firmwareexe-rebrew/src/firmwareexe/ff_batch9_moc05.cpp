@@ -54,9 +54,10 @@ public:
 // on the +0x14 ui slot; do not "fix" to QWidget here or qt_metacall's
 // QDialog::qt_metacall chain would change. Slot order below is the
 // qt_static_metacall case order 0..2 (0x0026cef0/.part.0 + 0x0026cf08).
+class QTextEdit;
 struct UiUpdateFirmware {
     unsigned char pad_00[0x18];
-    void *desc; // +0x18 QTextEdit* in defining TU (not accessed here)
+    QTextEdit *desc; // +0x18 (ff_batch7_ui.cpp: QTextEdit* desc, setDescription @0x001804e8 ldr [ui,#0x18]; not accessed here)
 };
 class UpdateFirmwareDialog : public QDialog {
 public:

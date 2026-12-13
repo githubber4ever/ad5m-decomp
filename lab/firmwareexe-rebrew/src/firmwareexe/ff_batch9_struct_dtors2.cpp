@@ -27,48 +27,50 @@ struct CameraRun {
 // SYMBOL: _ZN9CameraRunD1Ev
 CameraRun::~CameraRun() {}
 
-// Canonical StatusDetail layout (ff_batch8_structs.cpp/ff_batch9_o0_sdk.cpp):
-// pad_18/pad_2c/pad_40 were int members i6-i8, i11, i16-i25 (sizeof 0x70).
-struct StatusDetail { // canonical name (ff_batch8_structs.cpp StatusDetail; was StatusDetailInl)
-    std::string s0;  // +0x00
-    std::string s1;  // +0x04
-    std::string s2;  // +0x08
-    std::string s3;  // +0x0c
-    std::string s4;  // +0x10
-    std::string s5;  // +0x14
-    int i6;          // +0x18
-    int i7;          // +0x1c
-    int i8;          // +0x20
-    std::string s9;  // +0x24
-    std::string s10; // +0x28
-    int i11;         // +0x2c
-    std::string s12; // +0x30
-    std::string s13; // +0x34
-    std::string s14; // +0x38
-    std::string s15; // +0x3c
-    int i16;         // +0x40
-    int i17;         // +0x44
+// Canonical StatusDetail/PrinterStatus layout + evidenced names per
+// ff_batch8_structs.cpp (status2json keys @0x002c875c et al.;
+// sizeof/offsets/types/order unchanged - name-only dedupe of the
+// s0../i6.. opaque spelling): s0->registrationCode etc below.
+struct StatusDetail {
+    std::string registrationCode;  // +0x00
+    std::string printerName;       // +0x04
+    std::string firmwareVersion;   // +0x08
+    std::string printerType;       // +0x0c
+    std::string measure;           // +0x10
+    std::string ipAddress;         // +0x14
+    int door;                      // +0x18
+    int filament;                  // +0x1c
+    int cumulativeFilament;        // +0x20
+    std::string jobId;             // +0x24
+    std::string jobStatus;         // +0x28
+    int jobErrorCode;              // +0x2c
+    std::string gcodePath;         // +0x30
+    std::string gcodeName;         // +0x34
+    std::string tmpModel;          // +0x38
+    std::string support;           // +0x3c
+    int printProgress;             // +0x40
+    int duration;                  // +0x44
     struct Pair { int a; int b; };
-    Pair d18;        // +0x48
-    Pair d19;        // +0x50
-    int i20;         // +0x58
-    int i21;         // +0x5c
-    int i22;         // +0x60
-    int i23;         // +0x64
-    int i24;         // +0x68
-    int i25;         // +0x6c (sizeof = 0x70, ff_batch8_structs.cpp)
+    Pair curTemps;                 // +0x48 (CurTemps int array)
+    Pair targetTemps;              // +0x50 (TargetTemps int array)
+    int platformCurTemp;           // +0x58
+    int platformTargetTemp;        // +0x5c
+    int downloadProgress;          // +0x60
+    int estimateTime;              // +0x64
+    int estimateLengthRight;       // +0x68
+    int estimateLengthLeft;        // +0x6c (sizeof = 0x70, ff_batch8_structs.cpp)
 };
 
-struct PrinterStatus { // canonical offsets ff_batch8_structs.cpp
-    std::string s0;      // +0x00
-    std::string s1;      // +0x04
-    std::string s2;      // +0x08
-    std::string s3;      // +0x0c
-    std::string s4;      // +0x10
-    int i5;              // +0x14
-    std::string s6;      // +0x18
-    StatusDetail detail; // +0x1c (0x70 -> +0x8c)
-    std::string s7;      // +0x8c (sizeof = 0x90)
+struct PrinterStatus {
+    std::string registrationCode;  // +0x00 (status2json @0x002c875c)
+    std::string sn;                // +0x04
+    std::string mac;               // +0x08
+    std::string authToken;         // +0x0c
+    std::string status;            // +0x10
+    int errorCode;                 // +0x14
+    std::string message;           // +0x18
+    StatusDetail detail;           // +0x1c (0x70 -> +0x8c)
+    std::string snapshot;          // +0x8c (sizeof = 0x90)
     ~PrinterStatus();
 };
 // ADDRESS: FIRMWAREEXE 0x0010afb4
