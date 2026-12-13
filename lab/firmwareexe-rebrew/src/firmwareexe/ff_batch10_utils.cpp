@@ -20,6 +20,7 @@ public:
     static bool startWith(const std::string &str, const std::string &prefix, bool ignoreCase);
     static bool endWith(const std::string &str, const std::string &suffix, bool ignoreCase);
     static std::vector<std::string> split(const std::string &str);
+    static std::string combine(const std::string &dir, const std::string &name);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00216b18
@@ -110,4 +111,38 @@ bool Utils::endWith(const std::string &str, const std::string &suffix, bool igno
         }
     }
     return true;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00216ce4
+// SYMBOL: _ZN5Utils7combineERKSsS1_
+std::string Utils::combine(const std::string &dir, const std::string &name)
+{
+    std::string prefix = dir;
+    if (prefix.empty()) {
+        prefix = "./";
+    } else if (dir[dir.size() - 1] != '/' && !name.empty()) {
+        prefix = dir + "/";
+    }
+    return prefix + name;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00216f20
+// SYMBOL: _ZN5Utils5splitERKSs
+std::vector<std::string> Utils::split(const std::string &str)
+{
+    std::vector<std::string> res;
+    size_t start = 0;
+    size_t end = 0;
+    while (end < str.size()) {
+        while (start < str.size() && isspace((unsigned char)str[start])) {
+            start++;
+        }
+        end = start + 1;
+        while (end < str.size() && !isspace((unsigned char)str[end])) {
+            end++;
+        }
+        res.push_back(str.substr(start, end - start));
+        start = end;
+    }
+    return res;
 }
