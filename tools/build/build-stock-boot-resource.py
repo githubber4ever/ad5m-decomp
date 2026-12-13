@@ -230,6 +230,11 @@ def build_boot_resource(input_dir: Path, stock_layout: bool = False) -> bytes:
         return chain
 
     def write_cluster_data(chain: list[int], payload: bytes) -> None:
+        if len(payload) > len(chain) * CLUSTER_SIZE:
+            raise ValueError(
+                f"Payload of {len(payload)} bytes exceeds allocated chain "
+                f"of {len(chain)} clusters ({len(chain) * CLUSTER_SIZE} bytes)"
+            )
         for i, c in enumerate(chain):
             off = DATA_OFFSET + (c - 2) * CLUSTER_SIZE
             chunk = payload[i * CLUSTER_SIZE : (i + 1) * CLUSTER_SIZE]
