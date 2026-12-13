@@ -218887,3 +218887,105 @@ similarity = 71.929824
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-13T16:25:21+00:00"
+
+["FIRMWAREEXE.0x000bbc28"]
+size = 426
+updated_by = "test"
+updated_at = "2026-12-13T16:43:11+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 73.469387
+file = "src/firmwareexe/serial_object.cpp"
+name = "SerialObject::openExternalLoopFan"
+kind = "FUNCTION"
+symbol = "_SerialObject::openExternalLoopFan"
+
+["FIRMWAREEXE.0x000bbc28".verification]
+source_hash = "0889c02402ebaa50b69f218a2cd0827113d129c9feed6f68f9ef3ffca795d4d4"
+reference_hash = "7098744e45e5c1e4d1298d64f4115edd2cc68bec365ca8a08b08774cc79afe68"
+reference_size = "426"
+headers_hash = "529f882fbb992e3543201a5c0ded5ec475ec0c2f4113277688cd5635b0d349d8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0xbbc28"
+context_hash = ""
+defines = "(none)"
+input_hash = "4acc7de646883f5f38aa52555e12b9bbe0397e6a03ae222f7c9e954347d3bd21"
+aligned_pairs = 108
+target_instructions = 147
+candidate_instructions = 147
+hunks = 25
+similarity = 73.469387
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-13T16:43:11+00:00"
+
+["FIRMWAREEXE.0x000bbdd4"]
+size = 426
+updated_by = "test"
+updated_at = "2026-12-13T16:43:25+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 73.469387
+file = "src/firmwareexe/serial_object.cpp"
+name = "SerialObject::openInternalLoopFan"
+kind = "FUNCTION"
+symbol = "_SerialObject::openInternalLoopFan"
+
+["FIRMWAREEXE.0x000bbdd4".verification]
+source_hash = "0889c02402ebaa50b69f218a2cd0827113d129c9feed6f68f9ef3ffca795d4d4"
+reference_hash = "dd8d094df896afcc423c12411f90617fe06ab33b589d7ad24701f20318d3d1d0"
+reference_size = "426"
+headers_hash = "529f882fbb992e3543201a5c0ded5ec475ec0c2f4113277688cd5635b0d349d8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0xbbdd4"
+context_hash = ""
+defines = "(none)"
+input_hash = "1cc73a6c547f1d09fed514b96724807d25463318ff134681c709dd5d9a969c7e"
+aligned_pairs = 108
+target_instructions = 147
+candidate_instructions = 147
+hunks = 25
+similarity = 73.469387
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-13T16:43:25+00:00"
+
+["FIRMWAREEXE.0x000bbf80"]
+size = 426
+updated_by = "test"
+updated_at = "2026-12-13T16:43:32+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 73.469387
+file = "src/firmwareexe/serial_object.cpp"
+name = "SerialObject::closeLoopFan"
+kind = "FUNCTION"
+symbol = "_SerialObject::closeLoopFan"
+
+["FIRMWAREEXE.0x000bbf80".verification]
+source_hash = "0889c02402ebaa50b69f218a2cd0827113d129c9feed6f68f9ef3ffca795d4d4"
+reference_hash = "dc11fe5204199b860ff9ce7970fd3946b1eef666ee47942a901350ef611df199"
+reference_size = "426"
+headers_hash = "529f882fbb992e3543201a5c0ded5ec475ec0c2f4113277688cd5635b0d349d8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0xbbf80"
+context_hash = ""
+defines = "(none)"
+input_hash = "8ac0e19c2527969fb99c0bc56bb7c36cb63ff9a484c67893d82cfe48f5ab7cdb"
+aligned_pairs = 108
+target_instructions = 147
+candidate_instructions = 147
+hunks = 25
+similarity = 73.469387
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-13T16:43:32+00:00"
