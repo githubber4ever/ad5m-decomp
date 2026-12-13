@@ -17,6 +17,19 @@ STOCK_OPTEE_SHA256 = "7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b
 DEFAULT_BASE_VA = 0x41B00000
 
 
+def _base_va(v: str) -> int:
+    try:
+        va = int(v, 0)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid base VA: {v!r}")
+    if not 0 <= va <= 0xFFFFFFFF:
+        raise argparse.ArgumentTypeError(f"base VA out of ELF32 range: {v!r}")
+    if va % 0x1000:
+        raise argparse.ArgumentTypeError(
+            f"base VA must be 0x1000-aligned for p_align congruence: {v!r}")
+    return va
+
+
 def build_arm32_elf(raw: bytes, base_va: int) -> bytes:
     """Wrap raw bytes in a minimal ET_EXEC ARM32 ELF at base_va."""
     if not raw:
@@ -123,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--base-va",
-        type=lambda v: int(v, 0),
+        type=_base_va,
         default=DEFAULT_BASE_VA,
         help=f"Load virtual address (default: 0x{DEFAULT_BASE_VA:08x})",
     )
@@ -134,8 +147,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     raw = args.optee_bin.read_bytes()
+    if not raw:
+        print(f"error: input file is empty: {args.optee_bin}", file=sys.stderr)
+        return 2
     digest = hashlib.sha256(raw).hexdigest()
-    elf_bytes = build_arm32_elf(raw, args.base_va)
+    try:
+        elf_bytes = build_arm32_elf(raw, args.base_va)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(elf_bytes)
