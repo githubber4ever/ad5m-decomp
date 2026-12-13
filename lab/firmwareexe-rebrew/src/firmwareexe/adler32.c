@@ -1,7 +1,11 @@
 #include <stddef.h>
 #include <stdint.h>
+// TU boundary (consolidation review): single library TU, already
+// consolidated; -O3 cflags differ from the -O2 project default, do
+// not merge with crc32.c/inflate.c despite VA proximity
+// (0x002a61fc..0x002a6224).
 // TU layout: zlib adler32.c (-O3 LIBRARY TU, zlib 1.2.11).
-// Single function adler32_z 0x002a6224 (754B, EXACT).
+// Single function adler32_z 0x002a6224 (754B, EXACT) -- see above.
 
 typedef unsigned char Bytef;
 typedef unsigned int uInt;

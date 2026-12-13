@@ -308,9 +308,19 @@ public:
 };
 
 
+// TU boundary (consolidation review): already a single -O2 TU, but
+// NOT one original class TU -- bodies span disjoint VA clusters
+// (PrintList 0xaa794, CameraRun 0xf8378, ClientAPI 0x1508a8,
+// UpdateMainDialog 0x183284, GuiderLevelPrint 0x1906e4,
+// MachineInfo/ChangeFilament 0x19d65c, GlobalApplication 0x1a9cf4,
+// AppClient 0x1b1dbc..0x1c0040), each with its original class TU
+// elsewhere (appclient.cpp, machineinfo.cpp, printer_dialogs.cpp).
+// Splitting per class needs a new target file + rebrew-functions.toml
+// rebinding (outside this lane's writable scope); do not merge with
+// -O0 ffsdk or moc_* TUs by VA proximity alone.
 // TU layout: single -O2 batch TU (no Qt -I path; local stubs above).
 // Bodies in VA order grouped by owning class: PrintList 0x000aa794,
-// CameraRun 0x000f8378, ClientAPI 0x001508a8..0x00150914,
+// CameraRun 0x000f8378, ClientAPI 0x001508a8..0x00150914 (cont.)
 // UpdateMainDialog 0x00183284, GuiderLevelPrint 0x001906e4..0x001916a8,
 // MachineInfo/ChangeFilament 0x0019d65c..0x001a69fc,
 // GlobalApplication 0x001a9cf4, AppClient 0x001b1dbc..0x001b9ae4.
