@@ -1,9 +1,11 @@
 // TU layout: moc_WeightAdjust.cpp (meta-object dispatch) -O2
 // -ffunction-sections (same flags as moc_meta_object/moc_metacall/
-// moc_metacast.cpp). Only qt_metacall 0x5a9f4 / qt_metacast 0x5aa40
-// are bound here (ADDRESS annotations below); WeightAdjust bodies live
-// in ff_batch7_ui.cpp (on_close_clicked) / ff_batch9_qwidget_thunks.cpp
-// (dtor thunks), metaObject in moc_meta_object.cpp -- do not fold them in.
+// moc_metacast.cpp). Only qt_static_metacall 0x26d28c/0x26d2c4 are
+// bound here (ADDRESS annotations below); qt_metacall/qt_metacast
+// bodies below are unbound helpers delegating to it. WeightAdjust
+// slot bodies live in ff_batch7_ui.cpp (on_close_clicked) /
+// ff_batch9_qwidget_thunks.cpp (dtor thunks), metaObject in
+// moc_meta_object.cpp -- do not fold them in.
 // Full moc_WeightAdjust VA cluster (firmwareExe .symtab, contiguous):
 //   0x26d278 metaObject      -> moc_meta_object.cpp
 //   0x26d28c qt_static_metacall.part.0 -> THIS TU (RELOC)
