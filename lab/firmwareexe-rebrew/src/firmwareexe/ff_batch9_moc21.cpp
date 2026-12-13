@@ -1,3 +1,17 @@
+// TU boundary (consolidation review): moc unit for ShowCameraPicture
+// only, -O2 per rebrew-functions.toml, VA-contiguous
+// 0x0026ca6c (.part.0, 104B LOCAL) + 0x0026cad4 (qt_static_metacall,
+// 8B HIDDEN) under STT_FILE moc_showCameraPicture.cpp; qt_metacall
+// @0x0026cb28 is in the same original TU (bound VA row lives in
+// moc_metacall.cpp). Already a single-class moc TU, kept separate
+// from moc_language.cpp/camera_ui.cpp: merging distinct moc TUs or
+// -O0/-O2-mismatched helpers would collapse the -O2 .part.0 split
+// (see qt_metacall comment below). A file rename to
+// moc_show_camera_picture.cpp needs a rebrew rehome/rebind, which
+// currently refuses .cpp sources (project discovers only .c), so
+// the ff_batch9_moc21.cpp binding is retained until that is fixed
+// (same blocker as ff_batch9_app_o2b.cpp AppClient slot).
+
 struct QMetaObject {
     // Stock: OBJECT size 16, .rodata (e.g.
     // _ZN17ShowCameraPicture16staticMetaObjectE @0x3de8f8:

@@ -8,6 +8,12 @@
 // ffsdk/OSS TUs here. AppClient::appFastUpdateStatus (0x001b11a0) belongs
 // to the AppClient VA cluster but stays bound in ff_batch9_app_o2b.cpp
 // until rebind can discover .cpp sources (see that file header).
+// Definition order below is load-bearing within this TU (verified:
+// reordering blocks, even moving the unrelated setDeviceInfo block
+// earlier, flips AppClient::getIpAddress 0x001b1cb0 RELOC->SIZE_MISMATCH
+// via in-TU inline expansion); keep the class-cluster order as-is.
+// GlobalDomainManager::setDeviceInfo (0x001ded40) therefore stays at
+// the tail after HttpCmdManager::getRequestInfo, with _b11_qba_pad.
 
 #include <QtCore/QString>
 #include <QtCore/QMutex>
