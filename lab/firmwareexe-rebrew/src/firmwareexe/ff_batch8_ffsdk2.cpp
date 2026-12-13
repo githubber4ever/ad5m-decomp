@@ -84,10 +84,15 @@ void CommServer::notifyListener(const char *data, int len)
 
 class NetworkServer : public CommServer {
 public:
-    uint8_t pad10[0x08];
-    std::string m_host;             // +0x18
-    uint8_t pad1c[0x10];
-    std::vector<unsigned long> m_tids; // +0x2c
+    bool m_flag;                       // +0x10
+    uint8_t pad11[0x03];
+    int m_timeout;                     // +0x14
+    std::string m_ip;                  // +0x18
+    unsigned int m_port;               // +0x1c
+    int m_backlog;                     // +0x20
+    int m_fd;                          // +0x24
+    pthread_t m_thread;                // +0x28
+    std::vector<pthread_t> m_conns;    // +0x2c
 
     void stop();
     virtual ~NetworkServer();
@@ -234,10 +239,11 @@ struct PackageUpdateInfo {
 
 class UpdateServerImpl {
 public:
-    uint8_t pad0[0x04];
-    std::string m_url;                                                 // +0x04
-    uint8_t pad1[0x1c];
-    CheckParam m_checkParam;                                           // +0x24
+    int m_timeout;                                                       // +0x00
+    std::string m_serverUrl;                                             // +0x04
+    std::vector<std::string> m_serverUrls;                               // +0x08
+    std::function<void(int, const std::string &)> m_errorCb;             // +0x14
+    CheckParam m_checkParam;                                             // +0x24
     uint8_t pad2[0x1c];
     std::function<void(const PackageUpdateInfo &)> m_checkCb;          // +0x7c
     uint8_t pad3[0x55];
@@ -255,9 +261,9 @@ int UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, const CheckParam &par
     m_checkParam = param;
     m_checking = true;
     if (m_isTestServer) {
-        m_url = "test_url";
+        m_serverUrl = "test_url";
     } else {
-        m_url = "prod_url";
+        m_serverUrl = "prod_url";
     }
     return checkUpdateForNewServer(info);
 }

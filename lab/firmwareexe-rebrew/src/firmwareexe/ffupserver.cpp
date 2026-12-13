@@ -83,11 +83,11 @@ bool UpdateServerImpl::isResponseCodeSuccess(int code)
 
 class NetworkManager {
 public:
-    uint64_t m_field0; // +0x00
-    uint64_t m_field8; // +0x08
-    int m_field10;     // +0x10
-    int m_field14;     // +0x14
-    int m_field18;     // +0x18
+    double m_baseOffset;                          // +0x00
+    double m_lastNow;                             // +0x08
+    uint32_t m_reserved10;                        // +0x10
+    int (*m_progressCb)(void *, double, double);  // +0x14
+    void *m_progressCtx;                          // +0x18
 
     NetworkManager();
 };
@@ -95,11 +95,11 @@ public:
 // ADDRESS: FIRMWAREEXE 0x002d2604
 // SYMBOL: _ZN10ffupserver14NetworkManagerC2Ev
 NetworkManager::NetworkManager()
-    : m_field0(0),
-      m_field8(0),
-      m_field10(1),
-      m_field14(0),
-      m_field18(0)
+    : m_baseOffset(0.0),
+      m_lastNow(0.0),
+      m_reserved10(1),
+      m_progressCb(0),
+      m_progressCtx(0)
 {
 }
 
