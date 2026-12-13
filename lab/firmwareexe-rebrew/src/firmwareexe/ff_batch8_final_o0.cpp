@@ -20,6 +20,8 @@ struct PrinterInfo {
     ~PrinterInfo();
 };
 
+struct StatusRsp;
+
 struct PrinterStatus {
     uint8_t pad[0x90];
     ~PrinterStatus();
@@ -35,11 +37,20 @@ public:
     pthread_mutex_t m_statusMtx; // +0xe0
     int m_interval;              // +0xf8
     pthread_mutex_t m_intMtx;    // +0xfc
-    uint8_t pad_114[0x08];
-    pthread_mutex_t m_notifyMtx; // +0x11c
-    uint8_t pad_134[0x0c];
-    pthread_mutex_t m_connMtx;   // +0x140
-    uint8_t pad_158[0x08];
+    // Canonical CloudClient callback/status layout, identical in
+    // ff_batch8_cloud_upserver.cpp and ffupserver.cpp (setNotify /
+    // setConnectionStatus / setConnectionChangeNotify /
+    // setSnapshotGenerateCB bodies pin func+ctx pairs at these offsets).
+    void (*m_notifyCb)(void *, StatusRsp *); // +0x114
+    void *m_notifyCtx;                       // +0x118
+    pthread_mutex_t m_notifyMtx;             // +0x11c
+    bool m_connStatus;                       // +0x134
+    uint8_t pad_135[3];
+    void (*m_connCb)(void *); // +0x138
+    void *m_connCtx;          // +0x13c
+    pthread_mutex_t m_connMtx; // +0x140
+    void (*m_snapCb)(void *, std::string &); // +0x158
+    void *m_snapCtx;                         // +0x15c
     std::string m_snapshot;      // +0x160
     pthread_mutex_t m_snapMtx;   // +0x164
     pthread_t m_thread;          // +0x17c

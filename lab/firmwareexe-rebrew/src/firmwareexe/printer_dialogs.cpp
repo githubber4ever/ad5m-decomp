@@ -81,11 +81,22 @@ public:
     static void singleShot(int msec, QObject *receiver, const char *member);
 };
 
+// All three dialogs below derive from QDialog in firmwareExe
+// (_ZTI* base _ZTI7QDialog in ff_batch9_qwidget_thunks.cpp;
+// moc_metacall.cpp dispatches via QDialog::qt_metacall). The old
+// QWidget base dropped the QDialog vtable slot, shifting every moc
+// signal. QDialog adds no data members, so field offsets and
+// close()/setVisible() calls here are unchanged.
+class QDialog : public QWidget {
+public:
+    virtual void vdialog0();
+};
+
 // ============================================================
 // CustomTemp
 // ============================================================
 
-class CustomTemp : public QWidget {
+class CustomTemp : public QDialog {
 public:
     uint8_t pad0[0x20];
 
@@ -165,7 +176,7 @@ bool HotPlug::start()
 // PrintCompleteDialog & CompletePrintDialog
 // ============================================================
 
-class PrintCompleteDialog : public QWidget {
+class PrintCompleteDialog : public QDialog { // _ZTI19PrintCompleteDialog base _ZTI7QDialog
 public:
     void sig_confirm();
     void sig_next();
@@ -203,7 +214,7 @@ void PrintCompleteDialog::on_close_clicked()
     close();
 }
 
-class CompletePrintDialog : public QWidget {
+class CompletePrintDialog : public QDialog { // _ZTI19CompletePrintDialog base _ZTI7QDialog
 public:
     void sig_next();
     void sig_close();

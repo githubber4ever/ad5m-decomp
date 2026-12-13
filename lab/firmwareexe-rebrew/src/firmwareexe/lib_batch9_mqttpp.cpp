@@ -56,36 +56,6 @@ private:
     std::string enabledCipherSuites_;
 };
 
-// ADDRESS: FIRMWAREEXE 0x003775a4
-// SYMBOL: _ZN4mqtt15connect_options14set_propertiesERKNS_10propertiesE
-void mqtt::connect_options::set_properties(const properties& props) {
-    props_ = props;
-    connectProperties_ = &props_.c_struct();
-    mqttVersion_ = 5;
-}
-
-// ADDRESS: FIRMWAREEXE 0x003775bc
-// SYMBOL: _ZN4mqtt15connect_options14set_propertiesEONS_10propertiesE
-void mqtt::connect_options::set_properties(properties&& props) {
-    props_ = std::move(props);
-    connectProperties_ = &props_.c_struct();
-    mqttVersion_ = 5;
-}
-
-// ADDRESS: FIRMWAREEXE 0x003775d4
-// SYMBOL: _ZN4mqtt15connect_options14set_http_proxyERKSs
-void mqtt::connect_options::set_http_proxy(const std::string& httpProxy) {
-    httpProxy_ = httpProxy;
-    httpProxyPtr_ = c_str_opt(httpProxy_);
-}
-
-// ADDRESS: FIRMWAREEXE 0x003775f4
-// SYMBOL: _ZN4mqtt15connect_options15set_https_proxyERKSs
-void mqtt::connect_options::set_https_proxy(const std::string& httpsProxy) {
-    httpsProxy_ = httpsProxy;
-    httpsProxyPtr_ = c_str_opt(httpsProxy_);
-}
-
 class create_options {
 public:
     create_options();
@@ -109,7 +79,6 @@ mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages)
     }
 }
 
-} // namespace mqtt
 // ADDRESS: FIRMWAREEXE 0x0037c10c
 // SYMBOL: _ZN4mqtt11ssl_options15set_trust_storeERKSs
 void mqtt::ssl_options::set_trust_store(const std::string& trustStore) {
@@ -152,6 +121,11 @@ void mqtt::ssl_options::set_ca_path(const std::string& caPath) {
     opts_.CApath = c_str_opt(caPath_);
 }
 
+// Canonical layout: connect_options is defined before its member
+// definitions (it previously sat after them, outside namespace mqtt,
+// so this TU did not compile). Offsets match lib_batch8_mqttpp.cpp
+// connect_options (mqttVersion_ +0x40, ssl_ +0xa4) below the proxy
+// properties tail of upstream paho-mqtt-cpp 1.2.0.
 class connect_options {
 public:
     void set_properties(const properties& props);
@@ -172,4 +146,36 @@ private:
     std::string httpProxy_;
     std::string httpsProxy_;
 };
+
+// ADDRESS: FIRMWAREEXE 0x003775a4
+// SYMBOL: _ZN4mqtt15connect_options14set_propertiesERKNS_10propertiesE
+void mqtt::connect_options::set_properties(const properties& props) {
+    props_ = props;
+    connectProperties_ = &props_.c_struct();
+    mqttVersion_ = 5;
+}
+
+// ADDRESS: FIRMWAREEXE 0x003775bc
+// SYMBOL: _ZN4mqtt15connect_options14set_propertiesEONS_10propertiesE
+void mqtt::connect_options::set_properties(properties&& props) {
+    props_ = std::move(props);
+    connectProperties_ = &props_.c_struct();
+    mqttVersion_ = 5;
+}
+
+// ADDRESS: FIRMWAREEXE 0x003775d4
+// SYMBOL: _ZN4mqtt15connect_options14set_http_proxyERKSs
+void mqtt::connect_options::set_http_proxy(const std::string& httpProxy) {
+    httpProxy_ = httpProxy;
+    httpProxyPtr_ = c_str_opt(httpProxy_);
+}
+
+// ADDRESS: FIRMWAREEXE 0x003775f4
+// SYMBOL: _ZN4mqtt15connect_options15set_https_proxyERKSs
+void mqtt::connect_options::set_https_proxy(const std::string& httpsProxy) {
+    httpsProxy_ = httpsProxy;
+    httpsProxyPtr_ = c_str_opt(httpsProxy_);
+}
+
+} // namespace mqtt
 
