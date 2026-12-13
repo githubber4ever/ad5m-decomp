@@ -13,7 +13,12 @@
 
 // TU layout: consolidated -O0 ffsdk core (MutexLocker, IOBase, Utils,
 // CommServer, FileManager, FileInfo, AsyncCopyParam, AsyncEntryListParam,
-// NetworkSocket, Zip, FileHandle). Do not merge with -O2 Qt TUs.
+// NetworkSocket, Zip, FileHandle), anchored blocks in VA order (see
+// 0x00275458..0x00278880). Do not merge with -O2 Qt TUs.
+// FileHandle ctor/handle/autoClose/setAutoClose (0x002a2cec/0x002a2d38/
+// 0x002a2d50/0x002a2d68) consolidated into the FileHandle block below
+// (same -O0 ffsdk TU, VA-contiguous with ~FileHandle 0x002a2d14); anchors
+// omitted there pending rehome (bindings still name ffsdk_file_handle.cpp).
 
 namespace ffsdk {
 
@@ -152,9 +157,6 @@ struct AsyncCopyParam {
 // ADDRESS: FIRMWAREEXE 0x00275458
 ffsdk::AsyncCopyParam::AsyncCopyParam() {}
 
-// ADDRESS: FIRMWAREEXE 0x0027560c
-ffsdk::AsyncCopyParam::~AsyncCopyParam() {}
-
 // Canonical layout (ff_batch8_o0_extra.cpp/ff_batch9_o0_sdk2.cpp):
 // AsyncEntryListParam flags/dir are b0/b1/b2/dir (bools at +0x00..0x02,
 // dir at +0x04; entryList passes param.dir/b0/b1/b2).
@@ -174,9 +176,6 @@ struct AsyncEntryListParam {
 
 // ADDRESS: FIRMWAREEXE 0x002754bc
 ffsdk::AsyncEntryListParam::AsyncEntryListParam() {}
-
-// ADDRESS: FIRMWAREEXE 0x002756e0
-ffsdk::AsyncEntryListParam::~AsyncEntryListParam() {}
 
 enum FileType {
     TYPE_NONE = 0,
@@ -210,6 +209,12 @@ ffsdk::FileInfo::FileInfo(FileInfo &&other)
       user(static_cast<std::string &&>(other.user))
 {
 }
+
+// ADDRESS: FIRMWAREEXE 0x0027560c
+ffsdk::AsyncCopyParam::~AsyncCopyParam() {}
+
+// ADDRESS: FIRMWAREEXE 0x002756e0
+ffsdk::AsyncEntryListParam::~AsyncEntryListParam() {}
 
 // ADDRESS: FIRMWAREEXE 0x002776d0
 // SYMBOL: _ZN5ffsdk8FileInfoaSEOS0_
@@ -423,13 +428,31 @@ bool ffsdk::Zip::uncompress(const std::string &src, const std::string &dst, cons
 
 // Canonical layout (ff_batch10_o0_sdk.cpp/ff_batch11_o0_socket.cpp):
 // second member is m_autoClose (ctor param), not m_valid.
+// VA order: ctor 0x002a2cec, ~FileHandle 0x002a2d14, handle 0x002a2d38,
+// autoClose 0x002a2d50, setAutoClose 0x002a2d68. The four non-dtor
+// definitions are consolidated from ffsdk_file_handle.cpp (same -O0
+// ffsdk TU); their rebrew-functions.toml bindings still name that file,
+// so anchors are omitted here pending `rebrew source rehome` (precedent:
+// ff_batch10_ui_core.cpp MainWindow block). Source bodies verbatim.
 
 class FileHandle {
 public:
     int m_fd;        // +0x00
     bool m_autoClose; // +0x04
+
+    FileHandle(int fd, bool autoClose);
     ~FileHandle();
+    int handle() const;
+    bool autoClose() const;
+    void setAutoClose(bool autoClose);
 };
+
+// 0x002a2cec ffsdk::FileHandle::FileHandle (_ZN5ffsdk10FileHandleC1Eib)
+// bound to ffsdk_file_handle.cpp in toml; definition consolidated here.
+ffsdk::FileHandle::FileHandle(int fd, bool autoClose)
+    : m_fd(fd), m_autoClose(autoClose)
+{
+}
 
 // ADDRESS: FIRMWAREEXE 0x002a2d14
 // SYMBOL: _ZN5ffsdk10FileHandleD1Ev
@@ -438,6 +461,27 @@ ffsdk::FileHandle::~FileHandle()
     if (m_autoClose) {
         IOBase::close(m_fd);
     }
+}
+
+// 0x002a2d38 ffsdk::FileHandle::handle (_ZNK5ffsdk10FileHandle6handleEv)
+// bound to ffsdk_file_handle.cpp in toml; definition consolidated here.
+int ffsdk::FileHandle::handle() const
+{
+    return m_fd;
+}
+
+// 0x002a2d50 ffsdk::FileHandle::autoClose (_ZNK5ffsdk10FileHandle9autoCloseEv)
+// bound to ffsdk_file_handle.cpp in toml; definition consolidated here.
+bool ffsdk::FileHandle::autoClose() const
+{
+    return m_autoClose;
+}
+
+// 0x002a2d68 ffsdk::FileHandle::setAutoClose (_ZN5ffsdk10FileHandle12setAutoCloseEb)
+// bound to ffsdk_file_handle.cpp in toml; definition consolidated here.
+void ffsdk::FileHandle::setAutoClose(bool autoClose)
+{
+    m_autoClose = autoClose;
 }
 
 } // namespace ffsdk
