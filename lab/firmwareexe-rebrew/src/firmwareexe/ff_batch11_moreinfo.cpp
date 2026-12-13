@@ -3,11 +3,14 @@
 #include <QtCore/QString>
 #include <QtCore/QTimer>
 #include <QtGui/QDialog>
+#include <QtGui/QGroupBox>
 #include <QtGui/QIcon>
 #include <QtGui/QLabel>
 #include <QtGui/QLineEdit>
 #include <QtGui/QPushButton>
+#include <QtGui/QTabWidget>
 #include <QtGui/QTextEdit>
+#include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 #include <stdint.h>
 
@@ -83,38 +86,151 @@ public:
 // ============================================================
 namespace Ui {
 
+// Every slot below is stored by Ui_MoreInfo::setupUi @0x950e8
+// (str [this+off] after ctor + setObjectName(off-string)); types
+// are the ctor targets (PLT QTabWidget/QGroupBox/QPushButton/
+// QToolButton/QLineEdit/QTextEdit/QWidget/QLabel ctors). Handler
+// spellings used in this TU are kept where they differ from the
+// objectName: h_nozzle_t=0x64 "h_nozzle_value",
+// bed_val=0x104 "bed_value", bed_t=0x108 "bed_value_t",
+// nozzle_val=0x130 "nozzle_value", nozzle_t=0x134
+// "nozzle_value_t", tempLabel=0x140 "temperature",
+// xy_val=0x160 "xyValue", z_val=0x180 "zValue",
+// filter_val=0x19c "filter_value", pid_val=0x1b4 "pid_value",
+// temp_val=0x1c8 "tempValue", shaperTextEdit=0x1e4
+// "textEditShaper", xLineEdit=0x1f4 "lineEditX",
+// yLineEdit=0x1f8 "lineEditY".
 struct MoreInfo {
-    uint8_t pad_00[0x08];
-    QTextEdit *textEdit;        // 0x08 (Ui name per ff_batch7_ui.cpp/ff_batch10_ui_core.cpp MoreInfoUi)
-    uint8_t pad_0c[0x64 - 0x0c];
-    QLineEdit *h_nozzle_t;      // 0x64
-    uint8_t pad_68[0xa4 - 0x68];
-    QLineEdit *lineEdit;        // 0xa4
-    uint8_t pad_a8[0xac - 0xa8];
-    QTextEdit *textEdit2;       // 0xac (second QTextEdit; only use appends M112 reply)
-    uint8_t pad_b0[0x104 - 0xb0];
-    QLineEdit *bed_val;         // 0x104
-    QLineEdit *bed_t;           // 0x108
-    uint8_t pad_10c[0x130 - 0x10c];
-    QLineEdit *nozzle_val;      // 0x130
-    QLineEdit *nozzle_t;        // 0x134
-    uint8_t pad_138[0x140 - 0x138];
-    QLabel *tempLabel;          // 0x140
-    uint8_t pad_144[0x160 - 0x144];
-    QLineEdit *xy_val;          // 0x160
-    uint8_t pad_164[0x180 - 0x164];
-    QLineEdit *z_val;           // 0x180
-    uint8_t pad_184[0x19c - 0x184];
-    QLineEdit *filter_val;      // 0x19c
-    uint8_t pad_1a0[0x1b4 - 0x1a0];
-    QLineEdit *pid_val;         // 0x1b4
-    uint8_t pad_1b8[0x1c8 - 0x1b8];
-    QLineEdit *temp_val;        // 0x1c8
-    uint8_t pad_1cc[0x1e4 - 0x1cc];
-    QTextEdit *shaperTextEdit;  // 0x1e4
-    uint8_t pad_1e8[0x1f4 - 0x1e8];
-    QLineEdit *xLineEdit;       // 0x1f4
-    QLineEdit *yLineEdit;       // 0x1f8
+    QTabWidget *tabWidget;       // 0x00
+    QWidget *debug;              // 0x04
+    QTextEdit *textEdit;         // 0x08
+    QPushButton *restart;        // 0x0c
+    QPushButton *M112;           // 0x10
+    QPushButton *restart2;       // 0x14
+    QPushButton *chamberFan;     // 0x18
+    QPushButton *clearScreen;    // 0x1c
+    QPushButton *extruderHeaterFan; // 0x20
+    QPushButton *saveconfig;     // 0x24
+    QPushButton *filter0Fan;     // 0x28
+    QPushButton *filter1Fan;     // 0x2c
+    QPushButton *filament;       // 0x30
+    QPushButton *pcbFan;         // 0x34
+    QPushButton *servo;          // 0x38
+    QPushButton *pid;            // 0x3c
+    QPushButton *switchEnv;      // 0x40
+    QPushButton *envLock;        // 0x44
+    QPushButton *zOffset;        // 0x48
+    QPushButton *setOffset;      // 0x4c
+    QPushButton *offset1;        // 0x50
+    QPushButton *offset2;        // 0x54
+    QPushButton *offset3;        // 0x58
+    QGroupBox *box_extruderTest_2; // 0x5c
+    QToolButton *h_nozzle_start; // 0x60
+    QLineEdit *h_nozzle_t;       // 0x64 "h_nozzle_value"
+    QToolButton *h_nozzle_dec_t; // 0x68
+    QToolButton *h_nozzle_inc_t; // 0x6c
+    QToolButton *h_nozzle_stop;  // 0x70
+    QWidget *manual;             // 0x74
+    QPushButton *btn0;           // 0x78
+    QPushButton *btn1;           // 0x7c
+    QPushButton *btn3;           // 0x80
+    QPushButton *btn2;           // 0x84
+    QPushButton *btn5;           // 0x88
+    QPushButton *btn4;           // 0x8c
+    QPushButton *btnPoint;       // 0x90
+    QPushButton *btn8;           // 0x94
+    QPushButton *btn7;           // 0x98
+    QPushButton *btn6;           // 0x9c
+    QPushButton *btn9;           // 0xa0
+    QLineEdit *lineEdit;         // 0xa4 "cmdlineEdit"
+    QLabel *cmdLabel;            // 0xa8
+    QTextEdit *textEdit2;        // 0xac "textEditManual"
+    QPushButton *remove;         // 0xb0
+    QPushButton *negative;       // 0xb4
+    QPushButton *send;           // 0xb8
+    QPushButton *btnSpace;       // 0xbc
+    QPushButton *btnE;           // 0xc0
+    QPushButton *btnF;           // 0xc4
+    QPushButton *btnM;           // 0xc8
+    QPushButton *btnG;           // 0xcc
+    QPushButton *btnS;           // 0xd0
+    QPushButton *btnT;           // 0xd4
+    QPushButton *btnY;           // 0xd8
+    QPushButton *btnX;           // 0xdc
+    QPushButton *btnZ;           // 0xe0
+    QWidget *test;               // 0xe4
+    QGroupBox *box_platformTest; // 0xe8
+    QLabel *bed_tip;             // 0xec
+    QToolButton *bed_start;      // 0xf0
+    QLabel *bed_count;           // 0xf4
+    QToolButton *bed_stop;       // 0xf8
+    QToolButton *bed_dec;        // 0xfc
+    QToolButton *bed_inc;        // 0x100
+    QLineEdit *bed_val;          // 0x104 "bed_value"
+    QLineEdit *bed_t;            // 0x108 "bed_value_t"
+    QToolButton *bed_dec_t;      // 0x10c
+    QToolButton *bed_inc_t;      // 0x110
+    QGroupBox *box_extruderTest; // 0x114
+    QLabel *nozzle_tip;          // 0x118
+    QToolButton *nozzle_start;   // 0x11c
+    QLabel *nozzle_count;        // 0x120
+    QToolButton *nozzle_stop;    // 0x124
+    QToolButton *nozzle_dec;     // 0x128
+    QToolButton *nozzle_inc;     // 0x12c
+    QLineEdit *nozzle_val;       // 0x130 "nozzle_value"
+    QLineEdit *nozzle_t;         // 0x134 "nozzle_value_t"
+    QToolButton *nozzle_dec_t;   // 0x138
+    QToolButton *nozzle_inc_t;   // 0x13c
+    QLabel *tempLabel;           // 0x140 "temperature"
+    QGroupBox *box_changeCfg;    // 0x144
+    QPushButton *getCfg;         // 0x148
+    QPushButton *putCfg;         // 0x14c
+    QGroupBox *box_XYTest;       // 0x150
+    QPushButton *xyStart;        // 0x154
+    QLabel *xyTip;               // 0x158
+    QLabel *xyCount;             // 0x15c
+    QLineEdit *xy_val;           // 0x160 "xyValue"
+    QToolButton *xyDec;          // 0x164
+    QToolButton *xyInc;          // 0x168
+    QPushButton *xyStop;         // 0x16c
+    QGroupBox *box_ZTest;        // 0x170
+    QPushButton *zStart;        // 0x174
+    QLabel *zTip;                // 0x178
+    QLabel *zCount;              // 0x17c
+    QLineEdit *z_val;            // 0x180 "zValue"
+    QToolButton *zDec;           // 0x184
+    QToolButton *zInc;           // 0x188
+    QPushButton *zStop;          // 0x18c
+    QGroupBox *box_filterFan;    // 0x190
+    QPushButton *internelFan;    // 0x194
+    QPushButton *external;       // 0x198
+    QLineEdit *filter_val;       // 0x19c "filter_value"
+    QToolButton *filter_inc;     // 0x1a0
+    QToolButton *filter_dec;     // 0x1a4
+    QGroupBox *box_PID;          // 0x1a8
+    QPushButton *pidStart;       // 0x1ac
+    QPushButton *pidSave;        // 0x1b0
+    QLineEdit *pid_val;          // 0x1b4 "pid_value"
+    QToolButton *pid_inc;        // 0x1b8
+    QToolButton *pid_dec;        // 0x1bc
+    QGroupBox *tempTest;         // 0x1c0
+    QPushButton *tempStart;      // 0x1c4
+    QLineEdit *temp_val;         // 0x1c8 "tempValue"
+    QToolButton *tempDec;        // 0x1cc
+    QToolButton *tempInc;        // 0x1d0
+    QPushButton *tempStop;       // 0x1d4
+    QToolButton *home;           // 0x1d8
+    QWidget *Shaper;             // 0x1dc
+    QToolButton *startX;         // 0x1e0
+    QTextEdit *shaperTextEdit;   // 0x1e4 "textEditShaper"
+    QToolButton *startY;         // 0x1e8
+    QToolButton *setX;           // 0x1ec
+    QToolButton *setY;           // 0x1f0
+    QLineEdit *xLineEdit;        // 0x1f4 "lineEditX"
+    QLineEdit *yLineEdit;        // 0x1f8 "lineEditY"
+    QToolButton *Home;           // 0x1fc
+    QToolButton *startXY;        // 0x200
+    QToolButton *close;          // 0x204
 };
 
 } // namespace Ui
@@ -226,69 +342,98 @@ public:
 // MachineInfo section (machineInfo.cpp, VA 0x0019c4a4-0x0019fc54, -O2 Qt)
 // ============================================================
 namespace Ui {
+// Ui_MachineInfo::setupUi @0x1a2f70 stores every widget below at
+// this+offset in declaration order (setObjectName string evidences
+// the name); retranslateUi @0x1a2778 loads the btn* slots. The
+// previous frame1..4/pad spellings hid the +0x00..+0xa8 widgets
+// that initWidget/setupUi touch; offsets are unchanged, only the
+// pad members become the evidenced widget pointers. Types:
+// *Widget/page* slots are QWidget* (setupUi constructs QWidget
+// there), btn* are QPushButton*, back/left/right are QToolButton*
+// (setupUi constructs QToolButton, stylesheet "QToolButton{..."),
+// title_2/pageBtn are QLabel* (QLabel ctor + setText in
+// on_left/on_right_clicked: ui+0xb4 setText "1/2"/"2/2", asm
+// ldr ui,[this+0x14]; ldr [ui+0xb4]). btnSaletIcon keeps the
+// stock setObjectName spelling (typo in the .ui file).
 struct MachineInfo {
-    uint8_t pad_00[0x04];
-    QWidget *frame2;                   // 0x04
-    uint8_t pad_08[0x10 - 0x08];
-    QPushButton *btnSoundSwitch;       // 0x10
-    uint8_t pad_14[0x28 - 0x14];
-    QPushButton *btnPowerSwitch;       // 0x28
-    uint8_t pad_2c[0x30 - 0x2c];
-    QPushButton *btnLanguage;          // 0x30
-    QPushButton *btnLanguageIcon;      // 0x34
-    QPushButton *btnLanguage2;         // 0x38
-    uint8_t pad_3c[0x44 - 0x3c];
-    QPushButton *btnLcdSwitch;         // 0x44
-    uint8_t pad_48[0x4c - 0x48];
-    QPushButton *btnAdmReset;          // 0x4c
-    QPushButton *btnAdmResetIcon;      // 0x50
-    QWidget *frame1;                   // 0x54
-    uint8_t pad_58[0x5c - 0x58];
-    QPushButton *btnName;              // 0x5c
-    QPushButton *btnNameIcon;          // 0x60
-    QPushButton *btnName2;             // 0x64
-    uint8_t pad_68[0x6c - 0x68];
-    QPushButton *btnUpdate;            // 0x6c
-    QPushButton *btnUpdateIcon;        // 0x70
-    QPushButton *btnUpdate2;           // 0x74
-    uint8_t pad_78[0x7c - 0x78];
-    QPushButton *btnAccount;           // 0x7c
-    QPushButton *btnAccountIcon;       // 0x80
-    uint8_t pad_84[0x88 - 0x84];
-    QPushButton *btnLocal;             // 0x88
-    QPushButton *btnLocalIcon;         // 0x8c
-    QPushButton *btnLocal2;            // 0x90
-    uint8_t pad_94[0x98 - 0x94];
-    QPushButton *btnExtruderType;      // 0x98
-    QPushButton *btnExtruderTypeIcon;  // 0x9c
-    QPushButton *btnExtruderType2;     // 0xa0
-    uint8_t pad_a4[0xac - 0xa4];
-    QPushButton *left;                 // 0xac
-    QPushButton *right;                // 0xb0
-    QPushButton *pageBtn;              // 0xb4
-    QWidget *frame3;                   // 0xb8
-    uint8_t pad_bc[0xc0 - 0xbc];
-    QPushButton *btnReset;             // 0xc0
-    QPushButton *btnResetIcon;         // 0xc4
-    uint8_t pad_c8[0xcc - 0xc8];
-    QPushButton *btnSale;              // 0xcc
-    QPushButton *btnSaleIcon;          // 0xd0
-    uint8_t pad_d4[0xd8 - 0xd4];
-    QPushButton *btnMaintain;          // 0xd8
-    QPushButton *btnMaintainIcon;      // 0xdc
-    uint8_t pad_e0[0xe4 - 0xe0];
-    QPushButton *btnLicense;           // 0xe4
-    QPushButton *btnLicenseIcon;       // 0xe8
-    uint8_t pad_ec[0xf0 - 0xec];
-    QPushButton *btnLogs;              // 0xf0
-    QPushButton *btnLogsIcon;          // 0xf4
-    QWidget *frame4;                   // 0xf8
-    uint8_t pad_fc[0x100 - 0xfc];
-    QPushButton *btnWeight;            // 0x100
-    QPushButton *btnWeightIcon;        // 0x104
-    QPushButton *btnUpload;            // 0x108
-    uint8_t pad_10c[0x110 - 0x10c];
-    QPushButton *btnUploadIcon;        // 0x110
+    QWidget *widgetTwo;              // 0x00 "widgetTwo"
+    QWidget *frame2;                 // 0x04 "page2"
+    QWidget *soundWidget;            // 0x08
+    QPushButton *btnSound;           // 0x0c
+    QPushButton *btnSoundSwitch;     // 0x10
+    QWidget *filamentWidget;         // 0x14
+    QPushButton *btnFilament;        // 0x18
+    QPushButton *btnFilamentSwitch;  // 0x1c
+    QWidget *powerWidget;            // 0x20
+    QPushButton *btnPower;           // 0x24
+    QPushButton *btnPowerSwitch;     // 0x28
+    QWidget *languageWidget;         // 0x2c
+    QPushButton *btnLanguage;        // 0x30
+    QPushButton *btnLanguageIcon;    // 0x34
+    QPushButton *btnLanguage2;       // 0x38
+    QWidget *lcdWidget;              // 0x3c
+    QPushButton *btnLcd;             // 0x40
+    QPushButton *btnLcdSwitch;       // 0x44
+    QWidget *AdmResetWidget;         // 0x48
+    QPushButton *btnAdmReset;        // 0x4c
+    QPushButton *btnAdmResetIcon;    // 0x50
+    QWidget *frame1;                 // 0x54 "page1"
+    QWidget *nameWidget;             // 0x58
+    QPushButton *btnName;            // 0x5c
+    QPushButton *btnNameIcon;        // 0x60
+    QPushButton *btnName2;           // 0x64
+    QWidget *updateWidget;           // 0x68
+    QPushButton *btnUpdate;          // 0x6c
+    QPushButton *btnUpdateIcon;      // 0x70
+    QPushButton *btnUpdate2;         // 0x74
+    QWidget *accountWidget;          // 0x78
+    QPushButton *btnAccount;         // 0x7c
+    QPushButton *btnAccountIcon;     // 0x80
+    QWidget *localWidget;            // 0x84
+    QPushButton *btnLocal;           // 0x88
+    QPushButton *btnLocalIcon;       // 0x8c
+    QPushButton *btnLocal2;          // 0x90
+    QWidget *extruderTypeWidget;     // 0x94
+    QPushButton *btnExtruderType;    // 0x98
+    QPushButton *btnExtruderTypeIcon; // 0x9c
+    QPushButton *btnExtruderType2;   // 0xa0
+    QToolButton *back;               // 0xa4
+    QLabel *title_2;                 // 0xa8
+    QToolButton *left;               // 0xac
+    QToolButton *right;              // 0xb0
+    QLabel *pageBtn;                 // 0xb4
+    QWidget *frame3;                 // 0xb8 "page3"
+    QWidget *resetWidget;            // 0xbc
+    QPushButton *btnReset;           // 0xc0
+    QPushButton *btnResetIcon;       // 0xc4
+    QWidget *saletWidget;            // 0xc8
+    QPushButton *btnSale;            // 0xcc
+    QPushButton *btnSaletIcon;       // 0xd0 (stock spelling)
+    QWidget *maintainWidget;         // 0xd4
+    QPushButton *btnMaintain;        // 0xd8
+    QPushButton *btnMaintainIcon;    // 0xdc
+    QWidget *licenseWidget;          // 0xe0
+    QPushButton *btnLicense;         // 0xe4
+    QPushButton *btnLicenseIcon;     // 0xe8
+    QWidget *logWidget;              // 0xec
+    QPushButton *btnLogs;            // 0xf0
+    QPushButton *btnLogsIcon;        // 0xf4
+    QWidget *frame4;                 // 0xf8 "page4"
+    QWidget *weightWidget;           // 0xfc
+    QPushButton *btnWeight;          // 0x100
+    QPushButton *btnWeightIcon;      // 0x104
+    // setupUi @0x1a2f70 stores "uploadWidget" at +0x108 and
+    // btnUpload at +0x10c, but on_btnUpload_pressed/released
+    // @0x19c930/0x19c9c4 load [ui+0x108] for btnUpload->setStyleSheet
+    // and [ui+0x110] for btnUploadIcon (ff_batch10_ui_core.cpp
+    // btnUploadLogs +0x10c notes the same split). Handler offsets
+    // win in this TU (they are what compiles to the binary), so
+    // btnUpload stays at +0x108 and +0x10c is the setupUi-only
+    // uploadWidget/btnUpload slot, kept as named pad so the
+    // handler layout is not shifted.
+    QPushButton *btnUpload;          // 0x108 (handlers; setupUi: uploadWidget)
+    uint8_t pad_10c[0x04];           // 0x10c (setupUi: btnUpload)
+    QPushButton *btnUploadIcon;      // 0x110
 };
 } // namespace Ui
 
@@ -1044,7 +1189,7 @@ void MachineInfo::on_btnPower_clicked()
 void MachineInfo::on_btnSale_pressed()
 {
     ui->btnSale->setStyleSheet("QPushButton{text-align:left;font:18px;color:#FFFFFF;border:none;background-color:#454545;border-radius:5px;}QPushButton:focus{outline:none;}");
-    ui->btnSaleIcon->setStyleSheet("border:0px;background-image: url(:/res/icon/info/more_c.png);");
+    ui->btnSaletIcon->setStyleSheet("border:0px;background-image: url(:/res/icon/info/more_c.png);");
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019ef60
@@ -1052,7 +1197,7 @@ void MachineInfo::on_btnSale_pressed()
 void MachineInfo::on_btnSale_released()
 {
     ui->btnSale->setStyleSheet("QPushButton{text-align:left;font:18px;color:#FFFFFF;border:none;border-radius:5px;background-color:#3E3E3E;}QPushButton:focus{outline:none;}");
-    ui->btnSaleIcon->setStyleSheet("border:0px;background-image: url(:/res/icon/info/more.png);");
+    ui->btnSaletIcon->setStyleSheet("border:0px;background-image: url(:/res/icon/info/more.png);");
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019f02c
