@@ -93,6 +93,8 @@ public:
     volatile bool m_mqttOnline; // +0x09 (ff_batch11_print_wifi.cpp:
     // volatile so isMqttOnline emits ldrb+uxtb; getRequestInfo reads it
     // only via m_s24/m_s28/m_s2c below)
+    // +0x0a..0x13 is pthread_t m_thread (+0x0c) + m_threadStarted (+0x10)
+    // in ff_batch10_net_cloud.cpp; opaque here (no body in this TU).
     uint8_t pad0b[0x14 - 0x0a];
     QMutex m_mutex;     // +0x14
     // Ack vector occupies +0x18..+0x24 in ff_batch10_net_cloud.cpp
@@ -123,7 +125,9 @@ public:
     std::string m_checkCode;  // +0x24
     std::string m_apiDomain;  // +0x28 (region_domains m_domains there)
     uint8_t pad1b[0x3c - 0x2c];
-    bool m_forceRefresh;      // +0x3c
+    bool m_forceRefresh;      // +0x3c (sleepUntilDue ldrb [r4,#0x3c])
+    // +0x3d m_b3d, +0x3e m_fastRefresh, +0x40 m_failCount in
+    // ff_batch10_net_cloud.cpp; opaque here (sleepUntilDue touches none).
     uint8_t pad1c[0x48 - 0x3d];
     uint64_t m_nextRefreshMs; // +0x48
     uint64_t m_rngState;      // +0x50
@@ -151,28 +155,28 @@ public:
 class SerialObject {
 public:
     uint8_t pad0[0x28];
-    QMutex m_temperatureMutex;
-    QMutex m_mutex;
+    QMutex m_temperatureMutex; // +0x28 (setTemperatureStr adds r4,r0,#0x28)
+    QMutex m_mutex;            // +0x2c (temp getters add r5,r0,#0x2c)
     uint8_t pad1[0x44 - 0x30];
-    QString m_temperatureStr;
+    QString m_temperatureStr;  // +0x44 (setTemperatureStr add.w r0,r5,#0x44)
     uint8_t pad1b[0x74 - 0x48];
-    bool m_sendG28Status;
+    bool m_sendG28Status;      // +0x74
     uint8_t pad2[0x7c - 0x75];
-    bool m_coolLeftFanEnabled;
-    bool m_coolRightFanEnabled;
-    bool m_chamberFanEnabled;
-    bool m_clearFanEnabled;
+    bool m_coolLeftFanEnabled;  // +0x7c (setCoolLeftFanControl strb)
+    bool m_coolRightFanEnabled; // +0x7d
+    bool m_chamberFanEnabled;   // +0x7e (setChamberFanControl strb [r0,#0x7e])
+    bool m_clearFanEnabled;     // +0x7f
     uint8_t pad3[0xb4 - 0x80];
-    PrintContinueConfig m_powerCfg;
-    QMutex m_powerCfgMutex;
-    QString m_powerStr;
+    PrintContinueConfig m_powerCfg; // +0xb4 (loadPowerCfgFile add.w r1,r4,#0xb4)
+    QMutex m_powerCfgMutex;         // +0x120 (config 0x6cB -> 0x120)
+    QString m_powerStr;             // +0x124 (loadPowerCfgFile add.w r0,r4,#0x124)
     uint8_t pad4[0x198 - 0x128];
-    int m_nozzleRightRealTemp;
-    int m_nozzleRightTargetTemp;
-    int m_bedRealTemp;
-    int m_bedTargetTemp;
-    int m_weightValue;
-    int m_tvocValue;
+    int m_nozzleRightRealTemp;  // +0x198
+    int m_nozzleRightTargetTemp; // +0x19c
+    int m_bedRealTemp;          // +0x1a0
+    int m_bedTargetTemp;        // +0x1a4
+    int m_weightValue;          // +0x1a8
+    int m_tvocValue;            // +0x1ac
 
     QString sendGcodeCmd(QString cmd, bool b1, APIType api, bool b2, bool b3);
     void clearFanValue(float val);

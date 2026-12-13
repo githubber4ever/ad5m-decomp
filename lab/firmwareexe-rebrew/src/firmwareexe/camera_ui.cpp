@@ -79,6 +79,12 @@ class QToolButton : public QAbstractButton {
 class QPushButton : public QAbstractButton {
 };
 
+// QCheckBox (ff_batch11_print_wifi.cpp ShowCameraPicture m_checkBoxes):
+// setChecked resolves to QAbstractButton::setChecked, setVisible to
+// QWidget::setVisible (vtable +0x34) here as in stock.
+class QCheckBox : public QAbstractButton {
+};
+
 class QTime {
 public:
     int mds;
@@ -132,11 +138,16 @@ enum ShowCameraImageVideo {
     ShowCamera_Video = 1
 };
 
+// Canonical names/offsets per ff_batch11_print_wifi.cpp
+// Ui_ShowCameraPicture (setupUi 0x174da0 objectNames): +0x18 back,
+// +0x4c widgetTip, +0x50 groupBox2, +0x60 selectAllBtn, +0x64 groupBox.
+// camera_ui bodies load only +0x50/+0x64 here (initWidgetShow
+// 0x16cff2/0x16cffe); the other slots stay pad so codegen is unchanged.
 struct Ui_ShowCameraPicture {
     uint8_t pad0[0x50];
-    QWidget *selectBar; // +0x50 (ff_batch11_print_wifi.cpp Ui_ShowCameraPicture)
+    QWidget *groupBox2; // +0x50 (was selectBar)
     uint8_t pad1[0x10];
-    QWidget *pageBar;   // +0x64 (ff_batch11_print_wifi.cpp Ui_ShowCameraPicture)
+    QWidget *groupBox;  // +0x64 (was pageBar)
 };
 
 // QWidget-derived (ff_batch11_print_wifi.cpp: ui at +0x20 under a 0x14
@@ -146,15 +157,21 @@ struct Ui_ShowCameraPicture {
 class ShowCameraPicture : public QDialog {
 public:
     uint8_t pad0[0x14];
-    QList<QString> m_selectedList; // +0x18
+    QList<QString> m_selectedList; // +0x18 (initWidgetShow add r0,#0x18 -> QList::clear)
     uint8_t pad1[4];
     Ui_ShowCameraPicture *ui;      // +0x20
-    uint8_t pad2[0x0c];
-    int m_mode;                    // +0x30
-    uint8_t pad3[0x14];
-    QAbstractButton *m_boxes[4];   // +0x48
-    uint8_t pad4[0x24];
-    bool m_isSelecting;            // +0x7c
+    // +0x24..0x2f is m_files vector<CameraFileItem> (12B) in
+    // ff_batch11_print_wifi.cpp ShowCameraPicture; opaque here because
+    // no camera_ui body touches it (on_select_clicked reads size there).
+    uint8_t pad2[0x30 - 0x24];
+    ShowCameraImageVideo m_mode;   // +0x30 (initWidgetShow/currentRootPath cmp #1; was int)
+    uint8_t pad3[4];
+    uint8_t padPicBtns[0x48 - 0x38]; // m_picBtns[4] QPushButton* in print_wifi TU
+    QCheckBox *m_checkBoxes[4];    // +0x48 (ff_batch11_print_wifi.cpp; was m_boxes QAbstractButton*)
+    uint8_t pad4[0x6c - 0x58];
+    int m_page;                    // +0x6c (print_wifi TU; untouched here, kept for parity)
+    uint8_t pad5[0x7c - 0x70];
+    bool m_bSelectMode;            // +0x7c (canonical print_wifi name; was m_isSelecting)
 
     void disableBox();
     void selectBox(bool checked);
@@ -175,7 +192,7 @@ public:
 void ShowCameraPicture::disableBox()
 {
     for (int i = 0; i < 4; ++i) {
-        m_boxes[i]->setEnabled(false);
+        m_checkBoxes[i]->setEnabled(false);
     }
 }
 
@@ -183,7 +200,7 @@ void ShowCameraPicture::disableBox()
 void ShowCameraPicture::selectBox(bool checked)
 {
     for (int i = 0; i < 4; ++i) {
-        m_boxes[i]->setChecked(checked);
+        m_checkBoxes[i]->setChecked(checked);
     }
 }
 
@@ -211,15 +228,15 @@ void ShowCameraPicture::copySuccessful()
 // ADDRESS: FIRMWAREEXE 0x0016cfe0
 void ShowCameraPicture::initWidgetShow(ShowCameraImageVideo)
 {
-    ui->pageBar->setVisible(true);
-    ui->selectBar->setVisible(false);
-    m_isSelecting = false;
+    ui->groupBox->setVisible(true);
+    ui->groupBox2->setVisible(false);
+    m_bSelectMode = false;
     m_selectedList.clear();
     for (int i = 0; i < 4; ++i) {
-        m_boxes[i]->setVisible(false);
+        m_checkBoxes[i]->setVisible(false);
     }
     for (int i = 0; i < 4; ++i) {
-        m_boxes[i]->setChecked(false);
+        m_checkBoxes[i]->setChecked(false);
     }
 }
 
@@ -229,12 +246,12 @@ void ShowCameraPicture::refreshCheckBox(int index, const QString &path)
     if (index < 0 || index > 3) {
         return;
     }
-    if (!m_isSelecting) {
-        m_boxes[index]->setVisible(false);
+    if (!m_bSelectMode) {
+        m_checkBoxes[index]->setVisible(false);
         return;
     }
-    m_boxes[index]->setChecked(m_selectedList.indexOf(path, 0) >= 0);
-    m_boxes[index]->setVisible(true);
+    m_checkBoxes[index]->setChecked(m_selectedList.indexOf(path, 0) >= 0);
+    m_checkBoxes[index]->setVisible(true);
 }
 
 // ADDRESS: FIRMWAREEXE 0x001725e0

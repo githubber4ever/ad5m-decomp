@@ -160,7 +160,13 @@ public:
     // preAutoCalibration, which zeroes only +0x40/+0x44/+0x4c..)
     MeshPoint m_mesh[25];   // +0x4c (25*12B -> +0x178; ff_batch11_kb_temp.cpp)
     QLabel *m_meshLabels[25]; // +0x178
-    uint8_t pad1dc[0x1e8 - 0x1dc];
+    // +0x1dc..0x1de checked flags (ff_batch11_kb_temp.cpp/settings_ui.cpp:
+    // initSettingCalibrationWidget stores 1,1,0; on_btnBoxLevel/
+    // Vitration/Pid_clicked toggle them). Untouched by this TU's bodies.
+    bool m_levelChecked;    // +0x1dc
+    bool m_vitrationChecked; // +0x1dd (stock spelling)
+    bool m_pidChecked;      // +0x1de
+    uint8_t pad1dc[0x1e8 - 0x1df];
     bool m_calibrating;     // +0x1e8 (ff_batch11_kb_temp.cpp)
     uint8_t pad1e9[0x1f0 - 0x1e9];
     bool m_cameraWidgetInited; // +0x1f0 (ff_batch11_kb_temp.cpp
@@ -215,7 +221,7 @@ public:
     // getQuickPost/setQuickPost under m_quickPostMutex at +0x334;
     // appFastUpdateStatus sets it under the same mutex)
     uint8_t pad2dd[0x57];
-    pthread_mutex_t m_mtx;  // +0x334 (m_quickPostMutex in app_client.cpp)
+    pthread_mutex_t m_quickPostMutex;  // +0x334 (canonical app_client.cpp name)
     uint8_t pad34c[0xf4];
     bool m_connected;       // +0x440
 
@@ -228,9 +234,9 @@ void AppClient::appFastUpdateStatus()
 {
     if (!m_connected)
         return;
-    pthread_mutex_lock(&m_mtx);
+    pthread_mutex_lock(&m_quickPostMutex);
     m_quickPost = true;
-    pthread_mutex_unlock(&m_mtx);
+    pthread_mutex_unlock(&m_quickPostMutex);
 }
 
 void _trigger_appFastUpdateStatus1(AppClient *c, int k)

@@ -319,14 +319,20 @@ public:
     void PopDepth();
 
 private:
-    // XMLNode base occupies the head; remaining upstream tinyxml2
-    // XMLDocument storage (_charBuffer/_parseCurLineNumPtr/_errorStr)
-    // is kept opaque here — only _errorID/_parsingDepth are touched
-    // by the recovered bodies, offsets preserved.
-    uint8_t pad0_[0x34];
-    XMLError _errorID; // +0x38
-    uint8_t pad1_[0x1c];
-    int _parsingDepth; // +0x58
+    // XMLNode base (upstream tinyxml2.h, 0x34B: vptr + _document/
+    // _parent/_value(StrPair)/_parseLineNum/_firstChild/_lastChild/
+    // _prev/_next/_userData/_memPool) occupies the head.
+    uint8_t pad0_[0x30];
+    bool _writeBOM;        // +0x34 (upstream; stub base is vptr-only)
+    bool _processEntities; // +0x35 (upstream)
+    uint8_t pad36_[2];
+    XMLError _errorID; // +0x38 (Error() ldr [r3,#0x38])
+    int _whitespaceMode;   // +0x3c (upstream Whitespace enum)
+    StrPair _errorStr;     // +0x40 (12B upstream mutable StrPair)
+    int _errorLineNum;     // +0x4c (upstream)
+    char *_charBuffer;     // +0x50 (upstream)
+    int _parseCurLineNum;  // +0x54 (upstream)
+    int _parsingDepth; // +0x58 (PopDepth ldr/str [r3,#0x58])
 };
 
 // ADDRESS: FIRMWAREEXE 0x00315a68
@@ -411,6 +417,10 @@ public:
     virtual void PrintSpace(int depth);
 
 private:
+    // Upstream XMLPrinter head: XMLVisitor vptr + _elementJustOpened
+    // + _stack DynArray<const char*,10> + _firstElement/_fp/_depth/
+    // _textDepth/_processEntities = 0x4d; only _compactMode is
+    // touched by recovered bodies (CompactMode ldrb [r3,#0x4d]).
     uint8_t pad0_[0x49];
     bool _compactMode; // +0x4d
 };
