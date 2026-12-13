@@ -1,7 +1,12 @@
 // TU boundary (consolidation review): single class-owned TU (Camera
 // widget slots + helpers, one -O2 flag set per rebrew-functions.toml).
 // Already consolidated; keep as one file, do not split per-slot or merge
-// -O0 ffsdk helpers (ffsdk::Mutex shim above is declaration-only).
+// -O0 ffsdk helpers (ffsdk::Mutex shim below is declaration-only).
+// First-party FlashForge FUNCTIONs (ShowCameraPicture/
+// PlayCameraVideo/InputCamera/CameraControl/CameraFacade):
+// every row bound to this file in rebrew-functions.toml is
+// first-party kind. Qt 4.8.6 types below are stub declarations only;
+// no Qt template/inline weak symbol is defined in this TU.
 
 #include <stdint.h>
 #include <string>

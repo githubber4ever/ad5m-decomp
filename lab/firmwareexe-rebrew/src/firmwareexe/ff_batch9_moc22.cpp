@@ -13,7 +13,10 @@
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
-    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+    // First-party moc FUNCTIONs (kind="FUNCTION", 1 EXACT + 4 RELOC);
+    // activate is an external QtCore call, not defined here.
+    static void activate(class QObject *sender,
+                         const QMetaObject *m, int local_signal_index, void **argv);
 };
 class QObject {
 public:

@@ -10,6 +10,13 @@
 #include <deque>
 #include <ostream>
 
+// LIBRARY jsoncpp (embedded in aliyun-oss-cpp-sdk, pinned
+// third_party/aliyun-oss-cpp-sdk sdk/src/external/json/jsoncpp.cpp):
+// every row bound to this file in rebrew-functions.toml is
+// kind="LIBRARY" (note "jsoncpp (embedded in aliyun-oss-cpp-sdk)"),
+// -O0 -std=gnu++11 -fno-exceptions. Third-party LIBRARY code, not
+// first-party FUNCTION. Keep separate from first-party -O2 app TUs
+// and from sibling lib_batch7/9_jsoncpp.cpp flag clusters.
 namespace Json {
 
 typedef int64_t Int64;
@@ -506,12 +513,15 @@ static bool InRange(double d, T min, U max)
     return d >= min && d <= max;
 }
 
-// LIBRARY jsoncpp (embedded in aliyun-oss-cpp-sdk, upstream
-// sdk/src/external/json/jsoncpp.cpp InRange): explicit instantiations
-// bound in rebrew-functions.toml @0x002b2420/0x002b2464/0x002b24a8/
-// 0x002b24f0 (symbols _ZN4JsonL7InRangeIiiEEbdT_T0_ et al.); no
-// ADDRESS anchors here, matching the GENERATED template-emission
-// convention (rebrew test emits these 4 rows RELOC from this TU).
+// LIBRARY jsoncpp InRange<T,U> (upstream jsoncpp.cpp:2561)
+// explicit instantiations bound in rebrew-functions.toml
+// @0x002b2420/0x002b2464/0x002b24a8/0x002b24f0 (symbols
+// _ZN4JsonL7InRangeIiiEEbdT_T0_ etc.), kind="LIBRARY" there.
+// No ADDRESS anchors here: generated template-emission convention
+// shared with explicit-instantiation TUs (e.g.
+// lib_batch8_oss_outcome.cpp); rebrew test emits these 4 rows
+// RELOC from this TU. Do not add ADDRESS anchors (would rebind
+// template rows as first-party definitions).
 template bool InRange<int, int>(double, int, int);
 template bool InRange<int, unsigned int>(double, int, unsigned int);
 template bool InRange<long long, long long>(double, long long, long long);

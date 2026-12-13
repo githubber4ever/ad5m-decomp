@@ -228,11 +228,15 @@ public:
     void setCurrentIndex(int index);
 };
 
+// Field names are Ui_ShowFileList::setupUi @0x72d24 objectNames
+// (canonical ff_batch11_print_wifi.cpp): +0x7c groupBox, +0x8c
+// groupBox2. on_local/on_usb load ui+0x7c (setVisible(1)) then
+// ui+0x8c (setVisible(0)) in binary order.
 struct Ui_ShowFileList {
     uint8_t pad0[0x7c];
-    QWidget *pageBar; // +0x7c
+    QWidget *groupBox; // +0x7c (was pageBar)
     uint8_t pad1[0x0c];
-    QWidget *selectBar; // +0x8c
+    QWidget *groupBox2; // +0x8c (was selectBar)
 };
 
 struct SettingsUi {
@@ -361,12 +365,18 @@ public:
     static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata);
 };
 
+// Canonical names per ff_batch10_net_cloud.cpp /
+// ff_batch9_struct_dtors.cpp / global_domain_manager.cpp:
+// Config::setRegionDomains @0xf47e0 loads JSON keys
+// appUrl@0x3adde0, sliceWeb@0x3ade04, web@0x3ade10,
+// version@0x39792c, report@0x3ade14 in +0x00..+0x10 offset order
+// (5 x std::string, 4B each). Layout unchanged.
 struct region_domains {
-    std::string a;
-    std::string b;
-    std::string c;
-    std::string d;
-    std::string e;
+    std::string appUrl;   // +0x00 (was a)
+    std::string sliceWeb; // +0x04 (was b)
+    std::string web;      // +0x08 (was c)
+    std::string version;  // +0x0c (was d)
+    std::string report;   // +0x10 (was e)
     region_domains &operator=(const region_domains &other);
 };
 
@@ -458,8 +468,8 @@ void MainWindow::showGuiderStart()
 void ShowFileList::on_local_clicked()
 {
     initLocalFileWidget();
-    ui->pageBar->setVisible(true);
-    ui->selectBar->setVisible(false);
+    ui->groupBox->setVisible(true);
+    ui->groupBox2->setVisible(false);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0006e7dc
@@ -467,8 +477,8 @@ void ShowFileList::on_local_clicked()
 void ShowFileList::on_usb_clicked()
 {
     initUsbFileWidget();
-    ui->pageBar->setVisible(true);
-    ui->selectBar->setVisible(false);
+    ui->groupBox->setVisible(true);
+    ui->groupBox2->setVisible(false);
 }
 
 
@@ -656,11 +666,11 @@ size_t AppNetworkManager::write_func_download(void *ptr, size_t size, size_t nme
 // SYMBOL: _ZN14region_domainsaSERKS_
 region_domains &region_domains::operator=(const region_domains &other)
 {
-    a = other.a;
-    b = other.b;
-    c = other.c;
-    d = other.d;
-    e = other.e;
+    appUrl = other.appUrl;
+    sliceWeb = other.sliceWeb;
+    web = other.web;
+    version = other.version;
+    report = other.report;
     return *this;
 }
 

@@ -5,7 +5,15 @@
 // symbols, e.g. moc_customTemp.cpp, moc_nimManager.cpp); the matching
 // qt_static_metacall dispatches live in ff_batch9_mocNN.cpp /
 // ff_batch10_net_cloud2.cpp, qt_metacall in moc_metacall.cpp and
-// qt_metacast in moc_metacast.cpp. Keep this TU metaObject-only.
+// qt_metacast in moc_metacast.cpp. Keep this TU metaObject-only (see below).
+// First-party FlashForge FUNCTIONs: moc-generated metaObject()
+// accessors (moc_*.cpp counts as first-party per DEPENDENCIES.md),
+// not LIBRARY -- every row bound here is kind="FUNCTION" (85 RELOC).
+// Qt 4.8.6 QObjectData/QMetaObject below are stub layouts only; no
+// Qt template/inline weak symbol is defined in this TU. Bases
+// verified against stock _ZTI (QWidget:QObject, QDialog:QWidget,
+// QMainWindow:QWidget, QApplication:QObject; WIFINAMESPACE::Wifi:
+// QObject via _ZTIN13WIFINAMESPACE4WifiE @0x3d9018).
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };

@@ -110,11 +110,14 @@ public:
     static PreBuild *instPreBuild; // _ZN8PreBuild12instPreBuildE, see ff_batch11_print_wifi.cpp
 };
 
+// Field names are Ui_ShowFileList::setupUi @0x72d24 objectNames
+// (canonical ff_batch11_print_wifi.cpp): +0x7c groupBox, +0x8c
+// groupBox2. No body in this TU touches ui, so codegen is unchanged.
 struct Ui_ShowFileList {
     uint8_t pad0[0x7c];
-    QWidget *pageBar; // +0x7c
+    QWidget *groupBox; // +0x7c (was pageBar)
     uint8_t pad1[0x0c];
-    QWidget *selectBar; // +0x8c
+    QWidget *groupBox2; // +0x8c (was selectBar)
 };
 
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
