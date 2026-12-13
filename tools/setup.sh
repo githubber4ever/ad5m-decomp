@@ -96,6 +96,40 @@ EOF
   ok "Qt 4.8.6 headers and qconfig.h staged at build/upstream-libs/qt-4.8.6/include."
 }
 
+verify_checksum() {
+  # Portable checksum: GNU coreutils (sha256sum/md5sum) on Linux,
+  # Perl shasum / md5 on macOS (no GNU *sum binaries by default).
+  local type="$1" expected="$2" file="$3"
+  if [ "$type" = "sha256" ]; then
+    if command -v sha256sum >/dev/null 2>&1; then
+      echo "$expected  $file" | sha256sum -c - >/dev/null
+    elif command -v shasum >/dev/null 2>&1; then
+      echo "$expected  $file" | shasum -a 256 -c - >/dev/null
+    else
+      die "sha256sum or shasum is required to verify $file"
+    fi
+  else
+    if command -v md5sum >/dev/null 2>&1; then
+      echo "$expected  $file" | md5sum -c - >/dev/null
+    elif command -v md5 >/dev/null 2>&1; then
+      [ "$expected" = "$(md5 -q "$file")" ]
+    else
+      # No MD5 tool (macOS always ships md5): refuse rather than skip.
+      die "md5sum or md5 is required to verify $file"
+    fi
+  fi
+}
+
+link_primary_vendor_toolchains() {
+  # Worktree: vendor/toolchains (gitignored) is not linked by
+  # tools/link-worktree-build.py (only build/, original/, .venv), yet
+  # lab/*/toolchains/*.toml host_path is relative to the worktree, so
+  # rebrew cannot find the primary checkout's Linaro toolchains.
+  if [ -n "$PRIMARY_ROOT" ] && [ ! -e "$REPO_ROOT/vendor/toolchains" ] && [ ! -L "$REPO_ROOT/vendor/toolchains" ] && [ -d "$PRIMARY_ROOT/vendor/toolchains" ]; then
+    ln -s "$PRIMARY_ROOT/vendor/toolchains" "$REPO_ROOT/vendor/toolchains" || true
+  fi
+}
+
 install_tarball_toolchain() {
   local name="$1"
   local dest_parent="$2"
@@ -133,11 +167,11 @@ install_tarball_toolchain() {
 
   case "$checksum_type" in
     sha256)
-      echo "$checksum_val  $archive_path" | sha256sum -c - >/dev/null \
+      verify_checksum sha256 "$checksum_val" "$archive_path" \
         || die "SHA-256 mismatch for $archive_name"
       ;;
     md5)
-      echo "$checksum_val  $archive_path" | md5sum -c - >/dev/null \
+      verify_checksum md5 "$checksum_val" "$archive_path" \
         || die "MD5 mismatch for $archive_name"
       ;;
     none)
@@ -270,6 +304,7 @@ setup_python_tools() {
 }
 
 check_env() {
+  link_primary_vendor_toolchains
   log "Checking workspace readiness..."
   local missing_tc=0
 
@@ -349,6 +384,7 @@ shift || true
 
 case "$cmd" in
   all)
+    link_primary_vendor_toolchains
     setup_submodules
     setup_qt
     setup_toolchains "${TOOLCHAINS:-labs}"

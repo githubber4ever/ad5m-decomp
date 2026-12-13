@@ -13,12 +13,9 @@
     .global Reset_Handler
     .global Default_Handler
 
-    /* Linker script symbols */
-    .word _sidata
-    .word _sdata
-    .word _edata
-    .word _sbss
-    .word _ebss
+    /* Linker script symbols are referenced by ldr =imm below via the
+       literal pool (.ltorg); no stray .word block in the default .text
+       section (unreferenced, would be orphan/GC'd dead data). */
 
     .section .text.Reset_Handler, "ax", %progbits
     .weak Reset_Handler

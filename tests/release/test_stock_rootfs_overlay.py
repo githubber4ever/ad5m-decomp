@@ -5,6 +5,7 @@ overlay, Phase 0 bootchain orchestrator, and deterministic ext4 rootfs assembly.
 from __future__ import annotations
 
 from pathlib import Path
+import os
 import shutil
 import stat
 import subprocess
@@ -31,7 +32,9 @@ def find_e2fsprog(name: str) -> str | None:
     """
     for prefix in ("/usr/sbin", "/sbin", "/usr/bin", "/bin"):
         candidate = Path(prefix) / name
-        if candidate.is_file() and candidate.stat().st_mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH):
+        # os.access mirrors builder find_tool exactly (effective-uid exec
+        # check); mode-bit test would diverge for ACL-only executables.
+        if candidate.is_file() and os.access(candidate, os.X_OK):
             return str(candidate)
     return shutil.which(name)
 

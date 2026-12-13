@@ -20,8 +20,13 @@ _PRIMARY=_primary_root()
 _TOOLCHAIN_ROOT=_PRIMARY if _PRIMARY and (_PRIMARY/'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-gcc').is_file() else ROOT
 CROSS=str(_TOOLCHAIN_ROOT/'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
 
-@unittest.skipUnless(shutil.which(CROSS+'gcc') and shutil.which('qemu-arm'),
-    'pinned Linaro 5.3.1 compiler (vendor/toolchains/) and qemu-arm required')
+def _has_binutils():
+    # Test also runs objcopy/readelf/nm; gcc alone is not sufficient
+    # (partial toolchain install would otherwise fail instead of skip).
+    return all(shutil.which(CROSS+t) for t in ('gcc', 'objcopy', 'readelf', 'nm'))
+
+@unittest.skipUnless(_has_binutils() and shutil.which('qemu-arm'),
+    'pinned Linaro 5.3.1 compiler+binutils (vendor/toolchains/) and qemu-arm required')
 class AriscWakeTests(unittest.TestCase):
     def test_encodings_settings_and_irq_configuration(self):
         with tempfile.TemporaryDirectory() as folder:
