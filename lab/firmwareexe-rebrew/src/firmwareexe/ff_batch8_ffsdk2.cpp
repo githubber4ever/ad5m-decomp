@@ -1,7 +1,9 @@
 // TU layout (consolidated): ffsdk -O0 -std=gnu++11 original TUs in VA order.
-// Original .o boundaries (firmwareExe .symtab STT_FILE): CommServer.cpp
-// (0x002723f0-0x00272???), FileManager.cpp (0x00274078), NetworkServer.cpp
-// (0x00279028), Utils.cpp (ffsdk::Utils 0x0027b00c). CloudClient/NetworkManager
+// Original .o boundaries (firmwareExe .symtab VA-contiguous clusters):
+// CommServer.cpp (0x002723f0-0x00272920: CommListener cmdReceived through
+// notifyListener; weak boost instantiations follow), FileManager.cpp
+// (0x00274078), NetworkServer.cpp (0x00279028), Utils.cpp (ffsdk::Utils
+// 0x0027b00c). CloudClient/NetworkManager
 // and ffupserver blocks originally in CloudClient.cpp/NetworkManager.cpp/
 // UpdateServerImpl.cpp -O0 -std=gnu++11 live canonically in ffupserver.cpp and
 // ff_batch8_cloud_upserver.cpp; they are kept here VA-sorted after the ffsdk

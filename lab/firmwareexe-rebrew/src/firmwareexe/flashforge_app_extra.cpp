@@ -7,8 +7,10 @@
 // (0x001283c0-0x001283d4), UpdateMainDialog (0x001823d8-0x001824cc),
 // NimManager (0x00254f30-0x00254fe8) in VA order. All share -O2 Qt flags (see
 // rebrew-functions.toml); -O0 ffsdk/OSS TUs must not be merged here.
-// NimManager layout here (+0x28 only) matches nim_manager.cpp's
-// canonical offset; full NimManager body lives in nim_manager.cpp.
+// NimManager layout here matches nim_manager.cpp's canonical offsets
+// (+0x28 m_connectStatus, +0x29 m_kickout, +0x34 m_delayLogin); the
+// remaining NimManager slots live across nim_manager.cpp and the
+// ff_batch7/8/10 + moc_* TUs by VA (see rebrew-functions.toml).
 // Bases below are the canonical Qt 4.8.6 chains verified in
 // ff_batch9_qwidget_thunks.cpp against _ZTI*/staticMetaObject superdata
 // (_ZTI4Home->_ZTI7QDialog, _ZTI12ShowFileList->_ZTI7QDialog,
