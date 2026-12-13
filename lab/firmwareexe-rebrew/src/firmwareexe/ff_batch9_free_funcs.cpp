@@ -12,7 +12,7 @@
 // ff_batch7_moc.cpp): distinct original TUs retained in one file
 // only until rehome, each block self-contained below in VA order
 // within its own cluster:
-//   qrc_language.cpp    0x272360..0x2723bc  qInit/qCleanupResources_language
+//   qrc_language.cpp    0x272360..0x2723c3  qInit/qCleanupResources_language
 //   <libgcc unwind>     0x0cd2e8            unwindCallback (static)
 //   <thread helper>     0x0bd690            pthreadM105
 //   popen.cpp fragment  0x15be60            vpclose (vpopen in own TU)
@@ -79,29 +79,6 @@ qCleanupResources_language__dest_class__::~qCleanupResources_language__dest_clas
 }
 
 // ============================================================
-// unwindCallback
-// ============================================================
-
-struct UnwindState {
-    int fd;
-    int depth;
-};
-
-// ADDRESS: FIRMWAREEXE 0x000cd2e8
-// SYMBOL: _ZL14unwindCallbackP15_Unwind_ContextPv
-static __attribute__((used)) _Unwind_Reason_Code unwindCallback(_Unwind_Context *context, void *arg)
-{
-    UnwindState *state = static_cast<UnwindState *>(arg);
-    if (state->depth >= 64) {
-        return _URC_END_OF_STACK;
-    }
-    uintptr_t ip = _Unwind_GetIP(context);
-    dprintf(state->fd, "  #%02d: 0x%08x\n", state->depth, static_cast<unsigned int>(ip));
-    state->depth++;
-    return _URC_NO_REASON;
-}
-
-// ============================================================
 // pthreadM105
 // ============================================================
 
@@ -150,6 +127,29 @@ void *pthreadM105(void *arg)
         obj->hostHeartCheckTemperature();
         sleep(1);
     }
+}
+
+// ============================================================
+// unwindCallback
+// ============================================================
+
+struct UnwindState {
+    int fd;
+    int depth;
+};
+
+// ADDRESS: FIRMWAREEXE 0x000cd2e8
+// SYMBOL: _ZL14unwindCallbackP15_Unwind_ContextPv
+static __attribute__((used)) _Unwind_Reason_Code unwindCallback(_Unwind_Context *context, void *arg)
+{
+    UnwindState *state = static_cast<UnwindState *>(arg);
+    if (state->depth >= 64) {
+        return _URC_END_OF_STACK;
+    }
+    uintptr_t ip = _Unwind_GetIP(context);
+    dprintf(state->fd, "  #%02d: 0x%08x\n", state->depth, static_cast<unsigned int>(ip));
+    state->depth++;
+    return _URC_NO_REASON;
 }
 
 // ============================================================
