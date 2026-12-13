@@ -222,12 +222,20 @@ ffsdk::FileManager::~FileManager()
     }
 }
 
+// Canonical layout (ff_batch9_o0_sdk.cpp/ff_batch11_print_wifi.cpp):
+// f0/f4/f8/s1/s2 are type/size/mtime/name/user (all 4B words on ARM32).
+enum FileType {
+    TYPE_NONE = 0,
+    TYPE_FILE = 1,
+    TYPE_DIR = 2
+};
+
 struct FileInfo {
-    uint32_t f0;
-    uint32_t f4;
-    uint32_t f8;
-    std::string s1;
-    std::string s2;
+    FileType type;      // +0x00
+    unsigned int size;  // +0x04
+    long mtime;         // +0x08
+    std::string name;   // +0x0c
+    std::string user;   // +0x10
 
     FileInfo();
     FileInfo(const FileInfo &other);
@@ -271,9 +279,13 @@ ffsdk::AsyncCopyParam::AsyncCopyParam() {}
 // ADDRESS: FIRMWAREEXE 0x0027560c
 ffsdk::AsyncCopyParam::~AsyncCopyParam() {}
 
+// Canonical layout (ff_batch9_o0_sdk2.cpp): flags/dir are a/b/c/path
+// (bools at +0x00..0x02, path at +0x04, same 0x04 word slot).
 struct AsyncEntryListParam {
-    int flags;
-    std::string dir;
+    bool a;        // +0x00
+    bool b;        // +0x01
+    bool c;        // +0x02
+    std::string path; // +0x04
     std::string filter;
     std::vector<std::string> exts;
     std::function<void(int, const std::vector<FileInfo> &)> cb;
@@ -343,10 +355,12 @@ bool ffsdk::Zip::uncompress(const std::string &src, const std::string &dst, cons
     return impl.uncompress(src, dst, pwd);
 }
 
+// Canonical layout (ff_batch10_o0_sdk.cpp/ff_batch11_o0_socket.cpp):
+// second member is m_autoClose (ctor param), not m_valid.
 class FileHandle {
 public:
-    int m_fd;     // +0x00
-    bool m_valid; // +0x04
+    int m_fd;        // +0x00
+    bool m_autoClose; // +0x04
     ~FileHandle();
 };
 
@@ -354,7 +368,7 @@ public:
 // SYMBOL: _ZN5ffsdk10FileHandleD1Ev
 ffsdk::FileHandle::~FileHandle()
 {
-    if (m_valid) {
+    if (m_autoClose) {
         IOBase::close(m_fd);
     }
 }
