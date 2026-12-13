@@ -109,7 +109,7 @@ void ffsdk::CommServer::notifyListener(const char *data, int len)
         bool closed = false;
         m_listener->dataReceived(data, len, closed);
         if (closed) {
-            fprintf(stderr, "CommServer::notifyListener line %d\n", 142);
+            fprintf(stderr, "src/CommServer.cpp[%d]: CommServer::notifyListener, endFlag: true\n", 142);
             setMode(MODE_NONE);
         }
     }
@@ -126,7 +126,7 @@ public:
 bool ffsdk::FileManager::exists(const std::string &path)
 {
     if (access(path.c_str(), F_OK) != 0) {
-        fprintf(stderr, "FileManager::exists line %d: %s (%s)\n", 168, path.c_str(), strerror(errno));
+        fprintf(stderr, "src/FileManager.cpp[%d]: access file(%s) fail: %s\n", 168, path.c_str(), strerror(errno));
         return false;
     }
     return true;
@@ -209,7 +209,7 @@ int ffsdk::Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *ar
     pthread_attr_init(&attr);
     int ret = pthread_attr_setstacksize(&attr, stackSize);
     if (ret != 0) {
-        fprintf(stderr, "Utils::createThread line %d: %d\n", 210, ret);
+        fprintf(stderr, "src/Utils.cpp[%d]: pthread_attr_setstacksize error %d\n", 210, ret);
     }
     return pthread_create(tid, &attr, fn, arg);
 }
@@ -341,7 +341,7 @@ public:
 int CloudClient::run()
 {
     if (pthread_create(&m_thread, &m_attr, threadStatus, this) != 0) {
-        std::cerr << "pthread_create error: " << strerror(errno) << std::endl;
+        std::cerr << "create thread failed: " << strerror(errno) << std::endl;
         return -1;
     }
     return 0;
@@ -509,9 +509,9 @@ int ffupserver::UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, const Che
     m_checkParam = param;
     m_checking = true;
     if (m_isTestServer) {
-        m_serverUrl = "test_url";
+        m_serverUrl = "https://update.flash3dcloud.com:32445/api/updates/check";
     } else {
-        m_serverUrl = "prod_url";
+        m_serverUrl = "https://update.voxelshare.com/api/updates/check";
     }
     return checkUpdateForNewServer(info);
 }
@@ -526,7 +526,7 @@ void *ffupserver::checkThreadFunc(void *arg)
 {
     ffupserver::UpdateServerImpl *impl = (ffupserver::UpdateServerImpl *)arg;
     if (impl == 0) {
-        fprintf(stderr, "%s: impl is null\n", "checkThreadFunc");
+        fprintf(stderr, "%s: invalid param\n", __func__);
         pthread_exit(0);
     }
     ffupserver::PackageUpdateInfo info;
