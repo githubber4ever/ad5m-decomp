@@ -102,10 +102,14 @@ def main(argv: list[str]) -> int:
         # that would forge extra keys instead of writing an ambiguous cfg.
         # The source path is written on the cfg's first line, so it needs
         # the same check (a newline in the filename would forge cfg keys).
+        # Reject every character str.splitlines() treats as a line boundary
+        # (C0 controls, DEL/C1 controls incl. NEL, U+2028/U+2029), not only
+        # ASCII controls: a UTF-8 U+2028 in cmdline otherwise forges a cfg key.
         for label, value in (("name", name), ("cmdline", cmdline),
                              ("extra_cmdline", extra_cmdline),
                              ("boot_img path", boot_img)):
-            if any(ord(c) < 0x20 or ord(c) == 0x7f for c in value):
+            if any(c in "\x1c\x1d\x1e\x85\u2028\u2029" or ord(c) < 0x20
+                   or 0x7f <= ord(c) <= 0x9f for c in value):
                 sys.stderr.write(f"ERROR: invalid control character in {label}\n")
                 return 1
 

@@ -1,6 +1,6 @@
 // TU layout: moc_NetworkEth qt_static_metacall (0x0026aeb8,
 // +.part.1 IPA split 0x0026aea8), -O2. First-party FlashForge
-// First-party (moc-generated), not library-bound: Qt 4.8.6 moc output.
+// (moc-generated), not library-bound: Qt 4.8.6 moc output.
 // qt_metacall def below duplicates moc_metacast.cpp's 0x0026aeec
 // binding; binder keys on the ADDRESS/SYMBOL above. Consolidation:
 // moc_metacast.cpp carries -ffunction-sections, this TU does not,
