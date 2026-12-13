@@ -1,5 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
 
 typedef struct AVal {
     char *av_val;
@@ -263,6 +265,54 @@ int AMF3ReadInteger(const char *data, int32_t *valp)
 
     *valp = val;
     return i > 2 ? 4 : i + 1;
+}
+
+char *AMF_EncodeString(char *output, char *outend, AVal *bv);
+void AMFProp_Reset(AMFObjectProperty *prop);
+
+// ADDRESS: FIRMWAREEXE 0x00248a9c
+char *AMF_EncodeNamedString(char *output, char *outend, AVal *name, AVal *value)
+{
+    char *p = output;
+    if (p + 2 + name->av_len > outend)
+        return NULL;
+    p = AMF_EncodeInt16(p, outend, name->av_len);
+    memcpy(p, name->av_val, name->av_len);
+    return AMF_EncodeString(p + name->av_len, outend, value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00248b70
+char *AMF_EncodeNamedBoolean(char *output, char *outend, AVal *name, int bval)
+{
+    char *p = output;
+    if (p + 2 + name->av_len > outend)
+        return NULL;
+    p = AMF_EncodeInt16(p, outend, name->av_len);
+    memcpy(p, name->av_val, name->av_len);
+    return AMF_EncodeBoolean(p + name->av_len, outend, bval);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024921c
+void AMF_Reset(AMFObject *obj)
+{
+    int n;
+    for (n = 0; n < obj->o_num; n++)
+        AMFProp_Reset(&obj->o_props[n]);
+    free(obj->o_props);
+    obj->o_props = NULL;
+    obj->o_num = 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024924c
+void AMFProp_Reset(AMFObjectProperty *prop)
+{
+    if ((prop->p_type & ~2) == AMF_ECMA_ARRAY || prop->p_type == AMF_OBJECT)
+        AMF_Reset(&prop->p_vu.p_object);
+    else {
+        prop->p_vu.p_aval.av_len = 0;
+        prop->p_vu.p_aval.av_val = NULL;
+    }
+    prop->p_type = AMF_INVALID;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248fdc
