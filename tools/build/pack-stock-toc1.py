@@ -13,6 +13,13 @@ STAMP = 0x5f0a6c39
 def align(length, boundary):
     # Mask trick only valid for positive power-of-two boundaries; other
     # values silently misalign (0 -> 0, 3 -> wrong) and corrupt offsets.
+    # bool is an int subclass (align(10, True) == 10), so reject it and
+    # other non-ints explicitly instead of failing later with TypeError
+    # from the mask arithmetic.
+    if isinstance(length, bool) or not isinstance(length, int):
+        raise TypeError('length must be an int')
+    if isinstance(boundary, bool) or not isinstance(boundary, int):
+        raise TypeError('alignment boundary must be an int')
     if boundary <= 0 or boundary & (boundary - 1):
         raise ValueError('alignment boundary must be a positive power of two')
     if length < 0:
@@ -64,7 +71,7 @@ def main():
         packed = pack(*(path.read_bytes() for path in (args.uboot, args.optee, args.dtb)))
         with args.output.open('xb') as output:
             output.write(packed)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, TypeError, struct.error) as exc:
         parser.exit(1, f'{parser.prog}: error: {exc}\n')
 
 
