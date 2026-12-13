@@ -104,6 +104,7 @@ public:
     virtual void *Alloc() = 0;
     virtual void Free(void *) = 0;
     virtual void SetTracked() = 0;
+    virtual void Clear() = 0;
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034e110
@@ -121,6 +122,7 @@ public:
     virtual void *Alloc();
     virtual void Free(void *);
     virtual void SetTracked();
+    virtual void Clear();
 
 private:
     DynArray<Block *, 10> _blockPtrs;
@@ -159,6 +161,11 @@ void MemPoolT<ITEM_SIZE>::SetTracked()
     _nUntracked--;
 }
 
+template <int ITEM_SIZE>
+void MemPoolT<ITEM_SIZE>::Clear()
+{
+}
+
 // Explicit instantiations for MemPoolT<40, 52, 56, 60> and DynArray
 template int MemPoolT<52>::ItemSize() const;
 template int MemPoolT<56>::ItemSize() const;
@@ -172,6 +179,10 @@ template MemPoolT<52>::~MemPoolT();
 template MemPoolT<56>::~MemPoolT();
 template MemPoolT<40>::~MemPoolT();
 template MemPoolT<60>::~MemPoolT();
+template void MemPoolT<52>::Clear();
+template void MemPoolT<56>::Clear();
+template void MemPoolT<40>::Clear();
+template void MemPoolT<60>::Clear();
 template int DynArray<XMLNode *, 10>::Size() const;
 template XMLNode *&DynArray<XMLNode *, 10>::operator[](int i);
 template bool DynArray<MemPoolT<60>::Block *, 10>::Empty() const;
@@ -182,6 +193,14 @@ template bool DynArray<MemPoolT<52>::Block *, 10>::Empty() const;
 class XMLVisitor {
 public:
     virtual ~XMLVisitor();
+    virtual bool VisitEnter(const XMLDocument &doc) = 0;
+    virtual bool VisitExit(const XMLDocument &doc) = 0;
+    virtual bool VisitEnter(const XMLElement &element, const XMLAttribute *attribute) = 0;
+    virtual bool VisitExit(const XMLElement &element) = 0;
+    virtual bool Visit(const XMLDeclaration &declaration) = 0;
+    virtual bool Visit(const XMLText &text) = 0;
+    virtual bool Visit(const XMLComment &comment) = 0;
+    virtual bool Visit(const XMLUnknown &unknown) = 0;
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034e15c
@@ -347,8 +366,17 @@ AlibabaCloud::OSS::tinyxml2::XMLDocument::DepthTracker::~DepthTracker()
 class XMLPrinter : public XMLVisitor {
 public:
     virtual ~XMLPrinter();
+    virtual bool VisitEnter(const XMLDocument &doc);
     virtual bool VisitExit(const XMLDocument &doc);
+    virtual bool VisitEnter(const XMLElement &element, const XMLAttribute *attribute);
+    virtual bool VisitExit(const XMLElement &element);
+    virtual bool Visit(const XMLDeclaration &declaration);
+    virtual bool Visit(const XMLText &text);
+    virtual bool Visit(const XMLComment &comment);
+    virtual bool Visit(const XMLUnknown &unknown);
+    virtual void CloseElement(bool compactMode);
     virtual bool CompactMode(const XMLElement &element);
+    virtual void PrintSpace(int depth);
 
 private:
     uint8_t pad0_[0x49];
@@ -363,6 +391,49 @@ bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::VisitExit(const XMLDocument &doc)
 {
     (void)doc;
     return true;
+}
+
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::VisitEnter(const XMLDocument &)
+{
+    return true;
+}
+
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::VisitEnter(const XMLElement &, const XMLAttribute *)
+{
+    return true;
+}
+
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::VisitExit(const XMLElement &)
+{
+    return true;
+}
+
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLDeclaration &)
+{
+    return true;
+}
+
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLText &)
+{
+    return true;
+}
+
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLComment &)
+{
+    return true;
+}
+
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLUnknown &)
+{
+    return true;
+}
+
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::CloseElement(bool)
+{
+}
+
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PrintSpace(int)
+{
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034ea9c

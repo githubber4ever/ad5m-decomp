@@ -522,7 +522,8 @@ int UpdateManager::checkPacketDamage(std::string &path, std::string &expectedMd5
 // SYMBOL: _ZN13UpdateManager20checkAllPacketDamageEv
 int UpdateManager::checkAllPacketDamage()
 {
-    for (auto item : m_packets) {
+    for (std::vector<UpdatePacket>::iterator it = m_packets.begin(); it != m_packets.end(); ++it) {
+        UpdatePacket item = *it;
         if (checkPacketDamage(item.path, item.md5) != 0) {
             unlink(item.path.c_str());
             return -1;
