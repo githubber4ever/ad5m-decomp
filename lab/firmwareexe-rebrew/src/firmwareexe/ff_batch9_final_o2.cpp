@@ -130,7 +130,14 @@ public:
 };
 extern GetConfigFile *getConfigFile();
 
-class MoreInfo : public QObject {
+// Stock base is QDialog: _ZTI8MoreInfo @0x3d727c (12B, .rodata sec15)
+// bases to _ZTI7QDialog @0x6a17f0; _ZN8MoreInfo16staticMetaObjectE
+// @0x3d6218 (16B) superdata is QDialog's (cf. canonical
+// ff_batch11_moreinfo.cpp). Empty stub adds no data members, so
+// MoreInfo member offsets below (ui +0x14, m_serial +0x18) are unchanged.
+class QDialog : public QWidget {};
+
+class MoreInfo : public QDialog {
 public:
     uint8_t pad0[0x0c];
     MoreInfoUi *ui;         // +0x14
