@@ -164,7 +164,7 @@ void MQTTProtocol_closeSession(MQTTClientSession *client, int sendwill)
 }
 
 extern void StackTrace_entry(const char *name, int line, int level);
-extern void StackTrace_exit(const char *name, int line, int level, int *arg);
+extern void StackTrace_exit(const char *name, int line, int *arg, int level);
 extern void *mymalloc(const char *file, int line, size_t size);
 extern void myfree(const char *file, int line, void *ptr);
 extern void MQTTProperties_free(void *props);
