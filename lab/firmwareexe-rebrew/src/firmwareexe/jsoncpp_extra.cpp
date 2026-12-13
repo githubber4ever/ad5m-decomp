@@ -2,10 +2,10 @@
 #include <stddef.h>
 #include <string.h>
 
-// TU layout: AlibabaCloud::OSS::Json (StaticString, Value::CommentInfo,
-// Value::CZString, Value ctors/comparisons/accessors) in VA order.
-// Distinct from Json::* in lib_batch9_jsoncpp.cpp (0x002axxxx);
-// do not merge across namespaces.
+// TU layout: AlibabaCloud::OSS::Json Value cluster 0x0033a164..0x0033d84c
+// (-O0 -fno-exceptions -fPIC, LIBRARY) plus StaticString::c_str
+// 0x00341cdc (same class, later VA). Distinct from Json::* in
+// lib_batch9_jsoncpp.cpp (0x002axxxx) - do not merge across namespaces.
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -47,6 +47,7 @@ private:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00341cdc
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json12StaticString5c_strEv
 const char *StaticString::c_str() const
 {
     return c_str_;
@@ -182,6 +183,7 @@ private:
 // --- CommentInfo ---
 
 // ADDRESS: FIRMWAREEXE 0x0033a164
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value11CommentInfoC2Ev
 Value::CommentInfo::CommentInfo()
     : comment_(0)
 {
@@ -190,12 +192,14 @@ Value::CommentInfo::CommentInfo()
 // --- CZString ---
 
 // ADDRESS: FIRMWAREEXE 0x0033a258
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value8CZStringC2Ej
 Value::CZString::CZString(ArrayIndex index)
     : cstr_(0), index_(index)
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a354
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value8CZStringC2EOS3_
 Value::CZString::CZString(CZString &&other)
     : cstr_(other.cstr_), index_(other.index_)
 {
@@ -203,6 +207,7 @@ Value::CZString::CZString(CZString &&other)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a3ec
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value8CZStringaSERKS3_
 Value::CZString &Value::CZString::operator=(const CZString &other)
 {
     cstr_ = other.cstr_;
@@ -211,6 +216,7 @@ Value::CZString &Value::CZString::operator=(const CZString &other)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a414
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value8CZStringaSEOS3_
 Value::CZString &Value::CZString::operator=(CZString &&other)
 {
     cstr_ = other.cstr_;
@@ -220,24 +226,28 @@ Value::CZString &Value::CZString::operator=(CZString &&other)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a598
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value8CZString5indexEv
 ArrayIndex Value::CZString::index() const
 {
     return index_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a5b0
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value8CZString4dataEv
 const char *Value::CZString::data() const
 {
     return cstr_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a5c8
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value8CZString6lengthEv
 unsigned int Value::CZString::length() const
 {
     return storage_.length_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a5e4
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value8CZString14isStaticStringEv
 bool Value::CZString::isStaticString() const
 {
     return storage_.policy_ == noDuplication;
@@ -246,6 +256,7 @@ bool Value::CZString::isStaticString() const
 // --- Value constructors & assignment ---
 
 // ADDRESS: FIRMWAREEXE 0x0033a6c8
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5ValueC1Ei
 Value::Value(Int value)
 {
     initBasic(intValue);
@@ -253,6 +264,7 @@ Value::Value(Int value)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a6f4
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5ValueC1Ej
 Value::Value(UInt value)
 {
     initBasic(uintValue);
@@ -260,6 +272,7 @@ Value::Value(UInt value)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a720
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5ValueC1Ex
 Value::Value(Int64 value)
 {
     initBasic(intValue);
@@ -267,6 +280,7 @@ Value::Value(Int64 value)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a74c
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5ValueC1Ey
 Value::Value(UInt64 value)
 {
     initBasic(uintValue);
@@ -274,6 +288,7 @@ Value::Value(UInt64 value)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a778
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5ValueC1Ed
 Value::Value(double value)
 {
     initBasic(realValue);
@@ -281,6 +296,7 @@ Value::Value(double value)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a890
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5ValueC2ERKNS1_12StaticStringE
 Value::Value(const StaticString &value)
 {
     initBasic(stringValue);
@@ -288,6 +304,7 @@ Value::Value(const StaticString &value)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a8bc
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5ValueC2Eb
 Value::Value(bool value)
 {
     initBasic(booleanValue);
@@ -295,6 +312,7 @@ Value::Value(bool value)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033ab94
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5ValueaSES2_
 Value &Value::operator=(Value other)
 {
     swap(other);
@@ -302,6 +320,7 @@ Value &Value::operator=(Value other)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033aca4
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value4copyERKS2_
 void Value::copy(const Value &other)
 {
     copyPayload(other);
@@ -313,12 +332,14 @@ void Value::copy(const Value &other)
 // --- Value comparisons & type queries ---
 
 // ADDRESS: FIRMWAREEXE 0x0033acd4
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value4typeEv
 ValueType Value::type() const
 {
     return static_cast<ValueType>(bits_.value_type_);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033acec
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value7compareERKS2_
 int Value::compare(const Value &other) const
 {
     if (*this < other)
@@ -329,48 +350,56 @@ int Value::compare(const Value &other) const
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033af40
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5ValueleERKS2_
 bool Value::operator<=(const Value &other) const
 {
     return !(other < *this);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033af64
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5ValuegeERKS2_
 bool Value::operator>=(const Value &other) const
 {
     return !(*this < other);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033af88
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5ValuegtERKS2_
 bool Value::operator>(const Value &other) const
 {
     return other < *this;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033b18c
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5ValueneERKS2_
 bool Value::operator!=(const Value &other) const
 {
     return !(*this == other);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033babc
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value12asLargestIntEv
 LargestInt Value::asLargestInt() const
 {
     return asInt64();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033bad8
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value13asLargestUIntEv
 LargestUInt Value::asLargestUInt() const
 {
     return asUInt64();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033c0e0
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5ValuecvbEv
 Value::operator bool() const
 {
     return !isNull();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033c950
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value3getEjRKS2_
 Value Value::get(ArrayIndex index, const Value &defaultValue) const
 {
     const Value *value = &((*this)[index]);
@@ -378,24 +407,28 @@ Value Value::get(ArrayIndex index, const Value &defaultValue) const
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033c98c
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value12isValidIndexEj
 bool Value::isValidIndex(ArrayIndex index) const
 {
     return index < size();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033cb38
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5ValueixEPKc
 Value &Value::operator[](const char *key)
 {
     return resolveReference(key, key + strlen(key));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033cb9c
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5ValueixERKNS1_12StaticStringE
 Value &Value::operator[](const StaticString &key)
 {
     return resolveReference(key.c_str());
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033cc60
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value3getEPKcS4_RKS2_
 Value Value::get(const char *begin, const char *end, const Value &defaultValue) const
 {
     const Value *found = find(begin, end);
@@ -403,18 +436,21 @@ Value Value::get(const char *begin, const char *end, const Value &defaultValue) 
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033cc98
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value3getEPKcRKS2_
 Value Value::get(const char *key, const Value &defaultValue) const
 {
     return get(key, key + strlen(key), defaultValue);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033cdcc
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value12removeMemberEPKcPS2_
 bool Value::removeMember(const char *key, Value *removed)
 {
     return removeMember(key, key + strlen(key), removed);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d044
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value8isMemberEPKcS4_
 bool Value::isMember(const char *begin, const char *end) const
 {
     const Value *value = find(begin, end);
@@ -422,84 +458,98 @@ bool Value::isMember(const char *begin, const char *end) const
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d070
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value8isMemberEPKc
 bool Value::isMember(const char *key) const
 {
     return isMember(key, key + strlen(key));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d284
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value6isNullEv
 bool Value::isNull() const
 {
     return bits_.value_type_ == nullValue;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d2a4
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value6isBoolEv
 bool Value::isBool() const
 {
     return bits_.value_type_ == booleanValue;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d5dc
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value8isDoubleEv
 bool Value::isDouble() const
 {
     return bits_.value_type_ == intValue || bits_.value_type_ == uintValue || bits_.value_type_ == realValue;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d60c
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value9isNumericEv
 bool Value::isNumeric() const
 {
     return isDouble();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d624
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value8isStringEv
 bool Value::isString() const
 {
     return bits_.value_type_ == stringValue;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d644
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value7isArrayEv
 bool Value::isArray() const
 {
     return bits_.value_type_ == arrayValue;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d664
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value8isObjectEv
 bool Value::isObject() const
 {
     return bits_.value_type_ == objectValue;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d704
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value10setCommentEPKcNS1_16CommentPlacementE
 void Value::setComment(const char *comment, CommentPlacement placement)
 {
     setComment(comment, strlen(comment), placement);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d754
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value10hasCommentENS1_16CommentPlacementE
 bool Value::hasComment(CommentPlacement placement) const
 {
     return comments_ != 0 && comments_[placement].comment_ != 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d804
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value14setOffsetStartEi
 void Value::setOffsetStart(ptrdiff_t start)
 {
     start_ = start;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d81c
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value14setOffsetLimitEi
 void Value::setOffsetLimit(ptrdiff_t limit)
 {
     limit_ = limit;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d834
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value14getOffsetStartEv
 ptrdiff_t Value::getOffsetStart() const
 {
     return start_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033d84c
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Json5Value14getOffsetLimitEv
 ptrdiff_t Value::getOffsetLimit() const
 {
     return limit_;

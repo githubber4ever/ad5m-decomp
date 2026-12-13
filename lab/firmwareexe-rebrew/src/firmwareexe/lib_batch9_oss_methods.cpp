@@ -1,3 +1,8 @@
+// TU layout: AlibabaCloud::OSS request/value methods, -O0 -fno-exceptions
+// (rebrew-functions.toml LIBRARY rows). VAs span 0x002dc428..0x003604a8
+// across many small OSS classes; each class's other methods live in the
+// other lib_batch9_oss_* TUs by VA cluster - do not merge across -O0/-O2.
+
 #include <cstdint>
 #include <string>
 #include <vector>

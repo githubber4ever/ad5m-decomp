@@ -63,84 +63,98 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000dc4a8
+// SYMBOL: _ZN13WIFINAMESPACE8WifiInfo14setSignalLevelENS_15WifiSignalLevelE
 void WifiInfo::setSignalLevel(WifiSignalLevel level)
 {
     m_signalLevel = level;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4ac
+// SYMBOL: _ZN13WIFINAMESPACE8WifiInfo13setLockedFlagENS_12WifiLockFlagE
 void WifiInfo::setLockedFlag(WifiLockFlag flag)
 {
     m_locked = flag;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4b0
+// SYMBOL: _ZN13WIFINAMESPACE8WifiInfo12setEapMothodENS_10eap_methodE
 void WifiInfo::setEapMothod(eap_method method)
 {
     m_eapMethod = method;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4b4
+// SYMBOL: _ZN13WIFINAMESPACE8WifiInfo12setEapPhase2ENS_24eap_phase_authenticationE
 void WifiInfo::setEapPhase2(eap_phase_authentication phase2)
 {
     m_eapPhase2 = phase2;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4b8
+// SYMBOL: _ZN13WIFINAMESPACE8WifiInfo11setPasswordE7QString
 void WifiInfo::setPassword(QString password)
 {
     m_password = password;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4c0
+// SYMBOL: _ZN13WIFINAMESPACE8WifiInfo11setIdentityE7QString
 void WifiInfo::setIdentity(QString identity)
 {
     m_identity = identity;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4c8
+// SYMBOL: _ZN13WIFINAMESPACE8WifiInfo11setWifiMgmtENS_14WI_FI_key_mgmtE
 void WifiInfo::setWifiMgmt(WI_FI_key_mgmt mgmt)
 {
     m_wifiMgmt = mgmt;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4cc
+// SYMBOL: _ZN13WIFINAMESPACE8WifiInfo11setSSIDNameE7QString
 void WifiInfo::setSSIDName(QString ssid)
 {
     m_ssid = ssid;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4d0
+// SYMBOL: _ZN13WIFINAMESPACE8WifiInfo10setConnectE7QString
 void WifiInfo::setConnect(QString connect)
 {
     m_connect = connect;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4d8
+// SYMBOL: _ZNK13WIFINAMESPACE8WifiInfo8wifiMgmtEv
 WI_FI_key_mgmt WifiInfo::wifiMgmt() const
 {
     return m_wifiMgmt;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4dc
+// SYMBOL: _ZNK13WIFINAMESPACE8WifiInfo9eapMethodEv
 eap_method WifiInfo::eapMethod() const
 {
     return m_eapMethod;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4e0
+// SYMBOL: _ZNK13WIFINAMESPACE8WifiInfo9eapPhsae2Ev
 eap_phase_authentication WifiInfo::eapPhsae2() const
 {
     return m_eapPhase2;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4e4
+// SYMBOL: _ZNK13WIFINAMESPACE8WifiInfo11signalLevelEv
 WifiSignalLevel WifiInfo::signalLevel() const
 {
     return m_signalLevel;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4e8
+// SYMBOL: _ZNK13WIFINAMESPACE8WifiInfo6lockedEv
 WifiLockFlag WifiInfo::locked() const
 {
     return m_locked;

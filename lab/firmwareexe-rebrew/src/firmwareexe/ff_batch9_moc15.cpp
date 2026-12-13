@@ -1,3 +1,7 @@
+// TU layout: moc_NetworkMode qt_static_metacall (+.part.1 IPA split)
+// 0x00270304/0x0027031c, -O2. Single-class moc cluster; qt_metacall
+// (0x00270350) lives in moc_metacall.cpp - keep moc units separate.
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

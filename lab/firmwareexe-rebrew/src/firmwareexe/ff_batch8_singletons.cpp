@@ -2,6 +2,13 @@
 #include <stddef.h>
 #include <memory>
 
+// TU layout: ffsdk::Singleton<CameraFacade>::instance (0x00060998) +
+// MainWindow::startOpenShotPicture (0x000457d4) / startCamera (0x00055754),
+// all -O2 (rebrew-functions.toml). Not one original TU: VAs are disjoint
+// (MainWindow cluster lives in main_window.cpp; do not merge further
+// without the reference binary). Kept as the Singleton<CameraFacade>
+// instantiation cluster that the two MainWindow methods call into.
+
 namespace ffsdk {
 
 class Mutex {
@@ -49,7 +56,9 @@ public:
     void startShotPictureThread();
 };
 
-// 0x00060998
+// 0x00060998 (ffsdk::Singleton<CameraFacade>::instance; explicit
+// instantiation is not a definition, so no ADDRESS anchor here -
+// anchor lives in rebrew-functions.toml)
 template CameraFacade *ffsdk::Singleton<CameraFacade>::instance();
 
 class Config {
@@ -73,12 +82,14 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000457d4
+// SYMBOL: _ZN10MainWindow20startOpenShotPictureEv
 void MainWindow::startOpenShotPicture()
 {
     ffsdk::Singleton<CameraFacade>::instance()->startShotPictureThread();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00055754
+// SYMBOL: _ZN10MainWindow11startCameraEv
 void MainWindow::startCamera()
 {
     if (getConfigFile()->configFile()->getCameraStatus()) {
