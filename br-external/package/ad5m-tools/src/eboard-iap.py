@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
 """eboard-iap — Clean-room open-source replacement for FlashForge's IAPCommand
-(Intel-HEX parser + CRC16-framed serial IAP flasher for the Eboard N32G455).
+(Intel-HEX parser + XMODEM-1K serial IAP flasher for the Eboard N32G455).
 
-Talks to the retained toolhead IAP bootloader on /dev/ttyS1 @ 230400 baud.
+Speaks the verified stock FlashForge Eboard IAP wire protocol (115200 8E1):
+  - Sync: host sends 'C' (0x43) -> bootloader replies ACK (0x06) or HD (0x07).
+  - Frames (1,030 bytes each, written sequentially from 0x08010000):
+      0x01 (SOH) | seq (uint8) | valid_len (uint16 LE) |
+      data (1024 B, 0xFF-padded) | crc16_ccitt (uint16 LE, poly 0x1021, init 0)
+    Bootloader replies ACK (0x06) or NAK (0x15). Retry ONLY on explicit NAK.
+  - Finish: host sends EOT (0x04) -> ACK (0x06), then 'A' (0x41) -> ACK (0x06).
+
 Supports both stock positional invocation (`IAPCommand <firmware.hex> /dev/ttyS1`)
-and explicit CLI flags.
+and explicit CLI flags (`--dry-run`, `--port`, `--baud`, `--no-boot`).
+
+See docs/board-notes/eboard-iap-bootloader.md for the full protocol specification.
 
 License: MIT
 """
@@ -23,16 +32,20 @@ import time
 from typing import Protocol, Sequence
 
 DEFAULT_PORT = "/dev/ttyS1"
-DEFAULT_BAUD = 230400
-DEFAULT_CHUNK_SIZE = 256
+DEFAULT_BAUD = 115200
+FRAME_DATA_SIZE = 1024
+FRAME_TOTAL_SIZE = 1030  # SOH(1) + seq(1) + valid_len(2) + data(1024) + crc16(2)
 
-FRAME_MAGIC = b"\x5A\xA5"
-CMD_SYNC = 0x01
-CMD_START = 0x02
-CMD_DATA = 0x03
-CMD_END = 0x04
-CMD_ACK = 0x79
-CMD_NAK = 0x1F
+APP_FLASH_BASE = 0x08010000
+APP_FLASH_END = 0x08080000
+
+CMD_SOH = 0x01
+CMD_EOT = 0x04
+CMD_ACK = 0x06
+CMD_HD = 0x07
+CMD_NAK = 0x15
+CMD_BOOT = 0x41  # 'A'
+CMD_SYNC = 0x43  # 'C'
 
 _BAUD_MAP = {
     9600: termios.B9600,
@@ -41,7 +54,6 @@ _BAUD_MAP = {
     57600: termios.B57600,
     115200: termios.B115200,
     230400: termios.B230400,
-    460800: getattr(termios, "B460800", termios.B230400),
 }
 
 
@@ -51,7 +63,7 @@ class IAPError(RuntimeError):
 
 class Transport(Protocol):
     def write(self, data: bytes) -> int: ...
-    def read_exact(self, length: int, timeout: float = 2.0) -> bytes: ...
+    def read_exact(self, length: int, timeout: float = 5.0) -> bytes: ...
     def flush_input(self) -> None: ...
     def close(self) -> None: ...
 
@@ -141,7 +153,6 @@ def parse_intel_hex(text: str) -> IntelHexImage:
     if not saw_eof:
         raise IAPError("Intel-HEX stream ended without EOF (0x01) record")
 
-    # Merge contiguous chunks into sorted segments.
     raw_chunks.sort(key=lambda item: item[0])
     merged: list[tuple[int, bytes]] = []
     for addr, data in raw_chunks:
@@ -157,7 +168,7 @@ def parse_intel_hex(text: str) -> IntelHexImage:
 
 
 def crc16_ccitt(data: bytes, init: int = 0x0000) -> int:
-    """Compute CRC-16/CCITT (XModem, poly 0x1021, MSB-first, init 0x0000)."""
+    """Compute CRC-16/CCITT (XMODEM, poly 0x1021, MSB-first, init 0x0000)."""
     crc = init & 0xFFFF
     for b in data:
         crc ^= b << 8
@@ -169,50 +180,55 @@ def crc16_ccitt(data: bytes, init: int = 0x0000) -> int:
     return crc
 
 
-def encode_frame(cmd: int, seq: int, payload: bytes = b"") -> bytes:
-    """Encode a CRC16-protected IAP frame:
-    MAGIC(2) | cmd(1) | seq(2 BE) | len(2 BE) | payload(N) | crc16(2 BE)
+def encode_frame(seq: int, chunk: bytes) -> bytes:
+    """Encode a 1,030-byte FlashForge IAP XMODEM-1K frame:
+    SOH(1) | seq(1) | valid_len(2 LE) | data(1024, 0xFF-padded) | crc16(2 LE)
     """
-    if len(payload) > 0xFFFF:
-        raise ValueError(f"Payload too large: {len(payload)}")
-    body = struct.pack(">BHH", cmd & 0xFF, seq & 0xFFFF, len(payload)) + payload
-    crc = crc16_ccitt(body)
-    return FRAME_MAGIC + body + struct.pack(">H", crc)
+    if not (0 < len(chunk) <= FRAME_DATA_SIZE):
+        raise ValueError(f"Chunk length must be 1..{FRAME_DATA_SIZE}, got {len(chunk)}")
+    padded = chunk.ljust(FRAME_DATA_SIZE, b"\xFF")
+    crc = crc16_ccitt(padded, init=0x0000)
+    frame = struct.pack("<BBH", CMD_SOH, seq & 0xFF, len(chunk)) + padded + struct.pack("<H", crc)
+    assert len(frame) == FRAME_TOTAL_SIZE
+    return frame
 
 
 def decode_frame(raw: bytes) -> tuple[int, int, bytes]:
-    """Decode and validate a CRC16-protected IAP frame."""
-    if len(raw) < 9:
-        raise IAPError(f"Frame too short: {len(raw)} bytes")
-    if raw[:2] != FRAME_MAGIC:
-        raise IAPError(f"Invalid frame magic: {raw[:2]!r}")
-    cmd, seq, length = struct.unpack_from(">BHH", raw, 2)
-    expected_total = 2 + 5 + length + 2
-    if len(raw) != expected_total:
-        raise IAPError(
-            f"Frame length mismatch: header declares {expected_total}, got {len(raw)}"
-        )
-    body = raw[2 : 7 + length]
-    (wire_crc,) = struct.unpack_from(">H", raw, 7 + length)
-    calc_crc = crc16_ccitt(body)
+    """Decode and validate a 1,030-byte FlashForge IAP XMODEM-1K frame.
+
+    Returns (seq, valid_len, padded_1024_data).
+    """
+    if len(raw) != FRAME_TOTAL_SIZE:
+        raise IAPError(f"Invalid frame length: expected {FRAME_TOTAL_SIZE}, got {len(raw)}")
+    soh, seq, valid_len = struct.unpack_from("<BBH", raw, 0)
+    if soh != CMD_SOH:
+        raise IAPError(f"Invalid SOH byte: 0x{soh:02x}")
+    if not (1 <= valid_len <= FRAME_DATA_SIZE):
+        raise IAPError(f"Invalid frame data length: {valid_len}")
+    payload = raw[4 : 4 + FRAME_DATA_SIZE]
+    (wire_crc,) = struct.unpack_from("<H", raw, 4 + FRAME_DATA_SIZE)
+    calc_crc = crc16_ccitt(payload, init=0x0000)
     if wire_crc != calc_crc:
         raise IAPError(
             f"Frame CRC16 mismatch: wire=0x{wire_crc:04x} calc=0x{calc_crc:04x}"
         )
-    return cmd, seq, raw[7 : 7 + length]
+    return seq, valid_len, payload
 
 
 class SerialTransport:
-    """Pure-stdlib POSIX termios UART transport (8N1)."""
+    """Pure-stdlib POSIX termios UART transport (default 115200 8E1, INPCK clear)."""
 
-    def __init__(self, port: str, baud: int = DEFAULT_BAUD):
+    def __init__(self, port: str, baud: int = DEFAULT_BAUD, even_parity: bool = True):
         if baud not in _BAUD_MAP:
             raise ValueError(f"Unsupported baud rate: {baud}")
         self.fd = os.open(port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
         attrs = termios.tcgetattr(self.fd)
-        attrs[0] = termios.IGNBRK
+        attrs[0] = 0  # raw iflag, INPCK clear (matches stock IAPCommand)
         attrs[1] = 0
-        attrs[2] = termios.CS8 | termios.CREAD | termios.CLOCAL
+        cflag = termios.CS8 | termios.CREAD | termios.CLOCAL
+        if even_parity:
+            cflag |= termios.PARENB
+        attrs[2] = cflag
         attrs[3] = 0
         speed = _BAUD_MAP[baud]
         attrs[4] = speed
@@ -232,7 +248,7 @@ class SerialTransport:
             sent += os.write(self.fd, view[sent:])
         return sent
 
-    def read_exact(self, length: int, timeout: float = 2.0) -> bytes:
+    def read_exact(self, length: int, timeout: float = 5.0) -> bytes:
         deadline = time.monotonic() + timeout
         out = bytearray()
         while len(out) < length:
@@ -258,69 +274,92 @@ class SerialTransport:
 
 
 class EboardIAPClient:
-    """CRC16-framed serial IAP flasher client for the Eboard N32G455."""
+    """Verified stock-compatible XMODEM-1K serial IAP flasher client."""
 
-    def __init__(self, transport: Transport, timeout: float = 2.0, max_retries: int = 3):
+    def __init__(
+        self,
+        transport: Transport,
+        timeout: float = 5.0,
+        sync_retries: int = 15,
+        nak_retries: int = 10,
+    ):
         self.transport = transport
         self.timeout = timeout
-        self.max_retries = max_retries
+        self.sync_retries = sync_retries
+        self.nak_retries = nak_retries
 
-    def _read_frame(self) -> tuple[int, int, bytes]:
-        hdr = self.transport.read_exact(7, timeout=self.timeout)
-        if hdr[:2] != FRAME_MAGIC:
-            raise IAPError(f"Unexpected response magic: {hdr[:2]!r}")
-        _, _, length = struct.unpack_from(">BHH", hdr, 2)
-        rest = self.transport.read_exact(length + 2, timeout=self.timeout)
-        return decode_frame(hdr + rest)
-
-    def _send_and_ack(self, cmd: int, seq: int, payload: bytes = b"") -> bytes:
-        frame = encode_frame(cmd, seq, payload)
+    def sync(self) -> int:
+        """Poll with 'C' (0x43) until bootloader replies ACK (0x06) or HD (0x07)."""
         last_err: Exception | None = None
-        for _ in range(self.max_retries):
-            self.transport.write(frame)
+        for _ in range(self.sync_retries):
+            self.transport.flush_input()
+            self.transport.write(bytes([CMD_SYNC]))
             try:
-                resp_cmd, resp_seq, resp_payload = self._read_frame()
-                if resp_cmd == CMD_ACK and resp_seq == (seq & 0xFFFF):
-                    return resp_payload
-                if resp_cmd == CMD_NAK:
-                    last_err = IAPError(f"NAK for cmd=0x{cmd:02x} seq={seq}")
-                    continue
-                last_err = IAPError(
-                    f"Unexpected reply cmd=0x{resp_cmd:02x} seq={resp_seq} (expected ACK/{seq})"
-                )
+                resp = self.transport.read_exact(1, timeout=1.0)[0]
+                if resp in (CMD_ACK, CMD_HD):
+                    return resp
+                last_err = IAPError(f"Unexpected sync reply: 0x{resp:02x}")
             except IAPError as exc:
                 last_err = exc
-        raise IAPError(f"IAP transfer failed after {self.max_retries} attempts: {last_err}")
+        raise IAPError(f"IAP sync failed after {self.sync_retries} attempts: {last_err}")
 
-    def sync(self) -> bytes:
-        self.transport.flush_input()
-        return self._send_and_ack(CMD_SYNC, 0, b"IAP")
+    def _send_frame(self, seq: int, chunk: bytes) -> None:
+        frame = encode_frame(seq, chunk)
+        for attempt in range(self.nak_retries):
+            self.transport.write(frame)
+            # Only retry on explicit NAK (0x15); never resend on timeout
+            # because a lost ACK would double-write the block in stock IAP.
+            resp = self.transport.read_exact(1, timeout=self.timeout)[0]
+            if resp == CMD_ACK:
+                return
+            if resp == CMD_NAK:
+                continue
+            raise IAPError(f"Unexpected reply 0x{resp:02x} for frame {seq} (attempt {attempt + 1})")
+        raise IAPError(f"Frame {seq} rejected with NAK {self.nak_retries} times")
 
-    def flash_image(self, image: IntelHexImage, chunk_size: int = DEFAULT_CHUNK_SIZE) -> int:
+    def boot_app(self) -> None:
+        """Send 'A' (0x41) to jump to application at 0x08010000."""
+        self.transport.write(bytes([CMD_BOOT]))
+        resp = self.transport.read_exact(1, timeout=self.timeout)[0]
+        if resp != CMD_ACK:
+            raise IAPError(f"Unexpected boot reply: 0x{resp:02x} (expected ACK 0x06)")
+
+    def flash_image(self, image: IntelHexImage, boot_after: bool = True) -> int:
         base_addr, flat = image.to_flat_bytes()
-        img_crc = crc16_ccitt(flat)
-        self.sync()
-        start_payload = struct.pack(">IIH", base_addr, len(flat), img_crc)
-        self._send_and_ack(CMD_START, 0, start_payload)
+        if base_addr != APP_FLASH_BASE:
+            raise IAPError(
+                f"Refusing to flash image with base 0x{base_addr:08x} "
+                f"(Eboard IAP requires 0x{APP_FLASH_BASE:08x})"
+            )
+        if base_addr + len(flat) > APP_FLASH_END:
+            raise IAPError(
+                f"Image exceeds Eboard flash end (0x{base_addr + len(flat):08x} > 0x{APP_FLASH_END:08x})"
+            )
 
-        seq = 1
-        offset = 0
-        while offset < len(flat):
-            chunk = flat[offset : offset + chunk_size]
-            self._send_and_ack(CMD_DATA, seq, chunk)
-            offset += len(chunk)
-            seq += 1
+        sync_reply = self.sync()
+        if sync_reply == CMD_HD:
+            return 0
 
-        entry = image.start_addr if image.start_addr is not None else base_addr
-        end_payload = struct.pack(">IH", entry, img_crc)
-        self._send_and_ack(CMD_END, seq, end_payload)
+        seq = 0
+        for offset in range(0, len(flat), FRAME_DATA_SIZE):
+            chunk = flat[offset : offset + FRAME_DATA_SIZE]
+            self._send_frame(seq, chunk)
+            seq = (seq + 1) & 0xFF
+
+        self.transport.write(bytes([CMD_EOT]))
+        eot_resp = self.transport.read_exact(1, timeout=self.timeout)[0]
+        if eot_resp != CMD_ACK:
+            raise IAPError(f"Unexpected EOT reply: 0x{eot_resp:02x} (expected ACK 0x06)")
+
+        if boot_after:
+            self.boot_app()
         return len(flat)
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="eboard-iap",
-        description="Clean-room Eboard N32G455 Intel-HEX serial IAP flasher.",
+        description="Clean-room Eboard N32G455 Intel-HEX serial IAP flasher (115200 8E1 XMODEM-1K).",
     )
     p.add_argument("firmware", help="Path to Intel-HEX (.hex) firmware file")
     p.add_argument(
@@ -330,9 +369,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help=f"Optional positional UART device path (default: {DEFAULT_PORT})",
     )
     p.add_argument("-p", "--port", default=None, help=f"UART device path (default: {DEFAULT_PORT})")
-    p.add_argument("-b", "--baud", type=int, default=DEFAULT_BAUD, help="UART baud rate")
+    p.add_argument("-b", "--baud", type=int, default=DEFAULT_BAUD, help="UART baud rate (default: 115200)")
     p.add_argument(
-        "--chunk-size", type=int, default=DEFAULT_CHUNK_SIZE, help="Data frame payload size"
+        "--no-boot",
+        action="store_true",
+        help="Do not send 'A' after EOT (for IFS-style auto-boot targets)",
     )
     p.add_argument(
         "--dry-run", action="store_true", help="Parse Intel-HEX & print image summary only"
@@ -362,10 +403,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 0
 
-    transport = SerialTransport(port, args.baud)
+    transport = SerialTransport(port, args.baud, even_parity=True)
     try:
         client = EboardIAPClient(transport)
-        written = client.flash_image(image, chunk_size=args.chunk_size)
+        written = client.flash_image(image, boot_after=not args.no_boot)
         print(
             f"eboard-iap: flashed {written} bytes to {port} @ 0x{base_addr:08x} "
             f"(crc16=0x{img_crc:04x})"

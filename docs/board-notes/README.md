@@ -98,6 +98,7 @@ reports** (`firmwareExe` analysis + the stock Klipper pin map + kernel provenanc
 - [`forge-x-boot-architecture.md`](forge-x-boot-architecture.md) — the forge-x mod boot/chroot/service stack.
 - [`forge-x-camera.md`](forge-x-camera.md) — the mod camera (`mjpg_streamer` MJPEG passthrough) + configuration.
 - [`forge-x-overclock-and-ram-mods.md`](forge-x-overclock-and-ram-mods.md) — CPU/eMMC overclocking and `+7,232 kB` software Extra RAM analysis.
+- [`eboard-iap-bootloader.md`](eboard-iap-bootloader.md) — Eboard 64-KiB IAP bootloader (`0x08000000`) research dossier, verified `115200 8E1` XMODEM-1K wire protocol, `BKP_DR1 == 0x1234` warm-reset bypass, and official Nationstech / NSING N32G455 datasheets & manuals.
 - [`usb-serial-kmod.md`](usb-serial-kmod.md) — building out-of-tree USB-serial kmods (`ftdi_sio`/`ch341`/`pl2303`) against the 5.4.61 BSP.
 - [`t113-s4-256mb-ram-upgrade.md`](t113-s4-256mb-ram-upgrade.md) — pin-compatible T113-S3 (128 MB) → T113-S4 (256 MB) SoC swap, FEL wiring, and 256 MB `boot0`.
 - `stock-kernel-config-5.4.61.txt.gz`, `running-unit-probe.txt`, `stock-*.json` — captured kernel config, unit probe, and machine-readable verification proofs.

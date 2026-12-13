@@ -31,6 +31,15 @@ Both targets build from a **single unified Rebrew shared-source tree** ([`src/mc
 | **Total Matched (`eboard`)** | **278 / 278 (100.0%) — 75 EXACT + 203 RELOC** | **24,102 / 25,992 B (92.73% of `.text`; 71.72% of `33,608 B` flash)** across 40 C TUs (`275` functions: **255 shared 1:1 twins + 20 `#ifdef BOARD_EBOARD` deltas**) + 3 archive-verified `LIBRARY` entries |
 | **Rebrew CLI verification** | **Pass (`rebrew 6.149.0`)** | `rebrew test --target eboard --all --no-promote`: `275 functions tested across 40 file(s)`, `EXACT 72 (26.1%)`, `RELOC 203 (73.8%)`, `No status changes.`; `rebrew match-lib --archive` verified 3 additional `EXACT` `LIBRARY` entries (`+46 B`) |
 
+### Target 3: `eboard_iap` — Clean-Room Drop-In 64-KiB Eboard IAP Bootloader (`0x08000000`)
+
+> [!IMPORTANT]
+> **Clean-room functional drop-in (NOT 1:1 byte-matched):** FlashForge's factory 64-KiB Eboard IAP bootloader (`0x08000000..0x0800FFFF`) is never shipped in OTAs and no public dump exists online. [`src/eboard_iap/eboard_iap.c`](src/eboard_iap/eboard_iap.c) is a **clean-room, wire-compatible drop-in replacement** (`1,156 B` raw → `65,536 B` `0xFF`-padded `eboard_iap_64k.bin` + `eboard_iap.hex`, compiled with `gcc-arm-none-eabi 10.3-2021.10`, `-Os -nostdlib -Wall -Wextra -Werror`) implementing the verified `115200 8E1` XMODEM-1K `IAPCommand` protocol, `"Ready.\r\n"` banner, `'A'`/`'C'`/`EOT` handshake, and `BKP_DR1 == 0x1234` warm-reset bypass. Build & verify via:
+> ```bash
+> python3 lab/mcu-rebrew/build-stock-mcu.py --target eboard_iap --verify
+> ```
+> To capture the factory 64-KiB binary for 1:1 Rebrew decompilation, see the **Step-by-Step SWD Dump Guide** in [`docs/board-notes/eboard-iap-bootloader.md`](../../docs/board-notes/eboard-iap-bootloader.md#6-step-by-step-swd-dump-guide-capturing-what-we-need-for-11-recovery).
+
 ## Setup Instructions
 
 Follow these steps from the root of a fresh `ad5m-decomp` checkout:

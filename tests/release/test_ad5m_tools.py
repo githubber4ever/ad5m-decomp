@@ -432,15 +432,17 @@ class TestNationsISP(unittest.TestCase):
 
 
 class _MockEboardIAP:
-    """In-memory mock of Eboard N32G455 CRC16-framed serial IAP."""
+    """In-memory mock of FlashForge Eboard N32G455 115200 8E1 XMODEM-1K IAP bootloader."""
 
-    def __init__(self, inject_nak_once: bool = True):
+    def __init__(self, inject_nak_once: bool = True, hd_skip: bool = False):
         self.rx = bytearray()
         self.tx = bytearray()
         self.received_data = bytearray()
-        self.start_info: tuple[int, int, int] | None = None
-        self.end_info: tuple[int, int] | None = None
+        self.synced = False
+        self.eot_received = False
+        self.booted = False
         self._nak_pending = inject_nak_once
+        self._hd_skip = hd_skip
 
     def flush_input(self) -> None:
         self.tx.clear()
@@ -453,7 +455,7 @@ class _MockEboardIAP:
         self._process()
         return len(data)
 
-    def read_exact(self, length: int, timeout: float = 2.0) -> bytes:
+    def read_exact(self, length: int, timeout: float = 5.0) -> bytes:
         del timeout
         if len(self.tx) < length:
             raise EBOARD.IAPError("Mock IAP underflow")
@@ -462,29 +464,40 @@ class _MockEboardIAP:
         return out
 
     def _process(self) -> None:
-        while len(self.rx) >= 9:
-            _, _, plen = struct.unpack_from(">BHH", self.rx, 2)
-            total = 9 + plen
-            if len(self.rx) < total:
-                return
-            raw = bytes(self.rx[:total])
-            del self.rx[:total]
-            cmd, seq, payload = EBOARD.decode_frame(raw)
-            if cmd == EBOARD.CMD_DATA and self._nak_pending and seq == 1:
-                self._nak_pending = False
-                self.tx.extend(EBOARD.encode_frame(EBOARD.CMD_NAK, seq))
+        while self.rx:
+            lead = self.rx[0]
+            if not self.synced:
+                del self.rx[0]
+                if lead == EBOARD.CMD_SYNC:
+                    if self._hd_skip:
+                        self.tx.append(EBOARD.CMD_HD)
+                    else:
+                        self.synced = True
+                        self.tx.append(EBOARD.CMD_ACK)
                 continue
-            if cmd == EBOARD.CMD_SYNC:
-                self.tx.extend(EBOARD.encode_frame(EBOARD.CMD_ACK, seq, b"OK"))
-            elif cmd == EBOARD.CMD_START:
-                self.start_info = struct.unpack(">IIH", payload)
-                self.tx.extend(EBOARD.encode_frame(EBOARD.CMD_ACK, seq))
-            elif cmd == EBOARD.CMD_DATA:
-                self.received_data.extend(payload)
-                self.tx.extend(EBOARD.encode_frame(EBOARD.CMD_ACK, seq))
-            elif cmd == EBOARD.CMD_END:
-                self.end_info = struct.unpack(">IH", payload)
-                self.tx.extend(EBOARD.encode_frame(EBOARD.CMD_ACK, seq))
+
+            if lead == EBOARD.CMD_SOH:
+                if len(self.rx) < EBOARD.FRAME_TOTAL_SIZE:
+                    return
+                raw = bytes(self.rx[: EBOARD.FRAME_TOTAL_SIZE])
+                del self.rx[: EBOARD.FRAME_TOTAL_SIZE]
+                seq, valid_len, payload = EBOARD.decode_frame(raw)
+                if self._nak_pending and seq == 1:
+                    self._nak_pending = False
+                    self.tx.append(EBOARD.CMD_NAK)
+                    continue
+                self.received_data.extend(payload[:valid_len])
+                self.tx.append(EBOARD.CMD_ACK)
+            elif lead == EBOARD.CMD_EOT:
+                del self.rx[0]
+                self.eot_received = True
+                self.tx.append(EBOARD.CMD_ACK)
+            elif lead == EBOARD.CMD_BOOT:
+                del self.rx[0]
+                self.booted = True
+                self.tx.append(EBOARD.CMD_ACK)
+            else:
+                del self.rx[0]
 
 
 class TestEboardIAP(unittest.TestCase):
@@ -523,16 +536,20 @@ class TestEboardIAP(unittest.TestCase):
             EBOARD.parse_intel_hex(no_eof)
 
     def test_frame_codec_and_mock_iap_transfer(self):
-        frame = EBOARD.encode_frame(EBOARD.CMD_DATA, 7, b"hello-eboard")
-        cmd, seq, payload = EBOARD.decode_frame(frame)
-        self.assertEqual((cmd, seq, payload), (EBOARD.CMD_DATA, 7, b"hello-eboard"))
+        frame = EBOARD.encode_frame(7, b"hello-eboard")
+        self.assertEqual(len(frame), 1030)
+        seq, valid_len, padded = EBOARD.decode_frame(frame)
+        self.assertEqual((seq, valid_len), (7, len(b"hello-eboard")))
+        self.assertEqual(padded[:valid_len], b"hello-eboard")
+        self.assertEqual(padded[valid_len:], b"\xFF" * (1024 - valid_len))
 
         corrupted = bytearray(frame)
         corrupted[-1] ^= 0x01
         with self.assertRaises(EBOARD.IAPError):
             EBOARD.decode_frame(bytes(corrupted))
 
-        fw_bytes = bytes((i * 19 + 5) & 0xFF for i in range(600))
+        # 2,500 bytes -> 3 frames (1024 + 1024 + 452), with NAK injected on seq=1
+        fw_bytes = bytes((i * 19 + 5) & 0xFF for i in range(2500))
         lines = [_ihex_record(0x0000, 0x04, b"\x08\x01")]
         for off in range(0, len(fw_bytes), 16):
             lines.append(_ihex_record(off, 0x00, fw_bytes[off : off + 16]))
@@ -542,14 +559,28 @@ class TestEboardIAP(unittest.TestCase):
 
         mock = _MockEboardIAP(inject_nak_once=True)
         client = EBOARD.EboardIAPClient(mock)
-        written = client.flash_image(img, chunk_size=256)
+        written = client.flash_image(img, boot_after=True)
         self.assertEqual(written, len(fw_bytes))
         self.assertEqual(bytes(mock.received_data), fw_bytes)
-        self.assertEqual(
-            mock.start_info,
-            (0x08010000, len(fw_bytes), EBOARD.crc16_ccitt(fw_bytes)),
+        self.assertTrue(mock.synced)
+        self.assertTrue(mock.eot_received)
+        self.assertTrue(mock.booted)
+
+        # Verify 0x07 (HD skip) returns 0 cleanly
+        mock_hd = _MockEboardIAP(hd_skip=True)
+        self.assertEqual(EBOARD.EboardIAPClient(mock_hd).flash_image(img), 0)
+
+        # Verify base address guard refuses 0x08000000 images (protects 64-KiB IAP)
+        bad_base_ihex = "\n".join(
+            [
+                _ihex_record(0x0000, 0x04, b"\x08\x00"),
+                _ihex_record(0x0000, 0x00, b"\x00\x00\x02\x20"),
+                _ihex_record(0x0000, 0x01, b""),
+            ]
         )
-        self.assertEqual(mock.end_info, (0x08010000, EBOARD.crc16_ccitt(fw_bytes)))
+        bad_img = EBOARD.parse_intel_hex(bad_base_ihex)
+        with self.assertRaises(EBOARD.IAPError):
+            EBOARD.EboardIAPClient(_MockEboardIAP()).flash_image(bad_img)
 
         # Positional CLI dry-run compatibility
         with tempfile.TemporaryDirectory() as td:
@@ -557,6 +588,7 @@ class TestEboardIAP(unittest.TestCase):
             hex_path.write_text("\n".join(lines) + "\n", encoding="ascii")
             rc = EBOARD.main([str(hex_path), "/dev/ttyS1", "--dry-run"])
             self.assertEqual(rc, 0)
+
 
 
 class TestAD5MChime(unittest.TestCase):

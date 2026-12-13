@@ -281,10 +281,12 @@ Exact `GpioController` sequencing implemented in `nations-isp.py` (`delay_s = 0.
 
 The Extruder Board (toolhead) **Nationstech N32G455** connects to the T113-S3 via **`/dev/ttyS1`** (`uart1`, T113 pins `PG6`/`PG7`).
 
-- **Power-on behavior:** Unlike the Mainboard, the Eboard powers up into FlashForge's resident **64-KiB IAP bootloader (`0x08000000..0x0800ffff`)**, which loops emitting `Ready.\r\n` at **115200** baud until the host either:
-  - Sends **`A` (`0x41`)** and receives ACK (`0x01` or `0x06`) to jump to the Klipper application at **`0x08010000`** (which then communicates at **230400** baud), **or**
-  - Initiates an IAP firmware transfer (`IAPCommand` / `eboard-iap.py`).
+- **Power-on behavior:** Unlike the Mainboard, the Eboard powers up into FlashForge's resident **64-KiB IAP bootloader (`0x08000000..0x0800ffff`)**, which loops emitting `Ready.` (or `Ready\r\n`) at **`115200 8E1`** (even parity) until the host either:
+  - Sends **`A` (`0x41`)** and receives `ACK` (`0x06`) to jump to the Klipper application at **`0x08010000`** (which then communicates at **`230400 8N1`**), **or**
+  - Sends **`C` (`0x43`)** to initiate an IAP firmware transfer (`IAPCommand` / `flash_iap.py`).
+- **Warm-reset bypass (`BKP_DR1 == 0x1234`):** On `FIRMWARE_RESTART`, stock Eboard [`armcm_reset()`](../lab/mcu-rebrew/src/mcu_boot/cmsis_irq.c#L74-L84) writes `0x1234` to `BKP_DAT1` (`0x40006C04`) before `NVIC_SystemReset()`, causing the bootloader to skip waiting and jump directly to `0x08010000`. A cold power-cycle (or reset without `0x1234`) leaves the bootloader resident.
 - **Stock firmware:** `Eboard-20231012.hex` (`94,590 B` Intel HEX → `33,608 B` decoded binary at **`0x08010000`**, Klipper v0.11.0).
+- **Full specification & N32G455 datasheets:** See [`docs/board-notes/eboard-iap-bootloader.md`](board-notes/eboard-iap-bootloader.md).
 
 > [!CAUTION]
 > **NEVER flash an image linked at `0x08000000` or erase `0x08000000..0x0800ffff` on the Eboard without a verified SWD backup of the 64-KiB IAP bootloader.** Always verify with `--dry-run` that the Intel-HEX `base` address is `0x08010000`.
@@ -296,6 +298,13 @@ The Extruder Board (toolhead) **Nationstech N32G455** connects to the T113-S3 vi
 /opt/PROGRAM/control/<latest>/IAPCommand /opt/PROGRAM/control/<latest>/Eboard-20231012.hex /dev/ttyS1
 ```
 
+**Verified stock `IAPCommand` wire protocol** *(from Ghidra decompilation of `IAPCommand` + hardware-verified `djvalic/kiln-os` `tools/flash_iap.py`; see [`eboard-iap-bootloader.md`](board-notes/eboard-iap-bootloader.md))*:**
+- **Serial:** `115200 8E1` (even parity, `INPCK` clear).
+- **Sync:** Host sends `'C'` (`0x43`) once/sec → MCU replies `0x06` (`ACK`, ready) or `0x07` (`"Update :HD"`, skip).
+- **1,030-byte XMODEM-1K frames** (written sequentially from `0x08010000`; flasher sends no addresses):
+  `0x01 (SOH) | seq(1) | valid_len(2 LE, 1..1024) | data(1024, 0xFF-padded) | crc16_ccitt_xmodem(2 LE, poly 0x1021 init 0x0000)` → MCU replies `0x06` (`ACK`) or `0x15` (`NAK`, retry only on explicit `NAK`).
+- **Finish:** Host sends `0x04` (`EOT`) → `0x06` (`ACK`), then `'A'` (`0x41`) → `0x06` (`ACK`) to boot `0x08010000`.
+
 **Method B — Open-Source [`eboard-iap.py`](../br-external/package/ad5m-tools/src/eboard-iap.py) (installed as `/usr/bin/eboard-iap` and symlinked as `/usr/bin/IAPCommand` in the stock-ABI rootfs):**
 
 ```sh
@@ -303,11 +312,12 @@ The Extruder Board (toolhead) **Nationstech N32G455** connects to the T113-S3 vi
 eboard-iap --dry-run Eboard-20231012.hex
 # Expect: base=0x08010000 size=33608 ...
 
-# 2. Flash over /dev/ttyS1 @ 230400 8N1 (CRC16-framed 0x5A 0xA5 protocol, 256-byte chunks)
+# 2. Flash over /dev/ttyS1 @ 115200 8E1 (verified 1,030-byte XMODEM-1K IAPCommand protocol)
 eboard-iap Eboard-20231012.hex /dev/ttyS1
 ```
 
-**Protocol summary (`eboard-iap.py`):** `230400 8N1`, frame layout `0x5A 0xA5 | cmd(1) | seq(2 BE) | len(2 BE) | payload(N) | crc16_ccitt(2 BE)` with `CMD_SYNC` (`0x01`, payload `"IAP"`), `CMD_START` (`0x02`, base + len + image CRC16), `CMD_DATA` (`0x03`, 256-byte chunks), `CMD_END` (`0x04`, entry + image CRC16), and `0x79` ACK / `0x1F` NAK.
+> [!IMPORTANT]
+> **Clean-room 64-KiB Eboard IAP drop-in available:** If an Eboard's `0x08000000..0x0800FFFF` bootloader slot is ever erased and you do not have a factory SWD dump, you can build a **clean-room, wire-compatible drop-in** (`build/mcu-rebrew/out/eboard_iap_64k.bin`) with `python3 lab/mcu-rebrew/build-stock-mcu.py --target eboard_iap --verify` and flash it via SWD at `0x08000000`. Note that this is a **functional clean-room replacement**, not a 1:1 byte-identical copy of FlashForge's unreleased factory binary — see [`eboard-iap-bootloader.md`](board-notes/eboard-iap-bootloader.md) for full details and the **step-by-step SWD dump guide**.
 
 ---
 

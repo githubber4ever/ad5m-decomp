@@ -2,9 +2,11 @@
 """
 build-stock-mcu.py - Clean-room from-source builder for AD5M N32G455 MCU firmwares.
 
-Compiles and links BOTH:
-  - mainboard: FLASH @ 0x08000000 -> build/mcu-rebrew/out/mainboard.{elf,bin}
-  - eboard:    FLASH @ 0x08010000 -> build/mcu-rebrew/out/eboard.{elf,bin} + Eboard.hex
+Compiles and links:
+  - mainboard:  FLASH @ 0x08000000 -> build/mcu-rebrew/out/mainboard.{elf,bin}
+  - eboard:     FLASH @ 0x08010000 -> build/mcu-rebrew/out/eboard.{elf,bin} + Eboard.hex
+  - eboard_iap: FLASH @ 0x08000000 -> build/mcu-rebrew/out/eboard_iap.{elf,bin,hex} + eboard_iap_64k.bin
+                (CLEAN-ROOM wire-compatible drop-in 64-KiB Eboard IAP bootloader)
 
 Reference binaries are NEVER read during compilation or linking; they are only
 inspected post-build when --verify is passed.
@@ -63,6 +65,16 @@ TARGETS = {
         "hex_out": OUT_DIR / "Eboard.hex",
         "expected_active_vecs": 12,
     },
+    "eboard_iap": {
+        "define": "-DBOARD_EBOARD_IAP=1",
+        "linker": SCRIPT_DIR / "linker" / "eboard_iap.ld",
+        "flash_base": 0x08000000,
+        "flash_end": 0x08010000,
+        "ref_bin": None,
+        "hex_out": OUT_DIR / "eboard_iap.hex",
+        "padded_out": OUT_DIR / "eboard_iap_64k.bin",
+        "padded_size": 0x10000,
+    },
 }
 
 
@@ -119,35 +131,65 @@ def build_target(target: str, verbose: bool = False) -> tuple[Path, Path, Path |
     obj_dir.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    inc_dir = SCRIPT_DIR / "src" / "mcu"
-    boot_dir = SCRIPT_DIR / "src" / "mcu_boot"
-    mcu_dir = SCRIPT_DIR / "src" / "mcu"
+    if target == "eboard_iap":
+        iap_dir = SCRIPT_DIR / "src" / "eboard_iap"
+        all_srcs = sorted(iap_dir.glob("*.c"))
+        print(f"[{target}] Compiling {len(all_srcs)} clean-room IAP source(s)...")
+        objs = []
+        for src in all_srcs:
+            obj = obj_dir / f"{src.stem}.o"
+            cmd = [
+                cc,
+                "-mcpu=cortex-m4",
+                "-mfpu=fpv4-sp-d16",
+                "-mfloat-abi=softfp",
+                "-mthumb",
+                "-Os",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-ffunction-sections",
+                "-fdata-sections",
+                "-fno-common",
+                "-ffreestanding",
+                cfg["define"],
+                "-c",
+                str(src),
+                "-o",
+                str(obj),
+            ]
+            run(cmd, verbose=verbose)
+            objs.append(str(obj))
+    else:
+        inc_dir = SCRIPT_DIR / "src" / "mcu"
+        boot_dir = SCRIPT_DIR / "src" / "mcu_boot"
+        mcu_dir = SCRIPT_DIR / "src" / "mcu"
 
-    boot_srcs = [
-        boot_dir / "vectors.c",
-        boot_dir / "startup_n32g45x.S",
-        boot_dir / "cmsis_irq.c",
-        boot_dir / "compile_time_request.c",
-    ]
-    mcu_srcs = sorted(mcu_dir.glob("*.c"))
-    all_srcs = boot_srcs + mcu_srcs
-
-    print(f"[{target}] Compiling {len(all_srcs)} sources ({len(boot_srcs)} boot + {len(mcu_srcs)} mcu)...")
-    objs: list[str] = []
-    for src in all_srcs:
-        obj = obj_dir / f"{src.stem}.o"
-        cmd = [
-            cc,
-            *COMMON_CFLAGS,
-            cfg["define"],
-            f"-I{inc_dir}",
-            "-c",
-            str(src),
-            "-o",
-            str(obj),
+        boot_srcs = [
+            boot_dir / "vectors.c",
+            boot_dir / "startup_n32g45x.S",
+            boot_dir / "cmsis_irq.c",
+            boot_dir / "compile_time_request.c",
         ]
-        run(cmd, verbose=verbose)
-        objs.append(str(obj))
+        mcu_srcs = sorted(mcu_dir.glob("*.c"))
+        all_srcs = boot_srcs + mcu_srcs
+
+        print(f"[{target}] Compiling {len(all_srcs)} sources ({len(boot_srcs)} boot + {len(mcu_srcs)} mcu)...")
+        objs = []
+        for src in all_srcs:
+            obj = obj_dir / f"{src.stem}.o"
+            cmd = [
+                cc,
+                *COMMON_CFLAGS,
+                cfg["define"],
+                f"-I{inc_dir}",
+                "-c",
+                str(src),
+                "-o",
+                str(obj),
+            ]
+            run(cmd, verbose=verbose)
+            objs.append(str(obj))
 
     elf_path = OUT_DIR / f"{target}.elf"
     bin_path = OUT_DIR / f"{target}.bin"
@@ -161,7 +203,7 @@ def build_target(target: str, verbose: bool = False) -> tuple[Path, Path, Path |
         "-mfpu=fpv4-sp-d16",
         "-mfloat-abi=softfp",
         "-mthumb",
-        "--specs=nano.specs",
+        "-nostdlib" if target == "eboard_iap" else "--specs=nano.specs",
         "-nostartfiles",
         f"-T{cfg['linker']}",
         "-Wl,--gc-sections",
@@ -176,6 +218,15 @@ def build_target(target: str, verbose: bool = False) -> tuple[Path, Path, Path |
     if hex_path is not None:
         run([objcopy, "-O", "ihex", str(elf_path), str(hex_path)], verbose=verbose)
 
+    padded_out: Path | None = cfg.get("padded_out")
+    if padded_out is not None:
+        raw = bin_path.read_bytes()
+        padded_size: int = cfg["padded_size"]
+        if len(raw) > padded_size:
+            raise RuntimeError(f"{target} binary ({len(raw)} B) exceeds {padded_size} B slot!")
+        padded = raw + b"\xFF" * (padded_size - len(raw))
+        padded_out.write_bytes(padded)
+
     sz = run([size_tool, str(elf_path)])
     for line in sz.stdout.strip().splitlines():
         print(f"  {line}")
@@ -183,6 +234,8 @@ def build_target(target: str, verbose: bool = False) -> tuple[Path, Path, Path |
     bin_size = bin_path.stat().st_size
     bin_sha = hashlib.sha256(bin_path.read_bytes()).hexdigest()[:16]
     extra = f", {hex_path.name}={hex_path.stat().st_size:,} B" if hex_path else ""
+    if padded_out is not None:
+        extra += f", {padded_out.name}={padded_out.stat().st_size:,} B"
     print(f"[{target}] Built {bin_path.name}: {bin_size:,} B (sha256:{bin_sha}...{extra})")
     return elf_path, bin_path, hex_path
 
@@ -199,7 +252,43 @@ def analyze_vectors(data: bytes) -> tuple[int, int, int, list[int]]:
     return sp, reset, default_h, active_slots
 
 
+def verify_cleanroom_iap(elf_path: Path, bin_path: Path, hex_path: Path | None) -> bool:
+    cfg = TARGETS["eboard_iap"]
+    readelf = find_tool("arm-none-eabi-readelf")
+    built = bin_path.read_bytes()
+    padded_path: Path = cfg["padded_out"]
+    padded = padded_path.read_bytes()
+
+    print("\n=== [eboard_iap] Clean-Room Drop-In Bootloader Verification ===")
+    ok = True
+
+    size_ok = 64 <= len(built) <= 0x10000 and len(padded) == 0x10000
+    sp, rv = struct.unpack("<II", built[:8])
+    vec_ok = (sp == 0x20020000) and ((rv & 1) == 1) and (0x08000040 <= (rv & ~1) < 0x08010000)
+    banner_ok = b"Ready.\r\n" in built
+    pad_ok = padded[: len(built)] == built and padded[len(built) :] == b"\xFF" * (0x10000 - len(built))
+    hex_ok = False
+    if hex_path is not None:
+        lines = hex_path.read_text().splitlines()
+        hex_ok = len(lines) > 5 and lines[0].startswith(":020000040800") and lines[-1] == ":00000001FF"
+
+    ok = size_ok and vec_ok and banner_ok and pad_ok and hex_ok
+    print(f"  Binary size : {'PASS' if size_ok else 'FAIL'} (raw={len(built):,} B, padded={len(padded):,} B)")
+    print(f"  Vector table: {'PASS' if vec_ok else 'FAIL'} (SP=0x{sp:08x}, Reset=0x{rv:08x})")
+    print(f"  Banner/pad  : {'PASS' if (banner_ok and pad_ok) else 'FAIL'} (Ready.\\r\\n present={banner_ok}, 0xFF-padded={pad_ok})")
+    print(f"  Intel HEX   : {'PASS' if hex_ok else 'FAIL'} ({hex_path.name if hex_path else 'none'})")
+    secs = get_elf_sections(readelf, elf_path)
+    for sname in (".isr_vector", ".text", ".data", ".bss"):
+        if sname in secs:
+            addr, size = secs[sname]
+            print(f"    {sname:12s} addr=0x{addr:08x}  size={size:6,d} B (0x{size:04x})")
+    print(f"  Overall     : {'PASS' if ok else 'FAIL'} (CLEAN-ROOM drop-in; not byte-matched to unreleased factory IAP)")
+    return ok
+
+
 def verify_target(target: str, elf_path: Path, bin_path: Path, hex_path: Path | None) -> bool:
+    if target == "eboard_iap":
+        return verify_cleanroom_iap(elf_path, bin_path, hex_path)
     cfg = TARGETS[target]
     ref_path: Path = cfg["ref_bin"]
     readelf = find_tool("arm-none-eabi-readelf")
@@ -282,7 +371,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Build AD5M stock N32G455 MCU firmware from source")
     parser.add_argument(
         "--target",
-        choices=["mainboard", "eboard", "all"],
+        choices=["mainboard", "eboard", "eboard_iap", "all"],
         default="all",
         help="Target firmware to build (default: all)",
     )
@@ -294,7 +383,7 @@ def main() -> int:
     parser.add_argument("-v", "--verbose", action="store_true", help="Print compiler/linker commands")
     args = parser.parse_args()
 
-    targets = ["mainboard", "eboard"] if args.target == "all" else [args.target]
+    targets = ["mainboard", "eboard", "eboard_iap"] if args.target == "all" else [args.target]
     all_ok = True
     for tgt in targets:
         elf_p, bin_p, hex_p = build_target(tgt, verbose=args.verbose)
