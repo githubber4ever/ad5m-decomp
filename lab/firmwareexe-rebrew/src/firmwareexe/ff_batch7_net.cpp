@@ -134,6 +134,7 @@ public:
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x00150994
+// SYMBOL: _ZN9ClientAPI11clientCloseEv
 void ClientAPI::clientClose()
 {
     memset(m_buf, 0, 4096);
@@ -144,6 +145,7 @@ void ClientAPI::clientClose()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001509b8
+// SYMBOL: _ZN9ClientAPI10clientSendESs
 int ClientAPI::clientSend(std::string data)
 {
     return send(m_fd, data.c_str(), strlen(data.c_str()), 0);
@@ -154,6 +156,7 @@ int ClientAPI::clientSend(std::string data)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x0016af54
+// SYMBOL: _Z17polarUpdateStatusPv
 void *polarUpdateStatus(void *arg)
 {
     PolarClient *c = static_cast<PolarClient *>(arg);
@@ -166,6 +169,7 @@ void *polarUpdateStatus(void *arg)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016bda0
+// SYMBOL: _ZN12DownLoadFile14write_func_bufEPvjjS0_
 size_t DownLoadFile::write_func_buf(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     size_t total = size * nmemb;
@@ -174,6 +178,7 @@ size_t DownLoadFile::write_func_buf(void *ptr, size_t size, size_t nmemb, void *
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016bdb4
+// SYMBOL: _ZN12DownLoadFile10getTimeoutEv
 long DownLoadFile::getTimeout()
 {
     pthread_mutex_lock(&m_timeoutMtx);
@@ -183,6 +188,7 @@ long DownLoadFile::getTimeout()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016bdd0
+// SYMBOL: _ZN12DownLoadFile10setTimeoutEl
 int DownLoadFile::setTimeout(long timeout)
 {
     pthread_mutex_lock(&m_timeoutMtx);
@@ -192,6 +198,7 @@ int DownLoadFile::setTimeout(long timeout)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016bdec
+// SYMBOL: _ZN12DownLoadFile14getConnectTimeEv
 long DownLoadFile::getConnectTime()
 {
     pthread_mutex_lock(&m_connectMtx);
@@ -201,6 +208,7 @@ long DownLoadFile::getConnectTime()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016be08
+// SYMBOL: _ZN12DownLoadFile14setConnectTimeEl
 int DownLoadFile::setConnectTime(long timeout)
 {
     pthread_mutex_lock(&m_connectMtx);
@@ -214,6 +222,7 @@ int DownLoadFile::setConnectTime(long timeout)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x001b9920
+// SYMBOL: _Z14existOutThreadPv
 void *existOutThread(void *arg)
 {
     static_cast<AppClient *>(arg)->doExistOut();
@@ -221,6 +230,7 @@ void *existOutThread(void *arg)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001cd5b0
+// SYMBOL: _Z22appLocalFileListThreadPv
 void *appLocalFileListThread(void *arg)
 {
     AppClient *c = static_cast<AppClient *>(arg);
@@ -231,6 +241,7 @@ void *appLocalFileListThread(void *arg)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001d37d4
+// SYMBOL: _ZN17AppNetworkManager10getTimeoutEv
 long AppNetworkManager::getTimeout()
 {
     pthread_mutex_lock(&m_mtx);
@@ -240,6 +251,7 @@ long AppNetworkManager::getTimeout()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001d37ec
+// SYMBOL: _ZN17AppNetworkManager10setTimeoutEl
 int AppNetworkManager::setTimeout(long timeout)
 {
     pthread_mutex_lock(&m_mtx);
@@ -249,6 +261,7 @@ int AppNetworkManager::setTimeout(long timeout)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001ddf80
+// SYMBOL: _ZN14HttpCmdManager13httpCmdThreadEPv
 void *HttpCmdManager::httpCmdThread(void *arg)
 {
     if (!arg)
@@ -258,6 +271,7 @@ void *HttpCmdManager::httpCmdThread(void *arg)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001e4f68
+// SYMBOL: _ZN19GlobalDomainManager12domainThreadEPv
 void *GlobalDomainManager::domainThread(void *arg)
 {
     if (!arg)
@@ -271,6 +285,7 @@ void *GlobalDomainManager::domainThread(void *arg)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x0020f914
+// SYMBOL: _ZN12VideoNetwork10getTimeoutEv
 long VideoNetwork::getTimeout()
 {
     pthread_mutex_lock(&m_mtx);
@@ -280,6 +295,7 @@ long VideoNetwork::getTimeout()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0020f92c
+// SYMBOL: _ZN12VideoNetwork10setTimeoutEl
 int VideoNetwork::setTimeout(long timeout)
 {
     pthread_mutex_lock(&m_mtx);
@@ -289,6 +305,7 @@ int VideoNetwork::setTimeout(long timeout)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0020fe64
+// SYMBOL: _ZN13OrcaMulticast14getConnectModeEv
 uint8_t OrcaMulticast::getConnectMode()
 {
     ffsdk::MutexLocker locker(&m_mutex);
@@ -296,6 +313,7 @@ uint8_t OrcaMulticast::getConnectMode()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0020fe84
+// SYMBOL: _ZN13OrcaMulticast13getBindStatusEv
 bool OrcaMulticast::getBindStatus()
 {
     ffsdk::MutexLocker locker(&m_mutex);
@@ -312,6 +330,7 @@ OrcaConnectStatus OrcaMulticast::status() const
 }
 
 // ADDRESS: FIRMWAREEXE 0x0020fef4
+// SYMBOL: _ZN13OrcaMulticast9setStatusENS_13ConnectStatusE
 void OrcaMulticast::setStatus(OrcaMulticast::ConnectStatus s)
 {
     ffsdk::MutexLocker locker(&m_mutex);
@@ -319,6 +338,7 @@ void OrcaMulticast::setStatus(OrcaMulticast::ConnectStatus s)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00226594
+// SYMBOL: _ZN11RTMPControl12getIsConnectEv
 bool RTMPControl::getIsConnect()
 {
     m_mutex.lock();
@@ -328,6 +348,7 @@ bool RTMPControl::getIsConnect()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002265b0
+// SYMBOL: _ZN11RTMPControl12setIsConnectEb
 void RTMPControl::setIsConnect(bool v)
 {
     m_mutex.lock();
@@ -336,12 +357,14 @@ void RTMPControl::setIsConnect(bool v)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002551b0
+// SYMBOL: _Z15NimDisconnectCBPKcPKv
 void NimDisconnectCB(const char *, const void *user_data)
 {
     const_cast<NimManager *>(static_cast<const NimManager *>(user_data))->disconnectNim();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00255360
+// SYMBOL: _Z11NimLogoutCBPKcPKv
 void NimLogoutCB(const char *, const void *user_data)
 {
     const_cast<NimManager *>(static_cast<const NimManager *>(user_data))->nimLogoutSucess();

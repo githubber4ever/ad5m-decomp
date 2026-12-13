@@ -13,6 +13,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00267918
+// SYMBOL: _ZN10MainWindow11qt_metacastEPKc
 void *MainWindow::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -28,6 +29,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002679ec
+// SYMBOL: _ZN4Home11qt_metacastEPKc
 void *Home::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -43,6 +45,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00267c80
+// SYMBOL: _ZN12ShowFileList11qt_metacastEPKc
 void *ShowFileList::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -58,6 +61,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00268124
+// SYMBOL: _ZN8Settings11qt_metacastEPKc
 void *Settings::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -73,6 +77,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002681b4
+// SYMBOL: _ZN8Filament11qt_metacastEPKc
 void *Filament::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -88,6 +93,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002685b4
+// SYMBOL: _ZN8MoreInfo11qt_metacastEPKc
 void *MoreInfo::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -103,6 +109,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00268c10
+// SYMBOL: _ZN8PreBuild11qt_metacastEPKc
 void *PreBuild::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -118,6 +125,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00268c84
+// SYMBOL: _ZN9PrintList11qt_metacastEPKc
 void *PrintList::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -133,6 +141,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00268d64
+// SYMBOL: _ZN6Serial11qt_metacastEPKc
 void *Serial::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -148,6 +157,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002696cc
+// SYMBOL: _ZN12SerialObject11qt_metacastEPKc
 void *SerialObject::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -163,6 +173,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269854
+// SYMBOL: _ZN7HotPlug11qt_metacastEPKc
 void *HotPlug::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -178,6 +189,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002698dc
+// SYMBOL: _ZN12SelectDialog11qt_metacastEPKc
 void *SelectDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -193,6 +205,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269978
+// SYMBOL: _ZN13ConfirmDialog11qt_metacastEPKc
 void *ConfirmDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -208,6 +221,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269a68
+// SYMBOL: _ZN19PrintCompleteDialog11qt_metacastEPKc
 void *PrintCompleteDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -223,6 +237,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269adc
+// SYMBOL: _ZN15WaitMovieDialog11qt_metacastEPKc
 void *WaitMovieDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -238,6 +253,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269b2c
+// SYMBOL: _ZN14ProgressDialog11qt_metacastEPKc
 void *ProgressDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -255,6 +271,7 @@ public:
 } // namespace WIFINAMESPACE
 
 // ADDRESS: FIRMWAREEXE 0x00269f64
+// SYMBOL: _ZN13WIFINAMESPACE4Wifi11qt_metacastEPKc
 void *WIFINAMESPACE::Wifi::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -270,6 +287,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026a1e4
+// SYMBOL: _ZN11NetworkWifi11qt_metacastEPKc
 void *NetworkWifi::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -285,6 +303,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026a258
+// SYMBOL: _ZN14OneLableDialog11qt_metacastEPKc
 void *OneLableDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -300,6 +319,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026a450
+// SYMBOL: _ZN8Keyboard11qt_metacastEPKc
 void *Keyboard::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -315,6 +335,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026aec0
+// SYMBOL: _ZN10NetworkEth11qt_metacastEPKc
 void *NetworkEth::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -330,6 +351,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026afc8
+// SYMBOL: _ZN10NetworkHot11qt_metacastEPKc
 void *NetworkHot::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -345,6 +367,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b0b0
+// SYMBOL: _ZN13NetworkStatic11qt_metacastEPKc
 void *NetworkStatic::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -360,6 +383,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b208
+// SYMBOL: _ZN13SetTempDialog11qt_metacastEPKc
 void *SetTempDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -375,6 +399,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b300
+// SYMBOL: _ZN14SelectFilament11qt_metacastEPKc
 void *SelectFilament::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -390,6 +415,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b3a8
+// SYMBOL: _ZN12LoadFilament11qt_metacastEPKc
 void *LoadFilament::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -405,6 +431,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b498
+// SYMBOL: _ZN14UnloadFilament11qt_metacastEPKc
 void *UnloadFilament::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -420,6 +447,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b508
+// SYMBOL: _ZN13ClearFilament11qt_metacastEPKc
 void *ClearFilament::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -435,6 +463,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b56c
+// SYMBOL: _ZN11FlashConfig11qt_metacastEPKc
 void *FlashConfig::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -450,6 +479,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b6f4
+// SYMBOL: _ZN8Language11qt_metacastEPKc
 void *Language::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -465,6 +495,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b7dc
+// SYMBOL: _ZN12SetParameter11qt_metacastEPKc
 void *SetParameter::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -480,6 +511,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b868
+// SYMBOL: _ZN21CloudDownLoadProgress11qt_metacastEPKc
 void *CloudDownLoadProgress::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -495,6 +527,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026c10c
+// SYMBOL: _ZN5Print11qt_metacastEPKc
 void *Print::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -510,6 +543,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026c218
+// SYMBOL: _ZN9ClientAPI11qt_metacastEPKc
 void *ClientAPI::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -525,6 +559,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026c3e0
+// SYMBOL: _ZN11PolarConfig11qt_metacastEPKc
 void *PolarConfig::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -540,6 +575,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026cafc
+// SYMBOL: _ZN17ShowCameraPicture11qt_metacastEPKc
 void *ShowCameraPicture::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -555,6 +591,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026cbcc
+// SYMBOL: _ZN14ShowBigPicture11qt_metacastEPKc
 void *ShowBigPicture::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -570,6 +607,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026ccb0
+// SYMBOL: _ZN15PlayCameraVideo11qt_metacastEPKc
 void *PlayCameraVideo::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -585,6 +623,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026cdfc
+// SYMBOL: _ZN10CustomTemp11qt_metacastEPKc
 void *CustomTemp::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -600,6 +639,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026ce88
+// SYMBOL: _ZN14WaitTempArrive11qt_metacastEPKc
 void *WaitTempArrive::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -615,6 +655,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026cf10
+// SYMBOL: _ZN20UpdateFirmwareDialog11qt_metacastEPKc
 void *UpdateFirmwareDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -630,6 +671,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d04c
+// SYMBOL: _ZN16UpdateMainDialog11qt_metacastEPKc
 void *UpdateMainDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -645,6 +687,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d0c0
+// SYMBOL: _ZN16ShowFirmwareLogs11qt_metacastEPKc
 void *ShowFirmwareLogs::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -660,6 +703,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d21c
+// SYMBOL: _ZN7Scanner11qt_metacastEPKc
 void *Scanner::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -675,6 +719,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d2cc
+// SYMBOL: _ZN12WeightAdjust11qt_metacastEPKc
 void *WeightAdjust::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -690,6 +735,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d354
+// SYMBOL: _ZN11DelayDialog11qt_metacastEPKc
 void *DelayDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -705,6 +751,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d3dc
+// SYMBOL: _ZN11GuiderStart11qt_metacastEPKc
 void *GuiderStart::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -720,6 +767,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d498
+// SYMBOL: _ZN14GuiderFilament11qt_metacastEPKc
 void *GuiderFilament::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -735,6 +783,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d72c
+// SYMBOL: _ZN16GuiderLevelPrint11qt_metacastEPKc
 void *GuiderLevelPrint::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -750,6 +799,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d7b4
+// SYMBOL: _ZN16GuiderPrintState11qt_metacastEPKc
 void *GuiderPrintState::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -765,6 +815,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d82c
+// SYMBOL: _ZN14GuiderComplete11qt_metacastEPKc
 void *GuiderComplete::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -780,6 +831,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d8a0
+// SYMBOL: _ZN15AutoCloseDialog11qt_metacastEPKc
 void *AutoCloseDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -795,6 +847,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d930
+// SYMBOL: _ZN7License11qt_metacastEPKc
 void *License::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -810,6 +863,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d9c0
+// SYMBOL: _ZN12SetFanDialog11qt_metacastEPKc
 void *SetFanDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -825,6 +879,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026de30
+// SYMBOL: _ZN11MachineInfo11qt_metacastEPKc
 void *MachineInfo::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -840,6 +895,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026dedc
+// SYMBOL: _ZN14ChangeFilament11qt_metacastEPKc
 void *ChangeFilament::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -855,6 +911,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026df6c
+// SYMBOL: _ZN17MaintenanceDialog11qt_metacastEPKc
 void *MaintenanceDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -870,6 +927,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026dfd8
+// SYMBOL: _ZN7MakeImg11qt_metacastEPKc
 void *MakeImg::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -885,6 +943,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026e028
+// SYMBOL: _ZN17GlobalApplication11qt_metacastEPKc
 void *GlobalApplication::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -900,6 +959,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026e09c
+// SYMBOL: _ZN10LcdProtect11qt_metacastEPKc
 void *LcdProtect::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -915,6 +975,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026e134
+// SYMBOL: _ZN11QrencodeApp11qt_metacastEPKc
 void *QrencodeApp::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -930,6 +991,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026fe70
+// SYMBOL: _ZN9AppClient11qt_metacastEPKc
 void *AppClient::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -945,6 +1007,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026ffd4
+// SYMBOL: _ZN14HttpCmdManager11qt_metacastEPKc
 void *HttpCmdManager::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -960,6 +1023,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00270158
+// SYMBOL: _ZN19GlobalDomainManager11qt_metacastEPKc
 void *GlobalDomainManager::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -975,6 +1039,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00270294
+// SYMBOL: _ZN16ExtruderTypeInfo11qt_metacastEPKc
 void *ExtruderTypeInfo::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -990,6 +1055,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00270324
+// SYMBOL: _ZN11NetworkMode11qt_metacastEPKc
 void *NetworkMode::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1005,6 +1071,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271520
+// SYMBOL: _ZN11InputCamera11qt_metacastEPKc
 void *InputCamera::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1020,6 +1087,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271568
+// SYMBOL: _ZN11RTMPControl11qt_metacastEPKc
 void *RTMPControl::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1035,6 +1103,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002715b0
+// SYMBOL: _ZN13CameraControl11qt_metacastEPKc
 void *CameraControl::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1050,6 +1119,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271670
+// SYMBOL: _ZN12CameraFacade11qt_metacastEPKc
 void *CameraFacade::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1065,6 +1135,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002716e4
+// SYMBOL: _ZN12TestQrencode11qt_metacastEPKc
 void *TestQrencode::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1080,6 +1151,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271780
+// SYMBOL: _ZN19CompletePrintDialog11qt_metacastEPKc
 void *CompletePrintDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1095,6 +1167,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271820
+// SYMBOL: _ZN11ErrorDialog11qt_metacastEPKc
 void *ErrorDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1110,6 +1183,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271aa4
+// SYMBOL: _ZN10GuiderWifi11qt_metacastEPKc
 void *GuiderWifi::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1125,6 +1199,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271b40
+// SYMBOL: _ZN14GuiderQrencode11qt_metacastEPKc
 void *GuiderQrencode::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1140,6 +1215,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271be4
+// SYMBOL: _ZN10DrawWidget11qt_metacastEPKc
 void *DrawWidget::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1155,6 +1231,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271c58
+// SYMBOL: _ZN12ResumeDialog11qt_metacastEPKc
 void *ResumeDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1170,6 +1247,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271cc4
+// SYMBOL: _ZN16UncompressDialog11qt_metacastEPKc
 void *UncompressDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1185,6 +1263,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271d0c
+// SYMBOL: _ZN15UncompressPrint11qt_metacastEPKc
 void *UncompressPrint::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1200,6 +1279,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271d54
+// SYMBOL: _ZN22RecoveryProgressDialog11qt_metacastEPKc
 void *RecoveryProgressDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1215,6 +1295,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271dc8
+// SYMBOL: _ZN12CancelDialog11qt_metacastEPKc
 void *CancelDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1230,6 +1311,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00272014
+// SYMBOL: _ZN10NimManager11qt_metacastEPKc
 void *NimManager::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1245,6 +1327,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00272090
+// SYMBOL: _ZN12WaitMovieBtn11qt_metacastEPKc
 void *WaitMovieBtn::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1260,6 +1343,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002720fc
+// SYMBOL: _ZN14OssLogUploader11qt_metacastEPKc
 void *OssLogUploader::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1275,6 +1359,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00272170
+// SYMBOL: _ZN21CloudSliceQueueDialog11qt_metacastEPKc
 void *CloudSliceQueueDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1290,6 +1375,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00272210
+// SYMBOL: _ZN24CloudSliceProgressDialog11qt_metacastEPKc
 void *CloudSliceProgressDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1305,6 +1391,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00272284
+// SYMBOL: _ZN22CloudTaskLoadingDialog11qt_metacastEPKc
 void *CloudTaskLoadingDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -1320,6 +1407,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002722cc
+// SYMBOL: _ZN24CloudDecompressingDialog11qt_metacastEPKc
 void *CloudDecompressingDialog::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
