@@ -80,7 +80,10 @@ def main() -> int:
         print(f"ERR: git rev-parse --git-common-dir failed: {exc}", file=sys.stderr)
         return 1
 
-    primary_root = (repo_root / common_dir).resolve().parent
+    common_path = Path(common_dir)
+    if not common_path.is_absolute():
+        common_path = repo_root / common_path
+    primary_root = common_path.resolve().parent
     rc = 0
     rc |= _link_dir(
         repo_root,
