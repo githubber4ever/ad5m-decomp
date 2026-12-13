@@ -556,28 +556,6 @@ public:
     void slot_copyFail();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00178720
-// SYMBOL: _ZN15PlayCameraVideo17slot_copyFinishedEv
-void PlayCameraVideo::slot_copyFinished()
-{
-    if (WaitMovieDialog::instWaitMovieDialog) {
-        WaitMovieDialog::instWaitMovieDialog->close();
-        WaitMovieDialog::instWaitMovieDialog = 0;
-    }
-    oneButtonDialogShow(Icon_Type_Success, tr("Copied"));
-}
-
-// ADDRESS: FIRMWAREEXE 0x00178788
-// SYMBOL: _ZN15PlayCameraVideo13slot_copyFailEv
-void PlayCameraVideo::slot_copyFail()
-{
-    if (WaitMovieDialog::instWaitMovieDialog) {
-        WaitMovieDialog::instWaitMovieDialog->close();
-        WaitMovieDialog::instWaitMovieDialog = 0;
-    }
-    oneButtonDialogShow(Icon_Type_Error, tr("Copy failed, please try again."));
-}
-
 class NetworkWifi : public QDialog {
 public:
     static NetworkWifi *instNetworkWifi;
@@ -800,6 +778,28 @@ void ShowCameraPicture::showAlbumInfo()
     ui->widgetTip->setText(tr("Pictures"));
     getDiskFileList("/data/camera/jpeg", true);
     update();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00178720
+// SYMBOL: _ZN15PlayCameraVideo17slot_copyFinishedEv
+void PlayCameraVideo::slot_copyFinished()
+{
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
+    }
+    oneButtonDialogShow(Icon_Type_Success, tr("Copied"));
+}
+
+// ADDRESS: FIRMWAREEXE 0x00178788
+// SYMBOL: _ZN15PlayCameraVideo13slot_copyFailEv
+void PlayCameraVideo::slot_copyFail()
+{
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
+    }
+    oneButtonDialogShow(Icon_Type_Error, tr("Copy failed, please try again."));
 }
 
 // ============================================================

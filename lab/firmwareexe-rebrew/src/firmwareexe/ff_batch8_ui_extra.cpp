@@ -4,11 +4,15 @@
 // Minimal QWidget/QObject stubs: only the members used by the
 // function below (Settings::closeAllWidget).
 // TU boundary: this file now owns only Settings::closeAllWidget
-// (0x7c1b4, original settings.cpp, -O2). Print::mainDoPrintSetControl
+// (0x7c1b4, original settings.cpp, -O2; .symtab Settings block
+// 0x75xxx-0x78xxx, settings_ui.cpp). Print::mainDoPrintSetControl
 // (0x13b028) consolidated into ff_batch11_print_wifi.cpp (same -O2
-// Print TU, Qt layout there); its rebrew-functions.toml binding
-// still names this file -- rehome via rebrew tooling once the toml
-// is in scope; no definition here.
+// Print TU 0x12f024-0x14xxxx, Qt layout there); its
+// rebrew-functions.toml binding still names this file -- rehome via
+// rebrew tooling once the toml is in scope; no definition here.
+// `rebrew test` on this file therefore reports EXTRACT_ERROR for
+// the four stale rows below until that rehome lands; they are not
+// missing definitions in this TU.
 class QObject {
 public:
     virtual ~QObject();
