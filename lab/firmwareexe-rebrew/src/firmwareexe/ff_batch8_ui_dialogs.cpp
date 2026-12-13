@@ -4,51 +4,195 @@
 #include <string>
 
 // Local Qt stubs (this TU predates the Qt-header batch-11 pattern and its
-// recorded cflags carry no Qt -I path; stub layouts match the disassembly:
-// QString/QByteArray are single shared-Data pointers with atomic refcounts).
-class QDebug;
-QDebug qDebug();
-class QDebug {
+// recorded cflags carry no Qt -I path; stub layouts match the disassembly).
+// QDebug mirrors ff_batch9_config_str.cpp: inline ctor/operator<< with
+// out-of-line ~QDebug (firmwareExe calls _ZN6QDebugD1Ev out-of-line).
+// QString/QByteArray use real Qt 4.8.6 Data layouts (ref/alloc/size/data)
+// with qatomic_armv6 ldrex/strex loops (no dmb; e.g. getHlsStreamAddress
+// 0x001b1dbc, registerTimeOut 0x001b67a4).
+enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg, QtSystemMsg };
+namespace Qt { enum CaseSensitivity { CaseInsensitive, CaseSensitive }; }
+
+template<typename Enum>
+class QFlags {
+    int i;
 public:
-    QDebug &operator<<(const char *s);
+    typedef Enum enum_type;
+    inline QFlags() : i(0) {}
+    inline QFlags(Enum f) : i(f) {}
+    inline QFlags(const QFlags &f) : i(f.i) {}
+    inline QFlags &operator=(const QFlags &f) { i = f.i; return *this; }
+    inline operator int() const { return i; }
+};
+class QFlag {
+    int i;
+public:
+    inline QFlag(int v) : i(v) {}
+    inline operator int() const { return i; }
+};
+
+class QIODevice {
+public:
+    enum OpenModeFlag { NotOpen = 0x0000, ReadOnly = 0x0001, WriteOnly = 0x0002,
+        ReadWrite = ReadOnly | WriteOnly, Append = 0x0004, Truncate = 0x0008,
+        Text = 0x0010, Unbuffered = 0x0020 };
+    typedef QFlags<OpenModeFlag> OpenMode;
+};
+
+class QChar {
+public:
+    unsigned short uc;
+    QChar();
+    QChar(char c);
+    QChar(unsigned short u) : uc(u) {}
+};
+
+class QByteArray;
+extern void qFree(void *) __attribute__((nothrow)); // _Z5qFreePv (QtCore UND)
+
+class QString {
+public:
+    struct Data {
+        int ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+        // Qt 4.8.6 qatomic_armv6.h QBasicAtomicInt::ref/deref (no dmb;
+        // __sync_* would emit dmb sy, absent in target).
+        inline void ref_atomic() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "add %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            (void)newValue;
+        }
+        inline bool deref() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "sub %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            return newValue != 0;
+        }
+    };
+    static Data shared_null;
+    Data *d;
+    QString() : d(&shared_null) { d->ref_atomic(); }
+    QString(const QString &o) : d(o.d) { d->ref_atomic(); }
+    // __builtin_expect(...,0): target lays free() fallthrough after
+    // the deref loop (cbnz skip), not in a cold block.
+    ~QString() { if (__builtin_expect(d->deref(), 0)) return; free(d); }
+    static QString fromAscii(const char *str, int size = -1);
+    static void free(Data *data) __attribute__((nothrow)); // _ZN7QString4freeEPNS_4DataE (QtCore UND)
+    QByteArray toAscii() const;
 };
 
 class QByteArray {
 public:
-    struct Data { int ref; int size; uint8_t pad[4]; char *data; };
+    struct Data {
+        int ref; int alloc; int size; char *data;
+        inline bool deref() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "sub %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            return newValue != 0;
+        }
+        inline void ref_atomic() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "add %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            (void)newValue;
+        }
+    };
+    static Data shared_null;
     Data *d;
-    QByteArray() : d(0) {}
-    QByteArray(const QByteArray &o) : d(o.d) {
-        if (d) __sync_fetch_and_add(&d->ref, 1);
-    }
+    QByteArray() : d(&shared_null) { d->ref_atomic(); }
+    QByteArray(const QByteArray &o) : d(o.d) { d->ref_atomic(); }
     // Qt 4.8.6 QByteArray dtor calls qFree(Data*) (_Z5qFreePv, GOT 0x69f590);
     // no QByteArray::free symbol exists in firmwareExe .symtab/.dynsym.
-    ~QByteArray() {
-        if (d && __sync_fetch_and_sub(&d->ref, 1) == 1) {
-            extern void qFree(void *);
-            qFree(d);
-        }
-    }
-    const char *constData() const { return d ? d->data : ""; }
-    int size() const { return d ? d->size : 0; }
+    // Qt 4.8.6 QByteArray dtor: if (!d->deref()) qFree(d);
+    // __builtin_expect(...,0) keeps qFree fallthrough (see ~QString).
+    ~QByteArray() { if (__builtin_expect(d->deref(), 0)) return; qFree(d); }
+    const char *constData() const { return d->data; }
+    int size() const { return d->size; }
 };
 
-class QString {
+class QTextStream {
 public:
-    struct Data { int ref; int size; uint8_t pad[4]; char *data; };
-    Data *d;
-    QString() : d(0) {}
-    QString(const QString &o) : d(o.d) {
-        if (d) __sync_fetch_and_add(&d->ref, 1);
-    }
-    static void free(Data *p); // _ZN7QString4freeEPNS_4DataE (QtCore UND, GOT 0x69fd60)
-    ~QString() {
-        if (d && __sync_fetch_and_sub(&d->ref, 1) == 1) {
-            free(d);
-        }
-    }
-    QByteArray toAscii() const;
+    void *d;
+    unsigned int reserved;
+    QTextStream(QString *string, QFlags<QIODevice::OpenModeFlag> openMode);
+    ~QTextStream();
+    QTextStream &operator<<(const QString &string);
+    QTextStream &operator<<(char c);
 };
+
+class QDebug {
+    struct Stream {
+        Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
+        QTextStream ts;
+        QString buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+    } *stream;
+public:
+    inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    ~QDebug();
+    inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
+    inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
+};
+inline QDebug qDebug() { return QDebug(QtDebugMsg); }
+// Target (appclient.cpp -O2): first chained operand __FILE__ inlines
+// (fromAscii + QTextStream<<), second operand __func__ calls out-of-line
+// _ZN6QDebuglsEPKc. noinline forwarder reproduces that split; its own
+// body is never byte-compared (fake LIBRARY-adjacent stub helper).
+__attribute__((noinline)) inline QDebug &qDebugFunc(QDebug &d, const char *s) { return d << s; }
+
 
 class QObject {
 public:
@@ -480,7 +624,10 @@ public:
 
 class AppClient : public QObject {
 public:
-    uint8_t pad0[0x268 - sizeof(QObject)];
+    uint8_t pad0[0x08 - sizeof(QObject)];
+    bool m_isCnt;        // +0x08 (ff_batch11_mainwindow.cpp precedent;
+                         // doNimDisconnected clears it at +8)
+    uint8_t pad0b[0x268 - 0x09];
     bool m_nimBind;      // +0x268
     bool m_nimOnline;    // +0x269
     uint8_t pad1[0x29c - 0x26a];
@@ -555,7 +702,7 @@ std::string AppClient::getExternalStatus()
 // SYMBOL: _ZN9AppClient15registerTimeOutEv
 void AppClient::registerTimeOut()
 {
-    qDebug() << "registerTimeOut";
+    qDebugFunc(qDebug() << __FILE__, __func__);
     if (m_domainMgr) {
         m_domainMgr->requestRefreshNow();
     }
@@ -566,7 +713,7 @@ void AppClient::registerTimeOut()
 // SYMBOL: _ZN9AppClient10appNimStopEv
 void AppClient::appNimStop()
 {
-    qDebug() << "appNimStop";
+    { QDebug dbg = qDebug(); qDebugFunc(qDebugFunc(dbg, __FILE__), __func__); }
     m_nimBind = false;
     m_nimOnline = false;
     m_str2cc = "";
@@ -578,7 +725,7 @@ void AppClient::appNimStop()
 // SYMBOL: _ZN9AppClient18doRemoveFromServerEv
 void AppClient::doRemoveFromServer()
 {
-    qDebug() << "doRemoveFromServer";
+    { QDebug dbg = qDebug(); qDebugFunc(qDebugFunc(dbg, __FILE__), __func__); }
     appNimStop();
     closeNim();
     if (m_httpCmdManager) {
@@ -593,7 +740,7 @@ void AppClient::doRemoveFromServer()
 void AppClient::doNimLogoutPre()
 {
     m_nimBind = true;
-    qDebug() << "doNimLogoutPre";
+    qDebugFunc(qDebug() << __FILE__, __func__);
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b99fc
@@ -602,7 +749,7 @@ void AppClient::doNimLogouted()
 {
     m_nimOnline = true;
     m_connected = false;
-    qDebug() << "doNimLogouted";
+    qDebugFunc(qDebug() << __FILE__, __func__);
     MainWindow::instMainWindow->m_serverListener->setBindStatus(0);
 }
 
@@ -610,11 +757,11 @@ void AppClient::doNimLogouted()
 // SYMBOL: _ZN9AppClient17doNimDisconnectedEv
 void AppClient::doNimDisconnected()
 {
-    qDebug() << "doNimDisconnected";
+    { QDebug dbg = qDebug(); qDebugFunc(qDebugFunc(dbg, __FILE__), __func__); }
     m_str2cc = "";
     m_str2c8 = "";
     m_connected = false;
-    m_nimBind = false;
+    m_isCnt = false;
     ++m_retryTimes;
     emitRetryTimes(m_retryTimes);
 }
