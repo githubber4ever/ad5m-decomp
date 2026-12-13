@@ -23,6 +23,15 @@
 // refcount sequences, which ff_batch7_moc.cpp does not provide.
 // Keep the qrc_language VA block contiguous; bindings name this file.
 // Registered RELOC (140/140B, 170/170B) via promoting rebrew test.
+// Attribution: qInit/qCleanupResources_language and the
+// __dest_class__ dtor in this TU are stock Qt 4.8.6 rcc-generated code
+// (qrc_language.cpp, LIBRARY in upstream terms); their
+// rebrew-functions.toml rows are kind="FUNCTION" pending a reviewed
+// retag (no source binding change here needed for byte matching).
+// unwindCallback @0xcd2e8 is libgcc/eglibc _Unwind helper code
+// (LIBRARY upstream), likewise row kind="FUNCTION" pending retag.
+// All other rows in this TU are first-party FUNCTION. See
+// DEPENDENCIES.md section 1 for the LIBRARY/FUNCTION convention.
 // ============================================================
 
 extern bool qRegisterResourceData(int version, const unsigned char *tree,
