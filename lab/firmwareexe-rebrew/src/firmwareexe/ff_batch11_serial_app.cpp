@@ -34,7 +34,7 @@ public:
     void getPowerSavingMode(PrintContinueConfig &cfg);
 };
 
-CPowerSavingModeFile *PowerSavingModeFile();
+CPowerSavingModeFile &PowerSavingModeFile();
 
 class MainWindow {
 public:
@@ -424,7 +424,7 @@ void SerialObject::setTemperatureStr(QString str)
 void SerialObject::loadPowerCfgFile()
 {
     QMutexLocker locker(&m_mutex120);
-    PowerSavingModeFile()->getPowerSavingMode(m_powerCfg);
+    PowerSavingModeFile().getPowerSavingMode(m_powerCfg);
     m_powerStr124 = m_powerCfg.m_str;
 }
 
