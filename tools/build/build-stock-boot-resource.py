@@ -347,7 +347,11 @@ def audit_against_reference(gen: bytes, ref: bytes) -> None:
     print(f"  Allocated cluster diffs:         {alloc_diffs} bytes across {len(alloc_diff_clusters)} clusters: {alloc_diff_clusters}")
     print(f"  Unallocated cluster diffs:       {unalloc_diffs} bytes across {unalloc_diff_clusters} clusters (deleted files)")
     total_diffs = count_diffs(gen, ref)
-    print(f"  TOTAL differing bytes:           {total_diffs} / {len(ref)} ({100.0 * (len(ref) - total_diffs) / len(ref):.4f}% identical)")
+    # Denominator must cover the longer side: count_diffs adds the length
+    # delta, so dividing by len(ref) alone goes negative when ref is
+    # shorter than gen. Equal-size inputs (the normal audit) unchanged.
+    total_len = max(len(gen), len(ref))
+    print(f"  TOTAL differing bytes:           {total_diffs} / {total_len} ({100.0 * (total_len - total_diffs) / total_len:.4f}% identical)")
 
 
 def main() -> int:
@@ -358,20 +362,33 @@ def main() -> int:
     parser.add_argument("--audit", type=Path, default=None, help="Optional reference boot-resource.part for region-by-region diff audit")
     args = parser.parse_args()
 
-    image = build_boot_resource(args.input_dir, stock_layout=args.stock_layout)
+    # Refuse before building: build_boot_resource reads every payload and
+    # allocates the full 35 MiB image, none of which should happen when
+    # the output would overwrite the input payloads.
     output_resolved = args.output.resolve()
     input_resolved = args.input_dir.resolve()
     if output_resolved == input_resolved or input_resolved in output_resolved.parents:
-        raise SystemExit(f"Output {args.output} is inside input directory {args.input_dir}; refusing to overwrite payload files")
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_bytes(image)
+        print(f"error: Output {args.output} is inside input directory {args.input_dir}; refusing to overwrite payload files", file=sys.stderr)
+        return 1
+
+    try:
+        image = build_boot_resource(args.input_dir, stock_layout=args.stock_layout)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_bytes(image)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
 
     digest = hashlib.sha256(image).hexdigest()
     mode = "stock-layout" if args.stock_layout else "clean"
     print(f"Wrote {args.output} ({len(image)} bytes, mode={mode}, SHA-256 {digest})")
 
     if args.audit is not None:
-        audit_against_reference(image, args.audit.read_bytes())
+        try:
+            audit_against_reference(image, args.audit.read_bytes())
+        except (OSError, ValueError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
 
     return 0
 

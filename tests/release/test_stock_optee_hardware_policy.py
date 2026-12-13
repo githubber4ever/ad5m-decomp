@@ -150,12 +150,12 @@ int main(void) {
 ''')
             (out / 'entry.S').write_text('.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             subprocess.run([CROSS + 'gcc', '-c', '-mcpu=cortex-a7', '-mthumb',
-                            out / 'policy.S', '-o', out / 'policy.o'], check=True)
+                            out / 'policy.S', '-o', out / 'policy.o'], check=True, timeout=30)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.check_hardware_info',
-                            out / 'policy.o', out / 'policy.text'], check=True)
+                            out / 'policy.o', out / 'policy.text'], check=True, timeout=30)
             code = bytearray((out / 'policy.text').read_bytes())
             self.assertEqual(len(code), 336)
-            rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'policy.o'], text=True)
+            rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'policy.o'], text=True, timeout=30)
             rel_marker = "'.rel.text.check_hardware_info'"
             self.assertIn(rel_marker, rel)
             rel = rel.split(rel_marker, 1)[1].split('Relocation section', 1)[0]
@@ -165,11 +165,11 @@ int main(void) {
                 code[offset:offset + 4] = b'\0' * 4
             self.assertEqual(hashlib.sha256(code).hexdigest(),
                              'b9de6d6f32762b949a768f2915d97b7a5864b5faff8851ebaac40f9c65e9b5de')
-            unwind = subprocess.check_output([CROSS + 'readelf', '--unwind', out / 'policy.o'], text=True)
+            unwind = subprocess.check_output([CROSS + 'readelf', '--unwind', out / 'policy.o'], text=True, timeout=30)
             self.assertIn('[cantunwind]', unwind)
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-Os', '-fno-builtin',
-                            '-Wl,-e,_start', out / 'test.c', out / 'entry.S', out / 'policy.o', '-o', out / 'test'], check=True)
-            subprocess.run(['qemu-arm', out / 'test'], check=True)
+                            '-Wl,-e,_start', out / 'test.c', out / 'entry.S', out / 'policy.o', '-o', out / 'test'], check=True, timeout=60)
+            subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=15)
 
 
 if __name__ == '__main__':

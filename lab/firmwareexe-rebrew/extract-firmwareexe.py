@@ -226,7 +226,11 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
                 + "; ".join(errors)
             )
 
-    return _extract_from_tar_bytes(archive_path.read_bytes())
+    # Cap the outer archive too: nested members are capped via
+    # _read_capped, but an unbounded read_bytes() would load a crafted
+    # multi-GB .tgz/.tar into memory before any cap applies.
+    with archive_path.open("rb") as fh:
+        return _extract_from_tar_bytes(_read_capped(fh, str(archive_path)))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -272,7 +276,9 @@ def main(argv: list[str] | None = None) -> int:
     digest = hashlib.sha256(data).hexdigest()
 
     expected = args.expected_sha256
-    if expected is not None and not args.allow_any_sha256:
+    if expected is not None:
+        # Validate even with --allow-any-sha256: a malformed digest is a
+        # usage error, not something to silently ignore.
         expected = expected.strip().lower()
         if not re.fullmatch(r"[0-9a-f]{64}", expected):
             print(f"error: --expected-sha256 must be 64 hex characters: {args.expected_sha256!r}", file=sys.stderr)
