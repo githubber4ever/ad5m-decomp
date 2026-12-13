@@ -14,9 +14,16 @@
 // namespace sections in one file. Within each scope, member
 // definitions are in stock VA order and class declarations precede
 // them; release* helpers (qualified out-of-line definitions) stay
-// at TU top where they are valid. Reader::good/OurReader::good
-// below carry ADDRESS anchors but no toml SIZE row (pre-existing
-// SKIP, unchanged by this regrouping).
+// at TU top where they are valid. Reader::good (0x002b8f50) /
+// OurReader::good (0x002bbbac) below carry ADDRESS anchors but no
+// toml SIZE/cflags row yet (28B each in .symtab, both match at
+// -O0 -std=gnu++11 -fno-exceptions). Until those two rows are
+// registered with that pinned flag set, a bare per-file
+// `rebrew test` groups them under the project-default flags (no
+// -std=gnu++11) and the C++11 `Value&&` below fails to compile;
+// single-VA tests and `rebrew test <file> --cflags <pinned>` pass.
+// Registering the rows is the fix; no source spelling avoids it
+// (a pre-C++11 operator= would mangle to the wrong symbol).
 
 namespace Json {
 

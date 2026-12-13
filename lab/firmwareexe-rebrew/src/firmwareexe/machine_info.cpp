@@ -133,7 +133,11 @@ public:
 // canonical ones shared with ff_batch11_moreinfo.cpp (QDialog base
 // 0x14) and ff_batch7_extra.cpp slot_debug (m_backTimer->stop()).
 // Guarded for LP64 hosts where pointer size differs.
-#if !defined(__LP64__) && !defined(_WIN64)
+// static_assert needs C++11; these rows carry no toml cflags pin, so
+// a default-flag compile (project -O2, no -std) rejects them even
+// though the functions match. Guards emit no code, so the bytes are
+// unchanged under either flag set.
+#if !defined(__LP64__) && !defined(_WIN64) && __cplusplus >= 201103L
 static_assert(offsetof(MachineInfo, ui) == 0x14, "MachineInfo ui +0x14");
 static_assert(offsetof(MachineInfo, m_backTimer) == 0x1c, "MachineInfo m_backTimer +0x1c");
 static_assert(offsetof(QTimer, id) == 0x08, "QTimer id +0x08");
