@@ -87,8 +87,13 @@ public:
 // Offset guards (arm32: vptr 4B). Guarded so 64-bit host syntax
 // checks do not false-fail; stock target is arm32-thumb.
 #if !defined(__LP64__) && !defined(_WIN64)
+#if __cplusplus >= 201103L
 static_assert(offsetof(DrawWidget, m_x) == 0x20, "DrawWidget m_x +0x20");
 static_assert(offsetof(DrawWidget, m_y) == 0x24, "DrawWidget m_y +0x24");
+#else
+typedef char offsetof_DrwWidget_m_x[(offsetof(DrawWidget, m_x) == 0x20) ? 1 : -1];
+typedef char offsetof_DrwWidget_m_y[(offsetof(DrawWidget, m_y) == 0x24) ? 1 : -1];
+#endif
 #endif
 // ADDRESS: FIRMWAREEXE 0x00271ba8
 // SYMBOL: _ZN10DrawWidget18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
