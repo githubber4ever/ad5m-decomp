@@ -306,6 +306,10 @@ class TestPhase3EndToEndWholeDiskIntegration(unittest.TestCase):
         and (DSP_INPUTS / "dsp0.part").is_file(),
         f"Real stock inputs not present in {DSP_INPUTS} (set AD5M_DSP_INPUTS)",
     )
+    @unittest.skipUnless(
+        shutil.which("debugfs") or Path("/sbin/debugfs").is_file(),
+        "debugfs (e2fsprogs) required for ext4 verification",
+    )
     def test_full_phase3_pipeline_model_splashes_ext4_and_whole_disk_verify(self):
         board = _load_module("stock_board_data_p3", BOARD_DATA)
         fake_time = "1700000000"

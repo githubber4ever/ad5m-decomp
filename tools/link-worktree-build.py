@@ -33,6 +33,15 @@ def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
             if local_dir.exists() and local_dir.is_dir():
                 print(f"OK: {local_dir} already present")
                 return 0
+            if not primary_dir.is_dir():
+                # a1bd164 intent: preserve a correct-pointing symlink even
+                # when its target is (temporarily) missing; it becomes
+                # valid again when the primary checkout gains the dir.
+                print(
+                    f"SKIP: primary checkout {name}/ not found at {primary_dir} ({hint})",
+                    file=sys.stderr,
+                )
+                return 0
             print(f"WARN: {local_dir} is a broken symlink to {target}; removing it", file=sys.stderr)
             local_dir.unlink()
         elif not primary_dir.is_dir():
