@@ -58,3 +58,5 @@ To keep reconstruction metrics honest and cleanly separate FlashForge's propriet
 | **Klipper MCU Core** | `v0.11.0` era (identify dict generated `2023-03-17`, compiled out-of-tree) | GPL-3.0 | [`Klipper3d/klipper` (`v0.11.0`)](https://github.com/Klipper3d/klipper/tree/v0.11.0) (`src/*.c`) |
 | **Nationstech N32G45x StdPeriph SDK** | N32G45x Firmware Library (`n32g45x_*.c`, `system_n32g45x.c`) | BSD-3-Clause | Nationstech N32G45x SDK |
 | **`newlib-nano` & `libgcc`** | GNU Arm Embedded `10.3-2021.10` (GCC `10.3.1 20210824` + Binutils `2.36.1`) | BSD / GPL-3.0-with-GCC-exception | [ARM Developer (`gcc-arm-none-eabi-10.3-2021.10`)](https://developer.arm.com/-/media/Files/downloads/gnu-rm/10.3-2021.10/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2) |
+
+> **Pinned Git Submodules:** Both `Klipper v0.11.0` (`third_party/klipper`) and `Nationstech N32G45x SDK` (`third_party/n32g45x-sdk`) are pinned as shallow Git submodules under [`../../third_party/`](../../third_party/README.md) (`git submodule update --init --depth 1`).

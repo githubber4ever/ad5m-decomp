@@ -49,6 +49,8 @@ All compiled with **Linaro GCC 4.9.4 (`4.9-2017.01`, `arm-linux-gnueabi`, `-mflo
 | **`librtmp`** | RTMPDump `2.4` era | `../source/librtmp/{amf,rtmp,hashswf,log,parseurl}.c` | LGPL-2.1 | `rtmpdump.mplayerhq.hu` |
 | **`libqrencode`** | `4.0.2` (built with `-g -O2`) | `/opt/AD4/tools/qrencode-4.0.2` (17 DWARF CUs) | LGPL-2.1 | `github.com/fukuchi/libqrencode` |
 
+> **Pinned Git Submodules:** All six statically linked libraries above are pinned as shallow Git submodules under [`../../third_party/`](../../third_party/README.md) (`git submodule update --init --depth 1`), ready for direct use with `rebrew match-lib --source-dir`.
+
 ---
 
 ## 4. Dynamically Linked Dependencies (`DT_NEEDED`, 29 Shared Libraries)

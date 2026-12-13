@@ -74,6 +74,7 @@ python3 tools/build/build-stock-disk-image.py --verify build/stock-os/ad5m-stock
 ## Repository Layout
 
 - [`lab/`](lab/README.md) — Rebrew projects (`dsp-rebrew/`, `optee-rebrew/`, `firmwareexe-rebrew/`, `mcu-rebrew/`) and stock image/UI analysis helpers.
+- [`third_party/`](third_party/README.md) — Pinned, shallow Git submodules for statically linked upstream libraries (`aliyun-oss-cpp-sdk`, `paho.mqtt.c` v1.3.13, `paho.mqtt.cpp` v1.2.0, `zlib` v1.2.11, `libqrencode` v4.0.2, `rtmpdump`, `klipper` v0.11.0, `n32g45x-sdk`).
 - [`vendor/`](vendor/README.md) — Clean-room reconstructed OP-TEE standby/carrier sources & patches (`vendor/optee/`), kernel stock patches (`vendor/kernels/`), and GCC runtime sources (`vendor/runtime/`).
 - [`tools/`](tools/README.md) — Reproducible build & packing scripts in `tools/build/` for `boot0`, 2023 primary & 2025 backup U-Boot, OP-TEE, TOC1, BSP Linux 5.4.61 + `rtl8821cu.ko`, `boot-resource.part`, `env`, `boot.img`, `rootfs.ext4`, `udisk.ext4`, `reserved-gpt.bin`, and whole-disk eMMC assembly.
 - [`br-external/board/ad5m/stock/`](br-external/board/ad5m/stock/README.md) — Stock Device Trees (`kernel.dts`, `toc.dts`, `toc-backup.dts`, `u-boot-control.dts`), U-Boot environment, stock-ABI Buildroot defconfig, and rootfs overlay.
