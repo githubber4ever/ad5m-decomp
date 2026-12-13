@@ -26,15 +26,22 @@ public:
     void update();
 };
 
-class QTabWidget : public QWidget {
-public:
-    void setCurrentIndex(int index);
+class QDialog : public QWidget {
 };
 
+class QTabWidget : public QWidget {
+public:
+    void setCurrentIndex(int index); // _ZN10QTabWidget15setCurrentIndexEi
+};
+
+// Ui::Settings (Ui_Settings::setupUi @0x834c4): +0x00 "tabWidget"
+// @0x3a0d44 stored [r4]; +0x1f4 "hideCamera" @0x3a2d8c stored
+// [r4,#0x1f4] @0x8a5d8. Canonical map: ff_batch11_kb_temp.cpp Ui::Settings
+// (+0x64 tabNetwork in ff_batch8_settings_ui.cpp is aliases/same widget).
 struct SettingsUi {
-    QTabWidget *tabWidget;  // +0x00
+    QTabWidget *tabWidget; // +0x00
     uint8_t pad4[0x1f0];
-    QWidget *noCameraLabel; // +0x1f4
+    QWidget *hideCamera; // +0x1f4
 };
 
 class MainWindow {
@@ -58,12 +65,12 @@ public:
 
 extern GetConfigFile *getConfigFile();
 
-class Settings : public QWidget {
+class Settings : public QDialog { // _ZTI8Settings base _ZTI7QDialog
 public:
     uint8_t pad0[0x14];
     SettingsUi *ui;         // +0x18
     uint8_t pad1c[0x1d4];
-    bool m_cameraTabActive; // +0x1f0
+    bool m_cameraWidgetInited; // +0x1f0 (ff_batch11_kb_temp.cpp canonical name)
 
     void updateCameraPage(bool hasCamera);
 };
@@ -92,7 +99,7 @@ public:
     static PreBuild *instPreBuild; // _ZN8PreBuild12instPreBuildE, see ff_batch11_print_wifi.cpp
 };
 
-class ShowFileList : public QWidget {
+class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
     uint8_t pad0[0x10];
     QList<QString> m_selectedList; // +0x14
@@ -139,17 +146,17 @@ void ShowFileList::preBuildRemove(QString file)
 void Settings::updateCameraPage(bool hasCamera)
 {
     if (hasCamera) {
-        ui->noCameraLabel->setVisible(false);
+        ui->hideCamera->setVisible(false);
         getConfigFile()->configFile()->setCameraStatus(false);
         getConfigFile()->configFile()->setCameraVideoStatus(false);
     } else {
-        ui->noCameraLabel->setVisible(true);
+        ui->hideCamera->setVisible(true);
         MainWindow::instMainWindow->closeCamera();
         // Binary @0x75618/0x75626: movs r1,#0 before both calls (hasCamera
         // is 0 in this branch; r4-relative form would not match).
         getConfigFile()->configFile()->setCameraStatus(hasCamera);
         getConfigFile()->configFile()->setCameraVideoStatus(hasCamera);
-        if (m_cameraTabActive) {
+        if (m_cameraWidgetInited) {
             ui->tabWidget->setCurrentIndex(0);
             update();
         }

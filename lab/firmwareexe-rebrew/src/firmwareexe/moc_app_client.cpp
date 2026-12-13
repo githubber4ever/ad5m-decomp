@@ -4,6 +4,9 @@ class QObject {};
 struct QMetaObject {
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
+// Minimal QString stub (4B) preserves offsets/mangling; real
+// QtCore/qstring.h not used here (cf. ff_batch11_print_wifi.cpp
+// which includes <QtCore/QString> only in its own TU).
 class QString {
 public:
     void *d;

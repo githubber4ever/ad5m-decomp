@@ -6,12 +6,19 @@ class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-class QDialog : public QObject {
+// Canonical chain per moc_metacall.cpp/ff_batch9_qwidget_thunks.cpp:
+// QDialog:QWidget:QObject (stub QWidget adds no data members, so
+// mangling _ZN7QDialog11qt_metacall... is unchanged).
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class ShowCameraPicture : public QDialog {
+class ShowCameraPicture : public QDialog { // _ZTI17ShowCameraPicture base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
     void on_back_clicked();

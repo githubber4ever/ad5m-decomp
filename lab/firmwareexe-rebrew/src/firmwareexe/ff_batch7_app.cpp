@@ -49,6 +49,19 @@ public:
     void update();
 };
 
+// Settings/ShowFileList/MoreInfo/MachineInfo: QDialog per
+// ff_batch9_qwidget_thunks.cpp (_ZTI base _ZTI7QDialog +
+// staticMetaObject superdata) and moc_metacall.cpp dispatches.
+// Guider*/License/MaintenanceDialog/QrencodeApp/NetworkStatic/
+// ShowBigPicture/PrintCompleteDialog keep QWidget: their ctors
+// (e.g. GuiderStart 0x18c7cc) call QWidget ctor 0xdd038 directly.
+// Pad totals below use sizeof(stub QWidget)==4 (vptr only); real
+// QWidget/QDialog object size is 0x14 (QObject 8B + QWidget data),
+// so pad[0x38-4] etc. place members at the binary offsets.
+
+class QDialog : public QWidget {
+};
+
 namespace ffsdk {
 class Mutex {
 public:
@@ -171,7 +184,7 @@ struct Ui_ShowFileList {
     QWidget *selectBar; // +0x8c
 };
 
-class ShowFileList : public QWidget {
+class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
     uint8_t pad[0x3c];
     Ui_ShowFileList *ui; // +0x40
@@ -181,10 +194,10 @@ public:
     void on_usb_clicked();
 };
 
-class Settings : public QWidget {
+class Settings : public QDialog { // _ZTI8Settings base _ZTI7QDialog
 public:
     uint8_t pad[0x1ec];
-    bool m_flag; // +0x1f0
+    bool m_cameraWidgetInited; // +0x1f0 (ff_batch11_kb_temp.cpp; cleared by init*Widget, set by initSettingCameraWidget @0x75b2c)
     void initSettingCalibrationWidget();
     void initSettingFilterWidget();
     void initSettingCameraWidget();
@@ -192,12 +205,14 @@ public:
     void on_tabWidget_currentChanged(int index);
 };
 
+// Ui::MoreInfo in ff_batch11_moreinfo.cpp/flashforge_ui.cpp;
+// +0x1b0 via setVisible in on_pidStart (0x909f8).
 struct Ui_MoreInfo {
-    uint8_t pad[0x1b0];
+    uint8_t pad_[0x1b0];
     QWidget *pidBtn; // +0x1b0
 };
 
-class MoreInfo : public QWidget {
+class MoreInfo : public QDialog { // _ZTI8MoreInfo base _ZTI7QDialog
 public:
     uint8_t pad[0x10];
     Ui_MoreInfo *ui; // +0x14
@@ -227,7 +242,7 @@ public:
     void on_drop_clicked();
 };
 
-class MachineInfo : public QWidget {
+class MachineInfo : public QDialog { // _ZTI11MachineInfo base _ZTI7QDialog
 public:
     void on_btnLicense_clicked();
     void on_btnMaintain_clicked();
@@ -248,9 +263,9 @@ public:
     void initLcdDisplay();
 };
 
-class AppClient {
+class AppClient : public QObject { // _ZTI9AppClient base _ZTI7QObject (moc_app_client.cpp superdata)
 public:
-    uint8_t pad0[0x304];
+    uint8_t pad0[0x300]; // QObject stub 4B + pad -> m_mtx at +0x304 (app_client.cpp)
     pthread_mutex_t m_mtx; // +0x304
     uint8_t pad1[0x125];
     bool m_getUserInfoRunning; // +0x441
