@@ -323,8 +323,32 @@ enum Language_Type {
     LANG_POLISH = 13
 };
 
+// Canonical Ui::MainWindow head (ff_batch10_ui_core.cpp /
+// ff_batch11_mainwindow.cpp, setupUi @0x5e304 ctor PLT +
+// setObjectName per [r4,#imm] store); only the +0x88..+0x9c
+// buttons are accessed in this TU (getEnableWhenWaitMovie),
+// so the head is spelled for layout fidelity only (pad0 was
+// 0x88B opaque; sizes/offsets of accessed members unchanged).
 struct Ui_MainWindow {
-    uint8_t pad0[0x88];
+    QWidget *centralWidget;      // +0x00 "centralWidget"
+    QWidget *guiderWidget;       // +0x04 "guiderWidget"
+    QPushButton *btnNext08;      // +0x08 "Next"
+    QWidget *languageWidget;     // +0x0c "languageWidget"
+    QPushButton *btnChinese;     // +0x10
+    QPushButton *btnEnglish;     // +0x14
+    QPushButton *btnJapanese;    // +0x18
+    QPushButton *btnGerman;      // +0x1c
+    QPushButton *btnFrence;      // +0x20 (stock spelling)
+    QPushButton *btnSpanish;     // +0x24
+    QPushButton *btnKorean;      // +0x28
+    QPushButton *btnItaliano;    // +0x2c
+    QPushButton *btnPortuguese;  // +0x30
+    QPushButton *btnTurkish;     // +0x34
+    QPushButton *btnRussian;     // +0x38
+    QPushButton *btnChineseTra;  // +0x3c
+    QPushButton *btnPolish;      // +0x40 "btnPolish"
+    QPushButton *drop;           // +0x44 "drop"
+    uint8_t pad48[0x40];         // +0x48..+0x87 (selectLan..widgetBtn)
     QPushButton *btnHome;        // +0x88 (ff_batch10_ui_core.cpp Ui::MainWindow btnHome)
     QPushButton *btnSettings;    // +0x8c (w_8c/btnSettings, settings.png there)
     QPushButton *btnFilament;    // +0x90 (w_90/btnFilament, filament.png there)

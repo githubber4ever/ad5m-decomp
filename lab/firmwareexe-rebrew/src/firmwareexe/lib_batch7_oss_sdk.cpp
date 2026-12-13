@@ -3,6 +3,10 @@
 #include <string>
 #include <list>
 #include <vector>
+#include <map>
+#include <functional>
+#include <memory>
+#include <iostream>
 
 // TU ownership: AlibabaCloud::OSS model TU (-O0, -fno-exceptions per
 // rebrew-functions.toml; 212 registered VAs, e.g. 0x002d7810 first /
@@ -56,12 +60,17 @@ private:
     std::string m_fieldDelimiter;
 };
 
+// configuration() @0x350448 returns this+0x14 (20). Sibling
+// lib_batch8_oss_sdk.cpp Client: pad0_[0x8], uint64_t
+// m_requestDateOffset @+0x08, std::string m_serviceName @+0x10.
 class Client {
 public:
     const std::string &configuration() const;
 private:
-    uint8_t pad0_[0x14];
-    std::string m_configuration;
+    uint8_t pad0_[0x8];
+    uint64_t m_requestDateOffset; // +0x08 (lib_batch8_oss_sdk.cpp)
+    std::string m_serviceName;     // +0x10 (lib_batch8_oss_sdk.cpp)
+    std::string m_configuration;   // +0x14
 };
 
 class CompleteMultipartUploadRequest {
@@ -330,23 +339,35 @@ private:
     std::string m_playlistContent;
 };
 
+// HttpMessage Body() @0x2f63c8 returns this+0x1c (28). Sibling
+// lib_batch9_oss_methods.cpp: vptr +0x00, HeaderCollection
+// headers_ +0x04 (24B), shared_ptr body_ +0x1c (8B, -> +0x24).
+struct caseInsensitiveLessMsg {
+    bool operator()(const std::string &lhs, const std::string &rhs) const;
+};
+typedef std::map<std::string, std::string, caseInsensitiveLessMsg> HeaderCollectionMsg;
 class HttpMessage {
 public:
-    std::string &Body();
+    std::shared_ptr<std::iostream> &Body();
 private:
-    uint8_t pad0_[0x1c];
-    std::string m_body;
+    uint8_t pad0_[0x4];
+    HeaderCollectionMsg m_headers; // +0x04 (24B -> +0x1c)
+    std::shared_ptr<std::iostream> m_body; // +0x1c
 };
 
+// HttpRequest ResponseStreamFactory() @0x2f63e0 this+0x48,
+// TransferProgress() @0x2f63f8 this+0x58: real 16B/20B types
+// (lib_batch9_oss_methods.cpp) replace the 4B string stubs;
+// offsets/sizes unchanged (pad slots absorb the delta).
 class HttpRequest {
 public:
-    const std::string &ResponseStreamFactory() const;
-    const std::string &TransferProgress() const;
+    const std::function<std::shared_ptr<std::iostream>()> &ResponseStreamFactory() const;
+    const std::function<void(size_t, int64_t, int64_t, void *)> &TransferProgress() const;
 private:
     uint8_t pad0_[0x48];
-    std::string m_responseStreamFactory;
-    uint8_t pad1_[0xc];
-    std::string m_transferProgress;
+    std::function<std::shared_ptr<std::iostream>()> m_responseStreamFactory; // +0x48 (16B)
+    std::function<void(size_t, int64_t, int64_t, void *)> m_transferProgress; // +0x58 (16B head of 20B TransferProgress)
+    uint8_t pad1_[0x4];
 };
 
 class InitiateMultipartUploadRequest {
@@ -418,26 +439,40 @@ private:
     std::string m_recordDelimiter;
 };
 
+// Days() +0x00, CreatedBeforeDate() +0x04 (string): matches
+// lib_batch9_oss_methods.cpp LifeCycleExpiration (uint32 +
+// string, 8B). lib_batch8_oss_sdk.cpp spells +0x00 as flags
+// cleared by setCreatedBeforeDate -- same slot, kept m_days.
 class LifeCycleExpiration {
 public:
     uint32_t Days() const;
     const std::string &CreatedBeforeDate() const;
 private:
-    uint32_t m_days;
-    std::string m_createdBeforeDate;
+    uint32_t m_days;                 // +0x00
+    std::string m_createdBeforeDate; // +0x04
 };
 
+// Expiration() @0x35b68c this+0x00 (string, 4B); StorageClass()
+// +0x08 per lib_batch8_oss_sdk.cpp setStorageClass. The +0x04
+// word is pad-equivalent (no accessor names it in any TU).
 class LifeCycleTransition {
 public:
     uint32_t StorageClass() const;
     std::string &Expiration();
     const std::string &Expiration() const;
 private:
-    std::string m_expiration;
+    std::string m_expiration; // +0x00
     uint8_t pad0_[0x4];
-    uint32_t m_storageClass;
+    uint32_t m_storageClass; // +0x08
 };
 
+// Offsets verified by this TU's accessors (Expiration()
+// @0x35b6a0, AbortMultipartUpload() @0x35b6b8,
+// NoncurrentVersionExpiration() @0x35b758) and sibling
+// lib_batch9_oss_methods.cpp LifecycleRule (status word at
+// +0x08; slots at +0x0c/+0x20/+0x38). Slot types here stay
+// 4B strings (accessor return offsets identical); only the
+// +0x08 status slot is typed, symbol-neutral (word at -O0).
 class LifecycleRule {
 public:
     void setExpiredObjectDeleteMarker(bool v);
@@ -447,16 +482,16 @@ public:
     std::string &AbortMultipartUpload();
     std::string &NoncurrentVersionExpiration();
 private:
-    std::string m_id;
-    std::string m_prefix;
-    uint8_t pad0_[0x4];
-    std::string m_expiration;
+    std::string m_id;          // +0x00
+    std::string m_prefix;      // +0x04
+    uint32_t m_status;         // +0x08 (RuleStatus, lib_batch9)
+    std::string m_expiration;  // +0x0c
     uint8_t pad1_[0x10];
-    std::string m_abortMultipartUpload;
+    std::string m_abortMultipartUpload; // +0x20
     uint8_t pad2_[0x10];
-    bool m_expiredObjectDeleteMarker;
+    bool m_expiredObjectDeleteMarker; // +0x30
     uint8_t pad3_[0x3];
-    std::string m_noncurrentVersionExpiration;
+    std::string m_noncurrentVersionExpiration; // +0x38
 };
 
 // Upstream Part (model/Part.h) and LiveChannelInfo
@@ -567,16 +602,24 @@ private:
     std::string m_versionId;
 };
 
+// Sibling lib_batch9_oss_methods.cpp ObjectMetaData: two 24B
+// HeaderCollection maps at +0x00/+0x18 (C1 @0x2d7dac/D1
+// @0x2d7dd0); UserMetaData() @0x2da738 this+0x00, HttpMetaData()
+// @0x2da654 this+0x18. Return-type spelling is symbol-neutral
+// here (accessor returns a pointer in r0 at -O0).
+struct caseInsensitiveLessMeta {
+    bool operator()(const std::string &lhs, const std::string &rhs) const;
+};
+typedef std::map<std::string, std::string, caseInsensitiveLessMeta> HeaderCollectionMeta;
 class ObjectMetaData {
 public:
-    std::string &HttpMetaData();
-    const std::string &HttpMetaData() const;
-    std::string &UserMetaData();
-    const std::string &UserMetaData() const;
+    HeaderCollectionMeta &HttpMetaData();
+    const HeaderCollectionMeta &HttpMetaData() const;
+    HeaderCollectionMeta &UserMetaData();
+    const HeaderCollectionMeta &UserMetaData() const;
 private:
-    std::string m_userMetaData;
-    uint8_t pad0_[0x14];
-    std::string m_httpMetaData;
+    HeaderCollectionMeta m_userMetaData; // +0x00 (24B)
+    HeaderCollectionMeta m_httpMetaData; // +0x18 (24B)
 };
 
 class OssBucketRequest {
@@ -782,12 +825,15 @@ private:
     std::string m_canonicalString;
 };
 
+// type() @0x3501ac returns the word at +0x04; sibling
+// lib_batch8_oss_sdk.cpp Signer has strings at +0x08/+0x0c --
+// no accessor in this TU reaches them, kept pad.
 class Signer {
 public:
     uint32_t type() const;
 private:
     uint8_t pad0_[0x4];
-    uint32_t m_type;
+    uint32_t m_type; // +0x04
 };
 
 class Tag {
@@ -866,28 +912,28 @@ std::string &AlibabaCloud::OSS::PutObjectRequest::MetaData()
 
 // ADDRESS: FIRMWAREEXE 0x002da654
 // SYMBOL: _ZN12AlibabaCloud3OSS14ObjectMetaData12HttpMetaDataEv
-std::string &AlibabaCloud::OSS::ObjectMetaData::HttpMetaData()
+HeaderCollectionMeta &AlibabaCloud::OSS::ObjectMetaData::HttpMetaData()
 {
     return m_httpMetaData;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002da66c
 // SYMBOL: _ZNK12AlibabaCloud3OSS14ObjectMetaData12HttpMetaDataEv
-const std::string &AlibabaCloud::OSS::ObjectMetaData::HttpMetaData() const
+const HeaderCollectionMeta &AlibabaCloud::OSS::ObjectMetaData::HttpMetaData() const
 {
     return m_httpMetaData;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002da738
 // SYMBOL: _ZN12AlibabaCloud3OSS14ObjectMetaData12UserMetaDataEv
-std::string &AlibabaCloud::OSS::ObjectMetaData::UserMetaData()
+HeaderCollectionMeta &AlibabaCloud::OSS::ObjectMetaData::UserMetaData()
 {
     return m_userMetaData;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002da74c
 // SYMBOL: _ZNK12AlibabaCloud3OSS14ObjectMetaData12UserMetaDataEv
-const std::string &AlibabaCloud::OSS::ObjectMetaData::UserMetaData() const
+const HeaderCollectionMeta &AlibabaCloud::OSS::ObjectMetaData::UserMetaData() const
 {
     return m_userMetaData;
 }
@@ -1104,21 +1150,21 @@ void AlibabaCloud::OSS::ServiceRequest::setFlags(int v)
 
 // ADDRESS: FIRMWAREEXE 0x002f63c8
 // SYMBOL: _ZN12AlibabaCloud3OSS11HttpMessage4BodyEv
-std::string &AlibabaCloud::OSS::HttpMessage::Body()
+std::shared_ptr<std::iostream> &AlibabaCloud::OSS::HttpMessage::Body()
 {
     return m_body;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f63e0
 // SYMBOL: _ZNK12AlibabaCloud3OSS11HttpRequest21ResponseStreamFactoryEv
-const std::string &AlibabaCloud::OSS::HttpRequest::ResponseStreamFactory() const
+const std::function<std::shared_ptr<std::iostream>()> &AlibabaCloud::OSS::HttpRequest::ResponseStreamFactory() const
 {
     return m_responseStreamFactory;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f63f8
 // SYMBOL: _ZNK12AlibabaCloud3OSS11HttpRequest16TransferProgressEv
-const std::string &AlibabaCloud::OSS::HttpRequest::TransferProgress() const
+const std::function<void(size_t, int64_t, int64_t, void *)> &AlibabaCloud::OSS::HttpRequest::TransferProgress() const
 {
     return m_transferProgress;
 }
