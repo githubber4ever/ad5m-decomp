@@ -1,4 +1,13 @@
 struct QMetaObject {
+// TU boundary (consolidation review): generated moc_UnloadFilament
+// unit, single class (UnloadFilament qt_static_metacall
+// .part.0 @0x26b418 + wrapper @0x26b488, -O2). Renaming to the
+// class-owned moc_unloadfilament.cpp needs a rebrew rehome, which
+// refuses C++ method names even for the current file (probe on
+// ff_batch10_ui_core.cpp: does-not-define
+// MainWindow::guiderPrintResult); keep ff_batch9_moc19.cpp binding
+// until rehome handles .cpp methods. Do not merge with -O0 or
+// Qt-include TUs.
     enum Call { InvokeMetaMethod = 0 };
 };
 // Enumerator names evidenced by UnloadFilament slot names below

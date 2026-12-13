@@ -1,4 +1,20 @@
 #include <QtCore/QCoreApplication>
+// TU boundary (consolidation review): mixed-class -O2 Qt-include
+// fragment (WifiInfo/Wifi 0xdc23c.., HotPlug 0xcd434.., PreBuild
+// 0x99a18.., ShowFileList 0x67988.., NetworkWifi 0xdc690..,
+// ShowCameraPicture 0x16cdcc.., PlayCameraVideo 0x178720/0x178788,
+// Print 0x12f0b4.., HttpCmdManager 0x1d58e0), all rows
+// -O2 -ffunction-sections with real Qt 4.8.6 headers per
+// rebrew-functions.toml. Splitting per class into wifi_info.cpp/
+// print_ui.cpp/settings_ui.cpp needs a rebrew rehome, which
+// refuses C++ method names even for the current file (probe:
+// does-not-define MainWindow::guiderPrintResult on an owning TU;
+// colon-NAME form corrupts the mangled symbol -- see
+// ff_batch8_singletons.cpp header). Keep as-is until rehome handles
+// .cpp methods; do not merge -O0 ffsdk or stub-Qt TUs here
+// (different cflags). Unanchored Print::mainDoPrintSetControl copy
+// below stays unanchored: its VA (0x13b028) is bound to
+// ff_batch8_ui_extra.cpp.
 #include <QtCore/QList>
 #include <QtCore/QMutex>
 #include <QtCore/QMutexLocker>
