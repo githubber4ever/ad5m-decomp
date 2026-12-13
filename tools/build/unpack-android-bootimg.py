@@ -77,6 +77,10 @@ def main(argv: list[str]) -> int:
             sys.stderr.write(f"ERROR: bad magic {magic!r}\n")
             return 1
 
+        if page_size == 0 or page_size & (page_size - 1):
+            sys.stderr.write(f"ERROR: invalid page_size {page_size}\n")
+            return 1
+
         name = name.rstrip(b"\x00").decode("utf-8", "replace")
         cmdline = cmdline.rstrip(b"\x00").decode("utf-8", "replace")
         extra_cmdline = extra_cmdline.rstrip(b"\x00").decode("utf-8", "replace")
@@ -97,15 +101,22 @@ def main(argv: list[str]) -> int:
         ramdisk_off = kernel_off  + align_up(kernel_size,  page_size)
         second_off  = ramdisk_off + align_up(ramdisk_size, page_size)
 
-        def slice_to(path: Path, off: int, size: int) -> None:
+        def slice_to(path: Path, off: int, size: int) -> bool:
             f.seek(off)
             data = f.read(size) if size else b""
+            if len(data) != size:
+                sys.stderr.write(f"ERROR: short read on {path.name}: expected {size} bytes at {off}, got {len(data)}\n")
+                return False
             path.write_bytes(data)
             sys.stderr.write(f"[unpack] wrote {path}  ({len(data)} bytes)\n")
+            return True
 
-        slice_to(outdir / "kernel",  kernel_off,  kernel_size)
-        slice_to(outdir / "ramdisk", ramdisk_off, ramdisk_size)
-        slice_to(outdir / "second",  second_off,  second_size)
+        if not slice_to(outdir / "kernel",  kernel_off,  kernel_size):
+            return 1
+        if not slice_to(outdir / "ramdisk", ramdisk_off, ramdisk_size):
+            return 1
+        if not slice_to(outdir / "second",  second_off,  second_size):
+            return 1
 
         cfg = outdir / "bootimg.cfg"
         cfg.write_text(
