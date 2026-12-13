@@ -13,7 +13,10 @@ extern uint8_t ff_button0_state;
 extern uint8_t ff_eboard_swtimer_flag;
 #else
 extern void uart5_dma_send_10(void);
-extern uint8_t uart5_tx_buf[16];
+/* Definition (compile_time_request.c, .data): uint8_t uart5_tx_buf[12];
+ * extern [16] here disagreed in size with ff_uart_dma.c's [12]. Index
+ * accesses below stay within [0,8), so no codegen change. */
+extern uint8_t uart5_tx_buf[12];
 extern uint8_t ff_button0_state;
 extern uint8_t ff_loadcell_h1_ack;
 extern uint8_t ff_button1_state;
