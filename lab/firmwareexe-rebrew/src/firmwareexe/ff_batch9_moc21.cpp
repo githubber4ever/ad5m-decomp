@@ -7,9 +7,10 @@
 // from moc_language.cpp/camera_ui.cpp: merging distinct moc TUs or
 // -O0/-O2-mismatched helpers would collapse the -O2 .part.0 split
 // (see qt_metacall comment below). A file rename to
-// moc_show_camera_picture.cpp needs a rebrew rehome/rebind, which
-// currently refuses .cpp sources (project discovers only .c), so
-// the ff_batch9_moc21.cpp binding is retained until that is fixed
+// moc_show_camera_picture.cpp needs a rebrew rehome, which verified
+// 2026-12-13 still refuses C++ method names ("does not define
+// ShowCameraPicture::qt_static_metacall" even for the current file),
+// so the ff_batch9_moc21.cpp binding is retained until that is fixed
 // (same blocker as ff_batch9_app_o2b.cpp AppClient slot).
 
 struct QMetaObject {

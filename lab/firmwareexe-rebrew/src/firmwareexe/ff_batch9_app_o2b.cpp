@@ -5,11 +5,17 @@
 // -O2 -ffunction-sections (rebrew-functions.toml) but no Qt includes, so
 // they must not merge with the -O2 Qt-include TUs (ff_batch11_serial_app,
 // settings_ui) nor with -O0 ffsdk/OSS TUs. AppClient::appFastUpdateStatus
-// is VA-contiguous with the AppClient cluster in ff_batch11_serial_app
-// (0x001b1264-0x001b1d2c); a binding move needs rebind (currently blocked:
-// project discovers only .c sources, so rebind refuses .cpp), so keep the
-// binding until fixed. preAutoCalibration (0x0007ac1c, 148B) is bound
-// via its ADDRESS/SYMBOL annotations below and verified RELOC.
+// (0x1b11a0) is VA-contiguous with plain AppClient rows in
+// app_client.cpp (0x1b1184 getPostStatusThreadExit / 0x1b11ac
+// getQuickPost, same -O2 no-Qt flags except -ffunction-sections) and
+// Qt AppClient slots in ff_batch11_serial_app.cpp (0x1b1264+); verified
+// 2026-12-13 that `rebrew source rehome` still refuses C++ method names
+// ("does not define AppClient::appFastUpdateStatus" even for the current
+// file, while free-func downloadProgress rehoming succeeds), so the
+// binding stays here until rehome handles .cpp methods. Duplicating the
+// body into app_client.cpp fails test with anchor/binding conflict.
+// preAutoCalibration (0x0007ac1c, 148B) is bound via its ADDRESS/SYMBOL
+// annotations below and verified RELOC.
 
 #include <stdint.h>
 #include <stddef.h>
@@ -262,6 +268,8 @@ void AppClient::appFastUpdateStatus()
     pthread_mutex_unlock(&m_quickPostMutex);
 }
 
+// review-loop: keep - keeps appFastUpdateStatus out-of-line (12B) via
+// external calls; deleting this helper collapses it to SIZE_MISMATCH.
 void _trigger_appFastUpdateStatus1(AppClient *c, int k)
 {
     if (k == 1) c->appFastUpdateStatus();
