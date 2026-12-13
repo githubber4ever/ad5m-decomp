@@ -4,6 +4,7 @@ struct QMetaObject {
 
 class QObject {
 public:
+    virtual ~QObject();
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
