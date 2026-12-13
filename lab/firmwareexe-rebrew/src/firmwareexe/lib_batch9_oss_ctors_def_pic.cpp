@@ -8,11 +8,38 @@
 namespace AlibabaCloud {
 namespace OSS {
 
+// Base classes are the stock ones (typeinfo bases in firmwareExe
+// .symtab/.data.rel.ro: OssResult 8B root, OssObjectResult : OssResult,
+// ServiceRequest 8B root, OssRequest : ServiceRequest with the 7
+// const virtuals in _ZTV...OssRequestE slot order); the first pad in
+// each derived class absorbs only the remainder past its true base.
 // _M is the 4-byte word stand-in for each OSS member's type (std::string,
 // int64_t, bool+pad, ...) so default-ctor codegen (only the explicit
 // scalar stores in each ctor are emitted) matches; it is not a real type.
 struct _M { uint32_t d_; _M(); };
-class _VBase { public: _VBase(); virtual ~_VBase(); };
+
+class OssResult {
+public:
+    OssResult();
+    virtual ~OssResult();
+private:
+    uint8_t f0_;
+    uint8_t p0_[3];
+    _M f1_;
+};
+// ADDRESS: FIRMWAREEXE 0x00320ae0
+// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultC1Ev
+OssResult::OssResult() : f0_(0) {}
+
+class OssObjectResult : public OssResult {
+public:
+    OssObjectResult();
+private:
+    _M f0_;
+};
+// ADDRESS: FIRMWAREEXE 0x00320be8
+// SYMBOL: _ZN12AlibabaCloud3OSS15OssObjectResultC1Ev
+OssObjectResult::OssObjectResult() {}
 
 class RetryStrategy {
 public:
@@ -24,11 +51,24 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS13RetryStrategyC1Ev
 RetryStrategy::RetryStrategy() {}
 
-class OssRequest : public _VBase {
+class ServiceRequest {
 public:
-    OssRequest();
+    ServiceRequest();
+    virtual ~ServiceRequest();
 private:
     uint8_t p0_[44];
+};
+class OssRequest : public ServiceRequest {
+public:
+    OssRequest();
+    virtual const _M &Headers() const;
+    virtual const _M &Parameters() const;
+    virtual const _M &Body() const;
+    virtual const _M &validate() const;
+    virtual const _M &payload() const;
+    virtual const _M &specialHeaders() const;
+    virtual const _M &specialParameters() const;
+private:
     _M f0_;
     _M f1_;
 };
@@ -46,11 +86,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS19CredentialsProviderC1Ev
 CredentialsProvider::CredentialsProvider() {}
 
-class ListBucketsRequest : public _VBase {
+class ListBucketsRequest : public OssRequest {
 public:
     ListBucketsRequest();
 private:
-    uint8_t p0_[52];
     _M f0_;
     uint8_t f1_;
     uint8_t p1_[3];
@@ -81,7 +120,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS13ServiceResultC1Ev
 ServiceResult::ServiceResult() {}
 
-class SetObjectTaggingResult : public _VBase {
+class SetObjectTaggingResult : public OssObjectResult {
 public:
     SetObjectTaggingResult();
 private:
@@ -90,7 +129,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS22SetObjectTaggingResultC1Ev
 SetObjectTaggingResult::SetObjectTaggingResult() {}
 
-class DeleteObjectTaggingResult : public _VBase {
+class DeleteObjectTaggingResult : public OssObjectResult {
 public:
     DeleteObjectTaggingResult();
 private:
@@ -99,7 +138,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS25DeleteObjectTaggingResultC1Ev
 DeleteObjectTaggingResult::DeleteObjectTaggingResult() {}
 
-class VoidResult : public _VBase {
+class VoidResult : public OssResult {
 public:
     VoidResult();
 private:
@@ -107,30 +146,6 @@ private:
 // ADDRESS: FIRMWAREEXE 0x00316a94
 // SYMBOL: _ZN12AlibabaCloud3OSS10VoidResultC1Ev
 VoidResult::VoidResult() {}
-
-class OssResult {
-public:
-    OssResult();
-    virtual ~OssResult();
-private:
-    uint8_t f0_;
-    uint8_t p0_[3];
-    _M f1_;
-};
-// ADDRESS: FIRMWAREEXE 0x00320ae0
-// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultC1Ev
-OssResult::OssResult() : f0_(0) {}
-
-class OssObjectResult : public _VBase {
-public:
-    OssObjectResult();
-private:
-    uint8_t p0_[8];
-    _M f0_;
-};
-// ADDRESS: FIRMWAREEXE 0x00320be8
-// SYMBOL: _ZN12AlibabaCloud3OSS15OssObjectResultC1Ev
-OssObjectResult::OssObjectResult() {}
 
 class HttpMessage {
 public:
@@ -155,11 +170,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS8ExecutorC1Ev
 Executor::Executor() {}
 
-class ListBucketsResult : public _VBase {
+class ListBucketsResult : public OssResult {
 public:
     ListBucketsResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     _M f1_;
     _M f2_;
@@ -172,11 +186,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS17ListBucketsResultC1Ev
 ListBucketsResult::ListBucketsResult() : f3_(0), f4_(0) {}
 
-class GetBucketWormResult : public _VBase {
+class GetBucketWormResult : public OssResult {
 public:
     GetBucketWormResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     _M f1_;
     _M f2_;
@@ -186,22 +199,20 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketWormResultC1Ev
 GetBucketWormResult::GetBucketWormResult() : f3_(0) {}
 
-class GetBucketInventoryConfigurationResult : public _VBase {
+class GetBucketInventoryConfigurationResult : public OssResult {
 public:
     GetBucketInventoryConfigurationResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x00357a00
 // SYMBOL: _ZN12AlibabaCloud3OSS37GetBucketInventoryConfigurationResultC1Ev
 GetBucketInventoryConfigurationResult::GetBucketInventoryConfigurationResult() {}
 
-class GetBucketInfoResult : public _VBase {
+class GetBucketInfoResult : public OssResult {
 public:
     GetBucketInfoResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     _M f1_;
     _M f2_;
@@ -220,51 +231,48 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketInfoResultC1Ev
 GetBucketInfoResult::GetBucketInfoResult() : f6_(0), f8_(0), f10_(0) {}
 
-class InitiateBucketWormResult : public _VBase {
+class InitiateBucketWormResult : public OssResult {
 public:
     InitiateBucketWormResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x00359cb4
 // SYMBOL: _ZN12AlibabaCloud3OSS24InitiateBucketWormResultC1Ev
 InitiateBucketWormResult::InitiateBucketWormResult() {}
 
-class GetBucketAclResult : public _VBase {
+class GetBucketAclResult : public OssResult {
 public:
     GetBucketAclResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x00359e54
 // SYMBOL: _ZN12AlibabaCloud3OSS18GetBucketAclResultC1Ev
 GetBucketAclResult::GetBucketAclResult() {}
 
-class GetBucketEncryptionResult : public _VBase {
+class GetBucketEncryptionResult : public OssResult {
 public:
     GetBucketEncryptionResult();
 private:
-    uint8_t p0_[12];
+    uint8_t p0_[4];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x0035a1dc
 // SYMBOL: _ZN12AlibabaCloud3OSS25GetBucketEncryptionResultC1Ev
 GetBucketEncryptionResult::GetBucketEncryptionResult() {}
 
-class GetBucketRefererResult : public _VBase {
+class GetBucketRefererResult : public OssResult {
 public:
     GetBucketRefererResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x0035a49c
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketRefererResultC1Ev
 GetBucketRefererResult::GetBucketRefererResult() {}
 
-class GetBucketPaymentResult : public _VBase {
+class GetBucketPaymentResult : public OssResult {
 public:
     GetBucketPaymentResult();
 private:
@@ -273,66 +281,60 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketPaymentResultC1Ev
 GetBucketPaymentResult::GetBucketPaymentResult() {}
 
-class GetBucketLifecycleResult : public _VBase {
+class GetBucketLifecycleResult : public OssResult {
 public:
     GetBucketLifecycleResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x0035a9fc
 // SYMBOL: _ZN12AlibabaCloud3OSS24GetBucketLifecycleResultC1Ev
 GetBucketLifecycleResult::GetBucketLifecycleResult() {}
 
-class GetBucketCorsResult : public _VBase {
+class GetBucketCorsResult : public OssResult {
 public:
     GetBucketCorsResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x0035cee4
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketCorsResultC1Ev
 GetBucketCorsResult::GetBucketCorsResult() {}
 
-class GetBucketVersioningResult : public _VBase {
+class GetBucketVersioningResult : public OssResult {
 public:
     GetBucketVersioningResult();
 private:
-    uint8_t p0_[8];
     uint32_t f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x0035d4bc
 // SYMBOL: _ZN12AlibabaCloud3OSS25GetBucketVersioningResultC1Ev
 GetBucketVersioningResult::GetBucketVersioningResult() : f0_(0) {}
 
-class GetBucketLocationResult : public _VBase {
+class GetBucketLocationResult : public OssResult {
 public:
     GetBucketLocationResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x0035d708
 // SYMBOL: _ZN12AlibabaCloud3OSS23GetBucketLocationResultC1Ev
 GetBucketLocationResult::GetBucketLocationResult() {}
 
-class GetBucketTaggingResult : public _VBase {
+class GetBucketTaggingResult : public OssResult {
 public:
     GetBucketTaggingResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x0035d938
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketTaggingResultC1Ev
 GetBucketTaggingResult::GetBucketTaggingResult() {}
 
-class ListBucketInventoryConfigurationsResult : public _VBase {
+class ListBucketInventoryConfigurationsResult : public OssResult {
 public:
     ListBucketInventoryConfigurationsResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     uint8_t p1_[12];
     _M f1_;
@@ -341,22 +343,20 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS39ListBucketInventoryConfigurationsResultC1Ev
 ListBucketInventoryConfigurationsResult::ListBucketInventoryConfigurationsResult() {}
 
-class GetBucketPolicyResult : public _VBase {
+class GetBucketPolicyResult : public OssResult {
 public:
     GetBucketPolicyResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x0035efb0
 // SYMBOL: _ZN12AlibabaCloud3OSS21GetBucketPolicyResultC1Ev
 GetBucketPolicyResult::GetBucketPolicyResult() {}
 
-class GetBucketLoggingResult : public _VBase {
+class GetBucketLoggingResult : public OssResult {
 public:
     GetBucketLoggingResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     _M f1_;
 };
@@ -364,11 +364,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketLoggingResultC1Ev
 GetBucketLoggingResult::GetBucketLoggingResult() {}
 
-class GetBucketWebsiteResult : public _VBase {
+class GetBucketWebsiteResult : public OssResult {
 public:
     GetBucketWebsiteResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     _M f1_;
 };
@@ -376,22 +375,21 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketWebsiteResultC1Ev
 GetBucketWebsiteResult::GetBucketWebsiteResult() {}
 
-class GetBucketQosInfoResult : public _VBase {
+class GetBucketQosInfoResult : public OssResult {
 public:
     GetBucketQosInfoResult();
 private:
-    uint8_t p0_[12];
+    uint8_t p0_[4];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x0035f724
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketQosInfoResultC1Ev
 GetBucketQosInfoResult::GetBucketQosInfoResult() {}
 
-class GetUserQosInfoResult : public _VBase {
+class GetUserQosInfoResult : public OssResult {
 public:
     GetUserQosInfoResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     _M f1_;
 };
@@ -399,11 +397,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS20GetUserQosInfoResultC1Ev
 GetUserQosInfoResult::GetUserQosInfoResult() {}
 
-class ListObjectVersionsResult : public _VBase {
+class ListObjectVersionsResult : public OssResult {
 public:
     ListObjectVersionsResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     _M f1_;
     _M f2_;
@@ -425,18 +422,17 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS24ListObjectVersionsResultC1Ev
 ListObjectVersionsResult::ListObjectVersionsResult() : f8_(0), f9_(0) {}
 
-class DeleteObjectResult : public _VBase {
+class DeleteObjectResult : public OssObjectResult {
 public:
     DeleteObjectResult();
 private:
-    uint8_t p0_[12];
     uint8_t f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x00362cac
 // SYMBOL: _ZN12AlibabaCloud3OSS18DeleteObjectResultC1Ev
 DeleteObjectResult::DeleteObjectResult() : f0_(0) {}
 
-class RestoreObjectResult : public _VBase {
+class RestoreObjectResult : public OssObjectResult {
 public:
     RestoreObjectResult();
 private:
@@ -445,33 +441,30 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS19RestoreObjectResultC1Ev
 RestoreObjectResult::RestoreObjectResult() {}
 
-class GetObjectAclResult : public _VBase {
+class GetObjectAclResult : public OssObjectResult {
 public:
     GetObjectAclResult();
 private:
-    uint8_t p0_[12];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x00363114
 // SYMBOL: _ZN12AlibabaCloud3OSS18GetObjectAclResultC1Ev
 GetObjectAclResult::GetObjectAclResult() {}
 
-class GetObjectTaggingResult : public _VBase {
+class GetObjectTaggingResult : public OssObjectResult {
 public:
     GetObjectTaggingResult();
 private:
-    uint8_t p0_[12];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x00363544
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetObjectTaggingResultC1Ev
 GetObjectTaggingResult::GetObjectTaggingResult() {}
 
-class ListObjectsV2Result : public _VBase {
+class ListObjectsV2Result : public OssResult {
 public:
     ListObjectsV2Result();
 private:
-    uint8_t p0_[8];
     _M f0_;
     _M f1_;
     _M f2_;
@@ -491,11 +484,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS19ListObjectsV2ResultC1Ev
 ListObjectsV2Result::ListObjectsV2Result() : f7_(0), f8_(0), f9_(0) {}
 
-class DeleteObjectVersionsResult : public _VBase {
+class DeleteObjectVersionsResult : public OssResult {
 public:
     DeleteObjectVersionsResult();
 private:
-    uint8_t p0_[8];
     uint8_t f0_;
     uint8_t p1_[3];
     _M f1_;
@@ -504,11 +496,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS26DeleteObjectVersionsResultC1Ev
 DeleteObjectVersionsResult::DeleteObjectVersionsResult() : f0_(0) {}
 
-class GetObjectResult : public _VBase {
+class GetObjectResult : public OssObjectResult {
 public:
     GetObjectResult();
 private:
-    uint8_t p0_[12];
     _M f0_;
     _M f1_;
     _M f2_;
@@ -519,11 +510,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS15GetObjectResultC1Ev
 GetObjectResult::GetObjectResult() {}
 
-class DeleteObjectsResult : public _VBase {
+class DeleteObjectsResult : public OssResult {
 public:
     DeleteObjectsResult();
 private:
-    uint8_t p0_[8];
     uint8_t f0_;
     uint8_t p1_[3];
     _M f1_;
@@ -532,7 +522,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS19DeleteObjectsResultC1Ev
 DeleteObjectsResult::DeleteObjectsResult() : f0_(0) {}
 
-class SetObjectAclResult : public _VBase {
+class SetObjectAclResult : public OssObjectResult {
 public:
     SetObjectAclResult();
 private:
@@ -541,11 +531,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS18SetObjectAclResultC1Ev
 SetObjectAclResult::SetObjectAclResult() {}
 
-class CopyObjectResult : public _VBase {
+class CopyObjectResult : public OssObjectResult {
 public:
     CopyObjectResult();
 private:
-    uint8_t p0_[12];
     _M f0_;
     _M f1_;
     _M f2_;
@@ -554,11 +543,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS16CopyObjectResultC1Ev
 CopyObjectResult::CopyObjectResult() {}
 
-class ListObjectsResult : public _VBase {
+class ListObjectsResult : public OssResult {
 public:
     ListObjectsResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     _M f1_;
     _M f2_;
@@ -576,22 +564,20 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS17ListObjectsResultC1Ev
 ListObjectsResult::ListObjectsResult() : f6_(0), f7_(0) {}
 
-class CreateSymlinkResult : public _VBase {
+class CreateSymlinkResult : public OssObjectResult {
 public:
     CreateSymlinkResult();
 private:
-    uint8_t p0_[12];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x00369c48
 // SYMBOL: _ZN12AlibabaCloud3OSS19CreateSymlinkResultC1Ev
 CreateSymlinkResult::CreateSymlinkResult() {}
 
-class GetSymlinkResult : public _VBase {
+class GetSymlinkResult : public OssObjectResult {
 public:
     GetSymlinkResult();
 private:
-    uint8_t p0_[12];
     _M f0_;
     _M f1_;
 };
@@ -613,11 +599,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS12OutputFormatC1Ev
 OutputFormat::OutputFormat() : f0_(0), f1_(0), f2_(1), f3_(0) {}
 
-class ListMultipartUploadsResult : public _VBase {
+class ListMultipartUploadsResult : public OssResult {
 public:
     ListMultipartUploadsResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     _M f1_;
     _M f2_;
@@ -635,11 +620,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS26ListMultipartUploadsResultC1Ev
 ListMultipartUploadsResult::ListMultipartUploadsResult() : f6_(0), f7_(0) {}
 
-class InitiateMultipartUploadResult : public _VBase {
+class InitiateMultipartUploadResult : public OssResult {
 public:
     InitiateMultipartUploadResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     _M f1_;
     _M f2_;
@@ -649,11 +633,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS29InitiateMultipartUploadResultC1Ev
 InitiateMultipartUploadResult::InitiateMultipartUploadResult() {}
 
-class UploadPartCopyResult : public _VBase {
+class UploadPartCopyResult : public OssObjectResult {
 public:
     UploadPartCopyResult();
 private:
-    uint8_t p0_[12];
     _M f0_;
     _M f1_;
     _M f2_;
@@ -662,11 +645,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS20UploadPartCopyResultC1Ev
 UploadPartCopyResult::UploadPartCopyResult() {}
 
-class ListPartsResult : public _VBase {
+class ListPartsResult : public OssResult {
 public:
     ListPartsResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     uint32_t f1_;
     uint32_t f2_;
@@ -682,11 +664,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS15ListPartsResultC1Ev
 ListPartsResult::ListPartsResult() : f1_(0), f2_(0), f3_(0), f7_(0) {}
 
-class PutLiveChannelResult : public _VBase {
+class PutLiveChannelResult : public OssResult {
 public:
     PutLiveChannelResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     _M f1_;
 };
@@ -694,11 +675,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS20PutLiveChannelResultC1Ev
 PutLiveChannelResult::PutLiveChannelResult() {}
 
-class ListLiveChannelResult : public _VBase {
+class ListLiveChannelResult : public OssResult {
 public:
     ListLiveChannelResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
     _M f1_;
     _M f2_;
@@ -710,22 +690,20 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS21ListLiveChannelResultC1Ev
 ListLiveChannelResult::ListLiveChannelResult() : f4_(0) {}
 
-class GetLiveChannelHistoryResult : public _VBase {
+class GetLiveChannelHistoryResult : public OssResult {
 public:
     GetLiveChannelHistoryResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x00370ca0
 // SYMBOL: _ZN12AlibabaCloud3OSS27GetLiveChannelHistoryResultC1Ev
 GetLiveChannelHistoryResult::GetLiveChannelHistoryResult() {}
 
-class GetVodPlaylistResult : public _VBase {
+class GetVodPlaylistResult : public OssResult {
 public:
     GetVodPlaylistResult();
 private:
-    uint8_t p0_[8];
     _M f0_;
 };
 // ADDRESS: FIRMWAREEXE 0x003716a4

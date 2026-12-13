@@ -201,14 +201,13 @@ bool AlibabaCloud::OSS::tinyxml2::XMLUtil::IsUTF8Continuation(const char p)
 
 class XMLNode {
 public:
-    // Stock layout (ctor 0x34ac9c, _ZTVN...XMLNodeE 0x69e040 80B):
-    // vptr +0x00, then _document/_parent/_value(StrPair 12B)/_parseLineNum/
-    // _firstChild/_lastChild/_prev/_next/_userData/_memPool. No virtual
-    // dtor: stock vtable starts at ToElement (vptr+0x00), slots 14-16 are
-    // __cxa_pure_virtual (ShallowClone/ShallowEqual/Accept). Declaring
-    // `virtual ~XMLNode()` here would shift every slot by 2. Members below
-    // keep identical offsets/sizes, so getter/To* codegen is unchanged.
-    ~XMLNode();
+    // Stock layout (ctor 0x34ac9c, _ZTVN...XMLNodeE 0x69e040 80B, 18 slots):
+    // slots 0-11 To* (non-const then const), 12-14 pure ShallowClone/
+    // ShallowEqual/Accept, 15-16 virtual dtor (NULL in abstract base
+    // vtable, derived D1/D0 in concrete vtables), 17 ParseDeep. The
+    // dtor must be declared between Accept and ParseDeep: declaring it
+    // first would shift every slot by 2. Members below keep identical
+    // offsets/sizes (vptr +0x00 .. _memPool +0x30, total 0x34).
 
     XMLDocument *_document;  // +0x04
     XMLNode *_parent;        // +0x08
@@ -234,6 +233,11 @@ public:
     virtual const XMLDocument *ToDocument() const;
     virtual const XMLDeclaration *ToDeclaration() const;
     virtual const XMLUnknown *ToUnknown() const;
+    virtual XMLNode *ShallowClone(XMLDocument *document) const = 0;
+    virtual bool ShallowEqual(const XMLNode *compare) const = 0;
+    virtual bool Accept(XMLVisitor *visitor) const = 0;
+    virtual ~XMLNode();
+    virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
     const XMLNode *Parent() const;
     const XMLNode *FirstChild() const;
     XMLNode *FirstChild();
