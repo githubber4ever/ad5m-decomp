@@ -47,11 +47,15 @@ def image(path):
 def read(sections, address, size):
     for _, origin, length, kind, data in sections:
         if origin <= address and address + size <= origin + length:
-            return (
-                bytes(size)
-                if kind == "SHT_NOBITS"
-                else data[address - origin : address - origin + size]
-            )
+            if kind == "SHT_NOBITS":
+                return bytes(size)
+            chunk = data[address - origin : address - origin + size]
+            if len(chunk) != size:
+                raise ValueError(
+                    f"section at {origin:#x} is truncated: "
+                    f"need {size} bytes at {address:#x}, got {len(chunk)}"
+                )
+            return chunk
     raise ValueError(f"unmapped component range {address:#x}+{size:#x}")
 
 

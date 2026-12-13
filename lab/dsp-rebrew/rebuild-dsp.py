@@ -89,8 +89,18 @@ def parse_elf32_sections(data: bytes) -> list[dict[str, object]]:
             raise ValueError(f"truncated ELF section header {i}: {exc}") from exc
         if sh_name >= len(shstr):
             raise ValueError(f"ELF section {i} name offset {sh_name} past string table")
-        end = shstr.index(b"\x00", sh_name)
+        try:
+            end = shstr.index(b"\x00", sh_name)
+        except ValueError:
+            raise ValueError(
+                f"ELF section {i} name at offset {sh_name} is not NUL-terminated"
+            ) from None
         name = shstr[sh_name:end].decode("ascii", errors="replace")
+        if sh_type not in (0, 8) and sh_offset + sh_size > len(data):
+            raise ValueError(
+                f"ELF section {i} ({name}) bytes extend past end of file: "
+                f"offset {sh_offset} + size {sh_size} > {len(data)}"
+            )
         sec_bytes = b"" if sh_type in (0, 8) else data[sh_offset : sh_offset + sh_size]
         sections.append(
             {

@@ -61,9 +61,11 @@ def main():
             if row.get("zero_fill"):
                 continue
             address = int(row["address"], 16)
-            start, _, offset = next(
-                s for s in sections if s[0] <= address < s[0] + s[1]
+            match = next(
+                (s for s in sections if s[0] <= address < s[0] + s[1]), None
             )
+            assert match is not None, f"no alloc section contains range {row['name']}"
+            start, _, offset = match
             data = bytearray(original)
             data[offset + address - start] ^= 1
             (damaged / "kernel.elf").write_bytes(data)
