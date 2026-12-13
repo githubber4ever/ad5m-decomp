@@ -1,5 +1,12 @@
 #include <stdint.h>
 
+// Qt 4.8.6 QMetaObject is 16B: Settings::staticMetaObject
+// (_ZN8Settings16staticMetaObjectE, .rodata 0x3d5370, size 16) =
+// {superdata=_ZN7QDialog16staticMetaObjectE (0x6a14c8),
+//  stringdata=_ZL27qt_meta_stringdata_Settings (0x3d5380, 1550B),
+//  data=_ZL21qt_meta_data_Settings (0x3d5990, 1380B: revision 6,
+//    66 methods, signalCount 8),
+//  extradata=_ZN8Settings25staticMetaObjectExtraDataE (0x3d6018, 8B)}.
 struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
@@ -157,6 +164,10 @@ public:
     void doRecommendY();
 
     const QMetaObject *metaObject() const;
+    // Signals 0..7 in qt_meta_data_Settings (flags=5), in order:
+    // sig_homeFinished, sig_doAutoCalibrationMesh, setMainWindowButtonEnable,
+    // sig_recommendX/Y, sig_shapeComplete, sig_PidComplete, sig_saveCfg.
+    // Bodies below pass the same index to QMetaObject::activate.
     __attribute__((noinline)) void sig_homeFinished();
     void sig_doAutoCalibrationMesh(QString _t1);
     __attribute__((noinline)) void setMainWindowButtonEnable(bool _t1, bool _t2, bool _t3, bool _t4, bool _t5, bool _t6);

@@ -4,6 +4,11 @@
 namespace AlibabaCloud {
 namespace OSS {
 
+// _M() is a declared-only stub: its call sites are the RELOC placeholders
+// for the real std::map/std::string member ctors (binary ctors are WEAK,
+// e.g. ObjectMetaData C1 0x2d7dac size 36). Do not inline it away.
+// _VBase is used only by _SL/_SR below; none of the classes in this TU
+// have a _ZTV* in firmwareExe .symtab (no vtable in .rodata/.data.rel.ro).
 struct _M { uint32_t d_; _M(); };
 class _VBase { public: _VBase(); virtual ~_VBase(); };
 

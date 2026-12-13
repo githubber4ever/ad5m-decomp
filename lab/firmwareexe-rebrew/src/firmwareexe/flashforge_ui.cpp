@@ -1,4 +1,6 @@
 #include <stdint.h>
+#include <stddef.h>
+#include <string>
 
 class QPaintEvent;
 
@@ -12,6 +14,7 @@ public:
 
 namespace mqtt {
 class delivery_token;
+class message;
 }
 
 class QWidgetBase {
@@ -34,10 +37,19 @@ public:
 
 class MqttManager {
 public:
+    // Binary _ZTVN11MqttManager12MqttCallbackE (32B, .rodata 0x398320):
+    // D1(0x42ff8), D0(0x43004), connected(0x42fdc mqtt::callback),
+    // connection_lost(0x42a1c), message_arrived(0x42bf0),
+    // delivery_complete(0x3d1c8) at vtable +0x14 (slot 5).
+    // Typeinfo base is _ZTIN4mqtt8callbackE; declaration is standalone
+    // here so the empty D1/D2 stay 2B (base-dtor call would expand them).
     class MqttCallback {
     public:
-        ~MqttCallback();
-        void delivery_complete(std::shared_ptr<mqtt::delivery_token> tok);
+        virtual ~MqttCallback();
+        virtual void connected(const std::string &cause);
+        virtual void connection_lost(const std::string &cause);
+        virtual void message_arrived(std::shared_ptr<const mqtt::message> msg);
+        virtual void delivery_complete(std::shared_ptr<mqtt::delivery_token> tok);
     };
 };
 
@@ -209,8 +221,12 @@ void PrintList::initialize()
 
 class Serial {
 public:
-    uint8_t pad0[0xa8];
-    int m_shutDown; // +0xa8
+    // Binary _ZTI6Serial base _ZTI7QObject, _ZTV6Serial 56B (.rodata
+    // 0x3d7b80): Serial is QObject-derived/polymorphic (vptr at +0,
+    // inside pad0). Virtual dtor matches ff_batch7_dtors.cpp.
+    virtual ~Serial();
+    uint8_t pad0[0xa4]; // +0x04..+0xa8 (vptr at +0)
+    int m_shutDown;     // +0xa8
 
     void setShutDown(bool flag);
 };
@@ -453,7 +469,7 @@ public:
     bool b1;
     bool chamberFan; // b2, +0x02
     bool b3;
-    bool light;      // b4, +0x04
+    uint8_t light;   // b4, +0x04; FanInfo::light (ff_batch10_net_cloud), uint8_t as in ff_batch7_extra ctor (not cleared)
     bool b5;
     bool b6;
     bool b7;
