@@ -62,14 +62,32 @@ StatusDetail &StatusDetail::operator=(const StatusDetail &other) = default;
 
 namespace ffsdk {
 
+struct DeviceEvent;
+
 class CommServer {
 public:
     class CommListener {
     public:
+        // firmwareExe _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8,
+        // size 32, .rodata: [offset0, _ZTI, D1=0, D0=0, cmdReceived
+        // @0x2723f0, dataReceived=0(pure), deviceEvent @0x27242c,
+        // cmd_default @0x272440]. Matches ff_batch9_qwidget_thunks.cpp
+        // ServerListener secondary vtable. Previous stub (only
+        // ~CommListener, m_a/m_b at +0/+4) emitted 8B vtable: D1/D0
+        // only, wrong slots for cmdReceived (+0x14 in binary 0x272402:
+        // ldr [vptr+20]) and shifted data members (binary ctor stores
+        // vptr+0, m_a+4, m_b+8 -- vptr occupies +0).
+        virtual ~CommListener();
+        virtual void cmdReceived(const std::string &ip, int port,
+                                 const std::string &cmd, std::string &rsp,
+                                 bool &handled);
+        virtual void dataReceived(const char *data, int len, bool &ok) = 0;
+        virtual void deviceEvent(const DeviceEvent &event);
+        virtual int cmd_default(const std::string &ip, int port,
+                                const std::string &cmd, std::string &rsp);
+        CommListener();
         void *m_a; // +0x04
         void *m_b; // +0x08
-        CommListener();
-        virtual ~CommListener();
     };
 };
 

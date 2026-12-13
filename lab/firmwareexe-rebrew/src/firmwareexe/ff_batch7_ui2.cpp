@@ -67,38 +67,37 @@ public:
     void guiderCompleteGoBuild();
     void guiderCompleteGoMain();
     void guiderPrintWidget();
+    // firmwareExe .symtab: _ZN10MainWindow14instMainWindowE @0x6a1878,
+    // OBJECT GLOBAL sec26 (.bss), size 4. No `g_mainWindow` symbol exists;
+    // GuiderStart/QrencodeApp load 0x6a1878 then [r0] (e.g. 0x18c5de:
+    // ldr r0,[0x6a1878]). Same static as ff_batch10_ui_core.cpp.
+    static MainWindow *instMainWindow;
+};
+
+class WaitMovieDialog : public QWidget {
+public:
+    // _ZN15WaitMovieDialog19instWaitMovieDialogE @0x6a1dfc, size 4, .bss.
+    // NetworkWifi/NetworkStatic load 0x6a1dfc (0xdc678/0x11273a).
+    static WaitMovieDialog *instWaitMovieDialog;
 };
 
 class CloudDownLoadProgress;
 
-extern MainWindow *g_mainWindow;
-extern QWidget *g_waitMovieDialog;
-// Same symbol as ff_batch8_ui_extra.cpp: CloudDownLoadProgress* (not QWidget*).
-// Mangled name is just `g_cloudDownloadProgress`, but C++ type must agree
-// across TUs; the pointee class is defined below (closeEvent).
-extern CloudDownLoadProgress *g_cloudDownloadProgress;
-
 class ShowFileList {
 public:
     void copyProcess(int a, int b);
+    // _ZN12ShowFileList16instShowFileListE @0x6a18f8, size 4, .bss.
+    // CopyProgressCBResult loads [0x6a18e8+16]=0x6a18f8 (0x6ac74).
+    static ShowFileList *instShowFileList;
 };
-
-struct ShowFileListHolder {
-    uint8_t pad[16];
-    ShowFileList *ptr;
-};
-extern ShowFileListHolder g_showFileListHolder;
 
 class ShowCameraPicture {
 public:
     void copyProcess(int a, int b);
+    // _ZN17ShowCameraPicture21instShowCameraPictureE @0x6a2160, size 4, .bss.
+    // CameraCopyProgressCB loads [0x6a2150+16]=0x6a2160 (0x16f628).
+    static ShowCameraPicture *instShowCameraPicture;
 };
-
-struct ShowCameraHolder {
-    uint8_t pad[16];
-    ShowCameraPicture *ptr;
-};
-extern ShowCameraHolder g_showCameraHolder;
 
 // ============================================================
 // Home / Copy callbacks
@@ -140,14 +139,14 @@ void Home::on_infoAdm_clicked()
 // SYMBOL: _Z20CopyProgressCBResultii
 void CopyProgressCBResult(int a, int b)
 {
-    g_showFileListHolder.ptr->copyProcess(a, b);
+    ShowFileList::instShowFileList->copyProcess(a, b);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016f61c
 // SYMBOL: _Z20CameraCopyProgressCBii
 void CameraCopyProgressCB(int a, int b)
 {
-    g_showCameraHolder.ptr->copyProcess(a, b);
+    ShowCameraPicture::instShowCameraPicture->copyProcess(a, b);
 }
 
 // ============================================================
@@ -191,9 +190,9 @@ public:
 // SYMBOL: _ZN11NetworkWifi19closeOneLabelDialogEv
 void NetworkWifi::closeOneLabelDialog()
 {
-    if (g_waitMovieDialog) {
-        QWidget *w = g_waitMovieDialog;
-        g_waitMovieDialog = 0;
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        QWidget *w = WaitMovieDialog::instWaitMovieDialog;
+        WaitMovieDialog::instWaitMovieDialog = 0;
         w->hide();
     }
 }
@@ -207,9 +206,9 @@ public:
 // SYMBOL: _ZN13NetworkStatic20closeWaitMovieDialogEv
 void NetworkStatic::closeWaitMovieDialog()
 {
-    if (g_waitMovieDialog) {
-        g_waitMovieDialog->close();
-        g_waitMovieDialog = 0;
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
     }
 }
 
@@ -242,13 +241,16 @@ void LoadFilament::on_again_clicked()
 class CloudDownLoadProgress : public QWidget {
 public:
     void closeEvent(QCloseEvent *e);
+    // _ZN21CloudDownLoadProgress25instCloudDownLoadProgressE @0x6a20e4,
+    // size 4, .bss; closeEvent stores 0 there (0x12dea4: str 0,[0x6a20e4]).
+    static CloudDownLoadProgress *instCloudDownLoadProgress;
 };
 
 // ADDRESS: FIRMWAREEXE 0x0012dea4
 // SYMBOL: _ZN21CloudDownLoadProgress10closeEventEP11QCloseEvent
 void CloudDownLoadProgress::closeEvent(QCloseEvent *e)
 {
-    g_cloudDownloadProgress = 0;
+    CloudDownLoadProgress::instCloudDownLoadProgress = 0;
     e->m_flags |= 4;
 }
 
@@ -298,7 +300,7 @@ public:
 void GuiderStart::on_back_clicked()
 {
     close();
-    g_mainWindow->showGuiderWidget();
+    MainWindow::instMainWindow->showGuiderWidget();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0018c5f0
@@ -306,7 +308,7 @@ void GuiderStart::on_back_clicked()
 void GuiderStart::on_drop_clicked()
 {
     close();
-    g_mainWindow->guiderCompleteGoMain();
+    MainWindow::instMainWindow->guiderCompleteGoMain();
 }
 
 class GuiderPrintState : public QWidget {
@@ -319,7 +321,7 @@ public:
 // SYMBOL: _ZN16GuiderPrintState15on_home_clickedEv
 void GuiderPrintState::on_home_clicked()
 {
-    g_mainWindow->guiderCompleteGoMain();
+    MainWindow::instMainWindow->guiderCompleteGoMain();
     close();
 }
 
@@ -327,7 +329,7 @@ void GuiderPrintState::on_home_clicked()
 // SYMBOL: _ZN16GuiderPrintState16on_again_clickedEv
 void GuiderPrintState::on_again_clicked()
 {
-    g_mainWindow->guiderPrintWidget();
+    MainWindow::instMainWindow->guiderPrintWidget();
     close();
 }
 
@@ -340,7 +342,7 @@ public:
 // SYMBOL: _ZN14GuiderComplete15on_home_clickedEv
 void GuiderComplete::on_home_clicked()
 {
-    g_mainWindow->guiderCompleteGoBuild();
+    MainWindow::instMainWindow->guiderCompleteGoBuild();
     close();
 }
 
@@ -395,14 +397,14 @@ public:
 // SYMBOL: _ZN11QrencodeApp14updateUserInfoEv
 void QrencodeApp::updateUserInfo()
 {
-    g_mainWindow->m_appClient->asyncGetUserInfo();
+    MainWindow::instMainWindow->m_appClient->asyncGetUserInfo();
 }
 
 // ADDRESS: FIRMWAREEXE 0x001af578
 // SYMBOL: _ZN11QrencodeApp18on_refresh_clickedEv
 void QrencodeApp::on_refresh_clicked()
 {
-    g_mainWindow->mainStartAppClient();
+    MainWindow::instMainWindow->mainStartAppClient();
     createQrencode();
 }
 
@@ -430,7 +432,7 @@ public:
 // SYMBOL: _ZN14GuiderQrencode18on_refresh_clickedEv
 void GuiderQrencode::on_refresh_clicked()
 {
-    g_mainWindow->mainStartAppClient();
+    MainWindow::instMainWindow->mainStartAppClient();
     createQrencode();
 }
 

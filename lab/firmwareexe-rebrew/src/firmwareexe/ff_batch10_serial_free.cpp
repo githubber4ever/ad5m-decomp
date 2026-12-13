@@ -77,7 +77,13 @@ CPowerSavingModeFile &PowerSavingModeFile()
 // 8. base64Decode (0x001b0778, 480B)
 // ============================================================
 
-extern const std::string base64_chars;
+// firmwareExe .symtab: _ZL13g_Base64Chars @0x6a230c, OBJECT LOCAL, sec26
+// (.bss), size 4 (std::string ptr) -- file-local `static std::string
+// g_Base64Chars`, NOT global `base64_chars` (_Z13base64_chars absent).
+// base64Decode loads 0x6a230c (movw 0x230c/movt 0x6a) and calls
+// string::find (PLT 0x31874) on it; same TU-local pattern as
+// ff_batch10_serial_free2.cpp's `extern` hack for Sylar::base64Encode.
+extern std::string g_Base64Chars;
 
 static inline bool is_base64(unsigned char c)
 {
@@ -100,7 +106,7 @@ int base64Decode(const std::string &encoded_string, std::string &ret)
         in_++;
         if (i == 4) {
             for (i = 0; i < 4; i++)
-                char_array_4[i] = base64_chars.find(char_array_4[i]);
+                char_array_4[i] = g_Base64Chars.find(char_array_4[i]);
 
             char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
             char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
@@ -117,7 +123,7 @@ int base64Decode(const std::string &encoded_string, std::string &ret)
             char_array_4[j] = 0;
 
         for (j = 0; j < 4; j++)
-            char_array_4[j] = base64_chars.find(char_array_4[j]);
+            char_array_4[j] = g_Base64Chars.find(char_array_4[j]);
 
         char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
         char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
