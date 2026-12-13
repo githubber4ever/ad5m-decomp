@@ -46,20 +46,29 @@ public:
     QMetaObject *metaObject; // +0x18
 };
 
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
+
 class QObject {
 public:
+    // Stock slot order (_ZTV8Settings @0x3d5f10 slot0..4 = metaObject,
+    // qt_metacast, qt_metacall, D1, D0; setVisible at slot 13/+0x34):
+    // previous ~QObject-first stub put D1/D0 at slots 0/1 and invented
+    // v1..v11 slots. Identities corrected; slot count before
+    // setVisible unchanged (13), so virtual call offsets stay exact.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
+    virtual bool event(QEvent *e);
+    virtual bool eventFilter(QObject *watched, QEvent *event);
+    virtual void timerEvent(QTimerEvent *e);
+    virtual void childEvent(QChildEvent *e);
+    virtual void customEvent(QEvent *e);
+    virtual void connectNotify(const char *signal);
+    virtual void disconnectNotify(const char *signal);
+    virtual int devType() const;
     virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
     QObjectData *d_ptr; // +0x04
 };
@@ -155,9 +164,12 @@ public:
     QString() : d(0) {}
     QString(const QString &other) : d(other.d) { d->ref_atomic(); }
     QString(const char *str) : d(fromAscii_helper(str, -1)) {}
-    // __builtin_expect(...,0): target lays free() fallthrough after
-    // the deref loop (cbnz skip), not in a cold block.
-    ~QString() { if (__builtin_expect(d->deref(), 0)) return; free(d); }
+    // Negated form: target lays the free() call in a shared cold
+    // block reached by beq when deref() hits zero (cmp/beq.w to a
+    // single ldr/bl free tail), not inline at each dtor site via
+    // cbnz. __builtin_expect(deref,0) forced the inline shape and
+    // shrank initSettingFilterWidget/CameraWidget by 34B/40B.
+    ~QString() { if (!d->deref()) free(d); }
     static Data *fromAscii_helper(const char *str, int size = -1);
     static QString fromAscii(const char *str, int size);
     QString &append(const QString &other);
