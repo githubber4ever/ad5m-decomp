@@ -13,6 +13,12 @@
 //     PackageUpdateInfo/RequestParam   VA 0x002cefa8-0x002d2508
 // Do not merge with -O2 Qt TUs. Canonical layouts are cross-checked in
 // ff_batch9_struct_dtors.cpp / ff_batch10_o0_sdk2.cpp (see below).
+// Binding caveat for the (copy)/(move) ctor rows below (0x002ca6b8,
+// 0x002cf360, 0x002d0eec, 0x002d2508) - rebrew binding skips them
+// because stored names carry a "(copy)"/"(move)" suffix no anchor
+// name can carry, so the anchor-vs-metadata name check conflicts.
+// Bodies compile to stored sizes at -O0; unskip via `rebrew source
+// rename <VA> <plain-name>` (metadata-side fix, not a source change).
 
 struct PrinterInfo {
     std::string s0;

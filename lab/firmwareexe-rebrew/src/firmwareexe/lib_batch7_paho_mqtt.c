@@ -261,10 +261,12 @@ char *MQTTAsync_strerror(int code)
 }
 
 // Target (0x003821a4, 84B): entry-name pool in r6 (ldr [pc]), path
-// pool in r5 via movw/movt, pop.w epilogue. GCC 4.9 -O2 emits mis-
-// placed 5B stub body (SIZE_MISMATCH 5/84B); per-function Os swaps
-// r5/r6 allocation (STUB regression) so left plain. Same for
-// MQTTAsync_free below (0x003821f8: -O2 STUB 4/60B, Os 56B mismatch).
+// in r5 via movw/movt, pop.w epilogue. GCC 4.9 -O2 gives 86B (both
+// strings via movw/movt, SIZE_MISMATCH 5/84B measured); -Os gives
+// 84B but pools both with r5/r6 swapped. No source form or flag
+// tried (file-first locals, static __func__, -fpie, pragmas) splits
+// materialization, so left plain -O2. MQTTAsync_free below (single
+// myfree call site) pools __func__ at -O2 and measures RELOC.
 // ADDRESS: FIRMWAREEXE 0x003821a4
 void MQTTAsync_freeMessage(void *msg)
 {

@@ -82,7 +82,9 @@ void Home::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void *
 // Registered Home::qt_metacall VA 0x00267a18 lives in moc_metacall.cpp
 // (all-classes qt_metacall TU); this definition is the moc_<class> bridge
 // called via qt_static_metacall above. Do not add an ADDRESS for it here.
-int Home::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+// Caller in its own section: keeps .part.0/wrapper clones adjacent in
+// .text (stock distance), so the wrapper branch offset stays EXACT.
+__attribute__((section(".text.caller"))) int Home::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
     if (_id < 0) return _id;
