@@ -219,7 +219,17 @@ private:
 // ServiceRequest C1 at +0x00, bucket string at +0x30, key at +0x34.
 class ServiceRequest {
 public:
-    virtual ~ServiceRequest();
+    // Stock _ZTVN12AlibabaCloud3OSS14ServiceRequestE 0x3c0478 (.rodata,
+    // WEAK, 28B): offset-to-top, typeinfo, then 5 slots, all
+    // __cxa_pure_virtual (D1, D0, Headers, Parameters, Body) - so the
+    // class is abstract with a pure dtor, not a concrete dtor-only
+    // class (which would emit a 16B vtable). Headers/Parameters/Body
+    // return by value (hidden return ptr in r0, this in r1 in the
+    // OssRequest overrides @0x2dc155/0x2dc25d/0x2dc281).
+    virtual ~ServiceRequest() = 0;
+    virtual HeaderCollection Headers() const = 0;
+    virtual ParameterCollection Parameters() const = 0;
+    virtual std::shared_ptr<std::iostream> Body() const = 0;
     void setTransferProgress(const TransferProgress &v);
 protected:
     int m_flags;                                       // +0x04
@@ -230,9 +240,22 @@ protected:
 
 class OssRequest : public ServiceRequest {
 public:
+    // Stock _ZTVN12AlibabaCloud3OSS10OssRequestE 0x69c738 (.data.rel.ro,
+    // 44B): slots D1(0x2d7c55), D0(0x2d7ca5), Headers(0x2dc155),
+    // Parameters(0x2dc25d), Body(0x2dc281), validate(0x2dc309 ->
+    // int, r0=this only), payload(0x2dc339 -> std::string by value),
+    // specialHeaders(0x2dc375), specialParameters(0x2dc38d). All
+    // seven are virtual; validateMessage/bucket/key are not in the
+    // vtable and stay non-virtual.
+    virtual ~OssRequest();
+    virtual HeaderCollection Headers() const;
+    virtual ParameterCollection Parameters() const;
+    virtual std::shared_ptr<std::iostream> Body() const;
+    virtual int validate() const;
+    virtual std::string payload() const;
+    virtual HeaderCollection specialHeaders() const;
+    virtual ParameterCollection specialParameters() const;
     const char *validateMessage(int code) const;
-    HeaderCollection specialHeaders() const;
-    ParameterCollection specialParameters() const;
     const std::string &bucket() const;
     const std::string &key() const;
 protected:
@@ -459,7 +482,9 @@ private:
 class OssBucketRequest : public OssRequest {
 public:
     const std::string &Bucket() const;
-    int validate() const;
+    // Stock _ZTV...16OssBucketRequestE 0x69c708 slot +0x1c = this
+    // validate @0x2dc3d5 (overrides OssRequest::validate slot).
+    virtual int validate() const;
 };
 
 // SetBucketCorsRequest C1 @0x3040a0 calls OssBucketRequest C1 at
@@ -475,9 +500,12 @@ class OssObjectRequest : public OssRequest {
 public:
     const std::string &Bucket() const;
     const std::string &Key() const;
-    HeaderCollection specialHeaders() const;
-    ParameterCollection specialParameters() const;
-    int validate() const;
+    // Stock _ZTV...16OssObjectRequestE 0x69c6d8 slots +0x1c/+0x24/
+    // +0x28 = validate @0x2dc445, specialHeaders @0x2dc575,
+    // specialParameters @0x2dc609 (all override OssRequest slots).
+    virtual HeaderCollection specialHeaders() const;
+    virtual ParameterCollection specialParameters() const;
+    virtual int validate() const;
     // +0x38 (after bucket/key strings at +0x30/+0x34): upstream
     // OssObjectRequest.h has requestPayer_ (enum, 4B) then
     // versionId_ (string). Modelled explicitly so validate()
@@ -491,7 +519,9 @@ public:
     const char *validateMessage(int code) const;
     const std::string &Bucket() const;
     const std::string &Key() const;
-    int validate() const;
+    // Stock _ZTV...23OssResumableBaseRequestE 0x69c6a8 slot +0x1c
+    // = this validate @0x2dc68d.
+    virtual int validate() const;
     void setCheckpointDir(const std::string &checkpointDir);
     void setCheckpointDir(const std::wstring &checkpointDir);
     bool hasCheckpointDir() const;
@@ -519,7 +549,9 @@ private:
 class LiveChannelRequest : public OssRequest {
 public:
     void setChannelName(const std::string &channelName);
-    int validate() const;
+    // Stock _ZTV...18LiveChannelRequestE 0x69c678 slot +0x1c = this
+    // validate @0x2dcaf1.
+    virtual int validate() const;
     const std::string &Bucket() const;
 private:
     std::string m_channelName;
