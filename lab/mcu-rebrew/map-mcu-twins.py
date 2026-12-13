@@ -236,8 +236,15 @@ def decode_intel_hex(hex_bytes: bytes) -> tuple[int, bytes]:
             if count != 2:
                 raise ValueError(f"Invalid Intel HEX line {lineno}: bad extended linear address record: {line[:30]!r}")
             upper = ((data[0] << 8) | data[1]) << 16
+        elif rtype in (0x03, 0x05):
+            # Start Segment/Linear Address: carries no flash data (stock
+            # Eboard HEX includes type 05); validate shape, then ignore.
+            if count != 4:
+                raise ValueError(f"Invalid Intel HEX line {lineno}: bad start address record: {line[:30]!r}")
         else:
             raise ValueError(f"Invalid Intel HEX line {lineno}: unsupported Intel HEX record type {rtype}: {line[:30]!r}")
+    else:
+        raise ValueError("Truncated Intel HEX file: missing end-of-file record")
     if not chunks:
         raise ValueError("Empty Intel HEX file: no data records")
     min_addr = min(chunks)
