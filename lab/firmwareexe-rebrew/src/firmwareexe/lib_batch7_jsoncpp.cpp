@@ -8,7 +8,7 @@
 #include <string>
 
 // TU layout: two original jsoncpp TUs consolidated here, both
-// -O0 -std=gnu++11 -fno-exceptions (all 46 bound rows in
+// -O0 -std=gnu++11 -fno-exceptions (all 46 file-bound rows in
 // rebrew-functions.toml pin this flag set; do not merge with -O2 Qt
 // or -O3 paho TUs, nor with jsoncpp.cpp whose rows pin -O0
 // -std=gnu++11 without -fno-exceptions -- VAs interleave, see
@@ -21,16 +21,20 @@
 // namespace sections in one file. Within each scope, member
 // definitions are in stock VA order and class declarations precede
 // them; release* helpers (qualified out-of-line definitions) stay
-// at TU top where they are valid. Reader::good (0x002b8f50) /
-// OurReader::good (0x002bbbac, 28B each) have RELOC verdict rows
-// (1a0de8e added SIZE/cflags rows; both match at the TU flag set)
-// but no kind/symbol/file binding, so `rebrew verify` scopes this
-// TU to the 46 bound rows while `rebrew test` still checks all 48
-// annotations. Binding them needs a correct mangled-symbol row
-// (_ZNK4Json6Reader4goodEv / _ZNK4Json9OurReader4goodEv) in
-// rebrew-functions.toml; `rebrew source register` derives bogus
-// _Json::Reader::good symbols from the qualified names and breaks
-// verify with EXTRACT_ERROR, so do not run it on this file.
+// at TU top where they are valid. 50 ADDRESS annotations total:
+// 46 file-bound rows plus 4 anchored good() bodies whose stock
+// rows carry no file= bind -- Json Reader::good (0x002b8f50) /
+// OurReader::good (0x002bbbac, 28B each, bare RELOC verdict rows
+// at the TU flag set) and OSS Reader::good (0x003365dc) /
+// OurReader::good (0x00338e54, 38B each, LIBRARY match-lib rows
+// with -fPIC cflags) -- so `rebrew verify` scopes this TU to the
+// 46 bound rows while `rebrew test` still checks all 50
+// annotations. Binding the Json pair needs a correct
+// mangled-symbol row (_ZNK4Json6Reader4goodEv /
+// _ZNK4Json9OurReader4goodEv) in rebrew-functions.toml;
+// `rebrew source register` derives bogus _Json::Reader::good
+// symbols from the qualified names and breaks verify with
+// EXTRACT_ERROR, so do not run it on this file.
 // The C++11 move-assignment declaration is guarded (see
 // Value::operator=): under project-default flags (no -std pin, i.e.
 // gnu++98) `&&` is a compile error, so the pre-C++11 spelling is
@@ -844,8 +848,9 @@ std::string AlibabaCloud::OSS::Json::Reader::getFormatedErrorMessages() const
 // Anchored like the Json-scope Reader/OurReader::good above
 // (0x002b8f50/0x002bbbac, 28B): stock OSS rows are LIBRARY kind
 // with no file= bind, so `rebrew test <file>` scopes to the 46
-// bound rows, but the anchors make the file test check these two
-// bodies too (38B each, RELOC-normalized match verified).
+// bound rows (50 annotations total), but the anchors make the
+// file test check these two bodies too (38B each, RELOC-normalized
+// match verified).
 // errors_.size()==0 at this+0x28, size() call then cmp/ite --
 // spelling errors_.empty() would call deque::empty (Json scope
 // 28B shape), wrong for OSS 38B shape, so explicit size compare.
