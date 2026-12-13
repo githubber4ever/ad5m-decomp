@@ -543,657 +543,788 @@ private:
     std::shared_ptr<OssClientImpl> client_;
 };
 
-// 0x002de1fc
+// ADDRESS: FIRMWAREEXE 0x002de1fc
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient11ListBucketsEv
 DummyOutcome OssClient::ListBuckets() const {
     return client_->ListBuckets(ListBucketsRequest());
 }
 
-// 0x002de23c
+// ADDRESS: FIRMWAREEXE 0x002de23c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient11ListBucketsERKNS0_18ListBucketsRequestE
 DummyOutcome OssClient::ListBuckets(const ListBucketsRequest &request) const {
     return client_->ListBuckets(request);
 }
 
-// 0x002de268
+// ADDRESS: FIRMWAREEXE 0x002de268
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient33ListBucketInventoryConfigurationsERKNS0_40ListBucketInventoryConfigurationsRequestE
 DummyOutcome OssClient::ListBucketInventoryConfigurations(const ListBucketInventoryConfigurationsRequest &request) const {
     return client_->ListBucketInventoryConfigurations(request);
 }
 
-// 0x002de294
+// ADDRESS: FIRMWAREEXE 0x002de294
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12CreateBucketERKSsNS0_12StorageClassE
 DummyOutcome OssClient::CreateBucket(std::string const& a0, StorageClass a1) const {
     return client_->CreateBucket(CreateBucketRequest(a0, a1));
 }
 
-// 0x002de2dc
+// ADDRESS: FIRMWAREEXE 0x002de2dc
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12CreateBucketERKSsNS0_12StorageClassENS0_23CannedAccessControlListE
 DummyOutcome OssClient::CreateBucket(std::string const& a0, StorageClass a1, CannedAccessControlList a2) const {
     return client_->CreateBucket(CreateBucketRequest(a0, a1, a2));
 }
 
-// 0x002de324
+// ADDRESS: FIRMWAREEXE 0x002de324
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12CreateBucketERKNS0_19CreateBucketRequestE
 DummyOutcome OssClient::CreateBucket(const CreateBucketRequest &request) const {
     return client_->CreateBucket(request);
 }
 
-// 0x002de350
+// ADDRESS: FIRMWAREEXE 0x002de350
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12SetBucketAclERKSsNS0_23CannedAccessControlListE
 DummyOutcome OssClient::SetBucketAcl(std::string const& a0, CannedAccessControlList a1) const {
     return client_->SetBucketAcl(SetBucketAclRequest(a0, a1));
 }
 
-// 0x002de398
+// ADDRESS: FIRMWAREEXE 0x002de398
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12SetBucketAclERKNS0_19SetBucketAclRequestE
 DummyOutcome OssClient::SetBucketAcl(const SetBucketAclRequest &request) const {
     return client_->SetBucketAcl(request);
 }
 
-// 0x002de3c4
+// ADDRESS: FIRMWAREEXE 0x002de3c4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16SetBucketLoggingERKSsS3_S3_
 DummyOutcome OssClient::SetBucketLogging(std::string const& a0, std::string const& a1, std::string const& a2) const {
     return client_->SetBucketLogging(SetBucketLoggingRequest(a0, a1, a2));
 }
 
-// 0x002de40c
+// ADDRESS: FIRMWAREEXE 0x002de40c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16SetBucketLoggingERKNS0_23SetBucketLoggingRequestE
 DummyOutcome OssClient::SetBucketLogging(const SetBucketLoggingRequest &request) const {
     return client_->SetBucketLogging(request);
 }
 
-// 0x002de4ec
+// ADDRESS: FIRMWAREEXE 0x002de4ec
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16SetBucketWebsiteERKNS0_23SetBucketWebsiteRequestE
 DummyOutcome OssClient::SetBucketWebsite(const SetBucketWebsiteRequest &request) const {
     return client_->SetBucketWebsite(request);
 }
 
-// 0x002de518
+// ADDRESS: FIRMWAREEXE 0x002de518
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16SetBucketRefererERKSsRKSt6vectorISsSaISsEEb
 DummyOutcome OssClient::SetBucketReferer(std::string const& a0, std::vector<std::string, std::allocator<std::string > > const& a1, bool a2) const {
     return client_->SetBucketReferer(SetBucketRefererRequest(a0, a1, a2));
 }
 
-// 0x002de564
+// ADDRESS: FIRMWAREEXE 0x002de564
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16SetBucketRefererERKNS0_23SetBucketRefererRequestE
 DummyOutcome OssClient::SetBucketReferer(const SetBucketRefererRequest &request) const {
     return client_->SetBucketReferer(request);
 }
 
-// 0x002de590
+// ADDRESS: FIRMWAREEXE 0x002de590
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient18SetBucketLifecycleERKNS0_25SetBucketLifecycleRequestE
 DummyOutcome OssClient::SetBucketLifecycle(const SetBucketLifecycleRequest &request) const {
     return client_->SetBucketLifecycle(request);
 }
 
-// 0x002de610
+// ADDRESS: FIRMWAREEXE 0x002de610
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13SetBucketCorsERKNS0_20SetBucketCorsRequestE
 DummyOutcome OssClient::SetBucketCors(const SetBucketCorsRequest &request) const {
     return client_->SetBucketCors(request);
 }
 
-// 0x002de63c
+// ADDRESS: FIRMWAREEXE 0x002de63c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient24SetBucketStorageCapacityERKSsx
 DummyOutcome OssClient::SetBucketStorageCapacity(std::string const& a0, long long a1) const {
     return client_->SetBucketStorageCapacity(SetBucketStorageCapacityRequest(a0, a1));
 }
 
-// 0x002de684
+// ADDRESS: FIRMWAREEXE 0x002de684
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient24SetBucketStorageCapacityERKNS0_31SetBucketStorageCapacityRequestE
 DummyOutcome OssClient::SetBucketStorageCapacity(const SetBucketStorageCapacityRequest &request) const {
     return client_->SetBucketStorageCapacity(request);
 }
 
-// 0x002de6b0
+// ADDRESS: FIRMWAREEXE 0x002de6b0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient15SetBucketPolicyERKNS0_22SetBucketPolicyRequestE
 DummyOutcome OssClient::SetBucketPolicy(const SetBucketPolicyRequest &request) const {
     return client_->SetBucketPolicy(request);
 }
 
-// 0x002de6dc
+// ADDRESS: FIRMWAREEXE 0x002de6dc
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient23SetBucketRequestPaymentERKNS0_30SetBucketRequestPaymentRequestE
 DummyOutcome OssClient::SetBucketRequestPayment(const SetBucketRequestPaymentRequest &request) const {
     return client_->SetBucketRequestPayment(request);
 }
 
-// 0x002de708
+// ADDRESS: FIRMWAREEXE 0x002de708
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient19SetBucketEncryptionERKNS0_26SetBucketEncryptionRequestE
 DummyOutcome OssClient::SetBucketEncryption(const SetBucketEncryptionRequest &request) const {
     return client_->SetBucketEncryption(request);
 }
 
-// 0x002de734
+// ADDRESS: FIRMWAREEXE 0x002de734
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16SetBucketTaggingERKNS0_23SetBucketTaggingRequestE
 DummyOutcome OssClient::SetBucketTagging(const SetBucketTaggingRequest &request) const {
     return client_->SetBucketTagging(request);
 }
 
-// 0x002de760
+// ADDRESS: FIRMWAREEXE 0x002de760
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16SetBucketQosInfoERKNS0_23SetBucketQosInfoRequestE
 DummyOutcome OssClient::SetBucketQosInfo(const SetBucketQosInfoRequest &request) const {
     return client_->SetBucketQosInfo(request);
 }
 
-// 0x002de78c
+// ADDRESS: FIRMWAREEXE 0x002de78c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient18DeleteBucketPolicyERKNS0_25DeleteBucketPolicyRequestE
 DummyOutcome OssClient::DeleteBucketPolicy(const DeleteBucketPolicyRequest &request) const {
     return client_->DeleteBucketPolicy(request);
 }
 
-// 0x002de7b8
+// ADDRESS: FIRMWAREEXE 0x002de7b8
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient19SetBucketVersioningERKNS0_26SetBucketVersioningRequestE
 DummyOutcome OssClient::SetBucketVersioning(const SetBucketVersioningRequest &request) const {
     return client_->SetBucketVersioning(request);
 }
 
-// 0x002de7e4
+// ADDRESS: FIRMWAREEXE 0x002de7e4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient31SetBucketInventoryConfigurationERKNS0_38SetBucketInventoryConfigurationRequestE
 DummyOutcome OssClient::SetBucketInventoryConfiguration(const SetBucketInventoryConfigurationRequest &request) const {
     return client_->SetBucketInventoryConfiguration(request);
 }
 
-// 0x002de810
+// ADDRESS: FIRMWAREEXE 0x002de810
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12DeleteBucketERKSs
 DummyOutcome OssClient::DeleteBucket(std::string const& a0) const {
     return client_->DeleteBucket(DeleteBucketRequest(a0));
 }
 
-// 0x002de854
+// ADDRESS: FIRMWAREEXE 0x002de854
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12DeleteBucketERKNS0_19DeleteBucketRequestE
 DummyOutcome OssClient::DeleteBucket(const DeleteBucketRequest &request) const {
     return client_->DeleteBucket(request);
 }
 
-// 0x002de880
+// ADDRESS: FIRMWAREEXE 0x002de880
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient19DeleteBucketLoggingERKSs
 DummyOutcome OssClient::DeleteBucketLogging(std::string const& a0) const {
     return client_->DeleteBucketLogging(DeleteBucketLoggingRequest(a0));
 }
 
-// 0x002de8c4
+// ADDRESS: FIRMWAREEXE 0x002de8c4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient19DeleteBucketLoggingERKNS0_26DeleteBucketLoggingRequestE
 DummyOutcome OssClient::DeleteBucketLogging(const DeleteBucketLoggingRequest &request) const {
     return client_->DeleteBucketLogging(request);
 }
 
-// 0x002de8f0
+// ADDRESS: FIRMWAREEXE 0x002de8f0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient19DeleteBucketWebsiteERKSs
 DummyOutcome OssClient::DeleteBucketWebsite(std::string const& a0) const {
     return client_->DeleteBucketWebsite(DeleteBucketWebsiteRequest(a0));
 }
 
-// 0x002de934
+// ADDRESS: FIRMWAREEXE 0x002de934
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient19DeleteBucketWebsiteERKNS0_26DeleteBucketWebsiteRequestE
 DummyOutcome OssClient::DeleteBucketWebsite(const DeleteBucketWebsiteRequest &request) const {
     return client_->DeleteBucketWebsite(request);
 }
 
-// 0x002de960
+// ADDRESS: FIRMWAREEXE 0x002de960
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient21DeleteBucketLifecycleERKSs
 DummyOutcome OssClient::DeleteBucketLifecycle(std::string const& a0) const {
     return client_->DeleteBucketLifecycle(DeleteBucketLifecycleRequest(a0));
 }
 
-// 0x002de9a4
+// ADDRESS: FIRMWAREEXE 0x002de9a4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient21DeleteBucketLifecycleERKNS0_28DeleteBucketLifecycleRequestE
 DummyOutcome OssClient::DeleteBucketLifecycle(const DeleteBucketLifecycleRequest &request) const {
     return client_->DeleteBucketLifecycle(request);
 }
 
-// 0x002de9d0
+// ADDRESS: FIRMWAREEXE 0x002de9d0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16DeleteBucketCorsERKSs
 DummyOutcome OssClient::DeleteBucketCors(std::string const& a0) const {
     return client_->DeleteBucketCors(DeleteBucketCorsRequest(a0));
 }
 
-// 0x002dea14
+// ADDRESS: FIRMWAREEXE 0x002dea14
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16DeleteBucketCorsERKNS0_23DeleteBucketCorsRequestE
 DummyOutcome OssClient::DeleteBucketCors(const DeleteBucketCorsRequest &request) const {
     return client_->DeleteBucketCors(request);
 }
 
-// 0x002dea40
+// ADDRESS: FIRMWAREEXE 0x002dea40
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient22DeleteBucketEncryptionERKNS0_29DeleteBucketEncryptionRequestE
 DummyOutcome OssClient::DeleteBucketEncryption(const DeleteBucketEncryptionRequest &request) const {
     return client_->DeleteBucketEncryption(request);
 }
 
-// 0x002dea6c
+// ADDRESS: FIRMWAREEXE 0x002dea6c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient19DeleteBucketTaggingERKNS0_26DeleteBucketTaggingRequestE
 DummyOutcome OssClient::DeleteBucketTagging(const DeleteBucketTaggingRequest &request) const {
     return client_->DeleteBucketTagging(request);
 }
 
-// 0x002dea98
+// ADDRESS: FIRMWAREEXE 0x002dea98
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient19DeleteBucketQosInfoERKNS0_26DeleteBucketQosInfoRequestE
 DummyOutcome OssClient::DeleteBucketQosInfo(const DeleteBucketQosInfoRequest &request) const {
     return client_->DeleteBucketQosInfo(request);
 }
 
-// 0x002deac4
+// ADDRESS: FIRMWAREEXE 0x002deac4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient34DeleteBucketInventoryConfigurationERKNS0_41DeleteBucketInventoryConfigurationRequestE
 DummyOutcome OssClient::DeleteBucketInventoryConfiguration(const DeleteBucketInventoryConfigurationRequest &request) const {
     return client_->DeleteBucketInventoryConfiguration(request);
 }
 
-// 0x002deaf0
+// ADDRESS: FIRMWAREEXE 0x002deaf0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12GetBucketAclERKSs
 DummyOutcome OssClient::GetBucketAcl(std::string const& a0) const {
     return client_->GetBucketAcl(GetBucketAclRequest(a0));
 }
 
-// 0x002deb34
+// ADDRESS: FIRMWAREEXE 0x002deb34
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12GetBucketAclERKNS0_19GetBucketAclRequestE
 DummyOutcome OssClient::GetBucketAcl(const GetBucketAclRequest &request) const {
     return client_->GetBucketAcl(request);
 }
 
-// 0x002deb60
+// ADDRESS: FIRMWAREEXE 0x002deb60
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient17GetBucketLocationERKSs
 DummyOutcome OssClient::GetBucketLocation(std::string const& a0) const {
     return client_->GetBucketLocation(GetBucketLocationRequest(a0));
 }
 
-// 0x002deba4
+// ADDRESS: FIRMWAREEXE 0x002deba4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient17GetBucketLocationERKNS0_24GetBucketLocationRequestE
 DummyOutcome OssClient::GetBucketLocation(const GetBucketLocationRequest &request) const {
     return client_->GetBucketLocation(request);
 }
 
-// 0x002debd0
+// ADDRESS: FIRMWAREEXE 0x002debd0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13GetBucketInfoERKSs
 DummyOutcome OssClient::GetBucketInfo(std::string const& a0) const {
     return client_->GetBucketInfo(GetBucketInfoRequest(a0));
 }
 
-// 0x002dec14
+// ADDRESS: FIRMWAREEXE 0x002dec14
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13GetBucketInfoERKNS0_20GetBucketInfoRequestE
 DummyOutcome OssClient::GetBucketInfo(const GetBucketInfoRequest &request) const {
     return client_->GetBucketInfo(request);
 }
 
-// 0x002dec40
+// ADDRESS: FIRMWAREEXE 0x002dec40
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16GetBucketLoggingERKSs
 DummyOutcome OssClient::GetBucketLogging(std::string const& a0) const {
     return client_->GetBucketLogging(GetBucketLoggingRequest(a0));
 }
 
-// 0x002dec84
+// ADDRESS: FIRMWAREEXE 0x002dec84
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16GetBucketLoggingERKNS0_23GetBucketLoggingRequestE
 DummyOutcome OssClient::GetBucketLogging(const GetBucketLoggingRequest &request) const {
     return client_->GetBucketLogging(request);
 }
 
-// 0x002decb0
+// ADDRESS: FIRMWAREEXE 0x002decb0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16GetBucketWebsiteERKSs
 DummyOutcome OssClient::GetBucketWebsite(std::string const& a0) const {
     return client_->GetBucketWebsite(GetBucketWebsiteRequest(a0));
 }
 
-// 0x002decf4
+// ADDRESS: FIRMWAREEXE 0x002decf4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16GetBucketWebsiteERKNS0_23GetBucketWebsiteRequestE
 DummyOutcome OssClient::GetBucketWebsite(const GetBucketWebsiteRequest &request) const {
     return client_->GetBucketWebsite(request);
 }
 
-// 0x002ded20
+// ADDRESS: FIRMWAREEXE 0x002ded20
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16GetBucketRefererERKSs
 DummyOutcome OssClient::GetBucketReferer(std::string const& a0) const {
     return client_->GetBucketReferer(GetBucketRefererRequest(a0));
 }
 
-// 0x002ded64
+// ADDRESS: FIRMWAREEXE 0x002ded64
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16GetBucketRefererERKNS0_23GetBucketRefererRequestE
 DummyOutcome OssClient::GetBucketReferer(const GetBucketRefererRequest &request) const {
     return client_->GetBucketReferer(request);
 }
 
-// 0x002ded90
+// ADDRESS: FIRMWAREEXE 0x002ded90
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient18GetBucketLifecycleERKSs
 DummyOutcome OssClient::GetBucketLifecycle(std::string const& a0) const {
     return client_->GetBucketLifecycle(GetBucketLifecycleRequest(a0));
 }
 
-// 0x002dedd4
+// ADDRESS: FIRMWAREEXE 0x002dedd4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient18GetBucketLifecycleERKNS0_25GetBucketLifecycleRequestE
 DummyOutcome OssClient::GetBucketLifecycle(const GetBucketLifecycleRequest &request) const {
     return client_->GetBucketLifecycle(request);
 }
 
-// 0x002dee00
+// ADDRESS: FIRMWAREEXE 0x002dee00
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13GetBucketStatERKSs
 DummyOutcome OssClient::GetBucketStat(std::string const& a0) const {
     return client_->GetBucketStat(GetBucketStatRequest(a0));
 }
 
-// 0x002dee44
+// ADDRESS: FIRMWAREEXE 0x002dee44
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13GetBucketStatERKNS0_20GetBucketStatRequestE
 DummyOutcome OssClient::GetBucketStat(const GetBucketStatRequest &request) const {
     return client_->GetBucketStat(request);
 }
 
-// 0x002dee70
+// ADDRESS: FIRMWAREEXE 0x002dee70
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13GetBucketCorsERKSs
 DummyOutcome OssClient::GetBucketCors(std::string const& a0) const {
     return client_->GetBucketCors(GetBucketCorsRequest(a0));
 }
 
-// 0x002deeb4
+// ADDRESS: FIRMWAREEXE 0x002deeb4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13GetBucketCorsERKNS0_20GetBucketCorsRequestE
 DummyOutcome OssClient::GetBucketCors(const GetBucketCorsRequest &request) const {
     return client_->GetBucketCors(request);
 }
 
-// 0x002deee0
+// ADDRESS: FIRMWAREEXE 0x002deee0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient24GetBucketStorageCapacityERKSs
 DummyOutcome OssClient::GetBucketStorageCapacity(std::string const& a0) const {
     return client_->GetBucketStorageCapacity(GetBucketStorageCapacityRequest(a0));
 }
 
-// 0x002def24
+// ADDRESS: FIRMWAREEXE 0x002def24
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient24GetBucketStorageCapacityERKNS0_31GetBucketStorageCapacityRequestE
 DummyOutcome OssClient::GetBucketStorageCapacity(const GetBucketStorageCapacityRequest &request) const {
     return client_->GetBucketStorageCapacity(request);
 }
 
-// 0x002def50
+// ADDRESS: FIRMWAREEXE 0x002def50
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient15GetBucketPolicyERKNS0_22GetBucketPolicyRequestE
 DummyOutcome OssClient::GetBucketPolicy(const GetBucketPolicyRequest &request) const {
     return client_->GetBucketPolicy(request);
 }
 
-// 0x002def7c
+// ADDRESS: FIRMWAREEXE 0x002def7c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient23GetBucketRequestPaymentERKNS0_30GetBucketRequestPaymentRequestE
 DummyOutcome OssClient::GetBucketRequestPayment(const GetBucketRequestPaymentRequest &request) const {
     return client_->GetBucketRequestPayment(request);
 }
 
-// 0x002defa8
+// ADDRESS: FIRMWAREEXE 0x002defa8
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient19GetBucketEncryptionERKNS0_26GetBucketEncryptionRequestE
 DummyOutcome OssClient::GetBucketEncryption(const GetBucketEncryptionRequest &request) const {
     return client_->GetBucketEncryption(request);
 }
 
-// 0x002defd4
+// ADDRESS: FIRMWAREEXE 0x002defd4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16GetBucketTaggingERKNS0_23GetBucketTaggingRequestE
 DummyOutcome OssClient::GetBucketTagging(const GetBucketTaggingRequest &request) const {
     return client_->GetBucketTagging(request);
 }
 
-// 0x002df000
+// ADDRESS: FIRMWAREEXE 0x002df000
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16GetBucketQosInfoERKNS0_23GetBucketQosInfoRequestE
 DummyOutcome OssClient::GetBucketQosInfo(const GetBucketQosInfoRequest &request) const {
     return client_->GetBucketQosInfo(request);
 }
 
-// 0x002df02c
+// ADDRESS: FIRMWAREEXE 0x002df02c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient14GetUserQosInfoERKNS0_21GetUserQosInfoRequestE
 DummyOutcome OssClient::GetUserQosInfo(const GetUserQosInfoRequest &request) const {
     return client_->GetUserQosInfo(request);
 }
 
-// 0x002df058
+// ADDRESS: FIRMWAREEXE 0x002df058
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient19GetBucketVersioningERKNS0_26GetBucketVersioningRequestE
 DummyOutcome OssClient::GetBucketVersioning(const GetBucketVersioningRequest &request) const {
     return client_->GetBucketVersioning(request);
 }
 
-// 0x002df084
+// ADDRESS: FIRMWAREEXE 0x002df084
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient31GetBucketInventoryConfigurationERKNS0_38GetBucketInventoryConfigurationRequestE
 DummyOutcome OssClient::GetBucketInventoryConfiguration(const GetBucketInventoryConfigurationRequest &request) const {
     return client_->GetBucketInventoryConfiguration(request);
 }
 
-// 0x002df0b0
+// ADDRESS: FIRMWAREEXE 0x002df0b0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient18InitiateBucketWormERKNS0_25InitiateBucketWormRequestE
 DummyOutcome OssClient::InitiateBucketWorm(const InitiateBucketWormRequest &request) const {
     return client_->InitiateBucketWorm(request);
 }
 
-// 0x002df0dc
+// ADDRESS: FIRMWAREEXE 0x002df0dc
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient15AbortBucketWormERKNS0_22AbortBucketWormRequestE
 DummyOutcome OssClient::AbortBucketWorm(const AbortBucketWormRequest &request) const {
     return client_->AbortBucketWorm(request);
 }
 
-// 0x002df108
+// ADDRESS: FIRMWAREEXE 0x002df108
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient18CompleteBucketWormERKNS0_25CompleteBucketWormRequestE
 DummyOutcome OssClient::CompleteBucketWorm(const CompleteBucketWormRequest &request) const {
     return client_->CompleteBucketWorm(request);
 }
 
-// 0x002df134
+// ADDRESS: FIRMWAREEXE 0x002df134
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient20ExtendBucketWormWormERKNS0_23ExtendBucketWormRequestE
 DummyOutcome OssClient::ExtendBucketWormWorm(const ExtendBucketWormRequest &request) const {
     return client_->ExtendBucketWormWorm(request);
 }
 
-// 0x002df160
+// ADDRESS: FIRMWAREEXE 0x002df160
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13GetBucketWormERKNS0_20GetBucketWormRequestE
 DummyOutcome OssClient::GetBucketWorm(const GetBucketWormRequest &request) const {
     return client_->GetBucketWorm(request);
 }
 
-// 0x002df18c
+// ADDRESS: FIRMWAREEXE 0x002df18c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient11ListObjectsERKSs
 DummyOutcome OssClient::ListObjects(std::string const& a0) const {
     return client_->ListObjects(ListObjectsRequest(a0));
 }
 
-// 0x002df224
+// ADDRESS: FIRMWAREEXE 0x002df224
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient11ListObjectsERKNS0_18ListObjectsRequestE
 DummyOutcome OssClient::ListObjects(const ListObjectsRequest &request) const {
     return client_->ListObjects(request);
 }
 
-// 0x002df250
+// ADDRESS: FIRMWAREEXE 0x002df250
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13ListObjectsV2ERKNS0_20ListObjectsV2RequestE
 DummyOutcome OssClient::ListObjectsV2(const ListObjectsV2Request &request) const {
     return client_->ListObjectsV2(request);
 }
 
-// 0x002df27c
+// ADDRESS: FIRMWAREEXE 0x002df27c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient18ListObjectVersionsERKSs
 DummyOutcome OssClient::ListObjectVersions(std::string const& a0) const {
     return client_->ListObjectVersions(ListObjectVersionsRequest(a0));
 }
 
-// 0x002df314
+// ADDRESS: FIRMWAREEXE 0x002df314
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient18ListObjectVersionsERKNS0_25ListObjectVersionsRequestE
 DummyOutcome OssClient::ListObjectVersions(const ListObjectVersionsRequest &request) const {
     return client_->ListObjectVersions(request);
 }
 
-// 0x002df340
+// ADDRESS: FIRMWAREEXE 0x002df340
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient9GetObjectERKSsS3_
 DummyOutcome OssClient::GetObject(std::string const& a0, std::string const& a1) const {
     return client_->GetObject(GetObjectRequest(a0, a1));
 }
 
-// 0x002df56c
+// ADDRESS: FIRMWAREEXE 0x002df56c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient9GetObjectERKNS0_16GetObjectRequestE
 DummyOutcome OssClient::GetObject(const GetObjectRequest &request) const {
     return client_->GetObject(request);
 }
 
-// 0x002df598
+// ADDRESS: FIRMWAREEXE 0x002df598
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient9PutObjectERKSsS3_RKSt10shared_ptrISdE
 DummyOutcome OssClient::PutObject(std::string const& a0, std::string const& a1, std::shared_ptr<std::iostream > const& a2) const {
     return client_->PutObject(PutObjectRequest(a0, a1, a2));
 }
 
-// 0x002df75c
+// ADDRESS: FIRMWAREEXE 0x002df75c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient9PutObjectERKNS0_16PutObjectRequestE
 DummyOutcome OssClient::PutObject(const PutObjectRequest &request) const {
     return client_->PutObject(request);
 }
 
-// 0x002df788
+// ADDRESS: FIRMWAREEXE 0x002df788
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12DeleteObjectERKSsS3_
 DummyOutcome OssClient::DeleteObject(std::string const& a0, std::string const& a1) const {
     return client_->DeleteObject(DeleteObjectRequest(a0, a1));
 }
 
-// 0x002df7d0
+// ADDRESS: FIRMWAREEXE 0x002df7d0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12DeleteObjectERKNS0_19DeleteObjectRequestE
 DummyOutcome OssClient::DeleteObject(const DeleteObjectRequest &request) const {
     return client_->DeleteObject(request);
 }
 
-// 0x002df850
+// ADDRESS: FIRMWAREEXE 0x002df850
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13DeleteObjectsERKNS0_20DeleteObjectsRequestE
 DummyOutcome OssClient::DeleteObjects(const DeleteObjectsRequest &request) const {
     return client_->DeleteObjects(request);
 }
 
-// 0x002df8d0
+// ADDRESS: FIRMWAREEXE 0x002df8d0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient20DeleteObjectVersionsERKNS0_27DeleteObjectVersionsRequestE
 DummyOutcome OssClient::DeleteObjectVersions(const DeleteObjectVersionsRequest &request) const {
     return client_->DeleteObjectVersions(request);
 }
 
-// 0x002df8fc
+// ADDRESS: FIRMWAREEXE 0x002df8fc
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient10HeadObjectERKSsS3_
 DummyOutcome OssClient::HeadObject(std::string const& a0, std::string const& a1) const {
     return client_->HeadObject(HeadObjectRequest(a0, a1));
 }
 
-// 0x002df944
+// ADDRESS: FIRMWAREEXE 0x002df944
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient10HeadObjectERKNS0_17HeadObjectRequestE
 DummyOutcome OssClient::HeadObject(const HeadObjectRequest &request) const {
     return client_->HeadObject(request);
 }
 
-// 0x002df970
+// ADDRESS: FIRMWAREEXE 0x002df970
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13GetObjectMetaERKSsS3_
 DummyOutcome OssClient::GetObjectMeta(std::string const& a0, std::string const& a1) const {
     return client_->GetObjectMeta(GetObjectMetaRequest(a0, a1));
 }
 
-// 0x002df9b8
+// ADDRESS: FIRMWAREEXE 0x002df9b8
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13GetObjectMetaERKNS0_20GetObjectMetaRequestE
 DummyOutcome OssClient::GetObjectMeta(const GetObjectMetaRequest &request) const {
     return client_->GetObjectMeta(request);
 }
 
-// 0x002df9e4
+// ADDRESS: FIRMWAREEXE 0x002df9e4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12GetObjectAclERKNS0_19GetObjectAclRequestE
 DummyOutcome OssClient::GetObjectAcl(const GetObjectAclRequest &request) const {
     return client_->GetObjectAcl(request);
 }
 
-// 0x002dfa10
+// ADDRESS: FIRMWAREEXE 0x002dfa10
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12AppendObjectERKNS0_19AppendObjectRequestE
 DummyOutcome OssClient::AppendObject(const AppendObjectRequest &request) const {
     return client_->AppendObject(request);
 }
 
-// 0x002dfa3c
+// ADDRESS: FIRMWAREEXE 0x002dfa3c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient10CopyObjectERKNS0_17CopyObjectRequestE
 DummyOutcome OssClient::CopyObject(const CopyObjectRequest &request) const {
     return client_->CopyObject(request);
 }
 
-// 0x002dfa68
+// ADDRESS: FIRMWAREEXE 0x002dfa68
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient10GetSymlinkERKNS0_17GetSymlinkRequestE
 DummyOutcome OssClient::GetSymlink(const GetSymlinkRequest &request) const {
     return client_->GetSymlink(request);
 }
 
-// 0x002dfa94
+// ADDRESS: FIRMWAREEXE 0x002dfa94
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13ProcessObjectERKNS0_20ProcessObjectRequestE
 DummyOutcome OssClient::ProcessObject(const ProcessObjectRequest &request) const {
     return client_->ProcessObject(request);
 }
 
-// 0x002dfac0
+// ADDRESS: FIRMWAREEXE 0x002dfac0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13RestoreObjectERKSsS3_
 DummyOutcome OssClient::RestoreObject(std::string const& a0, std::string const& a1) const {
     return client_->RestoreObject(RestoreObjectRequest(a0, a1));
 }
 
-// 0x002dfb08
+// ADDRESS: FIRMWAREEXE 0x002dfb08
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13RestoreObjectERKNS0_20RestoreObjectRequestE
 DummyOutcome OssClient::RestoreObject(const RestoreObjectRequest &request) const {
     return client_->RestoreObject(request);
 }
 
-// 0x002dfb34
+// ADDRESS: FIRMWAREEXE 0x002dfb34
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient13CreateSymlinkERKNS0_20CreateSymlinkRequestE
 DummyOutcome OssClient::CreateSymlink(const CreateSymlinkRequest &request) const {
     return client_->CreateSymlink(request);
 }
 
-// 0x002dfb60
+// ADDRESS: FIRMWAREEXE 0x002dfb60
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12SetObjectAclERKNS0_19SetObjectAclRequestE
 DummyOutcome OssClient::SetObjectAcl(const SetObjectAclRequest &request) const {
     return client_->SetObjectAcl(request);
 }
 
-// 0x002dfb8c
+// ADDRESS: FIRMWAREEXE 0x002dfb8c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient12SelectObjectERKNS0_19SelectObjectRequestE
 DummyOutcome OssClient::SelectObject(const SelectObjectRequest &request) const {
     return client_->SelectObject(request);
 }
 
-// 0x002dfbb8
+// ADDRESS: FIRMWAREEXE 0x002dfbb8
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient22CreateSelectObjectMetaERKNS0_29CreateSelectObjectMetaRequestE
 DummyOutcome OssClient::CreateSelectObjectMeta(const CreateSelectObjectMetaRequest &request) const {
     return client_->CreateSelectObjectMeta(request);
 }
 
-// 0x002dfbe4
+// ADDRESS: FIRMWAREEXE 0x002dfbe4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16SetObjectTaggingERKNS0_23SetObjectTaggingRequestE
 DummyOutcome OssClient::SetObjectTagging(const SetObjectTaggingRequest &request) const {
     return client_->SetObjectTagging(request);
 }
 
-// 0x002dfc10
+// ADDRESS: FIRMWAREEXE 0x002dfc10
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient19DeleteObjectTaggingERKNS0_26DeleteObjectTaggingRequestE
 DummyOutcome OssClient::DeleteObjectTagging(const DeleteObjectTaggingRequest &request) const {
     return client_->DeleteObjectTagging(request);
 }
 
-// 0x002dfc3c
+// ADDRESS: FIRMWAREEXE 0x002dfc3c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient16GetObjectTaggingERKNS0_23GetObjectTaggingRequestE
 DummyOutcome OssClient::GetObjectTagging(const GetObjectTaggingRequest &request) const {
     return client_->GetObjectTagging(request);
 }
 
-// 0x002dfc68
+// ADDRESS: FIRMWAREEXE 0x002dfc68
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient20GeneratePresignedUrlERKNS0_27GeneratePresignedUrlRequestE
 DummyOutcome OssClient::GeneratePresignedUrl(const GeneratePresignedUrlRequest &request) const {
     return client_->GeneratePresignedUrl(request);
 }
 
-// 0x002dfd68
+// ADDRESS: FIRMWAREEXE 0x002dfd68
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient14GetObjectByUrlERKNS0_21GetObjectByUrlRequestE
 DummyOutcome OssClient::GetObjectByUrl(const GetObjectByUrlRequest &request) const {
     return client_->GetObjectByUrl(request);
 }
 
-// 0x002dfd94
+// ADDRESS: FIRMWAREEXE 0x002dfd94
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient14GetObjectByUrlERKSs
 DummyOutcome OssClient::GetObjectByUrl(std::string const& a0) const {
     return client_->GetObjectByUrl(GetObjectByUrlRequest(a0));
 }
 
-// 0x002dfed4
+// ADDRESS: FIRMWAREEXE 0x002dfed4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient14PutObjectByUrlERKNS0_21PutObjectByUrlRequestE
 DummyOutcome OssClient::PutObjectByUrl(const PutObjectByUrlRequest &request) const {
     return client_->PutObjectByUrl(request);
 }
 
-// 0x002e001c
+// ADDRESS: FIRMWAREEXE 0x002e001c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient14PutObjectByUrlERKSsRKSt10shared_ptrISdE
 DummyOutcome OssClient::PutObjectByUrl(std::string const& a0, std::shared_ptr<std::iostream > const& a1) const {
     return client_->PutObjectByUrl(PutObjectByUrlRequest(a0, a1));
 }
 
-// 0x002e0064
+// ADDRESS: FIRMWAREEXE 0x002e0064
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient14PutObjectByUrlERKSsRKSt10shared_ptrISdERKNS0_14ObjectMetaDataE
 DummyOutcome OssClient::PutObjectByUrl(std::string const& a0, std::shared_ptr<std::iostream > const& a1, ObjectMetaData const& a2) const {
     return client_->PutObjectByUrl(PutObjectByUrlRequest(a0, a1, a2));
 }
 
-// 0x002e00b0
+// ADDRESS: FIRMWAREEXE 0x002e00b0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient23InitiateMultipartUploadERKNS0_30InitiateMultipartUploadRequestE
 DummyOutcome OssClient::InitiateMultipartUpload(const InitiateMultipartUploadRequest &request) const {
     return client_->InitiateMultipartUpload(request);
 }
 
-// 0x002e00dc
+// ADDRESS: FIRMWAREEXE 0x002e00dc
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient10UploadPartERKNS0_17UploadPartRequestE
 DummyOutcome OssClient::UploadPart(const UploadPartRequest &request) const {
     return client_->UploadPart(request);
 }
 
-// 0x002e0108
+// ADDRESS: FIRMWAREEXE 0x002e0108
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient14UploadPartCopyERKNS0_21UploadPartCopyRequestE
 DummyOutcome OssClient::UploadPartCopy(const UploadPartCopyRequest &request) const {
     return client_->UploadPartCopy(request);
 }
 
-// 0x002e0134
+// ADDRESS: FIRMWAREEXE 0x002e0134
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient23CompleteMultipartUploadERKNS0_30CompleteMultipartUploadRequestE
 DummyOutcome OssClient::CompleteMultipartUpload(const CompleteMultipartUploadRequest &request) const {
     return client_->CompleteMultipartUpload(request);
 }
 
-// 0x002e0160
+// ADDRESS: FIRMWAREEXE 0x002e0160
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient20AbortMultipartUploadERKNS0_27AbortMultipartUploadRequestE
 DummyOutcome OssClient::AbortMultipartUpload(const AbortMultipartUploadRequest &request) const {
     return client_->AbortMultipartUpload(request);
 }
 
-// 0x002e018c
+// ADDRESS: FIRMWAREEXE 0x002e018c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient20ListMultipartUploadsERKNS0_27ListMultipartUploadsRequestE
 DummyOutcome OssClient::ListMultipartUploads(const ListMultipartUploadsRequest &request) const {
     return client_->ListMultipartUploads(request);
 }
 
-// 0x002e01b8
+// ADDRESS: FIRMWAREEXE 0x002e01b8
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient9ListPartsERKNS0_16ListPartsRequestE
 DummyOutcome OssClient::ListParts(const ListPartsRequest &request) const {
     return client_->ListParts(request);
 }
 
-// 0x002e13cc
+// ADDRESS: FIRMWAREEXE 0x002e13cc
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient20PutLiveChannelStatusERKNS0_27PutLiveChannelStatusRequestE
 DummyOutcome OssClient::PutLiveChannelStatus(const PutLiveChannelStatusRequest &request) const {
     return client_->PutLiveChannelStatus(request);
 }
 
-// 0x002e13f8
+// ADDRESS: FIRMWAREEXE 0x002e13f8
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient14PutLiveChannelERKNS0_21PutLiveChannelRequestE
 DummyOutcome OssClient::PutLiveChannel(const PutLiveChannelRequest &request) const {
     return client_->PutLiveChannel(request);
 }
 
-// 0x002e1424
+// ADDRESS: FIRMWAREEXE 0x002e1424
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient15PostVodPlaylistERKNS0_22PostVodPlaylistRequestE
 DummyOutcome OssClient::PostVodPlaylist(const PostVodPlaylistRequest &request) const {
     return client_->PostVodPlaylist(request);
 }
 
-// 0x002e1450
+// ADDRESS: FIRMWAREEXE 0x002e1450
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient14GetVodPlaylistERKNS0_21GetVodPlaylistRequestE
 DummyOutcome OssClient::GetVodPlaylist(const GetVodPlaylistRequest &request) const {
     return client_->GetVodPlaylist(request);
 }
 
-// 0x002e147c
+// ADDRESS: FIRMWAREEXE 0x002e147c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient18GetLiveChannelStatERKNS0_25GetLiveChannelStatRequestE
 DummyOutcome OssClient::GetLiveChannelStat(const GetLiveChannelStatRequest &request) const {
     return client_->GetLiveChannelStat(request);
 }
 
-// 0x002e14a8
+// ADDRESS: FIRMWAREEXE 0x002e14a8
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient18GetLiveChannelInfoERKNS0_25GetLiveChannelInfoRequestE
 DummyOutcome OssClient::GetLiveChannelInfo(const GetLiveChannelInfoRequest &request) const {
     return client_->GetLiveChannelInfo(request);
 }
 
-// 0x002e14d4
+// ADDRESS: FIRMWAREEXE 0x002e14d4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient21GetLiveChannelHistoryERKNS0_28GetLiveChannelHistoryRequestE
 DummyOutcome OssClient::GetLiveChannelHistory(const GetLiveChannelHistoryRequest &request) const {
     return client_->GetLiveChannelHistory(request);
 }
 
-// 0x002e1500
+// ADDRESS: FIRMWAREEXE 0x002e1500
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient15ListLiveChannelERKNS0_22ListLiveChannelRequestE
 DummyOutcome OssClient::ListLiveChannel(const ListLiveChannelRequest &request) const {
     return client_->ListLiveChannel(request);
 }
 
-// 0x002e152c
+// ADDRESS: FIRMWAREEXE 0x002e152c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient17DeleteLiveChannelERKNS0_24DeleteLiveChannelRequestE
 DummyOutcome OssClient::DeleteLiveChannel(const DeleteLiveChannelRequest &request) const {
     return client_->DeleteLiveChannel(request);
 }
 
-// 0x002e1558
+// ADDRESS: FIRMWAREEXE 0x002e1558
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient21GenerateRTMPSignedUrlERKNS0_28GenerateRTMPSignedUrlRequestE
 DummyOutcome OssClient::GenerateRTMPSignedUrl(const GenerateRTMPSignedUrlRequest &request) const {
     return client_->GenerateRTMPSignedUrl(request);
 }
 
-// 0x002e1584
+// ADDRESS: FIRMWAREEXE 0x002e1584
+// SYMBOL: _ZN12AlibabaCloud3OSS9OssClient14DisableRequestEv
 void OssClient::DisableRequest() {
     client_->DisableRequest();
 }
 
-// 0x002e15a4
+// ADDRESS: FIRMWAREEXE 0x002e15a4
+// SYMBOL: _ZN12AlibabaCloud3OSS9OssClient13EnableRequestEv
 void OssClient::EnableRequest() {
     client_->EnableRequest();
 }
 
-// 0x002e15c4
+// ADDRESS: FIRMWAREEXE 0x002e15c4
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient21ResumableUploadObjectERKNS0_19UploadObjectRequestE
 DummyOutcome OssClient::ResumableUploadObject(const UploadObjectRequest &request) const {
     return client_->ResumableUploadObject(request);
 }
 
-// 0x002e15f0
+// ADDRESS: FIRMWAREEXE 0x002e15f0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient19ResumableCopyObjectERKNS0_22MultiCopyObjectRequestE
 DummyOutcome OssClient::ResumableCopyObject(const MultiCopyObjectRequest &request) const {
     return client_->ResumableCopyObject(request);
 }
 
-// 0x002e161c
+// ADDRESS: FIRMWAREEXE 0x002e161c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient23ResumableDownloadObjectERKNS0_21DownloadObjectRequestE
 DummyOutcome OssClient::ResumableDownloadObject(const DownloadObjectRequest &request) const {
     return client_->ResumableDownloadObject(request);
 }
