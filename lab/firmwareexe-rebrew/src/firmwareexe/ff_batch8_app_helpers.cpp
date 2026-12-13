@@ -18,10 +18,11 @@
 // OssLogUploader dtors, ShowFileList/Serial/License/AppRegInfo/
 // CloudDecompressingDialog/CameraFacade/SetParameter). Qt 4.8.6
 // qMetaTypeDeleteHelper/qMetaTypeConstructHelper instantiations
-// formerly bound here now live in lib_batch9_oss_dtors.cpp (see note
-// below); toml still tags those 8 VAs to this file pending rebrew
-// library adopt with binary present. Default -O2 unless toml says
-// otherwise; do not merge -O0 ffsdk bodies here.
+// (8 VAs, see below) are kept here alongside their byte-identical
+// copies in lib_batch9_oss_dtors.cpp because rebrew-functions.toml
+// binds those VAs to this file pending rebrew library adopt with
+// binary present. Default -O2 unless toml says otherwise; do not
+// merge -O0 ffsdk bodies here.
 
 // ============================================================
 // Qt minimal forward declarations
@@ -87,8 +88,50 @@ class QTextEdit : public QAbstractScrollArea {
 };
 
 // Qt 4.8.6 qMetaTypeDeleteHelper/qMetaTypeConstructHelper instantiations
-// (0x0005dbe8..0x0005dc4c) moved to lib_batch9_oss_dtors.cpp: third-party
-// LIBRARY code, not first-party FUNCTION. See that file.
+// (0x0005dbe8..0x0005dc4c). Bodies are byte-identical copies of those in
+// lib_batch9_oss_dtors.cpp (third-party LIBRARY code, not first-party
+// FUNCTION): rebrew-functions.toml still binds these 8 VAs to this file
+// (kind = "FUNCTION", pending `rebrew library adopt`/`match-lib --apply`
+// retag to LIBRARY with binary present), so the bodies must stay here or
+// `rebrew test` finds no candidate for them (similarity 0.0 previously
+// recorded for the Delete helpers).
+
+enum dev_action_t {};
+enum Filament_Type {};
+enum ExtruderType {};
+enum Icon_Type {};
+
+template <typename T>
+void qMetaTypeDeleteHelper(T *t)
+{
+    delete t;
+}
+
+template <typename T>
+void *qMetaTypeConstructHelper(const T *t)
+{
+    if (!t)
+        return new T();
+    return new T(*t);
+}
+
+// 0x0005dbe8
+template void qMetaTypeDeleteHelper<dev_action_t>(dev_action_t *);
+// 0x0005dbec
+template void qMetaTypeDeleteHelper<Filament_Type>(Filament_Type *);
+// 0x0005dbf0
+template void qMetaTypeDeleteHelper<ExtruderType>(ExtruderType *);
+// 0x0005dbf4
+template void qMetaTypeDeleteHelper<Icon_Type>(Icon_Type *);
+
+// 0x0005dbf8
+template void *qMetaTypeConstructHelper<dev_action_t>(const dev_action_t *);
+// 0x0005dc14
+template void *qMetaTypeConstructHelper<Filament_Type>(const Filament_Type *);
+// 0x0005dc30
+template void *qMetaTypeConstructHelper<ExtruderType>(const ExtruderType *);
+// 0x0005dc4c
+template void *qMetaTypeConstructHelper<Icon_Type>(const Icon_Type *);
 
 // ============================================================
 // Free FlashForge callbacks & helpers
