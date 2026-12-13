@@ -475,6 +475,8 @@ public:
     static std::string generateAuthKey(const std::string &appName, const std::string &streamName, long timestamp, const std::string &key);
     static std::string generateHLSAuthKey(const std::string &appName, const std::string &streamName, long timestamp, const std::string &key);
     std::string generateHLSPlayUrl(const std::string &appName, const std::string &streamName, unsigned int expireSeconds) const;
+    std::string generateRTMPPushUrl(const std::string &appName, const std::string &streamName, unsigned int expireSeconds) const;
+    std::string generateRTMPPlayUrl(const std::string &appName, const std::string &streamName, unsigned int expireSeconds) const;
 };
 
 // ADDRESS: FIRMWAREEXE 0x00262308
@@ -499,6 +501,24 @@ std::string AliLiveUrlGenerator::generateAuthKey(const std::string &appName, con
     std::string ts = std::to_string(static_cast<unsigned long long>(timestamp));
     std::string s = uri + "-" + ts + "-0-0-" + key;
     return ts + "-0-0-" + md5_hash(s);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00262bc0
+// SYMBOL: _ZNK19AliLiveUrlGenerator19generateRTMPPushUrlERKSsS1_j
+std::string AliLiveUrlGenerator::generateRTMPPushUrl(const std::string &appName, const std::string &streamName, unsigned int expireSeconds) const
+{
+    long timestamp = time(0) + expireSeconds;
+    std::string authKey = generateAuthKey(appName, streamName, timestamp, m_pushKey);
+    return "rtmp://" + m_pushDomain + "/" + appName + "/" + streamName + "?auth_key=" + authKey;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00262f3c
+// SYMBOL: _ZNK19AliLiveUrlGenerator19generateRTMPPlayUrlERKSsS1_j
+std::string AliLiveUrlGenerator::generateRTMPPlayUrl(const std::string &appName, const std::string &streamName, unsigned int expireSeconds) const
+{
+    long timestamp = time(0) + expireSeconds;
+    std::string authKey = generateAuthKey(appName, streamName, timestamp, m_playKey);
+    return "rtmp://" + m_playDomain + "/" + appName + "/" + streamName + "?auth_key=" + authKey;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002632b8

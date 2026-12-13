@@ -60,6 +60,7 @@ public:
     void setRequestId(const std::string &requestId);
     void setRequestId(const char *requestId);
     void setHost(const char *host);
+    ~OssError();
 
 private:
     std::string code_;       // +0x00
@@ -115,6 +116,10 @@ void AlibabaCloud::OSS::OssError::setHost(const char *host)
 {
     host_ = host;
 }
+
+// ADDRESS: FIRMWAREEXE 0x001d29fc
+// SYMBOL: _ZN12AlibabaCloud3OSS8OssErrorD1Ev
+AlibabaCloud::OSS::OssError::~OssError() {}
 
 class Error {
 public:
@@ -608,6 +613,23 @@ std::string AlibabaCloud::OSS::HttpResponse::statusMsg() const
 {
     return statusMsg_;
 }
+
+class OssResult {
+public:
+    bool ParseDone();
+    const std::string &RequestId() const;
+    virtual ~OssResult();
+
+private:
+    bool m_parseDone;            // +0x04 (after vptr)
+    std::string m_requestId;     // +0x08
+};
+
+// ADDRESS: FIRMWAREEXE 0x001d0d70
+// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultD0Ev
+// ADDRESS: FIRMWAREEXE 0x001d0a04
+// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultD1Ev
+AlibabaCloud::OSS::OssResult::~OssResult() {}
 
 } // namespace OSS
 } // namespace AlibabaCloud
