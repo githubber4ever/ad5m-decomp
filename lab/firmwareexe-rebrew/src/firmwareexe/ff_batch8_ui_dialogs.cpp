@@ -2,6 +2,9 @@
 #include <stddef.h>
 #include <unistd.h>
 #include <string>
+#include <QtCore/QDebug>
+#include <QtCore/QString>
+#include <QtCore/QByteArray>
 
 class QObject {
 public:
@@ -269,10 +272,52 @@ public:
 
 extern GetConfigFile *getConfigFile();
 
-class AppClient {
+class GlobalDomainManager {
 public:
+    void requestRefreshNow();
+};
+
+class HttpCmdManager {
+public:
+    void stop();
+};
+
+class ServerListener {
+public:
+    void setBindStatus(unsigned char status);
+};
+
+class AppClient : public QObject {
+public:
+    uint8_t pad0[0x268 - sizeof(QObject)];
+    bool m_nimBind;      // +0x268
+    bool m_nimOnline;    // +0x269
+    uint8_t pad1[0x29c - 0x26a];
+    HttpCmdManager *m_httpCmdManager; // +0x29c
+    uint8_t pad2[0x2c8 - 0x2a0];
+    std::string m_str2c8; // +0x2c8
+    std::string m_str2cc; // +0x2cc
+    uint8_t pad3[0x2fc - 0x2d0];
+    GlobalDomainManager *m_domainMgr; // +0x2fc
+    uint8_t pad4[0x400 - 0x300];
+    int m_retryTimes;    // +0x400
+    uint8_t pad5[0x440 - 0x404];
+    bool m_connected;    // +0x440
+
     std::string getInternalStatus();
     std::string getExternalStatus();
+    std::string getHlsStreamAddress();
+    void appNimStop();
+    void doRemoveFromServer();
+    void registerTimeOut();
+    void doNimLogoutPre();
+    void doNimLogouted();
+    void doNimDisconnected();
+    void closeNim();
+    bool existThread();
+    void tellMainDisconnect();
+    void tellMainRegTimeOut();
+    void emitRetryTimes(int times);
 };
 
 // ADDRESS: FIRMWAREEXE 0x001b1f04
@@ -369,8 +414,13 @@ public:
 
 class MainWindow {
 public:
-    uint8_t pad[0x2e4];
+    uint8_t pad0[0x164];
+    QString m_hlsStreamAddr; // +0x164
+    uint8_t pad1[0x2d0 - 0x168];
+    ServerListener *m_serverListener; // +0x2d0
+    uint8_t pad2[0x2e4 - 0x2d4];
     UpdateManager *m_updateMgr; // +0x2e4
+    static MainWindow *instMainWindow;
     bool getNetworkConnectStatus();
 };
 
@@ -407,4 +457,82 @@ void UpdateMainDialog::showCheckProgress()
     if (updateProcess() < 0) {
         m_timer->stop();
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1dbc
+// SYMBOL: _ZN9AppClient19getHlsStreamAddressEv
+std::string AppClient::getHlsStreamAddress()
+{
+    QString addr = MainWindow::instMainWindow->m_hlsStreamAddr;
+    QByteArray ba = addr.toAscii();
+    std::string ret(ba.constData(), ba.size());
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b8e58
+// SYMBOL: _ZN9AppClient10appNimStopEv
+void AppClient::appNimStop()
+{
+    qDebug() << "appNimStop";
+    m_nimBind = false;
+    m_nimOnline = false;
+    m_str2cc = "";
+    m_str2c8 = "";
+    existThread();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b8fe0
+// SYMBOL: _ZN9AppClient18doRemoveFromServerEv
+void AppClient::doRemoveFromServer()
+{
+    qDebug() << "doRemoveFromServer";
+    appNimStop();
+    closeNim();
+    if (m_httpCmdManager) {
+        m_httpCmdManager->stop();
+    }
+    tellMainDisconnect();
+    QTimer::singleShot(1000, this, "doExistOut()");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b67a4
+// SYMBOL: _ZN9AppClient15registerTimeOutEv
+void AppClient::registerTimeOut()
+{
+    qDebug() << "registerTimeOut";
+    if (m_domainMgr) {
+        m_domainMgr->requestRefreshNow();
+    }
+    tellMainRegTimeOut();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b992c
+// SYMBOL: _ZN9AppClient14doNimLogoutPreEv
+void AppClient::doNimLogoutPre()
+{
+    m_nimBind = true;
+    qDebug() << "doNimLogoutPre";
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b99fc
+// SYMBOL: _ZN9AppClient13doNimLogoutedEv
+void AppClient::doNimLogouted()
+{
+    m_nimOnline = true;
+    m_connected = false;
+    qDebug() << "doNimLogouted";
+    MainWindow::instMainWindow->m_serverListener->setBindStatus(0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b9ae4
+// SYMBOL: _ZN9AppClient17doNimDisconnectedEv
+void AppClient::doNimDisconnected()
+{
+    qDebug() << "doNimDisconnected";
+    m_str2cc = "";
+    m_str2c8 = "";
+    m_connected = false;
+    m_nimBind = false;
+    ++m_retryTimes;
+    emitRetryTimes(m_retryTimes);
 }

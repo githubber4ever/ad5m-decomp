@@ -38,6 +38,8 @@ def build_arm32_elf(raw: bytes, base_va: int) -> bytes:
         raise ValueError(f"base VA out of 32-bit range: {base_va:#x}")
     if base_va & 0xFFF:
         raise ValueError(f"base VA must be page-aligned (0x1000): {base_va:#x}")
+    if base_va + len(raw) > 0x100000000:
+        raise ValueError("image end wraps past 32-bit address space")
     text_off = 0x1000
     text_size = len(raw)
 
