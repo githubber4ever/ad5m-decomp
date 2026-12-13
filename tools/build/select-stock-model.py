@@ -57,11 +57,13 @@ def resolve_klipper_includes(
     Raises FileNotFoundError if any `[include ...]` target is missing or matches
     no files, and ValueError on include cycles or escapes outside `config_root`.
     """
-    entry_resolved = entry_cfg.resolve()
+    entry_resolved = Path(entry_cfg).resolve()
     if not entry_resolved.is_file():
         raise FileNotFoundError(f"Entry Klipper config does not exist: {entry_cfg}")
 
-    root_resolved = config_root.resolve() if config_root is not None else entry_resolved.parent
+    root_resolved = (
+        Path(config_root).resolve() if config_root is not None else entry_resolved.parent
+    )
     visited: list[Path] = []
     seen: set[Path] = set()
     stack: list[Path] = []
@@ -163,10 +165,11 @@ def stage_model_overlay(
     if model not in MODEL_SPECS:
         raise ValueError(f"Unsupported model {model!r}; expected one of {sorted(MODEL_SPECS)}")
 
-    src = overlay_src.resolve()
+    src = Path(overlay_src).resolve()
     if not src.is_dir():
         raise FileNotFoundError(f"Overlay source directory does not exist: {src}")
 
+    out_dir = Path(out_dir)
     # Reject a symlink at the output path itself: resolve() would silently
     # retarget the destructive rmtree/copytree onto the link's target.
     if out_dir.is_symlink():
@@ -227,7 +230,7 @@ def stage_model_overlay(
     # Optionally stage generated splashes into /opt/splashes/ inside the rootfs.
     staged_splashes: list[str] = []
     if splashes_dir is not None:
-        sp_src = splashes_dir.resolve()
+        sp_src = Path(splashes_dir).resolve()
         if not sp_src.is_dir():
             raise FileNotFoundError(f"Splashes directory does not exist: {sp_src}")
         sp_dst = dst / "opt" / "splashes"
