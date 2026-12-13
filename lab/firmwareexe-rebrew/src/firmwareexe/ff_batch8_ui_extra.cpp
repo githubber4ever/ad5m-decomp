@@ -84,8 +84,11 @@ public:
     float m_zOffsetBase;  // +0xc0
     uint8_t pad1[0x318];
     float m_coolFan;      // +0x3dc
-    uint32_t pad_3e0;
+    uint8_t pad_3e0[0x01];
+    bool m_coolFanFlag;   // +0x3e1 (print_ui.cpp Print layout)
+    uint8_t pad_3e2[0x02];
     float m_chamberFan;   // +0x3e4
+    bool m_chamberFanFlag; // +0x3e8 (print_ui.cpp Print layout)
 
     void resetZOffset();
     void resetSpeed();

@@ -114,9 +114,9 @@ enum ShowCameraImageVideo {
 
 struct Ui_ShowCameraPicture {
     uint8_t pad0[0x50];
-    QWidget *w50; // +0x50
+    QWidget *selectBar; // +0x50 (ff_batch11_print_wifi.cpp Ui_ShowCameraPicture)
     uint8_t pad1[0x10];
-    QWidget *w64; // +0x64
+    QWidget *pageBar;   // +0x64 (ff_batch11_print_wifi.cpp Ui_ShowCameraPicture)
 };
 
 class ShowCameraPicture {
@@ -167,9 +167,9 @@ void ShowCameraPicture::selectBox(bool checked)
 QString ShowCameraPicture::currentRootPath()
 {
     if (m_mode == 1) {
-        return QString("/data/video");
+        return QString("/data/camera/video");
     }
-    return QString("/data/picture");
+    return QString("/data/camera/jpeg");
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016cca4
@@ -187,8 +187,8 @@ void ShowCameraPicture::copySuccessful()
 // ADDRESS: FIRMWAREEXE 0x0016cfe0
 void ShowCameraPicture::initWidgetShow(ShowCameraImageVideo)
 {
-    ui->w64->setVisible(true);
-    ui->w50->setVisible(false);
+    ui->pageBar->setVisible(true);
+    ui->selectBar->setVisible(false);
     m_isSelecting = false;
     m_selectedList.clear();
     for (int i = 0; i < 4; ++i) {
