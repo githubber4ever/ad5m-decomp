@@ -41,7 +41,14 @@ BOARD = _load_module("stock_board_data", "tools/build/build-stock-board-data.py"
 
 
 def _iter_data_extents(fd: int, size: int) -> list[tuple[int, int]]:
-    """Return sorted (start, end) non-hole byte ranges in a sparse file."""
+    """Return sorted (start, end) non-hole byte ranges in a sparse file.
+
+    Falls back to a single full-file extent when the filesystem does not
+    support SEEK_DATA/SEEK_HOLE (EINVAL/EOPNOTSUPP), so sparse comparison
+    stays correct (if slower) on such filesystems.
+    """
+    if size == 0:
+        return []
     extents: list[tuple[int, int]] = []
     pos = 0
     while pos < size:
@@ -50,10 +57,17 @@ def _iter_data_extents(fd: int, size: int) -> list[tuple[int, int]]:
         except OSError as exc:
             if exc.errno == errno.ENXIO:
                 break
+            if exc.errno in (errno.EINVAL, errno.EOPNOTSUPP):
+                return [(0, size)]
             raise
         if data_start >= size:
             break
-        hole_start = os.lseek(fd, data_start, os.SEEK_HOLE)
+        try:
+            hole_start = os.lseek(fd, data_start, os.SEEK_HOLE)
+        except OSError as exc:
+            if exc.errno in (errno.EINVAL, errno.EOPNOTSUPP):
+                return [(0, size)]
+            raise
         data_end = min(hole_start, size)
         extents.append((data_start, data_end))
         pos = data_end
@@ -68,7 +82,11 @@ def _sparse_files_identical(path_a: Path, path_b: Path) -> bool:
         return False
 
     fd_a = os.open(path_a, os.O_RDONLY)
-    fd_b = os.open(path_b, os.O_RDONLY)
+    try:
+        fd_b = os.open(path_b, os.O_RDONLY)
+    except BaseException:
+        os.close(fd_a)
+        raise
     try:
         ext_a = _iter_data_extents(fd_a, size_a)
         ext_b = _iter_data_extents(fd_b, size_b)

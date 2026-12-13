@@ -47,9 +47,12 @@ def main():
     parser.add_argument('dtb', type=Path)
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
-    packed = pack(*(path.read_bytes() for path in (args.uboot, args.optee, args.dtb)))
-    with args.output.open('xb') as output:
-        output.write(packed)
+    try:
+        packed = pack(*(path.read_bytes() for path in (args.uboot, args.optee, args.dtb)))
+        with args.output.open('xb') as output:
+            output.write(packed)
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f'{parser.prog}: error: {exc}\n')
 
 
 if __name__ == '__main__':
