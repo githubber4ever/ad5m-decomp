@@ -24,7 +24,7 @@ def _find_cross() -> str:
         str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
     ]
     for prefix in candidates:
-        if prefix and Path(prefix + 'gcc').is_file():
+        if prefix and (Path(prefix + 'gcc').is_file() or shutil.which(prefix + 'gcc')):
             return prefix
     return candidates[1]
 

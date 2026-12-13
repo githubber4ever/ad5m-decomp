@@ -28,7 +28,8 @@ ASSEMBLER = next((p for p in _ASSEMBLER_CANDIDATES if p.is_file()),
                  Path(shutil.which('arm-linux-gnueabi-as') or _ASSEMBLER_CANDIDATES[0]))
 
 
-@unittest.skipUnless(MODULE is not None and ASSEMBLER.is_file(),
+@unittest.skipUnless(MODULE is not None and getattr(MODULE, 'ELFFile', None) is not None
+                     and ASSEMBLER.is_file(),
                      'pyelftools or the original ARM toolchain is not installed')
 class StockModuleTest(unittest.TestCase):
     def setUp(self):
