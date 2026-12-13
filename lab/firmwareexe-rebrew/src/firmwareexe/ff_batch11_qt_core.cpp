@@ -50,12 +50,55 @@ public:
 
 class SerialObject {
 public:
-    // Canonical flat layout per serial_object.cpp (offsets verified by
-    // `rebrew binary asm show` there and in ff_batch11_serial_app.cpp):
-    // QObject base +0x00..0x07, then the typed head below; only the
-    // spans this TU touches are split out, the rest stays pad so
-    // async-adjust codegen (strb.w [r0,#0x174] @0xb6482 etc.) is unchanged.
-    uint8_t pad0[0xd0];
+    // Canonical flat layout per serial_object.cpp: relocated head typed
+    // below (QMutex/QString are 4B on ARM32, so every offset is
+    // unchanged); spans this TU does not touch stay pad so async-adjust
+    // codegen (strb.w [r0,#0x174] @0xb6482 etc.) is unchanged.
+    // QObject base +0x00..0x07 (vptr + d_ptr), per serial_object.cpp pad0.
+    uint8_t pad0[0x08];
+    QMutex m_recoveryMutex;         // +0x08 (serial_object.cpp)
+    uint8_t pad0b[0x0d];
+    bool m_canPoweroff;             // +0x19 (serial_object.cpp)
+    uint8_t pad1a[0x0e];            // +0x1a..0x27
+    QMutex m_temperatureMutex;      // +0x28 (setTemperatureStr @0xb5a10)
+    QMutex m_mutex;                 // +0x2c (temp getters @0xb5ab0)
+    uint8_t pad1b2[0x04];           // +0x30..0x33
+    QMutex m_e0Mutex;               // +0x34 (serial_object.cpp)
+    QMutex m_homedMutex;            // +0x38
+    QMutex m_printingMutex;         // +0x3c
+    QMutex m_filamentLenMutex;      // +0x40
+    QString m_temperatureStr;       // +0x44 (@0xb5a52 add.w r0,r5,#0x44)
+    uint8_t pad1c2[0x04];           // +0x48..0x4b
+    int m_recoveryPrintSize;        // +0x4c (serial_object.cpp)
+    uint8_t pad1c[0x04];
+    float m_currentPrintFilamentLength; // +0x54
+    uint8_t pad1d[0x08];
+    pthread_t m_realPthread;        // +0x60
+    int m_recvId;                   // +0x64
+    QMutex m_recvIdMutex;           // +0x68
+    void *m_clientApi;              // +0x6c (ClientAPI*; serial_object.cpp)
+    bool m_hostHappendError;        // +0x70
+    bool m_stopBuild;               // +0x71
+    bool m_buildPaused;             // +0x72
+    uint8_t pad2[0x01];
+    bool m_sendG28Status;           // +0x74
+    bool m_saveConfig;              // +0x75
+    bool m_connectFlashPrint;       // +0x76
+    bool m_isPrinting;              // +0x77
+    uint8_t pad3[0x01];
+    bool m_e0Filament;              // +0x79
+    bool m_rightFilamentDetect;     // +0x7a
+    uint8_t pad3b[0x01];            // +0x7b
+    bool m_coolLeftFanEnabled;      // +0x7c (@0xb5598)
+    bool m_coolRightFanEnabled;     // +0x7d (@0xb5628)
+    bool m_chamberFanEnabled;       // +0x7e (@0xb5508)
+    bool m_clearFanEnabled;         // +0x7f (@0xb56b8)
+    float m_coolRightFanValue;      // +0x80
+    QMutex m_coolRightFanMutex;     // +0x84
+    int m_realPrintSpeed;           // +0x88
+    QMutex m_realPrintSpeedMutex;   // +0x8c
+    uint8_t pad3c[0x24];            // +0x90..0xb3
+    uint8_t padPower0a[0x1c];       // +0xb4..0xcf (PrintContinueConfig pad0)
     // PrintContinueConfig at +0xb4 (ff_batch11_serial_app.cpp
     // PrintContinueConfig: pad0 0x1c, m_speedPrinting cfg+0x1c,
     // pad1 to cfg+0x38; SerialObject+0xd0 = cfg+0x1c).
@@ -96,11 +139,11 @@ public:
 // ui/pads below are load-bearing for doStartCheckMd5 codegen
 // (removing them drops it to NEAR_MATCHING 187/188B — verified):
 // keep exactly as-is. setLabelText body lives in ff_batch7_ui.cpp
-// (ui is UiLabel8* @+0x14 there).
+// (ui is UiShowMessage8* @+0x14 there, showMessage @ui+0x08).
 class WaitMovieDialog : public QDialog {
 public:
-    void *ui; // +0x14 (Ui::WaitMovieDialog*; ff_batch7_ui.cpp setLabelText
-              // dereferences ui->label_08 @0xd2128, skeleton type there)
+    void *ui; // +0x14 (Ui::WaitMovieDialog* UiShowMessage8*; ff_batch7_ui.cpp
+              // setLabelText dereferences ui->showMessage @0xd2128)
     uint8_t pad_18[0x28 - 0x18];
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);

@@ -25,13 +25,15 @@ struct QMetaObject {
 class QObject {
 public:
     // Stock slot order (_ZTV10MainWindow @0x3d4808 slot0..4 = metaObject,
-    // qt_metacast, qt_metacall, D1, D0): previous empty stub omitted
-    // all virtuals. No data member added; signal bodies below call
-    // only QMetaObject::activate, so their codegen is unchanged.
+    // qt_metacast, qt_metacall, D1, D0). d_ptr at +0x04 (QObject 8B on
+    // ARM32: vptr + QScopedPointer<QObjectData>, qobject.h:320) per
+    // moc_meta_object.cpp/moc_serial_object.cpp stubs; signal bodies
+    // below call only QMetaObject::activate, so codegen is unchanged.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    void *d_ptr; // +0x04
 };
 // True Qt chain per _ZTI10MainWindow @0x3d47fc base word 0x6a12f8 =
 // _ZTI11QMainWindow and staticMetaObject superdata 0x6a1260 =

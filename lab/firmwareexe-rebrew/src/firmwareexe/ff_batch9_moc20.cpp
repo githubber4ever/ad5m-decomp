@@ -62,6 +62,8 @@ public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    void *d_ptr; // +0x04 (QObject 8B ARM32: vptr + d_ptr, moc_meta_object.cpp
+                 // precedent; qt_static_metacall never dereferences members)
 };
 class QWidget : public QObject {
 public:
