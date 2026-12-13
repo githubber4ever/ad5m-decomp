@@ -7,7 +7,10 @@
 namespace ffupserver {
 
 enum PackageType {
-    PACKAGE_UNKNOWN = 0
+    PKG_KERNEL = 0,
+    PKG_CONTROL = 1,
+    PKG_LIBRARY = 2,
+    PKG_SOFTWARE = 3
 };
 
 struct PackageUpdateInfo;
