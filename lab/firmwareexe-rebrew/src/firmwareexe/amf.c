@@ -6,13 +6,14 @@
 // TU boundary (consolidation review): single original librtmp amf.c
 // TU (STT_FILE amf.c; verified nm -S VA run 0x2488a8..0x249afc --
 // DecodeInt16..AMF3Prop_Decode contiguous). Bodies here are VA-ordered
-// (21 file=-bound rows + EncodeString 0x2489b4 + 4 match-lib rows
-// EncodeNamedString 0x248a9c/EncodeNamedBoolean 0x248b70/AMF_Reset
-// 0x24921c/AMFProp_Reset 0x24924c whose toml rows carry no file=
-// binding, so rebrew counts 21 bound rows for 26 ADDRESS anchors).
-// Remaining neighbours EncodeNamedNumber 0x248ae0, AMF3ReadString
-// 0x248c80..AMF_EncodeEcmaArray 0x248f04, AMF_GetProp 0x248fe0..
-// AMF3Prop_Decode 0x2494f0 are match-lib only (no source body
+// (21 file=-bound rows + EncodeString 0x2489b4 + match-lib rows
+// EncodeNamedString 0x248a9c/EncodeNamedNumber 0x248ae0/
+// EncodeNamedBoolean 0x248b70/AMF_Reset 0x24921c/AMFProp_Reset
+// 0x24924c whose toml rows carry no file= binding, so rebrew counts 21 bound
+// rows for the ADDRESS anchors here). Remaining neighbours
+// AMF3ReadString 0x248c80..AMF_EncodeEcmaArray 0x248f04,
+// AMF_GetProp 0x248fe0.., AMFProp_Dump 0x249080.., AMF3_Decode
+// 0x2492b0.., AMF3Prop_Decode 0x2494f0 are match-lib only (no source body
 // anywhere) -- do not invent bodies here. Already class-owned;
 // project-default -O2 C flags, never merge with -O0/-O2 C++ batches.
 
@@ -229,6 +230,17 @@ char *AMF_EncodeNamedString(char *output, char *outend, const AVal *name, const 
     p = AMF_EncodeInt16(p, outend, name->av_len);
     memcpy(p, name->av_val, name->av_len);
     return AMF_EncodeString(p + name->av_len, outend, value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00248ae0
+char *AMF_EncodeNamedNumber(char *output, char *outend, const AVal *name, double dVal)
+{
+    char *p = output;
+    if (p + 2 + name->av_len > outend)
+        return NULL;
+    p = AMF_EncodeInt16(p, outend, name->av_len);
+    memcpy(p, name->av_val, name->av_len);
+    return AMF_EncodeNumber(p + name->av_len, outend, dVal);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248b70
