@@ -198,6 +198,14 @@ struct MQTTAsyncVersionInfo *MQTTAsync_getVersionInfo(void)
     return &s_asyncGlobals.entries[0];
 }
 
+// Target (0x00382074, 302B): prologue at +4 is push {r3,r4,r5,lr},
+// every TBB case ends pop {r3,r4,r5,pc}; GCC 4.9 -O2 shrink-wraps to
+// push {r4,lr} in default branch only (STUB 42/302B). Plain -O2 gets
+// NEAR_MATCHING 302/302B by sizing code but wrong regalloc (r4 only
+// vs r3-r5) and movw/movt string loads. Per-function no-shrink-wrap
+// attribute is ignored by GCC 4.9 (same NEAR_MATCHING output);
+// TU-wide -fno-shrink-wrap breaks sleep etc. Left plain pending
+// a regalloc-forcing TU split (out of scope for this batch).
 // ADDRESS: FIRMWAREEXE 0x00382074
 char *MQTTAsync_strerror(int code)
 {
@@ -253,6 +261,11 @@ char *MQTTAsync_strerror(int code)
     }
 }
 
+// Target (0x003821a4, 84B): entry-name pool in r6 (ldr [pc]), path
+// pool in r5 via movw/movt, pop.w epilogue. GCC 4.9 -O2 emits mis-
+// placed 5B stub body (SIZE_MISMATCH 5/84B); per-function Os swaps
+// r5/r6 allocation (STUB regression) so left plain. Same for
+// MQTTAsync_free below (0x003821f8: -O2 STUB 4/60B, Os 56B mismatch).
 // ADDRESS: FIRMWAREEXE 0x003821a4
 void MQTTAsync_freeMessage(void *msg)
 {
