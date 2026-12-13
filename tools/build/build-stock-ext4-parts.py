@@ -107,17 +107,21 @@ def normalize_ext4_ctimes(
     env: dict[str, str],
     debugfs_bin: str | None = None,
 ) -> None:
-    """Clamp inode ctime/ctime_extra to timestamp via debugfs -w.
+    """Clamp inode ctime/ctime_extra and uid/gid to timestamp/0:0 via debugfs -w.
 
     mke2fs -d copies host st_ctime even when E2FSPROGS_FAKE_TIME is set, and
     calling os.utime() updates host st_ctime to wall-clock time. Clamping ctime
     inside the image ensures byte-identical output across runs and machines.
+    mke2fs -d also copies host uid/gid (root_owner only fixes the root inode),
+    so clamp every inode to 0:0 for the same cross-machine determinism.
     """
     debugfs = debugfs_bin or find_tool("debugfs", "DEBUGFS")
     ts = int(timestamp)
     cmds: list[str] = [
         f"set_inode_field / ctime @{ts}",
         "set_inode_field / ctime_extra 0",
+        "set_inode_field / uid 0",
+        "set_inode_field / gid 0",
     ]
     for dirpath, dirnames, filenames in os.walk(source_dir, followlinks=False):
         rel = Path(dirpath).relative_to(source_dir)
@@ -126,6 +130,8 @@ def normalize_ext4_ctimes(
             qpath = _escape_debugfs_path(ext4_path)
             cmds.append(f"set_inode_field {qpath} ctime @{ts}")
             cmds.append(f"set_inode_field {qpath} ctime_extra 0")
+            cmds.append(f"set_inode_field {qpath} uid 0")
+            cmds.append(f"set_inode_field {qpath} gid 0")
 
     with tempfile.NamedTemporaryFile(
         mode="w", encoding="utf-8", prefix="ad5m-debugfs-", suffix=".cmd", delete=False
@@ -289,9 +295,13 @@ def build_ext4_image(
 
     # Pre-create sparse image at the exact partition size (including any
     # sub-block trailing sectors, e.g. UDISK's 12,429,267 sectors = +1,536 B).
-    tmp_path = output_path.with_name(output_path.name + ".tmp")
-    if tmp_path.exists():
-        tmp_path.unlink()
+    # Unique temp name in the output dir: a fixed ".tmp" suffix collides with
+    # concurrent builders and fails ungracefully if a directory sits there.
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=output_path.name + ".", suffix=".tmp", dir=output_path.parent
+    )
+    os.close(fd)
+    tmp_path = Path(tmp_name)
 
     env = os.environ.copy()
     env["E2FSPROGS_FAKE_TIME"] = str(int(fake_time))
@@ -345,8 +355,7 @@ def build_ext4_image(
 
         tmp_path.replace(output_path)
     except Exception:
-        if tmp_path.exists():
-            tmp_path.unlink()
+        tmp_path.unlink(missing_ok=True)
         raise
 
     if verify:
