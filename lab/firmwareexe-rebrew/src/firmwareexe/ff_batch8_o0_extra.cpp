@@ -13,10 +13,10 @@
 
 // TU layout: single -O0 -std=gnu++11 batch TU (ffsdk -O0 cluster, NOT the
 // -O2 project-default Qt TUs -- do not merge across that flag boundary).
-// Binding drift (2026-12-13): 0x275590/0x275644/0x2cb9b0 stored names in
-// rebrew-functions.toml carry "(copy)"/"(async)" suffixes the anchor
-// parser never produces, so rebrew skips those three records (9 of 12
-// anchors test). Repair is `rebrew source binding rebind` via CLI only;
+// `rebrew test --all` tests all 12 anchors RELOC; a single-file run
+// skips 0x275590/0x275644/0x2cb9b0 with an anchor-name warning because
+// their stored names in rebrew-functions.toml carry "(copy)"/"(async)"
+// suffixes the anchor parser never produces. Rebind via CLI only;
 // never hand-edit the toml. Definitions/SYMBOLs below are unchanged.
 // Blocks below in VA order grouped by owning class inside a single
 // ffsdk namespace block (CommServer, FileManager/asyncCopy, Utils):
@@ -26,9 +26,7 @@
 // (doNotify/doConnectionStatusNotify 0x2c7fdc/0x2c80bc, stopDownload/
 // threadExist/isResponseCodeSuccess 0x2ce630..0x2cef2c, NetworkManager
 // 0x2d2604) -- same class, contiguous VAs, same -O0 flags; keep in sync
-// when touching UpdateServerImpl/CloudClient layouts. The three
-// toml-skipped rows (0x275590/0x275644/0x2cb9b0) stay skipped until the
-// toml-owning run rebinds them; definitions here are unchanged.
+// when touching UpdateServerImpl/CloudClient layouts.
 
 namespace ffsdk {
 
