@@ -89,6 +89,8 @@ public:
         CommentInfo();
     };
 
+    typedef std::map<CZString, Value> ObjectValues;
+
     // Canonical jsoncpp ValueHolder (jsoncpp_extra.cpp,
     // lib_batch8/9_jsoncpp.cpp): union payload +0x00 (8B),
     // bits_ +0x08, comments_ +0x0c, start_ +0x10, limit_ +0x14;
@@ -102,7 +104,11 @@ public:
         double real_;
         bool bool_;
         char *string_;
-        void *map_;
+        // Canonical jsoncpp payload (lib_batch9_oss_jsoncpp.cpp,
+        // lib_batch8_oss_jsoncpp.cpp Value::ValueHolder): ObjectValues*
+        // not void*. Same 4B union slot at +0x00; no map_ access in
+        // this TU, so codegen is unchanged.
+        ObjectValues *map_;
     } value_;                // +0x00
     struct {
         unsigned int value_type_ : 8; // +0x08
@@ -111,8 +117,6 @@ public:
     CommentInfo *comments_;  // +0x0c
     ptrdiff_t start_;        // +0x10
     ptrdiff_t limit_;        // +0x14
-
-    typedef std::map<CZString, Value> ObjectValues;
 
     Value(unsigned int value);
     Value(const char *begin, const char *end);

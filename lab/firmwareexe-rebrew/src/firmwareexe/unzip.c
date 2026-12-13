@@ -65,14 +65,35 @@ typedef struct file_in_zip64_read_info_s {
     ZPOS64_T byte_before_the_zipfile; /* +0xc0 */
 } file_in_zip64_read_info_s;
 
+/* unz_file_info64: embedded cur_file_info at unz64_s +0x80.
+   Offset evidence (same FILE block): unzSetOffset64 (0x002a9c38)
+   add.w #128 / #216 passes +0x80 (cur_file_info) and +0xd8
+   (cur_file_info_internal) to unz64local_GetCurrentFileInfoInternal
+   (0x002a8164), which memcpy's 0x58B to the first out-param;
+   unzGoToNextFile (0x002a89f0) at 0x002a8a56 loads uLong words at
+   +0xa8/+0xac/+0xb0, adds 46, adds pos_in_central_dir (+0x58) and
+   stores back to +0x58 -- i.e. size_filename/size_extrafield/
+   size_comment (central-header fixed part 46 + the three sizes),
+   matching the canonical zip.c twin layout (sizeof 0x58). The
+   former central_dir_offset ZPOS64 at +0xa8 overlapped
+   central_dir_size at +0xac; replaced by this embedded type. */
+typedef struct unz_file_info64_s {
+    uint8_t reserved_head[0x28]; /* +0x00..0x27 vs cur_file_info */
+    uLong size_filename; /* +0x28 (abs +0xa8) */
+    uLong size_extrafield; /* +0x2c (abs +0xac) */
+    uLong size_comment; /* +0x30 (abs +0xb0) */
+    uint8_t reserved_tail[0x24]; /* +0x34..0x57 */
+} unz_file_info64;
+
 /* unz64_s: zfile_func +0x00 (0x38, copied by fill_fopen64_filefunc
    in unzOpenInternal 0x002a798c), gi at +0x38 (unzGetGlobalInfo64
    ldmia 16B at +0x38), num_file +0x50 / pos_in_central_dir +0x58
-   (unzGetFilePos64), current_file_ok +0x60, central-dir seek
-   cursor words at +0xa8/+0xac/+0xb0 (unzGoToNextFile 0x002a8a56:
-   ldr [this,#168]+[this,#172]+[this,#176]+46 then +pos_in_central
-   _dir), isOpen at +0xe8 (unzOpenInternal str.w [this,#232]),
-   pfile_in_zip_read at +0xe0 (unzClose ldr [this,#224]). */
+   (unzGetFilePos64), current_file_ok +0x60, cur_file_info +0x80
+   (0x58; see unz_file_info64), cur_file_info_internal passed at
+   +0xd8 (unzSetOffset64 0x002a9c72, unzGoToNextFile 0x002a8a96;
+   only its first word precedes pfile_in_zip_read in this binary),
+   pfile_in_zip_read at +0xe0 (unzClose ldr [this,#224]),
+   isOpen at +0xe8 (unzOpenInternal str.w [this,#232]). */
 typedef struct unz64_s {
     uint8_t reserved_zfile_func[0x38]; /* +0x00: unz_filefunc64_def */
     unz_global_info64 gi; /* +0x38: number_entry (8B), +0x40: size_comment (4B) */
@@ -80,13 +101,11 @@ typedef struct unz64_s {
     ZPOS64_T num_file; /* +0x50 */
     ZPOS64_T pos_in_central_dir; /* +0x58 */
     ZPOS64_T current_file_ok; /* +0x60 */
-    uint8_t reserved_file_info[0x40]; /* +0x68..0xa7 */
-    ZPOS64_T central_dir_offset; /* +0xa8 (low word of seek sum) */
-    uLong central_dir_size; /* +0xac */
-    uLong central_dir_offset_high; /* +0xb0 */
-    uint8_t reserved_before_curfile[0x28]; /* +0xb4..0xdb */
+    uint8_t reserved_after_current_file_ok[0x18]; /* +0x68..0x7f */
+    unz_file_info64 cur_file_info; /* +0x80 (0x58) */
+    uint8_t reserved_cur_file_info_internal[0x08]; /* +0xd8..0xdf */
     file_in_zip64_read_info_s *pfile_in_zip_read; /* +0xe0 */
-    uint8_t reserved_after_curfile[0x04]; /* +0xe4..0xe7 */
+    uint8_t reserved_after_curfile[0x04]; /* +0xe4..0xe7 (str.w in unzOpenInternal 0x002a7eb2) */
     int isOpen; /* +0xe8 */
 } unz64_s;
 

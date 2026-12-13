@@ -87,6 +87,15 @@ public:
 
     typedef std::map<CZString, Value> ObjectValues;
 
+    // Canonical jsoncpp CommentInfo (jsoncpp.cpp Value::CommentInfo,
+    // lib_batch8_oss_jsoncpp.cpp Value::CommentInfo): char* comment_
+    // at +0x00. Declared here (was void* comments_) so this TU names
+    // the same type as its siblings; member offset +0x0c unchanged.
+    struct CommentInfo {
+        char *comment_;
+        CommentInfo();
+    };
+
     union ValueHolder {
         LargestInt int_;
         LargestUInt uint_;
@@ -148,7 +157,7 @@ public:
         unsigned int value_type_ : 8;
         unsigned int allocated_ : 1;
     } bits_;
-    void *comments_;
+    CommentInfo *comments_; // +0x0c (was void*; same 4B offset)
     ptrdiff_t start_;
     ptrdiff_t limit_;
 };
@@ -370,12 +379,17 @@ Value &StreamWriterBuilder::operator[](const std::string &key) {
 
 class PathArgument {
 public:
+    // Canonical jsoncpp Kind (lib_batch8_oss_jsoncpp.cpp
+    // PathArgument::Kind, lib_batch8_jsoncpp.cpp PathArgument::Kind):
+    // kindNone/kindIndex/kindKey. Was int kind_; same 4B slot after
+    // key_ (0x04 COW string) + index_ on ARM32.
+    enum Kind { kindNone = 0, kindIndex, kindKey };
     PathArgument(const PathArgument &other);
     PathArgument(PathArgument &&other);
 private:
     std::string key_;
     ArrayIndex index_;
-    int kind_;
+    Kind kind_;
 };
 
 } // namespace Json
