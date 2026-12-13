@@ -58,7 +58,12 @@ struct AppDelayVideoInfo {
     std::string e;
 };
 
-static int *g_md5CheckPtr;
+class WaitMovieDialog {
+public:
+    void close();
+};
+
+static WaitMovieDialog *g_md5CheckPtr;
 
 class AppClient {
 public:
@@ -350,7 +355,7 @@ void AppClient::clearJobId()
 void AppClient::doEndCheckMd5()
 {
     if (g_md5CheckPtr) {
-        delete g_md5CheckPtr;
+        g_md5CheckPtr->close();
         g_md5CheckPtr = 0;
     }
 }

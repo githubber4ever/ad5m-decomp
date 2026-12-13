@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <pthread.h>
 #include <string>
+#include <memory>
 
 class QString {
 public:
@@ -46,10 +47,70 @@ namespace ffsdk {
 class Mutex {
 public:
     uint8_t pad[0x18];
+    Mutex();
+    ~Mutex();
     void lock();
     void unlock();
 };
+
+class MutexLocker {
+public:
+    Mutex *m_mutex;
+    MutexLocker(Mutex *m);
+    ~MutexLocker();
+};
 }
+
+class FanRunInfo {
+public:
+    uint8_t pad[12];
+    ffsdk::Mutex m_mutex;
+    FanRunInfo();
+    ~FanRunInfo();
+    void initFanInfo();
+};
+
+namespace std {
+template <>
+struct default_delete<FanRunInfo> {
+    static __attribute__((noinline)) void destroy(FanRunInfo *p) {
+        delete p;
+    }
+    void operator()(FanRunInfo *p) const {
+        destroy(p);
+    }
+};
+} // namespace std
+
+namespace ffsdk {
+
+template <typename T>
+class Singleton {
+public:
+    static Mutex m_mutex;
+    static std::unique_ptr<T> m_instance;
+    static T *instance();
+};
+
+template <typename T>
+Mutex Singleton<T>::m_mutex;
+
+template <typename T>
+std::unique_ptr<T> Singleton<T>::m_instance;
+
+template <>
+inline FanRunInfo *Singleton<FanRunInfo>::instance()
+{
+    if (!Singleton<FanRunInfo>::m_instance) {
+        MutexLocker locker(&Singleton<FanRunInfo>::m_mutex);
+        if (!Singleton<FanRunInfo>::m_instance) {
+            Singleton<FanRunInfo>::m_instance.reset(new FanRunInfo());
+        }
+    }
+    return Singleton<FanRunInfo>::m_instance.get();
+}
+
+} // namespace ffsdk
 
 class SerialObject {
 public:
@@ -198,7 +259,9 @@ public:
     NetworkType m_networkType;     // +0x1b4
     int m_printBuildTime;          // +0x1b8
     int m_printTimeUsed;           // +0x1bc
-    uint8_t pad5[0x12];
+    uint8_t pad5[0x10];
+    bool m_fanRunInit;             // +0x1d0
+    uint8_t pad5x[0x01];
     bool m_opFilament;             // +0x1d2
     uint8_t pad5a[0x01];
     int m_printerStatusManager;    // +0x1d4
@@ -264,6 +327,7 @@ public:
     void cameraOpenDelay();
     void mainClearAppJobId();
     void slot_getShotPictureFromFlash();
+    void initFanRunInfo();
     bool getOpenLed();
     void setNetworkType(NetworkType type);
     NetworkType getNetworkType();
@@ -538,6 +602,14 @@ void MainWindow::mainClearAppJobId()
 // SYMBOL: _ZN10MainWindow28slot_getShotPictureFromFlashEv
 void MainWindow::slot_getShotPictureFromFlash()
 {
+}
+
+// ADDRESS: FIRMWAREEXE 0x00044cb0
+// SYMBOL: _ZN10MainWindow14initFanRunInfoEv
+void MainWindow::initFanRunInfo()
+{
+    m_fanRunInit = true;
+    ffsdk::Singleton<FanRunInfo>::instance()->initFanInfo();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00046148
