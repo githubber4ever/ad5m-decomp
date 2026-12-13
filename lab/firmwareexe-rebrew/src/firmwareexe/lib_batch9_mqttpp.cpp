@@ -34,6 +34,10 @@ public:
     void set_enabled_cipher_suites(const std::string& enabledCipherSuites);
     void set_ca_path(const std::string& caPath);
 private:
+    // MQTTAsync_SSLOptions (paho-mqtt-c 1.3.13, struct_version 5):
+    // the named v>=3/v>=4/v>=5 tail replaces the former pad[7];
+    // same 0x48 total (trustStore_ string at +0x48, e.g.
+    // adds r0,#0x48 @0x37c110), so no offset moves.
     struct {
         char struct_id[4];
         int struct_version;
@@ -46,7 +50,13 @@ private:
         int sslVersion;
         int verify;
         const char* CApath;
-        uint32_t pad[7];
+        void* ssl_error_cb;        // v>=3 ERR_print_errors_cb
+        void* ssl_error_context;   // v>=3
+        void* ssl_psk_cb;          // v>=4 TLS-PSK callback
+        void* ssl_psk_context;     // v>=4
+        int disableDefaultTrustStore; // v>=4
+        const unsigned char* protos;  // v>=5 ALPN (wire format)
+        unsigned int protos_len;      // v>=5
     } opts_;
     std::string trustStore_;
     std::string keyStore_;
@@ -61,11 +71,18 @@ public:
     create_options();
     create_options(int mqttVersion, int maxBufferedMessages);
 private:
+    // MQTTAsync_createOptions (paho-mqtt-c 1.3.13, struct_version 2):
+    // trailing v>=1 fields after MQTTVersion; unused by this TU's
+    // ctors, appended only so sizeof matches the upstream struct.
     char struct_id[4];
     int struct_version;
     int sendWhileDisconnected;
     int maxBufferedMessages;
     int MQTTVersion;
+    int allowDisconnectedSendAtAnyTime;
+    int deleteOldestMessages;
+    int restoreMessages;
+    int persistQoS0;
 };
 
 // ADDRESS: FIRMWAREEXE 0x00379308
@@ -123,9 +140,16 @@ void mqtt::ssl_options::set_ca_path(const std::string& caPath) {
 
 // Canonical layout: connect_options is defined before its member
 // definitions (it previously sat after them, outside namespace mqtt,
-// so this TU did not compile). Offsets match lib_batch8_mqttpp.cpp
-// connect_options (mqttVersion_ +0x40, ssl_ +0xa4) below the proxy
-// properties tail of upstream paho-mqtt-cpp 1.2.0.
+// so this TU did not compile). Offsets below match upstream
+// paho-mqtt-cpp 1.2.0 (opts_ MQTTAsync_connectOptions, then will_,
+// ssl_, userName_/password_, tok_/serverURIs_, props_, httpHeaders_,
+// httpProxy_/httpsProxy_) and lib_batch8_mqttpp.cpp (mqttVersion_
+// +0x40, ssl_ +0xb8 via add.w r5,r0,#0xb8 @0x3772dc). This TU only
+// evidences: mqttVersion_ +0x40 (str [r4,#0x40] @0x3775b6),
+// connectProperties_ +0x5c (&props_ str [r4,#0x5c] @0x3775b4),
+// httpProxyPtr_ +0x70 (str [r4,#0x70] @0x3775ee), props_ +0x15c
+// (add.w r5,r0,#0x15c @0x3775a6), httpProxy_ +0x190 (add.w @0x3775d8);
+// intermediate pads are the unaccessed upstream members.
 class connect_options {
 public:
     void set_properties(const properties& props);

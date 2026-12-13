@@ -13,9 +13,18 @@ namespace ffsdk {
 
 struct DeviceEvent;
 struct FileInfo;
+class Mutex;
 
 class CommServer {
 public:
+    // Canonical per ff_batch8_ffsdk.cpp/ff_batch11_o0_socket.cpp:
+    // ctor @0x2724f0 stores mode 0/+4, new Mutex/+8, listener 0/+0xc.
+    // Only MODE_NONE/MODE_CMD attested; MODE_NONE kept (no TU here
+    // references MODE_DATA), m_mode stays int-sized at +0x04.
+    enum CommMode {
+        MODE_NONE = 0
+    };
+
     class CommListener {
     public:
         // _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8, .rodata, 32B:
@@ -32,10 +41,12 @@ public:
                                 const std::string &cmd, std::string &rsp);
     };
 
-    uint8_t pad0[0x04];
-    int m_mode;              // +0x04
-    uint8_t pad1[0x04];
-    CommListener *m_listener;// +0x0c
+    uint8_t pad0[0x04];       // vptr slot (CommServer is polymorphic
+                              // in ff_batch11_o0_socket.cpp; no vtable
+                              // is emitted by this TU)
+    CommMode m_mode;          // +0x04
+    Mutex *m_mutex;           // +0x08 (ffsdk::Mutex*, ctor @0x2724f0)
+    CommListener *m_listener; // +0x0c
 
     int mode() const;
     void setListener(CommListener *listener);
@@ -80,7 +91,7 @@ int ffsdk::CommServer::CommListener::cmd_default(const std::string &ip, int port
 // SYMBOL: _ZNK5ffsdk10CommServer4modeEv
 int ffsdk::CommServer::mode() const
 {
-    return m_mode;
+    return static_cast<int>(m_mode);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002725dc
@@ -183,9 +194,26 @@ bool ffsdk::FileManager::entryList(std::vector<FileInfo> &list, bool a, bool b, 
     return entryList(list, m_fileName, a, b, c, filter, filters);
 }
 
+// Canonical per ff_batch8_ffsdk.cpp/ff_batch9_o0_sdk.cpp/
+// ff_batch11_print_wifi.cpp: type/size/mtime/name/user. Only mtime
+// (+0x08, compareFileInfo ldr [r,#8] @0x274c70) is read in this TU;
+// the full layout keeps sizeof(FileInfo) identical when this TU is
+// later merged with the -O0 ffsdk TUs (old-ABI string = 4B slots).
+enum FileType {
+    TYPE_NONE = 0,
+    TYPE_FILE = 1,
+    TYPE_DIR = 2
+};
+
 struct FileInfo {
-    uint8_t pad0[0x08];
-    int m_time; // +0x08
+    FileType type;      // +0x00
+    unsigned int size;  // +0x04
+    long mtime;         // +0x08
+    std::string name;   // +0x0c
+    std::string user;   // +0x10
+
+    FileInfo();
+    ~FileInfo();
 };
 
 bool compareFileInfo(const FileInfo &a, const FileInfo &b);
@@ -196,7 +224,7 @@ bool compareFileInfo(const FileInfo &a, const FileInfo &b);
 // SYMBOL: _ZN5ffsdk15compareFileInfoERKNS_8FileInfoES2_
 bool ffsdk::compareFileInfo(const ffsdk::FileInfo &a, const ffsdk::FileInfo &b)
 {
-    return a.m_time > b.m_time;
+    return a.mtime > b.mtime;
 }
 
 namespace ffsdk {
@@ -276,8 +304,15 @@ class NetworkServer {
 public:
     static uint32_t crcTable[256];
 
+    // +0x00..+0x1f: CommServer base (vptr/mode/mutex/listener) plus
+    // NetworkServer flag/timeout/ip/port per ff_batch9_o0_sdk2.cpp
+    // ctor @0x278f58. This TU's setMaxConnection/maxConnection touch
+    // only +0x20 (str [r3,#0x20] @0x27909c), the slot the canonical
+    // ctor initialises as m_backlog(10); stock symbol names the
+    // accessors maxConnection, so the member keeps the canonical
+    // ctor name with the alias noted here.
     uint8_t pad0[0x20];
-    int m_maxConnection; // +0x20
+    int m_backlog; // +0x20 (setMaxConnection/maxConnection slot)
 
     void setMaxConnection(int maxConn);
     int maxConnection();
@@ -288,14 +323,14 @@ public:
 // SYMBOL: _ZN5ffsdk13NetworkServer16setMaxConnectionEi
 void ffsdk::NetworkServer::setMaxConnection(int maxConn)
 {
-    m_maxConnection = maxConn;
+    m_backlog = maxConn;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002790ac
 // SYMBOL: _ZN5ffsdk13NetworkServer13maxConnectionEv
 int ffsdk::NetworkServer::maxConnection()
 {
-    return m_maxConnection;
+    return m_backlog;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002793e4
