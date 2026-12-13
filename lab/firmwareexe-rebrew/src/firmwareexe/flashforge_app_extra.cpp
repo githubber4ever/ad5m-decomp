@@ -1,10 +1,12 @@
 #include <stdint.h>
 
-class QObject {};
+class QObject {
+public:
+    virtual ~QObject();
+};
 
 class QWidget : public QObject {
 public:
-    virtual void v0();
     virtual void v1();
     virtual void v2();
     virtual void v3();
@@ -16,7 +18,6 @@ public:
     virtual void v9();
     virtual void v10();
     virtual void v11();
-    virtual void v12();
     virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
 
     bool close();
@@ -343,7 +344,7 @@ extern "C" void nim_client_logout(int logout_type, const char *json_extension, n
 class NimManager : public QObject {
 public:
     uint8_t pad0[0x28];
-    bool m_isLoggingIn; // +0x28
+    bool m_connectStatus; // +0x28 (canonical NimManager layout, nim_manager.cpp)
 
     static void onLogoutCallback(const char *res, const void *user_data);
     void sigNimLoginFailed();
@@ -361,7 +362,7 @@ void NimManager::stopConnectNim()
 // ADDRESS: FIRMWAREEXE 0x00254fdc
 void NimManager::nimLoginFailed()
 {
-    m_isLoggingIn = false;
+    m_connectStatus = false;
     sigNimLoginFailed();
 }
 
