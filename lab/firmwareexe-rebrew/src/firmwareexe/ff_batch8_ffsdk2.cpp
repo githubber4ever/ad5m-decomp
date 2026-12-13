@@ -110,7 +110,8 @@ public:
     pthread_t m_thread;                // +0x28
     std::vector<pthread_t> m_conns;    // +0x2c
 
-    void stop();
+    virtual void start(); // _ZTVN5ffsdk13NetworkServerE slot 4 (after D1/D0)
+    virtual void stop();  // _ZTVN5ffsdk13NetworkServerE slot 5
     virtual ~NetworkServer();
 };
 

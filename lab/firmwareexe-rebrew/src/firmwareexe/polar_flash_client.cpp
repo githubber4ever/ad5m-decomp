@@ -77,9 +77,8 @@ public:
     int m_polarState; // +0x190
 
     void setMainMachineStatus(Machine_Status status);
+    static MainWindow *instMainWindow; // _ZN10MainWindow14instMainWindowE @0x6a1878, size 4, .bss
 };
-
-extern MainWindow *g_mainWindow;
 
 namespace ffsdk {
 class Mutex {
@@ -221,8 +220,8 @@ void PolarClient::unregisterPrinter()
 // SYMBOL: _ZN11PolarClient18sendPrintingStatusE7QString
 int PolarClient::sendPrintingStatus(QString)
 {
-    g_mainWindow->m_polarState = 3;
-    if (g_mainWindow->m_cloudState == 3) {
+    MainWindow::instMainWindow->m_polarState = 3;
+    if (MainWindow::instMainWindow->m_cloudState == 3) {
         statusUpdate();
     }
     setPrintingFlag(true);
@@ -233,8 +232,8 @@ int PolarClient::sendPrintingStatus(QString)
 // SYMBOL: _ZN11PolarClient15sendPauseStatusEv
 int PolarClient::sendPauseStatus()
 {
-    g_mainWindow->m_polarState = 4;
-    if (g_mainWindow->m_cloudState == 3) {
+    MainWindow::instMainWindow->m_polarState = 4;
+    if (MainWindow::instMainWindow->m_cloudState == 3) {
         statusUpdate();
     }
     return 0;
@@ -244,8 +243,8 @@ int PolarClient::sendPauseStatus()
 // SYMBOL: _ZN11PolarClient16sendResumeStatusEv
 int PolarClient::sendResumeStatus()
 {
-    g_mainWindow->m_polarState = 3;
-    if (g_mainWindow->m_cloudState == 3) {
+    MainWindow::instMainWindow->m_polarState = 3;
+    if (MainWindow::instMainWindow->m_cloudState == 3) {
         statusUpdate();
     }
     return 0;
@@ -255,8 +254,8 @@ int PolarClient::sendResumeStatus()
 // SYMBOL: _ZN11PolarClient18sendCompleteStatusEv
 int PolarClient::sendCompleteStatus()
 {
-    if (g_mainWindow->m_cloudState == 3) {
-        g_mainWindow->m_polarState = 7;
+    if (MainWindow::instMainWindow->m_cloudState == 3) {
+        MainWindow::instMainWindow->m_polarState = 7;
         statusUpdate();
         sleep(1);
         statusUpdate();
@@ -428,7 +427,7 @@ void FlashClient::emitGetRegisterCode()
 // SYMBOL: _ZN11FlashClient30emitCloudDownloadProgressCloseEv
 void FlashClient::emitCloudDownloadProgressClose()
 {
-    g_mainWindow->setMainMachineStatus(MACHINE_IDLE);
+    MainWindow::instMainWindow->setMainMachineStatus(MACHINE_IDLE);
     sig_cloudDownloadProgressClose();
 }
 

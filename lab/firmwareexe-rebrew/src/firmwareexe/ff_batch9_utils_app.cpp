@@ -77,7 +77,8 @@ void PRINTFLOG()
 {
 }
 
-extern char g_crashLogPath[512];
+// _ZL9s_logPath @0x6a1bbc, size 512, .bss LOCAL (setCrashLogPath literal pool 0x6a1bbb+1, bound 511).
+static char s_logPath[512];
 
 // ADDRESS: FIRMWAREEXE 0x000cd3b4
 void setCrashLogPath(const char *path)
@@ -86,12 +87,12 @@ void setCrashLogPath(const char *path)
         return;
     int i = 0;
     while (path[i] != '\0') {
-        g_crashLogPath[i] = path[i];
+        s_logPath[i] = path[i];
         ++i;
         if (i == 511)
             break;
     }
-    g_crashLogPath[i] = '\0';
+    s_logPath[i] = '\0';
 }
 
 } // extern "C"
@@ -196,11 +197,12 @@ extern bool qRegisterResourceData(int version, const unsigned char *tree,
 extern bool qUnregisterResourceData(int version, const unsigned char *tree,
                                     const unsigned char *name, const unsigned char *data);
 
-// External linkage: ff_batch7_extra.cpp/ff_batch7_moc.cpp declare these
-// `extern const unsigned char qt_resource_*_res[];` (rcc emits non-static).
-const unsigned char qt_resource_data_res[8192] = { 1 };
-const unsigned char qt_resource_name_res[4096] = { 2 };
-const unsigned char qt_resource_struct_res[4096] = { 3 };
+// Stock rcc res set is LOCAL .rodata: data @0x3e8330 size 0x1ab756,
+// name @0x593a88 size 10954, struct @0x596554 size 6356 (qInitResources_resource
+// literal pool). Keep external names used by ff_batch7_* TUs but correct sizes.
+const unsigned char qt_resource_data_res[1751638] = { 1 };
+const unsigned char qt_resource_name_res[10954] = { 2 };
+const unsigned char qt_resource_struct_res[6356] = { 3 };
 
 // ADDRESS: FIRMWAREEXE 0x002722fc
 // SYMBOL: _Z23qInitResources_resourcev
