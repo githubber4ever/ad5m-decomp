@@ -1,5 +1,13 @@
 #include <stdint.h>
 
+// Settings TU (settings.cpp + moc_settings.cpp consolidated): body slots
+// at 0x00075xxx-0x0007bxxx followed by moc-generated meta-object methods
+// (metaObject/signals/qt_metacall) at 0x00267xxx-0x00268150, in .symtab
+// VA order. Both groups share the -O2 Qt flags recorded in
+// rebrew-functions.toml, so they stay in this one class-owned TU.
+// Remaining Settings slots live in sibling batch TUs (ff_batch8/ff_batch9/
+// ff_batch11) outside this consolidation; do not merge -O0 SDK TUs here.
+//
 // Qt 4.8.6 QMetaObject is 16B: Settings::staticMetaObject
 // (_ZN8Settings16staticMetaObjectE, .rodata 0x3d5370, size 16) =
 // {superdata=_ZN7QDialog16staticMetaObjectE (0x6a14c8),
@@ -286,6 +294,16 @@ void Settings::on_zAutoAgain_clicked()
     QTimer::singleShot(10, this, "1on_start_clicked()");
 }
 
+// ADDRESS: FIRMWAREEXE 0x0007b608
+void Settings::doRecommendX()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x0007b60c
+void Settings::doRecommendY()
+{
+}
+
 // ADDRESS: FIRMWAREEXE 0x0007bd9c
 void Settings::on_boxPid_clicked()
 {
@@ -302,16 +320,6 @@ void Settings::on_boxVitration_clicked()
 void Settings::on_boxLevel_clicked()
 {
     on_btnBoxLevel_clicked();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0007b608
-void Settings::doRecommendX()
-{
-}
-
-// ADDRESS: FIRMWAREEXE 0x0007b60c
-void Settings::doRecommendY()
-{
 }
 
 // ADDRESS: FIRMWAREEXE 0x00267cdc

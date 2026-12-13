@@ -1,5 +1,12 @@
 #include <stdint.h>
 
+// Multi-class app-extra TU: Home, ShowFileList, PreBuild, NetworkWifi,
+// SetTempDialog, SetParameter, UpdateMainDialog, NimManager slot thunks
+// in VA order (0x00062xxx-0x00254xxx). All share -O2 Qt flags (see
+// rebrew-functions.toml); -O0 ffsdk/OSS TUs must not be merged here.
+// NimManager layout here (+0x28 only) matches nim_manager.cpp's
+// canonical offset; full NimManager body lives in nim_manager.cpp.
+
 class QObject {
 public:
     virtual ~QObject();

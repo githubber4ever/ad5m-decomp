@@ -8,6 +8,9 @@
 // _VBaseC0/_VBaseM0 = empty polymorphic base (vptr only). Field splits are
 // sized so each ctor emits the stock memcpy/move sequence; do not rename
 // or merge fields without re-verifying every ctor in this TU.
+// Flags: -O0 -std=gnu++11 -fno-exceptions -fPIC (rebrew-functions.toml).
+// Sibling lib_batch9_oss_ctors_cm.cpp is the non-PIC variant; keep PIC
+// and non-PIC ctor TUs separate, do not merge.
 namespace AlibabaCloud {
 namespace OSS {
 
