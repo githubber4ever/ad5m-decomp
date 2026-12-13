@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <pthread.h>
+#include <string>
 
 // Minimal Qt 4.8.6 stubs (4B on ARM32, matching real QString/QMutex size).
 // Real headers cannot be used here: offsets below are absolute from object
@@ -24,6 +25,21 @@ class ClientAPI {
 public:
     void clientClose();
     void clientOpen();
+};
+
+// VirtualSdcardInfo as recovered in ff_batch7_extra.cpp
+// (SerialObject::getVSInfoFilament) / ff_batch8_settings_ui.cpp
+// (SerialObject::setVSInfoFilament): 20B at SerialObject+0x1b4.
+// b0/b1 at +0x1b4/+0x1b5, name/string at +0x1b8, f8/float at +0x1bc,
+// i12/int at +0x1c0, i16/int at +0x1c4, shared mutex at +0x1c8.
+struct VirtualSdcardInfo {
+    bool b0;                 // +0x00
+    bool b1;                 // +0x01
+    uint8_t pad[2];          // +0x02
+    std::string name;        // +0x04 (4B pre-C++11 ABI)
+    float f8;                // +0x08
+    int i12;                 // +0x0c
+    int i16;                 // +0x10
 };
 
 class SerialObject {
@@ -69,6 +85,9 @@ public:
     int m_printFileTemperature;     // +0x140
     uint8_t pad5[0x6c];
     bool m_homedStatus;             // +0x1b0
+    uint8_t pad5b[0x03];
+    VirtualSdcardInfo m_vsInfo;     // +0x1b4 (20B -> 0x1c8)
+    QMutex m_vsMutex;               // +0x1c8
 
     void slot_bedMeshInfo(QString info);
     void setShutDown();
@@ -104,6 +123,14 @@ public:
     void setSpeedPrinting(int speed);
     void setRightNozzleTemp(int temp);
     void setNozzleHeat(int temp);
+    // Consolidated from batch7/batch8 (same default -O2 flags as this TU;
+    // see consolidation note below). Definitions intentionally NOT duplicated
+    // here while their TOML rows still bind ff_batch7_app.cpp /
+    // ff_batch7_extra.cpp / ff_batch8_settings_ui.cpp -- rehome those rows
+    // and delete the batch bodies in a follow-up that may edit those files.
+    void setHomedStatus(std::string status);
+    void setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s);
+    void getVSInfoFilament(VirtualSdcardInfo &out);
 };
 
 // ADDRESS: FIRMWAREEXE 0x000b5500
@@ -335,3 +362,25 @@ void SerialObject::setNozzleHeat(int temp)
 {
     setRightNozzleTemp(temp);
 }
+
+// --- Consolidation provenance (SerialObject fragmented TUs) ---
+// .symtab STT_FILE: single original SerialObject.cpp TU (contiguous
+// 0xb5501..0xc9055) + moc_SerialObject.cpp at 0x268dbd (kept separate).
+// Fragments outside this TU by VA contiguity, all -O2:
+//  (a) default flags (project -O2, minimal stubs) -- consolidated here:
+//      0xb6628 setVSInfoFilament      ff_batch8_settings_ui.cpp
+//      0xb6670 getVSInfoFilament      ff_batch7_extra.cpp
+//      0xb66ec setHomedStatus         ff_batch7_app.cpp
+//      Layout unified above (m_vsInfo/m_vsMutex at +0x1b4/+0x1c8,
+//      m_homedStatus at +0x1b0). Bodies stay in batch files until their
+//      rows are rehomed (rebrew source rehome) in a run scoped to edit
+//      those files + rebrew-functions.toml; duplicating ADDRESS bodies
+//      here now would duplicate VAs / definitions.
+//  (b) staged-Qt-header flags (-O2 -std=gnu++11 -ffunction-sections
+//      -I.../qt-4.8.6/include...) -- NOT merged into this stub TU:
+//      0xb5508..0xb5d44, 0xb78c0 loadPowerCfgFile, 0xbb3a0..0xbb940
+//      ff_batch11_serial_app.cpp; 0xb6478..0xb6584 ff_batch11_qt_core.cpp.
+//      QMutexLocker-atomic / QString-number codegen from real Qt headers
+//      differs from stub codegen; merging would break EXACT/RELOC.
+//  (c) moc signal bodies at 0x268dd1..: moc_serial_object.cpp etc --
+//      generated meta-object TU, kept separate by design.
