@@ -21,6 +21,10 @@ def pack(uboot, optee, dtb):
         raise TypeError('all three TOC1 payloads must be bytes-like')
     if any(not payload for payload in payloads):
         raise ValueError('all three TOC1 payloads must be nonempty')
+    # memoryview len() counts elements, not bytes: a non-byte view would
+    # record a wrong length and fail the checksum unpack far from the cause.
+    if any(isinstance(p, memoryview) and p.itemsize != 1 for p in payloads):
+        raise TypeError('all three TOC1 payloads must be byte-like buffers')
     offset = align(HEADER.size + 3 * ITEM.size, 2048)
     offsets = []
     for payload in payloads:
