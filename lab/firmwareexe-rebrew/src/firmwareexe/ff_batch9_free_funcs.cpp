@@ -147,15 +147,94 @@ int vpclose(FILE *fp)
 
 // ============================================================
 // moc qt_static_metacall (QString-signal slots)
-// Real Qt 4.8.6 headers give exact QBasicAtomicInt refcount
-// sequences; the hand-written fake QString fallback compiled
-// 8B short (SIZE_MISMATCH) for both slots below. Require Qt.
+// Real Qt 4.8.6 headers when built with the Qt include path
+// (__has_include pattern as moc_serial_object.cpp); stub fallback
+// below reproduces the exact refcount sequences under the default
+// no-Qt cflags recorded in rebrew-functions.toml. Qt 4.8.6
+// qstring.h: copy ctor = { d(other.d); d->ref.ref(); },
+// dtor = { if (!d->ref.deref()) free(d); } with Data{ref,...}
+// and QBasicAtomicInt::ref/deref inlined as ldrex/add|sub/strex
+// loops (qatomic_armv6.h). Declaring ctor/dtor out-of-line
+// compiled 8B short (SIZE_MISMATCH) for both slots.
 // ============================================================
 
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
 #include <QtGui/QDialog>
+#else
+class QObject {
+public:
+    virtual ~QObject();
+};
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+    static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QWidget {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+struct QBasicAtomicInt {
+    volatile int _q_value;
+    bool ref() {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "add %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_q_value)
+                     : [_q_value] "r" (&_q_value)
+                     : "cc", "memory");
+        return newValue != 0;
+    }
+    bool deref() {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "sub %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_q_value)
+                     : [_q_value] "r" (&_q_value)
+                     : "cc", "memory");
+        return newValue != 0;
+    }
+};
+class QString {
+public:
+    struct Data {
+        QBasicAtomicInt ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+    };
+    Data *d;
+    QString(const QString &other) : d(other.d) { d->ref.ref(); }
+    ~QString() { if (!d->ref.deref()) free(d); }
+    static void free(Data *dd);
+};
+#endif
 
 class NetworkHot : public QDialog { // _ZTI base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
