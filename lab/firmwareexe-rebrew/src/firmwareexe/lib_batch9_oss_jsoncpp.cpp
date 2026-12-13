@@ -366,12 +366,17 @@ private:
     int kind_;
 };
 
-// ADDRESS: FIRMWAREEXE 0x00342a18
-// SYMBOL: _ZNKSt17_Rb_tree_iteratorISt4pairIKN12AlibabaCloud3OSS4Json5Value8CZStringES4_EEeqERKS8_
-__attribute__((used)) static bool _oss_json_map_key_eq(
-    const Value::ObjectValues::iterator &a, const Value::ObjectValues::iterator &b) {
-    return a == b;
-}
+} // namespace Json
+} // namespace OSS
+} // namespace AlibabaCloud
+
+// 0x00342a18 _ZNKSt17_Rb_tree_iteratorISt4pairIKN12AlibabaCloud3OSS4Json5Value8CZStringES4_EEeqERKS8_
+template bool AlibabaCloud::OSS::Json::Value::ObjectValues::iterator::operator==(
+    const AlibabaCloud::OSS::Json::Value::ObjectValues::iterator &) const;
+
+namespace AlibabaCloud {
+namespace OSS {
+namespace Json {
 
 // ADDRESS: FIRMWAREEXE 0x00346a88
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12PathArgumentC1ERKS2_
