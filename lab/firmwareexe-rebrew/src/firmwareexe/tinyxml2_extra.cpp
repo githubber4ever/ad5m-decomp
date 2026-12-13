@@ -24,8 +24,10 @@ enum XMLError {
     XML_ERROR_FILE_NOT_FOUND,
     XML_ERROR_FILE_COULD_NOT_BE_OPENED,
     XML_ERROR_FILE_READ_ERROR,
+    UNUSED_XML_ERROR_ELEMENT_MISMATCH,
     XML_ERROR_PARSING_ELEMENT,
     XML_ERROR_PARSING_ATTRIBUTE,
+    UNUSED_XML_ERROR_IDENTIFYING_TAG,
     XML_ERROR_PARSING_TEXT,
     XML_ERROR_PARSING_CDATA,
     XML_ERROR_PARSING_COMMENT,
@@ -36,6 +38,7 @@ enum XMLError {
     XML_ERROR_PARSING,
     XML_CAN_NOT_CONVERT_TEXT,
     XML_NO_TEXT_NODE,
+    XML_ELEMENT_DEPTH_EXCEEDED,
     XML_ERROR_COUNT
 };
 
@@ -48,6 +51,18 @@ public:
     void SetStr(const char *str, int flags = 0);
     void SetInternedStr(const char *str);
     const char *GetStr();
+    bool Empty() const;
+    const char *GetStr() const;
+};
+
+class MemPool {
+public:
+    virtual ~MemPool();
+    virtual int ItemSize() const = 0;
+    virtual void *Alloc() = 0;
+    virtual void Free(void *);
+    virtual void SetTracked() = 0;
+    virtual void Clear() = 0;
 };
 
 class XMLUtil {
@@ -130,6 +145,11 @@ public:
     const XMLElement *PreviousSiblingElement(const char *name = 0) const;
     void DeleteChildren();
     void DeleteChild(XMLNode *node);
+    XMLDocument *GetDocument();
+    const XMLNode *FirstChild() const;
+    XMLNode *FirstChild();
+    void InsertFirstChild(XMLNode *child);
+    void InsertEndChild(XMLNode *child);
 
 protected:
     void Unlink(XMLNode *child);
@@ -202,6 +222,12 @@ public:
 
 class XMLElement : public XMLNode {
 public:
+    void DeleteAttribute(const char *name);
+    static void DeleteAttribute(XMLAttribute *attribute);
+    XMLAttribute *CreateAttribute();
+    const char *Attribute(const char *name, const char *value = 0) const;
+    const char *GetText() const;
+
     enum ElementClosingType {
         OPEN,
         CLOSED,
@@ -258,6 +284,14 @@ public:
 
 class XMLDocument : public XMLNode {
 public:
+    bool _writeBOM;              // +0x34
+    bool _processEntities;       // +0x35
+    uint8_t _pad36[0x02];        // +0x36
+    XMLError _errorID;           // +0x38
+    int _whitespaceMode;         // +0x3c
+    StrPair _errorStr;           // +0x40 (ErrorStr disasm: this+0x40)
+    static const char *ErrorIDToName(XMLError errorID);
+    const char *ErrorStr() const;
     XMLComment *NewComment(const char *str);
     XMLText *NewText(const char *str);
     XMLDeclaration *NewDeclaration(const char *str = 0);
@@ -807,6 +841,241 @@ void AlibabaCloud::OSS::tinyxml2::XMLElement::SetAttribute(const char *name, con
 {
     XMLAttribute *a = FindOrCreateAttribute(name);
     a->SetAttribute(value);
+}
+
+// --- XMLElement attribute/text accessors + XMLDocument error helpers ---
+
+// ADDRESS: FIRMWAREEXE 0x0034bf20
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement13FindAttributeEPKc
+const XMLAttribute *AlibabaCloud::OSS::tinyxml2::XMLElement::FindAttribute(const char *name) const
+{
+    for (const XMLAttribute *a = _rootAttribute; a; a = a->_next) {
+        if (XMLUtil::StringEqual(a->Name(), name, 0x7fffffff)) {
+            return a;
+        }
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bf68
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement9AttributeEPKcS4_
+const char *AlibabaCloud::OSS::tinyxml2::XMLElement::Attribute(const char *name, const char *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return 0;
+    }
+    if (!value || XMLUtil::StringEqual(a->Value(), value, 0x7fffffff)) {
+        return a->Value();
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c0d4
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement7GetTextEv
+const char *AlibabaCloud::OSS::tinyxml2::XMLElement::GetText() const
+{
+    if (FirstChild() && FirstChild()->ToText()) {
+        return FirstChild()->Value();
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c12c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement7SetTextEPKc
+void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(const char *inText)
+{
+    if (FirstChild() && FirstChild()->ToText()) {
+        FirstChild()->SetValue(inText, false);
+    } else {
+        XMLText *text = GetDocument()->NewText(inText);
+        InsertFirstChild(text);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c2ac
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement12QueryIntTextEPi
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryIntText(int *ival) const
+{
+    if (FirstChild() && FirstChild()->ToText()) {
+        const char *text = FirstChild()->Value();
+        if (XMLUtil::ToInt(text, ival)) {
+            return XML_SUCCESS;
+        }
+        return XML_CAN_NOT_CONVERT_TEXT;
+    }
+    return XML_NO_TEXT_NODE;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c31c
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement17QueryUnsignedTextEPj
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryUnsignedText(unsigned *uval) const
+{
+    if (FirstChild() && FirstChild()->ToText()) {
+        const char *text = FirstChild()->Value();
+        if (XMLUtil::ToUnsigned(text, uval)) {
+            return XML_SUCCESS;
+        }
+        return XML_CAN_NOT_CONVERT_TEXT;
+    }
+    return XML_NO_TEXT_NODE;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c38c
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement14QueryInt64TextEPx
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryInt64Text(int64_t *uval) const
+{
+    if (FirstChild() && FirstChild()->ToText()) {
+        const char *text = FirstChild()->Value();
+        if (XMLUtil::ToInt64(text, uval)) {
+            return XML_SUCCESS;
+        }
+        return XML_CAN_NOT_CONVERT_TEXT;
+    }
+    return XML_NO_TEXT_NODE;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c3fc
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement13QueryBoolTextEPb
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryBoolText(bool *bval) const
+{
+    if (FirstChild() && FirstChild()->ToText()) {
+        const char *text = FirstChild()->Value();
+        if (XMLUtil::ToBool(text, bval)) {
+            return XML_SUCCESS;
+        }
+        return XML_CAN_NOT_CONVERT_TEXT;
+    }
+    return XML_NO_TEXT_NODE;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c46c
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement15QueryDoubleTextEPd
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryDoubleText(double *dval) const
+{
+    if (FirstChild() && FirstChild()->ToText()) {
+        const char *text = FirstChild()->Value();
+        if (XMLUtil::ToDouble(text, dval)) {
+            return XML_SUCCESS;
+        }
+        return XML_CAN_NOT_CONVERT_TEXT;
+    }
+    return XML_NO_TEXT_NODE;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c4dc
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement14QueryFloatTextEPf
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryFloatText(float *fval) const
+{
+    if (FirstChild() && FirstChild()->ToText()) {
+        const char *text = FirstChild()->Value();
+        if (XMLUtil::ToFloat(text, fval)) {
+            return XML_SUCCESS;
+        }
+        return XML_CAN_NOT_CONVERT_TEXT;
+    }
+    return XML_NO_TEXT_NODE;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c640
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement21FindOrCreateAttributeEPKc
+XMLAttribute *AlibabaCloud::OSS::tinyxml2::XMLElement::FindOrCreateAttribute(const char *name)
+{
+    XMLAttribute *prev = 0;
+    XMLAttribute *a = 0;
+    a = _rootAttribute;
+    while (a) {
+        if (XMLUtil::StringEqual(a->Name(), name, 0x7fffffff)) {
+            break;
+        }
+        prev = a;
+        a = a->_next;
+    }
+    if (!a) {
+        a = CreateAttribute();
+        if (prev) {
+            prev->_next = a;
+        } else {
+            _rootAttribute = a;
+        }
+        a->SetName(name);
+    }
+    return a;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c6bc
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement15DeleteAttributeEPKc
+void AlibabaCloud::OSS::tinyxml2::XMLElement::DeleteAttribute(const char *name)
+{
+    XMLAttribute *prev = 0;
+    XMLAttribute *a = _rootAttribute;
+    while (a) {
+        if (XMLUtil::StringEqual(name, a->Name(), 0x7fffffff)) {
+            if (prev) {
+                prev->_next = a->_next;
+            } else {
+                _rootAttribute = a->_next;
+            }
+            DeleteAttribute(a);
+            return;
+        }
+        prev = a;
+        a = a->_next;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c874
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement15DeleteAttributeEPNS1_12XMLAttributeE
+void AlibabaCloud::OSS::tinyxml2::XMLElement::DeleteAttribute(XMLAttribute *attribute)
+{
+    if (!attribute) {
+        return;
+    }
+    MemPool *pool = static_cast<MemPool *>(attribute->_memPool);
+    attribute->~XMLAttribute();
+    pool->Free(attribute);
+}
+
+static const char *errorNameTable[] = {
+    "XML_SUCCESS",
+    "XML_NO_ATTRIBUTE",
+    "XML_WRONG_ATTRIBUTE_TYPE",
+    "XML_ERROR_FILE_NOT_FOUND",
+    "XML_ERROR_FILE_COULD_NOT_BE_OPENED",
+    "XML_ERROR_FILE_READ_ERROR",
+    "UNUSED_XML_ERROR_ELEMENT_MISMATCH",
+    "XML_ERROR_PARSING_ELEMENT",
+    "XML_ERROR_PARSING_ATTRIBUTE",
+    "UNUSED_XML_ERROR_IDENTIFYING_TAG",
+    "XML_ERROR_PARSING_TEXT",
+    "XML_ERROR_PARSING_CDATA",
+    "XML_ERROR_PARSING_COMMENT",
+    "XML_ERROR_PARSING_DECLARATION",
+    "XML_ERROR_PARSING_UNKNOWN",
+    "XML_ERROR_EMPTY_DOCUMENT",
+    "XML_ERROR_MISMATCHED_ELEMENT",
+    "XML_ERROR_PARSING",
+    "XML_CAN_NOT_CONVERT_TEXT",
+    "XML_NO_TEXT_NODE",
+    "XML_ELEMENT_DEPTH_EXCEEDED",
+};
+
+// ADDRESS: FIRMWAREEXE 0x0034d348
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml211XMLDocument13ErrorIDToNameENS1_8XMLErrorE
+const char *AlibabaCloud::OSS::tinyxml2::XMLDocument::ErrorIDToName(XMLError errorID)
+{
+    const char *ret = errorNameTable[errorID];
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034d36c
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml211XMLDocument8ErrorStrEv
+const char *AlibabaCloud::OSS::tinyxml2::XMLDocument::ErrorStr() const
+{
+    if (_errorStr.Empty()) {
+        return "";
+    }
+    return _errorStr.GetStr();
 }
 
 } // namespace tinyxml2
