@@ -6,7 +6,12 @@ import shutil
 import subprocess
 import tempfile
 import unittest
-from elftools.elf.elffile import ELFFile
+try:
+    from elftools.elf.elffile import ELFFile
+except ModuleNotFoundError as _elf_error:
+    if _elf_error.name != 'elftools':
+        raise
+    ELFFile = None  # type: ignore[assignment]
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / 'build/stock-optee-memory-bounds/source-a'
@@ -14,9 +19,10 @@ STOCK = ROOT / 'build/stock-toc-reconstruction/optee.reference.bin'
 CROSS = str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
 
 
-@unittest.skipUnless((BUILD / 'build/core/arch/arm/mm/core_mmu.o').exists()
+@unittest.skipUnless(ELFFile is not None
+                     and (BUILD / 'build/core/arch/arm/mm/core_mmu.o').exists()
                      and STOCK.exists() and shutil.which('qemu-arm'),
-                     'recorded memory-bounds source build, stock and QEMU required')
+                     'pyelftools, recorded memory-bounds source build, stock and QEMU required')
 class MemoryBoundsTests(unittest.TestCase):
     def test_full_section_and_production_runtime(self):
         with (BUILD / 'build/core/arch/arm/mm/core_mmu.o').open('rb') as stream:

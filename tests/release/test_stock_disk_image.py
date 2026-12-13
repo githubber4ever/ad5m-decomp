@@ -16,7 +16,14 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DSP_INPUTS = Path("/home/antigravity/maci0/reforge-dsp-inputs")
+# Real stock inputs are private and never tracked; locate them via env
+# override, else the conventional in-tree build/ staging dir, else skip.
+DSP_INPUTS = Path(
+    os.environ.get(
+        "AD5M_STOCK_INPUTS",
+        str(ROOT / "build" / "stock-inputs"),
+    )
+)
 
 
 def _load_module(name: str, rel_path: str):
@@ -218,7 +225,7 @@ class StockWholeDiskAssemblyTest(unittest.TestCase):
         (DSP_INPUTS / "reserved-gpt.bin").is_file()
         and (DSP_INPUTS / "boot-resource.part").is_file()
         and (DSP_INPUTS / "dsp0.part").is_file(),
-        "Real stock inputs not present in /home/antigravity/maci0/reforge-dsp-inputs",
+        "Real stock inputs not present (set AD5M_STOCK_INPUTS or stage under build/stock-inputs)",
     )
     def test_end_to_end_sparse_whole_disk_assembly_and_verify(self):
         fake_time = 1700000000
