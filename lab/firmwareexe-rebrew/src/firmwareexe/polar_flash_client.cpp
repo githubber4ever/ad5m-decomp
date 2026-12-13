@@ -202,11 +202,13 @@ public:
 };
 
 namespace ffsdk {
+// Canonical member type per ffsdk.cpp:162 (pthread_mutex_t, 24B on
+// ARM32); lock/unlock pass &m_mutex (0x278e38/0x278e74 from
+// ServerListener @0xc8 via add.w), identical size/offsets to the
+// former uint8_t[0x18].
 class Mutex {
 public:
-    // Single pthread_mutex_t member per canonical ffsdk.cpp definition
-    // (0x18 on ARM32); opaque here to preserve ServerListener layout.
-    uint8_t m_mutex[0x18]; // +0x00
+    pthread_mutex_t m_mutex; // +0x00
     void lock();
     void unlock();
 };
@@ -796,33 +798,45 @@ public:
     // std::string slots (_ZNSs6assignEPKcj @+0x18); pthread_mutex_init
     // at +0x44/+0x5c/+0x74/+0x8c marks four mutexes; strb @+0x0c/
     // +0x24/+0xec and str @+0x08/+0x20/+0x2c/+0xfc mark scalar slots.
-    // No semantic names are evidenced for the string slots, so they
-    // keep offset names. m_downloadProgress @+0x28 is proven by
-    // get/setCurrentDownloadProgress (str/ldr [r0,#40] @0x15efd8).
-    int field_0x08;                  // +0x08 (ctor str 0)
-    bool field_0x0c;                 // +0x0c (ctor strb 0)
+    // No semantic names are evidenced for most slots (ctor
+    // @0x15f36c stores only, no metaObject/UI strings name them),
+    // so they keep offset names per review rule "never guess".
+    // Evidenced exceptions: m_downloadProgress @+0x28
+    // (get/setCurrentDownloadProgress str/ldr [r0,#40] @0x15efd8),
+    // m_sendingVideo @+0xf4 (set/getSendingVideoFlag strb/ldrb
+    // @0x15ef00 guarded by m_videoMutex @+0x44; also
+    // ff_batch9_config_str.cpp sendCancelStatus), m_networkTimer
+    // @+0xf8 (ctor new QTimer(0x3e8) @0x15f5fc, checkTheNetworkStatus
+    // @0x15f004), m_stopFlag @+0x24 (mustStopConnect strb.w
+    // [r6,#0x24]=0 @0x15fe62, ctor strb 0 @0x15f480; paired +0x25=1
+    // ctor @0x15f47a), m_videoMutex/m_dlMutex (pthread_mutex_init
+    // @0x15f41a/@0x15f436, lock/unlock in the flag/progress pairs).
+    // +0x1c is a bool (ctor strb [r4,#0x1c]=0 @0x15f488), not pad.
+    int field_0x08;                  // +0x08 (ctor str 0 @0x15f48a)
+    bool field_0x0c;                 // +0x0c (ctor strb 0 @0x15f5f6)
     std::string strings_0x10[3];     // +0x10/+0x14/+0x18 (empty-rep)
-    uint8_t pad1c[0x04];             // +0x1c (untouched in ctor)
-    int field_0x20;                  // +0x20 (ctor str 0)
-    bool field_0x24;                 // +0x24 (ctor strb 0)
-    bool field_0x25;                 // +0x25 (ctor strb 1)
+    bool field_0x1c;                 // +0x1c (ctor strb 0 @0x15f488)
+    uint8_t pad1d[0x03];             // +0x1d..+0x1f
+    int field_0x20;                  // +0x20 (ctor str 0 @0x15f484)
+    bool m_stopFlag;                 // +0x24 (ctor 0; mustStopConnect 0)
+    bool field_0x25;                 // +0x25 (ctor strb 1 @0x15f47a)
     uint8_t pad26[0x02];             // +0x26..+0x27
     int m_downloadProgress;          // +0x28
-    int field_0x2c;                  // +0x2c (ctor str 0)
+    int field_0x2c;                  // +0x2c (ctor str 0 @0x15f486)
     std::string strings_0x30[3];     // +0x30/+0x34/+0x38 (empty-rep)
     uint8_t pad3c[0x08];             // +0x3c..+0x43
     pthread_mutex_t m_videoMutex;    // +0x44 (size 0x18 -> 0x5c)
     pthread_mutex_t m_dlMutex;       // +0x5c (size 0x18 -> 0x74)
-    pthread_mutex_t field_0x74;      // +0x74 (mutex_init; -> 0x8c)
-    pthread_mutex_t field_0x8c;      // +0x8c (mutex_init; -> 0xa4)
+    pthread_mutex_t field_0x74;      // +0x74 (mutex_init @0x15f42c)
+    pthread_mutex_t field_0x8c;      // +0x8c (mutex_init @0x15f440)
     std::string strings_0xa4[18];    // +0xa4..+0xe8 (empty-rep)
-    bool field_0xec;                 // +0xec (ctor strb 0)
+    bool field_0xec;                 // +0xec (ctor strb 0 @0x15f5e4)
     uint8_t pad_ed[0x03];            // +0xed..+0xef
     std::string string_0xf0;         // +0xf0 (empty-rep)
     bool m_sendingVideo;             // +0xf4
     uint8_t pad3[0x03];
     QTimer *m_networkTimer;          // +0xf8
-    int field_0xfc;                  // +0xfc (ctor str 0)
+    int field_0xfc;                  // +0xfc (ctor str 0 @0x15f5f8)
 
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     virtual const QMetaObject *metaObject() const;
@@ -931,7 +945,7 @@ void PolarClient::emitShotPic()
 void PolarClient::mustStopConnect()
 {
     qCritical() << "../source/cloud/PolarClient.cpp" << __FUNCTION__;
-    field_0x24 = false;
+    m_stopFlag = false;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00164b40

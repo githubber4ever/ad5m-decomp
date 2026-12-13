@@ -25,8 +25,16 @@
 // @0x0026d3dc in moc_metacast.cpp, qt_metacall @0x0026d408 in
 // moc_metacall.cpp); the four-file split above is a bindings
 // constraint, not the original TU boundary.
+// Qt 4.8.6 QMetaObject is 16B (superdata/stringdata/data/extradata
+// per polar_flash_client.cpp/settings_ui.cpp); the former enum-only
+// stub had no layout. No data member is touched here, so offsets
+// cannot move; this only types the shared layout correctly.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
 };
 
 class QObject {

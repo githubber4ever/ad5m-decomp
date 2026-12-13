@@ -310,22 +310,24 @@ Mutex *ffsdk::MutexLocker::mutex() const
 // _ZN5ffsdk13NetworkServer8crcTableE: GLOBAL OBJECT @0x6a2808, .bss
 // (ndx 26), 1024B = uint32_t[256]; NetworkServer ctor fills it and
 // crc32 loads 0x6a2808 via MOVW/MOVT. No g_crc32_table symbol exists.
-class NetworkServer {
+class NetworkServer : public CommServer {
 public:
     static uint32_t crcTable[256];
 
-    // CommServer base (+0x00..+0x0f: vptr/mode/mutex/listener; this
-    // TU's projection has no vptr, hence pad0) plus NetworkServer
-    // head per ff_batch9_o0_sdk2.cpp ctor @0x278f58: flag @+0x10
-    // (strb [r3,#16]), timeout/bufSize @+0x14 (str [r3,#20]; name
-    // conflicts across TUs, see ff_batch9_o0_sdk2.cpp), ip @+0x18
-    // (adds #24 -> string assign), port @+0x1c (str [r3,#28]).
+    // CommServer base (+0x00..+0x0f: vptr/mode/mutex/listener)
+    // plus NetworkServer head per ff_batch9_o0_sdk2.cpp ctor
+    // @0x278f58: flag @+0x10 (strb [r3,#16]), timeout/bufSize
+    // @+0x14 (str [r3,#20]; name conflicts across TUs, see
+    // ff_batch9_o0_sdk2.cpp), ip @+0x18 (adds #24 -> string
+    // assign), port @+0x1c (str [r3,#28]).
     // This TU's setMaxConnection/maxConnection touch only +0x20
     // (str [r3,#0x20] @0x27909c), the slot the canonical ctor
     // initialises as m_backlog(10); stock symbol names the
     // accessors maxConnection, so the member keeps the canonical
     // ctor name with the alias noted here.
-    uint8_t pad0[0x10];
+    // Base is typed (was pad0[0x10]): sizeof(CommServer)==0x10
+    // here (pad0/m_mode/m_mutex/m_listener, no vtable emitted),
+    // so +0x10/+0x14/+0x18/+0x1c/+0x20 offsets are unchanged.
     bool m_flag;     // +0x10
     uint8_t pad10[0x03];
     int m_timeout;   // +0x14 (ff_batch10_o0_sdk.cpp: m_bufSize)
