@@ -1,9 +1,11 @@
 // TU boundary (consolidation review): single library TU
-// (libqrencode Mask_*), verified contiguous in firmwareExe
-// .symtab: Mask_mask0..7 0x2d57c4..0x2d5a78, Mask_calcN1N3
-// 0x2d5b04, Mask_evaluateSymbol 0x2d5b8c (next Mask_makeMask
-// 0x2d5dd0 tracked elsewhere). One C flag set; already
-// consolidated, do not merge with C++ batch TUs.
+// (libqrencode mask.c), verified VA-contiguous in firmwareExe
+// .symtab (nm -S): Mask_mask0..7 0x2d57c4..0x2d5a78,
+// Mask_calcN1N3 0x2d5b04, Mask_evaluateSymbol 0x2d5b8c,
+// Mask_writeFormatInformation 0x002d5d38, Mask_makeMask
+// 0x002d5dd0 -- bodies below in VA order. One C flag set;
+// already consolidated (stock libqrencode mask.c CU), do not
+// merge with C++ batch TUs or lib_batch7_paho_mqtt.c.
 
 #include <stddef.h>
 #include <stdlib.h>
@@ -115,82 +117,6 @@ int Mask_calcN1N3(int length, int *runLength)
 typedef enum { QR_ECLEVEL_L = 0, QR_ECLEVEL_M = 1, QR_ECLEVEL_Q = 2, QR_ECLEVEL_H = 3 } QRecLevel;
 extern unsigned int QRspec_getFormatInfo(int mask, QRecLevel level);
 
-// ADDRESS: FIRMWAREEXE 0x002d5d38
-/* Format-information writer (0x002d5d38, 150B). Returns twice the
- * count of set format bits (Mask_mask penalty input). Stock first
- * store walks row 8 descending columns via pre-decrement pointer
- * (strb [ptr,#-1]!); second loop counter runs 0..6. */
-int Mask_writeFormatInformation(int width, unsigned char *frame, int mask, int version)
-{
-    unsigned int data = QRspec_getFormatInfo(mask, (QRecLevel)version);
-    int black = 0;
-    unsigned char *p = frame + 9 * width;
-    int i;
-
-    for (i = 0; i < 8; i++) {
-        unsigned char mod;
-        if (data & 1U) {
-            mod = 133;
-            black += 2;
-        } else {
-            mod = 132;
-        }
-        *--p = mod;
-        if (i < 6)
-            frame[8 + i * width] = mod;
-        else
-            frame[8 + (i + 1) * width] = mod;
-        data >>= 1;
-    }
-    for (i = 0; i < 7; i++) {
-        unsigned char mod;
-        if (data & 1U) {
-            mod = 133;
-            black += 2;
-        } else {
-            mod = 132;
-        }
-        frame[8 + (width - 7 + i) * width] = mod;
-        if (i == 0)
-            frame[7 + 8 * width] = mod;
-        else
-            frame[(6 - i) + 8 * width] = mod;
-        data >>= 1;
-    }
-    return black;
-}
-
-/* Stock mask.c:145: static const MaskMaker maskMakers[8] @0x6188c8 (.rodata
- * sec15, 32B OBJECT LOCAL; DWARF const array of MaskMaker typedef
- * int(unsigned int, const unsigned char*, unsigned char*)). Constant
- * table emitted in .rodata, not .data.rel.ro; order verified against
- * .rodata words Mask_mask0..7 (thumb +1). A second LOCAL 16B OBJECT
- * also named maskMakers @0x618a7c (sec15) holds the MQR file's own
- * Mask_mask0..3 (0x2d60dc/0x2d6120/0x2d618c/0x2d61ec, thumb +1 words);
- * this TU's 8-entry table binds 0x6188c8 only. */
-typedef int (*MaskMaker)(unsigned int, const unsigned char *, unsigned char *);
-static const MaskMaker maskMakers[8] = {
-    Mask_mask0, Mask_mask1, Mask_mask2, Mask_mask3,
-    Mask_mask4, Mask_mask5, Mask_mask6, Mask_mask7
-};
-
-// ADDRESS: FIRMWAREEXE 0x002d5dd0
-unsigned char *Mask_makeMask(int width, unsigned char *frame, int mask, int version)
-{
-    unsigned char *buf;
-
-    if ((unsigned int)mask > 7) {
-        errno = EINVAL;
-        return NULL;
-    }
-    buf = (unsigned char *)malloc(width * width);
-    if (buf != NULL) {
-        maskMakers[mask](width, frame, buf);
-        Mask_writeFormatInformation(width, buf, mask, version);
-    }
-    return buf;
-}
-
 #define N2 (3)
 #define QRSPEC_WIDTH_MAX 177
 
@@ -295,3 +221,79 @@ int Mask_evaluateSymbol(int width, unsigned char *frame)
 
     return demerit;
 }
+// ADDRESS: FIRMWAREEXE 0x002d5d38
+/* Format-information writer (0x002d5d38, 150B). Returns twice the
+ * count of set format bits (Mask_mask penalty input). Stock first
+ * store walks row 8 descending columns via pre-decrement pointer
+ * (strb [ptr,#-1]!); second loop counter runs 0..6. */
+int Mask_writeFormatInformation(int width, unsigned char *frame, int mask, int version)
+{
+    unsigned int data = QRspec_getFormatInfo(mask, (QRecLevel)version);
+    int black = 0;
+    unsigned char *p = frame + 9 * width;
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        unsigned char mod;
+        if (data & 1U) {
+            mod = 133;
+            black += 2;
+        } else {
+            mod = 132;
+        }
+        *--p = mod;
+        if (i < 6)
+            frame[8 + i * width] = mod;
+        else
+            frame[8 + (i + 1) * width] = mod;
+        data >>= 1;
+    }
+    for (i = 0; i < 7; i++) {
+        unsigned char mod;
+        if (data & 1U) {
+            mod = 133;
+            black += 2;
+        } else {
+            mod = 132;
+        }
+        frame[8 + (width - 7 + i) * width] = mod;
+        if (i == 0)
+            frame[7 + 8 * width] = mod;
+        else
+            frame[(6 - i) + 8 * width] = mod;
+        data >>= 1;
+    }
+    return black;
+}
+
+/* Stock mask.c:145: static const MaskMaker maskMakers[8] @0x6188c8 (.rodata
+ * sec15, 32B OBJECT LOCAL; DWARF const array of MaskMaker typedef
+ * int(unsigned int, const unsigned char*, unsigned char*)). Constant
+ * table emitted in .rodata, not .data.rel.ro; order verified against
+ * .rodata words Mask_mask0..7 (thumb +1). A second LOCAL 16B OBJECT
+ * also named maskMakers @0x618a7c (sec15) holds the MQR file's own
+ * Mask_mask0..3 (0x2d60dc/0x2d6120/0x2d618c/0x2d61ec, thumb +1 words);
+ * this TU's 8-entry table binds 0x6188c8 only. */
+typedef int (*MaskMaker)(unsigned int, const unsigned char *, unsigned char *);
+static const MaskMaker maskMakers[8] = {
+    Mask_mask0, Mask_mask1, Mask_mask2, Mask_mask3,
+    Mask_mask4, Mask_mask5, Mask_mask6, Mask_mask7
+};
+
+// ADDRESS: FIRMWAREEXE 0x002d5dd0
+unsigned char *Mask_makeMask(int width, unsigned char *frame, int mask, int version)
+{
+    unsigned char *buf;
+
+    if ((unsigned int)mask > 7) {
+        errno = EINVAL;
+        return NULL;
+    }
+    buf = (unsigned char *)malloc(width * width);
+    if (buf != NULL) {
+        maskMakers[mask](width, frame, buf);
+        Mask_writeFormatInformation(width, buf, mask, version);
+    }
+    return buf;
+}
+
