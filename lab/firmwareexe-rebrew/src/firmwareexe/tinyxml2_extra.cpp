@@ -50,6 +50,15 @@ enum XMLError {
     XML_ERROR_COUNT
 };
 
+// Stock XMLDocument ctor symbol _ZN12AlibabaCloud3OSS8tinyxml2
+// 11XMLDocumentC1EbNS1_10WhitespaceE (0x0034cb2c) and WhitespaceMode()
+// _ZNK...11XMLDocument14WhitespaceModeEv prove the scoped enum type
+// (canonical tinyxml2.cpp likewise); stored as a plain int at +0x3c.
+enum Whitespace {
+    PRESERVE_WHITESPACE,
+    COLLAPSE_WHITESPACE
+};
+
 class StrPair {
 public:
     int _flags;    // +0x00
@@ -128,7 +137,7 @@ public:
     XMLNode *_prev;          // +0x24
     XMLNode *_next;          // +0x28
     void *_userData;         // +0x2c
-    void *_memPool;          // +0x30
+    MemPool *_memPool;       // +0x30 (ctor 0x34ac9c zeroes it; pools store MemPoolT<N>* here)
 
     virtual XMLElement *ToElement();
     virtual XMLText *ToText();
@@ -229,7 +238,7 @@ public:
     mutable StrPair _value;  // +0x10
     int _parseLineNum;       // +0x1c
     XMLAttribute *_next;     // +0x20
-    void *_memPool;          // +0x24
+    MemPool *_memPool;       // +0x24 (CreateAttribute 0x34c8a8 stores doc+0xdc MemPoolT<40>* here)
 
     virtual ~XMLAttribute();
 
@@ -337,12 +346,29 @@ public:
     virtual bool ShallowEqual(const XMLNode *compare) const;
     virtual bool Accept(XMLVisitor *visitor) const;
 
-    bool _writeBOM;              // +0x34
-    bool _processEntities;       // +0x35
-    uint8_t _pad36[0x02];        // +0x36
-    XMLError _errorID;           // +0x38
-    int _whitespaceMode;         // +0x3c
-    StrPair _errorStr;           // +0x40 (ErrorStr disasm: this+0x40)
+    bool _writeBOM;              // +0x34 (ctor 0x34cb2c strb [r3,#0x34])
+    bool _processEntities;       // +0x35 (ctor strb [r3,#0x35])
+    // +0x36..0x37: alignment hole before _errorID (ctor 0x34cb2c
+    // never stores there); natural enum alignment reproduces it,
+    // so no explicit pad member is needed.
+    XMLError _errorID;           // +0x38 (ctor str [r3,#0x38])
+    Whitespace _whitespaceMode;  // +0x3c (ctor str [r3,#0x3c]; NS1_10WhitespaceE)
+    StrPair _errorStr;           // +0x40 (ctor StrPair at this+0x40)
+    // Tail beyond _errorStr is ctor/dtor-proven but untouched by
+    // this TU's bodies (no allocation, no tail access): _errorLineNum
+    // +0x4c, _charBuffer +0x50, _parseCurLineNum +0x54, _parsingDepth
+    // +0x58 (ctor stores), DynArray<XMLNode*,10> +0x5c, then
+    // MemPoolT<60>+0x90, MemPoolT<40>+0xdc, MemPoolT<56>+0x128,
+    // MemPoolT<52>+0x174 (ctor/dtor calls). Modelled in the sibling
+    // TUs (lib_batch7_tinyxml2.cpp head, lib_batch8_tinyxml2.cpp
+    // DynArray/MemPoolT); declaring the pools here would drag those
+    // templates into this -O0 TU for no tested function; the four
+    // scalar fields below are the ctor-proven slots before the
+    // DynArray, named as in lib_batch7_tinyxml2.cpp.
+    int _errorLineNum;     // +0x4c (ctor str [r3,#0x4c])
+    char *_charBuffer;     // +0x50 (ctor str [r3,#0x50])
+    int _parseCurLineNum;  // +0x54 (ctor str [r3,#0x54])
+    int _parsingDepth;     // +0x58 (ctor str [r3,#0x58]; PopDepth in lib_batch7)
     static const char *ErrorIDToName(XMLError errorID);
     const char *ErrorStr() const;
     XMLComment *NewComment(const char *str);
@@ -1068,7 +1094,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLElement::DeleteAttribute(XMLAttribute *attr
     if (!attribute) {
         return;
     }
-    MemPool *pool = static_cast<MemPool *>(attribute->_memPool);
+    MemPool *pool = attribute->_memPool;
     attribute->~XMLAttribute();
     pool->Free(attribute);
 }
