@@ -46,7 +46,14 @@ def main() -> int:
         )
         return 0
 
-    local_build.symlink_to(primary_build, target_is_directory=True)
+    try:
+        local_build.symlink_to(primary_build, target_is_directory=True)
+    except FileExistsError:
+        if local_build.is_dir():
+            print(f"OK: {local_build} already present")
+            return 0
+        print(f"ERR: {local_build} appeared while linking to {primary_build}", file=sys.stderr)
+        return 1
     print(f"OK: linked {local_build} -> {primary_build}")
     return 0
 

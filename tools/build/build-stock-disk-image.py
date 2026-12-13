@@ -114,7 +114,15 @@ def _parse_gpt_header(sector: bytes) -> dict[str, object]:
         raise ValueError(f"Invalid GPT signature: {sig!r}")
     if header_size < GPT_HEADER_STRUCT.size or header_size > SECTOR_SIZE:
         raise ValueError(f"Invalid GPT header_size: {header_size}")
-
+    if (
+        sizeof_part_entry < GPT_ENTRY_STRUCT.size
+        or num_part_entries < 1
+        or num_part_entries * sizeof_part_entry > BACKUP_GPT_ENTRY_SECTORS * SECTOR_SIZE
+    ):
+        raise ValueError(
+            f"Invalid GPT entry geometry: num_partition_entries={num_part_entries}, "
+            f"sizeof_partition_entry={sizeof_part_entry}"
+        )
     hdr_zeroed = bytearray(sector[:header_size])
     struct.pack_into("<I", hdr_zeroed, 16, 0)
     computed_crc = zlib.crc32(hdr_zeroed) & 0xFFFFFFFF
@@ -195,6 +203,16 @@ def build_backup_gpt(primary_hdr_sector: bytes, primary_entries: bytes) -> bytes
     return bytes(backup_entries_block) + bytes(backup_hdr)
 
 
+def _pwrite_all(dst_fd: int, data: bytes, offset: int) -> None:
+    view = memoryview(data)
+    while view:
+        written = os.pwrite(dst_fd, view, offset)
+        if written <= 0:
+            raise OSError(errno.EIO, "Short pwrite on disk image output")
+        view = view[written:]
+        offset += written
+
+
 def _write_sparse_range(src_fd: int, dst_fd: int, dst_base_offset: int, length: int) -> int:
     """Copy `length` bytes from `src_fd` to `dst_fd` at `dst_base_offset`, preserving holes.
 
@@ -228,7 +246,7 @@ def _write_sparse_range(src_fd: int, dst_fd: int, dst_base_offset: int, length: 
                     if not chunk:
                         raise EOFError(f"Unexpected EOF at offset {cur} of {length}")
                     if any(chunk):
-                        os.pwrite(dst_fd, chunk, dst_base_offset + cur)
+                        _pwrite_all(dst_fd, chunk, dst_base_offset + cur)
                         written += len(chunk)
                     cur += len(chunk)
                 pos = data_end
@@ -245,7 +263,7 @@ def _write_sparse_range(src_fd: int, dst_fd: int, dst_base_offset: int, length: 
         if not chunk:
             raise EOFError(f"Unexpected EOF at offset {pos} of {length}")
         if any(chunk):
-            os.pwrite(dst_fd, chunk, dst_base_offset + pos)
+            _pwrite_all(dst_fd, chunk, dst_base_offset + pos)
             written += len(chunk)
         pos += len(chunk)
     return written
@@ -331,7 +349,7 @@ def assemble_disk_image(
                     os.close(src_fd)
 
             backup_offset = LBA_BACKUP_GPT_ENTRIES * SECTOR_SIZE
-            os.pwrite(dst_fd, backup_gpt_bytes, backup_offset)
+            _pwrite_all(dst_fd, backup_gpt_bytes, backup_offset)
             bytes_written["backup-gpt"] = len(backup_gpt_bytes)
         finally:
             os.close(dst_fd)
@@ -354,6 +372,8 @@ def assemble_disk_image(
 def _verify_boot0(fh, lba: int, label: str) -> dict[str, object]:
     fh.seek(lba * SECTOR_SIZE)
     hdr = fh.read(512)
+    if len(hdr) < 20:
+        raise ValueError(f"{label} at LBA {lba}: truncated boot0 header ({len(hdr)} B)")
     magic = hdr[4:12]
     if magic != b"eGON.BT0":
         raise ValueError(f"{label} at LBA {lba}: bad magic {magic!r}")
@@ -382,6 +402,8 @@ def _verify_boot0(fh, lba: int, label: str) -> dict[str, object]:
 def _verify_toc1(fh, lba: int, label: str) -> dict[str, object]:
     fh.seek(lba * SECTOR_SIZE)
     hdr = fh.read(TOC1_HEADER_STRUCT.size)
+    if len(hdr) < TOC1_HEADER_STRUCT.size:
+        raise ValueError(f"{label} at LBA {lba}: truncated TOC1 header ({len(hdr)} B)")
     fields = TOC1_HEADER_STRUCT.unpack_from(hdr, 0)
     magic = fields[0]
     stored_csum = fields[2]
