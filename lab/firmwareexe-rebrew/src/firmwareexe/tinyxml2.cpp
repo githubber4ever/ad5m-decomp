@@ -25,6 +25,30 @@ enum Whitespace {
     COLLAPSE_WHITESPACE
 };
 
+// Upstream tinyxml2 XMLError (identical enum in lib_batch7_tinyxml2.cpp /
+// tinyxml2_extra.cpp; XMLDocument ctor 0x34cb2c stores it at +0x38).
+enum XMLError {
+    XML_SUCCESS = 0,
+    XML_NO_ATTRIBUTE,
+    XML_WRONG_ATTRIBUTE_TYPE,
+    XML_ERROR_FILE_NOT_FOUND,
+    XML_ERROR_FILE_COULD_NOT_BE_OPENED,
+    XML_ERROR_FILE_READ_ERROR,
+    XML_ERROR_PARSING_ELEMENT,
+    XML_ERROR_PARSING_ATTRIBUTE,
+    XML_ERROR_PARSING_TEXT,
+    XML_ERROR_PARSING_CDATA,
+    XML_ERROR_PARSING_COMMENT,
+    XML_ERROR_PARSING_DECLARATION,
+    XML_ERROR_PARSING_UNKNOWN,
+    XML_ERROR_EMPTY_DOCUMENT,
+    XML_ERROR_MISMATCHED_ELEMENT,
+    XML_ERROR_PARSING,
+    XML_CAN_NOT_CONVERT_TEXT,
+    XML_NO_TEXT_NODE,
+    XML_ERROR_COUNT
+};
+
 class StrPair {
 public:
     enum {
@@ -536,7 +560,7 @@ public:
     bool _writeBOM;              // +0x34
     bool _processEntities;       // +0x35
     uint8_t pad0[0x02];          // +0x36
-    int _errorID;                // +0x38 (XMLError; ctor 0x34cb2c str [r3,#0x38])
+    XMLError _errorID;           // +0x38 (ctor 0x34cb2c str [r3,#0x38])
     Whitespace _whitespaceMode;  // +0x3c
 
     virtual XMLDocument *ToDocument();

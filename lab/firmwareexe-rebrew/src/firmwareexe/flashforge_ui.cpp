@@ -294,7 +294,9 @@ Config *GetConfigFile::configFile()
 
 struct Ui_Print {
     uint8_t pad0[0x140];
-    QWidgetBase *widget; // +0x140
+    // +0x140, same Ui_Print field ff_batch11_print_wifi.cpp names infoPage
+    // (Print::on_info{,Adm}_clicked show() it; on_back_clicked hides it).
+    QWidgetBase *infoPage;
 };
 
 class Print {
@@ -341,7 +343,7 @@ void Print::printCompleteClose()
 // ADDRESS: FIRMWAREEXE 0x00131458
 void Print::on_back_clicked()
 {
-    ui->widget->setVisible(false);
+    ui->infoPage->setVisible(false);
 }
 
 class Tool {

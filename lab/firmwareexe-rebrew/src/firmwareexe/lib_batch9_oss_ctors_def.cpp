@@ -26,7 +26,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002d7dac
 // SYMBOL: _ZN12AlibabaCloud3OSS14ObjectMetaDataC1Ev
-ObjectMetaData::ObjectMetaData() {}
+AlibabaCloud::OSS::ObjectMetaData::ObjectMetaData() {}
 
 class TransferProgress {
 public:
@@ -36,7 +36,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002dd9fc
 // SYMBOL: _ZN12AlibabaCloud3OSS16TransferProgressC1Ev
-TransferProgress::TransferProgress() {}
+AlibabaCloud::OSS::TransferProgress::TransferProgress() {}
 
 class Tag {
 public:
@@ -47,7 +47,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0030338c
 // SYMBOL: _ZN12AlibabaCloud3OSS3TagC1Ev
-Tag::Tag() {}
+AlibabaCloud::OSS::Tag::Tag() {}
 
 class DownloadRecord {
 public:
@@ -65,7 +65,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00316464
 // SYMBOL: _ZN12AlibabaCloud3OSS14DownloadRecordC1Ev
-DownloadRecord::DownloadRecord() {}
+AlibabaCloud::OSS::DownloadRecord::DownloadRecord() {}
 
 class MultiCopyRecord {
 public:
@@ -83,7 +83,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031660c
 // SYMBOL: _ZN12AlibabaCloud3OSS15MultiCopyRecordC1Ev
-MultiCopyRecord::MultiCopyRecord() {}
+AlibabaCloud::OSS::MultiCopyRecord::MultiCopyRecord() {}
 
 class OssError {
 public:
@@ -96,7 +96,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003168b8
 // SYMBOL: _ZN12AlibabaCloud3OSS8OssErrorC1Ev
-OssError::OssError() {}
+AlibabaCloud::OSS::OssError::OssError() {}
 
 class Owner {
 public:
@@ -107,7 +107,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00316a24
 // SYMBOL: _ZN12AlibabaCloud3OSS5OwnerC1Ev
-Owner::Owner() {}
+AlibabaCloud::OSS::Owner::Owner() {}
 
 class Bucket {
 public:
@@ -123,7 +123,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00316a48
 // SYMBOL: _ZN12AlibabaCloud3OSS6BucketC1Ev
-Bucket::Bucket() {}
+AlibabaCloud::OSS::Bucket::Bucket() {}
 
 class UploadRecord {
 public:
@@ -140,7 +140,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0032557c
 // SYMBOL: _ZN12AlibabaCloud3OSS12UploadRecordC1Ev
-UploadRecord::UploadRecord() {}
+AlibabaCloud::OSS::UploadRecord::UploadRecord() {}
 
 class Error {
 public:
@@ -153,7 +153,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00351054
 // SYMBOL: _ZN12AlibabaCloud3OSS5ErrorC1Ev
-Error::Error() {}
+AlibabaCloud::OSS::Error::Error() {}
 
 class LifeCycleTransition {
 public:
@@ -163,7 +163,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0035b7a8
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransitionC1Ev
-LifeCycleTransition::LifeCycleTransition() {}
+AlibabaCloud::OSS::LifeCycleTransition::LifeCycleTransition() {}
 
 class Tagging {
 public:
@@ -173,7 +173,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0035dcc0
 // SYMBOL: _ZN12AlibabaCloud3OSS7TaggingC1Ev
-Tagging::Tagging() {}
+AlibabaCloud::OSS::Tagging::Tagging() {}
 
 class LifecycleRule {
 public:
@@ -198,7 +198,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003604dc
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRuleC1Ev
-LifecycleRule::LifecycleRule() : f2_(0), f7_(0) {}
+AlibabaCloud::OSS::LifecycleRule::LifecycleRule() : f2_(0), f7_(0) {}
 
 class InventoryFilter {
 public:
@@ -208,7 +208,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00360ea8
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventoryFilterC1Ev
-InventoryFilter::InventoryFilter() {}
+AlibabaCloud::OSS::InventoryFilter::InventoryFilter() {}
 
 class InventorySSEKMS {
 public:
@@ -218,7 +218,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00360ef8
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventorySSEKMSC1Ev
-InventorySSEKMS::InventorySSEKMS() {}
+AlibabaCloud::OSS::InventorySSEKMS::InventorySSEKMS() {}
 
 class InventoryOSSBucketDestination {
 public:
@@ -233,7 +233,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00360fc4
 // SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestinationC1Ev
-InventoryOSSBucketDestination::InventoryOSSBucketDestination() : f0_(0) {}
+AlibabaCloud::OSS::InventoryOSSBucketDestination::InventoryOSSBucketDestination() : f0_(0) {}
 
 class InventoryConfiguration {
 public:
@@ -251,7 +251,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00361010
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfigurationC1Ev
-InventoryConfiguration::InventoryConfiguration() : f1_(0), f4_(0), f5_(0) {}
+AlibabaCloud::OSS::InventoryConfiguration::InventoryConfiguration() : f1_(0), f4_(0), f5_(0) {}
 
 class InventoryDestination {
 public:
@@ -261,7 +261,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003610c4
 // SYMBOL: _ZN12AlibabaCloud3OSS20InventoryDestinationC1Ev
-InventoryDestination::InventoryDestination() {}
+AlibabaCloud::OSS::InventoryDestination::InventoryDestination() {}
 
 class ObjectVersionSummary {
 public:
@@ -278,7 +278,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0036215c
 // SYMBOL: _ZN12AlibabaCloud3OSS20ObjectVersionSummaryC1Ev
-ObjectVersionSummary::ObjectVersionSummary() {}
+AlibabaCloud::OSS::ObjectVersionSummary::ObjectVersionSummary() {}
 
 class DeleteMarkerSummary {
 public:
@@ -292,7 +292,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003621b4
 // SYMBOL: _ZN12AlibabaCloud3OSS19DeleteMarkerSummaryC1Ev
-DeleteMarkerSummary::DeleteMarkerSummary() {}
+AlibabaCloud::OSS::DeleteMarkerSummary::DeleteMarkerSummary() {}
 
 class ObjectSummary {
 public:
@@ -308,7 +308,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00364574
 // SYMBOL: _ZN12AlibabaCloud3OSS13ObjectSummaryC1Ev
-ObjectSummary::ObjectSummary() {}
+AlibabaCloud::OSS::ObjectSummary::ObjectSummary() {}
 
 class DeletedObject {
 public:
@@ -321,7 +321,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003650ec
 // SYMBOL: _ZN12AlibabaCloud3OSS13DeletedObjectC1Ev
-DeletedObject::DeletedObject() : f3_(0) {}
+AlibabaCloud::OSS::DeletedObject::DeletedObject() : f3_(0) {}
 
 class MultipartUpload {
 public:
@@ -333,7 +333,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0036b67c
 // SYMBOL: _ZN12AlibabaCloud3OSS15MultipartUploadC1Ev
-MultipartUpload::MultipartUpload() {}
+AlibabaCloud::OSS::MultipartUpload::MultipartUpload() {}
 
 class LiveChannelInfo {
 public:
@@ -348,7 +348,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0036f944
 // SYMBOL: _ZN12AlibabaCloud3OSS15LiveChannelInfoC1Ev
-LiveChannelInfo::LiveChannelInfo() {}
+AlibabaCloud::OSS::LiveChannelInfo::LiveChannelInfo() {}
 
 class LiveRecord {
 public:
@@ -360,7 +360,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0037100c
 // SYMBOL: _ZN12AlibabaCloud3OSS10LiveRecordC1Ev
-LiveRecord::LiveRecord() {}
+AlibabaCloud::OSS::LiveRecord::LiveRecord() {}
 
 } // namespace OSS
 } // namespace AlibabaCloud
