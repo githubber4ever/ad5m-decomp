@@ -14,6 +14,6 @@ int standby_dram_resume_core(uint32_t *parameters);
 int standby_dram_resume(unsigned alternate, uint32_t *parameters);
 int standby_dram_suspend(void);
 int standby_dram_resume_default(uint32_t *parameters);
-int standby_dram_suspend_all(const uint32_t *parameters);
+void standby_dram_suspend_all(void);
 int standby_dram_resume_all(uint32_t *parameters);
 #endif
