@@ -29,8 +29,19 @@ enum Filament_Type {
     Filament_PET_CF = 11,
     Filament_Custom = 12
 };
+// Stock slot order (_ZTV14UnloadFilament @0x3dbd78 252B .rodata:
+// slot0 metaObject 0x26b404, slot1 qt_metacast 0x26b498, slot2
+// qt_metacall 0x26b4c4, slot3 D1 0x11f830, slot4 D0 0x11fa14):
+// metaObject/qt_metacast precede qt_metacall. TI _ZTI14UnloadFilament
+// @0x3dbd6c 12B base _ZTI7QWidget; SMO _ZN14UnloadFilament16staticMetaObjectE
+// @0x3dba08 16B (super _ZN7QWidget16staticMetaObjectE @0x6a1820,
+// stringdata @0x3dba18 410B, qt_meta_data @0x3dbbb4 420B: 18 methods,
+// 0 signals -- matches switch/qt_metacall subtract-18 below); no dtor
+// here so this TU emits no D1/D0 and tested codegen is unaffected.
 class QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // Binary TI evidence: UnloadFilament : QWidget (_ZTI14UnloadFilament
@@ -45,6 +56,7 @@ public:
 
 class UnloadFilament : public QWidget {
 public:
+    static const QMetaObject staticMetaObject;
     void closeWidget();
     void doLoadProgress();
     void on_close_clicked();

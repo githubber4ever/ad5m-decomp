@@ -14,8 +14,19 @@ struct QMetaObject {
 
 class QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// Stock slot order (_ZTV16GuiderPrintState @0x3e1358 264B .rodata:
+// slot0 metaObject 0x26d788, slot1 qt_metacast 0x26d7b4, slot2
+// qt_metacall 0x26d7e0, slot3 D1 0x1973ac, slot4 D0 0x197554):
+// metaObject/qt_metacast precede qt_metacall. TI _ZTI16GuiderPrintState
+// @0x3e1348 12B base _ZTI7QDialog @0x6a17f0; SMO
+// _ZN16GuiderPrintState16staticMetaObjectE @0x3e1288 16B (super
+// _ZN7QDialog16staticMetaObjectE @0x6a14c8, stringdata @0x3e1298 56B,
+// qt_meta_data @0x3e12d0 100B: 2 methods, 0 signals -- matches
+// switch/qt_metacall subtract-2 below); no dtor here, codegen unchanged.
 
 class QWidget : public QObject {
 public:
@@ -29,6 +40,7 @@ public:
 
 class GuiderPrintState : public QDialog {
 public:
+    static const QMetaObject staticMetaObject;
     // Layout (no member accessed in this TU): ff_batch7_ui.cpp
     // canonical GuiderPrintState has UiGuiderPrintState *ui @+0x14
     // and setLabelText loads ui+0x14; stock new(24) in
