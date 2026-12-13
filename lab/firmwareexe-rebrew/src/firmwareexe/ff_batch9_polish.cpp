@@ -1,3 +1,9 @@
+// Consolidated polish TU (5 classes, flags -O2 -std=gnu++11 -ffunction-sections -fno-builtin-bzero):
+//   QrencodeApp::invertAndAddFive 0x001aa54c | AppClient::timeToString 0x001b199c (VA-adjacent to
+//     app_client.cpp 0x001b196c/0x001b1980/0x001b19dc, but flags differ - do not merge without retest)
+//   Config::getRegionDomains 0x000ecc9c      | NimSendMsgCB 0x00256444 | NetworkHot::initShowMsgPage 0x0010d0d4
+// Config decl below is required by NetworkHot::initShowMsgPage (getPrinterLanguage); keep order.
+// No bodies changed by consolidation banner.
 #include <stdint.h>
 #include <stddef.h>
 #include <ctype.h>

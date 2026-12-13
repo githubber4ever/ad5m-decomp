@@ -1,3 +1,8 @@
+// Consolidated TU: CloudClient/NetworkManager (0x002c738c-0x002cab1c) +
+// ffupserver::UpdateServerImpl (0x002cb930-0x002d26e4).
+// All 34 rows -O0 -std=gnu++11 (verified in rebrew-functions.toml); no -O2 mixing.
+// Cross-TU layouts: ff_batch8_structs.cpp (PrinterInfo/StatusDetail/PrinterStatus),
+// ffupserver.cpp (CloudClient::doNotify/doConnectionStatusNotify), update_server.cpp.
 #include <stdint.h>
 #include <stdio.h>
 #include <pthread.h>
@@ -331,6 +336,10 @@ size_t NetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb,
     }
     return total;
 }
+
+// ============================================================
+// ffupserver (0x002cb930-0x002d26e4) - distinct namespace from CloudClient above
+// ============================================================
 
 namespace ffupserver {
 

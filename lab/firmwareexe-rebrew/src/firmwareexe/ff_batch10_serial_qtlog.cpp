@@ -1,3 +1,8 @@
+// Consolidated TU: Serial (0x000b2dc8-0x000b3720) + QtLog (0x000cc98c-0x000cccd0).
+// Both halves -O2 -std=gnu++11 -ffunction-sections (verified in rebrew-functions.toml);
+// VA ranges are non-adjacent distinct classes, kept in one TU only as shipped -
+// split to serial.cpp/qtlog.cpp requires rebrew (.cpp source-tooling gap), see banner below.
+// _ZTV6Serial 0x3d7b80 56B; QtLog canonical in ff_batch9_dtors_extra.cpp/ff_batch9_utils_app.cpp.
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -114,6 +119,10 @@ int Serial::open()
     m_fd = fd;
     return 0;
 }
+
+// ============================================================
+// QtLog (0x000cc98c-0x000cccd0) - distinct class from Serial above
+// ============================================================
 
 // Canonical QtLog layout, identical in ff_batch9_dtors_extra.cpp (~QtLog)
 // and ff_batch9_utils_app.cpp (openLog/closeLog/getFileSize) — m_s0/m_s1 are

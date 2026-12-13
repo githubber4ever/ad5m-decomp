@@ -1,3 +1,8 @@
+// AlibabaCloud::OSS SDK accessors (41 rows, -O0 -std=gnu++11 -fno-exceptions).
+// Cohesive single-namespace TU; VAs scattered across OSS .o files by original
+// library layout (Client/Signer 0x00350xxx adjacent, builders 0x002dcxxx/0x0030xxxx) -
+// do not sort by VA: declaration order groups each Request/Result class with its
+// accessors. oss_sdk.cpp holds the remaining OSS classes at identical flags.
 #include <stdint.h>
 #include <stddef.h>
 #include <string>

@@ -1,3 +1,10 @@
+// UpdateFirmwareDialog moc TU (qt_static_metacall only, 0x0026cef0/0x0026cf08, -O2).
+// metaObject in moc_meta_object.cpp (0x0026cedc), qt_metacast in moc_metacast.cpp (0x0026cf10),
+// qt_metacall in moc_metacall.cpp (0x0026cf3c). Do not merge: moc_metacall.cpp uses
+// qt_static_metacall_part0 extern + __builtin_expect, this TU defines the real static -
+// merging changes .part.0 placement. qt_metacall body below duplicates moc_metacall.cpp
+// by VA ownership (moc05 owns 0x0026cef0/0x0026cf08 only); keep as shipped.
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

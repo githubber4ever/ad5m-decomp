@@ -1,3 +1,6 @@
+// OrcaServer cohesive TU (26 rows, -O2): impl 0x001e8204-0x001e82b8 +
+// moc signals/metaObject 0x00270378-0x00270628 + metacast/metacall 0x002714ac/0x002714d8.
+// qt_meta_stringdata_OrcaServer ties signals to metaObject; no split needed.
 #include <stdint.h>
 #include <string.h>
 #include <pthread.h>
