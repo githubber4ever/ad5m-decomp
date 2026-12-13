@@ -9,11 +9,21 @@
 #include <termios.h>
 #include <string>
 
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+
 class QObject {
 public:
+    // Slot order per _ZTV6Serial (0x3d7b80, 56B): metaObject,
+    // qt_metacast, qt_metacall, D1, D0, then inherited QObject slots.
+    // vptr (+0x00) + d_ptr (+0x04) keep m_fd at +0x08 below.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
     void *d_ptr;
     QObject(QObject *parent = 0);
-    virtual ~QObject();
 };
 
 // Canonical Serial layout, cross-checked across TUs (offsets unchanged):
@@ -44,6 +54,9 @@ public:
     int m_shutDown;              // +0xa8
 
     Serial(const std::string &dev, const std::string &s2, const std::string &s3);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~Serial();
     // _ZN6Serial4openEPKci (0xb3568, 440B, .text): non-static member
     // overload (this + path + flags). Declaring it static would demangle

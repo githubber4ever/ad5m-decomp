@@ -10,7 +10,28 @@ extern "C" void bzero(void *s, unsigned long n);
 // QrencodeApp::invertAndAddFive
 // ============================================================
 
-class QrencodeApp {
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+
+class QObject {
+public:
+    // Slot order per _ZTV9AppClient/_ZTV10NimManager (56B): metaObject,
+    // qt_metacast, qt_metacall, D1, D0. Key function (metaObject) is
+    // defined in moc_meta_object.cpp, so no vtable is emitted here.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
+    void *d_ptr;
+};
+
+class QWidget : public QObject {
+};
+
+// Binary: _ZTI11QrencodeApp base is _ZTI7QWidget (0x6a1188) and
+// _ZTV11QrencodeApp is 252B, i.e. QWidget-derived, not standalone.
+class QrencodeApp : public QWidget {
 public:
     std::string invertAndAddFive(const std::string &str);
 };
@@ -29,7 +50,9 @@ std::string QrencodeApp::invertAndAddFive(const std::string &str)
 // AppClient::timeToString
 // ============================================================
 
-class AppClient {
+// Binary: _ZTI9AppClient base is _ZTI7QObject (0x6a14d8),
+// _ZTV9AppClient 56B, _ZL28qt_meta_stringdata_AppClient 3352B.
+class AppClient : public QObject {
 public:
     std::string timeToString(long t);
 };

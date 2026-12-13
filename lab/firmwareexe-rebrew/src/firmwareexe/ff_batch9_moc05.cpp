@@ -4,7 +4,19 @@ struct QMetaObject {
 
 class QObject {
 public:
+    // Binary slot order per _ZTV20UpdateFirmwareDialog (0x3df9e0, 264B):
+    // metaObject, qt_metacast, qt_metacall, D1, D0, ... Declaring the
+    // moc trio before qt_metacall puts qt_metacall at slot 2 (+0x08
+    // from vptr) instead of slot 0, matching the stock vtable; the
+    // remaining QWidget/QDialog slots belong to the key-function TU
+    // (metaObject, in moc_meta_object.cpp), not this TU.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    // No virtual ~QObject here: declaring it makes GCC emit local
+    // UFD D1/D0 thunks for the vtable slots, shifting qt_static_metacall
+    // .part.0 relative to its 8B thunk (NEAR_MATCHING). Destructor
+    // slots (3/4 in the stock 264B vtable) are key-function TU business.
 };
 
 class QWidget : public QObject {

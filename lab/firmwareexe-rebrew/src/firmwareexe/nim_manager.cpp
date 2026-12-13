@@ -11,9 +11,24 @@
 // there; they stay inside pad0 here because no TU evidences longer
 // names for them. The +0x28 bool is returned by getNimCntStatus()
 // (i.e. the connect status set by setConnectStatus(bool)).
-class NimManager {
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+
+class QObject {
 public:
-    uint8_t pad0[0x28];
+    // Slot order per _ZTV10NimManager (0x3e7958, 56B): metaObject,
+    // qt_metacast, qt_metacall, D1, D0, then inherited QObject slots.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
+    void *d_ptr; // +0x04 (QObject size 0x08)
+};
+
+class NimManager : public QObject {
+public:
+    uint8_t pad0[0x20];
     bool m_connectStatus; // +0x28
     bool m_kickout;       // +0x29
     uint8_t pad1[0x0a];
