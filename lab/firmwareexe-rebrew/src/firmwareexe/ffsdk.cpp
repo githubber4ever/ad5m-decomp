@@ -7,7 +7,10 @@
 // ffsdk core (class-owned TU, -O0): CommServer/CommListener,
 // FileManager, compareFileInfo, Mutex/MutexLocker, NetworkServer,
 // NetworkSocket, ZipImpl, VA order 0x002723f0-0x0027c2b0. Do not
-// merge -O2 Qt TUs here.
+// merge -O2 Qt TUs here. cmd_default @0x00272440 is anchor-bound from
+// this file only (its toml row carries no file/symbol binding; the
+// other 27 rows bind here), so `rebrew test` on this file is what
+// verifies it (RELOC, -O0 -std=gnu++11).
 namespace std {
 template <typename Sig>
 class function;

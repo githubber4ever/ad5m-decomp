@@ -7,15 +7,24 @@
 //     move, so keep anchored here and do not duplicate. Like the
 //     ff_batch9_qwidget_thunks.cpp pairs, both thunks sit on one empty
 //     ~ServerListener definition: per-file `rebrew test` skips these
-//     dual-anchor records, but `rebrew test --all --no-promote`
-//     (4/4 RELOC here) and single-VA `--symbol` tests verify them.
+//     dual-anchor records (warning: "its source's address anchor names
+//     another function"), but `rebrew test --all --no-promote` and
+//     single-VA `--symbol` tests verify them. The D1/D2 body
+//     @0x000ffb60 and D0 @0x000ffc48 are anchored in
+//     ff_batch7_dtors.cpp (plain -O2), not here or in
+//     polar_flash_client.cpp (which defines no ~ServerListener).
 //  2) Config getBootstrapUrl @0x000ecc30 + setRegionDomains @0x000f47e0
 //     (-O2 -std=gnu++11 -ffunction-sections). Config getters live in
 //     ff_batch8_config_get.cpp (plain -O2, raw-union layout) and setters
 //     in ff_batch8_config_set.cpp (-O2 -std=gnu++11, raw layout); this
 //     TU uses the typed-member layout (m_s0/m_bootstrapUrl/m_json +
-//     static TEST/DEFAULT_BOOTSTRAP_URL). Unifying layouts/flags is
-//     owned by firmwareexe-qt-and-types + a rebind, so keep separate.
+//     static TEST/DEFAULT_BOOTSTRAP_URL). In .symtab getBootstrapUrl
+//     @0x000ecc30 sits between getPlatformHealthxUrl @0x000ecbec and
+//     getRegionDomains @0x000ecc9c (ff_batch9_polish.cpp), and
+//     setRegionDomains @0x000f47e0 follows setBootstrapUrl
+//     @0x000f4780: same original Config TU, split here only by layout
+//     + per-row cflags. Unifying layouts/flags is owned by
+//     firmwareexe-qt-and-types + a rebind, so keep separate.
 // No function definitions moved: a cross-file move still needs a
 // rebrew rebind of the anchored rows (and flag unification above),
 // even though the binary + Linaro toolchain are present and verify

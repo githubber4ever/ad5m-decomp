@@ -7,7 +7,11 @@
 // and per-row cflags differ intentionally; unifying them needs
 // firmwareexe-qt-and-types + a rebrew rebind, so do not merge/move
 // definitions across the three files without re-verify. This TU keeps
-// the raw-union Config layout (mutex @+0x2f0).
+// the raw-union Config layout (mutex @+0x2f0). getBootstrapUrl
+// @0x000ecc30 (ff_batch10_small.cpp, typed layout) lies between
+// getPlatformHealthxUrl @0x000ecbec and getRegionDomains @0x000ecc9c
+// (ff_batch9_polish.cpp) in .symtab VA order: same original Config TU,
+// split only by layout + per-row cflags.
 #include <stdint.h>
 #include <pthread.h>
 #include <string>

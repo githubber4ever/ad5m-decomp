@@ -14,7 +14,14 @@
 // classes come from distinct paho translation units whose
 // functions interleave in firmwareExe, so a single global
 // VA-ordered sequence would split each class layout from its
-// definitions and is not the original TU layout.
+// definitions and is not the original TU layout. The companion
+// setter rows in lib_batch8_mqttpp.cpp (connect ssl/clean/mqtt_version
+// @0x003772dc..0x00377598, ssl enable_server_cert_auth @0x0037c198)
+// share these per-row cflags (-O2 -std=gnu++11 -fno-exceptions) and
+// interleaved layouts (connect_options ssl_ @+0xb8, ssl_options
+// trustStore @+0x48): folding this TU into lib_batch8_mqttpp.cpp is a
+// rehome of the 11 rows, not a plain move (destination out of scope
+// here), so keep split and do not duplicate definitions.
 namespace mqtt {
 
 static inline const char* c_str_opt(const std::string& s) {

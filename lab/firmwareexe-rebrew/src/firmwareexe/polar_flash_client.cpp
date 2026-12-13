@@ -11,6 +11,11 @@
 // 0x0015ef00..0x0026ca28 (body + moc_polarclient).
 // All 66 rows: -O2 (rebrew-functions.toml); moc methods kept with
 // their owning class in this file. Do not merge -O0 ffsdk TUs here.
+// Not consolidated further here: ~ServerListener D1/D2 @0x000ffb60 +
+// D0 @0x000ffc48 stay anchored in ff_batch7_dtors.cpp and its
+// non-virtual thunks @0x000ffc40/@0x000ffc5c in ff_batch10_small.cpp
+// (this TU defines no destructor); moving either needs a rebrew
+// rehome of those rows plus flag unification.
 
 enum Icon_Type {
     ICON_NONE = 0
