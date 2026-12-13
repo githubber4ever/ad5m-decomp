@@ -51,11 +51,20 @@ public:
 };
 
 struct AppDelayVideoInfo {
-    std::string s_0; // +0x00 (ff_batch9_struct_dtors.cpp AppDelayVideoInfo)
-    std::string s_1; // +0x04
-    std::string s_2; // +0x08
-    std::string s_3; // +0x0c
-    std::string s_4; // +0x10
+    // Field names from .rodata debug strings logged in
+    // AppClient::setDelayVideoInfo @0x1c21b8: "m_delayVideoInfo.jobID: "
+    // @0x3c238c with value ldr.w [r5,#0x204] @0x1c2296 (+0x00),
+    // "m_delayVideoInfo.authToken: " @0x3c23a8 with [r5,#0x208]
+    // @0x1c2336 (+0x04), "m_delayVideoInfo.deviceId: " @0x3c23c8 with
+    // [r5,#0x20c] @0x1c23d6 (+0x08); corroborated in uploadDelayVideo
+    // @0x1c24f4 logging VideoInfo.jobID/authToken/deviceId from the
+    // getDelayVideoInfo copy of +0x204/+0x208/+0x20c (@0x1c27a8..).
+    // +0x0c/+0x10 have no evidenced name and stay s_3/s_4.
+    std::string jobID;      // +0x00 (ff_batch9_struct_dtors.cpp AppDelayVideoInfo)
+    std::string authToken;  // +0x04
+    std::string deviceId;   // +0x08
+    std::string s_3;        // +0x0c
+    std::string s_4;        // +0x10
 };
 
 class QWidget {
