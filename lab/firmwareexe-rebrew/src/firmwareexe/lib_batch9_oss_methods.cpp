@@ -35,7 +35,10 @@ namespace OSS {
 // lib_batch8_oss_sdk.cpp: enum RequestPayer { RequestPayer_Default = 0 };
 // DeleteObjectVersionsRequest::setRequestPayer stores it at +0x4c,
 // DeleteObjectsRequest at +0x48 (both byte-matched there).
-enum RequestPayer { RequestPayer_Default = 0 };
+// Requester=2 per upstream Types.h enum class RequestPayer
+// (NotSet=0, BucketOwner=1, Requester=2); OssObjectRequest::
+// specialHeaders compares against it (OssRequest.cc).
+enum RequestPayer { RequestPayer_Default = 0, RequestPayer_Requester = 2 };
 // Same TU evidences these *_Default enums for the scoped slots below.
 enum InventoryFormat { InventoryFormat_Default = 0 };
 enum InventoryFrequency { InventoryFrequency_Default = 0 };
@@ -153,6 +156,17 @@ typedef std::function<std::shared_ptr<std::iostream>()> IOStreamFactory;
 // string m_key (+0x34). The string slots are protected (upstream
 // OssRequest.h) so derived validate()/setter bodies below can
 // reach key_/bucket_ at their evidenced offsets.
+class ServiceRequest {
+public:
+    void setTransferProgress(const TransferProgress &v);
+private:
+    uint8_t pad0_[4];
+    int m_flags;
+    std::string m_path;
+    IOStreamFactory m_responseStreamFactory; // +0x0c (16B -> +0x1c, dtors_pic.cpp)
+    TransferProgress m_transferProgress;     // +0x1c (28)
+};
+
 class OssRequest {
 public:
     const char *validateMessage(int code) const;
@@ -380,6 +394,8 @@ class OssObjectRequest : public OssRequest {
 public:
     const std::string &Bucket() const;
     const std::string &Key() const;
+    HeaderCollection specialHeaders() const;
+    ParameterCollection specialParameters() const;
     int validate() const;
     // +0x38 (after bucket/key strings at +0x30/+0x34): upstream
     // OssObjectRequest.h has requestPayer_ (enum, 4B) then
@@ -438,16 +454,11 @@ public:
 // string m_path (+0x08), string m_responseStreamFactory
 // (+0x0c), pad1_[0xc] (+0x10..+0x1b), string m_transferProgress
 // (+0x1c == 28). setTransferProgress() assigns at +28.
-class ServiceRequest {
-public:
-    void setTransferProgress(const TransferProgress &v);
-private:
-    uint8_t pad0_[4];
-    int m_flags;
-    std::string m_path;
-    IOStreamFactory m_responseStreamFactory; // +0x0c (16B -> +0x1c, dtors_pic.cpp)
-    TransferProgress m_transferProgress;     // +0x1c (28)
-};
+
+// Upstream HttpType.h/HttpRequest.cc + Utils.h (OssRequest.cc
+// Headers()/OssObjectRequest specialHeaders() call these verbatim).
+std::string ToLower(const char *source);
+const char *ToRequestPayerName(RequestPayer payer);
 
 // ADDRESS: FIRMWAREEXE 0x002dc31c
 // SYMBOL: _ZNK12AlibabaCloud3OSS10OssRequest15validateMessageEi
@@ -512,6 +523,28 @@ const std::string &AlibabaCloud::OSS::OssObjectRequest::Bucket() const
 const std::string &AlibabaCloud::OSS::OssObjectRequest::Key() const
 {
     return key();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dc574
+// SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest14specialHeadersEv
+HeaderCollection AlibabaCloud::OSS::OssObjectRequest::specialHeaders() const
+{
+    auto headers = OssRequest::specialHeaders();
+    if (m_requestPayer == RequestPayer_Requester) {
+        headers["x-oss-request-payer"] = ToLower(ToRequestPayerName(RequestPayer_Requester));
+    }
+    return headers;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dc608
+// SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest17specialParametersEv
+ParameterCollection AlibabaCloud::OSS::OssObjectRequest::specialParameters() const
+{
+    auto parameters = OssRequest::specialParameters();
+    if (!m_versionId.empty()) {
+        parameters["versionId"] = m_versionId;
+    }
+    return parameters;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc68c
