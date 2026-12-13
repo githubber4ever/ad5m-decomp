@@ -288,7 +288,7 @@ ffupserver::UpdateServerImpl::~UpdateServerImpl()
     pthread_attr_destroy(&m_threadAttr);
 }
 
-// 0x002ce560 (bare anchor retained: toml name is download(async); format-3 anchor mismatches, see ff_batch8_final_o0 warning)
+// 0x002ce560 (no ADDRESS anchor: toml name is download(async), anchor name download mismatches and the record is skipped; bare VA retained)
 int ffupserver::UpdateServerImpl::download(const DownloadParam &param,
                                const std::function<void(int, const std::string &)> &cb,
                                const std::function<void(PackageType, double, double)> &progressCb)

@@ -1,6 +1,12 @@
 // TU layout: residual -O2 first-party UI fragments in firmwareExe
 // .symtab VA order; each class block below owns only the VAs cited
 // (bodies/canon layouts live in sibling batch TUs named in situ).
+// Consolidation audit (moc11/batch11 pattern): sibling-owned VA-
+// contiguous blocks (GuiGuider*, Guider*, dialogs in
+// ff_batch9/ff_batch11_*.cpp) stay separated — rejoining needs
+// rebinding file= entries in rebrew-functions.toml (outside this
+// lane's writable scope) and must not merge -O0 ffsdk TUs with
+// -O2 Qt TUs. This TU keeps only its residual bound VAs.
 // Keyboard::on_hidePasswd_{pressed,released} 0xe56b8/0xe56bc are
 // VA-interior to the Keyboard block in ff_batch11_kb_temp.cpp
 // (0xe53c0-0xe6d58, same -O2 flags); kept here only because their

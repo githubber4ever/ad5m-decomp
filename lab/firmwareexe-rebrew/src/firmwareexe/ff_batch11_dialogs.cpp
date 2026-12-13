@@ -9,6 +9,11 @@
 // per-class TUs (e.g. guiderFilament.cpp, networkEth.cpp) are
 // consolidated here into one rebrew TU; bindings stay per-VA in
 // rebrew-functions.toml, so no VA moves files between TUs.
+// Consolidation audit: sibling Guider* app bodies (ff_batch9_*),
+// moc blocks (ff_batch9_moc*), -O0 ffsdk TUs (ff_batch8_*_o0), and
+// flashforge_ui.cpp residuals stay in their own TUs — rejoining
+// needs rebinding file= entries in rebrew-functions.toml (outside
+// this lane's writable scope) and must not merge -O0 with -O2.
 #include <QtCore/QCoreApplication>
 #include <QtCore/QEvent>
 #include <QtCore/QFile>
@@ -1059,7 +1064,6 @@ void NetworkStatic::openStaticSetting()
     QTimer::singleShot(100, this, "1doOpenStaticSetting()");
 }
 
-// --- moc: qt_static_metacall ---
 // LoadFilament (0x0011ab64-0x0011b7ac, 3 functions)
 // ================================================================ 
 

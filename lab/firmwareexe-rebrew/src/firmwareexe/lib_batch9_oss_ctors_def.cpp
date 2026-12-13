@@ -5,7 +5,9 @@
 // (ObjectMetaData..LiveRecord) sharing only the _M/_S member stubs
 // below; sibling OSS ctor/result/method TUs (lib_batch9_oss_ctors_cm*,
 // lib_batch9_oss_result_ctors, lib_batch9_oss_methods) stay separate
-// -- do not merge with -O2 Qt TUs.
+// -- do not merge with -O2 Qt TUs. Rejoining sibling OSS TUs needs
+// rebinding file= entries in rebrew-functions.toml (outside this
+// lane's writable scope); -O0 flags must not merge with -O2 Qt TUs.
 #include <stdint.h>
 #include <stddef.h>
 
