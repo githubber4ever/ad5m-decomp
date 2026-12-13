@@ -8,8 +8,8 @@ command -v python3 >/dev/null 2>&1 || { echo "required host tool missing: python
 abs_path_missing_ok() {
     python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1"
 }
-usage() {
-    cat >&2 <<EOF
+print_usage() {
+    cat <<EOF
 usage: $0 [--commit-label LABEL] PINNED_SOURCE_TAR_GZ GCC72_PREFIX GCC46_PREFIX [STOCK_BOOT0_BIN] NEW_OUTPUT_DIR
 
 Optional environment variable:
@@ -17,6 +17,9 @@ Optional environment variable:
                       in the 16-byte header field at 0x2f8 before checksum generation.
                       Defaults to empty (natural archive build). --commit-label overrides it.
 EOF
+}
+usage() {
+    print_usage >&2
     exit 2
 }
 commit_label=${BOOT0_COMMIT_LABEL:-}
@@ -32,7 +35,8 @@ while (( $# > 0 )); do
             shift
             ;;
         -h|--help)
-            usage
+            print_usage
+            exit 0
             ;;
         --)
             shift

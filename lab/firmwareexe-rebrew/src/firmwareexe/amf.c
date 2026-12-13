@@ -267,11 +267,11 @@ int AMF3ReadInteger(const char *data, int32_t *valp)
     return i > 2 ? 4 : i + 1;
 }
 
-char *AMF_EncodeString(char *output, char *outend, AVal *bv);
+char *AMF_EncodeString(char *output, char *outend, const AVal *bv);
 void AMFProp_Reset(AMFObjectProperty *prop);
 
 // ADDRESS: FIRMWAREEXE 0x00248a9c
-char *AMF_EncodeNamedString(char *output, char *outend, AVal *name, AVal *value)
+char *AMF_EncodeNamedString(char *output, char *outend, const AVal *name, const AVal *value)
 {
     char *p = output;
     if (p + 2 + name->av_len > outend)
@@ -282,7 +282,7 @@ char *AMF_EncodeNamedString(char *output, char *outend, AVal *name, AVal *value)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248b70
-char *AMF_EncodeNamedBoolean(char *output, char *outend, AVal *name, int bval)
+char *AMF_EncodeNamedBoolean(char *output, char *outend, const AVal *name, int bval)
 {
     char *p = output;
     if (p + 2 + name->av_len > outend)
@@ -306,7 +306,7 @@ void AMF_Reset(AMFObject *obj)
 // ADDRESS: FIRMWAREEXE 0x0024924c
 void AMFProp_Reset(AMFObjectProperty *prop)
 {
-    if ((prop->p_type & ~2) == AMF_ECMA_ARRAY || prop->p_type == AMF_OBJECT)
+    if (prop->p_type == AMF_OBJECT || prop->p_type == AMF_ECMA_ARRAY || prop->p_type == AMF_STRICT_ARRAY)
         AMF_Reset(&prop->p_vu.p_object);
     else {
         prop->p_vu.p_aval.av_len = 0;
