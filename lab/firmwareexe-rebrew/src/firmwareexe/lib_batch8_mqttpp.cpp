@@ -351,6 +351,14 @@ mqtt::create_options::create_options(int sendWhileDisconnected)
 
 class async_client {
 public:
+    // Only D0 is anchored in this TU (@0x003754ac); upstream paho
+    // async_client (1.2) declares connect/disconnect/publish/subscribe
+    // etc. virtuals after the dtor, so this minimal spine emits a
+    // truncated vtable vs stock _ZTVN4mqtt12async_clientE. No virtual
+    // call in this TU goes through async_client (is_connected is
+    // non-virtual, getters read members directly), so codegen here is
+    // unaffected; full slot order needs _ZTV evidence (binary absent
+    // in this lane) before declaring more slots -- do not invent them.
     virtual ~async_client();
     std::string get_server_uri() const;
     std::string get_client_id() const;

@@ -14,6 +14,15 @@ struct QMetaObject {
 };
 class QObject {
 public:
+    // Stock Qt 4.8.6 order (ff_batch9_moc03.cpp _ZTV11FlashConfig
+    // @0x3dc0f8, ff_batch9_moc17.cpp _ZTV4Home): metaObject,
+    // qt_metacast, qt_metacall (slot 2, +0x08). Declaring only
+    // qt_metacall puts it at slot 0 here; this TU emits no vtable
+    // (key function metaObject lives in moc_meta_object.cpp) and no
+    // virtual call goes through this stub, so qt_static_metacall
+    // codegen is unaffected. Kept slot-0 per ff_batch9_moc14.cpp
+    // warning: aligning renumbers the .part.1 IPA clone pinned by
+    // _b9_seed below -- documented, not reordered.
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // True chain QWidget:QObject, QDialog:QWidget per moc_meta_object.cpp

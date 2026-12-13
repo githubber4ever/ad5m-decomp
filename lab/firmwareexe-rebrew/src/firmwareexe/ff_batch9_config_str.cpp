@@ -151,6 +151,10 @@ public:
     // (4B slot), singletonConfig @0x6a1fa0. A pointer member would
     // make protectedMutex 4B only if d is the sole member -- it is,
     // but layout must stay void* (4B), not larger.
+    // Cross-TU: ff_batch10_net_cloud.cpp:63 spells the same 4B
+    // `void *d` stub; ff_batch7_extra.cpp:51 omits the member (1B
+    // empty-class size) but never takes sizeof a QMutex, so its
+    // stub-object codegen is unaffected there.
     void *d;
 };
 
