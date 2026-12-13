@@ -95,10 +95,15 @@ class CORSRule {
 public:
     ~CORSRule();
 private:
-    std::list<std::string> m_allowedOrigins_; // +0x00 (batch7 accessor offsets)
+    // lib_batch7_oss_sdk.cpp accessors: AllowedOrigins +0x00
+    // (0x304ac4), AllowedMethods +0x08 (0x304ad8), AllowedHeaders
+    // +0x10 (0x304af0), ExposeHeaders +0x18 (0x304b08);
+    // MaxAgeSeconds +0x20 (0x304b20) is int tail, not destroyed here.
+    std::list<std::string> m_allowedOrigins_; // +0x00
     std::list<std::string> m_allowedMethods_; // +0x08
     std::list<std::string> m_allowedHeaders_; // +0x10
     std::list<std::string> m_exposeHeaders_;  // +0x18
+    int32_t m_maxAgeSeconds_;                 // +0x20 (trivial)
 };
 // ADDRESS: FIRMWAREEXE 0x002ecfe8
 // SYMBOL: _ZN12AlibabaCloud3OSS8CORSRuleD1Ev
@@ -151,7 +156,7 @@ private:
     std::string m_password_; // +0x08
     std::string m_host_;     // +0x0c
     std::string m_path_;     // +0x10
-    uint8_t p0_[4];          // +0x14 (port_ int in oss_sdk.cpp)
+    int32_t m_port_;         // +0x14 (oss_sdk.cpp port_ int)
     std::string m_query_;    // +0x18
     std::string m_fragment_; // +0x1c
 };
@@ -203,7 +208,7 @@ class Error {
 public:
     ~Error();
 private:
-    uint8_t p0_[4];          // +0x00 (status_ long in oss_sdk.cpp)
+    int32_t m_status_;       // +0x00 (long status_ in oss_sdk.cpp)
     std::string m_code_;     // +0x04 (oss_sdk.cpp Code())
     std::string m_message_;  // +0x08 (oss_sdk.cpp Message())
     MapCI m_headers_;        // +0x0c (oss_sdk.cpp Headers())
@@ -264,16 +269,24 @@ class LifecycleRule {
 public:
     ~LifecycleRule();
 private:
-    std::string m0_;
-    std::string m1_;
-    uint8_t p0_[4];
-    LifeCycleExpiration e0_;
-    std::vector<LifeCycleTransition> v0_;
-    LifeCycleExpiration e1_;
-    std::vector<Tag> v1_;
-    uint8_t p1_[4];
-    LifeCycleExpiration e2_;
-    std::vector<LifeCycleTransition> v2_;
+    // Dtor 0x31c9f4 + methods 0x35b720/0x35b73c/0x35b78c +
+    // batch7 setters (setExpiredObjectDeleteMarker strb
+    // [this,#0x34] 0x35b770): id +0x00, prefix +0x04, status pad
+    // +0x08, expiration +0x0c, transitions +0x14 (push 0x35b720),
+    // abortMultipartUpload expiration +0x20, tags +0x28 (push
+    // 0x35b73c), expiredDeleteMarker bool +0x34 pad +0x35..0x37,
+    // noncurrentVersionExpiration +0x38, noncurrentTransitions
+    // +0x40 (push 0x35b78c).
+    std::string m_id_;                        // +0x00
+    std::string m_prefix_;                    // +0x04
+    uint8_t p0_[4];                           // +0x08 (status)
+    LifeCycleExpiration m_expiration_;        // +0x0c
+    std::vector<LifeCycleTransition> m_transitions_; // +0x14
+    LifeCycleExpiration m_abortMultipartUpload_;     // +0x20
+    std::vector<Tag> m_tags_;                 // +0x28
+    uint8_t p1_[4];                           // +0x34: bool +0x34, pad
+    LifeCycleExpiration m_noncurrentVersionExpiration_; // +0x38
+    std::vector<LifeCycleTransition> m_noncurrentVersionTransitions_; // +0x40
 };
 // ADDRESS: FIRMWAREEXE 0x0031c9f4
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRuleD1Ev
@@ -360,8 +373,11 @@ class SignUtils {
 public:
     ~SignUtils();
 private:
-    std::string m0_;
-    std::string m1_;
+    // CanonicalString() 0x3556b4 returns +4 (batch7 name
+    // m_canonicalString); dtor 0x355690 destroys +4 then +0, so
+    // +0x00 also owns storage (unnamed in any TU - keep opaque).
+    std::string m0_;                 // +0x00
+    std::string m_canonicalString_;  // +0x04
 };
 // ADDRESS: FIRMWAREEXE 0x00355690
 // SYMBOL: _ZN12AlibabaCloud3OSS9SignUtilsD1Ev
