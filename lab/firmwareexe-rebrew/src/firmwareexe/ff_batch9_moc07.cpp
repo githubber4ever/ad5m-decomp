@@ -13,8 +13,8 @@
 // spelling GuiderStart as QWidget (ff_batch7_ui2.cpp,
 // printer_dialogs.cpp) contradict this evidence; do not "unify"
 // them to QWidget or this chain away from QDialog without re-running
-// rebrew test (moc07 qt_metacall currently NEAR_MATCHING via
-// moc_metacall.cpp record 0x26d408).
+// rebrew test (moc07 qt_static_metacall is EXACT/.part.0 RELOC here;
+// qt_metacall 0x26d408 lives in moc_metacall.cpp as RELOC).
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
