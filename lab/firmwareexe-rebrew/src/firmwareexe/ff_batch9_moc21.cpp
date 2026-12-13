@@ -29,8 +29,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// 0x0026ca6c
-// 0x0026cad4
+// ADDRESS: FIRMWAREEXE 0x0026ca6c
+// ADDRESS: FIRMWAREEXE 0x0026cad4
 void ShowCameraPicture::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

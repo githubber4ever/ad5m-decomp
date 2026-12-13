@@ -142,7 +142,7 @@ void TIM_ConfigInt(TIM_Module *TIMx, uint16_t TIM_IT, FunctionalState Cmd) {
 
 // ADDRESS: MCU 0x080075f0
 // ADDRESS: EBOARD 0x080163b8
-/* Nationstech N32G45x StdPeriph SDK (22 B, LIBRARY) */
+/* Nationstech N32G45x StdPeriph SDK (22 B) */
 INTStatus TIM_GetIntStatus(TIM_Module *TIMx, uint32_t TIM_IT) {
     uint32_t itstatus = TIMx->STS & TIM_IT;
     uint16_t itenable = TIMx->DINTEN & TIM_IT;

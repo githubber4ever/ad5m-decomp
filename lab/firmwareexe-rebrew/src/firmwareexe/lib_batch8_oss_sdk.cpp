@@ -276,127 +276,127 @@ private:
     bool field_58_;
 };
 
-// 0x00350460
+// ADDRESS: FIRMWAREEXE 0x00350460
 std::string Client::serviceName() const { return field_10_; }
 
-// 0x00350c4c
+// ADDRESS: FIRMWAREEXE 0x00350c4c
 uint64_t Client::getRequestDateOffset() const { return field_8_; }
 
-// 0x0036c710
+// ADDRESS: FIRMWAREEXE 0x0036c710
 uint64_t CompleteMultipartUploadResult::CRC64() const { return field_28_; }
 
-// 0x00309060
+// ADDRESS: FIRMWAREEXE 0x00309060
 void DeleteObjectVersionsRequest::setRequestPayer(RequestPayer v) { field_4c_ = v; }
 
-// 0x00307538
+// ADDRESS: FIRMWAREEXE 0x00307538
 void DeleteObjectsRequest::setRequestPayer(RequestPayer v) { field_48_ = v; }
 
-// 0x00328e24
+// ADDRESS: FIRMWAREEXE 0x00328e24
 void DownloadObjectRequest::setRange(long long a, long long b) { field_70_ = a; field_78_ = b; field_6c_ = true; }
 
-// 0x00371950
+// ADDRESS: FIRMWAREEXE 0x00371950
 uint64_t GenerateRTMPSignedUrlRequest::Expires() const { return field_40_; }
 
-// 0x00370c04
+// ADDRESS: FIRMWAREEXE 0x00370c04
 uint64_t GetLiveChannelInfoResult::FragCount() const { return field_28_; }
 
-// 0x00370be8
+// ADDRESS: FIRMWAREEXE 0x00370be8
 uint64_t GetLiveChannelInfoResult::FragDuration() const { return field_20_; }
 
-// 0x00370720
+// ADDRESS: FIRMWAREEXE 0x00370720
 uint64_t GetLiveChannelStatResult::AudioBandWidth() const { return field_40_; }
 
-// 0x003706b4
+// ADDRESS: FIRMWAREEXE 0x003706b4
 uint64_t GetLiveChannelStatResult::FrameRate() const { return field_20_; }
 
-// 0x003706d0
+// ADDRESS: FIRMWAREEXE 0x003706d0
 uint64_t GetLiveChannelStatResult::VideoBandWidth() const { return field_28_; }
 
-// 0x00370704
+// ADDRESS: FIRMWAREEXE 0x00370704
 uint64_t GetLiveChannelStatResult::SampleRate() const { return field_38_; }
 
-// 0x00307330
+// ADDRESS: FIRMWAREEXE 0x00307330
 std::shared_ptr<std::iostream> GetObjectByUrlRequest::Body() const { return nullptr; }
 
-// 0x003586ec
+// ADDRESS: FIRMWAREEXE 0x003586ec
 void InventoryConfiguration::setSchedule(const InventoryFrequency &v) { field_2c_ = v; }
 
-// 0x00358708
+// ADDRESS: FIRMWAREEXE 0x00358708
 void InventoryConfiguration::setIncludedObjectVersions(const InventoryIncludedObjectVersions &v) { field_30_ = v; }
 
-// 0x00358408
+// ADDRESS: FIRMWAREEXE 0x00358408
 void InventoryOSSBucketDestination::setFormat(InventoryFormat v) { field_0_ = v; }
 
-// 0x0036045c
+// ADDRESS: FIRMWAREEXE 0x0036045c
 void LifeCycleExpiration::setCreatedBeforeDate(const std::string &v) { field_4_ = v; field_0_ = 0; }
 
-// 0x003604c4
+// ADDRESS: FIRMWAREEXE 0x003604c4
 void LifeCycleTransition::setStorageClass(StorageClass v) { field_8_ = v; }
 
-// 0x0035b708
+// ADDRESS: FIRMWAREEXE 0x0035b708
 void LifecycleRule::setStatus(RuleStatus v) { field_8_ = v; }
 
-// 0x0036ed58
+// ADDRESS: FIRMWAREEXE 0x0036ed58
 void ListPartsRequest::setPartNumberMarker(unsigned int v) { field_4c_ = v; field_50_ = true; }
 
-// 0x002dc510
+// ADDRESS: FIRMWAREEXE 0x002dc510
 void OssObjectRequest::setRequestPayer(RequestPayer v) { field_38_ = v; }
 
-// 0x002dc308
+// ADDRESS: FIRMWAREEXE 0x002dc308
 int OssRequest::validate() const { return 0; }
 
-// 0x002dc998
+// ADDRESS: FIRMWAREEXE 0x002dc998
 void OssResumableBaseRequest::setRequestPayer(RequestPayer v) { field_58_ = v; }
 
-// 0x002dc9e8
+// ADDRESS: FIRMWAREEXE 0x002dc9e8
 uint64_t OssResumableBaseRequest::TrafficLimit() const { return field_60_; }
 
-// 0x002dc85c
+// ADDRESS: FIRMWAREEXE 0x002dc85c
 uint64_t OssResumableBaseRequest::PartSize() const { return field_38_; }
 
-// 0x002dc898
+// ADDRESS: FIRMWAREEXE 0x002dc898
 uint64_t OssResumableBaseRequest::ObjectSize() const { return field_40_; }
 
-// 0x0036a238
+// ADDRESS: FIRMWAREEXE 0x0036a238
 int OutputFormat::validate() const { return 0; }
 
-// 0x00307d0c
+// ADDRESS: FIRMWAREEXE 0x00307d0c
 std::shared_ptr<std::iostream> PutObjectByUrlRequest::Body() const { return field_30_; }
 
-// 0x002d7828
+// ADDRESS: FIRMWAREEXE 0x002d7828
 std::shared_ptr<std::iostream> PutObjectRequest::Body() const { return field_40_; }
 
-// 0x00308c80
+// ADDRESS: FIRMWAREEXE 0x00308c80
 void RestoreObjectRequest::setTierType(TierType v) { field_44_ = v; field_48_ = true; }
 
-// 0x003669b8
+// ADDRESS: FIRMWAREEXE 0x003669b8
 uint64_t SelectObjectRequest::MaxSkippedRecordsAllowed() const { return field_b0_; }
 
-// 0x00366a28
+// ADDRESS: FIRMWAREEXE 0x00366a28
 void SelectObjectRequest::setInputFormat(InputFormat &v) { field_b8_ = &v; }
 
-// 0x003669d4
+// ADDRESS: FIRMWAREEXE 0x003669d4
 void SelectObjectRequest::setSkippedRecords(bool a, unsigned long long b) { field_a8_ = a; field_b0_ = b; }
 
-// 0x00366a44
+// ADDRESS: FIRMWAREEXE 0x00366a44
 void SelectObjectRequest::setOutputFormat(OutputFormat &v) { field_bc_ = &v; }
 
-// 0x002dd678
+// ADDRESS: FIRMWAREEXE 0x002dd678
 std::string ServiceRequest::Path() const { return field_8_; }
 
-// 0x00303968
+// ADDRESS: FIRMWAREEXE 0x00303968
 void SetBucketAclRequest::setAcl(CannedAccessControlList v) { field_38_ = v; }
 
-// 0x0035018c
+// ADDRESS: FIRMWAREEXE 0x0035018c
 std::string Signer::name() const { return field_8_; }
 
-// 0x003501c4
+// ADDRESS: FIRMWAREEXE 0x003501c4
 std::string Signer::version() const { return field_c_; }
 
-// 0x0030b3f4
+// ADDRESS: FIRMWAREEXE 0x0030b3f4
 void UploadPartRequest::setContentLength(unsigned long long v) { field_50_ = v; field_58_ = true; }
 
-// 0x0030b494
+// ADDRESS: FIRMWAREEXE 0x0030b494
 std::shared_ptr<std::iostream> UploadPartRequest::Body() const { return field_48_; }
 
 } // namespace OSS
