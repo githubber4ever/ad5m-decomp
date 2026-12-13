@@ -630,6 +630,12 @@ public:
 
 class GetConfigFile {
 public:
+    // Binary singleton _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
+    // (.bss sec26, 4B OBJECT; ff_batch9_config_str.cpp/print_ui.cpp):
+    // ctor stores Config* at +0, configFile() loads [this+0]. Empty
+    // class was 1B; m_cfg is codegen-neutral here (only getConfigFile()
+    // ->configFile() chain touched, never sizeof/m_cfg directly).
+    Config *m_cfg; // +0x00
     Config *configFile();
 };
 

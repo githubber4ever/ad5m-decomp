@@ -21,6 +21,14 @@ enum Filament_Type {
 };
 class QObject {
 public:
+    // Stock Qt 4.8.6 slot order (moc05/moc08 precedent, e.g.
+    // _ZTV20UpdateFirmwareDialog 264B .rodata): metaObject,
+    // qt_metacast, qt_metacall, D1, D0, ... Declaring only
+    // qt_metacall put it at slot 0 instead of slot 2 (+0x08).
+    // No virtual ~QObject here (moc05/moc08): declaring it emits
+    // local dtor thunks that shift qt_static_metacall .part.0.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 class QWidget : public QObject {
@@ -53,6 +61,8 @@ public:
     void on_btnPC_clicked();
     void on_btnPA_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026b29c

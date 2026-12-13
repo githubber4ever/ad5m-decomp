@@ -1,7 +1,17 @@
 #include <string>
+#include <stdint.h>
 
 class QObject {};
 struct QMetaObject {
+    // Binary staticMetaObject objects are 16B .rodata (moc_meta_object.cpp:
+    // {superdata, stringdata, data, extradata}; ff_batch9_moc03.cpp
+    // _ZN11FlashConfig16staticMetaObjectE sz16). Empty stub was 1B;
+    // sized so &staticMetaObject has true object type -- codegen-neutral
+    // here (only its address passes to activate()).
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 // Minimal QString stub (4B) preserves offsets/mangling; real
