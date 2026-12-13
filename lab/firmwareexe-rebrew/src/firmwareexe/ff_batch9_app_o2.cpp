@@ -8,6 +8,7 @@
 #include <pthread.h>
 #include <execinfo.h>
 #include <string>
+#include <queue>
 #include <utility>
 
 // TU boundary (consolidation review): free-function / fragment TU, six
@@ -19,10 +20,12 @@
 // ff_batch10_serial_free2.cpp), all -O2 -std=gnu++11. No two rows share
 // a class TU with a scoped destination: buzzerPlay siblings live in
 // ff_batch10_ui_core.cpp and AliLiveUrlGenerator siblings in
-// ff_batch10_serial_free2.cpp (both out of scope; moving one row needs
-// a `rebrew source rehome` update plus matching class layout, and the
-// buzzerPlay stub layout here (+0x10/+0x3c only) must stay as-is for
-// start()'s codegen). Keep as-is until rehome is in scope.
+// ff_batch10_serial_free2.cpp (both outside this lane's writable
+// scope; moving one row needs a `rebrew source rehome` update in the
+// same change — rebrew-functions.toml and both destination files are
+// out of scope here). buzzerPlay layout below is now the typed
+// canonical one (queue at +0x14), verified to keep start() at
+// 44/44B RELOC. Keep as-is until rehome is in scope.
 // ============================================================
 // restartWifiDevice
 // ============================================================
@@ -125,21 +128,26 @@ void *PlayerThreadHandler(void *arg);
 // Canonical layout from ff_batch10_ui_core.cpp (ctor/play/stop):
 // +0x00..0x0f four std::string (m_str0/m_devPath/m_str2/m_str3),
 // +0x10 m_isPlaying (start() tests/sets it), +0x14 std::queue
-// (0x28B) -> pthread_t at +0x3c, +0x40 pthread_mutex_t. Keep pad bytes so
-// this TU's start() codegen (offsets +0x10/+0x3c) is unchanged.
+// (0x28B) -> pthread_t at +0x3c, +0x40 pthread_mutex_t.
 class buzzerPlay {
 public:
+    enum TuneId {
+        TUNE_0 = 0
+    };
+
     // Canonical layout per ff_batch10_ui_core.cpp (ctor/play/stop):
     // four std::string (m_str0/m_devPath/m_str2/m_str3) +0x00..0x0f,
     // m_isPlaying +0x10, pad 0x03, std::queue +0x14 (0x28B) -> thread
-    // +0x3c, mutex +0x40. Spelled with pads here so start()'s codegen
-    // (+0x10/+0x3c) is unchanged (see TU-boundary note above).
+    // +0x3c, mutex +0x40. Typed queue replaces the former 0x2b pad;
+    // start() touches only +0x10/+0x3c, so its codegen is unchanged
+    // (verified: queue is 0x28B, thread lands at +0x3c).
     std::string m_str0;    // +0x00
     std::string m_devPath; // +0x04
     std::string m_str2;    // +0x08
     std::string m_str3;    // +0x0c
     bool m_isPlaying;      // +0x10
-    uint8_t pad11[0x2b];
+    uint8_t pad11[0x03];
+    std::queue<TuneId> m_queue; // +0x14
     pthread_t m_thread;    // +0x3c
     pthread_mutex_t m_mutex; // +0x40
 

@@ -8,13 +8,15 @@
 // 0x00315a68..0x00356f70 under STT_FILE tinyxml2.cpp -- verified with
 // nm -S: RootElement 0x315a68 is a weak W instantiation emitted from
 // this TU but linked among OSS-client weak symbols, Visits/D0s are
-// weak W thunks at 0x34e1xx/0x34ea64). The remaining bodies of the same
-// STT_FILE live in tinyxml2.cpp/tinyxml2_extra.cpp (-O0, no
-// -fno-exceptions) and lib_batch8_tinyxml2.cpp /
-// lib_batch9_oss_tinyxml2.cpp (-O0 -fno-exceptions -fPIC) -- all out of
-// this lane's scope, and merging across those flag splits without
-// rebinding file= in rebrew-functions.toml would orphan rows. Keep as
-// one file: do not merge -O0 tinyxml2 with -O2 Qt or -O0-fPIC
+// weak W thunks at 0x34e1xx/0x34ea64). Flag splits per
+// rebrew-functions.toml: tinyxml2_extra.cpp shares this TU's exact
+// flags (-O0 -std=gnu++11 -fno-exceptions, non-PIC); tinyxml2.cpp is
+// -O0 -std=gnu++11 (exceptions on); lib_batch8_tinyxml2.cpp /
+// lib_batch9_oss_tinyxml2.cpp are -O0 -fno-exceptions -fPIC. Merging
+// across the PIC/exceptions splits without rebinding file= in
+// rebrew-functions.toml would orphan rows, and those sibling files
+// are outside this lane's writable scope, so bodies stay here.
+// Keep as one file: do not merge -O0 tinyxml2 with -O2 Qt or -O0-fPIC
 // jsoncpp/OSS TUs, do not split per-class (XMLElement/XMLDocument/
 // XMLPrinter share StrPair/MemPoolT/DynArray helpers in this TU).
 

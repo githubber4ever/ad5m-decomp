@@ -24,12 +24,16 @@
 // SerialObject -> serial_object.cpp, AppClient -> app_client.cpp
 // (with Qt cflags); WaitMovieDialog is a helper declaration only
 // here. Keep as-is until rehome is in scope.
+// Canonical per main_window.cpp/ff_batch11_mainwindow.cpp.
 enum Machine_Status {
-    Machine_Status_Idle = 0
+    Machine_Status_Idle = 0,
+    Machine_Status_CloudLoading = 16
 };
 
+// Canonical per ff_batch11_print_wifi.cpp.
 enum Icon_Type {
-    Icon_Type_Error = 1 // ff_batch11_print_wifi.cpp: Icon_Type_Error=1, Icon_Type_Success=2
+    Icon_Type_Error = 1,
+    Icon_Type_Success = 2
 };
 
 class MainWindow {
@@ -78,6 +82,10 @@ public:
 
 // Canonical superclass QDialog (_ZTI15WaitMovieDialog base _ZTI7QDialog,
 // ff_batch7_ui.cpp/settings_ui.cpp); show() slot unchanged via QWidget.
+// ui/pads below are load-bearing for doStartCheckMd5 codegen
+// (removing them drops it to NEAR_MATCHING 187/188B — verified):
+// keep exactly as-is. setLabelText body lives in ff_batch7_ui.cpp
+// (ui is UiLabel8* @+0x14 there).
 class WaitMovieDialog : public QDialog {
 public:
     void *ui; // +0x14 (Ui::WaitMovieDialog*; ff_batch7_ui.cpp setLabelText
