@@ -48,76 +48,7 @@ public:
 
 extern MainWindow *g_mainWindow;
 
-// ============================================================
-// Free UI progress callbacks
-// ============================================================
 
-// ADDRESS: FIRMWAREEXE 0x00175f78
-// SYMBOL: _Z30BigCameraPictureCopyProgressCBii
-void BigCameraPictureCopyProgressCB(int, int) {}
-
-// ADDRESS: FIRMWAREEXE 0x001785e4
-// SYMBOL: _Z25CameraVideoCopyProgressCBii
-void CameraVideoCopyProgressCB(int, int) {}
-
-// ============================================================
-// Filament / LoadFilament / ChangeFilament / GuiderFilament
-// ============================================================
-
-class Filament : public QWidget {
-public:
-    void initUnloadWidget();
-    void initLoadWidget();
-    void initClearWidget();
-    void on_unload_clicked();
-    void on_load_clicked();
-    void on_clear_clicked();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0008b9f0
-// SYMBOL: _ZN8Filament17on_unload_clickedEv
-void Filament::on_unload_clicked() { initUnloadWidget(); }
-
-// ADDRESS: FIRMWAREEXE 0x0008bd8c
-// SYMBOL: _ZN8Filament15on_load_clickedEv
-void Filament::on_load_clicked() { initLoadWidget(); }
-
-// ADDRESS: FIRMWAREEXE 0x0008c3b8
-// SYMBOL: _ZN8Filament16on_clear_clickedEv
-void Filament::on_clear_clicked() { initClearWidget(); }
-
-class LoadFilament : public QWidget {
-public:
-    void closeWidget();
-    void on_close_clicked();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0011b8ac
-// SYMBOL: _ZN12LoadFilament16on_close_clickedEv
-void LoadFilament::on_close_clicked() { closeWidget(); }
-
-class ChangeFilament : public QWidget {
-public:
-    void closeWidget();
-    void on_close_clicked();
-};
-
-// ADDRESS: FIRMWAREEXE 0x001a69f8
-// SYMBOL: _ZN14ChangeFilament16on_close_clickedEv
-void ChangeFilament::on_close_clicked() { closeWidget(); }
-
-class GuiderFilament : public QWidget {
-public:
-    void initWidget();
-    void on_back2_clicked();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0018d4a4
-// SYMBOL: _ZN14GuiderFilament16on_back2_clickedEv
-void GuiderFilament::on_back2_clicked() { initWidget(); }
-
-// ============================================================
-// MoreInfo
 // ============================================================
 
 // Ui::MoreInfo textEdit verified at +8 in ff_batch11_moreinfo.cpp
@@ -129,37 +60,6 @@ struct MoreInfoUi {
     QTextEdit *textEdit; // +8
 };
 
-class MoreInfo : public QWidget {
-public:
-    MoreInfoUi *ui;        // +0x14
-    SerialObject *m_serial; // +0x18
-    void on_clearScreen_clicked();
-    void on_close_clicked();
-    void on_home_clicked();
-    void on_tempStop_clicked();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0008e3b4
-// SYMBOL: _ZN8MoreInfo22on_clearScreen_clickedEv
-void MoreInfo::on_clearScreen_clicked() { ui->textEdit->clear(); }
-
-// ADDRESS: FIRMWAREEXE 0x0008fd44
-// SYMBOL: _ZN8MoreInfo16on_close_clickedEv
-void MoreInfo::on_close_clicked() { close(); }
-
-// ADDRESS: FIRMWAREEXE 0x0009009c
-// SYMBOL: _ZN8MoreInfo15on_home_clickedEv
-void MoreInfo::on_home_clicked() { m_serial->homeManager(true, true, true); }
-
-// ADDRESS: FIRMWAREEXE 0x00091354
-// SYMBOL: _ZN8MoreInfo19on_tempStop_clickedEv
-void MoreInfo::on_tempStop_clicked() { m_serial->setNozzleHeat(0); }
-
-// ============================================================
-// Dialogs: SelectDialog, WaitMovieDialog, ProgressDialog, OneLableDialog,
-//          CloudDownLoadProgress, UpdateFirmwareDialog, DelayDialog,
-//          GuiderPrintState, AutoCloseDialog, UncompressDialog,
-//          UncompressPrint, RecoveryProgressDialog, WaitMovieBtn
 // ============================================================
 
 // Ui view structs: only the widgets actually dereferenced by this TU are
@@ -205,6 +105,70 @@ struct UiNetworkMode {
     void *p[4];
     QWidget *switchBtn; // +16
 };
+
+enum Enum_Maintenance_Page {
+    MAINT_PAGE_0 = 0,
+    MAINT_PAGE_1 = 1
+};
+
+struct UiRecoveryProgress {
+    void *p0;
+    QProgressBar *progressBar; // +4
+    QLabel *label; // +8
+};
+
+// ============================================================
+// VA-ordered class clusters (ELF .symtab): unit sort key is its
+// first ADDRESS VA; decl-only Ui structs/enum pinned above.
+// ============================================================
+
+class Filament : public QWidget {
+public:
+    void initUnloadWidget();
+    void initLoadWidget();
+    void initClearWidget();
+    void on_unload_clicked();
+    void on_load_clicked();
+    void on_clear_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0008b9f0
+// SYMBOL: _ZN8Filament17on_unload_clickedEv
+void Filament::on_unload_clicked() { initUnloadWidget(); }
+
+// ADDRESS: FIRMWAREEXE 0x0008bd8c
+// SYMBOL: _ZN8Filament15on_load_clickedEv
+void Filament::on_load_clicked() { initLoadWidget(); }
+
+// ADDRESS: FIRMWAREEXE 0x0008c3b8
+// SYMBOL: _ZN8Filament16on_clear_clickedEv
+void Filament::on_clear_clicked() { initClearWidget(); }
+
+class MoreInfo : public QWidget {
+public:
+    MoreInfoUi *ui;        // +0x14
+    SerialObject *m_serial; // +0x18
+    void on_clearScreen_clicked();
+    void on_close_clicked();
+    void on_home_clicked();
+    void on_tempStop_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0008e3b4
+// SYMBOL: _ZN8MoreInfo22on_clearScreen_clickedEv
+void MoreInfo::on_clearScreen_clicked() { ui->textEdit->clear(); }
+
+// ADDRESS: FIRMWAREEXE 0x0008fd44
+// SYMBOL: _ZN8MoreInfo16on_close_clickedEv
+void MoreInfo::on_close_clicked() { close(); }
+
+// ADDRESS: FIRMWAREEXE 0x0009009c
+// SYMBOL: _ZN8MoreInfo15on_home_clickedEv
+void MoreInfo::on_home_clicked() { m_serial->homeManager(true, true, true); }
+
+// ADDRESS: FIRMWAREEXE 0x00091354
+// SYMBOL: _ZN8MoreInfo19on_tempStop_clickedEv
+void MoreInfo::on_tempStop_clicked() { m_serial->setNozzleHeat(0); }
 
 class SelectDialog : public QWidget {
 public:
@@ -281,6 +245,16 @@ public:
 // SYMBOL: _ZN14OneLableDialog12setLabelTextE7QString
 void OneLableDialog::setLabelText(QString text) { ui->label->setText(text); }
 
+class LoadFilament : public QWidget {
+public:
+    void closeWidget();
+    void on_close_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0011b8ac
+// SYMBOL: _ZN12LoadFilament16on_close_clickedEv
+void LoadFilament::on_close_clicked() { closeWidget(); }
+
 class CloudDownLoadProgress : public QWidget {
 public:
     UiLabel8 *ui; // +0x14
@@ -306,6 +280,10 @@ public:
 // SYMBOL: _ZN11PolarConfig29on_polarSelectShowBtn_clickedEv
 void PolarConfig::on_polarSelectShowBtn_clicked() { polarSwitch(); }
 
+// ADDRESS: FIRMWAREEXE 0x00175f78
+// SYMBOL: _Z30BigCameraPictureCopyProgressCBii
+void BigCameraPictureCopyProgressCB(int, int) {}
+
 class ShowBigPicture : public QWidget {
 public:
     void sig_copySuccessful();
@@ -326,6 +304,10 @@ void ShowBigPicture::copyFinished() { sig_copySuccessful(); }
 // ADDRESS: FIRMWAREEXE 0x001760b0
 // SYMBOL: _ZN14ShowBigPicture8copyFailEv
 void ShowBigPicture::copyFail() { sig_copyFailed(); }
+
+// ADDRESS: FIRMWAREEXE 0x001785e4
+// SYMBOL: _Z25CameraVideoCopyProgressCBii
+void CameraVideoCopyProgressCB(int, int) {}
 
 class UpdateFirmwareDialog : public QWidget {
 public:
@@ -385,6 +367,16 @@ void DelayDialog::setLabelText(QString text) { ui->label12->setText(text); }
 // SYMBOL: _ZN11DelayDialog16on_close_clickedEv
 void DelayDialog::on_close_clicked() { close(); }
 
+class GuiderFilament : public QWidget {
+public:
+    void initWidget();
+    void on_back2_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0018d4a4
+// SYMBOL: _ZN14GuiderFilament16on_back2_clickedEv
+void GuiderFilament::on_back2_clicked() { initWidget(); }
+
 class GuiderPrintState : public QWidget {
 public:
     UiGuiderPrintState *ui; // +0x14
@@ -419,10 +411,15 @@ public:
 // SYMBOL: _ZN12SetFanDialog21on_toolButton_clickedEv
 void SetFanDialog::on_toolButton_clicked() { close(); }
 
-enum Enum_Maintenance_Page {
-    MAINT_PAGE_0 = 0,
-    MAINT_PAGE_1 = 1
+class ChangeFilament : public QWidget {
+public:
+    void closeWidget();
+    void on_close_clicked();
 };
+
+// ADDRESS: FIRMWAREEXE 0x001a69f8
+// SYMBOL: _ZN14ChangeFilament16on_close_clickedEv
+void ChangeFilament::on_close_clicked() { closeWidget(); }
 
 class MaintenanceDialog : public QWidget {
 public:
@@ -526,12 +523,6 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00252714
 // SYMBOL: _ZN15UncompressPrint12setLabelTextE7QString
 void UncompressPrint::setLabelText(QString text) { ui->label->setText(text); }
-
-struct UiRecoveryProgress {
-    void *p0;
-    QProgressBar *progressBar; // +4
-    QLabel *label; // +8
-};
 
 class RecoveryProgressDialog : public QWidget {
 public:
