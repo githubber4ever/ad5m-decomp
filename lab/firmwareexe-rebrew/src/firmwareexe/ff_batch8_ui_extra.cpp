@@ -103,7 +103,7 @@ public:
     void getCurrentDownloadProgress(int &progress);
 };
 
-class CloudDownLoadProgress {
+class CloudDownLoadProgress : public QWidget {
 public:
     void setValue(int val);
 };
