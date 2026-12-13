@@ -6,11 +6,22 @@
 #include <unistd.h>
 #include <sys/socket.h>
 
+// Real Qt 4.8.6 QMutex (single QMutexData* d, 4B on ARM32; qmutex.h)
+// when built with the Qt include path; stub fallback preserves RELOC
+// matches under the default no-Qt cflags. RTMPControl is a QObject
+// subclass (staticMetaObject @0x3e5cb0, qt_metacall @0x00271594) whose
+// base is already absorbed into m_isConnect's +0x455 offset below via
+// pad0, so no base is added in this TU (get/setIsConnect only touch
+// +0x455 and the mutex at +0x458, asm @0x00226594/@0x002265b0).
+#if defined(__has_include) && __has_include(<QtCore/QMutex>)
+#include <QtCore/QMutex>
+#else
 class QMutex {
 public:
     void lock();
     void unlock();
 };
+#endif
 
 namespace ffsdk {
 class Mutex {
@@ -104,14 +115,23 @@ public:
 
 class OrcaMulticast {
 public:
+    // Values evidenced by statusCode() (ff_batch7_app.cpp @0x0020ff14):
+    // compares m_status against 1, 2, 3; 0 is the fallthrough return.
+    // Enumerator names are not in qt_meta strings / nm output, so they
+    // are deliberately not invented here.
     enum ConnectStatus {};
-    uint8_t pad0[0x20];
-    uint8_t m_connectMode;        // +0x20
-    bool m_bindStatus;            // +0x21
-    uint8_t pad1[2];
-    mutable ffsdk::Mutex m_mutex; // +0x24
-    uint8_t pad2[0x28];
-    ConnectStatus m_status;       // +0x50
+    std::string m_printerName;    // +0x00 (printerName/setPrinterName pass this as the string object)
+    uint8_t pad0[0x1c];           // +0x04..+0x1f
+    uint8_t m_connectMode;        // +0x20 (getConnectMode: ldrb [r4,#0x20] @0x0020fe64)
+    bool m_bindStatus;            // +0x21 (getBindStatus: ldrb [r4,#0x21] @0x0020fe84)
+    uint8_t pad1[2];              // +0x22..+0x23
+    mutable ffsdk::Mutex m_mutex; // +0x24 (MutexLocker(this+0x24) in every accessor; 0x18 -> ends +0x3c)
+    pthread_t m_tid;              // +0x3c (stop: ldr [r0,#0x3c] @0x0020ff48)
+    int m_fd1;                    // +0x40 (stop)
+    int m_fd2;                    // +0x44 (stop)
+    int m_fd3;                    // +0x48 (stop)
+    int m_fd4;                    // +0x4c (stop)
+    ConnectStatus m_status;       // +0x50 (status: ldr [r4,#0x50] @0x0020fed4; statusCode: ldr [r4,#0x50])
 
     uint8_t getConnectMode();
     bool getBindStatus();

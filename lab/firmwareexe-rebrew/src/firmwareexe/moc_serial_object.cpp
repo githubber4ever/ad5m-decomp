@@ -1,3 +1,13 @@
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as ff_batch9_free_funcs.cpp); stub fallback
+// preserves RELOC matches under the default no-Qt cflags recorded in
+// rebrew-functions.toml. Real QString is a single Data* (4B, ARM32),
+// matching the stub layout.
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>)
+#include <QtCore/QString>
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#else
 class QObject {};
 // Stock QMetaObject is 16B (4 words), .rodata: _ZN12SerialObject16staticMetaObjectE
 // @0x3d7bc0 = { superdata _ZN7QObject16staticMetaObjectE @0x6a14b8,
@@ -19,6 +29,7 @@ public:
     QString(const QString &);
     ~QString();
 };
+#endif
 enum dev_action_t { DEV_ACTION_0 = 0 };
 
 class SerialObject : public QObject {

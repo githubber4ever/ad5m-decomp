@@ -200,11 +200,15 @@ int softwareDownloadCB(void *ctx, double dlTotal, double dlNow);
 
 class NetworkManager {
 public:
-    double m_resumeFrom;                         // +0x00
-    double m_field8;                             // +0x08
-    int m_field10;                               // +0x10
+    // Layout is also the ffupserver::progressCB context (this is passed
+    // as curl userdata 10057): progressCB @0x002d2fb8 reads +0x08
+    // (lastNow), +0x14 (cb), +0x18 (ctx); ctor @0x002d2604 zeroes
+    // +0x00/+0x08, sets +0x10 = 1, zeroes +0x14/+0x18 (ffupserver.cpp).
+    double m_resumeFrom;                         // +0x00 (download(): (double)pos, curl resume 30116)
+    double m_lastNow;                            // +0x08 (progressCB lastNow)
+    int m_field10;                               // +0x10 (ctor = 1; no evidenced name)
     int (*m_progressCb)(void *, double, double); // +0x14
-    void *m_progressData;                        // +0x18
+    void *m_progressCtx;                         // +0x18
 
     NetworkManager();
     int get(const std::string &url, const RequestParam &param, ResponseResult &result);
@@ -445,9 +449,9 @@ int NetworkManager::download(const std::string &url, const std::string &savePath
         }
 
         m_resumeFrom = 0;
-        m_field8 = 0;
+        m_lastNow = 0;
         m_progressCb = param.progressCb;
-        m_progressData = param.progressData;
+        m_progressCtx = param.progressData;
 
         for (int i = 0; i < retry; ++i) {
             int64_t pos = ftell(fp);

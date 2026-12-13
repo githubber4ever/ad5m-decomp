@@ -66,13 +66,17 @@ public:
     static void on_success(void *context, MQTTAsync_successData *rsp);
     static void on_success5(void *context, MQTTAsync_successData5 *rsp);
 private:
-    uint8_t pad0_[0x50];
-    iasync_client *cli_;
-    int rc_;
-    uint8_t pad1_[0x8];
-    int msgId_;
-    uint8_t pad2_[0x14];
-    bool complete_;
+    // Offsets verified by getters: get_client ldr [r0,#0x54] @0x00375a7c,
+    // get_return_code ldr [r0,#0x58] @0x00375a8c, get_message_id
+    // ldr [r0,#0x64] @0x00375a80, is_complete ldrb [r0,#0x7c] @0x00375a84.
+    // vptr occupies +0x00..+0x03; pads keep evidenced offsets/names only.
+    uint8_t pad_0x04_[0x50]; // +0x04..+0x53
+    iasync_client *cli_;    // +0x54
+    int rc_;                // +0x58
+    uint8_t pad_0x5c_[0x8]; // +0x5c..+0x63
+    int msgId_;             // +0x64
+    uint8_t pad_0x68_[0x14]; // +0x68..+0x7b
+    bool complete_;         // +0x7c
 };
 
 // ADDRESS: FIRMWAREEXE 0x003763c8
@@ -132,8 +136,8 @@ public:
     ssl_options &operator=(const ssl_options &rhs);
     void set_enable_server_cert_auth(bool enable);
 private:
-    uint8_t pad0_[0x1c];
-    int enableServerCertAuth_;
+    uint8_t pad_0x00_[0x1c]; // +0x00..+0x1b
+    int enableServerCertAuth_; // +0x1c
 };
 
 // ADDRESS: FIRMWAREEXE 0x0037c198
@@ -152,19 +156,19 @@ public:
     void set_ssl(const ssl_options &ssl);
     void set_ssl(ssl_options &&ssl);
 private:
-    uint8_t pad0_[0xc];
-    int cleansession_;
-    uint8_t pad1_[0x18];
-    ssl_options *ssl_ptr_;
-    uint8_t pad2_[0x14];
-    int mqttVersion_;
-    int automaticReconnect_;
-    int minRetryInterval_;
-    int maxRetryInterval_;
-    uint8_t pad3_[0x8];
-    int cleanstart_;
-    uint8_t pad4_[0x5c];
-    ssl_options ssl_;
+    uint8_t pad_0x00_[0xc]; // +0x00..+0x0b
+    int cleansession_;      // +0x0c
+    uint8_t pad_0x10_[0x18]; // +0x10..+0x27
+    ssl_options *ssl_ptr_;  // +0x28
+    uint8_t pad_0x2c_[0x14]; // +0x2c..+0x3f
+    int mqttVersion_;       // +0x40
+    int automaticReconnect_; // +0x44
+    int minRetryInterval_;  // +0x48
+    int maxRetryInterval_;  // +0x4c
+    uint8_t pad_0x50_[0x8]; // +0x50..+0x57
+    int cleanstart_;        // +0x58 (set_clean_start strgt [r0,#0x58] @0x00377310)
+    uint8_t pad_0x5c_[0x5c]; // +0x5c..+0xb7
+    ssl_options ssl_;       // +0xb8 (set_ssl: add.w r5,r0,#0xb8 @0x003772dc)
 };
 
 // ADDRESS: FIRMWAREEXE 0x00377304
