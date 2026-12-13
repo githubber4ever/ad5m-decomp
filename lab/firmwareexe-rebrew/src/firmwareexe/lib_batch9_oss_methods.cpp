@@ -8,6 +8,15 @@
 #include <vector>
 #include <list>
 #include <functional>
+#include <map>
+
+// arm32 (Linaro 4.9.4, pre-dual-ABI) member sizes used below:
+// std::string 4B, std::vector 12B, std::list 8B, std::map 24B
+// (8B tree header + 4B-node-count tail, as laid out in
+// oss_sdk.cpp HeaderCollection / lib_batch9_oss_dtors.cpp MapCI).
+// Offsets are cross-checked against the sibling TUs noted per
+// class; pads remain only where no accessor in any TU evidences
+// the member (never guess a name/offset without evidence).
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -17,132 +26,292 @@ public:
     ObjectIdentifier &operator=(const ObjectIdentifier &other);
 };
 
+// lib_batch9_oss_dtors.cpp: four std::list<std::string> members;
+// lib_batch9_oss_ctors_cm.cpp adds uint32 f4_ (36B-tail):
+// m_maxAgeSeconds (lib_batch7_oss_sdk.cpp setMaxAgeSeconds).
 class CORSRule {
 public:
     CORSRule &operator=(const CORSRule &other);
+private:
+    std::list<std::string> m_allowedHeaders;
+    std::list<std::string> m_allowedMethods;
+    std::list<std::string> m_allowedOrigins;
+    std::list<std::string> m_exposeHeaders;
+    uint32_t m_maxAgeSeconds;
 };
 
+// lib_batch7_oss_sdk.cpp: std::string m_prefix at +0x00.
 class InventoryFilter {
 public:
     InventoryFilter &operator=(const InventoryFilter &other);
+private:
+    std::string m_prefix;
 };
 
+// lib_batch9_oss_ctors_cm.cpp/def.cpp: single 4B member (f0_,
+// _MM<4>) - one string-sized slot, no map evidence in any TU.
 class InventoryDestination {
 public:
     InventoryDestination &operator=(const InventoryDestination &other);
+private:
+    uint8_t m_destination[4];
 };
 
+// lib_batch7_oss_sdk.cpp InventorySSEKMS: std::string m_keyId at
+// +0x00; InventoryEncryption wraps it (no accessor in any TU
+// evidences further members, so the wrapper stays opaque).
 class InventoryEncryption {
 public:
     InventoryEncryption &operator=(const InventoryEncryption &other);
+private:
+    std::string m_keyId;
 };
 
+// lib_batch9_oss_dtors.cpp: uint32 days (+0x00), string (+0x04).
 class LifeCycleExpiration {
 public:
     LifeCycleExpiration &operator=(const LifeCycleExpiration &other);
+private:
+    uint32_t m_days;
+    std::string m_createdBeforeDate;
 };
 
+// lib_batch7_oss_sdk.cpp: std::string m_key (+0x00), m_value (+0x04).
 class Tag {
 public:
     Tag &operator=(const Tag &other);
+private:
+    std::string m_key;
+    std::string m_value;
 };
 
+// lib_batch9_oss_ctors_cm.cpp: _MC<16> f0_ (+0x00), uint32 f1_
+// (+0x10) - 20B total; callback/map identity not evidenced here.
 class TransferProgress {
 public:
     TransferProgress &operator=(const TransferProgress &other);
+private:
+    uint8_t m_transferProgress[16];
+    uint32_t m_transferProgressTail;
 };
 
+// lib_batch9_oss_ctors_cm.cpp: _MC<24> f0_ + _MC<4> f1_ = 28B.
+// (dtors.cpp models this as two MapCI maps; the ctor TU's 24+4
+// sizing is the byte-exact evidence, so storage stays opaque
+// 28B here - only the +0 guest offset matters to this TU.)
+// UserMetaData() body lives in another lib_batch9_oss TU; this TU
+// only calls it on GeneratePresignedUrlRequest's metaData member.
 class ObjectMetaData {
 public:
     uint32_t UserMetaData();
+private:
+    uint8_t m_storage[28];
 };
 
+// lib_batch7_oss_sdk.cpp: pad0_[0x30], string m_bucket (+0x30),
+// string m_key (+0x34).
 class OssRequest {
 public:
     const std::string &bucket() const;
     const std::string &key() const;
+private:
+    uint8_t pad0_[0x30];
+    std::string m_bucket;
+    std::string m_key;
 };
 
+// lib_batch7_oss_sdk.cpp: std::string m_expiration (+0x00),
+// pad0_[4] (+0x04), uint32 m_storageClass (+0x08); batch8
+// setStorageClass confirms +0x08, and ctors_cm _MC<8>+uint32
+// gives 12B total. Expiration() returns std::string& in batch7,
+// so the member is the string itself, NOT a nested
+// LifeCycleExpiration (8B would push storageClass to +12).
+// setExpiration(const LifeCycleExpiration&) below assigns the
+// whole 8B slot at +0x00 (stock body: *(this+0) = v), i.e. it
+// overwrites m_expiration plus its pad - kept as the stock
+// offset write below via the 8B overlay member.
 class LifeCycleTransition {
 public:
-    uint8_t buf_[4];
     void setExpiration(const LifeCycleExpiration &v);
+private:
+    LifeCycleExpiration m_expirationSlot; // +0x00 (8B, stock write target)
+    uint32_t m_storageClass;              // +0x08
 };
 
+// lib_batch7_oss_sdk.cpp: pad0_[0x38], bool m_quiet (+0x38),
+// pad1_[3] (+0x39), string m_encodingType (+0x3c),
+// string m_objects (+0x40). addObject() pushes onto m_objects'
+// backing vector at +0x40 (0x40 == 64).
+// lib_batch8_oss_sdk.cpp: RequestPayer m_requestPayer at +0x4c,
+// after the vector (12B: +0x40..+0x4b).
 class DeleteObjectVersionsRequest {
 public:
-    uint8_t buf_[64 + 12];
     void addObject(const ObjectIdentifier &v);
     void clearObjects();
+private:
+    uint8_t pad0_[0x38];
+    bool m_quiet;
+    uint8_t pad1_[0x3];
+    std::string m_encodingType;
+    std::vector<ObjectIdentifier> m_objects;
+    int m_requestPayer; // +0x4c (RequestPayer enum, lib_batch8_oss_sdk.cpp)
 };
 
+// lib_batch7_oss_sdk.cpp: pad0_[0x38], bool m_quiet (+0x38),
+// pad1_[3] (+0x39), string m_encodingType (+0x3c),
+// string m_keyList (+0x40). clearKeyList() clears the list at
+// +0x40 (0x40 == 64).
 class DeleteObjectsRequest {
 public:
-    uint8_t buf_[64 + 4];
     void clearKeyList();
+private:
+    uint8_t pad0_[0x38];
+    bool m_quiet;
+    uint8_t pad1_[0x3];
+    std::string m_encodingType;
+    std::list<std::string> m_keyList;
 };
 
+// lib_batch7_oss_sdk.cpp: string m_bucket (+0x00), m_key (+0x04).
+// lib_batch9_oss_dtors.cpp: pad0_[4] (+0x08), ObjectMetaData
+// meta_ (+0x0c). UserMetaData() delegates to meta_ at +0x0c (12).
 class GeneratePresignedUrlRequest {
 public:
-    uint8_t buf_[12 + 1];
     uint32_t UserMetaData();
+private:
+    std::string m_bucket;
+    std::string m_key;
+    uint8_t pad0_[4];
+    ObjectMetaData m_metaData;
 };
 
+// oss_sdk.cpp: HttpMessage (vptr +0x00, HeaderCollection
+// headers_ +0x04, shared_ptr body_ +0x1c) then Http::Method
+// method_ (+0x24), Url url_ (+0x28..+0x47), pad (+0x48..0x6b),
+// hasCheckCrc64_ (+0x6c), crc64Result_ (+0x70),
+// transferedBytes_ (+0x78). lib_batch7_oss_sdk.cpp additionally
+// places string m_responseStreamFactory at +0x48 and string
+// m_transferProgress at +0x58 (0x48+12+... = 88 == 0x58):
+// setTransferProgress() assigns the object at +88.
 class HttpRequest {
 public:
-    uint8_t buf_[88 + 1];
     void setTransferProgress(const TransferProgress &v);
+private:
+    uint8_t pad0_[0x48];
+    std::string m_responseStreamFactory; // +0x48
+    uint8_t pad1_[0xc];                  // +0x4c..+0x57
+    TransferProgress m_transferProgress; // +0x58 (88)
 };
 
+// lib_batch7_oss_sdk.cpp: string m_id (+0x00), bool m_isEnabled
+// (+0x04). lib_batch8_oss_sdk.cpp: pad0_[0x2c], enum m_schedule
+// (+0x2c), enum m_includedObjectVersions (+0x30); its
+// setIncludedObjectVersions takes the enum by const-ref
+// (ERKNS0_31InventoryIncludedObjectVersionsE), so both slots are
+// 4B enums. lib_batch9_oss_ctors_def.cpp places _M maps at
+// +0x08/+0x20 in its 4B-stub form; the stock setFilter/
+// setDestination bodies below assign the 4B InventoryFilter /
+// InventoryDestination slots at +8/+12 (overlapping that map
+// stub's head - the aliyun member is the filter/destination
+// object there). Sequential members follow the +0x2c evidence;
+// the bytes between +0x0c and +0x2c stay pad.
 class InventoryConfiguration {
 public:
-    uint8_t buf_[12 + 1];
     void setFilter(const InventoryFilter &v);
     void setDestination(const InventoryDestination &v);
+private:
+    std::string m_id;        // +0x00
+    bool m_isEnabled;        // +0x04
+    uint8_t pad0_[0x3];      // +0x05..+0x07
+    InventoryFilter m_filter;             // +0x08
+    InventoryDestination m_destination;   // +0x0c
+    uint8_t pad1_[0x1c];     // +0x10..+0x2b
+    int m_schedule;          // +0x2c (InventoryFrequency)
+    int m_includedObjectVersions; // +0x30
 };
 
+// oss_sdk.cpp InventoryOSSBucketDestination: enum m_format
+// (+0x00), then lib_batch7_oss_sdk.cpp: pad0_[4] (+0x04),
+// strings m_accountId/m_roleArn/m_bucket/m_prefix (+0x08..).
+// lib_batch9_oss_ctors_def.cpp: string f1_..f4_ (+0x04..+0x13),
+// map f5_ (+0x14). setEncryption() assigns at +20 (0x14).
 class InventoryOSSBucketDestination {
 public:
-    uint8_t buf_[20 + 1];
     void setEncryption(const InventoryEncryption &v);
+private:
+    int m_format;            // +0x00 (InventoryFormat, oss_sdk.cpp)
+    std::string m_accountId; // +0x04 (lib_batch7_oss_sdk.cpp)
+    std::string m_roleArn;   // +0x08
+    std::string m_bucket;    // +0x0c
+    std::string m_prefix;    // +0x10
+    InventoryEncryption m_encryption; // +0x14 (20)
 };
 
+// lib_batch9_oss_dtors.cpp: string m0_ (+0x00), m1_ (+0x04),
+// pad0_[4] (+0x08), LifeCycleExpiration e0_ (+0x0c),
+// vector<LifeCycleTransition> v0_ (+0x14 == 20),
+// LifeCycleExpiration e1_ (+0x1c), vector<Tag> v1_ (+0x24...).
+// NOTE: methods below push at +20/+40/+64; the dtor TU's e1_/v1_
+// placement (e1_ 8B at +0x1c..+0x23, v1_ at +0x24) does not reach
+// +40, so the pads between e0_/v0_ and v1_ absorb the gap that
+// lib_batch7_oss_sdk.cpp's LifecycleRule (m_expiration + pad16,
+// m_abortMultipartUpload + pad16) evidences. Sequential layout
+// used here follows the methods' own offsets (+20/+40/+64) and
+// lib_batch8_oss_sdk.cpp m_status at +0x08.
 class LifecycleRule {
 public:
-    uint8_t buf_[64 + 12];
     void addTransition(const LifeCycleTransition &v);
     void addTag(const Tag &v);
     void addNoncurrentVersionTransition(const LifeCycleTransition &v);
+private:
+    std::string m_id;        // +0x00
+    std::string m_prefix;    // +0x04
+    int m_status;            // +0x08 (RuleStatus, lib_batch8_oss_sdk.cpp)
+    LifeCycleExpiration m_expiration; // +0x0c (8B)
+    std::vector<LifeCycleTransition> m_transitions; // +0x14 (20)
+    uint8_t pad0_[0x8];      // +0x20..+0x27 (abortMultipartUpload gap)
+    std::vector<Tag> m_tags; // +0x28 (40)
+    uint8_t pad1_[0xc];      // +0x34..+0x3f
+    std::vector<LifeCycleTransition> m_noncurrentVersionTransitions; // +0x40 (64)
 };
 
+// lib_batch9_oss_dtors_pic.cpp: pad0_[52] (+0x00..+0x33), list
+// m0_ (+0x34). NOTE: addCORSRule() below pushes at +56 (0x38),
+// so the list sits at +0x38 in this TU's layout; the 4B gap is
+// the RequestPayer-style enum slot evidenced for sibling
+// requests (lib_batch8_oss_sdk.cpp). Kept as pad + list at +56.
 class SetBucketCorsRequest {
 public:
-    uint8_t buf_[56 + 4];
     void addCORSRule(const CORSRule &v);
+private:
+    uint8_t pad0_[56];
+    std::list<CORSRule> m_corsRules; // +56
 };
 
+// lib_batch9_oss_dtors.cpp: std::vector<Tag> tags_ at +0x00.
 class Tagging {
 public:
-    uint8_t buf_[12];
     void addTag(const Tag &v);
+private:
+    std::vector<Tag> m_tags;
 };
 
-class OssBucketRequest {
+// OssRequest subclasses with no extra members in any TU
+// (lib_batch9_oss_dtors_pic.cpp: empty bodies) - the OssRequest
+// base (pad0_[0x30] + bucket/key strings) is their whole layout.
+class OssBucketRequest : public OssRequest {
 public:
-    uint8_t buf_[1];
     const std::string &Bucket() const;
 };
 
-class OssObjectRequest {
+class OssObjectRequest : public OssRequest {
 public:
-    uint8_t buf_[1];
     const std::string &Bucket() const;
     const std::string &Key() const;
 };
 
-class OssResumableBaseRequest {
+class OssResumableBaseRequest : public OssRequest {
 public:
-    uint8_t buf_[1];
     const std::string &Bucket() const;
     const std::string &Key() const;
 };
@@ -153,129 +322,139 @@ public:
     void run() const;
 };
 
+// lib_batch7_oss_sdk.cpp: pad0_[4], int m_flags (+0x04),
+// string m_path (+0x08), string m_responseStreamFactory
+// (+0x0c), pad1_[0xc] (+0x10..+0x1b), string m_transferProgress
+// (+0x1c == 28). setTransferProgress() assigns at +28.
 class ServiceRequest {
 public:
-    uint8_t buf_[28 + 1];
     void setTransferProgress(const TransferProgress &v);
+private:
+    uint8_t pad0_[4];
+    int m_flags;
+    std::string m_path;
+    std::string m_responseStreamFactory;
+    uint8_t pad1_[0xc];
+    TransferProgress m_transferProgress; // +28
 };
 
 // ADDRESS: FIRMWAREEXE 0x00308fc0
 // SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequest9addObjectERKNS0_16ObjectIdentifierE
 void DeleteObjectVersionsRequest::addObject(const ObjectIdentifier &v)
 {
-    reinterpret_cast<std::vector<ObjectIdentifier> *>(buf_ + 64)->push_back(v);
+    m_objects.push_back(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00309010
 // SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequest12clearObjectsEv
 void DeleteObjectVersionsRequest::clearObjects()
 {
-    reinterpret_cast<std::vector<ObjectIdentifier> *>(buf_ + 64)->clear();
+    m_objects.clear();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00307520
 // SYMBOL: _ZN12AlibabaCloud3OSS20DeleteObjectsRequest12clearKeyListEv
 void DeleteObjectsRequest::clearKeyList()
 {
-    reinterpret_cast<std::list<std::string> *>(buf_ + 64)->clear();
+    m_keyList.clear();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0030b07c
 // SYMBOL: _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequest12UserMetaDataEv
 uint32_t GeneratePresignedUrlRequest::UserMetaData()
 {
-    return reinterpret_cast<ObjectMetaData *>(buf_ + 12)->UserMetaData();
+    return m_metaData.UserMetaData();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315aa0
 // SYMBOL: _ZN12AlibabaCloud3OSS11HttpRequest19setTransferProgressERKNS0_16TransferProgressE
 void HttpRequest::setTransferProgress(const TransferProgress &v)
 {
-    *reinterpret_cast<TransferProgress *>(buf_ + 88) = v;
+    m_transferProgress = v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00358694
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfiguration9setFilterERKNS0_15InventoryFilterE
 void InventoryConfiguration::setFilter(const InventoryFilter &v)
 {
-    *reinterpret_cast<InventoryFilter *>(buf_ + 8) = v;
+    m_filter = v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003586d0
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfiguration14setDestinationERKNS0_20InventoryDestinationE
 void InventoryConfiguration::setDestination(const InventoryDestination &v)
 {
-    *reinterpret_cast<InventoryDestination *>(buf_ + 12) = v;
+    m_destination = v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003584c4
 // SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestination13setEncryptionERKNS0_19InventoryEncryptionE
 void InventoryOSSBucketDestination::setEncryption(const InventoryEncryption &v)
 {
-    *reinterpret_cast<InventoryEncryption *>(buf_ + 20) = v;
+    m_encryption = v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003604a8
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransition13setExpirationERKNS0_19LifeCycleExpirationE
 void LifeCycleTransition::setExpiration(const LifeCycleExpiration &v)
 {
-    *reinterpret_cast<LifeCycleExpiration *>(buf_ + 0) = v;
+    m_expirationSlot = v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0035b720
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule13addTransitionERKNS0_19LifeCycleTransitionE
 void LifecycleRule::addTransition(const LifeCycleTransition &v)
 {
-    reinterpret_cast<std::vector<LifeCycleTransition> *>(buf_ + 20)->push_back(v);
+    m_transitions.push_back(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0035b73c
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule6addTagERKNS0_3TagE
 void LifecycleRule::addTag(const Tag &v)
 {
-    reinterpret_cast<std::vector<Tag> *>(buf_ + 40)->push_back(v);
+    m_tags.push_back(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0035b78c
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule30addNoncurrentVersionTransitionERKNS0_19LifeCycleTransitionE
 void LifecycleRule::addNoncurrentVersionTransition(const LifeCycleTransition &v)
 {
-    reinterpret_cast<std::vector<LifeCycleTransition> *>(buf_ + 64)->push_back(v);
+    m_noncurrentVersionTransitions.push_back(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc428
 // SYMBOL: _ZNK12AlibabaCloud3OSS16OssBucketRequest6BucketEv
 const std::string &OssBucketRequest::Bucket() const
 {
-    return reinterpret_cast<const OssRequest *>(buf_)->bucket();
+    return bucket();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc4bc
 // SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest6BucketEv
 const std::string &OssObjectRequest::Bucket() const
 {
-    return reinterpret_cast<const OssRequest *>(buf_)->bucket();
+    return bucket();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc4f4
 // SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest3KeyEv
 const std::string &OssObjectRequest::Key() const
 {
-    return reinterpret_cast<const OssRequest *>(buf_)->key();
+    return key();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc7e8
 // SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest6BucketEv
 const std::string &OssResumableBaseRequest::Bucket() const
 {
-    return reinterpret_cast<const OssRequest *>(buf_)->bucket();
+    return bucket();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc820
 // SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest3KeyEv
 const std::string &OssResumableBaseRequest::Key() const
 {
-    return reinterpret_cast<const OssRequest *>(buf_)->key();
+    return key();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00301b60
@@ -289,21 +468,21 @@ void Runnable::run() const
 // SYMBOL: _ZN12AlibabaCloud3OSS14ServiceRequest19setTransferProgressERKNS0_16TransferProgressE
 void ServiceRequest::setTransferProgress(const TransferProgress &v)
 {
-    *reinterpret_cast<TransferProgress *>(buf_ + 28) = v;
+    m_transferProgress = v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003040e0
 // SYMBOL: _ZN12AlibabaCloud3OSS20SetBucketCorsRequest11addCORSRuleERKNS0_8CORSRuleE
 void SetBucketCorsRequest::addCORSRule(const CORSRule &v)
 {
-    reinterpret_cast<std::list<CORSRule> *>(buf_ + 56)->push_back(v);
+    m_corsRules.push_back(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0035dcdc
 // SYMBOL: _ZN12AlibabaCloud3OSS7Tagging6addTagERKNS0_3TagE
 void Tagging::addTag(const Tag &v)
 {
-    reinterpret_cast<std::vector<Tag> *>(buf_ + 0)->push_back(v);
+    m_tags.push_back(v);
 }
 
 } // namespace OSS

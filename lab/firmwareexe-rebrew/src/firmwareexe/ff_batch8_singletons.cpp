@@ -11,9 +11,14 @@
 
 namespace ffsdk {
 
+// ffsdk::Mutex is 0x18 bytes: Singleton<T>::m_mutex is 24B in .bss
+// (main_window.cpp: _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE
+// 24B @0x6a189c). Only MutexLocker touches it, via lock/unlock
+// calls whose bodies live elsewhere; storage stays opaque bytes
+// here (do not name invented fields without binary evidence).
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    uint8_t storage[0x18];
 };
 
 class MutexLocker {
@@ -109,6 +114,9 @@ public:
 // anchor lives in rebrew-functions.toml)
 template CameraFacade *ffsdk::Singleton<CameraFacade>::instance();
 
+// Config/GetConfigFile declarations mirror ff_batch11_mainwindow.cpp
+// (same extern getConfigFile() symbol); only getCameraStatus() is
+// called in this TU (startCamera, 0x00055754).
 class Config {
 public:
     bool getCameraStatus();

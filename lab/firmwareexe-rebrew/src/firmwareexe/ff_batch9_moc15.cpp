@@ -31,9 +31,22 @@ struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
 
+// Stubs mirror moc_meta_object.cpp's QObject (metaObject,
+// qt_metacast, qt_metacall, ~QObject in declaration order, then
+// d_ptr) plus the QWidget/QDialog qt_metacall overrides that the
+// stock NetworkMode qt_metacall dispatches to (see TU note above).
+// Declaration-only: this TU defines only qt_static_metacall, and
+// NetworkMode's key function (qt_metacall) is defined in
+// moc_metacall.cpp, so no NetworkMode vtable is emitted here;
+// the anchored qt_static_metacall bytes are unaffected.
 class QObject {
 public:
+    struct QObjectData;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
+    QObjectData *d_ptr;
 };
 
 class QWidget : public QObject {
