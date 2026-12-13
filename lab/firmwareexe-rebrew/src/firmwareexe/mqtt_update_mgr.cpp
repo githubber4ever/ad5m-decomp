@@ -121,6 +121,10 @@ public:
     void sigMqttConnectLost();
 };
 
+// Class-owned TU clusters: MqttManager (0x0003d660..0x002689e0) then
+// UpdateManager (0x00152d04..0x0026c314); bodies VA-sorted within each
+// class. The 0x0026xxxx moc_* clusters follow each class's ordinary
+// methods, matching moc_meta_object/moc_metacall layout at -O2.
 // ADDRESS: FIRMWAREEXE 0x0003d660
 bool MqttManager::getMqttCntStatus()
 {
