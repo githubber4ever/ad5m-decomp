@@ -214,8 +214,6 @@ public:
     static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *stream);
 };
 
-std::vector<std::string> g_defaultHeaders;
-
 class UpdateServerImpl {
 public:
     int m_timeout;                                                           // +0x00
@@ -236,6 +234,10 @@ public:
     bool m_isTestServer;                                                     // +0xe2
     pthread_attr_t m_threadAttr;                                             // +0xe4
 
+    // .bss 0x6a2cc8, 12 B (_ZN10ffupserver16UpdateServerImpl11httpHeadersE):
+    // static vector<string>, populated by UpdateServerImpl ctor.
+    static std::vector<std::string> httpHeaders;
+
     UpdateServerImpl(int timeout, bool isTestServer);
     int checkUpdate(PackageUpdateInfo &info);
     int checkUpdateForNewServer(PackageUpdateInfo &info);
@@ -250,6 +252,8 @@ public:
     bool parserPackageInfo(PackageInfo &info, const Json::Value &val);
     static bool isResponseCodeSuccess(int code);
 };
+
+std::vector<std::string> UpdateServerImpl::httpHeaders;
 
 // ADDRESS: FIRMWAREEXE 0x002d2740
 // SYMBOL: _ZN10ffupserver14NetworkManager3getERKSsRKNS_12RequestParamERNS_14ResponseResultE
@@ -542,8 +546,8 @@ UpdateServerImpl::UpdateServerImpl(int timeout, bool isTestServer)
         m_serverUrls.push_back("https://update.sz3dp.com:10443");
         m_serverUrls.push_back("https://update.cn.sz3dp.com:10443");
     }
-    g_defaultHeaders.push_back("Content-Type: application/json");
-    g_defaultHeaders.push_back("Connection: keep-alive");
+    UpdateServerImpl::httpHeaders.push_back("Content-Type: application/json");
+    UpdateServerImpl::httpHeaders.push_back("Connection: keep-alive");
 
     pthread_mutex_init(&m_checkMutex, 0);
     pthread_mutex_init(&m_downloadMutex, 0);
@@ -622,7 +626,7 @@ int UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, unsigned long &costTi
 
     RequestParam reqParam;
     reqParam.timeout = m_timeout;
-    reqParam.headers = g_defaultHeaders;
+    reqParam.headers = UpdateServerImpl::httpHeaders;
 
     ResponseResult result;
     ret = NetworkManager().post(url, json, reqParam, result);
@@ -799,7 +803,7 @@ int UpdateServerImpl::download(const DownloadParam &param, const std::function<v
         }
         reqParam.timeout = 60;
         reqParam.retry = 50;
-        reqParam.headers = g_defaultHeaders;
+        reqParam.headers = UpdateServerImpl::httpHeaders;
         if (!param.sessionId.empty()) {
             reqParam.cookie = "SessionID=" + param.sessionId;
         }
@@ -887,7 +891,7 @@ void UpdateServerImpl::feedback(PackageType type, const std::string &ver, int st
     std::string url = m_serverUrl + "/download/feedback";
     RequestParam reqParam;
     reqParam.timeout = m_timeout;
-    reqParam.headers = g_defaultHeaders;
+    reqParam.headers = UpdateServerImpl::httpHeaders;
     if (!sessionId.empty()) {
         reqParam.cookie = "SessionID=" + sessionId;
     }

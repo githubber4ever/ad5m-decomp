@@ -1,3 +1,19 @@
+enum Language_Type {
+    LANG_ENGLISH = 0,
+    LANG_CHINESE = 1,
+    LANG_GERMAN = 2,
+    LANG_KOREAN = 3,
+    LANG_JAPANESE = 4,
+    LANG_FRENCH = 5,
+    LANG_SPANISH = 6,
+    LANG_ITALIANO = 8,
+    LANG_PORTUGUESE = 9,
+    LANG_TURKISH = 10,
+    LANG_RUSSIAN = 11,
+    LANG_CHINESE_TRA = 12,
+    LANG_POLISH = 13
+};
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
@@ -14,7 +30,7 @@ public:
 class Language : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
-    inline void sig_val(int _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
+    inline void confirmLanguage(Language_Type _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
     void on_btnChinese_pressed();
     void on_btnEnglish_pressed();
     void on_btnJapanese_pressed();
@@ -54,7 +70,7 @@ void Language::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, vo
     if (_c == QMetaObject::InvokeMetaMethod) {
         Language *_t = static_cast<Language *>(_o);
         switch (_id) {
-        case 0: _t->sig_val((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 0: _t->confirmLanguage((*reinterpret_cast< Language_Type(*)>(_a[1]))); break;
         case 1: _t->on_btnChinese_pressed(); break;
         case 2: _t->on_btnEnglish_pressed(); break;
         case 3: _t->on_btnJapanese_pressed(); break;
