@@ -248,7 +248,8 @@ bool Utils::startWith(const std::string &str, const std::string &prefix, bool ca
     if (str.size() < prefix.size())
         return false;
     for (size_t i = 0; i < prefix.size(); ++i) {
-        if (str[i] != prefix[i] && !caseSensitive && tolower(str[i]) != tolower(prefix[i]))
+        if (str[i] != prefix[i] &&
+            (caseSensitive || tolower((unsigned char)str[i]) != tolower((unsigned char)prefix[i])))
             return false;
     }
     return true;
@@ -260,11 +261,12 @@ bool Utils::endWith(const std::string &str, const std::string &suffix, bool case
 {
     if (suffix.empty())
         return true;
-    size_t diff = str.size() - suffix.size();
-    if (diff == 0)
+    if (suffix.size() > str.size())
         return false;
+    size_t diff = str.size() - suffix.size();
     for (size_t i = 0; i < suffix.size(); ++i) {
-        if (str[diff + i] != suffix[i] && !caseSensitive && tolower(str[diff + i]) != tolower(suffix[i]))
+        if (str[diff + i] != suffix[i] &&
+            (caseSensitive || tolower((unsigned char)str[diff + i]) != tolower((unsigned char)suffix[i])))
             return false;
     }
     return true;
