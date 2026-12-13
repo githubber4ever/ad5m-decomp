@@ -31,10 +31,12 @@ struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
 
-// Stubs mirror moc_meta_object.cpp's QObject (metaObject,
-// qt_metacast, qt_metacall, ~QObject in declaration order, then
-// d_ptr) plus the QWidget/QDialog qt_metacall overrides that the
-// stock NetworkMode qt_metacall dispatches to (see TU note above).
+// Stubs mirror sibling moc TUs' QObject (metaObject, qt_metacast,
+// qt_metacall; no ~QObject -- declaring ~QObject here made
+// GCC 4.9 IPA emit qt_metacall between .part.1 and the wrapper,
+// breaking the 8B wrapper's branch offset) plus the QWidget/QDialog
+// qt_metacall overrides that the stock NetworkMode qt_metacall
+// dispatches to (see TU note above).
 // Declaration-only: this TU defines only qt_static_metacall, and
 // NetworkMode's key function (qt_metacall) is defined in
 // moc_metacall.cpp, so no NetworkMode vtable is emitted here;
@@ -45,7 +47,6 @@ public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    virtual ~QObject();
     QObjectData *d_ptr;
 };
 
@@ -90,6 +91,24 @@ void NetworkMode::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
     (void)_a;
 }
 void _b9_seed_caller(int c, int id) { _b9_seed(c, id); if (c == 1) _b9_seed(0, id); }
-// qt_metacall (0x00270350, _ZN11NetworkMode11qt_metacall...)
-// intentionally not defined here: anchored definition lives in
-// moc_metacall.cpp; see TU note at top of file.
+// Stock split (moc_networkMode.cpp, .symtab): .part.1 @0x270304 (24B,
+// LOCAL) takes (_c in r1, _id in r2) and tails to the three slots; the
+// GLOBAL wrapper @0x27031c (8B, HIDDEN) forwards r2->r1 and branches to
+// .part.1. qt_metacall @0x270350 calls .part.1 directly. Without an
+// in-TU caller of qt_static_metacall, GCC 4.9 -O2 emits no .part.1 clone
+// (EXTRACT_ERROR) and the wrapper alone is 26B vs 8B. The in-TU
+// qt_metacall below (untracked here; tracked copy lives in
+// moc_metacall.cpp @0x270350) gives IPA the call edge that produces the
+// split, exactly as in sibling moc13/moc14 TUs.
+int NetworkMode::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 3)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 3;
+    }
+    return _id;
+}
