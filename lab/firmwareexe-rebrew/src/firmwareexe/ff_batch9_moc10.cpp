@@ -17,6 +17,15 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+// Qt 4.8.6 meta-object evidence (firmwareExe .symtab, .rodata sec15):
+// qt_meta_stringdata_SetFanDialog @0x3e19f8, 115B; qt_meta_data_SetFanDialog
+// @0x3e1a6c, 140B: header methods=4, 4 records (name 14/38/62/90, argc=0,
+// flags=8) in stringdata order. _ZTV12SetFanDialog @0x3e1b18, 264B:
+// metaObject@0x26d984, qt_metacast@0x26d9c0, qt_metacall@0x26d9ec,
+// D1@0x19a7ec, D0@0x19a994. qt_static_metacall .part.0 @0x26d998:
+// cmp r1,#3; tbb -> on_chamberDec/Inc/clearFanSwitch/toolButton (cases 0..3,
+// matching qt_meta_data order + switch below). Indices must not be
+// reordered without updating qt_meta_data_* in the moc TU.
 class SetFanDialog : public QDialog {
 public:
     void on_chamberDec_clicked();

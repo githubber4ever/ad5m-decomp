@@ -35,18 +35,38 @@ public:
         MODE_NONE = 0
     };
 
+    struct DeviceEvent;
+
     class CommListener {
     public:
+        // Stock _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8, .rodata,
+        // 32B: [0, _ZTI, D1=0, D0=0, cmdReceived@0x2723f0,
+        // __cxa_pure_virtual, deviceEvent@0x27242c, cmd_default@0x272440].
+        // Data-received callback is pure slot at vptr+0x0c, as
+        // CommServer::notifyListener emits (adds vptr,#12; ldr [r3]).
+        // Canonical layout in ff_batch8_ffsdk.cpp / ffsdk.cpp.
         virtual ~CommListener();
-        virtual void v1();
-        virtual void onDataReceived(const char *data, int len, bool &closed);
+        virtual void cmdReceived(const std::string &ip, int port,
+                                 const std::string &cmd, std::string &rsp,
+                                 bool &handled);
+        virtual void dataReceived(const char *data, int len, bool &ok) = 0;
+        virtual void deviceEvent(const DeviceEvent &event);
+        virtual int cmd_default(const std::string &ip, int port,
+                                const std::string &cmd, std::string &rsp);
     };
 
+    // +0x00 vptr. Stock _ZTVN5ffsdk10CommServerE @0x60aac0, .rodata, 24B:
+    // [0, _ZTI@0x60aaf8, D1=0, D0=0, __cxa_pure_virtual, __cxa_pure_virtual].
+    // Slots 4/5 are pure start/stop, overridden by NetworkServer
+    // (_ZTVN5ffsdk13NetworkServerE @0x60b830: start@0x2790c4, stop@0x27917c).
+    // CommServer ctor/D1 store vptr 0x60aac8 (2724fa/272542).
     CommMode m_mode;          // +0x04
     Mutex *m_mutex;           // +0x08
     CommListener *m_listener; // +0x0c
 
     virtual ~CommServer();
+    virtual int start() = 0;
+    virtual int stop() = 0;
     void setMode(CommMode mode);
     void notifyListener(const char *data, int len);
 };
@@ -74,7 +94,7 @@ void ffsdk::CommServer::notifyListener(const char *data, int len)
 {
     if (m_listener != 0) {
         bool closed = false;
-        m_listener->onDataReceived(data, len, closed);
+        m_listener->dataReceived(data, len, closed);
         if (closed) {
             fprintf(stderr, "CommServer::notifyListener line %d\n", 142);
             setMode(MODE_NONE);
@@ -172,7 +192,10 @@ int ffsdk::Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *ar
 // CloudClient::run and NetworkManager::write_func_common
 // ============================================================
 
-extern void *cloudClientThreadFunc(void *arg);
+// Stock pthread entry is threadStatus (@0x2c9cb4, _Z12threadStatusPv):
+// CloudClient::run passes 0x2c9cb5 as start routine (0x2c7e8a movw/movt).
+// cloudClientThreadFunc has no .symtab symbol; declare the real one.
+extern void *threadStatus(void *arg);
 
 class CloudClient {
 public:
@@ -187,7 +210,7 @@ public:
 // SYMBOL: _ZN11CloudClient3runEv
 int CloudClient::run()
 {
-    if (pthread_create(&m_thread, &m_attr, cloudClientThreadFunc, this) != 0) {
+    if (pthread_create(&m_thread, &m_attr, threadStatus, this) != 0) {
         std::cerr << "pthread_create error: " << strerror(errno) << std::endl;
         return -1;
     }

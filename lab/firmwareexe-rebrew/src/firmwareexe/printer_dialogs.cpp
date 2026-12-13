@@ -77,6 +77,10 @@ public:
 
 class CustomTemp : public QWidget {
 public:
+    // firmwareExe .symtab: _ZN10CustomTemp14instCustomTempE @0x6a2190,
+    // OBJECT GLOBAL sec26 (.bss), size 4. No CustomTemp::instCustomTemp symbol exists;
+    // UnloadFilament::on_defineType_clicked loads 0x6a2190 (0x11f7a6).
+    static CustomTemp *instCustomTemp;
     uint8_t pad0[0x20];
 
     CustomTemp(QWidget *parent = 0);
@@ -111,12 +115,14 @@ enum Filament_Type {
 
 class SelectFilament : public QWidget {
 public:
+    // firmwareExe .symtab: _ZN14SelectFilament18instSelectFilamentE
+    // @0x6a2068, OBJECT GLOBAL sec26 (.bss), size 4. No SelectFilament::instSelectFilament
+    // symbol exists; UnloadFilament::on_showFilamentType_clicked loads
+    // 0x6a2068 (0x11f6aa).
+    static SelectFilament *instSelectFilament;
     uint8_t pad0[0x1c];
     SelectFilament(QWidget *parent = 0);
 };
-
-extern SelectFilament *g_selectFilament;
-extern CustomTemp *g_customTemp;
 
 class UnloadFilament : public QWidget {
 public:
@@ -151,10 +157,10 @@ void UnloadFilament::on_close_clicked()
 // ADDRESS: FIRMWAREEXE 0x0011f6a8
 void UnloadFilament::on_showFilamentType_clicked()
 {
-    if (!g_selectFilament) {
-        g_selectFilament = new SelectFilament(0);
-        g_selectFilament->setVisible(true);
-        QObject::connect(g_selectFilament, "2sig_confirmType(Filament_Type,int)",
+    if (!SelectFilament::instSelectFilament) {
+        SelectFilament::instSelectFilament = new SelectFilament(0);
+        SelectFilament::instSelectFilament->setVisible(true);
+        QObject::connect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)",
                          this, "1confirmType(Filament_Type,int)");
     }
 }
@@ -162,7 +168,7 @@ void UnloadFilament::on_showFilamentType_clicked()
 // ADDRESS: FIRMWAREEXE 0x0011f704
 void UnloadFilament::confirmType(Filament_Type type, int temp)
 {
-    QObject::disconnect(g_selectFilament, "2sig_confirmType(Filament_Type,int)",
+    QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)",
                         this, "1confirmType(Filament_Type,int)");
     showFilamentType(type);
     m_targetTemp = temp;
@@ -234,10 +240,10 @@ void UnloadFilament::on_btnPET_CF_clicked()
 // ADDRESS: FIRMWAREEXE 0x0011f7a4
 void UnloadFilament::on_defineType_clicked()
 {
-    if (!g_customTemp) {
-        g_customTemp = new CustomTemp(0);
-        g_customTemp->setVisible(true);
-        QObject::connect(g_customTemp, "2sig_sendValue(int)",
+    if (!CustomTemp::instCustomTemp) {
+        CustomTemp::instCustomTemp = new CustomTemp(0);
+        CustomTemp::instCustomTemp->setVisible(true);
+        QObject::connect(CustomTemp::instCustomTemp, "2sig_sendValue(int)",
                          this, "1getTempValue(int)");
     }
 }
@@ -247,7 +253,7 @@ void UnloadFilament::getTempValue(int temp)
 {
     m_targetTemp = temp;
     showFilamentType(Filament_Custom);
-    QObject::disconnect(g_customTemp, "2sig_sendValue(int)",
+    QObject::disconnect(CustomTemp::instCustomTemp, "2sig_sendValue(int)",
                         this, "1getTempValue(int)");
 }
 
@@ -260,7 +266,9 @@ enum dev_action_t {
     DEV_REMOVE = 1
 };
 
-extern void *hotplug_thread_proc(void *arg);
+// Stock thread entry is hotPlugMonitor (@0xcea64, _Z14hotPlugMonitorPv):
+// HotPlug::start passes 0xcea64 as pthread start routine (0xce672).
+extern void *hotPlugMonitor(void *arg);
 
 class HotPlug {
 public:
@@ -296,7 +304,7 @@ bool HotPlug::start()
     if (m_thread != 0) {
         return true;
     }
-    if (pthread_create(&m_thread, 0, hotplug_thread_proc, this) != 0) {
+    if (pthread_create(&m_thread, 0, hotPlugMonitor, this) != 0) {
         perror("HotPlug pthread_create failed");
         return false;
     }
@@ -404,21 +412,28 @@ struct Ui_GuiderLevelPrint {
 
 class GuiderStart : public QWidget {
 public:
+    // firmwareExe .symtab sec26 (.bss) 4B OBJECT _ZN11GuiderStart15instGuiderStartE @0x6a2214.
+    // No GuiderStart::instGuiderStart symbol exists; GuiderLevelPrint::on_back_clicked loads 0x6a2214 (0x191be2).
+    static GuiderStart *instGuiderStart;
     uint8_t pad0[0x14];
     GuiderStart(QWidget *parent = 0);
 };
 
 class GuiderFilament : public QWidget {
 public:
+    // _ZN14GuiderFilament18instGuiderFilamentE @0x6a2228, 4B .bss.
+    // No GuiderFilament::instGuiderFilament symbol exists; GuiderLevelPrint::on_zAutoStop_clicked loads 0x6a2228 (0x191706).
+    static GuiderFilament *instGuiderFilament;
     uint8_t pad0[0x3c];
     GuiderFilament(QWidget *parent = 0);
 };
 
-extern GuiderStart *g_guiderStart;
-extern GuiderFilament *g_guiderFilament;
-
 class GuiderLevelPrint : public QWidget {
 public:
+    // firmwareExe .symtab: _ZN16GuiderLevelPrint20instGuiderLevelPrintE
+    // @0x6a223c, OBJECT GLOBAL sec26 (.bss), size 4. No GuiderLevelPrint::instGuiderLevelPrint
+    // symbol exists; GuiderWifi::on_drop_clicked loads 0x6a223c (0x237baa).
+    static GuiderLevelPrint *instGuiderLevelPrint;
     uint8_t pad0[0x10];
     Ui_GuiderLevelPrint *ui; // +0x14
     uint8_t pad1[0x150];
@@ -433,9 +448,9 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00191704
 void GuiderLevelPrint::on_zAutoStop_clicked()
 {
-    if (!g_guiderFilament) {
-        g_guiderFilament = new GuiderFilament(0);
-        g_guiderFilament->setVisible(true);
+    if (!GuiderFilament::instGuiderFilament) {
+        GuiderFilament::instGuiderFilament = new GuiderFilament(0);
+        GuiderFilament::instGuiderFilament->setVisible(true);
     }
     close();
 }
@@ -452,25 +467,32 @@ void GuiderLevelPrint::on_zAutoAgain_clicked()
 // ADDRESS: FIRMWAREEXE 0x00191be0
 void GuiderLevelPrint::on_back_clicked()
 {
-    if (!g_guiderStart) {
-        g_guiderStart = new GuiderStart(0);
+    if (!GuiderStart::instGuiderStart) {
+        GuiderStart::instGuiderStart = new GuiderStart(0);
     }
-    g_guiderStart->setVisible(true);
+    GuiderStart::instGuiderStart->setVisible(true);
     close();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00191c24
 void GuiderLevelPrint::on_drop_clicked()
 {
-    if (!g_guiderFilament) {
-        g_guiderFilament = new GuiderFilament(0);
-        g_guiderFilament->setVisible(true);
+    if (!GuiderFilament::instGuiderFilament) {
+        GuiderFilament::instGuiderFilament = new GuiderFilament(0);
+        GuiderFilament::instGuiderFilament->setVisible(true);
     }
     close();
 }
 
-extern QWidget *g_oneLableDialog;
-extern GuiderLevelPrint *g_guiderLevelPrint;
+// firmwareExe .symtab: _ZN15WaitMovieDialog19instWaitMovieDialogE
+// @0x6a1dfc, OBJECT GLOBAL sec26 (.bss), size 4. No WaitMovieDialog::instWaitMovieDialog
+// symbol exists; GuiderWifi::closeOneLabelDialog @0x23773c loads 0x6a1dfc
+// (movw 0x1dfc / movt 0x6a). Declared via WaitMovieDialog so the
+// reference emits the same anchor as sibling TUs (ff_batch8_final_o2.cpp).
+class WaitMovieDialog : public QWidget {
+public:
+    static WaitMovieDialog *instWaitMovieDialog;
+};
 
 struct Ui_GuiderWifi {
     uint8_t pad0[0x34];
@@ -512,9 +534,9 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0023773c
 void GuiderWifi::closeOneLabelDialog()
 {
-    if (g_oneLableDialog) {
-        g_oneLableDialog->close();
-        g_oneLableDialog = 0;
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
     }
 }
 
@@ -548,10 +570,10 @@ void GuiderWifi::changeUIForWIFIConnected(QString ssid)
 // ADDRESS: FIRMWAREEXE 0x00237ba8
 void GuiderWifi::on_drop_clicked()
 {
-    if (!g_guiderLevelPrint) {
-        g_guiderLevelPrint = new GuiderLevelPrint(0);
+    if (!GuiderLevelPrint::instGuiderLevelPrint) {
+        GuiderLevelPrint::instGuiderLevelPrint = new GuiderLevelPrint(0);
     }
-    g_guiderLevelPrint->setVisible(true);
+    GuiderLevelPrint::instGuiderLevelPrint->setVisible(true);
     close();
 }
 
