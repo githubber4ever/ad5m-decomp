@@ -69,12 +69,16 @@ struct AppDelayVideoInfo {
     // [r5,#0x20c] @0x1c23d6 (+0x08); corroborated in uploadDelayVideo
     // @0x1c24f4 logging VideoInfo.jobID/authToken/deviceId from the
     // getDelayVideoInfo copy of +0x204/+0x208/+0x20c (@0x1c27a8..).
-    // +0x0c/+0x10 have no evidenced name and stay s_3/s_4.
+    // +0x0c is copied in setDelayVideoInfo (add.w r0,r5,#0x210
+    // @0x1c2224 from AppPostStatus) but never logged there or in
+    // uploadDelayVideo (only jobID/authToken/deviceId strings exist
+    // in .rodata); +0x10 is never copied or read there. Both stay
+    // offset-named s_3/s_4 -- no evidenced name, do not guess.
     std::string jobID;      // +0x00 (ff_batch9_struct_dtors.cpp AppDelayVideoInfo)
     std::string authToken;  // +0x04
     std::string deviceId;   // +0x08
-    std::string s_3;        // +0x0c
-    std::string s_4;        // +0x10
+    std::string s_3;        // +0x0c (copied @0x1c2224, never logged)
+    std::string s_4;        // +0x10 (ctor-init only @0x1b558a)
 };
 
 class QWidget {
@@ -107,6 +111,11 @@ public:
     MqttManager *m_mqttManager;         // +0x298
     HttpCmdManager *m_httpCmdManager;   // +0x29c
     uint8_t pad1[0x28];
+    // +0x2c8/+0x2cc: pair cleared together by initStr/doNimLoginFailed
+    // and by doRegSuccess/doNimConnected (add.w #0x2cc then #0x2c8 with
+    // empty-string constant @0x3a7d10); no .rodata/Qt-meta name found
+    // for either (searched AppClient log strings), so they keep offset
+    // names. Alias check: setDelayVideoInfo logs baseUrl only at +0x2e0.
     std::string m_str2c8;               // +0x2c8
     std::string m_str2cc;               // +0x2cc
     uint8_t pad1b[0x04];

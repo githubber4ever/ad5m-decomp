@@ -22,10 +22,13 @@
 #include <stdlib.h>
 #include <sys/time.h>
 #include <unistd.h>
+#include <pthread.h>
 #include <string>
+#include <vector>
 
 enum Machine_Status {
-    Machine_Status_Idle = 0
+    Machine_Status_Idle = 0,            // ff_batch11_mainwindow.cpp:120
+    Machine_Status_CloudLoading = 16    // (setMainMachineStatus arg)
 };
 
 enum Icon_Type {
@@ -65,13 +68,22 @@ public:
 
 CPowerSavingModeFile &PowerSavingModeFile();
 
+// Flat head (no base named: bodies here only call setMainMachineStatus
+// / getMainNetworkIp and read the stream addrs; naming QMainWindow
+// would change this TU's codegen). Offsets canonical per
+// main_window.cpp / ff_batch11_mainwindow.cpp MainWindow:
+// m_polarStatus @+0x130 is inside their pad0e2 span (+0xfc..+0x140,
+// no evidenced name there either) -- kept offset-named, unused here.
+// m_streamAddr @+0x160 (AppClient::getStreamAddress 0x1b1d3c
+// ldr.w [r3,#0x160]), m_hlsStreamAddr @+0x164 (getHlsStreamAddress
+// 0x1b1dcc ldr.w [r3,#0x164]; ff_batch8_ui_dialogs.cpp same slot).
 class MainWindow {
 public:
     uint8_t pad0[0x130];
-    int m_polarStatus;
+    int m_polarStatus; // +0x130 (canonical pad0e2 interior; no access in this TU)
     uint8_t pad1[0x160 - 0x134];
-    QString m_streamAddr;
-    QString m_hlsStreamAddr;
+    QString m_streamAddr;    // +0x160
+    QString m_hlsStreamAddr; // +0x164
 
     static MainWindow *instMainWindow;
     void setMainMachineStatus(Machine_Status status);
@@ -92,23 +104,33 @@ public:
     void emitCloudDownloadProgressShow(QString a, QString b);
 };
 
+// Canonical layout per ff_batch10_net_cloud.cpp HttpCmdManager
+// (QObject head 8B flat here: no base named, as in ff_batch10's own
+// AppClient note -- naming the stub QObject would churn cleanup
+// codegen for the bodies below). Field types now the real ones:
+// pthread_t m_thread + m_threadStarted, std::vector<AckItem> m_acks
+// (AckItem = 5 std::strings, ackMsg args) instead of byte pads.
+// m_mqttOnline stays volatile (ff_batch11_print_wifi.cpp: target
+// emits ldrb+uxtb; dropping volatile changes codegen). +0x24/+0x28/
+// +0x2c strings returned by getRequestInfo keep offset names
+// (no evidenced names in binary strings or meta strings).
 class HttpCmdManager {
 public:
-    uint8_t pad0[0x08];
-    bool m_stop;        // +0x08 (ff_batch10_net_cloud.cpp HttpCmdManager)
-    volatile bool m_mqttOnline; // +0x09 (ff_batch11_print_wifi.cpp:
-    // volatile so isMqttOnline emits ldrb+uxtb; getRequestInfo reads it
-    // only via m_s24/m_s28/m_s2c below)
-    // +0x0a..0x13 is pthread_t m_thread (+0x0c) + m_threadStarted (+0x10)
-    // in ff_batch10_net_cloud.cpp; opaque here (no body in this TU).
-    uint8_t pad0b[0x14 - 0x0a];
-    QMutex m_mutex;     // +0x14
-    // Ack vector occupies +0x18..+0x24 in ff_batch10_net_cloud.cpp
-    // (std::vector<AckItem> m_acks, 12B); pad here keeps offsets.
-    uint8_t pad1[0x24 - 0x18];
-    // +0x24/+0x28/+0x2c strings returned by getRequestInfo; offsets match
-    // ff_batch10_net_cloud.cpp HttpCmdManager (m_s24/m_s28/m_s2c there too —
-    // no evidenced names in repo, kept offset-named to avoid guessing).
+    struct AckItem {
+        std::string a; // ackMsg args (AppClient::ackCmdResult forwards 5)
+        std::string b;
+        std::string c;
+        std::string d;
+        std::string e;
+    };
+    uint8_t pad0[0x08]; // QObject head (vptr + d_ptr)
+    bool m_stop;                  // +0x08
+    volatile bool m_mqttOnline;   // +0x09
+    pthread_t m_thread;           // +0x0c
+    bool m_threadStarted;         // +0x10
+    uint8_t pad1b[0x14 - 0x11];
+    QMutex m_mutex;               // +0x14
+    std::vector<AckItem> m_acks;  // +0x18 (size 0x0c -> 0x24)
     std::string m_s24; // +0x24
     std::string m_s28; // +0x28
     std::string m_s2c; // +0x2c
@@ -117,27 +139,44 @@ public:
     bool getRequestInfo(std::string &a, std::string &b, std::string &c);
 };
 
+// m_apiDomain is region_domains::appUrl (+0x28): canonical type per
+// ff_batch10_net_cloud.cpp / global_domain_manager.cpp (5 strings
+// appUrl/sliceWeb/web/version/report, names from Config::
+// setRegionDomains key loads). isLanded/getApiDomain read appUrl
+// (empty check / copy at +0x28), so the nested name is evidenced.
+// m_stop is volatile there; sleepUntilDue's `while (!m_stop)` here
+// must stay byte-identical, so volatile is NOT added (verified by
+// rebrew test after this change; ff_batch10's reads are in its TU).
+struct region_domains {
+    std::string appUrl;    // +0x00 (m_apiDomain in this TU's bodies)
+    std::string sliceWeb;  // +0x04
+    std::string web;       // +0x08
+    std::string version;   // +0x0c
+    std::string report;    // +0x10
+};
+
 class GlobalDomainManager {
 public:
-    uint8_t pad0[0x08];
-    bool m_stop; // +0x08 (ff_batch10_net_cloud.cpp GlobalDomainManager)
-    uint8_t pad0b[0x14 - 0x09];
-    QMutex m_mutex; // +0x14
-    // +0x18 is a fourth std::string in ff_batch10_net_cloud.cpp
-    // (m_s18, unused there); pad here keeps m_deviceId at +0x1c.
-    uint8_t pad1[0x1c - 0x18];
+    uint8_t pad0[0x08]; // QObject head
+    bool m_stop;              // +0x08
+    pthread_t m_thread;       // +0x0c
+    bool m_threadStarted;     // +0x10
+    uint8_t pad0b[0x14 - 0x11];
+    QMutex m_mutex;           // +0x14
+    std::string m_s18;        // +0x18 (unused in canonical TU too)
     std::string m_deviceId;   // +0x1c
     std::string m_deviceType; // +0x20
     std::string m_checkCode;  // +0x24
-    std::string m_apiDomain;  // +0x28 (region_domains m_domains there)
-    uint8_t pad1b[0x3c - 0x2c];
+    region_domains m_domains; // +0x28 (5 strings -> +0x3c)
     bool m_forceRefresh;      // +0x3c (sleepUntilDue ldrb [r4,#0x3c])
-    // +0x3d m_b3d, +0x3e m_fastRefresh, +0x40 m_failCount in
-    // ff_batch10_net_cloud.cpp; opaque here (sleepUntilDue touches none).
-    uint8_t pad1c[0x48 - 0x3d];
+    bool m_b3d;               // +0x3d
+    bool m_fastRefresh;       // +0x3e
+    uint8_t pad_fail[0x01];   // +0x3f (align m_failCount)
+    uint32_t m_failCount;     // +0x40
+    uint8_t pad_next[0x04];   // +0x44..+0x47 (align m_nextRefreshMs)
     uint64_t m_nextRefreshMs; // +0x48
     uint64_t m_rngState;      // +0x50
-    int m_emptyDataCount;     // +0x58
+    uint32_t m_emptyDataCount; // +0x58
 
     void resetEmptyDataCount();
     bool isLanded();
@@ -422,7 +461,7 @@ void GlobalDomainManager::resetEmptyDataCount()
 bool GlobalDomainManager::isLanded()
 {
     QMutexLocker locker(&m_mutex);
-    return !m_apiDomain.empty();
+    return !m_domains.appUrl.empty();
 }
 
 // ADDRESS: FIRMWAREEXE 0x001defc4
@@ -430,7 +469,7 @@ bool GlobalDomainManager::isLanded()
 std::string GlobalDomainManager::getApiDomain()
 {
     QMutexLocker locker(&m_mutex);
-    return m_apiDomain;
+    return m_domains.appUrl;
 }
 
 // ADDRESS: FIRMWAREEXE 0x001df15c

@@ -119,6 +119,18 @@ int downloadProgress(void *ptr, double totalToDownload, double nowDownloaded,
 // Settings::setCalibratonButtonEnable & on_zAutoStop_clicked
 // ============================================================
 
+// QWidget stub: only the vtable slot preAutoCalibration uses is
+// named (slot 13, +0x34 via ldr [r3,#52] @0x7ac8c); the v0..v12
+// filler slots keep setVisible at +0x34 exactly as before.
+// QTabWidget/QLabel are real Qt types per Ui_Settings setupUi
+// @0x834c4 (settings_ui.cpp: tabWidget QTabWidget* +0x00,
+// remain QLabel* +0x108 "remain"). The +0x108 widget is `remain`
+// (setupUi str.w [r4,#0x108] @0x85c52, objectName @0x3a2658),
+// NOT ff_batch11_kb_temp.cpp's partial Ui::Settings calibration-
+// Widget view (different struct, same offset by coincidence in
+// that TU's pad layout) -- preAutoCalibration setVisible(true) on
+// ui+0x108 is the remain label countdown widget. Renaming the
+// member to remain is codegen-neutral (same pointer slot).
 class QWidget {
 public:
     virtual void v0();
@@ -138,16 +150,25 @@ public:
     void setEnabled(bool enable);
 };
 
+class QTabWidget {
+public:
+    void setEnabled(bool enable);
+};
+
 class QLabel {
 public:
     void setText(const QString &text);
 };
 
 struct SettingsUi {
-    QWidget *tabWidget; // +0x00
+    QTabWidget *tabWidget; // +0x00 (Ui_Settings, settings_ui.cpp)
     uint8_t pad04[0x108 - 0x04];
-    // calibrationWidget at +0x108 (ff_batch11_kb_temp.cpp Ui::Settings)
-    QWidget *calibrationWidget; // +0x108
+    // +0x108 "remain" in stock Ui_Settings (QLabel*, setupUi
+    // @0x85c52): typed QWidget* here because preAutoCalibration
+    // dispatches setVisible through the QWidget vtable (+0x34);
+    // typing it QLabel* dropped that dispatch to a direct call
+    // (110B vs 146B SIZE_MISMATCH, verified). Pointer slot only.
+    QWidget *remain; // +0x108 "remain"
 };
 
 class SerialObject {
@@ -167,9 +188,18 @@ public:
 // (QWidget base at +0x00..0x14, vptr incl.): m_serial +0x14, ui +0x18, mesh data +0x4c,
 // m_calibrating +0x1e8. _ZTI8Settings base is _ZTI7QDialog (0x3d5f00),
 // _ZTV8Settings first entries are _ZThn8 thunks: QWidget subobject +8.
-// +0x40/+0x44 are floats there (m_unk40/m_unk44); named m_recommendX/Y
-// after the Settings::doRecommendX/Y slots (flashforge_ui.cpp), as
-// preAutoCalibration only zeroes them.
+// Base here stays the QObject stub above (no QDialog/QWidget data
+// added, so +0x14/+0x18 offsets are unchanged and the +0x34
+// setVisible dispatch in preAutoCalibration is untouched).
+// +0x40/+0x44 floats are zeroed by preAutoCalibration
+// (str [r0,#0x40] @0x7ac32, str [r0,#0x44] @0x7ac34) and nothing
+// else in this TU. They keep the m_recommendX/Y names from
+// ff_batch11_kb_temp.cpp, but the old provenance claim was wrong:
+// Settings::doRecommendX/Y @0x7b608/0x7b60c are empty stubs
+// (bx lr) and touch no field; the qt_meta strings
+// sig_recommendX/Y name signals, not these floats. No .rodata
+// field-name evidence for +0x40/+0x44 was found -- treat the
+// names as provisional labels for the zeroed float pair only.
 struct MeshPoint {
     float x;
     float y;
@@ -309,6 +339,6 @@ void Settings::preAutoCalibration()
         m_meshLabels[i]->setText(QString("0.00"));
     }
     m_calibrating = true;
-    ui->calibrationWidget->setVisible(true);
+    ui->remain->setVisible(true);
     QTimer::singleShot(100, this, "1doAutoCalibration()");
 }
