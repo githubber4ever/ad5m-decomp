@@ -4,6 +4,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+// AlibabaCloud OSS tinyxml2: DynArray/MemPoolT explicit
+// instantiations + XMLPrinter helpers.
+// -O0 -std=gnu++11 -fno-exceptions -fPIC; VA 0x0034d6a0-0x0034febc.
+
 namespace AlibabaCloud {
 namespace OSS {
 namespace tinyxml2 {

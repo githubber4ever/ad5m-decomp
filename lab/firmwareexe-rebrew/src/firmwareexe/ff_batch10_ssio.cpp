@@ -6,6 +6,10 @@
 #include <map>
 #include <memory>
 
+// sio_message.h: ssio::message hierarchy (message + int/double/string/
+// object_message). All 26 functions share -O2 -std=gnu++11; VA range is
+// contiguous 0x0016af70-0x0016b754. Kept in one class-owned TU; the
+// in-class string_message destructor must stay inline (see below).
 namespace ssio {
 
 class message {

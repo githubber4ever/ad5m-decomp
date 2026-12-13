@@ -6,6 +6,10 @@
 #include <iostream>
 #include <functional>
 
+// AlibabaCloud OSS core types: error/credentials/part/url/http
+// accessors. -O0 -std=gnu++11 -fno-exceptions.
+// VA spans 0x002d6834-0x0036d8cc.
+
 namespace AlibabaCloud {
 namespace OSS {
 

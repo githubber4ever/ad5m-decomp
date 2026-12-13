@@ -1,3 +1,5 @@
+// moc_guiderStart.cpp: GuiderStart meta-object TU (qt_static_metacall +
+// qt_metacall for on_Next_clicked/on_back_clicked/on_drop_clicked).
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

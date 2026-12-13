@@ -1,6 +1,10 @@
 #include <stdint.h>
 #include <string>
 
+// Struct destructors grab-bag: 31 unrelated POD/string-struct
+// dtors with scattered VAs (no shared original TU). Kept together
+// only as verified -O2 -std=gnu++11 dtors; do not merge with -O0 TUs.
+
 class UpdateManager {
 public:
     struct download_packet_info {

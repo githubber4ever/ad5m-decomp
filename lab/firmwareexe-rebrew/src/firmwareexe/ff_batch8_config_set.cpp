@@ -1,6 +1,9 @@
 #include <stdint.h>
 #include <string>
 
+// Config.cpp (setter half): Config setters, VA-contiguous
+// 0x000ed010-0x000f4928, all -O2 -std=gnu++11. Pair with ff_batch8_config_get.cpp.
+
 namespace ffsdk {
 class Mutex {
 public:
