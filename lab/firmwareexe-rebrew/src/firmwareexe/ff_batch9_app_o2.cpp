@@ -18,13 +18,13 @@
 // SYMBOL: _Z17restartWifiDevicev
 void restartWifiDevice()
 {
-    system("cmd1");
-    system("cmd2");
-    system("cmd3");
-    system("cmd4");
-    system("cmd5");
-    system("cmd6");
-    system("cmd7");
+    system("echo 203 > /sys/class/gpio/export");
+    system("echo out > /sys/class/gpio/gpio203/direction");
+    system("echo 0 > /sys/class/gpio/gpio203/value");
+    system("sleep 5");
+    system("echo 1 > /sys/class/gpio/gpio203/value");
+    system("sleep 1");
+    system("echo 203 > /sys/class/gpio/unexport");
     sync();
 }
 

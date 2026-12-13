@@ -4,7 +4,7 @@ Eboard-20231012.hex) from a stock FlashForge AD5M/AD5M Pro OTA archive, decode
 the Intel HEX Eboard image, verify pinned SHA-256 digests, and wrap both raw
 flash images into minimal ELF32 ARM Thumb-2 executables for Rebrew.
 
-Outputs (all under untracked build/mcu-rebrew/ by default):
+Outputs (all under untracked original/mcu-rebrew/ by default):
   - Mainboard-20230831.bin  (38,812 B, flash @ 0x08000000)
   - Mainboard-20230831.elf  (ELF32 ET_EXEC EM_ARM, .text @ 0x08000000)
   - Eboard-20231012.hex     (94,590 B, Intel HEX)
@@ -240,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
             "Extract Mainboard-20230831.bin and Eboard-20231012.hex from a FlashForge "
-            "OTA archive into build/mcu-rebrew/ and wrap them as ELF32 ARM Thumb-2 images."
+            "OTA archive into original/mcu-rebrew/ and wrap them as ELF32 ARM Thumb-2 images."
         )
     )
     parser.add_argument(

@@ -704,7 +704,7 @@ void MainWindow::updateMainwindow()
 void MainWindow::clearNimLog()
 {
     if (!Print::instPrint) {
-        system("rm -rf /tmp/nim_log/*");
+        system("/opt/freecach.sh");
     }
 }
 
