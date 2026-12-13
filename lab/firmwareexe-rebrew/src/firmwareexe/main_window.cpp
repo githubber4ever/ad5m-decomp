@@ -374,6 +374,7 @@ void MainWindow::testPrint()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00044c74
+// SYMBOL: _ZN10MainWindow6goHomeEv
 void MainWindow::goHome()
 {
     m_serial->homeManager(true, true, true);
@@ -495,6 +496,7 @@ Move_Mode MainWindow::getMoveMode()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000451c0
+// SYMBOL: _ZN10MainWindow15slotConnectLostEv
 void MainWindow::slotConnectLost()
 {
     if (g_qrencodeApp) {
@@ -529,6 +531,7 @@ void MainWindow::doFacadeOpenFinish(bool ok)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00045768
+// SYMBOL: _ZN10MainWindow17sendRtmpH264FrameEPhi
 bool MainWindow::sendRtmpH264Frame(unsigned char *data, int len)
 {
     m_rtmpMutex.lock();
@@ -567,6 +570,7 @@ void MainWindow::cameraOpenDelay()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00045888
+// SYMBOL: _ZN10MainWindow19dialogUpdateProcessEi
 void MainWindow::dialogUpdateProcess(int val)
 {
     if (g_cloudDownloadProgress) {
@@ -575,12 +579,14 @@ void MainWindow::dialogUpdateProcess(int val)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004589c
+// SYMBOL: _ZN10MainWindow22slot_changePrinterNameEv
 void MainWindow::slot_changePrinterName()
 {
     g_mainWindow->setPrinterName();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000458ac
+// SYMBOL: _ZN10MainWindow24hideDynamicWaitingDialogEv
 void MainWindow::hideDynamicWaitingDialog()
 {
     if (g_waitDialog) {
@@ -613,6 +619,7 @@ void MainWindow::initFanRunInfo()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00046148
+// SYMBOL: _ZN10MainWindow16getHomeCompletedEv
 bool MainWindow::getHomeCompleted()
 {
     pthread_mutex_lock(&m_homeMutex);
@@ -622,6 +629,7 @@ bool MainWindow::getHomeCompleted()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00046168
+// SYMBOL: _ZN10MainWindow17doUpdateLedStatusEv
 void MainWindow::doUpdateLedStatus()
 {
     if (Home::instHome) {
@@ -687,6 +695,7 @@ void MainWindow::updateMainwindow()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00046580
+// SYMBOL: _ZN10MainWindow11clearNimLogEv
 void MainWindow::clearNimLog()
 {
     if (!Print::instPrint) {
@@ -708,6 +717,7 @@ void MainWindow::updatePrinterName()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000465a8
+// SYMBOL: _ZN10MainWindow20setOperationFilamentEb
 void MainWindow::setOperationFilament(bool b)
 {
     m_opFilament = b;
@@ -747,6 +757,7 @@ void MainWindow::on_top_bed_released()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00048b80
+// SYMBOL: _ZN10MainWindow16setPrintFileNameE7QString
 void MainWindow::setPrintFileName(QString name)
 {
     m_fileNameMutex.lock();
@@ -755,6 +766,7 @@ void MainWindow::setPrintFileName(QString name)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00050424
+// SYMBOL: _ZN10MainWindow17actionVideoStreamESs
 void MainWindow::actionVideoStream(std::string action)
 {
     if (action == "open") {
@@ -776,6 +788,7 @@ void MainWindow::checkWifiSuccess(QString ssid)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00058f14
+// SYMBOL: _ZN10MainWindow22on_calibration_clickedEv
 void MainWindow::on_calibration_clicked()
 {
     pthread_mutex_lock(&m_pageMutex);
