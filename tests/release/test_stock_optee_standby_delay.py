@@ -1,5 +1,6 @@
 """Check standby loop bytes, register behavior and requested delay counts."""
 import hashlib
+import os
 from pathlib import Path
 import re
 import shutil
@@ -11,23 +12,30 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'vendor/optee/standby-src'
 
 
-def _primary_root():
+def _find_cross():
+    pinned = ('vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-'
+              'gnueabi/bin/arm-linux-gnueabi-')
+    candidates = [os.environ.get('CROSS_COMPILE', ''), str(ROOT / pinned)]
     # Worktrees share toolchains via primary checkout (cf. tools/setup.sh PRIMARY_ROOT).
     try:
-        common = (ROOT / subprocess.check_output(
+        common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
-            stderr=subprocess.DEVNULL).strip()).resolve()
-    except Exception:
-        return None
-    primary = common.parent
-    return primary if primary != ROOT else None
+            stderr=subprocess.DEVNULL).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+        common = ''
+    if common:
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = ROOT / common_path
+        candidates.append(str(common_path.resolve().parent / pinned))
+    for prefix in candidates:
+        if prefix and Path(prefix + 'gcc').is_file():
+            return prefix
+    # PATH-relative CROSS_COMPILE must survive so skipUnless can find it.
+    return candidates[0] or candidates[1]
 
 
-_PRIMARY = _primary_root()
-_TOOLCHAIN_ROOT = _PRIMARY if _PRIMARY and (
-    _PRIMARY / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-gcc'
-).is_file() else ROOT
-CROSS = str(_TOOLCHAIN_ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+CROSS = _find_cross()
 
 
 @unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
