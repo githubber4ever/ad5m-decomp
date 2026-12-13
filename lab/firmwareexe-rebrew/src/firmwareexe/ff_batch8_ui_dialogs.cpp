@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <unistd.h>
+#include <pthread.h>
 #include <string>
 
 // Local Qt stubs (this TU predates the Qt-header batch-11 pattern and its
@@ -271,11 +272,56 @@ public:
 
 // MainWindow/UpdateManager hoisted above AppClient helpers (same TU):
 // getHlsStreamAddress/doNimLogouted dereference MainWindow::instMainWindow.
+// Canonical QMutex head (Qt 4.8.6 qmutex.h: single QMutexPrivate* d,
+// 4B; ff_batch11_mainwindow.cpp/main_window.cpp QMutex members at
+// +0x168/+0x170 are followed by pointers at +0x16c/+0x174).
+class QMutex {
+    void *d;
+public:
+    QMutex();
+    ~QMutex();
+    void lock();
+    void unlock();
+};
+class RTMPControl;
+class HotPlug;
+struct Ui_MainWindow;
+class SerialObject;
+class NimManager;
+class MqttManager;
+namespace Ui {
+struct UpdateMainDialog;
+struct GuiderFilament;
+struct ExtruderTypeInfo;
+}
 class MainWindow {
 public:
-    uint8_t pad0[0x164];
+    // Sparse fields per canonical siblings (offsets unchanged):
+    // m_streamAddr/m_hlsStreamAddr ff_batch11_serial_app.cpp
+    // MainWindow; +0x168..+0x1ac consensus of main_window.cpp and
+    // ff_batch11_mainwindow.cpp MainWindow (divergent +0x1b4..
+    // region left as pad below). m_updateMgr +0x2e4 per
+    // ff_batch11_dialogs.cpp MainWindow.
+    uint8_t pad0[0x160];
+    QString m_streamAddr;    // +0x160 (ff_batch11_serial_app.cpp)
     QString m_hlsStreamAddr; // +0x164
-    uint8_t pad1[0x2d0 - 0x168];
+    QMutex m_ailiMutex;            // +0x168 (ff_batch11_mainwindow.cpp)
+    RTMPControl *m_rtmpControl;    // +0x16c
+    QMutex m_rtmpMutex;            // +0x170
+    pthread_mutex_t m_cameraMutex; // +0x174 (size 0x18 -> 0x18c)
+    bool m_cameraOpBusy;           // +0x18c
+    uint8_t pad1a[0x198 - 0x18d];
+    Ui_MainWindow *ui;             // +0x198
+    uint8_t pad1b[0x1a0 - 0x19c];  // MainWidget +0x19c in siblings, unnamed here
+    bool m_isError;                // +0x1a0
+    uint8_t pad1c[0x03];
+    int m_errorCode;               // +0x1a4
+    bool m_printStatus;            // +0x1a8
+    uint8_t pad1d[0x01];
+    bool m_cameraExist;            // +0x1aa (ff_batch11_mainwindow.cpp)
+    uint8_t pad1e[0x01];
+    HotPlug *m_hotPlug;            // +0x1ac (ff_batch11_mainwindow.cpp)
+    uint8_t pad1[0x2d0 - 0x1b0];
     ServerListener *m_serverListener; // +0x2d0
     uint8_t pad2[0x2e4 - 0x2d4];
     UpdateManager *m_updateMgr; // +0x2e4
@@ -389,13 +435,22 @@ class UpdateMainDialog;
 // MainWindow::instMainWindow @0x006a1878 and
 // UpdateMainDialog::instUpdateMainDialog @0x006a21b4 (both size 4 .bss).
 
-// Verified by RTTI (_ZTI16UpdateMainDialog base == _ZTI7QDialog;
-// ctor stores bool args at +0x1c/+0x1d, ui at +0x14).
+// Verified by RTTI (_ZTI16UpdateMainDialog base == _ZTI7QDialog) and
+// ctor 0x00183300 (strb args +0x1c/+0x1d, ui new +0x20, strb +0x24/
+// +0x25, timer new +0x28, m_first +0x2c); m_isForce +0x1d per
+// ff_batch11_dialogs.cpp UpdateMainDialog (ui +0x20 there too).
 class UpdateMainDialog : public QDialog {
 public:
-    uint8_t pad[0x24];
-    QTimer *m_timer; // +0x28
-    bool m_first;    // +0x2c
+    uint8_t pad0[0x1c - sizeof(QDialog)];
+    bool m_isForce2;    // +0x1c (ctor bool arg 1; name unverified)
+    bool m_isForce;     // +0x1d (ff_batch11_dialogs.cpp)
+    uint8_t pad1[0x02];
+    Ui::UpdateMainDialog *ui; // +0x20 (ctor str +0x20; ff_batch11_dialogs.cpp)
+    bool m_b24;         // +0x24 (ctor strb +0x24/+0x25; names unverified)
+    bool m_b25;         // +0x25
+    uint8_t pad3[0x02];
+    QTimer *m_timer;    // +0x28 (ctor str +0x28)
+    bool m_first;       // +0x2c (ctor strb +0x2c)
 
     static UpdateMainDialog *instUpdateMainDialog;
     int updateProcess();
@@ -428,7 +483,15 @@ void UpdateMainDialog::showCheckProgress()
 
 class GuiderFilament : public QDialog {
 public:
-    uint8_t pad[0x3c];
+    // Head per ff_batch11_dialogs.cpp GuiderFilament (ui +0x14,
+    // m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20, pad to +0x40;
+    // only singleton/setVisible used here, offsets unchanged).
+    uint8_t pad0[0x14 - sizeof(QDialog)];
+    Ui::GuiderFilament *ui; // +0x14
+    QTimer *m_timer;        // +0x18
+    SerialObject *m_serial; // +0x1c
+    int m_targetTemp;       // +0x20
+    uint8_t pad1[0x40 - 0x24];
     GuiderFilament(QWidget *parent = 0);
     // _ZTI14GuiderFilament base == _ZTI7QDialog (not QWidget); singleton
     // _ZN14GuiderFilament18instGuiderFilamentE @0x006a2228 size 4 .bss
@@ -437,6 +500,8 @@ public:
 
 class GuiderLevelPrint : public QDialog {
 public:
+    // Ui head: waitWidget +0x24 (ldr [r3,#0x24] in preAutoCalibration
+    // 0x001906e4/goLoadFilament 0x001916a8); other slots unnamed.
     struct Ui {
         void *pad[9];
         QWidget *waitWidget; // +0x24
@@ -444,14 +509,21 @@ public:
     struct Point {
         float x, y, z;
     };
-    uint8_t pad0[0x10];
+    // Canonical head per ff_batch11_dialogs.cpp/printer_dialogs.cpp
+    // GuiderLevelPrint (ui +0x14, m_serial +0x18) and ctor 0x00193b20
+    // (ui str +0x14), 0x00193c9e (counts +0x148/+0x14c), 0x00193dc6
+    // (timer +0x150), +0x154 m_state (ff_batch11_dialogs.cpp
+    // m_remainTime +0x154; goLoadFilament stores 0 there). Points
+    // +0x1c.. zeroed in preAutoCalibration (str.w loop); count ranges
+    // +0x148/+0x14c stored 0 in preAutoCalibration/ctor.
+    uint8_t pad0[0x14 - sizeof(QDialog)];
     Ui *ui;                 // +0x14
-    uint8_t pad1[0x04];
-    Point m_points[25];     // +0x1c .. +0x148
+    SerialObject *m_serial; // +0x18 (ff_batch11_dialogs.cpp)
+    Point m_points[25];     // +0x1c .. +0x148 (preAutoCalibration zeroes 25)
     int m_cnt1;             // +0x148
     int m_cnt2;             // +0x14c
     QTimer *m_timer;        // +0x150
-    int m_state;            // +0x154
+    int m_state;            // +0x154 (goLoadFilament stores 0)
 
     void preAutoCalibration();
     void goLoadFilament();
@@ -493,7 +565,10 @@ void GuiderLevelPrint::goLoadFilament()
 
 class Language : public QDialog {
 public:
-    uint8_t pad[0x14];
+    // Canonical ui +0x14 (ff_batch11_kb_temp.cpp ExtruderTypeInfo
+    // pattern; printer_dialogs.cpp GuiderLevelPrint ui +0x14).
+    uint8_t pad0[0x14 - sizeof(QDialog)];
+    void *ui; // +0x14 (type unnamed in this TU)
     Language(QWidget *parent = 0);
     // _ZN8Language12instLanguageE @0x006a20c4 size 4 .bss (no g_language in .symtab)
     static Language *instLanguage;
@@ -517,7 +592,10 @@ void MachineInfo::on_btnLanguage_clicked()
 
 class ExtruderTypeInfo : public QDialog {
 public:
-    uint8_t pad[0x14];
+    // Canonical ui +0x14 (ff_batch11_kb_temp.cpp ExtruderTypeInfo:
+    // Ui::ExtruderTypeInfo *ui first member).
+    uint8_t pad0[0x14 - sizeof(QDialog)];
+    Ui::ExtruderTypeInfo *ui; // +0x14
     ExtruderTypeInfo(QWidget *parent = 0);
     // _ZN16ExtruderTypeInfo20instExtruderTypeInfoE @0x006a2388 size 4 .bss
     static ExtruderTypeInfo *instExtruderTypeInfo;
@@ -536,11 +614,12 @@ void MachineInfo::on_btnExtruderType_clicked()
 class SelectFilament : public QDialog {
 public:
     // Canonical head (language_filament_ui.cpp SelectFilament + binary
-    // on_btnPLA_clicked 0x001195ec: str [this+0x18]=temp, [this+0x1c]=type):
-    // pad to +0x18, m_temp +0x18, m_type +0x1c. Singleton only used here.
-    uint8_t pad0[0x14]; // +0x04..+0x17 (vptr at +0x00 in this TU's stub)
+    // on_btnPLA_clicked 0x001195ec: str [this+0x18]=temp, [this+0x1c]=type;
+    // Filament_Type in language_filament_ui.cpp, int here, no enum in
+    // this TU). Singleton only used here.
+    uint8_t pad0[0x18 - sizeof(QDialog)];
     int m_temp; // +0x18
-    int m_type; // +0x1c (Filament_Type; int here, no enum in this TU)
+    int m_type; // +0x1c (Filament_Type)
     SelectFilament(QWidget *parent = 0);
     // _ZTI14SelectFilament base == _ZTI7QDialog (not QWidget); singleton
     // _ZN14SelectFilament18instSelectFilamentE @0x006a2068 size 4 .bss
@@ -625,29 +704,59 @@ public:
 
 class HttpCmdManager {
 public:
+    // +0x08 m_stop per ff_batch11_serial_app.cpp HttpCmdManager
+    // (ff_batch10_net_cloud.cpp); only stop() used here.
+    uint8_t pad0[0x08];
+    bool m_stop; // +0x08
     void stop();
 };
 
 // ServerListener decl hoisted above with MainWindow (see TU layout).
 
+struct AppDelayVideoInfo {
+    std::string jobID;     // +0x00 (app_client.cpp; names from debug strings)
+    std::string authToken; // +0x04
+    std::string deviceId;  // +0x08
+    std::string s_3;       // +0x0c (no evidenced name)
+    std::string s_4;       // +0x10
+};
+
 class AppClient : public QObject {
 public:
+    // Sparse fields per canonical app_client.cpp AppClient (offsets
+    // unchanged; +0x08 m_isCnt per ff_batch11_mainwindow.cpp and
+    // strb [r5,#8] in doNimDisconnected 0x001b9ae4; +0x268/+0x269
+    // strb in appNimStop/doNimLogoutPre/doNimLogouted; +0x270/+0x298
+    // Nim/Mqtt managers, +0x2d4/+0x2dc/+0x2e0, +0x304 mutex named in
+    // app_client.cpp only). m_str2c8/m_str2cc names unverified,
+    // kept per app_client.cpp precedent.
     uint8_t pad0[0x08 - sizeof(QObject)];
-    bool m_isCnt;        // +0x08 (ff_batch11_mainwindow.cpp precedent;
-                         // doNimDisconnected clears it at +8)
-    uint8_t pad0b[0x268 - 0x09];
+    bool m_isCnt;        // +0x08
+    uint8_t pad0a[0x204 - 0x09];
+    AppDelayVideoInfo m_delayVideoInfo; // +0x204 (size 0x14 -> 0x218)
+    uint8_t pad0b[0x268 - 0x218];
     bool m_nimBind;      // +0x268
     bool m_nimOnline;    // +0x269
-    uint8_t pad1[0x29c - 0x26a];
+    uint8_t pad0c[0x270 - 0x26a];
+    NimManager *m_nimManager; // +0x270 (app_client.cpp)
+    uint8_t pad1a[0x298 - 0x274];
+    MqttManager *m_mqttManager; // +0x298 (app_client.cpp)
     HttpCmdManager *m_httpCmdManager; // +0x29c
-    uint8_t pad2[0x2c8 - 0x2a0];
+    uint8_t pad1[0x2c8 - 0x2a0];
     std::string m_str2c8; // +0x2c8 (4B std::string, pre-dual-ABI; cleared with
-                          // +0x2cc in initStr 0x001b113c/appNimStop 0x001b8e58;
-                          // name unverified, kept per app_client.cpp precedent)
+                          // +0x2cc in initStr 0x001b113c/appNimStop 0x001b8e58)
     std::string m_str2cc; // +0x2cc (4B std::string; same evidence as +0x2c8)
-    uint8_t pad3[0x2fc - 0x2d0];
+    uint8_t pad2a[0x04];
+    int m_downloadProgress; // +0x2d4 (app_client.cpp)
+    uint8_t pad2b[0x04];
+    bool m_quickPost;    // +0x2dc (app_client.cpp)
+    uint8_t pad2c[0x03];
+    std::string m_baseUrl; // +0x2e0 (app_client.cpp)
+    pthread_mutex_t m_baseUrlMutex; // +0x2e4 (size 0x18 -> 0x2fc)
     GlobalDomainManager *m_domainMgr; // +0x2fc
-    uint8_t pad4[0x400 - 0x300];
+    uint8_t pad3[0x04];
+    pthread_mutex_t m_regMutex; // +0x304 (size 0x18 -> 0x31c; app_client.cpp)
+    uint8_t pad4[0x400 - 0x31c];
     int m_retryTimes;    // +0x400
     uint8_t pad5[0x440 - 0x404];
     bool m_connected;    // +0x440
