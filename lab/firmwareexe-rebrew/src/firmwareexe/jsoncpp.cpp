@@ -1,6 +1,12 @@
-// TU layout: Json (jsoncpp) library TU, -O0 -std=gnu++11 (43 rows:
-// 38 EXACT + 5 RELOC in rebrew-functions.toml). Anchored definitions
-// VA-ordered throughout. Original split (symtab FILE blocks of the
+// TU layout: Json (jsoncpp) library TU, -O0 -std=gnu++11 (43 rows;
+// 35 EXACT + 8 RELOC on retest). Anchored definitions VA-ordered
+// throughout, except the three CZString move/copy bodies
+// (0x002ae010/0x002ae0a8/0x002ae0d0), which carry no ADDRESS anchor:
+// their stored names keep a "(CZString&&)"/"(const CZString&)"
+// suffix no anchor name can carry, so an anchor makes rebrew skip
+// the row (name check). Without anchors the stored rows bind by
+// file and test EXACT; re-adding anchors needs a metadata rename
+// to the bare names first. Original split (symtab FILE blocks of the
 // global-copy twin, Json 0x002ad534..0x002c3114): json_value.cpp FILE
 // = iterator/Value/CZString/StaticString/setType block
 // (0x002ad7d8..0x002b2674 incl. initBasic 0x002b04a8), json_reader.cpp
@@ -240,16 +246,12 @@ Json::Value::CommentInfo::CommentInfo()
 {
 }
 
-// ADDRESS: FIRMWAREEXE 0x002ae010
-// SYMBOL: _ZN4Json5Value8CZStringC2EOS1_
 Json::Value::CZString::CZString(CZString &&other)
     : cstr_(other.cstr_), index_(other.index_)
 {
     other.cstr_ = 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002ae0a8
-// SYMBOL: _ZN4Json5Value8CZStringaSERKS1_
 Json::Value::CZString &Json::Value::CZString::operator=(const CZString &other)
 {
     cstr_ = other.cstr_;
@@ -257,8 +259,6 @@ Json::Value::CZString &Json::Value::CZString::operator=(const CZString &other)
     return *this;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002ae0d0
-// SYMBOL: _ZN4Json5Value8CZStringaSEOS1_
 Json::Value::CZString &Json::Value::CZString::operator=(CZString &&other)
 {
     cstr_ = other.cstr_;
