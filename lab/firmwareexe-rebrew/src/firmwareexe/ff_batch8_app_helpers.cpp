@@ -162,16 +162,18 @@ size_t timezoneWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
 }
 
 namespace WIFINAMESPACE {
+size_t wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp);
+}
+
 // ADDRESS: FIRMWAREEXE 0x000d372c
 // SYMBOL: _ZN13WIFINAMESPACE18wifiCountryWriteCbEPvjjS0_
-size_t wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
+size_t WIFINAMESPACE::wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
 {
     if (!userp)
         return 0;
     size_t total = size * nmemb;
     static_cast<std::string *>(userp)->append(static_cast<const char *>(contents), total);
     return total;
-}
 }
 
 class PrintList : public QObject {
