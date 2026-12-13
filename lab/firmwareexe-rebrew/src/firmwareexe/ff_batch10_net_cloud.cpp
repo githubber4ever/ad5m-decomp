@@ -15,10 +15,12 @@
 // (stock paths via `rebrew source units`: ../source/common/
 // UpdateManager.cpp, ../source/common/DownLoadFile.cpp,
 // ../source/app/appClient.cpp, ../source/app/nimManager.cpp)
-// cluster (rebrew-functions.toml: 18 file-bound rows plus the bare
-// 0x001dec3c GlobalDomainManager ctor row, all sharing these cflags and
-// verified RELOC; the bare row has no file/kind fields, so `rebrew test
-// --all` skips it until `rebrew source register` binds it to this TU).
+// cluster (rebrew-functions.toml: 19 rows sharing these cflags and
+// verified RELOC; `rebrew test` on this TU checks all 19 annotations
+// including 0x001dec3c GlobalDomainManager ctor, whose toml row
+// lacks file/kind fields but is counted in `rebrew test --all`
+// (4426 tested) -- binding it needs `rebrew source register` on
+// this file, which is out of this TU's scope).
 // All class decls hoisted above; anchored
 // bodies emitted in VA order grouped by owning class (UpdateManager
 // 0x156640..0x158ec8, DownLoadFile 0x16beb4, AppClient
