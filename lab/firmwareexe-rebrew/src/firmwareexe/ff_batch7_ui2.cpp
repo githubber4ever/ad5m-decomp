@@ -189,6 +189,19 @@ void CopyProgressCBResult(int a, int b)
     ShowFileList *inst = *reinterpret_cast<ShowFileList **>(g_iconPathAnchorShowFileList + 16);
     inst->copyProcess(a, b);
 }
+// Copy-callback pair (consolidated here; both load TU-local
+// ICON_PATH+16, see extern anchors above). Stock VA 0x16f61c sits
+// between CloudDownLoadProgress/UpdateFirmwareDialog; grouped with
+// its pair so the two callbacks read as one cluster.
+// ADDRESS: FIRMWAREEXE 0x0016f61c
+// SYMBOL: _Z20CameraCopyProgressCBii
+void CameraCopyProgressCB(int a, int b)
+{
+    ShowCameraPicture *inst = *reinterpret_cast<ShowCameraPicture **>(g_iconPathAnchorShowCameraPicture + 16);
+    inst->copyProcess(a, b);
+}
+
+
 
 // ============================================================
 // Dialog accept/close/refresh slots
@@ -339,17 +352,6 @@ void CloudDownLoadProgress::closeEvent(QCloseEvent *e)
 {
     CloudDownLoadProgress::instCloudDownLoadProgress = 0;
     e->accept();
-}
-
-// CameraCopyProgressCB (0x0016f61c) sits at its stock VA between
-// CloudDownLoadProgress::closeEvent (0x0012dea4) and UpdateFirmwareDialog
-// (0x001804d0); it belongs to the ShowCameraPicture TU, not Home's.
-// ADDRESS: FIRMWAREEXE 0x0016f61c
-// SYMBOL: _Z20CameraCopyProgressCBii
-void CameraCopyProgressCB(int a, int b)
-{
-    ShowCameraPicture *inst = *reinterpret_cast<ShowCameraPicture **>(g_iconPathAnchorShowCameraPicture + 16);
-    inst->copyProcess(a, b);
 }
 
 class UpdateFirmwareDialog : public QDialog {

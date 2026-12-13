@@ -401,7 +401,12 @@ private:
     bool _elementJustOpened; // +0x04
 };
 
+// Consolidated class-owned ordering (no bodies moved): explicit
+// instantiations above emit MemPool/DynArray/MemPoolT symbols
+// @0x34e0b0..0x34febc (-O0); XMLPrinter bodies @0x34d6a0..0x34dc9c
+// below are the same tinyxml2.cpp TU (FILE tinyxml2.cpp).
 // ADDRESS: FIRMWAREEXE 0x0034d6a0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter10PrintSpaceEi
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PrintSpace(int depth)
 {
     for (int i = 0; i < depth; ++i) {
@@ -409,6 +414,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PrintSpace(int depth)
     }
 }
 // ADDRESS: FIRMWAREEXE 0x0034d96c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKci
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, int v)
 {
     char buf[200];
@@ -416,6 +422,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, in
     PushAttribute(name, buf);
 }
 // ADDRESS: FIRMWAREEXE 0x0034d99c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKcj
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, unsigned v)
 {
     char buf[200];
@@ -423,6 +430,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, un
     PushAttribute(name, buf);
 }
 // ADDRESS: FIRMWAREEXE 0x0034d9cc
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKcx
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, int64_t v)
 {
     char buf[200];
@@ -430,6 +438,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, in
     PushAttribute(name, buf);
 }
 // ADDRESS: FIRMWAREEXE 0x0034d9fc
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKcb
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, bool v)
 {
     char buf[200];
@@ -437,6 +446,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, bo
     PushAttribute(name, buf);
 }
 // ADDRESS: FIRMWAREEXE 0x0034da2c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKcd
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, double v)
 {
     char buf[200];
@@ -444,6 +454,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, do
     PushAttribute(name, buf);
 }
 // ADDRESS: FIRMWAREEXE 0x0034db2c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter23SealElementIfJustOpenedEv
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::SealElementIfJustOpened()
 {
     if (!_elementJustOpened) {
@@ -453,6 +464,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::SealElementIfJustOpened()
     Putc('>');
 }
 // ADDRESS: FIRMWAREEXE 0x0034dbb8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEx
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(int64_t value)
 {
     char buf[200];
@@ -460,6 +472,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(int64_t value)
     PushText(buf, false);
 }
 // ADDRESS: FIRMWAREEXE 0x0034dbe8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEi
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(int value)
 {
     char buf[200];
@@ -467,6 +480,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(int value)
     PushText(buf, false);
 }
 // ADDRESS: FIRMWAREEXE 0x0034dc14
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEj
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(unsigned value)
 {
     char buf[200];
@@ -474,6 +488,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(unsigned value)
     PushText(buf, false);
 }
 // ADDRESS: FIRMWAREEXE 0x0034dc40
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEb
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(bool value)
 {
     char buf[200];
@@ -481,6 +496,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(bool value)
     PushText(buf, false);
 }
 // ADDRESS: FIRMWAREEXE 0x0034dc70
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEf
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(float value)
 {
     char buf[200];
@@ -488,6 +504,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(float value)
     PushText(buf, false);
 }
 // ADDRESS: FIRMWAREEXE 0x0034dc9c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEd
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(double value)
 {
     char buf[200];

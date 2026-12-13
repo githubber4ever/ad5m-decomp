@@ -20,6 +20,21 @@
 
 // Bodies in ascending VA order (consolidated from scattered
 // order; each struct definition travels with its dtor).
+// Consolidation (in-TU class clusters, ascending VA; no bodies moved
+// across files — canonical fuller layouts stay in sibling TUs cited
+// per-struct above, and toml bindings are unchanged):
+//   app-info @0x434e8..0x60588: MqttMgrRegInfo, PrinterInfo, AppRegInfo,
+//     current_version (mismatched-owner dtors, each own class);
+//   config dtors @0xf7518..0xf8084: general/flash/polar/printeros/
+//     network/web_console/webConsole/app_user/region_domains/
+//     platform_config (Settings/Config TU neighbourhood in .symtab,
+//     contiguous 0xf7518-0xf8084+padding);
+//   app-download @0x1d1f2c..0x1d249c: AppDownloadInfo, AppDelayVideoInfo,
+//     AppLocalIDInfo, OssUploadInfo, NimRegInfo (contiguous);
+//   ffupserver @0x15a530..0x15ada0: PackageInfo, PkgDownloadInfo,
+//     UpdateManager::download_packet_info; StatusRsp/StatusDetail/
+//     ThreadArg @0x10a5b8..0x10abf0 (contiguous triplet).
+
 
 struct MqttMgrRegInfo {
     std::string s_0; // +0x0
@@ -35,6 +50,7 @@ struct MqttMgrRegInfo {
     ~MqttMgrRegInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x000434e8
+// SYMBOL: _ZN14MqttMgrRegInfoD1Ev
 MqttMgrRegInfo::~MqttMgrRegInfo() {}
 
 struct PrinterInfo {
@@ -53,6 +69,7 @@ struct PrinterInfo {
     ~PrinterInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x0005f9e8
+// SYMBOL: _ZN11PrinterInfoD1Ev
 PrinterInfo::~PrinterInfo() {}
 
 struct AppRegInfo {
@@ -90,6 +107,7 @@ struct AppRegInfo {
     ~AppRegInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x0005fd04
+// SYMBOL: _ZN10AppRegInfoD1Ev
 AppRegInfo::~AppRegInfo() {}
 
 struct current_version {
@@ -101,6 +119,7 @@ struct current_version {
     ~current_version();
 };
 // ADDRESS: FIRMWAREEXE 0x00060588
+// SYMBOL: _ZN15current_versionD1Ev
 current_version::~current_version() {}
 
 namespace ffsdk {
@@ -115,6 +134,7 @@ struct FileInfo {
     ~FileInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x00074980
+// SYMBOL: _ZN5ffsdk8FileInfoD1Ev
 ffsdk::FileInfo::~FileInfo() {}
 
 }
@@ -128,6 +148,7 @@ struct wifi_ap_t {
     ~wifi_ap_t();
 };
 // ADDRESS: FIRMWAREEXE 0x000db7c8
+// SYMBOL: _ZN13WIFINAMESPACE9wifi_ap_tD1Ev
 WIFINAMESPACE::wifi_ap_t::~wifi_ap_t() {}
 
 }
@@ -146,6 +167,7 @@ struct general_config {
     ~general_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7518
+// SYMBOL: _ZN14general_configD1Ev
 general_config::~general_config() {}
 
 struct flash_cloud_config {
@@ -156,6 +178,7 @@ struct flash_cloud_config {
     ~flash_cloud_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7790
+// SYMBOL: _ZN18flash_cloud_configD1Ev
 flash_cloud_config::~flash_cloud_config() {}
 
 
@@ -167,6 +190,7 @@ struct polar_cloud_config {
     ~polar_cloud_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f787c
+// SYMBOL: _ZN18polar_cloud_configD1Ev
 polar_cloud_config::~polar_cloud_config() {}
 
 struct printeros_cloud_config {
@@ -176,6 +200,7 @@ struct printeros_cloud_config {
     ~printeros_cloud_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7968
+// SYMBOL: _ZN22printeros_cloud_configD1Ev
 printeros_cloud_config::~printeros_cloud_config() {}
 
 struct network_config {
@@ -187,6 +212,7 @@ struct network_config {
     ~network_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7a0c
+// SYMBOL: _ZN14network_configD1Ev
 network_config::~network_config() {}
 
 struct web_console_config {
@@ -196,6 +222,7 @@ struct web_console_config {
     ~web_console_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7b44
+// SYMBOL: _ZN18web_console_configD1Ev
 web_console_config::~web_console_config() {}
 
 struct webConsole_info {
@@ -213,6 +240,7 @@ struct webConsole_info {
     ~webConsole_info();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7be8
+// SYMBOL: _ZN15webConsole_infoD1Ev
 webConsole_info::~webConsole_info() {}
 
 struct app_user_config {
@@ -221,6 +249,7 @@ struct app_user_config {
     ~app_user_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7e60
+// SYMBOL: _ZN15app_user_configD1Ev
 app_user_config::~app_user_config() {}
 
 // Canonical names per ff_batch10_net_cloud.cpp: Config::setRegionDomains
@@ -237,6 +266,7 @@ struct region_domains {
     ~region_domains();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7f04
+// SYMBOL: _ZN14region_domainsD1Ev
 region_domains::~region_domains() {}
 
 struct platform_config {
@@ -251,6 +281,7 @@ struct platform_config {
     ~platform_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f8084
+// SYMBOL: _ZN15platform_configD1Ev
 platform_config::~platform_config() {}
 
 struct ThreadArg {
@@ -269,6 +300,7 @@ struct ThreadArg {
     ~ThreadArg();
 };
 // ADDRESS: FIRMWAREEXE 0x0010a5b8
+// SYMBOL: _ZN9ThreadArgD1Ev
 ThreadArg::~ThreadArg() {}
 
 // Canonical per ff_batch8_structs.cpp: StatusRsp{s0,s1,s2,i3,s4,s5,
@@ -294,6 +326,7 @@ struct StatusRsp {
     ~StatusRsp();
 };
 // ADDRESS: FIRMWAREEXE 0x0010a8d4
+// SYMBOL: _ZN9StatusRspD1Ev
 StatusRsp::~StatusRsp() {}
 
 struct StatusDetail {
@@ -327,6 +360,7 @@ struct StatusDetail {
     ~StatusDetail();
 };
 // ADDRESS: FIRMWAREEXE 0x0010abf0
+// SYMBOL: _ZN12StatusDetailD1Ev
 StatusDetail::~StatusDetail() {}
 
 
@@ -338,6 +372,7 @@ struct PrintSetInfo {
     ~PrintSetInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x00150254
+// SYMBOL: _ZN12PrintSetInfoD1Ev
 PrintSetInfo::~PrintSetInfo() {}
 
 
@@ -348,6 +383,7 @@ struct EXCLUDE_OBJECT {
     ~EXCLUDE_OBJECT();
 };
 // ADDRESS: FIRMWAREEXE 0x00150340
+// SYMBOL: _ZN14EXCLUDE_OBJECTD1Ev
 EXCLUDE_OBJECT::~EXCLUDE_OBJECT() {}
 
 namespace ffupserver {
@@ -364,6 +400,7 @@ struct PackageInfo {
     ~PackageInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x0015a530
+// SYMBOL: _ZN10ffupserver11PackageInfoD1Ev
 ffupserver::PackageInfo::~PackageInfo() {}
 
 struct PkgDownloadInfo {
@@ -374,6 +411,7 @@ struct PkgDownloadInfo {
     ~PkgDownloadInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x0015acb4
+// SYMBOL: _ZN10ffupserver15PkgDownloadInfoD1Ev
 ffupserver::PkgDownloadInfo::~PkgDownloadInfo() {}
 
 }
@@ -389,6 +427,7 @@ public:
     };
 };
 // ADDRESS: FIRMWAREEXE 0x0015ada0
+// SYMBOL: _ZN13UpdateManager20download_packet_infoD1Ev
 UpdateManager::download_packet_info::~download_packet_info() {}
 
 struct ThreadDownloadFileArg {
@@ -398,6 +437,7 @@ struct ThreadDownloadFileArg {
     ~ThreadDownloadFileArg();
 };
 // ADDRESS: FIRMWAREEXE 0x0016b3bc
+// SYMBOL: _ZN21ThreadDownloadFileArgD1Ev
 ThreadDownloadFileArg::~ThreadDownloadFileArg() {}
 
 struct AppDownloadInfo {
@@ -409,6 +449,7 @@ struct AppDownloadInfo {
     ~AppDownloadInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x001d1f2c
+// SYMBOL: _ZN15AppDownloadInfoD1Ev
 AppDownloadInfo::~AppDownloadInfo() {}
 
 
@@ -421,6 +462,7 @@ struct AppDelayVideoInfo {
     ~AppDelayVideoInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x001d20ac
+// SYMBOL: _ZN17AppDelayVideoInfoD1Ev
 AppDelayVideoInfo::~AppDelayVideoInfo() {}
 
 struct AppLocalIDInfo {
@@ -431,6 +473,7 @@ struct AppLocalIDInfo {
     ~AppLocalIDInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x001d222c
+// SYMBOL: _ZN14AppLocalIDInfoD1Ev
 AppLocalIDInfo::~AppLocalIDInfo() {}
 
 struct OssUploadInfo {
@@ -441,6 +484,7 @@ struct OssUploadInfo {
     ~OssUploadInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x001d2364
+// SYMBOL: _ZN13OssUploadInfoD1Ev
 OssUploadInfo::~OssUploadInfo() {}
 
 struct NimRegInfo {
@@ -453,6 +497,7 @@ struct NimRegInfo {
     ~NimRegInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x001d249c
+// SYMBOL: _ZN10NimRegInfoD1Ev
 NimRegInfo::~NimRegInfo() {}
 
 class HttpCmdManager {
@@ -467,6 +512,7 @@ public:
     };
 };
 // ADDRESS: FIRMWAREEXE 0x001ddf90
+// SYMBOL: _ZN14HttpCmdManager7AckItemD1Ev
 HttpCmdManager::AckItem::~AckItem() {}
 
 
