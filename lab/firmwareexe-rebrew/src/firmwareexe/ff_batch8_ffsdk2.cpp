@@ -154,6 +154,8 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x00279028
 // SYMBOL: _ZN5ffsdk13NetworkServerD1Ev
+// ADDRESS: FIRMWAREEXE 0x00279074
+// SYMBOL: _ZN5ffsdk13NetworkServerD0Ev
 ffsdk::NetworkServer::~NetworkServer()
 {
     stop();

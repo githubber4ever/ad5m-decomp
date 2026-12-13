@@ -131,6 +131,8 @@ bool Utils::endWith(const std::string &str, const std::string &suffix, bool igno
     return false;
 }
 
+extern template class std::vector<std::string>;
+
 // ADDRESS: FIRMWAREEXE 0x00216f20
 // SYMBOL: _ZN5Utils5splitERKSs
 std::vector<std::string> Utils::split(const std::string &str)
