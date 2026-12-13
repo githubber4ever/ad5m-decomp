@@ -95,11 +95,11 @@ typedef void (RTMP_LogCallback)(int level, const char *fmt, va_list);
  * clk_tck (0x6a2528, .bss) sits between neednl and the next TU block;
  * RTMP_ctrlC is 0x724dcc (.bss sec26, 4B). */
 static FILE *fmsg;
-static int neednl;
+/* neednl/clk_tck above are documented binary slots only; no function
+ * in this TU accesses them, so they are not declared here. */
 unsigned int RTMP_debuglevel = 1;
 static RTMP_LogCallback *cb;
 int RTMP_ctrlC;
-static unsigned int clk_tck;
 
 extern void SSL_CTX_free(void *ctx);
 extern int SSL_write(void *ssl, const char *buf, int len);

@@ -22,6 +22,9 @@ public:
 // _b9_dummy0/1 and _b9_seed removed: no such symbols in firmwareExe
 // .symtab (verified absent); former externs emitted undefined
 // _Z10_b9_dummy0v/_Z10_b9_dummy1v with no binary counterpart.
+// _b9_seed/_b9_seed_caller are retained deliberately: removing them
+// renumbers the qt_static_metacall IPA clone (.part.1 -> .part.0 in
+// Linaro GCC 4.9.4) and drops the EXACT row's symbol name.
 static void _b9_seed(int c, int id) { (void)c; (void)id; }
 class PlayCameraVideo : public QDialog {
 public:
