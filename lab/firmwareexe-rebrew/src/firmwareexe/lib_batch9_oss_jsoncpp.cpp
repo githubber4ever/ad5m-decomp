@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <string>
+#include <ostream>
 #include <map>
 #include <deque>
 #include <utility>
@@ -243,9 +244,18 @@ public:
     public:
         Factory();
         virtual ~Factory();
+        // Binary _ZTVN12AlibabaCloud3OSS4Json10CharReader7FactoryE (0x69df68,
+        // 20B .data.rel.ro): slots D1, D0, __cxa_pure_virtual; derived
+        // CharReaderBuilder ZTV slot 2 == newCharReader() const.
+        virtual CharReader *newCharReader() const = 0;
     };
     CharReader();
     virtual ~CharReader();
+    // Binary _ZTV...10CharReaderE (0x69df50, 20B): D1, D0, pure virtual;
+    // OurCharReader ZTV slot 2 == parse(const char *, const char *,
+    // Value *, std::string *).
+    virtual bool parse(const char *beginDoc, const char *endDoc,
+                       Value *root, std::string *errorInfo) = 0;
 };
 
 // ADDRESS: FIRMWAREEXE 0x00341f98
@@ -264,6 +274,9 @@ class Writer {
 public:
     Writer();
     virtual ~Writer();
+    // Binary _ZTVN12AlibabaCloud3OSS4Json6WriterE (0x69de68, 20B): D1, D0,
+    // pure virtual; FastWriter/StyledWriter ZTV slot 2 == write(const Value &).
+    virtual void write(const Value &value) = 0;
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034216c
@@ -280,9 +293,15 @@ public:
     public:
         Factory();
         virtual ~Factory();
+        // Binary _ZTV...12StreamWriter7FactoryE (0x69deb0, 20B): D1, D0,
+        // pure virtual; StreamWriterBuilder ZTV slot 2 == newStreamWriter().
+        virtual StreamWriter *newStreamWriter() const = 0;
     };
     StreamWriter();
     virtual ~StreamWriter();
+    // Binary _ZTV...12StreamWriterE (0x69de98, 20B): D1, D0, pure virtual;
+    // BuiltStyledStreamWriter ZTV slot 2 == write(const Value &, std::ostream *).
+    virtual void write(const Value &value, std::ostream *out) = 0;
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034126c

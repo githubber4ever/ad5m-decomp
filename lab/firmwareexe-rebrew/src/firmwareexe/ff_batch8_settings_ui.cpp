@@ -19,6 +19,16 @@ struct QMetaObject {
 
 class QObject {
 public:
+    // Binary _ZTV10NetworkEth/_ZTV24CloudDecompressingDialog first slots
+    // (address point): metaObject, qt_metacast, qt_metacall, ~QObject D1,
+    // D0, then event/eventFilter/timerEvent/childEvent/customEvent/
+    // connectNotify/disconnectNotify/devType, with (QDialog::)setVisible
+    // at vptr+0x34 (slot 13). Declaring ~QObject first (previous stub)
+    // put qt_metacall/setVisible callers at the right offsets by luck
+    // (13 slots either way) but with the wrong slot identities.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
     static bool connect(const QObject *sender, const char *signal,
                         const QObject *receiver, const char *member, int type = 0);
@@ -57,10 +67,17 @@ public:
 
 class QWidget : public QObject {
 public:
-    virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10(); virtual void v11();
-    virtual void setVisible(bool visible); // vtable +0x34
+    // Slots 5..12 in the binary tables above; setVisible stays slot 13
+    // (vptr+0x34), matching _ZN7QDialog10setVisibleEb in _ZTV10NetworkEth.
+    virtual bool event(void *e);
+    virtual bool eventFilter(QObject *watched, void *event);
+    virtual void timerEvent(void *e);
+    virtual void childEvent(void *e);
+    virtual void customEvent(void *e);
+    virtual void connectNotify(const char *signal);
+    virtual void disconnectNotify(const char *signal);
+    virtual int devType() const;
+    virtual void setVisible(bool visible); // vptr +0x34
     bool close();
     void update();
     void move(const QPoint &pt);
@@ -498,26 +515,37 @@ void Settings::showNetworkMode()
 // NimManager::registerNimCallBack
 // ============================================================
 
+// Real symbols in firmwareExe .symtab (no nim_reg_cb*/nim_cb* exist):
+// registers are extern "C" nim_talk_reg_receive_cb, nim_talk_reg_ack_cb,
+// nim_data_sync_reg_complete_cb, nim_client_reg_disconnect_cb,
+// nim_client_reg_auto_relogin_cb, nim_client_reg_kickout_cb,
+// nim_client_reg_multispot_login_notify_cb,
+// nim_subscribe_event_reg_batch_push_event_cb (tail call),
+// nim_subscribe_event_reg_push_event_cb. Callbacks are mangled free
+// functions NimReceiveMsgCB/NimSendMsgCB/NimSyncDataCB/NimDisconnectCB/
+// NimAutoReloginCB/NimKickOutCB/NimMultispotCB/NimSubscribeBathPushCB/
+// NimSubscribePushCB — declared with their real signatures so the
+// relocations name the binary's symbols (registerNimCallBack @0x254f44).
 extern "C" {
-void nim_reg_cb1(const char *, void (*)(void), void *);
-void nim_reg_cb2(const char *, void (*)(void), void *);
-void nim_reg_cb3(void (*)(void), void *);
-void nim_reg_cb4(const char *, void (*)(void), void *);
-void nim_reg_cb5(const char *, void (*)(void), void *);
-void nim_reg_cb6(const char *, void (*)(void), void *);
-void nim_reg_cb7(const char *, void (*)(void), void *);
-void nim_reg_cb8(const char *, void (*)(void), void *);
-void nim_reg_cb9(const char *, void (*)(void), void *);
-void nim_cb1(void);
-void nim_cb2(void);
-void nim_cb3(void);
-void nim_cb4(void);
-void nim_cb5(void);
-void nim_cb6(void);
-void nim_cb7(void);
-void nim_cb8(void);
-void nim_cb9(void);
+void nim_talk_reg_receive_cb(const char *, void (*)(const char *, const char *, const void *), void *);
+void nim_talk_reg_ack_cb(const char *, void (*)(const char *, const void *), void *);
+void nim_data_sync_reg_complete_cb(void (*)(int, int, const char *, const void *), void *);
+void nim_client_reg_disconnect_cb(const char *, void (*)(const char *, const void *), void *);
+void nim_client_reg_auto_relogin_cb(const char *, void (*)(const char *, const void *), void *);
+void nim_client_reg_kickout_cb(const char *, void (*)(const char *, const void *), void *);
+void nim_client_reg_multispot_login_notify_cb(const char *, void (*)(const char *, const void *), void *);
+void nim_subscribe_event_reg_batch_push_event_cb(const char *, void (*)(int, const char *, const char *, const void *), void *);
+void nim_subscribe_event_reg_push_event_cb(const char *, void (*)(int, const char *, const char *, const void *), void *);
 }
+void NimReceiveMsgCB(const char *, const char *, const void *);
+void NimSendMsgCB(const char *, const void *);
+void NimSyncDataCB(int, int, const char *, const void *);
+void NimDisconnectCB(const char *, const void *);
+void NimAutoReloginCB(const char *, const void *);
+void NimKickOutCB(const char *, const void *);
+void NimMultispotCB(const char *, const void *);
+void NimSubscribeBathPushCB(int, const char *, const char *, const void *);
+void NimSubscribePushCB(int, const char *, const char *, const void *);
 
 class NimManager {
 public:
@@ -527,13 +555,13 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00254f44
 void NimManager::registerNimCallBack()
 {
-    nim_reg_cb1(0, nim_cb1, this);
-    nim_reg_cb2(0, nim_cb2, this);
-    nim_reg_cb3(nim_cb3, this);
-    nim_reg_cb4(0, nim_cb4, this);
-    nim_reg_cb5(0, nim_cb5, this);
-    nim_reg_cb6(0, nim_cb6, this);
-    nim_reg_cb7(0, nim_cb7, this);
-    nim_reg_cb8(0, nim_cb8, this);
-    nim_reg_cb9(0, nim_cb9, this);
+    nim_talk_reg_receive_cb(0, NimReceiveMsgCB, this);
+    nim_talk_reg_ack_cb(0, NimSendMsgCB, this);
+    nim_data_sync_reg_complete_cb(NimSyncDataCB, this);
+    nim_client_reg_disconnect_cb(0, NimDisconnectCB, this);
+    nim_client_reg_auto_relogin_cb(0, NimAutoReloginCB, this);
+    nim_client_reg_kickout_cb(0, NimKickOutCB, this);
+    nim_client_reg_multispot_login_notify_cb(0, NimMultispotCB, this);
+    nim_subscribe_event_reg_batch_push_event_cb(0, NimSubscribeBathPushCB, this);
+    nim_subscribe_event_reg_push_event_cb(0, NimSubscribePushCB, this);
 }

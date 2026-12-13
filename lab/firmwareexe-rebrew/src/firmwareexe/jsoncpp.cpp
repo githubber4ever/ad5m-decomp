@@ -389,9 +389,19 @@ void Json::OurReader::getLocationLineAndColumn(Location location, int &line, int
     ++line;
 }
 
-class FastWriter {
+// Binary _ZTIN4Json10FastWriterE (0x6169a0, 12B __si_class_type_info) base
+// == _ZTIN4Json6WriterE (0x6169c0): FastWriter : public Writer. Writer
+// carries the vptr (+0x00) plus a 4B slot at +0x04 in this build, so the
+// bools below stay at +0x08/+0x09/+0x0a (setters store [this+8/9/10]).
+class Writer {
 public:
-    uint8_t pad0[0x08];
+    uint8_t pad0[0x04];
+    Writer();
+    virtual ~Writer();
+};
+
+class FastWriter : public Writer {
+public:
     bool yamlCompatibilityEnabled_; // +0x08
     bool dropNullPlaceholders_;     // +0x09
     bool omitEndingLineFeed_;       // +0x0a

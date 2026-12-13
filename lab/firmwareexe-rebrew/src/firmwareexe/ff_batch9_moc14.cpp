@@ -8,8 +8,16 @@ struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
 
+// Binary _ZTV10NetworkEth (0x3da930, .rodata) address-point order:
+// metaObject, qt_metacast, qt_metacall, ~QObject D1, D0, QWidget::event...
+// (slots verified against _ZNK10NetworkEth10metaObjectEv @0x26ae95,
+// _ZN10NetworkEth11qt_metacastEPKc @0x26aec1, qt_metacall @0x26aeed,
+// D1 @0x10bdd9, D0 @0x10bf91). The earlier stub declared qt_metacall as
+// QObject's first virtual, putting it at slot 0 instead of slot 2.
 class QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
