@@ -8,6 +8,8 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <string>
+#include <vector>
+#include <functional>
 
 // Consolidated (class-owned, stock VA order; all -O0 -std=gnu++11, no flag mixing):
 // CommListener ctor 0x2723c4, ffsdk::FileManager 0x273ffc..0x2751bc (VA-contiguous;
@@ -110,6 +112,28 @@ public:
     static int removeDir(const std::string &path, bool keepRoot);
     static int mkdir(const std::string &path);
     static int remove(const std::string &path);
+    int asyncEntryList(const std::function<void(int, const std::vector<FileInfo> &)> &cb, bool b0, bool b1, bool b2, const std::string &filter, const std::vector<std::string> &exts);
+};
+
+struct AsyncEntryListParam {
+    bool b0;
+    bool b1;
+    bool b2;
+    std::string dir;
+    std::string filter;
+    std::vector<std::string> exts;
+    std::function<void(int, const std::vector<FileInfo> &)> cb;
+};
+
+void *asyncEntryListThread(void *arg);
+
+extern "C" void *unzOpen(const char *path);
+extern "C" int unzClose(void *file);
+
+class ZipImpl {
+public:
+    int uncompress(void *uf, const std::string &filename, const std::string &unzipDir);
+    int uncompress(const std::string &src, const std::string &targetDir, const std::string &third);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00273ffc
@@ -229,6 +253,8 @@ class Utils {
 public:
     static bool startWith(const std::string &str, const std::string &prefix, bool caseSensitive);
     static bool endWith(const std::string &str, const std::string &suffix, bool caseSensitive);
+    static bool isThreadExists(unsigned long tid);
+    static int createThread(unsigned long *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
 };
 
 // ADDRESS: FIRMWAREEXE 0x0027b484
@@ -353,3 +379,52 @@ int ffupserver::UpdateServerImpl::checkDownloadResult(int ret, const std::string
 }
 
 } // namespace ffupserver
+
+// ADDRESS: FIRMWAREEXE 0x0027c450
+// SYMBOL: _ZN5ffsdk7ZipImpl10uncompressERKSsS2_S2_
+int ffsdk::ZipImpl::uncompress(const std::string &src, const std::string &targetDir, const std::string &third)
+{
+    if (src.empty()) {
+        fprintf(stderr, "src/ZipImpl.cpp[%d]: param src is empty\n", 62);
+        return -1;
+    }
+    if (targetDir.empty()) {
+        fprintf(stderr, "src/ZipImpl.cpp[%d]: param targetDir is empty\n", 66);
+        return -1;
+    }
+    if (FileManager::type(targetDir) != TYPE_DIR) {
+        fprintf(stderr, "src/ZipImpl.cpp[%d]: %s not directory or not exist\n", 70, targetDir.c_str());
+        return -1;
+    }
+    void *uf = unzOpen(src.c_str());
+    if (uf == 0) {
+        fprintf(stderr, "src/ZipImpl.cpp[%d]: unzOpen file (%s) error\n", 76, src.c_str());
+        return -1;
+    }
+    int ret = uncompress(uf, targetDir, third);
+    unzClose(uf);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00273eb0
+// SYMBOL: _ZN5ffsdk11FileManager14asyncEntryListERKSt8functionIFviRKSt6vectorINS_8FileInfoESaIS3_EEEEbbbRKSsRKS2_ISsSaISsEE
+int ffsdk::FileManager::asyncEntryList(const std::function<void(int, const std::vector<FileInfo> &)> &cb, bool b0, bool b1, bool b2, const std::string &filter, const std::vector<std::string> &exts)
+{
+    if (Utils::isThreadExists(m_thread)) {
+        fprintf(stderr, "src/FileManager.cpp[%d]: FileManager: async thread is already running\n", 133);
+        return -16;
+    }
+    AsyncEntryListParam *param = new AsyncEntryListParam();
+    param->b0 = b0;
+    param->b1 = b1;
+    param->b2 = b2;
+    param->dir = m_src;
+    param->filter = filter;
+    param->exts = exts;
+    param->cb = cb;
+    if (static_cast<bool>(Utils::createThread(&m_thread, asyncEntryListThread, param, 1048576))) {
+        fprintf(stderr, "src/FileManager.cpp[%d]: FileManager: create thread error, %s\n", 146, strerror(errno));
+        return -errno;
+    }
+    return 0;
+}
