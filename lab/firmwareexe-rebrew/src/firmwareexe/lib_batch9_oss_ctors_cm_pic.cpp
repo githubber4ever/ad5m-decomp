@@ -24,7 +24,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002ea380
 // SYMBOL: _ZN12AlibabaCloud3OSS14ServiceRequestC1ERKS1_
-ServiceRequest::ServiceRequest(const ServiceRequest&) = default;
+AlibabaCloud::OSS::ServiceRequest::ServiceRequest(const ServiceRequest& o) : f0_(o.f0_), f1_(o.f1_), f2_(o.f2_), f3_(o.f3_) {}
 
 class OssRequest : public _VBaseC<44> {
 public:
@@ -35,7 +35,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002ea3e8
 // SYMBOL: _ZN12AlibabaCloud3OSS10OssRequestC1ERKS1_
-OssRequest::OssRequest(const OssRequest&) = default;
+AlibabaCloud::OSS::OssRequest::OssRequest(const OssRequest& o) : _VBaseC<44>(o), f0_(o.f0_), f1_(o.f1_) {}
 
 class OssBucketRequest : public _VBaseC0 {
 public:
@@ -44,7 +44,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002ea444
 // SYMBOL: _ZN12AlibabaCloud3OSS16OssBucketRequestC1ERKS1_
-OssBucketRequest::OssBucketRequest(const OssBucketRequest&) = default;
+AlibabaCloud::OSS::OssBucketRequest::OssBucketRequest(const OssBucketRequest& o) : _VBaseC0(o) {}
 
 class OssObjectRequest : public _VBaseC<52> {
 public:
@@ -55,7 +55,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002ea5e8
 // SYMBOL: _ZN12AlibabaCloud3OSS16OssObjectRequestC1ERKS1_
-OssObjectRequest::OssObjectRequest(const OssObjectRequest&) = default;
+AlibabaCloud::OSS::OssObjectRequest::OssObjectRequest(const OssObjectRequest& o) : _VBaseC<52>(o), f0_(o.f0_), f1_(o.f1_) {}
 
 class PutObjectRequest : public _VBaseC<60> {
 public:
@@ -66,7 +66,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002ea73c
 // SYMBOL: _ZN12AlibabaCloud3OSS16PutObjectRequestC1ERKS1_
-PutObjectRequest::PutObjectRequest(const PutObjectRequest&) = default;
+AlibabaCloud::OSS::PutObjectRequest::PutObjectRequest(const PutObjectRequest& o) : _VBaseC<60>(o), f0_(o.f0_), f1_(o.f1_) {}
 
 class ListObjectsResult : public _VBaseC<8> {
 public:
@@ -85,7 +85,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002eb38c
 // SYMBOL: _ZN12AlibabaCloud3OSS17ListObjectsResultC1EOS1_
-ListObjectsResult::ListObjectsResult(ListObjectsResult&&) = default;
+AlibabaCloud::OSS::ListObjectsResult::ListObjectsResult(ListObjectsResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<4>&&>(o.f2_)), f3_(static_cast<_MM<4>&&>(o.f3_)), f4_(static_cast<_MM<4>&&>(o.f4_)), f5_(static_cast<_MM<4>&&>(o.f5_)), f6_(o.f6_), f7_(o.f7_), f8_(static_cast<_MM<12>&&>(o.f8_)), f9_(static_cast<_MM<4>&&>(o.f9_)) {}
 
 class OssObjectResult : public _VBaseC<8> {
 public:
@@ -95,7 +95,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002eb4cc
 // SYMBOL: _ZN12AlibabaCloud3OSS15OssObjectResultC1ERKS1_
-OssObjectResult::OssObjectResult(const OssObjectResult&) = default;
+AlibabaCloud::OSS::OssObjectResult::OssObjectResult(const OssObjectResult& o) : _VBaseC<8>(o), f0_(o.f0_) {}
 
 class GetObjectResult : public _VBaseC<12> {
 public:
@@ -108,7 +108,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002eb548
 // SYMBOL: _ZN12AlibabaCloud3OSS15GetObjectResultC1EOS1_
-GetObjectResult::GetObjectResult(GetObjectResult&&) = default;
+AlibabaCloud::OSS::GetObjectResult::GetObjectResult(GetObjectResult&& o) : _VBaseC<12>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<48>&&>(o.f2_)), f3_(static_cast<_MM<4>&&>(o.f3_)) {}
 
 class UploadPartCopyResult : public _VBaseC<12> {
 public:
@@ -120,7 +120,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002eb7c8
 // SYMBOL: _ZN12AlibabaCloud3OSS20UploadPartCopyResultC1EOS1_
-UploadPartCopyResult::UploadPartCopyResult(UploadPartCopyResult&&) = default;
+AlibabaCloud::OSS::UploadPartCopyResult::UploadPartCopyResult(UploadPartCopyResult&& o) : _VBaseC<12>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<4>&&>(o.f2_)) {}
 
 class MultiCopyObjectRequest : public _VBaseC<104> {
 public:
@@ -133,7 +133,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031658c
 // SYMBOL: _ZN12AlibabaCloud3OSS22MultiCopyObjectRequestC1ERKS1_
-MultiCopyObjectRequest::MultiCopyObjectRequest(const MultiCopyObjectRequest&) = default;
+AlibabaCloud::OSS::MultiCopyObjectRequest::MultiCopyObjectRequest(const MultiCopyObjectRequest& o) : _VBaseC<104>(o), f0_(o.f0_), f1_(o.f1_), f2_(o.f2_), f3_(o.f3_) {}
 
 class ServiceResult {
 public:
@@ -147,7 +147,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003168f0
 // SYMBOL: _ZN12AlibabaCloud3OSS13ServiceResultC1ERKS1_
-ServiceResult::ServiceResult(const ServiceResult&) = default;
+AlibabaCloud::OSS::ServiceResult::ServiceResult(const ServiceResult& o) : f0_(o.f0_), f1_(o.f1_), f2_(o.f2_), f3_(o.f3_) {}
 
 class ListBucketsResult : public _VBaseC<8> {
 public:
@@ -162,7 +162,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003172e8
 // SYMBOL: _ZN12AlibabaCloud3OSS17ListBucketsResultC1EOS1_
-ListBucketsResult::ListBucketsResult(ListBucketsResult&&) = default;
+AlibabaCloud::OSS::ListBucketsResult::ListBucketsResult(ListBucketsResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<4>&&>(o.f2_)), f3_(o.f3_), f4_(o.f4_), f5_(static_cast<_MM<4>&&>(o.f5_)) {}
 
 class VoidResult : public _VBaseC0 {
 public:
@@ -171,7 +171,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00317534
 // SYMBOL: _ZN12AlibabaCloud3OSS10VoidResultC1ERKS1_
-VoidResult::VoidResult(const VoidResult&) = default;
+AlibabaCloud::OSS::VoidResult::VoidResult(const VoidResult& o) : _VBaseC0(o) {}
 
 class GetBucketAclResult : public _VBaseC<8> {
 public:
@@ -182,7 +182,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003175e0
 // SYMBOL: _ZN12AlibabaCloud3OSS18GetBucketAclResultC1EOS1_
-GetBucketAclResult::GetBucketAclResult(GetBucketAclResult&&) = default;
+AlibabaCloud::OSS::GetBucketAclResult::GetBucketAclResult(GetBucketAclResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<8>&&>(o.f0_)), f1_(o.f1_) {}
 
 class GetBucketLocationResult : public _VBaseC<8> {
 public:
@@ -192,7 +192,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003176e8
 // SYMBOL: _ZN12AlibabaCloud3OSS23GetBucketLocationResultC1EOS1_
-GetBucketLocationResult::GetBucketLocationResult(GetBucketLocationResult&&) = default;
+AlibabaCloud::OSS::GetBucketLocationResult::GetBucketLocationResult(GetBucketLocationResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)) {}
 
 class GetBucketInfoResult : public _VBaseC<8> {
 public:
@@ -214,7 +214,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003177e8
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketInfoResultC1EOS1_
-GetBucketInfoResult::GetBucketInfoResult(GetBucketInfoResult&&) = default;
+AlibabaCloud::OSS::GetBucketInfoResult::GetBucketInfoResult(GetBucketInfoResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<4>&&>(o.f2_)), f3_(static_cast<_MM<4>&&>(o.f3_)), f4_(static_cast<_MM<4>&&>(o.f4_)), f5_(o.f5_), f6_(o.f6_), f7_(static_cast<_MM<8>&&>(o.f7_)), f8_(o.f8_), f9_(static_cast<_MM<4>&&>(o.f9_)), f10_(o.f10_), f11_(static_cast<_MM<4>&&>(o.f11_)), f12_(o.f12_) {}
 
 class GetBucketLoggingResult : public _VBaseC<8> {
 public:
@@ -225,7 +225,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00317990
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketLoggingResultC1EOS1_
-GetBucketLoggingResult::GetBucketLoggingResult(GetBucketLoggingResult&&) = default;
+AlibabaCloud::OSS::GetBucketLoggingResult::GetBucketLoggingResult(GetBucketLoggingResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)) {}
 
 class GetBucketWebsiteResult : public _VBaseC<8> {
 public:
@@ -236,7 +236,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00317aa4
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketWebsiteResultC1EOS1_
-GetBucketWebsiteResult::GetBucketWebsiteResult(GetBucketWebsiteResult&&) = default;
+AlibabaCloud::OSS::GetBucketWebsiteResult::GetBucketWebsiteResult(GetBucketWebsiteResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)) {}
 
 class GetBucketRefererResult : public _VBaseC<8> {
 public:
@@ -247,7 +247,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00317bb8
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketRefererResultC1EOS1_
-GetBucketRefererResult::GetBucketRefererResult(GetBucketRefererResult&&) = default;
+AlibabaCloud::OSS::GetBucketRefererResult::GetBucketRefererResult(GetBucketRefererResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<12>&&>(o.f0_)), f1_(o.f1_) {}
 
 class GetBucketLifecycleResult : public _VBaseC<8> {
 public:
@@ -257,7 +257,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00317cc0
 // SYMBOL: _ZN12AlibabaCloud3OSS24GetBucketLifecycleResultC1EOS1_
-GetBucketLifecycleResult::GetBucketLifecycleResult(GetBucketLifecycleResult&&) = default;
+AlibabaCloud::OSS::GetBucketLifecycleResult::GetBucketLifecycleResult(GetBucketLifecycleResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)) {}
 
 class GetBucketCorsResult : public _VBaseC<8> {
 public:
@@ -267,7 +267,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00317ed4
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketCorsResultC1EOS1_
-GetBucketCorsResult::GetBucketCorsResult(GetBucketCorsResult&&) = default;
+AlibabaCloud::OSS::GetBucketCorsResult::GetBucketCorsResult(GetBucketCorsResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)) {}
 
 class GetBucketPolicyResult : public _VBaseC<8> {
 public:
@@ -277,7 +277,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003180d0
 // SYMBOL: _ZN12AlibabaCloud3OSS21GetBucketPolicyResultC1EOS1_
-GetBucketPolicyResult::GetBucketPolicyResult(GetBucketPolicyResult&&) = default;
+AlibabaCloud::OSS::GetBucketPolicyResult::GetBucketPolicyResult(GetBucketPolicyResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)) {}
 
 class GetBucketPaymentResult : public _VBaseC<8> {
 public:
@@ -287,7 +287,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003181d0
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketPaymentResultC1EOS1_
-GetBucketPaymentResult::GetBucketPaymentResult(GetBucketPaymentResult&&) = default;
+AlibabaCloud::OSS::GetBucketPaymentResult::GetBucketPaymentResult(GetBucketPaymentResult&& o) : _VBaseC<8>(o), f0_(o.f0_) {}
 
 class GetBucketEncryptionResult : public _VBaseC<8> {
 public:
@@ -298,7 +298,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003182c8
 // SYMBOL: _ZN12AlibabaCloud3OSS25GetBucketEncryptionResultC1EOS1_
-GetBucketEncryptionResult::GetBucketEncryptionResult(GetBucketEncryptionResult&&) = default;
+AlibabaCloud::OSS::GetBucketEncryptionResult::GetBucketEncryptionResult(GetBucketEncryptionResult&& o) : _VBaseC<8>(o), f0_(o.f0_), f1_(static_cast<_MM<4>&&>(o.f1_)) {}
 
 class GetBucketTaggingResult : public _VBaseC<8> {
 public:
@@ -308,7 +308,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031840c
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketTaggingResultC1EOS1_
-GetBucketTaggingResult::GetBucketTaggingResult(GetBucketTaggingResult&&) = default;
+AlibabaCloud::OSS::GetBucketTaggingResult::GetBucketTaggingResult(GetBucketTaggingResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)) {}
 
 class GetBucketVersioningResult : public _VBaseC<8> {
 public:
@@ -318,7 +318,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00318720
 // SYMBOL: _ZN12AlibabaCloud3OSS25GetBucketVersioningResultC1EOS1_
-GetBucketVersioningResult::GetBucketVersioningResult(GetBucketVersioningResult&&) = default;
+AlibabaCloud::OSS::GetBucketVersioningResult::GetBucketVersioningResult(GetBucketVersioningResult&& o) : _VBaseC<8>(o), f0_(o.f0_) {}
 
 class GetBucketInventoryConfigurationResult : public _VBaseC<8> {
 public:
@@ -328,7 +328,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00318990
 // SYMBOL: _ZN12AlibabaCloud3OSS37GetBucketInventoryConfigurationResultC1EOS1_
-GetBucketInventoryConfigurationResult::GetBucketInventoryConfigurationResult(GetBucketInventoryConfigurationResult&&) = default;
+AlibabaCloud::OSS::GetBucketInventoryConfigurationResult::GetBucketInventoryConfigurationResult(GetBucketInventoryConfigurationResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)) {}
 
 class InitiateBucketWormResult : public _VBaseC<8> {
 public:
@@ -338,7 +338,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00318bac
 // SYMBOL: _ZN12AlibabaCloud3OSS24InitiateBucketWormResultC1EOS1_
-InitiateBucketWormResult::InitiateBucketWormResult(InitiateBucketWormResult&&) = default;
+AlibabaCloud::OSS::InitiateBucketWormResult::InitiateBucketWormResult(InitiateBucketWormResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)) {}
 
 class GetBucketWormResult : public _VBaseC<8> {
 public:
@@ -351,7 +351,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00318c74
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketWormResultC1EOS1_
-GetBucketWormResult::GetBucketWormResult(GetBucketWormResult&&) = default;
+AlibabaCloud::OSS::GetBucketWormResult::GetBucketWormResult(GetBucketWormResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<4>&&>(o.f2_)), f3_(o.f3_) {}
 
 class DeleteObjectResult : public _VBaseC<12> {
 public:
@@ -361,7 +361,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003192cc
 // SYMBOL: _ZN12AlibabaCloud3OSS18DeleteObjectResultC1EOS1_
-DeleteObjectResult::DeleteObjectResult(DeleteObjectResult&&) = default;
+AlibabaCloud::OSS::DeleteObjectResult::DeleteObjectResult(DeleteObjectResult&& o) : _VBaseC<12>(o), f0_(o.f0_) {}
 
 class GetObjectAclResult : public _VBaseC<12> {
 public:
@@ -372,7 +372,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031961c
 // SYMBOL: _ZN12AlibabaCloud3OSS18GetObjectAclResultC1EOS1_
-GetObjectAclResult::GetObjectAclResult(GetObjectAclResult&&) = default;
+AlibabaCloud::OSS::GetObjectAclResult::GetObjectAclResult(GetObjectAclResult&& o) : _VBaseC<12>(o), f0_(static_cast<_MM<8>&&>(o.f0_)), f1_(o.f1_) {}
 
 class CopyObjectResult : public _VBaseC<12> {
 public:
@@ -384,7 +384,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031982c
 // SYMBOL: _ZN12AlibabaCloud3OSS16CopyObjectResultC1EOS1_
-CopyObjectResult::CopyObjectResult(CopyObjectResult&&) = default;
+AlibabaCloud::OSS::CopyObjectResult::CopyObjectResult(CopyObjectResult&& o) : _VBaseC<12>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<4>&&>(o.f2_)) {}
 
 class GetSymlinkResult : public _VBaseC<12> {
 public:
@@ -395,7 +395,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00319918
 // SYMBOL: _ZN12AlibabaCloud3OSS16GetSymlinkResultC1EOS1_
-GetSymlinkResult::GetSymlinkResult(GetSymlinkResult&&) = default;
+AlibabaCloud::OSS::GetSymlinkResult::GetSymlinkResult(GetSymlinkResult&& o) : _VBaseC<12>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)) {}
 
 class RestoreObjectResult : public _VBaseC0 {
 public:
@@ -404,7 +404,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003199f4
 // SYMBOL: _ZN12AlibabaCloud3OSS19RestoreObjectResultC1EOS1_
-RestoreObjectResult::RestoreObjectResult(RestoreObjectResult&&) = default;
+AlibabaCloud::OSS::RestoreObjectResult::RestoreObjectResult(RestoreObjectResult&& o) : _VBaseC0(o) {}
 
 class CreateSymlinkResult : public _VBaseC<12> {
 public:
@@ -414,7 +414,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00319aac
 // SYMBOL: _ZN12AlibabaCloud3OSS19CreateSymlinkResultC1EOS1_
-CreateSymlinkResult::CreateSymlinkResult(CreateSymlinkResult&&) = default;
+AlibabaCloud::OSS::CreateSymlinkResult::CreateSymlinkResult(CreateSymlinkResult&& o) : _VBaseC<12>(o), f0_(static_cast<_MM<4>&&>(o.f0_)) {}
 
 class SetObjectAclResult : public _VBaseC0 {
 public:
@@ -423,7 +423,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00319b74
 // SYMBOL: _ZN12AlibabaCloud3OSS18SetObjectAclResultC1EOS1_
-SetObjectAclResult::SetObjectAclResult(SetObjectAclResult&&) = default;
+AlibabaCloud::OSS::SetObjectAclResult::SetObjectAclResult(SetObjectAclResult&& o) : _VBaseC0(o) {}
 
 class SetObjectTaggingResult : public _VBaseC0 {
 public:
@@ -432,7 +432,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00319da4
 // SYMBOL: _ZN12AlibabaCloud3OSS22SetObjectTaggingResultC1EOS1_
-SetObjectTaggingResult::SetObjectTaggingResult(SetObjectTaggingResult&&) = default;
+AlibabaCloud::OSS::SetObjectTaggingResult::SetObjectTaggingResult(SetObjectTaggingResult&& o) : _VBaseC0(o) {}
 
 class DeleteObjectTaggingResult : public _VBaseC0 {
 public:
@@ -441,7 +441,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00319e5c
 // SYMBOL: _ZN12AlibabaCloud3OSS25DeleteObjectTaggingResultC1EOS1_
-DeleteObjectTaggingResult::DeleteObjectTaggingResult(DeleteObjectTaggingResult&&) = default;
+AlibabaCloud::OSS::DeleteObjectTaggingResult::DeleteObjectTaggingResult(DeleteObjectTaggingResult&& o) : _VBaseC0(o) {}
 
 class GetObjectTaggingResult : public _VBaseC<12> {
 public:
@@ -451,7 +451,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00319f14
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetObjectTaggingResultC1EOS1_
-GetObjectTaggingResult::GetObjectTaggingResult(GetObjectTaggingResult&&) = default;
+AlibabaCloud::OSS::GetObjectTaggingResult::GetObjectTaggingResult(GetObjectTaggingResult&& o) : _VBaseC<12>(o), f0_(static_cast<_MM<4>&&>(o.f0_)) {}
 
 class InitiateMultipartUploadResult : public _VBaseC<8> {
 public:
@@ -464,7 +464,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031a0c0
 // SYMBOL: _ZN12AlibabaCloud3OSS29InitiateMultipartUploadResultC1EOS1_
-InitiateMultipartUploadResult::InitiateMultipartUploadResult(InitiateMultipartUploadResult&&) = default;
+AlibabaCloud::OSS::InitiateMultipartUploadResult::InitiateMultipartUploadResult(InitiateMultipartUploadResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<4>&&>(o.f2_)), f3_(static_cast<_MM<4>&&>(o.f3_)) {}
 
 class PutLiveChannelResult : public _VBaseC<8> {
 public:
@@ -475,7 +475,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031a780
 // SYMBOL: _ZN12AlibabaCloud3OSS20PutLiveChannelResultC1EOS1_
-PutLiveChannelResult::PutLiveChannelResult(PutLiveChannelResult&&) = default;
+AlibabaCloud::OSS::PutLiveChannelResult::PutLiveChannelResult(PutLiveChannelResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)) {}
 
 class GetVodPlaylistResult : public _VBaseC<8> {
 public:
@@ -485,7 +485,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031a8e4
 // SYMBOL: _ZN12AlibabaCloud3OSS20GetVodPlaylistResultC1EOS1_
-GetVodPlaylistResult::GetVodPlaylistResult(GetVodPlaylistResult&&) = default;
+AlibabaCloud::OSS::GetVodPlaylistResult::GetVodPlaylistResult(GetVodPlaylistResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)) {}
 
 class GetLiveChannelHistoryResult : public _VBaseC<8> {
 public:
@@ -495,7 +495,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031ac70
 // SYMBOL: _ZN12AlibabaCloud3OSS27GetLiveChannelHistoryResultC1EOS1_
-GetLiveChannelHistoryResult::GetLiveChannelHistoryResult(GetLiveChannelHistoryResult&&) = default;
+AlibabaCloud::OSS::GetLiveChannelHistoryResult::GetLiveChannelHistoryResult(GetLiveChannelHistoryResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)) {}
 
 class ListLiveChannelResult : public _VBaseC<8> {
 public:
@@ -510,7 +510,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031ad70
 // SYMBOL: _ZN12AlibabaCloud3OSS21ListLiveChannelResultC1EOS1_
-ListLiveChannelResult::ListLiveChannelResult(ListLiveChannelResult&&) = default;
+AlibabaCloud::OSS::ListLiveChannelResult::ListLiveChannelResult(ListLiveChannelResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<4>&&>(o.f2_)), f3_(static_cast<_MM<12>&&>(o.f3_)), f4_(o.f4_), f5_(o.f5_) {}
 
 class HeadObjectRequest : public _VBaseC0 {
 public:
@@ -519,7 +519,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00333358
 // SYMBOL: _ZN12AlibabaCloud3OSS17HeadObjectRequestC1ERKS1_
-HeadObjectRequest::HeadObjectRequest(const HeadObjectRequest&) = default;
+AlibabaCloud::OSS::HeadObjectRequest::HeadObjectRequest(const HeadObjectRequest& o) : _VBaseC0(o) {}
 
 class HttpMessage {
 public:
@@ -531,7 +531,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00352854
 // SYMBOL: _ZN12AlibabaCloud3OSS11HttpMessageC1ERKS1_
-HttpMessage::HttpMessage(const HttpMessage&) = default;
+AlibabaCloud::OSS::HttpMessage::HttpMessage(const HttpMessage& o) : f0_(o.f0_), f1_(o.f1_) {}
 
 } // namespace OSS
 } // namespace AlibabaCloud
