@@ -223,12 +223,18 @@ FileManager::~FileManager()
     }
 }
 
+enum FileType {
+    TYPE_NONE = 0,
+    TYPE_FILE = 1,
+    TYPE_DIR = 2
+};
+
 struct FileInfo {
-    uint32_t f0;
-    uint32_t f4;
-    uint32_t f8;
-    std::string s1;
-    std::string s2;
+    FileType type;      // +0x00
+    unsigned int size;  // +0x04
+    long mtime;         // +0x08
+    std::string name;   // +0x0c
+    std::string user;   // +0x10
 
     FileInfo();
     FileInfo(const FileInfo &other);
@@ -351,7 +357,7 @@ bool Zip::uncompress(const std::string &src, const std::string &dst, const std::
 
 class FileHandle {
 public:
-    int m_fd;        // +0x00
+    int m_handle;     // +0x00
     bool m_autoClose; // +0x04
     ~FileHandle();
 };
@@ -361,7 +367,7 @@ public:
 FileHandle::~FileHandle()
 {
     if (m_autoClose) {
-        IOBase::close(m_fd);
+        IOBase::close(m_handle);
     }
 }
 

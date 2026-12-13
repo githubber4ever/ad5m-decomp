@@ -52,8 +52,21 @@ public:
     }
 };
 
+enum FileType {
+    TYPE_NONE = 0,
+    TYPE_FILE = 1,
+    TYPE_DIR = 2
+};
+
 struct FileInfo {
-    std::string name;
+    FileType type;      // +0x00
+    unsigned int size;  // +0x04
+    long mtime;         // +0x08
+    std::string name;   // +0x0c
+    std::string user;   // +0x10
+
+    FileInfo();
+    ~FileInfo();
 };
 }
 

@@ -1,7 +1,21 @@
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
-enum Filament_Type {};
+enum Filament_Type {
+    Filament_None = 0,
+    Filament_PLA = 1,
+    Filament_PLA_CF = 2,
+    Filament_ABS = 3,
+    Filament_PETG = 4,
+    Filament_PETG_CF = 5,
+    Filament_PA = 6,
+    Filament_TPU = 7,
+    Filament_PC = 8,
+    Filament_PAHT = 9,
+    Filament_PA_CF = 10,
+    Filament_PET_CF = 11,
+    Filament_Custom = 12
+};
 class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);

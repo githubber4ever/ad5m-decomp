@@ -101,6 +101,8 @@ enum Filament_Type {
     Filament_PETG = 4,
     Filament_PETG_CF = 5,
     Filament_PA = 6,
+    Filament_TPU = 7,
+    Filament_PC = 8,
     Filament_PAHT = 9,
     Filament_PA_CF = 10,
     Filament_PET_CF = 11,
