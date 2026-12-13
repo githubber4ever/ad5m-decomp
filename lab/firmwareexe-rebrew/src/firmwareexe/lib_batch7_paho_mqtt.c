@@ -169,44 +169,6 @@ extern void *mymalloc(const char *file, int line, size_t size);
 extern void myfree(const char *file, int line, void *ptr);
 extern void MQTTProperties_free(void *props);
 
-// ADDRESS: FIRMWAREEXE 0x00382900
-void MQTTAsync_sleep(int seconds)
-{
-    StackTrace_entry("MQTTAsync_sleep", 105, 3);
-    usleep((useconds_t)seconds * 1000);
-    StackTrace_exit("MQTTAsync_sleep", 111, 0, 3);
-}
-
-// ADDRESS: FIRMWAREEXE 0x003821f8
-void MQTTAsync_free(void *ptr)
-{
-    StackTrace_entry("MQTTAsync_free", 1828, 3);
-    myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1829, ptr);
-    StackTrace_exit("MQTTAsync_free", 1830, 0, 3);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00382234
-void *MQTTAsync_malloc(size_t size)
-{
-    void *result;
-    StackTrace_entry("MQTTAsync_malloc", 1843, 3);
-    result = mymalloc("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1844, size);
-    StackTrace_exit("MQTTAsync_malloc", 1846, result != NULL, 3);
-    return result;
-}
-
-// ADDRESS: FIRMWAREEXE 0x003821a4
-void MQTTAsync_freeMessage(void *msg)
-{
-    void **slot = (void **)msg;
-    StackTrace_entry("MQTTAsync_freeMessage", 1821, 3);
-    MQTTProperties_free((char *)*slot + 32);
-    myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1823, *(void **)((char *)*slot + 12));
-    myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1824, *slot);
-    *slot = NULL;
-    StackTrace_exit("MQTTAsync_freeMessage", 1826, 0, 3);
-}
-
 struct MQTTAsyncVersionInfo {
     char *name;
     char *value;
@@ -289,4 +251,42 @@ char *MQTTAsync_strerror(int code)
         return s_asyncGlobals.errorBuf;
     }
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x003821a4
+void MQTTAsync_freeMessage(void *msg)
+{
+    void **slot = (void **)msg;
+    StackTrace_entry("MQTTAsync_freeMessage", 1821, 3);
+    MQTTProperties_free((char *)*slot + 32);
+    myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1823, *(void **)((char *)*slot + 12));
+    myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1824, *slot);
+    *slot = NULL;
+    StackTrace_exit("MQTTAsync_freeMessage", 1826, 0, 3);
+}
+
+// ADDRESS: FIRMWAREEXE 0x003821f8
+void MQTTAsync_free(void *ptr)
+{
+    StackTrace_entry("MQTTAsync_free", 1828, 3);
+    myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1829, ptr);
+    StackTrace_exit("MQTTAsync_free", 1830, 0, 3);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00382234
+void *MQTTAsync_malloc(size_t size)
+{
+    void *result;
+    StackTrace_entry("MQTTAsync_malloc", 1843, 3);
+    result = mymalloc("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1844, size);
+    StackTrace_exit("MQTTAsync_malloc", 1846, result != NULL, 3);
+    return result;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00382900
+void MQTTAsync_sleep(int seconds)
+{
+    StackTrace_entry("MQTTAsync_sleep", 105, 3);
+    usleep((useconds_t)seconds * 1000);
+    StackTrace_exit("MQTTAsync_sleep", 111, 0, 3);
 }
