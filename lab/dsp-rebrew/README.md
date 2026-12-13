@@ -10,6 +10,8 @@ SHA-256 `3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1`
 [`cohort-candidate.config`](cohort-candidate.config) as documented in
 [Complete byte-identical DSP0 ELF](#complete-byte-identical-dsp0-elf).
 
+> **Dependencies & Component Inventory:** See [`DEPENDENCIES.md`](DEPENDENCIES.md) for the complete breakdown of FreeRTOS v10.x, Allwinner HiFi4 DSP SDK (`rtos-hal`), `newlib`/`libgloss`, and Cadence Xtensa HAL components.
+
 ## Reconstruction Metrics
 
 | Metric | Value | Notes |
@@ -26,21 +28,37 @@ SHA-256 `3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1`
 
 Follow these steps from the root of a fresh `ad5m-decomp` checkout:
 
-### 1. Install `rebrew` (`>= 6.147.0`) & Container Runtime
-Requires Docker (default) or Linux rootless `unshare` + overlayfs (`--backend unshare`, merged in `maci0/rebrew` PR #86):
+### 1. Install Host Prerequisites & `rebrew` (`>= 6.147.0`)
+Requires Python 3.11+, a host C compiler (`gcc`, used to build upstream `freertos/pack/dsp_pack.c`), and either **Docker** (default) or Linux rootless **`unshare`** (`util-linux` + user-namespace overlayfs, `--backend unshare`, merged in `maci0/rebrew` PR #86):
 
 ```bash
+# Ubuntu / Debian host packages
+sudo apt-get update && sudo apt-get install -y \
+  python3 python3-pip curl tar git gcc util-linux
+
+# Install Rebrew (>= 6.147.0)
 pipx install "git+https://github.com/maci0/rebrew.git"
 rebrew --version   # expect >= 6.147.0
 ```
 
-### 2. Load the Xtensa XCC 14.04 (`aw_axi_cfg0`) Toolchain Image
-Load the private release tarball (`xtensa-xcc-14.04-aw_axi_cfg0`) into Docker so `reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0` is available locally:
+### 2. Download & Load Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`)
+The pinned Xtensa XCC 14.04 toolchain container image (`reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0`, release image ID `sha256:3764bd12e1d4d26147146decdc18ef744486e3550b13e9bb9bc006e953faa0d9`) is distributed as a GitHub release asset on the private inputs repository:
+
+- **Release URL:** <https://github.com/maci0/reforge-dsp-inputs/releases/tag/xtensa-xcc-14.04-aw_axi_cfg0>
+
+Download the release tarball and load it into Docker (or stage it for Rebrew's `--backend unshare` image cache):
 
 ```bash
-docker load -i xtensa-xcc-14.04-aw_axi_cfg0.tar.gz
-docker images reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0
+mkdir -p build/toolchains
+gh release download xtensa-xcc-14.04-aw_axi_cfg0 \
+  -R maci0/reforge-dsp-inputs \
+  -D build/toolchains
+
+docker load -i build/toolchains/xtensa-xcc-14.04-aw_axi_cfg0.tar.gz
+docker images --digests reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0
 ```
+
+The overlay profile in [`toolchains/xtensa-xcc.toml`](toolchains/xtensa-xcc.toml) already references `reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0` — no path edits are needed.
 
 ### 3. Clone Upstream FreeRTOS DSP Source (Pinned Commit)
 ```bash
@@ -48,18 +66,48 @@ git clone https://github.com/pdscomp/oc-freertos-dsp-xt.git build/oc-freertos-ds
 git -C build/oc-freertos-dsp-xt checkout 91148809209fa0d5eb4591273fd08233cf9cc48f
 ```
 
-### 4. Stage Stock Reference Inputs (Optional, Verification Only)
-Place your extracted `stock.elf` (`261,240 B`, SHA-256 `61ed4f19…`) and `dsp0.part` (`1,048,576 B`, SHA-256 `3ce7c4ff…`) outside git (for example under `build/stock-dsp-rebuild/`). They are never read during compilation or packing.
+### 4. Obtain & Stage Stock Reference Inputs (Optional, Verification Only)
+Stock binaries are **never committed** and are **never read during compilation, linking, stripping, or packing**. To run byte-identical verification or `rebrew test --all --no-promote`, obtain `dsp0.elf` and `dsp0.part` from one of:
 
-### 5. Verify Toolchain & Run Full Byte-Identical Rebuild
+- **Private inputs repository:** `maci0/reforge-dsp-inputs` (`dsp0.elf` / `dsp0.part`)
+- **Stock eMMC dump (`golden.img.gz`):** extract boot partitions with `python3 tools/recovery/extract-stock-boot.py tools/recovery/golden.img.gz build/stock-boot-reference` (the `dsp0` partition is 1 MiB `p5`, and the packed ELF is its leading `261,240` bytes)
+- **Stock FlashForge OTA archive:** [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive)
+
+Stage `stock.elf` where [`rebrew-project.toml`](rebrew-project.toml) expects it (`build/stock-dsp-static-comparison/stock.elf`) and verify both SHA-256 digests:
+
 ```bash
-# Check Rebrew overlay & doctor
-(cd lab/dsp-rebrew && REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains" rebrew toolchain status xtensa-xcc-14.04-aw_axi_cfg0 --json && REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains" rebrew doctor --json)
+mkdir -p build/stock-dsp-static-comparison build/stock-dsp-rebuild
+cp /path/to/dsp0.elf  build/stock-dsp-static-comparison/stock.elf
+cp /path/to/dsp0.part build/stock-dsp-rebuild/dsp0.part
 
-# Dual clean rebuild (add --backend unshare for rootless unshare runner)
-python3 lab/dsp-rebrew/rebuild-dsp.py build/oc-freertos-dsp-xt build/dsp-full-a --reference /path/to/stock.elf --reference-part /path/to/dsp0.part
+# Verify stock SHA-256 digests
+echo "61ed4f199ca3b15f96c245a709282e1a4798b14d0f23a5e2930577487ebd20d1  build/stock-dsp-static-comparison/stock.elf" | sha256sum -c -
+echo "3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1  build/stock-dsp-rebuild/dsp0.part" | sha256sum -c -
+```
+
+### 5. Verify Toolchain, Rebrew Function Proofs & Full Byte-Identical Rebuild
+```bash
+# 1. Verify Rebrew overlay, doctor, and standalone function proofs
+(
+  cd lab/dsp-rebrew
+  export REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"
+  rebrew toolchain status xtensa-xcc-14.04-aw_axi_cfg0 --json
+  rebrew doctor --json
+  rebrew test --all --no-promote
+)
+
+# 2. Dual clean reference-free rebuild & 100% byte-identical check
+#    (add --backend unshare to both rebuild-dsp.py calls for rootless unshare)
+python3 lab/dsp-rebrew/rebuild-dsp.py build/oc-freertos-dsp-xt build/dsp-full-a \
+  --reference build/stock-dsp-static-comparison/stock.elf \
+  --reference-part build/stock-dsp-rebuild/dsp0.part
 python3 lab/dsp-rebrew/rebuild-dsp.py build/oc-freertos-dsp-xt build/dsp-full-b
-python3 lab/dsp-rebrew/check-dsp-rebuild.py build/dsp-full-a build/dsp-full-b /path/to/stock.elf --reference-part /path/to/dsp0.part
+python3 lab/dsp-rebrew/check-dsp-rebuild.py \
+  build/dsp-full-a build/dsp-full-b \
+  build/stock-dsp-static-comparison/stock.elf \
+  --reference-part build/stock-dsp-rebuild/dsp0.part
+cmp build/dsp-full-b/dsp0.elf  build/stock-dsp-static-comparison/stock.elf
+cmp build/dsp-full-b/dsp0.part build/stock-dsp-rebuild/dsp0.part
 ```
 
 ---

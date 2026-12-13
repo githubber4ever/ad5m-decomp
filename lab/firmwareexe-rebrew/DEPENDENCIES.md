@@ -10,7 +10,7 @@ To keep decompilation metrics honest and cleanly separate upstream open-source l
 
 - **First-party FlashForge code** (`../source/*.cpp`, `moc_*.cpp`, `qrc_*.cpp`): marked with Rebrew **`FUNCTION`** (`// FUNCTION: FWEXE 0x<va>` and `kind = "FUNCTION"` in `rebrew-functions.toml`).
 - **Statically linked third-party libraries** (`librtmp`, `libqrencode`, `zlib`/`minizip`, `paho-mqtt`, `aliyun-oss-cpp-sdk`/`jsoncpp`/`tinyxml2`, `eglibc`/CRT): marked with Rebrew **`LIBRARY`** (`// LIBRARY: FWEXE 0x<va>` and `kind = "LIBRARY"` in `rebrew-functions.toml`), with the library name and pinned version recorded in `note` (e.g. `libqrencode 4.0.2`).
-- **Dynamically linked libraries (`DT_NEEDED`)**: live outside `firmwareExe` in `/opt/` and `/lib/` and are built separately as part of the stock rootfs (`docs/plans/2026-12-11-full-stock-os-rebuild-plan.md`).
+- **Dynamically linked libraries (`DT_NEEDED`)**: live outside `firmwareExe` in `/opt/` and `/lib/` and are built separately as part of the stock rootfs ([`docs/plans/2026-12-11-full-stock-os-rebuild-plan.md`](../../docs/plans/2026-12-11-full-stock-os-rebuild-plan.md)).
 
 ---
 

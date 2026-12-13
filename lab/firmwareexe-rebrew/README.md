@@ -22,19 +22,22 @@ Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and forensic toolcha
 
 Follow these steps from the root of a fresh `ad5m-decomp` checkout:
 
-### 1. Install `rebrew` (`>= 6.147.0`)
+### 1. Install Host Prerequisites & `rebrew` (`>= 6.147.0`)
 ```bash
-# Requires Python 3.11+ (with pipx or uv/venv)
+# Ubuntu / Debian host packages
+sudo apt-get update && sudo apt-get install -y \
+  python3 python3-pip curl tar xz-utils
+
+# Install Rebrew (>= 6.147.0; requires Python 3.11+ with pipx or uv/venv)
 pipx install "git+https://github.com/maci0/rebrew.git"
 rebrew --version   # expect >= 6.147.0
 ```
 
 ### 2. Download & Unpack Linaro GCC 4.9.4 (`4.9-2017.01`)
-Stock `firmwareExe` was compiled with `gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi` (untracked under `build/toolchains/` — never commit toolchains):
+Stock `firmwareExe` was compiled with `gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi` (untracked under `build/toolchains/` — never commit toolchains). Because `releases.linaro.org` redirects legacy 4.9 URLs, fetch the exact tarball from the Armbian mirror and verify its MD5 checksum (`7d409a976ac5bb68fe52b9c1dc503734`):
 
 ```bash
 mkdir -p build/toolchains
-# Note: releases.linaro.org redirects legacy 4.9 URLs; use an Armbian mirror:
 curl -fSL -o build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz \
   https://mirror.twds.com.tw/armbian-dl/_toolchain/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz
 
@@ -47,11 +50,17 @@ TOOLCHAIN_BIN="$PWD/build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-g
 sed -i "s|^host_path = .*|host_path = \"$TOOLCHAIN_BIN\"|" lab/firmwareexe-rebrew/toolchains/linaro-arm-4.9.4.toml
 ```
 
-### 3. Extract Stock `firmwareExe` (5.2.0 Pro)
-Supply your own `Adventurer5MPro-5.2.0.tgz` OTA archive (never committed to git). The extractor stages `build/firmwareexe-rebrew/firmwareExe` and verifies its SHA-256 (`7cb00b58…`):
+### 3. Obtain & Extract Stock `firmwareExe` (`5.2.0` Pro)
+Stock binaries are **never committed** to git. Obtain `Adventurer5MPro-5.2.0.tgz` from either:
+
+- **Firmware archive:** [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive) (`blobs/stock/Adventurer5MPro-5.2.0.tgz`)
+- **Official FlashForge OTA download** (Adventurer 5M Pro firmware `5.2.0` / `3.2.5`+)
+
+Run [`extract-firmwareexe.py`](extract-firmwareexe.py) to stage `build/firmwareexe-rebrew/firmwareExe` and verify its SHA-256 (`7cb00b58d26910948049ce7535f0b9fc30f1f7206572a73a7c4796f964e0c100`):
 
 ```bash
 ./lab/firmwareexe-rebrew/extract-firmwareexe.py /path/to/Adventurer5MPro-5.2.0.tgz
+echo "7cb00b58d26910948049ce7535f0b9fc30f1f7206572a73a7c4796f964e0c100  build/firmwareexe-rebrew/firmwareExe" | sha256sum -c -
 ```
 
 ### 4. Verify Setup & Run Rebrew
@@ -59,11 +68,14 @@ Supply your own `Adventurer5MPro-5.2.0.tgz` OTA archive (never committed to git)
 cd lab/firmwareexe-rebrew
 export REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"
 
+rebrew toolchain status linaro-arm-4.9.4-gcc --json
 rebrew toolchain status linaro-arm-4.9.4-g++ --json
 rebrew binary fingerprints
 rebrew test --all --no-promote
 rebrew binary asm show 0xb57dd --size 8   # SerialObject::stopBuild()
 ```
+
+See [`DEPENDENCIES.md`](DEPENDENCIES.md) for the complete inventory of all 29 dynamic (`DT_NEEDED`) libraries, all 6 statically linked third-party libraries (with upstream URLs), and Rebrew `FUNCTION` vs `LIBRARY` attribution rules.
 
 ## Target Binary (`Adventurer5MPro-5.2.0.tgz`)
 

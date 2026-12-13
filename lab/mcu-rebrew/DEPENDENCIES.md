@@ -45,7 +45,7 @@ To keep reconstruction metrics honest and cleanly distinguish FlashForge/Klipper
 
 | Component | Version / Identity | License | Upstream / Source |
 |---|---|---|---|
-| **Klipper MCU Core** | `v0.11.0` era (built `2023-03-17`, out-of-tree) | GPL-3.0 | `github.com/Klipper3d/klipper` (`src/*.c`) |
+| **Klipper MCU Core** | `v0.11.0` era (built `2023-03-17`, out-of-tree) | GPL-3.0 | [`Klipper3d/klipper` (`v0.11.0`)](https://github.com/Klipper3d/klipper/tree/v0.11.0) (`src/*.c`) |
 | **Nationstech N32G45x StdPeriph SDK** | N32G45x Firmware Library (`n32g45x_*.c`) | BSD-3-Clause | Nationstech N32G45x SDK |
 | **FlashForge N32G455 Board Port & Loadcell/TVOC** | Proprietary AD5M/AD5M Pro extensions | Proprietary (clean-room reconstructed here) | Reverse-engineered from `Mainboard-20230831.bin` / `Eboard-20231012.hex` |
-| **`newlib-nano` & `libgcc`** | GNU Arm Embedded `9-2019-q4-major` (GCC `9.2.1` + Binutils `2.34`) | BSD / GPL-3.0-with-GCC-exception | `developer.arm.com` (`gcc-arm-none-eabi-9-2019-q4-major`) |
+| **`newlib-nano` & `libgcc`** | GNU Arm Embedded `9-2019-q4-major` (GCC `9.2.1` + Binutils `2.34`) | BSD / GPL-3.0-with-GCC-exception | [ARM Developer (`gcc-arm-none-eabi-9-2019-q4-major`)](https://developer.arm.com/-/media/Files/downloads/gnu-rm/9-2019q4/gcc-arm-none-eabi-9-2019-q4-major-x86_64-linux.tar.bz2) |
