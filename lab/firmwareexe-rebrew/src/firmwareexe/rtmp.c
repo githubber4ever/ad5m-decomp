@@ -138,17 +138,23 @@ void RTMP_SetBufferMS(RTMP *r, int size)
     r->m_nBufferMS = size;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0024b63c
-unsigned int GetDigestOffset1(uint8_t *handshake, unsigned int len)
+// Unbound anchor prime: upstream rtmp.c had earlier __assert_fail users,
+// so GCC pools __func__ (ldr r3,[pc]) for every handshake helper below
+// instead of movw/movt .LANCHOR0 for the first user. This never-bound
+// definition recreates that TU state; it has no firmwareExe VA.
+void __rtmp_anchor_prime(void) { __assert_fail("prime", "prime.h", 1, __func__); }
+
+// ADDRESS: FIRMWAREEXE 0x0024b588
+unsigned int GetDHOffset2(uint8_t *handshake, unsigned int len)
 {
     unsigned int offset = 0;
-    if (!(12 <= len))
-        __assert_fail("12 <= len", "../source/librtmp/handshake.h", 238, __func__);
-    offset += handshake[8];
-    offset += handshake[9];
-    offset += handshake[10];
-    offset += handshake[11];
-    return (offset % 728) + 12;
+    if (!(1536 <= len))
+        __assert_fail("1536 <= len", "../source/librtmp/handshake.h", 153, __func__);
+    offset += handshake[768];
+    offset += handshake[769];
+    offset += handshake[770];
+    offset += handshake[771];
+    return (offset % 632) + 8;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024b5e0
@@ -164,19 +170,18 @@ unsigned int GetDHOffset1(uint8_t *handshake, unsigned int len)
     return (offset % 632) + 772;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0024b588
-unsigned int GetDHOffset2(uint8_t *handshake, unsigned int len)
+// ADDRESS: FIRMWAREEXE 0x0024b63c
+unsigned int GetDigestOffset1(uint8_t *handshake, unsigned int len)
 {
     unsigned int offset = 0;
-    if (!(1536 <= len))
-        __assert_fail("1536 <= len", "../source/librtmp/handshake.h", 153, __func__);
-    offset += handshake[768];
-    offset += handshake[769];
-    offset += handshake[770];
-    offset += handshake[771];
-    return (offset % 632) + 8;
+    if (!(12 <= len))
+        __assert_fail("12 <= len", "../source/librtmp/handshake.h", 238, __func__);
+    offset += handshake[8];
+    offset += handshake[9];
+    offset += handshake[10];
+    offset += handshake[11];
+    return (offset % 728) + 12;
 }
-
 
 extern void *RTMP_TLS_ctx;
 extern void RTMP_TLS_Init(void);
