@@ -304,6 +304,8 @@ int NetworkManager::setTimeout(long timeout)
 // ADDRESS: FIRMWAREEXE 0x002cab1c
 size_t NetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *stream)
 {
+    if (size != 0 && nmemb > static_cast<size_t>(-1) / size)
+        return 0;
     size_t total = size * nmemb;
     FILE *fp = (FILE *)stream;
     size_t written = fwrite(ptr, 1, total, fp);
@@ -446,6 +448,8 @@ public:
 // ADDRESS: FIRMWAREEXE 0x002d26e4
 size_t NetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *stream)
 {
+    if (size != 0 && nmemb > static_cast<size_t>(-1) / size)
+        return 0;
     size_t total = size * nmemb;
     FILE *fp = (FILE *)stream;
     size_t written = fwrite(ptr, 1, total, fp);

@@ -15,7 +15,7 @@ public:
     std::string invertAndAddFive(const std::string &str);
 };
 
-// 0x001aa54c
+// ADDRESS: FIRMWAREEXE 0x001aa54c
 std::string QrencodeApp::invertAndAddFive(const std::string &str)
 {
     std::string res = str;
@@ -34,13 +34,14 @@ public:
     std::string timeToString(long t);
 };
 
-// 0x001b199c
+// ADDRESS: FIRMWAREEXE 0x001b199c
 std::string AppClient::timeToString(long t)
 {
     char buf[32];
     bzero(buf, sizeof(buf));
     struct tm *tm_info = localtime(&t);
-    strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", tm_info);
+    if (tm_info != NULL)
+        strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", tm_info);
     return std::string(buf);
 }
 
@@ -62,7 +63,7 @@ struct region_domains {
     std::string s2;
     std::string s3;
     std::string s4;
-    ~region_domains();
+    ~region_domains() = default;
 };
 
 // Canonical Config layout (ff_batch7_controllers.cpp): +0x274
@@ -82,13 +83,15 @@ public:
     region_domains getRegionDomains();
 };
 
-// 0x000ecc9c
+// ADDRESS: FIRMWAREEXE 0x000ecc9c
 region_domains Config::getRegionDomains()
 {
-    m_mutex.lock();
-    region_domains r = *reinterpret_cast<region_domains *>(m_domains_raw); // +0x274
-    m_mutex.unlock();
-    return r;
+    struct MutexGuard {
+        ffsdk::Mutex &mutex;
+        explicit MutexGuard(ffsdk::Mutex &m) : mutex(m) { mutex.lock(); }
+        ~MutexGuard() { mutex.unlock(); }
+    } guard(m_mutex);
+    return *reinterpret_cast<region_domains *>(m_domains_raw); // +0x274
 }
 
 // ============================================================
@@ -100,9 +103,11 @@ public:
     void doNimSendMsgCB(std::string s);
 };
 
-// 0x00256444
+// ADDRESS: FIRMWAREEXE 0x00256444
 void NimSendMsgCB(const char *json_extension, const void *user_data)
 {
+    if (json_extension == NULL || user_data == NULL)
+        return;
     NimManager *mgr = static_cast<NimManager *>(const_cast<void *>(user_data));
     mgr->doNimSendMsgCB(std::string(json_extension));
 }
@@ -140,10 +145,12 @@ public:
     void initShowMsgPage();
 };
 
-// 0x0010d0d4
+// ADDRESS: FIRMWAREEXE 0x0010d0d4
 void NetworkHot::initShowMsgPage()
 {
-    if (getConfigFile()->configFile()->getPrinterLanguage() == "Arabic") {
+    GetConfigFile *getter = getConfigFile();
+    Config *config = getter != NULL ? getter->configFile() : NULL;
+    if (config != NULL && config->getPrinterLanguage() == "Arabic") {
         ui->label->setAlignment(QtAlignment(0x82));
     } else {
         ui->label->setAlignment(QtAlignment(0x81));
