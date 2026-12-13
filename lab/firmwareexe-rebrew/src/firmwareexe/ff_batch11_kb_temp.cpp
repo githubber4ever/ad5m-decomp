@@ -1061,6 +1061,8 @@ void Settings::on_tabWidget_currentChanged(int index)
 {
     switch (index) {
     case 0:
+        m_cameraWidgetInited = false;
+        break;
     case 1:
         m_cameraWidgetInited = false;
         break;
