@@ -47,7 +47,11 @@ enum APIType {
     APIType_0 = 0
 };
 
-class SerialObject {
+// firmwareExe .symtab: _ZTI12SerialObject @0x3d820c (12B, .rodata)
+// base _ZTI7QObject @0x6a14d8 -- stock SerialObject derives QObject
+// (moc_serial_object.cpp SMO superdata agrees). Only method calls
+// through SerialObject* occur here, so codegen is unchanged.
+class SerialObject : public QObject {
 public:
     void setPlatformHeat(int temp);
     void setNozzleHeat(int temp);
@@ -455,6 +459,8 @@ struct MachineInfo {
 
 // Stock base is QDialog: _ZTI11MachineInfo -> _ZTI7QDialog, staticMetaObject
 // super = _ZN7QDialog16staticMetaObjectE (same evidence as MoreInfo).
+// qt_meta_data_MachineInfo @0x3e2404: 84 methods, 5 signals (indices
+// 0-4 declared below; bodies live in the moc TU, none called here).
 class MachineInfo : public QDialog {
 public:
     Ui::MachineInfo *ui;      // 0x14
@@ -464,6 +470,11 @@ public:
     // (m_timer->stop() at same slot). Not touched by this TU.
     QTimer *m_backTimer;      // 0x1c
 
+    void sig_copySuccessful();    // signal, qt_meta_data_MachineInfo index 0
+    void sig_copyFailed();        // signal, index 1
+    void sig_uploadSuccessful();  // signal, index 2
+    void sig_uploadFailed();      // signal, index 3
+    void translationLabel();      // signal, index 4
     void on_btnUpdate_pressed();
     void on_btnUpdate_released();
     void on_btnLogs_pressed();
