@@ -92,6 +92,73 @@ def _extract_from_ota_tar(tar_obj: tarfile.TarFile) -> bytes:
     )
 
 
+def _extract_from_zip_bytes(data: bytes) -> bytes:
+    """Extract firmwareExe from raw zip bytes (nested-zip OTA bundles)."""
+    with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
+        for name in sorted(
+            n for n in zf.namelist() if n.lower().endswith(_INNER_ARCHIVE_SUFFIXES)
+        ):
+            try:
+                return _extract_from_tar_bytes(zf.read(name))
+            except Exception:  # noqa: BLE001 - try next candidate
+                continue
+        for name in zf.namelist():
+            if name.lower().endswith(".zip"):
+                try:
+                    return _extract_from_zip_bytes(zf.read(name))
+                except Exception:  # noqa: BLE001 - try next candidate
+                    continue
+            if os.path.basename(name) == "firmwareExe":
+                payload = zf.read(name)
+                if payload:
+                    return payload
+    raise FileNotFoundError("firmwareExe not found in nested zip archive")
+
+
+def _extract_from_tar_bytes(data: bytes) -> bytes:
+    """Extract firmwareExe from raw tar/tgz bytes (stock OTA nesting)."""
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:*") as tf:
+        try:
+            return _extract_from_ota_tar(tf)
+        except FileNotFoundError:
+            pass
+        # Software tar carried directly (zip>software-*.tar shape).
+        for member in tf.getmembers():
+            if member.isfile() and _SOFTWARE_MEMBER_RE.fullmatch(
+                os.path.basename(member.name)
+            ):
+                try:
+                    return _extract_from_software_member(tf, member)
+                except Exception:  # noqa: BLE001 - fall through to nested retry
+                    continue
+        # One extra nesting level (e.g. tar{inner.tgz{software-*}}):
+        # retry each archive member as its own OTA tar.
+        nested_errors: list[str] = []
+        for member in tf.getmembers():
+            if not member.isfile() or not member.name.lower().endswith(
+                _INNER_ARCHIVE_SUFFIXES
+            ):
+                continue
+            fh = tf.extractfile(member)
+            if fh is None:
+                continue
+            try:
+                return _extract_from_tar_bytes(fh.read())
+            except Exception as exc:  # noqa: BLE001 - record and try next
+                nested_errors.append(f"{member.name}: {exc}")
+                continue
+        for member in tf.getmembers():
+            if member.isfile() and os.path.basename(member.name) == "firmwareExe":
+                fh = tf.extractfile(member)
+                if fh is not None:
+                    payload = fh.read()
+                    if payload:
+                        return payload
+        if nested_errors:
+            raise FileNotFoundError("; ".join(nested_errors)) from None
+        raise FileNotFoundError("firmwareExe not found in nested archive")
+
+
 def extract_firmwareexe(archive_path: Path) -> bytes:
     if zipfile.is_zipfile(archive_path):
         with zipfile.ZipFile(archive_path, "r") as zf:
@@ -103,12 +170,18 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
             errors: list[str] = []
             for name in tgz_names:
                 try:
-                    inner_bytes = zf.read(name)
-                    with tarfile.open(fileobj=io.BytesIO(inner_bytes), mode="r:*") as tf:
-                        return _extract_from_ota_tar(tf)
+                    return _extract_from_tar_bytes(zf.read(name))
                 except Exception as exc:  # noqa: BLE001 - record and try next
                     errors.append(f"{name}: {exc}")
                     continue
+            # Fall back to a nested zip carrying the OTA bundle.
+            for name in zf.namelist():
+                if name.lower().endswith(".zip"):
+                    try:
+                        return _extract_from_zip_bytes(zf.read(name))
+                    except Exception as exc:  # noqa: BLE001 - record and try next
+                        errors.append(f"{name}: {exc}")
+                        continue
             # Fall back to a firmwareExe carried directly in the zip.
             for name in zf.namelist():
                 if os.path.basename(name) == "firmwareExe":
@@ -122,41 +195,7 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
                 + "; ".join(errors)
             )
 
-    with tarfile.open(archive_path, mode="r:*") as tf:
-        try:
-            return _extract_from_ota_tar(tf)
-        except FileNotFoundError:
-            # Some OTA bundles nest the software-bearing tar one level
-            # deeper (e.g. a plain .tar member inside the outer .tgz).
-            # Retry each regular archive member as its own OTA tar.
-            nested_errors: list[str] = []
-            for member in tf.getmembers():
-                if not member.isfile():
-                    continue
-                if not member.name.lower().endswith(_INNER_ARCHIVE_SUFFIXES):
-                    continue
-                fh = tf.extractfile(member)
-                if fh is None:
-                    continue
-                try:
-                    with tarfile.open(fileobj=io.BytesIO(fh.read()), mode="r:*") as inner:
-                        return _extract_from_ota_tar(inner)
-                except Exception as exc:  # noqa: BLE001 - record and try next
-                    nested_errors.append(f"{member.name}: {exc}")
-                    continue
-            for member in tf.getmembers():
-                if member.isfile() and os.path.basename(member.name) == "firmwareExe":
-                    fh = tf.extractfile(member)
-                    if fh is not None:
-                        data = fh.read()
-                        if data:
-                            return data
-            if nested_errors:
-                raise FileNotFoundError(
-                    f"firmwareExe not found in any nested archive of {archive_path}: "
-                    + "; ".join(nested_errors)
-                ) from None
-            raise
+    return _extract_from_tar_bytes(archive_path.read_bytes())
 
 
 def main(argv: list[str] | None = None) -> int:
