@@ -226,35 +226,11 @@ void Json::Path::invalidPath(const std::string &path, int location)
     (void)location;
 }
 
-class Features {
-public:
-    Features();
-    static Features all();
-    static Features strictMode();
-    bool allowComments_;
-    bool strictRoot_;
-    bool allowDroppedNullPlaceholders_;
-    bool allowNumericKeys_;
-};
-
-// ADDRESS: FIRMWAREEXE 0x002b6550
-// SYMBOL: _ZN4Json8Features3allEv
-Json::Features Json::Features::all()
-{
-    return Features();
-}
-
-// ADDRESS: FIRMWAREEXE 0x002b6584
-// SYMBOL: _ZN4Json8Features10strictModeEv
-Json::Features Json::Features::strictMode()
-{
-    Features features;
-    features.allowComments_ = false;
-    features.strictRoot_ = true;
-    features.allowDroppedNullPlaceholders_ = false;
-    features.allowNumericKeys_ = false;
-    return features;
-}
+// Json::Features::all (0x002b6550) / strictMode (0x002b6584) are owned
+// by jsoncpp.cpp (the -O0 -std=gnu++11 Json TU whose source_hash earns
+// those RELOC rows, with Features::Features at 0x002b6524 in VA order).
+// The identical copies formerly here were duplicate VA annotations
+// across TUs; this -fno-exceptions TU neither needs nor defines them.
 
 class Reader {
 public:
