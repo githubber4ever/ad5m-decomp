@@ -160,6 +160,9 @@ public:
 
 // ============================================================
 // Free thread entrypoints and hardware helpers
+// TU layout: pthread* entrypoints dispatch to their owning class
+// (MainWindow/Settings/MoreInfo/Print/GuiderLevelPrint/...) declared
+// above; Serial/Config/Camera/Wifi members stay with their class.
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x00049744

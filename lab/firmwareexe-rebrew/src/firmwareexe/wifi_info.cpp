@@ -1,5 +1,8 @@
 #include <stdint.h>
 
+// TU layout: WIFINAMESPACE::WifiInfo setters (0x000dc4a8..) then
+// getters, contiguous VAs; single original class TU, keep together.
+
 class QString {
 public:
     void *d;

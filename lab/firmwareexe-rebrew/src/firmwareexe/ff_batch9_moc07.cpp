@@ -1,3 +1,7 @@
+// TU layout: moc_GuiderStart qt_static_metacall (0x0026d3bc/0x0026d3d4).
+// Sibling GuiderStart::qt_metacall (0x0026d408) lives in moc_metacall.cpp;
+// keep moc unit separate from qt_metacall dispatch unit per moc layout.
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

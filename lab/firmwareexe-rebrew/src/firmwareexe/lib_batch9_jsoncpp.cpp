@@ -7,6 +7,12 @@
 #include <deque>
 #include <utility>
 
+// TU layout: Json::Value core (CZString/ctors/comparisons/accessors),
+// then ValueIteratorBase/CharReader/Writer/StreamWriter/builders/
+// PathArgument. Keep Value-family definitions in VA order here;
+// AlibabaCloud::OSS Json::Value lives in jsoncpp_extra.cpp (distinct
+// namespace/VAs 0x0033xxxx, do not merge across namespaces).
+
 namespace Json {
 
 typedef int Int;

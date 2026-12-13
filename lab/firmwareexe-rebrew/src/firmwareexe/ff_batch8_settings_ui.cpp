@@ -2,6 +2,10 @@
 #include <stddef.h>
 #include <string>
 
+// TU layout (class-owned clusters): CloudDecompressingDialog, NetworkWifi,
+// SerialObject, ShowFileList, MainWindow/Print, Home, Settings
+// (network sub-pages), NimManager. Support-type stubs above are not bodies.
+
 class QObject {
 public:
     virtual ~QObject();

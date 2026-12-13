@@ -1,3 +1,7 @@
+// TU layout: moc_SetTempDialog qt_static_metacall (0x0026b120/0x0026b1d4).
+// Sibling SetTempDialog::qt_metacall (0x0026b234) lives in moc_metacall.cpp;
+// keep moc unit separate from qt_metacall dispatch unit per moc layout.
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
