@@ -252,13 +252,6 @@ std::string valueToString(unsigned int value);
 std::string valueToQuotedString(const char *value);
 
 
-// ADDRESS: FIRMWAREEXE 0x00333d38
-// SYMBOL: _ZN12AlibabaCloud3OSS4JsonL15getDecimalPointEv
-static __attribute__((used)) char getDecimalPoint()
-{
-    struct lconv *lc = localeconv();
-    return lc ? *(lc->decimal_point) : '\0';
-}
 
 // ADDRESS: FIRMWAREEXE 0x00336078
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json6Reader18addErrorAndRecoverERKSsRNS2_5TokenENS2_9TokenTypeE
@@ -387,13 +380,6 @@ void AlibabaCloud::OSS::Json::Value::removeMember(const std::string &key)
 }
 
 
-// ADDRESS: FIRMWAREEXE 0x0033d248
-// SYMBOL: _ZN12AlibabaCloud3OSS4JsonL10IsIntegralEd
-static __attribute__((used)) bool IsIntegral(double d)
-{
-    double integral_part;
-    return modf(d, &integral_part) == 0.0;
-}
 
 // ADDRESS: FIRMWAREEXE 0x0033da38
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12PathArgumentC2Ev
@@ -412,24 +398,6 @@ AlibabaCloud::OSS::Json::PathArgument::PathArgument(unsigned int index)
 
 
 
-// ADDRESS: FIRMWAREEXE 0x0033e218
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json13valueToStringEi
-std::string valueToString(int value)
-{
-    return valueToString(LargestInt(value));
-}
-// ADDRESS: FIRMWAREEXE 0x0033e23c
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json13valueToStringEj
-std::string valueToString(unsigned int value)
-{
-    return valueToString(LargestUInt(value));
-}
-// ADDRESS: FIRMWAREEXE 0x0033ea10
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json19valueToQuotedStringEPKc
-std::string valueToQuotedString(const char *value)
-{
-    return valueToQuotedStringN(value, strlen(value));
-}
 
 // ADDRESS: FIRMWAREEXE 0x0033f6e8
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12StyledWriter15writeWithIndentERKSs
@@ -515,3 +483,40 @@ template bool InRange<int, unsigned long long>(double, int, unsigned long long);
 } // namespace Json
 } // namespace OSS
 } // namespace AlibabaCloud
+
+// ADDRESS: FIRMWAREEXE 0x00333d38
+// SYMBOL: _ZN12AlibabaCloud3OSS4JsonL15getDecimalPointEv
+static __attribute__((used)) char AlibabaCloud::OSS::Json::getDecimalPoint()
+{
+    struct lconv *lc = localeconv();
+    return lc ? *(lc->decimal_point) : '\0';
+}
+
+// ADDRESS: FIRMWAREEXE 0x0033d248
+// SYMBOL: _ZN12AlibabaCloud3OSS4JsonL10IsIntegralEd
+static __attribute__((used)) bool AlibabaCloud::OSS::Json::IsIntegral(double d)
+{
+    double integral_part;
+    return modf(d, &integral_part) == 0.0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0033e218
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json13valueToStringEi
+std::string AlibabaCloud::OSS::Json::valueToString(int value)
+{
+    return valueToString(AlibabaCloud::OSS::Json::LargestInt(value));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0033e23c
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json13valueToStringEj
+std::string AlibabaCloud::OSS::Json::valueToString(unsigned int value)
+{
+    return valueToString(AlibabaCloud::OSS::Json::LargestUInt(value));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0033ea10
+// SYMBOL: _ZN12AlibabaCloud3OSS4Json19valueToQuotedStringEPKc
+std::string AlibabaCloud::OSS::Json::valueToQuotedString(const char *value)
+{
+    return AlibabaCloud::OSS::Json::valueToQuotedStringN(value, strlen(value));
+}
