@@ -537,13 +537,13 @@ public:
     QString m_unkB0;              // +0xb0: ctor QString arg, released in ~Keyboard (0xe6e04/0xe597c)
     uint32_t m_unkB4;             // +0xb4: zero-init in ctor (0xe6f7a)
     bool m_unkB8;                 // +0xb8: zero-init in ctor (0xe70be)
-    bool m_hidePasswd;            // +0xb9: ctor bool arg, read in del/get_key_letter (0xe53e4/0xe64b4)
-    bool m_unkBa;                 // +0xba: toggled with m_hidePasswd in on_hidePasswd_clicked (0xe5498)
-    bool m_unkBb;                 // +0xbb: ctor bool arg, read in on_pushButton_Enter_clicked (0xe5c64)
-    bool m_unkBc;                 // +0xbc: ctor bool arg, read in on_pushButton_Enter_clicked (0xe5c6e)
+    bool m_hidePasswd;            // +0xb9: ctor bool arg1, read in del/get_key_letter (0xe53e4/0xe64b4)
+    bool m_hidePasswdVisible;     // +0xba: inverse of m_hidePasswd toggled in on_hidePasswd_clicked (0xe5498 ldrb/strb [r0,#0xba] + [r0,#0xb9])
+    bool m_notEmpty;              // +0xbb: ctor bool arg3 (0xe6e22); Enter (0xe5a68): ldrb [r7,#0xbb] @0xe5c64, if set and trimmed length [r2,#8]==0 shows ConfirmDialog "Can not is empty." (0x3ad61c @0xe5f76)
+    bool m_checkLength;           // +0xbc: ctor bool arg4 (0xe6e2c); Enter: ldrb [r7,#0xbc] @0xe5c6e gates range check, if set shows "The range of characters is: " (0x3ad630) + bounds
     uint8_t pad_bd[3];
-    int m_unkC0;                  // +0xc0: ctor int arg, compared to text length in Enter (0xe5ce4)
-    int m_unkC4;                  // +0xc4: ctor int arg, used in Enter (0xe5dce)
+    int m_minLength;              // +0xc0: ctor int arg1 (0xe6e26); Enter: ldr [r7,#0xc0] @0xe5ce4 vs trimmed length, @0xe5d3c printed as range lower bound (keyboard_ui.cpp canonical name)
+    int m_maxLength;              // +0xc4: ctor int arg2 (0xe6e30); Enter: ldr [r7,#0xc4] @0xe5dce printed as range upper bound, @0xe60b0 vs trimmed length
 
     void get_key_letter(QString str);
     void on_toolButton_del_pressed();
