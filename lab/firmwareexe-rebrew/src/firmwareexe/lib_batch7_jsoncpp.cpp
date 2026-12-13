@@ -21,20 +21,27 @@ enum ValueType {
     objectValue
 };
 
+static __attribute__((used)) void releasePrefixedStringValue(char *value);
+static __attribute__((used)) void releaseStringValue(char *value, unsigned int length);
+
+} // namespace Json
+
 // ADDRESS: FIRMWAREEXE 0x002ad71c
 // SYMBOL: _ZN4JsonL26releasePrefixedStringValueEPc
-static __attribute__((used)) void releasePrefixedStringValue(char *value)
+static __attribute__((used)) void Json::releasePrefixedStringValue(char *value)
 {
     free(value);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ad730
 // SYMBOL: _ZN4JsonL18releaseStringValueEPcj
-static __attribute__((used)) void releaseStringValue(char *value, unsigned int length)
+static __attribute__((used)) void Json::releaseStringValue(char *value, unsigned int length)
 {
     (void)length;
     free(value);
 }
+
+namespace Json {
 
 class Exception {
 public:
@@ -46,11 +53,11 @@ protected:
 
 // ADDRESS: FIRMWAREEXE 0x002adcac
 // SYMBOL: _ZN4Json9ExceptionD0Ev
-Exception::~Exception() {}
+Json::Exception::~Exception() {}
 
 // ADDRESS: FIRMWAREEXE 0x002adccc
 // SYMBOL: _ZNK4Json9Exception4whatEv
-const char *Exception::what() const
+const char *Json::Exception::what() const
 {
     return msg_.c_str();
 }
@@ -61,7 +68,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x002b6360
 // SYMBOL: _ZN4Json12RuntimeErrorD0Ev
-RuntimeError::~RuntimeError() {}
+Json::RuntimeError::~RuntimeError() {}
 
 class LogicError : public Exception {
 public:
@@ -69,7 +76,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x002b6310
 // SYMBOL: _ZN4Json10LogicErrorD0Ev
-LogicError::~LogicError() {}
+Json::LogicError::~LogicError() {}
 
 class Value {
 public:
@@ -93,7 +100,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002ae6ec
 // SYMBOL: _ZN4Json5ValueaSEOS0_
-Value &Value::operator=(Value &&other)
+Value &Json::Value::operator=(Value &&other)
 {
     other.swap(*this);
     return *this;
@@ -101,63 +108,63 @@ Value &Value::operator=(Value &&other)
 
 // ADDRESS: FIRMWAREEXE 0x002aeacc
 // SYMBOL: _ZNK4Json5ValuegtERKS0_
-bool Value::operator>(const Value &other) const
+bool Json::Value::operator>(const Value &other) const
 {
     return other < *this;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002af774
 // SYMBOL: _ZNK4Json5Value12asLargestIntEv
-LargestInt Value::asLargestInt() const
+LargestInt Json::Value::asLargestInt() const
 {
     return asInt64();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002af790
 // SYMBOL: _ZNK4Json5Value13asLargestUIntEv
-LargestUInt Value::asLargestUInt() const
+LargestUInt Json::Value::asLargestUInt() const
 {
     return asUInt64();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b14e8
 // SYMBOL: _ZNK4Json5Value6isNullEv
-bool Value::isNull() const
+bool Json::Value::isNull() const
 {
     return type() == nullValue;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b150c
 // SYMBOL: _ZNK4Json5Value6isBoolEv
-bool Value::isBool() const
+bool Json::Value::isBool() const
 {
     return type() == booleanValue;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b1894
 // SYMBOL: _ZNK4Json5Value9isNumericEv
-bool Value::isNumeric() const
+bool Json::Value::isNumeric() const
 {
     return isDouble();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b18ac
 // SYMBOL: _ZNK4Json5Value8isStringEv
-bool Value::isString() const
+bool Json::Value::isString() const
 {
     return type() == stringValue;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b18d0
 // SYMBOL: _ZNK4Json5Value7isArrayEv
-bool Value::isArray() const
+bool Json::Value::isArray() const
 {
     return type() == arrayValue;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b18f4
 // SYMBOL: _ZNK4Json5Value8isObjectEv
-bool Value::isObject() const
+bool Json::Value::isObject() const
 {
     return type() == objectValue;
 }
@@ -177,7 +184,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002adaa8
 // SYMBOL: _ZN4Json18ValueConstIteratorC2Ev
-ValueConstIterator::ValueConstIterator()
+Json::ValueConstIterator::ValueConstIterator()
     : ValueIteratorBase()
 {
 }
@@ -189,7 +196,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002adb38
 // SYMBOL: _ZN4Json13ValueIteratorC2Ev
-ValueIterator::ValueIterator()
+Json::ValueIterator::ValueIterator()
     : ValueIteratorBase()
 {
 }
@@ -203,7 +210,7 @@ private:
 
 // ADDRESS: FIRMWAREEXE 0x002b269c
 // SYMBOL: _ZN4Json12PathArgumentD1Ev
-PathArgument::~PathArgument() {}
+Json::PathArgument::~PathArgument() {}
 
 class Path {
 public:
@@ -212,7 +219,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002b214c
 // SYMBOL: _ZN4Json4Path11invalidPathERKSsi
-void Path::invalidPath(const std::string &path, int location)
+void Json::Path::invalidPath(const std::string &path, int location)
 {
     (void)path;
     (void)location;
@@ -226,7 +233,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002b8ac8
 // SYMBOL: _ZNK4Json6Reader24getFormatedErrorMessagesEv
-std::string Reader::getFormatedErrorMessages() const
+std::string Json::Reader::getFormatedErrorMessages() const
 {
     return getFormattedErrorMessages();
 }
@@ -240,7 +247,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x002bcb04
 // SYMBOL: _ZN4Json10CharReaderD0Ev
-CharReader::~CharReader() {}
+Json::CharReader::~CharReader() {}
 
 class OurCharReader : public CharReader {
 public:
@@ -249,7 +256,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x002c24d4
 // SYMBOL: _ZN4Json13OurCharReaderD0Ev
-OurCharReader::~OurCharReader() {}
+Json::OurCharReader::~OurCharReader() {}
 
 class Writer {
 public:
@@ -260,7 +267,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x002c3074
 // SYMBOL: _ZN4Json6WriterD0Ev
-Writer::~Writer() {}
+Json::Writer::~Writer() {}
 
 class StyledWriter : public Writer {
 public:
@@ -268,7 +275,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x002c7050
 // SYMBOL: _ZN4Json12StyledWriterD0Ev
-StyledWriter::~StyledWriter() {}
+Json::StyledWriter::~StyledWriter() {}
 
 class StreamWriter {
 public:
@@ -276,7 +283,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x002c5da0
 // SYMBOL: _ZN4Json12StreamWriterD0Ev
-StreamWriter::~StreamWriter() {}
+Json::StreamWriter::~StreamWriter() {}
 
 class BuiltStyledStreamWriter : public StreamWriter {
 public:
@@ -284,7 +291,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x002c6fe0
 // SYMBOL: _ZN4Json23BuiltStyledStreamWriterD0Ev
-BuiltStyledStreamWriter::~BuiltStyledStreamWriter() {}
+Json::BuiltStyledStreamWriter::~BuiltStyledStreamWriter() {}
 
 } // namespace Json
 
@@ -292,20 +299,29 @@ namespace AlibabaCloud {
 namespace OSS {
 namespace Json {
 
+static __attribute__((used)) void releasePrefixedStringValue(char *value);
+static __attribute__((used)) void releaseStringValue(char *value, unsigned int length);
+
+} // namespace Json
+} // namespace OSS
+} // namespace AlibabaCloud
+
 // ADDRESS: FIRMWAREEXE 0x0033a0b8
 // SYMBOL: _ZN12AlibabaCloud3OSS4JsonL26releasePrefixedStringValueEPc
-static __attribute__((used)) void releasePrefixedStringValue(char *value)
+static __attribute__((used)) void AlibabaCloud::OSS::Json::releasePrefixedStringValue(char *value)
 {
     free(value);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a0cc
 // SYMBOL: _ZN12AlibabaCloud3OSS4JsonL18releaseStringValueEPcj
-static __attribute__((used)) void releaseStringValue(char *value, unsigned int length)
+static __attribute__((used)) void AlibabaCloud::OSS::Json::releaseStringValue(char *value, unsigned int length)
 {
     (void)length;
     free(value);
 }
+
+namespace AlibabaCloud { namespace OSS { namespace Json {
 
 class Value;
 
@@ -326,7 +342,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x00339d20
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json18ValueConstIteratorC1Ev
-ValueConstIterator::ValueConstIterator()
+AlibabaCloud::OSS::Json::ValueConstIterator::ValueConstIterator()
     : ValueIteratorBase()
 {
 }
@@ -340,14 +356,14 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x00339db0
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json13ValueIteratorC2Ev
-ValueIterator::ValueIterator()
+AlibabaCloud::OSS::Json::ValueIterator::ValueIterator()
     : ValueIteratorBase()
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x002fe338
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json13ValueIteratorppEv
-ValueIterator &ValueIterator::operator++()
+AlibabaCloud::OSS::Json::ValueIterator &AlibabaCloud::OSS::Json::ValueIterator::operator++()
 {
     increment();
     return *this;
@@ -355,7 +371,7 @@ ValueIterator &ValueIterator::operator++()
 
 // ADDRESS: FIRMWAREEXE 0x002fe354
 // SYMBOL: _ZNK12AlibabaCloud3OSS4Json13ValueIteratordeEv
-Value &ValueIterator::operator*() const
+Value &AlibabaCloud::OSS::Json::ValueIterator::operator*() const
 {
     return deref();
 }
@@ -369,7 +385,7 @@ private:
 
 // ADDRESS: FIRMWAREEXE 0x00341cf4
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12PathArgumentD1Ev
-PathArgument::~PathArgument() {}
+AlibabaCloud::OSS::Json::PathArgument::~PathArgument() {}
 
 class Path {
 public:
@@ -378,7 +394,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0033ddfc
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json4Path11invalidPathERKSsi
-void Path::invalidPath(const std::string &path, int location)
+void AlibabaCloud::OSS::Json::Path::invalidPath(const std::string &path, int location)
 {
     (void)path;
     (void)location;
@@ -392,7 +408,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x003361e8
 // SYMBOL: _ZNK12AlibabaCloud3OSS4Json6Reader24getFormatedErrorMessagesEv
-std::string Reader::getFormatedErrorMessages() const
+std::string AlibabaCloud::OSS::Json::Reader::getFormatedErrorMessages() const
 {
     return getFormattedErrorMessages();
 }
@@ -406,7 +422,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x0033ea68
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json6WriterD0Ev
-Writer::~Writer() {}
+AlibabaCloud::OSS::Json::Writer::~Writer() {}
 
 class FastWriter : public Writer {
 public:
@@ -429,25 +445,25 @@ private:
 
 // ADDRESS: FIRMWAREEXE 0x00341e00
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json10FastWriterD0Ev
-FastWriter::~FastWriter() {}
+AlibabaCloud::OSS::Json::FastWriter::~FastWriter() {}
 
 // ADDRESS: FIRMWAREEXE 0x0033ead4
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json10FastWriter23enableYAMLCompatibilityEv
-void FastWriter::enableYAMLCompatibility()
+void AlibabaCloud::OSS::Json::FastWriter::enableYAMLCompatibility()
 {
     yamlCompatibilityEnabled_ = true;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033eaec
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json10FastWriter20dropNullPlaceholdersEv
-void FastWriter::dropNullPlaceholders()
+void AlibabaCloud::OSS::Json::FastWriter::dropNullPlaceholders()
 {
     dropNullPlaceholders_ = true;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033eb04
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json10FastWriter18omitEndingLineFeedEv
-void FastWriter::omitEndingLineFeed()
+void AlibabaCloud::OSS::Json::FastWriter::omitEndingLineFeed()
 {
     omitEndingLineFeed_ = true;
 }
@@ -459,7 +475,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x00341e7c
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12StyledWriterD0Ev
-StyledWriter::~StyledWriter() {}
+AlibabaCloud::OSS::Json::StyledWriter::~StyledWriter() {}
 
 class StreamWriter {
 public:
@@ -467,7 +483,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x003412a0
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12StreamWriterD0Ev
-StreamWriter::~StreamWriter() {}
+AlibabaCloud::OSS::Json::StreamWriter::~StreamWriter() {}
 
 class BuiltStyledStreamWriter : public StreamWriter {
 public:
@@ -475,7 +491,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x00349ee0
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json23BuiltStyledStreamWriterD0Ev
-BuiltStyledStreamWriter::~BuiltStyledStreamWriter() {}
+AlibabaCloud::OSS::Json::BuiltStyledStreamWriter::~BuiltStyledStreamWriter() {}
 
 class CharReader {
 public:
@@ -486,7 +502,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x00341d44
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReaderD0Ev
-CharReader::~CharReader() {}
+AlibabaCloud::OSS::Json::CharReader::~CharReader() {}
 
 class OurCharReader : public CharReader {
 public:
@@ -495,7 +511,7 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x00349f48
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json13OurCharReaderD0Ev
-OurCharReader::~OurCharReader() {}
+AlibabaCloud::OSS::Json::OurCharReader::~OurCharReader() {}
 
 } // namespace Json
 } // namespace OSS
