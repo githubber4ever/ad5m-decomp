@@ -50,9 +50,10 @@ public:
         virtual int cmd_default(const std::string &ip, int port,
                                 const std::string &cmd, std::string &rsp);
         CommListener();
-        // Ctor @0x2723c4 stores vptr@+0, 0@+4, 0@+8; vtable
-        // @0x60aae0 = {D1,D0,cmdReceived@0x2723f0,pure,dataReceived
-        // slot placeholder,deviceEvent@0x27242c,cmd_default@0x272440}
+        // Ctor @0x2723c4 stores vptr@+0, 0@+4, 0@+8; vtable slots
+        // @0x60aae0 (symbol+8) = {D1=0,D0=0,cmdReceived@0x2723f0,
+        // dataReceived=__cxa_pure_virtual@0x314dc,deviceEvent@0x27242c,
+        // cmd_default@0x272440} (6 slots, 32B incl. 8B header)
         // confirms virtual order above. Member names unattested in
         // any TU; kept opaque but offsets now evidenced above.
         void *m_a; // +0x04 (0-initialised in ctor)

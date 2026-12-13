@@ -126,6 +126,10 @@ struct MoreInfoUi {
 
 class GetConfigFile {
 public:
+    // Canonical layout (ff_batch7_extra.cpp): sole member Config* m_cfg;
+    // configFile() @0xf8374 is `ldr r0,[r0,#0]; bx lr`. Memberless stub
+    // here was 1B vs stock 4B (pointer-only use, no codegen change).
+    Config *m_cfg;
     Config *configFile();
 };
 extern GetConfigFile *getConfigFile();

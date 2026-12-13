@@ -133,8 +133,10 @@ public:
     virtual ~callback() {}
     virtual void connected(const std::string &) {}
     virtual void connection_lost(const std::string &) {}
-    virtual void message_arrived(const std::shared_ptr<const message> &) {}
-    virtual void delivery_complete(const std::shared_ptr<delivery_token> &) {}
+    // By value: firmwareExe _ZN4mqtt8callback15message_arrivedESt10shared_ptrIKNS_7messageEE
+    // (no RK prefix); const-ref mangled ERKSt... and matched no symbol.
+    virtual void message_arrived(std::shared_ptr<const message>) {}
+    virtual void delivery_complete(std::shared_ptr<delivery_token>) {}
 };
 }
 
@@ -143,13 +145,19 @@ public:
     // _ZTIN11MqttManager12MqttCallbackE @0x39842c base=0x398180
     // (_ZTIN4mqtt8callbackE); _ZTVN11MqttManager12MqttCallbackE
     // @0x398320 slots D1/D0/connected/connection_lost/
-    // message_arrived/delivery_complete.
+    // message_arrived/delivery_complete. Vtable slot 2 (connected)
+    // points at mqtt::callback::connected @0x42fdd: no
+    // MqttCallback::connected symbol exists in .symtab, so the
+    // derived class does not override it. message_arrived/
+    // delivery_complete are by value (ESt10shared_ptr..., checked
+    // against _ZN11MqttManager12MqttCallback15message_arrivedESt10shared_ptrIKN4mqtt7messageEE
+    // @0x42bf0 and ...17delivery_completeESt10shared_ptrIN4mqtt14delivery_tokenEE
+    // @0x3d1c8); const-ref decls mangled ERKSt... and matched nothing.
     class MqttCallback : public mqtt::callback {
     public:
-        void connected(const std::string &);
         void connection_lost(const std::string &);
-        void message_arrived(const std::shared_ptr<const mqtt::message> &);
-        void delivery_complete(const std::shared_ptr<mqtt::delivery_token> &);
+        void message_arrived(std::shared_ptr<const mqtt::message>);
+        void delivery_complete(std::shared_ptr<mqtt::delivery_token>);
         virtual ~MqttCallback();
     };
 };

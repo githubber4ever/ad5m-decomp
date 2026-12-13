@@ -180,17 +180,19 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
-struct FanInfo {
-    uint8_t pad[4];
-    bool light;
-};
-
+// Stock getFanInfo() returns this (FanRunInfo*, _ZN10FanRunInfo10getFanInfoEv
+// @0x184b70 sz28: MutexLocker(this+12) then mov r0,r4); there is no
+// separate FanInfo type in .symtab. Canonical layout (ff_batch7_extra.cpp:
+// 12 bools +0x00..+0x0b, mutex +12): the +0x04 bool is light, spelled
+// `light` here because getLightStatus below reads it through this accessor.
 class FanRunInfo {
 public:
-    uint8_t pad[0x24];
+    uint8_t pad0[4];
+    bool light; // +0x04
+    uint8_t pad[0x24 - 5];
     FanRunInfo();
     ~FanRunInfo();
-    FanInfo *getFanInfo();
+    FanRunInfo *getFanInfo();
 };
 
 // Stock singleton storage is ffsdk::Singleton<FanRunInfo>, not
