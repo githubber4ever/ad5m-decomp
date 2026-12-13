@@ -116,6 +116,10 @@ public:
     int readRegistrationCodeFromLocal(const std::string &path, std::string &code);
 };
 
+// ================================================================ 
+// CloudClient (0x002c72c0-0x002c73c8, 2 functions)
+// ================================================================ 
+
 // ADDRESS: FIRMWAREEXE 0x002c72c0
 // SYMBOL: _ZN11CloudClientD1Ev
 CloudClient::~CloudClient()
@@ -260,6 +264,10 @@ public:
                  const std::function<void(int, const std::string &)> &cb,
                  const std::function<void(PackageType, double, double)> &progressCb);
 };
+
+// ================================================================ 
+// ffupserver::UpdateServerImpl (0x002cb870-0x002ce560, 2 functions)
+// ================================================================ 
 
 // ADDRESS: FIRMWAREEXE 0x002cb870
 // SYMBOL: _ZN10ffupserver16UpdateServerImplD1Ev

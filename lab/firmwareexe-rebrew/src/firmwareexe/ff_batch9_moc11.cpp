@@ -35,6 +35,10 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// ================================================================ 
+// GuiderQrencode moc (0x00271b14-0x00271b6c, 2 functions)
+// ================================================================ 
+
 // Original TU moc_guiderQrencode.cpp (STT_FILE): qt_static_metacall
 // (.part.0 @0x00271b14 RELOC + full @0x00271b38 EXACT) is this TU;
 // qt_metacall (@0x00271b6c) is bound in moc_metacall.cpp and calls

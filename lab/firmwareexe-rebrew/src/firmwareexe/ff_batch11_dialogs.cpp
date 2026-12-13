@@ -1,8 +1,8 @@
 // Dialogs TU (class-grouped consolidation): bodies grouped by owning
 // class in VA order (section headers below give each class VA range);
 // VA contiguity per class verified in firmwareExe .symtab. moc
-// qt_static_metacall bodies grouped at end of each class section, in
-// their own VA cluster (0x0026xxxx), out of body VA order. All 53
+// qt_static_metacall bodies grouped at end of TU in VA order
+// (0x0026b038..0x00271890). All 53
 // functions share -O2 Qt flags (-ffunction-sections + Qt 4.8.6
 // headers, see rebrew-functions.toml); do not merge -O0 TUs here
 // (-O0 ffsdk/ffupserver/OSS TUs keep their own files). Original
@@ -1020,24 +1020,6 @@ void NetworkStatic::openStaticSetting()
 }
 
 // --- moc: qt_static_metacall ---
-
-// ADDRESS: FIRMWAREEXE 0x0026b038
-// SYMBOL: _ZN13NetworkStatic18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void NetworkStatic::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        NetworkStatic *_t = static_cast<NetworkStatic *>(_o);
-        switch (_id) {
-        case 0: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 1: _t->on_switchStatic_clicked(); break;
-        case 2: _t->doOpenStaticSetting(); break;
-        case 3: _t->doCloseStaticSetting(); break;
-        default: ;
-        }
-    }
-}
-
-// ================================================================ 
 // LoadFilament (0x0011ab64-0x0011b7ac, 3 functions)
 // ================================================================ 
 
@@ -1634,49 +1616,6 @@ void GuiderLevelPrint::doStartShaper()
 }
 
 // --- moc: qt_static_metacall ---
-
-// ADDRESS: FIRMWAREEXE 0x0026d504
-// SYMBOL: _ZN16GuiderLevelPrint18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void GuiderLevelPrint::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        GuiderLevelPrint *_t = static_cast<GuiderLevelPrint *>(_o);
-        switch (_id) {
-        case 0: {
-            QString _t1 = (*reinterpret_cast< QString(*)>(_a[1]));
-            void *_a2[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
-            QMetaObject::activate(_t, &staticMetaObject, 0, _a2);
-        } break;
-        case 1: QMetaObject::activate(_t, &staticMetaObject, 1, 0); break;
-        case 2: QMetaObject::activate(_t, &staticMetaObject, 2, 0); break;
-        case 3: QMetaObject::activate(_t, &staticMetaObject, 3, 0); break;
-        case 4: QMetaObject::activate(_t, &staticMetaObject, 4, 0); break;
-        case 5: _t->showBedMeshInfo((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 6: _t->doStartLeveling(); break;
-        case 7: _t->goLoadFilament(); break;
-        case 8: _t->homeFirst(); break;
-        case 9: _t->doZCalibrationShowUI(); break;
-        case 10: _t->preAutoCalibration(); break;
-        case 11: _t->doAutoCalibration(); break;
-        case 12: _t->slot_doAutoCalibrationMesh((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 13: _t->startSavePrinter(); break;
-        case 14: _t->on_zAutoStop_clicked(); break;
-        case 15: _t->on_zAutoAgain_clicked(); break;
-        case 16: _t->preTestShaper(); break;
-        case 17: _t->startTestShaper(); break;
-        case 18: _t->completeTestShaper(); break;
-        case 19: _t->doRecommendX(); break;
-        case 20: _t->doRecommendY(); break;
-        case 21: _t->on_back_clicked(); break;
-        case 22: _t->on_drop_clicked(); break;
-        case 23: _t->doRemainTime(); break;
-        case 24: _t->doSaveCfg(); break;
-        default: ;
-        }
-    }
-}
-
-// ================================================================ 
 // License (0x00199418-0x00199418, 1 functions)
 // ================================================================ 
 
@@ -1812,44 +1751,6 @@ void GuiderWifi::openOneLabelDialog(QString text)
 }
 
 // --- moc: qt_static_metacall ---
-
-// ADDRESS: FIRMWAREEXE 0x00271890
-// SYMBOL: _ZN10GuiderWifi18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void GuiderWifi::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        GuiderWifi *_t = static_cast<GuiderWifi *>(_o);
-        switch (_id) {
-        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
-        case 1: _t->closeMovieDialog(); break;
-        case 2: _t->changeUIForWIFIConnected((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 3: _t->changeUIForWIFIConnected(); break;
-        case 4: _t->changeUIForWIFIConnectFailed((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 5: _t->changeUIForWIFIConnecting(); break;
-        case 6: _t->getInitWIFIList(); break;
-        case 7: _t->itemClicked((*reinterpret_cast< QTableWidgetItem*(*)>(_a[1]))); break;
-        case 8: _t->itemDoClicked((*reinterpret_cast< QTableWidgetItem*(*)>(_a[1]))); break;
-        case 9: _t->itemDoubleClicked((*reinterpret_cast< QTableWidgetItem*(*)>(_a[1]))); break;
-        case 10: _t->on_down_pressed(); break;
-        case 11: _t->on_up_pressed(); break;
-        case 12: _t->on_switchWifi_clicked(); break;
-        case 13: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 14: _t->closeKeyboard(); break;
-        case 15: _t->handleReceiveData(); break;
-        case 16: _t->timerOut(); break;
-        case 17: _t->hideOneLableDialog(); break;
-        case 18: _t->connectedEapWifi(); break;
-        case 19: _t->enableSwitch(); break;
-        case 20: _t->startSearchWifi(); break;
-        case 21: _t->slot_connected(); break;
-        case 22: _t->doInitWifi(); break;
-        case 23: _t->on_drop_clicked(); break;
-        default: ;
-        }
-    }
-}
-
-// ================================================================ 
 // CloudSliceQueueDialog (0x00263b9c-0x00263be0, 2 functions)
 // ================================================================ 
 
@@ -1898,6 +1799,30 @@ void CloudSliceProgressDialog::on_btn_cancel_clicked()
         close();
     }
 }
+
+// ================================================================ 
+// NetworkStatic moc (0x0026b038, 1 functions, incl. moc)
+// ================================================================ 
+
+// --- moc: qt_static_metacall ---
+
+// ADDRESS: FIRMWAREEXE 0x0026b038
+// SYMBOL: _ZN13NetworkStatic18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void NetworkStatic::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        NetworkStatic *_t = static_cast<NetworkStatic *>(_o);
+        switch (_id) {
+        case 0: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 1: _t->on_switchStatic_clicked(); break;
+        case 2: _t->doOpenStaticSetting(); break;
+        case 3: _t->doCloseStaticSetting(); break;
+        default: ;
+        }
+    }
+}
+
+// ================================================================
 
 // ================================================================ 
 // PolarConfig (moc only, 1 functions, incl. moc)
@@ -1950,3 +1875,99 @@ void Scanner::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, voi
         }
     }
 }
+
+// ================================================================
+
+// ================================================================ 
+// GuiderLevelPrint moc (0x0026d504, 1 functions, incl. moc)
+// ================================================================ 
+
+// --- moc: qt_static_metacall ---
+
+// ADDRESS: FIRMWAREEXE 0x0026d504
+// SYMBOL: _ZN16GuiderLevelPrint18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void GuiderLevelPrint::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        GuiderLevelPrint *_t = static_cast<GuiderLevelPrint *>(_o);
+        switch (_id) {
+        case 0: {
+            QString _t1 = (*reinterpret_cast< QString(*)>(_a[1]));
+            void *_a2[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
+            QMetaObject::activate(_t, &staticMetaObject, 0, _a2);
+        } break;
+        case 1: QMetaObject::activate(_t, &staticMetaObject, 1, 0); break;
+        case 2: QMetaObject::activate(_t, &staticMetaObject, 2, 0); break;
+        case 3: QMetaObject::activate(_t, &staticMetaObject, 3, 0); break;
+        case 4: QMetaObject::activate(_t, &staticMetaObject, 4, 0); break;
+        case 5: _t->showBedMeshInfo((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 6: _t->doStartLeveling(); break;
+        case 7: _t->goLoadFilament(); break;
+        case 8: _t->homeFirst(); break;
+        case 9: _t->doZCalibrationShowUI(); break;
+        case 10: _t->preAutoCalibration(); break;
+        case 11: _t->doAutoCalibration(); break;
+        case 12: _t->slot_doAutoCalibrationMesh((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 13: _t->startSavePrinter(); break;
+        case 14: _t->on_zAutoStop_clicked(); break;
+        case 15: _t->on_zAutoAgain_clicked(); break;
+        case 16: _t->preTestShaper(); break;
+        case 17: _t->startTestShaper(); break;
+        case 18: _t->completeTestShaper(); break;
+        case 19: _t->doRecommendX(); break;
+        case 20: _t->doRecommendY(); break;
+        case 21: _t->on_back_clicked(); break;
+        case 22: _t->on_drop_clicked(); break;
+        case 23: _t->doRemainTime(); break;
+        case 24: _t->doSaveCfg(); break;
+        default: ;
+        }
+    }
+}
+
+// ================================================================
+
+// ================================================================ 
+// GuiderWifi moc (0x00271890, 1 functions, incl. moc)
+// ================================================================ 
+
+// --- moc: qt_static_metacall ---
+
+// ADDRESS: FIRMWAREEXE 0x00271890
+// SYMBOL: _ZN10GuiderWifi18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void GuiderWifi::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        GuiderWifi *_t = static_cast<GuiderWifi *>(_o);
+        switch (_id) {
+        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
+        case 1: _t->closeMovieDialog(); break;
+        case 2: _t->changeUIForWIFIConnected((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 3: _t->changeUIForWIFIConnected(); break;
+        case 4: _t->changeUIForWIFIConnectFailed((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 5: _t->changeUIForWIFIConnecting(); break;
+        case 6: _t->getInitWIFIList(); break;
+        case 7: _t->itemClicked((*reinterpret_cast< QTableWidgetItem*(*)>(_a[1]))); break;
+        case 8: _t->itemDoClicked((*reinterpret_cast< QTableWidgetItem*(*)>(_a[1]))); break;
+        case 9: _t->itemDoubleClicked((*reinterpret_cast< QTableWidgetItem*(*)>(_a[1]))); break;
+        case 10: _t->on_down_pressed(); break;
+        case 11: _t->on_up_pressed(); break;
+        case 12: _t->on_switchWifi_clicked(); break;
+        case 13: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 14: _t->closeKeyboard(); break;
+        case 15: _t->handleReceiveData(); break;
+        case 16: _t->timerOut(); break;
+        case 17: _t->hideOneLableDialog(); break;
+        case 18: _t->connectedEapWifi(); break;
+        case 19: _t->enableSwitch(); break;
+        case 20: _t->startSearchWifi(); break;
+        case 21: _t->slot_connected(); break;
+        case 22: _t->doInitWifi(); break;
+        case 23: _t->on_drop_clicked(); break;
+        default: ;
+        }
+    }
+}
+
+// ================================================================
+

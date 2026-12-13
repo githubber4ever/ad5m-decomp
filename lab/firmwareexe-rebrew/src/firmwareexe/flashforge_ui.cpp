@@ -43,6 +43,10 @@ public:
     virtual void setVisible(bool visible); // vtable offset +0x34 (slot 13)
 };
 
+// ================================================================ 
+// MqttManager (0x0003d1c8-0x00042ff8, 2 functions)
+// ================================================================ 
+
 class MqttManager {
 public:
     // Binary _ZTVN11MqttManager12MqttCallbackE (32B, .rodata 0x398320):
@@ -81,6 +85,10 @@ struct Ui_Home {
 // kept plain here (QDialog stub would shift the setVisible vtable
 // slot, cf. ff_batch8_final_o2.cpp). ui at +0x14 matches the
 // QDialog-derived layout (0x14 = QObject+QWidget/QPaintDevice data).
+// ================================================================ 
+// Home (0x00061e20-0x00061e20, 1 functions)
+// ================================================================ 
+
 class Home {
 public:
     uint8_t pad0[0x14];
@@ -95,6 +103,10 @@ void Home::on_back_clicked()
     ui->w0->setVisible(true);
     ui->w54->setVisible(false);
 }
+
+// ================================================================ 
+// ShowFileList (0x00067920-0x000681e0, 5 functions)
+// ================================================================ 
 
 class ShowFileList : public QWidgetBase {
 public:
@@ -143,6 +155,10 @@ void ShowFileList::on_listChara_released()
 {
 }
 
+// ================================================================ 
+// Filament (0x0008b490-0x0008b490, 1 functions)
+// ================================================================ 
+
 class Filament {
 public:
     uint8_t pad0[0x18];
@@ -168,6 +184,10 @@ struct Ui_MoreInfo {
 // +0x1d..+0x24 names per ff_batch11_moreinfo.cpp canonical layout
 // (consolidated across TUs; m_xyStop/m_zStop stores verified by
 // on_xyStop_clicked/on_zStop_clicked below).
+// ================================================================ 
+// MoreInfo (0x0008ea28-0x00091350, 6 functions)
+// ================================================================ 
+
 class MoreInfo {
 public:
     uint8_t pad0[0x14];
@@ -223,6 +243,10 @@ void MoreInfo::on_tempStart_clicked()
 {
 }
 
+// ================================================================ 
+// PreBuild (0x000999f8-0x000999f8, 1 functions)
+// ================================================================ 
+
 class PreBuild {
 public:
     void paintEvent(QPaintEvent *event);
@@ -233,6 +257,10 @@ void PreBuild::paintEvent(QPaintEvent *)
 {
 }
 
+// ================================================================ 
+// PrintList (0x000aa800-0x000aa800, 1 functions)
+// ================================================================ 
+
 class PrintList {
 public:
     void initialize();
@@ -242,6 +270,10 @@ public:
 void PrintList::initialize()
 {
 }
+
+// ================================================================ 
+// Serial (0x000b2ea4-0x000b2ea4, 1 functions)
+// ================================================================ 
 
 class Serial {
 public:
@@ -261,6 +293,10 @@ void Serial::setShutDown(bool flag)
     m_shutDown = flag;
 }
 
+// ================================================================ 
+// Keyboard (0x000e56b8-0x000e56bc, 2 functions)
+// ================================================================ 
+
 class Keyboard {
 public:
     void on_hidePasswd_pressed();
@@ -277,6 +313,10 @@ void Keyboard::on_hidePasswd_released()
 {
 }
 
+// ================================================================ 
+// Config (0x000ecba0-0x000ecba0, 1 functions)
+// ================================================================ 
+
 class Config {
 public:
     uint8_t pad0[0x2a8];
@@ -290,6 +330,10 @@ void *Config::getUpdateConfig()
 {
     return &m_updateConfig;
 }
+
+// ================================================================ 
+// GetConfigFile (0x000f82fc-0x000f8374, 2 functions)
+// ================================================================ 
 
 class GetConfigFile {
 public:
@@ -322,6 +366,10 @@ struct Ui_Print {
     // (Print::on_info{,Adm}_clicked show() it; on_back_clicked hides it).
     QWidgetBase *infoPage;
 };
+
+// ================================================================ 
+// Print (0x001305a8-0x00131458, 6 functions)
+// ================================================================ 
 
 class Print {
 public:
@@ -370,6 +418,10 @@ void Print::on_back_clicked()
     ui->infoPage->setVisible(false);
 }
 
+// ================================================================ 
+// Tool (0x0015bb90-0x0015bb90, 1 functions)
+// ================================================================ 
+
 class Tool {
 public:
     Tool();
@@ -379,6 +431,10 @@ public:
 Tool::Tool()
 {
 }
+
+// ================================================================ 
+// ShowCameraPicture (0x0016cbf4-0x0016cc7c, 2 functions)
+// ================================================================ 
 
 class ShowCameraPicture {
 public:
@@ -408,6 +464,10 @@ void ShowCameraPicture::visibleBtn(bool visible)
     }
 }
 
+// ================================================================ 
+// ShowBigPicture (0x001760b4-0x001760b4, 1 functions)
+// ================================================================ 
+
 class ShowBigPicture {
 public:
     void copyProcess(int cur, int total);
@@ -417,6 +477,10 @@ public:
 void ShowBigPicture::copyProcess(int, int)
 {
 }
+
+// ================================================================ 
+// PlayCameraVideo (0x001787f0-0x001787f0, 1 functions)
+// ================================================================ 
 
 class PlayCameraVideo {
 public:
@@ -435,6 +499,10 @@ struct Ui_UpdateFirmwareDialog {
     uint8_t pad1[0x10];
     QWidgetBase *w32;  // +0x20
 };
+
+// ================================================================ 
+// UpdateFirmwareDialog (0x001804f0-0x001804f0, 1 functions)
+// ================================================================ 
 
 class UpdateFirmwareDialog {
 public:
@@ -462,6 +530,10 @@ struct Ui_UpdateMainDialog {
     QWidgetBase *w52;  // +0x34
 };
 
+// ================================================================ 
+// UpdateMainDialog (0x00181a94-0x00181acc, 2 functions)
+// ================================================================ 
+
 class UpdateMainDialog {
 public:
     uint8_t pad0[0x20];
@@ -488,6 +560,10 @@ void UpdateMainDialog::hideProgressBar()
     ui->w32->setVisible(false);
     ui->w0->setVisible(true);
 }
+
+// ================================================================ 
+// FanRunInfo (0x00184b8c-0x00184b8c, 1 functions)
+// ================================================================ 
 
 class FanRunInfo {
 public:
@@ -531,6 +607,10 @@ void FanRunInfo::initFanInfo()
     b11 = false;
 }
 
+// ================================================================ 
+// GuiderFilament (0x0018d4a8-0x0018dca8, 2 functions)
+// ================================================================ 
+
 class GuiderFilament {
 public:
     void on_filamentType_clicked();
@@ -546,6 +626,10 @@ void GuiderFilament::on_filamentType_clicked()
 void GuiderFilament::closeWidget()
 {
 }
+
+// ================================================================ 
+// GuiderLevelPrint (0x00191990-0x00191994, 2 functions)
+// ================================================================ 
 
 class GuiderLevelPrint {
 public:
@@ -563,6 +647,10 @@ void GuiderLevelPrint::doRecommendY()
 {
 }
 
+// ================================================================ 
+// SetFanDialog (0x0019a3d0-0x0019a7e8, 2 functions)
+// ================================================================ 
+
 class SetFanDialog {
 public:
     void initWidget();
@@ -578,6 +666,10 @@ void SetFanDialog::initWidget()
 void SetFanDialog::on_clearFanSwitch_clicked()
 {
 }
+
+// ================================================================ 
+// LcdDisplay (0x001a9994-0x001a9998, 2 functions)
+// ================================================================ 
 
 class LcdDisplay {
 public:
@@ -600,6 +692,10 @@ struct Ui_QrencodeApp {
     QWidgetBase *widget; // +0x14
 };
 
+// ================================================================ 
+// QrencodeApp (0x001aa7fc-0x001aa7fc, 1 functions)
+// ================================================================ 
+
 class QrencodeApp {
 public:
     uint8_t pad0[0x14];
@@ -613,6 +709,10 @@ void QrencodeApp::registerTimeOut()
 {
     ui->widget->setVisible(true);
 }
+
+// ================================================================ 
+// AppClient (0x001b1108-0x001b19d4, 2 functions)
+// ================================================================ 
 
 class AppClient {
 public:
@@ -637,6 +737,10 @@ void AppClient::setLocalFileUpdateStatus(bool status)
     m_localFileUpdateStatus = status;
 }
 
+// ================================================================ 
+// InputCamera (0x0021dec8-0x0021ded0, 2 functions)
+// ================================================================ 
+
 class InputCamera {
 public:
     uint8_t pad0[0x344];
@@ -658,6 +762,10 @@ int InputCamera::getCameraCaptureWaitTime()
 {
     return m_cameraCaptureWaitTime;
 }
+
+// ================================================================ 
+// OutputHttp (0x0022be2c-0x0022be30, 2 functions)
+// ================================================================ 
 
 class OutputHttp {
 public:
@@ -689,6 +797,10 @@ struct Ui_GuiderQrencode {
     uint8_t pad2[0x14];
     QWidgetBase *w52;    // +0x34
 };
+
+// ================================================================ 
+// GuiderQrencode (0x0023f328-0x0023f360, 2 functions)
+// ================================================================ 
 
 class GuiderQrencode {
 public:

@@ -23,6 +23,7 @@ namespace OSS {
 struct _M { uint32_t d_; _M(); };
 struct _S { uint32_t d_; _S(); };
 
+// ObjectMetaData (0x002d7dac, 1 functions)
 class ObjectMetaData {
 public:
     ObjectMetaData();
@@ -35,6 +36,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS14ObjectMetaDataC1Ev
 AlibabaCloud::OSS::ObjectMetaData::ObjectMetaData() {}
 
+// TransferProgress (0x002dd9fc, 1 functions)
 class TransferProgress {
 public:
     TransferProgress();
@@ -45,6 +47,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS16TransferProgressC1Ev
 AlibabaCloud::OSS::TransferProgress::TransferProgress() {}
 
+// Tag (0x0030338c, 1 functions)
 class Tag {
 public:
     Tag();
@@ -56,6 +59,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS3TagC1Ev
 AlibabaCloud::OSS::Tag::Tag() {}
 
+// DownloadRecord (0x00316464, 1 functions)
 class DownloadRecord {
 public:
     DownloadRecord();
@@ -74,6 +78,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS14DownloadRecordC1Ev
 AlibabaCloud::OSS::DownloadRecord::DownloadRecord() {}
 
+// MultiCopyRecord (0x0031660c, 1 functions)
 class MultiCopyRecord {
 public:
     MultiCopyRecord();
@@ -92,6 +97,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS15MultiCopyRecordC1Ev
 AlibabaCloud::OSS::MultiCopyRecord::MultiCopyRecord() {}
 
+// OssError (0x003168b8, 1 functions)
 class OssError {
 public:
     OssError();
@@ -105,6 +111,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS8OssErrorC1Ev
 AlibabaCloud::OSS::OssError::OssError() {}
 
+// Owner (0x00316a24, 1 functions)
 class Owner {
 public:
     Owner();
@@ -118,6 +125,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS5OwnerC1Ev
 AlibabaCloud::OSS::Owner::Owner() {}
 
+// Bucket (0x00316a48, 1 functions)
 class Bucket {
 public:
     Bucket();
@@ -137,6 +145,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS6BucketC1Ev
 AlibabaCloud::OSS::Bucket::Bucket() {}
 
+// UploadRecord (0x0032557c, 1 functions)
 class UploadRecord {
 public:
     UploadRecord();
@@ -154,6 +163,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS12UploadRecordC1Ev
 AlibabaCloud::OSS::UploadRecord::UploadRecord() {}
 
+// Error (0x00351054, 1 functions)
 class Error {
 public:
     Error();
@@ -167,6 +177,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS5ErrorC1Ev
 AlibabaCloud::OSS::Error::Error() {}
 
+// LifeCycleTransition (0x0035b7a8, 1 functions)
 class LifeCycleTransition {
 public:
     LifeCycleTransition();
@@ -177,6 +188,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransitionC1Ev
 AlibabaCloud::OSS::LifeCycleTransition::LifeCycleTransition() {}
 
+// Tagging (0x0035dcc0, 1 functions)
 class Tagging {
 public:
     Tagging();
@@ -187,6 +199,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS7TaggingC1Ev
 AlibabaCloud::OSS::Tagging::Tagging() {}
 
+// LifecycleRule (0x003604dc, 1 functions)
 class LifecycleRule {
 public:
     LifecycleRule();
@@ -212,6 +225,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRuleC1Ev
 AlibabaCloud::OSS::LifecycleRule::LifecycleRule() : f2_(0), f7_(0) {}
 
+// InventoryFilter (0x00360ea8, 1 functions)
 class InventoryFilter {
 public:
     InventoryFilter();
@@ -222,6 +236,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventoryFilterC1Ev
 AlibabaCloud::OSS::InventoryFilter::InventoryFilter() {}
 
+// InventorySSEKMS (0x00360ef8, 1 functions)
 class InventorySSEKMS {
 public:
     InventorySSEKMS();
@@ -232,6 +247,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventorySSEKMSC1Ev
 AlibabaCloud::OSS::InventorySSEKMS::InventorySSEKMS() {}
 
+// InventoryOSSBucketDestination (0x00360fc4, 1 functions)
 class InventoryOSSBucketDestination {
 public:
     InventoryOSSBucketDestination();
@@ -247,6 +263,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestinationC1Ev
 AlibabaCloud::OSS::InventoryOSSBucketDestination::InventoryOSSBucketDestination() : f0_(0) {}
 
+// InventoryConfiguration (0x00361010, 1 functions)
 class InventoryConfiguration {
 public:
     InventoryConfiguration();
@@ -265,6 +282,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfigurationC1Ev
 AlibabaCloud::OSS::InventoryConfiguration::InventoryConfiguration() : f1_(0), f4_(0), f5_(0) {}
 
+// InventoryDestination (0x003610c4, 1 functions)
 class InventoryDestination {
 public:
     InventoryDestination();
@@ -275,6 +293,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS20InventoryDestinationC1Ev
 AlibabaCloud::OSS::InventoryDestination::InventoryDestination() {}
 
+// ObjectVersionSummary (0x0036215c, 1 functions)
 class ObjectVersionSummary {
 public:
     ObjectVersionSummary();
@@ -292,6 +311,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS20ObjectVersionSummaryC1Ev
 AlibabaCloud::OSS::ObjectVersionSummary::ObjectVersionSummary() {}
 
+// DeleteMarkerSummary (0x003621b4, 1 functions)
 class DeleteMarkerSummary {
 public:
     DeleteMarkerSummary();
@@ -306,6 +326,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS19DeleteMarkerSummaryC1Ev
 AlibabaCloud::OSS::DeleteMarkerSummary::DeleteMarkerSummary() {}
 
+// ObjectSummary (0x00364574, 1 functions)
 class ObjectSummary {
 public:
     ObjectSummary();
@@ -322,6 +343,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS13ObjectSummaryC1Ev
 AlibabaCloud::OSS::ObjectSummary::ObjectSummary() {}
 
+// DeletedObject (0x003650ec, 1 functions)
 class DeletedObject {
 public:
     DeletedObject();
@@ -335,6 +357,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS13DeletedObjectC1Ev
 AlibabaCloud::OSS::DeletedObject::DeletedObject() : f3_(0) {}
 
+// MultipartUpload (0x0036b67c, 1 functions)
 class MultipartUpload {
 public:
     MultipartUpload();
@@ -347,6 +370,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS15MultipartUploadC1Ev
 AlibabaCloud::OSS::MultipartUpload::MultipartUpload() {}
 
+// LiveChannelInfo (0x0036f944, 1 functions)
 class LiveChannelInfo {
 public:
     LiveChannelInfo();
@@ -362,6 +386,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS15LiveChannelInfoC1Ev
 AlibabaCloud::OSS::LiveChannelInfo::LiveChannelInfo() {}
 
+// LiveRecord (0x0037100c, 1 functions)
 class LiveRecord {
 public:
     LiveRecord();
