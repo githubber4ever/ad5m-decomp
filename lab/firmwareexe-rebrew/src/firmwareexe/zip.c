@@ -284,8 +284,15 @@ unsigned long zip64local_TmzDateToDosDate(const tm_zip *ptm)
 }
 
 /* unzOpen2/unzOpen2_64/unzSetOffset64 below are upstream unzip.c, not
- * zip.c (toml note "minizip (unzip.c)"); kept here only for VA locality.
- * zipOpen/zipClose belong to zip.c in lib_batch7_zlib_minizip.c. */
+ * zip.c (toml note "minizip (unzip.c)"): .symtab FILE unzip.c FUNC range
+ * 0x002a70c0..0x002a9056 holds unz64local_* helpers, unzOpenInternal
+ * 0x002a798c, strcmpcasenosensitive_internal 0x002a740c; unzOpen2
+ * 0x002a7ef8/unzOpen2_64/unzSetOffset64 0x002a9c38 are VA-contiguous
+ * with it, while zip.c FUNC range 0x002aa128..0x002ac0fa holds
+ * zip64local_* helpers plus zipOpen/zipClose families (in lib_batch7_zlib_minizip.c).
+ * Consolidation blocked by file scope: moving the three unz* bodies
+ * into unzip.c requires editing/rebinding that out-of-scope file, so
+ * they stay here for VA locality; zip64local_* above are true zip.c. */
 // ADDRESS: FIRMWAREEXE 0x002a7ef8
 // SYMBOL: unzOpen2
 unzFile unzOpen2(const char *path, zlib_filefunc_def *filefunc32)

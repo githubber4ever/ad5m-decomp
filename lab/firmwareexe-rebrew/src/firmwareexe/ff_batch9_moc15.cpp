@@ -9,6 +9,10 @@
 // A duplicate unanchored qt_metacall definition previously here
 // shadowed moc_metacall.cpp's anchored 0x00270350 definition (same
 // VA/symbol) - removed; anchored function bytes unchanged.
+// Consolidation blocked by file scope: merging this moc fragment into
+// moc_metacall.cpp (qt_metacall 0x00270350 owner) requires editing
+// that out-of-scope file, so the split is kept. NetworkMode siblings
+// live in ff_batch8_settings_ui.cpp (settings.cpp origin, -O2).
 //
 // Qt meta-object evidence (.symtab): _ZTI11NetworkMode @0x3e52f4
 // (12B, .rodata) base pointer == _ZTI7QDialog @0x6a17f0, and

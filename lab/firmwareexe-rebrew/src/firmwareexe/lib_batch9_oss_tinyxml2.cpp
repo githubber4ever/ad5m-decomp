@@ -49,7 +49,15 @@ class XMLUnknown;
 // XMLPrinter::Visit* 0x0034df70.., XMLVisitor 0x0034e130..,
 // XMLText 0x0034e570.., XMLPrinter::Write 0x0034eab8,
 // LongFitsIntoSizeTMinusOne<true>::Fits 0x0034f1dc.
-// Original TU: tinyxml2.cpp (OSS SDK vendored copy).
+// Original TU (.symtab FILE tinyxml2.cpp): FUNC range covering
+// StrPair/XMLUtil/XMLComment/XMLDeclaration/XMLUnknown/XMLPrinter/
+// XMLVisitor/XMLText/LongFits contiguously (0x00349f68..0x0034ce98
+// locals + globals to 0x0034f1dc); writeBoolTrue/False @0x6a0ed8/0x6a0edc
+// GLOBAL HIDDEN OBJECT sec25. Sibling fragments tinyxml2.cpp
+// (0x0034e018..0x0034e95c, -O0) and tinyxml2_extra.cpp hold other VAs
+// at compatible -O0 but are outside this run's allowed paths, so
+// cross-file merge/rebind is blocked; bodies stay class-grouped here.
+// Never merge -O0 tinyxml2 with -O2 Qt TUs.
 
 template<bool>
 struct LongFitsIntoSizeTMinusOne {
@@ -197,8 +205,13 @@ void AlibabaCloud::OSS::tinyxml2::XMLUtil::ToStr(unsigned v, char* buffer, int b
     snprintf(buffer, bufferSize, "%u", v);
 }
 
-const char* AlibabaCloud::OSS::tinyxml2::XMLUtil::writeBoolTrue = "true";
-const char* AlibabaCloud::OSS::tinyxml2::XMLUtil::writeBoolFalse = "false";
+/* Stock writeBoolTrue/False are GLOBAL HIDDEN (.symtab @0x6a0ed8/0x6a0edc,
+ * 4B OBJECT sec25): hidden visibility lets -fPIC emit the direct
+ * GOT-relative loads in ToStr(bool) @0x34a7e4 instead of GOT32 indexed
+ * loads (72B vs stock 64B). Definitions stay here; storage is audited
+ * by firmwareexe-data-and-globals. */
+__attribute__((visibility("hidden"))) const char* AlibabaCloud::OSS::tinyxml2::XMLUtil::writeBoolTrue = "true";
+__attribute__((visibility("hidden"))) const char* AlibabaCloud::OSS::tinyxml2::XMLUtil::writeBoolFalse = "false";
 
 // ADDRESS: FIRMWAREEXE 0x0034a7e4
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToStrEbPci

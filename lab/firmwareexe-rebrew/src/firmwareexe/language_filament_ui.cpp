@@ -44,7 +44,16 @@ public:
 // TU layout: single -O2 batch TU (local Qt stubs, no Qt -I path).
 // Bodies in VA order grouped by owning class: SelectFilament
 // 0x001195d8..0x001196e4, Language 0x00126e88..0x00126f8c.
-// Original per-class TUs: selectfilament.cpp, language.cpp.
+// Original per-class TUs (.symtab FILE symbols): selectFilament.cpp
+// (FUNC range covering 0x001195d8..0x001196e4) and language.cpp
+// (0x00126e88..0x00126f8c); moc twins moc_selectFilament.cpp
+// (qt_static_metacall.part.0 0x0026b29c) and moc_language.cpp
+// (0x0026b5d4) stay separate moc TUs per ff_batch9_moc15.cpp policy.
+// Consolidation blocked by file scope: splitting this file into
+// selectfilament.cpp/language.cpp (or merging into moc_language.cpp)
+// requires creating/rebinding files outside this run's allowed paths
+// (rebrew source rehome), so bodies stay grouped class-owned here;
+// no VA move is possible here without touching forbidden files.
 
 // Verified by RTTI (_ZTI8Language base == _ZTI7QDialog).
 class Language : public QDialog {

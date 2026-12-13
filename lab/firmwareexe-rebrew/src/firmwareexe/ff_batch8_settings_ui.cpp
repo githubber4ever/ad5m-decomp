@@ -20,15 +20,24 @@
 // network page). See ff_batch9_moc14.cpp (NetworkEth moc).
 
 // TU layout: -O2 Qt UI TU (RELOC rows, default project cflags).
-// Class clusters in VA-block order: MainWindow 0x00046b6c, Home
-// 0x00062180, ShowFileList 0x00067ce0, Settings+network pages
-// 0x00075ef0, SerialObject 0x000b6628, NetworkWifi 0x000e09e4, Print
-// 0x0012f024, NimManager 0x00254f44, CloudDecompressingDialog
-// 0x00265d3c; definitions VA-ordered within each class block.
-// Settings::showNetwork* (here) and the rest of Settings
-// (settings_ui.cpp) share -O2; merging needs a rebrew rebind of
-// settings_ui.cpp (out of scope here). moc twin:
-// ff_batch9_moc14.cpp (NetworkEth qt_static_metacall, -O2).
+// Original TUs (.symtab FILE symbols, VA-contiguous FUNC ranges):
+// mainWindow.cpp (MainWindow::showGuiderWidget 0x00046b6c), home.cpp
+// (Home::* 0x00062180/0x00062204), showFileList.cpp (ShowFileList::*
+// 0x00067ce0..), settings.cpp (Settings::showNetwork* 0x00075ef0..),
+// SerialObject.cpp (SerialObject::setVSInfoFilament 0x000b6628),
+// networkWifi.cpp (NetworkWifi::connectedEapWifi 0x000e09e4),
+// print.cpp (Print::* 0x0012f024..), nimManager.cpp
+// (NimManager::registerNimCallBack 0x00254f44),
+// uncompressPrint.cpp (CloudDecompressingDialog::closeDialog
+// 0x00265d3c). All share -O2 Qt flags (never merge -O0 ffsdk TUs).
+// Definitions VA-ordered within each class block (see bodies below).
+// Consolidation blocked by file scope: Settings::showNetwork* here
+// belong in settings_ui.cpp (rest of Settings, same -O2, contiguous
+// 0x00075xxx-0x0007bxxx block) and its moc twin NetworkEth
+// qt_static_metacall in ff_batch9_moc14.cpp; both targets are outside
+// this run's allowed paths, so no cross-file move is possible without
+// a rebrew rebind of files this run may not edit. Bodies below are
+// already grouped/class-owned within this TU; do not merge -O0 here.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
