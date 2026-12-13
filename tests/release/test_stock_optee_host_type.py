@@ -71,7 +71,11 @@ class HostTypeTests(unittest.TestCase):
 #include <string.h>
 #include <unistd.h>
 extern unsigned standby_host_get_type(void);
-uint32_t standby_host_request[2];
+// Link the real standby-state.c definitions (32-word request bitmap per
+// standby-state.h) instead of a private [2] stub, so request/settings
+// ABI drift fails here instead of passing against a divergent local copy.
+#include "standby-state.h"
+_Static_assert(sizeof(standby_host_request) == 128, "standby_host_request must be 32 words (1024 wake IRQ bits)");
 static unsigned logs;
 void trace_printf(const char *name, int line, int level, int prefix, const char *format, ...) {
     if (strcmp(name,"standby_type") || line != 72 || level != 3 || prefix != 1 ||
@@ -91,7 +95,10 @@ int main(void) {
     return 0;
 }
 ''')
-            subprocess.run([CROSS + 'gcc', '-static', '-O2', out / 'test.c', SOURCE,
+            subprocess.run([CROSS + 'gcc', '-static', '-O2', '-Wall', '-Wextra',
+                            '-I' + str(ROOT / 'vendor/optee/standby-host-src'),
+                            out / 'test.c', SOURCE,
+                            ROOT / 'vendor/optee/standby-host-src/standby-state.c',
                             '-o', out / 'test'], check=True)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=10)
 

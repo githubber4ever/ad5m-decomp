@@ -1,13 +1,28 @@
 #!/usr/bin/env bash
 # Source-only SRAM reconstruction. Optional reference is read only after linking.
 set -euo pipefail
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+command -v python3 >/dev/null 2>&1 || { echo "required host tool missing: python3" >&2; exit 2; }
+# Resolve absolute paths with python3 (already required below) instead of
+# external realpath -m (GNU-only; cf. build-stock-rootfs.sh abs_path).
+# realpath(strict=False) resolves existing symlink components of a fresh
+# OUTPUT_DIR (e.g. a link into standby-src/) so the source-tree guard
+# below catches it before anything is created. ROOT goes through the
+# same resolver: `pwd` is logical ($PWD may name a symlinked checkout
+# prefix) while abs_path is physical, and a prefix mismatch would let
+# the guard never match.
+abs_path() {
+    python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1"
+}
+ROOT=$(abs_path "$(cd "$(dirname "$0")/../.." && pwd)")
 if ! { [ "$#" -ge 1 ] && [ "$#" -le 2 ]; }; then echo "usage: $0 OUTPUT_DIR [REFERENCE_BIN]" >&2; exit 2; fi
-OUT=$(realpath -m "$1")
+OUT=$(abs_path "$1")
 [ ! -e "$OUT" ] || { echo "OUTPUT_DIR must be a fresh path" >&2; exit 2; }
 case "$OUT/" in "$ROOT/vendor/optee/standby-src/"*) echo "OUTPUT_DIR must be outside the source tree" >&2; exit 2;; esac
 REFERENCE=${2:-}
-if [ -n "$REFERENCE" ]; then REFERENCE=$(realpath "$REFERENCE"); fi
+if [ -n "$REFERENCE" ]; then
+    [ -f "$REFERENCE" ] || { echo "REFERENCE_BIN not found: $REFERENCE" >&2; exit 2; }
+    REFERENCE=$(abs_path "$REFERENCE")
+fi
 CROSS=${CROSS_COMPILE:-}
 if [ -z "$CROSS" ]; then
     for cand in "$ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-" \
@@ -27,7 +42,7 @@ if [ -z "$CROSS" ] && command -v git >/dev/null 2>&1; then
 fi
 [ -n "$CROSS" ] || CROSS="$ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"
 if ! { [ -x "${CROSS}gcc" ] && [ -x "${CROSS}ld" ] && [ -x "${CROSS}nm" ] && [ -x "${CROSS}objcopy" ]; }; then echo "cross toolchain missing: ${CROSS}gcc (set CROSS_COMPILE or run make setup-toolchains)" >&2; exit 2; fi
-for tool in patch python3; do command -v "$tool" >/dev/null 2>&1 || { echo "required host tool missing: $tool" >&2; exit 2; }; done
+command -v patch >/dev/null 2>&1 || { echo "required host tool missing: patch" >&2; exit 2; }
 mkdir -p "$OUT/source" "$OUT/objects"
 cp -a "$ROOT/vendor/optee/standby-src/." "$OUT/source/"
 cd "$OUT/objects"
