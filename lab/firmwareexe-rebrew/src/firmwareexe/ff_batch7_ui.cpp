@@ -237,9 +237,9 @@ void ProgressDialog::setLabelText(QString text) { ui->label_08->setText(text); }
 // ProgressDialog::setValue (0x000d2a5c, 82B): stock layout is
 // float path cmp/bgt join with fallthrough return, else tail
 // IT eq/moveq/beq/movs. Guard-at-end shape reproduces the head;
-// the empty memory barrier in the else arm blocks GCC 4.9
+// the seq-cst signal fence in the else arm blocks GCC 4.9
 // if-conversion to ITE so the then-store stays predicated with
-// the branch retained (semantically a no-op).
+// the branch retained (semantically a no-op; emits no code).
 // ADDRESS: FIRMWAREEXE 0x000d2a5c
 // SYMBOL: _ZN14ProgressDialog8setValueEi
 void ProgressDialog::setValue(int value)
@@ -251,7 +251,7 @@ void ProgressDialog::setValue(int value)
         percent = 100;
     } else {
         percent = 1;
-        asm volatile("" ::: "memory");
+        __atomic_signal_fence(__ATOMIC_SEQ_CST);
     }
     if (percent > 0) {
         ui->progressBar->setValue(percent);
@@ -612,7 +612,7 @@ void RecoveryProgressDialog::setValue(int value)
         percent = 100;
     } else {
         percent = 1;
-        asm volatile("" ::: "memory");
+        __atomic_signal_fence(__ATOMIC_SEQ_CST);
     }
     if (percent > 0) {
         ui->progressBar->setValue(percent);
