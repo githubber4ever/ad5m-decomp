@@ -19,6 +19,20 @@
 // separate sections of this file only until their bindings can be split
 // with rebrew tooling; they must not be merged with -O0 (ffsdk/OSS)
 // TUs. Moc bodies for these classes live in moc_*.cpp TUs.
+// Verified in firmwareExe .symtab (numeric VA order): MoreInfo bodies
+// are one contiguous FUNC run 0x0008cbc4 (slot_temp) .. 0x00091288
+// (on_tempDec_clicked); MachineInfo bodies are one run 0x0019c4a4
+// (on_btnUpdate_pressed) .. 0x0019fc54 (on_btnLcd_clicked). The runs
+// are disjoint, i.e. distinct original .o files (moreInfo.cpp /
+// machineInfo.cpp), so each class below is a self-contained section
+// (Ui struct, class declaration, bodies VA-ascending) and the two
+// classes are never interleaved. Both runs are -O2 Qt and thus
+// flag-compatible with each other, but rebrew-functions.toml binds
+// every VA here to THIS filename: splitting into stock-named
+// moreinfo.cpp + machine_info.cpp (machine_info.cpp already exists
+// for the thin forwarding wrappers at 0x0019c570..) must go through
+// rebrew rebind tooling, never hand moves or hand-editing the toml.
+// Moc bodies stay in moc_*.cpp TUs. Never merge -O0 ffsdk/OSS TUs.
 
 // Stock moreInfo.cpp/machineInfo.cpp each own a file-local ICON_PATH
 // (_ZL9ICON_PATH, 4B in .bss; 173 such copies in .symtab, no global
@@ -64,6 +78,9 @@ public:
     WaitMovieDialog(QString msg, QWidget *parent = 0);
 };
 
+// ============================================================
+// MoreInfo section (moreInfo.cpp, VA 0x0008cbc4-0x00091288, -O2 Qt)
+// ============================================================
 namespace Ui {
 
 struct MoreInfo {
@@ -98,71 +115,6 @@ struct MoreInfo {
     uint8_t pad_1e8[0x1f4 - 0x1e8];
     QLineEdit *xLineEdit;       // 0x1f4
     QLineEdit *yLineEdit;       // 0x1f8
-};
-
-struct MachineInfo {
-    uint8_t pad_00[0x04];
-    QWidget *frame2;                   // 0x04
-    uint8_t pad_08[0x10 - 0x08];
-    QPushButton *btnSoundSwitch;       // 0x10
-    uint8_t pad_14[0x28 - 0x14];
-    QPushButton *btnPowerSwitch;       // 0x28
-    uint8_t pad_2c[0x30 - 0x2c];
-    QPushButton *btnLanguage;          // 0x30
-    QPushButton *btnLanguageIcon;      // 0x34
-    QPushButton *btnLanguage2;         // 0x38
-    uint8_t pad_3c[0x44 - 0x3c];
-    QPushButton *btnLcdSwitch;         // 0x44
-    uint8_t pad_48[0x4c - 0x48];
-    QPushButton *btnAdmReset;          // 0x4c
-    QPushButton *btnAdmResetIcon;      // 0x50
-    QWidget *frame1;                   // 0x54
-    uint8_t pad_58[0x5c - 0x58];
-    QPushButton *btnName;              // 0x5c
-    QPushButton *btnNameIcon;          // 0x60
-    QPushButton *btnName2;             // 0x64
-    uint8_t pad_68[0x6c - 0x68];
-    QPushButton *btnUpdate;            // 0x6c
-    QPushButton *btnUpdateIcon;        // 0x70
-    QPushButton *btnUpdate2;           // 0x74
-    uint8_t pad_78[0x7c - 0x78];
-    QPushButton *btnAccount;           // 0x7c
-    QPushButton *btnAccountIcon;       // 0x80
-    uint8_t pad_84[0x88 - 0x84];
-    QPushButton *btnLocal;             // 0x88
-    QPushButton *btnLocalIcon;         // 0x8c
-    QPushButton *btnLocal2;            // 0x90
-    uint8_t pad_94[0x98 - 0x94];
-    QPushButton *btnExtruderType;      // 0x98
-    QPushButton *btnExtruderTypeIcon;  // 0x9c
-    QPushButton *btnExtruderType2;     // 0xa0
-    uint8_t pad_a4[0xac - 0xa4];
-    QPushButton *left;                 // 0xac
-    QPushButton *right;                // 0xb0
-    QPushButton *pageBtn;              // 0xb4
-    QWidget *frame3;                   // 0xb8
-    uint8_t pad_bc[0xc0 - 0xbc];
-    QPushButton *btnReset;             // 0xc0
-    QPushButton *btnResetIcon;         // 0xc4
-    uint8_t pad_c8[0xcc - 0xc8];
-    QPushButton *btnSale;              // 0xcc
-    QPushButton *btnSaleIcon;          // 0xd0
-    uint8_t pad_d4[0xd8 - 0xd4];
-    QPushButton *btnMaintain;          // 0xd8
-    QPushButton *btnMaintainIcon;      // 0xdc
-    uint8_t pad_e0[0xe4 - 0xe0];
-    QPushButton *btnLicense;           // 0xe4
-    QPushButton *btnLicenseIcon;       // 0xe8
-    uint8_t pad_ec[0xf0 - 0xec];
-    QPushButton *btnLogs;              // 0xf0
-    QPushButton *btnLogsIcon;          // 0xf4
-    QWidget *frame4;                   // 0xf8
-    uint8_t pad_fc[0x100 - 0xfc];
-    QPushButton *btnWeight;            // 0x100
-    QPushButton *btnWeightIcon;        // 0x104
-    QPushButton *btnUpload;            // 0x108
-    uint8_t pad_10c[0x110 - 0x10c];
-    QPushButton *btnUploadIcon;        // 0x110
 };
 
 } // namespace Ui
@@ -269,6 +221,76 @@ public:
     void on_tempInc_clicked();
     void on_tempDec_clicked();
 };
+
+// ============================================================
+// MachineInfo section (machineInfo.cpp, VA 0x0019c4a4-0x0019fc54, -O2 Qt)
+// ============================================================
+namespace Ui {
+struct MachineInfo {
+    uint8_t pad_00[0x04];
+    QWidget *frame2;                   // 0x04
+    uint8_t pad_08[0x10 - 0x08];
+    QPushButton *btnSoundSwitch;       // 0x10
+    uint8_t pad_14[0x28 - 0x14];
+    QPushButton *btnPowerSwitch;       // 0x28
+    uint8_t pad_2c[0x30 - 0x2c];
+    QPushButton *btnLanguage;          // 0x30
+    QPushButton *btnLanguageIcon;      // 0x34
+    QPushButton *btnLanguage2;         // 0x38
+    uint8_t pad_3c[0x44 - 0x3c];
+    QPushButton *btnLcdSwitch;         // 0x44
+    uint8_t pad_48[0x4c - 0x48];
+    QPushButton *btnAdmReset;          // 0x4c
+    QPushButton *btnAdmResetIcon;      // 0x50
+    QWidget *frame1;                   // 0x54
+    uint8_t pad_58[0x5c - 0x58];
+    QPushButton *btnName;              // 0x5c
+    QPushButton *btnNameIcon;          // 0x60
+    QPushButton *btnName2;             // 0x64
+    uint8_t pad_68[0x6c - 0x68];
+    QPushButton *btnUpdate;            // 0x6c
+    QPushButton *btnUpdateIcon;        // 0x70
+    QPushButton *btnUpdate2;           // 0x74
+    uint8_t pad_78[0x7c - 0x78];
+    QPushButton *btnAccount;           // 0x7c
+    QPushButton *btnAccountIcon;       // 0x80
+    uint8_t pad_84[0x88 - 0x84];
+    QPushButton *btnLocal;             // 0x88
+    QPushButton *btnLocalIcon;         // 0x8c
+    QPushButton *btnLocal2;            // 0x90
+    uint8_t pad_94[0x98 - 0x94];
+    QPushButton *btnExtruderType;      // 0x98
+    QPushButton *btnExtruderTypeIcon;  // 0x9c
+    QPushButton *btnExtruderType2;     // 0xa0
+    uint8_t pad_a4[0xac - 0xa4];
+    QPushButton *left;                 // 0xac
+    QPushButton *right;                // 0xb0
+    QPushButton *pageBtn;              // 0xb4
+    QWidget *frame3;                   // 0xb8
+    uint8_t pad_bc[0xc0 - 0xbc];
+    QPushButton *btnReset;             // 0xc0
+    QPushButton *btnResetIcon;         // 0xc4
+    uint8_t pad_c8[0xcc - 0xc8];
+    QPushButton *btnSale;              // 0xcc
+    QPushButton *btnSaleIcon;          // 0xd0
+    uint8_t pad_d4[0xd8 - 0xd4];
+    QPushButton *btnMaintain;          // 0xd8
+    QPushButton *btnMaintainIcon;      // 0xdc
+    uint8_t pad_e0[0xe4 - 0xe0];
+    QPushButton *btnLicense;           // 0xe4
+    QPushButton *btnLicenseIcon;       // 0xe8
+    uint8_t pad_ec[0xf0 - 0xec];
+    QPushButton *btnLogs;              // 0xf0
+    QPushButton *btnLogsIcon;          // 0xf4
+    QWidget *frame4;                   // 0xf8
+    uint8_t pad_fc[0x100 - 0xfc];
+    QPushButton *btnWeight;            // 0x100
+    QPushButton *btnWeightIcon;        // 0x104
+    QPushButton *btnUpload;            // 0x108
+    uint8_t pad_10c[0x110 - 0x10c];
+    QPushButton *btnUploadIcon;        // 0x110
+};
+} // namespace Ui
 
 // Stock base is QDialog: _ZTI11MachineInfo -> _ZTI7QDialog, staticMetaObject
 // super = _ZN7QDialog16staticMetaObjectE (same evidence as MoreInfo).

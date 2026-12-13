@@ -38,6 +38,22 @@
 // Settings::showNetwork* consolidated into settings_ui.cpp (see block
 // below); remaining bodies are grouped class-owned within this TU.
 // do not merge -O0 here.
+// Consolidation boundary: every block below is -O2 Qt (default
+// project cflags, RELOC rows), flag-compatible with the others and
+// never with -O0 ffsdk TUs. rebrew-functions.toml binds each VA to
+// THIS filename, so splitting into the stock names above must go
+// through rebrew rebind tooling, never hand moves. Verified runs:
+//   MainWindow::showGuiderWidget   0x00046b6c        mainWindow.cpp
+//   Home::*                        0x00062180/0x00062204 home.cpp
+//   ShowFileList::*                0x00067ce0/0x00067d2c showFileList.cpp
+//   SerialObject::setVSInfoFilament 0x000b6628       SerialObject.cpp
+//   NetworkWifi::connectedEapWifi  0x000e09e4        networkWifi.cpp
+//   Print::*                       0x0012f024..0x001301e8 print.cpp
+//   NimManager::registerNimCallBack 0x00254f44       nimManager.cpp
+//   CloudDecompressingDialog::closeDialog 0x00265d3c uncompressPrint.cpp
+// Blocks stay grouped class-owned (MainWindow declaration first:
+// Print and Home blocks use it) and VA-ascending within each class.
+// Settings::showNetwork* already consolidated in settings_ui.cpp.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
