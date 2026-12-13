@@ -13,10 +13,12 @@ import struct
 import sys
 
 try:
+    from elftools.common.exceptions import ELFError
     from elftools.elf.elffile import ELFFile
 except ModuleNotFoundError as _elf_error:
     if _elf_error.name != 'elftools':
         raise
+    ELFError = Exception  # type: ignore[assignment,misc]
     ELFFile = None  # type: ignore[assignment]
 
 
@@ -104,6 +106,10 @@ def calculate(data, include_headers=False):
 if __name__ == '__main__':
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != '--headers'):
         raise SystemExit(f'usage: {sys.argv[0]} PRE_SORT_ELF [--headers]')
-    result = calculate(Path(sys.argv[1]).read_bytes(), include_headers=len(sys.argv) == 3)
+    try:
+        result = calculate(Path(sys.argv[1]).read_bytes(), include_headers=len(sys.argv) == 3)
+    except (OSError, ValueError, ELFError) as error:
+        print(f'calculate-stock-build-id: {error}', file=sys.stderr)
+        raise SystemExit(1)
     print(json.dumps(result, indent=2))
     raise SystemExit(0 if result['matches'] else 1)
