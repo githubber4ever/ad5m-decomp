@@ -56,19 +56,25 @@ public:
 };
 }
 
+// s0 is the api/cloud domain: ff_batch10_net_cloud.cpp names it api and
+// ff_batch10_small.cpp Config::setRegionDomains stores d.s0 there; s1..s4
+// have no evidenced names in any TU, so they stay s1..s4.
 struct region_domains {
-    std::string s0;
-    std::string s1;
-    std::string s2;
-    std::string s3;
-    std::string s4;
+    std::string api; // +0x00 (cloud_domain, per above)
+    std::string s1;  // +0x04
+    std::string s2;  // +0x08
+    std::string s3;  // +0x0c
+    std::string s4;  // +0x10
     ~region_domains() = default;
 };
 
 // Canonical Config layout (ff_batch7_controllers.cpp): +0x274
 // region_domains m_domains (5 x std::string), +0x288 int64_t
 // m_lastDomainSyncMs, +0x2a8 bool m_updateTestEnv, +0x2a9 bool
-// m_manualEnvLock, +0x2f0 ffsdk::Mutex m_mutex. Keep raw bytes here:
+// m_manualEnvLock, +0x2f0 ffsdk::Mutex m_mutex. ff_batch10_small.cpp
+// spells the same members typed (m_domains/m_lastDomainSyncMs/
+// m_updateTestEnv/m_manualEnvLock/m_mutex, same offsets). Keep raw
+// bytes here:
 // inlining region_domains makes m_mutex's offset depend on
 // sizeof(std::string) under the compiler ABI (verified: new-ABI string
 // moves it 0x2f0 -> 0x358), so the typed copy below uses the raw offset.
@@ -127,7 +133,14 @@ public:
     void setAlignment(const QtAlignment &align);
 };
 
-struct NetworkHotUi {
+// Ui struct named per Qt4 convention (Ui_<Class>); label at +0x14 is the
+// only member initShowMsgPage() touches, so no other widget names are
+// evidenced here. NetworkHot's +0x14 slot is WIFINAMESPACE::Wifi*
+// m_wifi in ff_batch7_controllers.cpp's spelling of the same class;
+// ui itself sits at +0x18 only in this TU. Both spellings agree that
+// +0x14/+0x18 are pointers after the QObject/vptr prefix; keep this
+// TU's pad to preserve its EXACT codegen (label offset within ui).
+struct Ui_NetworkHot {
     uint8_t pad0[0x14];
     QLabel *label; // +0x14
 };
@@ -135,7 +148,7 @@ struct NetworkHotUi {
 class NetworkHot {
 public:
     uint8_t pad0[0x18];
-    NetworkHotUi *ui; // +0x18
+    Ui_NetworkHot *ui; // +0x18
 
     void initShowMsgPage();
 };

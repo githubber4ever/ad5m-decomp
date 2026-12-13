@@ -24,6 +24,7 @@ public:
 //   +0x90 m_buf       char[] buffer (new char[] here, delete[] in ~Serial TU)
 //   +0x94 m_bufSize   init 4096 below
 //   +0x98/+0x9c/+0xa4 zero-init only; no cross-TU name evidence, do not guess
+//   (ff_batch9_dtors_extra.cpp ~Serial touches only m_buf at +0x90)
 //   +0xa0             init 5 below; no cross-TU name evidence, do not guess
 //   +0xa8 m_shutDown  flashforge_ui.cpp Serial::setShutDown(bool): m_shutDown = flag
 class Serial : public QObject {
@@ -47,9 +48,6 @@ public:
     static int open(const char *path, int flags);
     int open();
 };
-
-// Helper to trigger std::string::_Rep::_M_dispose.part.0
-void _force_dispose_serial(std::string a, std::string b) { (void)a; (void)b; }
 
 // ADDRESS: FIRMWAREEXE 0x000b2dc8
 // SYMBOL: _ZN6SerialC2ERKSsS1_S1_

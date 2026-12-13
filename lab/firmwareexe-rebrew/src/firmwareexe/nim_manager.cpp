@@ -6,6 +6,11 @@
 //   NimRegInfo = 5 std::string + 8B pad), +0x1c/+0x20 std::string pair and
 //   +0x30 bool (ff_batch10_net_cloud.cpp sendP2PDataMsg), then the bools below.
 // std::string is 4B on this target, so +0x28/+0x29/+0x34 are unchanged.
+// NOTE (no codegen impact, names only): the +0x1c/+0x20 strings are
+// m_s1c/m_s20 in ff_batch10_net_cloud.cpp and the +0x30 bool is m_b30
+// there; they stay inside pad0 here because no TU evidences longer
+// names for them. The +0x28 bool is returned by getNimCntStatus()
+// (i.e. the connect status set by setConnectStatus(bool)).
 class NimManager {
 public:
     uint8_t pad0[0x28];

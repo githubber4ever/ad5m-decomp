@@ -4,10 +4,13 @@
 #include <string>
 #include <vector>
 #include <functional>
+#include <time.h>
 
 // Layouts cross-checked against ff_batch8_structs.cpp (PrinterInfo/PrinterStatus
-// ctors) and ff_batch9_struct_dtors2.cpp (StatusDetailInl): sizes 0x30 / 0x90
+// ctors, StatusDetail) and ff_batch9_struct_dtors2.cpp: sizes 0x30 / 0x70 / 0x90
 // unchanged, so CloudClient member offsets below are unaffected.
+// Member names s0..s11/i6..i25 follow ff_batch8_structs.cpp (no longer
+// names evidenced in any TU; do not guess).
 struct PrinterInfo {
     std::string s0;  // +0x00
     std::string s1;  // +0x04
@@ -24,22 +27,37 @@ struct PrinterInfo {
     PrinterInfo &operator=(const PrinterInfo &other);
 };
 
-struct StatusDetailInl {
+// Canonical name StatusDetail per ff_batch8_structs.cpp (was StatusDetailInl
+// with opaque pads). Pad ranges typed as the int/Pair members the defaulted
+// copy ops there touch; offsets and sizeof (0x70) unchanged.
+struct StatusDetail {
     std::string s0;      // +0x00
     std::string s1;      // +0x04
     std::string s2;      // +0x08
     std::string s3;      // +0x0c
     std::string s4;      // +0x10
     std::string s5;      // +0x14
-    uint8_t pad_18[0x0c];
+    int i6;              // +0x18 (canonical ff_batch8_structs.cpp)
+    int i7;              // +0x1c
+    int i8;              // +0x20
     std::string s6;      // +0x24
     std::string s7;      // +0x28
-    uint8_t pad_2c[0x04];
+    int i11;             // +0x2c
     std::string s8;      // +0x30
     std::string s9;      // +0x34
     std::string s10;     // +0x38
     std::string s11;     // +0x3c
-    uint8_t pad_40[0x30]; // sizeof = 0x70
+    int i16;             // +0x40
+    int i17;             // +0x44
+    struct Pair { int a; int b; };
+    Pair d18;            // +0x48
+    Pair d19;            // +0x50
+    int i20;             // +0x58
+    int i21;             // +0x5c
+    int i22;             // +0x60
+    int i23;             // +0x64
+    int i24;             // +0x68
+    int i25;             // +0x6c (sizeof = 0x70)
 };
 
 struct PrinterStatus {
@@ -50,7 +68,7 @@ struct PrinterStatus {
     std::string s4;       // +0x10
     int i5;               // +0x14
     std::string s6;       // +0x18
-    StatusDetailInl detail; // +0x1c
+    StatusDetail detail; // +0x1c (0x70, canonical ff_batch8_structs.cpp)
     std::string s7;       // +0x8c (sizeof = 0x90)
     PrinterStatus &operator=(const PrinterStatus &other);
 };
@@ -325,7 +343,13 @@ enum PackageType {
 
 class UpdateServerImpl {
 public:
-    uint8_t pad0[0x14];
+    // Leading members per canonical ff_batch10_o0_sdk2.cpp: int m_timeout
+    // (+0x00), std::string m_serverUrl (+0x04), vector m_serverUrls (+0x08);
+    // ff_batch8_final_o0.cpp spells +0x00 as pad/m_url vectors. Offsets of
+    // the callbacks below unchanged.
+    int m_timeout;                                                          // +0x00
+    std::string m_serverUrl;                                                // +0x04
+    std::vector<std::string> m_serverUrls;                                  // +0x08
     std::function<void(int, const std::string &)> m_errorCb;                  // +0x14
     uint8_t pad1[0x80];
     std::function<void(int, const std::string &)> m_downloadCb;               // +0xa4
@@ -413,10 +437,18 @@ int UpdateServerImpl::downloadProgressCB(PackageType type, double dlTotal, doubl
     return 0;
 }
 
+// Canonical layout per ff_batch8_structs.cpp (ffupserver::RequestParam ctor
+// 0x002cefa8: timeout 0, isPut false, cookie empty, retry 1, cb/data 0).
+// Was pad[8]+url+headers, which hid timeout/isPut and misnamed cookie as
+// url; headers offset (+0x0c) and function symbols unchanged.
 struct RequestParam {
-    uint8_t pad[0x08];
-    std::string url;
-    std::vector<std::string> headers;
+    int timeout;                               // +0x00
+    bool isPut;                                // +0x04
+    std::string cookie;                        // +0x08 (was: url)
+    std::vector<std::string> headers;          // +0x0c
+    int retry;                                 // +0x18
+    int (*progressCb)(void *, double, double); // +0x1c
+    void *progressData;                        // +0x20
 
     ~RequestParam();
 };

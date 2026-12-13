@@ -35,7 +35,7 @@ public:
     uint64_t CRC64() const;
 private:
     uint8_t pad0_[0x28];
-    uint64_t field_28_;
+    uint64_t m_crc64; // +0x28, returned by CRC64()
 };
 
 class DeleteObjectVersionsRequest {
@@ -43,7 +43,7 @@ public:
     void setRequestPayer(RequestPayer v);
 private:
     uint8_t pad0_[0x4c];
-    RequestPayer field_4c_;
+    RequestPayer m_requestPayer; // +0x4c, set by setRequestPayer()
 };
 
 class DeleteObjectsRequest {
@@ -51,7 +51,7 @@ public:
     void setRequestPayer(RequestPayer v);
 private:
     uint8_t pad0_[0x48];
-    RequestPayer field_48_;
+    RequestPayer m_requestPayer; // +0x48, set by setRequestPayer()
 };
 
 class DownloadObjectRequest {
@@ -70,7 +70,7 @@ public:
     uint64_t Expires() const;
 private:
     uint8_t pad0_[0x40];
-    uint64_t field_40_;
+    uint64_t m_expires; // +0x40, returned by Expires()
 };
 
 class GetLiveChannelInfoResult {
@@ -108,9 +108,9 @@ class GetObjectRequest {
 public:
 private:
     uint8_t pad0_[0x40];
-    int64_t field_40_;
-    int64_t field_48_;
-    bool field_50_;
+    int64_t m_f40; // +0x40 (no accessor defined in this TU; do not guess)
+    int64_t m_f48; // +0x48
+    bool m_f50;    // +0x50
 };
 
 class InventoryConfiguration {
@@ -119,23 +119,23 @@ public:
     void setIncludedObjectVersions(const InventoryIncludedObjectVersions &v);
 private:
     uint8_t pad0_[0x2c];
-    InventoryFrequency field_2c_;
-    InventoryIncludedObjectVersions field_30_;
+    InventoryFrequency m_schedule; // +0x2c, set by setSchedule()
+    InventoryIncludedObjectVersions m_includedObjectVersions; // +0x30
 };
 
 class InventoryOSSBucketDestination {
 public:
     void setFormat(InventoryFormat v);
 private:
-    InventoryFormat field_0_;
+    InventoryFormat m_format; // +0x00, set by setFormat()
 };
 
 class LifeCycleExpiration {
 public:
     void setCreatedBeforeDate(const std::string &v);
 private:
-    unsigned int field_0_;
-    std::string field_4_;
+    unsigned int m_createdBeforeDateFlags; // +0x00, cleared by setCreatedBeforeDate()
+    std::string m_createdBeforeDate;       // +0x04, set by setCreatedBeforeDate()
 };
 
 class LifeCycleTransition {
@@ -143,7 +143,7 @@ public:
     void setStorageClass(StorageClass v);
 private:
     uint8_t pad0_[0x8];
-    StorageClass field_8_;
+    StorageClass m_storageClass; // +0x08, set by setStorageClass()
 };
 
 class LifecycleRule {
@@ -151,7 +151,7 @@ public:
     void setStatus(RuleStatus v);
 private:
     uint8_t pad0_[0x8];
-    RuleStatus field_8_;
+    RuleStatus m_status; // +0x08, set by setStatus()
 };
 
 class ListPartsRequest {
@@ -159,8 +159,8 @@ public:
     void setPartNumberMarker(unsigned int v);
 private:
     uint8_t pad0_[0x4c];
-    unsigned int field_4c_;
-    bool field_50_;
+    unsigned int m_partNumberMarker; // +0x4c, set by setPartNumberMarker()
+    bool m_hasPartNumberMarker;      // +0x50, set true by setPartNumberMarker()
 };
 
 class OssObjectRequest {
@@ -168,7 +168,7 @@ public:
     void setRequestPayer(RequestPayer v);
 private:
     uint8_t pad0_[0x38];
-    RequestPayer field_38_;
+    RequestPayer m_requestPayer; // +0x38, set by setRequestPayer()
 };
 
 class OssRequest {
@@ -185,12 +185,12 @@ public:
     uint64_t ObjectSize() const;
 private:
     uint8_t pad0_[0x38];
-    uint64_t field_38_;
-    uint64_t field_40_;
+    uint64_t m_partSize;         // +0x38, returned by PartSize()
+    uint64_t m_objectSize;       // +0x40, returned by ObjectSize()
     uint8_t pad1_[0x10];
-    RequestPayer field_58_;
+    RequestPayer m_requestPayer; // +0x58, set by setRequestPayer()
     uint8_t pad2_[0x4];
-    uint64_t field_60_;
+    uint64_t m_trafficLimit;     // +0x60, returned by TrafficLimit()
 };
 
 class OutputFormat {
@@ -220,8 +220,8 @@ public:
     void setTierType(TierType v);
 private:
     uint8_t pad0_[0x44];
-    TierType field_44_;
-    bool field_48_;
+    TierType m_tierType;     // +0x44, set by setTierType()
+    bool m_hasTierType;      // +0x48, set true by setTierType()
 };
 
 class SelectObjectRequest {
@@ -252,7 +252,7 @@ public:
     void setAcl(CannedAccessControlList v);
 private:
     uint8_t pad0_[0x38];
-    CannedAccessControlList field_38_;
+    CannedAccessControlList m_acl; // +0x38, set by setAcl()
 };
 
 class Signer {
@@ -286,15 +286,15 @@ uint64_t AlibabaCloud::OSS::Client::getRequestDateOffset() const { return m_requ
 
 // ADDRESS: FIRMWAREEXE 0x0036c710
 // SYMBOL: _ZNK12AlibabaCloud3OSS29CompleteMultipartUploadResult5CRC64Ev
-uint64_t AlibabaCloud::OSS::CompleteMultipartUploadResult::CRC64() const { return field_28_; }
+uint64_t AlibabaCloud::OSS::CompleteMultipartUploadResult::CRC64() const { return m_crc64; }
 
 // ADDRESS: FIRMWAREEXE 0x00309060
 // SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequest15setRequestPayerENS0_12RequestPayerE
-void AlibabaCloud::OSS::DeleteObjectVersionsRequest::setRequestPayer(RequestPayer v) { field_4c_ = v; }
+void AlibabaCloud::OSS::DeleteObjectVersionsRequest::setRequestPayer(RequestPayer v) { m_requestPayer = v; }
 
 // ADDRESS: FIRMWAREEXE 0x00307538
 // SYMBOL: _ZN12AlibabaCloud3OSS20DeleteObjectsRequest15setRequestPayerENS0_12RequestPayerE
-void AlibabaCloud::OSS::DeleteObjectsRequest::setRequestPayer(RequestPayer v) { field_48_ = v; }
+void AlibabaCloud::OSS::DeleteObjectsRequest::setRequestPayer(RequestPayer v) { m_requestPayer = v; }
 
 // ADDRESS: FIRMWAREEXE 0x00328e24
 // SYMBOL: _ZN12AlibabaCloud3OSS21DownloadObjectRequest8setRangeExx
@@ -302,7 +302,7 @@ void AlibabaCloud::OSS::DownloadObjectRequest::setRange(long long a, long long b
 
 // ADDRESS: FIRMWAREEXE 0x00371950
 // SYMBOL: _ZNK12AlibabaCloud3OSS28GenerateRTMPSignedUrlRequest7ExpiresEv
-uint64_t AlibabaCloud::OSS::GenerateRTMPSignedUrlRequest::Expires() const { return field_40_; }
+uint64_t AlibabaCloud::OSS::GenerateRTMPSignedUrlRequest::Expires() const { return m_expires; }
 
 // ADDRESS: FIRMWAREEXE 0x00370c04
 // SYMBOL: _ZNK12AlibabaCloud3OSS24GetLiveChannelInfoResult9FragCountEv
@@ -334,35 +334,35 @@ std::shared_ptr<std::iostream> AlibabaCloud::OSS::GetObjectByUrlRequest::Body() 
 
 // ADDRESS: FIRMWAREEXE 0x003586ec
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfiguration11setScheduleERKNS0_18InventoryFrequencyE
-void AlibabaCloud::OSS::InventoryConfiguration::setSchedule(const InventoryFrequency &v) { field_2c_ = v; }
+void AlibabaCloud::OSS::InventoryConfiguration::setSchedule(const InventoryFrequency &v) { m_schedule = v; }
 
 // ADDRESS: FIRMWAREEXE 0x00358708
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfiguration25setIncludedObjectVersionsERKNS0_31InventoryIncludedObjectVersionsE
-void AlibabaCloud::OSS::InventoryConfiguration::setIncludedObjectVersions(const InventoryIncludedObjectVersions &v) { field_30_ = v; }
+void AlibabaCloud::OSS::InventoryConfiguration::setIncludedObjectVersions(const InventoryIncludedObjectVersions &v) { m_includedObjectVersions = v; }
 
 // ADDRESS: FIRMWAREEXE 0x00358408
 // SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestination9setFormatENS0_15InventoryFormatE
-void AlibabaCloud::OSS::InventoryOSSBucketDestination::setFormat(InventoryFormat v) { field_0_ = v; }
+void AlibabaCloud::OSS::InventoryOSSBucketDestination::setFormat(InventoryFormat v) { m_format = v; }
 
 // ADDRESS: FIRMWAREEXE 0x0036045c
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleExpiration20setCreatedBeforeDateERKSs
-void AlibabaCloud::OSS::LifeCycleExpiration::setCreatedBeforeDate(const std::string &v) { field_4_ = v; field_0_ = 0; }
+void AlibabaCloud::OSS::LifeCycleExpiration::setCreatedBeforeDate(const std::string &v) { m_createdBeforeDate = v; m_createdBeforeDateFlags = 0; }
 
 // ADDRESS: FIRMWAREEXE 0x003604c4
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransition15setStorageClassENS0_12StorageClassE
-void AlibabaCloud::OSS::LifeCycleTransition::setStorageClass(StorageClass v) { field_8_ = v; }
+void AlibabaCloud::OSS::LifeCycleTransition::setStorageClass(StorageClass v) { m_storageClass = v; }
 
 // ADDRESS: FIRMWAREEXE 0x0035b708
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule9setStatusENS0_10RuleStatusE
-void AlibabaCloud::OSS::LifecycleRule::setStatus(RuleStatus v) { field_8_ = v; }
+void AlibabaCloud::OSS::LifecycleRule::setStatus(RuleStatus v) { m_status = v; }
 
 // ADDRESS: FIRMWAREEXE 0x0036ed58
 // SYMBOL: _ZN12AlibabaCloud3OSS16ListPartsRequest19setPartNumberMarkerEj
-void AlibabaCloud::OSS::ListPartsRequest::setPartNumberMarker(unsigned int v) { field_4c_ = v; field_50_ = true; }
+void AlibabaCloud::OSS::ListPartsRequest::setPartNumberMarker(unsigned int v) { m_partNumberMarker = v; m_hasPartNumberMarker = true; }
 
 // ADDRESS: FIRMWAREEXE 0x002dc510
 // SYMBOL: _ZN12AlibabaCloud3OSS16OssObjectRequest15setRequestPayerENS0_12RequestPayerE
-void AlibabaCloud::OSS::OssObjectRequest::setRequestPayer(RequestPayer v) { field_38_ = v; }
+void AlibabaCloud::OSS::OssObjectRequest::setRequestPayer(RequestPayer v) { m_requestPayer = v; }
 
 // ADDRESS: FIRMWAREEXE 0x002dc308
 // SYMBOL: _ZNK12AlibabaCloud3OSS10OssRequest8validateEv
@@ -370,19 +370,19 @@ int AlibabaCloud::OSS::OssRequest::validate() const { return 0; }
 
 // ADDRESS: FIRMWAREEXE 0x002dc998
 // SYMBOL: _ZN12AlibabaCloud3OSS23OssResumableBaseRequest15setRequestPayerENS0_12RequestPayerE
-void AlibabaCloud::OSS::OssResumableBaseRequest::setRequestPayer(RequestPayer v) { field_58_ = v; }
+void AlibabaCloud::OSS::OssResumableBaseRequest::setRequestPayer(RequestPayer v) { m_requestPayer = v; }
 
 // ADDRESS: FIRMWAREEXE 0x002dc9e8
 // SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest12TrafficLimitEv
-uint64_t AlibabaCloud::OSS::OssResumableBaseRequest::TrafficLimit() const { return field_60_; }
+uint64_t AlibabaCloud::OSS::OssResumableBaseRequest::TrafficLimit() const { return m_trafficLimit; }
 
 // ADDRESS: FIRMWAREEXE 0x002dc85c
 // SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest8PartSizeEv
-uint64_t AlibabaCloud::OSS::OssResumableBaseRequest::PartSize() const { return field_38_; }
+uint64_t AlibabaCloud::OSS::OssResumableBaseRequest::PartSize() const { return m_partSize; }
 
 // ADDRESS: FIRMWAREEXE 0x002dc898
 // SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest10ObjectSizeEv
-uint64_t AlibabaCloud::OSS::OssResumableBaseRequest::ObjectSize() const { return field_40_; }
+uint64_t AlibabaCloud::OSS::OssResumableBaseRequest::ObjectSize() const { return m_objectSize; }
 
 // ADDRESS: FIRMWAREEXE 0x0036a238
 // SYMBOL: _ZNK12AlibabaCloud3OSS12OutputFormat8validateEv
@@ -398,7 +398,7 @@ std::shared_ptr<std::iostream> AlibabaCloud::OSS::PutObjectRequest::Body() const
 
 // ADDRESS: FIRMWAREEXE 0x00308c80
 // SYMBOL: _ZN12AlibabaCloud3OSS20RestoreObjectRequest11setTierTypeENS0_8TierTypeE
-void AlibabaCloud::OSS::RestoreObjectRequest::setTierType(TierType v) { field_44_ = v; field_48_ = true; }
+void AlibabaCloud::OSS::RestoreObjectRequest::setTierType(TierType v) { m_tierType = v; m_hasTierType = true; }
 
 // ADDRESS: FIRMWAREEXE 0x003669b8
 // SYMBOL: _ZNK12AlibabaCloud3OSS19SelectObjectRequest24MaxSkippedRecordsAllowedEv
@@ -422,7 +422,7 @@ std::string AlibabaCloud::OSS::ServiceRequest::Path() const { return m_path; }
 
 // ADDRESS: FIRMWAREEXE 0x00303968
 // SYMBOL: _ZN12AlibabaCloud3OSS19SetBucketAclRequest6setAclENS0_23CannedAccessControlListE
-void AlibabaCloud::OSS::SetBucketAclRequest::setAcl(CannedAccessControlList v) { field_38_ = v; }
+void AlibabaCloud::OSS::SetBucketAclRequest::setAcl(CannedAccessControlList v) { m_acl = v; }
 
 // ADDRESS: FIRMWAREEXE 0x0035018c
 // SYMBOL: _ZNK12AlibabaCloud3OSS6Signer4nameEv

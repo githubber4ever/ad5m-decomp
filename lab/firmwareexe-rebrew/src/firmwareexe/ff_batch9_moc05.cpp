@@ -17,6 +17,13 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+// Canonical base per ff_batch7_ui.cpp (class UpdateFirmwareDialog :
+// public QWidget, UiUpdateFirmware *ui at +0x14) and ff_batch7_ui2.cpp
+// (slots call accept(), a QDialog method, so the moc TU keeps QDialog).
+// ff_batch7_dtors.cpp's QWidget spelling and this TU's QDialog agree on
+// the +0x14 ui slot; do not "fix" to QWidget here or qt_metacall's
+// QDialog::qt_metacall chain would change. Slots below are the moc
+// order evidenced by qt_static_metacall cases 0..2.
 class UpdateFirmwareDialog : public QDialog {
 public:
     void on_ok_clicked();
