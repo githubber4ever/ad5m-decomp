@@ -7,24 +7,37 @@ Safe and idempotent: no-op in the primary checkout or when directories already e
 
 from __future__ import annotations
 
-import os
 import subprocess
 import sys
 from pathlib import Path
 
 
 def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
+    if repo_root == primary_root:
+        print(f"OK: {repo_root / name} already present (primary checkout)")
+        return 0
     local_dir = repo_root / name
-    if local_dir.is_symlink() and not local_dir.exists():
+    primary_dir = primary_root / name
+    if local_dir.is_symlink():
         try:
             target = local_dir.readlink()
         except OSError:
-            target = ""
-        print(
-            f"WARN: {local_dir} is a broken symlink to {target}; removing it",
-            file=sys.stderr,
-        )
-        local_dir.unlink()
+            target = Path("")
+        if not target.is_absolute():
+            target = (local_dir.parent / target)
+        try:
+            resolved = target.resolve(strict=False)
+        except (OSError, RuntimeError):
+            resolved = target
+        if primary_dir.is_dir() and resolved == primary_dir:
+            if local_dir.exists() and local_dir.is_dir():
+                print(f"OK: {local_dir} already present")
+                return 0
+            print(f"WARN: {local_dir} is a broken symlink to {target}; removing it", file=sys.stderr)
+            local_dir.unlink()
+        elif not local_dir.exists():
+            print(f"WARN: {local_dir} is a broken symlink to {target}; removing it", file=sys.stderr)
+            local_dir.unlink()
     if local_dir.exists():
         if not local_dir.is_dir():
             print(f"ERR: {local_dir} exists but is not a directory", file=sys.stderr)
@@ -32,7 +45,6 @@ def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
         print(f"OK: {local_dir} already present")
         return 0
 
-    primary_dir = primary_root / name
     if not primary_dir.is_dir():
         print(
             f"SKIP: primary checkout {name}/ not found at {primary_dir} ({hint})",
