@@ -222,8 +222,8 @@ public:
     uint8_t pad0[0x18];
     Ui *ui;              // +0x18
     uint8_t pad1[0x1c0];
-    bool m_b1;           // +0x1dc
-    bool m_b2;           // +0x1dd
+    bool m_levelChecked;      // +0x1dc: same Settings offset toggled by on_btnBoxLevel_clicked (0x7bae0)
+    bool m_vitrationChecked;  // +0x1dd: same Settings offset toggled by on_btnBoxVitration_clicked (0x7bbd0)
 
     void showStepDetail();
 };
@@ -232,7 +232,7 @@ public:
 // SYMBOL: _ZN8Settings14showStepDetailEv
 void Settings::showStepDetail()
 {
-    if (m_b1 && m_b2) {
+    if (m_levelChecked && m_vitrationChecked) {
         ui->w_e0->move(0, 160);
         ui->w_100->setVisible(true);
         ui->w_104->setVisible(true);

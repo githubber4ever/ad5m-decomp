@@ -523,13 +523,21 @@ public:
     static QString SpecialCode[3][9];
 
     Ui::Keyboard *ui;
-    uint32_t m_unk18;
+    int m_displayMode;            // +0x18: Table_Diaplay_Mode passed to displayMode(); 0=digital/2=letter/3=sign slots (0xe538c-0xe53a0)
     int m_specialPage;
     QToolButton *m_letterBtns[26];
     QToolButton *m_specialBtns[9];
-    QString m_text;
-    uint8_t pad_b0[9];
-    bool m_hidePasswd;
+    QString m_text;               // +0xac
+    QString m_unkB0;              // +0xb0: ctor QString arg, released in ~Keyboard (0xe6e04/0xe597c)
+    uint32_t m_unkB4;             // +0xb4: zero-init in ctor (0xe6f7a)
+    bool m_unkB8;                 // +0xb8: zero-init in ctor (0xe70be)
+    bool m_hidePasswd;            // +0xb9: ctor bool arg, read in del/get_key_letter (0xe53e4/0xe64b4)
+    bool m_unkBa;                 // +0xba: toggled with m_hidePasswd in on_hidePasswd_clicked (0xe5498)
+    bool m_unkBb;                 // +0xbb: ctor bool arg, read in on_pushButton_Enter_clicked (0xe5c64)
+    bool m_unkBc;                 // +0xbc: ctor bool arg, read in on_pushButton_Enter_clicked (0xe5c6e)
+    uint8_t pad_bd[3];
+    int m_unkC0;                  // +0xc0: ctor int arg, compared to text length in Enter (0xe5ce4)
+    int m_unkC4;                  // +0xc4: ctor int arg, used in Enter (0xe5dce)
 
     void get_key_letter(QString str);
     void on_toolButton_del_pressed();
@@ -871,9 +879,9 @@ public:
     float m_xLimit;
     float m_yLimit;
     float m_zLimit;
-    float m_unk40;
-    float m_unk44;
-    uint32_t m_unk48;
+    float m_unk40;                // +0x40: zeroed with mesh in preAutoCalibration (0x7ac32)
+    float m_unk44;                // +0x44: zeroed with mesh in preAutoCalibration (0x7ac34)
+    int m_remainSeconds;          // +0x48: countdown decremented/formatted mm:ss in doRemainTime (0x7935e), set 140 in on_start_clicked
     MeshPoint m_mesh[25];
     QLabel *m_meshLabels[25];
     bool m_levelChecked;
@@ -882,7 +890,7 @@ public:
     uint8_t pad_1df[0x1e8 - 0x1df];
     bool m_calibrating;
     uint8_t pad_1e9[0x1f0 - 0x1e9];
-    bool m_unk1f0;
+    bool m_cameraWidgetInited;    // +0x1f0: set only by initSettingCameraWidget (0x75b2c), cleared by other init*Widget, gates changeCameraPage (0x78f56)
 
     void initSettingCalibrationWidget();
     void initSettingFilterWidget();
@@ -1049,7 +1057,7 @@ void Settings::on_tabWidget_currentChanged(int index)
     switch (index) {
     case 0:
     case 1:
-        m_unk1f0 = false;
+        m_cameraWidgetInited = false;
         break;
     case 2:
         initSettingCloudWidget();
@@ -1064,7 +1072,7 @@ void Settings::on_tabWidget_currentChanged(int index)
         initSettingFilterWidget();
         break;
     default:
-        m_unk1f0 = false;
+        m_cameraWidgetInited = false;
         break;
     }
 }
@@ -1115,7 +1123,7 @@ void Settings::on_cameraVideo_clicked()
 // SYMBOL: _ZN8Settings16changeCameraPageEb
 void Settings::changeCameraPage(bool status)
 {
-    if (status && m_unk1f0) {
+    if (status && m_cameraWidgetInited) {
         m_cameraStatus = true;
         getConfigFile()->configFile()->setCameraStatus(true);
         ui->camera->setIcon(QIcon(ICON_PATH + "ON.png"));
