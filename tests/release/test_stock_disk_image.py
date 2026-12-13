@@ -105,7 +105,21 @@ def _sparse_files_identical(path_a: Path, path_b: Path) -> bool:
             cur = s
             while cur < e:
                 n = min(chunk_sz, e - cur)
-                if os.pread(fd_a, n, cur) != os.pread(fd_b, n, cur):
+                # pread may return short reads; advance only by bytes
+                # actually read, else differing tail bytes are skipped.
+                chunk_a = bytearray()
+                chunk_b = bytearray()
+                while len(chunk_a) < n:
+                    part = os.pread(fd_a, n - len(chunk_a), cur + len(chunk_a))
+                    if not part:
+                        break
+                    chunk_a += part
+                while len(chunk_b) < n:
+                    part = os.pread(fd_b, n - len(chunk_b), cur + len(chunk_b))
+                    if not part:
+                        break
+                    chunk_b += part
+                if chunk_a != chunk_b:
                     return False
                 cur += n
         return True
