@@ -108,7 +108,13 @@ def main(argv: list[str] | None = None) -> int:
 
     expected = args.expected_sha256
     if expected is None and not args.allow_any_sha256:
-        stem = args.ota_archive.stem
+        stem = args.ota_archive.name
+        for suffix in (".tar.gz", ".tgz", ".tar.xz", ".tar"):
+            if stem.endswith(suffix):
+                stem = stem[: -len(suffix)]
+                break
+        else:
+            stem = args.ota_archive.stem
         expected = PINNED_SHA256.get(stem, DEFAULT_EXPECTED_SHA256)
 
     if not args.allow_any_sha256 and digest != expected:

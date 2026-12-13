@@ -296,6 +296,7 @@ void *WIFINAMESPACE::pthreadWifiNoNetMonitor(void *arg)
 {
     if (arg)
         static_cast<Wifi *>(arg)->doWifiNoNetMonitor();
+    return 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000db7bc
@@ -360,6 +361,7 @@ void *startApThread(void *arg)
 void *pthreadBuildMeshCalibration(void *arg)
 {
     static_cast<Print *>(arg)->doAutoCalibration();
+    return 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013eb6c
