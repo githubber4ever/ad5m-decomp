@@ -3,6 +3,7 @@ import importlib.util
 from io import BytesIO
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import struct
 import tempfile
@@ -40,7 +41,13 @@ else:
 
 
 def _find_cross():
-    candidates = [os.environ.get('CROSS_COMPILE', ''),
+    env = os.environ.get('CROSS_COMPILE', '')
+    # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must win
+    # verbatim; Path(prefix+'as').is_file() alone would miss it and
+    # silently fall through to the in-tree pinned path.
+    if env and shutil.which(env + 'as') and shutil.which(env + 'ld'):
+        return Path(env)
+    candidates = [env,
                   str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')]
     # In a git worktree vendor/toolchains lives untracked in the primary
     # checkout; resolve its parent via the shared git dir so this gate
@@ -63,7 +70,7 @@ CROSS = _find_cross()
 
 
 def _has_toolchain():
-    return all(Path(str(CROSS) + tool).is_file() for tool in ('as', 'ld'))
+    return all(shutil.which(str(CROSS) + tool) for tool in ('as', 'ld'))
 
 
 @unittest.skipUnless(MODEL and _has_toolchain(), 'requires pyelftools and pinned toolchain (vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi)')
