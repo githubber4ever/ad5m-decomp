@@ -75,7 +75,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002723c4
 // SYMBOL: _ZN5ffsdk10CommServer12CommListenerC1Ev
-CommServer::CommListener::CommListener()
+ffsdk::CommServer::CommListener::CommListener()
     : m_a(0), m_b(0)
 {
 }
@@ -112,7 +112,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x00273ffc
 // SYMBOL: _ZN5ffsdk11FileManager4typeERKSs
-FileType FileManager::type(const std::string &path)
+ffsdk::FileType ffsdk::FileManager::type(const std::string &path)
 {
     struct stat st;
     if (stat(path.c_str(), &st) < 0) {
@@ -126,7 +126,7 @@ FileType FileManager::type(const std::string &path)
 
 // ADDRESS: FIRMWAREEXE 0x002751bc
 // SYMBOL: _ZN5ffsdk11FileManager12makeFileInfoERKSsRK4stat
-FileInfo FileManager::makeFileInfo(const std::string &name, const struct stat &st)
+ffsdk::FileInfo ffsdk::FileManager::makeFileInfo(const std::string &name, const struct stat &st)
 {
     FileInfo info;
     info.type = S_ISDIR(st.st_mode) ? TYPE_DIR : TYPE_FILE;
@@ -144,7 +144,7 @@ FileInfo FileManager::makeFileInfo(const std::string &name, const struct stat &s
 
 // ADDRESS: FIRMWAREEXE 0x002741a0
 // SYMBOL: _ZN5ffsdk11FileManager8filePathERKSs
-std::string FileManager::filePath(const std::string &fullPath)
+std::string ffsdk::FileManager::filePath(const std::string &fullPath)
 {
     std::string empty("");
     if (fullPath.empty())
@@ -157,7 +157,7 @@ std::string FileManager::filePath(const std::string &fullPath)
 
 // ADDRESS: FIRMWAREEXE 0x002740e4
 // SYMBOL: _ZN5ffsdk11FileManager8fileNameERKSs
-std::string FileManager::fileName(const std::string &fullPath)
+std::string ffsdk::FileManager::fileName(const std::string &fullPath)
 {
     std::string empty("");
     if (fullPath.empty())
@@ -171,7 +171,7 @@ std::string FileManager::fileName(const std::string &fullPath)
 
 // ADDRESS: FIRMWAREEXE 0x002743f4
 // SYMBOL: _ZN5ffsdk11FileManager9removeDirERKSsb
-int FileManager::removeDir(const std::string &path, bool keepRoot)
+int ffsdk::FileManager::removeDir(const std::string &path, bool keepRoot)
 {
     if (!exists(path)) {
         fprintf(stderr, "removeDir(%d) %s not exist\n", 246, path.c_str());
@@ -188,7 +188,7 @@ int FileManager::removeDir(const std::string &path, bool keepRoot)
 
 // ADDRESS: FIRMWAREEXE 0x00274258
 // SYMBOL: _ZN5ffsdk11FileManager5mkdirERKSs
-int FileManager::mkdir(const std::string &path)
+int ffsdk::FileManager::mkdir(const std::string &path)
 {
     if (access(path.c_str(), F_OK) != 0) {
         int ret = ::mkdir(path.c_str(), 0755);
@@ -209,7 +209,7 @@ int FileManager::mkdir(const std::string &path)
 
 // ADDRESS: FIRMWAREEXE 0x00274320
 // SYMBOL: _ZN5ffsdk11FileManager6removeERKSs
-int FileManager::remove(const std::string &path)
+int ffsdk::FileManager::remove(const std::string &path)
 {
     if (!exists(path)) {
         fprintf(stderr, "remove(%d) %s not exist\n", 224, path.c_str());
@@ -238,7 +238,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0027b484
 // SYMBOL: _ZN5ffsdk5Utils9startWithERKSsS2_b
-bool Utils::startWith(const std::string &str, const std::string &prefix, bool caseSensitive)
+bool ffsdk::Utils::startWith(const std::string &str, const std::string &prefix, bool caseSensitive)
 {
     if (prefix.empty())
         return true;
@@ -253,7 +253,7 @@ bool Utils::startWith(const std::string &str, const std::string &prefix, bool ca
 
 // ADDRESS: FIRMWAREEXE 0x0027b554
 // SYMBOL: _ZN5ffsdk5Utils7endWithERKSsS2_b
-bool Utils::endWith(const std::string &str, const std::string &suffix, bool caseSensitive)
+bool ffsdk::Utils::endWith(const std::string &str, const std::string &suffix, bool caseSensitive)
 {
     if (suffix.empty())
         return true;
@@ -285,7 +285,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002ce4b4
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl19checkDownloadResultEiRKSsRKNS_14ResponseResultE
-int UpdateServerImpl::checkDownloadResult(int ret, const std::string &url, const ResponseResult &resp)
+int ffupserver::UpdateServerImpl::checkDownloadResult(int ret, const std::string &url, const ResponseResult &resp)
 {
     int code = ret;
     if (code < 0 || (code == 0 && !isResponseCodeSuccess(resp.code))) {

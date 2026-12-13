@@ -221,214 +221,192 @@ static void releaseStringValue(char *value, unsigned int length);
 static std::string valueToQuotedStringN(const char *value, unsigned int length);
 std::string valueToString(LargestInt value);
 std::string valueToString(LargestUInt value);
+static char getDecimalPoint();
+static bool IsIntegral(double d);
+std::string valueToString(int value);
+std::string valueToString(unsigned int value);
+std::string valueToQuotedString(const char *value);
 
-// ADDRESS: FIRMWAREEXE 0x00333d38
-static __attribute__((used)) char getDecimalPoint()
-{
-    struct lconv *lc = localeconv();
-    return lc ? *(lc->decimal_point) : '\0';
-}
 
 // ADDRESS: FIRMWAREEXE 0x00336078
-bool Reader::addErrorAndRecover(const std::string &message, Token &token, TokenType skipUntilToken)
+bool AlibabaCloud::OSS::Json::Reader::addErrorAndRecover(const std::string &message, Token &token, TokenType skipUntilToken)
 {
     addError(message, token);
     return recoverFromError(skipUntilToken);
 }
 
 // ADDRESS: FIRMWAREEXE 0x003360a4
-Value &Reader::currentValue()
+Value &AlibabaCloud::OSS::Json::Reader::currentValue()
 {
     return *(nodes_.top());
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033890c
-bool OurReader::addErrorAndRecover(const std::string &message, Token &token, TokenType skipUntilToken)
+bool AlibabaCloud::OSS::Json::OurReader::addErrorAndRecover(const std::string &message, Token &token, TokenType skipUntilToken)
 {
     addError(message, token);
     return recoverFromError(skipUntilToken);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00338938
-Value &OurReader::currentValue()
+Value &AlibabaCloud::OSS::Json::OurReader::currentValue()
 {
     return *(nodes_.top());
 }
 
 // ADDRESS: FIRMWAREEXE 0x003399e0
-ValueIteratorBase::ValueIteratorBase()
+AlibabaCloud::OSS::Json::ValueIteratorBase::ValueIteratorBase()
     : current_(), isNull_(true)
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x00339a00
-ValueIteratorBase::ValueIteratorBase(const ObjectIterator &current)
+AlibabaCloud::OSS::Json::ValueIteratorBase::ValueIteratorBase(const ObjectIterator &current)
     : current_(current), isNull_(false)
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x00339a24
-Value &ValueIteratorBase::deref() const
+Value &AlibabaCloud::OSS::Json::ValueIteratorBase::deref() const
 {
     return current_->second;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00339a40
-void ValueIteratorBase::increment()
+void AlibabaCloud::OSS::Json::ValueIteratorBase::increment()
 {
     ++current_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00339a58
-void ValueIteratorBase::decrement()
+void AlibabaCloud::OSS::Json::ValueIteratorBase::decrement()
 {
     --current_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00339af8
-void ValueIteratorBase::copy(const ValueIteratorBase &other)
+void AlibabaCloud::OSS::Json::ValueIteratorBase::copy(const ValueIteratorBase &other)
 {
     current_ = other.current_;
     isNull_ = other.isNull_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00339d3c
-ValueConstIterator::ValueConstIterator(const ObjectIterator &current)
+AlibabaCloud::OSS::Json::ValueConstIterator::ValueConstIterator(const ObjectIterator &current)
     : ValueIteratorBase(current)
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x00339d90
-ValueConstIterator &ValueConstIterator::operator=(const ValueIteratorBase &other)
+ValueConstIterator &AlibabaCloud::OSS::Json::ValueConstIterator::operator=(const ValueIteratorBase &other)
 {
     copy(other);
     return *this;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00339dcc
-ValueIterator::ValueIterator(const ObjectIterator &current)
+AlibabaCloud::OSS::Json::ValueIterator::ValueIterator(const ObjectIterator &current)
     : ValueIteratorBase(current)
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x00339e70
-ValueIterator &ValueIterator::operator=(const ValueIterator &other)
+ValueIterator &AlibabaCloud::OSS::Json::ValueIterator::operator=(const ValueIterator &other)
 {
     copy(other);
     return *this;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033a180
-Value::CommentInfo::~CommentInfo()
+AlibabaCloud::OSS::Json::Value::CommentInfo::~CommentInfo()
 {
     if (comment_)
         releaseStringValue(comment_, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033aa90
-Value::Value(Value &&other)
+AlibabaCloud::OSS::Json::Value::Value(Value &&other)
 {
     initBasic(nullValue);
     swap(other);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033cecc
-void Value::removeMember(const std::string &key)
+void AlibabaCloud::OSS::Json::Value::removeMember(const std::string &key)
 {
     removeMember(key.c_str());
 }
 
-// ADDRESS: FIRMWAREEXE 0x0033d248
-static __attribute__((used)) bool IsIntegral(double d)
-{
-    double integral_part;
-    return modf(d, &integral_part) == 0.0;
-}
 
 // ADDRESS: FIRMWAREEXE 0x0033da38
-PathArgument::PathArgument()
+AlibabaCloud::OSS::Json::PathArgument::PathArgument()
     : key_(), index_(), kind_(kindNone)
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033da60
-PathArgument::PathArgument(unsigned int index)
+AlibabaCloud::OSS::Json::PathArgument::PathArgument(unsigned int index)
     : key_(), index_(index), kind_(kindIndex)
 {
 }
 
-// ADDRESS: FIRMWAREEXE 0x0033e218
-std::string valueToString(int value)
-{
-    return valueToString(LargestInt(value));
-}
 
-// ADDRESS: FIRMWAREEXE 0x0033e23c
-std::string valueToString(unsigned int value)
-{
-    return valueToString(LargestUInt(value));
-}
 
-// ADDRESS: FIRMWAREEXE 0x0033ea10
-std::string valueToQuotedString(const char *value)
-{
-    return valueToQuotedStringN(value, strlen(value));
-}
 
 // ADDRESS: FIRMWAREEXE 0x0033f6e8
-void StyledWriter::writeWithIndent(const std::string &value)
+void AlibabaCloud::OSS::Json::StyledWriter::writeWithIndent(const std::string &value)
 {
     writeIndent();
     document_ += value;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00340264
-void StyledStreamWriter::writeIndent()
+void AlibabaCloud::OSS::Json::StyledStreamWriter::writeIndent()
 {
     *document_ << '\n' << indentString_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003402cc
-void StyledStreamWriter::indent()
+void AlibabaCloud::OSS::Json::StyledStreamWriter::indent()
 {
     indentString_ += indentation_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00340f64
-void BuiltStyledStreamWriter::indent()
+void AlibabaCloud::OSS::Json::BuiltStyledStreamWriter::indent()
 {
     indentString_ += indentation_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003413a4
-StreamWriterBuilder::~StreamWriterBuilder() {}
+AlibabaCloud::OSS::Json::StreamWriterBuilder::~StreamWriterBuilder() {}
 
 // ADDRESS: FIRMWAREEXE 0x00341d98
-CharReader::Factory::~Factory() {}
+AlibabaCloud::OSS::Json::CharReader::Factory::~Factory() {}
 
 // ADDRESS: FIRMWAREEXE 0x00341eb8
-Reader::ErrorInfo::ErrorInfo() {}
+AlibabaCloud::OSS::Json::Reader::ErrorInfo::ErrorInfo() {}
 
 // ADDRESS: FIRMWAREEXE 0x00341ed4
-Reader::ErrorInfo::~ErrorInfo() {}
+AlibabaCloud::OSS::Json::Reader::ErrorInfo::~ErrorInfo() {}
 
 // ADDRESS: FIRMWAREEXE 0x00341ef0
-Reader::StructuredError::StructuredError() {}
+AlibabaCloud::OSS::Json::Reader::StructuredError::StructuredError() {}
 
 // ADDRESS: FIRMWAREEXE 0x00341f0c
-Reader::StructuredError::~StructuredError() {}
+AlibabaCloud::OSS::Json::Reader::StructuredError::~StructuredError() {}
 
 // ADDRESS: FIRMWAREEXE 0x00341f28
-OurReader::ErrorInfo::ErrorInfo() {}
+AlibabaCloud::OSS::Json::OurReader::ErrorInfo::ErrorInfo() {}
 
 // ADDRESS: FIRMWAREEXE 0x00341f44
-OurReader::ErrorInfo::~ErrorInfo() {}
+AlibabaCloud::OSS::Json::OurReader::ErrorInfo::~ErrorInfo() {}
 
 // ADDRESS: FIRMWAREEXE 0x00341f60
-OurReader::StructuredError::StructuredError() {}
+AlibabaCloud::OSS::Json::OurReader::StructuredError::StructuredError() {}
 
 // ADDRESS: FIRMWAREEXE 0x00341f7c
-OurReader::StructuredError::~StructuredError() {}
+AlibabaCloud::OSS::Json::OurReader::StructuredError::~StructuredError() {}
 
 template <typename T, typename U>
 static bool InRange(double d, T min, U max)
@@ -445,3 +423,31 @@ template bool InRange<int, unsigned long long>(double, int, unsigned long long);
 } // namespace Json
 } // namespace OSS
 } // namespace AlibabaCloud
+
+// ADDRESS: FIRMWAREEXE 0x00333d38
+static __attribute__((used)) char AlibabaCloud::OSS::Json::getDecimalPoint()
+{
+    struct lconv *lc = localeconv();
+    return lc ? *(lc->decimal_point) : '\0';
+}
+// ADDRESS: FIRMWAREEXE 0x0033d248
+static __attribute__((used)) bool AlibabaCloud::OSS::Json::IsIntegral(double d)
+{
+    double integral_part;
+    return modf(d, &integral_part) == 0.0;
+}
+// ADDRESS: FIRMWAREEXE 0x0033e218
+std::string AlibabaCloud::OSS::Json::valueToString(int value)
+{
+    return AlibabaCloud::OSS::Json::valueToString(AlibabaCloud::OSS::Json::LargestInt(value));
+}
+// ADDRESS: FIRMWAREEXE 0x0033e23c
+std::string AlibabaCloud::OSS::Json::valueToString(unsigned int value)
+{
+    return AlibabaCloud::OSS::Json::valueToString(AlibabaCloud::OSS::Json::LargestUInt(value));
+}
+// ADDRESS: FIRMWAREEXE 0x0033ea10
+std::string AlibabaCloud::OSS::Json::valueToQuotedString(const char *value)
+{
+    return AlibabaCloud::OSS::Json::valueToQuotedStringN(value, strlen(value));
+}
