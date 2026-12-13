@@ -17,6 +17,12 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+// Stock: _ZTI8Filament @0x3d60f8 (12B) base _ZTI7QDialog; SMO
+// _ZN8Filament16staticMetaObjectE @0x3d6020 (16B .rodata) superdata
+// _ZN7QDialog16staticMetaObjectE @0x6a14c8, stringdata @0x3d6030 (68B),
+// data _ZL21qt_meta_data_Filament @0x3d6074 (120B): 3 private-slot
+// methods on_load_clicked/on_unload_clicked/on_clear_clicked, 0 signals
+// -- matches switch cases 0..2 and qt_metacall subtract constant 3.
 class Filament : public QDialog {
 public:
     void on_load_clicked();

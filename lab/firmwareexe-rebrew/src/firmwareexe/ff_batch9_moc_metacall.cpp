@@ -7,7 +7,18 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class QDialog : public QObject {
+// Stock chain (firmwareExe _ZTI* + staticMetaObject superdata):
+// QObject <- QWidget (_ZTI7QWidget @0x6a1188, 32B vmi) <- QDialog
+// (_ZTI7QDialog @0x6a17f0 base _ZTI7QWidget; SMO @0x6a14c8 super S.QObject).
+// Each class below: SMO 16B .rodata, superdata = QDialog SMO, _ZTV* 264B
+// (64 slots); qt_meta_data_* (100B, 2 private-slot methods, 0 signals)
+// counts match the qt_metacall subtract constants (2) in this TU.
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };

@@ -13,6 +13,9 @@ public:
     void setEnabled(bool enable);
 };
 
+class QDialog : public QWidget {
+};
+
 class QLabel : public QWidget {
 public:
     void setText(const QString &text);
@@ -122,9 +125,16 @@ struct UiRecoveryProgress {
 // ============================================================
 // VA-ordered class clusters (ELF .symtab): unit sort key is its
 // first ADDRESS VA; decl-only Ui structs/enum pinned above.
+// Bases verified vs firmwareExe _ZTI* (12B si_class_type_info) +
+// staticMetaObject superdata (.rodata, 16B): QDialog-derived classes
+// below have _ZTI base _ZTI7QDialog and superdata
+// _ZN7QDialog16staticMetaObjectE @0x6a14c8; only LoadFilament,
+// ChangeFilament, QrencodeApp keep _ZTI7QWidget (252B vtable, 61 slots
+// vs QDialog 264B/64 slots). QDialog stub adds no members, so the
+// +0x14 ui offsets (sizeof QWidget stub pad) are unchanged.
 // ============================================================
 
-class Filament : public QWidget {
+class Filament : public QDialog { // _ZTI8Filament @0x3d60f8 base _ZTI7QDialog; SMO @0x3d6020 super QDialog
 public:
     void initUnloadWidget();
     void initLoadWidget();
@@ -146,7 +156,7 @@ void Filament::on_load_clicked() { initLoadWidget(); }
 // SYMBOL: _ZN8Filament16on_clear_clickedEv
 void Filament::on_clear_clicked() { initClearWidget(); }
 
-class MoreInfo : public QWidget {
+class MoreInfo : public QDialog { // _ZTI8MoreInfo @0x3d727c base _ZTI7QDialog; SMO @0x3d6218 super QDialog
 public:
     MoreInfoUi *ui;        // +0x14
     SerialObject *m_serial; // +0x18
@@ -172,7 +182,7 @@ void MoreInfo::on_home_clicked() { m_serial->homeManager(true, true, true); }
 // SYMBOL: _ZN8MoreInfo19on_tempStop_clickedEv
 void MoreInfo::on_tempStop_clicked() { m_serial->setNozzleHeat(0); }
 
-class SelectDialog : public QWidget {
+class SelectDialog : public QDialog { // _ZTI12SelectDialog @0x3d847c base _ZTI7QDialog; SMO @0x3d83c0 super QDialog
 public:
     UiLabel8 *ui; // +0x14
     void setLabelText(QString text);
@@ -187,7 +197,7 @@ void SelectDialog::setLabelText(QString text) { ui->label12->setText(text); }
 // SYMBOL: _ZN12SelectDialog16on_close_clickedEv
 void SelectDialog::on_close_clicked() { close(); }
 
-class WaitMovieDialog : public QWidget {
+class WaitMovieDialog : public QDialog { // _ZTI15WaitMovieDialog @0x3d8a4c base _ZTI7QDialog; SMO @0x3d89d8 super QDialog
 public:
     UiLabel8 *ui; // +0x14
     void setLabelText(QString text);
@@ -197,7 +207,7 @@ public:
 // SYMBOL: _ZN15WaitMovieDialog12setLabelTextE7QString
 void WaitMovieDialog::setLabelText(QString text) { ui->label->setText(text); }
 
-class ProgressDialog : public QWidget {
+class ProgressDialog : public QDialog { // _ZTI14ProgressDialog @0x3d8c00 base _ZTI7QDialog; SMO @0x3d8b68 super QDialog
 public:
     UiProgress *ui; // +0x14
     int m_max;      // +0x18
@@ -237,7 +247,7 @@ void ProgressDialog::setValue(int value)
 // SYMBOL: _ZN14ProgressDialog13on_ok_clickedEv
 void ProgressDialog::on_ok_clicked() { close(); }
 
-class OneLableDialog : public QWidget {
+class OneLableDialog : public QDialog { // _ZTI14OneLableDialog @0x3d9650 base _ZTI7QDialog; SMO @0x3d95e0 super QDialog
 public:
     UiLabel4 *ui; // +0x14
     void setLabelText(QString text);
@@ -257,7 +267,7 @@ public:
 // SYMBOL: _ZN12LoadFilament16on_close_clickedEv
 void LoadFilament::on_close_clicked() { closeWidget(); }
 
-class CloudDownLoadProgress : public QWidget {
+class CloudDownLoadProgress : public QDialog { // _ZTI21CloudDownLoadProgress @0x3dcb88 base _ZTI7QDialog; SMO @0x3dcac0 super QDialog
 public:
     UiLabel8 *ui; // +0x14
     void setLabelText(QString text);
@@ -272,7 +282,7 @@ void CloudDownLoadProgress::setLabelText(QString text) { ui->label->setText(text
 // SYMBOL: _ZN21CloudDownLoadProgress8setTitleE7QString
 void CloudDownLoadProgress::setTitle(QString text) { ui->label12->setText(text); }
 
-class PolarConfig : public QWidget {
+class PolarConfig : public QDialog { // _ZTI11PolarConfig @0x3de200 base _ZTI7QDialog; SMO @0x3de068 super QDialog
 public:
     void polarSwitch();
     void on_polarSelectShowBtn_clicked();
@@ -286,7 +296,7 @@ void PolarConfig::on_polarSelectShowBtn_clicked() { polarSwitch(); }
 // SYMBOL: _Z30BigCameraPictureCopyProgressCBii
 void BigCameraPictureCopyProgressCB(int, int) {}
 
-class ShowBigPicture : public QWidget {
+class ShowBigPicture : public QDialog { // _ZTI14ShowBigPicture @0x3dee4c base _ZTI7QDialog; SMO @0x3decc0 super QDialog
 public:
     void sig_copySuccessful();
     void sig_copyFailed();
@@ -311,7 +321,7 @@ void ShowBigPicture::copyFail() { sig_copyFailed(); }
 // SYMBOL: _Z25CameraVideoCopyProgressCBii
 void CameraVideoCopyProgressCB(int, int) {}
 
-class UpdateFirmwareDialog : public QWidget {
+class UpdateFirmwareDialog : public QDialog { // _ZTI20UpdateFirmwareDialog @0x3df9d0 base _ZTI7QDialog; SMO @0x3df8d8 super QDialog
 public:
     UiUpdateFirmware *ui; // +0x14
     void setDescription(QString text);
@@ -326,7 +336,7 @@ void UpdateFirmwareDialog::setDescription(QString text) { ui->desc->setText(text
 // SYMBOL: _ZN20UpdateFirmwareDialog17on_cancel_clickedEv
 void UpdateFirmwareDialog::on_cancel_clicked() { close(); }
 
-class ShowFirmwareLogs : public QWidget {
+class ShowFirmwareLogs : public QDialog { // _ZTI16ShowFirmwareLogs @0x3dffac base _ZTI7QDialog; SMO @0x3dff10 super QDialog
 public:
     void on_back_clicked();
 };
@@ -335,7 +345,7 @@ public:
 // SYMBOL: _ZN16ShowFirmwareLogs15on_back_clickedEv
 void ShowFirmwareLogs::on_back_clicked() { close(); }
 
-class Scanner : public QWidget {
+class Scanner : public QDialog { // _ZTI7Scanner @0x3e01f8 base _ZTI7QDialog; SMO @0x3e00c8 super QDialog
 public:
     void on_clear_pressed();
     void on_lineEdit_pressed();
@@ -345,7 +355,7 @@ public:
 // SYMBOL: _ZN7Scanner19on_lineEdit_pressedEv
 void Scanner::on_lineEdit_pressed() { on_clear_pressed(); }
 
-class WeightAdjust : public QWidget {
+class WeightAdjust : public QDialog { // _ZTI12WeightAdjust @0x3e04dc base _ZTI7QDialog; SMO @0x3e0318 super QDialog
 public:
     void on_close_clicked();
 };
@@ -354,7 +364,7 @@ public:
 // SYMBOL: _ZN12WeightAdjust16on_close_clickedEv
 void WeightAdjust::on_close_clicked() { close(); }
 
-class DelayDialog : public QWidget {
+class DelayDialog : public QDialog { // _ZTI11DelayDialog @0x3e06d4 base _ZTI7QDialog; SMO @0x3e05f8 super QDialog
 public:
     UiLabel8 *ui; // +0x14
     void setLabelText(QString text);
@@ -369,7 +379,7 @@ void DelayDialog::setLabelText(QString text) { ui->label12->setText(text); }
 // SYMBOL: _ZN11DelayDialog16on_close_clickedEv
 void DelayDialog::on_close_clicked() { close(); }
 
-class GuiderFilament : public QWidget {
+class GuiderFilament : public QDialog { // _ZTI14GuiderFilament @0x3e0bf4 base _ZTI7QDialog; SMO @0x3e09e8 super QDialog
 public:
     void initWidget();
     void on_back2_clicked();
@@ -379,7 +389,7 @@ public:
 // SYMBOL: _ZN14GuiderFilament16on_back2_clickedEv
 void GuiderFilament::on_back2_clicked() { initWidget(); }
 
-class GuiderPrintState : public QWidget {
+class GuiderPrintState : public QDialog { // _ZTI16GuiderPrintState @0x3e1348 base _ZTI7QDialog; SMO @0x3e1288 super QDialog
 public:
     UiGuiderPrintState *ui; // +0x14
     void setLabelText(QString text);
@@ -389,7 +399,7 @@ public:
 // SYMBOL: _ZN16GuiderPrintState12setLabelTextE7QString
 void GuiderPrintState::setLabelText(QString text) { ui->label->setText(text); }
 
-class AutoCloseDialog : public QWidget {
+class AutoCloseDialog : public QDialog { // _ZTI15AutoCloseDialog @0x3e16b4 base _ZTI7QDialog; SMO @0x3e1620 super QDialog
 public:
     UiLabel4 *ui; // +0x14
     void setLabelText(QString text);
@@ -404,7 +414,7 @@ void AutoCloseDialog::setLabelText(QString text) { ui->label->setText(text); }
 // SYMBOL: _ZN15AutoCloseDialog9autoCloseEv
 void AutoCloseDialog::autoClose() { close(); }
 
-class SetFanDialog : public QWidget {
+class SetFanDialog : public QDialog { // _ZTI12SetFanDialog @0x3e1b08 base _ZTI7QDialog; SMO @0x3e19e8 super QDialog
 public:
     void on_toolButton_clicked();
 };
@@ -423,7 +433,7 @@ public:
 // SYMBOL: _ZN14ChangeFilament16on_close_clickedEv
 void ChangeFilament::on_close_clicked() { closeWidget(); }
 
-class MaintenanceDialog : public QWidget {
+class MaintenanceDialog : public QDialog { // _ZTI17MaintenanceDialog @0x3e2fc4 base _ZTI7QDialog; SMO @0x3e2ed8 super QDialog
 public:
     void *ui;                   // +0x14
     void *pad18;                // +0x18
@@ -454,7 +464,12 @@ void MaintenanceDialog::on_previous_clicked()
     setMaintenanceText(MAINT_PAGE_0);
 }
 
-class GlobalApplication {
+class QApplication : public QWidget {
+};
+// _ZTI17GlobalApplication @0x3e32f4 base _ZTI12QApplication; SMO @0x3e3260
+// super _ZN12QApplication16staticMetaObjectE @0x6a1468; qt_meta_data_
+// _ZL30qt_meta_data_GlobalApplication @0x3e3290: 1 method onTimeOut() slot.
+class GlobalApplication : public QApplication {
 public:
     void onTimeOut();
 };
@@ -472,7 +487,7 @@ public:
 // SYMBOL: _ZN11QrencodeApp15on_back_clickedEv
 void QrencodeApp::on_back_clicked() { close(); }
 
-class ExtruderTypeInfo : public QWidget {
+class ExtruderTypeInfo : public QDialog { // _ZTI16ExtruderTypeInfo @0x3e50f4 base _ZTI7QDialog; SMO @0x3e4ed0 super QDialog
 public:
     void on_toolButton_clicked();
 };
@@ -481,7 +496,7 @@ public:
 // SYMBOL: _ZN16ExtruderTypeInfo21on_toolButton_clickedEv
 void ExtruderTypeInfo::on_toolButton_clicked() { close(); }
 
-class NetworkMode : public QWidget {
+class NetworkMode : public QDialog { // _ZTI11NetworkMode @0x3e52f4 base _ZTI7QDialog; SMO @0x3e5210 super QDialog
 public:
     UiNetworkMode *ui; // +0x14
     void createPrintId();
@@ -497,7 +512,7 @@ void NetworkMode::enableSwitch() { ui->switchBtn->setEnabled(true); }
 // SYMBOL: _ZN11NetworkMode18on_reflash_clickedEv
 void NetworkMode::on_reflash_clicked() { createPrintId(); }
 
-class ResumeDialog : public QWidget {
+class ResumeDialog : public QDialog { // _ZTI12ResumeDialog @0x3e6fdc base _ZTI7QDialog; SMO @0x3e6f48 super QDialog
 public:
     void on_close_clicked();
 };
@@ -506,7 +521,7 @@ public:
 // SYMBOL: _ZN12ResumeDialog16on_close_clickedEv
 void ResumeDialog::on_close_clicked() { close(); }
 
-class UncompressDialog : public QWidget {
+class UncompressDialog : public QDialog { // _ZTI16UncompressDialog @0x3e716c base _ZTI7QDialog; SMO @0x3e70f8 super QDialog
 public:
     UiLabel8 *ui; // +0x14
     void setLabelText(QString text);
@@ -516,7 +531,7 @@ public:
 // SYMBOL: _ZN16UncompressDialog12setLabelTextE7QString
 void UncompressDialog::setLabelText(QString text) { ui->label->setText(text); }
 
-class UncompressPrint : public QWidget {
+class UncompressPrint : public QDialog { // _ZTI15UncompressPrint @0x3e72fc base _ZTI7QDialog; SMO @0x3e7288 super QDialog
 public:
     UiLabel8 *ui; // +0x14
     void setLabelText(QString text);
@@ -526,7 +541,7 @@ public:
 // SYMBOL: _ZN15UncompressPrint12setLabelTextE7QString
 void UncompressPrint::setLabelText(QString text) { ui->label->setText(text); }
 
-class RecoveryProgressDialog : public QWidget {
+class RecoveryProgressDialog : public QDialog { // _ZTI22RecoveryProgressDialog @0x3e7498 base _ZTI7QDialog; SMO @0x3e7418 super QDialog
 public:
     UiRecoveryProgress *ui; // +0x14
     int m_max;              // +0x18
@@ -556,7 +571,7 @@ void RecoveryProgressDialog::setValue(int value)
     ui->progressBar->repaint();
 }
 
-class WaitMovieBtn : public QWidget {
+class WaitMovieBtn : public QDialog { // _ZTI12WaitMovieBtn @0x3e7a2c base _ZTI7QDialog; SMO @0x3e7998 super QDialog
 public:
     UiLabel8 *ui; // +0x14
     void setLabelText(QString text);

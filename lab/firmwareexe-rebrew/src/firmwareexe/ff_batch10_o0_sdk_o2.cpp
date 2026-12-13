@@ -56,9 +56,12 @@ Mutex Singleton<T>::m_mutex;
 template <typename T>
 std::unique_ptr<T> Singleton<T>::m_instance;
 
-// Static names/offsets verified in firmwareExe .symtab/.bss:
-// _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE   @0x006a189c
-// _ZN5ffsdk9SingletonI10FanRunInfoE10m_instanceE @0x006a18b4
+// Static names/offsets verified in firmwareExe .symtab/.bss (sec 26,
+// UNIQUE): _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE @0x006a189c sz24
+// (= Mutex pad[0x18] above), _ZN5ffsdk9SingletonI10FanRunInfoE10m_instanceE
+// @0x006a18b4 sz4 (= unique_ptr sole member); guards _ZGV...7m_mutexE
+// @0x006a188c sz4 and _ZGV...10m_instanceE @0x006a1890 sz4; instance()
+// _ZN5ffsdk9SingletonI10FanRunInfoE8instanceEv @0x000cc92d sz94 WEAK.
 // (asm @0xcc92c loads instance via 0x6a18b4, mutex via 0x6a189c).
 template <typename T>
 T *Singleton<T>::instance()

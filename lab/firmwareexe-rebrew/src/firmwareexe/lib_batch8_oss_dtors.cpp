@@ -7,6 +7,14 @@
 // No ADDRESS anchors here: anchor-derived names are unqualified (RetryStrategy::~RetryStrategy)
 // while toml names are AlibabaCloud::OSS::...::~..., so every record was binding-skipped.
 // VAs/symbols live in rebrew-functions.toml (cf. lib_batch8_oss_outcome.cpp).
+// Vtable evidence (firmwareExe .symtab, .data.rel.ro sec22 unless noted):
+// every class here has ONLY the virtual destructor declared in this TU,
+// so the emitted vtable is truncated vs stock (16B here vs 16..44B stock:
+// e.g. UploadPartCopyResult/GetObjectResult 16B, OssRequest/OssBucketRequest
+// 44B/9 slots). Verified D0 slot: slot0=D1/D2, slot1=D0 in every stock
+// _ZTV* (checked OssRequest @0x69c738 44B: slot1 == ...OssRequestD0Ev);
+// rebrew compares only the 30B D0 bodies (RELOC), not the vtables, and
+// full virtual sets live in the oss_* TUs. Do not add virtuals here.
 
 namespace AlibabaCloud {
 namespace OSS {
