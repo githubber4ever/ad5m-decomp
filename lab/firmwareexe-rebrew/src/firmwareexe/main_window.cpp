@@ -36,6 +36,12 @@ public:
         return !(data->widget_attributes & 1);
     }
     void update();
+    // Qt 4.8.6 QWidget::close() (qwidget.h:509): UND
+    // _ZN7QWidget5closeEv in firmwareExe .dynsym; QDialog declares
+    // no close(), so WaitMovieDialog::close() resolves here. Stock
+    // goHome @0x44c8e / hideDynamicWaitingDialog @0x458ba blx its
+    // PLT (GOT 0x69f22c) after loading instWaitMovieDialog.
+    bool close();
 };
 
 class QPushButton : public QWidget {
@@ -50,7 +56,6 @@ class QDialog : public QWidget {
 public:
     QDialog(QWidget *parent = 0);
     void show();
-    void close();
 };
 
 // Stock base is QMainWindow (not QWidget/QObject): _ZTI10MainWindow
@@ -268,7 +273,6 @@ class WaitMovieDialog : public QDialog {
 public:
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
-    void close();
     void show();
 };
 
@@ -520,7 +524,7 @@ void MainWindow::goHome()
 {
     m_serial->homeManager(true, true, true);
     if (WaitMovieDialog::instWaitMovieDialog) {
-        delete WaitMovieDialog::instWaitMovieDialog;
+        WaitMovieDialog::instWaitMovieDialog->close();
         WaitMovieDialog::instWaitMovieDialog = 0;
     }
 }
@@ -739,7 +743,7 @@ void MainWindow::slot_changePrinterName()
 void MainWindow::hideDynamicWaitingDialog()
 {
     if (WaitMovieDialog::instWaitMovieDialog) {
-        delete WaitMovieDialog::instWaitMovieDialog;
+        WaitMovieDialog::instWaitMovieDialog->close();
         WaitMovieDialog::instWaitMovieDialog = 0;
     }
 }
