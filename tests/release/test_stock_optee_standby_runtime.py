@@ -75,16 +75,18 @@ int main(void) {
         if (check(signed_cases[i][0], signed_cases[i][1], signed_cases[i][2], signed_cases[i][3], 1)) return 2;
     return 0;
 }
-__asm__(".text\n.arm\n"
-        ".global test_uidivmod\ntest_uidivmod:\npush {r4,lr}\nmov r4,r2\n"
-        "bl __aeabi_uidivmod\nstm r4,{r0,r1}\npop {r4,pc}\n"
-        ".global test_idivmod\ntest_idivmod:\npush {r4,lr}\nmov r4,r2\n"
-        "bl __aeabi_idivmod\nstm r4,{r0,r1}\npop {r4,pc}\n");
-__asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
 ''')
+            (out / 'divmod.S').write_text(
+                '.text\n.arm\n'
+                '.global test_uidivmod\ntest_uidivmod:\npush {r4,lr}\nmov r4,r2\n'
+                'bl __aeabi_uidivmod\nstm r4,{r0,r1}\npop {r4,pc}\n'
+                '.global test_idivmod\ntest_idivmod:\npush {r4,lr}\nmov r4,r2\n'
+                'bl __aeabi_idivmod\nstm r4,{r0,r1}\npop {r4,pc}\n')
+            (out / 'entry.S').write_text('.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-march=armv7-a',
                             '-O2', '-fno-builtin', '-ffunction-sections', '-Wl,--gc-sections',
-                            '-Wl,-e,_start', out / 'test.c', out / 'runtime.o', '-o', out / 'test'], check=True)
+                            '-Wl,-e,_start', out / 'test.c', out / 'divmod.S', out / 'entry.S',
+                            out / 'runtime.o', '-o', out / 'test'], check=True)
             subprocess.run(['qemu-arm', out / 'test'], check=True)
 
 
