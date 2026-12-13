@@ -49,6 +49,10 @@ _SOFTWARE_MEMBER_RE = re.compile(
     re.IGNORECASE,
 )
 _INNER_ARCHIVE_SUFFIXES = (".tgz", ".tar", ".tar.gz", ".tar.xz", ".tar.bz2")
+# Stock OTAs nest at most a few levels (zip>tgz>software-tar>firmwareExe);
+# cap recursion so a crafted deeply-nested zip fails cleanly, not with
+# RecursionError traceback / stack exhaustion.
+_MAX_NESTING_DEPTH = 32
 
 
 def _extract_from_software_member(tar_obj: tarfile.TarFile, sw_member: tarfile.TarInfo) -> bytes:
@@ -92,20 +96,22 @@ def _extract_from_ota_tar(tar_obj: tarfile.TarFile) -> bytes:
     )
 
 
-def _extract_from_zip_bytes(data: bytes) -> bytes:
+def _extract_from_zip_bytes(data: bytes, _depth: int = 0) -> bytes:
     """Extract firmwareExe from raw zip bytes (nested-zip OTA bundles)."""
+    if _depth > _MAX_NESTING_DEPTH:
+        raise ValueError("archive nesting too deep")
     with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
         for name in sorted(
             n for n in zf.namelist() if n.lower().endswith(_INNER_ARCHIVE_SUFFIXES)
         ):
             try:
-                return _extract_from_tar_bytes(zf.read(name))
+                return _extract_from_tar_bytes(zf.read(name), _depth)
             except Exception:  # noqa: BLE001 - try next candidate
                 continue
         for name in zf.namelist():
             if name.lower().endswith(".zip"):
                 try:
-                    return _extract_from_zip_bytes(zf.read(name))
+                    return _extract_from_zip_bytes(zf.read(name), _depth + 1)
                 except Exception:  # noqa: BLE001 - try next candidate
                     continue
             if os.path.basename(name) == "firmwareExe":
@@ -115,8 +121,10 @@ def _extract_from_zip_bytes(data: bytes) -> bytes:
     raise FileNotFoundError("firmwareExe not found in nested zip archive")
 
 
-def _extract_from_tar_bytes(data: bytes) -> bytes:
+def _extract_from_tar_bytes(data: bytes, _depth: int = 0) -> bytes:
     """Extract firmwareExe from raw tar/tgz bytes (stock OTA nesting)."""
+    if _depth > _MAX_NESTING_DEPTH:
+        raise ValueError("archive nesting too deep")
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:*") as tf:
         try:
             return _extract_from_ota_tar(tf)
@@ -143,7 +151,7 @@ def _extract_from_tar_bytes(data: bytes) -> bytes:
             if fh is None:
                 continue
             try:
-                return _extract_from_tar_bytes(fh.read())
+                return _extract_from_tar_bytes(fh.read(), _depth + 1)
             except Exception as exc:  # noqa: BLE001 - record and try next
                 nested_errors.append(f"{member.name}: {exc}")
                 continue

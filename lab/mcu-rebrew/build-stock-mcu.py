@@ -363,7 +363,13 @@ def analyze_vectors(data: bytes) -> tuple[int, int, int, list[int]]:
 
 def verify_cleanroom_iap(elf_path: Path, bin_path: Path, hex_path: Path | None) -> bool:
     cfg = TARGETS["eboard_iap"]
-    readelf = find_tool("arm-none-eabi-readelf")
+    try:
+        readelf = find_tool("arm-none-eabi-readelf")
+    except FileNotFoundError as exc:
+        print("\n=== [eboard_iap] Clean-Room Drop-In Bootloader Verification ===")
+        print(f"  Toolchain   : FAIL ({exc})")
+        print("  Overall     : FAIL")
+        return False
     built = bin_path.read_bytes()
     padded_path: Path = cfg["padded_out"]
     padded = padded_path.read_bytes()
@@ -526,7 +532,11 @@ def main() -> int:
     targets = ["mainboard", "eboard", "eboard_iap"] if args.target == "all" else [args.target]
     all_ok = True
     for tgt in targets:
-        elf_p, bin_p, hex_p = build_target(tgt, verbose=args.verbose)
+        try:
+            elf_p, bin_p, hex_p = build_target(tgt, verbose=args.verbose)
+        except FileNotFoundError as exc:
+            print(f"error: [{tgt}] {exc}", file=sys.stderr)
+            return 1
         if args.verify:
             if not verify_target(tgt, elf_p, bin_p, hex_p):
                 all_ok = False
