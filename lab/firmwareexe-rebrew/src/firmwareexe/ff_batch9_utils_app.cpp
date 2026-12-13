@@ -150,40 +150,56 @@ void QrencodeApp::changePrinterName()
     }
 }
 
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+
 class QObject {
 public:
-    void *d_ptr;
-    QObject(QObject *parent = 0);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    void *d_ptr; // +0x04
+    QObject(QObject *parent = 0);
 };
 
-class QTimer {
+struct QReadWriteLockPrivate;
+class QReadWriteLock {
 public:
-    void *d;
-    QTimer();
-    ~QTimer();
+    QReadWriteLock();
+    ~QReadWriteLock();
+private:
+    QReadWriteLockPrivate *d; // +0x00 (4B; Qt 4.8.6 qreadwritelock.h)
 };
 
-// m_timer is a pointer, not a by-value QTimer: sibling TUs prove
-// "m_timer = new QTimer(0) at +0x08" (ff_batch8_app_helpers.cpp:240,
-// ff_batch8_ui_dialogs.cpp:578). By-value QTimer (8B) would push
-// m_a/m_b/m_c to +0x10/+0x14/+0x18; pointer keeps them at +0x0c..+0x14.
+// PrintList (vtable 0x3d7ab0: metaObject/qt_metacast/qt_metacall/D1/D0 +
+// QObject slots): QObject() -> vptr store, QReadWriteLock() at +0x08,
+// vector-like member at +0x0c whose _M_{start,finish,end} words ctor
+// zeroes (+0x0c/+0x10/+0x14; D1 0xaa510 runs QString dtors over
+// [+0x0c..+0x10) then frees via +0x0c). D1 fields typed minimally here:
+// vector storage is 12B at +0x0c; QString element size not evidenced in
+// this TU, keep as opaque 12B array (ctor only zeroes it).
 class PrintList : public QObject {
 public:
-    QTimer *m_timer; // +0x08
-    int m_a;         // +0x0c
-    int m_b;         // +0x10
-    int m_c;         // +0x14
+    QReadWriteLock m_lock; // +0x08 (4B)
+    uint32_t m_vec[3];     // +0x0c..+0x17 (zeroed by ctor)
 
     PrintList();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~PrintList();
 };
 
 // ADDRESS: FIRMWAREEXE 0x000aa764
 // SYMBOL: _ZN9PrintListC1Ev
 PrintList::PrintList()
-    : QObject(0), m_a(0), m_b(0), m_c(0)
+    : QObject(0)
 {
+    m_vec[0] = 0;
+    m_vec[1] = 0;
+    m_vec[2] = 0;
 }
 
 // ============================================================

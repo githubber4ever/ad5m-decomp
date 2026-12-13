@@ -145,7 +145,7 @@ protected:
 
 // ADDRESS: FIRMWAREEXE 0x002ad830
 // SYMBOL: _ZNK4Json17ValueIteratorBase7isEqualERKS0_
-bool ValueIteratorBase::isEqual(const ValueIteratorBase &other) const {
+bool Json::ValueIteratorBase::isEqual(const ValueIteratorBase &other) const {
     if (isNull_) {
         return other.isNull_;
     }
@@ -154,147 +154,147 @@ bool ValueIteratorBase::isEqual(const ValueIteratorBase &other) const {
 
 // ADDRESS: FIRMWAREEXE 0x002adf14
 // SYMBOL: _ZN4Json5Value8CZStringC1Ej
-Value::CZString::CZString(ArrayIndex index) : cstr_(0), index_(index) {}
+Json::Value::CZString::CZString(ArrayIndex index) : cstr_(0), index_(index) {}
 
 // ADDRESS: FIRMWAREEXE 0x002ae07c
 // SYMBOL: _ZN4Json5Value8CZString4swapERS1_
-void Value::CZString::swap(CZString &other) {
+void Json::Value::CZString::swap(CZString &other) {
     std::swap(cstr_, other.cstr_);
     std::swap(index_, other.index_);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae3dc
 // SYMBOL: _ZN4Json5ValueC1Ei
-Value::Value(Int value) {
+Json::Value::Value(Int value) {
     initBasic(intValue);
     value_.int_ = value;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae408
 // SYMBOL: _ZN4Json5ValueC1Ej
-Value::Value(UInt value) {
+Json::Value::Value(UInt value) {
     initBasic(uintValue);
     value_.uint_ = value;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae434
 // SYMBOL: _ZN4Json5ValueC1Ex
-Value::Value(Int64 value) {
+Json::Value::Value(Int64 value) {
     initBasic(intValue);
     value_.int_ = value;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae460
 // SYMBOL: _ZN4Json5ValueC1Ey
-Value::Value(UInt64 value) {
+Json::Value::Value(UInt64 value) {
     initBasic(uintValue);
     value_.uint_ = value;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae48c
 // SYMBOL: _ZN4Json5ValueC1Ed
-Value::Value(double value) {
+Json::Value::Value(double value) {
     initBasic(realValue);
     value_.real_ = value;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae5b8
 // SYMBOL: _ZN4Json5ValueC1ERKNS_12StaticStringE
-Value::Value(const StaticString &value) {
+Json::Value::Value(const StaticString &value) {
     initBasic(stringValue);
     value_.string_ = const_cast<char *>(value.c_str());
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae5e4
 // SYMBOL: _ZN4Json5ValueC1Eb
-Value::Value(bool value) {
+Json::Value::Value(bool value) {
     initBasic(booleanValue);
     value_.bool_ = value;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae60c
 // SYMBOL: _ZN4Json5ValueC1ERKS0_
-Value::Value(const Value &other) {
+Json::Value::Value(const Value &other) {
     dupPayload(other);
     dupMeta(other);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae738
 // SYMBOL: _ZN4Json5Value11copyPayloadERKS0_
-void Value::copyPayload(const Value &other) {
+void Json::Value::copyPayload(const Value &other) {
     releasePayload();
     dupPayload(other);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002aea84
 // SYMBOL: _ZNK4Json5ValueleERKS0_
-bool Value::operator<=(const Value &other) const {
+bool Json::Value::operator<=(const Value &other) const {
     return !(other < *this);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002aeaa8
 // SYMBOL: _ZNK4Json5ValuegeERKS0_
-bool Value::operator>=(const Value &other) const {
+bool Json::Value::operator>=(const Value &other) const {
     return !(*this < other);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002aecec
 // SYMBOL: _ZNK4Json5ValueneERKS0_
-bool Value::operator!=(const Value &other) const {
+bool Json::Value::operator!=(const Value &other) const {
     return !(*this == other);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002afe38
 // SYMBOL: _ZNK4Json5ValuecvbEv
-Value::operator bool() const {
+Json::Value::operator bool() const {
     return !isNull();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b0b28
 // SYMBOL: _ZNK4Json5Value12isValidIndexEj
-bool Value::isValidIndex(ArrayIndex index) const {
+bool Json::Value::isValidIndex(ArrayIndex index) const {
     return index < size();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b0d1c
 // SYMBOL: _ZN4Json5ValueixEPKc
-Value &Value::operator[](const char *key) {
+Value &Json::Value::operator[](const char *key) {
     return resolveReference(key, key + strlen(key));
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b0d80
 // SYMBOL: _ZN4Json5ValueixERKNS_12StaticStringE
-Value &Value::operator[](const StaticString &key) {
+Value &Json::Value::operator[](const StaticString &key) {
     return resolveReference(key.c_str());
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b0da4
 // SYMBOL: _ZN4Json5Value6appendERKS0_
-Value &Value::append(const Value &value) {
+Value &Json::Value::append(const Value &value) {
     return (*this)[size()] = value;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b0f88
 // SYMBOL: _ZN4Json5Value12removeMemberEPKcPS0_
-bool Value::removeMember(const char *key, Value *removed) {
+bool Json::Value::removeMember(const char *key, Value *removed) {
     return removeMember(key, key + strlen(key), removed);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b127c
 // SYMBOL: _ZNK4Json5Value8isMemberEPKc
-bool Value::isMember(const char *key) const {
+bool Json::Value::isMember(const char *key) const {
     return isMember(key, key + strlen(key));
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b1998
 // SYMBOL: _ZN4Json5Value10setCommentEPKcNS_16CommentPlacementE
-void Value::setComment(const char *comment, CommentPlacement placement) {
+void Json::Value::setComment(const char *comment, CommentPlacement placement) {
     setComment(comment, strlen(comment), placement);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b19bc
 // SYMBOL: _ZN4Json5Value10setCommentERKSsNS_16CommentPlacementE
-void Value::setComment(const std::string &comment, CommentPlacement placement) {
+void Json::Value::setComment(const std::string &comment, CommentPlacement placement) {
     setComment(comment.data(), comment.length(), placement);
 }
 
@@ -310,11 +310,11 @@ private:
 
 // ADDRESS: FIRMWAREEXE 0x002b4cc4
 // SYMBOL: _ZN4Json12PathArgumentC1ERKS0_
-PathArgument::PathArgument(const PathArgument &other) : key_(other.key_), index_(other.index_), kind_(other.kind_) {}
+Json::PathArgument::PathArgument(const PathArgument &other) : key_(other.key_), index_(other.index_), kind_(other.kind_) {}
 
 // ADDRESS: FIRMWAREEXE 0x002b5680
 // SYMBOL: _ZN4Json12PathArgumentC1EOS0_
-PathArgument::PathArgument(PathArgument &&other) : key_(other.key_), index_(other.index_), kind_(other.kind_) {}
+Json::PathArgument::PathArgument(PathArgument &&other) : key_(other.key_), index_(other.index_), kind_(other.kind_) {}
 
 class CharReader {
 public:
@@ -337,21 +337,21 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002bc2d0
 // SYMBOL: _ZN4Json17CharReaderBuilderixERKSs
-Value &CharReaderBuilder::operator[](const std::string &key) {
+Value &Json::CharReaderBuilder::operator[](const std::string &key) {
     return settings_[key];
 }
 
 // ADDRESS: FIRMWAREEXE 0x002bcabc
 // SYMBOL: _ZN4Json10CharReaderC1Ev
-CharReader::CharReader() {}
+Json::CharReader::CharReader() {}
 
 // ADDRESS: FIRMWAREEXE 0x002bcadc
 // SYMBOL: _ZN4Json10CharReaderD1Ev
-CharReader::~CharReader() {}
+Json::CharReader::~CharReader() {}
 
 // ADDRESS: FIRMWAREEXE 0x002bcc18
 // SYMBOL: _ZN4Json10CharReader7FactoryC1Ev
-CharReader::Factory::Factory() {}
+Json::CharReader::Factory::Factory() {}
 
 class Writer {
 public:
@@ -361,7 +361,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002c304c
 // SYMBOL: _ZN4Json6WriterD1Ev
-Writer::~Writer() {}
+Json::Writer::~Writer() {}
 
 class StreamWriter {
 public:
@@ -377,13 +377,13 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002c5d78
 // SYMBOL: _ZN4Json12StreamWriterD1Ev
-StreamWriter::~StreamWriter() {}
+Json::StreamWriter::~StreamWriter() {}
 
 // ADDRESS: FIRMWAREEXE 0x002c5dc0
 // SYMBOL: _ZN4Json12StreamWriter7FactoryD1Ev
 // ADDRESS: FIRMWAREEXE 0x002c5de8
 // SYMBOL: _ZN4Json12StreamWriter7FactoryD0Ev
-StreamWriter::Factory::~Factory() {}
+Json::StreamWriter::Factory::~Factory() {}
 
 class StreamWriterBuilder : public StreamWriter::Factory {
 public:
@@ -394,16 +394,16 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002c66b0
 // SYMBOL: _ZN4Json19StreamWriterBuilderixERKSs
-Value &StreamWriterBuilder::operator[](const std::string &key) {
+Value &Json::StreamWriterBuilder::operator[](const std::string &key) {
     return settings_[key];
 }
 
 // ADDRESS: FIRMWAREEXE 0x002c6a58
 // SYMBOL: _ZN4Json6WriterC1Ev
-Writer::Writer() {}
+Json::Writer::Writer() {}
 
 // ADDRESS: FIRMWAREEXE 0x002c6a78
 // SYMBOL: _ZN4Json12StreamWriter7FactoryC1Ev
-StreamWriter::Factory::Factory() {}
+Json::StreamWriter::Factory::Factory() {}
 
 } // namespace Json
