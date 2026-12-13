@@ -314,6 +314,8 @@ public:
     void on_delectBtn_clicked();
     void copyFinished();
     void copyFail();
+    void slot_copySuccessful();
+    void slot_copyFailed();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
@@ -643,6 +645,11 @@ void PrintCompleteDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, 
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026cb64
+// qt_meta_data_ShowBigPicture @0x3ded70: 7 methods, 2 signals (flags 5,5);
+// methods 5,6 are slot_copySuccessful/slot_copyFailed (flags 0xa), stringdata
+// @0x3decd0. Binary tbb dispatch: case5 -> 0x1760b8 slot_copySuccessful,
+// case6 -> 0x1762a8 slot_copyFailed. copyFinished/copyFail @0x1760ac/0x1760b0
+// are non-meta thunks to sig_copySuccessful/sig_copyFailed (signals 0/1).
 void ShowBigPicture::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -653,8 +660,8 @@ void ShowBigPicture::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
         case 2: _t->on_back_clicked(); break;
         case 3: _t->on_exportBtn_clicked(); break;
         case 4: _t->on_delectBtn_clicked(); break;
-        case 5: _t->copyFinished(); break;
-        case 6: _t->copyFail(); break;
+        case 5: _t->slot_copySuccessful(); break;
+        case 6: _t->slot_copyFailed(); break;
         default: ;
         }
     }

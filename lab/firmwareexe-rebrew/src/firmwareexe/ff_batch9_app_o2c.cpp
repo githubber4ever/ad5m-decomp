@@ -75,8 +75,10 @@ void Settings::updateCameraPage(bool hasCamera)
     } else {
         ui->noCameraLabel->setVisible(true);
         MainWindow::instMainWindow->closeCamera();
-        getConfigFile()->configFile()->setCameraStatus(false);
-        getConfigFile()->configFile()->setCameraVideoStatus(false);
+        // Binary @0x75618/0x75626: movs r1,#0 before both calls (hasCamera
+        // is 0 in this branch; r4-relative form would not match).
+        getConfigFile()->configFile()->setCameraStatus(hasCamera);
+        getConfigFile()->configFile()->setCameraVideoStatus(hasCamera);
         if (m_cameraTabActive) {
             ui->tabWidget->setCurrentIndex(0);
             update();
@@ -123,11 +125,13 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0006fbd4
 // SYMBOL: _ZN12ShowFileList14preBuildRemoveE7QString
+// .rodata disconnect strings @0x3a0090/0x3a00b4, 0x3a00d4/0x3a00ec,
+// 0x3a0100/0x3a011c (sender arg r3, receiver-member arg r1 per disasm).
 void ShowFileList::preBuildRemove(QString file)
 {
-    QObject::disconnect(PreBuild::instPreBuild, "2sig_remove(QString)", this, "1slot1()");
-    QObject::disconnect(PreBuild::instPreBuild, "2sig_copy(QString)", this, "1slot2()");
-    QObject::disconnect(PreBuild::instPreBuild, "2sig_endUncompress()", this, "1slot3()");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_print(QString,bool,int)", this, "1preBuildPrint(QString,bool,int)");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_copy(QString)", this, "1preBuildCopy(QString)");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_remove(QString)", this, "1preBuildRemove(QString)");
     m_selectedList.clear();
     m_selectedList.append(file);
     on_deleteBtn_clicked();
@@ -135,11 +139,13 @@ void ShowFileList::preBuildRemove(QString file)
 
 // ADDRESS: FIRMWAREEXE 0x0006a2fc
 // SYMBOL: _ZN12ShowFileList12preBuildCopyE7QString
+// Same three .rodata disconnect pairs as preBuildRemove (@0x3a0090/0x3a00b4
+// etc.); order in binary: sig_print, sig_copy, sig_remove.
 void ShowFileList::preBuildCopy(QString file)
 {
-    QObject::disconnect(PreBuild::instPreBuild, "2sig_remove(QString)", this, "1slot1()");
-    QObject::disconnect(PreBuild::instPreBuild, "2sig_copy(QString)", this, "1slot2()");
-    QObject::disconnect(PreBuild::instPreBuild, "2sig_endUncompress()", this, "1slot3()");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_print(QString,bool,int)", this, "1preBuildPrint(QString,bool,int)");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_copy(QString)", this, "1preBuildCopy(QString)");
+    QObject::disconnect(PreBuild::instPreBuild, "2sig_remove(QString)", this, "1preBuildRemove(QString)");
     m_bPreBuildCopy = true;
     m_selectedList.clear();
     m_selectedList.append(file);
