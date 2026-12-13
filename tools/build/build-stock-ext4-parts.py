@@ -94,6 +94,62 @@ def normalize_tree_timestamps(root: Path, timestamp: int) -> None:
     os.utime(root, (timestamp, timestamp))
 
 
+def _escape_debugfs_path(path_str: str) -> str:
+    """Quote a path for a debugfs command script."""
+    escaped = path_str.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
+def normalize_ext4_ctimes(
+    image_path: Path,
+    source_dir: Path,
+    timestamp: int,
+    env: dict[str, str],
+    debugfs_bin: str | None = None,
+) -> None:
+    """Clamp inode ctime/ctime_extra to timestamp via debugfs -w.
+
+    mke2fs -d copies host st_ctime even when E2FSPROGS_FAKE_TIME is set, and
+    calling os.utime() updates host st_ctime to wall-clock time. Clamping ctime
+    inside the image ensures byte-identical output across runs and machines.
+    """
+    debugfs = debugfs_bin or find_tool("debugfs", "DEBUGFS")
+    ts = int(timestamp)
+    cmds: list[str] = [
+        f"set_inode_field / ctime @{ts}",
+        "set_inode_field / ctime_extra 0",
+    ]
+    for dirpath, dirnames, filenames in os.walk(source_dir, followlinks=False):
+        rel = Path(dirpath).relative_to(source_dir)
+        for name in sorted(dirnames) + sorted(filenames):
+            ext4_path = "/" + (rel / name).as_posix() if rel != Path(".") else "/" + name
+            qpath = _escape_debugfs_path(ext4_path)
+            cmds.append(f"set_inode_field {qpath} ctime @{ts}")
+            cmds.append(f"set_inode_field {qpath} ctime_extra 0")
+
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", prefix="ad5m-debugfs-", suffix=".cmd", delete=False
+    ) as cf:
+        cf.write("\n".join(cmds) + "\n")
+        cmd_file = Path(cf.name)
+
+    try:
+        res = subprocess.run(
+            [debugfs, "-w", "-f", str(cmd_file), str(image_path)],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode != 0:
+            raise RuntimeError(
+                f"debugfs ctime normalization failed on {image_path} (rc={res.returncode}):\n"
+                f"{res.stdout}\n{res.stderr}"
+            )
+    finally:
+        cmd_file.unlink(missing_ok=True)
+
+
 def populate_udisk_skeleton(target_dir: Path, fake_time: int | None = None) -> None:
     """Create the factory /data/ directory skeleton inside target_dir."""
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -206,6 +262,7 @@ def build_ext4_image(
     normalize_timestamps: bool = True,
     mke2fs_bin: str | None = None,
     e2fsck_bin: str | None = None,
+    debugfs_bin: str | None = None,
 ) -> dict[str, object]:
     """Create a deterministic, sparse ext4 partition image of exact size_bytes."""
     if not source_dir.is_dir():
@@ -265,6 +322,15 @@ def build_ext4_image(
             raise RuntimeError(
                 f"mke2fs failed for {output_path} (rc={res.returncode}):\n"
                 f"{res.stdout}\n{res.stderr}"
+            )
+
+        if normalize_timestamps:
+            normalize_ext4_ctimes(
+                tmp_path,
+                source_dir,
+                fake_time,
+                env=env,
+                debugfs_bin=debugfs_bin,
             )
 
         # Ensure exact GPT partition byte length (preserve trailing sub-block sectors if any)

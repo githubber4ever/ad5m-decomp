@@ -168,6 +168,15 @@ class StockExt4PartsTest(unittest.TestCase):
                 )
                 self.assertIn("Type: directory", res.stdout, f"Missing skeleton dir /{rel}")
 
+            # Verify inode ctime is clamped to fake_time (not host wall-clock st_ctime)
+            stat_res = subprocess.run(
+                [debugfs, "-R", "stat /etc/hostname", str(r1)],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertIn(f"ctime: 0x{fake_time:08x}:00000000", stat_res.stdout)
+
     def test_full_size_ext4_dual_run_deterministic_and_e2fsck_clean(self):
         fake_time = 1700000000
         with tempfile.TemporaryDirectory() as td:

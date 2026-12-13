@@ -182,11 +182,12 @@ run_stage() {
     fi
 }
 
+OUT_DIR="$(realpath -m "$OUT_DIR")"
 MODEL_OVERLAY_DIR="$OUT_DIR/model-overlay-${MODEL}"
 STAGED_ROOTFS_DIR="$OUT_DIR/staged-rootfs-${MODEL}"
 ROOTFS_EXT4_OUT="$OUT_DIR/rootfs.ext4"
 UDISK_EXT4_OUT="$OUT_DIR/udisk.ext4"
-MANIFEST_OUT="$OUT_DIR/SHA256SUMS"
+MANIFEST_OUT="$(realpath -m "$OUT_DIR/SHA256SUMS")"
 
 if (( GENERATE_SPLASHES == 1 )) && [[ -z "$SPLASHES_DIR" ]]; then
     SPLASHES_DIR="$OUT_DIR/splashes"
