@@ -55,8 +55,9 @@ public:
 
 // Qt 4.8.6 meta-object evidence (firmwareExe .symtab, .rodata sec15):
 // qt_meta_stringdata_SetFanDialog @0x3e19f8, 115B; qt_meta_data_SetFanDialog
-// @0x3e1a6c, 140B: header methods=4, 4 records (name 14/38/62/90, argc=0,
-// flags=8) in stringdata order. _ZTV12SetFanDialog @0x3e1b18, 264B:
+// @0x3e1a6c, 140B: header [6,0,0,0,4,14,0] (mo0 revision 6, methods=4 at
+// word 4), 4 records (name 14/38/62/90, argc=0, flags=13) in stringdata
+// order. _ZTV12SetFanDialog @0x3e1b18, 264B:
 // metaObject@0x26d984, qt_metacast@0x26d9c0, qt_metacall@0x26d9ec,
 // D1@0x19a7ec, D0@0x19a994. qt_static_metacall .part.0 @0x26d998:
 // cmp r1,#3; tbb -> on_chamberDec/Inc/clearFanSwitch/toolButton (cases 0..3,
