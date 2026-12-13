@@ -29,17 +29,23 @@ def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
             resolved = target.resolve(strict=False)
         except (OSError, RuntimeError):
             resolved = target
-        if primary_dir.is_dir() and resolved == primary_dir:
+        if resolved == primary_dir:
             if local_dir.exists() and local_dir.is_dir():
                 print(f"OK: {local_dir} already present")
                 return 0
             print(f"WARN: {local_dir} is a broken symlink to {target}; removing it", file=sys.stderr)
             local_dir.unlink()
-        elif not primary_dir.is_dir() or resolved != primary_dir:
-            if local_dir.exists() and local_dir.is_dir():
-                print(f"WARN: {local_dir} is a symlink to {target}, not {primary_dir}; removing it", file=sys.stderr)
-            else:
-                print(f"WARN: {local_dir} is a broken symlink to {target}; removing it", file=sys.stderr)
+        elif not primary_dir.is_dir():
+            print(
+                f"SKIP: primary checkout {name}/ not found at {primary_dir} ({hint})",
+                file=sys.stderr,
+            )
+            return 0
+        elif local_dir.exists() and local_dir.is_dir():
+            print(f"WARN: {local_dir} is a symlink to {target}, not {primary_dir}; removing it", file=sys.stderr)
+            local_dir.unlink()
+        else:
+            print(f"WARN: {local_dir} is a broken symlink to {target}; removing it", file=sys.stderr)
             local_dir.unlink()
     if local_dir.exists():
         if not local_dir.is_dir():
