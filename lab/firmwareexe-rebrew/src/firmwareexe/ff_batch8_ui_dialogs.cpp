@@ -21,10 +21,12 @@ public:
     QByteArray(const QByteArray &o) : d(o.d) {
         if (d) __sync_fetch_and_add(&d->ref, 1);
     }
+    // Qt 4.8.6 QByteArray dtor calls qFree(Data*) (_Z5qFreePv, GOT 0x69f590);
+    // no QByteArray::free symbol exists in firmwareExe .symtab/.dynsym.
     ~QByteArray() {
         if (d && __sync_fetch_and_sub(&d->ref, 1) == 1) {
-            extern void QByteArray_free(Data *);
-            QByteArray_free(d);
+            extern void qFree(void *);
+            qFree(d);
         }
     }
     const char *constData() const { return d ? d->data : ""; }
@@ -39,10 +41,10 @@ public:
     QString(const QString &o) : d(o.d) {
         if (d) __sync_fetch_and_add(&d->ref, 1);
     }
+    static void free(Data *p); // _ZN7QString4freeEPNS_4DataE (QtCore UND, GOT 0x69fd60)
     ~QString() {
         if (d && __sync_fetch_and_sub(&d->ref, 1) == 1) {
-            extern void QString_free(Data *);
-            QString_free(d);
+            free(d);
         }
     }
     QByteArray toAscii() const;
