@@ -1041,14 +1041,12 @@ void OrcaServer::doCalibration(std::string a, std::string b)
 // SYMBOL: _ZN6Config11getInstanceEv
 Config *Config::getInstance()
 {
-    // Stock (0xf747c): fast path returns singleton without lock when
-    // already set; slow path locks protectedMutex, rechecks, news
-    // Config (776B), unlocks. Function-local static QMutex guard
-    // is emitted by GCC only when the static is first touched on
-    // every call via the guard check -- keep lock inside the if
-    // block exactly as stock so guard placement matches.
+    // Stock (0xf747c): guard check runs on every call (static at top),
+    // then fast path returns singleton without lock when already set;
+    // slow path locks protectedMutex, rechecks, news Config (776B),
+    // unlocks.
+    static QMutex protectedMutex;
     if (m_singletonConfig == 0) {
-        static QMutex protectedMutex;
         protectedMutex.lock();
         if (m_singletonConfig == 0) {
             m_singletonConfig = new Config();

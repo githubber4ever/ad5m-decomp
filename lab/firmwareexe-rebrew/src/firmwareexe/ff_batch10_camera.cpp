@@ -83,9 +83,6 @@ int InputCamera::setSnapshotDir(const std::string &dir)
 // SYMBOL: _ZN11InputCamera23getSnapShotFilePathNameERSs
 int InputCamera::getSnapShotFilePathName(std::string &out)
 {
-    std::string path = m_snapDir;
-    path.append("/", 1);
-    path.append(m_snapFileName);
-    out = path;
+    out = m_snapDir + "/" + m_snapFileName;
     return 0;
 }
