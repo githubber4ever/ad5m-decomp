@@ -6,7 +6,11 @@ class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-class QDialog : public QObject {
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
@@ -36,12 +40,12 @@ void PlayCameraVideo::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int 
         switch (_id) {
         case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
         case 1: QMetaObject::activate(_t, &staticMetaObject, 1, 0); break;
-        case 2: _t->on_back_clicked(); break;
-        case 3: _t->on_exportBtn_clicked(); break;
-        case 4: _t->on_delectBtn_clicked(); break;
-        case 5: _t->on_playBtn_clicked(); break;
-        case 6: _t->slot_copyFinished(); break;
-        case 7: _t->slot_copyFail(); break;
+        case 2: _t->slot_copyFinished(); break;
+        case 3: _t->slot_copyFail(); break;
+        case 4: _t->on_back_clicked(); break;
+        case 5: _t->on_exportBtn_clicked(); break;
+        case 6: _t->on_delectBtn_clicked(); break;
+        case 7: _t->on_playBtn_clicked(); break;
         default: ;
         }
     }

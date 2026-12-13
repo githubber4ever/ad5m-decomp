@@ -108,7 +108,7 @@ struct PackageUpdateInfo {
     uint8_t pad[0x18];
 };
 
-extern void *downloadThreadFunc(void *arg);
+extern void *downloadThreadFunc(void *arg); // ffupserver:: (_ZN10ffupserver18downloadThreadFuncEPv)
 
 class UpdateServerImpl {
 public:
