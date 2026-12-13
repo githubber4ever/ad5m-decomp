@@ -176,6 +176,20 @@ public:
     virtual int qt_metacall(QMetaObject::Call, int, void **);
 
     void doReName(std::string name);
+    // qt_meta_data_OrcaServer @0x3e5908 (30 methods, 19 signals):
+    // slots 19..29 in meta order (see qt_static_metacall below).
+    // Bodies are unmatched elsewhere (doOrcaServer TU), declared
+    // here only for the moc dispatch signature.
+    void doStateControl(std::string _t1);
+    void doLightControl(std::string _t1);
+    void doCalibration(std::string _t1, std::string _t2);
+    void doPowerOff(std::string _t1, int _t2);
+    void doCircleFanControl(std::string _t1, std::string _t2);
+    void doTemperatureControl(int _t1, int _t2, int _t3, int _t4);
+    void doPrintAction(std::string _t1, std::string _t2);
+    void doPrintSetControl(float _t1, int _t2, int _t3, int _t4);
+    void doCameraControl(std::string _t1);
+    void doChangeUserInfo(std::string _t1, std::string _t2);
     void setUploadProgress(int cur, int total);
     void setCurrentDownloadProgress(int val);
     void getCurrentDownloadProgress(int &val);
@@ -390,6 +404,49 @@ void OrcaServer::sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
     QMetaObject::activate(this, &staticMetaObject, 18, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00270660
+// SYMBOL: _ZN10OrcaServer18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void OrcaServer::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        OrcaServer *_t = static_cast<OrcaServer *>(_o);
+        switch (_id) {
+        case 0: _t->sig_printStateClear((*reinterpret_cast<std::string*>(_a[1]))); break;
+        case 1: _t->sig_printAction((*reinterpret_cast<std::string*>(_a[1]))); break;
+        case 2: _t->sig_regSuccess(); break;
+        case 3: _t->emitStateControl((*reinterpret_cast<std::string*>(_a[1]))); break;
+        case 4: _t->emitChangeUserInfo((*reinterpret_cast<std::string*>(_a[1])), (*reinterpret_cast<std::string*>(_a[2]))); break;
+        case 5: _t->emitCameraControl((*reinterpret_cast<std::string*>(_a[1]))); break;
+        case 6: _t->emitLightControl((*reinterpret_cast<std::string*>(_a[1]))); break;
+        case 7: _t->emitReName((*reinterpret_cast<std::string*>(_a[1]))); break;
+        case 8: _t->emitCalibration((*reinterpret_cast<std::string*>(_a[1])), (*reinterpret_cast<std::string*>(_a[2]))); break;
+        case 9: _t->emitPowerOff((*reinterpret_cast<std::string*>(_a[1])), (*reinterpret_cast<int*>(_a[2]))); break;
+        case 10: _t->emitCircleFanControl((*reinterpret_cast<std::string*>(_a[1])), (*reinterpret_cast<std::string*>(_a[2]))); break;
+        case 11: _t->emitTemperatureControl((*reinterpret_cast<int*>(_a[1])), (*reinterpret_cast<int*>(_a[2])), (*reinterpret_cast<int*>(_a[3])), (*reinterpret_cast<int*>(_a[4]))); break;
+        case 12: _t->emitPrintAction((*reinterpret_cast<std::string*>(_a[1])), (*reinterpret_cast<std::string*>(_a[2]))); break;
+        case 13: _t->emitPrintSetControl((*reinterpret_cast<float*>(_a[1])), (*reinterpret_cast<int*>(_a[2])), (*reinterpret_cast<int*>(_a[3])), (*reinterpret_cast<int*>(_a[4]))); break;
+        case 14: _t->sig_notifyWanBind(); break;
+        case 15: _t->sig_cloudDownloadProgressClose(); break;
+        case 16: _t->sig_cloudDownloadProgressShow((*reinterpret_cast<QString*>(_a[1])), (*reinterpret_cast<QString*>(_a[2])), (*reinterpret_cast<bool*>(_a[3]))); break;
+        case 17: _t->sig_cloudDownloadErrorDialogShow((*reinterpret_cast<Icon_Type*>(_a[1])), (*reinterpret_cast<QString*>(_a[2]))); break;
+        case 18: _t->sig_cloudstartprint((*reinterpret_cast<QString*>(_a[1])), (*reinterpret_cast<bool*>(_a[2])), (*reinterpret_cast<bool*>(_a[3])), (*reinterpret_cast<bool*>(_a[4]))); break;
+        case 19: _t->doStateControl((*reinterpret_cast<std::string*>(_a[1]))); break;
+        case 20: _t->doLightControl((*reinterpret_cast<std::string*>(_a[1]))); break;
+        case 21: _t->doReName((*reinterpret_cast<std::string*>(_a[1]))); break;
+        case 22: _t->doCalibration((*reinterpret_cast<std::string*>(_a[1])), (*reinterpret_cast<std::string*>(_a[2]))); break;
+        case 23: _t->doPowerOff((*reinterpret_cast<std::string*>(_a[1])), (*reinterpret_cast<int*>(_a[2]))); break;
+        case 24: _t->doCircleFanControl((*reinterpret_cast<std::string*>(_a[1])), (*reinterpret_cast<std::string*>(_a[2]))); break;
+        case 25: _t->doTemperatureControl((*reinterpret_cast<int*>(_a[1])), (*reinterpret_cast<int*>(_a[2])), (*reinterpret_cast<int*>(_a[3])), (*reinterpret_cast<int*>(_a[4]))); break;
+        case 26: _t->doPrintAction((*reinterpret_cast<std::string*>(_a[1])), (*reinterpret_cast<std::string*>(_a[2]))); break;
+        case 27: _t->doPrintSetControl((*reinterpret_cast<float*>(_a[1])), (*reinterpret_cast<int*>(_a[2])), (*reinterpret_cast<int*>(_a[3])), (*reinterpret_cast<int*>(_a[4]))); break;
+        case 28: _t->doCameraControl((*reinterpret_cast<std::string*>(_a[1]))); break;
+        case 29: _t->doChangeUserInfo((*reinterpret_cast<std::string*>(_a[1])), (*reinterpret_cast<std::string*>(_a[2]))); break;
+        default: ;
+        }
+    }
+    (void)_a;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002714ac
