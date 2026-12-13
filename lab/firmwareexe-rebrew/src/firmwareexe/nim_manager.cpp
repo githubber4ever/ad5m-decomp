@@ -50,8 +50,19 @@
 // spellings are not reconciled field-by-field (cf. InputCamera in
 // ff_batch10_camera.cpp); pad_reg below covers +0x08..+0x1b only, so
 // this TU claims neither m_regInfo's tail nor a size for it.
+// Real Qt 4.8.6 QObject/QMetaObject when built with the Qt include
+// path (same __has_include pattern as moc_serial_object.cpp); stub
+// fallback preserves EXACT matches under the default no-Qt cflags.
+// Real QObject is 8B (vptr + d_ptr), matching the stub below, so
+// +0x08 onwards is unchanged in both modes.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#else
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    enum Call { InvokeMetaMethod = 0, ReadProperty, WriteProperty, ResetProperty,
+                QueryPropertyDesignable, QueryPropertyScriptable, QueryPropertyStored,
+                QueryPropertyEditable, QueryPropertyUser, CreateInstance };
 };
 
 class QObject {
@@ -64,6 +75,7 @@ public:
     virtual ~QObject();
     void *d_ptr; // +0x04 (QObject size 0x08)
 };
+#endif
 
 class NimManager : public QObject {
 public:

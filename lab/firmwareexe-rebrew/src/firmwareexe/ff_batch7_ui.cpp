@@ -1,10 +1,21 @@
 #include <stdint.h>
 
+// Real Qt 4.8.6 QString when built with the Qt include path (same
+// __has_include pattern as moc_serial_object.cpp); stub fallback
+// preserves RELOC matches under the default no-Qt cflags. Real
+// QString is a single Data* (4B, ARM32), matching the stub. QWidget/
+// QLabel/QProgressBar/QTextEdit stay stubs below: real QWidget is far
+// larger than the 0x14 stub, which would shift every `ui` slot at
+// +0x14 verified against asm, so those must not be swapped wholesale.
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+#include <QtCore/QString>
+#else
 class QString {
 public:
     void *d;
     ~QString();
 };
+#endif
 
 class QWidget {
 public:
