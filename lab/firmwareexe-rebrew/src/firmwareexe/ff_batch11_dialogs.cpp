@@ -88,10 +88,22 @@ public:
 };
 } // namespace ffsdk
 
+// Canonical 12-bool FanRunInfo head per ff_batch7_extra.cpp /
+// serial_object.cpp (getFanInfo() returns this): chamberFan +0x02
+// (used below), light +0x04, tvocFanOn +0x0a evidenced; rest opaque.
 struct FanInfo {
-    bool f0;
-    bool f1;
+    bool b0;
+    bool b1;
     bool chamberFan;
+    bool b3;
+    bool light;
+    bool b5;
+    bool b6;
+    bool b7;
+    bool b8;
+    bool b9;
+    bool tvocFanOn;
+    bool b11;
 };
 
 class FanRunInfo {

@@ -109,10 +109,11 @@ class OssError {
 public:
     OssError();
 private:
-    _S f0_;
-    _S f1_;
-    _S f2_;
-    _S f3_;
+    // Canonical per oss_sdk.cpp accessors: code_/message_/requestId_/host_
+    _S code_;
+    _S message_;
+    _S requestId_;
+    _S host_;
 };
 // ADDRESS: FIRMWAREEXE 0x003168b8
 // SYMBOL: _ZN12AlibabaCloud3OSS8OssErrorC1Ev
@@ -137,11 +138,12 @@ class Bucket {
 public:
     Bucket();
 private:
-    _S f0_;
-    _S f1_;
-    _S f2_;
-    _S f3_;
-    _S f4_;
+    // m0_..m4_ per lib_batch9_oss_dtors.cpp Bucket (same offsets).
+    _S m0_;
+    _S m1_;
+    _S m2_;
+    _S m3_;
+    _S m4_;
     uint8_t p0_[4];
     // Upstream Bucket.h: Owner owner_ at +24 (8 bytes: id_ +
     // displayName_); binary 0x316a48 calls Owner C1 at +24, not a
