@@ -330,6 +330,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0012f108
+// SYMBOL: _ZN5Print17doPrintStateClearESs
 void Print::doPrintStateClear(std::string state)
 {
     if (state.compare("setClearPlatform") == 0) {
@@ -372,6 +373,7 @@ void Print::initPrintStep()
 
 
 // ADDRESS: FIRMWAREEXE 0x0012f5b8
+// SYMBOL: _ZN5Print19checkLevelEachPrintEv
 void Print::checkLevelEachPrint()
 {
     QTimer::singleShot(10, this, "1getTemperature()");
@@ -379,12 +381,14 @@ void Print::checkLevelEachPrint()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0012fdac
+// SYMBOL: _ZN5Print19preparationFinishedEv
 void Print::preparationFinished()
 {
     sig_preparationFinished();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130150
+// SYMBOL: _ZN5Print20on_dataReply_clickedEv
 void Print::on_dataReply_clicked()
 {
     m_dataReply = true;
@@ -392,12 +396,14 @@ void Print::on_dataReply_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001305b0
+// SYMBOL: _ZN5Print13getLayerValueEv
 QString Print::getLayerValue()
 {
     return ui->labelLayer->text();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130a44
+// SYMBOL: _ZN5Print16delayPauseStatusEv
 void Print::delayPauseStatus()
 {
     MainWindow::instMainWindow->m_flashClient->doCmdPause();
@@ -405,6 +411,7 @@ void Print::delayPauseStatus()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130a68
+// SYMBOL: _ZN5Print23homePrintStartSendGcodeEv
 void Print::homePrintStartSendGcode()
 {
     m_printStatus = 2;
@@ -421,12 +428,14 @@ void Print::homePrintStartSendGcode()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130b58
+// SYMBOL: _ZN5Print17cancelDialogCloseEv
 void Print::cancelDialogClose()
 {
     close();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130c64
+// SYMBOL: _ZN5Print17delayResumeStatusEv
 void Print::delayResumeStatus()
 {
     MainWindow::instMainWindow->m_flashClient->doCmdResume();
@@ -434,6 +443,7 @@ void Print::delayResumeStatus()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130c88
+// SYMBOL: _ZN5Print17on_detail_clickedEv
 void Print::on_detail_clicked()
 {
     if (m_detailShown) {
@@ -446,6 +456,7 @@ void Print::on_detail_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130f90
+// SYMBOL: _ZN5Print19on_speedDec_clickedEv
 void Print::on_speedDec_clicked()
 {
     m_speed -= 10;
@@ -453,6 +464,7 @@ void Print::on_speedDec_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130fa0
+// SYMBOL: _ZN5Print19on_speedInc_clickedEv
 void Print::on_speedInc_clicked()
 {
     m_speed += 10;
@@ -460,6 +472,7 @@ void Print::on_speedInc_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013140c
+// SYMBOL: _ZN5Print29doCloseRecoveryProgressDialogEv
 void Print::doCloseRecoveryProgressDialog()
 {
     if (m_recoveryTimer) {
@@ -472,6 +485,7 @@ void Print::doCloseRecoveryProgressDialog()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013142c
+// SYMBOL: _ZN5Print19getRecoveryProgressEv
 void Print::getRecoveryProgress()
 {
     if (RecoveryProgressDialog::instRecoveryProgressDialog) {
@@ -480,12 +494,14 @@ void Print::getRecoveryProgress()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00131450
+// SYMBOL: _ZN5Print22on_extruderAdm_clickedEv
 void Print::on_extruderAdm_clicked()
 {
     on_extruderL_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00131454
+// SYMBOL: _ZN5Print22on_platformAdm_clickedEv
 void Print::on_platformAdm_clicked()
 {
     on_platform_clicked();
@@ -510,6 +526,7 @@ std::string Print::trim(const std::string &str)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013432c
+// SYMBOL: _ZN5Print25doAutoCalibrationCompleteEv
 void Print::doAutoCalibrationComplete()
 {
     if (m_autoCalibClose_a6 || m_autoCalibClose_a8 || m_autoCalibClose_a7) {
@@ -521,6 +538,7 @@ void Print::doAutoCalibrationComplete()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013a4b0
+// SYMBOL: _ZN5Print15on_zDec_clickedEv
 void Print::on_zDec_clicked()
 {
     m_zOffset = m_zOffset - 0.01;
@@ -528,6 +546,7 @@ void Print::on_zDec_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013a4e0
+// SYMBOL: _ZN5Print15on_zInc_clickedEv
 void Print::on_zInc_clicked()
 {
     m_zOffset = m_zOffset + 0.01;
@@ -535,6 +554,7 @@ void Print::on_zInc_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013aa18
+// SYMBOL: _ZN5Print21on_chamberDec_clickedEv
 void Print::on_chamberDec_clicked()
 {
     m_chamberFanFlag = true;
@@ -543,6 +563,7 @@ void Print::on_chamberDec_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013aa50
+// SYMBOL: _ZN5Print21on_chamberInc_clickedEv
 void Print::on_chamberInc_clicked()
 {
     m_chamberFanFlag = true;
@@ -560,6 +581,7 @@ void Print::on_coolRightFanDec_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013b0f8
+// SYMBOL: _ZN5Print26on_coolRightFanInc_clickedEv
 void Print::on_coolRightFanInc_clicked()
 {
     m_coolFanFlag = true;
@@ -568,18 +590,21 @@ void Print::on_coolRightFanInc_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001479d8
+// SYMBOL: _ZN5Print18completeDialogNextEv
 void Print::completeDialogNext()
 {
     continuePrint();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026b8c4
+// SYMBOL: _ZNK5Print10metaObjectEv
 const QMetaObject *Print::metaObject() const
 {
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026b8d8
+// SYMBOL: _ZN5Print10beforeM114E7QString
 void Print::beforeM114(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -587,6 +612,7 @@ void Print::beforeM114(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026b8f8
+// SYMBOL: _ZN5Print7endM114E7QString
 void Print::endM114(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -594,6 +620,7 @@ void Print::endM114(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026b918
+// SYMBOL: _ZN5Print7setM114E7QString
 void Print::setM114(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -601,12 +628,14 @@ void Print::setM114(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026b938
+// SYMBOL: _ZN5Print15closeDataWidgetEv
 void Print::closeDataWidget()
 {
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026b948
+// SYMBOL: _ZN5Print10noFilamentE12ExtruderType
 void Print::noFilament(ExtruderType _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -614,24 +643,28 @@ void Print::noFilament(ExtruderType _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026b96c
+// SYMBOL: _ZN5Print27sig_autoCalibrationCompleteEv
 void Print::sig_autoCalibrationComplete()
 {
     QMetaObject::activate(this, &staticMetaObject, 5, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026b97c
+// SYMBOL: _ZN5Print16printPauseToMainEv
 void Print::printPauseToMain()
 {
     QMetaObject::activate(this, &staticMetaObject, 6, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026b98c
+// SYMBOL: _ZN5Print16printBuildToMainEv
 void Print::printBuildToMain()
 {
     QMetaObject::activate(this, &staticMetaObject, 7, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026b99c
+// SYMBOL: _ZN5Print25setMainWindowButtonEnableEbbbbbb
 void Print::setMainWindowButtonEnable(bool _t1, bool _t2, bool _t3, bool _t4, bool _t5, bool _t6)
 {
     void *_a[] = {
@@ -647,12 +680,14 @@ void Print::setMainWindowButtonEnable(bool _t1, bool _t2, bool _t3, bool _t4, bo
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026b9e8
+// SYMBOL: _ZN5Print23sig_preparationFinishedEv
 void Print::sig_preparationFinished()
 {
     QMetaObject::activate(this, &staticMetaObject, 9, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026b9f8
+// SYMBOL: _ZN5Print17sig_endUncompressEi
 void Print::sig_endUncompress(int _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -660,6 +695,7 @@ void Print::sig_endUncompress(int _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026c138
+// SYMBOL: _ZN5Print11qt_metacallEN11QMetaObject4CallEiPPv
 int Print::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
