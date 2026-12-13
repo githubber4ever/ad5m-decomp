@@ -45,6 +45,10 @@ public:
     pthread_t m_thread;             // +0x28
     std::vector<pthread_t> m_conns; // +0x2c
 
+    // _ZTVN5ffsdk13NetworkServerE (24B): D1,D0,start,stop after header;
+    // _ZTVN5ffsdk10CommServerE has start/stop pure (__cxa_pure_virtual).
+    virtual void start();
+    virtual void stop();
     unsigned int maxConnection();
 };
 

@@ -1,12 +1,26 @@
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
+// Real chain (Qt 4.8.6): _ZTI4Home base == _ZTI7QDialog (0x006a17f0, COPY);
+// _ZTV4Home (264B) slots after header: metaObject, qt_metacast,
+// qt_metacall, D1, D0, ... Stub previously skipped QWidget, putting
+// Home::qt_metacall in slot 0 instead of slot 2 (from vptr).
 class QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-class QDialog : public QObject {
+class QWidget : public QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QWidget {
+public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 

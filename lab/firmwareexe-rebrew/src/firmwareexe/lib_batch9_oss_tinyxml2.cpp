@@ -37,6 +37,7 @@ class XMLElement;
 class XMLComment;
 class XMLText;
 class XMLDeclaration;
+class XMLAttribute;
 class XMLUnknown;
 
 template<bool>
@@ -227,10 +228,23 @@ AlibabaCloud::OSS::tinyxml2::XMLText::XMLText(XMLDocument* doc) : XMLNode(doc), 
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLTextD1Ev
 AlibabaCloud::OSS::tinyxml2::XMLText::~XMLText() {}
 
+// _ZTVN12AlibabaCloud3OSS8tinyxml210XMLVisitorE (48B, .data.rel.ro):
+// D1,D0, VisitEnter(XMLDocument&), VisitExit(XMLDocument&),
+// VisitEnter(XMLElement&,const XMLAttribute*), VisitExit(XMLElement&),
+// Visit(XMLDeclaration&), Visit(XMLText&), Visit(XMLComment&),
+// Visit(XMLUnknown&) — return bool per tinyxml2 ABI.
 class __attribute__((visibility("hidden"))) XMLVisitor {
 public:
     XMLVisitor();
     virtual ~XMLVisitor();
+    virtual bool VisitEnter(const XMLDocument& doc);
+    virtual bool VisitExit(const XMLDocument& doc);
+    virtual bool VisitEnter(const XMLElement& element, const XMLAttribute* attribute);
+    virtual bool VisitExit(const XMLElement& element);
+    virtual bool Visit(const XMLDeclaration& declaration);
+    virtual bool Visit(const XMLText& text);
+    virtual bool Visit(const XMLComment& comment);
+    virtual bool Visit(const XMLUnknown& unknown);
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034eadc

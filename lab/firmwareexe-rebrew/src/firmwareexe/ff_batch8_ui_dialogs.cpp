@@ -110,10 +110,9 @@ public:
     void update();
 };
 
-class OneLableDialog {
-public:
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual void closeMe(); // +0x10
+// _ZTI14OneLableDialog base == _ZTI7QDialog; _ZTV14OneLableDialog (264B)
+// starts metaObject/qt_metacast/qt_metacall/D1/D0 (no closeMe in .symtab).
+class OneLableDialog : public QDialog {
 };
 
 namespace ffsdk {
@@ -133,8 +132,9 @@ class Language : public QDialog {
 public:
     uint8_t pad[0x14];
     Language(QWidget *parent = 0);
+    // _ZN8Language12instLanguageE @0x006a20c4 size 4 .bss (no g_language in .symtab)
+    static Language *instLanguage;
 };
-extern Language *g_language;
 
 class MachineInfo : public QDialog {
 public:
@@ -145,10 +145,10 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0019d65c
 void MachineInfo::on_btnLanguage_clicked()
 {
-    if (!g_language) {
-        g_language = new Language(0);
-        QObject::connect(g_language, "2confirmLanguage(Language_Type)", this, "1chooseLanguage(Language_Type)");
-        g_language->setVisible(true);
+    if (!Language::instLanguage) {
+        Language::instLanguage = new Language(0);
+        QObject::connect(Language::instLanguage, "2confirmLanguage(Language_Type)", this, "1chooseLanguage(Language_Type)");
+        Language::instLanguage->setVisible(true);
     }
 }
 
@@ -156,25 +156,28 @@ class ExtruderTypeInfo : public QDialog {
 public:
     uint8_t pad[0x14];
     ExtruderTypeInfo(QWidget *parent = 0);
+    // _ZN16ExtruderTypeInfo20instExtruderTypeInfoE @0x006a2388 size 4 .bss
+    static ExtruderTypeInfo *instExtruderTypeInfo;
 };
-extern ExtruderTypeInfo *g_extruderTypeInfo;
 
 // ADDRESS: FIRMWAREEXE 0x0019fb04
 void MachineInfo::on_btnExtruderType_clicked()
 {
-    if (!g_extruderTypeInfo) {
-        g_extruderTypeInfo = new ExtruderTypeInfo(0);
-        QObject::connect(g_extruderTypeInfo, "2confirmTypeInfo(QString)", this, "1chooseExtruderInfo(QString)");
-        g_extruderTypeInfo->setVisible(true);
+    if (!ExtruderTypeInfo::instExtruderTypeInfo) {
+        ExtruderTypeInfo::instExtruderTypeInfo = new ExtruderTypeInfo(0);
+        QObject::connect(ExtruderTypeInfo::instExtruderTypeInfo, "2confirmTypeInfo(QString)", this, "1chooseExtruderInfo(QString)");
+        ExtruderTypeInfo::instExtruderTypeInfo->setVisible(true);
     }
 }
 
-class SelectFilament : public QWidget {
+class SelectFilament : public QDialog {
 public:
     uint8_t pad[0x1c];
     SelectFilament(QWidget *parent = 0);
+    // _ZTI14SelectFilament base == _ZTI7QDialog (not QWidget); singleton
+    // _ZN14SelectFilament18instSelectFilamentE @0x006a2068 size 4 .bss
+    static SelectFilament *instSelectFilament;
 };
-extern SelectFilament *g_selectFilament;
 
 class ChangeFilament : public QWidget {
 public:
@@ -184,10 +187,10 @@ public:
 // ADDRESS: FIRMWAREEXE 0x001a69fc
 void ChangeFilament::on_showFilamentType_clicked()
 {
-    if (!g_selectFilament) {
-        g_selectFilament = new SelectFilament(0);
-        g_selectFilament->setVisible(true);
-        QObject::connect(g_selectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
+    if (!SelectFilament::instSelectFilament) {
+        SelectFilament::instSelectFilament = new SelectFilament(0);
+        SelectFilament::instSelectFilament->setVisible(true);
+        QObject::connect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
     }
 }
 
@@ -195,12 +198,14 @@ void ChangeFilament::on_showFilamentType_clicked()
 // GuiderLevelPrint
 // ============================================================
 
-class GuiderFilament : public QWidget {
+class GuiderFilament : public QDialog {
 public:
     uint8_t pad[0x3c];
     GuiderFilament(QWidget *parent = 0);
+    // _ZTI14GuiderFilament base == _ZTI7QDialog (not QWidget); singleton
+    // _ZN14GuiderFilament18instGuiderFilamentE @0x006a2228 size 4 .bss
+    static GuiderFilament *instGuiderFilament;
 };
-extern GuiderFilament *g_guiderFilament;
 
 class GuiderLevelPrint : public QDialog {
 public:
@@ -247,10 +252,10 @@ void GuiderLevelPrint::goLoadFilament()
     m_timer->stop();
     ui->waitWidget->setVisible(false);
     m_state = 0;
-    if (!g_guiderFilament) {
-        g_guiderFilament = new GuiderFilament(0);
+    if (!GuiderFilament::instGuiderFilament) {
+        GuiderFilament::instGuiderFilament = new GuiderFilament(0);
     }
-    g_guiderFilament->setVisible(true);
+    GuiderFilament::instGuiderFilament->setVisible(true);
     close();
 }
 
@@ -558,8 +563,9 @@ ClientAPI::~ClientAPI()
 // update_firmware_process/UpdateManager/MainWindow: see hoisted definitions above AppClient helpers.
 
 class UpdateMainDialog;
-extern MainWindow *g_mainWindow;
-extern UpdateMainDialog *g_updateMainDialog;
+// No g_mainWindow/g_updateMainDialog in .symtab; real singletons are
+// MainWindow::instMainWindow @0x006a1878 and
+// UpdateMainDialog::instUpdateMainDialog @0x006a21b4 (both size 4 .bss).
 
 // Verified by RTTI (_ZTI16UpdateMainDialog base == _ZTI7QDialog;
 // ctor stores bool args at +0x1c/+0x1d, ui at +0x14).
@@ -569,6 +575,7 @@ public:
     QTimer *m_timer; // +0x28
     bool m_first;    // +0x2c
 
+    static UpdateMainDialog *instUpdateMainDialog;
     int updateProcess();
     void showCheckProgress();
 };
@@ -576,16 +583,16 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00183284
 void UpdateMainDialog::showCheckProgress()
 {
-    if (!g_updateMainDialog)
+    if (!UpdateMainDialog::instUpdateMainDialog)
         return;
     if (m_first) {
         m_first = false;
-        if (g_mainWindow->getNetworkConnectStatus()) {
+        if (MainWindow::instMainWindow->getNetworkConnectStatus()) {
             update_firmware_process proc;
-            g_mainWindow->m_updateMgr->getCurrentFirmwareUpdateProcess(proc);
+            MainWindow::instMainWindow->m_updateMgr->getCurrentFirmwareUpdateProcess(proc);
             if (proc == 4 || proc == 8) {
-                g_mainWindow->m_updateMgr->setCheckUpdateStatus(true);
-                g_mainWindow->m_updateMgr->setCurrentFirmwareUpdateProcess(PROC_IDLE);
+                MainWindow::instMainWindow->m_updateMgr->setCheckUpdateStatus(true);
+                MainWindow::instMainWindow->m_updateMgr->setCurrentFirmwareUpdateProcess(PROC_IDLE);
             }
         }
     }
