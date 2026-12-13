@@ -630,7 +630,7 @@ void *receiveThread(void *param)
         cmdType.clear();
         cmdParam.clear();
         resp.clear();
-        memset(buf, 0, sizeof(buf));
+        memset(buf, 0, CRC_DATA_SIZE);
         pthread_testcancel();
         if (!sock.isValid()) {
             ret = -1;

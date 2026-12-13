@@ -15,7 +15,13 @@ from pathlib import Path
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     local_build = repo_root / "build"
-    if local_build.exists() or local_build.is_symlink():
+    if local_build.is_symlink() and not local_build.exists():
+        print(
+            f"ERR: {local_build} is a broken symlink to {local_build.resolve(strict=False)}",
+            file=sys.stderr,
+        )
+        return 1
+    if local_build.exists():
         print(f"OK: {local_build} already present")
         return 0
 
@@ -24,8 +30,9 @@ def main() -> int:
             ["git", "rev-parse", "--git-common-dir"],
             cwd=repo_root,
             text=True,
+            stderr=subprocess.DEVNULL,
         ).strip()
-    except subprocess.CalledProcessError as exc:
+    except (subprocess.CalledProcessError, FileNotFoundError) as exc:
         print(f"ERR: git rev-parse --git-common-dir failed: {exc}", file=sys.stderr)
         return 1
 
