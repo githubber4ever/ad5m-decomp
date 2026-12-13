@@ -147,46 +147,15 @@ int vpclose(FILE *fp)
 
 // ============================================================
 // moc qt_static_metacall (QString-signal slots)
-// Real Qt headers (when -I qt-4.8.6) give exact QBasicAtomicInt
-// refcount sequences; fake fallback keeps this TU compilable
-// under the default no-Qt cflags used by functions above.
+// Real Qt 4.8.6 headers give exact QBasicAtomicInt refcount
+// sequences; the hand-written fake QString fallback compiled
+// 8B short (SIZE_MISMATCH) for both slots below. Require Qt.
 // ============================================================
 
-#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>)
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
 #include <QtGui/QDialog>
-#define FF_MOC_HAVE_QT 1
-#else
-#define FF_MOC_HAVE_QT 0
-class QObject;
-struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
-    static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
-};
-class QObject {
-public:
-    virtual ~QObject();
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-};
-class QWidget : public QObject {
-public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-};
-class QDialog : public QWidget {
-public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-};
-class QString {
-public:
-    struct Data { int ref; };
-    Data *d;
-    QString(const QString &o) : d(o.d) { __atomic_add_fetch(&d->ref, 1, __ATOMIC_RELAXED); }
-    ~QString() { if (__atomic_sub_fetch(&d->ref, 1, __ATOMIC_RELAXED) == 0) free(d); }
-    static void free(Data *x);
-};
-#endif
 
 class NetworkHot : public QDialog { // _ZTI base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
