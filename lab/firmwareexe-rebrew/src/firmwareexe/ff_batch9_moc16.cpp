@@ -28,6 +28,14 @@ extern void _b9_dummy0(); extern void _b9_dummy1();
 static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
 class DrawWidget : public QDialog {
 public:
+    // Data members evidenced in ff_batch7_ui2.cpp (on_xLeft/on_xRight/
+    // on_yUp/on_yDown adjust them by 20.0f): m_x +0x20, m_y +0x24 in the
+    // real hierarchy. This TU's stub hierarchy is vptr-only (4B), so the
+    // pad is sized to land m_x at +0x20 here too. Not accessed by the
+    // metacall functions below; declaring them does not affect the vtable.
+    char pad_04[0x20 - 0x04];
+    float m_x; // +0x20
+    float m_y; // +0x24
     void on_close_clicked();
     void on_xInc_clicked();
     void on_xDec_clicked();

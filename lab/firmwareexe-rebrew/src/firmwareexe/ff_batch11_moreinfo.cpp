@@ -165,10 +165,23 @@ class MoreInfo : public QDialog {
 public:
     Ui::MoreInfo *ui;         // 0x14
     SerialObject *m_serial;   // 0x18
-    uint8_t pad_1c[0x1e - 0x1c];
+    uint8_t pad_1c;           // 0x1c (no accessor in any TU yet)
+    // Canonical bool block, consolidated across TUs (layouts agree, this
+    // TU previously left +0x1d/+0x21/+0x23/+0x24 inside opaque pads):
+    //   ff_batch10_ui_core.cpp MoreInfo: m_extruderHeaterFanOff +0x1d,
+    //     m_pcbFanOn +0x21 (toggled in on_pcbFan_clicked), m_xyStop +0x23
+    //   flashforge_ui.cpp MoreInfo: m_xyStop +0x23 (on_xyStop_clicked),
+    //     m_zStop +0x24 (on_zStop_clicked)
+    // m_extruderHeaterFanOff is declared-only there (handler declared,
+    // not defined in ui_core); kept for layout parity, unused here.
+    bool m_extruderHeaterFanOff; // 0x1d
     bool m_testPin;           // 0x1e
     bool m_filter0Fan;        // 0x1f
     bool m_filter1Fan;        // 0x20
+    bool m_pcbFanOn;          // 0x21
+    uint8_t pad_22;           // 0x22
+    bool m_xyStop;            // 0x23
+    bool m_zStop;             // 0x24
 
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0) {
@@ -251,6 +264,11 @@ public:
 class MachineInfo : public QDialog {
 public:
     Ui::MachineInfo *ui;      // 0x14
+    uint8_t pad_18[0x04];     // 0x18 (no accessor in any TU yet)
+    // +0x1c back-timer: machine_info.cpp on_back_pressed/released
+    // (start/stop via m_backTimer), ff_batch7_extra.cpp slot_debug
+    // (m_timer->stop() at same slot). Not touched by this TU.
+    QTimer *m_backTimer;      // 0x1c
 
     void on_btnUpdate_pressed();
     void on_btnUpdate_released();

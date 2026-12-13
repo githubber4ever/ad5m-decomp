@@ -64,17 +64,42 @@ namespace Ui {
 class Keyboard;
 }
 
-// Canonical Keyboard head, cross-checked with ff_batch11_kb_temp.cpp:
-//   +0x14 Ui::Keyboard *ui  (ui->lineEdit there; stub QDialog base is 8B,
-//                            so bytes 0x08..0x13 stay pad, ui lands at +0x14)
-//   +0x18 m_mode            (m_unk18 at +0x18 there; enum values/stores here)
-// Later members (m_specialPage +0x1c, letter/special buttons, m_text,
-// m_hidePasswd) are not accessed by this TU, so they stay undeclared here.
+class QToolButton;
+
+// Canonical Keyboard layout, cross-checked with ff_batch11_kb_temp.cpp
+// (full member list there; this TU's stub QDialog base is 8B, so
+// bytes 0x08..0x13 stay pad and ui lands at +0x14 as in the real Qt
+// hierarchy):
+//   +0x14 Ui::Keyboard *ui  (ui->lineEdit there)
+//   +0x18 m_mode            (m_displayMode there; enum values/stores here)
+//   +0x1c m_specialPage     (declared there, no accessor in either TU)
+//   +0x20 m_letterBtns[26]  (slot_click_btn_file compares sender())
+//   +0x88 m_specialBtns[9]  (slot_special_clicked compares sender())
+//   +0xac m_text            (on_toolButton_del_pressed edits it)
+//   +0xb0.. tail names/offsets carried over verbatim from
+//   ff_batch11_kb_temp.cpp (still opaque where that TU has no evidence;
+//   m_hidePasswd is the evidenced name). None of the tail members are
+//   accessed by this TU; declaring them keeps sizeof/offsets canonical
+//   without touching any defined function's codegen.
 class Keyboard : public QDialog {
 public:
     uint8_t pad0[0xc];
     Ui::Keyboard *ui;           // +0x14
     Table_Diaplay_Mode m_mode;  // +0x18
+    int m_specialPage;          // +0x1c
+    QToolButton *m_letterBtns[26];  // +0x20
+    QToolButton *m_specialBtns[9];  // +0x88
+    QString m_text;             // +0xac
+    QString m_unkB0;            // +0xb0 (kb_temp: ctor QString arg)
+    uint32_t m_unkB4;           // +0xb4 (kb_temp: zero-init in ctor)
+    bool m_unkB8;               // +0xb8 (kb_temp: zero-init in ctor)
+    bool m_hidePasswd;          // +0xb9
+    bool m_unkBa;               // +0xba (kb_temp: toggled with m_hidePasswd)
+    bool m_unkBb;               // +0xbb (kb_temp: ctor bool arg)
+    bool m_unkBc;               // +0xbc (kb_temp: ctor bool arg)
+    uint8_t pad_bd[3];          // +0xbd
+    int m_unkC0;                // +0xc0 (kb_temp: ctor int arg)
+    int m_unkC4;                // +0xc4 (kb_temp: ctor int arg)
 
     static const QMetaObject staticMetaObject;
 
