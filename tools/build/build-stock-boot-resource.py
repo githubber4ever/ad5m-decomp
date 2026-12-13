@@ -99,7 +99,12 @@ def sfn_checksum(sfn: bytes) -> int:
 def encode_lfn_entries(long_name: str, sfn: bytes) -> bytes:
     """Encode FAT VFAT LFN directory entries (in reverse order, 0x40|N down to 1)."""
     chk = sfn_checksum(sfn)
-    utf16_units = [ord(ch) for ch in long_name]
+    # Encode as UTF-16 code units (surrogate pairs for non-BMP chars);
+    # ord(ch) exceeds 0xFFFF there and crashes the <H pack below.
+    utf16_units = list(struct.unpack(
+        f"<{len(long_name.encode('utf-16-le')) // 2}H",
+        long_name.encode("utf-16-le"),
+    )) if long_name else []
     # FAT LFN entries must hold the name plus a NUL terminator (13 units/entry);
     # a name whose length is an exact multiple of 13 still needs a final entry.
     n_entries = (len(utf16_units) + 13) // 13
