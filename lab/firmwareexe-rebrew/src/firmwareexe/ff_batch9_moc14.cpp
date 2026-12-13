@@ -26,8 +26,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// 0x0026aea8
-// 0x0026aeb8
+// ADDRESS: FIRMWAREEXE 0x0026aeb8
+// SYMBOL: _ZN10NetworkEth18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void NetworkEth::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -40,6 +40,7 @@ void NetworkEth::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
     }
     (void)_a;
 }
+// Unannotated duplicate of ff_batch9_moc_metacall.cpp's 0x0026aeec def; binder keys on ADDRESS above.
 int NetworkEth::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
