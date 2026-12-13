@@ -35,10 +35,9 @@ typedef struct RTMPPacket {
 // own offset there. Both offsets are byte-verified (EXACT/RELOC in
 // rebrew-functions.toml), so the slot is shared but the two names cannot
 // both denote distinct upstream fields; do not "sync" this TU by renaming
-// m_nBufferMS to match. This TU's struct also ends at +0x418c, short of
-// lib_batch7_rtmp.c's 0x41f8 tail; harmless here (no sizeof/alloc use),
-// but this TU must not allocate an RTMP via sizeof in the old tail.
-// Extended to 0x4190 for RTMP_Init stores at +0x4184/+0x418c.
+// m_nBufferMS to match. sizeof(RTMP) == 0x41f8, matching
+// lib_batch7_rtmp.c's tail and RTMP_Init's memset extent (stores at
+// +0x4184/+0x4188/+0x418c plus trailing pad to 0x41f8).
 typedef struct RTMP {
     int m_link_timeout;         // +0x00 (RTMP_Init stores 128)
     int m_connect_timeout;      // +0x04 (RTMP_Init stores 128)
@@ -61,7 +60,10 @@ typedef struct RTMP {
     int m_link_timeout1;        // +0x4184 (RTMP_Init stores 30)
     int m_link_protocol;        // +0x4188
     int m_link_timeout2;        // +0x418c (RTMP_Init stores 30)
+    uint8_t pad5[0x41f8 - 0x4190];
 } RTMP;
+
+_Static_assert(sizeof(RTMP) == 0x41f8, "RTMP size must match RTMP_Init memset extent");
 
 // ADDRESS: FIRMWAREEXE 0x0024b134
 unsigned int GetDigestOffset2(uint8_t *handshake, unsigned int len)
@@ -184,7 +186,7 @@ void RTMP_Init(RTMP *r)
 {
     if (RTMP_TLS_ctx == NULL)
         RTMP_TLS_Init();
-    memset(r, 0, 0x41f8);
+    memset(r, 0, sizeof(RTMP));
     r->m_dDuration2 = 3191.0;
     r->m_nClientBW = 2500000;
     r->m_nServerBW = 2500000;
