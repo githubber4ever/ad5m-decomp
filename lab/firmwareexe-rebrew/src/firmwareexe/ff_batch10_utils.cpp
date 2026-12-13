@@ -19,7 +19,6 @@ public:
     static std::string toLower(const std::string &str);
     static bool startWith(const std::string &str, const std::string &prefix, bool ignoreCase);
     static bool endWith(const std::string &str, const std::string &suffix, bool ignoreCase);
-    static std::vector<std::string> split(const std::string &str);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00216b18
@@ -56,7 +55,7 @@ std::string Utils::trim(const std::string &str)
     while (len > 0 && isspace((unsigned char)str[len - 1])) {
         len--;
     }
-    return str.substr(start, len);
+    return str.substr(start, len - start);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00216c24
@@ -64,7 +63,8 @@ std::string Utils::trim(const std::string &str)
 std::string Utils::toUpper(const std::string &str)
 {
     std::string res = str;
-    std::transform(str.begin(), str.end(), res.begin(), toupper);
+    std::transform(str.begin(), str.end(), res.begin(),
+                   [](unsigned char c) { return toupper(c); });
     return res;
 }
 
@@ -73,7 +73,8 @@ std::string Utils::toUpper(const std::string &str)
 std::string Utils::toLower(const std::string &str)
 {
     std::string res = str;
-    std::transform(str.begin(), str.end(), res.begin(), tolower);
+    std::transform(str.begin(), str.end(), res.begin(),
+                   [](unsigned char c) { return tolower(c); });
     return res;
 }
 
@@ -86,10 +87,9 @@ bool Utils::startWith(const std::string &str, const std::string &prefix, bool ig
     if (prefix.size() > str.size())
         return false;
     for (size_t i = 0; i < prefix.size(); ++i) {
-        if (str[i] != prefix[i] && !ignoreCase) {
-            if (tolower((unsigned char)str[i]) != tolower((unsigned char)prefix[i]))
-                return false;
-        }
+        if (str[i] != prefix[i] &&
+            (!ignoreCase || tolower((unsigned char)str[i]) != tolower((unsigned char)prefix[i])))
+            return false;
     }
     return true;
 }
@@ -100,14 +100,13 @@ bool Utils::endWith(const std::string &str, const std::string &suffix, bool igno
 {
     if (suffix.size() == 0)
         return true;
-    size_t off = str.size() - suffix.size();
-    if (off == 0)
+    if (suffix.size() > str.size())
         return false;
+    size_t off = str.size() - suffix.size();
     for (size_t i = 0; i < suffix.size(); ++i) {
-        if (str[off + i] != suffix[i] && !ignoreCase) {
-            if (tolower((unsigned char)str[off + i]) != tolower((unsigned char)suffix[i]))
-                return false;
-        }
+        if (str[off + i] != suffix[i] &&
+            (!ignoreCase || tolower((unsigned char)str[off + i]) != tolower((unsigned char)suffix[i])))
+            return false;
     }
     return true;
 }

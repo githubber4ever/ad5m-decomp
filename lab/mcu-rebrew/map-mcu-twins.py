@@ -1060,6 +1060,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", type=Path, default=None, help="Optional path to write JSON report")
     args = parser.parse_args(argv)
 
+    missing = [p for p in (args.mainboard_elf, args.eboard_elf) if not p.is_file()]
+    if missing:
+        for path in missing:
+            print(f"error: ELF not found: {path}", file=sys.stderr)
+        print("Build the MCU firmware first (make test-mcu) or pass --mainboard-elf/--eboard-elf.", file=sys.stderr)
+        return 2
     mb_base, mb_raw = load_elf_text(args.mainboard_elf)
     eb_base, eb_raw = load_elf_text(args.eboard_elf)
     mb_img = FirmwareImage("Mainboard-20230831", mb_base, mb_raw)
