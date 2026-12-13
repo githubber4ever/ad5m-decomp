@@ -127,7 +127,7 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
     void *d_ptr; // +0x04 (QObject size 0x08 on ARM32; keeps NimManager
-                 // pad_reg/m_s1c at canonical +0x08/+0x1c, matching
+                 // pad_reg/m_regInfo_d at canonical +0x08/+0x1c, matching
                  // nim_manager.cpp / moc_meta_object.cpp stubs)
 };
 
@@ -1668,9 +1668,13 @@ void *CancelDialog::qt_metacast(const char *_clname)
 static const char qt_meta_stringdata_NimManager[] = "NimManager";
 class NimManager : public QObject {
 public:
+    // Canonical per nim_manager.cpp: QObject 8B, then NimRegInfo
+    // 0x1cB flat head; +0x1c/+0x20 are m_regInfo.d/e (ctor @0x255cc0
+    // string-inits abs +0x1c/+0x20; sendP2PDataMsg targets). Former
+    // opaque m_s1c/m_s20 kept offsets/types, only names were stale.
     uint8_t pad_reg[0x14];
-    std::string m_s1c;
-    std::string m_s20;
+    std::string m_regInfo_d; // +0x1c
+    std::string m_regInfo_e; // +0x20
     uint8_t pad24[0x04];
     bool m_connectStatus;
     bool m_kickout;
