@@ -15,6 +15,12 @@
 // CommServer, FileManager, FileInfo, AsyncCopyParam, AsyncEntryListParam,
 // NetworkSocket, Zip, FileHandle), anchored blocks in VA order (see
 // 0x00275458..0x00278880). Do not merge with -O2 Qt TUs.
+// Binding drift: 0x00273c20/0x00275540/0x002776d0/0x00278880 stored names
+// in rebrew-functions.toml carry "(string)"/"(move)"/"(copy)" suffixes
+// the anchor parser never produces, so rebrew skips those four records
+// (23 of 27 anchors test). Bodies compile to stored sizes at -O0;
+// unskip via `rebrew source binding rebind` (metadata-side fix, not a
+// source change; cf. ff_batch8_o0_extra.cpp/ff_batch8_structs.cpp).
 // FileHandle ctor/handle/autoClose/setAutoClose (0x002a2cec/0x002a2d38/
 // 0x002a2d50/0x002a2d68) consolidated into the FileHandle block below
 // (same -O0 ffsdk TU, VA-contiguous with ~FileHandle 0x002a2d14);
