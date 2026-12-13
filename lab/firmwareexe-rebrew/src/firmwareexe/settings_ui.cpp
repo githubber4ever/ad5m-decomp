@@ -349,6 +349,7 @@ void Settings::initSettingNetworkWidget()
 static QString ICON_PATH;
 
 // ADDRESS: FIRMWAREEXE 0x000756d8
+// SYMBOL: _ZN8Settings28initSettingCalibrationWidgetEv
 void Settings::initSettingCalibrationWidget()
 {
     m_cloudFlag = false;
@@ -370,6 +371,7 @@ void Settings::initSettingCalibrationWidget()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007586c
+// SYMBOL: _ZN8Settings23initSettingFilterWidgetEv
 void Settings::initSettingFilterWidget()
 {
     m_cloudFlag = false;
@@ -386,6 +388,7 @@ void Settings::initSettingFilterWidget()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00075b14
+// SYMBOL: _ZN8Settings23initSettingCameraWidgetEv
 void Settings::initSettingCameraWidget()
 {
     m_cloudFlag = true;
@@ -422,6 +425,7 @@ void Settings::initSettingCameraWidget()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000785d4
+// SYMBOL: _ZN8Settings27on_tabWidget_currentChangedEi
 void Settings::on_tabWidget_currentChanged(int index)
 {
     switch (index) {
