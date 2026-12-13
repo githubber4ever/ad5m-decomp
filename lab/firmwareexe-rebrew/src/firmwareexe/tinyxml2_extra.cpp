@@ -5,9 +5,13 @@
 // unit; do not merge -O2 Qt or ffsdk TUs): 79 anchored methods in strict
 // firmwareExe VA order (0x00315a30..0x0034e8b0), grouped by owning class
 // (XMLNode, XMLText, XMLComment, XMLDeclaration, XMLUnknown, XMLAttribute,
-// XMLElement, XMLDocument). 64 rows bound in rebrew-functions.toml + 15
-// SYMBOL-anchored match-lib twins share identical cflags; no VA/cflags
-// changed. errorNameTable stays immediately before ErrorIDToName.
+// XMLElement, XMLDocument). 64 rows bound in rebrew-functions.toml to this
+// file (non-PIC, -O0 -std=gnu++11 -fno-exceptions) + 15 SYMBOL-anchored
+// match-lib twins recorded sourceless in rebrew-functions.toml under the
+// upstream -fPIC flags (-O0 -fPIC -fno-exceptions, updated_by="match");
+// both spellings byte-match (RELOC) under this TU's non-PIC compile, so
+// the twins are proven duplicates, not missing bindings. No VA changed.
+// errorNameTable stays immediately before ErrorIDToName.
 
 namespace AlibabaCloud {
 namespace OSS {
