@@ -34,7 +34,9 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026ca6c
+// SYMBOL: _ZN17ShowCameraPicture18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026cad4
+// SYMBOL: _ZN17ShowCameraPicture18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void ShowCameraPicture::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
