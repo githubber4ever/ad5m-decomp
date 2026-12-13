@@ -198,63 +198,62 @@ struct MQTTAsyncVersionInfo *MQTTAsync_getVersionInfo(void)
     return &s_asyncGlobals.entries[0];
 }
 
-// Target (0x00382074, 302B): prologue at +4 is push {r3,r4,r5,lr},
-// every TBB case ends pop {r3,r4,r5,pc}; GCC 4.9 -O2 shrink-wraps to
-// push {r4,lr} in default branch only (STUB 42/302B). Plain -O2 gets
-// NEAR_MATCHING 302/302B by sizing code but wrong regalloc (r4 only
-// vs r3-r5) and movw/movt string loads. Per-function no-shrink-wrap
-// attribute is ignored by GCC 4.9 (same NEAR_MATCHING output);
-// TU-wide -fno-shrink-wrap breaks sleep etc. Left plain pending
-// a regalloc-forcing TU split (out of scope for this batch).
+// Target (0x00382074, 302B): push {r3,r4,r5,lr} at +4, every TBB case
+// ends pop {r3,r4,r5,pc}, default reuses r5 zero for both the strb
+// and the Log arg. Plain -O2 shrink-wraps to push {r4,lr} in the
+// default branch only. #pragma GCC optimize (not the attribute)
+// -fno-shrink-wrap plus truncating errorBuf before Log reproduces
+// the target frame and scheduling.
+#pragma GCC optimize ("-fno-shrink-wrap")
 // ADDRESS: FIRMWAREEXE 0x00382074
 char *MQTTAsync_strerror(int code)
 {
     switch (code) {
-    case -19:
-        return "maxBufferedMessages in the connect options must be >= 0";
-    case -18:
-        return "Connect or disconnect command ignored";
-    case -17:
-        return "Zero length will topic on connect";
-    case -16:
-        return "Client created for another version of MQTT";
-    case -15:
-        return "Options for wrong MQTT version";
-    case -14:
-        return "Invalid protocol scheme";
-    case -13:
-        return "SSL is not supported";
-    case -12:
-        return "No more messages can be buffered";
-    case -11:
-        return "Operation discarded before completion";
-    case -10:
-        return "Too many pending commands";
-    case -9:
-        return "Invalid QoS value";
-    case -8:
-        return "Bad structure";
-    case -7:
-        return "Topic containing NULL characters has been truncated";
-    case -6:
-        return "Invalid (NULL) parameter";
-    case -5:
-        return "Invalid UTF8 string";
-    case -4:
-        return "Maximum in-flight messages amount reached";
-    case -3:
-        return "Disconnected";
-    case -2:
-        return "Persistence error";
-    case -1:
-        return "Failure";
     case 0:
         return "Success";
+    case -19:
+        return "maxBufferedMessages in the connect options must be >= 0";
+    case -1:
+        return "Failure";
+    case -2:
+        return "Persistence error";
+    case -3:
+        return "Disconnected";
+    case -4:
+        return "Maximum in-flight messages amount reached";
+    case -5:
+        return "Invalid UTF8 string";
+    case -6:
+        return "Invalid (NULL) parameter";
+    case -7:
+        return "Topic containing NULL characters has been truncated";
+    case -8:
+        return "Bad structure";
+    case -9:
+        return "Invalid QoS value";
+    case -10:
+        return "Too many pending commands";
+    case -11:
+        return "Operation discarded before completion";
+    case -12:
+        return "No more messages can be buffered";
+    case -13:
+        return "SSL is not supported";
+    case -14:
+        return "Invalid protocol scheme";
+    case -15:
+        return "Options for wrong MQTT version";
+    case -16:
+        return "Client created for another version of MQTT";
+    case -17:
+        return "Zero length will topic on connect";
+    case -18:
+        return "Connect or disconnect command ignored";
     default: {
         int n = snprintf(s_asyncGlobals.errorBuf, 30, "Unknown error code %d", code);
         if ((unsigned int)n > 29) {
-            Log(5, 0, "Error writing %d chars with snprintf", n);
             s_asyncGlobals.errorBuf[29] = '\0';
+            Log(5, 0, "Error writing %d chars with snprintf", n);
         }
         return s_asyncGlobals.errorBuf;
     }
@@ -270,20 +269,20 @@ char *MQTTAsync_strerror(int code)
 void MQTTAsync_freeMessage(void *msg)
 {
     void **slot = (void **)msg;
-    StackTrace_entry("MQTTAsync_freeMessage", 1821, 3);
+    StackTrace_entry(__func__, 1821, 3);
     MQTTProperties_free((char *)*slot + 32);
     myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1823, *(void **)((char *)*slot + 12));
     myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1824, *slot);
     *slot = NULL;
-    StackTrace_exit("MQTTAsync_freeMessage", 1826, 0, 3);
+    StackTrace_exit(__func__, 1826, 0, 3);
 }
 
 // ADDRESS: FIRMWAREEXE 0x003821f8
 void MQTTAsync_free(void *ptr)
 {
-    StackTrace_entry("MQTTAsync_free", 1828, 3);
-    myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1829, ptr);
-    StackTrace_exit("MQTTAsync_free", 1830, 0, 3);
+    StackTrace_entry(__func__, 1832, 3);
+    myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1833, ptr);
+    StackTrace_exit(__func__, 1834, 0, 3);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00382234
@@ -291,17 +290,17 @@ void *MQTTAsync_malloc(size_t size)
 {
     void *result;
     int rc = 0;
-    StackTrace_entry("MQTTAsync_malloc", 1843, 3);
+    StackTrace_entry(__func__, 1843, 3);
     result = mymalloc("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1844, size);
     rc = result != NULL;
-    StackTrace_exit("MQTTAsync_malloc", 1846, &rc, 3);
+    StackTrace_exit(__func__, 1846, &rc, 3);
     return result;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00382900
 void MQTTAsync_sleep(int seconds)
 {
-    StackTrace_entry("MQTTAsync_sleep", 105, 3);
+    StackTrace_entry(__func__, 105, 3);
     usleep((useconds_t)seconds * 1000);
-    StackTrace_exit("MQTTAsync_sleep", 111, 0, 3);
+    StackTrace_exit(__func__, 111, 0, 3);
 }
