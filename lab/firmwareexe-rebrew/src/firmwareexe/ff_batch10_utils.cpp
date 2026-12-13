@@ -56,7 +56,7 @@ std::string Utils::trim(const std::string &str)
     while (len > 0 && isspace((unsigned char)str[len - 1])) {
         len--;
     }
-    return str.substr(start, len - start);
+    return str.substr(start, len);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00216c24
@@ -86,11 +86,9 @@ bool Utils::startWith(const std::string &str, const std::string &prefix, bool ig
     if (prefix.size() > str.size())
         return false;
     for (size_t i = 0; i < prefix.size(); ++i) {
-        if (ignoreCase) {
+        if (str[i] != prefix[i] && !ignoreCase) {
             if (tolower((unsigned char)str[i]) != tolower((unsigned char)prefix[i]))
                 return false;
-        } else if (str[i] != prefix[i]) {
-            return false;
         }
     }
     return true;
@@ -102,15 +100,13 @@ bool Utils::endWith(const std::string &str, const std::string &suffix, bool igno
 {
     if (suffix.size() == 0)
         return true;
-    if (suffix.size() > str.size())
-        return false;
     size_t off = str.size() - suffix.size();
+    if (off == 0)
+        return false;
     for (size_t i = 0; i < suffix.size(); ++i) {
-        if (ignoreCase) {
+        if (str[off + i] != suffix[i] && !ignoreCase) {
             if (tolower((unsigned char)str[off + i]) != tolower((unsigned char)suffix[i]))
                 return false;
-        } else if (str[off + i] != suffix[i]) {
-            return false;
         }
     }
     return true;

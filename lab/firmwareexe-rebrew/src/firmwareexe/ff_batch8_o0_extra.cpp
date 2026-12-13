@@ -35,8 +35,7 @@ public:
     virtual ~CommServer();
 };
 
-// ADDRESS: FIRMWAREEXE 0x002724f0
-// SYMBOL: _ZN5ffsdk10CommServerC1Ev
+// 0x002724f0
 CommServer::CommServer()
     : m_mode(MODE_NONE), m_mutex(new Mutex()), m_listener(0)
 {
@@ -56,8 +55,7 @@ struct AsyncCopyParam {
     ~AsyncCopyParam();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00275590
-// SYMBOL: _ZN5ffsdk14AsyncCopyParamC1ERKS0_
+// 0x00275590
 AsyncCopyParam::AsyncCopyParam(const AsyncCopyParam &other) = default;
 
 struct AsyncEntryListParam {
@@ -72,8 +70,7 @@ struct AsyncEntryListParam {
     AsyncEntryListParam(const AsyncEntryListParam &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00275644
-// SYMBOL: _ZN5ffsdk19AsyncEntryListParamC1ERKS0_
+// 0x00275644
 AsyncEntryListParam::AsyncEntryListParam(const AsyncEntryListParam &other) = default;
 
 class FileManager {
@@ -83,8 +80,7 @@ public:
                     const std::function<void(int, int)> &progressCb);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002746b8
-// SYMBOL: _ZN5ffsdk11FileManager6renameERKSsS2_
+// 0x002746b8
 int FileManager::rename(const std::string &oldPath, const std::string &newPath)
 {
     if (::rename(oldPath.c_str(), newPath.c_str()) != 0) {
@@ -96,8 +92,7 @@ int FileManager::rename(const std::string &oldPath, const std::string &newPath)
     return 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0027524c
-// SYMBOL: _ZN5ffsdk15asyncCopyThreadEPv
+// 0x0027524c
 void *asyncCopyThread(void *arg)
 {
     AsyncCopyParam param(*((AsyncCopyParam *)arg));
@@ -116,41 +111,38 @@ public:
     static std::string trim(const std::string &str);
 };
 
-// ADDRESS: FIRMWAREEXE 0x0027aebc
-// SYMBOL: _ZN5ffsdk5Utils8leftTrimERKSs
+// 0x0027aebc
 std::string Utils::leftTrim(const std::string &str)
 {
     size_t start = 0;
-    while (start < str.size() && isspace(static_cast<unsigned char>(str[start]))) {
+    while (start < str.size() && isspace(str[start])) {
         start++;
     }
     return str.substr(start);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0027af18
-// SYMBOL: _ZN5ffsdk5Utils9rightTrimERKSs
+// 0x0027af18
 std::string Utils::rightTrim(const std::string &str)
 {
     size_t end = str.size();
-    while (end > 0 && isspace(static_cast<unsigned char>(str[end - 1]))) {
+    while (end > 0 && isspace(str[end - 1])) {
         end--;
     }
     return str.substr(0, end);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0027af74
-// SYMBOL: _ZN5ffsdk5Utils4trimERKSs
+// 0x0027af74
 std::string Utils::trim(const std::string &str)
 {
     size_t start = 0;
     size_t end = str.size();
-    while (start < end && isspace(static_cast<unsigned char>(str[start]))) {
+    while (start < str.size() && isspace(str[start])) {
         start++;
     }
-    while (end > start && isspace(static_cast<unsigned char>(str[end - 1]))) {
+    while (end > 0 && isspace(str[end - 1])) {
         end--;
     }
-    return str.substr(start, end - start);
+    return str.substr(start, end);
 }
 
 } // namespace ffsdk
@@ -164,8 +156,7 @@ public:
     int saveRegistrationCodeToLocal(const std::string &path, const std::string &code);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002c7498
-// SYMBOL: _ZN11CloudClient27saveRegistrationCodeToLocalERKSsS1_
+// 0x002c7498
 int CloudClient::saveRegistrationCodeToLocal(const std::string &path, const std::string &code)
 {
     std::ofstream ofs;
@@ -224,8 +215,7 @@ public:
     void downloadCB(int code, const std::string &msg);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cb9b0
-// SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERKNS_10CheckParamERKSt8functionIFvRKNS_17PackageUpdateInfoEEE
+// 0x002cb9b0
 int UpdateServerImpl::checkUpdate(const CheckParam &param,
                                   const std::function<void(const PackageUpdateInfo &)> &cb)
 {
@@ -245,8 +235,7 @@ int UpdateServerImpl::checkUpdate(const CheckParam &param,
     return 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002ce64c
-// SYMBOL: _ZN10ffupserver18downloadThreadFuncEPv
+// 0x002ce64c
 void *downloadThreadFunc(void *arg)
 {
     UpdateServerImpl *impl = (UpdateServerImpl *)arg;
@@ -275,8 +264,7 @@ struct ProgressCtx {
     void *ctx;                              // +0x18
 };
 
-// ADDRESS: FIRMWAREEXE 0x002d2fb8
-// SYMBOL: _ZN10ffupserver10progressCBEPvdddd
+// 0x002d2fb8
 int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow)
 {
     (void)ultotal;

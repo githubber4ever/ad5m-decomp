@@ -30,12 +30,8 @@ public:
     static void singleShot(int msec, QObject *receiver, const char *member);
 };
 
-// Qt 4.8.6 QMutex is a single opaque pointer (QMutexPrivate *d), 4B on
-// ARM32; see canonical stub in serial_object.cpp. Empty form made every
-// embedded QMutex 0B, corrupting offsets of following members.
 class QMutex {
 public:
-    void *d;
     void lock();
     void unlock();
 };
@@ -64,11 +60,8 @@ public:
 };
 
 namespace ffsdk {
-// Canonical layout per ffsdk.cpp:162: one pthread_mutex_t (24B on
-// ARM32); empty form made embedded Mutex 0B, corrupting offsets.
 class Mutex {
 public:
-    pthread_mutex_t m_mutex;
     Mutex();
     ~Mutex();
     void lock();
@@ -77,11 +70,8 @@ public:
 }
 
 namespace Json {
-// Canonical 24B layout per ff_batch10_small.cpp; the empty form was 1B,
-// forcing Config::pad1 below to be sized for a fictitious Value.
 class Value {
 public:
-    uint8_t pad[0x18];
     bool isMember(const char *key) const;
     Value &operator[](const char *key);
     uint64_t asUInt64() const;
@@ -90,9 +80,12 @@ public:
 
 extern bool qRegisterResourceData(int version, const unsigned char *tree, const unsigned char *name, const unsigned char *data);
 extern bool qUnregisterResourceData(int version, const unsigned char *tree, const unsigned char *name, const unsigned char *data);
-// qt_resource_*_res/_lang are defined (static, internal linkage) in
-// ff_batch9_utils_app.cpp / ff_batch9_free_funcs.cpp and used only there;
-// extern declarations for them here were unused and linkage-mismatched.
+extern const unsigned char qt_resource_struct_res[];
+extern const unsigned char qt_resource_name_res[];
+extern const unsigned char qt_resource_data_res[];
+extern const unsigned char qt_resource_struct_lang[];
+extern const unsigned char qt_resource_name_lang[];
+extern const unsigned char qt_resource_data_lang[];
 
 extern "C" int curl_global_init(long flags);
 extern "C" void curl_global_cleanup();
@@ -105,8 +98,7 @@ public:
     };
 };
 
-// ADDRESS: FIRMWAREEXE 0x00043004
-// SYMBOL: _ZN11MqttManager12MqttCallbackD0Ev
+// 0x00043004
 MqttManager::MqttCallback::~MqttCallback()
 {
 }
@@ -115,8 +107,8 @@ class Config {
 public:
     uint8_t pad0[0xa8];
     uint64_t m_cmdLastMsgId; // +0xa8
-    Json::Value m_cmdJson;   // +0xb0 (24B -> ends 0xc8)
-    uint8_t pad1[0x228];     // 0xc8 + 0x228 = +0x2f0
+    Json::Value m_cmdJson;   // +0xb0
+    uint8_t pad1[0x23f];
     ffsdk::Mutex m_mutex;    // +0x2f0
 
     static Config *getInstance();
@@ -143,8 +135,7 @@ public:
     ~GetConfigFile();
 };
 
-// ADDRESS: FIRMWAREEXE 0x000f8358
-// SYMBOL: _ZN13GetConfigFileC1Ev
+// 0x000f8358
 GetConfigFile::GetConfigFile()
 {
     m_cfg = Config::getInstance();
@@ -169,8 +160,7 @@ public:
     ~FanRunInfo();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00184b3c
-// SYMBOL: _ZN10FanRunInfoC1Ev
+// 0x00184b3c
 FanRunInfo::FanRunInfo()
 {
     b2 = false; b3 = false; b0 = false; b1 = false;
@@ -178,8 +168,7 @@ FanRunInfo::FanRunInfo()
     b7 = false; b11 = false;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00184b60
-// SYMBOL: _ZN10FanRunInfoD1Ev
+// 0x00184b60
 FanRunInfo::~FanRunInfo()
 {
 }
@@ -192,16 +181,14 @@ public:
     ~VideoNetwork();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0020f8f0
-// SYMBOL: _ZN12VideoNetworkC1El
+// 0x0020f8f0
 VideoNetwork::VideoNetwork(long timeout)
 {
     m_timeout = timeout;
     pthread_mutex_init(&m_mtx, 0);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0020f904
-// SYMBOL: _ZN12VideoNetworkD2Ev
+// 0x0020f904
 VideoNetwork::~VideoNetwork()
 {
     pthread_mutex_destroy(&m_mtx);
@@ -213,8 +200,7 @@ public:
     virtual ~OssLogUploader();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0025d71c
-// SYMBOL: _ZN14OssLogUploaderC2EP7QObject
+// 0x0025d71c
 OssLogUploader::OssLogUploader(QObject *parent) : QObject(parent)
 {
     curl_global_init(3);
@@ -341,11 +327,7 @@ struct Ui_PreBuild {
     QWidget *w24; // +36
 };
 
-class UncompressDialog : public QWidget {
-public:
-    static UncompressDialog *instUncompressDialog;
-    void hide();
-};
+extern QWidget *g_uncompressDialog;
 
 class PreBuild : public QWidget {
 public:
@@ -360,10 +342,10 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0009f494
 void PreBuild::doEndUncompress()
 {
-    if (UncompressDialog::instUncompressDialog) {
-        UncompressDialog::instUncompressDialog->hide();
-        UncompressDialog::instUncompressDialog->close();
-        UncompressDialog::instUncompressDialog = 0;
+    if (g_uncompressDialog) {
+        g_uncompressDialog->setVisible(false);
+        g_uncompressDialog->close();
+        g_uncompressDialog = 0;
     }
     if (m_count > 1) {
         ui->w20->setVisible(true);

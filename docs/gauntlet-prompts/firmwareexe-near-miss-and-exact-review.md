@@ -15,7 +15,7 @@ Ownership boundaries:
 
 First check applicability:
 1. Run `python3 tools/link-worktree-build.py` from repo root.
-2. Verify `build/firmwareexe-rebrew/firmwareExe`, Linaro GCC 4.9.4 (`linaro-arm-4.9.4-g++`), and `build/upstream-libs/qt-4.8.6/include/QtCore/QString` are present. If missing, report skip and stop.
+2. Verify `original/firmwareexe-rebrew/firmwareExe`, Linaro GCC 4.9.4 (`linaro-arm-4.9.4-g++`), and `build/upstream-libs/qt-4.8.6/include/QtCore/QString` are present. If missing, report skip and stop.
 3. Set `REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"` inside `lab/firmwareexe-rebrew/`.
 
 Review and fix:

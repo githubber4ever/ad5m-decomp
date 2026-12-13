@@ -99,22 +99,18 @@ int sunxi_keybox_store(struct sunxi_keybox_input *in)
 	const char *p;
 	char *q;
 
-	if (!in || in->len == 0 || in->len > KEYBOX_TMP_BUF_SIZE)
-		return -1;
-	if (memchr(in->name, '\0', sizeof(in->name)) == NULL)
+	if (in->len == 0)
 		return -1;
 
 	memset(lower_name, 0, sizeof(lower_name));
 	p = in->name;
 	q = lower_name;
-	while (*p && q < lower_name + sizeof(lower_name) - 1) {
+	while (*p) {
 		char c = *p++;
 		if ((uint8_t)(c - 'A') <= 25U)
 			c = (char)(c + 32);
 		*q++ = c;
 	}
-	if (*p)
-		return -1;
 
 	for (i = 0; i < KEYBOX_MAX_ITEMS; i++) {
 		if (keybox_table[i].valid &&
@@ -144,7 +140,6 @@ exist:
 
 found:
 	keybox_table[i].len = in->len;
-	memset(keybox_table[i].name, 0, sizeof(keybox_table[i].name));
 	memcpy(keybox_table[i].name, lower_name, strlen(lower_name));
 	keybox_table[i].data = malloc(in->len);
 	if (!keybox_table[i].data) {
@@ -154,12 +149,8 @@ found:
 	}
 
 	tmp_buf = malloc(KEYBOX_TMP_BUF_SIZE);
-	if (!tmp_buf) {
-		free(keybox_table[i].data);
-		keybox_table[i].data = NULL;
-		keybox_table[i].len = 0;
+	if (!tmp_buf)
 		return -1;
-	}
 
 	if (is_drm_key(lower_name)) {
 		memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);

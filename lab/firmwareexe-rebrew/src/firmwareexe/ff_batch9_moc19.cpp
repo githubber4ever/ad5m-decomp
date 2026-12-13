@@ -6,12 +6,12 @@ class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-class QWidget : public QObject {
+class QDialog : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class UnloadFilament : public QWidget {
+class UnloadFilament : public QDialog {
 public:
     void closeWidget();
     void doLoadProgress();
@@ -34,10 +34,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// ADDRESS: FIRMWAREEXE 0x0026b418
-// SYMBOL: _ZN14UnloadFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
-// ADDRESS: FIRMWAREEXE 0x0026b488
-// SYMBOL: _ZN14UnloadFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// 0x0026b418
+// 0x0026b488
 void UnloadFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -64,4 +62,14 @@ void UnloadFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
         default: ;
         }
     }
+}
+int UnloadFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0) return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 18) qt_static_metacall(this, _c, _id, _a);
+        _id -= 18;
+    }
+    return _id;
 }

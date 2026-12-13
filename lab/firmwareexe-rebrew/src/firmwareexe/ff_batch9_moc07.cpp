@@ -1,14 +1,9 @@
-// TU layout: moc_GuiderStart qt_static_metacall (0x0026d3bc/0x0026d3d4).
-// Sibling GuiderStart::qt_metacall (0x0026d408) lives in moc_metacall.cpp;
-// keep moc unit separate from qt_metacall dispatch unit per moc layout.
-
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
 
 class QObject {
 public:
-    virtual ~QObject();
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
@@ -30,10 +25,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// ADDRESS: FIRMWAREEXE 0x0026d3bc
-// SYMBOL: _ZN11GuiderStart18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
-// ADDRESS: FIRMWAREEXE 0x0026d3d4
-// SYMBOL: _ZN11GuiderStart18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// 0x0026d3bc
+// 0x0026d3d4
 void GuiderStart::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -46,4 +39,16 @@ void GuiderStart::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         }
     }
     (void)_a;
+}
+int GuiderStart::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 3)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 3;
+    }
+    return _id;
 }

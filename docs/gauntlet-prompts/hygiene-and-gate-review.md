@@ -19,11 +19,11 @@ Review and enforce:
    - Zero hardcoded `/home/...` paths in tracked `lab/*/toolchains/*.toml`, `rebrew-project.toml`, or `tools/` scripts (must use portable relative paths).
    - Zero proprietary binaries (`firmwareExe`, `Mainboard-20230831.bin`, `Eboard-20231012.hex`, `optee.bin`, `dsp0.elf`) or `build/` artifacts staged or tracked in git.
 2. `lab/firmwareexe-rebrew/` verification gate
-   - When `build/firmwareexe-rebrew/firmwareExe`, Linaro 4.9.4, and staged Qt 4.8.6 headers are available:
+   - When `original/firmwareexe-rebrew/firmwareExe`, Linaro 4.9.4, and staged Qt 4.8.6 headers are available:
      - Run `make test-firmwareexe` (`rebrew test --all --no-promote`) — must exit 0 with `No status changes.` and zero regressions.
      - Run `REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains" rebrew lint` inside `lab/firmwareexe-rebrew/`.
 3. Cross-lab & repository regression gates
-   - When `build/mcu-rebrew/` and `arm-none-eabi 10.3.1` are available: run `make test-mcu` (`mainboard` 319/319 C TUs, `eboard` 294/294 C TUs, `build-stock-mcu.py --target all --verify` ALL 3 PASS).
+   - When `original/mcu-rebrew/` and `arm-none-eabi 10.3.1` are available: run `make test-mcu` (`mainboard` 319/319 C TUs, `eboard` 294/294 C TUs, `build-stock-mcu.py --target all --verify` ALL 3 PASS).
    - Run `make check-diagrams` (`tools/docs/render-diagrams.py --check`) — must exit 0.
    - Run `make test-release` (`pytest -q tests/release/test_ad5m_tools.py tests/release/test_stock_boot_img.py tests/release/test_stock_disk_image.py`) — must exit 0.
    - Check shell syntax (`bash -n tools/setup.sh`) and Python syntax (`python3 -m py_compile tools/link-worktree-build.py`).

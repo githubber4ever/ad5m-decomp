@@ -91,7 +91,7 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
 
 def main(argv: list[str] | None = None) -> int:
     repo_root = Path(__file__).resolve().parents[2]
-    default_out = repo_root / "build" / "firmwareexe-rebrew" / "firmwareExe"
+    default_out = repo_root / "original" / "firmwareexe-rebrew" / "firmwareExe"
 
     parser = argparse.ArgumentParser(
         description="Extract software/firmwareExe from a FlashForge OTA tarball into build/firmwareexe-rebrew/."

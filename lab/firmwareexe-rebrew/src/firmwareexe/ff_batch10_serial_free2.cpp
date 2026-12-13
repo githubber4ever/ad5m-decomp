@@ -60,36 +60,7 @@ static __attribute__((used)) void writeCrashToFd(int fd, int sig, siginfo_t *inf
 }
 
 // ============================================================
-// 2. registerCrashHandlers (0x000cd328, 140B)
-// ============================================================
-
-extern void crashSignalHandler(int sig, siginfo_t *info, void *ctx);
-
-// ADDRESS: FIRMWAREEXE 0x000cd328
-// SYMBOL: registerCrashHandlers
-extern "C" void registerCrashHandlers()
-{
-    struct sigaction sa;
-    memset(&sa, 0, sizeof(sa));
-    sa.sa_sigaction = crashSignalHandler;
-    sa.sa_flags = SA_SIGINFO | SA_NODEFER;
-    sigemptyset(&sa.sa_mask);
-    sigaddset(&sa.sa_mask, SIGSEGV);
-    sigaddset(&sa.sa_mask, SIGABRT);
-    sigaddset(&sa.sa_mask, SIGFPE);
-    sigaddset(&sa.sa_mask, SIGILL);
-    sigaddset(&sa.sa_mask, SIGBUS);
-
-    int sigs[5] = { SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS };
-    for (int i = 0; i < 5; ++i) {
-        if (sigaction(sigs[i], &sa, 0) < 0) {
-            write(2, "registerCrashHandlers: sigaction failed\n", 40);
-        }
-    }
-}
-
-// ============================================================
-// 3. base64Encode (0x001b0568, 528B)
+// 2. base64Encode (0x001b0568, 528B)
 // ============================================================
 
 extern const std::string base64_chars;
@@ -138,7 +109,7 @@ int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std:
 }
 
 // ============================================================
-// 4. UrlSaveBase64::base64Encode (0x0020f478, 528B)
+// 3. UrlSaveBase64::base64Encode (0x0020f478, 528B)
 // ============================================================
 
 namespace UrlSaveBase64 {
@@ -189,7 +160,7 @@ int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std:
 }
 
 // ============================================================
-// 5. WIFINAMESPACE::Wifi::exec_cmd_get_output (0x000d7200, 364B)
+// 4. WIFINAMESPACE::Wifi::exec_cmd_get_output (0x000d7200, 364B)
 // ============================================================
 
 enum QtMsgType {
@@ -243,7 +214,7 @@ int WIFINAMESPACE::Wifi::exec_cmd_get_output(const std::string &cmd, std::string
 }
 
 // ============================================================
-// 6. IsPointOnLine (0x00243dd4, 252B) — aligned to 4 mod 8
+// 5. IsPointOnLine (0x00243dd4, 252B) — aligned to 4 mod 8
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x00243dd4
@@ -259,7 +230,7 @@ bool IsPointOnLine(double px0, double py0, double px1, double py1, double px2, d
 }
 
 // ============================================================
-// 7. joinHeaders (0x001d56a4, 116B)
+// 6. joinHeaders (0x001d56a4, 116B)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x001d56a4
@@ -277,7 +248,7 @@ static __attribute__((used)) std::string joinHeaders(const std::vector<std::stri
 }
 
 // ============================================================
-// 8-11. AliLiveUrlGenerator::md5_hash, generateAuthKey, generateHLSAuthKey, generateHLSPlayUrl
+// 7-10. AliLiveUrlGenerator::md5_hash, generateAuthKey, generateHLSAuthKey, generateHLSPlayUrl
 // ============================================================
 
 extern "C" unsigned char *MD5(const unsigned char *d, size_t n, unsigned char *md);
@@ -330,20 +301,36 @@ std::string AliLiveUrlGenerator::generateHLSAuthKey(const std::string &appName, 
 }
 
 // ============================================================
-// 11. AliLiveUrlGenerator::generateHLSPlayUrl (cont.) (0x00263820, 892B)
+// 10. registerCrashHandlers (0x000cd328, 140B)
 // ============================================================
 
-// ADDRESS: FIRMWAREEXE 0x00263820
-// SYMBOL: _ZNK19AliLiveUrlGenerator18generateHLSPlayUrlERKSsS1_j
-std::string AliLiveUrlGenerator::generateHLSPlayUrl(const std::string &appName, const std::string &streamName, unsigned int expireSeconds) const
+extern void crashSignalHandler(int sig, siginfo_t *info, void *ctx);
+
+// ADDRESS: FIRMWAREEXE 0x000cd328
+// SYMBOL: registerCrashHandlers
+extern "C" void registerCrashHandlers()
 {
-    long timestamp = time(0) + expireSeconds;
-    std::string authKey = generateHLSAuthKey(appName, streamName, timestamp, m_playKey);
-    return "http://" + m_playDomain + "/" + appName + "/" + streamName + ".m3u8?auth_key=" + authKey;
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_sigaction = crashSignalHandler;
+    sa.sa_flags = SA_SIGINFO | SA_NODEFER;
+    sigemptyset(&sa.sa_mask);
+    sigaddset(&sa.sa_mask, SIGSEGV);
+    sigaddset(&sa.sa_mask, SIGABRT);
+    sigaddset(&sa.sa_mask, SIGFPE);
+    sigaddset(&sa.sa_mask, SIGILL);
+    sigaddset(&sa.sa_mask, SIGBUS);
+
+    int sigs[5] = { SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS };
+    for (int i = 0; i < 5; ++i) {
+        if (sigaction(sigs[i], &sa, 0) < 0) {
+            write(2, "registerCrashHandlers: sigaction failed\n", 40);
+        }
+    }
 }
 
 // ============================================================
-// 12. QrencodeApp::convertToGrayImage (0x001ac584, 476B) — aligned to 4 mod 8
+// 11. QrencodeApp::convertToGrayImage (0x001ac584, 476B) — aligned to 4 mod 8
 // ============================================================
 
 namespace Qt {
@@ -434,4 +421,17 @@ QImage QrencodeApp::convertToGrayImage(const QImage &src)
         }
     }
     return gray;
+}
+
+// ============================================================
+// 11. AliLiveUrlGenerator::generateHLSPlayUrl (0x00263820, 892B)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x00263820
+// SYMBOL: _ZNK19AliLiveUrlGenerator18generateHLSPlayUrlERKSsS1_j
+std::string AliLiveUrlGenerator::generateHLSPlayUrl(const std::string &appName, const std::string &streamName, unsigned int expireSeconds) const
+{
+    long timestamp = time(0) + expireSeconds;
+    std::string authKey = generateHLSAuthKey(appName, streamName, timestamp, m_playKey);
+    return "http://" + m_playDomain + "/" + appName + "/" + streamName + ".m3u8?auth_key=" + authKey;
 }

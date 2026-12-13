@@ -48,9 +48,6 @@ int efuse_set_security_mode(void);
 int efuse_check_permit(efuse_key_map_new_t *key_map, int burn_flag);
 
 int sunxi_efuse_read(const char *key_name, void *rd_buf);
-/* rd_len and rd_buf must be non-NULL: on success *rd_len receives the byte
- * count returned by sunxi_efuse_read(), which never exceeds 255 (largest
- * efuse key is 32 bytes), so the uint8_t truncation cannot lose data. */
 int sunxi_efuse_read_key(const char *key_name, uint8_t *rd_len,
 			 uint8_t *rd_buf);
 int sunxi_efuse_write(efuse_key_info_t *key_info);

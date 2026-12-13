@@ -106,7 +106,7 @@ def build_arm32_elf(raw: bytes, base_va: int) -> bytes:
 def main(argv: list[str] | None = None) -> int:
     default_out = (
         Path(__file__).resolve().parent.parent.parent
-        / "build"
+        / "original"
         / "optee-rebrew"
         / "stock-optee.elf"
     )

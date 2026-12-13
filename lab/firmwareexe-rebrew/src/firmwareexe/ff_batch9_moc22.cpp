@@ -4,14 +4,9 @@ struct QMetaObject {
 };
 class QObject {
 public:
-    virtual ~QObject();
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-class QWidget : public QObject {
-public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-};
-class QDialog : public QWidget {
+class QDialog : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
@@ -30,10 +25,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// ADDRESS: FIRMWAREEXE 0x0026cc3c
-// SYMBOL: _ZN15PlayCameraVideo18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
-// ADDRESS: FIRMWAREEXE 0x0026cc88
-// SYMBOL: _ZN15PlayCameraVideo18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// 0x0026cc3c
+// 0x0026cc88
 void PlayCameraVideo::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -41,12 +34,12 @@ void PlayCameraVideo::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int 
         switch (_id) {
         case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
         case 1: QMetaObject::activate(_t, &staticMetaObject, 1, 0); break;
-        case 2: _t->slot_copyFinished(); break;
-        case 3: _t->slot_copyFail(); break;
-        case 4: _t->on_back_clicked(); break;
-        case 5: _t->on_exportBtn_clicked(); break;
-        case 6: _t->on_delectBtn_clicked(); break;
-        case 7: _t->on_playBtn_clicked(); break;
+        case 2: _t->on_back_clicked(); break;
+        case 3: _t->on_exportBtn_clicked(); break;
+        case 4: _t->on_delectBtn_clicked(); break;
+        case 5: _t->on_playBtn_clicked(); break;
+        case 6: _t->slot_copyFinished(); break;
+        case 7: _t->slot_copyFail(); break;
         default: ;
         }
     }

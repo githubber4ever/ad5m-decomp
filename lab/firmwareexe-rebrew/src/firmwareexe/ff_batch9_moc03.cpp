@@ -4,7 +4,6 @@ struct QMetaObject {
 
 class QObject {
 public:
-    virtual ~QObject();
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
@@ -18,7 +17,7 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class FlashConfig : public QWidget {
+class FlashConfig : public QDialog {
 public:
     void on_switchStatus_clicked();
     void printerNameChange();
@@ -26,10 +25,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// ADDRESS: FIRMWAREEXE 0x0026b54c
-// SYMBOL: _ZN11FlashConfig18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
-// ADDRESS: FIRMWAREEXE 0x0026b564
-// SYMBOL: _ZN11FlashConfig18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// 0x0026b54c
+// 0x0026b564
 void FlashConfig::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -42,4 +39,14 @@ void FlashConfig::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         }
     }
     (void)_a;
+}
+int FlashConfig::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0) return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 3) qt_static_metacall(this, _c, _id, _a);
+        _id -= 3;
+    }
+    return _id;
 }

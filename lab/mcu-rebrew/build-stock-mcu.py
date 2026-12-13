@@ -31,7 +31,11 @@ TOOLCHAIN_BIN = (
     REPO_ROOT / "build" / "toolchains" / "gcc-arm-none-eabi-10.3-2021.10" / "bin"
 )
 OUT_DIR = REPO_ROOT / "build" / "mcu-rebrew" / "out"
-REF_DIR = REPO_ROOT / "build" / "mcu-rebrew"
+REF_DIR = (
+    REPO_ROOT / "original" / "mcu-rebrew"
+    if (REPO_ROOT / "original" / "mcu-rebrew").is_dir()
+    else REPO_ROOT / "build" / "mcu-rebrew"
+)
 
 COMMON_CFLAGS = [
     "-mcpu=cortex-m4",

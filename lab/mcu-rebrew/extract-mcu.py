@@ -235,7 +235,7 @@ def verify_sha256(name: str, data: bytes, allow_any: bool) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     repo_root = Path(__file__).resolve().parents[2]
-    default_out = repo_root / "build" / "mcu-rebrew"
+    default_out = repo_root / "original" / "mcu-rebrew"
 
     parser = argparse.ArgumentParser(
         description=(

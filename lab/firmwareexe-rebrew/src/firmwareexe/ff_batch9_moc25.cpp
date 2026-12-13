@@ -1,7 +1,3 @@
-// TU layout: moc_SetTempDialog qt_static_metacall (0x0026b120/0x0026b1d4).
-// Sibling SetTempDialog::qt_metacall (0x0026b234) lives in moc_metacall.cpp;
-// keep moc unit separate from qt_metacall dispatch unit per moc layout.
-
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
@@ -10,12 +6,7 @@ class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-class QWidget : public QObject {
-public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-};
-
-class QDialog : public QWidget {
+class QDialog : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
@@ -23,7 +14,7 @@ public:
 class SetTempDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
-    inline void sig_sendValue(int _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
+    inline void sig_val(int _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
     void on_decrease_clicked();
     void on_increase_clicked();
     void on_ok_clicked();
@@ -46,16 +37,14 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// ADDRESS: FIRMWAREEXE 0x0026b120
-// SYMBOL: _ZN13SetTempDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
-// ADDRESS: FIRMWAREEXE 0x0026b1d4
-// SYMBOL: _ZN13SetTempDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// 0x0026b120
+// 0x0026b1d4
 void SetTempDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
         SetTempDialog *_t = static_cast<SetTempDialog *>(_o);
         switch (_id) {
-        case 0: _t->sig_sendValue((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 0: _t->sig_val((*reinterpret_cast< int(*)>(_a[1]))); break;
         case 1: _t->on_decrease_clicked(); break;
         case 2: _t->on_increase_clicked(); break;
         case 3: _t->on_ok_clicked(); break;
@@ -78,4 +67,14 @@ void SetTempDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _i
         default: ;
         }
     }
+}
+int SetTempDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0) return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 20) qt_static_metacall(this, _c, _id, _a);
+        _id -= 20;
+    }
+    return _id;
 }

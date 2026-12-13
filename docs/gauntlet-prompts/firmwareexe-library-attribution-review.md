@@ -19,7 +19,7 @@ Ownership boundaries:
 
 First check applicability:
 1. Run `python3 tools/link-worktree-build.py` from repo root.
-2. Verify `third_party/` submodules are initialized (`make setup-submodules` if needed), `build/upstream-libs/qt-4.8.6/include` is staged (`make setup-qt`), and `build/firmwareexe-rebrew/firmwareExe` + Linaro 4.9.4 are present. If missing, report skip and stop.
+2. Verify `third_party/` submodules are initialized (`make setup-submodules` if needed), `build/upstream-libs/qt-4.8.6/include` is staged (`make setup-qt`), and `original/firmwareexe-rebrew/firmwareExe` + Linaro 4.9.4 are present. If missing, report skip and stop.
 3. Set `REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"` inside `lab/firmwareexe-rebrew/`.
 
 Review and execute:

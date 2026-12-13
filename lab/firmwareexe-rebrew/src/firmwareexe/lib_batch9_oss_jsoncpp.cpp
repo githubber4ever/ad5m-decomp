@@ -131,8 +131,6 @@ public:
 
 Value::CZString::CZString(ArrayIndex index) : cstr_(0), index_(index) {}
 
-// ADDRESS: FIRMWAREEXE 0x0033a3c0
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value8CZString4swapERS3_
 void Value::CZString::swap(CZString &other) {
     std::swap(cstr_, other.cstr_);
     std::swap(index_, other.index_);
@@ -213,8 +211,6 @@ void Value::setComment(const char *comment, CommentPlacement placement) {
     setComment(comment, strlen(comment), placement);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0033d728
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value10setCommentERKSsNS1_16CommentPlacementE
 void Value::setComment(const std::string &comment, CommentPlacement placement) {
     setComment(comment.data(), comment.length(), placement);
 }
@@ -228,8 +224,6 @@ protected:
     bool isNull_;
 };
 
-// ADDRESS: FIRMWAREEXE 0x00339ac8
-// SYMBOL: _ZNK12AlibabaCloud3OSS4Json17ValueIteratorBase7isEqualERKS2_
 bool ValueIteratorBase::isEqual(const ValueIteratorBase &other) const {
     if (isNull_) {
         return other.isNull_;
@@ -248,16 +242,10 @@ public:
     virtual ~CharReader();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00341f98
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReaderC1Ev
 CharReader::CharReader() {}
 
-// ADDRESS: FIRMWAREEXE 0x00341d10
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReaderD1Ev
 CharReader::~CharReader() {}
 
-// ADDRESS: FIRMWAREEXE 0x003420a4
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReader7FactoryC1Ev
 CharReader::Factory::Factory() {}
 
 class Writer {
@@ -266,12 +254,8 @@ public:
     virtual ~Writer();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0034216c
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json6WriterC1Ev
 Writer::Writer() {}
 
-// ADDRESS: FIRMWAREEXE 0x0033ea34
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json6WriterD1Ev
 Writer::~Writer() {}
 
 class StreamWriter {
@@ -285,16 +269,10 @@ public:
     virtual ~StreamWriter();
 };
 
-// ADDRESS: FIRMWAREEXE 0x0034126c
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json12StreamWriterD1Ev
 StreamWriter::~StreamWriter() {}
 
-// ADDRESS: FIRMWAREEXE 0x00342198
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json12StreamWriter7FactoryC1Ev
 StreamWriter::Factory::Factory() {}
 
-// ADDRESS: FIRMWAREEXE 0x003412c0
-// ADDRESS: FIRMWAREEXE 0x003412f4
 StreamWriter::Factory::~Factory() {}
 
 class CharReaderBuilder : public CharReader::Factory {
@@ -327,13 +305,9 @@ private:
     int kind_;
 };
 
-// ADDRESS: FIRMWAREEXE 0x00346a88
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json12PathArgumentC1ERKS2_
-PathArgument::PathArgument(const PathArgument &other) : key_(other.key_), index_(other.index_), kind_(other.kind_) {}
+PathArgument::PathArgument(const PathArgument &other) = default;
 
-// ADDRESS: FIRMWAREEXE 0x00347f94
-// SYMBOL: _ZN12AlibabaCloud3OSS4Json12PathArgumentC1EOS2_
-PathArgument::PathArgument(PathArgument &&other) : key_(std::move(other.key_)), index_(other.index_), kind_(other.kind_) {}
+PathArgument::PathArgument(PathArgument &&other) = default;
 
 } // namespace Json
 } // namespace OSS
