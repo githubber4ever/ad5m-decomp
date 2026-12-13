@@ -15,6 +15,16 @@
 // rebrew-functions.toml / DEPENDENCIES.md). Non-PIC twin of
 // lib_batch9_oss_jsoncpp.cpp (-fPIC subset); do not merge across
 // the PIC boundary. No FUNCTION rows in this TU.
+// TU layout (consolidation review): class/free bodies inside the
+// namespace in VA order 0x00336078..0x00341f7c, InRange
+// instantiations 0x00341b50..0x00341c20 after the template def.
+// The five free-function bodies at EOF (0x00333d38..0x0033ea10)
+// stay after the namespace close: their qualified definitions
+// (AlibabaCloud::OSS::Json::getDecimalPoint etc., required by
+// rebrew's textual anchor-name check) are illegal inside the
+// namespace ("explicit qualification in declaration", verified),
+// and unqualified spellings inside fail that check and skip the
+// rows. Flags/bodies/annotations unchanged; -O0 non-PIC only.
 namespace AlibabaCloud {
 namespace OSS {
 namespace Json {

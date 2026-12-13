@@ -51,10 +51,15 @@ public:
 // TU layout: single -O2 (-std=gnu++11) batch TU; bodies in VA order
 // grouped by owning class (MoreInfo cluster 0x0008ca3c..0x00090b0c,
 // Config 0x000ec878, UpdateManager, GlobalApplication, CameraFacade).
-// Original per-class TUs:
+// Original per-class TUs (firmwareExe .rodata source strings via
+// `rebrew source units`: ../source/UI/moreInfo.cpp,
+// ../source/config/Config.cpp, ../source/common/UpdateManager.cpp,
+// ../source/videoStreamer/CameraFacade.cpp):
 // moreInfo.cpp (MoreInfo cluster), Config/GlobalApplication/
 // CameraFacade/UpdateManager each own remaining bodies in their
-// batch clusters; moc bodies live in the moc TUs.
+// batch clusters; moc bodies live in the moc TUs. No split/merge
+// without rebinding file= in rebrew-functions.toml (rebrew source
+// rehome); bodies/flags unchanged.
 
 // ============================================================
 // Config decl hoisted: MoreInfo bodies call Config getters via

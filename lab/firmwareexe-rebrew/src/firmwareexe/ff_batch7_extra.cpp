@@ -15,7 +15,11 @@
 // PreBuild 0x9f494, NetworkWifi 0xdc76c, Config/GetConfigFile
 // 0xecb18..0xf8358, filament dialogs 0x119654..0x1a6a58, FanRunInfo
 // 0x184b3c, MachineInfo 0x19ed7c, VideoNetwork 0x20f8f0, OssLogUploader
-// 0x25d71c). Original per-class TUs (mainwindow.cpp, moreInfo.cpp, ...)
+// 0x25d71c). Original per-class TUs (firmwareExe .rodata source
+// strings via `rebrew source units`: ../source/mainWindow.cpp,
+// ../source/UI/moreInfo.cpp, ../source/UI/settings.cpp,
+// ../source/app/appClient.cpp, ../source/UI/networkWifi.cpp,
+// ../source/UI/machineInfo.cpp)
 // map to the ff_batchNN class clusters; moc_* bodies for these classes
 // live in the moc_* TUs (moc_meta_object/moc_metacall/moc_metacast) and
 // ff_batch9_mocNN.cpp - do not fold them in here. All 22 rows share

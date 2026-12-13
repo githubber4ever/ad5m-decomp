@@ -12,6 +12,9 @@
 #include <vector>
 
 // TU layout (consolidated): -O2 -std=gnu++11 -ffunction-sections net/cloud
+// (stock paths via `rebrew source units`: ../source/common/
+// UpdateManager.cpp, ../source/common/DownLoadFile.cpp,
+// ../source/app/appClient.cpp, ../source/app/nimManager.cpp)
 // cluster (rebrew-functions.toml: 18 file-bound rows plus the bare
 // 0x001dec3c GlobalDomainManager ctor row, all sharing these cflags and
 // verified RELOC; the bare row has no file/kind fields, so `rebrew test

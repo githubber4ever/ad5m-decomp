@@ -302,6 +302,14 @@ struct StatusDetail {
     StatusDetail &operator=(const StatusDetail &other);
 };
 
+// StatusDetail anchors stay bare-VA comments (0x002ca0f0 C1Ev,
+// 0x002ca4cc C1ERKS_, 0x002ca7b4 aSERKS_; toml file= this TU):
+// format-3 ADDRESS: above `= default;` definitions is rejected by
+// rebrew ("address must precede exactly one declaration" -- its
+// C++ header extractor stops at ';' with no '{' body). Verified:
+// rebrew test resolves all three RELOC via metadata name binding.
+// Do not convert to ADDRESS: without rewriting the bodies.
+
 // 0x002ca0f0
 StatusDetail::StatusDetail() = default;
 
