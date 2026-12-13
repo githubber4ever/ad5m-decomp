@@ -132,7 +132,16 @@ public:
 // GuiderWifi::hideOneLableDialog
 // ============================================================
 
-extern QWidget *g_oneLableDialog;
+// firmwareExe .symtab: _ZN15WaitMovieDialog19instWaitMovieDialogE
+// @0x6a1dfc, OBJECT GLOBAL sec26 (.bss), size 4. No g_oneLableDialog
+// symbol exists (see ff_batch7_ui2.cpp NetworkWifi::closeOneLabelDialog
+// @0xdc678 and ff_batch11_dialogs.cpp GuiderWifi::openOneLabelDialog
+// @0x00237754, both load 0x6a1dfc). Declared via WaitMovieDialog below
+// so the reference emits the same anchor as the sibling TUs.
+class WaitMovieDialog : public QWidget {
+public:
+    static WaitMovieDialog *instWaitMovieDialog;
+};
 
 class GuiderWifi {
 public:
@@ -155,9 +164,9 @@ public:
 void GuiderWifi::hideOneLableDialog()
 {
     showList();
-    if (g_oneLableDialog) {
-        g_oneLableDialog->close();
-        g_oneLableDialog = 0;
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
     }
     QCoreApplication::processEvents();
     if (m_count <= 6) {

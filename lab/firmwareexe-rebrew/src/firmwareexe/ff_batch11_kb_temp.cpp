@@ -8,7 +8,12 @@
 #include <QtGui/QWidget>
 #include <stdint.h>
 
-extern QString ICON_PATH;
+// Stock TUs each own a file-local ICON_PATH (_ZL9ICON_PATH, 4B in
+// .bss; 173 such copies in .symtab, no GLOBAL _Z9ICON_PATH exists).
+// Keep this TU's copy file-local too, not extern (see
+// ff_batch11_moreinfo.cpp, ff_batch11_dialogs.cpp,
+// ff_batch11_print_wifi.cpp).
+static QString ICON_PATH;
 
 namespace Ui {
 class CustomTemp {

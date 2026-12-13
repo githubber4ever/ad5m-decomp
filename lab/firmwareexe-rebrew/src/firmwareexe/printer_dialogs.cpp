@@ -26,6 +26,8 @@ public:
     virtual void v1();
     virtual void v2();
     virtual void v3();
+    // Stock slot 4 (see ff_batch7_ui2.cpp QWidget layout).
+    virtual void hide();
     virtual void v4();
     virtual void v5();
     virtual void v6();
@@ -81,6 +83,10 @@ public:
 
     CustomTemp(QWidget *parent = 0);
     void on_cancel_clicked();
+    // firmwareExe .symtab: _ZN10CustomTemp14instCustomTempE @0x6a2190,
+    // OBJECT GLOBAL sec26 (.bss), size 4. No g_customTemp symbol exists
+    // (see ff_batch7_extra.cpp SelectFilament::on_defineType_clicked).
+    static CustomTemp *instCustomTemp;
 };
 
 // ADDRESS: FIRMWAREEXE 0x0017d7d8
@@ -114,10 +120,12 @@ class SelectFilament : public QWidget {
 public:
     uint8_t pad0[0x1c];
     SelectFilament(QWidget *parent = 0);
+    // firmwareExe .symtab: _ZN14SelectFilament18instSelectFilamentE
+    // @0x6a2068, OBJECT GLOBAL sec26 (.bss), size 4. No g_selectFilament
+    // symbol exists (see ff_batch7_extra.cpp / ff_batch8_ui_dialogs.cpp,
+    // LoadFilament::on_showFilamentType_clicked loads 0x6a2068).
+    static SelectFilament *instSelectFilament;
 };
-
-extern SelectFilament *g_selectFilament;
-extern CustomTemp *g_customTemp;
 
 class UnloadFilament : public QWidget {
 public:
@@ -154,10 +162,10 @@ void UnloadFilament::on_close_clicked()
 // SYMBOL: _ZN14UnloadFilament27on_showFilamentType_clickedEv
 void UnloadFilament::on_showFilamentType_clicked()
 {
-    if (!g_selectFilament) {
-        g_selectFilament = new SelectFilament(0);
-        g_selectFilament->setVisible(true);
-        QObject::connect(g_selectFilament, "2confirmType(Filament_Type,int)",
+    if (!SelectFilament::instSelectFilament) {
+        SelectFilament::instSelectFilament = new SelectFilament(0);
+        SelectFilament::instSelectFilament->setVisible(true);
+        QObject::connect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)",
                          this, "1confirmType(Filament_Type,int)");
     }
 }
@@ -166,7 +174,7 @@ void UnloadFilament::on_showFilamentType_clicked()
 // SYMBOL: _ZN14UnloadFilament11confirmTypeE13Filament_Typei
 void UnloadFilament::confirmType(Filament_Type type, int temp)
 {
-    QObject::disconnect(g_selectFilament, "2confirmType(Filament_Type,int)",
+    QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)",
                         this, "1confirmType(Filament_Type,int)");
     showFilamentType(type);
     m_targetTemp = temp;
@@ -248,10 +256,10 @@ void UnloadFilament::on_btnPET_CF_clicked()
 // SYMBOL: _ZN14UnloadFilament21on_defineType_clickedEv
 void UnloadFilament::on_defineType_clicked()
 {
-    if (!g_customTemp) {
-        g_customTemp = new CustomTemp(0);
-        g_customTemp->setVisible(true);
-        QObject::connect(g_customTemp, "2sig_sendValue(int)",
+    if (!CustomTemp::instCustomTemp) {
+        CustomTemp::instCustomTemp = new CustomTemp(0);
+        CustomTemp::instCustomTemp->setVisible(true);
+        QObject::connect(CustomTemp::instCustomTemp, "2sig_sendValue(int)",
                          this, "1getTempValue(int)");
     }
 }
@@ -262,7 +270,7 @@ void UnloadFilament::getTempValue(int temp)
 {
     m_targetTemp = temp;
     showFilamentType(Filament_Custom);
-    QObject::disconnect(g_customTemp, "2sig_sendValue(int)",
+    QObject::disconnect(CustomTemp::instCustomTemp, "2sig_sendValue(int)",
                         this, "1getTempValue(int)");
 }
 
@@ -430,16 +438,21 @@ class GuiderStart : public QWidget {
 public:
     uint8_t pad0[0x14];
     GuiderStart(QWidget *parent = 0);
+    // firmwareExe .symtab sec26 (.bss) 4B OBJECT
+    // _ZN11GuiderStart15instGuiderStartE @0x6a2214. No g_guiderStart
+    // symbol exists (see ff_batch7_app.cpp).
+    static GuiderStart *instGuiderStart;
 };
 
 class GuiderFilament : public QWidget {
 public:
     uint8_t pad0[0x3c];
     GuiderFilament(QWidget *parent = 0);
+    // firmwareExe .symtab: _ZN14GuiderFilament18instGuiderFilamentE
+    // @0x6a2228 size 4 .bss. No g_guiderFilament symbol exists
+    // (see ff_batch8_ui_dialogs.cpp).
+    static GuiderFilament *instGuiderFilament;
 };
-
-extern GuiderStart *g_guiderStart;
-extern GuiderFilament *g_guiderFilament;
 
 class GuiderLevelPrint : public QWidget {
 public:
@@ -447,6 +460,10 @@ public:
     Ui_GuiderLevelPrint *ui; // +0x14
     uint8_t pad1[0x150];
 
+    // firmwareExe .symtab: _ZN16GuiderLevelPrint20instGuiderLevelPrintE
+    // @0x6a223c, 4B .bss. No g_guiderLevelPrint symbol exists
+    // (see ff_batch7_app.cpp).
+    static GuiderLevelPrint *instGuiderLevelPrint;
     GuiderLevelPrint(QWidget *parent = 0);
     void on_zAutoStop_clicked();
     void on_zAutoAgain_clicked();
@@ -458,9 +475,9 @@ public:
 // SYMBOL: _ZN16GuiderLevelPrint20on_zAutoStop_clickedEv
 void GuiderLevelPrint::on_zAutoStop_clicked()
 {
-    if (!g_guiderFilament) {
-        g_guiderFilament = new GuiderFilament(0);
-        g_guiderFilament->setVisible(true);
+    if (!GuiderFilament::instGuiderFilament) {
+        GuiderFilament::instGuiderFilament = new GuiderFilament(0);
+        GuiderFilament::instGuiderFilament->setVisible(true);
     }
     close();
 }
@@ -479,10 +496,10 @@ void GuiderLevelPrint::on_zAutoAgain_clicked()
 // SYMBOL: _ZN16GuiderLevelPrint15on_back_clickedEv
 void GuiderLevelPrint::on_back_clicked()
 {
-    if (!g_guiderStart) {
-        g_guiderStart = new GuiderStart(0);
+    if (!GuiderStart::instGuiderStart) {
+        GuiderStart::instGuiderStart = new GuiderStart(0);
     }
-    g_guiderStart->setVisible(true);
+    GuiderStart::instGuiderStart->setVisible(true);
     close();
 }
 
@@ -490,19 +507,33 @@ void GuiderLevelPrint::on_back_clicked()
 // SYMBOL: _ZN16GuiderLevelPrint15on_drop_clickedEv
 void GuiderLevelPrint::on_drop_clicked()
 {
-    if (!g_guiderFilament) {
-        g_guiderFilament = new GuiderFilament(0);
-        g_guiderFilament->setVisible(true);
+    if (!GuiderFilament::instGuiderFilament) {
+        GuiderFilament::instGuiderFilament = new GuiderFilament(0);
+        GuiderFilament::instGuiderFilament->setVisible(true);
     }
     close();
 }
 
-extern QWidget *g_oneLableDialog;
-extern GuiderLevelPrint *g_guiderLevelPrint;
+// GuiderWifi::closeOneLabelDialog closes this TU-class's own label
+// dialog via WaitMovieDialog::instWaitMovieDialog (see
+// ff_batch11_dialogs.cpp openOneLabelDialog @0x00237754 and
+// ff_batch7_ui2.cpp NetworkWifi::closeOneLabelDialog @0xdc678: load
+// _ZN15WaitMovieDialog19instWaitMovieDialogE @0x6a1dfc, size 4, .bss).
+// No g_oneLableDialog symbol exists; OneLableDialog's own singleton
+// _ZN14OneLableDialog20instOneLableDialogE is a distinct static used
+// by MainWindow (ff_batch11_mainwindow.cpp).
 
 struct Ui_GuiderWifi {
     uint8_t pad0[0x34];
     QWidget *w34; // +0x34
+};
+
+class WaitMovieDialog : public QWidget {
+public:
+    // _ZN15WaitMovieDialog19instWaitMovieDialogE @0x6a1dfc, size 4,
+    // .bss (see ff_batch7_ui2.cpp NetworkWifi::closeOneLabelDialog,
+    // ff_batch11_dialogs.cpp GuiderWifi::openOneLabelDialog).
+    static WaitMovieDialog *instWaitMovieDialog;
 };
 
 class GuiderWifi : public QWidget {
@@ -541,9 +572,10 @@ public:
 // SYMBOL: _ZN10GuiderWifi19closeOneLabelDialogEv
 void GuiderWifi::closeOneLabelDialog()
 {
-    if (g_oneLableDialog) {
-        g_oneLableDialog->close();
-        g_oneLableDialog = 0;
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        QWidget *w = WaitMovieDialog::instWaitMovieDialog;
+        WaitMovieDialog::instWaitMovieDialog = 0;
+        w->hide();
     }
 }
 
@@ -582,10 +614,10 @@ void GuiderWifi::changeUIForWIFIConnected(QString ssid)
 // SYMBOL: _ZN10GuiderWifi15on_drop_clickedEv
 void GuiderWifi::on_drop_clicked()
 {
-    if (!g_guiderLevelPrint) {
-        g_guiderLevelPrint = new GuiderLevelPrint(0);
+    if (!GuiderLevelPrint::instGuiderLevelPrint) {
+        GuiderLevelPrint::instGuiderLevelPrint = new GuiderLevelPrint(0);
     }
-    g_guiderLevelPrint->setVisible(true);
+    GuiderLevelPrint::instGuiderLevelPrint->setVisible(true);
     close();
 }
 
