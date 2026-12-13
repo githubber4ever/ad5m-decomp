@@ -82,10 +82,12 @@ public:
     // Stock _ZTVN12AlibabaCloud3OSS8tinyxml27XMLNodeE (0x0069e040, 80B,
     // .data.rel.ro): slots 0-11 To* (non-const then const), 12-14
     // __cxa_pure_virtual ShallowClone/ShallowEqual/Accept, 15-16 NULL
-    // (derived D1/D0) in abstract base, 17 ParseDeep(symbol 0x0034b159).
-    // Dtor must sit between Accept and ParseDeep; declaring it first
-    // or omitting it yields 68B derived vtables whose slot 15 dispatches
-    // to Accept, not D1 (stock derived vtables are 80B, cf. tinyxml2.cpp).
+    // (__cxa_pure_virtual) in abstract base, 17 ParseDeep(symbol 0x0034b159).
+    // Dtor must sit between Accept and ParseDeep and be pure (=0, cf.
+    // canonical tinyxml2.cpp): a non-pure dtor emits weak D1/D0 entries
+    // in this abstract base vtable instead of NULL,NULL, and declaring
+    // it first or omitting it yields 68B derived vtables whose slot 15
+    // dispatches to Accept, not D1 (stock derived vtables are 80B).
     XMLDocument *_document;  // +0x04
     XMLNode *_parent;        // +0x08
     mutable StrPair _value;  // +0x0c (12 bytes -> ends at 0x18)
@@ -112,7 +114,7 @@ public:
     virtual XMLNode *ShallowClone(XMLDocument *document) const = 0;
     virtual bool ShallowEqual(const XMLNode *compare) const = 0;
     virtual bool Accept(XMLVisitor *visitor) const = 0;
-    virtual ~XMLNode();
+    virtual ~XMLNode() = 0;
     virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
 
     const char *Value() const;

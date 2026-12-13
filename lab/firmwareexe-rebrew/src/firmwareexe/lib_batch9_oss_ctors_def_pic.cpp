@@ -23,19 +23,22 @@ public:
     OssResult();
     virtual ~OssResult();
 private:
-    uint8_t f0_;
+    // +0x04 m_parseDone (bool init 0 by ctor 0x320ae0), +0x08
+    // m_requestId (std::string, 4B _M stand-in) per canonical
+    // lib_batch7_oss_sdk.cpp: ParseDone()/RequestId() accessors.
+    bool m_parseDone;
     uint8_t p0_[3];
-    _M f1_;
+    _M m_requestId;
 };
 // ADDRESS: FIRMWAREEXE 0x00320ae0
 // SYMBOL: _ZN12AlibabaCloud3OSS9OssResultC1Ev
-OssResult::OssResult() : f0_(0) {}
+OssResult::OssResult() : m_parseDone(0) {}
 
 class OssObjectResult : public OssResult {
 public:
     OssObjectResult();
 private:
-    _M f0_;
+    _M m_versionId; // +0x0c (std::string stand-in; VersionId() accessor)
 };
 // ADDRESS: FIRMWAREEXE 0x00320be8
 // SYMBOL: _ZN12AlibabaCloud3OSS15OssObjectResultC1Ev
