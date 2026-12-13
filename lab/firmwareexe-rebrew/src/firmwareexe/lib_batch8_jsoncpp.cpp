@@ -270,13 +270,26 @@ public:
     };
 };
 
-class StreamWriter;
-class StreamWriterBuilder {
+class StreamWriter {
+public:
+    class Factory {
+    public:
+        virtual ~Factory();
+        virtual StreamWriter *newStreamWriter() const = 0;
+    };
+};
+class StreamWriterBuilder : public StreamWriter::Factory {
 public:
     // _ZTVN4Json19StreamWriterBuilderE @0x616908 (20B) slots
     // 0/1 = D1/D0, slot 2 = newStreamWriter (_ZNK...15newStreamWriterEv).
+    // _ZTIN4Json19StreamWriterBuilderE @0x6169d8 base slot =
+    // _ZTIN4Json12StreamWriter7FactoryE @0x616a24 (8B); ctor @0x2c5e14
+    // calls Factory::C1 and D1 @0x2c5e78 calls Factory::D1 (canonical:
+    // lib_batch9_jsoncpp.cpp StreamWriterBuilder). Factory dtor is
+    // declaration-only here (no body bound to this TU), so the D0
+    // body below stays a plain D1+delete.
     virtual ~StreamWriterBuilder();
-    virtual StreamWriter *newStreamWriter() const;
+    StreamWriter *newStreamWriter() const;
 };
 
 static void releaseStringValue(char *value, unsigned int length);
