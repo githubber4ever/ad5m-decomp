@@ -132,20 +132,45 @@ public:
 };
 
 namespace Ui {
+// Ui_Settings objectNames/offsets are Ui_Settings::setupUi @0x834c4
+// (settings_ui.cpp canonical Ui_Settings). Early pads below match
+// that layout exactly and are split with those names; this TU's
+// used-field spellings (btnNetwork*, widgetNetwork*, btnBoxLevel
+// at +0xc8 = canonical boxLevel slot, calibrationWidget at +0x108
+// = canonical remain-adjacent slot) are its own evidenced names
+// from its accesses and are kept -- do not rename them onto the
+// canonical synonyms, the offsets differ. Unused slots the TU
+// never touches stay void* (no ctor calls emitted); used slots
+// keep QPushButton*/QWidget* as accessed here.
 class Settings {
 public:
-    uint8_t pad0[0x28];
+    void *tabWidget;      // +0x00 "tabWidget" (QTabWidget canonical)
+    void *tabManual;      // +0x04 "tabManual"
+    void *moveWidget;     // +0x08 "moveWidget"
+    void *move_y_up;      // +0x0c "move_y_up"
+    void *move_x_left;    // +0x10 "move_x_left"
+    void *move_x_right;   // +0x14 "move_x_right"
+    void *move_y_down;    // +0x18 "move_y_down"
+    void *move_z_up;      // +0x1c "move_z_up"
+    void *move_z_down;    // +0x20 "move_z_down"
+    void *xyIcon;         // +0x24 "xyIcon"
     QPushButton *move_10;
     QPushButton *move_50;
     QPushButton *move_100;
-    uint8_t pad1[0x40 - 0x34];
-    QPushButton *btnPosition;
-    QPushButton *btnPosY;
-    QPushButton *btnPosZ;
-    QPushButton *btnPosX;
-    uint8_t pad2[0x60 - 0x50];
+    void *move_home;      // +0x34 "move_home"
+    void *zIcon;          // +0x38 "zIcon"
+    void *xyzMutex;       // +0x3c "xyzMutex" (widget, not QMutex)
+    QPushButton *btnPosition; // +0x40 canonical pos slot
+    QPushButton *btnPosY;     // +0x44 canonical yAxis slot
+    QPushButton *btnPosZ;     // +0x48 canonical zAxis slot
+    QPushButton *btnPosX;     // +0x4c canonical xAxis slot
+    void *xAxis_2;        // +0x50 "xAxis_2"
+    void *yAxis_2;        // +0x54 "yAxis_2"
+    void *zAxis_2;        // +0x58 "zAxis_2"
+    void *move_test;      // +0x5c "move_test"
     QPushButton *move_1;
-    uint8_t pad3[0x6c - 0x64];
+    void *tabNetwork;     // +0x64 "tabNetwork"
+    void *widget_3;       // +0x68 "widget_3"
     QPushButton *btnNetworkEth;
     QPushButton *btnNetworkWifi;
     QPushButton *btnNetworkHost;
@@ -156,32 +181,36 @@ public:
     QWidget *widgetNetworkStatic;
     QWidget *widgetNetworkMode;
     QPushButton *btnNetworkMode;
-    uint8_t pad3a[0x9c - 0x94];
+    void *tabCloud;       // +0x94 "tabCloud"
+    void *widget_10;      // +0x98 "widget_10"
     QWidget *widgetPrinterOs;
     QWidget *widgetFlashCloud;
     QPushButton *btnPrinterOs;
     QPushButton *btnFlashCloud;
-    uint8_t pad3b[0xbc - 0xac];
+    void *btnApp;            // +0xac "btnApp"
+    void *tabCalibration;    // +0xb0 "tabCalibration"
+    void *readyWidget;       // +0xb4 "readyWidget"
+    void *readyTip;          // +0xb8 "readyTip"
     QPushButton *btnStart;
-    uint8_t pad4[0xc8 - 0xc0];
+    uint8_t pad4[0xc8 - 0xc0]; // +0xc0 canonical btnBoxLevel/btnBoxVitration slots (used names at +0xc8 below are this TU's own)
     QPushButton *btnBoxLevel;
     QPushButton *btnBoxVitration;
     QPushButton *btnBoxPid;
-    uint8_t pad5[0x108 - 0xd4];
+    uint8_t pad5[0x108 - 0xd4]; // +0xd4 canonical btnBoxPid..remain slots (calibrationWidget at +0x108 is this TU's own name)
     QWidget *calibrationWidget;
-    uint8_t pad6[0x1a4 - 0x10c];
+    uint8_t pad6[0x1a4 - 0x10c]; // +0x10c canonical dataWidget..comTip slots
     QWidget *cameraContainer;
-    uint8_t pad6a[4];
+    void *widget_11;      // +0x1a8 "widget_11"
     QPushButton *cameraVideo;
     QPushButton *camera;
-    uint8_t pad6b[0x1bc - 0x1b4];
+    uint8_t pad6b[0x1bc - 0x1b4]; // +0x1b4 canonical videoSwitch/camera slots (kb `camera` at +0x1b0 is the +0x1b0 slot; no evidenced name for +0x1b8 here, keep bytes)
     QPushButton *cameraPicture;
-    uint8_t pad6c[4];
+    uint8_t pad6c[4];       // +0x1c0 canonical video slot
     QWidget *widgetCameraPicture;
     QWidget *widgetCameraVideo;
-    uint8_t pad7[0x1d8 - 0x1cc];
+    uint8_t pad7[0x1d8 - 0x1cc]; // +0x1cc canonical tabFilter/levelTip1/widget slots
     QPushButton *internal;
-    uint8_t pad8[0x1e8 - 0x1dc];
+    uint8_t pad8[0x1e8 - 0x1dc]; // +0x1dc canonical internalTip/widget_2/externalTip slots
     QPushButton *external;
 };
 }

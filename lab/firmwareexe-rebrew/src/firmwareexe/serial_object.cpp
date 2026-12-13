@@ -76,9 +76,24 @@ public:
 };
 } // namespace ffsdk
 
+// Canonical 12-bool FanRunInfo head (getFanInfo() returns this):
+// ff_batch11_dialogs.cpp / ff_batch10_ui_core.cpp FanInfoData /
+// flashforge_ui.cpp FanRunInfo -- chamberFan +0x02, light +0x04,
+// tvocFanOn +0x0a evidenced; rest opaque (ctor/initFanInfo clear
+// all but +0x04/+0x0a). Loop fans below set b5 (+0x05) only.
 struct FanInfo {
-    uint8_t pad[5];
-    bool b5; // +0x05 (ff_batch7_extra.cpp FanRunInfo b5; set by loop fans)
+    bool b0;         // +0x00
+    bool b1;         // +0x01
+    bool chamberFan; // +0x02
+    bool b3;         // +0x03
+    bool light;      // +0x04
+    bool b5;         // +0x05 (set by loop fans below)
+    bool b6;         // +0x06
+    bool b7;         // +0x07
+    bool b8;         // +0x08
+    bool b9;         // +0x09
+    bool tvocFanOn;  // +0x0a
+    bool b11;        // +0x0b
 };
 
 // Canonical layout per ff_batch7_extra.cpp / ff_batch10_o0_sdk_o2.cpp:

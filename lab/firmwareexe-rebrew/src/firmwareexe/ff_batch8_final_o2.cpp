@@ -111,9 +111,33 @@ class ShowFileList {
 public:
     uint8_t pad0[0x14];
     QList<QString> m_selectedList;  // +0x14 (ff_batch11_print_wifi.cpp)
-    uint8_t pad1[0x5c];
+    // Canonical interior per ff_batch11_print_wifi.cpp (same offsets;
+    // named here so the layout contract is visible without relying
+    // on that TU): pad_18 +0x18 (8B), m_queue +0x20 (vector, 12B stub
+    // word x3 as bytes -- real std::vector/FileInfo type is this TU's
+    // stub-unavailable, bytes keep refreshCheckBox codegen identical),
+    // m_fromWhere +0x2c, pad_30 +0x30 (2B), m_bSubDir +0x32,
+    // m_bPreBuildCopy +0x33, pad_34 +0x34 (4B), m_curPath +0x38
+    // (QString, 4B stub word), pad_3c +0x3c (4B), ui +0x40 (void*;
+    // Ui_ShowFileList* in canonical TU), m_clickBtns +0x44 (6 ptrs),
+    // m_bgFrames +0x5c (6 ptrs) -> m_checkBox +0x74.
+    uint8_t pad_18[0x08];           // +0x18
+    uint8_t m_queue_bytes[0x0c];    // +0x20 (vector<FileInfo> in canonical TU)
+    int m_fromWhere;                // +0x2c (ctor arg; tests 0/1/2)
+    uint8_t pad_30[2];              // +0x30
+    bool m_bSubDir;                 // +0x32
+    bool m_bPreBuildCopy;           // +0x33
+    uint8_t pad_34[4];              // +0x34
+    QString m_curPath;              // +0x38 (4B stub QString word)
+    uint8_t pad_3c[4];              // +0x3c
+    void *ui;                       // +0x40 (Ui_ShowFileList* canonical)
+    void *m_clickBtns[6];           // +0x44 (QPushButton* canonical)
+    void *m_bgFrames[6];            // +0x5c (QWidget* canonical)
     QCheckBox *m_checkBox[6];       // +0x74 .. +0x8c (ff_batch11_print_wifi.cpp)
-    uint8_t pad2[0x4c];
+    uint8_t pad_8c[0xbc - 0x8c];    // +0x8c
+    int m_sortType;                 // +0xbc (listTime/listChara sort state)
+    QString m_diskPath;             // +0xc0 (4B stub QString word)
+    uint8_t pad_c4[0xd8 - 0xc4];    // +0xc4
     bool m_bSelectMode;             // +0xd8 (ff_batch11_print_wifi.cpp)
 
     void refreshCheckBox(int idx, const QString &name);
@@ -147,19 +171,98 @@ void ShowFileList::refreshCheckBox(int idx, const QString &name)
 // ShowFileList above (showStepDetail regresses NEAR_MATCHING).
 class Settings {
 public:
+    // Ui_Settings field names/types are the setupUi @0x834c4
+    // objectNames (settings_ui.cpp canonical Ui_Settings); slots
+    // this TU does not touch stay void* so no new ctor calls are
+    // emitted -- only offsets/names are recovered here. Used slots
+    // keep QWidget* (targets of move/setVisible/setGeometry below).
     struct Ui {
-        void *pad0[56];
-        QWidget *framePrePrint; // +0xe0 "framePrePrint"
-        void *pad1[6];
-        QWidget *line;          // +0xfc "line"
-        QWidget *step4;         // +0x100 "step4"
-        QWidget *step4_tip;     // +0x104 "step4_tip"
+        void *tabWidget;         // +0x00 "tabWidget" (QTabWidget canonical)
+        void *tabManual;         // +0x04 "tabManual"
+        void *moveWidget;        // +0x08 "moveWidget"
+        void *move_y_up;         // +0x0c "move_y_up"
+        void *move_x_left;       // +0x10 "move_x_left"
+        void *move_x_right;      // +0x14 "move_x_right"
+        void *move_y_down;       // +0x18 "move_y_down"
+        void *move_z_up;         // +0x1c "move_z_up"
+        void *move_z_down;       // +0x20 "move_z_down"
+        void *xyIcon;            // +0x24 "xyIcon"
+        void *move_10;           // +0x28 "move_10"
+        void *move_50;           // +0x2c "move_50"
+        void *move_100;          // +0x30 "move_100"
+        void *move_home;         // +0x34 "move_home"
+        void *zIcon;             // +0x38 "zIcon"
+        void *xyzMutex;          // +0x3c "xyzMutex" (widget, not QMutex)
+        void *pos;               // +0x40 "pos"
+        void *yAxis;             // +0x44 "yAxis"
+        void *zAxis;             // +0x48 "zAxis"
+        void *xAxis;             // +0x4c "xAxis"
+        void *xAxis_2;           // +0x50 "xAxis_2"
+        void *yAxis_2;           // +0x54 "yAxis_2"
+        void *zAxis_2;           // +0x58 "zAxis_2"
+        void *move_test;         // +0x5c "move_test"
+        void *move_1;            // +0x60 "move_1"
+        void *tabNetwork;        // +0x64 "tabNetwork"
+        void *widget_3;          // +0x68 "widget_3"
+        void *network_eth;       // +0x6c "network_eth"
+        void *network_wifi;      // +0x70 "network_wifi"
+        void *network_host;      // +0x74 "network_host"
+        void *network_static;    // +0x78 "network_static"
+        void *network_wifi_icon; // +0x7c "network_wifi_icon"
+        void *network_eth_icon;  // +0x80 "network_eth_icon"
+        void *network_host_icon; // +0x84 "network_host_icon"
+        void *network_static_icon; // +0x88 "network_static_icon"
+        void *network_mode_icon; // +0x8c "network_mode_icon"
+        void *network_mode;      // +0x90 "network_mode"
+        void *tabCloud;          // +0x94 "tabCloud"
+        void *widget_10;         // +0x98 "widget_10"
+        void *boxPrinterOs;      // +0x9c "boxPrinterOs"
+        void *boxFlashCloud;     // +0xa0 "boxFlashCloud"
+        void *btnPrinterOs;      // +0xa4 "btnPrinterOs"
+        void *btnFlashCloud;     // +0xa8 "btnFlashCloud"
+        void *btnApp;            // +0xac "btnApp"
+        void *tabCalibration;    // +0xb0 "tabCalibration"
+        void *readyWidget;       // +0xb4 "readyWidget"
+        void *readyTip;          // +0xb8 "readyTip"
+        void *start;             // +0xbc "start"
+        void *btnBoxLevel;       // +0xc0 "btnBoxLevel"
+        void *btnBoxVitration;   // +0xc4 "btnBoxVitration" (stock spelling)
+        void *boxLevel;          // +0xc8 "boxLevel"
+        void *boxVitration;      // +0xcc "boxVitration"
+        void *boxPid;            // +0xd0 "boxPid"
+        void *btnBoxPid;         // +0xd4 "btnBoxPid"
+        void *calibrateWidget;   // +0xd8 "calibrateWidget"
+        void *stepTip;           // +0xdc "stepTip"
+        QWidget *framePrePrint;  // +0xe0 "framePrePrint" (QFrame canonical)
+        void *step2_tip;         // +0xe4 "step2_tip"
+        void *step1;             // +0xe8 "step1"
+        void *step3;             // +0xec "step3"
+        void *step3_tip;         // +0xf0 "step3_tip"
+        void *step2;             // +0xf4 "step2"
+        void *step1_tip;         // +0xf8 "step1_tip"
+        QWidget *line;           // +0xfc "line" (QLabel canonical)
+        QWidget *step4;          // +0x100 "step4" (QToolButton canonical)
+        QWidget *step4_tip;      // +0x104 "step4_tip" (QLabel canonical)
     };
-    uint8_t pad0[0x18];
-    Ui *ui;              // +0x18
-    uint8_t pad1[0x1c0];
+    uint8_t pad0[0x14];      // stub-QObject head (real Qt: m_serial +0x14)
+    void *m_serial;          // +0x14 (SerialObject*; canonical settings_ui.cpp)
+    Ui *ui;                  // +0x18
+    uint8_t pad1[0x04];      // +0x1c
+    int m_moveStep;          // +0x20 (on_move_1/10/50/100_clicked)
+    uint8_t pad2[0x04];      // +0x24 (m_cameraStatus +0x24, m_cameraVideoStatus +0x25)
+    float m_xPos;            // +0x28
+    float m_yPos;            // +0x2c
+    float m_zPos;            // +0x30
+    float m_xLimit;          // +0x34
+    float m_yLimit;          // +0x38
+    float m_zLimit;          // +0x3c
+    float m_recommendX;      // +0x40 (preAutoCalibration @0x7ac32)
+    float m_recommendY;      // +0x44 (preAutoCalibration @0x7ac34)
+    int m_remainSeconds;     // +0x48 (doRemainTime @0x7935e)
+    uint8_t pad3[0x1dc - 0x4c]; // +0x4c (m_mesh[25] +0x4c, m_meshLabels[25] +0x178 canonical)
     bool m_levelChecked;      // +0x1dc: same Settings offset toggled by on_btnBoxLevel_clicked (0x7bae0)
     bool m_vitrationChecked;  // +0x1dd: same Settings offset toggled by on_btnBoxVitration_clicked (0x7bbd0)
+    bool m_pidChecked;        // +0x1de (on_btnBoxPid_clicked @0x7bcb4)
 
     void showStepDetail();
 };
@@ -273,12 +376,23 @@ int DownLoadFile::downloadSaveToStr(const char *url, char *out)
 
 class OrcaMulticast {
 public:
-    uint8_t pad[0x3c];
+    // Canonical per ff_batch7_app.cpp / ff_batch7_net.cpp (ctor/dtor
+    // @0x2100xx: m_mutex dtor at +0x24 @0x20ffea, string dtors at
+    // +0x00/+0x04/+0x08/+0x0c). Head typed as bytes here: this TU
+    // defines only stop() (touches +0x3c..+0x4c only), so real
+    // std::string/ffsdk::Mutex types would add cleanup codegen.
+    std::string m_printerName;      // +0x00 (4B std::string, ARM32)
+    uint8_t pad0[0x1c];             // +0x04..+0x1f
+    uint8_t m_connectMode;          // +0x20 (getConnectMode ldrb @0x20fe64)
+    bool m_bindStatus;              // +0x21 (getBindStatus ldrb @0x20fe84)
+    uint8_t pad1[2];                // +0x22..+0x23
+    uint8_t m_mutex_bytes[0x18];    // +0x24 (ffsdk::Mutex 24B canonical)
     pthread_t m_tid; // +0x3c
     int m_fd1;       // +0x40
     int m_fd2;       // +0x44
     int m_fd3;       // +0x48
     int m_fd4;       // +0x4c
+    int m_status;    // +0x50 (ConnectStatus; status() ldr @0x20fed4)
 
     int stop();
 };
@@ -328,15 +442,25 @@ public:
 
 class CameraFacade : public QObject {
 public:
-    void *m_dptr;           // +0x04
-    ffsdk::Mutex m_m1;      // +0x08
-    ffsdk::Mutex m_m2;      // +0x20
-    ffsdk::Mutex m_m3;      // +0x38
-    ffsdk::Mutex m_m4;      // +0x50
-    ffsdk::Mutex m_m5;      // +0x68
-    ffsdk::Mutex m_m6;      // +0x80
-    uint32_t pad98;         // +0x98
-    CameraBase *m_camera;   // +0x9c
+    // Canonical names per ff_batch8_singletons.cpp / camera_ui.cpp
+    // (ctor _ZN12CameraFacadeC1Ev @0x230e60: Mutex ctors at
+    // +0x08/+0x20/+0x38/+0x50/+0x68/+0x80, strb 0,[+0x98] under
+    // +0x68 mutex, new CameraControl -> [+0x9c]; D1 @0x23153c
+    // destroys the six Mutexes in reverse and deletes +0x9c via
+    // vtable +0x10 -- same body below, renamed fields only).
+    // m_dptr is QObject::d_ptr (QScopedPointer<QObjectData> stub
+    // word), not a CameraFacade member; kept implicit via base in
+    // canonical TUs, spelled here only to place m_m1 at +0x08.
+    void *d_ptr;                    // +0x04 (QObject::d_ptr)
+    ffsdk::Mutex pad_mtx0;          // +0x08 (unnamed Mutex slot)
+    ffsdk::Mutex m_openMutex;       // +0x20 (camera_ui.cpp; locks +0x98 byte)
+    ffsdk::Mutex pad_mtx2;          // +0x38 (unnamed Mutex slot)
+    ffsdk::Mutex pad_mtx3;          // +0x50 (unnamed Mutex slot)
+    ffsdk::Mutex m_runningMutex;    // +0x68 (camera_ui.cpp)
+    ffsdk::Mutex pad_mtx5;          // +0x80 (unnamed Mutex slot)
+    bool m_cameraRunning;           // +0x98 (ctor strb 0 under m_runningMutex)
+    uint8_t pad_99[0x03];           // +0x99 (+0x9b strb in ctor)
+    CameraBase *m_control;          // +0x9c (new CameraControl; CameraBase* view here)
 
     void closeCamera() throw();
     virtual ~CameraFacade();
@@ -346,10 +470,10 @@ public:
 // SYMBOL: _ZN12CameraFacadeD1Ev
 CameraFacade::~CameraFacade()
 {
-    if (m_camera) {
+    if (m_control) {
         closeCamera();
-        delete m_camera;
-        m_camera = 0;
+        delete m_control;
+        m_control = 0;
     }
 }
 
@@ -385,13 +509,36 @@ class GuiderWifi {
 public:
     struct Ui {
         QWidget *heatWidget;  // +0x00 "heatWidget"
-        void *pad[4];
+        void *pad[4];         // +0x04..+0x13
         QWidget *widgetPage;  // +0x14 "widgetPage"
+        void *pad_18[7];      // +0x18..+0x33 (w34 at +0x34 in printer_dialogs.cpp Ui)
+        void *w34;            // +0x34 (closeKeyboard/enableSwitch target)
     };
     uint8_t pad0[0x14];
     Ui *ui;              // +0x14
-    uint8_t pad1[0x5c];
-    int m_showListCount; // +0x74 (getShowList remaining count)
+    // Canonical interior per printer_dialogs.cpp GuiderWifi (same
+    // offsets; named here, typed as bytes/words only where this TU
+    // has no such types -- hideOneLableDialog touches only +0x74):
+    // pad1a +0x18 (4B), m_apList +0x28 (std::list<wifi_ap_t>, 8B),
+    // pad2 +0x30 (8B), m_connectedSsid +0x38 (QString, 4B word),
+    // m_wifiInfo +0x3c (WifiInfo 0x24B -> +0x60), pad3 +0x60 (4B),
+    // m_wifi +0x64 (Wifi*), m_isScanning +0x68, pad4 +0x69 (3B),
+    // m_pageIndex +0x6c, m_pageSize +0x70, m_showListCount +0x74,
+    // m_isConnecting +0x78 (ff_batch11_dialogs.cpp canonical).
+    uint8_t pad1a[0x04];       // +0x18
+    uint8_t pad1b[0x0c];       // +0x1c..+0x27 (apList head at +0x28)
+    uint8_t m_apList_bytes[0x08]; // +0x28 (std::list<wifi_ap_t> canonical)
+    uint8_t pad2[0x08];        // +0x30
+    QString m_connectedSsid;   // +0x38 (4B stub QString word)
+    uint8_t m_wifiInfo_bytes[0x24]; // +0x3c (WifiInfo canonical)
+    uint8_t pad3[0x04];        // +0x60
+    void *m_wifi;              // +0x64 (Wifi* canonical)
+    bool m_isScanning;         // +0x68 (endInitWiFiListAndShow strb @0x237820)
+    uint8_t pad4[3];           // +0x69
+    int m_pageIndex;           // +0x6c (printer_dialogs.cpp)
+    int m_pageSize;            // +0x70 (ctor str 7 @0x23a310)
+    int m_showListCount;       // +0x74 (getShowList remaining count @0x239b0a)
+    bool m_isConnecting;       // +0x78 (ff_batch11_dialogs.cpp canonical)
 
     void showList();
     void hideOneLableDialog();
