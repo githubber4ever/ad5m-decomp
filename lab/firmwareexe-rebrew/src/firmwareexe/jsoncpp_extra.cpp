@@ -205,7 +205,7 @@ __attribute__((__noreturn__, optimize("-fpic"))) void throwRuntimeError(const st
 {
     std::ostringstream oss;
     oss << msg;
-#line 2713 "/opt/AD4/tools/aliyun-oss-cpp-sdk-master/sdk/src/external/jsoncpp.cpp"
+#line 2713 "sdk/src/external/jsoncpp.cpp"
     assert(false && oss.str().c_str());
     abort();
 }
@@ -216,7 +216,7 @@ __attribute__((__noreturn__, optimize("-fpic"))) void throwLogicError(const std:
 {
     std::ostringstream oss;
     oss << msg;
-#line 2717 "/opt/AD4/tools/aliyun-oss-cpp-sdk-master/sdk/src/external/jsoncpp.cpp"
+#line 2717 "sdk/src/external/jsoncpp.cpp"
     assert(false && oss.str().c_str());
     abort();
 }
