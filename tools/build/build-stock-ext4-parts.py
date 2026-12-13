@@ -96,7 +96,10 @@ def normalize_tree_timestamps(root: Path, timestamp: int) -> None:
             else:
                 os.utime(p, (timestamp, timestamp))
         for dname in dirnames:
-            os.utime(dp / dname, (timestamp, timestamp))
+            dpath = dp / dname
+            # os.walk(followlinks=False) still lists symlinked dirs in
+            # dirnames; utime() would touch the target outside the tree.
+            os.utime(dpath, (timestamp, timestamp), follow_symlinks=False)
     os.utime(root, (timestamp, timestamp))
 
 
