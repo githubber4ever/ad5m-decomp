@@ -295,6 +295,17 @@ public:
 };
 class RTMPControl;
 class HotPlug;
+// MainWidget values per ff_batch11_mainwindow.cpp (MAIN_WIDGET_HOME=0
+// .. MAIN_WIDGET_INFO=5); only the +0x19c slot type is used here.
+enum MainWidget {
+    MAIN_WIDGET_HOME = 0,
+    MAIN_WIDGET_BUILD = 1,
+    MAIN_WIDGET_SETTINGS = 2,
+    MAIN_WIDGET_FILAMENT = 3,
+    MAIN_WIDGET_CALIBRATION = 4,
+    MAIN_WIDGET_INFO = 5
+};
+class QMovie;
 struct Ui_MainWindow;
 class SerialObject;
 class NimManager;
@@ -322,7 +333,7 @@ public:
     bool m_cameraOpBusy;           // +0x18c
     uint8_t pad1a[0x198 - 0x18d];
     Ui_MainWindow *ui;             // +0x198
-    uint8_t pad1b[0x1a0 - 0x19c];  // MainWidget +0x19c in siblings, unnamed here
+    MainWidget m_mainWidget;       // +0x19c (ff_batch11_mainwindow.cpp/main_window.cpp)
     bool m_isError;                // +0x1a0
     uint8_t pad1c[0x03];
     int m_errorCode;               // +0x1a4
@@ -459,18 +470,27 @@ class UpdateMainDialog;
 // UpdateMainDialog::instUpdateMainDialog @0x006a21b4 (both size 4 .bss).
 
 // Verified by RTTI (_ZTI16UpdateMainDialog base == _ZTI7QDialog) and
-// ctor 0x00183300 (strb args +0x1c/+0x1d, ui new +0x20, strb +0x24/
-// +0x25, timer new +0x28, m_first +0x2c); m_isForce +0x1d per
-// ff_batch11_dialogs.cpp UpdateMainDialog (ui +0x20 there too).
+// ctor 0x00183300 _ZN16UpdateMainDialogC1EbbP7QWidget (strb arg1
+// [this+#28]=+0x1c, strb arg2 [this+#29]=+0x1d, SerialObject::
+// getInstance str [this+#20]=+0x14, QMovie new(8)+C1 str
+// [this+#24]=+0x18 then QLabel::setMovie([ui+#56]) + QMovie::start,
+// ui new +0x20, strb 0 [+0x24/+0x25], timer new +0x28, strb 1
+// m_first +0x2c); m_isForce +0x1d per updateBtn 0x181b0c
+// (ldrb [this,#29] eor #1) and ff_batch11_dialogs.cpp (ui +0x20
+// there too). +0x24/+0x25 gates in updateProcess 0x1826e0:
+// ldrb [this,#36] -> sig_showProgressBar, ldrb [this,#37] ->
+// sig_findNewFirmware (strb 1 before each signal, cleared on hide).
 class UpdateMainDialog : public QDialog {
 public:
-    uint8_t pad0[0x1c - sizeof(QDialog)];
-    bool m_isForce2;    // +0x1c (ctor bool arg 1; name unverified)
-    bool m_isForce;     // +0x1d (ff_batch11_dialogs.cpp)
+    uint8_t pad0[0x14 - sizeof(QDialog)];
+    SerialObject *m_serial; // +0x14 (ctor getInstance str #20)
+    QMovie *m_movie;        // +0x18 (ctor new(8) str #24, setMovie/start)
+    bool m_isForce2;        // +0x1c (ctor bool arg 1; _C1EbbP7QWidget arg1)
+    bool m_isForce;         // +0x1d (ctor arg2; updateBtn ldrb #29)
     uint8_t pad1[0x02];
     Ui::UpdateMainDialog *ui; // +0x20 (ctor str +0x20; ff_batch11_dialogs.cpp)
-    bool m_b24;         // +0x24 (ctor strb +0x24/+0x25; names unverified)
-    bool m_b25;         // +0x25
+    bool m_showProgressBar; // +0x24 (updateProcess sig_showProgressBar gate)
+    bool m_findNewFirmware; // +0x25 (updateProcess sig_findNewFirmware gate)
     uint8_t pad3[0x02];
     QTimer *m_timer;    // +0x28 (ctor str +0x28)
     bool m_first;       // +0x2c (ctor strb +0x2c)
@@ -535,8 +555,8 @@ public:
     // Canonical head per ff_batch11_dialogs.cpp/printer_dialogs.cpp
     // GuiderLevelPrint (ui +0x14, m_serial +0x18) and ctor 0x00193b20
     // (ui str +0x14), 0x00193c9e (counts +0x148/+0x14c), 0x00193dc6
-    // (timer +0x150), +0x154 m_state (ff_batch11_dialogs.cpp
-    // m_remainTime +0x154; goLoadFilament stores 0 there). Points
+    // (timer +0x150), +0x154 m_remainTime (ff_batch11_dialogs.cpp
+    // m_remainTime +0x154, set 490 there; goLoadFilament stores 0). Points
     // +0x1c.. zeroed in preAutoCalibration (str.w loop); count ranges
     // +0x148/+0x14c stored 0 in preAutoCalibration/ctor.
     uint8_t pad0[0x14 - sizeof(QDialog)];
@@ -546,7 +566,7 @@ public:
     int m_cnt1;             // +0x148
     int m_cnt2;             // +0x14c
     QTimer *m_timer;        // +0x150
-    int m_state;            // +0x154 (goLoadFilament stores 0)
+    int m_remainTime;       // +0x154 (goLoadFilament stores 0)
 
     void preAutoCalibration();
     void goLoadFilament();
@@ -574,7 +594,7 @@ void GuiderLevelPrint::goLoadFilament()
 {
     m_timer->stop();
     ui->waitWidget->setVisible(false);
-    m_state = 0;
+    m_remainTime = 0;
     if (!GuiderFilament::instGuiderFilament) {
         GuiderFilament::instGuiderFilament = new GuiderFilament(0);
     }
