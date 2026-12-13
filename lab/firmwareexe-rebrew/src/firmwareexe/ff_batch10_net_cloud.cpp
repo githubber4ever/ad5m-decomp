@@ -110,8 +110,8 @@ public:
     uint64_t nextRandom();
     uint64_t calcNextRefreshMs();
     static const QMetaObject staticMetaObject;
-    inline void sigDomainPullFailed(std::string _t1) { void *_a[] = { 0, reinterpret_cast<void *>(&_t1) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
-    inline void sigPullFinished() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
+    inline void sigDomainChanged(std::string _t1) { void *_a[] = { 0, reinterpret_cast<void *>(&_t1) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
+    inline void sigAccountCleared() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
@@ -152,7 +152,7 @@ public:
     ~HttpCmdManager();
     void stop();
     static const QMetaObject staticMetaObject;
-    inline void sigNodeChanged(std::string _t1) { void *_a[] = { 0, reinterpret_cast<void *>(&_t1) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
+    inline void sigCmdMsg(std::string _t1) { void *_a[] = { 0, reinterpret_cast<void *>(&_t1) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
@@ -683,18 +683,18 @@ void NimManager::sendP2PDataMsg(std::string msg)
 class MqttManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
-    inline void sig0() { QMetaObject::activate(this, &staticMetaObject, 0, 0); }
-    inline void sig1() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
-    inline void sig2() { QMetaObject::activate(this, &staticMetaObject, 2, 0); }
-    inline void sig3() { QMetaObject::activate(this, &staticMetaObject, 3, 0); }
-    inline void sig4() { QMetaObject::activate(this, &staticMetaObject, 4, 0); }
+    inline void sigMqttConnected() { QMetaObject::activate(this, &staticMetaObject, 0, 0); }
+    inline void sigMqttDisconnected() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
+    inline void sigMqttLoginFailed() { QMetaObject::activate(this, &staticMetaObject, 2, 0); }
+    inline void sigLogouted() { QMetaObject::activate(this, &staticMetaObject, 3, 0); }
+    inline void sigUpdateMsg() { QMetaObject::activate(this, &staticMetaObject, 4, 0); }
     void sigPrivateNoticeMsg(std::string a, std::string b, std::string c);
     void sigSystemNoticeMsg(std::string a, std::string b);
-    inline void sig7(const std::string &_t1) {
+    inline void sigNimRecvMsg(const std::string &_t1) {
         void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
         QMetaObject::activate(this, &staticMetaObject, 7, _a);
     }
-    inline void sig8() { QMetaObject::activate(this, &staticMetaObject, 8, 0); }
+    inline void sigMqttConnectLost() { QMetaObject::activate(this, &staticMetaObject, 8, 0); }
     void onReconnectedSuccess();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
@@ -706,15 +706,15 @@ void MqttManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
     if (_c == QMetaObject::InvokeMetaMethod) {
         MqttManager *_t = static_cast<MqttManager *>(_o);
         switch (_id) {
-        case 0: _t->sig0(); break;
-        case 1: _t->sig1(); break;
-        case 2: _t->sig2(); break;
-        case 3: _t->sig3(); break;
-        case 4: _t->sig4(); break;
+        case 0: _t->sigMqttConnected(); break;
+        case 1: _t->sigMqttDisconnected(); break;
+        case 2: _t->sigMqttLoginFailed(); break;
+        case 3: _t->sigLogouted(); break;
+        case 4: _t->sigUpdateMsg(); break;
         case 5: _t->sigPrivateNoticeMsg((*reinterpret_cast<std::string(*)>(_a[1])), (*reinterpret_cast<std::string(*)>(_a[2])), (*reinterpret_cast<std::string(*)>(_a[3]))); break;
         case 6: _t->sigSystemNoticeMsg((*reinterpret_cast<std::string(*)>(_a[1])), (*reinterpret_cast<std::string(*)>(_a[2]))); break;
-        case 7: _t->sig7((*reinterpret_cast<const std::string(*)>(_a[1]))); break;
-        case 8: _t->sig8(); break;
+        case 7: _t->sigNimRecvMsg((*reinterpret_cast<const std::string(*)>(_a[1]))); break;
+        case 8: _t->sigMqttConnectLost(); break;
         case 9: _t->onReconnectedSuccess(); break;
         default: ;
         }
@@ -728,8 +728,8 @@ void GlobalDomainManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, 
     if (_c == QMetaObject::InvokeMetaMethod) {
         GlobalDomainManager *_t = static_cast<GlobalDomainManager *>(_o);
         switch (_id) {
-        case 0: _t->sigDomainPullFailed((*reinterpret_cast<std::string *>(_a[1]))); break;
-        case 1: _t->sigPullFinished(); break;
+        case 0: _t->sigDomainChanged((*reinterpret_cast<std::string *>(_a[1]))); break;
+        case 1: _t->sigAccountCleared(); break;
         default: ;
         }
     }
@@ -742,7 +742,7 @@ void HttpCmdManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
     if (_c == QMetaObject::InvokeMetaMethod) {
         HttpCmdManager *_t = static_cast<HttpCmdManager *>(_o);
         switch (_id) {
-        case 0: _t->sigNodeChanged((*reinterpret_cast<std::string *>(_a[1]))); break;
+        case 0: _t->sigCmdMsg((*reinterpret_cast<std::string *>(_a[1]))); break;
         default: ;
         }
     }
