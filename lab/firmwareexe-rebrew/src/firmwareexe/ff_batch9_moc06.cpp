@@ -1,14 +1,23 @@
+#include <stdint.h>
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
 
 class QObject {
 public:
+    // Primary-vtable head per _ZTV11DelayDialog @0x3e06e0 (264B):
+    // slot0 metaObject, 1 qt_metacast, 2 qt_metacall, 3 D1, 4 D0.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
+    void *d_ptr; // +0x04 (QObject 8B; cf. _ZTV6Serial in ff_batch10_serial_qtlog.cpp)
 };
 
 class QWidget : public QObject {
 public:
+    uint8_t pad[0x0c]; // +0x08..+0x13: QDialog part ends +0x14 (ui below)
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
@@ -19,10 +28,19 @@ public:
 
 class DelayDialog : public QDialog {
 public:
-    // Ui pointer at +0x14 per ff_batch7_ui.cpp DelayDialog (ui->label_0c
-    // in setLabelText 0x0018b8b0); moc bodies below touch no members,
-    // so the explicit slot does not change their codegen. Declaration
-    // only: member/dtor types must not define a new layout here.
+    // _ZN11DelayDialog16staticMetaObjectE @0x3e05f8 (16B .rodata,
+    // superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8 .bss);
+    // _ZTI11DelayDialog @0x3e06d4 base _ZTI7QDialog @0x6a17f0.
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN11DelayDialog15instDelayDialogE @0x6a2200 (4B .bss;
+    // _GLOBAL__sub_I__ZN11DelayDialog15instDelayDialogE @0x380ad).
+    // Decl only here: definition owned by the ctor TU.
+    static DelayDialog *instDelayDialog;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual ~DelayDialog();
+    // Ui pointer at +0x14 (setLabelText 0x18b8b0: ldr r3,[r0,#20];
+    // ctor 0x18bce0 str [r4,#20]); QWidget pad above lands it there.
     void *ui; // +0x14 in full hierarchy (ff_batch7_ui.cpp UiLabel8 *ui)
     // moc slot order per qt_meta_data_DelayDialog (0x3e064c, 3 methods)
     // and qt_static_metacall disasm (0x26d334):

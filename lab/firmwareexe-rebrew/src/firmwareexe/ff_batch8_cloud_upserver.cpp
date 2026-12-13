@@ -390,6 +390,14 @@ public:
     pthread_mutex_t m_downloadMutex;                                        // +0xc4
     pthread_t m_downloadThread;                                             // +0xdc
     bool m_stopDownload;                                                      // +0xe0
+    bool m_checking;                                                          // +0xe1
+    bool m_isTestServer;                                                      // +0xe2
+    pthread_attr_t m_threadAttr;                                             // +0xe4 (36B)
+
+    // .bss 0x6a2cc8, 12B _ZN10ffupserver16UpdateServerImpl11httpHeadersE
+    // (vector<string>; ctor pushes Content-Type/Connection, canonical
+    // ff_batch10_o0_sdk2.cpp). Decl only: definition lives there.
+    static std::vector<std::string> httpHeaders;
 
     void setErrorCB(const std::function<void(int, const std::string &)> &cb);
     void errorOccured(int code, const std::string &msg);
