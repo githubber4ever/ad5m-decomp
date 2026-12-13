@@ -8,7 +8,10 @@
 #include <string>
 
 // ============================================================
-// Qt language resource init/cleanup + destructor class
+// qrc_language.cpp (rcc-generated): Qt language resource
+// init/cleanup + destructor class. Original TU qrc_language.cpp
+// (VA block 0x00272360..0x002723bc, .-text FILE segment). Kept in
+// this TU (same -O2 flags); bindings name this file.
 // ============================================================
 
 extern bool qRegisterResourceData(int version, const unsigned char *tree,
@@ -114,7 +117,7 @@ void *pthreadM105(void *arg)
 }
 
 // ============================================================
-// vpclose
+// vpclose (popen.cpp TU fragment; vpopen writer in its own TU)
 // ============================================================
 
 // Stock vpopen file-statics are LOCAL .bss in declaration order:
