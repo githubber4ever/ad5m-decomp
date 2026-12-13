@@ -110,7 +110,7 @@ static TEE_Result decrypt_ta(void **cipher_ctx, const uint8_t *key,
 TEE_Result sunxi_ta_preprocess(void **ta_buf, size_t *ta_len,
 			       struct mobj **mobj_ptr)
 {
-	struct sunxi_ta_hdr *hdr = *ta_buf;
+	struct sunxi_ta_hdr *hdr;
 	struct mobj *mobj = NULL;
 	uint8_t *dst = NULL;
 	TEE_Result res;
@@ -120,7 +120,12 @@ TEE_Result sunxi_ta_preprocess(void **ta_buf, size_t *ta_len,
 	uint8_t *src;
 	uint8_t key_type;
 
-	if (*ta_len < SUNXI_TA_HDR_SIZE || hdr->magic != SUNXI_TA_MAGIC ||
+	if (!ta_buf || !*ta_buf || !ta_len || *ta_len < SUNXI_TA_HDR_SIZE) {
+		res = TEE_ERROR_BAD_PARAMETERS;
+		goto exit;
+	}
+	hdr = *ta_buf;
+	if (hdr->magic != SUNXI_TA_MAGIC ||
 	    hdr->payload_len != *ta_len - SUNXI_TA_HDR_SIZE) {
 		trace_printf(__func__, 138, TRACE_DEBUG, true,
 			     "not sunxi ta, no preprocess\n");

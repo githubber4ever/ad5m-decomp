@@ -168,7 +168,7 @@ def build_cpio_newc(entries: list[tuple[str, int, bytes]], *, mtime: int = 0) ->
             continue
         if ".." in Path(name).parts:
             raise ValueError(f"Refusing path traversal in cpio entry: {raw_name!r}")
-        if name in seen:
+        if name in seen or name == "TRAILER!!!":
             raise ValueError(f"Duplicate cpio entry: {name!r}")
         seen.add(name)
         normalized.append((name, mode, data))
@@ -406,6 +406,8 @@ def verify_boot_image(data: bytes) -> dict[str, object]:
 
     if magic != ANDROID_MAGIC:
         raise ValueError(f"Invalid Android boot magic: {magic!r}")
+    if kernel_size == 0:
+        raise ValueError("Invalid Android boot image: kernel_size must not be 0")
     if page_size < HEADER_SIZE or (page_size & (page_size - 1)) != 0:
         raise ValueError(f"Invalid page_size: {page_size}")
 
