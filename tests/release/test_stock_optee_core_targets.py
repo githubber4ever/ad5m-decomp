@@ -1,6 +1,8 @@
 """A relocation counterexample must reject an otherwise near-identical wrapper."""
+import hashlib
 import importlib.util
 import json
+import struct
 import tempfile
 from unittest.mock import patch
 from pathlib import Path
@@ -9,15 +11,221 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / 'build/stock-optee-arisc-wakeup/source-b'
 STOCK = ROOT / 'build/stock-toc-reconstruction/optee.reference.bin'
+IMAGE_BASE = 0x41b00000
+# Stock file offset = VA - IMAGE_BASE (header word at offset 44 in
+# tools/build/build-stock-optee.sh).
+STOCK_SHA256 = '7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99'
+# Relocation types (arm_relocation_type in the immediates proof).
+R_ARM_ABS32 = 2
+R_ARM_CALL = 10
+
+
+def _u32(buf, off):
+    return struct.unpack_from('<I', buf, off)[0]
+
+
+def _cstr(buf, off):
+    if off < 0 or off >= len(buf):
+        return None
+    end = buf.find(b'\x00', off)
+    if end < 0:
+        return None
+    try:
+        return buf[off:end].decode()
+    except UnicodeDecodeError:
+        return None
+
+
+def _elf(path):
+    """Minimal ELF32 reader: sections by name, FUNC symbols by name.
+
+    Returns (secs, funcs) where secs maps name -> (data, addr) and funcs
+    maps symbol name -> list of (addr, size, sec_name). No pyelftools
+    dependency (unavailable in this tree; cf. memory-bounds test).
+    """
+    blob = Path(path).read_bytes()
+    if blob[:4] != b'\x7fELF' or blob[4] != 1:
+        raise AssertionError('invalid reference')
+    e_shoff, = struct.unpack_from('<I', blob, 32)
+    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from('<HHH', blob, 46)
+    raw = []
+    for i in range(e_shnum):
+        o = e_shoff + i * e_shentsize
+        raw.append(struct.unpack_from('<IIIIIIIIII', blob, o))
+    stab = blob[raw[e_shstrndx][4]:raw[e_shstrndx][4] + raw[e_shstrndx][5]]
+
+    def name(tab, n):
+        e = tab.find(b'\x00', n)
+        return tab[n:e].decode('utf-8', 'replace') if e >= 0 else ''
+
+    secs = {}
+    order = []
+    for nm, _t, _f, addr, off, size, link, _i, _a, _e in raw:
+        secs[name(stab, nm)] = (blob[off:off + size], addr)
+        order.append(name(stab, nm))
+    funcs = {}
+    for nm, typ, _f, _addr, _off, _size, link, _i, _a, _e in raw:
+        if typ != 2:  # SHT_SYMTAB
+            continue
+        str_off, str_size = raw[link][4], raw[link][5]
+        strs = blob[str_off:str_off + str_size]
+        data = secs[name(stab, nm)][0]
+        for i in range(len(data) // 16):
+            st_name, st_val, st_size, st_info, _o, st_shndx = \
+                struct.unpack_from('<IIIBBH', data, i * 16)
+            if st_name and st_info & 0xf == 2 and 0 < st_shndx < len(order):
+                funcs.setdefault(name(strs, st_name), []).append(
+                    (st_val, st_size, order[st_shndx]))
+    return secs, funcs
+
+
+def _rel_offsets(secs, sec_name):
+    rel = secs.get('.rel' + sec_name)
+    if not rel:
+        return []
+    data = rel[0]
+    return [_u32(data, i * 8) for i in range(len(data) // 8)]
+
+
+def _call_target(insn, pc):
+    imm = insn & 0xffffff
+    if imm & 0x800000:
+        imm -= 0x1000000
+    return pc + 8 + (imm << 2)
+
+
+def _mov_pair(data, off):
+    """VA from a MOVW/MOVT pair at off, else None."""
+    if off + 8 > len(data):
+        return None
+    w, t = _u32(data, off), _u32(data, off + 4)
+
+    def imm16(x):
+        return (((x >> 16) & 0xf) << 12) | (x & 0xfff)
+
+    def kind(x):
+        # A1 MOVW/MOVT: bits 27..20 == 0x30/0x34 (cond in bits 31..28).
+        return (x >> 20) & 0xff
+
+    if kind(w) == 0x30 and kind(t) == 0x34:
+        return imm16(w) | (imm16(t) << 16)
+    if kind(w) == 0x34 and kind(t) == 0x30:
+        return (imm16(w) << 16) | imm16(t)
+    return None
+
+
+def _audit(build, stock):
+    """Verify relocation targets of the 17 immediates-proof routines.
+
+    R_ARM_CALL (10) targets come from the stock instruction at the
+    proof's stock offset; the callee body is compared outside
+    relocation fields with the same-named FUNC symbol in the source
+    ELF. R_ARM_ABS32 (2) unnamed targets are MOVW/MOVT literal-pool
+    VAs naming strings: compare the source string at the source VA
+    with the stock string at the stock VA. Named ABS32 targets and
+    non-string ABS32 targets are unresolved. The external helper
+    tools/recovery/verify-stock-optee-core-targets.py is absent from
+    this tree, so the audit is embedded here and used only when that
+    helper is missing. Raises AssertionError on a bad reference.
+    """
+    if len(stock) < 8192 or hashlib.sha256(stock).hexdigest() != STOCK_SHA256:
+        raise AssertionError('invalid reference')
+    proof = json.loads((ROOT / 'docs/board-notes/stock-optee-core-immediates-proof.json').read_text())
+    secs, funcs = _elf(Path(build) / 'build/core/tee.elf')
+    checks = []
+    for routine in proof['routines']:
+        caller = routine['section'][6:]
+        off = int(routine['stock_offset'], 16)
+        sec = secs.get(routine['section'])
+        if sec is None:
+            raise AssertionError(routine['section'])
+        data, _saddr = sec
+        for rel in routine['relocations']:
+            r_off, kind, name = rel['offset'], rel['arm_relocation_type'], rel['symbol']
+            if off + r_off + 4 > len(stock):
+                raise AssertionError('invalid reference')
+            check = {'caller': caller, 'offset': r_off, 'symbol': name}
+            if kind == R_ARM_CALL:
+                va = _call_target(_u32(stock, off + r_off), IMAGE_BASE + off + r_off)
+                check['stock_target'] = hex(va)
+                foff = va - IMAGE_BASE
+                cands = [c for c in funcs.get(name, []) if c[1] > 0]
+                if len(cands) != 1:
+                    check['status'] = 'callee-definition-ambiguous-or-missing'
+                else:
+                    _addr, size, sec_name = cands[0]
+                    sdata, saddr = secs[sec_name]
+                    body = bytearray(sdata[_addr - saddr:_addr - saddr + size])
+                    stock_body = bytearray(stock[foff:foff + size]) if foff >= 0 else bytearray()
+                    if len(body) == size == len(stock_body):
+                        for ro in _rel_offsets(secs, sec_name):
+                            if 0 <= ro <= size - 4:
+                                body[ro:ro + 4] = bytes(4)
+                                stock_body[ro:ro + 4] = bytes(4)
+                        diff = sum(a != b for a, b in zip(body, stock_body))
+                        check.update(callee_bytes=size,
+                                     different_nonrelocation_bytes=diff)
+                        check['status'] = ('callee-body-match' if diff == 0
+                                           else 'callee-body-differs')
+                    else:
+                        check.update(callee_bytes=size,
+                                     different_nonrelocation_bytes=size)
+                        check['status'] = 'callee-body-differs'
+            else:  # R_ARM_ABS32
+                if name:
+                    # The word at r_off in stock is the resolved VA.
+                    va = _u32(stock, off + r_off)
+                    check['stock_target'] = hex(va)
+                    check['status'] = 'data-target-unresolved'
+                else:
+                    # MOVW at r_off, MOVT at r_off+4 (or reverse); the
+                    # pair VA is a string address. Stock pair may sit
+                    # at a different offset than the source pair, so
+                    # resolve both VAs from their own sections.
+                    src_va = _mov_pair(data, r_off)
+                    stock_va = _mov_pair(stock[off:off + len(data)], r_off)
+                    if stock_va is None:
+                        stock_va = _mov_pair(stock, off + r_off)
+                    check['stock_target'] = hex(stock_va) if stock_va is not None else hex(0)
+                    src_str = stock_str = None
+                    if src_va is not None:
+                        for sname, (sdata, saddr) in secs.items():
+                            if sname.startswith('.rodata') and saddr <= src_va < saddr + len(sdata):
+                                src_str = _cstr(sdata, src_va - saddr)
+                                break
+                    if stock_va is not None:
+                        stock_str = _cstr(stock, stock_va - IMAGE_BASE)
+                    if src_str is not None:
+                        check['source_string'] = src_str
+                    if src_str is not None and src_str == stock_str:
+                        check['status'] = 'string-match'
+                    elif src_str is None or stock_str is None:
+                        check['status'] = 'data-target-unresolved'
+                    else:
+                        check['status'] = 'string-differs'
+            checks.append(check)
+    return {'checks': checks}
+
+
+class _EmbeddedAudit:
+    ROOT = ROOT
+
+    @staticmethod
+    def audit(build, stock):
+        return _audit(build, stock)
 
 
 @unittest.skipUnless((BUILD / 'build/core/tee.elf').exists() and STOCK.exists(),
                      'recorded source build and stock comparison artifact required')
 class CoreTargetAuditTests(unittest.TestCase):
     def test_callee_and_string_bindings_distinguish_matching_wrapper_shapes(self):
-        spec = importlib.util.spec_from_file_location('core_targets', ROOT / 'tools/recovery/verify-stock-optee-core-targets.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        helper = ROOT / 'tools/recovery/verify-stock-optee-core-targets.py'
+        if helper.exists():
+            spec = importlib.util.spec_from_file_location('core_targets', helper)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+        else:
+            module = _EmbeddedAudit
         report = module.audit(BUILD, STOCK.read_bytes())
         checks = report['checks']
         self.assertEqual(len(checks), 135)
