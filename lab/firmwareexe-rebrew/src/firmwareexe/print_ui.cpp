@@ -210,26 +210,34 @@ extern GetConfigFile *getConfigFile();
 // loads 0x6a1878, homePrintStartSendGcode loads 0x6a2514).
 
 struct Ui_Print {
-    uint8_t pad0[0xd0];
+    uint8_t pad_00[0x98];
+    QLabel *before; // +0x98 (ff_batch11_print_wifi.cpp Ui_Print::setupUi objectName)
+    uint8_t pad_9c[0xc4 - 0x9c];
+    QLabel *status; // +0xc4 (ff_batch11_print_wifi.cpp Ui_Print::setupUi objectName)
+    uint8_t pad_c8[0xd0 - 0xc8];
     QWidget *btnExclude; // +0xd0
-    uint8_t pad1[0x14]; // +0xd4..+0xe7
+    uint8_t pad_d4[0xe8 - 0xd4];
     // initPrintStep step widgets; canonical offsets in
     // ff_batch10_ui_core.cpp Ui::Print (stepIcon_e8 +0xe8,
     // stepLabel1..4 +0xf0..+0xfc, stepLine_104 +0x104).
     QWidget *stepIcon_e8;  // +0xe8
-    uint8_t pad1b[0x04];
+    uint8_t pad_ec[0x04];
     QLabel *stepLabel1;    // +0xf0
     QLabel *stepLabel2;    // +0xf4
     QLabel *stepLabel3;    // +0xf8
     QLabel *stepLabel4;    // +0xfc
-    uint8_t pad1c[0x04];
+    uint8_t pad_100[0x04];
     QWidget *stepLine_104; // +0x104
-    uint8_t pad1d[0x5c];
+    uint8_t pad_108[0x0c];
+    QWidget *btnLed;       // +0x114 (ff_batch10_ui_core.cpp Ui::Print)
+    uint8_t pad_118[0x04];
+    QLabel *tvocLabel;     // +0x11c (ff_batch10_ui_core.cpp Ui::Print)
+    uint8_t pad_120[0x44];
     QLabel *labelLayer;  // +0x164
 };
 
 // ff_batch11_print_wifi.cpp PrintSetInfo (included Qt headers there);
-// embedded at Print +0x3ec, size 0x38 -> ends +0x424 (m_excludeList).
+// embedded at Print +0x3ec, size 0x38 -> ends +0x424 (m_exclude).
 // u0..u10 are the 11 int words +0x04..+0x2c in the canonical spelling
 // (ff_batch11_print_wifi.cpp / ff_batch8_settings_ui.cpp); int[11] is
 // offset- and alignment-identical to the prior byte pad.
@@ -293,7 +301,7 @@ public:
     bool m_chamberFanFlag;    // +0x3e8
     uint8_t pad13[0x03];
     PrintSetInfo m_printSetInfo; // +0x3ec (ff_batch11_print_wifi.cpp)
-    QList<EXCLUDE_OBJECT> m_excludeList;  // +0x424 (sizeof QListData == 4B header)
+    QList<EXCLUDE_OBJECT> m_exclude;  // +0x424 (sizeof QListData == 4B header)
 
     // Stock SMO _ZN5Print16staticMetaObjectE (16B, superdata
     // _ZN7QDialog16staticMetaObjectE); signal local indices 0..10
@@ -455,7 +463,7 @@ void Print::homePrintStartSendGcode()
         ResumeDialog::instResumeDialog->close();
         ResumeDialog::instResumeDialog = 0;
     }
-    if (m_excludeList.size() > 1) {
+    if (m_exclude.size() > 1) {
         ui->btnExclude->setVisible(true);
     } else {
         ui->btnExclude->setVisible(false);

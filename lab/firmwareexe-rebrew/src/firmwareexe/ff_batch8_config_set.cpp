@@ -149,12 +149,12 @@ public:
     std::string m_platformAppUrl; // +0x268
     std::string m_platformHealthxUrl; // +0x26c
     std::string m_bootstrapUrl; // +0x270
-    std::string m_s0; // +0x274 (region_domains api/appUrl slot)
-    std::string m_s1; // +0x278 (ff_batch10_small.cpp Config / region_domains)
+    std::string m_s0; // +0x274 (region_domains s0/api slot; setRegionDomains/setPlatformAppUrl raw+0x274 below)
+    std::string m_s1; // +0x278
     std::string m_s2; // +0x27c
     std::string m_s3; // +0x280
     std::string m_s4; // +0x284
-    long long m_lastDomainSyncMs; // +0x288
+    int64_t m_lastDomainSyncMs; // +0x288 (ff_batch7_controllers.cpp int64_t; setLastDomainSyncMs(long long) symbol)
     Json::Value m_platformJson; // +0x290
     bool m_updateTestEnv; // +0x2a8 (ff_batch7_controllers.cpp Config)
     bool m_manualEnvLock; // +0x2a9 (ff_batch7_controllers.cpp Config)
