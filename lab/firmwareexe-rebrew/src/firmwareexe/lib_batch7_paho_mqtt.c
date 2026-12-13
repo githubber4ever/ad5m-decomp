@@ -164,7 +164,7 @@ void MQTTProtocol_closeSession(MQTTClientSession *client, int sendwill)
 }
 
 extern void StackTrace_entry(const char *name, int line, int level);
-extern void StackTrace_exit(const char *name, int line, int level, int arg);
+extern void StackTrace_exit(const char *name, int line, int level, int *arg);
 extern void *mymalloc(const char *file, int line, size_t size);
 extern void myfree(const char *file, int line, void *ptr);
 extern void MQTTProperties_free(void *props);
@@ -277,9 +277,11 @@ void MQTTAsync_free(void *ptr)
 void *MQTTAsync_malloc(size_t size)
 {
     void *result;
+    int rc = 0;
     StackTrace_entry("MQTTAsync_malloc", 1843, 3);
     result = mymalloc("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1844, size);
-    StackTrace_exit("MQTTAsync_malloc", 1846, result != NULL, 3);
+    rc = result != NULL;
+    StackTrace_exit("MQTTAsync_malloc", 1846, &rc, 3);
     return result;
 }
 
