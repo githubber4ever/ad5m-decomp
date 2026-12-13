@@ -12,6 +12,8 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <map>
+#include <stack>
+#include <deque>
 #include <string>
 
 namespace Json {
@@ -402,13 +404,43 @@ public:
     typedef const char *Location;
     typedef char Char;
 
-    // nodes_ stack<Value*> occupies +0x00..0x53 in the binary
-    // (lib_batch8_jsoncpp.cpp canonical spelling); begin_/end_/
-    // current_ at +0x54/+0x58/+0x5c (getNextChar 0x2b8990).
-    uint8_t pad0[0x54];
-    Location begin_;   // +0x54
-    Location end_;     // +0x58
-    Location current_; // +0x5c
+    struct ErrorInfo {
+        // ErrorInfo layout at errors_ elements (lib_batch8_jsoncpp.cpp
+        // canonical): token_ +0x00 (type_/start_/end_), message_ +0x0c,
+        // extra_ +0x10. Only declared here for the deque element type;
+    };
+    struct Token {
+        unsigned int type_;    // +0x00
+        Location start_;       // +0x04
+        Location end_;         // +0x08
+    };
+
+    // Offset-verified against Reader ctor 0x002b6604 (stackDeque C1
+    // move into +0x00, errors deque C1 at +0x28, string C1 at +0x50
+    // and +0x68, ptr nulls +0x54..+0x64, features word +0x6c, bool
+    // +0x70), parse(const char*,...) 0x002b6860 (document_ assign
+    // at +0x50 feeding begin_/end_/current_ +0x54/+0x58/+0x5c,
+    // lastValue_ reset +0x60/+0x64, comment_ setComment at +0x68)
+    // and getNextChar 0x002b8990 (current_ +0x5c vs end_ +0x58).
+    // libstdc++ sizes (Linaro 4.9.4, ARM32): stack/deque 0x28
+    // each, string 0x04 (COW), so begin_ lands at +0x54.
+    std::stack<Value *> nodes_;          // +0x00 (0x28)
+    std::deque<ErrorInfo> errors_;       // +0x28 (0x28; cleared in parse)
+    std::string document_;               // +0x50 (0x04)
+    Location begin_;                     // +0x54
+    Location end_;                       // +0x58
+    Location current_;                   // +0x5c
+    // readValue 0x002b6d56 stores current_ (+0x5c) to +0x60 and
+    // currentValue() to +0x64; readComment 0x002b71e0 loads +0x60
+    // as a char* span start, addComment 0x002b7328 loads +0x64 as
+    // a Value* (*this+100 -> setComment target). Ctor 0x002b6604
+    // zero-inits both words and string-C1s +0x50/+0x68.
+    const char *lastValueBegin_;         // +0x60
+    Value *lastValue_;                   // +0x64
+    std::string comment_;                // +0x68 (0x04; parse
+                                         // setComment(this+0x68,...))
+    Features features_;                  // +0x6c (4 bools, 4B)
+    bool collectComments_;               // +0x70 (parse stores arg)
 
     static bool containsNewLine(Location begin, Location end);
     void skipSpaces();
@@ -481,17 +513,52 @@ void Json::Reader::getLocationLineAndColumn(Location location, int &line, int &c
     ++line;
 }
 
+class OurFeatures {
+public:
+    bool allowComments_;
+    bool allowTrailingCommas_;
+    bool strictRoot_;
+    bool allowDroppedNullPlaceholders_;
+    bool allowNumericKeys_;
+    bool allowSingleQuotes_;
+    bool allowSpecialFloats_;
+    bool failIfExtra_;
+    bool rejectDupKeys_;
+    bool allowConstObject_;
+    bool allowArrayExpr_;
+    bool allowExpression_;
+};
+
 class OurReader {
 public:
     typedef const char *Location;
     typedef char Char;
 
-    // Same +0x54/+0x58/+0x5c tail as Reader (OurReader::getNextChar
-    // 0x2bb608); prefix is the nodes_ stack spelling in siblings.
-    uint8_t pad0[0x54];
-    Location begin_;   // +0x54
-    Location end_;     // +0x58
-    Location current_; // +0x5c
+    struct ErrorInfo {
+    };
+    struct Token {
+        unsigned int type_;
+        Location start_;
+        Location end_;
+    };
+
+    // Same verified prefix as Reader (OurReader ctor 0x002b8fd0:
+    // stack move +0x00, errors deque +0x28, string C1 +0x50/+0x68,
+    // ptr nulls +0x54..+0x64); OurReader tail differs: 12B
+    // ldmia/stmia copy of OurFeatures at +0x6c and collectComments
+    // bool store at +0x78 (parse 0x002b908c), so no Features word
+    // ends at +0x70 here. getNextChar 0x002bb608: +0x58/+0x5c.
+    std::stack<Value *> nodes_;          // +0x00 (0x28)
+    std::deque<ErrorInfo> errors_;       // +0x28 (0x28)
+    std::string document_;               // +0x50 (0x04)
+    Location begin_;                     // +0x54
+    Location end_;                       // +0x58
+    Location current_;                   // +0x5c
+    const char *lastValueBegin_;         // +0x60
+    Value *lastValue_;                   // +0x64
+    std::string comment_;                // +0x68 (0x04)
+    OurFeatures features_;               // +0x6c (12B, 12 bools)
+    bool collectComments_;               // +0x78
 
     static bool containsNewLine(Location begin, Location end);
     void skipSpaces();
@@ -566,14 +633,14 @@ void Json::OurReader::getLocationLineAndColumn(Location location, int &line, int
 
 // Binary _ZTIN4Json10FastWriterE (0x6169a0, 12B __si_class_type_info) base
 // == _ZTIN4Json6WriterE (0x6169c0): FastWriter : public Writer (slot 4
-// __cxa_pure_virtual, lib_batch7_jsoncpp.cpp). Writer carries the vptr
-// (+0x00) plus a 4B slot at +0x04 in this build, so the bools below stay
-// at +0x08/+0x09/+0x0a (setters store [this+8/9/10]). pad0[0x04] after
-// the vptr reproduces that +0x04 slot; write() is pure virtual here
-// only via the sibling declaration (no body defined in this TU).
+// __cxa_pure_virtual, lib_batch7_jsoncpp.cpp). Writer ctor 0x002c6a58
+// stores only the vptr at +0x00 (no +0x04 slot); FastWriter ctor
+// 0x002c3094 string-C1s +0x04 (document_) then zeroes bools at
+// +0x08/+0x09/+0x0a. write() 0x002c312c does document_.clear()
+// (this+4), writeValue(...), then appends '\n' at [this+10] check.
+// Former pad0[0x04] here mimicked document_ (0x04 COW string).
 class Writer {
 public:
-    uint8_t pad0[0x04];
     Writer();
     virtual ~Writer();
     virtual void write(const Value &value) = 0;
@@ -581,9 +648,10 @@ public:
 
 class FastWriter : public Writer {
 public:
-    bool yamlCompatibilityEnabled_; // +0x08
-    bool dropNullPlaceholders_;     // +0x09
-    bool omitEndingLineFeed_;       // +0x0a
+    std::string document_;              // +0x04 (0x04 COW string)
+    bool yamlCompatibilityEnabled_;     // +0x08
+    bool dropNullPlaceholders_;         // +0x09
+    bool omitEndingLineFeed_;           // +0x0a
 
     void enableYAMLCompatibility();
     void dropNullPlaceholders();

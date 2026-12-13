@@ -33,28 +33,51 @@ typedef struct unz64_file_pos_s {
     ZPOS64_T num_of_file;
 } unz64_file_pos;
 
+/* file_in_zip64_read_info: stream (z_stream) at +0x00, inflate
+   state-pointer layout per zlib z_stream (next_in +0x00 ..
+   state +0x34); total_out word at +0x18 is read by unztell
+   (0x002a9890). Fields below keep every binary-verified offset:
+   pos_in_zipfile +0x40 (unzGetCurrentFileZStreamPos64 sum),
+   total_out_64 +0x68 (unztell64), rest_read_uncompressed +0x80
+   (unzeof), byte_before_the_zipfile +0xc0. Unused spans between
+   them are evidenced only as spacing in this TU's accesses, so
+   they stay as named reserved spans, not guessed upstream names. */
 typedef struct file_in_zip64_read_info_s {
-    uint8_t pad0[0x18];
+    uint8_t reserved_stream_prefix[0x18]; /* +0x00..0x17: z_stream head */
     uLong total_out_32; /* stream.total_out at +0x18 */
-    uint8_t pad1[0x24];
+    uint8_t reserved_stream_tail[0x24]; /* +0x1c..0x3f */
     ZPOS64_T pos_in_zipfile; /* +0x40 */
-    uint8_t pad2[0x20];
+    uint8_t reserved_after_pos[0x20]; /* +0x48..0x67 */
     ZPOS64_T total_out_64; /* +0x68 */
-    uint8_t pad3[0x10];
+    uint8_t reserved_after_total64[0x10]; /* +0x70..0x7f */
     ZPOS64_T rest_read_uncompressed; /* +0x80 */
-    uint8_t pad4[0x38];
+    uint8_t reserved_after_rest[0x38]; /* +0x88..0xbf */
     ZPOS64_T byte_before_the_zipfile; /* +0xc0 */
 } file_in_zip64_read_info_s;
 
+/* unz64_s: zfile_func +0x00 (0x38, copied by fill_fopen64_filefunc
+   in unzOpenInternal 0x002a798c), gi at +0x38 (unzGetGlobalInfo64
+   ldmia 16B at +0x38), num_file +0x50 / pos_in_central_dir +0x58
+   (unzGetFilePos64), current_file_ok +0x60, central-dir seek
+   cursor words at +0xa8/+0xac/+0xb0 (unzGoToNextFile 0x002a8a56:
+   ldr [this,#168]+[this,#172]+[this,#176]+46 then +pos_in_central
+   _dir), isOpen at +0xe8 (unzOpenInternal str.w [this,#232]),
+   pfile_in_zip_read at +0xe0 (unzClose ldr [this,#224]). */
 typedef struct unz64_s {
-    uint8_t pad0[0x38];
+    uint8_t reserved_zfile_func[0x38]; /* +0x00: unz_filefunc64_def */
     unz_global_info64 gi; /* +0x38: number_entry (8B), +0x40: size_comment (4B) */
-    uint8_t pad1[0x08];
+    uint8_t reserved_after_gi[0x08]; /* +0x48..0x4f */
     ZPOS64_T num_file; /* +0x50 */
     ZPOS64_T pos_in_central_dir; /* +0x58 */
     ZPOS64_T current_file_ok; /* +0x60 */
-    uint8_t pad2[0x78];
+    uint8_t reserved_file_info[0x40]; /* +0x68..0xa7 */
+    ZPOS64_T central_dir_offset; /* +0xa8 (low word of seek sum) */
+    uLong central_dir_size; /* +0xac */
+    uLong central_dir_offset_high; /* +0xb0 */
+    uint8_t reserved_before_curfile[0x28]; /* +0xb4..0xdb */
     file_in_zip64_read_info_s *pfile_in_zip_read; /* +0xe0 */
+    uint8_t reserved_after_curfile[0x04]; /* +0xe4..0xe7 */
+    int isOpen; /* +0xe8 */
 } unz64_s;
 
 // ADDRESS: FIRMWAREEXE 0x002a740c
