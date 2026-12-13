@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <signal.h>
 #include <errno.h>
+#include <pthread.h>
 
 struct StatusRsp;
 
@@ -83,9 +84,9 @@ bool ffupserver::UpdateServerImpl::isResponseCodeSuccess(int code)
 
 class NetworkManager {
 public:
-    double m_baseOffset;                          // +0x00
-    double m_lastNow;                             // +0x08
-    uint32_t m_reserved10;                        // +0x10
+    double m_resumeFrom;                          // +0x00 (ff_batch10_o0_sdk2.cpp download(): m_resumeFrom=(double)pos, curl resume 30116)
+    double m_field8;                              // +0x08
+    int m_field10;                                // +0x10 (ctor init 1)
     int (*m_progressCb)(void *, double, double);  // +0x14
     void *m_progressCtx;                          // +0x18
 
@@ -95,9 +96,9 @@ public:
 // ADDRESS: FIRMWAREEXE 0x002d2604
 // SYMBOL: _ZN10ffupserver14NetworkManagerC2Ev
 ffupserver::NetworkManager::NetworkManager()
-    : m_baseOffset(0.0),
-      m_lastNow(0.0),
-      m_reserved10(1),
+    : m_resumeFrom(0.0),
+      m_field8(0.0),
+      m_field10(1),
       m_progressCb(0),
       m_progressCtx(0)
 {

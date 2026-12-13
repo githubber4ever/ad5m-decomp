@@ -171,7 +171,7 @@ std::string ffsdk::Utils::trim(const std::string &str)
     while (end > 0 && isspace(str[end - 1])) {
         end--;
     }
-    return str.substr(start, end);
+    return str.substr(start, end - start);
 }
 
 } // namespace ffsdk
