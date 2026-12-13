@@ -18,6 +18,22 @@ import tarfile
 import zipfile
 from pathlib import Path
 
+_archive_errors: tuple[type[BaseException], ...] = (
+    tarfile.TarError,
+    zipfile.BadZipFile,
+    EOFError,
+    OSError,
+    RuntimeError,
+    ValueError,
+)
+try:
+    import lzma
+    import zlib
+except ImportError:  # pragma: no cover - stdlib modules absent in minimal builds
+    pass
+else:
+    _archive_errors += (lzma.LZMAError, zlib.error)
+
 PINNED_SHA256 = {
     "Adventurer5MPro-5.2.0": "7cb00b58d26910948049ce7535f0b9fc30f1f7206572a73a7c4796f964e0c100",
     "Adventurer5M-5.2.0": "0a3543529ff38e0b8b5c30f4f4483d61cc0a46c790c43db85c9e978b61711f3b",
@@ -57,16 +73,19 @@ def _extract_from_ota_tar(tar_obj: tarfile.TarFile) -> bytes:
                 fh = sw_tar.extractfile(member)
                 if fh is None:
                     raise RuntimeError("Could not extract firmwareExe from software archive")
-                return fh.read()
+                data = fh.read()
+                if not data:
+                    raise RuntimeError(f"firmwareExe member is empty in {sw_member.name}")
+                return data
     raise FileNotFoundError(f"firmwareExe not found inside {sw_member.name}")
 
 
 def extract_firmwareexe(archive_path: Path) -> bytes:
     if zipfile.is_zipfile(archive_path):
         with zipfile.ZipFile(archive_path, "r") as zf:
-            tgz_names = [
+            tgz_names = sorted(
                 n for n in zf.namelist() if n.lower().endswith(_INNER_ARCHIVE_SUFFIXES)
-            ]
+            )
             if not tgz_names:
                 raise FileNotFoundError(f"No inner .tgz/.tar found inside {archive_path}")
             # Try each candidate in namelist order; skip non-tar entries
@@ -124,7 +143,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: archive not found: {args.ota_archive}", file=sys.stderr)
         return 2
 
-    data = extract_firmwareexe(args.ota_archive)
+    try:
+        data = extract_firmwareexe(args.ota_archive)
+    except _archive_errors as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     digest = hashlib.sha256(data).hexdigest()
 
     expected = args.expected_sha256
@@ -148,9 +171,13 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_bytes(data)
-    os.chmod(args.output, 0o755)
+    try:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_bytes(data)
+        os.chmod(args.output, 0o755)
+    except OSError as exc:
+        print(f"error: cannot write {args.output}: {exc}", file=sys.stderr)
+        return 1
     print(f"Extracted {len(data):,} bytes -> {args.output}")
     print(f"SHA-256: {digest} (verified)" if not args.allow_any_sha256 else f"SHA-256: {digest}")
     return 0
