@@ -166,11 +166,11 @@ struct CheckParam {
 
 // ADDRESS: FIRMWAREEXE 0x002cf008
 // SYMBOL: _ZN10ffupserver10CheckParamC1Ev
-CheckParam::CheckParam() {}
+ffupserver::CheckParam::CheckParam() {}
 
 // ADDRESS: FIRMWAREEXE 0x002cf114
 // SYMBOL: _ZN10ffupserver10CheckParamaSERKS0_
-CheckParam &CheckParam::operator=(const CheckParam &other) { sn=other.sn; vid=other.vid; pid=other.pid; name=other.name; oemName=other.oemName; hardwareVersion=other.hardwareVersion; versions=other.versions; return *this; }
+ffupserver::CheckParam &ffupserver::CheckParam::operator=(const CheckParam &other) { sn=other.sn; vid=other.vid; pid=other.pid; name=other.name; oemName=other.oemName; hardwareVersion=other.hardwareVersion; versions=other.versions; return *this; }
 
 struct PkgDownloadInfo {
     PackageType type; // +0x00
@@ -184,11 +184,11 @@ struct PkgDownloadInfo {
 
 // ADDRESS: FIRMWAREEXE 0x002cf360
 // SYMBOL: _ZN10ffupserver15PkgDownloadInfoC1ERKS0_
-PkgDownloadInfo::PkgDownloadInfo(const PkgDownloadInfo &other) : type(other.type), s1(other.s1), s2(other.s2), s3(other.s3) {}
+ffupserver::PkgDownloadInfo::PkgDownloadInfo(const PkgDownloadInfo &other) : type(other.type), s1(other.s1), s2(other.s2), s3(other.s3) {}
 
 // ADDRESS: FIRMWAREEXE 0x002d2098
 // SYMBOL: _ZN10ffupserver15PkgDownloadInfoaSERKS0_
-PkgDownloadInfo &PkgDownloadInfo::operator=(const PkgDownloadInfo &other) { type=other.type; s1=other.s1; s2=other.s2; s3=other.s3; return *this; }
+ffupserver::PkgDownloadInfo &ffupserver::PkgDownloadInfo::operator=(const PkgDownloadInfo &other) { type=other.type; s1=other.s1; s2=other.s2; s3=other.s3; return *this; }
 
 struct DownloadParam {
     std::string s0;
@@ -202,11 +202,11 @@ struct DownloadParam {
 
 // ADDRESS: FIRMWAREEXE 0x002cf0a4
 // SYMBOL: _ZN10ffupserver13DownloadParamC1Ev
-DownloadParam::DownloadParam() {}
+ffupserver::DownloadParam::DownloadParam() {}
 
 // ADDRESS: FIRMWAREEXE 0x002cf30c
 // SYMBOL: _ZN10ffupserver13DownloadParamaSERKS0_
-DownloadParam &DownloadParam::operator=(const DownloadParam &other) { s0=other.s0; s1=other.s1; s2=other.s2; pkgs=other.pkgs; return *this; }
+ffupserver::DownloadParam &ffupserver::DownloadParam::operator=(const DownloadParam &other) { s0=other.s0; s1=other.s1; s2=other.s2; pkgs=other.pkgs; return *this; }
 
 struct PackageInfo {
     PackageType type; // +0x00
@@ -226,19 +226,19 @@ struct PackageInfo {
 
 // ADDRESS: FIRMWAREEXE 0x002cf204
 // SYMBOL: _ZN10ffupserver11PackageInfoC1Ev
-PackageInfo::PackageInfo() {}
+ffupserver::PackageInfo::PackageInfo() {}
 
 // ADDRESS: FIRMWAREEXE 0x002d0eec
 // SYMBOL: _ZN10ffupserver11PackageInfoC1ERKS0_
-PackageInfo::PackageInfo(const PackageInfo &other) : type(other.type), f4(other.f4), f8(other.f8), s1(other.s1), s2(other.s2), s3(other.s3), s4(other.s4), s5(other.s5) {}
+ffupserver::PackageInfo::PackageInfo(const PackageInfo &other) : type(other.type), f4(other.f4), f8(other.f8), s1(other.s1), s2(other.s2), s3(other.s3), s4(other.s4), s5(other.s5) {}
 
 // ADDRESS: FIRMWAREEXE 0x002d2508
 // SYMBOL: _ZN10ffupserver11PackageInfoC1EOS0_
-PackageInfo::PackageInfo(PackageInfo &&other) : type(other.type), f4(other.f4), f8(other.f8), s1(std::move(other.s1)), s2(std::move(other.s2)), s3(std::move(other.s3)), s4(std::move(other.s4)), s5(std::move(other.s5)) {}
+ffupserver::PackageInfo::PackageInfo(PackageInfo &&other) : type(other.type), f4(other.f4), f8(other.f8), s1(std::move(other.s1)), s2(std::move(other.s2)), s3(std::move(other.s3)), s4(std::move(other.s4)), s5(std::move(other.s5)) {}
 
 // ADDRESS: FIRMWAREEXE 0x002d1ddc
 // SYMBOL: _ZN10ffupserver11PackageInfoaSERKS0_
-PackageInfo &PackageInfo::operator=(const PackageInfo &other) { type=other.type; f4=other.f4; f8=other.f8; s1=other.s1; s2=other.s2; s3=other.s3; s4=other.s4; s5=other.s5; return *this; }
+ffupserver::PackageInfo &ffupserver::PackageInfo::operator=(const PackageInfo &other) { type=other.type; f4=other.f4; f8=other.f8; s1=other.s1; s2=other.s2; s3=other.s3; s4=other.s4; s5=other.s5; return *this; }
 
 // Canonical names per ff_batch10_o0_sdk2.cpp (layout unchanged):
 // code/msg/sessionId, pkgs vector at +0x0c.
@@ -254,11 +254,11 @@ struct PackageUpdateInfo {
 
 // ADDRESS: FIRMWAREEXE 0x002cf27c
 // SYMBOL: _ZN10ffupserver17PackageUpdateInfoC1Ev
-PackageUpdateInfo::PackageUpdateInfo() {}
+ffupserver::PackageUpdateInfo::PackageUpdateInfo() {}
 
 // ADDRESS: FIRMWAREEXE 0x002cf2bc
 // SYMBOL: _ZN10ffupserver17PackageUpdateInfoaSERKS0_
-PackageUpdateInfo &PackageUpdateInfo::operator=(const PackageUpdateInfo &other) { code=other.code; msg=other.msg; sessionId=other.sessionId; pkgs=other.pkgs; return *this; }
+ffupserver::PackageUpdateInfo &ffupserver::PackageUpdateInfo::operator=(const PackageUpdateInfo &other) { code=other.code; msg=other.msg; sessionId=other.sessionId; pkgs=other.pkgs; return *this; }
 
 // Canonical names per ff_batch10_o0_sdk2.cpp: timeout/isPut drive the
 // curl options in NetworkManager::get/post/download, cookie is sent as
@@ -281,7 +281,7 @@ struct RequestParam {
 
 // ADDRESS: FIRMWAREEXE 0x002cefa8
 // SYMBOL: _ZN10ffupserver12RequestParamC1Ev
-RequestParam::RequestParam()
+ffupserver::RequestParam::RequestParam()
     : timeout(0), isPut(false), cookie(), headers(), retry(1), progressCb(0), progressData(0)
 {
 }
