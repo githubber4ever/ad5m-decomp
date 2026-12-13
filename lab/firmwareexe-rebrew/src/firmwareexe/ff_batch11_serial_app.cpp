@@ -31,13 +31,21 @@ enum APIType {
 };
 
 struct PrintContinueConfig {
-    uint8_t pad0[0x38];
-    QString m_coolLeftFan;
-    QString m_coolRightFan;
-    QString m_chamberFan;
-    QString m_clearFan;
-    uint8_t pad1[0x68 - 0x48];
-    QString m_str;
+    // Config object sits at SerialObject+0xb4 (serial_object.cpp flat
+    // layout): int store @Serial+0xd0 = config+0x1c (setSpeedPrinting),
+    // QString stores @Serial+0xec/+0xf0/+0xf4/+0xf8 = config
+    // +0x38/+0x3c/+0x40/+0x44, QString @Serial+0xfc = config+0x48
+    // (setzAdjustPrinting), m_str @config+0x68 = Serial+0x11c.
+    uint8_t pad0[0x1c];
+    int m_speedPrinting; // +0x1c
+    uint8_t pad1[0x38 - 0x20];
+    QString m_coolLeftFan;  // +0x38
+    QString m_coolRightFan; // +0x3c
+    QString m_chamberFan;   // +0x40
+    QString m_clearFan;     // +0x44
+    QString m_zAdjustPrinting; // +0x48
+    uint8_t pad2[0x68 - 0x4c];
+    QString m_str; // +0x68
 };
 
 class CPowerSavingModeFile {

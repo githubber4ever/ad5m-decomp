@@ -30,8 +30,15 @@ class QWidget : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// Canonical chain per language_filament_ui.cpp/ff_batch9_qwidget_thunks.cpp:
+// _ZTI8Language base _ZTI7QDialog (QDialog:QWidget:QObject stub adds no
+// data members, so qt_metacall dispatch offsets are unchanged).
+class QDialog : public QWidget {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
 
-class Language : public QWidget {
+class Language : public QDialog { // _ZTI8Language base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
     inline void confirmLanguage(Language_Type _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
@@ -108,7 +115,7 @@ void Language::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, vo
 }
 int Language::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
-    _id = QWidget::qt_metacall(_c, _id, _a);
+    _id = QDialog::qt_metacall(_c, _id, _a);
     if (_id < 0) return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
         if (_id < 28) qt_static_metacall(this, _c, _id, _a);

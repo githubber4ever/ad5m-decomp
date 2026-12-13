@@ -140,11 +140,12 @@ struct Ui_ShowCameraPicture {
 };
 
 // QWidget-derived (ff_batch11_print_wifi.cpp: ui at +0x20 under a 0x14
-// QWidget base; ff_batch9_qwidget_thunks.cpp _ZThn8 thunk). Enumerated
-// here as pad0 so verified member offsets (+0x18..+0x7c) are unchanged.
-class ShowCameraPicture {
+// QWidget base; ff_batch9_qwidget_thunks.cpp _ZThn8 thunk; moc21
+// _ZTI17ShowCameraPicture base _ZTI7QDialog). Stub QWidget above is
+// vptr-only (4B), so pad0[0x14] keeps verified offsets (+0x18..+0x7c).
+class ShowCameraPicture : public QDialog {
 public:
-    uint8_t pad0[0x18];
+    uint8_t pad0[0x14];
     QList<QString> m_selectedList; // +0x18
     uint8_t pad1[4];
     Ui_ShowCameraPicture *ui;      // +0x20
