@@ -182,6 +182,12 @@ public:
     void testMqttConfigInfo();
     std::string getInternalStatus();
     std::string getExternalStatus();
+    // clearPrintThum/getPrintThumUrl/setRecoveryThum are not in this
+    // TU: in stock they outline the string dispose into the shared
+    // _M_dispose...part.6 helper (0x1b0988), which the plain -O2
+    // (no-Qt) flags used here inline as atomic ldrex/strex instead.
+    // They belong with the Qt-flag TU family (ff_batch8_ui_dialogs.cpp
+    // owns the neighbouring getInternal/ExternalStatus).
 };
 
 // ADDRESS: FIRMWAREEXE 0x001b0c5c
