@@ -61,13 +61,20 @@ public:
 // staticMetaObject superdata _ZN7QDialog16staticMetaObjectE,
 // _ZThn8_ dtor thunks) and moc_metacall.cpp QDialog::qt_metacall hops.
 // QDialog ctor chains to QWidget ctor 0xdd038, so direct-QWidget
-// ctor calls do not imply : public QWidget. QrencodeApp/NetworkStatic/
-// MainWindow keep QWidget here (_ZTI11QrencodeApp base _ZTI7QWidget).
+// ctor calls do not imply : public QWidget. QrencodeApp/NetworkStatic
+// keep QWidget here (_ZTI11QrencodeApp base _ZTI7QWidget); MainWindow
+// is QMainWindow-derived (_ZTI10MainWindow base _ZTI11QMainWindow,
+// canonical in ff_batch11_mainwindow.cpp/ff_batch9_qwidget_thunks.cpp),
+// previously mis-modelled as QWidget below -- no member is accessed
+// through MainWindow in this TU, so the correction is codegen-neutral.
 // Pad totals below use sizeof(stub QWidget)==4 (vptr only); real
 // QWidget/QDialog object size is 0x14 (QObject 8B + QWidget data),
 // so pad[0x38-4] etc. place members at the binary offsets.
 
 class QDialog : public QWidget {
+};
+
+class QMainWindow : public QWidget {
 };
 
 namespace ffsdk {
@@ -177,7 +184,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
-class MainWindow : public QWidget {
+class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow
 public:
     // _ZN10MainWindow14instMainWindowE @0x6a1878, 4B .bss (no g_mainWindow symbol exists)
     static MainWindow *instMainWindow;

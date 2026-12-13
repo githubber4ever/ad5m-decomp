@@ -23,7 +23,9 @@ public:
     QString(const QString &);
     ~QString();
 };
-enum dev_action_t { DEV_ACTION_0 = 0 };
+// Canonical enumerators (ff_batch11_mainwindow.cpp:87); placeholder
+// DEV_ACTION_0 had no binary evidence and is unused in this TU.
+enum dev_action_t { DEV_ADD = 0, DEV_REMOVE = 1 };
 
 class MainWindow : public QObject {
 public:
