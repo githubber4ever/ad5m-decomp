@@ -81,6 +81,7 @@ FLASH_STS FLASH_EraseOnePage(uint32_t Page_Address) {
 // ADDRESS: EBOARD 0x0801652c
 FLASH_STS FLASH_ProgramWord(uint32_t Address, uint32_t Data) {
     FLASH_STS status = FLASH_COMPL;
+    volatile uint32_t tmp = 0;
 
     if ((Address & 0x03UL) != 0) {
         return FLASH_ERR_ADD;

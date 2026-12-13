@@ -3,25 +3,18 @@
 #include <string>
 #include <pthread.h>
 
-class QObject {
+class BaseA {
 public:
-    virtual ~QObject();
+    void *a;
+    virtual ~BaseA();
 };
 
-namespace ffsdk {
-class CommServer {
+class BaseB {
 public:
-    class CommListener {
-    public:
-        virtual ~CommListener();
-    };
+    virtual ~BaseB();
 };
-}
 
-// Binary _ZTV14ServerListener @0x3da2f8: primary base QObject,
-// secondary ffsdk::CommServer::CommListener at +8 (TI @0x3da2d8
-// bases: QObject, CommListener@0x802). Dtor thunks are _ZThn8_.
-class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
+class ServerListener : public BaseA, public BaseB {
 public:
     virtual ~ServerListener();
 };
@@ -66,38 +59,27 @@ struct region_domains {
     std::string s4;
 };
 
+static std::string g_defaultBootstrapUrl;
+static std::string g_fallbackBootstrapUrl;
+
 class Config {
 public:
-    // Binary globals _ZN6Config18TEST_BOOTSTRAP_URLE (0x6a1f7c) and
-    // _ZN6Config21DEFAULT_BOOTSTRAP_URLE (0x6a1f80): test-env override
-    // wins when m_updateTestEnv is set, default fills an empty result.
-    static std::string TEST_BOOTSTRAP_URL;
-    static std::string DEFAULT_BOOTSTRAP_URL;
     Json::Value m_rootJson;     // +0x00
     uint8_t pad18[0x08];
     Json::Value m_logJson;      // +0x20
     uint8_t pad38[0x230];
-    // +0x268 m_platformAppUrl: getPlatformAppUrl reads the string here
-    // (ff_batch8_config_get.cpp) and setPlatformAppUrl writes it here
-    // and again at +0x274 (ff_batch8_config_set.cpp); canonical name
-    // per ff_batch11_print_wifi.cpp. setRegionDomains also stores
-    // d.s0 (cloud_domain) here.
-    std::string m_platformAppUrl; // +0x268
+    std::string m_s0_copy;      // +0x268
     uint8_t pad26c[0x04];
     std::string m_bootstrapUrl; // +0x270
-    // +0x274 region_domains: canonical per ff_batch9_polish.cpp
-    // (m_domains) and ff_batch7_controllers.cpp (pad to +0x288).
-    // m_domains.s0 (@+0x274) doubles as the second platform-app-url
-    // copy written by setPlatformAppUrl.
-    region_domains m_domains;   // +0x274 (5 x std::string -> +0x288)
-    int64_t m_lastDomainSyncMs; // +0x288 (setLastDomainSyncMs)
+    std::string m_s0;           // +0x274
+    std::string m_s1;           // +0x278
+    std::string m_s2;           // +0x27c
+    std::string m_s3;           // +0x280
+    std::string m_s4;           // +0x284
+    uint8_t pad288[0x08];
     Json::Value m_json;         // +0x290
-    // +0x2a8 bool: getUpdateTestEnv reads it under m_mutex
-    // (ff_batch7_controllers.cpp); set, getBootstrapUrl selects
-    // TEST_BOOTSTRAP_URL. +0x2a9 m_manualEnvLock (same TU).
-    bool m_updateTestEnv;       // +0x2a8
-    bool m_manualEnvLock;       // +0x2a9
-    uint8_t pad2aa[0x46];
+    bool m_useDefault;          // +0x2a8
+    uint8_t pad2a9[0x47];
     ffsdk::Mutex m_mutex;       // +0x2f0
 
     void savePlatformConfig();
@@ -124,10 +106,10 @@ void _force_dispose_cfg_eh(const std::string &x)
 std::string Config::getBootstrapUrl()
 {
     m_mutex.lock();
-    std::string url = m_updateTestEnv ? TEST_BOOTSTRAP_URL : m_bootstrapUrl;
+    std::string url = m_useDefault ? g_defaultBootstrapUrl : m_bootstrapUrl;
     m_mutex.unlock();
     if (url.empty()) {
-        url = DEFAULT_BOOTSTRAP_URL;
+        url = g_fallbackBootstrapUrl;
     }
     return url;
 }
@@ -137,12 +119,12 @@ std::string Config::getBootstrapUrl()
 void Config::setRegionDomains(const region_domains &d)
 {
     m_mutex.lock();
-    m_domains.s0 = d.s0;
-    m_domains.s1 = d.s1;
-    m_domains.s2 = d.s2;
-    m_domains.s3 = d.s3;
-    m_domains.s4 = d.s4;
-    m_platformAppUrl = d.s0;
+    m_s0 = d.s0;
+    m_s1 = d.s1;
+    m_s2 = d.s2;
+    m_s3 = d.s3;
+    m_s4 = d.s4;
+    m_s0_copy = d.s0;
     m_json["cloud_domain"] = d.s0;
     m_json["mqtt_domain"] = d.s1;
     m_json["oss_domain"] = d.s2;

@@ -1,11 +1,3 @@
-// Consolidated 2026-12-13: UnloadFilament (14 slots, 0x11f6a4-0x11f800),
-// GuiderLevelPrint (4 slots, 0x191704-0x191c24) and GuiderWifi (8 slots,
-// 0x23773c-0x23b348) bodies moved verbatim to ff_batch11_dialogs.cpp,
-// interleaved by VA with their sibling slots there (same -O2 Qt TU;
-// ff_batch11 GuiderWifi/UnloadFilament/GuiderLevelPrint classes are the
-// canonical QDialog/QWidget layouts, printer_dialogs fake-QWidget
-// field offsets preserved via added members). Bodies here removed to
-// avoid duplicate VA annotations; rehome bindings with rebrew tooling.
 #include <stdint.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -34,8 +26,6 @@ public:
     virtual void v1();
     virtual void v2();
     virtual void v3();
-    // Stock slot 4 (see ff_batch7_ui2.cpp QWidget layout).
-    virtual void hide();
     virtual void v4();
     virtual void v5();
     virtual void v6();
@@ -81,38 +71,184 @@ public:
     static void singleShot(int msec, QObject *receiver, const char *member);
 };
 
-// All three dialogs below derive from QDialog in firmwareExe
-// (_ZTI* base _ZTI7QDialog in ff_batch9_qwidget_thunks.cpp;
-// moc_metacall.cpp dispatches via QDialog::qt_metacall). The old
-// QWidget base dropped the QDialog vtable slot, shifting every moc
-// signal. QDialog adds no data members, so field offsets and
-// close()/setVisible() calls here are unchanged.
-class QDialog : public QWidget {
-public:
-    virtual void vdialog0();
-};
-
 // ============================================================
 // CustomTemp
 // ============================================================
 
-class CustomTemp : public QDialog {
+class CustomTemp : public QWidget {
 public:
     uint8_t pad0[0x20];
 
     CustomTemp(QWidget *parent = 0);
     void on_cancel_clicked();
-    // firmwareExe .symtab: _ZN10CustomTemp14instCustomTempE @0x6a2190,
-    // OBJECT GLOBAL sec26 (.bss), size 4. No g_customTemp symbol exists
-    // (see ff_batch7_extra.cpp SelectFilament::on_defineType_clicked).
-    static CustomTemp *instCustomTemp;
 };
 
 // ADDRESS: FIRMWAREEXE 0x0017d7d8
-// SYMBOL: _ZN10CustomTemp17on_cancel_clickedEv
 void CustomTemp::on_cancel_clicked()
 {
     close();
+}
+
+// ============================================================
+// UnloadFilament
+// ============================================================
+
+enum Filament_Type {
+    Filament_None = 0,
+    Filament_PLA = 1,
+    Filament_PLA_CF = 2,
+    Filament_ABS = 3,
+    Filament_PETG = 4,
+    Filament_PETG_CF = 5,
+    Filament_PA = 6,
+    Filament_TPU = 7,
+    Filament_PC = 8,
+    Filament_PAHT = 9,
+    Filament_PA_CF = 10,
+    Filament_PET_CF = 11,
+    Filament_Custom = 12
+};
+
+class SelectFilament : public QWidget {
+public:
+    uint8_t pad0[0x1c];
+    SelectFilament(QWidget *parent = 0);
+};
+
+extern SelectFilament *g_selectFilament;
+extern CustomTemp *g_customTemp;
+
+class UnloadFilament : public QWidget {
+public:
+    uint8_t pad0[0x1c];
+    int m_targetTemp; // +0x20
+
+    void closeWidget();
+    void showFilamentType(Filament_Type type);
+
+    void on_close_clicked();
+    void on_showFilamentType_clicked();
+    void confirmType(Filament_Type type, int temp);
+    void on_btnPLA_clicked();
+    void on_btnPLA_CF_clicked();
+    void on_btnABS_clicked();
+    void on_btnPETG_clicked();
+    void on_btnPETG_CF_clicked();
+    void on_btnPA_clicked();
+    void on_btnPAHT_clicked();
+    void on_btnPA_CF_clicked();
+    void on_btnPET_CF_clicked();
+    void on_defineType_clicked();
+    void getTempValue(int temp);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0011f6a4
+void UnloadFilament::on_close_clicked()
+{
+    closeWidget();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f6a8
+void UnloadFilament::on_showFilamentType_clicked()
+{
+    if (!g_selectFilament) {
+        g_selectFilament = new SelectFilament(0);
+        g_selectFilament->setVisible(true);
+        QObject::connect(g_selectFilament, "2sig_confirmType(Filament_Type,int)",
+                         this, "1confirmType(Filament_Type,int)");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f704
+void UnloadFilament::confirmType(Filament_Type type, int temp)
+{
+    QObject::disconnect(g_selectFilament, "2sig_confirmType(Filament_Type,int)",
+                        this, "1confirmType(Filament_Type,int)");
+    showFilamentType(type);
+    m_targetTemp = temp;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f738
+void UnloadFilament::on_btnPLA_clicked()
+{
+    m_targetTemp = 220;
+    showFilamentType(Filament_PLA);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f744
+void UnloadFilament::on_btnPLA_CF_clicked()
+{
+    m_targetTemp = 220;
+    showFilamentType(Filament_PLA_CF);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f750
+void UnloadFilament::on_btnABS_clicked()
+{
+    m_targetTemp = 240;
+    showFilamentType(Filament_ABS);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f75c
+void UnloadFilament::on_btnPETG_clicked()
+{
+    m_targetTemp = 240;
+    showFilamentType(Filament_PETG);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f768
+void UnloadFilament::on_btnPETG_CF_clicked()
+{
+    m_targetTemp = 250;
+    showFilamentType(Filament_PETG_CF);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f774
+void UnloadFilament::on_btnPA_clicked()
+{
+    m_targetTemp = 260;
+    showFilamentType(Filament_PA);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f780
+void UnloadFilament::on_btnPAHT_clicked()
+{
+    m_targetTemp = 280;
+    showFilamentType(Filament_PAHT);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f78c
+void UnloadFilament::on_btnPA_CF_clicked()
+{
+    m_targetTemp = 300;
+    showFilamentType(Filament_PA_CF);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f798
+void UnloadFilament::on_btnPET_CF_clicked()
+{
+    m_targetTemp = 300;
+    showFilamentType(Filament_PET_CF);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f7a4
+void UnloadFilament::on_defineType_clicked()
+{
+    if (!g_customTemp) {
+        g_customTemp = new CustomTemp(0);
+        g_customTemp->setVisible(true);
+        QObject::connect(g_customTemp, "2sig_sendValue(int)",
+                         this, "1getTempValue(int)");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f800
+void UnloadFilament::getTempValue(int temp)
+{
+    m_targetTemp = temp;
+    showFilamentType(Filament_Custom);
+    QObject::disconnect(g_customTemp, "2sig_sendValue(int)",
+                        this, "1getTempValue(int)");
 }
 
 // ============================================================
@@ -139,7 +275,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000cd4bc
-// SYMBOL: _ZN7HotPlug4stopEv
 bool HotPlug::stop()
 {
     if (m_thread != 0) {
@@ -150,14 +285,12 @@ bool HotPlug::stop()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000cd4d8
-// SYMBOL: _ZN7HotPlug21emitCameraNotifyEventE12dev_action_t
 void HotPlug::emitCameraNotifyEvent(dev_action_t action)
 {
     cameraNotifyEvent(action);
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ce668
-// SYMBOL: _ZN7HotPlug5startEv
 bool HotPlug::start()
 {
     if (m_thread != 0) {
@@ -176,7 +309,7 @@ bool HotPlug::start()
 // PrintCompleteDialog & CompletePrintDialog
 // ============================================================
 
-class PrintCompleteDialog : public QDialog { // _ZTI19PrintCompleteDialog base _ZTI7QDialog
+class PrintCompleteDialog : public QWidget {
 public:
     void sig_confirm();
     void sig_next();
@@ -188,7 +321,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000d146c
-// SYMBOL: _ZN19PrintCompleteDialog18on_confirm_clickedEv
 void PrintCompleteDialog::on_confirm_clicked()
 {
     setVisible(false);
@@ -197,7 +329,6 @@ void PrintCompleteDialog::on_confirm_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000d1488
-// SYMBOL: _ZN19PrintCompleteDialog15on_next_clickedEv
 void PrintCompleteDialog::on_next_clicked()
 {
     setVisible(false);
@@ -206,7 +337,6 @@ void PrintCompleteDialog::on_next_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000d14a4
-// SYMBOL: _ZN19PrintCompleteDialog16on_close_clickedEv
 void PrintCompleteDialog::on_close_clicked()
 {
     setVisible(false);
@@ -214,7 +344,7 @@ void PrintCompleteDialog::on_close_clicked()
     close();
 }
 
-class CompletePrintDialog : public QDialog { // _ZTI19CompletePrintDialog base _ZTI7QDialog
+class CompletePrintDialog : public QWidget {
 public:
     void sig_next();
     void sig_close();
@@ -225,7 +355,6 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002354a4
-// SYMBOL: _ZN19CompletePrintDialog13setStateClearEv
 void CompletePrintDialog::setStateClear()
 {
     sig_close();
@@ -233,7 +362,6 @@ void CompletePrintDialog::setStateClear()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002354b8
-// SYMBOL: _ZN19CompletePrintDialog16on_close_clickedEv
 void CompletePrintDialog::on_close_clicked()
 {
     sig_close();
@@ -241,10 +369,205 @@ void CompletePrintDialog::on_close_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002354cc
-// SYMBOL: _ZN19CompletePrintDialog15on_next_clickedEv
 void CompletePrintDialog::on_next_clicked()
 {
     sig_next();
     close();
 }
 
+// ============================================================
+// GuiderWifi & GuiderLevelPrint
+// ============================================================
+
+namespace WIFINAMESPACE {
+struct wifi_ap_t {
+    uint8_t data[4];
+};
+struct WifiInfo {
+    uint8_t data[4];
+};
+class Wifi {
+public:
+    void wifiStaStart();
+    void wifiConnect(WifiInfo &info);
+    void scan(std::list<wifi_ap_t> &list);
+};
+} // namespace WIFINAMESPACE
+
+struct Ui_GuiderLevelPrint {
+    QWidget *w0;  // +0x00
+    uint8_t pad0[4];
+    QWidget *w8;  // +0x08
+    uint8_t pad1[0x14];
+    QWidget *w20; // +0x20
+};
+
+class GuiderStart : public QWidget {
+public:
+    uint8_t pad0[0x14];
+    GuiderStart(QWidget *parent = 0);
+};
+
+class GuiderFilament : public QWidget {
+public:
+    uint8_t pad0[0x3c];
+    GuiderFilament(QWidget *parent = 0);
+};
+
+extern GuiderStart *g_guiderStart;
+extern GuiderFilament *g_guiderFilament;
+
+class GuiderLevelPrint : public QWidget {
+public:
+    uint8_t pad0[0x10];
+    Ui_GuiderLevelPrint *ui; // +0x14
+    uint8_t pad1[0x150];
+
+    GuiderLevelPrint(QWidget *parent = 0);
+    void on_zAutoStop_clicked();
+    void on_zAutoAgain_clicked();
+    void on_back_clicked();
+    void on_drop_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00191704
+void GuiderLevelPrint::on_zAutoStop_clicked()
+{
+    if (!g_guiderFilament) {
+        g_guiderFilament = new GuiderFilament(0);
+        g_guiderFilament->setVisible(true);
+    }
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019174c
+void GuiderLevelPrint::on_zAutoAgain_clicked()
+{
+    ui->w20->setVisible(true);
+    ui->w8->setVisible(false);
+    ui->w0->setVisible(false);
+    QTimer::singleShot(10, this, "1doAutoCalibration()");
+}
+
+// ADDRESS: FIRMWAREEXE 0x00191be0
+void GuiderLevelPrint::on_back_clicked()
+{
+    if (!g_guiderStart) {
+        g_guiderStart = new GuiderStart(0);
+    }
+    g_guiderStart->setVisible(true);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00191c24
+void GuiderLevelPrint::on_drop_clicked()
+{
+    if (!g_guiderFilament) {
+        g_guiderFilament = new GuiderFilament(0);
+        g_guiderFilament->setVisible(true);
+    }
+    close();
+}
+
+extern QWidget *g_oneLableDialog;
+extern GuiderLevelPrint *g_guiderLevelPrint;
+
+struct Ui_GuiderWifi {
+    uint8_t pad0[0x34];
+    QWidget *w34; // +0x34
+};
+
+class GuiderWifi : public QWidget {
+public:
+    uint8_t pad0[0x10];
+    Ui_GuiderWifi *ui;                          // +0x14
+    uint8_t pad1[0x10];
+    std::list<WIFINAMESPACE::wifi_ap_t> m_apList; // +0x28 (8B -> 0x30)
+    uint8_t pad2[0x08];
+    QString m_connectedSsid;                    // +0x38
+    WIFINAMESPACE::WifiInfo m_wifiInfo;         // +0x3c (4B -> 0x40)
+    uint8_t pad3[0x24];
+    WIFINAMESPACE::Wifi *m_wifi;                // +0x64
+    bool m_isScanning;                          // +0x68
+    uint8_t pad4[3];
+    int m_pageIndex;                            // +0x6c
+    uint8_t pad5[8];
+    bool m_isConnected;                         // +0x78
+
+    void sig_hideOneLableDialog();
+    void changeUIForWIFIConnecting();
+    void getWIFIList();
+    void getShowList(int page);
+
+    void closeOneLabelDialog();
+    void endInitWiFiListAndShow();
+    void closeKeyboard();
+    void enableSwitch();
+    void changeUIForWIFIConnected(QString ssid);
+    void on_drop_clicked();
+    void connectedEapWifi();
+    void startInitWiFiList();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0023773c
+void GuiderWifi::closeOneLabelDialog()
+{
+    if (g_oneLableDialog) {
+        g_oneLableDialog->close();
+        g_oneLableDialog = 0;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00237820
+void GuiderWifi::endInitWiFiListAndShow()
+{
+    sig_hideOneLableDialog();
+    m_isScanning = false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00237830
+void GuiderWifi::closeKeyboard()
+{
+    ui->w34->setEnabled(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0023783c
+void GuiderWifi::enableSwitch()
+{
+    ui->w34->setEnabled(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00237b80
+void GuiderWifi::changeUIForWIFIConnected(QString ssid)
+{
+    m_connectedSsid = ssid;
+    m_isConnected = true;
+    QTimer::singleShot(1000, this, "1on_drop_clicked()");
+}
+
+// ADDRESS: FIRMWAREEXE 0x00237ba8
+void GuiderWifi::on_drop_clicked()
+{
+    if (!g_guiderLevelPrint) {
+        g_guiderLevelPrint = new GuiderLevelPrint(0);
+    }
+    g_guiderLevelPrint->setVisible(true);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0023817c
+void GuiderWifi::connectedEapWifi()
+{
+    changeUIForWIFIConnecting();
+    QCoreApplication::processEvents();
+    m_wifi->wifiStaStart();
+    m_wifi->wifiConnect(m_wifiInfo);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0023b348
+void GuiderWifi::startInitWiFiList()
+{
+    m_wifi->scan(m_apList);
+    getWIFIList();
+    getShowList(m_pageIndex);
+}

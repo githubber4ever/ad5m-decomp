@@ -1,30 +1,7 @@
-// TU layout: moc_NetworkEth qt_static_metacall (+.part.1 IPA split)
-// 0x0026aea8/0x0026aeb8, -O2 (1 RELOC + 1 EXACT). Single-class moc
-// cluster; NetworkEth::qt_metacall (0x0026aeec) is in
-// ff_batch9_moc_metacall.cpp (-O2 -ffunction-sections) - keep moc
-// units separate, as in sibling moc13/moc15 TUs. The qt_metacall
-// definition below is the untracked IPA seed that forces the
-// .part.1 split (same pattern as moc13).
-
-// NetworkEth is a direct QDialog subclass in the binary
-// (_ZN10NetworkEth16staticMetaObjectE super == _ZN7QDialog16staticMetaObjectE;
-// qt_meta_data_NetworkEth: changeConnectedStatus(), on_switchEth_clicked()).
-// Hierarchy below matches that (QObject -> QWidget -> QDialog); stubs
-// mirror ff_batch8_settings_ui.cpp canonical layout definitions
-// exactly for the slots this TU touches: metaObject/qt_metacast/
-// qt_metacall at slots 0/1/2, ~QObject D1/D0, QWidget::event..
-// devType at slots 5..12, setVisible at slot 13 (vptr+0x34).
-
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
 
-// Binary _ZTV10NetworkEth (0x3da930, .rodata) address-point order:
-// metaObject, qt_metacast, qt_metacall, ~QObject D1, D0, QWidget::event...
-// (slots verified against _ZNK10NetworkEth10metaObjectEv @0x26ae95,
-// _ZN10NetworkEth11qt_metacastEPKc @0x26aec1, qt_metacall @0x26aeed,
-// D1 @0x10bdd9, D0 @0x10bf91). The earlier stub declared qt_metacall as
-// QObject's first virtual, putting it at slot 0 instead of slot 2.
 class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -49,10 +26,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// ADDRESS: FIRMWAREEXE 0x0026aea8
-// SYMBOL: _ZN10NetworkEth18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
-// ADDRESS: FIRMWAREEXE 0x0026aeb8
-// SYMBOL: _ZN10NetworkEth18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// 0x0026aea8
+// 0x0026aeb8
 void NetworkEth::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

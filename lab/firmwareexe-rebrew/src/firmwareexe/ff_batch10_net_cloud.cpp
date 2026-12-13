@@ -25,20 +25,6 @@ void curl_global_cleanup(void);
 int curl_global_init(long flags);
 }
 
-struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
-    // Stock staticMetaObject symbols are 16B (.rodata), e.g.
-    // _ZN19GlobalDomainManager16staticMetaObjectE @0x3e4da0,
-    // _ZN14HttpCmdManager16staticMetaObjectE @0x3e4cb0,
-    // _ZN11MqttManager16staticMetaObjectE @0x3d7398:
-    // {superdata, stringdata, data, extraData}.
-    const QMetaObject *superdata;
-    const char *stringdata;
-    const unsigned int *data;
-    void *extraData;
-    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
-};
-
 class QObject {
 public:
     void *d_ptr;
@@ -55,11 +41,9 @@ public:
 };
 
 namespace ffsdk {
-// Canonical per ffsdk.cpp: single pthread_mutex_t member (0x18 on
-// ARM32), lock/unlock wrap pthread_mutex_lock/unlock on it.
 class Mutex {
 public:
-    pthread_mutex_t m_mutex; // +0x00 (0x18)
+    uint8_t pad[0x18];
     void lock();
     void unlock();
 };
@@ -82,14 +66,12 @@ public:
     int download(const std::string &url, const std::string &savePath, int (*progressCb)(void *, double, double, double, double), void *progressData);
 };
 
-// Canonical per ff_batch9_polish.cpp/ff_batch9_app_o2.cpp: api is the
-// evidenced name (cloud_domain); s1..s4 have no cross-TU names.
 struct region_domains {
-    std::string api; // +0x00
-    std::string s1;  // +0x04
-    std::string s2;  // +0x08
-    std::string s3;  // +0x0c
-    std::string s4;  // +0x10
+    std::string api;
+    std::string s1;
+    std::string s2;
+    std::string s3;
+    std::string s4;
 };
 
 static inline uint64_t nowMs() {
@@ -122,10 +104,6 @@ public:
     void stop();
     uint64_t nextRandom();
     uint64_t calcNextRefreshMs();
-    static const QMetaObject staticMetaObject;
-    inline void sigDomainChanged(std::string _t1) { void *_a[] = { 0, reinterpret_cast<void *>(&_t1) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
-    inline void sigAccountCleared() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
-    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
 // ADDRESS: FIRMWAREEXE 0x001dfb24
@@ -135,25 +113,6 @@ GlobalDomainManager::~GlobalDomainManager()
     stop();
     delete m_net;
     m_net = 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x001df264
-// SYMBOL: _ZN19GlobalDomainManager10nextRandomEv
-uint64_t GlobalDomainManager::nextRandom()
-{
-    m_rngState = m_rngState * 0x5851f42d4c957f2dULL + 0x14057b7ef767814fULL;
-    return m_rngState >> 33;
-}
-
-// ADDRESS: FIRMWAREEXE 0x001df2a8
-// SYMBOL: _ZN19GlobalDomainManager17calcNextRefreshMsEv
-uint64_t GlobalDomainManager::calcNextRefreshMs()
-{
-    uint64_t now = nowMs();
-    if (m_fastRefresh) {
-        return now + 30000ULL + nextRandom() % 7500ULL;
-    }
-    return now + 21600000ULL + nextRandom() % 1800000ULL;
 }
 
 class HttpCmdManager : public QObject {
@@ -183,9 +142,6 @@ public:
 
     ~HttpCmdManager();
     void stop();
-    static const QMetaObject staticMetaObject;
-    inline void sigCmdMsg(std::string _t1) { void *_a[] = { 0, reinterpret_cast<void *>(&_t1) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
-    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
 // ADDRESS: FIRMWAREEXE 0x001d7a48
@@ -195,6 +151,23 @@ HttpCmdManager::~HttpCmdManager()
     stop();
     delete m_net;
     m_net = 0;
+}
+
+uint64_t GlobalDomainManager::nextRandom()
+{
+    m_rngState = m_rngState * 0x5851f42d4c957f2dULL + 0x14057b7ef767814fULL;
+    return m_rngState >> 33;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001df2a8
+// SYMBOL: _ZN19GlobalDomainManager17calcNextRefreshMsEv
+uint64_t GlobalDomainManager::calcNextRefreshMs()
+{
+    uint64_t now = nowMs();
+    if (m_fastRefresh) {
+        return now + 30000ULL + nextRandom() % 7500ULL;
+    }
+    return now + 21600000ULL + nextRandom() % 1800000ULL;
 }
 
 struct FanInfo {
@@ -208,40 +181,25 @@ public:
     FanRunInfo();
     ~FanRunInfo();
     FanInfo *getFanInfo();
-};
 
-// Stock singleton is ffsdk::Singleton<FanRunInfo>, not FanRunInfo members:
-// _ZN5ffsdk9SingletonI10FanRunInfoE10m_instanceE @0x006a18b4 (4B, .bss)
-// _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE   @0x006a189c (24B, .bss)
-// _ZN5ffsdk9SingletonI10FanRunInfoE8instanceEv @0x000cc92c (94B, .text)
-// FanRunInfo::getInstance()/m_instance/m_mutex have no .symtab entry;
-// canonical def in ff_batch10_o0_sdk_o2.cpp (unique_ptr<T> m_instance).
-namespace ffsdk {
-template <typename T>
-class Singleton {
-public:
-    static Mutex m_mutex;
-    static T *m_instance;
-    static T *instance();
-};
+    static FanRunInfo *m_instance;
+    static ffsdk::Mutex m_mutex;
 
-template <>
-inline FanRunInfo *Singleton<FanRunInfo>::instance()
-{
-    if (!m_instance) {
-        MutexLocker locker(&m_mutex);
+    static inline FanRunInfo *getInstance() {
         if (!m_instance) {
-            FanRunInfo *p = new FanRunInfo();
-            FanRunInfo *old = m_instance;
-            m_instance = p;
-            if (old) {
-                delete old;
+            ffsdk::MutexLocker locker(&m_mutex);
+            if (!m_instance) {
+                FanRunInfo *tmp = new FanRunInfo();
+                FanRunInfo *old = m_instance;
+                m_instance = tmp;
+                if (old) {
+                    delete old;
+                }
             }
         }
+        return m_instance;
     }
-    return m_instance;
-}
-} // namespace ffsdk
+};
 
 struct AppRegInfo {
     std::string s00, s04, s08, s0c, s10, s14, s18, s1c, s20, s24;
@@ -491,7 +449,7 @@ void AppClient::setPrintingInfo(AppPrintingInfo &info)
 std::string AppClient::getLightStatus()
 {
     std::string res;
-    if (ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->light) {
+    if (FanRunInfo::getInstance()->getFanInfo()->light) {
         res = "open";
     } else {
         res = "close";
@@ -550,10 +508,7 @@ int UpdateManager::checkPacketDamage(std::string &path, std::string &expectedMd5
 // SYMBOL: _ZN13UpdateManager20checkAllPacketDamageEv
 int UpdateManager::checkAllPacketDamage()
 {
-    std::vector<UpdatePacket>::iterator it = m_packets.begin();
-    std::vector<UpdatePacket>::iterator end = m_packets.end();
-    for (; it != end; ++it) {
-        UpdatePacket item = *it;
+    for (auto item : m_packets) {
         if (checkPacketDamage(item.path, item.md5) != 0) {
             unlink(item.path.c_str());
             return -1;
@@ -711,21 +666,26 @@ void NimManager::sendP2PDataMsg(std::string msg)
     nimP2PSendMessage(msg, m_s20);
 }
 
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+
 class MqttManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
-    inline void sigMqttConnected() { QMetaObject::activate(this, &staticMetaObject, 0, 0); }
-    inline void sigMqttDisconnected() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
-    inline void sigMqttLoginFailed() { QMetaObject::activate(this, &staticMetaObject, 2, 0); }
-    inline void sigLogouted() { QMetaObject::activate(this, &staticMetaObject, 3, 0); }
-    inline void sigUpdateMsg() { QMetaObject::activate(this, &staticMetaObject, 4, 0); }
+    inline void sig0() { QMetaObject::activate(this, &staticMetaObject, 0, 0); }
+    inline void sig1() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
+    inline void sig2() { QMetaObject::activate(this, &staticMetaObject, 2, 0); }
+    inline void sig3() { QMetaObject::activate(this, &staticMetaObject, 3, 0); }
+    inline void sig4() { QMetaObject::activate(this, &staticMetaObject, 4, 0); }
     void sigPrivateNoticeMsg(std::string a, std::string b, std::string c);
     void sigSystemNoticeMsg(std::string a, std::string b);
-    inline void sigNimRecvMsg(const std::string &_t1) {
+    inline void sig7(const std::string &_t1) {
         void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
         QMetaObject::activate(this, &staticMetaObject, 7, _a);
     }
-    inline void sigMqttConnectLost() { QMetaObject::activate(this, &staticMetaObject, 8, 0); }
+    inline void sig8() { QMetaObject::activate(this, &staticMetaObject, 8, 0); }
     void onReconnectedSuccess();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
@@ -737,51 +697,16 @@ void MqttManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
     if (_c == QMetaObject::InvokeMetaMethod) {
         MqttManager *_t = static_cast<MqttManager *>(_o);
         switch (_id) {
-        case 0: _t->sigMqttConnected(); break;
-        case 1: _t->sigMqttDisconnected(); break;
-        case 2: _t->sigMqttLoginFailed(); break;
-        case 3: _t->sigLogouted(); break;
-        case 4: _t->sigUpdateMsg(); break;
+        case 0: _t->sig0(); break;
+        case 1: _t->sig1(); break;
+        case 2: _t->sig2(); break;
+        case 3: _t->sig3(); break;
+        case 4: _t->sig4(); break;
         case 5: _t->sigPrivateNoticeMsg((*reinterpret_cast<std::string(*)>(_a[1])), (*reinterpret_cast<std::string(*)>(_a[2])), (*reinterpret_cast<std::string(*)>(_a[3]))); break;
         case 6: _t->sigSystemNoticeMsg((*reinterpret_cast<std::string(*)>(_a[1])), (*reinterpret_cast<std::string(*)>(_a[2]))); break;
-        case 7: _t->sigNimRecvMsg((*reinterpret_cast<const std::string(*)>(_a[1]))); break;
-        case 8: _t->sigMqttConnectLost(); break;
+        case 7: _t->sig7((*reinterpret_cast<const std::string(*)>(_a[1]))); break;
+        case 8: _t->sig8(); break;
         case 9: _t->onReconnectedSuccess(); break;
-        default: ;
-        }
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026fee0
-// SYMBOL: _ZN14HttpCmdManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void HttpCmdManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        switch (_id) {
-        case 0: {
-            std::string t1 = (*reinterpret_cast<std::string *>(_a[1]));
-            void *args[] = { 0, &t1 };
-            QMetaObject::activate(_o, &staticMetaObject, 0, args);
-            break;
-        }
-        default: ;
-        }
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00270040
-// SYMBOL: _ZN19GlobalDomainManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void GlobalDomainManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        switch (_id) {
-        case 0: {
-            std::string t1 = (*reinterpret_cast<std::string *>(_a[1]));
-            void *args[] = { 0, &t1 };
-            QMetaObject::activate(_o, &staticMetaObject, 0, args);
-            break;
-        }
-        case 1: QMetaObject::activate(_o, &staticMetaObject, 1, 0); break;
         default: ;
         }
     }

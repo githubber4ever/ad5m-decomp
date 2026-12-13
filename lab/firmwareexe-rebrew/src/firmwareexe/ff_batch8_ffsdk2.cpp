@@ -17,7 +17,7 @@ namespace ffsdk {
 
 class Mutex {
 public:
-    pthread_mutex_t m_mutex; // +0x00 (ffsdk.cpp canonical; 0x18B on target)
+    uint8_t pad[0x18];
     Mutex();
     ~Mutex();
 };
@@ -29,23 +29,17 @@ public:
     ~MutexLocker();
 };
 
-struct DeviceEvent;
-
 class CommServer {
 public:
     enum CommMode {
-        MODE_NONE = 0,
-        MODE_USB = 1,
-        MODE_NET = 2
+        MODE_NONE = 0
     };
 
     class CommListener {
     public:
         virtual ~CommListener();
-        virtual void cmdReceived(const std::string &type, int code, const std::string &param, std::string &resp, bool &closed);
-        virtual void dataReceived(const char *data, int len, bool &ok) = 0;
-        virtual void deviceEvent(const DeviceEvent &ev);
-        virtual int cmd_default(const std::string &type, int code, const std::string &param, std::string &resp);
+        virtual void v1();
+        virtual void onDataReceived(const char *data, int len, bool &closed);
     };
 
     CommMode m_mode;          // +0x04
@@ -53,8 +47,6 @@ public:
     CommListener *m_listener; // +0x0c
 
     virtual ~CommServer();
-    virtual int start() = 0;
-    virtual int stop() = 0;
     void setMode(CommMode mode);
     void notifyListener(const char *data, int len);
 };
@@ -82,12 +74,37 @@ void CommServer::notifyListener(const char *data, int len)
 {
     if (m_listener != 0) {
         bool closed = false;
-        m_listener->dataReceived(data, len, closed);
+        m_listener->onDataReceived(data, len, closed);
         if (closed) {
             fprintf(stderr, "CommServer::notifyListener line %d\n", 142);
             setMode(MODE_NONE);
         }
     }
+}
+
+class NetworkServer : public CommServer {
+public:
+    bool m_flag;                       // +0x10
+    uint8_t pad11[0x03];
+    int m_timeout;                     // +0x14
+    std::string m_ip;                  // +0x18
+    unsigned int m_port;               // +0x1c
+    int m_backlog;                     // +0x20
+    int m_fd;                          // +0x24
+    pthread_t m_thread;                // +0x28
+    std::vector<pthread_t> m_conns;    // +0x2c
+
+    void stop();
+    virtual ~NetworkServer();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00279028
+// SYMBOL: _ZN5ffsdk13NetworkServerD1Ev
+// ADDRESS: FIRMWAREEXE 0x00279074
+// SYMBOL: _ZN5ffsdk13NetworkServerD0Ev
+NetworkServer::~NetworkServer()
+{
+    stop();
 }
 
 class FileManager {
@@ -104,36 +121,6 @@ bool FileManager::exists(const std::string &path)
         return false;
     }
     return true;
-}
-
-class NetworkServer : public CommServer {
-public:
-    bool m_flag;                       // +0x10
-    uint8_t pad_11[0x03];
-    int m_timeout;                     // +0x14
-    std::string m_ip;                  // +0x18
-    unsigned int m_port;               // +0x1c
-    int m_backlog;                     // +0x20
-    int m_fd;                          // +0x24
-    pthread_t m_thread;                // +0x28
-    std::vector<pthread_t> m_conns;    // +0x2c
-
-    virtual ~NetworkServer();
-    virtual int start(); // _ZTVN5ffsdk13NetworkServerE slot 4 (after D1/D0)
-    virtual int stop();  // _ZTVN5ffsdk13NetworkServerE slot 5
-    unsigned int maxConnection();
-    void setMaxConnection(int n);
-    static unsigned int crcTable[256]; // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808, .bss, 1024B
-    static unsigned int crc32(const char *buf, int len);
-};
-
-// ADDRESS: FIRMWAREEXE 0x00279028
-// SYMBOL: _ZN5ffsdk13NetworkServerD1Ev
-// ADDRESS: FIRMWAREEXE 0x00279074
-// SYMBOL: _ZN5ffsdk13NetworkServerD0Ev
-NetworkServer::~NetworkServer()
-{
-    stop();
 }
 
 class Utils {
@@ -182,9 +169,6 @@ int Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsi
 
 extern void *cloudClientThreadFunc(void *arg);
 
-// Canonical full layout: ff_batch8_cloud_upserver.cpp CloudClient
-// (m_netMgr/m_baseUrl/.../m_snapshot at +0x160, m_snapMutex at +0x164,
-// m_thread at +0x17c). Only m_thread/m_attr are accessed by run() here.
 class CloudClient {
 public:
     uint8_t pad[0x17c];
@@ -242,51 +226,13 @@ size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, v
 
 namespace ffupserver {
 
-// Canonical layout (0x3c bytes) from ff_batch10_o0_sdk2.cpp/ff_batch8_structs.cpp:
-// sn/vid/pid/name/oemName strings, hardwareVersion (0x1c), versions vector at +0x30.
-// Member names/types only; offsets and pad-derived size unchanged, so field
-// accesses below (operator= at +0x24) keep identical codegen.
-enum PackageType {
-    PKG_KERNEL = 0,
-    PKG_CONTROL = 1,
-    PKG_LIBRARY = 2,
-    PKG_SOFTWARE = 3
-};
-
-struct PkgVersionInfo {
-    PackageType type;  // +0x00
-    int major;         // +0x04
-    int minor;         // +0x08
-    int patch;         // +0x0c
-    int appId;         // +0x10
-    int platform;      // +0x14
-    time_t buildTime;  // +0x18 (time_t, 4B on ARM32)
-};
-
 struct CheckParam {
-    std::string sn;                       // +0x00
-    std::string vid;                      // +0x04
-    std::string pid;                      // +0x08
-    std::string name;                     // +0x0c
-    std::string oemName;                  // +0x10
-    PkgVersionInfo hardwareVersion;       // +0x14 (size 0x1c -> ends 0x30)
-    std::vector<PkgVersionInfo> versions; // +0x30 (size 0x0c -> ends 0x3c)
-
+    uint8_t pad[0x3c];
     CheckParam &operator=(const CheckParam &other);
 };
 
-// Canonical layout from ff_batch10_o0_sdk2.cpp/ff_batch8_structs.cpp;
-// PackageInfo is opaque here (only passed by ref / stored in pkgs vector).
-struct PackageInfo {
-    uint8_t pad[0x20];
-};
-
 struct PackageUpdateInfo {
-    int code;                      // +0x00
-    std::string msg;               // +0x04
-    std::string sessionId;         // +0x08
-    std::vector<PackageInfo> pkgs; // +0x0c (size 0x0c -> ends 0x18)
-
+    uint8_t pad[0x18];
     PackageUpdateInfo();
     ~PackageUpdateInfo();
 };
@@ -298,9 +244,9 @@ public:
     std::vector<std::string> m_serverUrls;                               // +0x08
     std::function<void(int, const std::string &)> m_errorCb;             // +0x14
     CheckParam m_checkParam;                                             // +0x24
-    uint8_t pad_60[0x1c]; // +0x60 m_checkMutex (pthread_mutex_t) +0x78 m_checkThread in ff_batch10_o0_sdk2.cpp
+    uint8_t pad2[0x1c];
     std::function<void(const PackageUpdateInfo &)> m_checkCb;          // +0x7c
-    uint8_t pad_8c[0x55]; // +0x8c DownloadParam, +0xa4/+0xb4 callbacks, +0xc4 mutex, +0xdc thread in canonical TU
+    uint8_t pad3[0x55];
     bool m_checking;                                                   // +0xe1
     bool m_isTestServer;                                               // +0xe2
 
@@ -351,7 +297,7 @@ size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, v
     size_t total = size * nmemb;
     WriteBuffer *buf = (WriteBuffer *)userdata;
     if (buf->data == 0) {
-        buf->data = (char *)malloc(buf->len + total + 1);
+        buf->data = (char *)malloc(total + 1);
         if (buf->data == 0) {
             return 0;
         }

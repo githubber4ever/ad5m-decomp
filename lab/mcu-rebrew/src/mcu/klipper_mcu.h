@@ -27,7 +27,6 @@ extern void irq_enable(void);
 extern uint32_t irq_save(void);
 extern void irq_restore(uint32_t flag);
 extern uint32_t timer_read_time(void);
-extern uint32_t timer_from_us(uint32_t us);
 extern uint8_t timer_is_before(uint32_t time1, uint32_t time2);
 extern void timer_kick(void);
 
