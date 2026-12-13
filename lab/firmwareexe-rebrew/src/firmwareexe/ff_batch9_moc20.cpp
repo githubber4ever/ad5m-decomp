@@ -1,3 +1,9 @@
+// TU boundary (consolidation review): moc_*.cpp unit for GuiderFilament
+// only: qt_static_metacall (.part.1 0x0026d444 + full 0x0026d488) and
+// qt_metacall. Keep moc units separate from class body TUs; GuiderFilament
+// body slots live in ff_batch11 CPE/dialog TUs. Superclass is QWidget
+// (see below), not QDialog; do not merge with -O0 or Qt-include TUs.
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

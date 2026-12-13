@@ -1,3 +1,7 @@
+// TU boundary (consolidation review): single library TU (Paho MQTT
+// client helpers, 0x0037fe10-0x003975cc range, one C flag set). Already
+// consolidated; do not merge with C++ batch TUs or mask.c.
+
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>

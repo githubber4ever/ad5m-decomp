@@ -1,3 +1,14 @@
+// TU boundary (consolidation review): -O2 Qt TUs consolidated by class
+// cluster in VA order: FlashClient/PolarClient/AppClient emit slots
+// (0x00102a2c-0x00102ab8), SerialObject cmds/temps/fans
+// (0x000bb3a0-0x000bda50), AppClient slots (0x001b1264-0x001b1d2c),
+// GlobalDomainManager (0x001ded40-0x001df420), SerialObject power/print
+// (0x001d5964+), HttpCmdManager (0x001dedfc range). All share the -O2
+// Qt-include flags recorded in rebrew-functions.toml; do not merge -O0
+// ffsdk/OSS TUs here. AppClient::appFastUpdateStatus (0x001b11a0) belongs
+// to the AppClient VA cluster but stays bound in ff_batch9_app_o2b.cpp
+// until rebind can discover .cpp sources (see that file header).
+
 #include <QtCore/QString>
 #include <QtCore/QMutex>
 #include <QtCore/QFileInfo>

@@ -1,3 +1,7 @@
+// TU boundary (consolidation review): single library TU (Mask_mask*
+// + Mask_inverse, contiguous 0x002d57c4-0x002d5b8c VA range, one C flag
+// set). Already consolidated; do not merge with C++ batch TUs.
+
 #include <stddef.h>
 
 #define N1 (3)

@@ -1,3 +1,8 @@
+// TU boundary (consolidation review): single class-owned TU (Camera
+// widget slots + helpers, one -O2 flag set per rebrew-functions.toml).
+// Already consolidated; keep as one file, do not split per-slot or merge
+// -O0 ffsdk helpers (ffsdk::Mutex shim above is declaration-only).
+
 #include <stdint.h>
 #include <string>
 #include <pthread.h>
