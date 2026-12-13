@@ -32,6 +32,8 @@ public:
 class Config {
 public:
     float getFilamentCumulative();
+    bool getInternalFilter();
+    bool getExternalFilter();
 };
 
 class GetConfigFile {
@@ -138,6 +140,8 @@ public:
     std::string getSliceTaskId();
     void getDelayVideoInfo(AppDelayVideoInfo &info);
     void testMqttConfigInfo();
+    std::string getInternalStatus();
+    std::string getExternalStatus();
 };
 
 // ADDRESS: FIRMWAREEXE 0x001b1110
@@ -366,6 +370,32 @@ std::string AppClient::getSliceTaskId()
     m_jobMutex.lock();
     ret = m_sliceTaskId;
     m_jobMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1f04
+std::string AppClient::getInternalStatus()
+{
+    bool on = getConfigFile()->configFile()->getInternalFilter();
+    std::string ret;
+    if (on) {
+        ret = "open";
+    } else {
+        ret = "close";
+    }
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1f68
+std::string AppClient::getExternalStatus()
+{
+    bool on = getConfigFile()->configFile()->getExternalFilter();
+    std::string ret;
+    if (on) {
+        ret = "open";
+    } else {
+        ret = "close";
+    }
     return ret;
 }
 

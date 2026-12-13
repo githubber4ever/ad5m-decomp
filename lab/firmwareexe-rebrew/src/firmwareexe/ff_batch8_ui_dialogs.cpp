@@ -253,55 +253,6 @@ bool GlobalApplication::notify(QObject *obj, QEvent *e)
 }
 
 // ============================================================
-// AppClient::getInternalStatus / getExternalStatus
-// ============================================================
-
-class Config {
-public:
-    bool getInternalFilter();
-    bool getExternalFilter();
-};
-
-class GetConfigFile {
-public:
-    Config *configFile();
-};
-
-extern GetConfigFile *getConfigFile();
-
-class AppClient {
-public:
-    std::string getInternalStatus();
-    std::string getExternalStatus();
-};
-
-// ADDRESS: FIRMWAREEXE 0x001b1f04
-std::string AppClient::getInternalStatus()
-{
-    bool on = getConfigFile()->configFile()->getInternalFilter();
-    std::string ret;
-    if (on) {
-        ret = "open";
-    } else {
-        ret = "close";
-    }
-    return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b1f68
-std::string AppClient::getExternalStatus()
-{
-    bool on = getConfigFile()->configFile()->getExternalFilter();
-    std::string ret;
-    if (on) {
-        ret = "open";
-    } else {
-        ret = "close";
-    }
-    return ret;
-}
-
-// ============================================================
 // CameraRun::CameraRun
 // ============================================================
 
