@@ -25,6 +25,11 @@ void curl_global_cleanup(void);
 int curl_global_init(long flags);
 }
 
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+
 class QObject {
 public:
     void *d_ptr;
@@ -104,6 +109,10 @@ public:
     void stop();
     uint64_t nextRandom();
     uint64_t calcNextRefreshMs();
+    static const QMetaObject staticMetaObject;
+    inline void sigDomainPullFailed(std::string _t1) { void *_a[] = { 0, reinterpret_cast<void *>(&_t1) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
+    inline void sigPullFinished() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
 // ADDRESS: FIRMWAREEXE 0x001dfb24
@@ -142,6 +151,9 @@ public:
 
     ~HttpCmdManager();
     void stop();
+    static const QMetaObject staticMetaObject;
+    inline void sigNodeChanged(std::string _t1) { void *_a[] = { 0, reinterpret_cast<void *>(&_t1) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
 // ADDRESS: FIRMWAREEXE 0x001d7a48
@@ -153,6 +165,8 @@ HttpCmdManager::~HttpCmdManager()
     m_net = 0;
 }
 
+// ADDRESS: FIRMWAREEXE 0x001df264
+// SYMBOL: _ZN19GlobalDomainManager10nextRandomEv
 uint64_t GlobalDomainManager::nextRandom()
 {
     m_rngState = m_rngState * 0x5851f42d4c957f2dULL + 0x14057b7ef767814fULL;
@@ -666,11 +680,6 @@ void NimManager::sendP2PDataMsg(std::string msg)
     nimP2PSendMessage(msg, m_s20);
 }
 
-struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
-    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
-};
-
 class MqttManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
@@ -707,6 +716,33 @@ void MqttManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         case 7: _t->sig7((*reinterpret_cast<const std::string(*)>(_a[1]))); break;
         case 8: _t->sig8(); break;
         case 9: _t->onReconnectedSuccess(); break;
+        default: ;
+        }
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00270040
+// SYMBOL: _ZN19GlobalDomainManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void GlobalDomainManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        GlobalDomainManager *_t = static_cast<GlobalDomainManager *>(_o);
+        switch (_id) {
+        case 0: _t->sigDomainPullFailed((*reinterpret_cast<std::string *>(_a[1]))); break;
+        case 1: _t->sigPullFinished(); break;
+        default: ;
+        }
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026fee0
+// SYMBOL: _ZN14HttpCmdManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void HttpCmdManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        HttpCmdManager *_t = static_cast<HttpCmdManager *>(_o);
+        switch (_id) {
+        case 0: _t->sigNodeChanged((*reinterpret_cast<std::string *>(_a[1]))); break;
         default: ;
         }
     }
