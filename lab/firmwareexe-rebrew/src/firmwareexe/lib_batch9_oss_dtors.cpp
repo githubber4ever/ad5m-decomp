@@ -103,8 +103,8 @@ class ObjectMetaData {
 public:
     ~ObjectMetaData();
 private:
-    MapCI m0_;
-    MapCI m1_;
+    MapCI m_userMetaData_;  // +0x00 (lib_batch7_oss_sdk.cpp UserMetaData)
+    MapCI m_httpMetaData_;  // +0x18 (lib_batch7_oss_sdk.cpp HttpMetaData)
 };
 // ADDRESS: FIRMWAREEXE 0x002d7dd0
 // SYMBOL: _ZN12AlibabaCloud3OSS14ObjectMetaDataD1Ev
@@ -114,10 +114,10 @@ class GeneratePresignedUrlRequest {
 public:
     ~GeneratePresignedUrlRequest();
 private:
-    std::string m0_;
-    std::string m1_;
-    uint8_t p0_[4];
-    ObjectMetaData meta_;
+    std::string m_bucket_;  // +0x00 (lib_batch9_oss_methods.cpp)
+    std::string m_key_;     // +0x04
+    uint8_t p0_[4];         // +0x08
+    ObjectMetaData meta_;   // +0x0c
     MapCS m3_;
 };
 // ADDRESS: FIRMWAREEXE 0x002ea2f8
@@ -128,8 +128,8 @@ class Owner {
 public:
     ~Owner();
 private:
-    std::string m0_;
-    std::string m1_;
+    std::string m_id_;           // +0x00 (oss_sdk ctor_def evidence)
+    std::string m_displayName_;  // +0x04
 };
 // ADDRESS: FIRMWAREEXE 0x002eb338
 // SYMBOL: _ZN12AlibabaCloud3OSS5OwnerD1Ev
@@ -139,10 +139,10 @@ class CORSRule {
 public:
     ~CORSRule();
 private:
-    std::list<std::string> m0_;
-    std::list<std::string> m1_;
-    std::list<std::string> m2_;
-    std::list<std::string> m3_;
+    std::list<std::string> m_allowedOrigins_; // +0x00 (batch7 accessor offsets)
+    std::list<std::string> m_allowedMethods_; // +0x08
+    std::list<std::string> m_allowedHeaders_; // +0x10
+    std::list<std::string> m_exposeHeaders_;  // +0x18
 };
 // ADDRESS: FIRMWAREEXE 0x002ecfe8
 // SYMBOL: _ZN12AlibabaCloud3OSS8CORSRuleD1Ev
@@ -152,8 +152,8 @@ class Tag {
 public:
     ~Tag();
 private:
-    std::string m0_;
-    std::string m1_;
+    std::string m_key_;   // +0x00 (lib_batch9_oss_methods.cpp)
+    std::string m_value_; // +0x04
 };
 // ADDRESS: FIRMWAREEXE 0x002ed9ec
 // SYMBOL: _ZN12AlibabaCloud3OSS3TagD1Ev
@@ -190,14 +190,14 @@ class Url {
 public:
     ~Url();
 private:
-    std::string m0_;
-    std::string m1_;
-    std::string m2_;
-    std::string m3_;
-    std::string m4_;
-    uint8_t p0_[4];
-    std::string m5_;
-    std::string m6_;
+    std::string m_scheme_;   // +0x00 (oss_sdk.cpp)
+    std::string m_userName_; // +0x04
+    std::string m_password_; // +0x08
+    std::string m_host_;     // +0x0c
+    std::string m_path_;     // +0x10
+    uint8_t p0_[4];          // +0x14 (port_ int in oss_sdk.cpp)
+    std::string m_query_;    // +0x18
+    std::string m_fragment_; // +0x1c
 };
 // ADDRESS: FIRMWAREEXE 0x002f8c64
 // SYMBOL: _ZN12AlibabaCloud3OSS3UrlD1Ev
@@ -247,10 +247,10 @@ class Error {
 public:
     ~Error();
 private:
-    uint8_t p0_[4];
-    std::string m0_;
-    std::string m1_;
-    MapCI m2_;
+    uint8_t p0_[4];          // +0x00 (status_ long in oss_sdk.cpp)
+    std::string m_code_;     // +0x04 (oss_sdk.cpp Code())
+    std::string m_message_;  // +0x08 (oss_sdk.cpp Message())
+    MapCI m_headers_;        // +0x0c (oss_sdk.cpp Headers())
 };
 // ADDRESS: FIRMWAREEXE 0x00316980
 // SYMBOL: _ZN12AlibabaCloud3OSS5ErrorD1Ev
@@ -277,7 +277,7 @@ class Tagging {
 public:
     ~Tagging();
 private:
-    std::vector<Tag> tags_;
+    std::vector<Tag> m_tags_; // +0x00 (methods TU addTag)
 };
 // ADDRESS: FIRMWAREEXE 0x003183f0
 // SYMBOL: _ZN12AlibabaCloud3OSS7TaggingD1Ev
@@ -287,8 +287,8 @@ class LifeCycleExpiration {
 public:
     ~LifeCycleExpiration();
 private:
-    uint8_t p0_[4];
-    std::string m0_;
+    uint8_t p0_[4];                 // +0x00 (m_days uint32 in methods TU)
+    std::string m_createdBeforeDate_; // +0x04
 };
 // ADDRESS: FIRMWAREEXE 0x0031bb2c
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleExpirationD1Ev
@@ -358,9 +358,9 @@ class DeletedObject {
 public:
     ~DeletedObject();
 private:
-    std::string m0_;
-    std::string m1_;
-    std::string m2_;
+    std::string m_key_;                   // +0x00 (batch7 DeletedObject)
+    std::string m_versionId_;             // +0x04
+    std::string m_deleteMarkerVersionId_; // +0x08
 };
 // ADDRESS: FIRMWAREEXE 0x0031e530
 // SYMBOL: _ZN12AlibabaCloud3OSS13DeletedObjectD1Ev
