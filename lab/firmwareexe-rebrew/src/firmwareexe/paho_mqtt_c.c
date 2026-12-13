@@ -7,7 +7,13 @@
  * TreeIndex TUs (compare callbacks, packet encode/decode, list/tree
  * walks). Kept in one library-owned TU; do not merge with -O0/-fPIC
  * fragments in lib_batch7_paho_mqtt.c / lib_batch8_paho_mqtt.c
- * (different recorded cflags) or first-party -O2 Qt TUs. */
+ * (different recorded cflags) or first-party -O2 Qt TUs.
+ * Two rows (MQTTTime_difftime, MQTTPacket_VBIdecode) carry recorded
+ * -O2 -fPIC cflags vs plain -O2 for the other 26 in
+ * rebrew-functions.toml; do not "unify" flags without a rebind.
+ * Socket_addPendingWrite/Socket_clearPendingWrite are empty in the
+ * binary: upstream Socket.c guards their FD_SET/FD_CLR bodies with
+ * #if defined(USE_SELECT), undefined in this build. */
 
 typedef struct {
     unsigned char pad0[0x1c];
@@ -94,14 +100,17 @@ int cmdMessageIDCompare(void *a, void *b)
 // ADDRESS: FIRMWAREEXE 0x00386c7c
 int64_t MQTTTime_difftime(struct timeval new_t, struct timeval old_t)
 {
-    struct timeval res;
-    res.tv_sec = new_t.tv_sec - old_t.tv_sec;
-    res.tv_usec = new_t.tv_usec - old_t.tv_usec;
-    if (res.tv_usec < 0) {
-        --res.tv_sec;
-        res.tv_usec += 1000000;
+    /* Upstream MQTTTime.c (non-Windows/AIX) calls timersub(); its
+     * semantics are inlined here to match the -O2 -fPIC EXACT record
+     * (82B) without a libc macro dependency in this standalone TU. */
+    struct timeval result;
+    result.tv_sec = new_t.tv_sec - old_t.tv_sec;
+    result.tv_usec = new_t.tv_usec - old_t.tv_usec;
+    if (result.tv_usec < 0) {
+        --result.tv_sec;
+        result.tv_usec += 1000000;
     }
-    return ((int64_t)res.tv_sec) * 1000 + res.tv_usec / 1000;
+    return ((int64_t)result.tv_sec) * 1000 + result.tv_usec / 1000;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00386d30

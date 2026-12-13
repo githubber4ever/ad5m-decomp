@@ -1,11 +1,12 @@
-// moc_guiderStart.cpp: GuiderStart meta-object TU (qt_static_metacall +
-// qt_metacall for on_Next_clicked/on_back_clicked/on_drop_clicked).
+// moc_guiderStart.cpp: GuiderStart meta-object TU (qt_static_metacall
+// for on_Next_clicked/on_back_clicked/on_drop_clicked; qt_metacall
+// 0x0026d408 itself is anchored in moc_metacall.cpp, not here).
 // Base is QDialog, proven by firmwareExe .symtab/.rodata (not sibling
 // spelling): _ZTI11GuiderStart @0x3e08cc (12B, .rodata) base pointer =
 // _ZTI7QDialog @0x6a17f0 (12B, .bss, R_ARM_COPY from libQtGui);
 // GuiderStart::staticMetaObject @0x3e07f0 (16B) superdata = QDialog
 // staticMetaObject @0x6a14c8; _ZTV11GuiderStart @0x3e08d8 (264B)
-// slots D1/qt_metacast/qt_metacall = 0x26d3a9/0x26d3dd/0x26d409.
+// slots D1/qt_metacast/qt_metacall = 0x26d3a9/0x26d3dd/0x26d408.
 // qt_meta_stringdata_GuiderStart @0x3e0800 (68B) =
 // "GuiderStart\0on_Next_clicked()\0on_back_clicked()\0on_drop_clicked()\0";
 // qt_meta_data_GuiderStart @0x3e0844 (120B): revision 6, methodCount 3,
@@ -40,7 +41,6 @@ public:
     void on_back_clicked();
     void on_drop_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026d3bc
 // SYMBOL: _ZN11GuiderStart18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
@@ -58,16 +58,4 @@ void GuiderStart::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         }
     }
     (void)_a;
-}
-int GuiderStart::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
-{
-    _id = QDialog::qt_metacall(_c, _id, _a);
-    if (_id < 0)
-        return _id;
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 3)
-            qt_static_metacall(this, _c, _id, _a);
-        _id -= 3;
-    }
-    return _id;
 }
