@@ -8,7 +8,7 @@
 // pulling in the full QObject hierarchy, which would change codegen here.
 class QTimer {
 public:
-    uint8_t pad0[0x08]; // vptr + d_ptr
+    uint8_t pad_00[0x08]; // vptr + d_ptr (QObject base, Qt 4.8.6)
     int m_id;           // +0x08
 
     bool isActive() const {
@@ -18,17 +18,17 @@ public:
     void stop();
 };
 
-// MachineInfo layout (QWidget-derived in the binary; see
-// ff_batch7_extra.cpp / ff_batch10_ui_core.cpp / ff_batch11_moreinfo.cpp):
+// MachineInfo layout (QDialog-derived in the binary: _ZTI11MachineInfo
+// -> _ZTI7QDialog, ff_batch11_moreinfo.cpp; see also
+// ff_batch7_extra.cpp / ff_batch10_ui_core.cpp):
 //   +0x14 Ui_MachineInfo *ui  (ff_batch10_ui_core.cpp `Ui::* *ui; // +0x14`
 //        and ff_batch11_moreinfo.cpp `Ui::MachineInfo *ui; // 0x14`;
-//        ff_batch7_extra.cpp pad0[0x10] there is one slot (4B) short --
-//        its ui/m_timer comments claim +0x14/+0x1c while the pads compute
-//        +0x10/+0x18).
-//   +0x1c QTimer *m_timer / m_backTimer -- on_back_pressed/
-//        on_back_released here access +0x1c; ff_batch7_extra::slot_debug
-//        accesses its m_timer at +0x1c too. Named m_backTimer here after
-//        the on_back_* handlers that are its only users in this TU.
+//        ff_batch7_extra.cpp pad0[0x10] after its 4B QWidget stub
+//        base computes the same +0x14/+0x1c).
+//   +0x1c QTimer *m_backTimer -- on_back_pressed/released here
+//        access +0x1c; ff_batch7_extra.cpp slot_debug calls
+//        m_backTimer->stop() at the same slot (canonical name
+//        m_backTimer in ff_batch11_moreinfo.cpp too).
 //   Rest of the class is QWidget storage never touched by the functions
 //   below, so it stays opaque padding rather than invented fields.
 // Ui::MachineInfo forward-declared so the member carries the
@@ -38,8 +38,8 @@ namespace Ui { class MachineInfo; }
 
 class MachineInfo {
 public:
-    uint8_t pad0[0x14];      // QWidget base storage before ui
-    Ui::MachineInfo *ui;     // +0x14 (ff_batch11_moreinfo.cpp)
+    uint8_t pad_00[0x14];      // QDialog base storage before ui (stock _ZTI11MachineInfo->QDialog, ff_batch11_moreinfo.cpp)
+    Ui::MachineInfo *ui;     // +0x14 (ff_batch11_moreinfo.cpp Ui::MachineInfo widgets)
     uint8_t pad_18[0x04];    // +0x18 slot before the timer pointer
     QTimer *m_backTimer;     // +0x1c
 
@@ -105,6 +105,16 @@ public:
     void on_btnLcd_clicked();
     void on_btnLcdSwitch_clicked();
 };
+
+// Offset guards (arm32, 4B pointers): ui/m_backTimer offsets are the
+// canonical ones shared with ff_batch11_moreinfo.cpp (QDialog base
+// 0x14) and ff_batch7_extra.cpp slot_debug (m_backTimer->stop()).
+// Guarded for LP64 hosts where pointer size differs.
+#if !defined(__LP64__) && !defined(_WIN64)
+static_assert(offsetof(MachineInfo, ui) == 0x14, "MachineInfo ui +0x14");
+static_assert(offsetof(MachineInfo, m_backTimer) == 0x1c, "MachineInfo m_backTimer +0x1c");
+static_assert(offsetof(QTimer, m_id) == 0x08, "QTimer id +0x08");
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x0019c570
 void MachineInfo::on_btnUpdate2_pressed()

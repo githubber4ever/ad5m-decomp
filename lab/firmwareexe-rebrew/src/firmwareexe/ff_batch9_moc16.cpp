@@ -1,3 +1,6 @@
+#include <stddef.h>
+#include <stdint.h>
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -33,9 +36,15 @@ public:
     // real hierarchy. This TU's stub hierarchy is vptr-only (4B), so the
     // pad is sized to land m_x at +0x20 here too. Not accessed by the
     // metacall functions below; declaring them does not affect the vtable.
-    char pad_04[0x20 - 0x04];
-    float m_x; // +0x20
-    float m_y; // +0x24
+    // pad_00 covers stub vptr (inherited, 4B on arm32) plus the
+    // QWidget/QDialog storage the stub omits; 0x1c bytes land m_x at
+    // +0x20 exactly as in ff_batch7_ui2.cpp (pad1[0x0c] after its
+    // deeper stub base) and ff_batch11_print_wifi.cpp (pad_14[0x1c]
+    // after 0x14 of real Qt base). uint8_t matches sibling TUs;
+    // char here was the only non-canonical pad element type.
+    uint8_t pad_00[0x20 - 0x04];
+    float m_x; // +0x20 (ff_batch7_ui2.cpp on_xLeft @0x2444c4 ldr/str)
+    float m_y; // +0x24 (ff_batch7_ui2.cpp on_yUp @0x2444fc)
     void on_close_clicked();
     void on_xInc_clicked();
     void on_xDec_clicked();
@@ -54,6 +63,13 @@ public:
     virtual const QMetaObject *metaObject() const;
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+
+// Offset guards (arm32: vptr 4B). Guarded so 64-bit host syntax
+// checks do not false-fail; stock target is arm32-thumb.
+#if !defined(__LP64__) && !defined(_WIN64)
+static_assert(offsetof(DrawWidget, m_x) == 0x20, "DrawWidget m_x +0x20");
+static_assert(offsetof(DrawWidget, m_y) == 0x24, "DrawWidget m_y +0x24");
+#endif
 // ADDRESS: FIRMWAREEXE 0x00271ba8
 // SYMBOL: _ZN10DrawWidget18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
 // ADDRESS: FIRMWAREEXE 0x00271bdc

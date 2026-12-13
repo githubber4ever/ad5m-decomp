@@ -54,8 +54,14 @@ public:
 
 } // namespace ffsdk
 
+// Canonical spelling (ff_batch11_mainwindow.cpp, printer_dialogs.cpp):
+// DEV_REMOVE=1 is the second enumerator evidenced by
+// HotPlug::cameraNotifyEvent / MainWindow::slot_cameraNotifyEvent
+// (mangled dev_action_t param). Only DEV_ADD is used in this TU, so
+// adding the enumerator is codegen-neutral here.
 enum dev_action_t {
-    DEV_ADD = 0
+    DEV_ADD = 0,
+    DEV_REMOVE = 1
 };
 
 // CameraFacade is a QObject-derived class with staticMetaObject +
@@ -103,11 +109,20 @@ public:
 
 class CameraFacade : public QObject {
 public:
-    uint8_t pad[0xa0 - sizeof(QObject)];
+    // pad_08: bytes after QObject (vptr+d_ptr, 8B in this stub) up to
+    // the stock sizeof 0xa0 (ff_batch11_mainwindow.cpp /
+    // ff_batch11_dialogs.cpp pad[0xa0-sizeof(QObject)], ctor VA
+    // evidenced there). Named by offset, not opaque `pad`.
+    uint8_t pad_08[0xa0 - sizeof(QObject)];
     CameraFacade();
     virtual ~CameraFacade();
     void startShotPictureThread();
 };
+
+// Offset/size guards: fail at compile time if the stub QObject above
+// drifts from the stock 0xa0 total (holds for any pointer size: the
+// pad expression absorbs vptr+d_ptr).
+static_assert(sizeof(CameraFacade) == 0xa0, "CameraFacade sizeof 0xa0");
 
 // 0x00060998 (ffsdk::Singleton<CameraFacade>::instance; explicit
 // instantiation is not a definition, so no ADDRESS anchor here -
