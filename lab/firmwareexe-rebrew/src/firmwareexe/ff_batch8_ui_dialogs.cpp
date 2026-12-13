@@ -95,7 +95,7 @@ void MachineInfo::on_btnLanguage_clicked()
 {
     if (!g_language) {
         g_language = new Language(0);
-        QObject::connect(g_language, "2sigLanguageChanged()", this, "1onLanguageChanged()");
+        QObject::connect(g_language, "2confirmLanguage(Language_Type)", this, "1chooseLanguage(Language_Type)");
         g_language->setVisible(true);
     }
 }
@@ -374,8 +374,9 @@ public:
     bool getNetworkConnectStatus();
 };
 
+class UpdateMainDialog;
 extern MainWindow *g_mainWindow;
-extern void *g_updateMainDialog;
+extern UpdateMainDialog *g_updateMainDialog;
 
 class UpdateMainDialog {
 public:
