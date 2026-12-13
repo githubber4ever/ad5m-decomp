@@ -100,7 +100,9 @@ def encode_lfn_entries(long_name: str, sfn: bytes) -> bytes:
     """Encode FAT VFAT LFN directory entries (in reverse order, 0x40|N down to 1)."""
     chk = sfn_checksum(sfn)
     utf16_units = [ord(ch) for ch in long_name]
-    n_entries = (len(utf16_units) + 12) // 13
+    # FAT LFN entries must hold the name plus a NUL terminator (13 units/entry);
+    # a name whose length is an exact multiple of 13 still needs a final entry.
+    n_entries = (len(utf16_units) + 13) // 13
     # Pad final entry: NUL terminator if not exact multiple of 13, then 0xFFFF
     total_slots = n_entries * 13
     if len(utf16_units) < total_slots:

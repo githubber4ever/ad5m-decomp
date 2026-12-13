@@ -86,7 +86,9 @@ static TEE_Result secure_object_down(TEE_Param params[TEE_NUM_PARAMS])
 	}
 
 	aligned_len = ROUNDUP(obj.len, 64);
-	if (aligned_len == 0)
+	/* aligned_len can exceed sizeof(obj.data) (e.g. len 4017..4020 rounds
+	 * to 4032 > 4020); the copies below must never exceed obj.data. */
+	if (aligned_len == 0 || aligned_len > sizeof(obj.data))
 		return TEE_ERROR_BAD_PARAMETERS;
 
 	mobj = mobj_mm_alloc(mobj_sec_ddr, (aligned_len + 2) * 2,
@@ -153,7 +155,10 @@ static TEE_Result efuse_burn(TEE_Param params[TEE_NUM_PARAMS])
 	}
 
 	info = params[0].memref.buffer;
-	if (params[0].memref.size < info->len + sizeof(sunxi_efuse_key_info_t)) {
+	/* info->len is caller-controlled: bound it (overflow-free) by the
+	 * 988-byte stack buffer before it sizes the memcpy below. */
+	if (info->len > sizeof(buf.raw) - 96 ||
+	    params[0].memref.size < info->len + sizeof(sunxi_efuse_key_info_t)) {
 		EMSG_RAW("buffer too small for efuse data\n");
 		return TEE_ERROR_BAD_PARAMETERS;
 	}
