@@ -144,9 +144,11 @@ extern char g_iconPathAnchorShowCameraPicture[] __asm__("_ZL9ICON_PATH");
 // ============================================================
 
 struct Ui_Home {
-    QWidget *w0;      // +0x00
+    QWidget *widgetOne; // +0x00 (Ui_Home::setupUi @0x65780 setObjectName
+                        // "widgetOne" @0x39d1e0, str [r4] @0x65848)
     uint8_t pad[0x50];
-    QWidget *w54;     // +0x54
+    QWidget *widgetTwo; // +0x54 (setupUi setObjectName "widgetTwo"
+                        // @0x39dc70, str [r4,#0x54] @0x6654e)
 };
 
 // _ZTI4Home @0x3d4bac: binary base _ZTI7QDialog (cf.
@@ -169,8 +171,8 @@ public:
 void Home::on_info_clicked()
 {
     initWidget();
-    ui->w0->setVisible(false);
-    ui->w54->setVisible(true);
+    ui->widgetOne->setVisible(false);
+    ui->widgetTwo->setVisible(true);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00064cb0
@@ -178,8 +180,8 @@ void Home::on_info_clicked()
 void Home::on_infoAdm_clicked()
 {
     initWidget();
-    ui->w0->setVisible(false);
-    ui->w54->setVisible(true);
+    ui->widgetOne->setVisible(false);
+    ui->widgetTwo->setVisible(true);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0006ac68
@@ -463,10 +465,24 @@ void GuiderComplete::on_home_clicked()
 // spelled as explicit named bools, NOT m_flag@+0x20. Do not rename
 // m_closed/m_canClose onto m_flag: that would shift the gate byte
 // and break the match.
+class QObject {
+public:
+    virtual ~QObject();
+    void *d_ptr; // +4 (QObjectData*)
+};
+
+class QFile : public QObject {
+public:
+    // Qt 4.8.6: QFile : QIODevice : QObject, d_ptr-only payload (8B:
+    // vptr@+0, d_ptr@+4 inherited); sizeof==8 matches the opaque
+    // uint8_t[8] spelling and License ctor @0x1994cc _ZN5QFileC1Ev
+    // @this+0x18, so m_flag/m_closed/m_canClose offsets unchanged.
+};
+
 class License : public QDialog {
 public:
     Ui::License *ui;       // +0x14 (canonical Ui::License*)
-    uint8_t m_file[0x08];  // +0x18 QFile (8B; opaque here, see canonical TU)
+    QFile m_file;          // +0x18 (canonical ff_batch11_dialogs.cpp)
     bool m_flag;           // +0x20 (canonical; initWidget strb @0x19944e)
     bool m_closed;         // +0x21 (strb @0x199244)
     bool m_canClose;       // +0x22 (ldrb @0x199234)

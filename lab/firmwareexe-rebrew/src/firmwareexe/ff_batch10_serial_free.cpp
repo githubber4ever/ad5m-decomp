@@ -67,13 +67,17 @@ struct PrintContinueConfig;
 class CPowerSavingModeFile {
 public:
     // Stock instance is 12B (_ZZ19PowerSavingModeFilevE19PowerSavingModeFile
-    // @0x6a20d8, size 12 in .symtab; ctor @0x12af9c reads path at +8 in
-    // factory @0x12b34c). Members are QString-typed in canonical
-    // ff_batch11_serial_app.cpp PrintContinueConfig layout only via
-    // getPowerSavingMode's cfg argument; this TU's instance payload
-    // (+0x00..+0x0b) is not accessed by any body here, so its three
-    // 4B words stay opaque rather than inventing names/types.
-    uint8_t pad_00[0x0c]; // +0x00..+0x0b (12B instance, factory str @+8)
+    // @0x6a20d8, size 12 in .symtab). Layout split at the evidenced
+    // +8 boundary: ctor @0x12af9c constructs this+0 and this+8
+    // separately (add.w r6,r0,#8); getPowerSavingMode @0x12b3a8 /
+    // setPowerSavingMode @0x129314 both load [this,#8] and run the
+    // QString detach/refcount sequence on it (ldrb [r2,#4]&1,
+    // ldrex/strex, dmb sy), so +8 is a QString (Data* word). The
+    // +0x00..+0x07 words are constructed/destructed at this+0 by
+    // C1/D1 but never accessed by name in any body, so they stay
+    // opaque rather than inventing a type.
+    uint8_t pad_00[0x08]; // +0x00..+0x07 (ctor/dtor member at this+0)
+    void *m_path; // +0x08 QString::Data* (factory str @+8)
     CPowerSavingModeFile();
     ~CPowerSavingModeFile();
     // Evidenced in ff_batch11_serial_app.cpp (SerialObject::loadPowerCfgFile):

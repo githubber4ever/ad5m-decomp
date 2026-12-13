@@ -15,13 +15,22 @@ enum Icon_Type {
     Icon_Type_Success = 2
 };
 
-// Qt 4.8.6 qstring.h:725,880 copy-ctor/dtor inline the
-// QBasicAtomicInt ref/deref ldrex/strex loops (Data.ref at +0;
-// free() on deref-to-zero). Out-of-line declaration compiled
+// Real Qt 4.8.6 headers when built with the Qt include path
+// (__has_include pattern as ff_batch9_free_funcs.cpp); stub fallback
+// below reproduces the exact refcount sequences under the default
+// no-Qt cflags recorded in rebrew-functions.toml. Qt 4.8.6
+// qstring.h:725,880 copy-ctor/dtor inline the QBasicAtomicInt
+// ref/deref ldrex/strex loops (Data.ref at +0; free() on
+// deref-to-zero). Out-of-line declaration compiled
 // qt_static_metacall 174B short: stock inlines the refcount
 // sequence at every QString-by-value dispatch case
-// (e.g. sig_cloudstartprint @0x270628). Same stub as
-// ff_batch9_free_funcs.cpp.
+// (e.g. sig_cloudstartprint @0x270628).
+// Only <QtCore/QString> is taken from real Qt here: the
+// QMetaObject/QObject stubs below are layout-critical moc stubs
+// (vtable slot order, 16B staticMetaObject) and must stay minimal.
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+#include <QtCore/QString>
+#else
 struct QBasicAtomicInt {
     volatile int _q_value;
     bool ref() {
@@ -76,6 +85,7 @@ public:
     ~QString() { if (!d->ref.deref()) free(d); }
     static void free(Data *dd);
 };
+#endif
 
 class QObject;
 
