@@ -1,5 +1,8 @@
 #include "n32g45x_regs.h"
 
+/* Stock AFIO has RMP_CFG3/4/5 only (SDK AFIO_Module/reserved1). The
+ * 4th word here is stock RESERVED1 reused as RMP_CFG6 by GPIO_ConfigPinRemap
+ * for the 0x10000000 remap class; keep offset 0x28, do not drop it. */
 typedef struct {
     volatile uint32_t ECFG;
     volatile uint32_t RMP_CFG;

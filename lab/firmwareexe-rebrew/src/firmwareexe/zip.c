@@ -78,7 +78,21 @@ typedef struct unz_global_info64_s {
 
 extern unzFile unzOpenInternal(const void *path, void *pzlib_filefunc64_32_def, int is64bitOpenFunction);
 extern void fill_zlib_filefunc64_32_def_from_filefunc32(void *p_filefunc64_32, const zlib_filefunc_def *p_filefunc32);
-extern int unz64local_GetCurrentFileInfoInternal(unzFile file, unsigned long *size_filename, unsigned long *size_extrafield, unsigned long *size_comment, char *comment, unsigned long size_comment_buf, unsigned long unused1, unsigned long unused2, unsigned long unused3);
+/* Upstream unzip.c: unz64local_GetCurrentFileInfoInternal(file, pfile_info,
+ * pfile_info_internal, szFileName, fileNameBufferSize, extraField,
+ * extraFieldBufferSize, szComment, commentBufferSize). The first two
+ * out-params are unz_file_info64{,_internal}*, not size fields (previous
+ * decl passed &s->size_filename/&s->size_extrafield, mis-typed). */
+typedef struct unz_file_info64_s {
+    uint8_t pad[0x18];
+    unsigned long size_filename;
+    uint8_t pad2[0x54];
+    unsigned long size_extrafield;
+} unz_file_info64;
+typedef struct unz_file_info64_internal_s {
+    uint8_t pad[0x40];
+} unz_file_info64_internal;
+extern int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info, unz_file_info64_internal *pfile_info_internal, char *szFileName, unsigned long fileNameBufferSize, void *extraField, unsigned long extraFieldBufferSize, char *szComment, unsigned long commentBufferSize);
 
 typedef struct unz64_s {
     uint8_t pad0[0x38];
@@ -88,9 +102,8 @@ typedef struct unz64_s {
     ZPOS64_T pos_in_central_dir;
     ZPOS64_T current_file_ok;
     uint8_t pad2[0x18];
-    unsigned long size_filename;
-    uint8_t pad3[0x54];
-    unsigned long size_extrafield;
+    unz_file_info64 cur_file_info;
+    unz_file_info64_internal cur_file_info_internal;
 } unz64_s;
 
 // ADDRESS: FIRMWAREEXE 0x002a9d14
@@ -265,6 +278,9 @@ unsigned long zip64local_TmzDateToDosDate(const tm_zip *ptm)
            ((ptm->tm_sec / 2) + (32 * ptm->tm_min) + (2048 * (unsigned long)ptm->tm_hour));
 }
 
+/* unzOpen2/unzOpen2_64/unzSetOffset64 below are upstream unzip.c, not
+ * zip.c (toml note "minizip (unzip.c)"); kept here only for VA locality.
+ * zipOpen/zipClose belong to zip.c in lib_batch7_zlib_minizip.c. */
 // ADDRESS: FIRMWAREEXE 0x002a7ef8
 // SYMBOL: unzOpen2
 unzFile unzOpen2(const char *path, zlib_filefunc_def *filefunc32)
@@ -309,7 +325,7 @@ int unzSetOffset64(unzFile file, ZPOS64_T offset)
     s = (unz64_s *)file;
     s->pos_in_central_dir = offset;
     s->num_file = s->gi.number_entry;
-    err = unz64local_GetCurrentFileInfoInternal(file, &s->size_filename, &s->size_extrafield, NULL, NULL, 0, 0, 0, 0);
+    err = unz64local_GetCurrentFileInfoInternal(file, &s->cur_file_info, &s->cur_file_info_internal, NULL, 0, NULL, 0, NULL, 0);
     s->current_file_ok = (err == 0);
     return err;
 }

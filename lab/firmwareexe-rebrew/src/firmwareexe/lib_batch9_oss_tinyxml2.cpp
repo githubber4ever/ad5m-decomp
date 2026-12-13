@@ -65,8 +65,12 @@ public:
     static void ToStr(int64_t v, char* buffer, int bufferSize);
     static bool ToInt(const char* str, int* value);
     static bool ToUnsigned(const char* str, unsigned* value);
+    static bool ToBool(const char* str, bool* value);
     static bool ToFloat(const char* str, float* value);
     static bool ToDouble(const char* str, double* value);
+    static bool ToInt64(const char* str, int64_t* value);
+    static const char* writeBoolTrue;
+    static const char* writeBoolFalse;
 };
 
 class StrPair {
@@ -189,6 +193,15 @@ void AlibabaCloud::OSS::tinyxml2::XMLUtil::ToStr(unsigned v, char* buffer, int b
     snprintf(buffer, bufferSize, "%u", v);
 }
 
+const char* AlibabaCloud::OSS::tinyxml2::XMLUtil::writeBoolTrue = "true";
+const char* AlibabaCloud::OSS::tinyxml2::XMLUtil::writeBoolFalse = "false";
+
+// ADDRESS: FIRMWAREEXE 0x0034a7e4
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToStrEbPci
+void AlibabaCloud::OSS::tinyxml2::XMLUtil::ToStr(bool v, char* buffer, int bufferSize) {
+    snprintf(buffer, bufferSize, "%s", v ? writeBoolTrue : writeBoolFalse);
+}
+
 // ADDRESS: FIRMWAREEXE 0x0034a824
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToStrEfPci
 void AlibabaCloud::OSS::tinyxml2::XMLUtil::ToStr(float v, char* buffer, int bufferSize) {
@@ -225,6 +238,24 @@ bool AlibabaCloud::OSS::tinyxml2::XMLUtil::ToUnsigned(const char* str, unsigned*
     return false;
 }
 
+// ADDRESS: FIRMWAREEXE 0x0034a930
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil6ToBoolEPKcPb
+bool AlibabaCloud::OSS::tinyxml2::XMLUtil::ToBool(const char* str, bool* value) {
+    int ival = 0;
+    if (ToInt(str, &ival)) {
+        *value = (ival == 0) ? false : true;
+        return true;
+    }
+    if (strcmp(str, "true") == 0) {
+        *value = true;
+        return true;
+    } else if (strcmp(str, "false") == 0) {
+        *value = false;
+        return true;
+    }
+    return false;
+}
+
 // ADDRESS: FIRMWAREEXE 0x0034a9b8
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil7ToFloatEPKcPf
 bool AlibabaCloud::OSS::tinyxml2::XMLUtil::ToFloat(const char* str, float* value) {
@@ -238,6 +269,17 @@ bool AlibabaCloud::OSS::tinyxml2::XMLUtil::ToFloat(const char* str, float* value
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil8ToDoubleEPKcPd
 bool AlibabaCloud::OSS::tinyxml2::XMLUtil::ToDouble(const char* str, double* value) {
     if (sscanf(str, "%lf", value) == 1) {
+        return true;
+    }
+    return false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034aa30
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil7ToInt64EPKcPx
+bool AlibabaCloud::OSS::tinyxml2::XMLUtil::ToInt64(const char* str, int64_t* value) {
+    long long v = 0;
+    if (sscanf(str, "%lld", &v) == 1) {
+        *value = static_cast<int64_t>(v);
         return true;
     }
     return false;
