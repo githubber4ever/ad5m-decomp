@@ -1,16 +1,29 @@
 #include <string>
 
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as moc_serial_object.cpp/ff_batch9_free_funcs.cpp);
+// stub fallback preserves RELOC matches under the default no-Qt cflags
+// recorded in rebrew-functions.toml. Real QString is a single Data* (4B,
+// ARM32), matching the stub layout; real QMetaObject is 16B (see below).
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
+#include <QtCore/QString>
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#else
 class QObject {};
 // Stock staticMetaObject: 16B OBJECT GLOBAL .rodata (e.g.
 // _ZN12ShowFileList16staticMetaObjectE, _ZN11FlashConfig16staticMetaObjectE
-// @0x3dc000) = {superclass, stringdata, data, static_metacall}. An empty
-// struct (sizeof 1) misstates the size/type for any other TU taking its
-// address/size; only the address is used here, so codegen is unchanged.
+// @0x3dc000) = {superdata, stringdata, data, extraData} per Qt 4.8.6
+// qobjectdefs.h QMetaObject::d { const QMetaObject *superdata;
+// const char *stringdata; const uint *data; const void *extradata; }
+// (4 words, 16B on ARM32). An empty struct (sizeof 1) misstates the
+// size/type for any other TU taking its address/size; only the address
+// is used here, so codegen is unchanged.
 struct QMetaObject {
-    const QMetaObject *superclass;
-    const void *stringdata;
-    const void *data;
-    void *static_metacall;
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extraData;
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 class QString {
@@ -19,6 +32,7 @@ public:
     QString(const QString &);
     ~QString();
 };
+#endif
 enum dev_action_t { DEV_ACTION_0 = 0 };
 enum Filament_Type { FILAMENT_TYPE_0 = 0 };
 enum Language_Type { LANGUAGE_TYPE_0 = 0 };

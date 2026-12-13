@@ -16,10 +16,17 @@
 #if defined(__has_include) && __has_include(<QtCore/QMutex>)
 #include <QtCore/QMutex>
 #else
+// Stub fallback: explicit QMutexData* d matches real Qt 4.8.6 qmutex.h
+// layout (single 4B pointer on ARM32), so RTMPControl::m_mutex stays
+// at +0x458 and sizeof(QMutex)==4; lock()/unlock() are out-of-line
+// (_ZN6QMutex4lockEv/_ZN6QMutex6unlockEv UND Qt), so codegen unchanged.
+class QMutexData;
 class QMutex {
 public:
     void lock();
     void unlock();
+private:
+    QMutexData *d;
 };
 #endif
 

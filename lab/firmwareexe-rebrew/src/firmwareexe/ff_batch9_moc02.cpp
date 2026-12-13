@@ -1,5 +1,29 @@
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as moc_serial_object.cpp/ff_batch9_free_funcs.cpp);
+// stub fallback preserves EXACT/RELOC matches under the default no-Qt
+// cflags recorded in rebrew-functions.toml. Real Q_OBJECT declares
+// virtual int qt_metacall(QMetaObject::Call, int, void **) on QObject,
+// QWidget and QDialog (qobjectdefs.h), so the stub signatures match.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#else
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order.
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
 };
 
 class QObject {
@@ -16,6 +40,7 @@ class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#endif
 
 // Stock: _ZTI8Filament @0x3d60f8 (12B) base _ZTI7QDialog; SMO
 // _ZN8Filament16staticMetaObjectE @0x3d6020 (16B .rodata) superdata

@@ -140,7 +140,10 @@ struct DownloadParam {
 struct PackageInfo {
     PackageType type;              // +0x00
     int forceUpdate;               // +0x04 ("force_update" JSON)
-    uint32_t field8;               // +0x08 (zeroed with md5 at pkg construction)
+    uint32_t field8;               // +0x08 (zeroed with md5 at pkg construction;
+                                   // parserPackageInfo @0x2cdb94 reads JSON
+                                   // "BuildTime" then str [r3,#8] @0x2cdc5e;
+                                   // no evidenced name — do not rename)
     std::string ver;               // +0x0c (newVer.substr(1))
     std::string md5;               // +0x10 (getUpdateDownLoadUrl md5 out-param)
     std::string url;               // +0x14 (getUpdateDownLoadUrl result)
@@ -206,7 +209,9 @@ public:
     // +0x00/+0x08, sets +0x10 = 1, zeroes +0x14/+0x18 (ffupserver.cpp).
     double m_resumeFrom;                         // +0x00 (download(): (double)pos, curl resume 30116)
     double m_lastNow;                            // +0x08 (progressCB lastNow)
-    int m_field10;                               // +0x10 (ctor = 1; no evidenced name)
+    int m_field10;                               // +0x10 (ctor @0x2d2604 str #1 [r3,#0x10]
+                                   // @0x2d262c; progressCB reads +0x08/+0x14/+0x18
+                                   // only — no evidenced name, do not rename)
     int (*m_progressCb)(void *, double, double); // +0x14
     void *m_progressCtx;                         // +0x18
 

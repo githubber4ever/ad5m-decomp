@@ -11,6 +11,11 @@
 // in rebrew metadata. LIBRARY attribution, not first-party TU
 // consolidation: keep separate from lib_batch8_oss_sdk.cpp /
 // lib_batch9_oss_*.cpp bodies. Flags are per-function in toml.
+// Layout evidence: upstream Outcome.h is { bool success_; E e_; R r_; }
+// Stock ctor(R&&) @0x319774 stores success_ at +0x00, e_ at +0x04,
+// r_ at +0x18 (OssError 16B = 4x std::string per upstream OssError.h);
+// result stubs keep only size/alignment stock ctors touch (all 208
+// VAs RELOC). Do not resize pad_ without full re-verification.
 
 namespace AlibabaCloud {
 namespace OSS {
