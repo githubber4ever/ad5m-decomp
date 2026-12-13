@@ -1,3 +1,9 @@
+// TU layout: moc_NetworkEth qt_static_metacall (0x0026aeb8,
+// +.part.1 IPA split 0x0026aea8), -O2. First-party FlashForge
+// FUNCTION (moc-generated), not LIBRARY: Qt 4.8.6 moc output.
+// qt_metacall def below is an unannotated duplicate of
+// ff_batch9_moc_metacall.cpp's 0x0026aeec (binder keys on
+// the ADDRESS/SYMBOL above) -- keep moc units separate.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

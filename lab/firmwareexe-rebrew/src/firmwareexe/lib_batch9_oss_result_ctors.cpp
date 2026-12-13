@@ -5,6 +5,12 @@
 #include <iostream>
 #include <iterator>
 
+// TU layout: library (AlibabaCloud OSS) Result ctors, -O2
+// -ffunction-sections batch TU; VA-ordered by class. Every
+// definition below is tagged LIBRARY in rebrew-functions.toml
+// (aliyun-oss-cpp-sdk, third_party/aliyun-oss-cpp-sdk) -- none
+// are first-party FlashForge FUNCTIONs. Do not merge across
+// flag sets with lib_batch9_oss_ctors_cm*.cpp siblings.
 namespace AlibabaCloud {
 namespace OSS {
 

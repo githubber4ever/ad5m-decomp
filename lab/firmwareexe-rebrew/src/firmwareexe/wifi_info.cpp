@@ -2,6 +2,7 @@
 
 // TU layout: WIFINAMESPACE::WifiInfo setters (0x000dc4a8..) then
 // getters, contiguous VAs; single original class TU, keep together.
+// First-party FlashForge FUNCTIONs (Qt QString members), not LIBRARY.
 
 class QString {
 public:

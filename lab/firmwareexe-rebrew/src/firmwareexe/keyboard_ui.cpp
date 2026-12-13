@@ -1,6 +1,10 @@
 #include <stdint.h>
 #include <string.h>
 
+// TU layout: first-party FlashForge Keyboard UI (Qt 4.8.6
+// widget slots), FUNCTION not LIBRARY. VA-ordered slots
+// 0x000e538c..; keep declaration order (vtable/layout pinned).
+
 struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
