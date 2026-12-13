@@ -17,7 +17,7 @@ namespace ffsdk {
 
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    pthread_mutex_t m_mutex; // +0x00 (ffsdk.cpp canonical; 0x18B on target)
     Mutex();
     ~Mutex();
 };
@@ -34,7 +34,9 @@ struct DeviceEvent;
 class CommServer {
 public:
     enum CommMode {
-        MODE_NONE = 0
+        MODE_NONE = 0,
+        MODE_USB = 1,
+        MODE_NET = 2
     };
 
     class CommListener {
@@ -107,7 +109,7 @@ bool FileManager::exists(const std::string &path)
 class NetworkServer : public CommServer {
 public:
     bool m_flag;                       // +0x10
-    uint8_t pad11[0x03];
+    uint8_t pad_11[0x03];
     int m_timeout;                     // +0x14
     std::string m_ip;                  // +0x18
     unsigned int m_port;               // +0x1c
@@ -180,6 +182,9 @@ int Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsi
 
 extern void *cloudClientThreadFunc(void *arg);
 
+// Canonical full layout: ff_batch8_cloud_upserver.cpp CloudClient
+// (m_netMgr/m_baseUrl/.../m_snapshot at +0x160, m_snapMutex at +0x164,
+// m_thread at +0x17c). Only m_thread/m_attr are accessed by run() here.
 class CloudClient {
 public:
     uint8_t pad[0x17c];
@@ -241,14 +246,21 @@ namespace ffupserver {
 // sn/vid/pid/name/oemName strings, hardwareVersion (0x1c), versions vector at +0x30.
 // Member names/types only; offsets and pad-derived size unchanged, so field
 // accesses below (operator= at +0x24) keep identical codegen.
+enum PackageType {
+    PKG_KERNEL = 0,
+    PKG_CONTROL = 1,
+    PKG_LIBRARY = 2,
+    PKG_SOFTWARE = 3
+};
+
 struct PkgVersionInfo {
-    int type;        // +0x00
-    int major;       // +0x04
-    int minor;       // +0x08
-    int patch;       // +0x0c
-    int appId;       // +0x10
-    int platform;    // +0x14
-    int buildTime;   // +0x18 (time_t, 4B on ARM32)
+    PackageType type;  // +0x00
+    int major;         // +0x04
+    int minor;         // +0x08
+    int patch;         // +0x0c
+    int appId;         // +0x10
+    int platform;      // +0x14
+    time_t buildTime;  // +0x18 (time_t, 4B on ARM32)
 };
 
 struct CheckParam {
@@ -286,9 +298,9 @@ public:
     std::vector<std::string> m_serverUrls;                               // +0x08
     std::function<void(int, const std::string &)> m_errorCb;             // +0x14
     CheckParam m_checkParam;                                             // +0x24
-    uint8_t pad2[0x1c];
+    uint8_t pad_60[0x1c]; // +0x60 m_checkMutex (pthread_mutex_t) +0x78 m_checkThread in ff_batch10_o0_sdk2.cpp
     std::function<void(const PackageUpdateInfo &)> m_checkCb;          // +0x7c
-    uint8_t pad3[0x55];
+    uint8_t pad_8c[0x55]; // +0x8c DownloadParam, +0xa4/+0xb4 callbacks, +0xc4 mutex, +0xdc thread in canonical TU
     bool m_checking;                                                   // +0xe1
     bool m_isTestServer;                                               // +0xe2
 

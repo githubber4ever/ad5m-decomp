@@ -70,6 +70,13 @@ public:
     static void singleShot(int msec, QObject *receiver, const char *member);
 };
 
+// Qt 4.8.6 QMutex is a single d pointer (4B); ff_batch11_print_wifi.cpp
+// includes the real <QtCore/QMutex> and places it at Print +0x50.
+class QMutex {
+public:
+    void *d;
+};
+
 struct QListData {
     struct Data {
         int ref;
@@ -151,34 +158,50 @@ struct Ui_Print {
     QLabel *labelLayer;  // +0x164
 };
 
+// ff_batch11_print_wifi.cpp PrintSetInfo (included Qt headers there);
+// embedded at Print +0x3ec, size 0x38 -> ends +0x424 (m_excludeList).
+struct PrintSetInfo {
+    std::string s_0;    // +0x00
+    uint8_t pad_04[0x2c];
+    std::string s_1;    // +0x30
+    std::string s_2;    // +0x34
+};
+
 class Print : public QDialog {
 public:
     uint8_t pad0[0x0c];
     QTimer *m_recoveryTimer;  // +0x14
     uint8_t pad1[0x14];
     Ui_Print *ui;             // +0x2c
-    uint8_t pad2[0x30];
+    uint8_t pad2[0x20];
+    QMutex m_mutex;           // +0x50 (ff_batch11_print_wifi.cpp)
+    uint8_t pad3[0x0c];
     SerialObject *m_serial;   // +0x60
-    uint8_t pad3[0x35];
+    uint8_t pad4[0x01];
+    bool m_bPrepared;         // +0x65 (ff_batch11_print_wifi.cpp)
+    uint8_t pad5[0x33];
     bool m_detailShown;       // +0x99
-    uint8_t pad4[0x0b];
+    uint8_t pad6[0x0b];
     bool m_dataReply;         // +0xa5
-    bool m_flagA6;            // +0xa6
+    bool m_flagA6;            // +0xa6 (see doAutoCalibrationComplete)
     bool m_flagA7;            // +0xa7
     bool m_flagA8;            // +0xa8
-    uint8_t pad5[0x0f];
+    uint8_t pad7[0x0f];
     int m_speed;              // +0xb8
     float m_zOffset;          // +0xbc
-    uint8_t pad6[0x50];
+    uint8_t pad8[0x40];
+    int m_progressValue;      // +0x100 (flashforge_ui.cpp Print::getProgressValue)
+    uint8_t pad9[0x0c];
     int m_printStatus;        // +0x110
-    uint8_t pad7[0x2c8];
+    uint8_t pad10[0x2c8];
     float m_coolFan;          // +0x3dc
-    uint8_t pad8[0x01];
+    uint8_t pad11[0x01];
     bool m_coolFanFlag;       // +0x3e1
-    uint8_t pad9[0x02];
+    uint8_t pad12[0x02];
     float m_chamberFan;       // +0x3e4
     bool m_chamberFanFlag;    // +0x3e8
-    uint8_t pad10[0x3b];
+    uint8_t pad13[0x03];
+    PrintSetInfo m_printSetInfo; // +0x3ec (ff_batch11_print_wifi.cpp)
     QListData m_excludeList;  // +0x424
 
     static const QMetaObject staticMetaObject;
