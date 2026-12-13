@@ -32,6 +32,7 @@ def _find_cross() -> str:
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
         candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+        candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
     for prefix in candidates:
         if prefix and Path(prefix + 'gcc').is_file():
             return prefix

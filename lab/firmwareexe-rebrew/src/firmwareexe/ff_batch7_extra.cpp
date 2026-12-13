@@ -71,8 +71,12 @@ public:
 };
 
 namespace ffsdk {
+// Canonical layout per ffsdk.cpp (ff_batch8_config_get.cpp): one
+// pthread_mutex_t (24B on ARM32). Memberful stub keeps sizeof(Mutex)
+// honest; member offsets in Config/FanRunInfo below are unchanged.
 class Mutex {
 public:
+    pthread_mutex_t m_mutex; // +0x00
     Mutex();
     ~Mutex();
     void lock();
@@ -81,8 +85,12 @@ public:
 }
 
 namespace Json {
+// Canonical size 24B (ff_batch8_config_get.cpp pad[0x18]; full class
+// in jsoncpp.cpp). The former memberless stub was 1B and only landed
+// Config::m_mutex at +0x2f0 via pad1 arithmetic below.
 class Value {
 public:
+    uint8_t pad[0x18];
     bool isMember(const char *key) const;
     Value &operator[](const char *key);
     uint64_t asUInt64() const;
@@ -146,8 +154,8 @@ class Config {
 public:
     uint8_t pad0[0xa8];
     uint64_t m_cmdLastMsgId; // +0xa8
-    Json::Value m_cmdJson;   // +0xb0
-    uint8_t pad1[0x23f];
+    Json::Value m_cmdJson;   // +0xb0 (24B -> +0xc8)
+    uint8_t pad1[0x228];     // +0xc8..+0x2f0
     ffsdk::Mutex m_mutex;    // +0x2f0
 
     static Config *getInstance();
