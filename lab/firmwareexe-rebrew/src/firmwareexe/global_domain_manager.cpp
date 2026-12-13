@@ -35,10 +35,24 @@ struct region_domains {
 // GlobalDomainManager is QObject-derived (stock ctor 0x1dec3c: QObject
 // subobject at +0x00 (vptr + d_ptr, 8 bytes), m_stop +0x08, m_thread
 // +0x0c, m_threadStarted +0x10, QMutex +0x14, m_s18/m_deviceId/
-// m_deviceType/m_checkCode +0x18/+0x1c/+0x20/+0x24, region_domains
-// +0x28, m_forceRefresh/m_b3d/m_fastRefresh +0x3c/+0x3d/+0x3e;
+// m_model/m_fwVersion +0x18/+0x1c/+0x20/+0x24, region_domains
+// +0x28, m_forceRefresh/m_accelerate/m_keepAlive +0x3c/+0x3d/+0x3e;
 // _ZTV19GlobalDomainManager 0x3e4e90; signals sigDomainChanged/
 // sigAccountCleared in qt_meta_stringdata_GlobalDomainManager).
+// Renames evidenced 2026-12-13 from firmwareExe disassembly:
+// +0x3d is setAccelerate(bool) @0x1e0068 (ldrb/strb [r4,#0x3d] @
+// 0x1e00a6/0x1e00b6, log tag "setAccelerate" @0x3c3d0c, format
+// string "accelerate=" @0x3c3df4) and +0x3e is setKeepAlive(bool)
+// @0x1e0334 (ldrb/strb [r4,#0x3e] @0x1e0372/0x1e0382, tag
+// @0x3c3d1c, "keepAlive=" @0x3c3e00; calcNextRefreshMs @0x1df2c8
+// branches on +0x3e). +0x20/+0x24 are the urlEncode arguments in
+// doPullOnce @0x1e2908 (copies at +0x20/+0x24 @0x1e2966/0x1e2970,
+// appended as "model="/"fw_version=" @0x1e2b7e/0x1e2bda, literals
+// @0x3c4008/0x3c4010) on the "/global/v1/domains/query" request
+// (@0x1e2b48, @0x3c3fec). +0x18/+0x1c stay opaque: +0x1c is the
+// "sn=" argument (@0x1e3116, @0x3b6fe4) but the member name is not
+// evidenced (setDeviceInfo @0x1ded88 stores args at +0x1c/+0x20/
+// +0x24 only), so no name is invented for it here.
 // Canonical layout cross-checked against ff_batch10_net_cloud.cpp
 // (full QObject-derived definition with trailing m_emptyDataCount
 // +0x58 / m_net +0x5c). Only nextFailBackoffMs is defined in this TU;
@@ -53,14 +67,14 @@ public:
     pthread_t m_thread;        // +0x0c
     bool m_threadStarted;      // +0x10
     QMutex m_mutex;            // +0x14
-    std::string m_s18;         // +0x18
-    std::string m_deviceId;    // +0x1c
-    std::string m_deviceType;  // +0x20
-    std::string m_checkCode;   // +0x24
+    std::string m_s18;         // +0x18 (name not evidenced; see above)
+    std::string m_deviceId;    // +0x1c ("sn=" arg in doPullOnce; name kept)
+    std::string m_model;       // +0x20 ("model=" arg in doPullOnce)
+    std::string m_fwVersion;   // +0x24 ("fw_version=" arg in doPullOnce)
     region_domains m_domains;  // +0x28 (5 strings, 0x14B)
     bool m_forceRefresh;       // +0x3c
-    bool m_b3d;                // +0x3d
-    bool m_fastRefresh;        // +0x3e
+    bool m_accelerate;         // +0x3d (setAccelerate @0x1e0068)
+    bool m_keepAlive;          // +0x3e (setKeepAlive @0x1e0334)
     uint8_t pad_fail[0x01];    // +0x3f (align m_failCount)
     uint32_t m_failCount;      // +0x40
     uint8_t pad_next[0x04];    // +0x44..+0x47 (align m_nextRefreshMs)
