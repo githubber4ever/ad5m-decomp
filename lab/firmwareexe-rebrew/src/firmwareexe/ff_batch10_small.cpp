@@ -59,11 +59,13 @@ struct region_domains {
     std::string s4;
 };
 
-static std::string g_defaultBootstrapUrl;
-static std::string g_fallbackBootstrapUrl;
-
 class Config {
 public:
+    // Binary globals _ZN6Config18TEST_BOOTSTRAP_URLE (0x6a1f7c) and
+    // _ZN6Config21DEFAULT_BOOTSTRAP_URLE (0x6a1f80): test-env override
+    // wins when m_useDefault is set, default fills an empty result.
+    static std::string TEST_BOOTSTRAP_URL;
+    static std::string DEFAULT_BOOTSTRAP_URL;
     Json::Value m_rootJson;     // +0x00
     uint8_t pad18[0x08];
     Json::Value m_logJson;      // +0x20
@@ -106,10 +108,10 @@ void _force_dispose_cfg_eh(const std::string &x)
 std::string Config::getBootstrapUrl()
 {
     m_mutex.lock();
-    std::string url = m_useDefault ? g_defaultBootstrapUrl : m_bootstrapUrl;
+    std::string url = m_useDefault ? TEST_BOOTSTRAP_URL : m_bootstrapUrl;
     m_mutex.unlock();
     if (url.empty()) {
-        url = g_fallbackBootstrapUrl;
+        url = DEFAULT_BOOTSTRAP_URL;
     }
     return url;
 }
