@@ -103,6 +103,8 @@ efuse_key_map_new_t *efuse_search_key_by_name(const char *key_name)
 {
 	efuse_key_map_new_t *key_map = efuse_key_map;
 
+	if (!key_name)
+		return key_map + sizeof(efuse_key_map) / sizeof(efuse_key_map[0]) - 1;
 	for (; key_map->size != 0; key_map++) {
 		if (strlen(key_map->name) != strlen(key_name))
 			continue;
@@ -233,14 +235,14 @@ int sunxi_efuse_write(efuse_key_info_t *key_info)
 	uint32_t len;
 	int ret;
 
-	if (!key_info || key_info->len == 0)
+	if (!key_info || !key_info->name || !key_info->key_data || key_info->len == 0)
 		return EFUSE_ERR_PARAM;
 
 	key_map = efuse_search_key_by_name(key_info->name);
-	if (key_info->len > ((uint32_t)key_map->size >> 3))
-		return EFUSE_ERR_KEY_SIZE;
 	if (key_map->size == 0)
 		return EFUSE_ERR_KEY_NAME;
+	if (key_info->len > ((uint32_t)key_map->size >> 3))
+		return EFUSE_ERR_KEY_SIZE;
 
 	ret = efuse_check_permit(key_map, 1);
 	if (ret != 0)
