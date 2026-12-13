@@ -30,9 +30,27 @@ public:
 }
 
 class Config {
+// Canonical offsets (ff_batch10_small.cpp Config: m_s0_copy +0x268,
+// m_bootstrapUrl +0x270, m_s0 +0x274; ff_batch8_config_set.cpp setters:
+// appUrl/healthxUrl/bootstrapUrl -> raw+0x268/0x26c/0x270, appUrl also
+// -> raw+0x274, platform json at raw+0x290, mutex at +0x2f0). The
+// union keeps raw[0x2f0] layout-identical while naming the string
+// slots evidenced above; all other raw+off accesses are unchanged.
 public:
-    uint8_t raw[0x2f0];
-    ffsdk::Mutex m_mutex;
+    union {
+        uint8_t raw[0x2f0];
+        struct {
+            uint8_t pad268[0x268];
+            // Cast-view members via raw in the getters below instead of
+            // typed members: sizeof(std::string) is ABI-dependent (4B
+            // old-ABI spacing 0x268/0x26c/0x270 here; see ff_batch9_polish:
+            // new-ABI string moves mutex 0x2f0->0x358), so a second typed
+            // member would land at 0x268+sizeof(string), not reliably 0x26c.
+            uint8_t m_platformAppUrl_raw[4];     // +0x268 (appUrl)
+            uint8_t m_platformHealthxUrl_raw[4]; // +0x26c (healthxUrl)
+        } strings;
+    };
+    ffsdk::Mutex m_mutex; // +0x2f0
 
     void setLeftExtruderXOffset(float);
     void setLeftExtruderYOffset(float);
@@ -135,7 +153,7 @@ public:
 // SYMBOL: _ZN6Config17getPlatformAppUrlEv
 std::string Config::getPlatformAppUrl() {
     m_mutex.lock();
-    std::string r = *(std::string *)(raw + 0x268);
+    std::string r = *reinterpret_cast<std::string *>(strings.m_platformAppUrl_raw); // +0x268 (appUrl)
     m_mutex.unlock();
     return r;
 }
@@ -144,7 +162,7 @@ std::string Config::getPlatformAppUrl() {
 // SYMBOL: _ZN6Config21getPlatformHealthxUrlEv
 std::string Config::getPlatformHealthxUrl() {
     m_mutex.lock();
-    std::string r = *(std::string *)(raw + 0x26c);
+    std::string r = *reinterpret_cast<std::string *>(strings.m_platformHealthxUrl_raw); // +0x26c (healthxUrl)
     m_mutex.unlock();
     return r;
 }
