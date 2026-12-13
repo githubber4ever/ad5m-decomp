@@ -1,3 +1,10 @@
+#if defined(__has_include) && __has_include(<QtCore/QMutex>)
+#include <QtCore/QMutex>
+#include <QtCore/QMutexLocker>
+#else
+class QMutexLocker;
+#endif
+#include <sys/time.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <string>
@@ -9,13 +16,26 @@ public:
     virtual ~QObject();
 };
 
+#if !(defined(__has_include) && __has_include(<QtCore/QMutex>))
 class QMutex {
 public:
     enum RecursionMode { NonRecursive, Recursive };
     explicit QMutex(RecursionMode mode = NonRecursive);
     ~QMutex();
+    void lock();
+    void unlock();
     void *d;
 };
+class QMutexLocker {
+public:
+    QMutex *m_mutex;
+    explicit QMutexLocker(QMutex *m) : m_mutex(m) { m_mutex->lock(); }
+    ~QMutexLocker() { m_mutex->unlock(); }
+private:
+    QMutexLocker(const QMutexLocker &);
+    QMutexLocker &operator=(const QMutexLocker &);
+};
+#endif
 
 // Canonical names per ff_batch10_net_cloud.cpp (Config::setRegionDomains
 // @0xf47e0 movw/movt loads: appUrl@0x3adde0, sliceWeb@0x3ade04,
@@ -28,9 +48,9 @@ struct region_domains {
     std::string report;
 };
 
-// GlobalDomainManager TU (first-party, -O2): only nextFailBackoffMs lives
-// here; sibling GDM methods are bound in ff_batch10_net_cloud/ff_batch11_*
-// and moc_* TUs. Moving them here needs rebrew rebinding (out of scope).
+// GlobalDomainManager TU (first-party, -O2): nextFailBackoffMs plus
+// isPullDue bound here; other sibling GDM methods stay bound in
+// sibling net-cloud TUs and moc_* TUs.
 
 // GlobalDomainManager is QObject-derived (stock ctor 0x1dec3c: QObject
 // subobject at +0x00 (vptr + d_ptr, 8 bytes), m_stop +0x08, m_thread
@@ -63,7 +83,7 @@ struct region_domains {
 class GlobalDomainManager : public QObject {
 public:
     virtual ~GlobalDomainManager();
-    bool m_stop;               // +0x08
+    volatile bool m_stop;    // +0x08
     pthread_t m_thread;        // +0x0c
     bool m_threadStarted;      // +0x10
     QMutex m_mutex;            // +0x14
@@ -89,6 +109,8 @@ public:
     uint32_t m_emptyDataCount; // +0x58, resetEmptyDataCount()
     class AppNetworkManager *m_net; // +0x5c, owned; deleted in ~GlobalDomainManager
 
+    region_domains getDomains();
+    bool isPullDue();
     uint64_t nextFailBackoffMs();
 };
 
@@ -107,4 +129,23 @@ uint64_t GlobalDomainManager::nextFailBackoffMs()
         ++m_failCount;
     }
     return delay;
+}
+
+
+// ADDRESS: FIRMWAREEXE 0x001df064
+// SYMBOL: _ZN19GlobalDomainManager9isPullDueEv
+bool GlobalDomainManager::isPullDue()
+{
+    QMutexLocker locker(&m_mutex);
+    if (m_stop) {
+        return false;
+    }
+    if (m_forceRefresh) {
+        m_forceRefresh = false;
+        return true;
+    }
+    struct timeval tv;
+    gettimeofday(&tv, 0);
+    uint64_t nowMs = static_cast<uint64_t>(tv.tv_sec) * 1000ULL + (tv.tv_usec / 1000);
+    return nowMs >= m_nextRefreshMs;
 }
