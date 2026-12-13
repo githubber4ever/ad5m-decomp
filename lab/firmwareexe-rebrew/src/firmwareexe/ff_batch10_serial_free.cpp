@@ -192,8 +192,22 @@ static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_
 }
 
 // ============================================================
-// 4. update_keys (0x0027c1c0, 146B)
+// 4. minizip zip-crypto twins (0x0027c18c/0x0027c1c0/0x0027c254)
 // ============================================================
+// These three C++ local (_ZL*) bodies are byte-identical twins of the
+// C minizip (unzip.c) LIBRARY bodies already attributed in
+// rebrew-functions.toml: decrypt_byte 0x2a9ce0 (50B, LIBRARY EXACT),
+// update_keys 0x2a6fd0/0x2a9d14 (146B, LIBRARY EXACT), init_keys
+// 0x2a7064 (90B, LIBRARY EXACT, note "minizip (zlib 1.2.11)").
+// Only update_keys 0x27c1c0 carries a FUNCTION row (EXACT, this TU);
+// decrypt_byte 0x27c18c has no row and init_keys 0x27c254 has only a
+// SIZE/SKIPPED row (see below) — none is re-tagged here: `rebrew
+// library adopt` needs a stock-archive proof and `bind-source` needs
+// a .c source with a retired claim, so the C++ TU-local copies stay
+// as-is until the metadata owner promotes them with match-lib proof
+// against a pinned minizip source build. Unsigned-char return in
+// decrypt_byte matches the _ZL12decrypt_bytePmPKj mangling (C twin
+// returns int) while emitting identical -O0 code (uxtb + mov r0).
 
 // ADDRESS: FIRMWAREEXE 0x0027c18c
 // SYMBOL: _ZL12decrypt_bytePmPKj
