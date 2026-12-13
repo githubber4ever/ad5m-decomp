@@ -351,8 +351,14 @@ public:
     bool getCameraVideoStatus();
 };
 
-class CameraFacade {
+class CameraFacade : public QObject {
 public:
+    // sizeof 0xa0 (operator new arg @0x75e62/0x75e82); QObject base
+    // 8B in both stub and real Qt, pad brings total to 0xa0.
+    // Vtable per _ZTV12CameraFacade: metaObject/qt_metacast/
+    // qt_metacall/D1/D0, so unique_ptr deleter dispatches delete
+    // via vtable +0x10 (ldr/ldr/blx @0x75e7a), not direct _ZdlPv.
+    uint8_t pad[0xa0 - 0x08];
     CameraFacade();
     bool getCameraRunning();
 };
@@ -684,14 +690,15 @@ void Settings::initSettingCalibrationWidget()
     ui->boxPid->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
     ui->boxLevel->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
     ui->boxVitration->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
-    // Target stores 1,1,0 interleaved with tr() arg setup
-    // (@0x75814-0x75824: strb 1dc, ldr/tr movt, strb 1dd,
-    // movt, mov r3,r0, strb 1de); grouping/splitting around
-    // the call lets GCC sink stores past it (+8B).
+    // Named tr() result: keeps the {r4,r5,r6} / sp,#8 frame exact
+    // (direct setText(tr(...)) spills r7). Remaining delta is
+    // tail scheduling only (obj 408 vs 404: stepTip reload and
+    // movt/strb interleave @0x75814-0x7582a).
+    QString tip = tr("0.00", "");
     m_levelChecked = true;
     m_vitrationChecked = true;
     m_pidChecked = false;
-    ui->stepTip->setText(tr("0.00", ""));
+    ui->stepTip->setText(tip);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007586c
