@@ -39,9 +39,27 @@ public:
     QObjectData *d_ptr; // +0x04
 };
 
+class QString;
+
+namespace Qt {
+enum FocusPolicy {
+    NoFocus = 0,
+    TabFocus = 1
+};
+}
+
 class QWidget : public QObject {
 public:
     bool close();
+    void setFocusPolicy(Qt::FocusPolicy policy);
+};
+
+class QAbstractButton : public QWidget {
+public:
+    void setText(const QString &text);
+};
+
+class QPushButton : public QAbstractButton {
 };
 
 class QDialog : public QWidget {
@@ -53,6 +71,7 @@ public:
 class QString {
 public:
     void *d;
+    QString();
     QString(const QString &other);
     ~QString();
 };
@@ -65,10 +84,16 @@ enum Table_Diaplay_Mode {
 };
 
 namespace Ui {
-class Keyboard;
+class Keyboard {
+public:
+    uint8_t pad0[0xfc];
+    QPushButton *specialUp;   // +0xfc
+    QPushButton *specialDown; // +0x100
+};
 }
 
-class QToolButton;
+class QToolButton : public QAbstractButton {
+};
 
 // Canonical Keyboard layout, cross-checked with ff_batch11_kb_temp.cpp
 // (full member list there; this TU's stub QDialog base is 8B, so
@@ -123,6 +148,8 @@ public:
     int m_minLength;            // +0xc0 (ctor int: range lower bound)
     int m_maxLength;            // +0xc4 (ctor int: range upper bound)
 
+    static QString SpecialCode[3][9];
+
     static const QMetaObject staticMetaObject;
 
     void displayMode(Table_Diaplay_Mode mode);
@@ -140,6 +167,8 @@ public:
     void on_special_digital_clicked();
     void on_backSpecial_clicked();
     void on_specialDel_clicked();
+    void on_specialUp_clicked();
+    void on_specialDown_clicked();
     void on_back2_clicked();
 
     virtual const QMetaObject *metaObject() const;
@@ -148,6 +177,8 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
+
+QString Keyboard::SpecialCode[3][9];
 
 // ADDRESS: FIRMWAREEXE 0x000e538c
 // SYMBOL: _ZN8Keyboard18on_digital_pressedEv
@@ -246,6 +277,54 @@ void Keyboard::on_backSpecial_clicked()
 void Keyboard::on_specialDel_clicked()
 {
     on_toolButton_del_pressed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e5708
+// SYMBOL: _ZN8Keyboard20on_specialUp_clickedEv
+void Keyboard::on_specialUp_clicked()
+{
+    if (m_specialPage < 0) {
+        return;
+    }
+    if (m_specialPage <= 1) {
+        m_specialPage = 0;
+        ui->specialDown->setFocusPolicy(Qt::TabFocus);
+        ui->specialUp->setFocusPolicy(Qt::NoFocus);
+        for (int i = 0; i < 9; i++) {
+            m_specialBtns[i]->setText(SpecialCode[0][i]);
+        }
+    } else if (m_specialPage == 2) {
+        m_specialPage = 1;
+        ui->specialDown->setFocusPolicy(Qt::TabFocus);
+        ui->specialUp->setFocusPolicy(Qt::TabFocus);
+        for (int i = 0; i < 9; i++) {
+            m_specialBtns[i]->setText(SpecialCode[1][i]);
+        }
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e57a8
+// SYMBOL: _ZN8Keyboard22on_specialDown_clickedEv
+void Keyboard::on_specialDown_clicked()
+{
+    switch (m_specialPage) {
+    case 0:
+        m_specialPage = 1;
+        ui->specialDown->setFocusPolicy(Qt::TabFocus);
+        ui->specialUp->setFocusPolicy(Qt::TabFocus);
+        for (int i = 0; i < 9; i++) {
+            m_specialBtns[i]->setText(SpecialCode[1][i]);
+        }
+        break;
+    case 1:
+        m_specialPage = 2;
+        ui->specialDown->setFocusPolicy(Qt::NoFocus);
+        ui->specialUp->setFocusPolicy(Qt::TabFocus);
+        for (int i = 0; i < 9; i++) {
+            m_specialBtns[i]->setText(SpecialCode[2][i]);
+        }
+        break;
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e5844
