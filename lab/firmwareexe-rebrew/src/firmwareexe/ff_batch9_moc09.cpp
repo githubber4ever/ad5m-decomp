@@ -27,7 +27,9 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026d908
+// SYMBOL: _ZN7License18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026d928
+// SYMBOL: _ZN7License18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void License::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

@@ -45,6 +45,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00268dd0
+// SYMBOL: _ZN12SerialObject16sendPrintPersentEfb
 void SerialObject::sendPrintPersent(float _t1, bool _t2)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
@@ -52,6 +53,7 @@ void SerialObject::sendPrintPersent(float _t1, bool _t2)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268dfc
+// SYMBOL: _ZN12SerialObject15showSerialErrorE7QStringS0_b
 void SerialObject::showSerialError(QString _t1, QString _t2, bool _t3)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
@@ -59,54 +61,63 @@ void SerialObject::showSerialError(QString _t1, QString _t2, bool _t3)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268e28
+// SYMBOL: _ZN12SerialObject11printCancelEv
 void SerialObject::printCancel()
 {
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268e38
+// SYMBOL: _ZN12SerialObject19printStartSendGcodeEv
 void SerialObject::printStartSendGcode()
 {
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268e48
+// SYMBOL: _ZN12SerialObject16printGcodeLoadedEv
 void SerialObject::printGcodeLoaded()
 {
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268e58
+// SYMBOL: _ZN12SerialObject14printCompletedEv
 void SerialObject::printCompleted()
 {
     QMetaObject::activate(this, &staticMetaObject, 5, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268e68
+// SYMBOL: _ZN12SerialObject17printHappendErrorEv
 void SerialObject::printHappendError()
 {
     QMetaObject::activate(this, &staticMetaObject, 6, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268e78
+// SYMBOL: _ZN12SerialObject10printPauseEv
 void SerialObject::printPause()
 {
     QMetaObject::activate(this, &staticMetaObject, 7, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268e88
+// SYMBOL: _ZN12SerialObject16printPauseFinishEv
 void SerialObject::printPauseFinish()
 {
     QMetaObject::activate(this, &staticMetaObject, 8, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268e98
+// SYMBOL: _ZN12SerialObject11printResumeEv
 void SerialObject::printResume()
 {
     QMetaObject::activate(this, &staticMetaObject, 9, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268ea8
+// SYMBOL: _ZN12SerialObject17printResumeFinishEb
 void SerialObject::printResumeFinish(bool _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -114,18 +125,21 @@ void SerialObject::printResumeFinish(bool _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268ed0
+// SYMBOL: _ZN12SerialObject18printRightExtruderEv
 void SerialObject::printRightExtruder()
 {
     QMetaObject::activate(this, &staticMetaObject, 11, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268ee0
+// SYMBOL: _ZN12SerialObject17printLeftExtruderEv
 void SerialObject::printLeftExtruder()
 {
     QMetaObject::activate(this, &staticMetaObject, 12, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268ef0
+// SYMBOL: _ZN12SerialObject14printRealLayerEi
 void SerialObject::printRealLayer(int _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -133,6 +147,7 @@ void SerialObject::printRealLayer(int _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268f14
+// SYMBOL: _ZN12SerialObject14printRealSpeedEi
 void SerialObject::printRealSpeed(int _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -140,6 +155,7 @@ void SerialObject::printRealSpeed(int _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268f38
+// SYMBOL: _ZN12SerialObject11bedMeshInfoE7QString
 void SerialObject::bedMeshInfo(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -147,6 +163,7 @@ void SerialObject::bedMeshInfo(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268f58
+// SYMBOL: _ZN12SerialObject13filamentTotalEf
 void SerialObject::filamentTotal(float _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -154,12 +171,14 @@ void SerialObject::filamentTotal(float _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268f7c
+// SYMBOL: _ZN12SerialObject8powerOffEv
 void SerialObject::powerOff()
 {
     QMetaObject::activate(this, &staticMetaObject, 17, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268f8c
+// SYMBOL: _ZN12SerialObject10getPaValueE7QStringS0_
 void SerialObject::getPaValue(QString _t1, QString _t2)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
@@ -167,6 +186,7 @@ void SerialObject::getPaValue(QString _t1, QString _t2)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269598
+// SYMBOL: _ZN12SerialObject16coolLeftFanValueEf
 void SerialObject::coolLeftFanValue(float _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -174,6 +194,7 @@ void SerialObject::coolLeftFanValue(float _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002695bc
+// SYMBOL: _ZN12SerialObject17coolRightFanValueEf
 void SerialObject::coolRightFanValue(float _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -181,6 +202,7 @@ void SerialObject::coolRightFanValue(float _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002695e0
+// SYMBOL: _ZN12SerialObject15chamberFanValueEf
 void SerialObject::chamberFanValue(float _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -188,6 +210,7 @@ void SerialObject::chamberFanValue(float _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269604
+// SYMBOL: _ZN12SerialObject13clearFanValueEf
 void SerialObject::clearFanValue(float _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -195,6 +218,7 @@ void SerialObject::clearFanValue(float _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269628
+// SYMBOL: _ZN12SerialObject14sigApiResponseE7QString
 void SerialObject::sigApiResponse(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -202,6 +226,7 @@ void SerialObject::sigApiResponse(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269648
+// SYMBOL: _ZN12SerialObject16sigQueryResponseE7QString
 void SerialObject::sigQueryResponse(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -209,12 +234,14 @@ void SerialObject::sigQueryResponse(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269668
+// SYMBOL: _ZN12SerialObject7readM25Ev
 void SerialObject::readM25()
 {
     QMetaObject::activate(this, &staticMetaObject, 25, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269678
+// SYMBOL: _ZN12SerialObject11sigDelayCmdE7QString
 void SerialObject::sigDelayCmd(QString _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -222,6 +249,7 @@ void SerialObject::sigDelayCmd(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269698
+// SYMBOL: _ZN12SerialObject26openRecoveryProgressDialogEi
 void SerialObject::openRecoveryProgressDialog(int _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -229,6 +257,7 @@ void SerialObject::openRecoveryProgressDialog(int _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002696bc
+// SYMBOL: _ZN12SerialObject27closeRecoveryProgressDialogEv
 void SerialObject::closeRecoveryProgressDialog()
 {
     QMetaObject::activate(this, &staticMetaObject, 28, 0);

@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 // ADDRESS: FIRMWAREEXE 0x002a61fc
+// SYMBOL: zlibCompileFlags
 unsigned long zlibCompileFlags(void)
 {
     unsigned long flags = 0;

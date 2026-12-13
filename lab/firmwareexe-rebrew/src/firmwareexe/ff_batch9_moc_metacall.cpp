@@ -21,6 +21,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269908
+// SYMBOL: _ZN12SelectDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int SelectDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -43,6 +44,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026aeec
+// SYMBOL: _ZN10NetworkEth11qt_metacallEN11QMetaObject4CallEiPPv
 int NetworkEth::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -65,6 +67,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d7e0
+// SYMBOL: _ZN16GuiderPrintState11qt_metacallEN11QMetaObject4CallEiPPv
 int GuiderPrintState::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
