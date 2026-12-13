@@ -59,7 +59,8 @@ public:
     static const QMetaObject staticMetaObject;
     // Singleton _ZN11DelayDialog15instDelayDialogE @0x6a2200 (4B .bss;
     // _GLOBAL__sub_I__ZN11DelayDialog15instDelayDialogE @0x380ad).
-    // Decl only here: definition owned by the ctor TU.
+    // Definition below: no other TU defines it (grep-verified); the
+    // ctor TU mentioned here previously held only a declaration.
     static DelayDialog *instDelayDialog;
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
@@ -76,6 +77,12 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+
+// _ZN11DelayDialog15instDelayDialogE: 4B .bss OBJECT GLOBAL @0x6a2200
+// (firmwareExe .symtab sec26). Zero-initialized pointer, no dynamic
+// initializer, so no _GLOBAL__sub_I body is emitted by this TU.
+DelayDialog *DelayDialog::instDelayDialog;
+
 // ADDRESS: FIRMWAREEXE 0x0026d334
 // SYMBOL: _ZN11DelayDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026d34c
