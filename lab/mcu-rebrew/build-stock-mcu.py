@@ -337,6 +337,8 @@ def build_target(target: str, verbose: bool = False) -> tuple[Path, Path, Path |
 
 
 def analyze_vectors(data: bytes) -> tuple[int, int, int, list[int]]:
+    if len(data) < 400:
+        raise ValueError(f"truncated vector table: {len(data)} B, need 400 B")
     vecs = struct.unpack("<100I", data[:400])
     sp = vecs[0]
     reset = vecs[1]
@@ -359,6 +361,9 @@ def verify_cleanroom_iap(elf_path: Path, bin_path: Path, hex_path: Path | None) 
     ok = True
 
     size_ok = 64 <= len(built) <= 0x10000 and len(padded) == 0x10000
+    if not size_ok:
+        print(f"  Binary size : FAIL (raw={len(built):,} B, padded={len(padded):,} B)")
+        return False
     sp, rv = struct.unpack("<II", built[:8])
     vec_ok = (sp == 0x20020000) and ((rv & 1) == 1) and (0x08000040 <= (rv & ~1) < 0x08010000)
     banner_ok = b"Ready.\r\n" in built
