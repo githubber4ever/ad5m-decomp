@@ -27,9 +27,42 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent.parent
-TOOLCHAIN_BIN = (
-    REPO_ROOT / "build" / "toolchains" / "gcc-arm-none-eabi-10.3-2021.10" / "bin"
-)
+
+
+def _toolchain_bins() -> list[Path]:
+    # Pinned toolchain under build/toolchains/ (tools/setup.sh layout), with
+    # fallbacks for gauntlet worktrees where build/ is a real dir (not yet
+    # symlinked to the primary checkout by link-worktree-build.py) and for
+    # CROSS_COMPILE overrides (cf. release tests' _find_cross).
+    suffix = Path("toolchains") / "gcc-arm-none-eabi-10.3-2021.10" / "bin"
+    bins = [REPO_ROOT / "build" / suffix]
+    cross = os.environ.get("CROSS_COMPILE", "")
+    # CROSS_COMPILE for arm-none-eabi is a prefix like "arm-none-eabi-";
+    # only honour it when it names that target (avoid picking up the
+    # arm-linux-gnueabi prefix used by the OP-TEE/kernel builds).
+    if cross:
+        prefix_dir = Path(cross).parent
+        if "arm-none-eabi" in cross or (prefix_dir.is_dir() and (prefix_dir / "arm-none-eabi-gcc").is_file()):
+            bins.append(prefix_dir)
+    try:
+        common = subprocess.check_output(
+            ["git", "rev-parse", "--git-common-dir"], cwd=REPO_ROOT, text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        common = ""
+    if common:
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = REPO_ROOT / common_path
+        primary = common_path.resolve().parent
+        if primary != REPO_ROOT:
+            bins.append(primary / "build" / suffix)
+    return bins
+
+
+TOOLCHAIN_BINS = _toolchain_bins()
+TOOLCHAIN_BIN = TOOLCHAIN_BINS[0]
 # In a gauntlet worktree build/ is a symlink to the primary checkout and may
 # be read-only; MCU_OUT_DIR lets the caller redirect outputs to a writable
 # directory (build-stock-mcu.py --target eboard_iap uses /tmp in CI lanes).
@@ -138,9 +171,10 @@ TARGETS = {
 
 
 def find_tool(name: str) -> str:
-    candidate = TOOLCHAIN_BIN / name
-    if candidate.is_file():
-        return str(candidate)
+    for toolchain_bin in TOOLCHAIN_BINS:
+        candidate = toolchain_bin / name
+        if candidate.is_file():
+            return str(candidate)
     found = shutil.which(name)
     if found:
         return found

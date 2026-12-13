@@ -37,7 +37,34 @@ PYUREF
 command -v bwrap >/dev/null || die 'bubblewrap is required for the original virtual build paths'
 python3 -c 'import elftools' || die 'pyelftools is required for module verification'
 cross="${CROSS_COMPILE:-$repo/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-}"
-[[ -x "${cross}gcc" ]] || die 'install the pinned Linaro 5.3.1 toolchain first'
+# Fall back to build/toolchains/ and to the primary checkout in a git
+# worktree (vendor/toolchains/ is untracked there, cf. tools/setup.sh
+# PRIMARY_ROOT and tests/release/test_* _find_cross helpers). A
+# PATH-relative CROSS_COMPILE is honoured via command -v, not only -x.
+_cross_ok=0
+if [[ -n "${CROSS_COMPILE:-}" ]] && { [[ -x "${cross}gcc" ]] || command -v "${cross}gcc" >/dev/null 2>&1; }; then _cross_ok=1; fi
+if [[ "$_cross_ok" != "1" ]]; then
+    _tc_suffix="gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"
+    _found=""
+    for _cand in "$repo/build/toolchains/$_tc_suffix" "$repo/vendor/toolchains/$_tc_suffix"; do
+        if [[ -x "${_cand}gcc" ]]; then _found="$_cand"; break; fi
+    done
+    if [[ -z "$_found" ]]; then
+        _common_dir="$(git -C "$repo" rev-parse --git-common-dir 2>/dev/null || true)"
+        if [[ -n "$_common_dir" ]]; then
+            # _common_dir is <primary>/.git; its parent is the primary root
+            # (cf. tools/setup.sh PRIMARY_ROOT, tools/link-worktree-build.py).
+            if [[ "$_common_dir" == /* ]]; then _primary_root="$(dirname "$_common_dir")"; else _primary_root="$(dirname "$(cd "$repo" && cd "$_common_dir" && pwd)")"; fi
+            for _cand in "$_primary_root/vendor/toolchains/$_tc_suffix" "$_primary_root/build/toolchains/$_tc_suffix"; do
+                if [[ -x "${_cand}gcc" ]]; then _found="$_cand"; break; fi
+            done
+        fi
+    fi
+    if [[ -n "$_found" ]]; then cross="$_found"; fi
+    unset _tc_suffix _found _cand _common_dir _primary_root
+fi
+unset _cross_ok
+[[ -x "${cross}gcc" || -n "$(command -v "${cross}gcc" 2>/dev/null)" ]] || die 'install the pinned Linaro 5.3.1 toolchain first'
 pins_lock="${PINS_LOCK:-$repo/pins.lock}"
 tina_bsp_kernel="${TINA_BSP_KERNEL:-$repo/vendor/kernels/tina-bsp-kernel}"
 # Original factory build paths exist only inside the private namespace below
