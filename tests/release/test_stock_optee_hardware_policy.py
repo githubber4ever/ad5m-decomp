@@ -104,8 +104,8 @@ int main(void) {
     setup(0x12, 0, 0x12,0,0,0); if (run(3,122,123)) return 15;
     return 0;
 }
-__asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
 ''')
+            (out / 'entry.S').write_text('.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             subprocess.run([CROSS + 'gcc', '-c', '-mcpu=cortex-a7', '-mthumb',
                             out / 'policy.S', '-o', out / 'policy.o'], check=True)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.check_hardware_info',
@@ -123,7 +123,7 @@ __asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
             unwind = subprocess.check_output([CROSS + 'readelf', '--unwind', out / 'policy.o'], text=True)
             self.assertIn('[cantunwind]', unwind)
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-Os', '-fno-builtin',
-                            '-Wl,-e,_start', out / 'test.c', out / 'policy.o', '-o', out / 'test'], check=True)
+                            '-Wl,-e,_start', out / 'test.c', out / 'entry.S', out / 'policy.o', '-o', out / 'test'], check=True)
             subprocess.run(['qemu-arm', out / 'test'], check=True)
 
 

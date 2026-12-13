@@ -12,10 +12,17 @@ from pathlib import Path
 import struct
 import sys
 
-from elftools.elf.elffile import ELFFile
+try:
+    from elftools.elf.elffile import ELFFile
+except ModuleNotFoundError as _elf_error:
+    if _elf_error.name != 'elftools':
+        raise
+    ELFFile = None  # type: ignore[assignment]
 
 
 def calculate(data, include_headers=False):
+    if ELFFile is None:
+        raise ModuleNotFoundError('pyelftools (elftools) is required: pip install pyelftools')
     elf = ELFFile(BytesIO(data))
     if not (elf.elfclass == 32 and elf.little_endian and elf['e_machine'] == 'EM_ARM'
             and elf['e_ehsize'] == 52 and elf['e_shentsize'] == 40
