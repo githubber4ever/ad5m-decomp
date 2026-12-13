@@ -521,9 +521,12 @@ void ChangeFilament::on_close_clicked() { closeWidget(); }
 // ([r4,#20] @0x1a7e04, then [ui,#4]/[ui,#8]/[ui,#12] setVisible) as
 // Ui::MaintenanceDialog (nm _ZN20Ui_MaintenanceDialog7setupUiEP7QDialog
 // @0x1a8305). on_next/previous store page enum at +0x1c
-// (str r1,[r0,#28] @0x1a7eae/@0x1a7eba); +0x18 holds the QString
-// null-rep singleton @0x6a1598 refcounted in ctor/setMaintenanceText,
-// left as an opaque slot (no evidenced member name).
+// (str r1,[r0,#28] @0x1a7eae/@0x1a7eba); +0x18 is a by-value QString
+// (single Data* == void* layout): ctor @0x1a80f8 stores null-rep
+// @0x6a1598 after an ldrex/strex ref-increment of its refcount, and
+// the ctor epilogue @0x1a828c-0x1a8294 plus ~MaintenanceDialog
+// @0x1a7ec0 both run the deref/free tail on [this,#0x18] -- the
+// QString copy-assign/dtor sequences, not an opaque pad.
 // Ui_MaintenanceDialog::setupUi @0x1a8304 stores, in order:
 // widget@+0, label@+4, previous@+8, next@+12, close@+16 (store
 // [ui,#off] before setObjectName). setMaintenanceText page1
@@ -539,7 +542,7 @@ struct UiMaintenanceDialog {
 class MaintenanceDialog : public QDialog { // _ZTI17MaintenanceDialog @0x3e2fc4 base _ZTI7QDialog; SMO @0x3e2ed8 super QDialog
 public:
     UiMaintenanceDialog *ui;    // +0x14
-    void *pad_18;               // +0x18 (QString null-rep @0x6a1598 slot)
+    QString maintenanceText;    // +0x18 (Data* only; refcounted in ctor/dtor)
     Enum_Maintenance_Page page; // +0x1c
     void setMaintenanceText(Enum_Maintenance_Page p);
     void on_next_clicked();
