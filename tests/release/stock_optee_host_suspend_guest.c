@@ -101,7 +101,7 @@ int main(void) {
         standby_host_request[1] = (k == 2 ? 8 : 0);
         for (i = 0; i < 240; ++i) expected[i] = 0;
         for (i = 0; i < 128; ++i) expected[i] = tee_spare_head[i + 44];
-        put(0x80, (uintptr_t)standby_host_resume_entry);
+        put(0x80, (uint32_t)(uintptr_t)standby_host_resume_entry);
         put(0x84, standby_host_settings[1]); put(0x88, standby_host_settings[2]);
         put(0x94, standby_host_settings[3]); put(0x98, standby_host_settings[0] & 255);
         put(0x9c, kind);

@@ -2,11 +2,17 @@
 # Build the source reconstruction candidate and optionally require an exact reference match.
 set -euo pipefail
 command -v python3 >/dev/null 2>&1 || { echo "required host tool missing: python3" >&2; exit 2; }
-# Resolve fresh output paths without GNU realpath -m (absent on BSD/macOS);
-# cf. build-stock-optee-standby.sh abs_path. strict realpath stays for
-# existing archive/reference/tool inputs.
+# Resolve all paths with python3 (already required above) instead of
+# external realpath (GNU-strict form absent on BSD/macOS, and -m is
+# GNU-only); cf. build-stock-optee-standby.sh abs_path. Existing inputs
+# must exist, so fail early with a named message rather than letting
+# realpath or a later SHA-256 read report a bare path.
 abs_path_missing_ok() {
     python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1"
+}
+need_file() {
+    [[ -f "$1" ]] || { echo "input not found: $1" >&2; exit 1; }
+    abs_path_missing_ok "$1"
 }
 print_usage() {
     cat <<EOF
@@ -52,28 +58,30 @@ while (( $# > 0 )); do
     esac
 done
 if (( $# == 4 )); then
-    archive=$(realpath "$1")
+    archive=$(need_file "$1")
     cross=$2
     oldcross=$3
     reference=""
     out=$(abs_path_missing_ok "$4")
 elif (( $# == 5 )); then
-    archive=$(realpath "$1")
+    archive=$(need_file "$1")
     cross=$2
     oldcross=$3
-    reference=$(realpath "$4")
+    reference=$(need_file "$4")
     out=$(abs_path_missing_ok "$5")
 else
     usage
 fi
-repo=$(cd "$(dirname "$0")/../.." && pwd)
+repo=$(abs_path_missing_ok "$(cd "$(dirname "$0")/../.." && pwd)")
 [[ ! -e "$out" && ! -L "$out" ]] || { echo 'output directory must be new' >&2; exit 1; }
+[[ -d "$repo/tools/build/patches" && -f "$repo/tools/build/patches/stock-boot0-reconstruction.patch" ]] \
+    || { echo "missing boot0 reconstruction patch under: $repo" >&2; exit 1; }
 command -v "${oldcross}gcc" >/dev/null || { echo "missing Linaro GCC 4.6.3" >&2; exit 1; }
-oldcross=$(dirname "$(realpath "$(command -v "${oldcross}gcc")")")/$(basename "$oldcross")
+oldcross=$(dirname "$(need_file "$(command -v "${oldcross}gcc")")")/$(basename "$oldcross")
 for tool in gcc ld objcopy strip ar; do
     command -v "${cross}${tool}" >/dev/null || { echo "missing tool: ${cross}${tool}" >&2; exit 1; }
 done
-cross=$(dirname "$(realpath "$(command -v "${cross}gcc")")")/$(basename "$cross")
+cross=$(dirname "$(need_file "$(command -v "${cross}gcc")")")/$(basename "$cross")
 mkdir -p "$(dirname "$out")"
 mkdir "$out" || { echo 'output directory must be new' >&2; exit 1; }
 python3 - "$archive" "$out" "$repo/tools/build/patches/stock-boot0-reconstruction.patch" "$cross" "$oldcross" "$commit_label" <<'PY'
