@@ -119,6 +119,7 @@ public:
     WifiInfo();
     WifiInfo(QString ssid, WifiLockFlag locked, WifiSignalLevel signal, WI_FI_key_mgmt mgmt);
     ~WifiInfo();
+    WifiInfo &operator=(const WifiInfo &other);
     QString ssid() const;
     QString password() const;
     QString identity() const;
@@ -174,6 +175,30 @@ WIFINAMESPACE::WifiInfo::WifiInfo(QString ssid, WIFINAMESPACE::WifiLockFlag lock
 // SYMBOL: _ZN13WIFINAMESPACE8WifiInfoD1Ev
 WIFINAMESPACE::WifiInfo::~WifiInfo()
 {
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc54c
+// SYMBOL: _ZN13WIFINAMESPACE8WifiInfoaSERKS0_
+WIFINAMESPACE::WifiInfo &WIFINAMESPACE::WifiInfo::operator=(const WifiInfo &other)
+{
+    {
+        QString tmp(other.m_ssid);
+        m_ssid = tmp;
+    }
+    m_locked = other.m_locked;
+    m_signalLevel = other.m_signalLevel;
+    m_wifiMgmt = other.m_wifiMgmt;
+    {
+        QString tmp(other.m_password);
+        m_password = tmp;
+    }
+    {
+        QString tmp(other.m_identity);
+        m_identity = tmp;
+    }
+    m_eapMethod = other.m_eapMethod;
+    m_eapPhase2 = other.m_eapPhase2;
+    return *this;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc4ec

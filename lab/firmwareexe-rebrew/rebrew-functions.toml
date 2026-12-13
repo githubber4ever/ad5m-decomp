@@ -218810,3 +218810,33 @@ kind = "FUNCTION"
 symbol = "_ZN10NetworkEth20on_switchEth_clickedEv"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
 status = "RELOC"
+
+["FIRMWAREEXE.0x000dc54c"]
+size = 226
+updated_by = "test"
+updated_at = "2026-12-13T14:52:52+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
+status = "NEAR_MATCHING"
+similarity = 89.743589
+
+["FIRMWAREEXE.0x000dc54c".verification]
+source_hash = "fd190e811b2887cd16f2e1be0a47f828e28219e1fce78df6dad0d440d3585bea"
+reference_hash = "b493e844e902904652f0e58700da3a1925599daea1621e25f1e35d37611edb65"
+reference_size = "226"
+headers_hash = "cfb6fda86cc526c187147fd292c7efca789f4a36853e3dfa8408a25b1f5f6c74"
+compiler_hash = "37fd4bdba3769b385a18709580cc672fabd55e4d954aedbcc7d2c4c047edaeaf"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
+module = "FIRMWAREEXE"
+va = "0xdc54c"
+context_hash = ""
+defines = "(none)"
+input_hash = "36ec70442559856f34c33909e3f9badea04f7fe4d55bb5024e6ea251a0997d64"
+aligned_pairs = 70
+target_instructions = 78
+candidate_instructions = 78
+hunks = 7
+similarity = 89.743589
+status = "NEAR_MATCHING"
+writer = "test"
+measured_at = "2026-12-13T14:52:52+00:00"
