@@ -63,7 +63,8 @@ public:
     void updateCameraPage(bool hasCamera);
 };
 
-// 0x000755ec
+// ADDRESS: FIRMWAREEXE 0x000755ec
+// SYMBOL: _ZN8Settings16updateCameraPageEb
 void Settings::updateCameraPage(bool hasCamera)
 {
     if (hasCamera) {
@@ -119,7 +120,8 @@ public:
     void preBuildCopy(QString file);
 };
 
-// 0x0006fbd4
+// ADDRESS: FIRMWAREEXE 0x0006fbd4
+// SYMBOL: _ZN12ShowFileList14preBuildRemoveE7QString
 void ShowFileList::preBuildRemove(QString file)
 {
     QObject::disconnect(PreBuild::instPreBuild, "2sig_remove(QString)", this, "1slot1()");
@@ -130,7 +132,8 @@ void ShowFileList::preBuildRemove(QString file)
     on_deleteBtn_clicked();
 }
 
-// 0x0006a2fc
+// ADDRESS: FIRMWAREEXE 0x0006a2fc
+// SYMBOL: _ZN12ShowFileList12preBuildCopyE7QString
 void ShowFileList::preBuildCopy(QString file)
 {
     QObject::disconnect(PreBuild::instPreBuild, "2sig_remove(QString)", this, "1slot1()");
