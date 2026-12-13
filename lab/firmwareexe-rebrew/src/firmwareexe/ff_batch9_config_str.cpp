@@ -315,21 +315,6 @@ void Config::initRootConfig()
     root["platform"] = Json::Value(*reinterpret_cast<Json::Value *>(raw + 0x290));
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ed67c
-// SYMBOL: _ZN6Config13initLogConfigEv
-void Config::initLogConfig()
-{
-    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
-    if (root.isMember("log")) {
-        *reinterpret_cast<Json::Value *>(raw + 0x020) = root["log"];
-        (void)getLogLevel();
-        (void)getLogSaveDir();
-    } else {
-        setLogLevel(1);
-        setLogSaveDir(std::string("/opt/test.log"));
-    }
-}
-
 // ADDRESS: FIRMWAREEXE 0x000ed5ac
 std::string Config::getLogSaveDir()
 {
@@ -344,6 +329,21 @@ std::string Config::getLogSaveDir()
     }
     m_mutex.unlock();
     return *reinterpret_cast<std::string *>(raw + 0x01c);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed67c
+// SYMBOL: _ZN6Config13initLogConfigEv
+void Config::initLogConfig()
+{
+    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
+    if (root.isMember("log")) {
+        *reinterpret_cast<Json::Value *>(raw + 0x020) = root["log"];
+        (void)getLogLevel();
+        (void)getLogSaveDir();
+    } else {
+        setLogLevel(1);
+        setLogSaveDir(std::string("/opt/test.log"));
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed7e8

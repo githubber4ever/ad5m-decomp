@@ -6,6 +6,19 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+// TU boundary (consolidation review): shared thread-entrypoint /
+// controller-helper TU -- definitions already in strict VA order
+// 0x00049744..0x0022be34 (36 rows). It is not one class's TU: each
+// free entrypoint only casts `arg` to its owner class (MainWindow,
+// Settings, MoreInfo, Print, GuiderLevelPrint, Wifi/NetworkHot,
+// CameraWorker) and tails its method, plus leaf helpers (Serial,
+// Config getters, FanRunInfo, Utils). Splitting by owner or renaming
+// to a class file would require rebrew rebinds against new .cpp
+// sources (out of scope here; rebrew-functions.toml is tool-owned)
+// and would break the shared stub layouts above (QDialog/Settings,
+// Config, FanRunInfo, CameraWorker) only used by these rows.
+// Keep as one TU; do not merge with -O0 ffsdk TUs or Qt-header TUs.
+
 extern "C" int tcflush(int fd, int queue_selector);
 
 class MainWindow {

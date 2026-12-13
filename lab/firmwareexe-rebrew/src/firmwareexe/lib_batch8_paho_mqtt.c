@@ -22,13 +22,19 @@
  * Only slots up to trace_callback are modelled here (index 4). */
 static void *s_log_state[5];
 
-/* Binary packet_names: LOCAL OBJECT 64B @0x6a0fe8 (.data sec25),
- * plus GLOBAL HIDDEN MQTTClient_packet_names @0x6a1028. */
-static const char *const packet_names[] = {
+/* Binary packet_names: LOCAL OBJECT 64B @0x6a0fe8 (.data sec25,
+ * symtab packet_names sz64), plus GLOBAL HIDDEN OBJECT 4B
+ * MQTTClient_packet_names @0x6a1028 (sec25) = &packet_names[0]
+ * (upstream MQTTPacket.c: `const char** MQTTClient_packet_names
+ * = packet_names;` -- 4B pointer alias, not a second table;
+ * .data word @0x6a1028 is 0x6a0fe8). Table is `const char*[]`
+ * (not `*const`): elements are writable pointers in .data. */
+static const char *packet_names[] = {
     "RESERVED", "CONNECT", "CONNACK", "PUBLISH", "PUBACK", "PUBREC", "PUBREL",
     "PUBCOMP", "SUBSCRIBE", "SUBACK", "UNSUBSCRIBE", "UNSUBACK", "PINGREQ",
     "PINGRESP", "DISCONNECT", "AUTH"
 };
+const char **MQTTClient_packet_names = packet_names;
 
 // TU: lib_batch8_paho_mqtt.c — paho-mqtt-c 1.3.13 (LIBRARY, -O2 -fPIC)
 // cluster (see TU-boundary note above): VA-ordered remainder bodies,

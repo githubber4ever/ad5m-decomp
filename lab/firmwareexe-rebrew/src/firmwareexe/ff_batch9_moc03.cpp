@@ -39,7 +39,8 @@ struct QMetaObject {
 };
 
 // Stock Qt 4.8.6 QObject virtual order (_ZTV11FlashConfig @0x3dc0f8,
-// 252B .rodata; _ZTV13ConfirmDialog @0x3d8658 same layout):
+// 252B .rodata; _ZTV13ConfirmDialog @0x3d8658 is 264B QDialog vtable,
+// same leading slot order):
 // [offset, _ZTI, metaObject, qt_metacast, qt_metacall, D1, D0, ...].
 // Declaring only qt_metacall put it in slot 0 (after implicit D1/D0)
 // instead of slot 2 after metaObject/qt_metacast.

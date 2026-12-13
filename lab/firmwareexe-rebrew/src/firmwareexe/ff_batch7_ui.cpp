@@ -149,9 +149,10 @@ struct UiRecoveryProgress {
 // staticMetaObject superdata (16B; UND/B imports in .bss):
 // QDialog-derived classes below have _ZTI base _ZTI7QDialog and
 // superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8 (.bss, 16B);
-// only LoadFilament,
-// ChangeFilament, QrencodeApp keep _ZTI7QWidget (252B vtable, 61 slots
-// vs QDialog 264B/64 slots). QDialog stub adds no members, so the
+// in this TU LoadFilament, ChangeFilament, QrencodeApp keep
+// _ZTI7QWidget (252B vtable, 61 slots vs QDialog 264B/64 slots;
+// UnloadFilament also _ZTI7QWidget-based in binary, class stub
+// lives in ff_batch9_qwidget_thunks.cpp). QDialog stub adds no members, so the
 // +0x14 ui offsets (sizeof QWidget stub pad) are unchanged.
 // ============================================================
 
@@ -516,12 +517,24 @@ void MaintenanceDialog::on_previous_clicked()
 // _ZTV17GlobalApplication is 68B/15 slots (QApplication-derived),
 // and SMO superdata is _ZN12QApplication16staticMetaObjectE below.
 // Stub chain adds no members, so onTimeOut codegen is unchanged.
-class QCoreApplication {
+// QCoreApplication derives from QObject in Qt 4.8.6 (vptr at +0,
+// d_ptr at +4; _ZTV17GlobalApplication word1=_ZTI17GlobalApplication,
+// word2=metaObject); declare the vptr so sizeof/offsets match.
+// QGuiApplication intermediate (between QCoreApplication and
+// QApplication) adds no members used here.
+class QObject {
 public:
-    void *d_ptr; // QObjectData* @+0x04 in real layout; stub-only
+    virtual ~QObject();
+    void *d_ptr; // QObjectData* @+0x04 (after vptr)
 };
 
-class QApplication : public QCoreApplication {
+class QCoreApplication : public QObject {
+};
+
+class QGuiApplication : public QCoreApplication {
+};
+
+class QApplication : public QGuiApplication {
 };
 // _ZTI17GlobalApplication @0x3e32f4 base _ZTI12QApplication; SMO @0x3e3260
 // super _ZN12QApplication16staticMetaObjectE @0x6a1468; qt_meta_data_
