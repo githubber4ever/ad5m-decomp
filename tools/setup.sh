@@ -1,0 +1,282 @@
+#!/usr/bin/env bash
+# tools/setup.sh — Reproducible workspace setup for maci0/ad5m-decomp.
+#
+# Subcommands:
+#   all                  Initialize shallow submodules, stage Qt 4.8.6 headers, and check environment (default)
+#   submodules           Sync & shallow-checkout all pinned third_party/ Git submodules
+#   qt                   Generate build/upstream-libs/qt-4.8.6/include from third_party/qt via syncqt + qconfig.h
+#   toolchains [GROUP]   Download, checksum-verify, and extract cross-toolchains
+#                        GROUP: all (default), labs (mcu+firmwareexe+optee), mcu, firmwareexe, optee, bootchain
+#   check                Print environment, submodule, header, and toolchain readiness summary
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
+
+FORCE="${FORCE:-0}"
+KEEP_TARBALLS="${KEEP_TARBALLS:-0}"
+
+log()  { printf '\033[1;34m[setup]\033[0m %s\n' "$*"; }
+ok()   { printf '  \033[1;32m[OK]\033[0m   %s\n' "$*"; }
+warn() { printf '  \033[1;33m[MISS]\033[0m %s\n' "$*"; }
+die()  { printf '\033[1;31m[ERR]\033[0m  %s\n' "$*" >&2; exit 1; }
+
+setup_submodules() {
+  log "Syncing and initializing pinned shallow submodules in third_party/..."
+  git submodule sync --recursive
+  if ! git submodule update --init --depth 1; then
+    warn "Shallow submodule update hit a non-tip commit on one or more remotes; retrying without --depth 1..."
+    git submodule update --init
+  fi
+  ok "Submodules initialized ($(git submodule status | wc -l) entries)."
+}
+
+setup_qt() {
+  local qt_src="$REPO_ROOT/third_party/qt"
+  local qt_out="$REPO_ROOT/build/upstream-libs/qt-4.8.6"
+  local qconfig_inc="$qt_out/include/QtCore/qconfig.h"
+
+  if [ ! -x "$qt_src/bin/syncqt" ]; then
+    die "third_party/qt submodule is not initialized. Run '$0 submodules' first."
+  fi
+  command -v perl >/dev/null 2>&1 || die "perl is required to run third_party/qt/bin/syncqt."
+
+  if [ "$FORCE" != "1" ] && [ -f "$qt_out/include/QtCore/QString" ] && [ -f "$qconfig_inc" ]; then
+    ok "Qt 4.8.6 headers already staged at build/upstream-libs/qt-4.8.6/include (pass FORCE=1 to regenerate)."
+    return 0
+  fi
+
+  log "Staging Qt 4.8.6 headers into build/upstream-libs/qt-4.8.6/include via syncqt..."
+  mkdir -p "$qt_out"
+  QTDIR="$qt_src" perl "$qt_src/bin/syncqt" -outdir "$qt_out" -quiet
+
+  # Write stock AD5M ARMv7 Qt/Embedded (QWS) configuration header.
+  # Kept in build/ so the third_party/qt submodule working tree stays completely clean.
+  mkdir -p "$qt_out/include/QtCore"
+  cat <<'EOF' > "$qconfig_inc"
+#ifndef QT_ARCH_ARM
+#define QT_ARCH_ARM
+#endif
+#ifndef Q_WS_QWS
+#define Q_WS_QWS
+#endif
+#ifndef QT_NO_DEBUG
+#define QT_NO_DEBUG
+#endif
+#define QT_BUILD_KEY "arm linux g++-4 full-config"
+#define QT_EDITION QT_EDITION_OPENSOURCE
+#define QT_POINTER_SIZE 4
+#define Q_BYTE_ORDER Q_LITTLE_ENDIAN
+#define QT_LARGEFILE_SUPPORT 64
+#define QT_VISIBILITY_AVAILABLE
+#define QT_SHARED
+EOF
+
+  if [ -d "$qt_out/src/corelib/global" ]; then
+    cp "$qconfig_inc" "$qt_out/src/corelib/global/qconfig.h"
+  fi
+  ok "Qt 4.8.6 headers and qconfig.h staged at build/upstream-libs/qt-4.8.6/include."
+}
+
+install_tarball_toolchain() {
+  local name="$1"
+  local dest_parent="$2"
+  local dest_dir="$3"
+  local probe_bin="$4"
+  local url="$5"
+  local checksum_type="$6"
+  local checksum_val="$7"
+  local archive_name
+  archive_name="$(basename "$url")"
+  local archive_path="$dest_parent/$archive_name"
+
+  if [ "$FORCE" != "1" ] && [ -x "$dest_dir/$probe_bin" ]; then
+    ok "$name already installed at ${dest_dir#"$REPO_ROOT/"}"
+    return 0
+  fi
+
+  command -v curl >/dev/null 2>&1 || die "curl is required to download toolchains."
+  mkdir -p "$dest_parent"
+
+  log "Downloading $name..."
+  curl -fSL -o "$archive_path" "$url"
+
+  case "$checksum_type" in
+    sha256)
+      echo "$checksum_val  $archive_path" | sha256sum -c - >/dev/null \
+        || die "SHA-256 mismatch for $archive_name"
+      ;;
+    md5)
+      echo "$checksum_val  $archive_path" | md5sum -c - >/dev/null \
+        || die "MD5 mismatch for $archive_name"
+      ;;
+    none)
+      ;;
+    *)
+      die "Unsupported checksum type: $checksum_type"
+      ;;
+  esac
+
+  log "Extracting $archive_name into ${dest_parent#"$REPO_ROOT/"}..."
+  case "$archive_name" in
+    *.tar.xz)  tar -xJf "$archive_path" -C "$dest_parent" ;;
+    *.tar.bz2) tar -xjf "$archive_path" -C "$dest_parent" ;;
+    *.tar.gz)  tar -xzf "$archive_path" -C "$dest_parent" ;;
+    *)         die "Unsupported archive format: $archive_name" ;;
+  esac
+
+  if [ "$KEEP_TARBALLS" != "1" ]; then
+    rm -f "$archive_path"
+  fi
+
+  [ -x "$dest_dir/$probe_bin" ] || die "Expected binary not found after extraction: $dest_dir/$probe_bin"
+  ok "$name installed at ${dest_dir#"$REPO_ROOT/"}"
+}
+
+setup_toolchains() {
+  local group="${1:-all}"
+  case "$group" in
+    all|labs|mcu|firmwareexe|optee|bootchain) ;;
+    *) die "Unknown toolchain group '$group' (expected: all, labs, mcu, firmwareexe, optee, bootchain)" ;;
+  esac
+
+  if [ "$group" = "all" ] || [ "$group" = "labs" ] || [ "$group" = "mcu" ]; then
+    install_tarball_toolchain \
+      "GNU Arm Embedded 10.3-2021.10 (MCU)" \
+      "$REPO_ROOT/build/toolchains" \
+      "$REPO_ROOT/build/toolchains/gcc-arm-none-eabi-10.3-2021.10" \
+      "bin/arm-none-eabi-gcc" \
+      "https://developer.arm.com/-/media/Files/downloads/gnu-rm/10.3-2021.10/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2" \
+      "sha256" \
+      "97dbb4f019ad1650b732faffcc881689cedc14e2b7ee863d390e0a41ef16c9a3"
+  fi
+
+  if [ "$group" = "all" ] || [ "$group" = "labs" ] || [ "$group" = "firmwareexe" ]; then
+    install_tarball_toolchain \
+      "Linaro GCC 4.9.4 (firmwareExe)" \
+      "$REPO_ROOT/build/toolchains" \
+      "$REPO_ROOT/build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi" \
+      "bin/arm-linux-gnueabi-g++" \
+      "https://mirror.twds.com.tw/armbian-dl/_toolchain/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz" \
+      "md5" \
+      "7d409a976ac5bb68fe52b9c1dc503734"
+  fi
+
+  if [ "$group" = "all" ] || [ "$group" = "labs" ] || [ "$group" = "optee" ] || [ "$group" = "bootchain" ]; then
+    install_tarball_toolchain \
+      "Linaro GCC 5.3.1 (OP-TEE / Kernel / Rootfs)" \
+      "$REPO_ROOT/vendor/toolchains" \
+      "$REPO_ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi" \
+      "bin/arm-linux-gnueabi-gcc" \
+      "https://releases.linaro.org/components/toolchain/binaries/5.3-2016.05/arm-linux-gnueabi/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz" \
+      "sha256" \
+      "77cccd433d680251c8b9bfa01890cb6921548513a39fac35c1f4b9f0a47e5aa4"
+  fi
+
+  if [ "$group" = "all" ] || [ "$group" = "bootchain" ]; then
+    install_tarball_toolchain \
+      "Linaro GCC 7.2.1 (boot0 / U-Boot)" \
+      "$REPO_ROOT/vendor/toolchains" \
+      "$REPO_ROOT/vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi" \
+      "bin/arm-linux-gnueabi-gcc" \
+      "https://releases.linaro.org/components/toolchain/binaries/7.2-2017.11/arm-linux-gnueabi/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi.tar.xz" \
+      "none" \
+      ""
+    install_tarball_toolchain \
+      "Linaro GCC 4.6.3 (boot0 chip-ID unit)" \
+      "$REPO_ROOT/vendor/toolchains" \
+      "$REPO_ROOT/vendor/toolchains/gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux" \
+      "bin/arm-linux-gnueabi-gcc" \
+      "https://releases.linaro.org/archive/12.02/components/toolchain/binaries/gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux.tar.bz2" \
+      "none" \
+      ""
+  fi
+}
+
+check_env() {
+  log "Checking workspace readiness..."
+  local missing_tc=0
+
+  for tool in git python3 perl curl tar; do
+    if command -v "$tool" >/dev/null 2>&1; then
+      ok "host tool: $tool"
+    else
+      warn "host tool missing: $tool"
+    fi
+  done
+
+  if command -v rebrew >/dev/null 2>&1; then
+    ok "rebrew CLI: $(command -v rebrew)"
+  elif [ -x "$REPO_ROOT/../rebrew/.venv/bin/rebrew" ]; then
+    ok "rebrew CLI (sibling venv): $REPO_ROOT/../rebrew/.venv/bin/rebrew"
+  else
+    warn "rebrew CLI not on PATH (install with: pip install rebrew)"
+  fi
+
+  local uninit
+  uninit="$(git submodule status | grep -c '^-' || true)"
+  if [ "$uninit" -eq 0 ]; then
+    ok "third_party/ submodules: all $(git submodule status | wc -l) initialized"
+  else
+    warn "third_party/ submodules: $uninit uninitialized (run: make setup-submodules)"
+  fi
+
+  if [ -f "$REPO_ROOT/build/upstream-libs/qt-4.8.6/include/QtCore/QString" ] && \
+     [ -f "$REPO_ROOT/build/upstream-libs/qt-4.8.6/include/QtCore/qconfig.h" ]; then
+    ok "Qt 4.8.6 headers staged: build/upstream-libs/qt-4.8.6/include"
+  else
+    warn "Qt 4.8.6 headers not staged (run: make setup-qt)"
+  fi
+
+  local tc_checks=(
+    "build/toolchains/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-gcc|MCU (arm-none-eabi 10.3.1)"
+    "build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-g++|firmwareExe (Linaro 4.9.4)"
+    "vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-gcc|OP-TEE / Kernel / Rootfs (Linaro 5.3.1)"
+    "vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-gcc|boot0 / U-Boot (Linaro 7.2.1)"
+    "vendor/toolchains/gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux/bin/arm-linux-gnueabi-gcc|boot0 chip-ID (Linaro 4.6.3)"
+  )
+  for entry in "${tc_checks[@]}"; do
+    local rel="${entry%%|*}"
+    local label="${entry#*|}"
+    if [ -x "$REPO_ROOT/$rel" ]; then
+      ok "toolchain: $label"
+    else
+      warn "toolchain missing: $label"
+      missing_tc=$((missing_tc + 1))
+    fi
+  done
+
+  if [ "$missing_tc" -gt 0 ]; then
+    log "Tip: run 'make setup-toolchains' (or 'make setup-toolchains-labs') to download missing cross-toolchains."
+  fi
+}
+
+cmd="${1:-all}"
+shift || true
+
+case "$cmd" in
+  all)
+    setup_submodules
+    setup_qt
+    check_env
+    ;;
+  submodules)
+    setup_submodules
+    ;;
+  qt)
+    setup_qt
+    ;;
+  toolchains)
+    setup_toolchains "${1:-all}"
+    ;;
+  check)
+    check_env
+    ;;
+  -h|--help|help)
+    sed -n '2,10p' "$0"
+    ;;
+  *)
+    die "Unknown command '$cmd'. Use: all, submodules, qt, toolchains [GROUP], check"
+    ;;
+esac

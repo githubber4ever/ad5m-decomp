@@ -5,8 +5,11 @@ Pinned, shallow (`shallow = true`) upstream Git submodules for the open-source t
 ## Initializing Submodules
 
 ```bash
-# Lightweight shallow checkout of all pinned third-party libraries
-git submodule update --init --depth 1
+# Recommended: init all pinned shallow submodules, stage Qt 4.8.6 headers via syncqt, and check env
+make setup
+
+# Or initialize submodules only:
+make setup-submodules   # runs: git submodule sync --recursive && git submodule update --init --depth 1
 ```
 
 ## Pinned Submodule Inventory

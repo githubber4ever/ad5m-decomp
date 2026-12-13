@@ -1,0 +1,63 @@
+# Top-level Makefile for maci0/ad5m-decomp
+SHELL := /usr/bin/env bash
+
+REBREW ?= $(shell command -v rebrew 2>/dev/null || ([ -x ../rebrew/.venv/bin/rebrew ] && echo "$$PWD/../rebrew/.venv/bin/rebrew") || echo rebrew)
+PYTHON ?= python3
+
+.PHONY: help setup setup-submodules setup-qt setup-toolchains setup-toolchains-labs \
+        check-env test-mcu test-firmwareexe test-release diagrams check-diagrams
+
+help:
+	@echo "maci0/ad5m-decomp — Stock Firmware Decompilation & Rebuild"
+	@echo ""
+	@echo "Setup targets:"
+	@echo "  make setup                  Init shallow third_party/ submodules, stage Qt 4.8.6 headers, check env"
+	@echo "  make setup-submodules       Sync and shallow-checkout all pinned third_party/ Git submodules"
+	@echo "  make setup-qt               Stage build/upstream-libs/qt-4.8.6/include from third_party/qt (syncqt)"
+	@echo "  make setup-toolchains       Download & verify all open-source cross-toolchains (L0-L4)"
+	@echo "  make setup-toolchains-labs  Download & verify Rebrew lab toolchains only (MCU + firmwareExe + OP-TEE)"
+	@echo "  make check-env              Check host tools, submodules, Qt headers, and installed toolchains"
+	@echo ""
+	@echo "Verification & docs targets:"
+	@echo "  make test-mcu               Run Rebrew tests (mainboard + eboard) & build-stock-mcu.py --verify"
+	@echo "  make test-firmwareexe       Run Rebrew tests across lab/firmwareexe-rebrew"
+	@echo "  make test-release           Run pytest release verification suites"
+	@echo "  make diagrams               Re-render SVG architecture/layout diagrams in docs/assets/"
+	@echo "  make check-diagrams         Verify rendered SVGs match tools/docs/render-diagrams.py"
+
+setup:
+	@./tools/setup.sh all
+
+setup-submodules:
+	@./tools/setup.sh submodules
+
+setup-qt:
+	@./tools/setup.sh qt
+
+setup-toolchains:
+	@./tools/setup.sh toolchains all
+
+setup-toolchains-labs:
+	@./tools/setup.sh toolchains labs
+
+check-env:
+	@./tools/setup.sh check
+
+test-mcu:
+	@cd lab/mcu-rebrew && \
+		REBREW_TOOLCHAIN_OVERLAY_DIR="$$PWD/toolchains" $(REBREW) test --target mainboard --all --no-promote && \
+		REBREW_TOOLCHAIN_OVERLAY_DIR="$$PWD/toolchains" $(REBREW) test --target eboard --all --no-promote && \
+		$(PYTHON) build-stock-mcu.py --target all --verify
+
+test-firmwareexe:
+	@cd lab/firmwareexe-rebrew && \
+		REBREW_TOOLCHAIN_OVERLAY_DIR="$$PWD/toolchains" $(REBREW) test --all --no-promote
+
+test-release:
+	@pytest -q tests/release/test_ad5m_tools.py tests/release/test_stock_boot_img.py tests/release/test_stock_disk_image.py
+
+diagrams:
+	@$(PYTHON) tools/docs/render-diagrams.py
+
+check-diagrams:
+	@$(PYTHON) tools/docs/render-diagrams.py --check

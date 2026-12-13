@@ -24,6 +24,10 @@ For the full walkthrough — including every toolchain URL, checksum, upstream s
 At a high level, rebuilding a verified 7.8 GiB stock-layout eMMC image from a fresh checkout takes four stages:
 
 ```bash
+# 0. Initialize pinned shallow third_party/ submodules, stage Qt 4.8.6 headers, and check/fetch toolchains
+make setup
+make setup-toolchains          # optional: download & checksum-verify all L0-L4 cross-toolchains
+
 # 1. Orchestrate L0/L1/p1/p2/p3 (board DTBs/env, boot0, 2023 & 2025 U-Boot, OP-TEE, TOC1s, reserved-gpt, boot-resource)
 tools/build/build-stock-bootchain.sh --boot0-commit-label 5224261 --stock-layout -o build/stock-os/bootchain
 

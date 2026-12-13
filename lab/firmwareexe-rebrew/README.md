@@ -64,41 +64,13 @@ echo "7cb00b58d26910948049ce7535f0b9fc30f1f7206572a73a7c4796f964e0c100  build/fi
 ```
 
 ### 4. Stage Upstream Qt 4.8.6 Headers (Required for Batch 11+ Qt TUs)
-Batch 11+ first-party C++ TUs compile against official upstream **Qt 4.8.6** headers (untracked under `build/upstream-libs/qt-4.8.6/` — never commit upstream tarballs or headers) so Linaro GCC 4.9.4 emits the exact stock ARMv7 `QBasicAtomicInt` (`ldrex`/`add.w`/`strex`/`teq` + `dmb sy` via `qatomic_armv7.h`/`qatomic_armv6.h`) and `QMutexLocker` sequences without any inline asm in our source:
+Batch 11+ first-party C++ TUs compile against official upstream **Qt 4.8.6** headers (generated out-of-tree into untracked `build/upstream-libs/qt-4.8.6/include/` from the pinned `third_party/qt` `v4.8.6` submodule) so Linaro GCC 4.9.4 emits the exact stock ARMv7 `QBasicAtomicInt` (`ldrex`/`add.w`/`strex`/`teq` + `dmb sy` via `qatomic_armv7.h`/`qatomic_armv6.h`) and `QMutexLocker` sequences without any inline asm in our source:
 
 ```bash
-mkdir -p build/upstream-libs/qt-4.8.6
-curl -fSL -o build/upstream-libs/qt-everywhere-opensource-src-4.8.6.tar.gz \
-  https://download.qt.io/archive/qt/4.8/4.8.6/qt-everywhere-opensource-src-4.8.6.tar.gz
-
-tar -xzf build/upstream-libs/qt-everywhere-opensource-src-4.8.6.tar.gz \
-  -C build/upstream-libs/qt-4.8.6 --strip-components=1 \
-  qt-everywhere-opensource-src-4.8.6/include \
-  qt-everywhere-opensource-src-4.8.6/src/corelib \
-  qt-everywhere-opensource-src-4.8.6/src/gui \
-  qt-everywhere-opensource-src-4.8.6/src/network \
-  qt-everywhere-opensource-src-4.8.6/src/xml \
-  qt-everywhere-opensource-src-4.8.6/src/svg \
-  qt-everywhere-opensource-src-4.8.6/src/sql
-
-cat <<'EOF' > build/upstream-libs/qt-4.8.6/src/corelib/global/qconfig.h
-#ifndef QT_ARCH_ARM
-#define QT_ARCH_ARM
-#endif
-#ifndef Q_WS_QWS
-#define Q_WS_QWS
-#endif
-#ifndef QT_NO_DEBUG
-#define QT_NO_DEBUG
-#endif
-#define QT_BUILD_KEY "arm linux g++-4 full-config"
-#define QT_EDITION QT_EDITION_OPENSOURCE
-#define QT_POINTER_SIZE 4
-#define Q_BYTE_ORDER Q_LITTLE_ENDIAN
-#define QT_LARGEFILE_SUPPORT 64
-#define QT_VISIBILITY_AVAILABLE
-#define QT_SHARED
-EOF
+# From the repository root: initializes third_party/qt and runs syncqt + writes qconfig.h
+make setup
+# Or stage Qt headers only (after submodules are initialized):
+make setup-qt
 ```
 
 ### 5. Verify Setup & Run Rebrew
