@@ -39,14 +39,6 @@ public:
     typedef QFlags<OpenModeFlag> OpenMode;
 };
 
-class QChar {
-public:
-    unsigned short uc;
-    QChar();
-    QChar(char c);
-    QChar(unsigned short u) : uc(u) {}
-};
-
 class QByteArray;
 extern void qFree(void *) __attribute__((nothrow)); // _Z5qFreePv (QtCore UND)
 
@@ -222,15 +214,6 @@ public:
     virtual bool notify(QObject *obj, QEvent *e);
 };
 
-class QCoreApplication {
-public:
-    struct ProcessEventsFlags {
-        int i;
-        ProcessEventsFlags(int f = 0) : i(f) {}
-    };
-    static void processEvents(const ProcessEventsFlags &flags = ProcessEventsFlags());
-};
-
 class QTimer : public QObject {
 public:
     void *m_dptr; // +0x04
@@ -256,17 +239,6 @@ public:
 class QDialog : public QWidget {
 public:
     QDialog(QWidget *parent = 0);
-};
-
-class QProgressBar : public QWidget {
-public:
-    void setValue(int value);
-    void update();
-};
-
-// _ZTI14OneLableDialog base == _ZTI7QDialog; _ZTV14OneLableDialog (264B)
-// starts metaObject/qt_metacast/qt_metacall/D1/D0 (no closeMe in .symtab).
-class OneLableDialog : public QDialog {
 };
 
 namespace ffsdk {
@@ -320,9 +292,14 @@ public:
 // MachineInfo/ChangeFilament 0x19d65c, GlobalApplication 0x1a9cf4,
 // AppClient 0x1b1dbc..0x1c0040), each with its original class TU
 // elsewhere (appclient.cpp, machineinfo.cpp, printer_dialogs.cpp).
-// Splitting per class needs a new target file + rebrew-functions.toml
-// rebinding (outside this lane's writable scope); do not merge with
-// -O0 ffsdk or moc_* TUs by VA proximity alone.
+// Verified against firmwareExe .symtab (nm -S): each cluster is
+// isolated (e.g. PrintList::getInstance 0xaa794 size 0x58, guard
+// _ZGVZN9PrintList11getInstanceEvE8instance @0x6a1968), not
+// VA-contiguous with neighbours, so VA proximity alone must not
+// merge them. Splitting per class needs a new target file +
+// rebrew-functions.toml rebinding (outside this lane's writable
+// scope); do not merge with -O0 ffsdk or moc_* TUs. Bodies stay
+// VA-ordered and grouped by owning class (see section banners).
 // TU layout: single -O2 batch TU (no Qt -I path; local stubs above).
 // Bodies in VA order grouped by owning class: PrintList 0x000aa794,
 // CameraRun 0x000f8378, ClientAPI 0x001508a8..0x00150914 (cont.)

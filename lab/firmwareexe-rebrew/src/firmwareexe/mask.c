@@ -1,6 +1,9 @@
-// TU boundary (consolidation review): single library TU (Mask_mask*
-// + Mask_inverse, contiguous 0x002d57c4-0x002d5b8c VA range, one C flag
-// set). Already consolidated; do not merge with C++ batch TUs.
+// TU boundary (consolidation review): single library TU
+// (libqrencode Mask_*), verified contiguous in firmwareExe
+// .symtab: Mask_mask0..7 0x2d57c4..0x2d5a78, Mask_calcN1N3
+// 0x2d5b04, Mask_evaluateSymbol 0x2d5b8c (next Mask_makeMask
+// 0x2d5dd0 tracked elsewhere). One C flag set; already
+// consolidated, do not merge with C++ batch TUs.
 
 #include <stddef.h>
 

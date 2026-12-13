@@ -2,8 +2,11 @@
 #include <stdint.h>
 // TU boundary (consolidation review): single library TU, already
 // consolidated; -O3 cflags differ from the -O2 project default, do
-// not merge with crc32.c/inflate.c despite VA proximity
-// (0x002a61fc..0x002a6224).
+// not merge with crc32.c/inflate.c despite VA proximity.
+// Verified in firmwareExe .symtab: adler32_z 0x2a6224 (0x2f2 B)
+// is the sole function from adler32.c here; adler32 0x2a6518 /
+// adler32_combine 0x2a651c / adler32_combine64 0x2a65b0 are
+// tracked in lib_batch8_zlib_minizip.c, not this TU.
 // TU layout: zlib adler32.c (-O3 LIBRARY TU, zlib 1.2.11).
 // Single function adler32_z 0x002a6224 (754B, EXACT) -- see above.
 

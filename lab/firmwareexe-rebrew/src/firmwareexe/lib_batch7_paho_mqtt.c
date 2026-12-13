@@ -1,6 +1,11 @@
 // TU boundary (consolidation review): single library TU (Paho MQTT
-// client helpers, 0x0037fe10-0x003975cc range, one C flag set). Already
-// consolidated; do not merge with C++ batch TUs or mask.c.
+// C 1.3.13 helpers, one C flag set). Verified in firmwareExe
+// .symtab: helpers span disjoint clusters (MQTTAsync_setTrace*
+// 0x382018/0x38201c, getVersionInfo 0x382020, strerror 0x382074,
+// freeMessage 0x3821a4 .. sleep 0x382900; Tree*/List* 0x3910e4..
+// 0x3975cc) -- collected here only because they share the Paho
+// -O3/-fPIC flag set, not VA contiguity. Already consolidated;
+// do not merge with C++ batch TUs or mask.c.
 
 #include <stdint.h>
 #include <stddef.h>

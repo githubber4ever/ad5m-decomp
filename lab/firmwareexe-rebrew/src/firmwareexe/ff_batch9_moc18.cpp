@@ -91,14 +91,17 @@ void SelectFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
     }
 }
 // TU boundary (consolidation review): generated moc_SelectFilament
-// unit, VA-contiguous 0x0026b260..0x0026b357 (metaObject 0x26b260,
-// confirmType 0x26b274, qt_static_metacall 0x26b29c/.2f0, qt_metacast
-// 0x26b300, qt_metacall 0x26b32c), currently split across
-// moc_meta_object/moc_ui_signals/moc_metacast/moc_metacall.cpp + this
-// file. Rejoining needs rebinding those file= entries in
-// rebrew-functions.toml (outside this lane's writable scope); the
-// unanchored bridge below must keep calling qt_static_metacall so
-// GCC IPA-splits the .part.0 clone (see following note).
+// unit, VA-contiguous 0x0026b260..0x0026b357 -- verified in
+// firmwareExe .symtab (nm -S): metaObject 0x26b260 (0x14 B),
+// confirmType 0x26b274 (0x28 B), qt_static_metacall.part.0
+// 0x26b29c (0x52 B, local t), qt_static_metacall 0x26b2f0 (0x10 B),
+// qt_metacast 0x26b300 (0x2c B), qt_metacall 0x26b32c (0x2a B).
+// Currently split across moc_meta_object/moc_ui_signals/
+// moc_metacast/moc_metacall.cpp + this file. Rejoining needs
+// rebinding those file= entries in rebrew-functions.toml (outside
+// this lane's writable scope); the unanchored bridge below must
+// keep calling qt_static_metacall so GCC IPA-splits the .part.0
+// clone (see following note).
 // SelectFilament::qt_metacall (0x0026b32c) is tracked in
 // moc_metacall.cpp; this TU tracks only qt_static_metacall
 // (0x0026b29c/.part.0, 0x0026b2f0). The definition below is the

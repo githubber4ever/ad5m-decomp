@@ -10,13 +10,17 @@
 #include <vector>
 #include <string>
 // TU boundary (consolidation review): single function already
-// TU-clean. socketThread (0x00279b48) is VA-contiguous with
-// receiveThread 0x002795dc (ff_batch10_o0_sdk.cpp, -O0) and the
-// vector<pthread_t> weak cluster 0x00279f18+, all NetworkServer.cpp;
-// merging into ff_batch10_o0_sdk.cpp requires rebinding its file=
-// entry in rebrew-functions.toml and aligning cflags (-ffunction-
-// sections here vs none there) -- outside this lane's writable
-// scope. Never merge with -O2 Qt TUs.
+// TU-clean. Verified in firmwareExe .symtab (nm -S):
+// NetworkServer cluster 0x278f58..0x279fac -- ctor 0x278f58,
+// D1/D0 0x279028/0x279074, start 0x2790c4, stop 0x27917c,
+// receiveThread 0x2795dc (0x56a B), socketThread 0x279b48
+// (0x3d0 B), vector<pthread_t> weak cluster 0x279f18+.
+// All one original NetworkServer.cpp TU (-O0); socketThread here
+// is VA-contiguous with receiveThread (ff_batch10_o0_sdk.cpp,
+// -O0). Merging there needs rebinding its file= entry in
+// rebrew-functions.toml and aligning cflags (-ffunction-sections
+// here vs none there) -- outside this lane's writable scope.
+// Never merge with -O2 Qt TUs.
 // TU layout: NetworkServer.cpp (-O0 ffsdk TU, single socketThread
 // 0x00279b48, 976B).
 
