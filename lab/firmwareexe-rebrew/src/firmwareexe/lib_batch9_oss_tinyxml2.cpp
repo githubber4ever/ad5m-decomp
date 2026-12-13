@@ -153,6 +153,11 @@ public:
     virtual bool ShallowEqual(const XMLNode* compare) const;
     virtual bool Accept(XMLVisitor* visitor) const;
     virtual ~XMLComment();
+    // Stock _ZTV...10XMLCommentE @0x69c1e8 (80B): slot 17 ParseDeep
+    // is XMLComment::ParseDeep @0x34b729, not XMLNode's. Declared-only
+    // (body in sibling TU, cf. tinyxml2_extra.cpp) so this TU's
+    // external vtable reference carries the stock slot.
+    virtual char* ParseDeep(char* p, StrPair* pair, int* curLineNumPtr);
 };
 
 class __attribute__((visibility("hidden"))) XMLDeclaration : public XMLNode {
@@ -164,6 +169,9 @@ public:
     virtual bool ShallowEqual(const XMLNode* compare) const;
     virtual bool Accept(XMLVisitor* visitor) const;
     virtual ~XMLDeclaration();
+    // Stock _ZTV...14XMLDeclarationE @0x69c198 (80B): slot 17
+    // ParseDeep is XMLDeclaration::ParseDeep @0x34b8a1 (declared-only).
+    virtual char* ParseDeep(char* p, StrPair* pair, int* curLineNumPtr);
 };
 
 class __attribute__((visibility("hidden"))) XMLUnknown : public XMLNode {
@@ -175,6 +183,9 @@ public:
     virtual bool ShallowEqual(const XMLNode* compare) const;
     virtual bool Accept(XMLVisitor* visitor) const;
     virtual ~XMLUnknown();
+    // Stock _ZTV...10XMLUnknownE @0x69c148 (80B): slot 17 ParseDeep
+    // is XMLUnknown::ParseDeep @0x34ba19 (declared-only).
+    virtual char* ParseDeep(char* p, StrPair* pair, int* curLineNumPtr);
 };
 
 class __attribute__((visibility("hidden"))) XMLText : public XMLNode {
@@ -186,6 +197,9 @@ public:
     virtual bool ShallowEqual(const XMLNode* compare) const;
     virtual bool Accept(XMLVisitor* visitor) const;
     virtual ~XMLText();
+    // Stock _ZTV...7XMLTextE @0x69c238 (80B): slot 17 ParseDeep is
+    // XMLText::ParseDeep @0x34b511 (declared-only).
+    virtual char* ParseDeep(char* p, StrPair* pair, int* curLineNumPtr);
 public:
     bool CData() const;
 private:
@@ -219,10 +233,23 @@ public:
     void PushComment(const char* comment);
     void PushDeclaration(const char* value);
     void PushUnknown(const char* value);
+    // Stock _ZTV...10XMLPrinterE @0x69c068 (60B): slots 0-1
+    // ~XMLPrinter D1/D0 (WEAK HIDDEN), 2 VisitEnter(doc), 3
+    // VisitExit(doc), 4 VisitEnter(element,attribute), 5
+    // VisitExit(element), 6-9 Visit(decl/text/comment/unknown),
+    // 10 CloseElement, 11 CompactMode, 12 PrintSpace. The dtor,
+    // VisitExit(doc) and VisitEnter(element) overrides were missing
+    // here (cf. lib_batch7_tinyxml2.cpp canonical decl); all are
+    // declared-only in this TU (bodies in sibling -fPIC TUs), so
+    // the external vtable carries the stock slots. Key function
+    // stays the dtor (defined in lib_batch7), vtable not emitted here.
+    virtual ~XMLPrinter();
     virtual void CloseElement(bool compactMode);
     virtual bool CompactMode(const XMLElement& element);
     virtual void PrintSpace(int depth);
     virtual bool VisitEnter(const XMLDocument& doc);
+    virtual bool VisitExit(const XMLDocument& doc);
+    virtual bool VisitEnter(const XMLElement& element, const XMLAttribute* attribute);
     virtual bool VisitExit(const XMLElement& element);
     virtual bool Visit(const XMLText& text);
     virtual bool Visit(const XMLComment& comment);
