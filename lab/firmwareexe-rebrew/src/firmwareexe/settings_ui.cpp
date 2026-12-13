@@ -266,11 +266,39 @@ public:
 // Network sub-pages switched by Settings::showNetwork* (below): each is
 // a QDialog singleton parented to ui->tabNetwork (+0x64). Sizes proven by
 // the _Znwj args in showNetwork* (Wifi 0x88, Eth 0x1c, Hot 0x38,
-// Static 0x24, Mode 0x18); pads below are 4B short of the
-// ff_batch8_settings_ui.cpp originals because this TU's QObject stub
-// carries d_ptr (+0x04) that theirs lacks. Singletons:
+// Static 0x24, Mode 0x18). Under real Qt 4.8.6 QDialog base is 0x14,
+// so pads shrink 0x0c vs stub view; Wifi fields m_info +0x3c,
+// m_wifi +0x64 (connectedEapWifi @0xe09e4 ldr/add.w). Singletons:
 // NetworkEth @0x6a2024, NetworkHot @0x6a2038, NetworkStatic @0x6a204c,
 // NetworkMode @0x6a239c, NetworkWifi @0x6a1e2c.
+namespace WIFINAMESPACE {
+// Canonical WifiInfo (ff_batch8_settings_ui.cpp): QString m_ssid
+// +0x00, m_password +0x04, m_identity +0x08, enums +0x0c..0x1c,
+// QString m_connect +0x20; sizeof 0x24.
+enum WifiSignalLevel { SIGNAL_LEVEL_0 = 0 };
+enum WifiLockFlag { LOCK_FLAG_0 = 0 };
+enum eap_method { EAP_METHOD_0 = 0 };
+enum eap_phase_authentication { EAP_PHASE2_0 = 0 };
+enum WI_FI_key_mgmt { KEY_MGMT_0 = 0 };
+class WifiInfo {
+public:
+    QString m_ssid;
+    QString m_password;
+    QString m_identity;
+    eap_method m_eapMethod;
+    eap_phase_authentication m_eapPhase2;
+    WifiLockFlag m_locked;
+    WifiSignalLevel m_signalLevel;
+    WI_FI_key_mgmt m_wifiMgmt;
+    QString m_connect;
+};
+class Wifi {
+public:
+    void wifiStaStart();
+    void wifiConnect(WifiInfo &info);
+};
+} // namespace WIFINAMESPACE
+
 class NetworkWifi : public QDialog {
 public:
     static NetworkWifi *instNetworkWifi; // _ZN11NetworkWifi15instNetworkWifiE
@@ -283,9 +311,9 @@ public:
         0x34
 #endif
     ];
-    uint8_t m_info[0x24]; // WIFINAMESPACE::WifiInfo (ff_batch8_settings_ui.cpp)
+    WIFINAMESPACE::WifiInfo m_info; // +0x3c
     uint8_t pad1[0x04];
-    void *m_wifi;         // WIFINAMESPACE::Wifi*
+    WIFINAMESPACE::Wifi *m_wifi;    // +0x64
     uint8_t pad2[0x1c];
     NetworkWifi(QWidget *parent = 0);
 };

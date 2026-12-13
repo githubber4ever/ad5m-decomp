@@ -21,7 +21,7 @@
 #include <QtGui/QLabel>
 #include <QtGui/QMainWindow>
 #include <QtGui/QPushButton>
-#include <QtGui/QStackedWidget>
+#include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 #include <memory>
 #include <pthread.h>
@@ -30,6 +30,8 @@
 #include <string>
 #include <unistd.h>
 
+// QToolButton/QLabel/QPushButton/QWidget/QGridLayout below are real
+// Qt 4.8.6 headers (see includes); Ui_MainWindow uses them.
 class QDebug {
     struct Stream {
         Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
@@ -163,7 +165,7 @@ extern void *cameraHappendError(void *arg);
 extern void *pthreadUpdateMainwindow(void *arg);
 extern void *threadSnapShotVideo(void *arg);
 
-class SerialObject {
+class SerialObject : public QObject { // _ZTI12SerialObject -> _ZTI7QObject; canonical layout serial_object.cpp
 public:
     static SerialObject *getInstance(const QString &path, int baud);
     void setRightFilamentDetect(bool enable);
@@ -199,10 +201,11 @@ public:
     void doDeviceSliceCancel();
 };
 
-class OrcaServer : public QObject {
+class OrcaServer : public QObject { // qt_meta_data_OrcaServer @0x3e5908; delete in startOrcaServerAlwayOpen dispatches via vtable
 public:
     void setLanMode(bool lan);
     void stopServer();
+    // signals received via disconnect(SIGNAL(...)) in startOrcaServerAlwayOpen
 };
 
 class Home : public QDialog { // _ZTI4Home base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
@@ -377,37 +380,37 @@ public:
 };
 
 struct Ui_MainWindow {
-    // +0x00/+0x08..+0x40 widget pointers per canonical
-    // ff_batch10_ui_core.cpp Ui::MainWindow (slot names on_btn*_pressed
-    // @0x5e4xx-era moc; .rodata strings btnChinese/btnEnglish/...).
-    // +0x44 btnSkip44 / +0x48 selectLan here vs label48 in sibling TUs:
-    // binary evidence favours selectLan (.rodata "selectLan", no
-    // "label48" string; setupUi QLabel ctor) -- see ff_batch8_settings_ui.cpp
-    // canonical-name note. Offsets identical either way.
-    uint8_t pad0a[0x04];
-    QWidget *guiderWidget;          // +0x04 (setupUi 0x5e305: setObjectName "guiderWidget", QWidget ctor)
-    QPushButton *btnNext08;         // +0x08 (ff_batch10_ui_core w_08; doGuiderTranlate setText "Next")
-    QWidget *btnChinese;            // +0x0c (ff_batch10_ui_core Ui btnChinese; on_btnChinese_pressed)
-    QWidget *btnEnglish;            // +0x10 (on_btnEnglish_pressed)
-    QWidget *btnJapanese;           // +0x14
-    QWidget *btnGerman;             // +0x18
-    QWidget *btnFrence;             // +0x1c (spelling as in ff_batch10_ui_core)
-    QWidget *btnSpanish;            // +0x20
-    QWidget *btnKorean;             // +0x24
-    QWidget *btnItaliano;           // +0x28
-    QWidget *btnPortuguese;         // +0x2c
-    QWidget *btnTurkish;            // +0x30
-    QWidget *btnRussian;            // +0x34
-    QWidget *btnChineseTra;         // +0x38
-    QWidget *btnPolish;             // +0x3c
-    uint8_t *pad0b;                 // +0x40 (unnamed pointer slot in siblings w_40)
-    QPushButton *btnSkip44;         // +0x44
-    QLabel *selectLan;              // +0x48 (setupUi: setObjectName "selectLan", QLabel ctor)
-    QWidget *mainWidget;            // +0x4c (setupUi: setObjectName "mainWidget", QWidget ctor)
-    uint8_t *pad0c;                 // +0x50 (w_50 in siblings)
-    QGridLayout *gridLayout;        // +0x54
-    QWidget *widgetbar;             // +0x58 (setupUi: setObjectName "widgetbar", QWidget ctor)
-    QStackedWidget *stacked5c;      // +0x5c
+    // Layout proven by Ui_MainWindow::setupUi @0x5e304: each field's
+    // ctor PLT + setObjectName string at its [r4,#imm] store.
+    // +0x08 QToolButton "Next", +0x0c QWidget "languageWidget",
+    // +0x44 QPushButton "drop", +0x48 QLabel "selectLan", +0x50
+    // QWidget "gridLayoutWidget", +0x5c QLabel "printerName".
+    // Sibling ff_batch10_ui_core.cpp names (w_08/label48/stacked5c)
+    // are superseded by this evidence.
+    QWidget *centralWidget;         // +0x00 "centralWidget" QWidget C1 @0x5e390
+    QWidget *guiderWidget;          // +0x04 "guiderWidget" QWidget C1 @0x5e3e8
+    QToolButton *btnNext08;         // +0x08 "Next" QToolButton C1 @0x5e436
+    QWidget *languageWidget;        // +0x0c "languageWidget" QWidget C1 @0x5e4b6
+    QToolButton *btnChinese;        // +0x10 QToolButton C1
+    QToolButton *btnEnglish;        // +0x14
+    QToolButton *btnJapanese;       // +0x18
+    QToolButton *btnGerman;         // +0x1c
+    QToolButton *btnFrence;         // +0x20 (stock spelling)
+    QToolButton *btnSpanish;        // +0x24
+    QToolButton *btnKorean;         // +0x28
+    QToolButton *btnItaliano;       // +0x2c
+    QToolButton *btnPortuguese;     // +0x30
+    QToolButton *btnTurkish;        // +0x34
+    QToolButton *btnRussian;        // +0x38
+    QToolButton *btnChineseTra;     // +0x3c
+    QToolButton *btnPolish;         // +0x40 "btnPolish" QToolButton C1 @0x5eab8
+    QPushButton *btnSkip44;         // +0x44 "drop" QPushButton C1 @0x5eb2e
+    QLabel *selectLan;              // +0x48 "selectLan" QLabel C1 @0x5eba2
+    QWidget *mainWidget;            // +0x4c "mainWidget" QWidget C1 @0x5ec42
+    QWidget *gridLayoutWidget;      // +0x50 "gridLayoutWidget" QWidget C1 @0x5ec92
+    QGridLayout *gridLayout;        // +0x54 QGridLayout C1 @0x5ecda
+    QWidget *widgetbar;             // +0x58 "widgetbar" QWidget C1 @0x5ed3a
+    QLabel *printerName;            // +0x5c "printerName" QLabel C1 @0x5edaa
     uint8_t pad0d[0x18];
     QLabel *labelIp;                // +0x78
     QLabel *pushButton;             // +0x7c (setupUi: setObjectName "pushButton"; doRetryTimes writes retry count)
@@ -473,9 +476,8 @@ public:
     QMutex m_rtmpMutex;             // +0x170
     // Pad splits per canonical main_window.cpp (same offsets; no access
     // in this TU except m_cameraExist/m_wifiNoNetStatus/m_ntpThread).
-    // +0x1d0 is m_fanRunInit there (initFanRunInfo @0x44cb0 sets it) vs
-    // m_isPausePrint here (no access in this TU): kept as m_isPausePrint
-    // to avoid colliding with main_window.cpp semantics; see comment.
+    // +0x1d0 is m_fanRunInit (initFanRunInfo @0x44cb0: strb.w 1,
+    // [r0,#0x1d0]); formerly misnamed m_isPausePrint, no access either TU.
     pthread_mutex_t m_cameraMutex;  // +0x174 (size 0x18 -> 0x18c)
     bool m_cameraOpBusy;            // +0x18c
     uint8_t pad3a[0x0b];            // +0x18d..+0x198
@@ -495,7 +497,7 @@ public:
     int m_printTimeUsed;            // +0x1bc
     uint8_t pad5[0x0c];             // +0x1c0..+0x1cc
     int m_readyKlipperFlag;         // +0x1cc
-    bool m_isPausePrint;            // +0x1d0 (m_fanRunInit in main_window.cpp; no access here)
+    bool m_fanRunInit;              // +0x1d0 (initFanRunInfo @0x44cb0 strb.w [r0,#0x1d0])
     uint8_t pad6[0x07];
     QString m_networkIp;            // +0x1d8
     uint8_t pad6b[0x04];
@@ -1244,7 +1246,7 @@ void MainWindow::showMainwindow()
     ui->btnCalibration->hide();
     m_mainWidget = MAIN_WIDGET_HOME;
     changeMainwindow(MAIN_WIDGET_HOME);
-    ui->stacked5c->setCurrentIndex(7);
+    ui->printerName->setFocus(); // @0x5919c: ldr [ui,#0x5c]; movs r1,#7; blx QWidget::setFocus
     pthread_mutex_unlock(&m_pageMutex);
 }
 

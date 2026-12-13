@@ -29,15 +29,28 @@ public:
 // Canonical base: QDialog (Qt 4.8.6: QDialog : QWidget : QObject).
 // ff_batch9_qwidget_thunks.cpp _ZThn8_ SelectDialog dtor thunks prove the
 // QWidget MI offset 8; ff_batch11_dialogs.cpp declares
-// SelectDialog(Icon_Type, QString, QString, QString, QWidget*) and
-// exec()/Accepted via QDialog. Slots below are the moc stringdata order
-// in moc_metacast.cpp (on_close_clicked, on_confirm_clicked); no data
-// members are accessed by qt_static_metacall/qt_metacall in this TU, so
-// no field offsets are asserted here.
+// SelectDialog(Icon_Type, QString, QString, QString, QWidget*).
+// Slots are moc stringdata order (qt_meta_stringdata_SelectDialog
+// @0x3d83d0: on_close_clicked(), on_confirm_clicked();
+// qt_meta_data @0x3d8408: 2 methods, 0 signals, flags 0x08 private
+// slot) -- case 0/1 below match .part.1 branches @0x2698ca (on_confirm
+// @0xcf16c) / @0x2698d0 (on_close @0xcf184 via tail).
+// Layout (ff_batch11_dialogs/canonical): QDialog base 0x14 under real
+// Qt; first derived field is Ui_SelectDialog *ui at +0x14 (ctor
+// @0xcf34c: str [r4,#20] + Ui_SelectDialog::setupUi call @0xcf474,
+// operator new 0x14 for ui). Stub hierarchy above is codegen-only:
+// stub qt_metacall is slot 0, not binary slot 2 (metaObject/
+// qt_metacast/qt_metacall) -- aligning it flips qt_static_metacall
+// to NEAR_MATCHING (IPA clone renumbering, cf. moc14 note); no
+// virtual call through this stub occurs in this TU. ui field kept
+// as opaque pointer: no member access in this TU, offset asserted
+// by ctor evidence only.
 extern void _b9_dummy0(); extern void _b9_dummy1();
 static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
+struct Ui_SelectDialog;
 class SelectDialog : public QDialog {
 public:
+    Ui_SelectDialog *ui; // +0x14 under real Qt (ctor @0xcf34c str [r4,#20])
     void on_close_clicked();
     void on_confirm_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
