@@ -64,20 +64,42 @@ char *AnalysisGcodeOffset(const char *src, const char *startTag, const char *end
 
 struct PrintContinueConfig;
 
+// Qt 4.8.6 minimal declarations (this TU's toml cflags carry no Qt
+// -I path; adding <QtCore/QFile> breaks compile -- verified).
+// Sizes/order only: QFile 8B (vptr+d_ptr, qfile.h: QIODevice head),
+// QMutex 4B (single QMutexPrivate* d, qmutex.h). Ctor/dtor symbols
+// stay undefined (PLT) exactly as stock; no inline bodies here.
+class QFile {
+public:
+    void *d_ptr;
+    QFile();
+    ~QFile();
+};
+class QMutex {
+public:
+    void *d;
+    QMutex();
+    ~QMutex();
+};
+
 class CPowerSavingModeFile {
 public:
     // Stock instance is 12B (_ZZ19PowerSavingModeFilevE19PowerSavingModeFile
-    // @0x6a20d8, size 12 in .symtab). Layout split at the evidenced
-    // +8 boundary: ctor @0x12af9c constructs this+0 and this+8
-    // separately (add.w r6,r0,#8); getPowerSavingMode @0x12b3a8 /
-    // setPowerSavingMode @0x129314 both load [this,#8] and run the
-    // QString detach/refcount sequence on it (ldrb [r2,#4]&1,
-    // ldrex/strex, dmb sy), so +8 is a QString (Data* word). The
-    // +0x00..+0x07 words are constructed/destructed at this+0 by
-    // C1/D1 but never accessed by name in any body, so they stay
-    // opaque rather than inventing a type.
-    uint8_t pad_00[0x08]; // +0x00..+0x07 (ctor/dtor member at this+0)
-    void *m_path; // +0x08 QString::Data* (factory str @+8)
+    // @0x6a20d8, size 12 in .symtab). Ctor @0x12af9c PLT-resolves to
+    // QFileC1(this+0) (@0x2e9b4 -> GOT 0x69ecd0 _ZN5QFileC1Ev) then
+    // QMutexC1(this+8) (@0x2e774 -> GOT 0x69ec10
+    // _ZN6QMutexC1ENS_13RecursionModeE, r1=0): 8B QFile (QObject head)
+    // + 4B QMutex (QBasicMutex/QMutexPrivate* word) = 12B, matching
+    // .symtab size exactly. get/set bodies lock this+8 (ldrex/strex,
+    // dmb sy = QMutex unlock/lock inlined), NOT a QString detach:
+    // [this+8] is the mutex's private word, its +4 flag byte is the
+    // recursive-mutex bit, and the factory @0x12b3d6 `str r7,[r8,#8]`
+    // with r7=0x6a1598 is QString::shared_nullData (COPY reloc
+    // @0x6a1598) passed to the QMutex ctor's null check path, not a
+    // path member. Real Qt 4.8.6 types (QFile/QMutex) keep sizeof 12
+    // and the static-instance guard codegen identical (RELOC kept).
+    QFile m_file;   // +0x00 (8B: vptr + d_ptr)
+    QMutex m_mutex; // +0x08 (4B: d_ptr)
     CPowerSavingModeFile();
     ~CPowerSavingModeFile();
     // Evidenced in ff_batch11_serial_app.cpp (SerialObject::loadPowerCfgFile):

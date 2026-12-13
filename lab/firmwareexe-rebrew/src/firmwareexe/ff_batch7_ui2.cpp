@@ -85,7 +85,12 @@ public:
 
 class MainWindow {
 public:
-    uint8_t pad[0x144];
+    // Canonical split per main_window.cpp/ff_batch11_mainwindow.cpp:
+    // pad to +0x140, bool m_appOpen@+0x140, pad[3], m_appClient@+0x144.
+    // Bodies here use only m_appClient (+0x144 ldr); split is layout-only.
+    uint8_t pad[0x140];
+    bool m_appOpen;     // +0x140
+    uint8_t pad_141[0x03];
     AppClient *m_appClient; // +0x144
 
     void mainStartAppClient();
@@ -305,13 +310,17 @@ public:
     QTimer *m_timer;      // +0x18
     SerialObject *m_serial; // +0x1c (canonical SerialObject*)
     int m_targetTemp;   // +0x20
-    int m_field24;      // +0x24
-    int m_field28;      // +0x28
+    // +0x24/+0x28/+0x38/+0x3c keep offset names: canonical
+    // ff_batch11_dialogs.cpp initWidget assigns 0/+0/40/300 there
+    // (lines 1089-1094) with no meta/UI name evidence; renaming
+    // without binary evidence would violate the layout rule.
+    int m_field24;      // +0x24 (initWidget =0, dialogs:1091)
+    int m_field28;      // +0x28 (initWidget =0, dialogs:1092)
     bool m_isIdle;      // +0x2c
     uint8_t pad_2d[0x34 - 0x2d];
     int m_state;        // +0x34 (ff_batch11_dialogs.cpp: LoadFilament::m_state)
-    int m_field38;      // +0x38
-    int m_field3c;      // +0x3c
+    int m_field38;      // +0x38 (initWidget =40, dialogs:1089)
+    int m_field3c;      // +0x3c (initWidget =300, dialogs:1094)
     Filament_Type m_filType; // +0x40 (ff_batch11_dialogs.cpp: LoadFilament::m_filType)
 
     void showFilamentType(Filament_Type t, bool flag);
@@ -484,6 +493,8 @@ public:
     // vptr@+0, d_ptr@+4 inherited); sizeof==8 matches the opaque
     // uint8_t[8] spelling and License ctor @0x1994cc _ZN5QFileC1Ev
     // @this+0x18, so m_flag/m_closed/m_canClose offsets unchanged.
+    // Canonical spelling per ff_batch11_dialogs.cpp (real
+    // <QtCore/QFile>, same 8B head; this TU has no Qt -I cflags).
 };
 
 class License : public QDialog {

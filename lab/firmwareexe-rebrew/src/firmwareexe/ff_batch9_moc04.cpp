@@ -79,6 +79,12 @@ class WaitTempArrive;
 class WaitTempArrive : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // Canonical offsets/names per ff_batch11_dialogs.cpp:712-713
+    // (ui@0x14, m_serial@0x18); slot source order there is
+    // slot_move before slot_timer, meta order below governs
+    // qt_static_metacall indices (see header comment). Adding
+    // `tr()` here (dialogs:707) would emit no code in this TU but
+    // is omitted to keep the 12B stub vtable byte-identical.
     Ui::WaitTempArrive *ui; // +0x14
     SerialObject *m_serial; // +0x18
 

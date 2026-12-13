@@ -32,8 +32,12 @@ CameraRun::~CameraRun() {}
 // sizeof/offsets/types/order unchanged - name-only dedupe of the
 // s0../i6.. opaque spelling): s0->registrationCode etc below.
 struct StatusDetail {
-    std::string registrationCode;  // +0x00
-    std::string printerName;       // +0x04
+    // Canonical order per ff_batch8_structs.cpp:82-84 (status2json
+    // @0x002c875c keys): printerName@+0x00, registrationCode@+0x04.
+    // Prior spelling swapped the first two names (dtor codegen is
+    // order-insensitive here: both std::string, RELOC preserved).
+    std::string printerName;       // +0x00
+    std::string registrationCode;  // +0x04
     std::string firmwareVersion;   // +0x08
     std::string printerType;       // +0x0c
     std::string measure;           // +0x10
