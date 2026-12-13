@@ -28,18 +28,21 @@ def main():
     parser.add_argument('input', type=Path, help='source-built raw Image; left unchanged')
     parser.add_argument('output', type=Path, help='new file for the patched Image')
     args = parser.parse_args()
+    created = False
     try:
         original = args.input.read_bytes()
         result = patch(original)
         with args.output.open('xb') as output:
+            created = True
             output.write(result)
     except (OSError, ValueError) as error:
-        # Never leave a partial output behind a failed patch.
-        try:
-            if args.output.exists():
+        # Never leave a partial output behind a failed patch, and never
+        # delete a pre-existing file this run did not create.
+        if created:
+            try:
                 args.output.unlink()
-        except OSError:
-            pass
+            except OSError:
+                pass
         parser.exit(1, f'{error}\n')
     print(json.dumps({'operation': 'explicit GNU build-ID metadata patch',
                       'input_sha256': hashlib.sha256(original).hexdigest(),
