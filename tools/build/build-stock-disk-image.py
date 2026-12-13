@@ -628,6 +628,9 @@ def verify_disk_image(disk_path: Path, run_sgdisk: bool = True) -> dict[str, obj
                 f"expected {LBA_BACKUP_GPT_ENTRIES}"
             )
         for field in (
+            "revision",
+            "header_size",
+            "reserved1",
             "first_usable_lba",
             "last_usable_lba",
             "disk_guid",
