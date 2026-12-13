@@ -39,6 +39,60 @@ typedef struct tm_zip_s {
     unsigned int tm_year;
 } tm_zip;
 
+typedef void *unzFile;
+typedef unsigned long uLong;
+
+typedef struct zlib_filefunc_def_s {
+    void *zopen_file;
+    void *zread_file;
+    void *zwrite_file;
+    void *ztell_file;
+    void *zseek_file;
+    void *zclose_file;
+    void *zerror_file;
+    void *opaque;
+} zlib_filefunc_def;
+
+typedef struct unz_filefunc64_def_s {
+    void *zopen64_file;
+    void *zread_file;
+    void *zwrite_file;
+    void *ztell64_file;
+    void *zseek64_file;
+    void *zclose_file;
+    void *zerror_file;
+    void *opaque;
+} unz_filefunc64_def;
+
+typedef struct unz_filefunc64_32_def_s {
+    unz_filefunc64_def zfile_func64;
+    void *zopen32_file;
+    void *ztell32_file;
+    void *zseek32_file;
+} unz_filefunc64_32_def;
+
+typedef struct unz_global_info64_s {
+    ZPOS64_T number_entry;
+    uLong size_comment;
+} unz_global_info64;
+
+extern unzFile unzOpenInternal(const void *path, void *pzlib_filefunc64_32_def, int is64bitOpenFunction);
+extern void fill_zlib_filefunc64_32_def_from_filefunc32(void *p_filefunc64_32, const zlib_filefunc_def *p_filefunc32);
+extern int unz64local_GetCurrentFileInfoInternal(unzFile file, unsigned long *size_filename, unsigned long *size_extrafield, unsigned long *size_comment, char *comment, unsigned long size_comment_buf, unsigned long unused1, unsigned long unused2, unsigned long unused3);
+
+typedef struct unz64_s {
+    uint8_t pad0[0x38];
+    unz_global_info64 gi;
+    uint8_t pad1[0x08];
+    ZPOS64_T num_file;
+    ZPOS64_T pos_in_central_dir;
+    ZPOS64_T current_file_ok;
+    uint8_t pad2[0x18];
+    unsigned long size_filename;
+    uint8_t pad3[0x54];
+    unsigned long size_extrafield;
+} unz64_s;
+
 // ADDRESS: FIRMWAREEXE 0x002a9d14
 // SYMBOL: update_keys
 int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
@@ -209,4 +263,53 @@ unsigned long zip64local_TmzDateToDosDate(const tm_zip *ptm)
         year -= 80;
     return (unsigned long)(((ptm->tm_mday) + (32 * (ptm->tm_mon + 1)) + (512 * year)) << 16) |
            ((ptm->tm_sec / 2) + (32 * ptm->tm_min) + (2048 * (unsigned long)ptm->tm_hour));
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a7ef8
+// SYMBOL: unzOpen2
+unzFile unzOpen2(const char *path, zlib_filefunc_def *filefunc32)
+{
+    unz_filefunc64_32_def filefunc64_32;
+
+    if (filefunc32 != NULL) {
+        fill_zlib_filefunc64_32_def_from_filefunc32(&filefunc64_32, filefunc32);
+        return unzOpenInternal(path, &filefunc64_32, 0);
+    }
+    else {
+        return unzOpenInternal(path, NULL, 0);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a7f3c
+// SYMBOL: unzOpen2_64
+unzFile unzOpen2_64(const char *path, unz_filefunc64_def *filefunc64)
+{
+    unz_filefunc64_32_def filefunc64_32;
+
+    if (filefunc64 != NULL) {
+        filefunc64_32.zfile_func64 = *filefunc64;
+        filefunc64_32.ztell32_file = NULL;
+        filefunc64_32.zseek32_file = NULL;
+        return unzOpenInternal(path, &filefunc64_32, 1);
+    }
+    else {
+        return unzOpenInternal(path, NULL, 1);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a9c38
+// SYMBOL: unzSetOffset64
+int unzSetOffset64(unzFile file, ZPOS64_T offset)
+{
+    unz64_s *s;
+    int err;
+
+    if (file == NULL)
+        return -102;
+    s = (unz64_s *)file;
+    s->pos_in_central_dir = offset;
+    s->num_file = s->gi.number_entry;
+    err = unz64local_GetCurrentFileInfoInternal(file, &s->size_filename, &s->size_extrafield, NULL, NULL, 0, 0, 0, 0);
+    s->current_file_ok = (err == 0);
+    return err;
 }
