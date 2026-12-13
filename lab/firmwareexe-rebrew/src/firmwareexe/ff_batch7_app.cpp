@@ -218,8 +218,6 @@ public:
     void on_btnAccount_clicked();
 };
 
-extern void *buzzerThread(void *);
-
 class buzzerPlay {
 public:
     uint8_t pad0[0x10];

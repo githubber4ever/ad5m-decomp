@@ -22,7 +22,6 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-extern void qt_static_metacall_slot(QObject *_o);
 extern void qt_static_metacall_part0(QObject *_o, int _id);
 extern void qt_static_metacall_part0_a(QObject *_o, int _id, void **_a);
 
