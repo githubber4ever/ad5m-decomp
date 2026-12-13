@@ -77,8 +77,11 @@ public:
 }
 
 namespace Json {
+// Canonical 24B layout per ff_batch10_small.cpp; the empty form was 1B,
+// forcing Config::pad1 below to be sized for a fictitious Value.
 class Value {
 public:
+    uint8_t pad[0x18];
     bool isMember(const char *key) const;
     Value &operator[](const char *key);
     uint64_t asUInt64() const;
@@ -112,8 +115,8 @@ class Config {
 public:
     uint8_t pad0[0xa8];
     uint64_t m_cmdLastMsgId; // +0xa8
-    Json::Value m_cmdJson;   // +0xb0
-    uint8_t pad1[0x23f];
+    Json::Value m_cmdJson;   // +0xb0 (24B -> ends 0xc8)
+    uint8_t pad1[0x228];     // 0xc8 + 0x228 = +0x2f0
     ffsdk::Mutex m_mutex;    // +0x2f0
 
     static Config *getInstance();

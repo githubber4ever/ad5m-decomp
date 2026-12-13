@@ -101,8 +101,16 @@ StatusRsp::StatusRsp() = default;
 
 namespace ffupserver {
 
+// Canonical layout per ff_batch10_o0_sdk2.cpp (28B; appId/platform are
+// sent as ?app_id=/&platform= in the download query there).
 struct PkgVersionInfo {
-    uint32_t pad[4];
+    int type;      // +0x00
+    int major;     // +0x04
+    int minor;     // +0x08
+    int patch;     // +0x0c
+    int appId;     // +0x10
+    int platform;  // +0x14
+    int buildTime; // +0x18 (time_t, 4B on ARM32/glibc-2.19)
 };
 
 struct CheckParam {
@@ -111,8 +119,8 @@ struct CheckParam {
     std::string s2;
     std::string s3;
     std::string s4;
-    uint32_t mid[7];
-    std::vector<PkgVersionInfo> versions;
+    PkgVersionInfo hardwareVersion;      // +0x14 (28B -> ends 0x30)
+    std::vector<PkgVersionInfo> versions; // +0x30
 
     CheckParam();
     CheckParam &operator=(const CheckParam &other);
@@ -194,11 +202,13 @@ PackageInfo::PackageInfo(PackageInfo &&other) = default;
 // SYMBOL: _ZN10ffupserver11PackageInfoaSERKS0_
 PackageInfo &PackageInfo::operator=(const PackageInfo &other) = default;
 
+// Canonical names per ff_batch10_o0_sdk2.cpp (layout unchanged):
+// code/msg/sessionId, pkgs vector at +0x0c.
 struct PackageUpdateInfo {
-    uint32_t f0;
-    std::string s1;
-    std::string s2;
-    std::vector<PackageInfo> pkgs;
+    int code;                      // +0x00
+    std::string msg;               // +0x04
+    std::string sessionId;         // +0x08
+    std::vector<PackageInfo> pkgs; // +0x0c
 
     PackageUpdateInfo();
     PackageUpdateInfo &operator=(const PackageUpdateInfo &other);
