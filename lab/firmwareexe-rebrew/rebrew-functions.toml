@@ -222610,13 +222610,13 @@ writer = "test"
 measured_at = "2026-12-13T17:30:57+00:00"
 ["FIRMWAREEXE.0x00382074"]
 size = 302
-status = "STUB"
-similarity = 14.432989
+status = "RELOC"
+similarity = 51.546391
 updated_by = "test"
-updated_at = "2026-12-13T16:58:04+00:00"
+updated_at = "2026-12-13T19:51:51+00:00"
 
 ["FIRMWAREEXE.0x00382074".verification]
-source_hash = "6a6c157cd6b4368e3123485e0d17e670e2f49aa99c03177b1c0d1abf9ccb156b"
+source_hash = "b95ba51aed8ec99ff19f75232fc42a32f8264da584e847f96ac624f418820bff"
 reference_hash = "61a16ea502f4bd9cec528699dc805006408fdb4b28e338afad5dd548207e459f"
 reference_size = "302"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -222627,52 +222627,65 @@ module = "FIRMWAREEXE"
 va = "0x382074"
 context_hash = ""
 defines = "(none)"
-input_hash = "9d988984ff7c08dabf6c3478fc9b5fba4f6b266f881ae8a49fd380be4c5c43f0"
-aligned_pairs = 14
+input_hash = "f7ec19faea1e2a76f6de15f3c62a211b6de5a1e6169b182ad790d1a94f3d857b"
+aligned_pairs = 50
 target_instructions = 97
 candidate_instructions = 97
-hunks = 9
-similarity = 14.432989
-status = "STUB"
+hunks = 25
+similarity = 51.546391
+status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:30:57+00:00"
+measured_at = "2026-12-13T19:52:51+00:00"
+
+[["FIRMWAREEXE.0x00382074".status_history]]
+old_status = "STUB"
+new_status = "RELOC"
+changed_at = "2026-12-13T19:51:51.805361+00:00"
+updated_by = "test"
 ["FIRMWAREEXE.0x003821a4"]
 size = 84
-status = "SIZE_MISMATCH"
-similarity = 67.79661
+status = "RELOC"
+similarity = 86.666666
 updated_by = "test"
-updated_at = "2026-12-13T16:58:04+00:00"
+updated_at = "2026-12-13T19:50:59+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -fno-merge-constants -ffunction-sections"
 
 ["FIRMWAREEXE.0x003821a4".verification]
-source_hash = "6a6c157cd6b4368e3123485e0d17e670e2f49aa99c03177b1c0d1abf9ccb156b"
+source_hash = "b95ba51aed8ec99ff19f75232fc42a32f8264da584e847f96ac624f418820bff"
 reference_hash = "dcfcf1519045b0a282b8621788ca1d1fdbb928ee16b3ad9c789f0445549c38e7"
 reference_size = "84"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -fno-merge-constants -ffunction-sections"
 module = "FIRMWAREEXE"
 va = "0x3821a4"
 context_hash = ""
 defines = "(none)"
-input_hash = "869a2a3b6250e304d9bf13c3275bea9c5659ee2f5e2bbeb296c22e1208d43b5c"
-aligned_pairs = 20
+input_hash = "bfe765b9714601369a9c07e070c68af477da27197ea847b032d169300b1c931d"
+aligned_pairs = 26
 target_instructions = 30
-candidate_instructions = 29
-hunks = 8
-similarity = 67.79661
-status = "SIZE_MISMATCH"
+candidate_instructions = 30
+hunks = 2
+similarity = 86.666666
+status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:30:57+00:00"
+measured_at = "2026-12-13T19:52:51+00:00"
+
+[["FIRMWAREEXE.0x003821a4".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-13T19:50:59.399981+00:00"
+updated_by = "test"
 ["FIRMWAREEXE.0x003821f8"]
 size = 60
-status = "STUB"
-similarity = 55.0
+status = "RELOC"
+similarity = 80.95238
 updated_by = "test"
-updated_at = "2026-12-13T16:58:04+00:00"
+updated_at = "2026-12-13T19:52:04+00:00"
 
 ["FIRMWAREEXE.0x003821f8".verification]
-source_hash = "6a6c157cd6b4368e3123485e0d17e670e2f49aa99c03177b1c0d1abf9ccb156b"
+source_hash = "b95ba51aed8ec99ff19f75232fc42a32f8264da584e847f96ac624f418820bff"
 reference_hash = "af7efaab13232e6f04f67777b992a5870ee18cc7ebdb79bd595390cc6bcdb762"
 reference_size = "60"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -222683,24 +222696,30 @@ module = "FIRMWAREEXE"
 va = "0x3821f8"
 context_hash = ""
 defines = "(none)"
-input_hash = "ad30f899507088cd2c20578c34159d9cee0b2374c5d929ad68c80b4c75d387b1"
-aligned_pairs = 11
+input_hash = "41c41314e6ebcae63d569939ff1e9f9877e5c9a514b7d0a82af067783a4c561f"
+aligned_pairs = 17
 target_instructions = 21
-candidate_instructions = 19
-hunks = 7
-similarity = 55.0
-status = "STUB"
+candidate_instructions = 21
+hunks = 3
+similarity = 80.95238
+status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:30:57+00:00"
+measured_at = "2026-12-13T19:52:51+00:00"
+
+[["FIRMWAREEXE.0x003821f8".status_history]]
+old_status = "STUB"
+new_status = "RELOC"
+changed_at = "2026-12-13T19:52:04.912090+00:00"
+updated_by = "test"
 ["FIRMWAREEXE.0x00382234"]
 size = 80
-status = "STUB"
-similarity = 60.0
+status = "RELOC"
+similarity = 87.096774
 updated_by = "test"
-updated_at = "2026-12-13T17:30:24+00:00"
+updated_at = "2026-12-13T19:52:18+00:00"
 
 ["FIRMWAREEXE.0x00382234".verification]
-source_hash = "6a6c157cd6b4368e3123485e0d17e670e2f49aa99c03177b1c0d1abf9ccb156b"
+source_hash = "b95ba51aed8ec99ff19f75232fc42a32f8264da584e847f96ac624f418820bff"
 reference_hash = "f37c18be5dc2d469a7cdbbe329449eb74c254b9f12b9bc7ce49f4f712734ef34"
 reference_size = "80"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -222711,20 +222730,26 @@ module = "FIRMWAREEXE"
 va = "0x382234"
 context_hash = ""
 defines = "(none)"
-input_hash = "67ff16f642b6810abeea9e24dbdf09a0b7a22cda23238b96f9d197795a49832b"
-aligned_pairs = 18
+input_hash = "6d05009adfcfe4f1a5be94ac5d2bd699d233a76cae8bcea20e392c14245fb85d"
+aligned_pairs = 27
 target_instructions = 31
-candidate_instructions = 29
-hunks = 10
-similarity = 60.0
-status = "STUB"
+candidate_instructions = 31
+hunks = 3
+similarity = 87.096774
+status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T17:30:57+00:00"
+measured_at = "2026-12-13T19:52:52+00:00"
 
 [["FIRMWAREEXE.0x00382234".status_history]]
 old_status = "SIZE_MISMATCH"
 new_status = "STUB"
 changed_at = "2026-12-13T17:30:24.163155+00:00"
+updated_by = "test"
+
+[["FIRMWAREEXE.0x00382234".status_history]]
+old_status = "STUB"
+new_status = "RELOC"
+changed_at = "2026-12-13T19:52:18.648587+00:00"
 updated_by = "test"
 ["FIRMWAREEXE.0x00382900"]
 size = 52

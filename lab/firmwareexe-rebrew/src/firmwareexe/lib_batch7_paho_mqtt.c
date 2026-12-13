@@ -261,12 +261,13 @@ char *MQTTAsync_strerror(int code)
 }
 
 // Target (0x003821a4, 84B): entry-name pool in r6 (ldr [pc]), path
-// in r5 via movw/movt, pop.w epilogue. GCC 4.9 -O2 gives 86B (both
-// strings via movw/movt, SIZE_MISMATCH 5/84B measured); -Os gives
-// 84B but pools both with r5/r6 swapped. No source form or flag
-// tried (file-first locals, static __func__, -fpie, pragmas) splits
-// materialization, so left plain -O2. MQTTAsync_free below (single
-// myfree call site) pools __func__ at -O2 and measures RELOC.
+// in r5 via movw/movt, pop.w epilogue. Plain -O2 gives 86B (both
+// strings via movw/movt). This VA resolves with per-function cflags
+// -fno-merge-constants -ffunction-sections persisted by rebrew test
+// (same mechanism as MQTTAsync_sleep below): unmerged constants
+// split materialization -- __func__ pooled, path movw/movt --
+// 84B RELOC. TU-wide -fno-merge-constants regresses
+// MQTTAsync_getVersionInfo (82B -> 64B), so it stays per-function.
 // ADDRESS: FIRMWAREEXE 0x003821a4
 void MQTTAsync_freeMessage(void *msg)
 {
