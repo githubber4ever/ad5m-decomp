@@ -122,24 +122,65 @@ def inspect(data):
 
 
 def byte_differences(left, right, excluded=()):
+    # Equal 64 KiB chunks compare in C (bytes ==), so identical
+    # multi-megabyte Images cost O(n) in C, not Python bytecode per byte;
+    # only differing chunks are walked byte-wise.
     count = 0
     first = None
     samples = []
-    ranges = iter(sorted(excluded))
-    current = next(ranges, None)
-    for offset in range(max(len(left), len(right))):
-        while current and offset >= current[1]:
-            current = next(ranges, None)
-        if current and current[0] <= offset < current[1]:
+
+    def note(offset, a, b):
+        nonlocal count, first
+        count += 1
+        if first is None:
+            first = offset
+        if len(samples) < SAMPLE_LIMIT:
+            samples.append({'offset': offset, 'stock': a, 'candidate': b})
+
+    def scan(start, end):
+        pos = start
+        while pos < end:
+            nxt = min(pos + 65536, end)
+            if left[pos:nxt] != right[pos:nxt]:
+                for offset in range(pos, nxt):
+                    if left[offset] != right[offset]:
+                        note(offset, left[offset], right[offset])
+            pos = nxt
+
+    limit = max(len(left), len(right))
+    common = min(len(left), len(right))
+    # Merge overlapping/adjacent excluded ranges (callers pass disjoint
+    # layout+build-id spans; merging keeps union semantics for any input
+    # and avoids double-scanning an inverted range).
+    merged = []
+    for range_start, range_end in sorted(excluded):
+        if range_end <= range_start:
             continue
-        a = left[offset] if offset < len(left) else None
-        b = right[offset] if offset < len(right) else None
-        if a != b:
-            count += 1
-            if first is None:
-                first = offset
-            if len(samples) < SAMPLE_LIMIT:
-                samples.append({'offset': offset, 'stock': a, 'candidate': b})
+        if merged and range_start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], range_end))
+        else:
+            merged.append((range_start, range_end))
+    # Segments between excluded ranges, clamped to the common length for
+    # the fast scan; the unpaired tail is handled per-byte below.
+    spans = []
+    cursor = 0
+    for range_start, range_end in merged:
+        if range_start > cursor:
+            spans.append((cursor, min(range_start, common)))
+        cursor = max(cursor, range_end)
+    if cursor < common:
+        spans.append((cursor, common))
+    for start, end in spans:
+        if start < end:
+            scan(start, end)
+    # Tail past the common length, minus any excluded span covering it.
+    tail_start = common
+    for offset in range(tail_start, limit):
+        if any(s <= offset < e for s, e in merged):
+            continue
+        note(offset,
+             left[offset] if offset < len(left) else None,
+             right[offset] if offset < len(right) else None)
     return {'count': count, 'first_offset': first, 'samples': samples}
 
 
@@ -229,14 +270,17 @@ def main():
     args = parser.parse_args()
     inputs = (args.stock_image, args.candidate)
     if (args.report.resolve() in {path.resolve() for path in inputs}
-            or args.report.exists() and any(path.exists() and args.report.samefile(path)
-                                           for path in inputs)):
+            or (args.report.exists() and any(path.exists() and args.report.samefile(path)
+                                             for path in inputs))):
         parser.error('report must not overwrite either input Image')
     try:
         report = compare(*inputs)
     except (OSError, ValueError) as error:
         report = {'full_file_equal': False, 'payload_equal': False, 'error': str(error)}
-    args.report.write_text(json.dumps(report, indent=2) + '\n')
+    try:
+        args.report.write_text(json.dumps(report, indent=2) + '\n')
+    except OSError as error:
+        parser.error(f'cannot write report: {error}')
     return 0 if report['payload_equal'] else 1
 
 
