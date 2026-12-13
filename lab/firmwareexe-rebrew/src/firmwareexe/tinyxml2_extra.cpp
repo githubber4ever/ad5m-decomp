@@ -445,7 +445,11 @@ public:
     // so no explicit pad member is needed.
     XMLError _errorID;           // +0x38 (ctor str [r3,#0x38])
     Whitespace _whitespaceMode;  // +0x3c (ctor str [r3,#0x3c]; NS1_10WhitespaceE)
-    StrPair _errorStr;           // +0x40 (ctor StrPair at this+0x40)
+    // mutable so ErrorStr() const calls non-const StrPair::GetStr, as
+    // stock does (0x34d390 -> 0x34a210 _ZN...6GetStrEv; no _ZNK GetStr
+    // symbol exists in firmwareExe .symtab). Same pattern as the
+    // mutable _value/_name members above.
+    mutable StrPair _errorStr;   // +0x40 (ctor StrPair at this+0x40)
     // Tail beyond _errorStr is ctor/dtor-proven but untouched by
     // this TU's bodies (no allocation, no tail access): _errorLineNum
     // +0x4c, _charBuffer +0x50, _parseCurLineNum +0x54, _parsingDepth
@@ -557,8 +561,14 @@ char *AlibabaCloud::OSS::tinyxml2::StrPair::ParseName(char *p)
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil20SetBoolSerializationEPKcS4_
 void AlibabaCloud::OSS::tinyxml2::XMLUtil::SetBoolSerialization(const char *pTrue, const char *pFalse)
 {
-    writeBoolTrue = pTrue ? pTrue : writeBoolTrue;
-    writeBoolFalse = pFalse ? pFalse : writeBoolFalse;
+    // Stock locals _ZZN...20SetBoolSerialization...7defTrue/8defFalse:
+    // LOCAL 4B OBJECT in .data @0x006a0f34/0x006a0f38, each holding
+    // "true"/"false" (disasm 0x34a450/0x34a466 loads them when the
+    // argument is null, not the current writeBool* value).
+    static const char *defTrue = "true";
+    static const char *defFalse = "false";
+    writeBoolTrue = pTrue ? pTrue : defTrue;
+    writeBoolFalse = pFalse ? pFalse : defFalse;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034a48c
