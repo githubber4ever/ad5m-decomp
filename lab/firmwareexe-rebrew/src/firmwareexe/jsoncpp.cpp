@@ -210,11 +210,21 @@ protected:
 class RuntimeError : public Exception {
 public:
     explicit RuntimeError(const std::string &msg);
+    // Binary _ZTVN4Json12RuntimeErrorE @0x615f08 (20B): slots D1
+    // (_ZN4Json12RuntimeErrorD2Ev @0x002b6331)/D0 (@0x002b6361) +
+    // Exception::what; explicit virtual dtor decl matches sibling
+    // lib_batch7_jsoncpp.cpp (bodies/rows there), was implicit only.
+    virtual ~RuntimeError() throw();
 };
 
 class LogicError : public Exception {
 public:
     explicit LogicError(const std::string &msg);
+    // Binary _ZTVN4Json10LogicErrorE @0x615ef0 (20B): slots D1
+    // (_ZN4Json10LogicErrorD2Ev @0x002b62e1)/D0 (@0x002b6311) +
+    // Exception::what; explicit virtual dtor decl matches sibling
+    // lib_batch7_jsoncpp.cpp (bodies/rows there), was implicit only.
+    virtual ~LogicError() throw();
 };
 
 __attribute__((__noreturn__)) void throwRuntimeError(const std::string &msg);
