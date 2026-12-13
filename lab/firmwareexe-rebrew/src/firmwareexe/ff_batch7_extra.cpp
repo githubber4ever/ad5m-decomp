@@ -299,7 +299,7 @@ struct Ui_PreBuild {
     QWidget *w20; // +32
     QWidget *w24; // +36
 };
-class UncompressDialog : public QWidget {
+class UncompressDialog : public QDialog { // _ZTI16UncompressDialog @0x3e716c -> _ZTI7QDialog @0x6a17f0
 public:
     // firmwareExe .symtab: _ZN16UncompressDialog20instUncompressDialogE
     // @0x6a253c, OBJECT GLOBAL sec26 (.bss), size 4. No g_uncompressDialog
@@ -307,7 +307,7 @@ public:
     static UncompressDialog *instUncompressDialog;
 };
 
-class PreBuild : public QWidget {
+class PreBuild : public QDialog { // _ZTI8PreBuild @0x3d7918 -> _ZTI7QDialog @0x6a17f0
 public:
     uint8_t pad0[0x10];
     Ui_PreBuild *ui; // +0x14
@@ -332,7 +332,7 @@ public:
 enum Filament_Type {
     FILAMENT_CUSTOM = 12
 };
-class CustomTemp : public QWidget {
+class CustomTemp : public QDialog { // _ZTI10CustomTemp @0x3df5c0 -> _ZTI7QDialog @0x6a17f0
 public:
     // firmwareExe .symtab: _ZN10CustomTemp14instCustomTempE @0x6a2190,
     // OBJECT GLOBAL sec26 (.bss), size 4. No g_customTemp symbol exists;
@@ -342,7 +342,7 @@ public:
     CustomTemp(QWidget *parent = 0);
 };
 
-class SelectFilament : public QWidget {
+class SelectFilament : public QDialog { // _ZTI14SelectFilament @0x3db618 -> _ZTI7QDialog
 public:
     uint8_t pad0[0x14];
     int m_temp;          // +0x18
@@ -367,7 +367,7 @@ public:
     void confirmType(Filament_Type t, int temp);
 };
 
-class GuiderFilament : public QWidget {
+class GuiderFilament : public QDialog { // _ZTI14GuiderFilament @0x3e0bf4 -> _ZTI7QDialog
 public:
     uint8_t pad0[0x1c];
     int m_temp; // +0x20

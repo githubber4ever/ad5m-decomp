@@ -59,15 +59,16 @@ public:
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
-    // Qt 4.8.6 QMetaObject is 16B on ARM32 (superclass, stringdata,
-    // data, static_metacall), per firmwareExe .symtab every
-    // staticMetaObject is 16B OBJECT in .rodata (e.g.
-    // _ZN11MqttManager16staticMetaObjectE @0x003d7398) and the
-    // moc_serial_object.cpp stub below. Empty stub here was 1B.
-    const QMetaObject *superclass;
+    // Qt 4.8.6 QMetaObject is 16B on ARM32: struct {superdata,
+    // stringdata, data, extradata} d (qobjectdefs.h:469-474); the
+    // 4th word points at QMetaObjectExtraData (objects +
+    // static_metacall), e.g. _ZN11MqttManager16staticMetaObjectE
+    // @0x003d7398 word4=0x3d7640. Per .symtab every
+    // staticMetaObject is 16B OBJECT in .rodata. Empty stub was 1B.
+    const QMetaObject *superdata;
     const char *stringdata;
     const uint *data;
-    void *static_metacall;
+    const void *extradata;
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 
