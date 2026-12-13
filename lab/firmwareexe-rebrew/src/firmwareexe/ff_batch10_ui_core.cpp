@@ -13,10 +13,12 @@
 #include <queue>
 #include <memory>
 
-// TU layout: consolidated -O2 UI core (MainWindow, MoreInfo, MachineInfo,
-// buzzerPlay, Print, GuiderWifi). Definitions below are VA-sorted within
-// the MainWindow block (0x000449e0..0x000589b4); class blocks thereafter
-// follow VA order. MainWindow::guiderPrintResult / showCloudDownloadProgress
+// TU layout: consolidated -O2 UI core (MainWindow, MoreInfo, Print,
+// MachineInfo, buzzerPlay, GuiderWifi), class blocks in VA order:
+// MainWindow 0x00044a88..0x000589b4, MoreInfo 0x0008edb4..0x000901e8,
+// Print 0x0012f334..0x00131960, MachineInfo 0x0019c134,
+// buzzerPlay 0x001a8f30..0x001a97f8, GuiderWifi 0x00237600.
+// All 30 rows: -O2 -std=gnu++11 -ffunction-sections (rebrew-functions.toml). MainWindow::guiderPrintResult / showCloudDownloadProgress
 // / setPrinterStatus remain bound to ff_batch8_ui_extra.cpp in
 // rebrew-functions.toml (definitions consolidated here, anchors omitted
 // to avoid duplicate-VA binding; rehome via `rebrew source rehome`).
@@ -1365,6 +1367,58 @@ void MoreInfo::on_pcbFan_clicked()
 }
 
 // ============================================================
+// Print (class defined before MainWindow above for Print::instPrint;
+// definitions in VA order)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x0012f334
+// SYMBOL: _ZN5Print13initPrintStepEv
+void Print::initPrintStep()
+{
+    m_autoCalibEveryPrint = getConfigFile()->configFile()->getAutoCalibratonEveryPrint();
+    ui->stepLabel1->setText(tr("Homing"));
+    ui->stepLabel1->setStyleSheet("font:18px;border:0px;color:#FFFFFF;font-weight:bold;");
+    if (m_autoCalibEveryPrint) {
+        ui->stepLabel2->setText(tr("Calibration"));
+        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLabel3->setText(tr("Move to start position"));
+        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLabel4->setText(tr("Preheating"));
+        ui->stepLabel4->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLine_104->show();
+        ui->stepIcon_e8->show();
+        ui->stepLabel4->show();
+    } else {
+        ui->stepLabel2->setText(tr("Move to start position"));
+        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLabel3->setText(tr("Preheating"));
+        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLine_104->hide();
+        ui->stepIcon_e8->hide();
+        ui->stepLabel4->hide();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00131960
+// SYMBOL: _ZN5Print4trimERKSs
+std::string Print::trim(const std::string &str)
+{
+    if (str.empty()) {
+        return str;
+    }
+    std::string::const_iterator first = str.begin();
+    while (first != str.end() && std::isspace(static_cast<unsigned char>(*first))) {
+        ++first;
+    }
+    std::string::const_iterator last = str.end();
+    while ((last - 1) - first > 0 && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
+        --last;
+    }
+    return std::string(first, last);
+}
+
+
+// ============================================================
 // MachineInfo
 // ============================================================
 
@@ -1496,56 +1550,6 @@ bool buzzerPlay::stop()
         pthread_cancel(m_thread);
     }
     return true;
-}
-
-// ============================================================
-// Print (class defined before MainWindow above for Print::instPrint)
-// ============================================================
-
-// ADDRESS: FIRMWAREEXE 0x0012f334
-// SYMBOL: _ZN5Print13initPrintStepEv
-void Print::initPrintStep()
-{
-    m_autoCalibEveryPrint = getConfigFile()->configFile()->getAutoCalibratonEveryPrint();
-    ui->stepLabel1->setText(tr("Homing"));
-    ui->stepLabel1->setStyleSheet("font:18px;border:0px;color:#FFFFFF;font-weight:bold;");
-    if (m_autoCalibEveryPrint) {
-        ui->stepLabel2->setText(tr("Calibration"));
-        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLabel3->setText(tr("Move to start position"));
-        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLabel4->setText(tr("Preheating"));
-        ui->stepLabel4->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLine_104->show();
-        ui->stepIcon_e8->show();
-        ui->stepLabel4->show();
-    } else {
-        ui->stepLabel2->setText(tr("Move to start position"));
-        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLabel3->setText(tr("Preheating"));
-        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLine_104->hide();
-        ui->stepIcon_e8->hide();
-        ui->stepLabel4->hide();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00131960
-// SYMBOL: _ZN5Print4trimERKSs
-std::string Print::trim(const std::string &str)
-{
-    if (str.empty()) {
-        return str;
-    }
-    std::string::const_iterator first = str.begin();
-    while (first != str.end() && std::isspace(static_cast<unsigned char>(*first))) {
-        ++first;
-    }
-    std::string::const_iterator last = str.end();
-    while ((last - 1) - first > 0 && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
-        --last;
-    }
-    return std::string(first, last);
 }
 
 // ============================================================

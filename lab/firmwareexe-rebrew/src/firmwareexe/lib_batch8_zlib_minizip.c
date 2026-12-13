@@ -1,6 +1,11 @@
 #include <stdint.h>
 #include <stddef.h>
 
+// TU layout: zlib 1.2.11 crc32.c (get_crc_table 0x002a3548, crc_table
+// above) + adler32.c (adler32 0x002a6518) fragments, VA order.
+// Rows: -O2 (rebrew-functions.toml). Keep separate from -O0/-O3 zlib
+// TUs (adler32.c/crc32.c/zutil.c); crc_table is TU-local here.
+
 extern unsigned long adler32_z(unsigned long adler, const unsigned char *buf, size_t len);
 
 static const uint32_t crc_table[256] = {
@@ -70,14 +75,14 @@ static const uint32_t crc_table[256] = {
     0xb40bbe37UL, 0xc30c8ea1UL, 0x5a05df1bUL, 0x2d02ef8dUL,
 };
 
-// ADDRESS: FIRMWAREEXE 0x002a6518
-unsigned long adler32(unsigned long adler, const unsigned char *buf, unsigned int len)
-{
-    return adler32_z(adler, buf, len);
-}
-
 // ADDRESS: FIRMWAREEXE 0x002a3548
 const uint32_t *get_crc_table(void)
 {
     return crc_table;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a6518
+unsigned long adler32(unsigned long adler, const unsigned char *buf, unsigned int len)
+{
+    return adler32_z(adler, buf, len);
 }

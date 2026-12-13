@@ -5,6 +5,9 @@
 // ff_batch8_structs.cpp / ff_batch9_o0_sdk.cpp (StatusDetail) and
 // ff_batch10_net_cloud.cpp (AppPrintingInfo): same sizeof/offsets
 // (all fields 4B on ARM32), pads replaced by evidenced typed members.
+// Rows: -O2 -std=gnu++11 (rebrew-functions.toml), VA order 0x000f83bc,
+// 0x0010afb4, 0x001d19e8. Distinct owners; grouping is by shared
+// std::string-member dtor shape only, not one original TU.
 
 #include <stdint.h>
 #include <string>

@@ -18,6 +18,16 @@ namespace ffsdk {
 
 struct DeviceEvent;
 
+// Forward declarations for VA-ordered blocks below:
+// FileManager::~FileManager calls Utils::isThreadExists;
+// AsyncEntryListParam's callback mentions FileInfo.
+class Utils {
+public:
+    static bool isThreadExists(unsigned long tid);
+};
+
+struct FileInfo;
+
 class Mutex {
 public:
     pthread_mutex_t m_mutex; // 24 bytes
@@ -26,134 +36,6 @@ public:
     void lock();
     void unlock();
 };
-
-class MutexLocker {
-public:
-    Mutex *m_mutex;
-
-    MutexLocker(Mutex *mutex);
-    ~MutexLocker();
-    void relock();
-    void unlock();
-};
-
-// ADDRESS: FIRMWAREEXE 0x00278ea0
-// SYMBOL: _ZN5ffsdk11MutexLockerC1EPNS_5MutexE
-ffsdk::MutexLocker::MutexLocker(Mutex *mutex)
-    : m_mutex(mutex)
-{
-#line 19
-    assert(m_mutex != 0);
-    relock();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00278ee8
-// SYMBOL: _ZN5ffsdk11MutexLockerD1Ev
-ffsdk::MutexLocker::~MutexLocker()
-{
-    unlock();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00278f18
-// SYMBOL: _ZN5ffsdk11MutexLocker6relockEv
-void ffsdk::MutexLocker::relock()
-{
-    if (m_mutex != 0) {
-        m_mutex->lock();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00278f38
-// SYMBOL: _ZN5ffsdk11MutexLocker6unlockEv
-void ffsdk::MutexLocker::unlock()
-{
-    if (m_mutex != 0) {
-        m_mutex->unlock();
-    }
-}
-
-class IOBase {
-public:
-    static int open(const char *path, int flags);
-    static int close(int fd);
-    static int read(int fd, void *buf, unsigned int len);
-    static int write(int fd, const void *buf, unsigned int len);
-};
-
-// ADDRESS: FIRMWAREEXE 0x00278d10
-// SYMBOL: _ZN5ffsdk6IOBase4openEPKci
-int ffsdk::IOBase::open(const char *path, int flags)
-{
-    int ret = 0;
-    while (1) {
-        ret = ::open(path, flags | O_CLOEXEC, 0x777);
-        if (ret >= 0 || errno != EINTR) {
-            break;
-        }
-    }
-    return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00278d54
-// SYMBOL: _ZN5ffsdk6IOBase5closeEi
-int ffsdk::IOBase::close(int fd)
-{
-    int ret = 0;
-    while (1) {
-        ret = ::close(fd);
-        if (ret >= 0 || errno != EINTR) {
-            break;
-        }
-    }
-    return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00278d88
-// SYMBOL: _ZN5ffsdk6IOBase4readEiPvj
-int ffsdk::IOBase::read(int fd, void *buf, unsigned int len)
-{
-    int ret = 0;
-    while (1) {
-        ret = ::read(fd, buf, len);
-        if (ret >= 0 || errno != EINTR) {
-            break;
-        }
-    }
-    return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00278dc4
-// SYMBOL: _ZN5ffsdk6IOBase5writeEiPKvj
-int ffsdk::IOBase::write(int fd, const void *buf, unsigned int len)
-{
-    int ret = 0;
-    while (1) {
-        ret = ::write(fd, buf, len);
-        if (ret >= 0 || errno != EINTR) {
-            break;
-        }
-    }
-    return ret;
-}
-
-class Utils {
-public:
-    static bool isThreadExists(unsigned long tid);
-};
-
-// ADDRESS: FIRMWAREEXE 0x0027b62c
-// SYMBOL: _ZN5ffsdk5Utils14isThreadExistsEm
-bool ffsdk::Utils::isThreadExists(unsigned long tid)
-{
-    if (tid == 0) {
-        return false;
-    }
-    int ret = pthread_kill(tid, 0);
-    if (ret == ESRCH) {
-        return false;
-    }
-    return true;
-}
 
 class CommServer {
 public:
@@ -234,6 +116,45 @@ ffsdk::FileManager::~FileManager()
 
 // Canonical layout (ff_batch9_o0_sdk.cpp/ff_batch11_print_wifi.cpp):
 // f0/f4/f8/s1/s2 are type/size/mtime/name/user (all 4B words on ARM32).
+
+struct AsyncCopyParam {
+    std::string src;
+    std::string dst;
+    std::function<void(int, int)> progressCb;
+    std::function<void(int)> finishCb;
+
+    AsyncCopyParam();
+    ~AsyncCopyParam();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00275458
+ffsdk::AsyncCopyParam::AsyncCopyParam() {}
+
+// ADDRESS: FIRMWAREEXE 0x0027560c
+ffsdk::AsyncCopyParam::~AsyncCopyParam() {}
+
+// Canonical layout (ff_batch9_o0_sdk2.cpp): flags/dir are a/b/c/path
+// (bools at +0x00..0x02, path at +0x04, same 0x04 word slot).
+
+struct AsyncEntryListParam {
+    bool a;        // +0x00
+    bool b;        // +0x01
+    bool c;        // +0x02
+    std::string path; // +0x04
+    std::string filter;
+    std::vector<std::string> exts;
+    std::function<void(int, const std::vector<FileInfo> &)> cb;
+
+    AsyncEntryListParam();
+    ~AsyncEntryListParam();
+};
+
+// ADDRESS: FIRMWAREEXE 0x002754bc
+ffsdk::AsyncEntryListParam::AsyncEntryListParam() {}
+
+// ADDRESS: FIRMWAREEXE 0x002756e0
+ffsdk::AsyncEntryListParam::~AsyncEntryListParam() {}
+
 enum FileType {
     TYPE_NONE = 0,
     TYPE_FILE = 1,
@@ -297,42 +218,114 @@ ffsdk::FileInfo::FileInfo(const FileInfo &other)
 {
 }
 
-struct AsyncCopyParam {
-    std::string src;
-    std::string dst;
-    std::function<void(int, int)> progressCb;
-    std::function<void(int)> finishCb;
-
-    AsyncCopyParam();
-    ~AsyncCopyParam();
+class IOBase {
+public:
+    static int open(const char *path, int flags);
+    static int close(int fd);
+    static int read(int fd, void *buf, unsigned int len);
+    static int write(int fd, const void *buf, unsigned int len);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00275458
-ffsdk::AsyncCopyParam::AsyncCopyParam() {}
+// ADDRESS: FIRMWAREEXE 0x00278d10
+// SYMBOL: _ZN5ffsdk6IOBase4openEPKci
+int ffsdk::IOBase::open(const char *path, int flags)
+{
+    int ret = 0;
+    while (1) {
+        ret = ::open(path, flags | O_CLOEXEC, 0x777);
+        if (ret >= 0 || errno != EINTR) {
+            break;
+        }
+    }
+    return ret;
+}
 
-// ADDRESS: FIRMWAREEXE 0x0027560c
-ffsdk::AsyncCopyParam::~AsyncCopyParam() {}
+// ADDRESS: FIRMWAREEXE 0x00278d54
+// SYMBOL: _ZN5ffsdk6IOBase5closeEi
+int ffsdk::IOBase::close(int fd)
+{
+    int ret = 0;
+    while (1) {
+        ret = ::close(fd);
+        if (ret >= 0 || errno != EINTR) {
+            break;
+        }
+    }
+    return ret;
+}
 
-// Canonical layout (ff_batch9_o0_sdk2.cpp): flags/dir are a/b/c/path
-// (bools at +0x00..0x02, path at +0x04, same 0x04 word slot).
-struct AsyncEntryListParam {
-    bool a;        // +0x00
-    bool b;        // +0x01
-    bool c;        // +0x02
-    std::string path; // +0x04
-    std::string filter;
-    std::vector<std::string> exts;
-    std::function<void(int, const std::vector<FileInfo> &)> cb;
+// ADDRESS: FIRMWAREEXE 0x00278d88
+// SYMBOL: _ZN5ffsdk6IOBase4readEiPvj
+int ffsdk::IOBase::read(int fd, void *buf, unsigned int len)
+{
+    int ret = 0;
+    while (1) {
+        ret = ::read(fd, buf, len);
+        if (ret >= 0 || errno != EINTR) {
+            break;
+        }
+    }
+    return ret;
+}
 
-    AsyncEntryListParam();
-    ~AsyncEntryListParam();
+// ADDRESS: FIRMWAREEXE 0x00278dc4
+// SYMBOL: _ZN5ffsdk6IOBase5writeEiPKvj
+int ffsdk::IOBase::write(int fd, const void *buf, unsigned int len)
+{
+    int ret = 0;
+    while (1) {
+        ret = ::write(fd, buf, len);
+        if (ret >= 0 || errno != EINTR) {
+            break;
+        }
+    }
+    return ret;
+}
+
+class MutexLocker {
+public:
+    Mutex *m_mutex;
+
+    MutexLocker(Mutex *mutex);
+    ~MutexLocker();
+    void relock();
+    void unlock();
 };
 
-// ADDRESS: FIRMWAREEXE 0x002754bc
-ffsdk::AsyncEntryListParam::AsyncEntryListParam() {}
+// ADDRESS: FIRMWAREEXE 0x00278ea0
+// SYMBOL: _ZN5ffsdk11MutexLockerC1EPNS_5MutexE
+ffsdk::MutexLocker::MutexLocker(Mutex *mutex)
+    : m_mutex(mutex)
+{
+#line 19
+    assert(m_mutex != 0);
+    relock();
+}
 
-// ADDRESS: FIRMWAREEXE 0x002756e0
-ffsdk::AsyncEntryListParam::~AsyncEntryListParam() {}
+// ADDRESS: FIRMWAREEXE 0x00278ee8
+// SYMBOL: _ZN5ffsdk11MutexLockerD1Ev
+ffsdk::MutexLocker::~MutexLocker()
+{
+    unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00278f18
+// SYMBOL: _ZN5ffsdk11MutexLocker6relockEv
+void ffsdk::MutexLocker::relock()
+{
+    if (m_mutex != 0) {
+        m_mutex->lock();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00278f38
+// SYMBOL: _ZN5ffsdk11MutexLocker6unlockEv
+void ffsdk::MutexLocker::unlock()
+{
+    if (m_mutex != 0) {
+        m_mutex->unlock();
+    }
+}
 
 class NetworkSocket {
 public:
@@ -357,6 +350,20 @@ ffsdk::NetworkSocket::~NetworkSocket()
 {
     delete m_mutex;
     IOBase::close(m_fd);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0027b62c
+// SYMBOL: _ZN5ffsdk5Utils14isThreadExistsEm
+bool ffsdk::Utils::isThreadExists(unsigned long tid)
+{
+    if (tid == 0) {
+        return false;
+    }
+    int ret = pthread_kill(tid, 0);
+    if (ret == ESRCH) {
+        return false;
+    }
+    return true;
 }
 
 class ZipImpl {
@@ -391,6 +398,7 @@ bool ffsdk::Zip::uncompress(const std::string &src, const std::string &dst, cons
 
 // Canonical layout (ff_batch10_o0_sdk.cpp/ff_batch11_o0_socket.cpp):
 // second member is m_autoClose (ctor param), not m_valid.
+
 class FileHandle {
 public:
     int m_fd;        // +0x00

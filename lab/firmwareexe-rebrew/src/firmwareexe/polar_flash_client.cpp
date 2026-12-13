@@ -4,6 +4,13 @@
 #include <pthread.h>
 #include <string>
 
+// TU layout: consolidated -O2 client/listener TUs in VA order:
+// ServerListener 0x000f9a48..0x0026a920 (body + moc_serverlistener),
+// FlashClient 0x00102a08..0x0026ae64 (body + moc_flashclient),
+// PolarClient 0x0015ef00..0x0026ca28 (body + moc_polarclient).
+// All 66 rows: -O2 (rebrew-functions.toml); moc methods kept with their
+// owning class in this file. Do not merge -O0 ffsdk TUs here.
+
 enum Icon_Type {
     ICON_NONE = 0
 };
@@ -101,6 +108,461 @@ public:
     void setConnectMode(unsigned char mode);
     void setBindStatus(unsigned char status);
 };
+
+// =========================================================================
+// ServerListener (serverlistener.cpp + moc_serverlistener.cpp, moc VA 0x0026a4ac+)
+// =========================================================================
+
+namespace ffsdk {
+struct DeviceEvent;
+class CommServer {
+public:
+    class CommListener {
+    public:
+        virtual ~CommListener();
+        virtual void cmdReceived(const std::string &type, int code, const std::string &param, std::string &resp, bool &closed);
+        virtual void dataReceived(const char *data, int len, bool &ok);
+        virtual void deviceEvent(const DeviceEvent &ev);
+        virtual int cmd_default(const std::string &type, int code, const std::string &param, std::string &resp);
+    };
+};
+} // namespace ffsdk
+
+static const char qt_meta_stringdata_ServerListener[] = "ServerListener\0";
+
+class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
+public:
+    static const QMetaObject staticMetaObject;
+
+    uint8_t pad0[0x70];
+    bool m_multicastCntStatus;      // +0x7c
+    uint8_t pad1[0x03];
+    OrcaMulticast *m_multicast;     // +0x80
+    std::string m_printerName;      // +0x84
+    uint8_t pad2[0x34];
+    int m_heatBeatValue;            // +0xbc
+    uint8_t pad3[0x08];
+    ffsdk::Mutex m_heatBeatMutex;   // +0xc8 (size 0x18 -> 0xe0)
+    ffsdk::Mutex m_multicastMutex;  // +0xe0
+
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+
+    void setHeatBeatValue();
+    int getHeatBeatValue();
+    void setMulticaseCntStatus(bool status);
+    bool getMulticaseCntStatus();
+    void changePrinterName(std::string name);
+    void setMulticaseStatus(OrcaMulticast::ConnectStatus status);
+    void setConnectMode(unsigned char mode);
+    void setBindStatus(unsigned char status);
+    virtual void cmdReceived(const std::string &type, int code, const std::string &param, std::string &resp, bool &closed);
+    virtual void dataReceived(const char *data, int len, bool &ok);
+
+    void sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4);
+    void sig_printAction(std::string _t1);
+    void sig_printSpeed(int _t1);
+    void sig_M601();
+    void sig_M602();
+    void sig_cloudDownloadProgressClose();
+    void sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3);
+    void sig_dialogOneButtonShow(Icon_Type _t1, QString _t2);
+    void sig_showMemoryList();
+    void sig_fileTransferProcessUpdated(int _t1);
+    void sig_changePrinterName();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000f9a48
+// SYMBOL: _ZN14ServerListener16setHeatBeatValueEv
+void ServerListener::setHeatBeatValue()
+{
+    m_heatBeatMutex.lock();
+    m_heatBeatValue++;
+    if (m_heatBeatValue > 9999) {
+        m_heatBeatValue = 0;
+    }
+    m_heatBeatMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f9a74
+// SYMBOL: _ZN14ServerListener16getHeatBeatValueEv
+int ServerListener::getHeatBeatValue()
+{
+    m_heatBeatMutex.lock();
+    int ret = m_heatBeatValue;
+    m_heatBeatMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000fa760
+// SYMBOL: _ZN14ServerListener21setMulticaseCntStatusEb
+void ServerListener::setMulticaseCntStatus(bool status)
+{
+    m_multicastMutex.lock();
+    m_multicastCntStatus = status;
+    m_multicastMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000fa780
+// SYMBOL: _ZN14ServerListener21getMulticaseCntStatusEv
+bool ServerListener::getMulticaseCntStatus()
+{
+    m_multicastMutex.lock();
+    bool ret = m_multicastCntStatus;
+    m_multicastMutex.unlock();
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000fa79c
+// SYMBOL: _ZN14ServerListener17changePrinterNameESs
+void ServerListener::changePrinterName(std::string name)
+{
+    if (m_multicast) {
+        m_printerName = name;
+        m_multicast->setPrinterName(m_printerName);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000fa7c0
+// SYMBOL: _ZN14ServerListener18setMulticaseStatusEN13OrcaMulticast13ConnectStatusE
+void ServerListener::setMulticaseStatus(OrcaMulticast::ConnectStatus status)
+{
+    if (m_multicast) {
+        m_multicast->setStatus(status);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000fa7cc
+// SYMBOL: _ZN14ServerListener14setConnectModeEh
+void ServerListener::setConnectMode(unsigned char mode)
+{
+    if (m_multicast) {
+        m_multicast->setConnectMode(mode);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000fa7d8
+// SYMBOL: _ZN14ServerListener13setBindStatusEh
+void ServerListener::setBindStatus(unsigned char status)
+{
+    if (m_multicast) {
+        m_multicast->setBindStatus(status);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a4ac
+// SYMBOL: _ZNK14ServerListener10metaObjectEv
+const QMetaObject *ServerListener::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a4c0
+// SYMBOL: _ZN14ServerListener19sig_cloudstartprintE7QStringbbb
+void ServerListener::sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
+    QMetaObject::activate(this, &staticMetaObject, 0, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a4f8
+// SYMBOL: _ZN14ServerListener15sig_printActionESs
+void ServerListener::sig_printAction(std::string _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 1, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a518
+// SYMBOL: _ZN14ServerListener14sig_printSpeedEi
+void ServerListener::sig_printSpeed(int _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 2, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a53c
+// SYMBOL: _ZN14ServerListener8sig_M601Ev
+void ServerListener::sig_M601()
+{
+    QMetaObject::activate(this, &staticMetaObject, 3, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a54c
+// SYMBOL: _ZN14ServerListener8sig_M602Ev
+void ServerListener::sig_M602()
+{
+    QMetaObject::activate(this, &staticMetaObject, 4, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a55c
+// SYMBOL: _ZN14ServerListener30sig_cloudDownloadProgressCloseEv
+void ServerListener::sig_cloudDownloadProgressClose()
+{
+    QMetaObject::activate(this, &staticMetaObject, 5, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a56c
+// SYMBOL: _ZN14ServerListener29sig_cloudDownloadProgressShowE7QStringS0_b
+void ServerListener::sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
+    QMetaObject::activate(this, &staticMetaObject, 6, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a598
+// SYMBOL: _ZN14ServerListener23sig_dialogOneButtonShowE9Icon_Type7QString
+void ServerListener::sig_dialogOneButtonShow(Icon_Type _t1, QString _t2)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
+    QMetaObject::activate(this, &staticMetaObject, 7, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a89c
+// SYMBOL: _ZN14ServerListener18sig_showMemoryListEv
+void ServerListener::sig_showMemoryList()
+{
+    QMetaObject::activate(this, &staticMetaObject, 8, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a8ac
+// SYMBOL: _ZN14ServerListener30sig_fileTransferProcessUpdatedEi
+void ServerListener::sig_fileTransferProcessUpdated(int _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 9, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a8d0
+// SYMBOL: _ZN14ServerListener21sig_changePrinterNameEv
+void ServerListener::sig_changePrinterName()
+{
+    QMetaObject::activate(this, &staticMetaObject, 10, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a8e0
+// SYMBOL: _ZN14ServerListener11qt_metacastEPKc
+void *ServerListener::qt_metacast(const char *_clname)
+{
+    if (!_clname) return 0;
+    if (!strcmp(_clname, qt_meta_stringdata_ServerListener))
+        return static_cast<void*>(const_cast<ServerListener*>(this));
+    if (!strcmp(_clname, "ffsdk::CommServer::CommListener"))
+        return static_cast<ffsdk::CommServer::CommListener*>(const_cast<ServerListener*>(this));
+    return QObject::qt_metacast(_clname);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a920
+// SYMBOL: _ZN14ServerListener11qt_metacallEN11QMetaObject4CallEiPPv
+int ServerListener::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 13)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 13;
+    }
+    return _id;
+}
+
+// =========================================================================
+// FlashClient (flashclient.cpp + moc_flashclient.cpp, moc VA 0x0026a950+)
+// =========================================================================
+
+static const char qt_meta_stringdata_FlashClient[] = "FlashClient\0";
+
+class FlashClient : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+
+    uint8_t pad0[0xd8];
+    int m_downloadProgress;       // +0xe0
+    uint8_t pad1[0x18];
+    pthread_mutex_t m_dlMutex;    // +0xfc
+
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+
+    void emitGetRegisterCode();
+    void emitCloudDownloadProgressClose();
+    void setCurrentDownloadProgress(int val);
+    void getCurrentDownloadProgress(int &val);
+    void getShotFromFlash();
+
+    __attribute__((noinline)) void sig_cloudDownloadProgressClose();
+    void sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3);
+    void sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2);
+    void sig_cloudregister_success();
+    void sig_cloudregister_failed();
+    __attribute__((noinline)) void sig_cloudregister_code();
+    void sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4);
+    int sig_downloadfile(StatusRsp *_t1);
+    void sig_printAction(std::string _t1);
+    void sig_printernameorauthtokenchange();
+    __attribute__((noinline)) void sig_getShotFromFlash();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00102a08
+// SYMBOL: _ZN11FlashClient19emitGetRegisterCodeEv
+void FlashClient::emitGetRegisterCode()
+{
+    sig_cloudregister_code();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00102a0c
+// SYMBOL: _ZN11FlashClient30emitCloudDownloadProgressCloseEv
+void FlashClient::emitCloudDownloadProgressClose()
+{
+    MainWindow::instMainWindow->setMainMachineStatus(MACHINE_IDLE);
+    sig_cloudDownloadProgressClose();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00102b20
+// SYMBOL: _ZN11FlashClient26setCurrentDownloadProgressEi
+void FlashClient::setCurrentDownloadProgress(int val)
+{
+    pthread_mutex_lock(&m_dlMutex);
+    m_downloadProgress = val;
+    pthread_mutex_unlock(&m_dlMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00102b40
+// SYMBOL: _ZN11FlashClient26getCurrentDownloadProgressERi
+void FlashClient::getCurrentDownloadProgress(int &val)
+{
+    pthread_mutex_lock(&m_dlMutex);
+    val = m_downloadProgress;
+    pthread_mutex_unlock(&m_dlMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00102b60
+// SYMBOL: _ZN11FlashClient16getShotFromFlashEv
+void FlashClient::getShotFromFlash()
+{
+    sig_getShotFromFlash();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a950
+// SYMBOL: _ZNK11FlashClient10metaObjectEv
+const QMetaObject *FlashClient::metaObject() const
+{
+    return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a964
+// SYMBOL: _ZN11FlashClient30sig_cloudDownloadProgressCloseEv
+void FlashClient::sig_cloudDownloadProgressClose()
+{
+    QMetaObject::activate(this, &staticMetaObject, 0, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a974
+// SYMBOL: _ZN11FlashClient29sig_cloudDownloadProgressShowE7QStringS0_b
+void FlashClient::sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
+    QMetaObject::activate(this, &staticMetaObject, 1, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a9a0
+// SYMBOL: _ZN11FlashClient32sig_cloudDownloadErrorDialogShowE9Icon_Type7QString
+void FlashClient::sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
+    QMetaObject::activate(this, &staticMetaObject, 2, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a9c4
+// SYMBOL: _ZN11FlashClient25sig_cloudregister_successEv
+void FlashClient::sig_cloudregister_success()
+{
+    QMetaObject::activate(this, &staticMetaObject, 3, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a9d4
+// SYMBOL: _ZN11FlashClient24sig_cloudregister_failedEv
+void FlashClient::sig_cloudregister_failed()
+{
+    QMetaObject::activate(this, &staticMetaObject, 4, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a9e4
+// SYMBOL: _ZN11FlashClient22sig_cloudregister_codeEv
+void FlashClient::sig_cloudregister_code()
+{
+    QMetaObject::activate(this, &staticMetaObject, 5, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a9f4
+// SYMBOL: _ZN11FlashClient19sig_cloudstartprintE7QStringbbb
+void FlashClient::sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
+    QMetaObject::activate(this, &staticMetaObject, 6, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026add4
+// SYMBOL: _ZN11FlashClient16sig_downloadfileEP9StatusRsp
+int FlashClient::sig_downloadfile(StatusRsp *_t1)
+{
+    int _t0;
+    void *_a[] = { const_cast<void*>(reinterpret_cast<const void*>(&_t0)), const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 7, _a);
+    return _t0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026adf8
+// SYMBOL: _ZN11FlashClient15sig_printActionESs
+void FlashClient::sig_printAction(std::string _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 8, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026ae18
+// SYMBOL: _ZN11FlashClient32sig_printernameorauthtokenchangeEv
+void FlashClient::sig_printernameorauthtokenchange()
+{
+    QMetaObject::activate(this, &staticMetaObject, 9, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026ae28
+// SYMBOL: _ZN11FlashClient20sig_getShotFromFlashEv
+void FlashClient::sig_getShotFromFlash()
+{
+    QMetaObject::activate(this, &staticMetaObject, 10, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026ae38
+// SYMBOL: _ZN11FlashClient11qt_metacastEPKc
+void *FlashClient::qt_metacast(const char *_clname)
+{
+    if (!_clname) return 0;
+    if (!strcmp(_clname, qt_meta_stringdata_FlashClient))
+        return static_cast<void*>(const_cast<FlashClient*>(this));
+    return QObject::qt_metacast(_clname);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026ae64
+// SYMBOL: _ZN11FlashClient11qt_metacallEN11QMetaObject4CallEiPPv
+int FlashClient::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QObject::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 22)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 22;
+    }
+    return _id;
+}
 
 // =========================================================================
 // PolarClient (polarclient.cpp + moc_polarclient.cpp, moc VA 0x0026c43c+)
@@ -377,457 +839,3 @@ int PolarClient::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     return _id;
 }
 
-// =========================================================================
-// FlashClient (flashclient.cpp + moc_flashclient.cpp, moc VA 0x0026a950+)
-// =========================================================================
-
-static const char qt_meta_stringdata_FlashClient[] = "FlashClient\0";
-
-class FlashClient : public QObject {
-public:
-    static const QMetaObject staticMetaObject;
-
-    uint8_t pad0[0xd8];
-    int m_downloadProgress;       // +0xe0
-    uint8_t pad1[0x18];
-    pthread_mutex_t m_dlMutex;    // +0xfc
-
-    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
-    virtual const QMetaObject *metaObject() const;
-    virtual void *qt_metacast(const char *);
-    virtual int qt_metacall(QMetaObject::Call, int, void **);
-
-    void emitGetRegisterCode();
-    void emitCloudDownloadProgressClose();
-    void setCurrentDownloadProgress(int val);
-    void getCurrentDownloadProgress(int &val);
-    void getShotFromFlash();
-
-    __attribute__((noinline)) void sig_cloudDownloadProgressClose();
-    void sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3);
-    void sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2);
-    void sig_cloudregister_success();
-    void sig_cloudregister_failed();
-    __attribute__((noinline)) void sig_cloudregister_code();
-    void sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4);
-    int sig_downloadfile(StatusRsp *_t1);
-    void sig_printAction(std::string _t1);
-    void sig_printernameorauthtokenchange();
-    __attribute__((noinline)) void sig_getShotFromFlash();
-};
-
-// ADDRESS: FIRMWAREEXE 0x00102a08
-// SYMBOL: _ZN11FlashClient19emitGetRegisterCodeEv
-void FlashClient::emitGetRegisterCode()
-{
-    sig_cloudregister_code();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00102a0c
-// SYMBOL: _ZN11FlashClient30emitCloudDownloadProgressCloseEv
-void FlashClient::emitCloudDownloadProgressClose()
-{
-    MainWindow::instMainWindow->setMainMachineStatus(MACHINE_IDLE);
-    sig_cloudDownloadProgressClose();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00102b20
-// SYMBOL: _ZN11FlashClient26setCurrentDownloadProgressEi
-void FlashClient::setCurrentDownloadProgress(int val)
-{
-    pthread_mutex_lock(&m_dlMutex);
-    m_downloadProgress = val;
-    pthread_mutex_unlock(&m_dlMutex);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00102b40
-// SYMBOL: _ZN11FlashClient26getCurrentDownloadProgressERi
-void FlashClient::getCurrentDownloadProgress(int &val)
-{
-    pthread_mutex_lock(&m_dlMutex);
-    val = m_downloadProgress;
-    pthread_mutex_unlock(&m_dlMutex);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00102b60
-// SYMBOL: _ZN11FlashClient16getShotFromFlashEv
-void FlashClient::getShotFromFlash()
-{
-    sig_getShotFromFlash();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a950
-// SYMBOL: _ZNK11FlashClient10metaObjectEv
-const QMetaObject *FlashClient::metaObject() const
-{
-    return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a964
-// SYMBOL: _ZN11FlashClient30sig_cloudDownloadProgressCloseEv
-void FlashClient::sig_cloudDownloadProgressClose()
-{
-    QMetaObject::activate(this, &staticMetaObject, 0, 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a974
-// SYMBOL: _ZN11FlashClient29sig_cloudDownloadProgressShowE7QStringS0_b
-void FlashClient::sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3)
-{
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
-    QMetaObject::activate(this, &staticMetaObject, 1, _a);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a9a0
-// SYMBOL: _ZN11FlashClient32sig_cloudDownloadErrorDialogShowE9Icon_Type7QString
-void FlashClient::sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2)
-{
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
-    QMetaObject::activate(this, &staticMetaObject, 2, _a);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a9c4
-// SYMBOL: _ZN11FlashClient25sig_cloudregister_successEv
-void FlashClient::sig_cloudregister_success()
-{
-    QMetaObject::activate(this, &staticMetaObject, 3, 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a9d4
-// SYMBOL: _ZN11FlashClient24sig_cloudregister_failedEv
-void FlashClient::sig_cloudregister_failed()
-{
-    QMetaObject::activate(this, &staticMetaObject, 4, 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a9e4
-// SYMBOL: _ZN11FlashClient22sig_cloudregister_codeEv
-void FlashClient::sig_cloudregister_code()
-{
-    QMetaObject::activate(this, &staticMetaObject, 5, 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a9f4
-// SYMBOL: _ZN11FlashClient19sig_cloudstartprintE7QStringbbb
-void FlashClient::sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4)
-{
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
-    QMetaObject::activate(this, &staticMetaObject, 6, _a);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026add4
-// SYMBOL: _ZN11FlashClient16sig_downloadfileEP9StatusRsp
-int FlashClient::sig_downloadfile(StatusRsp *_t1)
-{
-    int _t0;
-    void *_a[] = { const_cast<void*>(reinterpret_cast<const void*>(&_t0)), const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
-    QMetaObject::activate(this, &staticMetaObject, 7, _a);
-    return _t0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026adf8
-// SYMBOL: _ZN11FlashClient15sig_printActionESs
-void FlashClient::sig_printAction(std::string _t1)
-{
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
-    QMetaObject::activate(this, &staticMetaObject, 8, _a);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026ae18
-// SYMBOL: _ZN11FlashClient32sig_printernameorauthtokenchangeEv
-void FlashClient::sig_printernameorauthtokenchange()
-{
-    QMetaObject::activate(this, &staticMetaObject, 9, 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026ae28
-// SYMBOL: _ZN11FlashClient20sig_getShotFromFlashEv
-void FlashClient::sig_getShotFromFlash()
-{
-    QMetaObject::activate(this, &staticMetaObject, 10, 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026ae38
-// SYMBOL: _ZN11FlashClient11qt_metacastEPKc
-void *FlashClient::qt_metacast(const char *_clname)
-{
-    if (!_clname) return 0;
-    if (!strcmp(_clname, qt_meta_stringdata_FlashClient))
-        return static_cast<void*>(const_cast<FlashClient*>(this));
-    return QObject::qt_metacast(_clname);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026ae64
-// SYMBOL: _ZN11FlashClient11qt_metacallEN11QMetaObject4CallEiPPv
-int FlashClient::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
-{
-    _id = QObject::qt_metacall(_c, _id, _a);
-    if (_id < 0)
-        return _id;
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 22)
-            qt_static_metacall(this, _c, _id, _a);
-        _id -= 22;
-    }
-    return _id;
-}
-
-// =========================================================================
-// ServerListener (serverlistener.cpp + moc_serverlistener.cpp, moc VA 0x0026a4ac+)
-// =========================================================================
-
-namespace ffsdk {
-struct DeviceEvent;
-class CommServer {
-public:
-    class CommListener {
-    public:
-        virtual ~CommListener();
-        virtual void cmdReceived(const std::string &type, int code, const std::string &param, std::string &resp, bool &closed);
-        virtual void dataReceived(const char *data, int len, bool &ok);
-        virtual void deviceEvent(const DeviceEvent &ev);
-        virtual int cmd_default(const std::string &type, int code, const std::string &param, std::string &resp);
-    };
-};
-} // namespace ffsdk
-
-static const char qt_meta_stringdata_ServerListener[] = "ServerListener\0";
-
-class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
-public:
-    static const QMetaObject staticMetaObject;
-
-    uint8_t pad0[0x70];
-    bool m_multicastCntStatus;      // +0x7c
-    uint8_t pad1[0x03];
-    OrcaMulticast *m_multicast;     // +0x80
-    std::string m_printerName;      // +0x84
-    uint8_t pad2[0x34];
-    int m_heatBeatValue;            // +0xbc
-    uint8_t pad3[0x08];
-    ffsdk::Mutex m_heatBeatMutex;   // +0xc8 (size 0x18 -> 0xe0)
-    ffsdk::Mutex m_multicastMutex;  // +0xe0
-
-    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
-    virtual const QMetaObject *metaObject() const;
-    virtual void *qt_metacast(const char *);
-    virtual int qt_metacall(QMetaObject::Call, int, void **);
-
-    void setHeatBeatValue();
-    int getHeatBeatValue();
-    void setMulticaseCntStatus(bool status);
-    bool getMulticaseCntStatus();
-    void changePrinterName(std::string name);
-    void setMulticaseStatus(OrcaMulticast::ConnectStatus status);
-    void setConnectMode(unsigned char mode);
-    void setBindStatus(unsigned char status);
-    virtual void cmdReceived(const std::string &type, int code, const std::string &param, std::string &resp, bool &closed);
-    virtual void dataReceived(const char *data, int len, bool &ok);
-
-    void sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4);
-    void sig_printAction(std::string _t1);
-    void sig_printSpeed(int _t1);
-    void sig_M601();
-    void sig_M602();
-    void sig_cloudDownloadProgressClose();
-    void sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3);
-    void sig_dialogOneButtonShow(Icon_Type _t1, QString _t2);
-    void sig_showMemoryList();
-    void sig_fileTransferProcessUpdated(int _t1);
-    void sig_changePrinterName();
-};
-
-// ADDRESS: FIRMWAREEXE 0x000f9a48
-// SYMBOL: _ZN14ServerListener16setHeatBeatValueEv
-void ServerListener::setHeatBeatValue()
-{
-    m_heatBeatMutex.lock();
-    m_heatBeatValue++;
-    if (m_heatBeatValue > 9999) {
-        m_heatBeatValue = 0;
-    }
-    m_heatBeatMutex.unlock();
-}
-
-// ADDRESS: FIRMWAREEXE 0x000f9a74
-// SYMBOL: _ZN14ServerListener16getHeatBeatValueEv
-int ServerListener::getHeatBeatValue()
-{
-    m_heatBeatMutex.lock();
-    int ret = m_heatBeatValue;
-    m_heatBeatMutex.unlock();
-    return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x000fa760
-// SYMBOL: _ZN14ServerListener21setMulticaseCntStatusEb
-void ServerListener::setMulticaseCntStatus(bool status)
-{
-    m_multicastMutex.lock();
-    m_multicastCntStatus = status;
-    m_multicastMutex.unlock();
-}
-
-// ADDRESS: FIRMWAREEXE 0x000fa780
-// SYMBOL: _ZN14ServerListener21getMulticaseCntStatusEv
-bool ServerListener::getMulticaseCntStatus()
-{
-    m_multicastMutex.lock();
-    bool ret = m_multicastCntStatus;
-    m_multicastMutex.unlock();
-    return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x000fa79c
-// SYMBOL: _ZN14ServerListener17changePrinterNameESs
-void ServerListener::changePrinterName(std::string name)
-{
-    if (m_multicast) {
-        m_printerName = name;
-        m_multicast->setPrinterName(m_printerName);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000fa7c0
-// SYMBOL: _ZN14ServerListener18setMulticaseStatusEN13OrcaMulticast13ConnectStatusE
-void ServerListener::setMulticaseStatus(OrcaMulticast::ConnectStatus status)
-{
-    if (m_multicast) {
-        m_multicast->setStatus(status);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000fa7cc
-// SYMBOL: _ZN14ServerListener14setConnectModeEh
-void ServerListener::setConnectMode(unsigned char mode)
-{
-    if (m_multicast) {
-        m_multicast->setConnectMode(mode);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000fa7d8
-// SYMBOL: _ZN14ServerListener13setBindStatusEh
-void ServerListener::setBindStatus(unsigned char status)
-{
-    if (m_multicast) {
-        m_multicast->setBindStatus(status);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a4ac
-// SYMBOL: _ZNK14ServerListener10metaObjectEv
-const QMetaObject *ServerListener::metaObject() const
-{
-    return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a4c0
-// SYMBOL: _ZN14ServerListener19sig_cloudstartprintE7QStringbbb
-void ServerListener::sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4)
-{
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
-    QMetaObject::activate(this, &staticMetaObject, 0, _a);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a4f8
-// SYMBOL: _ZN14ServerListener15sig_printActionESs
-void ServerListener::sig_printAction(std::string _t1)
-{
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
-    QMetaObject::activate(this, &staticMetaObject, 1, _a);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a518
-// SYMBOL: _ZN14ServerListener14sig_printSpeedEi
-void ServerListener::sig_printSpeed(int _t1)
-{
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
-    QMetaObject::activate(this, &staticMetaObject, 2, _a);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a53c
-// SYMBOL: _ZN14ServerListener8sig_M601Ev
-void ServerListener::sig_M601()
-{
-    QMetaObject::activate(this, &staticMetaObject, 3, 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a54c
-// SYMBOL: _ZN14ServerListener8sig_M602Ev
-void ServerListener::sig_M602()
-{
-    QMetaObject::activate(this, &staticMetaObject, 4, 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a55c
-// SYMBOL: _ZN14ServerListener30sig_cloudDownloadProgressCloseEv
-void ServerListener::sig_cloudDownloadProgressClose()
-{
-    QMetaObject::activate(this, &staticMetaObject, 5, 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a56c
-// SYMBOL: _ZN14ServerListener29sig_cloudDownloadProgressShowE7QStringS0_b
-void ServerListener::sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3)
-{
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
-    QMetaObject::activate(this, &staticMetaObject, 6, _a);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a598
-// SYMBOL: _ZN14ServerListener23sig_dialogOneButtonShowE9Icon_Type7QString
-void ServerListener::sig_dialogOneButtonShow(Icon_Type _t1, QString _t2)
-{
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
-    QMetaObject::activate(this, &staticMetaObject, 7, _a);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a89c
-// SYMBOL: _ZN14ServerListener18sig_showMemoryListEv
-void ServerListener::sig_showMemoryList()
-{
-    QMetaObject::activate(this, &staticMetaObject, 8, 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a8ac
-// SYMBOL: _ZN14ServerListener30sig_fileTransferProcessUpdatedEi
-void ServerListener::sig_fileTransferProcessUpdated(int _t1)
-{
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
-    QMetaObject::activate(this, &staticMetaObject, 9, _a);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a8d0
-// SYMBOL: _ZN14ServerListener21sig_changePrinterNameEv
-void ServerListener::sig_changePrinterName()
-{
-    QMetaObject::activate(this, &staticMetaObject, 10, 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a8e0
-// SYMBOL: _ZN14ServerListener11qt_metacastEPKc
-void *ServerListener::qt_metacast(const char *_clname)
-{
-    if (!_clname) return 0;
-    if (!strcmp(_clname, qt_meta_stringdata_ServerListener))
-        return static_cast<void*>(const_cast<ServerListener*>(this));
-    if (!strcmp(_clname, "ffsdk::CommServer::CommListener"))
-        return static_cast<ffsdk::CommServer::CommListener*>(const_cast<ServerListener*>(this));
-    return QObject::qt_metacast(_clname);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a920
-// SYMBOL: _ZN14ServerListener11qt_metacallEN11QMetaObject4CallEiPPv
-int ServerListener::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
-{
-    _id = QObject::qt_metacall(_c, _id, _a);
-    if (_id < 0)
-        return _id;
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 13)
-            qt_static_metacall(this, _c, _id, _a);
-        _id -= 13;
-    }
-    return _id;
-}
