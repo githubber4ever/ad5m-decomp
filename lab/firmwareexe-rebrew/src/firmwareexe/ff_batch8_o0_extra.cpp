@@ -35,7 +35,8 @@ public:
     virtual ~CommServer();
 };
 
-// 0x002724f0
+// ADDRESS: FIRMWAREEXE 0x002724f0
+// SYMBOL: _ZN5ffsdk10CommServerC1Ev
 CommServer::CommServer()
     : m_mode(MODE_NONE), m_mutex(new Mutex()), m_listener(0)
 {
@@ -55,7 +56,8 @@ struct AsyncCopyParam {
     ~AsyncCopyParam();
 };
 
-// 0x00275590
+// ADDRESS: FIRMWAREEXE 0x00275590
+// SYMBOL: _ZN5ffsdk14AsyncCopyParamC1ERKS0_
 AsyncCopyParam::AsyncCopyParam(const AsyncCopyParam &other) = default;
 
 struct AsyncEntryListParam {
@@ -70,7 +72,8 @@ struct AsyncEntryListParam {
     AsyncEntryListParam(const AsyncEntryListParam &other);
 };
 
-// 0x00275644
+// ADDRESS: FIRMWAREEXE 0x00275644
+// SYMBOL: _ZN5ffsdk19AsyncEntryListParamC1ERKS0_
 AsyncEntryListParam::AsyncEntryListParam(const AsyncEntryListParam &other) = default;
 
 class FileManager {
@@ -80,7 +83,8 @@ public:
                     const std::function<void(int, int)> &progressCb);
 };
 
-// 0x002746b8
+// ADDRESS: FIRMWAREEXE 0x002746b8
+// SYMBOL: _ZN5ffsdk11FileManager6renameERKSsS2_
 int FileManager::rename(const std::string &oldPath, const std::string &newPath)
 {
     if (::rename(oldPath.c_str(), newPath.c_str()) != 0) {
@@ -92,7 +96,8 @@ int FileManager::rename(const std::string &oldPath, const std::string &newPath)
     return 0;
 }
 
-// 0x0027524c
+// ADDRESS: FIRMWAREEXE 0x0027524c
+// SYMBOL: _ZN5ffsdk15asyncCopyThreadEPv
 void *asyncCopyThread(void *arg)
 {
     AsyncCopyParam param(*((AsyncCopyParam *)arg));
@@ -111,7 +116,8 @@ public:
     static std::string trim(const std::string &str);
 };
 
-// 0x0027aebc
+// ADDRESS: FIRMWAREEXE 0x0027aebc
+// SYMBOL: _ZN5ffsdk5Utils8leftTrimERKSs
 std::string Utils::leftTrim(const std::string &str)
 {
     size_t start = 0;
@@ -121,7 +127,8 @@ std::string Utils::leftTrim(const std::string &str)
     return str.substr(start);
 }
 
-// 0x0027af18
+// ADDRESS: FIRMWAREEXE 0x0027af18
+// SYMBOL: _ZN5ffsdk5Utils9rightTrimERKSs
 std::string Utils::rightTrim(const std::string &str)
 {
     size_t end = str.size();
@@ -131,7 +138,8 @@ std::string Utils::rightTrim(const std::string &str)
     return str.substr(0, end);
 }
 
-// 0x0027af74
+// ADDRESS: FIRMWAREEXE 0x0027af74
+// SYMBOL: _ZN5ffsdk5Utils4trimERKSs
 std::string Utils::trim(const std::string &str)
 {
     size_t start = 0;
@@ -156,7 +164,8 @@ public:
     int saveRegistrationCodeToLocal(const std::string &path, const std::string &code);
 };
 
-// 0x002c7498
+// ADDRESS: FIRMWAREEXE 0x002c7498
+// SYMBOL: _ZN11CloudClient27saveRegistrationCodeToLocalERKSsS1_
 int CloudClient::saveRegistrationCodeToLocal(const std::string &path, const std::string &code)
 {
     std::ofstream ofs;
@@ -215,7 +224,8 @@ public:
     void downloadCB(int code, const std::string &msg);
 };
 
-// 0x002cb9b0
+// ADDRESS: FIRMWAREEXE 0x002cb9b0
+// SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERKNS_10CheckParamERKSt8functionIFvRKNS_17PackageUpdateInfoEEE
 int UpdateServerImpl::checkUpdate(const CheckParam &param,
                                   const std::function<void(const PackageUpdateInfo &)> &cb)
 {
@@ -235,7 +245,8 @@ int UpdateServerImpl::checkUpdate(const CheckParam &param,
     return 0;
 }
 
-// 0x002ce64c
+// ADDRESS: FIRMWAREEXE 0x002ce64c
+// SYMBOL: _ZN10ffupserver18downloadThreadFuncEPv
 void *downloadThreadFunc(void *arg)
 {
     UpdateServerImpl *impl = (UpdateServerImpl *)arg;
@@ -264,7 +275,8 @@ struct ProgressCtx {
     void *ctx;                              // +0x18
 };
 
-// 0x002d2fb8
+// ADDRESS: FIRMWAREEXE 0x002d2fb8
+// SYMBOL: _ZN10ffupserver10progressCBEPvdddd
 int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow)
 {
     (void)ultotal;
