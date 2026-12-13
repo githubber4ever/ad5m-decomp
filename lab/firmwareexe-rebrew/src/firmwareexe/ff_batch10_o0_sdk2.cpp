@@ -192,11 +192,11 @@ struct MemoryStruct {
     size_t cap;
 };
 
-extern int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow);
-extern int kernelDownloadCB(void *ctx, double dlTotal, double dlNow);
-extern int controlDownloadCB(void *ctx, double dlTotal, double dlNow);
-extern int libraryDownloadCB(void *ctx, double dlTotal, double dlNow);
-extern int softwareDownloadCB(void *ctx, double dlTotal, double dlNow);
+int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow);
+int kernelDownloadCB(void *ctx, double dlTotal, double dlNow);
+int controlDownloadCB(void *ctx, double dlTotal, double dlNow);
+int libraryDownloadCB(void *ctx, double dlTotal, double dlNow);
+int softwareDownloadCB(void *ctx, double dlTotal, double dlNow);
 
 class NetworkManager {
 public:
