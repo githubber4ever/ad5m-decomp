@@ -1,8 +1,16 @@
 #!/bin/sh
 # /etc/init.d/rcK — Stop all init scripts in /etc/init.d in reverse numerical order.
 
-for i in $(ls -r /etc/init.d/S??* 2>/dev/null); do
-    [ ! -f "$i" ] && continue
+# Collect S??* in ascending glob order, then replay in reverse.
+# Avoids `ls` output parsing (word-splitting breaks names with spaces).
+rev=""
+for i in /etc/init.d/S??*; do
+    [ -f "$i" ] || continue
+    rev="${i}
+${rev}"
+done
+
+printf '%s' "$rev" | while IFS= read -r i; do
     case "$i" in
         *.sh)
             (

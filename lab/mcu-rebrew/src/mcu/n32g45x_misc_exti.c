@@ -39,7 +39,7 @@ void SysTick_CLKSourceConfig(uint32_t SysTick_CLKSource) {
 }
 
 // ADDRESS: MCU 0x08007364
-/* Nationstech N32G45x StdPeriph SDK (136 B, LIBRARY) */
+/* Nationstech N32G45x StdPeriph SDK (136 B) */
 __attribute__((optimize("no-shrink-wrap")))
 void EXTI_InitPeripheral(EXTI_InitType *EXTI_InitStruct) {
     uint32_t tmp = 0;
