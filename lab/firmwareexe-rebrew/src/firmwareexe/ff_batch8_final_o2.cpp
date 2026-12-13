@@ -59,6 +59,14 @@ public:
     void setGeometry(const QRect &r);
 };
 
+// _ZTI15WaitMovieDialog @0x3d8a4c (12B, .rodata) base word 0x6a17f0 =
+// _ZTI7QDialog. QDialog adds no data members and setVisible overrides
+// the QWidget slot above, so close()/setVisible codegen is unchanged.
+class QDialog : public QWidget {
+public:
+    void setVisible(bool visible);
+};
+
 class QAbstractButton : public QWidget {
 public:
     void setChecked(bool checked);
@@ -145,7 +153,7 @@ public:
 // @0xdc678 and ff_batch11_dialogs.cpp GuiderWifi::openOneLabelDialog
 // @0x00237754, both load 0x6a1dfc). Declared via WaitMovieDialog below
 // so the reference emits the same anchor as the sibling TUs.
-class WaitMovieDialog : public QWidget {
+class WaitMovieDialog : public QDialog {
 public:
     static WaitMovieDialog *instWaitMovieDialog;
 };

@@ -10,11 +10,10 @@ namespace OSS {
 // inline them away. _S is std::string (SSs, ARM PLT stub 0x2eac8,
 // blx); _M is std::map<string,string,...> (bl to map C1). Mixed-member
 // ctors (Error, LifecycleRule, ...) need both to match bl vs blx.
-// _VBase is used only by _SL/_SR below; none of the classes in this TU
-// have a _ZTV* in firmwareExe .symtab (no vtable in .rodata/.data.rel.ro).
+// None of the classes in this TU have a _ZTV* in firmwareExe .symtab
+// (no vtable in .rodata/.data.rel.ro), so no polymorphic base stub.
 struct _M { uint32_t d_; _M(); };
 struct _S { uint32_t d_; _S(); };
-class _VBase { public: _VBase(); virtual ~_VBase(); };
 
 class ObjectMetaData {
 public:

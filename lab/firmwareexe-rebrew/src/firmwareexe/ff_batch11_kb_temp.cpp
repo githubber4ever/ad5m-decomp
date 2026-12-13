@@ -801,7 +801,12 @@ enum ShowCameraImageVideo {
     ShowCameraImageVideo_Video = 1
 };
 
-class ShowCameraPicture : public QWidget {
+// _ZTI17ShowCameraPicture @0x3deba4 (12B, .rodata) base word 0x6a17f0
+// = _ZTI7QDialog; staticMetaObject @0x3de8f8 superdata 0x6a14c8 =
+// _ZN7QDialog16staticMetaObjectE. QDialog adds no data members, so
+// pad14 offsets below are unchanged; show() still resolves to
+// QWidget::show via QDialog.
+class ShowCameraPicture : public QDialog {
 public:
     static ShowCameraPicture *instShowCameraPicture;
     uint8_t pad14[0x80 - 0x14];
@@ -865,7 +870,11 @@ public:
 };
 }
 
-class Settings : public QWidget {
+// _ZTI8Settings @0x3d5f00 (12B, .rodata) base word 0x6a17f0 =
+// _ZTI7QDialog; staticMetaObject @0x3d5370 superdata 0x6a14c8 =
+// _ZN7QDialog16staticMetaObjectE. QDialog adds no data members, so
+// m_serial/ui offsets below are unchanged.
+class Settings : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
