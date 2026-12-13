@@ -11,7 +11,8 @@ implemented in-file from the published layouts in
   stamp word ``0x5f0a6c39`` substituted while summing, length at 16.
 * TOC1: ``sunxi-package`` header (64 B), 368 B items, additive checksum
   at 20 with the same stamp, terminal tags ``0x3b45494d`` / ``0x3b454949``,
-  members ``u-boot`` / ``optee`` / ``dtb`` with run-address 0, type 3.
+  members ``u-boot`` / ``optee`` / ``dtb`` with encrypt 0, type 3,
+  run-address and index 0.
 
 Extraction writes a reference-only bundle (``boot0.bin``, ``u-boot.bin``,
 ``optee.bin``, ``dtb.bin``, ``manifest.json``) and never overwrites an
@@ -106,7 +107,11 @@ class _Extractor:
             name = rec[0].rstrip(b'\0').decode('ascii', 'replace')
             if name != expected:
                 raise ValueError(f'toc1: member {i} is {name!r}, expected {expected}')
-            start, size, run_addr, encrypt, mtype = rec[1], rec[2], rec[3], rec[4], rec[5]
+            # Item wire order after the name (pack-stock-toc1.py):
+            # data_offset, data_len, encrypt, type, run_addr, index.
+            start, size, encrypt, mtype, run_addr = rec[1], rec[2], rec[3], rec[4], rec[5]
+            if encrypt != 0 or run_addr != 0 or rec[6] != 0:
+                raise ValueError(f'toc1: member {expected} not a plain unencrypted item')
             if rec[-1] != ITEM_END_MAGIC:
                 raise ValueError(f'toc1: member {expected} bad end magic')
             if start + size > toc_length:
