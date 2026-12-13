@@ -47,7 +47,9 @@ def reference_dtb(image):
     start = 0x600
     while (offset := image.find(FDT_MAGIC, start)) != -1:
         start = offset + 4
-        if offset % 4 or offset + 40 > len(image):
+        # The appended DTB starts immediately after the core, so its offset
+        # need not be word-aligned when the core length is not a multiple of 4.
+        if offset + 40 > len(image):
             continue
         length = struct.unpack_from('>I', image, offset + 4)[0]
         if not 56 <= length <= len(image) - offset:

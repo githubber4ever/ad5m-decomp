@@ -61,7 +61,11 @@ run_usb_recovery() {
             mkdir -p "$DATA_MNT/update"
             # Reject absolute / parent-traversal entries before extracting a
             # USB-supplied archive (busybox tar does not sandbox -C writes).
-            if tar -tzf "$pkg" 2>/dev/null | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
+            # Also reject symlink/hardlink entries: their targets are not
+            # shown by `tar -tzf`, and a later entry written through a
+            # symlink would escape "$DATA_MNT/update".
+            if tar -tzf "$pkg" 2>/dev/null | grep -Eq '(^/|(^|/)\.\.(/|$))' || \
+               tar -tvzf "$pkg" 2>/dev/null | grep -Eq '^[lh]'; then
                 echo "auto_run.sh: refusing USB archive with unsafe paths: $pkg" >&2
                 umount "$USB_MNT" 2>/dev/null || true
                 break
