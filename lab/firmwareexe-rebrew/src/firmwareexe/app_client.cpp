@@ -58,12 +58,21 @@ struct AppDelayVideoInfo {
     std::string s_4; // +0x10
 };
 
-class WaitMovieDialog {
+class QWidget {
 public:
-    // _ZN15WaitMovieDialog19instWaitMovieDialogE (settings_ui.cpp,
-    // ff_batch11_mainwindow.cpp): md5-check dialog is the shared singleton.
-    static WaitMovieDialog *instWaitMovieDialog;
     void close();
+};
+
+class WaitMovieDialog : public QWidget {
+public:
+    // _ZN15WaitMovieDialog19instWaitMovieDialogE @0x6a1dfc, 4B .bss sec26
+    // (firmwareExe .symtab): md5-check dialog is the shared singleton.
+    // close() is inherited QWidget::close (_ZN7QWidget5closeEv, UND Qt):
+    // doEndCheckMd5 (0x1b1ae0) calls its PLT, and no
+    // _ZN15WaitMovieDialog5closeEv exists in .symtab/.dynsym. Superclass
+    // is QDialog per _ZTI15WaitMovieDialog base _ZTI7QDialog; QWidget
+    // stub suffices here (no virtual call in this TU).
+    static WaitMovieDialog *instWaitMovieDialog;
 };
 
 class AppClient {
