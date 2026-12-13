@@ -11,7 +11,7 @@ struct sched_state {
 #define SF_DONE 0
 #define SF_RESCHEDULE 1
 
-extern struct sched_state SchedStatus;
+static struct sched_state SchedStatus;
 extern uint32_t shutdown_jmp_buf[16];
 extern struct timer deleted_timer;
 extern struct timer periodic_timer;
@@ -81,7 +81,8 @@ void sched_del_timer(struct timer *del) {
     irq_restore(flag);
 }
 
-/* 0x08002b2c (near-match: 116/124 B) */
+// ADDRESS: MCU 0x08002b2c
+// ADDRESS: EBOARD 0x08012490
 uint32_t sched_timer_dispatch(void) {
     struct timer *t = SchedStatus.timer_list;
     uint_fast8_t res;

@@ -71,25 +71,29 @@ void command_config_st7920(uint32_t *args) {
         s->cmd_wait_ticks = cmd_delay_ticks - diff;
 }
 
-static void __attribute__((noinline))
-st7920_xmit(struct st7920 *s, uint8_t len, uint8_t *data) {
-    uint8_t b = *data++;
-    uint32_t last_cmd_time = s->last_cmd_time;
-    uint32_t wait_ticks = s->sync_wait_ticks;
+static inline uint32_t
+st7920_xmit_one(struct st7920 *s, uint8_t b, uint32_t last_cmd_time, uint32_t wait_ticks) {
     st7920_xmit_byte(s, b & 0xf0);
     while (wait_ticks > timer_read_time() - last_cmd_time)
         irq_poll();
     st7920_xmit_byte(s, (b << 4) & 0xf0);
-    last_cmd_time = timer_read_time();
-    wait_ticks = s->cmd_wait_ticks;
-    while (--len) {
-        b = *data++;
-        st7920_xmit_byte(s, b & 0xf0);
-        while (wait_ticks > timer_read_time() - last_cmd_time)
-            irq_poll();
-        st7920_xmit_byte(s, (b << 4) & 0xf0);
-        last_cmd_time = timer_read_time();
-    }
+    return timer_read_time();
+}
+
+static inline uint32_t
+st7920_xmit_rest(struct st7920 *s, uint8_t len, uint8_t *data, uint32_t last_cmd_time, uint32_t wait_ticks) {
+    while (--len)
+        last_cmd_time = st7920_xmit_one(s, *data++, last_cmd_time, wait_ticks);
+    return last_cmd_time;
+}
+
+// ADDRESS: MCU 0x08002414
+// ADDRESS: EBOARD 0x08011d78
+static void __attribute__((noinline))
+st7920_xmit(struct st7920 *s, uint8_t len, uint8_t *data) {
+    uint32_t last_cmd_time = st7920_xmit_one(s, *data++, s->last_cmd_time, s->sync_wait_ticks);
+    uint32_t wait_ticks = s->cmd_wait_ticks;
+    last_cmd_time = st7920_xmit_rest(s, len, data, last_cmd_time, wait_ticks);
     s->last_cmd_time = last_cmd_time;
 }
 

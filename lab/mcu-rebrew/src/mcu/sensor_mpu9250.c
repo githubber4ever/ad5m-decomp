@@ -104,7 +104,8 @@ static inline uint16_t mpu9250_read_fifo_bytes(struct mpu9250 *mp) {
     return (hi << 8) | fifo[1];
 }
 
-/* 0x080033b8 / 0x08012d00 (near-match: epilogue crossjump diff) */
+// ADDRESS: MCU 0x080033b8
+// ADDRESS: EBOARD 0x08012d00
 void mpu9250_query(struct mpu9250 *mp, uint8_t oid) {
     uint16_t fifo_bytes = mpu9250_read_fifo_bytes(mp);
     if (fifo_bytes >= 512 - BYTES_PER_SAMPLE)
@@ -120,7 +121,9 @@ void mpu9250_query(struct mpu9250 *mp, uint8_t oid) {
         mp->data_count += to_read;
         if (mp->data_count + BYTES_PER_SAMPLE > BYTES_PER_BLOCK)
             mpu9250_report(mp, oid);
-        if (fifo_bytes / BYTES_PER_SAMPLE > to_read / BYTES_PER_SAMPLE) {
+        if (__builtin_expect_with_probability(
+                fifo_bytes / BYTES_PER_SAMPLE > to_read / BYTES_PER_SAMPLE,
+                1, 0.6)) {
             sched_wake_task(&mpu9250_wake);
             return;
         }

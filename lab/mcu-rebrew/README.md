@@ -14,22 +14,22 @@ Both targets build from a **single unified Rebrew shared-source tree** ([`src/mc
 | Metric | Value | Notes |
 |---|---|---|
 | **Target binary (`Mainboard-20230831.bin`)** | **38,812 B** (`31,144 B` `.text`, `0x08000000`) | Wrapped as `Mainboard-20230831.elf` (`arch = "arm32-thumb"`), SHA-256 `8b5d42a7…`, 335 discovered functions (`31,016 B` code) |
-| **FlashForge Custom & Modified (`FUNCTION`)** | **81 functions — 26 EXACT + 55 RELOC (100.0%)** | **8,460 B** across 13 TUs (`ff_lookup.c`, `ff_uart_dma.c`, `ff_spi_i2c_pwm.c`, `ff_system.c`, `ff_gpio_adc.c`, `ff_loadcell_tvoc.c`, `ff_main.c`, `armcm_timer.c`, `n32g45x_it.c`, plus 4 FlashForge-modified Klipper hooks: `sched_main`, `buttons_event`, `analog_in_event`, `command_config_thermocouple`) |
-| **Upstream Klipper v0.11.0 Core (`LIBRARY`)** | **160 functions — 12 EXACT + 148 RELOC (100.0%)** | **13,520 B** across 25 TUs (`note = "Klipper v0.11.0"`) |
+| **FlashForge Custom & Modified (`FUNCTION`)** | **82 functions — 26 EXACT + 56 RELOC (100.0%)** | **8,620 B** across 14 TUs (`ff_lookup.c`, `ff_uart_dma.c`, `ff_spi_i2c_pwm.c`, `ff_system.c`, `ff_gpio_adc.c`, `ff_loadcell_tvoc.c`, `ff_main.c`, `armcm_timer.c`, `n32g45x_it.c`, plus 5 FlashForge-modified Klipper hooks: `sched_main`, `buttons_event`, `analog_in_event`, `command_config_thermocouple`, `command_finalize_config` 1024-move cap) |
+| **Upstream Klipper v0.11.0 Core (`LIBRARY`)** | **166 functions — 12 EXACT + 154 RELOC (100.0%)** | **14,442 B** across 25 TUs (`note = "Klipper v0.11.0"`) |
 | **Vendor SDK & C Runtime (`LIBRARY`)** | **51 functions — 44 EXACT + 7 RELOC (100.0%)** | **3,606 B** across 10 TUs: **Nationstech N32G45x StdPeriph SDK** (47 / `41 EXACT + 6 RELOC` / 3,438 B across 9 TUs) + **`newlib-nano`** (4 / `3 EXACT + 1 RELOC` / 168 B in `newlib_crt.c`) |
-| **Total Matched (`mainboard`)** | **292 / 292 (100.0%) — 82 EXACT + 210 RELOC** | **25,586 / 31,144 B (82.15% of `.text`; 65.92% of `38,812 B` flash)** across 41 TUs |
-| **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --target mainboard --all --no-promote`: `292 functions tested across 41 file(s)`, `EXACT 82 (28.0%)`, `RELOC 210 (71.9%)`, `No status changes.` |
+| **Total Matched (`mainboard`)** | **299 / 299 (100.0%) — 82 EXACT + 217 RELOC** | **26,668 / 31,144 B (85.63% of `.text`; 68.71% of `38,812 B` flash)** across 41 TUs |
+| **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --target mainboard --all --no-promote`: `299 functions tested across 41 file(s)`, `EXACT 82 (27.4%)`, `RELOC 217 (72.5%)`, `No status changes.` |
 
 ### Target 2: `eboard` (`Eboard-20231012.hex`, `module = "EBOARD"`)
 
 | Metric | Value | Notes |
 |---|---|---|
 | **Target binary (`Eboard-20231012.hex`)** | **33,608 B** (`25,992 B` `.text`, `0x08010000`) | `94,590 B` Intel HEX (`c8621a42…`) -> decoded `33,608 B` (`fd56bf0b…`), wrapped as `Eboard-20231012.elf`, 300 discovered functions (`25,902 B` code) |
-| **FlashForge Custom & Modified (`FUNCTION`)** | **70 functions — 26 EXACT + 44 RELOC (100.0%)** | **7,148 B** across 13 TUs (57 shared twins + 13 `#ifdef BOARD_EBOARD` deltas: `analog_in_event` hotend thermistor safety interlock, `buttons_event`, `sched_main`, `command_config_thermocouple`, `thermocouple_task`, `console_task` 32-byte magic callback, `ctr_run_initfuncs`, `ctr_run_taskfuncs`, `EXTI15_10_IRQHandler`, `ff_swtimer_init`, `ff_swtimer_poll`, `ff_eboard_led_init`, `serial_init`) |
-| **Upstream Klipper v0.11.0 Core (`LIBRARY`)** | **161 functions — 14 EXACT + 147 RELOC (100.0%)** | **13,428 B** across 25 TUs (`note = "Klipper v0.11.0"`; 159 shared twins + Eboard IWDG `watchdog_init` & `watchdog_reset`) |
+| **FlashForge Custom & Modified (`FUNCTION`)** | **71 functions — 26 EXACT + 45 RELOC (100.0%)** | **7,308 B** across 14 TUs (57 shared twins + 14 `#ifdef BOARD_EBOARD` deltas: `analog_in_event` hotend thermistor safety interlock, `buttons_event`, `sched_main`, `command_finalize_config` 2048-move cap, `command_config_thermocouple`, `thermocouple_task`, `console_task` 32-byte magic callback, `ctr_run_initfuncs`, `ctr_run_taskfuncs`, `EXTI15_10_IRQHandler`, `ff_swtimer_init`, `ff_swtimer_poll`, `ff_eboard_led_init`, `serial_init`) |
+| **Upstream Klipper v0.11.0 Core (`LIBRARY`)** | **167 functions — 14 EXACT + 153 RELOC (100.0%)** | **14,350 B** across 25 TUs (`note = "Klipper v0.11.0"`; 165 shared twins + Eboard IWDG `watchdog_init` & `watchdog_reset`) |
 | **Vendor SDK & C Runtime (`LIBRARY`)** | **37 functions — 32 EXACT + 5 RELOC (100.0%)** | **2,398 B** across 9 TUs: **Nationstech N32G45x StdPeriph SDK** (32 / `28 EXACT + 4 RELOC` / 2,198 B across 8 TUs, incl. `SystemInit` VTOR `0x08010000`, `GPIO_SetBits`, `GPIO_ResetBits`) + **`newlib-nano`** (5 / `4 EXACT + 1 RELOC` / 200 B in `newlib_crt.c`, incl. `memcmp`) |
-| **Total Matched (`eboard`)** | **268 / 268 (100.0%) — 72 EXACT + 196 RELOC** | **22,974 / 25,992 B (88.39% of `.text`; 68.36% of `33,608 B` flash)** across 40 TUs (**249 shared 1:1 twins + 19 `#ifdef BOARD_EBOARD` deltas**) |
-| **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --target eboard --all --no-promote`: `268 functions tested across 40 file(s)`, `EXACT 72 (26.8%)`, `RELOC 196 (73.1%)`, `No status changes.` |
+| **Total Matched (`eboard`)** | **275 / 275 (100.0%) — 72 EXACT + 203 RELOC** | **24,056 / 25,992 B (92.55% of `.text`; 71.58% of `33,608 B` flash)** across 40 TUs (**255 shared 1:1 twins + 20 `#ifdef BOARD_EBOARD` deltas**) |
+| **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --target eboard --all --no-promote`: `275 functions tested across 40 file(s)`, `EXACT 72 (26.1%)`, `RELOC 203 (73.8%)`, `No status changes.` |
 
 ## Setup Instructions
 
@@ -89,10 +89,10 @@ export REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"
 
 rebrew toolchain status arm-none-eabi-10.3.1 --json
 
-# Verify Mainboard (292/292: 82 EXACT + 210 RELOC)
+# Verify Mainboard (299/299: 82 EXACT + 217 RELOC)
 rebrew test --target mainboard --all --no-promote
 
-# Verify Extruder Board (268/268: 72 EXACT + 196 RELOC)
+# Verify Extruder Board (275/275: 72 EXACT + 203 RELOC)
 rebrew test --target eboard --all --no-promote
 
 # Optional: inspect whole-binary Mainboard <-> Eboard twin overlap
@@ -120,5 +120,5 @@ Full machine-readable audit: [`toolchain-fingerprint.json`](toolchain-fingerprin
 | **Why `build_versions` says `9.2.1`** | Pre-generated `compile_time_request.c` | FlashForge ran Klipper's `compile_time_request.py` once on an Ubuntu 20.04 VM on `2023-03-17` (`?-20230317_182329-ubuntu20-virtual-machine`, Ubuntu `15:9-2019-q4-0ubuntu1`), froze the generated `compile_time_request.c` (identical in both Mainboard and Eboard), and compiled the out-of-tree Nationstech SDK project with GCC `10.3-2021.10` |
 | **CPU / ISA** | Cortex-M4F, **Thumb-2** (`-mcpu=cortex-m4 -mthumb`) | Vector table + Thumb-2 codegen + `SystemInit` enabling CPACR CP10/CP11 |
 | **Floating-Point ABI** | **FPv4-SP-D16 `softfp`** (`-mfpu=fpv4-sp-d16 -mfloat-abi=softfp`) | `vdiv.f32` in `thermocouple.c` (`0x080040c4`) passing float in `r0`; `vmov s16, r3` integer spill in `neopixel.c` |
-| **Optimization & Codegen Flags** | **`-O2 -fno-shrink-wrap -ffixed-r10`** (no LTO; `-Os` for `libc_nano.a`) | Zero shrink-wrapped functions in stock `.text`; register histogram across ALL `.text` in both Mainboard (`r8=268, r9=187, r10=0, fp=113, ip=144`) and Eboard (`r8=224, r9=164, r10=0, fp=92, ip=108`) proves `r10` is never allocated; **292/292** (`mainboard`) and **268/268** (`eboard`) byte-exact/reloc-exact Rebrew matches |
+| **Optimization & Codegen Flags** | **`-O2 -fno-shrink-wrap -ffixed-r10`** (no LTO; `-Os` for `libc_nano.a`) | Zero shrink-wrapped functions in stock `.text`; register histogram across ALL `.text` in both Mainboard (`r8=268, r9=187, r10=0, fp=113, ip=144`) and Eboard (`r8=224, r9=164, r10=0, fp=92, ip=108`) proves `r10` is never allocated; **299/299** (`mainboard`) and **275/275** (`eboard`) byte-exact/reloc-exact Rebrew matches |
 | **Build System** | Out-of-tree Nationstech N32G45x StdPeriph SDK project | Unified Mainboard/Eboard source tree with `#ifdef` board selection + runtime `lookup_static_string_id` (`0x08004970`) / `lookup_encoder` (`0x08004db4`) helpers |

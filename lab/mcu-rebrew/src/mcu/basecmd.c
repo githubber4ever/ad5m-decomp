@@ -216,7 +216,28 @@ void command_get_config(uint32_t *args) {
                   move_count != 0, config_crc, sched_is_shutdown(), move_count);
 }
 
-/* 0x08000e68 / 0x080107e8 (160/160 B, loop rotation diff) */
+static inline void *alloc_chunks_loop(void *pos, void *end, uint8_t item_size, uint32_t *pcount) {
+    uint32_t count = 0;
+    do {
+        if (__builtin_expect_with_probability(end < pos + item_size, 0, 0.99)) {
+            if (!count) {
+                ff_shutdown_code = 41;
+                sched_shutdown(lookup_static_string_id("alloc_chunks failed"));
+            }
+            break;
+        }
+        pos += item_size;
+#ifdef BOARD_EBOARD
+    } while (__builtin_expect_with_probability(++count < 2048, 1, 0.9));
+#else
+    } while (__builtin_expect_with_probability(++count < 1024, 1, 0.9));
+#endif
+    *pcount = count;
+    return pos;
+}
+
+// ADDRESS: MCU 0x08000e68
+// ADDRESS: EBOARD 0x080107e8
 void command_finalize_config(uint32_t *args) {
     if (move_count) {
         ff_shutdown_code = 44;
@@ -229,21 +250,8 @@ void command_finalize_config(uint32_t *args) {
     }
     void *pos = dynalloc_pos;
     void *end = dynalloc_end();
-    uint32_t count = 0;
-    do {
-        if (__builtin_expect(pos + item_size > end, 0)) {
-            if (!count) {
-                ff_shutdown_code = 41;
-                sched_shutdown(lookup_static_string_id("alloc_chunks failed"));
-            }
-            break;
-        }
-        pos += item_size;
-#ifdef BOARD_EBOARD
-    } while (++count < 2048);
-#else
-    } while (++count < 1024);
-#endif
+    uint32_t count;
+    pos = alloc_chunks_loop(pos, end, item_size, &count);
     move_list = alloc_chunk(pos - dynalloc_pos);
     move_count = count;
     move_free_init();

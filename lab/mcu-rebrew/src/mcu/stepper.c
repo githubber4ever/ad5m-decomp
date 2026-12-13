@@ -87,6 +87,8 @@ extern void gpio_out_write(struct gpio_out g, uint32_t val);
 void command_config_stepper(uint32_t *args);
 void stepper_stop(struct trsync_signal *tss, uint8_t reason);
 
+// ADDRESS: MCU 0x08003a9c
+// ADDRESS: EBOARD 0x080133e4
 uint_fast8_t __attribute__((noinline)) stepper_load_next(struct stepper *s) {
     if (move_queue_empty(&s->mq)) {
         s->count = 0;
@@ -102,7 +104,7 @@ uint_fast8_t __attribute__((noinline)) stepper_load_next(struct stepper *s) {
     } else {
         s->next_step_time += m->interval;
         s->time.waketime = s->next_step_time;
-        s->count = m->count * 2;
+        s->count = (uint32_t)m->count << 1;
     }
     if (m->flags & MF_DIR) {
         s->position = -s->position + m->count;
@@ -250,7 +252,8 @@ void command_set_next_step_dir(uint32_t *args) {
     irq_enable();
 }
 
-/* 0x08003e28 / 0x08013770 (near-match: 70/76 B, 2-store swap) */
+// ADDRESS: MCU 0x08003e28
+// ADDRESS: EBOARD 0x08013770
 void command_reset_step_clock(uint32_t *args) {
     struct stepper *s = oid_lookup(args[0], command_config_stepper);
     uint32_t waketime = args[1];
@@ -259,9 +262,11 @@ void command_reset_step_clock(uint32_t *args) {
         ff_shutdown_code = 16;
         sched_shutdown(lookup_static_string_id("Can't reset time when stepper active"));
     }
+    uint32_t flags = s->flags & ~SF_NEED_RESET;
     s->time.waketime = waketime;
     s->next_step_time = waketime;
-    s->flags &= ~SF_NEED_RESET;
+    __atomic_signal_fence(__ATOMIC_SEQ_CST);
+    s->flags = flags;
     irq_enable();
 }
 
