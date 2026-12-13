@@ -264,7 +264,11 @@ const QMetaObject *ServerListener::metaObject() const
 // SYMBOL: _ZN14ServerListener19sig_cloudstartprintE7QStringbbb
 void ServerListener::sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
+    void *_a[] = { 0,
+        const_cast<void*>(reinterpret_cast<const void*>(&_t1)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t2)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t3)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
@@ -309,7 +313,10 @@ void ServerListener::sig_cloudDownloadProgressClose()
 // SYMBOL: _ZN14ServerListener29sig_cloudDownloadProgressShowE7QStringS0_b
 void ServerListener::sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
+    void *_a[] = { 0,
+        const_cast<void*>(reinterpret_cast<const void*>(&_t1)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t2)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
     QMetaObject::activate(this, &staticMetaObject, 6, _a);
 }
 
@@ -467,7 +474,10 @@ void FlashClient::sig_cloudDownloadProgressClose()
 // SYMBOL: _ZN11FlashClient29sig_cloudDownloadProgressShowE7QStringS0_b
 void FlashClient::sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
+    void *_a[] = { 0,
+        const_cast<void*>(reinterpret_cast<const void*>(&_t1)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t2)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
     QMetaObject::activate(this, &staticMetaObject, 1, _a);
 }
 
@@ -504,7 +514,11 @@ void FlashClient::sig_cloudregister_code()
 // SYMBOL: _ZN11FlashClient19sig_cloudstartprintE7QStringbbb
 void FlashClient::sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
+    void *_a[] = { 0,
+        const_cast<void*>(reinterpret_cast<const void*>(&_t1)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t2)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t3)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
     QMetaObject::activate(this, &staticMetaObject, 6, _a);
 }
 
@@ -766,7 +780,11 @@ void PolarClient::sig_error_close_polarcloud()
 // SYMBOL: _ZN11PolarClient19sig_cloudstartprintE7QStringbbb
 void PolarClient::sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)), const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
+    void *_a[] = { 0,
+        const_cast<void*>(reinterpret_cast<const void*>(&_t1)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t2)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t3)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t4)) };
     QMetaObject::activate(this, &staticMetaObject, 4, _a);
 }
 
@@ -789,7 +807,10 @@ void PolarClient::sig_cloudDownloadProgressClose()
 // SYMBOL: _ZN11PolarClient29sig_cloudDownloadProgressShowE7QStringS0_b
 void PolarClient::sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
+    void *_a[] = { 0,
+        const_cast<void*>(reinterpret_cast<const void*>(&_t1)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t2)),
+        const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
     QMetaObject::activate(this, &staticMetaObject, 7, _a);
 }
 

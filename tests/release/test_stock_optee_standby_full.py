@@ -11,7 +11,25 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'vendor/optee/standby-src'
 BUILD = ROOT / 'tools/build/build-stock-optee-standby.sh'
-CROSS = str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+
+
+def _resolve_cross():
+    # Mirror build-stock-optee-standby.sh: honour CROSS_COMPILE, then the
+    # vendor/ and build/ toolchain locations. Previously only vendor/ was
+    # checked here, so a build/-only toolchain (make setup-toolchains
+    # layout) was a false skip even though the build script would find it.
+    env = os.environ.get('CROSS_COMPILE')
+    if env:
+        return env
+    suffix = 'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
+    for cand in (ROOT / 'vendor/toolchains' / suffix,
+                 ROOT / 'build/toolchains' / suffix):
+        if Path(str(cand) + 'gcc').exists():
+            return str(cand)
+    return str(ROOT / 'vendor/toolchains' / suffix)
+
+
+CROSS = _resolve_cross()
 
 
 @unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),

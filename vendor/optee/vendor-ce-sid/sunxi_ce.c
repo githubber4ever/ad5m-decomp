@@ -520,7 +520,9 @@ int sunxi_aes_algorithm_with_hardware(uint32_t dst_pa, uint32_t src_pa, int len,
 	}
 
 	cache_op_inner(DCACHE_AREA_CLEAN, &desc, sizeof(desc));
-	cache_op_inner(DCACHE_AREA_CLEAN_INV, key_buf, 16);
+	/* key_buf holds up to 64 key bytes (memcpy above); clean all of it,
+	 * not just the first 16, or bytes past 16 may never reach the CE. */
+	cache_op_inner(DCACHE_AREA_CLEAN_INV, key_buf, 64);
 	cache_op_inner(DCACHE_AREA_CLEAN_INV, iv, 16);
 	cache_op_inner(DCACHE_AREA_CLEAN_INV, src_va, len);
 	cache_op_inner(DCACHE_AREA_CLEAN_INV, dst_va, len);

@@ -304,7 +304,7 @@ uint32_t ffsdk::NetworkServer::crc32(const char *data, int len)
 {
     uint32_t crc = 0xffffffffu;
     for (int i = 0; i < len; ++i) {
-        crc = (crc >> 8) ^ crcTable[(crc & 0xff) ^ data[i]];
+        crc = (crc >> 8) ^ crcTable[(crc & 0xff) ^ (unsigned char)data[i]];
     }
     crc = ~crc;
     return crc;

@@ -1,5 +1,12 @@
 # shared build environment
 # shellcheck shell=bash  # only ever sourced from build.sh (#!/bin/bash); uses BASH_SOURCE
+# Fail loudly rather than derive a wrong REFORGE_ROOT when sourced from a
+# shell without BASH_SOURCE (e.g. POSIX sh, where ${BASH_SOURCE[0]} is a
+# bad substitution and $0 is the shell, not this file).
+if [ -z "${BASH_SOURCE:-}" ]; then
+    echo "env.sh: must be sourced from bash (BASH_SOURCE unavailable)" >&2
+    return 1
+fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REFORGE_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 export REFORGE_ROOT
