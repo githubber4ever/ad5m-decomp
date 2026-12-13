@@ -171,7 +171,6 @@ public:
     // +0x00 vptr, +0x04 m_mode, +0x08 m_mutex, +0x0c m_listener
     // (CommServer ctor 0x2724f0 stores 0/+4, new Mutex/+8, 0/+0xc;
     //  same layout in ff_batch8_ffsdk2.cpp / ff_batch8_o0_extra.cpp).
-    uint8_t pad[0x04];
     CommMode m_mode;
     void *m_mutex;
     void *m_listener;
