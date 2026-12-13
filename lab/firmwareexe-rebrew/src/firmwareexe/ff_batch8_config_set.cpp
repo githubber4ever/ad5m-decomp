@@ -118,6 +118,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000ed010
+// SYMBOL: _ZN6Config22setLeftExtruderXOffsetEf
 void Config::setLeftExtruderXOffset(float v) {
     m_mutex.lock();
     *(float *)(raw + 0x190) = v;
@@ -129,6 +130,7 @@ void Config::setLeftExtruderXOffset(float v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed104
+// SYMBOL: _ZN6Config22setLeftExtruderYOffsetEf
 void Config::setLeftExtruderYOffset(float v) {
     m_mutex.lock();
     *(float *)(raw + 0x194) = v;
@@ -140,6 +142,7 @@ void Config::setLeftExtruderYOffset(float v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed1f8
+// SYMBOL: _ZN6Config22setLeftExtruderZOffsetEf
 void Config::setLeftExtruderZOffset(float v) {
     m_mutex.lock();
     *(float *)(raw + 0x198) = v;
@@ -151,6 +154,7 @@ void Config::setLeftExtruderZOffset(float v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed348
+// SYMBOL: _ZN6Config15setzProbeOffsetEf
 void Config::setzProbeOffset(float v) {
     m_mutex.lock();
     *(float *)(raw + 0x19c) = v;
@@ -162,6 +166,7 @@ void Config::setzProbeOffset(float v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed43c
+// SYMBOL: _ZN6Config11setLogLevelEi
 void Config::setLogLevel(int v) {
     m_mutex.lock();
     *(int *)(raw + 0x18) = v;
@@ -197,6 +202,7 @@ void Config::setFileModifyTime(const std::string & v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed8b8
+// SYMBOL: _ZN6Config16setExtruderLightEi
 void Config::setExtruderLight(int v) {
     m_mutex.lock();
     *(int *)(raw + 0x84) = v;
@@ -208,6 +214,7 @@ void Config::setExtruderLight(int v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ed9a4
+// SYMBOL: _ZN6Config15setKeepTempTimeEi
 void Config::setKeepTempTime(int v) {
     m_mutex.lock();
     *(int *)(raw + 0x88) = v;
@@ -219,6 +226,7 @@ void Config::setKeepTempTime(int v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000eda90
+// SYMBOL: _ZN6Config11setFanSpeedEi
 void Config::setFanSpeed(int v) {
     m_mutex.lock();
     *(int *)(raw + 0x7c) = v;
@@ -230,6 +238,7 @@ void Config::setFanSpeed(int v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000edb74
+// SYMBOL: _ZN6Config12setFanStatusEb
 void Config::setFanStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x78) = v;
@@ -241,6 +250,7 @@ void Config::setFanStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000edc64
+// SYMBOL: _ZN6Config14setGuideStatusEb
 void Config::setGuideStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x80) = v;
@@ -252,6 +262,7 @@ void Config::setGuideStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000edd50
+// SYMBOL: _ZN6Config13setFirstBuildEb
 void Config::setFirstBuild(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x81) = v;
@@ -263,6 +274,7 @@ void Config::setFirstBuild(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ede40
+// SYMBOL: _ZN6Config16setRecoverStatusEb
 void Config::setRecoverStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x94) = v;
@@ -274,6 +286,7 @@ void Config::setRecoverStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000edf30
+// SYMBOL: _ZN6Config12setAirStatusEb
 void Config::setAirStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x97) = v;
@@ -285,6 +298,7 @@ void Config::setAirStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee020
+// SYMBOL: _ZN6Config13setBrightnessEi
 void Config::setBrightness(int v) {
     m_mutex.lock();
     *(int *)(raw + 0x74) = v;
@@ -308,6 +322,7 @@ void Config::setSelectExtruder(const std::string & v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee39c
+// SYMBOL: _ZN6Config21setLeftFilamentDetectEb
 void Config::setLeftFilamentDetect(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x38) = v;
@@ -319,6 +334,7 @@ void Config::setLeftFilamentDetect(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee488
+// SYMBOL: _ZN6Config15setBuzzerStatusEb
 void Config::setBuzzerStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x3a) = v;
@@ -330,6 +346,7 @@ void Config::setBuzzerStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee574
+// SYMBOL: _ZN6Config12setLedStatusEb
 void Config::setLedStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x3b) = v;
@@ -341,6 +358,7 @@ void Config::setLedStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee74c
+// SYMBOL: _ZN6Config21setFilamentCumulativeEf
 void Config::setFilamentCumulative(float v) {
     m_mutex.lock();
     float &fld = *(float *)(raw + 0x48);
@@ -353,6 +371,7 @@ void Config::setFilamentCumulative(float v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ee840
+// SYMBOL: _ZN6Config27setNozzleTempDifferentValueEi
 void Config::setNozzleTempDifferentValue(int v) {
     m_mutex.lock();
     *(int *)(raw + 0x4c) = v;
@@ -412,6 +431,7 @@ void Config::setWebConsolePass(const std::string & v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef00c
+// SYMBOL: _ZN6Config18setWebConsoleFirstEb
 void Config::setWebConsoleFirst(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x1b8) = v;
@@ -423,6 +443,7 @@ void Config::setWebConsoleFirst(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef1e8
+// SYMBOL: _ZN6Config22setRightFilamentDetectEb
 void Config::setRightFilamentDetect(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x39) = v;
@@ -446,6 +467,7 @@ void Config::setPrinterName(const std::string & v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef430
+// SYMBOL: _ZN6Config14setPowerStatusEb
 void Config::setPowerStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x95) = v;
@@ -457,6 +479,7 @@ void Config::setPowerStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef520
+// SYMBOL: _ZN6Config17setPowerDelayTimeEi
 void Config::setPowerDelayTime(int v) {
     m_mutex.lock();
     *(int *)(raw + 0x90) = v;
@@ -468,6 +491,7 @@ void Config::setPowerDelayTime(int v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef60c
+// SYMBOL: _ZN6Config24setAutoCalibratonAppDataEb
 void Config::setAutoCalibratonAppData(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x99) = v;
@@ -479,6 +503,7 @@ void Config::setAutoCalibratonAppData(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef6fc
+// SYMBOL: _ZN6Config27setAutoCalibratonEveryPrintEb
 void Config::setAutoCalibratonEveryPrint(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x98) = v;
@@ -490,6 +515,7 @@ void Config::setAutoCalibratonEveryPrint(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ef8d0
+// SYMBOL: _ZN6Config19setFlashCloudStatusEb
 void Config::setFlashCloudStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0xc8) = v;
@@ -525,6 +551,7 @@ void Config::setFlashCloudServerUrl(const std::string & v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000efc78
+// SYMBOL: _ZN6Config19setPolarCloudStatusEb
 void Config::setPolarCloudStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0xf0) = v;
@@ -572,6 +599,7 @@ void Config::setPolarCloudSerialNo(const std::string & v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f02b0
+// SYMBOL: _ZN6Config18setPrinterOsStatusEb
 void Config::setPrinterOsStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x118) = v;
@@ -607,6 +635,7 @@ void Config::setPrinterOsToken(const std::string & v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f0750
+// SYMBOL: _ZN6Config20setWifiHotspotStatusEb
 void Config::setWifiHotspotStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x160) = v;
@@ -618,6 +647,7 @@ void Config::setWifiHotspotStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f0840
+// SYMBOL: _ZN6Config17setEthernetStatusEb
 void Config::setEthernetStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x162) = v;
@@ -629,6 +659,7 @@ void Config::setEthernetStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f0930
+// SYMBOL: _ZN6Config20setWifiStationStatusEb
 void Config::setWifiStationStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x161) = v;
@@ -640,6 +671,7 @@ void Config::setWifiStationStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f0a20
+// SYMBOL: _ZN6Config22setNetworkUdhcpcStatusEb
 void Config::setNetworkUdhcpcStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x164) = v;
@@ -651,6 +683,7 @@ void Config::setNetworkUdhcpcStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f0b0c
+// SYMBOL: _ZN6Config16setLanModeStatusEb
 void Config::setLanModeStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x163) = v;
@@ -662,6 +695,7 @@ void Config::setLanModeStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f0bfc
+// SYMBOL: _ZN6Config22setNetworkManualStatusEb
 void Config::setNetworkManualStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x165) = v;
@@ -721,6 +755,7 @@ void Config::setNetworkDns(const std::string & v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f142c
+// SYMBOL: _ZN6Config14setCameraDelayEf
 void Config::setCameraDelay(float v) {
     m_mutex.lock();
     *(float *)(raw + 0x140) = v;
@@ -732,6 +767,7 @@ void Config::setCameraDelay(float v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f1524
+// SYMBOL: _ZN6Config15setCameraStatusEb
 void Config::setCameraStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x144) = v;
@@ -743,6 +779,7 @@ void Config::setCameraStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f1610
+// SYMBOL: _ZN6Config20setCameraVideoStatusEb
 void Config::setCameraVideoStatus(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x145) = v;
@@ -754,6 +791,7 @@ void Config::setCameraVideoStatus(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f1760
+// SYMBOL: _ZN6Config17setInternalFilterEb
 void Config::setInternalFilter(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x9a) = v;
@@ -765,6 +803,7 @@ void Config::setInternalFilter(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f1850
+// SYMBOL: _ZN6Config17setExternalFilterEb
 void Config::setExternalFilter(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x9b) = v;
@@ -776,6 +815,7 @@ void Config::setExternalFilter(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f1940
+// SYMBOL: _ZN6Config19setLevelPrintPointZEf
 void Config::setLevelPrintPointZ(float v) {
     m_mutex.lock();
     *(float *)(raw + 0xa0) = v;
@@ -787,6 +827,7 @@ void Config::setLevelPrintPointZ(float v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f1a34
+// SYMBOL: _ZN6Config14setCheckZFristEb
 void Config::setCheckZFrist(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x9c) = v;
@@ -798,6 +839,7 @@ void Config::setCheckZFrist(bool v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f1b20
+// SYMBOL: _ZN6Config16setCheckAppFristEb
 void Config::setCheckAppFrist(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x9d) = v;
@@ -845,6 +887,7 @@ void Config::setLanModeCode(const std::string & v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f2020
+// SYMBOL: _ZN6Config13setLcdProtectEb
 void Config::setLcdProtect(bool v) {
     m_mutex.lock();
     *(bool *)(raw + 0x96) = v;
@@ -890,6 +933,7 @@ void Config::setBootstrapUrl(const std::string & v) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f4928
+// SYMBOL: _ZN6Config19setLastDomainSyncMsEx
 void Config::setLastDomainSyncMs(long long v) {
     m_mutex.lock();
     *(long long *)(raw + 0x288) = v;
