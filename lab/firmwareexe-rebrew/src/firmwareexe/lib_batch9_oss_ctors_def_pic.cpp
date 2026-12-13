@@ -13,7 +13,7 @@ public:
     virtual ~RetryStrategy();
 private:
 };
-// 0x002d68b8
+// ADDRESS: FIRMWAREEXE 0x002d68b8
 RetryStrategy::RetryStrategy() {}
 
 class OssRequest : public _VBase {
@@ -24,7 +24,7 @@ private:
     _M f0_;
     _M f1_;
 };
-// 0x002dc0c4
+// ADDRESS: FIRMWAREEXE 0x002dc0c4
 OssRequest::OssRequest() {}
 
 class CredentialsProvider {
@@ -33,7 +33,7 @@ public:
     virtual ~CredentialsProvider();
 private:
 };
-// 0x002f4700
+// ADDRESS: FIRMWAREEXE 0x002f4700
 CredentialsProvider::CredentialsProvider() {}
 
 class ListBucketsRequest : public _VBase {
@@ -53,7 +53,7 @@ private:
     uint8_t p4_[4];
     uint8_t f6_;
 };
-// 0x00303004
+// ADDRESS: FIRMWAREEXE 0x00303004
 ListBucketsRequest::ListBucketsRequest() : f1_(0), f3_(0), f4_(0), f6_(0) {}
 
 class ServiceResult {
@@ -66,7 +66,7 @@ private:
     uint8_t p0_[4];
     _M f2_;
 };
-// 0x00315cc0
+// ADDRESS: FIRMWAREEXE 0x00315cc0
 ServiceResult::ServiceResult() {}
 
 class SetObjectTaggingResult : public _VBase {
@@ -74,7 +74,7 @@ public:
     SetObjectTaggingResult();
 private:
 };
-// 0x00315fd4
+// ADDRESS: FIRMWAREEXE 0x00315fd4
 SetObjectTaggingResult::SetObjectTaggingResult() {}
 
 class DeleteObjectTaggingResult : public _VBase {
@@ -82,7 +82,7 @@ public:
     DeleteObjectTaggingResult();
 private:
 };
-// 0x00316038
+// ADDRESS: FIRMWAREEXE 0x00316038
 DeleteObjectTaggingResult::DeleteObjectTaggingResult() {}
 
 class VoidResult : public _VBase {
@@ -90,7 +90,7 @@ public:
     VoidResult();
 private:
 };
-// 0x00316a94
+// ADDRESS: FIRMWAREEXE 0x00316a94
 VoidResult::VoidResult() {}
 
 class OssResult {
@@ -102,7 +102,7 @@ private:
     uint8_t p0_[3];
     _M f1_;
 };
-// 0x00320ae0
+// ADDRESS: FIRMWAREEXE 0x00320ae0
 OssResult::OssResult() : f0_(0) {}
 
 class OssObjectResult : public _VBase {
@@ -112,7 +112,7 @@ private:
     uint8_t p0_[8];
     _M f0_;
 };
-// 0x00320be8
+// ADDRESS: FIRMWAREEXE 0x00320be8
 OssObjectResult::OssObjectResult() {}
 
 class HttpMessage {
@@ -124,7 +124,7 @@ private:
     uint8_t p0_[20];
     _M f1_;
 };
-// 0x00352818
+// ADDRESS: FIRMWAREEXE 0x00352818
 HttpMessage::HttpMessage() {}
 
 class Executor {
@@ -133,7 +133,7 @@ public:
     virtual ~Executor();
 private:
 };
-// 0x003555e8
+// ADDRESS: FIRMWAREEXE 0x003555e8
 Executor::Executor() {}
 
 class ListBucketsResult : public _VBase {
@@ -149,7 +149,7 @@ private:
     uint32_t f4_;
     _M f5_;
 };
-// 0x003567c4
+// ADDRESS: FIRMWAREEXE 0x003567c4
 ListBucketsResult::ListBucketsResult() : f3_(0), f4_(0) {}
 
 class GetBucketWormResult : public _VBase {
@@ -162,7 +162,7 @@ private:
     _M f2_;
     uint32_t f3_;
 };
-// 0x0035769c
+// ADDRESS: FIRMWAREEXE 0x0035769c
 GetBucketWormResult::GetBucketWormResult() : f3_(0) {}
 
 class GetBucketInventoryConfigurationResult : public _VBase {
@@ -172,7 +172,7 @@ private:
     uint8_t p0_[8];
     _M f0_;
 };
-// 0x00357a00
+// ADDRESS: FIRMWAREEXE 0x00357a00
 GetBucketInventoryConfigurationResult::GetBucketInventoryConfigurationResult() {}
 
 class GetBucketInfoResult : public _VBase {
@@ -194,7 +194,7 @@ private:
     _M f9_;
     uint32_t f10_;
 };
-// 0x003594c8
+// ADDRESS: FIRMWAREEXE 0x003594c8
 GetBucketInfoResult::GetBucketInfoResult() : f6_(0), f8_(0), f10_(0) {}
 
 class InitiateBucketWormResult : public _VBase {
@@ -204,7 +204,7 @@ private:
     uint8_t p0_[8];
     _M f0_;
 };
-// 0x00359cb4
+// ADDRESS: FIRMWAREEXE 0x00359cb4
 InitiateBucketWormResult::InitiateBucketWormResult() {}
 
 class GetBucketAclResult : public _VBase {
@@ -214,7 +214,7 @@ private:
     uint8_t p0_[8];
     _M f0_;
 };
-// 0x00359e54
+// ADDRESS: FIRMWAREEXE 0x00359e54
 GetBucketAclResult::GetBucketAclResult() {}
 
 class GetBucketEncryptionResult : public _VBase {
@@ -224,7 +224,7 @@ private:
     uint8_t p0_[12];
     _M f0_;
 };
-// 0x0035a1dc
+// ADDRESS: FIRMWAREEXE 0x0035a1dc
 GetBucketEncryptionResult::GetBucketEncryptionResult() {}
 
 class GetBucketRefererResult : public _VBase {
@@ -234,7 +234,7 @@ private:
     uint8_t p0_[8];
     _M f0_;
 };
-// 0x0035a49c
+// ADDRESS: FIRMWAREEXE 0x0035a49c
 GetBucketRefererResult::GetBucketRefererResult() {}
 
 class GetBucketPaymentResult : public _VBase {
@@ -242,7 +242,7 @@ public:
     GetBucketPaymentResult();
 private:
 };
-// 0x0035a7b8
+// ADDRESS: FIRMWAREEXE 0x0035a7b8
 GetBucketPaymentResult::GetBucketPaymentResult() {}
 
 class GetBucketLifecycleResult : public _VBase {
@@ -252,7 +252,7 @@ private:
     uint8_t p0_[8];
     _M f0_;
 };
-// 0x0035a9fc
+// ADDRESS: FIRMWAREEXE 0x0035a9fc
 GetBucketLifecycleResult::GetBucketLifecycleResult() {}
 
 class GetBucketCorsResult : public _VBase {
@@ -262,7 +262,7 @@ private:
     uint8_t p0_[8];
     _M f0_;
 };
-// 0x0035cee4
+// ADDRESS: FIRMWAREEXE 0x0035cee4
 GetBucketCorsResult::GetBucketCorsResult() {}
 
 class GetBucketVersioningResult : public _VBase {
@@ -272,7 +272,7 @@ private:
     uint8_t p0_[8];
     uint32_t f0_;
 };
-// 0x0035d4bc
+// ADDRESS: FIRMWAREEXE 0x0035d4bc
 GetBucketVersioningResult::GetBucketVersioningResult() : f0_(0) {}
 
 class GetBucketLocationResult : public _VBase {
@@ -282,7 +282,7 @@ private:
     uint8_t p0_[8];
     _M f0_;
 };
-// 0x0035d708
+// ADDRESS: FIRMWAREEXE 0x0035d708
 GetBucketLocationResult::GetBucketLocationResult() {}
 
 class GetBucketTaggingResult : public _VBase {
@@ -292,7 +292,7 @@ private:
     uint8_t p0_[8];
     _M f0_;
 };
-// 0x0035d938
+// ADDRESS: FIRMWAREEXE 0x0035d938
 GetBucketTaggingResult::GetBucketTaggingResult() {}
 
 class ListBucketInventoryConfigurationsResult : public _VBase {
@@ -304,7 +304,7 @@ private:
     uint8_t p1_[12];
     _M f1_;
 };
-// 0x0035dd88
+// ADDRESS: FIRMWAREEXE 0x0035dd88
 ListBucketInventoryConfigurationsResult::ListBucketInventoryConfigurationsResult() {}
 
 class GetBucketPolicyResult : public _VBase {
@@ -314,7 +314,7 @@ private:
     uint8_t p0_[8];
     _M f0_;
 };
-// 0x0035efb0
+// ADDRESS: FIRMWAREEXE 0x0035efb0
 GetBucketPolicyResult::GetBucketPolicyResult() {}
 
 class GetBucketLoggingResult : public _VBase {
@@ -325,7 +325,7 @@ private:
     _M f0_;
     _M f1_;
 };
-// 0x0035f16c
+// ADDRESS: FIRMWAREEXE 0x0035f16c
 GetBucketLoggingResult::GetBucketLoggingResult() {}
 
 class GetBucketWebsiteResult : public _VBase {
@@ -336,7 +336,7 @@ private:
     _M f0_;
     _M f1_;
 };
-// 0x0035f438
+// ADDRESS: FIRMWAREEXE 0x0035f438
 GetBucketWebsiteResult::GetBucketWebsiteResult() {}
 
 class GetBucketQosInfoResult : public _VBase {
@@ -346,7 +346,7 @@ private:
     uint8_t p0_[12];
     _M f0_;
 };
-// 0x0035f724
+// ADDRESS: FIRMWAREEXE 0x0035f724
 GetBucketQosInfoResult::GetBucketQosInfoResult() {}
 
 class GetUserQosInfoResult : public _VBase {
@@ -357,7 +357,7 @@ private:
     _M f0_;
     _M f1_;
 };
-// 0x0035fe28
+// ADDRESS: FIRMWAREEXE 0x0035fe28
 GetUserQosInfoResult::GetUserQosInfoResult() {}
 
 class ListObjectVersionsResult : public _VBase {
@@ -382,7 +382,7 @@ private:
     uint8_t p3_[8];
     _M f12_;
 };
-// 0x003610e0
+// ADDRESS: FIRMWAREEXE 0x003610e0
 ListObjectVersionsResult::ListObjectVersionsResult() : f8_(0), f9_(0) {}
 
 class DeleteObjectResult : public _VBase {
@@ -392,7 +392,7 @@ private:
     uint8_t p0_[12];
     uint8_t f0_;
 };
-// 0x00362cac
+// ADDRESS: FIRMWAREEXE 0x00362cac
 DeleteObjectResult::DeleteObjectResult() : f0_(0) {}
 
 class RestoreObjectResult : public _VBase {
@@ -400,7 +400,7 @@ public:
     RestoreObjectResult();
 private:
 };
-// 0x003630b0
+// ADDRESS: FIRMWAREEXE 0x003630b0
 RestoreObjectResult::RestoreObjectResult() {}
 
 class GetObjectAclResult : public _VBase {
@@ -410,7 +410,7 @@ private:
     uint8_t p0_[12];
     _M f0_;
 };
-// 0x00363114
+// ADDRESS: FIRMWAREEXE 0x00363114
 GetObjectAclResult::GetObjectAclResult() {}
 
 class GetObjectTaggingResult : public _VBase {
@@ -420,7 +420,7 @@ private:
     uint8_t p0_[12];
     _M f0_;
 };
-// 0x00363544
+// ADDRESS: FIRMWAREEXE 0x00363544
 GetObjectTaggingResult::GetObjectTaggingResult() {}
 
 class ListObjectsV2Result : public _VBase {
@@ -443,7 +443,7 @@ private:
     uint8_t p2_[8];
     _M f11_;
 };
-// 0x00363974
+// ADDRESS: FIRMWAREEXE 0x00363974
 ListObjectsV2Result::ListObjectsV2Result() : f7_(0), f8_(0), f9_(0) {}
 
 class DeleteObjectVersionsResult : public _VBase {
@@ -455,7 +455,7 @@ private:
     uint8_t p1_[3];
     _M f1_;
 };
-// 0x00364b24
+// ADDRESS: FIRMWAREEXE 0x00364b24
 DeleteObjectVersionsResult::DeleteObjectVersionsResult() : f0_(0) {}
 
 class GetObjectResult : public _VBase {
@@ -469,7 +469,7 @@ private:
     uint8_t p1_[44];
     _M f3_;
 };
-// 0x00365928
+// ADDRESS: FIRMWAREEXE 0x00365928
 GetObjectResult::GetObjectResult() {}
 
 class DeleteObjectsResult : public _VBase {
@@ -481,7 +481,7 @@ private:
     uint8_t p1_[3];
     _M f1_;
 };
-// 0x00365c68
+// ADDRESS: FIRMWAREEXE 0x00365c68
 DeleteObjectsResult::DeleteObjectsResult() : f0_(0) {}
 
 class SetObjectAclResult : public _VBase {
@@ -489,7 +489,7 @@ public:
     SetObjectAclResult();
 private:
 };
-// 0x003661a8
+// ADDRESS: FIRMWAREEXE 0x003661a8
 SetObjectAclResult::SetObjectAclResult() {}
 
 class CopyObjectResult : public _VBase {
@@ -501,7 +501,7 @@ private:
     _M f1_;
     _M f2_;
 };
-// 0x00368458
+// ADDRESS: FIRMWAREEXE 0x00368458
 CopyObjectResult::CopyObjectResult() {}
 
 class ListObjectsResult : public _VBase {
@@ -522,7 +522,7 @@ private:
     uint8_t p2_[8];
     _M f9_;
 };
-// 0x003690c8
+// ADDRESS: FIRMWAREEXE 0x003690c8
 ListObjectsResult::ListObjectsResult() : f6_(0), f7_(0) {}
 
 class CreateSymlinkResult : public _VBase {
@@ -532,7 +532,7 @@ private:
     uint8_t p0_[12];
     _M f0_;
 };
-// 0x00369c48
+// ADDRESS: FIRMWAREEXE 0x00369c48
 CreateSymlinkResult::CreateSymlinkResult() {}
 
 class GetSymlinkResult : public _VBase {
@@ -543,7 +543,7 @@ private:
     _M f0_;
     _M f1_;
 };
-// 0x00369e50
+// ADDRESS: FIRMWAREEXE 0x00369e50
 GetSymlinkResult::GetSymlinkResult() {}
 
 class OutputFormat {
@@ -556,7 +556,7 @@ private:
     uint8_t f2_;
     uint8_t f3_;
 };
-// 0x0036a124
+// ADDRESS: FIRMWAREEXE 0x0036a124
 OutputFormat::OutputFormat() : f0_(0), f1_(0), f2_(1), f3_(0) {}
 
 class ListMultipartUploadsResult : public _VBase {
@@ -577,7 +577,7 @@ private:
     uint8_t p2_[8];
     _M f9_;
 };
-// 0x0036accc
+// ADDRESS: FIRMWAREEXE 0x0036accc
 ListMultipartUploadsResult::ListMultipartUploadsResult() : f6_(0), f7_(0) {}
 
 class InitiateMultipartUploadResult : public _VBase {
@@ -590,7 +590,7 @@ private:
     _M f2_;
     _M f3_;
 };
-// 0x0036cd60
+// ADDRESS: FIRMWAREEXE 0x0036cd60
 InitiateMultipartUploadResult::InitiateMultipartUploadResult() {}
 
 class UploadPartCopyResult : public _VBase {
@@ -602,7 +602,7 @@ private:
     _M f1_;
     _M f2_;
 };
-// 0x0036df68
+// ADDRESS: FIRMWAREEXE 0x0036df68
 UploadPartCopyResult::UploadPartCopyResult() {}
 
 class ListPartsResult : public _VBase {
@@ -621,7 +621,7 @@ private:
     uint8_t p1_[3];
     _M f8_;
 };
-// 0x0036e388
+// ADDRESS: FIRMWAREEXE 0x0036e388
 ListPartsResult::ListPartsResult() : f1_(0), f2_(0), f3_(0), f7_(0) {}
 
 class PutLiveChannelResult : public _VBase {
@@ -632,7 +632,7 @@ private:
     _M f0_;
     _M f1_;
 };
-// 0x0036ef84
+// ADDRESS: FIRMWAREEXE 0x0036ef84
 PutLiveChannelResult::PutLiveChannelResult() {}
 
 class ListLiveChannelResult : public _VBase {
@@ -647,7 +647,7 @@ private:
     uint8_t p1_[8];
     uint32_t f4_;
 };
-// 0x0036f284
+// ADDRESS: FIRMWAREEXE 0x0036f284
 ListLiveChannelResult::ListLiveChannelResult() : f4_(0) {}
 
 class GetLiveChannelHistoryResult : public _VBase {
@@ -657,7 +657,7 @@ private:
     uint8_t p0_[8];
     _M f0_;
 };
-// 0x00370ca0
+// ADDRESS: FIRMWAREEXE 0x00370ca0
 GetLiveChannelHistoryResult::GetLiveChannelHistoryResult() {}
 
 class GetVodPlaylistResult : public _VBase {
@@ -667,7 +667,7 @@ private:
     uint8_t p0_[8];
     _M f0_;
 };
-// 0x003716a4
+// ADDRESS: FIRMWAREEXE 0x003716a4
 GetVodPlaylistResult::GetVodPlaylistResult() {}
 
 } // namespace OSS
