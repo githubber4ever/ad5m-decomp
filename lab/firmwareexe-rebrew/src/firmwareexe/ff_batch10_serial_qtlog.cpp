@@ -62,7 +62,9 @@ public:
     // sec15 OBJECT GLOBAL): {super _ZN7QObject16staticMetaObjectE
     // @0x6a14b8, stringdata _ZL25qt_meta_stringdata_Serial @0x3d7af8
     // (34B), data _ZL19qt_meta_data_Serial @0x3d7b1c (80B: 1 signal
-    // `msg`), extra @0x3d7bb8}. Decl only here (ctor TU, cf.
+    // `sig_bedMesh(QString)` at meta word14 name offset 12; `msg`
+    // at stringdata offset 8 is that record's tag string, word15),
+    // extra @0x3d7bb8}. Decl only here (ctor TU, cf.
     // moc_meta_object.cpp metaObject()): definition owned by moc TU.
     static const QMetaObject staticMetaObject;
     int m_fd;                    // +0x08

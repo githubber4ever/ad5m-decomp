@@ -57,10 +57,12 @@ public:
     // superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8 .bss);
     // _ZTI11DelayDialog @0x3e06d4 base _ZTI7QDialog @0x6a17f0.
     static const QMetaObject staticMetaObject;
-    // Singleton _ZN11DelayDialog15instDelayDialogE @0x6a2200 (4B .bss;
-    // _GLOBAL__sub_I__ZN11DelayDialog15instDelayDialogE @0x380ad).
-    // Definition below: no other TU defines it (grep-verified); the
-    // ctor TU mentioned here previously held only a declaration.
+    // Singleton _ZN11DelayDialog15instDelayDialogE @0x6a2200 (4B .bss
+    // sec26 OBJECT GLOBAL). Def below: no other TU defines it.
+    // Stock _GLOBAL__sub_I__ZN11DelayDialog15instDelayDialogE
+    // @0x380ad (54B) is named for this symbol but inits ICON_PATH
+    // (_ZL9ICON_PATH @0x6a21fc, ":/res/icon/") + atexit of its
+    // QString dtor (@0x3ca11), not this zero-init pointer.
     static DelayDialog *instDelayDialog;
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
@@ -79,8 +81,8 @@ public:
 };
 
 // _ZN11DelayDialog15instDelayDialogE: 4B .bss OBJECT GLOBAL @0x6a2200
-// (firmwareExe .symtab sec26). Zero-initialized pointer, no dynamic
-// initializer, so no _GLOBAL__sub_I body is emitted by this TU.
+// (firmwareExe .symtab sec26). Zero-init pointer, no initializer;
+// stock TU's _GLOBAL__sub_I (@0x380ad) inits ICON_PATH, see above.
 DelayDialog *DelayDialog::instDelayDialog;
 
 // ADDRESS: FIRMWAREEXE 0x0026d334
