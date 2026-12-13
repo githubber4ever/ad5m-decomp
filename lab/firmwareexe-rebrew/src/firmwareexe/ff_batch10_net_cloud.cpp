@@ -725,30 +725,3 @@ void MqttManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         }
     }
 }
-
-// ADDRESS: FIRMWAREEXE 0x0026fee0
-// SYMBOL: _ZN14HttpCmdManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void HttpCmdManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        HttpCmdManager *_t = static_cast<HttpCmdManager *>(_o);
-        switch (_id) {
-        case 0: _t->sigCmdMsg((*reinterpret_cast<std::string *>(_a[1]))); break;
-        default: ;
-        }
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00270040
-// SYMBOL: _ZN19GlobalDomainManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void GlobalDomainManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        GlobalDomainManager *_t = static_cast<GlobalDomainManager *>(_o);
-        switch (_id) {
-        case 0: _t->sigDomainChanged((*reinterpret_cast<std::string *>(_a[1]))); break;
-        case 1: _t->sigAccountCleared(); break;
-        default: ;
-        }
-    }
-}

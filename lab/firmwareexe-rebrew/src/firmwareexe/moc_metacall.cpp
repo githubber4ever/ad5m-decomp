@@ -1,3 +1,5 @@
+#include <string>
+
 // TU layout: moc qt_metacall dispatchers in VA (0x00267xxx..0x00272xxx)
 // order, one class block each. qt_static_metacall bodies for individual
 // classes live in their ff_batch9_mocNN.cpp units (e.g. GuiderStart moc07,
@@ -9,6 +11,7 @@
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 class QObject {
 public:
@@ -1097,6 +1100,12 @@ AppClient::~AppClient() {}
 
 class HttpCmdManager : public QObject {
 public:
+    static const QMetaObject staticMetaObject;
+    inline void sigCmdMsg(std::string _t1)
+    {
+        void *_a[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
+        QMetaObject::activate(this, &staticMetaObject, 0, _a);
+    }
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual ~HttpCmdManager();
 // ADDRESS: FIRMWAREEXE 0x00270000
@@ -1115,6 +1124,19 @@ public:
     }
 };
 HttpCmdManager::~HttpCmdManager() {}
+
+// ADDRESS: FIRMWAREEXE 0x0026fee0
+// SYMBOL: _ZN14HttpCmdManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void HttpCmdManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        HttpCmdManager *_t = static_cast<HttpCmdManager *>(_o);
+        switch (_id) {
+        case 0: _t->sigCmdMsg((*reinterpret_cast<std::string *>(_a[1]))); break;
+        default: ;
+        }
+    }
+}
 
 class GlobalDomainManager : public QObject {
 public:

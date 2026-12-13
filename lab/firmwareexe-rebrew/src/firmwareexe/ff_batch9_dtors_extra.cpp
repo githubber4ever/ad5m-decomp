@@ -156,3 +156,37 @@ OrcaMulticast::~OrcaMulticast()
 {
     stop();
 }
+
+// GlobalDomainManager qt_static_metacall (moc TU in stock layout;
+// defined here alone - see ff_batch10_net_cloud.cpp - so GCC -O2
+// inlines both std::string _M_dispose copies as in stock 232B body).
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+
+class GlobalDomainManager : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+    inline void sigDomainChanged(std::string _t1)
+    {
+        void *_a[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
+        QMetaObject::activate(this, &staticMetaObject, 0, _a);
+    }
+    inline void sigAccountCleared() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ADDRESS: FIRMWAREEXE 0x00270040
+// SYMBOL: _ZN19GlobalDomainManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void GlobalDomainManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        GlobalDomainManager *_t = static_cast<GlobalDomainManager *>(_o);
+        switch (_id) {
+        case 0: _t->sigDomainChanged((*reinterpret_cast<std::string *>(_a[1]))); break;
+        case 1: _t->sigAccountCleared(); break;
+        default: ;
+        }
+    }
+}
