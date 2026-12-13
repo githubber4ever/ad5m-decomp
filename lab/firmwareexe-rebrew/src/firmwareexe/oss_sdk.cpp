@@ -8,7 +8,14 @@
 
 // AlibabaCloud OSS core types: error/credentials/part/url/http
 // accessors. -O0 -std=gnu++11 -fno-exceptions.
-// VA spans 0x002d6834-0x0036d8cc.
+// VA spans 0x002d6834-0x0036d8cc. Class-grouped (each class's
+// definitions contiguous; VAs interleave across classes because
+// sibling OSS TUs own the interstitial rows, e.g. HttpRequest
+// hasCheckCrc64/setCrc64Result/setTransferedBytes @0x2f64xx here
+// while ResponseStreamFactory/TransferProgress @0x2f63xx live in
+// lib_batch7_oss_sdk.cpp at identical -O0 flags -- reuniting them
+// needs a rebrew source rehome, out of scope for this TU). Adjacent
+// definition pairs are in ascending VA order.
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -443,16 +450,16 @@ protected:
     std::shared_ptr<std::iostream> body_; // +0x1c (8 bytes)
 };
 
-// ADDRESS: FIRMWAREEXE 0x00352a8c
-const HeaderCollection &AlibabaCloud::OSS::HttpMessage::Headers() const
-{
-    return headers_;
-}
-
 // ADDRESS: FIRMWAREEXE 0x003529c4
 void AlibabaCloud::OSS::HttpMessage::removeHeader(const std::string &name)
 {
     headers_.erase(name);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00352a8c
+const HeaderCollection &AlibabaCloud::OSS::HttpMessage::Headers() const
+{
+    return headers_;
 }
 
 class HttpRequest : public HttpMessage {
@@ -503,16 +510,16 @@ void AlibabaCloud::OSS::HttpRequest::setMethod(Http::Method method)
     method_ = method;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002f867c
-Url AlibabaCloud::OSS::HttpRequest::url() const
-{
-    return url_;
-}
-
 // ADDRESS: FIRMWAREEXE 0x002f8660
 void AlibabaCloud::OSS::HttpRequest::setUrl(const Url &url)
 {
     url_ = url;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002f867c
+Url AlibabaCloud::OSS::HttpRequest::url() const
+{
+    return url_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f6410

@@ -17,11 +17,17 @@
 
 // TU cluster (all -O2 -std=gnu++11 per rebrew-functions.toml; do not
 // merge -O0 ffsdk bodies here): CrashBacktrace (writeCrashToFd +
-// registerCrashHandlers, VA-contiguous 0xcd1c4..0xcd328),
+// registerCrashHandlers, VA-contiguous 0xcd1c4..0xcd328; crashHandler
+// @0xcd284 in ff_batch9_app_o2.cpp, unwindCallback @0xcd2e8 in
+// ff_batch9_free_funcs.cpp, setCrashLogPath @0xcd3b4 in
+// ff_batch9_utils_app.cpp),
 // WIFINAMESPACE::Wifi::exec_cmd_get_output, QrencodeApp::
 // convertToGrayImage, base64Encode / UrlSaveBase64::base64Encode,
 // joinHeaders, IsPointOnLine, AliLiveUrlGenerator (VA-contiguous
-// 0x262308..0x263820). Bodies below are in ascending VA order.
+// 0x262308..0x263820 span; ctor @0x2622e0 in ff_batch9_app_o2.cpp at
+// identical -O2 flags — moving it here needs a rebrew source rehome
+// plus canonical member layout, out of scope for this TU).
+// Bodies below are in ascending VA order.
 
 // ============================================================
 // Crash handling: writeCrashToFd (0x000cd1c4, 190B) + registerCrashHandlers (0x000cd328, 140B) — VA-contiguous, shared sigaction/backtrace helpers
