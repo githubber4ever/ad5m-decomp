@@ -1296,15 +1296,16 @@ status = "EXACT"
 measured_at = "2026-12-13T06:57:05+00:00"
 ["FIRMWAREEXE.0x002d60dc"]
 size = 66
-file = "src/firmwareexe/mmask.c"
+file = "src/firmwareexe/lib_batch7_qrencode.c"
 name = "MMask_mask0"
 kind = "LIBRARY"
 symbol = "Mask_mask0"
 note = "libqrencode 4.0.2 (mmask.c)"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T08:18:36+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-13T14:52:43+00:00"
+moved_from = "src/firmwareexe/mmask.c"
 
 ["FIRMWAREEXE.0x002d60dc".verification]
 source_hash = "97b23bb6b02570f995daba12942900c995e898d8b1fb3af0738c5eb3843e7003"
@@ -1329,15 +1330,16 @@ status = "EXACT"
 measured_at = "2026-12-13T06:57:05+00:00"
 ["FIRMWAREEXE.0x002d6120"]
 size = 106
-file = "src/firmwareexe/mmask.c"
+file = "src/firmwareexe/lib_batch7_qrencode.c"
 name = "MMask_mask1"
 kind = "LIBRARY"
 symbol = "Mask_mask1"
 note = "libqrencode 4.0.2 (mmask.c)"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T08:18:36+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-13T14:52:43+00:00"
+moved_from = "src/firmwareexe/mmask.c"
 
 ["FIRMWAREEXE.0x002d6120".verification]
 source_hash = "97b23bb6b02570f995daba12942900c995e898d8b1fb3af0738c5eb3843e7003"
@@ -1362,15 +1364,16 @@ status = "EXACT"
 measured_at = "2026-12-13T06:57:05+00:00"
 ["FIRMWAREEXE.0x002d618c"]
 size = 96
-file = "src/firmwareexe/mmask.c"
+file = "src/firmwareexe/lib_batch7_qrencode.c"
 name = "MMask_mask2"
 kind = "LIBRARY"
 symbol = "Mask_mask2"
 note = "libqrencode 4.0.2 (mmask.c)"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T08:18:36+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-13T14:52:43+00:00"
+moved_from = "src/firmwareexe/mmask.c"
 
 ["FIRMWAREEXE.0x002d618c".verification]
 source_hash = "97b23bb6b02570f995daba12942900c995e898d8b1fb3af0738c5eb3843e7003"
@@ -1395,15 +1398,16 @@ status = "EXACT"
 measured_at = "2026-12-13T06:57:05+00:00"
 ["FIRMWAREEXE.0x002d61ec"]
 size = 126
-file = "src/firmwareexe/mmask.c"
+file = "src/firmwareexe/lib_batch7_qrencode.c"
 name = "MMask_mask3"
 kind = "LIBRARY"
 symbol = "Mask_mask3"
 note = "libqrencode 4.0.2 (mmask.c)"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-12T08:18:36+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-13T14:52:43+00:00"
+moved_from = "src/firmwareexe/mmask.c"
 
 ["FIRMWAREEXE.0x002d61ec".verification]
 source_hash = "97b23bb6b02570f995daba12942900c995e898d8b1fb3af0738c5eb3843e7003"
