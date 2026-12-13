@@ -1,270 +1,304 @@
-#include <stdint.h>
-#include <stddef.h>
+#include <cstdint>
 #include <string>
 #include <vector>
 #include <list>
-#include <memory>
-#include <iostream>
+#include <functional>
 
 namespace AlibabaCloud {
 namespace OSS {
 
-class CORSRule;
-class InventoryDestination;
-class InventoryEncryption;
-class InventoryFilter;
-class InventorySSEKMS;
-class LifeCycleExpiration;
-class ObjectIdentifier;
-class Tag;
-class TransferProgress;
-
-struct _Helper {
-    void op0();
-    void op0() const;
-    uint32_t ret0();
-    uint32_t ret0() const;
-    template<typename T> void op1(const T&);
-    template<typename T> void op1(const T&) const;
-    template<typename T> uint32_t ret1(const T&);
-    template<typename T> uint32_t ret1(const T&) const;
-};
-
-class DeleteObjectVersionsRequest {
+class ObjectIdentifier {
 public:
-    void addObject(ObjectIdentifier const& v);
-    void clearObjects();
-private:
-    uint8_t buf_[80];
+    ObjectIdentifier &operator=(const ObjectIdentifier &other);
 };
 
-class DeleteObjectsRequest {
+class CORSRule {
 public:
-    void clearKeyList();
-private:
-    uint8_t buf_[80];
+    CORSRule &operator=(const CORSRule &other);
 };
 
-class GeneratePresignedUrlRequest {
+class InventoryFilter {
+public:
+    InventoryFilter &operator=(const InventoryFilter &other);
+};
+
+class InventoryDestination {
+public:
+    InventoryDestination &operator=(const InventoryDestination &other);
+};
+
+class InventoryEncryption {
+public:
+    InventoryEncryption &operator=(const InventoryEncryption &other);
+};
+
+class LifeCycleExpiration {
+public:
+    LifeCycleExpiration &operator=(const LifeCycleExpiration &other);
+};
+
+class Tag {
+public:
+    Tag &operator=(const Tag &other);
+};
+
+class TransferProgress {
+public:
+    TransferProgress &operator=(const TransferProgress &other);
+};
+
+class ObjectMetaData {
 public:
     uint32_t UserMetaData();
-private:
-    uint8_t buf_[28];
 };
 
-class HttpRequest {
+class OssRequest {
 public:
-    void setTransferProgress(TransferProgress const& v);
-private:
-    uint8_t buf_[104];
-};
-
-class InventoryConfiguration {
-public:
-    void setFilter(InventoryFilter const& v);
-    void setDestination(InventoryDestination const& v);
-private:
-    uint8_t buf_[28];
-};
-
-class InventoryOSSBucketDestination {
-public:
-    void setEncryption(InventoryEncryption const& v);
-private:
-    uint8_t buf_[36];
+    const std::string &bucket() const;
+    const std::string &key() const;
 };
 
 class LifeCycleTransition {
 public:
-    void setExpiration(LifeCycleExpiration const& v);
-private:
-    uint8_t buf_[16];
+    uint8_t buf_[4];
+    void setExpiration(const LifeCycleExpiration &v);
+};
+
+class DeleteObjectVersionsRequest {
+public:
+    uint8_t buf_[64 + 12];
+    void addObject(const ObjectIdentifier &v);
+    void clearObjects();
+};
+
+class DeleteObjectsRequest {
+public:
+    uint8_t buf_[64 + 4];
+    void clearKeyList();
+};
+
+class GeneratePresignedUrlRequest {
+public:
+    uint8_t buf_[12 + 1];
+    uint32_t UserMetaData();
+};
+
+class HttpRequest {
+public:
+    uint8_t buf_[88 + 1];
+    void setTransferProgress(const TransferProgress &v);
+};
+
+class InventoryConfiguration {
+public:
+    uint8_t buf_[12 + 1];
+    void setFilter(const InventoryFilter &v);
+    void setDestination(const InventoryDestination &v);
+};
+
+class InventoryOSSBucketDestination {
+public:
+    uint8_t buf_[20 + 1];
+    void setEncryption(const InventoryEncryption &v);
 };
 
 class LifecycleRule {
 public:
-    void addTransition(LifeCycleTransition const& v);
-    void addTag(Tag const& v);
-    void addNoncurrentVersionTransition(LifeCycleTransition const& v);
-private:
-    uint8_t buf_[80];
-};
-
-class OssBucketRequest {
-public:
-    uint32_t Bucket() const;
-private:
-    uint8_t buf_[16];
-};
-
-class OssObjectRequest {
-public:
-    uint32_t Bucket() const;
-    uint32_t Key() const;
-private:
-    uint8_t buf_[16];
-};
-
-class OssResumableBaseRequest {
-public:
-    uint32_t Bucket() const;
-    uint32_t Key() const;
-private:
-    uint8_t buf_[16];
-};
-
-class Runnable {
-public:
-    void run() const;
-private:
-    uint8_t buf_[16];
-};
-
-class ServiceRequest {
-public:
-    void setTransferProgress(TransferProgress const& v);
-private:
-    uint8_t buf_[44];
+    uint8_t buf_[64 + 12];
+    void addTransition(const LifeCycleTransition &v);
+    void addTag(const Tag &v);
+    void addNoncurrentVersionTransition(const LifeCycleTransition &v);
 };
 
 class SetBucketCorsRequest {
 public:
-    void addCORSRule(CORSRule const& v);
-private:
-    uint8_t buf_[72];
+    uint8_t buf_[56 + 4];
+    void addCORSRule(const CORSRule &v);
 };
 
 class Tagging {
 public:
-    void addTag(Tag const& v);
-private:
-    uint8_t buf_[16];
+    uint8_t buf_[12];
+    void addTag(const Tag &v);
+};
+
+class OssBucketRequest {
+public:
+    uint8_t buf_[1];
+    const std::string &Bucket() const;
+};
+
+class OssObjectRequest {
+public:
+    uint8_t buf_[1];
+    const std::string &Bucket() const;
+    const std::string &Key() const;
+};
+
+class OssResumableBaseRequest {
+public:
+    uint8_t buf_[1];
+    const std::string &Bucket() const;
+    const std::string &Key() const;
+};
+
+class Runnable {
+public:
+    std::function<void()> m_func;
+    void run() const;
+};
+
+class ServiceRequest {
+public:
+    uint8_t buf_[28 + 1];
+    void setTransferProgress(const TransferProgress &v);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00308fc0
 // SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequest9addObjectERKNS0_16ObjectIdentifierE
-void DeleteObjectVersionsRequest::addObject(ObjectIdentifier const& v) {
-    reinterpret_cast<_Helper*>(buf_ + 64)->op1(v);
+void DeleteObjectVersionsRequest::addObject(const ObjectIdentifier &v)
+{
+    reinterpret_cast<std::vector<ObjectIdentifier> *>(buf_ + 64)->push_back(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00309010
 // SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequest12clearObjectsEv
-void DeleteObjectVersionsRequest::clearObjects() {
-    reinterpret_cast<_Helper*>(buf_ + 64)->op0();
+void DeleteObjectVersionsRequest::clearObjects()
+{
+    reinterpret_cast<std::vector<ObjectIdentifier> *>(buf_ + 64)->clear();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00307520
 // SYMBOL: _ZN12AlibabaCloud3OSS20DeleteObjectsRequest12clearKeyListEv
-void DeleteObjectsRequest::clearKeyList() {
-    reinterpret_cast<_Helper*>(buf_ + 64)->op0();
+void DeleteObjectsRequest::clearKeyList()
+{
+    reinterpret_cast<std::list<std::string> *>(buf_ + 64)->clear();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0030b07c
 // SYMBOL: _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequest12UserMetaDataEv
-uint32_t GeneratePresignedUrlRequest::UserMetaData() {
-    return reinterpret_cast<_Helper*>(buf_ + 12)->ret0();
+uint32_t GeneratePresignedUrlRequest::UserMetaData()
+{
+    return reinterpret_cast<ObjectMetaData *>(buf_ + 12)->UserMetaData();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315aa0
 // SYMBOL: _ZN12AlibabaCloud3OSS11HttpRequest19setTransferProgressERKNS0_16TransferProgressE
-void HttpRequest::setTransferProgress(TransferProgress const& v) {
-    reinterpret_cast<_Helper*>(buf_ + 88)->op1(v);
+void HttpRequest::setTransferProgress(const TransferProgress &v)
+{
+    *reinterpret_cast<TransferProgress *>(buf_ + 88) = v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00358694
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfiguration9setFilterERKNS0_15InventoryFilterE
-void InventoryConfiguration::setFilter(InventoryFilter const& v) {
-    reinterpret_cast<_Helper*>(buf_ + 8)->op1(v);
+void InventoryConfiguration::setFilter(const InventoryFilter &v)
+{
+    *reinterpret_cast<InventoryFilter *>(buf_ + 8) = v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003586d0
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfiguration14setDestinationERKNS0_20InventoryDestinationE
-void InventoryConfiguration::setDestination(InventoryDestination const& v) {
-    reinterpret_cast<_Helper*>(buf_ + 12)->op1(v);
+void InventoryConfiguration::setDestination(const InventoryDestination &v)
+{
+    *reinterpret_cast<InventoryDestination *>(buf_ + 12) = v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003584c4
 // SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestination13setEncryptionERKNS0_19InventoryEncryptionE
-void InventoryOSSBucketDestination::setEncryption(InventoryEncryption const& v) {
-    reinterpret_cast<_Helper*>(buf_ + 20)->op1(v);
+void InventoryOSSBucketDestination::setEncryption(const InventoryEncryption &v)
+{
+    *reinterpret_cast<InventoryEncryption *>(buf_ + 20) = v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003604a8
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransition13setExpirationERKNS0_19LifeCycleExpirationE
-void LifeCycleTransition::setExpiration(LifeCycleExpiration const& v) {
-    reinterpret_cast<_Helper*>(buf_ + 0)->op1(v);
+void LifeCycleTransition::setExpiration(const LifeCycleExpiration &v)
+{
+    *reinterpret_cast<LifeCycleExpiration *>(buf_ + 0) = v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0035b720
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule13addTransitionERKNS0_19LifeCycleTransitionE
-void LifecycleRule::addTransition(LifeCycleTransition const& v) {
-    reinterpret_cast<_Helper*>(buf_ + 20)->op1(v);
+void LifecycleRule::addTransition(const LifeCycleTransition &v)
+{
+    reinterpret_cast<std::vector<LifeCycleTransition> *>(buf_ + 20)->push_back(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0035b73c
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule6addTagERKNS0_3TagE
-void LifecycleRule::addTag(Tag const& v) {
-    reinterpret_cast<_Helper*>(buf_ + 40)->op1(v);
+void LifecycleRule::addTag(const Tag &v)
+{
+    reinterpret_cast<std::vector<Tag> *>(buf_ + 40)->push_back(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0035b78c
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule30addNoncurrentVersionTransitionERKNS0_19LifeCycleTransitionE
-void LifecycleRule::addNoncurrentVersionTransition(LifeCycleTransition const& v) {
-    reinterpret_cast<_Helper*>(buf_ + 64)->op1(v);
+void LifecycleRule::addNoncurrentVersionTransition(const LifeCycleTransition &v)
+{
+    reinterpret_cast<std::vector<LifeCycleTransition> *>(buf_ + 64)->push_back(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc428
 // SYMBOL: _ZNK12AlibabaCloud3OSS16OssBucketRequest6BucketEv
-uint32_t OssBucketRequest::Bucket() const {
-    return reinterpret_cast<const _Helper*>(buf_ + 0)->ret0();
+const std::string &OssBucketRequest::Bucket() const
+{
+    return reinterpret_cast<const OssRequest *>(buf_)->bucket();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc4bc
 // SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest6BucketEv
-uint32_t OssObjectRequest::Bucket() const {
-    return reinterpret_cast<const _Helper*>(buf_ + 0)->ret0();
+const std::string &OssObjectRequest::Bucket() const
+{
+    return reinterpret_cast<const OssRequest *>(buf_)->bucket();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc4f4
 // SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest3KeyEv
-uint32_t OssObjectRequest::Key() const {
-    return reinterpret_cast<const _Helper*>(buf_ + 0)->ret0();
+const std::string &OssObjectRequest::Key() const
+{
+    return reinterpret_cast<const OssRequest *>(buf_)->key();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc7e8
 // SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest6BucketEv
-uint32_t OssResumableBaseRequest::Bucket() const {
-    return reinterpret_cast<const _Helper*>(buf_ + 0)->ret0();
+const std::string &OssResumableBaseRequest::Bucket() const
+{
+    return reinterpret_cast<const OssRequest *>(buf_)->bucket();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc820
 // SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest3KeyEv
-uint32_t OssResumableBaseRequest::Key() const {
-    return reinterpret_cast<const _Helper*>(buf_ + 0)->ret0();
+const std::string &OssResumableBaseRequest::Key() const
+{
+    return reinterpret_cast<const OssRequest *>(buf_)->key();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00301b60
 // SYMBOL: _ZNK12AlibabaCloud3OSS8Runnable3runEv
-void Runnable::run() const {
-    reinterpret_cast<const _Helper*>(buf_ + 0)->op0();
+void Runnable::run() const
+{
+    m_func();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dd6fc
 // SYMBOL: _ZN12AlibabaCloud3OSS14ServiceRequest19setTransferProgressERKNS0_16TransferProgressE
-void ServiceRequest::setTransferProgress(TransferProgress const& v) {
-    reinterpret_cast<_Helper*>(buf_ + 28)->op1(v);
+void ServiceRequest::setTransferProgress(const TransferProgress &v)
+{
+    *reinterpret_cast<TransferProgress *>(buf_ + 28) = v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003040e0
 // SYMBOL: _ZN12AlibabaCloud3OSS20SetBucketCorsRequest11addCORSRuleERKNS0_8CORSRuleE
-void SetBucketCorsRequest::addCORSRule(CORSRule const& v) {
-    reinterpret_cast<_Helper*>(buf_ + 56)->op1(v);
+void SetBucketCorsRequest::addCORSRule(const CORSRule &v)
+{
+    reinterpret_cast<std::list<CORSRule> *>(buf_ + 56)->push_back(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0035dcdc
 // SYMBOL: _ZN12AlibabaCloud3OSS7Tagging6addTagERKNS0_3TagE
-void Tagging::addTag(Tag const& v) {
-    reinterpret_cast<_Helper*>(buf_ + 0)->op1(v);
+void Tagging::addTag(const Tag &v)
+{
+    reinterpret_cast<std::vector<Tag> *>(buf_ + 0)->push_back(v);
 }
 
 } // namespace OSS
