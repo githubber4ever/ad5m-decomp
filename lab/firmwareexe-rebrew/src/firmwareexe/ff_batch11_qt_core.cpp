@@ -1,4 +1,5 @@
 #include <QtCore/QString>
+#include <QtCore/QMutex>
 #include <QtCore/QCoreApplication>
 #include <QtGui/QWidget>
 #include <QtGui/QDialog>
@@ -64,7 +65,14 @@ public:
     QString m_zAdjustPrinting;        // +0xfc
     uint8_t padPower1[0x1c];          // +0x100..0x11b
     QString m_powerCfgStr;            // +0x11c (m_powerCfg.m_str)
-    uint8_t pad1[0x174 - 0x120];
+    QMutex m_powerCfgMutex;           // +0x120 (loadPowerCfgFile @0xb78c2
+                                      // adds.w r5,r0,#0x120; serial_object.cpp)
+    QString m_powerStr;               // +0x124 (loadPowerCfgFile @0xb7910
+                                      // add.w r0,r4,#0x124)
+    uint8_t pad128[0x140 - 0x128];    // +0x128..0x13f
+    int m_printFileTemperature;       // +0x140 (printFileTemperature
+                                      // @0xb78b8 str.w r1,[r0,#0x140])
+    uint8_t pad144[0x174 - 0x144];
     bool m_flagSpeed;          // +0x174
     bool m_flagZ;              // +0x175
     bool m_pad176;             // +0x176 (serial_object.cpp canonical name;

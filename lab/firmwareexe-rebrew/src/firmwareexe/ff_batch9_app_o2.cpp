@@ -85,15 +85,20 @@ static __attribute__((used)) void crashHandler(int sig, siginfo_t *info, void *u
 // at +0x28, m_videoMutex at +0x44, m_dlMutex at +0x5c -- downloadProgress()
 // locks m_dlMutex (set/getCurrentDownloadProgress guard +0x28 with it).
 // Full ctor-typed head (polar_flash_client.cpp: field_0x08/0x0c,
-// strings_0x10[3], field_0x20/0x24/0x25, field_0x2c, strings_0x30[3],
-// m_videoMutex +0x44) was tried here and regressed downloadProgress to
-// NEAR_MATCHING (76/78B); the pad form below preserves RELOC and keeps
-// the canonical names in comments. Do not re-type the head without
-// re-verifying 78/78B.
+// strings_0x10[3], field_0x20/0x24/0x25, field_0x2c, strings_0x30[3])
+// was tried here and regressed downloadProgress to NEAR_MATCHING
+// (76/78B); keep the pad head below, but name m_videoMutex (typed,
+// 0x18B, at +0x44) so the span is not opaque pad. This TU touches
+// only +0x28/+0x5c (asm @0x15ee82 add.w r7,r6,#0x5c; @0x15eeaa
+// str [r6,#0x28]), so typing +0x44 cannot change its codegen
+// (verified: downloadProgress stays 78/78B RELOC).
 struct PolarDownloadCtx {
     uint8_t pad0[0x28];
     int m_downloadProgress;          // +0x28 (was m_progress)
-    uint8_t pad2c[0x30];             // +0x2c..+0x5b (incl. m_videoMutex +0x44, 0x18B)
+    uint8_t pad2c[0x44 - 0x2c];      // +0x2c..+0x43
+    pthread_mutex_t m_videoMutex;    // +0x44 (PolarClient::m_videoMutex,
+                                     // pthread_mutex_init @0x15f41a,
+                                     // 0x18B -> +0x5c)
     pthread_mutex_t m_dlMutex;       // +0x5c (PolarClient::m_dlMutex)
 };
 
@@ -145,8 +150,9 @@ public:
     std::string m_devPath; // +0x04
     std::string m_str2;    // +0x08
     std::string m_str3;    // +0x0c
-    bool m_isPlaying;      // +0x10
-    uint8_t pad11[0x03];
+    bool m_isPlaying;      // +0x10 (start @0x1a8f06 ldrb [r0,#0x10],
+                           // @0x1a8f2a strb [r4,#0x10])
+    uint8_t pad11[0x03];   // +0x11..0x13 (align m_queue; ff_batch10_ui_core.cpp bp_pad2)
     std::queue<TuneId> m_queue; // +0x14
     pthread_t m_thread;    // +0x3c
     pthread_mutex_t m_mutex; // +0x40

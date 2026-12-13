@@ -452,14 +452,17 @@ public:
 private:
     // Upstream XMLPrinter head: XMLVisitor vptr + _elementJustOpened
     // +0x04 (lib_batch8_tinyxml2.cpp SealElementIfJustOpened @0x34db2c
-    // ldrb/strb [r3,#4]) + _stack DynArray<const char*,10> +
+    // ldrb/strb [r3,#4]; re-verified `rebrew binary asm show 0x34db2c
+    // --size 40`: ldrb [r3,#4] @0x34db36, strb [r3,#4] @0x34db48) +
+    // _stack DynArray<const char*,10> +
     // _firstElement/_fp/_depth/_textDepth/_processEntities = 0x4d;
     // only _compactMode is touched by recovered bodies here
-    // (CompactMode ldrb [r3,#0x4d] @0x34ea9c). _elementJustOpened was
-    // tried as a typed head member and regressed CompactMode to
-    // NEAR_MATCHING (25/26B); keep the 0x49 pad (lib_batch9_oss_tinyxml2.cpp
-    // precedent) and the canonical name in this comment only.
-    uint8_t pad0_[0x49];
+    // (CompactMode ldrb [r3,#0x4d] @0x34ea9c). A prior typed-head
+    // attempt regressed CompactMode to NEAR_MATCHING (25/26B); this
+    // form keeps _compactMode at +0x4d (bool + 0x48 pad) so CompactMode
+    // stays EXACT 26/26B (verified by rebrew test).
+    bool _elementJustOpened; // +0x04
+    uint8_t pad05_[0x48];
     bool _compactMode; // +0x4d
 };
 
