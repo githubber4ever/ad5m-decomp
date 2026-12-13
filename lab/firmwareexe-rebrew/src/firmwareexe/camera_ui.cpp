@@ -111,7 +111,10 @@ public:
     static void processEvents(QFlags<QEventLoop::ProcessEventsFlag> flags, int maxtime);
 };
 
-class MainWindow {
+class QMainWindow : public QWidget {
+};
+
+class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow
 public:
     static MainWindow *instMainWindow;
     bool getNetworkConnectStatus();

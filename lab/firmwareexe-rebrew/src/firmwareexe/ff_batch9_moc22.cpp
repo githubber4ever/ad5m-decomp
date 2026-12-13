@@ -19,17 +19,21 @@ class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-class QDialog : public QObject {
+// True Qt chain (moc_metacall.cpp/moc_metacast.cpp/
+// ff_batch9_qwidget_thunks.cpp): QDialog : QWidget : QObject.
+// Former QDialog : QObject here skipped QWidget, contradicting
+// _ZTV15PlayCameraVideo (264B, QWidget/QDialog slots).
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // Stub layouts for the rehomed moc bodies below (PrintCompleteDialog/
 // ShowBigPicture : QDialog, QrencodeApp : QWidget per RTTI in
 // ff_batch7_app.cpp); qt_metacall dispatchers stay in moc_metacall.cpp.
-class QWidget : public QObject {
-public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-};
 
 // PlayCameraVideo : public QDialog in firmwareExe: _ZTI15PlayCameraVideo
 // @0x3df118 (12B) base slot = 0x6a17f0 = _ZTI7QDialog (12B); _ZTV15Play-

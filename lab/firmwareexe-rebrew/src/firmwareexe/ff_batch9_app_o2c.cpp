@@ -48,7 +48,10 @@ struct SettingsUi {
     QWidget *hideCamera; // +0x1f4
 };
 
-class MainWindow {
+class QMainWindow : public QWidget {
+};
+
+class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow
 public:
     // firmwareExe .symtab sec26 (.bss) 4B OBJECT _ZN10MainWindow14instMainWindowE @0x6a1878;
     // updateCameraPage @0x755ec loads 0x6a1878 (movw 0x1878/movt 0x6a). No g_mainWindow symbol exists.

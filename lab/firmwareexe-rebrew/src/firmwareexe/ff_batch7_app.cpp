@@ -244,7 +244,7 @@ public:
     void setHomedStatus(std::string status);
 };
 
-class NetworkStatic : public QWidget {
+class NetworkStatic : public QDialog { // _ZTI13NetworkStatic base _ZTI7QDialog
 public:
     void openStaticSetting();
     void closeStaticSetting();
