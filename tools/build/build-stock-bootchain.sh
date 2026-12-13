@@ -127,6 +127,15 @@ while (( $# > 0 )); do
     esac
 done
 
+for _var in OUT_DIR BOOT0_SRC UBOOT_SRC OPTEE_SRC BOOT_RESOURCE_DIR GCC72_PREFIX GCC46_PREFIX GCC53_PREFIX; do
+    if [[ -z "${!_var}" ]]; then
+        echo "error: $_var must not be empty" >&2
+        usage
+        exit 2
+    fi
+done
+unset _var
+
 run_stage() {
     local stage="$1"
     shift
