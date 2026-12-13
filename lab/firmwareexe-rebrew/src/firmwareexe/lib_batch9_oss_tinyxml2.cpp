@@ -41,13 +41,16 @@ class XMLUnknown;
 
 template<bool>
 struct LongFitsIntoSizeTMinusOne {
-    static bool Fits(unsigned long value) {
-        return value < static_cast<size_t>(-1);
-    }
+    static bool Fits(unsigned long value);
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034f1dc
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml225LongFitsIntoSizeTMinusOneILb1EE4FitsEm
+template<bool B>
+bool LongFitsIntoSizeTMinusOne<B>::Fits(unsigned long value) {
+    return value < static_cast<size_t>(-1);
+}
+
 template struct LongFitsIntoSizeTMinusOne<true>;
 
 class XMLUtil {
@@ -206,8 +209,7 @@ class __attribute__((visibility("hidden"))) XMLText : public XMLNode {
 public:
     explicit XMLText(XMLDocument* doc);
     virtual ~XMLText();
-private:
-    public:
+public:
     bool CData() const;
 private:
     bool _isCData;

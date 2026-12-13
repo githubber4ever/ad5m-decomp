@@ -48,7 +48,11 @@ CPowerSavingModeFile &PowerSavingModeFile()
 }
 
 // ============================================================
-// 4. update_keys (0x0027c1c0, 146B)
+// 3. update_keys (0x0027c1c0, 146B)
+// Body is verbatim minizip update_keys (see zip.c 0x002a9d14 /
+// unzip.c 0x002a6fd0, both LIBRARY); this copy is the one ffsdk::Zip
+// links at 0x0027c1c0. Tab stays unsigned int* (== unsigned long on
+// ARM EABI) to preserve the PKji mangling recorded in rebrew metadata.
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x0027c1c0
@@ -66,7 +70,7 @@ static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkey
 }
 
 // ============================================================
-// 5. AnalysisGcodeOffset (0x000a22bc, 164B)
+// 4. AnalysisGcodeOffset (0x000a22bc, 164B)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x000a22bc
@@ -97,7 +101,7 @@ char *AnalysisGcodeOffset(const char *src, const char *startTag, const char *end
 }
 
 // ============================================================
-// 6. ProgressCallback (0x001b09d0, 204B)
+// 5. ProgressCallback (0x001b09d0, 204B)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x001b09d0
@@ -108,7 +112,7 @@ void ProgressCallback(size_t increment, int64_t transfered, int64_t total, void 
 }
 
 // ============================================================
-// 7. IsIntersect (0x00243ed0, 364B)
+// 6. IsIntersect (0x00243ed0, 364B)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x00243ed0
@@ -129,7 +133,7 @@ bool IsIntersect(double px1, double py1, double px2, double py2,
 }
 
 // ============================================================
-// 8. base64Decode (0x001b0778, 480B)
+// 7. base64Decode (0x001b0778, 480B)
 // ============================================================
 
 extern const std::string base64_chars;
