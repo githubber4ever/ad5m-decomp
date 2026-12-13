@@ -115,9 +115,13 @@ class GetObjectRequest {
 public:
 private:
     uint8_t pad0_[0x40];
-    int64_t m_f40; // +0x40 (no accessor defined in this TU; do not guess)
-    int64_t m_f48; // +0x48
-    bool m_f50;    // +0x50
+    // setRange(int64,int64) _ZN12AlibabaCloud3OSS16GetObjectRequest8setRangeExx
+    // @0x307f74: strd [this,#64] (first arg @+0x40), strd [this,#72]
+    // (second arg @+0x48), strb #1 [this,#80] (@+0x50); corroborated by
+    // lib_batch9_oss_dtors_pic.cpp upstream range_[2] comment (+0x40).
+    int64_t m_rangeStart; // +0x40, first setRange() argument (range_[0])
+    int64_t m_rangeEnd;   // +0x48, second setRange() argument (range_[1])
+    bool m_hasRange;      // +0x50, set true by setRange()
 };
 
 class InventoryConfiguration {

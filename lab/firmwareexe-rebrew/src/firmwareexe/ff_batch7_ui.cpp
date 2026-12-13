@@ -438,10 +438,26 @@ public:
 // SYMBOL: _ZN14ChangeFilament16on_close_clickedEv
 void ChangeFilament::on_close_clicked() { closeWidget(); }
 
+// Member evidence: ctor _ZN17MaintenanceDialogC1EP7QWidget @0x1a80a4
+// stores Ui_MaintenanceDialog* at +0x14 (str r0,[r5,#20] @0x1a80ce,
+// 20B alloc = sizeof Ui) and setMaintenanceText @0x1a7d9c reads it
+// ([r4,#20] @0x1a7e04, then [ui,#4]/[ui,#8]/[ui,#12] setVisible) as
+// Ui::MaintenanceDialog (nm _ZN20Ui_MaintenanceDialog7setupUiEP7QDialog
+// @0x1a8305). on_next/previous store page enum at +0x1c
+// (str r1,[r0,#28] @0x1a7eae/@0x1a7eba); +0x18 holds the QString
+// null-rep singleton @0x6a1598 refcounted in ctor/setMaintenanceText,
+// left as an opaque slot (no evidenced member name).
+struct UiMaintenanceDialog {
+    uint8_t pad_00[0x04];
+    QWidget *widget_04; // +4 (setMaintenanceText [ui,#4])
+    QWidget *widget_08; // +8 (setMaintenanceText [ui,#8])
+    QWidget *widget_0c; // +12 (setMaintenanceText [ui,#12])
+};
+
 class MaintenanceDialog : public QDialog { // _ZTI17MaintenanceDialog @0x3e2fc4 base _ZTI7QDialog; SMO @0x3e2ed8 super QDialog
 public:
-    void *ui;                   // +0x14
-    void *pad_18;               // +0x18
+    UiMaintenanceDialog *ui;    // +0x14
+    void *pad_18;               // +0x18 (QString null-rep @0x6a1598 slot)
     Enum_Maintenance_Page page; // +0x1c
     void setMaintenanceText(Enum_Maintenance_Page p);
     void on_next_clicked();
