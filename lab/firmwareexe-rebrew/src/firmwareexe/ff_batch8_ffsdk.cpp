@@ -40,10 +40,12 @@ public:
 
 class CommServer {
 public:
+    // Only MODE_NONE is attested across TUs (ctor/setMode in
+    // ff_batch8_ffsdk2.cpp / ff_batch8_o0_extra.cpp store 0; no TU
+    // references MODE_USB/MODE_NET). Unattested enumerators removed;
+    // m_mode stays int-sized at +0x04.
     enum CommMode {
-        MODE_NONE = 0,
-        MODE_USB = 1,
-        MODE_NET = 2
+        MODE_NONE = 0
     };
 
     class CommListener {
@@ -65,7 +67,7 @@ public:
 
     uint8_t pad0[0x04];
     CommMode m_mode;          // +0x04
-    uint8_t pad1[0x04];
+    Mutex *m_mutex;           // +0x08 (canonical in ff_batch8_ffsdk2.cpp)
     CommListener *m_listener; // +0x0c
 
     void setMode(CommMode mode);
@@ -389,7 +391,9 @@ bool ffsdk::Utils::isThreadExists(unsigned long tid)
 
 class ZipImpl {
 public:
-    uint8_t pad[0x04];
+    // No data member attested in any TU (ffsdk.cpp ZipImpl ctor is
+    // empty; ff_batch10_o0_sdk.cpp / ff_batch9_o0_sdk2.cpp declare
+    // only methods). Keep empty-class spelling, not a guessed field.
     ZipImpl();
     bool compress(const std::string &src, const std::string &dst, const std::string &pwd);
     bool uncompress(const std::string &src, const std::string &dst, const std::string &pwd);

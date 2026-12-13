@@ -160,9 +160,12 @@ struct Ui_Print {
 
 // ff_batch11_print_wifi.cpp PrintSetInfo (included Qt headers there);
 // embedded at Print +0x3ec, size 0x38 -> ends +0x424 (m_excludeList).
+// u0..u10 are the 11 int words +0x04..+0x2c in the canonical spelling
+// (ff_batch11_print_wifi.cpp / ff_batch8_settings_ui.cpp); int[11] is
+// offset- and alignment-identical to the prior byte pad.
 struct PrintSetInfo {
     std::string s_0;    // +0x00
-    uint8_t pad_04[0x2c];
+    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10; // +0x04..+0x2c
     std::string s_1;    // +0x30
     std::string s_2;    // +0x34
 };
@@ -183,13 +186,18 @@ public:
     bool m_detailShown;       // +0x99
     uint8_t pad6[0x0b];
     bool m_dataReply;         // +0xa5
-    bool m_flagA6;            // +0xa6 (see doAutoCalibrationComplete)
-    bool m_flagA7;            // +0xa7
-    bool m_flagA8;            // +0xa8
+    // +0xa6/+0xa7/+0xa8: only use is doAutoCalibrationComplete's
+    // OR-branch (closeDataWidget + hideDataWidget singleShot); no TU
+    // attests a more specific name. Names from that use only.
+    bool m_autoCalibClose_a6; // +0xa6 (see doAutoCalibrationComplete)
+    bool m_autoCalibClose_a7; // +0xa7
+    bool m_autoCalibClose_a8; // +0xa8
     uint8_t pad7[0x0f];
     int m_speed;              // +0xb8
     float m_zOffset;          // +0xbc
-    uint8_t pad8[0x40];
+    float m_zOffsetBase;      // +0xc0 (mainDoPrintSetControl in
+                              // ff_batch11_print_wifi.cpp; was in pad8)
+    uint8_t pad8[0x3c];
     int m_progressValue;      // +0x100 (flashforge_ui.cpp Print::getProgressValue)
     uint8_t pad9[0x0c];
     int m_printStatus;        // +0x110
@@ -392,7 +400,7 @@ void Print::on_platformAdm_clicked()
 // ADDRESS: FIRMWAREEXE 0x0013432c
 void Print::doAutoCalibrationComplete()
 {
-    if (m_flagA6 || m_flagA8 || m_flagA7) {
+    if (m_autoCalibClose_a6 || m_autoCalibClose_a8 || m_autoCalibClose_a7) {
         closeDataWidget();
         QTimer::singleShot(10, this, "1hideDataWidget()");
     } else {

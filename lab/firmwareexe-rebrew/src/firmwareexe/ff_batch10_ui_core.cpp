@@ -437,12 +437,34 @@ class MoreInfo {
 public:
     uint8_t pad_00[0x08];
     QTextEdit *textEdit;   // +0x08
-    uint8_t pad_0c[0x154];
+    // Canonical Ui::MoreInfo inter-field widgets (ff_batch11_moreinfo.cpp,
+    // real Qt types there; QLineEdit here): offsets evidenced there.
+    uint8_t pad_0c[0x64 - 0x0c];
+    QLineEdit *h_nozzle_t;    // +0x64
+    uint8_t pad_68[0xa4 - 0x68];
+    QLineEdit *lineEdit;      // +0xa4
+    uint8_t pad_a8[0xac - 0xa8];
+    QTextEdit *textEdit2;     // +0xac
+    uint8_t pad_b0[0x104 - 0xb0];
+    QLineEdit *bed_val;       // +0x104
+    QLineEdit *bed_t;         // +0x108
+    uint8_t pad_10c[0x130 - 0x10c];
+    QLineEdit *nozzle_val;    // +0x130
+    QLineEdit *nozzle_t;      // +0x134
+    uint8_t pad_138[0x140 - 0x138];
+    QLabel *tempLabel;        // +0x140
+    uint8_t pad_144[0x160 - 0x144];
     QLineEdit *xy_val; // +0x160 (canonical Ui::MoreInfo::xy_val, ff_batch11_moreinfo.cpp)
 };
 
 class MachineInfo {
 public:
+    // Offsets/types as previously declared; widget names below are the
+    // Ui::MachineInfo names at identical offsets in
+    // ff_batch11_moreinfo.cpp (doTranslationLabel sets text on the
+    // old names, so names are kept here where they differ).
+    // btnSound +0x0c has no ff_batch11 counterpart (gap before
+    // btnSoundSwitch +0x10); kept as-is.
     uint8_t pad_00[0x0c];
     QAbstractButton *btnSound;          // +0x0c
     uint8_t pad_10[0x08];
@@ -450,37 +472,37 @@ public:
     uint8_t pad_1c[0x08];
     QAbstractButton *btnAutoShutdown;   // +0x24
     uint8_t pad_28[0x08];
-    QAbstractButton *btnLanguage;       // +0x30
+    QAbstractButton *btnLanguage;       // +0x30 (= ff_batch11 btnLanguage)
     uint8_t pad_34[0x0c];
-    QAbstractButton *btnLcdProtect;     // +0x40
+    QAbstractButton *btnLcdProtect;     // +0x40 (cf. btnLcdSwitch +0x44 there)
     uint8_t pad_44[0x08];
-    QAbstractButton *btnFactoryReset2;  // +0x4c
+    QAbstractButton *btnFactoryReset2;  // +0x4c (cf. btnAdmReset +0x4c there)
     uint8_t pad_50[0x0c];
-    QAbstractButton *btnName;           // +0x5c
+    QAbstractButton *btnName;           // +0x5c (= ff_batch11 btnName)
     uint8_t pad_60[0x0c];
-    QAbstractButton *btnFirmwareUpdate; // +0x6c
+    QAbstractButton *btnFirmwareUpdate; // +0x6c (cf. btnUpdate +0x6c there)
     uint8_t pad_70[0x0c];
-    QAbstractButton *btnMyAccount;      // +0x7c
+    QAbstractButton *btnMyAccount;      // +0x7c (cf. btnAccount +0x7c there)
     uint8_t pad_80[0x08];
-    QAbstractButton *btnPrinterPos;     // +0x88
+    QAbstractButton *btnPrinterPos;     // +0x88 (cf. btnLocal +0x88 there)
     uint8_t pad_8c[0x0c];
-    QAbstractButton *btnNozzleModel;    // +0x98
+    QAbstractButton *btnNozzleModel;    // +0x98 (cf. btnExtruderType +0x98 there)
     uint8_t pad_9c[0x08];
     QAbstractButton *btnMachineInfo;    // +0xa4
     uint8_t pad_a8[0x18];
-    QAbstractButton *btnFactoryReset;   // +0xc0
+    QAbstractButton *btnFactoryReset;   // +0xc0 (cf. btnReset +0xc0 there)
     uint8_t pad_c4[0x08];
-    QAbstractButton *btnAfterSales;     // +0xcc
+    QAbstractButton *btnAfterSales;     // +0xcc (cf. btnSale +0xcc there)
     uint8_t pad_d0[0x08];
-    QAbstractButton *btnMaintenance;    // +0xd8
+    QAbstractButton *btnMaintenance;    // +0xd8 (cf. btnMaintain +0xd8 there)
     uint8_t pad_dc[0x08];
-    QAbstractButton *btnLicense;        // +0xe4
+    QAbstractButton *btnLicense;        // +0xe4 (= ff_batch11 btnLicense)
     uint8_t pad_e8[0x08];
-    QAbstractButton *btnCopyLogs;       // +0xf0
+    QAbstractButton *btnCopyLogs;       // +0xf0 (cf. btnLogs +0xf0 there)
     uint8_t pad_f4[0x0c];
-    QAbstractButton *btnLevelSensor;    // +0x100
+    QAbstractButton *btnLevelSensor;    // +0x100 (cf. btnWeight +0x100 there)
     uint8_t pad_104[0x08];
-    QAbstractButton *btnUploadLogs;     // +0x10c
+    QAbstractButton *btnUploadLogs;     // +0x10c (cf. btnUpload +0x108 there)
 };
 
 class GuiderWifi {

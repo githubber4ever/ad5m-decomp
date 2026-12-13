@@ -2,10 +2,11 @@ namespace ffsdk {
 
 class FileHandle {
 public:
-    int m_handle;
-    bool m_autoClose;
+    int m_fd;        // +0x00 (canonical name in ff_batch8_ffsdk.cpp /
+                     // ff_batch11_o0_socket.cpp / ff_batch10_o0_sdk.cpp)
+    bool m_autoClose; // +0x04
 
-    FileHandle(int handle, bool autoClose);
+    FileHandle(int fd, bool autoClose);
     int handle() const;
     bool autoClose() const;
     void setAutoClose(bool autoClose);
@@ -15,8 +16,8 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002a2cec
 // SYMBOL: _ZN5ffsdk10FileHandleC1Eib
-ffsdk::FileHandle::FileHandle(int handle, bool autoClose)
-    : m_handle(handle), m_autoClose(autoClose)
+ffsdk::FileHandle::FileHandle(int fd, bool autoClose)
+    : m_fd(fd), m_autoClose(autoClose)
 {
 }
 
@@ -24,7 +25,7 @@ ffsdk::FileHandle::FileHandle(int handle, bool autoClose)
 // SYMBOL: _ZNK5ffsdk10FileHandle6handleEv
 int ffsdk::FileHandle::handle() const
 {
-    return m_handle;
+    return m_fd;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a2d50
