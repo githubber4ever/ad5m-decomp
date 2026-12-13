@@ -54,7 +54,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002ce630
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl12stopDownloadEv
-int UpdateServerImpl::stopDownload()
+int ffupserver::UpdateServerImpl::stopDownload()
 {
     m_stopDownload = true;
     return 0;
@@ -62,7 +62,7 @@ int UpdateServerImpl::stopDownload()
 
 // ADDRESS: FIRMWAREEXE 0x002ceef8
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl11threadExistEm
-bool UpdateServerImpl::threadExist(unsigned long tid)
+bool ffupserver::UpdateServerImpl::threadExist(unsigned long tid)
 {
     if (tid == 0) {
         return false;
@@ -76,7 +76,7 @@ bool UpdateServerImpl::threadExist(unsigned long tid)
 
 // ADDRESS: FIRMWAREEXE 0x002cef2c
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl21isResponseCodeSuccessEi
-bool UpdateServerImpl::isResponseCodeSuccess(int code)
+bool ffupserver::UpdateServerImpl::isResponseCodeSuccess(int code)
 {
     return code == 200 || code == 0;
 }
@@ -94,7 +94,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002d2604
 // SYMBOL: _ZN10ffupserver14NetworkManagerC2Ev
-NetworkManager::NetworkManager()
+ffupserver::NetworkManager::NetworkManager()
     : m_baseOffset(0.0),
       m_lastNow(0.0),
       m_reserved10(1),

@@ -37,7 +37,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002724f0
 // SYMBOL: _ZN5ffsdk10CommServerC1Ev
-CommServer::CommServer()
+ffsdk::CommServer::CommServer()
     : m_mode(MODE_NONE), m_mutex(new Mutex()), m_listener(0)
 {
 }
@@ -58,7 +58,13 @@ struct AsyncCopyParam {
 
 // ADDRESS: FIRMWAREEXE 0x00275590
 // SYMBOL: _ZN5ffsdk14AsyncCopyParamC1ERKS0_
-AsyncCopyParam::AsyncCopyParam(const AsyncCopyParam &other) = default;
+ffsdk::AsyncCopyParam::AsyncCopyParam(const ffsdk::AsyncCopyParam &other)
+{
+    src = other.src;
+    dst = other.dst;
+    progressCb = other.progressCb;
+    finishCb = other.finishCb;
+}
 
 struct AsyncEntryListParam {
     bool b0;
@@ -74,7 +80,16 @@ struct AsyncEntryListParam {
 
 // ADDRESS: FIRMWAREEXE 0x00275644
 // SYMBOL: _ZN5ffsdk19AsyncEntryListParamC1ERKS0_
-AsyncEntryListParam::AsyncEntryListParam(const AsyncEntryListParam &other) = default;
+ffsdk::AsyncEntryListParam::AsyncEntryListParam(const ffsdk::AsyncEntryListParam &other)
+{
+    b0 = other.b0;
+    b1 = other.b1;
+    b2 = other.b2;
+    dir = other.dir;
+    filter = other.filter;
+    exts = other.exts;
+    cb = other.cb;
+}
 
 class FileManager {
 public:
@@ -85,7 +100,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002746b8
 // SYMBOL: _ZN5ffsdk11FileManager6renameERKSsS2_
-int FileManager::rename(const std::string &oldPath, const std::string &newPath)
+int ffsdk::FileManager::rename(const std::string &oldPath, const std::string &newPath)
 {
     if (::rename(oldPath.c_str(), newPath.c_str()) != 0) {
         fprintf(stderr, "FileManager::rename line %d: %s -> %s (%s)\n",
@@ -96,9 +111,13 @@ int FileManager::rename(const std::string &oldPath, const std::string &newPath)
     return 0;
 }
 
+void *asyncCopyThread(void *arg);
+
+} // namespace ffsdk
+
 // ADDRESS: FIRMWAREEXE 0x0027524c
 // SYMBOL: _ZN5ffsdk15asyncCopyThreadEPv
-void *asyncCopyThread(void *arg)
+void *ffsdk::asyncCopyThread(void *arg)
 {
     AsyncCopyParam param(*((AsyncCopyParam *)arg));
     delete (AsyncCopyParam *)arg;
@@ -109,6 +128,8 @@ void *asyncCopyThread(void *arg)
     pthread_exit(&ret);
 }
 
+namespace ffsdk {
+
 class Utils {
 public:
     static std::string leftTrim(const std::string &str);
@@ -118,7 +139,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0027aebc
 // SYMBOL: _ZN5ffsdk5Utils8leftTrimERKSs
-std::string Utils::leftTrim(const std::string &str)
+std::string ffsdk::Utils::leftTrim(const std::string &str)
 {
     size_t start = 0;
     while (start < str.size() && isspace(str[start])) {
@@ -129,7 +150,7 @@ std::string Utils::leftTrim(const std::string &str)
 
 // ADDRESS: FIRMWAREEXE 0x0027af18
 // SYMBOL: _ZN5ffsdk5Utils9rightTrimERKSs
-std::string Utils::rightTrim(const std::string &str)
+std::string ffsdk::Utils::rightTrim(const std::string &str)
 {
     size_t end = str.size();
     while (end > 0 && isspace(str[end - 1])) {
@@ -140,7 +161,7 @@ std::string Utils::rightTrim(const std::string &str)
 
 // ADDRESS: FIRMWAREEXE 0x0027af74
 // SYMBOL: _ZN5ffsdk5Utils4trimERKSs
-std::string Utils::trim(const std::string &str)
+std::string ffsdk::Utils::trim(const std::string &str)
 {
     size_t start = 0;
     size_t end = str.size();
@@ -226,7 +247,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002cb9b0
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERKNS_10CheckParamERKSt8functionIFvRKNS_17PackageUpdateInfoEEE
-int UpdateServerImpl::checkUpdate(const CheckParam &param,
+int ffupserver::UpdateServerImpl::checkUpdate(const CheckParam &param,
                                   const std::function<void(const PackageUpdateInfo &)> &cb)
 {
     m_checkCb = cb;
@@ -245,9 +266,14 @@ int UpdateServerImpl::checkUpdate(const CheckParam &param,
     return 0;
 }
 
+void *downloadThreadFunc(void *arg);
+int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow);
+
+} // namespace ffupserver
+
 // ADDRESS: FIRMWAREEXE 0x002ce64c
 // SYMBOL: _ZN10ffupserver18downloadThreadFuncEPv
-void *downloadThreadFunc(void *arg)
+void *ffupserver::downloadThreadFunc(void *arg)
 {
     UpdateServerImpl *impl = (UpdateServerImpl *)arg;
     if (impl == 0) {
@@ -277,7 +303,7 @@ struct ProgressCtx {
 
 // ADDRESS: FIRMWAREEXE 0x002d2fb8
 // SYMBOL: _ZN10ffupserver10progressCBEPvdddd
-int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow)
+int ffupserver::progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow)
 {
     (void)ultotal;
     (void)ulnow;
@@ -294,4 +320,3 @@ int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, doub
     return 0;
 }
 
-} // namespace ffupserver
