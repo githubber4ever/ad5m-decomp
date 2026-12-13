@@ -71,17 +71,16 @@ CPowerSavingModeFile &PowerSavingModeFile();
 // Flat head (no base named: bodies here only call setMainMachineStatus
 // / getMainNetworkIp and read the stream addrs; naming QMainWindow
 // would change this TU's codegen). Offsets canonical per
-// main_window.cpp / ff_batch11_mainwindow.cpp MainWindow:
-// m_polarStatus @+0x130 is inside their pad0e2 span (+0xfc..+0x140,
-// no evidenced name there either) -- kept offset-named, unused here.
+// main_window.cpp / ff_batch11_mainwindow.cpp MainWindow: +0x130 is
+// inside their pad0e2 span (+0xfc..+0x140, no evidenced name there
+// either) -- kept as anonymous pad, unused here; no field name is
+// invented for it (prior m_polarStatus had no binary evidence).
 // m_streamAddr @+0x160 (AppClient::getStreamAddress 0x1b1d3c
 // ldr.w [r3,#0x160]), m_hlsStreamAddr @+0x164 (getHlsStreamAddress
 // 0x1b1dcc ldr.w [r3,#0x164]; ff_batch8_ui_dialogs.cpp same slot).
 class MainWindow {
 public:
-    uint8_t pad0[0x130];
-    int m_polarStatus; // +0x130 (canonical pad0e2 interior; no access in this TU)
-    uint8_t pad1[0x160 - 0x134];
+    uint8_t pad0[0x160];
     QString m_streamAddr;    // +0x160
     QString m_hlsStreamAddr; // +0x164
 
@@ -164,13 +163,22 @@ public:
     uint8_t pad0b[0x14 - 0x11];
     QMutex m_mutex;           // +0x14
     std::string m_s18;        // +0x18 (unused in canonical TU too)
-    std::string m_deviceId;   // +0x1c
-    std::string m_deviceType; // +0x20
-    std::string m_checkCode;  // +0x24
+    std::string m_deviceId;   // +0x1c ("sn=" arg in doPullOnce; name per
+                              // ff_batch10_net_cloud.cpp/global_domain_manager.cpp)
+    std::string m_model;      // +0x20 ("model=" arg in doPullOnce @0x1e2b7e;
+                              // was m_deviceType, canonical ff_batch10)
+    std::string m_fwVersion;  // +0x24 ("fw_version=" arg in doPullOnce
+                              // @0x1e2bda; was m_checkCode, canonical ff_batch10)
     region_domains m_domains; // +0x28 (5 strings -> +0x3c)
     bool m_forceRefresh;      // +0x3c (sleepUntilDue ldrb [r4,#0x3c])
-    bool m_b3d;               // +0x3d
-    bool m_fastRefresh;       // +0x3e
+    bool m_accelerate;        // +0x3d (setAccelerate @0x1e0068
+                              // ldrb/strb [r4,#0x3d] @0x1e00a6/0x1e00b6,
+                              // tag "setAccelerate" @0x3c3d0c, format
+                              // "accelerate=" @0x3c3df4; was m_b3d)
+    bool m_keepAlive;         // +0x3e (setKeepAlive @0x1e0334 ldrb/strb
+                              // [r4,#0x3e] @0x1e0372/0x1e0382, tag
+                              // @0x3c3d1c, "keepAlive=" @0x3c3e00; was
+                              // m_fastRefresh)
     uint8_t pad_fail[0x01];   // +0x3f (align m_failCount)
     uint32_t m_failCount;     // +0x40
     uint8_t pad_next[0x04];   // +0x44..+0x47 (align m_nextRefreshMs)
@@ -544,8 +552,8 @@ void GlobalDomainManager::setDeviceInfo(const std::string &a, const std::string 
 {
     QMutexLocker locker(&m_mutex);
     m_deviceId = a;
-    m_deviceType = b;
-    m_checkCode = c;
+    m_model = b;
+    m_fwVersion = c;
 }
 
 std::string _b11_qba_pad(QString s)

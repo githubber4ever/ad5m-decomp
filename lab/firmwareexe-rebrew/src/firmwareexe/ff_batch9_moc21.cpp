@@ -16,12 +16,20 @@
 struct QMetaObject {
     // Stock: OBJECT size 16, .rodata (e.g.
     // _ZN17ShowCameraPicture16staticMetaObjectE @0x3de8f8:
-    // {superclass@0x6a14c8, stringdata@0x3de908, data@0x3dea3c,
-    // static_metacall@0x3decb9}). Empty stub would be size 1.
-    const QMetaObject *d_superclass;
-    const char *d_stringdata;
-    const unsigned int *d_data;
-    void *d_static_metacall;
+    // {superdata@0x6a14c8 (_ZN7QDialog16staticMetaObjectE),
+    // stringdata@0x3de908, data@0x3dea3c,
+    // extradata@0x3decb9 (_ZN17ShowCameraPicture25-
+    // staticMetaObjectExtraDataE {0, qt_static_metacall})}). Field
+    // names/types per Qt 4.8.6 qobjectdefs.h QMetaObject::d
+    // (superdata/stringdata/data/extradata, extradata const void*;
+    // ff_batch9_moc20.cpp precedent) -- prior d_* names and the
+    // void* static_metacall word contradicted both. Empty stub
+    // would be size 1. No TU body accesses these words, so the
+    // rename is codegen-neutral.
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };

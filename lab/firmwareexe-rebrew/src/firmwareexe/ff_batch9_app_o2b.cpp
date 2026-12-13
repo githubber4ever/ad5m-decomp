@@ -208,12 +208,12 @@ public:
 // +0x40/+0x44 floats are zeroed by preAutoCalibration
 // (str [r0,#0x40] @0x7ac32, str [r0,#0x44] @0x7ac34) and nothing
 // else in this TU. They keep the m_recommendX/Y names from
-// ff_batch11_kb_temp.cpp, but the old provenance claim was wrong:
-// Settings::doRecommendX/Y @0x7b608/0x7b60c are empty stubs
-// (bx lr) and touch no field; the qt_meta strings
-// sig_recommendX/Y name signals, not these floats. No .rodata
-// field-name evidence for +0x40/+0x44 was found -- treat the
-// names as provisional labels for the zeroed float pair only.
+// ff_batch11_kb_temp.cpp/settings_ui.cpp (canonical TUs), but the
+// old provenance claim was wrong: Settings::doRecommendX/Y
+// @0x7b608/0x7b60c are empty stubs (bx lr) and touch no field; the
+// qt_meta strings sig_recommendX/Y name signals, not these floats.
+// No .rodata field-name evidence for +0x40/+0x44 was found -- treat
+// the names as provisional labels for the zeroed float pair only.
 struct MeshPoint {
     float x;
     float y;
