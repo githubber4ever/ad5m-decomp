@@ -66,10 +66,10 @@ int main(void) {
     if (standby_pmic_ranges_1[1].minimum_uv != 1220000 || standby_pmic_ranges_2[2].minimum_uv != 1600000) return 9;
     return 0;
 }
-__asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
 ''')
+            (out / 'entry.S').write_text('.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', *FLAGS, '-I' + str(SOURCE),
-                            '-Wl,-e,_start', out / 'test.c', SOURCE / 'descriptor.S',
+                            '-Wl,-e,_start', out / 'test.c', out / 'entry.S', SOURCE / 'descriptor.S',
                             out / 'pmic-data.o', '-o', out / 'test'], check=True)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=10)
 
@@ -145,10 +145,10 @@ int main(void) {
     if (standby_pmic_update(device, expected_reg, 0, 0x100) || calls != 1 || bad) return 7;
     return 0;
 }
-__asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
 ''')
+            (out / 'entry.S').write_text('.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', *FLAGS, '-I' + str(SOURCE),
-                            '-Wl,-e,_start', out / 'test.c', out / 'pmic.o', '-o', out / 'test'], check=True)
+                            '-Wl,-e,_start', out / 'test.c', out / 'entry.S', out / 'pmic.o', '-o', out / 'test'], check=True)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=30)
 
 

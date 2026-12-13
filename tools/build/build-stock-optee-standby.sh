@@ -9,6 +9,7 @@ case "$OUT/" in "$ROOT/vendor/optee/standby-src/"*) echo "OUTPUT_DIR must be out
 REFERENCE=${2:-}
 if [ -n "$REFERENCE" ]; then REFERENCE=$(realpath "$REFERENCE"); fi
 CROSS=${CROSS_COMPILE:-"$ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"}
+[ -x "${CROSS}gcc" ] && [ -x "${CROSS}ld" ] && [ -x "${CROSS}nm" ] && [ -x "${CROSS}objcopy" ] || { echo "cross toolchain missing: ${CROSS}gcc (set CROSS_COMPILE or run make setup-toolchains)" >&2; exit 2; }
 mkdir -p "$OUT/source" "$OUT/objects"
 cp -a "$ROOT/vendor/optee/standby-src/." "$OUT/source/"
 cd "$OUT/objects"
