@@ -15,7 +15,71 @@
 // changes emitted code for metacall blocks.
 #include <string.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string>
+
+// QString stub for the Serial/ClientAPI qt_static_metacall bodies
+// below (single QString signal sig_bedMesh, moc index 0 each).
+// Stock disasm (0x268cc8/0x26c17c, 124B) copies _a[1] via inline
+// QBasicAtomicInt ref(), activates with a rebuilt argv, then
+// derefs/frees the copy - the same inline-refcount pattern proven
+// RELOC in ff_batch9_free_funcs.cpp (NetworkHot/ExtruderTypeInfo
+// qt_static_metacall). Metacast bodies do not reference QString,
+// so existing codegen is unaffected.
+struct QBasicAtomicInt {
+    volatile int _q_value;
+    bool ref() {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "add %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_q_value)
+                     : [_q_value] "r" (&_q_value)
+                     : "cc", "memory");
+        return newValue != 0;
+    }
+    bool deref() {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "sub %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_q_value)
+                     : [_q_value] "r" (&_q_value)
+                     : "cc", "memory");
+        return newValue != 0;
+    }
+};
+class QString {
+public:
+    struct Data {
+        QBasicAtomicInt ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+    };
+    Data *d;
+    QString(const QString &other) : d(other.d) { d->ref.ref(); }
+    ~QString() { if (!d->ref.deref()) free(d); }
+    static void free(Data *dd);
+};
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
@@ -198,6 +262,8 @@ void *PrintList::qt_metacast(const char *_clname)
 static const char qt_meta_stringdata_Serial[] = "Serial";
 class Serial : public QObject {
 public:
+    static const QMetaObject staticMetaObject;
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual void *qt_metacast(const char *_clname);
 };
 
@@ -209,6 +275,23 @@ void *Serial::qt_metacast(const char *_clname)
     if (!strcmp(_clname, qt_meta_stringdata_Serial))
         return static_cast<void*>(const_cast<Serial*>(this));
     return QObject::qt_metacast(_clname);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00268cc8
+// SYMBOL: _ZN6Serial18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void Serial::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        Serial *_t = static_cast<Serial *>(_o);
+        switch (_id) {
+        case 0: {
+            QString _t1 = (*reinterpret_cast<QString *>(_a[1]));
+            void *_a2[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
+            QMetaObject::activate(_t, &staticMetaObject, 0, _a2);
+        } break;
+        default: ;
+        }
+    }
 }
 
 static const char qt_meta_stringdata_SerialObject[] = "SerialObject";
@@ -660,6 +743,8 @@ void *Print::qt_metacast(const char *_clname)
 static const char qt_meta_stringdata_ClientAPI[] = "ClientAPI";
 class ClientAPI : public QObject {
 public:
+    static const QMetaObject staticMetaObject;
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual void *qt_metacast(const char *_clname);
 };
 
@@ -671,6 +756,23 @@ void *ClientAPI::qt_metacast(const char *_clname)
     if (!strcmp(_clname, qt_meta_stringdata_ClientAPI))
         return static_cast<void*>(const_cast<ClientAPI*>(this));
     return QObject::qt_metacast(_clname);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c17c
+// SYMBOL: _ZN9ClientAPI18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void ClientAPI::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        ClientAPI *_t = static_cast<ClientAPI *>(_o);
+        switch (_id) {
+        case 0: {
+            QString _t1 = (*reinterpret_cast<QString *>(_a[1]));
+            void *_a2[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
+            QMetaObject::activate(_t, &staticMetaObject, 0, _a2);
+        } break;
+        default: ;
+        }
+    }
 }
 
 static const char qt_meta_stringdata_PolarConfig[] = "PolarConfig";
