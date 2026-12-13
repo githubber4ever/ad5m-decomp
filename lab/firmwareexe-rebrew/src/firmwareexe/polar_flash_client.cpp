@@ -34,6 +34,89 @@ public:
     ~QString();
 };
 
+// PolarClient.cpp TU qDebug stub (stock evidence: operator new(24),
+// QTextStream(&buffer at +8, WriteOnly), type store 2 at +16, out-of-line
+// QDebug::operator<<(const char*), inline operator<<(int) via
+// QTextStream + maybeSpace). Type 2 = QtCriticalMsg, so bodies call
+// qCritical(). The buffer shared-null atomic uses the real Qt
+// QBasicAtomicInt::ref() when the Qt include path is present (row
+// cflags carry it); without it, this stub is parse-only for older rows.
+#if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>)
+#include <QtCore/QBasicAtomicInt>
+#define POLAR_QT_ATOMIC 1
+#else
+#define POLAR_QT_ATOMIC 0
+#endif
+#if !POLAR_QT_ATOMIC
+enum QtMsgType { QtDebugMsg = 0, QtWarningMsg = 1, QtCriticalMsg = 2, QtFatalMsg = 3, QtSystemMsg = 2 };
+template <typename Enum>
+class QFlags {
+    int i;
+public:
+    typedef Enum enum_type;
+    inline QFlags() : i(0) {}
+    inline QFlags(Enum f) : i(f) {}
+    inline QFlags(const QFlags &f) : i(f.i) {}
+    inline QFlags &operator=(const QFlags &f) { i = f.i; return *this; }
+    inline operator int() const { return i; }
+};
+#endif
+class QIODevice {
+public:
+    enum OpenModeFlag { NotOpen = 0, ReadOnly = 1, WriteOnly = 2, ReadWrite = 3, Append = 4, Truncate = 8, Text = 0x10, Unbuffered = 0x20 };
+    typedef QFlags<OpenModeFlag> OpenMode;
+};
+class QTextStream {
+    void *m_device;
+    void *m_string;
+public:
+    QTextStream(QString *s, QFlags<QIODevice::OpenModeFlag> m);
+    ~QTextStream();
+    QTextStream &operator<<(char c);
+    QTextStream &operator<<(int i);
+};
+struct PolarSharedNullData {
+#if POLAR_QT_ATOMIC
+    QBasicAtomicInt ref;
+#else
+    int ref;
+#endif
+    int alloc;
+    int size;
+    void *data;
+    unsigned short flags;
+    unsigned short array[1];
+};
+static PolarSharedNullData polar_shared_null;
+class QDebug {
+    struct Buffer {
+        void *d;
+        Buffer() : d(&polar_shared_null) {
+#if POLAR_QT_ATOMIC
+            static_cast<PolarSharedNullData *>(d)->ref.ref();
+#else
+            __atomic_fetch_add(&static_cast<PolarSharedNullData *>(d)->ref, 1, __ATOMIC_RELAXED);
+#endif
+        }
+    };
+    struct Stream {
+        QTextStream ts;
+        Buffer buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+        Stream(QtMsgType t) : ts(reinterpret_cast<QString *>(&buffer), QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
+    } *stream;
+public:
+    inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    ~QDebug();
+    inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
+    QDebug &operator<<(const char *t);
+    inline QDebug &operator<<(int t) { stream->ts << t; return maybeSpace(); }
+};
+inline QDebug qCritical() { return QDebug(QtCriticalMsg); }
+
 class QObject;
 
 struct QMetaObject {
@@ -735,6 +818,9 @@ public:
     void getCurrentDownloadProgress(int &val);
     void checkTheNetworkStatus();
     void emitShotPic();
+    void mustStopConnect();
+    void OnOpened();
+    void OnFailed();
     void unregisterPrinter();
     int sendPrintingStatus(QString status);
     int sendPauseStatus();
@@ -819,11 +905,34 @@ void PolarClient::emitShotPic()
     sig_emitShotPic();
 }
 
+// ADDRESS: FIRMWAREEXE 0x0015fdfc
+// SYMBOL: _ZN11PolarClient15mustStopConnectEv
+void PolarClient::mustStopConnect()
+{
+    qCritical() << "../source/cloud/PolarClient.cpp" << "mustStopConnect";
+    field_0x24 = false;
+}
+
 // ADDRESS: FIRMWAREEXE 0x00164b40
 // SYMBOL: _ZN11PolarClient17unregisterPrinterEv
 void PolarClient::unregisterPrinter()
 {
     unregister();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00164b44
+// SYMBOL: _ZN11PolarClient8OnOpenedEv
+void PolarClient::OnOpened()
+{
+    qCritical() << "../source/cloud/PolarClient.cpp" << "OnOpened" << 1177;
+    MainWindow::instMainWindow->m_cloudState = 3;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00164bec
+// SYMBOL: _ZN11PolarClient8OnFailedEv
+void PolarClient::OnFailed()
+{
+    qCritical() << "../source/cloud/PolarClient.cpp" << "OnFailed" << 1183;
 }
 
 // ADDRESS: FIRMWAREEXE 0x001688cc
