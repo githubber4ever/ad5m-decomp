@@ -19174,3 +19174,143 @@ similarity = 76.119402
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-13T06:30:26+00:00"
+
+["MCU.0x080001d0"]
+name = "__muldf3"
+kind = "LIBRARY"
+symbol = "__muldf3"
+status = "EXACT"
+size = 596
+note = "libgcc 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:21+00:00"
+
+["MCU.0x0800042c"]
+name = "__subdf3"
+kind = "LIBRARY"
+symbol = "__subdf3"
+status = "EXACT"
+size = 634
+note = "libgcc 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:21+00:00"
+
+["MCU.0x080006a8"]
+name = "__floatunsidf"
+kind = "LIBRARY"
+symbol = "__floatunsidf"
+status = "EXACT"
+size = 30
+note = "libgcc 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:21+00:00"
+
+["MCU.0x080006c8"]
+name = "__floatsidf"
+kind = "LIBRARY"
+symbol = "__floatsidf"
+status = "EXACT"
+size = 34
+note = "libgcc 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:21+00:00"
+
+["MCU.0x080006ec"]
+name = "__extendsfdf2"
+kind = "LIBRARY"
+symbol = "__extendsfdf2"
+status = "EXACT"
+size = 66
+note = "libgcc 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:21+00:00"
+
+["MCU.0x08000730"]
+name = "__floatundidf"
+kind = "LIBRARY"
+symbol = "__floatundidf"
+status = "EXACT"
+size = 106
+note = "libgcc 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:21+00:00"
+
+["MCU.0x0800079c"]
+name = "__fixdfsi"
+kind = "LIBRARY"
+symbol = "__fixdfsi"
+status = "EXACT"
+size = 78
+note = "libgcc 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:21+00:00"
+
+["MCU.0x080007ec"]
+name = "__truncdfsf2"
+kind = "LIBRARY"
+symbol = "__truncdfsf2"
+status = "EXACT"
+size = 158
+note = "libgcc 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:21+00:00"
+
+["MCU.0x08000930"]
+name = "setjmp"
+kind = "LIBRARY"
+symbol = "setjmp"
+status = "EXACT"
+size = 12
+note = "newlib-nano 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:25+00:00"
+
+["MCU.0x0800093c"]
+name = "longjmp"
+kind = "LIBRARY"
+symbol = "longjmp"
+status = "EXACT"
+size = 14
+note = "newlib-nano 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:25+00:00"
+
+["MCU.0x0800094c"]
+name = "strcmp"
+kind = "LIBRARY"
+symbol = "strcmp"
+status = "EXACT"
+size = 20
+note = "newlib-nano 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:25+00:00"
+
+["EBOARD.0x08010270"]
+name = "setjmp"
+kind = "LIBRARY"
+symbol = "setjmp"
+status = "EXACT"
+size = 12
+note = "newlib-nano 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:28+00:00"
+
+["EBOARD.0x0801027c"]
+name = "longjmp"
+kind = "LIBRARY"
+symbol = "longjmp"
+status = "EXACT"
+size = 14
+note = "newlib-nano 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:28+00:00"
+
+["EBOARD.0x0801028c"]
+name = "strcmp"
+kind = "LIBRARY"
+symbol = "strcmp"
+status = "EXACT"
+size = 20
+note = "newlib-nano 10.3.1"
+updated_by = "match"
+updated_at = "2026-12-13T07:51:28+00:00"

@@ -16,9 +16,9 @@ Both targets build from a **single unified Rebrew shared-source tree** ([`src/mc
 | **Target binary (`Mainboard-20230831.bin`)** | **38,812 B** (`31,144 B` `.text`, `0x08000000`) | Wrapped as `Mainboard-20230831.elf` (`arch = "arm32-thumb"`), SHA-256 `8b5d42a7…`, 335 discovered functions (`31,016 B` code) |
 | **FlashForge Custom & Modified (`FUNCTION`)** | **82 functions — 26 EXACT + 56 RELOC (100.0%)** | **8,620 B** across 14 TUs (`ff_lookup.c`, `ff_uart_dma.c`, `ff_spi_i2c_pwm.c`, `ff_system.c`, `ff_gpio_adc.c`, `ff_loadcell_tvoc.c`, `ff_main.c`, `armcm_timer.c`, `n32g45x_it.c`, plus 5 FlashForge-modified Klipper hooks: `sched_main`, `buttons_event`, `analog_in_event`, `command_config_thermocouple`, `command_finalize_config` 1024-move cap) |
 | **Upstream Klipper v0.11.0 Core (`LIBRARY`)** | **166 functions — 12 EXACT + 154 RELOC (100.0%)** | **14,442 B** across 25 TUs (`note = "Klipper v0.11.0"`) |
-| **Vendor SDK & C Runtime (`LIBRARY`)** | **51 functions — 44 EXACT + 7 RELOC (100.0%)** | **3,606 B** across 10 TUs: **Nationstech N32G45x StdPeriph SDK** (47 / `41 EXACT + 6 RELOC` / 3,438 B across 9 TUs) + **`newlib-nano`** (4 / `3 EXACT + 1 RELOC` / 168 B in `newlib_crt.c`) |
-| **Total Matched (`mainboard`)** | **299 / 299 (100.0%) — 82 EXACT + 217 RELOC** | **26,668 / 31,144 B (85.63% of `.text`; 68.71% of `38,812 B` flash)** across 41 TUs |
-| **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --target mainboard --all --no-promote`: `299 functions tested across 41 file(s)`, `EXACT 82 (27.4%)`, `RELOC 217 (72.5%)`, `No status changes.` |
+| **Vendor SDK & C Runtime (`LIBRARY`)** | **62 functions — 55 EXACT + 7 RELOC (100.0%)** | **5,354 B**: **Nationstech N32G45x StdPeriph SDK** (47 / `41 EXACT + 6 RELOC` / 3,438 B across 9 TUs) + **`newlib-nano`** (7 / `6 EXACT + 1 RELOC` / 214 B: 4 in `newlib_crt.c` + 3 via `rebrew match-lib --archive libc_nano.a`: `setjmp`, `longjmp`, `strcmp`) + **`libgcc`** (8 / `8 EXACT` / 1,702 B via `rebrew match-lib --archive libgcc.a`: `__muldf3`, `__subdf3`, `__floatunsidf`, `__floatsidf`, `__extendsfdf2`, `__floatundidf`, `__fixdfsi`, `__truncdfsf2`) |
+| **Total Matched (`mainboard`)** | **310 / 310 (100.0%) — 93 EXACT + 217 RELOC** | **28,416 / 31,144 B (91.24% of `.text`; 73.21% of `38,812 B` flash)** across 41 C TUs (`299` functions) + 11 archive-verified `LIBRARY` entries |
+| **Rebrew CLI verification** | **Pass (`rebrew 6.149.0`)** | `rebrew test --target mainboard --all --no-promote`: `299 functions tested across 41 file(s)`, `EXACT 82 (27.4%)`, `RELOC 217 (72.5%)`, `No status changes.`; `rebrew match-lib --archive` verified 11 additional `EXACT` `LIBRARY` entries (`+1,748 B`) |
 
 ### Target 2: `eboard` (`Eboard-20231012.hex`, `module = "EBOARD"`)
 
@@ -27,23 +27,23 @@ Both targets build from a **single unified Rebrew shared-source tree** ([`src/mc
 | **Target binary (`Eboard-20231012.hex`)** | **33,608 B** (`25,992 B` `.text`, `0x08010000`) | `94,590 B` Intel HEX (`c8621a42…`) -> decoded `33,608 B` (`fd56bf0b…`), wrapped as `Eboard-20231012.elf`, 300 discovered functions (`25,902 B` code) |
 | **FlashForge Custom & Modified (`FUNCTION`)** | **71 functions — 26 EXACT + 45 RELOC (100.0%)** | **7,308 B** across 14 TUs (57 shared twins + 14 `#ifdef BOARD_EBOARD` deltas: `analog_in_event` hotend thermistor safety interlock, `buttons_event`, `sched_main`, `command_finalize_config` 2048-move cap, `command_config_thermocouple`, `thermocouple_task`, `console_task` 32-byte magic callback, `ctr_run_initfuncs`, `ctr_run_taskfuncs`, `EXTI15_10_IRQHandler`, `ff_swtimer_init`, `ff_swtimer_poll`, `ff_eboard_led_init`, `serial_init`) |
 | **Upstream Klipper v0.11.0 Core (`LIBRARY`)** | **167 functions — 14 EXACT + 153 RELOC (100.0%)** | **14,350 B** across 25 TUs (`note = "Klipper v0.11.0"`; 165 shared twins + Eboard IWDG `watchdog_init` & `watchdog_reset`) |
-| **Vendor SDK & C Runtime (`LIBRARY`)** | **37 functions — 32 EXACT + 5 RELOC (100.0%)** | **2,398 B** across 9 TUs: **Nationstech N32G45x StdPeriph SDK** (32 / `28 EXACT + 4 RELOC` / 2,198 B across 8 TUs, incl. `SystemInit` VTOR `0x08010000`, `GPIO_SetBits`, `GPIO_ResetBits`) + **`newlib-nano`** (5 / `4 EXACT + 1 RELOC` / 200 B in `newlib_crt.c`, incl. `memcmp`) |
-| **Total Matched (`eboard`)** | **275 / 275 (100.0%) — 72 EXACT + 203 RELOC** | **24,056 / 25,992 B (92.55% of `.text`; 71.58% of `33,608 B` flash)** across 40 TUs (**255 shared 1:1 twins + 20 `#ifdef BOARD_EBOARD` deltas**) |
-| **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --target eboard --all --no-promote`: `275 functions tested across 40 file(s)`, `EXACT 72 (26.1%)`, `RELOC 203 (73.8%)`, `No status changes.` |
+| **Vendor SDK & C Runtime (`LIBRARY`)** | **40 functions — 35 EXACT + 5 RELOC (100.0%)** | **2,444 B**: **Nationstech N32G45x StdPeriph SDK** (32 / `28 EXACT + 4 RELOC` / 2,198 B across 8 TUs, incl. `SystemInit` VTOR `0x08010000`, `GPIO_SetBits`, `GPIO_ResetBits`) + **`newlib-nano`** (8 / `7 EXACT + 1 RELOC` / 246 B: 5 in `newlib_crt.c`, incl. `memcmp`, + 3 via `rebrew match-lib --archive libc_nano.a`: `setjmp`, `longjmp`, `strcmp`) |
+| **Total Matched (`eboard`)** | **278 / 278 (100.0%) — 75 EXACT + 203 RELOC** | **24,102 / 25,992 B (92.73% of `.text`; 71.72% of `33,608 B` flash)** across 40 C TUs (`275` functions: **255 shared 1:1 twins + 20 `#ifdef BOARD_EBOARD` deltas**) + 3 archive-verified `LIBRARY` entries |
+| **Rebrew CLI verification** | **Pass (`rebrew 6.149.0`)** | `rebrew test --target eboard --all --no-promote`: `275 functions tested across 40 file(s)`, `EXACT 72 (26.1%)`, `RELOC 203 (73.8%)`, `No status changes.`; `rebrew match-lib --archive` verified 3 additional `EXACT` `LIBRARY` entries (`+46 B`) |
 
 ## Setup Instructions
 
 Follow these steps from the root of a fresh `ad5m-decomp` checkout:
 
-### 1. Install Host Prerequisites & `rebrew` (`>= 6.147.0`)
+### 1. Install Host Prerequisites & `rebrew` (`>= 6.149.0`)
 ```bash
 # Ubuntu / Debian host packages
 sudo apt-get update && sudo apt-get install -y \
   python3 python3-pip curl tar bzip2 xz-utils
 
-# Install Rebrew (>= 6.147.0; requires Python 3.11+ with pipx or uv/venv)
+# Install Rebrew (>= 6.149.0; requires Python 3.11+ with pipx or uv/venv)
 pipx install "git+https://github.com/maci0/rebrew.git"
-rebrew --version   # expect >= 6.147.0
+rebrew --version   # expect >= 6.149.0
 ```
 
 ### 2. Download & Unpack GNU Arm Embedded Toolchain `10.3-2021.10` (GCC 10.3.1)
