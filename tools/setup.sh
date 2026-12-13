@@ -333,7 +333,7 @@ case "$cmd" in
     check_env
     ;;
   -h|--help|help)
-    sed -n '2,10p' "$0"
+    sed -n '2,10p' "$REPO_ROOT/tools/setup.sh"
     ;;
   *)
     die "Unknown command '$cmd'. Use: all, submodules, qt, toolchains [GROUP], tools, check"

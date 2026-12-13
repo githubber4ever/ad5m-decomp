@@ -10,7 +10,8 @@ ROOT=Path(__file__).resolve().parents[2]
 SOURCE=ROOT/'vendor/optee/standby-host-src'
 CROSS=str(ROOT/'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
 
-@unittest.skipUnless(shutil.which(CROSS+'gcc') and shutil.which('qemu-arm'),'pinned compiler and QEMU required')
+@unittest.skipUnless(shutil.which(CROSS+'gcc') and shutil.which('qemu-arm'),
+    'pinned Linaro 5.3.1 compiler (vendor/toolchains/) and qemu-arm required')
 class AriscWakeTests(unittest.TestCase):
     def test_encodings_settings_and_irq_configuration(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -19,7 +20,9 @@ class AriscWakeTests(unittest.TestCase):
             subprocess.run([CROSS+'objcopy','-O','binary','-j','.text.sunxi_arisc_handler',out/'handler.o',out/'handler.bin'],check=True)
             code=bytearray((out/'handler.bin').read_bytes());self.assertEqual(len(code),200)
             rel=subprocess.check_output([CROSS+'readelf','-rW',out/'handler.o'],text=True)
-            body=rel.split("Relocation section '.rel.text.sunxi_arisc_handler'",1)[1].split('Relocation section',1)[0]
+            rel_parts=rel.split("Relocation section '.rel.text.sunxi_arisc_handler'",1)
+            self.assertEqual(len(rel_parts),2,'readelf output missing .rel.text.sunxi_arisc_handler section')
+            body=rel_parts[1].split('Relocation section',1)[0]
             fields=[0x76,0xb8,0xbc,0xc0,0xc4]
             self.assertEqual([int(x,16) for x in re.findall(r'^([0-9a-f]{8})\s',body,re.M)],fields)
             for o in fields:code[o:o+4]=bytes(4)

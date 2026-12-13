@@ -21,6 +21,21 @@ BOOTCHAIN_SH = REPO_ROOT / "tools" / "build" / "build-stock-bootchain.sh"
 EXT4_BUILDER = REPO_ROOT / "tools" / "build" / "build-stock-ext4-parts.py"
 PARTITION_MAP = REPO_ROOT / "docs" / "board-notes" / "partition-map.md"
 
+
+def find_e2fsprog(name: str) -> str | None:
+    """Locate an e2fsprogs binary, mirroring build-stock-ext4-parts.py find_tool.
+
+    Preferring /usr/sbin and /sbin over PATH: e2fsprogs lives in sbin, which
+    minimal-PATH CI images (and macOS) omit, while the builder under test
+    already searches sbin first, so the test must find the same binary.
+    """
+    for prefix in ("/usr/sbin", "/sbin", "/usr/bin", "/bin"):
+        candidate = Path(prefix) / name
+        if candidate.is_file() and candidate.stat().st_mode & stat.S_IXUSR:
+            return str(candidate)
+    return shutil.which(name)
+
+
 EXECUTABLE_OVERLAY_SCRIPTS = (
     "etc/init.d/rcS",
     "etc/init.d/rcK",
@@ -341,7 +356,8 @@ class TestDeterministicRootfsExt4FromOverlay(unittest.TestCase):
             self.assertEqual(img.stat().st_size, int(test_size))
 
             # Independent e2fsck -fn verification
-            e2fsck = shutil.which("e2fsck") or "/sbin/e2fsck"
+            e2fsck = find_e2fsprog("e2fsck")
+            self.assertIsNotNone(e2fsck, "e2fsck not found in /usr/sbin, /sbin, or PATH")
             fsck_res = subprocess.run(
                 [e2fsck, "-fn", str(img)],
                 capture_output=True,
@@ -355,7 +371,8 @@ class TestDeterministicRootfsExt4FromOverlay(unittest.TestCase):
             )
 
             # Verify deterministic UUID and Linux-5.4-safe feature set
-            dumpe2fs = shutil.which("dumpe2fs") or "/sbin/dumpe2fs"
+            dumpe2fs = find_e2fsprog("dumpe2fs")
+            self.assertIsNotNone(dumpe2fs, "dumpe2fs not found in /usr/sbin, /sbin, or PATH")
             dump_res = subprocess.run(
                 [dumpe2fs, "-h", str(img)],
                 capture_output=True,
@@ -367,7 +384,8 @@ class TestDeterministicRootfsExt4FromOverlay(unittest.TestCase):
             self.assertNotIn("metadata_csum_seed", dump_res.stdout)
 
             # Verify staged overlay files are present inside the ext4 image
-            debugfs = shutil.which("debugfs") or "/sbin/debugfs"
+            debugfs = find_e2fsprog("debugfs")
+            self.assertIsNotNone(debugfs, "debugfs not found in /usr/sbin, /sbin, or PATH")
             for rel in REQUIRED_OVERLAY_FILES:
                 stat_res = subprocess.run(
                     [debugfs, "-R", f"stat /{rel}", str(img)],
