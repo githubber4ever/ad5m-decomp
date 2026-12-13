@@ -27,27 +27,27 @@ extern void gpiocmds_init(void);
 extern void timer_init(void);
 extern void serial_init(void);
 
-extern void command_shutdown(void);
-extern void basecmd_shutdown(void);
+extern void sendf_shutdown(void);
+extern void move_free_init(void);
 extern void digital_out_shutdown(void);
 extern void stepper_shutdown(void);
-extern void adc_shutdown(void);
-extern void spi_shutdown(void);
+extern void analog_in_shutdown(void);
+extern void spidev_shutdown(void);
 extern void pwm_shutdown(void);
-extern void neopixel_shutdown(void);
-extern void endstop_shutdown(void);
-extern void thermocouple_shutdown(void);
+extern void lcd_st7920_shutdown(void);
+extern void hd44780_shutdown(void);
+extern void tmcuart_shutdown(void);
 extern void clear_active_irq(void);
 extern void timer_init_noop(void);
 
 extern void irq_wait(void);
 extern void trsync_task(void);
 extern void analog_in_task(void);
-extern void stepper_task(void);
+extern void tmcuart_task(void);
 extern void adxl345_task(void);
 extern void buttons_task(void);
 extern void thermocouple_task(void);
-extern void mpu9250_task(void);
+extern void counter_task(void);
 extern void timer_reset(void);
 extern void console_task(void);
 
@@ -122,17 +122,17 @@ void ctr_run_initfuncs(void) {
 // ADDRESS: MCU 0x080048e0
 // ADDRESS: EBOARD 0x08014170
 void ctr_run_shutdownfuncs(void) {
-    command_shutdown();
-    basecmd_shutdown();
+    sendf_shutdown();
+    move_free_init();
     digital_out_shutdown();
     stepper_shutdown();
     trsync_shutdown();
-    adc_shutdown();
-    spi_shutdown();
+    analog_in_shutdown();
+    spidev_shutdown();
     pwm_shutdown();
-    neopixel_shutdown();
-    endstop_shutdown();
-    thermocouple_shutdown();
+    lcd_st7920_shutdown();
+    hd44780_shutdown();
+    tmcuart_shutdown();
     clear_active_irq();
     timer_init_noop();
 }
@@ -152,9 +152,9 @@ void ctr_run_taskfuncs(void) {
     irq_wait();
     buttons_task();
     irq_wait();
-    stepper_task();
+    tmcuart_task();
     irq_wait();
-    mpu9250_task();
+    counter_task();
     irq_wait();
     watchdog_reset();
     irq_wait();
@@ -168,9 +168,9 @@ void ctr_run_taskfuncs(void) {
     adxl345_task();
     irq_wait();
     buttons_task();
-    stepper_task();
+    tmcuart_task();
     irq_wait();
-    mpu9250_task();
+    counter_task();
     irq_wait();
     irq_wait();
     timer_reset();

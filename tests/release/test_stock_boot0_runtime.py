@@ -14,8 +14,8 @@ def _find_cross():
     if env and shutil.which(env + 'gcc'):
         return env
     candidates = [
-        ROOT / 'vendor/toolchains/gcc-linaro-7.2.1-2017.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
-        ROOT / 'build/toolchains/gcc-linaro-7.2.1-2017.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+        ROOT / 'vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+        ROOT / 'build/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
         ROOT / 'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
         ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
     ]
