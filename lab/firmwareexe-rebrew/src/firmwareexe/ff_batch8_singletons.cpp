@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <pthread.h>
 #include <memory>
 
 // TU layout: ffsdk::Singleton<CameraFacade>::instance (0x00060998) +
@@ -13,12 +14,15 @@ namespace ffsdk {
 
 // ffsdk::Mutex is 0x18 bytes: Singleton<T>::m_mutex is 24B in .bss
 // (main_window.cpp: _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE
-// 24B @0x6a189c). Only MutexLocker touches it, via lock/unlock
-// calls whose bodies live elsewhere; storage stays opaque bytes
-// here (do not name invented fields without binary evidence).
+// 24B @0x6a189c). Canonical member is the wrapped pthread_mutex_t
+// (ffsdk.cpp _ZN5ffsdk5MutexC1Ev pthread_mutex_init(&m_mutex);
+// ff_batch10_camera.cpp / ff_batch11_dialogs.cpp same spelling);
+// prior `storage[0x18]` was the only non-canonical name. Only
+// MutexLocker touches it here, via lock/unlock calls whose bodies
+// live elsewhere, so the rename is codegen-neutral in this TU.
 class Mutex {
 public:
-    uint8_t storage[0x18];
+    pthread_mutex_t m_mutex;
 };
 
 class MutexLocker {
@@ -102,6 +106,12 @@ struct QMetaObject {
 class QEvent;
 class QTimerEvent;
 class QChildEvent;
+// Qt 4.8.6 QObjectData (qobject.h): metaObject at +0x18; only the
+// pointer type matters here (moc_meta_object.cpp spelling).
+struct QObjectData {
+    uint8_t reserved[0x18];
+    QMetaObject *metaObject; // +0x18
+};
 class QObject {
 public:
     virtual const QMetaObject *metaObject() const;
@@ -115,25 +125,48 @@ public:
     virtual void customEvent(QEvent *);
     virtual void connectNotify(const char *);
     virtual void disconnectNotify(const char *);
-    void *d_ptr;
+    QObjectData *d_ptr; // +0x04 (QScopedPointer<QObjectData> in Qt 4.8.6)
 };
+
+class CameraControl;
 
 class CameraFacade : public QObject {
 public:
-    // pad_08: bytes after QObject (vptr+d_ptr, 8B in this stub) up to
-    // the stock sizeof 0xa0 (ff_batch11_mainwindow.cpp /
-    // ff_batch11_dialogs.cpp pad[0xa0-sizeof(QObject)], ctor VA
-    // evidenced there). Named by offset, not opaque `pad`.
-    uint8_t pad_08[0xa0 - sizeof(QObject)];
+    // Member map verified against the stock ctor
+    // _ZN12CameraFacadeC1Ev @0x230e60 (ffsdk::Mutex ctors at
+    // +0x08/+0x20/+0x38/+0x50/+0x68/+0x80, `strb 0,[r4,#0x9b]`,
+    // `str new CameraControl,[r4,#0x9c]`, mutex+0x68 locked around
+    // `strb 0,[r4,#0x98]`) and D1 @0x23153c (same six Mutex dtors in
+    // reverse, m_control delete at +0x9c). Names m_openMutex/
+    // m_runningMutex/m_cameraRunning/m_control are camera_ui.cpp's
+    // (accessors lock +0x20/+0x68 around the +0x98 byte); the other
+    // four mutex slots stay offset-named pads, as no TU names them.
+    // Total sizeof stays 0xa0 (ff_batch11_mainwindow.cpp /
+    // ff_batch11_dialogs.cpp pad[0xa0-sizeof(QObject)]).
+    uint8_t pad_08[0x18];          // +0x08 (unnamed Mutex slot)
+    ffsdk::Mutex m_openMutex;      // +0x20 (24B -> 0x38, camera_ui.cpp)
+    uint8_t pad_38[0x30];          // +0x38..+0x67 (two unnamed Mutex slots)
+    ffsdk::Mutex m_runningMutex;   // +0x68 (24B -> 0x80, camera_ui.cpp)
+    uint8_t pad_80[0x18];          // +0x80 (unnamed Mutex slot)
+    bool m_cameraRunning;          // +0x98 (ctor strb under m_runningMutex)
+    uint8_t pad_99[0x03];          // +0x99 (+0x9b strb in ctor)
+    CameraControl *m_control;      // +0x9c (ctor stores new CameraControl)
     CameraFacade();
     virtual ~CameraFacade();
     void startShotPictureThread();
 };
 
 // Offset/size guards: fail at compile time if the stub QObject above
-// drifts from the stock 0xa0 total (holds for any pointer size: the
-// pad expression absorbs vptr+d_ptr).
+// drifts from the stock 0xa0 total. Guarded for LP64 hosts (stock
+// target is arm32-thumb; 4B vptr/d_ptr/pointers assumed).
+#if !defined(__LP64__) && !defined(_WIN64)
 static_assert(sizeof(CameraFacade) == 0xa0, "CameraFacade sizeof 0xa0");
+static_assert(sizeof(ffsdk::Mutex) == 0x18, "ffsdk::Mutex sizeof 0x18");
+static_assert(offsetof(CameraFacade, m_openMutex) == 0x20, "CameraFacade m_openMutex +0x20");
+static_assert(offsetof(CameraFacade, m_runningMutex) == 0x68, "CameraFacade m_runningMutex +0x68");
+static_assert(offsetof(CameraFacade, m_cameraRunning) == 0x98, "CameraFacade m_cameraRunning +0x98");
+static_assert(offsetof(CameraFacade, m_control) == 0x9c, "CameraFacade m_control +0x9c");
+#endif
 
 // 0x00060998 (ffsdk::Singleton<CameraFacade>::instance; explicit
 // instantiation is not a definition, so no ADDRESS anchor here -

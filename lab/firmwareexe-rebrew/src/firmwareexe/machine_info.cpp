@@ -1,18 +1,33 @@
 #include <stdint.h>
 #include <stddef.h>
 
-// Minimal QTimer stub shared with the other batch TUs. In real Qt 4.8.6
-// (QTimer : public QObject, vptr at +0x00) the timer id lives at +0x08:
-// vptr(4) + d_ptr(4) + id(4). isActive() is `id >= 0` in Qt source. The
-// 8-byte pad below stands in for vptr+d_ptr so the offset matches without
-// pulling in the full QObject hierarchy, which would change codegen here.
-class QTimer {
+// QTimer stub in canonical Qt 4.8.6 member shape (qtimer.h:
+// `int id, inter, del; uint single : 1; uint nulltimer : 1;`,
+// isActive() is `id >= 0`). Stock MachineInfo::on_back_pressed
+// @0x19ed60: `ldr r0,[r0,#28]` (m_backTimer +0x1c) then
+// `ldr r3,[r0,#8]; cmp r3,#0; blt` -- id at +0x08 = vptr(4) +
+// d_ptr(4) (QObject base) + id(4). Prior `pad_00[0x08]; int m_id`
+// was the only non-canonical spelling; member names/order now
+// match qtimer.h, codegen unchanged (isActive inlines id load).
+class QObject {
 public:
-    uint8_t pad_00[0x08]; // vptr + d_ptr (QObject base, Qt 4.8.6)
-    int m_id;           // +0x08
+    // Virtual so the stub base is vptr(4) + d_ptr(4) = 8B like real
+    // QObject; declared-only (no definition/key function in this TU,
+    // so no vtable is emitted and codegen is unchanged).
+    virtual ~QObject();
+    void *d_ptr; // +0x04
+};
+
+class QTimer : public QObject {
+public:
+    int id;        // +0x08
+    int inter;     // +0x0c
+    int del;       // +0x10
+    unsigned int single : 1;    // +0x14 bit 0
+    unsigned int nulltimer : 1; // +0x14 bit 1
 
     bool isActive() const {
-        return m_id >= 0;
+        return id >= 0;
     }
     void start(int msec);
     void stop();
@@ -113,7 +128,9 @@ public:
 #if !defined(__LP64__) && !defined(_WIN64)
 static_assert(offsetof(MachineInfo, ui) == 0x14, "MachineInfo ui +0x14");
 static_assert(offsetof(MachineInfo, m_backTimer) == 0x1c, "MachineInfo m_backTimer +0x1c");
-static_assert(offsetof(QTimer, m_id) == 0x08, "QTimer id +0x08");
+static_assert(offsetof(QTimer, id) == 0x08, "QTimer id +0x08");
+static_assert(offsetof(QTimer, inter) == 0x0c, "QTimer inter +0x0c");
+static_assert(sizeof(QTimer) == 0x18, "QTimer sizeof 0x18");
 #endif
 
 // ADDRESS: FIRMWAREEXE 0x0019c570

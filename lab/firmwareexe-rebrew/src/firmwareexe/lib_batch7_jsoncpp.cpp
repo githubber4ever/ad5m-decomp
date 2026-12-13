@@ -173,6 +173,17 @@ bool Json::Value::isObject() const
 class ValueIteratorBase {
 public:
     ValueIteratorBase();
+    // Declared-only here (bodies in lib_batch8_jsoncpp.cpp, same
+    // -O0 -fno-exceptions flag set): binary symbols
+    // _ZN4Json17ValueIteratorBase9incrementEv @0x2ad7a8,
+    // _ZNK4Json17ValueIteratorBase5derefEv @0x2ad78c,
+    // _ZN4Json17ValueIteratorBase9decrementEv @0x2ad7c0,
+    // _ZN4Json17ValueIteratorBase4copyERKS0_ @0x2ad860. Mirrors the
+    // AlibabaCloud::OSS::Json spelling below in this TU.
+    void increment();
+    void decrement();
+    void copy(const ValueIteratorBase &other);
+    Value &deref() const;
 private:
     void *current_;
     bool isNull_;
@@ -193,6 +204,11 @@ Json::ValueConstIterator::ValueConstIterator()
 class ValueIterator : public ValueIteratorBase {
 public:
     ValueIterator();
+    // Declared-only here (bodies in lib_batch8_jsoncpp.cpp):
+    // binary _ZN4Json13ValueIteratorppEv /
+    // _ZNK4Json13ValueIteratordeEv, as in the OSS scope below.
+    ValueIterator &operator++();
+    Value &operator*() const;
 };
 
 // ADDRESS: FIRMWAREEXE 0x002adb38
@@ -370,7 +386,13 @@ class Value;
 class ValueIteratorBase {
 public:
     ValueIteratorBase();
+    // Declared-only (bodies in lib_batch8_jsoncpp.cpp OSS scope):
+    // binary _ZN12AlibabaCloud3OSS4Json17ValueIteratorBase4copyERKS2_
+    // @0x339af8, _ZN12AlibabaCloud3OSS4Json17ValueIteratorBase9decrementEv
+    // @0x339a58, as in the Json scope above.
     void increment();
+    void decrement();
+    void copy(const ValueIteratorBase &other);
     Value &deref() const;
 private:
     void *current_;

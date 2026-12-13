@@ -5,6 +5,13 @@ struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
 
+// Qt 4.8.6 QObjectData (qobject.h): metaObject at +0x18; only the
+// pointer type matters here (moc_meta_object.cpp spelling).
+struct QObjectData {
+    uint8_t reserved[0x18];
+    QMetaObject *metaObject; // +0x18
+};
+
 class QObject {
 public:
     // Stock Qt4 vtable head (_ZTV10DrawWidget at 0x3e6e38, 264B
@@ -15,6 +22,7 @@ public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    QObjectData *d_ptr; // +0x04 (QScopedPointer<QObjectData> in Qt 4.8.6)
 };
 
 class QWidget : public QObject {
@@ -36,13 +44,13 @@ public:
     // real hierarchy. This TU's stub hierarchy is vptr-only (4B), so the
     // pad is sized to land m_x at +0x20 here too. Not accessed by the
     // metacall functions below; declaring them does not affect the vtable.
-    // pad_00 covers stub vptr (inherited, 4B on arm32) plus the
-    // QWidget/QDialog storage the stub omits; 0x1c bytes land m_x at
-    // +0x20 exactly as in ff_batch7_ui2.cpp (pad1[0x0c] after its
-    // deeper stub base) and ff_batch11_print_wifi.cpp (pad_14[0x1c]
-    // after 0x14 of real Qt base). uint8_t matches sibling TUs;
-    // char here was the only non-canonical pad element type.
-    uint8_t pad_00[0x20 - 0x04];
+    // pad_00 covers stub QObject storage (vptr + d_ptr, 8B on arm32)
+    // plus the QWidget/QDialog storage the stub omits; 0x18 bytes land
+    // m_x at +0x20 exactly as in ff_batch7_ui2.cpp (pad1[0x0c] after
+    // its deeper stub base) and ff_batch11_print_wifi.cpp
+    // (pad_14[0x1c] after 0x14 of real Qt base). uint8_t matches
+    // sibling TUs; char here was the only non-canonical pad type.
+    uint8_t pad_00[0x20 - 0x08];
     float m_x; // +0x20 (ff_batch7_ui2.cpp on_xLeft @0x2444c4 ldr/str)
     float m_y; // +0x24 (ff_batch7_ui2.cpp on_yUp @0x2444fc)
     void on_close_clicked();
