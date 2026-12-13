@@ -99,6 +99,9 @@ public:
 
 class CameraFacade : public QObject {
 public:
+    // _ZN12CameraFacade16staticMetaObjectE: OBJECT GLOBAL sec 15
+    // (.rodata), size 16 @0x3e5e20; superdata QObject SMO.
+    static const QMetaObject staticMetaObject;
     uint8_t pad[0xa0 - sizeof(QObject)];
     CameraFacade();
     virtual ~CameraFacade();
@@ -192,6 +195,9 @@ public:
 
 class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow
 public:
+    // _ZN10MainWindow16staticMetaObjectE: OBJECT GLOBAL sec 15
+    // (.rodata), size 16 @0x3d2c20; superdata QMainWindow SMO.
+    static const QMetaObject staticMetaObject;
     static MainWindow *instMainWindow;
     uint8_t pad_14[0x1b0 - 0x14];
     WIFINAMESPACE::Wifi *m_wifi;    // 0x1b0
@@ -215,6 +221,9 @@ public:
 
 class Keyboard : public QDialog { // _ZTI8Keyboard base _ZTI7QDialog
 public:
+    // _ZN8Keyboard16staticMetaObjectE: OBJECT GLOBAL sec 15
+    // (.rodata), size 16 @0x3d9770; superdata QDialog SMO.
+    static const QMetaObject staticMetaObject;
     static Keyboard *instKeyboard;
     uint8_t pad_14[0xc8 - 0x14];
     Keyboard(bool a, QString title, QString content, bool b, bool c, int d, int e, QString f, QWidget *parent = 0);
@@ -222,6 +231,9 @@ public:
 
 class GuiderQrencode : public QWidget {
 public:
+    // _ZN14GuiderQrencode16staticMetaObjectE: OBJECT GLOBAL sec 15
+    // (.rodata), size 16 @0x3e6a48; superdata QWidget SMO.
+    static const QMetaObject staticMetaObject;
     static GuiderQrencode *instGuiderQrencode;
     uint8_t pad_14[0x18 - 0x14];
     GuiderQrencode(QWidget *parent = 0);
@@ -229,11 +241,17 @@ public:
 
 class Print : public QDialog { // _ZTI5Print base _ZTI7QDialog
 public:
+    // _ZN5Print16staticMetaObjectE: OBJECT GLOBAL sec 15
+    // (.rodata), size 16 @0x3dcca8; superdata QDialog SMO.
+    static const QMetaObject staticMetaObject;
     static Print *instPrint;
 };
 
 class WaitMovieDialog : public QDialog { // _ZTI15WaitMovieDialog base _ZTI7QDialog
 public:
+    // _ZN15WaitMovieDialog16staticMetaObjectE: OBJECT GLOBAL sec
+    // 15 (.rodata), size 16 @0x3d89d8; superdata QDialog SMO.
+    static const QMetaObject staticMetaObject;
     uint8_t pad_14[0x28 - 0x14];
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
@@ -513,6 +531,9 @@ public:
 
 class ProgressDialog : public QDialog { // _ZTI14ProgressDialog base _ZTI7QDialog
 public:
+    // _ZN14ProgressDialog16staticMetaObjectE: OBJECT GLOBAL sec
+    // 15 (.rodata), size 16 @0x3d8b68; superdata QDialog SMO.
+    static const QMetaObject staticMetaObject;
     Ui::ProgressDialog *ui; // 0x14
     int m_max;              // 0x18
 
@@ -521,6 +542,9 @@ public:
 
 class SetParameter : public QDialog { // _ZTI12SetParameter base _ZTI7QDialog
 public:
+    // _ZN12SetParameter16staticMetaObjectE: OBJECT GLOBAL sec 15
+    // (.rodata), size 16 @0x3dc868; superdata QDialog SMO.
+    static const QMetaObject staticMetaObject;
     Ui::SetParameter *ui; // 0x14
     int m_max;            // 0x18
     int m_min;            // 0x1c
@@ -575,6 +599,9 @@ public:
 
 class License : public QDialog { // _ZTI7License base _ZTI7QDialog
 public:
+    // _ZN7License16staticMetaObjectE: OBJECT GLOBAL sec 15
+    // (.rodata), size 16 @0x3e17d0; superdata QDialog SMO.
+    static const QMetaObject staticMetaObject;
     Ui::License *ui; // 0x14
     QFile m_file;    // 0x18
     bool m_flag;     // 0x20
@@ -584,6 +611,10 @@ public:
 
 class CloudDownLoadProgress : public QDialog { // _ZTI21CloudDownLoadProgress base _ZTI7QDialog
 public:
+    // _ZN21CloudDownLoadProgress16staticMetaObjectE: OBJECT
+    // GLOBAL sec 15 (.rodata), size 16 @0x3dcac0; superdata
+    // QDialog SMO.
+    static const QMetaObject staticMetaObject;
     Ui::CloudDownLoadProgress *ui; // 0x14
     uint8_t pad_18[0x20 - 0x18];
     int m_max; // 0x20
@@ -706,6 +737,9 @@ public:
 
 class FlashConfig : public QWidget {
 public:
+    // _ZN11FlashConfig16staticMetaObjectE: OBJECT GLOBAL sec 15
+    // (.rodata), size 16 @0x3dc000; superdata QWidget SMO.
+    static const QMetaObject staticMetaObject;
     Ui::FlashConfig *ui; // 0x14
 
     void setRegisterCode();
@@ -793,6 +827,9 @@ public:
 
 class SetFanDialog : public QDialog { // _ZTI12SetFanDialog base _ZTI7QDialog
 public:
+    // _ZN12SetFanDialog16staticMetaObjectE: OBJECT GLOBAL sec 15
+    // (.rodata), size 16 @0x3e19e8; superdata QDialog SMO.
+    static const QMetaObject staticMetaObject;
     Ui::SetFanDialog *ui;   // 0x14
     uint8_t pad_18[0x1c - 0x18];
     float m_chamberSpeed;   // 0x1c
@@ -804,6 +841,9 @@ public:
 
 class ShowBigPicture : public QDialog { // _ZTI14ShowBigPicture base _ZTI7QDialog
 public:
+    // _ZN14ShowBigPicture16staticMetaObjectE: OBJECT GLOBAL sec
+    // 15 (.rodata), size 16 @0x3decc0; superdata QDialog SMO.
+    static const QMetaObject staticMetaObject;
     void oneButtonDialogShow(Icon_Type type, QString text);
 };
 
