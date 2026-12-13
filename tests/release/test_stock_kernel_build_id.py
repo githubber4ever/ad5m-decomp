@@ -17,12 +17,32 @@ STOCK_BUILD_ID = '07002ca89d308edcf17b1bdca56d38bc46972263'
 
 SPEC = importlib.util.spec_from_file_location('calc_build_id', CALC_SCRIPT)
 CALC = importlib.util.module_from_spec(SPEC)
-try:
-    SPEC.loader.exec_module(CALC)
-except ModuleNotFoundError as error:
-    if error.name != 'elftools':
-        raise
-    CALC = None
+SPEC.loader.exec_module(CALC)
+if CALC is not None and getattr(CALC, 'ELFFile', None) is None:
+    # calculate-stock-build-id.py swallows a missing pyelftools import
+    # (ELFFile=None) instead of raising, so check post-exec state. A venv
+    # python may miss pyelftools while system python3 provides it (e.g.
+    # /usr/lib/python3/dist-packages; its version may differ from the
+    # venv's, so the unversioned dir must be checked too). Retry once from
+    # well-known system site-packages — same fallback as
+    # compare-stock-module.py — so the linker test does not silently skip
+    # under `make test-release`.
+    import sys as _sys
+    for _candidate in (
+            f'/usr/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages',
+            f'/usr/lib/python{_sys.version_info.major}/dist-packages',
+            f'/usr/local/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages',
+            '/usr/lib/python3/dist-packages'):
+        if _candidate not in _sys.path and Path(_candidate, 'elftools').is_dir():
+            _sys.path.append(_candidate)
+            break
+    else:
+        CALC = None
+    if CALC is not None:
+        # Re-exec into a fresh module so the ELFFile=None fallback left by
+        # the first exec does not leak into the retry.
+        CALC = importlib.util.module_from_spec(SPEC)
+        SPEC.loader.exec_module(CALC)
 
 
 def _find_linaro_cross():
@@ -158,7 +178,12 @@ class StockKernelBuildIdLinkerTest(unittest.TestCase):
             ]
             self.assertEqual(len(notes), 1)
             self.assertEqual(notes[0]['n_descsz'], 20)
-            self.assertEqual(notes[0]['n_desc'], STOCK_BUILD_ID)
+            # pyelftools returns n_desc as hex str in some versions and raw
+            # bytes in others (see calculate-stock-build-id.py); normalize.
+            _desc = notes[0]['n_desc']
+            if isinstance(_desc, (bytes, bytearray)):
+                _desc = bytes(_desc).hex()
+            self.assertEqual(_desc, STOCK_BUILD_ID)
 
 
 if __name__ == '__main__':
