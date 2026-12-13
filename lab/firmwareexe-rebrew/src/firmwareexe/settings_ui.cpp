@@ -3,12 +3,14 @@
 
 // Settings TU (settings.cpp + moc_settings.cpp consolidated): body slots
 // at 0x00075xxx-0x0007bxxx followed by moc-generated meta-object methods
-// (metaObject/signals/qt_metacall) at 0x00267xxx-0x00268150, in .symtab
-// VA order. Both groups share the -O2 Qt flags recorded in
+// (signals/qt_metacall) at 0x00267xxx-0x00268150, in .symtab VA order.
+// Both groups share the -O2 Qt flags recorded in
 // rebrew-functions.toml, so they stay in this one class-owned TU.
-// Consolidated from ff_batch8_settings_ui.cpp: Settings::showNetwork*
-// (0x00075ef0/0x00075f88/0x0007601c/0x000760b0/0x000781d4, contiguous
-// with showNetworkNone @0x00075f84 in the settings.cpp block). Remaining
+// showNetwork* bodies (0x00075ef0/0x00075f88/0x0007601c/0x000760b0/
+// 0x000781d4) were rebound here from ff_batch8_settings_ui.cpp
+// (moved_from in rebrew-functions.toml, RELOC preserved); that file
+// still carries duplicate bodies outside this TU's scope -- deleting
+// them needs a rebrew rebind owned by that file's lane. Remaining
 // Settings slots live in sibling batch TUs (ff_batch9/ff_batch11)
 // outside this consolidation; do not merge -O0 SDK TUs here.
 //
@@ -744,39 +746,6 @@ void Settings::initSettingCameraWidget()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x000785d4
-// SYMBOL: _ZN8Settings27on_tabWidget_currentChangedEi
-void Settings::on_tabWidget_currentChanged(int index)
-{
-    switch (index) {
-    case 0:
-    case 1:
-        m_cameraWidgetInited = false;
-        break;
-    case 2:
-        initSettingCloudWidget();
-        break;
-    case 3:
-        initSettingCalibrationWidget();
-        break;
-    case 4:
-        initSettingCameraWidget();
-        break;
-    case 5:
-        initSettingFilterWidget();
-        break;
-    default:
-        m_cameraWidgetInited = false;
-        break;
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00075f84
-void Settings::showNetworkNone()
-{
-    showNetworkWifi();
-}
-
 // ADDRESS: FIRMWAREEXE 0x00075ef0
 void Settings::showNetworkWifi()
 {
@@ -789,6 +758,12 @@ void Settings::showNetworkWifi()
         NetworkWifi::instNetworkWifi->setVisible(true);
         update();
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00075f84
+void Settings::showNetworkNone()
+{
+    showNetworkWifi();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00075f88
@@ -829,20 +804,6 @@ void Settings::showNetworkStatic()
     if (!NetworkStatic::instNetworkStatic) {
         NetworkStatic::instNetworkStatic = new NetworkStatic(ui->tabNetwork);
         NetworkStatic::instNetworkStatic->setVisible(true);
-        update();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x000781d4
-void Settings::showNetworkMode()
-{
-    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
-    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
-    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
-    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
-    if (!NetworkMode::instNetworkMode) {
-        NetworkMode::instNetworkMode = new NetworkMode(ui->tabNetwork);
-        NetworkMode::instNetworkMode->setVisible(true);
         update();
     }
 }
@@ -905,6 +866,47 @@ void Settings::initSettingCloudWidget()
 void Settings::goHomeFinished()
 {
     sig_homeFinished();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000781d4
+void Settings::showNetworkMode()
+{
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
+    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
+    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
+    if (!NetworkMode::instNetworkMode) {
+        NetworkMode::instNetworkMode = new NetworkMode(ui->tabNetwork);
+        NetworkMode::instNetworkMode->setVisible(true);
+        update();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000785d4
+// SYMBOL: _ZN8Settings27on_tabWidget_currentChangedEi
+void Settings::on_tabWidget_currentChanged(int index)
+{
+    switch (index) {
+    case 0:
+    case 1:
+        m_cameraWidgetInited = false;
+        break;
+    case 2:
+        initSettingCloudWidget();
+        break;
+    case 3:
+        initSettingCalibrationWidget();
+        break;
+    case 4:
+        initSettingCameraWidget();
+        break;
+    case 5:
+        initSettingFilterWidget();
+        break;
+    default:
+        m_cameraWidgetInited = false;
+        break;
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x00078f3c
