@@ -334,7 +334,10 @@ def assemble_disk_image(
         primary_entries = rf.read(entries_len)
 
     backup_gpt_bytes = build_backup_gpt(primary_hdr_sector, primary_entries)
-    assert len(backup_gpt_bytes) == BACKUP_GPT_SECTORS * SECTOR_SIZE
+    if len(backup_gpt_bytes) != BACKUP_GPT_SECTORS * SECTOR_SIZE:
+        raise ValueError(
+            f"backup GPT size {len(backup_gpt_bytes)} != {BACKUP_GPT_SECTORS * SECTOR_SIZE}"
+        )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = output_path.with_name(output_path.name + ".tmp")
