@@ -19,6 +19,11 @@ public:
 
 class DelayDialog : public QDialog {
 public:
+    // Ui pointer at +0x14 per ff_batch7_ui.cpp DelayDialog (ui->label_0c
+    // in setLabelText 0x0018b8b0); moc bodies below touch no members,
+    // so the explicit slot does not change their codegen. Declaration
+    // only: member/dtor types must not define a new layout here.
+    void *ui; // +0x14 in full hierarchy (ff_batch7_ui.cpp UiLabel8 *ui)
     // moc slot order per qt_meta_data_DelayDialog (0x3e064c, 3 methods)
     // and qt_static_metacall disasm (0x26d334):
     // _id 0 -> on_close_clicked, 1 -> on_confirm_clicked, 2 -> slot_delay.

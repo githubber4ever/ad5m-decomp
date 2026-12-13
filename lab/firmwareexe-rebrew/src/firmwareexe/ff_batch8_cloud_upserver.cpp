@@ -351,20 +351,44 @@ enum PackageType {
     PKG_SOFTWARE = 3
 };
 
+struct CheckParam {
+    uint8_t pad[0x3c]; // canonical ff_batch10_o0_sdk2.cpp CheckParam (0x3c)
+};
+
+struct DownloadParam {
+    uint8_t pad[0x18]; // canonical ff_batch10_o0_sdk2.cpp DownloadParam (0x18)
+};
+
+struct PackageUpdateInfo {
+    uint8_t pad[0x18]; // canonical ff_batch10_o0_sdk2.cpp PackageUpdateInfo (0x18)
+};
+
 class UpdateServerImpl {
 public:
     // Leading members per canonical ff_batch10_o0_sdk2.cpp: int m_timeout
     // (+0x00), std::string m_serverUrl (+0x04), vector m_serverUrls (+0x08);
     // ff_batch8_final_o0.cpp spells +0x00 as pad/m_url vectors. Offsets of
     // the callbacks below unchanged.
+    // pad1/pad2 replaced by the canonical typed members occupying them
+    // (ff_batch10_o0_sdk2.cpp UpdateServerImpl ctor 0x002cb548 +
+    // ff_batch8_final_o0.cpp ~UpdateServerImpl/download): CheckParam
+    // +0x24 (0x3c), m_checkMutex +0x60 (0x18), m_checkThread +0x78,
+    // m_checkCb +0x7c (0x10), DownloadParam +0x8c (0x18) ends +0xa4;
+    // m_downloadMutex +0xc4 (0x18), m_downloadThread +0xdc ends +0xe0.
+    // All fields 4B-aligned; offsets and sizeof unchanged.
     int m_timeout;                                                          // +0x00
     std::string m_serverUrl;                                                // +0x04
     std::vector<std::string> m_serverUrls;                                  // +0x08
     std::function<void(int, const std::string &)> m_errorCb;                  // +0x14
-    uint8_t pad1[0x80];
+    CheckParam m_checkParam;                                                // +0x24 (0x3c)
+    pthread_mutex_t m_checkMutex;                                           // +0x60
+    pthread_t m_checkThread;                                                // +0x78
+    std::function<void(const PackageUpdateInfo &)> m_checkCb;               // +0x7c
+    DownloadParam m_downloadParam;                                          // +0x8c (0x18)
     std::function<void(int, const std::string &)> m_downloadCb;               // +0xa4
     std::function<void(PackageType, double, double)> m_downloadProgressCb;    // +0xb4
-    uint8_t pad2[0x1c];
+    pthread_mutex_t m_downloadMutex;                                        // +0xc4
+    pthread_t m_downloadThread;                                             // +0xdc
     bool m_stopDownload;                                                      // +0xe0
 
     void setErrorCB(const std::function<void(int, const std::string &)> &cb);
