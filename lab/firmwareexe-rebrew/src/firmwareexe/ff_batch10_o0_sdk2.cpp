@@ -96,8 +96,8 @@ struct PkgVersionInfo {
     int major;        // +0x04
     int minor;        // +0x08
     int patch;        // +0x0c
-    uint32_t f10;     // +0x10
-    uint32_t f14;     // +0x14
+    int appId;      // +0x10 (sent as ?app_id= in download query)
+    int platform;   // +0x14 (sent as &platform= in download query)
     time_t buildTime; // +0x18
 };
 
@@ -954,11 +954,11 @@ int UpdateServerImpl::checkUpdateForNewServer(PackageUpdateInfo &info)
         std::string verStr(verBuf);
 
         char appIdBuf[32];
-        snprintf(appIdBuf, sizeof(appIdBuf), "%d", pkgVer.f10);
+        snprintf(appIdBuf, sizeof(appIdBuf), "%d", pkgVer.appId);
         std::string appIdStr(appIdBuf);
 
         char platBuf[32];
-        snprintf(platBuf, sizeof(platBuf), "%d", pkgVer.f14);
+        snprintf(platBuf, sizeof(platBuf), "%d", pkgVer.platform);
         std::string platStr(platBuf);
 
         char hwBuf[32];

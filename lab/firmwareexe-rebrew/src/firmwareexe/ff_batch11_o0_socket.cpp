@@ -33,7 +33,7 @@ public:
     uint8_t pad1[0x2c - 0x28];
     std::vector<pthread_t> m_threads;
 
-    size_t maxConnection();
+    int maxConnection();
 };
 
 struct ReceiveThreadParam {
