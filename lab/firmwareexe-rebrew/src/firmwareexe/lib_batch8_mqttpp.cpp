@@ -29,7 +29,9 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00042fd8
+// SYMBOL: _ZN4mqtt8callbackD2Ev
 // ADDRESS: FIRMWAREEXE 0x00043010
+// SYMBOL: _ZN4mqtt8callbackD0Ev
 callback::~callback() {}
 
 // ADDRESS: FIRMWAREEXE 0x00042fdc
