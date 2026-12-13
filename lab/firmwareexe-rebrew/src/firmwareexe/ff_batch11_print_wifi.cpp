@@ -530,9 +530,12 @@ void NetworkWifi::openOneLabelDialog(QString text)
 // ShowCameraPicture
 // ============================================================
 
+// Canonical names per camera_ui.cpp ShowCameraImageVideo
+// (ShowCamera_Image/Video); values 0/1 verified there by
+// showVideoInfo/showAlbumInfo assignments in this TU.
 enum ShowCameraImageVideo {
-    ShowCameraImageVideo_0 = 0,
-    ShowCameraImageVideo_1 = 1
+    ShowCamera_Image = 0,
+    ShowCamera_Video = 1
 };
 
 struct CameraFileItem {
@@ -541,7 +544,7 @@ struct CameraFileItem {
 
 struct Ui_ShowCameraPicture {
     uint8_t pad_00[0x18];
-    QWidget *w18;          // +0x18
+    QWidget *w18;          // +0x18 (hide() in showVideoInfo/showAlbumInfo)
     uint8_t pad_1c[0x30];
     QPushButton *titleBtn; // +0x4c
     QWidget *selectBar;    // +0x50
@@ -637,7 +640,7 @@ void ShowCameraPicture::showVideoInfo()
     ui->pageBar->show();
     ui->selectBar->hide();
     videoBtnStyle();
-    m_mode = ShowCameraImageVideo_1;
+    m_mode = ShowCamera_Video;
     ui->titleBtn->setText(tr("Videos"));
     getDiskFileList("/data/camera/video", true);
     update();
@@ -648,7 +651,7 @@ void ShowCameraPicture::showVideoInfo()
 void ShowCameraPicture::showAlbumInfo()
 {
     ui->w18->hide();
-    m_mode = ShowCameraImageVideo_0;
+    m_mode = ShowCamera_Image;
     ui->pageBar->show();
     ui->selectBar->hide();
     pictureBtnStyle();
@@ -683,13 +686,14 @@ public:
     DrawWidget(QList<EXCLUDE_OBJECT> list, QWidget *parent = 0);
 };
 
-// Layout s_0@+0x00, pad@+0x04, s_1@+0x30, s_2@+0x34 (0x38B total) per
-// ff_batch9_struct_dtors.cpp PrintSetInfo dtor (0x00150254). Same size
-// and string offsets as the prior int-field spelling; no field in the
-// padded region is accessed in this TU, so codegen is unchanged.
+// Layout s_0@+0x00, u0..u10@+0x04..+0x2c, s_1@+0x30, s_2@+0x34
+// (0x38B total) per ff_batch9_struct_dtors.cpp PrintSetInfo dtor
+// (0x00150254) and ff_batch8_settings_ui.cpp canonical spelling
+// (s0, 11 ints, s1, s2). No field in the u-region is accessed in
+// this TU, so codegen is unchanged vs the prior byte-pad spelling.
 struct PrintSetInfo {
     std::string s_0;    // +0x00
-    uint8_t pad_04[0x2c];
+    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10; // +0x04..+0x2c
     std::string s_1;    // +0x30
     std::string s_2;    // +0x34
 };

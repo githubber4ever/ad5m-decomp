@@ -419,7 +419,10 @@ public:
     void omitEndingLineFeed();
 private:
     std::string document_;
-    bool yamlCompatiblityEnabled_;
+    // jsoncpp.cpp FastWriter (Json scope): yamlCompatibilityEnabled_
+    // bool at +0x08 (document_ ends +0x08); correct spelling per
+    // upstream jsoncpp FastWriter member.
+    bool yamlCompatibilityEnabled_;
     bool dropNullPlaceholders_;
     bool omitEndingLineFeed_;
 };
@@ -432,7 +435,7 @@ FastWriter::~FastWriter() {}
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json10FastWriter23enableYAMLCompatibilityEv
 void FastWriter::enableYAMLCompatibility()
 {
-    yamlCompatiblityEnabled_ = true;
+    yamlCompatibilityEnabled_ = true;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033eaec

@@ -31,10 +31,15 @@ public:
 //        the on_back_* handlers that are its only users in this TU.
 //   Rest of the class is QWidget storage never touched by the functions
 //   below, so it stays opaque padding rather than invented fields.
+// Ui::MachineInfo forward-declared so the member carries the
+// canonical Qt Ui type (ff_batch11_moreinfo.cpp, ff_batch10_ui_core.cpp)
+// instead of void*; no use of ui in this TU, offsets unchanged.
+namespace Ui { class MachineInfo; }
+
 class MachineInfo {
 public:
     uint8_t pad0[0x14];      // QWidget base storage before ui
-    void *ui;                // +0x14 Ui_MachineInfo* (ff_batch11_moreinfo.cpp)
+    Ui::MachineInfo *ui;     // +0x14 (ff_batch11_moreinfo.cpp)
     uint8_t pad_18[0x04];    // +0x18 slot before the timer pointer
     QTimer *m_backTimer;     // +0x1c
 

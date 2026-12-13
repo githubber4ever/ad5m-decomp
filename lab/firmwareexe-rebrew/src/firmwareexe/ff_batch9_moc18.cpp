@@ -24,11 +24,17 @@ class QWidget : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// Stub hierarchy intentionally mirrors moc19's direct QObject base
+// only in spelling; vtable slot order here (QWidget intermediate)
+// is load-bearing for qt_static_metacall codegen, do not flatten
+// without rebrew verification (toolchain unavailable).
 class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+// SelectFilament derives from QDialog (printer_dialogs.cpp /
+// language_filament_ui.cpp siblings).
 class SelectFilament : public QDialog {
 public:
     void confirmType(Filament_Type, int);
