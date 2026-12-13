@@ -526,7 +526,15 @@ const QMetaObject *UpdateFirmwareDialog::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-class UpdateMainDialog : public QObject {
+// True base per _ZTI16UpdateMainDialog (ff_batch9_qwidget_thunks.cpp:
+// base _ZTI7QDialog, staticMetaObject superdata QDialog's) and
+// moc_metacall/qt_metacall's QDialog::qt_metacall hop; this TU formerly
+// spelled QObject, contradicting all three. Minimal chain preserves
+// d_ptr (QObject member) access in metaObject() below.
+class QWidget : public QObject {};
+class QDialog : public QWidget {};
+
+class UpdateMainDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
