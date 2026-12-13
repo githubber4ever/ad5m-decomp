@@ -225394,3 +225394,7 @@ similarity = 100.0
 status = "EXACT"
 writer = "test"
 measured_at = "2026-12-13T21:25:44+00:00"
+
+["FIRMWAREEXE.0x002a9da8"]
+size = 90
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"

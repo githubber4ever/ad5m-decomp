@@ -181,6 +181,19 @@ int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
     return c;
 }
 
+// ADDRESS: FIRMWAREEXE 0x002a9da8
+// SYMBOL: init_keys
+void init_keys(const char *password, unsigned long *keys, const unsigned long *pcrc_32_tab)
+{
+    keys[0] = 0x12345678UL;
+    keys[1] = 0x23456789UL;
+    keys[2] = 0x34567890UL;
+    while (*password) {
+        update_keys(keys, pcrc_32_tab, (unsigned char)*password);
+        password++;
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x002a9fe8
 // SYMBOL: init_linkedlist
 void init_linkedlist(linkedlist_data *ll)
