@@ -72,16 +72,16 @@ static uint_fast8_t mpu9250_event(struct timer *timer) {
     return SF_DONE;
 }
 
-static inline void mpu9250_report(struct mpu9250 *mp, uint8_t oid) {
+static void mpu9250_report(struct mpu9250 *mp, uint8_t oid) {
     command_sendf(lookup_encoder("mpu9250_data oid=%c sequence=%hu data=%*s"),
                   oid, mp->sequence, mp->data_count, mp->data);
     mp->data_count = 0;
     mp->sequence++;
 }
 
-static inline void mpu9250_status(struct mpu9250 *mp, uint_fast8_t oid,
-                                  uint32_t time1, uint32_t time2,
-                                  uint32_t fifo) {
+static void mpu9250_status(struct mpu9250 *mp, uint_fast8_t oid,
+                           uint32_t time1, uint32_t time2,
+                           uint16_t fifo) {
     command_sendf(
         lookup_encoder("mpu9250_status oid=%c clock=%u query_ticks=%u"
                        " next_sequence=%hu buffered=%c fifo=%u limit_count=%hu"),
@@ -89,25 +89,25 @@ static inline void mpu9250_status(struct mpu9250 *mp, uint_fast8_t oid,
         mp->limit_count);
 }
 
-static inline void mpu9250_reschedule_timer(struct mpu9250 *mp) {
+static void mpu9250_reschedule_timer(struct mpu9250 *mp) {
     irq_disable();
     mp->timer.waketime = timer_read_time() + mp->rest_ticks;
     sched_add_timer(&mp->timer);
     irq_enable();
 }
 
-static inline uint16_t mpu9250_read_fifo_bytes(struct mpu9250 *mp) {
-    uint8_t reg[1] = { AR_FIFO_COUNT_H };
-    uint8_t fifo[2];
-    i2c_read(mp->i2c->i2c_config, sizeof(reg), reg, sizeof(fifo), fifo);
-    uint8_t hi = fifo[0] & 0x1f;
-    return (hi << 8) | fifo[1];
+uint16_t get_fifo_status(struct mpu9250 *mp) {
+    uint8_t regs[] = { AR_FIFO_COUNT_H };
+    uint8_t msg[2];
+    i2c_read(mp->i2c->i2c_config, sizeof(regs), regs, 2, msg);
+    msg[0] = 0x1F & msg[0];
+    return (((uint16_t)msg[0]) << 8 | msg[1]);
 }
 
 // ADDRESS: MCU 0x080033b8
 // ADDRESS: EBOARD 0x08012d00
 void mpu9250_query(struct mpu9250 *mp, uint8_t oid) {
-    uint16_t fifo_bytes = mpu9250_read_fifo_bytes(mp);
+    uint16_t fifo_bytes = get_fifo_status(mp);
     if (fifo_bytes >= 512 - BYTES_PER_SAMPLE)
         mp->limit_count++;
 
@@ -135,41 +135,38 @@ void mpu9250_query(struct mpu9250 *mp, uint8_t oid) {
     }
 }
 
-static inline void mpu9250_start(struct mpu9250 *mp, uint32_t *args) {
-    sched_del_timer(&mp->timer);
-    mp->timer.waketime = args[1];
-    mp->rest_ticks = args[2];
-    mp->sequence = mp->limit_count = 0;
-    mp->flags = MP_HAVE_START;
-    mp->data_count = 0;
-    sched_add_timer(&mp->timer);
-}
-
-static inline void mpu9250_stop(struct mpu9250 *mp, uint8_t oid) {
+static void mpu9250_stop(struct mpu9250 *mp, uint8_t oid) {
     sched_del_timer(&mp->timer);
     mp->flags = 0;
     uint8_t msg[2] = { AR_FIFO_EN, 0 };
     uint32_t time1 = timer_read_time();
     i2c_write(mp->i2c->i2c_config, sizeof(msg), msg);
     uint32_t time2 = timer_read_time();
-    uint16_t fifo_bytes = mpu9250_read_fifo_bytes(mp);
+    uint16_t fifo_bytes = get_fifo_status(mp);
     while (fifo_bytes >= BYTES_PER_SAMPLE) {
         mpu9250_query(mp, oid);
-        fifo_bytes = mpu9250_read_fifo_bytes(mp);
+        fifo_bytes = get_fifo_status(mp);
     }
-    if (mp->data_count)
+    if (mp->data_count > 0)
         mpu9250_report(mp, oid);
-    mpu9250_status(mp, oid, time1, time2, 0);
+    mpu9250_status(mp, oid, time1, time2, fifo_bytes / BYTES_PER_SAMPLE);
 }
 
-/* 0x080034cc / 0x08012e14 (near-match: 284/284 B, reg hoisting diff) */
+// ADDRESS: MCU 0x080034cc
+// ADDRESS: EBOARD 0x08012e14
 void command_query_mpu9250(uint32_t *args) {
     struct mpu9250 *mp = oid_lookup(args[0], command_config_mpu9250);
     if (!args[2]) {
         mpu9250_stop(mp, args[0]);
         return;
     }
-    mpu9250_start(mp, args);
+    sched_del_timer(&mp->timer);
+    mp->timer.waketime = args[1];
+    mp->rest_ticks = args[2];
+    mp->flags = MP_HAVE_START;
+    mp->sequence = mp->limit_count = 0;
+    mp->data_count = 0;
+    sched_add_timer(&mp->timer);
 }
 
 // ADDRESS: MCU 0x080035e8

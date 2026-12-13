@@ -186,17 +186,18 @@ void gpio_out_reset(struct gpio_out g, uint32_t val) {
     irq_restore(flag);
 }
 
-/* 0x08005c28 / 0x08014e7c (near-match: 89/96 B, r6/r7 swap) */
+static int gpio_valid(uint32_t pin) {
+    return pin < 7U * 16U && digital_regs[pin >> 4];
+}
+
+// ADDRESS: MCU 0x08005c28
+// ADDRESS: EBOARD 0x08014e7c
 struct gpio_out gpio_out_setup(uint32_t pin, uint32_t val) {
-    if (pin >= 7U * 16U) {
+    if (!gpio_valid(pin)) {
         ff_shutdown_code = 11;
         sched_shutdown(lookup_static_string_id("Not an output pin"));
     }
     GPIO_Module *regs = digital_regs[pin >> 4];
-    if (!regs) {
-        ff_shutdown_code = 11;
-        sched_shutdown(lookup_static_string_id("Not an output pin"));
-    }
     enable_pclock((uint32_t)regs);
     struct gpio_out g = { .regs = regs, .bit = 1UL << (pin & 15U) };
     gpio_out_reset(g, val);

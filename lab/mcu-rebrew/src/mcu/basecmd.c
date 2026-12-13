@@ -18,10 +18,10 @@ struct oid_s {
 extern void *dynalloc_start(void);
 extern uint32_t timer_from_us(uint32_t us);
 extern void *dynalloc_pos;
-extern struct move_node *move_free_list;
-extern void *move_list;
-extern uint16_t move_count;
-extern uint8_t move_item_size;
+static struct move_node *move_free_list;
+static void *move_list;
+static uint16_t move_count;
+static uint8_t move_item_size;
 extern uint8_t oid_count;
 extern struct oid_s *oids;
 extern uint32_t config_crc;
@@ -131,30 +131,19 @@ void move_queue_setup(struct move_queue_head *mh, int size) {
         move_item_size = size;
 }
 
+// ADDRESS: MCU 0x08000cbc
+// ADDRESS: EBOARD 0x0801063c
 void __attribute__((noinline)) move_free_init(void) {
-    uint32_t count = move_count;
-    if (!count)
+    if (!move_count)
         return;
-    count--;
-    void *m0;
-    void *m;
-    if (count) {
-        m0 = move_list;
-        uint8_t item_size = move_item_size;
-        m = m0;
-        uint32_t i;
-        for (i = 0; i < count; i++) {
-            struct move_node *mf = m;
-            m += item_size;
-            mf->next = m;
-        }
-    } else {
-        m0 = move_list;
-        m = m0;
+    uint32_t i;
+    for (i = 0; i < move_count - 1; i++) {
+        struct move_node *mf = move_list + i * move_item_size;
+        mf->next = move_list + (i + 1) * move_item_size;
     }
-    struct move_node *mf = m;
+    struct move_node *mf = move_list + (move_count - 1) * move_item_size;
     mf->next = (struct move_node *)0;
-    move_free_list = m0;
+    move_free_list = move_list;
 }
 
 // ADDRESS: MCU 0x08000d0c

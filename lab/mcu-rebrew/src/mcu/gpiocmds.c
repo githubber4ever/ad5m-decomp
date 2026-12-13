@@ -72,7 +72,8 @@ void command_config_digital_out(uint32_t *args) {
     move_queue_setup(&d->mq, sizeof(struct digital_move));
 }
 
-/* 0x08001978 / 0x080112dc (draft: 348/380 B) */
+// ADDRESS: MCU 0x08001978
+// ADDRESS: EBOARD 0x080112dc
 static uint_fast8_t digital_load_event(struct timer *t) {
     struct digital_out_s *d = (struct digital_out_s *)t;
     if (move_queue_empty(&d->mq)) {
@@ -87,49 +88,47 @@ static uint_fast8_t digital_load_event(struct timer *t) {
     move_free(m);
 
     uint32_t end_time = 0;
-    if (on_duration && on_duration < d->cycle_time) {
+    if (!flags || on_duration >= d->cycle_time) {
+        if (!flags != !(d->flags & DF_DEFAULT_ON) && d->max_duration) {
+            end_time = d->timer.waketime + d->max_duration;
+            flags |= DF_CHECK_END;
+        }
+    } else {
         flags |= DF_TOGGLING;
         if (d->max_duration) {
-            flags |= DF_CHECK_END;
             end_time = d->timer.waketime + d->max_duration;
-        }
-    } else if (!on_duration != !(d->flags & DF_DEFAULT_ON)) {
-        if (d->max_duration) {
             flags |= DF_CHECK_END;
-            end_time = d->timer.waketime + d->max_duration;
         }
     }
-
     if (!move_queue_empty(&d->mq)) {
         struct move_node *nn = move_queue_first(&d->mq);
-        struct digital_move *nm = (struct digital_move *)nn;
-        uint32_t wake = nm->waketime;
+        uint32_t wake = ((struct digital_move *)nn)->waketime;
         if (flags & DF_CHECK_END && timer_is_before(end_time, wake)) {
             ff_shutdown_code = 30;
             sched_shutdown(lookup_static_string_id("Scheduled digital out event will exceed max_duration"));
         }
-        flags |= DF_CHECK_END;
         end_time = wake;
+        flags |= DF_CHECK_END;
     }
-
-    d->flags = (d->flags & DF_DEFAULT_ON) | flags;
     d->end_time = end_time;
+    d->flags = flags | (d->flags & DF_DEFAULT_ON);
 
-    if (flags & DF_TOGGLING) {
-        uint32_t wake = d->timer.waketime + on_duration;
-        if (!(flags & DF_CHECK_END) || timer_is_before(wake, end_time)) {
-            d->timer.func = digital_toggle_event;
-            d->timer.waketime = wake;
-            d->on_duration = on_duration;
-            d->off_duration = d->cycle_time - on_duration;
-            return 1;
-        }
-    }
-    if (flags & DF_CHECK_END) {
+    if (!(flags & DF_TOGGLING)) {
+        if (!(flags & DF_CHECK_END))
+            return 0;
         d->timer.waketime = end_time;
         return 1;
     }
-    return 0;
+    uint32_t waketime = d->timer.waketime + on_duration;
+    if (flags & DF_CHECK_END && !timer_is_before(waketime, end_time)) {
+        d->timer.waketime = end_time;
+        return 1;
+    }
+    d->timer.func = digital_toggle_event;
+    d->timer.waketime = waketime;
+    d->on_duration = on_duration;
+    d->off_duration = d->cycle_time - on_duration;
+    return 1;
 }
 
 // ADDRESS: MCU 0x08001af4

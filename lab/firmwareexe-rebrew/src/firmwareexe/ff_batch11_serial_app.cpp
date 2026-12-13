@@ -1,0 +1,472 @@
+#include <QtCore/QString>
+#include <QtCore/QMutex>
+#include <QtCore/QFileInfo>
+#include <stdint.h>
+#include <stdlib.h>
+#include <sys/time.h>
+#include <unistd.h>
+#include <string>
+
+enum Machine_Status {
+    Machine_Status_Idle = 0
+};
+
+enum Icon_Type {
+    Icon_Type_Error = 1
+};
+
+enum APIType {
+    APIType_Default = 0
+};
+
+struct PrintContinueConfig {
+    uint8_t pad0[0x38];
+    QString m_coolLeftFan;
+    QString m_coolRightFan;
+    QString m_chamberFan;
+    QString m_clearFan;
+    uint8_t pad1[0x68 - 0x48];
+    QString m_str;
+};
+
+class CPowerSavingModeFile {
+public:
+    void getPowerSavingMode(PrintContinueConfig &cfg);
+};
+
+CPowerSavingModeFile *PowerSavingModeFile();
+
+class MainWindow {
+public:
+    uint8_t pad0[0x130];
+    int m_polarStatus;
+    uint8_t pad1[0x160 - 0x134];
+    QString m_streamAddr;
+    QString m_hlsStreamAddr;
+
+    static MainWindow *instMainWindow;
+    void setMainMachineStatus(Machine_Status status);
+    QString getMainNetworkIp();
+};
+
+class FlashClient {
+public:
+    void sig_cloudDownloadProgressShow(QString a, QString b, bool flag);
+    void sig_cloudDownloadErrorDialogShow(Icon_Type icon, QString msg);
+    void emitCloudDownloadProgressShow(QString a, QString b);
+    void emitCloudDownloadErrorDialogShow(QString a, QString msg);
+};
+
+class PolarClient {
+public:
+    void sig_cloudDownloadProgressShow(QString a, QString b, bool flag);
+    void emitCloudDownloadProgressShow(QString a, QString b);
+};
+
+class HttpCmdManager {
+public:
+    uint8_t pad0[0x09];
+    bool m_mqttOnline;
+    uint8_t pad0b[0x14 - 0x0a];
+    QMutex m_mutex;
+    uint8_t pad1[0x24 - 0x18];
+    std::string m_s24;
+    std::string m_s28;
+    std::string m_s2c;
+
+    bool isMqttOnline();
+    bool getRequestInfo(std::string &a, std::string &b, std::string &c);
+};
+
+class GlobalDomainManager {
+public:
+    uint8_t pad0[0x08];
+    uint8_t m_stopped;
+    uint8_t pad0b[0x14 - 0x09];
+    QMutex m_mutex;
+    uint8_t pad1[0x1c - 0x18];
+    std::string m_dev1c;
+    std::string m_dev20;
+    std::string m_dev24;
+    std::string m_apiDomain;
+    uint8_t pad1b[0x3c - 0x2c];
+    bool m_forcePull;
+    uint8_t pad1c[0x48 - 0x3d];
+    uint64_t m_nextPullMs;
+    uint64_t m_seed;
+    int m_emptyDataCount;
+
+    void resetEmptyDataCount();
+    bool isLanded();
+    std::string getApiDomain();
+    void setDeviceInfo(const std::string &a, const std::string &b, const std::string &c);
+    void sleepUntilDue();
+};
+
+class AppClient {
+public:
+    void sig_cloudDownloadProgressShow(QString a, QString b, bool flag);
+    void systemNoticeMsg(QString a, QString b);
+    void emitCloudDownloadProgressShow(QString a, QString b);
+    void slotSystemNoticeMsg(std::string a, std::string b);
+    std::string getIpAddress();
+    std::string getStreamAddress();
+    std::string getHlsStreamAddress();
+    void deleteLogFile(QString path);
+};
+
+class SerialObject {
+public:
+    uint8_t pad0[0x28];
+    QMutex m_mutex28;
+    QMutex m_mutex;
+    uint8_t pad1[0x44 - 0x30];
+    QString m_temperatureStr;
+    uint8_t pad1b[0x74 - 0x48];
+    bool m_flag74;
+    uint8_t pad2[0x7c - 0x75];
+    bool m_flagCoolLeft;
+    bool m_flagCoolRight;
+    bool m_flagChamber;
+    bool m_flagClear;
+    uint8_t pad3[0xb4 - 0x80];
+    PrintContinueConfig m_powerCfg;
+    QMutex m_mutex120;
+    QString m_powerStr124;
+    uint8_t pad4[0x198 - 0x128];
+    int m_nozzleRightRealTemp;
+    int m_nozzleRightTargetTemp;
+    int m_bedRealTemp;
+    int m_bedTargetTemp;
+    int m_weightValue;
+    int m_tvocValue;
+
+    QString sendGcodeCmd(QString cmd, bool b1, APIType api, bool b2, bool b3);
+    void clearFanValue(float val);
+
+    void doDelayCmd(QString cmd);
+    QString cmdProbeCalibration();
+    QString cmdBedCalibration();
+    QString cmdShaperCalibration();
+    void cmdPidCalibration();
+
+    int getNozzleRightRealTemp();
+    int getNozzleRightTargetTemp();
+    int getWeightValue();
+    int getTvocValue();
+    int getBedRealTemp();
+    int getBedTargetTemp();
+
+    void setChamberFanControl(float val);
+    void setCoolLeftFanControl(float val);
+    void setCoolRightFanControl(float val);
+    void setClearFanControl(bool enable);
+    void setttingClearFan(bool enable);
+    void setTemperatureStr(QString str);
+    void loadPowerCfgFile();
+    void doCalibrationBeforePrinting();
+    void setRightNozzleTemp(int temp);
+    void pausePrintDo();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00102a2c
+// SYMBOL: _ZN11FlashClient29emitCloudDownloadProgressShowE7QStringS0_
+void FlashClient::emitCloudDownloadProgressShow(QString a, QString b)
+{
+    sig_cloudDownloadProgressShow(a, b, true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00102ab8
+// SYMBOL: _ZN11FlashClient32emitCloudDownloadErrorDialogShowE7QStringS0_
+void FlashClient::emitCloudDownloadErrorDialogShow(QString, QString msg)
+{
+    MainWindow::instMainWindow->setMainMachineStatus(Machine_Status_Idle);
+    sig_cloudDownloadErrorDialogShow(Icon_Type_Error, msg);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0015ef3c
+// SYMBOL: _ZN11PolarClient29emitCloudDownloadProgressShowE7QStringS0_
+void PolarClient::emitCloudDownloadProgressShow(QString a, QString b)
+{
+    sig_cloudDownloadProgressShow(a, b, true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1b00
+// SYMBOL: _ZN9AppClient29emitCloudDownloadProgressShowE7QStringS0_
+void AppClient::emitCloudDownloadProgressShow(QString a, QString b)
+{
+    sig_cloudDownloadProgressShow(a, b, true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000bb474
+// SYMBOL: _ZN12SerialObject10doDelayCmdE7QString
+void SerialObject::doDelayCmd(QString cmd)
+{
+    sendGcodeCmd(cmd, true, APIType_Default, false, false);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000bb7f0
+// SYMBOL: _ZN12SerialObject19cmdProbeCalibrationEv
+QString SerialObject::cmdProbeCalibration()
+{
+    m_flag74 = true;
+    QString res = sendGcodeCmd("probe_cal", true, APIType_Default, false, false);
+    m_flag74 = false;
+    return res;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000bb860
+// SYMBOL: _ZN12SerialObject17cmdBedCalibrationEv
+QString SerialObject::cmdBedCalibration()
+{
+    m_flag74 = true;
+    QString res = sendGcodeCmd("bed_cal", true, APIType_Default, false, true);
+    m_flag74 = false;
+    return res;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000bb8d0
+// SYMBOL: _ZN12SerialObject20cmdShaperCalibrationEv
+QString SerialObject::cmdShaperCalibration()
+{
+    m_flag74 = true;
+    QString res = sendGcodeCmd("shaper_cal", true, APIType_Default, false, true);
+    m_flag74 = false;
+    return res;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000bb940
+// SYMBOL: _ZN12SerialObject17cmdPidCalibrationEv
+void SerialObject::cmdPidCalibration()
+{
+    m_flag74 = true;
+    QString res = sendGcodeCmd("pid_cal", true, APIType_Default, false, true);
+    m_flag74 = false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5ab0
+// SYMBOL: _ZN12SerialObject22getNozzleRightRealTempEv
+int SerialObject::getNozzleRightRealTemp()
+{
+    QMutexLocker locker(&m_mutex);
+    return m_nozzleRightRealTemp;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5b34
+// SYMBOL: _ZN12SerialObject24getNozzleRightTargetTempEv
+int SerialObject::getNozzleRightTargetTemp()
+{
+    QMutexLocker locker(&m_mutex);
+    return m_nozzleRightTargetTemp;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5bb8
+// SYMBOL: _ZN12SerialObject14getWeightValueEv
+int SerialObject::getWeightValue()
+{
+    QMutexLocker locker(&m_mutex);
+    return m_weightValue;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5c3c
+// SYMBOL: _ZN12SerialObject12getTvocValueEv
+int SerialObject::getTvocValue()
+{
+    QMutexLocker locker(&m_mutex);
+    return m_tvocValue;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5cc0
+// SYMBOL: _ZN12SerialObject14getBedRealTempEv
+int SerialObject::getBedRealTemp()
+{
+    QMutexLocker locker(&m_mutex);
+    return m_bedRealTemp;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5d44
+// SYMBOL: _ZN12SerialObject16getBedTargetTempEv
+int SerialObject::getBedTargetTemp()
+{
+    QMutexLocker locker(&m_mutex);
+    return m_bedTargetTemp;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5508
+// SYMBOL: _ZN12SerialObject20setChamberFanControlEf
+void SerialObject::setChamberFanControl(float val)
+{
+    m_flagChamber = true;
+    QString tmp;
+    m_powerCfg.m_chamberFan = tmp.number(val);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5598
+// SYMBOL: _ZN12SerialObject21setCoolLeftFanControlEf
+void SerialObject::setCoolLeftFanControl(float val)
+{
+    m_flagCoolLeft = true;
+    QString tmp;
+    m_powerCfg.m_coolLeftFan = tmp.number(val);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5628
+// SYMBOL: _ZN12SerialObject22setCoolRightFanControlEf
+void SerialObject::setCoolRightFanControl(float val)
+{
+    m_flagCoolRight = true;
+    QString tmp;
+    m_powerCfg.m_coolRightFan = tmp.number(val);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b56b8
+// SYMBOL: _ZN12SerialObject18setClearFanControlEb
+void SerialObject::setClearFanControl(bool enable)
+{
+    m_flagClear = true;
+    if (enable) {
+        m_powerCfg.m_clearFan = "on";
+    } else {
+        m_powerCfg.m_clearFan = "off";
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5744
+// SYMBOL: _ZN12SerialObject16setttingClearFanEb
+void SerialObject::setttingClearFan(bool enable)
+{
+    if (enable) {
+        clearFanValue(100.0f);
+        m_powerCfg.m_clearFan = "on";
+    } else {
+        clearFanValue(0.0f);
+        m_powerCfg.m_clearFan = "off";
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1264
+// SYMBOL: _ZN9AppClient19slotSystemNoticeMsgESsSs
+void AppClient::slotSystemNoticeMsg(std::string a, std::string b)
+{
+    systemNoticeMsg(QString::fromStdString(a), QString::fromStdString(b));
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1cb0
+// SYMBOL: _ZN9AppClient12getIpAddressEv
+std::string AppClient::getIpAddress()
+{
+    return MainWindow::instMainWindow->getMainNetworkIp().toStdString();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1d2c
+// SYMBOL: _ZN9AppClient16getStreamAddressEv
+std::string AppClient::getStreamAddress()
+{
+    QString s = MainWindow::instMainWindow->m_streamAddr;
+    return s.toStdString();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001df420
+// SYMBOL: _ZN19GlobalDomainManager19resetEmptyDataCountEv
+void GlobalDomainManager::resetEmptyDataCount()
+{
+    QMutexLocker locker(&m_mutex);
+    m_emptyDataCount = 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001dedfc
+// SYMBOL: _ZN19GlobalDomainManager8isLandedEv
+bool GlobalDomainManager::isLanded()
+{
+    QMutexLocker locker(&m_mutex);
+    return !m_apiDomain.empty();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001defc4
+// SYMBOL: _ZN19GlobalDomainManager12getApiDomainEv
+std::string GlobalDomainManager::getApiDomain()
+{
+    QMutexLocker locker(&m_mutex);
+    return m_apiDomain;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001df15c
+// SYMBOL: _ZN19GlobalDomainManager13sleepUntilDueEv
+void GlobalDomainManager::sleepUntilDue()
+{
+    while (!m_stopped) {
+        {
+            QMutexLocker locker(&m_mutex);
+            if (m_forcePull) {
+                return;
+            }
+            struct timeval tv;
+            gettimeofday(&tv, 0);
+            uint64_t nowMs = static_cast<uint64_t>(tv.tv_sec) * 1000ULL + (tv.tv_usec / 1000);
+            if (nowMs >= m_nextPullMs) {
+                return;
+            }
+        }
+        usleep(500000);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b5a10
+// SYMBOL: _ZN12SerialObject17setTemperatureStrE7QString
+void SerialObject::setTemperatureStr(QString str)
+{
+    QMutexLocker locker(&m_mutex28);
+    m_temperatureStr = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b78c0
+// SYMBOL: _ZN12SerialObject16loadPowerCfgFileEv
+void SerialObject::loadPowerCfgFile()
+{
+    QMutexLocker locker(&m_mutex120);
+    PowerSavingModeFile()->getPowerSavingMode(m_powerCfg);
+    m_powerStr124 = m_powerCfg.m_str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000bb3a0
+// SYMBOL: _ZN12SerialObject27doCalibrationBeforePrintingEv
+void SerialObject::doCalibrationBeforePrinting()
+{
+    sendGcodeCmd("cmd1", true, APIType_Default, false, false);
+    sendGcodeCmd("cmd2", true, APIType_Default, false, false);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000bda50
+// SYMBOL: _ZN12SerialObject12pausePrintDoEv
+void SerialObject::pausePrintDo()
+{
+    setRightNozzleTemp(0);
+    sendGcodeCmd("cmd1", true, APIType_Default, false, false);
+    sendGcodeCmd("cmd2", true, APIType_Default, false, false);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001d5964
+// SYMBOL: _ZN14HttpCmdManager14getRequestInfoERSsS0_S0_
+bool HttpCmdManager::getRequestInfo(std::string &a, std::string &b, std::string &c)
+{
+    QMutexLocker locker(&m_mutex);
+    a = m_s24;
+    b = m_s28;
+    c = m_s2c;
+    return !a.empty() && !b.empty();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001ded40
+// SYMBOL: _ZN19GlobalDomainManager13setDeviceInfoERKSsS1_S1_
+void GlobalDomainManager::setDeviceInfo(const std::string &a, const std::string &b, const std::string &c)
+{
+    QMutexLocker locker(&m_mutex);
+    m_dev1c = a;
+    m_dev20 = b;
+    m_dev24 = c;
+}
+
+std::string _b11_qba_pad(QString s)
+{
+    return s.toStdString();
+}

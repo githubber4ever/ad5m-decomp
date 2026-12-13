@@ -69,133 +69,133 @@ void GPIO_InitPeripheral(GPIO_Module *GPIOx, GPIO_InitType *GPIO_InitStruct) {
     }
 }
 
-/* 0x08006d68 (376 B, 376/376B size, push {r4,r5} vs {r4,lr} — not yet promoted) */
+// ADDRESS: MCU 0x08006d68
 void GPIO_ConfigPinRemap(uint32_t RmpPin, FunctionalState Cmd) {
-    uint32_t tmp = 0x00, tmp1 = 0x00, tmpreg = 0x00, tmpmask = 0x00;
+    uint32_t tmp = 0x00, tmp1 = 0x00, tmpregister = 0x00, tmpmask = 0x00, tmp2 = 0x00;
 
     if ((RmpPin & 0x80000000U) == 0x80000000U) {
-        tmpreg = AFIO_FULL->RMP_CFG3;
+        tmpregister = AFIO_FULL->RMP_CFG3;
     } else if ((RmpPin & 0x40000000U) == 0x40000000U) {
-        tmpreg = AFIO_FULL->RMP_CFG4;
+        tmpregister = AFIO_FULL->RMP_CFG4;
     } else if ((RmpPin & 0x20000000U) == 0x20000000U) {
-        tmpreg = AFIO_FULL->RMP_CFG5;
+        tmpregister = AFIO_FULL->RMP_CFG5;
     } else if ((RmpPin & 0x10000000U) == 0x10000000U) {
-        tmpreg = AFIO_FULL->RMP_CFG6;
+        tmpregister = AFIO_FULL->RMP_CFG6;
     } else {
-        tmpreg = AFIO_FULL->RMP_CFG;
+        tmpregister = AFIO_FULL->RMP_CFG;
     }
 
-    tmp = RmpPin & 0x0000FFFFU;
+    tmpmask = (RmpPin & 0x000F0000U) >> 16;
+    tmp     = RmpPin & 0x0000FFFFU;
 
     if ((RmpPin & 0x70300000U) == 0x00300000U) {
-        tmpreg &= ~0x0F000000U;
-        AFIO_FULL->RMP_CFG &= ~0x0F000000U;
-    } else {
-        tmpmask = (RmpPin & 0x000F0000U) >> 0x10;
-        if ((RmpPin & 0x00100000U) == 0x00100000U) {
-            if ((RmpPin & 0x00200000U) == 0x00200000U) {
-                tmp1 = ((uint32_t)0x00030000U) << tmpmask;
-            } else {
-                tmp1 = ((uint32_t)0x00000003U) << tmpmask;
-            }
-            tmpreg &= ~tmp1;
-            if ((RmpPin & 0x70000000U) == 0x00000000U) {
-                tmpreg |= 0x0F000000U;
-            }
+        tmpregister &= 0xF0FFFFFFU;
+        AFIO_FULL->RMP_CFG &= 0xF0FFFFFFU;
+    } else if ((RmpPin & 0x00100000U) == 0x00100000U) {
+        if ((RmpPin & 0x00200000U) == 0x00200000U) {
+            tmp1 = (((uint32_t)0x03) << tmpmask) << 16;
         } else {
+            tmp1 = ((uint32_t)0x03) << tmpmask;
+        }
+        tmpregister &= ~tmp1;
+        if ((RmpPin & 0x70000000U) == 0x00000000U) {
+            tmpregister |= ~0xF0FFFFFFU;
+        }
+    } else {
         if ((RmpPin & 0x01000000U) == 0x01000000U) {
             if ((RmpPin & 0x00000004U) == 0x00000004U) {
-                tmpreg &= ~(tmp << (((RmpPin >> 0x15) & 0x01U) * 0x10));
                 if ((RmpPin & 0x02000000U) == 0x02000000U) {
+                    tmpregister &= ~(tmp << (((RmpPin & 0x00200000U) >> 21) * 16));
                     if (Cmd != DISABLE) {
-                        uint32_t x = AFIO_FULL->RMP_CFG;
-                        x |= 0x0F000000U;
-                        x |= 0x00000001U;
-                        AFIO_FULL->RMP_CFG = x;
+                        tmp2 = AFIO_FULL->RMP_CFG;
+                        tmp2 |= 0x00000001U;
+                        tmp2 |= ~0xF0FFFFFFU;
+                        AFIO_FULL->RMP_CFG = tmp2;
                     } else {
-                        uint32_t x = AFIO_FULL->RMP_CFG;
-                        x &= ~0x00000001U;
-                        x |= 0x0F000000U;
-                        AFIO_FULL->RMP_CFG = x;
+                        tmp2 = AFIO_FULL->RMP_CFG;
+                        tmp2 &= 0xFFFFFFFEU;
+                        tmp2 |= ~0xF0FFFFFFU;
+                        AFIO_FULL->RMP_CFG = tmp2;
                     }
                 } else {
-                    uint32_t x = AFIO_FULL->RMP_CFG;
-                    x &= ~0x00000001U;
-                    x |= 0x0F000000U;
-                    AFIO_FULL->RMP_CFG = x;
+                    tmpregister &= ~(tmp << (((RmpPin & 0x00200000U) >> 21) * 16));
+                    tmp2 = AFIO_FULL->RMP_CFG;
+                    tmp2 &= 0xFFFFFFFEU;
+                    tmp2 |= ~0xF0FFFFFFU;
+                    AFIO_FULL->RMP_CFG = tmp2;
                 }
             } else {
-                tmpreg &= ~((tmp | 0x00000004U) << (((RmpPin >> 0x15) & 0x01U) * 0x10));
+                tmpregister &= ~((tmp | 0x00000004U) << (((RmpPin & 0x00200000U) >> 21) * 16));
                 if (Cmd != DISABLE) {
-                    uint32_t x = AFIO_FULL->RMP_CFG;
-                    x |= 0x0F000000U;
-                    x |= 0x00000001U;
-                    AFIO_FULL->RMP_CFG = x;
+                    tmp2 = AFIO_FULL->RMP_CFG;
+                    tmp2 |= 0x00000001U;
+                    tmp2 |= ~0xF0FFFFFFU;
+                    AFIO_FULL->RMP_CFG = tmp2;
                 } else {
-                    uint32_t x = AFIO_FULL->RMP_CFG;
-                    x &= ~0x00000001U;
-                    x |= 0x0F000000U;
-                    AFIO_FULL->RMP_CFG = x;
+                    tmp2 = AFIO_FULL->RMP_CFG;
+                    tmp2 &= 0xFFFFFFFEU;
+                    tmp2 |= ~0xF0FFFFFFU;
+                    AFIO_FULL->RMP_CFG = tmp2;
                 }
             }
         } else if ((RmpPin & 0x04000000U) == 0x04000000U) {
             if ((RmpPin & 0x00000008U) == 0x00000008U) {
-                tmpreg &= ~(tmp << (((RmpPin >> 0x15) & 0x01U) * 0x10));
                 if ((RmpPin & 0x02000000U) == 0x02000000U) {
+                    tmpregister &= ~(tmp << (((RmpPin & 0x00200000U) >> 21) * 16));
                     if (Cmd != DISABLE) {
-                        uint32_t x = AFIO_FULL->RMP_CFG;
-                        x |= 0x0F000000U;
-                        x |= 0x00000008U;
-                        AFIO_FULL->RMP_CFG = x;
+                        tmp2 = AFIO_FULL->RMP_CFG;
+                        tmp2 |= 0x00000008U;
+                        tmp2 |= ~0xF0FFFFFFU;
+                        AFIO_FULL->RMP_CFG = tmp2;
                     } else {
-                        uint32_t x = AFIO_FULL->RMP_CFG;
-                        x &= ~0x00000008U;
-                        x |= 0x0F000000U;
-                        AFIO_FULL->RMP_CFG = x;
+                        tmp2 = AFIO_FULL->RMP_CFG;
+                        tmp2 &= 0xFFFFFFF7U;
+                        tmp2 |= ~0xF0FFFFFFU;
+                        AFIO_FULL->RMP_CFG = tmp2;
                     }
                 } else {
-                    uint32_t x = AFIO_FULL->RMP_CFG;
-                    x &= ~0x00000008U;
-                    x |= 0x0F000000U;
-                    AFIO_FULL->RMP_CFG = x;
+                    tmpregister &= ~(tmp << (((RmpPin & 0x00200000U) >> 21) * 16));
+                    tmp2 = AFIO_FULL->RMP_CFG;
+                    tmp2 &= 0xFFFFFFF7U;
+                    tmp2 |= ~0xF0FFFFFFU;
+                    AFIO_FULL->RMP_CFG = tmp2;
                 }
             } else {
-                tmpreg &= ~((tmp | 0x00000008U) << (((RmpPin >> 0x15) & 0x01U) * 0x10));
+                tmpregister &= ~((tmp | 0x00000008U) << (((RmpPin & 0x00200000U) >> 21) * 16));
                 if (Cmd != DISABLE) {
-                    uint32_t x = AFIO_FULL->RMP_CFG;
-                    x |= 0x0F000000U;
-                    x |= 0x00000008U;
-                    AFIO_FULL->RMP_CFG = x;
+                    tmp2 = AFIO_FULL->RMP_CFG;
+                    tmp2 |= 0x00000008U;
+                    tmp2 |= ~0xF0FFFFFFU;
+                    AFIO_FULL->RMP_CFG = tmp2;
                 } else {
-                    uint32_t x = AFIO_FULL->RMP_CFG;
-                    x &= ~0x00000008U;
-                    x |= 0x0F000000U;
-                    AFIO_FULL->RMP_CFG = x;
+                    tmp2 = AFIO_FULL->RMP_CFG;
+                    tmp2 &= 0xFFFFFFF7U;
+                    tmp2 |= ~0xF0FFFFFFU;
+                    AFIO_FULL->RMP_CFG = tmp2;
                 }
             }
         } else {
-            tmpreg &= ~(tmp << (((RmpPin >> 0x15) & 0x01U) * 0x10));
+            tmpregister &= ~(tmp << (((RmpPin & 0x00200000U) >> 21) * 16));
             if ((RmpPin & 0x70000000U) == 0x00000000U) {
-                tmpreg |= 0x0F000000U;
+                tmpregister |= ~0xF0FFFFFFU;
             }
-        }
         }
     }
 
     if (Cmd != DISABLE) {
-        tmpreg |= (tmp << (((RmpPin >> 0x15) & 0x01U) * 0x10));
+        tmpregister |= (tmp << (((RmpPin & 0x00200000U) >> 21) * 16));
     }
 
     if ((RmpPin & 0x80000000U) == 0x80000000U) {
-        AFIO_FULL->RMP_CFG3 = tmpreg;
+        AFIO_FULL->RMP_CFG3 = tmpregister;
     } else if ((RmpPin & 0x40000000U) == 0x40000000U) {
-        AFIO_FULL->RMP_CFG4 = tmpreg;
+        AFIO_FULL->RMP_CFG4 = tmpregister;
     } else if ((RmpPin & 0x20000000U) == 0x20000000U) {
-        AFIO_FULL->RMP_CFG5 = tmpreg;
+        AFIO_FULL->RMP_CFG5 = tmpregister;
     } else if ((RmpPin & 0x10000000U) == 0x10000000U) {
-        AFIO_FULL->RMP_CFG6 = tmpreg;
+        AFIO_FULL->RMP_CFG6 = tmpregister;
     } else {
-        AFIO_FULL->RMP_CFG = tmpreg;
+        AFIO_FULL->RMP_CFG = tmpregister;
     }
 }
 

@@ -1,0 +1,92 @@
+#include <QtCore/QString>
+#include <stdint.h>
+
+enum Machine_Status {
+    Machine_Status_Idle = 0
+};
+
+enum Icon_Type {
+    Icon_Type_Error = 1
+};
+
+class MainWindow {
+public:
+    static MainWindow *instMainWindow;
+    void setMainMachineStatus(Machine_Status status);
+    void emitErrorKlipper(QString msg);
+    void errorKlipper(QString msg);
+};
+
+class SerialObject {
+public:
+    uint8_t pad0[0xf0];
+    QString m_rightCoolFan;
+    QString m_chamberFan;
+    uint8_t pad1[0x174 - 0xf8];
+    bool m_flagSpeed;
+    bool m_flagZ;
+    bool pad2;
+    bool m_flagRightCoolFan;
+    bool m_flagChamberFan;
+
+    void sigDelayCmd(QString cmd);
+    void setAsynGcodeAdjustSpeed(QString cmd);
+    void setAsynGcodeAdjustZ(QString cmd);
+    void setAsynGcodeAdjustRightCoolFan(QString cmd, QString val);
+    void setAsynGcodeAdjustChamberFan(QString cmd, QString val);
+};
+
+class AppClient {
+public:
+    void sig_cloudDownloadErrorDialogShow(Icon_Type icon, QString msg);
+    void emitCloudDownloadErrorDialogShow(QString title, QString msg);
+};
+
+// ADDRESS: FIRMWAREEXE 0x00044918
+// SYMBOL: _ZN10MainWindow12errorKlipperE7QString
+void MainWindow::errorKlipper(QString msg)
+{
+    emitErrorKlipper(msg);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b6478
+// SYMBOL: _ZN12SerialObject23setAsynGcodeAdjustSpeedE7QString
+void SerialObject::setAsynGcodeAdjustSpeed(QString cmd)
+{
+    m_flagSpeed = 0;
+    sigDelayCmd(cmd);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b64cc
+// SYMBOL: _ZN12SerialObject19setAsynGcodeAdjustZE7QString
+void SerialObject::setAsynGcodeAdjustZ(QString cmd)
+{
+    m_flagZ = 0;
+    sigDelayCmd(cmd);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b6520
+// SYMBOL: _ZN12SerialObject30setAsynGcodeAdjustRightCoolFanE7QStringS0_
+void SerialObject::setAsynGcodeAdjustRightCoolFan(QString cmd, QString val)
+{
+    m_flagRightCoolFan = 0;
+    m_rightCoolFan = val;
+    sigDelayCmd(cmd);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b6584
+// SYMBOL: _ZN12SerialObject28setAsynGcodeAdjustChamberFanE7QStringS0_
+void SerialObject::setAsynGcodeAdjustChamberFan(QString cmd, QString val)
+{
+    m_flagChamberFan = 0;
+    m_chamberFan = val;
+    sigDelayCmd(cmd);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1b8c
+// SYMBOL: _ZN9AppClient32emitCloudDownloadErrorDialogShowE7QStringS0_
+void AppClient::emitCloudDownloadErrorDialogShow(QString, QString msg)
+{
+    MainWindow::instMainWindow->setMainMachineStatus(Machine_Status_Idle);
+    sig_cloudDownloadErrorDialogShow(Icon_Type_Error, msg);
+}
