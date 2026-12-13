@@ -39,22 +39,22 @@ void *qMetaTypeConstructHelper(const T *t)
     return new T(*t);
 }
 
-// 0x0005dbe8
+// ADDRESS: FIRMWAREEXE 0x0005dbe8
 template void qMetaTypeDeleteHelper<dev_action_t>(dev_action_t *);
-// 0x0005dbec
+// ADDRESS: FIRMWAREEXE 0x0005dbec
 template void qMetaTypeDeleteHelper<Filament_Type>(Filament_Type *);
-// 0x0005dbf0
+// ADDRESS: FIRMWAREEXE 0x0005dbf0
 template void qMetaTypeDeleteHelper<ExtruderType>(ExtruderType *);
-// 0x0005dbf4
+// ADDRESS: FIRMWAREEXE 0x0005dbf4
 template void qMetaTypeDeleteHelper<Icon_Type>(Icon_Type *);
 
-// 0x0005dbf8
+// ADDRESS: FIRMWAREEXE 0x0005dbf8
 template void *qMetaTypeConstructHelper<dev_action_t>(const dev_action_t *);
-// 0x0005dc14
+// ADDRESS: FIRMWAREEXE 0x0005dc14
 template void *qMetaTypeConstructHelper<Filament_Type>(const Filament_Type *);
-// 0x0005dc30
+// ADDRESS: FIRMWAREEXE 0x0005dc30
 template void *qMetaTypeConstructHelper<ExtruderType>(const ExtruderType *);
-// 0x0005dc4c
+// ADDRESS: FIRMWAREEXE 0x0005dc4c
 template void *qMetaTypeConstructHelper<Icon_Type>(const Icon_Type *);
 
 namespace AlibabaCloud {
@@ -85,7 +85,7 @@ public:
     virtual ~_VBase();
 };
 
-// 0x002d7bc4
+// ADDRESS: FIRMWAREEXE 0x002d7bc4
 class TransferProgress {
 public:
     ~TransferProgress();
@@ -101,7 +101,7 @@ private:
     MapCI m0_;
     MapCI m1_;
 };
-// 0x002d7dd0
+// ADDRESS: FIRMWAREEXE 0x002d7dd0
 ObjectMetaData::~ObjectMetaData() {}
 
 class GeneratePresignedUrlRequest {
@@ -114,7 +114,7 @@ private:
     ObjectMetaData meta_;
     MapCS m3_;
 };
-// 0x002ea2f8
+// ADDRESS: FIRMWAREEXE 0x002ea2f8
 GeneratePresignedUrlRequest::~GeneratePresignedUrlRequest() {}
 
 class Owner {
@@ -124,7 +124,7 @@ private:
     std::string m0_;
     std::string m1_;
 };
-// 0x002eb338
+// ADDRESS: FIRMWAREEXE 0x002eb338
 Owner::~Owner() {}
 
 class CORSRule {
@@ -136,7 +136,7 @@ private:
     std::list<std::string> m2_;
     std::list<std::string> m3_;
 };
-// 0x002ecfe8
+// ADDRESS: FIRMWAREEXE 0x002ecfe8
 CORSRule::~CORSRule() {}
 
 class Tag {
@@ -146,7 +146,7 @@ private:
     std::string m0_;
     std::string m1_;
 };
-// 0x002ed9ec
+// ADDRESS: FIRMWAREEXE 0x002ed9ec
 Tag::~Tag() {}
 
 class ObjectSummary {
@@ -161,7 +161,7 @@ private:
     std::string m4_;
     Owner owner_;
 };
-// 0x002ee6d0
+// ADDRESS: FIRMWAREEXE 0x002ee6d0
 ObjectSummary::~ObjectSummary() {}
 
 class TransferState {
@@ -171,7 +171,7 @@ private:
     uint8_t p0_[56];
     _M m0_;
 };
-// 0x002f67b4
+// ADDRESS: FIRMWAREEXE 0x002f67b4
 TransferState::~TransferState() {}
 
 class Url {
@@ -187,7 +187,7 @@ private:
     std::string m5_;
     std::string m6_;
 };
-// 0x002f8c64
+// ADDRESS: FIRMWAREEXE 0x002f8c64
 Url::~Url() {}
 
 class PartRecord {
@@ -208,7 +208,7 @@ private:
     std::vector<PartRecord> parts_;
     std::string m5_;
 };
-// 0x003164bc
+// ADDRESS: FIRMWAREEXE 0x003164bc
 DownloadRecord::~DownloadRecord() {}
 
 class MultiCopyRecord {
@@ -225,7 +225,7 @@ private:
     uint8_t p0_[20];
     std::string m7_;
 };
-// 0x0031666c
+// ADDRESS: FIRMWAREEXE 0x0031666c
 MultiCopyRecord::~MultiCopyRecord() {}
 
 class Error {
@@ -237,7 +237,7 @@ private:
     std::string m1_;
     MapCI m2_;
 };
-// 0x00316980
+// ADDRESS: FIRMWAREEXE 0x00316980
 Error::~Error() {}
 
 class UploadRecord {
@@ -253,7 +253,7 @@ private:
     uint8_t p0_[16];
     std::string m6_;
 };
-// 0x00316d44
+// ADDRESS: FIRMWAREEXE 0x00316d44
 UploadRecord::~UploadRecord() {}
 
 class Tagging {
@@ -262,7 +262,7 @@ public:
 private:
     std::vector<Tag> tags_;
 };
-// 0x003183f0
+// ADDRESS: FIRMWAREEXE 0x003183f0
 Tagging::~Tagging() {}
 
 class LifeCycleExpiration {
@@ -272,7 +272,7 @@ private:
     uint8_t p0_[4];
     std::string m0_;
 };
-// 0x0031bb2c
+// ADDRESS: FIRMWAREEXE 0x0031bb2c
 LifeCycleExpiration::~LifeCycleExpiration() {}
 
 class LifeCycleTransition {
@@ -281,7 +281,7 @@ public:
 private:
     LifeCycleExpiration exp_;
 };
-// 0x0031c958
+// ADDRESS: FIRMWAREEXE 0x0031c958
 LifeCycleTransition::~LifeCycleTransition() {}
 
 class LifecycleRule {
@@ -299,7 +299,7 @@ private:
     LifeCycleExpiration e2_;
     std::vector<LifeCycleTransition> v2_;
 };
-// 0x0031c9f4
+// ADDRESS: FIRMWAREEXE 0x0031c9f4
 LifecycleRule::~LifecycleRule() {}
 
 class ObjectVersionSummary {
@@ -315,7 +315,7 @@ private:
     uint8_t p0_[12];
     Owner owner_;
 };
-// 0x0031e3f0
+// ADDRESS: FIRMWAREEXE 0x0031e3f0
 ObjectVersionSummary::~ObjectVersionSummary() {}
 
 class DeleteMarkerSummary {
@@ -328,7 +328,7 @@ private:
     uint8_t p0_[4];
     Owner owner_;
 };
-// 0x0031e4a0
+// ADDRESS: FIRMWAREEXE 0x0031e4a0
 DeleteMarkerSummary::~DeleteMarkerSummary() {}
 
 class DeletedObject {
@@ -339,7 +339,7 @@ private:
     std::string m1_;
     std::string m2_;
 };
-// 0x0031e530
+// ADDRESS: FIRMWAREEXE 0x0031e530
 DeletedObject::~DeletedObject() {}
 
 class MultipartUpload {
@@ -350,7 +350,7 @@ private:
     std::string m1_;
     std::string m2_;
 };
-// 0x0031e5b8
+// ADDRESS: FIRMWAREEXE 0x0031e5b8
 MultipartUpload::~MultipartUpload() {}
 
 class LiveRecord {
@@ -361,7 +361,7 @@ private:
     std::string m1_;
     std::string m2_;
 };
-// 0x0031e6c0
+// ADDRESS: FIRMWAREEXE 0x0031e6c0
 LiveRecord::~LiveRecord() {}
 
 class Runnable {
@@ -370,7 +370,7 @@ public:
 private:
     _M m0_;
 };
-// 0x00353df8
+// ADDRESS: FIRMWAREEXE 0x00353df8
 Runnable::~Runnable() {}
 
 class SignUtils {
@@ -380,7 +380,7 @@ private:
     std::string m0_;
     std::string m1_;
 };
-// 0x00355690
+// ADDRESS: FIRMWAREEXE 0x00355690
 SignUtils::~SignUtils() {}
 
 class Bucket {
@@ -395,7 +395,7 @@ private:
     uint8_t p0_[4];
     Owner owner_;
 };
-// 0x0035f120
+// ADDRESS: FIRMWAREEXE 0x0035f120
 Bucket::~Bucket() {}
 
 } // namespace OSS
