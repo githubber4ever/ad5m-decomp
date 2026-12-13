@@ -38,17 +38,22 @@ public:
     static int createThread(pthread_t *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
 };
 
+class Mutex;
+
 class CommServer {
 public:
     enum CommMode {
         MODE_CMD = 0,
         MODE_DATA = 1
     };
+    // Canonical CommListener layout per ff_batch8_ffsdk2.cpp /
+    // ff_batch9_o0_sdk.cpp (forward-declared pointer only here).
+    class CommListener;
     // Canonical head (CommServer ctor 0x2724f0 stores 0/+4, new Mutex/+8,
     // 0/+0xc; ff_batch9_o0_sdk2.cpp/ff_batch10_o0_sdk.cpp): vptr +0x00..
-    CommMode m_mode;   // +0x04
-    void *m_mutex;     // +0x08 (ffsdk::Mutex*, typed void* in this TU)
-    void *m_listener;  // +0x0c (sizeof == 0x10)
+    CommMode m_mode;          // +0x04
+    Mutex *m_mutex;           // +0x08 (ffsdk::Mutex*)
+    CommListener *m_listener; // +0x0c (sizeof == 0x10)
     virtual ~CommServer();
     virtual int start() = 0;
     virtual int stop() = 0;

@@ -157,8 +157,13 @@ public:
     // Qt 4.8.6 QByteArray dtor calls qFree(Data*) (_Z5qFreePv, GOT 0x69f590);
     // no QByteArray::free symbol exists in firmwareExe .symtab/.dynsym.
     // Qt 4.8.6 QByteArray dtor: if (!d->deref()) qFree(d);
-    // __builtin_expect(...,0) keeps qFree fallthrough (see ~QString).
-    ~QByteArray() { if (__builtin_expect(d->deref(), 0)) return; qFree(d); }
+    // keep-inline-functions (as ~QString above): stock EH landing pad
+    // in getHlsStreamAddress (0x001b1dbc) calls out-of-line
+    // _ZN10QByteArrayD1Ev before _ZN7QStringD1Ev, while the normal
+    // path inlines the deref/qFree fallthrough (cbnz skip at 0x1b1e0e);
+    // without it GCC inlines ~QByteArray into the landing pad and
+    // emits the cleanups in reverse (QString first), 134/142B.
+    __attribute__((optimize("-fkeep-inline-functions"))) ~QByteArray() { if (!d->deref()) qFree(d); }
     const char *constData() const { return d->data; }
     int size() const { return d->size; }
 };
@@ -556,7 +561,9 @@ public:
     // Canonical head (language_filament_ui.cpp SelectFilament + binary
     // on_btnPLA_clicked 0x001195ec: str [this+0x18]=temp, [this+0x1c]=type):
     // pad to +0x18, m_temp +0x18, m_type +0x1c. Singleton only used here.
-    uint8_t pad[0x1c];
+    uint8_t pad0[0x14]; // +0x04..+0x17 (vptr at +0x00 in this TU's stub)
+    int m_temp; // +0x18
+    int m_type; // +0x1c (Filament_Type; int here, no enum in this TU)
     SelectFilament(QWidget *parent = 0);
     // _ZTI14SelectFilament base == _ZTI7QDialog (not QWidget); singleton
     // _ZN14SelectFilament18instSelectFilamentE @0x006a2068 size 4 .bss
