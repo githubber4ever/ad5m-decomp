@@ -2,6 +2,8 @@
 #include <cctype>
 #include <string>
 
+class QString;
+
 struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
@@ -13,6 +15,7 @@ struct QMetaObject {
     };
 
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+    QString tr(const char *s, const char *c) const;
 };
 
 class QObjectData {
@@ -25,23 +28,28 @@ public:
 
 class QObject {
 public:
+    // Binary slot order (ff_batch8_settings_ui.cpp _ZTV10NetworkEth/
+    // _ZTV24CloudDecompressingDialog, moc05_PRINT precedent): metaObject,
+    // qt_metacast, qt_metacall, ~QObject D1, D0, event, eventFilter,
+    // timerEvent, childEvent, customEvent, connectNotify,
+    // disconnectNotify, devType, setVisible at vptr+0x34 (slot 13).
+    // Prior spine (~QObject first, then v1..v11) hit +0x34 numerically
+    // but with wrong slot identities; v1..v8/devType are slots 5..12.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
+    virtual void v1(); // slot 5 event
+    virtual void v2(); // slot 6 eventFilter
+    virtual void v3(); // slot 7 timerEvent
+    virtual void v4(); // slot 8 childEvent
+    virtual void v5(); // slot 9 customEvent
+    virtual void v6(); // slot 10 connectNotify
+    virtual void v7(); // slot 11 disconnectNotify
+    virtual int v8() const; // slot 12 devType
     virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
     QObjectData *d_ptr; // +0x04
 };
-
-class QString;
 
 class QWidget : public QObject {
 public:
@@ -57,8 +65,8 @@ public:
 
 class QDialog : public QWidget {
 public:
-    void *qt_metacast(const char *_clname);
-    int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QString {
@@ -289,9 +297,11 @@ public:
 
     static const QMetaObject staticMetaObject;
     static Print *instPrint;
+    // Canonical Qt moc spelling (ff_batch11_print_wifi.cpp Print /
+    // ff_batch10_ui_core.cpp): delegates to staticMetaObject.tr, not
+    // bare QString(s); initPrintStep tr() calls must inline identically.
     static inline QString tr(const char *s, const char *c = 0) {
-        (void)c;
-        return QString(s);
+        return staticMetaObject.tr(s, c);
     }
 
     void initPrintStep();
