@@ -33,6 +33,17 @@ class QMainWindow : public QWidget {
 public:
     virtual ~QMainWindow();
 };
+// TU boundary (consolidation review): thunk-kind batch TU, not one
+// original class TU. Verified in firmwareExe .symtab (STT_FILE
+// locals + nm -S): 146 thunks span 73 original TUs (mainWindow.cpp
+// 0x49128..0x49144, home.cpp 0x62484..0x624a0, filament.cpp
+// 0x8b634..0x8b650, ..., cloudDecompressingDialog.cpp
+// 0x265f04..0x265f20), each emitted beside its class's primary
+// dtor in the defining TU. Blocks are VA-ordered (Recovery-
+// ProgressDialog 0x25341c precedes CancelDialog 0x253f98); all
+// 146 rows share one -O2 flag set. Rejoining per class needs
+// rebrew-functions.toml rebinding (outside this lane's writable
+// scope); primary D1/D0/D2 bodies stay in ff_batch7_dtors.cpp.
 
 // ============================================================
 // QWidget / QDialog / QMainWindow multiple-inheritance destructor thunks
@@ -732,16 +743,6 @@ public:
 // SYMBOL: _ZThn8_N15UncompressPrintD0Ev
 UncompressPrint::~UncompressPrint() {}
 
-class CancelDialog : public QDialog { // _ZTI12CancelDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
-public:
-    virtual ~CancelDialog();
-};
-// ADDRESS: FIRMWAREEXE 0x00253f98
-// SYMBOL: _ZThn8_N12CancelDialogD1Ev
-// ADDRESS: FIRMWAREEXE 0x00253fb4
-// SYMBOL: _ZThn8_N12CancelDialogD0Ev
-CancelDialog::~CancelDialog() {}
-
 class RecoveryProgressDialog : public QDialog { // _ZTI22RecoveryProgressDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~RecoveryProgressDialog();
@@ -751,6 +752,16 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00253438
 // SYMBOL: _ZThn8_N22RecoveryProgressDialogD0Ev
 RecoveryProgressDialog::~RecoveryProgressDialog() {}
+
+class CancelDialog : public QDialog { // _ZTI12CancelDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
+public:
+    virtual ~CancelDialog();
+};
+// ADDRESS: FIRMWAREEXE 0x00253f98
+// SYMBOL: _ZThn8_N12CancelDialogD1Ev
+// ADDRESS: FIRMWAREEXE 0x00253fb4
+// SYMBOL: _ZThn8_N12CancelDialogD0Ev
+CancelDialog::~CancelDialog() {}
 
 class WaitMovieBtn : public QDialog { // _ZTI12WaitMovieBtn base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:

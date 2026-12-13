@@ -6,6 +6,16 @@
 // static_metacall pair, which is why its second definition below is the
 // 8B cold-split tail. FlashConfig ordinary methods live in
 // ff_batch11_dialogs.cpp, dtors in ff_batch7_dtors.cpp/ff_batch9_qwidget_thunks.cpp.
+// TU boundary (consolidation review): generated moc TU, already
+// class-owned. Verified contiguous in firmwareExe .symtab
+// (nm -S): metaObject 0x26b538 (0x14 B), qt_static_metacall.part.0
+// 0x26b54c (0x18 B, local), qt_static_metacall 0x26b564 (8 B),
+// qt_metacast 0x26b56c (0x2c B), qt_metacall 0x26b598 (0x26 B),
+// all moc_flashConfig.cpp; this TU owns only the static_metacall
+// pair + unanchored qt_metacall bridge (tracked in
+// moc_metacall.cpp). Both rows share one -O2 flag set; rejoining
+// metaObject/qt_metacast/qt_metacall needs rebinding those file=
+// entries in rebrew-functions.toml (outside writable scope).
 #include <stdint.h>
 
 struct QMetaObject {

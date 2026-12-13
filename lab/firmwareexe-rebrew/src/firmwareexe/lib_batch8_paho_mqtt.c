@@ -2,6 +2,18 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <pthread.h>
+/* TU boundary (consolidation review): LIBRARY remainder, three
+ * distinct upstream TUs, not one original TU. Verified in
+ * firmwareExe .symtab (STT_FILE locals + nm -S): MQTTPacket_name
+ * 0x38b3dc (0x1c B, MQTTPacket.c; neighbours MQTTPacket_ack
+ * 0x38b2ac / MQTTPacket_Factory 0x38b3f8), Log_setTraceCallback
+ * 0x38f73c (0xc B, Log.c; neighbours Log_initialize 0x38f36c /
+ * Log_setTraceLevel 0x38f748), Thread_destroy_cond 0x391310
+ * (0x1c B, Thread.c; neighbours Thread_wait_cond 0x391250 /
+ * MQTTProtocol_addressPort 0x39132c). No cross-file merge is
+ * VA-contiguous; all three rows share -O2 -fPIC here (upstream
+ * paho-mqtt-c 1.3.13 is -O3 -DNDEBUG -fPIC). Do not merge -O0
+ * ffsdk or C++ batch bodies here. */
 
 /* Binary Log locals (.bss sec26, from 0x6a76d4): trace_destination,
  * lines_written, trace_destination_backup_name, trace_destination_name,

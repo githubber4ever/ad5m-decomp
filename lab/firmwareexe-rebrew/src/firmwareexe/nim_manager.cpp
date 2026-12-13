@@ -1,5 +1,20 @@
 #include <stdint.h>
 #include <string>
+// TU boundary (consolidation review): class-owned TU, already
+// consolidated. Verified in firmwareExe .symtab (STT_FILE locals
+// + nm -S): all NimManager bodies are one nimManager.cpp TU --
+// setRegInfo 0x254ed8 (0x46 B), the five accessors here
+// 0x254f20..0x25500c, stopConnectNim 0x254f30, registerNimCallBack
+// 0x254f44, nimLoginFailed/nimLogout 0x254fdd/0x254fe9,
+// disconnectNim 0x255014 (0x19a B), dtor 0x255368 (0x366 B), ctor
+// 0x255cc0 (0x288 B) -- interleaved with bodies tracked in
+// ff_batch7_app.cpp / flashforge_app_extra.cpp /
+// ff_batch8_settings_ui.cpp / ff_batch10_net_cloud.cpp. Pulling
+// those in needs rebinding their file= entries in
+// rebrew-functions.toml (outside this lane's writable scope);
+// moc trio stays in moc_meta_object/moc_metacast/moc_metacall.cpp.
+// All five rows here share one -O2 flag set; never merge -O0
+// ffsdk bodies into this TU.
 
 // Interleaved neighbours (same original TU, canonical bodies elsewhere):
 // setRegInfo @0x254ed8 (ff_batch7_app.cpp), stopConnectNim @0x254f30 /

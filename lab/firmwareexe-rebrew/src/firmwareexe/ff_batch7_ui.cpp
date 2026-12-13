@@ -15,6 +15,17 @@ public:
 
 class QDialog : public QWidget {
 };
+// TU boundary (consolidation review): VA-ordered batch TU, not one
+// original class TU. Verified in firmwareExe .symtab (STT_FILE
+// locals + nm -S): 52 bodies span 31 original TUs (filament.cpp
+// 0x8b9f0..0x8c3b8, moreInfo.cpp 0x8e3b4..0x91354, selectDialog.cpp
+// 0xcf164..0xcf184, progressdialog.cpp 0xd2a4c..0xd2ab0, ...,
+// waitMovieBtn.cpp 0x25c798..0x25c7a0) -- each cluster is one
+// class's small slots, disjoint from the next. Splitting per class
+// needs new target files + rebrew-functions.toml rebinding
+// (outside this lane's writable scope); bodies stay VA-ordered and
+// grouped by owning class below. All 52 rows share one -O2 flag
+// set; never merge -O0 ffsdk bodies here.
 
 class QLabel : public QWidget {
 public:
