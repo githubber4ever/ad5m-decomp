@@ -338,6 +338,14 @@ void AlibabaCloud::OSS::DeleteObjectsRequest::setRequestPayer(RequestPayer v) { 
 // SYMBOL: _ZNK12AlibabaCloud3OSS21PutObjectByUrlRequest4BodyEv
 std::shared_ptr<std::iostream> AlibabaCloud::OSS::PutObjectByUrlRequest::Body() const { return m_body; }
 
+// ADDRESS: FIRMWAREEXE 0x00307f74
+// SYMBOL: _ZN12AlibabaCloud3OSS16GetObjectRequest8setRangeExx
+void AlibabaCloud::OSS::GetObjectRequest::setRange(long long a, long long b) { m_rangeStart = a; m_rangeEnd = b; m_hasRange = true; m_rangeIsStandardMode = false; }
+
+// ADDRESS: FIRMWAREEXE 0x00307fac
+// SYMBOL: _ZN12AlibabaCloud3OSS16GetObjectRequest8setRangeExxb
+void AlibabaCloud::OSS::GetObjectRequest::setRange(long long a, long long b, bool standardMode) { m_rangeStart = a; m_rangeEnd = b; m_hasRange = true; m_rangeIsStandardMode = standardMode; }
+
 // ADDRESS: FIRMWAREEXE 0x00308c80
 // SYMBOL: _ZN12AlibabaCloud3OSS20RestoreObjectRequest11setTierTypeENS0_8TierTypeE
 void AlibabaCloud::OSS::RestoreObjectRequest::setTierType(TierType v) { m_tierType = v; m_hasTierType = true; }
@@ -353,14 +361,6 @@ void AlibabaCloud::OSS::UploadPartRequest::setContentLength(unsigned long long v
 // ADDRESS: FIRMWAREEXE 0x0030b494
 // SYMBOL: _ZNK12AlibabaCloud3OSS17UploadPartRequest4BodyEv
 std::shared_ptr<std::iostream> AlibabaCloud::OSS::UploadPartRequest::Body() const { return m_body; }
-
-// ADDRESS: FIRMWAREEXE 0x00307f74
-// SYMBOL: _ZN12AlibabaCloud3OSS16GetObjectRequest8setRangeExx
-void AlibabaCloud::OSS::GetObjectRequest::setRange(long long a, long long b) { m_rangeStart = a; m_rangeEnd = b; m_hasRange = true; m_rangeIsStandardMode = false; }
-
-// ADDRESS: FIRMWAREEXE 0x00307fac
-// SYMBOL: _ZN12AlibabaCloud3OSS16GetObjectRequest8setRangeExxb
-void AlibabaCloud::OSS::GetObjectRequest::setRange(long long a, long long b, bool standardMode) { m_rangeStart = a; m_rangeEnd = b; m_hasRange = true; m_rangeIsStandardMode = standardMode; }
 
 // ADDRESS: FIRMWAREEXE 0x00328e24
 // SYMBOL: _ZN12AlibabaCloud3OSS21DownloadObjectRequest8setRangeExx
