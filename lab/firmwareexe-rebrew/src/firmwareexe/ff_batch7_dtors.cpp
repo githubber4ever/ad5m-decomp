@@ -1109,7 +1109,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x000d3d88
 // SYMBOL: _ZN13WIFINAMESPACE4WifiD0Ev
-Wifi::~Wifi()
+WIFINAMESPACE::Wifi::~Wifi()
 {
     dtor_cleanup(this);
 }

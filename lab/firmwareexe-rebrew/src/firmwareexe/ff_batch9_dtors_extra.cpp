@@ -20,7 +20,7 @@ struct CheckParam {
 
 // ADDRESS: FIRMWAREEXE 0x0015a3a8
 // SYMBOL: _ZN10ffupserver10CheckParamD1Ev
-CheckParam::~CheckParam() {}
+ffupserver::CheckParam::~CheckParam() {}
 
 struct PkgDownloadInfoInl {
     int type;
@@ -40,7 +40,7 @@ struct DownloadParam {
 
 // ADDRESS: FIRMWAREEXE 0x0015aac0
 // SYMBOL: _ZN10ffupserver13DownloadParamD1Ev
-DownloadParam::~DownloadParam() {}
+ffupserver::DownloadParam::~DownloadParam() {}
 
 } // namespace ffupserver
 

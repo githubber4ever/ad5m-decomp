@@ -48,7 +48,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00349f8c
-StrPair::~StrPair()
+AlibabaCloud::OSS::tinyxml2::StrPair::~StrPair()
 {
     Reset();
 }
@@ -60,7 +60,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034e280
-char *XMLUtil::SkipWhiteSpace(char *p, int *curLineNumPtr)
+char *AlibabaCloud::OSS::tinyxml2::XMLUtil::SkipWhiteSpace(char *p, int *curLineNumPtr)
 {
     return const_cast<char *>(SkipWhiteSpace(const_cast<const char *>(p), curLineNumPtr));
 }
@@ -107,7 +107,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034e110
-MemPool::~MemPool() {}
+AlibabaCloud::OSS::tinyxml2::MemPool::~MemPool() {}
 
 template <int ITEM_SIZE>
 class MemPoolT : public MemPool {
@@ -185,7 +185,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034e15c
-XMLVisitor::~XMLVisitor() {}
+AlibabaCloud::OSS::tinyxml2::XMLVisitor::~XMLVisitor() {}
 
 class XMLNode {
 public:
@@ -197,55 +197,55 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00356f70
-XMLElement *XMLNode::NextSiblingElement(const char *name)
+XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::NextSiblingElement(const char *name)
 {
     return const_cast<XMLElement *>(const_cast<const XMLNode *>(this)->NextSiblingElement(name));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034ad50
-XMLNode::~XMLNode() {}
+AlibabaCloud::OSS::tinyxml2::XMLNode::~XMLNode() {}
 
 class XMLText : public XMLNode {
 public:
     virtual ~XMLText();
 };
 // ADDRESS: FIRMWAREEXE 0x0034e5d8
-XMLText::~XMLText() {}
+AlibabaCloud::OSS::tinyxml2::XMLText::~XMLText() {}
 
 class XMLComment : public XMLNode {
 public:
     virtual ~XMLComment();
 };
 // ADDRESS: FIRMWAREEXE 0x0034b708
-XMLComment::~XMLComment() {}
+AlibabaCloud::OSS::tinyxml2::XMLComment::~XMLComment() {}
 
 class XMLDeclaration : public XMLNode {
 public:
     virtual ~XMLDeclaration();
 };
 // ADDRESS: FIRMWAREEXE 0x0034b880
-XMLDeclaration::~XMLDeclaration() {}
+AlibabaCloud::OSS::tinyxml2::XMLDeclaration::~XMLDeclaration() {}
 
 class XMLUnknown : public XMLNode {
 public:
     virtual ~XMLUnknown();
 };
 // ADDRESS: FIRMWAREEXE 0x0034b9f8
-XMLUnknown::~XMLUnknown() {}
+AlibabaCloud::OSS::tinyxml2::XMLUnknown::~XMLUnknown() {}
 
 class XMLElement : public XMLNode {
 public:
     virtual ~XMLElement();
 };
 // ADDRESS: FIRMWAREEXE 0x0034bf00
-XMLElement::~XMLElement() {}
+AlibabaCloud::OSS::tinyxml2::XMLElement::~XMLElement() {}
 
 class XMLAttribute {
 public:
     virtual ~XMLAttribute();
 };
 // ADDRESS: FIRMWAREEXE 0x0034e710
-XMLAttribute::~XMLAttribute() {}
+AlibabaCloud::OSS::tinyxml2::XMLAttribute::~XMLAttribute() {}
 
 class XMLDocument : public XMLNode {
 public:
@@ -279,67 +279,67 @@ private:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034cc54
-XMLDocument::~XMLDocument() {}
+AlibabaCloud::OSS::tinyxml2::XMLDocument::~XMLDocument() {}
 
 // ADDRESS: FIRMWAREEXE 0x00315a68
-XMLElement *XMLDocument::RootElement()
+XMLElement *AlibabaCloud::OSS::tinyxml2::XMLDocument::RootElement()
 {
     return FirstChildElement();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034e9b0
-XMLNode *XMLDocument::ShallowClone(XMLDocument *document) const
+XMLNode *AlibabaCloud::OSS::tinyxml2::XMLDocument::ShallowClone(XMLDocument *document) const
 {
     (void)document;
     return 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034e9c8
-bool XMLDocument::ShallowEqual(const XMLNode *compare) const
+bool AlibabaCloud::OSS::tinyxml2::XMLDocument::ShallowEqual(const XMLNode *compare) const
 {
     (void)compare;
     return false;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034e974
-void XMLDocument::ClearError()
+void AlibabaCloud::OSS::tinyxml2::XMLDocument::ClearError()
 {
     SetError(XML_SUCCESS, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034e990
-bool XMLDocument::Error() const
+bool AlibabaCloud::OSS::tinyxml2::XMLDocument::Error() const
 {
     return _errorID != XML_SUCCESS;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034d3c0
-const char *XMLDocument::ErrorName() const
+const char *AlibabaCloud::OSS::tinyxml2::XMLDocument::ErrorName() const
 {
     return ErrorIDToName(_errorID);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034d3a4
-void XMLDocument::PrintError() const
+void AlibabaCloud::OSS::tinyxml2::XMLDocument::PrintError() const
 {
     printf("%s\n", ErrorStr());
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034d478
-void XMLDocument::PopDepth()
+void AlibabaCloud::OSS::tinyxml2::XMLDocument::PopDepth()
 {
     --_parsingDepth;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034e9e0
-XMLDocument::DepthTracker::DepthTracker(XMLDocument *document)
+AlibabaCloud::OSS::tinyxml2::XMLDocument::DepthTracker::DepthTracker(XMLDocument *document)
 {
     this->_document = document;
     document->PushDepth();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034ea00
-XMLDocument::DepthTracker::~DepthTracker()
+AlibabaCloud::OSS::tinyxml2::XMLDocument::DepthTracker::~DepthTracker()
 {
     _document->PopDepth();
 }
@@ -356,17 +356,17 @@ private:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034ea64
-XMLPrinter::~XMLPrinter() {}
+AlibabaCloud::OSS::tinyxml2::XMLPrinter::~XMLPrinter() {}
 
 // ADDRESS: FIRMWAREEXE 0x0034ea84
-bool XMLPrinter::VisitExit(const XMLDocument &doc)
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::VisitExit(const XMLDocument &doc)
 {
     (void)doc;
     return true;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034ea9c
-bool XMLPrinter::CompactMode(const XMLElement &element)
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::CompactMode(const XMLElement &element)
 {
     (void)element;
     return _compactMode;
