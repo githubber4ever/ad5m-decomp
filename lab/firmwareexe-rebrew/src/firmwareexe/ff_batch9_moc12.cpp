@@ -1,3 +1,10 @@
+// TU layout: moc_WeightAdjust.cpp (meta-object dispatch) -O2
+// -ffunction-sections (same flags as moc_meta_object/moc_metacall/
+// moc_metacast.cpp). Only qt_metacall 0x5a9f4 / qt_metacast 0x5aa40
+// are bound here (ADDRESS annotations below); WeightAdjust bodies live
+// in ff_batch7_ui.cpp (on_close_clicked) / ff_batch9_qwidget_thunks.cpp
+// (dtor thunks), metaObject in moc_meta_object.cpp -- do not fold them in.
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

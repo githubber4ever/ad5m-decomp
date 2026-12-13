@@ -11,6 +11,17 @@
 #include <vector>
 #include <functional>
 
+// TU layout: single -O0 -std=gnu++11 batch TU (ffsdk -O0 cluster, NOT the
+// -O2 project-default Qt TUs -- do not merge across that flag boundary).
+// Blocks below in VA order grouped by owning class: ffsdk CommServer
+// (0x2724f0), FileManager/asyncCopy (0x2746b8..0x275644), Utils trim
+// (0x27aebc..0x27af74), then the ffupserver/CloudClient -O0 cluster
+// (0x2c7498..0x2d2fb8) whose companions live in ffupserver.cpp
+// (doNotify/doConnectionStatusNotify 0x2c7fdc/0x2c80bc, stopDownload/
+// threadExist/isResponseCodeSuccess 0x2ce630..0x2cef2c, NetworkManager
+// 0x2d2604) -- same class, contiguous VAs, same -O0 flags; keep in sync
+// when touching UpdateServerImpl/CloudClient layouts.
+
 namespace ffsdk {
 
 class Mutex {
@@ -42,6 +53,26 @@ ffsdk::CommServer::CommServer()
 {
 }
 
+class FileManager {
+public:
+    static int rename(const std::string &oldPath, const std::string &newPath);
+    static int copy(const std::string &src, const std::string &dst,
+                    const std::function<void(int, int)> &progressCb);
+};
+
+// ADDRESS: FIRMWAREEXE 0x002746b8
+// SYMBOL: _ZN5ffsdk11FileManager6renameERKSsS2_
+int ffsdk::FileManager::rename(const std::string &oldPath, const std::string &newPath)
+{
+    if (::rename(oldPath.c_str(), newPath.c_str()) != 0) {
+        fprintf(stderr, "FileManager::rename line %d: %s -> %s (%s)\n",
+                297, oldPath.c_str(), newPath.c_str(), strerror(errno));
+        return -errno;
+    }
+    sync();
+    return 0;
+}
+
 struct FileInfo {
     uint32_t pad[5];
 };
@@ -55,6 +86,25 @@ struct AsyncCopyParam {
     AsyncCopyParam(const AsyncCopyParam &other);
     ~AsyncCopyParam();
 };
+
+void *asyncCopyThread(void *arg);
+
+} // namespace ffsdk
+
+// ADDRESS: FIRMWAREEXE 0x0027524c
+// SYMBOL: _ZN5ffsdk15asyncCopyThreadEPv
+void *ffsdk::asyncCopyThread(void *arg)
+{
+    ffsdk::AsyncCopyParam param(*((ffsdk::AsyncCopyParam *)arg));
+    delete (ffsdk::AsyncCopyParam *)arg;
+    int ret = ffsdk::FileManager::copy(param.src, param.dst, param.progressCb);
+    if (param.finishCb) {
+        param.finishCb(ret);
+    }
+    pthread_exit(&ret);
+}
+
+namespace ffsdk {
 
 // ADDRESS: FIRMWAREEXE 0x00275590
 // SYMBOL: _ZN5ffsdk14AsyncCopyParamC1ERKS0_
@@ -82,42 +132,7 @@ ffsdk::AsyncEntryListParam::AsyncEntryListParam(const ffsdk::AsyncEntryListParam
 {
 }
 
-class FileManager {
-public:
-    static int rename(const std::string &oldPath, const std::string &newPath);
-    static int copy(const std::string &src, const std::string &dst,
-                    const std::function<void(int, int)> &progressCb);
-};
-
-// ADDRESS: FIRMWAREEXE 0x002746b8
-// SYMBOL: _ZN5ffsdk11FileManager6renameERKSsS2_
-int ffsdk::FileManager::rename(const std::string &oldPath, const std::string &newPath)
-{
-    if (::rename(oldPath.c_str(), newPath.c_str()) != 0) {
-        fprintf(stderr, "FileManager::rename line %d: %s -> %s (%s)\n",
-                297, oldPath.c_str(), newPath.c_str(), strerror(errno));
-        return -errno;
-    }
-    sync();
-    return 0;
-}
-
-void *asyncCopyThread(void *arg);
-
 } // namespace ffsdk
-
-// ADDRESS: FIRMWAREEXE 0x0027524c
-// SYMBOL: _ZN5ffsdk15asyncCopyThreadEPv
-void *ffsdk::asyncCopyThread(void *arg)
-{
-    AsyncCopyParam param(*((AsyncCopyParam *)arg));
-    delete (AsyncCopyParam *)arg;
-    int ret = FileManager::copy(param.src, param.dst, param.progressCb);
-    if (param.finishCb) {
-        param.finishCb(ret);
-    }
-    pthread_exit(&ret);
-}
 
 namespace ffsdk {
 

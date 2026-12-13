@@ -1,3 +1,9 @@
+// TU layout: library (AlibabaCloud OSS) copy/move ctors -O2
+// -ffunction-sections batch TU; VA-sorted blocks by owning class
+// (ObjectMetaData .. MultipartUploads). Siblings with different flag
+// sets live in lib_batch9_oss_ctors_cm_pic/def.cpp -- do not merge
+// across -fPIC/-fno-pic boundaries.
+
 #include <stdint.h>
 #include <stddef.h>
 #include <utility>

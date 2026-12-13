@@ -1,3 +1,12 @@
+// TU layout: -O0 -std=gnu++11 ffupserver cluster (CloudClient notify +
+// ffupserver::UpdateServerImpl/NetworkManager). Companions with contiguous
+// VAs and identical -O0 flags live in ff_batch8_o0_extra.cpp:
+// CloudClient::saveRegistrationCodeToLocal 0x2c7498,
+// UpdateServerImpl::checkUpdate 0x2cb9b0, downloadThreadFunc 0x2ce64c,
+// progressCB 0x2d2fb8 (layouts there are the full UpdateServerImpl ones;
+// this file's pad-only view shares only the m_stopDownload +0xe0 slot).
+// Do not merge with -O2 Qt TUs.
+
 #include <stdint.h>
 #include <signal.h>
 #include <errno.h>
