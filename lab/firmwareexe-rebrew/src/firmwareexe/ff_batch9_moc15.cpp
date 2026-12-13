@@ -40,31 +40,46 @@
 #include <stdint.h>
 #include <stddef.h>
 
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as moc02/moc10 in this batch); stub fallback
+// preserves EXACT/RELOC matches under the default no-Qt cflags in
+// rebrew-functions.toml. Stub QMetaObject::Call enumerators are
+// qobjectdefs.h:448-459 in order (moc02 spelling); the 16B
+// superdata/stringdata/data/extradata layout is qobjectdefs.h:468-473
+// (binary _ZN11NetworkMode16staticMetaObjectE @0x3e5210, 16B).
+// Stubs mirror sibling moc TUs' QObject (metaObject, qt_metacast,
+// qt_metacall; no ~QObject -- declaring ~QObject here made GCC 4.9
+// IPA emit qt_metacall between .part.1 and the wrapper, breaking
+// the 8B wrapper's branch offset) plus the QWidget/QDialog
+// qt_metacall overrides the stock qt_metacall dispatches to.
+// Declaration-only: this TU defines only qt_static_metacall, and
+// NetworkMode's key function (qt_metacall) is defined in
+// moc_metacall.cpp, so no NetworkMode vtable is emitted here.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#else
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
-    // Qt 4.8.6 QMetaObject layout (moc_meta_object.cpp canonical):
-    // superdata/stringdata/data/extradata, 16B. Prior empty stub made
-    // sizeof(QMetaObject)==1 vs binary _ZN11NetworkMode16staticMetaObjectE
-    // @0x3e5210 (16B, .rodata: super=_ZN7QDialog16staticMetaObjectE
-    // @0x6a14c8, stringdata @0x3e5220, data @0x3e526c). Declaration-only
-    // here (metaObject() not defined in this TU), so anchored
-    // qt_static_metacall bytes are unaffected.
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
     const QMetaObject *superdata;
     const char *stringdata;
     const uint32_t *data;
     const void *extradata;
 };
 
-// Stubs mirror sibling moc TUs' QObject (metaObject, qt_metacast,
-// qt_metacall; no ~QObject -- declaring ~QObject here made
-// GCC 4.9 IPA emit qt_metacall between .part.1 and the wrapper,
-// breaking the 8B wrapper's branch offset) plus the QWidget/QDialog
-// qt_metacall overrides that the stock NetworkMode qt_metacall
-// dispatches to (see TU note above).
-// Declaration-only: this TU defines only qt_static_metacall, and
-// NetworkMode's key function (qt_metacall) is defined in
-// moc_metacall.cpp, so no NetworkMode vtable is emitted here;
-// the anchored qt_static_metacall bytes are unaffected.
 class QObject {
 public:
     struct QObjectData;
@@ -83,6 +98,7 @@ class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#endif
 
 // _b9_seed: load-bearing IPA seed, pins the .part.1 clone numbering.
 // _b9_dummy0/1 externs removed: no such symbols in firmwareExe

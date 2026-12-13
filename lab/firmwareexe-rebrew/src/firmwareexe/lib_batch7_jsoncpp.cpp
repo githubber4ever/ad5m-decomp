@@ -293,7 +293,10 @@ private:
     const char *lastValueBegin_;         // +0x60
     Value *lastValue_;                   // +0x64
     std::string comment_;                // +0x68 (0x04)
-    uint32_t features_[3];               // +0x6c (12B OurFeatures)
+    // 12B OurFeatures (jsoncpp.cpp:753 canonical field list; ctor
+    // 0x2b903a ldm/stm copies 12B at +0x6c, collectComments +0x78).
+    // uint8_t[12] spelling as in lib_batch8 OurReader; was uint32_t[3].
+    uint8_t features_[12];               // +0x6c (12B OurFeatures)
     bool collectComments_;               // +0x78
 };
 
@@ -684,8 +687,12 @@ private:
     const char *lastValueBegin_;
     Value *lastValue_;
     std::string comment_;
-    uint64_t features_; // 12B OurFeatures span + collectComments byte tail (12B+bool fits 16B slot ending +0x78)
-    bool collectComments_;
+    // 12B OurFeatures at +0x6c (OSS ctor 0x3366f2 ldm/stm at +0x6c,
+    // collectComments strb +0x78) + bool at +0x78, as in Json scope
+    // above. Was uint64_t: same span, wrong type/alignment (8B align
+    // would pad after begin_..comment_ if layout changed).
+    uint8_t features_[12]; // +0x6c (12B OurFeatures)
+    bool collectComments_; // +0x78
 };
 
 
@@ -700,6 +707,15 @@ public:
 
 class FastWriter : public Writer {
 public:
+    // Canonical layout as in jsoncpp.cpp FastWriter (Json scope):
+    // document_ +0x04 (vptr +0x00), bools +0x08/+0x09/+0x0a. OSS ctor
+    // and enableYAMLCompatibility strb [this,#8] @0x33eae0 confirm.
+    // Members public here to match jsoncpp.cpp spelling; bodies
+    // below only store the bools, so offsets/codegen unchanged.
+    std::string document_;              // +0x04
+    bool yamlCompatibilityEnabled_;     // +0x08
+    bool dropNullPlaceholders_;         // +0x09
+    bool omitEndingLineFeed_;           // +0x0a
     virtual ~FastWriter();
     // _ZTVN12AlibabaCloud3OSS4Json10FastWriterE slot 4:
     // FastWriter::write(const Value&) overrides Writer::write.
@@ -707,14 +723,6 @@ public:
     void enableYAMLCompatibility();
     void dropNullPlaceholders();
     void omitEndingLineFeed();
-private:
-    std::string document_;
-    // jsoncpp.cpp FastWriter (Json scope): yamlCompatibilityEnabled_
-    // bool at +0x08 (document_ ends +0x08); correct spelling per
-    // upstream jsoncpp FastWriter member.
-    bool yamlCompatibilityEnabled_;
-    bool dropNullPlaceholders_;
-    bool omitEndingLineFeed_;
 };
 
 

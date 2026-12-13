@@ -27,11 +27,13 @@
 // match qtimer.h, codegen unchanged (isActive inlines id load).
 class QObject {
 public:
+    struct QObjectData;
     // Virtual so the stub base is vptr(4) + d_ptr(4) = 8B like real
-    // QObject; declared-only (no definition/key function in this TU,
+    // QObject (qobject.h:320 QScopedPointer<QObjectData> d_ptr, one
+    // pointer); declared-only (no definition/key function in this TU,
     // so no vtable is emitted and codegen is unchanged).
     virtual ~QObject();
-    void *d_ptr; // +0x04
+    QObjectData *d_ptr; // +0x04
 };
 
 class QWidget : public QObject {
