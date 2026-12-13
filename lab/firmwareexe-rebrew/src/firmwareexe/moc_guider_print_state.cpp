@@ -2,12 +2,14 @@
 // qt_metacall for on_home_clicked/on_again_clicked). Renamed from
 // ff_batch9_moc01.cpp; code unchanged. Original .symtab: .part.0 @0x26d79c
 // (16B, LOCAL) + HIDDEN wrapper @0x26d7ac (8B); qt_metacall @0x26d7e0 is
-// anchored in ff_batch9_moc_metacall.cpp (sibling anchor, not duplicated here).
-// Consolidation verdict (verified): already the class-owned moc unit;
-// the unanchored qt_metacall body below duplicates the anchored copy in
-// moc_metacast.cpp (out of scope, -O2 -ffunction-sections cflags) —
-// removing it here or rehoming needs moc_metacast.cpp in scope, so keep
-// as-is. Sibling moc20 (GuiderFilament) likewise stays separate.
+// anchored in moc_metacast.cpp (sibling anchor, not duplicated here).
+// Consolidation verdict (verified by rebrew test, probed): already the
+// class-owned moc unit; the unanchored qt_metacall body below is
+// load-bearing despite duplicating the anchored copy in
+// moc_metacast.cpp — removing it makes qt_static_metacall unused, so
+// GCC drops/.part.0-clones it and both anchors fail EXTRACT_ERROR/
+// SIZE_MISMATCH. Keep as-is until rehome moves both anchors together.
+// Sibling moc20 (GuiderFilament) likewise stays separate.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

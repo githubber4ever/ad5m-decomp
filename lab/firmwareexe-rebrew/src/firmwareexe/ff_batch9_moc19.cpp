@@ -7,7 +7,10 @@ struct QMetaObject {
 // ff_batch10_ui_core.cpp: does-not-define
 // MainWindow::guiderPrintResult); keep ff_batch9_moc19.cpp binding
 // until rehome handles .cpp methods. Do not merge with -O0 or
-// Qt-include TUs.
+// Qt-include TUs. Unanchored qt_metacall below duplicates the
+// anchored copy in moc_metacall.cpp (0x26b4c4) but is load-bearing:
+// removing it makes qt_static_metacall unused, both anchors fail.
+// (verified by rebrew test probe; keep until rehome moves together)
     enum Call { InvokeMetaMethod = 0 };
 };
 // Enumerator names evidenced by UnloadFilament slot names below

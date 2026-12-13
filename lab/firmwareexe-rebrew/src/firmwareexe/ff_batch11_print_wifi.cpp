@@ -12,9 +12,8 @@
 // colon-NAME form corrupts the mangled symbol -- see
 // ff_batch8_singletons.cpp header). Keep as-is until rehome handles
 // .cpp methods; do not merge -O0 ffsdk or stub-Qt TUs here
-// (different cflags). Unanchored Print::mainDoPrintSetControl copy
-// below stays unanchored: its VA (0x13b028) is bound to
-// ff_batch8_ui_extra.cpp.
+// (different cflags). Print::mainDoPrintSetControl (0x13b028) is
+// defined once, anchored in ff_batch8_ui_extra.cpp; see Print block.
 #include <QtCore/QList>
 #include <QtCore/QMutex>
 #include <QtCore/QMutexLocker>
@@ -1003,35 +1002,16 @@ void Print::slot_beforeM114(QString file)
     update();
 }
 
-// Consolidated from ff_batch8_ui_extra.cpp (same -O2 Print TU);
-// member offsets verified against print_ui.cpp +0xb8/+0xbc/+0xc0/
-// +0x3dc/+0x3e4 and the ff_batch8_ui_extra.cpp stub layout.
-// 0x0013b028 Print::mainDoPrintSetControl
-// (_ZN5Print21mainDoPrintSetControlEfiii) remains bound to
-// ff_batch8_ui_extra.cpp in rebrew-functions.toml; definition
-// consolidated here, anchor omitted to avoid duplicate-VA binding
-// conflict (precedent: ff_batch10_ui_core.cpp MainWindow block);
-// rehome via `rebrew source rehome` when the toolchain/toml are
-// in scope, then restore the format-3 anchor.
-void Print::mainDoPrintSetControl(float zOff, int speed, int chamberFan, int coolFan)
-{
-    if (zOff >= -5.0f && zOff <= 5.0f) {
-        m_zOffset = m_zOffsetBase + zOff;
-        resetZOffset();
-    }
-    if (speed >= 0) {
-        m_speed = speed;
-        resetSpeed();
-    }
-    if (chamberFan >= 0) {
-        m_chamberFan = (float)chamberFan / 100.0f;
-        resetChamberFan();
-    }
-    if (coolFan >= 0) {
-        m_coolFan = (float)coolFan / 100.0f;
-        resetCoollingFan();
-    }
-}
+// Print::mainDoPrintSetControl (0x0013b028,
+// _ZN5Print21mainDoPrintSetControlEfiii): single definition is the
+// format-3 anchored copy in ff_batch8_ui_extra.cpp (same -O2 Print
+// TU; offsets +0xb8/+0xbc/+0xc0/+0x3dc/+0x3e4 per print_ui.cpp). The
+// former unanchored duplicate body here is removed: duplicate-VA
+// definitions across TUs are the fragmentation this consolidation
+// eliminates. Rehoming the anchor to this Qt-header TU remains
+// blocked (rebrew source rehome refuses C++ method definitions:
+// "does not define Print::mainDoPrintSetControl", probed) and needs
+// rebrew-functions.toml in scope; declaration above retained.
 
 // ============================================================
 // HttpCmdManager
@@ -1059,7 +1039,6 @@ bool HttpCmdManager::isMqttOnline()
     QMutexLocker locker(&m_mutex);
     return m_mqttOnline;
 }
-
 void _keep_unlock_inline(QMutex &m, std::string &a, const std::string &b)
 {
     QMutexLocker locker(&m);
