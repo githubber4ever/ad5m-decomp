@@ -56,22 +56,29 @@ public:
 //        and ff_batch11_moreinfo.cpp `Ui::MachineInfo *ui; // 0x14`;
 //        ff_batch7_extra.cpp pad0[0x10] after its 4B QWidget stub
 //        base computes the same +0x14/+0x1c).
+//   +0x18 SerialObject *m_serial -- ctor 0x19fde0 stores
+//        SerialObject::getInstance(...) result at [this,#24]
+//        (0x19ff0c), on_btnFilament_clicked loads [this,#24] and
+//        calls SerialObject::setRightFilamentDetect (0x19e9c0/
+//        0x19ea2c); canonical m_serial name in every sibling TU
+//        (ff_batch11_moreinfo.cpp MoreInfo m_serial +0x18, etc.).
 //   +0x1c QTimer *m_backTimer -- on_back_pressed/released here
 //        access +0x1c; ff_batch7_extra.cpp slot_debug calls
 //        m_backTimer->stop() at the same slot (canonical name
 //        m_backTimer in ff_batch11_moreinfo.cpp too).
 //   Rest of the class is QWidget storage never touched by the functions
 //   below, so it stays opaque padding rather than invented fields.
-// Ui::MachineInfo forward-declared so the member carries the
-// canonical Qt Ui type (ff_batch11_moreinfo.cpp, ff_batch10_ui_core.cpp)
-// instead of void*; no use of ui in this TU, offsets unchanged.
+// Ui::MachineInfo / SerialObject forward-declared so members carry
+// canonical Qt/first-party types instead of void*/pad; no use of
+// ui/m_serial in this TU, offsets unchanged.
 namespace Ui { class MachineInfo; }
+class SerialObject;
 
 class MachineInfo {
 public:
     uint8_t pad_00[0x14];      // QDialog base storage before ui (stock _ZTI11MachineInfo->QDialog, ff_batch11_moreinfo.cpp)
     Ui::MachineInfo *ui;     // +0x14 (ff_batch11_moreinfo.cpp Ui::MachineInfo widgets)
-    uint8_t pad_18[0x04];    // +0x18 slot before the timer pointer
+    SerialObject *m_serial;  // +0x18 (ctor 0x19ff0c getInstance store; on_btnFilament 0x19e9c0 load)
     QTimer *m_backTimer;     // +0x1c
 
     void on_btnUpdate_pressed();
@@ -147,6 +154,7 @@ public:
 // unchanged under either flag set.
 #if !defined(__LP64__) && !defined(_WIN64) && __cplusplus >= 201103L
 static_assert(offsetof(MachineInfo, ui) == 0x14, "MachineInfo ui +0x14");
+static_assert(offsetof(MachineInfo, m_serial) == 0x18, "MachineInfo m_serial +0x18");
 static_assert(offsetof(MachineInfo, m_backTimer) == 0x1c, "MachineInfo m_backTimer +0x1c");
 static_assert(offsetof(QTimer, id) == 0x08, "QTimer id +0x08");
 static_assert(offsetof(QTimer, inter) == 0x0c, "QTimer inter +0x0c");

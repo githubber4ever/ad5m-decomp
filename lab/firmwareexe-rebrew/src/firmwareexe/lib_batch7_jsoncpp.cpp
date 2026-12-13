@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <deque>
 #include <ostream>
+#include <stack>
 #include <string>
 
 // TU layout: two original jsoncpp TUs consolidated here, both
@@ -203,8 +204,11 @@ public:
     std::string getFormattedErrorMessages() const;
 
 private:
-    // errors_ deque at +0x28 (Reader::good 0x2b8f50 loads this+0x28).
-    uint8_t pad_28[0x28];
+    // nodes_ stack at +0x00 (0x28, libstdc++ std::stack is a
+    // deque wrapper; Reader ctor 0x2b6604 stackDeque C1 move
+    // into +0x00, jsoncpp.cpp canonical layout), errors_ deque
+    // at +0x28 (Reader::good 0x2b8f50 loads this+0x28).
+    std::stack<Value *> nodes_;
     std::deque<ErrorInfo> errors_;
 };
 
@@ -218,7 +222,9 @@ public:
     bool good() const;
 
 private:
-    uint8_t pad_28[0x28];
+    // Same prefix as Reader: nodes_ at +0x00, errors_ at +0x28
+    // (OurReader ctor 0x2b8fd0, OurReader::good 0x2bbbac this+0x28).
+    std::stack<Value *> nodes_;
     std::deque<ErrorInfo> errors_;
 };
 

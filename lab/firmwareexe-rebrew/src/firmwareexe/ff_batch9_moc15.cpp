@@ -36,6 +36,9 @@
 // direct base (previous) made _ZTI base and staticMetaObject super
 // wrong and dropped the QDialog layer from the dispatch chain.
 
+#include <stdint.h>
+#include <stddef.h>
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -74,16 +77,31 @@ public:
 // (EXTRACT_ERROR on 0x00270304); do not remove.
 extern void _b9_dummy0(); extern void _b9_dummy1();
 static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
+namespace Ui { class NetworkMode; }
+
 // Base is QDialog: _ZTI11NetworkMode base == _ZTI7QDialog and
 // staticMetaObject superdata == QDialog::staticMetaObject (see
 // header); ff_batch8_settings_ui already declares QDialog here.
+// ui at +0x14: ctor 0x1e6a74 stores Ui_NetworkMode allocation at
+// [this,#20] (0x1e6a9a) and passes it to Ui_NetworkMode::setupUi
+// (0x1e6b94); enableSwitch 0x1e68a0 loads [this,#20] then
+// [ui,#16] (btn_10 setEnabled). Same +0x14 as ff_batch7_ui.cpp
+// NetworkMode (`UiNetworkMode *ui; // +0x14`); stub QDialog base
+// here is 8B (vptr+d_ptr via QObject), so pad_08[0x0c] places
+// ui at +0x14. Declaration-only in this TU (no use), so the
+// anchored qt_static_metacall bytes are unaffected.
 class NetworkMode : public QDialog {
 public:
+    uint8_t pad_08[0x0c]; // +0x08..+0x13 stub-base/QWidget storage before ui
+    Ui::NetworkMode *ui;  // +0x14 (ctor 0x1e6a9a store, enableSwitch 0x1e68a0 load)
     void on_switchMode_clicked();
     void on_reflash_clicked();
     void enableSwitch();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+#if __cplusplus >= 201103L
+    static_assert(offsetof(NetworkMode, ui) == 0x14, "NetworkMode ui +0x14");
+#endif
 };
 // ADDRESS: FIRMWAREEXE 0x00270304
 // SYMBOL: _ZN11NetworkMode18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
