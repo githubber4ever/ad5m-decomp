@@ -5,9 +5,16 @@
 
 // TU layout: ffsdk::Singleton<CameraFacade>::instance (0x00060998) +
 // MainWindow::startOpenShotPicture (0x000457d4) / startCamera (0x00055754),
-// all -O2 (rebrew-functions.toml). Not one original TU: VAs are disjoint
-// (MainWindow cluster lives in main_window.cpp; do not merge further
-// without the reference binary). Kept as the Singleton<CameraFacade>
+// all -O2 -std=gnu++11 (rebrew-functions.toml). Not one original TU:
+// VAs are disjoint and non-contiguous in firmwareExe (0x457d4 sits in
+// the MainWindow cluster with isCameraOpBusy/cameraOpenDelay/
+// startPolarCloud; 0x55754 sits between slot_cameraNotifyEvent and
+// slot_usbNotifyEvent; 0x60998 is a weak Singleton instantiation
+// between QList/vector dtors, emitted wherever first used). The two
+// MainWindow methods stay grouped together below and the Singleton
+// instantiation stays in its own section; merging either into the
+// main_window.cpp cluster would need edits outside this file's
+// ownership boundary, so this file remains the Singleton<CameraFacade>
 // instantiation cluster that the two MainWindow methods call into.
 
 namespace ffsdk {

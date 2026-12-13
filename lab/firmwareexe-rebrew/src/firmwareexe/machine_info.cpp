@@ -1,6 +1,14 @@
 #include <stdint.h>
 #include <stddef.h>
 
+// TU layout: original machineInfo.cpp (STT_FILE in firmwareExe),
+// class-owned MachineInfo TU, all -O2 -std=gnu++11. Definitions
+// below are the thin forwarding wrappers (0x0019c570..0x0019fddc,
+// VA-ascending) that this file binds; the heavier MachineInfo
+// methods in the same VA neighbourhood (initWidget, slot_debug,
+// receiveData, qt_static_metacall in moc_machineInfo.cpp, ...) are
+// bound in their own TUs and are not duplicated here.
+
 // QTimer stub in canonical Qt 4.8.6 member shape (qtimer.h:
 // `int id, inter, del; uint single : 1; uint nulltimer : 1;`,
 // isActive() is `id >= 0`). Stock MachineInfo::on_back_pressed

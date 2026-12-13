@@ -1,6 +1,18 @@
 #include <stddef.h>
 #include <stdint.h>
 
+// TU layout: original moc_drawWidget.cpp (STT_FILE in firmwareExe).
+// VA-contiguous cluster 0x00271b95..0x00271c4d: metaObject
+// (0x271b95), qt_static_metacall.part.1 (0x271ba8, 50B), wrapper
+// (0x271bdc, 8B), qt_metacast (0x271be5), qt_metacall (0x271c11).
+// This file binds only the .part.1 + wrapper pair (both
+// -O2 -std=gnu++11); qt_metacall below has no ADDRESS anchor here
+// because its bound definition lives in moc_metacall.cpp
+// (0x00271c10) -- this TU's copy is the key-function anchor that
+// keeps metaObject declared first so GCC emits no vtable here and
+// splits qt_static_metacall exactly as stock (removing it breaks
+// .part.1 extraction). Do not merge with -O0 ffsdk/moc TUs.
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
