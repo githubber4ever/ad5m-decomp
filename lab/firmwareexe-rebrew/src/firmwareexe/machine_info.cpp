@@ -1,21 +1,39 @@
 #include <stdint.h>
+#include <stddef.h>
 
+// Minimal QTimer stub shared with the other batch TUs. In real Qt 4.8.6
+// (QTimer : public QObject, vptr at +0x00) the timer id lives at +0x08:
+// vptr(4) + d_ptr(4) + id(4). isActive() is `id >= 0` in Qt source. The
+// 8-byte pad below stands in for vptr+d_ptr so the offset matches without
+// pulling in the full QObject hierarchy, which would change codegen here.
 class QTimer {
 public:
-    uint8_t pad0[0x08];
-    int id; // +0x08
+    uint8_t pad0[0x08]; // vptr + d_ptr
+    int m_id;           // +0x08
 
     bool isActive() const {
-        return id >= 0;
+        return m_id >= 0;
     }
     void start(int msec);
     void stop();
 };
 
+// MachineInfo layout (QWidget-derived in the binary; see
+// ff_batch7_extra.cpp / ff_batch10_ui_core.cpp):
+//   +0x14 Ui_MachineInfo *ui  (ff_batch7_extra: pad0[0x10] below its
+//        comment is two slots short -- its ui/m_timer comments claim
+//        +0x14/+0x1c while the pads compute +0x10/+0x18; the +0x14/+0x1c
+//        pair is corroborated by ff_batch10_ui_core's `Ui::* *ui; // +0x14`
+//        and by the m_backTimer/m_timer accesses at +0x1c here and in
+//        ff_batch7_extra::slot_debug).
+//   +0x1c QTimer *m_backTimer -- only member accessed in this TU
+//        (on_back_pressed/on_back_released).
+//   Rest of the class is QWidget storage never touched by the functions
+//   below, so it stays opaque padding rather than invented fields.
 class MachineInfo {
 public:
-    uint8_t pad0[0x1c];
-    QTimer *m_backTimer; // +0x1c
+    uint8_t pad0[0x1c];      // QWidget base + ui (+0x14) + slot at +0x18
+    QTimer *m_backTimer;     // +0x1c
 
     void on_btnUpdate_pressed();
     void on_btnUpdate_released();
