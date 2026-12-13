@@ -30,7 +30,7 @@ void USART_Init(USART_Module *USARTx, USART_InitType *USART_InitStruct) {
     RCC_ClocksType RCC_ClocksStatus;
     uint16_t hfc = USART_InitStruct->HardwareFlowControl;
 
-    usartxbase = (uint32_t)USARTx;
+    usartxbase = (uint32_t)(uintptr_t)USARTx;
 
     tmpregister = USARTx->CTRL2;
     tmpregister &= (uint32_t)~0x3000U;
@@ -78,7 +78,7 @@ void USART_ConfigInt(USART_Module *USARTx, uint16_t USART_INT, FunctionalState C
     uint32_t usartreg = 0x00, itpos = 0x00, itmask = 0x00;
     uint32_t usartxbase = 0x00;
 
-    usartxbase = (uint32_t)USARTx;
+    usartxbase = (uint32_t)(uintptr_t)USARTx;
     usartreg = (((uint8_t)USART_INT) >> 0x05);
     itpos = USART_INT & 0x001FU;
     itmask = (((uint32_t)0x01) << itpos);
@@ -92,9 +92,9 @@ void USART_ConfigInt(USART_Module *USARTx, uint16_t USART_INT, FunctionalState C
     }
 
     if (Cmd != DISABLE) {
-        *(volatile uint32_t *)usartxbase |= itmask;
+        *(volatile uint32_t *)(uintptr_t)usartxbase |= itmask;
     } else {
-        *(volatile uint32_t *)usartxbase &= ~itmask;
+        *(volatile uint32_t *)(uintptr_t)usartxbase &= ~itmask;
     }
 }
 
