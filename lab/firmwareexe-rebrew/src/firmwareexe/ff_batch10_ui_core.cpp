@@ -262,17 +262,32 @@ public:
 
 class GetConfigFile {
 public:
+    // Stock singleton _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8,
+    // .bss sec26, 4B OBJECT; ctor @0xf8358 stores Config* at +0,
+    // configFile() @0xf8374 loads [this+0] (cf. ff_batch9_config_str.cpp).
+    Config *m_cfg; // +0x00
     Config *configFile();
 };
 extern GetConfigFile *getConfigFile();
 
+// getFanInfo() @0x184b70 returns this (FanRunInfo head), so these
+// offsets are FanRunInfo +0x00..: ctor/initFanInfo clear
+// +0,+1,+2,+3,+5,+6,+7,+8,+9,+11, leaving +4/+10 settable
+// (ff_batch10_o0_sdk_o2.cpp/flashforge_ui.cpp). Prior spelling put
+// tvocFanOn at +0x05 (b5) and truncated at +0x05.
 struct FanInfoData {
     bool b0;
     bool b1;
     bool b2;
     bool b3;
-    bool ledOn;     // +0x04
-    bool tvocFanOn; // +0x05
+    bool ledOn;     // +0x04 (canonical name light, ff_batch10_o0_sdk_o2.cpp)
+    bool b5;
+    bool b6;
+    bool b7;
+    bool b8;
+    bool b9;
+    bool tvocFanOn; // +0x0a
+    bool b11;
 };
 
 class FanRunInfo {
