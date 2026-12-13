@@ -106,9 +106,29 @@ struct FanInfo {
     bool b11;
 };
 
+// Canonical FanRunInfo layout per ff_batch7_extra.cpp /
+// ff_batch10_net_cloud.cpp / serial_object.cpp: the 12 bools above
+// are FanRunInfo's own head (getFanInfo() @0x184b70 locks the mutex
+// at this+12 then returns this, so FanInfo* is this object's head),
+// followed by ffsdk::Mutex at +0x0c (24B pthread_mutex_t, sizeof
+// 0x24 total -- same size as the former raw pad, so the
+// Singleton<FanRunInfo>::instance() `new FanRunInfo()` allocation
+// below is unchanged).
 class FanRunInfo {
 public:
-    uint8_t pad[0x24];
+    bool b0;
+    bool b1;
+    bool chamberFan; // +0x02
+    bool b3;
+    bool light;      // +0x04
+    bool b5;
+    bool b6;
+    bool b7;
+    bool b8;
+    bool b9;
+    bool tvocFanOn;  // +0x0a
+    bool b11;
+    ffsdk::Mutex m_mutex; // +0x0c (24B -> sizeof 0x24)
     FanRunInfo();
     ~FanRunInfo();
     FanInfo *getFanInfo();
@@ -499,7 +519,22 @@ public:
 
     Ui::GuiderLevelPrint *ui; // 0x14
     SerialObject *m_serial;   // 0x18
-    uint8_t pad_1c[0x154 - 0x1c];
+    // Typed slots inside the former pad_1c blob, per ctor @0x193b20
+    // (add.w r1,r4,#0x12c zero loop @0x193c98..0x193cb0 stores three
+    // floats per 12B point from +0x1c to +0x148; str.w [r4,#0x148]/
+    // [#0x14c] @0x193c9e zero the counts; new QTimer stored
+    // [r4,#0x150] @0x193dc6) and preAutoCalibration @0x1906e4 (same
+    // zero loop @0x1906ec..0x190704, then ldr.w [r4,#0x150] passed to
+    // QTimer::isActive/start(1000)); identical view already in
+    // ff_batch8_ui_dialogs.cpp GuiderLevelPrint. Offsets unchanged:
+    // the point block ends at +0x148 where the counts began.
+    struct Point {
+        float x, y, z;
+    };
+    Point m_points[25];       // 0x1c..0x148 (25*12B)
+    int m_cnt1;               // 0x148
+    int m_cnt2;               // 0x14c
+    QTimer *m_timer;          // 0x150
     int m_remainTime;         // 0x154
     int m_field158;           // 0x158
 

@@ -10,6 +10,19 @@
 // scope); keep separated from GuiderQrencode app bodies.
 #include <stdint.h>
 
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as ff_batch9_moc02.cpp/ff_batch9_moc03.cpp/
+// ff_batch9_moc10.cpp); stub fallback below preserves RELOC/EXACT
+// matches under the default no-Qt cflags recorded in
+// rebrew-functions.toml. Real Q_OBJECT declares metaObject/
+// qt_metacast/qt_metacall in stock slot order on QObject/QWidget,
+// so the stub signatures match.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#else
 struct QMetaObject {
     // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order
     // (InvokeMetaMethod=0 is the only value the moc dispatch compares).
@@ -60,6 +73,7 @@ class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#endif
 
 // _ZTI14GuiderQrencode @0x3e6b7c (12B) base word +8 = 0x6a1188 =
 // _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE
