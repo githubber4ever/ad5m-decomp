@@ -68,9 +68,10 @@ public:
 
 class QTimer {
 public:
-    // Minimal stub: only isActive()/start() at +0x08 id are touched here.
+    // Minimal stub: only isActive()/start() are touched here
+    // (PolarClient::checkTheNetworkStatus via m_networkTimer +0xf8).
     uint8_t pad[0x08];
-    int id; // +0x08
+    int id; // +0x08 (timer id; isActive() tests id >= 0)
 
     bool isActive() const { return id >= 0; }
     void start();

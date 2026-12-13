@@ -133,14 +133,15 @@ ffsdk::AsyncCopyParam::AsyncCopyParam() {}
 // ADDRESS: FIRMWAREEXE 0x0027560c
 ffsdk::AsyncCopyParam::~AsyncCopyParam() {}
 
-// Canonical layout (ff_batch9_o0_sdk2.cpp): flags/dir are a/b/c/path
-// (bools at +0x00..0x02, path at +0x04, same 0x04 word slot).
+// Canonical layout (ff_batch8_o0_extra.cpp/ff_batch9_o0_sdk2.cpp):
+// AsyncEntryListParam flags/dir are b0/b1/b2/dir (bools at +0x00..0x02,
+// dir at +0x04; entryList passes param.dir/b0/b1/b2).
 
 struct AsyncEntryListParam {
-    bool a;        // +0x00
-    bool b;        // +0x01
-    bool c;        // +0x02
-    std::string path; // +0x04
+    bool b0;       // +0x00 (canonical b0/b1/b2/dir, ff_batch8_o0_extra.cpp)
+    bool b1;       // +0x01
+    bool b2;       // +0x02
+    std::string dir; // +0x04
     std::string filter;
     std::vector<std::string> exts;
     std::function<void(int, const std::vector<FileInfo> &)> cb;

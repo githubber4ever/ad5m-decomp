@@ -23,7 +23,7 @@ CameraRun::~CameraRun() {}
 
 // Canonical StatusDetail layout (ff_batch8_structs.cpp/ff_batch9_o0_sdk.cpp):
 // pad_18/pad_2c/pad_40 were int members i6-i8, i11, i16-i25 (sizeof 0x70).
-struct StatusDetailInl {
+struct StatusDetail { // canonical name (ff_batch8_structs.cpp StatusDetail; was StatusDetailInl)
     std::string s0;  // +0x00
     std::string s1;  // +0x04
     std::string s2;  // +0x08
@@ -61,7 +61,7 @@ struct PrinterStatus {
     std::string s4;
     int i5;
     std::string s6;
-    StatusDetailInl detail;
+    StatusDetail detail;
     std::string s7;
     ~PrinterStatus();
 };
