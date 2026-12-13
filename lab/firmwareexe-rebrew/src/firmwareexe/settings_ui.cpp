@@ -589,7 +589,7 @@ public:
     bool m_pidChecked;      // +0x1de
     uint8_t pad1b[0x1f0 - 0x1df];
     // +0x1f0 cleared by every initSetting*Widget except Camera (sets
-    // 1); cleared by on_tabWidget_currentChanged tabs 0/1/default.
+    // 1); cleared by on_tabWidget_currentChanged tabs 2/3/default.
     // Canonical name m_cameraWidgetInited (ff_batch11_kb_temp.cpp,
     // gates changeCameraPage); alias kept for sibling-TU readers.
     bool m_cameraWidgetInited; // +0x1f0
@@ -886,23 +886,30 @@ void Settings::showNetworkMode()
 // SYMBOL: _ZN8Settings27on_tabWidget_currentChangedEi
 void Settings::on_tabWidget_currentChanged(int index)
 {
+    // Stock TBB table @0x785dc bytes 07 0d 03 03 09 0b (base 0x785dc,
+    // entries x2): 0->0x785ea calibration, 1->0x785f6 cloud,
+    // 2/3->0x785e2 clear, 4->0x785ee filter, 5->0x785f2 camera;
+    // out-of-range (>5) also lands on the clear block @0x785e2.
+    // GCC 4.9 canonicalizes TBB tail-block layout independent of
+    // case source order (verified all 24 tail permutations emit
+    // identical bytes: filter, calibration, cloud, camera), so
+    // this stays NEAR_MATCHING on block order alone while every
+    // case target is stock-correct.
     switch (index) {
     case 0:
-    case 1:
-        m_cameraWidgetInited = false;
-        break;
-    case 2:
-        initSettingCloudWidget();
-        break;
-    case 3:
         initSettingCalibrationWidget();
         break;
-    case 4:
-        initSettingCameraWidget();
+    case 1:
+        initSettingCloudWidget();
         break;
-    case 5:
+    case 4:
         initSettingFilterWidget();
         break;
+    case 5:
+        initSettingCameraWidget();
+        break;
+    case 2:
+    case 3:
     default:
         m_cameraWidgetInited = false;
         break;
