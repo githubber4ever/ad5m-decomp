@@ -53,6 +53,7 @@ typedef struct {
 } FrameFiller;
 
 // ADDRESS: FIRMWAREEXE 0x002d30cc
+// SYMBOL: FrameFiller_next
 unsigned char *FrameFiller_next(FrameFiller *filler)
 {
     unsigned char *p;
@@ -110,6 +111,7 @@ unsigned char *FrameFiller_next(FrameFiller *filler)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3834
+// SYMBOL: QRcode_List_size
 int QRcode_List_size(QRcode_List *qrlist)
 {
     QRcode_List *list = qrlist;
@@ -124,6 +126,7 @@ int QRcode_List_size(QRcode_List *qrlist)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d39c8
+// SYMBOL: QRcode_APIVersion
 void QRcode_APIVersion(int *major_version, int *minor_version, int *micro_version)
 {
     if (major_version != NULL) {
@@ -138,30 +141,35 @@ void QRcode_APIVersion(int *major_version, int *minor_version, int *micro_versio
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d39e8
+// SYMBOL: QRcode_clearCache
 void QRcode_clearCache(void)
 {
     return;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3b28
+// SYMBOL: QRinput_isSplittableMode
 int QRinput_isSplittableMode(QRencodeMode mode)
 {
     return (mode >= QR_MODE_NUM && mode <= QR_MODE_KANJI);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3bb4
+// SYMBOL: QRinput_getVersion
 int QRinput_getVersion(QRinput *input)
 {
     return input->version;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3bd8
+// SYMBOL: QRinput_getErrorCorrectionLevel
 QRecLevel QRinput_getErrorCorrectionLevel(QRinput *input)
 {
     return input->level;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3cf4
+// SYMBOL: QRinput_estimateBitsModeNum
 int QRinput_estimateBitsModeNum(int size)
 {
     int w;
@@ -184,6 +192,7 @@ int QRinput_estimateBitsModeNum(int size)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3d24
+// SYMBOL: QRinput_estimateBitsModeAn
 int QRinput_estimateBitsModeAn(int size)
 {
     int w;
@@ -199,18 +208,21 @@ int QRinput_estimateBitsModeAn(int size)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3d3c
+// SYMBOL: QRinput_estimateBitsMode8
 int QRinput_estimateBitsMode8(int size)
 {
     return size * 8;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3d40
+// SYMBOL: QRinput_estimateBitsModeKanji
 int QRinput_estimateBitsModeKanji(int size)
 {
     return (size / 2) * 13;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d4634
+// SYMBOL: QRinput_Struct_setParity
 void QRinput_Struct_setParity(QRinput_Struct *s, unsigned char parity)
 {
     s->parity = (int)parity;

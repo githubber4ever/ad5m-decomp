@@ -21,6 +21,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002c7fdc
+// SYMBOL: _ZN11CloudClient8doNotifyEP9StatusRsp
 int CloudClient::doNotify(StatusRsp *rsp)
 {
     if (m_statusCb != 0) {
@@ -30,6 +31,7 @@ int CloudClient::doNotify(StatusRsp *rsp)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002c80bc
+// SYMBOL: _ZN11CloudClient24doConnectionStatusNotifyEv
 int CloudClient::doConnectionStatusNotify()
 {
     if (m_connCb != 0) {
@@ -51,6 +53,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002ce630
+// SYMBOL: _ZN10ffupserver16UpdateServerImpl12stopDownloadEv
 int UpdateServerImpl::stopDownload()
 {
     m_stopDownload = true;
@@ -58,6 +61,7 @@ int UpdateServerImpl::stopDownload()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ceef8
+// SYMBOL: _ZN10ffupserver16UpdateServerImpl11threadExistEm
 bool UpdateServerImpl::threadExist(unsigned long tid)
 {
     if (tid == 0) {
@@ -71,6 +75,7 @@ bool UpdateServerImpl::threadExist(unsigned long tid)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002cef2c
+// SYMBOL: _ZN10ffupserver16UpdateServerImpl21isResponseCodeSuccessEi
 bool UpdateServerImpl::isResponseCodeSuccess(int code)
 {
     return code == 200 || code == 0;
@@ -88,6 +93,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002d2604
+// SYMBOL: _ZN10ffupserver14NetworkManagerC2Ev
 NetworkManager::NetworkManager()
     : m_field0(0),
       m_field8(0),

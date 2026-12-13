@@ -46,7 +46,8 @@ struct LongFitsIntoSizeTMinusOne {
     }
 };
 
-// 0x0034f1dc
+// ADDRESS: FIRMWAREEXE 0x0034f1dc
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml225LongFitsIntoSizeTMinusOneILb1EE4FitsEm
 template struct LongFitsIntoSizeTMinusOne<true>;
 
 class XMLUtil {
@@ -63,32 +64,38 @@ public:
     static bool ToDouble(const char* str, double* value);
 };
 
-// 0x0034a79c
+// ADDRESS: FIRMWAREEXE 0x0034a79c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToStrEiPci
 void XMLUtil::ToStr(int v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%d", v);
 }
 
-// 0x0034a7c0
+// ADDRESS: FIRMWAREEXE 0x0034a7c0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToStrEjPci
 void XMLUtil::ToStr(unsigned v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%u", v);
 }
 
-// 0x0034a824
+// ADDRESS: FIRMWAREEXE 0x0034a824
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToStrEfPci
 void XMLUtil::ToStr(float v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%.8g", v);
 }
 
-// 0x0034a858
+// ADDRESS: FIRMWAREEXE 0x0034a858
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToStrEdPci
 void XMLUtil::ToStr(double v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%.17g", v);
 }
 
-// 0x0034a888
+// ADDRESS: FIRMWAREEXE 0x0034a888
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToStrExPci
 void XMLUtil::ToStr(int64_t v, char* buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "%lld", static_cast<long long>(v));
 }
 
-// 0x0034a8b8
+// ADDRESS: FIRMWAREEXE 0x0034a8b8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil5ToIntEPKcPi
 bool XMLUtil::ToInt(const char* str, int* value) {
     if (sscanf(str, "%d", value) == 1) {
         return true;
@@ -96,7 +103,8 @@ bool XMLUtil::ToInt(const char* str, int* value) {
     return false;
 }
 
-// 0x0034a8f4
+// ADDRESS: FIRMWAREEXE 0x0034a8f4
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil10ToUnsignedEPKcPj
 bool XMLUtil::ToUnsigned(const char* str, unsigned* value) {
     if (sscanf(str, "%u", value) == 1) {
         return true;
@@ -104,7 +112,8 @@ bool XMLUtil::ToUnsigned(const char* str, unsigned* value) {
     return false;
 }
 
-// 0x0034a9b8
+// ADDRESS: FIRMWAREEXE 0x0034a9b8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil7ToFloatEPKcPf
 bool XMLUtil::ToFloat(const char* str, float* value) {
     if (sscanf(str, "%f", value) == 1) {
         return true;
@@ -112,7 +121,8 @@ bool XMLUtil::ToFloat(const char* str, float* value) {
     return false;
 }
 
-// 0x0034a9f4
+// ADDRESS: FIRMWAREEXE 0x0034a9f4
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLUtil8ToDoubleEPKcPd
 bool XMLUtil::ToDouble(const char* str, double* value) {
     if (sscanf(str, "%lf", value) == 1) {
         return true;
@@ -130,7 +140,8 @@ private:
     char* _end;
 };
 
-// 0x00349ff0
+// ADDRESS: FIRMWAREEXE 0x00349ff0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27StrPair5ResetEv
 void StrPair::Reset() {
     if (_flags & NEEDS_DELETE) {
         delete[] _start;
@@ -155,10 +166,12 @@ public:
     virtual ~XMLComment();
 };
 
-// 0x0034b6a8
+// ADDRESS: FIRMWAREEXE 0x0034b6a8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLCommentC1EPNS1_11XMLDocumentE
 XMLComment::XMLComment(XMLDocument* doc) : XMLNode(doc) {}
 
-// 0x0034b6d4
+// ADDRESS: FIRMWAREEXE 0x0034b6d4
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLCommentD1Ev
 XMLComment::~XMLComment() {}
 
 class __attribute__((visibility("hidden"))) XMLDeclaration : public XMLNode {
@@ -167,10 +180,12 @@ public:
     virtual ~XMLDeclaration();
 };
 
-// 0x0034b820
+// ADDRESS: FIRMWAREEXE 0x0034b820
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml214XMLDeclarationC1EPNS1_11XMLDocumentE
 XMLDeclaration::XMLDeclaration(XMLDocument* doc) : XMLNode(doc) {}
 
-// 0x0034b84c
+// ADDRESS: FIRMWAREEXE 0x0034b84c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml214XMLDeclarationD1Ev
 XMLDeclaration::~XMLDeclaration() {}
 
 class __attribute__((visibility("hidden"))) XMLUnknown : public XMLNode {
@@ -179,10 +194,12 @@ public:
     virtual ~XMLUnknown();
 };
 
-// 0x0034b998
+// ADDRESS: FIRMWAREEXE 0x0034b998
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLUnknownC1EPNS1_11XMLDocumentE
 XMLUnknown::XMLUnknown(XMLDocument* doc) : XMLNode(doc) {}
 
-// 0x0034b9c4
+// ADDRESS: FIRMWAREEXE 0x0034b9c4
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLUnknownD1Ev
 XMLUnknown::~XMLUnknown() {}
 
 class __attribute__((visibility("hidden"))) XMLText : public XMLNode {
@@ -196,10 +213,12 @@ private:
     bool _isCData;
 };
 
-// 0x0034e570
+// ADDRESS: FIRMWAREEXE 0x0034e570
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLTextC1EPNS1_11XMLDocumentE
 XMLText::XMLText(XMLDocument* doc) : XMLNode(doc), _isCData(false) {}
 
-// 0x0034e5a4
+// ADDRESS: FIRMWAREEXE 0x0034e5a4
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLTextD1Ev
 XMLText::~XMLText() {}
 
 class __attribute__((visibility("hidden"))) XMLVisitor {
@@ -208,10 +227,12 @@ public:
     virtual ~XMLVisitor();
 };
 
-// 0x0034eadc
+// ADDRESS: FIRMWAREEXE 0x0034eadc
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLVisitorC1Ev
 XMLVisitor::XMLVisitor() {}
 
-// 0x0034e130
+// ADDRESS: FIRMWAREEXE 0x0034e130
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLVisitorD1Ev
 XMLVisitor::~XMLVisitor() {}
 
 class XMLPrinter : public XMLVisitor {
@@ -233,30 +254,35 @@ private:
     uint8_t pad_[64];
 };
 
-// 0x0034eab8
+// ADDRESS: FIRMWAREEXE 0x0034eab8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5WriteEPKc
 void XMLPrinter::Write(const char* data) {
     Write(data, strlen(data));
 }
 
-// 0x0034dfa0
+// ADDRESS: FIRMWAREEXE 0x0034dfa0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_10XMLCommentE
 bool XMLPrinter::Visit(const XMLComment& comment) {
     PushComment(comment.Value());
     return true;
 }
 
-// 0x0034dfc8
+// ADDRESS: FIRMWAREEXE 0x0034dfc8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_14XMLDeclarationE
 bool XMLPrinter::Visit(const XMLDeclaration& declaration) {
     PushDeclaration(declaration.Value());
     return true;
 }
 
-// 0x0034dff0
+// ADDRESS: FIRMWAREEXE 0x0034dff0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_10XMLUnknownE
 bool XMLPrinter::Visit(const XMLUnknown& unknown) {
     PushUnknown(unknown.Value());
     return true;
 }
 
-// 0x0034df70
+// ADDRESS: FIRMWAREEXE 0x0034df70
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_7XMLTextE
 bool XMLPrinter::Visit(const XMLText& text) {
     PushText(text.Value(), text.CData());
     return true;
