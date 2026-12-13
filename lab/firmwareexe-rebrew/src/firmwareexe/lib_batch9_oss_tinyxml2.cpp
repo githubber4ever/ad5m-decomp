@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -69,6 +70,7 @@ public:
     static bool ToFloat(const char* str, float* value);
     static bool ToDouble(const char* str, double* value);
     static bool ToInt64(const char* str, int64_t* value);
+    static bool StringEqual(const char* a, const char* b, int len);
     static const char* writeBoolTrue;
     static const char* writeBoolFalse;
 };
@@ -246,10 +248,10 @@ bool AlibabaCloud::OSS::tinyxml2::XMLUtil::ToBool(const char* str, bool* value) 
         *value = (ival == 0) ? false : true;
         return true;
     }
-    if (strcmp(str, "true") == 0) {
+    if (StringEqual(str, "true", INT_MAX)) {
         *value = true;
         return true;
-    } else if (strcmp(str, "false") == 0) {
+    } else if (StringEqual(str, "false", INT_MAX)) {
         *value = false;
         return true;
     }

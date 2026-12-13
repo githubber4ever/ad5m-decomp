@@ -83,11 +83,16 @@ extern void fill_zlib_filefunc64_32_def_from_filefunc32(void *p_filefunc64_32, c
  * extraFieldBufferSize, szComment, commentBufferSize). The first two
  * out-params are unz_file_info64{,_internal}*, not size fields (previous
  * decl passed &s->size_filename/&s->size_extrafield, mis-typed). */
+/* unz64local_GetCurrentFileInfoInternal (0x2a8164) memcpy's 0x58B to
+ * pfile_info and reads size_filename at +0x28, size_extrafield at
+ * +0x2c (stack base+0x58/+0x5c); previous layout put them at
+ * +0x18/+0x70 and made sizeof 0x74, shifting the embedded
+ * cur_file_info_internal in unzSetOffset64 from stock +0xd8 to +0xf4. */
 typedef struct unz_file_info64_s {
-    uint8_t pad[0x18];
-    unsigned long size_filename;
-    uint8_t pad2[0x54];
-    unsigned long size_extrafield;
+    uint8_t pad[0x28];
+    unsigned long size_filename;    /* +0x28 */
+    unsigned long size_extrafield;  /* +0x2c */
+    uint8_t pad2[0x28];
 } unz_file_info64;
 typedef struct unz_file_info64_internal_s {
     uint8_t pad[0x40];
