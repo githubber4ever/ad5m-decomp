@@ -27,10 +27,14 @@ CROSS=${CROSS_COMPILE:-}
 # A bare prefix (e.g. "arm-linux-gnueabi-") names tools on PATH, not a
 # filesystem path: resolve it via the gcc companion so the -x checks and
 # later "${CROSS}gcc" invocations work, mirroring shutil.which in the
-# Python tests. Absolute/relative prefixes containing "/" pass through.
+# Python tests. A relative prefix containing "/" must be absolutised
+# now: the script cd's into "$OUT/objects" before invoking "${CROSS}gcc",
+# so a verbatim relative prefix would resolve against OUT, not the
+# caller's cwd, and fail after the -x check already passed.
 if [ -n "$CROSS" ]; then
     case "$CROSS" in
-        */*) ;;
+        /*) ;;
+        */*) CROSS="$(pwd)/${CROSS}" ;;
         *) if _gcc_path=$(command -v "${CROSS}gcc" 2>/dev/null); then CROSS=$(dirname "$_gcc_path")/${CROSS}; fi ;;
     esac
 fi
