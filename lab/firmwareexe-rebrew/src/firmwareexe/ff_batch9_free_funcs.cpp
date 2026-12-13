@@ -156,6 +156,7 @@ int vpclose(FILE *fp)
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
+#include <QtGui/QDialog>
 #define FF_MOC_HAVE_QT 1
 #else
 #define FF_MOC_HAVE_QT 0

@@ -124,6 +124,10 @@ struct AsyncCopyParam {
 // asyncCopy loads 0x27524d as the createThread func arg.
 void *asyncCopyThread(void *arg);
 
+class NetworkSocket;
+bool crcData(const char *data, uint32_t seq, uint32_t len, uint32_t crc, NetworkSocket *socket);
+void *receiveThread(void *param);
+
 class FileManager {
 public:
     std::string m_src;
@@ -215,7 +219,7 @@ struct ReceiveThreadParam {
 
 // ADDRESS: FIRMWAREEXE 0x002725f4
 // SYMBOL: _ZN5ffsdk10CommServer12parseCommandERKSsRSsRiS3_
-bool CommServer::parseCommand(const std::string &cmd, std::string &type, int &code, std::string &param)
+bool ffsdk::CommServer::parseCommand(const std::string &cmd, std::string &type, int &code, std::string &param)
 {
     boost::regex reg("^\\s*~(G|M)(\\d+)(.*)");
     boost::smatch what;
@@ -242,7 +246,7 @@ bool CommServer::parseCommand(const std::string &cmd, std::string &type, int &co
 
 // ADDRESS: FIRMWAREEXE 0x00273d44
 // SYMBOL: _ZN5ffsdk11FileManager9asyncCopyERKSsRKSt8functionIFviiEERKS3_IFviEE
-int FileManager::asyncCopy(const std::string &dst,
+int ffsdk::FileManager::asyncCopy(const std::string &dst,
                            const std::function<void(int, int)> &progressCb,
                            const std::function<void(int)> &finishCb)
 {
@@ -264,7 +268,7 @@ int FileManager::asyncCopy(const std::string &dst,
 
 // ADDRESS: FIRMWAREEXE 0x00274494
 // SYMBOL: _ZN5ffsdk11FileManager10_removeDirERKSsb
-int FileManager::_removeDir(const std::string &path, bool keepRoot)
+int ffsdk::FileManager::_removeDir(const std::string &path, bool keepRoot)
 {
     int ret = 0;
     FileType t = type(path);
@@ -305,7 +309,7 @@ int FileManager::_removeDir(const std::string &path, bool keepRoot)
 
 // ADDRESS: FIRMWAREEXE 0x00274748
 // SYMBOL: _ZN5ffsdk11FileManager4copyERKSsS2_RKSt8functionIFviiEE
-int FileManager::copy(const std::string &src, const std::string &dst,
+int ffsdk::FileManager::copy(const std::string &src, const std::string &dst,
                       const std::function<void(int, int)> &progressCb)
 {
     int ret = 0;
@@ -366,7 +370,7 @@ int FileManager::copy(const std::string &src, const std::string &dst,
 
 // ADDRESS: FIRMWAREEXE 0x00279278
 // SYMBOL: _ZN5ffsdk13NetworkServer7startupEv
-int NetworkServer::startup()
+int ffsdk::NetworkServer::startup()
 {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd <= 0) {
@@ -394,9 +398,11 @@ int NetworkServer::startup()
     return fd;
 }
 
+} // namespace ffsdk
+
 // ADDRESS: FIRMWAREEXE 0x0027943c
 // SYMBOL: _ZN5ffsdk7crcDataEPKcjjjPNS_13NetworkSocketE
-bool crcData(const char *data, uint32_t seq, uint32_t len, uint32_t crc, NetworkSocket *socket)
+bool ffsdk::crcData(const char *data, uint32_t seq, uint32_t len, uint32_t crc, ffsdk::NetworkSocket *socket)
 {
     if (!socket) {
         __assert_fail("socket", "src/NetworkServer.cpp", 164, __PRETTY_FUNCTION__);
@@ -404,7 +410,7 @@ bool crcData(const char *data, uint32_t seq, uint32_t len, uint32_t crc, Network
     char seqBuf[64];
     char resp[1024];
     snprintf(seqBuf, sizeof(seqBuf), "%u", seq);
-    if (NetworkServer::crc32(data, len) != crc) {
+    if (ffsdk::NetworkServer::crc32(data, len) != crc) {
         fprintf(stderr, "src/NetworkServer.cpp[%d]: crcData: crc data fail\n", 169);
         strcpy(resp, "N");
         strcat(resp, "000");
@@ -423,13 +429,13 @@ bool crcData(const char *data, uint32_t seq, uint32_t len, uint32_t crc, Network
 
 // ADDRESS: FIRMWAREEXE 0x002795dc
 // SYMBOL: _ZN5ffsdk13receiveThreadEPv
-void *receiveThread(void *param)
+void *ffsdk::receiveThread(void *param)
 {
     if (!param) {
         __assert_fail("param", "src/NetworkServer.cpp", 192, __PRETTY_FUNCTION__);
     }
-    ReceiveThreadParam p = *static_cast<ReceiveThreadParam *>(param);
-    delete static_cast<ReceiveThreadParam *>(param);
+    ffsdk::ReceiveThreadParam p = *static_cast<ffsdk::ReceiveThreadParam *>(param);
+    delete static_cast<ffsdk::ReceiveThreadParam *>(param);
     if (p.fd <= 0 || p.server == NULL) {
         fprintf(stderr, "src/NetworkServer.cpp[%d]: receiveThread: invalid params, %lld\n",
                 197, (long long)pthread_self());
@@ -459,7 +465,7 @@ void *receiveThread(void *param)
     int totalSize = 0;
     int receivedSize = 0;
     CrcHeader hdr;
-    NetworkSocket sock(p.fd);
+    ffsdk::NetworkSocket sock(p.fd);
     while (true) {
         cmdType.clear();
         cmdParam.clear();
@@ -487,9 +493,9 @@ void *receiveThread(void *param)
             break;
         }
         timeoutCount = 0;
-        if (p.server->mode() == CommServer::MODE_CMD) {
+        if (p.server->mode() == ffsdk::CommServer::MODE_CMD) {
             dataBuf.append(buf, recvLen);
-            if (CommServer::parseCommand(dataBuf, cmdType, cmdCode, cmdParam)) {
+            if (ffsdk::CommServer::parseCommand(dataBuf, cmdType, cmdCode, cmdParam)) {
                 p.server->notifyListener(cmdType, cmdCode, cmdParam, resp);
                 if (!resp.empty()) {
                     if (cmdType == "M" && cmdCode == 28) {
@@ -511,7 +517,7 @@ void *receiveThread(void *param)
                 needHeader = false;
             }
             if (dataBuf.size() >= hdr.len + sizeof(CrcHeader)) {
-                if (crcData(dataBuf.c_str() + sizeof(CrcHeader), hdr.seq, hdr.len, hdr.crc, &sock)) {
+                if (ffsdk::crcData(dataBuf.c_str() + sizeof(CrcHeader), hdr.seq, hdr.len, hdr.crc, &sock)) {
                     p.server->notifyListener(dataBuf.c_str() + sizeof(CrcHeader), hdr.len);
                 }
                 dataBuf.erase(0, hdr.len + sizeof(CrcHeader));
@@ -529,7 +535,7 @@ void *receiveThread(void *param)
                 p.server->setMode(CommServer::MODE_CMD);
                 if (remain < recvLen) {
                     dataBuf.append(buf + remain, recvLen - remain);
-                    if (CommServer::parseCommand(dataBuf, cmdType, cmdCode, cmdParam)) {
+                    if (ffsdk::CommServer::parseCommand(dataBuf, cmdType, cmdCode, cmdParam)) {
                         p.server->notifyListener(cmdType, cmdCode, cmdParam, resp);
                         if (!resp.empty()) {
                             sock.send(resp.c_str(), resp.size());
@@ -543,16 +549,18 @@ void *receiveThread(void *param)
         }
     }
     delete[] buf;
-    IOBase::close(p.fd);
+    ffsdk::IOBase::close(p.fd);
     fprintf(stderr, "src/NetworkServer.cpp[%d]: Thread[%lld]: exist\n", 314, (long long)pthread_self());
     pthread_exit(&ret);
 }
+
+namespace ffsdk {
 
 // --- NetworkSocket (NetworkSocket.cpp) ---
 
 // ADDRESS: FIRMWAREEXE 0x0027ab50
 // SYMBOL: _ZN5ffsdk13NetworkSocket4sendEPKci
-int NetworkSocket::send(const char *buf, int len)
+int ffsdk::NetworkSocket::send(const char *buf, int len)
 {
     const char *ptr = buf;
     int left = len;
@@ -592,7 +600,7 @@ int NetworkSocket::send(const char *buf, int len)
 
 // ADDRESS: FIRMWAREEXE 0x0027ad2c
 // SYMBOL: _ZN5ffsdk13NetworkSocket4recvEPcii
-int NetworkSocket::recv(char *buf, int len, int timeout)
+int ffsdk::NetworkSocket::recv(char *buf, int len, int timeout)
 {
     fd_set fds;
     FD_ZERO(&fds);
@@ -627,7 +635,7 @@ int NetworkSocket::recv(char *buf, int len, int timeout)
 
 // ADDRESS: FIRMWAREEXE 0x0027b0ac
 // SYMBOL: _ZN5ffsdk5Utils5splitERKSs
-std::vector<std::string> Utils::split(const std::string &str)
+std::vector<std::string> ffsdk::Utils::split(const std::string &str)
 {
     std::vector<std::string> res;
     size_t start = 0;
@@ -648,7 +656,7 @@ std::vector<std::string> Utils::split(const std::string &str)
 
 // ADDRESS: FIRMWAREEXE 0x0027b65c
 // SYMBOL: _ZN5ffsdk5Utils7killallERKSs
-int Utils::killall(const std::string &name)
+int ffsdk::Utils::killall(const std::string &name)
 {
     DIR *dir = opendir("/proc");
     if (dir == NULL) {
@@ -687,7 +695,7 @@ int Utils::killall(const std::string &name)
 
 // ADDRESS: FIRMWAREEXE 0x0027b8e4
 // SYMBOL: _ZN5ffsdk5Utils6systemERKSs
-int Utils::system(const std::string &cmd)
+int ffsdk::Utils::system(const std::string &cmd)
 {
     if (cmd.empty()) {
         return 0;
@@ -717,7 +725,7 @@ int Utils::system(const std::string &cmd)
 
 // ADDRESS: FIRMWAREEXE 0x0027d4c4
 // SYMBOL: _ZN5ffsdk7ZipImpl10getFileCrcERKSsPhmRm
-int ZipImpl::getFileCrc(const std::string &filename, unsigned char *buf, unsigned long size_buf, unsigned long &result_crc)
+int ffsdk::ZipImpl::getFileCrc(const std::string &filename, unsigned char *buf, unsigned long size_buf, unsigned long &result_crc)
 {
     unsigned long calculate_crc = 0;
     int err = 0;
