@@ -15,7 +15,10 @@
 // DownloadProgressShow 0x1b1b00 bound in ff_batch11_serial_app.cpp) /
 // @0x1b1b8c (0x66 B). Verified nm -S against firmwareExe .symtab.
 // All rows share the Qt -O2 cflags (-std=gnu++11 -ffunction-sections
-// -I qt-4.8.6/include) recorded in rebrew-functions.toml, so they must
+// -I qt-4.8.6/include) recorded in rebrew-functions.toml verification
+// (0x1b1a24 doStartCheckMd5 has no canonical FUNCTION row/file binding
+// there — verification-only, `source rehome` dry-run: no function row —
+// unlike the six bound siblings), so they must
 // never merge into the plain -O2 app_client.cpp TU (verified:
 // doStartCheckMd5 drops to SIZE_MISMATCH 152B/188B there without real
 // Qt headers) nor into -O0 ffsdk TUs. Canonical class homes

@@ -18,7 +18,7 @@ struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
-    void *extraData;
+    const void *extraData; // Qt 4.8.6 qobjectdefs.h: const void *extradata (ff_batch9_moc20.cpp precedent)
     enum Call { InvokeMetaMethod = 0 };
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
