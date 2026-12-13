@@ -64,6 +64,10 @@ public:
 // Btn/label slots inherit QWidget::setVisible; only pointer type named.
 class QPushButton : public QWidget {};
 class QLabel : public QWidget {};
+// Stock MachineInfo/MoreInfo base (ff_batch11_moreinfo.cpp:
+// _ZTI11MachineInfo/_ZTI8MoreInfo -> _ZTI7QDialog). Empty stub here:
+// adds no data members, so ui/m_backTimer offsets below are unchanged.
+class QDialog : public QWidget {};
 
 class QApplication : public QObject {
 public:
@@ -207,7 +211,10 @@ public:
     bool b3;
     bool light; // +0x04 (see note)
     bool b5, b6, b7, b8, b9;
-    bool b10; // +0x0a (FanInfoData::tvocFanOn in ui_core at +0x05 conflicts; see note)
+    bool tvocFanOn; // +0x0a (b10; flashforge_ui.cpp/serial_object.cpp/
+                    // ff_batch10_o0_sdk_o2.cpp FanRunInfo::tvocFanOn;
+                    // ff_batch10_ui_core.cpp FanInfoData::tvocFanOn at
+                    // +0x05 is a conflicting partial spelling)
     bool b11;
     ffsdk::Mutex m_mutex; // +12
     FanRunInfo();
@@ -299,7 +306,7 @@ public:
     PolarClient();
 };
 struct Ui_MainWindow {
-    void *p0;
+    uint8_t pad00[0x04]; // +0x00 (pad0a in ff_batch11_mainwindow.cpp; unclaimed)
     QWidget *w04;    // +4 (ff_batch11_mainwindow.cpp Ui_MainWindow::w04)
     QPushButton *btnNext08; // +8 (ff_batch11_mainwindow.cpp: btnNext08 "Next")
     uint8_t pad_0c[0x38];
@@ -309,12 +316,12 @@ struct Ui_MainWindow {
 class MainWindow : public QWidget {
 public:
     uint8_t pad0[0x170];
-    pthread_mutex_t m_camMtx; // +0x174 (24B -> 0x18c)
-    bool m_camBusy;           // +0x18c
+    pthread_mutex_t m_cameraMutex; // +0x174 (24B -> 0x18c; ff_batch10_ui_core.cpp m_cameraMutex)
+    bool m_cameraBusy;             // +0x18c (ff_batch10_ui_core.cpp m_cameraBusy)
     uint8_t pad1[0x0b];
     Ui_MainWindow *ui;        // +0x198
     uint8_t pad2[0x13c];
-    PolarClient *m_polar;     // +0x2d8
+    PolarClient *m_polarClient; // +0x2d8 (ff_batch10_ui_core.cpp/print_ui.cpp m_polarClient)
     QThread *m_polarThread;   // +0x2dc
 
     void startPolarCloud();
@@ -326,9 +333,9 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0004583c
 void MainWindow::startPolarCloud()
 {
-    m_polar = new PolarClient();
+    m_polarClient = new PolarClient();
     m_polarThread = new QThread(0);
-    m_polar->moveToThread(m_polarThread);
+    m_polarClient->moveToThread(m_polarThread);
     m_polarThread->start(7);
 }
 
@@ -362,9 +369,9 @@ void *cameraOpThread(void *arg)
         mw->doCloseCameraSync();
         ok = true;
     }
-    pthread_mutex_lock(&mw->m_camMtx);
-    mw->m_camBusy = false;
-    pthread_mutex_unlock(&mw->m_camMtx);
+    pthread_mutex_lock(&mw->m_cameraMutex);
+    mw->m_cameraBusy = false;
+    pthread_mutex_unlock(&mw->m_cameraMutex);
     mw->sigCameraOpFinished(isOpen, ok);
     pthread_exit(0);
 }
@@ -517,7 +524,7 @@ void ChangeFilament::confirmType(Filament_Type t, int temp)
     showFilamentType(t, true);
     m_temp = temp;
 }
-class MoreInfo : public QWidget {
+class MoreInfo : public QDialog {
 public:
     // firmwareExe .symtab: _ZN8MoreInfo12instMoreInfoE @0x6a1934,
     // OBJECT GLOBAL sec26 (.bss), size 4. No g_moreInfo symbol exists;
@@ -531,16 +538,16 @@ struct Ui_MachineInfo {
     uint8_t pad[0xfc];
     QWidget *debugBtn; // +0xfc
 };
-class MachineInfo : public QWidget {
+class MachineInfo : public QDialog {
 public:
-    // QWidget stub base is 4B (vptr only) in this TU, so pad0[0x10]
-    // places ui at +0x14 and m_backTimer at +0x1c, matching
+    // QDialog/QWidget stub bases are 4B (vptr only) in this TU, so
+    // pad0[0x10] places ui at +0x14 and m_backTimer at +0x1c, matching
     // machine_info.cpp (no base there, pad0[0x14] -> ui +0x14,
     // pad_18[4] -> m_backTimer +0x1c) and ff_batch11_moreinfo.cpp
     // Ui::MachineInfo offsets within the Ui struct.
     uint8_t pad0[0x10];
     Ui_MachineInfo *ui; // +0x14
-    uint8_t pad_18[4];  // +0x18
+    uint8_t pad_18[4];  // +0x18 (no accessor in any TU yet)
     QTimer *m_backTimer; // +0x1c (machine_info.cpp name; users: on_back_*)
     void slot_debug();
 };

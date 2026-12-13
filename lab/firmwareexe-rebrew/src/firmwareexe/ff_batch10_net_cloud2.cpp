@@ -23,6 +23,20 @@ public:
 
 class NimManager : public QObject {
 public:
+    // Canonical data layout per nim_manager.cpp (offsets from
+    // ff_batch10_net_cloud.cpp sendP2PDataMsg / flashforge_app_extra.cpp;
+    // this TU's dispatch touches only this-pointer, so naming the
+    // members cannot alter its codegen):
+    uint8_t pad_reg[0x14];     // +0x08..+0x1b (NimRegInfo head; unclaimed here)
+    std::string m_s1c;         // +0x1c
+    std::string m_s20;         // +0x20
+    uint8_t pad24[0x04];       // +0x24..+0x27
+    bool m_connectStatus;      // +0x28
+    bool m_kickout;            // +0x29
+    uint8_t pad2a[0x06];       // +0x2a..+0x2f
+    bool m_b30;                // +0x30
+    uint8_t pad31[0x03];       // +0x31..+0x33
+    bool m_delayLogin;         // +0x34
     static const QMetaObject staticMetaObject;
     // Signal names/indices per moc_ui_signals.cpp (sigNimConnected
     // _ZN10NimManager15sigNimConnectedEv ... sigUpdateMsg index 6;

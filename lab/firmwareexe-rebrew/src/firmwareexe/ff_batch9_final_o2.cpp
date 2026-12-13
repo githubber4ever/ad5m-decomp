@@ -135,8 +135,17 @@ public:
     uint8_t pad0[0x0c];
     MoreInfoUi *ui;         // +0x14
     SerialObject *m_serial; // +0x18
-    uint8_t pad1c[0x08];
-    bool m_zStop;           // +0x24 (flashforge_ui.cpp MoreInfo::m_zStop)
+    uint8_t pad_1c;         // +0x1c (no accessor in any TU yet)
+    // Canonical bool block (ff_batch11_moreinfo.cpp/ff_batch10_ui_core.cpp
+    // MoreInfo; offsets agree across TUs):
+    bool m_extruderHeaterFanOff; // +0x1d
+    bool m_testPin;              // +0x1e
+    bool m_filter0Fan;           // +0x1f
+    bool m_filter1Fan;           // +0x20
+    bool m_pcbFanOn;             // +0x21
+    uint8_t pad_22;              // +0x22
+    bool m_xyStop;               // +0x23
+    bool m_zStop;                // +0x24 (flashforge_ui.cpp MoreInfo::m_zStop)
 
     void updateEnvButtonText();
     void updateEnvLockButtonText();
@@ -245,7 +254,7 @@ struct CheckParam {
     uint8_t pad[0x3c];
 };
 struct PackageUpdateInfo {
-    uint8_t pad[0x30];
+    uint8_t pad[0x18]; // canonical ff_batch10_o0_sdk2.cpp PackageUpdateInfo (0x18)
 };
 class UpdateServer {
 public:
@@ -329,10 +338,10 @@ public:
     ffsdk::Mutex m_mtx3;    // +0x50
     ffsdk::Mutex m_mtx4;    // +0x68
     ffsdk::Mutex m_mtx5;    // +0x80
-    bool m_running;         // +0x98
+    bool m_cameraRunning;   // +0x98 (camera_ui.cpp m_cameraRunning)
     uint8_t pad99[0x02];
     bool m_flag9b;          // +0x9b
-    CameraControl *m_ctrl;  // +0x9c
+    CameraControl *m_control; // +0x9c (camera_ui.cpp m_control)
 
     CameraFacade();
     virtual ~CameraFacade();
@@ -345,8 +354,8 @@ CameraFacade::CameraFacade()
     : QObject(0), m_mtx0(), m_mtx1(), m_mtx2(), m_mtx3(), m_mtx4(), m_mtx5()
 {
     m_flag9b = false;
-    m_ctrl = new CameraControl();
+    m_control = new CameraControl();
     m_mtx4.lock();
-    m_running = false;
+    m_cameraRunning = false;
     m_mtx4.unlock();
 }
