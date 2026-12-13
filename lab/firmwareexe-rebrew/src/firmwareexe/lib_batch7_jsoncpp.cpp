@@ -23,12 +23,14 @@
 // them; release* helpers (qualified out-of-line definitions) stay
 // at TU top where they are valid. Reader::good (0x002b8f50) /
 // OurReader::good (0x002bbbac, 28B each) have RELOC verdict rows
-// with the TU's -O0 -std=gnu++11 -fno-exceptions cflags but no
-// kind/symbol/file binding (fixed in 1a0de8e; they previously
-// SKIPPED for lack of a SIZE row), so `rebrew verify` scopes this
+// (1a0de8e added SIZE/cflags rows; both match at the TU flag set)
+// but no kind/symbol/file binding, so `rebrew verify` scopes this
 // TU to the 46 bound rows while `rebrew test` still checks all 48
-// annotations. Binding them needs `rebrew source register` on
-// this file (writes rebrew-functions.toml; out of this TU).
+// annotations. Binding them needs a correct mangled-symbol row
+// (_ZNK4Json6Reader4goodEv / _ZNK4Json9OurReader4goodEv) in
+// rebrew-functions.toml; `rebrew source register` derives bogus
+// _Json::Reader::good symbols from the qualified names and breaks
+// verify with EXTRACT_ERROR, so do not run it on this file.
 // The C++11 move-assignment declaration is guarded (see
 // Value::operator=): under project-default flags (no -std pin, i.e.
 // gnu++98) `&&` is a compile error, so the pre-C++11 spelling is

@@ -11,9 +11,10 @@
 // split (moc_meta_object/moc_metacast/moc_metacall) is the verified
 // per-symbol layout in rebrew-functions.toml; only the two
 // qt_static_metacall VAs anchored below belong to this TU.
-// A duplicate unanchored qt_metacall definition previously here
-// shadowed moc_metacall.cpp's anchored 0x00270350 definition (same
-// VA/symbol) - removed; anchored function bytes unchanged.
+// The unanchored qt_metacall definition at TU bottom is untracked
+// here (tracked copy owns 0x00270350 in moc_metacall.cpp); it is
+// load-bearing only as the IPA caller that produces the .part.1
+// split (see its own comment) -- removing it loses .part.1.
 // Consolidation blocked by file scope: merging this moc fragment into
 // moc_metacall.cpp (qt_metacall 0x00270350 owner) requires editing
 // that out-of-scope file, so the split is kept. NetworkMode siblings
