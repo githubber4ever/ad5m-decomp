@@ -189,21 +189,28 @@ void *fileScanThread(void *)
     return 0;
 }
 
-static long g_openmax = 0;
+// _ZL7openmax @0x6a210c (.bss sec26, 4B OBJECT LOCAL, vpopen TU static
+// shared with _ZL8childpid/_ZL5maxfd at +4/+8; open_max loads 0x6a210c
+// and vpopen stores open_max() return at maxfd). No _ZL9g_openmax exists.
+// Kept long (4B on ARM32, same size as int) and non-static-linkage-visible
+// via the vpopen_statics block in ff_batch9_free_funcs.cpp is int; the
+// long spelling here is what lets GCC emit the 68B original (int folds
+// the sysconf<0 tail to 34B). Name corrected to openmax to match .symtab.
+static long openmax = 0;
 
 // ADDRESS: FIRMWAREEXE 0x0015bce8
 long open_max()
 {
-    if (g_openmax == 0) {
+    if (openmax == 0) {
         errno = 0;
-        if ((g_openmax = sysconf(_SC_OPEN_MAX)) < 0) {
+        if ((openmax = sysconf(_SC_OPEN_MAX)) < 0) {
             if (errno == 0)
-                g_openmax = 1024;
+                openmax = 1024;
             else
                 printf("sysconf error for _SC_OPEN_MAX");
         }
     }
-    return g_openmax;
+    return openmax;
 }
 
 // ============================================================
@@ -289,8 +296,13 @@ void ShowFileList::getQueueListFile(std::vector<ffsdk::FileInfo> &out)
 // cannot alter their codegen; spelling them keeps this TU's layout
 // identical to the defining TU instead of an anonymous pad.
 // Canonical per ff_batch10_serial_qtlog.cpp: Serial derives QObject
-// (vptr + d_ptr = 8B here, spelled as pad0 since this TU's QObject
-// above carries no data member); m_fd/d strings follow at +0x08.
+// (_ZTI6Serial -> _ZTI7QObject, _ZTV6Serial 56B slots metaObject/
+// qt_metacast/qt_metacall/D1/D0). This TU's QObject stub above has
+// only a virtual dtor (no d_ptr member, no moc trio), so deriving
+// would put m_fd at +0x04 and shift &m_oldTermios by -4, breaking
+// errmsg/close (they load fd at +0x08 and termios at +0x18). Keep
+// the flat pad spelling that preserves those offsets; the vptr/d_ptr
+// words are never accessed by these two bodies.
 class Serial {
 public:
     uint8_t pad0[0x08]; // QObject base (vptr + d_ptr)
@@ -381,7 +393,17 @@ struct AppRegInfo {
 // SYMBOL: _ZN10AppRegInfoC1Ev
 AppRegInfo::AppRegInfo() {}
 
-class CloudDecompressingDialog : public QWidget {
+// Binary: _ZTI24CloudDecompressingDialog @0x3e8214 base _ZTI7QDialog,
+// staticMetaObject @0x3e8190 superdata _ZN7QDialog16staticMetaObjectE,
+// _ZTV24CloudDecompressingDialog 264B with QDialog::setVisible at slot
+// 15 (+0x34 from vptr). The QWidget stub above has setVisible at the
+// same +0x34 offset (v1..v11 pad the QObject slots), so showDialog's
+// vtable load at +0x34 is unchanged; spelling the true QDialog base
+// (via this TU's QDialog, whose qt_metacall override would shift
+// nothing here since showDialog only calls setVisible + the ctor)
+// keeps typeinfo/meta evidence consistent. Ctor parent is QWidget*
+// per _ZN24CloudDecompressingDialogC1EP7QWidget @0x265f29.
+class CloudDecompressingDialog : public QDialog {
 public:
     // _ZN24CloudDecompressingDialog28instCloudDecompressingDialogE:
     // GLOBAL OBJECT @0x6a25c8, .bss idx26, size 4. showDialog loads
