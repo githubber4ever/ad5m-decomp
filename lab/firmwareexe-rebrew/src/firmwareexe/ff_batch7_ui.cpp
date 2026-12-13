@@ -223,6 +223,11 @@ void ProgressDialog::setButtonText(QString text) { ui->btn_0c->setText(text); }
 // SYMBOL: _ZN14ProgressDialog12setLabelTextE7QString
 void ProgressDialog::setLabelText(QString text) { ui->label_08->setText(text); }
 
+// ProgressDialog::setValue (0x000d2a5c, 82B in binary;
+// intentionally no toml SIZE row — SKIPPED/no-SIZE per
+// ff_batch9_app_o2b.cpp preAutoCalibration convention: body
+// below compiles to 82B but its else tail is ITE/movne/moveq+join,
+// not stock IT eq/moveq/beq/movs, so it must not claim a row)
 // ADDRESS: FIRMWAREEXE 0x000d2a5c
 // SYMBOL: _ZN14ProgressDialog8setValueEi
 void ProgressDialog::setValue(int value)
@@ -551,6 +556,11 @@ public:
 // SYMBOL: _ZN22RecoveryProgressDialog12setLabelTextE7QString
 void RecoveryProgressDialog::setLabelText(QString text) { ui->label_08->setText(text); }
 
+// RecoveryProgressDialog::setValue (0x00253040, 82B in binary;
+// intentionally no toml SIZE row — SKIPPED/no-SIZE per
+// ff_batch9_app_o2b.cpp preAutoCalibration convention: body
+// below compiles to 82B but its else tail is ITE/movne/moveq+join,
+// not stock IT eq/moveq/beq/movs, so it must not claim a row)
 // ADDRESS: FIRMWAREEXE 0x00253040
 // SYMBOL: _ZN22RecoveryProgressDialog8setValueEi
 void RecoveryProgressDialog::setValue(int value)
