@@ -107,7 +107,7 @@ int sunxi_aes_decrypt_with_hardware_key(uint32_t dst_pa, uint32_t src_pa,
 
 	memset(key_buf, 0, 256);
 	if (key)
-		memcpy(key_buf, key, key_len);
+		memcpy(key_buf, key, key_len > 256U ? 256U : key_len);
 	memset(&desc, 0, sizeof(desc));
 
 	smc_saved = (io_read32(smc_base + 0x10) >> 2) & 1U;
@@ -338,6 +338,7 @@ int sunxi_aes_decrypt_with_hardware_rssk(int len)
 	if (!key_buf) {
 		trace_printf(__func__, 403, TRACE_ERROR, true,
 			     "aes encrypt fail: cant malloc memory for key\n");
+		free(hdcp_buf);
 		return -1;
 	}
 
@@ -460,13 +461,18 @@ int sunxi_aes_algorithm_with_hardware(uint32_t dst_pa, uint32_t src_pa, int len,
 	memset(iv, 0, sizeof(iv));
 	key_buf = (uint8_t *)(((uintptr_t)key_raw + 63U) & ~63U);
 	arg = phys_to_virt(arg_pa, MEM_AREA_NSEC_SHM);
+	if (!arg) {
+		trace_printf(__func__, 643, TRACE_ERROR, true,
+			     "arg phys to vir failed\n");
+		return -1;
+	}
 	smc_base = (vaddr_t)phys_to_virt_io(SMC_S_BASE);
 	ce_base = (vaddr_t)phys_to_virt_io(CE_S_BASE);
 	key_va = phys_to_virt(arg->key_pa, MEM_AREA_NSEC_SHM);
 
 	memset(key_buf, 0, 64);
 	if (key_va)
-		memcpy(key_buf, key_va, arg->key_len);
+		memcpy(key_buf, key_va, arg->key_len > 64U ? 64U : arg->key_len);
 	memset(&desc, 0, sizeof(desc));
 
 	smc_saved = (io_read32(smc_base + 0x10) >> 2) & 1U;
@@ -496,12 +502,20 @@ int sunxi_aes_algorithm_with_hardware(uint32_t dst_pa, uint32_t src_pa, int len,
 	if (!src_va) {
 		trace_printf(__func__, 648, TRACE_ERROR, true,
 			     "src phys to vir failed\n");
+		if (smc_saved)
+			io_write32(smc_base + 0x14, 4U);
+		else
+			io_write32(smc_base + 0x18, 4U);
 		return -1;
 	}
 	dst_va = phys_to_virt(dst_pa, MEM_AREA_NSEC_SHM);
 	if (!dst_va) {
 		trace_printf(__func__, 653, TRACE_ERROR, true,
 			     "dst phys to vir failed\n");
+		if (smc_saved)
+			io_write32(smc_base + 0x14, 4U);
+		else
+			io_write32(smc_base + 0x18, 4U);
 		return -1;
 	}
 

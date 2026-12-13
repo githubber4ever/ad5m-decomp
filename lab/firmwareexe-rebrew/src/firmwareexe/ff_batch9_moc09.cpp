@@ -26,8 +26,10 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// 0x0026d908
-// 0x0026d928
+// ADDRESS: FIRMWAREEXE 0x0026d908
+// SYMBOL: _ZN7License18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
+// ADDRESS: FIRMWAREEXE 0x0026d928
+// SYMBOL: _ZN7License18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void License::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -42,6 +44,8 @@ void License::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, voi
     }
     (void)_a;
 }
+// ADDRESS: FIRMWAREEXE 0x0026d95c
+// SYMBOL: _ZN7License11qt_metacallEN11QMetaObject4CallEiPPv
 int License::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);

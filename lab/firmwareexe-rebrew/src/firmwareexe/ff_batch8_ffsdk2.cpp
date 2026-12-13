@@ -207,7 +207,7 @@ size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, v
     size_t total = size * nmemb;
     WriteBuffer *buf = (WriteBuffer *)userdata;
     if (buf->data == 0) {
-        buf->data = (char *)malloc(total + 1);
+        buf->data = (char *)malloc(buf->len + total + 1);
         if (buf->data == 0) {
             return 0;
         }
@@ -297,7 +297,7 @@ size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, v
     size_t total = size * nmemb;
     WriteBuffer *buf = (WriteBuffer *)userdata;
     if (buf->data == 0) {
-        buf->data = (char *)malloc(total + 1);
+        buf->data = (char *)malloc(buf->len + total + 1);
         if (buf->data == 0) {
             return 0;
         }
