@@ -64,7 +64,9 @@ struct LongFitsIntoSizeTMinusOne {
     static bool Fits(unsigned long value);
 };
 
-class XMLUtil {
+/* Stock .symtab: XMLUtil/XMLNode/XMLPrinter funcs+vtables are
+ * GLOBAL HIDDEN (cf. tinyxml2.cpp); StrPair stays DEFAULT. */
+class __attribute__((visibility("hidden"))) XMLUtil {
 public:
     static void ToStr(int v, char* buffer, int bufferSize);
     static void ToStr(unsigned v, char* buffer, int bufferSize);
@@ -93,7 +95,7 @@ private:
     char* _end;
 };
 
-class XMLNode {
+class __attribute__((visibility("hidden"))) XMLNode {
 public:
     // Canonical tinyxml2 layout (tinyxml2_extra.cpp XMLNode; offsets
     // proven by _firstChild/_lastChild/_prev/_next walks there):
@@ -161,7 +163,7 @@ public:
     virtual bool Visit(const XMLUnknown& unknown);
 };
 
-class XMLPrinter : public XMLVisitor {
+class __attribute__((visibility("hidden"))) XMLPrinter : public XMLVisitor {
 public:
     void Write(const char* data, size_t size);
     void Write(const char* data);
