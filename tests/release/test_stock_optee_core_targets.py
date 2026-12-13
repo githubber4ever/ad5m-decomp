@@ -57,6 +57,13 @@ def _elf(path):
             if o + 40 > len(blob):
                 raise AssertionError('invalid reference')
             raw.append(struct.unpack_from('<IIIIIIIIII', blob, o))
+        for _nm, _t, _f, _addr, _off, size, _link, _i, _a, _e in raw:
+            # SHT_NOBITS (8) occupies no file bytes; every other
+            # section must lie wholly inside the blob, else slicing
+            # below silently truncates it and the audit compares
+            # short/garbled bodies instead of rejecting the reference.
+            if _t != 8 and _off + size > len(blob):
+                raise AssertionError('invalid reference')
         if raw[e_shstrndx][4] + raw[e_shstrndx][5] > len(blob):
             raise AssertionError('invalid reference')
         stab = blob[raw[e_shstrndx][4]:raw[e_shstrndx][4] + raw[e_shstrndx][5]]
@@ -269,6 +276,40 @@ class EmbeddedAuditHelperTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as folder:
                 path = Path(folder) / 'bad.elf'
                 path.write_bytes(blob)
+                with self.assertRaises(AssertionError):
+                    _elf(path)
+    def test_elf_rejects_section_extending_past_eof(self):
+        # A section whose sh_offset+sh_size runs past EOF must be
+        # rejected, not silently truncated by slicing; covers both
+        # a PROGBITS body and a symtab string table.
+        def build(shstrtab, sections):
+            shstr_off = 52 + 16
+            shoff = (shstr_off + len(shstrtab) + 3) & ~3
+            blob = bytearray(shoff + (len(sections) + 1) * 40)
+            blob[:5] = b'\x7fELF\x01'
+            struct.pack_into('<I', blob, 32, shoff)
+            struct.pack_into('<HHH', blob, 46, 40,
+                             len(sections) + 1, len(sections))
+            for i, (name, typ, off, size, link) in enumerate(sections, 1):
+                struct.pack_into('<IIIIIIIIII', blob, shoff + i * 40,
+                                 name, typ, 6, 0x1000, off, size,
+                                 link, 0, 4, 0)
+            blob[shstr_off:shstr_off + len(shstrtab)] = shstrtab
+            return bytes(blob)
+
+        cases = [
+            # .text claims 0x9999 bytes at offset 52, past EOF.
+            (b'\x00.text\x00.shstrtab\x00',
+             [(1, 1, 52, 0x9999, 0), (7, 3, 60, 17, 0)]),
+            # .symtab string table claims 0x9999 bytes, past EOF.
+            (b'\x00.text\x00.symtab\x00.strtab\x00.shstrtab\x00',
+             [(1, 1, 52, 16, 0), (7, 2, 68, 16, 3),
+              (15, 3, 84, 0x9999, 0), (23, 3, 89, 31, 0)]),
+        ]
+        for shstrtab, sections in cases:
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / 'bad.elf'
+                path.write_bytes(build(shstrtab, sections))
                 with self.assertRaises(AssertionError):
                     _elf(path)
 
