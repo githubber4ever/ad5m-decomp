@@ -1,9 +1,13 @@
 #include <stdint.h>
 #include <stddef.h>
 
-// Consolidated: all 64 methods VA-ordered (0x00315a30..0x0034e8b0,
-// adjacent 0x00315a30/0x00315a4c first). Class sections kept as
-// markers only. No VA/cflags changed (-O0 -std=gnu++11 -fno-exceptions).
+// Consolidated tinyxml2 TU (single original -O0 -std=gnu++11 -fno-exceptions
+// unit; do not merge -O2 Qt or ffsdk TUs): 79 anchored methods in strict
+// firmwareExe VA order (0x00315a30..0x0034e8b0), grouped by owning class
+// (XMLNode, XMLText, XMLComment, XMLDeclaration, XMLUnknown, XMLAttribute,
+// XMLElement, XMLDocument). 64 rows bound in rebrew-functions.toml + 15
+// SYMBOL-anchored match-lib twins share identical cflags; no VA/cflags
+// changed. errorNameTable stays immediately before ErrorIDToName.
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -346,18 +350,25 @@ public:
 // --- XMLNode methods ---
 
 // ADDRESS: FIRMWAREEXE 0x00315a30
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode17FirstChildElementEPKc
 XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::FirstChildElement(const char *name)
 {
     return const_cast<XMLElement *>(const_cast<const XMLNode *>(this)->FirstChildElement(name));
 }
 
+// --- XMLElement methods ---
+
 // ADDRESS: FIRMWAREEXE 0x00315a4c
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement4NameEv
 const char *AlibabaCloud::OSS::tinyxml2::XMLElement::Name() const
 {
     return Value();
 }
 
+// --- XMLNode methods ---
+
 // ADDRESS: FIRMWAREEXE 0x0034ad70
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml27XMLNode5ValueEv
 const char *AlibabaCloud::OSS::tinyxml2::XMLNode::Value() const
 {
     if (this->ToDocument())
@@ -366,6 +377,7 @@ const char *AlibabaCloud::OSS::tinyxml2::XMLNode::Value() const
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034adac
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode8SetValueEPKcb
 void AlibabaCloud::OSS::tinyxml2::XMLNode::SetValue(const char *str, bool staticMem)
 {
     if (staticMem) {
@@ -376,6 +388,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLNode::SetValue(const char *str, bool static
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034ae3c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode14DeleteChildrenEv
 void AlibabaCloud::OSS::tinyxml2::XMLNode::DeleteChildren()
 {
     while (_firstChild) {
@@ -385,6 +398,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLNode::DeleteChildren()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034aee0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode11DeleteChildEPS2_
 void AlibabaCloud::OSS::tinyxml2::XMLNode::DeleteChild(XMLNode *node)
 {
     Unlink(node);
@@ -392,6 +406,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLNode::DeleteChild(XMLNode *node)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034b068
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml27XMLNode17FirstChildElementEPKc
 const XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::FirstChildElement(const char *name) const
 {
     for (const XMLNode *node = _firstChild; node; node = node->_next) {
@@ -404,6 +419,7 @@ const XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::FirstChildElement(const 
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034b0a4
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml27XMLNode16LastChildElementEPKc
 const XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::LastChildElement(const char *name) const
 {
     for (const XMLNode *node = _lastChild; node; node = node->_prev) {
@@ -416,6 +432,7 @@ const XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::LastChildElement(const c
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034b0e0
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml27XMLNode18NextSiblingElementEPKc
 const XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::NextSiblingElement(const char *name) const
 {
     for (const XMLNode *node = _next; node; node = node->_next) {
@@ -428,6 +445,7 @@ const XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::NextSiblingElement(const
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034b11c
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml27XMLNode22PreviousSiblingElementEPKc
 const XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::PreviousSiblingElement(const char *name) const
 {
     for (const XMLNode *node = _prev; node; node = node->_prev) {
@@ -442,6 +460,7 @@ const XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::PreviousSiblingElement(c
 // --- XMLText methods ---
 
 // ADDRESS: FIRMWAREEXE 0x0034b5ec
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml27XMLText12ShallowCloneEPNS1_11XMLDocumentE
 XMLNode *AlibabaCloud::OSS::tinyxml2::XMLText::ShallowClone(XMLDocument *doc) const
 {
     if (!doc) {
@@ -453,6 +472,7 @@ XMLNode *AlibabaCloud::OSS::tinyxml2::XMLText::ShallowClone(XMLDocument *doc) co
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034b630
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml27XMLText12ShallowEqualEPKNS1_7XMLNodeE
 bool AlibabaCloud::OSS::tinyxml2::XMLText::ShallowEqual(const XMLNode *compare) const
 {
     const XMLText *text = compare->ToText();
@@ -460,6 +480,7 @@ bool AlibabaCloud::OSS::tinyxml2::XMLText::ShallowEqual(const XMLNode *compare) 
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034b684
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml27XMLText6AcceptEPNS1_10XMLVisitorE
 bool AlibabaCloud::OSS::tinyxml2::XMLText::Accept(XMLVisitor *visitor) const
 {
     return visitor->Visit(*this);
@@ -468,6 +489,7 @@ bool AlibabaCloud::OSS::tinyxml2::XMLText::Accept(XMLVisitor *visitor) const
 // --- XMLComment methods ---
 
 // ADDRESS: FIRMWAREEXE 0x0034b774
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLComment12ShallowCloneEPNS1_11XMLDocumentE
 XMLNode *AlibabaCloud::OSS::tinyxml2::XMLComment::ShallowClone(XMLDocument *doc) const
 {
     if (!doc) {
@@ -478,6 +500,7 @@ XMLNode *AlibabaCloud::OSS::tinyxml2::XMLComment::ShallowClone(XMLDocument *doc)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034b7a8
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLComment12ShallowEqualEPKNS1_7XMLNodeE
 bool AlibabaCloud::OSS::tinyxml2::XMLComment::ShallowEqual(const XMLNode *compare) const
 {
     const XMLComment *comment = compare->ToComment();
@@ -485,6 +508,7 @@ bool AlibabaCloud::OSS::tinyxml2::XMLComment::ShallowEqual(const XMLNode *compar
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034b7fc
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLComment6AcceptEPNS1_10XMLVisitorE
 bool AlibabaCloud::OSS::tinyxml2::XMLComment::Accept(XMLVisitor *visitor) const
 {
     return visitor->Visit(*this);
@@ -493,6 +517,7 @@ bool AlibabaCloud::OSS::tinyxml2::XMLComment::Accept(XMLVisitor *visitor) const
 // --- XMLDeclaration methods ---
 
 // ADDRESS: FIRMWAREEXE 0x0034b8ec
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml214XMLDeclaration12ShallowCloneEPNS1_11XMLDocumentE
 XMLNode *AlibabaCloud::OSS::tinyxml2::XMLDeclaration::ShallowClone(XMLDocument *doc) const
 {
     if (!doc) {
@@ -503,6 +528,7 @@ XMLNode *AlibabaCloud::OSS::tinyxml2::XMLDeclaration::ShallowClone(XMLDocument *
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034b920
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml214XMLDeclaration12ShallowEqualEPKNS1_7XMLNodeE
 bool AlibabaCloud::OSS::tinyxml2::XMLDeclaration::ShallowEqual(const XMLNode *compare) const
 {
     const XMLDeclaration *declaration = compare->ToDeclaration();
@@ -510,6 +536,7 @@ bool AlibabaCloud::OSS::tinyxml2::XMLDeclaration::ShallowEqual(const XMLNode *co
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034b974
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml214XMLDeclaration6AcceptEPNS1_10XMLVisitorE
 bool AlibabaCloud::OSS::tinyxml2::XMLDeclaration::Accept(XMLVisitor *visitor) const
 {
     return visitor->Visit(*this);
@@ -518,6 +545,7 @@ bool AlibabaCloud::OSS::tinyxml2::XMLDeclaration::Accept(XMLVisitor *visitor) co
 // --- XMLUnknown methods ---
 
 // ADDRESS: FIRMWAREEXE 0x0034ba64
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLUnknown12ShallowCloneEPNS1_11XMLDocumentE
 XMLNode *AlibabaCloud::OSS::tinyxml2::XMLUnknown::ShallowClone(XMLDocument *doc) const
 {
     if (!doc) {
@@ -528,6 +556,7 @@ XMLNode *AlibabaCloud::OSS::tinyxml2::XMLUnknown::ShallowClone(XMLDocument *doc)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034ba98
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLUnknown12ShallowEqualEPKNS1_7XMLNodeE
 bool AlibabaCloud::OSS::tinyxml2::XMLUnknown::ShallowEqual(const XMLNode *compare) const
 {
     const XMLUnknown *unknown = compare->ToUnknown();
@@ -535,6 +564,7 @@ bool AlibabaCloud::OSS::tinyxml2::XMLUnknown::ShallowEqual(const XMLNode *compar
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034baec
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLUnknown6AcceptEPNS1_10XMLVisitorE
 bool AlibabaCloud::OSS::tinyxml2::XMLUnknown::Accept(XMLVisitor *visitor) const
 {
     return visitor->Visit(*this);
@@ -543,24 +573,28 @@ bool AlibabaCloud::OSS::tinyxml2::XMLUnknown::Accept(XMLVisitor *visitor) const
 // --- XMLAttribute methods ---
 
 // ADDRESS: FIRMWAREEXE 0x0034bb10
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml212XMLAttribute4NameEv
 const char *AlibabaCloud::OSS::tinyxml2::XMLAttribute::Name() const
 {
     return _name.GetStr();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034bb2c
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml212XMLAttribute5ValueEv
 const char *AlibabaCloud::OSS::tinyxml2::XMLAttribute::Value() const
 {
     return _value.GetStr();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034bbf0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml212XMLAttribute7SetNameEPKc
 void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetName(const char *n)
 {
     _name.SetStr(n);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034bc10
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml212XMLAttribute13QueryIntValueEPi
 XMLError AlibabaCloud::OSS::tinyxml2::XMLAttribute::QueryIntValue(int *value) const
 {
     if (XMLUtil::ToInt(Value(), value)) {
@@ -570,6 +604,7 @@ XMLError AlibabaCloud::OSS::tinyxml2::XMLAttribute::QueryIntValue(int *value) co
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034bc40
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml212XMLAttribute18QueryUnsignedValueEPj
 XMLError AlibabaCloud::OSS::tinyxml2::XMLAttribute::QueryUnsignedValue(unsigned int *value) const
 {
     if (XMLUtil::ToUnsigned(Value(), value)) {
@@ -579,6 +614,7 @@ XMLError AlibabaCloud::OSS::tinyxml2::XMLAttribute::QueryUnsignedValue(unsigned 
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034bc70
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml212XMLAttribute15QueryInt64ValueEPx
 XMLError AlibabaCloud::OSS::tinyxml2::XMLAttribute::QueryInt64Value(int64_t *value) const
 {
     if (XMLUtil::ToInt64(Value(), value)) {
@@ -588,6 +624,7 @@ XMLError AlibabaCloud::OSS::tinyxml2::XMLAttribute::QueryInt64Value(int64_t *val
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034bca0
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml212XMLAttribute14QueryBoolValueEPb
 XMLError AlibabaCloud::OSS::tinyxml2::XMLAttribute::QueryBoolValue(bool *value) const
 {
     if (XMLUtil::ToBool(Value(), value)) {
@@ -597,6 +634,7 @@ XMLError AlibabaCloud::OSS::tinyxml2::XMLAttribute::QueryBoolValue(bool *value) 
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034bcd0
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml212XMLAttribute15QueryFloatValueEPf
 XMLError AlibabaCloud::OSS::tinyxml2::XMLAttribute::QueryFloatValue(float *value) const
 {
     if (XMLUtil::ToFloat(Value(), value)) {
@@ -606,6 +644,7 @@ XMLError AlibabaCloud::OSS::tinyxml2::XMLAttribute::QueryFloatValue(float *value
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034bd00
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml212XMLAttribute16QueryDoubleValueEPd
 XMLError AlibabaCloud::OSS::tinyxml2::XMLAttribute::QueryDoubleValue(double *value) const
 {
     if (XMLUtil::ToDouble(Value(), value)) {
@@ -615,12 +654,14 @@ XMLError AlibabaCloud::OSS::tinyxml2::XMLAttribute::QueryDoubleValue(double *val
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034bd30
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml212XMLAttribute12SetAttributeEPKc
 void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(const char *v)
 {
     _value.SetStr(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034bd50
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml212XMLAttribute12SetAttributeEi
 void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(int v)
 {
     char buf[200];
@@ -629,6 +670,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(int v)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034bd80
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml212XMLAttribute12SetAttributeEj
 void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(unsigned v)
 {
     char buf[200];
@@ -637,6 +679,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(unsigned v)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034bdb0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml212XMLAttribute12SetAttributeEx
 void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(int64_t v)
 {
     char buf[200];
@@ -645,6 +688,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(int64_t v)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034bde0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml212XMLAttribute12SetAttributeEb
 void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(bool v)
 {
     char buf[200];
@@ -653,6 +697,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(bool v)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034be10
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml212XMLAttribute12SetAttributeEd
 void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(double v)
 {
     char buf[200];
@@ -661,6 +706,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(double v)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034be40
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml212XMLAttribute12SetAttributeEf
 void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(float v)
 {
     char buf[200];
@@ -668,227 +714,7 @@ void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(float v)
     _value.SetStr(buf);
 }
 
-// --- XMLElement methods (XMLElement::Name 0x00315a4c above its section,
-// VA-adjacent to XMLNode::FirstChildElement 0x00315a30) ---
-
-// ADDRESS: FIRMWAREEXE 0x0034bfc8
-int AlibabaCloud::OSS::tinyxml2::XMLElement::IntAttribute(const char *name, int defaultValue) const
-{
-    int i = defaultValue;
-    QueryIntAttribute(name, &i);
-    return i;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034bff0
-unsigned AlibabaCloud::OSS::tinyxml2::XMLElement::UnsignedAttribute(const char *name, unsigned defaultValue) const
-{
-    unsigned i = defaultValue;
-    QueryUnsignedAttribute(name, &i);
-    return i;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c018
-int64_t AlibabaCloud::OSS::tinyxml2::XMLElement::Int64Attribute(const char *name, int64_t defaultValue) const
-{
-    int64_t i = defaultValue;
-    QueryInt64Attribute(name, &i);
-    return i;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c04c
-bool AlibabaCloud::OSS::tinyxml2::XMLElement::BoolAttribute(const char *name, bool defaultValue) const
-{
-    bool b = defaultValue;
-    QueryBoolAttribute(name, &b);
-    return b;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c078
-double AlibabaCloud::OSS::tinyxml2::XMLElement::DoubleAttribute(const char *name, double defaultValue) const
-{
-    double d = defaultValue;
-    QueryDoubleAttribute(name, &d);
-    return d;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c0ac
-float AlibabaCloud::OSS::tinyxml2::XMLElement::FloatAttribute(const char *name, float defaultValue) const
-{
-    float f = defaultValue;
-    QueryFloatAttribute(name, &f);
-    return f;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c1a4
-void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(int v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    SetText(buf);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c1d0
-void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(unsigned v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    SetText(buf);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c1fc
-void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(int64_t v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    SetText(buf);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c228
-void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(bool v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    SetText(buf);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c254
-void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(float v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    SetText(buf);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c280
-void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(double v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    SetText(buf);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c54c
-int AlibabaCloud::OSS::tinyxml2::XMLElement::IntText(int defaultValue) const
-{
-    int i = defaultValue;
-    QueryIntText(&i);
-    return i;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c570
-unsigned AlibabaCloud::OSS::tinyxml2::XMLElement::UnsignedText(unsigned defaultValue) const
-{
-    unsigned i = defaultValue;
-    QueryUnsignedText(&i);
-    return i;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c594
-int64_t AlibabaCloud::OSS::tinyxml2::XMLElement::Int64Text(int64_t defaultValue) const
-{
-    int64_t i = defaultValue;
-    QueryInt64Text(&i);
-    return i;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c5c4
-bool AlibabaCloud::OSS::tinyxml2::XMLElement::BoolText(bool defaultValue) const
-{
-    bool b = defaultValue;
-    QueryBoolText(&b);
-    return b;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c5ec
-double AlibabaCloud::OSS::tinyxml2::XMLElement::DoubleText(double defaultValue) const
-{
-    double d = defaultValue;
-    QueryDoubleText(&d);
-    return d;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034c61c
-float AlibabaCloud::OSS::tinyxml2::XMLElement::FloatText(float defaultValue) const
-{
-    float f = defaultValue;
-    QueryFloatText(&f);
-    return f;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e730
-void AlibabaCloud::OSS::tinyxml2::XMLElement::SetName(const char *str, bool staticMem)
-{
-    SetValue(str, staticMem);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e778
-XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryIntAttribute(const char *name, int *value) const
-{
-    const XMLAttribute *a = FindAttribute(name);
-    if (!a) {
-        return XML_NO_ATTRIBUTE;
-    }
-    return a->QueryIntValue(value);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e7ac
-XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryUnsignedAttribute(const char *name, unsigned int *value) const
-{
-    const XMLAttribute *a = FindAttribute(name);
-    if (!a) {
-        return XML_NO_ATTRIBUTE;
-    }
-    return a->QueryUnsignedValue(value);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e7e0
-XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryInt64Attribute(const char *name, int64_t *value) const
-{
-    const XMLAttribute *a = FindAttribute(name);
-    if (!a) {
-        return XML_NO_ATTRIBUTE;
-    }
-    return a->QueryInt64Value(value);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e814
-XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryBoolAttribute(const char *name, bool *value) const
-{
-    const XMLAttribute *a = FindAttribute(name);
-    if (!a) {
-        return XML_NO_ATTRIBUTE;
-    }
-    return a->QueryBoolValue(value);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e848
-XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryDoubleAttribute(const char *name, double *value) const
-{
-    const XMLAttribute *a = FindAttribute(name);
-    if (!a) {
-        return XML_NO_ATTRIBUTE;
-    }
-    return a->QueryDoubleValue(value);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e87c
-XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryFloatAttribute(const char *name, float *value) const
-{
-    const XMLAttribute *a = FindAttribute(name);
-    if (!a) {
-        return XML_NO_ATTRIBUTE;
-    }
-    return a->QueryFloatValue(value);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034e8b0
-void AlibabaCloud::OSS::tinyxml2::XMLElement::SetAttribute(const char *name, const char *value)
-{
-    XMLAttribute *a = FindOrCreateAttribute(name);
-    a->SetAttribute(value);
-}
-
-// --- XMLElement attribute/text accessors + XMLDocument error helpers ---
+// --- XMLElement methods ---
 
 // ADDRESS: FIRMWAREEXE 0x0034bf20
 // SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement13FindAttributeEPKc
@@ -916,6 +742,60 @@ const char *AlibabaCloud::OSS::tinyxml2::XMLElement::Attribute(const char *name,
     return 0;
 }
 
+// ADDRESS: FIRMWAREEXE 0x0034bfc8
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement12IntAttributeEPKci
+int AlibabaCloud::OSS::tinyxml2::XMLElement::IntAttribute(const char *name, int defaultValue) const
+{
+    int i = defaultValue;
+    QueryIntAttribute(name, &i);
+    return i;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034bff0
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement17UnsignedAttributeEPKcj
+unsigned AlibabaCloud::OSS::tinyxml2::XMLElement::UnsignedAttribute(const char *name, unsigned defaultValue) const
+{
+    unsigned i = defaultValue;
+    QueryUnsignedAttribute(name, &i);
+    return i;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c018
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement14Int64AttributeEPKcx
+int64_t AlibabaCloud::OSS::tinyxml2::XMLElement::Int64Attribute(const char *name, int64_t defaultValue) const
+{
+    int64_t i = defaultValue;
+    QueryInt64Attribute(name, &i);
+    return i;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c04c
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement13BoolAttributeEPKcb
+bool AlibabaCloud::OSS::tinyxml2::XMLElement::BoolAttribute(const char *name, bool defaultValue) const
+{
+    bool b = defaultValue;
+    QueryBoolAttribute(name, &b);
+    return b;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c078
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement15DoubleAttributeEPKcd
+double AlibabaCloud::OSS::tinyxml2::XMLElement::DoubleAttribute(const char *name, double defaultValue) const
+{
+    double d = defaultValue;
+    QueryDoubleAttribute(name, &d);
+    return d;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c0ac
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement14FloatAttributeEPKcf
+float AlibabaCloud::OSS::tinyxml2::XMLElement::FloatAttribute(const char *name, float defaultValue) const
+{
+    float f = defaultValue;
+    QueryFloatAttribute(name, &f);
+    return f;
+}
+
 // ADDRESS: FIRMWAREEXE 0x0034c0d4
 // SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement7GetTextEv
 const char *AlibabaCloud::OSS::tinyxml2::XMLElement::GetText() const
@@ -936,6 +816,60 @@ void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(const char *inText)
         XMLText *text = GetDocument()->NewText(inText);
         InsertFirstChild(text);
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c1a4
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement7SetTextEi
+void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(int v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    SetText(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c1d0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement7SetTextEj
+void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(unsigned v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    SetText(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c1fc
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement7SetTextEx
+void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(int64_t v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    SetText(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c228
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement7SetTextEb
+void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(bool v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    SetText(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c254
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement7SetTextEf
+void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(float v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    SetText(buf);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c280
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement7SetTextEd
+void AlibabaCloud::OSS::tinyxml2::XMLElement::SetText(double v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    SetText(buf);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034c2ac
@@ -1022,6 +956,60 @@ XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryFloatText(float *fval) co
     return XML_NO_TEXT_NODE;
 }
 
+// ADDRESS: FIRMWAREEXE 0x0034c54c
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement7IntTextEi
+int AlibabaCloud::OSS::tinyxml2::XMLElement::IntText(int defaultValue) const
+{
+    int i = defaultValue;
+    QueryIntText(&i);
+    return i;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c570
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement12UnsignedTextEj
+unsigned AlibabaCloud::OSS::tinyxml2::XMLElement::UnsignedText(unsigned defaultValue) const
+{
+    unsigned i = defaultValue;
+    QueryUnsignedText(&i);
+    return i;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c594
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement9Int64TextEx
+int64_t AlibabaCloud::OSS::tinyxml2::XMLElement::Int64Text(int64_t defaultValue) const
+{
+    int64_t i = defaultValue;
+    QueryInt64Text(&i);
+    return i;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c5c4
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement8BoolTextEb
+bool AlibabaCloud::OSS::tinyxml2::XMLElement::BoolText(bool defaultValue) const
+{
+    bool b = defaultValue;
+    QueryBoolText(&b);
+    return b;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c5ec
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement10DoubleTextEd
+double AlibabaCloud::OSS::tinyxml2::XMLElement::DoubleText(double defaultValue) const
+{
+    double d = defaultValue;
+    QueryDoubleText(&d);
+    return d;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034c61c
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement9FloatTextEf
+float AlibabaCloud::OSS::tinyxml2::XMLElement::FloatText(float defaultValue) const
+{
+    float f = defaultValue;
+    QueryFloatText(&f);
+    return f;
+}
+
 // ADDRESS: FIRMWAREEXE 0x0034c640
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement21FindOrCreateAttributeEPKc
 XMLAttribute *AlibabaCloud::OSS::tinyxml2::XMLElement::FindOrCreateAttribute(const char *name)
@@ -1081,6 +1069,8 @@ void AlibabaCloud::OSS::tinyxml2::XMLElement::DeleteAttribute(XMLAttribute *attr
     pool->Free(attribute);
 }
 
+// --- XMLDocument methods ---
+
 // Stock table is XMLDocument::_errorNames (_ZN12AlibabaCloud3OSS8tinyxml2
 // 11XMLDocument11_errorNamesE): GLOBAL HIDDEN OBJECT, 84B (21 entries),
 // .data at 0x006a0ee0; ErrorIDToName loads it PC-relative (0x0034d368).
@@ -1126,6 +1116,89 @@ const char *AlibabaCloud::OSS::tinyxml2::XMLDocument::ErrorStr() const
         return "";
     }
     return _errorStr.GetStr();
+}
+
+// --- XMLElement methods ---
+
+// ADDRESS: FIRMWAREEXE 0x0034e730
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement7SetNameEPKcb
+void AlibabaCloud::OSS::tinyxml2::XMLElement::SetName(const char *str, bool staticMem)
+{
+    SetValue(str, staticMem);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e778
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement17QueryIntAttributeEPKcPi
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryIntAttribute(const char *name, int *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryIntValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e7ac
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement22QueryUnsignedAttributeEPKcPj
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryUnsignedAttribute(const char *name, unsigned int *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryUnsignedValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e7e0
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement19QueryInt64AttributeEPKcPx
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryInt64Attribute(const char *name, int64_t *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryInt64Value(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e814
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement18QueryBoolAttributeEPKcPb
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryBoolAttribute(const char *name, bool *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryBoolValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e848
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement20QueryDoubleAttributeEPKcPd
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryDoubleAttribute(const char *name, double *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryDoubleValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e87c
+// SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement19QueryFloatAttributeEPKcPf
+XMLError AlibabaCloud::OSS::tinyxml2::XMLElement::QueryFloatAttribute(const char *name, float *value) const
+{
+    const XMLAttribute *a = FindAttribute(name);
+    if (!a) {
+        return XML_NO_ATTRIBUTE;
+    }
+    return a->QueryFloatValue(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034e8b0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement12SetAttributeEPKcS4_
+void AlibabaCloud::OSS::tinyxml2::XMLElement::SetAttribute(const char *name, const char *value)
+{
+    XMLAttribute *a = FindOrCreateAttribute(name);
+    a->SetAttribute(value);
 }
 
 } // namespace tinyxml2
