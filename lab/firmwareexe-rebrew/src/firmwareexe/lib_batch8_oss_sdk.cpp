@@ -1,4 +1,4 @@
-// AlibabaCloud::OSS SDK accessors (41 rows, -O0 -std=gnu++11 -fno-exceptions).
+// AlibabaCloud::OSS SDK accessors (43 rows, -O0 -std=gnu++11 -fno-exceptions).
 // Cohesive single-namespace TU; definitions in firmwareExe .symtab VA order
 // (0x002d7828..0x00371950); class declarations above stay grouped by owner.
 // oss_sdk.cpp holds the remaining OSS classes at identical flags.
@@ -113,15 +113,18 @@ private:
 
 class GetObjectRequest {
 public:
+    void setRange(long long a, long long b);
+    void setRange(long long a, long long b, bool standardMode);
 private:
     uint8_t pad0_[0x40];
-    // setRange(int64,int64) _ZN12AlibabaCloud3OSS16GetObjectRequest8setRangeExx
-    // @0x307f74: strd [this,#64] (first arg @+0x40), strd [this,#72]
-    // (second arg @+0x48), strb #1 [this,#80] (@+0x50); corroborated by
-    // lib_batch9_oss_dtors_pic.cpp upstream range_[2] comment (+0x40).
+    // Upstream range_[2] @+0x40: setRange(i64,i64) stores to +0x40/+0x48,
+    // sets +0x50=1 and clears +0x98; setRange(i64,i64,bool) stores the
+    // bool to +0x98 instead. Corroborated by lib_batch9_oss_dtors_pic.cpp.
     int64_t m_rangeStart; // +0x40, first setRange() argument (range_[0])
     int64_t m_rangeEnd;   // +0x48, second setRange() argument (range_[1])
     bool m_hasRange;      // +0x50, set true by setRange()
+    uint8_t pad1_[0x47];
+    bool m_rangeIsStandardMode; // +0x98
 };
 
 class InventoryConfiguration {
@@ -350,6 +353,14 @@ void AlibabaCloud::OSS::UploadPartRequest::setContentLength(unsigned long long v
 // ADDRESS: FIRMWAREEXE 0x0030b494
 // SYMBOL: _ZNK12AlibabaCloud3OSS17UploadPartRequest4BodyEv
 std::shared_ptr<std::iostream> AlibabaCloud::OSS::UploadPartRequest::Body() const { return m_body; }
+
+// ADDRESS: FIRMWAREEXE 0x00307f74
+// SYMBOL: _ZN12AlibabaCloud3OSS16GetObjectRequest8setRangeExx
+void AlibabaCloud::OSS::GetObjectRequest::setRange(long long a, long long b) { m_rangeStart = a; m_rangeEnd = b; m_hasRange = true; m_rangeIsStandardMode = false; }
+
+// ADDRESS: FIRMWAREEXE 0x00307fac
+// SYMBOL: _ZN12AlibabaCloud3OSS16GetObjectRequest8setRangeExxb
+void AlibabaCloud::OSS::GetObjectRequest::setRange(long long a, long long b, bool standardMode) { m_rangeStart = a; m_rangeEnd = b; m_hasRange = true; m_rangeIsStandardMode = standardMode; }
 
 // ADDRESS: FIRMWAREEXE 0x00328e24
 // SYMBOL: _ZN12AlibabaCloud3OSS21DownloadObjectRequest8setRangeExx
