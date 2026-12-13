@@ -32,8 +32,8 @@ def _resolve_cross():
     try:
         common = subprocess.check_output(
             ['git', '-C', str(ROOT), 'rev-parse', '--git-common-dir'],
-            text=True, stderr=subprocess.DEVNULL).strip()
-    except (OSError, subprocess.CalledProcessError):
+            text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
         common = ''
     if common:
         primary = Path(common)
@@ -58,33 +58,33 @@ class FullStandbyTests(unittest.TestCase):
             out = Path(folder)
             first, second, third, fourth = (out / name for name in ('first', 'second', 'third', 'fourth'))
             environment = dict(os.environ, CROSS_COMPILE=CROSS)
-            subprocess.run([BUILD, first], check=True, capture_output=True, text=True, env=environment)
+            subprocess.run([BUILD, first], check=True, capture_output=True, text=True, env=environment, timeout=120)
             body = (first / 'standby.bin').read_bytes()
             self.assertEqual(len(body), 8400)
             # Exact 100% byte-identical match to stock SRAM standby image (reference_image_sha256).
             self.assertEqual(hashlib.sha256(body).hexdigest(),
                              '4b3d43d353d9419e107d556a2e4ded905ad658a59816ae0c18097b8b67decdca')
-            subprocess.run([BUILD, second, first / 'standby.bin'], check=True, capture_output=True, text=True, env=environment)
+            subprocess.run([BUILD, second, first / 'standby.bin'], check=True, capture_output=True, text=True, env=environment, timeout=120)
             self.assertEqual((first / 'standby.elf').read_bytes(), (second / 'standby.elf').read_bytes())
             self.assertTrue(json.loads((second / 'comparison.json').read_text())['identical'])
             different = bytearray(body); different[-1] ^= 1
             (out / 'different.bin').write_bytes(different)
-            result = subprocess.run([BUILD, third, out / 'different.bin'], capture_output=True, text=True, env=environment)
+            result = subprocess.run([BUILD, third, out / 'different.bin'], capture_output=True, text=True, env=environment, timeout=120)
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             report = json.loads((third / 'comparison.json').read_text())
             self.assertFalse(report['identical'])
             self.assertEqual(report['size_delta'], 0)
             self.assertEqual(report['differing_positions_in_shared_extent'], 1)
             (out / 'longer.bin').write_bytes(body + b'\0')
-            result = subprocess.run([BUILD, fourth, out / 'longer.bin'], capture_output=True, text=True, env=environment)
+            result = subprocess.run([BUILD, fourth, out / 'longer.bin'], capture_output=True, text=True, env=environment, timeout=120)
             self.assertEqual(result.returncode, 1)
             report = json.loads((fourth / 'comparison.json').read_text())
             self.assertFalse(report['identical'])
             self.assertEqual(report['size_delta'], -1)
             self.assertEqual(report['differing_positions_in_shared_extent'], 0)
-            result = subprocess.run([BUILD, first], capture_output=True, text=True, env=environment)
+            result = subprocess.run([BUILD, first], capture_output=True, text=True, env=environment, timeout=120)
             self.assertEqual(result.returncode, 2)
-            symbols = subprocess.check_output([CROSS + 'nm', '-n', first / 'standby.elf'], text=True)
+            symbols = subprocess.check_output([CROSS + 'nm', '-n', first / 'standby.elf'], text=True, timeout=30)
             for address, symbol in [('000220d0', '__bss_start'), ('000220d4', 'standby_dram_state'),
                                     ('0002228c', 'standby_clock_saved_aux'), ('00022290', 'standby_twi_state'),
                                     ('0002229c', '__bss_end')]:
@@ -93,7 +93,7 @@ class FullStandbyTests(unittest.TestCase):
                             '-Wall', '-Wextra', '-I' + str(SOURCE),
                             ROOT / 'tests/release/stock_optee_standby_dram_guest.c',
                             *[first / 'objects' / (name + '.o') for name in ('dram', 'dram-state', 'memory')],
-                            '-o', out / 'guest'], check=True)
+                            '-o', out / 'guest'], check=True, timeout=60)
             subprocess.run(['qemu-arm', out / 'guest'], check=True, timeout=15)
 
 
