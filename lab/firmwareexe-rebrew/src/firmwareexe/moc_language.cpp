@@ -1,11 +1,17 @@
 // TU boundary (consolidation review): moc unit for Language only,
-// -O2 per rebrew-functions.toml, VA-contiguous 0x0026b5d4 (.part.0,
-// 236B LOCAL) + 0x0026b6c0 (qt_static_metacall, 16B HIDDEN) under
-// STT_FILE moc_language.cpp; qt_metacall @0x0026b720 in same TU.
-// Already a single-class moc TU (renamed from ff_batch9_moc26.cpp);
-// kept separate from ff_batch9_moc21.cpp/camera_ui.cpp: merging
-// distinct moc TUs would collapse the -O2 .part.0 split each file
-// pins via its in-TU qt_metacall caller (see ff_batch9_moc21.cpp).
+// project-default -O2 per rebrew-functions.toml (rows carry no cflags
+// override), VA-contiguous 0x0026b5d4 (.part.0, 236B/0xec LOCAL) +
+// 0x0026b6c0 (qt_static_metacall, 16B) under STT_FILE
+// moc_language.cpp (readelf -sW: qt_meta_stringdata_Language
+// 0x3dc210/703B, qt_meta_data_Language 0x3dc4d0/620B follow in the
+// same TU). qt_metacall @0x0026b720 (0x2a B) is bound in
+// moc_metacall.cpp and confirmLanguage @0x0026b6d0 in
+// moc_ui_signals.cpp -- both out of scope, so merging their bodies
+// here would duplicate those symbols. Already a single-class moc TU
+// (renamed from ff_batch9_moc26.cpp); kept separate from
+// ff_batch9_moc21.cpp/camera_ui.cpp: merging distinct moc TUs would
+// collapse the -O2 .part.0 split each file pins via its in-TU
+// qt_metacall caller (see ff_batch9_moc21.cpp).
 
 // moc_language.cpp: Language meta-object TU (qt_static_metacall + qt_metacall,
 // 28 slots incl. confirmLanguage signal). Renamed from ff_batch9_moc26.cpp;

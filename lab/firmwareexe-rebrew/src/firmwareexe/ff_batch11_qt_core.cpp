@@ -5,17 +5,25 @@
 #include <stdint.h>
 
 // TU boundary (consolidation review): mixed-class Qt-core fragment, NOT
-// a single original TU — MainWindow @0x44918, SerialObject async-adjust
-// @0xb6478..0xb6584, AppClient @0x1b1a24/0x1b1b8c. All rows share the
-// Qt -O2 cflags (-std=gnu++11 -ffunction-sections -I qt-4.8.6/include)
-// recorded in rebrew-functions.toml, so they must never merge into the
-// plain -O2 app_client.cpp TU (verified: doStartCheckMd5 drops to
-// SIZE_MISMATCH 152B/188B there without real Qt headers) nor into -O0
-// ffsdk TUs. Canonical class homes (documented, not moved — each needs
-// a `rebrew source rehome` row update plus compatible cflags):
-// MainWindow -> main_window.cpp, SerialObject -> serial_object.cpp,
-// AppClient -> app_client.cpp (with Qt cflags); WaitMovieDialog is a
-// helper declaration only here. Keep as-is until rehome is in scope.
+// a single original TU — MainWindow @0x44918 (0x4e B, flanked by
+// mainUploadFileList 0x44910 in main_window.cpp and doErrorKlipper
+// 0x44968 in ff_batch11_mainwindow.cpp), SerialObject async-adjust
+// @0xb6478..0xb6584 (0x54/0x54/0x62/0x62 B contiguous run, next
+// setIsPrinting 0xb65e8 -- in serial_object.cpp), AppClient
+// @0x1b1a24 (0xbc B; neighbours startCheckMd5 0x1b1a1c..emitCloud-
+// DownloadProgressShow 0x1b1b00 bound in ff_batch11_serial_app.cpp) /
+// @0x1b1b8c (0x66 B). Verified nm -S against firmwareExe .symtab.
+// All rows share the Qt -O2 cflags (-std=gnu++11 -ffunction-sections
+// -I qt-4.8.6/include) recorded in rebrew-functions.toml, so they must
+// never merge into the plain -O2 app_client.cpp TU (verified:
+// doStartCheckMd5 drops to SIZE_MISMATCH 152B/188B there without real
+// Qt headers) nor into -O0 ffsdk TUs. Canonical class homes
+// (documented, not moved — each needs a `rebrew source rehome` row
+// update plus compatible cflags, and rebrew-functions.toml is outside
+// this lane's writable scope): MainWindow -> main_window.cpp,
+// SerialObject -> serial_object.cpp, AppClient -> app_client.cpp
+// (with Qt cflags); WaitMovieDialog is a helper declaration only
+// here. Keep as-is until rehome is in scope.
 enum Machine_Status {
     Machine_Status_Idle = 0
 };

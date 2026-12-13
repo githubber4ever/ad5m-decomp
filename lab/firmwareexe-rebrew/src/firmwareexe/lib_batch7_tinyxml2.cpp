@@ -2,13 +2,21 @@
 #include <stddef.h>
 #include <stdio.h>
 
-// TU boundary (consolidation review): single original tinyxml2.cpp TU
-// (AlibabaCloud::OSS::tinyxml2, -O0 -std=gnu++11 -fno-exceptions per
-// rebrew-functions.toml; 44 bound VAs 0x00315a68..0x00356f8c in one VA
-// cluster under one STT_FILE tinyxml2.cpp). Keep as one file: do not
-// merge -O0 tinyxml2 with -O2 Qt or -O0-fPIC jsoncpp/OSS TUs, do not
-// split per-class (XMLElement/XMLDocument/XMLPrinter share StrPair/
-// MemPoolT/DynArray helpers in this TU).
+// TU boundary (consolidation review): one -O0 fragment of the single
+// original tinyxml2.cpp TU (AlibabaCloud::OSS::tinyxml2, -O0
+// -std=gnu++11 -fno-exceptions per rebrew-functions.toml; 44 bound VAs
+// 0x00315a68..0x00356f70 under STT_FILE tinyxml2.cpp -- verified with
+// nm -S: RootElement 0x315a68 is a weak W instantiation emitted from
+// this TU but linked among OSS-client weak symbols, Visits/D0s are
+// weak W thunks at 0x34e1xx/0x34ea64). The remaining bodies of the same
+// STT_FILE live in tinyxml2.cpp/tinyxml2_extra.cpp (-O0, no
+// -fno-exceptions) and lib_batch8_tinyxml2.cpp /
+// lib_batch9_oss_tinyxml2.cpp (-O0 -fno-exceptions -fPIC) -- all out of
+// this lane's scope, and merging across those flag splits without
+// rebinding file= in rebrew-functions.toml would orphan rows. Keep as
+// one file: do not merge -O0 tinyxml2 with -O2 Qt or -O0-fPIC
+// jsoncpp/OSS TUs, do not split per-class (XMLElement/XMLDocument/
+// XMLPrinter share StrPair/MemPoolT/DynArray helpers in this TU).
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -435,48 +443,12 @@ bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::VisitExit(const XMLDocument &doc)
     return true;
 }
 
-bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::VisitEnter(const XMLDocument &)
-{
-    return true;
-}
-
-bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::VisitEnter(const XMLElement &, const XMLAttribute *)
-{
-    return true;
-}
-
-bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::VisitExit(const XMLElement &)
-{
-    return true;
-}
-
-bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLDeclaration &)
-{
-    return true;
-}
-
-bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLText &)
-{
-    return true;
-}
-
-bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLComment &)
-{
-    return true;
-}
-
-bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLUnknown &)
-{
-    return true;
-}
-
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::CloseElement(bool)
-{
-}
-
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PrintSpace(int)
-{
-}
+// XMLPrinter::VisitEnter/Visit/CloseElement/PrintSpace bodies live in
+// lib_batch8_tinyxml2.cpp/lib_batch9_oss_tinyxml2.cpp (-fPIC split, VA
+// 0x34d6a0..0x34df70, own ADDRESS anchors there); only the weak
+// VisitExit(XMLDocument) 0x34ea84 and CompactMode 0x34ea9c thunks are
+// bound here. Declaration-only below: emitting bodies here would
+// duplicate the lib_batch8 symbols.
 
 // ADDRESS: FIRMWAREEXE 0x0034ea9c
 bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::CompactMode(const XMLElement &element)

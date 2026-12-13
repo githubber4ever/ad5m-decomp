@@ -1,14 +1,20 @@
-// TU boundary (consolidation review): moc_*.cpp unit for GuiderFilament
-// only: qt_static_metacall (.part.1 0x0026d444 + full 0x0026d488) and
-// qt_metacall. Keep moc units separate from class body TUs; GuiderFilament
+// TU boundary (consolidation review): moc unit for GuiderFilament
+// only: qt_static_metacall (.part.1 0x0026d444/0x44 B + full
+// 0x0026d488/0x10 B) under STT_FILE moc_guiderFilament.cpp (readelf
+// -sW: qt_meta_stringdata_GuiderFilament 0x3e09f8/227B,
+// qt_meta_data_GuiderFilament 0x3e0adc/260B in the same TU);
+// qt_metacall @0x0026d4c4/0x2a B is bound in moc_metacall.cpp (out of
+// scope). Keep moc units separate from class body TUs; GuiderFilament
 // body slots live in ff_batch11 CPE/dialog TUs. Superclass is QDialog
 // (see below), not QWidget; do not merge with -O0 or Qt-include TUs.
-// Consolidation verdict (verified): rename to moc_guider_filament.cpp
-// would be the class-owned name, but the file binding in
-// rebrew-functions.toml (ff_batch9_moc20.cpp) cannot change without a
-// `rebrew source rehome`/rename in one change; the sibling qt_metacall
-// definition @0x26d4c4 is bound in moc_metacall.cpp (out of scope), so
-// merging here would duplicate that symbol. Keep name and split as-is.
+// Consolidation verdict (verified): rename to moc_guiderFilament.cpp
+// (the STT_FILE name; note camelCase) would be the class-owned name,
+// but the file binding in rebrew-functions.toml (ff_batch9_moc20.cpp)
+// cannot change without a `rebrew source rehome`/rename in one
+// change, and that toml is outside this lane's writable scope; the
+// sibling qt_metacall definition @0x26d4c4 is bound in
+// moc_metacall.cpp, so merging here would duplicate that symbol.
+// Keep name and split as-is.
 
 struct QMetaObject {
     // Stock _ZN14GuiderFilament16staticMetaObjectE @0x3e09e8, 16B

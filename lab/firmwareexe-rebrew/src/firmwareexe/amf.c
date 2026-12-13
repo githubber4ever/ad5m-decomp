@@ -3,6 +3,19 @@
 #include <stdlib.h>
 #include <string.h>
 
+// TU boundary (consolidation review): single original librtmp amf.c
+// TU (STT_FILE amf.c; verified nm -S VA run 0x2488a8..0x249afc --
+// DecodeInt16..AMF3Prop_Decode contiguous). Bodies here are VA-ordered
+// (21 file=-bound rows + 4 match-lib rows EncodeNamedString
+// 0x248a9c/EncodeNamedBoolean 0x248b70/AMF_Reset 0x24921c/
+// AMFProp_Reset 0x24924c whose toml rows carry no file= binding, so
+// rebrew counts 21 bound rows for 25 ADDRESS anchors). Neighbours
+// EncodeString 0x2489b4..EncodeNamedNumber 0x248ae0, AMF3ReadString
+// 0x248c80..AMF_EncodeEcmaArray 0x248f04, AMF_GetProp 0x248fe0..
+// AMF3Prop_Decode 0x2494f0 are match-lib only (no source body
+// anywhere) -- do not invent bodies here. Already class-owned;
+// project-default -O2 C flags, never merge with -O0/-O2 C++ batches.
+
 typedef struct AVal {
     char *av_val;
     int av_len;
@@ -47,6 +60,11 @@ typedef struct AMFObjectProperty {
     } p_vu;
     int16_t p_UTCoffset;
 } AMFObjectProperty;
+
+// Match-lib only (0x2489b4, no source body); declared up top so
+// AMF_EncodeNamedString (0x248a9c, VA-ordered below) has a prototype.
+char *AMF_EncodeString(char *output, char *outend, const AVal *bv);
+void AMFProp_Reset(AMFObjectProperty *prop);
 
 // ADDRESS: FIRMWAREEXE 0x002488a8
 unsigned short AMF_DecodeInt16(const char *data)
@@ -185,6 +203,28 @@ char *AMF_EncodeBoolean(char *output, char *outend, int bVal)
     return output;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00248a9c
+char *AMF_EncodeNamedString(char *output, char *outend, const AVal *name, const AVal *value)
+{
+    char *p = output;
+    if (p + 2 + name->av_len > outend)
+        return NULL;
+    p = AMF_EncodeInt16(p, outend, name->av_len);
+    memcpy(p, name->av_val, name->av_len);
+    return AMF_EncodeString(p + name->av_len, outend, value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00248b70
+char *AMF_EncodeNamedBoolean(char *output, char *outend, const AVal *name, int bval)
+{
+    char *p = output;
+    if (p + 2 + name->av_len > outend)
+        return NULL;
+    p = AMF_EncodeInt16(p, outend, name->av_len);
+    memcpy(p, name->av_val, name->av_len);
+    return AMF_EncodeBoolean(p + name->av_len, outend, bval);
+}
+
 // ADDRESS: FIRMWAREEXE 0x00248bbc
 void AMFProp_GetName(AMFObjectProperty *prop, AVal *name)
 {
@@ -267,29 +307,10 @@ int AMF3ReadInteger(const char *data, int32_t *valp)
     return i > 2 ? 4 : i + 1;
 }
 
-char *AMF_EncodeString(char *output, char *outend, const AVal *bv);
-void AMFProp_Reset(AMFObjectProperty *prop);
-
-// ADDRESS: FIRMWAREEXE 0x00248a9c
-char *AMF_EncodeNamedString(char *output, char *outend, const AVal *name, const AVal *value)
+// ADDRESS: FIRMWAREEXE 0x00248fdc
+int AMF_CountProp(AMFObject *obj)
 {
-    char *p = output;
-    if (p + 2 + name->av_len > outend)
-        return NULL;
-    p = AMF_EncodeInt16(p, outend, name->av_len);
-    memcpy(p, name->av_val, name->av_len);
-    return AMF_EncodeString(p + name->av_len, outend, value);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00248b70
-char *AMF_EncodeNamedBoolean(char *output, char *outend, const AVal *name, int bval)
-{
-    char *p = output;
-    if (p + 2 + name->av_len > outend)
-        return NULL;
-    p = AMF_EncodeInt16(p, outend, name->av_len);
-    memcpy(p, name->av_val, name->av_len);
-    return AMF_EncodeBoolean(p + name->av_len, outend, bval);
+    return obj->o_num;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024921c
@@ -313,10 +334,4 @@ void AMFProp_Reset(AMFObjectProperty *prop)
         prop->p_vu.p_aval.av_val = NULL;
     }
     prop->p_type = AMF_INVALID;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00248fdc
-int AMF_CountProp(AMFObject *obj)
-{
-    return obj->o_num;
 }
