@@ -546,7 +546,7 @@ def _verify_boot_part(fh, start_lba: int, size_bytes: int) -> dict[str, object]:
         "magic": "ANDROID!",
         "header_version": header_version,
         "page_size": page_size,
-        "board_name": name_raw.rstrip(b"\x00").decode("utf-8", "replace"),
+        "board_name": name_raw.split(b"\x00", 1)[0].decode("utf-8", "replace"),
         "kernel_size": kernel_size,
         "kernel_addr": f"0x{kernel_addr:08x}",
         "ramdisk_size": ramdisk_size,
