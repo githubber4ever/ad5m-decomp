@@ -3,10 +3,12 @@
 
 // Minimal QWidget/QObject stubs: only the members used by the
 // function below (Settings::closeAllWidget).
-// Print::mainDoPrintSetControl (0x13b028) consolidated into
-// ff_batch11_print_wifi.cpp (same -O2 Print TU, Qt layout there);
-// its rebrew-functions.toml binding still names this file, rehome
-// via rebrew tooling once toolchain available -- no definition here.
+// TU boundary: this file now owns only Settings::closeAllWidget
+// (0x7c1b4, original settings.cpp, -O2). Print::mainDoPrintSetControl
+// (0x13b028) consolidated into ff_batch11_print_wifi.cpp (same -O2
+// Print TU, Qt layout there); its rebrew-functions.toml binding
+// still names this file -- rehome via rebrew tooling once the toml
+// is in scope; no definition here.
 class QObject {
 public:
     virtual ~QObject();
@@ -25,8 +27,9 @@ public:
 // MainWindow::guiderPrintResult/showCloudDownloadProgress/setPrinterStatus
 // (0x449e0/0x460a0/0x4bd98) are defined in ff_batch10_ui_core.cpp (same -O2
 // MainWindow TU); their rebrew-functions.toml bindings still name this
-// file -- rehome via rebrew tooling once toolchain available; no
-// definitions remain here.
+// file -- rehome via rebrew tooling once the toml is in scope; no
+// definitions remain here. Those four stale bindings are the only
+// rows still filed under this TU besides closeAllWidget.
 
 // ============================================================
 // Settings::closeAllWidget
