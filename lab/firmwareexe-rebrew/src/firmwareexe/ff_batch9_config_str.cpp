@@ -3,6 +3,112 @@
 #include <stdint.h>
 #include <string>
 
+// Local Qt stubs (mirrors ff_batch11_mainwindow.cpp / ff_batch9_final_o2.cpp
+// pattern): this TU's stored cflags carry no Qt include path, and the real
+// qdebug.h inline ~QDebug teardown does not match firmwareExe, which calls
+// _ZN6QDebugD1Ev out-of-line after the streamed operands. Mangled names
+// below match the real Qt 4.8.6 symbols referenced by the binary.
+enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg, QtSystemMsg };
+namespace Qt { enum CaseSensitivity { CaseInsensitive, CaseSensitive }; }
+
+template<typename Enum>
+class QFlags {
+    int i;
+public:
+    typedef Enum enum_type;
+    inline QFlags() : i(0) {}
+    inline QFlags(Enum f) : i(f) {}
+    inline QFlags(const QFlags &f) : i(f.i) {}
+    inline QFlags &operator=(const QFlags &f) { i = f.i; return *this; }
+    inline operator int() const { return i; }
+};
+class QFlag {
+    int i;
+public:
+    inline QFlag(int v) : i(v) {}
+    inline operator int() const { return i; }
+};
+
+class QIODevice {
+public:
+    enum OpenModeFlag { NotOpen = 0x0000, ReadOnly = 0x0001, WriteOnly = 0x0002,
+        ReadWrite = ReadOnly | WriteOnly, Append = 0x0004, Truncate = 0x0008,
+        Text = 0x0010, Unbuffered = 0x0020 };
+    typedef QFlags<OpenModeFlag> OpenMode;
+};
+
+class QChar {
+public:
+    unsigned short uc;
+    QChar();
+    QChar(char c);
+    QChar(unsigned short u) : uc(u) {}
+};
+
+class QString {
+public:
+    struct Data {
+        int ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+        inline bool deref() { return --ref != 0; }
+        inline void ref_atomic() { ++ref; }
+    };
+    static Data shared_null;
+    Data *d;
+    QString() : d(&shared_null) { d->ref_atomic(); }
+    ~QString() { if (!d->deref()) free(d); }
+    static QString fromAscii(const char *str, int size = -1);
+    static void free(Data *data);
+    inline int size() const { return d->size; }
+    int indexOf(QChar c, int from = 0, Qt::CaseSensitivity cs = Qt::CaseSensitive) const;
+    QString mid(int from, int n = -1) const;
+    int toInt(bool *ok = 0, int base = 10) const;
+};
+
+class QTextStream {
+public:
+    QTextStream(QString *string, QFlags<QIODevice::OpenModeFlag> openMode);
+    ~QTextStream();
+    QTextStream &operator<<(const QString &string);
+    QTextStream &operator<<(char c);
+};
+
+class QDebug {
+    struct Stream {
+        Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
+        QTextStream ts;
+        QString buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+    } *stream;
+public:
+    inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    ~QDebug();
+    inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
+    inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
+};
+inline QDebug qDebug() { return QDebug(QtDebugMsg); }
+
+class QMutex {
+public:
+    enum RecursionMode { NonRecursive, Recursive };
+    explicit QMutex(RecursionMode mode = NonRecursive);
+    ~QMutex();
+    void lock();
+    void unlock();
+    void *d;
+};
+
 namespace ffsdk {
 // Canonical layout per ffsdk.cpp/ff_batch8_config_get.cpp: one
 // pthread_mutex_t (24B on ARM32). Same size as the former opaque
@@ -31,16 +137,27 @@ public:
     Value &operator=(const Value &other);
     std::string asString() const;
     double asDouble() const;
+    int asInt() const;
     void clear();
 };
 }
 
 class Config {
 public:
+    static Config *m_singletonConfig;
     uint8_t raw[0x2f0];
     ffsdk::Mutex m_mutex; // +0x2f0 (last member; lock/unlock take this address)
 
+    static Config *getInstance();
+    void initLogConfig();
+    int getLogLevel();
+    void setLogLevel(int v);
+    int getSelectExtruderTemp();
+    int getOffsetBuild();
+    void setOffsetBuild(int v);
+
     void writeToConfig();
+    Config();
     double getExtruderCalibrationValue();
     void setFilamentType(int v);
     void setFilament(std::string v);
@@ -128,6 +245,8 @@ public:
     void setNetworkDns(const std::string &v);
     std::string getNetworkDns();
 };
+
+Config *Config::m_singletonConfig;
 
 // ADDRESS: FIRMWAREEXE 0x000ec934
 void Config::initRootConfig()
@@ -911,4 +1030,82 @@ void OrcaServer::doCircleFanControl(std::string a, std::string b)
 void OrcaServer::doCalibration(std::string a, std::string b)
 {
     MainWindow::instMainWindow->mainDoCalibration(a, b);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f747c
+// SYMBOL: _ZN6Config11getInstanceEv
+Config *Config::getInstance()
+{
+    static QMutex protectedMutex;
+    protectedMutex.lock();
+    if (m_singletonConfig == 0) {
+        m_singletonConfig = new Config();
+    }
+    protectedMutex.unlock();
+    return m_singletonConfig;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ed67c
+// SYMBOL: _ZN6Config13initLogConfigEv
+void Config::initLogConfig()
+{
+    Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);
+    Json::Value &log = *reinterpret_cast<Json::Value *>(raw + 0x020);
+    if (root.isMember("log")) {
+        log = root["log"];
+    } else {
+        setLogLevel(1);
+        setLogSaveDir("/opt/test.log");
+    }
+    getLogLevel();
+    std::string logDir = getLogSaveDir();
+    (void)logDir;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ee260
+// SYMBOL: _ZN6Config21getSelectExtruderTempEv
+int Config::getSelectExtruderTemp()
+{
+    m_mutex.lock();
+    QString s = QString::fromAscii(getSelectExtruder().c_str(), -1);
+    int result = 265;
+    if (s.size() == 7) {
+        int from = s.indexOf(QChar('-'), 0, Qt::CaseSensitive) + 1;
+        int to = s.indexOf(QChar('-'), 0, Qt::CaseSensitive);
+        result = s.mid(from, to - from - 1).toInt(0, 10);
+    }
+    m_mutex.unlock();
+    return result;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f353c
+// SYMBOL: _ZN6Config14setOffsetBuildEi
+void Config::setOffsetBuild(int v)
+{
+    m_mutex.lock();
+    qDebug() << "../source/config/Config.cpp" << "setOffsetBuild";
+    Json::Value &general = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
+    *reinterpret_cast<int *>(raw + 0x08c) = v;
+    general["buildOffset"] = Json::Value(v);
+    (*reinterpret_cast<Json::Value *>(raw + 0x000))["general"] = Json::Value(general);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f36bc
+// SYMBOL: _ZN6Config14getOffsetBuildEv
+int Config::getOffsetBuild()
+{
+    m_mutex.lock();
+    qDebug() << "../source/config/Config.cpp" << "getOffsetBuild";
+    Json::Value &general = *reinterpret_cast<Json::Value *>(raw + 0x0b0);
+    if (general.isMember("buildOffset")) {
+        *reinterpret_cast<int *>(raw + 0x08c) = general["buildOffset"].asInt();
+    } else {
+        m_mutex.unlock();
+        setOffsetBuild(0);
+        m_mutex.lock();
+    }
+    m_mutex.unlock();
+    return *reinterpret_cast<int *>(raw + 0x08c);
 }
