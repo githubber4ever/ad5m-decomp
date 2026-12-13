@@ -884,8 +884,8 @@ public:
     float m_xLimit;
     float m_yLimit;
     float m_zLimit;
-    float m_unk40;                // +0x40: zeroed with mesh in preAutoCalibration (0x7ac32)
-    float m_unk44;                // +0x44: zeroed with mesh in preAutoCalibration (0x7ac34)
+    float m_recommendX;           // +0x40: zeroed in preAutoCalibration (0x7ac32); named after doRecommendX slot (ff_batch9_app_o2b.cpp)
+    float m_recommendY;           // +0x44: zeroed in preAutoCalibration (0x7ac34); named after doRecommendY slot (ff_batch9_app_o2b.cpp)
     int m_remainSeconds;          // +0x48: countdown decremented/formatted mm:ss in doRemainTime (0x7935e), set 140 in on_start_clicked
     MeshPoint m_mesh[25];
     QLabel *m_meshLabels[25];

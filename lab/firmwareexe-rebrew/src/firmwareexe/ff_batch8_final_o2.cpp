@@ -64,6 +64,13 @@ public:
     void setChecked(bool checked);
 };
 
+// QCheckBox at same offsets verified in ff_batch11_print_wifi.cpp
+// ShowFileList layout (m_checkBox +0x74, m_selectedList +0x14,
+// m_bSelectMode +0xd8). QCheckBox derives QAbstractButton; setChecked/
+// setVisible vslots unchanged, so ARM codegen identical.
+class QCheckBox : public QAbstractButton {
+};
+
 namespace ffsdk {
 class Mutex {
 public:
@@ -79,11 +86,11 @@ public:
 class ShowFileList {
 public:
     uint8_t pad0[0x14];
-    QList<QString> m_selected;      // +0x14
+    QList<QString> m_selectedList;  // +0x14 (ff_batch11_print_wifi.cpp)
     uint8_t pad1[0x5c];
-    QAbstractButton *m_checks[6];   // +0x74 .. +0x8c
+    QCheckBox *m_checkBox[6];       // +0x74 .. +0x8c (ff_batch11_print_wifi.cpp)
     uint8_t pad2[0x4c];
-    bool m_selectMode;              // +0xd8
+    bool m_bSelectMode;             // +0xd8 (ff_batch11_print_wifi.cpp)
 
     void refreshCheckBox(int idx, const QString &name);
 };
@@ -94,12 +101,12 @@ void ShowFileList::refreshCheckBox(int idx, const QString &name)
 {
     if ((unsigned int)idx > 5)
         return;
-    if (!m_selectMode) {
-        m_checks[idx]->setVisible(false);
+    if (!m_bSelectMode) {
+        m_checkBox[idx]->setVisible(false);
         return;
     }
-    m_checks[idx]->setChecked(m_selected.indexOf(name) >= 0);
-    m_checks[idx]->setVisible(true);
+    m_checkBox[idx]->setChecked(m_selectedList.indexOf(name) >= 0);
+    m_checkBox[idx]->setVisible(true);
 }
 
 // ============================================================
