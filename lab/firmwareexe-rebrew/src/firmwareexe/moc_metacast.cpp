@@ -114,6 +114,9 @@ public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    void *d_ptr; // +0x04 (QObject size 0x08 on ARM32; keeps NimManager
+                 // pad_reg/m_s1c at canonical +0x08/+0x1c, matching
+                 // nim_manager.cpp / moc_meta_object.cpp stubs)
 };
 
 class QWidget : public QObject {
