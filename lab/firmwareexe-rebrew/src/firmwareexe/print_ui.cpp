@@ -3,6 +3,7 @@
 #include <string>
 
 class QString;
+class QPushButton;
 
 struct QMetaObject {
     const QMetaObject *superdata;
@@ -232,8 +233,12 @@ struct Ui_Print {
     QWidget *btnLed;       // +0x114 (ff_batch10_ui_core.cpp Ui::Print)
     uint8_t pad_118[0x04];
     QLabel *tvocLabel;     // +0x11c (ff_batch10_ui_core.cpp Ui::Print)
-    uint8_t pad_120[0x44];
-    QLabel *labelLayer;  // +0x164
+    uint8_t pad_120[0x140 - 0x120];
+    QWidget *widgetTwo;  // +0x140 (ff_batch11_print_wifi.cpp Ui_Print::setupUi)
+    uint8_t pad_144[0x164 - 0x144];
+    QLabel *labelLayer;  // +0x164 (getLayerValue text() below)
+    uint8_t pad_168[0x1b0 - 0x168];
+    QPushButton *back;   // +0x1b0 (ff_batch11_print_wifi.cpp Ui_Print::setupUi)
 };
 
 // ff_batch11_print_wifi.cpp PrintSetInfo (included Qt headers there);

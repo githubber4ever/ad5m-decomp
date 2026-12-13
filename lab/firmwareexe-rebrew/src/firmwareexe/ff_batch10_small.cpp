@@ -149,8 +149,12 @@ struct region_domains {
 // _ZN6Config18TEST_BOOTSTRAP_URLE @0x6a1f7c (4B .bss) and
 // _ZN6Config21DEFAULT_BOOTSTRAP_URLE @0x6a1f80 (4B .bss): old-ABI
 // std::string statics (single pointer), decoded in getBootstrapUrl
-// (r1=0x6a1f7c when m_useDefault, else m_bootstrapUrl+0x270; empty
+// (r1=0x6a1f7c when m_updateTestEnv, else m_bootstrapUrl+0x270; empty
 // fallback loads 0x6a1f80). Defined as Config statics below.
+// +0x2a8 bool is canonical m_updateTestEnv (ff_batch7_controllers.cpp
+// Config::getUpdateTestEnv ldrb [this+0x2a8]; ff_batch8_config_set.cpp
+// typed view) selecting TEST_BOOTSTRAP_URL below; +0x2a9 is adjacent
+// m_manualEnvLock (Config::getManualEnvLock).
 
 class Config {
 public:
@@ -168,8 +172,9 @@ public:
     std::string m_s4;           // +0x284
     uint8_t pad288[0x08];
     Json::Value m_json;         // +0x290
-    bool m_useDefault;          // +0x2a8
-    uint8_t pad2a9[0x47];
+    bool m_updateTestEnv;       // +0x2a8 (was m_useDefault)
+    bool m_manualEnvLock;       // +0x2a9
+    uint8_t pad2aa[0x46];       // +0x2aa..+0x2ef
     ffsdk::Mutex m_mutex;       // +0x2f0
 
     static std::string TEST_BOOTSTRAP_URL;
@@ -201,7 +206,7 @@ std::string Config::DEFAULT_BOOTSTRAP_URL;
 std::string Config::getBootstrapUrl()
 {
     m_mutex.lock();
-    std::string url = m_useDefault ? TEST_BOOTSTRAP_URL : m_bootstrapUrl;
+    std::string url = m_updateTestEnv ? TEST_BOOTSTRAP_URL : m_bootstrapUrl;
     m_mutex.unlock();
     if (url.empty()) {
         url = DEFAULT_BOOTSTRAP_URL;
