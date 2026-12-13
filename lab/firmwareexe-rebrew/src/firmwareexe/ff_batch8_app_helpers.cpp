@@ -252,8 +252,9 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x001a9ca4
 // SYMBOL: _ZN17GlobalApplicationD1Ev
-// ADDRESS: FIRMWAREEXE 0x001a9cc0
-// SYMBOL: _ZN17GlobalApplicationD0Ev
+// D0 @0x001a9cc0 (_ZN17GlobalApplicationD0Ev) is generated from this
+// definition; stacking a second anchor names the same declaration
+// twice and rebrew skips the D0 record (cf. ff_batch8_ffsdk2.cpp).
 GlobalApplication::~GlobalApplication()
 {
 }
@@ -266,8 +267,9 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0025d740
 // SYMBOL: _ZN14OssLogUploaderD1Ev
-// ADDRESS: FIRMWAREEXE 0x0025d75c
-// SYMBOL: _ZN14OssLogUploaderD0Ev
+// D0 @0x0025d75c (_ZN14OssLogUploaderD0Ev) is generated from this
+// definition; stacking a second anchor names the same declaration
+// twice and rebrew skips the D0 record (cf. ff_batch8_ffsdk2.cpp).
 OssLogUploader::~OssLogUploader()
 {
     cancel();
