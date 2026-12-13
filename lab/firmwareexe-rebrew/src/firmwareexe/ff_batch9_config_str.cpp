@@ -1127,17 +1127,17 @@ void Config::initLogConfig()
 // SYMBOL: _ZN6Config21getSelectExtruderTempEv
 int Config::getSelectExtruderTemp()
 {
-    m_mutex.lock();
+    // Stock releases m_mutex before calling getSelectExtruder(), which
+    // locks the same non-recursive mutex itself; holding it here would
+    // self-deadlock (and stock never unlocks on the size==7 path).
     QString s = QString::fromAscii(getSelectExtruder().c_str(), -1);
     int result = 265;
     if (s.size() == 7) {
         int from = s.indexOf(QChar('-'), 0, Qt::CaseSensitive) + 1;
         int to = s.indexOf(QChar('-'), 0, Qt::CaseSensitive);
         result = s.mid(from, s.size() - to - 1).toInt(0, 10);
-        m_mutex.unlock();
         return result;
     }
-    m_mutex.unlock();
     return result;
 }
 
