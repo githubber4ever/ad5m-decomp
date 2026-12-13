@@ -11,6 +11,12 @@
 // Flags: -O0 -std=gnu++11 -fno-exceptions -fPIC (rebrew-functions.toml).
 // Sibling lib_batch9_oss_ctors_cm.cpp is the non-PIC variant; keep PIC
 // and non-PIC ctor TUs separate, do not merge.
+// Canonical class hierarchy (ServiceRequest pure virtuals, OssRequest
+// slots) lives in lib_batch9_oss_ctors_def_pic.cpp; this TU's _VBaseC/
+// _VBaseM splits are codegen shims for the PIC copy/move ctors only and
+// do not restate member names/types, so no field is renamed here
+// without re-verifying every ctor below (offsets are evidence, names
+// are not attested in .symtab for these members).
 namespace AlibabaCloud {
 namespace OSS {
 

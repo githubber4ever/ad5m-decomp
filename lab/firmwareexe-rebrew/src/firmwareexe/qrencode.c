@@ -31,11 +31,29 @@ typedef enum {
     QR_ECLEVEL_H
 } QRecLevel;
 
+// Canonical node types per sibling lib_batch7_qrencode.c (upstream
+// qrinput.c: QRinput_List/QRinput_InputList). Only head/tail pointer
+// slots are touched by this TU (getVersion/getErrorCorrectionLevel read
+// version/level; Struct_setParity writes parity), so the typed
+// pointers keep sizeof/offsets identical.
+typedef struct _QRinput_List {
+    int mode;
+    int size;
+    unsigned char *data;
+    void *bstream;
+    struct _QRinput_List *next;
+} QRinput_List;
+
+typedef struct _QRinput_InputList {
+    struct _QRinput *input;
+    struct _QRinput_InputList *next;
+} QRinput_InputList;
+
 typedef struct _QRinput {
     int version;
     QRecLevel level;
-    void *head;
-    void *tail;
+    QRinput_List *head;
+    QRinput_List *tail;
     int mqr;
     int fnc1;
     unsigned char appid;
@@ -44,8 +62,8 @@ typedef struct _QRinput {
 typedef struct _QRinput_Struct {
     int size;
     int parity;
-    void *head;
-    void *tail;
+    QRinput_InputList *head;
+    QRinput_InputList *tail;
 } QRinput_Struct;
 
 typedef struct {

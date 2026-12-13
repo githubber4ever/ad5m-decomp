@@ -150,7 +150,10 @@ public:
     virtual int stop();  // _ZTVN5ffsdk13NetworkServerE slot 5
     unsigned int maxConnection();
     void setMaxConnection(int n);
-    static unsigned int crcTable[256]; // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808, .bss, 1024B
+    // Canonical spelling per ffsdk.cpp / ff_batch9_o0_sdk2.cpp
+    // (uint32_t == unsigned int on ARM32 ILP32); definition lives in
+    // ffsdk.cpp, decl only here.
+    static uint32_t crcTable[256]; // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808, .bss, 1024B
     static unsigned int crc32(const char *buf, int len);
 };
 
@@ -218,15 +221,43 @@ int ffsdk::Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *ar
 // cloudClientThreadFunc has no .symtab symbol; declare the real one.
 extern void *threadStatus(void *arg);
 
-// Canonical head in ff_batch8_final_o0.cpp / ff_batch8_cloud_upserver.cpp
-// (NetworkManager* +0x00, mutexes +0x38/+0xe0/+0xfc, callbacks from +0x114,
-// m_thread +0x17c, m_attr +0x180). This TU only evidences the tail;
-// pad covers +0x00..0x17b with no intervening member access.
+// Canonical head in ff_batch8_cloud_upserver.cpp (NetworkManager* +0x00,
+// mutexes +0x38/+0xe0/+0xfc, callbacks from +0x114, m_thread +0x17c,
+// m_attr +0x180). The full evidenced member spelling below replaces the
+// former pad[0x17c] (same offsets/sizeof; this TU accesses only the tail,
+// so codegen is unchanged). PrinterInfo/PrinterStatus typed as opaque
+// byte arrays of canonical sizeof (0x30/0x90) here: no member of either
+// is accessed in this TU, and spelling their string/vector members would
+// add ctor/dtor calls to nothing. StatusRsp is fwd-declared only for the
+// +0x114 callback signature (as in ffupserver.cpp).
+struct StatusRsp;
+
+class NetworkManager;
+
 class CloudClient {
 public:
-    uint8_t pad[0x17c];
-    pthread_t m_thread;      // +0x17c
-    pthread_attr_t m_attr;   // +0x180
+    NetworkManager *m_netMgr;                     // +0x00
+    std::string m_baseUrl;                        // +0x04
+    uint8_t m_printerInfo[0x30];                  // +0x08 (PrinterInfo, ff_batch8_cloud_upserver.cpp)
+    pthread_mutex_t m_infoMutex;                  // +0x38 (0x18 -> +0x50)
+    uint8_t m_status[0x90];                       // +0x50 (PrinterStatus, canonical)
+    pthread_mutex_t m_statusMutex;                // +0xe0 (0x18 -> +0xf8)
+    int m_interval;                               // +0xf8
+    pthread_mutex_t m_intervalMutex;              // +0xfc (0x18 -> +0x114)
+    void (*m_notifyCb)(void *, StatusRsp *);      // +0x114
+    void *m_notifyCtx;                            // +0x118
+    pthread_mutex_t m_notifyMutex;                // +0x11c (0x18 -> +0x134)
+    bool m_connStatus;                            // +0x134
+    uint8_t pad_135[3];
+    void (*m_connCb)(void *);                     // +0x138
+    void *m_connCtx;                              // +0x13c
+    pthread_mutex_t m_connMutex;                  // +0x140 (0x18 -> +0x158)
+    void (*m_snapCb)(void *, std::string &);      // +0x158
+    void *m_snapCtx;                              // +0x15c
+    std::string m_snapshot;                       // +0x160
+    pthread_mutex_t m_snapMutex;                  // +0x164 (0x18 -> +0x17c)
+    pthread_t m_thread;                           // +0x17c
+    pthread_attr_t m_attr;                        // +0x180
 
     int run();
 };
@@ -279,16 +310,45 @@ size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, v
 
 namespace ffupserver {
 
+// Canonical CheckParam/DownloadParam per ff_batch8_cloud_upserver.cpp /
+// ff_batch10_o0_sdk2.cpp (PkgVersionInfo hdrVersion 0x1c at +0x14,
+// versions vector 12B at +0x30). Members spelled with the same types
+// those TUs evidence; PkgVersionInfo's own members are not accessed
+// here, so it stays an opaque 0x1c block. Sizeof unchanged (0x3c).
+// The operator= decl is kept: checkUpdate assigns m_checkParam = param.
+struct PkgVersionInfo {
+    uint8_t pad[0x1c]; // PackageType type, major/minor/patch/appId/platform, time_t buildTime
+};
+
 struct CheckParam {
-    uint8_t pad[0x3c];
+    std::string sn;                       // +0x00
+    std::string vid;                      // +0x04
+    std::string pid;                      // +0x08
+    std::string name;                     // +0x0c
+    std::string oemName;                  // +0x10
+    PkgVersionInfo hardwareVersion;       // +0x14 (0x1c -> +0x30)
+    std::vector<PkgVersionInfo> versions; // +0x30 (12B -> +0x3c)
     CheckParam &operator=(const CheckParam &other);
 };
 
-// Size: ff_batch8_cloud_upserver.cpp PackageUpdateInfo is 0x18;
-// ff_batch10_o0_sdk2.cpp spells 0x10. Kept 0x18 here: UpdateServerImpl
-// offsets below (checkCb +0x7c) are bound to this TU, unchanged either way.
+struct DownloadParam {
+    std::string vid;       // +0x8c (member offset in UpdateServerImpl)
+    std::string pid;
+    std::string sessionId;
+    uint8_t pkgs[0x0c];    // vector<PkgDownloadInfo>, 12B (no access here)
+}; // 0x18
+
+// Canonical PackageUpdateInfo per ff_batch8_cloud_upserver.cpp (0x18:
+// int code, string msg/sessionId, vector pkgs 12B). The 0x10 spelling
+// in ff_batch10_o0_sdk2.cpp/ffupserver.cpp omits the +0x14 word; 0x18
+// here is sizeof-evidence and does not affect offsets in this TU.
+struct PackageInfo;
+
 struct PackageUpdateInfo {
-    uint8_t pad[0x18];
+    int code;                            // +0x00
+    std::string msg;                     // +0x04
+    std::string sessionId;               // +0x08
+    std::vector<PackageInfo> pkgs;       // +0x0c (12B -> +0x18)
     PackageUpdateInfo();
     ~PackageUpdateInfo();
 };
@@ -308,7 +368,7 @@ public:
     pthread_mutex_t m_checkMutex;                                        // +0x60 (0x18 -> +0x78)
     pthread_t m_checkThread;                                             // +0x78
     std::function<void(const PackageUpdateInfo &)> m_checkCb;          // +0x7c (16B -> +0x8c)
-    uint8_t m_downloadParam[0x18];                                       // +0x8c (DownloadParam, ff_batch8_cloud_upserver.cpp)
+    DownloadParam m_downloadParam;                                       // +0x8c (0x18 -> +0xa4)
     std::function<void(int, const std::string &)> m_downloadCb;          // +0xa4
     std::function<void(int, double, double)> m_downloadProgressCb;       // +0xb4
     pthread_mutex_t m_downloadMutex;                                     // +0xc4 (0x18 -> +0xdc)

@@ -17,6 +17,12 @@
 // _ZTI8PreBuild->_ZTI7QDialog, _ZTI11NetworkWifi->_ZTI7QDialog,
 // _ZTI10MainWindow->_ZTI11QMainWindow); the empty QDialog/QMainWindow
 // stubs add no data members, so every member offset is unchanged.
+// The QObject/QWidget/QAbstractButton stubs are a local projection of
+// the Qt 4.8.6 hierarchy (cf. ff_batch9_qwidget_thunks.cpp) and the
+// real headers are not on this TU's recorded include path
+// (rebrew-functions.toml default flags, no Qt -I), so they are kept
+// here rather than replaced: a __has_include fallback as in
+// ff_batch9_moc10.cpp would never select the real headers here.
 
 class QObject {
 public:
@@ -52,6 +58,12 @@ class QMainWindow : public QWidget {
 class QAbstractButton : public QWidget {
 public:
     void setChecked(bool checked);
+    // QWidget::setVisible at vtable +0x34 (slot 13 in this stub's
+    // projection, declared on QWidget above). Re-declaring it here is
+    // non-virtual hiding: same mangled call, same vslot, no codegen
+    // change; added so btnCopy/btnSwitch reads do not depend on the
+    // QWidget declaration alone.
+    void setVisible(bool visible);
 };
 
 class QCheckBox : public QAbstractButton {
@@ -87,6 +99,9 @@ public:
 };
 
 class Home : public QDialog { // _ZTI4Home base _ZTI7QDialog (ff_batch9_moc17.cpp _ZTV4Home)
+// No data members accessed in this TU; canonical head (ff_batch11_print_wifi.cpp
+// ShowFileList m_selectedList +0x14 etc.) is not spelled here to avoid
+// adding members no function in this TU touches.
 public:
     void on_extruderL_clicked();
     void on_platform_clicked();
@@ -133,10 +148,16 @@ void Home::on_ossInfo_clicked()
 
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
+    // Canonical head per ff_batch11_print_wifi.cpp ShowFileList:
+    // QList<QString> m_selectedList +0x14 (4B), pad +0x18 (8B), vector
+    // m_queue +0x20 (12B) -> m_fromWhere +0x2c. Typed as opaque bytes
+    // here: no member before +0x2c is accessed in this TU.
     uint8_t pad0[0x28];
-    int m_fromWhere;           // +0x2c
+    int m_fromWhere;           // +0x2c (canonical, ff_batch11_print_wifi.cpp)
+    // +0x30..+0x33 m_bSubDir/m_bPreBuildCopy, +0x38 m_curPath, +0x44
+    // m_clickBtns[6], +0x5c m_bgFrames[6] (canonical) -- not accessed here.
     uint8_t pad1[0x44];
-    QCheckBox *m_checkBox[6];  // +0x74..0x88
+    QCheckBox *m_checkBox[6];  // +0x74..0x88 (canonical)
 
     void initLocalFileWidget();
     void initUsbFileWidget();
@@ -181,14 +202,18 @@ void ShowFileList::flashUDiskFileList(bool)
 // ============================================================
 
 struct Ui_PreBuild {
+    // Canonical per ff_batch11_print_wifi.cpp Ui_PreBuild (btnBoxLevel
+    // +0x18). btnCopy at +0x08 is this TU's evidenced slot
+    // (flashCopyButton loads ui+8 then calls setVisible); widget at
+    // +0x0c..+0x17 unattested here.
     uint8_t pad[0x08];
-    QPushButton *btnCopy; // +0x08 (ff_batch11_print_wifi.cpp Ui_PreBuild subset: btnBoxLevel +0x18)
+    QPushButton *btnCopy; // +0x08
 };
 
 class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog
 public:
     uint8_t pad0[0x10];
-    Ui_PreBuild *ui; // +0x14 (QWidget vptr+QObject dpointer; ff_batch11_print_wifi.cpp Ui_PreBuild *ui +0x14)
+    Ui_PreBuild *ui; // +0x14 (canonical, ff_batch11_print_wifi.cpp PreBuild ui +0x14)
 
     void sig_endUncompress();
     void on_btnBoxLevel_clicked();
@@ -373,7 +398,8 @@ public:
     uint8_t pad0[0x24];
     bool m_connectStatus; // +0x28 (canonical NimManager layout, nim_manager.cpp; QObject vptr at +0)
     bool m_kickout;       // +0x29 (nim_manager.cpp doKickout)
-    uint8_t pad1[0x0a];
+    uint8_t pad2[0x0a]; // +0x2a..+0x33; canonical nim_manager.cpp has
+    // m_b30 bool at +0x30 here (ff_batch10_net_cloud sendP2PDataMsg toggle)
     bool m_delayLogin;    // +0x34 (nim_manager.cpp delayLogin)
 
     void sigNimLoginFailed();

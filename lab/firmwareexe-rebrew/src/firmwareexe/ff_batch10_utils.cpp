@@ -3,8 +3,12 @@
 // 0x216b18 through split 0x216f20 in VA order, all 9 same flags - see
 // rebrew-functions.toml). Distinct from ffsdk::Utils (-O0, ff_batch8_ffsdk2.cpp
 // Utils.cpp block) and from Utils::isThreadExists 0x216f0c bound to
-// ff_batch7_controllers.cpp (-O2); not merged here (binding-owned elsewhere).
-// Do not merge with -O0 ffsdk TUs.
+// ff_batch7_controllers.cpp (-O2, Utils::isThreadExists declared there);
+// not merged here, and not redeclared here (binding-owned elsewhere).
+// Do not merge with -O0 ffsdk TUs: ::Utils (-O2 std::string helpers) and
+// ffsdk::Utils (-O0, ff_batch8_ffsdk2.cpp) are distinct classes with
+// distinct mangling (_ZN5Utils... vs _ZN5ffsdk5Utils...); neither is a
+// duplicate declaration of the other.
 
 #include <stdint.h>
 #include <stddef.h>
