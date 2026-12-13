@@ -241,8 +241,7 @@ public:
 // SYMBOL: _ZN4Json8Features3allEv
 Json::Features Json::Features::all()
 {
-    Features features;
-    return features;
+    return Features();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b6584
