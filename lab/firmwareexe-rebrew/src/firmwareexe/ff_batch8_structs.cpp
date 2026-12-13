@@ -28,19 +28,25 @@
 // Bodies compile to stored sizes at -O0; unskip via `rebrew source
 // rename <VA> <plain-name>` (metadata-side fix, not a source change).
 
+// Canonical names from CloudClient::registerPrinter
+// (0x002c7534): JSON keys in .rodata mapped 1:1 to offsets (+0x00
+// RegistrationCode, +0x04 PrinterName, +0x08 Vid, +0x0c Pid, +0x10
+// SN, +0x14 MAC, +0x18 PrinterType, +0x1c Measure, +0x20
+// ExtruderCount int, +0x24 ExtruderSepCount int, +0x28 Version,
+// +0x2c AuthToken; sizeof 0x30). Layout/types unchanged.
 struct PrinterInfo {
-    std::string s0;
-    std::string s1;
-    std::string s2;
-    std::string s3;
-    std::string s4;
-    std::string s5;
-    std::string s6;
-    std::string s7;
-    int i8;
-    int i9;
-    std::string s10;
-    std::string s11;
+    std::string registrationCode;  // +0x00
+    std::string printerName;       // +0x04
+    std::string vid;               // +0x08
+    std::string pid;               // +0x0c
+    std::string sn;                // +0x10
+    std::string mac;               // +0x14
+    std::string printerType;       // +0x18
+    std::string measure;           // +0x1c
+    int extruderCount;             // +0x20
+    int extruderSepCount;          // +0x24
+    std::string version;           // +0x28
+    std::string authToken;         // +0x2c
 
     PrinterInfo();
     PrinterInfo &operator=(const PrinterInfo &other);
@@ -52,50 +58,65 @@ PrinterInfo::PrinterInfo() {}
 
 // Canonical layout per ff_batch9_o0_sdk.cpp (same 0x70 size; the old
 // opaque pad hid the string/int members the defaulted copy ops touch).
+// Names from status2json (0x002c875c): JSON keys mapped 1:1 to
+// PrinterStatus detail offsets (absolute: +0x1c PrinterName, +0x20
+// RegistrationCode, +0x24 FirmwareVersion, +0x28 PrinterType, +0x2c
+// Measure, +0x30 IPAddress, +0x34 Door int, +0x38 Filament int, +0x3c
+// CumulativeFilament int-as-double, +0x40 JobId, +0x44 JobStatus,
+// +0x48 JobErrorCode int, +0x4c GcodePath, +0x50 GcodeName, +0x54
+// TmpModel, +0x58 Support, +0x5c PrintProgress int-as-double, +0x60
+// Duration int, CurTemps/TargetTemps int arrays at +0x48/+0x50,
+// +0x58 PlatformCurTemp int, +0x5c PlatformTargetTemp int, +0x60
+// DownloadProgress, +0x64 EstimateTime, +0x68 EstimateLengthRight,
+// +0x6c EstimateLengthLeft, all int-as-double). Types/offsets unchanged.
 struct StatusDetail {
-    std::string s0;  // +0x00
-    std::string s1;  // +0x04
-    std::string s2;  // +0x08
-    std::string s3;  // +0x0c
-    std::string s4;  // +0x10
-    std::string s5;  // +0x14
-    int i6;          // +0x18
-    int i7;          // +0x1c
-    int i8;          // +0x20
-    std::string s9;  // +0x24
-    std::string s10; // +0x28
-    int i11;         // +0x2c
-    std::string s12; // +0x30
-    std::string s13; // +0x34
-    std::string s14; // +0x38
-    std::string s15; // +0x3c
-    int i16;         // +0x40
-    int i17;         // +0x44
+    std::string printerName;       // +0x00
+    std::string registrationCode;  // +0x04
+    std::string firmwareVersion;   // +0x08
+    std::string printerType;       // +0x0c
+    std::string measure;           // +0x10
+    std::string ipAddress;         // +0x14
+    int door;                      // +0x18
+    int filament;                  // +0x1c
+    int cumulativeFilament;        // +0x20
+    std::string jobId;             // +0x24
+    std::string jobStatus;         // +0x28
+    int jobErrorCode;              // +0x2c
+    std::string gcodePath;         // +0x30
+    std::string gcodeName;         // +0x34
+    std::string tmpModel;          // +0x38
+    std::string support;           // +0x3c
+    int printProgress;             // +0x40
+    int duration;                  // +0x44
     struct Pair { int a; int b; };
-    Pair d18;        // +0x48
-    Pair d19;        // +0x50
-    int i20;         // +0x58
-    int i21;         // +0x5c
-    int i22;         // +0x60
-    int i23;         // +0x64
-    int i24;         // +0x68
-    int i25;         // +0x6c (sizeof = 0x70)
+    Pair curTemps;                 // +0x48 (CurTemps int array)
+    Pair targetTemps;              // +0x50 (TargetTemps int array)
+    int platformCurTemp;           // +0x58
+    int platformTargetTemp;        // +0x5c
+    int downloadProgress;          // +0x60
+    int estimateTime;              // +0x64
+    int estimateLengthRight;       // +0x68
+    int estimateLengthLeft;        // +0x6c (sizeof = 0x70)
     StatusDetail();
     StatusDetail(const StatusDetail &other);
     ~StatusDetail();
     StatusDetail &operator=(const StatusDetail &other);
 };
 
+// Names from status2json outer object (0x002c875c): +0x00
+// RegistrationCode, +0x04 SN, +0x08 MAC, +0x0c AuthToken, +0x10
+// Status, +0x14 ErrorCode int, +0x18 Message; detail @ +0x1c;
+// s7@+0x8c serialized as Snapshot (0x002c9074). Types unchanged.
 struct PrinterStatus {
-    std::string s0;
-    std::string s1;
-    std::string s2;
-    std::string s3;
-    std::string s4;
-    int i5;
-    std::string s6;
-    StatusDetail detail;
-    std::string s7;
+    std::string registrationCode;  // +0x00
+    std::string sn;                // +0x04
+    std::string mac;               // +0x08
+    std::string authToken;         // +0x0c
+    std::string status;            // +0x10
+    int errorCode;                 // +0x14
+    std::string message;           // +0x18
+    StatusDetail detail;           // +0x1c (0x70)
+    std::string snapshot;          // +0x8c (sizeof = 0x90)
 
     PrinterStatus();
     PrinterStatus(const PrinterStatus &other);
@@ -108,14 +129,17 @@ PrinterStatus::PrinterStatus() {}
 
 // ADDRESS: FIRMWAREEXE 0x002ca2b8
 // SYMBOL: _ZN11PrinterInfoaSERKS_
-PrinterInfo &PrinterInfo::operator=(const PrinterInfo &other) { s0=other.s0; s1=other.s1; s2=other.s2; s3=other.s3; s4=other.s4; s5=other.s5; s6=other.s6; s7=other.s7; i8=other.i8; i9=other.i9; s10=other.s10; s11=other.s11; return *this; }
+PrinterInfo &PrinterInfo::operator=(const PrinterInfo &other) { registrationCode=other.registrationCode; printerName=other.printerName; vid=other.vid; pid=other.pid; sn=other.sn; mac=other.mac; printerType=other.printerType; measure=other.measure; extruderCount=other.extruderCount; extruderSepCount=other.extruderSepCount; version=other.version; authToken=other.authToken; return *this; }
 
+// Names from parseRsp (0x002c930c): Data object keys JobId/
+// GcodePath/GcodeName/TmpModel/Support at +0x00/+0x04/+0x08/+0x0c/
+// +0x10 (absolute rsp +24/+28/+32/+36/+40). Types unchanged.
 struct StatusRspData {
-    std::string s0;
-    std::string s1;
-    std::string s2;
-    std::string s3;
-    std::string s4;
+    std::string jobId;      // +0x00
+    std::string gcodePath;  // +0x04
+    std::string gcodeName;  // +0x08
+    std::string tmpModel;   // +0x0c
+    std::string support;    // +0x10
 
     StatusRspData();
     ~StatusRspData();
@@ -129,14 +153,17 @@ StatusRspData::StatusRspData() {}
 // SYMBOL: _ZN13StatusRspDataD1Ev
 StatusRspData::~StatusRspData() {}
 
+// Names from parseRsp (0x002c930c): +0x00 RegistrationCode, +0x04
+// AuthToken, +0x08 PrinterName, +0x0c ErrorCode int, +0x10 Message,
+// +0x14 Command. Types unchanged (sizeof 0x2c).
 struct StatusRsp {
-    std::string s0;
-    std::string s1;
-    std::string s2;
-    int i3;
-    std::string s4;
-    std::string s5;
-    StatusRspData data;
+    std::string registrationCode;  // +0x00
+    std::string authToken;         // +0x04
+    std::string printerName;       // +0x08
+    int errorCode;                 // +0x0c
+    std::string message;           // +0x10
+    std::string command;           // +0x14
+    StatusRspData data;            // +0x18
 
     StatusRsp();
 };
@@ -147,11 +174,11 @@ StatusRsp::StatusRsp() {}
 
 // ADDRESS: FIRMWAREEXE 0x002ca6b8
 // SYMBOL: _ZN13PrinterStatusC1ERKS_
-PrinterStatus::PrinterStatus(const PrinterStatus &other) : s0(other.s0), s1(other.s1), s2(other.s2), s3(other.s3), s4(other.s4), i5(other.i5), s6(other.s6), detail(other.detail), s7(other.s7) {}
+PrinterStatus::PrinterStatus(const PrinterStatus &other) : registrationCode(other.registrationCode), sn(other.sn), mac(other.mac), authToken(other.authToken), status(other.status), errorCode(other.errorCode), message(other.message), detail(other.detail), snapshot(other.snapshot) {}
 
 // ADDRESS: FIRMWAREEXE 0x002ca918
 // SYMBOL: _ZN13PrinterStatusaSERKS_
-PrinterStatus &PrinterStatus::operator=(const PrinterStatus &other) { s0=other.s0; s1=other.s1; s2=other.s2; s3=other.s3; s4=other.s4; i5=other.i5; s6=other.s6; detail=other.detail; s7=other.s7; return *this; }
+PrinterStatus &PrinterStatus::operator=(const PrinterStatus &other) { registrationCode=other.registrationCode; sn=other.sn; mac=other.mac; authToken=other.authToken; status=other.status; errorCode=other.errorCode; message=other.message; detail=other.detail; snapshot=other.snapshot; return *this; }
 
 namespace ffupserver {
 
