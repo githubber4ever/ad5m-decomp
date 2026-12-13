@@ -26,8 +26,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// 0x0026d908
-// 0x0026d928
+// ADDRESS: FIRMWAREEXE 0x0026d908
+// ADDRESS: FIRMWAREEXE 0x0026d928
 void License::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

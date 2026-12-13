@@ -543,657 +543,657 @@ private:
     std::shared_ptr<OssClientImpl> client_;
 };
 
-// 0x002de1fc
+// ADDRESS: FIRMWAREEXE 0x002de1fc
 DummyOutcome OssClient::ListBuckets() const {
     return client_->ListBuckets(ListBucketsRequest());
 }
 
-// 0x002de23c
+// ADDRESS: FIRMWAREEXE 0x002de23c
 DummyOutcome OssClient::ListBuckets(const ListBucketsRequest &request) const {
     return client_->ListBuckets(request);
 }
 
-// 0x002de268
+// ADDRESS: FIRMWAREEXE 0x002de268
 DummyOutcome OssClient::ListBucketInventoryConfigurations(const ListBucketInventoryConfigurationsRequest &request) const {
     return client_->ListBucketInventoryConfigurations(request);
 }
 
-// 0x002de294
+// ADDRESS: FIRMWAREEXE 0x002de294
 DummyOutcome OssClient::CreateBucket(std::string const& a0, StorageClass a1) const {
     return client_->CreateBucket(CreateBucketRequest(a0, a1));
 }
 
-// 0x002de2dc
+// ADDRESS: FIRMWAREEXE 0x002de2dc
 DummyOutcome OssClient::CreateBucket(std::string const& a0, StorageClass a1, CannedAccessControlList a2) const {
     return client_->CreateBucket(CreateBucketRequest(a0, a1, a2));
 }
 
-// 0x002de324
+// ADDRESS: FIRMWAREEXE 0x002de324
 DummyOutcome OssClient::CreateBucket(const CreateBucketRequest &request) const {
     return client_->CreateBucket(request);
 }
 
-// 0x002de350
+// ADDRESS: FIRMWAREEXE 0x002de350
 DummyOutcome OssClient::SetBucketAcl(std::string const& a0, CannedAccessControlList a1) const {
     return client_->SetBucketAcl(SetBucketAclRequest(a0, a1));
 }
 
-// 0x002de398
+// ADDRESS: FIRMWAREEXE 0x002de398
 DummyOutcome OssClient::SetBucketAcl(const SetBucketAclRequest &request) const {
     return client_->SetBucketAcl(request);
 }
 
-// 0x002de3c4
+// ADDRESS: FIRMWAREEXE 0x002de3c4
 DummyOutcome OssClient::SetBucketLogging(std::string const& a0, std::string const& a1, std::string const& a2) const {
     return client_->SetBucketLogging(SetBucketLoggingRequest(a0, a1, a2));
 }
 
-// 0x002de40c
+// ADDRESS: FIRMWAREEXE 0x002de40c
 DummyOutcome OssClient::SetBucketLogging(const SetBucketLoggingRequest &request) const {
     return client_->SetBucketLogging(request);
 }
 
-// 0x002de4ec
+// ADDRESS: FIRMWAREEXE 0x002de4ec
 DummyOutcome OssClient::SetBucketWebsite(const SetBucketWebsiteRequest &request) const {
     return client_->SetBucketWebsite(request);
 }
 
-// 0x002de518
+// ADDRESS: FIRMWAREEXE 0x002de518
 DummyOutcome OssClient::SetBucketReferer(std::string const& a0, std::vector<std::string, std::allocator<std::string > > const& a1, bool a2) const {
     return client_->SetBucketReferer(SetBucketRefererRequest(a0, a1, a2));
 }
 
-// 0x002de564
+// ADDRESS: FIRMWAREEXE 0x002de564
 DummyOutcome OssClient::SetBucketReferer(const SetBucketRefererRequest &request) const {
     return client_->SetBucketReferer(request);
 }
 
-// 0x002de590
+// ADDRESS: FIRMWAREEXE 0x002de590
 DummyOutcome OssClient::SetBucketLifecycle(const SetBucketLifecycleRequest &request) const {
     return client_->SetBucketLifecycle(request);
 }
 
-// 0x002de610
+// ADDRESS: FIRMWAREEXE 0x002de610
 DummyOutcome OssClient::SetBucketCors(const SetBucketCorsRequest &request) const {
     return client_->SetBucketCors(request);
 }
 
-// 0x002de63c
+// ADDRESS: FIRMWAREEXE 0x002de63c
 DummyOutcome OssClient::SetBucketStorageCapacity(std::string const& a0, long long a1) const {
     return client_->SetBucketStorageCapacity(SetBucketStorageCapacityRequest(a0, a1));
 }
 
-// 0x002de684
+// ADDRESS: FIRMWAREEXE 0x002de684
 DummyOutcome OssClient::SetBucketStorageCapacity(const SetBucketStorageCapacityRequest &request) const {
     return client_->SetBucketStorageCapacity(request);
 }
 
-// 0x002de6b0
+// ADDRESS: FIRMWAREEXE 0x002de6b0
 DummyOutcome OssClient::SetBucketPolicy(const SetBucketPolicyRequest &request) const {
     return client_->SetBucketPolicy(request);
 }
 
-// 0x002de6dc
+// ADDRESS: FIRMWAREEXE 0x002de6dc
 DummyOutcome OssClient::SetBucketRequestPayment(const SetBucketRequestPaymentRequest &request) const {
     return client_->SetBucketRequestPayment(request);
 }
 
-// 0x002de708
+// ADDRESS: FIRMWAREEXE 0x002de708
 DummyOutcome OssClient::SetBucketEncryption(const SetBucketEncryptionRequest &request) const {
     return client_->SetBucketEncryption(request);
 }
 
-// 0x002de734
+// ADDRESS: FIRMWAREEXE 0x002de734
 DummyOutcome OssClient::SetBucketTagging(const SetBucketTaggingRequest &request) const {
     return client_->SetBucketTagging(request);
 }
 
-// 0x002de760
+// ADDRESS: FIRMWAREEXE 0x002de760
 DummyOutcome OssClient::SetBucketQosInfo(const SetBucketQosInfoRequest &request) const {
     return client_->SetBucketQosInfo(request);
 }
 
-// 0x002de78c
+// ADDRESS: FIRMWAREEXE 0x002de78c
 DummyOutcome OssClient::DeleteBucketPolicy(const DeleteBucketPolicyRequest &request) const {
     return client_->DeleteBucketPolicy(request);
 }
 
-// 0x002de7b8
+// ADDRESS: FIRMWAREEXE 0x002de7b8
 DummyOutcome OssClient::SetBucketVersioning(const SetBucketVersioningRequest &request) const {
     return client_->SetBucketVersioning(request);
 }
 
-// 0x002de7e4
+// ADDRESS: FIRMWAREEXE 0x002de7e4
 DummyOutcome OssClient::SetBucketInventoryConfiguration(const SetBucketInventoryConfigurationRequest &request) const {
     return client_->SetBucketInventoryConfiguration(request);
 }
 
-// 0x002de810
+// ADDRESS: FIRMWAREEXE 0x002de810
 DummyOutcome OssClient::DeleteBucket(std::string const& a0) const {
     return client_->DeleteBucket(DeleteBucketRequest(a0));
 }
 
-// 0x002de854
+// ADDRESS: FIRMWAREEXE 0x002de854
 DummyOutcome OssClient::DeleteBucket(const DeleteBucketRequest &request) const {
     return client_->DeleteBucket(request);
 }
 
-// 0x002de880
+// ADDRESS: FIRMWAREEXE 0x002de880
 DummyOutcome OssClient::DeleteBucketLogging(std::string const& a0) const {
     return client_->DeleteBucketLogging(DeleteBucketLoggingRequest(a0));
 }
 
-// 0x002de8c4
+// ADDRESS: FIRMWAREEXE 0x002de8c4
 DummyOutcome OssClient::DeleteBucketLogging(const DeleteBucketLoggingRequest &request) const {
     return client_->DeleteBucketLogging(request);
 }
 
-// 0x002de8f0
+// ADDRESS: FIRMWAREEXE 0x002de8f0
 DummyOutcome OssClient::DeleteBucketWebsite(std::string const& a0) const {
     return client_->DeleteBucketWebsite(DeleteBucketWebsiteRequest(a0));
 }
 
-// 0x002de934
+// ADDRESS: FIRMWAREEXE 0x002de934
 DummyOutcome OssClient::DeleteBucketWebsite(const DeleteBucketWebsiteRequest &request) const {
     return client_->DeleteBucketWebsite(request);
 }
 
-// 0x002de960
+// ADDRESS: FIRMWAREEXE 0x002de960
 DummyOutcome OssClient::DeleteBucketLifecycle(std::string const& a0) const {
     return client_->DeleteBucketLifecycle(DeleteBucketLifecycleRequest(a0));
 }
 
-// 0x002de9a4
+// ADDRESS: FIRMWAREEXE 0x002de9a4
 DummyOutcome OssClient::DeleteBucketLifecycle(const DeleteBucketLifecycleRequest &request) const {
     return client_->DeleteBucketLifecycle(request);
 }
 
-// 0x002de9d0
+// ADDRESS: FIRMWAREEXE 0x002de9d0
 DummyOutcome OssClient::DeleteBucketCors(std::string const& a0) const {
     return client_->DeleteBucketCors(DeleteBucketCorsRequest(a0));
 }
 
-// 0x002dea14
+// ADDRESS: FIRMWAREEXE 0x002dea14
 DummyOutcome OssClient::DeleteBucketCors(const DeleteBucketCorsRequest &request) const {
     return client_->DeleteBucketCors(request);
 }
 
-// 0x002dea40
+// ADDRESS: FIRMWAREEXE 0x002dea40
 DummyOutcome OssClient::DeleteBucketEncryption(const DeleteBucketEncryptionRequest &request) const {
     return client_->DeleteBucketEncryption(request);
 }
 
-// 0x002dea6c
+// ADDRESS: FIRMWAREEXE 0x002dea6c
 DummyOutcome OssClient::DeleteBucketTagging(const DeleteBucketTaggingRequest &request) const {
     return client_->DeleteBucketTagging(request);
 }
 
-// 0x002dea98
+// ADDRESS: FIRMWAREEXE 0x002dea98
 DummyOutcome OssClient::DeleteBucketQosInfo(const DeleteBucketQosInfoRequest &request) const {
     return client_->DeleteBucketQosInfo(request);
 }
 
-// 0x002deac4
+// ADDRESS: FIRMWAREEXE 0x002deac4
 DummyOutcome OssClient::DeleteBucketInventoryConfiguration(const DeleteBucketInventoryConfigurationRequest &request) const {
     return client_->DeleteBucketInventoryConfiguration(request);
 }
 
-// 0x002deaf0
+// ADDRESS: FIRMWAREEXE 0x002deaf0
 DummyOutcome OssClient::GetBucketAcl(std::string const& a0) const {
     return client_->GetBucketAcl(GetBucketAclRequest(a0));
 }
 
-// 0x002deb34
+// ADDRESS: FIRMWAREEXE 0x002deb34
 DummyOutcome OssClient::GetBucketAcl(const GetBucketAclRequest &request) const {
     return client_->GetBucketAcl(request);
 }
 
-// 0x002deb60
+// ADDRESS: FIRMWAREEXE 0x002deb60
 DummyOutcome OssClient::GetBucketLocation(std::string const& a0) const {
     return client_->GetBucketLocation(GetBucketLocationRequest(a0));
 }
 
-// 0x002deba4
+// ADDRESS: FIRMWAREEXE 0x002deba4
 DummyOutcome OssClient::GetBucketLocation(const GetBucketLocationRequest &request) const {
     return client_->GetBucketLocation(request);
 }
 
-// 0x002debd0
+// ADDRESS: FIRMWAREEXE 0x002debd0
 DummyOutcome OssClient::GetBucketInfo(std::string const& a0) const {
     return client_->GetBucketInfo(GetBucketInfoRequest(a0));
 }
 
-// 0x002dec14
+// ADDRESS: FIRMWAREEXE 0x002dec14
 DummyOutcome OssClient::GetBucketInfo(const GetBucketInfoRequest &request) const {
     return client_->GetBucketInfo(request);
 }
 
-// 0x002dec40
+// ADDRESS: FIRMWAREEXE 0x002dec40
 DummyOutcome OssClient::GetBucketLogging(std::string const& a0) const {
     return client_->GetBucketLogging(GetBucketLoggingRequest(a0));
 }
 
-// 0x002dec84
+// ADDRESS: FIRMWAREEXE 0x002dec84
 DummyOutcome OssClient::GetBucketLogging(const GetBucketLoggingRequest &request) const {
     return client_->GetBucketLogging(request);
 }
 
-// 0x002decb0
+// ADDRESS: FIRMWAREEXE 0x002decb0
 DummyOutcome OssClient::GetBucketWebsite(std::string const& a0) const {
     return client_->GetBucketWebsite(GetBucketWebsiteRequest(a0));
 }
 
-// 0x002decf4
+// ADDRESS: FIRMWAREEXE 0x002decf4
 DummyOutcome OssClient::GetBucketWebsite(const GetBucketWebsiteRequest &request) const {
     return client_->GetBucketWebsite(request);
 }
 
-// 0x002ded20
+// ADDRESS: FIRMWAREEXE 0x002ded20
 DummyOutcome OssClient::GetBucketReferer(std::string const& a0) const {
     return client_->GetBucketReferer(GetBucketRefererRequest(a0));
 }
 
-// 0x002ded64
+// ADDRESS: FIRMWAREEXE 0x002ded64
 DummyOutcome OssClient::GetBucketReferer(const GetBucketRefererRequest &request) const {
     return client_->GetBucketReferer(request);
 }
 
-// 0x002ded90
+// ADDRESS: FIRMWAREEXE 0x002ded90
 DummyOutcome OssClient::GetBucketLifecycle(std::string const& a0) const {
     return client_->GetBucketLifecycle(GetBucketLifecycleRequest(a0));
 }
 
-// 0x002dedd4
+// ADDRESS: FIRMWAREEXE 0x002dedd4
 DummyOutcome OssClient::GetBucketLifecycle(const GetBucketLifecycleRequest &request) const {
     return client_->GetBucketLifecycle(request);
 }
 
-// 0x002dee00
+// ADDRESS: FIRMWAREEXE 0x002dee00
 DummyOutcome OssClient::GetBucketStat(std::string const& a0) const {
     return client_->GetBucketStat(GetBucketStatRequest(a0));
 }
 
-// 0x002dee44
+// ADDRESS: FIRMWAREEXE 0x002dee44
 DummyOutcome OssClient::GetBucketStat(const GetBucketStatRequest &request) const {
     return client_->GetBucketStat(request);
 }
 
-// 0x002dee70
+// ADDRESS: FIRMWAREEXE 0x002dee70
 DummyOutcome OssClient::GetBucketCors(std::string const& a0) const {
     return client_->GetBucketCors(GetBucketCorsRequest(a0));
 }
 
-// 0x002deeb4
+// ADDRESS: FIRMWAREEXE 0x002deeb4
 DummyOutcome OssClient::GetBucketCors(const GetBucketCorsRequest &request) const {
     return client_->GetBucketCors(request);
 }
 
-// 0x002deee0
+// ADDRESS: FIRMWAREEXE 0x002deee0
 DummyOutcome OssClient::GetBucketStorageCapacity(std::string const& a0) const {
     return client_->GetBucketStorageCapacity(GetBucketStorageCapacityRequest(a0));
 }
 
-// 0x002def24
+// ADDRESS: FIRMWAREEXE 0x002def24
 DummyOutcome OssClient::GetBucketStorageCapacity(const GetBucketStorageCapacityRequest &request) const {
     return client_->GetBucketStorageCapacity(request);
 }
 
-// 0x002def50
+// ADDRESS: FIRMWAREEXE 0x002def50
 DummyOutcome OssClient::GetBucketPolicy(const GetBucketPolicyRequest &request) const {
     return client_->GetBucketPolicy(request);
 }
 
-// 0x002def7c
+// ADDRESS: FIRMWAREEXE 0x002def7c
 DummyOutcome OssClient::GetBucketRequestPayment(const GetBucketRequestPaymentRequest &request) const {
     return client_->GetBucketRequestPayment(request);
 }
 
-// 0x002defa8
+// ADDRESS: FIRMWAREEXE 0x002defa8
 DummyOutcome OssClient::GetBucketEncryption(const GetBucketEncryptionRequest &request) const {
     return client_->GetBucketEncryption(request);
 }
 
-// 0x002defd4
+// ADDRESS: FIRMWAREEXE 0x002defd4
 DummyOutcome OssClient::GetBucketTagging(const GetBucketTaggingRequest &request) const {
     return client_->GetBucketTagging(request);
 }
 
-// 0x002df000
+// ADDRESS: FIRMWAREEXE 0x002df000
 DummyOutcome OssClient::GetBucketQosInfo(const GetBucketQosInfoRequest &request) const {
     return client_->GetBucketQosInfo(request);
 }
 
-// 0x002df02c
+// ADDRESS: FIRMWAREEXE 0x002df02c
 DummyOutcome OssClient::GetUserQosInfo(const GetUserQosInfoRequest &request) const {
     return client_->GetUserQosInfo(request);
 }
 
-// 0x002df058
+// ADDRESS: FIRMWAREEXE 0x002df058
 DummyOutcome OssClient::GetBucketVersioning(const GetBucketVersioningRequest &request) const {
     return client_->GetBucketVersioning(request);
 }
 
-// 0x002df084
+// ADDRESS: FIRMWAREEXE 0x002df084
 DummyOutcome OssClient::GetBucketInventoryConfiguration(const GetBucketInventoryConfigurationRequest &request) const {
     return client_->GetBucketInventoryConfiguration(request);
 }
 
-// 0x002df0b0
+// ADDRESS: FIRMWAREEXE 0x002df0b0
 DummyOutcome OssClient::InitiateBucketWorm(const InitiateBucketWormRequest &request) const {
     return client_->InitiateBucketWorm(request);
 }
 
-// 0x002df0dc
+// ADDRESS: FIRMWAREEXE 0x002df0dc
 DummyOutcome OssClient::AbortBucketWorm(const AbortBucketWormRequest &request) const {
     return client_->AbortBucketWorm(request);
 }
 
-// 0x002df108
+// ADDRESS: FIRMWAREEXE 0x002df108
 DummyOutcome OssClient::CompleteBucketWorm(const CompleteBucketWormRequest &request) const {
     return client_->CompleteBucketWorm(request);
 }
 
-// 0x002df134
+// ADDRESS: FIRMWAREEXE 0x002df134
 DummyOutcome OssClient::ExtendBucketWormWorm(const ExtendBucketWormRequest &request) const {
     return client_->ExtendBucketWormWorm(request);
 }
 
-// 0x002df160
+// ADDRESS: FIRMWAREEXE 0x002df160
 DummyOutcome OssClient::GetBucketWorm(const GetBucketWormRequest &request) const {
     return client_->GetBucketWorm(request);
 }
 
-// 0x002df18c
+// ADDRESS: FIRMWAREEXE 0x002df18c
 DummyOutcome OssClient::ListObjects(std::string const& a0) const {
     return client_->ListObjects(ListObjectsRequest(a0));
 }
 
-// 0x002df224
+// ADDRESS: FIRMWAREEXE 0x002df224
 DummyOutcome OssClient::ListObjects(const ListObjectsRequest &request) const {
     return client_->ListObjects(request);
 }
 
-// 0x002df250
+// ADDRESS: FIRMWAREEXE 0x002df250
 DummyOutcome OssClient::ListObjectsV2(const ListObjectsV2Request &request) const {
     return client_->ListObjectsV2(request);
 }
 
-// 0x002df27c
+// ADDRESS: FIRMWAREEXE 0x002df27c
 DummyOutcome OssClient::ListObjectVersions(std::string const& a0) const {
     return client_->ListObjectVersions(ListObjectVersionsRequest(a0));
 }
 
-// 0x002df314
+// ADDRESS: FIRMWAREEXE 0x002df314
 DummyOutcome OssClient::ListObjectVersions(const ListObjectVersionsRequest &request) const {
     return client_->ListObjectVersions(request);
 }
 
-// 0x002df340
+// ADDRESS: FIRMWAREEXE 0x002df340
 DummyOutcome OssClient::GetObject(std::string const& a0, std::string const& a1) const {
     return client_->GetObject(GetObjectRequest(a0, a1));
 }
 
-// 0x002df56c
+// ADDRESS: FIRMWAREEXE 0x002df56c
 DummyOutcome OssClient::GetObject(const GetObjectRequest &request) const {
     return client_->GetObject(request);
 }
 
-// 0x002df598
+// ADDRESS: FIRMWAREEXE 0x002df598
 DummyOutcome OssClient::PutObject(std::string const& a0, std::string const& a1, std::shared_ptr<std::iostream > const& a2) const {
     return client_->PutObject(PutObjectRequest(a0, a1, a2));
 }
 
-// 0x002df75c
+// ADDRESS: FIRMWAREEXE 0x002df75c
 DummyOutcome OssClient::PutObject(const PutObjectRequest &request) const {
     return client_->PutObject(request);
 }
 
-// 0x002df788
+// ADDRESS: FIRMWAREEXE 0x002df788
 DummyOutcome OssClient::DeleteObject(std::string const& a0, std::string const& a1) const {
     return client_->DeleteObject(DeleteObjectRequest(a0, a1));
 }
 
-// 0x002df7d0
+// ADDRESS: FIRMWAREEXE 0x002df7d0
 DummyOutcome OssClient::DeleteObject(const DeleteObjectRequest &request) const {
     return client_->DeleteObject(request);
 }
 
-// 0x002df850
+// ADDRESS: FIRMWAREEXE 0x002df850
 DummyOutcome OssClient::DeleteObjects(const DeleteObjectsRequest &request) const {
     return client_->DeleteObjects(request);
 }
 
-// 0x002df8d0
+// ADDRESS: FIRMWAREEXE 0x002df8d0
 DummyOutcome OssClient::DeleteObjectVersions(const DeleteObjectVersionsRequest &request) const {
     return client_->DeleteObjectVersions(request);
 }
 
-// 0x002df8fc
+// ADDRESS: FIRMWAREEXE 0x002df8fc
 DummyOutcome OssClient::HeadObject(std::string const& a0, std::string const& a1) const {
     return client_->HeadObject(HeadObjectRequest(a0, a1));
 }
 
-// 0x002df944
+// ADDRESS: FIRMWAREEXE 0x002df944
 DummyOutcome OssClient::HeadObject(const HeadObjectRequest &request) const {
     return client_->HeadObject(request);
 }
 
-// 0x002df970
+// ADDRESS: FIRMWAREEXE 0x002df970
 DummyOutcome OssClient::GetObjectMeta(std::string const& a0, std::string const& a1) const {
     return client_->GetObjectMeta(GetObjectMetaRequest(a0, a1));
 }
 
-// 0x002df9b8
+// ADDRESS: FIRMWAREEXE 0x002df9b8
 DummyOutcome OssClient::GetObjectMeta(const GetObjectMetaRequest &request) const {
     return client_->GetObjectMeta(request);
 }
 
-// 0x002df9e4
+// ADDRESS: FIRMWAREEXE 0x002df9e4
 DummyOutcome OssClient::GetObjectAcl(const GetObjectAclRequest &request) const {
     return client_->GetObjectAcl(request);
 }
 
-// 0x002dfa10
+// ADDRESS: FIRMWAREEXE 0x002dfa10
 DummyOutcome OssClient::AppendObject(const AppendObjectRequest &request) const {
     return client_->AppendObject(request);
 }
 
-// 0x002dfa3c
+// ADDRESS: FIRMWAREEXE 0x002dfa3c
 DummyOutcome OssClient::CopyObject(const CopyObjectRequest &request) const {
     return client_->CopyObject(request);
 }
 
-// 0x002dfa68
+// ADDRESS: FIRMWAREEXE 0x002dfa68
 DummyOutcome OssClient::GetSymlink(const GetSymlinkRequest &request) const {
     return client_->GetSymlink(request);
 }
 
-// 0x002dfa94
+// ADDRESS: FIRMWAREEXE 0x002dfa94
 DummyOutcome OssClient::ProcessObject(const ProcessObjectRequest &request) const {
     return client_->ProcessObject(request);
 }
 
-// 0x002dfac0
+// ADDRESS: FIRMWAREEXE 0x002dfac0
 DummyOutcome OssClient::RestoreObject(std::string const& a0, std::string const& a1) const {
     return client_->RestoreObject(RestoreObjectRequest(a0, a1));
 }
 
-// 0x002dfb08
+// ADDRESS: FIRMWAREEXE 0x002dfb08
 DummyOutcome OssClient::RestoreObject(const RestoreObjectRequest &request) const {
     return client_->RestoreObject(request);
 }
 
-// 0x002dfb34
+// ADDRESS: FIRMWAREEXE 0x002dfb34
 DummyOutcome OssClient::CreateSymlink(const CreateSymlinkRequest &request) const {
     return client_->CreateSymlink(request);
 }
 
-// 0x002dfb60
+// ADDRESS: FIRMWAREEXE 0x002dfb60
 DummyOutcome OssClient::SetObjectAcl(const SetObjectAclRequest &request) const {
     return client_->SetObjectAcl(request);
 }
 
-// 0x002dfb8c
+// ADDRESS: FIRMWAREEXE 0x002dfb8c
 DummyOutcome OssClient::SelectObject(const SelectObjectRequest &request) const {
     return client_->SelectObject(request);
 }
 
-// 0x002dfbb8
+// ADDRESS: FIRMWAREEXE 0x002dfbb8
 DummyOutcome OssClient::CreateSelectObjectMeta(const CreateSelectObjectMetaRequest &request) const {
     return client_->CreateSelectObjectMeta(request);
 }
 
-// 0x002dfbe4
+// ADDRESS: FIRMWAREEXE 0x002dfbe4
 DummyOutcome OssClient::SetObjectTagging(const SetObjectTaggingRequest &request) const {
     return client_->SetObjectTagging(request);
 }
 
-// 0x002dfc10
+// ADDRESS: FIRMWAREEXE 0x002dfc10
 DummyOutcome OssClient::DeleteObjectTagging(const DeleteObjectTaggingRequest &request) const {
     return client_->DeleteObjectTagging(request);
 }
 
-// 0x002dfc3c
+// ADDRESS: FIRMWAREEXE 0x002dfc3c
 DummyOutcome OssClient::GetObjectTagging(const GetObjectTaggingRequest &request) const {
     return client_->GetObjectTagging(request);
 }
 
-// 0x002dfc68
+// ADDRESS: FIRMWAREEXE 0x002dfc68
 DummyOutcome OssClient::GeneratePresignedUrl(const GeneratePresignedUrlRequest &request) const {
     return client_->GeneratePresignedUrl(request);
 }
 
-// 0x002dfd68
+// ADDRESS: FIRMWAREEXE 0x002dfd68
 DummyOutcome OssClient::GetObjectByUrl(const GetObjectByUrlRequest &request) const {
     return client_->GetObjectByUrl(request);
 }
 
-// 0x002dfd94
+// ADDRESS: FIRMWAREEXE 0x002dfd94
 DummyOutcome OssClient::GetObjectByUrl(std::string const& a0) const {
     return client_->GetObjectByUrl(GetObjectByUrlRequest(a0));
 }
 
-// 0x002dfed4
+// ADDRESS: FIRMWAREEXE 0x002dfed4
 DummyOutcome OssClient::PutObjectByUrl(const PutObjectByUrlRequest &request) const {
     return client_->PutObjectByUrl(request);
 }
 
-// 0x002e001c
+// ADDRESS: FIRMWAREEXE 0x002e001c
 DummyOutcome OssClient::PutObjectByUrl(std::string const& a0, std::shared_ptr<std::iostream > const& a1) const {
     return client_->PutObjectByUrl(PutObjectByUrlRequest(a0, a1));
 }
 
-// 0x002e0064
+// ADDRESS: FIRMWAREEXE 0x002e0064
 DummyOutcome OssClient::PutObjectByUrl(std::string const& a0, std::shared_ptr<std::iostream > const& a1, ObjectMetaData const& a2) const {
     return client_->PutObjectByUrl(PutObjectByUrlRequest(a0, a1, a2));
 }
 
-// 0x002e00b0
+// ADDRESS: FIRMWAREEXE 0x002e00b0
 DummyOutcome OssClient::InitiateMultipartUpload(const InitiateMultipartUploadRequest &request) const {
     return client_->InitiateMultipartUpload(request);
 }
 
-// 0x002e00dc
+// ADDRESS: FIRMWAREEXE 0x002e00dc
 DummyOutcome OssClient::UploadPart(const UploadPartRequest &request) const {
     return client_->UploadPart(request);
 }
 
-// 0x002e0108
+// ADDRESS: FIRMWAREEXE 0x002e0108
 DummyOutcome OssClient::UploadPartCopy(const UploadPartCopyRequest &request) const {
     return client_->UploadPartCopy(request);
 }
 
-// 0x002e0134
+// ADDRESS: FIRMWAREEXE 0x002e0134
 DummyOutcome OssClient::CompleteMultipartUpload(const CompleteMultipartUploadRequest &request) const {
     return client_->CompleteMultipartUpload(request);
 }
 
-// 0x002e0160
+// ADDRESS: FIRMWAREEXE 0x002e0160
 DummyOutcome OssClient::AbortMultipartUpload(const AbortMultipartUploadRequest &request) const {
     return client_->AbortMultipartUpload(request);
 }
 
-// 0x002e018c
+// ADDRESS: FIRMWAREEXE 0x002e018c
 DummyOutcome OssClient::ListMultipartUploads(const ListMultipartUploadsRequest &request) const {
     return client_->ListMultipartUploads(request);
 }
 
-// 0x002e01b8
+// ADDRESS: FIRMWAREEXE 0x002e01b8
 DummyOutcome OssClient::ListParts(const ListPartsRequest &request) const {
     return client_->ListParts(request);
 }
 
-// 0x002e13cc
+// ADDRESS: FIRMWAREEXE 0x002e13cc
 DummyOutcome OssClient::PutLiveChannelStatus(const PutLiveChannelStatusRequest &request) const {
     return client_->PutLiveChannelStatus(request);
 }
 
-// 0x002e13f8
+// ADDRESS: FIRMWAREEXE 0x002e13f8
 DummyOutcome OssClient::PutLiveChannel(const PutLiveChannelRequest &request) const {
     return client_->PutLiveChannel(request);
 }
 
-// 0x002e1424
+// ADDRESS: FIRMWAREEXE 0x002e1424
 DummyOutcome OssClient::PostVodPlaylist(const PostVodPlaylistRequest &request) const {
     return client_->PostVodPlaylist(request);
 }
 
-// 0x002e1450
+// ADDRESS: FIRMWAREEXE 0x002e1450
 DummyOutcome OssClient::GetVodPlaylist(const GetVodPlaylistRequest &request) const {
     return client_->GetVodPlaylist(request);
 }
 
-// 0x002e147c
+// ADDRESS: FIRMWAREEXE 0x002e147c
 DummyOutcome OssClient::GetLiveChannelStat(const GetLiveChannelStatRequest &request) const {
     return client_->GetLiveChannelStat(request);
 }
 
-// 0x002e14a8
+// ADDRESS: FIRMWAREEXE 0x002e14a8
 DummyOutcome OssClient::GetLiveChannelInfo(const GetLiveChannelInfoRequest &request) const {
     return client_->GetLiveChannelInfo(request);
 }
 
-// 0x002e14d4
+// ADDRESS: FIRMWAREEXE 0x002e14d4
 DummyOutcome OssClient::GetLiveChannelHistory(const GetLiveChannelHistoryRequest &request) const {
     return client_->GetLiveChannelHistory(request);
 }
 
-// 0x002e1500
+// ADDRESS: FIRMWAREEXE 0x002e1500
 DummyOutcome OssClient::ListLiveChannel(const ListLiveChannelRequest &request) const {
     return client_->ListLiveChannel(request);
 }
 
-// 0x002e152c
+// ADDRESS: FIRMWAREEXE 0x002e152c
 DummyOutcome OssClient::DeleteLiveChannel(const DeleteLiveChannelRequest &request) const {
     return client_->DeleteLiveChannel(request);
 }
 
-// 0x002e1558
+// ADDRESS: FIRMWAREEXE 0x002e1558
 DummyOutcome OssClient::GenerateRTMPSignedUrl(const GenerateRTMPSignedUrlRequest &request) const {
     return client_->GenerateRTMPSignedUrl(request);
 }
 
-// 0x002e1584
+// ADDRESS: FIRMWAREEXE 0x002e1584
 void OssClient::DisableRequest() {
     client_->DisableRequest();
 }
 
-// 0x002e15a4
+// ADDRESS: FIRMWAREEXE 0x002e15a4
 void OssClient::EnableRequest() {
     client_->EnableRequest();
 }
 
-// 0x002e15c4
+// ADDRESS: FIRMWAREEXE 0x002e15c4
 DummyOutcome OssClient::ResumableUploadObject(const UploadObjectRequest &request) const {
     return client_->ResumableUploadObject(request);
 }
 
-// 0x002e15f0
+// ADDRESS: FIRMWAREEXE 0x002e15f0
 DummyOutcome OssClient::ResumableCopyObject(const MultiCopyObjectRequest &request) const {
     return client_->ResumableCopyObject(request);
 }
 
-// 0x002e161c
+// ADDRESS: FIRMWAREEXE 0x002e161c
 DummyOutcome OssClient::ResumableDownloadObject(const DownloadObjectRequest &request) const {
     return client_->ResumableDownloadObject(request);
 }

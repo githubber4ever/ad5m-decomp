@@ -20,10 +20,10 @@ struct PrinterInfo {
     PrinterInfo &operator=(const PrinterInfo &other);
 };
 
-// 0x002ca00c
+// ADDRESS: FIRMWAREEXE 0x002ca00c
 PrinterInfo::PrinterInfo() = default;
 
-// 0x002ca2b8
+// ADDRESS: FIRMWAREEXE 0x002ca2b8
 PrinterInfo &PrinterInfo::operator=(const PrinterInfo &other) = default;
 
 struct StatusDetail {
@@ -50,13 +50,13 @@ struct PrinterStatus {
     PrinterStatus &operator=(const PrinterStatus &other);
 };
 
-// 0x002ca200
+// ADDRESS: FIRMWAREEXE 0x002ca200
 PrinterStatus::PrinterStatus() = default;
 
-// 0x002ca6b8
+// ADDRESS: FIRMWAREEXE 0x002ca6b8
 PrinterStatus::PrinterStatus(const PrinterStatus &other) = default;
 
-// 0x002ca918
+// ADDRESS: FIRMWAREEXE 0x002ca918
 PrinterStatus &PrinterStatus::operator=(const PrinterStatus &other) = default;
 
 struct StatusRspData {
@@ -70,10 +70,10 @@ struct StatusRspData {
     ~StatusRspData();
 };
 
-// 0x002ca388
+// ADDRESS: FIRMWAREEXE 0x002ca388
 StatusRspData::StatusRspData() = default;
 
-// 0x002ca3fc
+// ADDRESS: FIRMWAREEXE 0x002ca3fc
 StatusRspData::~StatusRspData() = default;
 
 struct StatusRsp {
@@ -88,7 +88,7 @@ struct StatusRsp {
     StatusRsp();
 };
 
-// 0x002ca440
+// ADDRESS: FIRMWAREEXE 0x002ca440
 StatusRsp::StatusRsp() = default;
 
 namespace ffupserver {
@@ -110,10 +110,10 @@ struct CheckParam {
     CheckParam &operator=(const CheckParam &other);
 };
 
-// 0x002cf008
+// ADDRESS: FIRMWAREEXE 0x002cf008
 CheckParam::CheckParam() = default;
 
-// 0x002cf114
+// ADDRESS: FIRMWAREEXE 0x002cf114
 CheckParam &CheckParam::operator=(const CheckParam &other) = default;
 
 struct PkgDownloadInfo {
@@ -126,10 +126,10 @@ struct PkgDownloadInfo {
     PkgDownloadInfo &operator=(const PkgDownloadInfo &other);
 };
 
-// 0x002cf360
+// ADDRESS: FIRMWAREEXE 0x002cf360
 PkgDownloadInfo::PkgDownloadInfo(const PkgDownloadInfo &other) = default;
 
-// 0x002d2098
+// ADDRESS: FIRMWAREEXE 0x002d2098
 PkgDownloadInfo &PkgDownloadInfo::operator=(const PkgDownloadInfo &other) = default;
 
 struct DownloadParam {
@@ -142,10 +142,10 @@ struct DownloadParam {
     DownloadParam &operator=(const DownloadParam &other);
 };
 
-// 0x002cf0a4
+// ADDRESS: FIRMWAREEXE 0x002cf0a4
 DownloadParam::DownloadParam() = default;
 
-// 0x002cf30c
+// ADDRESS: FIRMWAREEXE 0x002cf30c
 DownloadParam &DownloadParam::operator=(const DownloadParam &other) = default;
 
 struct PackageInfo {
@@ -164,16 +164,16 @@ struct PackageInfo {
     PackageInfo &operator=(const PackageInfo &other);
 };
 
-// 0x002cf204
+// ADDRESS: FIRMWAREEXE 0x002cf204
 PackageInfo::PackageInfo() = default;
 
-// 0x002d0eec
+// ADDRESS: FIRMWAREEXE 0x002d0eec
 PackageInfo::PackageInfo(const PackageInfo &other) = default;
 
-// 0x002d2508
+// ADDRESS: FIRMWAREEXE 0x002d2508
 PackageInfo::PackageInfo(PackageInfo &&other) = default;
 
-// 0x002d1ddc
+// ADDRESS: FIRMWAREEXE 0x002d1ddc
 PackageInfo &PackageInfo::operator=(const PackageInfo &other) = default;
 
 struct PackageUpdateInfo {
@@ -186,10 +186,10 @@ struct PackageUpdateInfo {
     PackageUpdateInfo &operator=(const PackageUpdateInfo &other);
 };
 
-// 0x002cf27c
+// ADDRESS: FIRMWAREEXE 0x002cf27c
 PackageUpdateInfo::PackageUpdateInfo() = default;
 
-// 0x002cf2bc
+// ADDRESS: FIRMWAREEXE 0x002cf2bc
 PackageUpdateInfo &PackageUpdateInfo::operator=(const PackageUpdateInfo &other) = default;
 
 struct RequestParam {
@@ -204,7 +204,7 @@ struct RequestParam {
     RequestParam();
 };
 
-// 0x002cefa8
+// ADDRESS: FIRMWAREEXE 0x002cefa8
 RequestParam::RequestParam()
     : f0(0), f4(false), url(), headers(), f24(1), f28(0), f32(0)
 {

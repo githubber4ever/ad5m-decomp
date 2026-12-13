@@ -98,7 +98,7 @@ public:
     };
 };
 
-// 0x00043004
+// ADDRESS: FIRMWAREEXE 0x00043004
 MqttManager::MqttCallback::~MqttCallback()
 {
 }
@@ -135,7 +135,7 @@ public:
     ~GetConfigFile();
 };
 
-// 0x000f8358
+// ADDRESS: FIRMWAREEXE 0x000f8358
 GetConfigFile::GetConfigFile()
 {
     m_cfg = Config::getInstance();
@@ -160,7 +160,7 @@ public:
     ~FanRunInfo();
 };
 
-// 0x00184b3c
+// ADDRESS: FIRMWAREEXE 0x00184b3c
 FanRunInfo::FanRunInfo()
 {
     b2 = false; b3 = false; b0 = false; b1 = false;
@@ -168,7 +168,7 @@ FanRunInfo::FanRunInfo()
     b7 = false; b11 = false;
 }
 
-// 0x00184b60
+// ADDRESS: FIRMWAREEXE 0x00184b60
 FanRunInfo::~FanRunInfo()
 {
 }
@@ -181,14 +181,14 @@ public:
     ~VideoNetwork();
 };
 
-// 0x0020f8f0
+// ADDRESS: FIRMWAREEXE 0x0020f8f0
 VideoNetwork::VideoNetwork(long timeout)
 {
     m_timeout = timeout;
     pthread_mutex_init(&m_mtx, 0);
 }
 
-// 0x0020f904
+// ADDRESS: FIRMWAREEXE 0x0020f904
 VideoNetwork::~VideoNetwork()
 {
     pthread_mutex_destroy(&m_mtx);
@@ -200,7 +200,7 @@ public:
     virtual ~OssLogUploader();
 };
 
-// 0x0025d71c
+// ADDRESS: FIRMWAREEXE 0x0025d71c
 OssLogUploader::OssLogUploader(QObject *parent) : QObject(parent)
 {
     curl_global_init(3);
