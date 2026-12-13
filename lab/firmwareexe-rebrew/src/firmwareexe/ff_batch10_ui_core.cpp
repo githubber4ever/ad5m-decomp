@@ -1443,10 +1443,58 @@ void MoreInfo::on_pcbFan_clicked()
 // definitions in VA order)
 // ============================================================
 
-// Print::initPrintStep (0x12f334) and Print::trim (0x131960) consolidated
-// into print_ui.cpp (same -O2 Print TU, VA-interleaved there; bodies
-// verbatim). Their rebrew-functions.toml bindings still name this file
-// -- rehome via `rebrew source rehome` where toml is in scope.
+// Print::initPrintStep (0x12f334) and Print::trim (0x131960) also live
+// in print_ui.cpp (same -O2 Print TU, VA-interleaved there); their
+// rebrew-functions.toml bindings name this file, so definitions are
+// kept here as well (reviewed 2026-12-13: both compile in
+// ff_batch10_ui_core.cpp, no binding conflict since anchors here are
+// the toml-bound ones and print_ui.cpp omits anchors for these two).
+
+// ADDRESS: FIRMWAREEXE 0x0012f334
+// SYMBOL: _ZN5Print13initPrintStepEv
+void Print::initPrintStep()
+{
+    m_autoCalibEveryPrint = getConfigFile()->configFile()->getAutoCalibratonEveryPrint();
+    ui->stepLabel1->setText(tr("Homing"));
+    ui->stepLabel1->setStyleSheet("font:18px;border:0px;color:#FFFFFF;font-weight:bold;");
+    if (m_autoCalibEveryPrint) {
+        ui->stepLabel2->setText(tr("Calibration"));
+        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLabel3->setText(tr("Move to start position"));
+        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLabel4->setText(tr("Preheating"));
+        ui->stepLabel4->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLine_104->show();
+        ui->stepIcon_e8->show();
+        ui->stepLabel4->show();
+    } else {
+        ui->stepLabel2->setText(tr("Move to start position"));
+        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLabel3->setText(tr("Preheating"));
+        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLine_104->hide();
+        ui->stepIcon_e8->hide();
+        ui->stepLabel4->hide();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00131960
+// SYMBOL: _ZN5Print4trimERKSs
+std::string Print::trim(const std::string &str)
+{
+    if (str.empty()) {
+        return str;
+    }
+    std::string::const_iterator first = str.begin();
+    while (first != str.end() && std::isspace(static_cast<unsigned char>(*first))) {
+        ++first;
+    }
+    std::string::const_iterator last = str.end();
+    while ((last - 1) - first > 0 && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
+        --last;
+    }
+    return std::string(first, last);
+}
 
 
 // ============================================================
