@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <deque>
 #include <string>
 
 namespace Json {
@@ -225,17 +226,83 @@ void Json::Path::invalidPath(const std::string &path, int location)
     (void)location;
 }
 
+class Features {
+public:
+    Features();
+    static Features all();
+    static Features strictMode();
+    bool allowComments_;
+    bool strictRoot_;
+    bool allowDroppedNullPlaceholders_;
+    bool allowNumericKeys_;
+};
+
+// ADDRESS: FIRMWAREEXE 0x002b6550
+// SYMBOL: _ZN4Json8Features3allEv
+Json::Features Json::Features::all()
+{
+    Features features;
+    return features;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b6584
+// SYMBOL: _ZN4Json8Features10strictModeEv
+Json::Features Json::Features::strictMode()
+{
+    Features features;
+    features.allowComments_ = false;
+    features.strictRoot_ = true;
+    features.allowDroppedNullPlaceholders_ = false;
+    features.allowNumericKeys_ = false;
+    return features;
+}
+
 class Reader {
 public:
+    struct ErrorInfo {
+        std::string message_;
+    };
+    bool good() const;
     std::string getFormatedErrorMessages() const;
     std::string getFormattedErrorMessages() const;
+
+private:
+    // errors_ deque at +0x28 (Reader::good 0x2b8f50 loads this+0x28).
+    uint8_t pad_28[0x28];
+    std::deque<ErrorInfo> errors_;
 };
+
+// ADDRESS: FIRMWAREEXE 0x002b8f50
+// SYMBOL: _ZNK4Json6Reader4goodEv
+bool Json::Reader::good() const
+{
+    return errors_.empty();
+}
 
 // ADDRESS: FIRMWAREEXE 0x002b8ac8
 // SYMBOL: _ZNK4Json6Reader24getFormatedErrorMessagesEv
 std::string Json::Reader::getFormatedErrorMessages() const
 {
     return getFormattedErrorMessages();
+}
+
+class OurReader {
+public:
+    struct ErrorInfo {
+        std::string message_;
+    };
+    bool good() const;
+
+private:
+    uint8_t pad_28[0x28];
+    std::deque<ErrorInfo> errors_;
+};
+
+// ADDRESS: FIRMWAREEXE 0x002bbbac
+// SYMBOL: _ZNK4Json9OurReader4goodEv
+bool Json::OurReader::good() const
+{
+    return errors_.empty();
 }
 
 class CharReader {
