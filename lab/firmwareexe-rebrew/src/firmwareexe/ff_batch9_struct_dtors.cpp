@@ -34,11 +34,11 @@ UpdateManager::download_packet_info::~download_packet_info() {}
 class HttpCmdManager {
 public:
     struct AckItem {
-        std::string s_0; // +0x0
-        std::string s_1; // +0x4
-        std::string s_2; // +0x8
-        std::string s_3; // +0xc
-        std::string s_4; // +0x10
+        std::string a; // +0x00 (ff_batch10_net_cloud.cpp HttpCmdManager::AckItem)
+        std::string b; // +0x04
+        std::string c; // +0x08
+        std::string d; // +0x0c
+        std::string e; // +0x10
         ~AckItem();
     };
 };
@@ -150,10 +150,10 @@ PkgDownloadInfo::~PkgDownloadInfo() {}
 }
 
 struct PrintSetInfo {
-    std::string s_0; // +0x0
-    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10; // +0x4..0x2c (ff_batch8_settings_ui.cpp)
-    std::string s_1; // +0x30
-    std::string s_2; // +0x34
+    std::string s0; // +0x00 (ff_batch8_settings_ui.cpp PrintSetInfo)
+    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10; // +0x04..0x2c
+    std::string s1; // +0x30
+    std::string s2; // +0x34
     ~PrintSetInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x00150254
@@ -237,14 +237,14 @@ AppDownloadInfo::~AppDownloadInfo() {}
 
 namespace ffupserver {
 struct PackageInfo {
-    PackageType type;    // +0x00 (ff_batch8_structs.cpp)
-    int f4;              // +0x04
-    uint32_t f8;         // +0x08
-    std::string s_0; // +0xc
-    std::string s_1; // +0x10
-    std::string s_2; // +0x14
-    std::string s_3; // +0x18
-    std::string s_4; // +0x1c
+    PackageType type;    // +0x00 (ff_batch8_structs.cpp / ff_batch10_o0_sdk2.cpp)
+    int forceUpdate;     // +0x04 (force_update JSON)
+    uint32_t field8;     // +0x08 (zeroed with md5 at pkg construction)
+    std::string ver;     // +0x0c (newVer.substr(1))
+    std::string md5;     // +0x10 (getUpdateDownLoadUrl md5 out-param)
+    std::string url;     // +0x14 (getUpdateDownLoadUrl result)
+    std::string changelistZhCN; // +0x18 (changelist zh-CN)
+    std::string changelistEn;   // +0x1c (changelist en)
     ~PackageInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x0015a530
@@ -344,35 +344,35 @@ struct ThreadArg {
 ThreadArg::~ThreadArg() {}
 
 struct PrinterInfo {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    std::string s_3; // +0xc
-    std::string s_4; // +0x10
-    std::string s_5; // +0x14
-    std::string s_6; // +0x18
-    std::string s_7; // +0x1c
+    std::string s0; // +0x00 (ff_batch8_structs.cpp PrinterInfo)
+    std::string s1; // +0x04
+    std::string s2; // +0x08
+    std::string s3; // +0x0c
+    std::string s4; // +0x10
+    std::string s5; // +0x14
+    std::string s6; // +0x18
+    std::string s7; // +0x1c
     int i8;          // +0x20 (ff_batch8_structs.cpp PrinterInfo)
     int i9;          // +0x24
-    std::string s_8; // +0x28
-    std::string s_9; // +0x2c
+    std::string s10; // +0x28
+    std::string s11; // +0x2c
     ~PrinterInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x0005f9e8
 PrinterInfo::~PrinterInfo() {}
 
 struct StatusRsp {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    int i3;          // +0xc (ff_batch8_structs.cpp StatusRsp)
-    std::string s_3; // +0x10
-    std::string s_4; // +0x14
-    std::string s_5; // +0x18
-    std::string s_6; // +0x1c
-    std::string s_7; // +0x20
-    std::string s_8; // +0x24
-    std::string s_9; // +0x28
+    std::string s0; // +0x00 (ff_batch8_structs.cpp StatusRsp; tail is StatusRspData s0..s4 @+0x10)
+    std::string s1; // +0x04
+    std::string s2; // +0x08
+    int i3;          // +0x0c (ff_batch8_structs.cpp StatusRsp)
+    std::string s4; // +0x10 (StatusRspData::s0)
+    std::string s5; // +0x14
+    std::string s6; // +0x18
+    std::string s7; // +0x1c
+    std::string s8; // +0x20
+    std::string s9; // +0x24
+    std::string s10; // +0x28
     ~StatusRsp();
 };
 // ADDRESS: FIRMWAREEXE 0x0010a8d4

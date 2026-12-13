@@ -7,6 +7,11 @@
 // Mutex layout canonical per ff_batch8_config_get.cpp / ffsdk.cpp:
 // one pthread_mutex_t (24B on ARM32); Config::m_mutex stays at +0x2f0
 // after raw[0x2f0].
+// `raw` stays raw byte storage (not typed members): every offset below
+// is evidenced by its setter/getter pair+JSON key in this TU and
+// ff_batch8_config_get.cpp (e.g. logLevel int @+0x18, logSaveDir
+// string @+0x1c, leftExtruder offsets float @+0x190..), and retyping
+// would change codegen without rebrew test. m_mutex @+0x2f0 only.
 
 namespace ffsdk {
 class Mutex {

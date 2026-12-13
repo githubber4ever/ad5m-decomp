@@ -384,12 +384,12 @@ public:
     void PushText(float value);
     void PushText(double value);
 private:
-    // vptr_ models the XMLVisitor base vtable word (+0x00) only; the
-    // remaining XMLPrinter state (depth/compact/elementJustOpened
-    // tail) is not modelled here because the functions in this TU
-    // only access _elementJustOpened via SealElementIfJustOpened.
+    // XMLVisitor base: vptr @+0x00. _elementJustOpened @+0x04 proven
+    // by SealElementIfJustOpened @0x34db2c (`ldrb [r3,#4]`/`strb [r3,#4]`);
+    // remaining tinyxml2 XMLPrinter tail (depth/compact) after it is
+    // not accessed by this TU, so no padding modelled past +0x04.
     void *vptr_;
-    bool _elementJustOpened; // modelled offset only; see note above
+    bool _elementJustOpened; // +0x04
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034d6a0

@@ -10,6 +10,10 @@
 // object_message). All 26 functions share -O2 -std=gnu++11; VA range is
 // contiguous 0x0016af70-0x0016b754. Kept in one class-owned TU; the
 // in-class string_message destructor must stay inline (see below).
+// Layout (ARM32, -O2): vptr +0x00, _flag +0x04; derived _v @+0x08
+// proven by get_int/get_double `ldrd [r0,#8]` @0x16af74/0x16af88 and
+// get_string/get_map `adds r0,#8` @0x16af90/0x16af94. int64/double
+// _v @+0x08 is 8-aligned (ldrd), matching base size 8.
 namespace ssio {
 
 class message {
@@ -129,7 +133,7 @@ const std::map<std::string, message::ptr> &message::get_map() const {
 
 class int_message : public message {
 public:
-    int64_t _v;
+    int64_t _v; // +0x08 (ldrd [r0,#8] @0x16af74)
     int_message(int64_t v) : message(flag_integer), _v(v) {}
     virtual ~int_message();
     virtual int64_t get_int() const;
@@ -156,7 +160,7 @@ double int_message::get_double() const {
 
 class double_message : public message {
 public:
-    double _v;
+    double _v; // +0x08 (ldrd [r0,#8] @0x16af88)
     double_message(double v) : message(flag_double), _v(v) {}
     virtual ~double_message();
     virtual double get_double() const;
@@ -176,7 +180,7 @@ double double_message::get_double() const {
 
 class string_message : public message {
 public:
-    std::string _v;
+    std::string _v; // +0x08 (adds r0,#8 @0x16af90)
     string_message(const std::string &v) : message(flag_string), _v(v) {}
     // ADDRESS: FIRMWAREEXE 0x0016b358
     // SYMBOL: _ZN4ssio14string_messageD1Ev
@@ -201,7 +205,7 @@ message::ptr string_message::create(const std::string &v) {
 
 class object_message : public message {
 public:
-    std::map<std::string, message::ptr> _v;
+    std::map<std::string, message::ptr> _v; // +0x08 (adds r0,#8 @0x16af94)
     object_message() : message(flag_object) {}
     virtual ~object_message();
     virtual std::map<std::string, message::ptr> &get_map();
