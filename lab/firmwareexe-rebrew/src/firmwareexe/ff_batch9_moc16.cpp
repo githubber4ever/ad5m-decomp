@@ -32,8 +32,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// 0x00271ba8
-// 0x00271bdc
+// ADDRESS: FIRMWAREEXE 0x00271ba8
+// ADDRESS: FIRMWAREEXE 0x00271bdc
 void DrawWidget::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
