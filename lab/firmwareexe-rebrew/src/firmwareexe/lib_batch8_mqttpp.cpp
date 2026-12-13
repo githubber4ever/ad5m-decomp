@@ -50,13 +50,29 @@ void mqtt::callback::message_arrived(std::shared_ptr<const message>) {}
 // SYMBOL: _ZN4mqtt8callback17delivery_completeESt10shared_ptrINS_14delivery_tokenEE
 void mqtt::callback::delivery_complete(std::shared_ptr<delivery_token>) {}
 
+class iaction_listener;
+
 class token {
 public:
     virtual ~token();
-    iasync_client *get_client() const;
-    int get_message_id() const;
-    int get_return_code() const;
-    bool is_complete() const;
+    // Virtual order per stock _ZTVN4mqtt5tokenE @0x69e990 (slots 2..13):
+    // get_action_callback, get_client, get_message_id, get_topics,
+    // get_user_context, is_complete, get_return_code,
+    // set_action_callback, set_user_context, wait, try_wait, wait_for.
+    // Only the four anchored getters below have recovered bodies here;
+    // the rest are declared (undefined) to keep vtable slot order exact.
+    virtual void *get_action_callback() const;
+    virtual iasync_client *get_client() const;
+    virtual int get_message_id() const;
+    virtual void *get_topics() const;
+    virtual void *get_user_context() const;
+    virtual bool is_complete() const;
+    virtual int get_return_code() const;
+    virtual void set_action_callback(iaction_listener &cb);
+    virtual void set_user_context(void *ctx);
+    virtual void wait();
+    virtual bool try_wait();
+    virtual void wait_for(long timeout);
     void on_failure(MQTTAsync_failureData *rsp);
     void on_failure5(MQTTAsync_failureData5 *rsp);
     void on_success(MQTTAsync_successData *rsp);

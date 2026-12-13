@@ -7,6 +7,7 @@
 #include <unistd.h>
 #include <sys/time.h>
 #include <iostream>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -206,25 +207,36 @@ public:
     FanRunInfo();
     ~FanRunInfo();
     FanInfo *getFanInfo();
-
-    static FanRunInfo *m_instance;
-    static ffsdk::Mutex m_mutex;
-
-    static inline FanRunInfo *getInstance() {
-        if (!m_instance) {
-            ffsdk::MutexLocker locker(&m_mutex);
-            if (!m_instance) {
-                FanRunInfo *tmp = new FanRunInfo();
-                FanRunInfo *old = m_instance;
-                m_instance = tmp;
-                if (old) {
-                    delete old;
-                }
-            }
-        }
-        return m_instance;
-    }
 };
+
+// Stock singleton storage is ffsdk::Singleton<FanRunInfo>, not
+// FanRunInfo members: firmwareExe .symtab (.bss sec26, UNIQUE)
+// _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE sz24 @0x6a189c,
+// _ZN5ffsdk9SingletonI10FanRunInfoE10m_instanceE sz4 @0x6a18b4
+// (unique_ptr sole member), instance()
+// _ZN5ffsdk9SingletonI10FanRunInfoE8instanceEv @0xcc92d sz94 WEAK.
+// Canonical defs: main_window.cpp / ff_batch10_o0_sdk_o2.cpp.
+namespace ffsdk {
+template <typename T>
+class Singleton {
+public:
+    static Mutex m_mutex;
+    static std::unique_ptr<T> m_instance;
+    static T *instance();
+};
+
+template <>
+inline FanRunInfo *Singleton<FanRunInfo>::instance()
+{
+    if (!Singleton<FanRunInfo>::m_instance) {
+        MutexLocker locker(&Singleton<FanRunInfo>::m_mutex);
+        if (!Singleton<FanRunInfo>::m_instance) {
+            Singleton<FanRunInfo>::m_instance.reset(new FanRunInfo());
+        }
+    }
+    return Singleton<FanRunInfo>::m_instance.get();
+}
+} // namespace ffsdk
 
 struct AppRegInfo {
     std::string s00, s04, s08, s0c, s10, s14, s18, s1c, s20, s24;
@@ -474,7 +486,7 @@ void AppClient::setPrintingInfo(AppPrintingInfo &info)
 std::string AppClient::getLightStatus()
 {
     std::string res;
-    if (FanRunInfo::getInstance()->getFanInfo()->light) {
+    if (ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->light) {
         res = "open";
     } else {
         res = "close";

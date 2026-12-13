@@ -1344,14 +1344,14 @@ public:
 };
 GuiderWifi::~GuiderWifi() {}
 
-class GuiderQrencode : public QDialog {
+class GuiderQrencode : public QWidget {
 public:
     virtual ~GuiderQrencode();
 // ADDRESS: FIRMWAREEXE 0x00271b6c
 // SYMBOL: _ZN14GuiderQrencode11qt_metacallEN11QMetaObject4CallEiPPv
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     {
-        _id = QDialog::qt_metacall(_c, _id, _a);
+        _id = QWidget::qt_metacall(_c, _id, _a);
         if (_id < 0)
             return _id;
         if (_c == QMetaObject::InvokeMetaMethod) {
