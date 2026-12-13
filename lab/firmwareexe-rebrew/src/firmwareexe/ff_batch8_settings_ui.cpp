@@ -2,9 +2,20 @@
 #include <stddef.h>
 #include <string>
 
-// TU layout (class-owned clusters): CloudDecompressingDialog, NetworkWifi,
-// SerialObject, ShowFileList, MainWindow/Print, Home, Settings
-// (network sub-pages), NimManager. Support-type stubs above are not bodies.
+// Canonical Qt 4.8.6 layout stubs for this TU, cross-checked against
+// QMetaObject supers (_ZN<..>16staticMetaObjectE), Ui_*::setupUi
+// setObjectName stores, and the asm offsets consumed below:
+// MainWindow:QMainWindow; Home/Print/ShowFileList/SetTempDialog/
+// NetworkWifi/NetworkEth/NetworkHot/NetworkStatic/NetworkMode/
+// CloudDecompressingDialog(Settings):QDialog; SerialObject:QObject.
+// Ui_MainWindow: +0x04 guiderWidget, +0x08 Next, +0x44 "drop",
+// +0x48 "selectLan" (QToolButtons under Next). Ui_Settings: +0x64
+// "tabNetwork" (QTabWidget*, parent of every network page).
+// See also ff_batch9_moc14.cpp (NetworkEth moc, direct QDialog).
+
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
 
 class QObject {
 public:
@@ -49,18 +60,37 @@ public:
     virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
     virtual void v9(); virtual void v10(); virtual void v11();
-    virtual void setVisible(bool visible); // +0x34
+    virtual void setVisible(bool visible); // vtable +0x34
     bool close();
     void update();
     void move(const QPoint &pt);
     void move(int x, int y) { move(QPoint(x, y)); }
 };
 
+class QDialog : public QWidget {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class QMainWindow : public QWidget {
+};
+
+class QTabWidget : public QWidget {
+public:
+    void addTab(QWidget *page, const QString &label);
+};
+
+
+// TU layout (class-owned clusters): CloudDecompressingDialog, NetworkWifi,
+// SerialObject, ShowFileList, MainWindow/Print, Home, Settings
+// (network sub-pages), NimManager. Class bodies stay TU-local because
+// their mangled signatures are already pinned by rebrew verdicts.
+
 // ============================================================
 // CloudDecompressingDialog::closeDialog
 // ============================================================
 
-class CloudDecompressingDialog : public QWidget {
+class CloudDecompressingDialog : public QDialog {
 public:
     static CloudDecompressingDialog *s_instance;
     static void closeDialog();
@@ -92,12 +122,12 @@ public:
 };
 }
 
-class NetworkWifi : public QWidget {
+class NetworkWifi : public QDialog {
 public:
     uint8_t pad0[0x38];
     WIFINAMESPACE::WifiInfo m_info; // +0x3c
     uint8_t pad1[0x08];
-    WIFINAMESPACE::Wifi *m_wifi;    // +0x64
+    WIFINAMESPACE::Wifi *m_wifi;    // +0x64 (connectedEapWifi asm)
     uint8_t pad2[0x20];
 
     NetworkWifi(QWidget *parent = 0);
@@ -118,7 +148,7 @@ void NetworkWifi::connectedEapWifi()
 // SerialObject::setVSInfoFilament
 // ============================================================
 
-class SerialObject {
+class SerialObject : public QObject {
 public:
     uint8_t pad0[0x1b4];
     bool m_b1;           // +0x1b4
@@ -150,7 +180,7 @@ void SerialObject::setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2,
 // ShowFileList::currentRootPath / copyDestRoot
 // ============================================================
 
-class ShowFileList {
+class ShowFileList : public QDialog {
 public:
     uint8_t pad[0x2c];
     int m_tab; // +0x2c
@@ -192,16 +222,16 @@ struct PrintSetInfo {
 
 class OrcaServer : public QObject {};
 
-class MainWindow : public QWidget {
+class MainWindow : public QMainWindow {
 public:
     struct Ui {
-        void *pad0;
-        QWidget *w04; // +0x04
-        QWidget *w08; // +0x08
-        void *pad0c[14];
-        QWidget *w44; // +0x44
-        QWidget *w48; // +0x48
-        QWidget *w4c; // +0x4c
+        QWidget *centralWidget; // +0x00 "centralWidget"
+        QWidget *guiderWidget;  // +0x04 "guiderWidget"
+        QWidget *Next;          // +0x08 "Next"
+        void *pad0c[14];        // +0x0c..0x43 language buttons et al.
+        QWidget *drop;          // +0x44 QToolButton "drop"
+        QWidget *selectLan;     // +0x48 QToolButton "selectLan"
+        QWidget *w4c;           // +0x4c third guider QToolButton
     };
     uint8_t pad0[0x144];
     OrcaServer *m_orcaServer; // +0x148
@@ -220,17 +250,17 @@ extern MainWindow *g_mainWindow;
 void MainWindow::showGuiderWidget()
 {
     ui->w4c->setVisible(false);
-    ui->w04->setVisible(true);
-    ui->w04->move(0, 0);
+    ui->guiderWidget->setVisible(true);
+    ui->guiderWidget->move(0, 0);
     ui->w4c->move(0, 0);
-    ui->w44->setVisible(false);
-    ui->w48->setVisible(true);
-    ui->w08->setVisible(true);
+    ui->drop->setVisible(false);
+    ui->selectLan->setVisible(true);
+    ui->Next->setVisible(true);
     guiderInitLanguage();
     update();
 }
 
-class Print : public QWidget {
+class Print : public QDialog {
 public:
     uint8_t pad0[0x4c];
     QMutex m_mutex;               // +0x50
@@ -265,13 +295,13 @@ void Print::connectOrcaServer(bool enable)
 {
     if (enable) {
         if (g_mainWindow->m_orcaServer) {
-            QObject::connect(g_mainWindow->m_orcaServer, "2sig1()", this, "1slot1()");
-            QObject::connect(g_mainWindow->m_orcaServer, "2sig2()", this, "1slot2()");
+            QObject::connect(g_mainWindow->m_orcaServer, "2sendPrintFile(std::string)", this, "1doAppPrintAction(std::string)");
+            QObject::connect(g_mainWindow->m_orcaServer, "2sendPrintStateClear(std::string)", this, "1doPrintStateClear(std::string)");
         }
     } else {
         if (g_mainWindow->m_orcaServer) {
-            QObject::disconnect(g_mainWindow->m_orcaServer, "2sig1()", this, "1slot1()");
-            QObject::disconnect(g_mainWindow->m_orcaServer, "2sig2()", this, "1slot2()");
+            QObject::disconnect(g_mainWindow->m_orcaServer, "2sendPrintFile(std::string)", this, "1doAppPrintAction(std::string)");
+            QObject::disconnect(g_mainWindow->m_orcaServer, "2sendPrintStateClear(std::string)", this, "1doPrintStateClear(std::string)");
         }
     }
 }
@@ -285,14 +315,14 @@ enum SetTempType {
     TEMP_PLATFORM = 3
 };
 
-class SetTempDialog : public QWidget {
+class SetTempDialog : public QDialog {
 public:
     uint8_t pad[0x20];
     SetTempDialog(SetTempType type, int temp, QWidget *parent = 0);
 };
 extern SetTempDialog *g_setTempDialog;
 
-class Home : public QWidget {
+class Home : public QDialog {
 public:
     uint8_t pad[0x18];
     SetTempType m_tempType; // +0x1c
@@ -334,25 +364,25 @@ void Home::on_platform_clicked()
 // Settings::showNetworkWifi / Eth / Hotspot / Static / Mode
 // ============================================================
 
-class NetworkEth : public QWidget {
+class NetworkEth : public QDialog {
 public:
     uint8_t pad[0x18];
     NetworkEth(QWidget *parent = 0);
 };
 
-class NetworkHot : public QWidget {
+class NetworkHot : public QDialog {
 public:
     uint8_t pad[0x34];
     NetworkHot(QWidget *parent = 0);
 };
 
-class NetworkStatic : public QWidget {
+class NetworkStatic : public QDialog {
 public:
     uint8_t pad[0x20];
     NetworkStatic(QWidget *parent = 0);
 };
 
-class NetworkMode : public QWidget {
+class NetworkMode : public QDialog {
 public:
     uint8_t pad[0x14];
     NetworkMode(QWidget *parent = 0);
@@ -364,11 +394,11 @@ extern NetworkHot *g_netHot;
 extern NetworkStatic *g_netStatic;
 extern NetworkMode *g_netMode;
 
-class Settings : public QWidget {
+class Settings : public QDialog {
 public:
     struct Ui {
         void *pad[25];
-        QWidget *netContainer; // +0x64
+        QTabWidget *tabNetwork; // +0x64 "tabNetwork" (Ui_Settings::setupUi)
     };
     uint8_t pad[0x14];
     Ui *ui; // +0x18
@@ -388,7 +418,7 @@ void Settings::showNetworkWifi()
     if (g_netStatic) { g_netStatic->close(); g_netStatic = 0; }
     if (g_netMode) { g_netMode->close(); g_netMode = 0; }
     if (!g_netWifi) {
-        g_netWifi = new NetworkWifi(ui->netContainer);
+        g_netWifi = new NetworkWifi(ui->tabNetwork);
         g_netWifi->setVisible(true);
         update();
     }
@@ -402,7 +432,7 @@ void Settings::showNetworkEth()
     if (g_netStatic) { g_netStatic->close(); g_netStatic = 0; }
     if (g_netMode) { g_netMode->close(); g_netMode = 0; }
     if (!g_netEth) {
-        g_netEth = new NetworkEth(ui->netContainer);
+        g_netEth = new NetworkEth(ui->tabNetwork);
         g_netEth->setVisible(true);
         update();
     }
@@ -416,7 +446,7 @@ void Settings::showNetworkHotspot()
     if (g_netStatic) { g_netStatic->close(); g_netStatic = 0; }
     if (g_netMode) { g_netMode->close(); g_netMode = 0; }
     if (!g_netHot) {
-        g_netHot = new NetworkHot(ui->netContainer);
+        g_netHot = new NetworkHot(ui->tabNetwork);
         g_netHot->setVisible(true);
         update();
     }
@@ -430,7 +460,7 @@ void Settings::showNetworkStatic()
     if (g_netHot) { g_netHot->close(); g_netHot = 0; }
     if (g_netMode) { g_netMode->close(); g_netMode = 0; }
     if (!g_netStatic) {
-        g_netStatic = new NetworkStatic(ui->netContainer);
+        g_netStatic = new NetworkStatic(ui->tabNetwork);
         g_netStatic->setVisible(true);
         update();
     }
@@ -444,7 +474,7 @@ void Settings::showNetworkMode()
     if (g_netHot) { g_netHot->close(); g_netHot = 0; }
     if (g_netStatic) { g_netStatic->close(); g_netStatic = 0; }
     if (!g_netMode) {
-        g_netMode = new NetworkMode(ui->netContainer);
+        g_netMode = new NetworkMode(ui->tabNetwork);
         g_netMode->setVisible(true);
         update();
     }

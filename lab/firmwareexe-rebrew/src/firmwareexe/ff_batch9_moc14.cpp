@@ -1,15 +1,19 @@
+// NetworkEth is a direct QDialog subclass in the binary
+// (_ZN10NetworkEth16staticMetaObjectE super == _ZN7QDialog16staticMetaObjectE;
+// qt_meta_data_NetworkEth: changeConnectedStatus(), on_switchEth_clicked()).
+// Hierarchy below matches that (QObject -> QWidget -> QDialog); stubs
+// mirror ff_batch8_settings_ui.cpp canonical layout definitions.
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
 
 class QObject {
 public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
 };
 
 class QWidget : public QObject {
-public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QDialog : public QWidget {
