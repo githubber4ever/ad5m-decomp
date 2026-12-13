@@ -11,17 +11,35 @@ if [[ -n "$profile" && "$profile" != "2023-primary" && "$profile" != "2025-backu
     exit 2
 fi
 repo=$(cd "$(dirname "$0")/../.." && pwd)
+# realpath -m is GNU-only (absent on macOS/BusyBox); resolve via python3
+# like build-stock-optee.sh abs_path. strict=False handles the
+# not-yet-created OUTPUT_DIR; existing inputs are checked below.
+abs_path() {
+    python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1"
+}
+# Portable checksum (cf. build-stock-optee.sh sha256_files): GNU
+# sha256sum is absent on macOS, where shasum -a 256 emits the same lines.
+sha256_files() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        LC_ALL=C sha256sum "$@"
+    elif command -v shasum >/dev/null 2>&1; then
+        LC_ALL=C shasum -a 256 "$@"
+    else
+        echo "sha256sum or shasum is required" >&2
+        return 1
+    fi
+}
 reference=""
 if [[ -n "$profile" && $# -eq 3 ]]; then
     # Reference-free clean build mode: --profile PROFILE STOCK_SOURCE_ZIP CROSS_PREFIX OUTPUT_DIR
-    source_zip=$(realpath "$1")
+    source_zip=$(abs_path "$1")
     cross=$2
-    out=$(realpath -m "$3")
+    out=$(abs_path "$3")
 elif (( $# >= 3 && $# <= 4 )); then
-    source_zip=$(realpath "$1")
+    source_zip=$(abs_path "$1")
     cross=$2
-    reference=$(realpath "$3")
-    out=$(realpath -m "${4:-$repo/build/stock-uboot}")
+    reference=$(abs_path "$3")
+    out=$(abs_path "${4:-$repo/build/stock-uboot}")
 else
     echo "usage: $0 [--profile 2023-primary|2025-backup] STOCK_SOURCE_ZIP CROSS_PREFIX [STOCK_UBOOT_BIN] OUTPUT_DIR" >&2
     exit 2
@@ -32,7 +50,7 @@ for tool in gcc ld.bfd objcopy; do
     command -v "${cross}${tool}" >/dev/null || { echo "missing compiler tool: ${cross}${tool}" >&2; exit 1; }
 done
 # Make invokes the prefix after changing directories.
-cross=$(dirname "$(realpath "$(command -v "${cross}gcc")")")/$(basename "$cross")
+cross=$(dirname "$(abs_path "$(command -v "${cross}gcc")")")/$(basename "$cross")
 # A fresh output directory cannot contain symlinks or overwrite the reference.
 mkdir -p "$(dirname "$out")"
 mkdir "$out" || { echo 'output directory must be new; choose another path' >&2; exit 1; }
@@ -181,7 +199,7 @@ mkdir -p "$work/install/bin"
 {
     "${cross}gcc" --version
     "${cross}ld.bfd" --version
-    sha256sum "${cross}gcc" "${cross}ld.bfd" "$("${cross}gcc" -print-prog-name=cc1)"
+    sha256_files "${cross}gcc" "${cross}ld.bfd" "$("${cross}gcc" -print-prog-name=cc1)"
     printf 'profile: %s\n' "$selected_profile"
     printf 'candidate config: sun8iw20p1_auto_defconfig\n'
     printf 'build inputs: %s\n' "$out/inputs.json"
