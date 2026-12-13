@@ -13,16 +13,31 @@ def _find_cross():
     env = os.environ.get('BOOT0_RUNTIME_CROSS', '')
     if env and shutil.which(env + 'gcc'):
         return env
-    candidates = [
-        ROOT / 'vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
-        ROOT / 'build/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
-        ROOT / 'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
-        ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+    rels = [
+        'vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+        'build/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+        'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
+        'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
     ]
+    candidates = [ROOT / rel for rel in rels]
+    # In a git worktree vendor/toolchains lives untracked in the primary
+    # checkout (see tools/setup.sh); resolve its parent via the shared
+    # git dir so this gate runs instead of silently skipping. Mirrors
+    # test_stock_optee_standby_clock._find_cross.
+    try:
+        common = subprocess.check_output(
+            ['git', '-C', str(ROOT), 'rev-parse', '--git-common-dir'],
+            text=True, stderr=subprocess.DEVNULL).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        common = ''
+    if common:
+        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() \
+            else Path(common).resolve().parent
+        candidates += [primary / rel for rel in rels]
     for cand in candidates:
-        if (cand.parent / (cand.name + 'gcc')).is_file() or Path(str(cand) + 'gcc').is_file():
+        if Path(str(cand) + 'gcc').is_file():
             return str(cand)
-    return env or 'arm-linux-gnueabi-'
+    return 'arm-linux-gnueabi-'
 
 
 CROSS = _find_cross()
