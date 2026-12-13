@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
+#include <pthread.h>
 
 class BaseA {
 public:
@@ -27,9 +28,11 @@ ServerListener::~ServerListener()
 }
 
 namespace ffsdk {
+// Canonical layout per ffsdk.cpp:162: one pthread_mutex_t (24B on
+// ARM32). Replaces opaque pad[0x18] (same size/offsets).
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    pthread_mutex_t m_mutex;
     void lock();
     void unlock();
 };

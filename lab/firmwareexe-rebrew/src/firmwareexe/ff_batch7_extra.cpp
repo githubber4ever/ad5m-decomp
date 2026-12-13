@@ -30,8 +30,12 @@ public:
     static void singleShot(int msec, QObject *receiver, const char *member);
 };
 
+// Qt 4.8.6 QMutex is a single opaque pointer (QMutexPrivate *d), 4B on
+// ARM32; see canonical stub in serial_object.cpp. Empty form made every
+// embedded QMutex 0B, corrupting offsets of following members.
 class QMutex {
 public:
+    void *d;
     void lock();
     void unlock();
 };
@@ -60,8 +64,11 @@ public:
 };
 
 namespace ffsdk {
+// Canonical layout per ffsdk.cpp:162: one pthread_mutex_t (24B on
+// ARM32); empty form made embedded Mutex 0B, corrupting offsets.
 class Mutex {
 public:
+    pthread_mutex_t m_mutex;
     Mutex();
     ~Mutex();
     void lock();
