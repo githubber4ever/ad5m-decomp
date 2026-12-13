@@ -31,8 +31,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// 0x0026d28c
-// 0x0026d2c4
+// ADDRESS: FIRMWAREEXE 0x0026d28c
 void WeightAdjust::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -52,6 +51,7 @@ void WeightAdjust::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
     }
     (void)_a;
 }
+// ADDRESS: FIRMWAREEXE 0x0026d2c4
 int WeightAdjust::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);

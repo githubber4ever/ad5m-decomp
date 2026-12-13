@@ -15,7 +15,7 @@ private:
     uint8_t p0_[20];
     _M f1_;
 };
-// 0x002d7dac
+// ADDRESS: FIRMWAREEXE 0x002d7dac
 ObjectMetaData::ObjectMetaData() {}
 
 class TransferProgress {
@@ -24,7 +24,7 @@ public:
 private:
     _M f0_;
 };
-// 0x002dd9fc
+// ADDRESS: FIRMWAREEXE 0x002dd9fc
 TransferProgress::TransferProgress() {}
 
 class Tag {
@@ -34,7 +34,7 @@ private:
     _M f0_;
     _M f1_;
 };
-// 0x0030338c
+// ADDRESS: FIRMWAREEXE 0x0030338c
 Tag::Tag() {}
 
 class DownloadRecord {
@@ -51,7 +51,7 @@ private:
     uint8_t p1_[8];
     _M f6_;
 };
-// 0x00316464
+// ADDRESS: FIRMWAREEXE 0x00316464
 DownloadRecord::DownloadRecord() {}
 
 class MultiCopyRecord {
@@ -68,7 +68,7 @@ private:
     uint8_t p0_[20];
     _M f7_;
 };
-// 0x0031660c
+// ADDRESS: FIRMWAREEXE 0x0031660c
 MultiCopyRecord::MultiCopyRecord() {}
 
 class OssError {
@@ -80,7 +80,7 @@ private:
     _M f2_;
     _M f3_;
 };
-// 0x003168b8
+// ADDRESS: FIRMWAREEXE 0x003168b8
 OssError::OssError() {}
 
 class Owner {
@@ -90,7 +90,7 @@ private:
     _M f0_;
     _M f1_;
 };
-// 0x00316a24
+// ADDRESS: FIRMWAREEXE 0x00316a24
 Owner::Owner() {}
 
 class Bucket {
@@ -105,7 +105,7 @@ private:
     uint8_t p0_[4];
     _M f5_;
 };
-// 0x00316a48
+// ADDRESS: FIRMWAREEXE 0x00316a48
 Bucket::Bucket() {}
 
 class UploadRecord {
@@ -121,7 +121,7 @@ private:
     uint8_t p0_[16];
     _M f6_;
 };
-// 0x0032557c
+// ADDRESS: FIRMWAREEXE 0x0032557c
 UploadRecord::UploadRecord() {}
 
 class Error {
@@ -133,7 +133,7 @@ private:
     _M f1_;
     _M f2_;
 };
-// 0x00351054
+// ADDRESS: FIRMWAREEXE 0x00351054
 Error::Error() {}
 
 class LifeCycleTransition {
@@ -142,7 +142,7 @@ public:
 private:
     _M f0_;
 };
-// 0x0035b7a8
+// ADDRESS: FIRMWAREEXE 0x0035b7a8
 LifeCycleTransition::LifeCycleTransition() {}
 
 class Tagging {
@@ -151,7 +151,7 @@ public:
 private:
     _M f0_;
 };
-// 0x0035dcc0
+// ADDRESS: FIRMWAREEXE 0x0035dcc0
 Tagging::Tagging() {}
 
 class LifecycleRule {
@@ -175,7 +175,7 @@ private:
     uint8_t p5_[4];
     _M f9_;
 };
-// 0x003604dc
+// ADDRESS: FIRMWAREEXE 0x003604dc
 LifecycleRule::LifecycleRule() : f2_(0), f7_(0) {}
 
 class InventoryFilter {
@@ -184,7 +184,7 @@ public:
 private:
     _M f0_;
 };
-// 0x00360ea8
+// ADDRESS: FIRMWAREEXE 0x00360ea8
 InventoryFilter::InventoryFilter() {}
 
 class InventorySSEKMS {
@@ -193,7 +193,7 @@ public:
 private:
     _M f0_;
 };
-// 0x00360ef8
+// ADDRESS: FIRMWAREEXE 0x00360ef8
 InventorySSEKMS::InventorySSEKMS() {}
 
 class InventoryOSSBucketDestination {
@@ -207,7 +207,7 @@ private:
     _M f4_;
     _M f5_;
 };
-// 0x00360fc4
+// ADDRESS: FIRMWAREEXE 0x00360fc4
 InventoryOSSBucketDestination::InventoryOSSBucketDestination() : f0_(0) {}
 
 class InventoryConfiguration {
@@ -224,7 +224,7 @@ private:
     uint32_t f5_;
     _M f6_;
 };
-// 0x00361010
+// ADDRESS: FIRMWAREEXE 0x00361010
 InventoryConfiguration::InventoryConfiguration() : f1_(0), f4_(0), f5_(0) {}
 
 class InventoryDestination {
@@ -233,7 +233,7 @@ public:
 private:
     _M f0_;
 };
-// 0x003610c4
+// ADDRESS: FIRMWAREEXE 0x003610c4
 InventoryDestination::InventoryDestination() {}
 
 class ObjectVersionSummary {
@@ -249,7 +249,7 @@ private:
     uint8_t p0_[12];
     _M f6_;
 };
-// 0x0036215c
+// ADDRESS: FIRMWAREEXE 0x0036215c
 ObjectVersionSummary::ObjectVersionSummary() {}
 
 class DeleteMarkerSummary {
@@ -262,7 +262,7 @@ private:
     uint8_t p0_[4];
     _M f3_;
 };
-// 0x003621b4
+// ADDRESS: FIRMWAREEXE 0x003621b4
 DeleteMarkerSummary::DeleteMarkerSummary() {}
 
 class ObjectSummary {
@@ -277,7 +277,7 @@ private:
     _M f4_;
     _M f5_;
 };
-// 0x00364574
+// ADDRESS: FIRMWAREEXE 0x00364574
 ObjectSummary::ObjectSummary() {}
 
 class DeletedObject {
@@ -289,7 +289,7 @@ private:
     _M f2_;
     uint8_t f3_;
 };
-// 0x003650ec
+// ADDRESS: FIRMWAREEXE 0x003650ec
 DeletedObject::DeletedObject() : f3_(0) {}
 
 class MultipartUpload {
@@ -300,7 +300,7 @@ private:
     _M f1_;
     _M f2_;
 };
-// 0x0036b67c
+// ADDRESS: FIRMWAREEXE 0x0036b67c
 MultipartUpload::MultipartUpload() {}
 
 class LiveChannelInfo {
@@ -314,7 +314,7 @@ private:
     _M f4_;
     _M f5_;
 };
-// 0x0036f944
+// ADDRESS: FIRMWAREEXE 0x0036f944
 LiveChannelInfo::LiveChannelInfo() {}
 
 class LiveRecord {
@@ -325,7 +325,7 @@ private:
     _M f1_;
     _M f2_;
 };
-// 0x0037100c
+// ADDRESS: FIRMWAREEXE 0x0037100c
 LiveRecord::LiveRecord() {}
 
 } // namespace OSS

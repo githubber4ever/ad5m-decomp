@@ -448,7 +448,15 @@ def _parse_int(value: str) -> int:
 
 def _default_mtime() -> int:
     raw = os.environ.get("SOURCE_DATE_EPOCH", "0").strip()
-    return int(raw) if raw else 0
+    if not raw:
+        return 0
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ValueError(f"invalid SOURCE_DATE_EPOCH: {raw!r}") from None
+    if not 0 <= value <= 0xFFFFFFFF:
+        raise ValueError(f"SOURCE_DATE_EPOCH out of range (0..4294967295): {value}")
+    return value
 
 
 def main(argv: list[str] | None = None) -> int:
