@@ -19,6 +19,7 @@ struct CheckParam {
 };
 
 // ADDRESS: FIRMWAREEXE 0x0015a3a8
+// SYMBOL: _ZN10ffupserver10CheckParamD1Ev
 CheckParam::~CheckParam() = default;
 
 struct PkgDownloadInfoInl {
@@ -38,6 +39,7 @@ struct DownloadParam {
 };
 
 // ADDRESS: FIRMWAREEXE 0x0015aac0
+// SYMBOL: _ZN10ffupserver13DownloadParamD1Ev
 DownloadParam::~DownloadParam() = default;
 
 } // namespace ffupserver
@@ -54,6 +56,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000ccb18
+// SYMBOL: _ZN5QtLogD1Ev
 QtLog::~QtLog()
 {
     if (m_fd >= 0) {
@@ -83,6 +86,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0020ffd4
+// SYMBOL: _ZN13OrcaMulticastD1Ev
 OrcaMulticast::~OrcaMulticast()
 {
     stop();
@@ -108,6 +112,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000b30c8
+// SYMBOL: _ZN6SerialD1Ev
 Serial::~Serial()
 {
     if (m_buf) {
