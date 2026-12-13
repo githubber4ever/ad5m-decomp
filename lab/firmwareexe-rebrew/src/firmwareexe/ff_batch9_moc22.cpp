@@ -19,8 +19,10 @@ public:
 // no non-virtual members) -- align them to QDialog with this TU.
 // Bodies are EXACT (0x0026cc88) / RELOC (0x0026cc3c).
 
-extern void _b9_dummy0(); extern void _b9_dummy1();
-static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
+// _b9_dummy0/1 and _b9_seed removed: no such symbols in firmwareExe
+// .symtab (verified absent); former externs emitted undefined
+// _Z10_b9_dummy0v/_Z10_b9_dummy1v with no binary counterpart.
+static void _b9_seed(int c, int id) { (void)c; (void)id; }
 class PlayCameraVideo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;

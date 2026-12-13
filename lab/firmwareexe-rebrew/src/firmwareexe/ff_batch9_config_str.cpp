@@ -783,6 +783,10 @@ void Config::initFlashCloudConfig()
 
 class GetConfigFile {
 public:
+    // Binary singleton is _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
+    // (.bss sec26, 4B OBJECT); ctor @0xf8358 stores Config* at +0 and
+    // configFile() @0xf8374 loads [this+0]. Former empty class was 1B.
+    Config *m_cfg; // +0x00
     Config *configFile();
 };
 extern GetConfigFile *getConfigFile();
