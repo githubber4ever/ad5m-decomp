@@ -19,8 +19,20 @@ struct QMetaObject {
 
 class QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// Stock slot order (_ZTV14WaitTempArrive @0x3df7c8 264B .rodata:
+// slot0 metaObject 0x26ce54, slot1 qt_metacast 0x26ce88, slot2
+// qt_metacall 0x26ceb4, slot3 D1 0x17fa24, slot4 D0 0x17fbcc):
+// metaObject/qt_metacast precede qt_metacall. TI _ZTI14WaitTempArrive
+// @0x3df7bc 12B base _ZTI7QDialog @0x6a17f0; SMO
+// _ZN14WaitTempArrive16staticMetaObjectE @0x3df6e0 16B (super
+// _ZN7QDialog16staticMetaObjectE @0x6a14c8, stringdata @0x3df6f0 61B,
+// qt_meta_data @0x3df730 120B: 3 methods, 0 signals -- matches
+// switch/qt_metacall subtract-3 below); no dtor here so this TU
+// emits no D1/D0 and tested codegen is unaffected.
 
 class QWidget : public QObject {
 public:
@@ -66,6 +78,7 @@ class WaitTempArrive;
 // change qt_metacall vtable-slot codegen; keep minimal.
 class WaitTempArrive : public QDialog {
 public:
+    static const QMetaObject staticMetaObject;
     Ui::WaitTempArrive *ui; // +0x14
     SerialObject *m_serial; // +0x18
 
