@@ -6,7 +6,7 @@ enum Machine_Status {
 };
 
 enum Icon_Type {
-    Icon_Type_Error = 1
+    Icon_Type_Error = 1 // ff_batch11_print_wifi.cpp: Icon_Type_Error=1, Icon_Type_Success=2
 };
 
 class MainWindow {

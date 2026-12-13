@@ -206,6 +206,11 @@ public:
     void close();
 };
 
+enum Machine_Status {
+    Machine_Status_Idle = 0,
+    Machine_Status_CloudLoading = 16
+};
+
 enum MainWidget {
     MAIN_WIDGET_CALIBRATION = 4
 };
@@ -259,17 +264,23 @@ class MainWindow {
 public:
     static MainWindow *instMainWindow;
     uint8_t pad0[0x14];
-    SerialObject *m_serial;        // +0x14
-    uint8_t pad0b[0x10];
-    int m_machineStatus;           // +0x28
-    ffsdk::Mutex m_fileNameMutex;  // +0x2c (size 0x18 -> 0x44)
+    SerialObject *m_serial;           // +0x14
+    QString m_videoFile;              // +0x18 (ff_batch11_mainwindow.cpp MainWindow)
+    uint8_t pad0b[0x0c];
+    Machine_Status m_machineStatus;   // +0x28 (ff_batch11_mainwindow.cpp; setMainMachineStatus)
+    ffsdk::Mutex m_fileNameMutex;     // +0x2c (size 0x18 -> 0x44)
     uint8_t pad0c[0x18];
-    QString m_printFileName;       // +0x5c
-    ffsdk::Mutex m_statusMutex;    // +0x60 (size 0x18 -> 0x78)
-    uint8_t pad0d[0x18];
-    Move_Mode m_moveMode;          // +0x90
-    ffsdk::Mutex m_moveMutex;      // +0x94 (size 0x18 -> 0xac)
-    uint8_t pad0e[0x94];
+    QString m_printFileName;          // +0x5c
+    ffsdk::Mutex m_statusMutex;       // +0x60 (size 0x18 -> 0x78)
+    ffsdk::Mutex m_calMutex;          // +0x78 (size 0x18 -> 0x90; ff_batch11_mainwindow.cpp)
+    Move_Mode m_moveMode;             // +0x90 (inside canonical pad2[0x34] at +0x90..+0xc4)
+    ffsdk::Mutex m_moveMutex;         // +0x94 (size 0x18 -> 0xac)
+    uint8_t pad0e[0x18];              // +0xac..+0xc4 (remainder of canonical pad2)
+    QString m_errorCodeStr;           // +0xc4 (ff_batch11_mainwindow.cpp setErrorCode/getErrorCode)
+    QMutex m_errorCodeMutex;          // +0xc8 (ff_batch11_mainwindow.cpp)
+    ffsdk::Mutex m_streamMutex;       // +0xcc (size 0x18 -> 0xe4; ff_batch11_mainwindow.cpp)
+    ffsdk::Mutex m_orcaMutex;         // +0xe4 (size 0x18 -> 0xfc; ff_batch11_mainwindow.cpp)
+    uint8_t pad0e2[0x44];             // +0xfc..+0x140
     bool m_appOpen;                // +0x140
     uint8_t pad0f[0x03];
     AppClient *m_appClient;        // +0x144

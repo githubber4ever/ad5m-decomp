@@ -1,6 +1,10 @@
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
+// Enumerator names evidenced by UnloadFilament slot names below
+// (on_btnPLA_clicked etc.) and GuiderFilament::showFilamentType button
+// texts "PLA"/"PLA-CF"/"ABS"/"PETG"/"PETG-CF"/"PA"/"TPU"/"PC"/"PAHT"/
+// "PA-CF"/"PET-CF"/tr("Custom") in ff_batch11_dialogs.cpp (values 1..12).
 enum Filament_Type {
     Filament_None = 0,
     Filament_PLA = 1,

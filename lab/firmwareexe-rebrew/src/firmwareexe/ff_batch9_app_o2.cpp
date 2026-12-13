@@ -126,18 +126,19 @@ bool buzzerPlay::start()
 // ============================================================
 
 struct region_domains {
-    std::string s0;
-    std::string s1;
-    std::string s2;
-    std::string s3;
-    std::string s4;
+    std::string api; // +0x00 (ff_batch9_polish.cpp: s0 is api/cloud domain,
+                     // ff_batch10_net_cloud.cpp names it api; s1..s4 unnamed)
+    std::string s1;  // +0x04
+    std::string s2;  // +0x08
+    std::string s3;  // +0x0c
+    std::string s4;  // +0x10
 };
 
 // ADDRESS: FIRMWAREEXE 0x001de8e8
 // SYMBOL: _ZL12domainsEqualRK14region_domainsS1_
 static __attribute__((used)) bool domainsEqual(const region_domains &a, const region_domains &b)
 {
-    return a.s0 == b.s0 && a.s1 == b.s1 && a.s2 == b.s2 && a.s3 == b.s3 && a.s4 == b.s4;
+    return a.api == b.api && a.s1 == b.s1 && a.s2 == b.s2 && a.s3 == b.s3 && a.s4 == b.s4;
 }
 
 // ============================================================
