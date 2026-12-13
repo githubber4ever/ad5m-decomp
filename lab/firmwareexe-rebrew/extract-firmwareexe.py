@@ -45,7 +45,7 @@ DEFAULT_EXPECTED_SHA256 = PINNED_SHA256["Adventurer5MPro-5.2.0"]
 
 
 _SOFTWARE_MEMBER_RE = re.compile(
-    r"software-[0-9A-Za-z._-]+\.tar(?:\.(?:xz|gz|bz2))?|software-[0-9A-Za-z._-]+\.(?:tgz|tar\.gz)",
+    r"software(?:-[0-9A-Za-z._-]+)?\.(?:tar(?:\.(?:xz|gz|bz2))?|tgz)",
     re.IGNORECASE,
 )
 _INNER_ARCHIVE_SUFFIXES = (".tgz", ".tar", ".tar.gz", ".tar.xz", ".tar.bz2")
@@ -98,8 +98,6 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
             tgz_names = sorted(
                 n for n in zf.namelist() if n.lower().endswith(_INNER_ARCHIVE_SUFFIXES)
             )
-            if not tgz_names:
-                raise FileNotFoundError(f"No inner .tgz/.tar found inside {archive_path}")
             # Try each candidate in namelist order; skip non-tar entries
             # instead of crashing on the first or returning a wrong payload.
             errors: list[str] = []
@@ -111,6 +109,14 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
                 except Exception as exc:  # noqa: BLE001 - record and try next
                     errors.append(f"{name}: {exc}")
                     continue
+            # Fall back to a firmwareExe carried directly in the zip.
+            for name in zf.namelist():
+                if os.path.basename(name) == "firmwareExe":
+                    data = zf.read(name)
+                    if data:
+                        return data
+            if not tgz_names:
+                raise FileNotFoundError(f"No inner .tgz/.tar or firmwareExe found inside {archive_path}")
             raise FileNotFoundError(
                 f"firmwareExe not found in any inner archive of {archive_path}: "
                 + "; ".join(errors)
@@ -138,6 +144,13 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
                 except Exception as exc:  # noqa: BLE001 - record and try next
                     nested_errors.append(f"{member.name}: {exc}")
                     continue
+            for member in tf.getmembers():
+                if member.isfile() and os.path.basename(member.name) == "firmwareExe":
+                    fh = tf.extractfile(member)
+                    if fh is not None:
+                        data = fh.read()
+                        if data:
+                            return data
             if nested_errors:
                 raise FileNotFoundError(
                     f"firmwareExe not found in any nested archive of {archive_path}: "
@@ -151,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
     default_out = repo_root / "original" / "firmwareexe-rebrew" / "firmwareExe"
 
     parser = argparse.ArgumentParser(
-        description="Extract software/firmwareExe from a FlashForge OTA tarball into build/firmwareexe-rebrew/."
+        description="Extract software/firmwareExe from a FlashForge OTA tarball into original/firmwareexe-rebrew/."
     )
     parser.add_argument(
         "ota_archive",
@@ -189,6 +202,11 @@ def main(argv: list[str] | None = None) -> int:
     digest = hashlib.sha256(data).hexdigest()
 
     expected = args.expected_sha256
+    if expected is not None and not args.allow_any_sha256:
+        expected = expected.strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", expected):
+            print(f"error: --expected-sha256 must be 64 hex characters: {args.expected_sha256!r}", file=sys.stderr)
+            return 2
     if expected is None and not args.allow_any_sha256:
         stem = args.ota_archive.name
         for suffix in (".tar.gz", ".tar.xz", ".tar.bz2", ".tgz", ".tar", ".zip"):
