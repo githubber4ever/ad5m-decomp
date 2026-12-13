@@ -112,9 +112,9 @@ class match_results {
 public:
     // 44B (11 words) preserved: what[]/prefix()/suffix() are
     // out-of-line here, so internal vector storage is never
-    // accessed in this TU. Named storage_ (was pad[]) - no
-    // per-field evidence in parseCommand; do not guess fields.
-    uint32_t storage_[11];
+    // accessed in this TU; no per-field evidence in
+    // parseCommand, so no per-field names are guessed.
+    uint32_t m_storage[11]; // opaque match_results storage (44B)
     explicit match_results(const Allocator &a = Allocator());
     ~match_results();
     const sub_match<BidiIterator> &operator[](int sub) const;

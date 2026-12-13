@@ -46,17 +46,19 @@ public:
 extern "C" int MQTTAsync_isConnected(void *handle);
 
 namespace mqtt {
-// Canonical layout per lib_batch8_mqttpp.cpp mqtt::async_client:
-// vptr +0x00, m_pad0_[0x18] to +0x1c, cli_ (MQTTAsync handle) at
-// +0x1c, then serverURI_/clientId_ strings; is_connected()
-// @0x0004303c loads cli_ at +0x1c there. v0..v16 below are this
-// TU's is_connected()-only vtable projection (17 unnamed slots
-// before is_connected, slot count/size preserved verbatim); only
-// the handle name is canonicalised to cli_ to match that TU.
+// Canonical layout per lib_batch8_mqttpp.cpp:371 mqtt::async_client:
+// vptr +0x00, pad0_[0x18] to +0x1c (secondary iasync_client
+// subobject span), cli_ (MQTTAsync handle) at +0x1c, serverURI_
+// +0x20, clientId_ +0x24 (lib_batch8_mqttpp.cpp:398-400, disasm
+// @0x375afa/@0x375b2a); is_connected() @0x0004303c loads cli_ at
+// +0x1c. v0..v16 below are this TU's is_connected()-only vtable
+// projection (17 unnamed slots before is_connected, slot
+// count/size preserved verbatim per lib_batch8_mqttpp.cpp:375-388
+// _ZTV evidence); only cli_ is spelled here (strings unused).
 class async_client {
 public:
-    uint8_t m_pad0_[0x18];
-    void *cli_; // +0x1c (MQTTAsync handle; lib_batch8_mqttpp.cpp async_client::cli_)
+    uint8_t pad0_[0x18]; // +0x04..+0x1b secondary iasync_client subobject (lib_batch8_mqttpp.cpp:397)
+    void *cli_; // +0x1c (MQTTAsync handle; lib_batch8_mqttpp.cpp:398)
 
     virtual void v0();
     virtual void v1();
@@ -278,7 +280,7 @@ enum PackageType {
 // either way (vector is one pointer), so UpdateManager offsets
 // (+0x14 m_pkgUpdateInfo) are unaffected.
 struct PackageInfo {
-    uint8_t m_pad[0x18]; // canonical size 0x20; see above
+    uint8_t m_storage[0x18]; // canonical size 0x20; see above
 };
 
 // Canonical names per ff_batch8_structs.cpp PackageUpdateInfo.
@@ -291,7 +293,7 @@ struct PackageUpdateInfo {
 
 class UpdateServer {
 public:
-    uint8_t m_pad[8];
+    uint8_t m_prefix[8];
     int stopDownload();
 };
 
@@ -314,10 +316,10 @@ class UpdateManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
 
-    uint8_t m_pad0[0x0c];
+    uint8_t m_qobjectHead[0x0c]; // +0x08..+0x13 QObject-derived head to first member
     ffupserver::PackageUpdateInfo m_pkgUpdateInfo; // +0x14 (size 0x18 -> 0x2c)
     ffupserver::PackageType m_pkgType;             // +0x2c
-    uint8_t m_pad1[0x3c];
+    uint8_t m_gap30[0x3c]; // +0x30..+0x6b unnamed span before m_process
     update_firmware_process m_process;             // +0x6c
     pthread_mutex_t m_processMutex;                // +0x70 (size 0x18 -> 0x88)
     pthread_mutex_t m_progressMutex;               // +0x88 (size 0x18 -> 0xa0)
@@ -326,7 +328,7 @@ public:
     pthread_t m_checkTid;                          // +0xd0
     bool m_checkStatus;                            // +0xd4
     bool m_stopFlag;                               // +0xd5
-    uint8_t m_pad2[0x02];
+    uint8_t m_gapd6[0x02]; // +0xd6..+0xd7 align m_progress
     int m_progress;                                // +0xd8
     ffupserver::UpdateServer m_updateServer;       // +0xdc
 

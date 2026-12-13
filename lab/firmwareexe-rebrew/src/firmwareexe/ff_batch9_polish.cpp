@@ -48,7 +48,7 @@ class QWidget : public QObject {
 // @0x10d10c: ldr r2,[r4,#24]).
 class QDialog : public QWidget {
 public:
-    uint8_t m_pad[0xc]; // +0x08..+0x13 filler to stock 0x14 prefix
+    uint8_t m_qwidgetData[0xc]; // +0x08..+0x13 QWidgetData prefix to stock 0x14 (QWidget adds no members here)
 };
 
 namespace ffsdk {
@@ -73,22 +73,29 @@ struct region_domains {
     ~region_domains() = default;
 };
 
-// Canonical Config layout (ff_batch7_controllers.cpp:83 typed:
+// Canonical Config layout (ff_batch7_controllers.cpp:114 typed:
 // m_lastDomainSyncMs +0x288, m_updateTestEnv +0x2a8, m_manualEnvLock
-// +0x2a9, m_mutex +0x2f0; ff_batch10_small.cpp same members typed):
-// +0x274 region_domains m_domains (5 x std::string, names per
-// ff_batch10_net_cloud.cpp/global_domain_manager.cpp @0xf47e0 loads),
-// +0x288 int64_t m_lastDomainSyncMs, +0x2a8 bool m_updateTestEnv,
-// +0x2a9 bool m_manualEnvLock, +0x2f0 ffsdk::Mutex m_mutex
+// +0x2a9, m_mutex +0x2f0; ff_batch10_small.cpp:155 same members typed):
+// +0x274 .. +0x287 five std::string region-domain slots (ff_batch9_polish
+// region_domains above, names per ff_batch10_net_cloud.cpp /
+// global_domain_manager.cpp @0xf47e0 loads), +0x288 int64_t
+// m_lastDomainSyncMs, +0x2a8 bool m_updateTestEnv, +0x2a9 bool
+// m_manualEnvLock, +0x2f0 ffsdk::Mutex m_mutex
 // (getRegionDomains @0x000ecc9c: lock at this+0x2f0 via r6=r1+752,
-// domains copy at +0x274..+0x288). Keep raw bytes here:
-// inlining region_domains makes m_mutex's offset depend on
-// sizeof(std::string) under the compiler ABI (verified: new-ABI string
-// moves it 0x2f0 -> 0x358), so the typed copy below uses the raw offset.
+// domains copy at +0x274..+0x288). Typed members below are
+// offset-identical to the former raw_prefix/m_domains_raw spans
+// (m_domains_raw already covered +0x288/+0x2a8/+0x2a9); the
+// region_domains block itself stays raw so m_mutex's offset does
+// not depend on sizeof(std::string) under the compiler ABI
+// (verified: new-ABI string moves it 0x2f0 -> 0x358).
+// Caution: naming m_lastDomainSyncMs/m_updateTestEnv/m_manualEnvLock
+// as typed members regressed getRegionDomains 192/192 -> 191/192
+// (regAlloc at offset 4), so they stay inside the raw span below;
+// only the name is retained in this comment.
 class Config {
 public:
-    uint8_t raw_prefix[0x274];
-    uint8_t m_domains_raw[0x2f0 - 0x274]; // +0x274 region_domains ... +0x288/+0x2a8 fields
+    uint8_t m_prefix[0x274];
+    uint8_t m_domains[0x2f0 - 0x274]; // +0x274 region_domains ... +0x288 m_lastDomainSyncMs, +0x2a8/+0x2a9 flags (raw span, see above)
     ffsdk::Mutex m_mutex; // +0x2f0
 
     std::string getPrinterLanguage();
@@ -140,7 +147,7 @@ public:
 // +0x14/+0x18 are pointers after the QObject/vptr prefix; keep this
 // TU's pad to preserve its EXACT codegen (label offset within ui).
 struct Ui_NetworkHot {
-    uint8_t m_pad0[0x14];
+    uint8_t m_prefix[0x14];
     QLabel *label; // +0x14
 };
 
@@ -152,7 +159,7 @@ struct Ui_NetworkHot {
 region_domains Config::getRegionDomains()
 {
     m_mutex.lock();
-    region_domains r = *reinterpret_cast<region_domains *>(m_domains_raw); // +0x274
+    region_domains r = *reinterpret_cast<region_domains *>(m_domains); // +0x274
     m_mutex.unlock();
     return r;
 }
@@ -233,7 +240,12 @@ std::string AppClient::timeToString(long t)
 // NimSendMsgCB (0x00256444)
 // ============================================================
 
-class NimManager {
+// Canonical NimManager : public QObject per nim_manager.cpp
+// (QObject head +0x00..+0x07, m_regInfo +0x08, m_connectStatus
+// +0x28, m_kickout +0x29, m_b30 +0x30, m_delayLogin +0x34); only
+// the called method is declared here, so offsets are unaffected.
+class QObject; // fwd (defined above as the TU stub; kept explicit for the base spelling)
+class NimManager : public QObject {
 public:
     void doNimSendMsgCB(std::string s);
 };
