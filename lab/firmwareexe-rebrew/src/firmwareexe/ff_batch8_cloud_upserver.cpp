@@ -31,14 +31,14 @@ public:
     static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *stream);
 };
 
-// 0x002ca9e0
+// ADDRESS: FIRMWAREEXE 0x002ca9e0
 NetworkManager::NetworkManager(long timeout)
 {
     m_timeout = timeout;
     pthread_mutex_init(&m_mutex, 0);
 }
 
-// 0x002caa08
+// ADDRESS: FIRMWAREEXE 0x002caa08
 NetworkManager::~NetworkManager()
 {
     pthread_mutex_destroy(&m_mutex);
@@ -143,7 +143,7 @@ int CloudClient::stop()
     return 0;
 }
 
-// 0x002c7f34
+// ADDRESS: FIRMWAREEXE 0x002c7f34
 int CloudClient::getPrinterInfo(PrinterInfo &info)
 {
     pthread_mutex_lock(&m_infoMutex);
@@ -152,7 +152,7 @@ int CloudClient::getPrinterInfo(PrinterInfo &info)
     return 0;
 }
 
-// 0x002c7f68
+// ADDRESS: FIRMWAREEXE 0x002c7f68
 int CloudClient::setPrinterInfo(PrinterInfo &info)
 {
     pthread_mutex_lock(&m_infoMutex);
@@ -161,7 +161,7 @@ int CloudClient::setPrinterInfo(PrinterInfo &info)
     return 0;
 }
 
-// 0x002c7f9c
+// ADDRESS: FIRMWAREEXE 0x002c7f9c
 int CloudClient::setNotify(void (*cb)(void *, StatusRsp *), void *ctx)
 {
     pthread_mutex_lock(&m_notifyMutex);
@@ -171,7 +171,7 @@ int CloudClient::setNotify(void (*cb)(void *, StatusRsp *), void *ctx)
     return 0;
 }
 
-// 0x002c800c
+// ADDRESS: FIRMWAREEXE 0x002c800c
 int CloudClient::getConnectionStatus(bool &status)
 {
     pthread_mutex_lock(&m_connMutex);
@@ -189,7 +189,7 @@ int CloudClient::setConnectionStatus(bool status)
     return 0;
 }
 
-// 0x002c807c
+// ADDRESS: FIRMWAREEXE 0x002c807c
 int CloudClient::setConnectionChangeNotify(void (*cb)(void *), void *ctx)
 {
     pthread_mutex_lock(&m_connMutex);
@@ -199,7 +199,7 @@ int CloudClient::setConnectionChangeNotify(void (*cb)(void *), void *ctx)
     return 0;
 }
 
-// 0x002c8320
+// ADDRESS: FIRMWAREEXE 0x002c8320
 int CloudClient::getStatus(PrinterStatus &status)
 {
     pthread_mutex_lock(&m_statusMutex);
@@ -208,7 +208,7 @@ int CloudClient::getStatus(PrinterStatus &status)
     return 0;
 }
 
-// 0x002c8354
+// ADDRESS: FIRMWAREEXE 0x002c8354
 int CloudClient::setStatus(const PrinterStatus &status)
 {
     pthread_mutex_lock(&m_statusMutex);
@@ -218,7 +218,7 @@ int CloudClient::setStatus(const PrinterStatus &status)
     return 0;
 }
 
-// 0x002c8390
+// ADDRESS: FIRMWAREEXE 0x002c8390
 int CloudClient::changeStatus(const PrinterStatus &status)
 {
     pthread_mutex_lock(&m_statusMutex);
@@ -245,7 +245,7 @@ int CloudClient::setInterval(int interval)
     return 0;
 }
 
-// 0x002c8424
+// ADDRESS: FIRMWAREEXE 0x002c8424
 int CloudClient::setSnapshotGenerateCB(void (*cb)(void *, std::string &), void *ctx)
 {
     pthread_mutex_lock(&m_snapMutex);
@@ -265,7 +265,7 @@ std::string CloudClient::snapshot()
     return ret;
 }
 
-// 0x002c8704
+// ADDRESS: FIRMWAREEXE 0x002c8704
 int CloudClient::download(const std::string &path, const std::string &savePath,
                           int (*progressCb)(void *, double, double, double, double), void *ctx)
 {
@@ -298,13 +298,13 @@ public:
     int downloadProgressCB(PackageType type, double dlTotal, double dlNow);
 };
 
-// 0x002cb930
+// ADDRESS: FIRMWAREEXE 0x002cb930
 void UpdateServerImpl::setErrorCB(const std::function<void(int, const std::string &)> &cb)
 {
     m_errorCb = cb;
 }
 
-// 0x002cdb64
+// ADDRESS: FIRMWAREEXE 0x002cdb64
 void UpdateServerImpl::errorOccured(int code, const std::string &msg)
 {
     if (m_errorCb) {
@@ -312,7 +312,7 @@ void UpdateServerImpl::errorOccured(int code, const std::string &msg)
     }
 }
 
-// 0x002cdeb4
+// ADDRESS: FIRMWAREEXE 0x002cdeb4
 void UpdateServerImpl::downloadCB(int code, const std::string &msg)
 {
     if (m_downloadCb) {
@@ -320,7 +320,7 @@ void UpdateServerImpl::downloadCB(int code, const std::string &msg)
     }
 }
 
-// 0x002cdee4
+// ADDRESS: FIRMWAREEXE 0x002cdee4
 int kernelDownloadCB(void *ctx, double dlTotal, double dlNow)
 {
     UpdateServerImpl *impl = (UpdateServerImpl *)ctx;
@@ -330,7 +330,7 @@ int kernelDownloadCB(void *ctx, double dlTotal, double dlNow)
     return 0;
 }
 
-// 0x002cdf1c
+// ADDRESS: FIRMWAREEXE 0x002cdf1c
 int controlDownloadCB(void *ctx, double dlTotal, double dlNow)
 {
     UpdateServerImpl *impl = (UpdateServerImpl *)ctx;
@@ -340,7 +340,7 @@ int controlDownloadCB(void *ctx, double dlTotal, double dlNow)
     return 0;
 }
 
-// 0x002cdf54
+// ADDRESS: FIRMWAREEXE 0x002cdf54
 int libraryDownloadCB(void *ctx, double dlTotal, double dlNow)
 {
     UpdateServerImpl *impl = (UpdateServerImpl *)ctx;
@@ -350,7 +350,7 @@ int libraryDownloadCB(void *ctx, double dlTotal, double dlNow)
     return 0;
 }
 
-// 0x002cdf8c
+// ADDRESS: FIRMWAREEXE 0x002cdf8c
 int softwareDownloadCB(void *ctx, double dlTotal, double dlNow)
 {
     UpdateServerImpl *impl = (UpdateServerImpl *)ctx;
@@ -360,7 +360,7 @@ int softwareDownloadCB(void *ctx, double dlTotal, double dlNow)
     return 0;
 }
 
-// 0x002cdfc4
+// ADDRESS: FIRMWAREEXE 0x002cdfc4
 int UpdateServerImpl::downloadProgressCB(PackageType type, double dlTotal, double dlNow)
 {
     if (m_downloadProgressCb) {
@@ -380,7 +380,7 @@ struct RequestParam {
     ~RequestParam();
 };
 
-// 0x002cf1a4
+// ADDRESS: FIRMWAREEXE 0x002cf1a4
 RequestParam::~RequestParam() {}
 
 struct ResponseResult {
@@ -391,10 +391,10 @@ struct ResponseResult {
     ~ResponseResult();
 };
 
-// 0x002cf1cc
+// ADDRESS: FIRMWAREEXE 0x002cf1cc
 ResponseResult::ResponseResult() {}
 
-// 0x002cf1e8
+// ADDRESS: FIRMWAREEXE 0x002cf1e8
 ResponseResult::~ResponseResult() {}
 
 class NetworkManager {
@@ -402,7 +402,7 @@ public:
     static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *stream);
 };
 
-// 0x002d26e4
+// ADDRESS: FIRMWAREEXE 0x002d26e4
 size_t NetworkManager::write_func_download(void *ptr, size_t size, size_t nmemb, void *stream)
 {
     size_t total = size * nmemb;
