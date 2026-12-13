@@ -41,6 +41,17 @@
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 QMetaObject layout (moc_meta_object.cpp canonical):
+    // superdata/stringdata/data/extradata, 16B. Prior empty stub made
+    // sizeof(QMetaObject)==1 vs binary _ZN11NetworkMode16staticMetaObjectE
+    // @0x3e5210 (16B, .rodata: super=_ZN7QDialog16staticMetaObjectE
+    // @0x6a14c8, stringdata @0x3e5220, data @0x3e526c). Declaration-only
+    // here (metaObject() not defined in this TU), so anchored
+    // qt_static_metacall bytes are unaffected.
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
 };
 
 // Stubs mirror sibling moc TUs' QObject (metaObject, qt_metacast,

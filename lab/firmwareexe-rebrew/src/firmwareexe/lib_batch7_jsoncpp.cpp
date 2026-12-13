@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <deque>
+#include <map>
 #include <ostream>
 #include <stack>
 #include <string>
@@ -97,6 +98,16 @@ public:
 
 class Value {
 public:
+    // Nested types only (no data members added; sizeof unchanged):
+    // canonical CZString/ObjectValues per jsoncpp.cpp /
+    // lib_batch8_jsoncpp.cpp, needed for ValueIteratorBase::ObjectIterator.
+    class CZString {
+    public:
+        const char *cstr_;
+        uint32_t storage_;
+        bool operator<(const CZString &other) const;
+    };
+    typedef std::map<CZString, Value> ObjectValues;
 #if __cplusplus >= 201103L
 #define JSON_VALUE_MOVE_PARAM Value &&
 #define JSON_VALUE_MOVE_ASM
@@ -148,12 +159,18 @@ public:
     // _ZN4Json17ValueIteratorBase9decrementEv @0x2ad7c0,
     // _ZN4Json17ValueIteratorBase4copyERKS0_ @0x2ad860. Mirrors the
     // AlibabaCloud::OSS::Json spelling below in this TU.
+    typedef Value::ObjectValues::iterator ObjectIterator;
     void increment();
     void decrement();
     void copy(const ValueIteratorBase &other);
     Value &deref() const;
-private:
-    void *current_;
+protected:
+    // ObjectIterator (_Rb_tree_iterator, one pointer, 4B) at +0x00,
+    // isNull_ at +0x04: ValueIteratorBase ctor 0x2ad748 _Rb_tree_iterator
+    // C1 at this+0, strb [this,#4]; deref 0x2ad78c pt() then +8 (second).
+    // Prior void* current_ was same size but wrong type vs binary
+    // _Rb_tree_iterator< pair<CZString,Value> > symbol (lib_batch8 spellings).
+    ObjectIterator current_;
     bool isNull_;
 };
 
@@ -176,9 +193,16 @@ public:
 
 class PathArgument {
 public:
+    enum Kind { kindNone = 0, kindIndex, kindKey };
     ~PathArgument();
 private:
+    // Full layout per binary ctors (0x2b1d1c string-C1 at +0, index str
+    // [this,#4], kind str [this,#8]; 0x2b1d44/0x2b1d6c same): key_ +0x00,
+    // index_ +0x04, kind_ +0x08 (sizeof 0x0c); prior key_-only stub was 4B.
+    // Dtor 0x2b269c touches only key_, so bound bytes are unchanged.
     std::string key_;
+    unsigned int index_;
+    Kind kind_;
 };
 
 
@@ -196,8 +220,17 @@ public:
 
 class Reader {
 public:
+    struct Token {
+        unsigned int type_;
+        const char *start_;
+        const char *end_;
+    };
     struct ErrorInfo {
+        // Canonical 20B: token_ +0x00, message_ +0x0c, extra_ +0x10
+        // (jsoncpp.cpp/lib_batch8; getFormatted 0x2b8ae4 loads elem+4).
+        Token token_;
         std::string message_;
+        const char *extra_;
     };
     bool good() const;
     std::string getFormatedErrorMessages() const;
@@ -216,8 +249,15 @@ private:
 
 class OurReader {
 public:
+    struct Token {
+        unsigned int type_;
+        const char *start_;
+        const char *end_;
+    };
     struct ErrorInfo {
+        Token token_;
         std::string message_;
+        const char *extra_;
     };
     bool good() const;
 
@@ -479,10 +519,20 @@ static __attribute__((used)) void AlibabaCloud::OSS::Json::releaseStringValue(ch
 
 namespace AlibabaCloud { namespace OSS { namespace Json {
 
-class Value;
+class Value {
+public:
+    class CZString {
+    public:
+        const char *cstr_;
+        uint32_t storage_;
+        bool operator<(const CZString &other) const;
+    };
+    typedef std::map<CZString, Value> ObjectValues;
+};
 
 class ValueIteratorBase {
 public:
+    typedef Value::ObjectValues::iterator ObjectIterator;
     ValueIteratorBase();
     // Declared-only (bodies in lib_batch8_jsoncpp.cpp OSS scope):
     // binary _ZN12AlibabaCloud3OSS4Json17ValueIteratorBase4copyERKS2_
@@ -492,8 +542,10 @@ public:
     void decrement();
     void copy(const ValueIteratorBase &other);
     Value &deref() const;
-private:
-    void *current_;
+protected:
+    // ObjectIterator at +0x00, isNull_ +0x04: OSS ctor 0x3399e0 _Rb_tree
+    // C1 at this+0 (deref 0x339a24 pt()+8); prior void* same size, wrong type.
+    ObjectIterator current_;
     bool isNull_;
 };
 
@@ -515,9 +567,15 @@ public:
 
 class PathArgument {
 public:
+    enum Kind { kindNone = 0, kindIndex, kindKey };
     ~PathArgument();
 private:
+    // key_ +0x00, index_ +0x04, kind_ +0x08 (OSS ctors 0x33da38/0x33da60/
+    // 0x33da88 str [this,#4]/#8); prior key_-only stub was 4B. Dtor
+    // 0x341cf4 touches only key_, bound bytes unchanged.
     std::string key_;
+    unsigned int index_;
+    Kind kind_;
 };
 
 
@@ -529,8 +587,35 @@ public:
 
 class Reader {
 public:
+    struct Token {
+        unsigned int type_;
+        const char *start_;
+        const char *end_;
+    };
+    struct ErrorInfo {
+        Token token_;
+        std::string message_;
+        const char *extra_;
+    };
     std::string getFormatedErrorMessages() const;
     std::string getFormattedErrorMessages() const;
+private:
+    // Canonical layout (OSS ctor 0x334094: stack move into +0x00,
+    // errors deque C1 at +0x28, string C1 +0x50, ptr nulls +0x54..+0x64,
+    // string C1 +0x68, Features word +0x6c, bool +0x70; getFormatted
+    // 0x336204 this+0x28 deque begin). Prior memberless stub was 1B;
+    // bound getFormated (0x3361e8) only forwards, bytes unchanged.
+    std::stack<Value *> nodes_;
+    std::deque<ErrorInfo> errors_;
+    std::string document_;
+    const char *begin_;
+    const char *end_;
+    const char *current_;
+    const char *lastValueBegin_;
+    Value *lastValue_;
+    std::string comment_;
+    uint32_t features_;
+    bool collectComments_;
 };
 
 
