@@ -29,7 +29,7 @@ flowchart TB
         p1_fat["p1: boot-resource FAT16 (35.3 MiB, active payloads) — 100%"]:::done
         kernel["p1: BSP Linux 5.4.61 uImage + 8821cu.ko — 100%"]:::done
         env["p2/p3: U-Boot env & env-redund (1 MiB x2) — 100%"]:::done
-        p4_boot["p4: Inactive Android boot.img (34.4 MiB) — 0%"]:::todo
+        p4_boot["p4: Android boot.img (34.4 MiB, deterministic builder) — 100%"]:::done
         p5_dsp["p5: dsp0.elf + dsp0.part (HiFi4 FreeRTOS, 1 MiB) — 100%"]:::done
     end
 
@@ -96,7 +96,7 @@ flowchart TB
 | 36-MiB reserved + GPT prefix (`reserved-gpt.bin`) | 37,748,736 B | Python [`build-stock-reserved-gpt.py`](../../tools/build/build-stock-reserved-gpt.py) | ✅ | 100% byte-identical (`e5ac1cab…`, MBR + GPT + `sdmmc_arg` + boot copies + 20-MiB mirror) |
 | `boot-resource.part` (p1, FAT16) | 35,264,512 B | Python [`build-stock-boot-resource.py`](../../tools/build/build-stock-boot-resource.py) (`fsbuild`-compatible FAT16) | ✅ | 0 diffs across BPB, FAT1/FAT2, active root entries, subdirs & all 26 active file payloads; remaining 1.17 MB forensically confirmed as unrecoverable deleted-file & live U-Boot DRAM slack |
 | `env` & `env-redund` (p2 / p3) | 1,048,576 B ×2 | `mkenvimage` / Python [`build-stock-board-data.py`](../../tools/build/build-stock-board-data.py) | ✅ | 100% byte-identical (`6c8985dc…`) |
-| Inactive Android `boot.img` (p4) | 34.4 MiB | `mkbootimg` | ❌ | Unused by active U-Boot env (which boots p1 `uImage` + `sunxi.dtb`); not yet source-repacked |
+| Inactive Android `boot.img` (p4) | 36,044,800 B (34.4 MiB) | Python [`build-stock-boot-img.py`](../../tools/build/build-stock-boot-img.py) | ✅ | Deterministic Android bootimg v0 (`ANDROID!`, stock `sun8i_arm` addresses, AOSP SHA-1 `id`, pure-Python `cpio.gz` rescue initramfs, `--pad-partition` to `36,044,800 B`) + `--boot-part` verified in whole-disk assembler (`test_stock_boot_img.py`: 4/4 passed) |
 | Stock-ABI OS rootfs (`p6`, ext4) | 1,342,177,280 B | Buildroot `2026.08.2` + Linaro GCC 5.3.1 (`arm-linux-gnueabi`, soft-float `/lib/ld-linux.so.3`) + `mke2fs` | ✅ | **Full `rootfs.tar` (52 MB) + `rootfs.ext4` (1,342,177,280 B, `e2fsck -fn` PASS)** built from source incl. BusyBox, `ad5m-tools`, `ad5m-klipper` v0.11 (`c_helper.so`), `python-greenlet`, `eudev`, `e2fsprogs`, OpenSSL, `tinyalsa`, `uboot-tools`, `wireless_tools`, `zip` ([`build-stock-rootfs.sh`](../../tools/build/build-stock-rootfs.sh)) |
 | `UDISK` user data partition (`p7`, ext4) | 6,363,784,704 B | Python [`build-stock-ext4-parts.py`](../../tools/build/build-stock-ext4-parts.py) (`mke2fs -t ext4 -d`, Linux 5.4 flags) | ✅ | Deterministic rootless builder with factory `/data/` skeleton + `e2fsck -fn` verified (`test_stock_disk_image.py`) |
 | End-to-end whole-disk image assembler + Backup GPT | 7,818,182,656 B | Python [`build-stock-disk-image.py`](../../tools/build/build-stock-disk-image.py) | ✅ | Sparse 15,269,888-sector eMMC assembler + 33-sector Backup GPT + `--verify` (`test_stock_disk_image.py`: 5/5 passed) |

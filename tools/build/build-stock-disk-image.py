@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import errno
+import hashlib
 import importlib.util
 import json
 import os
@@ -437,6 +438,96 @@ def _verify_env(fh, lba: int, label: str) -> dict[str, object]:
     }
 
 
+def _verify_boot_part(fh, start_lba: int, size_bytes: int) -> dict[str, object]:
+    """Verify optional p4 Android boot.img header and SHA-1 id if present (non-zero)."""
+    fh.seek(start_lba * SECTOR_SIZE)
+    magic = fh.read(8)
+    if magic == b"\x00" * 8:
+        return {"present": False}
+    if magic != b"ANDROID!":
+        raise ValueError(f"p4 boot at LBA {start_lba}: unexpected magic {magic!r}")
+
+    hdr_fmt = "<8sIIIIIIIIII16s512s8I1024s"
+    hdr_size = struct.calcsize(hdr_fmt)
+    fh.seek(start_lba * SECTOR_SIZE)
+    hdr_raw = fh.read(hdr_size)
+    if len(hdr_raw) != hdr_size:
+        raise ValueError(f"p4 boot at LBA {start_lba}: truncated Android boot header")
+
+    fields = struct.unpack(hdr_fmt, hdr_raw)
+    (
+        _magic,
+        kernel_size,
+        kernel_addr,
+        ramdisk_size,
+        ramdisk_addr,
+        second_size,
+        second_addr,
+        tags_addr,
+        page_size,
+        header_version,
+        _os_version,
+        name_raw,
+        _cmdline_raw,
+        *id_words_and_extra,
+    ) = fields
+    id_words = id_words_and_extra[:8]
+    if page_size < hdr_size or (page_size & (page_size - 1)) != 0:
+        raise ValueError(f"p4 boot at LBA {start_lba}: invalid page_size {page_size}")
+
+    def _align(n: int) -> int:
+        return ((n + page_size - 1) // page_size) * page_size
+
+    kernel_off = page_size
+    ramdisk_off = kernel_off + _align(kernel_size)
+    second_off = ramdisk_off + _align(ramdisk_size)
+    payload_end = second_off + _align(second_size)
+    if payload_end > size_bytes:
+        raise ValueError(
+            f"p4 boot at LBA {start_lba}: payload ({payload_end:,} B) exceeds partition ({size_bytes:,} B)"
+        )
+
+    base = start_lba * SECTOR_SIZE
+    fh.seek(base + kernel_off)
+    kernel_data = fh.read(kernel_size)
+    fh.seek(base + ramdisk_off)
+    ramdisk_data = fh.read(ramdisk_size) if ramdisk_size else b""
+    fh.seek(base + second_off)
+    second_data = fh.read(second_size) if second_size else b""
+
+    sha = hashlib.sha1()
+    sha.update(kernel_data)
+    sha.update(struct.pack("<I", kernel_size))
+    sha.update(ramdisk_data)
+    sha.update(struct.pack("<I", ramdisk_size))
+    sha.update(second_data)
+    sha.update(struct.pack("<I", second_size))
+    computed_id = sha.digest().ljust(32, b"\x00")
+    stored_id = struct.pack("<8I", *id_words)
+    if stored_id != computed_id:
+        raise ValueError(
+            f"p4 boot at LBA {start_lba}: Android boot.img SHA-1 id mismatch: "
+            f"stored={stored_id[:20].hex()}, computed={computed_id[:20].hex()}"
+        )
+
+    return {
+        "present": True,
+        "magic": "ANDROID!",
+        "header_version": header_version,
+        "page_size": page_size,
+        "board_name": name_raw.rstrip(b"\x00").decode("utf-8", "replace"),
+        "kernel_size": kernel_size,
+        "kernel_addr": f"0x{kernel_addr:08x}",
+        "ramdisk_size": ramdisk_size,
+        "ramdisk_addr": f"0x{ramdisk_addr:08x}",
+        "second_size": second_size,
+        "second_addr": f"0x{second_addr:08x}",
+        "tags_addr": f"0x{tags_addr:08x}",
+        "id_sha1": stored_id[:20].hex(),
+        "valid": True,
+    }
+
+
 def verify_disk_image(disk_path: Path, run_sgdisk: bool = True) -> dict[str, object]:
     """Verify full-disk image geometry, primary/backup GPT CRCs, boot0, TOC1, env, and sgdisk -v."""
     if not disk_path.is_file():
@@ -557,13 +648,16 @@ def verify_disk_image(disk_path: Path, run_sgdisk: bool = True) -> dict[str, obj
                 }
             )
 
-        # 5. boot0, TOC1, and env checksums
+        # 5. boot0, TOC1, env, and optional p4 Android boot.img checksums
         boot0_pri = _verify_boot0(fh, LBA_BOOT0_PRIMARY, "boot0-primary")
         boot0_bak = _verify_boot0(fh, LBA_BOOT0_BACKUP, "boot0-backup")
         toc1_pri = _verify_toc1(fh, LBA_TOC1_PRIMARY, "toc1-primary")
         toc1_bak = _verify_toc1(fh, LBA_TOC1_BACKUP, "toc1-backup")
         env_pri = _verify_env(fh, PARTITION_BY_NAME["env"][0], "env")
         env_red = _verify_env(fh, PARTITION_BY_NAME["env-redund"][0], "env-redund")
+        boot_part_info = _verify_boot_part(
+            fh, PARTITION_BY_NAME["boot"][0], PARTITION_BY_NAME["boot"][2]
+        )
 
     # 6. Optional sgdisk -v check if installed
     sgdisk_result: dict[str, object]
@@ -598,6 +692,7 @@ def verify_disk_image(disk_path: Path, run_sgdisk: bool = True) -> dict[str, obj
         "toc1_backup": toc1_bak,
         "env": env_pri,
         "env_redund": env_red,
+        "boot": boot_part_info,
         "sgdisk": sgdisk_result,
     }
 
@@ -614,7 +709,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--boot-resource", type=Path, default=None, help="Path to boot-resource.part (35,264,512 B)")
     parser.add_argument("--env", type=Path, default=None, help="Path to env.part / env.bin (1,048,576 B)")
     parser.add_argument("--env-redund", type=Path, default=None, help="Optional env-redund.part (defaults to --env)")
-    parser.add_argument("--boot", type=Path, default=None, help="Optional boot.part (36,044,800 B; zeroed if omitted)")
+    parser.add_argument(
+        "--boot",
+        "--boot-part",
+        dest="boot",
+        type=Path,
+        default=None,
+        help="Optional boot.part (36,044,800 B; zeroed if omitted)",
+    )
     parser.add_argument("--dsp0", type=Path, default=None, help="Path to dsp0.part (1,048,576 B)")
     parser.add_argument("--rootfs", type=Path, default=None, help="Path to rootfs.ext4 (1,342,177,280 B)")
     parser.add_argument("--udisk", type=Path, default=None, help="Path to udisk.ext4 (6,363,784,704 B)")

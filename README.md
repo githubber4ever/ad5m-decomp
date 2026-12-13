@@ -35,7 +35,7 @@ flowchart TB
         p1_fat["p1: boot-resource FAT16 (35.3 MiB, active payloads) — 100%"]:::done
         kernel["p1: BSP Linux 5.4.61 uImage + 8821cu.ko — 100%"]:::done
         env["p2/p3: U-Boot env & env-redund (1 MiB x2) — 100%"]:::done
-        p4_boot["p4: Inactive Android boot.img (34.4 MiB) — 0%"]:::todo
+        p4_boot["p4: Android boot.img (34.4 MiB, deterministic builder) — 100%"]:::done
         p5_dsp["p5: dsp0.elf + dsp0.part (HiFi4 FreeRTOS, 1 MiB) — 100%"]:::done
     end
 
