@@ -73,14 +73,30 @@ typedef struct {
     int count;
 } MQRRawCode;
 
-extern QRinput *QRinput_new2(int version, int level);
-extern QRcode *QRcode_encodeStringReal(const char *string, int version, int level, int mqr, int hint, int casesensitive);
-extern QRcode *QRcode_encodeDataReal(const unsigned char *data, int length, int version, int level, int mqr);
-extern QRcode_List *QRcode_encodeDataStructuredReal(int size, const unsigned char *data, int version, int level, int eightbit, int hint, int casesensitive);
+// Upstream qrencode.h enums (values identical to qrinput/qrencode.c):
+// QR_ECLEVEL_L=0, QR_MODE_8=2, QR_MODE_NUL=-1 -- named here so wrappers
+// below read as upstream instead of magic 0/-1 literals. QRecLevel/
+// QRencodeMode singletons keep the enum names/types faithful without
+// colliding with the int fields already used in local structs.
+typedef enum { QR_ECLEVEL_L = 0, QR_ECLEVEL_M, QR_ECLEVEL_Q, QR_ECLEVEL_H } QRecLevel;
+typedef enum { QR_MODE_NUL = -1, QR_MODE_NUM = 0, QR_MODE_AN = 1, QR_MODE_8 = 2,
+               QR_MODE_KANJI = 3, QR_MODE_STRUCTURE, QR_MODE_ECI,
+               QR_MODE_FNC1FIRST, QR_MODE_FNC1SECOND } QRencodeMode;
+extern QRinput *QRinput_new2(int version, QRecLevel level);
+extern QRcode *QRcode_encodeStringReal(const char *string, int version, QRecLevel level, int mqr, QRencodeMode hint, int casesensitive);
+extern QRcode *QRcode_encodeDataReal(const unsigned char *data, int length, int version, QRecLevel level, int mqr);
+extern QRcode_List *QRcode_encodeDataStructuredReal(int size, const unsigned char *data, int version, QRecLevel level, int eightbit, QRencodeMode hint, int casesensitive);
+// Upstream (qrencode.c:106,180,205,263) QRraw_free/MQRraw_free are
+// STATIC_IN_RELEASE (=static in release, configure.ac:91; binary
+// .symtab local `t`); QRinput_List_freeEntry is static upstream
+// (qrinput.c:77). Kept global in this TU for rebrew extraction
+// (static unused helpers are dropped by GCC -O2); bytes match.
 void BitStream_free(BitStream *bstream);
 
 // ADDRESS: FIRMWAREEXE 0x002d317c
 // SYMBOL: MQRraw_free
+// Upstream is static (STATIC_IN_RELEASE); kept global here for
+// rebrew extraction (static unused fns are dropped/inlined).
 void MQRraw_free(MQRRawCode *raw)
 {
     if (raw != NULL) {
@@ -159,7 +175,7 @@ void QRcode_List_free(QRcode_List *qrlist)
 // SYMBOL: QRcode_encodeDataStructured
 QRcode_List *QRcode_encodeDataStructured(int size, const unsigned char *data, int version, int level)
 {
-    return QRcode_encodeDataStructuredReal(size, data, version, level, 1, -1, 0);
+    return QRcode_encodeDataStructuredReal(size, data, version, level, 1, QR_MODE_NUL, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d39dc
@@ -184,7 +200,7 @@ void QRinput_List_freeEntry(QRinput_List *entry)
 // SYMBOL: QRinput_new
 QRinput *QRinput_new(void)
 {
-    return QRinput_new2(0, 0);
+    return QRinput_new2(0, QR_ECLEVEL_L);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3bb8
