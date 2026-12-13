@@ -88,9 +88,15 @@ public:
         bool isStaticString() const;
     };
 
+    // Canonical set per .symtab (lib_batch9_oss_jsoncpp.cpp:99-103,
+    // jsoncpp.cpp:110): ctor here, dtor + setComment in
+    // lib_batch8_oss_jsoncpp.cpp (0x0033a180/0x0033a1a8). Declarations
+    // only: no CommentInfo body in this TU, so codegen unchanged.
     struct CommentInfo {
-        char *comment_;
+        char *comment_; // +0x00
         CommentInfo();
+        ~CommentInfo();
+        void setComment(const char *text, unsigned int length);
     };
 
     // Canonical jsoncpp ObjectValues (jsoncpp.cpp:117,

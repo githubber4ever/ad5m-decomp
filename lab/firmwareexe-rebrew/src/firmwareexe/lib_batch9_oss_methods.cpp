@@ -537,13 +537,13 @@ private:
     // trafficLimit_, versionId_. Offsets follow the OssRequest
     // base (bucket/key at +0x30/+0x34); lib_batch7_oss_sdk.cpp's
     // standalone model documents the same tail field order.
-    unsigned long long m_partSize;     // +0x38
-    unsigned long long m_objectSize;   // +0x40
-    uint32_t m_threadNum;              // +0x48
-    std::string m_checkpointDir;       // +0x4c
-    std::wstring m_checkpointDirW;     // +0x50
-    std::string m_objectMtime;         // +0x54
-    RequestPayer m_requestPayer;       // +0x58 (uint32 RequestPayer() accessor)
+    unsigned long long m_partSize;     // +0x38 (strd @0x2dc83c, batch7 setPartSize)
+    unsigned long long m_objectSize;   // +0x40 (strd @0x2dc878, batch7 setObjectSize)
+    uint32_t m_threadNum;              // +0x48 (str @0x2dc8b4; validate ldr @0x2dc702)
+    std::string m_checkpointDir;       // +0x4c (adds @0x2dc742 in validate)
+    std::wstring m_checkpointDirW;     // +0x50 (adds @0x2dc714 in validate)
+    std::string m_objectMtime;         // +0x54 (adds @0x2dc970, batch7 setObjectMtime)
+    RequestPayer m_requestPayer;       // +0x58 (batch7 RequestPayer() ldr @0x2dc9ba)
     uint8_t m_reserved5c[0x4];         // +0x5c alignment to ull @+0x60
     unsigned long long m_trafficLimit; // +0x60
     std::string m_versionId;           // +0x68
