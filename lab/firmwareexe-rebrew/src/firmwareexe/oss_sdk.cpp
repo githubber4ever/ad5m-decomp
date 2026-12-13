@@ -138,16 +138,16 @@ long AlibabaCloud::OSS::Error::Status() const
     return status_;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0031623c
-const std::string &AlibabaCloud::OSS::Error::Code() const
-{
-    return code_;
-}
-
 // ADDRESS: FIRMWAREEXE 0x002d684c
 const std::string &AlibabaCloud::OSS::Error::Message() const
 {
     return message_;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0031623c
+const std::string &AlibabaCloud::OSS::Error::Code() const
+{
+    return code_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00316254

@@ -1,3 +1,7 @@
+// TU: moc_DelayDialog (DelayDialog qt_static_metacall .part.0 + wrapper,
+// 0x0026d334-0x0026d354) + unanchored caller qt_metacall below.
+// -O2 (rebrew-functions.toml). Dispatcher anchor 0x0026d380 stays in
+// moc_metacall.cpp. Layouts stubbed inline to match _ZTV11DelayDialog @0x3e06e0.
 #include <stdint.h>
 
 struct QMetaObject {

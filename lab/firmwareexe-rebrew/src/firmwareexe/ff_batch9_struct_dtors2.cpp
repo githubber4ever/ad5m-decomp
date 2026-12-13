@@ -1,6 +1,8 @@
-// TU layout: consolidated -O2 struct destructors (CameraRun,
-// PrinterStatus, AppPrintingInfo), VA-sorted. Shared std::string
-// member layout only; no cross-class helpers.
+// TU layout: consolidated -O2 struct destructors for three distinct
+// owners (CameraRun, PrinterStatus, AppPrintingInfo), VA-sorted
+// (0x000f83bc, 0x0010afb4, 0x001d19e8). Shared std::string member
+// layout only; no cross-class helpers, not one original TU.
+
 // Layouts canonicalized to ff_batch8_ui_dialogs.cpp (CameraRun),
 // ff_batch8_structs.cpp / ff_batch9_o0_sdk.cpp (StatusDetail) and
 // ff_batch10_net_cloud.cpp (AppPrintingInfo): same sizeof/offsets

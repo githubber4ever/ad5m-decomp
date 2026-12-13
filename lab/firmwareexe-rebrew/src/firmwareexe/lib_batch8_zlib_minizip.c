@@ -1,10 +1,11 @@
 #include <stdint.h>
 #include <stddef.h>
 
-// TU layout: zlib 1.2.11 crc32.c (get_crc_table 0x002a3548, crc_table
-// above) + adler32.c (adler32 0x002a6518) fragments, VA order.
-// Rows: -O2 (rebrew-functions.toml). Keep separate from -O0/-O3 zlib
-// TUs (adler32.c/crc32.c/zutil.c); crc_table is TU-local here.
+// TU layout: two distinct zlib 1.2.11 units (crc32.c get_crc_table
+// 0x002a3548 + adler32.c adler32 0x002a6518), VA order, kept together
+// only by current rebrew bindings. Rows: -O2 (rebrew-functions.toml).
+// Keep separate from -O0/-O3 zlib TUs (adler32.c/crc32.c/zutil.c);
+// crc_table is TU-local here.
 // NOTE get_crc_table (10B, RELOC 33%): target is PC-relative
 // (ldr/add pc/bx/nop/.word), emitted only under -fPIC/-fpie
 // (Linaro 5.3.1 verified: plain -O2/-O3 -> movw/movt, -fpic -> ldr+add).

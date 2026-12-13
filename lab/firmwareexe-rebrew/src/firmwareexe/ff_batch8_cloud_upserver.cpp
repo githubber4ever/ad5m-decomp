@@ -1,6 +1,10 @@
-// Consolidated TU: CloudClient/NetworkManager (0x002c738c-0x002cab1c) +
-// ffupserver::UpdateServerImpl (0x002cb930-0x002d26e4).
+// Consolidated class TU (original 2 units sharing -O0 flags; cross-class
+// merge kept only because rebrew source bindings live in this file):
+//   ::CloudClient / ::NetworkManager  0x002c738c-0x002cab1c
+//   ffupserver::{UpdateServerImpl,RequestParam,ResponseResult,NetworkManager}
+//                                     0x002cb930-0x002d26e4
 // All 34 rows -O0 -std=gnu++11 (verified in rebrew-functions.toml); no -O2 mixing.
+// ::NetworkManager and ffupserver::NetworkManager are distinct classes.
 // Cross-TU layouts: ff_batch8_structs.cpp (PrinterInfo/StatusDetail/PrinterStatus),
 // ffupserver.cpp (CloudClient::doNotify/doConnectionStatusNotify), update_server.cpp.
 #include <stdint.h>
@@ -81,6 +85,9 @@ struct PrinterStatus {
 
 struct StatusRsp;
 
+// ============================================================
+// CloudClient + NetworkManager (0x002c738c-0x002cab1c)
+// ============================================================
 class NetworkManager {
 public:
     long m_timeout;          // +0x00
@@ -445,6 +452,12 @@ public:
     int downloadProgressCB(PackageType type, double dlTotal, double dlNow);
 };
 
+// Free download callbacks forward ctx to UpdateServerImpl::downloadProgressCB.
+int kernelDownloadCB(void *ctx, double dlTotal, double dlNow);
+int controlDownloadCB(void *ctx, double dlTotal, double dlNow);
+int libraryDownloadCB(void *ctx, double dlTotal, double dlNow);
+int softwareDownloadCB(void *ctx, double dlTotal, double dlNow);
+
 // ADDRESS: FIRMWAREEXE 0x002cb930
 void ffupserver::UpdateServerImpl::setErrorCB(const std::function<void(int, const std::string &)> &cb)
 {
@@ -466,11 +479,6 @@ void ffupserver::UpdateServerImpl::downloadCB(int code, const std::string &msg)
         m_downloadCb(code, msg);
     }
 }
-
-    int kernelDownloadCB(void *ctx, double dlTotal, double dlNow);
-    int controlDownloadCB(void *ctx, double dlTotal, double dlNow);
-    int libraryDownloadCB(void *ctx, double dlTotal, double dlNow);
-    int softwareDownloadCB(void *ctx, double dlTotal, double dlNow);
 
 } // namespace ffupserver
 
