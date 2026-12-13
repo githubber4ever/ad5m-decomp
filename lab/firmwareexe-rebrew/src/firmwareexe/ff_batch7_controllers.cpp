@@ -158,11 +158,16 @@ public:
     // spelled identically in ff_batch7_extra.cpp, flashforge_ui.cpp,
     // serial_object.cpp and ff_batch10_o0_sdk_o2.cpp FanRunInfo).
     // This TU only locks m_mutex and returns this; offsets unchanged.
-    bool b0, b1;
+    bool b0;         // +0x00
+    bool b1;         // +0x01
     bool chamberFan; // +0x02
-    bool b3;
+    bool b3;         // +0x03
     bool light;      // +0x04
-    bool b5, b6, b7, b8, b9;
+    bool b5;         // +0x05
+    bool b6;         // +0x06
+    bool b7;         // +0x07
+    bool b8;         // +0x08
+    bool b9;         // +0x09
     bool tvocFanOn;  // +0x0a (b10)
     bool b11;
     ffsdk::Mutex m_mutex; // +12

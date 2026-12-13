@@ -190,8 +190,13 @@ public:
     void set_ssl(ssl_options &&ssl);
 private:
     uint8_t pad_0x00_[0xc]; // +0x00..+0x0b
-    int cleansession_;      // +0x0c
-    uint8_t pad_0x10_[0x18]; // +0x10..+0x27
+    int cleansession_;      // +0x0c (lib_batch9_mqttpp.cpp:147)
+    uint8_t pad_0x10_[0x4]; // +0x10..+0x13
+    void *willPtr_;         // +0x14 (lib_batch9 set_will str [r4,#20])
+    const char *userNamePtr_;   // +0x18 (lib_batch9 update_c_struct)
+    const char *passwordPtr_;   // +0x1c (lib_batch9 update_c_struct)
+    uint8_t pad_0x20_[0x4]; // +0x20..+0x23
+    void *serversPtr_;      // +0x24 (lib_batch9 update_c_struct)
     ssl_options *ssl_ptr_;  // +0x28
     uint8_t pad_0x2c_[0x14]; // +0x2c..+0x3f
     int mqttVersion_;       // +0x40
@@ -204,9 +209,11 @@ private:
     // offsets (connectProperties_ +0x5c, willOptionsPtr_ +0x60, will_
     // +0x78, ssl_ +0xb8), unaccessed in this TU; sizes sum to 0x5c so
     // ssl_ offset is unchanged.
-    void *connectProperties_; // +0x5c
-    void *willOptionsPtr_;    // +0x60
-    uint8_t pad_0x64_[0x14];  // +0x64..+0x77
+    void *connectProperties_; // +0x5c (lib_batch9 MQTTProperties*)
+    void *willOptionsPtr_;    // +0x60 (lib_batch9 set_will conditional str)
+    uint8_t pad_0x64_[0xc];  // +0x64..+0x6f
+    const char *httpProxyPtr_;  // +0x70 (lib_batch9 str [r4,#0x70] @0x3775ee)
+    const char *httpsProxyPtr_; // +0x74 (lib_batch9 str [r4,#0x74] @0x37760e)
     uint8_t will_[0x40];      // +0x78..+0xb7 (will_options bytes)
     ssl_options ssl_;         // +0xb8 (set_ssl: add.w r5,r0,#0xb8 @0x003772dc)
 };
