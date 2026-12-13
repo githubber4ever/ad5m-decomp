@@ -1,4 +1,6 @@
 #include <QtCore/QString>
+#include <QtCore/QCoreApplication>
+#include <QtGui/QWidget>
 #include <stdint.h>
 
 enum Machine_Status {
@@ -36,10 +38,25 @@ public:
     void setAsynGcodeAdjustChamberFan(QString cmd, QString val);
 };
 
+class WaitMovieDialog : public QWidget {
+public:
+    uint8_t pad_14[0x28 - 0x14];
+    static WaitMovieDialog *instWaitMovieDialog;
+    WaitMovieDialog(QString msg, QWidget *parent = 0);
+    void setLabelText(QString text);
+};
+
 class AppClient {
 public:
+    static const QMetaObject staticMetaObject;
+    static inline QString tr(const char *s, const char *c = 0)
+    {
+        return staticMetaObject.tr(s, c);
+    }
+
     void sig_cloudDownloadErrorDialogShow(Icon_Type icon, QString msg);
     void emitCloudDownloadErrorDialogShow(QString title, QString msg);
+    void doStartCheckMd5();
 };
 
 // ADDRESS: FIRMWAREEXE 0x00044918
@@ -89,4 +106,17 @@ void AppClient::emitCloudDownloadErrorDialogShow(QString, QString msg)
 {
     MainWindow::instMainWindow->setMainMachineStatus(Machine_Status_Idle);
     sig_cloudDownloadErrorDialogShow(Icon_Type_Error, msg);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b1a24
+// SYMBOL: _ZN9AppClient15doStartCheckMd5Ev
+void AppClient::doStartCheckMd5()
+{
+    if (!WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(tr("The file already exists.\nChecking it is the same as local file."), 0);
+    } else {
+        WaitMovieDialog::instWaitMovieDialog->setLabelText(tr("The file already exists.\nChecking it is the same as local file."));
+    }
+    WaitMovieDialog::instWaitMovieDialog->show();
+    QCoreApplication::processEvents();
 }
