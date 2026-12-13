@@ -98,7 +98,10 @@ void setCrashLogPath(const char *path)
 } // extern "C"
 
 // ============================================================
-// QrencodeApp, Print, PrintList
+// QrencodeApp, PrintList
+// (Print::on_coolRightFanDec_clicked consolidated into class-owned
+//  print_ui.cpp with its sibling Print slots, contiguously between
+//  on_chamberInc_clicked and on_coolRightFanInc_clicked there.)
 // ============================================================
 
 struct QWidgetData {
@@ -134,26 +137,6 @@ void QrencodeApp::changePrinterName()
     if (ui->widget->data->widget_attributes & 0x8000) {
         createQrencode();
     }
-}
-
-class Print {
-public:
-    uint8_t pad[0x3dc];
-    float m_coolFan;      // +0x3dc (canonical name in print_ui.cpp Print)
-    uint8_t pad3e0;       // +0x3e0
-    bool m_coolFanFlag;   // +0x3e1 (canonical name in print_ui.cpp)
-
-    void resetCoollingFan();
-    void on_coolRightFanDec_clicked();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0013b0bc
-// SYMBOL: _ZN5Print26on_coolRightFanDec_clickedEv
-void Print::on_coolRightFanDec_clicked()
-{
-    m_coolFanFlag = true;
-    m_coolFan = static_cast<float>(m_coolFan - 0.099);
-    resetCoollingFan();
 }
 
 class QObject {

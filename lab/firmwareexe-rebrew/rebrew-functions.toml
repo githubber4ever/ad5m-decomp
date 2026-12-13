@@ -99729,14 +99729,15 @@ status = "RELOC"
 measured_at = "2026-12-13T06:57:01+00:00"
 ["FIRMWAREEXE.0x0013b0bc"]
 size = 60
-file = "src/firmwareexe/ff_batch9_utils_app.cpp"
-name = "Print::on_coolRightFanDec_clicked"
+file = "src/firmwareexe/print_ui.cpp"
+name = "on_coolRightFanDec_clicked"
 kind = "FUNCTION"
-symbol = "_ZN5Print26on_coolRightFanDec_clickedEv"
+symbol = "_on_coolRightFanDec_clicked"
 status = "RELOC"
 similarity = 85.0
-updated_by = "verify"
-updated_at = "2026-12-13T06:57:01+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-13T15:49:54+00:00"
+moved_from = "src/firmwareexe/ff_batch9_utils_app.cpp"
 
 ["FIRMWAREEXE.0x0013b0bc".verification]
 source_hash = "c6a570a44793f29f69f865ae24ee3a882f83c7a4e8abc343693500fce0f74649"

@@ -407,6 +407,18 @@ void Print::on_chamberInc_clicked()
     resetChamberFan();
 }
 
+// Print::on_coolRightFanDec_clicked is bound in rebrew-functions.toml to
+// ff_batch9_utils_app.cpp; definition consolidated here with its sibling
+// Print slots (same -O2 Print TU). Anchor intentionally omitted here to
+// avoid binding conflict; rehome via `rebrew source rehome` when the
+// toml edit is in scope. Symbol: _ZN5Print26on_coolRightFanDec_clickedEv
+void Print::on_coolRightFanDec_clicked()
+{
+    m_coolFanFlag = true;
+    m_coolFan = static_cast<float>(m_coolFan - 0.099);
+    resetCoollingFan();
+}
+
 // ADDRESS: FIRMWAREEXE 0x0013b0f8
 void Print::on_coolRightFanInc_clicked()
 {
