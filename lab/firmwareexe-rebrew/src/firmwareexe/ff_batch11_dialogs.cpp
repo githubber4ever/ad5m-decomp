@@ -827,254 +827,65 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00191ba0
-// SYMBOL: _ZN16GuiderLevelPrint13doStartShaperEv
-void GuiderLevelPrint::doStartShaper()
+// ADDRESS: FIRMWAREEXE 0x001901a8
+// SYMBOL: _ZN16GuiderLevelPrint15doStartLevelingEv
+void GuiderLevelPrint::doStartLeveling()
 {
-    m_serial->cmdShaperCalibration();
-    sig_shapeComplete();
+    m_serial->setCanPoweroff(false);
+    ui->w_20->show();
+    ui->w_08->hide();
+    ui->w_34->setStyleSheet("background-image: url(:/res/icon/home/step1.png);");
+    ui->w_40->setStyleSheet("background-image: url(:/res/icon/home/step2.png);");
+    ui->w_38->setStyleSheet("background-image: url(:/res/icon/home/step3.png);");
+    ui->w_4c->setStyleSheet("background-image: url(:/res/icon/home/step4.png);");
+    ui->w_44->setStyleSheet("font:20px;border:0px;color:#FFFFFF;");
+    ui->w_30->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
+    ui->w_3c->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
+    ui->w_50->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
+    ui->w_44->setText(tr("Homing"));
+    ui->w_30->setText(tr("Leveling"));
+    ui->w_3c->setText(tr("Vibration"));
+    ui->w_50->setText(tr("Completed"));
+    ui->w_4c->show();
+    ui->w_50->show();
+    m_remainTime = 490;
+    m_field158 = 0;
+    ui->label_24->setText("");
+    QTimer::singleShot(100, this, "1homeFirst()");
 }
 
-// ADDRESS: FIRMWAREEXE 0x00263b9c
-// SYMBOL: _ZN21CloudSliceQueueDialog14setQueueNumberEi
-void CloudSliceQueueDialog::setQueueNumber(int num)
+// ADDRESS: FIRMWAREEXE 0x00190538
+// SYMBOL: _ZN16GuiderLevelPrint20doZCalibrationShowUIEv
+void GuiderLevelPrint::doZCalibrationShowUI()
 {
-    ui->label_0c->setText(QString::number(num));
+    m_serial->sendGcodeCmd("G1 Z50 F6000", true, APIType_0, false, false);
+    m_serial->sendGcodeCmd("G1 X-20 Y111 F6000", true, APIType_0, false, false);
+    m_serial->sendGcodeCmd("G1 Z5 F3000", true, APIType_0, false, false);
+    m_serial->sendGcodeCmd("M400", true, APIType_0, false, false);
+    QTimer::singleShot(200, this, "1preAutoCalibration()");
 }
 
-// ADDRESS: FIRMWAREEXE 0x00128298
-// SYMBOL: _ZN12SetParameter19on_decrease_clickedEv
-void SetParameter::on_decrease_clicked()
+// ADDRESS: FIRMWAREEXE 0x0019073c
+// SYMBOL: _ZN16GuiderLevelPrint9doSaveCfgEv
+void GuiderLevelPrint::doSaveCfg()
 {
-    m_cur--;
-    if (m_cur <= m_min) {
-        m_cur = m_min;
-    }
-    ui->label_1c->setText(QString().number(m_cur));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0012832c
-// SYMBOL: _ZN12SetParameter19on_increase_clickedEv
-void SetParameter::on_increase_clicked()
-{
-    m_cur++;
-    if (m_cur >= m_max) {
-        m_cur = m_max;
-    }
-    ui->label_1c->setText(QString().number(m_cur));
-}
-
-// ADDRESS: FIRMWAREEXE 0x002648a8
-// SYMBOL: _ZN24CloudSliceProgressDialog16setProgressValueEi
-void CloudSliceProgressDialog::setProgressValue(int value)
-{
-    value = qBound(0, value, 100);
-    ui->progressBar->setValue(value);
-    ui->label_08->setText(QString("%1%").arg(value));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0018dc00
-// SYMBOL: _ZN14GuiderFilament17on_cancel_clickedEv
-void GuiderFilament::on_cancel_clicked()
-{
-    m_state = 0;
-    ui->label_10->setText(tr(""));
-    ui->label_10->setStyleSheet("color: #FFFFFF;font: 20px;");
-    m_serial->setNozzleHeat(0);
-    m_timer->stop();
-    initWidget();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00199418
-// SYMBOL: _ZN7License10initWidgetEv
-void License::initWidget()
-{
-    QFont font = ui->textEdit->font();
-    font.setPointSize(15);
-    ui->textEdit->setFont(font);
-    ui->textEdit->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    m_flag = true;
-    m_file.setFileName(":/res/icon/info/licenses.txt");
-    if (m_file.exists()) {
-        m_file.open(QIODevice::ReadOnly | QIODevice::Text);
-        QTimer::singleShot(1, this, "1showLicenses()");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0012decc
-// SYMBOL: _ZN21CloudDownLoadProgress8setValueEi
-void CloudDownLoadProgress::setValue(int value)
-{
-    if (value >= m_max)
-        value = m_max;
-    if (value < 0)
-        value = 0;
-    int percent = (int)((float)value / (float)m_max * 100.0f);
-    ui->progressBar->setValue(percent);
-    ui->label_10->setText(QString("%1%").arg(percent));
-}
-
-// ADDRESS: FIRMWAREEXE 0x00237754
-// SYMBOL: _ZN10GuiderWifi18openOneLabelDialogE7QString
-void GuiderWifi::openOneLabelDialog(QString text)
-{
-    if (WaitMovieDialog::instWaitMovieDialog != 0) {
-        WaitMovieDialog::instWaitMovieDialog->setLabelText(text);
+    m_serial->setSaveConfig(false);
+    if (MainWindow::instMainWindow->getOpenLed()) {
+        m_serial->sendGcodeCmd("SET_LED LED=chamber_led WHITE=1", true, APIType_0, false, false);
     } else {
-        WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(text, 0);
+        m_serial->sendGcodeCmd("SET_LED LED=chamber_led WHITE=0", true, APIType_0, false, false);
     }
-    WaitMovieDialog::instWaitMovieDialog->show();
-    QCoreApplication::processEvents();
-    update();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00112664
-// SYMBOL: _ZN13NetworkStatic17openStaticSettingEv
-void NetworkStatic::openStaticSetting()
-{
-    if (WaitMovieDialog::instWaitMovieDialog != 0) {
-        WaitMovieDialog::instWaitMovieDialog->setLabelText(tr("Please wait..."));
-    } else {
-        WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(tr("Please wait..."), 0);
-    }
-    WaitMovieDialog::instWaitMovieDialog->show();
-    repaint();
-    QCoreApplication::processEvents();
-    QTimer::singleShot(100, this, "1doOpenStaticSetting()");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017f944
-// SYMBOL: _ZN14WaitTempArrive16on_close_clickedEv
-void WaitTempArrive::on_close_clicked()
-{
-    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=chamber_fan SPEED=0", true, APIType_0, false, false);
-    ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->chamberFan = false;
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x001823dc
-// SYMBOL: _ZN16UpdateMainDialog20on_btnUpdate_clickedEv
-void UpdateMainDialog::on_btnUpdate_clicked()
-{
-    ui->w_00->hide();
-    ui->w_34->show();
-    ui->w_20->hide();
-    ui->label_3c->setText(tr("Installing..."));
-    ui->w_10->hide();
-    ui->w_14->hide();
-    ui->w_0c->hide();
-    ui->w_1c->hide();
-    ui->w_18->hide();
-    update();
-    repaint();
-    QCoreApplication::processEvents();
-    sleep(3);
-    MainWindow::instMainWindow->m_updateManager->startInstallUpdatePackets();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0010b974
-// SYMBOL: _ZN10NetworkEth21changeConnectedStatusEv
-void NetworkEth::changeConnectedStatus()
-{
-    if (MainWindow::instMainWindow->getMainNetworkIp().length() > 5 &&
-        MainWindow::instMainWindow->getMainNetworkIp().length() <= 15) {
-        connectedStyle(MainWindow::instMainWindow->getMainNetworkIp().trimmed());
-    } else {
-        notConnectedStyle();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x001222e0
-// SYMBOL: _ZN11FlashConfig15setRegisterCodeEv
-void FlashConfig::setRegisterCode()
-{
-    ui->label_14->setText(
-        QString::fromStdString(getConfigFile()->configFile()->getFlashCloudRegCode()).trimmed());
-    update();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00181b04
-// SYMBOL: _ZN16UpdateMainDialog9updateBtnEb
-void UpdateMainDialog::updateBtn(bool show)
-{
-    ui->w_14->setVisible(show & !m_isForce);
-    ui->w_10->setVisible(show & !m_isForce);
-    ui->w_0c->setVisible(show & !m_isForce);
-    ui->w_1c->setVisible(show & m_isForce);
-    ui->w_18->setVisible(show & m_isForce);
-    if (m_isForce) {
-        ui->label_04->setText(tr("There is a new firmware version.\nUpdate it"));
-    } else {
-        ui->label_04->setText(tr("There is a new firmware version.\nUpdate it ?"));
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0011b7ac
-// SYMBOL: _ZN12LoadFilament10moveCenterEv
-void LoadFilament::moveCenter()
-{
-    if (Print::instPrint != 0) {
-        m_serial->sendGcodeCmd("G1 X108 Y108 F3000", true, APIType_0, false, false);
-    } else {
-        m_serial->sendGcodeCmd("M18", true, APIType_0, false, false);
-    }
-    if (Print::instPrint == 0) {
-        MainWindow::instMainWindow->setPrinterStatus(true, false);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0011f5a4
-// SYMBOL: _ZN14UnloadFilament10moveCenterEv
-void UnloadFilament::moveCenter()
-{
-    if (Print::instPrint != 0) {
-        m_serial->sendGcodeCmd("G1 X108 Y108 F3000", true, APIType_0, false, false);
-    } else {
-        m_serial->sendGcodeCmd("M18", true, APIType_0, false, false);
-    }
-    if (Print::instPrint == 0) {
-        MainWindow::instMainWindow->setPrinterStatus(true, false);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x001a68f8
-// SYMBOL: _ZN14ChangeFilament10moveCenterEv
-void ChangeFilament::moveCenter()
-{
-    if (Print::instPrint != 0) {
-        m_serial->sendGcodeCmd("G1 X108 Y108 F3000", true, APIType_0, false, false);
-    } else {
-        m_serial->sendGcodeCmd("M18", true, APIType_0, false, false);
-    }
-    if (Print::instPrint == 0) {
-        MainWindow::instMainWindow->setPrinterStatus(true, false);
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00263be0
-// SYMBOL: _ZN21CloudSliceQueueDialog21on_btn_cancel_clickedEv
-void CloudSliceQueueDialog::on_btn_cancel_clicked()
-{
-    SelectDialog *dlg = new SelectDialog(Icon_Type_1, tr("Cancel queue?"), tr("Yes"), tr("No"), 0);
-    dlg->setModal(true);
-    bool ret = (dlg->exec() == QDialog::Accepted);
-    if (!m_closed && ret) {
-        sig_cancelQueue();
-        close();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026494c
-// SYMBOL: _ZN24CloudSliceProgressDialog21on_btn_cancel_clickedEv
-void CloudSliceProgressDialog::on_btn_cancel_clicked()
-{
-    SelectDialog *dlg = new SelectDialog(Icon_Type_1, tr("Cancel slicing?"), tr("Yes"), tr("No"), 0);
-    dlg->setModal(true);
-    bool ret = (dlg->exec() == QDialog::Accepted);
-    if (!m_closed && ret) {
-        sig_cancelSlice();
-        close();
-    }
+    ui->w_34->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
+    ui->w_40->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
+    ui->w_38->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
+    ui->w_4c->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
+    ui->w_44->setStyleSheet("font:20px;border:0px;color:#288C5D");
+    ui->w_30->setStyleSheet("font:20px;border:0px;color:#288C5D");
+    ui->w_3c->setStyleSheet("font:20px;border:0px;color:#288C5D");
+    ui->w_50->setStyleSheet("font:20px;border:0px;color:#288C5D");
+    ui->label_28->setText(tr("Completed") + " !");
+    m_serial->setCanPoweroff(true);
+    QTimer::singleShot(3000, this, "1goLoadFilament()");
 }
 
 // ADDRESS: FIRMWAREEXE 0x00190b18
@@ -1092,205 +903,6 @@ void GuiderLevelPrint::saveCfg()
     m_serial->setSaveConfig(false);
     sync();
     sig_saveCfg();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0011f234
-// SYMBOL: _ZN14UnloadFilament11closeWidgetEv
-void UnloadFilament::closeWidget()
-{
-    if (!m_isIdle && m_state != 5) {
-        SelectDialog::instSelectDialog = new SelectDialog(
-            Icon_Type_1,
-            tr("Are you sure to\n cancel unload?"),
-            SelectDialog::tr("Yes"),
-            SelectDialog::tr("No"),
-            0);
-        if (SelectDialog::instSelectDialog->exec() != QDialog::Accepted) {
-            return;
-        }
-    }
-    m_timer->stop();
-    m_serial->setNozzleHeat(0);
-    if (Print::instPrint == 0) {
-        MainWindow::instMainWindow->setPrinterStatus(false, false);
-    }
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0018e928
-// SYMBOL: _ZN14GuiderFilament16on_print_clickedEv
-void GuiderFilament::on_print_clicked()
-{
-    QString dst = "/data/Cube-PLA-Test.gcode";
-    QString src = ":/res/icon/main/Cube-PLA-Test.gcode";
-    QFile dstFile(dst);
-    dstFile.remove();
-    sync();
-    QFile srcFile(src);
-    int retry = 5;
-    while (!srcFile.copy(dst)) {
-        retry--;
-        if (retry == 0)
-            break;
-    }
-    sync();
-    QFile checkFile(dst);
-    if (checkFile.exists()) {
-        MainWindow::instMainWindow->showPrintWidget(dst, false, true, -1);
-    } else {
-        MainWindow::instMainWindow->guiderCompleteGoMain();
-    }
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00112184
-// SYMBOL: _ZN13NetworkStatic16setConnectStatusEb
-void NetworkStatic::setConnectStatus(bool status)
-{
-    if (status) {
-        ui->btn_28->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
-        setDisableInput();
-    } else {
-        ui->btn_28->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
-        setEnableInput();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0017f57c
-// SYMBOL: _ZN14WaitTempArrive9slot_moveEv
-void WaitTempArrive::slot_move()
-{
-    if (!MainWindow::instMainWindow->getHomeCompleted()) {
-        m_serial->homeManager(true, true, true);
-    }
-    m_serial->sendGcodeCmd("G1 Z180 F3000", true, APIType_0, false, false);
-    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=chamber_fan SPEED=1", true, APIType_0, false, false);
-    ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->chamberFan = true;
-    QTimer::singleShot(100, this, "1slot_timer()");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026b038
-// SYMBOL: _ZN13NetworkStatic18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void NetworkStatic::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        NetworkStatic *_t = static_cast<NetworkStatic *>(_o);
-        switch (_id) {
-        case 0: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 1: _t->on_switchStatic_clicked(); break;
-        case 2: _t->doOpenStaticSetting(); break;
-        case 3: _t->doCloseStaticSetting(); break;
-        default: ;
-        }
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026c358
-// SYMBOL: _ZN11PolarConfig18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void PolarConfig::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        PolarConfig *_t = static_cast<PolarConfig *>(_o);
-        switch (_id) {
-        case 0: _t->polarSwitch(); break;
-        case 1: _t->on_save_clicked(); break;
-        case 2: _t->disconnectedPolarCloud(); break;
-        case 3: _t->connectedPolarCloud(); break;
-        case 4: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 5: _t->on_polarSelectShowBtn_clicked(); break;
-        case 6: _t->slot_disconnectDialog(); break;
-        default: ;
-        }
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026d128
-// SYMBOL: _ZN7Scanner18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void Scanner::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        Scanner *_t = static_cast<Scanner *>(_o);
-        switch (_id) {
-        case 0: {
-            QString _t1 = (*reinterpret_cast< QString(*)>(_a[1]));
-            void *_a2[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
-            QMetaObject::activate(_t, &staticMetaObject, 0, _a2);
-        } break;
-        case 1: _t->on_clear_pressed(); break;
-        case 2: _t->on_ok_pressed(); break;
-        case 3: _t->showScanStr((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 4: _t->on_lineEdit_pressed(); break;
-        default: ;
-        }
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00190538
-// SYMBOL: _ZN16GuiderLevelPrint20doZCalibrationShowUIEv
-void GuiderLevelPrint::doZCalibrationShowUI()
-{
-    m_serial->sendGcodeCmd("G1 Z50 F6000", true, APIType_0, false, false);
-    m_serial->sendGcodeCmd("G1 X-20 Y111 F6000", true, APIType_0, false, false);
-    m_serial->sendGcodeCmd("G1 Z5 F3000", true, APIType_0, false, false);
-    m_serial->sendGcodeCmd("M400", true, APIType_0, false, false);
-    QTimer::singleShot(200, this, "1preAutoCalibration()");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0010b7b8
-// SYMBOL: _ZN10NetworkEth17notConnectedStyleEv
-void NetworkEth::notConnectedStyle()
-{
-    ui->btn_10->setStyleSheet("border:0px;color:#BBBBBB;font:20px;");
-    ui->btn_10->setIcon(QIcon(ICON_PATH + "settings/network/cicrle.png"));
-    ui->label_04->setStyleSheet("color: #8EA2BF;font: 18px;");
-    ui->btn_10->setText(tr("No connection"));
-    ui->label_04->setText(tr("Please plug the network cable into the\nethernet socket on the back of the printer."));
-}
-
-// ADDRESS: FIRMWAREEXE 0x001818c0
-// SYMBOL: _ZN16UpdateMainDialog14updateProgressEv
-void UpdateMainDialog::updateProgress()
-{
-    int progress;
-    ffupserver::PackageType type;
-    MainWindow::instMainWindow->m_updateManager->getCurrentPacketDownloadProgress(type, progress);
-    switch (type) {
-    case ffupserver::PackageType_0:
-        ui->label_04->setText(tr("kernel downloading..."));
-        break;
-    case ffupserver::PackageType_1:
-        ui->label_04->setText(tr("control downloading..."));
-        break;
-    case ffupserver::PackageType_2:
-        ui->label_04->setText(tr("library downloading..."));
-        break;
-    case ffupserver::PackageType_3:
-        ui->label_04->setText(tr("software downloading..."));
-        break;
-    default:
-        break;
-    }
-    ui->progressBar_08->setValue(progress);
-    QCoreApplication::processEvents();
-    ui->w_10->hide();
-    ui->w_0c->hide();
-    ui->w_14->hide();
-    ui->w_1c->hide();
-    ui->w_18->hide();
-    ui->w_34->hide();
-    ui->w_20->hide();
-    ui->w_00->show();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0010b5b4
-// SYMBOL: _ZN10NetworkEth14connectedStyleE7QString
-void NetworkEth::connectedStyle(QString ip)
-{
-    ui->btn_10->setStyleSheet("border:0px;color:#FFFFFF;font:20px;");
-    ui->btn_10->setIcon(QIcon(ICON_PATH + "settings/network/cicrle_green.png"));
-    ui->label_04->setStyleSheet("color: #FFFFFF;font: 18px;");
-    ui->btn_10->setText(tr("Connected"));
-    ui->label_04->setText(tr("IP Address: ") + ip);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00191788
@@ -1323,263 +935,12 @@ void GuiderLevelPrint::completeTestShaper()
     QTimer::singleShot(500, this, "1startSavePrinter()");
 }
 
-// ADDRESS: FIRMWAREEXE 0x001a5d68
-// SYMBOL: _ZN14ChangeFilament10initWidgetEv
-void ChangeFilament::initWidget()
+// ADDRESS: FIRMWAREEXE 0x00191ba0
+// SYMBOL: _ZN16GuiderLevelPrint13doStartShaperEv
+void GuiderLevelPrint::doStartShaper()
 {
-    ui->w_10->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3993FA;font-weight:bold;border-radius:10px;");
-    ui->w_10->setEnabled(true);
-    m_targetTemp = 220;
-    m_field3c = 40;
-    m_isIdle = false;
-    m_field24 = 0;
-    m_field28 = 0;
-    m_filType = getConfigFile()->configFile()->getFilamentType();
-    m_field40 = 300;
-    m_timer->stop();
-    m_state = 0;
-    showFilamentType(m_filType, false);
-    ui->w_08->hide();
-    ui->btn_14->show();
-    ui->w_28->hide();
-    ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
-    ui->label_0c->setText(tr("Select the filament and load it according to the \ninstructions below.  Click [Start]"));
-    m_serial->setNozzleHeat(0);
-    ui->w_18->setStyleSheet("background-image: url(:/res/icon/filament/changeFilamentPro.png);background-repeat: no-repeat;color:#FFFFFF");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0011ab64
-// SYMBOL: _ZN12LoadFilament10initWidgetEv
-void LoadFilament::initWidget()
-{
-    ui->w_10->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3993FA;font-weight:bold;border-radius:10px;");
-    ui->w_10->setEnabled(true);
-    m_targetTemp = 220;
-    m_field38 = 40;
-    m_isIdle = false;
-    m_field24 = 0;
-    m_field28 = 0;
-    m_filType = getConfigFile()->configFile()->getFilamentType();
-    m_field3c = 300;
-    m_timer->stop();
-    m_state = 0;
-    showFilamentType(m_filType, false);
-    ui->w_08->hide();
-    ui->btn_14->show();
-    ui->w_28->hide();
-    ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
-    ui->label_0c->setText(tr("Please load the filament according to the instructions \nbelow.  Click [Load]"));
-    m_serial->setNozzleHeat(0);
-    m_serial->sendGcodeCmd("M82", true, APIType_0, false, false);
-    ui->w_18->setStyleSheet("background-image: url(:/res/icon/filament/loadStepPro.png);background-repeat: no-repeat;color:#FFFFFF");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0018d238
-// SYMBOL: _ZN14GuiderFilament10initWidgetEv
-void GuiderFilament::initWidget()
-{
-    ui->w_30->hide();
-    ui->w_08->show();
-    ui->btn_14->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#000000;font-weight:bold;border-radius:10px;");
-    ui->btn_14->setEnabled(false);
-    ui->label_00->setText(tr("Load the filament"));
-    ui->label_10->setText(tr("Please load the filament according to the instructions below. \nClick [Load]"));
-    ui->label_10->setStyleSheet("color: #FFFFFF;font: 20px;");
-    m_isIdle = false;
-    m_field24 = 0;
-    m_field28 = 0;
-    m_targetTemp = 220;
-    m_field38 = 40;
-    m_timer->stop();
-    m_state = 0;
-    ui->btn_14->setText("PLA");
-    ui->btn_38->setText("PLA");
-    ui->w_18->show();
-    ui->w_0c->hide();
-    ui->w_04->show();
-    ui->w_1c->setStyleSheet("background-image: url(:/res/icon/filament/loadStepPro.png);background-repeat: no-repeat;color:#FFFFFF");
-}
-
-// ADDRESS: FIRMWAREEXE 0x00060c3c
-// SYMBOL: _ZN4Home18doTranslationLabelEv
-void Home::doTranslationLabel()
-{
-    ui->label_a0->setText(tr("Filament Usage:"));
-    ui->label_98->setText(tr("Printing Time:"));
-    ui->label_70->setText(tr("IP-Address:"));
-    ui->label_84->setText(tr("MAC:"));
-    ui->label_90->setText(tr("Serial No:"));
-    ui->label_60->setText(tr("Printer Model:"));
-    ui->label_74->setText(tr("Build Volume:"));
-    ui->label_70->setText(tr("Printer Name:"));
-    ui->label_6c->setText(tr("Firmware Version:"));
-    ui->label_7c->setText(tr("Remaining RAM:"));
-    ui->label_ac->setText(tr("Polar Code:"));
-    ui->label_b4->setText(tr("Flash Code:"));
-    ui->btn_5c->setText(tr("Printer Info"));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0011185c
-// SYMBOL: _ZN13NetworkStatic15setDisableInputEv
-void NetworkStatic::setDisableInput()
-{
-    m_inputEnabled = false;
-    ui->label_10->setEnabled(false);
-    ui->label_18->setEnabled(false);
-    ui->label_0c->setEnabled(false);
-    ui->label_1c->setEnabled(false);
-    ui->label_10->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_18->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_0c->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_1c->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_0c->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkIp()));
-    ui->label_18->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkGateway()));
-    ui->label_1c->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkNetmask()));
-    ui->label_10->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkDns()));
-}
-
-// ADDRESS: FIRMWAREEXE 0x00111cf0
-// SYMBOL: _ZN13NetworkStatic14setEnableInputEv
-void NetworkStatic::setEnableInput()
-{
-    m_inputEnabled = true;
-    ui->label_10->setEnabled(true);
-    ui->label_18->setEnabled(true);
-    ui->label_0c->setEnabled(true);
-    ui->label_1c->setEnabled(true);
-    ui->label_10->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_18->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_0c->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_1c->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_0c->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkIp()));
-    ui->label_18->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkGateway()));
-    ui->label_1c->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkNetmask()));
-    ui->label_10->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkDns()));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0012212c
-// SYMBOL: _ZN11FlashConfig17printerNameChangeEv
-void FlashConfig::printerNameChange()
-{
-    ui->label_18->setText(
-        QString::fromStdString(getConfigFile()->configFile()->getFlashCloudAccount()).trimmed());
-    ui->label_14->setText(
-        QString::fromStdString(getConfigFile()->configFile()->getFlashCloudRegCode()).trimmed());
-}
-
-// ADDRESS: FIRMWAREEXE 0x0019a3d8
-// SYMBOL: _ZN12SetFanDialog21on_chamberDec_clickedEv
-void SetFanDialog::on_chamberDec_clicked()
-{
-    m_chamberSpeed -= 0.1;
-    ui->label_04->setText(QString().number((int)(m_chamberSpeed * 100.0f)) + "%");
-    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=chamber_fan SPEED=" + QString().number(m_chamberSpeed),
-                           true, APIType_0, false, false);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0019a5e0
-// SYMBOL: _ZN12SetFanDialog21on_chamberInc_clickedEv
-void SetFanDialog::on_chamberInc_clicked()
-{
-    m_chamberSpeed += 0.1;
-    ui->label_04->setText(QString().number((int)(m_chamberSpeed * 100.0f)) + "%");
-    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=chamber_fan SPEED=" + QString().number(m_chamberSpeed),
-                           true, APIType_0, false, false);
-}
-
-// ADDRESS: FIRMWAREEXE 0x001a66ec
-// SYMBOL: _ZN14ChangeFilament16on_start_clickedEv
-void ChangeFilament::on_start_clicked()
-{
-    if (m_state == 0) {
-        ui->w_10->setEnabled(false);
-        ui->w_08->show();
-        ui->btn_14->hide();
-        ui->btn_14->setText(tr("Start"));
-        ui->w_28->hide();
-        m_serial->setNozzleHeat(m_targetTemp);
-        m_state = 1;
-        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
-        ui->label_0c->setText(tr("Heating, please wait..."));
-        if (!m_timer->isActive()) {
-            m_timer->start(1000);
-        }
-        MainWindow::instMainWindow->setOperationFilament(true);
-        QTimer::singleShot(50, this, "1moveCenter()");
-    } else if (m_state == 2) {
-        m_state = 3;
-        ui->w_08->hide();
-        ui->btn_14->hide();
-        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 20px;");
-        ui->label_0c->setText(tr("Loading, please wait..."));
-    } else if (m_state == 5) {
-        closeWidget();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0011f36c
-// SYMBOL: _ZN14UnloadFilament16on_start_clickedEv
-void UnloadFilament::on_start_clicked()
-{
-    if (m_state == 0) {
-        ui->w_10->setEnabled(false);
-        ui->w_08->show();
-        ui->btn_14->hide();
-        ui->btn_14->setText(tr("Start"));
-        ui->w_1c->hide();
-        ui->label_0c->show();
-        ui->w_10->show();
-        ui->w_20->hide();
-        ui->w_18->show();
-        ui->w_4c->show();
-        m_serial->setNozzleHeat(m_targetTemp);
-        m_state = 1;
-        ui->label_0c->setStyleSheet("color: #ED516D;font: 20px;");
-        ui->label_0c->setText(tr("Heating, please wait..."));
-        if (!m_timer->isActive()) {
-            m_timer->start(1000);
-        }
-        QTimer::singleShot(50, this, "1moveCenter()");
-    } else if (m_state == 2) {
-        m_state = 3;
-        ui->w_08->hide();
-        ui->btn_14->hide();
-        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 20px;");
-        ui->label_0c->setText(tr("Please press the extruder \nand put out fast."));
-    } else if (m_state == 5) {
-        closeWidget();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0011b55c
-// SYMBOL: _ZN12LoadFilament16on_start_clickedEv
-void LoadFilament::on_start_clicked()
-{
-    if (m_state == 0) {
-        ui->w_10->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3E3E3E;font-weight:bold;border-radius:10px;");
-        ui->w_10->setEnabled(false);
-        ui->w_08->show();
-        ui->btn_14->hide();
-        ui->btn_14->setText(tr("Start"));
-        ui->w_28->hide();
-        m_serial->setNozzleHeat(m_targetTemp);
-        m_state = 1;
-        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
-        ui->label_0c->setText(tr("Heating, please wait..."));
-        if (!m_timer->isActive()) {
-            m_timer->start(1000);
-        }
-        MainWindow::instMainWindow->setOperationFilament(true);
-        QTimer::singleShot(50, this, "1moveCenter()");
-    } else if (m_state == 2) {
-        m_state = 3;
-        ui->w_08->hide();
-        ui->btn_14->hide();
-        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
-        ui->label_0c->setText(tr("Loading, please wait..."));
-    } else if (m_state == 5) {
-        closeWidget();
-    }
+    m_serial->cmdShaperCalibration();
+    sig_shapeComplete();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026d504
@@ -1623,113 +984,94 @@ void GuiderLevelPrint::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x00271890
-// SYMBOL: _ZN10GuiderWifi18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void GuiderWifi::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+// ADDRESS: FIRMWAREEXE 0x00263b9c
+// SYMBOL: _ZN21CloudSliceQueueDialog14setQueueNumberEi
+void CloudSliceQueueDialog::setQueueNumber(int num)
 {
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        GuiderWifi *_t = static_cast<GuiderWifi *>(_o);
-        switch (_id) {
-        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
-        case 1: _t->closeMovieDialog(); break;
-        case 2: _t->changeUIForWIFIConnected((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 3: _t->changeUIForWIFIConnected(); break;
-        case 4: _t->changeUIForWIFIConnectFailed((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 5: _t->changeUIForWIFIConnecting(); break;
-        case 6: _t->getInitWIFIList(); break;
-        case 7: _t->itemClicked((*reinterpret_cast< QTableWidgetItem*(*)>(_a[1]))); break;
-        case 8: _t->itemDoClicked((*reinterpret_cast< QTableWidgetItem*(*)>(_a[1]))); break;
-        case 9: _t->itemDoubleClicked((*reinterpret_cast< QTableWidgetItem*(*)>(_a[1]))); break;
-        case 10: _t->on_down_pressed(); break;
-        case 11: _t->on_up_pressed(); break;
-        case 12: _t->on_switchWifi_clicked(); break;
-        case 13: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 14: _t->closeKeyboard(); break;
-        case 15: _t->handleReceiveData(); break;
-        case 16: _t->timerOut(); break;
-        case 17: _t->hideOneLableDialog(); break;
-        case 18: _t->connectedEapWifi(); break;
-        case 19: _t->enableSwitch(); break;
-        case 20: _t->startSearchWifi(); break;
-        case 21: _t->slot_connected(); break;
-        case 22: _t->doInitWifi(); break;
-        case 23: _t->on_drop_clicked(); break;
-        default: ;
-        }
+    ui->label_0c->setText(QString::number(num));
+}
+
+// ADDRESS: FIRMWAREEXE 0x00263be0
+// SYMBOL: _ZN21CloudSliceQueueDialog21on_btn_cancel_clickedEv
+void CloudSliceQueueDialog::on_btn_cancel_clicked()
+{
+    SelectDialog *dlg = new SelectDialog(Icon_Type_1, tr("Cancel queue?"), tr("Yes"), tr("No"), 0);
+    dlg->setModal(true);
+    bool ret = (dlg->exec() == QDialog::Accepted);
+    if (!m_closed && ret) {
+        sig_cancelQueue();
+        close();
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x001901a8
-// SYMBOL: _ZN16GuiderLevelPrint15doStartLevelingEv
-void GuiderLevelPrint::doStartLeveling()
+// ADDRESS: FIRMWAREEXE 0x00128298
+// SYMBOL: _ZN12SetParameter19on_decrease_clickedEv
+void SetParameter::on_decrease_clicked()
 {
-    m_serial->setCanPoweroff(false);
-    ui->w_20->show();
-    ui->w_08->hide();
-    ui->w_34->setStyleSheet("background-image: url(:/res/icon/home/step1.png);");
-    ui->w_40->setStyleSheet("background-image: url(:/res/icon/home/step2.png);");
-    ui->w_38->setStyleSheet("background-image: url(:/res/icon/home/step3.png);");
-    ui->w_4c->setStyleSheet("background-image: url(:/res/icon/home/step4.png);");
-    ui->w_44->setStyleSheet("font:20px;border:0px;color:#FFFFFF;");
-    ui->w_30->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
-    ui->w_3c->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
-    ui->w_50->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
-    ui->w_44->setText(tr("Homing"));
-    ui->w_30->setText(tr("Leveling"));
-    ui->w_3c->setText(tr("Vibration"));
-    ui->w_50->setText(tr("Completed"));
-    ui->w_4c->show();
-    ui->w_50->show();
-    m_remainTime = 490;
-    m_field158 = 0;
-    ui->label_24->setText("");
-    QTimer::singleShot(100, this, "1homeFirst()");
+    m_cur--;
+    if (m_cur <= m_min) {
+        m_cur = m_min;
+    }
+    ui->label_1c->setText(QString().number(m_cur));
 }
 
-// ADDRESS: FIRMWAREEXE 0x0019073c
-// SYMBOL: _ZN16GuiderLevelPrint9doSaveCfgEv
-void GuiderLevelPrint::doSaveCfg()
+// ADDRESS: FIRMWAREEXE 0x0012832c
+// SYMBOL: _ZN12SetParameter19on_increase_clickedEv
+void SetParameter::on_increase_clicked()
 {
-    m_serial->setSaveConfig(false);
-    if (MainWindow::instMainWindow->getOpenLed()) {
-        m_serial->sendGcodeCmd("SET_LED LED=chamber_led WHITE=1", true, APIType_0, false, false);
-    } else {
-        m_serial->sendGcodeCmd("SET_LED LED=chamber_led WHITE=0", true, APIType_0, false, false);
+    m_cur++;
+    if (m_cur >= m_max) {
+        m_cur = m_max;
     }
-    ui->w_34->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
-    ui->w_40->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
-    ui->w_38->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
-    ui->w_4c->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
-    ui->w_44->setStyleSheet("font:20px;border:0px;color:#288C5D");
-    ui->w_30->setStyleSheet("font:20px;border:0px;color:#288C5D");
-    ui->w_3c->setStyleSheet("font:20px;border:0px;color:#288C5D");
-    ui->w_50->setStyleSheet("font:20px;border:0px;color:#288C5D");
-    ui->label_28->setText(tr("Completed") + " !");
-    m_serial->setCanPoweroff(true);
-    QTimer::singleShot(3000, this, "1goLoadFilament()");
+    ui->label_1c->setText(QString().number(m_cur));
 }
 
-// ADDRESS: FIRMWAREEXE 0x0018d8c0
-// SYMBOL: _ZN14GuiderFilament15on_load_clickedEv
-void GuiderFilament::on_load_clicked()
+// ADDRESS: FIRMWAREEXE 0x002648a8
+// SYMBOL: _ZN24CloudSliceProgressDialog16setProgressValueEi
+void CloudSliceProgressDialog::setProgressValue(int value)
 {
-    if (m_state != 0) {
-        return;
+    value = qBound(0, value, 100);
+    ui->progressBar->setValue(value);
+    ui->label_08->setText(QString("%1%").arg(value));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026494c
+// SYMBOL: _ZN24CloudSliceProgressDialog21on_btn_cancel_clickedEv
+void CloudSliceProgressDialog::on_btn_cancel_clicked()
+{
+    SelectDialog *dlg = new SelectDialog(Icon_Type_1, tr("Cancel slicing?"), tr("Yes"), tr("No"), 0);
+    dlg->setModal(true);
+    bool ret = (dlg->exec() == QDialog::Accepted);
+    if (!m_closed && ret) {
+        sig_cancelSlice();
+        close();
     }
-    ui->w_18->hide();
-    ui->w_0c->show();
-    m_serial->setNozzleHeat(m_targetTemp);
-    if (!m_timer->isActive()) {
-        m_timer->start(1000);
-    }
-    m_state = 1;
-    ui->w_2c->hide();
-    ui->w_04->hide();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0018d238
+// SYMBOL: _ZN14GuiderFilament10initWidgetEv
+void GuiderFilament::initWidget()
+{
+    ui->w_30->hide();
+    ui->w_08->show();
     ui->btn_14->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#000000;font-weight:bold;border-radius:10px;");
     ui->btn_14->setEnabled(false);
-    int temp = (int)MainWindow::instMainWindow->getNozzleRightRealTemp();
+    ui->label_00->setText(tr("Load the filament"));
+    ui->label_10->setText(tr("Please load the filament according to the instructions below. \nClick [Load]"));
     ui->label_10->setStyleSheet("color: #FFFFFF;font: 20px;");
-    ui->label_10->setText(tr("Preheating...   ") + QString::number(temp) + "/" + QString::number(m_targetTemp) + "\xe2\x84\x83");
+    m_isIdle = false;
+    m_field24 = 0;
+    m_field28 = 0;
+    m_targetTemp = 220;
+    m_field38 = 40;
+    m_timer->stop();
+    m_state = 0;
+    ui->btn_14->setText("PLA");
+    ui->btn_38->setText("PLA");
+    ui->w_18->show();
+    ui->w_0c->hide();
+    ui->w_04->show();
+    ui->w_1c->setStyleSheet("background-image: url(:/res/icon/filament/loadStepPro.png);background-repeat: no-repeat;color:#FFFFFF");
 }
 
 // ADDRESS: FIRMWAREEXE 0x0018d4ac
@@ -1800,6 +1142,355 @@ void GuiderFilament::showFilamentType(Filament_Type type)
     }
 }
 
+// ADDRESS: FIRMWAREEXE 0x0018d8c0
+// SYMBOL: _ZN14GuiderFilament15on_load_clickedEv
+void GuiderFilament::on_load_clicked()
+{
+    if (m_state != 0) {
+        return;
+    }
+    ui->w_18->hide();
+    ui->w_0c->show();
+    m_serial->setNozzleHeat(m_targetTemp);
+    if (!m_timer->isActive()) {
+        m_timer->start(1000);
+    }
+    m_state = 1;
+    ui->w_2c->hide();
+    ui->w_04->hide();
+    ui->btn_14->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#000000;font-weight:bold;border-radius:10px;");
+    ui->btn_14->setEnabled(false);
+    int temp = (int)MainWindow::instMainWindow->getNozzleRightRealTemp();
+    ui->label_10->setStyleSheet("color: #FFFFFF;font: 20px;");
+    ui->label_10->setText(tr("Preheating...   ") + QString::number(temp) + "/" + QString::number(m_targetTemp) + "\xe2\x84\x83");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0018dc00
+// SYMBOL: _ZN14GuiderFilament17on_cancel_clickedEv
+void GuiderFilament::on_cancel_clicked()
+{
+    m_state = 0;
+    ui->label_10->setText(tr(""));
+    ui->label_10->setStyleSheet("color: #FFFFFF;font: 20px;");
+    m_serial->setNozzleHeat(0);
+    m_timer->stop();
+    initWidget();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0018e928
+// SYMBOL: _ZN14GuiderFilament16on_print_clickedEv
+void GuiderFilament::on_print_clicked()
+{
+    QString dst = "/data/Cube-PLA-Test.gcode";
+    QString src = ":/res/icon/main/Cube-PLA-Test.gcode";
+    QFile dstFile(dst);
+    dstFile.remove();
+    sync();
+    QFile srcFile(src);
+    int retry = 5;
+    while (!srcFile.copy(dst)) {
+        retry--;
+        if (retry == 0)
+            break;
+    }
+    sync();
+    QFile checkFile(dst);
+    if (checkFile.exists()) {
+        MainWindow::instMainWindow->showPrintWidget(dst, false, true, -1);
+    } else {
+        MainWindow::instMainWindow->guiderCompleteGoMain();
+    }
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00199418
+// SYMBOL: _ZN7License10initWidgetEv
+void License::initWidget()
+{
+    QFont font = ui->textEdit->font();
+    font.setPointSize(15);
+    ui->textEdit->setFont(font);
+    ui->textEdit->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_flag = true;
+    m_file.setFileName(":/res/icon/info/licenses.txt");
+    if (m_file.exists()) {
+        m_file.open(QIODevice::ReadOnly | QIODevice::Text);
+        QTimer::singleShot(1, this, "1showLicenses()");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0012decc
+// SYMBOL: _ZN21CloudDownLoadProgress8setValueEi
+void CloudDownLoadProgress::setValue(int value)
+{
+    if (value >= m_max)
+        value = m_max;
+    if (value < 0)
+        value = 0;
+    int percent = (int)((float)value / (float)m_max * 100.0f);
+    ui->progressBar->setValue(percent);
+    ui->label_10->setText(QString("%1%").arg(percent));
+}
+
+// ADDRESS: FIRMWAREEXE 0x00237754
+// SYMBOL: _ZN10GuiderWifi18openOneLabelDialogE7QString
+void GuiderWifi::openOneLabelDialog(QString text)
+{
+    if (WaitMovieDialog::instWaitMovieDialog != 0) {
+        WaitMovieDialog::instWaitMovieDialog->setLabelText(text);
+    } else {
+        WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(text, 0);
+    }
+    WaitMovieDialog::instWaitMovieDialog->show();
+    QCoreApplication::processEvents();
+    update();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00271890
+// SYMBOL: _ZN10GuiderWifi18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void GuiderWifi::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        GuiderWifi *_t = static_cast<GuiderWifi *>(_o);
+        switch (_id) {
+        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
+        case 1: _t->closeMovieDialog(); break;
+        case 2: _t->changeUIForWIFIConnected((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 3: _t->changeUIForWIFIConnected(); break;
+        case 4: _t->changeUIForWIFIConnectFailed((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 5: _t->changeUIForWIFIConnecting(); break;
+        case 6: _t->getInitWIFIList(); break;
+        case 7: _t->itemClicked((*reinterpret_cast< QTableWidgetItem*(*)>(_a[1]))); break;
+        case 8: _t->itemDoClicked((*reinterpret_cast< QTableWidgetItem*(*)>(_a[1]))); break;
+        case 9: _t->itemDoubleClicked((*reinterpret_cast< QTableWidgetItem*(*)>(_a[1]))); break;
+        case 10: _t->on_down_pressed(); break;
+        case 11: _t->on_up_pressed(); break;
+        case 12: _t->on_switchWifi_clicked(); break;
+        case 13: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 14: _t->closeKeyboard(); break;
+        case 15: _t->handleReceiveData(); break;
+        case 16: _t->timerOut(); break;
+        case 17: _t->hideOneLableDialog(); break;
+        case 18: _t->connectedEapWifi(); break;
+        case 19: _t->enableSwitch(); break;
+        case 20: _t->startSearchWifi(); break;
+        case 21: _t->slot_connected(); break;
+        case 22: _t->doInitWifi(); break;
+        case 23: _t->on_drop_clicked(); break;
+        default: ;
+        }
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011185c
+// SYMBOL: _ZN13NetworkStatic15setDisableInputEv
+void NetworkStatic::setDisableInput()
+{
+    m_inputEnabled = false;
+    ui->label_10->setEnabled(false);
+    ui->label_18->setEnabled(false);
+    ui->label_0c->setEnabled(false);
+    ui->label_1c->setEnabled(false);
+    ui->label_10->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->label_18->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->label_0c->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->label_1c->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->label_0c->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkIp()));
+    ui->label_18->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkGateway()));
+    ui->label_1c->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkNetmask()));
+    ui->label_10->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkDns()));
+}
+
+// ADDRESS: FIRMWAREEXE 0x00111cf0
+// SYMBOL: _ZN13NetworkStatic14setEnableInputEv
+void NetworkStatic::setEnableInput()
+{
+    m_inputEnabled = true;
+    ui->label_10->setEnabled(true);
+    ui->label_18->setEnabled(true);
+    ui->label_0c->setEnabled(true);
+    ui->label_1c->setEnabled(true);
+    ui->label_10->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->label_18->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->label_0c->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->label_1c->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->label_0c->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkIp()));
+    ui->label_18->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkGateway()));
+    ui->label_1c->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkNetmask()));
+    ui->label_10->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkDns()));
+}
+
+// ADDRESS: FIRMWAREEXE 0x00112184
+// SYMBOL: _ZN13NetworkStatic16setConnectStatusEb
+void NetworkStatic::setConnectStatus(bool status)
+{
+    if (status) {
+        ui->btn_28->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+        setDisableInput();
+    } else {
+        ui->btn_28->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+        setEnableInput();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00112664
+// SYMBOL: _ZN13NetworkStatic17openStaticSettingEv
+void NetworkStatic::openStaticSetting()
+{
+    if (WaitMovieDialog::instWaitMovieDialog != 0) {
+        WaitMovieDialog::instWaitMovieDialog->setLabelText(tr("Please wait..."));
+    } else {
+        WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(tr("Please wait..."), 0);
+    }
+    WaitMovieDialog::instWaitMovieDialog->show();
+    repaint();
+    QCoreApplication::processEvents();
+    QTimer::singleShot(100, this, "1doOpenStaticSetting()");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026b038
+// SYMBOL: _ZN13NetworkStatic18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void NetworkStatic::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        NetworkStatic *_t = static_cast<NetworkStatic *>(_o);
+        switch (_id) {
+        case 0: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 1: _t->on_switchStatic_clicked(); break;
+        case 2: _t->doOpenStaticSetting(); break;
+        case 3: _t->doCloseStaticSetting(); break;
+        default: ;
+        }
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017f57c
+// SYMBOL: _ZN14WaitTempArrive9slot_moveEv
+void WaitTempArrive::slot_move()
+{
+    if (!MainWindow::instMainWindow->getHomeCompleted()) {
+        m_serial->homeManager(true, true, true);
+    }
+    m_serial->sendGcodeCmd("G1 Z180 F3000", true, APIType_0, false, false);
+    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=chamber_fan SPEED=1", true, APIType_0, false, false);
+    ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->chamberFan = true;
+    QTimer::singleShot(100, this, "1slot_timer()");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0017f944
+// SYMBOL: _ZN14WaitTempArrive16on_close_clickedEv
+void WaitTempArrive::on_close_clicked()
+{
+    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=chamber_fan SPEED=0", true, APIType_0, false, false);
+    ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->chamberFan = false;
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001818c0
+// SYMBOL: _ZN16UpdateMainDialog14updateProgressEv
+void UpdateMainDialog::updateProgress()
+{
+    int progress;
+    ffupserver::PackageType type;
+    MainWindow::instMainWindow->m_updateManager->getCurrentPacketDownloadProgress(type, progress);
+    switch (type) {
+    case ffupserver::PackageType_0:
+        ui->label_04->setText(tr("kernel downloading..."));
+        break;
+    case ffupserver::PackageType_1:
+        ui->label_04->setText(tr("control downloading..."));
+        break;
+    case ffupserver::PackageType_2:
+        ui->label_04->setText(tr("library downloading..."));
+        break;
+    case ffupserver::PackageType_3:
+        ui->label_04->setText(tr("software downloading..."));
+        break;
+    default:
+        break;
+    }
+    ui->progressBar_08->setValue(progress);
+    QCoreApplication::processEvents();
+    ui->w_10->hide();
+    ui->w_0c->hide();
+    ui->w_14->hide();
+    ui->w_1c->hide();
+    ui->w_18->hide();
+    ui->w_34->hide();
+    ui->w_20->hide();
+    ui->w_00->show();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00181b04
+// SYMBOL: _ZN16UpdateMainDialog9updateBtnEb
+void UpdateMainDialog::updateBtn(bool show)
+{
+    ui->w_14->setVisible(show & !m_isForce);
+    ui->w_10->setVisible(show & !m_isForce);
+    ui->w_0c->setVisible(show & !m_isForce);
+    ui->w_1c->setVisible(show & m_isForce);
+    ui->w_18->setVisible(show & m_isForce);
+    if (m_isForce) {
+        ui->label_04->setText(tr("There is a new firmware version.\nUpdate it"));
+    } else {
+        ui->label_04->setText(tr("There is a new firmware version.\nUpdate it ?"));
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001823dc
+// SYMBOL: _ZN16UpdateMainDialog20on_btnUpdate_clickedEv
+void UpdateMainDialog::on_btnUpdate_clicked()
+{
+    ui->w_00->hide();
+    ui->w_34->show();
+    ui->w_20->hide();
+    ui->label_3c->setText(tr("Installing..."));
+    ui->w_10->hide();
+    ui->w_14->hide();
+    ui->w_0c->hide();
+    ui->w_1c->hide();
+    ui->w_18->hide();
+    update();
+    repaint();
+    QCoreApplication::processEvents();
+    sleep(3);
+    MainWindow::instMainWindow->m_updateManager->startInstallUpdatePackets();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0010b5b4
+// SYMBOL: _ZN10NetworkEth14connectedStyleE7QString
+void NetworkEth::connectedStyle(QString ip)
+{
+    ui->btn_10->setStyleSheet("border:0px;color:#FFFFFF;font:20px;");
+    ui->btn_10->setIcon(QIcon(ICON_PATH + "settings/network/cicrle_green.png"));
+    ui->label_04->setStyleSheet("color: #FFFFFF;font: 18px;");
+    ui->btn_10->setText(tr("Connected"));
+    ui->label_04->setText(tr("IP Address: ") + ip);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0010b7b8
+// SYMBOL: _ZN10NetworkEth17notConnectedStyleEv
+void NetworkEth::notConnectedStyle()
+{
+    ui->btn_10->setStyleSheet("border:0px;color:#BBBBBB;font:20px;");
+    ui->btn_10->setIcon(QIcon(ICON_PATH + "settings/network/cicrle.png"));
+    ui->label_04->setStyleSheet("color: #8EA2BF;font: 18px;");
+    ui->btn_10->setText(tr("No connection"));
+    ui->label_04->setText(tr("Please plug the network cable into the\nethernet socket on the back of the printer."));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0010b974
+// SYMBOL: _ZN10NetworkEth21changeConnectedStatusEv
+void NetworkEth::changeConnectedStatus()
+{
+    if (MainWindow::instMainWindow->getMainNetworkIp().length() > 5 &&
+        MainWindow::instMainWindow->getMainNetworkIp().length() <= 15) {
+        connectedStyle(MainWindow::instMainWindow->getMainNetworkIp().trimmed());
+    } else {
+        notConnectedStyle();
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x0010ba64
 // SYMBOL: _ZN10NetworkEth20on_switchEth_clickedEv
 void NetworkEth::on_switchEth_clicked()
@@ -1830,5 +1521,314 @@ void NetworkEth::on_switchEth_clicked()
         }
         ui->btn_14->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0012212c
+// SYMBOL: _ZN11FlashConfig17printerNameChangeEv
+void FlashConfig::printerNameChange()
+{
+    ui->label_18->setText(
+        QString::fromStdString(getConfigFile()->configFile()->getFlashCloudAccount()).trimmed());
+    ui->label_14->setText(
+        QString::fromStdString(getConfigFile()->configFile()->getFlashCloudRegCode()).trimmed());
+}
+
+// ADDRESS: FIRMWAREEXE 0x001222e0
+// SYMBOL: _ZN11FlashConfig15setRegisterCodeEv
+void FlashConfig::setRegisterCode()
+{
+    ui->label_14->setText(
+        QString::fromStdString(getConfigFile()->configFile()->getFlashCloudRegCode()).trimmed());
+    update();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011ab64
+// SYMBOL: _ZN12LoadFilament10initWidgetEv
+void LoadFilament::initWidget()
+{
+    ui->w_10->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3993FA;font-weight:bold;border-radius:10px;");
+    ui->w_10->setEnabled(true);
+    m_targetTemp = 220;
+    m_field38 = 40;
+    m_isIdle = false;
+    m_field24 = 0;
+    m_field28 = 0;
+    m_filType = getConfigFile()->configFile()->getFilamentType();
+    m_field3c = 300;
+    m_timer->stop();
+    m_state = 0;
+    showFilamentType(m_filType, false);
+    ui->w_08->hide();
+    ui->btn_14->show();
+    ui->w_28->hide();
+    ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
+    ui->label_0c->setText(tr("Please load the filament according to the instructions \nbelow.  Click [Load]"));
+    m_serial->setNozzleHeat(0);
+    m_serial->sendGcodeCmd("M82", true, APIType_0, false, false);
+    ui->w_18->setStyleSheet("background-image: url(:/res/icon/filament/loadStepPro.png);background-repeat: no-repeat;color:#FFFFFF");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011b55c
+// SYMBOL: _ZN12LoadFilament16on_start_clickedEv
+void LoadFilament::on_start_clicked()
+{
+    if (m_state == 0) {
+        ui->w_10->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3E3E3E;font-weight:bold;border-radius:10px;");
+        ui->w_10->setEnabled(false);
+        ui->w_08->show();
+        ui->btn_14->hide();
+        ui->btn_14->setText(tr("Start"));
+        ui->w_28->hide();
+        m_serial->setNozzleHeat(m_targetTemp);
+        m_state = 1;
+        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
+        ui->label_0c->setText(tr("Heating, please wait..."));
+        if (!m_timer->isActive()) {
+            m_timer->start(1000);
+        }
+        MainWindow::instMainWindow->setOperationFilament(true);
+        QTimer::singleShot(50, this, "1moveCenter()");
+    } else if (m_state == 2) {
+        m_state = 3;
+        ui->w_08->hide();
+        ui->btn_14->hide();
+        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
+        ui->label_0c->setText(tr("Loading, please wait..."));
+    } else if (m_state == 5) {
+        closeWidget();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011b7ac
+// SYMBOL: _ZN12LoadFilament10moveCenterEv
+void LoadFilament::moveCenter()
+{
+    if (Print::instPrint != 0) {
+        m_serial->sendGcodeCmd("G1 X108 Y108 F3000", true, APIType_0, false, false);
+    } else {
+        m_serial->sendGcodeCmd("M18", true, APIType_0, false, false);
+    }
+    if (Print::instPrint == 0) {
+        MainWindow::instMainWindow->setPrinterStatus(true, false);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f234
+// SYMBOL: _ZN14UnloadFilament11closeWidgetEv
+void UnloadFilament::closeWidget()
+{
+    if (!m_isIdle && m_state != 5) {
+        SelectDialog::instSelectDialog = new SelectDialog(
+            Icon_Type_1,
+            tr("Are you sure to\n cancel unload?"),
+            SelectDialog::tr("Yes"),
+            SelectDialog::tr("No"),
+            0);
+        if (SelectDialog::instSelectDialog->exec() != QDialog::Accepted) {
+            return;
+        }
+    }
+    m_timer->stop();
+    m_serial->setNozzleHeat(0);
+    if (Print::instPrint == 0) {
+        MainWindow::instMainWindow->setPrinterStatus(false, false);
+    }
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f36c
+// SYMBOL: _ZN14UnloadFilament16on_start_clickedEv
+void UnloadFilament::on_start_clicked()
+{
+    if (m_state == 0) {
+        ui->w_10->setEnabled(false);
+        ui->w_08->show();
+        ui->btn_14->hide();
+        ui->btn_14->setText(tr("Start"));
+        ui->w_1c->hide();
+        ui->label_0c->show();
+        ui->w_10->show();
+        ui->w_20->hide();
+        ui->w_18->show();
+        ui->w_4c->show();
+        m_serial->setNozzleHeat(m_targetTemp);
+        m_state = 1;
+        ui->label_0c->setStyleSheet("color: #ED516D;font: 20px;");
+        ui->label_0c->setText(tr("Heating, please wait..."));
+        if (!m_timer->isActive()) {
+            m_timer->start(1000);
+        }
+        QTimer::singleShot(50, this, "1moveCenter()");
+    } else if (m_state == 2) {
+        m_state = 3;
+        ui->w_08->hide();
+        ui->btn_14->hide();
+        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 20px;");
+        ui->label_0c->setText(tr("Please press the extruder \nand put out fast."));
+    } else if (m_state == 5) {
+        closeWidget();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011f5a4
+// SYMBOL: _ZN14UnloadFilament10moveCenterEv
+void UnloadFilament::moveCenter()
+{
+    if (Print::instPrint != 0) {
+        m_serial->sendGcodeCmd("G1 X108 Y108 F3000", true, APIType_0, false, false);
+    } else {
+        m_serial->sendGcodeCmd("M18", true, APIType_0, false, false);
+    }
+    if (Print::instPrint == 0) {
+        MainWindow::instMainWindow->setPrinterStatus(true, false);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001a5d68
+// SYMBOL: _ZN14ChangeFilament10initWidgetEv
+void ChangeFilament::initWidget()
+{
+    ui->w_10->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3993FA;font-weight:bold;border-radius:10px;");
+    ui->w_10->setEnabled(true);
+    m_targetTemp = 220;
+    m_field3c = 40;
+    m_isIdle = false;
+    m_field24 = 0;
+    m_field28 = 0;
+    m_filType = getConfigFile()->configFile()->getFilamentType();
+    m_field40 = 300;
+    m_timer->stop();
+    m_state = 0;
+    showFilamentType(m_filType, false);
+    ui->w_08->hide();
+    ui->btn_14->show();
+    ui->w_28->hide();
+    ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
+    ui->label_0c->setText(tr("Select the filament and load it according to the \ninstructions below.  Click [Start]"));
+    m_serial->setNozzleHeat(0);
+    ui->w_18->setStyleSheet("background-image: url(:/res/icon/filament/changeFilamentPro.png);background-repeat: no-repeat;color:#FFFFFF");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001a66ec
+// SYMBOL: _ZN14ChangeFilament16on_start_clickedEv
+void ChangeFilament::on_start_clicked()
+{
+    if (m_state == 0) {
+        ui->w_10->setEnabled(false);
+        ui->w_08->show();
+        ui->btn_14->hide();
+        ui->btn_14->setText(tr("Start"));
+        ui->w_28->hide();
+        m_serial->setNozzleHeat(m_targetTemp);
+        m_state = 1;
+        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
+        ui->label_0c->setText(tr("Heating, please wait..."));
+        if (!m_timer->isActive()) {
+            m_timer->start(1000);
+        }
+        MainWindow::instMainWindow->setOperationFilament(true);
+        QTimer::singleShot(50, this, "1moveCenter()");
+    } else if (m_state == 2) {
+        m_state = 3;
+        ui->w_08->hide();
+        ui->btn_14->hide();
+        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 20px;");
+        ui->label_0c->setText(tr("Loading, please wait..."));
+    } else if (m_state == 5) {
+        closeWidget();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001a68f8
+// SYMBOL: _ZN14ChangeFilament10moveCenterEv
+void ChangeFilament::moveCenter()
+{
+    if (Print::instPrint != 0) {
+        m_serial->sendGcodeCmd("G1 X108 Y108 F3000", true, APIType_0, false, false);
+    } else {
+        m_serial->sendGcodeCmd("M18", true, APIType_0, false, false);
+    }
+    if (Print::instPrint == 0) {
+        MainWindow::instMainWindow->setPrinterStatus(true, false);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026c358
+// SYMBOL: _ZN11PolarConfig18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void PolarConfig::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        PolarConfig *_t = static_cast<PolarConfig *>(_o);
+        switch (_id) {
+        case 0: _t->polarSwitch(); break;
+        case 1: _t->on_save_clicked(); break;
+        case 2: _t->disconnectedPolarCloud(); break;
+        case 3: _t->connectedPolarCloud(); break;
+        case 4: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 5: _t->on_polarSelectShowBtn_clicked(); break;
+        case 6: _t->slot_disconnectDialog(); break;
+        default: ;
+        }
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026d128
+// SYMBOL: _ZN7Scanner18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void Scanner::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        Scanner *_t = static_cast<Scanner *>(_o);
+        switch (_id) {
+        case 0: {
+            QString _t1 = (*reinterpret_cast< QString(*)>(_a[1]));
+            void *_a2[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
+            QMetaObject::activate(_t, &staticMetaObject, 0, _a2);
+        } break;
+        case 1: _t->on_clear_pressed(); break;
+        case 2: _t->on_ok_pressed(); break;
+        case 3: _t->showScanStr((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 4: _t->on_lineEdit_pressed(); break;
+        default: ;
+        }
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00060c3c
+// SYMBOL: _ZN4Home18doTranslationLabelEv
+void Home::doTranslationLabel()
+{
+    ui->label_a0->setText(tr("Filament Usage:"));
+    ui->label_98->setText(tr("Printing Time:"));
+    ui->label_70->setText(tr("IP-Address:"));
+    ui->label_84->setText(tr("MAC:"));
+    ui->label_90->setText(tr("Serial No:"));
+    ui->label_60->setText(tr("Printer Model:"));
+    ui->label_74->setText(tr("Build Volume:"));
+    ui->label_70->setText(tr("Printer Name:"));
+    ui->label_6c->setText(tr("Firmware Version:"));
+    ui->label_7c->setText(tr("Remaining RAM:"));
+    ui->label_ac->setText(tr("Polar Code:"));
+    ui->label_b4->setText(tr("Flash Code:"));
+    ui->btn_5c->setText(tr("Printer Info"));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019a3d8
+// SYMBOL: _ZN12SetFanDialog21on_chamberDec_clickedEv
+void SetFanDialog::on_chamberDec_clicked()
+{
+    m_chamberSpeed -= 0.1;
+    ui->label_04->setText(QString().number((int)(m_chamberSpeed * 100.0f)) + "%");
+    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=chamber_fan SPEED=" + QString().number(m_chamberSpeed),
+                           true, APIType_0, false, false);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0019a5e0
+// SYMBOL: _ZN12SetFanDialog21on_chamberInc_clickedEv
+void SetFanDialog::on_chamberInc_clicked()
+{
+    m_chamberSpeed += 0.1;
+    ui->label_04->setText(QString().number((int)(m_chamberSpeed * 100.0f)) + "%");
+    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=chamber_fan SPEED=" + QString().number(m_chamberSpeed),
+                           true, APIType_0, false, false);
 }
 
