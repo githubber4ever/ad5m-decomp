@@ -70,22 +70,56 @@ public:
     void initFanInfo();
 };
 
-namespace ffsdk {
-
-struct FanRunInfoDeleter {
+// This TU is pinned without -std=gnu++11, where libstdc++ <memory>
+// provides no std::unique_ptr/default_delete. Minimal shim (skipped
+// when the real C++11 facilities are available) so Singleton below
+// uses the stock storage type; otherwise identical codegen.
+#if __cplusplus < 201103L
+namespace std {
+template <typename T>
+struct default_delete {
+    void operator()(T *p) const { delete p; }
+};
+template <>
+struct default_delete<FanRunInfo> {
     static __attribute__((noinline)) void destroy(FanRunInfo *p) {
         delete p;
     }
-    void operator()(FanRunInfo *p) const {
-        destroy(p);
-    }
+    void operator()(FanRunInfo *p) const { destroy(p); }
 };
+template <typename T, typename D = default_delete<T> >
+class unique_ptr {
+public:
+    unique_ptr() : p_(0) {}
+    explicit unique_ptr(T *p) : p_(p) {}
+    ~unique_ptr() { if (p_) D()(p_); }
+    void reset(T *p = 0) {
+        T *old = p_;
+        p_ = p;
+        if (old) D()(old);
+    }
+    T *get() const { return p_; }
+    operator bool() const { return p_ != 0; }
+private:
+    T *p_;
+    unique_ptr(const unique_ptr &);
+    unique_ptr &operator=(const unique_ptr &);
+};
+} // namespace std
+#endif
 
+namespace ffsdk {
+
+// Storage verified in firmwareExe .symtab sec26 (.bss), UNIQUE OBJECT:
+// _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE 24B @0x6a189c,
+// _ZN5ffsdk9SingletonI10FanRunInfoE10m_instanceE 4B @0x6a18b4.
+// Stock instance() @0xcc92c calls
+// _ZNKSt14default_deleteI10FanRunInfoEclEPS0_ on replacement.
 template <typename T>
 class Singleton {
 public:
     static Mutex m_mutex;
-    static T *m_instance;
+    static std::unique_ptr<T> m_instance;
     static T *instance();
 };
 
@@ -93,7 +127,7 @@ template <typename T>
 Mutex Singleton<T>::m_mutex;
 
 template <typename T>
-T *Singleton<T>::m_instance;
+std::unique_ptr<T> Singleton<T>::m_instance;
 
 template <>
 inline FanRunInfo *Singleton<FanRunInfo>::instance()
@@ -101,15 +135,10 @@ inline FanRunInfo *Singleton<FanRunInfo>::instance()
     if (!Singleton<FanRunInfo>::m_instance) {
         MutexLocker locker(&Singleton<FanRunInfo>::m_mutex);
         if (!Singleton<FanRunInfo>::m_instance) {
-            FanRunInfo *p = new FanRunInfo();
-            FanRunInfo *old = Singleton<FanRunInfo>::m_instance;
-            Singleton<FanRunInfo>::m_instance = p;
-            if (old) {
-                FanRunInfoDeleter()(old);
-            }
+            Singleton<FanRunInfo>::m_instance.reset(new FanRunInfo());
         }
     }
-    return Singleton<FanRunInfo>::m_instance;
+    return Singleton<FanRunInfo>::m_instance.get();
 }
 
 } // namespace ffsdk
