@@ -69,9 +69,14 @@ public:
     void guiderPrintWidget();
 };
 
+class CloudDownLoadProgress;
+
 extern MainWindow *g_mainWindow;
 extern QWidget *g_waitMovieDialog;
-extern QWidget *g_cloudDownloadProgress;
+// Same symbol as ff_batch8_ui_extra.cpp: CloudDownLoadProgress* (not QWidget*).
+// Mangled name is just `g_cloudDownloadProgress`, but C++ type must agree
+// across TUs; the pointee class is defined below (closeEvent).
+extern CloudDownLoadProgress *g_cloudDownloadProgress;
 
 class ShowFileList {
 public:
