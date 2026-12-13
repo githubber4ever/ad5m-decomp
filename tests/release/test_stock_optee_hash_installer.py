@@ -76,8 +76,8 @@ int main(void) {
     sunxi_hash_install();
     return allocated || sunxi_hash_count != 7 || log_count != 3 || error;
 }
-__asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
 ''')
+            (out / 'entry.S').write_text('.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             subprocess.run([CROSS + 'gcc', '-c', '-mcpu=cortex-a7', '-mthumb',
                             out / 'installer.S', '-o', out / 'installer.o'], check=True)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.sunxi_hash_install',
@@ -96,7 +96,7 @@ __asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
             unwind = subprocess.check_output([CROSS + 'readelf', '--unwind', out / 'installer.o'], text=True)
             self.assertIn('0x8004afb0', unwind)
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-Os',
-                            '-fno-builtin', '-Wl,-e,_start', out / 'test.c',
+                            '-fno-builtin', '-Wl,-e,_start', out / 'test.c', out / 'entry.S',
                             out / 'installer.o', '-o', out / 'test'], check=True)
             subprocess.run(['qemu-arm', out / 'test'], check=True)
 
