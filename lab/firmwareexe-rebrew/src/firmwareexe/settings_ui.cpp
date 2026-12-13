@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <memory>
 
 // Settings TU (settings.cpp + moc_settings.cpp consolidated): body slots
 // at 0x00075xxx-0x0007bxxx followed by moc-generated meta-object methods
@@ -32,6 +33,7 @@ struct QMetaObject {
     };
 
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+    static class QString tr(const char *s, const char *c);
 };
 
 class QObjectData {
@@ -60,12 +62,30 @@ public:
     QObjectData *d_ptr; // +0x04
 };
 
+class QString;
+class QIcon;
+
 class QWidget : public QObject {
 public:
     bool close();
     void update();
     void setEnabled(bool enable);
+    void setStyleSheet(const QString &styleSheet);
     inline void show() { setVisible(true); }
+};
+
+class QLabel : public QWidget {
+public:
+    void setText(const QString &text);
+};
+
+class QAbstractButton : public QWidget {
+public:
+    void setIcon(const QIcon &icon);
+    void setText(const QString &text);
+};
+
+class QPushButton : public QAbstractButton {
 };
 
 class QDialog : public QWidget {
@@ -81,10 +101,41 @@ public:
 
 class QString {
 public:
-    void *d;
-    QString(const QString &other);
-    ~QString();
+    struct Data {
+        int ref;
+    };
+    Data *d;
+    QString() : d(0) {}
+    QString(const QString &other) : d(other.d) { __atomic_add_fetch(&d->ref, 1, __ATOMIC_RELAXED); }
+    QString(const char *str) : d(fromAscii_helper(str, -1)) {}
+    ~QString() { if (__atomic_sub_fetch(&d->ref, 1, __ATOMIC_RELAXED) == 0) free(d); }
+    static Data *fromAscii_helper(const char *str, int size = -1);
+    static QString fromAscii(const char *str, int size);
+    QString &append(const QString &other);
+    QString &operator+=(const QString &other) { return append(other); }
+private:
+    static void free(Data *data);
 };
+
+inline const QString operator+(const QString &s1, const char *s2)
+{
+    QString t(s1);
+    t += QString::fromAscii(s2, -1);
+    return t;
+}
+
+class QIcon {
+public:
+    QIcon(const QString &pixmapFileName);
+    ~QIcon();
+};
+
+inline const QString operator+(const QString &s1, const QString &s2)
+{
+    QString t(s1);
+    t.append(s2);
+    return t;
+}
 
 class FlashConfig : public QWidget {
 public:
@@ -109,7 +160,59 @@ class Config {
 public:
     bool getFlashCloudStatus();
     bool getPrinterOsStatus();
+    bool getInternalFilter();
+    bool getExternalFilter();
+    bool getCameraVideoStatus();
 };
+
+class CameraFacade {
+public:
+    CameraFacade();
+    bool getCameraRunning();
+};
+
+namespace ffsdk {
+class Mutex {
+public:
+    uint8_t pad[0x18];
+};
+class MutexLocker {
+public:
+    Mutex *m_mutex;
+    MutexLocker(Mutex *mutex);
+    ~MutexLocker();
+};
+template <typename T>
+class Singleton {
+public:
+    static T *instance()
+    {
+#if defined(__GXX_EXPERIMENTAL_CXX0X__) || __cplusplus >= 201103L
+        if (!m_instance) {
+            MutexLocker locker(&m_mutex);
+            if (!m_instance) {
+                m_instance.reset(new T());
+            }
+        }
+        return m_instance.get();
+#else
+        if (!m_instance) {
+            MutexLocker locker(&m_mutex);
+            if (!m_instance) {
+                m_instance = new T();
+            }
+        }
+        return m_instance;
+#endif
+    }
+    static Mutex m_mutex;
+#if defined(__GXX_EXPERIMENTAL_CXX0X__) || __cplusplus >= 201103L
+    static std::unique_ptr<T> m_instance;
+#else
+    static T *m_instance;
+#endif
+};
+} // namespace ffsdk
 
 class GetConfigFile {
 public:
@@ -126,13 +229,40 @@ public:
 class MainWindow {
 public:
     void setPrinterStatus(bool busy, bool status);
+    bool isCameraOpBusy();
+    void openCamera();
     static MainWindow *instMainWindow; // _ZN10MainWindow14instMainWindowE
 };
 
 struct Ui_Settings {
     QWidget *tabWidget;    // +0x00
-    uint8_t pad0[0x90];
-    QWidget *cloudPage;    // +0x94
+    uint8_t pad0[0x94 - 0x04];
+    QWidget *cloudPage;      // +0x94
+    uint8_t pad1[0xb4 - 0x98];
+    QWidget *btnStart;       // +0xb4
+    uint8_t pad2[0xbc - 0xb8];
+    QWidget *btnBoxLevel;    // +0xbc
+    uint8_t pad3[0xc8 - 0xc0];
+    QPushButton *move_1;     // +0xc8
+    QPushButton *move_10;    // +0xcc
+    QPushButton *move_50;    // +0xd0
+    uint8_t pad4[0xd8 - 0xd4];
+    QWidget *btnBoxVitration; // +0xd8
+    QPushButton *btnPosition; // +0xdc
+    uint8_t pad5[0x174 - 0xe0];
+    QWidget *filterWidget;   // +0x174
+    uint8_t pad6[0x188 - 0x178];
+    QWidget *manualWidget;   // +0x188
+    uint8_t pad7[0x1b0 - 0x18c];
+    QPushButton *cameraVideo; // +0x1b0
+    QPushButton *camera;      // +0x1b4
+    uint8_t pad8[0x1c4 - 0x1b8];
+    QWidget *widgetCameraVideo;   // +0x1c4
+    QWidget *widgetCameraPicture; // +0x1c8
+    uint8_t pad9[0x1d8 - 0x1cc];
+    QPushButton *internal;   // +0x1d8
+    uint8_t pad10[0x1e8 - 0x1dc];
+    QPushButton *external;   // +0x1e8
 };
 
 class Settings : public QDialog {
@@ -140,10 +270,20 @@ public:
     uint8_t pad0[0x0c];
     SerialObject *m_serial; // +0x14
     Ui_Settings *ui;        // +0x18
-    uint8_t pad1[0x1d4];
+    uint8_t pad1[0x24 - 0x1c];
+    bool m_cameraRunning;   // +0x24
+    bool m_cameraVideoStatus; // +0x25
+    uint8_t pad1a[0x1dc - 0x26];
+    bool calibrationFlag;   // +0x1dc
+    bool btnPositionFlag;   // +0x1dd
+    bool preAutoCalibration; // +0x1de
+    uint8_t pad1b[0x1f0 - 0x1df];
     bool m_cloudFlag;       // +0x1f0
+    bool m_isCameraInit;    // +0x1f1
+    bool m_cameraOpenRequested; // +0x1f2
 
     static const QMetaObject staticMetaObject;
+    static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
 
     void showNetworkWifi();
     void showNetworkNone();
@@ -204,6 +344,107 @@ void Settings::initSettingMaualWidget()
 void Settings::initSettingNetworkWidget()
 {
     m_cloudFlag = false;
+}
+
+static QString ICON_PATH;
+
+// ADDRESS: FIRMWAREEXE 0x000756d8
+void Settings::initSettingCalibrationWidget()
+{
+    m_cloudFlag = false;
+    ui->btnStart->setVisible(true);
+    ui->btnBoxLevel->setVisible(true);
+    ui->btnBoxVitration->setVisible(false);
+    ui->filterWidget->setVisible(false);
+    ui->manualWidget->setVisible(false);
+    ui->move_1->setEnabled(true);
+    ui->move_10->setEnabled(true);
+    ui->move_50->setEnabled(true);
+    ui->move_50->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+    ui->move_1->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+    ui->move_10->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+    calibrationFlag = true;
+    btnPositionFlag = true;
+    preAutoCalibration = false;
+    ui->btnPosition->setText(tr("0.00", ""));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0007586c
+void Settings::initSettingFilterWidget()
+{
+    m_cloudFlag = false;
+    if (getConfigFile()->configFile()->getInternalFilter()) {
+        ui->internal->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+    } else {
+        ui->internal->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+    }
+    if (getConfigFile()->configFile()->getExternalFilter()) {
+        ui->external->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+    } else {
+        ui->external->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00075b14
+void Settings::initSettingCameraWidget()
+{
+    m_cloudFlag = true;
+    m_cameraRunning = ffsdk::Singleton<CameraFacade>::instance()->getCameraRunning();
+    if (m_cameraRunning) {
+        ui->cameraVideo->setIcon(QIcon(ICON_PATH + "ON.png"));
+    } else {
+        ui->cameraVideo->setIcon(QIcon(ICON_PATH + "OFF.png"));
+    }
+    m_cameraVideoStatus = getConfigFile()->configFile()->getCameraVideoStatus();
+    if (m_cameraVideoStatus) {
+        ui->camera->setIcon(QIcon(ICON_PATH + "ON.png"));
+    } else {
+        ui->camera->setIcon(QIcon(ICON_PATH + "OFF.png"));
+    }
+    ui->widgetCameraVideo->setVisible(false);
+    ui->widgetCameraPicture->setVisible(false);
+    if (m_cameraVideoStatus) {
+        if (ffsdk::Singleton<CameraFacade>::instance()->getCameraRunning()) {
+            return;
+        }
+        if (m_isCameraInit) {
+            return;
+        }
+        if (MainWindow::instMainWindow->isCameraOpBusy()) {
+            return;
+        }
+        m_cameraRunning = false;
+        ui->cameraVideo->setEnabled(true);
+        m_cameraOpenRequested = true;
+        m_isCameraInit = true;
+        MainWindow::instMainWindow->openCamera();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000785d4
+void Settings::on_tabWidget_currentChanged(int index)
+{
+    switch (index) {
+    case 0:
+    case 1:
+        m_cloudFlag = false;
+        break;
+    case 2:
+        initSettingCloudWidget();
+        break;
+    case 3:
+        initSettingCalibrationWidget();
+        break;
+    case 4:
+        initSettingCameraWidget();
+        break;
+    case 5:
+        initSettingFilterWidget();
+        break;
+    default:
+        m_cloudFlag = false;
+        break;
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x00075f84
