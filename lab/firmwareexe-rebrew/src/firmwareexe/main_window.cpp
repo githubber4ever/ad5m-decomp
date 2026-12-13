@@ -70,10 +70,25 @@ public:
     void initFanInfo();
 };
 
-// This TU is pinned without -std=gnu++11, where libstdc++ <memory>
-// provides no std::unique_ptr/default_delete. Minimal shim (skipped
-// when the real C++11 facilities are available) so Singleton below
-// uses the stock storage type; otherwise identical codegen.
+// This TU's initFanRunInfo row is pinned -std=gnu++11 (real unique_ptr);
+// other rows compile pre-C++11 with the shim below. Target instance()
+// @0xcc92c calls a deletor that GCC isr. clones / does not inline into the
+// caller (cf. ff_batch10_o0_sdk_o2.cpp, which matches at same size):
+// stock libstdc++ default_delete<FanRunInfo> inlines `delete p` here,
+// giving an extra r6 + 8-byte-larger frame. Specialize deletor with a
+// noinline destroy() (sdk_o2 pattern) so reset() emits a bl to it.
+#if __cplusplus >= 201103L
+#include <memory>
+namespace std {
+template <>
+struct default_delete<FanRunInfo> {
+    static __attribute__((noinline)) void destroy(FanRunInfo *p) {
+        delete p;
+    }
+    void operator()(FanRunInfo *p) const { destroy(p); }
+};
+}
+#endif
 #if __cplusplus < 201103L
 namespace std {
 template <typename T>
