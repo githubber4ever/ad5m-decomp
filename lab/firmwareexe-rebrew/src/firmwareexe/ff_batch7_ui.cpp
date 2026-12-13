@@ -150,7 +150,7 @@ struct UiTitle12 {
 // pad_00[4] then QProgressBar *progressBar at +4, and m_max at +0x18 in
 // ff_batch11_dialogs.cpp. This TU's setLabelText dereferences +8 and
 // setButtonText +12 through its own view -- neither matches that single
-// +4 slot, so keep the verified offsets (asm 0xd2a4c/0xd2a54: ldr [ui,#0xc]
+// +4 slot, so keep the verified offsets (disasm 0xd2a4c/0xd2a54: ldr [ui,#0xc]
 // / [ui,#8]; setValue 0xd2a5c: [ui,#4] + m_max [this,#0x18]) and name the
 // slots by offset rather than claiming the canonical widget type.
 struct UiProgress {

@@ -28,42 +28,19 @@ enum Icon_Type {
 // Only <QtCore/QString> is taken from real Qt here: the
 // QMetaObject/QObject stubs below are layout-critical moc stubs
 // (vtable slot order, 16B staticMetaObject) and must stay minimal.
+// The no-Qt QBasicAtomicInt fallback below uses __atomic_*_fetch
+// builtins (no inline asm), which Linaro 4.9.4 expands to the same
+// ldrex/strex loop at -O2; verified RELOC-identical for this TU.
 #if defined(__has_include) && __has_include(<QtCore/QString>)
 #include <QtCore/QString>
 #else
 struct QBasicAtomicInt {
     volatile int _q_value;
     bool ref() {
-        register int newValue;
-        register int result;
-        asm volatile("0:\n"
-                     "ldrex %[newValue], [%[_q_value]]\n"
-                     "add %[newValue], %[newValue], #1\n"
-                     "strex %[result], %[newValue], [%[_q_value]]\n"
-                     "teq %[result], #0\n"
-                     "bne 0b\n"
-                     : [newValue] "=&r" (newValue),
-                       [result] "=&r" (result),
-                       "+m" (_q_value)
-                     : [_q_value] "r" (&_q_value)
-                     : "cc", "memory");
-        return newValue != 0;
+        return __atomic_add_fetch(&_q_value, 1, __ATOMIC_RELAXED) != 0;
     }
     bool deref() {
-        register int newValue;
-        register int result;
-        asm volatile("0:\n"
-                     "ldrex %[newValue], [%[_q_value]]\n"
-                     "sub %[newValue], %[newValue], #1\n"
-                     "strex %[result], %[newValue], [%[_q_value]]\n"
-                     "teq %[result], #0\n"
-                     "bne 0b\n"
-                     : [newValue] "=&r" (newValue),
-                       [result] "=&r" (result),
-                       "+m" (_q_value)
-                     : [_q_value] "r" (&_q_value)
-                     : "cc", "memory");
-        return newValue != 0;
+        return __atomic_sub_fetch(&_q_value, 1, __ATOMIC_RELAXED) != 0;
     }
 };
 class QString {

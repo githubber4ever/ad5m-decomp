@@ -101,7 +101,7 @@ std::unique_ptr<T> Singleton<T>::m_instance;
 // @0x006a18b4 sz4 (= unique_ptr sole member); guards _ZGV...7m_mutexE
 // @0x006a188c sz4 and _ZGV...10m_instanceE @0x006a1890 sz4; instance()
 // _ZN5ffsdk9SingletonI10FanRunInfoE8instanceEv @0x000cc92c sz94 WEAK.
-// (asm @0xcc92c loads instance via 0x6a18b4, mutex via 0x6a189c).
+// (disasm @0xcc92c loads instance via 0x6a18b4, mutex via 0x6a189c).
 template <typename T>
 T *Singleton<T>::instance()
 {
