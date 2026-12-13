@@ -16,6 +16,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001df3b8
+// SYMBOL: _ZN19GlobalDomainManager17nextFailBackoffMsEv
 uint64_t GlobalDomainManager::nextFailBackoffMs()
 {
     uint64_t delay = 3000;
