@@ -22,6 +22,12 @@ def main() -> int:
         )
         return 1
     if local_build.exists():
+        if not local_build.is_dir():
+            print(
+                f"ERR: {local_build} exists but is not a directory",
+                file=sys.stderr,
+            )
+            return 1
         print(f"OK: {local_build} already present")
         return 0
 
