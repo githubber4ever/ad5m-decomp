@@ -34,6 +34,13 @@ public:
 // 0 signals (changeConnectedStatus, on_switchEth_clicked) -- matches
 // switch/qt_metacall subtract-2 below. Stub hierarchy above is
 // codegen-only (this-pointer); keep it, it does not emit a vtable.
+// Warning: stub qt_metacall is slot 0 here, not binary slot 2 --
+// aligning it to metaObject/qt_metacast/qt_metacall/~QObject +
+// QWidget slots 5-13 (ff_batch8_settings_ui.cpp canonical stub)
+// flips qt_static_metacall to NEAR_MATCHING 7/8B (IPA clone
+// renumbering, cf. _b9_seed below), so the mismatch is documented
+// here instead of fixed in this TU. No virtual calls through this
+// stub occur in this TU, so tested codegen is unaffected.
 // _b9_seed retained deliberately (see ff_batch9_moc22.cpp): removing
 // it renumbers the qt_static_metacall IPA clone.
 static void _b9_seed(int c, int id) { (void)c; (void)id; }

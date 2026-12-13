@@ -113,6 +113,12 @@ public:
 class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    // Binary slot 13 in QDialog-derived vtables (_ZTV10NetworkEth,
+    // _ZTV24CloudDecompressingDialog) is _ZN7QDialog10setVisibleEb
+    // (0x31c1c), not QWidget's (0x30cb4, seen in _ZTV10MainWindow via
+    // QMainWindow). Redeclaring the override keeps the stub faithful
+    // to that evidence; the vptr+0x34 call offset is unchanged.
+    virtual void setVisible(bool visible);
 };
 
 class QMainWindow : public QWidget {

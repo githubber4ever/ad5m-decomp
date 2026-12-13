@@ -35,16 +35,14 @@ struct _M {
     ~_M();
 };
 
-class _VBase {
-public:
-    virtual ~_VBase();
-};
-
 // Stock TI bases (.symtab _ZTIN...9OssResultE 8B root; _ZTV... 16B):
 // OssResult{bool+pad,_M requestId} 12B, OssObjectResult:+_M versionId 16B.
-// Derived *Result classes below formerly used _VBase (4B) + pad; rebased
+// Derived *Result classes below formerly used an invented _VBase (4B,
+// no _ZTV/_ZTI/_ZN..._VBase symbol in firmwareExe .symtab) + pad; rebased
 // to TI-proven base with first pad shrunk by (baseSize-4) so every _M
-// offset (and thus D1 member-dtor calls) is unchanged.
+// offset (and thus D1 member-dtor calls) is unchanged. _VBase removed:
+// unused in this TU, and its declaration emitted undefined
+// _ZN12AlibabaCloud3OSS6_VBaseD1Ev/D2Ev relocations if odr-used.
 class OssResult {
 public:
     virtual ~OssResult();
