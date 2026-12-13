@@ -585,15 +585,27 @@ public:
     Ui *ui;             // +0x14 (QWidget base is 0x14 bytes here:
                         // vptr/d-ptr + pad as in sibling stub classes)
     uint8_t pad_18[0x24 - 0x18];
+    // +0x18/+0x1c: two QString members per ctor @0xdd068 (stores
+    // QStringData singleton ptr + refcount++). Kept as pad: real
+    // QString here regresses hideOneLableDialog to NEAR_MATCHING
+    // 92/94B (extra cleanup), verified by rebrew test.
     // NetworkWifi ctor (0xdd038) stores Config::getWifiStationStatus()
     // here (dd41c/dd4fe) and 1 when that status is 0; hideOneLableDialog
-    // and getWifiScanResult (0xe1be4) bail when it == 1. No member name
-    // is attested in .symtab/meta strings, so the opaque name is kept
-    // rather than guessing (cf. ff_batch8_settings_ui.cpp m_info@+0x3c,
-    // a different field).
-    int m_field24;      // +0x24
-    uint8_t pad_28[0x7c - 0x28];
-    int m_field7c;      // +0x7c
+    // and getWifiScanResult (0xe1be4) bail when it == 1. Named after
+    // that evidenced source (ff_batch8_config_get.cpp
+    // Config::getWifiStationStatus / m_wifiStationStatus); int: ctor
+    // widens the bool return (ldrb @0xf09f6) to a full-word store.
+    int m_wifiStationStatusCache; // +0x24 (was m_field24)
+    uint8_t pad_28[0x3c - 0x28];
+    WIFINAMESPACE::WifiInfo m_info; // +0x3c (ctor add r4,#0x3c -> WifiInfo C1
+                        // @0xdc23c; ff_batch8_settings_ui.cpp canonical)
+    uint8_t pad_60[0x64 - 0x60];
+    WIFINAMESPACE::Wifi *m_wifi; // +0x64 (ctor copies MainWindow
+                        // +0x1b0 Wifi* @0xdd2b2; settings_ui.cpp m_wifi)
+    uint8_t pad_68[0x7c - 0x68];
+    int m_field7c;      // +0x7c (ctor stores 1 @0xdd2b4; showList
+                        // logs [this+0x7c] @0xdedd8; hideOneLableDialog
+                        // branches <=1. No name attested, kept opaque)
 
     void openOneLabelDialog(QString text);
     void showList();
@@ -624,7 +636,7 @@ void NetworkWifi::hideOneLableDialog()
     NetworkWifi **instSlot = reinterpret_cast<NetworkWifi **>(reinterpret_cast<char *>(&ICON_PATH) + 16);
     if (*instSlot == 0)
         return;
-    if (m_field24 == 1)
+    if (m_wifiStationStatusCache == 1)
         return;
     showList();
     sleep(1);
@@ -695,6 +707,10 @@ public:
     static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
 
     uint8_t pad_14[0x0c];
+    // +0x18 QList<QString> m_selectedList per camera_ui.cpp canonical
+    // (initWidgetShow add r0,#0x18 -> QList::clear). Kept as pad here:
+    // real QList regresses all 6 ShowCameraPicture rows to
+    // NEAR_MATCHING (dtor/cleanup emission), verified by rebrew test.
     Ui_ShowCameraPicture *ui;         // +0x20
     std::vector<CameraFileItem> m_files; // +0x24 (12B)
     ShowCameraImageVideo m_mode;      // +0x30

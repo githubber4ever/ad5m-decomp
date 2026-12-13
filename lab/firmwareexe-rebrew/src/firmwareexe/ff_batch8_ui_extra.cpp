@@ -141,7 +141,12 @@ public:
 
 class GuiderPrintState : public QDialog {
 public:
-    uint8_t pad[0x14]; // stock QDialog-derived size is 24B (new(24) in guiderPrintResult)
+    // Canonical ui slot +0x14 per ff_batch7_ui.cpp GuiderPrintState
+    // (UiGuiderPrintState *ui; setLabelText loads ui+0x14). Stub
+    // QDialog/QWidget here is vptr-only (4B), so pad keeps ui
+    // offset; stock size 24B (new(24) in guiderPrintResult @0x449e0).
+    // No member accessed in this TU.
+    uint8_t pad[0x14];
     GuiderPrintState(QWidget *parent, bool flag);
     static GuiderPrintState *instGuiderPrintState;
 };
@@ -152,14 +157,23 @@ enum Machine_Status {
     MS_PAUSED = 10
 };
 
+// Canonical names/types per Ui_MainWindow::setupUi @0x5e304
+// (ff_batch11_mainwindow.cpp/ff_batch10_ui_core.cpp Ui::MainWindow:
+// ctor PLT + setObjectName at each store): +0x00 centralWidget
+// QWidget, +0x04 guiderWidget QWidget, +0x08 btnNext08 QToolButton
+// "Next", +0x44 drop QPushButton, +0x48 selectLan QLabel,
+// +0x4c mainWidget QWidget. guiderPrintResult @0x449e0 loads
+// ui+0x4c/0x04/0x44/0x48/0x08 in that order (setVisible/move).
+// Stub QWidget* kept for all: only setVisible/move used here, so
+// codegen (vtable +0x34, move PLT) is unchanged vs QToolButton* etc.
 struct Ui_MainWindow {
-    QWidget *w_00;          // +0x00
-    QWidget *w04;           // +0x04
-    QWidget *w_08;          // +0x08
+    QWidget *centralWidget; // +0x00 (was w_00)
+    QWidget *guiderWidget;  // +0x04 (was w04)
+    QWidget *btnNext08;     // +0x08 (was w_08; QToolButton in canon)
     uint8_t pad_0c[0x44 - 0x0c];
-    QWidget *btnSkip44;     // +0x44
-    QWidget *label48;       // +0x48
-    QWidget *w4c;           // +0x4c
+    QWidget *drop;          // +0x44 (was btnSkip44; QPushButton in canon)
+    QWidget *selectLan;     // +0x48 (was label48; QLabel in canon)
+    QWidget *mainWidget;    // +0x4c (was w4c)
 };
 
 // Member offsets are the stock MainWindow offsets (ff_batch10_ui_core.cpp
@@ -208,13 +222,13 @@ public:
 // SYMBOL: _ZN10MainWindow17guiderPrintResultEb
 void MainWindow::guiderPrintResult(bool ok)
 {
-    ui->w4c->setVisible(false);
-    ui->w04->setVisible(true);
-    ui->w04->move(0, 0);
-    ui->w4c->move(0, 0);
-    ui->btnSkip44->setVisible(false);
-    ui->label48->setVisible(false);
-    ui->w_08->setVisible(false);
+    ui->mainWidget->setVisible(false);
+    ui->guiderWidget->setVisible(true);
+    ui->guiderWidget->move(0, 0);
+    ui->mainWidget->move(0, 0);
+    ui->drop->setVisible(false);
+    ui->selectLan->setVisible(false);
+    ui->btnNext08->setVisible(false);
     if (!GuiderPrintState::instGuiderPrintState) {
         GuiderPrintState::instGuiderPrintState = new GuiderPrintState(reinterpret_cast<QWidget *>(this), ok);
     }
