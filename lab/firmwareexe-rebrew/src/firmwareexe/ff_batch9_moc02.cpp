@@ -23,9 +23,10 @@ public:
 // data _ZL21qt_meta_data_Filament @0x3d6074 (120B): 3 private-slot
 // methods on_load_clicked/on_unload_clicked/on_clear_clicked, 0 signals
 // -- matches switch cases 0..2 and qt_metacall subtract constant 3.
-// Offset evidence (asm 0x268194): case1->on_load_clicked 0x8bd8c,
-// case2->on_clear_clicked 0x8c3b8, case0->on_unload_clicked 0x8b9f0;
-// qt_metacall @0x2681b4 calls QDialog::qt_metacall then subtracts 3.
+// Offset evidence (asm 0x268194): case0->on_load_clicked 0x8bd8c,
+// case1->on_unload_clicked 0x8b9f0, case2->on_clear_clicked 0x8c3b8;
+// qt_metacall @0x2681e0 calls QDialog::qt_metacall then subtracts 3
+// (0x2681b4 is qt_metacast, defined in moc_metacast.cpp).
 // Stub QObject/QWidget/QDialog add no data members at the offsets used
 // here (this-pointer only), so declared bases do not affect codegen.
 class Filament : public QDialog {

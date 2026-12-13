@@ -246,6 +246,10 @@ void free(void *ptr);
 // (MOVW/MOVT) as CURLOPT_WRITEFUNCTION. No symbol "write_data_cb" exists.
 extern size_t onWriteData(void *buffer, size_t size, size_t nmemb, std::string *str);
 
+// Layout-compatible view of the std::string handed to onWriteData:
+// data=_M_dataplus._M_p, size=_M_string_length, cap=_M_allocated_capacity.
+// Stock get() zeroes only data/size ([r7,#16]/[#20] @0x2cab8a-0x2cab8e);
+// the capacity slot stays uninitialized. Preserved verbatim for byte-match.
 struct MemoryBuf {
     char *data;
     size_t size;
