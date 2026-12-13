@@ -14,7 +14,9 @@ SOURCE = ROOT / 'vendor/optee/standby-src'
 
 def _find_cross():
     candidates = [os.environ.get('CROSS_COMPILE', ''),
-                  str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')]
+                  str(ROOT / 'vendor/toolchains/'
+                      'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/'
+                      'arm-linux-gnueabi-')]
     # In a git worktree vendor/toolchains lives untracked in the primary
     # checkout (see tools/setup.sh); resolve its parent via the shared
     # git dir so this byte-exact gate runs instead of silently skipping.
@@ -31,7 +33,9 @@ def _find_cross():
         if not common_path.is_absolute():
             common_path = ROOT / common_path
         primary = common_path.resolve().parent
-        candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+        candidates.append(str(primary / 'vendor/toolchains/'
+                              'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/'
+                              'arm-linux-gnueabi-'))
     for prefix in candidates:
         if prefix and Path(prefix + 'gcc').is_file():
             return prefix
@@ -57,7 +61,8 @@ class StandbyClockTests(unittest.TestCase):
                 obj = out / (name + '.o')
                 subprocess.run([CROSS + 'gcc', '-c', *FLAGS, SOURCE / (name + '.c'), '-o', obj], check=True)
                 objects.append(obj)
-            for name in ('clock', 'delay', 'power', 'pmic-group', 'descriptor', 'regulator', 'twi-transfer', 'stack', 'spin'):
+            for name in ('clock', 'delay', 'power', 'pmic-group', 'descriptor',
+                       'regulator', 'twi-transfer', 'stack', 'spin'):
                 obj = out / (name + '.o')
                 subprocess.run([CROSS + 'gcc', '-c', '-marm', '-march=armv7-a', SOURCE / (name + '.S'),
                                 '-o', obj], check=True)
