@@ -102,7 +102,13 @@ static __attribute__((used)) int downloadProgress(void *ptr, double totalToDownl
 // buzzerPlay::start
 // ============================================================
 
-extern void *PlayerThreadHandler(void *arg);
+// Stock _Z19PlayerThreadHandlerPv @0x1a95bc, 570B FUNC GLOBAL .text
+// (C++ mangled): a plain `extern void* f(void*)` in this C++ TU emits
+// the mangled name only if declared at namespace scope without
+// extern "C"; keep exactly that (no extern "C", which would emit the
+// nonexistent unmangled `PlayerThreadHandler` symbol). buzzerPlay::
+// start @0x1a8f04 loads 0x1a95bd (thumb) into r2 for pthread_create.
+void *PlayerThreadHandler(void *arg);
 
 // Canonical layout from ff_batch10_ui_core.cpp (ctor/play/stop):
 // +0x00..0x0f four std::string (m_str0/m_devPath/m_str2/m_str3),

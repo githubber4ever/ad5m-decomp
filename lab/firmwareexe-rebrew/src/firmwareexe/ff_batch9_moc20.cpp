@@ -11,7 +11,16 @@
 // merging here would duplicate that symbol. Keep name and split as-is.
 
 struct QMetaObject {
+    // Stock _ZN14GuiderFilament16staticMetaObjectE @0x3e09e8, 16B
+    // OBJECT GLOBAL .rodata: {superdata=0x6a14c8 (_ZN7QDialog16-
+    // staticMetaObjectE), stringdata=0x3e09f8 (227B), data=0x3e0adc
+    // (260B), extraData=0x3e0d08}. Empty stub would be size 1.
+    const QMetaObject *d_superclass;
+    const char *d_stringdata;
+    const unsigned int *d_data;
+    void *d_static_metacall;
     enum Call { InvokeMetaMethod = 0 };
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 enum Filament_Type {};
 class QObject {
@@ -30,10 +39,16 @@ public:
 // base _ZTI7QDialog, ff_batch11_dialogs.cpp/ff_batch9_qwidget_thunks.cpp;
 // qt_metacall 0x0026d4c4 hops to QDialog::qt_metacall), not QWidget.
 // QDialog adds no non-virtual members, so body ui offsets are unchanged.
-extern void _b9_dummy0(); extern void _b9_dummy1();
-static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
+// _b9_dummy0/1 externs removed: no such symbols in firmwareExe
+// .symtab (grep count 0); they emitted undefined _Z10_b9_dummy0v/1v
+// with no binary counterpart (cf. ff_batch9_moc22.cpp/moc23.cpp).
+// _b9_seed/_b9_seed_caller retained: removing them renumbers the
+// qt_static_metacall IPA clone (.part.1 -> .part.0 in Linaro GCC
+// 4.9.4) and drops the EXACT row's symbol name.
+static void _b9_seed(int c, int id) { (void)c; (void)id; }
 class GuiderFilament : public QDialog {
 public:
+    static const QMetaObject staticMetaObject;
     void closeWidget();
     void confirmType(Filament_Type, int);
     void on_filamentType_clicked();
