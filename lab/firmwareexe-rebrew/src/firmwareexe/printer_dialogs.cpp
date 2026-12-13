@@ -484,15 +484,15 @@ public:
     uint8_t pad1[0x10];
     std::list<WIFINAMESPACE::wifi_ap_t> m_apList; // +0x28 (8B -> 0x30)
     uint8_t pad2[0x08];
-    QString m_connectedSsid;                    // +0x38
+    QString m_connectedSsid;                    // +0x38 (changeUIForWIFIConnected @0x237b80: strb [r4,#0x78]=1 after assign)
     WIFINAMESPACE::WifiInfo m_wifiInfo;         // +0x3c (4B -> 0x40)
     uint8_t pad3[0x24];
-    WIFINAMESPACE::Wifi *m_wifi;                // +0x64
-    bool m_isScanning;                          // +0x68
+    WIFINAMESPACE::Wifi *m_wifi;                // +0x64 (doInitWifi @0x237600)
+    bool m_isScanning;                          // +0x68 (endInitWiFiListAndShow @0x237820: strb [r4,#0x68]=0)
     uint8_t pad4[3];
     int m_pageIndex;                            // +0x6c
     uint8_t pad5[8];
-    bool m_isConnected;                         // +0x78
+    bool m_isConnecting;                        // +0x78 (ff_batch11_dialogs.cpp canonical GuiderWifi)
 
     void sig_hideOneLableDialog();
     void changeUIForWIFIConnecting();
@@ -541,7 +541,7 @@ void GuiderWifi::enableSwitch()
 void GuiderWifi::changeUIForWIFIConnected(QString ssid)
 {
     m_connectedSsid = ssid;
-    m_isConnected = true;
+    m_isConnecting = true;
     QTimer::singleShot(1000, this, "1on_drop_clicked()");
 }
 

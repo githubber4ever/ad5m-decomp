@@ -54,10 +54,10 @@ std::string Utils::trim(const std::string &str)
     while (start < len && isspace((unsigned char)str[start])) {
         start++;
     }
-    while (len > start && isspace((unsigned char)str[len - 1])) {
+    while (len > 0 && isspace((unsigned char)str[len - 1])) {
         len--;
     }
-    return str.substr(start, (len > start) ? (len - start) : 0);
+    return str.substr(start, len);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00216c24
@@ -131,13 +131,11 @@ std::vector<std::string> Utils::split(const std::string &str)
     size_t start = 0;
     size_t end = 0;
     while (end < str.size()) {
-        const char *data = str.data();
-        size_t size = str.size();
-        while (start < size && isspace((unsigned char)data[start])) {
+        while (start < str.size() && isspace(str[start])) {
             start++;
         }
         end = start + 1;
-        while (end < size && !isspace((unsigned char)data[end])) {
+        while (end < str.size() && !isspace(str[end])) {
             end++;
         }
         res.push_back(str.substr(start, end - start));

@@ -19,12 +19,16 @@ public:
     typedef void (*StatusNotifyCb)(void *ctx, StatusRsp *rsp);
     typedef void (*ConnStatusNotifyCb)(void *ctx);
 
+    // Canonical head in ff_batch8_cloud_upserver.cpp: m_notifyCb/m_notifyCtx
+    // at +0x114/+0x118 guarded by m_notifyMutex (+0x11c), m_connCb/m_connCtx
+    // at +0x138/+0x13c guarded by m_connMutex (+0x140); doNotify @0x2c7fdc
+    // reads +0x114/+0x118, doConnectionStatusNotify @0x2c80bc +0x138/+0x13c.
     uint8_t pad0[0x114];
-    StatusNotifyCb m_statusCb;     // +0x114
-    void *m_statusCtx;             // +0x118
+    StatusNotifyCb m_notifyCb;   // +0x114
+    void *m_notifyCtx;           // +0x118
     uint8_t pad1[0x1c];
-    ConnStatusNotifyCb m_connCb;   // +0x138
-    void *m_connCtx;               // +0x13c
+    ConnStatusNotifyCb m_connCb; // +0x138
+    void *m_connCtx;             // +0x13c
 
     int doNotify(StatusRsp *rsp);
     int doConnectionStatusNotify();
@@ -34,8 +38,8 @@ public:
 // SYMBOL: _ZN11CloudClient8doNotifyEP9StatusRsp
 int CloudClient::doNotify(StatusRsp *rsp)
 {
-    if (m_statusCb != 0) {
-        m_statusCb(m_statusCtx, rsp);
+    if (m_notifyCb != 0) {
+        m_notifyCb(m_notifyCtx, rsp);
     }
     return 0;
 }
@@ -94,8 +98,8 @@ bool ffupserver::UpdateServerImpl::isResponseCodeSuccess(int code)
 class NetworkManager {
 public:
     double m_resumeFrom;                          // +0x00 (ff_batch10_o0_sdk2.cpp download(): m_resumeFrom=(double)pos, curl resume 30116)
-    double m_field8;                              // +0x08
-    int m_field10;                                // +0x10 (ctor init 1)
+    double m_lastNow;                             // +0x08 (progressCB @0x2d2fb8 lastNow, ff_batch8_o0_extra.cpp ProgressCtx)
+    int m_field10;                                // +0x10 (ctor init 1; no evidenced name)
     int (*m_progressCb)(void *, double, double);  // +0x14
     void *m_progressCtx;                          // +0x18
 
@@ -106,7 +110,7 @@ public:
 // SYMBOL: _ZN10ffupserver14NetworkManagerC2Ev
 ffupserver::NetworkManager::NetworkManager()
     : m_resumeFrom(0.0),
-      m_field8(0.0),
+      m_lastNow(0.0),
       m_field10(1),
       m_progressCb(0),
       m_progressCtx(0)
