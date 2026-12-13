@@ -148,6 +148,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: input file not found: {args.optee_bin}", file=sys.stderr)
         return 2
 
+    # Never clobber the input (docstring promise), even via symlink/hardlink.
+    same_file = args.optee_bin.resolve() == args.output.resolve()
+    if not same_file and args.output.exists():
+        try:
+            same_file = args.optee_bin.samefile(args.output)
+        except OSError:
+            pass
+    if same_file:
+        print(f"error: output must differ from input: {args.output}", file=sys.stderr)
+        return 2
+
     raw = args.optee_bin.read_bytes()
     if not raw:
         print(f"error: input file is empty: {args.optee_bin}", file=sys.stderr)
