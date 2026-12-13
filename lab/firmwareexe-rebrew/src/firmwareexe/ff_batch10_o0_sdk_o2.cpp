@@ -45,29 +45,33 @@ namespace ffsdk {
 template <typename T>
 class Singleton {
 public:
-    static Mutex s_mutex;
-    static std::unique_ptr<T> s_instance;
+    static Mutex m_mutex;
+    static std::unique_ptr<T> m_instance;
     static T *instance();
 };
 
 template <typename T>
-Mutex Singleton<T>::s_mutex;
+Mutex Singleton<T>::m_mutex;
 
 template <typename T>
-std::unique_ptr<T> Singleton<T>::s_instance;
+std::unique_ptr<T> Singleton<T>::m_instance;
 
-} // namespace ffsdk
-
+// Static names/offsets verified in firmwareExe .symtab/.bss:
+// _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE   @0x006a189c
+// _ZN5ffsdk9SingletonI10FanRunInfoE10m_instanceE @0x006a18b4
+// (asm @0xcc92c loads instance via 0x6a18b4, mutex via 0x6a189c).
 // ADDRESS: FIRMWAREEXE 0x000cc92c
 // SYMBOL: _ZN5ffsdk9SingletonI10FanRunInfoE8instanceEv
-template <>
-FanRunInfo *ffsdk::Singleton<FanRunInfo>::instance()
+template <typename T>
+T *Singleton<T>::instance()
 {
-    if (!ffsdk::Singleton<FanRunInfo>::s_instance) {
-        ffsdk::MutexLocker locker(&ffsdk::Singleton<FanRunInfo>::s_mutex);
-        if (!ffsdk::Singleton<FanRunInfo>::s_instance) {
-            ffsdk::Singleton<FanRunInfo>::s_instance.reset(new FanRunInfo());
+    if (!Singleton<T>::m_instance) {
+        MutexLocker locker(&Singleton<T>::m_mutex);
+        if (!Singleton<T>::m_instance) {
+            Singleton<T>::m_instance.reset(new T());
         }
     }
-    return ffsdk::Singleton<FanRunInfo>::s_instance.get();
+    return Singleton<T>::m_instance.get();
 }
+
+} // namespace ffsdk
