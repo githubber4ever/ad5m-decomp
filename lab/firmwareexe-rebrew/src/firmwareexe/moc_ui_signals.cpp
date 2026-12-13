@@ -1,3 +1,12 @@
+// TU layout (consolidated): moc UI signal-emitter cluster -O2, bodies in
+// firmwareExe VA order grouped by owning class (ShowFileList
+// 0x00267c50 through CloudSliceProgressDialog 0x00272200, 68 emitters).
+// These are the signal halves of 33 distinct moc_<Class>.cpp units;
+// each class's qt_static_metacall/qt_metacall/metaObject/qt_metacast
+// live in ff_batch9_moc*.cpp / moc_metacall.cpp / moc_meta_object.cpp /
+// moc_metacast.cpp and slot bodies in class TUs - not moved here.
+// Default -O2 cflags (toml). Bodies unchanged; do not merge -O0 bodies.
+
 #include <string>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same

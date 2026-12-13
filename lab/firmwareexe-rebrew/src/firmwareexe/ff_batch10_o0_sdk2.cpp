@@ -1,3 +1,14 @@
+// TU layout (consolidated): ffupserver -O0 -std=gnu++11 cluster, bodies
+// VA-sorted by original TU (firmwareExe): UpdateServerImpl.cpp subset
+// 0x002cb548..0x002ce70c + checkUpdateForNewServer 0x002cba50 (contiguous
+// UpdateServerImpl.o range interleaved with ffupserver.cpp /
+// ff_batch8_o0_extra.cpp / ff_batch8_ffsdk2.cpp companions bound there -
+// not moved, toml file bindings must not be hand-edited), then
+// NetworkManager.cpp subset 0x002d2740..0x002d2c08 (get/post/download;
+// ctor and write callbacks companions in ffupserver.cpp /
+// ff_batch8_ffsdk2.cpp). All 11 rows share identical -O0 -std=gnu++11
+// cflags (toml). Bodies unchanged; do not merge with -O2 Qt TUs.
+
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -264,6 +275,524 @@ public:
 
 std::vector<std::string> UpdateServerImpl::httpHeaders;
 
+// ----- UpdateServerImpl.cpp (0x002cb548-0x002ce70c) -----
+// ADDRESS: FIRMWAREEXE 0x002cb548
+// SYMBOL: _ZN10ffupserver16UpdateServerImplC2Eib
+ffupserver::UpdateServerImpl::UpdateServerImpl(int timeout, bool isTestServer)
+    : m_timeout(timeout),
+      m_checkThread(0),
+      m_downloadThread(0),
+      m_stopDownload(false),
+      m_checking(false),
+      m_isTestServer(isTestServer)
+{
+    if (isTestServer) {
+        m_serverUrls.push_back("https://update.flash3dcloud.com:32445");
+    } else {
+        m_serverUrls.push_back("https://update.sz3dp.com:10443");
+        m_serverUrls.push_back("https://update.cn.sz3dp.com:10443");
+    }
+    UpdateServerImpl::httpHeaders.push_back("Content-Type: application/json");
+    UpdateServerImpl::httpHeaders.push_back("Connection: keep-alive");
+
+    pthread_mutex_init(&m_checkMutex, 0);
+    pthread_mutex_init(&m_downloadMutex, 0);
+    pthread_attr_init(&m_threadAttr);
+    if (pthread_attr_setstacksize(&m_threadAttr, 0x100000) != 0) {
+        fprintf(stderr, "pthread_attr_setstacksize fail\n");
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002cba50
+// SYMBOL: _ZN10ffupserver16UpdateServerImpl23checkUpdateForNewServerERNS_17PackageUpdateInfoE
+int ffupserver::UpdateServerImpl::checkUpdateForNewServer(PackageUpdateInfo &info)
+{
+    info.code = 0;
+    info.msg.clear();
+    info.sessionId.clear();
+    info.pkgs.clear();
+
+    if (m_checkParam.vid.empty() || m_checkParam.pid.empty() || m_checkParam.versions.empty()) {
+        info.code = -1;
+        info.msg = "invalid params(vid|pid|packageVersions)";
+        fprintf(stderr, "checkUpdate invalid param\n");
+        return -1;
+    }
+
+    info.pkgs.clear();
+    info.code = -1;
+    info.sessionId = "";
+    info.msg = "";
+
+    RequestParam reqParam;
+    reqParam.timeout = m_timeout;
+    reqParam.headers.clear();
+    reqParam.cookie = "";
+
+    ResponseResult result;
+    unsigned long costTime = 0;
+
+    for (auto &pkgVer : m_checkParam.versions) {
+        char verBuf[32];
+        snprintf(verBuf, sizeof(verBuf), "%d.%d.%d", pkgVer.major, pkgVer.minor, pkgVer.patch);
+        std::string verStr(verBuf);
+
+        char appIdBuf[32];
+        snprintf(appIdBuf, sizeof(appIdBuf), "%d", pkgVer.appId);
+        std::string appIdStr(appIdBuf);
+
+        char platBuf[32];
+        snprintf(platBuf, sizeof(platBuf), "%d", pkgVer.platform);
+        std::string platStr(platBuf);
+
+        char hwBuf[32];
+        snprintf(hwBuf, sizeof(hwBuf), "%d.%d.%d",
+                 m_checkParam.hardwareVersion.major,
+                 m_checkParam.hardwareVersion.minor,
+                 m_checkParam.hardwareVersion.patch);
+
+        std::string query = "?app_id=" + appIdStr + "&platform=" + platStr + "&version=" + verStr +
+                            "&entity_id=" + m_checkParam.sn + "&hardware_version=" + std::string(hwBuf);
+
+        struct timeval startTime;
+        struct timeval endTime;
+        gettimeofday(&startTime, 0);
+
+        int ret = NetworkManager().get(m_serverUrl + query, reqParam, result);
+        if (ret != 0) {
+            fprintf(stderr, "post check date to url(%s) error, %d, response data, (%s)\n",
+                    m_serverUrl.c_str(), ret, result.body.c_str());
+            errorOccured(ret, "post check data error");
+            info.code = -1;
+            break;
+        } else {
+            Json::Reader reader;
+            Json::Value root;
+            if (!reader.parse(result.body, root, false)) {
+                fprintf(stderr, "json parse error");
+                info.code = -1;
+                break;
+            }
+
+            int code = root["code"].asInt();
+            info.msg = root["message"].asString();
+            if (!isResponseCodeSuccess(code)) {
+                if (info.msg.empty()) {
+                    errorOccured(code, "unknown error");
+                } else {
+                    errorOccured(code, info.msg);
+                }
+                result.code = code;
+                info.code = code;
+            } else if (root["data"].isObject() && root["data"]["list"].isArray()) {
+                Json::Value list = root["data"]["list"];
+                PackageInfo pkg;
+                pkg.md5 = "";
+                pkg.field8 = 0;
+                pkg.changelistZhCN = "";
+                pkg.changelistEn = "";
+                pkg.type = pkgVer.type;
+                if (list.size() != 0) {
+                    Json::Value item = list[0];
+                    if (item["detail"].isArray()) {
+                        Json::Value details = item["detail"];
+                        for (int i = 0; i < details.size(); ++i) {
+                            Json::Value detail = details[i];
+                            std::string lang = detail["language"].asString();
+                            if (lang == "zh-CN") {
+                                pkg.changelistZhCN = detail["changelist"].asString();
+                            } else if (lang == "en") {
+                                pkg.changelistEn = detail["changelist"].asString();
+                            }
+                        }
+                    }
+                    pkg.forceUpdate = item["force_update"].asInt();
+                    std::string newVer = item["version"].asString();
+                    pkg.ver = newVer.substr(1);
+                    pkg.url = getUpdateDownLoadUrl(appIdStr, platStr, newVer, hwBuf, m_checkParam.sn, pkg.md5);
+                    if (!pkg.url.empty() && !pkg.md5.empty()) {
+                        info.pkgs.push_back(pkg);
+                        info.code = 0;
+                    }
+                }
+            }
+        }
+
+        gettimeofday(&endTime, 0);
+        costTime = (endTime.tv_sec - startTime.tv_sec) * 1000 + (endTime.tv_usec - startTime.tv_usec) / 1000;
+    }
+
+    return info.code;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002cc7ac
+// SYMBOL: _ZN10ffupserver16UpdateServerImpl20getUpdateDownLoadUrlESsSsSsSsSsRSs
+std::string ffupserver::UpdateServerImpl::getUpdateDownLoadUrl(std::string appId, std::string platform, std::string version,
+                                                   std::string hwVersion, std::string entityId, std::string &md5)
+{
+    std::string url = "https://update.voxelshare.com/api/updates/v2/download_url";
+    if (m_isTestServer) {
+        url = "https://update.flash3dcloud.com:32445/api/updates/v2/download_url";
+    }
+    std::string query = "?app_id=" + appId + "&platform=" + platform + "&version=" + version +
+                        "&entity_id=" + entityId + "&hardware_version=" + hwVersion + "&newVersion=1";
+
+    RequestParam reqParam;
+    reqParam.timeout = m_timeout;
+    reqParam.headers.clear();
+    reqParam.cookie = "";
+
+    ResponseResult result;
+    std::string retUrl;
+    retUrl.clear();
+
+    int ret = NetworkManager().get(url + query, reqParam, result);
+    if (ret != 0) {
+        fprintf(stderr, "get getUpdateDownLoadUrl to url(%s) error, %d, response data, (%s)\n",
+                m_serverUrl.c_str(), ret, result.body.c_str());
+        errorOccured(ret, "getUpdateDownLoadUrl error");
+    } else {
+        Json::Reader reader;
+        Json::Value root;
+        if (!reader.parse(result.body, root, false)) {
+            fprintf(stderr, "json parse error");
+        } else {
+            int code = root["code"].asInt();
+            result.code = code;
+            if (!isResponseCodeSuccess(code)) {
+                std::string msg = root["message"].asString();
+                if (msg.empty()) {
+                    errorOccured(code, "unknown error");
+                } else {
+                    errorOccured(code, msg);
+                }
+            } else if (root["data"].isObject() && root["data"]["list"].isArray()) {
+                Json::Value list = root["data"]["list"];
+                md5 = "";
+                for (int i = 0; i < list.size(); ++i) {
+                    Json::Value item = list[i];
+                    retUrl = item["url"].asString();
+                    md5 = item["md5"].asString();
+                }
+            }
+        }
+    }
+
+    return retUrl;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002cce8c
+// SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERNS_17PackageUpdateInfoE
+int ffupserver::UpdateServerImpl::checkUpdate(PackageUpdateInfo &info)
+{
+    info.code = 0;
+    info.msg.clear();
+    info.sessionId.clear();
+    info.pkgs.clear();
+
+    if (m_checkParam.vid.empty() || m_checkParam.pid.empty() || m_checkParam.versions.empty()) {
+        info.code = -1;
+        info.msg = "invalid params(vid|pid|packageVersions)";
+        fprintf(stderr, "checkUpdate invalid param\n");
+        return -1;
+    }
+
+    info.pkgs.clear();
+    info.code = -1;
+    info.sessionId = "";
+    info.msg = "";
+
+    std::string json = getCheckParamJson(m_checkParam);
+    std::string bestUrl;
+    unsigned long minTime = (unsigned long)-1;
+    unsigned long costTime;
+    PackageUpdateInfo tmpInfo;
+
+    for (size_t i = 0; i < m_serverUrls.size(); ++i) {
+        std::string url = m_serverUrls[i];
+        checkUpdate(tmpInfo, costTime, m_serverUrls[i], json);
+        if (i == 0) {
+            if (tmpInfo.code == 0) {
+                minTime = costTime;
+                bestUrl = url;
+            }
+            info = tmpInfo;
+        } else {
+            if (tmpInfo.code == 0) {
+                if (info.pkgs.empty() || (costTime < minTime && !tmpInfo.pkgs.empty())) {
+                    minTime = costTime;
+                    info = tmpInfo;
+                    bestUrl = url;
+                }
+                info.code = 0;
+            }
+        }
+    }
+
+    m_serverUrl = bestUrl;
+    return info.code;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002cd104
+// SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERNS_17PackageUpdateInfoERmRKSsS5_
+int ffupserver::UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, unsigned long &costTime, const std::string &serverUrl, const std::string &json)
+{
+    int ret = 0;
+    std::string url = serverUrl + "/update";
+
+    info.code = 0;
+    info.pkgs.clear();
+    info.sessionId = "";
+    info.msg = "";
+
+    struct timeval startTime;
+    gettimeofday(&startTime, 0);
+
+    RequestParam reqParam;
+    reqParam.timeout = m_timeout;
+    reqParam.headers = UpdateServerImpl::httpHeaders;
+
+    ResponseResult result;
+    ret = NetworkManager().post(url, json, reqParam, result);
+    if (ret != 0) {
+        fprintf(stderr, "post check date to url(%s) error, %d, response data, (%s)\n",
+                serverUrl.c_str(), ret, result.body.c_str());
+        errorOccured(ret, "post check data error");
+        info.code = -1;
+    } else {
+        Json::Reader reader;
+        Json::Value root;
+        if (!reader.parse(result.body, root, false)) {
+            fprintf(stderr, "json parse error");
+            info.code = -1;
+        } else {
+            int code = root["ErrorCode"].asInt();
+            if (!isResponseCodeSuccess(code)) {
+                std::string msg = root["Message"].asString();
+                if (msg.empty()) {
+                    errorOccured(code, "unknown error");
+                } else {
+                    errorOccured(code, msg);
+                }
+                info.code = code;
+            } else {
+                info.code = 0;
+                PackageInfo pkg;
+                info.sessionId = root["SessionID"].asString();
+                if (parserPackageInfo(pkg, root["KernelPackage"])) {
+                    pkg.type = PKG_KERNEL;
+                    info.pkgs.push_back(pkg);
+                }
+                if (parserPackageInfo(pkg, root["ControlPackage"])) {
+                    pkg.type = PKG_CONTROL;
+                    info.pkgs.push_back(pkg);
+                }
+                if (parserPackageInfo(pkg, root["LibraryPackage"])) {
+                    pkg.type = PKG_LIBRARY;
+                    info.pkgs.push_back(pkg);
+                }
+                if (parserPackageInfo(pkg, root["SoftwarePackage"])) {
+                    pkg.type = PKG_SOFTWARE;
+                    info.pkgs.push_back(pkg);
+                }
+            }
+        }
+    }
+
+    struct timeval endTime;
+    gettimeofday(&endTime, 0);
+    costTime = (endTime.tv_sec - startTime.tv_sec) * 1000 + (endTime.tv_usec - startTime.tv_usec) / 1000;
+    return info.code;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002cd648
+// SYMBOL: _ZNK10ffupserver16UpdateServerImpl17getCheckParamJsonERKNS_10CheckParamE
+std::string ffupserver::UpdateServerImpl::getCheckParamJson(const CheckParam &param) const
+{
+    Json::Value root;
+    root["SN"] = param.sn;
+    root["VID"] = param.vid.c_str();
+    root["PID"] = param.pid;
+    root["Name"] = param.name;
+    root["OEMName"] = param.oemName;
+
+    Json::Value hwVer;
+    char buf[32];
+    snprintf(buf, sizeof(buf), "%d.%d.%d",
+             param.hardwareVersion.major,
+             param.hardwareVersion.minor,
+             param.hardwareVersion.patch);
+    hwVer["Version"] = buf;
+    strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", gmtime(&param.hardwareVersion.buildTime));
+    hwVer["BuildTime"] = buf;
+    root["HardwareVersion"] = hwVer;
+
+    for (const auto &pkg : param.versions) {
+        char pkgBuf[32];
+        snprintf(pkgBuf, sizeof(pkgBuf), "%d.%d.%d", pkg.major, pkg.minor, pkg.patch);
+        Json::Value pkgVer;
+        pkgVer["Version"] = pkgBuf;
+        strftime(pkgBuf, sizeof(pkgBuf), "%Y-%m-%d %H:%M:%S", gmtime(&pkg.buildTime));
+        pkgVer["BuildTime"] = pkgBuf;
+
+        if (pkg.type == PKG_KERNEL) {
+            root["KernelVersion"] = pkgVer;
+        } else if (pkg.type == PKG_CONTROL) {
+            root["ControlVersion"] = pkgVer;
+        } else if (pkg.type == PKG_LIBRARY) {
+            root["LibraryVersion"] = pkgVer;
+        } else if (pkg.type == PKG_SOFTWARE) {
+            root["SoftwareVersion"] = pkgVer;
+        }
+    }
+
+    Json::FastWriter writer;
+    return writer.write(root);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ce014
+// SYMBOL: _ZN10ffupserver16UpdateServerImpl8downloadERKNS_13DownloadParamERKSt8functionIFvNS_11PackageTypeEddEE
+int ffupserver::UpdateServerImpl::download(const DownloadParam &param, const std::function<void(PackageType, double, double)> &cb)
+{
+    RequestParam reqParam;
+    if (m_checking) {
+        if (param.vid.empty() || param.pid.empty() || param.pkgs.empty()) {
+            fprintf(stderr, "invaid param\n");
+            return -1;
+        }
+        reqParam.timeout = 300;
+        reqParam.retry = 100;
+        reqParam.headers.clear();
+        reqParam.cookie = "";
+    } else {
+        if (param.vid.empty() || param.pid.empty() || param.pkgs.empty() || param.sessionId.empty()) {
+            fprintf(stderr, "invaid param\n");
+            return -1;
+        }
+        reqParam.timeout = 60;
+        reqParam.retry = 50;
+        reqParam.headers = UpdateServerImpl::httpHeaders;
+        if (!param.sessionId.empty()) {
+            reqParam.cookie = "SessionID=" + param.sessionId;
+        }
+    }
+
+    int ret = 0;
+    m_downloadParam = param;
+    m_downloadProgressCb = cb;
+    reqParam.progressData = this;
+
+    ResponseResult result;
+    for (auto pkg : param.pkgs) {
+        if (pkg.type == PKG_KERNEL) {
+            reqParam.progressCb = kernelDownloadCB;
+            ret = NetworkManager().download(pkg.url, pkg.savePath, reqParam, result);
+            ret = checkDownloadResult(ret, pkg.url, result);
+            if (!m_checking) {
+                feedback(PKG_KERNEL, pkg.ver, ret, param.sessionId);
+            }
+        } else if (pkg.type == PKG_CONTROL) {
+            reqParam.progressCb = controlDownloadCB;
+            ret = NetworkManager().download(pkg.url, pkg.savePath, reqParam, result);
+            ret = checkDownloadResult(ret, pkg.url, result);
+            if (!m_checking) {
+                feedback(PKG_CONTROL, pkg.ver, ret, param.sessionId);
+            }
+        } else if (pkg.type == PKG_LIBRARY) {
+            reqParam.progressCb = libraryDownloadCB;
+            ret = NetworkManager().download(pkg.url, pkg.savePath, reqParam, result);
+            ret = checkDownloadResult(ret, pkg.url, result);
+            if (!m_checking) {
+                feedback(PKG_LIBRARY, pkg.ver, ret, param.sessionId);
+            }
+        } else if (pkg.type == PKG_SOFTWARE) {
+            reqParam.progressCb = softwareDownloadCB;
+            ret = NetworkManager().download(pkg.url, pkg.savePath, reqParam, result);
+            ret = checkDownloadResult(ret, pkg.url, result);
+            if (!m_checking) {
+                feedback(PKG_SOFTWARE, pkg.ver, ret, param.sessionId);
+            }
+        }
+        if (ret != 0) {
+            break;
+        }
+    }
+
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ce70c
+// SYMBOL: _ZN10ffupserver16UpdateServerImpl8feedbackENS_11PackageTypeERKSsiS3_
+void ffupserver::UpdateServerImpl::feedback(PackageType type, const std::string &ver, int status, const std::string &sessionId)
+{
+    Json::Value root;
+    root["VID"] = m_downloadParam.vid;
+    root["PID"] = m_downloadParam.pid;
+    root["Type"] = static_cast<int>(type);
+    root["Version"] = ver;
+    root["ClientSN"] = m_checkParam.sn;
+    root["ClientName"] = m_checkParam.name;
+    root["ClientOEM"] = m_checkParam.oemName;
+
+    for (auto pkg : m_checkParam.versions) {
+        if (pkg.type == type) {
+            char buf[32];
+            snprintf(buf, sizeof(buf), "%d.%d.%d", pkg.major, pkg.minor, pkg.patch);
+            root["ClientVersion"] = buf;
+            strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", gmtime(&pkg.buildTime));
+            root["ClientBuildTime"] = buf;
+            break;
+        }
+    }
+
+    char hwBuf[32];
+    snprintf(hwBuf, sizeof(hwBuf), "%d.%d.%d",
+             m_checkParam.hardwareVersion.major,
+             m_checkParam.hardwareVersion.minor,
+             m_checkParam.hardwareVersion.patch);
+    root["ClientHardware"] = hwBuf;
+    root["Result"] = status;
+
+    Json::FastWriter writer;
+    std::string json = writer.write(root);
+
+    std::string url = m_serverUrl + "/download/feedback";
+    RequestParam reqParam;
+    reqParam.timeout = m_timeout;
+    reqParam.headers = UpdateServerImpl::httpHeaders;
+    if (!sessionId.empty()) {
+        reqParam.cookie = "SessionID=" + sessionId;
+    }
+
+    ResponseResult result;
+    int ret = NetworkManager().post(url, json, reqParam, result);
+    if (ret != 0) {
+        fprintf(stderr, "%s: post download feedback date error, %d\n", __func__, ret);
+        errorOccured(ret, "post download feedfack data error");
+        ret = -1;
+    } else {
+        Json::Reader reader;
+        Json::Value rspRoot;
+        if (!reader.parse(result.body, rspRoot, false)) {
+            fprintf(stderr, "%s: json parse error", __func__);
+        } else {
+            int code = rspRoot["ErrorCode"].asInt();
+            if (!isResponseCodeSuccess(code)) {
+                fprintf(stderr, "%s: post feedback error, %d\n", __func__, code);
+                std::string msg = rspRoot["Message"].asString();
+                if (msg.empty()) {
+                    errorOccured(code, "feedback unknown error");
+                } else {
+                    errorOccured(code, msg);
+                }
+                ret = code;
+            }
+        }
+    }
+}
+
+
+// ----- NetworkManager.cpp (0x002d2740-0x002d2c08) -----
 // ADDRESS: FIRMWAREEXE 0x002d2740
 // SYMBOL: _ZN10ffupserver14NetworkManager3getERKSsRKNS_12RequestParamERNS_14ResponseResultE
 int ffupserver::NetworkManager::get(const std::string &url, const RequestParam &param, ResponseResult &result)
@@ -537,521 +1066,6 @@ int ffupserver::NetworkManager::download(const std::string &url, const std::stri
     }
 
     return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002cb548
-// SYMBOL: _ZN10ffupserver16UpdateServerImplC2Eib
-ffupserver::UpdateServerImpl::UpdateServerImpl(int timeout, bool isTestServer)
-    : m_timeout(timeout),
-      m_checkThread(0),
-      m_downloadThread(0),
-      m_stopDownload(false),
-      m_checking(false),
-      m_isTestServer(isTestServer)
-{
-    if (isTestServer) {
-        m_serverUrls.push_back("https://update.flash3dcloud.com:32445");
-    } else {
-        m_serverUrls.push_back("https://update.sz3dp.com:10443");
-        m_serverUrls.push_back("https://update.cn.sz3dp.com:10443");
-    }
-    UpdateServerImpl::httpHeaders.push_back("Content-Type: application/json");
-    UpdateServerImpl::httpHeaders.push_back("Connection: keep-alive");
-
-    pthread_mutex_init(&m_checkMutex, 0);
-    pthread_mutex_init(&m_downloadMutex, 0);
-    pthread_attr_init(&m_threadAttr);
-    if (pthread_attr_setstacksize(&m_threadAttr, 0x100000) != 0) {
-        fprintf(stderr, "pthread_attr_setstacksize fail\n");
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x002cce8c
-// SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERNS_17PackageUpdateInfoE
-int ffupserver::UpdateServerImpl::checkUpdate(PackageUpdateInfo &info)
-{
-    info.code = 0;
-    info.msg.clear();
-    info.sessionId.clear();
-    info.pkgs.clear();
-
-    if (m_checkParam.vid.empty() || m_checkParam.pid.empty() || m_checkParam.versions.empty()) {
-        info.code = -1;
-        info.msg = "invalid params(vid|pid|packageVersions)";
-        fprintf(stderr, "checkUpdate invalid param\n");
-        return -1;
-    }
-
-    info.pkgs.clear();
-    info.code = -1;
-    info.sessionId = "";
-    info.msg = "";
-
-    std::string json = getCheckParamJson(m_checkParam);
-    std::string bestUrl;
-    unsigned long minTime = (unsigned long)-1;
-    unsigned long costTime;
-    PackageUpdateInfo tmpInfo;
-
-    for (size_t i = 0; i < m_serverUrls.size(); ++i) {
-        std::string url = m_serverUrls[i];
-        checkUpdate(tmpInfo, costTime, m_serverUrls[i], json);
-        if (i == 0) {
-            if (tmpInfo.code == 0) {
-                minTime = costTime;
-                bestUrl = url;
-            }
-            info = tmpInfo;
-        } else {
-            if (tmpInfo.code == 0) {
-                if (info.pkgs.empty() || (costTime < minTime && !tmpInfo.pkgs.empty())) {
-                    minTime = costTime;
-                    info = tmpInfo;
-                    bestUrl = url;
-                }
-                info.code = 0;
-            }
-        }
-    }
-
-    m_serverUrl = bestUrl;
-    return info.code;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002cd104
-// SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERNS_17PackageUpdateInfoERmRKSsS5_
-int ffupserver::UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, unsigned long &costTime, const std::string &serverUrl, const std::string &json)
-{
-    int ret = 0;
-    std::string url = serverUrl + "/update";
-
-    info.code = 0;
-    info.pkgs.clear();
-    info.sessionId = "";
-    info.msg = "";
-
-    struct timeval startTime;
-    gettimeofday(&startTime, 0);
-
-    RequestParam reqParam;
-    reqParam.timeout = m_timeout;
-    reqParam.headers = UpdateServerImpl::httpHeaders;
-
-    ResponseResult result;
-    ret = NetworkManager().post(url, json, reqParam, result);
-    if (ret != 0) {
-        fprintf(stderr, "post check date to url(%s) error, %d, response data, (%s)\n",
-                serverUrl.c_str(), ret, result.body.c_str());
-        errorOccured(ret, "post check data error");
-        info.code = -1;
-    } else {
-        Json::Reader reader;
-        Json::Value root;
-        if (!reader.parse(result.body, root, false)) {
-            fprintf(stderr, "json parse error");
-            info.code = -1;
-        } else {
-            int code = root["ErrorCode"].asInt();
-            if (!isResponseCodeSuccess(code)) {
-                std::string msg = root["Message"].asString();
-                if (msg.empty()) {
-                    errorOccured(code, "unknown error");
-                } else {
-                    errorOccured(code, msg);
-                }
-                info.code = code;
-            } else {
-                info.code = 0;
-                PackageInfo pkg;
-                info.sessionId = root["SessionID"].asString();
-                if (parserPackageInfo(pkg, root["KernelPackage"])) {
-                    pkg.type = PKG_KERNEL;
-                    info.pkgs.push_back(pkg);
-                }
-                if (parserPackageInfo(pkg, root["ControlPackage"])) {
-                    pkg.type = PKG_CONTROL;
-                    info.pkgs.push_back(pkg);
-                }
-                if (parserPackageInfo(pkg, root["LibraryPackage"])) {
-                    pkg.type = PKG_LIBRARY;
-                    info.pkgs.push_back(pkg);
-                }
-                if (parserPackageInfo(pkg, root["SoftwarePackage"])) {
-                    pkg.type = PKG_SOFTWARE;
-                    info.pkgs.push_back(pkg);
-                }
-            }
-        }
-    }
-
-    struct timeval endTime;
-    gettimeofday(&endTime, 0);
-    costTime = (endTime.tv_sec - startTime.tv_sec) * 1000 + (endTime.tv_usec - startTime.tv_usec) / 1000;
-    return info.code;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002cc7ac
-// SYMBOL: _ZN10ffupserver16UpdateServerImpl20getUpdateDownLoadUrlESsSsSsSsSsRSs
-std::string ffupserver::UpdateServerImpl::getUpdateDownLoadUrl(std::string appId, std::string platform, std::string version,
-                                                   std::string hwVersion, std::string entityId, std::string &md5)
-{
-    std::string url = "https://update.voxelshare.com/api/updates/v2/download_url";
-    if (m_isTestServer) {
-        url = "https://update.flash3dcloud.com:32445/api/updates/v2/download_url";
-    }
-    std::string query = "?app_id=" + appId + "&platform=" + platform + "&version=" + version +
-                        "&entity_id=" + entityId + "&hardware_version=" + hwVersion + "&newVersion=1";
-
-    RequestParam reqParam;
-    reqParam.timeout = m_timeout;
-    reqParam.headers.clear();
-    reqParam.cookie = "";
-
-    ResponseResult result;
-    std::string retUrl;
-    retUrl.clear();
-
-    int ret = NetworkManager().get(url + query, reqParam, result);
-    if (ret != 0) {
-        fprintf(stderr, "get getUpdateDownLoadUrl to url(%s) error, %d, response data, (%s)\n",
-                m_serverUrl.c_str(), ret, result.body.c_str());
-        errorOccured(ret, "getUpdateDownLoadUrl error");
-    } else {
-        Json::Reader reader;
-        Json::Value root;
-        if (!reader.parse(result.body, root, false)) {
-            fprintf(stderr, "json parse error");
-        } else {
-            int code = root["code"].asInt();
-            result.code = code;
-            if (!isResponseCodeSuccess(code)) {
-                std::string msg = root["message"].asString();
-                if (msg.empty()) {
-                    errorOccured(code, "unknown error");
-                } else {
-                    errorOccured(code, msg);
-                }
-            } else if (root["data"].isObject() && root["data"]["list"].isArray()) {
-                Json::Value list = root["data"]["list"];
-                md5 = "";
-                for (int i = 0; i < list.size(); ++i) {
-                    Json::Value item = list[i];
-                    retUrl = item["url"].asString();
-                    md5 = item["md5"].asString();
-                }
-            }
-        }
-    }
-
-    return retUrl;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002cd648
-// SYMBOL: _ZNK10ffupserver16UpdateServerImpl17getCheckParamJsonERKNS_10CheckParamE
-std::string ffupserver::UpdateServerImpl::getCheckParamJson(const CheckParam &param) const
-{
-    Json::Value root;
-    root["SN"] = param.sn;
-    root["VID"] = param.vid.c_str();
-    root["PID"] = param.pid;
-    root["Name"] = param.name;
-    root["OEMName"] = param.oemName;
-
-    Json::Value hwVer;
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d.%d.%d",
-             param.hardwareVersion.major,
-             param.hardwareVersion.minor,
-             param.hardwareVersion.patch);
-    hwVer["Version"] = buf;
-    strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", gmtime(&param.hardwareVersion.buildTime));
-    hwVer["BuildTime"] = buf;
-    root["HardwareVersion"] = hwVer;
-
-    for (const auto &pkg : param.versions) {
-        char pkgBuf[32];
-        snprintf(pkgBuf, sizeof(pkgBuf), "%d.%d.%d", pkg.major, pkg.minor, pkg.patch);
-        Json::Value pkgVer;
-        pkgVer["Version"] = pkgBuf;
-        strftime(pkgBuf, sizeof(pkgBuf), "%Y-%m-%d %H:%M:%S", gmtime(&pkg.buildTime));
-        pkgVer["BuildTime"] = pkgBuf;
-
-        if (pkg.type == PKG_KERNEL) {
-            root["KernelVersion"] = pkgVer;
-        } else if (pkg.type == PKG_CONTROL) {
-            root["ControlVersion"] = pkgVer;
-        } else if (pkg.type == PKG_LIBRARY) {
-            root["LibraryVersion"] = pkgVer;
-        } else if (pkg.type == PKG_SOFTWARE) {
-            root["SoftwareVersion"] = pkgVer;
-        }
-    }
-
-    Json::FastWriter writer;
-    return writer.write(root);
-}
-
-// ADDRESS: FIRMWAREEXE 0x002ce014
-// SYMBOL: _ZN10ffupserver16UpdateServerImpl8downloadERKNS_13DownloadParamERKSt8functionIFvNS_11PackageTypeEddEE
-int ffupserver::UpdateServerImpl::download(const DownloadParam &param, const std::function<void(PackageType, double, double)> &cb)
-{
-    RequestParam reqParam;
-    if (m_checking) {
-        if (param.vid.empty() || param.pid.empty() || param.pkgs.empty()) {
-            fprintf(stderr, "invaid param\n");
-            return -1;
-        }
-        reqParam.timeout = 300;
-        reqParam.retry = 100;
-        reqParam.headers.clear();
-        reqParam.cookie = "";
-    } else {
-        if (param.vid.empty() || param.pid.empty() || param.pkgs.empty() || param.sessionId.empty()) {
-            fprintf(stderr, "invaid param\n");
-            return -1;
-        }
-        reqParam.timeout = 60;
-        reqParam.retry = 50;
-        reqParam.headers = UpdateServerImpl::httpHeaders;
-        if (!param.sessionId.empty()) {
-            reqParam.cookie = "SessionID=" + param.sessionId;
-        }
-    }
-
-    int ret = 0;
-    m_downloadParam = param;
-    m_downloadProgressCb = cb;
-    reqParam.progressData = this;
-
-    ResponseResult result;
-    for (auto pkg : param.pkgs) {
-        if (pkg.type == PKG_KERNEL) {
-            reqParam.progressCb = kernelDownloadCB;
-            ret = NetworkManager().download(pkg.url, pkg.savePath, reqParam, result);
-            ret = checkDownloadResult(ret, pkg.url, result);
-            if (!m_checking) {
-                feedback(PKG_KERNEL, pkg.ver, ret, param.sessionId);
-            }
-        } else if (pkg.type == PKG_CONTROL) {
-            reqParam.progressCb = controlDownloadCB;
-            ret = NetworkManager().download(pkg.url, pkg.savePath, reqParam, result);
-            ret = checkDownloadResult(ret, pkg.url, result);
-            if (!m_checking) {
-                feedback(PKG_CONTROL, pkg.ver, ret, param.sessionId);
-            }
-        } else if (pkg.type == PKG_LIBRARY) {
-            reqParam.progressCb = libraryDownloadCB;
-            ret = NetworkManager().download(pkg.url, pkg.savePath, reqParam, result);
-            ret = checkDownloadResult(ret, pkg.url, result);
-            if (!m_checking) {
-                feedback(PKG_LIBRARY, pkg.ver, ret, param.sessionId);
-            }
-        } else if (pkg.type == PKG_SOFTWARE) {
-            reqParam.progressCb = softwareDownloadCB;
-            ret = NetworkManager().download(pkg.url, pkg.savePath, reqParam, result);
-            ret = checkDownloadResult(ret, pkg.url, result);
-            if (!m_checking) {
-                feedback(PKG_SOFTWARE, pkg.ver, ret, param.sessionId);
-            }
-        }
-        if (ret != 0) {
-            break;
-        }
-    }
-
-    return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002ce70c
-// SYMBOL: _ZN10ffupserver16UpdateServerImpl8feedbackENS_11PackageTypeERKSsiS3_
-void ffupserver::UpdateServerImpl::feedback(PackageType type, const std::string &ver, int status, const std::string &sessionId)
-{
-    Json::Value root;
-    root["VID"] = m_downloadParam.vid;
-    root["PID"] = m_downloadParam.pid;
-    root["Type"] = static_cast<int>(type);
-    root["Version"] = ver;
-    root["ClientSN"] = m_checkParam.sn;
-    root["ClientName"] = m_checkParam.name;
-    root["ClientOEM"] = m_checkParam.oemName;
-
-    for (auto pkg : m_checkParam.versions) {
-        if (pkg.type == type) {
-            char buf[32];
-            snprintf(buf, sizeof(buf), "%d.%d.%d", pkg.major, pkg.minor, pkg.patch);
-            root["ClientVersion"] = buf;
-            strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", gmtime(&pkg.buildTime));
-            root["ClientBuildTime"] = buf;
-            break;
-        }
-    }
-
-    char hwBuf[32];
-    snprintf(hwBuf, sizeof(hwBuf), "%d.%d.%d",
-             m_checkParam.hardwareVersion.major,
-             m_checkParam.hardwareVersion.minor,
-             m_checkParam.hardwareVersion.patch);
-    root["ClientHardware"] = hwBuf;
-    root["Result"] = status;
-
-    Json::FastWriter writer;
-    std::string json = writer.write(root);
-
-    std::string url = m_serverUrl + "/download/feedback";
-    RequestParam reqParam;
-    reqParam.timeout = m_timeout;
-    reqParam.headers = UpdateServerImpl::httpHeaders;
-    if (!sessionId.empty()) {
-        reqParam.cookie = "SessionID=" + sessionId;
-    }
-
-    ResponseResult result;
-    int ret = NetworkManager().post(url, json, reqParam, result);
-    if (ret != 0) {
-        fprintf(stderr, "%s: post download feedback date error, %d\n", __func__, ret);
-        errorOccured(ret, "post download feedfack data error");
-        ret = -1;
-    } else {
-        Json::Reader reader;
-        Json::Value rspRoot;
-        if (!reader.parse(result.body, rspRoot, false)) {
-            fprintf(stderr, "%s: json parse error", __func__);
-        } else {
-            int code = rspRoot["ErrorCode"].asInt();
-            if (!isResponseCodeSuccess(code)) {
-                fprintf(stderr, "%s: post feedback error, %d\n", __func__, code);
-                std::string msg = rspRoot["Message"].asString();
-                if (msg.empty()) {
-                    errorOccured(code, "feedback unknown error");
-                } else {
-                    errorOccured(code, msg);
-                }
-                ret = code;
-            }
-        }
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x002cba50
-// SYMBOL: _ZN10ffupserver16UpdateServerImpl23checkUpdateForNewServerERNS_17PackageUpdateInfoE
-int ffupserver::UpdateServerImpl::checkUpdateForNewServer(PackageUpdateInfo &info)
-{
-    info.code = 0;
-    info.msg.clear();
-    info.sessionId.clear();
-    info.pkgs.clear();
-
-    if (m_checkParam.vid.empty() || m_checkParam.pid.empty() || m_checkParam.versions.empty()) {
-        info.code = -1;
-        info.msg = "invalid params(vid|pid|packageVersions)";
-        fprintf(stderr, "checkUpdate invalid param\n");
-        return -1;
-    }
-
-    info.pkgs.clear();
-    info.code = -1;
-    info.sessionId = "";
-    info.msg = "";
-
-    RequestParam reqParam;
-    reqParam.timeout = m_timeout;
-    reqParam.headers.clear();
-    reqParam.cookie = "";
-
-    ResponseResult result;
-    unsigned long costTime = 0;
-
-    for (auto &pkgVer : m_checkParam.versions) {
-        char verBuf[32];
-        snprintf(verBuf, sizeof(verBuf), "%d.%d.%d", pkgVer.major, pkgVer.minor, pkgVer.patch);
-        std::string verStr(verBuf);
-
-        char appIdBuf[32];
-        snprintf(appIdBuf, sizeof(appIdBuf), "%d", pkgVer.appId);
-        std::string appIdStr(appIdBuf);
-
-        char platBuf[32];
-        snprintf(platBuf, sizeof(platBuf), "%d", pkgVer.platform);
-        std::string platStr(platBuf);
-
-        char hwBuf[32];
-        snprintf(hwBuf, sizeof(hwBuf), "%d.%d.%d",
-                 m_checkParam.hardwareVersion.major,
-                 m_checkParam.hardwareVersion.minor,
-                 m_checkParam.hardwareVersion.patch);
-
-        std::string query = "?app_id=" + appIdStr + "&platform=" + platStr + "&version=" + verStr +
-                            "&entity_id=" + m_checkParam.sn + "&hardware_version=" + std::string(hwBuf);
-
-        struct timeval startTime;
-        struct timeval endTime;
-        gettimeofday(&startTime, 0);
-
-        int ret = NetworkManager().get(m_serverUrl + query, reqParam, result);
-        if (ret != 0) {
-            fprintf(stderr, "post check date to url(%s) error, %d, response data, (%s)\n",
-                    m_serverUrl.c_str(), ret, result.body.c_str());
-            errorOccured(ret, "post check data error");
-            info.code = -1;
-            break;
-        } else {
-            Json::Reader reader;
-            Json::Value root;
-            if (!reader.parse(result.body, root, false)) {
-                fprintf(stderr, "json parse error");
-                info.code = -1;
-                break;
-            }
-
-            int code = root["code"].asInt();
-            info.msg = root["message"].asString();
-            if (!isResponseCodeSuccess(code)) {
-                if (info.msg.empty()) {
-                    errorOccured(code, "unknown error");
-                } else {
-                    errorOccured(code, info.msg);
-                }
-                result.code = code;
-                info.code = code;
-            } else if (root["data"].isObject() && root["data"]["list"].isArray()) {
-                Json::Value list = root["data"]["list"];
-                PackageInfo pkg;
-                pkg.md5 = "";
-                pkg.field8 = 0;
-                pkg.changelistZhCN = "";
-                pkg.changelistEn = "";
-                pkg.type = pkgVer.type;
-                if (list.size() != 0) {
-                    Json::Value item = list[0];
-                    if (item["detail"].isArray()) {
-                        Json::Value details = item["detail"];
-                        for (int i = 0; i < details.size(); ++i) {
-                            Json::Value detail = details[i];
-                            std::string lang = detail["language"].asString();
-                            if (lang == "zh-CN") {
-                                pkg.changelistZhCN = detail["changelist"].asString();
-                            } else if (lang == "en") {
-                                pkg.changelistEn = detail["changelist"].asString();
-                            }
-                        }
-                    }
-                    pkg.forceUpdate = item["force_update"].asInt();
-                    std::string newVer = item["version"].asString();
-                    pkg.ver = newVer.substr(1);
-                    pkg.url = getUpdateDownLoadUrl(appIdStr, platStr, newVer, hwBuf, m_checkParam.sn, pkg.md5);
-                    if (!pkg.url.empty() && !pkg.md5.empty()) {
-                        info.pkgs.push_back(pkg);
-                        info.code = 0;
-                    }
-                }
-            }
-        }
-
-        gettimeofday(&endTime, 0);
-        costTime = (endTime.tv_sec - startTime.tv_sec) * 1000 + (endTime.tv_usec - startTime.tv_usec) / 1000;
-    }
-
-    return info.code;
 }
 
 } // namespace ffupserver

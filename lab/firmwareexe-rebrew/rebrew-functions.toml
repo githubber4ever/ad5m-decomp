@@ -103786,26 +103786,26 @@ updated_by = "verify"
 updated_at = "2026-12-13T06:57:02+00:00"
 
 ["FIRMWAREEXE.0x00268194".verification]
-source_hash = "22dcbe4899fb0db6fb5fdcc6d1518450e940496a13a65bbbef730ff831bef95a"
+source_hash = "45a5fcbf32d1087dac9abcd245eb8900b474e7e1585e3f2ddec20977b8055455"
 reference_hash = "af50bd0994cbccd5ef10dc88c2aa950500b7cfb452cbcf019b5aa273011e6e3b"
 reference_size = "24"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x268194"
 context_hash = ""
 defines = "(none)"
-input_hash = "de4760251c329f94fc7a3bb5df7868285378dc4b7ec8bc8d6f4fa8499f711741"
+input_hash = "ba7325ec15e6cb5f46a8289f9ad05a3c03dcd75e9dd1145606a3c4237e676f6e"
 aligned_pairs = 6
 target_instructions = 9
 candidate_instructions = 9
 hunks = 1
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T18:28:45+00:00"
 ["FIRMWAREEXE.0x002681ac"]
 size = 8
 file = "src/firmwareexe/ff_batch9_moc02.cpp"
@@ -103818,26 +103818,26 @@ updated_by = "verify"
 updated_at = "2026-12-13T06:57:02+00:00"
 
 ["FIRMWAREEXE.0x002681ac".verification]
-source_hash = "22dcbe4899fb0db6fb5fdcc6d1518450e940496a13a65bbbef730ff831bef95a"
+source_hash = "45a5fcbf32d1087dac9abcd245eb8900b474e7e1585e3f2ddec20977b8055455"
 reference_hash = "79139a806dd576445a3010325fc1e0435439be3795422a4bb01e3bc95bea6704"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x2681ac"
 context_hash = ""
 defines = "(none)"
-input_hash = "5b92096e441e750ce2585eb385c236ce01389bc45165c77947b0ac8529f416c6"
+input_hash = "651e718a5c113210aa29f5f84ce82c03e6cb7995e39b93a40248a2f5168e4af7"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "EXACT"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-13T18:28:45+00:00"
 ["FIRMWAREEXE.0x002698c4"]
 size = 16
 file = "src/firmwareexe/ff_batch9_moc13.cpp"

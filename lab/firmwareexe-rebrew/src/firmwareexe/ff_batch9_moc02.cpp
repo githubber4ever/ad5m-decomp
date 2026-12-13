@@ -1,3 +1,14 @@
+// TU layout (consolidated): moc_Filament.cpp -O2 generated meta-object
+// TU (firmwareExe .symtab STT_FILE moc_filament.cpp): qt_static_metacall
+// .part.0 0x00268194 + full symbol 0x002681ac, adjacent pair. The full
+// moc unit also emitted metaObject 0x00268181 (moc_meta_object.cpp),
+// qt_metacast 0x002681b5 (moc_metacast.cpp) and qt_metacall 0x002681e1
+// (moc_metacall.cpp); those canonical homes are outside this TU and must
+// not be duplicated here (same boundary as ff_batch9_moc04.cpp). Filament
+// dialog slots live in filament.cpp / flashforge_ui.cpp compounds.
+// Flags per toml (default -O2). Bodies unchanged; keep moc separated
+// from the dialog TU.
+
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as moc_serial_object.cpp/ff_batch9_free_funcs.cpp);
 // stub fallback preserves EXACT/RELOC matches under the default no-Qt

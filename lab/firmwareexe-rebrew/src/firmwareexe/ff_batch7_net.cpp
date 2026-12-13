@@ -1,3 +1,14 @@
+// TU layout (consolidated): -O2 net/clients remainder cluster, bodies in
+// firmwareExe VA order grouped by owning class (ClientAPI 0x00150994,
+// PolarClient/DownLoadFile 0x0016af54, AppClient threads +
+// AppNetworkManager/HttpCmdManager/GlobalDomainManager
+// 0x001b9920..0x001e4f68, VideoNetwork/OrcaMulticast/RTMPControl/
+// NimManager callbacks 0x0020f914..0x00255360). Per-class companions
+// (moc trio, destructors, slots) are bound in moc_metacast.cpp /
+// ff_batch7_dtors.cpp / ff_batch7_moc.cpp and class TUs elsewhere - not
+// moved here. Default -O2 cflags (toml, no per-row overrides). Bodies
+// unchanged; do not merge with -O0 ffsdk TUs.
+
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>

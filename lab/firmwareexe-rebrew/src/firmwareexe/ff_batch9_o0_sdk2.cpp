@@ -1,3 +1,13 @@
+// TU layout (consolidated): -O0 -std=gnu++11 SDK cluster, bodies in
+// firmwareExe VA order grouped by original TU: ffsdk AsyncEntryList /
+// NetworkServer / Utils / ZipImpl subset 0x002752c8..0x0027d5cc, then
+// CloudClient.cpp generateSnapshot 0x002c8464, then NetworkManager.cpp
+// get 0x002cab78. Interleaved companions live in ff_batch8_ffsdk.cpp /
+// ff_batch8_ffsdk2.cpp / ff_batch8_o0_extra.cpp / ff_batch9_o0_sdk.cpp /
+// ff_batch10_o0_sdk.cpp / ff_batch11_o0_socket.cpp (bound there; not
+// moved). All 8 rows share identical -O0 -std=gnu++11 cflags (toml).
+// Do not merge with -O2 Qt TUs.
+
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -33,19 +43,6 @@ public:
     static int createThread(pthread_t *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
     static std::string combine(const std::string &dir, const std::string &name);
 };
-
-// ADDRESS: FIRMWAREEXE 0x0027b3a4
-// SYMBOL: _ZN5ffsdk5Utils7combineERKSsS2_
-std::string ffsdk::Utils::combine(const std::string &dir, const std::string &name)
-{
-    std::string prefix = dir;
-    if (prefix.empty()) {
-        prefix = "/";
-    } else if (dir[dir.size() - 1] != '/' && !name.empty()) {
-        prefix = dir + "/";
-    }
-    return prefix + name;
-}
 
 // _ZN5ffsdk12socketThreadEPv (GLOBAL FUNC @0x279b48, 976B; defined in
 // ff_batch11_o0_socket.cpp). NetworkServer::start loads 0x279b49
@@ -176,6 +173,19 @@ int ffsdk::NetworkServer::stop()
     return 0;
 }
 
+// ADDRESS: FIRMWAREEXE 0x0027b3a4
+// SYMBOL: _ZN5ffsdk5Utils7combineERKSsS2_
+std::string ffsdk::Utils::combine(const std::string &dir, const std::string &name)
+{
+    std::string prefix = dir;
+    if (prefix.empty()) {
+        prefix = "/";
+    } else if (dir[dir.size() - 1] != '/' && !name.empty()) {
+        prefix = dir + "/";
+    }
+    return prefix + name;
+}
+
 class ZipImpl {
 public:
     int fileTime(const std::string &filename, tm_zip_s &tmzip);
@@ -256,6 +266,48 @@ void curl_easy_cleanup(void *curl);
 void free(void *ptr);
 }
 
+// Canonical snapshot members per ff_batch8_cloud_upserver.cpp CloudClient
+// (offsets unchanged): m_snapCb/m_snapCtx/m_snapshot/m_snapMutex at
+// +0x158/+0x15c/+0x160/+0x164; head fields (+0x00..+0x157: m_netMgr,
+// m_baseUrl, m_printerInfo, info/status/interval/notify/conn mutexes
+// and callbacks) stay pad0 here because generateSnapshot touches
+// only the snapshot slots. setSnapshotGenerateCB sets snap members.
+class CloudClient {
+public:
+    uint8_t pad0[0x158]; // +0x00..+0x157 (ff_batch8_cloud_upserver head)
+    void (*m_snapCb)(void *, std::string &); // +0x158
+    void *m_snapCtx;                         // +0x15c
+    std::string m_snapshot;                  // +0x160
+    pthread_mutex_t m_snapMutex;             // +0x164
+
+    void updateSnapshot(const std::string &path);
+    int generateSnapshot();
+};
+
+// ADDRESS: FIRMWAREEXE 0x002c8464
+// SYMBOL: _ZN11CloudClient16generateSnapshotEv
+int CloudClient::generateSnapshot()
+{
+    std::string path;
+    pthread_mutex_lock(&m_snapMutex);
+    if (m_snapCb) {
+        m_snapCb(m_snapCtx, path);
+        struct stat st;
+        if (path.empty() || stat(path.c_str(), &st) != 0) {
+            path = "";
+        }
+    } else {
+        puts("snapshot callback is null");
+    }
+    if (path.empty()) {
+        m_snapshot = "";
+    } else {
+        updateSnapshot(path);
+    }
+    pthread_mutex_unlock(&m_snapMutex);
+    return 0;
+}
+
 // NetworkManager::get (@0x2cab78) loads 0x2caa81 (MOVW/MOVT at
 // 0x2cabea) as CURLOPT_WRITEFUNCTION (20011): that is
 // _ZN14NetworkManager17write_func_commonEPvjjS0_ (GLOBAL FUNC
@@ -326,44 +378,3 @@ int NetworkManager::get(const std::string &url, std::string &resp)
     return ret;
 }
 
-// Canonical snapshot members per ff_batch8_cloud_upserver.cpp CloudClient
-// (offsets unchanged): m_snapCb/m_snapCtx/m_snapshot/m_snapMutex at
-// +0x158/+0x15c/+0x160/+0x164; head fields (+0x00..+0x157: m_netMgr,
-// m_baseUrl, m_printerInfo, info/status/interval/notify/conn mutexes
-// and callbacks) stay pad0 here because generateSnapshot touches
-// only the snapshot slots. setSnapshotGenerateCB sets snap members.
-class CloudClient {
-public:
-    uint8_t pad0[0x158]; // +0x00..+0x157 (ff_batch8_cloud_upserver head)
-    void (*m_snapCb)(void *, std::string &); // +0x158
-    void *m_snapCtx;                         // +0x15c
-    std::string m_snapshot;                  // +0x160
-    pthread_mutex_t m_snapMutex;             // +0x164
-
-    void updateSnapshot(const std::string &path);
-    int generateSnapshot();
-};
-
-// ADDRESS: FIRMWAREEXE 0x002c8464
-// SYMBOL: _ZN11CloudClient16generateSnapshotEv
-int CloudClient::generateSnapshot()
-{
-    std::string path;
-    pthread_mutex_lock(&m_snapMutex);
-    if (m_snapCb) {
-        m_snapCb(m_snapCtx, path);
-        struct stat st;
-        if (path.empty() || stat(path.c_str(), &st) != 0) {
-            path = "";
-        }
-    } else {
-        puts("snapshot callback is null");
-    }
-    if (path.empty()) {
-        m_snapshot = "";
-    } else {
-        updateSnapshot(path);
-    }
-    pthread_mutex_unlock(&m_snapMutex);
-    return 0;
-}
