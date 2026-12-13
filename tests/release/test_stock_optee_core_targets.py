@@ -216,6 +216,36 @@ class _EmbeddedAudit:
         return _audit(build, stock, _EmbeddedAudit.ROOT)
 
 
+class EmbeddedAuditHelperTests(unittest.TestCase):
+    """Pin embedded-audit primitives without recorded build artifacts."""
+
+    def test_mov_pair_roundtrips_both_orders(self):
+        def enc(kind, imm16):
+            return ((0xe << 28) | (kind << 20) | (((imm16 >> 12) & 0xf) << 16)
+                    | (imm16 & 0xfff))
+
+        for va in (0x41b12345, 0, 0x7fffffff):
+            w, t = enc(0x30, va & 0xffff), enc(0x34, (va >> 16) & 0xffff)
+            self.assertEqual(_mov_pair(struct.pack('<II', w, t), 0), va)
+            self.assertEqual(_mov_pair(struct.pack('<II', t, w), 0), va)
+        self.assertIsNone(_mov_pair(b'\x00\x00', 0))
+        self.assertIsNone(_mov_pair(struct.pack('<I', enc(0x30, 1)), 0))
+
+    def test_call_target_sign_extends(self):
+        self.assertEqual(_call_target(0xeb000001, 0x1000), 0x1000 + 8 + 4)
+        self.assertEqual(_call_target(0xebfffffe, 0x1000), 0x1000)
+
+    def test_cstr_bounds(self):
+        self.assertEqual(_cstr(b'ab\x00cd', 0), 'ab')
+        self.assertIsNone(_cstr(b'ab', 0))
+        self.assertIsNone(_cstr(b'ab\x00', 3))
+        self.assertIsNone(_cstr(b'\xff\x00', 0))
+
+    def test_audit_rejects_bad_stock_before_reading_proof(self):
+        with self.assertRaises(AssertionError):
+            _EmbeddedAudit.audit(BUILD, b'invalid reference')
+
+
 @unittest.skipUnless((BUILD / 'build/core/tee.elf').exists() and STOCK.exists(),
                      'recorded source build and stock comparison artifact required')
 class CoreTargetAuditTests(unittest.TestCase):
