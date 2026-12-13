@@ -96,7 +96,7 @@ public:
     uint8_t pad7[0x03];
     ffsdk::Mutex m_postStatusMutex;     // +0x408 (size 0x18 -> 0x420)
     uint8_t pad8[0x20];
-    bool m_b440;                        // +0x440
+    bool m_connected;                   // +0x440 (ff_batch9_app_o2b.cpp appFastUpdateStatus; flashforge_ui.cpp getAppConnection)
     bool m_getUserInfoRunning;          // +0x441
 
     std::string getBaseUrl();
@@ -309,7 +309,7 @@ void AppClient::doNimLoginFailed()
 {
     m_str2cc = "";
     m_str2c8 = "";
-    m_b440 = false;
+    m_connected = false;
     if (m_domainMgr) {
         m_domainMgr->requestRefreshNow();
     }

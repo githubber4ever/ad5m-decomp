@@ -281,8 +281,8 @@ public:
     int m_fd;            // +0x08
     char *m_buf;         // +0x0c
     int m_bufSize;       // +0x10
-    int m_f14;           // +0x14
-    int m_f18;           // +0x18
+    int m_len;           // +0x14 (ff_batch7_net.cpp ClientAPI::clientClose zeroes m_len at +20)
+    int m_pos;           // +0x18 (ff_batch7_net.cpp ClientAPI::clientClose zeroes m_pos at +24)
     std::string m_str;   // +0x1c
 
     ClientAPI();
@@ -292,7 +292,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x001508a8
 // SYMBOL: _ZN9ClientAPIC1Ev
 ClientAPI::ClientAPI()
-    : QObject(0), m_fd(-1), m_buf(0), m_bufSize(4096), m_f14(0), m_f18(0), m_str("")
+    : QObject(0), m_fd(-1), m_buf(0), m_bufSize(4096), m_len(0), m_pos(0), m_str("")
 {
     m_buf = new char[m_bufSize];
 }
