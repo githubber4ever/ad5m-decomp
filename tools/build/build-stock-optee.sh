@@ -41,7 +41,7 @@ if [[ -z "${CROSS_COMPILE:-}" ]]; then
 else
     cross="$CROSS_COMPILE"
 fi
-[[ -x "${cross}gcc" ]] || { echo 'Install the pinned Linaro 5.3.1 toolchain first.' >&2; exit 1; }
+[[ -x "${cross}gcc" || -n "$(command -v "${cross}gcc" 2>/dev/null)" ]] || { echo 'Install the pinned Linaro 5.3.1 toolchain first.' >&2; exit 1; }
 python3 -c 'from Crypto.PublicKey import RSA' || exit 1
 python3 - "$archive" "$out" <<'PY'
 from pathlib import Path
