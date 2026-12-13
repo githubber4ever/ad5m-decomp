@@ -9,6 +9,13 @@
 #include <condition_variable>
 #include <atomic>
 
+// Consolidated TU: OSS PIC (-O0 -fPIC) destructors grouped by original
+// class cluster / VA contiguity. HttpMessage dtor sits with its class
+// (was stray after HttpClient, VA 0x00352aa4); ObjectIdentifier sits
+// with Credentials cluster (VA 0x002f453c, adjacent 0x002f4678);
+// Inventory* dtors in VA order 0x00315ecc..0x00315f80. No VA/SYMBOL
+// or cflags changed; class defs travel with their dtors.
+
 namespace AlibabaCloud {
 namespace OSS {
 
@@ -594,6 +601,17 @@ AlibabaCloud::OSS::SimpleCredentialsProvider::~SimpleCredentialsProvider() {}
 // SYMBOL: _ZN12AlibabaCloud3OSS19CredentialsProviderD1Ev
 AlibabaCloud::OSS::CredentialsProvider::~CredentialsProvider() {}
 
+class ObjectIdentifier {
+public:
+    ~ObjectIdentifier();
+private:
+    _M m0_;
+    _M m1_;
+};
+// ADDRESS: FIRMWAREEXE 0x002f453c
+// SYMBOL: _ZN12AlibabaCloud3OSS16ObjectIdentifierD1Ev
+AlibabaCloud::OSS::ObjectIdentifier::~ObjectIdentifier() {}
+
 class HttpMessage {
 public:
     virtual ~HttpMessage();
@@ -601,6 +619,9 @@ private:
     HeaderCollection headers_;
     std::shared_ptr<std::iostream> body_;
 };
+// ADDRESS: FIRMWAREEXE 0x00352aa4
+// SYMBOL: _ZN12AlibabaCloud3OSS11HttpMessageD1Ev
+AlibabaCloud::OSS::HttpMessage::~HttpMessage() {}
 
 class Url {
 public:
@@ -1198,7 +1219,6 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS14HmacSha1SignerD1Ev
 AlibabaCloud::OSS::HmacSha1Signer::~HmacSha1Signer() {}
 
-
 class HttpRequest;
 class HttpResponse;
 // Client/HttpClient/Executor/OutputFormat slot layout per stock vtables
@@ -1237,10 +1257,6 @@ protected:
 // ADDRESS: FIRMWAREEXE 0x00351fdc
 // SYMBOL: _ZN12AlibabaCloud3OSS10HttpClientD1Ev
 AlibabaCloud::OSS::HttpClient::~HttpClient() {}
-
-// ADDRESS: FIRMWAREEXE 0x00352aa4
-// SYMBOL: _ZN12AlibabaCloud3OSS11HttpMessageD1Ev
-AlibabaCloud::OSS::HttpMessage::~HttpMessage() {}
 
 class Runnable;
 class Executor {
@@ -1327,16 +1343,6 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventorySSEKMSD1Ev
 AlibabaCloud::OSS::InventorySSEKMS::~InventorySSEKMS() {}
 
-class InventoryFilter {
-public:
-    ~InventoryFilter();
-private:
-    _M m0_;
-};
-// ADDRESS: FIRMWAREEXE 0x00315f48
-// SYMBOL: _ZN12AlibabaCloud3OSS15InventoryFilterD1Ev
-AlibabaCloud::OSS::InventoryFilter::~InventoryFilter() {}
-
 class InventoryEncryption {
 public:
     ~InventoryEncryption();
@@ -1364,6 +1370,16 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestinationD1Ev
 AlibabaCloud::OSS::InventoryOSSBucketDestination::~InventoryOSSBucketDestination() {}
 
+class InventoryFilter {
+public:
+    ~InventoryFilter();
+private:
+    _M m0_;
+};
+// ADDRESS: FIRMWAREEXE 0x00315f48
+// SYMBOL: _ZN12AlibabaCloud3OSS15InventoryFilterD1Ev
+AlibabaCloud::OSS::InventoryFilter::~InventoryFilter() {}
+
 class InventoryDestination {
 public:
     ~InventoryDestination();
@@ -1389,17 +1405,6 @@ private:
 // ADDRESS: FIRMWAREEXE 0x00315f80
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfigurationD1Ev
 AlibabaCloud::OSS::InventoryConfiguration::~InventoryConfiguration() {}
-
-class ObjectIdentifier {
-public:
-    ~ObjectIdentifier();
-private:
-    _M m0_;
-    _M m1_;
-};
-// ADDRESS: FIRMWAREEXE 0x002f453c
-// SYMBOL: _ZN12AlibabaCloud3OSS16ObjectIdentifierD1Ev
-AlibabaCloud::OSS::ObjectIdentifier::~ObjectIdentifier() {}
 
 } // namespace OSS
 } // namespace AlibabaCloud

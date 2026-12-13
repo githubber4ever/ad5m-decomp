@@ -1,6 +1,9 @@
 #include <stdint.h>
 #include <stddef.h>
 
+// Consolidated: XMLElement::Name moved from XMLNode section to
+// XMLElement section below. No VA/cflags changed (-O0, non-PIC).
+
 namespace AlibabaCloud {
 namespace OSS {
 namespace tinyxml2 {
@@ -266,12 +269,6 @@ public:
 XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::FirstChildElement(const char *name)
 {
     return const_cast<XMLElement *>(const_cast<const XMLNode *>(this)->FirstChildElement(name));
-}
-
-// ADDRESS: FIRMWAREEXE 0x00315a4c
-const char *AlibabaCloud::OSS::tinyxml2::XMLElement::Name() const
-{
-    return Value();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034ad70
@@ -586,6 +583,15 @@ void AlibabaCloud::OSS::tinyxml2::XMLAttribute::SetAttribute(float v)
 }
 
 // --- XMLElement methods ---
+
+// XMLElement::Name (0x00315a4c) consolidated into this class section
+// (was stray in XMLNode section after XMLNode::FirstChildElement).
+// VA order within section preserved elsewhere; see top-of-section.
+// ADDRESS: FIRMWAREEXE 0x00315a4c
+const char *AlibabaCloud::OSS::tinyxml2::XMLElement::Name() const
+{
+    return Value();
+}
 
 // ADDRESS: FIRMWAREEXE 0x0034bfc8
 int AlibabaCloud::OSS::tinyxml2::XMLElement::IntAttribute(const char *name, int defaultValue) const
