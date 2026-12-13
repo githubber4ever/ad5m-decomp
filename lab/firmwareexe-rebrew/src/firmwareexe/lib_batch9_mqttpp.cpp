@@ -8,6 +8,13 @@
 // -fno-exceptions (rebrew-functions.toml); kept separate from
 // lib_batch8_mqttpp.cpp, whose remaining rows are the paho-mqtt-cpp
 // 1.2 originals this TU only backs with layout evidence.
+// Definition order is VA order within each class section
+// (connect_options 0x003775a4-0x003775f4, create_options
+// 0x00379308, ssl_options 0x0037c10c-0x0037c19c): the three
+// classes come from distinct paho translation units whose
+// functions interleave in firmwareExe, so a single global
+// VA-ordered sequence would split each class layout from its
+// definitions and is not the original TU layout.
 namespace mqtt {
 
 static inline const char* c_str_opt(const std::string& s) {
@@ -90,58 +97,6 @@ private:
     int persistQoS0;
 };
 
-// ADDRESS: FIRMWAREEXE 0x00379308
-// SYMBOL: _ZN4mqtt14create_optionsC1Eii
-mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages)
-    : create_options() {
-    MQTTVersion = mqttVersion;
-    if (maxBufferedMessages != 0) {
-        sendWhileDisconnected = 1;
-        this->maxBufferedMessages = maxBufferedMessages;
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0037c10c
-// SYMBOL: _ZN4mqtt11ssl_options15set_trust_storeERKSs
-void mqtt::ssl_options::set_trust_store(const std::string& trustStore) {
-    trustStore_ = trustStore;
-    opts_.trustStore = c_str_opt(trustStore_);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0037c128
-// SYMBOL: _ZN4mqtt11ssl_options13set_key_storeERKSs
-void mqtt::ssl_options::set_key_store(const std::string& keyStore) {
-    keyStore_ = keyStore;
-    opts_.keyStore = c_str_opt(keyStore_);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0037c144
-// SYMBOL: _ZN4mqtt11ssl_options15set_private_keyERKSs
-void mqtt::ssl_options::set_private_key(const std::string& privateKey) {
-    privateKey_ = privateKey;
-    opts_.privateKey = c_str_opt(privateKey_);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0037c160
-// SYMBOL: _ZN4mqtt11ssl_options24set_private_key_passwordERKSs
-void mqtt::ssl_options::set_private_key_password(const std::string& privateKeyPassword) {
-    privateKeyPassword_ = privateKeyPassword;
-    opts_.privateKeyPassword = c_str_opt(privateKeyPassword_);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0037c17c
-// SYMBOL: _ZN4mqtt11ssl_options25set_enabled_cipher_suitesERKSs
-void mqtt::ssl_options::set_enabled_cipher_suites(const std::string& enabledCipherSuites) {
-    enabledCipherSuites_ = enabledCipherSuites;
-    opts_.enabledCipherSuites = c_str_opt(enabledCipherSuites_);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0037c19c
-// SYMBOL: _ZN4mqtt11ssl_options11set_ca_pathERKSs
-void mqtt::ssl_options::set_ca_path(const std::string& caPath) {
-    caPath_ = caPath;
-    opts_.CApath = c_str_opt(caPath_);
-}
 
 // Canonical layout: connect_options is defined before its member
 // definitions (it previously sat after them, outside namespace mqtt,
@@ -248,6 +203,59 @@ void mqtt::connect_options::set_http_proxy(const std::string& httpProxy) {
 void mqtt::connect_options::set_https_proxy(const std::string& httpsProxy) {
     httpsProxy_ = httpsProxy;
     httpsProxyPtr_ = c_str_opt(httpsProxy_);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00379308
+// SYMBOL: _ZN4mqtt14create_optionsC1Eii
+mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages)
+    : create_options() {
+    MQTTVersion = mqttVersion;
+    if (maxBufferedMessages != 0) {
+        sendWhileDisconnected = 1;
+        this->maxBufferedMessages = maxBufferedMessages;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0037c10c
+// SYMBOL: _ZN4mqtt11ssl_options15set_trust_storeERKSs
+void mqtt::ssl_options::set_trust_store(const std::string& trustStore) {
+    trustStore_ = trustStore;
+    opts_.trustStore = c_str_opt(trustStore_);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0037c128
+// SYMBOL: _ZN4mqtt11ssl_options13set_key_storeERKSs
+void mqtt::ssl_options::set_key_store(const std::string& keyStore) {
+    keyStore_ = keyStore;
+    opts_.keyStore = c_str_opt(keyStore_);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0037c144
+// SYMBOL: _ZN4mqtt11ssl_options15set_private_keyERKSs
+void mqtt::ssl_options::set_private_key(const std::string& privateKey) {
+    privateKey_ = privateKey;
+    opts_.privateKey = c_str_opt(privateKey_);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0037c160
+// SYMBOL: _ZN4mqtt11ssl_options24set_private_key_passwordERKSs
+void mqtt::ssl_options::set_private_key_password(const std::string& privateKeyPassword) {
+    privateKeyPassword_ = privateKeyPassword;
+    opts_.privateKeyPassword = c_str_opt(privateKeyPassword_);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0037c17c
+// SYMBOL: _ZN4mqtt11ssl_options25set_enabled_cipher_suitesERKSs
+void mqtt::ssl_options::set_enabled_cipher_suites(const std::string& enabledCipherSuites) {
+    enabledCipherSuites_ = enabledCipherSuites;
+    opts_.enabledCipherSuites = c_str_opt(enabledCipherSuites_);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0037c19c
+// SYMBOL: _ZN4mqtt11ssl_options11set_ca_pathERKSs
+void mqtt::ssl_options::set_ca_path(const std::string& caPath) {
+    caPath_ = caPath;
+    opts_.CApath = c_str_opt(caPath_);
 }
 
 } // namespace mqtt

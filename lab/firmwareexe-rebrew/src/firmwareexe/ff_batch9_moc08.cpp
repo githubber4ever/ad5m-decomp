@@ -58,6 +58,9 @@ public:
 // SYMBOL: _ZN17MaintenanceDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026df64
 // SYMBOL: _ZN17MaintenanceDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// Unanchored qt_metacall (VA 0x0026df98, bound in moc_metacall.cpp):
+// kept here only so this TU's qt_static_metacall keeps its .part.0
+// split; do not anchor it in this file.
 void MaintenanceDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

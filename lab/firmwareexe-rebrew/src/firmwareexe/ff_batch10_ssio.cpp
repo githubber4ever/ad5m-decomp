@@ -8,8 +8,14 @@
 
 // sio_message.h (class-owned TU): ssio::message hierarchy (message +
 // int/double/string/object_message). All 26 functions share -O2
-// -std=gnu++11; VA range is contiguous 0x0016af70-0x0016b754, kept
-// in that VA order per class in this one TU. The string_message
+// -std=gnu++11; VA range is contiguous 0x0016af70-0x0016b754.
+// Definitions are grouped by class (message, then each derived
+// class with its layout), VA-ordered within each class section
+// except deleting destructors: the derived inline getters
+// (0x0016af74-0x0016af98) are WEAK emitted from the header ahead
+// of the base methods (0x0016b068+), and each D0 sits far from its
+// D1/D2, so a single global VA sequence would split every class
+// layout from its definitions. The string_message
 // destructor must stay inline (out-of-line `inline` definition
 // below; a plain out-of-line def shrinks D0 to 18B).
 // Layout (ARM32, -O2): vptr +0x00, _flag +0x04; derived _v @+0x08
