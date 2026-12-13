@@ -248,9 +248,13 @@ public:
 };
 }
 
-class UpdateManager {
+// _ZTI13UpdateManager @0x3de018 base=_ZTI7QObject (0x6a14d8);
+// _ZTV13UpdateManager @0x3de028 slots meta/cast/call/D1/D0;
+// ctor @0x155a89 calls QObjectC2. QObject layout (vptr+0, d_ptr+4)
+// occupies head of pad0; member offsets unchanged.
+class UpdateManager : public QObject {
 public:
-    uint8_t pad0[0x30];
+    uint8_t pad0[0x30 - 8];
     ffupserver::CheckParam m_checkParam; // +0x30
     int m_state;                         // +0x6c
     pthread_mutex_t m_mtx;               // +0x70

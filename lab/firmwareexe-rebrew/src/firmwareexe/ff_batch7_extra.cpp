@@ -97,10 +97,41 @@ extern bool qUnregisterResourceData(int version, const unsigned char *tree, cons
 extern "C" int curl_global_init(long flags);
 extern "C" void curl_global_cleanup();
 
+// Minimal shared_ptr stub: project cflags have no -std=gnu++11, so
+// <memory> shared_ptr is unavailable. Mangled names in firmwareExe:
+// _ZN4mqtt8callback15message_arrivedESt10shared_ptrIKNS_7messageEE,
+// _ZN4mqtt8callback17delivery_completeESt10shared_ptrINS_14delivery_tokenEE.
+namespace std {
+template <typename T> class shared_ptr {};
+}
+
+namespace mqtt {
+class message;
+class delivery_token;
+class callback {
+public:
+    // Inline-empty: original weak stubs are 2B `bx lr`; non-inline
+    // decls make MqttCallback D1/D0 non-trivial (32B vs 2B/12B).
+    virtual ~callback() {}
+    virtual void connected(const std::string &) {}
+    virtual void connection_lost(const std::string &) {}
+    virtual void message_arrived(const std::shared_ptr<const message> &) {}
+    virtual void delivery_complete(const std::shared_ptr<delivery_token> &) {}
+};
+}
+
 class MqttManager {
 public:
-    class MqttCallback {
+    // _ZTIN11MqttManager12MqttCallbackE @0x39842c base=0x398180
+    // (_ZTIN4mqtt8callbackE); _ZTVN11MqttManager12MqttCallbackE
+    // @0x398320 slots D1/D0/connected/connection_lost/
+    // message_arrived/delivery_complete.
+    class MqttCallback : public mqtt::callback {
     public:
+        void connected(const std::string &);
+        void connection_lost(const std::string &);
+        void message_arrived(const std::shared_ptr<const mqtt::message> &);
+        void delivery_complete(const std::shared_ptr<mqtt::delivery_token> &);
         virtual ~MqttCallback();
     };
 };
