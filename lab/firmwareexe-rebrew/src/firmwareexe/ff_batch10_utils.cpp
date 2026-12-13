@@ -57,7 +57,7 @@ std::string Utils::trim(const std::string &str)
     while (len > 0 && isspace((unsigned char)str[len - 1])) {
         len--;
     }
-    return str.substr(start, len - start);
+    return str.substr(start, len);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00216c24
@@ -85,7 +85,7 @@ std::string Utils::combine(const std::string &dir, const std::string &name)
     std::string prefix = dir;
     if (prefix.empty()) {
         prefix = "./";
-    } else if (dir[dir.size() - 1] != '/' && !name.empty()) {
+    } else if (dir.at(dir.size() - 1) != '/' && !name.empty()) {
         prefix = dir + "/";
     }
     return prefix + name;
@@ -95,17 +95,13 @@ std::string Utils::combine(const std::string &dir, const std::string &name)
 // SYMBOL: _ZN5Utils9startWithERKSsS1_b
 bool Utils::startWith(const std::string &str, const std::string &prefix, bool ignoreCase)
 {
-    if (prefix.size() == 0)
+    if (prefix.empty())
         return true;
-    if (prefix.size() > str.size())
+    if (str.size() < prefix.size())
         return false;
     for (size_t i = 0; i < prefix.size(); ++i) {
-        if (ignoreCase) {
-            if (tolower((unsigned char)str[i]) != tolower((unsigned char)prefix[i]))
-                return false;
-        } else if (str[i] != prefix[i]) {
+        if (str[i] != prefix[i] && !ignoreCase && tolower(str[i]) != tolower(prefix[i]))
             return false;
-        }
     }
     return true;
 }
@@ -114,18 +110,14 @@ bool Utils::startWith(const std::string &str, const std::string &prefix, bool ig
 // SYMBOL: _ZN5Utils7endWithERKSsS1_b
 bool Utils::endWith(const std::string &str, const std::string &suffix, bool ignoreCase)
 {
-    if (suffix.size() == 0)
+    if (suffix.empty())
         return true;
-    if (suffix.size() > str.size())
-        return false;
     size_t off = str.size() - suffix.size();
+    if (off == 0)
+        return false;
     for (size_t i = 0; i < suffix.size(); ++i) {
-        if (ignoreCase) {
-            if (tolower((unsigned char)str[off + i]) != tolower((unsigned char)suffix[i]))
-                return false;
-        } else if (str[off + i] != suffix[i]) {
+        if (str[off + i] != suffix[i] && !ignoreCase && tolower(str[off + i]) != tolower(suffix[i]))
             return false;
-        }
     }
     return true;
 }
@@ -138,13 +130,11 @@ std::vector<std::string> Utils::split(const std::string &str)
     size_t start = 0;
     size_t end = 0;
     while (end < str.size()) {
-        while (start < str.size() && isspace((unsigned char)str[start])) {
+        while (start < str.size() && isspace(str[start])) {
             start++;
         }
-        if (start >= str.size())
-            break;
         end = start + 1;
-        while (end < str.size() && !isspace((unsigned char)str[end])) {
+        while (end < str.size() && !isspace(str[end])) {
             end++;
         }
         res.push_back(str.substr(start, end - start));
