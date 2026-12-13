@@ -27,16 +27,87 @@
 
 struct StatusRsp;
 
+// Canonical head types per ff_batch8_cloud_upserver.cpp (PrinterInfo
+// 0x30, PrinterStatus 0x90; ff_batch8_structs.cpp layouts). Only the
+// +0x114 notify slots are accessed in this TU; the typed head keeps
+// every offset identical (0x114 total) and names the LIBRARY-adjacent
+// pthread_mutex_t guards the canonical TU evidences.
+struct PrinterInfo {
+    std::string s0;  // +0x00
+    std::string s1;  // +0x04
+    std::string s2;  // +0x08
+    std::string s3;  // +0x0c
+    std::string s4;  // +0x10
+    std::string s5;  // +0x14
+    std::string s6;  // +0x18
+    std::string s7;  // +0x1c
+    int i8;          // +0x20
+    int i9;          // +0x24
+    std::string s10; // +0x28
+    std::string s11; // +0x2c (sizeof = 0x30)
+};
+
+struct StatusDetail {
+    std::string s0;      // +0x00
+    std::string s1;      // +0x04
+    std::string s2;      // +0x08
+    std::string s3;      // +0x0c
+    std::string s4;      // +0x10
+    std::string s5;      // +0x14
+    int i6;              // +0x18
+    int i7;              // +0x1c
+    int i8;              // +0x20
+    std::string s9;      // +0x24
+    std::string s10;     // +0x28
+    int i11;             // +0x2c
+    std::string s12;     // +0x30
+    std::string s13;     // +0x34
+    std::string s14;     // +0x38
+    std::string s15;     // +0x3c
+    int i16;             // +0x40
+    int i17;             // +0x44
+    struct Pair { int a; int b; };
+    Pair d18;            // +0x48
+    Pair d19;            // +0x50
+    int i20;             // +0x58
+    int i21;             // +0x5c
+    int i22;             // +0x60
+    int i23;             // +0x64
+    int i24;             // +0x68
+    int i25;             // +0x6c (sizeof = 0x70)
+};
+
+struct PrinterStatus {
+    std::string s0;       // +0x00
+    std::string s1;       // +0x04
+    std::string s2;       // +0x08
+    std::string s3;       // +0x0c
+    std::string s4;       // +0x10
+    int i5;               // +0x14
+    std::string s6;       // +0x18
+    StatusDetail detail;  // +0x1c (0x70)
+    std::string s7;       // +0x8c (sizeof = 0x90)
+};
+
+class NetworkManager;
+
 class CloudClient {
 public:
     typedef void (*StatusNotifyCb)(void *ctx, StatusRsp *rsp);
     typedef void (*ConnStatusNotifyCb)(void *ctx);
 
-    // Canonical head in ff_batch8_cloud_upserver.cpp: m_notifyCb/m_notifyCtx
+    // Canonical typed head in ff_batch8_cloud_upserver.cpp: m_notifyCb/m_notifyCtx
     // at +0x114/+0x118 guarded by m_notifyMutex (+0x11c), m_connCb/m_connCtx
     // at +0x138/+0x13c guarded by m_connMutex (+0x140); doNotify @0x2c7fdc
     // reads +0x114/+0x118, doConnectionStatusNotify @0x2c80bc +0x138/+0x13c.
-    uint8_t pad0[0x114]; // head through +0x113 (canonical in ff_batch8_cloud_upserver.cpp)
+    NetworkManager *m_netMgr;                  // +0x00
+    std::string m_baseUrl;                     // +0x04
+    PrinterInfo m_printerInfo;                 // +0x08 (0x30 -> +0x38)
+    pthread_mutex_t m_infoMutex;               // +0x38 (0x18 -> +0x50)
+    PrinterStatus m_status;                    // +0x50 (0x90 -> +0xe0)
+    pthread_mutex_t m_statusMutex;             // +0xe0 (0x18 -> +0xf8)
+    int m_interval;                            // +0xf8
+    pthread_mutex_t m_intervalMutex;           // +0xfc (0x18 -> +0x114)
     StatusNotifyCb m_notifyCb;   // +0x114
     void *m_notifyCtx;           // +0x118
     pthread_mutex_t m_notifyMutex; // +0x11c (0x18, ff_batch8_cloud_upserver.cpp)
