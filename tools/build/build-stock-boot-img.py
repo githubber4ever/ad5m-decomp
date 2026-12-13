@@ -417,6 +417,8 @@ def verify_boot_image(data: bytes) -> dict[str, object]:
         raise ValueError("Invalid Android boot image: kernel_size must not be 0")
     if page_size < HEADER_SIZE or (page_size & (page_size - 1)) != 0:
         raise ValueError(f"Invalid page_size: {page_size}")
+    if header_version != 0:
+        raise ValueError(f"Invalid header_version: {header_version} (only v0 supported)")
 
     kernel_off = page_size
     ramdisk_off = kernel_off + align_up(kernel_size, page_size)
