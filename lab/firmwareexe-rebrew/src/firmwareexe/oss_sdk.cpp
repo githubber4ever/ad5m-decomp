@@ -19,6 +19,11 @@ struct caseInsensitiveLess {
 
 typedef std::map<std::string, std::string, caseInsensitiveLess> HeaderCollection;
 typedef std::function<std::shared_ptr<std::iostream>()> IOStreamFactory;
+typedef std::function<void(size_t, int64_t, int64_t, void *)> TransferProgressHandler;
+struct TransferProgress {
+    TransferProgressHandler Handler; // +0x00 (16B ARM32 std::function)
+    void *UserData;                  // +0x10
+}; // 20B, per AlibabaCloud::OSS::TransferProgress (Types.h)
 
 namespace Http {
 enum Method {
@@ -463,14 +468,27 @@ public:
     void setCrc64Result(uint64_t crc);
     int64_t TransferedBytes() const;
     void setTransferedBytes(int64_t value);
+    const IOStreamFactory &ResponseStreamFactory() const;
+    void setResponseStreamFactory(const IOStreamFactory &factory);
+    const AlibabaCloud::OSS::TransferProgress &TransferProgress() const; // _ZNK12AlibabaCloud3OSS11HttpRequest16TransferProgressEv
+    void setTransferProgress(const AlibabaCloud::OSS::TransferProgress &arg);
+    bool chunkedEncoding() const;
+    void setChunkedEncoding(bool value);
 
 private:
     Http::Method method_;       // +0x24
     Url url_;                   // +0x28 (32 bytes -> 0x48)
-    uint8_t pad_[0x24];         // +0x48..0x6c
+    // +0x48 responseStreamFactory_: returned at +0x48 by
+    // ResponseStreamFactory (0x2f63e0: adds r3,#72); ctor calls
+    // std::function<shared_ptr<ios>()> ctor at +0x48 (0x2f8564).
+    IOStreamFactory responseStreamFactory_; // +0x48 (16B -> 0x58)
+    // +0x58 transferProgress_: returned at +0x58 by TransferProgress()
+    // (0x2f63f8: adds r3,#88); ctor calls TransferProgress ctor at +0x58.
+    AlibabaCloud::OSS::TransferProgress transferProgress_; // +0x58 (20B -> 0x6c)
     bool hasCheckCrc64_;        // +0x6c
     uint64_t crc64Result_;      // +0x70
     int64_t transferedBytes_;   // +0x78
+    bool chunkedEncoding_;      // +0x80 (upstream HttpRequest.h; inline-only in binary, no out-of-line symbol)
 };
 
 // ADDRESS: FIRMWAREEXE 0x002f8630

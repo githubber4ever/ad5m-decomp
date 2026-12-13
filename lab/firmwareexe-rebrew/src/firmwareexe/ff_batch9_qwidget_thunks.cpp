@@ -31,8 +31,10 @@ public:
 // ============================================================
 // QWidget / QDialog / QMainWindow multiple-inheritance destructor thunks
 // Bases verified against firmwareExe _ZTI* (12B si_class_type_info) and
-// staticMetaObject superdata: 52 classes are QDialog-derived (not QWidget),
-// MainWindow is QMainWindow-derived; remaining 19 keep QWidget/QDialog as below.
+// staticMetaObject superdata: 64 classes are QDialog-derived (not QWidget),
+// MainWindow is QMainWindow-derived; 7 classes are QWidget-derived
+// (LoadFilament, UnloadFilament, ClearFilament, FlashConfig,
+// ChangeFilament, QrencodeApp, GuiderQrencode).
 // ============================================================
 
 class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow; staticMetaObject superdata _ZN11QMainWindow16staticMetaObjectE
@@ -105,7 +107,7 @@ public:
 // SYMBOL: _ZThn8_N8PreBuildD0Ev
 PreBuild::~PreBuild() {}
 
-class SelectDialog : public QDialog {
+class SelectDialog : public QDialog { // _ZTI12SelectDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~SelectDialog();
 };
@@ -115,7 +117,7 @@ public:
 // SYMBOL: _ZThn8_N12SelectDialogD0Ev
 SelectDialog::~SelectDialog() {}
 
-class ConfirmDialog : public QDialog {
+class ConfirmDialog : public QDialog { // _ZTI13ConfirmDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~ConfirmDialog();
 };
@@ -145,7 +147,7 @@ public:
 // SYMBOL: _ZThn8_N15WaitMovieDialogD0Ev
 WaitMovieDialog::~WaitMovieDialog() {}
 
-class ProgressDialog : public QDialog {
+class ProgressDialog : public QDialog { // _ZTI14ProgressDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~ProgressDialog();
 };
@@ -235,7 +237,7 @@ public:
 // SYMBOL: _ZThn8_N14SelectFilamentD0Ev
 SelectFilament::~SelectFilament() {}
 
-class LoadFilament : public QWidget {
+class LoadFilament : public QWidget { // _ZTI12LoadFilament base _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE
 public:
     virtual ~LoadFilament();
 };
@@ -245,7 +247,7 @@ public:
 // SYMBOL: _ZThn8_N12LoadFilamentD0Ev
 LoadFilament::~LoadFilament() {}
 
-class UnloadFilament : public QWidget {
+class UnloadFilament : public QWidget { // _ZTI14UnloadFilament base _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE
 public:
     virtual ~UnloadFilament();
 };
@@ -255,7 +257,7 @@ public:
 // SYMBOL: _ZThn8_N14UnloadFilamentD0Ev
 UnloadFilament::~UnloadFilament() {}
 
-class ClearFilament : public QWidget {
+class ClearFilament : public QWidget { // _ZTI13ClearFilament base _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE
 public:
     virtual ~ClearFilament();
 };
@@ -265,7 +267,7 @@ public:
 // SYMBOL: _ZThn8_N13ClearFilamentD0Ev
 ClearFilament::~ClearFilament() {}
 
-class FlashConfig : public QWidget {
+class FlashConfig : public QWidget { // _ZTI11FlashConfig base _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE
 public:
     virtual ~FlashConfig();
 };
@@ -375,7 +377,7 @@ public:
 // SYMBOL: _ZThn8_N14WaitTempArriveD0Ev
 WaitTempArrive::~WaitTempArrive() {}
 
-class UpdateFirmwareDialog : public QDialog {
+class UpdateFirmwareDialog : public QDialog { // _ZTI20UpdateFirmwareDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~UpdateFirmwareDialog();
 };
@@ -425,7 +427,7 @@ public:
 // SYMBOL: _ZThn8_N12WeightAdjustD0Ev
 WeightAdjust::~WeightAdjust() {}
 
-class DelayDialog : public QDialog {
+class DelayDialog : public QDialog { // _ZTI11DelayDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~DelayDialog();
 };
@@ -485,7 +487,7 @@ public:
 // SYMBOL: _ZThn8_N14GuiderCompleteD0Ev
 GuiderComplete::~GuiderComplete() {}
 
-class AutoCloseDialog : public QDialog {
+class AutoCloseDialog : public QDialog { // _ZTI15AutoCloseDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~AutoCloseDialog();
 };
@@ -525,7 +527,7 @@ public:
 // SYMBOL: _ZThn8_N11MachineInfoD0Ev
 MachineInfo::~MachineInfo() {}
 
-class ChangeFilament : public QWidget {
+class ChangeFilament : public QWidget { // _ZTI14ChangeFilament base _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE
 public:
     virtual ~ChangeFilament();
 };
@@ -565,7 +567,7 @@ public:
 // SYMBOL: _ZThn8_N10LcdProtectD0Ev
 LcdProtect::~LcdProtect() {}
 
-class QrencodeApp : public QWidget {
+class QrencodeApp : public QWidget { // _ZTI11QrencodeApp base _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE
 public:
     virtual ~QrencodeApp();
 };
@@ -605,7 +607,7 @@ public:
 // SYMBOL: _ZThn8_N12TestQrencodeD0Ev
 TestQrencode::~TestQrencode() {}
 
-class CompletePrintDialog : public QDialog {
+class CompletePrintDialog : public QDialog { // _ZTI19CompletePrintDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~CompletePrintDialog();
 };
@@ -615,7 +617,7 @@ public:
 // SYMBOL: _ZThn8_N19CompletePrintDialogD0Ev
 CompletePrintDialog::~CompletePrintDialog() {}
 
-class ErrorDialog : public QDialog {
+class ErrorDialog : public QDialog { // _ZTI11ErrorDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~ErrorDialog();
 };
@@ -635,7 +637,7 @@ public:
 // SYMBOL: _ZThn8_N10GuiderWifiD0Ev
 GuiderWifi::~GuiderWifi() {}
 
-class GuiderQrencode : public QDialog { // _ZTI14GuiderQrencode base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
+class GuiderQrencode : public QWidget { // _ZTI14GuiderQrencode base _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE
 public:
     virtual ~GuiderQrencode();
 };
@@ -655,7 +657,7 @@ public:
 // SYMBOL: _ZThn8_N10DrawWidgetD0Ev
 DrawWidget::~DrawWidget() {}
 
-class ResumeDialog : public QDialog {
+class ResumeDialog : public QDialog { // _ZTI12ResumeDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~ResumeDialog();
 };
@@ -695,7 +697,7 @@ public:
 // SYMBOL: _ZThn8_N22RecoveryProgressDialogD0Ev
 RecoveryProgressDialog::~RecoveryProgressDialog() {}
 
-class CancelDialog : public QDialog {
+class CancelDialog : public QDialog { // _ZTI12CancelDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~CancelDialog();
 };
@@ -715,7 +717,7 @@ public:
 // SYMBOL: _ZThn8_N12WaitMovieBtnD0Ev
 WaitMovieBtn::~WaitMovieBtn() {}
 
-class CloudSliceQueueDialog : public QDialog {
+class CloudSliceQueueDialog : public QDialog { // _ZTI21CloudSliceQueueDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~CloudSliceQueueDialog();
 };
@@ -725,7 +727,7 @@ public:
 // SYMBOL: _ZThn8_N21CloudSliceQueueDialogD0Ev
 CloudSliceQueueDialog::~CloudSliceQueueDialog() {}
 
-class CloudSliceProgressDialog : public QDialog {
+class CloudSliceProgressDialog : public QDialog { // _ZTI24CloudSliceProgressDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
     virtual ~CloudSliceProgressDialog();
 };
