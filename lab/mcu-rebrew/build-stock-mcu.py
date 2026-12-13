@@ -42,8 +42,17 @@ def _toolchain_bins() -> list[Path]:
     # arm-linux-gnueabi prefix used by the OP-TEE/kernel builds).
     if cross:
         prefix_dir = Path(cross).parent
-        if "arm-none-eabi" in cross or (prefix_dir.is_dir() and (prefix_dir / "arm-none-eabi-gcc").is_file()):
+        # Bare prefix ("arm-none-eabi-") has parent "."; only append a real
+        # directory (find_tool falls back to shutil.which for bare prefixes).
+        if prefix_dir != Path(".") and (
+            "arm-none-eabi" in cross
+            or (prefix_dir.is_dir() and (prefix_dir / "arm-none-eabi-gcc").is_file())
+        ):
             bins.append(prefix_dir)
+        elif shutil.which(cross + "gcc"):
+            resolved = Path(shutil.which(cross + "gcc")).resolve().parent
+            if resolved.is_dir():
+                bins.append(resolved)
     try:
         common = subprocess.check_output(
             ["git", "rev-parse", "--git-common-dir"], cwd=REPO_ROOT, text=True,
