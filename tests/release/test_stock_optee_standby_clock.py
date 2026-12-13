@@ -21,14 +21,23 @@ def _find_cross():
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
                                          cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
         common = ''
     if common:
-        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
+        # git-common-dir is relative to cwd (ROOT) in a worktree; resolve
+        # against ROOT, not the process cwd, so a relocated checkout or a
+        # pytest invocation from elsewhere still finds the pinned toolchain.
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = ROOT / common_path
+        primary = common_path.resolve().parent
         candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
     for prefix in candidates:
         if prefix and Path(prefix + 'gcc').is_file():
             return prefix
+    # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must survive
+    # verbatim so skipUnless(shutil.which(...)) can find it on PATH; only
+    # fall back to the in-tree pinned path when no env override was given.
     return candidates[0] or candidates[1]
 
 
@@ -72,7 +81,9 @@ class StandbyClockTests(unittest.TestCase):
             }
             relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'clock.o'], text=True)
             for name, wanted in expected.items():
-                entries = relocations.split("'.rel.text.standby_clock_" + name + "'", 1)[1].split('Relocation section', 1)[0]
+                marker = "'.rel.text.standby_clock_" + name + "'"
+                self.assertIn(marker, relocations, f'missing relocation section for standby_clock_{name}')
+                entries = relocations.split(marker, 1)[1].split('Relocation section', 1)[0]
                 found = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\w+)\s+\S+\s+(\S+)', entries, re.M)
                 self.assertEqual([(int(a, 16), kind, target) for a, kind, target in found], wanted)
             subprocess.run([CROSS + 'ld', '-T', SOURCE / 'clock-control-runtime.lds', *objects,
