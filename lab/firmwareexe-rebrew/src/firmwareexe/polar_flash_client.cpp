@@ -40,7 +40,12 @@ public:
 // QTextStream + maybeSpace). Type 2 = QtCriticalMsg, so bodies call
 // qCritical(). The buffer shared-null atomic uses the real Qt
 // QBasicAtomicInt::ref() when the Qt include path is present (row
-// cflags carry it); without it, this stub is parse-only for older rows.
+// cflags carry it); the no-Qt fallback below spells the same
+// ldrex/add.w/strex/teq.w loop in inline asm (cf. settings_ui.cpp),
+// because __atomic_fetch_add emits narrow adds/cmp absent in target
+// @0x15fdfc/@0x164b44/@0x164bec. Second qCritical arg in target is
+// __FUNCTION__ (_ZZN11PolarClient15mustStopConnectEvE8__func__
+// @0x3b6880 etc., ldr [pc] pool load), not a string literal.
 #if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>)
 #include <QtCore/QBasicAtomicInt>
 #define POLAR_QT_ATOMIC 1
@@ -95,7 +100,23 @@ class QDebug {
 #if POLAR_QT_ATOMIC
             static_cast<PolarSharedNullData *>(d)->ref.ref();
 #else
-            __atomic_fetch_add(&static_cast<PolarSharedNullData *>(d)->ref, 1, __ATOMIC_RELAXED);
+            {
+                register int newValue;
+                register int result;
+                int *refp = &static_cast<PolarSharedNullData *>(d)->ref;
+                asm volatile("0:\n"
+                             "ldrex %[newValue], [%[_q_value]]\n"
+                             "add %[newValue], %[newValue], #1\n"
+                             "strex %[result], %[newValue], [%[_q_value]]\n"
+                             "teq %[result], #0\n"
+                             "bne 0b\n"
+                             : [newValue] "=&r" (newValue),
+                               [result] "=&r" (result),
+                               "+m" (*refp)
+                             : [_q_value] "r" (refp)
+                             : "cc", "memory");
+                (void)newValue;
+            }
 #endif
         }
     };
@@ -909,7 +930,7 @@ void PolarClient::emitShotPic()
 // SYMBOL: _ZN11PolarClient15mustStopConnectEv
 void PolarClient::mustStopConnect()
 {
-    qCritical() << "../source/cloud/PolarClient.cpp" << "mustStopConnect";
+    qCritical() << "../source/cloud/PolarClient.cpp" << __FUNCTION__;
     field_0x24 = false;
 }
 
@@ -924,7 +945,7 @@ void PolarClient::unregisterPrinter()
 // SYMBOL: _ZN11PolarClient8OnOpenedEv
 void PolarClient::OnOpened()
 {
-    qCritical() << "../source/cloud/PolarClient.cpp" << "OnOpened" << 1177;
+    qCritical() << "../source/cloud/PolarClient.cpp" << __FUNCTION__ << 1177;
     MainWindow::instMainWindow->m_cloudState = 3;
 }
 
@@ -932,7 +953,7 @@ void PolarClient::OnOpened()
 // SYMBOL: _ZN11PolarClient8OnFailedEv
 void PolarClient::OnFailed()
 {
-    qCritical() << "../source/cloud/PolarClient.cpp" << "OnFailed" << 1183;
+    qCritical() << "../source/cloud/PolarClient.cpp" << __FUNCTION__ << 1183;
 }
 
 // ADDRESS: FIRMWAREEXE 0x001688cc
