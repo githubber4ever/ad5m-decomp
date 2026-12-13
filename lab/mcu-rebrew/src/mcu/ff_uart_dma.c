@@ -62,10 +62,10 @@ extern uint16_t DMA_GetCurrDataCounter(DMA_ChannelType *ch);
 extern INTStatus DMA_GetIntStatus(uint32_t int_flag, DMA_Module *dma);
 extern void DMA_ClrIntPendingBit(uint32_t int_flag, DMA_Module *dma);
 
-extern uint8_t uart5_tx_buf[16];
+extern uint8_t uart5_tx_buf[12];
 extern uint8_t uart5_rx_buf[50];
-extern uint8_t uart4_tx_buf[16];
-extern uint8_t uart4_rx_buf[50] __attribute__((aligned(4)));
+extern uint8_t uart4_tx_buf[12];
+extern uint8_t uart4_rx_buf[10] __attribute__((aligned(4)));
 extern uint16_t ff_tvoc_value;
 extern uint8_t ff_loadcell_h1_ack;
 extern uint32_t ff_loadcell_val1;
