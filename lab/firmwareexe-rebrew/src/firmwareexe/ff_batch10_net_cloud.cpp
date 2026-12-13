@@ -294,9 +294,16 @@ struct AppPostStatus {
     bool b105;
 };
 
+// Stock base is QObject (_ZTI9AppClient @0x3e4c60 -> _ZTI7QObject;
+// ff_batch7_app.cpp), but this TU must NOT name it: with the stub
+// QObject (vptr + d_ptr only, no complete dtor chain declared),
+// deriving here makes initData/get*/set* emit base/member cleanup
+// for the parts this TU does not model and breaks every match
+// (verified: NEAR_MATCHING/SIZE_MISMATCH). Keep the flat head;
+// offsets below already include the 8B QObject head.
 class AppClient {
 public:
-    uint8_t pad0[0x10];
+    uint8_t pad0[0x10]; // QObject head (8B) + pad to +0x10
     AppRegInfo m_regInfo;           // +0x10 (size 0x80 -> 0x90)
     AppPostStatus m_postStatus;     // +0x90 (size 0x108 -> 0x198)
     std::string m_s198;             // +0x198
@@ -515,10 +522,12 @@ struct UpdatePacket {
     std::string md5;
 };
 
-class UpdateManager {
+// _ZTI13UpdateManager @0x3de018 base _ZTI7QObject (0x6a14d8);
+// canonical layout in ff_batch9_final_o2.cpp (QObject head 8B,
+// ctor calls QObjectC2). This TU's bodies touch only m_packets.
+class UpdateManager : public QObject {
 public:
-    uint8_t pad[8];
-    std::vector<UpdatePacket> m_packets; // +8
+    std::vector<UpdatePacket> m_packets; // +8 (QObject base +0x00..+0x07)
     int getFileMD5SUM(std::string &path, std::string &md5);
     int checkPacketDamage(std::string &path, std::string &expectedMd5);
     int checkAllPacketDamage();
@@ -681,12 +690,19 @@ int DownLoadFile::postFormData(
     return ret;
 }
 
-class NimManager {
+// _ZTI10NimManager @0x3e7948 base _ZTI7QObject; canonical layout
+// (QObject 8B head, pad_reg +0x08..+0x1b, m_connectStatus/m_kickout
+// +0x28/+0x29, m_delayLogin +0x34) in nim_manager.cpp. Only the
+// +0x1c/+0x20 strings and +0x30 toggle are used by this TU.
+class NimManager : public QObject {
 public:
-    uint8_t pad0[0x1c];
+    uint8_t pad_reg[0x14]; // +0x08..+0x1b (canonical pad_reg)
     std::string m_s1c; // +0x1c
     std::string m_s20; // +0x20
-    uint8_t pad1[0x0c];
+    uint8_t pad24[0x04];  // +0x24..+0x27
+    bool m_connectStatus; // +0x28
+    bool m_kickout;       // +0x29
+    uint8_t pad2a[0x06];  // +0x2a..+0x2f
     bool m_b30;        // +0x30
 
     void nimP2PSendMessage(std::string msg, std::string target);

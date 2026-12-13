@@ -15,7 +15,16 @@ class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-class QDialog : public QObject {
+// Stock chain QObject <- QWidget <- QDialog (_ZTI7QDialog @0x6a17f0
+// base _ZTI7QWidget @0x6a1188; CustomTemp _ZTI @0x3df5c0 base
+// _ZTI7QDialog), matching ff_batch9_moc02..moc21 siblings and
+// moc_metacall.cpp. Stub bases add no data members at the offsets
+// used here, so codegen is unchanged.
+class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };

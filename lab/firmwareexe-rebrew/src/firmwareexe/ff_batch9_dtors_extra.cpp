@@ -7,10 +7,22 @@
 #include <vector>
 #include <pthread.h>
 
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+
 class QObject {
 public:
-    void *d_ptr;
+    // Real QObject slot order (ff_batch10_serial_qtlog.cpp /
+    // mqtt_update_mgr.cpp): metaObject, qt_metacast, qt_metacall,
+    // D1, D0 on _ZTV6Serial; vptr (+0x00) + d_ptr (+0x04) put
+    // Serial::m_fd at +0x08. This TU's bodies only need that shape.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    void *d_ptr;
 };
 
 // Canonical Serial layout per ff_batch10_serial_qtlog.cpp (ctor
@@ -173,11 +185,7 @@ OrcaMulticast::~OrcaMulticast()
 // GlobalDomainManager qt_static_metacall (moc TU in stock layout;
 // defined here alone - see ff_batch10_net_cloud.cpp - so GCC -O2
 // inlines both std::string _M_dispose copies as in stock 232B body).
-struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
-    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
-};
-
+// QMetaObject is declared once at the top of this TU (above QObject).
 class GlobalDomainManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
