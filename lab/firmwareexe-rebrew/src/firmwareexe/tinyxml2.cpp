@@ -19,7 +19,7 @@
 // flag splits, and do not split this file per-class: XMLNode-derived
 // classes share its layout helpers in this TU. VA 0x0034e23c
 // (XMLUtil::SkipWhiteSpace) has its body here and verifies RELOC
-// 68/68B; its toml row is currently a match-lib LIBRARY row without
+// 68/68B; its toml row is currently a match-lib library row without
 // a file binding (-fPIC cflags), so rebrew counts 54 bound rows for
 // 55 ADDRESS anchors here.
 

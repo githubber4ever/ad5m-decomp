@@ -13,7 +13,7 @@
 // (0x002d6864..0x00371a18); class defs travel with their dtors except
 // HttpMessage/Signer pinned above (derived VA precedes base VA).
 // Seven dtors in this TU verify RELOC from here but their toml rows
-// are sourceless match-lib LIBRARY rows without a file binding
+// are sourceless match-lib library rows without a file binding
 // (103 bound of 110 anchors): ObjectIdentifier 0x002f453c,
 // InventorySSEKMS 0x00315ecc, InventoryEncryption 0x00315ee8,
 // InventoryOSSBucketDestination 0x00315f04, InventoryFilter
