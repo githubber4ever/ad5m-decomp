@@ -146,7 +146,9 @@ typedef std::map<std::string, std::string, caseSensitiveLess> ParameterCollectio
 typedef std::function<std::shared_ptr<std::iostream>()> IOStreamFactory;
 
 // lib_batch7_oss_sdk.cpp: pad0_[0x30], string m_bucket (+0x30),
-// string m_key (+0x34).
+// string m_key (+0x34). The string slots are protected (upstream
+// OssRequest.h) so derived validate()/setter bodies below can
+// reach key_/bucket_ at their evidenced offsets.
 class OssRequest {
 public:
     const char *validateMessage(int code) const;
@@ -154,11 +156,30 @@ public:
     ParameterCollection specialParameters() const;
     const std::string &bucket() const;
     const std::string &key() const;
-private:
+protected:
     uint8_t pad0_[0x30];
-    std::string m_bucket;
-    std::string m_key;
+    std::string m_bucket; // bucket_ in OssRequest.cc
+    std::string m_key;    // key_ in OssRequest.cc; +0x34 evidences
+                          // the 4-byte string slot (libstdc++ COW).
 };
+
+// Utils.h / FileSystemUtils.h (upstream OssRequest.cc calls):
+// declared only; validate() bodies below call them, binding
+// stays RELOC to their own TUs.
+bool IsValidBucketName(const std::string &bucketName);
+bool IsValidObjectKey(const std::string &objectKey);
+bool IsValidChannelName(const std::string &channelName);
+bool IsDirectoryExist(std::string folder);
+
+// ModelError.h: ARG_ERROR_BASE = 100000 + 1000 (client/Error.h).
+const int ARG_ERROR_BUCKET_NAME = 101001;
+const int ARG_ERROR_OBJECT_NAME = 101002;
+const int ARG_ERROR_CHECK_PART_SIZE_LOWER = 101029;
+const int ARG_ERROR_CHECK_THREAD_NUM_LOWER = 101030;
+const int ARG_ERROR_CHECK_POINT_DIR_NONEXIST = 101031;
+const int ARG_ERROR_PATH_NOT_SUPPORT_WSTRING_TYPE = 101068;
+const int ARG_ERROR_LIVECHANNEL_BAD_CHANNELNAME_PARAM = 101047;
+const int32_t PartSizeLowerLimit = 100 * 1024; // Const.h
 
 // ModelError.h: GetModelErrorMsg(int) returns a const char*
 // (string literal / per-code message); OssRequest.cc
@@ -296,7 +317,7 @@ private:
 // pad0_[4] (+0x08), LifeCycleExpiration e0_ (+0x0c),
 // vector<LifeCycleTransition> v0_ (+0x14 == 20),
 // LifeCycleExpiration e1_ (+0x1c), vector<Tag> v1_ (+0x24...).
-// NOTE: methods below push at +20/+40/+64; the dtor TU's e1_/v1_
+// Methods below push at +20/+40/+64; the dtor TU's e1_/v1_
 // placement (e1_ 8B at +0x1c..+0x23, v1_ at +0x24) does not reach
 // +40, so the pads between e0_/v0_ and v1_ absorb the gap that
 // lib_batch7_oss_sdk.cpp's LifecycleRule (m_expiration + pad16,
@@ -348,12 +369,20 @@ private:
 class OssBucketRequest : public OssRequest {
 public:
     const std::string &Bucket() const;
+    int validate() const;
 };
 
 class OssObjectRequest : public OssRequest {
 public:
     const std::string &Bucket() const;
     const std::string &Key() const;
+    int validate() const;
+    // +0x38 (after bucket/key strings at +0x30/+0x34): upstream
+    // OssObjectRequest.h has requestPayer_ (enum, 4B) then
+    // versionId_ (string). Modelled explicitly so validate()
+    // encodes no invented offsets; Key() at +0x34 is unchanged.
+    uint32_t m_requestPayer; // +0x38
+    std::string m_versionId; // +0x3c
 };
 
 class OssResumableBaseRequest : public OssRequest {
@@ -361,6 +390,38 @@ public:
     const char *validateMessage(int code) const;
     const std::string &Bucket() const;
     const std::string &Key() const;
+    int validate() const;
+    void setCheckpointDir(const std::string &checkpointDir);
+    void setCheckpointDir(const std::wstring &checkpointDir);
+    bool hasCheckpointDir() const;
+private:
+    // OssRequest.h: partSize_, objectSize_, threadNum_,
+    // checkpointDir_/checkpointDirW_, mtime_, requestPayer_,
+    // trafficLimit_, versionId_. Offsets follow the OssRequest
+    // base (bucket/key at +0x30/+0x34); lib_batch7_oss_sdk.cpp's
+    // standalone model documents the same tail field order.
+    unsigned long long m_partSize;     // +0x38
+    unsigned long long m_objectSize;   // +0x40
+    uint32_t m_threadNum;              // +0x48
+    std::string m_checkpointDir;       // +0x4c
+    std::wstring m_checkpointDirW;     // +0x50
+    std::string m_objectMtime;         // +0x54
+    uint32_t m_requestPayer;           // +0x58
+    uint8_t pad1_[0x4];                // +0x5c
+    unsigned long long m_trafficLimit; // +0x60
+    std::string m_versionId;           // +0x68
+};
+
+// OssRequest.h: LiveChannelRequest channelName_ string follows
+// the OssRequest base; upstream setChannelName() also assigns
+// key_ = channelName (base +0x34).
+class LiveChannelRequest : public OssRequest {
+public:
+    void setChannelName(const std::string &channelName);
+    int validate() const;
+    const std::string &Bucket() const;
+private:
+    std::string m_channelName;
 };
 
 class Runnable {
@@ -419,6 +480,16 @@ const std::string &AlibabaCloud::OSS::OssObjectRequest::Bucket() const
     return bucket();
 }
 
+// ADDRESS: FIRMWAREEXE 0x002dc3d4
+// SYMBOL: _ZNK12AlibabaCloud3OSS16OssBucketRequest8validateEv
+int AlibabaCloud::OSS::OssBucketRequest::validate() const
+{
+    if (!IsValidBucketName(Bucket())) {
+        return ARG_ERROR_BUCKET_NAME;
+    }
+    return 0;
+}
+
 // ADDRESS: FIRMWAREEXE 0x002dc4f4
 // SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest3KeyEv
 const std::string &AlibabaCloud::OSS::OssObjectRequest::Key() const
@@ -426,11 +497,74 @@ const std::string &AlibabaCloud::OSS::OssObjectRequest::Key() const
     return key();
 }
 
+// ADDRESS: FIRMWAREEXE 0x002dc444
+// SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest8validateEv
+int AlibabaCloud::OSS::OssObjectRequest::validate() const
+{
+    if (!IsValidBucketName(Bucket())) {
+        return ARG_ERROR_BUCKET_NAME;
+    }
+    if (!IsValidObjectKey(Key())) {
+        return ARG_ERROR_OBJECT_NAME;
+    }
+    return 0;
+}
+
 // ADDRESS: FIRMWAREEXE 0x002dc7b0
 // SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest15validateMessageEi
 const char *AlibabaCloud::OSS::OssResumableBaseRequest::validateMessage(int code) const
 {
     return GetModelErrorMsg(code);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dc68c
+// SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest8validateEv
+int AlibabaCloud::OSS::OssResumableBaseRequest::validate() const
+{
+    if (!IsValidBucketName(Bucket())) {
+        return ARG_ERROR_BUCKET_NAME;
+    }
+    if (!IsValidObjectKey(Key())) {
+        return ARG_ERROR_OBJECT_NAME;
+    }
+    if (m_partSize < PartSizeLowerLimit) {
+        return ARG_ERROR_CHECK_PART_SIZE_LOWER;
+    }
+    if (m_threadNum <= 0) {
+        return ARG_ERROR_CHECK_THREAD_NUM_LOWER;
+    }
+    if (!m_checkpointDirW.empty()) {
+        return ARG_ERROR_PATH_NOT_SUPPORT_WSTRING_TYPE;
+    }
+    if (hasCheckpointDir()) {
+        if (!m_checkpointDir.empty() && !IsDirectoryExist(m_checkpointDir)) {
+            return ARG_ERROR_CHECK_POINT_DIR_NONEXIST;
+        }
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dc8e4
+// SYMBOL: _ZN12AlibabaCloud3OSS23OssResumableBaseRequest16setCheckpointDirERKSs
+void AlibabaCloud::OSS::OssResumableBaseRequest::setCheckpointDir(const std::string &checkpointDir)
+{
+    m_checkpointDir = checkpointDir;
+    m_checkpointDirW.clear();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dc924
+// SYMBOL: _ZN12AlibabaCloud3OSS23OssResumableBaseRequest16setCheckpointDirERKSbIwSt11char_traitsIwESaIwEE
+void AlibabaCloud::OSS::OssResumableBaseRequest::setCheckpointDir(const std::wstring &checkpointDir)
+{
+    m_checkpointDirW = checkpointDir;
+    m_checkpointDir.clear();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dca38
+// SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest16hasCheckpointDirEv
+bool AlibabaCloud::OSS::OssResumableBaseRequest::hasCheckpointDir() const
+{
+    return (!m_checkpointDir.empty() || !m_checkpointDirW.empty());
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc7e8
@@ -445,6 +579,32 @@ const std::string &AlibabaCloud::OSS::OssResumableBaseRequest::Bucket() const
 const std::string &AlibabaCloud::OSS::OssResumableBaseRequest::Key() const
 {
     return key();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dcab0
+// SYMBOL: _ZN12AlibabaCloud3OSS18LiveChannelRequest14setChannelNameERKSs
+void AlibabaCloud::OSS::LiveChannelRequest::setChannelName(const std::string &channelName)
+{
+    m_channelName = channelName;
+    m_key = channelName;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dcaf0
+// SYMBOL: _ZNK12AlibabaCloud3OSS18LiveChannelRequest8validateEv
+int AlibabaCloud::OSS::LiveChannelRequest::validate() const
+{
+    if (!IsValidBucketName(Bucket())) {
+        return ARG_ERROR_BUCKET_NAME;
+    }
+    if (!IsValidChannelName(m_channelName)) {
+        return ARG_ERROR_LIVECHANNEL_BAD_CHANNELNAME_PARAM;
+    }
+    return 0;
+}
+
+const std::string &AlibabaCloud::OSS::LiveChannelRequest::Bucket() const
+{
+    return m_bucket;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dd6fc
