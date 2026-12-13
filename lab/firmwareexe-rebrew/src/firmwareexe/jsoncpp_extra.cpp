@@ -93,13 +93,17 @@ public:
         CommentInfo();
     };
 
+    // Canonical jsoncpp ObjectValues (jsoncpp.cpp:117,
+    // lib_batch9_oss_jsoncpp.cpp:93): std::map<CZString, Value>.
+    typedef std::map<CZString, Value> ObjectValues;
+
     union ValueHolder {
         LargestInt int_;
         LargestUInt uint_;
         double real_;
         bool bool_;
         char *string_;
-        std::map<CZString, Value> *map_; // +0x00 (lib_batch9_oss_jsoncpp.cpp ObjectValues*)
+        ObjectValues *map_; // +0x00 (canonical typedef above)
     } value_;                // +0x00
     struct {
         unsigned int value_type_ : 8; // +0x08

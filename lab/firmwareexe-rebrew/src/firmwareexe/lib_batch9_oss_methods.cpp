@@ -41,8 +41,21 @@ namespace OSS {
 enum RequestPayer { RequestPayer_Default = 0, RequestPayer_Requester = 2 };
 // Same TU evidences these *_Default enums for the scoped slots below.
 enum InventoryFormat { InventoryFormat_Default = 0 };
-enum InventoryFrequency { InventoryFrequency_Default = 0 };
-enum InventoryIncludedObjectVersions { InventoryIncludedObjectVersions_Default = 0 };
+enum InventoryFrequency { InventoryFrequency_Daily = 0, InventoryFrequency_Weekly = 1 };
+enum InventoryIncludedObjectVersions {
+    InventoryIncludedObjectVersions_All = 0,
+    InventoryIncludedObjectVersions_Current = 1
+};
+// ToInventoryOptionalFieldName @0x2fd2a8 / Type @0x2fd2cc evidence
+// the six optional-field names/types upstream.
+enum InventoryOptionalField {
+    InventoryOptionalField_Size,
+    InventoryOptionalField_LastModified,
+    InventoryOptionalField_ETag,
+    InventoryOptionalField_StorageClass,
+    InventoryOptionalField_ReplicationStatus,
+    InventoryOptionalField_Encryption
+};
 enum RuleStatus { RuleStatus_Default = 0 };
 enum StorageClass { StorageClass_Default = 0 };
 
@@ -73,23 +86,67 @@ private:
     std::string m_prefix;
 };
 
-// lib_batch9_oss_ctors_cm.cpp/def.cpp: single 4B member (f0_,
-// _MM<4>) - one string-sized slot, no map evidence in any TU.
-class InventoryDestination {
+class InventorySSEOSS {
 public:
-    InventoryDestination &operator=(const InventoryDestination &other);
+    InventorySSEOSS &operator=(const InventorySSEOSS &other);
 private:
-    uint8_t m_destination[4];
+    // InventorySSEOSS C1 @0x360ee4 is empty (no members init'd);
+    // assign body @0x3583ac (setSSEOSS) evidences no uint32 store,
+    // so the subobject is empty. Sized via InventoryEncryption C1
+    // @0x360f34: SSEOSS ctor at +0x00, bool at +0x01.
+    uint8_t m_pad[1]; // keeps the +0x00 slot explicit; see below
 };
 
-// lib_batch7_oss_sdk.cpp InventorySSEKMS: std::string m_keyId at
-// +0x00; InventoryEncryption wraps it (no accessor in any TU
-// evidences further members, so the wrapper stays opaque).
+// InventorySSEKMS (lib_batch7_oss_sdk.cpp setKeyId): one string.
+class InventorySSEKMS {
+public:
+    InventorySSEKMS &operator=(const InventorySSEKMS &other);
+private:
+    std::string m_keyId; // +0x00 (C1 @0x360ef8 calls string C1 at +0)
+};
+
+// InventoryEncryption C1 @0x360f34: InventorySSEOSS at +0x00,
+// hasSSEOSS bool at +0x01, InventorySSEKMS at +0x04, hasSSEKMS bool
+// at +0x08; C1(InventorySSEKMS&) @0x360f90 sets +0x01=0/+0x08=1,
+// C1(InventorySSEOSS&) @0x360f64 sets +0x01=1/+0x08=0, copy C1
+// @0x358500 copies +0x01, +0x04 subobject, +0x08. Total 12B with
+// tail pad (+0x09..+0x0b) from the +0x14 encryption slot in
+// InventoryOSSBucketDestination (see below).
 class InventoryEncryption {
 public:
     InventoryEncryption &operator=(const InventoryEncryption &other);
 private:
-    std::string m_keyId;
+    InventorySSEOSS m_sseOSS;      // +0x00 (1B slot per C1 above)
+    bool m_hasSSEOSS;              // +0x01
+    uint8_t m_pad02[2];            // +0x02..+0x03
+    InventorySSEKMS m_sseKMS;      // +0x04 (4B string)
+    bool m_hasSSEKMS;              // +0x08
+    uint8_t m_pad09[3];            // +0x09..+0x0b (12B total)
+};
+
+// InventoryOSSBucketDestination C1 @0x360fc4: format uint32 at
+// +0x00, string ctors at +0x04/+0x08/+0x0c/+0x10, InventoryEncryption
+// ctor at +0x14 (20). InventoryDestination C1 @0x3610c4 forwards to
+// it at +0x00, so InventoryDestination is exactly that 32B object
+// (format + 4 strings + 12B encryption = 0x20).
+class InventoryOSSBucketDestination {
+public:
+    InventoryOSSBucketDestination &operator=(const InventoryOSSBucketDestination &other);
+    void setEncryption(const InventoryEncryption &v);
+private:
+    InventoryFormat m_format;       // +0x00 (setFormat stores 4B enum)
+    std::string m_accountId;        // +0x04
+    std::string m_roleArn;          // +0x08
+    std::string m_bucket;           // +0x0c
+    std::string m_prefix;           // +0x10
+    InventoryEncryption m_encryption; // +0x14 (12B -> +0x20)
+}; // 0x20
+
+class InventoryDestination {
+public:
+    InventoryDestination &operator=(const InventoryDestination &other);
+private:
+    InventoryOSSBucketDestination m_destination; // +0x00 (0x20)
 };
 
 // lib_batch9_oss_dtors.cpp: uint32 days (+0x00), string (+0x04).
@@ -123,22 +180,6 @@ private:
     void *m_userData;                                                // +0x10
 };
 
-// lib_batch9_oss_ctors_cm.cpp: _MC<24> f0_ + _MC<4> f1_ = 28B.
-// (dtors.cpp models this as two MapCI maps; the ctor TU's 24+4
-// sizing is the byte-exact evidence, so storage stays opaque
-// 28B here - only the +0 guest offset matters to this TU.)
-// UserMetaData() body lives in another lib_batch9_oss TU; this TU
-// only calls it on GeneratePresignedUrlRequest's metaData member.
-class ObjectMetaData {
-public:
-    uint32_t UserMetaData();
-private:
-    uint8_t m_storage[28];
-};
-
-// Types.h (oss_sdk.cpp HeaderCollection): caseLess comparators
-// modelled as empty structs (operator() defined in oss_sdk.cpp);
-// only the map instantiations' mangling matters here.
 struct caseInsensitiveLess {
     bool operator()(const std::string &lhs, const std::string &rhs) const;
 };
@@ -147,27 +188,43 @@ struct caseSensitiveLess {
 };
 typedef std::map<std::string, std::string, caseInsensitiveLess> HeaderCollection;
 typedef std::map<std::string, std::string, caseSensitiveLess> ParameterCollection;
-// oss_sdk.cpp / lib_batch9_oss_dtors_pic.cpp: the HttpRequest +0x48
-// and ServiceRequest +0x0c factory slots are this 16B std::function,
-// not a std::string; typing it preserves every evidenced offset.
 typedef std::function<std::shared_ptr<std::iostream>()> IOStreamFactory;
+
+// ObjectMetaData C1 @0x2d7dac: caseInsensitive map C1 at +0x00
+// and at +0x18 (24B each, 48B total); D1 @0x2d7dd0 destroys both.
+// UserMetaData() @0x2da738 returns the +0x00 map, HttpMetaData()
+// @0x2da654 the +0x18 map (lib_batch7_oss_sdk.cpp accessors).
+class ObjectMetaData {
+public:
+    uint32_t UserMetaData();
+    HeaderCollection &HttpMetaData();
+    HeaderCollection &UserMetaDataMap();
+private:
+    HeaderCollection m_userMetaData; // +0x00 (24B)
+    HeaderCollection m_httpMetaData; // +0x18 (24B)
+}; // 48B
 
 // lib_batch7_oss_sdk.cpp: pad0_[0x30], string m_bucket (+0x30),
 // string m_key (+0x34). The string slots are protected (upstream
 // OssRequest.h) so derived validate()/setter bodies below can
 // reach key_/bucket_ at their evidenced offsets.
+// ServiceRequest C1 @0x2dd5f0: vptr store at +0x00, flags=0 at
+// +0x04, path string C1 at +0x08, factory function C1 at +0x0c
+// (16B), TransferProgress C1 at +0x1c (20B -> +0x30), tail word
+// store at +0x2c inside it. OssRequest C1 @0x2dc0c4 calls
+// ServiceRequest C1 at +0x00, bucket string at +0x30, key at +0x34.
 class ServiceRequest {
 public:
+    virtual ~ServiceRequest();
     void setTransferProgress(const TransferProgress &v);
-private:
-    uint8_t pad0_[4];
-    int m_flags;
-    std::string m_path;
-    IOStreamFactory m_responseStreamFactory; // +0x0c (16B -> +0x1c, dtors_pic.cpp)
-    TransferProgress m_transferProgress;     // +0x1c (28)
-};
+protected:
+    int m_flags;                                       // +0x04
+    std::string m_path;                                // +0x08
+    IOStreamFactory m_responseStreamFactory;           // +0x0c (16B)
+    TransferProgress m_transferProgress;               // +0x1c (20B)
+}; // 0x30 incl. vptr
 
-class OssRequest {
+class OssRequest : public ServiceRequest {
 public:
     const char *validateMessage(int code) const;
     HeaderCollection specialHeaders() const;
@@ -175,11 +232,9 @@ public:
     const std::string &bucket() const;
     const std::string &key() const;
 protected:
-    uint8_t pad0_[0x30];
-    std::string m_bucket; // bucket_ in OssRequest.cc
-    std::string m_key;    // key_ in OssRequest.cc; +0x34 evidences
-                          // the 4-byte string slot (libstdc++ COW).
-};
+    std::string m_bucket; // +0x30 (bucket_ in OssRequest.cc)
+    std::string m_key;    // +0x34 (key_ in OssRequest.cc)
+}; // 0x38
 
 // Utils.h / FileSystemUtils.h (upstream OssRequest.cc calls):
 // declared only; validate() bodies below call them, binding
@@ -228,12 +283,11 @@ private:
 // backing vector at +0x40 (0x40 == 64).
 // lib_batch8_oss_sdk.cpp: RequestPayer m_requestPayer at +0x4c,
 // after the vector (12B: +0x40..+0x4b).
-class DeleteObjectVersionsRequest {
+class DeleteObjectVersionsRequest : public OssRequest {
 public:
     void addObject(const ObjectIdentifier &v);
     void clearObjects();
 private:
-    uint8_t pad0_[0x38];
     bool m_quiet;
     uint8_t pad1_[0x3];
     std::string m_encodingType;
@@ -245,11 +299,10 @@ private:
 // pad1_[3] (+0x39), string m_encodingType (+0x3c),
 // string m_keyList (+0x40). clearKeyList() clears the list at
 // +0x40 (0x40 == 64).
-class DeleteObjectsRequest {
+class DeleteObjectsRequest : public OssRequest {
 public:
     void clearKeyList();
 private:
-    uint8_t pad0_[0x38];
     bool m_quiet;
     uint8_t pad1_[0x3];
     std::string m_encodingType;
@@ -257,18 +310,32 @@ private:
     RequestPayer m_requestPayer; // +0x48 (lib_batch8_oss_sdk.cpp setRequestPayer)
 };
 
+namespace Http {
+enum Method { HttpMethod_Get, HttpMethod_Head, HttpMethod_Post,
+              HttpMethod_Put, HttpMethod_Delete, HttpMethod_Connect,
+              HttpMethod_Options, HttpMethod_Patch, HttpMethod_Trace };
+}
+
 // lib_batch7_oss_sdk.cpp: string m_bucket (+0x00), m_key (+0x04).
 // lib_batch9_oss_dtors.cpp: pad0_[4] (+0x08), ObjectMetaData
 // meta_ (+0x0c). UserMetaData() delegates to meta_ at +0x0c (12).
+// C1 @0x30ac44: bucket string at +0x00, key string at +0x04,
+// Http::Method at +0x08, ObjectMetaData C1 at +0x0c (48B ->
+// +0x3c), caseSensitive map C1 at +0x3c (parameters, 24B ->
+// +0x54). D1 @0x2ea2f8 destroys map at +0x3c then meta at +0x0c.
+// setProcess/setVersionId/setTrafficLimit/setRequestPayer/
+// addResponseHeaders all index the +0x3c map. No named member
+// beyond +0x54 is evidenced in any TU, so tail stays opaque.
 class GeneratePresignedUrlRequest {
 public:
     uint32_t UserMetaData();
 private:
-    std::string m_bucket;
-    std::string m_key;
-    uint8_t pad0_[4];
-    ObjectMetaData m_metaData;
-};
+    std::string m_bucket;   // +0x00
+    std::string m_key;      // +0x04
+    Http::Method m_method;  // +0x08 (C1 arg, str at +8)
+    ObjectMetaData m_metaData; // +0x0c (48B)
+    ParameterCollection m_parameters; // +0x3c (24B)
+}; // +0x54
 
 // oss_sdk.cpp: HttpMessage (vptr +0x00, HeaderCollection
 // headers_ +0x04, shared_ptr body_ +0x1c) then Http::Method
@@ -278,11 +345,32 @@ private:
 // places string m_responseStreamFactory at +0x48 and string
 // m_transferProgress at +0x58 (0x48+12+... = 88 == 0x58):
 // setTransferProgress() assigns the object at +88.
-class HttpRequest {
+class HttpMessage {
+public:
+    virtual ~HttpMessage();
+protected:
+    HeaderCollection headers_;                  // +0x04 (24B)
+    std::shared_ptr<std::iostream> body_;       // +0x1c (8B)
+}; // 0x24 incl. vptr
+
+class Url {
+private:
+    std::string scheme_;   // +0x00
+    std::string userName_; // +0x04
+    std::string password_; // +0x08
+    std::string host_;     // +0x0c
+    std::string path_;     // +0x10
+    int port_;             // +0x14
+    std::string query_;    // +0x18
+    std::string fragment_; // +0x1c
+}; // 0x20 (oss_sdk.cpp Url)
+
+class HttpRequest : public HttpMessage {
 public:
     void setTransferProgress(const TransferProgress &v);
 private:
-    uint8_t pad0_[0x48];
+    Http::Method m_method; // +0x24 (setMethod @0x2f8648 str at +36)
+    Url m_url;             // +0x28 (setUrl @0x2f8660, 32B -> +0x48)
     IOStreamFactory m_responseStreamFactory; // +0x48 (16B -> +0x58, oss_sdk.cpp)
     TransferProgress m_transferProgress;     // +0x58 (88)
 };
@@ -307,29 +395,12 @@ private:
     std::string m_id;        // +0x00
     bool m_isEnabled;        // +0x04
     uint8_t pad0_[0x3];      // +0x05..+0x07
-    InventoryFilter m_filter;             // +0x08
-    InventoryDestination m_destination;   // +0x0c
-    uint8_t pad1_[0x1c];     // +0x10..+0x2b
+    InventoryFilter m_filter;             // +0x08 (4B)
+    InventoryDestination m_destination;   // +0x0c (0x20 -> +0x2c)
     InventoryFrequency m_schedule; // +0x2c (lib_batch8_oss_sdk.cpp setSchedule)
     InventoryIncludedObjectVersions m_includedObjectVersions; // +0x30
-};
-
-// oss_sdk.cpp InventoryOSSBucketDestination: enum m_format
-// (+0x00), then lib_batch7_oss_sdk.cpp: pad0_[4] (+0x04),
-// strings m_accountId/m_roleArn/m_bucket/m_prefix (+0x08..).
-// lib_batch9_oss_ctors_def.cpp: string f1_..f4_ (+0x04..+0x13),
-// map f5_ (+0x14). setEncryption() assigns at +20 (0x14).
-class InventoryOSSBucketDestination {
-public:
-    void setEncryption(const InventoryEncryption &v);
-private:
-    InventoryFormat m_format; // +0x00 (oss_sdk.cpp / lib_batch8_oss_sdk.cpp setFormat)
-    std::string m_accountId; // +0x04 (lib_batch7_oss_sdk.cpp)
-    std::string m_roleArn;   // +0x08
-    std::string m_bucket;    // +0x0c
-    std::string m_prefix;    // +0x10
-    InventoryEncryption m_encryption; // +0x14 (20)
-};
+    std::vector<InventoryOptionalField> m_optionalFields; // +0x34 (12B)
+}; // 0x40
 
 // lib_batch9_oss_dtors.cpp: string m0_ (+0x00), m1_ (+0x04),
 // pad0_[4] (+0x08), LifeCycleExpiration e0_ (+0x0c),
@@ -353,9 +424,11 @@ private:
     RuleStatus m_status;     // +0x08 (lib_batch8_oss_sdk.cpp setStatus)
     LifeCycleExpiration m_expiration; // +0x0c (8B)
     std::vector<LifeCycleTransition> m_transitions; // +0x14 (20)
-    uint8_t pad0_[0x8];      // +0x20..+0x27 (abortMultipartUpload gap)
+    LifeCycleExpiration m_abortMultipartUpload; // +0x20 (8B, C1 @0x3604dc)
     std::vector<Tag> m_tags; // +0x28 (40)
-    uint8_t pad1_[0xc];      // +0x34..+0x3f
+    bool m_hasNoncurrentVersionExpiration; // +0x34 (C1 strb at +52)
+    uint8_t pad35_[3]; // +0x35..+0x37
+    LifeCycleExpiration m_noncurrentVersionExpiration; // +0x38 (8B, C1 at +56)
     std::vector<LifeCycleTransition> m_noncurrentVersionTransitions; // +0x40 (64)
 };
 
@@ -365,14 +438,6 @@ private:
 // stay opaque pad (no accessor in any TU evidences a named slot
 // there), and the 4B word at +0x34 is not claimed as RequestPayer
 // without a setRequestPayer body for this class in any TU.
-class SetBucketCorsRequest {
-public:
-    void addCORSRule(const CORSRule &v);
-private:
-    uint8_t pad0_[56];
-    std::list<CORSRule> m_corsRules; // +56
-};
-
 // lib_batch9_oss_dtors.cpp: std::vector<Tag> tags_ at +0x00.
 class Tagging {
 public:
@@ -388,6 +453,15 @@ class OssBucketRequest : public OssRequest {
 public:
     const std::string &Bucket() const;
     int validate() const;
+};
+
+// SetBucketCorsRequest C1 @0x3040a0 calls OssBucketRequest C1 at
+// +0x00 (OssRequest 0x38 incl. vptr), then list C1 at +0x38 (56).
+class SetBucketCorsRequest : public OssBucketRequest {
+public:
+    void addCORSRule(const CORSRule &v);
+private:
+    std::list<CORSRule> m_corsRules; // +0x38 (56)
 };
 
 class OssObjectRequest : public OssRequest {

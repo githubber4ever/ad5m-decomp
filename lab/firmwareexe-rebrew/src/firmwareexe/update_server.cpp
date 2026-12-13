@@ -24,8 +24,49 @@ enum PackageType {
 };
 
 struct PackageUpdateInfo;
-struct CheckParam;
-struct DownloadParam;
+struct PkgVersionInfo {
+    PackageType type;   // +0x00 (CheckParam C1 @0x2cf008: no ctor call
+                        // for +0x14..+0x2f subobject, 7x4B words)
+    int major;          // +0x04
+    int minor;          // +0x08
+    int patch;          // +0x0c
+    int appId;          // +0x10
+    int platform;       // +0x14
+    int buildTime;      // +0x18 (time_t is 4B on this ARM32 target;
+                        // ff_batch10_o0_sdk2.cpp spells it time_t)
+}; // 0x1c
+
+struct PkgDownloadInfo {
+    PackageType type;    // +0x00 (DownloadParam C1 @0x2cf0a4)
+    std::string ver;     // +0x04
+    std::string url;     // +0x08
+    std::string savePath; // +0x0c
+}; // 0x10
+
+// Canonical layouts per ff_batch10_o0_sdk2.cpp, cross-checked against
+// CheckParam C1 @0x2cf008 (string ctors at +0/+4/+8/+0xc/+0x10,
+// vector<PkgVersionInfo> ctor at +0x30, none at +0x14) and
+// DownloadParam C1 @0x2cf0a4 (string ctors at +0/+4/+8,
+// vector<PkgDownloadInfo> at +0xc). Declared (not forward-only) so
+// UpdateServerImpl below carries the real types; this TU only
+// forwards through shared_ptr<UpdateServerImpl>, so no UpdateServer
+// codegen changes.
+struct CheckParam {
+    std::string sn;                       // +0x00
+    std::string vid;                      // +0x04
+    std::string pid;                      // +0x08
+    std::string name;                     // +0x0c
+    std::string oemName;                  // +0x10
+    PkgVersionInfo hardwareVersion;       // +0x14 (0x1c -> +0x30)
+    std::vector<PkgVersionInfo> versions; // +0x30 (0x0c -> +0x3c)
+}; // 0x3c
+
+struct DownloadParam {
+    std::string vid;                     // +0x00
+    std::string pid;                     // +0x04
+    std::string sessionId;               // +0x08
+    std::vector<PkgDownloadInfo> pkgs;   // +0x0c (0x0c -> +0x18)
+}; // 0x18
 
 class UpdateServerImpl {
 public:
@@ -40,23 +81,11 @@ public:
     std::string m_serverUrl;                                                // +0x04
     std::vector<std::string> m_serverUrls;                                  // +0x08
     std::function<void(int, const std::string &)> m_errorCb;                  // +0x14
-    // Canonical ff_batch10_o0_sdk2.cpp members filling the former pad
-    // (ctor @0x2cb548 evidences the offsets; CheckParam 0x3c,
-    // DownloadParam 0x18 per that TU). This TU only forwards through
-    // shared_ptr<UpdateServerImpl>, so these do not affect UpdateServer
-    // codegen; spelling them out removes the opaque pad without moving
-    // m_stopDownload (+0xe0) or sizeof (0x108).
-    struct CheckParamStorage {
-        uint8_t pad[0x3c];
-    };
-    struct DownloadParamStorage {
-        uint8_t pad[0x18];
-    };
-    CheckParamStorage m_checkParam;                                         // +0x24 (0x3c)
+    CheckParam m_checkParam;                                                // +0x24 (0x3c)
     pthread_mutex_t m_checkMutex;                                           // +0x60
     pthread_t m_checkThread;                                                // +0x78
     std::function<void(const PackageUpdateInfo &)> m_checkCb;               // +0x7c
-    DownloadParamStorage m_downloadParam;                                   // +0x8c (0x18)
+    DownloadParam m_downloadParam;                                          // +0x8c (0x18)
     std::function<void(int, const std::string &)> m_downloadCb;             // +0xa4
     std::function<void(PackageType, double, double)> m_downloadProgressCb;  // +0xb4
     pthread_mutex_t m_downloadMutex;                                        // +0xc4
