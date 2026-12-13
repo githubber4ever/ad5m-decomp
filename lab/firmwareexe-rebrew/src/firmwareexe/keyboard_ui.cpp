@@ -24,6 +24,13 @@ public:
 
 class QObject {
 public:
+    // Stock Qt4 vtable head (_ZTV8Keyboard/_ZTV10DrawWidget, 264B
+    // .rodata): slot0 metaObject, slot1 qt_metacast, slot2
+    // qt_metacall, slot3 D1, slot4 D0. Declaring only ~QObject put
+    // D1/D0 in slots 0/1 and dropped the first three slots.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
     QObjectData *d_ptr; // +0x04
 };
@@ -35,8 +42,8 @@ public:
 
 class QDialog : public QWidget {
 public:
-    void *qt_metacast(const char *_clname);
-    int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QString {
@@ -88,10 +95,10 @@ public:
     void on_specialDel_clicked();
     void on_back2_clicked();
 
-    const QMetaObject *metaObject() const;
-    void sendData(QString _t1);
-    __attribute__((noinline)) void backDialog();
-    int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual const QMetaObject *metaObject() const;
+    void sendData(QString _t1); // Qt signal 0 (qt_meta_data_Keyboard 0x3d9b44: 39 methods, 2 signals)
+    __attribute__((noinline)) void backDialog(); // Qt signal 1
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 

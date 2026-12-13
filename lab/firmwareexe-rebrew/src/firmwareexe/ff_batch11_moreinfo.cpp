@@ -10,7 +10,10 @@
 #include <QtGui/QWidget>
 #include <stdint.h>
 
-extern QString ICON_PATH;
+// Stock moreInfo.cpp/machineInfo.cpp each own a file-local ICON_PATH
+// (_ZL9ICON_PATH, 4B in .bss; 173 such copies in .symtab, no global
+// _Z9ICON_PATH). Keep this TU's copy file-local too, not extern.
+static QString ICON_PATH;
 
 enum APIType {
     APIType_0 = 0
@@ -165,7 +168,7 @@ public:
         return staticMetaObject.tr(s, c);
     }
 
-    void sig_pidComplete();
+    void sig_pidComplete(); // Qt signal, local index 0 (qt_meta_data_MoreInfo 0x3d6a64: 100 methods, 1 signal)
 
     void slot_temp();
 

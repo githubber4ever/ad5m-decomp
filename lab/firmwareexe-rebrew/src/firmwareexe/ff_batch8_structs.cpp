@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <string>
 #include <time.h>
+#include <utility>
 #include <vector>
 
 struct PrinterInfo {
@@ -23,11 +24,11 @@ struct PrinterInfo {
 
 // ADDRESS: FIRMWAREEXE 0x002ca00c
 // SYMBOL: _ZN11PrinterInfoC1Ev
-PrinterInfo::PrinterInfo() = default;
+PrinterInfo::PrinterInfo() {}
 
 // ADDRESS: FIRMWAREEXE 0x002ca2b8
 // SYMBOL: _ZN11PrinterInfoaSERKS_
-PrinterInfo &PrinterInfo::operator=(const PrinterInfo &other) = default;
+PrinterInfo &PrinterInfo::operator=(const PrinterInfo &other) { s0=other.s0; s1=other.s1; s2=other.s2; s3=other.s3; s4=other.s4; s5=other.s5; s6=other.s6; s7=other.s7; i8=other.i8; i9=other.i9; s10=other.s10; s11=other.s11; return *this; }
 
 // Canonical layout per ff_batch9_o0_sdk.cpp (same 0x70 size; the old
 // opaque pad hid the string/int members the defaulted copy ops touch).
@@ -83,15 +84,15 @@ struct PrinterStatus {
 
 // ADDRESS: FIRMWAREEXE 0x002ca200
 // SYMBOL: _ZN13PrinterStatusC1Ev
-PrinterStatus::PrinterStatus() = default;
+PrinterStatus::PrinterStatus() {}
 
 // ADDRESS: FIRMWAREEXE 0x002ca6b8
 // SYMBOL: _ZN13PrinterStatusC1ERKS_
-PrinterStatus::PrinterStatus(const PrinterStatus &other) = default;
+PrinterStatus::PrinterStatus(const PrinterStatus &other) : s0(other.s0), s1(other.s1), s2(other.s2), s3(other.s3), s4(other.s4), i5(other.i5), s6(other.s6), detail(other.detail), s7(other.s7) {}
 
 // ADDRESS: FIRMWAREEXE 0x002ca918
 // SYMBOL: _ZN13PrinterStatusaSERKS_
-PrinterStatus &PrinterStatus::operator=(const PrinterStatus &other) = default;
+PrinterStatus &PrinterStatus::operator=(const PrinterStatus &other) { s0=other.s0; s1=other.s1; s2=other.s2; s3=other.s3; s4=other.s4; i5=other.i5; s6=other.s6; detail=other.detail; s7=other.s7; return *this; }
 
 struct StatusRspData {
     std::string s0;
@@ -106,11 +107,11 @@ struct StatusRspData {
 
 // ADDRESS: FIRMWAREEXE 0x002ca388
 // SYMBOL: _ZN13StatusRspDataC1Ev
-StatusRspData::StatusRspData() = default;
+StatusRspData::StatusRspData() {}
 
 // ADDRESS: FIRMWAREEXE 0x002ca3fc
 // SYMBOL: _ZN13StatusRspDataD1Ev
-StatusRspData::~StatusRspData() = default;
+StatusRspData::~StatusRspData() {}
 
 struct StatusRsp {
     std::string s0;
@@ -126,7 +127,7 @@ struct StatusRsp {
 
 // ADDRESS: FIRMWAREEXE 0x002ca440
 // SYMBOL: _ZN9StatusRspC1Ev
-StatusRsp::StatusRsp() = default;
+StatusRsp::StatusRsp() {}
 
 namespace ffupserver {
 
@@ -165,11 +166,11 @@ struct CheckParam {
 
 // ADDRESS: FIRMWAREEXE 0x002cf008
 // SYMBOL: _ZN10ffupserver10CheckParamC1Ev
-CheckParam::CheckParam() = default;
+CheckParam::CheckParam() {}
 
 // ADDRESS: FIRMWAREEXE 0x002cf114
 // SYMBOL: _ZN10ffupserver10CheckParamaSERKS0_
-CheckParam &CheckParam::operator=(const CheckParam &other) = default;
+CheckParam &CheckParam::operator=(const CheckParam &other) { sn=other.sn; vid=other.vid; pid=other.pid; name=other.name; oemName=other.oemName; hardwareVersion=other.hardwareVersion; versions=other.versions; return *this; }
 
 struct PkgDownloadInfo {
     PackageType type; // +0x00
@@ -183,11 +184,11 @@ struct PkgDownloadInfo {
 
 // ADDRESS: FIRMWAREEXE 0x002cf360
 // SYMBOL: _ZN10ffupserver15PkgDownloadInfoC1ERKS0_
-PkgDownloadInfo::PkgDownloadInfo(const PkgDownloadInfo &other) = default;
+PkgDownloadInfo::PkgDownloadInfo(const PkgDownloadInfo &other) : type(other.type), s1(other.s1), s2(other.s2), s3(other.s3) {}
 
 // ADDRESS: FIRMWAREEXE 0x002d2098
 // SYMBOL: _ZN10ffupserver15PkgDownloadInfoaSERKS0_
-PkgDownloadInfo &PkgDownloadInfo::operator=(const PkgDownloadInfo &other) = default;
+PkgDownloadInfo &PkgDownloadInfo::operator=(const PkgDownloadInfo &other) { type=other.type; s1=other.s1; s2=other.s2; s3=other.s3; return *this; }
 
 struct DownloadParam {
     std::string s0;
@@ -201,11 +202,11 @@ struct DownloadParam {
 
 // ADDRESS: FIRMWAREEXE 0x002cf0a4
 // SYMBOL: _ZN10ffupserver13DownloadParamC1Ev
-DownloadParam::DownloadParam() = default;
+DownloadParam::DownloadParam() {}
 
 // ADDRESS: FIRMWAREEXE 0x002cf30c
 // SYMBOL: _ZN10ffupserver13DownloadParamaSERKS0_
-DownloadParam &DownloadParam::operator=(const DownloadParam &other) = default;
+DownloadParam &DownloadParam::operator=(const DownloadParam &other) { s0=other.s0; s1=other.s1; s2=other.s2; pkgs=other.pkgs; return *this; }
 
 struct PackageInfo {
     PackageType type; // +0x00
@@ -225,19 +226,19 @@ struct PackageInfo {
 
 // ADDRESS: FIRMWAREEXE 0x002cf204
 // SYMBOL: _ZN10ffupserver11PackageInfoC1Ev
-PackageInfo::PackageInfo() = default;
+PackageInfo::PackageInfo() {}
 
 // ADDRESS: FIRMWAREEXE 0x002d0eec
 // SYMBOL: _ZN10ffupserver11PackageInfoC1ERKS0_
-PackageInfo::PackageInfo(const PackageInfo &other) = default;
+PackageInfo::PackageInfo(const PackageInfo &other) : type(other.type), f4(other.f4), f8(other.f8), s1(other.s1), s2(other.s2), s3(other.s3), s4(other.s4), s5(other.s5) {}
 
 // ADDRESS: FIRMWAREEXE 0x002d2508
 // SYMBOL: _ZN10ffupserver11PackageInfoC1EOS0_
-PackageInfo::PackageInfo(PackageInfo &&other) = default;
+PackageInfo::PackageInfo(PackageInfo &&other) : type(other.type), f4(other.f4), f8(other.f8), s1(std::move(other.s1)), s2(std::move(other.s2)), s3(std::move(other.s3)), s4(std::move(other.s4)), s5(std::move(other.s5)) {}
 
 // ADDRESS: FIRMWAREEXE 0x002d1ddc
 // SYMBOL: _ZN10ffupserver11PackageInfoaSERKS0_
-PackageInfo &PackageInfo::operator=(const PackageInfo &other) = default;
+PackageInfo &PackageInfo::operator=(const PackageInfo &other) { type=other.type; f4=other.f4; f8=other.f8; s1=other.s1; s2=other.s2; s3=other.s3; s4=other.s4; s5=other.s5; return *this; }
 
 // Canonical names per ff_batch10_o0_sdk2.cpp (layout unchanged):
 // code/msg/sessionId, pkgs vector at +0x0c.
@@ -253,11 +254,11 @@ struct PackageUpdateInfo {
 
 // ADDRESS: FIRMWAREEXE 0x002cf27c
 // SYMBOL: _ZN10ffupserver17PackageUpdateInfoC1Ev
-PackageUpdateInfo::PackageUpdateInfo() = default;
+PackageUpdateInfo::PackageUpdateInfo() {}
 
 // ADDRESS: FIRMWAREEXE 0x002cf2bc
 // SYMBOL: _ZN10ffupserver17PackageUpdateInfoaSERKS0_
-PackageUpdateInfo &PackageUpdateInfo::operator=(const PackageUpdateInfo &other) = default;
+PackageUpdateInfo &PackageUpdateInfo::operator=(const PackageUpdateInfo &other) { code=other.code; msg=other.msg; sessionId=other.sessionId; pkgs=other.pkgs; return *this; }
 
 // Canonical names per ff_batch10_o0_sdk2.cpp: timeout/isPut drive the
 // curl options in NetworkManager::get/post/download, cookie is sent as

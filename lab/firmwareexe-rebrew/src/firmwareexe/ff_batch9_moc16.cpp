@@ -4,7 +4,14 @@ struct QMetaObject {
 
 class QObject {
 public:
+    // Stock Qt4 vtable head (_ZTV10DrawWidget at 0x3e6e38, 264B
+    // .rodata): slot0 metaObject, slot1 qt_metacast, slot2
+    // qt_metacall, slot3 D1, slot4 D0. Declaring only qt_metacall
+    // here put it in slot0 (stock slot2, 0x271c11).
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
 };
 
 class QWidget : public QObject {
@@ -31,6 +38,9 @@ public:
     void on_yDown_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    // Declared after qt_metacall so this TU stays the key-function
+    // TU for _ZTV10DrawWidget (first defined virtual wins).
+    virtual const QMetaObject *metaObject() const;
 };
 // ADDRESS: FIRMWAREEXE 0x00271ba8
 // SYMBOL: _ZN10DrawWidget18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
