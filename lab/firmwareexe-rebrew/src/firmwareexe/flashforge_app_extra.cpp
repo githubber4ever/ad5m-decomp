@@ -58,12 +58,14 @@ class QMainWindow : public QWidget {
 class QAbstractButton : public QWidget {
 public:
     void setChecked(bool checked);
-    // QWidget::setVisible at vtable +0x34 (slot 13 in this stub's
-    // projection, declared on QWidget above). Re-declaring it here is
-    // non-virtual hiding: same mangled call, same vslot, no codegen
-    // change; added so btnCopy/btnSwitch reads do not depend on the
-    // QWidget declaration alone.
-    void setVisible(bool visible);
+    // QWidget::setVisible (_ZN7QWidget10setVisibleEb, UND in firmwareExe
+    // .dynsym) at vtable +0x34 (slot 13 in this stub's projection,
+    // declared on QWidget above). This redeclaration overrides that
+    // virtual (implicitly virtual, distinct mangled name
+    // _ZN15QAbstractButton10setVisibleEb but same vslot); virtual calls
+    // through QPushButton*/QCheckBox* still dispatch via slot 13, so
+    // no codegen change. Declared virtual here to state the override.
+    virtual void setVisible(bool visible);
 };
 
 class QCheckBox : public QAbstractButton {

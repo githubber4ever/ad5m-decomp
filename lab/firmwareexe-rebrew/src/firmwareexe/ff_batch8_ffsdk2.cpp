@@ -310,6 +310,19 @@ size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, v
 
 namespace ffupserver {
 
+// Canonical PackageType per ff_batch10_o0_sdk2.cpp /
+// ff_batch8_cloud_upserver.cpp. Mangling evidence: stock
+// _ZN10ffupserver16UpdateServerImpl8downloadERKNS_13DownloadParamERKSt8functionIFvNS_11PackageTypeEddEE
+// and ctor @0x2cb548 constructs std::function<void(PackageType,double,double)>
+// at +0xb4 (bl _ZNSt8functionIFvN10ffupserver11PackageTypeEddEEC1Ev @0x2cb5ae);
+// the former void(int,double,double) spelling here mismatched that type.
+enum PackageType {
+    PKG_KERNEL = 0,
+    PKG_CONTROL = 1,
+    PKG_LIBRARY = 2,
+    PKG_SOFTWARE = 3
+};
+
 // Canonical CheckParam/DownloadParam per ff_batch8_cloud_upserver.cpp /
 // ff_batch10_o0_sdk2.cpp (PkgVersionInfo hdrVersion 0x1c at +0x14,
 // versions vector 12B at +0x30). Members spelled with the same types
@@ -370,12 +383,18 @@ public:
     std::function<void(const PackageUpdateInfo &)> m_checkCb;          // +0x7c (16B -> +0x8c)
     DownloadParam m_downloadParam;                                       // +0x8c (0x18 -> +0xa4)
     std::function<void(int, const std::string &)> m_downloadCb;          // +0xa4
-    std::function<void(int, double, double)> m_downloadProgressCb;       // +0xb4
+    std::function<void(PackageType, double, double)> m_downloadProgressCb; // +0xb4
     pthread_mutex_t m_downloadMutex;                                     // +0xc4 (0x18 -> +0xdc)
     pthread_t m_downloadThread;                                          // +0xdc
     bool m_stopDownload;                                                 // +0xe0
     bool m_checking;                                                   // +0xe1
     bool m_isTestServer;                                               // +0xe2
+    uint8_t pad_e3;                                                      // +0xe3 (alignment to +0xe4)
+    pthread_attr_t m_threadAttr;                                         // +0xe4 (36B; ctor @0x2cb752 adds #228, checkUpdate pthread_create attr @0x2cba06)
+
+    // .bss 0x6a2cc8, 12B _ZN10ffupserver16UpdateServerImpl11httpHeadersE
+    // (vector<string>; definition lives in ff_batch10_o0_sdk2.cpp).
+    static std::vector<std::string> httpHeaders;
 
     int checkUpdateForNewServer(PackageUpdateInfo &info);
     int checkUpdate(PackageUpdateInfo &info, const CheckParam &param);
