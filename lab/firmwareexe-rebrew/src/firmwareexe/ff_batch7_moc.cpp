@@ -1,8 +1,18 @@
 #include <string>
 
-// Stock QMetaObject is 16B (superdata/stringdata/data/extraData);
-// every staticMetaObject is 16B .rodata (e.g. SerialObject
-// @0x3d7bc0, NetworkHot @0x3daa40). Empty stub was 1B.
+// Real Qt 4.8.6 headers when built with the Qt include path
+// (__has_include pattern as ff_batch9_free_funcs.cpp /
+// moc_serial_object.cpp); stub fallback below reproduces the exact
+// moc codegen under the default no-Qt cflags recorded in
+// rebrew-functions.toml. Stock QMetaObject is 16B
+// (superdata/stringdata/data/extraData); every staticMetaObject is
+// 16B .rodata (e.g. SerialObject @0x3d7bc0, NetworkHot @0x3daa40).
+#if defined(__has_include) && __has_include(<QtCore/QObject>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtGui/QDialog>) && __has_include(<QtGui/QApplication>)
+#include <QtCore/QObject>
+#include <QtCore/QMetaObject>
+#include <QtGui/QDialog>
+#include <QtGui/QApplication>
+#else
 struct QMetaObject {
     const void *superdata;
     const void *stringdata;
@@ -34,27 +44,29 @@ class QApplication : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#endif
 
-// Filament_Type enumerators 0..12 per ff_batch11_dialogs.cpp
-// (Filament_Type_0..Filament_Type_12; showFilamentType switch
-// cases 1..12) and language_filament_ui.cpp (PLA=1..CUSTOM=12).
-// Only the type identity matters in this moc TU (confirmType
-// dispatch loads _a[1] as Filament_Type); enumerator names are
-// kept in those defining TUs.
+// Filament_Type enumerators 0..12 canonical per
+// language_filament_ui.cpp / printer_dialogs.cpp (FILAMENT_PLA=1..
+// FILAMENT_CUSTOM=12; GuiderFilament::showFilamentType
+// ff_batch11_dialogs.cpp sets PLA/PLA-CF/ABS/PETG/PETG-CF/PA/TPU/PC/
+// PAHT/PA-CF/PET-CF/Custom per case 1..12). Only the type identity
+// matters in this moc TU (confirmType dispatch loads _a[1] as
+// Filament_Type); values unchanged.
 enum Filament_Type {
-    Filament_Type_0 = 0,
-    Filament_Type_1 = 1,
-    Filament_Type_2 = 2,
-    Filament_Type_3 = 3,
-    Filament_Type_4 = 4,
-    Filament_Type_5 = 5,
-    Filament_Type_6 = 6,
-    Filament_Type_7 = 7,
-    Filament_Type_8 = 8,
-    Filament_Type_9 = 9,
-    Filament_Type_10 = 10,
-    Filament_Type_11 = 11,
-    Filament_Type_12 = 12
+    FILAMENT_TYPE_0 = 0,
+    FILAMENT_PLA = 1,
+    FILAMENT_PLA_CF = 2,
+    FILAMENT_ABS = 3,
+    FILAMENT_PETG = 4,
+    FILAMENT_PETG_CF = 5,
+    FILAMENT_PA = 6,
+    FILAMENT_TPU = 7,
+    FILAMENT_PC = 8,
+    FILAMENT_PAHT = 9,
+    FILAMENT_PA_CF = 10,
+    FILAMENT_PET_CF = 11,
+    FILAMENT_CUSTOM = 12
 };
 
 extern void qt_static_metacall_part0(QObject *_o, int _id);

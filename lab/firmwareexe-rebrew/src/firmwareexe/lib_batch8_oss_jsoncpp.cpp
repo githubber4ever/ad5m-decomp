@@ -133,17 +133,19 @@ public:
     char getNextChar();
 
 private:
-    // Canonical pad0[0x54] offsetting begin_/end_/current_ to
-    // +0x54/+0x58/+0x5c (jsoncpp.cpp Reader/OurReader; OSS
-    // Reader::getNextChar @0x3360c0 loads [this+0x58]/[this+0x5c]).
-    // Old pad 0x18 put them at +0x1c..; nodes_ stays at +0x00, so
-    // currentValue()/addErrorAndRecover() codegen is unchanged
-    // (cf. lib_batch8_jsoncpp.cpp Reader fix).
-    std::stack<Value *> nodes_;
-    uint8_t pad_[0x50];
-    const char *begin_;   // +0x54
-    const char *end_;     // +0x58
-    const char *current_; // +0x5c
+    // Canonical layout per jsoncpp.cpp Reader (OSS ctor guards
+    // string at +0x50, zero-inits +0x54..+0x64, string-C1 at +0x68,
+    // features word at +0x6c; getNextChar @0x3360c0 loads
+    // [this+0x58]/[this+0x5c]). libstdc++ sizes (Linaro 4.9.4,
+    // ARM32): stack/deque 0x28 each, string 0x04 (COW), so
+    // begin_ lands at +0x54. nodes_ stays at +0x00, so
+    // currentValue()/addErrorAndRecover() codegen is unchanged.
+    std::stack<Value *> nodes_;          // +0x00 (0x28)
+    std::deque<ErrorInfo> errors_;       // +0x28 (0x28)
+    std::string document_;               // +0x50 (0x04)
+    const char *begin_;                  // +0x54
+    const char *end_;                    // +0x58
+    const char *current_;                // +0x5c
 };
 
 class OurReader {
@@ -176,14 +178,18 @@ public:
     char getNextChar();
 
 private:
-    // Same canonical +0x54/+0x58/+0x5c layout as Reader above
-    // (OurReader::getNextChar @0x338954; ctor @0x336688 guards
-    // string at +0x50). nodes_ unchanged at +0x00.
-    std::stack<Value *> nodes_;
-    uint8_t pad_[0x50];
-    const char *begin_;   // +0x54
-    const char *end_;     // +0x58
-    const char *current_; // +0x5c
+    // Same canonical layout as Reader above (OurReader ctor
+    // @0x336688: stack C1 at +0x00, errors deque C1 at +0x28,
+    // string C1 at +0x50, zero-inits +0x54/+0x58/+0x60/+0x64,
+    // string C1 at +0x68, features word at +0x6c, byte at +0x78;
+    // getNextChar @0x338954 loads [this+0x58]/[this+0x5c]).
+    // nodes_ unchanged at +0x00.
+    std::stack<Value *> nodes_;          // +0x00 (0x28)
+    std::deque<ErrorInfo> errors_;       // +0x28 (0x28)
+    std::string document_;               // +0x50 (0x04)
+    const char *begin_;                  // +0x54
+    const char *end_;                    // +0x58
+    const char *current_;                // +0x5c
 };
 
 class PathArgument {

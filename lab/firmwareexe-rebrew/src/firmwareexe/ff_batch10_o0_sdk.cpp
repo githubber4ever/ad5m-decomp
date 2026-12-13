@@ -155,14 +155,19 @@ public:
 };
 
 
+class Mutex;
+
 class NetworkSocket {
 public:
     // send @0x27ab50 / recv @0x27ad2c: fd selected at this+0x04,
-    // valid flag cleared at this+0x00 on disconnect; mutex pointer
-    // at this+0x08 per ctor (see ffsdk.cpp NetworkSocket).
+    // valid flag cleared at this+0x00 on disconnect; ctor
+    // @0x27aab0 stores 1@+0x00, fd@+0x04, new Mutex(0x18B,
+    // _ZN5ffsdk5MutexC2Ev @0x278e00)@+0x08. Canonical member types
+    // per ffsdk.cpp NetworkSocket / ff_batch8_ffsdk2.cpp CommServer
+    // (Mutex* at +0x08 was void* here; offset-identical).
     bool m_valid;  // +0x00
     int m_fd;      // +0x04
-    void *m_mutex; // +0x08
+    Mutex *m_mutex; // +0x08
 
     NetworkSocket(int fd);
     ~NetworkSocket();
@@ -178,12 +183,22 @@ public:
         MODE_DATA = 1
     };
 
+    // Canonical CommListener layout per ff_batch8_ffsdk2.cpp /
+    // ff_batch9_o0_sdk.cpp (_ZTVN5ffsdk10CommServer12CommListenerE
+    // @0x60aad8, 32B: D1/D0, cmdReceived@0x2723f0, pure
+    // dataReceived, deviceEvent@0x27242c, cmd_default@0x272440).
+    // Only the pointer type is named here (no TU-local definition
+    // needed); notifyListener bodies live in ff_batch8_ffsdk2.cpp.
+    class CommListener;
+
     // +0x00 vptr, +0x04 m_mode, +0x08 m_mutex, +0x0c m_listener
     // (CommServer ctor 0x2724f0 stores 0/+4, new Mutex/+8, 0/+0xc;
     //  same layout in ff_batch8_ffsdk2.cpp / ff_batch8_o0_extra.cpp).
+    // Mutex*/CommListener* canonical per ff_batch8_ffsdk2.cpp
+    // (were void*; offset-identical).
     CommMode m_mode;
-    void *m_mutex;
-    void *m_listener;
+    Mutex *m_mutex;
+    CommListener *m_listener;
     CommServer();
     // _ZTVN5ffsdk10CommServerE (24B): D1/D0 slots then two __cxa_pure_virtual
     // slots, overridden by NetworkServer::start/stop (_ZTVN5ffsdk13NetworkServerE).
