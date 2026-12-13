@@ -51,20 +51,21 @@ public:
     void notifyListener(const char *data, int len);
 };
 
-// 0x00272538 (D1) and 0x00272574 (D0)
+// ADDRESS: FIRMWAREEXE 0x00272538
+// ADDRESS: FIRMWAREEXE 0x00272574
 CommServer::~CommServer()
 {
     delete m_mutex;
 }
 
-// 0x002725ac
+// ADDRESS: FIRMWAREEXE 0x002725ac
 void CommServer::setMode(CommMode mode)
 {
     MutexLocker locker(m_mutex);
     m_mode = mode;
 }
 
-// 0x00272880
+// ADDRESS: FIRMWAREEXE 0x00272880
 void CommServer::notifyListener(const char *data, int len)
 {
     if (m_listener != 0) {
@@ -88,7 +89,8 @@ public:
     virtual ~NetworkServer();
 };
 
-// 0x00279028 (D1) and 0x00279074 (D0)
+// ADDRESS: FIRMWAREEXE 0x00279028
+// ADDRESS: FIRMWAREEXE 0x00279074
 NetworkServer::~NetworkServer()
 {
     stop();
@@ -99,7 +101,7 @@ public:
     static bool exists(const std::string &path);
 };
 
-// 0x00274078
+// ADDRESS: FIRMWAREEXE 0x00274078
 bool FileManager::exists(const std::string &path)
 {
     if (access(path.c_str(), F_OK) != 0) {
@@ -116,7 +118,7 @@ public:
     static int createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsigned int stackSize);
 };
 
-// 0x0027b00c
+// ADDRESS: FIRMWAREEXE 0x0027b00c
 std::string Utils::toUpper(const std::string &str)
 {
     std::string ret(str);
@@ -124,7 +126,7 @@ std::string Utils::toUpper(const std::string &str)
     return ret;
 }
 
-// 0x0027b05c
+// ADDRESS: FIRMWAREEXE 0x0027b05c
 std::string Utils::toLower(const std::string &str)
 {
     std::string ret(str);
@@ -132,7 +134,7 @@ std::string Utils::toLower(const std::string &str)
     return ret;
 }
 
-// 0x0027ba64
+// ADDRESS: FIRMWAREEXE 0x0027ba64
 int Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsigned int stackSize)
 {
     pthread_attr_t attr;
@@ -234,7 +236,7 @@ public:
     int checkUpdate(PackageUpdateInfo &info, const CheckParam &param);
 };
 
-// 0x002cb94c
+// ADDRESS: FIRMWAREEXE 0x002cb94c
 int UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, const CheckParam &param)
 {
     m_checkParam = param;
@@ -247,7 +249,7 @@ int UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, const CheckParam &par
     return checkUpdateForNewServer(info);
 }
 
-// 0x002cde2c
+// ADDRESS: FIRMWAREEXE 0x002cde2c
 void *checkThreadFunc(void *arg)
 {
     UpdateServerImpl *impl = (UpdateServerImpl *)arg;
@@ -268,7 +270,7 @@ public:
     static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
 };
 
-// 0x002d2648
+// ADDRESS: FIRMWAREEXE 0x002d2648
 size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     size_t total = size * nmemb;

@@ -79,7 +79,7 @@ static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkey
 // SYMBOL: _Z19AnalysisGcodeOffsetPKcS0_S0_Pc
 char *AnalysisGcodeOffset(const char *src, const char *startTag, const char *endTag, char *out)
 {
-    if (!src || !startTag || !out) {
+    if (!src || !startTag || !endTag || !out) {
         puts("Error parameter: NULL");
         return 0;
     }
