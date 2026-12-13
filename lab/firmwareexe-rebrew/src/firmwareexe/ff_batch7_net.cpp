@@ -77,8 +77,17 @@ public:
 
 class GlobalDomainManager {
 public:
+    // Canonical prefix per global_domain_manager.cpp /
+    // ff_batch10_net_cloud.cpp (QObject 8B head absorbed in pad):
+    // stop +0x08, thread +0x0c, started +0x10, QMutex +0x14,
+    // strings +0x18/+0x1c/+0x20/+0x24, region_domains +0x28
+    // (5 strings, 0x14B), forceRefresh/accelerate/keepAlive
+    // +0x3c..+0x3e, failCount +0x40, nextRefreshMs +0x48.
+    // This TU defines only nextRandom (m_rngState +0x50, ldrd/strd
+    // [r0,#0x50] @0x1df264) and domainThread, so the collapsed pad
+    // is kept; named anchors pin the nextRandom offset.
     uint8_t m_pad0[0x50];
-    uint64_t m_rngState; // +0x50
+    uint64_t m_rngState; // +0x50 (advanced by nextRandom; ctor zeroes it)
     void threadLoop();
     uint64_t nextRandom();
     static void *domainThread(void *arg);
@@ -90,20 +99,36 @@ public:
     void nimLogoutSucess();
 };
 
+// Canonical PolarClient (polar_flash_client.cpp): QObject head
+// 8B, m_downloadProgress +0x28, m_videoMutex +0x44,
+// m_sendingVideo +0xf4 (set/getSendingVideoFlag @0x15ef00 locks
+// +0x44, strb/ldrb [r?,#0xf4]), m_networkTimer +0xf8, client
+// shared_ptr @+0x104..+0x110. This TU's polarUpdateStatus @0x16af54
+// touches no fields (calls statusUpdate/polarPictureUpdate), so
+// the field-less projection keeps identical codegen.
 class PolarClient {
 public:
     void statusUpdate();
     void polarPictureUpdate();
 };
 
-class ClientAPI {
+class QClientApiBase {
 public:
-    uint8_t m_pad0[8];
-    int m_fd;        // +8
-    char *m_buf;     // +12
-    uint8_t m_pad1[4];
-    int m_len;       // +20
-    int m_pos;       // +24
+    uint8_t m_pad0[8]; // QObject head (vtable + d_ptr), ctor @0x1508a8
+};
+
+// Canonical layout per ff_batch8_ui_dialogs.cpp ClientAPI ctor
+// 0x1508a8: fd=-1 @+0x08, buf=new char[4096] @+0x0c, bufSize=4096
+// @+0x10, len/pos zeroed @+0x14/+0x18, m_str empty-string @+0x1c.
+// This TU defines clientClose/clientSend only.
+class ClientAPI : public QClientApiBase {
+public:
+    int m_fd;        // +0x08 (ctor str -1 @0x1508c4)
+    char *m_buf;     // +0x0c (ctor new char[m_bufSize] @0x1508e0)
+    int m_bufSize;   // +0x10 (ctor str 4096 @0x1508d2; was pad1)
+    int m_len;       // +0x14 (ctor str 0 @0x1508d6; clientClose zeroes)
+    int m_pos;       // +0x18 (ctor str 0 @0x1508d8; clientClose zeroes)
+    std::string m_str; // +0x1c (ctor empty-rep @0x1508ce)
     void clientClose();
     int clientSend(std::string data);
 };
@@ -172,29 +197,57 @@ public:
 typedef OrcaMulticast::ConnectStatus OrcaConnectStatus;
 
 
-struct x264_nal_t_stub { uint8_t m_pad[32]; };
-struct x264_picture_t_stub {
-    uint8_t m_pad0[60];
-    unsigned char *plane[3];
-    uint8_t m_pad1[120];
+// x264 types by storage shape only: firmwareExe links x264 as UND
+// imports (x264_encoder_encode/x264_picture_init), so full upstream
+// x264.h layouts are not needed to pin offsets. Evidenced accesses:
+// X264Encode @0x2265d0 loads m_pic.plane[0]/[1]/[2] from this+0x3b4/
+// +0x3b8/+0x3bc (pic base +0x378 + 0x3c) while picture_init is
+// and again on a stack pic (sub sp,#0xcc, pic at sp+8, 0xc4B<=sizeof).
+// X264Init @0x229ea8 strides NAL entries by 0x20 (add.w r8,r3,r4,lsl#5
+// then ldr [r8,#4]/[r8,#0x14]) proving sizeof(x264_nal_t)==32.
+// No upstream header is vendored in this TU's include path, so the
+// 32B/192B stubs keep names of the upstream structs they project.
+struct x264_nal_t { uint8_t m_pad[32]; };
+struct x264_picture_t {
+    uint8_t m_pad0[60];      // +0x00..+0x3b (i_csp etc; not named here)
+    unsigned char *plane[3]; // +0x3c, +0x40, +0x44 (X264Encode ldr @+0x3b4/+0x3b8/+0x3bc)
+    uint8_t m_pad1[120];     // +0x48..+0xbf (i_stride[i] etc; tail to 192B)
 };
+typedef x264_nal_t x264_nal_t_stub;
+typedef x264_picture_t x264_picture_t_stub;
+
+struct x264_param_t; // opaque: X264Init passes heap x264_param_t* @+0x18 to x264_param_default/apply_profile
+typedef struct x264_param_t x264_param_t_stub;
 
 extern "C" void x264_picture_init(x264_picture_t_stub *);
 extern "C" int x264_encoder_encode(void *, x264_nal_t_stub **, int *, x264_picture_t_stub *, x264_picture_t_stub *);
 extern "C" void rtmpX264EncodeFailLog(const char *);
 
+// RTMPControl : QObject (SMO @0x3e5cb0, vtable _ZTV11RTMPControl
+// @0x3e5d28). QObject head (8B) is absorbed in the leading pad;
+// adding a real base here would shift every offset. Evidenced slots:
+// ctor @0x226b4c stores 0 @+0x10/+0x374/+0x438/+0x440/+0x444/+0x454/
+// +0x455/+0x460..+0x470 and builds QMutex @+0x458; X264Init @0x229ea8
+// allocs x264_param_t (24B heap) -> +0x18, stores width 640 @+0x34,
+// height 480 @+0x38, fps fields @+0x2c8.. etc inside pad0;
+// X264Release @0x2275f0 closes encoder @+0x438 and picture @+0x378
+// (x264_picture_close) then nulls +0x438/+0x374. Interior pad0 fields
+// not accessed by this TU's three bodies stay as a single pad; only
+// slots proven by ctor/X264Init/X264Release/X264Encode are named.
 class RTMPControl {
 public:
-    uint8_t m_pad0[0x374];
-    x264_nal_t_stub *m_nal;      // +0x374
-    x264_picture_t_stub m_pic;  // +0x378
+    uint8_t m_pad_head[0x18]; // QObject head +0x00..+0x17
+    x264_param_t_stub *m_param; // +0x18 (X264Init: operator new(24) -> x264_param_default(this+0x18))
+    uint8_t m_pad0[0x374 - 0x1c]; // +0x1c..+0x373 (incl width@+0x34,height@+0x38,fps@+0x2c8)
+    x264_nal_t_stub *m_nal;      // +0x374 (X264Init/X264Release nal array, stride 32)
+    x264_picture_t_stub m_pic;  // +0x378 (X264Encode member pic; plane@+0x3b4)
     uint8_t m_pad1[0x438 - (0x378 + sizeof(x264_picture_t_stub))];
-    void *m_enc;                // +0x438
-    uint8_t m_pad2[0x454 - 0x43c];
-    bool m_encodeFlag;         // +0x454
-    bool m_isConnect;          // +0x455
+    void *m_x264Encoder;        // +0x438 (x264_encoder_open handle; X264Encode cbz @0x2265ea, Release closes it)
+    uint8_t m_pad2[0x454 - 0x43c]; // +0x43c..+0x453 (incl +0x440/+0x444 freed in Release)
+    bool m_encodeFlag;         // +0x454 (ctor strb 0 @0x226ca4; X264Encode ldrb [r0,#0x454])
+    bool m_isConnect;          // +0x455 (ctor strb 0 @0x226cb0; get/setIsConnect lock @+0x458)
     uint8_t m_pad3[2];
-    QMutex m_mutex;            // +0x458
+    QMutex m_mutex;            // +0x458 (ctor QMutex(this+0x458) @0x226b98)
 
     int X264Encode(unsigned char *img, int *result);
     bool getIsConnect();
@@ -455,7 +508,7 @@ int RTMPControl::X264Encode(unsigned char *img, int *result)
     int i = (!img || !result);
     if (i)
         return 0;
-    if (!m_enc)
+    if (!m_x264Encoder)
         return 0;
     {
         unsigned char *dst1 = m_pic.plane[1] - 1;
@@ -472,7 +525,7 @@ int RTMPControl::X264Encode(unsigned char *img, int *result)
         } while (i != 307200);
     }
     x264_picture_init(&pic);
-    if (x264_encoder_encode(m_enc, &m_nal, result, &m_pic, &pic) >= 0)
+    if (x264_encoder_encode(m_x264Encoder, &m_nal, result, &m_pic, &pic) >= 0)
         return 1;
     rtmpX264EncodeFailLog("x264_encoder_encode failed");
     return 0;
