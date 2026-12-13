@@ -17,12 +17,15 @@ public:
     void *d;
 };
 
+// Canonical names per ff_batch10_net_cloud.cpp (Config::setRegionDomains
+// @0xf47e0 movw/movt loads: appUrl@0x3adde0, sliceWeb@0x3ade04,
+// web@0x3ade10, version@0x39792c, report@0x3ade14 for +0x00..+0x10).
 struct region_domains {
-    std::string api;
-    std::string s1;
-    std::string s2;
-    std::string s3;
-    std::string s4;
+    std::string appUrl;
+    std::string sliceWeb;
+    std::string web;
+    std::string version;
+    std::string report;
 };
 
 // GlobalDomainManager TU (first-party, -O2): only nextFailBackoffMs lives
@@ -63,6 +66,14 @@ public:
     uint8_t pad_next[0x04];    // +0x44..+0x47 (align m_nextRefreshMs)
     uint64_t m_nextRefreshMs;  // +0x48, written by calcNextRefreshMs()
     uint64_t m_rngState;       // +0x50, advanced by nextRandom()
+    // Trailing members per canonical ff_batch10_net_cloud.cpp
+    // (ctor 0x1dec3c: m_emptyDataCount=0, m_net=new AppNetworkManager(10);
+    // dtor 0x1dfb24: delete m_net). Declared only here (forward-declared
+    // pointee): this TU defines only nextFailBackoffMs (+0x40), so these
+    // cannot churn its EXACT match; they keep sizeof/offsets canonical
+    // for cross-TU agreement.
+    uint32_t m_emptyDataCount; // +0x58, resetEmptyDataCount()
+    class AppNetworkManager *m_net; // +0x5c, owned; deleted in ~GlobalDomainManager
 
     uint64_t nextFailBackoffMs();
 };

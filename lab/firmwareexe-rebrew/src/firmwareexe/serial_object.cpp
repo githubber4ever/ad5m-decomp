@@ -207,6 +207,12 @@ public:
     // (0xb56d8). Stub-used m_speedPrinting/m_zAdjustPrinting sit inside
     // this span at +0xd0/+0xfc, so fields stay flat (no nested struct).
     // +0xf0/+0xf4 are m_rightCoolFan/m_chamberFan in ff_batch11_qt_core.cpp.
+    // Canonical nested view (ff_batch11_serial_app.cpp PrintContinueConfig):
+    // pad0 0x1c, m_speedPrinting cfg+0x1c, pad1 to cfg+0x38,
+    // m_coolLeftFan cfg+0x38, m_coolRightFan cfg+0x3c, m_chamberFan
+    // cfg+0x40, m_clearFan cfg+0x44, m_zAdjustPrinting cfg+0x48, pad2 to
+    // cfg+0x68, m_str cfg+0x68 (= Serial+0x11c below). Flat fields here
+    // are the same slots; do not nest (would change stub-TU codegen).
     uint8_t padPower0a[0x1c];       // +0xb4..0xcf (PrintContinueConfig pad0)
     int m_speedPrinting;            // +0xd0
     uint8_t padPower0b[0x18];       // +0xd4..0xeb

@@ -367,14 +367,34 @@ public:
 };
 
 struct Ui_MainWindow {
+    // +0x00/+0x08..+0x40 widget pointers per canonical
+    // ff_batch10_ui_core.cpp Ui::MainWindow (slot names on_btn*_pressed
+    // @0x5e4xx-era moc; .rodata strings btnChinese/btnEnglish/...).
+    // +0x44 btnSkip44 / +0x48 selectLan here vs label48 in sibling TUs:
+    // binary evidence favours selectLan (.rodata "selectLan", no
+    // "label48" string; setupUi QLabel ctor) -- see ff_batch8_settings_ui.cpp
+    // canonical-name note. Offsets identical either way.
     uint8_t pad0a[0x04];
     QWidget *guiderWidget;          // +0x04 (setupUi 0x5e305: setObjectName "guiderWidget", QWidget ctor)
-    QPushButton *btnNext08;         // +0x08
-    uint8_t pad0b[0x38];
+    QPushButton *btnNext08;         // +0x08 (ff_batch10_ui_core w_08; doGuiderTranlate setText "Next")
+    QWidget *btnChinese;            // +0x0c (ff_batch10_ui_core Ui btnChinese; on_btnChinese_pressed)
+    QWidget *btnEnglish;            // +0x10 (on_btnEnglish_pressed)
+    QWidget *btnJapanese;           // +0x14
+    QWidget *btnGerman;             // +0x18
+    QWidget *btnFrence;             // +0x1c (spelling as in ff_batch10_ui_core)
+    QWidget *btnSpanish;            // +0x20
+    QWidget *btnKorean;             // +0x24
+    QWidget *btnItaliano;           // +0x28
+    QWidget *btnPortuguese;         // +0x2c
+    QWidget *btnTurkish;            // +0x30
+    QWidget *btnRussian;            // +0x34
+    QWidget *btnChineseTra;         // +0x38
+    QWidget *btnPolish;             // +0x3c
+    uint8_t *pad0b;                 // +0x40 (unnamed pointer slot in siblings w_40)
     QPushButton *btnSkip44;         // +0x44
     QLabel *selectLan;              // +0x48 (setupUi: setObjectName "selectLan", QLabel ctor)
     QWidget *mainWidget;            // +0x4c (setupUi: setObjectName "mainWidget", QWidget ctor)
-    uint8_t pad0c[0x04];
+    uint8_t *pad0c;                 // +0x50 (w_50 in siblings)
     QGridLayout *gridLayout;        // +0x54
     QWidget *widgetbar;             // +0x58 (setupUi: setObjectName "widgetbar", QWidget ctor)
     QStackedWidget *stacked5c;      // +0x5c
@@ -416,7 +436,12 @@ public:
     QString m_printFileName;        // +0x5c
     ffsdk::Mutex m_statusMutex;     // +0x60
     ffsdk::Mutex m_calMutex;        // +0x78
-    uint8_t pad2[0x34];
+    // pad2 split per canonical main_window.cpp (setMoveMode/getMoveMode
+    // @0x45xxx lock m_moveMutex +0x94 around m_moveMode +0x90; enum
+    // Move_Mode there). No access in this TU; offsets unchanged.
+    int m_moveMode;                 // +0x90 (Move_Mode in main_window.cpp)
+    ffsdk::Mutex m_moveMutex;       // +0x94 (size 0x18 -> 0xac)
+    uint8_t pad2c0[0x18];           // +0xac..+0xc4 (remainder of former pad2)
     QString m_errorCodeStr;         // +0xc4
     QMutex m_errorCodeMutex;        // +0xc8
     ffsdk::Mutex m_streamMutex;     // +0xcc (size 0x18 -> 0xe4)
@@ -436,18 +461,31 @@ public:
     QMutex m_ailiMutex;             // +0x168
     RTMPControl *m_rtmpControl;     // +0x16c
     QMutex m_rtmpMutex;             // +0x170
-    uint8_t pad3[0x24];
+    // Pad splits per canonical main_window.cpp (same offsets; no access
+    // in this TU except m_cameraExist/m_wifiNoNetStatus/m_ntpThread).
+    // +0x1d0 is m_fanRunInit there (initFanRunInfo @0x44cb0 sets it) vs
+    // m_isPausePrint here (no access in this TU): kept as m_isPausePrint
+    // to avoid colliding with main_window.cpp semantics; see comment.
+    pthread_mutex_t m_cameraMutex;  // +0x174 (size 0x18 -> 0x18c)
+    bool m_cameraOpBusy;            // +0x18c
+    uint8_t pad3a[0x0b];            // +0x18d..+0x198
     Ui_MainWindow *ui;              // +0x198
     MainWidget m_mainWidget;        // +0x19c
-    uint8_t pad4[0x0a];
+    bool m_isError;                 // +0x1a0 (main_window.cpp resetIsError)
+    uint8_t pad4a0[0x03];           // +0x1a1..+0x1a4
+    int m_errorCode;                // +0x1a4
+    bool m_printStatus;             // +0x1a8
+    uint8_t pad4a1[0x01];           // +0x1a9
     bool m_cameraExist;             // +0x1aa
     uint8_t pad4a[0x01];
     HotPlug *m_hotPlug;             // +0x1ac
     uint8_t pad4b[0x04];
     NetworkType m_networkType;      // +0x1b4
-    uint8_t pad5[0x14];
+    int m_printBuildTime;           // +0x1b8 (main_window.cpp setPrintBuildTime)
+    int m_printTimeUsed;            // +0x1bc
+    uint8_t pad5[0x0c];             // +0x1c0..+0x1cc
     int m_readyKlipperFlag;         // +0x1cc
-    bool m_isPausePrint;            // +0x1d0
+    bool m_isPausePrint;            // +0x1d0 (m_fanRunInit in main_window.cpp; no access here)
     uint8_t pad6[0x07];
     QString m_networkIp;            // +0x1d8
     uint8_t pad6b[0x04];
@@ -465,7 +503,8 @@ public:
     uint8_t pad9[0x03];
     pthread_mutex_t m_netMutex;     // +0x20c (size 0x18 -> 0x224)
     pthread_mutex_t m_ipMutex;      // +0x224 (size 0x18 -> 0x23c)
-    uint8_t pad10[0x30];
+    pthread_mutex_t m_psMutex;      // +0x23c (size 0x18 -> 0x254; main_window.cpp)
+    pthread_mutex_t m_extMutex;     // +0x254 (size 0x18 -> 0x26c)
     pthread_mutex_t m_pageMutex;    // +0x26c
 
     static void *ntpSyncThread(void *arg);

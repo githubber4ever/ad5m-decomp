@@ -249,16 +249,33 @@ extern void *checkThreadFunc(void *arg);
 
 class UpdateServerImpl {
 public:
+    // Canonical head per ff_batch10_o0_sdk2.cpp / ff_batch8_cloud_upserver.cpp
+    // (ctor 0x2cb548): m_timeout +0x00, m_serverUrl +0x04, m_serverUrls
+    // +0x08, m_errorCb +0x14, m_checkParam +0x24 (0x3c), m_checkMutex
+    // +0x60 (0x18), m_checkThread +0x78, m_checkCb +0x7c, m_downloadParam
+    // +0x8c (0x18), m_downloadCb +0xa4, m_downloadProgressCb +0xb4,
+    // m_downloadMutex +0xc4 (0x18), m_downloadThread +0xdc, m_stopDownload
+    // +0xe0, m_checking +0xe1, m_isTestServer +0xe2, m_threadAttr +0xe4.
+    // Head kept as pad0[0x24] here (no member access in this TU);
+    // interior pads split to the evidenced mutex/callback/thread fields.
+    // m_stopDownload +0xe0 corroborated by ffupserver.cpp stopDownload
+    // 0x2ce630 (strb [r0,#0xe0]); m_threadAttr init in ff_batch10_o0_sdk2
+    // ctor (pthread_attr_init/setstacksize) is this TU's m_attr slot.
     uint8_t pad0[0x24];
     CheckParam m_checkParam;                                               // +0x24
-    uint8_t pad1[0x18];
+    pthread_mutex_t m_checkMutex;                                          // +0x60
     pthread_t m_checkThread;                                               // +0x78
     std::function<void(const PackageUpdateInfo &)> m_checkCb;              // +0x7c
     DownloadParam m_downloadParam;                                         // +0x8c
-    uint8_t pad2[0x10];
+    std::function<void(int, const std::string &)> m_downloadCb;            // +0xa4
     std::function<void(PackageType, double, double)> m_downloadProgressCb; // +0xb4
-    uint8_t pad3[0x20];
-    pthread_attr_t m_attr;                                                 // +0xe4
+    pthread_mutex_t m_downloadMutex;                                       // +0xc4
+    pthread_t m_downloadThread;                                            // +0xdc
+    bool m_stopDownload;                                                   // +0xe0
+    bool m_checking;                                                       // +0xe1
+    bool m_isTestServer;                                                   // +0xe2
+    uint8_t pad3[0x01];                                                    // +0xe3
+    pthread_attr_t m_attr;                                                 // +0xe4 (m_threadAttr)
 
     bool threadExist(unsigned long tid);
     int checkUpdate(const CheckParam &param,
