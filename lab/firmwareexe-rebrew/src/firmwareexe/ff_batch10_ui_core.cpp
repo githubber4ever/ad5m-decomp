@@ -1,0 +1,1440 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <cctype>
+#include <unistd.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <string>
+#include <vector>
+#include <deque>
+#include <queue>
+#include <memory>
+
+// ============================================================
+// Qt & common stubs
+// ============================================================
+
+enum QtMsgType {
+    QtDebugMsg = 0,
+    QtWarningMsg = 1,
+    QtCriticalMsg = 2
+};
+
+class QDebug {
+public:
+    void *stream;
+    QDebug(QtMsgType t);
+    ~QDebug();
+    QDebug &operator<<(const char *s);
+};
+
+template <typename Enum>
+class QFlags {
+    int i;
+public:
+    inline QFlags(const QFlags &f) : i(f.i) {}
+    inline QFlags(Enum f) : i(f) {}
+    inline QFlags(int f = 0) : i(f) {}
+};
+
+namespace Qt {
+enum CaseSensitivity {
+    CaseInsensitive = 0,
+    CaseSensitive = 1
+};
+enum AlignmentFlag {
+    AlignNone = 0
+};
+typedef QFlags<AlignmentFlag> Alignment;
+}
+
+class QString {
+public:
+    struct Data;
+    Data *d;
+    static Data *fromAscii_helper(const char *str, int size = -1);
+    static QString fromAscii(const char *str, int size = -1);
+    inline QString(const char *ch) : d(fromAscii_helper(ch)) {}
+    QString();
+    QString(const QString &other);
+    ~QString();
+    QString &operator=(const QString &other);
+    QString &append(const QString &s);
+    inline QString &operator+=(const QString &s) { return append(s); }
+    int indexOf(const QString &s, int from = 0, Qt::CaseSensitivity cs = Qt::CaseSensitive) const;
+    inline bool contains(const QString &s, Qt::CaseSensitivity cs = Qt::CaseSensitive) const {
+        return indexOf(s, 0, cs) != -1;
+    }
+};
+
+inline const QString operator+(const char *s1, const QString &s2)
+{
+    QString t(QString::fromAscii(s1));
+    t += s2;
+    return t;
+}
+
+class QPoint {
+public:
+    int xp;
+    int yp;
+    QPoint(int xpos, int ypos) : xp(xpos), yp(ypos) {}
+};
+
+struct QMetaObject {
+    QString tr(const char *s, const char *c) const;
+};
+
+class QEventLoop {
+public:
+    enum ProcessEventsFlag {
+        AllEvents = 0x00
+    };
+    typedef QFlags<ProcessEventsFlag> ProcessEventsFlags;
+};
+
+class QCoreApplication {
+public:
+    static void processEvents(QEventLoop::ProcessEventsFlags flags = QEventLoop::AllEvents);
+};
+
+class QObject {
+public:
+    void *d_ptr;
+    QObject(QObject *parent = 0);
+    virtual ~QObject();
+};
+
+class QTimer : public QObject {
+public:
+    static void singleShot(int msec, QObject *receiver, const char *member);
+};
+
+struct QWidgetData {
+    uint32_t winid;
+    uint32_t widget_attributes;
+};
+
+class QWidget : public QObject {
+public:
+    uint8_t qwidget_pad[0x08];
+    QWidgetData *data; // +0x10, total QWidget size 0x14
+    virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
+    virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void setVisible(bool visible); // +0x34 (slot 13)
+    inline void show() { setVisible(true); }
+    inline void hide() { setVisible(false); }
+    inline bool isEnabled() const { return !(data->widget_attributes & 1); }
+    void move(const QPoint &p);
+    inline void move(int x, int y) { move(QPoint(x, y)); }
+    void setEnabled(bool enabled);
+    void setStyleSheet(const QString &styleSheet);
+    void update();
+    void repaint();
+    bool close();
+};
+
+class QTextEdit : public QWidget {
+public:
+    void append(const QString &text);
+};
+
+class QLineEdit : public QWidget {
+public:
+    QString text() const;
+};
+
+class QAbstractButton : public QWidget {
+public:
+    void setText(const QString &text);
+};
+
+class QMovie : public QObject {
+public:
+    enum MovieState {
+        NotRunning = 0,
+        Paused = 1,
+        Running = 2
+    };
+    void setFileName(const QString &fileName);
+    MovieState state() const;
+    void start();
+    void stop();
+};
+
+class QLabel : public QWidget {
+public:
+    void setText(const QString &text);
+    void setMovie(QMovie *movie);
+};
+
+class QLayout : public QObject {
+public:
+    void update();
+};
+
+class QGridLayout : public QLayout {
+public:
+    void addWidget(QWidget *w, int row, int column, Qt::Alignment alignment = 0);
+};
+
+namespace ffsdk {
+class Mutex {
+public:
+    uint8_t pad[0x18];
+    void lock();
+    void unlock();
+};
+class MutexLocker {
+public:
+    Mutex *m_mutex;
+    MutexLocker(Mutex *m);
+    ~MutexLocker();
+};
+}
+
+class Config {
+public:
+    void setGuideStatus(bool status);
+    void setInternalFilter(bool enabled);
+    void setExternalFilter(bool enabled);
+    bool getAutoCalibratonEveryPrint();
+};
+
+class GetConfigFile {
+public:
+    Config *configFile();
+};
+extern GetConfigFile *getConfigFile();
+
+struct FanInfoData {
+    bool b0;
+    bool b1;
+    bool b2;
+    bool b3;
+    bool ledOn;     // +0x04
+    bool tvocFanOn; // +0x05
+};
+
+class FanRunInfo {
+public:
+    uint8_t pad[0x24];
+    FanRunInfo();
+    ~FanRunInfo();
+    void initFanInfo();
+    FanInfoData *getFanInfo();
+
+    static ffsdk::Mutex m_mutex;
+    static std::unique_ptr<FanRunInfo> m_instance;
+    static FanRunInfo *getInstance() {
+        if (!m_instance) {
+            ffsdk::MutexLocker locker(&m_mutex);
+            if (!m_instance) {
+                m_instance.reset(new FanRunInfo());
+            }
+        }
+        return m_instance.get();
+    }
+};
+
+class PolarClient {
+public:
+    void setPolarPrinterJobId(std::string jobId);
+};
+
+class GuiderPrintState : public QWidget {
+public:
+    uint8_t gps_pad[0x04]; // total 0x18 = 24B
+    GuiderPrintState(QWidget *parent, bool flag);
+    void setLabelText(QString text);
+    static GuiderPrintState *instGuiderPrintState;
+};
+
+class WaitMovieDialog : public QWidget {
+public:
+    uint8_t wmd_pad[0x14]; // total 0x28 = 40B
+    WaitMovieDialog(QString text, QWidget *parent = 0);
+    void setLabelText(QString text);
+    static WaitMovieDialog *instWaitMovieDialog;
+};
+
+enum Icon_Type {
+    ICON_TYPE_0 = 0,
+    ICON_TYPE_1 = 1
+};
+
+class ConfirmDialog : public QWidget {
+public:
+    uint8_t cd_pad[0x04]; // total 0x18 = 24B
+    ConfirmDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
+    static ConfirmDialog *instConfirmDialog;
+};
+
+enum ShowFilesFromWhere {
+    SHOW_FILES_LOCAL = 1
+};
+
+class ShowFileList : public QWidget {
+public:
+    uint8_t sfl_pad[0xc8]; // total 0xdc = 220B
+    ShowFileList(ShowFilesFromWhere where, QWidget *parent = 0);
+    static ShowFileList *instShowFileList;
+};
+
+class Settings : public QWidget {
+public:
+    uint8_t set_pad[0x1e4]; // total 0x1f8 = 504B
+    Settings(QWidget *parent = 0);
+    void appDoCircleFanControl(std::string inner, std::string outer);
+    void appDoCalibration(std::string a, std::string b);
+    static Settings *instSettings;
+};
+
+class Filament : public QWidget {
+public:
+    uint8_t fil_pad[0x08]; // total 0x1c = 28B
+    Filament(QWidget *parent = 0);
+    static Filament *instFilament;
+};
+
+class Home : public QWidget {
+public:
+    uint8_t home_pad[0x14]; // total 0x28 = 40B
+    Home(QWidget *parent = 0);
+    static Home *instHome;
+};
+
+namespace Ui {
+class MachineInfo;
+}
+
+class MachineInfo : public QWidget {
+public:
+    Ui::MachineInfo *ui;   // +0x14
+    uint8_t mi_pad[0x08];  // total 0x20 = 32B
+    MachineInfo(QWidget *parent = 0);
+    static MachineInfo *instMachineInfo;
+    static const QMetaObject staticMetaObject;
+    static inline QString tr(const char *s, const char *c = 0) {
+        return staticMetaObject.tr(s, c);
+    }
+    void initWidget();
+    void doTranslationLabel();
+};
+
+class Print;
+extern Print *g_instPrint;
+
+enum APIType {
+    API_TYPE_0 = 0
+};
+
+class SerialObject {
+public:
+    QString sendGcodeCmd(QString cmd, bool wait, APIType api, bool b1, bool b2);
+    void openInternalLoopFan();
+    void openExternalLoopFan();
+    void closeLoopFan();
+    float getBedRealTemp();
+    void setPlatformHeat(int temp);
+    bool checkLevelPinStatus();
+    QString cmdBedCalibration();
+    void homeManager(bool x, bool y, bool z);
+};
+
+enum MainWidget {
+    MAIN_WIDGET_HOME = 0,
+    MAIN_WIDGET_BUILD = 1
+};
+
+struct CameraOpArg {
+    class MainWindow *mw;
+    bool open;
+};
+extern void *cameraOpThread(void *arg);
+
+namespace Ui {
+class MainWindow {
+public:
+    QWidget *w_00;
+    QWidget *w_04;
+    QWidget *w_08;
+    QWidget *w_0c;
+    QWidget *btnChinese;    // +0x10
+    QWidget *btnEnglish;    // +0x14
+    QWidget *btnJapanese;   // +0x18
+    QWidget *btnGerman;     // +0x1c
+    QWidget *btnFrence;     // +0x20
+    QWidget *btnSpanish;    // +0x24
+    QWidget *btnKorean;     // +0x28
+    QWidget *btnItaliano;   // +0x2c
+    QWidget *btnPortuguese; // +0x30
+    QWidget *btnTurkish;    // +0x34
+    QWidget *btnRussian;    // +0x38
+    QWidget *btnChineseTra; // +0x3c
+    QWidget *btnPolish;     // +0x40
+    QWidget *w_44;
+    QWidget *w_48;
+    QWidget *w_4c;
+    QWidget *w_50;
+    QGridLayout *gridLayout; // +0x54
+    QWidget *w_58;
+    uint8_t pad_5c[0x28];
+    QWidget *w_84;
+    QWidget *btnHome; // +0x88
+    QWidget *w_8c;    // btnSettings
+    QWidget *w_90;    // btnFilament
+    QWidget *w_94;    // btnCalibration
+    QWidget *w_98;    // btnBuild
+    QWidget *w_9c;    // btnInfo
+};
+
+class MoreInfo {
+public:
+    uint8_t pad_00[0x08];
+    QTextEdit *textEdit;   // +0x08
+    uint8_t pad_0c[0x154];
+    QLineEdit *xySpeedEdit; // +0x160
+};
+
+class MachineInfo {
+public:
+    uint8_t pad_00[0x0c];
+    QAbstractButton *btnSound;          // +0x0c
+    uint8_t pad_10[0x08];
+    QAbstractButton *btnFilamentDetect; // +0x18
+    uint8_t pad_1c[0x08];
+    QAbstractButton *btnAutoShutdown;   // +0x24
+    uint8_t pad_28[0x08];
+    QAbstractButton *btnLanguage;       // +0x30
+    uint8_t pad_34[0x0c];
+    QAbstractButton *btnLcdProtect;     // +0x40
+    uint8_t pad_44[0x08];
+    QAbstractButton *btnFactoryReset2;  // +0x4c
+    uint8_t pad_50[0x0c];
+    QAbstractButton *btnName;           // +0x5c
+    uint8_t pad_60[0x0c];
+    QAbstractButton *btnFirmwareUpdate; // +0x6c
+    uint8_t pad_70[0x0c];
+    QAbstractButton *btnMyAccount;      // +0x7c
+    uint8_t pad_80[0x08];
+    QAbstractButton *btnPrinterPos;     // +0x88
+    uint8_t pad_8c[0x0c];
+    QAbstractButton *btnNozzleModel;    // +0x98
+    uint8_t pad_9c[0x08];
+    QAbstractButton *btnMachineInfo;    // +0xa4
+    uint8_t pad_a8[0x18];
+    QAbstractButton *btnFactoryReset;   // +0xc0
+    uint8_t pad_c4[0x08];
+    QAbstractButton *btnAfterSales;     // +0xcc
+    uint8_t pad_d0[0x08];
+    QAbstractButton *btnMaintenance;    // +0xd8
+    uint8_t pad_dc[0x08];
+    QAbstractButton *btnLicense;        // +0xe4
+    uint8_t pad_e8[0x08];
+    QAbstractButton *btnCopyLogs;       // +0xf0
+    uint8_t pad_f4[0x0c];
+    QAbstractButton *btnLevelSensor;    // +0x100
+    uint8_t pad_104[0x08];
+    QAbstractButton *btnUploadLogs;     // +0x10c
+};
+
+class GuiderWifi {
+public:
+    uint8_t pad_00[0x34];
+    QWidget *btn_34; // +0x34
+};
+
+class Print {
+public:
+    uint8_t pad_00[0xe8];
+    QWidget *stepIcon_e8;  // +0xe8
+    uint8_t pad_ec[0x04];
+    QLabel *stepLabel1;    // +0xf0
+    QLabel *stepLabel2;    // +0xf4
+    QLabel *stepLabel3;    // +0xf8
+    QLabel *stepLabel4;    // +0xfc
+    uint8_t pad_100[0x04];
+    QWidget *stepLine_104; // +0x104
+    uint8_t pad_108[0x0c];
+    QWidget *btnLed;       // +0x114
+    uint8_t pad_118[0x04];
+    QLabel *tvocLabel;     // +0x11c
+};
+}
+
+class MainWindow : public QWidget {
+public:
+    SerialObject *m_serial;        // +0x14
+    uint8_t mw_pad00[0x10];
+    int m_state28;                 // +0x28
+    uint8_t mw_pad01[0x34];
+    ffsdk::Mutex m_mutex60;        // +0x60 (size 0x18)
+    ffsdk::Mutex m_mutex78;        // +0x78 (size 0x18)
+    uint8_t mw_pad02[0xe4];
+    pthread_mutex_t m_cameraMutex; // +0x174 (size 0x18)
+    bool m_cameraBusy;             // +0x18c
+    uint8_t mw_pad0b[0x0b];
+    Ui::MainWindow *ui;            // +0x198
+    MainWidget m_curWidget;        // +0x19c
+    uint8_t mw_pad0c[0x09];
+    bool m_usbMounted;             // +0x1a9
+    uint8_t mw_pad1[0x26];
+    bool m_fanRunInfoInited;       // +0x1d0
+    uint8_t mw_pad4[0x9b];
+    pthread_mutex_t m_mutex26c;    // +0x26c
+    uint8_t mw_pad5[0x54];
+    PolarClient *m_polarClient;    // +0x2d8
+
+    static MainWindow *instMainWindow;
+    static const QMetaObject staticMetaObject;
+    static inline QString tr(const char *s, const char *c = 0) {
+        return staticMetaObject.tr(s, c);
+    }
+
+    float getTvocValue();
+    void setOpenLed(bool open);
+    void on_settings_clicked();
+    void showMainIcon(MainWidget w);
+    void closeHomeWidget();
+    void closeFileListWidget();
+    void closeSettingsWidget();
+    void closeFilamentWidget();
+    void closeInfoWidget();
+    void changeMainwindow(MainWidget w);
+    void sigCameraOpFinished(bool isOpen, bool ok);
+    void initFanRunInfo();
+    void setLocalPrintJobId(std::string jobId);
+    void guiderDropPrintLevel();
+    void guiderCompleteGoBuild();
+    int openCamera();
+    void mainDoCircleFanControl(std::string inner, std::string outer);
+    void mainDoCalibration(std::string a, std::string b);
+
+    void on_btnChinese_pressed();
+    void on_btnEnglish_pressed();
+    void on_btnJapanese_pressed();
+    void on_btnGerman_pressed();
+    void on_btnFrence_pressed();
+    void on_btnSpanish_pressed();
+    void on_btnKorean_pressed();
+    void on_btnItaliano_pressed();
+    void on_btnPortuguese_pressed();
+    void on_btnTurkish_pressed();
+    void on_btnRussian_pressed();
+    void on_btnChineseTra_pressed();
+    void on_btnPolish_pressed();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000458c4
+// SYMBOL: _ZN10MainWindow18setLocalPrintJobIdESs
+void MainWindow::setLocalPrintJobId(std::string jobId)
+{
+    if (m_polarClient) {
+        m_polarClient->setPolarPrinterJobId(jobId);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00044a88
+// SYMBOL: _ZN10MainWindow20guiderDropPrintLevelEv
+void MainWindow::guiderDropPrintLevel()
+{
+    ui->w_4c->hide();
+    ui->w_04->show();
+    ui->w_04->move(0, 0);
+    ui->w_4c->move(0, 0);
+    ui->w_44->hide();
+    ui->w_48->hide();
+    ui->w_08->hide();
+    if (!GuiderPrintState::instGuiderPrintState) {
+        GuiderPrintState::instGuiderPrintState = new GuiderPrintState(this, false);
+    }
+    GuiderPrintState::instGuiderPrintState->setLabelText(tr("Guider have been completed."));
+    GuiderPrintState::instGuiderPrintState->show();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000589b4
+// SYMBOL: _ZN10MainWindow21guiderCompleteGoBuildEv
+void MainWindow::guiderCompleteGoBuild()
+{
+    getConfigFile()->configFile()->setGuideStatus(false);
+    ui->w_58->show();
+    ui->w_84->show();
+    ui->w_4c->show();
+    ui->w_04->hide();
+    ui->w_4c->move(0, 0);
+    ui->w_98->show();
+    ui->w_90->show();
+    ui->w_8c->show();
+    ui->w_9c->show();
+    ui->w_94->hide();
+    pthread_mutex_lock(&m_mutex26c);
+    if (m_curWidget != MAIN_WIDGET_BUILD) {
+        m_curWidget = MAIN_WIDGET_BUILD;
+        changeMainwindow(MAIN_WIDGET_BUILD);
+        update();
+    }
+    pthread_mutex_unlock(&m_mutex26c);
+}
+
+void __attribute__((used)) _qdebug_func_anchor()
+{
+    QDebug(QtDebugMsg) << __func__;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00057ce8
+// SYMBOL: _ZN10MainWindow12showMainIconE10MainWidget
+void MainWindow::showMainIcon(MainWidget w)
+{
+    switch (w) {
+    case 0:
+        QDebug(QtDebugMsg) << __func__ << "Main_Home";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home_c.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        } else {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        break;
+    case 1:
+        QDebug(QtDebugMsg) << __func__ << "Main_Build";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build_c.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        } else {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        break;
+    case 2:
+        QDebug(QtDebugMsg) << __func__ << "Main_Settings";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings_c.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        } else {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        break;
+    case 3:
+        QDebug(QtDebugMsg) << __func__ << "Main_Filament";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_c.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        } else {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        break;
+    case 4:
+        QDebug(QtDebugMsg) << __func__ << "Main_Calibration";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            QDebug(QtDebugMsg) << " calibration isEnabled = true";
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_c.png);}");
+        } else {
+            QDebug(QtDebugMsg) << " calibration isEnabled = false";
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        break;
+    case 5:
+        QDebug(QtDebugMsg) << __func__ << "Main_Info";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        } else {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info_c.png);}");
+        break;
+    default:
+        QDebug(QtDebugMsg) << __func__ << "Main_Default";
+        ui->btnHome->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/home_c.png);}");
+        ui->w_98->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/build.png);}");
+        ui->w_8c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/settings.png);}");
+        if (ui->w_90->isEnabled()) {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament.png);}");
+        } else {
+            ui->w_90->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/filament_d.png);}");
+        }
+        if (ui->w_94->isEnabled()) {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration.png);}");
+        } else {
+            ui->w_94->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/calibration_d.png);}");
+        }
+        ui->w_9c->setStyleSheet("QToolButton{border:0px;background-color:#303030;background-image: url(:/res/icon/home/info.png);}");
+        break;
+    }
+    update();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00058778
+// SYMBOL: _ZN10MainWindow16changeMainwindowE10MainWidget
+void MainWindow::changeMainwindow(MainWidget w)
+{
+    showMainIcon(w);
+    switch (w) {
+    case 0:
+        closeFileListWidget();
+        closeSettingsWidget();
+        closeFilamentWidget();
+        closeInfoWidget();
+        if (g_instPrint != 0) {
+            closeHomeWidget();
+            reinterpret_cast<QWidget *>(g_instPrint)->show();
+            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(g_instPrint), 1, 1);
+        } else {
+            if (!Home::instHome) {
+                Home::instHome = new Home(0);
+            }
+            Home::instHome->show();
+            ui->gridLayout->addWidget(Home::instHome, 1, 1);
+        }
+        break;
+    case 1:
+        if (g_instPrint != 0) {
+            reinterpret_cast<QWidget *>(g_instPrint)->hide();
+        }
+        closeHomeWidget();
+        closeSettingsWidget();
+        closeFilamentWidget();
+        closeInfoWidget();
+        if (!ShowFileList::instShowFileList) {
+            ShowFileList::instShowFileList = new ShowFileList(SHOW_FILES_LOCAL, 0);
+        }
+        ShowFileList::instShowFileList->show();
+        ui->gridLayout->addWidget(ShowFileList::instShowFileList, 1, 1);
+        break;
+    case 2:
+        if (g_instPrint != 0) {
+            reinterpret_cast<QWidget *>(g_instPrint)->hide();
+        }
+        closeHomeWidget();
+        closeFileListWidget();
+        closeFilamentWidget();
+        closeInfoWidget();
+        if (!Settings::instSettings) {
+            Settings::instSettings = new Settings(0);
+        }
+        Settings::instSettings->show();
+        ui->gridLayout->addWidget(Settings::instSettings, 1, 1);
+        break;
+    case 3:
+        if (g_instPrint != 0) {
+            reinterpret_cast<QWidget *>(g_instPrint)->hide();
+        }
+        closeHomeWidget();
+        closeFileListWidget();
+        closeSettingsWidget();
+        closeInfoWidget();
+        if (!Filament::instFilament) {
+            Filament::instFilament = new Filament(0);
+        }
+        Filament::instFilament->show();
+        ui->gridLayout->addWidget(Filament::instFilament, 1, 1);
+        break;
+    case 4:
+        break;
+    case 5:
+        if (g_instPrint != 0) {
+            reinterpret_cast<QWidget *>(g_instPrint)->hide();
+        }
+        closeHomeWidget();
+        closeFileListWidget();
+        closeSettingsWidget();
+        closeFilamentWidget();
+        if (!MachineInfo::instMachineInfo) {
+            MachineInfo::instMachineInfo = new MachineInfo(0);
+        }
+        MachineInfo::instMachineInfo->show();
+        ui->gridLayout->addWidget(MachineInfo::instMachineInfo, 1, 1);
+        break;
+    default:
+        closeFileListWidget();
+        closeSettingsWidget();
+        closeFilamentWidget();
+        closeInfoWidget();
+        if (g_instPrint != 0) {
+            closeHomeWidget();
+            reinterpret_cast<QWidget *>(g_instPrint)->show();
+            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(g_instPrint), 1, 1);
+        } else {
+            if (!Home::instHome) {
+                Home::instHome = new Home(0);
+            }
+            Home::instHome->show();
+            ui->gridLayout->addWidget(Home::instHome, 1, 1);
+        }
+        break;
+    }
+    ui->gridLayout->update();
+    update();
+}
+
+static const char *LANG_STYLE_GRAY = "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;";
+static const char *LANG_STYLE_BLUE = "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;";
+
+// ADDRESS: FIRMWAREEXE 0x00046bec
+// SYMBOL: _ZN10MainWindow21on_btnChinese_pressedEv
+void MainWindow::on_btnChinese_pressed()
+{
+    ui->btnEnglish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnJapanese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnSpanish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnGerman->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnFrence->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnKorean->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChinese->setStyleSheet(LANG_STYLE_BLUE);
+    ui->btnItaliano->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPortuguese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnTurkish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPolish->setStyleSheet(LANG_STYLE_GRAY);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00046e0c
+// SYMBOL: _ZN10MainWindow21on_btnEnglish_pressedEv
+void MainWindow::on_btnEnglish_pressed()
+{
+    ui->btnChinese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnJapanese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnSpanish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnGerman->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnFrence->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnKorean->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnEnglish->setStyleSheet(LANG_STYLE_BLUE);
+    ui->btnItaliano->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPortuguese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnTurkish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPolish->setStyleSheet(LANG_STYLE_GRAY);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004702c
+// SYMBOL: _ZN10MainWindow22on_btnJapanese_pressedEv
+void MainWindow::on_btnJapanese_pressed()
+{
+    ui->btnEnglish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChinese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnSpanish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnGerman->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnFrence->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnKorean->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnJapanese->setStyleSheet(LANG_STYLE_BLUE);
+    ui->btnItaliano->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPortuguese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnTurkish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPolish->setStyleSheet(LANG_STYLE_GRAY);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004724c
+// SYMBOL: _ZN10MainWindow20on_btnGerman_pressedEv
+void MainWindow::on_btnGerman_pressed()
+{
+    ui->btnEnglish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChinese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnSpanish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnJapanese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnFrence->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnKorean->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnGerman->setStyleSheet(LANG_STYLE_BLUE);
+    ui->btnItaliano->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPortuguese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnTurkish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPolish->setStyleSheet(LANG_STYLE_GRAY);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004746c
+// SYMBOL: _ZN10MainWindow20on_btnFrence_pressedEv
+void MainWindow::on_btnFrence_pressed()
+{
+    ui->btnEnglish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChinese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnSpanish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnJapanese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnGerman->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnKorean->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnFrence->setStyleSheet(LANG_STYLE_BLUE);
+    ui->btnItaliano->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPortuguese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnTurkish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPolish->setStyleSheet(LANG_STYLE_GRAY);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004768c
+// SYMBOL: _ZN10MainWindow21on_btnSpanish_pressedEv
+void MainWindow::on_btnSpanish_pressed()
+{
+    ui->btnEnglish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChinese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnGerman->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnJapanese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnFrence->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnKorean->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnSpanish->setStyleSheet(LANG_STYLE_BLUE);
+    ui->btnItaliano->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPortuguese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnTurkish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPolish->setStyleSheet(LANG_STYLE_GRAY);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000478ac
+// SYMBOL: _ZN10MainWindow20on_btnKorean_pressedEv
+void MainWindow::on_btnKorean_pressed()
+{
+    ui->btnEnglish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChinese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnGerman->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnJapanese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnFrence->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnSpanish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnKorean->setStyleSheet(LANG_STYLE_BLUE);
+    ui->btnItaliano->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPortuguese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnTurkish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPolish->setStyleSheet(LANG_STYLE_GRAY);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00047acc
+// SYMBOL: _ZN10MainWindow22on_btnItaliano_pressedEv
+void MainWindow::on_btnItaliano_pressed()
+{
+    ui->btnEnglish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChinese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnGerman->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnJapanese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnFrence->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnSpanish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnKorean->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnItaliano->setStyleSheet(LANG_STYLE_BLUE);
+    ui->btnPortuguese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnTurkish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPolish->setStyleSheet(LANG_STYLE_GRAY);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00047cec
+// SYMBOL: _ZN10MainWindow24on_btnPortuguese_pressedEv
+void MainWindow::on_btnPortuguese_pressed()
+{
+    ui->btnEnglish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChinese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnGerman->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnJapanese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnFrence->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnSpanish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnKorean->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnItaliano->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPortuguese->setStyleSheet(LANG_STYLE_BLUE);
+    ui->btnTurkish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPolish->setStyleSheet(LANG_STYLE_GRAY);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00047f0c
+// SYMBOL: _ZN10MainWindow21on_btnTurkish_pressedEv
+void MainWindow::on_btnTurkish_pressed()
+{
+    ui->btnEnglish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChinese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnGerman->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnJapanese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnFrence->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnSpanish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnKorean->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnItaliano->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPortuguese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnTurkish->setStyleSheet(LANG_STYLE_BLUE);
+    ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPolish->setStyleSheet(LANG_STYLE_GRAY);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004812c
+// SYMBOL: _ZN10MainWindow21on_btnRussian_pressedEv
+void MainWindow::on_btnRussian_pressed()
+{
+    ui->btnEnglish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChinese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnGerman->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnJapanese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnFrence->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnSpanish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnKorean->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnItaliano->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPortuguese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnTurkish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnRussian->setStyleSheet(LANG_STYLE_BLUE);
+    ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPolish->setStyleSheet(LANG_STYLE_GRAY);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004834c
+// SYMBOL: _ZN10MainWindow24on_btnChineseTra_pressedEv
+void MainWindow::on_btnChineseTra_pressed()
+{
+    ui->btnEnglish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChinese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnGerman->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnJapanese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnFrence->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnSpanish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnKorean->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnItaliano->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPortuguese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnTurkish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChineseTra->setStyleSheet(LANG_STYLE_BLUE);
+    ui->btnPolish->setStyleSheet(LANG_STYLE_GRAY);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004856c
+// SYMBOL: _ZN10MainWindow20on_btnPolish_pressedEv
+void MainWindow::on_btnPolish_pressed()
+{
+    ui->btnEnglish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChinese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnGerman->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnJapanese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnFrence->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnSpanish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnKorean->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnItaliano->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPortuguese->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnTurkish->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
+    ui->btnPolish->setStyleSheet(LANG_STYLE_BLUE);
+}
+
+// ============================================================
+// MoreInfo
+// ============================================================
+
+class MoreInfo : public QWidget {
+public:
+    Ui::MoreInfo *ui;            // +0x14
+    SerialObject *m_serial;      // +0x18
+    uint8_t mi_pad0[0x01];
+    bool m_extruderHeaterFanOff; // +0x1d
+    uint8_t mi_pad1[0x03];
+    bool m_pcbFanOn;             // +0x21
+    uint8_t mi_pad2[0x01];
+    bool m_xyStop;               // +0x23
+
+    static const QMetaObject staticMetaObject;
+    static inline QString tr(const char *s, const char *c = 0) {
+        return staticMetaObject.tr(s, c);
+    }
+
+    void on_pcbFan_clicked();
+    void on_putCfg_clicked();
+    void on_getCfg_clicked();
+    void on_extruderHeaterFan_clicked();
+    void on_xyStart_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000901e8
+// SYMBOL: _ZN8MoreInfo17on_pcbFan_clickedEv
+void MoreInfo::on_pcbFan_clicked()
+{
+    if (m_pcbFanOn) {
+        QString ret = m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=pcb_fan SPEED=0", true, API_TYPE_0, false, false);
+        ui->textEdit->append("PCB Fan ->" + ret);
+    } else {
+        QString ret = m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=pcb_fan SPEED=1", true, API_TYPE_0, false, false);
+        ui->textEdit->append("PCB Fan ->" + ret);
+    }
+    m_pcbFanOn = !m_pcbFanOn;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008ef48
+// SYMBOL: _ZN8MoreInfo17on_putCfg_clickedEv
+void MoreInfo::on_putCfg_clicked()
+{
+    if (!MainWindow::instMainWindow->m_usbMounted) {
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, tr("Please insert USB Disk !"), tr("Ok"), 0);
+        ConfirmDialog::instConfirmDialog->show();
+        return;
+    }
+    if (!WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(tr("Copying logs,please wait..."), 0);
+    } else {
+        WaitMovieDialog::instWaitMovieDialog->setLabelText(tr("Copying logs,please wait..."));
+    }
+    WaitMovieDialog::instWaitMovieDialog->show();
+    repaint();
+    QCoreApplication::processEvents();
+    system("cp /media/printer.cfg /opt/config/printer.cfg");
+    system("cp /media/printer.base.cfg /opt/config/printer.base.cfg");
+    sync();
+    sleep(2);
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
+    }
+    repaint();
+    QCoreApplication::processEvents();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008edb4
+// SYMBOL: _ZN8MoreInfo17on_getCfg_clickedEv
+void MoreInfo::on_getCfg_clicked()
+{
+    if (!MainWindow::instMainWindow->m_usbMounted) {
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, tr("Please insert USB Disk !"), tr("Ok"), 0);
+        ConfirmDialog::instConfirmDialog->show();
+        return;
+    }
+    if (!WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(tr("Copying config,please wait..."), 0);
+    } else {
+        WaitMovieDialog::instWaitMovieDialog->setLabelText("Copying config,please wait...");
+    }
+    WaitMovieDialog::instWaitMovieDialog->show();
+    repaint();
+    QCoreApplication::processEvents();
+    system("cp /opt/config/printer.cfg /media/printer.cfg");
+    system("cp /opt/config/printer.base.cfg /media/printer.base.cfg");
+    system("cp /opt/config/levelPrint.cfg /media/levelPrint.cfg");
+    sync();
+    sleep(2);
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
+    }
+    repaint();
+    QCoreApplication::processEvents();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008f258
+// SYMBOL: _ZN8MoreInfo18on_xyStart_clickedEv
+void MoreInfo::on_xyStart_clicked()
+{
+    m_xyStop = false;
+    m_serial->sendGcodeCmd("G1 X105 Y105 F" + ui->xySpeedEdit->text(), true, API_TYPE_0, false, false);
+    m_serial->sendGcodeCmd("G1 X105 Y-105 F" + ui->xySpeedEdit->text(), true, API_TYPE_0, false, false);
+    m_serial->sendGcodeCmd("G1 X-105 Y-105 F" + ui->xySpeedEdit->text(), true, API_TYPE_0, false, false);
+    m_serial->sendGcodeCmd("G1 X-105 Y105 F" + ui->xySpeedEdit->text(), true, API_TYPE_0, false, false);
+    m_serial->sendGcodeCmd("G1 X105 Y105 F" + ui->xySpeedEdit->text(), true, API_TYPE_0, false, false);
+    m_serial->sendGcodeCmd("G1 X-105 Y-105 F" + ui->xySpeedEdit->text(), true, API_TYPE_0, false, false);
+    m_serial->sendGcodeCmd("G1 X-105 Y105 F" + ui->xySpeedEdit->text(), true, API_TYPE_0, false, false);
+    m_serial->sendGcodeCmd("G1 X105 Y-105 F" + ui->xySpeedEdit->text(), true, API_TYPE_0, false, false);
+    QTimer::singleShot(1000, this, "1slot_xyTest()");
+}
+
+// ============================================================
+// MachineInfo
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x0019c134
+// SYMBOL: _ZN11MachineInfo18doTranslationLabelEv
+void MachineInfo::doTranslationLabel()
+{
+    ui->btnFirmwareUpdate->setText(tr("Firmware update"));
+    ui->btnCopyLogs->setText(tr("Copy logs"));
+    ui->btnName->setText(tr("Name"));
+    ui->btnLanguage->setText(tr("Language"));
+    ui->btnFactoryReset->setText(tr("Factory reset"));
+    ui->btnMachineInfo->setText(tr("Machine Info"));
+    ui->btnLicense->setText(tr("License"));
+    ui->btnAutoShutdown->setText(tr("Auto shut down"));
+    ui->btnSound->setText(tr("Sound"));
+    ui->btnFilamentDetect->setText(tr("Filament detect"));
+    ui->btnMaintenance->setText(tr("Maintenance guide"));
+    ui->btnAfterSales->setText(tr("After-sales support"));
+    ui->btnLevelSensor->setText(tr("Level sensor"));
+    ui->btnFactoryReset2->setText(tr("Factory reset"));
+    ui->btnMyAccount->setText(tr("My account"));
+    ui->btnPrinterPos->setText(tr("Printer position"));
+    ui->btnNozzleModel->setText(tr("Nozzle model"));
+    ui->btnLcdProtect->setText(tr("LCD Protect"));
+    ui->btnUploadLogs->setText(tr("Upload logs"));
+    initWidget();
+}
+
+// ============================================================
+// buzzerPlay
+// ============================================================
+
+struct PthreadMutexGuard {
+    pthread_mutex_t &m;
+    inline explicit PthreadMutexGuard(pthread_mutex_t &mtx) : m(mtx) {
+        pthread_mutex_lock(&m);
+    }
+    inline ~PthreadMutexGuard() {
+        pthread_mutex_unlock(&m);
+    }
+};
+
+class buzzerPlay {
+public:
+    enum TuneId {
+        TUNE_0 = 0
+    };
+
+    std::string m_str0;             // +0x00
+    std::string m_devPath;          // +0x04
+    std::string m_str2;             // +0x08
+    std::string m_str3;             // +0x0c
+    bool m_isPlaying;               // +0x10
+    uint8_t bp_pad2[0x03];
+    std::queue<TuneId> m_queue;     // +0x14 (size 0x28)
+    pthread_t m_thread;             // +0x3c
+    pthread_mutex_t m_mutex;        // +0x40
+
+    buzzerPlay(std::string pwm);
+    ~buzzerPlay();
+    int play(TuneId id);
+    bool stop();
+};
+
+void __attribute__((used)) _buzzerPlay_pop_front_helper(std::deque<buzzerPlay::TuneId> &q)
+{
+    q.pop_front();
+    std::deque<buzzerPlay::TuneId> tmp;
+    (void)tmp;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001a919c
+// SYMBOL: _ZN10buzzerPlayC2ESs
+buzzerPlay::buzzerPlay(std::string pwm)
+    : m_isPlaying(false), m_queue(), m_thread(0)
+{
+    pthread_mutex_init(&m_mutex, 0);
+    if (pwm == "pwm6") {
+        m_str0 = "/sys/class/pwm/pwmchip0/export";
+        m_devPath = "/sys/class/pwm/pwmchip0/pwm6/enable";
+        m_str2 = "/sys/class/pwm/pwmchip0/pwm6/period";
+        m_str3 = "/sys/class/pwm/pwmchip0/pwm6/duty_cycle";
+    } else if (pwm == "pwm1") {
+        m_str0 = "/sys/class/pwm/pwmchip1/export";
+        m_devPath = "/sys/class/pwm/pwmchip1/pwm1/enable";
+        m_str2 = "/sys/class/pwm/pwmchip1/pwm1/period";
+        m_str3 = "/sys/class/pwm/pwmchip1/pwm1/duty_cycle";
+    } else if (pwm == "pwm2") {
+        m_str0 = "/sys/class/pwm/pwmchip2/export";
+        m_devPath = "/sys/class/pwm/pwmchip2/pwm2/enable";
+        m_str2 = "/sys/class/pwm/pwmchip2/pwm2/period";
+        m_str3 = "/sys/class/pwm/pwmchip2/pwm2/duty_cycle";
+    } else if (pwm == "pwm3") {
+        m_str0 = "/sys/class/pwm/pwmchip3/export";
+        m_devPath = "/sys/class/pwm/pwmchip3/pwm3/enable";
+        m_str2 = "/sys/class/pwm/pwmchip3/pwm3/period";
+        m_str3 = "/sys/class/pwm/pwmchip3/pwm3/duty_cycle";
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001a905c
+// SYMBOL: _ZN10buzzerPlayD1Ev
+buzzerPlay::~buzzerPlay()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x001a8f30
+// SYMBOL: _ZN10buzzerPlay4playENS_6TuneIdE
+int buzzerPlay::play(TuneId id)
+{
+    PthreadMutexGuard lock(m_mutex);
+    m_queue.push(id);
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001a97f8
+// SYMBOL: _ZN10buzzerPlay4stopEv
+bool buzzerPlay::stop()
+{
+    PthreadMutexGuard lock(m_mutex);
+    while (m_queue.size()) {
+        m_queue.pop();
+    }
+    if (m_isPlaying) {
+        m_isPlaying = false;
+        int fd = open(m_devPath.c_str(), O_RDWR);
+        write(fd, "0", 1);
+        pthread_cancel(m_thread);
+    }
+    return true;
+}
+
+// ============================================================
+// Print
+// ============================================================
+
+class Print : public QWidget {
+public:
+    uint8_t pr_pad0[0x18];
+    Ui::Print *ui;              // +0x2c
+    uint8_t pr_pad0b[0x30];
+    SerialObject *m_serial;     // +0x60
+    uint8_t pr_pad1[0x34];
+    bool m_autoCalibEveryPrint; // +0x98
+    uint8_t pr_pad1b[0x0d];
+    bool m_calibError;          // +0xa6
+    bool m_levelPinFail;        // +0xa7
+    uint8_t pr_pad2[0x08];
+    QMovie *m_tvocMovie;        // +0xb0
+    bool m_tvocGreen;           // +0xb4
+    bool m_tvocOrange;          // +0xb5
+
+    static const QMetaObject staticMetaObject;
+    static inline QString tr(const char *s, const char *c = 0) {
+        return staticMetaObject.tr(s, c);
+    }
+
+    void sig_autoCalibrationComplete();
+    std::string trim(const std::string &str);
+    std::string removeCommentPrefix(const std::string &line);
+    void checkTvocFan();
+    void initPrintStep();
+    void doAutoCalibration();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00131960
+// SYMBOL: _ZN5Print4trimERKSs
+std::string Print::trim(const std::string &str)
+{
+    if (str.empty()) {
+        return str;
+    }
+    std::string::const_iterator first = str.begin();
+    while (first != str.end() && std::isspace(static_cast<unsigned char>(*first))) {
+        ++first;
+    }
+    std::string::const_iterator last = str.end();
+    while ((last - 1) - first > 0 && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
+        --last;
+    }
+    return std::string(first, last);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0012f334
+// SYMBOL: _ZN5Print13initPrintStepEv
+void Print::initPrintStep()
+{
+    m_autoCalibEveryPrint = getConfigFile()->configFile()->getAutoCalibratonEveryPrint();
+    ui->stepLabel1->setText(tr("Homing"));
+    ui->stepLabel1->setStyleSheet("font:18px;border:0px;color:#FFFFFF;font-weight:bold;");
+    if (m_autoCalibEveryPrint) {
+        ui->stepLabel2->setText(tr("Calibration"));
+        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLabel3->setText(tr("Move to start position"));
+        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLabel4->setText(tr("Preheating"));
+        ui->stepLabel4->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLine_104->show();
+        ui->stepIcon_e8->show();
+        ui->stepLabel4->show();
+    } else {
+        ui->stepLabel2->setText(tr("Move to start position"));
+        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLabel3->setText(tr("Preheating"));
+        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->stepLine_104->hide();
+        ui->stepIcon_e8->hide();
+        ui->stepLabel4->hide();
+    }
+}
+
+// ============================================================
+// GuiderWifi
+// ============================================================
+
+namespace WIFINAMESPACE {
+class Wifi {
+public:
+    std::string getConfigCountry();
+    void writeCountryToConfig(const std::string &country);
+};
+}
+
+class GuiderWifi : public QWidget {
+public:
+    Ui::GuiderWifi *ui;          // +0x14
+    uint8_t gw_pad0[0x4c];
+    WIFINAMESPACE::Wifi *m_wifi; // +0x64
+
+    void doInitWifi();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00237600
+// SYMBOL: _ZN10GuiderWifi10doInitWifiEv
+void GuiderWifi::doInitWifi()
+{
+    ui->btn_34->setEnabled(false);
+    std::string country;
+    if (m_wifi) {
+        country = m_wifi->getConfigCountry();
+    }
+    system("echo \"ctrl_interface=DIR=/var/run/wpa_supplicant\" > /etc/wpa_supplicant.conf");
+    usleep(100);
+    system("echo \"update_config=1\" >> /etc/wpa_supplicant.conf");
+    if (m_wifi && !country.empty()) {
+        m_wifi->writeCountryToConfig(country);
+    }
+    sync();
+    ui->btn_34->setEnabled(true);
+    update();
+}

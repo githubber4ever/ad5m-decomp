@@ -1,0 +1,192 @@
+#define __NO_CTYPE 1
+#include <stdint.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+#include <math.h>
+#include <signal.h>
+#include <unistd.h>
+#include <iostream>
+#include <string>
+#include <vector>
+
+// ============================================================
+// 1. onWriteData (0x0025d530, 32B)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x0025d530
+// SYMBOL: _ZL11onWriteDataPvjjPSs
+static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_t nmemb, std::string *str)
+{
+    try {
+        size_t total = size * nmemb;
+        str->append(static_cast<const char *>(buffer), total);
+        return total;
+    } catch (...) {
+        return 0;
+    }
+}
+
+// ============================================================
+// 2. PowerSavingModeFile (0x0012b34c, 92B)
+// ============================================================
+
+class CPowerSavingModeFile {
+public:
+    CPowerSavingModeFile();
+    ~CPowerSavingModeFile();
+};
+
+int g_bss_pad_before_psm;
+static void __attribute__((used)) touch_bss_pad()
+{
+    g_bss_pad_before_psm = 1;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0012b34c
+// SYMBOL: _Z19PowerSavingModeFilev
+CPowerSavingModeFile &PowerSavingModeFile()
+{
+    static CPowerSavingModeFile instance;
+    return instance;
+}
+
+// ============================================================
+// 4. update_keys (0x0027c1c0, 146B)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x0027c1c0
+// SYMBOL: _ZL11update_keysPmPKji
+static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkeys, const unsigned int *pcrc_32_tab, int c)
+{
+    (*(pkeys + 0)) = (*(pcrc_32_tab + (((int)(*(pkeys + 0)) ^ (c)) & 0xff))) ^ ((*(pkeys + 0)) >> 8);
+    (*(pkeys + 1)) += (*(pkeys + 0)) & 0xff;
+    (*(pkeys + 1)) = (*(pkeys + 1)) * 134775813L + 1;
+    {
+        register int keyshift = (int)((*(pkeys + 1)) >> 24);
+        (*(pkeys + 2)) = (*(pcrc_32_tab + (((int)(*(pkeys + 2)) ^ (keyshift)) & 0xff))) ^ ((*(pkeys + 2)) >> 8);
+    }
+    return c;
+}
+
+// ============================================================
+// 5. AnalysisGcodeOffset (0x000a22bc, 164B)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x000a22bc
+// SYMBOL: _Z19AnalysisGcodeOffsetPKcS0_S0_Pc
+char *AnalysisGcodeOffset(const char *src, const char *startTag, const char *endTag, char *out)
+{
+    if (!src || !startTag || !out) {
+        puts("Error parameter: NULL");
+        return 0;
+    }
+    const char *p = strstr(src, startTag);
+    if (!p) {
+        return 0;
+    }
+    size_t lenSrc = strlen(src);
+    size_t lenStart = strlen(startTag);
+    size_t lenEnd = strlen(endTag);
+    if (lenSrc < lenStart + lenEnd) {
+        puts("Error paramenter: too long.");
+        return 0;
+    }
+    if (!strstr(p, endTag)) {
+        return strcpy(out, p + lenStart);
+    }
+    const char *q = p + lenStart;
+    const char *e = strstr(q, endTag);
+    return strncpy(out, q, strlen(q) - strlen(e));
+}
+
+// ============================================================
+// 6. ProgressCallback (0x001b09d0, 204B)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x001b09d0
+// SYMBOL: _Z16ProgressCallbackjxxPv
+void ProgressCallback(size_t increment, int64_t transfered, int64_t total, void *userData)
+{
+    std::cout << "ProgressCallback[" << userData << "] => " << increment << " ," << transfered << "," << total << std::endl;
+}
+
+// ============================================================
+// 7. IsIntersect (0x00243ed0, 364B)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x00243ed0
+// SYMBOL: _Z11IsIntersectdddddddd
+bool IsIntersect(double px1, double py1, double px2, double py2,
+                 double px3, double py3, double px4, double py4)
+{
+    bool flag = false;
+    double d = (px2 - px1) * (py4 - py3) - (py2 - py1) * (px4 - px3);
+    if (d != 0) {
+        double r = ((py1 - py3) * (px4 - px3) - (px1 - px3) * (py4 - py3)) / d;
+        double s = ((py1 - py3) * (px2 - px1) - (px1 - px3) * (py2 - py1)) / d;
+        if ((r >= 0) && (r <= 1) && (s >= 0) && (s <= 1)) {
+            flag = true;
+        }
+    }
+    return flag;
+}
+
+// ============================================================
+// 8. base64Decode (0x001b0778, 480B)
+// ============================================================
+
+extern const std::string base64_chars;
+
+static inline bool is_base64(unsigned char c)
+{
+    return ((isalnum)(c) || (c == '+') || (c == '/'));
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b0778
+// SYMBOL: _Z12base64DecodeRKSsRSs
+int base64Decode(const std::string &encoded_string, std::string &ret)
+{
+    int in_len = encoded_string.size();
+    int i = 0;
+    int j = 0;
+    int in_ = 0;
+    unsigned char char_array_4[4], char_array_3[3];
+
+    ret = "";
+    while (in_len-- && (encoded_string[in_] != '=') && is_base64(encoded_string[in_])) {
+        char_array_4[i++] = encoded_string[in_];
+        in_++;
+        if (i == 4) {
+            for (i = 0; i < 4; i++)
+                char_array_4[i] = base64_chars.find(char_array_4[i]);
+
+            char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
+            char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
+            char_array_3[2] = ((char_array_4[2] & 0x3) << 6) + char_array_4[3];
+
+            for (i = 0; i < 3; i++)
+                ret += char_array_3[i];
+            i = 0;
+        }
+    }
+
+    if (i) {
+        for (j = i; j < 4; j++)
+            char_array_4[j] = 0;
+
+        for (j = 0; j < 4; j++)
+            char_array_4[j] = base64_chars.find(char_array_4[j]);
+
+        char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
+        char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
+        char_array_3[2] = ((char_array_4[2] & 0x3) << 6) + char_array_4[3];
+
+        for (j = 0; j < i - 1; j++)
+            ret += char_array_3[j];
+    }
+
+    return 0;
+}

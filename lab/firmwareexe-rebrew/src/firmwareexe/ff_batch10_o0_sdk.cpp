@@ -1,0 +1,717 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
+#include <string.h>
+#include <errno.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <dirent.h>
+#include <pthread.h>
+#include <assert.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/wait.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <string>
+#include <vector>
+#include <functional>
+
+extern "C" {
+unsigned long crc32(unsigned long crc, const unsigned char *buf, unsigned int len);
+}
+
+namespace boost {
+
+namespace regex_constants {
+enum _match_flags {
+    match_default = 0
+};
+}
+
+template <class charT>
+struct cpp_regex_traits {};
+
+template <class charT, class implementationT = cpp_regex_traits<charT> >
+struct regex_traits {};
+
+template <class charT, class traits = regex_traits<charT> >
+class basic_regex {
+public:
+    uint8_t pad[8];
+    basic_regex(const charT *p, unsigned int f = 0);
+    ~basic_regex();
+};
+
+typedef basic_regex<char> regex;
+
+template <class BidiIterator>
+struct sub_match {
+    BidiIterator first;
+    BidiIterator second;
+    bool matched;
+    std::string str() const;
+};
+
+template <class BidiIterator, class Allocator = std::allocator<sub_match<BidiIterator> > >
+class match_results {
+public:
+    uint32_t pad[11];
+    explicit match_results(const Allocator &a = Allocator());
+    ~match_results();
+    const sub_match<BidiIterator> &operator[](int sub) const;
+};
+
+typedef match_results<std::string::const_iterator> smatch;
+
+template <class ST, class SA, class Allocator, class charT, class traits>
+bool regex_search(const std::basic_string<charT, ST, SA> &s,
+                  match_results<typename std::basic_string<charT, ST, SA>::const_iterator, Allocator> &m,
+                  const basic_regex<charT, traits> &e,
+                  regex_constants::_match_flags flags = regex_constants::match_default);
+
+} // namespace boost
+
+namespace ffsdk {
+
+class IOBase {
+public:
+    static int open(const char *path, int flags);
+    static void close(int fd);
+    static int read(int fd, void *buf, unsigned int len);
+    static int write(int fd, const void *buf, unsigned int len);
+};
+
+class Utils {
+public:
+    static bool isThreadExists(pthread_t tid);
+    static int createThread(pthread_t *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
+    static std::vector<std::string> split(const std::string &str);
+    static int killall(const std::string &name);
+    static int system(const std::string &cmd);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0027b0ac
+// SYMBOL: _ZN5ffsdk5Utils5splitERKSs
+std::vector<std::string> Utils::split(const std::string &str)
+{
+    std::vector<std::string> res;
+    size_t start = 0;
+    size_t end = 0;
+    while (end < str.size()) {
+        while (start < str.size() && isspace(str[start])) {
+            start++;
+        }
+        end = start + 1;
+        while (end < str.size() && !isspace(str[end])) {
+            end++;
+        }
+        res.push_back(str.substr(start, end - start));
+        start = end;
+    }
+    return res;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0027b65c
+// SYMBOL: _ZN5ffsdk5Utils7killallERKSs
+int Utils::killall(const std::string &name)
+{
+    DIR *dir = opendir("/proc");
+    if (dir == NULL) {
+        fprintf(stderr, "src/Utils.cpp[%d]: Utils: opendir '/proc' error, %s\n", 145, strerror(errno));
+        return -errno;
+    }
+    int ret = 0;
+    FILE *fp = NULL;
+    struct dirent *ent = NULL;
+    char path[256];
+    char procName[256];
+    char buf[4096];
+    while ((ent = readdir(dir)) != NULL) {
+        if (ent->d_type != DT_DIR || strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0) {
+            continue;
+        }
+        snprintf(path, sizeof(path), "/proc/%s/status", ent->d_name);
+        fp = fopen(path, "r");
+        if (fp != NULL) {
+            if (fgets(buf, sizeof(buf) - 1, fp) != NULL) {
+                sscanf(buf, "%*s%s", procName);
+                if (strcmp(name.c_str(), procName) == 0) {
+                    if (kill(atoi(ent->d_name), SIGKILL) != 0) {
+                        fprintf(stderr, "src/Utils.cpp[%d]: Utils: kill SIGKILL %s error, %s\n",
+                                166, name.c_str(), strerror(errno));
+                        ret = -errno;
+                    }
+                }
+            }
+            fclose(fp);
+        }
+    }
+    closedir(dir);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0027b8e4
+// SYMBOL: _ZN5ffsdk5Utils6systemERKSs
+int Utils::system(const std::string &cmd)
+{
+    if (cmd.empty()) {
+        return 0;
+    }
+    FILE *fp = popen(cmd.c_str(), "r");
+    if (fp == NULL) {
+        fprintf(stderr, "src/Utils.cpp[%d]: system: popen error, %s\n", 185, strerror(errno));
+        return -1;
+    }
+    char buf[4096];
+    while (fgets(buf, sizeof(buf), fp) != NULL) {
+    }
+    int status = pclose(fp);
+    if (status == -1) {
+        fprintf(stderr, "src/Utils.cpp[%d]: system: pclose error, %s\n", 194, strerror(errno));
+        return -1;
+    }
+    if (status != 0) {
+        fprintf(stderr, "src/Utils.cpp[%d]: system: cmd (%s) return status (%d), return value(%d)\n",
+                198, cmd.c_str(), status, WEXITSTATUS(status));
+        return -1;
+    }
+    return 0;
+}
+
+class ZipImpl {
+public:
+    int getFileCrc(const std::string &filename, unsigned char *buf, unsigned long size_buf, unsigned long &result_crc);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0027d4c4
+// SYMBOL: _ZN5ffsdk7ZipImpl10getFileCrcERKSsPhmRm
+int ZipImpl::getFileCrc(const std::string &filename, unsigned char *buf, unsigned long size_buf, unsigned long &result_crc)
+{
+    unsigned long calculate_crc = 0;
+    int err = 0;
+    unsigned long size_read = 0;
+    unsigned long total_read = 0;
+    FILE *fin = fopen(filename.c_str(), "rb");
+    if (fin == NULL) {
+        fprintf(stderr, "src/ZipImpl.cpp[%d]: fopen (%s) error\n", 318, filename.c_str());
+        return -1;
+    }
+    do {
+        err = 0;
+        size_read = fread(buf, 1, size_buf, fin);
+        if (size_read < size_buf && feof(fin) == 0) {
+            fprintf(stderr, "src/ZipImpl.cpp[%d]: error in reading %s\n", 326, filename.c_str());
+            err = -1;
+        }
+        if (size_read > 0) {
+            calculate_crc = crc32(calculate_crc, buf, size_read);
+        }
+        total_read += size_read;
+    } while ((err == 0) && (size_read > 0));
+    if (fin) {
+        fclose(fin);
+    }
+    result_crc = calculate_crc;
+    return err;
+}
+
+enum FileType {
+    TYPE_NONE = 0,
+    TYPE_FILE = 1,
+    TYPE_DIR = 2
+};
+
+struct AsyncCopyParam {
+    std::string src;
+    std::string dst;
+    std::function<void(int, int)> progressCb;
+    std::function<void(int)> finishCb;
+};
+
+extern void *asyncCopyThreadFunc(void *arg);
+
+class FileManager {
+public:
+    std::string m_src;
+    pthread_t m_thread;
+
+    static FileType type(const std::string &path);
+    static int _removeDir(const std::string &path, bool keepRoot);
+    static int copy(const std::string &src, const std::string &dst,
+                    const std::function<void(int, int)> &progressCb);
+    int asyncCopy(const std::string &dst,
+                  const std::function<void(int, int)> &progressCb,
+                  const std::function<void(int)> &finishCb);
+};
+
+// ADDRESS: FIRMWAREEXE 0x00273d44
+// SYMBOL: _ZN5ffsdk11FileManager9asyncCopyERKSsRKSt8functionIFviiEERKS3_IFviEE
+int FileManager::asyncCopy(const std::string &dst,
+                           const std::function<void(int, int)> &progressCb,
+                           const std::function<void(int)> &finishCb)
+{
+    if (Utils::isThreadExists(m_thread)) {
+        fprintf(stderr, "src/FileManager.cpp[%d]: FileManager: async thread is already running\n", 107);
+        return -EBUSY;
+    }
+    AsyncCopyParam *param = new AsyncCopyParam();
+    param->src = m_src;
+    param->dst = dst;
+    param->progressCb = progressCb;
+    param->finishCb = finishCb;
+    if (Utils::createThread(&m_thread, asyncCopyThreadFunc, param, 0x100000) != 0) {
+        fprintf(stderr, "src/FileManager.cpp[%d]: FileManager: create thread error, %s\n", 117, strerror(errno));
+        return -errno;
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00274494
+// SYMBOL: _ZN5ffsdk11FileManager10_removeDirERKSsb
+int FileManager::_removeDir(const std::string &path, bool keepRoot)
+{
+    int ret = 0;
+    FileType t = type(path);
+    if (t == TYPE_FILE) {
+        if (unlink(path.c_str()) != 0) {
+            fprintf(stderr, "src/FileManager.cpp[%d]: _removeDir: unlink file (%s) error, %s\n",
+                    264, path.c_str(), strerror(errno));
+            ret = -1;
+        }
+    } else if (t == TYPE_DIR) {
+        DIR *dir = opendir(path.c_str());
+        if (dir == NULL) {
+            fprintf(stderr, "src/FileManager.cpp[%d]: _removeDir: opendir (%s) error, %s\n",
+                    270, path.c_str(), strerror(errno));
+            ret = -1;
+        } else {
+            struct dirent *ent;
+            while ((ent = readdir(dir)) != NULL) {
+                if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0) {
+                    continue;
+                }
+                std::string sub = path + "/" + ent->d_name;
+                ret = _removeDir(sub, false);
+                if (ret != 0) {
+                    break;
+                }
+            }
+        }
+        closedir(dir);
+        if (!keepRoot && rmdir(path.c_str()) != 0) {
+            ret = -1;
+            fprintf(stderr, "src/FileManager.cpp[%d]: _removeDir: rmdir(%s) fail, %s\n",
+                    288, path.c_str(), strerror(errno));
+        }
+    }
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00274748
+// SYMBOL: _ZN5ffsdk11FileManager4copyERKSsS2_RKSt8functionIFviiEE
+int FileManager::copy(const std::string &src, const std::string &dst,
+                      const std::function<void(int, int)> &progressCb)
+{
+    int ret = 0;
+    FileType t = type(src);
+    if (t == TYPE_FILE) {
+        int inFd = IOBase::open(src.c_str(), O_RDONLY);
+        if (inFd <= 0) {
+            fprintf(stderr, "src/FileManager.cpp[%d]: open file (%s) fail: %s\n",
+                    312, src.c_str(), strerror(errno));
+            ret = -errno;
+        }
+        int outFd = IOBase::open(dst.c_str(), O_WRONLY | O_CREAT);
+        if (outFd <= 0) {
+            fprintf(stderr, "src/FileManager.cpp[%d]: open file (%s) fail: %s\n",
+                    317, dst.c_str(), strerror(errno));
+            ret = -errno;
+        }
+        if (inFd > 0 && outFd > 0) {
+            struct stat st;
+            if (fstat(inFd, &st) != 0) {
+                fprintf(stderr, "src/FileManager.cpp[%d]: stat file fail: %s\n", 323, strerror(errno));
+                ret = -errno;
+            } else {
+                int64_t total = st.st_size != 0 ? st.st_size : 1;
+                int64_t copied = 0;
+                char buf[16384];
+                while (true) {
+                    ret = IOBase::read(inFd, buf, sizeof(buf));
+                    if (ret <= 0) {
+                        break;
+                    }
+                    if (IOBase::write(outFd, buf, ret) != ret) {
+                        fprintf(stderr, "src/FileManager.cpp[%d]: write fail: %s\n", 334, strerror(errno));
+                        ret = -errno;
+                        break;
+                    }
+                    copied += ret;
+                    if (progressCb) {
+                        progressCb(copied, total);
+                    }
+                }
+            }
+        }
+        IOBase::close(inFd);
+        IOBase::close(outFd);
+    } else if (t == TYPE_DIR) {
+        if (copy(src.c_str(), dst.c_str(), nullptr) != 0) {
+            fprintf(stderr, "src/FileManager.cpp[%d]: copy dir old (%s) to new (%s) fail: %s\n",
+                    350, src.c_str(), dst.c_str(), strerror(errno));
+            ret = -errno;
+        }
+    }
+    sync();
+    return ret;
+}
+
+class FileHandle {
+public:
+    int m_fd;
+    bool m_autoClose;
+    FileHandle(int fd, bool autoClose);
+    ~FileHandle();
+    void setAutoClose(bool autoClose);
+};
+
+class NetworkSocket {
+public:
+    bool m_valid;  // +0x00
+    int m_fd;      // +0x04
+    void *m_mutex; // +0x08
+
+    NetworkSocket(int fd);
+    ~NetworkSocket();
+    bool isValid() const;
+    int send(const char *buf, int len);
+    int recv(char *buf, int len, int timeout);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0027ab50
+// SYMBOL: _ZN5ffsdk13NetworkSocket4sendEPKci
+int NetworkSocket::send(const char *buf, int len)
+{
+    const char *ptr = buf;
+    int left = len;
+    int bytes = 0;
+    while (left > 0) {
+        fd_set fds;
+        FD_ZERO(&fds);
+        FD_SET(m_fd, &fds);
+        struct timeval tv;
+        tv.tv_sec = 5;
+        tv.tv_usec = 0;
+        int ret = select(m_fd + 1, NULL, &fds, NULL, &tv);
+        if (ret < 0) {
+            fprintf(stderr, "src/NetworkSocket.cpp[%d]: NetworkSocket: select fail, %s\n", 59, strerror(errno));
+            return -errno;
+        }
+        if (ret == 0) {
+            return len - bytes;
+        }
+        bytes = ::send(m_fd, ptr, left, 0);
+        if (bytes < 0) {
+            if (errno == EINTR) {
+                bytes = 0;
+            } else {
+                fprintf(stderr, "src/NetworkSocket.cpp[%d]: NetworkSocket: send error, %s\n", 70, strerror(errno));
+                return -errno;
+            }
+        } else if (bytes == 0) {
+            fprintf(stderr, "src/NetworkSocket.cpp[%d]: NetworkSocket: disconnected\n", 74);
+            m_valid = false;
+        }
+        left -= bytes;
+        ptr += bytes;
+    }
+    return len - left;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0027ad2c
+// SYMBOL: _ZN5ffsdk13NetworkSocket4recvEPcii
+int NetworkSocket::recv(char *buf, int len, int timeout)
+{
+    fd_set fds;
+    FD_ZERO(&fds);
+    FD_SET(m_fd, &fds);
+    struct timeval tv;
+    tv.tv_sec = timeout;
+    tv.tv_usec = 0;
+    int ret = select(m_fd + 1, &fds, NULL, NULL, &tv);
+    if (ret < 0) {
+        fprintf(stderr, "src/NetworkSocket.cpp[%d]: NetworkSocket: select fail, %s\n", 93, strerror(errno));
+        return -errno;
+    }
+    if (ret == 0) {
+        return 0;
+    }
+    int bytes = ::recv(m_fd, buf, len, 0);
+    if (bytes < 0) {
+        if (errno == EINTR) {
+            bytes = 0;
+        } else {
+            fprintf(stderr, "src/NetworkSocket.cpp[%d]: NetworkSocket: recv error, %s\n", 105, strerror(errno));
+            return -1;
+        }
+    } else if (bytes == 0) {
+        fprintf(stderr, "src/NetworkSocket.cpp[%d]: NetworkSocket: disconnected\n", 109);
+        m_valid = false;
+    }
+    return bytes;
+}
+
+class CommServer {
+public:
+    enum CommMode {
+        MODE_CMD = 0,
+        MODE_DATA = 1
+    };
+
+    uint8_t pad[0x0c];
+    CommServer();
+    virtual ~CommServer();
+    CommMode mode() const;
+    void setMode(CommMode m);
+    void notifyListener(const char *data, int len);
+    void notifyListener(const std::string &type, int code, const std::string &param, std::string &resp);
+    static bool parseCommand(const std::string &cmd, std::string &type, int &code, std::string &param);
+};
+
+// ADDRESS: FIRMWAREEXE 0x002725f4
+// SYMBOL: _ZN5ffsdk10CommServer12parseCommandERKSsRSsRiS3_
+bool CommServer::parseCommand(const std::string &cmd, std::string &type, int &code, std::string &param)
+{
+    boost::regex reg("^\\s*~(G|M)(\\d+)(.*)");
+    boost::smatch what;
+    if (!boost::regex_search(cmd, what, reg) || !what[1].matched || !what[2].matched) {
+        std::string tmp;
+        if (cmd.size() > 20) {
+            tmp = cmd.substr(0, 20);
+        } else {
+            tmp = cmd;
+        }
+        fprintf(stderr, "src/CommServer.cpp[%d]: CommServer: not cmd searched, %s\n", 114, tmp.c_str());
+        return false;
+    }
+    type = what[1].str();
+    code = atoi(what[2].str().c_str());
+    param.clear();
+    if (what[3].matched) {
+        param = what[3].str();
+    }
+    return true;
+}
+
+class NetworkServer : public CommServer {
+public:
+    bool m_flag;                    // +0x10
+    int m_bufSize;                  // +0x14
+    std::string m_ip;               // +0x18
+    unsigned int m_port;            // +0x1c
+    int m_backlog;                  // +0x20
+    int m_fd;                       // +0x24
+    pthread_t m_thread;             // +0x28
+    std::vector<pthread_t> m_conns; // +0x2c
+
+    int startup();
+    unsigned int maxConnection();
+    static unsigned int crc32(const char *data, int len);
+};
+
+// ADDRESS: FIRMWAREEXE 0x00279278
+// SYMBOL: _ZN5ffsdk13NetworkServer7startupEv
+int NetworkServer::startup()
+{
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd <= 0) {
+        fprintf(stderr, "src/NetworkServer.cpp[%d]: NetworkServer: socket open fail, %s\n", 110, strerror(errno));
+        return -errno;
+    }
+    FileHandle fh(fd, true);
+    struct sockaddr_in addr;
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(m_port);
+    if (m_ip.empty()) {
+        addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    } else {
+        addr.sin_addr.s_addr = inet_addr(m_ip.c_str());
+    }
+    if (bind(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
+        fprintf(stderr, "src/NetworkServer.cpp[%d]: NetworkServer: bind error, %s\n", 126, strerror(errno));
+        return -errno;
+    }
+    if (listen(fd, 10) < 0) {
+        fprintf(stderr, "src/NetworkServer.cpp[%d]: NetworkServer: listen error, %s\n", 130, strerror(errno));
+        return -errno;
+    }
+    fh.setAutoClose(false);
+    return fd;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0027943c
+// SYMBOL: _ZN5ffsdk7crcDataEPKcjjjPNS_13NetworkSocketE
+bool crcData(const char *data, uint32_t seq, uint32_t len, uint32_t crc, NetworkSocket *socket)
+{
+    if (!socket) {
+        __assert_fail("socket", "src/NetworkServer.cpp", 164, __PRETTY_FUNCTION__);
+    }
+    char seqBuf[64];
+    char resp[1024];
+    snprintf(seqBuf, sizeof(seqBuf), "%u", seq);
+    if (NetworkServer::crc32(data, len) != crc) {
+        fprintf(stderr, "src/NetworkServer.cpp[%d]: crcData: crc data fail\n", 169);
+        strcpy(resp, "N");
+        strcat(resp, "000");
+        strcat(resp, seqBuf);
+        strcat(resp, " error.\r\n");
+        socket->send(resp, strlen(resp));
+        return false;
+    }
+    strcpy(resp, "N");
+    strcat(resp, "000");
+    strcat(resp, seqBuf);
+    strcat(resp, " ok.\r\n");
+    socket->send(resp, strlen(resp));
+    return true;
+}
+
+struct ReceiveThreadParam {
+    int fd;
+    NetworkServer *server;
+};
+
+// ADDRESS: FIRMWAREEXE 0x002795dc
+// SYMBOL: _ZN5ffsdk13receiveThreadEPv
+void *receiveThread(void *param)
+{
+    if (!param) {
+        __assert_fail("param", "src/NetworkServer.cpp", 192, __PRETTY_FUNCTION__);
+    }
+    ReceiveThreadParam p = *static_cast<ReceiveThreadParam *>(param);
+    delete static_cast<ReceiveThreadParam *>(param);
+    if (p.fd <= 0 || p.server == NULL) {
+        fprintf(stderr, "src/NetworkServer.cpp[%d]: receiveThread: invalid params, %lld\n",
+                197, (long long)pthread_self());
+        pthread_exit((void *)-EINVAL);
+    }
+    int ret = 0;
+    bool isCrc = p.server->m_flag;
+    int bufSize = p.server->m_bufSize;
+    struct CrcHeader {
+        uint32_t magic;
+        uint32_t seq;
+        uint32_t len;
+        uint32_t crc;
+    };
+    static const int CRC_DATA_SIZE = bufSize + sizeof(CrcHeader);
+    int cmdCode = 0;
+    int recvLen = 0;
+    std::string cmdType;
+    std::string cmdParam;
+    std::string resp;
+    std::string dataBuf;
+    char *buf = new char[CRC_DATA_SIZE];
+    dataBuf.reserve(CRC_DATA_SIZE * 2);
+    bool needHeader = true;
+    int timeoutCount = 0;
+    int readSize = isCrc ? CRC_DATA_SIZE : bufSize;
+    int totalSize = 0;
+    int receivedSize = 0;
+    CrcHeader hdr;
+    NetworkSocket sock(p.fd);
+    while (true) {
+        cmdType.clear();
+        cmdParam.clear();
+        resp.clear();
+        memset(buf, 0, sizeof(buf));
+        pthread_testcancel();
+        if (!sock.isValid()) {
+            ret = -1;
+            break;
+        }
+        if (isCrc) {
+            recvLen = sock.recv(buf, readSize, 10);
+        } else {
+            recvLen = sock.recv(buf, readSize, 10);
+        }
+        if (recvLen == 0) {
+            timeoutCount++;
+            if (timeoutCount > 2) {
+                break;
+            }
+            continue;
+        }
+        if (recvLen < 0) {
+            ret = -1;
+            break;
+        }
+        timeoutCount = 0;
+        if (p.server->mode() == CommServer::MODE_CMD) {
+            dataBuf.append(buf, recvLen);
+            if (CommServer::parseCommand(dataBuf, cmdType, cmdCode, cmdParam)) {
+                p.server->notifyListener(cmdType, cmdCode, cmdParam, resp);
+                if (!resp.empty()) {
+                    if (cmdType == "M" && cmdCode == 28) {
+                        totalSize = atoi(cmdParam.c_str());
+                        p.server->setMode(CommServer::MODE_DATA);
+                    }
+                    sock.send(resp.c_str(), resp.size());
+                }
+                dataBuf.clear();
+            }
+        } else if (isCrc) {
+            dataBuf.append(buf, recvLen);
+            if (needHeader && !(dataBuf.size() < sizeof(CrcHeader))) {
+                const CrcHeader *pHdr = reinterpret_cast<const CrcHeader *>(dataBuf.c_str());
+                hdr.magic = ntohl(pHdr->magic);
+                hdr.seq = ntohl(pHdr->seq);
+                hdr.len = ntohl(pHdr->len);
+                hdr.crc = ntohl(pHdr->crc);
+                needHeader = false;
+            }
+            if (dataBuf.size() >= hdr.len + sizeof(CrcHeader)) {
+                if (crcData(dataBuf.c_str() + sizeof(CrcHeader), hdr.seq, hdr.len, hdr.crc, &sock)) {
+                    p.server->notifyListener(dataBuf.c_str() + sizeof(CrcHeader), hdr.len);
+                }
+                dataBuf.erase(0, hdr.len + sizeof(CrcHeader));
+                needHeader = true;
+            }
+        } else {
+            if (receivedSize + recvLen < totalSize) {
+                p.server->notifyListener(buf, recvLen);
+                receivedSize += recvLen;
+            } else {
+                int remain = totalSize - receivedSize;
+                if (remain > 0) {
+                    p.server->notifyListener(buf, remain);
+                }
+                p.server->setMode(CommServer::MODE_CMD);
+                if (remain < recvLen) {
+                    dataBuf.append(buf + remain, recvLen - remain);
+                    if (CommServer::parseCommand(dataBuf, cmdType, cmdCode, cmdParam)) {
+                        p.server->notifyListener(cmdType, cmdCode, cmdParam, resp);
+                        if (!resp.empty()) {
+                            sock.send(resp.c_str(), resp.size());
+                        }
+                        dataBuf.clear();
+                    }
+                }
+                receivedSize = 0;
+                totalSize = 0;
+            }
+        }
+    }
+    delete[] buf;
+    IOBase::close(p.fd);
+    fprintf(stderr, "src/NetworkServer.cpp[%d]: Thread[%lld]: exist\n", 314, (long long)pthread_self());
+    pthread_exit(&ret);
+}
+
+} // namespace ffsdk

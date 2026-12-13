@@ -1,0 +1,113 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <string>
+#include <vector>
+#include <algorithm>
+
+extern "C" {
+int isspace(int c);
+int toupper(int c);
+int tolower(int c);
+}
+
+class Utils {
+public:
+    static std::string leftTrim(const std::string &str);
+    static std::string rightTrim(const std::string &str);
+    static std::string trim(const std::string &str);
+    static std::string toUpper(const std::string &str);
+    static std::string toLower(const std::string &str);
+    static bool startWith(const std::string &str, const std::string &prefix, bool ignoreCase);
+    static bool endWith(const std::string &str, const std::string &suffix, bool ignoreCase);
+    static std::vector<std::string> split(const std::string &str);
+};
+
+// ADDRESS: FIRMWAREEXE 0x00216b18
+// SYMBOL: _ZN5Utils8leftTrimERKSs
+std::string Utils::leftTrim(const std::string &str)
+{
+    size_t i = 0;
+    while (i < str.size() && isspace((unsigned char)str[i])) {
+        i++;
+    }
+    return str.substr(i);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00216b74
+// SYMBOL: _ZN5Utils9rightTrimERKSs
+std::string Utils::rightTrim(const std::string &str)
+{
+    size_t len = str.size();
+    while (len > 0 && isspace((unsigned char)str[len - 1])) {
+        len--;
+    }
+    return str.substr(0, len);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00216bb0
+// SYMBOL: _ZN5Utils4trimERKSs
+std::string Utils::trim(const std::string &str)
+{
+    size_t start = 0;
+    size_t len = str.size();
+    while (start < len && isspace((unsigned char)str[start])) {
+        start++;
+    }
+    while (len > 0 && isspace((unsigned char)str[len - 1])) {
+        len--;
+    }
+    return str.substr(start, len);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00216c24
+// SYMBOL: _ZN5Utils7toUpperERKSs
+std::string Utils::toUpper(const std::string &str)
+{
+    std::string res = str;
+    std::transform(str.begin(), str.end(), res.begin(), toupper);
+    return res;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00216c84
+// SYMBOL: _ZN5Utils7toLowerERKSs
+std::string Utils::toLower(const std::string &str)
+{
+    std::string res = str;
+    std::transform(str.begin(), str.end(), res.begin(), tolower);
+    return res;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00216e64
+// SYMBOL: _ZN5Utils9startWithERKSsS1_b
+bool Utils::startWith(const std::string &str, const std::string &prefix, bool ignoreCase)
+{
+    if (prefix.size() == 0)
+        return true;
+    if (prefix.size() > str.size())
+        return false;
+    for (size_t i = 0; i < prefix.size(); ++i) {
+        if (str[i] != prefix[i] && !ignoreCase) {
+            if (tolower((unsigned char)str[i]) != tolower((unsigned char)prefix[i]))
+                return false;
+        }
+    }
+    return true;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00216eb8
+// SYMBOL: _ZN5Utils7endWithERKSsS1_b
+bool Utils::endWith(const std::string &str, const std::string &suffix, bool ignoreCase)
+{
+    if (suffix.size() == 0)
+        return true;
+    size_t off = str.size() - suffix.size();
+    if (off == 0)
+        return false;
+    for (size_t i = 0; i < suffix.size(); ++i) {
+        if (str[off + i] != suffix[i] && !ignoreCase) {
+            if (tolower((unsigned char)str[off + i]) != tolower((unsigned char)suffix[i]))
+                return false;
+        }
+    }
+    return true;
+}

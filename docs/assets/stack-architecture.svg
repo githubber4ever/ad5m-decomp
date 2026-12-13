@@ -168,12 +168,12 @@
   <rect x="455.2" y="702" width="433.6" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
   <rect x="455.2" y="712" width="3.5" height="90" rx="1.75" fill="#f59e0b"/>
   <rect x="812.8" y="714.0" width="64.0" height="22.0" rx="11.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
-  <text x="844.8" y="728.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">38.49%</text>
+  <text x="844.8" y="728.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">50.64%</text>
   <text x="469.2" y="729.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">firmwareExe (Qt 4.8.6 UI)</text>
-  <text x="469.2" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">38.49% first-party (2,005 / 5,209)</text>
-  <text x="469.2" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">3,912 total matched · 191 KB · GCC 4.9.4</text>
+  <text x="469.2" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">50.64% total (11,927/23,553 · 869 KB)</text>
+  <text x="469.2" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">41.12% first-party (2,142) · 53.34% libs</text>
   <rect x="469.2" y="790" width="405.6" height="8" rx="4" fill="#0b1220"/>
-  <rect x="469.2" y="790" width="156.1" height="8" rx="4" fill="#f59e0b"/>
+  <rect x="469.2" y="790" width="205.4" height="8" rx="4" fill="#f59e0b"/>
   <rect x="902.8" y="702" width="321.2" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
   <rect x="902.8" y="712" width="3.5" height="90" rx="1.75" fill="#22c55e"/>
   <rect x="1160.0" y="714.0" width="52.0" height="22.0" rx="11.0" fill="#123524" stroke="#1f6a3c" stroke-width="1"/>
@@ -192,28 +192,28 @@
   <rect x="120.0" y="886" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
   <rect x="120.0" y="896" width="3.5" height="90" rx="1.75" fill="#f59e0b"/>
   <rect x="402.7" y="898.0" width="64.0" height="22.0" rx="11.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
-  <text x="434.7" y="912.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">85.63%</text>
+  <text x="434.7" y="912.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">91.24%</text>
   <text x="134.0" y="913.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Mainboard Klipper v0.11</text>
   <text x="134.0" y="936.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Mainboard-20230831.bin · UART ttyS5</text>
-  <text x="134.0" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">299/299 funcs matched (26,668 B .text)</text>
+  <text x="134.0" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">310/310 funcs matched (28,416 B .text)</text>
   <rect x="134.0" y="974" width="330.7" height="8" rx="4" fill="#0b1220"/>
-  <rect x="134.0" y="974" width="283.1" height="8" rx="4" fill="#f59e0b"/>
+  <rect x="134.0" y="974" width="301.7" height="8" rx="4" fill="#f59e0b"/>
   <rect x="492.7" y="886" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
   <rect x="492.7" y="896" width="3.5" height="90" rx="1.75" fill="#f59e0b"/>
   <rect x="775.3" y="898.0" width="64.0" height="22.0" rx="11.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
-  <text x="807.3" y="912.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">92.55%</text>
+  <text x="807.3" y="912.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">92.73%</text>
   <text x="506.7" y="913.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Eboard Klipper v0.11</text>
   <text x="506.7" y="936.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Eboard-20231012.hex · UART ttyS1</text>
-  <text x="506.7" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">275/275 funcs matched (24,056 B .text)</text>
+  <text x="506.7" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">278/278 funcs matched (24,102 B .text)</text>
   <rect x="506.7" y="974" width="330.7" height="8" rx="4" fill="#0b1220"/>
-  <rect x="506.7" y="974" width="306.0" height="8" rx="4" fill="#f59e0b"/>
+  <rect x="506.7" y="974" width="306.6" height="8" rx="4" fill="#f59e0b"/>
   <rect x="865.3" y="886" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="865.3" y="896" width="3.5" height="90" rx="1.75" fill="#ef4444"/>
-  <rect x="1160.0" y="898.0" width="52.0" height="22.0" rx="11.0" fill="#3c1418" stroke="#991b1b" stroke-width="1"/>
-  <text x="1186.0" y="912.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#f87171" text-anchor="middle">0%</text>
+  <rect x="865.3" y="896" width="3.5" height="90" rx="1.75" fill="#f59e0b"/>
+  <rect x="1148.0" y="898.0" width="64.0" height="22.0" rx="11.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
+  <text x="1180.0" y="912.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">Drop-in</text>
   <text x="879.3" y="913.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Eboard 64-KiB IAP</text>
-  <text x="879.3" y="936.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">0x08000000..0x0800FFFF bootloader</text>
-  <text x="879.3" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">No SWD dump available yet</text>
+  <text x="879.3" y="936.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Clean-room drop-in (1,156 B -&gt; 64 KiB)</text>
+  <text x="879.3" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Needs SWD dump for 1:1 byte-match</text>
   <rect x="879.3" y="974" width="330.7" height="8" rx="4" fill="#0b1220"/>
   <rect x="879.3" y="974" width="330.7" height="8" rx="4" fill="none" stroke="#991b1b" stroke-width="1"/>
   <circle cx="64" cy="927.0" r="18" fill="#3b260b" stroke="#854d0e" stroke-width="1.5"/>

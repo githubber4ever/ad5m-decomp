@@ -9,28 +9,28 @@ Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and forensic toolcha
 
 | Metric | Value | Notes |
 |---|---|---|
-| **Reconstruction scope** | **3,912 functions / 190,768 B across 139 TUs** | Clean-room C/C++ matching (zero inline asm / raw opcode blobs) across first-party FlashForge C++ (`-O2` / `-O0`) and statically linked libraries (`aliyun-oss-cpp-sdk` `-O0`, `tinyxml2` `-O0`, `jsoncpp` `-O0`, `libqrencode 4.0.2` `-O2`, `minizip` `-O0`, `zlib 1.2.11` `-O3`/`-O2`, `librtmp` `-O2`, `paho-mqtt-c 1.3.13` `-O2`, `paho-mqtt-cpp 1.2` `-O2`) |
+| **Reconstruction scope** | **11,927 functions / 869,434 B** (`4,049` source-backed across 152 TUs + `7,878` `rebrew match-lib` upstream library matches) | Clean-room C/C++ matching (zero inline asm / raw opcode blobs) across first-party FlashForge C++ (`-O2` / `-O0`) and statically linked libraries (`aliyun-oss-cpp-sdk` `-O0 -fPIC -fno-exceptions`, `libstdc++` GCC 4.9.4 weak STL templates, `jsoncpp` `-O0 -fPIC -fno-exceptions`, `tinyxml2` `-O0 -fPIC -fno-exceptions`, `paho-mqtt-c 1.3.13` `-O3 -DNDEBUG -fPIC`, `paho-mqtt-cpp 1.2.0` `-O3 -DNDEBUG -fPIC`, `librtmp 2.4` `-O2`, `libqrencode 4.0.2` `-O2`, `minizip` `-O0`, `zlib 1.2.11` `-O3`) |
 | **Target binary (`firmwareExe`, 5.2.0 Pro)** | **9,946,238 B (9.5 MiB, 39 sections)** | Unstripped `.symtab`, SHA-256 `7cb00b58…` |
-| **Symbol & TU inventory** | **23,751 defined `FUNC` / 440 `STT_FILE`** | 23,558 Thumb-2 funcs + 193 ARM stubs; 94 `moc_*.cpp`; 5,209 first-party funcs (2,482,496 B) vs 11,101 static third-party library funcs (1,013,392 B) |
-| **First-Party FlashForge (`FUNCTION`)** | **2,005 / 5,209 (38.49%) — 169 EXACT + 1,836 RELOC (100.0%)** | **104,170 / 2,482,496 B (4.196%)** across 92 C++ TUs (51 Batch 1–8 TUs + 41 Batch 9 TUs: `ff_batch9_struct_dtors.cpp`, `ff_batch9_config_str.cpp`, `ff_batch9_o0_sdk.cpp`, `ff_batch9_struct_dtors2.cpp`, `ff_batch9_moc01..26.cpp`, `ff_batch9_dtors_extra.cpp`, `ff_batch9_o0_sdk2.cpp`, `ff_batch9_final_o2.cpp`, `ff_batch9_qwidget_thunks.cpp`, `ff_batch9_polish.cpp`, `ff_batch9_app_o2.cpp`, `ff_batch9_utils_app.cpp`, `ff_batch9_app_o2c.cpp`, `ff_batch9_free_funcs.cpp`, `ff_batch9_app_o2b.cpp`, `ff_batch9_moc_metacall.cpp`) |
-| **Static Third-Party Libraries (`LIBRARY`)** | **1,907 / 11,101 (17.18%) — 544 EXACT + 1,363 RELOC (100.0%)** | **86,598 / 1,013,392 B (8.55%)** across 47 C/C++ TUs (`aliyun-oss-cpp-sdk`: 1,147 / 55,422 B, `tinyxml2`: 257 / 11,576 B, `jsoncpp`: 271 / 10,006 B, `libqrencode 4.0.2`: 44 / 2,564 B, `minizip`: 36 / 2,500 B, `zlib 1.2.11`: 17 / 1,810 B, `librtmp`: 49 / 1,122 B, `paho-mqtt-c 1.3.13`: 44 / 1,014 B, `paho-mqtt-cpp 1.2`: 42 / 584 B) |
-| **Total Reconstructed / Matched** | **3,912 / 23,751 (16.47%) — 713 EXACT + 3,199 RELOC (100.0%)** | **190,768 bytes** verified across 139 TUs (`713 EXACT (18.2%)`, `3,199 RELOC (81.7%)`) |
+| **Symbol & TU inventory** | **23,751 defined `FUNC` (`23,553` non-zero, `4,020,366 B`) / 440 `STT_FILE`** | 23,558 Thumb-2 funcs + 193 ARM stubs; 94 `moc_*.cpp`; 5,209 first-party funcs (2,482,496 B) vs 18,344 static & weak third-party library funcs (1,537,870 B; 11,101 core static lib funcs / 1,013,392 B) |
+| **First-Party FlashForge (`FUNCTION`)** | **2,142 / 5,209 (41.12%) — 178 EXACT + 1,964 RELOC (100.0%)** | **164,228 / 2,482,496 B (6.62%)** across 105 C++ TUs (92 Batch 1–9 TUs + 13 Batch 10 TUs: `ff_batch10_ui_core.cpp`, `ff_batch10_o0_sdk2.cpp`, `ff_batch10_net_cloud.cpp`, `ff_batch10_o0_sdk.cpp`, `ff_batch10_serial_free2.cpp`, `ff_batch10_serial_free.cpp`, `ff_batch10_serial_qtlog.cpp`, `ff_batch10_ssio.cpp`, `ff_batch10_camera.cpp`, `ff_batch10_utils.cpp`, `ff_batch10_small.cpp`, `ff_batch10_net_cloud2.cpp`, `ff_batch10_o0_sdk_o2.cpp`) |
+| **Static & Weak Third-Party Libraries (`LIBRARY`)** | **9,785 / 18,344 (53.34%) — 2,924 EXACT + 6,861 RELOC (100.0%)** | **705,206 / 1,537,870 B (45.86%)** = `1,907` source-backed (`86,598 B`, 47 TUs) + `7,878` `rebrew 6.149.0 match-lib` verified (`618,608 B`, 10 libs: `aliyun-oss-cpp-sdk`: 5,825 / 388,800 B, `jsoncpp`: 1,148 / 82,144 B, `libstdc++ (GCC 4.9.4)`: 1,627 / 67,716 B, `paho-mqtt-c 1.3.13`: 237 / 46,250 B, `paho-mqtt-cpp 1.2.0`: 222 / 29,790 B, `tinyxml2`: 360 / 24,328 B, `minizip`: 98 / 19,580 B, `librtmp`: 123 / 17,496 B, `zlib 1.2.11`: 36 / 16,108 B, `libqrencode 4.0.2`: 109 / 12,994 B) |
+| **Total Reconstructed / Matched** | **11,927 / 23,553 non-zero (50.64%) — 3,102 EXACT + 8,825 RELOC (100.0%)** | **869,434 / 4,020,366 B (21.63% `.text`)** verified (`3,102 EXACT (26.0%)`, `8,825 RELOC (74.0%)`; `11,927 / 23,751 = 50.22%` of all defined `FUNC`) |
 | **Toolchain & ABI fingerprint** | **100% verified end-to-end** | Linaro GCC 4.9.4 (`4.9-2017.01`), `eglibc 2.19`, Qt 4.8.6 `qmake`, pure soft-float Thumb-2 (`0` VFP insns / 1,314,663) |
-| **Rebrew CLI verification** | **Pass (`rebrew 6.147.0`)** | `rebrew test --all --no-promote`: `3912 functions tested across 139 file(s)`, `EXACT 713 (18.2%)`, `RELOC 3199 (81.7%)`, `No status changes.` |
+| **Rebrew CLI verification** | **Pass (`rebrew 6.149.0`)** | `rebrew test --all --no-promote`: `4049 functions tested across 152 file(s)`, `EXACT 722 (17.8%)`, `RELOC 3327 (82.1%)`, `No status changes.` (+ 7,878 `match-lib` `LIBRARY` rows verified in `rebrew-functions.toml`) |
 
 ## Setup Instructions
 
 Follow these steps from the root of a fresh `ad5m-decomp` checkout:
 
-### 1. Install Host Prerequisites & `rebrew` (`>= 6.147.0`)
+### 1. Install Host Prerequisites & `rebrew` (`>= 6.149.0`)
 ```bash
 # Ubuntu / Debian host packages
 sudo apt-get update && sudo apt-get install -y \
   python3 python3-pip curl tar xz-utils
 
-# Install Rebrew (>= 6.147.0; requires Python 3.11+ with pipx or uv/venv)
+# Install Rebrew (>= 6.149.0; requires Python 3.11+ with pipx or uv/venv)
 pipx install "git+https://github.com/maci0/rebrew.git"
-rebrew --version   # expect >= 6.147.0
+rebrew --version   # expect >= 6.149.0
 ```
 
 ### 2. Download & Unpack Linaro GCC 4.9.4 (`4.9-2017.01`)
@@ -139,17 +139,22 @@ Full machine-readable audit: [`toolchain-fingerprint.json`](toolchain-fingerprin
 | `3.1.3` | 8.5 MiB | 21,375 | `/opt/AD4/tools/gcc-linaro-4.9.4-...` | `/opt/AD4/qt-gm-4.8.6-arm/lib` | Added NetEase NIM (`libnim*`), `libdl`, Aliyun OSS C++ SDK |
 | `5.2.0` | 9.5 MiB | 23,751 | `/opt/ad5dm-env/gcc-linaro-4.9.4-...` | `/opt/Guider3Plus/qt4.8.6/lib` | Added Paho MQTT C 1.3.13 + C++ 1.2 |
 
-## Verified Matched Functions (3,912 / 3,912 Matched: 713 EXACT + 3,199 RELOC, 190,768 bytes)
+## Verified Matched Functions (11,927 Matched: 3,102 EXACT + 8,825 RELOC, 869,434 bytes)
 
-All 3,912 functions are clean-room C/C++ reconstructions (zero inline assembly or raw opcode blobs), compiled with Linaro GCC 4.9-2017.01 (`arm-linux-gnueabi-gcc` / `arm-linux-gnueabi-g++` 4.9.4) and verified via `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains rebrew test --all --no-promote`. First-party FlashForge application code is marked `kind = "FUNCTION"`, while statically linked third-party libraries are marked `kind = "LIBRARY"` with library/version notes in `rebrew-functions.toml`.
+All 4,049 source-backed functions (`250,826 B` across 152 TUs) are clean-room C/C++ reconstructions (zero inline assembly or raw opcode blobs), compiled with Linaro GCC 4.9-2017.01 (`arm-linux-gnueabi-gcc` / `arm-linux-gnueabi-g++` 4.9.4) and verified via `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains rebrew test --all --no-promote`, alongside 7,878 upstream static library functions (`618,608 B`) verified directly against upstream C/C++ sources via `rebrew 6.149.0 match-lib`. First-party FlashForge application code is marked `kind = "FUNCTION"`, while statically linked third-party libraries and weak STL templates are marked `kind = "LIBRARY"` with library/version notes in `rebrew-functions.toml`.
 
-### First-Party FlashForge (`FUNCTION` — 2,005 / 5,209 funcs, 104,170 / 2,482,496 B, 169 EXACT + 1,836 RELOC)
+### First-Party FlashForge (`FUNCTION` — 2,142 / 5,209 funcs, 164,228 / 2,482,496 B, 178 EXACT + 1,964 RELOC)
 
 | Component | Source TU | Opt | Functions | Matched Bytes | Status |
 |---|---|---|---:|---:|---|
+| FlashForge UI Core (`MainWindow`, `MoreInfo`, `MachineInfo`, `buzzerPlay`, `Print`, `GuiderWifi`, batch 10) | `src/firmwareexe/ff_batch10_ui_core.cpp` | `-O2` | 30 (`MainWindow::showMainIcon` 2,704 B, `changeMainwindow`, 13 lang slots, `MoreInfo` 4, `MachineInfo::doTranslationLabel`, `buzzerPlay` 4, `Print` 2, `GuiderWifi::doInitWifi`) | 16,146 B | **30 / 30 RELOC** |
+| FlashForge `ffupserver` `-O0` Core (batch 10) | `src/firmwareexe/ff_batch10_o0_sdk2.cpp` | `-O0` | 11 (all 11 remaining `-O0` `ffupserver::UpdateServerImpl` & `NetworkManager` methods incl. `checkUpdateForNewServer` 3,418 B, `feedback` 2,026 B, `getUpdateDownLoadUrl` 1,758 B) | 14,640 B | **11 / 11 RELOC** |
 | FlashForge Config/Cloud/App Struct Destructors (batch 9) | `src/firmwareexe/ff_batch9_struct_dtors.cpp` | `-O2` | 31 (`AppRegInfo`, `StatusDetail`, `PrinterInfo`, `MqttMgrRegInfo`, `platform_config`, `general_config`, `webConsole_info`, `region_domains`, etc.) | 14,224 B | **31 / 31 RELOC** |
 | FlashForge `Config` String & Server Methods (batch 9) | `src/firmwareexe/ff_batch9_config_str.cpp` | `-O2` | 46 (`Config` string getters/setters/`init*Config`, `OrcaServer`, `PolarClient::sendCancelStatus`, `AppPostStatus::~AppPostStatus`) | 10,262 B | **46 / 46 RELOC** |
 | FlashForge `Config` setters (batch 8) | `src/firmwareexe/ff_batch8_config_set.cpp` | `-O2` | 69 (`Config::set*` persistent INI configuration writers) | 9,284 B | **69 / 69 RELOC** |
+| FlashForge Net/Cloud Core (batch 10) | `src/firmwareexe/ff_batch10_net_cloud.cpp` | `-O2` | 18 (`AppClient` 8, `AppRegInfo`, `GlobalDomainManager` 2, `HttpCmdManager`, `UpdateManager` 2, `VideoNetwork::post`, `DownLoadFile::postFormData`, `NimManager::sendP2PDataMsg`, `MqttManager::qt_static_metacall`) | 9,238 B | **18 / 18 RELOC** |
+| FlashForge `ffsdk` `-O0` Core (batch 10) | `src/firmwareexe/ff_batch10_o0_sdk.cpp` | `-O0` | 13 (`ffsdk::FileManager`, `ZipImpl`, `NetworkServer`, `NetworkSocket`, `CommServer`, `Utils`, `receiveThread`) | 7,332 B | **13 / 13 RELOC** |
+| FlashForge Serial & Free Functions 2 (batch 10) | `src/firmwareexe/ff_batch10_serial_free2.cpp` | `-O2` | 12 (`AliLiveUrlGenerator` 4, `base64Encode`, `UrlSaveBase64::base64Encode`, `WIFINAMESPACE::Wifi::exec_cmd_get_output`, `QrencodeApp::convertToGrayImage`, `writeCrashToFd`, `registerCrashHandlers`, `IsPointOnLine`, `joinHeaders`) | 7,102 B | **12 / 12 RELOC** |
 | FlashForge `Config` getters (batch 8) | `src/firmwareexe/ff_batch8_config_get.cpp` | `-O2` | 49 (`Config::get*` persistent INI configuration readers) | 4,826 B | **49 / 49 RELOC** |
 | FlashForge Qt4 `moc` `qt_metacast` | `src/firmwareexe/moc_metacast.cpp` | `-O2` | 88 (Qt4 `moc` `qt_metacast(const char*)` across 88 first-party FlashForge `Q_OBJECT` classes) | 3,872 B | **88 / 88 RELOC** |
 | FlashForge `ffsdk` / `StatusDetail` / `ffupserver` (batch 9) | `src/firmwareexe/ff_batch9_o0_sdk.cpp` | `-O0` | 14 (`StatusDetail` ctors/`operator=`, `ffsdk::FileManager`, `ffsdk::Utils`, `ffsdk::CommServer::CommListener`, `ffupserver::UpdateServerImpl::checkDownloadResult`) | 2,960 B | **14 / 14 RELOC** |
@@ -212,11 +217,21 @@ All 3,912 functions are clean-room C/C++ reconstructions (zero inline assembly o
 | FlashForge `MachineInfo` | `src/firmwareexe/machine_info.cpp` | `-O2` | 26 (`on_back_pressed` 10s debug hold timer, `on_back_released`, `copy/upload` status signals, `btnUpdate2`/`btnName2`/`btnLanguage2`/`btnLocal2`/`btnExtruderType2`/`btnAdmReset`/switch handlers) | 120 B | **26 / 26 RELOC** |
 | FlashForge `ffsdk::FileHandle` | `src/firmwareexe/ffsdk_file_handle.cpp` | `-O0` | 4 (`FileHandle`, `handle`, `autoClose`, `setAutoClose`) | 108 B | **4 / 4 EXACT** |
 | FlashForge `GlobalDomainManager` | `src/firmwareexe/global_domain_manager.cpp` | `-O2` | 1 (`nextFailBackoffMs`) | 102 B | **1 / 1 EXACT** |
+| FlashForge `ffsdk::Singleton<FanRunInfo>` (batch 10) | `src/firmwareexe/ff_batch10_o0_sdk_o2.cpp` | `-O2` | 1 (`ffsdk::Singleton<FanRunInfo>::instance`) | 94 B | **1 / 1 RELOC** |
 | FlashForge `WIFINAMESPACE::WifiInfo` | `src/firmwareexe/wifi_info.cpp` | `-O2` | 14 (`setSignalLevel`, `setLockedFlag`, `setEapMothod`, `setEapPhase2`, `setPassword`, `setIdentity`, `setWifiMgmt`, `setSSIDName`, `setConnect`, `wifiMgmt`, `eapMethod`, `eapPhsae2`, `signalLevel`, `locked`) | 62 B | **10 EXACT + 4 RELOC** |
 | FlashForge `NimManager` | `src/firmwareexe/nim_manager.cpp` | `-O2` | 5 (`getNimCntStatus`, `setConnectStatus`, `nimCleanup`, `delayLogin`, `doKickout`) | 30 B | **5 / 5 EXACT** |
-| **First-Party Subtotal** | **92 C++ TUs** | | **2,005 functions** | **104,170 B** | **169 EXACT + 1,836 RELOC (100.0%)** |
+| FlashForge Serial & Free Functions (batch 10) | `src/firmwareexe/ff_batch10_serial_free.cpp` | `-O2` | 7 (`onWriteData`, `PowerSavingModeFile`, `update_keys`, `AnalysisGcodeOffset`, `ProgressCallback`, `IsIntersect`, `base64Decode`) | 1,482 B | **1 EXACT + 6 RELOC** |
+| FlashForge `Serial` & `QtLog` (batch 10) | `src/firmwareexe/ff_batch10_serial_qtlog.cpp` | `-O2` | 4 (`Serial::Serial`, `Serial::open`, `QtLog::QtLog`, `QtLog::shiftFiles`) | 1,146 B | **4 / 4 RELOC** |
+| FlashForge `ssio::message` Hierarchy (batch 10) | `src/firmwareexe/ff_batch10_ssio.cpp` | `-O2` | 26 (`ssio::message`, `int_message`, `double_message`, `string_message`, `object_message`) | 734 B | **8 EXACT + 18 RELOC** |
+| FlashForge `InputCamera` Snapshot Helpers (batch 10) | `src/firmwareexe/ff_batch10_camera.cpp` | `-O2` | 3 (`InputCamera::{setSnapShotFileName,setSnapshotDir,getSnapShotFilePathName}`) | 722 B | **3 / 3 RELOC** |
+| FlashForge `Utils` String Helpers (batch 10) | `src/firmwareexe/ff_batch10_utils.cpp` | `-O2` | 7 (`Utils::{leftTrim,rightTrim,trim,toUpper,toLower,startWith,endWith}`) | 622 B | **7 / 7 RELOC** |
+| FlashForge `Config` & `ServerListener` Thunks (batch 10) | `src/firmwareexe/ff_batch10_small.cpp` | `-O2` | 4 (`ServerListener::~ServerListener` non-virtual thunks, `Config::getBootstrapUrl`, `Config::setRegionDomains`) | 452 B | **4 / 4 RELOC** |
+| FlashForge `NimManager::qt_static_metacall` (batch 10) | `src/firmwareexe/ff_batch10_net_cloud2.cpp` | `-O2` | 1 (`NimManager::qt_static_metacall`) | 348 B | **1 / 1 RELOC** |
+| **First-Party Subtotal** | **105 C++ TUs** | | **2,142 functions** | **164,228 B** | **178 EXACT + 1,964 RELOC (100.0%)** |
 
-### Static Third-Party Libraries (`LIBRARY` — 1,907 / 11,101 funcs, 86,598 / 1,013,392 B, 544 EXACT + 1,363 RELOC)
+### Static & Weak Third-Party Libraries (`LIBRARY` — 9,785 / 18,344 funcs, 705,206 / 1,537,870 B, 2,924 EXACT + 6,861 RELOC)
+
+#### Source-Backed Third-Party Library TUs (`1,907` funcs, `86,598 B` across 47 TUs)
 
 | Component | Source TU | Opt | Functions | Matched Bytes | Status |
 |---|---|---|---:|---:|---|
@@ -267,37 +282,56 @@ All 3,912 functions are clean-room C/C++ reconstructions (zero inline assembly o
 | `paho-mqtt-c 1.3.13` (batch 8) | `src/firmwareexe/lib_batch8_paho_mqtt.c` | `-O2` | 3 (`MQTTPacket_name`, `Log_setTraceCallback`, `Thread_destroy_cond`, `-fPIC`) | 68 B | **3 / 3 RELOC** |
 | `zlib 1.2.11` (batch 8) | `src/firmwareexe/lib_batch8_zlib_minizip.c` | `-O2` | 2 (`get_crc_table`, `adler32`) | 14 B | **2 / 2 RELOC** |
 | `zlib 1.2.11` (`zutil.c`) | `src/firmwareexe/zutil.c` | `-O2` | 1 (`zlibCompileFlags`) | 4 B | **1 / 1 EXACT** |
-| **Library Subtotal** | **47 C/C++ TUs** | | **1,907 functions** | **86,598 B** | **544 EXACT + 1,363 RELOC (100.0%)** |
-| **Grand Total** | **139 TUs** | | **3,912 functions** | **190,768 B** | **713 EXACT + 3,199 RELOC (100.0%)** |
+| **Source-Backed Library Subtotal** | **47 C/C++ TUs** | | **1,907 functions** | **86,598 B** | **544 EXACT + 1,363 RELOC (100.0%)** |
 
-Exact verification output (`REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains rebrew test --all --no-promote`):
+#### Upstream Static Library Verification (`rebrew 6.149.0 match-lib` — `7,878` NEW funcs, `618,608 B`, `2,380 EXACT + 5,498 RELOC`)
+
+Verified directly against pinned upstream C/C++ sources compiled with Linaro GCC 4.9.4 (`4.9-2017.01`, Thumb-2 soft-float) via `rebrew 6.149.0 match-lib` and recorded in `rebrew-functions.toml` as sourceless `kind = "LIBRARY"` entries (`updated_by = "match"`):
+
+| Library (`note` in `rebrew-functions.toml`) | Verified Linaro GCC 4.9.4 Flags | New `match-lib` Funcs | New `match-lib` Bytes | Combined (`Source + match-lib`) |
+|---|---|---:|---:|---:|
+| `aliyun-oss-cpp-sdk` | `-O0 -fPIC -fno-exceptions` | 4,678 (`1,569E + 3,109R`) | 333,378 B | **5,825 funcs / 388,800 B** |
+| `jsoncpp (aliyun-oss-cpp-sdk)` | `-O0 -fPIC -fno-exceptions` | 877 (`201E + 676R`) | 72,138 B | **1,148 funcs / 82,144 B** |
+| `libstdc++ (GCC 4.9.4)` (weak STL templates) | `-O0`/`-O3 -fPIC` | 1,627 (`536E + 1,091R`) | 67,716 B | **1,627 funcs / 67,716 B** |
+| `paho-mqtt-c 1.3.13` | `-O3 -DNDEBUG -fPIC -DOPENSSL -D_GNU_SOURCE -DPAHO_MQTT_STATIC -fvisibility=hidden` | 193 (`18E + 175R`) | 45,236 B | **237 funcs / 46,250 B** |
+| `paho-mqtt-cpp 1.2.0` | `-O3 -DNDEBUG -fPIC -std=c++11 -DOPENSSL` | 180 (`14E + 166R`) | 29,206 B | **222 funcs / 29,790 B** |
+| `tinyxml2 (aliyun-oss-cpp-sdk)` | `-O0 -fPIC -fno-exceptions` | 103 (`6E + 97R`) | 12,752 B | **360 funcs / 24,328 B** |
+| `minizip (zlib 1.2.11)` | `-O0` | 62 (`21E + 41R`) | 17,080 B | **98 funcs / 19,580 B** |
+| `librtmp (rtmpdump 2.4)` | `-O2 -DUSE_OPENSSL` | 74 (`3E + 71R`) | 16,374 B | **123 funcs / 17,496 B** |
+| `zlib 1.2.11` | `-O3 -D_LARGEFILE64_SOURCE=1` | 19 (`7E + 12R`) | 14,298 B | **36 funcs / 16,108 B** |
+| `libqrencode 4.0.2` | `-O2 -DHAVE_CONFIG_H` | 65 (`5E + 60R`) | 10,430 B | **109 funcs / 12,994 B** |
+| **`match-lib` Subtotal** | **10 libraries** | **7,878 (`2,380E + 5,498R`)** | **618,608 B** | **9,785 funcs / 705,206 B** (`LIBRARY` total) |
+| **Grand Total (`FUNCTION` + `LIBRARY`)** | **152 TUs + 10 `match-lib` libs** | **11,927 functions** | **869,434 B** | **3,102 EXACT + 8,825 RELOC (100.0%)** |
+
+Exact CLI verification output (`REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains rebrew test --all --no-promote`, `rebrew 6.149.0`):
 
 ```text
-Found 3912 annotations (3912 unique VAs); inventory: 0 functions (thunks: 0)
+Found 4049 annotations (4049 unique VAs); inventory: 0 functions (thunks: 0)
 
 Batch Summary
 
-  3912 functions tested across 139 file(s)
+  4049 functions tested across 152 file(s)
 
-  EXACT          713  ( 18.2%)  ███████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-  RELOC         3199  ( 81.7%)  ████████████████████████████████░░░░░░░░
+  EXACT          722  ( 17.8%)  ███████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+  RELOC         3327  ( 82.1%)  ████████████████████████████████░░░░░░░░
 
   No status changes.
 ```
 
-## Rebrew 6.147.0 Verification Notes & Observed Gaps
+## Rebrew 6.149.0 Verification Notes & Observed Gaps
 
-Tested with `rebrew 6.147.0` and `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains`:
+Tested with `rebrew 6.149.0` and `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains`:
 
-- `rebrew test --all --no-promote` — **Pass** (`3912 functions tested across 139 file(s)`, `EXACT 713 (18.2%)`, `RELOC 3199 (81.7%)`, `No status changes.`).
+- `rebrew test --all --no-promote` — **Pass** (`4049 functions tested across 152 file(s)`, `EXACT 722 (17.8%)`, `RELOC 3327 (82.1%)`, `No status changes.`). Cleanly ignores the 7,878 sourceless `match-lib` `LIBRARY` rows in `rebrew-functions.toml`.
+- `rebrew match-lib` — **Pass** (`7,878` new verified `LIBRARY` matches across 10 upstream libraries, `618,608 B`, 0 first-party hits, 9 cross-symbol bytes-mode FPs filtered).
 - `rebrew binary fingerprints` — **Pass** (loads ELF, `arch=arm32`, 39 sections, hashes & entropy).
 - `rebrew binary asm show 0xb57dd --size 8` (`SerialObject::stopBuild`) and `0xb5509 --size 144` (`SerialObject::setChamberFanControl`) — **Pass** (clean Thumb-2 disassembly, odd Thumb entry VA handled properly).
-- **Observed Rebrew gaps:**
-  1. `toolchains/` overlay is not auto-discovered from the project directory; callers must export `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains`.
-  2. `rebrew binary info` does not exist in `6.147.0` (use `rebrew binary fingerprints` or `rebrew binary analyze`).
-  3. `rebrew doctor --json` emits a false-positive `Toolchain alignment` warning (`detected delphi (Delphi RTL strings present)`) on this ARM32 Linux GCC 4.9.4 Qt4 C++ ELF.
-  4. `rebrew doctor --json` reports `Compiler: Wine is not installed or not in PATH` when a `runtime = "native"` overlay toolchain has no `compiler.command` in `rebrew-project.toml` — even when `host_path` is set in the overlay and `rebrew test` succeeds natively.
-  5. `rebrew diff <va>` ignores a native overlay toolchain's `host_path` and fails with `Compiler not found: [Errno 2] No such file or directory: 'wine'` when `compiler.command` is omitted from `rebrew-project.toml`.
-  6. A project-relative `compiler.command` (e.g. `../../build/toolchains/...`) passes `rebrew doctor` (resolved against `cfg.root`) but fails in `rebrew test` (`[Errno 2] No such file or directory`) because `rebrew test` executes the compiler from a temp build workdir without resolving relative `compiler.command` paths against `cfg.root`.
-  7. `host_path` in a `toolchains/*.toml` overlay is not resolved relative to the project root before `cwd=workdir`, requiring an absolute `host_path` for native execution.
+- **Observed `rebrew 6.149.0` gaps & bugs:**
+  1. **ARM32 Thumb-2 `R_ARM_THM_MOVT_ABS` routed through x86 `_validate_dir32`**: `coff_reloc.py` has no `"elf-arm"` entry in `_RELOC_TABLES` and passes ARM32 ELF relocs as a plain `dict[int, str]`, routing them through `_validate_dir32`. When a function loads the address of another catalogued function via `movw`/`movt` (e.g. `ffsdk::socketThread` `0x00279b48` loading `&ffsdk::receiveThread` `0x002795dc`), `(actual - addend) & 0xFFFFFFFF = 0x0127f2c0 - 0x0100f2c0 = 0x00270000`, which collides with `HttpCmdManager::qt_metacall` at `0x00270000` in `catalog_vas` and falsely demotes `0x00279b48` to `NEAR_MATCHING`.
+  2. **Standalone `rebrew test <file>` empty `name_to_va`**: Without `--all`, `rebrew test <file>` calls `build_name_to_va(cfg)` which returns `{}` when no `function_list` exists, causing `smart_reloc_compare` to fail-closed on ARM32 ELF relocations (`NEAR_MATCHING`) even on verified `RELOC` entries (whereas `rebrew test --all` / `rebrew verify` loads `name_to_va` from `rebrew-functions.toml` and passes 100%).
+  3. **`rebrew status` omits sourceless `match-lib` `LIBRARY` rows**: `rebrew status --json` only counts source-annotated `LIBRARY` entries and omits sourceless `match-lib --apply` rows in `rebrew-functions.toml`.
+  4. **`match-lib` missing `-O3` / `-DNDEBUG` in `--flag-grid`**: `DEFAULT_OPT_LEVELS = ("-O0", "-O2", "-Os")` omits `-O3` and `-DNDEBUG`, missing `zlib 1.2.11` and CMake Release builds (`paho-mqtt-c`/`cpp`) unless explicit `--cflags` are supplied.
+  5. **`match-lib` relative `--include` paths & silent compile errors**: `compile_to_obj` runs in `/tmp/rebrew-match-lib-*` without resolving relative `-I` paths against CWD, and `_compile_sources_with_flags` discards compiler stderr even with `-v`.
+  6. **`match-lib` `O(N_symbols * file_size)` ELF re-parsing & unstripped `by_size` FPs**: `match_object_files` re-parses each `.o` file via `lief.ELF.parse` once per symbol instead of once per object file, and falls through to `by_size` matching on unmatched unstripped C++ symbols (producing cross-symbol FPs unless `--min-size` is raised).
+  7. **Overlay & path resolution**: `toolchains/` overlay still requires `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains`, and `host_path` requires an absolute path.
 

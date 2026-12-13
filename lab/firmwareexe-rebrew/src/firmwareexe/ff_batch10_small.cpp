@@ -1,0 +1,130 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <string>
+
+class BaseA {
+public:
+    void *a;
+    virtual ~BaseA();
+};
+
+class BaseB {
+public:
+    virtual ~BaseB();
+};
+
+class ServerListener : public BaseA, public BaseB {
+public:
+    virtual ~ServerListener();
+};
+
+// 0x000ffc40 (_ZThn8_N14ServerListenerD1Ev)
+// 0x000ffc5c (_ZThn8_N14ServerListenerD0Ev)
+ServerListener::~ServerListener()
+{
+}
+
+namespace ffsdk {
+class Mutex {
+public:
+    uint8_t pad[0x18];
+    void lock();
+    void unlock();
+};
+}
+
+namespace Json {
+class Value {
+public:
+    uint8_t pad[0x18];
+    Value(const std::string &s);
+    ~Value();
+    Value &operator=(Value &&other);
+    Value &operator=(const Value &other);
+    Value &operator[](const char *key);
+    bool isMember(const char *key) const;
+};
+}
+
+struct region_domains {
+    std::string s0;
+    std::string s1;
+    std::string s2;
+    std::string s3;
+    std::string s4;
+};
+
+static std::string g_defaultBootstrapUrl;
+static std::string g_fallbackBootstrapUrl;
+
+class Config {
+public:
+    Json::Value m_rootJson;     // +0x00
+    uint8_t pad18[0x08];
+    Json::Value m_logJson;      // +0x20
+    uint8_t pad38[0x230];
+    std::string m_s0_copy;      // +0x268
+    uint8_t pad26c[0x04];
+    std::string m_bootstrapUrl; // +0x270
+    std::string m_s0;           // +0x274
+    std::string m_s1;           // +0x278
+    std::string m_s2;           // +0x27c
+    std::string m_s3;           // +0x280
+    std::string m_s4;           // +0x284
+    uint8_t pad288[0x08];
+    Json::Value m_json;         // +0x290
+    bool m_useDefault;          // +0x2a8
+    uint8_t pad2a9[0x47];
+    ffsdk::Mutex m_mutex;       // +0x2f0
+
+    void savePlatformConfig();
+    void setRegionDomains(const region_domains &d);
+    std::string getBootstrapUrl();
+    int getLogLevel();
+    std::string getLogSaveDir();
+    void setLogLevel(int level);
+    void setLogSaveDir(const std::string &dir);
+    void initLogConfig();
+};
+
+extern void _may_throw(const std::string &);
+void _force_dispose_cfg_eh(const std::string &x)
+{
+    std::string s1(x), s2(x), s3(x);
+    _may_throw(s1);
+    _may_throw(s2);
+    _may_throw(s3);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ecc30
+// SYMBOL: _ZN6Config15getBootstrapUrlEv
+std::string Config::getBootstrapUrl()
+{
+    m_mutex.lock();
+    std::string url = m_useDefault ? g_defaultBootstrapUrl : m_bootstrapUrl;
+    m_mutex.unlock();
+    if (url.empty()) {
+        url = g_fallbackBootstrapUrl;
+    }
+    return url;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f47e0
+// SYMBOL: _ZN6Config16setRegionDomainsERK14region_domains
+void Config::setRegionDomains(const region_domains &d)
+{
+    m_mutex.lock();
+    m_s0 = d.s0;
+    m_s1 = d.s1;
+    m_s2 = d.s2;
+    m_s3 = d.s3;
+    m_s4 = d.s4;
+    m_s0_copy = d.s0;
+    m_json["cloud_domain"] = d.s0;
+    m_json["mqtt_domain"] = d.s1;
+    m_json["oss_domain"] = d.s2;
+    m_json["cdn_domain"] = d.s3;
+    m_json["api_domain"] = d.s4;
+    savePlatformConfig();
+    m_mutex.unlock();
+}
