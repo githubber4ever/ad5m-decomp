@@ -120,15 +120,28 @@ class CommServer {
 public:
     class CommListener {
     public:
+        // _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8 (.rodata,
+        // 32B): [offset-to-top, _ZTI@0x60ab18, D1=0, D0=0,
+        // cmdReceived@0x2723f0, __cxa_pure_virtual, deviceEvent,
+        // cmd_default]. dataReceived is pure (matching ffsdk.cpp /
+        // ff_batch8_ffsdk.cpp); a non-pure decl here emitted a
+        // concrete slot in this TU's ServerListener correction.
+        // No in-class members: base ctor @0x2723c4 stores vptr+0,
+        // 0@+4, 0@+8 (m_a/m_b in ff_batch9_o0_sdk.cpp).
         virtual ~CommListener();
         virtual void cmdReceived(const std::string &type, int code, const std::string &param, std::string &resp, bool &closed);
-        virtual void dataReceived(const char *data, int len, bool &ok);
+        virtual void dataReceived(const char *data, int len, bool &ok) = 0;
         virtual void deviceEvent(const DeviceEvent &ev);
         virtual int cmd_default(const std::string &type, int code, const std::string &param, std::string &resp);
     };
 };
 } // namespace ffsdk
 
+// _ZL33qt_meta_stringdata_ServerListener @0x3d9fc8 (.rodata, 443B):
+// full moc string table (methods 0-7 signals, 8-12 slots per
+// qt_meta_data_ServerListener @0x3da184, 13 methods). Only the
+// class-name prefix is named here; qt_metacast compares against
+// it, so trailing strings need no TU-local copy.
 static const char qt_meta_stringdata_ServerListener[] = "ServerListener\0";
 
 class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
