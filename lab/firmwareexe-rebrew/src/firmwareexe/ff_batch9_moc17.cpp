@@ -1,11 +1,15 @@
-// TU layout: moc_home.cpp (-O2 Qt moc TU for class Home).
-// qt_static_metacall bodies (part.0 0x00267988, full 0x002679dc) in VA
-// order; qt_metacall bridge below is unregistered here (registered
-// VA 0x00267a18 lives in moc_metacall.cpp).
-// TU ownership: moc_home.cpp -- generated moc TU for class Home only
-// (-O2 Qt moc; registered VAs 0x00267988 .part.0 + 0x002679dc full).
-// Keep separated from Home app bodies and from the all-classes
-// qt_metacall TU (moc_metacall.cpp): moc/app stub vtables differ.
+// TU boundary (consolidation review): generated moc_home.cpp unit
+// (-O2 Qt moc TU for class Home only), VA-contiguous
+// 0x00267974..0x00267a42 -- verified in firmwareExe .symtab
+// (nm -S): metaObject 0x267974 (0x14 B),
+// qt_static_metacall.part.0 0x267988 (0x54 B, local t),
+// qt_static_metacall 0x2679dc (0x10 B), qt_metacast 0x2679ec
+// (0x2c B), qt_metacall 0x267a18 (0x2a B).
+// Currently split across moc_meta_object/moc_metacast/
+// moc_metacall.cpp + this file. Rejoining needs rebinding those
+// file= entries in rebrew-functions.toml (outside this lane's
+// writable scope). Keep separated from Home app bodies (moc/app
+// stub vtables differ).
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

@@ -4,14 +4,22 @@
 #include <utility>
 #include <vector>
 
-// TU ownership: -O0 struct ctors/copy-assign/dtor TU (rebrew-functions.toml
-// binds every VA below at -O0). Two class clusters, kept together only
-// because both are -O0 plain-struct TUs with no Qt dependency:
+// TU boundary (consolidation review): -O0 struct ctors/copy-assign/
+// dtor TU; rebrew-functions.toml binds every VA below at -O0
+// (-O0 -std=gnu++11, one flag set). Two clusters, kept together only
+// because both are -O0 plain-struct TUs with no Qt dependency;
+// bodies below the struct definitions are in VA order (verified in
+// firmwareExe .symtab, nm -S):
 //   PrinterInfo/PrinterStatus/StatusRspData/StatusRsp (+StatusDetail)
-//     VA 0x002ca00c-0x002ca918
-//   ffupserver::CheckParam/PkgDownloadInfo/DownloadParam/PackageInfo/
-//     PackageUpdateInfo/RequestParam   VA 0x002cefa8-0x002d2508
-// Do not merge with -O2 Qt TUs. Canonical layouts are cross-checked in
+//     VA 0x002ca00c-0x002ca918, contiguous except interleaved
+//     StatusDetail weak ctors (0x002ca0f0/0x002ca4cc/0x002ca7b4,
+//     tracked in ff_batch9_struct_dtors.cpp)
+//   ffupserver::RequestParam/CheckParam/DownloadParam/PackageInfo/
+//     PackageUpdateInfo/PkgDownloadInfo   VA 0x002cefa8-0x002d2508,
+//     sparse (weak vector instantiations interleaved, elsewhere)
+// Do not merge with -O2 Qt TUs, and do not split without rebinding
+// the file= entries in rebrew-functions.toml (outside this lane's
+// writable scope). Canonical layouts are cross-checked in
 // ff_batch9_struct_dtors.cpp / ff_batch10_o0_sdk2.cpp (see below).
 // Binding caveat for the (copy)/(move) ctor rows below (0x002ca6b8,
 // 0x002cf360, 0x002d0eec, 0x002d2508) - rebrew binding skips them
@@ -41,10 +49,6 @@ struct PrinterInfo {
 // ADDRESS: FIRMWAREEXE 0x002ca00c
 // SYMBOL: _ZN11PrinterInfoC1Ev
 PrinterInfo::PrinterInfo() {}
-
-// ADDRESS: FIRMWAREEXE 0x002ca2b8
-// SYMBOL: _ZN11PrinterInfoaSERKS_
-PrinterInfo &PrinterInfo::operator=(const PrinterInfo &other) { s0=other.s0; s1=other.s1; s2=other.s2; s3=other.s3; s4=other.s4; s5=other.s5; s6=other.s6; s7=other.s7; i8=other.i8; i9=other.i9; s10=other.s10; s11=other.s11; return *this; }
 
 // Canonical layout per ff_batch9_o0_sdk.cpp (same 0x70 size; the old
 // opaque pad hid the string/int members the defaulted copy ops touch).
@@ -102,13 +106,9 @@ struct PrinterStatus {
 // SYMBOL: _ZN13PrinterStatusC1Ev
 PrinterStatus::PrinterStatus() {}
 
-// ADDRESS: FIRMWAREEXE 0x002ca6b8
-// SYMBOL: _ZN13PrinterStatusC1ERKS_
-PrinterStatus::PrinterStatus(const PrinterStatus &other) : s0(other.s0), s1(other.s1), s2(other.s2), s3(other.s3), s4(other.s4), i5(other.i5), s6(other.s6), detail(other.detail), s7(other.s7) {}
-
-// ADDRESS: FIRMWAREEXE 0x002ca918
-// SYMBOL: _ZN13PrinterStatusaSERKS_
-PrinterStatus &PrinterStatus::operator=(const PrinterStatus &other) { s0=other.s0; s1=other.s1; s2=other.s2; s3=other.s3; s4=other.s4; i5=other.i5; s6=other.s6; detail=other.detail; s7=other.s7; return *this; }
+// ADDRESS: FIRMWAREEXE 0x002ca2b8
+// SYMBOL: _ZN11PrinterInfoaSERKS_
+PrinterInfo &PrinterInfo::operator=(const PrinterInfo &other) { s0=other.s0; s1=other.s1; s2=other.s2; s3=other.s3; s4=other.s4; s5=other.s5; s6=other.s6; s7=other.s7; i8=other.i8; i9=other.i9; s10=other.s10; s11=other.s11; return *this; }
 
 struct StatusRspData {
     std::string s0;
@@ -145,6 +145,14 @@ struct StatusRsp {
 // SYMBOL: _ZN9StatusRspC1Ev
 StatusRsp::StatusRsp() {}
 
+// ADDRESS: FIRMWAREEXE 0x002ca6b8
+// SYMBOL: _ZN13PrinterStatusC1ERKS_
+PrinterStatus::PrinterStatus(const PrinterStatus &other) : s0(other.s0), s1(other.s1), s2(other.s2), s3(other.s3), s4(other.s4), i5(other.i5), s6(other.s6), detail(other.detail), s7(other.s7) {}
+
+// ADDRESS: FIRMWAREEXE 0x002ca918
+// SYMBOL: _ZN13PrinterStatusaSERKS_
+PrinterStatus &PrinterStatus::operator=(const PrinterStatus &other) { s0=other.s0; s1=other.s1; s2=other.s2; s3=other.s3; s4=other.s4; i5=other.i5; s6=other.s6; detail=other.detail; s7=other.s7; return *this; }
+
 namespace ffupserver {
 
 // Canonical layout per ff_batch10_o0_sdk2.cpp (28B; appId/platform are
@@ -180,14 +188,6 @@ struct CheckParam {
     CheckParam &operator=(const CheckParam &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cf008
-// SYMBOL: _ZN10ffupserver10CheckParamC1Ev
-ffupserver::CheckParam::CheckParam() {}
-
-// ADDRESS: FIRMWAREEXE 0x002cf114
-// SYMBOL: _ZN10ffupserver10CheckParamaSERKS0_
-ffupserver::CheckParam &ffupserver::CheckParam::operator=(const CheckParam &other) { sn=other.sn; vid=other.vid; pid=other.pid; name=other.name; oemName=other.oemName; hardwareVersion=other.hardwareVersion; versions=other.versions; return *this; }
-
 // Canonical names per ff_batch10_o0_sdk2.cpp: ver (feedback()
 // "Version" arg), url (NetworkManager::download url), savePath
 // (download savePath). Layout unchanged (type + 3 strings, 0x10).
@@ -201,14 +201,6 @@ struct PkgDownloadInfo {
     PkgDownloadInfo &operator=(const PkgDownloadInfo &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cf360
-// SYMBOL: _ZN10ffupserver15PkgDownloadInfoC1ERKS0_
-ffupserver::PkgDownloadInfo::PkgDownloadInfo(const PkgDownloadInfo &other) : type(other.type), ver(other.ver), url(other.url), savePath(other.savePath) {}
-
-// ADDRESS: FIRMWAREEXE 0x002d2098
-// SYMBOL: _ZN10ffupserver15PkgDownloadInfoaSERKS0_
-ffupserver::PkgDownloadInfo &ffupserver::PkgDownloadInfo::operator=(const PkgDownloadInfo &other) { type=other.type; ver=other.ver; url=other.url; savePath=other.savePath; return *this; }
-
 // Canonical names per ff_batch10_o0_sdk2.cpp: vid/pid (feedback JSON
 // "VID"/"PID"), sessionId ("SessionID=" cookie). Layout unchanged.
 struct DownloadParam {
@@ -220,14 +212,6 @@ struct DownloadParam {
     DownloadParam();
     DownloadParam &operator=(const DownloadParam &other);
 };
-
-// ADDRESS: FIRMWAREEXE 0x002cf0a4
-// SYMBOL: _ZN10ffupserver13DownloadParamC1Ev
-ffupserver::DownloadParam::DownloadParam() {}
-
-// ADDRESS: FIRMWAREEXE 0x002cf30c
-// SYMBOL: _ZN10ffupserver13DownloadParamaSERKS0_
-ffupserver::DownloadParam &ffupserver::DownloadParam::operator=(const DownloadParam &other) { vid=other.vid; pid=other.pid; sessionId=other.sessionId; pkgs=other.pkgs; return *this; }
 
 // Canonical names per ff_batch10_o0_sdk2.cpp: forceUpdate
 // ("force_update" JSON), buildTime (parserPackageInfo @0x2cdb94
@@ -250,26 +234,6 @@ struct PackageInfo {
     PackageInfo &operator=(const PackageInfo &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cf204
-// SYMBOL: _ZN10ffupserver11PackageInfoC1Ev
-ffupserver::PackageInfo::PackageInfo() {}
-
-// ADDRESS: FIRMWAREEXE 0x002d0eec
-// SYMBOL: _ZN10ffupserver11PackageInfoC1ERKS0_
-ffupserver::PackageInfo::PackageInfo(const PackageInfo &other) : type(other.type), forceUpdate(other.forceUpdate), buildTime(other.buildTime), ver(other.ver), md5(other.md5), url(other.url), changelistZhCN(other.changelistZhCN), changelistEn(other.changelistEn) {}
-
-// ADDRESS: FIRMWAREEXE 0x002d2508
-// SYMBOL: _ZN10ffupserver11PackageInfoC1EOS0_
-// Stock calls the std::string move ctor directly per member (134B, no
-// EH pads: string move is noexcept). std::move(other.sX) miscompiles at
-// GCC 4.9 -O0 in a move-ctor init list (materializes a PackageInfo
-// temporary via this ctor, 176B with r4 saved), so cast to string&&.
-ffupserver::PackageInfo::PackageInfo(PackageInfo &&other) : type(other.type), forceUpdate(other.forceUpdate), buildTime(other.buildTime), ver(static_cast<std::string &&>(other.ver)), md5(static_cast<std::string &&>(other.md5)), url(static_cast<std::string &&>(other.url)), changelistZhCN(static_cast<std::string &&>(other.changelistZhCN)), changelistEn(static_cast<std::string &&>(other.changelistEn)) {}
-
-// ADDRESS: FIRMWAREEXE 0x002d1ddc
-// SYMBOL: _ZN10ffupserver11PackageInfoaSERKS0_
-ffupserver::PackageInfo &ffupserver::PackageInfo::operator=(const PackageInfo &other) { type=other.type; forceUpdate=other.forceUpdate; buildTime=other.buildTime; ver=other.ver; md5=other.md5; url=other.url; changelistZhCN=other.changelistZhCN; changelistEn=other.changelistEn; return *this; }
-
 // Canonical names per ff_batch10_o0_sdk2.cpp (layout unchanged):
 // code/msg/sessionId, pkgs vector at +0x0c.
 struct PackageUpdateInfo {
@@ -281,14 +245,6 @@ struct PackageUpdateInfo {
     PackageUpdateInfo();
     PackageUpdateInfo &operator=(const PackageUpdateInfo &other);
 };
-
-// ADDRESS: FIRMWAREEXE 0x002cf27c
-// SYMBOL: _ZN10ffupserver17PackageUpdateInfoC1Ev
-ffupserver::PackageUpdateInfo::PackageUpdateInfo() {}
-
-// ADDRESS: FIRMWAREEXE 0x002cf2bc
-// SYMBOL: _ZN10ffupserver17PackageUpdateInfoaSERKS0_
-ffupserver::PackageUpdateInfo &ffupserver::PackageUpdateInfo::operator=(const PackageUpdateInfo &other) { code=other.code; msg=other.msg; sessionId=other.sessionId; pkgs=other.pkgs; return *this; }
 
 // Canonical names per ff_batch10_o0_sdk2.cpp: timeout/isPut drive the
 // curl options in NetworkManager::get/post/download, cookie is sent as
@@ -315,5 +271,57 @@ ffupserver::RequestParam::RequestParam()
     : timeout(0), isPut(false), cookie(), headers(), retry(1), progressCb(0), progressData(0)
 {
 }
+
+// ADDRESS: FIRMWAREEXE 0x002cf008
+// SYMBOL: _ZN10ffupserver10CheckParamC1Ev
+ffupserver::CheckParam::CheckParam() {}
+
+// ADDRESS: FIRMWAREEXE 0x002cf0a4
+// SYMBOL: _ZN10ffupserver13DownloadParamC1Ev
+ffupserver::DownloadParam::DownloadParam() {}
+
+// ADDRESS: FIRMWAREEXE 0x002cf114
+// SYMBOL: _ZN10ffupserver10CheckParamaSERKS0_
+ffupserver::CheckParam &ffupserver::CheckParam::operator=(const CheckParam &other) { sn=other.sn; vid=other.vid; pid=other.pid; name=other.name; oemName=other.oemName; hardwareVersion=other.hardwareVersion; versions=other.versions; return *this; }
+
+// ADDRESS: FIRMWAREEXE 0x002cf204
+// SYMBOL: _ZN10ffupserver11PackageInfoC1Ev
+ffupserver::PackageInfo::PackageInfo() {}
+
+// ADDRESS: FIRMWAREEXE 0x002cf27c
+// SYMBOL: _ZN10ffupserver17PackageUpdateInfoC1Ev
+ffupserver::PackageUpdateInfo::PackageUpdateInfo() {}
+
+// ADDRESS: FIRMWAREEXE 0x002cf2bc
+// SYMBOL: _ZN10ffupserver17PackageUpdateInfoaSERKS0_
+ffupserver::PackageUpdateInfo &ffupserver::PackageUpdateInfo::operator=(const PackageUpdateInfo &other) { code=other.code; msg=other.msg; sessionId=other.sessionId; pkgs=other.pkgs; return *this; }
+
+// ADDRESS: FIRMWAREEXE 0x002cf30c
+// SYMBOL: _ZN10ffupserver13DownloadParamaSERKS0_
+ffupserver::DownloadParam &ffupserver::DownloadParam::operator=(const DownloadParam &other) { vid=other.vid; pid=other.pid; sessionId=other.sessionId; pkgs=other.pkgs; return *this; }
+
+// ADDRESS: FIRMWAREEXE 0x002cf360
+// SYMBOL: _ZN10ffupserver15PkgDownloadInfoC1ERKS0_
+ffupserver::PkgDownloadInfo::PkgDownloadInfo(const PkgDownloadInfo &other) : type(other.type), ver(other.ver), url(other.url), savePath(other.savePath) {}
+
+// ADDRESS: FIRMWAREEXE 0x002d0eec
+// SYMBOL: _ZN10ffupserver11PackageInfoC1ERKS0_
+ffupserver::PackageInfo::PackageInfo(const PackageInfo &other) : type(other.type), forceUpdate(other.forceUpdate), buildTime(other.buildTime), ver(other.ver), md5(other.md5), url(other.url), changelistZhCN(other.changelistZhCN), changelistEn(other.changelistEn) {}
+
+// ADDRESS: FIRMWAREEXE 0x002d1ddc
+// SYMBOL: _ZN10ffupserver11PackageInfoaSERKS0_
+ffupserver::PackageInfo &ffupserver::PackageInfo::operator=(const PackageInfo &other) { type=other.type; forceUpdate=other.forceUpdate; buildTime=other.buildTime; ver=other.ver; md5=other.md5; url=other.url; changelistZhCN=other.changelistZhCN; changelistEn=other.changelistEn; return *this; }
+
+// ADDRESS: FIRMWAREEXE 0x002d2098
+// SYMBOL: _ZN10ffupserver15PkgDownloadInfoaSERKS0_
+ffupserver::PkgDownloadInfo &ffupserver::PkgDownloadInfo::operator=(const PkgDownloadInfo &other) { type=other.type; ver=other.ver; url=other.url; savePath=other.savePath; return *this; }
+
+// ADDRESS: FIRMWAREEXE 0x002d2508
+// SYMBOL: _ZN10ffupserver11PackageInfoC1EOS0_
+// Stock calls the std::string move ctor directly per member (134B, no
+// EH pads: string move is noexcept). std::move(other.sX) miscompiles at
+// GCC 4.9 -O0 in a move-ctor init list (materializes a PackageInfo
+// temporary via this ctor, 176B with r4 saved), so cast to string&&.
+ffupserver::PackageInfo::PackageInfo(PackageInfo &&other) : type(other.type), forceUpdate(other.forceUpdate), buildTime(other.buildTime), ver(static_cast<std::string &&>(other.ver)), md5(static_cast<std::string &&>(other.md5)), url(static_cast<std::string &&>(other.url)), changelistZhCN(static_cast<std::string &&>(other.changelistZhCN)), changelistEn(static_cast<std::string &&>(other.changelistEn)) {}
 
 } // namespace ffupserver
