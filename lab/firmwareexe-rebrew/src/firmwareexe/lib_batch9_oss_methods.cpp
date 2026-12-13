@@ -1,5 +1,5 @@
 // TU layout: AlibabaCloud::OSS request/value methods, -O0 -fno-exceptions
-// (rebrew-functions.toml LIBRARY rows). VAs span 0x002dc428..0x003604a8
+// (rebrew-functions.toml LIBRARY rows). VAs span 0x002dc31c..0x003604a8
 // across many small OSS classes; each class's other methods live in the
 // other lib_batch9_oss_* TUs by VA cluster - do not merge across -O0/-O2.
 // Class bodies here are deliberately partial (one/two methods per
@@ -7,6 +7,10 @@
 // lib_batch7/8/9_oss_{sdk,dtors,ctors_*} with the layouts cited per
 // class below. Consolidating a class into one TU needs a rebrew
 // rebind reconciling those per-TU layouts, not a plain file move.
+// Definitions below are VA-ordered (.symtab contiguity); the
+// 0x002dc31c..0x002dd6fc cluster is the original OssRequest.cc TU
+// (per _GLOBAL__sub_I_OssRequest.cc) and the later VAs are
+// VA-sorted lookup buckets, not merged across -O0/-O2 rows.
 
 #include <cstdint>
 #include <string>
@@ -466,20 +470,6 @@ ParameterCollection AlibabaCloud::OSS::OssRequest::specialParameters() const
     return ParameterCollection();
 }
 
-// ADDRESS: FIRMWAREEXE 0x002dc428
-// SYMBOL: _ZNK12AlibabaCloud3OSS16OssBucketRequest6BucketEv
-const std::string &AlibabaCloud::OSS::OssBucketRequest::Bucket() const
-{
-    return bucket();
-}
-
-// ADDRESS: FIRMWAREEXE 0x002dc4bc
-// SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest6BucketEv
-const std::string &AlibabaCloud::OSS::OssObjectRequest::Bucket() const
-{
-    return bucket();
-}
-
 // ADDRESS: FIRMWAREEXE 0x002dc3d4
 // SYMBOL: _ZNK12AlibabaCloud3OSS16OssBucketRequest8validateEv
 int AlibabaCloud::OSS::OssBucketRequest::validate() const
@@ -490,11 +480,11 @@ int AlibabaCloud::OSS::OssBucketRequest::validate() const
     return 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002dc4f4
-// SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest3KeyEv
-const std::string &AlibabaCloud::OSS::OssObjectRequest::Key() const
+// ADDRESS: FIRMWAREEXE 0x002dc428
+// SYMBOL: _ZNK12AlibabaCloud3OSS16OssBucketRequest6BucketEv
+const std::string &AlibabaCloud::OSS::OssBucketRequest::Bucket() const
 {
-    return key();
+    return bucket();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc444
@@ -510,11 +500,18 @@ int AlibabaCloud::OSS::OssObjectRequest::validate() const
     return 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002dc7b0
-// SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest15validateMessageEi
-const char *AlibabaCloud::OSS::OssResumableBaseRequest::validateMessage(int code) const
+// ADDRESS: FIRMWAREEXE 0x002dc4bc
+// SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest6BucketEv
+const std::string &AlibabaCloud::OSS::OssObjectRequest::Bucket() const
 {
-    return GetModelErrorMsg(code);
+    return bucket();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dc4f4
+// SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest3KeyEv
+const std::string &AlibabaCloud::OSS::OssObjectRequest::Key() const
+{
+    return key();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dc68c
@@ -544,6 +541,27 @@ int AlibabaCloud::OSS::OssResumableBaseRequest::validate() const
     return 0;
 }
 
+// ADDRESS: FIRMWAREEXE 0x002dc7b0
+// SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest15validateMessageEi
+const char *AlibabaCloud::OSS::OssResumableBaseRequest::validateMessage(int code) const
+{
+    return GetModelErrorMsg(code);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dc7e8
+// SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest6BucketEv
+const std::string &AlibabaCloud::OSS::OssResumableBaseRequest::Bucket() const
+{
+    return bucket();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dc820
+// SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest3KeyEv
+const std::string &AlibabaCloud::OSS::OssResumableBaseRequest::Key() const
+{
+    return key();
+}
+
 // ADDRESS: FIRMWAREEXE 0x002dc8e4
 // SYMBOL: _ZN12AlibabaCloud3OSS23OssResumableBaseRequest16setCheckpointDirERKSs
 void AlibabaCloud::OSS::OssResumableBaseRequest::setCheckpointDir(const std::string &checkpointDir)
@@ -565,20 +583,6 @@ void AlibabaCloud::OSS::OssResumableBaseRequest::setCheckpointDir(const std::wst
 bool AlibabaCloud::OSS::OssResumableBaseRequest::hasCheckpointDir() const
 {
     return (!m_checkpointDir.empty() || !m_checkpointDirW.empty());
-}
-
-// ADDRESS: FIRMWAREEXE 0x002dc7e8
-// SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest6BucketEv
-const std::string &AlibabaCloud::OSS::OssResumableBaseRequest::Bucket() const
-{
-    return bucket();
-}
-
-// ADDRESS: FIRMWAREEXE 0x002dc820
-// SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest3KeyEv
-const std::string &AlibabaCloud::OSS::OssResumableBaseRequest::Key() const
-{
-    return key();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dcab0
