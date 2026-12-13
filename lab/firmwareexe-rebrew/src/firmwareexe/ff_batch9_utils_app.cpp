@@ -183,7 +183,7 @@ extern bool qUnregisterResourceData(int version, const unsigned char *tree,
 // Stock rcc res set is LOCAL .rodata: data @0x3e8330 size 0x1ab756,
 // name @0x593a88 size 10954, struct @0x596554 size 6356 (qInitResources_resource
 // literal pool). Keep external names used by ff_batch7_* TUs but correct sizes.
-const unsigned char qt_resource_data_res[1751638] = { 1 };
+const unsigned char qt_resource_data_res[0x1ab756] = { 1 };
 const unsigned char qt_resource_name_res[10954] = { 2 };
 const unsigned char qt_resource_struct_res[6356] = { 3 };
 

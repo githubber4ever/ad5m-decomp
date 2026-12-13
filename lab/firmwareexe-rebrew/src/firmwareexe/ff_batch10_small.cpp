@@ -3,20 +3,38 @@
 #include <string>
 #include <pthread.h>
 
-class BaseA {
+// _ZTI14ServerListener @0x3da2d8 (32B .rodata, vmi): bases
+// _ZTI7QObject @0x6a14d8 (+0, flags 0x2) and
+// _ZTIN5ffsdk10CommServer12CommListenerE @0x60ab18 (+8, flags 0x802);
+// _ZTV14ServerListener @0x3da2f8 (96B) secondary vtable has
+// offset-to-top -8 and _ZThn8_ D1/D0 thunks (@0x3da328/@0x3da32c).
+class QObject {
 public:
-    void *a;
-    virtual ~BaseA();
+    void *d_ptr;
+    virtual ~QObject();
 };
 
-class BaseB {
+namespace ffsdk {
+class CommServer {
 public:
-    virtual ~BaseB();
+    struct DeviceEvent {
+    };
+    class CommListener {
+    public:
+        virtual ~CommListener();
+        virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
+        virtual void dataReceived(const char *data, int len, bool &ok);
+        virtual void deviceEvent(const DeviceEvent &e);
+        virtual void cmd_default(const std::string &cmd, int id, const std::string &arg, std::string &resp);
+    };
 };
+}
 
-class ServerListener : public BaseA, public BaseB {
+class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
 public:
     virtual ~ServerListener();
+    virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
+    virtual void dataReceived(const char *data, int len, bool &ok);
 };
 
 // ADDRESS: FIRMWAREEXE 0x000ffc40
@@ -59,8 +77,11 @@ struct region_domains {
     std::string s4;
 };
 
-static std::string g_defaultBootstrapUrl;
-static std::string g_fallbackBootstrapUrl;
+// _ZN6Config18TEST_BOOTSTRAP_URLE @0x6a1f7c (4B .bss) and
+// _ZN6Config21DEFAULT_BOOTSTRAP_URLE @0x6a1f80 (4B .bss): old-ABI
+// std::string statics (single pointer), decoded in getBootstrapUrl
+// (r1=0x6a1f7c when m_useDefault, else m_bootstrapUrl+0x270; empty
+// fallback loads 0x6a1f80). Defined as Config statics below.
 
 class Config {
 public:
@@ -82,6 +103,8 @@ public:
     uint8_t pad2a9[0x47];
     ffsdk::Mutex m_mutex;       // +0x2f0
 
+    static std::string TEST_BOOTSTRAP_URL;
+    static std::string DEFAULT_BOOTSTRAP_URL;
     void savePlatformConfig();
     void setRegionDomains(const region_domains &d);
     std::string getBootstrapUrl();
@@ -101,15 +124,18 @@ void _force_dispose_cfg_eh(const std::string &x)
     _may_throw(s3);
 }
 
+std::string Config::TEST_BOOTSTRAP_URL;
+std::string Config::DEFAULT_BOOTSTRAP_URL;
+
 // ADDRESS: FIRMWAREEXE 0x000ecc30
 // SYMBOL: _ZN6Config15getBootstrapUrlEv
 std::string Config::getBootstrapUrl()
 {
     m_mutex.lock();
-    std::string url = m_useDefault ? g_defaultBootstrapUrl : m_bootstrapUrl;
+    std::string url = m_useDefault ? TEST_BOOTSTRAP_URL : m_bootstrapUrl;
     m_mutex.unlock();
     if (url.empty()) {
-        url = g_fallbackBootstrapUrl;
+        url = DEFAULT_BOOTSTRAP_URL;
     }
     return url;
 }
