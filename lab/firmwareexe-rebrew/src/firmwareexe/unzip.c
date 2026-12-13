@@ -1,8 +1,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* TU layout: minizip unzip.c (unzip.c FILE block 0x002a6f9c..0x002a8d90
-   locals + globals through unzeof 0x002a9914), -O0. Verified in
+/* TU layout: minizip unzip.c (unzip.c FILE block 0x002a6f9c..0x002a9ce0
+   locals + globals through decrypt_byte 0x002a9ce0), -O0. Verified in
    firmwareExe .symtab (nm -S): FILE locals decrypt_byte 0x002a6f9c /
    update_keys 0x002a6fd0 / init_keys 0x002a7064 /
    unz64local_getByte 0x002a70c0 are contiguous; globals
@@ -14,7 +14,9 @@
    decrypt_byte's bound row 0x002a9ce0 is the zip.c FILE twin
    (zip.c locals 0x002a9ce0..), so it sits last by VA as the unz
    decrypt helper shared shape; the unzip.c FILE decrypt_byte twin at
-   0x002a6f9c is match-lib (no source row). Signature here is the zip.c
+   0x002a6f9c is a sourceless match-lib LIBRARY row (no source body
+   here; rebrew-functions.toml 0x002a6f9c, EXACT, "minizip (zlib
+   1.2.11)"). Signature here is the zip.c
    twin bound form (int + unsigned long tab); unzip.c FILE twin is
    unsigned char + unsigned int tab per _ZL12decrypt_bytePmPKj -- do not
    fix to that form or the 0x002a9ce0 row breaks. */
