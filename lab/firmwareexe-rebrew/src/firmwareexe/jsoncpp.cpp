@@ -1,7 +1,13 @@
-// TU layout: Json (jsoncpp) library TU, -O0 -std=gnu++11 (33 EXACT
-// rows in rebrew-functions.toml). Anchored definitions VA-ordered
-// throughout (Value block split around StaticString/Features decls
-// at 0x002b25fc/0x002b6524). Flag boundary: sibling Json batches
+// TU layout: Json (jsoncpp) library TU, -O0 -std=gnu++11 (43 rows:
+// 38 EXACT + 5 RELOC in rebrew-functions.toml). Anchored definitions
+// VA-ordered throughout. Original split (symtab FILE blocks of the
+// global-copy twin, Json 0x002ad534..0x002c3114): json_value.cpp FILE
+// = iterator/Value/CZString/StaticString/setType block
+// (0x002ad7d8..0x002b2674 incl. initBasic 0x002b04a8), json_reader.cpp
+// FILE = Features/Reader/OurReader block (0x002b6524..0x002bb638),
+// json_writer.cpp FILE = FastWriter block (0x002c30e4..). This TU
+// co-locates those three FILE blocks under one -O0 flag set; flag
+// boundary: sibling Json batches
 // (lib_batch7/8/9_jsoncpp.cpp, jsoncpp_extra.cpp) carry
 // -fno-exceptions and their VAs interleave with the ones here (e.g.
 // Reader::getNextChar 0x002b8990 sits between lib_batch8
@@ -287,6 +293,17 @@ Json::ValueType Json::Value::type() const
     return static_cast<ValueType>(bits_.value_type_);
 }
 
+// ADDRESS: FIRMWAREEXE 0x002b04a8
+// SYMBOL: _ZN4Json5Value9initBasicENS_9ValueTypeEb
+void Json::Value::initBasic(ValueType type, bool allocated)
+{
+    setType(type);
+    setIsAllocated(allocated);
+    comments_ = 0;
+    start_ = 0;
+    limit_ = 0;
+}
+
 // ADDRESS: FIRMWAREEXE 0x002b19e8
 bool Json::Value::hasComment(CommentPlacement placement) const
 {
@@ -341,17 +358,6 @@ public:
     static Features all();
     static Features strictMode();
 };
-
-// ADDRESS: FIRMWAREEXE 0x002b04a8
-// SYMBOL: _ZN4Json5Value9initBasicENS_9ValueTypeEb
-void Json::Value::initBasic(ValueType type, bool allocated)
-{
-    setType(type);
-    setIsAllocated(allocated);
-    comments_ = 0;
-    start_ = 0;
-    limit_ = 0;
-}
 
 // ADDRESS: FIRMWAREEXE 0x002b2630
 void Json::Value::setType(ValueType v)

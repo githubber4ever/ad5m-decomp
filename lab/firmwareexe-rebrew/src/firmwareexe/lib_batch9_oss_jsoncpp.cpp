@@ -1,5 +1,10 @@
 // TU layout: AlibabaCloud::OSS::Json (jsoncpp) TU, -O0 -std=gnu++11
-// -fno-exceptions -fPIC (15 rows; 1 EXACT, 14 RELOC). Anchored
+// -fno-exceptions -fPIC (15 rows; 1 EXACT, 14 RELOC). Fragment note:
+// original OSS copy is the single symtab FILE jsoncpp.cpp
+// (0x00333d38..0x00341cac locals); this batch file holds only the
+// -fPIC subset (siblings lib_batch7/8_oss_jsoncpp.cpp are non-PIC
+// twins, VAs interleave) -- merging across PIC boundary needs a
+// rebrew rebind, not a plain move. Anchored
 // definitions VA-ordered: ValueIteratorBase::isEqual 0x00339ac8,
 // Value::CZString::swap 0x0033a3c0, Value::setComment(string)
 // 0x0033d728, Writer::~Writer 0x0033ea34, StreamWriter::~StreamWriter
@@ -344,6 +349,9 @@ public:
 };
 
 Value &CharReaderBuilder::operator[](const std::string &key) {
+    // Unanchored helper: stock _ixESs (by-value std::string,
+    // match-lib 0x00339480) vs this const-ref form -- kept for
+    // settings_ access in unanchored ctor bodies, no ADDRESS row.
     return settings_[key];
 }
 
@@ -354,6 +362,9 @@ public:
 };
 
 Value &StreamWriterBuilder::operator[](const std::string &key) {
+    // Unanchored helper: stock _ixESs (by-value std::string,
+    // match-lib 0x003418fc) vs this const-ref form -- kept for
+    // settings_ access in unanchored ctor bodies, no ADDRESS row.
     return settings_[key];
 }
 
@@ -372,6 +383,8 @@ private:
 } // namespace AlibabaCloud
 
 // 0x00342a18 _ZNKSt17_Rb_tree_iteratorISt4pairIKN12AlibabaCloud3OSS4Json5Value8CZStringES4_EEeqERKS8_
+// (no ADDRESS anchor: explicit instantiation is not a declaration
+// rebrew can bind; row bound via this instantiation in toml)
 template bool AlibabaCloud::OSS::Json::Value::ObjectValues::iterator::operator==(
     const AlibabaCloud::OSS::Json::Value::ObjectValues::iterator &) const;
 

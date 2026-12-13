@@ -1,6 +1,16 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* TU layout: minizip unzip.c (unzip.c FILE block 0x002a6f9c..0x002a8d90
+   locals + globals through unzeof 0x002a9914), -O0. Anchored definitions
+   VA-ordered except decrypt_byte: its bound row 0x002a9ce0 is the zip.c
+   FILE twin (zip.c locals 0x002a9ce0..), kept at the end as the unz
+   decrypt helper shared shape; the unzip.c FILE decrypt_byte twin at
+   0x002a6f9c is match-lib (no source row). Signature here is the zip.c
+   twin bound form (int + unsigned long tab); unzip.c FILE twin is
+   unsigned char + unsigned int tab per _ZL12decrypt_bytePmPKj -- do not
+   fix to that form or the 0x002a9ce0 row breaks. */
+
 typedef unsigned long uLong;
 typedef uint64_t ZPOS64_T;
 typedef void *unzFile;
@@ -219,6 +229,10 @@ int unzeof(unzFile file)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a9ce0
+// SYMBOL: decrypt_byte
+// Bound-row home is zip.c FILE twin (see TU header); unzip.c FILE twin
+// 0x002a6f9c is match-lib. Kept last in this file so every other
+// anchored definition stays VA-ordered.
 int decrypt_byte(unsigned long *pkeys, const unsigned long *pcrc_32_tab)
 {
     unsigned temp;
