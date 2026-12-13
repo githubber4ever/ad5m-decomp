@@ -109,13 +109,18 @@ public:
     uint8_t pad1c[0x40 - 0x1c];
     float m_recommendX;     // +0x40 (ff_batch11_kb_temp.cpp m_unk40)
     float m_recommendY;     // +0x44 (ff_batch11_kb_temp.cpp m_unk44)
-    uint32_t m_unk48;       // +0x48 (ff_batch11_kb_temp.cpp)
+    int m_remainSeconds;    // +0x48 (ff_batch11_kb_temp.cpp: countdown in
+    // doRemainTime, set 140 in on_start_clicked; untouched by
+    // preAutoCalibration, which zeroes only +0x40/+0x44/+0x4c..)
     MeshPoint m_mesh[25];   // +0x4c (25*12B -> +0x178; ff_batch11_kb_temp.cpp)
     QLabel *m_meshLabels[25]; // +0x178
     uint8_t pad1dc[0x1e8 - 0x1dc];
     bool m_calibrating;     // +0x1e8 (ff_batch11_kb_temp.cpp)
     uint8_t pad1e9[0x1f0 - 0x1e9];
-    bool m_cloudFlag;       // +0x1f0 (settings_ui.cpp / flashforge_ui.cpp m_flag)
+    bool m_cameraWidgetInited; // +0x1f0 (ff_batch11_kb_temp.cpp
+    // m_cameraWidgetInited / ff_batch9_app_o2c.cpp m_cameraTabActive:
+    // on_tabWidget_currentChanged clears it for tabs 0/1/default,
+    // initSettingCameraWidget sets it, changeCameraPage gates on it)
 
     void setMainWindowButtonEnable(bool a, bool b, bool c, bool d, bool e, bool f);
     void initSettingCalibrationWidget();
@@ -160,9 +165,11 @@ void Settings::on_zAutoStop_clicked()
 class AppClient {
 public:
     uint8_t pad0[0x2dc];
-    bool m_fastUpdate;      // +0x2dc
+    bool m_quickPost;       // +0x2dc (app_client.cpp m_quickPost:
+    // getQuickPost/setQuickPost under m_quickPostMutex at +0x334;
+    // appFastUpdateStatus sets it under the same mutex)
     uint8_t pad2dd[0x57];
-    pthread_mutex_t m_mtx;  // +0x334
+    pthread_mutex_t m_mtx;  // +0x334 (m_quickPostMutex in app_client.cpp)
     uint8_t pad34c[0xf4];
     bool m_connected;       // +0x440
 
@@ -176,7 +183,7 @@ void AppClient::appFastUpdateStatus()
     if (!m_connected)
         return;
     pthread_mutex_lock(&m_mtx);
-    m_fastUpdate = true;
+    m_quickPost = true;
     pthread_mutex_unlock(&m_mtx);
 }
 

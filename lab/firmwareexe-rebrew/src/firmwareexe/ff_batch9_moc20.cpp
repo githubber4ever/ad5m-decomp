@@ -16,12 +16,17 @@ class QWidget : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// GuiderFilament's real superclass is QWidget (ff_batch11_dialogs.cpp:
-// GuiderFilament : public QWidget, ui at +0x14; ff_batch9_qwidget_thunks.cpp
-// GuiderFilament _ZThn8 thunk under QWidget), not QDialog.
+class QDialog : public QWidget {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+// GuiderFilament's real superclass is QDialog (_ZTI14GuiderFilament
+// base _ZTI7QDialog, ff_batch11_dialogs.cpp/ff_batch9_qwidget_thunks.cpp;
+// qt_metacall 0x0026d4c4 hops to QDialog::qt_metacall), not QWidget.
+// QDialog adds no non-virtual members, so body ui offsets are unchanged.
 extern void _b9_dummy0(); extern void _b9_dummy1();
 static void _b9_seed(int c, int id) { if (c == 0) { if (id == 0) _b9_dummy0(); else if (id == 1) _b9_dummy1(); } }
-class GuiderFilament : public QWidget {
+class GuiderFilament : public QDialog {
 public:
     void closeWidget();
     void confirmType(Filament_Type, int);
@@ -61,7 +66,7 @@ void GuiderFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
 }
 int GuiderFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
-    _id = QWidget::qt_metacall(_c, _id, _a);
+    _id = QDialog::qt_metacall(_c, _id, _a);
     if (_id < 0) return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
         if (_id < 10) qt_static_metacall(this, _c, _id, _a);

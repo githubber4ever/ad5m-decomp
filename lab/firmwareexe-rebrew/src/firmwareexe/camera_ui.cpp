@@ -63,6 +63,22 @@ public:
     void setChecked(bool checked);
 };
 
+// QDialog adds no non-virtual members (PlayCameraVideo ui stays at
+// +0x18 either way); declared so the base matches firmwareExe
+// _ZTI15PlayCameraVideo (base _ZTI7QDialog, ff_batch9_moc22.cpp).
+class QDialog : public QWidget {
+};
+
+// QToolButton/QPushButton are QAbstractButton subclasses whose
+// setEnabled resolves to the inherited QWidget::setEnabled symbol
+// (_ZN7QWidget10setEnabledEb) in firmwareExe; the button types below
+// only name the Ui members, they add no overrides in this TU.
+class QToolButton : public QAbstractButton {
+};
+
+class QPushButton : public QAbstractButton {
+};
+
 class QTime {
 public:
     int mds;
@@ -232,20 +248,23 @@ void ShowCameraPicture::showPicturePage()
     showAlbumInfo();
 }
 
-// Ui members are QPushButton in the real Ui_PlayCameraVideo (slots
-// on_exportBtn_clicked/on_delectBtn_clicked/on_playBtn_clicked in
-// ff_batch9_moc22.cpp), but typed QWidget* here so setEnableBtn's
-// setEnabled resolves to the inherited QWidget::setEnabled symbol.
+// Ui_PlayCameraVideo offsets/names from Ui_PlayCameraVideo::setupUi
+// (0x0017c7d8) in firmwareExe: QToolButton ctor stores playBtn@+0x04,
+// exportBtn@+0x08, back@+0x0c, delectBtn@+0x18, each followed by
+// setObjectName("<same>"); slots on_exportBtn_clicked/
+// on_delectBtn_clicked/on_playBtn_clicked/on_back_clicked in
+// ff_batch9_moc22.cpp. Members stay QToolButton* here, but setEnableBtn
+// still resolves to the inherited QWidget::setEnabled symbol.
 struct Ui_PlayCameraVideo {
-    uint8_t pad0[4];
-    QWidget *btn4;  // +0x04 (offset-named; setEnableBtn only)
-    QWidget *btn8;  // +0x08
-    QWidget *btn12; // +0x0c
+    QWidget *dataWidget;     // +0x00 (setupUi, setObjectName "dataWidget")
+    QToolButton *playBtn;    // +0x04
+    QToolButton *exportBtn;  // +0x08
+    QToolButton *back;       // +0x0c
     uint8_t pad1[8];
-    QWidget *btn24; // +0x18
+    QToolButton *delectBtn;  // +0x18
 };
 
-class PlayCameraVideo : public QWidget {
+class PlayCameraVideo : public QDialog {
 public:
     uint8_t pad0[0x14];
     Ui_PlayCameraVideo *ui; // +0x18
@@ -289,10 +308,10 @@ void PlayCameraVideo::delayTime(int msec)
 // ADDRESS: FIRMWAREEXE 0x0017882c
 void PlayCameraVideo::setEnableBtn(bool enable)
 {
-    ui->btn24->setEnabled(enable);
-    ui->btn8->setEnabled(enable);
-    ui->btn4->setEnabled(enable);
-    ui->btn12->setEnabled(enable);
+    ui->delectBtn->setEnabled(enable);
+    ui->exportBtn->setEnabled(enable);
+    ui->playBtn->setEnabled(enable);
+    ui->back->setEnabled(enable);
 }
 class InputCamera {
 public:

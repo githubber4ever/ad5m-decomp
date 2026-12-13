@@ -76,10 +76,15 @@ public:
 
 class HttpCmdManager {
 public:
-    uint8_t pad0[0x09];
-    bool m_mqttOnline;
+    uint8_t pad0[0x08];
+    bool m_stop;        // +0x08 (ff_batch10_net_cloud.cpp HttpCmdManager)
+    volatile bool m_mqttOnline; // +0x09 (ff_batch11_print_wifi.cpp:
+    // volatile so isMqttOnline emits ldrb+uxtb; getRequestInfo reads it
+    // only via m_s24/m_s28/m_s2c below)
     uint8_t pad0b[0x14 - 0x0a];
-    QMutex m_mutex;
+    QMutex m_mutex;     // +0x14
+    // Ack vector occupies +0x18..+0x24 in ff_batch10_net_cloud.cpp
+    // (std::vector<AckItem> m_acks, 12B); pad here keeps offsets.
     uint8_t pad1[0x24 - 0x18];
     // +0x24/+0x28/+0x2c strings returned by getRequestInfo; offsets match
     // ff_batch10_net_cloud.cpp HttpCmdManager (m_s24/m_s28/m_s2c there too —
@@ -97,18 +102,20 @@ public:
     uint8_t pad0[0x08];
     bool m_stop; // +0x08 (ff_batch10_net_cloud.cpp GlobalDomainManager)
     uint8_t pad0b[0x14 - 0x09];
-    QMutex m_mutex;
+    QMutex m_mutex; // +0x14
+    // +0x18 is a fourth std::string in ff_batch10_net_cloud.cpp
+    // (m_s18, unused there); pad here keeps m_deviceId at +0x1c.
     uint8_t pad1[0x1c - 0x18];
-    std::string m_deviceId;
-    std::string m_deviceType;
-    std::string m_checkCode;
-    std::string m_apiDomain;
+    std::string m_deviceId;   // +0x1c
+    std::string m_deviceType; // +0x20
+    std::string m_checkCode;  // +0x24
+    std::string m_apiDomain;  // +0x28 (region_domains m_domains there)
     uint8_t pad1b[0x3c - 0x2c];
-    bool m_forceRefresh;
+    bool m_forceRefresh;      // +0x3c
     uint8_t pad1c[0x48 - 0x3d];
-    uint64_t m_nextRefreshMs;
-    uint64_t m_rngState;
-    int m_emptyDataCount;
+    uint64_t m_nextRefreshMs; // +0x48
+    uint64_t m_rngState;      // +0x50
+    int m_emptyDataCount;     // +0x58
 
     void resetEmptyDataCount();
     bool isLanded();
