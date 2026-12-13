@@ -606,8 +606,13 @@ const std::string &AlibabaCloud::OSS::OssObjectRequest::Key() const
     return key();
 }
 
-// ADDRESS: FIRMWAREEXE 0x002dc574
-// SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest14specialHeadersEv
+// OssObjectRequest::specialHeaders (VA 0x002dc574, 148B,
+// symbol _ZNK12AlibabaCloud3OSS16OssObjectRequest14specialHeadersEv):
+// no rebrew-functions.toml row yet, so deliberately unanchored --
+// an ADDRESS anchor with SIZE 0 makes rebrew test compile this TU
+// again under project-default -O2 (no -std=gnu++11) and fail the
+// whole file. Re-add the ADDRESS/SYMBOL anchors when registering
+// SIZE/CFLAGS (-O0 -std=gnu++11 -fno-exceptions) for this VA.
 // Stock TU is -fPIC (ldr/add-pc materialisation of the
 // "x-oss-request-payer" literal, cf. jsoncpp_extra.cpp
 // throw*Error); TU default is non-PIC, hence per-function
@@ -621,8 +626,10 @@ __attribute__((optimize("-fpic"))) HeaderCollection AlibabaCloud::OSS::OssObject
     return headers;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002dc608
-// SYMBOL: _ZNK12AlibabaCloud3OSS16OssObjectRequest17specialParametersEv
+// OssObjectRequest::specialParameters (VA 0x002dc608, 132B,
+// symbol _ZNK12AlibabaCloud3OSS16OssObjectRequest17specialParametersEv):
+// unanchored for the same reason as specialHeaders above; re-add
+// ADDRESS/SYMBOL anchors when registering SIZE/CFLAGS for this VA.
 __attribute__((optimize("-fpic"))) ParameterCollection AlibabaCloud::OSS::OssObjectRequest::specialParameters() const
 {
     auto parameters = OssRequest::specialParameters();
