@@ -259,12 +259,15 @@ public:
     // +0x8c (0x18), m_downloadCb +0xa4, m_downloadProgressCb +0xb4,
     // m_downloadMutex +0xc4 (0x18), m_downloadThread +0xdc, m_stopDownload
     // +0xe0, m_checking +0xe1, m_isTestServer +0xe2, m_threadAttr +0xe4.
-    // Head kept as pad0[0x24] here (no member access in this TU);
-    // interior pads split to the evidenced mutex/callback/thread fields.
-    // m_stopDownload +0xe0 corroborated by ffupserver.cpp stopDownload
-    // 0x2ce630 (strb [r0,#0xe0]); m_threadAttr init in ff_batch10_o0_sdk2
-    // ctor (pthread_attr_init/setstacksize) is this TU's m_attr slot.
-    uint8_t pad0[0x24];
+    // Head typed per canonical siblings (no member access in this TU;
+    // offsets unchanged). m_stopDownload +0xe0 corroborated by
+    // ffupserver.cpp stopDownload 0x2ce630 (strb [r0,#0xe0]);
+    // m_threadAttr init in ff_batch10_o0_sdk2 ctor
+    // (pthread_attr_init/setstacksize).
+    int m_timeout;                                                           // +0x00
+    std::string m_serverUrl;                                                 // +0x04
+    std::vector<std::string> m_serverUrls;                                   // +0x08
+    std::function<void(int, const std::string &)> m_errorCb;                 // +0x14
     CheckParam m_checkParam;                                               // +0x24
     pthread_mutex_t m_checkMutex;                                          // +0x60
     pthread_t m_checkThread;                                               // +0x78
@@ -278,7 +281,7 @@ public:
     bool m_checking;                                                       // +0xe1
     bool m_isTestServer;                                                   // +0xe2
     uint8_t pad3[0x01];                                                    // +0xe3
-    pthread_attr_t m_attr;                                                 // +0xe4 (m_threadAttr)
+    pthread_attr_t m_threadAttr;                                           // +0xe4
 
     bool threadExist(unsigned long tid);
     int checkUpdate(const CheckParam &param,
@@ -301,7 +304,7 @@ int ffupserver::UpdateServerImpl::checkUpdate(const CheckParam &param,
     if (m_checkThread != 0) {
         pthread_join(m_checkThread, 0);
     }
-    int ret = pthread_create(&m_checkThread, &m_attr, checkThreadFunc, this);
+    int ret = pthread_create(&m_checkThread, &m_threadAttr, checkThreadFunc, this);
     if (ret < 0) {
         fprintf(stderr, "%s: pthread_create failed\n", "checkUpdate");
         return ret;

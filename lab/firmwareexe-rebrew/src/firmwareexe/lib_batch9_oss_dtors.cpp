@@ -338,6 +338,9 @@ private:
     std::string m_key_;                   // +0x00 (batch7 DeletedObject)
     std::string m_versionId_;             // +0x04
     std::string m_deleteMarkerVersionId_; // +0x08
+    // +0x0c bool per batch7 setDeleteMarker @0x1848 / ctor 0x3650ec
+    // (strb [r3,#0xc]); trivial tail, emits no dtor code.
+    bool m_deleteMarker_;                 // +0x0c
 };
 // ADDRESS: FIRMWAREEXE 0x0031e530
 // SYMBOL: _ZN12AlibabaCloud3OSS13DeletedObjectD1Ev

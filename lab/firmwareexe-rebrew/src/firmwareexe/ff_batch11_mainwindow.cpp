@@ -469,7 +469,11 @@ public:
     uint8_t pad2c[0x03];
     AppClient *m_appClient;         // +0x144
     OrcaServer *m_orcaServer;       // +0x148
-    uint8_t pad2d[0x04];
+    // Split per canonical main_window.cpp: m_cameraOpenDelay @0x14d
+    // (cameraOpenDelay @0x457cc strb.w [r0,#0x14d]); no access here.
+    uint8_t pad2d0[0x01];           // +0x14c
+    bool m_cameraOpenDelay;         // +0x14d
+    uint8_t pad2d1[0x02];           // +0x14e..+0x150
     QTimer *m_facadeTimer;          // +0x150
     int m_facadeRetryCount;         // +0x154
     bool m_videoOpen;               // +0x158
@@ -503,12 +507,23 @@ public:
     uint8_t pad5[0x0c];             // +0x1c0..+0x1cc
     int m_readyKlipperFlag;         // +0x1cc
     bool m_fanRunInit;              // +0x1d0 (initFanRunInfo @0x44cb0 strb.w [r0,#0x1d0])
-    uint8_t pad6[0x07];
+    // Split per canonical main_window.cpp (same offsets; no access
+    // here except m_networkIp/m_wifiFailCount): m_opFilament @0x1d2
+    // (setOperationFilament @0x465a8),
+    // m_printerStatusManager @0x1d4 (getPrinterStatusManager
+    // @0x461e8), m_timer @0x1dc (stopRealPthread @0x44c98),
+    // m_wifiSsid @0x1e8 (checkWifiSuccess @0x536a8).
+    uint8_t pad6[0x01];             // +0x1d1
+    bool m_opFilament;              // +0x1d2
+    uint8_t pad6a[0x01];            // +0x1d3
+    int m_printerStatusManager;     // +0x1d4
     QString m_networkIp;            // +0x1d8
-    uint8_t pad6b[0x04];
+    QTimer *m_timer;                // +0x1dc
     int m_wifiFailCount;            // +0x1e0
     bool m_wifiDisconnected;        // +0x1e4
-    uint8_t pad7[0x0f];
+    uint8_t pad7a[0x03];            // +0x1e5..+0x1e8
+    QString m_wifiSsid;             // +0x1e8
+    uint8_t pad7[0x08];             // +0x1ec..+0x1f4
     pthread_t m_ntpThread;          // +0x1f4
     bool m_ntpSyncStarted;          // +0x1f8
     uint8_t pad7b[0x01];

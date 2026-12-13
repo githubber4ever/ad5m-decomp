@@ -611,19 +611,44 @@ public:
     ];
     SerialObject *m_serial; // +0x14
     Ui_Settings *ui;        // +0x18
-    uint8_t pad1[0x24 - 0x1c];
+    uint8_t pad1[0x04];     // +0x1c
+    int m_moveStep;         // +0x20 (on_move_1_clicked @0x76568)
     // +0x24: getCameraRunning() result cached here in
     // initSettingCameraWidget @0x75b2c, cleared (false) before
     // openCamera; changeCameraPage @0x78f54 writes true here
     // (ff_batch11_kb_temp.cpp m_cameraStatus). Not a live query.
     bool m_cameraStatus;    // +0x24
     bool m_cameraVideoStatus; // +0x25: getCameraVideoStatus() @0x75b14
-    uint8_t pad1a[0x1dc - 0x26];
+    uint8_t pad1a0[0x02];   // +0x26..+0x28
+    // Interior split per ff_batch11_kb_temp.cpp/ff_batch9_app_o2b.cpp
+    // (same offsets; no access in this TU except m_cameraStatus):
+    // m_moveStep pre-dates m_cameraStatus: it sits in pad1 at +0x20
+    // above (on_move_1_clicked @0x76568; kb_temp layout). Interior
+    // here resumes at m_x/y/zPos +0x28..+0x34, limits +0x34..+0x40,
+    // m_recommendX/Y +0x40/+0x44 (preAutoCalibration @0x7ac32 str
+    // [r0,#0x40]/[#0x44]; provisional names per app_o2b note),
+    // m_remainSeconds +0x48 (doRemainTime @0x7935e ldr/str [r0,#0x48]),
+    // m_mesh[25] +0x4c..+0x178, m_meshLabels[25] +0x178..+0x1dc.
+    float m_xPos;           // +0x28
+    float m_yPos;           // +0x2c
+    float m_zPos;           // +0x30
+    float m_xLimit;         // +0x34
+    float m_yLimit;         // +0x38
+    float m_zLimit;         // +0x3c
+    float m_recommendX;     // +0x40
+    float m_recommendY;     // +0x44
+    int m_remainSeconds;    // +0x48
+    struct MeshPoint { float x; float y; float z; };
+    MeshPoint m_mesh[25];   // +0x4c
+    QLabel *m_meshLabels[25]; // +0x178
     // initSettingCalibrationWidget @0x756d8 stores 1,1,0 in order.
     bool m_levelChecked;    // +0x1dc (ff_batch11_kb_temp.cpp)
     bool m_vitrationChecked;// +0x1dd (stock spelling)
     bool m_pidChecked;      // +0x1de
-    uint8_t pad1b[0x1f0 - 0x1df];
+    // +0x1e8 m_calibrating per kb_temp/app_o2b (same offsets).
+    uint8_t pad1b[0x1e8 - 0x1df];
+    bool m_calibrating;     // +0x1e8
+    uint8_t pad1b2[0x1f0 - 0x1e9];
     // +0x1f0 cleared by every initSetting*Widget except Camera (sets
     // 1); cleared by on_tabWidget_currentChanged tabs 2/3/default.
     // Canonical name m_cameraWidgetInited (ff_batch11_kb_temp.cpp,
