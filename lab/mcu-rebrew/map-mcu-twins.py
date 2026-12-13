@@ -208,6 +208,8 @@ def decode_intel_hex(hex_bytes: bytes) -> tuple[int, bytes]:
         if len(data) != count:
             raise ValueError(f"Invalid Intel HEX line {lineno}: length mismatch")
         if rtype == 0x00:
+            if count == 0:
+                continue
             addr = upper + addr16
             for existing_addr, existing_data in chunks.items():
                 overlap_start = max(addr, existing_addr)
@@ -219,6 +221,12 @@ def decode_intel_hex(hex_bytes: bytes) -> tuple[int, bytes]:
                         raise ValueError(f"Conflicting Intel HEX data at 0x{overlap_start:08x}")
             chunks[addr] = data
         elif rtype == 0x01:
+            if count != 0:
+                raise ValueError(f"Invalid Intel HEX line {lineno}: bad end-of-file record: {line[:30]!r}")
+            # Fail closed on any non-blank content after EOF record.
+            for tail in hex_bytes.decode("ascii", errors="strict").splitlines()[lineno:]:
+                if tail.strip():
+                    raise ValueError(f"Data after Intel HEX end-of-file record: {tail.strip()[:30]!r}")
             break
         elif rtype == 0x02:
             if count != 2:
