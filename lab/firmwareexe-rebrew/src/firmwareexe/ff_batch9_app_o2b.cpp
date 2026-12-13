@@ -23,8 +23,20 @@ public:
 
 class QString {
 public:
+    struct Data {
+        int ref;
+    };
+    Data *d;
+    QString(const QString &other) : d(other.d) { __atomic_add_fetch(&d->ref, 1, __ATOMIC_RELAXED); }
+    QString(const char *str) : d(fromAscii_helper(str, -1)) {}
+    inline ~QString();
+    static Data *fromAscii_helper(const char *str, int size = -1);
     static QString fromAscii(const char *str, int size = -1);
+private:
+    static void free(Data *data);
 };
+
+inline QString::~QString() { if (__atomic_sub_fetch(&d->ref, 1, __ATOMIC_RELAXED) == 0) free(d); }
 
 // ============================================================
 // downloadProgress (0x001020f0)
@@ -59,8 +71,21 @@ int downloadProgress(void *ptr, double totalToDownload, double nowDownloaded,
 
 class QWidget {
 public:
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
     void setEnabled(bool enable);
-    void setVisible(bool visible);
 };
 
 class QLabel {
@@ -223,7 +248,7 @@ void Settings::preAutoCalibration()
         m_mesh[i].x = 0.0f;
         m_mesh[i].y = 0.0f;
         m_mesh[i].z = 0.0f;
-        m_meshLabels[i]->setText(QString::fromAscii("0.00"));
+        m_meshLabels[i]->setText(QString("0.00"));
     }
     m_calibrating = true;
     ui->calibrationWidget->setVisible(true);
