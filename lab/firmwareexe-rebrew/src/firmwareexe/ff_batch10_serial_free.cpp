@@ -39,12 +39,6 @@ public:
     ~CPowerSavingModeFile();
 };
 
-int g_bss_pad_before_psm;
-static void __attribute__((used)) touch_bss_pad()
-{
-    g_bss_pad_before_psm = 1;
-}
-
 // ADDRESS: FIRMWAREEXE 0x0012b34c
 // SYMBOL: _Z19PowerSavingModeFilev
 CPowerSavingModeFile &PowerSavingModeFile()

@@ -6,12 +6,12 @@ class QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-class QDialog : public QObject {
+class QWidget : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class UnloadFilament : public QDialog {
+class UnloadFilament : public QWidget {
 public:
     void closeWidget();
     void doLoadProgress();
