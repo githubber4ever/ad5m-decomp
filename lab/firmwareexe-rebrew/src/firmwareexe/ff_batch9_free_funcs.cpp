@@ -8,10 +8,20 @@
 #include <string>
 
 // ============================================================
-// qrc_language.cpp (rcc-generated): Qt language resource
-// init/cleanup + destructor class. Original TU qrc_language.cpp
-// (VA block 0x00272360..0x002723bc, .-text FILE segment). Kept in
-// this TU (same -O2 flags); bindings name this file.
+// TU layout (all -O2; do not merge the moc block into
+// ff_batch7_moc.cpp): distinct original TUs retained in one file
+// only until rehome, each block self-contained below in VA order
+// within its own cluster:
+//   qrc_language.cpp    0x272360..0x2723bc  qInit/qCleanupResources_language
+//   <libgcc unwind>     0x0cd2e8            unwindCallback (static)
+//   <thread helper>     0x0bd690            pthreadM105
+//   popen.cpp fragment  0x15be60            vpclose (vpopen in own TU)
+//   moc_NetworkHot /
+//   moc_ExtruderTypeInfo 0x26af2c / 0x2701c8 qt_static_metacall (QString stub, see below)
+// The moc metacalls stay here, not in ff_batch7_moc.cpp: they need
+// the inline QString ref()/deref() stub below to reproduce stock
+// refcount sequences, which ff_batch7_moc.cpp does not provide.
+// Keep the qrc_language VA block contiguous; bindings name this file.
 // ============================================================
 
 extern bool qRegisterResourceData(int version, const unsigned char *tree,
@@ -154,6 +164,7 @@ int vpclose(FILE *fp)
 }
 
 // ============================================================
+// moc_NetworkHot.cpp / moc_ExtruderTypeInfo.cpp fragments:
 // moc qt_static_metacall (QString-signal slots)
 // Real Qt 4.8.6 headers when built with the Qt include path
 // (__has_include pattern as moc_serial_object.cpp); stub fallback

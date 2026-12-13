@@ -7,6 +7,15 @@
 // rebrew-functions.toml. Stock QMetaObject is 16B
 // (superdata/stringdata/data/extraData); every staticMetaObject is
 // 16B .rodata (e.g. SerialObject @0x3d7bc0, NetworkHot @0x3daa40).
+// TU boundary: this file is the consolidated moc TU (all -O2,
+// no Qt include needed under recorded cflags). SerialObject
+// signals stay in moc_serial_object.cpp (own moc_SerialObject.cpp
+// unit, 29 signals @0x268dd0..0x2696bc, VA-disjoint from the
+// 0x268c6c PrintList block here); NetworkHot/ExtruderTypeInfo
+// metacalls stay in ff_batch9_free_funcs.cpp (inline QString stub
+// required for RELOC). Do not merge those blocks here without
+// re-proving the QString refcount codegen and SetTempDialog
+// .part.0 clone numbering below.
 #if defined(__has_include) && __has_include(<QtCore/QObject>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtGui/QDialog>) && __has_include(<QtGui/QApplication>)
 #include <QtCore/QObject>
 #include <QtCore/QMetaObject>

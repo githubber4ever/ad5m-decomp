@@ -14,6 +14,15 @@
 // exists/_removeDir declared here, defined in ffsdk.cpp / ff_batch8_ffsdk2.cpp),
 // ffsdk::Utils 0x27b484..0x27b554, StatusDetail 0x2ca0f0..0x2ca7b4,
 // ffupserver::UpdateServerImpl 0x2ce4b4. Cross-file siblings stay in their TUs.
+// TU-boundary note: StatusDetail (0x2ca0f0/0x2ca4cc/0x2ca7b4) and
+// ffupserver::UpdateServerImpl (0x2ce4b4) are not ffsdk classes and
+// not VA-adjacent to the ffsdk blocks above; they are co-located
+// only because every sibling TU is -O0 -std=gnu++11 with identical
+// bindings in this file. The ffsdk blocks merge cleanly with
+// ff_batch10_o0_sdk.cpp into ffsdk TUs (CommServer/FileManager/
+// Utils); StatusDetail belongs to its own struct TU and
+// UpdateServerImpl to ffupserver.cpp. Do not move them without a
+// `rebrew source rehome` of all three/four VAs plus re-test.
 
 namespace ffsdk {
 
