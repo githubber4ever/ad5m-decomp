@@ -149,7 +149,7 @@ Local investigation artifacts are under `../../build/stock-dsp-rebuild/`:
 - `candidate-cohort.elf`: stripped build with component selection aligned to
   the stock compiler-record cohort; this remains a hypothesis, not the recovered
   original configuration.
-- `source/`: isolated copy of `/tmp/opencode/oc-freertos-dsp-xt` with build inputs.
+- `source/`: isolated copy of a local `oc-freertos-dsp-xt` checkout with build inputs.
 
 `cohort-candidate.config` preserves the experimental component selection.
 The cohort candidate has `.text` 87,232 bytes (stock 92,784), `.rodata` 23,912
