@@ -70,18 +70,18 @@ git -C build/oc-freertos-dsp-xt checkout 91148809209fa0d5eb4591273fd08233cf9cc48
 Stock binaries are **never committed** and are **never read during compilation, linking, stripping, or packing**. To run byte-identical verification or `rebrew test --all --no-promote`, obtain `dsp0.elf` and `dsp0.part` from one of:
 
 - **Private inputs repository:** `maci0/reforge-dsp-inputs` (`dsp0.elf` / `dsp0.part`)
-- **Stock eMMC dump (`golden.img.gz`):** extract boot partitions with `python3 tools/recovery/extract-stock-boot.py tools/recovery/golden.img.gz build/stock-boot-reference` (the `dsp0` partition is 1 MiB `p5`, and the packed ELF is its leading `261,240` bytes)
+- **Stock eMMC dump (`golden.img.gz`):** extract the boot partitions yourself (the `dsp0` partition is 1 MiB `p5`, and the packed ELF is its leading `261,240` bytes)
 - **Stock FlashForge OTA archive:** [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive)
 
-Stage `stock.elf` where [`rebrew-project.toml`](rebrew-project.toml) expects it (`build/stock-dsp-static-comparison/stock.elf`) and verify both SHA-256 digests:
+Stage `stock.elf` where [`rebrew-project.toml`](rebrew-project.toml) expects it (`original/dsp-rebrew/stock.elf`, relative to the repository root) and verify both SHA-256 digests:
 
 ```bash
-mkdir -p build/stock-dsp-static-comparison build/stock-dsp-rebuild
-cp /path/to/dsp0.elf  build/stock-dsp-static-comparison/stock.elf
+mkdir -p original/dsp-rebrew build/stock-dsp-rebuild
+cp /path/to/dsp0.elf  original/dsp-rebrew/stock.elf
 cp /path/to/dsp0.part build/stock-dsp-rebuild/dsp0.part
 
 # Verify stock SHA-256 digests
-echo "61ed4f199ca3b15f96c245a709282e1a4798b14d0f23a5e2930577487ebd20d1  build/stock-dsp-static-comparison/stock.elf" | sha256sum -c -
+echo "61ed4f199ca3b15f96c245a709282e1a4798b14d0f23a5e2930577487ebd20d1  original/dsp-rebrew/stock.elf" | sha256sum -c -
 echo "3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1  build/stock-dsp-rebuild/dsp0.part" | sha256sum -c -
 ```
 
@@ -99,14 +99,14 @@ echo "3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1  build/st
 # 2. Dual clean reference-free rebuild & 100% byte-identical check
 #    (add --backend unshare to both rebuild-dsp.py calls for rootless unshare)
 uv run --script lab/dsp-rebrew/rebuild-dsp.py build/oc-freertos-dsp-xt build/dsp-full-a \
-  --reference build/stock-dsp-static-comparison/stock.elf \
+  --reference original/dsp-rebrew/stock.elf \
   --reference-part build/stock-dsp-rebuild/dsp0.part
 uv run --script lab/dsp-rebrew/rebuild-dsp.py build/oc-freertos-dsp-xt build/dsp-full-b
 uv run --script lab/dsp-rebrew/check-dsp-rebuild.py \
   build/dsp-full-a build/dsp-full-b \
-  build/stock-dsp-static-comparison/stock.elf \
+  original/dsp-rebrew/stock.elf \
   --reference-part build/stock-dsp-rebuild/dsp0.part
-cmp build/dsp-full-b/dsp0.elf  build/stock-dsp-static-comparison/stock.elf
+cmp build/dsp-full-b/dsp0.elf  original/dsp-rebrew/stock.elf
 cmp build/dsp-full-b/dsp0.part build/stock-dsp-rebuild/dsp0.part
 ```
 
