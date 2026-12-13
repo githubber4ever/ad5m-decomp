@@ -25,6 +25,8 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// ADDRESS: FIRMWAREEXE 0x0026cc3c
+// SYMBOL: _ZN15PlayCameraVideo18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
 // ADDRESS: FIRMWAREEXE 0x0026cc88
 // SYMBOL: _ZN15PlayCameraVideo18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void PlayCameraVideo::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
@@ -45,8 +47,6 @@ void PlayCameraVideo::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int 
     }
     (void)_a;
 }
-// ADDRESS: FIRMWAREEXE 0x0026ccdc
-// SYMBOL: _ZN15PlayCameraVideo11qt_metacallEN11QMetaObject4CallEiPPv
 int PlayCameraVideo::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
