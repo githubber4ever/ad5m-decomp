@@ -8,7 +8,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0003e474
-MqttManager::~MqttManager() 
+MqttManager::~MqttManager()
 {
     dtor_cleanup(this);
 }
@@ -19,7 +19,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00049130
-MainWindow::~MainWindow() 
+MainWindow::~MainWindow()
 {
     dtor_cleanup(this);
 }
@@ -30,7 +30,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0006248c
-Home::~Home() 
+Home::~Home()
 {
     dtor_cleanup(this);
 }
@@ -41,7 +41,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00068aec
-ShowFileList::~ShowFileList() 
+ShowFileList::~ShowFileList()
 {
     dtor_cleanup(this);
 }
@@ -52,7 +52,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0007d430
-Settings::~Settings() 
+Settings::~Settings()
 {
     dtor_cleanup(this);
 }
@@ -63,7 +63,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0008b63c
-Filament::~Filament() 
+Filament::~Filament()
 {
     dtor_cleanup(this);
 }
@@ -74,7 +74,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00092538
-MoreInfo::~MoreInfo() 
+MoreInfo::~MoreInfo()
 {
     dtor_cleanup(this);
 }
@@ -85,7 +85,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0009ba40
-PreBuild::~PreBuild() 
+PreBuild::~PreBuild()
 {
     dtor_cleanup(this);
 }
@@ -96,7 +96,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000aa7ec
-PrintList::~PrintList() 
+PrintList::~PrintList()
 {
     dtor_cleanup(this);
 }
@@ -107,7 +107,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000b31d4
-Serial::~Serial() 
+Serial::~Serial()
 {
     dtor_cleanup(this);
 }
@@ -118,7 +118,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000b8b60
-SerialObject::~SerialObject() 
+SerialObject::~SerialObject()
 {
     dtor_cleanup(this);
 }
@@ -129,7 +129,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000cd4a8
-HotPlug::~HotPlug() 
+HotPlug::~HotPlug()
 {
     dtor_cleanup(this);
 }
@@ -140,7 +140,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000cf330
-SelectDialog::~SelectDialog() 
+SelectDialog::~SelectDialog()
 {
     dtor_cleanup(this);
 }
@@ -151,7 +151,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000d0690
-ConfirmDialog::~ConfirmDialog() 
+ConfirmDialog::~ConfirmDialog()
 {
     dtor_cleanup(this);
 }
@@ -162,7 +162,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000d1668
-PrintCompleteDialog::~PrintCompleteDialog() 
+PrintCompleteDialog::~PrintCompleteDialog()
 {
     dtor_cleanup(this);
 }
@@ -173,7 +173,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000d2304
-WaitMovieDialog::~WaitMovieDialog() 
+WaitMovieDialog::~WaitMovieDialog()
 {
     dtor_cleanup(this);
 }
@@ -184,7 +184,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000d2e44
-ProgressDialog::~ProgressDialog() 
+ProgressDialog::~ProgressDialog()
 {
     dtor_cleanup(this);
 }
@@ -195,7 +195,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000e1bc8
-NetworkWifi::~NetworkWifi() 
+NetworkWifi::~NetworkWifi()
 {
     dtor_cleanup(this);
 }
@@ -206,7 +206,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000e4ab0
-OneLableDialog::~OneLableDialog() 
+OneLableDialog::~OneLableDialog()
 {
     dtor_cleanup(this);
 }
@@ -217,7 +217,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000e5a4c
-Keyboard::~Keyboard() 
+Keyboard::~Keyboard()
 {
     dtor_cleanup(this);
 }
@@ -228,7 +228,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000ffc48
-ServerListener::~ServerListener() 
+ServerListener::~ServerListener()
 {
     dtor_cleanup(this);
 }
@@ -239,7 +239,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00103a48
-FlashClient::~FlashClient() 
+FlashClient::~FlashClient()
 {
     dtor_cleanup(this);
 }
@@ -250,7 +250,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0010bf90
-NetworkEth::~NetworkEth() 
+NetworkEth::~NetworkEth()
 {
     dtor_cleanup(this);
 }
@@ -261,7 +261,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0010e8b8
-NetworkHot::~NetworkHot() 
+NetworkHot::~NetworkHot()
 {
     dtor_cleanup(this);
 }
@@ -272,7 +272,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001128fc
-NetworkStatic::~NetworkStatic() 
+NetworkStatic::~NetworkStatic()
 {
     dtor_cleanup(this);
 }
@@ -283,7 +283,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001178dc
-SetTempDialog::~SetTempDialog() 
+SetTempDialog::~SetTempDialog()
 {
     dtor_cleanup(this);
 }
@@ -294,7 +294,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00119890
-SelectFilament::~SelectFilament() 
+SelectFilament::~SelectFilament()
 {
     dtor_cleanup(this);
 }
@@ -305,7 +305,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0011bb4c
-LoadFilament::~LoadFilament() 
+LoadFilament::~LoadFilament()
 {
     dtor_cleanup(this);
 }
@@ -316,7 +316,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0011fa14
-UnloadFilament::~UnloadFilament() 
+UnloadFilament::~UnloadFilament()
 {
     dtor_cleanup(this);
 }
@@ -327,7 +327,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00121ac4
-ClearFilament::~ClearFilament() 
+ClearFilament::~ClearFilament()
 {
     dtor_cleanup(this);
 }
@@ -338,7 +338,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0012257c
-FlashConfig::~FlashConfig() 
+FlashConfig::~FlashConfig()
 {
     dtor_cleanup(this);
 }
@@ -349,7 +349,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00127138
-Language::~Language() 
+Language::~Language()
 {
     dtor_cleanup(this);
 }
@@ -360,7 +360,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00128580
-SetParameter::~SetParameter() 
+SetParameter::~SetParameter()
 {
     dtor_cleanup(this);
 }
@@ -371,7 +371,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0012e314
-CloudDownLoadProgress::~CloudDownLoadProgress() 
+CloudDownLoadProgress::~CloudDownLoadProgress()
 {
     dtor_cleanup(this);
 }
@@ -382,7 +382,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001335a0
-Print::~Print() 
+Print::~Print()
 {
     dtor_cleanup(this);
 }
@@ -393,7 +393,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00150980
-ClientAPI::~ClientAPI() 
+ClientAPI::~ClientAPI()
 {
     dtor_cleanup(this);
 }
@@ -404,7 +404,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00155a74
-UpdateManager::~UpdateManager() 
+UpdateManager::~UpdateManager()
 {
     dtor_cleanup(this);
 }
@@ -415,7 +415,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0015cc20
-PolarConfig::~PolarConfig() 
+PolarConfig::~PolarConfig()
 {
     dtor_cleanup(this);
 }
@@ -426,7 +426,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0015fbf0
-PolarClient::~PolarClient() 
+PolarClient::~PolarClient()
 {
     dtor_cleanup(this);
 }
@@ -437,7 +437,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0016d7c4
-ShowCameraPicture::~ShowCameraPicture() 
+ShowCameraPicture::~ShowCameraPicture()
 {
     dtor_cleanup(this);
 }
@@ -448,7 +448,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001766a0
-ShowBigPicture::~ShowBigPicture() 
+ShowBigPicture::~ShowBigPicture()
 {
     dtor_cleanup(this);
 }
@@ -459,7 +459,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00178a24
-PlayCameraVideo::~PlayCameraVideo() 
+PlayCameraVideo::~PlayCameraVideo()
 {
     dtor_cleanup(this);
 }
@@ -470,7 +470,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0017db0c
-CustomTemp::~CustomTemp() 
+CustomTemp::~CustomTemp()
 {
     dtor_cleanup(this);
 }
@@ -481,7 +481,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0017fbcc
-WaitTempArrive::~WaitTempArrive() 
+WaitTempArrive::~WaitTempArrive()
 {
     dtor_cleanup(this);
 }
@@ -492,7 +492,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0018077c
-UpdateFirmwareDialog::~UpdateFirmwareDialog() 
+UpdateFirmwareDialog::~UpdateFirmwareDialog()
 {
     dtor_cleanup(this);
 }
@@ -503,7 +503,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001826c4
-UpdateMainDialog::~UpdateMainDialog() 
+UpdateMainDialog::~UpdateMainDialog()
 {
     dtor_cleanup(this);
 }
@@ -514,7 +514,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00184d70
-ShowFirmwareLogs::~ShowFirmwareLogs() 
+ShowFirmwareLogs::~ShowFirmwareLogs()
 {
     dtor_cleanup(this);
 }
@@ -525,7 +525,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001862a8
-Scanner::~Scanner() 
+Scanner::~Scanner()
 {
     dtor_cleanup(this);
 }
@@ -536,7 +536,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0018a77c
-WeightAdjust::~WeightAdjust() 
+WeightAdjust::~WeightAdjust()
 {
     dtor_cleanup(this);
 }
@@ -547,7 +547,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0018bcc4
-DelayDialog::~DelayDialog() 
+DelayDialog::~DelayDialog()
 {
     dtor_cleanup(this);
 }
@@ -558,7 +558,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0018c7b0
-GuiderStart::~GuiderStart() 
+GuiderStart::~GuiderStart()
 {
     dtor_cleanup(this);
 }
@@ -569,7 +569,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0018dea0
-GuiderFilament::~GuiderFilament() 
+GuiderFilament::~GuiderFilament()
 {
     dtor_cleanup(this);
 }
@@ -580,7 +580,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00191e3c
-GuiderLevelPrint::~GuiderLevelPrint() 
+GuiderLevelPrint::~GuiderLevelPrint()
 {
     dtor_cleanup(this);
 }
@@ -591,7 +591,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00197554
-GuiderPrintState::~GuiderPrintState() 
+GuiderPrintState::~GuiderPrintState()
 {
     dtor_cleanup(this);
 }
@@ -602,7 +602,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001982a8
-GuiderComplete::~GuiderComplete() 
+GuiderComplete::~GuiderComplete()
 {
     dtor_cleanup(this);
 }
@@ -613,7 +613,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00198c38
-AutoCloseDialog::~AutoCloseDialog() 
+AutoCloseDialog::~AutoCloseDialog()
 {
     dtor_cleanup(this);
 }
@@ -624,7 +624,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001993fc
-License::~License() 
+License::~License()
 {
     dtor_cleanup(this);
 }
@@ -635,7 +635,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0019a994
-SetFanDialog::~SetFanDialog() 
+SetFanDialog::~SetFanDialog()
 {
     dtor_cleanup(this);
 }
@@ -646,7 +646,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001a1098
-MachineInfo::~MachineInfo() 
+MachineInfo::~MachineInfo()
 {
     dtor_cleanup(this);
 }
@@ -657,7 +657,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001a6c98
-ChangeFilament::~ChangeFilament() 
+ChangeFilament::~ChangeFilament()
 {
     dtor_cleanup(this);
 }
@@ -668,7 +668,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001a8088
-MaintenanceDialog::~MaintenanceDialog() 
+MaintenanceDialog::~MaintenanceDialog()
 {
     dtor_cleanup(this);
 }
@@ -679,7 +679,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001a8aa4
-MakeImg::~MakeImg() 
+MakeImg::~MakeImg()
 {
     dtor_cleanup(this);
 }
@@ -690,7 +690,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001aa0b8
-LcdProtect::~LcdProtect() 
+LcdProtect::~LcdProtect()
 {
     dtor_cleanup(this);
 }
@@ -701,7 +701,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001ab090
-QrencodeApp::~QrencodeApp() 
+QrencodeApp::~QrencodeApp()
 {
     dtor_cleanup(this);
 }
@@ -712,7 +712,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001b66a4
-AppClient::~AppClient() 
+AppClient::~AppClient()
 {
     dtor_cleanup(this);
 }
@@ -723,7 +723,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001d7d14
-HttpCmdManager::~HttpCmdManager() 
+HttpCmdManager::~HttpCmdManager()
 {
     dtor_cleanup(this);
 }
@@ -734,7 +734,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001dfe20
-GlobalDomainManager::~GlobalDomainManager() 
+GlobalDomainManager::~GlobalDomainManager()
 {
     dtor_cleanup(this);
 }
@@ -745,7 +745,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001e5b00
-ExtruderTypeInfo::~ExtruderTypeInfo() 
+ExtruderTypeInfo::~ExtruderTypeInfo()
 {
     dtor_cleanup(this);
 }
@@ -756,7 +756,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001e6a58
-NetworkMode::~NetworkMode() 
+NetworkMode::~NetworkMode()
 {
     dtor_cleanup(this);
 }
@@ -767,7 +767,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001e8c74
-OrcaServer::~OrcaServer() 
+OrcaServer::~OrcaServer()
 {
     dtor_cleanup(this);
 }
@@ -778,7 +778,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002222f4
-InputCamera::~InputCamera() 
+InputCamera::~InputCamera()
 {
     dtor_cleanup(this);
 }
@@ -789,7 +789,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00227c04
-RTMPControl::~RTMPControl() 
+RTMPControl::~RTMPControl()
 {
     dtor_cleanup(this);
 }
@@ -800,7 +800,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0022fe94
-CameraControl::~CameraControl() 
+CameraControl::~CameraControl()
 {
     dtor_cleanup(this);
 }
@@ -811,7 +811,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002315a0
-CameraFacade::~CameraFacade() 
+CameraFacade::~CameraFacade()
 {
     dtor_cleanup(this);
 }
@@ -822,7 +822,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002348a4
-TestQrencode::~TestQrencode() 
+TestQrencode::~TestQrencode()
 {
     dtor_cleanup(this);
 }
@@ -833,7 +833,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00235688
-CompletePrintDialog::~CompletePrintDialog() 
+CompletePrintDialog::~CompletePrintDialog()
 {
     dtor_cleanup(this);
 }
@@ -844,7 +844,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00236890
-ErrorDialog::~ErrorDialog() 
+ErrorDialog::~ErrorDialog()
 {
     dtor_cleanup(this);
 }
@@ -855,7 +855,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00238fec
-GuiderWifi::~GuiderWifi() 
+GuiderWifi::~GuiderWifi()
 {
     dtor_cleanup(this);
 }
@@ -866,7 +866,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0023f6b0
-GuiderQrencode::~GuiderQrencode() 
+GuiderQrencode::~GuiderQrencode()
 {
     dtor_cleanup(this);
 }
@@ -877,7 +877,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002449d8
-DrawWidget::~DrawWidget() 
+DrawWidget::~DrawWidget()
 {
     dtor_cleanup(this);
 }
@@ -888,7 +888,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00247b28
-ResumeDialog::~ResumeDialog() 
+ResumeDialog::~ResumeDialog()
 {
     dtor_cleanup(this);
 }
@@ -899,7 +899,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00251fcc
-UncompressDialog::~UncompressDialog() 
+UncompressDialog::~UncompressDialog()
 {
     dtor_cleanup(this);
 }
@@ -910,7 +910,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002528f0
-UncompressPrint::~UncompressPrint() 
+UncompressPrint::~UncompressPrint()
 {
     dtor_cleanup(this);
 }
@@ -921,7 +921,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00253424
-RecoveryProgressDialog::~RecoveryProgressDialog() 
+RecoveryProgressDialog::~RecoveryProgressDialog()
 {
     dtor_cleanup(this);
 }
@@ -932,7 +932,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00253fa0
-CancelDialog::~CancelDialog() 
+CancelDialog::~CancelDialog()
 {
     dtor_cleanup(this);
 }
@@ -943,7 +943,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002556d0
-NimManager::~NimManager() 
+NimManager::~NimManager()
 {
     dtor_cleanup(this);
 }
@@ -954,7 +954,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0025c978
-WaitMovieBtn::~WaitMovieBtn() 
+WaitMovieBtn::~WaitMovieBtn()
 {
     dtor_cleanup(this);
 }
@@ -965,7 +965,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00263e98
-CloudSliceQueueDialog::~CloudSliceQueueDialog() 
+CloudSliceQueueDialog::~CloudSliceQueueDialog()
 {
     dtor_cleanup(this);
 }
@@ -976,7 +976,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00264c0c
-CloudSliceProgressDialog::~CloudSliceProgressDialog() 
+CloudSliceProgressDialog::~CloudSliceProgressDialog()
 {
     dtor_cleanup(this);
 }
@@ -987,7 +987,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00265624
-CloudTaskLoadingDialog::~CloudTaskLoadingDialog() 
+CloudTaskLoadingDialog::~CloudTaskLoadingDialog()
 {
     dtor_cleanup(this);
 }
@@ -998,7 +998,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00265f0c
-CloudDecompressingDialog::~CloudDecompressingDialog() 
+CloudDecompressingDialog::~CloudDecompressingDialog()
 {
     dtor_cleanup(this);
 }
@@ -1010,7 +1010,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000d3d88
-Wifi::~Wifi() 
+Wifi::~Wifi()
 {
     dtor_cleanup(this);
 }
