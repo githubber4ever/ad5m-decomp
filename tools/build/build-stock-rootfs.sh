@@ -12,7 +12,13 @@
 
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# Resolve a path's absolute form with python3 (already required below) instead
+# of external dirname/realpath, which are not in the documented host packages.
+abs_path() {
+    python3 -c 'import os,sys; print(os.path.normpath(sys.argv[1] if os.path.isabs(sys.argv[1]) else os.path.join(os.getcwd(), sys.argv[1])))' "$1"
+}
+
+REPO_ROOT="$(abs_path "${0%/*}/../..")"
 TOOLS_DIR="$REPO_ROOT/tools/build"
 BR_EXTERNAL_DIR="$REPO_ROOT/br-external"
 
@@ -182,12 +188,21 @@ run_stage() {
     fi
 }
 
-OUT_DIR="$(realpath -m "$OUT_DIR")"
+OUT_DIR="$(abs_path "$OUT_DIR")"
 MODEL_OVERLAY_DIR="$OUT_DIR/model-overlay-${MODEL}"
 STAGED_ROOTFS_DIR="$OUT_DIR/staged-rootfs-${MODEL}"
 ROOTFS_EXT4_OUT="$OUT_DIR/rootfs.ext4"
 UDISK_EXT4_OUT="$OUT_DIR/udisk.ext4"
-MANIFEST_OUT="$(realpath -m "$OUT_DIR/SHA256SUMS")"
+MANIFEST_OUT="$(abs_path "$OUT_DIR/SHA256SUMS")"
+BR_OUT_DIR="$(abs_path "$BR_OUT_DIR")"
+BUILDROOT_DIR="$(abs_path "$BUILDROOT_DIR")"
+TOOLCHAIN_PATH="$(abs_path "$TOOLCHAIN_PATH")"
+if [[ -n "$SPLASHES_DIR" ]]; then
+    SPLASHES_DIR="$(abs_path "$SPLASHES_DIR")"
+fi
+if [[ -n "$ROOTFS_TAR" ]]; then
+    ROOTFS_TAR="$(abs_path "$ROOTFS_TAR")"
+fi
 
 if (( GENERATE_SPLASHES == 1 )) && [[ -z "$SPLASHES_DIR" ]]; then
     SPLASHES_DIR="$OUT_DIR/splashes"
