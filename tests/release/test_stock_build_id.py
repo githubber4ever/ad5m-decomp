@@ -23,7 +23,7 @@ def _has_toolchain():
     return all(Path(str(CROSS) + tool).is_file() for tool in ('as', 'ld'))
 
 
-@unittest.skipUnless(MODEL and _has_toolchain(), 'requires pyelftools and pinned toolchain')
+@unittest.skipUnless(MODEL and _has_toolchain(), 'requires pyelftools and pinned toolchain (vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi)')
 class BuildIdTest(unittest.TestCase):
     def test_linker_digest_and_debug_mutation(self):
         with tempfile.TemporaryDirectory() as directory:

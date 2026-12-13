@@ -13,7 +13,7 @@ SOURCE = ROOT / 'vendor/optee/standby-host-src/type.S'
 
 @unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which(CROSS + 'objcopy')
                      and shutil.which(CROSS + 'readelf') and shutil.which('qemu-arm'),
-                     'pinned Linaro 5.3.1 and qemu-arm required')
+                     'pinned Linaro 5.3.1 (vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi) and qemu-arm required')
 class HostTypeTests(unittest.TestCase):
     def test_instructions_flag_selection_and_diagnostic(self):
         with tempfile.TemporaryDirectory() as folder:
