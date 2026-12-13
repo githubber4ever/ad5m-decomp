@@ -1,5 +1,6 @@
 """Compare the recovered type reader and exercise every low-byte flag combination."""
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -7,7 +8,38 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-CROSS = str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+
+
+def _find_cross() -> str:
+    """Pinned Linaro 5.3.1 prefix, honouring CROSS_COMPILE like the build scripts.
+
+    Falls back to a toolchain staged under build/toolchains/ (the
+    link-worktree-build layout) or the primary checkout (git common
+    dir) so the test is not silently skipped in a worktree where
+    vendor/toolchains/ was never fetched.
+    """
+    candidates = [
+        os.environ.get('CROSS_COMPILE', ''),
+        str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+        str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+    ]
+    try:
+        common = subprocess.check_output(
+            ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
+            stderr=subprocess.DEVNULL).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        common = ''
+    if common:
+        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
+        candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+        candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+    for prefix in candidates:
+        if prefix and Path(prefix + 'gcc').is_file():
+            return prefix
+    return candidates[1]
+
+
+CROSS = _find_cross()
 SOURCE = ROOT / 'vendor/optee/standby-host-src/type.S'
 
 

@@ -8,7 +8,24 @@ OUT=$(realpath -m "$1")
 case "$OUT/" in "$ROOT/vendor/optee/standby-src/"*) echo "OUTPUT_DIR must be outside the source tree" >&2; exit 2;; esac
 REFERENCE=${2:-}
 if [ -n "$REFERENCE" ]; then REFERENCE=$(realpath "$REFERENCE"); fi
-CROSS=${CROSS_COMPILE:-"$ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"}
+CROSS=${CROSS_COMPILE:-}
+if [ -z "$CROSS" ]; then
+    for cand in "$ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-" \
+                "$ROOT/build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"; do
+        if [ -x "${cand}gcc" ]; then CROSS=$cand; break; fi
+    done
+fi
+if [ -z "$CROSS" ] && command -v git >/dev/null 2>&1; then
+    COMMON=$(git -C "$ROOT" rev-parse --git-common-dir 2>/dev/null || true)
+    if [ -n "$COMMON" ]; then
+        case "$COMMON" in /*) PRIMARY=$(cd "$COMMON/.." && pwd) ;; *) PRIMARY=$(cd "$ROOT/$COMMON/.." && pwd) ;; esac
+        for cand in "$PRIMARY/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-" \
+                    "$PRIMARY/build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"; do
+            if [ -x "${cand}gcc" ]; then CROSS=$cand; break; fi
+        done
+    fi
+fi
+[ -n "$CROSS" ] || CROSS="$ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"
 if ! { [ -x "${CROSS}gcc" ] && [ -x "${CROSS}ld" ] && [ -x "${CROSS}nm" ] && [ -x "${CROSS}objcopy" ]; }; then echo "cross toolchain missing: ${CROSS}gcc (set CROSS_COMPILE or run make setup-toolchains)" >&2; exit 2; fi
 for tool in patch python3; do command -v "$tool" >/dev/null 2>&1 || { echo "required host tool missing: $tool" >&2; exit 2; }; done
 mkdir -p "$OUT/source" "$OUT/objects"
