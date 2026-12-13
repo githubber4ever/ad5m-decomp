@@ -119,6 +119,11 @@ struct Ui_Home {
     QWidget *w54;     // +0x54
 };
 
+// _ZTI4Home @0x3d4bac: binary base _ZTI7QDialog (cf.
+// ff_batch11_dialogs.cpp Home:public QDialog, Ui::Home* ui@+0x14).
+// Kept :public QWidget here: with this TU's 0x14-minimal QObject/
+// QWidget/QDialog stubs, QDialog adds a vptr level that shifts
+// on_info* slot codegen (verified regression); offsets unchanged.
 class Home : public QWidget {
 public:
     Ui_Home *ui; // +0x14
@@ -185,7 +190,8 @@ void ConfirmDialog::on_close_clicked()
     close();
 }
 
-class NetworkWifi : public QWidget {
+// _ZTI11NetworkWifi base _ZTI7QDialog (binary TI @.rodata).
+class NetworkWifi : public QDialog {
 public:
     void closeOneLabelDialog();
 };
@@ -201,7 +207,8 @@ void NetworkWifi::closeOneLabelDialog()
     }
 }
 
-class NetworkStatic : public QWidget {
+// _ZTI13NetworkStatic base _ZTI7QDialog (binary TI).
+class NetworkStatic : public QDialog {
 public:
     void closeWaitMovieDialog();
 };
@@ -218,13 +225,25 @@ void NetworkStatic::closeWaitMovieDialog()
 
 enum Filament_Type {};
 
+// Canonical layout per ff_batch11_dialogs.cpp LoadFilament
+// (_ZTI12LoadFilament base _ZTI7QWidget @0x3db8f0): ui@+0x14,
+// m_timer@+0x18, m_serial@+0x1c, m_targetTemp@+0x20, m_field24@+0x24,
+// m_field28@+0x28, m_isIdle@+0x2c, m_state@+0x34, m_filType@+0x40.
+// LoadFilament::on_again_clicked @0x11b944 stores [this+0x34],
+// loads [this+0x18] (timer stop) and [this+0x40] (showFilamentType).
 class LoadFilament : public QWidget {
 public:
     void *ui;           // +0x14
     QTimer *m_timer;    // +0x18
-    uint8_t pad1[0x18];
+    void *m_serial;     // +0x1c (SerialObject* canonical)
+    int m_targetTemp;   // +0x20
+    int m_field24;      // +0x24
+    int m_field28;      // +0x28
+    bool m_isIdle;      // +0x2c
+    uint8_t pad_2d[0x34 - 0x2d];
     int m_state;        // +0x34 (ff_batch11_dialogs.cpp: LoadFilament::m_state)
-    uint8_t pad2[0x08];
+    int m_field38;      // +0x38
+    int m_field3c;      // +0x3c
     Filament_Type m_filType; // +0x40 (ff_batch11_dialogs.cpp: LoadFilament::m_filType)
 
     void showFilamentType(Filament_Type t, bool flag);
@@ -242,7 +261,9 @@ void LoadFilament::on_again_clicked()
     on_start_clicked();
 }
 
-class CloudDownLoadProgress : public QWidget {
+// _ZTI21CloudDownLoadProgress base _ZTI7QDialog (binary TI;
+// cf. ff_batch11_dialogs.cpp CloudDownLoadProgress:public QDialog).
+class CloudDownLoadProgress : public QDialog {
 public:
     void closeEvent(QCloseEvent *e);
     // _ZN21CloudDownLoadProgress25instCloudDownLoadProgressE @0x6a20e4,
@@ -304,7 +325,8 @@ void DelayDialog::on_confirm_clicked()
     close();
 }
 
-class GuiderStart : public QWidget {
+// _ZTI11GuiderStart base _ZTI7QDialog (binary TI).
+class GuiderStart : public QDialog {
 public:
     void on_back_clicked();
     void on_drop_clicked();
@@ -326,7 +348,8 @@ void GuiderStart::on_drop_clicked()
     MainWindow::instMainWindow->guiderCompleteGoMain();
 }
 
-class GuiderPrintState : public QWidget {
+// _ZTI16GuiderPrintState base _ZTI7QDialog (binary TI).
+class GuiderPrintState : public QDialog {
 public:
     void on_home_clicked();
     void on_again_clicked();
@@ -348,7 +371,8 @@ void GuiderPrintState::on_again_clicked()
     close();
 }
 
-class GuiderComplete : public QWidget {
+// _ZTI14GuiderComplete base _ZTI7QDialog (binary TI).
+class GuiderComplete : public QDialog {
 public:
     void on_home_clicked();
 };
@@ -361,11 +385,22 @@ void GuiderComplete::on_home_clicked()
     close();
 }
 
-class License : public QWidget {
+// Canonical layout per ff_batch11_dialogs.cpp License
+// (_ZTI7License @0x3e18c8 base _ZTI7QDialog): Ui::License* ui@+0x14,
+// QFile m_file@+0x18 (0x18B QFileData; ctor @0x1994cc builds it at
+// this+0x18), bool m_flag@+0x20 (initWidget @0x199418 strb [r4+0x20]).
+// on_close_clicked @0x199234: ldrb [r0+0x22] (canClose gate) then
+// strb 1,[r4+0x21] -- both inside the m_file tail pad region
+// (+0x21/+0x22); spelled as explicit named bools over the QFileData
+// tail, NOT m_flag@+0x20. Do not rename to m_flag: that would shift
+// the gate byte and break the match.
+class License : public QDialog {
 public:
-    uint8_t pad1[0x0d];
-    bool m_closed;   // +0x21
-    bool m_canClose; // +0x22
+    void *ui;              // +0x14 (Ui::License* canonical)
+    uint8_t m_file[0x08];  // +0x18 QFile (opaque here; see canonical TU)
+    uint8_t pad_20;        // +0x20 m_flag (canonical; untouched here)
+    bool m_closed;         // +0x21 (strb @0x199244)
+    bool m_canClose;       // +0x22 (ldrb @0x199234)
     void on_close_clicked();
 };
 
@@ -378,11 +413,21 @@ void License::on_close_clicked()
     m_closed = true;
 }
 
+// Canonical layout per ff_batch11_dialogs.cpp ChangeFilament
+// (_ZTI14ChangeFilament base _ZTI7QWidget @0x3e2dc0): ui@+0x14,
+// m_timer@+0x18, m_serial@+0x1c, m_targetTemp@+0x20, m_field24@+0x24,
+// m_field28@+0x28, m_isIdle@+0x2c, m_filType@+0x34, m_state@+0x38.
+// on_again_clicked @0x1a6a90 stores [this+0x38], loads [this+0x34].
 class ChangeFilament : public QWidget {
 public:
     void *ui;             // +0x14
     QTimer *m_timer;      // +0x18
-    uint8_t pad1[0x18];
+    void *m_serial;       // +0x1c (SerialObject* canonical)
+    int m_targetTemp;     // +0x20
+    int m_field24;        // +0x24
+    int m_field28;        // +0x28
+    bool m_isIdle;        // +0x2c
+    uint8_t pad_2d[0x34 - 0x2d];
     Filament_Type m_filType; // +0x34 (ff_batch11_dialogs.cpp: ChangeFilament::m_filType)
     int m_state;          // +0x38 (ff_batch11_dialogs.cpp: ChangeFilament::m_state)
 
@@ -451,7 +496,12 @@ void GuiderQrencode::on_refresh_clicked()
     createQrencode();
 }
 
-class DrawWidget : public QWidget {
+// _ZTI10DrawWidget @0x3e6e2c base _ZTI7QDialog (binary TI).
+// Ui_DrawWidget::setupUi @0x246ea8 takes QDialog* (_ZN13Ui_DrawWidget7setupUiEP7QDialog).
+// on_xLeft @0x2444c4: ldr/str [r0+0x20] (float += -20.0f); ctor
+// @0x245b38 stores QString/list at +0x14/+0x28 -- only +0x20/+0x24
+// are named here (canonical TU: ff_batch11_print_wifi.cpp pad_14[0x1c]).
+class DrawWidget : public QDialog {
 public:
     uint8_t pad1[0x0c];
     float m_x; // +0x20

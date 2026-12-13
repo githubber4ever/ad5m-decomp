@@ -41,8 +41,11 @@ public:
         virtual int cmd_default(const std::string &ip, int port,
                                 const std::string &cmd, std::string &rsp);
         CommListener();
-        void *m_a; // +0x04
-        void *m_b; // +0x08
+        // Ctor @0x2723c4 stores vptr@+0, 0@+4, 0@+8. Member names
+        // unattested in any TU (ffsdk.cpp CommListener has no data
+        // members); kept opaque but offsets now evidenced above.
+        void *m_a; // +0x04 (0-initialised in ctor)
+        void *m_b; // +0x08 (0-initialised in ctor)
     };
 };
 
