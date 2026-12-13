@@ -47,41 +47,59 @@ def decode_intel_hex(hex_bytes: bytes) -> tuple[int, bytes]:
             continue
         if not line.startswith(":"):
             raise ValueError(f"Intel HEX line {lineno}: missing ':' prefix")
-        rec = bytes.fromhex(line[1:])
+        try:
+            rec = bytes.fromhex(line[1:])
+        except ValueError as error:
+            raise ValueError(f"Intel HEX line {lineno}: non-hex data") from error
         if len(rec) < 5:
             raise ValueError(f"Intel HEX line {lineno}: truncated record")
         if (sum(rec) & 0xFF) != 0:
             raise ValueError(f"Intel HEX line {lineno}: checksum mismatch")
         count = rec[0]
+        if len(rec) != count + 5:
+            raise ValueError(f"Intel HEX line {lineno}: length mismatch")
         addr16 = (rec[1] << 8) | rec[2]
         rtype = rec[3]
         data = rec[4 : 4 + count]
-        if len(data) != count:
-            raise ValueError(f"Intel HEX line {lineno}: length mismatch")
         if rtype == 0x00:  # Data
+            if count == 0:
+                continue
             addr = upper + addr16
             end = addr + len(data)
             for start, chunk in chunks.items():
                 if addr < start + len(chunk) and start < end:
-                    raise ValueError(
-                        f"Intel HEX line {lineno}: overlapping data at 0x{addr:x} "
-                        f"(overlaps 0x{start:x})"
-                    )
+                    overlap_start = max(addr, start)
+                    overlap_end = min(end, start + len(chunk))
+                    new_slice = data[overlap_start - addr : overlap_end - addr]
+                    old_slice = chunk[overlap_start - start : overlap_end - start]
+                    if new_slice != old_slice:
+                        raise ValueError(
+                            f"Intel HEX line {lineno}: conflicting data at 0x{overlap_start:x}"
+                        )
             chunks[addr] = data
         elif rtype == 0x01:  # EOF
+            if count != 0:
+                raise ValueError(f"Intel HEX line {lineno}: bad end-of-file record")
+            for tail in hex_bytes.decode("ascii").splitlines()[lineno:]:
+                if tail.strip():
+                    raise ValueError("Data after Intel HEX end-of-file record")
             break
         elif rtype == 0x02:  # Extended Segment Address
-            if len(data) != 2:
+            if count != 2:
                 raise ValueError(f"Intel HEX line {lineno}: extended segment address needs 2 bytes")
             upper = ((data[0] << 8) | data[1]) << 4
         elif rtype == 0x04:  # Extended Linear Address
-            if len(data) != 2:
+            if count != 2:
                 raise ValueError(f"Intel HEX line {lineno}: extended linear address needs 2 bytes")
             upper = ((data[0] << 8) | data[1]) << 16
         elif rtype in (0x03, 0x05):  # Start Segment/Linear Address
+            if count != 4:
+                raise ValueError(f"Intel HEX line {lineno}: bad start address record")
             continue
         else:
             raise ValueError(f"Intel HEX line {lineno}: unsupported record type 0x{rtype:02x}")
+    else:
+        raise ValueError("Truncated Intel HEX file: missing end-of-file record")
 
     if not chunks:
         raise ValueError("Intel HEX contains no data records")
