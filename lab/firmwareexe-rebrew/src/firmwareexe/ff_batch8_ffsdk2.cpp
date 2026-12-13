@@ -55,14 +55,14 @@ public:
 // SYMBOL: _ZN5ffsdk10CommServerD1Ev
 // ADDRESS: FIRMWAREEXE 0x00272574
 // SYMBOL: _ZN5ffsdk10CommServerD0Ev
-CommServer::~CommServer()
+ffsdk::CommServer::~CommServer()
 {
     delete m_mutex;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002725ac
 // SYMBOL: _ZN5ffsdk10CommServer7setModeENS0_8CommModeE
-void CommServer::setMode(CommMode mode)
+void ffsdk::CommServer::setMode(CommMode mode)
 {
     MutexLocker locker(m_mutex);
     m_mode = mode;
@@ -70,7 +70,7 @@ void CommServer::setMode(CommMode mode)
 
 // ADDRESS: FIRMWAREEXE 0x00272880
 // SYMBOL: _ZN5ffsdk10CommServer14notifyListenerEPKci
-void CommServer::notifyListener(const char *data, int len)
+void ffsdk::CommServer::notifyListener(const char *data, int len)
 {
     if (m_listener != 0) {
         bool closed = false;
@@ -94,8 +94,13 @@ public:
     pthread_t m_thread;                // +0x28
     std::vector<pthread_t> m_conns;    // +0x2c
 
-    void stop();
     virtual ~NetworkServer();
+    virtual int start(); // _ZTVN5ffsdk13NetworkServerE slot 4 (after D1/D0)
+    virtual int stop();  // _ZTVN5ffsdk13NetworkServerE slot 5
+    unsigned int maxConnection();
+    void setMaxConnection(int n);
+    static unsigned int crcTable[256]; // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808, .bss, 1024B
+    static unsigned int crc32(const char *buf, int len);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00279028
@@ -114,7 +119,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x00274078
 // SYMBOL: _ZN5ffsdk11FileManager6existsERKSs
-bool FileManager::exists(const std::string &path)
+bool ffsdk::FileManager::exists(const std::string &path)
 {
     if (access(path.c_str(), F_OK) != 0) {
         fprintf(stderr, "FileManager::exists line %d: %s (%s)\n", 168, path.c_str(), strerror(errno));
@@ -132,7 +137,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0027b00c
 // SYMBOL: _ZN5ffsdk5Utils7toUpperERKSs
-std::string Utils::toUpper(const std::string &str)
+std::string ffsdk::Utils::toUpper(const std::string &str)
 {
     std::string ret(str);
     std::transform(str.begin(), str.end(), ret.begin(), ::toupper);
@@ -141,7 +146,7 @@ std::string Utils::toUpper(const std::string &str)
 
 // ADDRESS: FIRMWAREEXE 0x0027b05c
 // SYMBOL: _ZN5ffsdk5Utils7toLowerERKSs
-std::string Utils::toLower(const std::string &str)
+std::string ffsdk::Utils::toLower(const std::string &str)
 {
     std::string ret(str);
     std::transform(str.begin(), str.end(), ret.begin(), ::tolower);
@@ -150,7 +155,7 @@ std::string Utils::toLower(const std::string &str)
 
 // ADDRESS: FIRMWAREEXE 0x0027ba64
 // SYMBOL: _ZN5ffsdk5Utils12createThreadEPmPFPvS2_ES2_j
-int Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsigned int stackSize)
+int ffsdk::Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsigned int stackSize)
 {
     pthread_attr_t attr;
     pthread_attr_init(&attr);
@@ -256,7 +261,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002cb94c
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERNS_17PackageUpdateInfoERKNS_10CheckParamE
-int UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, const CheckParam &param)
+int ffupserver::UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, const CheckParam &param)
 {
     m_checkParam = param;
     m_checking = true;
@@ -292,7 +297,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x002d2648
 // SYMBOL: _ZN10ffupserver14NetworkManager17write_func_commonEPvjjS1_
-size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
+size_t ffupserver::NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
 {
     size_t total = size * nmemb;
     WriteBuffer *buf = (WriteBuffer *)userdata;
