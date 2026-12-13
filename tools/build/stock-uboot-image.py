@@ -18,7 +18,7 @@ def header(image):
 
 
 def checksum(image):
-    if len(image) % 4:
+    if len(image) < 16 or len(image) % 4:
         raise ValueError('checksum input must contain complete 32-bit words')
     stored = struct.unpack_from('<I', image, 12)[0]
     return (sum(x[0] for x in struct.iter_unpack('<I', image)) - stored + STAMP) & 0xFFFFFFFF

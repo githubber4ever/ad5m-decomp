@@ -136,6 +136,8 @@ def encode_sfn_entry(
     wdate: int = DOS_DATE_1980_01_01,
 ) -> bytes:
     """Encode a 32-byte FAT16 short directory entry."""
+    if len(sfn) != 11:
+        raise ValueError(f"SFN must be 11 bytes, got {len(sfn)}: {sfn!r}")
     return struct.pack(
         "<11sBBBHHHHHHHI",
         sfn,
@@ -220,6 +222,8 @@ def build_boot_resource(input_dir: Path, stock_layout: bool = False) -> bytes:
             chain = list(range(next_free_cluster, next_free_cluster + n_clusters))
             next_free_cluster += n_clusters
         for i, c in enumerate(chain):
+            if not 2 <= c <= MAX_PARTITION_CLUSTERS + 1:
+                raise ValueError(f"Cluster {c} outside partition (max {MAX_PARTITION_CLUSTERS + 1})")
             if fat[c] != 0:
                 raise ValueError(f"Cluster {c} already allocated")
             fat[c] = chain[i + 1] if i + 1 < len(chain) else 0xFFFF
