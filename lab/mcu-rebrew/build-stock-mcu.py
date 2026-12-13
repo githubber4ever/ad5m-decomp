@@ -30,7 +30,10 @@ REPO_ROOT = SCRIPT_DIR.parent.parent
 TOOLCHAIN_BIN = (
     REPO_ROOT / "build" / "toolchains" / "gcc-arm-none-eabi-10.3-2021.10" / "bin"
 )
-OUT_DIR = REPO_ROOT / "build" / "mcu-rebrew" / "out"
+# In a gauntlet worktree build/ is a symlink to the primary checkout and may
+# be read-only; MCU_OUT_DIR lets the caller redirect outputs to a writable
+# directory (build-stock-mcu.py --target eboard_iap uses /tmp in CI lanes).
+OUT_DIR = Path(os.environ["MCU_OUT_DIR"]).expanduser() if os.environ.get("MCU_OUT_DIR") else REPO_ROOT / "build" / "mcu-rebrew" / "out"
 REF_DIR = (
     REPO_ROOT / "original" / "mcu-rebrew"
     if (REPO_ROOT / "original" / "mcu-rebrew").is_dir()
@@ -275,7 +278,11 @@ def build_target(target: str, verbose: bool = False) -> tuple[Path, Path, Path |
     map_path = OUT_DIR / f"{target}.map"
     hex_path: Path | None = cfg["hex_out"]
 
-    print(f"[{target}] Linking -> {elf_path.relative_to(REPO_ROOT)}")
+    try:
+        _elf_display = elf_path.relative_to(REPO_ROOT)
+    except ValueError:
+        _elf_display = elf_path
+    print(f"[{target}] Linking -> {_elf_display}")
     arch_flags = [
         "-mcpu=cortex-m4",
         "-mfpu=fpv4-sp-d16",
