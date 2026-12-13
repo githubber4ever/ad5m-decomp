@@ -114,10 +114,12 @@ int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std:
 
 namespace UrlSaveBase64 {
 extern const std::string url_base64_chars;
+int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std::string &ret);
+} // namespace UrlSaveBase64
 
 // ADDRESS: FIRMWAREEXE 0x0020f478
 // SYMBOL: _ZN13UrlSaveBase6412base64EncodeEPKhjRSs
-int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std::string &ret)
+int UrlSaveBase64::base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std::string &ret)
 {
     int i = 0;
     int j = 0;
@@ -134,7 +136,7 @@ int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std:
             char_array_4[3] = char_array_3[2] & 0x3f;
 
             for (i = 0; i < 4; i++)
-                ret += url_base64_chars[char_array_4[i]];
+                ret += UrlSaveBase64::url_base64_chars[char_array_4[i]];
             i = 0;
         }
     }
@@ -149,14 +151,13 @@ int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std:
         char_array_4[3] = char_array_3[2] & 0x3f;
 
         for (j = 0; j < i + 1; j++)
-            ret += url_base64_chars[char_array_4[j]];
+            ret += UrlSaveBase64::url_base64_chars[char_array_4[j]];
 
         while (i++ < 3)
             ret += '=';
     }
 
     return 0;
-}
 }
 
 // ============================================================

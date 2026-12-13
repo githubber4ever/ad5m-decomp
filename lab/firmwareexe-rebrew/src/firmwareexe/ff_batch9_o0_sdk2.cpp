@@ -30,7 +30,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0027b3a4
 // SYMBOL: _ZN5ffsdk5Utils7combineERKSsS2_
-std::string Utils::combine(const std::string &dir, const std::string &name)
+std::string ffsdk::Utils::combine(const std::string &dir, const std::string &name)
 {
     std::string prefix = dir;
     if (prefix.empty()) {
@@ -76,7 +76,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x00278f58
 // SYMBOL: _ZN5ffsdk13NetworkServerC1ERKSsjbi
-NetworkServer::NetworkServer(const std::string &ip, unsigned int port, bool flag, int timeout)
+ffsdk::NetworkServer::NetworkServer(const std::string &ip, unsigned int port, bool flag, int timeout)
     : CommServer(), m_flag(flag), m_timeout(timeout), m_ip(ip), m_port(port),
       m_backlog(10), m_fd(-1), m_thread(0), m_conns()
 {
@@ -96,7 +96,7 @@ NetworkServer::NetworkServer(const std::string &ip, unsigned int port, bool flag
 
 // ADDRESS: FIRMWAREEXE 0x002790c4
 // SYMBOL: _ZN5ffsdk13NetworkServer5startEv
-int NetworkServer::start()
+int ffsdk::NetworkServer::start()
 {
     if (Utils::isThreadExists(m_thread)) {
         return 0;
@@ -115,7 +115,7 @@ int NetworkServer::start()
 
 // ADDRESS: FIRMWAREEXE 0x0027917c
 // SYMBOL: _ZN5ffsdk13NetworkServer4stopEv
-int NetworkServer::stop()
+int ffsdk::NetworkServer::stop()
 {
     for (size_t i = 0; i < m_conns.size(); ++i) {
         if (pthread_cancel(m_conns[i]) != 0) {
@@ -139,7 +139,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x0027d5cc
 // SYMBOL: _ZN5ffsdk7ZipImpl8fileTimeERKSsR8tm_zip_s
-int ZipImpl::fileTime(const std::string &filename, tm_zip_s &tmzip)
+int ffsdk::ZipImpl::fileTime(const std::string &filename, tm_zip_s &tmzip)
 {
     int ret = 0;
     time_t t = 0;
@@ -185,21 +185,23 @@ public:
                          const std::string &filter, const std::vector<std::string> &exts);
 };
 
+void *asyncEntryListThread(void *arg);
+
+} // namespace ffsdk
+
 // ADDRESS: FIRMWAREEXE 0x002752c8
 // SYMBOL: _ZN5ffsdk20asyncEntryListThreadEPv
-void *asyncEntryListThread(void *arg)
+void *ffsdk::asyncEntryListThread(void *arg)
 {
-    std::vector<FileInfo> list;
-    AsyncEntryListParam param(*static_cast<AsyncEntryListParam *>(arg));
-    delete static_cast<AsyncEntryListParam *>(arg);
-    int ret = FileManager::entryList(list, param.path, param.a, param.b, param.c, param.filter, param.exts);
+    std::vector<ffsdk::FileInfo> list;
+    ffsdk::AsyncEntryListParam param(*static_cast<ffsdk::AsyncEntryListParam *>(arg));
+    delete static_cast<ffsdk::AsyncEntryListParam *>(arg);
+    int ret = ffsdk::FileManager::entryList(list, param.path, param.a, param.b, param.c, param.filter, param.exts);
     if (param.cb) {
         param.cb(ret, list);
     }
     pthread_exit(&ret);
 }
-
-} // namespace ffsdk
 
 extern "C" {
 void *curl_easy_init();
