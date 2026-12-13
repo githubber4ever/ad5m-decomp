@@ -103,6 +103,10 @@ efuse_key_map_new_t *efuse_search_key_by_name(const char *key_name)
 {
 	efuse_key_map_new_t *key_map = efuse_key_map;
 
+	if (!key_name)
+		return key_map + (sizeof(efuse_key_map) /
+				  sizeof(efuse_key_map[0]) - 1);
+
 	for (; key_map->size != 0; key_map++) {
 		if (strlen(key_map->name) != strlen(key_name))
 			continue;
@@ -296,10 +300,13 @@ int sunxi_efuse_write(efuse_key_info_t *key_info)
 int tee_otp_get_die_id(uint8_t *buffer, size_t len)
 {
 	uint8_t chipid[16];
+	int ret;
 
 	if (!buffer)
 		return EFUSE_ERR_PARAM;
-	sunxi_efuse_read("chipid", chipid);
+	ret = sunxi_efuse_read("chipid", chipid);
+	if (ret < 0)
+		return ret;
 	memset(buffer, 0, len);
 	memcpy(buffer, chipid, len < sizeof(chipid) ? len : sizeof(chipid));
 	return 0;
@@ -308,10 +315,13 @@ int tee_otp_get_die_id(uint8_t *buffer, size_t len)
 TEE_Result tee_otp_get_hw_unique_key(struct tee_hw_unique_key *hwkey)
 {
 	uint8_t huk[24];
+	int ret;
 
 	if (!hwkey)
 		return TEE_ERROR_BAD_PARAMETERS;
-	sunxi_efuse_read("huk", huk);
+	ret = sunxi_efuse_read("huk", huk);
+	if (ret < 0)
+		return TEE_ERROR_GENERIC;
 	memcpy(&hwkey->data[0], huk, sizeof(hwkey->data));
 	return TEE_SUCCESS;
 }

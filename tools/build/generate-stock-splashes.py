@@ -110,6 +110,8 @@ class BGRCanvas:
         self.buf = bytearray(row * HEIGHT)
 
     def fill_rect(self, x: int, y: int, w: int, h: int, rgb: RGB) -> None:
+        if w < 0 or h < 0:
+            raise ValueError(f"fill_rect size must be non-negative, got {w}x{h}")
         x0 = max(0, x)
         y0 = max(0, y)
         x1 = min(WIDTH, x + w)
@@ -125,7 +127,12 @@ class BGRCanvas:
             self.buf[base + start_col : base + end_col] = span
 
     def draw_text_centered(self, text: str, center_y: int, scale: int, rgb: RGB) -> None:
+        if scale <= 0:
+            raise ValueError(f"scale must be positive, got {scale}")
         up = text.upper()
+        unknown = sorted({ch for ch in up if ch not in _FONT_5X7})
+        if unknown:
+            raise ValueError(f"no 5x7 glyph for character(s): {', '.join(repr(c) for c in unknown)}")
         char_w = 5 * scale
         gap = scale
         total_w = len(up) * (char_w + gap) - gap if up else 0
