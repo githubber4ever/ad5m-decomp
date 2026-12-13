@@ -49,7 +49,8 @@ public:
     void startShotPictureThread();
 };
 
-// 0x00060998
+// ADDRESS: FIRMWAREEXE 0x00060998
+// SYMBOL: _ZN5ffsdk9SingletonI12CameraFacadeE8instanceEv
 template CameraFacade *ffsdk::Singleton<CameraFacade>::instance();
 
 class Config {
