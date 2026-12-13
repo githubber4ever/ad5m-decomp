@@ -308,15 +308,19 @@ def build_ext4_image(
         raise ValueError(f"size_bytes must be a positive multiple of {SECTOR_SIZE}: {size_bytes}")
     if block_size not in (1024, 2048, 4096):
         raise ValueError(f"Unsupported ext4 block size: {block_size}")
+    # ext4 volume labels are at most 16 bytes; mke2fs would silently
+    # truncate a longer label, so reject it instead of losing data.
+    if len(label.encode("utf-8")) > 16:
+        raise ValueError(f"ext4 label exceeds 16 bytes: {label!r}")
+
+    # Validate UUID format before mutating the caller's source tree.
+    canonical_uuid = str(uuid.UUID(fs_uuid))
 
     if normalize_timestamps:
         try:
             normalize_tree_timestamps(source_dir, fake_time)
         except PermissionError:
             pass
-
-    # Validate UUID format
-    canonical_uuid = str(uuid.UUID(fs_uuid))
     blocks_count = size_bytes // block_size
     if blocks_count < 64:
         raise ValueError(f"Filesystem too small ({blocks_count} blocks of {block_size} B)")
@@ -354,6 +358,7 @@ def build_ext4_image(
         str(blocks_count),
     ]
 
+    info: dict[str, object] | None = None
     try:
         with tmp_path.open("wb") as f:
             f.truncate(size_bytes)
@@ -384,24 +389,30 @@ def build_ext4_image(
                 f"mke2fs grew {output_path.name} beyond target size: {actual_size} > {size_bytes}"
             )
 
+        # Verify the temp image before publishing: a failed e2fsck must
+        # not clobber a previous good output with an unverified image.
+        if verify:
+            info = verify_ext4_image(
+                tmp_path,
+                expected_size=size_bytes,
+                expected_uuid=canonical_uuid,
+                e2fsck_bin=e2fsck_bin,
+            )
+
         tmp_path.replace(output_path)
     except Exception:
         tmp_path.unlink(missing_ok=True)
         raise
 
-    if verify:
-        return verify_ext4_image(
-            output_path,
-            expected_size=size_bytes,
-            expected_uuid=canonical_uuid,
-            e2fsck_bin=e2fsck_bin,
-        )
+    if info is not None:
+        info["path"] = str(output_path)
+        return info
 
     return {
         "path": str(output_path),
         "size_bytes": output_path.stat().st_size,
         "uuid": canonical_uuid,
-        "label": label,
+        "label": label[:16],
     }
 
 
