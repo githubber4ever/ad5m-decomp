@@ -506,7 +506,12 @@ static bool InRange(double d, T min, U max)
     return d >= min && d <= max;
 }
 
-// 0x002b2420 / 0x002b2464 / 0x002b24a8 / 0x002b24f0
+// LIBRARY jsoncpp (embedded in aliyun-oss-cpp-sdk, upstream
+// sdk/src/external/json/jsoncpp.cpp InRange): explicit instantiations
+// bound in rebrew-functions.toml @0x002b2420/0x002b2464/0x002b24a8/
+// 0x002b24f0 (symbols _ZN4JsonL7InRangeIiiEEbdT_T0_ et al.); no
+// ADDRESS anchors here, matching the GENERATED template-emission
+// convention (rebrew test emits these 4 rows RELOC from this TU).
 template bool InRange<int, int>(double, int, int);
 template bool InRange<int, unsigned int>(double, int, unsigned int);
 template bool InRange<long long, long long>(double, long long, long long);

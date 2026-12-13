@@ -38,9 +38,9 @@ public:
 // PlayCameraVideo : public QDialog in firmwareExe: _ZTI15PlayCameraVideo
 // @0x3df118 (12B) base slot = 0x6a17f0 = _ZTI7QDialog (12B); _ZTV15Play-
 // CameraVideo @0x3df128 (264B) and qt_metacall's base hop at 0x0026ccdc
-// agree. camera_ui.cpp/ff_batch11_print_wifi.cpp model it as QWidget
-// (Ui_PlayCameraVideo* ui @+0x18, same offset either way: QDialog adds
-// no non-virtual members) -- align them to QDialog with this TU.
+// agree. camera_ui.cpp/ff_batch11_print_wifi.cpp now also model it
+// as QDialog (Ui_PlayCameraVideo* ui @+0x18, same offset either way:
+// QDialog adds no non-virtual members).
 // Bodies are EXACT (0x0026cc88) / RELOC (0x0026cc3c).
 
 // _b9_dummy0/1 and _b9_seed removed: no such symbols in firmwareExe

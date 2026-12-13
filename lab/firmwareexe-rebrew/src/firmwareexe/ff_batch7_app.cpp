@@ -8,11 +8,12 @@
 #include <unistd.h>
 #include <sys/resource.h>
 
-// -O2 app TU (30 fns, VA-ordered defs below): MainWindow/ShowFileList/
+// -O2 app TU (27 fns, VA-ordered defs below): MainWindow/ShowFileList/
 // MoreInfo/SerialObject/Config/NetworkStatic/Guider*/MachineInfo/
 // LcdDisplay/QrencodeApp/AppNetworkManager/VideoNetwork/OrcaMulticast/
-// NimManager + moc qt_static_metacall for PrintCompleteDialog,
-// ShowBigPicture, QrencodeApp. ShowCameraPicture moc21 body
+// NimManager. The moc qt_static_metacall bodies for
+// PrintCompleteDialog/ShowBigPicture/QrencodeApp were rehomed to
+// ff_batch9_moc22.cpp; ShowCameraPicture moc21 body
 // (@0x0026ca6c/@0x0026cad4) belongs here by VA but stays in
 // ff_batch9_moc21.cpp per stored rebrew bindings (rehome unavailable
 // without binary/toolchain); qt_metacall stays in moc_metacall.cpp.
@@ -61,8 +62,9 @@ public:
 // staticMetaObject superdata _ZN7QDialog16staticMetaObjectE,
 // _ZThn8_ dtor thunks) and moc_metacall.cpp QDialog::qt_metacall hops.
 // QDialog ctor chains to QWidget ctor 0xdd038, so direct-QWidget
-// ctor calls do not imply : public QWidget. QrencodeApp/NetworkStatic
-// keep QWidget here (_ZTI11QrencodeApp base _ZTI7QWidget); MainWindow
+// ctor calls do not imply : public QWidget. QrencodeApp keeps
+// QWidget here (_ZTI11QrencodeApp base _ZTI7QWidget); NetworkStatic
+// is QDialog below (_ZTI13NetworkStatic base _ZTI7QDialog); MainWindow
 // is QMainWindow-derived (_ZTI10MainWindow base _ZTI11QMainWindow,
 // canonical in ff_batch11_mainwindow.cpp/ff_batch9_qwidget_thunks.cpp),
 // previously mis-modelled as QWidget below -- no member is accessed
