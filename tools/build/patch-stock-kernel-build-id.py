@@ -13,6 +13,7 @@ NOTE_HEADER = bytes.fromhex('040000001400000003000000474e5500')
 
 
 def patch(image):
+    image = bytes(image)
     if len(image) != IMAGE_BYTES:
         raise ValueError('wrong stock kernel image size')
     if image[ID_OFFSET - 16:ID_OFFSET] != NOTE_HEADER:
@@ -30,14 +31,46 @@ def main():
     args = parser.parse_args()
     created = False
     original = None
+    output_ref = None
     try:
+        # resolve() follows symlinks, so a symlinked output aliasing the
+        # input is rejected here; a hardlink alias (distinct paths, same
+        # inode) is caught by the stat check after reading the input.
         if args.input.resolve() == args.output.resolve():
             raise ValueError('input and output must be different files')
         original = args.input.read_bytes()
+        try:
+            input_stat = args.input.stat()
+        except OSError:
+            input_stat = None
+        output_ref = args.output
+        if input_stat is not None and output_ref.is_file():
+            try:
+                output_stat = output_ref.stat()
+            except OSError:
+                output_stat = None
+            if output_stat is not None and (output_stat.st_dev, output_stat.st_ino) == \
+                    (input_stat.st_dev, input_stat.st_ino):
+                raise ValueError('input and output must be different files')
         result = patch(original)
         with args.output.open('xb') as output:
             created = True
-            output.write(result)
+            try:
+                output.write(result)
+                output.flush()
+            except OSError:
+                # Partial write: remove the file this run created so no
+                # truncated Image survives a failed patch.
+                try:
+                    output.close()
+                except OSError:
+                    pass
+                try:
+                    args.output.unlink()
+                except OSError:
+                    pass
+                created = False
+                raise
     except (OSError, ValueError) as error:
         # Never leave a partial output behind a failed patch, and never
         # delete a pre-existing file this run did not create.

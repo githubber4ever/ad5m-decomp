@@ -7,6 +7,8 @@ import tempfile
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'tools/build/build-bsp-kernel-stock.sh'
+# Tests must always pass OUT explicitly: the script defaults OUT under the
+# repo when unset, so omitting it would write into the working tree.
 
 
 class StockKernelTest(unittest.TestCase):
