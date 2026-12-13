@@ -469,7 +469,20 @@ void MaintenanceDialog::on_previous_clicked()
     setMaintenanceText(MAINT_PAGE_0);
 }
 
-class QApplication : public QWidget {
+// Qt 4.8.6: QApplication : public QGuiApplication : public
+// QCoreApplication : public QObject (UND in firmwareExe, from
+// libQtGui/libQtCore). Former QWidget base was wrong: ctor
+// _ZN17GlobalApplicationC1ERiPPc @0x1a9c30 calls
+// _ZN12QApplicationC2ERiPPci via PLT (R_ARM_JUMP_SLOT @0x69eee4),
+// _ZTV17GlobalApplication is 68B/15 slots (QApplication-derived),
+// and SMO superdata is _ZN12QApplication16staticMetaObjectE below.
+// Stub chain adds no members, so onTimeOut codegen is unchanged.
+class QCoreApplication {
+public:
+    void *d_ptr; // QObjectData* @+0x04 in real layout; stub-only
+};
+
+class QApplication : public QCoreApplication {
 };
 // _ZTI17GlobalApplication @0x3e32f4 base _ZTI12QApplication; SMO @0x3e3260
 // super _ZN12QApplication16staticMetaObjectE @0x6a1468; qt_meta_data_

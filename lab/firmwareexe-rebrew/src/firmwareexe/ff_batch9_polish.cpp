@@ -150,6 +150,11 @@ void NimSendMsgCB(const char *json_extension, const void *user_data)
 
 class GetConfigFile {
 public:
+    // Binary singleton _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
+    // (.bss sec 26, 4B OBJECT); ctor _ZN13GetConfigFileC1Ev @0xf8358
+    // stores Config::getInstance() at +0, configFile() @0xf8374 loads
+    // [this+0] (cf. ff_batch9_config_str.cpp/flashforge_ui.cpp).
+    Config *m_cfg; // +0x00
     Config *configFile();
 };
 extern GetConfigFile *getConfigFile();
@@ -197,9 +202,20 @@ struct Ui_NetworkHot {
     QLabel *label; // +0x14
 };
 
-class NetworkHot {
+// Binary: _ZTI10NetworkHot @0x3dab74 (12B) base _ZTI7QDialog,
+// _ZTV10NetworkHot 264B (QDialog-derived, 64 slots). Former
+// standalone pad stub misstated the base; QDialog stub below is
+// size 0x14 (vptr + QObjectData* + QWidget pad, cf. moc03 TU),
+// so ui stays at +0x18 (ctor _ZN10NetworkHotC1EP7QWidget @0x1104a4:
+// str r0,[r4,#24]; initShowMsgPage @0x10d10c: ldr r2,[r4,#24]).
+class QDialog {
 public:
-    uint8_t pad0[0x18];
+    uint8_t pad[0x14];
+};
+
+class NetworkHot : public QDialog {
+public:
+    void *m_wifi; // +0x14 (WIFINAMESPACE::Wifi* in ff_batch7_controllers.cpp)
     Ui_NetworkHot *ui; // +0x18
 
     void initShowMsgPage();

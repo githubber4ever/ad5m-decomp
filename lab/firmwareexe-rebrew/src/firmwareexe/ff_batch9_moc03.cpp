@@ -1,5 +1,16 @@
+#include <stdint.h>
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    // Binary staticMetaObject objects are 16B .rodata (e.g.
+    // _ZN11FlashConfig16staticMetaObjectE @0x3dc000 sz16:
+    // {superdata, stringdata, data, extradata}). This TU only
+    // passes QMetaObject* around, so pad to the true size to
+    // keep any future sizeof/array use honest; codegen-neutral.
+    void *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    void *extradata;
 };
 
 // Stock Qt 4.8.6 QObject virtual order (_ZTV11FlashConfig @0x3dc0f8,
