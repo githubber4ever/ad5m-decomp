@@ -76,6 +76,16 @@ public:
     QScrollBar *verticalScrollBar() const;
 };
 
+// Ui::License::textEdit is QTextEdit* (ff_batch11_dialogs.cpp:
+// #include <QtGui/QTextEdit>, Ui spec textEdit at +0x04;
+// License::initWidget calls font()/setFont()/
+// setVerticalScrollBarPolicy on it). Modelled here as the
+// QAbstractScrollArea subclass actually used by on_up/down_pressed
+// so the pointer type matches evidence without pulling real Qt
+// headers (absent in this worktree).
+class QTextEdit : public QAbstractScrollArea {
+};
+
 // Qt 4.8.6 qMetaTypeDeleteHelper/qMetaTypeConstructHelper instantiations
 // (0x0005dbe8..0x0005dc4c) moved to lib_batch9_oss_dtors.cpp: third-party
 // LIBRARY code, not first-party FUNCTION. See that file.
@@ -226,15 +236,20 @@ void ShowFileList::getQueueListFile(std::vector<ffsdk::FileInfo> &out)
     out = m_queueList;
 }
 
-// Canonical layout per ff_batch10_serial_qtlog.cpp Serial:
-// +0x0c/+0x10/+0x14 are the dev/s2/s3 ctor strings (4B each on target)
-// between m_fd and m_oldTermios at +0x18. Kept as a pad here so
-// Serial::close's &m_oldTermios offset is compiler-independent.
+// Canonical layout per ff_batch10_serial_qtlog.cpp Serial ctor
+// (_ZN6SerialC2ERKSsS1_S1_ 0xb2dc8): QObject base 8B, then m_fd and
+// the dev/s2/s3 std::string ctor args (4B each on target) before
+// m_oldTermios at +0x18. Bodies here (errmsg/close) touch only
+// m_fd (+0x08) and &m_oldTermios (+0x18), so naming the strings
+// cannot alter their codegen; spelling them keeps this TU's layout
+// identical to the defining TU instead of an anonymous pad.
 class Serial {
 public:
     uint8_t pad0[0x08];
     int m_fd;                    // +0x08
-    uint8_t pad1[0x0c];
+    std::string m_dev;           // +0x0c (ff_batch10_serial_qtlog ctor arg dev)
+    std::string m_s2;            // +0x10 (ctor arg s2, name per defining TU)
+    std::string m_s3;            // +0x14 (ctor arg s3, name per defining TU)
     struct termios m_oldTermios; // +0x18
 
     std::string errmsg();
@@ -261,11 +276,15 @@ int Serial::close()
     return 0;
 }
 
+// Canonical per ff_batch11_dialogs.cpp License (QDialog base
+// _ZTI7License -> _ZTI7QDialog): Ui::License* ui at +0x14 with
+// textEdit (QTextEdit*) at Ui+0x04. This TU's License is otherwise
+// pad-only; on_up/down_pressed touch only ui->textEdit(+0x04).
 class License {
 public:
     struct Ui {
         void *pad0;
-        QAbstractScrollArea *textEdit; // +0x04
+        QTextEdit *textEdit; // +0x04
     };
     uint8_t pad[0x14];
     Ui *ui; // +0x14

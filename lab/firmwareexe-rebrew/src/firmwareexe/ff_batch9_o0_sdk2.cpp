@@ -56,9 +56,21 @@ void *socketThread(void *arg);
 // MOVW/MOVT and fills it. No symbol "g_crc32_table" exists; declaring
 // it as a free global emits a reference to a non-existent symbol.
 
+// Canonical CommServer head per ff_batch10_o0_sdk.cpp (CommServer
+// ctor 0x2724f0 stores 0/+4, new Mutex/+8, 0/+0xc): vptr at +0x00,
+// m_mode +0x04, m_mutex +0x08, m_listener +0x0c; sizeof == 0x10, so
+// NetworkServer fields below keep their offsets. m_listener typed
+// void* here (no CommListener TU needed); m_mutex is Mutex* in the
+// defining TU, void* is offset-identical.
 class CommServer {
 public:
-    uint8_t pad[0x0c];
+    enum CommMode {
+        MODE_CMD = 0,
+        MODE_DATA = 1
+    };
+    CommMode m_mode;   // +0x04
+    void *m_mutex;     // +0x08
+    void *m_listener;  // +0x0c
     CommServer();
     virtual ~CommServer();
 };
@@ -66,6 +78,10 @@ public:
 class NetworkServer : public CommServer {
 public:
     bool m_flag;                    // +0x10
+    // +0x14: m_timeout in this TU's ctor / ff_batch8_ffsdk2.cpp,
+    // m_bufSize in ff_batch10_o0_sdk.cpp / ff_batch11_o0_socket.cpp.
+    // Same slot, conflicting names across TUs; kept as m_timeout
+    // (this TU's ctor arg name) — do not reconcile by guessing.
     int m_timeout;                  // +0x14
     std::string m_ip;               // +0x18
     unsigned int m_port;            // +0x1c
@@ -286,10 +302,14 @@ int NetworkManager::get(const std::string &url, std::string &resp)
 }
 
 // Canonical snapshot members per ff_batch8_cloud_upserver.cpp CloudClient
-// (offsets unchanged): m_snapCtx/m_snapMutex set by setSnapshotGenerateCB.
+// (offsets unchanged): m_snapCb/m_snapCtx/m_snapshot/m_snapMutex at
+// +0x158/+0x15c/+0x160/+0x164; head fields (+0x00..+0x157: m_netMgr,
+// m_baseUrl, m_printerInfo, info/status/interval/notify/conn mutexes
+// and callbacks) stay pad0 here because generateSnapshot touches
+// only the snapshot slots. setSnapshotGenerateCB sets snap members.
 class CloudClient {
 public:
-    uint8_t pad0[0x158];
+    uint8_t pad0[0x158]; // +0x00..+0x157 (ff_batch8_cloud_upserver head)
     void (*m_snapCb)(void *, std::string &); // +0x158
     void *m_snapCtx;                         // +0x15c
     std::string m_snapshot;                  // +0x160

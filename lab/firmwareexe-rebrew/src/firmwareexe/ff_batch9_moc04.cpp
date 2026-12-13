@@ -32,6 +32,9 @@ class WaitTempArrive;
 
 // Canonical members per ff_batch11_dialogs.cpp WaitTempArrive
 // (QWidget/QDialog base ends at +0x14; moc codegen here is unaffected).
+// Slot order reconciled: ff_batch11_dialogs.cpp declares slot_move
+// before slot_timer as source members, but meta order governs the
+// moc indices below (case 1=slot_timer, case 2=slot_move).
 // _ZL33qt_meta_stringdata_WaitTempArrive @0x3df6f0 (.rodata, 61B) =
 // "WaitTempArrive\0\0on_close_clicked()\0slot_timer()\0slot_move()\0\0"
 // _ZL27qt_meta_data_WaitTempArrive @0x3df730 (.rodata, 120B): revision 6,
