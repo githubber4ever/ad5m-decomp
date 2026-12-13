@@ -22,6 +22,10 @@ struct hd44780 {
     volatile struct gpio_out d7; /* 0x34 */
 };
 
+/* Defined as const uint32_t in .rodata.initial_pins_size
+ * (mcu_boot/compile_time_request.c, value 0): signed decl below is
+ * deliberate — stock initial_pins_setup (52B) uses signed cmp/ble
+ * loop guard; uint32_t would emit unsigned cbz guard (48B). */
 extern const int initial_pins_size;
 extern const struct initial_pin_s initial_pins[];
 extern void *oid_alloc(uint8_t oid, void *type, uint16_t size);

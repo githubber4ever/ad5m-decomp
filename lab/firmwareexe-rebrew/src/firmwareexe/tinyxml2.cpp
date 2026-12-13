@@ -102,7 +102,12 @@ void AlibabaCloud::OSS::tinyxml2::StrPair::SetInternedStr(const char *str)
     _start = const_cast<char *>(str);
 }
 
-class XMLVisitor {
+// Stock .symtab: XMLUtil/XMLVisitor/XMLNode/XMLText/XMLComment/
+// XMLDeclaration/XMLUnknown/XMLAttribute/XMLElement/XMLDocument
+// vtables, typeinfo and members are HIDDEN (e.g. _ZTV...XMLVisitorE
+// 0x69c2d8 48B WEAK HIDDEN .data.rel.ro; _ZTV...XMLNodeE 0x69e040
+// 80B GLOBAL HIDDEN); StrPair stays DEFAULT (WEAK DEFAULT funcs).
+class __attribute__((visibility("hidden"))) XMLVisitor {
 public:
     virtual ~XMLVisitor() {}
     virtual bool VisitEnter(const XMLDocument &doc);
@@ -171,7 +176,7 @@ bool AlibabaCloud::OSS::tinyxml2::XMLVisitor::Visit(const XMLUnknown &)
     return true;
 }
 
-class XMLUtil {
+class __attribute__((visibility("hidden"))) XMLUtil {
 public:
     static const char *SkipWhiteSpace(const char *p, int *curLineNumPtr);
     static bool IsWhiteSpace(char p);
@@ -241,7 +246,7 @@ bool AlibabaCloud::OSS::tinyxml2::XMLUtil::IsUTF8Continuation(const char p)
     return (p & 0x80) != 0;
 }
 
-class XMLNode {
+class __attribute__((visibility("hidden"))) XMLNode {
 public:
     // Stock layout (ctor 0x34ac9c, _ZTVN...XMLNodeE 0x69e040 80B, 18 slots):
     // slots 0-11 To* (non-const then const), 12-14 pure ShallowClone/
@@ -408,7 +413,7 @@ const XMLNode *AlibabaCloud::OSS::tinyxml2::XMLNode::NextSibling() const
     return _next;
 }
 
-class XMLText : public XMLNode {
+class __attribute__((visibility("hidden"))) XMLText : public XMLNode {
 public:
     bool _isCData; // +0x34
 
@@ -446,7 +451,7 @@ bool AlibabaCloud::OSS::tinyxml2::XMLText::CData() const
     return _isCData;
 }
 
-class XMLComment : public XMLNode {
+class __attribute__((visibility("hidden"))) XMLComment : public XMLNode {
 public:
     virtual XMLComment *ToComment();
     virtual const XMLComment *ToComment() const;
@@ -466,7 +471,7 @@ const XMLComment *AlibabaCloud::OSS::tinyxml2::XMLComment::ToComment() const
     return this;
 }
 
-class XMLDeclaration : public XMLNode {
+class __attribute__((visibility("hidden"))) XMLDeclaration : public XMLNode {
 public:
     virtual XMLDeclaration *ToDeclaration();
     virtual const XMLDeclaration *ToDeclaration() const;
@@ -486,7 +491,7 @@ const XMLDeclaration *AlibabaCloud::OSS::tinyxml2::XMLDeclaration::ToDeclaration
     return this;
 }
 
-class XMLUnknown : public XMLNode {
+class __attribute__((visibility("hidden"))) XMLUnknown : public XMLNode {
 public:
     virtual XMLUnknown *ToUnknown();
     virtual const XMLUnknown *ToUnknown() const;
@@ -506,7 +511,7 @@ const XMLUnknown *AlibabaCloud::OSS::tinyxml2::XMLUnknown::ToUnknown() const
     return this;
 }
 
-class XMLAttribute {
+class __attribute__((visibility("hidden"))) XMLAttribute {
 public:
     // Stock ctor 0x34e688: vptr +0x00, StrPair ctors at +0x04/+0x10,
     // _parseLineNum +0x1c, _next +0x20, _memPool +0x24. Virtual dtor
@@ -531,7 +536,7 @@ const XMLAttribute *AlibabaCloud::OSS::tinyxml2::XMLAttribute::Next() const
     return _next;
 }
 
-class XMLElement : public XMLNode {
+class __attribute__((visibility("hidden"))) XMLElement : public XMLNode {
 public:
     enum ElementClosingType {
         OPEN,
@@ -576,7 +581,7 @@ XMLElement::ElementClosingType AlibabaCloud::OSS::tinyxml2::XMLElement::ClosingT
     return _closingType;
 }
 
-class XMLDocument : public XMLNode {
+class __attribute__((visibility("hidden"))) XMLDocument : public XMLNode {
 public:
     bool _writeBOM;              // +0x34
     bool _processEntities;       // +0x35
