@@ -509,18 +509,20 @@ std::string Config::getSelectExtruder()
 // SYMBOL: _ZN6Config21getSelectExtruderTempEv
 int Config::getSelectExtruderTemp()
 {
-    // getSelectExtruder() locks m_mutex itself; holding it here would
-    // self-deadlock on the non-recursive pthread mutex (ffsdk.cpp).
-    // Other Config getters unlock before calling a locking setter --
-    // mirror that around the nested locked getter.
+    // Stock (0xee260) locks m_mutex around the whole body, including
+    // the nested getSelectExtruder() call (which unlocks/relocks only
+    // on its setSelectExtruder("") fallback path).
+    m_mutex.lock();
     QString s = QString::fromAscii(getSelectExtruder().c_str(), -1);
     int result = 265;
     if (s.size() == 7) {
         int from = s.indexOf(QChar('-'), 0, Qt::CaseSensitive) + 1;
         int to = s.indexOf(QChar('-'), 0, Qt::CaseSensitive);
         result = s.mid(from, s.size() - to - 1).toInt(0, 10);
+        m_mutex.unlock();
         return result;
     }
+    m_mutex.unlock();
     return result;
 }
 

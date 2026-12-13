@@ -307,8 +307,7 @@ void *Serial::qt_metacast(const char *_clname)
     return QObject::qt_metacast(_clname);
 }
 
-// ADDRESS: FIRMWAREEXE 0x00268cc8
-// SYMBOL: _ZN6Serial18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// VA 0x00268cc8 (no stored row; unanchored body kept for completeness)
 void Serial::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -788,8 +787,7 @@ void *ClientAPI::qt_metacast(const char *_clname)
     return QObject::qt_metacast(_clname);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0026c17c
-// SYMBOL: _ZN9ClientAPI18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// VA 0x0026c17c (no stored row; unanchored body kept for completeness)
 void ClientAPI::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -907,10 +905,9 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-// ADDRESS: FIRMWAREEXE 0x0026cd18
-// SYMBOL: _ZN10CustomTemp18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
-// ADDRESS: FIRMWAREEXE 0x0026cdc8
-// SYMBOL: _ZN10CustomTemp18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// VAs 0x0026cd18/.part.0 + 0x0026cdc8 bound to deleted ff_batch9_moc24.cpp
+// in stored metadata; body kept unanchored (load-bearing for .part.0 clone,
+// see class note above) so this TU loads -- do not re-anchor here.
 void CustomTemp::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
