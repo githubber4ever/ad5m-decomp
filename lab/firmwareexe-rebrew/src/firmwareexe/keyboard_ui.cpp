@@ -180,8 +180,13 @@ public:
     static QString SpecialCode[3][9];
     static QString LowerKeyCode[26];
     static QString CapKeyCode[26];
+    static Keyboard *instKeyboard;
     // Stock _ZN8Keyboard12LowerKeyCodeE @0x6a1e38 / CapKeyCode
-    // @0x6a1ea0, 104B OBJECT GLOBAL (.bss) = 26 x 4B QString;
+    // @0x6a1ea0, 104B OBJECT GLOBAL (.bss) each = 26 x 4B QString;
+    // singleton _ZN8Keyboard12instKeyboardE @0x6a1f78, 4B OBJECT
+    // GLOBAL sec26 (.bss), Keyboard* (sibling decl in
+    // ff_batch11_dialogs.cpp; declared-only here, defined in
+    // ctor/dialogs TU -- no .bss emission/codegen change here.)
     // defined below with SpecialCode (this TU's .bss anchor
     // layout matches stock, hence pool loads for SpecialCode
     // rows in on_specialUp/on_specialDown).
@@ -251,6 +256,11 @@ typedef char kb_assert_checkLength[(offsetof(Keyboard, m_checkLength) == 0xbc) ?
 typedef char kb_assert_minLength[(offsetof(Keyboard, m_minLength) == 0xc0) ? 1 : -1];
 typedef char kb_assert_maxLength[(offsetof(Keyboard, m_maxLength) == 0xc4) ? 1 : -1];
 typedef char kb_assert_size[(sizeof(Keyboard) == 0xc8) ? 1 : -1];
+// .bss sizes (stock symtab): Lower/Cap 104B each, Special 108B.
+typedef char kb_assert_lowerkeycode[(sizeof(Keyboard::LowerKeyCode) == 104) ? 1 : -1];
+typedef char kb_assert_capkeycode[(sizeof(Keyboard::CapKeyCode) == 104) ? 1 : -1];
+typedef char kb_assert_specialcode[(sizeof(Keyboard::SpecialCode) == 108) ? 1 : -1];
+typedef char kb_assert_instkeyboard[(sizeof(Keyboard::instKeyboard) == 4) ? 1 : -1];
 
 // Stock: _ZN8Keyboard11SpecialCodeE @0x6a1f08, 108B OBJECT GLOBAL
 // sec26 (.bss) = 27 x 4B QString, matches [3][9] (27) here and in

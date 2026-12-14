@@ -25,14 +25,18 @@
 namespace AlibabaCloud {
 namespace OSS {
 
-// Stock bases per _ZTI* (.data.rel.ro/.rodata): OssResult (8B root,
-// _ZTI...9OssResultE, _ZTV 16B: vptr+parseDone+pad+requestId) and
-// OssObjectResult : OssResult (_ZTI...15OssObjectResultE 12B,
-// base _ZTI...9OssResultE). Every Result below derives from one of
-// them (_ZTI base words); declaring them here (default ctor +
-// virtual dtor declared-only, defined in def_pic/dtors_pic TUs)
-// keeps delegating-ctor codegen (default-ctor call + operator=)
-// identical while matching stock vtable/typeinfo slots.
+// Stock bases per _ZTI* (.data.rel.ro/.rodata): OssResult (8B root
+// _ZTI...9OssResultE @0x3c02ec sec15; _ZTV...9OssResultE @0x3c0498
+// 16B sec15 = hdr{0,_ZTI} + slots D1@0x1d0a04/D0@0x1d0d70) and
+// OssObjectResult : OssResult (_ZTI...15OssObjectResultE @0x3c0314
+// 12B sec15, base _ZTI...9OssResultE; _ZTV @0x3c04a8 16B sec15 =
+// hdr{0,_ZTI} + D1@0x1d0cbc/D0@0x1d0ddc). Every Result below derives
+// from one of them (16B _ZTV sec22/15, 12B _ZTI, _ZTI word2 = base
+// _ZTI -- symtab-verified for all 40 derived Result classes below);
+// declaring them here (default ctor + virtual dtor declared-only,
+// defined in def_pic/dtors_pic TUs) keeps delegating-ctor codegen
+// (default-ctor call + operator=) identical while matching stock
+// vtable/typeinfo slots.
 // Canonical OssResult/OssObjectResult member offsets (same in
 // oss_sdk.cpp / lib_batch7_oss_sdk.cpp / lib_batch9_oss_ctors_
 // def_pic.cpp / lib_batch9_oss_dtors_pic.cpp; offsets asm-verified

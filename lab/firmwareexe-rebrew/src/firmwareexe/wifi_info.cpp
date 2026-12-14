@@ -120,6 +120,11 @@ typedef char wifi_assert_signalLevel[(offsetof(WIFINAMESPACE::WifiInfo, m_signal
 typedef char wifi_assert_wifiMgmt[(offsetof(WIFINAMESPACE::WifiInfo, m_wifiMgmt) == 0x1c) ? 1 : -1];
 typedef char wifi_assert_connect[(offsetof(WIFINAMESPACE::WifiInfo, m_connect) == 0x20) ? 1 : -1];
 typedef char wifi_assert_size[(sizeof(WIFINAMESPACE::WifiInfo) == 0x24) ? 1 : -1];
+// No vtable/typeinfo/singleton for WifiInfo in stock symtab
+// (non-polymorphic; no _ZTVN13WIFINAMESPACE8WifiInfoE or
+// _ZTIN13WIFINAMESPACE8WifiInfoE, no
+// staticMetaObject) -- member-only layout above is complete.
+typedef char wifi_assert_ssid_size[(sizeof(WIFINAMESPACE::WifiInfo::m_ssid) == 4) ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x000dc4a8
 // SYMBOL: _ZN13WIFINAMESPACE8WifiInfo14setSignalLevelENS_15WifiSignalLevelE
