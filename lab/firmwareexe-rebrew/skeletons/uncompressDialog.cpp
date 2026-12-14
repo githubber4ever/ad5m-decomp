@@ -1,11 +1,17 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'uncompressDialog.cpp'
  * Total: 7 funcs (2,484 B), unmatched: 3 funcs
- * Consolidation (lane-17): D2 @0x251df8 / ctor @0x251fe8 have no
- * src/ body yet (D0 stub in ff_batch7_dtors.cpp; qt_metacall bridge
- * in moc_metacall.cpp). _GLOBAL__sub_I below is static-init glue.
- * Distinct from UncompressPrint (moc_uncompressPrint.cpp skeleton,
- * classes/UncompressPrint.h) -- similar VA cluster 0x251xxx/0x252xxx
- * must not be merged into one TU. */
+ * Consolidation (lane-17, re-verified 2026-12-14): D1/D2 @0x251df8 /
+ * ctor @0x251fe8 have no src/ body yet -- first-party-matching lane
+ * owns bodies. Bound siblings verified in toml (all -O2):
+ * setLabelText @0x251df0 in ff_batch7_ui.cpp; D0 @0x251fcc in
+ * ff_batch7_dtors.cpp. Separate moc_uncompressDialog.cpp TU (4/5,
+ * 218B): qt_static_metacall @0x271cac (ff_batch7_moc.cpp, EXACT),
+ * qt_metacast @0x271cc4 (moc_metacast.cpp), qt_metacall @0x271cf0
+ * (moc_metacall.cpp), metaObject @0x271cb0 (moc_meta_object.cpp)
+ * -- keep moc_* split. _GLOBAL__sub_I below is static-init glue.
+ * Distinct from UncompressPrint (uncompressPrint.cpp skeleton,
+ * classes/UncompressPrint.h; moc TU moc_uncompressPrint.cpp) --
+ * similar VA cluster 0x251xxx/0x252xxx must not merge into one TU. */
 
 // ADDRESS: 0x0003912c
 // SYMBOL: _GLOBAL__sub_I__ZN16UncompressDialog20instUncompressDialogE

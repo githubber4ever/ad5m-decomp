@@ -18,6 +18,13 @@ struct ProgressDialog {
 };
 }
 
+// TU provenance (lane-17 consolidation): class TU progressdialog.cpp
+// (7/12 matched) -- bound setButtonText/setLabelText/setValue/
+// on_ok_clicked @0xd2a4c..0xd2ab0 in ff_batch7_ui.cpp, D0 @0xd2e44 in
+// ff_batch7_dtors.cpp; setMax/D1/ctor/setupUi unmatched (see
+// skeletons/progressdialog.cpp). Moc TU moc_progressdialog.cpp (4/4)
+// metaObject/qt_static_metacall/qt_metacast/qt_metacall @0x269b0c..
+// 0x269b58 split across moc_* TUs -- keep separate.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d8c00) & vtable (_ZTV @ 0x003d8c10)
 class ProgressDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8b68, super=QDialog)

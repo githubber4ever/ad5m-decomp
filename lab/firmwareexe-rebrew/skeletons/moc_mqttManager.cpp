@@ -1,11 +1,16 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_mqttManager.cpp'
- * Total: 15 funcs (1,196 B), unmatched: 2 funcs
- * Consolidation (lane-17): both unmatched rows are generated glue --
- * _GLOBAL__sub_I static-init (110 B) and a string _Rep
- * _M_dispose .part.0 clone (68 B, STL weak, LIBRARY-side). No
- * hand-written MqttManager body belongs here; bound moc methods
- * live in src/firmwareexe moc_* TUs. Nested MqttCallback layout
- * is spelled in ff_batch7_extra.cpp -- do not duplicate. */
+ * Total: 15 funcs (1,196 B), unmatched: 2 funcs (1,070 B remaining
+ * per tu-coverage.txt, 13/15 matched)
+ * Consolidation (lane-17, re-verified 2026-12-14): both unmatched
+ * rows are generated glue -- _GLOBAL__sub_I static-init (110 B) and
+ * a string _Rep _M_dispose .part.0 clone (68 B, STL weak,
+ * LIBRARY-side). No hand-written MqttManager body belongs here;
+ * bound moc cluster @0x268610..0x268a11 (metaObject @0x268610,
+ * sigMqtt* emitters @0x268624.., qt_static_metacall @0x2686b8 in
+ * ff_batch10_net_cloud.cpp, qt_metacast @0x2689b4, qt_metacall
+ * @0x2689e0 per .symtab) lives in src/firmwareexe moc_* split TUs.
+ * Nested MqttCallback layout is spelled in ff_batch7_extra.cpp --
+ * do not duplicate. */
 
 // ADDRESS: 0x00032f60
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
