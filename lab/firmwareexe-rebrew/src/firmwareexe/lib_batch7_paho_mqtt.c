@@ -4,9 +4,19 @@
 // 0x382018/0x38201c, getVersionInfo 0x382020, strerror 0x382074,
 // freeMessage 0x3821a4 .. sleep 0x382900; Tree*/List* 0x3910e4..
 // 0x3975cc) -- collected here only because they share one verified
-// flag set, not VA contiguity: stock -O2 (rebrew-functions.toml
-// verification cflags for the 13 bound LIBRARY rows; 8 further rows
-// below are RELOC-verified, bind-source dry-run clean), with per-function
+// flag set, not VA contiguity. First block (13 bound LIBRARY
+// rows) is VA-ascending (0x37fe10..0x3975cc); second block (8
+// further rows below at 0x382020..0x3829cc, RELOC-verified,
+// `library bind-source --dry-run` clean, unbound in toml) is
+// VA-ascending within itself but kept after the first block:
+// its bodies depend on the s_asyncGlobals/StackTrace model
+// declared between the blocks, and MQTTAsync_strerror carries
+// TU-wide `#pragma GCC optimize ("-fno-shrink-wrap")`, so
+// interleaving the blocks would move that pragma ahead of the
+// first block and regress its 13 rows. Stock -O2 (rebrew-
+// functions.toml verification cflags for the 13 bound LIBRARY
+// rows; 8 further rows below are RELOC-verified, bind-source
+// dry-run clean), with per-function
 // -O2 -fno-merge-constants -ffunction-sections at freeMessage
 // (0x3821a4) and sleep (0x382900) only -- see notes at those VAs.
 // (Upstream match-lib dry-run with -O3 -DNDEBUG -fPIC also matches
@@ -94,6 +104,13 @@ extern void nextOrClose(void *c, int rc, char *message);
  * 0x386c1c 46B (struct timeval by value), nextOrClose 0x3841ec 1048B.
  * VAs above are even (function start); .symtab stores Thumb VA+1. */
 
+// ADDRESS: FIRMWAREEXE 0x0037fe10
+void MQTTAsync_init_rand(void)
+{
+    struct timeval now = MQTTTime_start_clock();
+    srand((unsigned int)now.tv_usec);
+}
+
 // ADDRESS: FIRMWAREEXE 0x00382018
 void MQTTAsync_setTraceLevel(int level)
 {
@@ -106,11 +123,17 @@ void MQTTAsync_setTraceCallback(void *callback)
     Log_setTraceCallback(callback);
 }
 
-// ADDRESS: FIRMWAREEXE 0x003975cc
-int TreeStringCompare(void *a, void *b, int value)
+// ADDRESS: FIRMWAREEXE 0x003869fc
+void MQTTProtocol_closeSession(MQTTClientSession *client, int sendwill)
 {
-    (void)value;
-    return strcmp((char *)a, (char *)b);
+    (void)sendwill;
+    nextOrClose(client->c, -3, "closeSession");
+}
+
+// ADDRESS: FIRMWAREEXE 0x003910e4
+int Thread_check_sem(sem_t *sem)
+{
+    return sem_trywait(sem) == 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0039311c
@@ -119,10 +142,25 @@ void ListZero(List *newl)
     memset(newl, '\0', sizeof(List));
 }
 
-// ADDRESS: FIRMWAREEXE 0x003910e4
-int Thread_check_sem(sem_t *sem)
+// ADDRESS: FIRMWAREEXE 0x003937a4
+int MQTTProperties_len(MQTTProperties *props)
 {
-    return sem_trywait(sem) == 0;
+    int rc = 0;
+
+    if (props == NULL)
+        rc = 1;
+    else
+        rc = props->length + MQTTPacket_VBIlen(props->length);
+    return rc;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00394654
+size_t Base64_encodeLength(const unsigned char *in, size_t in_len)
+{
+    size_t out_len;
+    (void)in;
+    out_len = ((4 * in_len / 3) + 3) & ~3;
+    return out_len;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003969fc
@@ -141,32 +179,6 @@ Node *TreeMinimum(Node *curnode)
     return curnode;
 }
 
-// ADDRESS: FIRMWAREEXE 0x003975b8
-int TreePtrCompare(void *a, void *b, int value)
-{
-    (void)value;
-    return (a > b) ? -1 : (a == b) ? 0 : 1;
-}
-
-// ADDRESS: FIRMWAREEXE 0x003937a4
-int MQTTProperties_len(MQTTProperties *props)
-{
-    int rc = 0;
-
-    if (props == NULL)
-        rc = 1;
-    else
-        rc = props->length + MQTTPacket_VBIlen(props->length);
-    return rc;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0037fe10
-void MQTTAsync_init_rand(void)
-{
-    struct timeval now = MQTTTime_start_clock();
-    srand((unsigned int)now.tv_usec);
-}
-
 // ADDRESS: FIRMWAREEXE 0x003975a0
 int TreeIntCompare(void *a, void *b, int value)
 {
@@ -176,20 +188,18 @@ int TreeIntCompare(void *a, void *b, int value)
     return (i > j) ? -1 : (i == j) ? 0 : 1;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00394654
-size_t Base64_encodeLength(const unsigned char *in, size_t in_len)
+// ADDRESS: FIRMWAREEXE 0x003975b8
+int TreePtrCompare(void *a, void *b, int value)
 {
-    size_t out_len;
-    (void)in;
-    out_len = ((4 * in_len / 3) + 3) & ~3;
-    return out_len;
+    (void)value;
+    return (a > b) ? -1 : (a == b) ? 0 : 1;
 }
 
-// ADDRESS: FIRMWAREEXE 0x003869fc
-void MQTTProtocol_closeSession(MQTTClientSession *client, int sendwill)
+// ADDRESS: FIRMWAREEXE 0x003975cc
+int TreeStringCompare(void *a, void *b, int value)
 {
-    (void)sendwill;
-    nextOrClose(client->c, -3, "closeSession");
+    (void)value;
+    return strcmp((char *)a, (char *)b);
 }
 
 extern void StackTrace_entry(const char *name, int line, int level);
