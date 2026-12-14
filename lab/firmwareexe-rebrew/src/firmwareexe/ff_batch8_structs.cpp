@@ -40,31 +40,21 @@
 // Printer cluster bodies VA-ordered: 0x2ca00c PrinterInfo ctor,
 // 0x2ca200 PrinterStatus ctor, 0x2ca2b8 PrinterInfo assign,
 // 0x2ca388/0x2ca3fc StatusRspData ctor/dtor, 0x2ca440 StatusRsp
-// ctor, 0x2ca6b8 PrinterStatus copy-ctor (skipped binding, see
+// ctor, 0x2ca6b8 PrinterStatus copy-ctor (bare-VA binding, see
 // below), 0x2ca918 PrinterStatus assign. ffupserver bodies
 // VA-ordered 0x2cefa8..0x2d2508. Splitting either cluster needs
 // rebinding file= rows in rebrew-functions.toml (outside scope).
-// Binding caveat for the (copy)/(move) ctor rows below (0x002ca6b8,
-// 0x002cf360, 0x002d0eec, 0x002d2508) - rebrew binding skips them
-// because stored names carry a "(copy)"/"(move)" suffix no anchor
-// name can carry, so the anchor-vs-metadata name check conflicts.
-// Bodies compile to stored sizes at -O0 (verified RELOC byte-match
-// per VA/size: 250B/108B/186B/134B); unskip needs a metadata-side
-// rename to the plain anchored names. Blocked today (verified):
-// `rebrew source rename <VA> 'PrinterStatus::PrinterStatus'` rejects
-// `::` ("not a valid C identifier"), and
-// `rebrew source binding rebind <VA> src/firmwareexe/ff_batch8_structs.cpp
-// --name 'PrinterStatus::PrinterStatus'` fails "replacement is
-// outside the target/shared source discovery roots" because the
-// project sets no `source_ext` (discovery defaults to `.c` only).
-// Re-verified 2026-12-14: with `source_ext = ".c,.cpp"` temporarily
-// added, rebind advances to "must compile one unambiguous
-// definition" (default + copy ctors share the bare name), so the
-// rows stay skipped until rebrew keys definitions by symbol; the
-// temporary config change was reverted (no net benefit).
-// Re-verified 2026-12-14 (rebrew 6.154.0, dry-run probes): rename
-// 0x002ca6b8 -> 'PrinterStatus::PrinterStatus' still rejects `::`;
-// rebind 0x002ca6b8 to this file still refuses "replacement is
+// Binding for the (copy)/(move) ctor rows below (0x002ca6b8,
+// 0x002cf360, 0x002d0eec, 0x002d2508): stored names carry a
+// "(copy)"/"(move)" suffix no ADDRESS anchor can carry, so any
+// anchor conflicts and rebrew skips the row. Unskipped source-side
+// 2026-12-14 (rebrew 6.154.0): bare-VA comments naming the mangled
+// symbol instead of ADDRESS anchors -- metadata name+symbol binding
+// then resolves each copy/move ctor by symbol, exactly as
+// StatusDetail's copy ctor in ff_batch9_o0_sdk.cpp (see its note).
+// All four verify RELOC at stored sizes (250B/108B/186B/134B).
+// Metadata-side rename/rebind still blocked (verified): rename
+// rejects `::`; rebind refuses "replacement is
 // outside the target/shared source discovery roots". No file move
 // is possible in this lane; keep both clusters VA-ordered here.
 
@@ -244,8 +234,10 @@ StatusRspData::~StatusRspData() {}
 // SYMBOL: _ZN9StatusRspC1Ev
 StatusRsp::StatusRsp() {}
 
-// ADDRESS: FIRMWAREEXE 0x002ca6b8
-// SYMBOL: _ZN13PrinterStatusC1ERKS_
+// 0x002ca6b8 _ZN13PrinterStatusC1ERKS_ (copy ctor; bare-VA comment,
+// no ADDRESS anchor: stored name carries "(copy)" suffix, so any
+// anchor conflicts -- same pattern as StatusDetail copy ctor in
+// ff_batch9_o0_sdk.cpp, resolved via metadata name+symbol binding)
 PrinterStatus::PrinterStatus(const PrinterStatus &other) : registrationCode(other.registrationCode), sn(other.sn), mac(other.mac), authToken(other.authToken), status(other.status), errorCode(other.errorCode), message(other.message), detail(other.detail), snapshot(other.snapshot) {}
 
 // ADDRESS: FIRMWAREEXE 0x002ca918
@@ -408,12 +400,12 @@ ffupserver::PackageUpdateInfo &ffupserver::PackageUpdateInfo::operator=(const Pa
 // SYMBOL: _ZN10ffupserver13DownloadParamaSERKS0_
 ffupserver::DownloadParam &ffupserver::DownloadParam::operator=(const DownloadParam &other) { vid=other.vid; pid=other.pid; sessionId=other.sessionId; pkgs=other.pkgs; return *this; }
 
-// ADDRESS: FIRMWAREEXE 0x002cf360
-// SYMBOL: _ZN10ffupserver15PkgDownloadInfoC1ERKS0_
+// 0x002cf360 _ZN10ffupserver15PkgDownloadInfoC1ERKS0_ (copy ctor;
+// bare-VA comment, no ADDRESS anchor -- see 0x002ca6b8 above)
 ffupserver::PkgDownloadInfo::PkgDownloadInfo(const PkgDownloadInfo &other) : type(other.type), ver(other.ver), url(other.url), savePath(other.savePath) {}
 
-// ADDRESS: FIRMWAREEXE 0x002d0eec
-// SYMBOL: _ZN10ffupserver11PackageInfoC1ERKS0_
+// 0x002d0eec _ZN10ffupserver11PackageInfoC1ERKS0_ (copy ctor;
+// bare-VA comment, no ADDRESS anchor -- see 0x002ca6b8 above)
 ffupserver::PackageInfo::PackageInfo(const PackageInfo &other) : type(other.type), forceUpdate(other.forceUpdate), buildTime(other.buildTime), ver(other.ver), md5(other.md5), url(other.url), changelistZhCN(other.changelistZhCN), changelistEn(other.changelistEn) {}
 
 // ADDRESS: FIRMWAREEXE 0x002d1ddc
@@ -424,8 +416,8 @@ ffupserver::PackageInfo &ffupserver::PackageInfo::operator=(const PackageInfo &o
 // SYMBOL: _ZN10ffupserver15PkgDownloadInfoaSERKS0_
 ffupserver::PkgDownloadInfo &ffupserver::PkgDownloadInfo::operator=(const PkgDownloadInfo &other) { type=other.type; ver=other.ver; url=other.url; savePath=other.savePath; return *this; }
 
-// ADDRESS: FIRMWAREEXE 0x002d2508
-// SYMBOL: _ZN10ffupserver11PackageInfoC1EOS0_
+// 0x002d2508 _ZN10ffupserver11PackageInfoC1EOS0_ (move ctor;
+// bare-VA comment, no ADDRESS anchor -- see 0x002ca6b8 above).
 // Stock calls the std::string move ctor directly per member (134B, no
 // EH pads: string move is noexcept). std::move(other.sX) miscompiles at
 // GCC 4.9 -O0 in a move-ctor init list (materializes a PackageInfo
