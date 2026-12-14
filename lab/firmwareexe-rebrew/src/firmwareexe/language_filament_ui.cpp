@@ -104,6 +104,13 @@ public:
 };
 
 // TU layout: single -O2 batch TU (local Qt stubs, no Qt -I path).
+// Attribution: all 37 bodies are first-party FUNCTION (FlashForge
+// SelectFilament/Language UI, .symtab FILE selectFilament.cpp/language.cpp),
+// never LIBRARY. Toml rows 0x001248c0..0x00126ba0 (13 pressed handlers)
+// are sourceless orphans (size+cflags+RELOC only, no file/kind/symbol/name):
+// register this file (`rebrew source register
+// src/firmwareexe/language_filament_ui.cpp`) to backfill file/kind/
+// symbol/name; do not match-lib these VAs against Qt/third_party.
 // Bodies grouped class-owned in VA order: SelectFilament
 // 0x001195d8..0x001196e4, then Language pressed+clicked
 // 0x001248c0..0x00126f8c (pressed 0x001248c0..0x00126ba0 before

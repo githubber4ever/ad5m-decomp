@@ -43,7 +43,14 @@ class XMLUnknown;
 class XMLVisitor;
 
 // TU layout: single -O0 -fPIC -fno-exceptions library TU
-// (AlibabaCloud::OSS::tinyxml2, embedded tinyxml2). Class decls hoisted
+// (AlibabaCloud::OSS::tinyxml2, embedded tinyxml2 in
+// third_party/aliyun-oss-cpp-sdk/sdk/src/external/tinyxml2).
+// Attribution: all 29 bodies are LIBRARY, never FUNCTION/GAME.
+// Toml rows 0x0034a7e4/0x0034a930/0x0034aa30 are sourceless match-lib
+// duplicates (kind=LIBRARY, no file=): rebind to this file via
+// `rebrew source binding rebind <va> src/firmwareexe/lib_batch9_oss_tinyxml2.cpp`
+// so `rebrew source register`/`verify <file>` count them here.
+// Class decls hoisted
 // above; bodies in VA order: StrPair 0x00349ff0, XMLUtil
 // 0x0034a79c..0x0034a9f4, XMLComment 0x0034b6a8..0x0034b6d4,
 // XMLDeclaration 0x0034b820..0x0034b84c, XMLUnknown 0x0034b998..,

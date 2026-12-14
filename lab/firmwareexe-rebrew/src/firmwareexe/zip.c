@@ -165,7 +165,13 @@ _Static_assert(sizeof(unz64_s) == 0xf0, "unz64_s size (truncated at isOpen in th
  * block 0x002a9d14..0x002aa3f0). unzOpen2/unzOpen2_64/unzSetOffset64 are
  * upstream unzip.c; they stay here because unzip.c is outside this run's
  * allowed paths (no cross-file rebind possible), grouped at their true VA
- * position instead of trailing the zip.c bodies. */
+ * position instead of trailing the zip.c bodies.
+ * Attribution: all 13 bodies are LIBRARY (zlib 1.2.11 contrib/minizip,
+ * third_party/zlib/contrib/minizip/{unzip.c,zip.c}), never FUNCTION/GAME.
+ * Toml rows 0x002a7ef8/0x002a7f3c/0x002a9c38 (source=zip.c, no kind/symbol/
+ * file) and 0x002a9da8 (size+cflags only) are incomplete: rebind via
+ * `rebrew source binding rebind <va> src/firmwareexe/zip.c --name <sym>`
+ * (or `rebrew test` promote after register) to file=zip.c kind=LIBRARY. */
 // ADDRESS: FIRMWAREEXE 0x002a7ef8
 // SYMBOL: unzOpen2
 unzFile unzOpen2(const char *path, zlib_filefunc_def *filefunc32)
