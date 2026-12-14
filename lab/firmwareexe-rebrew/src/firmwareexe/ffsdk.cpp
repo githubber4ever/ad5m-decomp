@@ -51,9 +51,16 @@ public:
                                 const std::string &cmd, std::string &rsp);
     };
 
-    uint8_t pad0[0x04];       // vptr slot (CommServer is polymorphic
-                              // in ff_batch11_o0_socket.cpp; no vtable
-                              // is emitted by this TU)
+    // +0x00 vptr. Stock _ZTVN5ffsdk10CommServerE @0x60aac0, .rodata,
+    // 24B: [0, _ZTI@0x60aaf8, D1=0, D0=0, __cxa_pure_virtual,
+    // __cxa_pure_virtual]; slots 4/5 are pure start/stop, overridden
+    // in NetworkServer (_ZTVN5ffsdk13NetworkServerE @0x60b830).
+    // Canonical per ff_batch8_ffsdk2.cpp/ff_batch11_o0_socket.cpp;
+    // this TU emits no CommServer vtable, so declaring the virtuals
+    // changes no anchored body (offsets below unchanged).
+    virtual ~CommServer();
+    virtual int start() = 0;
+    virtual int stop() = 0;
     CommMode m_mode;          // +0x04
     Mutex *m_mutex;           // +0x08 (ffsdk::Mutex*, ctor @0x2724f0)
     CommListener *m_listener; // +0x0c
@@ -326,7 +333,7 @@ public:
     // accessors maxConnection, so the member keeps the canonical
     // ctor name with the alias noted here.
     // Base is typed (was pad0[0x10]): sizeof(CommServer)==0x10
-    // here (pad0/m_mode/m_mutex/m_listener, no vtable emitted),
+    // here (vptr/m_mode/m_mutex/m_listener, no vtable emitted),
     // so +0x10/+0x14/+0x18/+0x1c/+0x20 offsets are unchanged.
     bool m_flag;     // +0x10
     uint8_t pad10[0x03];

@@ -881,12 +881,19 @@ public:
     uint8_t pad3[0x03];
     QTimer *m_networkTimer;          // +0xf8
     int field_0xfc;                  // +0xfc (ctor str 0 @0x15f5f8)
+    // +0x100 tail, shapes only (no semantic member names evidenced):
+    // QMutex is 8B in Qt 4.8.6 (QMutexPrivate *d_ptr + int contended,
+    // qmutex.h); the pair at +0x104 is std::shared_ptr<ssio::client>
+    // storage (_M_ptr/_M_refcount, ctor zero stores @0x15f3e6/
+    // 0x15f3ea; ssio::client ctor UND in firmwareExe .symtab, so the
+    // pointed-to type stays void* — typing it ssio::client* would
+    // imply layout knowledge this TU does not have).
     struct {
-        uint8_t m_clientMutex[0x08]; // +0x100 QMutex (ctor @0x15f3de, D1 @0x15f8f2)
-        void *field_0x104;           // +0x104 shared_ptr object half (ssio::client*)
-        void *field_0x108;           // +0x108 shared_ptr control half
-        void *field_0x10c;           // +0x10c (heap object ptr store @0x15f3f8)
-    } m_client;                      // +0x100, sizeof 0x10 -> total 0x110
+        struct QMutexStorage { void *d_ptr; int contended; } m_clientMutex; // +0x100 (ctor @0x15f3de, D1 @0x15f8f2)
+        void *sharedPtrObject;  // +0x104 shared_ptr object half (ssio::client*)
+        void *sharedPtrControl; // +0x108 shared_ptr control half
+        void *field_0x10c;      // +0x10c (heap object ptr store @0x15f3f8)
+    } m_client;                 // +0x100, sizeof 0x10 -> total 0x110
 
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     virtual const QMetaObject *metaObject() const;

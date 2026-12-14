@@ -30,15 +30,30 @@ struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
 
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
+
 class QObject {
 public:
-    // Slot order per _ZTV6Serial (0x3d7b80, 56B): metaObject,
-    // qt_metacast, qt_metacall, D1, D0, then inherited QObject slots.
+    // Slot order per _ZTV6Serial (0x3d7b80, 56B; cf. _ZTV11PolarClient
+    // in polar_flash_client.cpp): metaObject, qt_metacast,
+    // qt_metacall, D1, D0, then inherited QObject slots event,
+    // eventFilter, timerEvent, childEvent, customEvent,
+    // connectNotify, disconnectNotify -- without them the stub
+    // emitted a 28B Serial vtable instead of the stock 56B.
     // vptr (+0x00) + d_ptr (+0x04) keep m_fd at +0x08 below.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
     void *d_ptr;
     QObject(QObject *parent = 0);
 };
