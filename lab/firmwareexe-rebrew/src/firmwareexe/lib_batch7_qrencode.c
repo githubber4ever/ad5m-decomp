@@ -16,6 +16,10 @@
 // Mask_mask0..3 0x2d60dc..0x2d626a (Mask_makeMask 0x2d5dd0 / mask.c
 // cluster tracked in mask.c). Section banners below keep that
 // grouping explicit. Never merge with C++ batch TUs.
+// Consolidation re-verified 2026-12-14 (rebrew 6.154.0): rehome to
+// qrencode.c dry-run refuses ("does not define MQRraw_free") and
+// binding rebind to qrencode.c refuses ("must compile one
+// unambiguous definition"), so this grouped TU stays consolidated.
 
 typedef struct {
     int version;

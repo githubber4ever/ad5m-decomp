@@ -14,7 +14,9 @@
 // keeps metaObject declared first so GCC emits no vtable here and
 // splits qt_static_metacall exactly as stock (removing it breaks
 // .part.1 extraction). Do not merge with -O0 ffsdk/moc TUs.
-// Consolidation re-verified 2026-12-13: renaming this file to the
+// Consolidation re-verified 2026-12-13, re-verified 2026-12-14
+// (rebrew 6.154.0: same-file rehome dry-run still refuses
+// "does not define DrawWidget::qt_static_metacall"): renaming this file to the
 // original moc_drawWidget.cpp and/or folding the moc_metacall.cpp
 // qt_metacall row (0x271c10) in needs a rebrew rehome, which still
 // refuses C++ method names ("does not define

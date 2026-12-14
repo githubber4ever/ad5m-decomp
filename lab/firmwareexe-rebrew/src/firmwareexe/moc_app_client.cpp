@@ -4,9 +4,9 @@
 // TU boundary (consolidation review): generated moc_AppClient unit,
 // already class-owned in one file. Verified contiguous in
 // firmwareExe .symtab (nm -S): metaObject 0x26e190 (0x14 B, tracked
-// in moc_meta_object.cpp), signal/slot emitters 0x26e1a4..0x26e74e
-// (this TU, indices 0..53), qt_static_metacall 0x26e750 (0x16fe B,
-// tracked elsewhere), qt_metacast 0x26fe70/qt_metacall 0x26fe9c
+// in moc_meta_object.cpp), signal/slot emitters 0x26e1a4..0x26e730
+// (this TU, indices 0..52), qt_static_metacall 0x26e750 (0x16fe B,
+// anchored in this TU below), qt_metacast 0x26fe70/qt_metacall 0x26fe9c
 // after sig_excludeObjectsCmd (moc_metacast/moc_metacall.cpp).
 // sig_excludeObjectsCmd 0x26fe50 (index 53) follows
 // qt_static_metacall (0x26e750) in VA but shares this
