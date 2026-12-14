@@ -251,6 +251,7 @@ static_assert(offsetof(MachineInfo, m_serial) == 0x18, "MachineInfo m_serial +0x
 static_assert(offsetof(MachineInfo, m_backTimer) == 0x1c, "MachineInfo m_backTimer +0x1c");
 static_assert(offsetof(QTimer, id) == 0x08, "QTimer id +0x08");
 static_assert(offsetof(QTimer, inter) == 0x0c, "QTimer inter +0x0c");
+static_assert(offsetof(QTimer, del) == 0x10, "QTimer del +0x10");
 static_assert(sizeof(QTimer) == 0x18, "QTimer sizeof 0x18");
 #endif
 

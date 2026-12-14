@@ -132,7 +132,7 @@ public:
     // bound bodies (swap via other.swap, type()/is* via callees) never
     // touch members directly, so adding the canonical layout is
     // codegen-neutral for bound rows.
-    union {
+    union ValueHolder {
         LargestInt int_;
         LargestUInt uint_;
         double real_;
@@ -292,7 +292,16 @@ private:
     const char *lastValueBegin_;         // +0x60
     Value *lastValue_;                   // +0x64
     std::string comment_;                // +0x68 (0x04)
-    uint32_t features_;                  // +0x6c (4B Features word)
+    // Typed per jsoncpp.cpp Features (4 bools, 4B); was opaque
+    // uint32_t word. No body in this TU touches features_, so
+    // codegen unchanged; collectComments_ stays +0x70.
+    struct Features {
+        bool allowComments_;
+        bool strictRoot_;
+        bool allowDroppedNullPlaceholders_;
+        bool allowNumericKeys_;
+    };
+    Features features_;                  // +0x6c (4B)
     bool collectComments_;               // +0x70
 };
 
@@ -327,10 +336,25 @@ private:
     const char *lastValueBegin_;         // +0x60
     Value *lastValue_;                   // +0x64
     std::string comment_;                // +0x68 (0x04)
-    // 12B OurFeatures (jsoncpp.cpp:753 canonical field list; ctor
-    // 0x2b903a ldm/stm copies 12B at +0x6c, collectComments +0x78).
-    // uint8_t[12] spelling as in lib_batch8 OurReader; was uint32_t[3].
-    uint8_t features_[12];               // +0x6c (12B OurFeatures)
+    // 12B OurFeatures (jsoncpp.cpp canonical 12-bool field list;
+    // ctor 0x2b903a ldm/stm copies 12B at +0x6c, collectComments
+    // +0x78). Typed per lib_batch8_oss_jsoncpp.cpp OurFeatures;
+    // was uint8_t[12]. No body here touches features_.
+    struct OurFeatures {
+        bool allowComments_;
+        bool allowTrailingCommas_;
+        bool strictRoot_;
+        bool allowDroppedNullPlaceholders_;
+        bool allowNumericKeys_;
+        bool allowSingleQuotes_;
+        bool allowSpecialFloats_;
+        bool failIfExtra_;
+        bool rejectDupKeys_;
+        bool allowConstObject_;
+        bool allowArrayExpr_;
+        bool allowExpression_;
+    };
+    OurFeatures features_;               // +0x6c (12B)
     bool collectComments_;               // +0x78
 };
 
@@ -564,12 +588,16 @@ Json::StyledWriter::~StyledWriter() {}
 // pointers) still parse, and to C++11 (pinned -std=gnu++11 rows).
 #if !defined(__LP64__) && !defined(_WIN64) && __cplusplus >= 201103L
 static_assert(sizeof(Json::Value::CZString) == 8, "CZString 8B");
+static_assert(offsetof(Json::Value, value_) == 0x00, "Value value_ +0x00");
 static_assert(offsetof(Json::Value, bits_) == 0x08, "Value bits_ +0x08");
 static_assert(offsetof(Json::Value, comments_) == 0x0c, "Value comments_ +0x0c");
 static_assert(offsetof(Json::Value, start_) == 0x10, "Value start_ +0x10");
 static_assert(offsetof(Json::Value, limit_) == 0x14, "Value limit_ +0x14");
 static_assert(sizeof(Json::Value) == 0x18, "Value 0x18");
 static_assert(sizeof(Json::PathArgument) == 0x0c, "PathArgument 0x0c");
+// Reader/OurReader feature-struct sizes are private nested types;
+// their +0x6c/+0x70/+0x78 offsets follow from the canonical
+// layout comment above (no offsetof possible without friendship).
 #endif
 
 } // namespace Json
@@ -744,7 +772,16 @@ private:
     const char *lastValueBegin_;
     Value *lastValue_;
     std::string comment_;
-    uint32_t features_;
+    // Typed per jsoncpp.cpp Features (4 bools, 4B); was opaque
+    // uint32_t word (lib_batch8_oss_jsoncpp.cpp spelling). No body
+    // here touches features_; collectComments_ stays +0x70.
+    struct Features {
+        bool allowComments_;
+        bool strictRoot_;
+        bool allowDroppedNullPlaceholders_;
+        bool allowNumericKeys_;
+    };
+    Features features_;                  // +0x6c (4B)
     bool collectComments_;
 };
 
@@ -781,9 +818,23 @@ private:
     std::string comment_;
     // 12B OurFeatures at +0x6c (OSS ctor 0x3366f2 ldm/stm at +0x6c,
     // collectComments strb +0x78) + bool at +0x78, as in Json scope
-    // above. Was uint64_t: same span, wrong type/alignment (8B align
-    // would pad after begin_..comment_ if layout changed).
-    uint8_t features_[12]; // +0x6c (12B OurFeatures)
+    // above. Typed per lib_batch8_oss_jsoncpp.cpp; was uint64_t /
+    // uint8_t[12]: same span, wrong type/alignment.
+    struct OurFeatures {
+        bool allowComments_;
+        bool allowTrailingCommas_;
+        bool strictRoot_;
+        bool allowDroppedNullPlaceholders_;
+        bool allowNumericKeys_;
+        bool allowSingleQuotes_;
+        bool allowSpecialFloats_;
+        bool failIfExtra_;
+        bool rejectDupKeys_;
+        bool allowConstObject_;
+        bool allowArrayExpr_;
+        bool allowExpression_;
+    };
+    OurFeatures features_;               // +0x6c (12B)
     bool collectComments_; // +0x78
 };
 

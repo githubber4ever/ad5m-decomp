@@ -1,5 +1,6 @@
 #ifndef STANDBY_PMIC_DATA_H
 #define STANDBY_PMIC_DATA_H
+#include <stddef.h>
 #include <stdint.h>
 
 struct standby_pmic_range {
@@ -25,7 +26,11 @@ extern struct standby_pmic_device standby_pmic_device;
 /* Stock layout is ILP32 (ARM): entry 48B, device 16B (pmic-data.c asserts).
  * On LP64 hosts pointers widen (56B/24B), so only pin the ARM sizes there. */
 #if defined(__ILP32__) || (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4)
+_Static_assert(sizeof(struct standby_pmic_range) == 16, "ARM range layout");
 _Static_assert(sizeof(struct standby_pmic_entry) == 48, "ARM entry layout");
 _Static_assert(sizeof(struct standby_pmic_device) == 16, "ARM device layout");
+_Static_assert(offsetof(struct standby_pmic_entry, ranges) == 36, "entry ranges +0x24");
+_Static_assert(offsetof(struct standby_pmic_entry, range_count) == 40, "entry range_count +0x28");
+_Static_assert(offsetof(struct standby_pmic_device, entries) == 12, "device entries +0x0c");
 #endif
 #endif
