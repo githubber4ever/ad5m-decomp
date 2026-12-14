@@ -12,12 +12,13 @@
 #include <sys/times.h>
 
 // TU boundary (consolidation review): third-party librtmp fragment
-// (AMF @0x248be0.. + RTMP_* @0x24a768.., 19 RELOC rows, LIBRARY kind).
+// (AMF @0x248be0.. + RTMP_* @0x24a768.., 19 file=-bound LIBRARY
+// rows + 2 source=-bound sourceless RELOC rows, 21 bodies total).
 // Canonical home is rtmp.c/amf.c (outside this lane's writable
-// scope); rows are file= bound to this file in
-// rebrew-functions.toml (19 rows), so merging needs a
+// scope); rows are bound to this file in
+// rebrew-functions.toml, so merging needs a
 // `rebrew source rehome` update in one verified change.
-// Attribution: all 19 bodies are LIBRARY (librtmp 2.4,
+// Attribution: all 21 bodies are LIBRARY (librtmp 2.4,
 // third_party/rtmpdump, notes "librtmp (amf.c|log.c|rtmp.c)"), never
 // first-party FUNCTION; upstream homes amf.c/log.c/rtmp.c (see
 // rtmp.c/amf.c). No Qt/Alibaba/Paho/zlib rows are bound here.
@@ -27,10 +28,12 @@
 // Consolidation re-verified 2026-12-14 (rebrew 6.154.0, dry-run):
 // same-file rehome of AMFProp_GetBoolean succeeds (no-op), but
 // cross-file rehome to amf.c/rtmp.c still refuses "does not
-// define AMFProp_GetBoolean" / "does not define AMF_Dump";
-// RTMP_Connect 0x0024f450 is source=-bound (no file= row), not
-// rehomeable to rtmp.c. Bodies stay grouped here until rehome
-// keys definitions by symbol.
+// define AMFProp_GetBoolean" / "does not define AMF_Dump".
+// RTMP_Connect 0x0024f450 + send_with_timeout 0x0024cab0 are
+// source=-bound sourceless rows in rebrew-functions.toml (no
+// file=/kind row; verified RELOC via `rebrew library bind-source`
+// --dry-run, pending that metadata write). Bodies stay grouped
+// here until rehome keys definitions by symbol.
 typedef struct AVal {
     char *av_val;
     int av_len;

@@ -40,6 +40,15 @@
 // (and rehome requires the destination file to define each moved
 // VA, so the split is a rebind-plus-move, not a rebind alone).
 // Moc bodies stay in moc_*.cpp TUs. Never merge -O0 ffsdk/OSS TUs.
+// Attribution note (2026-12-14): slot_xyTest 0x0008f530 +
+// slot_zTest 0x0008f878 carry ADDRESS+SYMBOL anchors below and
+// verify RELOC (216B each) in this TU, but their rebrew-functions.toml
+// rows still have no file=/kind binding (orphans); first-party
+// FUNCTION rebind refuses "replacement is outside the
+// target/shared source discovery roots" for this .cpp TU, so the
+// binding needs a discovery-root fix in rebrew tooling, not a
+// hand-edited toml change. All bound rows here stay first-party
+// FUNCTION (MoreInfo/MachineInfo app code), never LIBRARY.
 
 // Stock moreInfo.cpp/machineInfo.cpp each own a file-local ICON_PATH
 // (_ZL9ICON_PATH, 4B in .bss sec26; 173 such copies in .symtab, no global
