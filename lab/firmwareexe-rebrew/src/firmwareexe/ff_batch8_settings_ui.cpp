@@ -256,10 +256,15 @@ public:
     // SerialObject *m_serial +0x14, QString m_videoFile +0x18 visible
     // only via stub QString (4B) -- named here with offsets evidenced
     // there; pad0 end unchanged so +0x148/+0x198 are identical.
+    // +0x28 m_machineStatus split per same canonical TU (Machine_Status
+    // enum there, values 0/16; 4B slot, layout-only here, pad ends
+    // unchanged so +0x148/+0x198 are identical).
     uint8_t pad_head[0x10];
     SerialObject *m_serial; // +0x14 (canonical; fwd-declared pointer, layout-only here)
     QString m_videoFile;    // +0x18 (stub QString 4B, canonical)
-    uint8_t pad0[0x148 - 0x1c];
+    uint8_t pad_1c[0x28 - 0x1c];
+    int m_machineStatus;    // +0x28 (canonical Machine_Status slot, ff_batch11_mainwindow.cpp)
+    uint8_t pad0[0x148 - 0x2c];
     OrcaServer *m_orcaServer; // +0x148
     uint8_t pad1[0x4c];
     Ui *ui;                   // +0x198

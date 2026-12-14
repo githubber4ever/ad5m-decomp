@@ -9,6 +9,8 @@
 #include <QtGui/QLineEdit>
 #include <QtGui/QMainWindow>
 #include <QtGui/QToolButton>
+#include <QtGui/QTabWidget>
+#include <QtGui/QFrame>
 #include <QtCore/QTimer>
 #include <unistd.h>
 // TU layout: class-owned blocks in firmwareExe .symtab VA order
@@ -227,36 +229,39 @@ namespace Ui {
 // cameraSwitch, +0x1c4 pictureIcon / +0x1c8 videoIcon). Former
 // invented spellings held correct offsets but wrong names/types;
 // renamed to setupUi names, pointer-sized only, so codegen is
-// unchanged (verified by rebrew test). Unused slots stay void*/pad.
+// unchanged (verified by rebrew test). All slots below use the
+// canonical settings_ui.cpp types (setupUi @0x834c4 ctor PLTs);
+// pointer-sized only, none dereferenced through the new types
+// here, so codegen is unchanged (verified by rebrew test).
 class Settings {
 public:
-    void *tabWidget;      // +0x00 "tabWidget" (QTabWidget canonical)
-    void *tabManual;      // +0x04 "tabManual"
-    void *moveWidget;     // +0x08 "moveWidget"
-    void *move_y_up;      // +0x0c "move_y_up"
-    void *move_x_left;    // +0x10 "move_x_left"
-    void *move_x_right;   // +0x14 "move_x_right"
-    void *move_y_down;    // +0x18 "move_y_down"
-    void *move_z_up;      // +0x1c "move_z_up"
-    void *move_z_down;    // +0x20 "move_z_down"
-    void *xyIcon;         // +0x24 "xyIcon"
+    QTabWidget *tabWidget;      // +0x00 "tabWidget"
+    QWidget *tabManual;      // +0x04 "tabManual"
+    QWidget *moveWidget;     // +0x08 "moveWidget"
+    QPushButton *move_y_up;      // +0x0c "move_y_up"
+    QPushButton *move_x_left;    // +0x10 "move_x_left"
+    QPushButton *move_x_right;   // +0x14 "move_x_right"
+    QPushButton *move_y_down;    // +0x18 "move_y_down"
+    QPushButton *move_z_up;      // +0x1c "move_z_up"
+    QPushButton *move_z_down;    // +0x20 "move_z_down"
+    QToolButton *xyIcon;         // +0x24 "xyIcon"
     QToolButton *move_10;           // +0x28 "move_10"
     QToolButton *move_50;           // +0x2c "move_50"
     QToolButton *move_100;          // +0x30 "move_100"
-    void *move_home;      // +0x34 "move_home"
-    void *zIcon;          // +0x38 "zIcon"
-    void *xyzMutex;       // +0x3c "xyzMutex" (widget, not QMutex)
+    QToolButton *move_home;      // +0x34 "move_home"
+    QToolButton *zIcon;          // +0x38 "zIcon"
+    QToolButton *xyzMutex;       // +0x3c "xyzMutex" (widget, not QMutex)
     QPushButton *pos; // +0x40 canonical pos slot
     QPushButton *yAxis;     // +0x44 canonical yAxis slot
     QPushButton *zAxis;     // +0x48 canonical zAxis slot
     QPushButton *xAxis;     // +0x4c canonical xAxis slot
-    void *xAxis_2;        // +0x50 "xAxis_2"
-    void *yAxis_2;        // +0x54 "yAxis_2"
-    void *zAxis_2;        // +0x58 "zAxis_2"
-    void *move_test;      // +0x5c "move_test"
+    QPushButton *xAxis_2;        // +0x50 "xAxis_2"
+    QPushButton *yAxis_2;        // +0x54 "yAxis_2"
+    QPushButton *zAxis_2;        // +0x58 "zAxis_2"
+    QToolButton *move_test;      // +0x5c "move_test"
     QToolButton *move_1;            // +0x60 "move_1"
-    void *tabNetwork;     // +0x64 "tabNetwork"
-    void *widget_3;       // +0x68 "widget_3"
+    QWidget *tabNetwork;     // +0x64 "tabNetwork"
+    QWidget *widget_3;       // +0x68 "widget_3"
     QToolButton *network_eth;       // +0x6c "network_eth"
     QToolButton *network_wifi;      // +0x70 "network_wifi"
     QToolButton *network_host;      // +0x74 "network_host"
@@ -267,16 +272,16 @@ public:
     QLabel *network_static_icon;    // +0x88 "network_static_icon"
     QLabel *network_mode_icon;      // +0x8c "network_mode_icon"
     QToolButton *network_mode;      // +0x90 "network_mode"
-    void *tabCloud;       // +0x94 "tabCloud"
-    void *widget_10;      // +0x98 "widget_10"
+    QWidget *tabCloud;       // +0x94 "tabCloud"
+    QWidget *widget_10;      // +0x98 "widget_10"
     QLabel *boxPrinterOs;           // +0x9c "boxPrinterOs"
     QLabel *boxFlashCloud;          // +0xa0 "boxFlashCloud"
     QToolButton *btnPrinterOs;      // +0xa4 "btnPrinterOs"
     QToolButton *btnFlashCloud;     // +0xa8 "btnFlashCloud"
-    void *btnApp;            // +0xac "btnApp"
-    void *tabCalibration;    // +0xb0 "tabCalibration"
-    void *readyWidget;       // +0xb4 "readyWidget"
-    void *readyTip;          // +0xb8 "readyTip"
+    QToolButton *btnApp;            // +0xac "btnApp"
+    QWidget *tabCalibration;    // +0xb0 "tabCalibration"
+    QWidget *readyWidget;       // +0xb4 "readyWidget"
+    QLabel *readyTip;          // +0xb8 "readyTip"
     QToolButton *start;             // +0xbc "start"
     // Interior/tail carved per canonical settings_ui.cpp Ui_Settings (setupUi @0x834c4 objectNames; pointer slots only, unused here except named head/tail already present):
     QPushButton *btnBoxLevel;       // +0xc0 "btnBoxLevel"
@@ -287,7 +292,7 @@ public:
     QPushButton *btnBoxPid;         // +0xd4 "btnBoxPid"
     QWidget *calibrateWidget;       // +0xd8 "calibrateWidget"
     QLabel *stepTip;                // +0xdc "stepTip"
-    QWidget *framePrePrint;         // +0xe0 "framePrePrint" (canonical QFrame* pointer slot)
+    QFrame *framePrePrint;         // +0xe0 "framePrePrint"
     QLabel *step2_tip;              // +0xe4 "step2_tip"
     QToolButton *step1;             // +0xe8 "step1"
     QToolButton *step3;             // +0xec "step3"
@@ -337,7 +342,7 @@ public:
     QLabel *comIcon;                // +0x19c "comIcon"
     QLabel *comTip;                 // +0x1a0 "comTip"
     QWidget *tabCamera;             // +0x1a4 "tabCamera"
-    void *widget_11;      // +0x1a8 "widget_11"
+    QWidget *widget_11;      // +0x1a8 "widget_11"
     QToolButton *cameraVideo;       // +0x1ac "cameraVideo"
     QToolButton *cameraSwitch;      // +0x1b0 "cameraSwitch" (binary ui+0x1b0 @0x78f84)
     QToolButton *videoSwitch;       // +0x1b4 "videoSwitch"
