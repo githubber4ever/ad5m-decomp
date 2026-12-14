@@ -1,5 +1,6 @@
 // MainWindow batch TU: 53 bound bodies + 22 VA-ordered bodies
-// below (75 ADDRESS anchors, strict VA order), all in stock
+// below (53 ADDRESS anchors, strict VA order; the 22 unbound
+// bodies carry no anchor, see audit below), all in stock
 // mainWindow.cpp (anchored range 0x00044968..0x0005b82c), -O2 Qt
 // flags in rebrew-functions.toml (same flag family as
 // main_window.cpp, which holds the interleaved VA-interior bodies
@@ -30,23 +31,29 @@
 // :qt_static_metacall rehome dry-runs pass in ff_batch8_singletons.cpp /
 // ff_batch9_moc16.cpp, confirming the short-name form; qualified/
 // mangled forms still refuse. Merge remains toml+target scoped.
-// Bodies re-sorted 2026-12-14 into strict VA order (75 anchors,
+// Bodies re-sorted 2026-12-14 into strict VA order (75 bodies,
 // 0x44968..0x5b82c): tail inversions interleaved at stock VA
 // positions, bodies byte-identical, no VA added/removed/duped.
-// Library-attribution audit 2026-12-14: the 22 unbound anchors
-// (0x49674..0x59a0c, 4,872B by nm -S) are first-party MainWindow
-// functions, not library rows; each matches RELOC individually under
-// this TU's stored Qt cflags (`rebrew test --symbol <mangled>
-// --va <VA> --size <nm size>`). Whole-file `rebrew test <file>`
-// currently stops at COMPILE ERROR (rebrew 6.154.0, lane-16
-// re-verified): the 22 unbound anchors have no toml row, so their
-// compile group falls back to project-default cflags (no Qt -I)
-// and `#include <QtCore/QCoreApplication>` fails before any
-// comparison; bound rows verify per-symbol as above. No
-// third-party symbol is anchored here, and no LIBRARY row is
-// bound to this TU. Registering the 22 rows (`source register`,
+// Library-attribution audit 2026-12-14, re-verified lane-16
+// 2026-12-14: the 22 unbound bodies (0x49674..0x59a0c, 4,872B by
+// nm -S) are first-party MainWindow functions, not library rows;
+// pre-unanchor each matched RELOC individually under this TU's
+// stored Qt cflags (`rebrew test <file> --va <VA> --size <nm
+// size> --cflags <stored Qt cflags>`; readyKlipper 0x49674 208B
+// verified lane-16 before unanchoring; bodies unchanged since).
+// They now carry no ADDRESS anchor (d1b2dfe2 pattern): an anchor
+// on an unbound VA yields Invalid SIZE: 0 and drags the
+// whole-file compile group into project-default cflags (no Qt
+// -I), failing `#include <QtCore/QCoreApplication>` before any
+// comparison. With anchors removed, whole-file `rebrew test
+// <file> --no-promote` compiles under the 53 bound rows' Qt
+// cflags and all 53 are RELOC (verified lane-16; --va lookup for
+// the 22 needs their anchors/rows back, tracked below). No
+// third-party symbol is anchored
+// here, and no LIBRARY row is bound to this TU (53 rows all
+// FUNCTION/RELOC). Registering the 22 rows (`source register`,
 // dry-run functions=75) writes rebrew-functions.toml, outside
-// this lane's writable scope.
+// this lane's writable scope; still pending there.
 #include <QtCore/QCoreApplication>
 #include <QtCore/QMetaObject>
 #include <QtCore/QMutex>
@@ -1044,8 +1051,8 @@ QString MainWindow::getPrintFileName()
     return name;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00049674
-// SYMBOL: _ZN10MainWindow12readyKlipperEv
+// MainWindow::readyKlipper @0x00049674 (208B, _ZN10MainWindow12readyKlipperEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::readyKlipper()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
@@ -1062,8 +1069,8 @@ void MainWindow::doReadyKlipper()
     QTimer::singleShot(1000, this, SLOT(checkSendCmd()));
 }
 
-// ADDRESS: FIRMWAREEXE 0x00049840
-// SYMBOL: _ZN10MainWindow15lowerLcdDisplayEv
+// MainWindow::lowerLcdDisplay @0x00049840 (208B, _ZN10MainWindow15lowerLcdDisplayEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::lowerLcdDisplay()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
@@ -1088,8 +1095,8 @@ void MainWindow::showLcdProtect()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x00049a4c
-// SYMBOL: _ZN10MainWindow16higherLcdDisplayEv
+// MainWindow::higherLcdDisplay @0x00049a4c (200B, _ZN10MainWindow16higherLcdDisplayEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::higherLcdDisplay()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
@@ -1151,8 +1158,8 @@ void MainWindow::startHotPlug()
             this, SLOT(slot_ethNotifyEvent(QString, dev_action_t)));
 }
 
-// ADDRESS: FIRMWAREEXE 0x0004d6d0
-// SYMBOL: _ZN10MainWindow22doMainFlashMachineInfoEv
+// MainWindow::doMainFlashMachineInfo @0x0004d6d0 (216B, _ZN10MainWindow22doMainFlashMachineInfoEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::doMainFlashMachineInfo()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
@@ -1195,8 +1202,8 @@ void MainWindow::doChangeUserThum()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x0004d9d0
-// SYMBOL: _ZN10MainWindow15doClearUserThumEv
+// MainWindow::doClearUserThum @0x0004d9d0 (216B, _ZN10MainWindow15doClearUserThumEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::doClearUserThum()
 {
     // Stock: QDebug << QLatin1String(__func__) << 1672 (Stream.type
@@ -1209,8 +1216,8 @@ void MainWindow::doClearUserThum()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x0004daa8
-// SYMBOL: _ZN10MainWindow12doRegTimeOutEv
+// MainWindow::doRegTimeOut @0x0004daa8 (240B, _ZN10MainWindow12doRegTimeOutEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::doRegTimeOut()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
@@ -1251,8 +1258,8 @@ void MainWindow::startOrcaServerAlwayOpen()
     QTimer::singleShot(1000, this, SLOT(doStartOrcaServer()));
 }
 
-// ADDRESS: FIRMWAREEXE 0x0004e04c
-// SYMBOL: _ZN10MainWindow18delayNotifyWanBindEv
+// MainWindow::delayNotifyWanBind @0x0004e04c (224B, _ZN10MainWindow18delayNotifyWanBindEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::delayNotifyWanBind()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
@@ -1263,8 +1270,8 @@ void MainWindow::delayNotifyWanBind()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x0004e12c
-// SYMBOL: _ZN10MainWindow20doMainNimLoginFailedEv
+// MainWindow::doMainNimLoginFailed @0x0004e12c (224B, _ZN10MainWindow20doMainNimLoginFailedEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::doMainNimLoginFailed()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
@@ -1467,15 +1474,15 @@ void MainWindow::doCloseCameraSync()
     ffsdk::Singleton<CameraFacade>::instance()->closeCamera();
 }
 
-// ADDRESS: FIRMWAREEXE 0x00052580
-// SYMBOL: _ZN10MainWindow14startPrinterOsEv
+// MainWindow::startPrinterOs @0x00052580 (200B, _ZN10MainWindow14startPrinterOsEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::startPrinterOs()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00052648
-// SYMBOL: _ZN10MainWindow14slot_connectedEv
+// MainWindow::slot_connected @0x00052648 (200B, _ZN10MainWindow14slot_connectedEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::slot_connected()
 {
     // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
@@ -1492,16 +1499,16 @@ void MainWindow::startConnectEth()
     connectEthSuccess();
 }
 
-// ADDRESS: FIRMWAREEXE 0x000536c4
-// SYMBOL: _ZN10MainWindow27printerOSRegisterSuccessfulEv
+// MainWindow::printerOSRegisterSuccessful @0x000536c4 (200B, _ZN10MainWindow27printerOSRegisterSuccessfulEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::printerOSRegisterSuccessful()
 {
     // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
     qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0005378c
-// SYMBOL: _ZN10MainWindow24cloudConnectedSuccessfulEv
+// MainWindow::cloudConnectedSuccessful @0x0005378c (232B, _ZN10MainWindow24cloudConnectedSuccessfulEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::cloudConnectedSuccessful()
 {
     // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical(),
@@ -1513,8 +1520,8 @@ void MainWindow::cloudConnectedSuccessful()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x00053bfc
-// SYMBOL: _ZN10MainWindow18cloudProgressCloseEv
+// MainWindow::cloudProgressClose @0x00053bfc (248B, _ZN10MainWindow18cloudProgressCloseEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::cloudProgressClose()
 {
     // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
@@ -1530,8 +1537,8 @@ void MainWindow::cloudProgressClose()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x00053cf4
-// SYMBOL: _ZN10MainWindow17slot_disconnectedEv
+// MainWindow::slot_disconnected @0x00053cf4 (224B, _ZN10MainWindow17slot_disconnectedEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::slot_disconnected()
 {
     // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
@@ -1595,8 +1602,8 @@ void MainWindow::initLed()
     m_serial->sendGcodeCmd("SET_LED LED=chamber_led WHITE=1", true, APIType_0, false, false);
 }
 
-// ADDRESS: FIRMWAREEXE 0x00055d78
-// SYMBOL: _ZN10MainWindow23setPrinterStatusManagerE20PrinterStatusManager
+// MainWindow::setPrinterStatusManager @0x00055d78 (228B, _ZN10MainWindow23setPrinterStatusManagerE20PrinterStatusManager; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::setPrinterStatusManager(PrinterStatusManager status)
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
@@ -1617,8 +1624,8 @@ void MainWindow::startPthread()
     pthread_detach(pid);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000562bc
-// SYMBOL: _ZN10MainWindow12doMemInfoMinEv
+// MainWindow::doMemInfoMin @0x000562bc (212B, _ZN10MainWindow12doMemInfoMinEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::doMemInfoMin()
 {
     // Stock QDebug::Stream.type at +0x10 is 1 (QtWarningMsg) and
@@ -1633,8 +1640,8 @@ void MainWindow::doMemInfoMin()
     qWarning() << QLatin1String("../source/mainWindow.cpp") << __func__ << "memory is limit";
 }
 
-// ADDRESS: FIRMWAREEXE 0x00056390
-// SYMBOL: _ZN10MainWindow10dropCachesEv
+// MainWindow::dropCaches @0x00056390 (212B, _ZN10MainWindow10dropCachesEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::dropCaches()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
@@ -1673,8 +1680,8 @@ void MainWindow::slotWifiNoNet(bool noNet)
     updateStatusBarInfo();
 }
 
-// ADDRESS: FIRMWAREEXE 0x00057754
-// SYMBOL: _ZN10MainWindow15closeHomeWidgetEv
+// MainWindow::closeHomeWidget @0x00057754 (236B, _ZN10MainWindow15closeHomeWidgetEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::closeHomeWidget()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
@@ -1685,8 +1692,8 @@ void MainWindow::closeHomeWidget()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x00057840
-// SYMBOL: _ZN10MainWindow19closeFileListWidgetEv
+// MainWindow::closeFileListWidget @0x00057840 (256B, _ZN10MainWindow19closeFileListWidgetEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::closeFileListWidget()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
@@ -1778,8 +1785,8 @@ void MainWindow::closeFilamentWidget()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x00057be8
-// SYMBOL: _ZN10MainWindow15closeInfoWidgetEv
+// MainWindow::closeInfoWidget @0x00057be8 (256B, _ZN10MainWindow15closeInfoWidgetEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::closeInfoWidget()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
@@ -1854,16 +1861,16 @@ void MainWindow::doShowHome()
     pthread_mutex_unlock(&m_pageMutex);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0005993c
-// SYMBOL: _ZN10MainWindow17doPintBuildToMainEv
+// MainWindow::doPintBuildToMain @0x0005993c (208B, _ZN10MainWindow17doPintBuildToMainEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::doPintBuildToMain()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
     m_fanRunInit = false;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00059a0c
-// SYMBOL: _ZN10MainWindow18doPrintPauseToMainEv
+// MainWindow::doPrintPauseToMain @0x00059a0c (224B, _ZN10MainWindow18doPrintPauseToMainEv; no ADDRESS anchor:
+// unbound, cf. TU header).
 void MainWindow::doPrintPauseToMain()
 {
     qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;

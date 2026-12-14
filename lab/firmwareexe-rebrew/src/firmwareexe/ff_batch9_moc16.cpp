@@ -24,6 +24,12 @@
 // moc_metacall.cpp -- both outside this lane's writable scope, and
 // `binding rebind` still refuses .cpp targets (.c-only discovery).
 // Bindings retained here until a toml-scoped lane rehomes them.
+// Library-attribution audit 2026-12-14 lane-16: both bound rows
+// here are FUNCTION (RELOC .part.1 50B + EXACT wrapper 8B), zero
+// LIBRARY -- correct; DrawWidget moc symbols are first-party
+// generated moc (stock moc_drawWidget.cpp), not Qt LIBRARY rows.
+// qt_metacall @0x00271c10 stays bound in moc_metacall.cpp (no
+// anchor here, key-function hop only). Whole-file test: 2/2 pass.
 
 struct QMetaObject {
     // Full Qt 4.8.6 qobjectdefs.h Call (InvokeMetaMethod=0 ..

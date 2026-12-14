@@ -28,6 +28,13 @@
 // writes rebrew-functions.toml and edits main_window.cpp -- both
 // outside this lane's writable scope. Keep both bindings here until a
 // toml-scoped lane rehomes them; do not duplicate bodies.
+// Library-attribution audit 2026-12-14 lane-16: all 3 bound rows
+// here are FUNCTION/RELOC, zero LIBRARY -- correct. The weak
+// Singleton<CameraFacade>::instance @0x00060998 is a first-party
+// template instantiation (explicit instantiation below, no ADDRESS
+// anchor by design), not a third-party LIBRARY weak symbol;
+// std::unique_ptr/reset helpers it calls stay UND/sourceless.
+// Whole-file test: 3/3 RELOC (104B/13, 128B/17, 96B/11 relocs).
 
 namespace ffsdk {
 

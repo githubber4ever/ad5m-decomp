@@ -38,6 +38,14 @@
 // row" query form) and `binding rebind` refuses .cpp targets
 // (.c-only discovery). Already class-owned as moc_app_client.cpp;
 // no merge, no VA moved.
+// Library-attribution audit 2026-12-14 lane-16: 54 bound rows here
+// are all FUNCTION/RELOC (first-party AppClient moc emitters +
+// sig_excludeObjectsCmd), zero LIBRARY -- correct; no third-party
+// symbol is defined here (QMetaObject::activate/QObject slots are
+// UND/declared-only). qt_static_metacall 0x26e750 below is likewise
+// first-party FUNCTION once bound, not LIBRARY (generated moc for
+// AppClient, stock moc_AppClient.cpp). Whole-file test: all defined
+// symbols RELOC, incl. qt_static_metacall 5886B/608 relocs.
 #if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
