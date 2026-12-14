@@ -121,6 +121,11 @@ public:
 };
 
 class QThread;
+class QLabel;
+class QMovie;
+class QPushButton;
+class QTimer;
+class QToolButton;
 
 class FlashClient {
 public:
@@ -144,7 +149,7 @@ public:
 
 struct UiGuiderPrintState {
     uint8_t pad_00[0x20];
-    void *showMessage; // +0x20 QLabel* in ff_batch7_ui.cpp (setLabelText)
+    QLabel *showMessage; // +0x20 QLabel* (ff_batch7_ui.cpp setLabelText; setupUi @0x1977a8)
 };
 
 class GuiderPrintState : public QDialog {
@@ -162,9 +167,10 @@ public:
 };
 
 enum Machine_Status {
-    MS_IDLE = 0,
-    MS_BUSY = 1,
-    MS_PAUSED = 10
+    Machine_Status_Idle = 0,
+    Machine_Status_1 = 1,
+    Machine_Status_10 = 10,
+    Machine_Status_CloudLoading = 16
 };
 
 // Canonical names/types per Ui_MainWindow::setupUi @0x5e304
@@ -177,30 +183,26 @@ enum Machine_Status {
 // Stub QWidget* kept for all: only setVisible/move used here, so
 // codegen (vtable +0x34, move PLT) is unchanged vs QToolButton* etc.
 struct Ui_MainWindow {
-    QWidget *centralWidget; // +0x00 (was w_00)
-    QWidget *guiderWidget;  // +0x04 (was w04)
-    void *btnNext08;        // +0x08 QToolButton* in ff_batch11_mainwindow.cpp (was w_08)
-    void *languageWidget;   // +0x0c QWidget* in ff_batch11_mainwindow.cpp
-    // Language buttons +0x10..+0x40 are QPushButton* in
-    // ff_batch11_mainwindow.cpp (setupUi ctor @0x5e524 etc.), not
-    // QToolButton* as previously noted here; void* kept so this stub
-    // TU emits identical code (none accessed below).
-    void *btnChinese;       // +0x10 QPushButton* in ff_batch11_mainwindow.cpp
-    void *btnEnglish;       // +0x14 QPushButton* in ff_batch11_mainwindow.cpp
-    void *btnJapanese;      // +0x18 QPushButton* in ff_batch11_mainwindow.cpp
-    void *btnGerman;        // +0x1c QPushButton* in ff_batch11_mainwindow.cpp
-    void *btnFrence;        // +0x20 QPushButton* in ff_batch11_mainwindow.cpp
-    void *btnSpanish;       // +0x24 QPushButton* in ff_batch11_mainwindow.cpp
-    void *btnKorean;        // +0x28 QPushButton* in ff_batch11_mainwindow.cpp
-    void *btnItaliano;      // +0x2c QPushButton* in ff_batch11_mainwindow.cpp
-    void *btnPortuguese;    // +0x30 QPushButton* in ff_batch11_mainwindow.cpp
-    void *btnTurkish;       // +0x34 QPushButton* in ff_batch11_mainwindow.cpp
-    void *btnRussian;       // +0x38 QPushButton* in ff_batch11_mainwindow.cpp
-    void *btnChineseTra;    // +0x3c QPushButton* in ff_batch11_mainwindow.cpp
-    void *btnPolish;        // +0x40 QPushButton* in ff_batch11_mainwindow.cpp
-    void *drop;             // +0x44 QPushButton* in ff_batch11_mainwindow.cpp (was btnSkip44)
-    void *selectLan;        // +0x48 QLabel* in ff_batch11_mainwindow.cpp (was label48)
-    QWidget *mainWidget;    // +0x4c (was w4c)
+    QWidget *centralWidget;      // +0x00 (was w_00)
+    QWidget *guiderWidget;       // +0x04 (was w04)
+    QToolButton *btnNext08;      // +0x08 "Next" (ff_batch11_mainwindow.cpp, setupUi @0x5e304)
+    QWidget *languageWidget;     // +0x0c (ff_batch11_mainwindow.cpp)
+    QPushButton *btnChinese;     // +0x10 (ff_batch11_mainwindow.cpp)
+    QPushButton *btnEnglish;     // +0x14 (ff_batch11_mainwindow.cpp)
+    QPushButton *btnJapanese;    // +0x18 (ff_batch11_mainwindow.cpp)
+    QPushButton *btnGerman;      // +0x1c (ff_batch11_mainwindow.cpp)
+    QPushButton *btnFrence;      // +0x20 (ff_batch11_mainwindow.cpp, stock spelling)
+    QPushButton *btnSpanish;     // +0x24 (ff_batch11_mainwindow.cpp)
+    QPushButton *btnKorean;      // +0x28 (ff_batch11_mainwindow.cpp)
+    QPushButton *btnItaliano;    // +0x2c (ff_batch11_mainwindow.cpp)
+    QPushButton *btnPortuguese;  // +0x30 (ff_batch11_mainwindow.cpp)
+    QPushButton *btnTurkish;     // +0x34 (ff_batch11_mainwindow.cpp)
+    QPushButton *btnRussian;     // +0x38 (ff_batch11_mainwindow.cpp)
+    QPushButton *btnChineseTra;  // +0x3c (ff_batch11_mainwindow.cpp)
+    QPushButton *btnPolish;      // +0x40 (ff_batch11_mainwindow.cpp)
+    QPushButton *drop;           // +0x44 (was btnSkip44)
+    QLabel *selectLan;           // +0x48 (was label48)
+    QWidget *mainWidget;         // +0x4c (was w4c)
 };
 
 // Member offsets are the stock MainWindow offsets (ff_batch10_ui_core.cpp
@@ -239,7 +241,7 @@ public:
     OrcaServer *m_orcaServer;        // +0x148
     bool m_orcaDownloading;          // +0x14c
     uint8_t pad_14d[0x150 - 0x14d];
-    void *m_facadeTimer;             // +0x150 QTimer* in main_window.cpp
+    QTimer *m_facadeTimer;           // +0x150 (main_window.cpp)
     int m_facadeRetryCount;          // +0x154 (main_window.cpp)
     bool m_videoOpen;                // +0x158 (main_window.cpp)
     uint8_t pad_159[0x198 - 0x159];
@@ -270,9 +272,9 @@ void MainWindow::guiderPrintResult(bool ok)
     ui->guiderWidget->setVisible(true);
     ui->guiderWidget->move(0, 0);
     ui->mainWidget->move(0, 0);
-    static_cast<QWidget *>(ui->drop)->setVisible(false);
-    static_cast<QWidget *>(ui->selectLan)->setVisible(false);
-    static_cast<QWidget *>(ui->btnNext08)->setVisible(false);
+    static_cast<QWidget *>(reinterpret_cast<void *>(ui->drop))->setVisible(false);
+    static_cast<QWidget *>(reinterpret_cast<void *>(ui->selectLan))->setVisible(false);
+    static_cast<QWidget *>(reinterpret_cast<void *>(ui->btnNext08))->setVisible(false);
     if (!GuiderPrintState::instGuiderPrintState) {
         GuiderPrintState::instGuiderPrintState = new GuiderPrintState(reinterpret_cast<QWidget *>(this), ok);
     }
@@ -317,14 +319,14 @@ void MainWindow::setPrinterStatus(bool busy, bool paused)
     if (busy) {
         instMainWindow->setStateLocked(2);
         if (paused) {
-            instMainWindow->setMainMachineStatus(MS_PAUSED);
+            instMainWindow->setMainMachineStatus(Machine_Status_10);
         } else {
-            instMainWindow->setMainMachineStatus(MS_BUSY);
+            instMainWindow->setMainMachineStatus(Machine_Status_1);
         }
         instMainWindow->m_flashClient->setPrinterBusy();
         instMainWindow->m_polarClient->sendPauseStatus();
     } else {
-        instMainWindow->setMainMachineStatus(MS_IDLE);
+        instMainWindow->setMainMachineStatus(Machine_Status_Idle);
         instMainWindow->setStateLocked(0);
         instMainWindow->m_flashClient->setPrinterReady();
         instMainWindow->m_polarClient->sendIdleStatus();
@@ -347,7 +349,7 @@ public:
     bool m_autoCalibEveryPrint;      // +0x98 (print_ui.cpp)
     bool m_detailShown;              // +0x99 (print_ui.cpp)
     uint8_t pad_9a[0xb0 - 0x9a];
-    void *m_tvocMovie;               // +0xb0 QMovie* in print_ui.cpp
+    QMovie *m_tvocMovie;             // +0xb0 (print_ui.cpp)
     bool m_tvocOrangeShown;          // +0xb4 (print_ui.cpp)
     bool m_tvocGreenShown;           // +0xb5 (print_ui.cpp)
     uint8_t pad_b6[0xb8 - 0xb6];

@@ -26,6 +26,7 @@
 #include <QtGui/QIcon>
 #include <QtGui/QDialog>
 #include <QtGui/QLabel>
+#include <QtGui/QMovie>
 #include <QtGui/QPushButton>
 #include <QtGui/QWidget>
 #include <list>
@@ -147,14 +148,17 @@ struct wifi_ap_t {
 
 class Wifi : public QObject {
 public:
-    // Split per ff_batch10_ui_core.cpp Wifi HeadLayout (Wifi* +0x08):
-    // QObject base is 0x08 (vptr+d_ptr), buffer +0x08..+0x28 unaccessed
-    // in this TU; m_savedList/m_mutex/m_scanResult offsets unchanged.
-    // +0x08/+0x0c: two std::string ctor args (Wifi(std::string,
-    // std::string, QObject*) @0xd3d9c copies into +0x08/+0x0c);
-    // +0x10..+0x1f: 4B + 2B bool + 2B bool + 4B int + QString @+0x20
-    // (ctor stores 0/1/1, -1, shared_null ptr). Kept as one pad:
-    // no field is accessed in this TU, offsets unchanged.
+    // Layout per Wifi ctor @0xd3d9c (string copies to +0x08/+0x0c
+    // @0xd3db4/0xd3dbc, strb/str stores @0xd3dd8..0xd3de2,
+    // QString shared_null stores @0xd3dd6/0xd3df6) and dtor @0xd3ca4
+    // (member destroys in reverse order). Names for the +0x10..+0x18
+    // scalar slots are unattested (no metaObject/UI strings in this
+    // TU), so they keep neutral type-accurate spellings; none is
+    // accessed in this TU, offsets unchanged.
+    // Typed split (std::string@+0x08/+0x0c, scalars@+0x10..+0x17,
+    // QString@+0x20 per ctor @0xd3d9c) regresses getScanResult to
+    // NEAR_MATCHING 155/158B (extra cleanup), verified by rebrew
+    // test; pad kept until the cleanup emission matches.
     uint8_t pad_08[0x28 - 0x08];
     QList<wifi_ap_t> m_savedList; // +0x28 (Wifi dtor @0xd3ca4:
                                   // QList<wifi_ap_t>::~QList on
@@ -997,7 +1001,7 @@ public:
     bool m_autoCalibClose_a7;        // +0xa7 (was m_flagA7)
     bool m_autoCalibClose_a8;        // +0xa8 (was m_flagA8)
     uint8_t pad_a9[0xb0 - 0xa9];
-    void *m_tvocMovie;               // +0xb0 QMovie* in print_ui.cpp
+    QMovie *m_tvocMovie;             // +0xb0 (print_ui.cpp)
     bool m_tvocOrangeShown;          // +0xb4 (print_ui.cpp)
     bool m_tvocGreenShown;           // +0xb5 (print_ui.cpp)
     uint8_t pad_b6[0xb8 - 0xb6];
