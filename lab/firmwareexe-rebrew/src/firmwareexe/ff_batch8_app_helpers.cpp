@@ -154,7 +154,14 @@ class QTextEdit : public QAbstractScrollArea {
 // anchors: explicit template instantiations have no single source
 // declaration to anchor, and a stacked ADDRESS line errors "address
 // must precede exactly one declaration" (same pattern as
-// lib_batch7_tinyxml2.cpp MemPoolT instantiations). The 8 contested
+// lib_batch7_tinyxml2.cpp MemPoolT instantiations). Scratch probe
+// 2026-12-14: instantiating the staged upstream header
+// (build/upstream-libs/qt-4.8.6/include/QtCore/QMetaType) with
+// Linaro 4.9.4 -O2 gives identical sizes (enum Delete 4B,
+// enum Construct 26B, Ss Construct 52B, Ss Delete 100B), so the
+// hand bodies below are byte-equivalent; a guarded include would
+// be dead code under the recorded cflags (no -I) and risks
+// redefining the enums, so keep the stubs. The 8 contested
 // VAs are bound in rebrew-functions.toml to this file as
 // kind="FUNCTION" (RELOC) — a known mis-tag; the Ss pair are
 // sourceless LIBRARY rows (note "Qt 4.8.6", 52B/100B) whose bodies
