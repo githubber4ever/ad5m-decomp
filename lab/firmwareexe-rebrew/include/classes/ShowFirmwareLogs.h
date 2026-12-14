@@ -2,6 +2,7 @@
 #define REBREW_SCAFFOLD_SHOWFIRMWARELOGS_H
 
 #include <QtGui/QDialog>
+#include <QtGui/QLabel>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dffac) & vtable (_ZTV @ 0x003dffb8)
 class ShowFirmwareLogs : public QDialog /* +0x0 */ {
@@ -22,7 +23,7 @@ public:
     // calls QLabel::setText -- Ui struct first slot is the label.
     // Declaration-only here (Ui type is a per-TU stub elsewhere; no
     // TU odr-uses this member through this header) ---
-    struct Ui { void *label; }; // +0x00 first slot (setDescription target)
+    struct Ui { QLabel *label; }; // +0x00 first slot (setDescription @0x00184fb0: ui->label->setText)
     Ui *ui; // +0x14 (QDialog 20B head: QObject 8B + QWidget/QDialog pad)
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_back_clicked()

@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_PRINT_H
 #define REBREW_SCAFFOLD_PRINT_H
 
+#include <QtCore/QMutex>
 #include <QtGui/QDialog>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003ddd2c) & vtable (_ZTV @ 0x003ddd38)
@@ -10,12 +11,15 @@
 // table emits no code and cannot regress bound bodies in
 // ff_batch11_print_wifi.cpp / print_ui.cpp).
 class QTimer;
-class QMutex;
 class QMovie;
 class QString;
 class SerialObject;
 class SettingButton;
 class PrintTemp;
+
+// SetTempType (print_ui.cpp canonical: values 2/3 stored at Print
+// +0x118 by on_extruderL_clicked / on_platform_clicked).
+enum SetTempType { TEMP_EXTRUDER_L = 2, TEMP_PLATFORM = 3 };
 
 // Ui::Print is the per-TU nested Ui struct in canonical TUs
 // (ff_batch10_ui_core.cpp, ff_batch11_print_wifi.cpp); forward
@@ -41,7 +45,7 @@ public:
     uint8_t pad_18[0x2c - 0x18];     // +0x18..+0x2b (unnamed in canonical TUs)
     Ui::Print *ui;                   // +0x2c
     uint8_t pad_30[0x50 - 0x30];     // +0x30..+0x4f
-    QMutex *m_mutexSlot;             // +0x50 4B slot (canonical spells QMutex value, 4B)
+    QMutex m_mutex;                  // +0x50 (4B value; canonical print_ui.cpp/ff_batch11_print_wifi.cpp)
     uint8_t pad_54[0x60 - 0x54];     // +0x54..+0x5f
     SerialObject *m_serial;          // +0x60
     uint8_t pad_64[0x65 - 0x64];     // +0x64
@@ -66,7 +70,9 @@ public:
     int m_progressValue;             // +0x100
     uint8_t pad_104[0x110 - 0x104];  // +0x104..+0x10f
     int m_printStatus;               // +0x110
-    uint8_t pad_114[0x3dc - 0x114];  // +0x114..+0x3db
+    uint8_t pad_114[4];              // +0x114..+0x117
+    SetTempType m_tempType;          // +0x118 (print_ui.cpp canonical)
+    uint8_t pad_11c[0x3dc - 0x11c];  // +0x11c..+0x3db
     float m_coolFan;                 // +0x3dc
     uint8_t pad_3e0[0x01];           // +0x3e0
     bool m_coolFanFlag;              // +0x3e1

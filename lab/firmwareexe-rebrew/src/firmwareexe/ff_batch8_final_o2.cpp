@@ -64,6 +64,7 @@ struct QMetaObject {
 class QEvent;
 class QTimerEvent;
 class QChildEvent;
+class QTimer;
 // Stock QObject vtable order (Qt 4.8.6): metaObject/qt_metacast/
 // qt_metacall, D1/D0 destructor slots, then event family.
 // _ZTV12CameraFacade @0x3e5f00 (56B, .rodata): word2 metaObject
@@ -261,9 +262,11 @@ struct Ui_ShowFileList {
 };
 
 namespace ffsdk {
+// Canonical layout per ffsdk.cpp / ff_batch10_small.cpp: one
+// pthread_mutex_t (24B ARM32), not opaque pad bytes.
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    pthread_mutex_t m_mutex;
     ~Mutex() throw();
 };
 }
@@ -465,7 +468,11 @@ public:
     uint8_t pad0[0x14];      // stub-QObject head (real Qt: m_serial +0x14)
     SerialObject *m_serial;  // +0x14 (canonical settings_ui.cpp)
     Ui *ui;                  // +0x18
-    uint8_t pad1[0x04];      // +0x1c
+    // +0x1c QTimer* per settings_ui.cpp / include/classes/Settings.h
+    // (ctor new(24) @0x80d5e, QTimerC1 @0x80d68, store [r4,#28]
+    // @0x80d6c, connect timeout->doRemainTime): was pad1[4],
+    // same 4B slot, untouched by showStepDetail.
+    QTimer *m_timer;         // +0x1c
     int m_moveStep;          // +0x20 (on_move_1/10/50/100_clicked)
     bool m_cameraStatus;       // +0x24 (settings_ui.cpp canonical)
     bool m_cameraVideoStatus;  // +0x25

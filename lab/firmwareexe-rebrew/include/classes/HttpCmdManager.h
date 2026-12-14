@@ -1,16 +1,14 @@
 #ifndef REBREW_SCAFFOLD_HTTPCMDMANAGER_H
 #define REBREW_SCAFFOLD_HTTPCMDMANAGER_H
 
+#include <QtCore/QMutex>
 #include <QtCore/QObject>
 #include <string>
 #include <vector>
 #include <pthread.h>
 
-// QMutex is 4B on ARM32 (single pointer slot at +0x14 below, per
-// canonical ff_batch10_net_cloud.cpp). Forward-declared only: this
-// scaffold header is declaration/documentation and no TU odr-uses
-// these members through it, so offsets are spelled with a 4B slot.
-class QMutex;
+// QMutex is 4B on ARM32 (single Data* slot at +0x14 below, per
+// canonical ff_batch10_net_cloud.cpp HttpCmdManager m_mutex).
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e4d50) & vtable (_ZTV @ 0x003e4d60)
 class HttpCmdManager : public QObject /* +0x0 */ {
@@ -33,7 +31,7 @@ public:
     volatile bool m_mqttOnline;   // +0x09 (isMqttOnline ldrb+uxtb)
     pthread_t m_thread;           // +0x0c
     bool m_threadStarted;         // +0x10
-    uint32_t m_mutexSlot;         // +0x14 QMutex (4B slot; see fwd decl)
+    QMutex m_mutex;               // +0x14 (4B; canonical ff_batch10_net_cloud.cpp)
     std::vector<AckItem> m_acks;  // +0x18 (12B -> +0x24)
     std::string m_baseUrl;        // +0x24 (start arg1 store)
     std::string m_authToken;      // +0x28 (start arg2; updateAuthToken store)
