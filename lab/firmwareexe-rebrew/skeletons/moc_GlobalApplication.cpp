@@ -6,7 +6,10 @@
  * @0x26e028 RELOC moc_metacast.cpp, qt_metacall @0x26e054 RELOC
  * ff_batch7_moc.cpp, qt_static_metacall @0x26e01c RELOC
  * ff_batch7_moc.cpp. No toml row for _GLOBAL__sub_I @0x3a69c;
- * remain in class-owned moc TU, do not merge with -O2 Qt TU. */
+ * remain in class-owned moc TU, do not merge with -O2 Qt TU.
+ * Attribution: _GLOBAL__sub_I is a compiler-generated static-init
+ * thunk (first-party TU init, FUNCTION-class), not a LIBRARY
+ * function; no toml row, no retag applies. */
 
 // ADDRESS: 0x0003a69c
 // SYMBOL: _GLOBAL__sub_I__ZN17GlobalApplication18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

@@ -19,7 +19,13 @@
  * is EXACT in the ssio TU). Remaining entries are
  * PolarClient.cpp STT_FILE bodies plus template instantiations
  * emitted in that TU; decompiling them is
- * firmwareexe-firstparty-matching scope, not TU consolidation. */
+ * firmwareexe-firstparty-matching scope, not TU consolidation.
+ * Attribution notes: @0x15eeb8 _Rep::_M_dispose.part.8 (70 B) is a
+ * libstdc++ GCC 4.9.4 weak clone (LIBRARY), not a PolarClient body;
+ * the std::_Function_base/_Function_handler/_Rb_tree/vector/map
+ * instantiations below likewise are libstdc++ weak templates
+ * (LIBRARY) emitted in this TU, while the PolarClient::* bodies
+ * are first-party FUNCTION. Skeleton-only listing. */
 
 // ADDRESS: 0x00037a34
 // SYMBOL: _GLOBAL__sub_I_arg

@@ -79,12 +79,13 @@
 // libgcc.a, libgcc_eh.a and libsupc++.a exist in the pinned
 // Linaro 4.9.4 tree but match 0 (dry-run, recheck 2026-12-14):
 // there is no libgcc match to record via `match-lib --apply`.
-// Toml state (verified): the three _Rep/_Sp rows are already
+// Toml state (verified 2026-12-14): the three _Rep/_Sp rows are already
 // sourceless LIBRARY rows noted "libstdc++ (GCC 4.9.4)"; the two
-// ctype rows are sourceless LIBRARY but mis-noted "Qt 4.8.6" (the
-// libstdc++.a dry-run above is the correct attribution; retag is
-// the toml owner's via `match-lib --apply`, which refuses to
-// clobber existing rows, so it needs a toml-capable CLI verb).
+// ctype rows (@0x5dbd0 do_widen 4B EXACT, @0x1f3370 do_narrow 4B
+// EXACT, weak W) are sourceless LIBRARY but mis-noted "Qt 4.8.6" --
+// they are std::ctype<char> weak defs from libstdc++, not Qt;
+// retag is the toml owner's via `match-lib --apply`, which refuses to
+// clobber existing rows, so it needs a toml-capable CLI verb.
 // The five libc_nonshared rows are still absent from the toml
 // (sourceless candidates); `match-lib --apply` writes
 // rebrew-functions.toml (toml owner's scope, not this TU). No

@@ -3,11 +3,19 @@
  * Consolidation note (2026-12-14, TU-boundary review): the former
  * first entry @0x00033268 (_ZNSs4_Rep10_M_disposeERKSaIcE.part.2,
  * 76 B, clone .part.2) is a sourceless LIBRARY RELOC row
- * (paho-mqtt-cpp 1.2.0 record, -O3 -DNDEBUG -fPIC) already
- * matched outside this TU; removed here so the skeleton lists
+ * (note "paho-mqtt-cpp 1.2.0" in toml; the symbol itself is a
+ * libstdc++ GCC 4.9.4 weak _Rep clone -- the toml note records
+ * the match-lib TU that emitted it, not upstream authorship)
+ * already matched outside this TU; removed here so the skeleton lists
  * only will_options.cpp TU bodies (mqtt::will_options ctor +
  * copy/move assignment), which stay unmatched for the
  * firstparty-matching lane. No body moved.
+ * Attribution: the 3 listed bodies are paho-mqtt-cpp 1.2.0
+ * LIBRARY functions (mqtt::will_options, upstream), not
+ * first-party FlashForge FUNCTION; they remain toml-absent
+ * pending match-lib --apply by the toml owner (submodule
+ * sources not initialized in this worktree, so no new match
+ * claimed here).
  * Consolidation (lane-27): tu-coverage 10/14 matched (1,168 B
  * remaining incl. the removed clone's TU slot). No toml rows for
  * the 3 listed VAs; do not merge -O3 -fPIC paho TU with -O2 Qt. */

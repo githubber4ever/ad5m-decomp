@@ -7,7 +7,10 @@
  * Ui setters @0x10b5b4/@0x10b7b8/@0x10b974/@0x10ba64 RELOC
  * ff_batch11_dialogs.cpp, D0 @0x10bf90 RELOC ff_batch7_dtors.cpp,
  * thunks @0x10bf88/@0x10bfa4 RELOC ff_batch9_qwidget_thunks.cpp.
- * No toml rows for the 5 listed VAs. */
+ * No toml rows for the 5 listed VAs.
+ * Attribution correction: @0x32738 _Rep::_M_dispose.part.0 is a
+ * libstdc++ GCC 4.9.4 weak clone (LIBRARY), not a networkEth TU
+ * body, despite its STT_FILE slot; skeleton-only listing. */
 
 // ADDRESS: 0x00032738
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
