@@ -15,6 +15,20 @@
 #include <memory>
 #include <string>
 
+// Project-default -O2 rows compile without -std=gnu++11, where
+// Linaro 4.9.4 <memory> has no std::shared_ptr; canonical TUs
+// (flashforge_ui.cpp, ff_batch7_extra.cpp) spell a minimal stub
+// whose mangling matches firmwareExe ESt10shared_ptr... symbols.
+// Guarded so -std=gnu++11 includers keep the real template.
+#if __cplusplus < 201103L
+namespace std {
+template <typename T> class shared_ptr {
+public:
+    T *ptr;
+};
+} // namespace std
+#endif
+
 namespace mqtt {
 class message;
 class delivery_token;
