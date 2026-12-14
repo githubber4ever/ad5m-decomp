@@ -100,6 +100,46 @@ public:
     void stop();
 };
 
+// Canonical 4B QMutex stub (Qt 4.8.6 QMutex is a single d_ptr word;
+// same spelling as ff_batch7_app.cpp/ff_batch10_net_cloud.cpp stubs).
+// MainWindow::m_errorCodeMutex (+0xc8) is QMutex in canonical
+// ff_batch11_mainwindow.cpp; layout-only here (no access in this TU,
+// 4B like the former padc8, so no offset or codegen change).
+class QMutex {
+public:
+    void *d;
+};
+
+// Canonical 4B QList stub (single d_ptr word; same spelling as
+// ff_batch7_app.cpp/ff_batch8_final_o2.cpp/ff_batch9_app_o2c.cpp).
+// ShowFileList::m_selectedList (+0x14) is QList<QString> and
+// NetworkWifi::m_showList (+0x80) is QList<WifiInfo*> in canonical
+// ff_batch11_print_wifi.cpp; pointer-sized here, no access in this
+// TU to either, so offsets/codegen unchanged.
+template <typename T>
+class QList {
+public:
+    void *d;
+};
+
+class QProgressBar : public QWidget {
+};
+
+// Pointer-only fwd decls: WIFINAMESPACE::Wifi is the typed
+// NetworkWifi::m_wifi target in canonical ff_batch11_print_wifi.cpp
+// (ctor copies MainWindow +0x1b0 Wifi*); Ui::Home/Ui::SetTempDialog
+// are Ui::* pointer members in ff_batch11_mainwindow.cpp /
+// ff_batch11_kb_temp.cpp. All pointer-sized, no access in this TU.
+namespace WIFINAMESPACE {
+class Wifi;
+class WifiInfo;
+} // namespace WIFINAMESPACE
+
+namespace Ui {
+class Home;
+class SetTempDialog;
+} // namespace Ui
+
 // Canonical 4B QString stub (Qt 4.8.6 QString is a single d_ptr word;
 // same spelling as ff_batch7_app.cpp/ff_batch8_final_o2.cpp/
 // ff_batch9_app_o2c.cpp stubs). ShowFileList::m_curPath (+0x38) and
@@ -125,6 +165,10 @@ struct FfsdkMutexBlob {
 class QMovie; // pointer-only (ff_batch8_ui_dialogs.cpp canonical)
 class SerialObject; // pointer-only (ff_batch8_ui_dialogs.cpp canonical)
 
+// Ui_ShowFileList is opaque here (pointer-sized member below;
+// canonical full head in ff_batch11_print_wifi.cpp).
+struct Ui_ShowFileList;
+
 // ============================================================
 // Home
 // ============================================================
@@ -149,17 +193,17 @@ public:
     SerialObject *m_serial; // +0x14 (main_window.cpp)
     QString m_videoFile;    // +0x18 (ff_batch11_mainwindow.cpp)
     uint8_t pad1c[0x0c];    // +0x1c..+0x28
-    int m_machineStatus;    // +0x28 Machine_Status (ff_batch11_mainwindow.cpp)
+    int m_machineStatus;    // +0x28 Machine_Status enum (main_window.cpp Machine_Status; int-sized)
     FfsdkMutexBlob m_fileNameMutex; // +0x2c (ff_batch11_mainwindow.cpp, 0x18B)
     uint8_t pad44[0x18];    // +0x44..+0x5c
     QString m_printFileName; // +0x5c (ff_batch11_mainwindow.cpp)
     FfsdkMutexBlob m_statusMutex; // +0x60 (0x18B)
     FfsdkMutexBlob m_calMutex;    // +0x78 (0x18B -> +0x90)
-    int m_moveMode;         // +0x90 Move_Mode (main_window.cpp)
+    int m_moveMode;         // +0x90 Move_Mode enum (main_window.cpp Move_Mode; int-sized)
     FfsdkMutexBlob m_moveMutex;   // +0x94 (0x18B -> +0xac)
     uint8_t padac[0x18];    // +0xac..+0xc4
     QString m_errorCodeStr; // +0xc4 (ff_batch11_mainwindow.cpp)
-    uint8_t padc8[4];       // +0xc8 QMutex (4B stub in canonical; raw here)
+    QMutex m_errorCodeMutex; // +0xc8 (ff_batch11_mainwindow.cpp/main_window.cpp)
     FfsdkMutexBlob m_streamMutex; // +0xcc (0x18B -> +0xe4)
     FfsdkMutexBlob m_orcaMutex;   // +0xe4 (0x18B -> +0xfc)
     uint8_t padfc[0x34];    // +0xfc..+0x130
@@ -167,7 +211,7 @@ public:
     uint8_t pad134[0x04];   // +0x134..+0x138
     bool m_cloudProgressFlag; // +0x138
     uint8_t pad139[0x03];   // +0x139..+0x13c
-    void *m_cloudTimer;     // +0x13c QTimer* (layout-only)
+    QTimer *m_cloudTimer;     // +0x13c (ff_batch11_mainwindow.cpp cloudProgressClose)
     bool m_appOpen;      // +0x140 (main_window.cpp/ff_batch11_mainwindow.cpp)
     uint8_t pad_141[3];
     AppClient *m_appClient; // +0x144 (QMainWindow vptr at +0; also main_window.cpp:246)
@@ -184,9 +228,8 @@ class Home : public QDialog { // _ZTI4Home base _ZTI7QDialog (ff_batch9_moc17.cp
 // layout matches siblings; Ui::Home* is opaque here (pointer-sized,
 // no member access in this TU).
 public:
-    struct UiHomeOpaque;
     uint8_t pad0[0x10]; // stub QDialog 4B vs 0x14 real
-    UiHomeOpaque *ui;   // +0x14 Ui::Home* (ff_batch11_mainwindow.cpp)
+    Ui::Home *ui;   // +0x14 (ff_batch11_mainwindow.cpp canonical Ui::Home*)
     uint8_t padTail[0x28 - 0x18]; // +0x18..+0x28 proven allocation size
     void on_extruderL_clicked();
     void on_platform_clicked();
@@ -246,7 +289,7 @@ public:
     // m_checkBox is accessed in this TU, and QList<QString> needs
     // the real Qt headers (not on this TU's recorded include path).
     uint8_t pad0[0x10];        // stub QDialog 4B vs 0x14 real (-> +0x14)
-    void *m_selectedList;      // +0x14 QList<QString> 4B (ff_batch11_print_wifi.cpp; opaque here)
+    QList<QString> m_selectedList; // +0x14 (ff_batch11_print_wifi.cpp canonical)
     uint8_t pad18[8];          // +0x18..+0x20
     uint8_t m_queue[12];       // +0x20 std::vector<FileInfo> 12B (canonical size)
     int m_fromWhere;           // +0x2c (canonical, ff_batch11_print_wifi.cpp)
@@ -256,7 +299,7 @@ public:
     uint8_t pad_34[4];
     QString m_curPath;         // +0x38 (ff_batch11_print_wifi.cpp canonical)
     uint8_t pad_3c[4];
-    void *ui;                  // +0x40 Ui_ShowFileList* (canonical)
+    Ui_ShowFileList *ui;       // +0x40 (ff_batch11_print_wifi.cpp canonical)
     QPushButton *m_clickBtns[6]; // +0x44 (canonical)
     QWidget *m_bgFrames[6];    // +0x5c (canonical)
     QCheckBox *m_checkBox[6];  // +0x74..0x88 (canonical)
@@ -412,8 +455,8 @@ public:
     int m_wifiStationStatusCache; // +0x24 (ff_batch11_print_wifi.cpp)
     uint8_t pad28[0x3c - 0x28]; // +0x28..+0x3c
     uint8_t m_info[0x24];       // +0x3c WIFINAMESPACE::WifiInfo 0x24B (canonical; raw bytes here)
-    void *m_wifiTimer;          // +0x60 QTimer* (ff_batch11_print_wifi.cpp)
-    void *m_wifi;               // +0x64 WIFINAMESPACE::Wifi* (canonical)
+    QTimer *m_wifiTimer;        // +0x60 (ff_batch11_print_wifi.cpp canonical)
+    WIFINAMESPACE::Wifi *m_wifi; // +0x64 (ff_batch11_print_wifi.cpp canonical)
     bool m_flag68; // +0x68 (ff_batch11_print_wifi.cpp)
     bool m_flag69; // +0x69
     bool m_flag6a; // +0x6a
@@ -424,7 +467,7 @@ public:
     int m_perPage;      // +0x74
     int m_wifiListSize; // +0x78
     int m_pageCount;    // +0x7c
-    void *m_showList;   // +0x80 QList<WifiInfo*> 4B (canonical; opaque here)
+    QList<WIFINAMESPACE::WifiInfo *> m_showList; // +0x80 (ff_batch11_print_wifi.cpp canonical)
     // +0x84 is the integer connect-state mode, not a Keyboard*:
     // closeKeyboard zeroes it (str.w r2,[r0,#0x84] @0xdc754),
     // handleReceiveData loads/compares it against 1/2 @0xe2106,
@@ -466,7 +509,7 @@ public:
     // this TU (on_cancel/on_stop emit no member load), offsets
     // unchanged; names/types as in ff_batch11_kb_temp.cpp, not guessed.
     uint8_t pad0[0x10];
-    void *ui;       // +0x14 Ui::SetTempDialog* (canonical)
+    Ui::SetTempDialog *ui; // +0x14 (ff_batch11_kb_temp.cpp canonical)
     int m_maxTemp;  // +0x18 (ff_batch11_kb_temp.cpp)
     int m_minTemp;  // +0x1c
     int m_curTemp;  // +0x20
@@ -549,7 +592,7 @@ struct UpdateMainDialog {
     // searchTip offsets are used by this TU via the dialog class below.
     QWidget *widgetMain;    // +0x00
     QLabel *labelMessage;   // +0x04
-    void *progressBar;      // +0x08 QProgressBar* (opaque here)
+    QProgressBar *progressBar; // +0x08 (ff_batch11_dialogs.cpp Ui::UpdateMainDialog canonical)
     QWidget *btnRecord;     // +0x0c
     QWidget *btnNo;         // +0x10
     QWidget *btnUpdate;     // +0x14
@@ -655,7 +698,9 @@ public:
     bool m_kickout;          // +0x29
     uint8_t pad2a[0x06];
     bool m_b30;              // +0x30 (sendP2PDataMsg toggle)
-    uint8_t pad31[0x03];
+    bool m_b31;              // +0x31 (nim_manager.cpp ctor strb 0 @0x255e5c; name not evidenced)
+    bool m_b32;              // +0x32 (nim_manager.cpp ctor strb 0 @0x255e62; name not evidenced)
+    bool m_b33;              // +0x33 (nim_manager.cpp ctor strb 0 @0x255e68; name not evidenced)
     bool m_delayLogin;       // +0x34
 
     void sigNimLoginFailed();

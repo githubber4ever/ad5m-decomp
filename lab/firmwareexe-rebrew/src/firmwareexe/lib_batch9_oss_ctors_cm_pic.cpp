@@ -35,7 +35,10 @@
 // _VBaseM splits are codegen shims for the PIC copy/move ctors only and
 // do not restate member names/types, so no field is renamed here
 // without re-verifying every ctor below (offsets are evidence, names
-// are not attested in .symtab for these members).
+// are not attested in .symtab for these members). Sizes pinned by
+// static_assert below where the binary attests sizeof directly
+// (ServiceRequest 48B via default-ctor str [this,#44] @0x2dd65e and
+// HttpMessage 36B via shared_ptr @+28 @0x35288a; see per-class notes).
 namespace AlibabaCloud {
 namespace OSS {
 
@@ -61,6 +64,7 @@ private:
     // Copy-ctor call offset (+28) unchanged.
     _MC<20> f3_;
 };
+static_assert(sizeof(ServiceRequest) == 48, "ServiceRequest sizeof pinned: default-ctor str [this,#44] @0x2dd65e");
 // ADDRESS: FIRMWAREEXE 0x002ea380
 // SYMBOL: _ZN12AlibabaCloud3OSS14ServiceRequestC1ERKS1_
 AlibabaCloud::OSS::ServiceRequest::ServiceRequest(const ServiceRequest& o) : f0_(o.f0_), f1_(o.f1_), f2_(o.f2_), f3_(o.f3_) {}
@@ -586,6 +590,7 @@ private:
     // sized it 32. Copy-ctor call offset (+28) unchanged.
     _MC<8> f1_;
 };
+static_assert(sizeof(HttpMessage) == 36, "HttpMessage sizeof pinned: shared_ptr @+28 @0x35288a");
 // ADDRESS: FIRMWAREEXE 0x00352854
 // SYMBOL: _ZN12AlibabaCloud3OSS11HttpMessageC1ERKS1_
 AlibabaCloud::OSS::HttpMessage::HttpMessage(const HttpMessage& o) : f0_(o.f0_), f1_(o.f1_) {}

@@ -9,7 +9,15 @@
 // toml) to an out-of-scope target. Bodies stay put, VA-ordered.
 #include <stddef.h>
 
-typedef struct _QRcode QRcode;
+// Canonical upstream libqrencode 4.0.2 QRcode (qrencode.h), same
+// spelling as sibling lib_batch7_qrencode.c; only QRcode* is touched
+// by this TU (QRcode_List::code traverse), so the full definition is
+// pointer-sized here and changes no codegen.
+typedef struct {
+    int version;
+    int width;
+    unsigned char *data;
+} QRcode;
 
 typedef struct _QRcode_List {
     QRcode *code;
