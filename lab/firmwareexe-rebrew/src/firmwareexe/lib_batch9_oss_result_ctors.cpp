@@ -50,16 +50,18 @@ namespace OSS {
 // oss_sdk.cpp / lib_batch7_oss_sdk.cpp / lib_batch9_oss_ctors_
 // def_pic.cpp / lib_batch9_oss_dtors_pic.cpp; offsets asm-verified
 // via rebrew binary asm show):
-//   OssResult: vptr+0x00, m_parseDone bool+0x04
+//   OssResult: vptr+0x00, parseDone_ bool+0x04
 //     (ParseDone ldrb [r3,#4] @0x315e3a; ctor strb 0,[this,#4]
-//      @0x320afa), pad[3]+0x05, m_requestId std::string+0x08
+//      @0x320afa), pad[3]+0x05, requestId_ std::string+0x08
+//     (upstream OssResult.h spellings parseDone_/requestId_/
+//      versionId_; cf. oss_sdk.cpp/lib_batch8_oss_outcome.cpp)
 //     (RequestId adds r3,#8 @0x325416; ctor calls string ctor on
 //      this+8 @0x320afe). Real std::string is 4B on ARM32 GCC 4.9.4
 //      pre-C++11 ABI (cross-probe verified: sizeof==4, sizeof(A)
 //      with vptr+bool+pad[3]+string==0x0c), so OssResult sizeof is
 //      0x0c here too, not 0x18 -- matching the _M-stand-in siblings
 //      and stock layout directly (no allocation/offset caveat).
-//   OssObjectResult: OssResult + m_versionId at stock +0x0c
+//   OssObjectResult: OssResult + versionId_ at stock +0x0c
 //     (VersionId adds r3,#0xc @0x32542e; here also +0x0c).
 class OssResult {
 public:
@@ -69,9 +71,9 @@ public:
     const std::string &RequestId() const;
 
 private:
-    bool m_parseDone;          // +0x04
-    uint8_t pad_requestId[3]; // +0x05..0x07: explicit pad to m_requestId align 4 (sealed: ctor stores only flag+requestId, cf. lib_batch8_oss_outcome.cpp requestId_)
-    std::string m_requestId;   // +0x08
+    bool parseDone_;          // +0x04 (upstream parseDone_)
+    uint8_t pad_0x05[3]; // +0x05..0x07: explicit pad to requestId_ align 4 (sealed: ctor stores only flag+requestId, cf. lib_batch8_oss_outcome.cpp)
+    std::string requestId_;   // +0x08 (upstream requestId_)
 };
 class OssObjectResult : public OssResult {
 public:
@@ -79,7 +81,7 @@ public:
     const std::string &VersionId() const;
 
 private:
-    std::string m_versionId;   // +0x0c
+    std::string versionId_;   // +0x0c (upstream versionId_)
 };
 
 class ListBucketsResult : public OssResult {
@@ -432,8 +434,8 @@ private:
 };
 
 // Offset-verified sizeof pins (ARM32): OssResult 0x0c
-// (m_parseDone+0x04 ldrb @0x315e3a, m_requestId+0x08 adds @0x325416);
-// OssObjectResult 0x10 (m_versionId+0x0c adds @0x32542e).
+// (parseDone_+0x04 ldrb @0x315e3a, requestId_+0x08 adds @0x325416);
+// OssObjectResult 0x10 (versionId_+0x0c adds @0x32542e).
 // Member offsets (+0x04/+0x08/+0x0c) pinned by asm cited in header;
 // private-member offsetof is ill-formed here, so sizeof pins only.
 // C-array typedef; no code emitted. Derived Result classes add no

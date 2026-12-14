@@ -270,7 +270,7 @@ extern void *threadStatus(void *arg);
 
 // Canonical head in ff_batch8_cloud_upserver.cpp (NetworkManager* +0x00,
 // mutexes +0x38/+0xe0/+0xfc, callbacks from +0x114, m_thread +0x17c,
-// m_attr +0x180). The full evidenced member spelling below replaces the
+// m_threadAttr +0x180). The full evidenced member spelling below replaces the
 // former pad[0x17c] (same offsets/sizeof; this TU accesses only the tail,
 // so codegen is unchanged). PrinterInfo/StatusDetail/PrinterStatus are
 // spelled with their canonical ff_batch8_structs.cpp member names/types
@@ -365,7 +365,7 @@ public:
     void *m_notifyCtx;                            // +0x118
     pthread_mutex_t m_notifyMutex;                // +0x11c (0x18 -> +0x134)
     bool m_connStatus;                            // +0x134
-    uint8_t pad_135[3]; // +0x135..+0x137: explicit pad to m_connCb align 4 (was align_135)
+    uint8_t pad_connStatus135[3]; // +0x135..+0x137: explicit pad to m_connCb align 4 (canonical ff_batch8_cloud_upserver.cpp spelling)
     void (*m_connCb)(void *);                     // +0x138
     void *m_connCtx;                              // +0x13c
     pthread_mutex_t m_connMutex;                  // +0x140 (0x18 -> +0x158)
@@ -374,7 +374,7 @@ public:
     std::string m_snapshot;                       // +0x160
     pthread_mutex_t m_snapMutex;                  // +0x164 (0x18 -> +0x17c)
     pthread_t m_thread;                           // +0x17c
-    pthread_attr_t m_attr;                        // +0x180
+    pthread_attr_t m_threadAttr;                  // +0x180 (canonical ff_batch8_cloud_upserver.cpp)
 
     int run();
 };
@@ -383,7 +383,7 @@ public:
 // SYMBOL: _ZN11CloudClient3runEv
 int CloudClient::run()
 {
-    if (pthread_create(&m_thread, &m_attr, threadStatus, this) != 0) {
+    if (pthread_create(&m_thread, &m_threadAttr, threadStatus, this) != 0) {
         std::cerr << "create thread failed: " << strerror(errno) << std::endl;
         return -1;
     }

@@ -57,7 +57,9 @@ public:
     void *vptr;
     QObject *q_ptr;   // +0x04
     QObject *parent;  // +0x08
-    uint8_t pad[0x10 - 4]; // +0x0c..0x17: children/flags/postedEvents
+    void *children;   // +0x0c: QList<QObject*> d (4B; qobject.h QObjectData)
+    uint32_t flags;   // +0x10: isWidget/pendTimer/blockSig/... bitfield word
+    int postedEvents; // +0x14
     QMetaObject *metaObject; // +0x18
 };
 
@@ -241,7 +243,7 @@ public:
     // is the initial-text storage, not a title/hint kept for
     // display: m_initText. No ui->/meta name evidenced; dialogs-TU
     // param names title/content stay unproven (arg3 use unproven).
-    QString m_initText;         // +0xb0 (ctor QString arg2; kb_temp alias m_unkB0)
+    QString m_initText;         // +0xb0 (ctor QString arg2; canonical ff_batch11_kb_temp.cpp)
     uint32_t m_unkB4; // +0xb4 (str.w 0 @0xe6f7a; SEALED: ctor-only
                       // zero-init, no read/write in any Keyboard body
                       // in firmwareExe -- name intentionally unk*, same
@@ -387,6 +389,9 @@ typedef char kb_assert_instkeyboard[(sizeof(Keyboard::instKeyboard) == 4) ? 1 : 
 typedef char kb_assert_qmetaobject_size[(sizeof(QMetaObject) == 16) ? 1 : -1];
 typedef char kb_assert_qobjectdata_qptr[(offsetof(QObjectData, q_ptr) == 0x04) ? 1 : -1];
 typedef char kb_assert_qobjectdata_parent[(offsetof(QObjectData, parent) == 0x08) ? 1 : -1];
+typedef char kb_assert_qobjectdata_children[(offsetof(QObjectData, children) == 0x0c) ? 1 : -1];
+typedef char kb_assert_qobjectdata_flags[(offsetof(QObjectData, flags) == 0x10) ? 1 : -1];
+typedef char kb_assert_qobjectdata_posted[(offsetof(QObjectData, postedEvents) == 0x14) ? 1 : -1];
 typedef char kb_assert_qobjectdata_metaobject[(offsetof(QObjectData, metaObject) == 0x18) ? 1 : -1];
 
 // Stock: _ZN8Keyboard11SpecialCodeE @0x6a1f08, 108B OBJECT GLOBAL

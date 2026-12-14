@@ -82,8 +82,7 @@ public:
     // (NEAR 7/8B, verified). Layout identical: vptr +0x00,
     // painters +0x04 (qpaintdevice.h:109), tail pad to 8B.
     void *vptr_qpd; // secondary vptr +0x00
-    uint16_t painters; // protected ushort painters (qpaintdevice.h:109)
-    uint16_t pad_painters; // +0x06..0x07 tail pad to 8B
+    uint16_t painters; // protected ushort painters (qpaintdevice.h:109); +0x06..0x07 implicit tail pad to 8B (cf. ff_batch9_moc03.cpp)
 };
 
 class QWidgetData;
@@ -141,6 +140,8 @@ public:
 #if !defined(__has_include) || !(__has_include(<QtCore/QMetaObject>))
 // Offset pins (ARM32, stub-Qt head above): QWidget data +0x10,
 // derived ui +0x14, sizeof 0x18 (cf. ff_batch11_dialogs.cpp pad_14[0x18-0x14]).
+typedef char gq_assert_qpaintdevice_painters[(offsetof(QPaintDevice, painters) == 0x04) ? 1 : -1];
+typedef char gq_assert_qpaintdevice_size[(sizeof(QPaintDevice) == 0x08) ? 1 : -1];
 typedef char gq_assert_qwidget_data[(offsetof(QWidget, data) == 0x10) ? 1 : -1];
 typedef char gq_assert_qwidget_size[(sizeof(QWidget) == 0x14) ? 1 : -1];
 typedef char gq_assert_ui[(offsetof(GuiderQrencode, ui) == 0x14) ? 1 : -1];
