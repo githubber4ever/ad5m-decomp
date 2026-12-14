@@ -5,12 +5,12 @@
 
 // Layouts canonicalized to ff_batch8_ui_dialogs.cpp (CameraRun:
 // m_dev "/dev/video0" @+0x00, m_fd -1 @+0x04 in its ctor
-// 0x000f8378), ff_batch8_structs.cpp/ff_batch9_o0_sdk.cpp
-// (StatusDetail: s0-s15/i6-i25, sizeof 0x70) and
+// 0x000f8378), ff_batch8_structs.cpp (StatusDetail evidenced names
+// printerName..estimateLengthLeft, sizeof 0x70; PrinterStatus
+// registrationCode..snapshot, sizeof 0x90) and
 // ff_batch10_net_cloud.cpp (AppPrintingInfo: thumUrl @+0x08,
-// u0-u14 typed float/int, s4/s5 @+0x4c/+0x50, sizeof 0x54);
-// PrinterStatus per ff_batch8_structs.cpp (s0-s4,i5,s6,detail,s7,
-// sizeof 0x90). Same sizeof/offsets (all fields 4B on ARM32).
+// u0-u14 typed float/int, s4/s5 @+0x4c/+0x50, sizeof 0x54).
+// Same sizeof/offsets (all fields 4B on ARM32).
 // Rows: -O2 -std=gnu++11 (rebrew-functions.toml), VA order 0x000f83bc,
 // 0x0010afb4, 0x001d19e8. Distinct owners; grouping is by shared
 // std::string-member dtor shape only, not one original TU.
@@ -37,7 +37,7 @@ CameraRun::~CameraRun() {}
 // std::string-member dtor shape only, confirmed not one original TU.
 
 struct StatusDetail {
-    // Canonical order per ff_batch8_structs.cpp:82-84 (status2json
+    // Canonical order per ff_batch8_structs.cpp StatusDetail (status2json
     // @0x002c875c keys): printerName@+0x00, registrationCode@+0x04.
     // Prior spelling swapped the first two names (dtor codegen is
     // order-insensitive here: both std::string, RELOC preserved).
@@ -85,8 +85,8 @@ struct PrinterStatus {
 // ADDRESS: FIRMWAREEXE 0x0010afb4
 // SYMBOL: _ZN13PrinterStatusD1Ev
 PrinterStatus::~PrinterStatus() {}
-// Canonical layout (ff_batch10_net_cloud.cpp:316, identical
-// offsets/types/order; ff_batch9_config_str.cpp flat AppPostStatus
+// Canonical layout (ff_batch10_net_cloud.cpp AppPrintingInfo,
+// identical offsets/types/order; ff_batch9_config_str.cpp flat AppPostStatus
 // spells the nested copy sb0/sb4/sb8/sbc/pi_u0..pi_u14/sfc/s100 at
 // printingInfo+0 == AppPostStatus+0xb0). Member names s*/u* are
 // offset names only: no metaObject/json-key evidence for a semantic

@@ -265,28 +265,56 @@ static const char qt_meta_stringdata_OrcaServer[] =
 // layout bytes only, no member accessed in this TU.
 class SerialObject;
 
+// httplib::Server subobject footprint: OrcaServer dtor @0x1e8c32
+// calls _ZN7httplib6ServerD1Ev(this+8), and that dtor's last
+// member touches stay below Server+0x190, ending exactly where
+// OrcaServer's own QString pair starts (+0x198). Only the byte
+// extent is modelled here; Server internals are library-owned.
+struct HttplibServerBytes {
+    uint8_t bytes[0x190];
+};
+
 class OrcaServer : public QObject {
 public:
     static const QMetaObject staticMetaObject;
 
-    // Ctor-verified head decomposition (@0x1e8484-0x1e8704):
-    // QObject 8B; zero-init block, std::string subobjects at
-    // +0x160/+0x174, Mutexes at +0x1b8/+0x1d0/+0x1e8/+0x200
-    // (ctor @0x278e00), SerialObject* at +0x1a8; progress pair
-    // pinned at +0x218/+0x21c. Replaces opaque pad_08 pad.
-    uint8_t pad_08[0x1a8 - sizeof(QObject)];
-    SerialObject *m_serial; // +0x1a8 (getInstance store @0x1e86b6)
-    uint8_t pad_1ac[0x1b8 - 0x1ac];
-    ffsdk::Mutex m_mutex_1b8; // +0x1b8 (ctor @0x278e00 @0x1e8666)
-    uint8_t pad_1d0[0x1d0 - (0x1b8 + sizeof(ffsdk::Mutex))];
-    ffsdk::Mutex m_mutex_1d0; // +0x1d0 (ctor @0x1e8672)
-    uint8_t pad_1e8[0x1e8 - (0x1d0 + sizeof(ffsdk::Mutex))];
-    ffsdk::Mutex m_mutex_1e8; // +0x1e8 (ctor @0x1e867c)
-    uint8_t pad_200[0x200 - (0x1e8 + sizeof(ffsdk::Mutex))];
-    ffsdk::Mutex m_mutex_200; // +0x200 (ctor @0x1e8686)
-    uint8_t pad_218[0x218 - (0x200 + sizeof(ffsdk::Mutex))];
-    int m_downloadProgress;     // +0x218
-    ffsdk::Mutex m_progressMutex; // +0x21c
+    // Ctor/dtor-verified decomposition (@0x1e8484 ctor, @0x1e8b38
+    // dtor): QObject 8B, then httplib::Server at +0x08 (dtor
+    // Server::~Server(this+8) @0x1e8c32, ctor zero-init of its
+    // handler maps/vectors @0x1e84d6..), then the members below.
+    // QString pair: initIPAddress(QString) @0x1e99cc passes
+    // this+0x198 to QString ops (@0x1e9a50); ctor stores the
+    // empty rep @0x6a1598 at +0x198/+0x19c with refcount incref
+    // (@0x1e8624/@0x1e863a) and assigns +0x19c (@0x1e86ee).
+    // +0x1a0 bool zeroed in ctor (@0x1e86fa); +0x1a1 is the
+    // setLanMode(bool) store (@0x1e8c8e strb [r6,#417]); +0x1a4
+    // int zeroed (@0x1e86fe). SerialObject* from getInstance
+    // store @0x1e86b6. Three std::string at +0x1ac/+0x1b0/+0x1b4:
+    // ctor stores empty-rep-minus-12 @0x6a12ac (@0x1e865a..62),
+    // assigns getPrinterSerialNumber()/getEtcMacAddress results
+    // to this+0x1ac (@0x1e8728) and this+0x1b0 (@0x1e87b8), and
+    // dtor _M_dispose's each @0x1e8bd0..ec. Five ffsdk::Mutex
+    // contiguous at 0x18 spacing (24B pthread_mutex_t): ctor
+    // @0x278e00 inits at +0x1b8/@0x1e8672/+0x1e8/+0x200/+0x21c,
+    // dtor destroys in reverse @0x1e8ba8..bcc -- no inter-mutex
+    // pad exists. Progress pair pinned at +0x218/+0x21c.
+    HttplibServerBytes m_httpServer; // +0x08..0x198 (httplib::Server)
+    QString m_qs_198;                // +0x198 (initIPAddress target)
+    QString m_qs_19c;                // +0x19c (ctor assign @0x1e86ee)
+    bool m_bool_1a0;                 // +0x1a0 (ctor zero @0x1e86fa)
+    bool m_lanMode;                  // +0x1a1 (setLanMode @0x1e8c8e)
+    uint8_t pad_1a2[2];              // +0x1a2..0x1a4
+    int m_int_1a4;                   // +0x1a4 (ctor zero @0x1e86fe)
+    SerialObject *m_serial;          // +0x1a8 (getInstance store @0x1e86b6)
+    std::string m_str_1ac;           // +0x1ac
+    std::string m_str_1b0;           // +0x1b0
+    std::string m_str_1b4;           // +0x1b4
+    ffsdk::Mutex m_mutex_1b8;        // +0x1b8
+    ffsdk::Mutex m_mutex_1d0;        // +0x1d0
+    ffsdk::Mutex m_mutex_1e8;        // +0x1e8
+    ffsdk::Mutex m_mutex_200;        // +0x200
+    int m_downloadProgress;          // +0x218
+    ffsdk::Mutex m_progressMutex;    // +0x21c
 
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     virtual const QMetaObject *metaObject() const;
