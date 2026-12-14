@@ -5,6 +5,18 @@
 class MoreInfo : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d6218, super=QDialog)
 public:
+    // _ZN8MoreInfo16staticMetaObjectE @0x003d6218, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL27qt_meta_stringdata_MoreInfo
+    // @0x003d6228 (2108B), data _ZL21qt_meta_data_MoreInfo
+    // @0x003d6a64 (2060B: rev6, methodCount 100 = 1 signal + 99 slots),
+    // extradata _ZN8MoreInfo25staticMetaObjectExtraDataE @0x003d7390 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN8MoreInfo12instMoreInfoE
+    // @0x006a1934, 4B OBJECT GLOBAL sec26 (.bss) = MoreInfo*
+    // (.symtab-verified; zero-init, decl-only in this header).
+    static MoreInfo *instMoreInfo;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_pidComplete()
 

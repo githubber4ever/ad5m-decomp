@@ -5,6 +5,18 @@
 class CloudSliceProgressDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7df8, super=QDialog)
 public:
+    // _ZN24CloudSliceProgressDialog16staticMetaObjectE @0x003e7df8, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL43qt_meta_stringdata_CloudSliceProgressDialog
+    // @0x003e7e08 (69B), data _ZL37qt_meta_data_CloudSliceProgressDialog
+    // @0x003e7e50 (100B: rev6, methodCount 2 = 1 signal + 1 slot), extradata
+    // _ZN24CloudSliceProgressDialog25staticMetaObjectExtraDataE @0x003e7fe8 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN24CloudSliceProgressDialog28instCloudSliceProgressDialogE
+    // @0x006a25bc, 4B OBJECT GLOBAL sec26 (.bss) = CloudSliceProgressDialog*
+    // (.symtab-verified; zero-init, decl-only in this header).
+    static CloudSliceProgressDialog *instCloudSliceProgressDialog;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_cancelSlice()
 

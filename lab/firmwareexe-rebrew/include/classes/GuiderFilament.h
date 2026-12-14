@@ -5,6 +5,18 @@
 class GuiderFilament : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e09e8, super=QDialog)
 public:
+    // _ZN14GuiderFilament16staticMetaObjectE @0x003e09e8, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL33qt_meta_stringdata_GuiderFilament
+    // @0x003e09f8 (227B), data _ZL27qt_meta_data_GuiderFilament
+    // @0x003e0adc (260B: rev6, methodCount 10 = 0 signals + 10 slots),
+    // extradata _ZN14GuiderFilament25staticMetaObjectExtraDataE @0x003e0d08 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN14GuiderFilament18instGuiderFilamentE
+    // @0x006a2228, 4B OBJECT GLOBAL sec26 (.bss) = GuiderFilament*
+    // (.symtab-verified; zero-init, decl-only in this header).
+    static GuiderFilament *instGuiderFilament;
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   closeWidget()
     //   slot:   confirmType(Filament_Type,int)

@@ -5,6 +5,15 @@
 class Serial : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d7ae8, super=QObject)
 public:
+    // _ZN6Serial16staticMetaObjectE @0x003d7ae8, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QObject16staticMetaObjectE
+    // @0x006a14b8, stringdata _ZL25qt_meta_stringdata_Serial
+    // @0x003d7af8 (34B), data _ZL19qt_meta_data_Serial
+    // @0x003d7b1c (80B: rev6, methodCount 1 = 1 signal + 0 slots),
+    // extradata _ZN6Serial25staticMetaObjectExtraDataE @0x003d7bb8 (8B)}.
+    // Declared-only here (scaffold header, no definition). No
+    // _ZN6Serial...inst... singleton exists in .symtab (none claimed).
+    static const QMetaObject staticMetaObject;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_bedMesh(QString)
 

@@ -5,6 +5,18 @@
 class WaitTempArrive : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003df6e0, super=QDialog)
 public:
+    // _ZN14WaitTempArrive16staticMetaObjectE @0x003df6e0, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL33qt_meta_stringdata_WaitTempArrive
+    // @0x003df6f0 (61B), data _ZL27qt_meta_data_WaitTempArrive
+    // @0x003df730 (120B: rev6, methodCount 3 = 0 signals + 3 slots),
+    // extradata _ZN14WaitTempArrive25staticMetaObjectExtraDataE @0x003df8d0 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN14WaitTempArrive18instWaitTempArriveE
+    // @0x006a21a4, 4B OBJECT GLOBAL sec26 (.bss) = WaitTempArrive*
+    // (.symtab-verified skeleton decl; zero-init, decl-only here).
+    static WaitTempArrive *instWaitTempArrive;
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_close_clicked()
     //   slot:   slot_timer()
