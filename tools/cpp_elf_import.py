@@ -467,6 +467,54 @@ def _rtti_type_name(img: ELFImage, zti_va: int, zti_sym: str | None) -> str:
     return zti_sym or f"0x{zti_va:08x}"
 
 
+def _demangled_owner(dm: str) -> str | None:
+    """Owning class of a demangled member name, at template-angle depth 0.
+
+    Naive ``find('(')``/``rsplit('::')`` truncates inside template arguments
+    such as ``std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::~...()``
+    (owner became ``std``) and drops every method of template classes.
+    The method's ``(`` and its preceding ``::`` must both sit at depth 0;
+    a leading return type (template methods) is stripped at depth 0 too.
+    """
+    depth = 0
+    paren = len(dm)
+    for i, ch in enumerate(dm):
+        if ch == "<":
+            depth += 1
+        elif ch == ">":
+            depth = max(0, depth - 1)
+        elif ch == "(" and depth == 0:
+            paren = i
+            break
+    head = dm[:paren]
+    depth = 0
+    last = -1
+    i = 0
+    while i < len(head):
+        ch = head[i]
+        if ch == "<":
+            depth += 1
+        elif ch == ">":
+            depth = max(0, depth - 1)
+        elif ch == ":" and depth == 0 and head[i : i + 2] == "::":
+            last = i
+            i += 1
+        i += 1
+    if last == -1:
+        return None
+    owner = head[:last]
+    depth = 0
+    for i, ch in enumerate(owner):
+        if ch == "<":
+            depth += 1
+        elif ch == ">":
+            depth = max(0, depth - 1)
+        elif ch == " " and depth == 0:
+            owner = owner[i + 1 :]
+            break
+    return owner
+
+
 def extract_classes(img: ELFImage, class_filter: str | None = None) -> list[CppClassInfo]:
     """Extract Itanium C++ ABI RTTI inheritance, vtables, and class methods."""
     rx = re.compile(class_filter, re.IGNORECASE) if class_filter else None
@@ -568,16 +616,8 @@ def extract_classes(img: ELFImage, class_filter: str | None = None) -> list[CppC
         func_dm = demangle_batch([n for _, _, n in cand_funcs])
         for va, sz, sym in cand_funcs:
             dm = func_dm.get(sym, sym)
-            # Extract owning class prefix before '::' (outside template angle brackets)
-            paren = dm.find("(")
-            head = dm[:paren] if paren != -1 else dm
-            # Strip return type if present (for template methods)
-            if " " in head:
-                head = head.rsplit(" ", 1)[-1]
-            if "::" not in head:
-                continue
-            owner = head.rsplit("::", 1)[0]
-            if owner in classes:
+            owner = _demangled_owner(dm)
+            if owner is not None and owner in classes:
                 classes[owner].methods.append((va, sz, sym, dm))
         for info in classes.values():
             info.methods.sort(key=lambda x: x[0])
@@ -595,6 +635,12 @@ def emit_class_headers(
     qt_metas = qt_metas or {}
     written = 0
     for cls in classes:
+        # Lambda closures demangle to e.g. ``Foo::bar()::{lambda(...)#1}``:
+        # not a declarable class name, and the Makefile header filter's
+        # ``[^<]+$`` (via re.search) still admits them. Skip emitting
+        # invalid C++; the RTTI/vtable evidence stays in the JSON catalog.
+        if "{" in cls.name or "(" in cls.name:
+            continue
         safe = re.sub(r"[^A-Za-z0-9_]+", "_", cls.name).strip("_")
         if not safe:
             continue
