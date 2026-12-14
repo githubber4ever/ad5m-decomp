@@ -95,8 +95,13 @@ def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
                 return 0
             print(f"OK: {local_dir} already present")
             return 0
-        # Scaffold exists but primary missing: do not claim the dir is
-        # usable (empty scaffold masks missing toolchains/Qt/original).
+        # Scaffold exists but primary missing: an empty scaffold masks
+        # missing toolchains/Qt/original; report SKIP honestly. A
+        # populated scaffold (e.g. lane-local symlinks into /tmp or a
+        # deps checkout) already satisfies callers — report OK.
+        if any(e.is_symlink() or e.is_file() for e in local_dir.rglob("*")):
+            print(f"OK: {local_dir} already present (primary checkout {name}/ absent)")
+            return 0
         print(
             f"SKIP: primary checkout {name}/ not found at {primary_dir} ({hint}); "
             f"local scaffold at {local_dir} left untouched",
