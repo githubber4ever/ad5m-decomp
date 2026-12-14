@@ -32,6 +32,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
+#include <map>
 #include <pthread.h>
 
 // _ZTI14ServerListener @0x3da2d8 (32B .rodata, vmi): bases
@@ -78,7 +79,13 @@ public:
     virtual void connectNotify(const char *);
     virtual void disconnectNotify(const char *);
 
-    void *d_ptr;
+    // Real Qt 4.8.6 qobject.h:320: QScopedPointer<QObjectData> d_ptr
+    // at +0x04 (4B wrapper around QObjectData*; same offset/size as
+    // the former void*, canonical spelling per ff_batch9_moc10.cpp
+    // QObject stub). Declared-only: no body here touches d_ptr.
+    struct QObjectData;
+    struct QScopedPointer { QObjectData *d; };
+    QScopedPointer d_ptr; // +0x04
 };
 
 namespace ffsdk {
@@ -134,12 +141,43 @@ public:
 }
 
 namespace Json {
-// 24B storage (bundled jsoncpp Value, third_party json.h:795). Assignment
-// is by-value copy-and-swap upstream (Value& operator=(Value other)), not
-// const&/&& overloads; spell it that way so relocs name the stock symbol.
+// Canonical jsoncpp Value layout (jsoncpp.cpp:160 /
+// ff_batch9_config_str.cpp:237): ValueHolder union +0x00 (8B),
+// bits_ +0x08, comments_ +0x0c, start_ +0x10, limit_ +0x14;
+// sizeof 0x18 ARM32 (was opaque pad[0x18], same size/offsets).
+// Assignment is by-value copy-and-swap upstream
+// (Value& operator=(Value other)), not const&/&& overloads; spell
+// it that way so relocs name the stock symbol. No body here
+// accesses the typed members (only operator[]/assign/isMember
+// calls), so codegen is unchanged.
 class Value {
 public:
-    uint8_t pad[0x18];
+    class CZString {
+    public:
+        const char *cstr_;
+        unsigned int storage_;
+        bool operator<(const CZString &other) const;
+    };
+    typedef std::map<CZString, Value> ObjectValues;
+    struct CommentInfo {
+        char *comment_;
+        ~CommentInfo();
+    };
+    union ValueHolder {
+        int64_t int_;
+        uint64_t uint_;
+        double real_;
+        bool bool_;
+        char *string_;
+        ObjectValues *map_; // canonical (jsoncpp.cpp); same 4B union slot
+    } value_; // +0x00
+    struct {
+        unsigned int value_type_ : 8; // +0x08
+        unsigned int allocated_ : 1;
+    } bits_;
+    CommentInfo *comments_; // +0x0c
+    ptrdiff_t start_;       // +0x10
+    ptrdiff_t limit_;       // +0x14 (sizeof(Value)==0x18)
     Value(const std::string &s);
     ~Value();
     Value &operator=(Value other);

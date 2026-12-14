@@ -404,11 +404,12 @@ void ffsdk::MutexLocker::unlock()
 
 class NetworkSocket {
 public:
-    // Canonical (ffsdk.cpp/ff_batch10_o0_sdk.cpp): m_valid +0x00
+    // Canonical (ffsdk.cpp:402/ff_batch10_o0_sdk.cpp): m_valid +0x00
     // (isValid @0x27ab38), m_socketFd +0x04 (socketFd @0x27ab20);
     // m_mutex +0x08 Mutex* (ctor new Mutex 0x18B @0x27aab0).
+    // +0x01..+0x03 is m_valid's implicit alignment gap before
+    // m_socketFd (no explicit pad0, canonical spelling).
     bool m_valid;      // +0x00
-    uint8_t pad0[0x03];
     int m_socketFd;    // +0x04
     Mutex *m_mutex;    // +0x08
 

@@ -552,9 +552,20 @@ void AlibabaCloud::OSS::DeleteObjectsRequest::clearKeyList()
     m_keyList.clear();
 }
 
+// Canonical per lib_batch7_oss_sdk.cpp:174 (Key @0x3094d0 returns
+// this+0x00, VersionId @0x3094e4 adds #4 -> this+0x04; verified via
+// `rebrew binary asm show`). Was empty here, understating
+// sizeof(ObjectIdentifier) (empty=1 vs 8B); decl-only (no body in
+// this TU accesses the strings), so vector<ObjectIdentifier>
+// addObject/clearObjects codegen is unchanged.
 class ObjectIdentifier {
 public:
     ObjectIdentifier &operator=(const ObjectIdentifier &other);
+    const std::string &Key() const;
+    const std::string &VersionId() const;
+private:
+    std::string m_key;       // +0x00
+    std::string m_versionId; // +0x04
 };
 
 // lib_batch7_oss_sdk.cpp: pad0_[0x38], bool m_quiet (+0x38),
