@@ -6,15 +6,19 @@
 #include <QtGui/QWidget>
 
 // Canonical Ui_MakeImg: ctor @0x1a8ac0 movs #4 (Ui alloc) then
-// str [r4,#0x14] @0x1a8ae4 -- a single pointer slot. No
-// Ui_MakeImg::setupUi symbol exists in .symtab and the slot is
-// only loaded (ldr [r4,#0x14] @0x1a8bde, result unused there;
-// objectName is called on `this`), never constructed or
-// dereferenced in ctor @0x1a8ac0, so no widget type/name is
-// evidenced; keep positional void* (4B slot, layout unchanged).
+// str [r4,#0x14] @0x1a8ae4 -- a single pointer slot, filled
+// inlined in the ctor (no Ui_MakeImg::setupUi symbol in
+// .symtab): operator new(20) @0x1a8c90, QWidgetTextControl
+// (PLT 0x313e8) ctor(parent=this) @0x1a8c9a, str [ui,#0]
+// @0x1a8ca2, setObjectName("widget" @0x39e884) @0x1a8cb6.
+// The earlier "never constructed/dereferenced" note was wrong:
+// the ctor @0x1a8bde ldr [r4,#0x14] load is the second use of
+// the slot; the construct/deref above is the first. 4B slot,
+// layout unchanged.
 class Ui_MakeImg {
 public:
-    void *field_0x00; // +0x00 (sole Ui slot, 4B alloc, type unevidenced)
+    QWidget *widget; // +0x00 "widget" (ctor PLT 0x313e8 @0x1a8c9a,
+                     // str [r5,#0] @0x1a8ca2, name @0x39e884)
 };
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e3144) & vtable (_ZTV @ 0x003e3150)

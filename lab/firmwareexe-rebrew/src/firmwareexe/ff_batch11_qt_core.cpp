@@ -155,7 +155,21 @@ public:
     int m_tvocValue;                 // +0x1ac
     bool m_homedStatus;              // +0x1b0
     uint8_t pad5b[0x03];             // +0x1b1..0x1b3
-    uint8_t m_vsInfo[20];            // +0x1b4 VirtualSdcardInfo (typed in serial_object.cpp)
+    // Canonical VirtualSdcardInfo per serial_object.cpp /
+    // include/classes/SerialObject.h (20B -> +0x1c8): the former
+    // raw uint8_t[20] view hid the typed layout; this TU never
+    // touches m_vsInfo, so decl-only (same 20B slot, offsets
+    // unchanged, verified by rebrew test).
+    struct VirtualSdcardInfo {
+        bool b0;                 // +0x00
+        bool b1;                 // +0x01
+        uint8_t pad[2];          // +0x02
+        std::string name;        // +0x04 (4B pre-C++11 ABI)
+        float f8;                // +0x08
+        int i12;                 // +0x0c
+        int i16;                 // +0x10
+    };
+    VirtualSdcardInfo m_vsInfo;    // +0x1b4 (20B -> +0x1c8)
     QMutex m_vsMutex;                // +0x1c8 (serial_object.cpp canonical: QMutex 4B + pad5c)
     uint8_t pad5c[0x14];             // +0x1cc..0x1df (serial_object.cpp)
     float m_layerHeight;             // +0x1e0

@@ -45,6 +45,15 @@ public:
     // +0x18/+0x1c, so no evidenced name: keep positional.
     // m_max ldr [this+0x20] in setValue @0x12ded0, init #0x64
     // [this+0x20] @0x12e4e8, setMax @0x12df98 stores it.
+    // +0x18/+0x1c stay positional field_0xNN: both are
+    // address-taken only by QString refcount/dtor paths (ctor
+    // cleanup order +0x1c then +0x18 @0x12e5bc..0x12e5c8); no
+    // other load/store, getter, slot, or .symtab name evidences
+    // a semantic name for either (ctor args title/label go to
+    // ui->title/ui->label, never here). Inventing m_title/
+    // m_label would repeat the failure the sibling evidence
+    // rule exists to prevent; see WaitMovieDialog field_0x20..
+    // 0x25 twins (ctor strb-0 only, likewise unnamed).
     Ui_CloudDownLoadProgress *ui; // +0x14
     QString field_0x18;           // +0x18 (shared_null store @0x12e366)
     QString field_0x1c;           // +0x1c (shared_null store @0x12e37a)
