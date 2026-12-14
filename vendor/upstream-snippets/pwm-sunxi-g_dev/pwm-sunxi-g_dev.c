@@ -66,9 +66,11 @@ static void sunxi_pwm_release_range(struct pwm_device **pwm,
 {
 	unsigned int j;
 
-	if (last < first)
+	/* Empty range: callers pass i-1 with i==first, so last==first-1
+	 * (wrapping to UINT_MAX when first==0); no-op, not a full sweep. */
+	if (last == first - 1)
 		return;
-	for (j = first; j <= last; j++) {
+	for (j = first; ; j++) {
 		if (pwm[j]) {
 			kfree(pwm[j]->chip_data);
 			pwm[j]->chip_data = NULL;
@@ -76,6 +78,8 @@ static void sunxi_pwm_release_range(struct pwm_device **pwm,
 			pwm_free(pwm[j]);
 			pwm[j] = NULL;
 		}
+		if (j == last)
+			break;
 	}
 }
 
