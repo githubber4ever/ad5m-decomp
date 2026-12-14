@@ -411,10 +411,25 @@ void ShowBigPicture::copyFail() { sig_copyFailed(); }
 // SYMBOL: _Z25CameraVideoCopyProgressCBii
 void CameraVideoCopyProgressCB(int, int) {}
 
+class QToolButton; // complete definition below (MaintenanceDialog)
+
 struct UiUpdateFirmware { // sole owner: UpdateFirmwareDialog @0x1804e8
-    // Slots +0..+0x14 preceding "description" @+0x18 (0x180b0c);
-    // only the +0x18 slot's name/type is evidenced, so head is pad.
-    uint8_t pad_00[0x18];
+    // Ui_UpdateFirmwareDialog::setupUi @0x180b0c stores in order
+    // (store [ui,#off] before setObjectName; ctor PLT in parens):
+    // widget@+0 (QWidget 0x313e8), title@+4 (QLabel 0x30cd8),
+    // cancel@+8 (QToolButton 0x2efc8), ok@+12 (QToolButton),
+    // label@+16 (QLabel), records@+20 (QLabel),
+    // description@+24 (QTextEdit 0x2f52c). Cross-check:
+    // flashforge_ui.cpp setForeUpgrade @0x1804f0 reads [ui,#8]/
+    // [ui,#0xc]/[ui,#0x20] as cancel/ok/forceUpgrade; slots after
+    // description (title_3@+28, forceUpgrade@+32) omitted here as
+    // unused by this TU (all slots 4B pointers, offsets unchanged).
+    QWidget *widget;        // +0 "widget"
+    QLabel *title;          // +4 "title"
+    QToolButton *cancel;    // +8 "cancel"
+    QToolButton *ok;        // +12 "ok"
+    QLabel *label;          // +16 "label"
+    QLabel *records;        // +20 "records"
     QTextEdit *description; // +24 "description" (setupUi @0x180b0c; 0x1804e8: ldr [ui,#0x18])
 };
 
@@ -487,8 +502,22 @@ public:
 void GuiderFilament::on_back2_clicked() { initWidget(); }
 
 struct UiGuiderPrintState { // sole owner: GuiderPrintState @0x19736c
-    uint8_t pad_00[0x20];
-    QLabel *showMessage; // +32 "showMessage" (setupUi @0x1977a8; 0x19736c: ldr [ui,#0x20])
+    // Ui_GuiderPrintState::setupUi @0x1977a8 stores in order
+    // (store [ui,#off] before setObjectName; ctor PLT in parens):
+    // errorWidget@+0 (QWidget 0x313e8), msg@+4 (QLabel 0x30cd8),
+    // again@+8 (QToolButton 0x2efc8), title@+12 (QLabel),
+    // successWidget@+16 (QWidget), home@+20 (QToolButton),
+    // title_2@+24 (QLabel), label@+28 (QLabel),
+    // showMessage@+32 (QLabel). All slots 4B pointers.
+    QWidget *errorWidget;   // +0 "errorWidget"
+    QLabel *msg;            // +4 "msg"
+    QToolButton *again;     // +8 "again"
+    QLabel *title;          // +12 "title"
+    QWidget *successWidget; // +16 "successWidget"
+    QToolButton *home;      // +20 "home"
+    QLabel *title_2;        // +24 "title_2"
+    QLabel *label;          // +28 "label"
+    QLabel *showMessage;    // +32 "showMessage" (setupUi @0x1977a8; 0x19736c: ldr [ui,#0x20])
 };
 
 class GuiderPrintState : public QDialog { // _ZTI16GuiderPrintState @0x3e1348 base _ZTI7QDialog; SMO @0x3e1288 super QDialog
@@ -672,9 +701,25 @@ public:
 // SYMBOL: _ZN16ExtruderTypeInfo21on_toolButton_clickedEv
 void ExtruderTypeInfo::on_toolButton_clicked() { close(); }
 
+// Forward decl for the ctor-evidenced Qt widget type used only as a
+// pointer slot below (4B pointer, so naming it cannot drift
+// offsets/codegen). QToolButton is forward-declared above.
+class QPushButton;
+
 struct UiNetworkMode { // sole owner: NetworkMode @0x1e68a0
-    uint8_t pad_00[0x10];
-    QWidget *switchMode; // +16 "switchMode" (setupUi @0x1e6f34; 0x1e68a0: ldr [ui,#0x10])
+    // Ui_NetworkMode::setupUi @0x1e6f34 stores in order
+    // (store [ui,#off] before setObjectName; ctor PLT in parens):
+    // heatWidget@+0 (QWidget 0x313e8), description@+4 (QLabel 0x30cd8),
+    // title@+8 (QPushButton 0x322c8), label@+12 (QLabel),
+    // switchMode@+16 (QToolButton 0x2efc8); slots after switchMode
+    // (title_2@+20, code@+24, reflash@+28, all QPushButton) omitted
+    // here as unused by this TU. switchMode spelled QWidget earlier
+    // because only setEnabled (slot inherited identically) is used.
+    QWidget *heatWidget;  // +0 "heatWidget"
+    QLabel *description;  // +4 "description"
+    QPushButton *title;   // +8 "title"
+    QLabel *label;        // +12 "label"
+    QToolButton *switchMode; // +16 "switchMode" (setupUi @0x1e6f34; 0x1e68a0: ldr [ui,#0x10])
 };
 
 class NetworkMode : public QDialog { // _ZTI11NetworkMode @0x3e52f4 base _ZTI7QDialog; SMO @0x3e5210 super QDialog
