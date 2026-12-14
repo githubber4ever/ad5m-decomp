@@ -319,23 +319,25 @@ public:
     void PushText(float value);
     void PushText(double value);
 private:
-    // _elementJustOpened @+0x04 proven by SealElementIfJustOpened
-    // @0x34db2c (`ldrb [r3,#4]`/`strb [r3,#4]`); upstream tinyxml2.h
-    // (third_party/aliyun-oss-cpp-sdk/.../tinyxml2.h:2283) tail after
-    // it: _stack DynArray<const char*,10> @+0x08 (ptr+10 ptrs+2 ints
-    // = 0x38B, ends +0x40), _firstElement/_fp/_depth/_textDepth/
-    // _processEntities/_compactMode to +0x4d (lib_batch7_tinyxml2.cpp
-    // CompactMode ldrb [r3,#0x4d]). None accessed by this TU (only
-    // PrintSpace/SealElementIfJustOpened/PushAttribute/PushText
-    // forwarders), and modelling the non-trivial _stack member here
-    // would add ctor/dtor codegen sibling TUs document as regressing
-    // (lib_batch7_tinyxml2.cpp:456), so no padding modelled past
-    // +0x04. vptr comes from XMLVisitor. Canonical tail spelling
-    // for this gap is lib_batch7_tinyxml2.cpp XMLPrinter
-    // (pad05_/_firstElement/_fp/_depth/_textDepth/_processEntities/
-    // _compactMode to +0x4d); layout here is a strict prefix of it,
-    // so Consolidate-to-canonical must not truncate _compactMode.
+    // Upstream XMLPrinter head: XMLVisitor vptr + _elementJustOpened
+    // +0x04 (SealElementIfJustOpened @0x34db2c ldrb/strb [r3,#4]) +
+    // _stack DynArray<const char*,10> + _firstElement/_fp/_depth/
+    // _textDepth/_processEntities = 0x4d (lib_batch7_tinyxml2.cpp
+    // canonical tail). The _stack DynArray member is modelled as
+    // trivial bytes here as there: a DynArray member adds
+    // ctor/dtor cleanup emission that regressed CompactMode there
+    // (verified), so the tail is spelled in trivial fields at the
+    // upstream offsets, keeping sizeof(XMLPrinter)==0x4e and
+    // _compactMode at +0x4d in this TU too (was truncated to +0x04).
     bool _elementJustOpened; // +0x04
+    uint8_t pad05_[0x3c - 0x05]; // +0x05..0x3b (_stack blob + align)
+    bool _firstElement;         // +0x3c
+    uint8_t pad3d_[0x40 - 0x3d]; // +0x3d..0x3f (align _fp)
+    FILE *_fp;                   // +0x40
+    int _depth;                  // +0x44
+    int _textDepth;              // +0x48
+    bool _processEntities;       // +0x4c
+    bool _compactMode;           // +0x4d (CompactMode ldrb [r3,#0x4d])
 };
 
 // Consolidated VA ordering (this lane): XMLPrinter bodies
