@@ -2079,7 +2079,6 @@ void NetworkEth::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
         default: ;
         }
     }
-    (void)_a;
 }
 // Unannotated qt_metacall body + seed below mirror former TU
 // (IPA .part.1 trigger; bound copy races in moc_metacast.cpp).

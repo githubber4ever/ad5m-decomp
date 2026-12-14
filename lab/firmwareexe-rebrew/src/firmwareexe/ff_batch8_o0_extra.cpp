@@ -473,8 +473,6 @@ struct ProgressCtx {
 // SYMBOL: _ZN10ffupserver10progressCBEPvdddd
 int ffupserver::progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow)
 {
-    (void)ultotal;
-    (void)ulnow;
     ProgressCtx *p = (ProgressCtx *)clientp;
     if (p != 0) {
         if ((dltotal == 0.0 && dlnow == 0.0) || p->m_lastNow == dlnow) {

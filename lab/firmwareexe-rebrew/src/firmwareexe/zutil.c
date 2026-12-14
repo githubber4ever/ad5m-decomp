@@ -23,7 +23,7 @@ unsigned long zlibCompileFlags(void)
 {
     unsigned long flags = 0;
 
-    switch ((int)(sizeof(unsigned int))) {
+    switch ((int)sizeof(unsigned int)) {
         case 2: break;
         case 4: flags += 1; break;
         case 8: flags += 2; break;

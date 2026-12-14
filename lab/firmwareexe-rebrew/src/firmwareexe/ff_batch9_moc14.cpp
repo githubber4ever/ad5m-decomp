@@ -75,7 +75,6 @@ void NetworkEth::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
         default: ;
         }
     }
-    (void)_a;
 }
 // IPA-load-bearing duplicate (bound copy in moc_metacast.cpp);
 // removing collapses .part.1 split to size-mismatch.
