@@ -39,8 +39,37 @@
 // std::function is unavailable (canonical siblings ff_batch8_ffsdk2 /
 // ff_batch10_o0_sdk2 carry -std=gnu++11). Callback members below are
 // 16B std::function-sized slots; see UpdateServerImpl comment.
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <fcntl.h>
+#include <unistd.h>
 
-struct StatusRsp;
+// Canonical StatusRspData/StatusRsp per ff_batch8_structs.cpp
+// (parseRsp @0x002c930c layout; sizeof 0x14/0x2c). Declared (not
+// defined) here: reportStatus calls their stock C1/D1 symbols.
+struct StatusRspData {
+    std::string jobId;      // +0x00
+    std::string gcodePath;  // +0x04
+    std::string gcodeName;  // +0x08
+    std::string tmpModel;   // +0x0c
+    std::string support;    // +0x10 (sizeof = 0x14)
+    StatusRspData();
+    ~StatusRspData();
+};
+
+struct StatusRsp {
+    std::string registrationCode;  // +0x00
+    std::string authToken;         // +0x04
+    std::string printerName;       // +0x08
+    int errorCode;                 // +0x0c
+    std::string message;           // +0x10
+    std::string command;           // +0x14
+    StatusRspData data;            // +0x18 (sizeof = 0x2c)
+    StatusRsp();
+    ~StatusRsp();
+};
 
 // Canonical head types per ff_batch8_structs.cpp (the evidenced
 // member names there: PrinterInfo keys from registerPrinter JSON
@@ -107,10 +136,21 @@ struct PrinterStatus {
     std::string message;           // +0x18
     StatusDetail detail;           // +0x1c (0x70)
     std::string snapshot;          // +0x8c (sizeof = 0x90)
+    PrinterStatus(const PrinterStatus &other);
+    ~PrinterStatus();
 };
 typedef char PrinterStatus_size_must_be_0x90[sizeof(PrinterStatus) == 0x90 ? 1 : -1];
 
-class NetworkManager;
+// ::NetworkManager (global, distinct from ffupserver::NetworkManager
+// below): only post() is called in this TU (reportStatus @0x2c80e8).
+class NetworkManager {
+public:
+    int post(const std::string &url, const std::vector<std::string> &headers,
+             const std::string &body, std::string &resp);
+};
+
+void status2json(const PrinterStatus &status, std::string &out);
+void parseRsp(std::string &rsp, StatusRsp &out);
 
 class CloudClient {
 public:
@@ -148,7 +188,15 @@ public:
 
     int doNotify(StatusRsp *rsp);
     int doConnectionStatusNotify();
+    int updateSnapshot(const std::string &path);
+    int reportStatus(const PrinterStatus &status);
+    int generateSnapshot();
+    std::string snapshot();
+    int getConnectionStatus(bool &status);
+    int setConnectionStatus(bool status);
 };
+
+int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std::string &ret);
 
 // ADDRESS: FIRMWAREEXE 0x002c7fdc
 // SYMBOL: _ZN11CloudClient8doNotifyEP9StatusRsp
@@ -167,6 +215,82 @@ int CloudClient::doConnectionStatusNotify()
     if (m_connCb != 0) {
         m_connCb(m_connCtx);
     }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002c80e8
+// SYMBOL: _ZN11CloudClient12reportStatusERK13PrinterStatus
+int CloudClient::reportStatus(const PrinterStatus &status)
+{
+    std::vector<std::string> headers;
+    headers.push_back("Content-Type: application/json");
+    std::string url = m_baseUrl + "/printer/status";
+    StatusRsp rsp;
+    std::string resp;
+    std::string body;
+    PrinterStatus copy(status);
+    if (generateSnapshot() == 0) {
+        copy.snapshot = snapshot();
+    }
+    status2json(copy, body);
+    int ret = m_netMgr->post(url, headers, body, resp);
+    if (ret == 0) {
+        bool connected;
+        getConnectionStatus(connected);
+        if (!connected) {
+            setConnectionStatus(true);
+            doConnectionStatusNotify();
+        }
+        parseRsp(resp, rsp);
+    } else {
+        bool connected;
+        getConnectionStatus(connected);
+        if (connected) {
+            setConnectionStatus(false);
+            doConnectionStatusNotify();
+        }
+    }
+    doNotify(&rsp);
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002c855c
+// SYMBOL: _ZN11CloudClient14updateSnapshotERKSs
+int CloudClient::updateSnapshot(const std::string &path)
+{
+    m_snapshot = "";
+    if (path.empty()) {
+        return 0;
+    }
+    int fd = open(path.c_str(), 0);
+    if (fd < 0) {
+        printf("open image file (%s) failed: %s\n", path.c_str(), strerror(errno));
+        return -1;
+    }
+    struct stat st;
+    if (fstat(fd, &st) < 0) {
+        printf("stat image file failed: %s\n", strerror(errno));
+        return -1;
+    }
+    long size = st.st_size;
+    ssize_t bytesRead = 0;
+    long offset = 0;
+    unsigned char *buf = new unsigned char[size + 1];
+    while (offset < size) {
+        bytesRead = read(fd, buf + offset, 4096);
+        if (bytesRead < 0) {
+            delete[] buf;
+            printf("stat image file failed: %s\n", strerror(errno));
+            return -1;
+        }
+        if (bytesRead == 0) {
+            break;
+        }
+        offset += bytesRead;
+    }
+    close(fd);
+    base64Encode(buf, offset, m_snapshot);
+    delete[] buf;
     return 0;
 }
 
