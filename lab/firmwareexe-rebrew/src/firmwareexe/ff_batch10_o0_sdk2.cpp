@@ -88,11 +88,30 @@ public:
     std::string asString() const;
 };
 
-class FastWriter {
+// Stock _ZTVN4Json10FastWriterE @0x6168d8 OBJECT 20B .rodata:
+// {0, _ZTIN4Json10FastWriterE @0x6169a0, D1 @0x1d3429, D0 @0x1d3495,
+// write @0x2c312d} -- FastWriter : Writer (jsoncpp.cpp canonical
+// spelling: virtual ~Writer()=0, virtual write()=0) with vptr +0x00,
+// document_ string +0x04, bools +0x08/+0x09/+0x0a, sizeof 12B (was
+// pad[3] with non-virtual dtor/write: same span, wrong vtable/type).
+// Callers here use a concrete FastWriter, so GCC still emits direct
+// C1/write/D1 calls (stock getCheckParamJson @0x2cd648: bl C1 @0x2cda70,
+// bl write @0x2cda84, bl D1 @0x2cda90); vtable stays external (key
+// function write() is defined in jsoncpp.cpp).
+class Writer {
 public:
-    uint32_t m_pad[3];
+    virtual ~Writer() = 0;
+    virtual std::string write(const Value &value) = 0;
+};
+
+class FastWriter : public Writer {
+public:
+    std::string document_;              // +0x04 (vptr +0x00 from Writer)
+    bool yamlCompatibilityEnabled_;     // +0x08
+    bool dropNullPlaceholders_;         // +0x09
+    bool omitEndingLineFeed_;           // +0x0a
     FastWriter();
-    ~FastWriter();
+    virtual ~FastWriter();
     std::string write(const Value &root);
 };
 
