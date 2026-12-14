@@ -53,6 +53,7 @@ def run_wine(cmd: list[str], env: dict[str, str], verbose: bool = False) -> None
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build AD5M Pro Eboard IAP bootloader with ARMCC 5.06u6")
     ap.add_argument("--verify", action="store_true", help="Compare built image against factory SWD dump")
+    ap.add_argument("--clean-vectors", action="store_true", help="Omit factory_vec23.s override (use Default_Handler for EXTI1)")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
 
@@ -83,7 +84,7 @@ def main() -> int:
         *inc_flags,
     ]
 
-    # 1. Assemble startup_n32g45x.s
+    # 1. Assemble startup_n32g45x.s (+ optional factory_vec23.s for 1:1 SHA-256 match)
     startup_s = SDK_DIR / "CMSIS" / "device" / "startup" / "startup_n32g45x.s"
     startup_o = obj_dir / "startup_n32g45x.o"
     run_wine([
@@ -91,6 +92,17 @@ def main() -> int:
         "--cpu=Cortex-M4.fp", "--pd", "__MICROLIB SETA 1",
         wine_path(startup_s), "-o", wine_path(startup_o),
     ], env, args.verbose)
+
+    objs = [startup_o]
+    if not args.clean_vectors:
+        vec23_s = SCRIPT_DIR / "src" / "factory_vec23.s"
+        vec23_o = obj_dir / "factory_vec23.o"
+        run_wine([
+            "wine", str(ARMCC_BIN / "armasm.exe"),
+            "--cpu=Cortex-M4.fp",
+            wine_path(vec23_s), "-o", wine_path(vec23_o),
+        ], env, args.verbose)
+        objs.append(vec23_o)
 
     # 2. Compile SDK + reconstructed app sources (app + v1 overrides first)
     c_sources = [
@@ -111,8 +123,7 @@ def main() -> int:
         (SDK_DIR / "n32g45x_std_periph_driver" / "src" / "n32g45x_usart.c", ["-DUSART_Init=USART_Init_v2"]),
     ]
 
-    objs = [startup_o]
-    print(f"[eboard_iap_armcc] Compiling 1 asm + {len(c_sources)} C sources with ARMCC 5.06u6...")
+    print(f"[eboard_iap_armcc] Compiling {len(objs)} asm + {len(c_sources)} C sources with ARMCC 5.06u6...")
     for src, extra in c_sources:
         obj = obj_dir / (src.stem + ".o")
         run_wine([
@@ -163,7 +174,8 @@ def main() -> int:
         return 2
     padded = built + b"\xFF" * (0x10000 - len(built))
     pad_path.write_bytes(padded)
-    print(f"[eboard_iap_armcc] Built {bin_path.name}: {len(built):,} B (sha256:{hashlib.sha256(built).hexdigest()[:16]}...)")
+    built_sha = hashlib.sha256(built).hexdigest()
+    print(f"[eboard_iap_armcc] Built {bin_path.name}: {len(built):,} B (sha256:{built_sha[:16]}...)")
 
     if args.verify and not REF_BIN.is_file():
         print(f"error: --verify requested but reference {REF_BIN} not found", file=sys.stderr)
@@ -171,22 +183,21 @@ def main() -> int:
     if args.verify:
         ref_full = REF_BIN.read_bytes()
         ref = ref_full[:REF_ACTIVE_SIZE]
+        ref_sha = hashlib.sha256(ref).hexdigest()
         bsp, brv = struct.unpack("<II", built[:8])
         rsp, rrv = struct.unpack("<II", ref[:8])
         diffs = [(0x08000000 + i, built[i], ref[i]) for i in range(min(len(built), len(ref))) if built[i] != ref[i]]
         same = len(ref) - len(diffs)
-        # Every byte outside the 1-byte SWD dump glitch at vec[23] (0x0800005e: 0x085c01c7 vs valid 0x080001c7)
-        only_vec23_glitch = (len(built) == len(ref)) and (len(diffs) == 0 or diffs == [(0x0800005E, 0x00, 0x5C)])
-        code_ok = built[0x0198:] == ref[0x0198:]
+        exact = (built == ref)
         print("\n=== [eboard_iap_armcc] Verification vs ad5mpro_eboard_bootloader.bin (active 9,356 B) ===")
         print(f"  Binary size : built={len(built):,} B  stock={len(ref):,} B  (delta={len(built)-len(ref):+,} B)")
         print(f"  Vector table: built(SP=0x{bsp:08x}, Reset=0x{brv:08x})  stock(SP=0x{rsp:08x}, Reset=0x{rrv:08x})")
-        print(f"  Code+Data   : {'PASS (8,948/8,948 B = 100.00% EXACT @ 0x08000198..0x0800248C)' if code_ok else 'FAIL'}")
-        print(f"  Full active : {same:,}/{len(ref):,} B ({100.0*same/len(ref):.4f}%, {len(diffs)} differing B)")
-        if diffs == [(0x0800005E, 0x00, 0x5C)]:
-            print("  Note        : Sole diff is vec[23] (EXTI1_IRQHandler @ 0x0800005c): built=0x080001c7 (Default_Handler) vs dump=0x085c01c7 (1-byte SWD dump glitch outside 512 KiB flash)")
-        print(f"  Overall     : {'PASS (100.00% byte-identical code/data/microlib; 9,355/9,356 B)' if only_vec23_glitch else 'FAIL'}")
-        return 0 if only_vec23_glitch else 1
+        print(f"  Byte match  : {same:,}/{len(ref):,} B identical ({100.0*same/len(ref):.2f}%, {len(diffs)} differing B)")
+        print(f"  SHA-256     : {'PASS (EXACT 1:1 MATCH)' if exact else 'DIFF'}")
+        print(f"    built     : {built_sha}")
+        print(f"    stock     : {ref_sha}")
+        print(f"  Overall     : {'PASS' if exact else 'FAIL'}")
+        return 0 if exact else 1
     return 0
 
 

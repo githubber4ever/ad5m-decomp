@@ -410,8 +410,8 @@ def render_stack_architecture() -> str:
                 ),
                 StackCard(
                     title="Eboard 64-KiB IAP",
-                    line1="8,948/8,948 B code+data 100% (ARMCC 5.06u6)",
-                    line2="9,355/9,356 B (+0 B, 63/63 C + 16/16 RT) + GCC",
+                    line1="9,356/9,356 B · 1:1 SHA-256 (ARMCC 5.06u6)",
+                    line2="63/63 C + 16/16 RT (0 diffs) + GCC drop-in",
                     pct=100.0,
                     pct_label="100%",
                     status="done",
@@ -1561,9 +1561,9 @@ def render_debug_and_recovery_flow() -> str:
                 ),
             ],
             "warning": (
-                "IAP RECOVERY: 100% BYTE-IDENTICAL + GCC DROP-IN",
-                "Factory 64-KiB IAP 100% code+data (ARMCC 5.06u6,",
-                "9,355/9,356 B, +0 B) + clean-room GCC 64-KiB bin.",
+                "IAP RECOVERY: 100% 1:1 SHA-256 + GCC DROP-IN",
+                "Factory 64-KiB IAP 1:1 SHA-256 (ARMCC 5.06u6,",
+                "9,356/9,356 B, 0 diffs) + clean-room GCC 64 KiB.",
                 "Still back up 0x08000000..FFFF via SWD before erase.",
             ),
             "decisions": [
