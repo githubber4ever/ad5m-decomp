@@ -44,6 +44,11 @@
 // 0x27b484..0x27b554, ZipImpl 0x27c450, StatusDetail 0x2ca0f0..0x2ca7b4,
 // ffupserver::UpdateServerImpl 0x2ce4b4. Keep -O0/-O2 separate.
 
+// ffsdk declarations (grouped; bodies below in strict VA order):
+// CommServer::CommListener, FileType/FileInfo/FileManager,
+// AsyncEntryListParam + asyncEntryListThread, minizip unzFile
+// externs, ZipImpl, Utils. Method declarations inside each class
+// follow the VA order of the bodies defined in this TU.
 namespace ffsdk {
 
 struct DeviceEvent;
@@ -131,16 +136,20 @@ public:
     std::string m_fileName; // +0x00
     unsigned long m_thread; // +0x04 (pthread_t, 4B on ARM32)
 
+    // Method declarations in the VA order of the bodies defined in
+    // this TU below (asyncEntryList 0x00273eb0 first), then
+    // sibling-TU declarations (exists/_removeDir defined in
+    // ffsdk.cpp / ff_batch8_ffsdk2.cpp).
+    int asyncEntryList(const std::function<void(int, const std::vector<FileInfo> &)> &cb, bool b0, bool b1, bool b2, const std::string &filter, const std::vector<std::string> &exts);
     static FileType type(const std::string &path);
-    static FileInfo makeFileInfo(const std::string &name, const struct stat &st);
-    static std::string filePath(const std::string &fullPath);
     static std::string fileName(const std::string &fullPath);
-    static bool exists(const std::string &path);
-    static int _removeDir(const std::string &path, bool keepRoot);
-    static int removeDir(const std::string &path, bool keepRoot);
+    static std::string filePath(const std::string &fullPath);
     static int mkdir(const std::string &path);
     static int remove(const std::string &path);
-    int asyncEntryList(const std::function<void(int, const std::vector<FileInfo> &)> &cb, bool b0, bool b1, bool b2, const std::string &filter, const std::vector<std::string> &exts);
+    static int removeDir(const std::string &path, bool keepRoot);
+    static FileInfo makeFileInfo(const std::string &name, const struct stat &st);
+    static bool exists(const std::string &path);
+    static int _removeDir(const std::string &path, bool keepRoot);
 };
 
 // Canonical per ff_batch8_o0_extra.cpp/ff_batch8_ffsdk.cpp/

@@ -5,25 +5,25 @@
 #include <string>
 #include <map>
 
-// TU layout (consolidated): Config (Config.cpp) definitions in strict
-// VA order 0x000ec934..0x000f747c (getInstance 0x000f747c directly
-// after initFlashCloudConfig 0x000f3e28, its stock neighbour); the
-// foreign-class tail (PolarClient/AppPostStatus/OrcaServer, sharing
-// the MainWindow singleton) follows all Config bodies, its VAs
-// 0x00168bfc..0x001e8174 postdating Config. Cross-file split of the
-// stock Config.cpp TU (siblings in ff_batch7_controllers.cpp etc.)
-// stays binding-owned (rebrew rehome out of scope); no VA moved
-// between files. All rows share this TU's stored -O2 flags (no Qt
-// include path; local stubs below mirror
-// ff_batch11_mainwindow.cpp). Bodies unchanged. Section grouping:
-// Config 0x000ec934..0x000f747c, then PolarClient/AppPostStatus/
-// OrcaServer tail sharing the MainWindow singleton. All tail class
-// declarations (GetConfigFile/MainWindow/OrcaServer/PolarClient/
-// AppPostStatus) are grouped before the tail bodies; bodies stay in
-// VA order (PolarClient, AppPostStatus dtor, OrcaServer). The
-// GetConfigFile declaration lives with that tail (m_cfg slot only;
-// no body/call in this TU -- configFile() stays in its owning TUs).
-// No function crosses files.
+// TU layout (class-owned consolidation, one section per owner):
+// Config (stock Config.cpp) declarations are listed in the VA order
+// of the bodies defined here, 0x000ec934..0x000f747c (getInstance
+// 0x000f747c directly after initFlashCloudConfig 0x000f3e28, its
+// stock neighbour); Config bodies follow in strict VA order under a
+// single "// --- Config ---" banner. The foreign-class tail follows
+// all Config bodies, one section per owner in VA order
+// (PolarClient 0x00168bfc, AppPostStatus dtor 0x001d1bbc, OrcaServer
+// 0x001e80e4..0x001e8174), its VAs postdating Config. Its class
+// declarations are grouped before the tail bodies; bodies stay in
+// VA order. The GetConfigFile declaration lives with that tail
+// (m_cfg slot only; no body/call in this TU -- configFile() stays
+// in its owning TUs). Cross-file split of the stock Config.cpp TU
+// (siblings in ff_batch7_controllers.cpp etc.) stays binding-owned
+// (this TU layout change moves no VA between files; rebrew rehome
+// out of scope for this pass). All rows share this TU's stored -O2
+// flags (no Qt include path; local stubs below mirror
+// ff_batch11_mainwindow.cpp). Bodies unchanged; no function
+// crosses files.
 // Binding ledger: 51 ADDRESS rows here vs 46 file=-bound toml rows
 // -- initLogConfig/getSelectExtruderTemp/setOffsetBuild/
 // getOffsetBuild are SIZE_MISMATCH orphan rows (no file= binding,
@@ -417,42 +417,73 @@ public:
     };
     ffsdk::Mutex m_mutex; // +0x2f0 (last member; lock/unlock take this address)
 
-    static Config *getInstance();
+    // Method declarations in the VA order of the bodies defined in
+    // this TU below (0x000ec934..0x000f747c), then declarations for
+    // sibling-TU bodies (ff_batch8_config_get/set.cpp etc.). Config
+    // has no virtuals, so declaration order does not affect codegen.
+    void initRootConfig();
+    std::string getLogSaveDir();
     void initLogConfig();
-    int getLogLevel();
-    void setLogLevel(int v);
+    std::string getFileModifyTime();
+    std::string getSelectExtruder();
     int getSelectExtruderTemp();
-    int getOffsetBuild();
-    void setOffsetBuild(int v);
-
-    void writeToConfig();
-    Config();
+    void setExtruderCalibrationValue(double v);
     double getExtruderCalibrationValue();
-    void setFilamentType(int v);
+    void setPrinterTotalTime(int v);
+    void setCmdLastMsgId(unsigned long long v);
+    std::string getPrinterLanguage();
+    std::string getPrinterSerialNumber();
+    std::string getWebConsoleUser();
+    std::string getWebConsolePass();
+    void initWebConsoleConfig();
+    std::string getPrinterName();
+    void setXYZProtectTotalTime(int v);
+    std::string getFlashCloudRegCode();
+    std::string getFlashCloudServerUrl();
+    std::string getPolarCloudAccount();
+    std::string getPolarCloudPINCode();
+    std::string getPolarCloudSerialNo();
+    void initPolarCloudConfig();
+    std::string getPrinterOsCode();
+    std::string getPrinterOsToken();
+    void initPrinterosCloudConfig();
+    std::string getNetworkIp();
+    std::string getNetworkGateway();
+    std::string getNetworkNetmask();
+    std::string getNetworkDns();
+    void initNetworkConfig();
+    std::string getPrinterLocalName();
+    std::string getExtruderTypeInfo();
+    std::string getLanModeCode();
     void setFilament(std::string v);
     std::string getFilament();
-    void setPrinterTotalTime(int v);
-    void setXYZProtectTotalTime(int v);
-    void setExtruderCalibrationValue(double v);
-    void setCmdLastMsgId(unsigned long long v);
-    int getFilamentType();
+    void setFilamentType(int v);
     void initFilamentConfig();
     void setUserInfo(const std::string &name, const std::string &img);
     std::string getUserName();
     std::string getUserImage();
+    void initAppUserInfoConfig();
+    void setOffsetBuild(int v);
+    int getOffsetBuild();
+    std::string getFlashCloudAccount();
+    void initFlashCloudConfig();
+    static Config *getInstance();
+
+    // Sibling-TU declarations (bodies in ff_batch8_config_get.cpp /
+    // ff_batch8_config_set.cpp / ff_batch7_controllers.cpp etc.):
+    int getLogLevel();
+    void setLogLevel(int v);
+    void writeToConfig();
+    Config();
+    int getFilamentType();
     bool getWebConsoleFirst();
     void setWebConsoleFirst(bool v);
-    void initWebConsoleConfig();
     bool getPrinterOsStatus();
     void setPrinterOsStatus(bool v);
-    void initPrinterosCloudConfig();
-    void initAppUserInfoConfig();
     bool getPolarCloudStatus();
     void setPolarCloudStatus(bool v);
-    void initPolarCloudConfig();
     bool getFlashCloudStatus();
     void setFlashCloudStatus(bool v);
-    void initFlashCloudConfig();
     bool getWifiHotspotStatus();
     bool getWifiStationStatus();
     bool getEthernetStatus();
@@ -464,55 +495,30 @@ public:
     void setNetworkUdhcpcStatus(bool v);
     void setNetworkManualStatus(bool v);
     void setLanModeStatus(bool v);
-    void initNetworkConfig();
-    void initRootConfig();
     bool getCameraVideoStatus();
     void setLogSaveDir(const std::string &v);
-    std::string getLogSaveDir();
     void setFileModifyTime(const std::string &v);
-    std::string getFileModifyTime();
     void setSelectExtruder(const std::string &v);
-    std::string getSelectExtruder();
     void setPrinterLanguage(const std::string &v);
-    std::string getPrinterLanguage();
     void setPrinterSerialNumber(const std::string &v);
-    std::string getPrinterSerialNumber();
     void setPrinterName(const std::string &v);
-    std::string getPrinterName();
     void setFlashCloudRegCode(const std::string &v);
-    std::string getFlashCloudRegCode();
     void setFlashCloudServerUrl(const std::string &v);
-    std::string getFlashCloudServerUrl();
     void setPolarCloudAccount(const std::string &v);
-    std::string getPolarCloudAccount();
     void setPolarCloudPINCode(const std::string &v);
-    std::string getPolarCloudPINCode();
     void setPolarCloudSerialNo(const std::string &v);
-    std::string getPolarCloudSerialNo();
     void setPrinterLocalName(const std::string &v);
-    std::string getPrinterLocalName();
     void setExtruderTypeInfo(const std::string &v);
-    std::string getExtruderTypeInfo();
     void setLanModeCode(const std::string &v);
-    std::string getLanModeCode();
     void setFlashCloudAccount(const std::string &v);
-    std::string getFlashCloudAccount();
     void setWebConsoleUser(const std::string &v);
-    std::string getWebConsoleUser();
     void setWebConsolePass(const std::string &v);
-    std::string getWebConsolePass();
     void setPrinterOsCode(const std::string &v);
-    std::string getPrinterOsCode();
     void setPrinterOsToken(const std::string &v);
-    std::string getPrinterOsToken();
     void setNetworkIp(const std::string &v);
-    std::string getNetworkIp();
     void setNetworkGateway(const std::string &v);
-    std::string getNetworkGateway();
     void setNetworkNetmask(const std::string &v);
-    std::string getNetworkNetmask();
     void setNetworkDns(const std::string &v);
-    std::string getNetworkDns();
 };
 
 Config *Config::m_singletonConfig;
@@ -534,6 +540,7 @@ static void __attribute__((used)) touch_config_bss_pad()
     config_bss_pad_before_guard[0] = 1;
 }
 
+// --- Config (0x000ec934..0x000f747c) ---
 // ADDRESS: FIRMWAREEXE 0x000ec934
 void Config::initRootConfig()
 {
@@ -1273,7 +1280,9 @@ Config *Config::getInstance()
     return m_singletonConfig;
 }
 
-// --- Foreign-class tail (decls only; bodies in VA order below) ---
+// ============================================================
+// Foreign-class tail (decls only; bodies in VA order below)
+// ============================================================
 class GetConfigFile {
 public:
     // Binary singleton is _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
@@ -1413,6 +1422,7 @@ int PolarClient::sendCancelStatus()
     return 0;
 }
 
+// --- AppPostStatus (0x001d1bbc) ---
 // ADDRESS: FIRMWAREEXE 0x001d1bbc
 // SYMBOL: _ZN13AppPostStatusD1Ev
 AppPostStatus::~AppPostStatus() {}
