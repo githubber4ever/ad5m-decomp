@@ -120,11 +120,18 @@ public:
 
 // Qt 4.8.6 meta-object evidence (firmwareExe .symtab, .rodata sec15):
 // qt_meta_stringdata_SetFanDialog @0x3e19f8, 115B; qt_meta_data_SetFanDialog
-// @0x3e1a6c, 140B: header [6,0,0,0,4,14,0] (mo0 revision 6, methods=4 at
-// word 4), 4 records (name 14/38/62/90, argc=0, flags=13) in stringdata
-// order. _ZTV12SetFanDialog @0x3e1b18, 264B:
-// metaObject@0x26d984, qt_metacast@0x26d9c0, qt_metacall@0x26d9ec,
-// D1@0x19a7ec, D0@0x19a994. qt_static_metacall .part.0 @0x26d998:
+// @0x3e1a6c, 140B: header words [6,0,0,0,4,14,0,0,0,0,0,0,0,0]
+// (revision 6, methodCount=4 at word4, methodsOffset=14 at word5,
+// signalCount=0 at word13), then 4 method records of 5 words at
+// word14: (name,tag,tag,tag,flags) = (14/38/62/90,13,13,13,8) in
+// stringdata order -- 13 is the "" string offset (tag/params, the
+// () signatures carry no args), 8 is the private-slot flags word;
+// terminator 0 at word34. Vtable words carry the Thumb bit, so
+// _ZTV12SetFanDialog @0x3e1b18, 264B raw entries are
+// metaObject@0x26d985, qt_metacast@0x26d9c1, qt_metacall@0x26d9ed,
+// D1@0x19a7ed, D0@0x19a995 (symtab VAs 0x26d985/0x19a7ed/...;
+// even forms 0x26d984/.../0x19a994 in the block above without the
+// bit are the same slots). qt_static_metacall .part.0 @0x26d999:
 // cmp r1,#3; tbb -> on_chamberDec/Inc/clearFanSwitch/toolButton (cases 0..3,
 // matching qt_meta_data order + switch below). Indices must not be
 // reordered without updating qt_meta_data_* in the moc TU.

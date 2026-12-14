@@ -41,7 +41,7 @@
 // offset-to-top -8 and _ZThn8_ D1/D0 thunks (@0x3da328/@0x3da32c).
 // Primary vtable @0x3da2f8: [0, _ZTI, metaObject@0x26a4ad,
 // qt_metacast@0x26a8e1, qt_metacall@0x26a921, D1@0xffb61, D0@0xffc49,
-// ...QtGui event slots..., cmdReceived@0x101d05, D0-thunk-target
+// ...QtGui event slots..., cmdReceived@0x101d05, dataReceived
 // 0xffc65] then secondary [-8, _ZTI, _ZThn8 D1/D0, _ZThn8 cmdReceived,
 // _ZThn8 dataReceived, CommListener::deviceEvent, cmd_default].
 // QObject stub must carry metaObject/qt_metacast/qt_metacall before
@@ -67,7 +67,7 @@ public:
     // Stock primary _ZTV14ServerListener @0x3da2f8 (96B): after
     // D1/D0 come QObject event/eventFilter/timerEvent/childEvent/
     // customEvent/connectNotify/disconnectNotify, then
-    // cmdReceived@0x101d05 and D0-thunk target @0xffc65. Without
+    // cmdReceived@0x101d05 and dataReceived @0xffc65. Without
     // these, this TU emitted a 68B vtable (cmdReceived 7 slots
     // early); cf. polar_flash_client.cpp same fix.
     virtual bool event(QEvent *);
