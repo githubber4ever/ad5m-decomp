@@ -42,15 +42,19 @@ public:
     // QDialog base is 0x14, so ui lands at +0x14 with no pad.
     // Member types are forward-declared pointer stubs matching
     // the canonical TUs (Ui::Home full type in ff_batch7_ui2.cpp);
-    // +0x24/+0x25 bool toggles (ctor strb 1 @0x00064886/@0x0006488e,
-    // getTemperature toggle @0x00061ade) have no evidenced name.
+    // +0x24/+0x25 TVOC gif shown-flags: entry ldrb +0x24 @0x6171e
+    // gates green branch (+0x24=0/+0x25=1 @0x61cfc/@0x61d04, loads
+    // tvoc_green.gif @0x39df94) vs orange branch (+0x25=0/+0x24=1
+    // @0x61ade/@0x61ae6, loads tvoc_orange.gif @0x39e088); canonical
+    // Print pair m_tvocOrangeShown/m_tvocGreenShown (checkTvocFan
+    // @0x12f140 loads same two gifs into +0xb4/+0xb5).
 private:
     Ui::Home *ui;           // +0x14 Ui::Home* (ctor str [r4,#20]; Ui::Home setupUi @0x65780)
     SerialObject *m_serial; // +0x18 SerialObject* (getInstance store; ff_batch10_ui_core.cpp m_serial +0x18)
     SetTempType m_tempType; // +0x1c SetTempType (TEMP_EXTRUDER_L=2/TEMP_PLATFORM=3; ctor stores 0 @0x64884)
     QMovie *m_movie;        // +0x20 QMovie* (ctor new+store; ~Home stop/delete @0x000623d8)
-    bool field_0x24; // +0x24 (ctor strb 1; getTemperature toggle, unnamed in binary)
-    bool field_0x25; // +0x25 (ctor strb 1; getTemperature toggle, unnamed in binary)
+    bool m_tvocOrangeShown; // +0x24 (ctor strb 1 @0x64886; getTemperature toggle @0x6171e/@0x61ae6/@0x61cfc)
+    bool m_tvocGreenShown;  // +0x25 (ctor strb 1 @0x6488e; getTemperature toggle @0x61ac6/@0x61ade/@0x61d04)
     uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28)
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   getTemperature()

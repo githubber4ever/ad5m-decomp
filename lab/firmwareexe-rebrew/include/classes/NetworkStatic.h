@@ -22,7 +22,14 @@ public:
     static NetworkStatic *instNetworkStatic;
     // Canonical layout (sizeof 0x24; ctor _ZN13NetworkStaticC1EP7QWidget
     // @0x00112c4c: Ui stored [this+0x14] @0x00112c70, strb
-    // [this+0x18]=1 @0x00112d9e, str [this+0x1c] @0x00112da8;
+    // [this+0x18]=1 @0x00112d9e, str [this+0x1c] @0x00112da8, strb
+    // [this+0x20] @0x00112de6 loads Config::getNetworkManualStatus()
+    // return byte (call @0x00112dd6) into +0x20; eventFilter reads it
+    // back (ldr r1,[r3,#32] @0x00112394) to choose selector word
+    // 7 vs 9 for the masked line edit; settings_ui.cpp canonical
+    // m_inputEnabled/m_editType spellings kept — +0x20 word is the
+    // manual-status cache named for that getter, byte-width store
+    // is the bool return, tail pad absorbs the +0x21..+0x23 slack;
     // ff_batch11_dialogs.cpp / settings_ui.cpp). Vtable slot 6 is
     // the eventFilter override @0x001122e8 (see slot table below).
 private:
@@ -30,7 +37,8 @@ private:
     bool m_inputEnabled;      // +0x18 (ctor strb; setDisable/EnableInput)
     uint8_t pad_19[0x1c - 0x19]; // +0x19..+0x1b
     int m_editType;           // +0x1c (ctor str; sizeof = 0x24 with tail pad)
-    uint8_t pad_20[0x04];     // +0x20..+0x23
+    bool m_networkManualStatus; // +0x20 (ctor strb getNetworkManualStatus() @0x112de6; sizeof = 0x24 with tail pad)
+    uint8_t pad_21[0x03];     // +0x21..+0x23
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   receiveData(QString)
     //   slot:   on_switchStatic_clicked()

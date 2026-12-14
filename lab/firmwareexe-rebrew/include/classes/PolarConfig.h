@@ -27,8 +27,10 @@ public:
     // at +0x20/+0x24; getPolarCloudAccount() swapped into +0x20
     // @0x0015dc6c / setPolarCloudAccount(this+0x20) @0x0015d1ee,
     // getPolarCloudPINCode() into +0x24 @0x0015dcbe (settings_ui.cpp)).
-    // +0x18 word zeroed in ctor (@0x0015dbcc/@0x0015ddb8), +0x1c never
-    // stored in ctor/~PolarConfig, so +0x18..+0x1f stay one pad slot.
+    // +0x18 is a single int/bool word (str r1=0 [r4,#24]
+    // @0x15dbcc, zeroed [r4,#24] @0x15ddb8); +0x1c never stored in
+    // ctor @0x15da38..0x15e038 nor D1 @0x15ca28 (only ui+0x1c read
+    // in polarSwitch-path), so +0x18..+0x1f stay one pad slot.
     // Vtable slot 6 is the eventFilter override @0x0015c66c.
 private:
     Ui::PolarConfig *ui; // +0x14 Ui::PolarConfig* (setupUi @0x15e038)
