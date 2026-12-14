@@ -185,7 +185,8 @@ struct Ui_NetworkHot {
 // ff_batch7_extra.cpp / ff_batch9_final_o2.cpp: all decls above,
 // only ADDRESS/SYMBOL bodies follow. Cross-file consolidation of these 5 rows
 // (Config/AppClient/NimManager clusters contiguous in .symtab:
-// Config 0xecb85.., AppClient 0x1b196d.., NimManager 0x255f49..)
+// Config 0x000ecb84 getManualEnvLock.., AppClient 0x001b196c clearJobId..,
+// NimManager 0x00255f48 doNimSendMsgCB..; even VAs, no Thumb bit)
 // is blocked on `rebrew source rehome` refusing C++ method names
 // (ff_batch7_app.cpp:33) and on -fno-builtin-bzero differing from
 // ff_batch10_net_cloud.cpp bulk flags; bodies/flags unchanged.)

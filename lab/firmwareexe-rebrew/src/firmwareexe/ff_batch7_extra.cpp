@@ -9,13 +9,15 @@
 #include <termios.h>
 
 // TU layout (consolidated): single -O2 (project-default) batch TU; all
-// class decls hoisted above, anchored bodies emitted in VA order grouped
+// class decls hoisted above, anchored bodies in strict VA order grouped
 // by owning class cluster (MqttManager::MqttCallback 0x43004,
-// MainWindow/cameraOpThread 0x4583c..0x524ac, SerialObject 0xb6670,
-// PreBuild 0x9f494, NetworkWifi 0xdc76c, Config/GetConfigFile
-// 0xecb18..0xf8358, filament dialogs 0x119654..0x1a6a58, FanRunInfo
-// 0x184b3c, MachineInfo 0x19ed7c, VideoNetwork 0x20f8f0, OssLogUploader
-// 0x25d71c). Original per-class TUs (firmwareExe .rodata source
+// MainWindow/cameraOpThread 0x4583c..0x524ac, PreBuild 0x9f494,
+// SerialObject 0xb6670, NetworkWifi 0xdc76c, Config/GetConfigFile
+// 0xecb18..0xf8358, SelectFilament/LoadFilament 0x119654..0x11b90c,
+// FanRunInfo 0x184b3c..0x184b60, GuiderFilament 0x18d88c,
+// MachineInfo 0x19ed7c, ChangeFilament 0x1a6a58, VideoNetwork
+// 0x20f8f0..0x20f904, OssLogUploader 0x25d71c). Original per-class TUs
+// (firmwareExe .rodata source
 // strings via `rebrew source units`: ../source/mainWindow.cpp,
 // ../source/UI/moreInfo.cpp, ../source/UI/settings.cpp,
 // ../source/app/appClient.cpp, ../source/UI/networkWifi.cpp,
