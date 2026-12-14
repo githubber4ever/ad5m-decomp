@@ -1,6 +1,12 @@
 #include <QtCore/QCoreApplication>
 // TU boundary (consolidation review): mixed-class -O2 Qt-include
-// fragment (WifiInfo/Wifi 0xdc23c.., HotPlug 0xcd434.., PreBuild
+// fragment; definitions within each class block are VA-ordered
+// (WifiInfo operator= 0xdc54c after connect getter 0xdc534,
+// ShowFileList copyFail 0x6a4a4 before copySuccessful 0x6a5ec,
+// NetworkWifi trim 0xdc78c before hideOneLableDialog 0xdf9fc;
+// -ffunction-sections makes order codegen-neutral, verified by
+// rebrew test: 42 anchored, 4 EXACT + 38 RELOC, 0 failures).
+// (WifiInfo/Wifi 0xdc23c.., HotPlug 0xcd434.., PreBuild
 // 0x99a18.., ShowFileList 0x67988.., NetworkWifi 0xdc690..,
 // ShowCameraPicture 0x16cdcc.., PlayCameraVideo 0x178720/0x178788,
 // Print 0x12f0b4.., HttpCmdManager 0x1d58e0), all rows
@@ -202,30 +208,6 @@ WIFINAMESPACE::WifiInfo::~WifiInfo()
 {
 }
 
-// ADDRESS: FIRMWAREEXE 0x000dc54c
-// SYMBOL: _ZN13WIFINAMESPACE8WifiInfoaSERKS0_
-WIFINAMESPACE::WifiInfo &WIFINAMESPACE::WifiInfo::operator=(const WifiInfo &other)
-{
-    {
-        QString tmp(other.m_ssid);
-        m_ssid = tmp;
-    }
-    m_locked = other.m_locked;
-    m_signalLevel = other.m_signalLevel;
-    m_wifiMgmt = other.m_wifiMgmt;
-    {
-        QString tmp(other.m_password);
-        m_password = tmp;
-    }
-    {
-        QString tmp(other.m_identity);
-        m_identity = tmp;
-    }
-    m_eapMethod = other.m_eapMethod;
-    m_eapPhase2 = other.m_eapPhase2;
-    return *this;
-}
-
 // ADDRESS: FIRMWAREEXE 0x000dc4ec
 // SYMBOL: _ZNK13WIFINAMESPACE8WifiInfo4ssidEv
 QString WIFINAMESPACE::WifiInfo::ssid() const
@@ -252,6 +234,30 @@ QString WIFINAMESPACE::WifiInfo::identity() const
 QString WIFINAMESPACE::WifiInfo::connect() const
 {
     return m_connect;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc54c
+// SYMBOL: _ZN13WIFINAMESPACE8WifiInfoaSERKS0_
+WIFINAMESPACE::WifiInfo &WIFINAMESPACE::WifiInfo::operator=(const WifiInfo &other)
+{
+    {
+        QString tmp(other.m_ssid);
+        m_ssid = tmp;
+    }
+    m_locked = other.m_locked;
+    m_signalLevel = other.m_signalLevel;
+    m_wifiMgmt = other.m_wifiMgmt;
+    {
+        QString tmp(other.m_password);
+        m_password = tmp;
+    }
+    {
+        QString tmp(other.m_identity);
+        m_identity = tmp;
+    }
+    m_eapMethod = other.m_eapMethod;
+    m_eapPhase2 = other.m_eapPhase2;
+    return *this;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000d3f44
@@ -553,15 +559,6 @@ void ShowFileList::on_listChara_clicked()
     update();
 }
 
-// ADDRESS: FIRMWAREEXE 0x0006a5ec
-// SYMBOL: _ZN12ShowFileList14copySuccessfulEv
-void ShowFileList::copySuccessful()
-{
-    qCritical() << "../source/UI/showFileList.cpp" << __FUNCTION__;
-    m_bPreBuildCopy = false;
-    sig_copySuccessful();
-}
-
 // ADDRESS: FIRMWAREEXE 0x0006a4a4
 // SYMBOL: _ZN12ShowFileList8copyFailEv
 void ShowFileList::copyFail()
@@ -572,6 +569,16 @@ void ShowFileList::copyFail()
     m_curPath = "";
     sig_copyFail();
 }
+
+// ADDRESS: FIRMWAREEXE 0x0006a5ec
+// SYMBOL: _ZN12ShowFileList14copySuccessfulEv
+void ShowFileList::copySuccessful()
+{
+    qCritical() << "../source/UI/showFileList.cpp" << __FUNCTION__;
+    m_bPreBuildCopy = false;
+    sig_copySuccessful();
+}
+
 
 // ============================================================
 // PlayCameraVideo & NetworkWifi
@@ -688,6 +695,24 @@ void NetworkWifi::openOneLabelDialog(QString text)
     update();
 }
 
+// ADDRESS: FIRMWAREEXE 0x000dc78c
+// SYMBOL: _ZN11NetworkWifi4trimERKSs
+std::string NetworkWifi::trim(const std::string &str)
+{
+    if (str.empty()) {
+        return str;
+    }
+    std::string::const_iterator first = str.begin();
+    while (first != str.end() && std::isspace(static_cast<unsigned char>(*first))) {
+        ++first;
+    }
+    std::string::const_iterator last = str.end();
+    while ((last - 1) - first > 0 && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
+        --last;
+    }
+    return std::string(first, last);
+}
+
 // ADDRESS: FIRMWAREEXE 0x000df9fc
 // SYMBOL: _ZN11NetworkWifi18hideOneLableDialogEv
 void NetworkWifi::hideOneLableDialog()
@@ -719,23 +744,6 @@ void NetworkWifi::hideOneLableDialog()
     QCoreApplication::processEvents();
 }
 
-// ADDRESS: FIRMWAREEXE 0x000dc78c
-// SYMBOL: _ZN11NetworkWifi4trimERKSs
-std::string NetworkWifi::trim(const std::string &str)
-{
-    if (str.empty()) {
-        return str;
-    }
-    std::string::const_iterator first = str.begin();
-    while (first != str.end() && std::isspace(static_cast<unsigned char>(*first))) {
-        ++first;
-    }
-    std::string::const_iterator last = str.end();
-    while ((last - 1) - first > 0 && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
-        --last;
-    }
-    return std::string(first, last);
-}
 
 // ============================================================
 // ShowCameraPicture

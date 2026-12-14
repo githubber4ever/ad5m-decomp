@@ -15,6 +15,13 @@
 // ff_batch10_ui_core.cpp / ff_batch11_print_wifi.cpp have been
 // removed (verified: no other definition of these symbols in
 // those TUs); the single anchored copies here are canonical.
+// Consolidation blocked (re-probed): `rebrew source rehome
+// 0x449e0=<dest>.cpp --dry-run` refuses C++ methods
+// ("does not define MainWindow::guiderPrintResult"), so these
+// five -O2 stub-Qt bodies cannot move to ff_batch11_mainwindow.cpp
+// (Qt-include TU, different cflags) or ff_batch11_print_wifi.cpp
+// (-ffunction-sections Qt) until rehome handles .cpp methods and
+// rebrew-functions.toml rebinding is in scope.
 class QObject {
 public:
     virtual ~QObject();
