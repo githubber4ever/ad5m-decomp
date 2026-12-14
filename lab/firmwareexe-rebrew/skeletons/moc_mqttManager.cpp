@@ -1,5 +1,5 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_mqttManager.cpp'
- * Total: 15 funcs (1,196 B), unmatched: 2 funcs (1,070 B remaining
+ * Total: 15 funcs (1,196 B), unmatched: 2 funcs (178 B remaining
  * per tu-coverage.txt, 13/15 matched)
  * Consolidation (lane-17, re-verified 2026-12-14): both unmatched
  * rows are generated glue -- _GLOBAL__sub_I static-init (110 B) and
