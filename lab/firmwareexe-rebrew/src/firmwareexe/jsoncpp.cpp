@@ -423,6 +423,14 @@ Json::RuntimeError::RuntimeError(const std::string &msg)
 {
 }
 
+// ADDRESS: FIRMWAREEXE 0x002b62e0
+// SYMBOL: _ZN4Json10LogicErrorD2Ev
+Json::LogicError::~LogicError() throw() {}
+
+// ADDRESS: FIRMWAREEXE 0x002b6330
+// SYMBOL: _ZN4Json12RuntimeErrorD2Ev
+Json::RuntimeError::~RuntimeError() throw() {}
+
 // ADDRESS: FIRMWAREEXE 0x002adde8
 // SYMBOL: _ZN4Json5Value11CommentInfoC2Ev
 Json::Value::CommentInfo::CommentInfo()
@@ -1378,6 +1386,13 @@ Json::OurFeatures Json::OurFeatures::all()
 // +0x08/+0x09/+0x0a. write() 0x002c312c does document_.clear()
 // (this+4), writeValue(...), then appends '\n' at [this+10] check.
 // Former pad0[0x04] here mimicked document_ (0x04 COW string).
+class StreamWriter {
+public:
+    StreamWriter();
+    virtual ~StreamWriter();
+    void *document_; // +0x04 (0x04 COW string)
+};
+
 class Writer {
 public:
     Writer();
@@ -1423,6 +1438,13 @@ void Json::FastWriter::dropNullPlaceholders()
 void Json::FastWriter::omitEndingLineFeed()
 {
     omitEndingLineFeed_ = true;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002c5d54
+// SYMBOL: _ZN4Json12StreamWriterC2Ev
+Json::StreamWriter::StreamWriter()
+    : document_(0)
+{
 }
 
 
