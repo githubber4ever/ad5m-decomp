@@ -315,6 +315,10 @@ def build_ext4_image(
         raise ValueError(f"Unsupported ext4 block size: {block_size!r}")
     # ext4 volume labels are at most 16 bytes; mke2fs would silently
     # truncate a longer label, so reject it instead of losing data.
+    # Strict str: bytes/None label would raise AttributeError on
+    # .encode() below, bypassing the ValueError callers handle.
+    if not isinstance(label, str):
+        raise ValueError(f"ext4 label must be a string: {label!r}")
     if len(label.encode("utf-8")) > 16:
         raise ValueError(f"ext4 label exceeds 16 bytes: {label!r}")
     # ext4 ctime is a 32-bit epoch; an out-of-range fake_time would wrap
@@ -325,7 +329,14 @@ def build_ext4_image(
         raise ValueError(f"fake_time out of range (0..4294967295): {fake_time!r}")
 
     # Validate UUID format before mutating the caller's source tree.
-    canonical_uuid = str(uuid.UUID(fs_uuid))
+    # Strict str: uuid.UUID(int/bytes/None) raises AttributeError/TypeError,
+    # bypassing the ValueError callers handle for a malformed UUID string.
+    if not isinstance(fs_uuid, str):
+        raise ValueError(f"UUID must be a string: {fs_uuid!r}")
+    try:
+        canonical_uuid = str(uuid.UUID(fs_uuid))
+    except ValueError:
+        raise ValueError(f"Invalid UUID: {fs_uuid!r}") from None
 
     if normalize_timestamps:
         try:
