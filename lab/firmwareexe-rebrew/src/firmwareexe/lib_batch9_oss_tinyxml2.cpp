@@ -90,7 +90,8 @@ class XMLVisitor;
 // GLOBAL HIDDEN OBJECT sec25. Sibling fragments tinyxml2.cpp
 // (0x0034e018..0x0034e95c, -O0) and tinyxml2_extra.cpp hold other VAs
 // at compatible -O0 but are outside this run's allowed paths, so
-// cross-file merge/rebind is blocked; bodies stay class-grouped here.
+// cross-file merge/rebind is blocked; bodies stay in VA order here
+// (class-grouped only where the stock TU was already contiguous, above).
 // Never merge -O0 tinyxml2 with -O2 Qt TUs.
 // Consolidation: rename to tinyxml2_oss.cpp needs a new file +
 // toml rebind (10 sourceless rows above) outside allowed paths;

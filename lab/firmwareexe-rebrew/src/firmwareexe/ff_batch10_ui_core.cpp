@@ -468,8 +468,6 @@ public:
     void doTranslationLabel();
 };
 
-class Print;
-
 enum APIType {
     API_TYPE_0 = 0
 };
@@ -766,6 +764,8 @@ public:
     static AutoCloseDialog *instAutoCloseDialog;
     AutoCloseDialog(QString text, int secs, QWidget *parent = 0);
 };
+
+class Print;
 
 class Print : public QDialog {
 public:

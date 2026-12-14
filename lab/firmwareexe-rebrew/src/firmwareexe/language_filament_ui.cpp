@@ -174,6 +174,42 @@ public:
 };
 }
 
+// Verified by RTTI (_ZTI14SelectFilament base == _ZTI7QDialog).
+// Ctor @0x001198ac: `movs r0,#44; _Znwj`, `str r0,[r4,#20]` stores
+// the `new Ui::SelectFilament` at +0x14, then
+// Ui_SelectFilament::setupUi(@0x00119af8) is called with
+// `ldr r0,[r4,#20]` -- ui at +0x14 proven, typed pointer-only here.
+class SelectFilament : public QDialog {
+public:
+    // +0x04..0x13: stub-QDialog-relative pad (stock Qt fields
+    // unmodelled); no body in this TU accesses this range.
+    uint8_t pad0[0x14 - sizeof(QDialog)];
+    Ui::SelectFilament *ui; // +0x14 (ctor str @0x1198d0, setupUi arg @0x1199c6)
+    int m_temp;            // +0x18 (str [this+0x18] in on_btn*_clicked, e.g. 220 @0x1195f0)
+    Filament_Type m_type;  // +0x1c (str [this+0x1c], e.g. 1 @0x1195f2); sizeof 0x20 (`movs r0,#32` @0x11f6be in UnloadFilament::on_showFilamentType_clicked)
+    // _ZN14SelectFilament18instSelectFilamentE @0x006a2068 (.bss, 4B);
+    // declaration-only here (printer_dialogs.cpp canonical decl).
+    static SelectFilament *instSelectFilament;
+
+    void confirmType(Filament_Type type, int temp);
+    void chooseFilamentFinished(Filament_Type type);
+    // Declared-only (bodies in ff_batch7_extra.cpp; mangled
+    // _ZN14SelectFilament12getTempValueEi @0x001196b0 stores
+    // [this,#24]/[this,#28] == m_temp/m_type, confirming offsets).
+    void getTempValue(int temp);
+    void on_defineType_clicked();
+
+    void on_btnPLA_clicked();
+    void on_btnPLA_CF_clicked();
+    void on_btnABS_clicked();
+    void on_btnPETG_clicked();
+    void on_btnPETG_CF_clicked();
+    void on_btnTPU_clicked();
+    void on_btnPC_clicked();
+    void on_btnPA_clicked();
+    void on_toolButton_clicked();
+};
+
 // Verified by RTTI (_ZTI8Language base == _ZTI7QDialog).
 // Head per ff_batch8_ui_dialogs.cpp canonical decl: ui at +0x14.
 // Ctor @0x00127154: `movs r0,#60; _Znwj` @0x12716a (sizeof
@@ -227,42 +263,6 @@ public:
     void on_btnRussian_clicked();
     void on_btnChineseTra_clicked();
     void on_btnPolish_clicked();
-    void on_toolButton_clicked();
-};
-
-// Verified by RTTI (_ZTI14SelectFilament base == _ZTI7QDialog).
-// Ctor @0x001198ac: `movs r0,#44; _Znwj`, `str r0,[r4,#20]` stores
-// the `new Ui::SelectFilament` at +0x14, then
-// Ui_SelectFilament::setupUi(@0x00119af8) is called with
-// `ldr r0,[r4,#20]` -- ui at +0x14 proven, typed pointer-only here.
-class SelectFilament : public QDialog {
-public:
-    // +0x04..0x13: stub-QDialog-relative pad (stock Qt fields
-    // unmodelled); no body in this TU accesses this range.
-    uint8_t pad0[0x14 - sizeof(QDialog)];
-    Ui::SelectFilament *ui; // +0x14 (ctor str @0x1198d0, setupUi arg @0x1199c6)
-    int m_temp;            // +0x18 (str [this+0x18] in on_btn*_clicked, e.g. 220 @0x1195f0)
-    Filament_Type m_type;  // +0x1c (str [this+0x1c], e.g. 1 @0x1195f2); sizeof 0x20 (`movs r0,#32` @0x11f6be in UnloadFilament::on_showFilamentType_clicked)
-    // _ZN14SelectFilament18instSelectFilamentE @0x006a2068 (.bss, 4B);
-    // declaration-only here (printer_dialogs.cpp canonical decl).
-    static SelectFilament *instSelectFilament;
-
-    void confirmType(Filament_Type type, int temp);
-    void chooseFilamentFinished(Filament_Type type);
-    // Declared-only (bodies in ff_batch7_extra.cpp; mangled
-    // _ZN14SelectFilament12getTempValueEi @0x001196b0 stores
-    // [this,#24]/[this,#28] == m_temp/m_type, confirming offsets).
-    void getTempValue(int temp);
-    void on_defineType_clicked();
-
-    void on_btnPLA_clicked();
-    void on_btnPLA_CF_clicked();
-    void on_btnABS_clicked();
-    void on_btnPETG_clicked();
-    void on_btnPETG_CF_clicked();
-    void on_btnTPU_clicked();
-    void on_btnPC_clicked();
-    void on_btnPA_clicked();
     void on_toolButton_clicked();
 };
 
