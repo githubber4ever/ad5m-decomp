@@ -201,6 +201,8 @@ public:
 #include <QtGui/QAbstractButton>
 #include <QtGui/QIcon>
 #include <QtGui/QPushButton>
+#include <QtGui/QToolButton>
+#include <QtGui/QMovie>
 
 // Stock: no global _Z9ICON_PATH; each original TU owns a file-local
 // _ZL9ICON_PATH (OBJECT LOCAL, size 4, sec 26/.bss; 173 copies in
@@ -281,14 +283,22 @@ public:
     // (.rodata), size 16 @0x3d2c20; superdata QMainWindow SMO.
     static const QMetaObject staticMetaObject;
     static MainWindow *instMainWindow;
-    // Sparse head per canonical main_window.cpp/ff_batch11_mainwindow.cpp
-    // MainWindow (+0x14 m_serial .. +0x26c m_pageMutex, +0x284..+0x2e8);
-    // this TU accesses only m_wifi/m_updateManager, so interior stays pad
-    // to preserve -O2 Qt codegen (typed interior would be layout-identical
-    // but unused here). m_updateMgr +0x2e4 per ff_batch8_ui_dialogs.cpp.
+    // Canonical interior per main_window.cpp/ff_batch11_mainwindow.cpp
+    // MainWindow (+0x14 m_serial .. +0x2e8 m_language). Only
+    // m_wifi/m_updateManager/m_networkIp are accessed here, but every
+    // slot below is pointer/word-sized at the canonical offset (ctor
+    // member-init order has no observable effect: MainWindow is only
+    // dereferenced through instMainWindow in this TU), so spelling the
+    // interior is layout-identical and codegen-neutral. Field types
+    // copied verbatim from canonical ff_batch11_mainwindow.cpp
+    // (m_printerStatusManager as canonical 4B PrinterStatusManager
+    // class there; m_updateMgr +0x2e4 per ff_batch8_ui_dialogs.cpp).
     uint8_t pad_14[0x1b0 - 0x14];
     WIFINAMESPACE::Wifi *m_wifi;    // 0x1b0
-    uint8_t pad_1b4[0x2e4 - 0x1b4];
+    uint8_t pad_1b4[0x1d8 - 0x1b4];
+    QString m_networkIp;            // 0x1d8 (main_window.cpp)
+    uint8_t pad_1dc[0x2e0 - 0x1dc];
+    void *m_flashClient;            // 0x2e0 (ff_batch11_mainwindow.cpp FlashClient*)
     UpdateManager *m_updateManager; // 0x2e4 (m_updateMgr in ff_batch8_ui_dialogs.cpp)
 
     QString getMainNetworkIp();
@@ -571,29 +581,59 @@ struct WaitTempArrive {
     QLabel *label; // 0x0c
 };
 
-struct Home { // Ui_Home::setupUi @0x65780 objectNames; pads are unaccessed widget slots
-    uint8_t pad_00[0x5c];
-    QPushButton *back; // 0x5c
-    QLabel *label_3;    // 0x60
-    QLabel *ipAddress;    // 0x64 "ipAddress" (Ui_Home::setupUi @0x65780)
-    QLabel *firmwareVersion;    // 0x68 "firmwareVersion" (setupUi @0x65780)
-    QLabel *label_15;    // 0x6c
-    QLabel *label_7;    // 0x70
-    QLabel *label_5;    // 0x74
-    QLabel *ram;    // 0x78 "ram" (setupUi @0x65780)
-    QLabel *label_14;    // 0x7c
-    uint8_t pad_80[0x84 - 0x80];
-    QLabel *label_9;    // 0x84
-    uint8_t pad_88[0x90 - 0x88];
-    QLabel *label_16;    // 0x90
-    uint8_t pad_94[0x98 - 0x94];
-    QLabel *label_17;    // 0x98
-    uint8_t pad_9c[0xa0 - 0x9c];
-    QLabel *label_18;    // 0xa0
-    uint8_t pad_a4[0xac - 0xa4];
-    QLabel *label_19;    // 0xac
-    uint8_t pad_b0[0xb4 - 0xb0];
-    QLabel *label_20;    // 0xb4
+struct Home { // Ui_Home::setupUi @0x65780 objectNames; ctor PLT per slot
+    // Canonical full Ui_Home per ff_batch7_ui2.cpp (setupUi @0x65780
+    // store+setObjectName per slot): former pad_00[0x5c] hid
+    // +0x00..+0x58, trailing pads hid volume/mac/printerModel/
+    // serialNo/timeUsage/filamentUsage/polar/flash. All slots are
+    // 4B pointers, so back/label_20 offsets (accessed in
+    // doTranslationLabel below) are unchanged.
+    QWidget *widgetOne;       // +0x00 "widgetOne" (QWidgetC1)
+    QWidget *widgetIdle;      // +0x04 "widgetIdle" (QWidgetC1)
+    QToolButton *btnMachine;  // +0x08 "btnMachine" (QToolButtonC1)
+    QLabel *btnMachineName;   // +0x0c "btnMachineName" (QLabelC1)
+    QPushButton *fileList;    // +0x10 "fileList" (QPushButtonC1)
+    QPushButton *remove;      // +0x14 "remove" (QPushButtonC1)
+    QPushButton *ossInfo;     // +0x18 "ossInfo" (QPushButtonC1)
+    QWidget *widgetADMPRO;    // +0x1c "widgetADMPRO" (QWidgetC1)
+    QToolButton *platform;    // +0x20 "platform" (QToolButtonC1)
+    QToolButton *extruderL;   // +0x24 "extruderL" (QToolButtonC1)
+    QToolButton *led;         // +0x28 "led" (QToolButtonC1)
+    QToolButton *info;        // +0x2c "info" (QToolButtonC1)
+    QLabel *fan;              // +0x30 "fan" (QLabelC1)
+    QLabel *extruderT;        // +0x34 "extruderT" (QLabelC1)
+    QLabel *bedT;             // +0x38 "bedT" (QLabelC1)
+    QWidget *widgetADM;       // +0x3c "widgetADM" (QWidgetC1)
+    QToolButton *platformAdm; // +0x40 "platformAdm" (QToolButtonC1)
+    QToolButton *extruderAdm; // +0x44 "extruderAdm" (QToolButtonC1)
+    QToolButton *infoAdm;     // +0x48 "infoAdm" (QToolButtonC1)
+    QLabel *extruderTAdm;     // +0x4c "extruderTAdm" (QLabelC1)
+    QLabel *bedTAdm;          // +0x50 "bedTAdm" (QLabelC1)
+    QWidget *widgetTwo;       // +0x54 "widgetTwo" (QWidgetC1)
+    QWidget *widget_9;        // +0x58 "widget_9" (QWidgetC1)
+    QToolButton *back;        // +0x5c "back" (QToolButtonC1, was mistyped QPushButton*)
+    QLabel *label_3;          // +0x60 "label_3"
+    QLabel *ipAddress;        // +0x64 "ipAddress" (Ui_Home::setupUi @0x65780)
+    QLabel *firmwareVersion;  // +0x68 "firmwareVersion" (setupUi @0x65780)
+    QLabel *label_15;         // +0x6c "label_15"
+    QLabel *label_7;          // +0x70 "label_7"
+    QLabel *label_5;          // +0x74 "label_5"
+    QLabel *ram;              // +0x78 "ram" (setupUi @0x65780)
+    QLabel *label_14;         // +0x7c "label_14"
+    QLabel *volume;           // +0x80 "volume" (QLabelC1)
+    QLabel *label_9;          // +0x84 "label_9"
+    QLabel *mac;              // +0x88 "mac" (QLabelC1)
+    QLabel *printerModel;     // +0x8c "printerModel" (QLabelC1)
+    QLabel *label_16;         // +0x90 "label_16"
+    QLabel *serialNo;         // +0x94 "serialNo" (QLabelC1)
+    QLabel *label_17;         // +0x98 "label_17"
+    QLabel *timeUsage;        // +0x9c "timeUsage" (QLabelC1)
+    QLabel *label_18;         // +0xa0 "label_18"
+    QLabel *filamentUsage;    // +0xa4 "filamentUsage" (QLabelC1)
+    QLabel *polar;            // +0xa8 "polar" (QLabelC1)
+    QLabel *label_19;         // +0xac "label_19"
+    QLabel *flash;            // +0xb0 "flash" (QLabelC1)
+    QLabel *label_20;         // +0xb4 "label_20"
 };
 
 } // namespace Ui
@@ -897,10 +937,24 @@ public:
         return staticMetaObject.tr(s, c);
     }
 
-    uint8_t pad_14[0x1d - 0x14];
-    bool m_isForce;               // 0x1d
+    // Canonical interior per ff_batch8_ui_dialogs.cpp UpdateMainDialog
+    // (ctor _ZN16UpdateMainDialogC1EbbP7QWidget @0x183300: m_serial
+    // str +0x14, QMovie new/C1 str +0x18, bool arg1 strb +0x1c, arg2
+    // strb +0x1d, ui new str +0x20, gates strb +0x24/+0x25, QTimer
+    // new str +0x28, m_first strb +0x2c). Pointer/bool slots split
+    // former pad_14/pad_1e at identical offsets; this TU accesses
+    // ui/m_isForce/m_timer only (timer at canonical +0x28), so
+    // -O2 codegen is unchanged.
+    uint8_t pad_1c[0x1c - 0x14];
+    bool m_field1c;               // +0x1c (ctor bool arg1; no meta/UI name evidence)
+    bool m_isForce;               // +0x1d (ctor arg2; updateBtn ldrb [this,#0x1d] @0x181b0c)
     uint8_t pad_1e[0x20 - 0x1e];
-    Ui::UpdateMainDialog *ui;     // 0x20
+    Ui::UpdateMainDialog *ui;     // +0x20
+    bool m_showProgressBar;       // +0x24 (updateProcess sig_showProgressBar gate)
+    bool m_findNewFirmware;       // +0x25 (updateProcess sig_findNewFirmware gate)
+    uint8_t pad_26[0x28 - 0x26];
+    QTimer *m_timer;              // +0x28 (ctor str +0x28)
+    bool m_first;                 // +0x2c (ctor strb +0x2c)
 
     void on_btnUpdate_clicked();
     void updateBtn(bool show);

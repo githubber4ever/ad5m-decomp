@@ -157,6 +157,12 @@ struct AsyncEntryListParam {
     std::function<void(int, const std::vector<FileInfo> &)> cb;     // +0x18
 
     AsyncEntryListParam(const AsyncEntryListParam &other);
+    // Canonical destructor decl per ff_batch8_ffsdk.cpp/_sdk2.cpp
+    // (stock _ZN5ffsdk19AsyncEntryListParamD1Ev defined there; decl
+    // only here so `delete` in asyncEntryListThread-style copy
+    // paths in sibling TUs matches -- no body defined in this TU,
+    // copy ctor above is the only anchored body; decl emits no code).
+    ~AsyncEntryListParam();
 };
 
 // --- Utils (Utils.cpp) ---

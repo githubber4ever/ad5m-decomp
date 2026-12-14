@@ -58,13 +58,12 @@
 #include <QtGui/QDialog>
 #include <QtGui/QMainWindow>
 #include <QtGui/QPushButton>
+#include <QtGui/QToolButton>
 
-// Pointer-only (ff_batch11_mainwindow.cpp QLabel* slots; real
-// No member
+// Pointer-only (ff_batch11_mainwindow.cpp QLabel* slots; no member
 // accessed through these in this TU).
 class QLabel;
 class QGridLayout;
-class QToolButton;
 
 // Real Qt 4.8.6 QDialog/QMainWindow (included above) replace the
 // hand stubs: _ZTI15WaitMovieDialog/_ZTI10MainWindow base chains
@@ -247,6 +246,22 @@ public:
     void setBindStatus(unsigned char status);
 };
 
+class FlashClient : public QObject {
+public:
+    void cloudRun();
+};
+
+// Canonical 4B by-value class per ff_batch11_mainwindow.cpp
+// (setter _ZN10MainWindow23setPrinterStatusManagerE20PrinterStatusManager
+// @0x55d78 stores one word to +0x1d4; getter @0x461e8 returns it
+// in r0). Sole slot name is un-evidenced (whole-word copy only);
+// main_window.cpp previously spelled the slot/return as int
+// (ABI-identical 4B) -- canonical class spelling used here.
+class PrinterStatusManager {
+public:
+    int value; // +0x00 sole 4B slot (whole-word copy only; name un-evidenced)
+};
+
 class UpdateManager : public QObject {
 public:
     void startInstallUpdatePackets();
@@ -325,7 +340,12 @@ enum Machine_Status {
 };
 
 enum MainWidget {
-    MAIN_WIDGET_CALIBRATION = 4
+    MAIN_WIDGET_HOME = 0,
+    MAIN_WIDGET_BUILD = 1,
+    MAIN_WIDGET_SETTINGS = 2,
+    MAIN_WIDGET_FILAMENT = 3,
+    MAIN_WIDGET_CALIBRATION = 4,
+    MAIN_WIDGET_INFO = 5
 };
 
 enum Move_Mode {
@@ -395,14 +415,14 @@ struct Ui_MainWindow {
     QToolButton *top_camera;          // +0x74
     QToolButton *paValue;             // +0x78 (labelIp in ff_batch11_mainwindow.cpp)
     QPushButton *pushButton;     // +0x7c "pushButton" (setupUi @0x5f2ea ctor -> QPushButtonC1)
-    QLabel *memInfo;             // +0x80 "memInfo"
+    QPushButton *memInfo;        // +0x80 "memInfo" (setupUi QPushButtonC1; canonical ff_batch11_mainwindow.cpp)
     QWidget *widgetBtn;          // +0x84 "widgetBtn"
-    QPushButton *btnHome;        // +0x88 (ff_batch10_ui_core.cpp Ui::MainWindow btnHome)
-    QPushButton *btnSettings;    // +0x8c (w_8c/btnSettings, settings.png there)
-    QPushButton *btnFilament;    // +0x90 (w_90/btnFilament, filament.png there)
-    QPushButton *btnCalibration; // +0x94 (w_94/btnCalibration, calibration.png there)
-    QPushButton *btnBuild;       // +0x98 (w_98/btnBuild, build.png there)
-    QPushButton *btnInfo;        // +0x9c (w_9c/btnInfo, info.png there)
+    QToolButton *btnHome;        // +0x88 (setupUi QToolButtonC1 @0x5f43e; canonical ff_batch11_mainwindow.cpp)
+    QToolButton *btnSettings;    // +0x8c (setupUi QToolButtonC1; w_8c/btnSettings, settings.png there)
+    QToolButton *btnFilament;    // +0x90 (setupUi QToolButtonC1; w_90/btnFilament, filament.png there)
+    QToolButton *btnCalibration; // +0x94 (setupUi QToolButtonC1; w_94/btnCalibration, calibration.png there)
+    QToolButton *btnBuild;       // +0x98 (setupUi QToolButtonC1; w_98/btnBuild, build.png there)
+    QToolButton *btnInfo;        // +0x9c (setupUi QToolButtonC1; w_9c/btnInfo, info.png there)
 };
 
 // Binary singletons are class statics, not g_* globals:
@@ -431,7 +451,12 @@ public:
     QMutex m_errorCodeMutex;          // +0xc8 (ff_batch11_mainwindow.cpp)
     ffsdk::Mutex m_streamMutex;       // +0xcc (size 0x18 -> 0xe4; ff_batch11_mainwindow.cpp)
     ffsdk::Mutex m_orcaMutex;         // +0xe4 (size 0x18 -> 0xfc; ff_batch11_mainwindow.cpp)
-    uint8_t pad0e2[0x44];             // +0xfc..+0x140
+    uint8_t pad0e2[0x34];             // +0xfc..+0x130 (canonical ff_batch11_mainwindow.cpp pad2b)
+    int m_cloudRunFlag;            // +0x130 (cloudConnectedSuccessful; ff_batch11_mainwindow.cpp)
+    uint8_t pad0e3[0x04];           // +0x134..+0x138
+    bool m_cloudProgressFlag;      // +0x138 (cloudProgressClose; ff_batch11_mainwindow.cpp)
+    uint8_t pad0e4[0x03];           // +0x139..+0x13c
+    QTimer *m_cloudTimer;          // +0x13c (cloudProgressClose; ff_batch11_mainwindow.cpp)
     bool m_appOpen;                // +0x140
     uint8_t pad0f[0x03];
     AppClient *m_appClient;        // +0x144
@@ -440,7 +465,7 @@ public:
     // @0x14d: cameraOpenDelay @0x457cc strb [r0,#0x14d], inside the
     // batch11 pad2d word, and m_videoOpen below).
     OrcaServer *m_orcaServer;      // +0x148 (ff_batch11_mainwindow.cpp)
-    uint8_t pad0g0[0x01];          // +0x14c
+    bool m_cloudCloseDelay;        // +0x14c (cloudProgressClose strb; ff_batch11_mainwindow.cpp)
     bool m_cameraOpenDelay;        // +0x14d
     uint8_t pad0g1[0x02];          // +0x14e..+0x150
     QTimer *m_facadeTimer;         // +0x150 (ff_batch11_mainwindow.cpp)
@@ -487,7 +512,7 @@ public:
     uint8_t pad5x[0x01];
     bool m_opFilament;             // +0x1d2
     uint8_t pad5a[0x01];
-    int m_printerStatusManager;    // +0x1d4
+    PrinterStatusManager m_printerStatusManager; // +0x1d4 (canonical 4B class per ff_batch11_mainwindow.cpp)
     // m_networkIp @0x1d8 (ff_batch11_mainwindow.cpp; mainClostHostpod
     // @0x46204 lock [r0,#0x224]=m_ipMutex, QString assign [r4,#0x1d8])
     // precedes m_timer @0x1dc (stopRealPthread @0x44c9c ldr [r0,#0x1dc]).
@@ -521,7 +546,8 @@ public:
                                       // MainWindow m_serverListener,
                                       // AppClient::doNimLogouted
                                       // @0x1b99fc setBindStatus(0))
-    uint8_t pad5i[0x10];           // +0x2d4..+0x2e4
+    uint8_t pad5i[0x0c];           // +0x2d4..+0x2e0
+    FlashClient *m_flashClient;    // +0x2e0 (cloudConnectedSuccessful; ff_batch11_mainwindow.cpp)
     UpdateManager *m_updateManager; // +0x2e4 (ff_batch11_dialogs.cpp
                                       // m_updateManager/m_updateMgr;
                                       // ff_batch8_ui_dialogs.cpp)
@@ -566,7 +592,7 @@ public:
     bool getOpenLed();
     void setNetworkType(NetworkType type);
     NetworkType getNetworkType();
-    int getPrinterStatusManager();
+    PrinterStatusManager getPrinterStatusManager();
     void setExtruderType(ExtruderType type);
     void updateMainwindow();
     void clearNimLog();
@@ -927,10 +953,10 @@ NetworkType MainWindow::getNetworkType()
 
 // ADDRESS: FIRMWAREEXE 0x000461e8
 // SYMBOL: _ZN10MainWindow23getPrinterStatusManagerEv
-int MainWindow::getPrinterStatusManager()
+PrinterStatusManager MainWindow::getPrinterStatusManager()
 {
     pthread_mutex_lock(&m_psMutex);
-    int ret = m_printerStatusManager;
+    PrinterStatusManager ret = m_printerStatusManager;
     pthread_mutex_unlock(&m_psMutex);
     return ret;
 }
