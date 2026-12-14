@@ -64,7 +64,7 @@ public:
 // qt_metacast/qt_metacall) and no D1/D0 destructor slots, so stub
 // slot N emits at byte offset N*4. Offsets below were padded to the
 // stock byte offsets (+0x34=setVisible, +0xdc=accept) verified in
-// _ZTV15WaitTempArrive/_ZTV4Home (264B, .rodata): slot13/+0x34 =
+// _ZTV14WaitTempArrive/_ZTV4Home (264B, .rodata): slot13/+0x34 =
 // _ZN7QDialog10setVisibleEb, slot55/+0xdc = _ZN7QDialog6acceptEv.
 // Do NOT add ~QWidget() to this stub: it shifts every slot +8
 // (setVisible +0x34->+0x3c, hide +0x10->+0x18) and breaks RELOC.

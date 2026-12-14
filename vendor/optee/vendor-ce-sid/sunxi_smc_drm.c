@@ -7,6 +7,9 @@
 #include <tee_api_defines.h>
 #include <trace.h>
 
+extern paddr_t default_nsec_shm_paddr;
+extern paddr_t default_nsec_shm_size;
+
 #define SMC_BASE		0x03007000U
 #define SMC_ACTION_REG		(SMC_BASE + 0x04U)
 #define SMC_MASTER_BYPASS0	(SMC_BASE + 0x50U)
