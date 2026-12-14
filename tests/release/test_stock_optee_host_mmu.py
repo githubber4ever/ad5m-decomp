@@ -27,8 +27,8 @@ def _find_cross():
     try:
         common = subprocess.check_output(
             ['git', '-C', str(ROOT), 'rev-parse', '--git-common-dir'],
-            text=True, stderr=subprocess.DEVNULL).strip()
-        primary = (ROOT / common).resolve().parent if common else None
+            text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
+        primary = (ROOT / common).resolve().parent if common and not Path(common).is_absolute() else (Path(common).resolve().parent if common else None)
     except Exception:
         primary = None
     if primary is not None:
@@ -49,24 +49,24 @@ class HostMmuTests(unittest.TestCase):
     def test_instruction_bytes_calls_and_delay(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'mmu.o'], check=True)
-            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'mmu.o'], text=True)
+            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'mmu.o'], check=True, timeout=60)
+            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'mmu.o'], text=True, timeout=60)
             for offset, target in [(0x1c, 'standby_host_delay'), (0x28, 'standby_host_delay'),
                                    (0x36, 'dcache_op_all'), (0x5c, 'dcache_op_all'),
                                    (0xa6, 'standby_host_delay'), (0xc2, 'standby_host_disable_sctlr_bits')]:
                 self.assertIn(target, next(line for line in relocations.splitlines()
                                            if line.startswith(f'{offset:08x} ')))
             self.assertEqual(relocations.count('R_ARM_THM_'), 6)
-            self.assertEqual(subprocess.check_output([CROSS + 'nm', '-u', out / 'mmu.o'], text=True).strip(),
+            self.assertEqual(subprocess.check_output([CROSS + 'nm', '-u', out / 'mmu.o'], text=True, timeout=60).strip(),
                              'U dcache_op_all')
             # Synthetic test addresses verify genuine internal relocations independently of stock layout.
             subprocess.run([CROSS + 'ld', '-Ttext=0x10000', '--defsym=dcache_op_all=0x20000',
-                            '-e', 'standby_host_delay', out / 'mmu.o', '-o', out / 'mmu.elf'], check=True)
+                            '-e', 'standby_host_delay', out / 'mmu.o', '-o', out / 'mmu.elf'], check=True, timeout=60)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text',
-                            out / 'mmu.elf', out / 'mmu.bin'], check=True)
+                            out / 'mmu.elf', out / 'mmu.bin'], check=True, timeout=60)
             code = bytearray((out / 'mmu.bin').read_bytes())
             self.assertEqual(len(code), 198)
-            assembly = subprocess.check_output([CROSS + 'objdump', '-d', out / 'mmu.elf'], text=True)
+            assembly = subprocess.check_output([CROSS + 'objdump', '-d', out / 'mmu.elf'], text=True, timeout=60)
             self.assertEqual(assembly.count('blx\t20000 <dcache_op_all>'), 2)
             for offset in (0x36, 0x5c):
                 code[offset:offset + 4] = bytes(4)
@@ -85,7 +85,7 @@ int main(void) {
 }
 ''')
             subprocess.run([CROSS + 'gcc', '-static', '-O2', out / 'test.c', out / 'mmu.o',
-                            '-o', out / 'test'], check=True)
+                            '-o', out / 'test'], check=True, timeout=60)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=10)
 
 
