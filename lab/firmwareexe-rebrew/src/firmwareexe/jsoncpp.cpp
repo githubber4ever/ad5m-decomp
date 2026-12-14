@@ -67,8 +67,12 @@
 // this TU at its stored -march=armv7-a -O0 -std=gnu++11 flags matches
 // 144 symbols (69 EXACT + 75 RELOC, 6430B) across the whole binary;
 // the 46 bodies here are among them (35 EXACT + 11 RELOC above), but
-// 98 of the 144 still have no LIBRARY row in rebrew-functions.toml
-// (incl. the 13 unbound anchors above) -- recording them needs
+// 98 of the 144 are not LIBRARY-bound in rebrew-functions.toml:
+// 83 have no row at all (mostly weak std::_Rb_tree/map instantiations
+// plus _ZdlPvS_/nullSingleton/throw* helpers) and 15 have kindless
+// test-created records (the 13 unbound anchors above plus
+// Value::swapPayload 0x002ae708 / Value::isDouble 0x002b1858, whose
+// bodies are compiled in but unanchored here) -- recording them needs
 // `rebrew match-lib --apply`, which writes that toml (outside this
 // TU's writable scope), so no row is recorded from here. Dry-run
 // source-dir probe only; `rebrew test` remains the per-TU verdict.

@@ -38,11 +38,17 @@
 // target/shared source discovery roots"; 87 anchors strictly
 // VA-ordered 0x00315a30..0x0034e8b0. No body move.
 // match-lib recheck 2026-12-14 (rebrew 6.154.0, --dry-run --source-dir
-// this TU at -O0 -std=gnu++11 -fno-exceptions): 84 matched; every
-// match already LIBRARY-bound (64 to this file + 23 sourceless -fPIC
-// twins above; `rebrew test` verdicts 87 anchored bodies: 7 EXACT +
-// 80 RELOC) -- no new row to record, LIBRARY attribution
-// confirmed, no FUNCTION mis-tag. Probe only.
+// this TU at -O0 -std=gnu++11 -fno-exceptions): 84 matched (7 EXACT +
+// 77 RELOC, 5050B); every match already LIBRARY-bound (counted across
+// the 64 file-bound rows + 23 sourceless -fPIC twins above, not a
+// per-match partition). The probe does not return 3 anchored bodies
+// (SetBoolSerialization 0x0034a43c, ErrorIDToName 0x0034d348,
+// ErrorStr 0x0034d36c) -- all three are sourceless LIBRARY rows and
+// pass `rebrew test` as RELOC, but at <100% similarity their
+// reloc-normalized bodies do not survive match-lib symbol matching;
+// they are not missing bindings. `rebrew test` verdicts 87 anchored
+// bodies: 7 EXACT + 80 RELOC -- no new row to record, LIBRARY
+// attribution confirmed, no FUNCTION mis-tag. Probe only.
 
 namespace AlibabaCloud {
 namespace OSS {
