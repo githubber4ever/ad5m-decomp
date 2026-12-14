@@ -24,6 +24,16 @@
 // @0x3975d0, __libc_csu_fini @0x397610, __stat @0x397614,
 // __fstat @0x397620, stat64 @0x39762c, 96B) -- apply in toml lane.
 
+// Stock clientAPI.cpp was built against Qt configured with
+// QT_NO_EXCEPTIONS (qglobal.h: QT_TRY/QT_CATCH become if/else, so
+// the inlined ~QDebug has cleanup-only landing pads and no
+// __cxa_begin_catch pads; asm 0x1509d4..0x150b94). Define it before
+// any Qt header (QMutex below pulls qglobal.h first) so the
+// Qt-include cflags need no extra -D; harmless under the default
+// no-Qt cflags (macro unused there).
+#ifndef QT_NO_EXCEPTIONS
+#define QT_NO_EXCEPTIONS
+#endif
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
@@ -31,6 +41,10 @@
 #include <pthread.h>
 #include <unistd.h>
 #include <sys/socket.h>
+#include <sys/un.h>
+#include <fcntl.h>
+#include <cerrno>
+#include <cstddef>
 
 // Real Qt 4.8.6 QMutex (single QMutexData* d, 4B on ARM32; qmutex.h)
 // when built with the Qt include path; stub fallback preserves RELOC
@@ -54,6 +68,76 @@ public:
 private:
     QMutexData *d;
 };
+#endif
+
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+#include <QtCore/QString>
+#include <QtCore/QTextStream>
+#include <QtCore/QDebug>
+#else
+class QString {
+public:
+    struct Data;
+    Data *d;
+    static QString fromAscii(const char *str, int size = -1);
+    static void free(Data *x);
+};
+class QByteArray {
+public:
+    struct Data;
+    Data *d;
+    QByteArray &realloc(int alloc);
+    const char *data() const;
+};
+namespace QIODevice {
+enum OpenModeFlag {
+    NotOpen = 0x0000,
+    ReadOnly = 0x0001,
+    WriteOnly = 0x0002,
+    ReadWrite = ReadOnly | WriteOnly,
+    Append = 0x0004,
+    Truncate = 0x0008,
+    Text = 0x0010,
+    Unbuffered = 0x0020
+};
+template <typename Enum>
+class QFlags {
+    int i;
+public:
+    inline QFlags(Enum f) : i(f) {}
+    inline QFlags(int f = 0) : i(f) {}
+};
+typedef QFlags<OpenModeFlag> OpenMode;
+}
+class QTextStream {
+public:
+    char storage[8];
+    QTextStream(QString *string, QIODevice::OpenMode openMode);
+    ~QTextStream();
+    QTextStream &operator<<(const QString &s);
+    QTextStream &operator<<(char c);
+};
+enum QtMsgType { QtDebugMsg = 0, QtWarningMsg = 1, QtCriticalMsg = 2 };
+class QDebug {
+    struct Stream {
+        Stream(QtMsgType t);
+        QTextStream ts;
+        QString buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+    } *stream;
+public:
+    QDebug(QtMsgType t);
+    ~QDebug();
+    QDebug &maybeSpace();
+    QDebug &operator<<(const char *t);
+    QDebug &operator<<(char t);
+    QDebug &operator<<(const QString &t);
+};
+inline QDebug qDebug() { return QDebug(QtDebugMsg); }
+void qt_message_output(QtMsgType msgType, const char *buf);
 #endif
 
 namespace ffsdk {
@@ -170,6 +254,10 @@ public:
     std::string m_str; // +0x1c (ctor empty-rep @0x1508ce)
     void clientClose();
     int clientSend(std::string data);
+    int clientRecv(void *buf, int count);
+    int startRead(int fd, void *buf, unsigned int count);
+    int startWrite(int fd, const void *buf, unsigned int count);
+    int startOpen();
 };
 
 class DownLoadFile {
@@ -326,6 +414,62 @@ int ClientAPI::clientSend(std::string data)
 {
     return send(m_fd, data.c_str(), strlen(data.c_str()), 0);
 }
+
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+// ADDRESS: FIRMWAREEXE 0x001509d4
+// SYMBOL: _ZN9ClientAPI9startReadEiPvj
+int ClientAPI::startRead(int fd, void *buf, unsigned int count)
+{
+    int len;
+    for (;;) {
+        len = ::read(fd, buf, count);
+        if (len >= 0)
+            break;
+        if (*__errno_location() != EINTR)
+            break;
+        qWarning() << __FUNCTION__ << "IOBase: read interrupted, read again";
+    }
+    return len;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00150b98
+// SYMBOL: _ZN9ClientAPI10startWriteEiPKvj
+int ClientAPI::startWrite(int fd, const void *buf, unsigned int count)
+{
+    int len;
+    for (;;) {
+        len = ::write(fd, buf, count);
+        if (len >= 0)
+            break;
+        if (*__errno_location() != EINTR)
+            break;
+        qWarning() << __FUNCTION__ << "IOBase: write interrupted, write again";
+    }
+    return len;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00150d58
+// SYMBOL: _ZN9ClientAPI9startOpenEv
+int ClientAPI::startOpen()
+{
+    qDebug() << "../source/serial/clientAPI.cpp" << __FUNCTION__;
+    int fd = socket(AF_UNIX, SOCK_STREAM, 0);
+    int flags = fcntl(fd, F_GETFL);
+    fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+    if (fd < 0) {
+        printf("opening stream socket\n");
+        return -1;
+    }
+    struct sockaddr_un addr;
+    addr.sun_family = AF_UNIX;
+    strcpy(addr.sun_path, "/tmp/uds");
+    while (connect(fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) != 0) {
+        sleep(1);
+    }
+    printf("connect successful\n");
+    return fd;
+}
+#endif
 
 // ============================================================
 // PolarClient / DownLoadFile
