@@ -873,7 +873,8 @@ public:
     uint8_t pad0[0xfc];
     QPushButton *specialUp;
     QPushButton *specialDown;
-    uint8_t pad1[0x118 - 0x104];
+    uint8_t pad1[0x114 - 0x104];
+    QToolButton *hidePasswd; // +0x114: Ui_Keyboard::setupUi @0xe94ce stores 4th widget there; on_hidePasswd_clicked (0xe5498) setIcon target [ui,#0x114]
     QLineEdit *lineEdit;
 };
 }
@@ -909,6 +910,7 @@ public:
     int m_maxLength;              // +0xc4: ctor int arg2 (0xe6e30); Enter: ldr [r7,#0xc4] @0xe5dce printed as range upper bound, @0xe60b0 vs trimmed length
 
     void get_key_letter(QString str);
+    void on_hidePasswd_clicked();
     void on_toolButton_del_pressed();
     void on_specialUp_clicked();
     void on_specialDown_clicked();
@@ -955,6 +957,7 @@ typedef char kb11_assert_ui_set_internal[(offsetof(Ui::Settings, internal) == 0x
 typedef char kb11_assert_ui_specialUp[(offsetof(Ui::Keyboard, specialUp) == 0xfc) ? 1 : -1];
 typedef char kb11_assert_ui_kb_specialDown[(offsetof(Ui::Keyboard, specialDown) == 0x100) ? 1 : -1];
 typedef char kb11_assert_ui_lineEdit[(offsetof(Ui::Keyboard, lineEdit) == 0x118) ? 1 : -1];
+typedef char kb11_assert_ui_hidePasswd[(offsetof(Ui::Keyboard, hidePasswd) == 0x114) ? 1 : -1];
 typedef char kb11_assert_kb_ui[(offsetof(Keyboard, ui) == 0x14) ? 1 : -1];
 typedef char kb11_assert_kb_displayMode[(offsetof(Keyboard, m_displayMode) == 0x18) ? 1 : -1];
 typedef char kb11_assert_kb_letterBtns[(offsetof(Keyboard, m_letterBtns) == 0x20) ? 1 : -1];
@@ -987,6 +990,28 @@ void Keyboard::on_toolButton_del_pressed()
         ui->lineEdit->setCursorPosition(pos - 1);
     } else {
         ui->lineEdit->setCursorPosition(0);
+    }
+}
+
+// Keyboard::on_hidePasswd_clicked @0xe5498 (544B, mangled
+// _ZN8Keyboard21on_hidePasswd_clickedEv): body below matches
+// stock at -O2 -fPIC (GOT-relative ICON_PATH loads [r3,#316]);
+// anchor+SIZE registration is toml-owner lane (unregistered VA
+// aborts whole-file lint with Invalid SIZE: 0).
+void Keyboard::on_hidePasswd_clicked()
+{
+    if (m_hidePasswdVisible) {
+        m_hidePasswdVisible = false;
+        m_hidePasswd = false;
+        ui->lineEdit->setText(m_text);
+        ui->hidePasswd->setIcon(QIcon(ICON_PATH + "hide_c.png"));
+    } else {
+        m_hidePasswdVisible = true;
+        m_hidePasswd = true;
+        QString mask;
+        mask.fill('*', m_text.length());
+        ui->lineEdit->setText(mask);
+        ui->hidePasswd->setIcon(QIcon(ICON_PATH + "hide.png"));
     }
 }
 
