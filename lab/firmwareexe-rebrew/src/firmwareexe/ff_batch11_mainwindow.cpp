@@ -13,8 +13,9 @@
 // VA-ordered complement, sharing no VA with it.
 // startOpenShotPicture 0x000457d4 / startCamera 0x00055754 (MainWindow
 // bodies between this TU's flanks) stay bound in
-// ff_batch8_singletons.cpp (rehome/rebind refuse C++ binding moves;
-// see main_window.cpp header). moc_main_window/moc_meta_object/
+// ff_batch8_singletons.cpp (short-name rehome dry-runs pass same-file,
+// but a cross-TU move still needs a toml-owner write + this TU's Qt
+// cflags; see main_window.cpp header). moc_main_window/moc_meta_object/
 // moc_metacall stay separate generated moc TUs (stock
 // moc_mainWindow.cpp).
 // Consolidation re-verified 2026-12-14 (rebrew 6.154.0): this TU and

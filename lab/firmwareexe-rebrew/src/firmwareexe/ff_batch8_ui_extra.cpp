@@ -23,14 +23,15 @@
 // Consolidation blocked (re-probed 2026-12-14 with rebrew
 // 6.154.0): bare `rebrew source rehome 0x449e0=<dest>.cpp
 // --dry-run` refuses C++ methods ("does not define
-// MainWindow::guiderPrintResult", even for this owning file);
-// the `:NAME` escape hatch accepts only plain names and rejects
-// mangled/`Class::method` names; `binding rebind` additionally
-// refuses paths outside its discovery roots. So these five -O2
-// stub-Qt bodies cannot move to ff_batch11_mainwindow.cpp
-// (Qt-include TU, different cflags) or ff_batch11_print_wifi.cpp
-// (-ffunction-sections Qt) until rebrew binds .cpp methods by
-// mangled symbol and rebinding is in scope.
+// MainWindow::guiderPrintResult", even for this owning file),
+// and qualified/mangled `:NAME` forms refuse, but the plain
+// short-name form works same-file (`0x449e0=...:guiderPrintResult`
+// dry-runs pass, re-verified this run). Cross-TU moves still
+// need the body present in the destination (stub-Qt bodies here
+// vs Qt-include rows in ff_batch11_mainwindow.cpp / ff_batch11_print_wifi.cpp:
+// different cflags) plus a toml-owner rehome write, both outside
+// this lane's writable scope; `binding rebind` additionally
+// refuses paths outside its discovery roots. Bodies stay put; no VA moved.
 struct QMetaObject {
     // Real Qt 4.8.6 qobjectdefs.h Call (10 values); stock symbol is
     // _ZN7QObject11qt_metacallEN11QMetaObject4CallEiPPv (UND,

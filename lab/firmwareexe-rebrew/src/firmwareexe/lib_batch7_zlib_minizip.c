@@ -163,7 +163,10 @@ int zipCloseFileInZip(zipFile file)
 // rebrew-functions.toml) with no source anywhere; adding them here
 // (VA order, matching the existing fread..ferror group) makes this
 // TU the complete ioapi.c home. toml rows stay sourceless until a
-// `rebrew library bind-source` run (toml lane); do not hand-edit.
+// toml-owner `rebrew library bind-source 0x2ad150 <this file>
+// --symbol _fopen_file_func` run (dry-runs pass for all 7
+// sourceless rows this run; plain symbol refuses, underscore
+// native symbol required); do not hand-edit.
 // Mode/seek constants from upstream ioapi.h: READ=1 via
 // READWRITEFILTER=3 mask, EXISTING=4, CREATE=8; SEEK_SET=0/CUR=1/END=2.
 // fopen64_file_func uses fopen64 (glibc largefile alias, _LARGEFILE64);
