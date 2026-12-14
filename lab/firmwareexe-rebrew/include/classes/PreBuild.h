@@ -82,6 +82,14 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // Secondary QWidget-base vtable group (offset-to-top -8,
+    // RTTI _ZTI8PreBuild @0x3d7918; _ZTV 264B = 8B header +
+    // 57 primary + 8B secondary header + 5 entries):
+    // slot[57] @ 0x0009ba38: non-virtual thunk to PreBuild::~PreBuild() (D1)
+    // slot[58] @ 0x0009ba54: non-virtual thunk to PreBuild::~PreBuild() (D0)
+    // slot[59] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
+    // slot[60] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
+    // slot[61] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
 
     // --- Discovered methods (.symtab) ---
     // 0x000999dc (26 B) _ZN8PreBuild15flashCopyButtonEb

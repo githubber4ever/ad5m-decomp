@@ -90,6 +90,14 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // Secondary QWidget-base vtable group (offset-to-top -8,
+    // RTTI _ZTI11NetworkWifi @0x3d94c4; _ZTV 264B = 8B header +
+    // 57 primary + 8B secondary header + 5 entries):
+    // slot[57] @ 0x000e1bc0: non-virtual thunk to NetworkWifi::~NetworkWifi() (D1)
+    // slot[58] @ 0x000e1bdc: non-virtual thunk to NetworkWifi::~NetworkWifi() (D0)
+    // slot[59] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
+    // slot[60] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
+    // slot[61] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
 
     // --- Discovered methods (.symtab) ---
     // 0x000dc678 (24 B) _ZN11NetworkWifi19closeOneLabelDialogEv

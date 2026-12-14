@@ -23,10 +23,18 @@
 // under default -O2 (no -ffunction-sections); dialogs copy is
 // unanchored duplicate (same pattern as former qt_metacall dup)
 // and was verified NOT byte-identical under dialogs flags.
-// Layout evidence: _ZTI10NetworkEth @0x3da920 base
-// _ZTI7QDialog, _ZTV @0x3da930 slots metaObject 0x26ae94 /
-// qt_metacast 0x26aec0 / qt_metacall 0x26aeec / D1 0x10bdd8 /
-// D0 0x10bf90; qt_meta_data @0x3da8ac (2 methods, 0 signals).
+// Layout evidence: _ZTI10NetworkEth @0x3da920 (12B .rodata,
+// base _ZTI7QDialog), _ZTV10NetworkEth @0x3da930 (264B .rodata:
+// 57 primary slots + 8B secondary header + 5 QWidget-base entries)
+// slots metaObject 0x26ae94 / qt_metacast 0x26aec0 / qt_metacall
+// 0x26aeec / D1 0x10bdd8 / D0 0x10bf90; staticMetaObject
+// _ZN10NetworkEth16staticMetaObjectE @0x3da860 (16B .rodata:
+// super _ZN7QDialog16staticMetaObjectE @0x6a14c8 (.bss), stringdata
+// _ZL29qt_meta_stringdata_NetworkEth @0x3da870 (60B LOCAL .rodata),
+// data _ZL23qt_meta_data_NetworkEth @0x3da8ac (100B LOCAL .rodata);
+// header word4 methodCount=2, word13 signalCount=0; methods
+// [0] changeConnectedStatus(), [1] on_switchEth_clicked() --
+// stub switch above uses the same indices).
 // Stub qt_metacall slot-0 mismatch documented pre-consolidation:
 // aligning to binary slot 2 flips this to NEAR_MATCHING 7/8B via
 // IPA clone renumbering; _b9_seed(caller) is that IPA trigger.

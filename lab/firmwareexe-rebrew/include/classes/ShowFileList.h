@@ -98,6 +98,14 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // Secondary QWidget-base vtable group (offset-to-top -8,
+    // RTTI _ZTI12ShowFileList @0x3d5250; _ZTV 264B = 8B header +
+    // 57 primary + 8B secondary header + 5 entries):
+    // slot[57] @ 0x00068ae4: non-virtual thunk to ShowFileList::~ShowFileList() (D1)
+    // slot[58] @ 0x00068b00: non-virtual thunk to ShowFileList::~ShowFileList() (D0)
+    // slot[59] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
+    // slot[60] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
+    // slot[61] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
 
     // --- Discovered methods (.symtab) ---
     // 0x00067904 (26 B) _ZN12ShowFileList10disableBoxEv

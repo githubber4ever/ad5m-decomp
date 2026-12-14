@@ -263,8 +263,10 @@ int Serial::open()
 // are the ctor dir/name params (_ZN5QtLogC2EPKcS1_ii below), m_path =
 // dir + "/" + name below.
 // Static-member evidence (.symtab): _ZN5QtLog7logTypeE OBJECT GLOBAL
-// sec 25 (.data) 4B @0x6a0550, .data initial word 2, TU anchor
-// _GLOBAL__sub_I__ZN5QtLog7logTypeE @0x361d0 (this ctor TU). Sole
+// sec 25 (.data) 4B @0x6a0550, .data initial word 2 (QtCriticalMsg;
+// `QtMsgType QtLog::logType = QtCriticalMsg` below restates it), TU
+// anchor _GLOBAL__sub_I__ZN5QtLog7logTypeE @0x361d0 (80B .text
+// sec13, thumb VA 0x361d1; this ctor TU). Sole
 // stock reader onShowMsg @0x3b20c: ldr [0x6a0550]; cmp r0,r3; blt
 // return — i.e. QtMsgType threshold (msg type < logType drops).
 // Declared+defined here (ctor TU); sibling QtLog projections omit it.
