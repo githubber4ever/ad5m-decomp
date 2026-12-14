@@ -147,6 +147,7 @@ _Static_assert(sizeof(RTMP) == 0x41f8,
                "RTMP size must match RTMP_Init memset extent");
 
 // ADDRESS: FIRMWAREEXE 0x0024b134
+// SYMBOL: GetDigestOffset2
 unsigned int GetDigestOffset2(uint8_t *handshake, unsigned int len)
 {
     // Handshake digest bytes at handshake[772..775]; result in [776, 1503].
@@ -162,6 +163,7 @@ unsigned int GetDigestOffset2(uint8_t *handshake, unsigned int len)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bab0
+// SYMBOL: RTMPPacket_Reset
 void RTMPPacket_Reset(RTMPPacket *p)
 {
     // Order follows the binary's store sequence (headerType, packetType,
@@ -184,42 +186,49 @@ void RTMPPacket_Reset(RTMPPacket *p)
 #define RTMP_FEATURE_WRITE_U 0x10
 
 // ADDRESS: FIRMWAREEXE 0x0024bb14
+// SYMBOL: RTMP_LibVersion
 int RTMP_LibVersion(void)
 {
     return RTMP_LIB_VERSION_U;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc40
+// SYMBOL: RTMP_EnableWrite
 void RTMP_EnableWrite(RTMP *r)
 {
     r->m_link_protocol |= RTMP_FEATURE_WRITE_U;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc50
+// SYMBOL: RTMP_GetDuration
 double RTMP_GetDuration(RTMP *r)
 {
     return r->m_fDuration;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc58
+// SYMBOL: RTMP_IsConnected
 int RTMP_IsConnected(RTMP *r)
 {
     return r->m_sb_socket != -1;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc64
+// SYMBOL: RTMP_Socket
 int RTMP_Socket(RTMP *r)
 {
     return r->m_sb_socket;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc6c
+// SYMBOL: RTMP_IsTimedout
 int RTMP_IsTimedout(RTMP *r)
 {
     return r->m_sb_timedout;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc74
+// SYMBOL: RTMP_SetBufferMS
 void RTMP_SetBufferMS(RTMP *r, int size)
 {
     r->m_nBufferMS = size;
@@ -235,6 +244,7 @@ void __rtmp_anchor_prime(void)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024b588
+// SYMBOL: _GetDHOffset2
 unsigned int GetDHOffset2(uint8_t *handshake, unsigned int len)
 {
     unsigned int offset = 0;
@@ -249,6 +259,7 @@ unsigned int GetDHOffset2(uint8_t *handshake, unsigned int len)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024b5e0
+// SYMBOL: _GetDHOffset1
 unsigned int GetDHOffset1(uint8_t *handshake, unsigned int len)
 {
     unsigned int offset = 0;
@@ -263,6 +274,7 @@ unsigned int GetDHOffset1(uint8_t *handshake, unsigned int len)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024b63c
+// SYMBOL: _GetDigestOffset1
 unsigned int GetDigestOffset1(uint8_t *handshake, unsigned int len)
 {
     unsigned int offset = 0;
@@ -289,6 +301,7 @@ extern struct SSL_CTX *RTMP_TLS_ctx;
 extern void RTMP_TLS_Init(void);
 
 // ADDRESS: FIRMWAREEXE 0x0024bbc0
+// SYMBOL: _RTMP_Init
 void RTMP_Init(RTMP *r)
 {
     if (RTMP_TLS_ctx == NULL)
