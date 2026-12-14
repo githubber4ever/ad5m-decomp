@@ -27,6 +27,25 @@ class StockKernelTest(unittest.TestCase):
             self.assertEqual(reference.read_bytes(), b'original kernel reference')
             self.assertEqual(list(output.iterdir()), [reference])
 
+    def test_output_symlink_aliasing_input_is_rejected(self):
+        # A symlinked output must never be followed onto the input,
+        # even when the link target exists as the reference Image.
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'output'
+            output.mkdir()
+            reference = output / 'Image.stock'
+            reference.write_bytes(b'original kernel reference')
+            alias = Path(tmp) / 'alias-output'
+            alias.symlink_to(reference)
+            result = subprocess.run(
+                ['bash', str(SCRIPT), *([str(reference)] * 4)],
+                env={**os.environ, 'OUT': str(alias)},
+                capture_output=True, text=True, timeout=30)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('Output directory must be new', result.stderr)
+            self.assertTrue(alias.is_symlink())
+            self.assertEqual(reference.read_bytes(), b'original kernel reference')
+
     def test_dangling_symlink_output_is_rejected_before_any_build(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / 'output'

@@ -15,5 +15,7 @@ int standby_dram_resume(unsigned alternate, uint32_t *parameters);
 int standby_dram_suspend(void);
 int standby_dram_resume_default(uint32_t *parameters);
 void standby_dram_suspend_all(void);
-int standby_dram_resume_all(uint32_t *parameters);
+/* resume_all ignores its argument: dram.S loads no parameter register
+ * before calling resume_default, which forwards only its own r0. */
+void standby_dram_resume_all(void);
 #endif

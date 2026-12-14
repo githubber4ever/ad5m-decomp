@@ -214,11 +214,18 @@ private:
 AlibabaCloud::OSS::Error::Error() {}
 
 // LifeCycleTransition (0x0035b7a8, 1 functions)
+// Upstream LifecycleRule.h: LifeCycleExpiration expiration_ @+0x00
+// (8B) + StorageClass storageClass_ @+0x08 (lib_batch8_oss_sdk.cpp
+// setStorageClass, lib_batch7_oss_sdk.cpp StorageClass() loads
+// +0x08). Default ctor calls only the expiration ctor (26B, 1
+// reloc), so the storageClass word stays uninitialized spell-out:
+// name now matches upstream without changing ctor codegen.
 class LifeCycleTransition {
 public:
     LifeCycleTransition();
 private:
-    _M expiration_; // upstream LifecycleRule.h LifeCycleTransition::expiration_ (LifeCycleExpiration, +0x00; storageClass_ word unspelled, trimmed _M ctor shape preserved)
+    _M expiration_; // +0x00 LifeCycleExpiration (4B _M head)
+    uint32_t storageClass_; // +0x08 StorageClass (uninitialized, as stock)
 };
 // ADDRESS: FIRMWAREEXE 0x0035b7a8
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransitionC1Ev

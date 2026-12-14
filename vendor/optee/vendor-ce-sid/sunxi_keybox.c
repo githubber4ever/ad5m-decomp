@@ -99,7 +99,7 @@ int sunxi_keybox_store(struct sunxi_keybox_input *in)
 	const char *p;
 	char *q;
 
-	if (in->len == 0)
+	if (!in || !in->data || in->len == 0 || in->len > KEYBOX_TMP_BUF_SIZE)
 		return -1;
 
 	memset(lower_name, 0, sizeof(lower_name));
@@ -234,17 +234,19 @@ int sunxi_keybox_read(const char *name, void *dst, uint32_t len)
 {
 	int i;
 
-	for (i = 0; i < KEYBOX_MAX_ITEMS; i++) {
-		if (keybox_table[i].valid) {
-			int r = strcmp(keybox_table[i].name, name);
+	/* Trust boundary: name/dst/len come from a non-secure caller.
+	 * Reject NULL and zero-length before strcmp/memcpy, and never
+	 * copy more than the stored length (min stored/requested). */
+	if (!name || !dst || len == 0)
+		return -1;
 
-			if (r == 0) {
-				if (keybox_table[i].len < len)
-					memcpy(dst, keybox_table[i].data,
-					       keybox_table[i].len);
-				else
-					memcpy(dst, keybox_table[i].data, len);
-				return r;
+	for (i = 0; i < KEYBOX_MAX_ITEMS; i++) {
+		if (keybox_table[i].valid && keybox_table[i].data) {
+			if (strcmp(keybox_table[i].name, name) == 0) {
+				uint32_t n = keybox_table[i].len < len ?
+					keybox_table[i].len : len;
+				memcpy(dst, keybox_table[i].data, n);
+				return 0;
 			}
 		}
 	}

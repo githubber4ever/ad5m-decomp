@@ -57,6 +57,13 @@ def main():
             if input_fd >= 0:
                 os.close(input_fd)
         output_ref = args.output
+        # Reject a symlinked output explicitly: open('xb') follows a
+        # symlink target's existence check only via failure, but a
+        # dangling symlink or a symlink to a non-existent path would
+        # create the target instead of failing cleanly. Hardlink
+        # aliasing (same inode, distinct paths) is stat-checked below.
+        if output_ref.is_symlink():
+            raise ValueError('output must not be a symlink')
         if input_stat is not None and output_ref.is_file():
             try:
                 output_stat = output_ref.stat()
