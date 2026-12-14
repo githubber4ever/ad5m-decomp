@@ -1,12 +1,15 @@
-// libqrencode 4.0.2 TU (consolidated subset): FrameFiller_next,
-// QRcode_List_size/APIVersion/clearCache, QRinput getters/estimators,
-// QRinput_Struct_setParity in VA order (0x002d30cc-0x002d4634).
-// -O2 C flags (see rebrew-functions.toml); remaining qrencode.c
-// functions live in lib_batch7_qrencode.c. Do not merge -O0 TUs here.
+// libqrencode 4.0.2 TU (consolidated subset): FrameFiller_next and
+// QRcode_List_size/APIVersion/clearCache (upstream qrencode.c) plus
+// QRinput getters/estimators/Struct_setParity (upstream qrinput.c)
+// in VA order (0x002d30cc-0x002d4634). -O2 C flags (see
+// rebrew-functions.toml); remaining qrencode.c/qrinput.c functions
+// live in lib_batch7_qrencode.c. Do not merge -O0 TUs here.
 // Consolidation note: qrinput getters/estimators here sit between
 // lib_batch7_qrencode.c's QRinput_new/setVersion/free in VA order;
-// moving them would need a rebrew rehome per VA (never hand-edited
-// toml) to an out-of-scope target. Bodies stay put, VA-ordered.
+// moving them into a qrinput.c TU would need a rebrew rehome per VA
+// (never hand-edited toml) to an out-of-scope target. Bodies stay
+// put, VA-ordered. STT_FILE confirmed 2026-12-14 via
+// tools/cpp_elf_import.py tus (qrencode.c 23/23, qrinput.c 33/33).
 #include <stddef.h>
 
 // Canonical upstream libqrencode 4.0.2 QRcode (qrencode.h), same

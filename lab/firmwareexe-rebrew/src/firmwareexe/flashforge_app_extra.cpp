@@ -10,6 +10,10 @@
 // need a rebrew rehome per VA (never hand-edited toml) + target
 // files out of writable scope this run; -O0 ffsdk/OSS TUs stay
 // separate. Bodies stay put, no VA moved, no duplicate VA created.
+// STT_FILE spans 8 original TUs here, not one: home.cpp,
+// showFileList.cpp, preBuild.cpp, networkWifi.cpp, setTempDialog.cpp,
+// setParameter.cpp, updateMainDialog.cpp, nimManager.cpp
+// (tools/cpp_elf_import.py tus, verified 2026-12-14).
 // Multi-class app-extra TU (consolidated slot thunks): Home
 // (0x00062288-0x000622b8), ShowFileList (0x00067904-0x0006e7d0),
 // PreBuild (0x000999dc-0x0009a0dc), NetworkWifi (0x000dc750-0x000dc760),

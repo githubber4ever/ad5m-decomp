@@ -18,7 +18,7 @@
 // Metadata lag: rebrew-functions.toml classifies 46 of the 47 rows as
 // LIBRARY for this file; 0x00317dc0 (GetBucketStatResult move ctor,
 // WEAK 92B in .symtab) has RELOC + cflags but no kind/file/symbol
-// fields yet (verified 2026-12-14: toml row 232153 carries size/
+// fields yet (verified 2026-12-14: toml row 232865 carries size/
 // cflags/status only). Classify it LIBRARY via the rebrew CLI
 // (never hand-edit the toml) in a run whose writable scope includes
 // that file; the body below stays correct regardless.
