@@ -34,7 +34,6 @@ def _find_cross():
     if primary is not None:
         candidates.append(str(primary / rel))
         candidates.append(str(primary / 'build/toolchains' / rel.removeprefix('vendor/toolchains/')))
-    candidates.append(str(ROOT.parent.parent / rel))
     for cand in candidates:
         if cand and (Path(cand + 'gcc').is_file() or shutil.which(cand + 'gcc')):
             return cand

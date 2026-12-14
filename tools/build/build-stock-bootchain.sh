@@ -60,6 +60,9 @@ while (( $# > 0 )); do
     case "$1" in
         -o|--output-dir)
             (( $# >= 2 )) || { usage; exit 2; }
+            case "$2" in
+                -*) echo "error: $1 requires a value, not $2" >&2; usage; exit 2 ;;
+            esac
             OUT_DIR="$2"
             shift 2
             ;;
@@ -69,6 +72,9 @@ while (( $# > 0 )); do
             ;;
         --boot0-src)
             (( $# >= 2 )) || { usage; exit 2; }
+            case "$2" in
+                -*) echo "error: $1 requires a value, not $2" >&2; usage; exit 2 ;;
+            esac
             BOOT0_SRC="$2"
             shift 2
             ;;
@@ -78,6 +84,9 @@ while (( $# > 0 )); do
             ;;
         --uboot-src)
             (( $# >= 2 )) || { usage; exit 2; }
+            case "$2" in
+                -*) echo "error: $1 requires a value, not $2" >&2; usage; exit 2 ;;
+            esac
             UBOOT_SRC="$2"
             shift 2
             ;;
@@ -87,6 +96,9 @@ while (( $# > 0 )); do
             ;;
         --optee-src)
             (( $# >= 2 )) || { usage; exit 2; }
+            case "$2" in
+                -*) echo "error: $1 requires a value, not $2" >&2; usage; exit 2 ;;
+            esac
             OPTEE_SRC="$2"
             shift 2
             ;;
@@ -96,6 +108,9 @@ while (( $# > 0 )); do
             ;;
         --boot-resource-dir)
             (( $# >= 2 )) || { usage; exit 2; }
+            case "$2" in
+                -*) echo "error: $1 requires a value, not $2" >&2; usage; exit 2 ;;
+            esac
             BOOT_RESOURCE_DIR="$2"
             shift 2
             ;;
@@ -105,6 +120,9 @@ while (( $# > 0 )); do
             ;;
         --gcc72-prefix)
             (( $# >= 2 )) || { usage; exit 2; }
+            case "$2" in
+                -*) echo "error: $1 requires a value, not $2" >&2; usage; exit 2 ;;
+            esac
             GCC72_PREFIX="$2"
             shift 2
             ;;
@@ -114,6 +132,9 @@ while (( $# > 0 )); do
             ;;
         --gcc46-prefix)
             (( $# >= 2 )) || { usage; exit 2; }
+            case "$2" in
+                -*) echo "error: $1 requires a value, not $2" >&2; usage; exit 2 ;;
+            esac
             GCC46_PREFIX="$2"
             shift 2
             ;;
@@ -123,6 +144,9 @@ while (( $# > 0 )); do
             ;;
         --gcc53-prefix)
             (( $# >= 2 )) || { usage; exit 2; }
+            case "$2" in
+                -*) echo "error: $1 requires a value, not $2" >&2; usage; exit 2 ;;
+            esac
             GCC53_PREFIX="$2"
             shift 2
             ;;
@@ -132,6 +156,9 @@ while (( $# > 0 )); do
             ;;
         --boot0-commit-label)
             (( $# >= 2 )) || { usage; exit 2; }
+            case "$2" in
+                -*) echo "error: $1 requires a value, not $2" >&2; usage; exit 2 ;;
+            esac
             BOOT0_COMMIT_LABEL="$2"
             shift 2
             ;;
