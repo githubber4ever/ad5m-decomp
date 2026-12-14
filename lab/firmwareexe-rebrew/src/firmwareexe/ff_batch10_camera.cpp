@@ -37,14 +37,15 @@
 // revision 6, 0 methods/signals — qt_static_metacall @0x271508 is
 // 2B bx lr, consistent). This TU defines no vtable/meta objects.
 
+// Real Qt 4.8.6 headers when built with the Qt include path
+// (ff_batch10_net_cloud.cpp precedent: no -I in this TU's recorded
+// cflags, so the stub below is what verifies; stub layout matches
+// upstream: QTextStream sole d_ptr 4B, QString sole Data* d 4B,
+// QDebug::Stream {ts,buffer,ref,type,space,message_output}).
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+#include <QtCore/QDebug>
+#else
 enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg };
-
-// Qt 4.8.6 qdebug.h Stream (canonical per
-// ff_batch10_serial_free2.cpp): QTextStream ts (sole d_ptr, 4B),
-// QString buffer (sole Data* d, 4B), int ref, QtMsgType type,
-// bool space, bool message_output. Only the stream pointer is
-// accessed here (qCritical() << const char*); typed spellings are
-// layout-identical to the former void* words.
 class QTextStreamPrivate;
 class QTextStream {
     QTextStreamPrivate *d_ptr; // +0x00 (4B, qtextstream.h)
@@ -74,6 +75,7 @@ public:
 };
 
 static inline QDebug qCritical() { return QDebug(QtCriticalMsg); }
+#endif
 
 namespace ffsdk {
 // Canonical layout per ffsdk.cpp (also ff_batch7_controllers.cpp):
@@ -132,6 +134,9 @@ public:
     // +0x348 m_transforImageError (0x21df14 ldrb [r4,#0x348] under
     // mutex +0x354), +0x34c m_streamFlag (D2 0x221f02 str.w 0),
     // +0x350 m_canSendFrame (camera_ui sendFrame).
+    // Spelled vptr-first (not : public QObject) to keep this TU's
+    // -ffunction-sections codegen: camera_ui.cpp's QObject base
+    // would emit a derived vtable here. Same +0x00 word.
     void *vptr;                     // +0x00 (QObject vptr, camera_ui.cpp InputCamera : public QObject; _ZTV11InputCamera @0x3e5c70)
     uint8_t pad0[0x1c];             // +0x04..+0x1f
     bool m_rtmpStreamStatus;        // +0x20

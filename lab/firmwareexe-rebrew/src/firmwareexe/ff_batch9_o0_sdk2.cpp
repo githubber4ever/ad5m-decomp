@@ -152,7 +152,14 @@ struct FileInfo {
     ~FileInfo();
 };
 
-// Canonical names per ff_batch8_o0_extra.cpp AsyncEntryListParam (offsets unchanged).
+// Canonical names per ff_batch8_o0_extra.cpp/ff_batch8_ffsdk.cpp/
+// ff_batch9_o0_sdk.cpp AsyncEntryListParam (offsets unchanged).
+// b0/b1/b2 retained verbatim: asyncEntryList @0x273eb0 stores its
+// three bool args to param+0x00/+0x01/+0x02 and entryList @0x274c8c
+// reads its bbb args from stack slots [r7,#6]/[r7,#7] (0x274e1c/
+// 0x274e28/0x274ea2), with no meta/symbol semantic name in
+// firmwareExe; renaming to guessed flags would violate the
+// no-guess rule. copy-ctor @0x275644 copies them in order.
 struct AsyncEntryListParam {
     bool b0;                                                        // +0x00
     bool b1;                                                        // +0x01
@@ -190,6 +197,11 @@ void free(void *ptr);
 }
 
 class NetworkManager;
+
+// Canonical ::NetworkManager (ff_batch8_cloud_upserver.cpp ctor/
+// getTimeout/setTimeout/download/get): m_timeout +0x00, m_mutex
+// +0x04 (pthread_mutex_t 24B). Full layout spelled at the get()
+// definition below (single TU-local definition, no duplicate).
 
 // Canonical CloudClient head types per ff_batch8_structs.cpp
 // (PrinterInfo/StatusDetail/PrinterStatus ctors + status2json
@@ -307,7 +319,8 @@ public:
 // different LOCAL function in ff_batch10_serial_free.cpp and is not
 // loaded here). No symbol "write_data_cb" exists.
 
-// Layout-compatible view of the std::string handed to onWriteData:
+// Layout-compatible view of the std::string handed to
+// NetworkManager::write_func_common (20011):
 // data=_M_dataplus._M_p, size=_M_string_length, cap=_M_allocated_capacity.
 // Stock get() zeroes only data/size ([r7,#16]/[#20] @0x2cab8a-0x2cab8e);
 // the capacity slot stays uninitialized. Preserved verbatim for byte-match.

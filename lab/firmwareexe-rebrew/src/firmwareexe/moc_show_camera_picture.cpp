@@ -69,15 +69,29 @@ public:
 
 // Canonical data layout per camera_ui.cpp / ff_batch11_print_wifi.cpp
 // (verified offsets; this moc TU's bodies dispatch slots only and
-// touch no member, so naming the layout below is codegen-neutral).
+// touch no members, so naming the layout below is
+// codegen-neutral except where noted).
 // QWidget base is 0x14 in stock (ui at +0x20 under it); the stub
-// QWidget above is vptr-only, so pad0 keeps +0x18..+0x7c aligned.
-// QList<QString> stays opaque padding: real QList regresses the
-// print_wifi ShowCameraPicture rows (ff_batch11_print_wifi.cpp note).
-// Forward-declared QPushButton/QCheckBox pointers are size-identical
-// to the former void* arrays (moc bodies dispatch slots only).
+// QWidget above is vptr-only, so pad0 keeps derived offsets aligned.
+// QList template stub below is layout-identical to camera_ui.cpp's
+// single-Data* QList (4B; initWidgetShow clear at +0x18). The
+// print_wifi warning is about the *real* Qt QList (dtor/cleanup
+// emission in that TU's ctor/dtor bodies); this moc TU defines no
+// ctor/dtor, so the stub twin is codegen-neutral here (verified by
+// rebrew test). Forward-declared QPushButton/QCheckBox pointers are
+// size-identical to the former void* arrays (moc bodies dispatch
+// slots only).
 class QPushButton;
 class QCheckBox;
+class QString {
+public:
+    struct Data *d; // +0x00 (4B, qstring.h)
+};
+template <typename T>
+class QList {
+public:
+    void *d; // +0x00 (4B, qlist.h sole Data*)
+};
 struct Ui_ShowCameraPicture;
 struct CameraFileItem {
     uint8_t data[20];
@@ -90,9 +104,9 @@ enum ShowCameraImageVideo {
 class ShowCameraPicture : public QDialog { // _ZTI17ShowCameraPicture base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
-    uint8_t pad0[0x14];                 // +0x00..+0x13 (QWidget base)
-    uint8_t m_selectedList[4];          // +0x18 QList<QString>
-    uint8_t pad1[4];
+    uint8_t pad0[0x14];                 // +0x00..+0x13 (vptr + QWidget/QObject base words; stub base above is vptr-only)
+    QList<QString> m_selectedList;      // +0x18 (4B; camera_ui.cpp initWidgetShow QList::clear)
+    uint8_t pad1[4];                    // +0x1c..+0x1f
     Ui_ShowCameraPicture *ui;           // +0x20
     std::vector<CameraFileItem> m_files; // +0x24 (12B)
     ShowCameraImageVideo m_mode;        // +0x30

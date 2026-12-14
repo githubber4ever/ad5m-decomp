@@ -79,6 +79,25 @@ private:
     uint64_t pad_;
 };
 
+// Upstream model/Bucket.h + Owner.h (lib_batch9_oss_ctors_def.cpp
+// Bucket @0x316a48: string C1s at +0x00/+0x04/+0x08/+0x0c/+0x10,
+// storageClass enum word +0x14, Owner C1 at +0x18; sizeof 0x20).
+// Outcome<OssError,Bucket> copy ctor @0x317504 calls BucketC1Ev at
+// this+0x14 (success_+0x00, e_+0x04 16B, r_+0x14), proving the
+// former uint32_t pad_ (4B) understated r_ by 28B. Declared (not
+// defined) ctors keep Outcome copy/move codegen calling the stock
+// symbols; verified by rebrew test.
+class Owner {
+public:
+    Owner();
+    Owner(const Owner &);
+    Owner(Owner &&);
+    ~Owner();
+private:
+    std::string id_;          // +0x00
+    std::string displayName_; // +0x04 (8B total)
+};
+
 class Bucket {
 public:
     Bucket();
@@ -86,7 +105,13 @@ public:
     Bucket(Bucket &&);
     ~Bucket();
 private:
-    uint32_t pad_;
+    std::string location_;        // +0x00
+    std::string name_;            // +0x04
+    std::string creationDate_;    // +0x08
+    std::string intranetEndpoint_; // +0x0c
+    std::string extranetEndpoint_; // +0x10
+    uint32_t storageClass_;       // +0x14 (upstream StorageClass enum word)
+    Owner owner_;                 // +0x18 (8B -> sizeof 0x20)
 };
 
 class CompleteMultipartUploadResult {
