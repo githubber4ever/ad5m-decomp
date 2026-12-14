@@ -15,8 +15,23 @@
 // (ushort, qpaintdevice.h) are the offset-verified fragments.
 class QObject {
 public:
-    void *d_ptr;
+    // Stock virtual order per _ZTV7QObject/_ZTV10MainWindow (and
+    // ff_batch7_moc.cpp canonical stub; verified vs
+    // classes-rtti.json ServerListener slots 0-4): metaObject,
+    // qt_metacast, qt_metacall, D1, D0. Decl-only here (bodies in
+    // Qt lib/moc TUs); dtor-only stub put D1/D0 at slots 0/1,
+    // shifting every derived vtable slot in this TU's emitted
+    // vtables. No virtual call in this TU goes through these
+    // slots (only _ZThn8_ dtor thunks are anchored), so thunk
+    // codegen must stay RELOC-identical -- verified by rebrew test.
+    struct QMetaObjectStub {
+        enum Call { InvokeMetaMethod = 0 };
+    };
+    virtual const QMetaObjectStub *metaObject() const;
+    virtual void *qt_metacast(const char *name);
+    virtual int qt_metacall(QMetaObjectStub::Call _c, int _id, void **_a);
     virtual ~QObject();
+    void *d_ptr; // +0x04 QObjectData* (qobject.h, after vptr)
 };
 
 class QPaintDevice {

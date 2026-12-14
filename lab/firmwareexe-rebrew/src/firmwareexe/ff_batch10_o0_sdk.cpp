@@ -373,11 +373,14 @@ public:
     int maxConnection();
     static unsigned int crc32(const char *data, int len);
     // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808, GLOBAL OBJECT
-    // 1024B .bss (symtab): decl only here (definition in
+    // 1024B .bss sec26 (symtab): decl only here (definition in
     // ff_batch9_o0_sdk2.cpp/ffsdk.cpp; crc32 body there indexes
     // it). Declared so every TU's NetworkServer layout agrees on
-    // the shared singleton table; unused in this TU.
-    static unsigned int crcTable[256];
+    // the shared singleton table; unused in this TU. Element type
+    // uint32_t canonical per ffsdk.cpp/ff_batch9_o0_sdk2.cpp/
+    // ff_batch8_ffsdk2.cpp (was unsigned int here, same 4B mangling
+    // but a conflicting spelling of the same 1024B .bss symbol).
+    static uint32_t crcTable[256];
 };
 
 struct ReceiveThreadParam {
