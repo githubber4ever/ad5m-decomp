@@ -87,11 +87,21 @@ public:
 // ff_batch9_moc03.cpp/ff_batch9_qwidget_thunks.cpp): the former
 // explicit `unsigned int painters_pad_` made it 12B, shifting
 // QWidget::data to +0x14 and every QDialog-derived member (ui) +4.
+class QPaintEngine;
 class QPaintDevice {
 public:
+    // Qt 4.8.6 qpaintdevice.h PaintDeviceMetric nested enum; the
+    // stock _ZTV12SetFanDialog secondary vtable @0x3e1c04 (-8,
+    // 24B: _ZThn8_ D1/D0, devType @0x2e6e4, paintEngine @0x2ebb8,
+    // metric(...) @0x303e8) proves metric() is the third
+    // QPaintDevice virtual after painters -- canonical spelling
+    // per print_ui.cpp QPaintDevice. paintEngine() returns
+    // QPaintEngine* (was void* here; same 4B slot, decl-only).
+    enum PaintDeviceMetric { };
     virtual ~QPaintDevice();
     virtual int devType() const;
-    virtual void *paintEngine() const;
+    virtual QPaintEngine *paintEngine() const;
+    virtual int metric(PaintDeviceMetric metric) const;
 protected:
     unsigned short painters; // +0x0c (2B; tail pad to 8B only)
 };
