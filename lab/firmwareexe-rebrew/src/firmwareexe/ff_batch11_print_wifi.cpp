@@ -1,10 +1,10 @@
 #include <QtCore/QCoreApplication>
 // TU boundary (consolidation review): mixed-class -O2 Qt-include
 // fragment; definitions within each class block are VA-ordered
-// (WifiInfo operator= 0xdc54c after connect getter 0xdc534,
-// ShowFileList 0x67988..0x6fd5c ascending -- copyFail 0x6a4a4 +
-// copySuccessful 0x6a5ec before on_listTime 0x6fc48 and
-// on_listChara 0x6fd5c,
+// (WifiInfo 0xdc23c..0xdc54c ascending; ShowFileList
+// 0x67988..0x6fd5c ascending -- copyFail 0x6a4a4 +
+// copySuccessful 0x6a5ec before on_listTime 0x6fc48,
+// on_listChara 0x6fd5c, initLocalFileWidget 0x6e174 before them,
 // NetworkWifi trim 0xdc78c before hideOneLableDialog 0xdf9fc;
 // -ffunction-sections makes order codegen-neutral, verified by
 // rebrew test: 42 anchored, 4 EXACT + 38 RELOC, 0 failures).
@@ -602,18 +602,6 @@ void ShowFileList::on_selectCancel_clicked()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x0006e174
-// SYMBOL: _ZN12ShowFileList19initLocalFileWidgetEv
-void ShowFileList::initLocalFileWidget()
-{
-    ui->local->setStyleSheet("background-image: url(:/res/icon/build/local_c.png);border:0px;background-color: #3E3E3E;border-bottom:2px solid #328DF8;");
-    ui->usb->setStyleSheet("background-image: url(:/res/icon/build/usb.png);background-color: #3E3E3E;border:0px;border-bottom:2px solid rgb(85, 87, 83);");
-    m_fromWhere = 1;
-    m_bSubDir = false;
-    m_curPath = "";
-    initSearchFileList();
-}
-
 // ADDRESS: FIRMWAREEXE 0x0006a4a4
 // SYMBOL: _ZN12ShowFileList8copyFailEv
 void ShowFileList::copyFail()
@@ -632,6 +620,18 @@ void ShowFileList::copySuccessful()
     qCritical() << "../source/UI/showFileList.cpp" << __FUNCTION__;
     m_bPreBuildCopy = false;
     sig_copySuccessful();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0006e174
+// SYMBOL: _ZN12ShowFileList19initLocalFileWidgetEv
+void ShowFileList::initLocalFileWidget()
+{
+    ui->local->setStyleSheet("background-image: url(:/res/icon/build/local_c.png);border:0px;background-color: #3E3E3E;border-bottom:2px solid #328DF8;");
+    ui->usb->setStyleSheet("background-image: url(:/res/icon/build/usb.png);background-color: #3E3E3E;border:0px;border-bottom:2px solid rgb(85, 87, 83);");
+    m_fromWhere = 1;
+    m_bSubDir = false;
+    m_curPath = "";
+    initSearchFileList();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0006fc48
@@ -855,6 +855,28 @@ void NetworkWifi::hideOneLableDialog()
 }
 
 
+// ADDRESS: FIRMWAREEXE 0x00178720
+// SYMBOL: _ZN15PlayCameraVideo17slot_copyFinishedEv
+void PlayCameraVideo::slot_copyFinished()
+{
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
+    }
+    oneButtonDialogShow(Icon_Type_Success, tr("Copied"));
+}
+
+// ADDRESS: FIRMWAREEXE 0x00178788
+// SYMBOL: _ZN15PlayCameraVideo13slot_copyFailEv
+void PlayCameraVideo::slot_copyFail()
+{
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
+    }
+    oneButtonDialogShow(Icon_Type_Error, tr("Copy failed, please try again."));
+}
+
 // ============================================================
 // ShowCameraPicture
 // ============================================================
@@ -995,28 +1017,6 @@ void ShowCameraPicture::showAlbumInfo()
     ui->widgetTip->setText(tr("Pictures"));
     getDiskFileList("/data/camera/jpeg", true);
     update();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00178720
-// SYMBOL: _ZN15PlayCameraVideo17slot_copyFinishedEv
-void PlayCameraVideo::slot_copyFinished()
-{
-    if (WaitMovieDialog::instWaitMovieDialog) {
-        WaitMovieDialog::instWaitMovieDialog->close();
-        WaitMovieDialog::instWaitMovieDialog = 0;
-    }
-    oneButtonDialogShow(Icon_Type_Success, tr("Copied"));
-}
-
-// ADDRESS: FIRMWAREEXE 0x00178788
-// SYMBOL: _ZN15PlayCameraVideo13slot_copyFailEv
-void PlayCameraVideo::slot_copyFail()
-{
-    if (WaitMovieDialog::instWaitMovieDialog) {
-        WaitMovieDialog::instWaitMovieDialog->close();
-        WaitMovieDialog::instWaitMovieDialog = 0;
-    }
-    oneButtonDialogShow(Icon_Type_Error, tr("Copy failed, please try again."));
 }
 
 // ============================================================
