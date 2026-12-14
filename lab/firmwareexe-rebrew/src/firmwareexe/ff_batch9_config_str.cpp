@@ -3,13 +3,17 @@
 #include <stdint.h>
 #include <string>
 
-// TU layout (consolidated): Config (Config.cpp) definitions in VA
-// order 0x000ec934..0x000f3e28, then getInstance @0x000f747c; foreign-
-// class tail (PolarClient/AppPostStatus/OrcaServer, sharing the
-// MainWindow singleton) stays contiguous after Config in source order
-// though its VAs (0x00168bfc..0x001e8174) postdate Config. All rows
-// share this TU's stored -O2 flags (no Qt include path; local stubs
-// below mirror ff_batch11_mainwindow.cpp). Bodies unchanged.
+// TU layout (consolidated): Config (Config.cpp) definitions in strict
+// VA order 0x000ec934..0x000f747c (getInstance 0x000f747c directly
+// after initFlashCloudConfig 0x000f3e28, its stock neighbour); the
+// foreign-class tail (PolarClient/AppPostStatus/OrcaServer, sharing
+// the MainWindow singleton) follows all Config bodies, its VAs
+// 0x00168bfc..0x001e8174 postdating Config. Cross-file split of the
+// stock Config.cpp TU (siblings in ff_batch7_controllers.cpp etc.)
+// stays binding-owned (rebrew rehome out of scope); no VA moved
+// between files. All rows share this TU's stored -O2 flags (no Qt
+// include path; local stubs below mirror
+// ff_batch11_mainwindow.cpp). Bodies unchanged.
 // Local Qt stubs (mirrors ff_batch11_mainwindow.cpp / ff_batch9_final_o2.cpp
 // pattern): this TU's stored cflags carry no Qt include path, and the real
 // qdebug.h inline ~QDebug teardown does not match firmwareExe, which calls
@@ -1154,6 +1158,25 @@ void Config::initFlashCloudConfig()
     }
 }
 
+// ADDRESS: FIRMWAREEXE 0x000f747c
+// SYMBOL: _ZN6Config11getInstanceEv
+Config *Config::getInstance()
+{
+    // Stock (0xf747c): guard check runs on every call (static at top),
+    // then fast path returns singleton without lock when already set;
+    // slow path locks protectedMutex, rechecks, news Config (776B),
+    // unlocks.
+    static QMutex protectedMutex;
+    if (m_singletonConfig == 0) {
+        protectedMutex.lock();
+        if (m_singletonConfig == 0) {
+            m_singletonConfig = new Config();
+        }
+        protectedMutex.unlock();
+    }
+    return m_singletonConfig;
+}
+
 class GetConfigFile {
 public:
     // Binary singleton is _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
@@ -1305,24 +1328,3 @@ void OrcaServer::doCalibration(std::string a, std::string b)
 {
     MainWindow::instMainWindow->mainDoCalibration(a, b);
 }
-
-// TU tail note: Config consolidated in VA order above; getInstance follows foreign-class block.
-// ADDRESS: FIRMWAREEXE 0x000f747c
-// SYMBOL: _ZN6Config11getInstanceEv
-Config *Config::getInstance()
-{
-    // Stock (0xf747c): guard check runs on every call (static at top),
-    // then fast path returns singleton without lock when already set;
-    // slow path locks protectedMutex, rechecks, news Config (776B),
-    // unlocks.
-    static QMutex protectedMutex;
-    if (m_singletonConfig == 0) {
-        protectedMutex.lock();
-        if (m_singletonConfig == 0) {
-            m_singletonConfig = new Config();
-        }
-        protectedMutex.unlock();
-    }
-    return m_singletonConfig;
-}
-
