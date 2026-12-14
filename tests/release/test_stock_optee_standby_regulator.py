@@ -21,8 +21,8 @@ def _find_cross():
     # runs instead of silently skipping (cf. standby_pmic test).
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
-                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ''
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
@@ -48,28 +48,28 @@ class StandbyRegulatorTests(unittest.TestCase):
             objects = []
             for name in ('pmic', 'pmic-data', 'twi'):
                 obj = out / (name + '.o')
-                subprocess.run([CROSS + 'gcc', '-c', *FLAGS, SOURCE / (name + '.c'), '-o', obj], check=True)
+                subprocess.run([CROSS + 'gcc', '-c', *FLAGS, SOURCE / (name + '.c'), '-o', obj], check=True, timeout=60)
                 objects.append(obj)
             for name in ('descriptor', 'regulator', 'twi-transfer', 'stack', 'spin'):
                 obj = out / (name + '.o')
                 subprocess.run([CROSS + 'gcc', '-c', '-marm', '-march=armv7-a', SOURCE / (name + '.S'),
-                                '-o', obj], check=True)
+                                '-o', obj], check=True, timeout=60)
                 objects.append(obj)
             shutil.copy2(SOURCE / 'runtime/lib1funcs.S', out / 'lib1funcs.S')
             subprocess.run(['patch', '--batch', '--fuzz=0', '-p1', '-i', SOURCE / 'runtime/standby-div0.patch'],
-                           cwd=out, check=True, capture_output=True)
+                           cwd=out, check=True, capture_output=True, timeout=60)
             subprocess.run([CROSS + 'gcc', '-c', '-marm', '-march=armv7-a', '-D__ASSEMBLY__',
                             '-D__UBOOT__', '-D__LINUX_ARM_ARCH__=7', '-I' + str(SOURCE / 'runtime/abi'),
-                            out / 'lib1funcs.S', '-o', out / 'runtime.o'], check=True)
+                            out / 'lib1funcs.S', '-o', out / 'runtime.o'], check=True, timeout=60)
             objects.append(out / 'runtime.o')
             subprocess.run([CROSS + 'ld', '-T', SOURCE / 'pmic-twi-runtime.lds', *objects,
-                            '-o', out / 'connected.elf'], check=True)
-            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'connected.elf']).strip())
+                            '-o', out / 'connected.elf'], check=True, timeout=60)
+            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'connected.elf'], timeout=60).strip())
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text', out / 'connected.elf',
-                            out / 'connected.bin'], check=True)
+                            out / 'connected.bin'], check=True, timeout=60)
             body = bytearray((out / 'connected.bin').read_bytes())
             self.assertEqual(len(body), 2696)
-            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'regulator.o'], text=True)
+            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'regulator.o'], text=True, timeout=60)
             expected_calls = {
                 'set_voltage': [(256, '__aeabi_uidiv'), (288, 'standby_twi_transfer'),
                                 (360, 'standby_twi_transfer'), (404, '__aeabi_uidiv')],
@@ -105,7 +105,7 @@ class StandbyRegulatorTests(unittest.TestCase):
                             ROOT / 'tests/release/stock_optee_standby_regulator_guest.c',
                             out / 'stack_probe.S',
                             *[out / (name + '.o') for name in ('regulator', 'pmic', 'pmic-data', 'stack', 'runtime')],
-                            '-o', out / 'guest'], check=True)
+                            '-o', out / 'guest'], check=True, timeout=60)
             for mode in ('', 's', 'g', 'e', 'q'):
                 subprocess.run(['qemu-arm', out / 'guest'] + ([mode] if mode else []), check=True, timeout=15)
 

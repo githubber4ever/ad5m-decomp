@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import stat
 from pathlib import Path
 
@@ -41,13 +42,20 @@ def main():
             raise ValueError('input and output must be different files')
         # Reject non-regular input before reading: a FIFO/device would
         # block forever in read_bytes() and never reach validation.
+        # O_NONBLOCK+fstat on the open fd (not a path stat) also closes
+        # the stat->read swap race: a FIFO swapped in after a path stat
+        # cannot block the read, and input_stat names the inode read.
+        input_fd = os.open(args.input, os.O_RDONLY | os.O_NONBLOCK)
         try:
-            input_stat = args.input.stat()
-        except OSError:
-            input_stat = None
-        if input_stat is not None and not stat.S_ISREG(input_stat.st_mode):
-            raise ValueError('input must be a regular file')
-        original = args.input.read_bytes()
+            input_stat = os.fstat(input_fd)
+            if not stat.S_ISREG(input_stat.st_mode):
+                raise ValueError('input must be a regular file')
+            with os.fdopen(input_fd, 'rb') as input_file:
+                input_fd = -1
+                original = input_file.read()
+        finally:
+            if input_fd >= 0:
+                os.close(input_fd)
         output_ref = args.output
         if input_stat is not None and output_ref.is_file():
             try:
@@ -63,6 +71,7 @@ def main():
             try:
                 output.write(result)
                 output.flush()
+                os.fsync(output.fileno())
             except OSError:
                 # Partial write: remove the file this run created so no
                 # truncated Image survives a failed patch.
