@@ -112,17 +112,32 @@ enum Table_Diaplay_Mode {
 class QLineEdit;
 
 namespace Ui {
-// Canonical Ui::Keyboard offsets (ff_batch11_kb_temp.cpp / Enter asm):
-// specialUp +0xfc (ldr [ui,#0xfc] on_specialUp/Down), specialDown
-// +0x100, lineEdit +0x118 (ldr.w [ui,#0x118] @0xe5af8 in Enter,
-// QLineEdit* there). Tail [0x104,0x118) unnamed widgets: pad only.
+// Ui::Keyboard widget ptrs every 4B (setupUi @0xe859c stores
+// [ui,#off] after new+ctor per widget; names = objectName strings
+// at the fromUtf8 VA preceding each store, read from firmwareExe
+// .rodata). Evidenced head: specialUp +0xfc (ldr [ui,#0xfc]
+// on_specialUp/Down), specialDown +0x100, backSpecial +0x104,
+// special_digital +0x108, specialSpace +0x10c, widget +0x110,
+// hidePasswd +0x114, pinyin +0x118, back2 +0x11c,
+// pushButton_Enter +0x120, tip +0x124. Slots +0x118 is used as
+// QLineEdit* in Enter (ldr.w [ui,#0x118] @0xe5af8, text()) and as
+// ui->lineEdit in kb_temp.cpp -- canonical name retained as
+// lineEdit despite setupUi objectName pinyin (cross-TU alias in
+// kb_temp, outside this TU).
 class Keyboard {
 public:
     uint8_t pad0[0xfc];
     QPushButton *specialUp;   // +0xfc
     QPushButton *specialDown; // +0x100
-    uint8_t pad1[0x118 - 0x104]; // +0x104 (canonical: ff_batch11_kb_temp.cpp)
-    QLineEdit *lineEdit;            // +0x118
+    QPushButton *backSpecial;        // +0x104 "backSpecial" (setupUi @0xeb39a)
+    QPushButton *special_digital;    // +0x108 "special_digital" (setupUi @0xeb462)
+    QPushButton *specialSpace;       // +0x10c "specialSpace" (setupUi @0xeb504)
+    QWidget *widget;                 // +0x110 "widget" (setupUi @0xeb5ec; container parent)
+    QPushButton *hidePasswd;         // +0x114 "hidePasswd" (setupUi @0xeb68c)
+    QLineEdit *lineEdit;             // +0x118 (setupUi objname "pinyin" @0xeb796; Enter text() @0xe5af8 -- canonical cross-TU name, see above)
+    QPushButton *back2;              // +0x11c "back2" (setupUi @0xeb840)
+    QPushButton *pushButton_Enter;   // +0x120 "pushButton_Enter" (setupUi @0xeb908)
+    QWidget *tip;                    // +0x124 "tip" (setupUi @0xeb9b6)
 };
 }
 
@@ -187,8 +202,8 @@ public:
     // display: m_initText. No ui->/meta name evidenced; dialogs-TU
     // param names title/content stay unproven (arg3 use unproven).
     QString m_initText;         // +0xb0 (ctor QString arg2; kb_temp alias m_unkB0)
-    uint32_t m_unkB4;           // +0xb4 (str.w 0 @0xe6f7a; no other access evidenced)
-    bool m_unkB8;               // +0xb8 (strb.w 0 @0xe70be; no other access evidenced)
+    uint32_t m_unkB4;           // +0xb4 (str.w 0 @0xe6f7a; SEALED: ctor-only zero-init, no read/write in any Keyboard body in firmwareExe -- name intentionally unk*, same in ff_batch11_kb_temp.cpp)
+    bool m_unkB8;               // +0xb8 (strb.w 0 @0xe70be; SEALED: ctor-only zero-init, no other access in any Keyboard body -- name intentionally unk*, same in ff_batch11_kb_temp.cpp)
     bool m_hidePasswd;          // +0xb9
     bool m_hidePasswdVisible;   // +0xba (ff_batch11_kb_temp.cpp canonical)
     bool m_notEmpty;            // +0xbb (ctor bool: reject-empty gate)
@@ -267,6 +282,15 @@ public:
 typedef char kb_assert_specialUp[(offsetof(Ui::Keyboard, specialUp) == 0xfc) ? 1 : -1];
 typedef char kb_assert_specialDown[(offsetof(Ui::Keyboard, specialDown) == 0x100) ? 1 : -1];
 typedef char kb_assert_lineEdit[(offsetof(Ui::Keyboard, lineEdit) == 0x118) ? 1 : -1];
+typedef char kb_assert_backSpecial[(offsetof(Ui::Keyboard, backSpecial) == 0x104) ? 1 : -1];
+typedef char kb_assert_special_digital[(offsetof(Ui::Keyboard, special_digital) == 0x108) ? 1 : -1];
+typedef char kb_assert_specialSpace[(offsetof(Ui::Keyboard, specialSpace) == 0x10c) ? 1 : -1];
+typedef char kb_assert_widget_ui[(offsetof(Ui::Keyboard, widget) == 0x110) ? 1 : -1];
+typedef char kb_assert_hidePasswd_ui[(offsetof(Ui::Keyboard, hidePasswd) == 0x114) ? 1 : -1];
+typedef char kb_assert_back2_ui[(offsetof(Ui::Keyboard, back2) == 0x11c) ? 1 : -1];
+typedef char kb_assert_pushButton_Enter[(offsetof(Ui::Keyboard, pushButton_Enter) == 0x120) ? 1 : -1];
+typedef char kb_assert_tip[(offsetof(Ui::Keyboard, tip) == 0x124) ? 1 : -1];
+typedef char kb_assert_uikb_size[(sizeof(Ui::Keyboard) == 0x128) ? 1 : -1];
 typedef char kb_assert_ui[(offsetof(Keyboard, ui) == 0x14) ? 1 : -1];
 typedef char kb_assert_displayMode[(offsetof(Keyboard, m_displayMode) == 0x18) ? 1 : -1];
 typedef char kb_assert_specialPage[(offsetof(Keyboard, m_specialPage) == 0x1c) ? 1 : -1];

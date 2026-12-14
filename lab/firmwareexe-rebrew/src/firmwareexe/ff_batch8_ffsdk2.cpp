@@ -347,7 +347,7 @@ public:
     void *m_notifyCtx;                            // +0x118
     pthread_mutex_t m_notifyMutex;                // +0x11c (0x18 -> +0x134)
     bool m_connStatus;                            // +0x134
-    uint8_t align_135[3]; // +0x135..+0x137 (align m_connCb)
+    uint8_t pad_135[3]; // +0x135..+0x137: explicit pad to m_connCb align 4 (was align_135)
     void (*m_connCb)(void *);                     // +0x138
     void *m_connCtx;                              // +0x13c
     pthread_mutex_t m_connMutex;                  // +0x140 (0x18 -> +0x158)

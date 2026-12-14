@@ -70,7 +70,7 @@ public:
 
 private:
     bool m_parseDone;          // +0x04
-    uint8_t pad_0x05[3];       // +0x05..0x07: alignment to m_requestId
+    uint8_t pad_requestId[3]; // +0x05..0x07: explicit pad to m_requestId align 4 (sealed: ctor stores only flag+requestId, cf. lib_batch8_oss_outcome.cpp requestId_)
     std::string m_requestId;   // +0x08
 };
 class OssObjectResult : public OssResult {

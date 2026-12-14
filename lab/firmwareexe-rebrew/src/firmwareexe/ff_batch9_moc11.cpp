@@ -10,6 +10,7 @@
 // entries in rebrew-functions.toml (outside this lane's writable
 // scope); keep separated from GuiderQrencode app bodies.
 #include <stdint.h>
+#include <stddef.h>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as ff_batch9_moc02.cpp/ff_batch9_moc03.cpp/
@@ -60,13 +61,33 @@ struct QMetaObject {
 // are key-function TU business (D1/D2 @0x23f508 in dialog TU).
 class QObject {
 public:
+    void *d_ptr; // +0x04 (QObjectData*; real Qt head vptr+d_ptr = 8B, cf. ff_batch9_moc03.cpp)
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class QWidget : public QObject {
+// Real Qt 4.8.6 QWidget head (qwidget.h, cf. ff_batch9_moc03.cpp
+// FlashConfig): QObject 8B + QPaintDevice (vptr + painters) at +8,
+// QWidgetData* data at +0x10, sizeof 0x14 -- so derived ui lands at
+// +0x14 as in every QDialog/QWidget ctor (GuiderQrencode ctor
+// @0x242701: new Ui_GuiderQrencode(0x38) str [this,#0x14]).
+class QPaintDevice {
 public:
+    // 8B secondary-base head spelled non-virtually: declaring the
+    // real virtual ~QPaintDevice here makes GCC emit its D1/D0
+    // thunks in this TU and shifts the 8B qt_static_metacall thunk
+    // (NEAR 7/8B, verified). Layout identical: vptr +0x00,
+    // painters +0x04 (qpaintdevice.h:109), tail pad to 8B.
+    void *vptr_qpd; // secondary vptr +0x00
+    uint16_t painters; // protected ushort painters (qpaintdevice.h:109)
+    uint16_t pad_painters; // +0x06..0x07 tail pad to 8B
+};
+
+class QWidgetData;
+class QWidget : public QObject, public QPaintDevice {
+public:
+    QWidgetData *data; // +0x10
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
@@ -76,8 +97,12 @@ public:
 };
 #endif
 
+namespace Ui {
+struct GuiderQrencode;
+} // namespace Ui
+
 // _ZTI14GuiderQrencode @0x3e6b7c (12B) base word +8 = 0x6a1188 =
-// _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE
+// _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE (fwd Ui; ui member below)
 // (0x6a1820). qt_meta_stringdata_GuiderQrencode @0x3e6a58 (109B) =
 // "GuiderQrencode\0on_back_clicked()\0on_out_clicked()\0
 // on_Next_clicked()\0on_drop_clicked()\0on_refresh_clicked()\0";
@@ -99,6 +124,10 @@ public:
     // defined only here -- cf. Keyboard::instKeyboard in
     // keyboard_ui.cpp). Zero-init .bss: no ctor/atexit needed.
     static GuiderQrencode *instGuiderQrencode;
+    // +0x14 (QWidget head 0x14 above; ctor @0x242701: new 0x38 ->
+    // str [this,#0x14], setupUi(this) @0x24281c). Ui struct itself
+    // is 0x38 (setupUi stores widgets +0x00..+0x34, flashforge_ui).
+    Ui::GuiderQrencode *ui; // +0x14
     void on_back_clicked();
     void on_out_clicked();
     void on_Next_clicked();
@@ -107,6 +136,14 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#if !defined(__has_include) || !(__has_include(<QtCore/QMetaObject>))
+// Offset pins (ARM32, stub-Qt head above): QWidget data +0x10,
+// derived ui +0x14, sizeof 0x18 (cf. ff_batch11_dialogs.cpp pad_14[0x18-0x14]).
+typedef char gq_assert_qwidget_data[(offsetof(QWidget, data) == 0x10) ? 1 : -1];
+typedef char gq_assert_qwidget_size[(sizeof(QWidget) == 0x14) ? 1 : -1];
+typedef char gq_assert_ui[(offsetof(GuiderQrencode, ui) == 0x14) ? 1 : -1];
+typedef char gq_assert_size[(sizeof(GuiderQrencode) == 0x18) ? 1 : -1];
+#endif
 // ================================================================
 // GuiderQrencode moc (0x00271b14-0x00271b38, 2 bound functions;
 // 0x00271b40 qt_metacast in moc_metacast.cpp, 0x00271b6c qt_metacall
