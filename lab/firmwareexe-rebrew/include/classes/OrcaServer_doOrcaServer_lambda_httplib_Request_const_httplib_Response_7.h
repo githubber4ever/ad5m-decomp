@@ -14,7 +14,7 @@
 // name, which does not parse (stray '#'/'::'/'()'), and labelled
 // this EE7_ closure "#7". The closure is only describable inside
 // OrcaServer::doOrcaServer(); no declaration is emitted here
-// (cf. sibling #8/#11 headers).
+// (cf. sibling _8/_9 headers).
 struct OrcaServer_doOrcaServer_lambda7_tag {
 };
 

@@ -6,7 +6,7 @@
 #include <QtGui/QWidget>
 
 // Canonical Filament_Type (ff_batch7_extra.cpp/language_filament_ui.cpp:
-// on_btn*_clicked stores to [this+0x1c], PLA=1/220C @0x1195ec etc.).
+// on_btn*_clicked stores to [this+0x1c], e.g. PLA @0x1195ec).
 enum Filament_Type {
     Filament_None = 0,
     Filament_PLA = 1,

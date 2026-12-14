@@ -1,12 +1,15 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'regex.cpp'
  * Total: 37 funcs (2,080 B), unmatched: 36 funcs */
-// Third-party boost::regex (LIBRARY TU, cf. lib_batch8_oss_dtors.cpp):
-// upstream Boost 1.58.0 headers (boost/regex.hpp), do not redeclare
-// mem_block_cache ad-hoc. No Boost headers are staged in this repo
-// (third_party/ has no boost/ submodule; build/upstream-libs/ has
-// only qt-4.8.6), so matching this TU needs Boost 1.58.0 staged
-// first; the DT_NEEDED libboost_* in DEPENDENCIES.md are the dynamic
-// Boost libs and do not cover this statically linked TU.
+// Third-party boost::regex (cf. lib_batch8_oss_dtors.cpp): upstream
+// Boost 1.58.0 headers (boost/regex.hpp); do not redeclare
+// mem_block_cache ad-hoc. No toml row exists for any VA below
+// (checked 2026-12-14; the sole boost row in this VA cluster,
+// _ZThn16_..._D1Ev @0x002a24f4, is bound separately). No Boost
+// headers are staged in this repo (third_party/ has no boost/
+// submodule; build/upstream-libs/ has only qt-4.8.6), so matching
+// this TU needs Boost 1.58.0 staged first; the DT_NEEDED libboost_*
+// in DEPENDENCIES.md are the dynamic Boost libs and do not cover
+// this statically linked TU.
 // mem_block_cache layout (upstream): void* m_next @+0x00, void* m_block @+0x04, void* m_end @+0x08.
 
 // ADDRESS: 0x002a1fcc

@@ -1,21 +1,20 @@
 #ifndef REBREW_SCAFFOLD_SSIO_STRING_MESSAGE_H
 #define REBREW_SCAFFOLD_SSIO_STRING_MESSAGE_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003b60f0) & vtable (_ZTV @ 0x003b64a0)
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003b60f0) & vtable (_ZTV @ 0x003b64a0).
 // _ZTIN4ssio14string_messageE @0x3b60f0 (12B OBJECT WEAK .rodata sec15):
 // {vtable-for-__si_class_type_info @0x6a1508, _ZTSN4ssio14string_messageE
 // @0x3b60fc (24B WEAK OBJECT sec15), base _ZTIN4ssio7messageE @0x3b6090};
-// _ZTVN4ssio14string_messageE
-// @0x3b64a0 (52B .rodata): header {0, _ZTIN4ssio14string_messageE},
-// slots D1/D0/get_bool/get_int/get_double/get_string/get_binary/
-// get_vector-const/get_vector/get_map-const/get_map (binary-verified;
-// ssio::message has no _ZTV* of its own, only _ZTI @0x3b6090 (8B root),
-// cf. ssio_double_message.h / ssio_message.h). Canonical declarations
-// incl. flag_string==2 and the 12B layout (std::string _v @+0x08) live
-// in ff_batch10_ssio.cpp. Base ssio::message is the canonical
-// ssio_message.h definition (included below, not redefined here):
-// redefining it broke co-inclusion with ssio_message.h and omitted
-// message(flag) which string_message's ctor requires.
+// _ZTVN4ssio14string_messageE @0x3b64a0 (52B .rodata): header
+// {0, _ZTIN4ssio14string_messageE}, slots D1/D0/get_bool/get_int/
+// get_double/get_string/get_binary/get_vector-const/get_vector/
+// get_map-const/get_map (binary-verified; ssio::message has no _ZTV*
+// of its own, only _ZTI @0x3b6090 (8B root), cf. ssio_message.h).
+// Canonical declarations incl. flag_string==2 and the 12B layout
+// (std::string _v @+0x08) live in ff_batch10_ssio.cpp. Base
+// ssio::message is the canonical ssio_message.h definition (included
+// below, not redefined here): redefining it broke co-inclusion and
+// omitted message(flag) which string_message's ctor requires.
 #include "ssio_message.h"
 
 namespace ssio {

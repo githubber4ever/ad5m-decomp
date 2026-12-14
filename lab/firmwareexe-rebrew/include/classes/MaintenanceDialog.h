@@ -7,7 +7,7 @@
 #include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 
-enum Enum_Maintenance_Page { // sole owner: ff_batch7_ui.cpp (setMaintenanceText @0x1a7d9c)
+enum Enum_Maintenance_Page { // sole owner: ff_batch7_ui.cpp (on_next_clicked @0x1a7eac stores page; setMaintenanceText @0x1a7d9c consumes it)
     MAINT_PAGE_0 = 0,
     MAINT_PAGE_1 = 1
 };

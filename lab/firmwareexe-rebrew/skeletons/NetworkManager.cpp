@@ -6,10 +6,11 @@
 // with RequestParam) lives in ff_batch10_o0_sdk2.cpp and is a different class.
 // Unmatched here: ::NetworkManager::post @0x002cac6c, ::download @0x002cae28
 // (curl -O0 cluster, cf. get). Do not redeclare ad-hoc here.
-// Library rows in this TU: __normal_iterator operator++/operator-
-// (@0x002cb05c/@0x002cb08c) are libstdc++ weak LIBRARY (GCC 4.9.4,
-// match-lib --archive libstdc++.a dry-run matched no member for
-// these VAs); post/download above are first-party FUNCTION.
+// No toml row exists for any VA below (checked 2026-12-14): the
+// __normal_iterator operator++/operator-> rows (@0x002cb05c/@0x002cb08c)
+// are libstdc++ weak instantiations unmatched by the
+// match-lib --archive libstdc++.a dry-run, so they carry no LIBRARY
+// row; post/download above are first-party FUNCTION candidates.
 
 // ADDRESS: 0x002cac6c
 // SYMBOL: _ZN14NetworkManager4postERKSsRKSt6vectorISsSaISsEES1_RSs

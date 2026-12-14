@@ -28,9 +28,9 @@ public:
     // canonical ff_batch8_app_helpers.cpp/ff_batch8_settings_ui.cpp).
     static CloudDecompressingDialog *instCloudDecompressingDialog;
     // +0x14 Ui* (only derived member evidenced; sizeof 0x18 per
-    // showDialog alloc `movs r0,#24` @0x26666c). Real Qt QDialog
-    // ends +0x14, so no pad precedes ui. (Stub-QDialog TUs keep
-    // their 0x14 pad spelling; offsets identical.)
+    // ctor alloc `movs r0,#24` @0x26666c). Real Qt QDialog ends
+    // +0x14, so no pad precedes ui. (Stub-QDialog TUs keep their
+    // 0x14 pad spelling; offsets identical.)
     UiCloudDecompressingDialog *ui; // +0x14
     CloudDecompressingDialog(QWidget *parent = 0);
     static void showDialog();
