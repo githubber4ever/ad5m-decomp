@@ -341,7 +341,7 @@ namespace WIFINAMESPACE {
 class Wifi;
 } // namespace WIFINAMESPACE
 
-class OrcaServer : public QObject { // _ZTI9OrcaServer @0x3e5bac base _ZTI7QObject @0x6a14d8; _ZTV9OrcaServer 56B @0x3e5bb8; _ZL29qt_meta_stringdata_OrcaServer 1255B @0x3e5420, _ZL23qt_meta_data_OrcaServer 660B @0x3e5908; delete in startOrcaServerAlwayOpen dispatches via vtable
+class OrcaServer : public QObject { // _ZTI10OrcaServer @0x3e5bac base _ZTI7QObject @0x6a14d8; _ZTV10OrcaServer 56B @0x3e5bb8; _ZL29qt_meta_stringdata_OrcaServer 1255B @0x3e5420, _ZL23qt_meta_data_OrcaServer 660B @0x3e5908; delete in startOrcaServerAlwayOpen dispatches via vtable
 public:
     static const QMetaObject staticMetaObject; // 16B .rodata @0x3e5410 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata @0x3e5420, data @0x3e5908, extra _ZN10OrcaServer25staticMetaObjectExtraDataE @0x3e5bf0}; declared-only here
     void setLanMode(bool lan);
