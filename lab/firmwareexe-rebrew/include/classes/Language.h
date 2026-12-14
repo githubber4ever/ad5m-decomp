@@ -76,14 +76,14 @@ class Language : public QDialog /* +0x0 */ {
     // _ZN8Language25staticMetaObjectExtraDataE @0x3dc860 8B HIDDEN .rodata (SMO word3; Qt 4.8.6 moc extra-data block, paired with SMO @0x3dc200 16B).
     static const void *staticMetaObjectExtraData;
 public:
-    // Layout (language_filament_ui.cpp canonical): ctor @0x126424
-    // stores Ui_Language* at +0x14 (real QDialog head 0x14);
-    // on_btn*_pressed store sig_arg byte [this,#0x14] (ctor zeroes
-    // it; sig_arg overlaps/spells ui slot region in that TU view --
-    // ctor store is the ui evidence, pressed stores are byte
-    // evidence for the signal-arg shadow; keep ui as sole derived
-    // pointer here per ctor, matching CompletePrintDialog.h sole-ui
-    // pattern, and declare the signal arg type only).
+    // Layout (language_filament_ui.cpp canonical): ctor @0x127154
+    // stores Ui_Language* at +0x14 (str [r4,#20] @0x127178; real
+    // QDialog head 0x14). No sig_arg member exists: pressed bodies
+    // touch only ui->btn* (style sheets, [ui,#20] loads) and clicked
+    // bodies pass the Language_Type enum directly to
+    // confirmLanguage (e.g. confirmLanguage(LANG_PORTUGUESE) @
+    // 0x126e88); keep ui as sole derived pointer, matching
+    // CompletePrintDialog.h sole-ui pattern.
     Ui::Language *ui; // +0x14
     Language(QWidget *parent = 0);
     ~Language();

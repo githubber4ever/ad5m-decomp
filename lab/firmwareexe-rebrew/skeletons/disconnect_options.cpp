@@ -3,10 +3,14 @@
  * Consolidation (lane-17, re-verified 2026-12-14): mqtt::disconnect_options
  * (+ _builder) is paho-mqtt-cpp third-party (LIBRARY, cf.
  * include/classes/mqtt_token.h scaffold). No src/firmwareexe body
- * yet and no toml row for any func below (nm -S: update_c_struct
- * @0x379324 26B .. v5 @0x37984c 68B, D1/D2 weak @0x43304); only a
- * decl-only forward decl in mqtt_update_mgr.cpp. Library-attribution
- * lane owns matches; keep skeleton separate from first-party Qt TUs.
+ * for the funcs below and no toml row for any func below (nm -S:
+ * update_c_struct @0x379324 26B .. v5 @0x37984c 68B, D1/D2 weak
+ * @0x43304); set_token @0x37950c is the exception -- sourceless
+ * match-lib LIBRARY/RELOC row (316B, paho-mqtt-cpp 1.2.0, no file=
+ * bind) whose body spells the C-struct callback slots below.
+ * Only a decl-only forward decl in mqtt_update_mgr.cpp here.
+ * Library-attribution lane owns matches; keep skeleton separate
+ * from first-party Qt TUs.
  * .rodata globals (.symtab OBJECT GLOBAL sec15, 52B each):
  * _ZN4mqtt18disconnect_options13DFLT_C_STRUCTE @0x6284c8 and
  * _ZN4mqtt18disconnect_options14DFLT_C_STRUCT5E @0x628494 (v5 variant);
@@ -87,3 +91,7 @@ typedef char disconnect_options_DFLT_assert[(sizeof(mqtt::DisconnectOptionsObj) 
 // ADDRESS: 0x0037984c
 // SYMBOL: _ZN4mqtt18disconnect_options2v5Ev
 // DEMANGLED: mqtt::disconnect_options::v5()  (68 B)
+
+// ADDRESS: 0x0037950c
+// SYMBOL: _ZN4mqtt18disconnect_options9set_tokenERKSt10shared_ptrINS_5tokenEEi
+// DEMANGLED: mqtt::disconnect_options::set_token(shared_ptr<token> const&, int) 316B sourceless LIBRARY/RELOC

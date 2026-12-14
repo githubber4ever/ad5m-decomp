@@ -14,7 +14,7 @@
 
 // ADDRESS: 0x0027c554
 // SYMBOL: _ZN5ffsdk7ZipImpl8compressEPvRKSsS3_S3_
-// DEMANGLED: ffsdk::ZipImpl::compress(void*, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)  (1078 B)
+// DEMANGLED: ffsdk::ZipImpl::compress(void*, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)  (1074 B, nm -S 0x436=1078 incl. trailing nop padding; toml SIZE_MISMATCH row size=1074)
 
 // ADDRESS: 0x0027c98c
 // SYMBOL: _ZN5ffsdk7ZipImpl12compressFileEPvRKSsS3_S3_b
