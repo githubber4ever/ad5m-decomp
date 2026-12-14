@@ -120,16 +120,23 @@ public:
     static Print *instPrint;
 };
 
+namespace Ui {
+// UiLabel4 (ff_batch7_ui.cpp): widget @+0x00, label @+0x04; AutoCloseDialog::setLabelText @0x198a64.
+struct AutoCloseDialog {
+    QWidget *widget;
+    QLabel *label;
+};
+struct ConfirmDialog; // canonical Ui::ConfirmDialog* member (ff_batch11_dialogs.cpp void *ui +0x14); never dereferenced here
+}
+
 class AutoCloseDialog : public QDialog {
 public:
     // _ZN15AutoCloseDialog19instAutoCloseDialogE @0x6a226c, 4B
     // OBJECT GLOBAL sec26 (.bss); _ZTI15AutoCloseDialog @0x3e16b4
     // (12B, .rodata) base _ZTI7QDialog @0x6a17f0.
     static AutoCloseDialog *instAutoCloseDialog;
-    // ui +0x14 per ff_batch7_ui.cpp AutoCloseDialog::setLabelText
-    // @0x198a64 (UiLabel4* {widget@+0,label@+4}); bytes here keep
-    // this TU's ConfirmDialog()-only codegen unchanged.
-    uint8_t pad14[0x1c - 0x14];
+    Ui::AutoCloseDialog *ui; // +0x14 (ff_batch7_ui.cpp UiLabel4* ui +0x14)
+    uint8_t pad_18[4];       // +0x18..+0x1b trailing; sizeof 0x1c preserved (new AutoCloseDialog allocation size in this TU)
     AutoCloseDialog(QString msg, int sec, QWidget *parent = 0);
 };
 
@@ -139,7 +146,7 @@ public:
     // GLOBAL sec26 (.bss); _ZTI13ConfirmDialog @0x3d864c (12B,
     // .rodata) base _ZTI7QDialog @0x6a17f0.
     static ConfirmDialog *instConfirmDialog;
-    uint8_t pad14[0x18 - 0x14];
+    Ui::ConfirmDialog *ui; // +0x14 (ff_batch11_dialogs.cpp canonical; sizeof 0x18)
     ConfirmDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
     void setLabelText(Icon_Type icon, QString msg);
 };
@@ -162,12 +169,41 @@ enum ShowCameraImageVideo {
 // _ZN7QDialog16staticMetaObjectE. QDialog adds no data members, so
 // pad14 offsets below are unchanged; show() still resolves to
 // QWidget::show via QDialog.
+namespace Ui {
+// Canonical Ui_ShowCameraPicture per camera_ui.cpp/ff_batch11_print_wifi.cpp (setupUi @0x174da0 objectNames; pointer slots only):
+struct ShowCameraPicture {
+    uint8_t pad_00[0x18];
+    QWidget *back;          // +0x18 "back"
+    uint8_t pad_1c[0x30];
+    QPushButton *widgetTip; // +0x4c "widgetTip"
+    QWidget *groupBox2;     // +0x50 "groupBox2"
+    uint8_t pad_54[0x0c];
+    QWidget *selectAllBtn;  // +0x60 "selectAllBtn"
+    QWidget *groupBox;      // +0x64 "groupBox"
+};
+}
+struct CameraFileItem { uint8_t data[20]; }; // canonical 20B element (camera_ui.cpp/ff_batch11_print_wifi.cpp)
+class QCheckBox;
+
 class ShowCameraPicture : public QDialog {
 public:
     // _ZN17ShowCameraPicture21instShowCameraPictureE @0x6a2160, 4B
     // OBJECT GLOBAL sec26 (.bss).
     static ShowCameraPicture *instShowCameraPicture;
-    uint8_t pad14[0x80 - 0x14];
+    // Layout per canonical camera_ui.cpp/ff_batch11_print_wifi.cpp ShowCameraPicture (real QDialog base 0x14 here; total sizeof 0x80 preserved):
+    uint8_t pad_14[0x18 - 0x14];
+    QList<QString> m_selectedList;              // +0x18 (canonical QList<QString>; initWidgetShow add r0,#0x18 -> QList::clear)
+    uint8_t pad_1c[4];
+    Ui::ShowCameraPicture *ui;                  // +0x20
+    std::vector<CameraFileItem> m_files;        // +0x24 (12B vector header)
+    ShowCameraImageVideo m_mode;                // +0x30
+    uint8_t pad_34[4];
+    QPushButton *m_picBtns[4];                  // +0x38
+    QCheckBox *m_checkBoxes[4];                 // +0x48
+    uint8_t pad_58[0x6c - 0x58];
+    int m_page;                                 // +0x6c
+    uint8_t pad_70[0x7c - 0x70];
+    bool m_bSelectMode;                         // +0x7c
     ShowCameraPicture(ShowCameraImageVideo type, QWidget *parent = 0);
     void showPicturePage();
     void showVideoPage();
@@ -237,26 +273,85 @@ public:
     void *readyWidget;       // +0xb4 "readyWidget"
     void *readyTip;          // +0xb8 "readyTip"
     QToolButton *start;             // +0xbc "start"
-    uint8_t pad4[0xc8 - 0xc0]; // +0xc0 btnBoxLevel/btnBoxVitration slots (canonical names; unused here)
+    // Interior/tail carved per canonical settings_ui.cpp Ui_Settings (setupUi @0x834c4 objectNames; pointer slots only, unused here except named head/tail already present):
+    QPushButton *btnBoxLevel;       // +0xc0 "btnBoxLevel"
+    QPushButton *btnBoxVitration;   // +0xc4 "btnBoxVitration" (stock spelling)
     QToolButton *boxLevel;          // +0xc8 "boxLevel"
     QToolButton *boxVitration;      // +0xcc "boxVitration"
     QToolButton *boxPid;            // +0xd0 "boxPid"
-    uint8_t pad5[0x108 - 0xd4]; // +0xd4 btnBoxPid..step4_tip slots (canonical; unused here)
+    QPushButton *btnBoxPid;         // +0xd4 "btnBoxPid"
+    QWidget *calibrateWidget;       // +0xd8 "calibrateWidget"
+    QLabel *stepTip;                // +0xdc "stepTip"
+    QWidget *framePrePrint;         // +0xe0 "framePrePrint" (canonical QFrame* pointer slot)
+    QLabel *step2_tip;              // +0xe4 "step2_tip"
+    QToolButton *step1;             // +0xe8 "step1"
+    QToolButton *step3;             // +0xec "step3"
+    QLabel *step3_tip;              // +0xf0 "step3_tip"
+    QToolButton *step2;             // +0xf4 "step2"
+    QLabel *step1_tip;              // +0xf8 "step1_tip"
+    QLabel *line;                   // +0xfc "line"
+    QToolButton *step4;             // +0x100 "step4"
+    QLabel *step4_tip;              // +0x104 "step4_tip"
     QLabel *remain;                 // +0x108 "remain"
-    uint8_t pad6[0x1a4 - 0x10c]; // +0x10c canonical dataWidget..comTip slots
+    QWidget *dataWidget;            // +0x10c "dataWidget"
+    QLabel *point4;                 // +0x110 "point4"
+    QLabel *point5;                 // +0x114 "point5"
+    QLabel *point1;                 // +0x118 "point1"
+    QLabel *point3;                 // +0x11c "point3"
+    QLabel *point2;                 // +0x120 "point2"
+    QLabel *point9;                 // +0x124 "point9"
+    QLabel *point6;                 // +0x128 "point6"
+    QLabel *point10;                // +0x12c "point10"
+    QLabel *point8;                 // +0x130 "point8"
+    QLabel *point7;                 // +0x134 "point7"
+    QLabel *point11;                // +0x138 "point11"
+    QLabel *point12;                // +0x13c "point12"
+    QLabel *point13;                // +0x140 "point13"
+    QLabel *point14;                // +0x144 "point14"
+    QLabel *point15;                // +0x148 "point15"
+    QLabel *point18;                // +0x14c "point18"
+    QLabel *point17;                // +0x150 "point17"
+    QLabel *point19;                // +0x154 "point19"
+    QLabel *point16;                // +0x158 "point16"
+    QLabel *point20;                // +0x15c "point20"
+    QLabel *point23;                // +0x160 "point23"
+    QLabel *point25;                // +0x164 "point25"
+    QLabel *point24;                // +0x168 "point24"
+    QLabel *point21;                // +0x16c "point21"
+    QLabel *point22;                // +0x170 "point22"
+    QWidget *errorWidget;           // +0x174 "errorWidget"
+    QToolButton *zAutoStop;         // +0x178 "zAutoStop"
+    QLabel *warn;                   // +0x17c "warn"
+    QToolButton *zAutoAgain;        // +0x180 "zAutoAgain"
+    QLabel *warnRed;                // +0x184 "warnRed"
+    QWidget *pidWidget;             // +0x188 "pidWidget"
+    QWidget *doWidget;              // +0x18c "doWidget"
+    QLabel *pidTip;                 // +0x190 "pidTip"
+    QLabel *tempTip;                // +0x194 "tempTip"
+    QWidget *comWidget;             // +0x198 "comWidget"
+    QLabel *comIcon;                // +0x19c "comIcon"
+    QLabel *comTip;                 // +0x1a0 "comTip"
     QWidget *tabCamera;             // +0x1a4 "tabCamera"
     void *widget_11;      // +0x1a8 "widget_11"
     QToolButton *cameraVideo;       // +0x1ac "cameraVideo"
     QToolButton *cameraSwitch;      // +0x1b0 "cameraSwitch" (binary ui+0x1b0 @0x78f84)
-    uint8_t pad6b[0x1bc - 0x1b4]; // +0x1b4 videoSwitch (+0x1b4) / camera (+0x1b8) slots (canonical; unused here)
+    QToolButton *videoSwitch;       // +0x1b4 "videoSwitch"
+    QToolButton *camera;            // +0x1b8 "camera"
     QToolButton *cameraPicture;     // +0x1bc "cameraPicture"
-    uint8_t pad6c[4];       // +0x1c0 canonical video slot
+    QToolButton *video;             // +0x1c0 "video"
     QLabel *pictureIcon;            // +0x1c4 "pictureIcon"
     QLabel *videoIcon;              // +0x1c8 "videoIcon"
-    uint8_t pad7[0x1d8 - 0x1cc]; // +0x1cc canonical tabFilter/levelTip1/widget slots
+    QWidget *tabFilter;             // +0x1cc "tabFilter"
+    QLabel *levelTip1;              // +0x1d0 "levelTip1"
+    QWidget *widget;                // +0x1d4 "widget"
     QToolButton *internal;          // +0x1d8 "internal"
-    uint8_t pad8[0x1e8 - 0x1dc]; // +0x1dc canonical internalTip/widget_2/externalTip slots
+    QLabel *internalTip;            // +0x1dc "internalTip"
+    QWidget *widget_2;              // +0x1e0 "widget_2"
+    QLabel *externalTip;            // +0x1e4 "externalTip"
     QToolButton *external;          // +0x1e8 "external"
+    QLabel *levelTip1_2;            // +0x1ec "levelTip1_2" (canonical tail; ui never allocated here)
+    QLabel *hideFilter;             // +0x1f0 "hideFilter"
+    QLabel *hideCamera;             // +0x1f4 "hideCamera"
 };
 }
 
@@ -907,9 +1002,16 @@ public:
     uint8_t pad0[0xfc];
     QPushButton *specialUp;
     QPushButton *specialDown;
-    uint8_t pad1[0x114 - 0x104];
-    QToolButton *hidePasswd; // +0x114: Ui_Keyboard::setupUi @0xe94ce stores 4th widget there; on_hidePasswd_clicked (0xe5498) setIcon target [ui,#0x114]
+    // Carved per canonical keyboard_ui.cpp Ui::Keyboard (setupUi @0xe859c stores; pointer slots only):
+    QPushButton *backSpecial;       // +0x104 "backSpecial"
+    QPushButton *special_digital;   // +0x108 "special_digital"
+    QPushButton *specialSpace;      // +0x10c "specialSpace"
+    QWidget *widget;                // +0x110 "widget" (container parent)
+    QToolButton *hidePasswd; // +0x114: Ui_Keyboard::setupUi @0xe94ce stores 4th widget there; on_hidePasswd_clicked (0xe5498) setIcon target [ui,#0x114] (canonical keyboard_ui.cpp spells QPushButton*; pointer slot only)
     QLineEdit *lineEdit;
+    QPushButton *back2;             // +0x11c "back2" (canonical tail; ui never allocated here)
+    QPushButton *pushButton_Enter;  // +0x120 "pushButton_Enter"
+    QWidget *tip;                   // +0x124 "tip"
 };
 }
 
@@ -1006,6 +1108,17 @@ typedef char kb11_assert_kb_checkLength[(offsetof(Keyboard, m_checkLength) == 0x
 typedef char kb11_assert_kb_minLength[(offsetof(Keyboard, m_minLength) == 0xc0) ? 1 : -1];
 typedef char kb11_assert_kb_maxLength[(offsetof(Keyboard, m_maxLength) == 0xc4) ? 1 : -1];
 typedef char kb11_assert_kb_size[(sizeof(Keyboard) == 0xc8) ? 1 : -1];
+// Carved interiors (setupUi objectNames, canonical sibling TUs):
+typedef char kb11_assert_ui_set_btnBoxLevel[(offsetof(Ui::Settings, btnBoxLevel) == 0xc0) ? 1 : -1];
+typedef char kb11_assert_ui_set_videoSwitch[(offsetof(Ui::Settings, videoSwitch) == 0x1b4) ? 1 : -1];
+typedef char kb11_assert_ui_set_hideCamera[(offsetof(Ui::Settings, hideCamera) == 0x1f4) ? 1 : -1];
+typedef char kb11_assert_ui_kb_backSpecial[(offsetof(Ui::Keyboard, backSpecial) == 0x104) ? 1 : -1];
+typedef char kb11_assert_ui_kb_tip[(offsetof(Ui::Keyboard, tip) == 0x124) ? 1 : -1];
+typedef char kb11_assert_scp_ui[(offsetof(ShowCameraPicture, ui) == 0x20) ? 1 : -1];
+typedef char kb11_assert_scp_mode[(offsetof(ShowCameraPicture, m_mode) == 0x30) ? 1 : -1];
+typedef char kb11_assert_scp_selectMode[(offsetof(ShowCameraPicture, m_bSelectMode) == 0x7c) ? 1 : -1];
+typedef char kb11_assert_acd_ui[(offsetof(AutoCloseDialog, ui) == 0x14) ? 1 : -1];
+typedef char kb11_assert_cd_ui[(offsetof(ConfirmDialog, ui) == 0x14) ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x000e53c0
 // SYMBOL: _ZN8Keyboard25on_toolButton_del_pressedEv

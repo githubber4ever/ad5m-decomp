@@ -506,19 +506,37 @@ public:
     // .symtab _ZN11NetworkWifi15instNetworkWifiE @0x6a1e2c, 4B sec26 (.bss).
     static NetworkWifi *instNetworkWifi;
     // Head per canonical ff_batch11_print_wifi.cpp NetworkWifi:
-    // Ui *ui +0x14 is void* here (stub QDialog base vptr-only, so
-    // pad to +0x14); m_wifiStationStatusCache int +0x24 (ctor stores
-    // getWifiStationStatus). uint8_t pad spans keep +0x3c/+0x60/+0x64
-    // exact; only m_wifi/m_info touched below.
+    // Ui *ui +0x14 (stub QDialog base vptr-only, so pad to +0x14);
+    // m_wifiStationStatusCache int +0x24 (ctor stores
+    // getWifiStationStatus). Only m_wifi/m_info touched below.
+    struct Ui {
+        uint8_t pad_00[0x14];
+        QWidget *widgetPage; // +0x14 "widgetPage" (Ui_NetworkWifi::setupUi @0xe3acc; hideOneLableDialog @0xdf9fc loads [this+0x14] then [ui+0x14])
+    };
     uint8_t pad0[0x10];
-    void *ui;               // +0x14 (Ui_NetworkWifi* canonical)
-    uint8_t pad_18[0x0c];   // +0x18..+0x23 (two QStrings, kept pad per print_wifi note)
-    int m_wifiStationStatusCache; // +0x24
+    Ui *ui;                 // +0x14 (Ui_NetworkWifi* canonical)
+    // +0x18/+0x1c: two QString members per ctor @0xdd068 (canonical
+    // ff_batch11_print_wifi.cpp keeps pad: real QString regresses
+    // hideOneLableDialog; here unnamed, layout-only, size preserved).
+    uint8_t pad_18[0x0c];   // +0x18..+0x23 (two QString slots, kept pad per print_wifi note)
+    int m_wifiStationStatusCache; // +0x24 (Config::getWifiStationStatus cache, ctor @0xdd038)
     uint8_t pad_28[0x14];   // +0x28..+0x3b
     WIFINAMESPACE::WifiInfo m_info; // +0x3c (sizeof 0x24 -> +0x60)
     QTimer *m_wifiTimer;    // +0x60 (print_wifi: ctor new QTimer)
     WIFINAMESPACE::Wifi *m_wifi;    // +0x64 (connectedEapWifi asm)
-    uint8_t pad2[0x20];
+    // Tail per canonical ff_batch11_print_wifi.cpp NetworkWifi (ctor-zeroed bools @0xdd302.. + paging ints):
+    bool m_flag68;          // +0x68 (closeMovieDialog @0xdfa5c early-out while set)
+    bool m_flag69;          // +0x69 (startSearchWifi @0xdd634 bails while set)
+    bool m_flag6a;          // +0x6a (timerOut @0xe1418 clears while stopping m_wifiTimer)
+    bool m_flag6b;          // +0x6b (timerOut @0xe1420: if set, clear and return)
+    bool m_flag6c;          // +0x6c (set after list refresh; itemClicked @0xe0a16 bails while set)
+    uint8_t pad_6d[0x70 - 0x6d];
+    int m_curPage;          // +0x70 (on_up_pressed @0xe00be / on_down_pressed @0xe15ce)
+    int m_perPage;          // +0x74 (ctor stores 6 @0xdd1dc; getShowList page size)
+    int m_wifiListSize;     // +0x78 (getShowList @0xddcc2 stores scan-list size)
+    int m_pageCount;        // +0x7c (ctor 1; getShowList size/perPage+1)
+    void *m_showList;       // +0x80 (QList<WifiInfo*> canonical; void* stub keeps connectedEapWifi codegen)
+    int m_connectState;     // +0x84 (handleReceiveData @0xe2106 branches on 1/2; canonical sizeof end 0x88)
 
     NetworkWifi(QWidget *parent = 0);
     void changeUIForWIFIConnecting();
