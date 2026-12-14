@@ -54,7 +54,20 @@
 #include <QtCore/QTimer>
 #else
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order
+    // (moc02/moc03/moc10 stubs; was InvokeMetaMethod-only here).
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
 };
 
 class QObject {
