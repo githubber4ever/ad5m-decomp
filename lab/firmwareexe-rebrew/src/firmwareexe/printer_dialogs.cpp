@@ -100,6 +100,7 @@ public:
 };
 
 class QLabel; // pointer-only below; real QtGui/QLabel when __has_include path taken (fwd decl harmless there)
+class QToolButton; // pointer-only below; void* slots typed from setupUi ctor PLTs (see Ui::CustomTemp/GuiderFilament/UnloadFilament)
 
 class QString {
 public:
@@ -291,7 +292,10 @@ struct CustomTemp {
     uint8_t pad0[0x18];
     QLabel *label;             // +0x18 (ff_batch11_kb_temp.cpp Ui::CustomTemp)
     uint8_t pad1[0x50 - 0x1c];
-    void *numberClear;         // +0x50 QPushButton* (ff_batch11_kb_temp.cpp Ui::CustomTemp)
+    // +0x50 "numberClear" (VA 0x3b03a0) via QToolButtonC1 PLT
+    // 0x2efc8 in Ui_CustomTemp::setupUi @0x17e311 store [ui,#0x50]
+    // @0x17f242; canonical ff_batch11_kb_temp.cpp spells QPushButton*.
+    QToolButton *numberClear;  // +0x50
 };
 struct GuiderFilament {
     QLabel *title;      // +0x00 (ff_batch11_dialogs.cpp Ui::GuiderFilament title)
@@ -299,21 +303,27 @@ struct GuiderFilament {
     QWidget *heatWidget;         // +0x08 (ff_batch11_dialogs.cpp Ui::GuiderFilament heatWidget)
     QWidget *cancel;         // +0x0c (ff_batch11_dialogs.cpp Ui::GuiderFilament cancel)
     QLabel *stepMsg;      // +0x10 (ff_batch11_dialogs.cpp Ui::GuiderFilament stepMsg)
-    void *filamentType;          // +0x14 QPushButton* (ff_batch11_dialogs.cpp Ui::GuiderFilament filamentType)
+    // +0x14 "filamentType" (VA 0x3bbbb8) via QToolButtonC1 PLT
+    // 0x2efc8 in Ui_GuiderFilament::setupUi @0x18ef14 store
+    // [ui,#0x14] @0x18f456; canonical spells QPushButton*.
+    QToolButton *filamentType; // +0x14
     QWidget *load;         // +0x18 (ff_batch11_dialogs.cpp Ui::GuiderFilament load)
     QWidget *labelImage;         // +0x1c (ff_batch11_dialogs.cpp Ui::GuiderFilament labelImage)
     uint8_t pad_20[0x2c - 0x20];
     QWidget *back;         // +0x2c (ff_batch11_dialogs.cpp Ui::GuiderFilament back)
     QWidget *completeWidget;         // +0x30 (ff_batch11_dialogs.cpp Ui::GuiderFilament completeWidget)
     uint8_t pad_34[0x38 - 0x34];
-    void *filamentType2;          // +0x38 QPushButton* (ff_batch11_dialogs.cpp Ui::GuiderFilament filamentType2)
+    QToolButton *filamentType2; // +0x38 "filamentType2" (VA 0x3bbd08, QToolButtonC1 @0x18fbec)
 };
 struct UnloadFilament {
     uint8_t pad_00[0x08];
     QWidget *close;       // +0x08 (ff_batch11_dialogs.cpp Ui::UnloadFilament close)
     QLabel *description;    // +0x0c (ff_batch11_dialogs.cpp Ui::UnloadFilament description)
     QWidget *showFilamentType;       // +0x10 (ff_batch11_dialogs.cpp Ui::UnloadFilament showFilamentType)
-    void *start;        // +0x14 QPushButton* (ff_batch11_dialogs.cpp Ui::UnloadFilament start)
+    // +0x14 "start" (VA 0x3988c4) via QToolButtonC1 PLT 0x2efc8
+    // in Ui_UnloadFilament::setupUi @0x120769 store [ui,#0x14]
+    // @0x120cae; canonical spells QPushButton*.
+    QToolButton *start;        // +0x14
     QWidget *labelImage;       // +0x18 (ff_batch11_dialogs.cpp Ui::UnloadFilament labelImage)
     QWidget *tipFilament;       // +0x1c (ff_batch11_dialogs.cpp Ui::UnloadFilament tipFilament)
     QWidget *filamentWidget;       // +0x20 (ff_batch11_dialogs.cpp Ui::UnloadFilament filamentWidget)
@@ -556,12 +566,14 @@ public:
 } // namespace WIFINAMESPACE
 
 // Ui::GuiderLevelPrint (ff_batch11_dialogs.cpp: warnWidget +0x08,
-// calibrateWidget +0x20, remain/stepTip +0x24/+0x28). +0x00 is a widget
-// in stock (on_zAutoAgain @0x19176c ldr [ui,#0] setVisible) but pad in
-// canonical TU; name kept offset-named (no evidenced widget name).
+// calibrateWidget +0x20, remain/stepTip +0x24/+0x28). +0x00 per
+// Ui_GuiderLevelPrint::setupUi _ZN19Ui_GuiderLevelPrint7setupUiEP7QDialog
+// @0x195f2d: store [ui,#0] after setObjectName "drop" @0x195fee
+// (movw 0x99d8/movt 0x39 -> VA 0x3999d8); on_zAutoAgain @0x19176c
+// loads [ui,#0] setVisible. Canonical TU has pad_00[0x08] there.
 namespace Ui {
 struct GuiderLevelPrint {
-    QWidget *w_00;    // +0x00 (no evidenced name; canonical TU has pad_00[0x08])
+    QWidget *drop;    // +0x00 "drop"
     uint8_t pad_04[0x04];
     QWidget *warnWidget;    // +0x08 (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint warnWidget)
     uint8_t pad_0c[0x20 - 0x0c];
@@ -660,7 +672,7 @@ void GuiderLevelPrint::on_zAutoAgain_clicked()
 {
     ui->calibrateWidget->setVisible(true);
     ui->warnWidget->setVisible(false);
-    ui->w_00->setVisible(false);
+    ui->drop->setVisible(false);
     QTimer::singleShot(10, this, "1doAutoCalibration()");
 }
 
@@ -739,7 +751,11 @@ struct GuiderWifi {
     uint8_t pad_04[0x10];
     QWidget *widgetPage;  // +0x14 "widgetPage" (ff_batch8_final_o2.cpp Ui)
     uint8_t pad_18[0x34 - 0x18];
-    QWidget *w34; // +0x34
+    // +0x34 per Ui_GuiderWifi::setupUi @0x23e188: store [ui,#0x34]
+    // after setObjectName "switchWifi" @0x23ea80 (VA 0x3a1fac);
+    // closeKeyboard/enableSwitch load ui+0x34 @0x237830. Kept
+    // QWidget*: setEnabled is a QWidget stub method in this TU.
+    QWidget *switchWifi; // +0x34 "switchWifi"
 };
 } // namespace Ui
 
@@ -802,14 +818,14 @@ void GuiderWifi::endInitWiFiListAndShow()
 // SYMBOL: _ZN10GuiderWifi13closeKeyboardEv
 void GuiderWifi::closeKeyboard()
 {
-    ui->w34->setEnabled(true);
+    ui->switchWifi->setEnabled(true);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0023783c
 // SYMBOL: _ZN10GuiderWifi12enableSwitchEv
 void GuiderWifi::enableSwitch()
 {
-    ui->w34->setEnabled(true);
+    ui->switchWifi->setEnabled(true);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00237b80

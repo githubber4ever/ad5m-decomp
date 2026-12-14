@@ -89,10 +89,19 @@ class QCheckBox : public QAbstractButton {
 class QPushButton : public QAbstractButton {
 };
 
+class QToolButton : public QAbstractButton {
+};
+
+class QLabel : public QWidget {
+};
+
 class QTimer : public QObject {
 public:
     void stop();
 };
+
+class QMovie; // pointer-only (ff_batch8_ui_dialogs.cpp canonical)
+class SerialObject; // pointer-only (ff_batch8_ui_dialogs.cpp canonical)
 
 // ============================================================
 // Home
@@ -113,7 +122,7 @@ public:
     // accessed in this TU; m_serial/m_appOpen are layout-only
     // (pointer/bool, no ctor code emitted here).
     uint8_t pad0[0x10];
-    void *m_serial;      // +0x14 SerialObject* (main_window.cpp)
+    SerialObject *m_serial; // +0x14 (main_window.cpp)
     uint8_t pad_18[0x140 - 0x18];
     bool m_appOpen;      // +0x140 (main_window.cpp/ff_batch11_mainwindow.cpp)
     uint8_t pad_141[3];
@@ -247,13 +256,26 @@ void ShowFileList::flashUDiskFileList(bool)
 
 struct Ui_PreBuild {
     // Canonical per ff_batch11_print_wifi.cpp Ui_PreBuild (btnBoxLevel
-    // +0x18). btnCopy at +0x08 is this TU's evidenced slot
-    // (flashCopyButton loads ui+8 then calls setVisible); widget at
-    // +0x0c..+0x17 unattested here.
-    uint8_t pad[0x08];
-    QPushButton *btnCopy; // +0x08
-    uint8_t pad_0c[0x0c];
-    QPushButton *btnBoxLevel; // +0x18 (canonical, ff_batch11_print_wifi.cpp)
+    // +0x18). Slots +0x00..+0x17 per Ui_PreBuild::setupUi
+    // _ZN11Ui_PreBuild7setupUiEP7QDialog @0xa0c61: stores [ui,#0]
+    // "dataWidget" @0xa0d14 (QWidgetC1 PLT 0x313e8), [ui,#4]
+    // "picture" @0xa0db2 (QLabelC1 PLT 0x30cd8), [ui,#8] "copy"
+    // @0xa0e58, [ui,#0xc] "print", [ui,#0x10] "remove",
+    // [ui,#0x14] "close" @0xa1044, [ui,#0x18] "btnBoxLevel"
+    // @0xa113e — button slots via QToolButtonC1 PLT 0x2efc8
+    // (GOT 0x69eecc _ZN11QToolButtonC1EP7QWidget), not QPushButtonC1
+    // (PLT 0x322c8, GOT 0x69ff7c; first used at +0x1c). Canonical
+    // ff_batch11_print_wifi.cpp spells btnBoxLevel QPushButton*;
+    // QToolButton* here matches this TU's setVisible dispatch.
+    // flashCopyButton loads ui+8, so +0x08 is `copy`, not btnCopy
+    // (no such objectName in setupUi).
+    QWidget *dataWidget; // +0x00
+    QLabel *picture;     // +0x04
+    QToolButton *copy;        // +0x08
+    QToolButton *print;       // +0x0c
+    QToolButton *remove;      // +0x10
+    QToolButton *close;       // +0x14
+    QToolButton *btnBoxLevel; // +0x18
 };
 
 class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog
@@ -275,7 +297,7 @@ public:
 // SYMBOL: _ZN8PreBuild15flashCopyButtonEb
 void PreBuild::flashCopyButton(bool)
 {
-    ui->btnCopy->setVisible(true);
+    ui->copy->setVisible(true);
     update();
 }
 
@@ -308,20 +330,25 @@ void PreBuild::on_boxLevel_clicked()
 namespace Ui {
 struct SetParameter {
     uint8_t pad_00[0x1c];
-    void *value; // +0x1c QLabel* (ff_batch11_dialogs.cpp Ui::SetParameter value)
+    QLabel *value; // +0x1c (ff_batch11_dialogs.cpp Ui::SetParameter value)
 };
 struct UpdateMainDialog {
-    void *widgetMain; // +0x00 QWidget* (ff_batch11_dialogs.cpp Ui::UpdateMainDialog widgetMain)
+    QWidget *widgetMain; // +0x00 (ff_batch11_dialogs.cpp Ui::UpdateMainDialog widgetMain)
     uint8_t pad_04[0x30];
-    void *widgetSearch; // +0x34 QWidget* (ff_batch11_dialogs.cpp Ui::UpdateMainDialog widgetSearch)
+    QWidget *widgetSearch; // +0x34 (ff_batch11_dialogs.cpp Ui::UpdateMainDialog widgetSearch)
     uint8_t pad_38[0x04];
-    void *searchTip; // +0x3c QLabel* (ff_batch11_dialogs.cpp Ui::UpdateMainDialog searchTip)
+    QLabel *searchTip; // +0x3c (ff_batch11_dialogs.cpp Ui::UpdateMainDialog searchTip)
 };
 } // namespace Ui
 
 struct NetworkWifiUi {
+    // Slot +0x24 per Ui_NetworkWifi::setupUi
+    // _ZN14Ui_NetworkWifi7setupUiEP7QDialog @0xe3acc: QToolButtonC1
+    // PLT 0x2efc8 @0xe420c, store [ui,#0x24] @0xe4214,
+    // setObjectName "switchWifi" (VA 0x3ac32c) @0xe4218;
+    // closeKeyboard/enableSwitch load ui+0x24 @0xdc750.
     uint8_t pad[0x24];
-    QPushButton *btnSwitch; // +0x24 (closeKeyboard/enableSwitch load ui+0x24 @0xdc750; no setupUi name attested, kept)
+    QToolButton *switchWifi; // +0x24
 };
 
 class Keyboard; // pointer-only slot below; canonical class in ff_batch11_kb_temp.cpp
@@ -343,14 +370,14 @@ public:
 void NetworkWifi::closeKeyboard()
 {
     m_keyboard = 0;
-    ui->btnSwitch->setEnabled(true);
+    ui->switchWifi->setEnabled(true);
 }
 
 // ADDRESS: FIRMWAREEXE 0x000dc760
 // SYMBOL: _ZN11NetworkWifi12enableSwitchEv
 void NetworkWifi::enableSwitch()
 {
-    ui->btnSwitch->setEnabled(true);
+    ui->switchWifi->setEnabled(true);
 }
 
 // ============================================================
@@ -423,8 +450,8 @@ public:
     // Canonical per ff_batch8_ui_dialogs.cpp UpdateMainDialog ctor
     // 0x183300 (ui +0x20, m_timer +0x28, m_first +0x2c).
     uint8_t pad0[0x10]; // stub QDialog 4B vs 0x14 real (see SetParameter)
-    void *m_serial;          // +0x14 SerialObject* (ctor getInstance @0x183300; ff_batch8_ui_dialogs.cpp)
-    void *m_movie;           // +0x18 QMovie* (ctor new(8) @0x183300; ff_batch8_ui_dialogs.cpp)
+    SerialObject *m_serial; // +0x14 (ctor getInstance @0x183300; ff_batch8_ui_dialogs.cpp)
+    QMovie *m_movie;        // +0x18 (ctor new(8) @0x183300; ff_batch8_ui_dialogs.cpp)
     bool m_isForce2;         // +0x1c (ctor bool arg1 @0x183300; ff_batch8_ui_dialogs.cpp)
     bool m_isForce;          // +0x1d (ctor bool arg2)
     uint8_t pad1e[2];
