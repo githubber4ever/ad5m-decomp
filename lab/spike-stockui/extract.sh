@@ -203,6 +203,12 @@ fi
 # ---------------------------------------------------------------------------
 # STEP 4: Verify + print summary
 # ---------------------------------------------------------------------------
+# Fail closed: firmwareExe is the primary artifact analyze.sh needs.
+# Exiting 0 with an empty manifest (no fw-analysis, no rootfs) made
+# callers think extraction succeeded.
+if [ ! -f "${EXTRACTED}/firmwareExe" ]; then
+    die "firmwareExe was not extracted from any source (fw-analysis or rootfs) — check FW_ANALYSIS_DIR / ROOTFS_IMG"
+fi
 log ""
 log "=== Extraction complete ==="
 log "Contents of ${EXTRACTED}:"
