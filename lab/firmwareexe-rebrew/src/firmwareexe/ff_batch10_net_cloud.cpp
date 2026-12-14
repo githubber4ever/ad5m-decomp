@@ -360,7 +360,9 @@ public:
     uint8_t pad2[0x64];
     ffsdk::Mutex m_printingMutex;   // +0x398 (size 0x18 -> 0x3b0)
     uint8_t pad3[0x50];
-    int m_i400;                     // +0x400
+    int m_retryTimes;               // +0x400 (canonical app_client.cpp/
+                                    // ff_batch8_ui_dialogs.cpp: ++ and
+                                    // emitRetryTimes in doNimDisconnected)
     uint8_t pad4[0x20];
     std::string m_s424;             // +0x424
 
@@ -570,7 +572,7 @@ void AppClient::initData()
     m_s2b4 = "";
     m_s2bc = "";
     m_s2c0 = "";
-    m_i400 = 0;
+    m_retryTimes = 0;
     m_s230 = "";
     m_s228 = "";
     m_s234 = "";

@@ -300,18 +300,17 @@ public:
     QTimer *m_networkTimer;          // +0xf8 (ctor new QTimer)
     int field_0xfc;                  // +0xfc (ctor str 0)
     struct {
-        uint8_t m_clientMutex[0x08]; // +0x100 QMutex (8B Qt4.8.6; its
-                                     // second word is the +0x104 slot the
-                                     // ctor zeroes after QMutexC1)
-        void *field_0x108;           // +0x108 shared_ptr control half
-        void *field_0x10c;           // +0x10c heap object ptr
+        // Real Qt 4.8.6 QMutex is 4B (single QMutexData *d, qmutex.h);
+        // the former 8B spelling hid the +0x104 shared_ptr half.
+        // Canonical tail per polar_flash_client.cpp PolarClient
+        // (ctor @0x15f36c: QMutexC1 @0x15f3de, zero stores
+        // [+0x104]/[+0x108] @0x15f3e6/0x15f3ea, new ssio::client
+        // stored [+0x10c] @0x15f3f8; sizeof 0x110).
+        void *m_clientMutexD;    // +0x100 QMutexData* d (QMutex, 4B)
+        void *sharedPtrObject;   // +0x104 shared_ptr<ssio::client> object half
+        void *sharedPtrControl;  // +0x108 shared_ptr control half
+        void *field_0x10c;       // +0x10c heap object ptr (ctor store @0x15f3f8)
     } m_client;                      // +0x100, 16B -> total 0x110
-                                     // (polar_flash_client.cpp spells an
-                                     // extra field_0x104 ptr inside this
-                                     // struct, summing to 20B/0x114; the
-                                     // stock _Znwj size here is 0x110
-                                     // @0x45840, so the QMutex word is
-                                     // not double-counted)
     PolarClient();
 };
 struct Ui_MainWindow {
@@ -322,17 +321,25 @@ struct Ui_MainWindow {
     QWidget *guiderWidget; // +0x04 (ff_batch11_mainwindow.cpp Ui_MainWindow::guiderWidget, setObjectName "guiderWidget" in setupUi)
     QToolButton *btnNext08; // +0x08 "Next" QToolButton (ff_batch11_mainwindow.cpp; was QPushButton*)
     QWidget *languageWidget;      // +0x0c "languageWidget" (ff_batch11_mainwindow.cpp)
-    QToolButton *btnChinese;      // +0x10 "btnChinese" (ff_batch11_mainwindow.cpp)
-    QToolButton *btnEnglish;      // +0x14 "btnEnglish" (ff_batch11_mainwindow.cpp)
-    QToolButton *btnJapanese;     // +0x18 "btnJapanese" (ff_batch11_mainwindow.cpp)
-    QToolButton *btnKorean;       // +0x1c "btnKorean" (ff_batch11_mainwindow.cpp)
-    QToolButton *btnPolish;       // +0x20 "btnPolish" (ff_batch11_mainwindow.cpp)
-    // Canonical per ff_batch11_mainwindow.cpp Ui_MainWindow (+0x24
-    // is btnBulgarian's slot there; +0x44 btnSkip44 below unchanged).
-    // Pointer-sized slots: offsets of btnSkip44/selectLan unchanged.
-    QToolButton *btnBulgarian;    // +0x24 "btnBulgarian" (ff_batch11_mainwindow.cpp)
-    uint8_t pad_28[0x44 - 0x28];  // +0x28..+0x43 (unattested in this TU)
-    QPushButton *btnSkip44; // +0x44 (ff_batch11_mainwindow.cpp: btnSkip44 "Skip")
+    QPushButton *btnChinese;      // +0x10 "btnChinese" (QPushButton per setupUi ctor PLT)
+    QPushButton *btnEnglish;      // +0x14 "btnEnglish"
+    QPushButton *btnJapanese;     // +0x18 "btnJapanese"
+    // Language buttons +0x1c..+0x40 per canonical Ui::MainWindow
+    // (ff_batch11_mainwindow.cpp / ff_batch10_ui_core.cpp setupUi
+    // @0x5e304 setObjectName strings in firmwareExe .rodata; no
+    // "btnBulgarian" string exists). Pointer-sized: drop/selectLan
+    // offsets unchanged. Only btnSkip44's slot is accessed here.
+    QPushButton *btnGerman;       // +0x1c "btnGerman"
+    QPushButton *btnFrence;       // +0x20 "btnFrence" (stock spelling)
+    QPushButton *btnSpanish;      // +0x24 "btnSpanish"
+    QPushButton *btnKorean;       // +0x28 "btnKorean"
+    QPushButton *btnItaliano;     // +0x2c "btnItaliano"
+    QPushButton *btnPortuguese;   // +0x30 "btnPortuguese"
+    QPushButton *btnTurkish;      // +0x34 "btnTurkish"
+    QPushButton *btnRussian;      // +0x38 "btnRussian"
+    QPushButton *btnChineseTra;   // +0x3c "btnChineseTra"
+    QPushButton *btnPolish;       // +0x40 "btnPolish"
+    QPushButton *drop; // +0x44 "drop" QPushButton (was btnSkip44; text "Skip")
     QLabel *selectLan;      // +0x48 (ff_batch11_mainwindow.cpp Ui_MainWindow::selectLan, setObjectName "selectLan", QLabel ctor; was label48)
 };
 class MainWindow : public QMainWindow { // _ZTI10MainWindow -> _ZTI11QMainWindow (see QMainWindow stub above)
@@ -519,7 +526,7 @@ void MainWindow::startPolarCloud()
 void MainWindow::on_Next_clicked()
 {
     ui->guiderWidget->setVisible(false);
-    ui->btnSkip44->setVisible(false);
+    ui->drop->setVisible(false); // +0x44 "drop" (was btnSkip44)
     ui->selectLan->setVisible(false);
     ui->btnNext08->setVisible(false);
     QTimer::singleShot(10, this, "1showGuiderStart()");
