@@ -49,7 +49,11 @@
 // verification, no function row to rehome), so the binding needs a
 // rebrew-tooling fix, not a hand-edited toml change. All bound
 // rows here stay first-party FUNCTION (MoreInfo/MachineInfo app
-// code), never LIBRARY.
+// code), never LIBRARY. Verified 2026-12-14: `rebrew library
+// bind-source` refuses these C++ orphans ("requires a supported
+// C symbol and .c source") and `rebrew source register --dry-run`
+// on this TU reports 101 functions without creating file=/kind
+// rows, so a toml-writing rebrew fix is still required.
 // Consolidation re-verified 2026-12-14 (rebrew 6.154.0): 99
 // file=-bound rows here (MoreInfo + MachineInfo above) plus the
 // two orphan anchors = 101 anchored bodies, all RELOC in

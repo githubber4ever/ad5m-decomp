@@ -40,6 +40,21 @@
 // The file=/kind binding is a rebrew-functions.toml write, done
 // only via the rebrew CLI (never hand-edited); bodies stay grouped
 // here until then.
+// match-lib audit 2026-12-14 (rebrew 6.154.0, --dry-run only; the
+// --apply write goes to rebrew-functions.toml, outside this lane):
+// toolchain archives Linaro 4.9.4 libstdc++.a matched 5 (EXACT 3 /
+// RELOC 2, 170B: 0x33054/0x33184 _ZNSs4_Rep10_M_dispose*, 0x42fec
+// _Sp_counted_base::_M_destroy, 0x5dbd0 do_widen, 0x1f3370
+// do_narrow -- all already kind=LIBRARY in toml, so no new rows),
+// libc_nonshared.a matched 5 new (EXACT 1 / RELOC 4, 96B:
+// __libc_csu_init/fini, __stat, __fstat, stat64 @0x3975d0..),
+// libgcc.a/libsupc++.a matched 0. The 5 libc_nonshared rows plus
+// the 2 verdict-only rows above await a toml-writing lane running
+// `rebrew match-lib --archive <libc_nonshared.a> --apply` and
+// `rebrew library bind-source` (re-dry-run for the current
+// input_digest after any TU edit; digests pin source+binary+toml)
+// with REBREW_TOOLCHAIN_OVERLAY_DIR=$PWD/toolchains; no source
+// change in this TU can create those rows (never hand-edit toml).
 typedef struct AVal {
     char *av_val;
     int av_len;
