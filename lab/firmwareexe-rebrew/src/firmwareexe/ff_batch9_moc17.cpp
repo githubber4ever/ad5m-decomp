@@ -45,23 +45,20 @@
 // via `:qt_metacast` (bound in moc_metacast.cpp; plain
 // qualified rehome refuses "does not define Home::qt_metacast").
 // Executing any rehome writes rebrew-functions.toml (outside
-// this lane's writable scope), so no bind was executed here;
-// qt_metacast additionally waits for pool codegen (40B
-// movw/movt vs stock 44B ldr-pool; see qt_metacast note below),
+// this lane's writable scope), so no bind was executed here,
 // in one bind with metaObject, or the cluster stays split.
 // Groundwork added: metaObject body below (stub-arm typed
 // QObjectData) reloc-matches stock @0x267974 (20B) via
 // `--va 0x267974 --symbol _ZNK4Home10metaObjectEv`.
-// qt_metacast body below does NOT match: candidate is 40B
-// movw/movt .LANCHOR0 vs stock 44B ldr-pool (moc_metacast.cpp
-// gets pool via multi-string anchor offsets; this single-string
-// TU stays at anchor+0 -> movw). Anchoring it here would fail
-// SIZE_MISMATCH, so it stays unanchored (load-bearing for the
-// rehome scan only). HAND OFF after rehome of 0x267974 +
-// 0x267a18 here: delete duplicate Home metaObject in
-// moc_meta_object.cpp and qt_metacall in moc_metacall.cpp;
-// qt_metacast @0x2679ec stays in moc_metacast.cpp until its
-// pool codegen can be reproduced in this TU.
+// qt_metacast body below now also reloc-matches stock
+// @0x2679ec (44B ldr-pool) via the Padding anchor before it
+// (first string-referencing body gets movw; see Padding note
+// below). It stays unanchored here (bound in moc_metacast.cpp,
+// outside scope; load-bearing for the rehome scan).
+// HAND OFF after rehome of 0x267974 + 0x267a18 here: delete
+// duplicate Home metaObject in moc_meta_object.cpp and
+// qt_metacall in moc_metacall.cpp; qt_metacast @0x2679ec may
+// rehome here with metaObject once the bind is in scope.
 #include <stdint.h>
 #include <string.h>
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
@@ -240,17 +237,19 @@ public:
 // Size pin: stock alloc 40B (0x28, sites in comment above); emits no code.
 typedef char Home_size_must_be_0x28[sizeof(Home) == 0x28 ? 1 : -1];
 // Unanchored consolidation bodies (unconditional so rebrew's
-// textual definition scan sees them; harmless in real-Qt arm;
-// qt_metacast codegen mismatch documented in header):
+// textual definition scan sees them; harmless in real-Qt arm):
 // moc_home.cpp cluster mates of the anchored qt_static_metacall
 // below (@0x267974 metaObject precedes it, @0x2679ec qt_metacast
 // follows it). Shapes copied verbatim from moc_meta_object.cpp /
 // moc_metacast.cpp (their bound homes); metaObject matches
-// stock @0x267974 (20B), qt_metacast does not (see header); verify with
+// stock @0x267974 (20B), qt_metacast matches @0x2679ec; verify with
 // `rebrew test --va 0x267974 --size 20 --symbol _ZNK4Home10metaObjectEv`
 // (and 0x2679ec/_ZN4Home11qt_metacastEPKc) after adding.
 // qt_meta_stringdata_Home here is the moc_metacast.cpp spelling
 // ("Home" only; stock 301B stringdata @0x3d4920, same first word).
+// Home::qt_metacast below now reloc-matches stock @0x2679ec
+// (44B ldr-pool) via the Padding anchor before it; it stays
+// unanchored here (bound in moc_metacast.cpp, outside scope).
 static const char qt_meta_stringdata_Home[] = "Home";
 template <typename T>
 struct ForceMetaObject {
@@ -310,6 +309,23 @@ void Home::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void *
 // offset -8, _ZTI4Home, _ZThn8_N4HomeD1Ev, _ZThn8_N4HomeD0Ev,
 // _ZThn8_NK7QWidget7devTypeEv, _ZThn8_NK7QWidget11paintEngineEv,
 // _ZThn8_NK7QWidget6metricE... (QWidget secondary vtable).
+// Unanchored padding function: absorbs the literal-pool/movw flip
+// that Home::qt_metacast below would otherwise trigger as the
+// first string-referencing body in this TU (40B movw/movt vs
+// stock 44B ldr-pool; same pattern as moc_metacast.cpp Padding).
+// Do not remove.
+static const char qt_meta_stringdata_Padding[] = "Padding";
+class Padding : public QObject {
+public:
+    virtual void *qt_metacast(const char *_clname);
+};
+void *Padding::qt_metacast(const char *_clname)
+{
+    if (!_clname) return 0;
+    if (!strcmp(_clname, qt_meta_stringdata_Padding))
+        return static_cast<void*>(const_cast<Padding*>(this));
+    return QObject::qt_metacast(_clname);
+}
 void *Home::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;

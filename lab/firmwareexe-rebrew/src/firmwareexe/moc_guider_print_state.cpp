@@ -29,9 +29,10 @@
 // qt_static_metacall rows refuses "does not define
 // GuiderPrintState::qt_static_metacall" (rebrew keys these C++
 // methods by qualified stored name, unlike ff_batch9_moc17.cpp's
-// bare "qt_metacall" row). qt_metacast scans but, as there,
-// compiles 40B movw vs stock 44B ldr-pool in this single-string
-// TU, so it stays unanchored. Executing any rehome writes
+// bare "qt_metacall" row). qt_metacast below now reloc-matches
+// stock @0x26d7b4 (44B ldr-pool) via the Padding anchor after
+// it; it stays unanchored here (bound in moc_metacast.cpp).
+// Executing any rehome writes
 // rebrew-functions.toml (outside this lane's writable scope), so
 // none was executed here. HAND OFF after rehome: delete duplicate
 // metaObject in moc_meta_object.cpp and qt_metacall/qt_metacast
@@ -215,8 +216,8 @@ void GuiderPrintState::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int
 // @0x26d788 precedes anchored qt_static_metacall; qt_metacast
 // @0x26d7b4 + qt_metacall @0x26d7e0 follow it). metaObject is
 // the moc_meta_object.cpp shape; qt_metacast is the
-// moc_metacast.cpp shape (see header for its 40B-vs-44B pool
-// mismatch here). ForceMetaObject emission pattern per
+// moc_metacast.cpp shape, pool-flipped by the Padding anchor
+// after it). ForceMetaObject emission pattern per
 // ff_batch9_moc20.cpp.
 static const char qt_meta_stringdata_GuiderPrintState[] = "GuiderPrintState";
 template <typename T>
@@ -230,6 +231,23 @@ void *GuiderPrintState::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_GuiderPrintState))
         return static_cast<void*>(const_cast<GuiderPrintState*>(this));
+    return QObject::qt_metacast(_clname);
+}
+// Unanchored padding function: its second referenced string flips
+// GuiderPrintState::qt_metacast above from 40B movw/movt to stock
+// 44B ldr-pool (same pattern as moc_metacast.cpp Padding). Own
+// section keeps .text layout (qt_metacall -> qt_static_metacall
+// distance) unchanged. Do not remove.
+static const char qt_meta_stringdata_Padding[] = "Padding";
+class Padding : public QObject {
+public:
+    virtual void *qt_metacast(const char *_clname);
+};
+__attribute__((section(".text.padding"))) void *Padding::qt_metacast(const char *_clname)
+{
+    if (!_clname) return 0;
+    if (!strcmp(_clname, qt_meta_stringdata_Padding))
+        return static_cast<void*>(const_cast<Padding*>(this));
     return QObject::qt_metacast(_clname);
 }
 int GuiderPrintState::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
