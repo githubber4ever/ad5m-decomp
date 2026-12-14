@@ -20,21 +20,19 @@ static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return 
 
 // InputCamera TU (class-owned consolidation): single InputCamera
 // cluster 0x0021dcfc..0x0021f274, 7 bodies in stock VA order, all
-// under -O2 -std=gnu++11 -ffunction-sections. Only the first 3
-// (setSnapShotFileName 0x21dcfc, getSnapShotFilePathName 0x21dda0,
-// setSnapshotDir 0x21dfc8) are bound in rebrew-functions.toml
-// (no -I, stub Qt below, RELOC); the other 4 (getUserBufferInfo
-// 0x21e0d0, stopCameraThread 0x21e274, transforImageError
-// 0x21e46c, getCameraCaptureFps 0x21f274) have ADDRESS/SYMBOL
-// anchors + source bodies here but file-less toml rows whose
-// recorded cflags add -I../../build/upstream-libs/qt-4.8.6/include
-// (real Qt headers) -- per-function test extracts all 7, but
-// binding them needs a toml rebind (`rebrew source binding
-// rebind` errors "outside the target/shared source discovery
-// roots": project source_ext unset); do not hand-edit toml.
-// getCameraCaptureFps currently measures SIZE_MISMATCH 238/564B
-// (body here too short; fixing it is near-miss work, not TU
-// consolidation). Class stub reconciled with camera_ui.cpp
+// under -O2 -std=gnu++11 -ffunction-sections. All 7 have
+// ADDRESS/SYMBOL anchors + source bodies here and toml rows:
+// the first 3 (setSnapShotFileName 0x21dcfc,
+// getSnapShotFilePathName 0x21dda0, setSnapshotDir 0x21dfc8) carry
+// file=/name=/symbol= with no -I (stub Qt below, RELOC); the
+// other 4 (getUserBufferInfo 0x21e0d0, stopCameraThread 0x21e274,
+// transforImageError 0x21e46c, getCameraCaptureFps 0x21f274) use
+// source= rows whose recorded cflags add
+// -I../../build/upstream-libs/qt-4.8.6/include (real Qt headers).
+// Per-file `rebrew test src/firmwareexe/ff_batch10_camera.cpp
+// --no-promote` passes all 7 RELOC (164/296/262/420/504/548/564B);
+// `test --all` currently surfaces only the 3 file=-bound rows.
+// Do not hand-edit toml. Class stub reconciled with camera_ui.cpp
 // (fuller InputCamera). VA-interleaved siblings stay in
 // camera_ui.cpp (accessors/sendFrame) and flashforge_ui.cpp
 // (wait-time set/get) at plain -O2 (no -std=gnu++11/

@@ -8,11 +8,14 @@ extern void __assert_fail(const char *, const char *, unsigned int,
 
 // TU layout: librtmp rtmp.c subset -O2 (handshake.h helpers
 // GetDigestOffset/GetDHOffset* + RTMP_* accessors). 13 anchored
-// bodies, 9 bound in rebrew-functions.toml (EXACT, this file);
+// bodies: 9 carry file= toml rows (EXACT, this file);
 // GetDHOffset2/GetDHOffset1/GetDigestOffset1/RTMP_Init carry
-// ADDRESS/SYMBOL anchors + bodies here but file-less toml rows
-// (RELOC, no file binding -- rebind needs toml-owner work, do
-// not hand-edit). ADDRESS order is deliberately non-monotonic:
+// ADDRESS/SYMBOL anchors + bodies here with verification-only
+// toml rows (RELOC, no file= binding -- do not hand-edit toml).
+// Per-file `rebrew test src/firmwareexe/rtmp.c --no-promote`
+// passes all 13 (9 EXACT + 4 RELOC); `test --all` currently
+// surfaces only the 9 file=-bound rows. ADDRESS order is
+// deliberately non-monotonic:
 // GetDigestOffset2 0x24b134 leads, the RTMPPacket/RTMP
 // accessors follow 0x24bab0.., then the __assert_fail
 // anchor prime recreates stock .rodata pooling for the handshake
