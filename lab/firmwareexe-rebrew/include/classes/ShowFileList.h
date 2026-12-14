@@ -3,6 +3,12 @@
 
 #include <QtGui/QDialog>
 
+// SHOW_FILES_LOCAL attested in ff_batch8_settings_ui.cpp +
+// ff_batch10_ui_core.cpp siblings; other enumerators unattested.
+enum ShowFilesFromWhere {
+    SHOW_FILES_LOCAL = 1
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d5250) & vtable (_ZTV @ 0x003d5260)
 class ShowFileList : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d4cc8, super=QDialog)
@@ -15,6 +21,15 @@ public:
     // _ZN12ShowFileList25staticMetaObjectExtraDataE @0x003d5368 (8B)}.
     // Declared-only here (scaffold header, no definition).
     static const QMetaObject staticMetaObject;
+    // Verified offsets (ctor @0x6e24c: ctor arg stored +0x2c
+    // str.w [r4,#44] @0x6e2c2; new(0xac) Ui stored +0x40
+    // str [r4,#64] @0x6e2e0; canonical ff_batch10_ui_core.cpp).
+    uint8_t pad_14[0x2c - 0x14];
+    ShowFilesFromWhere m_fromWhere; // +0x2c
+    uint8_t pad_30[0x38 - 0x30];
+    uint8_t pad_38[0x40 - 0x38]; // QString m_curPath slot +0x38 (sibling)
+    struct UiShowFileList;
+    UiShowFileList *ui; // +0x40 (Ui::ShowFileList*)
     // Singleton _ZN12ShowFileList16instShowFileListE
     // @0x006a18f8, 4B OBJECT GLOBAL sec26 (.bss) = ShowFileList*
     // (.symtab-verified; zero-init, decl-only in this header).
@@ -275,5 +290,8 @@ public:
     // 0x00267cac (48 B) _ZN12ShowFileList11qt_metacallEN11QMetaObject4CallEiPPv
     //   ShowFileList::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+typedef char ShowFileList_fromWhere_at_0x2c[__builtin_offsetof(ShowFileList, m_fromWhere) == 0x2c ? 1 : -1];
+typedef char ShowFileList_ui_at_0x40[__builtin_offsetof(ShowFileList, ui) == 0x40 ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_SHOWFILELIST_H

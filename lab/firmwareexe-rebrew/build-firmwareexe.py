@@ -429,6 +429,8 @@ def main() -> int:
 
     # Group source-backed matched functions by (filename, cflags)
     jobs: dict[tuple[str, str], list[FuncSpec]] = defaultdict(list)
+    fallback_count = 0
+    skipped_no_source = 0
     for key, val in toml_data.items():
         if not isinstance(val, dict):
             continue
@@ -441,7 +443,18 @@ def main() -> int:
         va = int(m.group(1), 16) & ~1
         fname = va_to_file.get(va)
         if not fname:
-            continue
+            # Fallback: many verified rows carry file= in the toml but no
+            # // ADDRESS: annotation in source (9,112 such rows at audit;
+            # 8,523 also lack file=). Annotation stays authoritative
+            # when present; the toml file is used only as a monitored
+            # fallback so those functions are not silently dropped.
+            toml_file = val.get("file", "")
+            if toml_file:
+                fname = Path(toml_file).name
+                fallback_count += 1
+            else:
+                skipped_no_source += 1
+                continue
         sym = va_to_sym.get(va) or val.get("symbol") or va_to_stock_sym.get(va, "")
         sz = int(val.get("size", 0))
         if not sym or sz <= 0:
@@ -454,6 +467,7 @@ def main() -> int:
     job_list = sorted(jobs.items(), key=lambda kv: kv[0])
     total_spec_funcs = sum(len(v) for _, v in job_list)
     print(f"[firmwareExe] Compiling {len(job_list)} (TU, cflags) jobs ({total_spec_funcs:,} verified functions) with -j{args.jobs}...")
+    print(f"[firmwareExe] Source selection: {fallback_count} via toml file= fallback, {skipped_no_source} skipped (no ADDRESS annotation, no toml file=)")
 
     OBJ_DIR.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)

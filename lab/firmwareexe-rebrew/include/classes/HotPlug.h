@@ -2,6 +2,8 @@
 #define REBREW_SCAFFOLD_HOTPLUG_H
 
 #include <QtCore/QObject>
+#include <QtCore/QString>
+#include <pthread.h>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d8374) & vtable (_ZTV @ 0x003d8380)
 class HotPlug : public QObject /* +0x0 */ {
@@ -16,6 +18,15 @@ public:
     // Declared-only here (scaffold header, no definition).
     // No instHotPlug singleton in .symtab (no OBJECT symbol).
     static const QMetaObject staticMetaObject;
+    // Verified members (ctor _ZN7HotPlugC1EP7QObject @0xcd434 zeroes
+    // +0x08 ptr-sized slot and QString-copies +0x0c; D1 @0xcd468
+    // deletes/loads +0x08 and derefs QString at +0x0c; canonical
+    // sibling ff_batch11_mainwindow.cpp HotPlug):
+    pthread_t m_thread;  // +0x08 (ptr-sized on ARM32; start() passes
+                         // this+0x08 as pthread arg @0xce682, stop()
+                         // deletes it @0xcd4c8; name per sibling)
+    QString m_devName;   // +0x0c (QString slot; slot_mountfailed
+                         // @0xcd4dc reads [this+0xc]; name per sibling)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: usbNotifyEvent(QString,dev_action_t,QString)
     //   signal: cameraNotifyEvent(dev_action_t)
@@ -73,5 +84,8 @@ public:
     // 0x00269880 (48 B) _ZN7HotPlug11qt_metacallEN11QMetaObject4CallEiPPv
     //   HotPlug::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+typedef char HotPlug_thread_at_0x08[__builtin_offsetof(HotPlug, m_thread) == 0x08 ? 1 : -1];
+typedef char HotPlug_devName_at_0x0c[__builtin_offsetof(HotPlug, m_devName) == 0x0c ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_HOTPLUG_H

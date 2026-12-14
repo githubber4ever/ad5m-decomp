@@ -19,6 +19,21 @@ public:
     // @0x006a1e2c, 4B OBJECT GLOBAL sec26 (.bss) = NetworkWifi*
     // (.symtab-verified; zero-init, decl-only in this header).
     static NetworkWifi *instNetworkWifi;
+    // Verified head (ctor _ZN11NetworkWifiC1EP7QWidget @0xdd038:
+    // new Ui::NetworkWifi(0x30) @0xdd050 stored at +0x14 (str
+    // [r4,#20] @0xdd062); canonical full layout in
+    // ff_batch11_print_wifi.cpp NetworkWifi -- pads below keep the
+    // evidenced +0x24 status-cache offset (Config::
+    // getWifiStationStatus() store, sibling) without inventing the
+    // long tail here; do not rename pads without binary evidence.
+    struct UiNetworkWifi;
+    UiNetworkWifi *ui;          // +0x14 (Ui::NetworkWifi*)
+    uint8_t pad_18[0x24 - 0x18]; // +0x18 (two QString slots per
+                                 // sibling ctor note; kept pad:
+                                 // real QString regresses
+                                 // hideOneLableDialog, sibling)
+    int m_wifiStationStatusCache; // +0x24 (was m_field24; int:
+                                  // ctor widens bool return)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_hideOneLableDialog()
 
@@ -205,5 +220,8 @@ public:
     // 0x0026a210 (48 B) _ZN11NetworkWifi11qt_metacallEN11QMetaObject4CallEiPPv
     //   NetworkWifi::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+typedef char NetworkWifi_ui_at_0x14[__builtin_offsetof(NetworkWifi, ui) == 0x14 ? 1 : -1];
+typedef char NetworkWifi_statusCache_at_0x24[__builtin_offsetof(NetworkWifi, m_wifiStationStatusCache) == 0x24 ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_NETWORKWIFI_H

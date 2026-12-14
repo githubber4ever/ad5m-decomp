@@ -2,6 +2,7 @@
 #define REBREW_SCAFFOLD_PREBUILD_H
 
 #include <QtGui/QDialog>
+#include <QtCore/QString>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d7918) & vtable (_ZTV @ 0x003d7928)
 class PreBuild : public QDialog /* +0x0 */ {
@@ -19,6 +20,21 @@ public:
     // @0x006a1948, 4B OBJECT GLOBAL sec26 (.bss) = PreBuild*
     // (.symtab-verified; zero-init, decl-only in this header).
     static PreBuild *instPreBuild;
+    // Verified member tail (canonical sibling ff_batch11_print_wifi.cpp
+    // PreBuild; ctor _ZN8PreBuildC1EP7QWidget @0x9affc stores Ui ptr
+    // at +0x14 (str [r5,#20] @0x9b02c) after new Ui::PreBuild(0x6c)
+    // @0x9b01c): explicit pads keep unattested slots at their
+    // evidenced offsets; do not rename pads without binary evidence.
+    struct UiPreBuild;
+    UiPreBuild *ui;              // +0x14 (Ui::PreBuild*)
+    uint8_t pad_18[4];           // +0x18 (unattested slot, sibling)
+    QString m_filePath;          // +0x1c (sibling; sig_remove/
+                                 // sig_copy(QString) payload)
+    uint8_t pad_20[0x28 - 0x20]; // +0x20 (unattested slots)
+    int m_count;                 // +0x28 (zeroes @ctor; sibling)
+    uint8_t pad_2c[0x7c - 0x2c]; // +0x2c (unattested slots)
+    bool m_bLevel;               // +0x7c (on_btnBoxLevel_clicked
+                                 // @0x9a028 toggles; sibling)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_print(QString,bool,int)
     //   signal: sig_remove(QString)
@@ -177,5 +193,10 @@ public:
     // 0x00268c3c (48 B) _ZN8PreBuild11qt_metacallEN11QMetaObject4CallEiPPv
     //   PreBuild::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+typedef char PreBuild_ui_at_0x14[__builtin_offsetof(PreBuild, ui) == 0x14 ? 1 : -1];
+typedef char PreBuild_filePath_at_0x1c[__builtin_offsetof(PreBuild, m_filePath) == 0x1c ? 1 : -1];
+typedef char PreBuild_count_at_0x28[__builtin_offsetof(PreBuild, m_count) == 0x28 ? 1 : -1];
+typedef char PreBuild_bLevel_at_0x7c[__builtin_offsetof(PreBuild, m_bLevel) == 0x7c ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_PREBUILD_H

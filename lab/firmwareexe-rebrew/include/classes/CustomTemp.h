@@ -15,6 +15,17 @@ public:
     // _ZN10CustomTemp25staticMetaObjectExtraDataE @0x003df6d8 (8B)}.
     // Declared-only here (scaffold header, no definition).
     static const QMetaObject staticMetaObject;
+    // Verified member tail (ctor _ZN10CustomTempC1EP7QWidget @0x17db28,
+    // new(0x54): sizeof==0x54; QDialog base 0x14): Ui pointer stored
+    // at +0x14 (str [r5,#20] @0x17db4e, from new Ui::CustomTemp(24B)
+    // @0x17db50); m_maxTemp/m_minTemp/m_curTemp int slots follow in
+    // the canonical sibling spelling (ff_batch11_kb_temp.cpp
+    // CustomTemp: ui/max/min/cur); keep offsets pinned below.
+    struct UiCustomTemp;
+    UiCustomTemp *ui; // +0x14 (Ui::CustomTemp*)
+    int m_maxTemp;    // +0x18
+    int m_minTemp;    // +0x1c
+    int m_curTemp;    // +0x20
     // Singleton _ZN10CustomTemp14instCustomTempE
     // @0x006a2190, 4B OBJECT GLOBAL sec26 (.bss) = CustomTemp*
     // (.symtab-verified; zero-init, decl-only in this header).
@@ -181,5 +192,10 @@ public:
     // 0x0026ce28 (42 B) _ZN10CustomTemp11qt_metacallEN11QMetaObject4CallEiPPv
     //   CustomTemp::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+typedef char CustomTemp_ui_at_0x14[__builtin_offsetof(CustomTemp, ui) == 0x14 ? 1 : -1];
+typedef char CustomTemp_maxTemp_at_0x18[__builtin_offsetof(CustomTemp, m_maxTemp) == 0x18 ? 1 : -1];
+typedef char CustomTemp_minTemp_at_0x1c[__builtin_offsetof(CustomTemp, m_minTemp) == 0x1c ? 1 : -1];
+typedef char CustomTemp_curTemp_at_0x20[__builtin_offsetof(CustomTemp, m_curTemp) == 0x20 ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_CUSTOMTEMP_H

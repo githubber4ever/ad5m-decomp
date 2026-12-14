@@ -38,6 +38,19 @@ enum Filament_Type {
     Filament_Custom = 12
 };
 
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>) && __has_include(<QtGui/QToolButton>)
+// Real Qt 4.8.6 headers (rebrew_functions.toml rows for this TU carry
+// no include path, so this branch is taken only when the caller adds
+// -I../../build/upstream-libs/qt-4.8.6/include; verified: all 24
+// rows stay RELOC with the real QString, whose inline ~QString()
+// (qstring.h:880) emits the same ldrex/strex deref the former local
+// stub spelled with inline asm -- see ff_batch8_ui_dialogs.cpp).
+#include <QtCore/QString>
+#include <QtCore/QObject>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#include <QtGui/QToolButton>
+#else
 class QString {
 public:
     // Stock Language TU inlines ~QString (atomic deref + free fallthrough
@@ -81,7 +94,9 @@ public:
     static void free(Data *data);
     QString &operator=(const QString &other);
 };
+#endif
 
+#if !(defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>) && __has_include(<QtGui/QToolButton>))
 class QWidget {
 public:
     // Real Qt QWidget is polymorphic (QObject vptr): sibling stubs
@@ -102,6 +117,8 @@ public:
 class QDialog : public QWidget {
 public:
 };
+
+#endif
 
 // TU layout: single -O2 batch TU (local Qt stubs, no Qt -I path).
 // Attribution: all 37 bodies are first-party FUNCTION (FlashForge
@@ -183,7 +200,11 @@ class SelectFilament : public QDialog {
 public:
     // +0x04..0x13: stub-QDialog-relative pad (stock Qt fields
     // unmodelled); no body in this TU accesses this range.
+#if defined(__has_include) && __has_include(<QtGui/QDialog>)
+    // real QDialog is 0x14: ui lands at +0x14 with no pad
+#else
     uint8_t pad0[0x14 - sizeof(QDialog)];
+#endif
     Ui::SelectFilament *ui; // +0x14 (ctor str @0x1198d0, setupUi arg @0x1199c6)
     int m_temp;            // +0x18 (str [this+0x18] in on_btn*_clicked, e.g. 220 @0x1195f0)
     Filament_Type m_type;  // +0x1c (str [this+0x1c], e.g. 1 @0x1195f2); sizeof 0x20 (`movs r0,#32` @0x11f6be in UnloadFilament::on_showFilamentType_clicked)
@@ -229,7 +250,11 @@ public:
     // identical pad). No member in this range is accessed by any body
     // in this TU (pressed/clicked load only ui+0x14), so no evidenced
     // name can be recovered here without inventing one.
+#if defined(__has_include) && __has_include(<QtGui/QDialog>)
+    // real QDialog is 0x14: ui lands at +0x14 with no pad
+#else
     uint8_t pad0[0x14 - sizeof(QDialog)];
+#endif
     Ui::Language *ui; // +0x14
     // _ZN8Language12instLanguageE @0x006a20c4 (.bss, 4B); storage
     // owned elsewhere, declaration-only here (ff_batch8_ui_dialogs.cpp

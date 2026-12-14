@@ -42,6 +42,17 @@
 // (metaObject 0x26ae94 / qt_metacast 0x26aec0 / qt_metacall
 // 0x26aeec); verified EXACT 8B retained after alignment.
 #include <stdint.h>
+// Real Qt 4.8.6 headers when the caller supplies
+// -I../../build/upstream-libs/qt-4.8.6/include (toml rows for this TU
+// carry no include path, so the stub branch below stays the rebrew
+// default); real QDialog is 0x14 and qt_static_metacall codegen is
+// byte-identical (verified by direct arm-linux-gnueabi-g++ compile).
+#if defined(__has_include) && __has_include(<QtCore/QObject>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtGui/QDialog>) && __has_include(<QtCore/QTimer>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtGui/QDialog>
+#include <QtCore/QTimer>
+#else
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -62,6 +73,7 @@ class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#endif
 
 static void _b9_seed(int c, int id) { (void)c; (void)id; }
 namespace Ui {
@@ -72,7 +84,11 @@ class NetworkEth : public QDialog {
 public:
     // Canonical head per dialogs NetworkEth (ui +0x14, timer +0x18);
     // stub base is vptr-only so pad keeps absolute offsets.
+#if defined(__has_include) && __has_include(<QtGui/QDialog>)
+    // real QDialog ends at +0x14: no pad before ui
+#else
     uint8_t pad_00[0x14];
+#endif
     Ui::NetworkEth *ui; // +0x14
     QTimer *m_timer;    // +0x18
     void changeConnectedStatus();
