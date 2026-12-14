@@ -418,7 +418,11 @@ struct StatusDetail {
     std::string support;            // +0x3c
     int printProgress;              // +0x40
     int duration;                   // +0x44
-    struct Pair { int a; int b; };
+    // Components canonical per ff_batch8_structs.cpp/ff_batch9_o0_sdk2.cpp
+    // (status2json @0x2c875c CurTemps/TargetTemps int arrays built
+    // from detail +0x48/+0x4c and +0x50/+0x54 resp.). Copy ops here
+    // touch Pair as ints only, so codegen is unchanged.
+    struct Pair { int curTemp; int targetTemp; };
     Pair curTemps;                  // +0x48 (CurTemps int array)
     Pair targetTemps;               // +0x50 (TargetTemps int array)
     int platformCurTemp;            // +0x58

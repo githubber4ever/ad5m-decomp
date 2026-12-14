@@ -287,25 +287,39 @@ private:
     Kind kind_;
 };
 
-class StyledWriter {
+class Writer {
 public:
+    // _ZTVN12AlibabaCloud3OSS4Json6WriterE @0x69de68 (20B,
+    // .data.rel.ro): pure dtor + pure write at word 4; StyledWriter
+    // overrides it (lib_batch7_jsoncpp.cpp twin, same spelling).
+    virtual ~Writer() = 0;
+    virtual std::string write(const Value &value) = 0;
+};
+
+class StyledWriter : public Writer {
+public:
+    // _ZTVN12AlibabaCloud3OSS4Json12StyledWriterE @0x69de38 (20B):
+    // word4 == StyledWriter::write @0x33eec8 (.symtab).
+    std::string write(const Value &value);
     void writeIndent();
     void writeWithIndent(const std::string &value);
 private:
-    // writeWithIndent @0x33f6e8 appends value to string at
-    // this+0x10; preceding 16B are indent state not touched by
-    // this TU (kept as pad, offsets above are exact). No
-    // indentString_ slot is added: unlike Json::StyledWriter
-    // (lib_batch8_jsoncpp.cpp, writeIndent @0x2c3e40 touches
-    // +0x14), no OSS body in this TU attests a string at +0x14.
-    // Prefix typed per upstream jsoncpp StyledWriter (childValues_
-    // Offsets vector 0x0c + rightMargin_ word), matching the
-    // lib_batch8_jsoncpp.cpp twin; writeWithIndent @0x33f6e8 only
-    // touches document_@+0x10, so codegen is unchanged.
-    struct Offsets { uint32_t m_; uint32_t n_; uint32_t index_; };
-    Offsets childValues_;  // +0x00 (12B vector payload in upstream)
-    uint32_t rightMargin_; // +0x0c
-    std::string document_; // +0x10
+    // C1 @0x33ee64 (rebrew binary asm): WriterC1 bl @0x34216c,
+    // vptr store [this], vector C1 at this+4, string C1 at
+    // this+0x10 (document_), string C1 at this+0x14
+    // (indentString_), 74@[this+0x18] (rightMargin_), 3@[this+0x1c]
+    // (indentSize_), byte 0@[this+0x20] (addChildValues_). So the
+    // former flat childValues_@+0x00/rightMargin_@+0x0c dropped the
+    // Writer vptr word; document_@+0x10 coincidentally survived.
+    // writeWithIndent @0x33f6e8 only touches document_@+0x10, so
+    // this TU's anchored codegen is unchanged.
+    struct Offsets { uint32_t begin_; uint32_t end_; uint32_t capacity_; };
+    Offsets childValues_;  // +0x04 (12B vector payload)
+    std::string document_;    // +0x10
+    std::string indentString_; // +0x14
+    uint32_t rightMargin_; // +0x18 (74 in C1)
+    uint32_t indentSize_;  // +0x1c (3 in C1)
+    uint32_t addChildValues_; // +0x20 (0 byte in C1; upstream bool)
 };
 
 class StyledStreamWriter {
@@ -370,15 +384,24 @@ public:
 private:
     struct ChildValues { uint32_t begin_; uint32_t end_; uint32_t capacity_; };
     // indent() @0x340f64: string+= at this+0x14 from string at
-    // this+0x1c, confirming indentString_@+0x14 / indentation_@+0x1c;
-    // tail slots cs_/colonSymbol_/nullSymbol_/
-    // endingLineFeedSymbol_/bits_ (+0x20..) follow that twin /
-    // upstream but stay undeclared here: this TU owns only
-    // indent() (+0x14/+0x1c).
+    // this+0x1c, confirming indentString_@+0x14 / indentation_@+0x1c.
+    // Tail (write() @0x340640 pending tail + C1-family twin
+    // lib_batch8_jsoncpp.cpp BuiltStyledStreamWriter): ldrb/bfc
+    // bit ops on word +0x30 = bits_ (addChildValues_/indented_/
+    // useSpecialFloats_ bitfields), str [this+0x34] = precisionType_;
+    // indent() path here touches only +0x14/+0x1c, so codegen is
+    // unchanged.
     ChildValues childValues_;  // +0x08 (vector<JSONCPP_STRING>, 12B)
     std::string indentString_; // +0x14
     uint32_t rightMargin_;   // +0x18
     std::string indentation_; // +0x1c
+    uint32_t cs_;                 // +0x20 (CommentStyle::Enum)
+    std::string colonSymbol_;     // +0x24
+    std::string nullSymbol_;      // +0x28
+    std::string endingLineFeedSymbol_; // +0x2c
+    uint32_t bits_;               // +0x30 (addChildValues_/indented_/...)
+    uint32_t precisionType_;     // +0x34
+    uint32_t precision_;         // +0x38
 };
 
 class CharReader {
