@@ -1169,6 +1169,10 @@ HttpCmdManager::~HttpCmdManager() {}
 // inline qt_metacall anchor (0x00270000) inside the class above in
 // firmwareExe, but the inline body must stay in-class; anchor order
 // here is therefore class-block order, not strict VA order.
+// Body below carries ADDRESS/SYMBOL annotations and byte-matches
+// RELOC, but its rebrew-functions.toml row is currently sourceless
+// (no file/name/kind/symbol binding); bind it as FUNCTION via the
+// rebrew metadata CLI (toml-owner work, never by hand-edit).
 // ADDRESS: FIRMWAREEXE 0x0026fee0
 // SYMBOL: _ZN14HttpCmdManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void HttpCmdManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)

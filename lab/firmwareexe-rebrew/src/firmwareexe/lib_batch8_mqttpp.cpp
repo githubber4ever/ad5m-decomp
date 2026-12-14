@@ -33,6 +33,10 @@
 // enableServerCertAuth_ @+0x1c); folding it in would be a rehome of
 // those 11 rows, not a plain move. Both TUs share
 // -O2 -std=gnu++11 -fno-exceptions. Bodies unchanged.
+// ~token 0x003763c8: body below carries ADDRESS/SYMBOL annotations
+// and byte-matches RELOC, but its rebrew-functions.toml row is
+// currently sourceless (no file binding); bind it as LIBRARY via the
+// rebrew metadata CLI (toml-owner work, never by hand-edit).
 struct MQTTAsync_failureData;
 struct MQTTAsync_failureData5;
 struct MQTTAsync_successData;
