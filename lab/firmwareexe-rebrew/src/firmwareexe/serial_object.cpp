@@ -275,6 +275,11 @@ struct VirtualSdcardInfo {
 // stays at +0x08.
 class SerialObject : public QObject {
 public:
+    // Stock _ZN12SerialObject5m_devE @0x6a19c0 (4B .bss sec26,
+    // GLOBAL OBJECT): static QString (one rep pointer on ARM32
+    // Qt4), per canonical ff_batch11_moreinfo.cpp. Declared-only
+    // here (no body in this TU touches m_dev), so codegen-neutral.
+    static QString m_dev;
     QMutex m_recoveryMutex;         // +0x08
     uint8_t pad0b[0x0d];
     bool m_canPoweroff;             // +0x19

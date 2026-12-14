@@ -292,9 +292,10 @@ size_t WIFINAMESPACE::wifiCountryWriteCb(void *contents, size_t size, size_t nme
 // _ZL7openmax @0x6a210c (.bss sec26, 4B OBJECT LOCAL, vpopen TU static
 // shared with _ZL8childpid/_ZL5maxfd at +4/+8; open_max loads 0x6a210c
 // and vpopen stores open_max() return at maxfd). No _ZL9g_openmax exists.
-// Kept long (4B on ARM32, same size as int) and non-static-linkage-visible
-// via the vpopen_statics block in ff_batch9_free_funcs.cpp is int; the
-// long spelling here is what lets GCC emit the 68B original (int folds
+// Kept long (4B on ARM32, same size as int); the vpopen_statics
+// block in ff_batch9_free_funcs.cpp spells the same _ZL7openmax
+// symbol `long openmax` (was int, a conflicting-TU type). The long
+// spelling here is what lets GCC emit the 68B original (int folds
 // the sysconf<0 tail to 34B). Name corrected to openmax to match .symtab.
 static long openmax = 0;
 
