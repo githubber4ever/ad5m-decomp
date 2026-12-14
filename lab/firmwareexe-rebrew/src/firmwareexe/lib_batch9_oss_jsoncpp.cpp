@@ -8,8 +8,9 @@
 // original OSS copy is the single symtab FILE jsoncpp.cpp
 // (0x00333d38..0x00341cac locals); this batch file holds only the
 // -fPIC subset (siblings lib_batch7/8_oss_jsoncpp.cpp are non-PIC
-// twins, VAs interleave) -- merging across PIC boundary needs a
-// rebrew rebind, not a plain move. Anchored
+// twins, VAs interleave) -- merging across PIC boundary needs
+// `rebrew source rehome` (toml and siblings not in writable scope),
+// not a plain move. Anchored
 // definitions VA-ordered: ValueIteratorBase::isEqual 0x00339ac8,
 // Value::CZString::swap 0x0033a3c0, Value::setComment(string)
 // 0x0033d728, Writer::~Writer 0x0033ea34, StreamWriter::~StreamWriter
@@ -24,7 +25,7 @@
 // lib_batch7/8_oss_jsoncpp.cpp carry the same flags minus -fPIC and
 // their VAs interleave (e.g. CharReader::~CharReader twins
 // 0x00341d10 here vs 0x00341d44 in lib_batch7); merging across that
-// boundary needs a rebrew rebind, not a plain move.
+// boundary needs `rebrew source rehome`, not a plain move.
 
 #include <stdint.h>
 #include <stddef.h>
@@ -281,6 +282,12 @@ void Value::setComment(const char *comment, CommentPlacement placement) {
 void AlibabaCloud::OSS::Json::Value::setComment(const std::string &comment, CommentPlacement placement) {
     setComment(comment.data(), comment.length(), placement);
 }
+
+// ============================================================
+// Writer / StreamWriter / CharReader / *Builder / PathArgument
+// (-fPIC fragment; VA-ascending anchored bodies, builders and
+// PathArgument grouped with their Factory bases)
+// ============================================================
 
 class Writer {
 public:

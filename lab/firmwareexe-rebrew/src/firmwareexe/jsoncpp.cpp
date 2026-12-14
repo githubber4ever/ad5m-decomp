@@ -24,7 +24,11 @@
 // Reader::getNextChar 0x002b8990 sits between lib_batch8
 // Reader::currentValue 0x002b8974 and lib_batch7
 // Reader::getFormatedErrorMessages 0x002b8ac8); merging across that
-// boundary needs a rebrew rebind of those files, not a plain move.
+// boundary needs `rebrew source rehome` for those rows (toml and
+// the sibling files are not in writable scope), not a plain move.
+// In-file split along the three FILE blocks (json_value /
+// json_reader / json_writer below) is likewise a rehome-per-VA
+// operation; section banners keep the grouping explicit instead.
 
 #include <stdint.h>
 #include <stddef.h>
@@ -389,6 +393,11 @@ void Json::Value::CommentInfo::setComment(const char *text, unsigned int length)
     memcpy(comment_, text, length);
     comment_[length] = 0;
 }
+
+// ============================================================
+// json_value.cpp FILE block (0x002ad7d8..0x002b2674 anchored;
+// unanchored Value helpers after the anchored cluster, same FILE)
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x002ad7d8
 // SYMBOL: _ZNK4Json17ValueIteratorBase15computeDistanceERKS0_

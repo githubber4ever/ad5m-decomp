@@ -46,7 +46,8 @@
 // project cflags, RELOC rows), flag-compatible with the others and
 // never with -O0 ffsdk TUs. rebrew-functions.toml binds each VA to
 // THIS filename, so splitting into the stock names above must go
-// through rebrew rebind tooling, never hand moves. Verified runs:
+// through `rebrew source rehome` (destination must define each
+// moved VA), never hand moves or hand-editing the toml. Verified runs:
 //   MainWindow::showGuiderWidget   0x00046b6c        mainWindow.cpp
 //   Home::*                        0x00062180/0x00062204 home.cpp
 //   ShowFileList::*                0x00067ce0/0x00067d2c showFileList.cpp
@@ -178,7 +179,9 @@ public:
 // bodies that use them; all bodies stay in this -O2 TU.
 
 // ============================================================
-// Print::getPrintSetInfo / setPrintSetInfo / connectOrcaServer
+// MainWindow::showGuiderWidget (mainWindow.cpp, 0x00046b6c) +
+// Print decls hoisted here (print.cpp, 0x0012f024..; bodies below
+// in the NetworkWifi block, VA order preserved)
 // ============================================================
 
 struct PrintSetInfo {
@@ -457,6 +460,10 @@ void NetworkWifi::connectedEapWifi()
     m_wifi->wifiConnect(m_info);
 }
 
+// ============================================================
+// Print::connectOrcaServer / getPrintSetInfo / setPrintSetInfo
+// (print.cpp, 0x0012f024..0x001301e8; decl above with MainWindow)
+// ============================================================
 
 class Print : public QDialog {
 public:
@@ -594,5 +601,9 @@ void CloudDecompressingDialog::closeDialog()
 // contiguous 0x00075xxx-0x0007bxxx; rebrew-functions.toml rows updated_by
 // "rehome"). Duplicate definitions previously here shadowed that TU and
 // made `rebrew test ff_batch8_settings_ui.cpp` fail with an address-anchor
-// conflict; removed. Network sub-page singletons declared in settings_ui.cpp.
+// conflict; removed here. Network sub-page singletons stay declared
+// in settings_ui.cpp. This TU now holds no Settings::* body; the
+// filename is retained only for the toml binding (12 RELOC rows).
+// Splitting per original TU needs one destination per block plus
+// `rebrew source rehome` per VA (toml not in writable scope).
 

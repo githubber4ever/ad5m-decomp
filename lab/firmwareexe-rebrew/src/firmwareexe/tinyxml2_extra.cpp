@@ -18,7 +18,11 @@
 // -fno-exceptions, updated_by="match"); both spellings byte-match
 // (EXACT/RELOC) under this TU's non-PIC compile, so the twins are proven
 // duplicates, not missing bindings. No VA changed. _errorNames stays
-// immediately before ErrorIDToName.
+// immediately before ErrorIDToName. Consolidation note: already one
+// class-owned TU in strict VA order (per-class banners below);
+// splitting per class would need `rebrew source rehome` per VA to
+// new destinations (toml not in writable scope) and would break the
+// documented weak-copy sharing at 0x00315a30/0x00315a4c, so no split.
 
 namespace AlibabaCloud {
 namespace OSS {

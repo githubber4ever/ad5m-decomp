@@ -5,7 +5,12 @@
 // binding; binder keys on the ADDRESS/SYMBOL above. Consolidation:
 // moc_metacast.cpp carries -ffunction-sections, this TU does not,
 // so merging would flip flags and renumber the .part.1 IPA clone
-// (see _b9_seed below) -- keep moc units separate.
+// (see _b9_seed below) -- keep moc units separate. Rejoining the
+// NetworkEth moc cluster (metaObject in moc_meta_object,
+// qt_metacast/qt_metacall in moc_metacast, this TU) into one
+// moc_NetworkEth.cpp would need flag alignment plus
+// `rebrew source rehome` for 0x0026aea8/0x0026aeb8, and that IPA
+// clone is load-bearing, so this single-function TU stays.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };

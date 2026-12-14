@@ -16,7 +16,8 @@
 #include <unistd.h>
 
 // TU ownership (consolidated view; see rebrew-functions.toml for per-VA
-// flags/status bindings -- do not move bodies without rebrew tooling):
+// flags/status bindings -- do not move bodies without `rebrew source
+// rehome`, never by hand-editing the toml):
 //   MoreInfo     moreInfo.cpp      VA 0x0008cbc4-0x00091288  -O2 Qt
 //   MachineInfo  machineInfo.cpp   VA 0x0019c4a4-0x0019fc54  -O2 Qt
 // Ranges are disjoint (non-contiguous), so the two classes are kept as
@@ -35,7 +36,9 @@
 // every VA here to THIS filename: splitting into stock-named
 // moreinfo.cpp + machine_info.cpp (machine_info.cpp already exists
 // for the thin forwarding wrappers at 0x0019c570..) must go through
-// rebrew rebind tooling, never hand moves or hand-editing the toml.
+// `rebrew source rehome`, never hand moves or hand-editing the toml
+// (and rehome requires the destination file to define each moved
+// VA, so the split is a rebind-plus-move, not a rebind alone).
 // Moc bodies stay in moc_*.cpp TUs. Never merge -O0 ffsdk/OSS TUs.
 
 // Stock moreInfo.cpp/machineInfo.cpp each own a file-local ICON_PATH
@@ -1072,7 +1075,10 @@ void MoreInfo::on_tempDec_clicked()
     ui->temp_val->setText(QString().number(val - 5));
 }
 
-// --- MachineInfo (machineinfo.cpp, VA 0x0019c4a4-0x0019fc54) ---
+// ============================================================
+// MachineInfo implementations (machineInfo.cpp, VA 0x0019c4a4-0x0019fc54)
+// Declared in the MachineInfo section above; bodies VA-ascending.
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x0019c4a4
 // SYMBOL: _ZN11MachineInfo20on_btnUpdate_pressedEv
