@@ -1,24 +1,66 @@
 """Compare wake handler/settings and exercise its complete IRQ domain with the real type reader."""
 import hashlib
+import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
 import unittest
-ROOT=Path(__file__).resolve().parents[2]
-SOURCE=ROOT/'vendor/optee/standby-host-src'
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / 'vendor/optee/standby-host-src'
+
+
 def _primary_root():
     # Worktrees share toolchains via primary checkout (cf. tools/setup.sh PRIMARY_ROOT).
     try:
-        common=(ROOT/subprocess.check_output(['git','rev-parse','--git-common-dir'],cwd=ROOT,text=True,stderr=subprocess.DEVNULL,timeout=10).strip()).resolve()
-    except Exception:
+        common = subprocess.check_output(
+            ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
+            stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError,
+            subprocess.TimeoutExpired, OSError):
         return None
-    primary=common.parent
-    return primary if primary!=ROOT else None
-_PRIMARY=_primary_root()
-_TOOLCHAIN_ROOT=_PRIMARY if _PRIMARY and (_PRIMARY/'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-gcc').is_file() else ROOT
-CROSS=str(_TOOLCHAIN_ROOT/'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+    if not common:
+        return None
+    common_path = Path(common)
+    if not common_path.is_absolute():
+        common_path = ROOT / common_path
+    primary = common_path.resolve().parent
+    return primary if primary != ROOT else None
+
+
+def _find_cross():
+    """Pinned Linaro 5.3.1 prefix, honouring CROSS_COMPILE like sibling gates.
+
+    Honours $VAR/~ and PATH-relative prefixes; falls back to
+    vendor/toolchains/, build/toolchains/ (link-worktree-build layout),
+    then the primary checkout, so the gate is not silently skipped in
+    a worktree where vendor/toolchains/ was never fetched.
+    """
+    pinned = ('vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-'
+              'gnueabi/bin/arm-linux-gnueabi-')
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
+    # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must win
+    # verbatim; Path(prefix+'gcc').is_file() alone would miss it.
+    if env and shutil.which(env + 'gcc'):
+        return env
+    candidates = [
+        env,
+        str(ROOT / pinned),
+        str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+    ]
+    primary = _primary_root()
+    if primary:
+        candidates.append(str(primary / pinned))
+        candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+    for prefix in candidates:
+        if prefix and (Path(prefix + 'gcc').is_file() or shutil.which(prefix + 'gcc')):
+            return prefix
+    return candidates[0] or candidates[1]
+
+
+CROSS = _find_cross()
 
 def _has_binutils():
     # Test also runs objcopy/readelf/nm; gcc alone is not sufficient

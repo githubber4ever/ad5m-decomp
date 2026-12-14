@@ -19,14 +19,13 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 # Private stock inputs are never tracked; locate via env override, else the
 # in-tree build/ staging dir (symlinked into worktrees), else skip.
+_DSP_ENV = os.environ.get("AD5M_DSP_INPUTS") or os.environ.get("AD5M_STOCK_INPUTS")
 DSP_INPUTS = Path(
-    os.environ.get("AD5M_DSP_INPUTS")
-    or os.environ.get("AD5M_STOCK_INPUTS")
-    or str(ROOT / "build" / "dsp-inputs")
+    os.path.expandvars(os.path.expanduser(_DSP_ENV))
+    if _DSP_ENV
+    else str(ROOT / "build" / "dsp-inputs")
 )
-if not DSP_INPUTS.is_dir() and not (
-    os.environ.get("AD5M_DSP_INPUTS") or os.environ.get("AD5M_STOCK_INPUTS")
-):
+if not DSP_INPUTS.is_dir() and not _DSP_ENV:
     # Fall back to the primary checkout in a git worktree where build/ was
     # never linked (mirrors the toolchain fallback in sibling OP-TEE tests).
     try:
@@ -34,7 +33,7 @@ if not DSP_INPUTS.is_dir() and not (
             ["git", "rev-parse", "--git-common-dir"],
             cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
         ).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         _common = ""
     if _common:
         _cp = Path(_common)

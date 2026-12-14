@@ -19,12 +19,28 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 # Real stock inputs are private and never tracked; locate them via env
 # override, else the conventional in-tree build/ staging dir, else skip.
+_STOCK_INPUTS_ENV = os.environ.get("AD5M_STOCK_INPUTS", "")
 DSP_INPUTS = Path(
-    os.environ.get(
-        "AD5M_STOCK_INPUTS",
-        str(ROOT / "build" / "stock-inputs"),
-    )
+    os.path.expandvars(os.path.expanduser(_STOCK_INPUTS_ENV))
+    if _STOCK_INPUTS_ENV
+    else str(ROOT / "build" / "stock-inputs")
 )
+if not DSP_INPUTS.is_dir() and not _STOCK_INPUTS_ENV:
+    # Fall back to the primary checkout in a git worktree where build/ was
+    # never linked (mirrors test_stock_boot_img.py).
+    try:
+        _common = subprocess.check_output(
+            ["git", "rev-parse", "--git-common-dir"],
+            cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
+        ).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
+        _common = ""
+    if _common:
+        _cp = Path(_common)
+        _primary = (ROOT / _cp).resolve().parent if not _cp.is_absolute() else _cp.resolve().parent
+        _cand = _primary / "build" / "stock-inputs"
+        if _cand.is_dir():
+            DSP_INPUTS = _cand
 
 
 def _load_module(name: str, rel_path: str):

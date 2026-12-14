@@ -20,7 +20,7 @@ def _find_cross() -> str:
     verbatim so ``shutil.which`` in skipUnless can find it (mirrors
     test_stock_optee_host_resume._find_cross).
     """
-    env = os.environ.get('CROSS_COMPILE', '')
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     if env and shutil.which(env + 'gcc'):
         return env
     candidates = [

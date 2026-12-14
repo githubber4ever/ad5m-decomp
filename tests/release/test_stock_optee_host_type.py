@@ -23,7 +23,7 @@ def _find_cross() -> str:
     # always False for it, so resolve via shutil.which(CROSS + 'gcc')
     # like build-stock-optee-standby.sh does, instead of silently
     # falling through to the vendored toolchain.
-    env_cross = os.environ.get('CROSS_COMPILE', '')
+    env_cross = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     if env_cross and '/' not in env_cross:
         found = shutil.which(env_cross + 'gcc')
         env_cross = str(Path(found).with_name(env_cross)) if found else ''
@@ -46,7 +46,7 @@ def _find_cross() -> str:
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
             stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent

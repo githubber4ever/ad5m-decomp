@@ -2,6 +2,7 @@
 """Exercise ARM module verification using actual assembler-produced ELF objects."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -25,7 +26,7 @@ def _primary_checkout() -> Path:
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=REPO,
             text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         return REPO
     if not common:
         return REPO
@@ -40,8 +41,25 @@ _ASSEMBLER_CANDIDATES = (
     _PRIMARY / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-as',
     _PRIMARY / 'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-as',
 )
-ASSEMBLER = next((p for p in _ASSEMBLER_CANDIDATES if p.is_file()),
-                 Path(shutil.which('arm-linux-gnueabi-as') or _ASSEMBLER_CANDIDATES[0]))
+
+
+def _find_assembler():
+    # Honour CROSS_COMPILE like sibling gates: expand $VAR/~; a
+    # PATH-relative prefix (e.g. "arm-linux-gnueabi-") resolves via
+    # shutil.which instead of a cwd-relative Path.is_file() check.
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
+    if env:
+        found = shutil.which(env + 'as')
+        if found:
+            return Path(found)
+    found = next((p for p in _ASSEMBLER_CANDIDATES if p.is_file()), None)
+    if found is not None:
+        return found
+    which = shutil.which('arm-linux-gnueabi-as')
+    return Path(which) if which else _ASSEMBLER_CANDIDATES[0]
+
+
+ASSEMBLER = _find_assembler()
 
 
 @unittest.skipUnless(MODULE is not None and getattr(MODULE, 'ELFFile', None) is not None
