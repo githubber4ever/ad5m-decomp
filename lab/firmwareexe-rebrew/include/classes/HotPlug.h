@@ -5,6 +5,17 @@
 #include <QtCore/QString>
 #include <pthread.h>
 
+// dev_action_t signal parameter type (staticMetaObject strings
+// dev_action_t @0x3d8268+; canonical ff_batch11_mainwindow.cpp:
+// DEV_ADD=0/DEV_REMOVE=1, MainWindow::slot_cameraNotifyEvent
+// @0x?? compares DEV_ADD; connect() SIGNAL strings
+// usbNotifyEvent(QString,dev_action_t,QString) /
+// cameraNotifyEvent(dev_action_t) @0x1166-0x1169 sibling).
+enum dev_action_t {
+    DEV_ADD = 0,
+    DEV_REMOVE = 1
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d8374) & vtable (_ZTV @ 0x003d8380)
 class HotPlug : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8258, super=QObject)
@@ -87,5 +98,8 @@ public:
 
 typedef char HotPlug_thread_at_0x08[__builtin_offsetof(HotPlug, m_thread) == 0x08 ? 1 : -1];
 typedef char HotPlug_devName_at_0x0c[__builtin_offsetof(HotPlug, m_devName) == 0x0c ? 1 : -1];
+typedef char HotPlug_size_10[sizeof(HotPlug) == 0x10 ? 1 : -1];
+typedef char HotPlug_devAdd_zero[DEV_ADD == 0 ? 1 : -1];
+typedef char HotPlug_devRemove_one[DEV_REMOVE == 1 ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_HOTPLUG_H

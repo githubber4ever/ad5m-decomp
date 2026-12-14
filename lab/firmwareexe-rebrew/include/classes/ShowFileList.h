@@ -1,7 +1,22 @@
 #ifndef REBREW_SCAFFOLD_SHOWFILELIST_H
 #define REBREW_SCAFFOLD_SHOWFILELIST_H
 
+#include <QtCore/QString>
+#include <QtCore/QList>
+#include <QtGui/QCheckBox>
 #include <QtGui/QDialog>
+#include <QtGui/QPushButton>
+#include <QtGui/QWidget>
+#include <vector>
+
+// ffsdk::FileInfo element type of m_queue below (canonical
+// ff_batch11_print_wifi.cpp: type +0x00, size +0x04, mtime +0x08,
+// name +0x0c, user +0x10; getQueueListFile(vector<FileInfo>&)
+// _ZN12ShowFileList15getQueueListFileE... @0x68688). Forward
+// declaration suffices for the std::vector member spelling.
+namespace ffsdk {
+struct FileInfo;
+}
 
 // SHOW_FILES_LOCAL attested in ff_batch8_settings_ui.cpp +
 // ff_batch10_ui_core.cpp siblings; other enumerators unattested.
@@ -21,15 +36,41 @@ public:
     // _ZN12ShowFileList25staticMetaObjectExtraDataE @0x003d5368 (8B)}.
     // Declared-only here (scaffold header, no definition).
     static const QMetaObject staticMetaObject;
-    // Verified offsets (ctor @0x6e24c: ctor arg stored +0x2c
-    // str.w [r4,#44] @0x6e2c2; new(0xac) Ui stored +0x40
-    // str [r4,#64] @0x6e2e0; canonical ff_batch10_ui_core.cpp).
-    uint8_t pad_14[0x2c - 0x14];
-    ShowFilesFromWhere m_fromWhere; // +0x2c
-    uint8_t pad_30[0x38 - 0x30];
-    uint8_t pad_38[0x40 - 0x38]; // QString m_curPath slot +0x38 (sibling)
+    // Canonical layout per ff_batch11_print_wifi.cpp /
+    // ff_batch10_ui_core.cpp (sizeof 0xdc). Ctor @0x6e24c evidence:
+    // QList<QString> m_selectedList data ptr 0x6a17fc stored
+    // +0x14 (@0x6e270) with QString refcount bumps for slots
+    // +0x18/+0x1c (@0x6e28c/@0x6e2a0, QStringData singleton);
+    // vector m_queue zero words +0x20/+0x24/+0x28
+    // (@0x6e2b8-@0x6e2c0); ctor arg m_fromWhere str.w [r4,#0x2c]
+    // @0x6e2c2; QString m_curPath shared_null 0x6a1598 str
+    // [r4,#0x38] @0x6e2c6 + refcount bump; new Ui (0xac)
+    // str [r4,#0x40] @0x6e2e0; m_diskPath shared_null str
+    // [r4,#0xc0] @0x6e2e2. disableBox @0x67904 walks the
+    // m_checkBox array +0x74..+0x88; on_listTime_pressed
+    // @0x67e68 loads m_sortType [r0,#0xbc]; on_select_clicked
+    // @0x681e4 ldrb/strb m_bSelectMode +0xd8. QDialog base ends
+    // +0x14 (real Qt 4.8.6 header included above).
+    QList<QString> m_selectedList;        // +0x14
+    uint8_t pad_18[8];                    // +0x18 (two QString slots)
+    std::vector<ffsdk::FileInfo> m_queue; // +0x20 (12B: zeroed @0x6e2b8)
+    ShowFilesFromWhere m_fromWhere;       // +0x2c
+    uint8_t pad_30[2];                    // +0x30
+    bool m_bSubDir;                       // +0x32 (sibling bodies)
+    bool m_bPreBuildCopy;                 // +0x33 (preBuildCopy sets)
+    uint8_t pad_34[4];                    // +0x34
+    QString m_curPath;                    // +0x38
+    uint8_t pad_3c[4];                    // +0x3c
     struct UiShowFileList;
-    UiShowFileList *ui; // +0x40 (Ui::ShowFileList*)
+    UiShowFileList *ui;                   // +0x40 (Ui::ShowFileList*)
+    QPushButton *m_clickBtns[6];          // +0x44
+    QWidget *m_bgFrames[6];               // +0x5c
+    QCheckBox *m_checkBox[6];             // +0x74 (disableBox walk)
+    uint8_t pad_8c[0xbc - 0x8c];          // +0x8c
+    int m_sortType;                       // +0xbc
+    QString m_diskPath;                   // +0xc0
+    uint8_t pad_c4[0xd8 - 0xc4];          // +0xc4
+    bool m_bSelectMode;                   // +0xd8 (sizeof = 0xdc)
     // Singleton _ZN12ShowFileList16instShowFileListE
     // @0x006a18f8, 4B OBJECT GLOBAL sec26 (.bss) = ShowFileList*
     // (.symtab-verified; zero-init, decl-only in this header).
@@ -294,5 +335,9 @@ public:
 
 typedef char ShowFileList_fromWhere_at_0x2c[__builtin_offsetof(ShowFileList, m_fromWhere) == 0x2c ? 1 : -1];
 typedef char ShowFileList_ui_at_0x40[__builtin_offsetof(ShowFileList, ui) == 0x40 ? 1 : -1];
+typedef char ShowFileList_curPath_at_0x38[__builtin_offsetof(ShowFileList, m_curPath) == 0x38 ? 1 : -1];
+typedef char ShowFileList_sort_at_0xbc[__builtin_offsetof(ShowFileList, m_sortType) == 0xbc ? 1 : -1];
+typedef char ShowFileList_mode_at_0xd8[__builtin_offsetof(ShowFileList, m_bSelectMode) == 0xd8 ? 1 : -1];
+typedef char ShowFileList_size_dc[sizeof(ShowFileList) == 0xdc ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_SHOWFILELIST_H

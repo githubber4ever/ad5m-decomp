@@ -1,7 +1,38 @@
 #ifndef REBREW_SCAFFOLD_NETWORKWIFI_H
 #define REBREW_SCAFFOLD_NETWORKWIFI_H
 
+#include <QtCore/QList>
+#include <QtCore/QString>
+#include <QtCore/QTimer>
 #include <QtGui/QDialog>
+
+// WIFINAMESPACE::Wifi/WiFiInfo element types (canonical
+// ff_batch11_print_wifi.cpp: WifiInfo sizeof 0x24 -- ssid
+// +0x00, password +0x04, identity +0x08, eapMethod +0x0c,
+// eapPhase2 +0x10, locked +0x14, signalLevel +0x18, wifiMgmt
+// +0x1c, connect +0x20; init-lists use this order). Wifi is
+// pointer-only here (forward declaration); WifiInfo is a value
+// member of NetworkWifi, so it is defined canonically below.
+namespace WIFINAMESPACE {
+class Wifi;
+enum WifiSignalLevel { SIGNAL_LEVEL_0 = 0 };
+enum WifiLockFlag { LOCK_FLAG_0 = 0 };
+enum eap_method { EAP_METHOD_0 = 0 };
+enum eap_phase_authentication { EAP_PHASE2_0 = 0 };
+enum WI_FI_key_mgmt { KEY_MGMT_0 = 0 };
+class WifiInfo {
+public:
+    QString m_ssid;                   // +0x00
+    QString m_password;               // +0x04
+    QString m_identity;               // +0x08
+    eap_method m_eapMethod;           // +0x0c
+    eap_phase_authentication m_eapPhase2; // +0x10
+    WifiLockFlag m_locked;            // +0x14
+    WifiSignalLevel m_signalLevel;    // +0x18
+    WI_FI_key_mgmt m_wifiMgmt;        // +0x1c
+    QString m_connect;                // +0x20 (sizeof = 0x24)
+};
+} // namespace WIFINAMESPACE
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d94c4) & vtable (_ZTV @ 0x003d94d0)
 class NetworkWifi : public QDialog /* +0x0 */ {
@@ -19,21 +50,46 @@ public:
     // @0x006a1e2c, 4B OBJECT GLOBAL sec26 (.bss) = NetworkWifi*
     // (.symtab-verified; zero-init, decl-only in this header).
     static NetworkWifi *instNetworkWifi;
-    // Verified head (ctor _ZN11NetworkWifiC1EP7QWidget @0xdd038:
-    // new Ui::NetworkWifi(0x30) @0xdd050 stored at +0x14 (str
-    // [r4,#20] @0xdd062); canonical full layout in
-    // ff_batch11_print_wifi.cpp NetworkWifi -- pads below keep the
-    // evidenced +0x24 status-cache offset (Config::
-    // getWifiStationStatus() store, sibling) without inventing the
-    // long tail here; do not rename pads without binary evidence.
+    // Canonical layout per ff_batch11_print_wifi.cpp /
+    // ff_batch8_settings_ui.cpp (sizeof 0x88). Ctor
+    // _ZN11NetworkWifiC1EP7QWidget @0xdd038 evidence: new
+    // Ui::NetworkWifi(0x30) @0xdd050 str [r4,#0x14] @0xdd062;
+    // QStringData singleton stores +0x18/+0x1c @0xdd068/@0xdd07c
+    // (kept pad: real QString here regresses hideOneLableDialog,
+    // sibling-verified); m_wifiStationStatusCache +0x24 =
+    // Config::getWifiStationStatus() widened bool->int (ctor
+    // stores, sibling); QList self-slot pointers
+    // str.w r8(=this+0x28) [r4,#0x28]/[r4,#0x2c] @0xdd09c/
+    // @0xdd0a0 + QString shared_null stores +0x34/+0x38
+    // @0xdd0a4/@0xdd0b8 (scan-list head, kept pad to m_info per
+    // sibling); WifiInfo C1 via add r4,#0x3c @0xdc23c;
+    // QTimer new str [r4,#0x60] @0xdd380, m_wifi copy
+    // str [r4,#0x64] @0xdd2b2, bool zeroes strb +0x68..+0x6c
+    // @0xdd302-@0xdd342, paging ints +0x70 (0) @0xdd2ae,
+    // +0x74 (6) @0xdd1dc, +0x78 (0) @0xdd2b0, +0x7c (1)
+    // @0xdd2b4, m_showList null store +0x80 @0xdd2d0,
+    // m_connectState 0 store +0x84 @0xdd2f8 (closeKeyboard
+    // @0xdc754 zeroes it). QDialog base ends +0x14.
     struct UiNetworkWifi;
     UiNetworkWifi *ui;          // +0x14 (Ui::NetworkWifi*)
-    uint8_t pad_18[0x24 - 0x18]; // +0x18 (two QString slots per
-                                 // sibling ctor note; kept pad:
-                                 // real QString regresses
-                                 // hideOneLableDialog, sibling)
-    int m_wifiStationStatusCache; // +0x24 (was m_field24; int:
-                                  // ctor widens bool return)
+    uint8_t pad_18[0x24 - 0x18]; // +0x18 (two QString slots, kept pad)
+    int m_wifiStationStatusCache; // +0x24 (was m_field24; int)
+    uint8_t pad_28[0x3c - 0x28]; // +0x28 (scan-list head, kept pad)
+    WIFINAMESPACE::WifiInfo m_info; // +0x3c (sizeof 0x24 -> +0x60)
+    QTimer *m_wifiTimer;        // +0x60
+    WIFINAMESPACE::Wifi *m_wifi; // +0x64
+    bool m_flag68;              // +0x68 (ctor strb-zero @0xdd302)
+    bool m_flag69;              // +0x69 (ctor strb-zero @0xdd308)
+    bool m_flag6a;              // +0x6a (ctor strb-zero @0xdd33a)
+    bool m_flag6b;              // +0x6b (ctor strb-zero @0xdd342)
+    bool m_flag6c;              // +0x6c (ctor strb-zero @0xdd2fe)
+    uint8_t pad_6d[0x70 - 0x6d]; // +0x6d
+    int m_curPage;              // +0x70
+    int m_perPage;              // +0x74
+    int m_wifiListSize;         // +0x78
+    int m_pageCount;            // +0x7c
+    QList<WIFINAMESPACE::WifiInfo *> m_showList; // +0x80
+    int m_connectState;         // +0x84 (sizeof = 0x88)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_hideOneLableDialog()
 
@@ -224,5 +280,10 @@ public:
 
 typedef char NetworkWifi_ui_at_0x14[__builtin_offsetof(NetworkWifi, ui) == 0x14 ? 1 : -1];
 typedef char NetworkWifi_statusCache_at_0x24[__builtin_offsetof(NetworkWifi, m_wifiStationStatusCache) == 0x24 ? 1 : -1];
+typedef char NetworkWifi_info_at_0x3c[__builtin_offsetof(NetworkWifi, m_info) == 0x3c ? 1 : -1];
+typedef char NetworkWifi_timer_at_0x60[__builtin_offsetof(NetworkWifi, m_wifiTimer) == 0x60 ? 1 : -1];
+typedef char NetworkWifi_wifi_at_0x64[__builtin_offsetof(NetworkWifi, m_wifi) == 0x64 ? 1 : -1];
+typedef char NetworkWifi_state_at_0x84[__builtin_offsetof(NetworkWifi, m_connectState) == 0x84 ? 1 : -1];
+typedef char NetworkWifi_size_88[sizeof(NetworkWifi) == 0x88 ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_NETWORKWIFI_H
