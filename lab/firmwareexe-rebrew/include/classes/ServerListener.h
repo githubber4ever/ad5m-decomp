@@ -1,9 +1,9 @@
 #ifndef REBREW_SCAFFOLD_SERVERLISTENER_H
 #define REBREW_SCAFFOLD_SERVERLISTENER_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003da2d8) & vtable (_ZTV @ 0x003da2f8)
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003da2d8, 32B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x003da2f8, 96B OBJECT GLOBAL sec15 .rodata: primary 14 slots + secondary CommListener +8 group below)
 class ServerListener : public QObject /* +0x0 */, public ffsdk::CommServer::CommListener /* +0x8 */ {
-    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d9fb8, super=QObject)
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d9fb8, super=QObject via _ZN7QObject16staticMetaObjectE @ 0x006a14b8 16B .bss; qt_meta_stringdata_ServerListener @ 0x003d9fc8 443B LOCAL .rodata, qt_meta_data_ServerListener @ 0x003da184 320B LOCAL .rodata; 11 signals indices 0-10, slots slot_checkSendFile=11/slot_checkHeartBeat=12 per qt4-metaobjects.json)
 public:
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_cloudstartprint(QString,bool,bool,bool)
@@ -37,6 +37,13 @@ public:
     // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
     // slot[12] @ 0x00101d04: ServerListener::cmdReceived(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&, bool&)
     // slot[13] @ 0x000ffc64: ServerListener::dataReceived(char const*, int, bool&)
+    // --- Secondary vtable group (+8, ffsdk::CommServer::CommListener, offset-to-top -8 @ 0x003da338) ---
+    // slot[0] @ 0x000ffc40: _ZThn8_N14ServerListenerD1Ev (non-virtual thunk to ServerListener::~ServerListener())
+    // slot[1] @ 0x000ffc5c: _ZThn8_N14ServerListenerD0Ev (non-virtual thunk to ServerListener::~ServerListener())
+    // slot[2] @ 0x001020a0: _ZThn8_N14ServerListener11cmdReceivedERKSsiS1_RSsRb (non-virtual thunk to ServerListener::cmdReceived)
+    // slot[3] @ 0x000fff28: _ZThn8_N14ServerListener12dataReceivedEPKciRb (non-virtual thunk to ServerListener::dataReceived)
+    // slot[4] @ 0x0027242c: ffsdk::CommServer::CommListener::deviceEvent(ffsdk::DeviceEvent const&)
+    // slot[5] @ 0x00272440: ffsdk::CommServer::CommListener::cmd_default(std::string const&, int, std::string const&, std::string&)
 
     // --- Discovered methods (.symtab) ---
     // 0x000f989c (428 B) _ZN14ServerListener17initOrcaMulticastEv

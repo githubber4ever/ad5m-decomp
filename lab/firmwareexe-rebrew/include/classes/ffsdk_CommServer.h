@@ -1,10 +1,12 @@
 #ifndef REBREW_SCAFFOLD_FFSDK_COMMSERVER_H
 #define REBREW_SCAFFOLD_FFSDK_COMMSERVER_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x0060aaf8) & vtable (_ZTV @ 0x0060aac0)
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x0060aaf8, 8B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x0060aac0, 24B OBJECT GLOBAL sec15 .rodata)
 class ffsdk::CommServer {
 public:
     // --- Virtual table slots ---
+    // slot[ 0] @ 0x0060aac8: 0x00000000 (null in binary; D1/D2 @ 0x00272538 and D0 @ 0x00272574 exist in .symtab but are not in this base vtable -- cf. derived NetworkServer _ZTV @ 0x0060b830 slots 0/1 populated)
+    // slot[ 1] @ 0x0060aad0: 0x00000000 (null in binary, same note as slot 0)
     // slot[ 2] @ 0x000314dc: __cxa_pure_virtual@@CXXABI_1.3
     // slot[ 3] @ 0x000314dc: __cxa_pure_virtual@@CXXABI_1.3
 

@@ -1,9 +1,9 @@
 #ifndef REBREW_SCAFFOLD_CLOUDTASKLOADINGDIALOG_H
 #define REBREW_SCAFFOLD_CLOUDTASKLOADINGDIALOG_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e8070) & vtable (_ZTV @ 0x003e8080)
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e8070, 12B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x003e8080, 264B OBJECT GLOBAL sec15 .rodata: primary 57 slots + secondary +8 group below)
 class CloudTaskLoadingDialog : public QDialog /* +0x0 */ {
-    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7ff0, super=QDialog)
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7ff0, super=QDialog via _ZN7QDialog16staticMetaObjectE @ 0x006a14c8 16B .bss; qt_meta_stringdata_CloudTaskLoadingDialog @ 0x003e8000 24B LOCAL .rodata, qt_meta_data_CloudTaskLoadingDialog @ 0x003e8018 60B LOCAL .rodata; 0 signals/0 slots per qt4-metaobjects.json)
 public:
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00272270: CloudTaskLoadingDialog::metaObject() const
@@ -63,6 +63,12 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // --- Secondary vtable group (+8, QWidget/QPaintDevice, offset-to-top -8 @ 0x003e816c) ---
+    // slot[0] @ 0x0026561c: _ZThn8_N22CloudTaskLoadingDialogD1Ev (non-virtual thunk to CloudTaskLoadingDialog::~CloudTaskLoadingDialog())
+    // slot[1] @ 0x00265638: _ZThn8_N22CloudTaskLoadingDialogD0Ev (non-virtual thunk to CloudTaskLoadingDialog::~CloudTaskLoadingDialog())
+    // slot[2] @ 0x0002e6e4: _ZThn8_NK7QWidget7devTypeEv (UND thunk to QWidget::devType() const)
+    // slot[3] @ 0x0002ebb8: _ZThn8_NK7QWidget11paintEngineEv (UND thunk to QWidget::paintEngine() const)
+    // slot[4] @ 0x000303e8: _ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE (UND thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const)
 
     // --- Discovered methods (.symtab) ---
     // 0x00265474 (424 B) _ZN22CloudTaskLoadingDialogD1Ev

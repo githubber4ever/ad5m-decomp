@@ -1,9 +1,9 @@
 #ifndef REBREW_SCAFFOLD_GUIDERPRINTSTATE_H
 #define REBREW_SCAFFOLD_GUIDERPRINTSTATE_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e1348) & vtable (_ZTV @ 0x003e1358)
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e1348, 12B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x003e1358, 264B OBJECT GLOBAL sec15 .rodata: primary 57 slots + secondary +8 group below)
 class GuiderPrintState : public QDialog /* +0x0 */ {
-    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e1288, super=QDialog)
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e1288, super=QDialog via _ZN7QDialog16staticMetaObjectE @ 0x006a14c8 16B .bss; qt_meta_stringdata_GuiderPrintState @ 0x003e1298 56B LOCAL .rodata, qt_meta_data_GuiderPrintState @ 0x003e12d0 100B LOCAL .rodata; 2 slots on_home_clicked=0/on_again_clicked=1 per qt_metacall @ 0x0026d7e0)
 public:
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_home_clicked()
@@ -67,6 +67,12 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // --- Secondary vtable group (+8, QWidget/QPaintDevice, offset-to-top -8 @ 0x003e1444) ---
+    // slot[0] @ 0x0019754c: _ZThn8_N16GuiderPrintStateD1Ev (non-virtual thunk to GuiderPrintState::~GuiderPrintState())
+    // slot[1] @ 0x00197568: _ZThn8_N16GuiderPrintStateD0Ev (non-virtual thunk to GuiderPrintState::~GuiderPrintState())
+    // slot[2] @ 0x0002e6e4: _ZThn8_NK7QWidget7devTypeEv (UND thunk to QWidget::devType() const)
+    // slot[3] @ 0x0002ebb8: _ZThn8_NK7QWidget11paintEngineEv (UND thunk to QWidget::paintEngine() const)
+    // slot[4] @ 0x000303e8: _ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE (UND thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const)
 
     // --- Discovered methods (.symtab) ---
     // 0x0019736c (8 B) _ZN16GuiderPrintState12setLabelTextE7QString

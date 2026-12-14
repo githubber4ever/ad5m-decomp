@@ -1,7 +1,7 @@
 #ifndef REBREW_SCAFFOLD_MQTTMANAGER_MQTTCALLBACK_H
 #define REBREW_SCAFFOLD_MQTTMANAGER_MQTTCALLBACK_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x0039842c) & vtable (_ZTV @ 0x00398320)
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x0039842c, 12B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x00398320, 32B OBJECT GLOBAL sec15 .rodata: 6 slots, no secondary group)
 class MqttManager::MqttCallback : public mqtt::callback /* +0x0 */ {
 public:
     // --- Virtual table slots ---
