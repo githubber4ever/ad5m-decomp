@@ -51,6 +51,14 @@ public:
 // language_filament_ui.cpp siblings).
 class SelectFilament : public QDialog {
 public:
+    // Canonical layout (ff_batch8_ui_dialogs.cpp SelectFilament,
+    // language_filament_ui.cpp): stub QDialog is vptr-only (no
+    // <stdint.h> here), so pad sized from sizeof(QDialog) keeps
+    // m_temp/m_type at stock +0x18/+0x1c; sizeof 0x20 (new(0x20)
+    // @0x11f6c4). No member accessed in this TU.
+    char pad0[0x18 - sizeof(QDialog)];
+    int m_temp;            // +0x18
+    Filament_Type m_type;  // +0x1c
     void confirmType(Filament_Type, int);
     void on_btnPLA_clicked();
     void on_btnPLA_CF_clicked();

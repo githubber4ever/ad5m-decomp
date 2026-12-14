@@ -31,8 +31,8 @@ namespace ffsdk {
 
 class FileHandle {
 public:
-    int m_fd;
-    bool m_autoClose;
+    int m_fd;        // +0x00 (ffsdk_file_handle.cpp canonical)
+    bool m_autoClose; // +0x04
     FileHandle(int fd, bool autoClose);
     ~FileHandle();
     void setAutoClose(bool autoClose);
@@ -40,8 +40,11 @@ public:
 
 class Utils {
 public:
-    static bool isThreadExists(pthread_t tid);
-    static int createThread(pthread_t *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
+    // Stock mangling uses unsigned long (m = _ZN5ffsdk5Utils14isThreadExistsEm
+    // @0x27b62c, _ZN5ffsdk5Utils12createThreadEPmPFPvS2_ES2_j @0x27ba64);
+    // pthread_t is unsigned long on ARM32, offset-identical.
+    static bool isThreadExists(unsigned long tid);
+    static int createThread(unsigned long *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
 };
 
 class Mutex;
@@ -57,9 +60,10 @@ public:
     class CommListener;
     // Canonical head (CommServer ctor 0x2724f0 stores 0/+4, new Mutex/+8,
     // 0/+0xc; ff_batch9_o0_sdk2.cpp/ff_batch10_o0_sdk.cpp): vptr +0x00..
-    CommMode m_mode;          // +0x04
-    Mutex *m_mutex;           // +0x08 (ffsdk::Mutex*; was void*, offset-identical)
-    CommListener *m_listener; // +0x0c (sizeof == 0x10)
+    CommMode m_mode;          // +0x04 (ctor 0x2724f0 str 0,[this,#4])
+    Mutex *m_mutex;           // +0x08 (ctor new Mutex str [this,#8])
+    CommListener *m_listener; // +0x0c (ctor str 0,[this,#12]; sizeof == 0x10)
+    CommServer();
     virtual ~CommServer();
     virtual int start() = 0;
     virtual int stop() = 0;

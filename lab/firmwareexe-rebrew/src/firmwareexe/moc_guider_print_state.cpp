@@ -10,6 +10,7 @@
 // GCC drops/.part.0-clones it and both anchors fail EXTRACT_ERROR/
 // SIZE_MISMATCH. Keep as-is until rehome moves both anchors together.
 // Sibling moc20 (GuiderFilament) likewise stays separate.
+#include <stdint.h>
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -49,7 +50,7 @@ public:
     // MainWindow::guiderPrintResult @0x449e0. Stub QDialog chain
     // here is vptr-only (4B), so pad[0x10] keeps ui at stock +0x14
     // and sizeof at 24B.
-    void *ui_pad[0x10];
+    uint8_t pad[0x14 - sizeof(QDialog)];
     void *ui; // +0x14 UiGuiderPrintState* in ff_batch7_ui.cpp
     void on_home_clicked();
     void on_again_clicked();

@@ -96,6 +96,17 @@ typedef struct RTMP {
     uint8_t pad6[0x41f8 - 0x58];
 } RTMP;
 
+// Offset pins (canonical per rtmp.c RTMP_Init stores + this TU's
+// RTMP_UpdateBufferMS/DeleteStream/Pause/SendServerBW loads):
+// guard against accidental pad edits; emit no code.
+_Static_assert(sizeof(RTMP) == 0x41f8, "RTMP size");
+_Static_assert(offsetof(RTMP, m_nBufferMS) == 0x14, "RTMP_m_nBufferMS");
+_Static_assert(offsetof(RTMP, m_stream_id) == 0x18, "RTMP_m_stream_id");
+_Static_assert(offsetof(RTMP, m_nServerBW) == 0x2c, "RTMP_m_nServerBW");
+_Static_assert(offsetof(RTMP, m_nClientBW) == 0x30, "RTMP_m_nClientBW");
+_Static_assert(offsetof(RTMP, m_bSendCtrl) == 0x34, "RTMP_m_bSendCtrl");
+_Static_assert(offsetof(RTMP, m_channelTimestamp) == 0x54, "RTMP_m_channelTimestamp");
+
 typedef void (RTMP_LogCallback)(int level, const char *fmt, va_list);
 
 /* Log state adjacency (firmwareExe .symtab/.data): RTMP_LogSetOutput

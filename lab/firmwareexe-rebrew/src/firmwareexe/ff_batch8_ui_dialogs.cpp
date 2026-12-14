@@ -208,8 +208,10 @@ public:
 
 class QEvent {
 public:
+    // Qt 4.8.6 qcoreevent.h: vptr +0x00, QEventPrivate* d +0x04,
+    // ushort t +0x08 (Type enum is int-sized; storage is ushort).
     uint8_t pad[8];
-    uint16_t t; // +0x08
+    uint16_t t; // +0x08 ushort t (qcoreevent.h)
     int type() const { return t; }
 };
 
@@ -255,7 +257,9 @@ public:
 namespace ffsdk {
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    // Canonical per ffsdk.cpp Mutex (pthread_mutex_t sole member, 0x18B):
+    // GlobalApplication::notify locks at this+0x0c; offset unchanged.
+    pthread_mutex_t m_mutex; // +0x00, size 0x18
     void lock();
     void unlock();
 };
@@ -544,10 +548,13 @@ public:
 class GuiderLevelPrint : public QDialog {
 public:
     // Ui head: waitWidget +0x24 (ldr [r3,#0x24] in preAutoCalibration
-    // 0x001906e4/goLoadFilament 0x001916a8); other slots unnamed.
+    // 0x001906e4/goLoadFilament 0x001916a8); stock type is QLabel*
+    // label_24 (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint +0x24,
+    // setObjectName slot); stub QWidget keeps setVisible slot +0x34
+    // codegen-identical, other slots unnamed.
     struct Ui {
         void *pad[9];
-        QWidget *waitWidget; // +0x24
+        QWidget *waitWidget; // +0x24 QLabel* label_24 in stock Ui
     };
     struct Point {
         float x, y, z;
@@ -747,10 +754,17 @@ public:
 
 class HttpCmdManager {
 public:
-    // +0x08 m_stop per ff_batch11_serial_app.cpp HttpCmdManager
-    // (ff_batch10_net_cloud.cpp); only stop() used here.
+    // Canonical head per ff_batch11_serial_app.cpp/ff_batch10_net_cloud.cpp
+    // HttpCmdManager (QObject): m_stop +0x08, m_mqttOnline +0x09,
+    // m_thread +0x0c, m_threadStarted +0x10, m_mutex +0x14,
+    // m_acks +0x18; only stop() used here, offsets unchanged.
     uint8_t pad0[0x08];
-    bool m_stop; // +0x08
+    bool m_stop;            // +0x08
+    bool m_mqttOnline;      // +0x09
+    pthread_t m_thread;     // +0x0c
+    bool m_threadStarted;   // +0x10
+    uint8_t pad1[0x14 - 0x11];
+    QMutex m_mutex;         // +0x14 (4B stub QMutex)
     void stop();
 };
 
