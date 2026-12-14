@@ -19,10 +19,13 @@
 //   jsoncpp.cpp FILE block (0x002fe338..0x00349f48, OSS SDK's
 //   vendored jsoncpp copy; single FILE symbol in .symtab).
 // VA ranges are disjoint, so they stay as two clearly separated
-// namespace sections in one file. Within each scope, member
-// definitions are in stock VA order and class declarations precede
-// them; release* helpers (qualified out-of-line definitions) stay
-// at TU top where they are valid. 50 ADDRESS annotations total:
+// namespace sections in one file. Section 1 member definitions
+// are in stock VA order; class declarations precede them and
+// release* helpers (qualified out-of-line definitions) stay at
+// section top where they are valid. Section 2 groups its
+// release* helpers first (VA 0x0033a0b8/0x0033a0cc, mirroring
+// Section 1), then member definitions in VA order from
+// 0x002fe338. 50 ADDRESS annotations total:
 // 46 file-bound rows plus 4 anchored good() bodies whose stock
 // rows carry no file= bind -- Json Reader::good (0x002b8f50) /
 // OurReader::good (0x002bbbac, 28B each, bare RELOC verdict rows

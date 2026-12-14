@@ -32,13 +32,13 @@ public:
     static std::string trim(const std::string &str);
     static std::string toUpper(const std::string &str);
     static std::string toLower(const std::string &str);
+    static std::string combine(const std::string &dir, const std::string &name);
     static bool startWith(const std::string &str, const std::string &prefix, bool ignoreCase);
     static bool endWith(const std::string &str, const std::string &suffix, bool ignoreCase);
-    static std::vector<std::string> split(const std::string &str);
-    static std::string combine(const std::string &dir, const std::string &name);
     // Body @0x00216f0c bound in ff_batch7_controllers.cpp (see header);
     // declared here so this TU's class spelling is complete. No body.
     static bool isThreadExists(unsigned long tid);
+    static std::vector<std::string> split(const std::string &str);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00216b18

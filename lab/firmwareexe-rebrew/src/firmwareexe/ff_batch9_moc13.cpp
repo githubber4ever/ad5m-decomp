@@ -1,17 +1,21 @@
 // moc_selectDialog.cpp TU (-O2, default project cflags): SelectDialog
 // qt_static_metacall only (0x2698c4 .part.1 + 0x2698d4 wrapper).
-// qt_metacall/metaObject/qt_metacast companions live in moc_metacast.cpp/
-// moc_meta_object.cpp (same generated moc family, VA-contiguous
-// 0x2698xx-0x2699xx; moc_metacall.cpp holds only a decl-only
-// SelectDialog stub, no body); keep separate from the hand-written
-// SelectDialog class TU (ff_batch11_dialogs.cpp), as in sibling moc TUs.
+// Companions in the same stock moc_selectDialog.cpp unit (VA-contiguous
+// 0x2698b0..0x269934, all -O2): metaObject @0x2698b0 in
+// moc_meta_object.cpp, qt_metacast @0x2698dc + qt_metacall @0x269908
+// in moc_metacast.cpp; moc_metacall.cpp holds only a decl-only
+// SelectDialog stub, no body. Keep separate from the hand-written
+// SelectDialog class TU (ff_batch11_dialogs.cpp), as in sibling
+// moc TUs -- moc_* generated units stay distinct from class TUs.
 // Consolidation re-verified 2026-12-14: .symtab VA audit confirms
 // one stock moc_selectDialog.cpp unit split by bound-row ownership
-// (qt_static_metacall here vs qt_metacast/qt_metacall in
-// moc_metacast.cpp, same -O2 flags); bodies are not moved across
-// files (rehome would need the tracked qt_metacall body here too,
-// disturbing the measured .part.1 IPA split) -- header below is the
-// in-TU consolidation verdict, no VA moved.
+// (qt_static_metacall here vs metaObject/qt_metacast/qt_metacall
+// in moc_meta_object.cpp/moc_metacast.cpp, same -O2 flags); bodies
+// are not moved across files (each companion's bound rows, stub
+// hierarchy, and IPA clone numbering stay with their current TU;
+// rehome would need a rebrew rebind plus re-verifying the
+// .part.1 IPA split here) -- header below is the in-TU
+// consolidation verdict, no VA moved.
 // The untracked in-TU qt_metacall + _b9_seed helpers below exist solely
 // to give GCC 4.9 IPA the call edges that emit the .part.1 split (see
 // stock-split note); do not remove them without re-verifying both rows.

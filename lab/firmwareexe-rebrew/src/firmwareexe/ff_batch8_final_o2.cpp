@@ -397,11 +397,6 @@ bool WIFINAMESPACE::isCountryKeyLine(const std::string &line)
     return true;
 }
 
-class Utils {
-public:
-    static bool isThreadExists(unsigned long tid);
-};
-
 // ============================================================
 // DownLoadFile::downloadSaveToStr
 // ============================================================
@@ -465,6 +460,14 @@ int DownLoadFile::downloadSaveToStr(const char *url, char *out)
 // ============================================================
 // OrcaMulticast::stop
 // ============================================================
+
+// Decl-only ::Utils surface needed only by stop() below (body
+// @0x00216f0c bound in ff_batch7_controllers.cpp; see
+// ff_batch10_utils.cpp). No definition here, so no code emitted.
+class Utils {
+public:
+    static bool isThreadExists(unsigned long tid);
+};
 
 class OrcaMulticast {
 public:
