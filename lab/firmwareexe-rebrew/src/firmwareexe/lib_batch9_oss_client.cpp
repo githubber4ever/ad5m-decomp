@@ -32,6 +32,12 @@
 // RELOC 100% (138/138, 138/138, 134/134) with the 131 bound rows
 // unchanged RELOC; binding them under those cflags is a toml
 // write for the metadata owner.
+// Re-verified 2026-12-14: `rebrew source register` on this file
+// followed by explicit --symbol/--va/--size `rebrew test` with
+// the -ffunction-sections flags above promotes all 6 to RELOC
+// (60/60, 76/76, 76/76, 138/138 x2, 134/134) with the 131 bound
+// rows unchanged; until the metadata owner runs that, the toml
+// rows stay unbound (no hand edit).
 // File-level `rebrew test <this .cpp>` without --cflags falls
 // back to project -O2 (no -std=gnu++11) and fails to compile;
 // use `rebrew test --all --no-promote` (131/131 RELOC bound
