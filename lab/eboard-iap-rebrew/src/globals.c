@@ -8,6 +8,11 @@
  *   - SystemCoreClock = 72000000U (0x20000000) is defined in n32g45x_sdk_v1.c.
  *   - 0x2000001c..0x200002b3 holds 8 unused FlashForge Finder/Creator bed-leveling
  *     G-code macro strings retained in the factory bootloader's .data section.
+ *
+ * Data-only support TU: no functions, hence no function bindings (lint E001
+ * is expected here; register --support in rebrew-functions.toml if gating).
+ * Explicit = 0 initializers are load-bearing: they pin these words in .data
+ * (factory layout above), not .bss; do not drop them as "zero-init cleanup".
  */
 #include "bsp_iap.h"
 
