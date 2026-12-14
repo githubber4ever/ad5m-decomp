@@ -48,9 +48,12 @@ struct QObjectData {
 class QObject {
 public:
     // Stock Qt4 vtable head (_ZTV10DrawWidget at 0x3e6e38, 264B
-    // .rodata): slot0 metaObject, slot1 qt_metacast, slot2
-    // qt_metacall, slot3 D1, slot4 D0. Declaring only qt_metacall
-    // here put it in slot0 (stock slot2, 0x271c10).
+    // .rodata = 66 words: offset-to-top, _ZTI10DrawWidget @0x3e6e2c,
+    // then slot0 metaObject 0x271b95, slot1 qt_metacast 0x271be5,
+    // slot2 qt_metacall 0x271c11, slot3 D1 0x244821, slot4 D0
+    // 0x2449d9, remainder QWidget/QDialog slots via PLT to 264B).
+    // Declaring only qt_metacall here put it in slot0 (stock
+    // slot2, 0x271c10).
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);

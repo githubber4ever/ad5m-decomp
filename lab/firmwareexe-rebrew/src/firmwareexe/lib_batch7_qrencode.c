@@ -244,6 +244,9 @@ QRcode_List *QRcode_encodeStringStructured(const char *string, int version, int 
 
 // ADDRESS: FIRMWAREEXE 0x002d39dc
 // SYMBOL: QRcode_APIVersionString
+// .rodata evidence: stock 0x2d39dc movw/movt loads 0x617bd4
+// ("4.0.2\0" 6B .rodata, dumps 342e302e3200), matching upstream
+// libqrencode 4.0.2 literal -- no invented address/size.
 char *QRcode_APIVersionString(void)
 {
     return "4.0.2";

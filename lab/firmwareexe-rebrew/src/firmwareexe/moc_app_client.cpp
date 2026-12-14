@@ -56,19 +56,40 @@ struct QMetaObject {
                 QueryPropertyEditable, QueryPropertyUser, CreateInstance };
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
 // Stock Qt 4.8.6 vtable order (moc_meta_object.cpp canonical stub;
-// binary _ZTV9AppClient @0x3e4c70 56B: slot0 metaObject 0x26e191,
-// slot1 qt_metacast 0x26fe71, slot2 qt_metacall 0x26fe9d, slot3 D1
-// 0x1b5ff5, slot4 D0 0x1b66a5, then QObject slots). Empty stub gave
-// AppClient no vtable at all; declarations only (key function
-// metaObject is defined in moc_meta_object.cpp, so no vtable is
-// emitted in this TU), preserving activate/static_metacall codegen.
+// binary _ZTV9AppClient @0x3e4c70 56B = 14 words: offset-to-top,
+// _ZTI9AppClient, then slot0 metaObject 0x26e191, slot1 qt_metacast
+// 0x26fe71, slot2 qt_metacall 0x26fe9d, slot3 D1 0x1b5ff5, slot4 D0
+// 0x1b66a5, slot5 event (UND _ZN7QObject5eventEP6QEvent, PLT
+// 0x317e4), slot6 eventFilter (UND ...11eventFilterEPS_P6QEvent),
+// slot7 timerEvent (UND ...10timerEventEP11QTimerEvent), slot8
+// childEvent (UND ...10childEventEP11QChildEvent), slot9 customEvent
+// (UND ...11customEventEP6QEvent), slot10 connectNotify (UND
+// ...13connectNotifyEPKc), slot11 disconnectNotify (UND
+// ...16disconnectNotifyEPKc) -- all QObject slots via PLT).
+// Empty stub gave AppClient no vtable at all; the 4-virtual stub
+// emitted a 24B vtable (slots 5-11 missing). Declaring the inherited
+// slots (no overrides here) keeps D1/+0x0c, D0/+0x10 and total 56B
+// exact; declarations only (key function metaObject is defined in
+// moc_meta_object.cpp, so no vtable is emitted in this TU),
+// preserving activate/static_metacall codegen. Event-slot parameter
+// types match .symtab UND names as in ff_batch8_singletons.cpp.
 class QObject {
 public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
 };
 // QString stub (4B) preserves offsets/mangling; inline copy/dtor
 // mirror Qt 4.8.6 qstring.h:725,880 (atomic ref/deref via
