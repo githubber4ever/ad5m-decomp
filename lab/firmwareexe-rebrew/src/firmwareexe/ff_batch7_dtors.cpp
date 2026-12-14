@@ -1,11 +1,17 @@
 // First-party FlashForge deleting destructors (D0Ev)
 //
 // Each class below is intentionally a dtor-only stub: only the D0Ev symbol
-// is recovered in this TU, so no data members or base classes are declared
-// (adding a QObject/QDialog base would append vtable slots and change the
-// D0 codegen). Canonical layouts live in the TUs that recover ctors/bodies
-// (e.g. Serial/QtLog in ff_batch10_serial_qtlog.cpp, Keyboard in
-// keyboard_ui.cpp); keep these stubs in sync by class name only.
+// is recovered in this TU, so no data members or base classes are declared.
+// Stock vtables all carry the Qt spine (metaObject/qt_metacast/qt_metacall
+// slots 0-2, then D1/D0; e.g. _ZTV11MqttManager @0x3d7608 56B OBJECT
+// .rodata, _ZTV10MainWindow @0x3d4808 256B -- verified vs firmwareExe
+// .symtab/.rodata words), but D0Ev bodies here call D1Ev directly and
+// dispatch through no vtable slot, so the stub's truncated vtable is
+// codegen-neutral for the bound rows (verified: adding spine decls to
+// MqttManager kept rebrew 92/92 RELOC; kept minimal to avoid implying
+// full layouts). Canonical layouts live in the TUs that recover
+// ctors/bodies (e.g. Serial/QtLog in ff_batch10_serial_qtlog.cpp,
+// Keyboard in keyboard_ui.cpp); keep these stubs in sync by class name only.
 // TU boundary (consolidation review): single dtor-only TU, 92 rows -O2
 // (rebrew-functions.toml verification cflags; no top-level cflags),
 // bodies in strict stock VA order 0x0003e474..0x00265f0c, one stub

@@ -56,9 +56,11 @@ public:
 // free-global declaration here would emit the phantom _Z12socketThreadPv.
 void *socketThread(void *arg);
 // _ZN5ffsdk13NetworkServer8crcTableE: GLOBAL OBJECT @0x6a2808, .bss
-// idx26, size 1024 (unsigned int[256]). Ctor loads 0x6a2808 via
-// MOVW/MOVT and fills it. No symbol "g_crc32_table" exists; declaring
-// it as a free global emits a reference to a non-existent symbol.
+// idx26, size 1024 (uint32_t[256]; canonical spelling per
+// ffsdk.cpp/ff_batch8_ffsdk2.cpp -- uint32_t == unsigned int on
+// ARM32, mangling identical). Ctor loads 0x6a2808 via MOVW/MOVT
+// and fills it. No symbol "g_crc32_table" exists; declaring it as
+// a free global emits a reference to a non-existent symbol.
 
 class Mutex;
 
@@ -108,7 +110,7 @@ public:
     pthread_t m_thread;             // +0x28
     std::vector<pthread_t> m_conns; // +0x2c
 
-    static unsigned int crcTable[256]; // @0x6a2808 .bss 1024B
+    static uint32_t crcTable[256]; // @0x6a2808 .bss 1024B (canonical uint32_t; was unsigned int, same mangling)
     NetworkServer(const std::string &ip, unsigned int port, bool flag, int bufSize);
     // _ZTVN5ffsdk13NetworkServerE @0x60b830 (24B .rodata):
     // [offset0, _ZTI@0x60b848, D1@0x279029, D0@0x279075,
