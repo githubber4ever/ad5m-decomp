@@ -16,10 +16,17 @@ enum ReasonCode { SUCCESS = 0 };
 class exception : public std::runtime_error /* +0x0 */ {
 public:
     explicit exception(int rc);
+    explicit exception(int rc, ReasonCode reasonCode);
     exception(int rc, ReasonCode reasonCode, const std::string &msg);
     exception(int rc, const std::string &msg);
     static std::string printable_error(int rc, int reasonCode,
                                        const std::string &msg);
+    int get_return_code() const;
+    std::string get_error_str() const;
+    int get_reason_code() const;
+    std::string get_reason_code_str() const;
+    std::string get_message() const;
+    std::string to_string() const;
 
 private:
     int rc_;
