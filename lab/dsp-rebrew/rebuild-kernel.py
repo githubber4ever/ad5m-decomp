@@ -57,11 +57,15 @@ def image(path):
             if s["sh_flags"] & 2
         ]
         table = elf.get_section_by_name(".symtab")
-        symbols = (
-            {s.name: (s["st_value"], s["st_size"]) for s in table.iter_symbols()}
-            if table is not None
-            else {}
-        )
+        symbols = {}
+        if table is not None:
+            for s in table.iter_symbols():
+                value = (s["st_value"], s["st_size"])
+                # Same-named locals from different TUs collide in a bare
+                # name dict; fail closed instead of masking placement.
+                if s.name in symbols and symbols[s.name] != value:
+                    raise ValueError(f"duplicate symbol name differs: {s.name}")
+                symbols[s.name] = value
     return sections, symbols
 
 
@@ -136,6 +140,16 @@ def verify(layout, output, reference):
                     idx, int
                 ):
                     continue
+                # SHN_UNDEF (0) is an undefined extern; SHN_LORESERVE..
+                # SHN_HIRESERVE (0xfff1+) are ABS/COMMON/XINDEX etc. Neither
+                # names a placed section. pyelftools get_section() raises
+                # TypeError (not None) out of range, so bounds-check first.
+                if idx == 0 or idx >= 0xFF00:
+                    continue
+                if idx >= elf.num_sections():
+                    raise ValueError(
+                        f"malformed ELF input{i}.o: bad section index {idx}"
+                    )
                 target = elf.get_section(idx)
                 if target is None:
                     raise ValueError(

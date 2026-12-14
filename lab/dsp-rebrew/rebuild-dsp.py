@@ -66,7 +66,20 @@ def parse_elf32_sections(data: bytes) -> list[dict[str, object]]:
     try:
         e_shoff = struct.unpack_from("<I", data, 32)[0]
         e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 46)
-        if e_shoff == 0 or e_shnum == 0 or e_shstrndx >= e_shnum or e_shentsize < 40:
+        if e_shoff == 0 or e_shentsize < 40:
+            raise ValueError("ELF section header table is missing or malformed")
+        # Extended section numbering: e_shnum==0 stores the real count in
+        # section header 0 sh_size; e_shstrndx==SHN_XINDEX (0xffff) stores
+        # the real index in its sh_link. Resolve before bounds checks.
+        if e_shnum == 0 or e_shstrndx == 0xFFFF:
+            if e_shoff + e_shentsize > len(data):
+                raise ValueError("ELF section header table extends past end of file")
+            sec0_size, sec0_link = struct.unpack_from("<II", data, e_shoff + 20)
+            if e_shnum == 0:
+                e_shnum = sec0_size
+            if e_shstrndx == 0xFFFF:
+                e_shstrndx = sec0_link
+        if e_shnum == 0 or e_shstrndx >= e_shnum:
             raise ValueError("ELF section header table is missing or malformed")
         if e_shoff + e_shnum * e_shentsize > len(data):
             raise ValueError("ELF section header table extends past end of file")
