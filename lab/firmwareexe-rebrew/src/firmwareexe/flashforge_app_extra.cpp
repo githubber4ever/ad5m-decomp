@@ -100,6 +100,18 @@ public:
     void stop();
 };
 
+// Canonical 4B QString stub (Qt 4.8.6 QString is a single d_ptr word;
+// same spelling as ff_batch7_app.cpp/ff_batch8_final_o2.cpp/
+// ff_batch9_app_o2c.cpp stubs). ShowFileList::m_curPath (+0x38) and
+// PreBuild::m_filePath (+0x1c) are QString in canonical
+// ff_batch11_print_wifi.cpp; neither is accessed in this TU, so
+// typing them QString (4B, like the former void*) changes no offset
+// or emitted code.
+class QString {
+public:
+    void *d;
+};
+
 class QMovie; // pointer-only (ff_batch8_ui_dialogs.cpp canonical)
 class SerialObject; // pointer-only (ff_batch8_ui_dialogs.cpp canonical)
 
@@ -201,7 +213,7 @@ public:
     bool m_bSubDir;            // +0x32 (canonical)
     bool m_bPreBuildCopy;      // +0x33 (canonical)
     uint8_t pad_34[4];
-    void *m_curPath;           // +0x38 QString slot (ff_batch11_print_wifi.cpp canonical; void* stub here, no Qt include on this TU)
+    QString m_curPath;         // +0x38 (ff_batch11_print_wifi.cpp canonical)
     uint8_t pad_3c[4];
     void *ui;                  // +0x40 Ui_ShowFileList* (canonical)
     QPushButton *m_clickBtns[6]; // +0x44 (canonical)
@@ -283,7 +295,7 @@ public:
     uint8_t pad0[0x10];
     Ui_PreBuild *ui; // +0x14 (canonical, ff_batch11_print_wifi.cpp PreBuild ui +0x14)
     uint8_t pad_18[4];       // +0x18
-    void *m_filePath;        // +0x1c QString slot (canonical)
+    QString m_filePath;      // +0x1c (ff_batch11_print_wifi.cpp canonical)
 
     void sig_endUncompress();
     void on_btnBoxLevel_clicked();
@@ -514,7 +526,8 @@ void UpdateMainDialog::on_cancel_clicked()
 typedef void (*nim_logout_cb_t)(const char *, const void *);
 extern "C" void nim_client_logout(int logout_type, const char *json_extension, nim_logout_cb_t cb, const void *user_data);
 
-// Stock logout callback (_Z11NimLogoutCBPKcPKv, defined in ff_batch7_net.cpp);
+// Stock logout callback (_Z11NimLogoutCBPKcPKv @0x255360, defined in
+// nim_manager.cpp; consolidated there from ff_batch7_net.cpp);
 // no NimManager::onLogoutCallback symbol exists in firmwareExe .symtab.
 void NimLogoutCB(const char *, const void *);
 
