@@ -8,13 +8,13 @@
 #include <memory>
 #include <iostream>
 
-// LIBRARY aliyun-oss-cpp-sdk (master, AlibabaCloud::OSS): rows bound
-// to this file are kind="LIBRARY" in rebrew-functions.toml (note
-// "aliyun-oss-cpp-sdk (master)"), pinned in
+// Third-party aliyun-oss-cpp-sdk (master, AlibabaCloud::OSS): rows
+// bound to this file are third-party rows in rebrew-functions.toml
+// (note "aliyun-oss-cpp-sdk (master)"), pinned in
 // third_party/aliyun-oss-cpp-sdk/sdk/include/alibabacloud/oss.
 // TU ownership: AlibabaCloud::OSS model TU (-O0, -fno-exceptions per
 // rebrew-functions.toml; 212 registered VAs, e.g. 0x002d7810 first /
-// 0x00371938 last in file order). Third-party LIBRARY code: keep
+// 0x00371938 last in file order). Third-party code: keep
 // separate from first-party -O2 Qt TUs and from sibling lib_batch*
 // OSS TUs (ctors/dtors/methods) unless bindings are moved with rebrew
 // tooling. Declared-only stub classes above the first ADDRESS block.

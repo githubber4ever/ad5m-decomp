@@ -7,16 +7,16 @@
 #include <QtCore/QString>
 #include <QtCore/QTimer>
 
-// TU ownership: MainWindow app TU (class-owned, kind="FUNCTION";
+// TU ownership: MainWindow app TU (class-owned first-party bodies;
 // 64 bound bodies VA 0x00044910-0x0005a408 in file order, see
 // rebrew-functions.toml; the 65th anchor initFanRunInfo @0x44cb0
 // is sourceless there, see note at its body). Third-party
 // Qt/libstdc++ weak helpers instantiated here (e.g. the
 // std::default_delete<FanRunInfo> deletor called by
 // Singleton<FanRunInfo>::instance) are not bound in this TU and
-// stay LIBRARY/sourceless elsewhere; do not retag them FUNCTION
-// here. Singleton<FanRunInfo>::instance itself @0xcc92c is a
-// first-party FUNCTION bound in ff_batch10_o0_sdk_o2.cpp.
+// stay third-party/sourceless elsewhere; do not retag them
+// first-party here. Singleton<FanRunInfo>::instance itself
+// @0xcc92c is a first-party body bound in ff_batch10_o0_sdk_o2.cpp.
 // MainWindow::startOpenShotPicture (0x000457d4, between cameraOpenDelay
 // @0x457cc and dialogUpdateProcess @0x45888 in this file) and
 // startCamera (0x00055754, between slot_cameraNotifyEvent @0x55618 in
