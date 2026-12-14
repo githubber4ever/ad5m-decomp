@@ -1,18 +1,161 @@
-/* Auto-scaffolded TU skeleton from STT_FILE 'Tool.cpp'
- * Total: 7 funcs (1,832 B), unmatched: 4 funcs */
+// Tool.cpp reconstruction (STT_FILE Tool.cpp, 7 funcs, 1832B):
+// Tool ctor @0x15bb90 bound in flashforge_ui.cpp (no members);
+// Tool::strToUtf_8 @0x15bb94, Tool::isDigitStr @0x15bc40, open_max
+// @0x15bce8 + vpopen @0x15bd2c + vpclose @0x15be60 (popen.c fragment;
+// open_max/vpclose bound in ff_batch8_app_helpers.cpp/
+// ff_batch9_free_funcs.cpp over statics _ZL7openmax/_ZL8childpid/
+// _ZL5maxfd @0x6a210c/10/14), Tool::system @0x15beb8. All three Tool
+// methods static (sret/arg-only in r0/r1, no this):
+// strToUtf_8 memset(buf,0,1024); per QChar: '\\' -> byte from
+// mid(i+2,2).toUShort(0,16) (i+=4 total) else unicode()<=0xff ?
+// (char)unicode() : 0; return QString::fromAscii(buf,-1).
+// isDigitStr: toLatin1(); empty -> true; every byte digit or '.'.
+// vpopen: mode "r"/"w" else errno=EINVAL return 0; pipe+vfork;
+// child closes/dup2s pipe end to stdout, closes inherited
+// childpid fds, execl("/bin/sh","sh","-c",cmd,0)+_exit(127);
+// parent fdopen(other end,mode), childpid[fileno]=pid (alloc via
+// open_max()+calloc when childpid null). system(): result.clear(),
+// vpopen(cmd,"r"), fgets(1024B) lines w/ trailing '\n' stripped
+// pushed as std::string, vpclose, return count; vpopen null ->
+// qDebug() file/func/line/"open: "/strerror, return -1.
+#include <QtCore/QChar>
+#include <QtCore/QDebug>
+#include <QtCore/QString>
+#include <QtCore/QTextStream>
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <vector>
+#include <string>
 
-// ADDRESS: 0x0015bb94
+class Tool {
+public:
+    static QString strToUtf_8(const QString &str);
+    static bool isDigitStr(QString str);
+    static int system(const char *cmd, std::vector<std::string> &result);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0015bb94
 // SYMBOL: _ZN4Tool10strToUtf_8ERK7QString
-// DEMANGLED: Tool::strToUtf_8(QString const&)  (172 B)
+QString Tool::strToUtf_8(const QString &str)
+{
+    char buf[1024];
+    memset(buf, 0, sizeof(buf));
+    char *p = buf;
+    for (int i = 0; i < str.length(); ++i) {
+        QChar c = str[i];
+        if (c == QChar('\\')) {
+            ushort hex = str.mid(i + 2, 2).toUShort(0, 16);
+            *p++ = (char)hex;
+            i += 3;
+        } else {
+            *p++ = (c.unicode() <= 0xff) ? (char)c.unicode() : 0;
+        }
+    }
+    return QString::fromAscii(buf, -1);
+}
 
-// ADDRESS: 0x0015bc40
+// ADDRESS: FIRMWAREEXE 0x0015bc40
 // SYMBOL: _ZN4Tool10isDigitStrE7QString
-// DEMANGLED: Tool::isDigitStr(QString)  (166 B)
+bool Tool::isDigitStr(QString str)
+{
+    QByteArray latin = str.toLatin1();
+    bool ok = true;
+    for (int i = 0; i < latin.length(); ++i) {
+        char c = latin[i];
+        if (!((c >= '0' && c <= '9') || c == '.')) {
+            ok = false;
+            break;
+        }
+    }
+    return ok;
+}
 
-// ADDRESS: 0x0015bd2c
+// vpopen file-statics (LOCAL .bss, declaration order; same block
+// bound open_max/vpclose TUs read via _ZL7openmax).
+static long openmax = 0;
+static pid_t *childpid = 0;
+static int maxfd = 0;
+long open_max();
+int vpclose(FILE *fp);
+
+// ADDRESS: FIRMWAREEXE 0x0015bd2c
 // SYMBOL: _Z6vpopenPKcS0_
-// DEMANGLED: vpopen(char const*, char const*)  (306 B)
+FILE *vpopen(const char *cmd, const char *mode)
+{
+    if (!((mode[0] == 'r' || mode[0] == 'w') && mode[1] == '\0')) {
+        errno = EINVAL;
+        return 0;
+    }
+    if (childpid == 0) {
+        maxfd = open_max();
+        childpid = (pid_t *)calloc(maxfd, sizeof(pid_t));
+        if (childpid == 0)
+            return 0;
+    }
+    int fd[2];
+    if (pipe(fd) != 0)
+        return 0;
+    pid_t pid = vfork();
+    if (pid < 0)
+        return 0;
+    if (pid == 0) {
+        // child
+        if (mode[0] == 'r') {
+            close(fd[1]);
+            if (fd[0] != 1) {
+                dup2(fd[0], 1);
+                close(fd[0]);
+            }
+        } else {
+            close(fd[0]);
+            if (fd[1] != 1) {
+                dup2(fd[1], 1);
+                close(fd[1]);
+            }
+        }
+        for (int i = 3; i < maxfd; ++i) {
+            if (childpid[i] > 0)
+                close(i);
+        }
+        execl("/bin/sh", "sh", "-c", cmd, (char *)0);
+        _exit(127);
+    }
+    // parent
+    FILE *fp;
+    if (mode[0] == 'r') {
+        close(fd[1]);
+        fp = fdopen(fd[0], mode);
+    } else {
+        close(fd[0]);
+        fp = fdopen(fd[1], mode);
+    }
+    if (fp == 0)
+        return 0;
+    childpid[fileno(fp)] = pid;
+    return fp;
+}
 
-// ADDRESS: 0x0015beb8
+// ADDRESS: FIRMWAREEXE 0x0015beb8
 // SYMBOL: _ZN4Tool6systemEPKcRSt6vectorISsSaISsEE
-// DEMANGLED: Tool::system(char const*, std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > >&)  (1030 B)
+int Tool::system(const char *cmd, std::vector<std::string> &result)
+{
+    result.clear();
+    FILE *fp = vpopen(cmd, "r");
+    if (fp == 0) {
+        qDebug() << "../source/common/Tool.cpp" << "system" << 158 << "open: " << strerror(errno);
+        return -1;
+    }
+    char buf[1024];
+    while (fgets(buf, sizeof(buf), fp) != 0) {
+        int len = strlen(buf);
+        if (len > 0 && buf[len - 1] == '\n')
+            buf[len - 1] = '\0';
+        result.push_back(std::string(buf));
+    }
+    vpclose(fp);
+    return (int)result.size();
+}
