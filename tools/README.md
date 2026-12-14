@@ -35,3 +35,13 @@ Deterministic, host-only build, packing, and verification scripts for every laye
 - `tools/build/build-stock-ext4-parts.py` — Rootless, deterministic Linux 5.4.61-safe ext4 builders for `p6` (`rootfs.ext4`) and `p7` (`udisk.ext4`).
 - `tools/build/env.sh` — Shared environment variables for Buildroot invocations.
 - `tools/build/patches/` — Source patches applied to `boot0` and U-Boot (`2023-primary` and `2025-backup`).
+
+## Decompilation & ELF Metadata Tools (`tools/`)
+
+- `tools/cpp_elf_import.py` — Standalone C++ / Qt 4 / DWARF ELF metadata importer for unstripped targets (such as `firmwareExe`):
+  - `summary <elf>` — High-level inventory of `STT_FILE` TUs, Itanium C++ ABI classes/vtables, Qt 4 `QMetaObject`s, and DWARF `.debug_info`.
+  - `tus <elf> [--rebrew-toml ...] [--emit-skeletons <dir>]` — Groups functions by original `STT_FILE` translation unit (using ARM/AArch64 `$t`/`$a`/`$x` mapping-symbol anchors and DWARF `low_pc` for global/weak attribution), reports Rebrew match coverage, and scaffolds per-TU `.cpp` stubs.
+  - `classes <elf> [--class <regex>] [--emit-headers <dir>]` — Parses Itanium ABI RTTI (`_ZTI*` single/multiple/virtual inheritance & base offsets), vtables (`_ZTV*` exact slot indices), and demangled `.symtab` methods, and scaffolds C++ `.h` class headers.
+  - `qt-meta <elf> [--class <regex>]` — Decodes Qt 4 `QMetaObject` (`*16staticMetaObjectE`) tables (superclass, signals, slots, properties, enums, classinfo).
+  - `dwarf <elf> [--emit-header <path>]` — Extracts DWARF `.debug_info` compile units, struct layouts with byte offsets, and function ranges, and emits a C header.
+
