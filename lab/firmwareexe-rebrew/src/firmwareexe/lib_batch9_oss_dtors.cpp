@@ -189,8 +189,6 @@ private:
 AlibabaCloud::OSS::Url::~Url() {}
 
 class PartRecord {
-public:
-    ~PartRecord();
 };
 
 class DownloadRecord {

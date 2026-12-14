@@ -29,13 +29,21 @@ public:
     virtual ~QObject();
 };
 
+class QEventLoop {
+public:
+    enum ProcessEventsFlag { AllEvents = 0x00 };
+};
+
+template <typename Enum>
+class QFlags {
+public:
+    int i;
+    QFlags(Enum f) : i(f) {}
+    QFlags(const QFlags &f) : i(f.i) {}
+};
 class QCoreApplication {
 public:
-    struct ProcessEventsFlags {
-        int i;
-        ProcessEventsFlags(int f = 0) : i(f) {}
-    };
-    static void processEvents(const ProcessEventsFlags &flags = ProcessEventsFlags());
+    static void processEvents(QFlags<QEventLoop::ProcessEventsFlag> flags = QEventLoop::AllEvents);
 };
 
 class QPoint {

@@ -119,7 +119,7 @@ struct MeshPoint {
     float z;
 };
 
-void showMoveBoundaryWarning();
+static void showMoveBoundaryWarning();
 
 enum ShowCameraImageVideo {
     ShowCameraImageVideo_Picture = 0,

@@ -109,8 +109,6 @@ public:
     virtual void customEvent(QEvent *e);
     virtual void connectNotify(const char *signal);
     virtual void disconnectNotify(const char *signal);
-    virtual int devType() const;
-    virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
     QObjectData *d_ptr; // +0x04
 };
 
@@ -119,6 +117,8 @@ class QIcon;
 
 class QWidget : public QObject {
 public:
+    virtual int devType() const;
+    virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
     bool close();
     void update();
     void setEnabled(bool enable);
