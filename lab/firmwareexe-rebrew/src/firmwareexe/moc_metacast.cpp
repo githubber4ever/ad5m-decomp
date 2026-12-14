@@ -124,7 +124,7 @@ struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
-    void *extraData;
+    const void *extraData;
     enum Call { InvokeMetaMethod = 0, ReadProperty = 1, WriteProperty = 2,
                 ResetProperty = 3, QueryPropertyDesignable = 4,
                 QueryPropertyScriptable = 5, QueryPropertyStored = 6,
