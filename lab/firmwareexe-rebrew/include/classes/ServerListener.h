@@ -75,7 +75,7 @@ public:
     // ctor-stored with a distinct .rodata literal; bool @+0x7c
     // per set/getMulticaseCntStatus strb/ldrb @0xfa770/@0xfa78e;
     // m_printerName assign @0xfa7ac; QFile ctor/dtor @+0xa8;
-    // QTimer news @faithful faa44/faaa2; heatBeatMutex @+0xc8 per
+    // QTimer news @0xfaa44/@0xfaaa2; heatBeatMutex @+0xc8 per
     // add.w in setHeatBeatValue). Member types here use real Qt
     // headers; offsets identical to the canonical TU spelling.
     static const QMetaObject staticMetaObject;

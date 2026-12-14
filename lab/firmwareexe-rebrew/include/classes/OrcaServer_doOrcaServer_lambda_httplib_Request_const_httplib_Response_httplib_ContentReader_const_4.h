@@ -32,9 +32,10 @@ public:
 struct OrcaServer_doOrcaServer_lambda_httplib_Request_const_httplib_Response_httplib_ContentReader_const_4_tag {
 public:
     // Captureless lambda#4 closure (operator()(Request const&,
-    // Response&, ContentReader const&) const @0x265?? -- see
-    // .symtab _ZZN10OrcaServer12doOrcaServerEvEUlRKN7httplib7RequestERNS0_8ResponseERKNS0_13ContentReaderEE2_*
-    // entries; body binding is firstparty-matching lane).
+    // Response&, ContentReader const&) const; _Function_handler
+    // _M_invoke @0x001f25f9 and _Base_manager _M_manager @0x001e7b99
+    // in .symtab (_ZZN10OrcaServer12doOrcaServerEvEUlRKN7httplib7RequestERNS0_8ResponseERKNS0_13ContentReaderEE2_*
+    // closure symbols; body binding is firstparty-matching lane).
     void operator()(const httplib::Request &, httplib::Response &,
                     const httplib::ContentReader &) const;
 };
