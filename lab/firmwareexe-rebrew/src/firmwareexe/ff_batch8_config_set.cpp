@@ -91,11 +91,11 @@ public:
     std::string m_fileModifyTime; // +0x70
     int m_brightness; // +0x74
     bool m_fanStatus; // +0x78
-    uint8_t pad_79[0x3]; // +0x79..+0x7b
+    uint8_t m_reserved79_[0x3]; // +0x79..+0x7b alignment gap (typed view never accessed; setters use raw+off)
     int m_fanSpeed; // +0x7c
     bool m_guideStatus; // +0x80
     bool m_firstBuild; // +0x81
-    uint8_t pad_82[0x2]; // +0x82..+0x83
+    uint8_t m_reserved82_[0x2]; // +0x82..+0x83 alignment gap (typed view never accessed; setters use raw+off)
     int m_extruderLight; // +0x84
     int m_keepTempTime; // +0x88
     int m_offsetBuild; // +0x8c (set/getOffsetBuild @0xf353d/0xf36bd raw+0x8c; ff_batch9_config_str.cpp)
@@ -110,33 +110,33 @@ public:
     bool m_externalFilter; // +0x9b
     bool m_checkZFrist; // +0x9c
     bool m_checkAppFrist; // +0x9d
-    uint8_t pad_9e[0x2]; // +0x9e..+0x9f
+    uint8_t m_reserved9e_[0x2]; // +0x9e..+0x9f alignment gap (typed view never accessed; setters use raw+off)
     float m_levelPrintPointZ; // +0xa0
-    uint8_t pad_a4[0x4]; // +0xa4..+0xa7
+    uint8_t m_reservedA4_[0x4]; // +0xa4..+0xa7 alignment gap (typed view never accessed; setters use raw+off)
     unsigned long long m_cmdLastMsgId; // +0xa8 (set/getCmdLastMsgId @0xeea09/0xecb19 raw+0xa8, json "cmdLastMsgId"; ff_batch9_config_str.cpp)
     Json::Value m_generalJson; // +0xb0
     bool m_flashCloudStatus; // +0xc8
-    uint8_t pad_c9[0x3]; // +0xc9..+0xcb
+    uint8_t m_reservedC9_[0x3]; // +0xc9..+0xcb alignment gap (typed view never accessed; setters use raw+off)
     std::string m_flashCloudAccount; // +0xcc
     std::string m_flashCloudRegCode; // +0xd0
     std::string m_flashCloudServerUrl; // +0xd4
     Json::Value m_flashCloudJson; // +0xd8
     bool m_polarCloudStatus; // +0xf0
-    uint8_t pad_f1[0x3]; // +0xf1..+0xf3
+    uint8_t m_reservedF1_[0x3]; // +0xf1..+0xf3 alignment gap (typed view never accessed; setters use raw+off)
     std::string m_polarCloudAccount; // +0xf4
     std::string m_polarCloudPINCode; // +0xf8
     std::string m_polarCloudSerialNo; // +0xfc
     Json::Value m_polarCloudJson; // +0x100
     bool m_printerOsStatus; // +0x118
-    uint8_t pad_119[0x3]; // +0x119..+0x11b
+    uint8_t m_reserved119_[0x3]; // +0x119..+0x11b alignment gap (typed view never accessed; setters use raw+off)
     std::string m_printerOsCode; // +0x11c
     std::string m_printerOsToken; // +0x120
-    uint8_t pad_124[0x4]; // +0x124..+0x127
+    uint8_t m_reserved124_[0x4]; // +0x124..+0x127 alignment gap (typed view never accessed; setters use raw+off)
     Json::Value m_printerOsJson; // +0x128
     float m_cameraDelay; // +0x140
     bool m_cameraStatus; // +0x144
     bool m_cameraVideoStatus; // +0x145
-    uint8_t pad_146[0x2]; // +0x146..+0x147
+    uint8_t m_reserved146_[0x2]; // +0x146..+0x147 alignment gap (typed view never accessed; setters use raw+off)
     Json::Value m_cameraJson; // +0x148
     bool m_wifiHotspotStatus; // +0x160
     bool m_wifiStationStatus; // +0x161
@@ -144,7 +144,7 @@ public:
     bool m_lanModeStatus; // +0x163
     bool m_networkUdhcpcStatus; // +0x164
     bool m_networkManualStatus; // +0x165
-    uint8_t pad_166[0x2]; // +0x166..+0x167
+    uint8_t m_reserved166_[0x2]; // +0x166..+0x167 alignment gap (typed view never accessed; setters use raw+off)
     std::string m_networkIp; // +0x168
     std::string m_networkGateway; // +0x16c
     std::string m_networkNetmask; // +0x170
@@ -156,10 +156,10 @@ public:
     float m_zProbeOffset; // +0x19c
     Json::Value m_leftExtruderOffsetJson; // +0x1a0
     bool m_webConsoleFirst; // +0x1b8
-    uint8_t pad_1b9[0x3]; // +0x1b9..+0x1bb
+    uint8_t m_reserved1B9_[0x3]; // +0x1b9..+0x1bb alignment gap (typed view never accessed; setters use raw+off)
     std::string m_webConsoleUser; // +0x1bc
     std::string m_webConsolePass; // +0x1c0
-    uint8_t pad_1c4[0x4]; // +0x1c4..+0x1c7
+    uint8_t m_reserved1C4_[0x4]; // +0x1c4..+0x1c7 alignment gap (typed view never accessed; setters use raw+off)
     Json::Value m_webConsoleJson; // +0x1c8
     // Web-console-info block (initWebConsoleInfo @0xec878,
     // ff_batch9_final_o2.cpp bodies: string assigns @0xec88a-8b8,
@@ -201,7 +201,7 @@ public:
     Json::Value m_platformJson; // +0x290
     bool m_updateTestEnv; // +0x2a8 (ff_batch7_controllers.cpp Config)
     bool m_manualEnvLock; // +0x2a9 (ff_batch7_controllers.cpp Config)
-    uint8_t pad_2aa[0x46]; // +0x2aa..+0x2ef
+    uint8_t m_reserved2AA_[0x46]; // +0x2aa..+0x2ef reserved tail before m_mutex @+0x2f0
         } typed;
     };
     ffsdk::Mutex m_mutex;

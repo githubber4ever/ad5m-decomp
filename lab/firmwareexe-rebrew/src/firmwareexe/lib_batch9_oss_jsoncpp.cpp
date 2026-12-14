@@ -378,6 +378,12 @@ public:
     // Binary _ZTV...12StreamWriterE (0x69de98, 20B): NULL, NULL, pure;
     // BuiltStyledStreamWriter ZTV slot 2 == write(const Value &, std::ostream *).
     virtual void write(const Value &value, std::ostream *out) = 0;
+    // Canonical member per lib_batch8_oss_jsoncpp.cpp (was missing
+    // here, sizeof was vptr-only): StreamWriterC1 @0x34123c stores
+    // vptr@+0x00 then 0 at +0x04. Declared-only in this TU (no
+    // StreamWriter ctor body here; dtor below touches no member),
+    // so -fPIC codegen is unchanged.
+    std::ostream *sout_; // +0x04
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034126c

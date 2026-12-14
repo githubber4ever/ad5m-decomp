@@ -43,9 +43,10 @@
 // no-Qt cflags recorded in rebrew-functions.toml (-ffunction-sections
 // rows). Real Q_OBJECT declares metaObject/qt_metacast/qt_metacall
 // in stock slot order on QObject, so stub signatures match.
-#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtCore/QString>)
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
+#include <QtCore/QString>
 #else
 struct QMetaObject {
     // Stock Qt 4.8.6 QMetaObject is 16B (.symtab: every
@@ -81,6 +82,18 @@ struct QMetaObject {
 class QEvent;
 class QTimerEvent;
 class QChildEvent;
+
+// Real Qt 4.8.6 QString: single Data* d (4B ARM32, qstring.h);
+// needed for Serial::sig_bedMesh(QString) decl below (moc_serial_object
+// canonical stub). Declared-only here; no QString object is touched
+// in this TU, so codegen is unchanged.
+class QString {
+public:
+    struct Data;
+    Data *d; // +0x00
+    QString(const QString &);
+    ~QString();
+};
 
 class QObject {
 public:
@@ -183,6 +196,12 @@ public:
     // member form evidenced by the symbol (no static in _symtab).
     int open(const char *path, int flags);
     int open();
+    // Sole Qt4 signal per SMO above (signalCount=1, method flags
+    // 0x05): _ZN6Serial11sig_bedMeshE7QString @0x00268d44 (30B),
+    // definition owned by moc_ui_signals.cpp. Declared-only here
+    // (non-virtual signal adds no vtable slot/member), so ctor/open
+    // codegen is unchanged; was documented in SMO note but undeclared.
+    void sig_bedMesh(QString _t1);
 };
 
 // ADDRESS: FIRMWAREEXE 0x000b2dc8

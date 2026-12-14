@@ -73,6 +73,7 @@
 #include <utility>
 #include <algorithm>
 #include <stdexcept>
+#include <ostream>
 
 namespace Json {
 
@@ -1387,12 +1388,25 @@ Json::OurFeatures Json::OurFeatures::all()
 // 0x002c3094 string-C1s +0x04 (document_) then zeroes bools at
 // +0x08/+0x09/+0x0a. write() 0x002c312c does document_.clear()
 // (this+4), writeValue(...), then appends '\n' at [this+10] check.
-// Former pad0[0x04] here mimicked document_ (0x04 COW string).
+// Former pad0[0x04]/void* document_ here mimicked the +0x04 slot.
+// Canonical StreamWriter per lib_batch8_jsoncpp.cpp /
+// lib_batch9_jsoncpp.cpp: _ZTVN4Json12StreamWriterE @0x616920 (20B,
+// TI 8B @0x616a04, no base) = [0, TI, 0, 0, __cxa_pure_virtual] --
+// pure dtor + pure write(Value,ostream*); C1 @0x2c5d54 stores
+// vptr@+0x00 then 0 at +0x04 (sout_, std::ostream*), so the ctor
+// body below (document_(0) -> sout_(0)) is codegen-identical.
 class StreamWriter {
 public:
     StreamWriter();
-    virtual ~StreamWriter();
-    void *document_; // +0x04 (0x04 COW string)
+    virtual ~StreamWriter() = 0;
+    virtual void write(const Value &value, std::ostream *out) = 0;
+    class Factory {
+    public:
+        Factory();
+        virtual ~Factory() = 0;
+        virtual StreamWriter *newStreamWriter() const = 0;
+    };
+    std::ostream *sout_; // +0x04 (StreamWriterC1 stores 0)
 };
 
 class Writer {
@@ -1445,7 +1459,7 @@ void Json::FastWriter::omitEndingLineFeed()
 // ADDRESS: FIRMWAREEXE 0x002c5d54
 // SYMBOL: _ZN4Json12StreamWriterC2Ev
 Json::StreamWriter::StreamWriter()
-    : document_(0)
+    : sout_(0)
 {
 }
 

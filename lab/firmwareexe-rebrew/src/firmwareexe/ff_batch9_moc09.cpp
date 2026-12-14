@@ -147,6 +147,13 @@ public:
     bool m_flag;    // +0x20
     bool m_closed;  // +0x21
     bool m_canClose; // +0x22
+    // Ordinary member (not a Qt slot: SMO methodCount=4 above is
+    // the four slots): _ZN7License10initWidgetEv @0x00199418 (180B,
+    // include/classes/License.h), body owned by ff_batch11_dialogs.cpp
+    // (canonical License decl there/ff_batch7_ui2.cpp). Declared-only
+    // here so this TU's License spelling matches siblings; moc bodies
+    // below touch no member, codegen unchanged.
+    void initWidget();
     void on_up_pressed();
     void on_down_pressed();
     void showLicenses();
