@@ -7,6 +7,9 @@
 class WaitMovieDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d89d8, super=QDialog)
 public:
+    // .symtab: instWaitMovieDialog @0x6a1dfc 4B .bss sec26; staticMetaObject @0x3d89d8 16B .rodata sec15; qt_meta_stringdata @0x3d89e8 17B, qt_meta_data @0x3d89fc 60B.
+    static WaitMovieDialog *instWaitMovieDialog;
+    static const QMetaObject staticMetaObject;
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00269ac8: WaitMovieDialog::metaObject() const
     // slot[ 1] @ 0x00269adc: WaitMovieDialog::qt_metacast(char const*)

@@ -7,6 +7,9 @@
 class MakeImg : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e30e0, super=QDialog)
 public:
+    // .symtab: instMakeImg @0x6a22c8 4B .bss sec26; staticMetaObject @0x3e30e0 16B .rodata sec15; qt_meta_stringdata @0x3e30f0 9B, qt_meta_data @0x3e30fc 60B.
+    static MakeImg *instMakeImg;
+    static const QMetaObject staticMetaObject;
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0026dfc4: MakeImg::metaObject() const
     // slot[ 1] @ 0x0026dfd8: MakeImg::qt_metacast(char const*)

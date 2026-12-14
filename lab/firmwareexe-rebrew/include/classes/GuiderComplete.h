@@ -7,6 +7,9 @@
 class GuiderComplete : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e1468, super=QDialog)
 public:
+    // .symtab: instGuiderComplete @0x6a2264 4B .bss sec26; staticMetaObject @0x3e1468 16B .rodata sec15; qt_meta_stringdata @0x3e1478 35B, qt_meta_data @0x3e149c 80B.
+    static GuiderComplete *instGuiderComplete;
+    static const QMetaObject staticMetaObject;
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_home_clicked()
 

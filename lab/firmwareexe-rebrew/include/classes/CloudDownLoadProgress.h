@@ -7,6 +7,9 @@
 class CloudDownLoadProgress : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dcac0, super=QDialog)
 public:
+    // .symtab: instCloudDownLoadProgress @0x6a20e4 4B .bss sec26; staticMetaObject @0x3dcac0 16B .rodata sec15; qt_meta_stringdata @0x3dcad0 60B, qt_meta_data @0x3dcb0c 100B.
+    static CloudDownLoadProgress *instCloudDownLoadProgress;
+    static const QMetaObject staticMetaObject;
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   setMax(int)
     //   slot:   setValue(int)
