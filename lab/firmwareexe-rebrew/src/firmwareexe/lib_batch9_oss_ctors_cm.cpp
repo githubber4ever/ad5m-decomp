@@ -247,7 +247,10 @@ private:
     _MC<4> intranetEndpoint_;
     _MC<4> extranetEndpoint_;
     StorageClass storageClass_; // upstream Types.h StorageClass (+0x14, was f5_)
-    _MC<4> owner_;            // upstream Owner (was f6_)
+    // Upstream model/Owner.h: Owner{id_,displayName_} = 2 strings (8B
+    // in this TU's 4B-string stub layout; stock copy ctor @0x317448
+    // calls Owner C1 @0x315e5c at +0x18, not a 4B map copy).
+    Owner owner_;             // upstream Owner (was f6_)
 };
 // ADDRESS: FIRMWAREEXE 0x00317448
 // SYMBOL: _ZN12AlibabaCloud3OSS6BucketC1ERKS1_
