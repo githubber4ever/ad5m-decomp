@@ -37,6 +37,12 @@
 // source"; rebind still errors "replacement is outside the
 // target/shared source discovery roots"; 87 anchors strictly
 // VA-ordered 0x00315a30..0x0034e8b0. No body move.
+// Merge recheck 2026-12-14 (both tinyxml TUs in lane scope):
+// lib_batch9_oss_tinyxml2.cpp is the same STT_FILE tinyxml2.cpp
+// (36 disjoint anchors, 0x00349fa4..0x0034f1dc) but bound -O0 -fPIC
+// vs this TU's non-PIC -O0; lib9 StrPair::Reset under non-PIC flags
+// is SIZE_MISMATCH 62/76B and rehome/rebind dry-runs fail (see lib9
+// header), so no merge until stubs+flags unify via toml lane.
 // match-lib recheck 2026-12-14 (rebrew 6.154.0, --dry-run --source-dir
 // this TU at -O0 -std=gnu++11 -fno-exceptions): 84 matched (7 EXACT +
 // 77 RELOC, 5050B); every match already LIBRARY-bound (counted across

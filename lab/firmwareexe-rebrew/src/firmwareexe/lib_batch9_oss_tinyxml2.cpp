@@ -87,11 +87,20 @@ class XMLVisitor;
 // StrPair/XMLUtil/XMLComment/XMLDeclaration/XMLUnknown/XMLPrinter/
 // XMLVisitor/XMLText/LongFits contiguously (0x00349f68..0x0034ce98
 // locals + globals to 0x0034f1dc); writeBoolTrue/False @0x6a0ed8/0x6a0edc
-// GLOBAL HIDDEN OBJECT sec25. Sibling fragments tinyxml2.cpp
-// (0x0034e018..0x0034e95c, -O0) and tinyxml2_extra.cpp hold other VAs
-// at compatible -O0 but are outside this run's allowed paths, so
-// cross-file merge/rebind is blocked; bodies stay in VA order here
-// (class-grouped only where the stock TU was already contiguous, above).
+// GLOBAL HIDDEN OBJECT sec25. Sibling tinyxml2_extra.cpp (85 of its
+// 87 anchors STT_FILE tinyxml2.cpp; 2 weak copies from OssClientImpl.cc
+// at 0x00315a30/0x00315a4c) holds disjoint VAs (no VA overlap here),
+// but its 64 bound rows are non-PIC -O0 -std=gnu++11 -fno-exceptions
+// vs this TU's -O0 -fPIC rows, so flag classes differ.
+// Live recheck 2026-12-14 (rebrew 6.154.0, both files now in lane
+// scope): `source rehome 0x00349ff0=src/firmwareexe/tinyxml2_extra.cpp
+// --dry-run` errors "does not define StrPair::Reset" (extra TU lacks
+// this body); `source binding rebind 0x00349ff0 ... --dry-run` errors
+// "must compile one unambiguous definition of '...StrPair::Reset'"
+// while both class stubs define it; explicit --symbol/--va/--size
+// test of this file's Reset under extra's non-PIC flags gives
+// SIZE_MISMATCH 62/76B (PIC inflates tail). Merge therefore needs
+// stub-header unification + flag/toml rebind in one toml-lane change.
 // Never merge -O0 tinyxml2 with -O2 Qt TUs.
 // Consolidation: rename to tinyxml2_oss.cpp needs a new file +
 // toml rebind (10 sourceless rows above) outside allowed paths;
