@@ -194,8 +194,12 @@ public:
 
 // Canonical region_domains per global_domain_manager.cpp /
 // ff_batch10_net_cloud.cpp (Config::setRegionDomains @0xf47e0 JSON
-// keys appUrl/sliceWeb/web/version/report at +0x00..+0x10).
-struct region_domains_gdm {
+// keys appUrl/sliceWeb/web/version/report at +0x00..+0x10). Named
+// region_domains (not region_domains_gdm) to match the canonical
+// type name in ff_batch9_struct_dtors.cpp / ff_batch10_net_cloud.cpp;
+// this TU's flat (non-QObject) GlobalDomainManager keeps the same
+// member offsets, so codegen is unchanged.
+struct region_domains {
     std::string appUrl;   // +0x00
     std::string sliceWeb; // +0x04
     std::string web;      // +0x08
@@ -221,7 +225,7 @@ public:
     std::string m_deviceId;         // +0x1c ("sn=" arg in doPullOnce)
     std::string m_model;            // +0x20 ("model=" arg in doPullOnce)
     std::string m_fwVersion;        // +0x24 ("fw_version=" arg)
-    region_domains_gdm m_domains;   // +0x28 (5 strings, 0x14B -> +0x3c)
+    region_domains m_domains;       // +0x28 (5 strings, 0x14B -> +0x3c)
     bool m_forceRefresh;            // +0x3c
     bool m_accelerate;              // +0x3d (setAccelerate @0x1e0068)
     bool m_keepAlive;               // +0x3e (setKeepAlive @0x1e0334)
@@ -421,8 +425,8 @@ public:
     uint8_t m_pad1[0x438 - (0x378 + sizeof(x264_picture_t_stub))];
     void *m_x264Encoder;        // +0x438 (x264_encoder_open handle; X264Encode cbz @0x2265ea, Release closes it)
     uint8_t m_pad2a[0x04];      // +0x43c..+0x43f
-    void *m_field440;           // +0x440 (ctor zero @0x226cbc; X264Release frees via operator delete @0x22776c then nulls, also nulls +0x448)
-    void *m_field444;           // +0x444 (ctor zero @0x226cc0; X264Release frees @0x227780 then nulls, also nulls +0x44c)
+    void *m_x264Param2;           // +0x440 (ctor zero @0x226cbc; X264Release frees via operator delete @0x227766..0x22776c then nulls, also nulls +0x448; same 24B heap shape as m_param @+0x18 in X264Init)
+    void *m_x264Param3;           // +0x444 (ctor zero @0x226cc0; X264Release frees @0x227780 then nulls, also nulls +0x44c)
     uint8_t m_pad2b[0x454 - 0x448]; // +0x448..+0x453 (incl adjacent +0x448/+0x44c null stores in Release)
     bool m_encodeFlag;         // +0x454 (ctor strb 0 @0x226ca4; X264Encode ldrb [r0,#0x454])
     bool m_isConnect;          // +0x455 (ctor strb 0 @0x226cb0; get/setIsConnect lock @+0x458)

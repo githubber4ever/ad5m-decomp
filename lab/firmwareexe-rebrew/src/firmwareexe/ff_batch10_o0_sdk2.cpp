@@ -117,10 +117,53 @@ public:
 
 class Reader {
 public:
-    uint32_t m_pad[29];
+    // Canonical full Reader layout (jsoncpp.cpp / lib_batch7_jsoncpp.cpp
+    // Reader ctor @0x2b6604: stack nodes_ @+0x00 (0x28), errors_ deque
+    // @+0x28 (0x28), document_ string @+0x50, begin_/end_/current_/
+    // lastValueBegin_ @+0x54..+0x60, lastValue_ @+0x64, comment_
+    // @+0x68, features word @+0x6c, collectComments_ @+0x70; stock
+    // sizeof 0x74). Typed here with the same 4B-word span the former
+    // uint32_t m_pad[29] (0x74) held, so this TU's -O0 bodies keeping
+    // only Reader()/parse() declarations are codegen-identical; the
+    // layout now reads identically to the canonical TUs instead of
+    // as an opaque pad. Members are private at the same offsets.
+    struct Token {
+        unsigned int type_;
+        const char *start_;
+        const char *end_;
+    };
+    struct ErrorInfo {
+        Token token_;
+        std::string message_;
+        const char *extra_;
+    };
+    struct Features {
+        bool allowComments_;
+        bool strictRoot_;
+        bool allowDroppedNullPlaceholders_;
+        bool allowNumericKeys_;
+    };
     Reader();
     ~Reader();
     bool parse(const std::string &document, Value &root, bool collectComments = true);
+    bool good() const;
+
+private:
+    // stack/deque headers modelled as sized storage (libstdc++ 0x28
+    // each on this target, as in lib_batch7_jsoncpp.cpp): naming the
+    // storage keeps sizeof/offsets canonical without pulling
+    // <stack>/<deque> element instantiation into this -O0 TU.
+    uint8_t nodes_[0x28];              // +0x00 std::stack<Value*> (0x28)
+    uint8_t errors_[0x28];             // +0x28 std::deque<ErrorInfo> (0x28)
+    std::string document_;             // +0x50
+    const char *begin_;                // +0x54
+    const char *end_;                  // +0x58
+    const char *current_;              // +0x5c
+    const char *lastValueBegin_;       // +0x60
+    Value *lastValue_;                 // +0x64
+    std::string comment_;              // +0x68
+    Features features_;                // +0x6c (4B)
+    bool collectComments_;             // +0x70 (sizeof 0x74)
 };
 } // namespace Json
 

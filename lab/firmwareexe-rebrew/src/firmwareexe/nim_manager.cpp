@@ -54,12 +54,13 @@
 //   (add r0,r4,#imm + PLT string-init) -- so the slots previously
 //   spelled m_s1c@+0x1c/m_s20@+0x20 are m_regInfo.d/e, and
 //   ff_batch10_net_cloud.cpp sendP2PDataMsg passes them as the
-//   nimP2PSendMessage targets. Modelled flat below (pad_reg head +
-//   m_regInfo_d/e) because this TU's five bodies touch only
+//   nimP2PSendMessage targets. Modelled flat below (a/b/id/c pad
+//   head + m_regInfo_d/e) because this TU's five bodies touch only
 //   +0x28/+0x29/+0x34; the flat spelling keeps offsets identical.
-//   Typing m_regInfo as a NimRegInfo struct was tried and reverted:
-// int64_t id 8-aligns the member and shrinks the accessors by 1B
-// (4/5 EXACT -> NEAR_MATCHING, verified this run).
+//   Do not replace the flat head with a NimRegInfo-typed member:
+//   its int64_t id 8-aligns the member and shrinks the accessors
+//   by 1B (4/5 EXACT -> NEAR_MATCHING, verified; see the member
+//   comment at the flat head below).
 //   +0x28 bool returned by getNimCntStatus(), set by
 //   setConnectStatus(bool) and nimLoginFailed (flashforge_app_extra).
 //   +0x30 bool m_b30 (ff_batch10_net_cloud sendP2PDataMsg toggle;
@@ -120,7 +121,7 @@ public:
 
 class NimManager : public QObject {
 public:
-    uint8_t m_regInfo_ab_id_c[0x14]; // +0x08..+0x1b m_regInfo.a/b/id/c (flat; see layout note)
+    uint8_t m_regInfo_ab_id_c[0x14]; // +0x08..+0x1b m_regInfo.a(string@+0x08)/b(string@+0x0c)/id(int64@+0x10, 8-aligned in NimRegInfo)/c(string@+0x18) (flat storage; see layout note -- do not type as NimRegInfo, int64 alignment regresses the accessors)
     std::string m_regInfo_d;   // +0x1c m_regInfo.d (ff_batch10_net_cloud sendP2PDataMsg target)
     std::string m_regInfo_e;   // +0x20 m_regInfo.e (ff_batch10_net_cloud sendP2PDataMsg target)
     uint8_t pad24[0x04];       // +0x24..+0x27
