@@ -160,7 +160,16 @@ public:
     // cf. moc_meta_object.cpp metaObject()).
     static const QMetaObject staticMetaObject;
     QReadWriteLock m_lock; // +0x08 (4B)
-    uint32_t m_vec[3];     // +0x0c..+0x17 (zeroed by ctor)
+    // std::vector<QString> (12B) @+0x0c: ctor @0xaa764 zeroes
+    // +0x0c/+0x10/+0x14 (start/finish/end_of_storage handles);
+    // doFileScan consumers load d_ptr then begin/end pointers from
+    // this triple (cf. ff_batch8_app_helpers.cpp PrintList spelling).
+    struct StrVec {
+        void *m_begin; // +0x0c
+        void *m_finish; // +0x10
+        void *m_capacity; // +0x14
+    };
+    StrVec m_vec; // +0x0c..+0x17
 
     PrintList();
     virtual const QMetaObject *metaObject() const;
@@ -198,9 +207,9 @@ static const unsigned char qt_resource_struct_res[6356] = { 3 };
 PrintList::PrintList()
     : QObject(0)
 {
-    m_vec[0] = 0;
-    m_vec[1] = 0;
-    m_vec[2] = 0;
+    m_vec.m_begin = 0;
+    m_vec.m_finish = 0;
+    m_vec.m_capacity = 0;
 }
 
 // QtLog @0x000ccc10..0x000ccc80

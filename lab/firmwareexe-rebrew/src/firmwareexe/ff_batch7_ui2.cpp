@@ -530,7 +530,10 @@ void License::on_close_clicked()
 // Canonical layout per ff_batch11_dialogs.cpp ChangeFilament
 // (_ZTI14ChangeFilament base _ZTI7QWidget @0x3e2dc0): ui@+0x14,
 // m_timer@+0x18, m_serial@+0x1c, m_targetTemp@+0x20, m_field24@+0x24,
-// m_field28@+0x28, m_isIdle@+0x2c, m_filType@+0x34, m_state@+0x38.
+// m_field28@+0x28, m_isIdle@+0x2c, m_filType@+0x34, m_state@+0x38,
+// m_field3c@+0x3c, m_field40@+0x40 (showFilamentType @0x1a5800
+// stores #0x28/#0x12c to +0x3c/+0x40 per Filament_Type; same trailing
+// pair as LoadFilament in ff_batch11_dialogs.cpp).
 // on_again_clicked @0x1a6a90 stores [this+0x38], loads [this+0x34].
 class ChangeFilament : public QWidget {
 public:
@@ -544,6 +547,8 @@ public:
     uint8_t pad_2d[0x34 - 0x2d];
     Filament_Type m_filType; // +0x34 (ff_batch11_dialogs.cpp: ChangeFilament::m_filType)
     int m_state;          // +0x38 (ff_batch11_dialogs.cpp: ChangeFilament::m_state)
+    int m_field3c;        // +0x3c (showFilamentType @0x1a584a stores r3)
+    int m_field40;        // +0x40 (showFilamentType @0x1a5930 stores #0x12c)
 
     void showFilamentType(Filament_Type t, bool flag);
     void on_start_clicked();
@@ -616,13 +621,18 @@ void GuiderQrencode::on_refresh_clicked()
 
 // _ZTI10DrawWidget @0x3e6e2c base _ZTI7QDialog (binary TI).
 // Ui_DrawWidget::setupUi @0x246ea8 takes QDialog* (_ZN13Ui_DrawWidget7setupUiEP7QDialog).
-// on_xLeft @0x2444c4: ldr/str [r0+0x20] (float += -20.0f); ctor
-// @0x245b38 stores QString/list at +0x14/+0x28 -- only +0x20/+0x24
-// are named here (canonical TU: ff_batch11_print_wifi.cpp pad_14[0x1c]).
+// Ctor @0x245b38: new 0x24 -> str [r4+0x14] (Ui_DrawWidget* ui),
+// strh [r4+0x18/+0x1c]=0 (float x/y = 0.0f), QList assign -> str
+// [r4+0x28] (QList<EXCLUDE_OBJECT> list), QMutex ctor @0x245bd4
+// on [r4+0x2c]. on_xLeft @0x2444c4 adjusts [r0+0x20] float;
+// on_xInc @0x2449f4 adjusts [r0+0x18]; on_yUp @0x2444fc adjusts
+// [r0+0x24]; on_yDown @0x244518 adjusts [r0+0x1c]. Dtor/exclude
+// consumers read ui at +0x14, list d_ptr at +0x28, QMutex at +0x2c
+// (cf. ff_batch9_moc16.cpp DrawWidget layout, same offsets).
 class DrawWidget : public QDialog {
 public:
     uint8_t pad1[0x0c];
-    float m_x; // +0x20
+    float m_x; // +0x20 (on_xLeft @0x2444c4 float -= 20.0f)
     float m_y; // +0x24
     void on_xLeft_clicked();
     void on_xRight_clicked();
