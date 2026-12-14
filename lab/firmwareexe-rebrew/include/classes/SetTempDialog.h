@@ -41,9 +41,15 @@
 //                                       TEMP_ name cross-check below)
 //   +0x20 int m_curTemp                (ctor str [this,#0x20] @0x117bce)
 // sizeof == 0x24. SetTempType (ctor arg1, _ZN13SetTempDialogC1E11SetTempTypeiP7QWidget
-// @0x1178f8) is the ff_batch8_settings_ui.cpp/print_ui.cpp enum
-// {TEMP_EXTRUDER_L=2, TEMP_PLATFORM=3} stored via Home::m_tempType
-// +0x1c there; it is a ctor parameter type, not a member here.
+// @0x1178f8) is the ff_batch8_settings_ui.cpp/print_ui.cpp enum stored
+// via Home::m_tempType +0x1c there; it is a ctor parameter type, not
+// a member here. Ctor switch @0x117a82 compares arg1 (r9) against
+// 1/2/3/4 only: 1 -> max=280,min=100 (@0x117bbc); 2 ->
+// max=110,min=0 (@0x117cb4); 3 -> max=100,min=0 (@0x117c1c);
+// 4 -> max=100,min=0 (@0x117bc2 via @0x117bdc). Values 2/3 keep the
+// evidenced TEMP_EXTRUDER_L/TEMP_PLATFORM names (Home handlers
+// ff_batch8_settings_ui.cpp:377/392); 1/4 names are unattested in
+// any TU or metaobject string, so they stay value-only.
 enum SetTempType {
     TEMP_EXTRUDER_L = 2,
     TEMP_PLATFORM = 3

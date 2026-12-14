@@ -91,9 +91,10 @@ public:
 
 // cancel() is not in the .symtab inventory above (no
 // _ZN14OssLogUploader6cancelEv symbol in firmwareExe); it is the
-// spelling ff_batch8_app_helpers.cpp:610 uses for the dtor body's
-// first blx @0x0025d748 (RELOC-proven there). Kept declared-only
-// here, matching that TU's spelling; define it in its owning TU.
+// spelling ff_batch8_app_helpers.cpp uses for the dtor body's
+// first blx @0x0025d748 (RELOC-proven there: D1/D0 both RELOC).
+// Kept declared-only here, matching that TU's spelling; define
+// it in its owning TU.
 typedef char OssLogUploader_size_eq_QObject[sizeof(OssLogUploader) == sizeof(QObject) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_OSSLOGUPLOADER_H
