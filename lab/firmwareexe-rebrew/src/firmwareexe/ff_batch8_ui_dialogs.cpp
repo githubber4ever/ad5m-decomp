@@ -879,7 +879,16 @@ public:
 
 extern GetConfigFile *getConfigFile();
 
-class GlobalDomainManager {
+// _ZTI19GlobalDomainManager @0x3e4e80 (12B, .rodata) base word
+// 0x6a14d8 = _ZTI7QObject; staticMetaObject @0x3e4da0 (16B, .rodata)
+// superdata 0x6a14b8 = _ZN7QObject16staticMetaObjectE;
+// _ZTV19GlobalDomainManager @0x3e4e90 (56B, .rodata) slots
+// metaObject/qt_metacast/qt_metacall/D1/D0 then QObject
+// event/eventFilter/... -- stock GlobalDomainManager:public
+// QObject (cf. skeletons/GlobalDomainManager.cpp). Declaration-only
+// here: this TU only calls non-virtual requestRefreshNow() through
+// m_domainMgr*, so mangling/offsets are unchanged.
+class GlobalDomainManager : public QObject {
 public:
     void requestRefreshNow();
 };
