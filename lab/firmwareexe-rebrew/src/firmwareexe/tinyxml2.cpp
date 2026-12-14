@@ -19,14 +19,14 @@
 // flag splits, and do not split this file per-class: XMLNode-derived
 // classes share its layout helpers in this TU. VA 0x0034e23c
 // (XMLUtil::SkipWhiteSpace) has its body here and verifies RELOC
-// 68/68B; its toml row is currently a match-lib library row without
-// a file binding (-fPIC cflags), so rebrew counts 54 bound rows for
-// 55 ADDRESS anchors here. Correction 2026-12-14: VA audit confirms
-// that count -- 54 of 55 anchors bound LIBRARY in this file, only
-// 0x0034e23c unbound (kind=LIBRARY, -fPIC match-lib row, no file);
-// binding it needs a toml-lane promote/rebind (2026-12-14 audit:
-// `library bind-source` is C-only and rejects this C++ symbol),
-// never a hand edit.
+// 68/68B; its toml row is a match-lib library row without a file
+// binding (-fPIC cflags), so rebrew counts 54 bound rows for 55
+// ADDRESS anchors here. Attribution check 2026-12-14: that row is
+// kind=LIBRARY, note "tinyxml2 (aliyun-oss-cpp-sdk)", status RELOC
+// 68B (no GAME/FUNCTION mis-tag); the other 54 anchors here are
+// bound LIBRARY rows. Binding 0x0034e23c to this file needs a
+// toml-lane promote/rebind (audit: `library bind-source` is C-only
+// and rejects this C++ symbol), never a hand edit.
 
 namespace AlibabaCloud {
 namespace OSS {

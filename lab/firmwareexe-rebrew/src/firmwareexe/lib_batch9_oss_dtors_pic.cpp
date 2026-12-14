@@ -21,11 +21,18 @@
 // InventorySSEKMS 0x00315ecc, InventoryEncryption 0x00315ee8,
 // InventoryOSSBucketDestination 0x00315f04, InventoryFilter
 // 0x00315f48, InventoryDestination 0x00315f64 and
-// InventoryConfiguration 0x00315f80. The last three rows are recorded
+// InventoryConfiguration 0x00315f80. The InventoryEncryption,
+// InventoryDestination and InventoryConfiguration rows are recorded
 // under the D2 alias (stock .symtab aliases D1/D2 at the same THUMB
-// VA+1); the SYMBOL anchors below keep the D1 name the compiled TU
-// emits. Bind via toml-lane rebrew promote only, never by hand
-// edit; `library bind-source` is C-only (2026-12-14 audit).
+// VA+1; toml symbol is ...D2Ev for 0x00315ee8/0x00315f64/0x00315f80,
+// ...D1Ev for the other four); the SYMBOL anchors below keep the D1
+// name the compiled TU emits, which is the same VA+body. Attribution
+// check 2026-12-14: all seven rows are kind=LIBRARY with note
+// "aliyun-oss-cpp-sdk" (no GAME/FUNCTION mis-tag), and
+// `rebrew test` on this TU reports each as RELOC at full size.
+// Bind via toml-lane rebrew promote only, never by hand
+// edit; `library bind-source` is C-only and rejects these C++
+// symbols (verified: "requires a supported C symbol and .c source").
 
 namespace AlibabaCloud {
 namespace OSS {
