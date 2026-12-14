@@ -47,13 +47,16 @@ AlibabaCloud::OSS::ObjectMetaData::ObjectMetaData() {}
 // @+0x00 (_M placeholder) + void* userData @+0x10. Default ctor
 // @0x2dd9fc bls only the +0x00 handler ctor (0x2dda68); userData
 // left untouched, so trailing word stays uint32_t filler spelling
-// (size/offset identical, no codegen change).
+// (size/offset identical, no codegen change). Member names are the
+// bare upstream Types.h struct fields (Handler/UserData), matching
+// lib_batch9_oss_ctors_cm.cpp's copy-ctor TU; former m_handler_/
+// m_userData_ invented an m_ prefix upstream does not have.
 class TransferProgress {
 public:
     TransferProgress();
 private:
-    _M m_handler_;
-    uint32_t m_userData_;
+    _M Handler;
+    uint32_t UserData;
 };
 // ADDRESS: FIRMWAREEXE 0x002dd9fc
 // SYMBOL: _ZN12AlibabaCloud3OSS16TransferProgressC1Ev
@@ -215,7 +218,7 @@ class LifeCycleTransition {
 public:
     LifeCycleTransition();
 private:
-    _M exp_; // LifeCycleExpiration per dtors (+0x00)
+    _M expiration_; // upstream LifecycleRule.h LifeCycleTransition::expiration_ (LifeCycleExpiration, +0x00; storageClass_ word unspelled, trimmed _M ctor shape preserved)
 };
 // ADDRESS: FIRMWAREEXE 0x0035b7a8
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransitionC1Ev
@@ -427,15 +430,18 @@ class MultipartUpload {
 public:
     MultipartUpload();
 private:
-    // Upstream ListMultipartUploadsResult.h MultipartUpload order
-    // key_/uploadId_/initiatedDate_/initiatedBy_/storageClass_
-    // (+Owner in dtors TU); ctor @0x36b67c here inits only first
-    // three strings (+0/+4/+8, 38B) -- adding m_initiatedBy_ grows
-    // to 46B SIZE_MISMATCH (verified), so it stays unspelled here.
+    // Upstream ListMultipartUploadsResult.h MultipartUpload is a
+    // class with public bare fields Key/UploadId/Initiated (no
+    // trailing-underscore members, no InitiatedDate/InitiatedBy);
+    // ctor @0x36b67c here inits only those three strings
+    // (+0/+4/+8, 38B) -- adding a fourth string grows to 46B
+    // SIZE_MISMATCH (verified), so it stays unspelled here.
     // lib_batch9_oss_dtors MultipartUpload: m0_..m3_ at same offsets.
-    _S m_key_;
-    _S m_uploadId_;
-    _S m_initiatedDate_;
+    // Former m_key_/m_uploadId_/m_initiatedDate_ invented both the
+    // m_ prefix and the InitiatedDate name upstream does not have.
+    _S Key;
+    _S UploadId;
+    _S Initiated;
 };
 // ADDRESS: FIRMWAREEXE 0x0036b67c
 // SYMBOL: _ZN12AlibabaCloud3OSS15MultipartUploadC1Ev
@@ -462,13 +468,15 @@ class LiveRecord {
 public:
     LiveRecord();
 private:
-    // Upstream GetLiveChannelHistoryResult.h struct order
-    // startTime/endTime/remoteAddr (+0/+4/+8); ctor @0x37100c
-    // string-C1s at +0/+4/+8. lib_batch9_oss_dtors LiveRecord
-    // keeps m0_..m2_ at same offsets.
-    _S m_startTime_;
-    _S m_endTime_;
-    _S m_remoteAddr_;
+    // Upstream GetLiveChannelHistoryResult.h struct fields are
+    // the bare startTime/endTime/remoteAddr (+0/+4/+8); ctor
+    // @0x37100c string-C1s at +0/+4/+8. lib_batch9_oss_dtors
+    // LiveRecord keeps m0_..m2_ at same offsets. Former
+    // m_startTime_/m_endTime_/m_remoteAddr_ invented an m_ prefix
+    // and trailing underscore upstream does not have.
+    _S startTime;
+    _S endTime;
+    _S remoteAddr;
 };
 // ADDRESS: FIRMWAREEXE 0x0037100c
 // SYMBOL: _ZN12AlibabaCloud3OSS10LiveRecordC1Ev

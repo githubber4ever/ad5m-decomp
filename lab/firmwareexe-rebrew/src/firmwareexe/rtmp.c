@@ -124,16 +124,22 @@ void RTMPPacket_Reset(RTMPPacket *p)
     p->m_nBytesRead = 0;
 }
 
+// Upstream librtmp/rtmp.h defines (RTMP_LIB_VERSION 0x020300 = 2.3,
+// RTMP_FEATURE_WRITE 0x10 publish-not-play); spelled here so the
+// constants are auditable against third_party/rtmpdump, byte-identical.
+#define RTMP_LIB_VERSION_U 0x020300
+#define RTMP_FEATURE_WRITE_U 0x10
+
 // ADDRESS: FIRMWAREEXE 0x0024bb14
 int RTMP_LibVersion(void)
 {
-    return 0x020300;
+    return RTMP_LIB_VERSION_U;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc40
 void RTMP_EnableWrite(RTMP *r)
 {
-    r->m_link_protocol |= 0x10;
+    r->m_link_protocol |= RTMP_FEATURE_WRITE_U;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc50
