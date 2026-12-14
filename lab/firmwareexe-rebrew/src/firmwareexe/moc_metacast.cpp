@@ -499,7 +499,12 @@ void *ProgressDialog::qt_metacast(const char *_clname)
     return QObject::qt_metacast(_clname);
 }
 
-static const char qt_meta_stringdata_WIFINAMESPACE_Wifi[] = "WIFINAMESPACE::Wifi";
+// Stock local is _ZL38qt_meta_stringdata_WIFINAMESPACE__Wifi
+// @0x3dc590, 399B .rodata (double underscore: moc encodes "::" as
+// "_"); single-underscore spelling mangles to a nonexistent
+// _ZL37... symbol. String content is the full moc blob in stock;
+// this TU holds only the classname prefix qt_metacast compares.
+static const char qt_meta_stringdata_WIFINAMESPACE__Wifi[] = "WIFINAMESPACE::Wifi";
 namespace WIFINAMESPACE {
 class Wifi : public QObject {
 public:
@@ -512,7 +517,7 @@ public:
 void *WIFINAMESPACE::Wifi::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
-    if (!strcmp(_clname, qt_meta_stringdata_WIFINAMESPACE_Wifi))
+    if (!strcmp(_clname, qt_meta_stringdata_WIFINAMESPACE__Wifi))
         return static_cast<void*>(const_cast<WIFINAMESPACE::Wifi*>(this));
     return QObject::qt_metacast(_clname);
 }
