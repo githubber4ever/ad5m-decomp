@@ -38,6 +38,50 @@ enum Filament_Type {
     Filament_Custom = 12
 };
 
+class QString {
+public:
+    // Stock Language TU inlines ~QString (atomic deref + free fallthrough
+    // after each setStyleSheet in on_btn*_pressed; cf. ff_batch8_ui_dialogs.cpp
+    // stub). Data::deref mirrors Qt 4.8.6 qatomic_armv6.h (no dmb emitted).
+    struct Data {
+        int ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+        inline bool deref() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "sub %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            return newValue != 0;
+        }
+    };
+    static Data shared_null;
+    Data *d;
+    static Data *fromAscii_helper(const char *str, int size = -1);
+    inline QString(const char *ch) : d(fromAscii_helper(ch)) {}
+    QString();
+    QString(const QString &other);
+    __attribute__((optimize("-fkeep-inline-functions"))) inline ~QString() { if (__builtin_expect(d->deref(), 0)) return; free(d); }
+    static void free(Data *data);
+    QString &operator=(const QString &other);
+};
+
 class QWidget {
 public:
     // Real Qt QWidget is polymorphic (QObject vptr): sibling stubs
@@ -47,6 +91,12 @@ public:
     // pad below is base-relative so m_temp/m_type offsets are unchanged.
     virtual ~QWidget();
     bool close();
+    void setStyleSheet(const QString &styleSheet);
+};
+
+class QToolButton : public QWidget {
+public:
+    void setText(const QString &text);
 };
 
 class QDialog : public QWidget {
@@ -68,16 +118,45 @@ public:
 // no VA move is possible here without touching forbidden files.
 
 namespace Ui {
-class Language;
 class SelectFilament;
+// Ui::Language layout per Ui_Language::setupUi @0x00127384:
+// str r6,[r4,#off] after each QPushButton/QToolButton ctor +
+// setObjectName: off+0x00 is the dialog background widget ("btnPo"
+// truncated name), then btnChinese +0x04, btnEnglish +0x08,
+// btnJapanese +0x0c, btnGerman +0x10, btnFrence +0x14,
+// btnSpanish +0x18, btnKorean +0x1c, btnItaliano +0x20,
+// btnPortuguese +0x24, btnTurkish +0x28, btnRussian +0x2c,
+// btnChineseTra +0x30, btnPolish +0x34, toolButton +0x38
+// (all QToolButton in setupUi). Language::on_btn*_pressed load
+// ui->btn* at these offsets (ldr [ui,#off]); slot +0x00 never
+// loaded there. Class definition (not forward decl) so pressed
+// bodies in this TU can access members.
+class Language {
+public:
+    QToolButton *btn00; // +0x00 (setupUi background widget)
+    QToolButton *btnChinese; // +0x04
+    QToolButton *btnEnglish; // +0x08
+    QToolButton *btnJapanese; // +0x0c
+    QToolButton *btnGerman; // +0x10
+    QToolButton *btnFrence; // +0x14
+    QToolButton *btnSpanish; // +0x18
+    QToolButton *btnKorean; // +0x1c
+    QToolButton *btnItaliano; // +0x20
+    QToolButton *btnPortuguese; // +0x24
+    QToolButton *btnTurkish; // +0x28
+    QToolButton *btnRussian; // +0x2c
+    QToolButton *btnChineseTra; // +0x30
+    QToolButton *btnPolish; // +0x34
+    QToolButton *toolButton; // +0x38
+};
 }
 
 // Verified by RTTI (_ZTI8Language base == _ZTI7QDialog).
 // Head per ff_batch8_ui_dialogs.cpp canonical decl: ui at +0x14.
 // Ctor @0x00127154: `movs r0,#24; _Znwj` (sizeof 0x18) and
 // `str r0,[r4,#20]` stores the `new Ui::Language` at +0x14 before
-// Ui_Language::setupUi. Typed Ui::Language* (incomplete, pointer-only;
-// no body in this TU accesses it, so codegen is unchanged).
+// Ui_Language::setupUi. Ui::Language defined above (pressed bodies
+// access ui->btn*; clicked bodies do not).
 class Language : public QDialog {
 public:
     uint8_t pad0[0x14 - sizeof(QDialog)];
@@ -102,6 +181,19 @@ public:
     void on_btnChineseTra_clicked();
     void on_btnPolish_clicked();
     void on_toolButton_clicked();
+    void on_btnChinese_pressed();
+    void on_btnEnglish_pressed();
+    void on_btnJapanese_pressed();
+    void on_btnGerman_pressed();
+    void on_btnFrence_pressed();
+    void on_btnSpanish_pressed();
+    void on_btnKorean_pressed();
+    void on_btnItaliano_pressed();
+    void on_btnPortuguese_pressed();
+    void on_btnTurkish_pressed();
+    void on_btnRussian_pressed();
+    void on_btnChineseTra_pressed();
+    void on_btnPolish_pressed();
 };
 
 // Verified by RTTI (_ZTI14SelectFilament base == _ZTI7QDialog).
@@ -344,4 +436,237 @@ void Language::on_btnPolish_clicked()
 void Language::on_toolButton_clicked()
 {
     close();
+}
+// ADDRESS: FIRMWAREEXE 0x001248c0
+// SYMBOL: _ZN8Language21on_btnChinese_pressedEv
+void Language::on_btnChinese_pressed()
+{
+    ui->btnEnglish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnJapanese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnSpanish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnGerman->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnFrence->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnKorean->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnItaliano->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPortuguese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnTurkish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPolish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x00124ba8
+// SYMBOL: _ZN8Language21on_btnEnglish_pressedEv
+void Language::on_btnEnglish_pressed()
+{
+    ui->btnChinese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnJapanese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnSpanish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnGerman->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnFrence->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnKorean->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnItaliano->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPortuguese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnTurkish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPolish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x00124e90
+// SYMBOL: _ZN8Language22on_btnJapanese_pressedEv
+void Language::on_btnJapanese_pressed()
+{
+    ui->btnEnglish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChinese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnSpanish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnGerman->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnFrence->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnKorean->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnItaliano->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPortuguese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnTurkish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPolish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x00125178
+// SYMBOL: _ZN8Language20on_btnGerman_pressedEv
+void Language::on_btnGerman_pressed()
+{
+    ui->btnEnglish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChinese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnSpanish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnJapanese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnFrence->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnKorean->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnItaliano->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPortuguese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnTurkish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPolish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x00125460
+// SYMBOL: _ZN8Language20on_btnFrence_pressedEv
+void Language::on_btnFrence_pressed()
+{
+    ui->btnEnglish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChinese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnSpanish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnJapanese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnGerman->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnKorean->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnItaliano->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPortuguese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnTurkish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPolish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x00125748
+// SYMBOL: _ZN8Language21on_btnSpanish_pressedEv
+void Language::on_btnSpanish_pressed()
+{
+    ui->btnEnglish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChinese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnGerman->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnJapanese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnFrence->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnKorean->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnItaliano->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPortuguese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnTurkish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPolish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x00125a30
+// SYMBOL: _ZN8Language20on_btnKorean_pressedEv
+void Language::on_btnKorean_pressed()
+{
+    ui->btnEnglish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChinese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnGerman->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnJapanese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnFrence->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnSpanish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnItaliano->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPortuguese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnTurkish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPolish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x00125d18
+// SYMBOL: _ZN8Language22on_btnItaliano_pressedEv
+void Language::on_btnItaliano_pressed()
+{
+    ui->btnEnglish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChinese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnGerman->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnJapanese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnFrence->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnSpanish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnKorean->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPortuguese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnTurkish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPolish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126000
+// SYMBOL: _ZN8Language24on_btnPortuguese_pressedEv
+void Language::on_btnPortuguese_pressed()
+{
+    ui->btnEnglish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChinese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnGerman->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnJapanese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnFrence->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnSpanish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnKorean->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnItaliano->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnTurkish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPolish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001262e8
+// SYMBOL: _ZN8Language21on_btnTurkish_pressedEv
+void Language::on_btnTurkish_pressed()
+{
+    ui->btnEnglish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChinese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnGerman->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnJapanese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnFrence->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnSpanish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnKorean->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnItaliano->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPortuguese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPolish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001265d0
+// SYMBOL: _ZN8Language21on_btnRussian_pressedEv
+void Language::on_btnRussian_pressed()
+{
+    ui->btnEnglish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChinese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnGerman->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnJapanese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnFrence->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnSpanish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnKorean->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnItaliano->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPortuguese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnTurkish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPolish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x001268b8
+// SYMBOL: _ZN8Language24on_btnChineseTra_pressedEv
+void Language::on_btnChineseTra_pressed()
+{
+    ui->btnEnglish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChinese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnGerman->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnJapanese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnFrence->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnSpanish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnKorean->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnItaliano->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPortuguese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnTurkish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPolish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126ba0
+// SYMBOL: _ZN8Language20on_btnPolish_pressedEv
+void Language::on_btnPolish_pressed()
+{
+    ui->btnEnglish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChinese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnGerman->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnJapanese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnFrence->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnSpanish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnKorean->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnItaliano->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnPortuguese->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnTurkish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+    ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
 }
