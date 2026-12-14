@@ -237,7 +237,8 @@ public:
     const std::string &Key() const;
     // Stock _ZTV...16OssObjectRequestE 0x69c6d8 slots +0x1c/+0x24/
     // +0x28 = validate @0x2dc445, specialHeaders @0x2dc575,
-    // specialParameters @0x2dc609 (all override OssRequest slots).
+    // specialParameters @0x2dc609; slot +0x20 keeps OssRequest::
+    // payload @0x2dc339 (all override OssRequest slots).
     virtual HeaderCollection specialHeaders() const;
     virtual ParameterCollection specialParameters() const;
     virtual int validate() const;
@@ -527,10 +528,12 @@ public:
     // Stock _ZTIN12AlibabaCloud3OSS20DeleteObjectsRequestE
     // 0x69d434 base word = _ZTIN12AlibabaCloud3OSS16OssBucketRequestE
     // (not OssRequest); _ZTV...20DeleteObjectsRequestE 0x69d408
-    // slots +0x20/+0x28 = payload @0x307551,
-    // specialParameters @0x307771. validate slot +0x1c is inherited
-    // OssBucketRequest::validate (no own override in stock vtable).
+    // slots +0x20/+0x24/+0x28 = payload @0x307551,
+    // specialHeaders @0x307841, specialParameters @0x307771.
+    // validate slot +0x1c is inherited OssBucketRequest::validate
+    // (0x2dc3d5, no own override in stock vtable).
     virtual std::string payload() const;
+    virtual HeaderCollection specialHeaders() const;
     virtual ParameterCollection specialParameters() const;
     void clearKeyList();
 private:
@@ -564,10 +567,12 @@ public:
     // Stock _ZTIN12AlibabaCloud3OSS27DeleteObjectVersionsRequestE
     // 0x69d564 base word = _ZTIN12AlibabaCloud3OSS16OssBucketRequestE
     // (not OssRequest); _ZTV...27DeleteObjectVersionsRequestE
-    // 0x69d538 slots +0x20/+0x28 = payload @0x309079,
-    // specialParameters @0x309309. validate slot +0x1c is inherited
-    // OssBucketRequest::validate (no own override in stock vtable).
+    // 0x69d538 slots +0x20/+0x24/+0x28 = payload @0x309079,
+    // specialHeaders @0x3093d9, specialParameters @0x309309.
+    // validate slot +0x1c is inherited OssBucketRequest::validate
+    // (0x2dc3d5, no own override in stock vtable).
     virtual std::string payload() const;
+    virtual HeaderCollection specialHeaders() const;
     virtual ParameterCollection specialParameters() const;
     void addObject(const ObjectIdentifier &v);
     void clearObjects();

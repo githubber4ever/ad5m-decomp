@@ -271,7 +271,8 @@ struct MoreInfo {
 // @0x6a14c8, stringdata _ZL27qt_meta_stringdata_MoreInfo @0x3d6228
 // (2108B), data _ZL21qt_meta_data_MoreInfo @0x3d6a64 (2060B: header
 // word4 methodCount=100, word13 signalCount=1; method0 flags 0x05
-// signal sig_pidComplete, rest 0x08 slots)}), qt_metacall PLT ->
+// signal sig_pidComplete, remaining methods flags 0x08 slots)}),
+// qt_metacall PLT ->
 // QDialog::qt_metacall.
 class MoreInfo : public QDialog {
 public:
