@@ -148,6 +148,11 @@ public:
     QString text() const;
 };
 
+class QToolButton : public QWidget {};
+class QLabel : public QWidget {};
+class QGroupBox : public QWidget {};
+class QTextEdit : public QWidget {};
+
 enum APIType { API_0 = 0, API_1 = 1, API_5 = 5 };
 
 class SerialObject {
@@ -158,17 +163,109 @@ public:
 };
 
 struct MoreInfoUi {
-    // Canonical per ff_batch11_moreinfo.cpp Ui::MoreInfo (setupUi
-    // objectName evidence; slots +0x40/+0x44/+0x180/+0x1b0 here).
-    // Remaining +0x48..+0x17f / +0x184..+0x1af slots unattested in
-    // this TU, kept as pads.
+    // Canonical per ff_batch11_moreinfo.cpp Ui::MoreInfo, verified
+    // against Ui_MoreInfo::setupUi @0x950e8 (objectName strings):
+    // +0x48..+0x17f/+0x184..+0x1af pads replaced by named pointer
+    // slots (all 4B; offsets of switchEnv/envLock/z_val/pidSave
+    // unchanged). Types follow setupUi ctor PLTs (0x322c8 QPushButton,
+    // 0x2efc8 QToolButton, 0x2f01c QLineEdit, 0x30cd8 QLabel,
+    // 0x313e8 QWidget, 0x2ece4 QGroupBox, 0x2f52c QTextEdit).
+    // +0x00..+0x3f slots (tabWidget..pid) keep pad0: outside this
+    // TU's used range and canonical TU spells them identically.
     uint8_t pad0[0x40];
-    QPushButton *switchEnv; // +0x40 "switchEnv" (was btnEnv; updateEnvButtonText setText/setStyleSheet)
-    QPushButton *envLock;   // +0x44 "envLock" (was btnEnvLock; updateEnvLockButtonText)
-    uint8_t pad48[0x138];
-    QLineEdit *z_val;        // +0x180 "zValue" (ff_batch11_moreinfo.cpp Ui::MoreInfo::z_val)
-    uint8_t pad184[0x2c];
-    QPushButton *pidSave;    // +0x1b0 "pidSave" QPushButton (was QWidget* btnPidSave; on_pidSave_clicked setVisible)
+    QPushButton *switchEnv; // +0x40 "switchEnv" (updateEnvButtonText setText/setStyleSheet)
+    QPushButton *envLock;   // +0x44 "envLock" (updateEnvLockButtonText)
+    QPushButton *zOffset;   // +0x48 "zOffset"
+    QPushButton *setOffset; // +0x4c "setOffset"
+    QPushButton *offset1;   // +0x50 "offset1"
+    QPushButton *offset2;   // +0x54 "offset2"
+    QPushButton *offset3;   // +0x58 "offset3"
+    QGroupBox *box_extruderTest_2; // +0x5c "box_extruderTest_2"
+    QToolButton *h_nozzle_start; // +0x60 "h_nozzle_start"
+    QLineEdit *h_nozzle_t;    // +0x64 "h_nozzle_value"
+    QToolButton *h_nozzle_dec_t; // +0x68 "h_nozzle_dec_t"
+    QToolButton *h_nozzle_inc_t; // +0x6c "h_nozzle_inc_t"
+    QToolButton *h_nozzle_stop; // +0x70 "h_nozzle_stop"
+    QWidget *manual;          // +0x74 "manual"
+    QPushButton *btn0;        // +0x78 "btn0"
+    QPushButton *btn1;        // +0x7c "btn1"
+    QPushButton *btn3;        // +0x80 "btn3"
+    QPushButton *btn2;        // +0x84 "btn2"
+    QPushButton *btn5;        // +0x88 "btn5"
+    QPushButton *btn4;        // +0x8c "btn4"
+    QPushButton *btnPoint;    // +0x90 "btnPoint"
+    QPushButton *btn8;        // +0x94 "btn8"
+    QPushButton *btn7;        // +0x98 "btn7"
+    QPushButton *btn6;        // +0x9c "btn6"
+    QPushButton *btn9;        // +0xa0 "btn9"
+    QLineEdit *lineEdit;      // +0xa4 "cmdlineEdit"
+    QLabel *cmdLabel;         // +0xa8 "cmdLabel"
+    QTextEdit *textEdit2;     // +0xac "textEditManual"
+    QPushButton *remove;      // +0xb0 "remove"
+    QPushButton *negative;    // +0xb4 "negative"
+    QPushButton *send;        // +0xb8 "send"
+    QPushButton *btnSpace;    // +0xbc "btnSpace"
+    QPushButton *btnE;        // +0xc0 "btnE"
+    QPushButton *btnF;        // +0xc4 "btnF"
+    QPushButton *btnM;        // +0xc8 "btnM"
+    QPushButton *btnG;        // +0xcc "btnG"
+    QPushButton *btnS;        // +0xd0 "btnS"
+    QPushButton *btnT;        // +0xd4 "btnT"
+    QPushButton *btnY;        // +0xd8 "btnY"
+    QPushButton *btnX;        // +0xdc "btnX"
+    QPushButton *btnZ;        // +0xe0 "btnZ"
+    QWidget *test;            // +0xe4 "test"
+    QGroupBox *box_platformTest; // +0xe8 "box_platformTest"
+    QLabel *bed_tip;          // +0xec "bed_tip"
+    QToolButton *bed_start;   // +0xf0 "bed_start"
+    QLabel *bed_count;        // +0xf4 "bed_count"
+    QToolButton *bed_stop;    // +0xf8 "bed_stop"
+    QToolButton *bed_dec;     // +0xfc "bed_dec"
+    QToolButton *bed_inc;     // +0x100 "bed_inc"
+    QLineEdit *bed_val;       // +0x104 "bed_value"
+    QLineEdit *bed_t;         // +0x108 "bed_value_t"
+    QToolButton *bed_dec_t;   // +0x10c "bed_dec_t"
+    QToolButton *bed_inc_t;   // +0x110 "bed_inc_t"
+    QGroupBox *box_extruderTest; // +0x114 "box_extruderTest"
+    QLabel *nozzle_tip;       // +0x118 "nozzle_tip"
+    QToolButton *nozzle_start; // +0x11c "nozzle_start"
+    QLabel *nozzle_count;     // +0x120 "nozzle_count"
+    QToolButton *nozzle_stop; // +0x124 "nozzle_stop"
+    QToolButton *nozzle_dec;  // +0x128 "nozzle_dec"
+    QToolButton *nozzle_inc;  // +0x12c "nozzle_inc"
+    QLineEdit *nozzle_val;    // +0x130 "nozzle_value"
+    QLineEdit *nozzle_t;      // +0x134 "nozzle_value_t"
+    QToolButton *nozzle_dec_t; // +0x138 "nozzle_dec_t"
+    QToolButton *nozzle_inc_t; // +0x13c "nozzle_inc_t"
+    QLabel *tempLabel;        // +0x140 "temperature"
+    QGroupBox *box_changeCfg; // +0x144 "box_changeCfg"
+    QPushButton *getCfg;      // +0x148 "getCfg"
+    QPushButton *putCfg;      // +0x14c "putCfg"
+    QGroupBox *box_XYTest;    // +0x150 "box_XYTest"
+    QPushButton *xyStart;     // +0x154 "xyStart"
+    QLabel *xyTip;            // +0x158 "xyTip"
+    QLabel *xyCount;          // +0x15c "xyCount"
+    QLineEdit *xy_val;        // +0x160 "xyValue"
+    QToolButton *xyDec;       // +0x164 "xyDec"
+    QToolButton *xyInc;       // +0x168 "xyInc"
+    QPushButton *xyStop;      // +0x16c "xyStop"
+    QGroupBox *box_ZTest;     // +0x170 "box_ZTest"
+    QPushButton *zStart;      // +0x174 "zStart"
+    QLabel *zTip;             // +0x178 "zTip"
+    QLabel *zCount;           // +0x17c "zCount"
+    QLineEdit *z_val;         // +0x180 "zValue" (on_zStart_clicked text())
+    QToolButton *zDec;        // +0x184 "zDec"
+    QToolButton *zInc;        // +0x188 "zInc"
+    QPushButton *zStop;       // +0x18c "zStop"
+    QGroupBox *box_filterFan; // +0x190 "box_filterFan"
+    QPushButton *internelFan; // +0x194 "internelFan"
+    QPushButton *external;    // +0x198 "external"
+    QLineEdit *filter_val;    // +0x19c "filter_value"
+    QToolButton *filter_inc;  // +0x1a0 "filter_inc"
+    QToolButton *filter_dec;  // +0x1a4 "filter_dec"
+    QGroupBox *box_PID;       // +0x1a8 "box_PID"
+    QPushButton *pidStart;    // +0x1ac "pidStart"
+    QPushButton *pidSave;     // +0x1b0 "pidSave" (on_pidSave_clicked setVisible)
 };
 
 class GetConfigFile {

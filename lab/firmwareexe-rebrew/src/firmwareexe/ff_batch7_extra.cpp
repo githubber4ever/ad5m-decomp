@@ -383,22 +383,25 @@ struct CameraOpArg {
 };
 
 struct Ui_PreBuild {
-    // Canonical per ff_batch11_print_wifi.cpp Ui_PreBuild:
-    // btnBoxLevel at +0x18, ui->btnCopy at +0x08 per
-    // flashforge_app_extra.cpp flashCopyButton (loads ui+8).
-    // Slots +0x20/+0x24 are this TU's doEndUncompress targets:
-    // PreBuild::doEndUncompress @0x9f494 loads ui+0x20 (ltdr,
-    // setVisible(1), setEnabled(0)) and ui+0x24 (setVisible(1));
-    // no .symtab/metaObject name attests them, so offset names
-    // w20/w24 are kept (never guess a name). Pointer-sized: offsets
-    // unchanged by spelling btnCopy.
-    uint8_t pad00[0x08];          // +0x00..+0x07
-    QPushButton *btnCopy;         // +0x08 (flashforge_app_extra.cpp canonical)
-    uint8_t pad_0c[0x0c];         // +0x0c..+0x17 (unattested in this TU)
-    QPushButton *btnBoxLevel;     // +0x18 "btnBoxLevel" (ff_batch11_print_wifi.cpp)
-    uint8_t pad1c[0x04];          // +0x1c (unattested in this TU)
-    QWidget *w20; // +0x20 (doEndUncompress @0x9f494 setVisible/setEnabled; name unattested)
-    QWidget *w24; // +0x24 (doEndUncompress @0x9f494 setVisible; name unattested)
+    // Ui_PreBuild::setupUi @0xa0c61 objectName/PLT evidence:
+    // +0x00 dataWidget QWidget, +0x04 picture QLabel,
+    // +0x08 copy/+0x0c print/+0x10 remove/+0x14 close/+0x18 boxLevel/
+    // +0x20 up/+0x24 down QToolButton (PLT 0x2efc8), +0x1c btnBoxLevel
+    // QPushButton (PLT 0x322c8). Sole TU use: doEndUncompress @0x9f494
+    // loads ui+0x20/+0x24 (setVisible/setEnabled). Pointer-sized:
+    // offsets unchanged vs former pad/w20/w24/btnCopy spelling; the
+    // +0x18 slot is boxLevel, rectifying ff_batch11_print_wifi.cpp's
+    // unattributed btnBoxLevel-at-+0x18 (its real slot is +0x1c).
+    QWidget *dataWidget;   // +0x00 (setupUi "dataWidget" @0xa0d14)
+    QLabel *picture;       // +0x04 (setupUi "picture" @0xa0db2)
+    QToolButton *copy;        // +0x08 (setupUi "copy" @0xa0e58)
+    QToolButton *print;       // +0x0c (setupUi "print")
+    QToolButton *remove;      // +0x10 (setupUi "remove")
+    QToolButton *close;       // +0x14 (setupUi "close" @0xa1044)
+    QToolButton *boxLevel;    // +0x18 (setupUi "boxLevel" @0xa113e)
+    QPushButton *btnBoxLevel; // +0x1c (setupUi "btnBoxLevel" @0xa11d8)
+    QToolButton *up;          // +0x20 (setupUi "up" @0xa1274; doEndUncompress target)
+    QToolButton *down;        // +0x24 (setupUi "down" @0xa1324; doEndUncompress target)
 };
 class UncompressDialog : public QDialog { // _ZTI16UncompressDialog @0x3e716c -> _ZTI7QDialog @0x6a17f0
 public:
@@ -584,9 +587,9 @@ void PreBuild::doEndUncompress()
         UncompressDialog::instUncompressDialog = 0;
     }
     if (m_count > 1) {
-        ui->w20->setVisible(true);
-        ui->w24->setVisible(true);
-        ui->w20->setEnabled(false);
+        ui->up->setVisible(true);
+        ui->down->setVisible(true);
+        ui->up->setEnabled(false);
     }
     getFileInfo();
 }

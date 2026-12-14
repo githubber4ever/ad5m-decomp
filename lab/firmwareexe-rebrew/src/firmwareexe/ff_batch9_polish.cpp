@@ -53,6 +53,9 @@ public:
 class QWidget : public QObject {
 };
 
+class QToolButton : public QWidget {
+};
+
 // Binary: _ZTI10NetworkHot @0x3dab74 (12B) base is _ZTI7QDialog
 // @0x6a17f0; _ZTV10NetworkHot is 264B. QDialog derives from this TU's
 // QWidget stub (vptr + QObjectData* d_ptr = 8B; QWidget adds no
@@ -161,16 +164,19 @@ public:
     void setAlignment(QFlags<Qt::AlignmentFlag> align);
 };
 
-// Ui struct named per Qt4 convention (Ui_<Class>); label at +0x14 is the
-// only member initShowMsgPage() touches, so no other widget names are
-// evidenced here. NetworkHot's +0x14 slot is WIFINAMESPACE::Wifi*
-// m_wifi in ff_batch7_controllers.cpp's spelling of the same class;
-// ui itself sits at +0x18 only in this TU. Both spellings agree that
-// +0x14/+0x18 are pointers after the QObject/vptr prefix; keep this
-// TU's pad to preserve its EXACT codegen (label offset within ui).
+// Ui_NetworkHot::setupUi @0x110bec objectName evidence:
+// +0x00 widget QWidget, +0x04 hidePasswd QToolButton (PLT 0x2efc8),
+// +0x08 name QLabel, +0x0c labelIPAddress QLabel,
+// +0x10 password QLabel, +0x14 labelPassword QLabel (all QLabel PLT
+// 0x30cd8). Sole TU use: initShowMsgPage() touches +0x14 only
+// (setAlignment). Pointer-sized: offset unchanged vs former pad/label.
 struct Ui_NetworkHot {
-    uint8_t m_prefix[0x14];
-    QLabel *label; // +0x14
+    QWidget *widget;        // +0x00 (setupUi "widget" @0x110cb4)
+    QToolButton *hidePasswd; // +0x04 (setupUi "hidePasswd")
+    QLabel *name;           // +0x08 (setupUi "name" @0x110e4c)
+    QLabel *labelIPAddress; // +0x0c (setupUi "labelIPAddress")
+    QLabel *password;       // +0x10 (setupUi "password")
+    QLabel *labelPassword;  // +0x14 (setupUi "labelPassword" @0x11102a)
 };
 
 // ============================================================
@@ -242,9 +248,9 @@ region_domains Config::getRegionDomains()
 void NetworkHot::initShowMsgPage()
 {
     if (getConfigFile()->configFile()->getPrinterLanguage() == "Arabic") {
-        ui->label->setAlignment(QFlags<Qt::AlignmentFlag>(0x82));
+        ui->labelPassword->setAlignment(QFlags<Qt::AlignmentFlag>(0x82));
     } else {
-        ui->label->setAlignment(QFlags<Qt::AlignmentFlag>(0x81));
+        ui->labelPassword->setAlignment(QFlags<Qt::AlignmentFlag>(0x81));
     }
 }
 
