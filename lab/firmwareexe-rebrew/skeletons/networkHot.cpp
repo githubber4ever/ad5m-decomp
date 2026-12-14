@@ -1,5 +1,7 @@
 
 // .symtab evidence (no code in this skeleton): singleton
+// Canonical layout: include/classes/NetworkHot.h (SMO @0x3daa40,
+// ui +0x14 per settings_ui.cpp NetworkHot decl; ctor @0x110478).
 // _ZN10NetworkHot14instNetworkHotE @0x6a2038 4B OBJECT GLOBAL sec26 (.bss)
 // = NetworkHot* pointed (STAR) spelling in settings_ui.cpp canonical
 // declaration. _ZTV10NetworkHot @0x3dab80 264B: 57 primary slots +

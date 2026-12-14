@@ -40,6 +40,9 @@
 
 class QtLog {
 public:
+    // Static threshold _ZN5QtLog7logTypeE @0x6a0550 (.data word 2);
+    // defined in owning ctor TU ff_batch10_serial_qtlog.cpp, declared-only here.
+    static int logType;
     std::string m_dir; // +0x00 (ctor TU ff_batch10_serial_qtlog.cpp: QtLog(dir,name,...), m_path = dir + "/" + name)
     std::string m_name; // +0x04
     int m_maxSize;    // +0x08 (ctor TU ff_batch10_serial_qtlog.cpp)
@@ -115,6 +118,9 @@ struct Ui_QrencodeApp {
     QLabel *noNetwork;          // +0x1c "noNetwork" (QLabel parent noNetworkWidget)
 };
 
+// QrencodeApp (above Ui_QrencodeApp spelling) is distinct from GuiderQrencode
+// (QWidget, sole member ui +0x14 Ui::GuiderQrencode*, canonical in
+// include/classes/GuiderQrencode.h; ctor @0x242700). No body here.
 class QrencodeApp : public QWidgetStub {
 public:
     // QrencodeApp : QWidget (_ZTI11QrencodeApp -> _ZTI7QWidget):

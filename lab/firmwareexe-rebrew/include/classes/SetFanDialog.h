@@ -1,6 +1,24 @@
 #ifndef REBREW_SCAFFOLD_SETFANDIALOG_H
 #define REBREW_SCAFFOLD_SETFANDIALOG_H
 
+#include <QtCore/QMetaObject>
+#include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QWidget>
+#include <stdint.h>
+
+class SerialObject;
+namespace Ui {
+// Ui_SetFanDialog::setupUi @0x19ac20 news 20B struct: +0x00
+// "onePagewidget" QWidget (str [r4] @0x19ace8, setObjectName
+// @0x3a6278), +0x04 "labelChamberFan" QLabel (ff_batch9_moc10.cpp
+// ui offsets; chamber slots load ui then labelChamberFan).
+struct SetFanDialog {
+    QWidget *onePagewidget;  // +0x00
+    QLabel *labelChamberFan; // +0x04
+};
+} // namespace Ui
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e1b08) & vtable (_ZTV @ 0x003e1b18)
 class SetFanDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e19e8, super=QDialog)
@@ -17,6 +35,22 @@ public:
     // @0x006a2294, 4B OBJECT GLOBAL sec26 (.bss) = SetFanDialog*
     // (.symtab-verified; zero-init, decl-only in this header).
     static SetFanDialog *instSetFanDialog;
+    // QDialog head ends +0x14. Ctor @0x19a9d4: ui new -> [this,#20]
+    // (+0x14); strb 0,[this,#24] (+0x18, 1B zero-init, semantic name
+    // unattested -- kept as pad, do not guess); 3B tail pad to
+    // float alignment; m_chamberSpeed float +0x1c (on_chamberDec
+    // @0x19a3d8 ldr/str [r5,#28]); m_serial SerialObject* +0x20
+    // (ff_batch11_dialogs.cpp / ff_batch9_moc10.cpp canonical).
+    Ui::SetFanDialog *ui;          // +0x14
+    uint8_t pad_18[0x1c - 0x18];    // +0x18 (strb 0 only; name unattested)
+    float m_chamberSpeed;          // +0x1c
+    SerialObject *m_serial;        // +0x20
+    SetFanDialog(QWidget *parent = 0);
+    ~SetFanDialog();
+    void on_chamberDec_clicked();
+    void on_chamberInc_clicked();
+    void on_clearFanSwitch_clicked();
+    void on_toolButton_clicked();
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_chamberDec_clicked()
     //   slot:   on_chamberInc_clicked()

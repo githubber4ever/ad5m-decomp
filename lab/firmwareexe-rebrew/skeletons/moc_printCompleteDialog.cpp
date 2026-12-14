@@ -1,4 +1,7 @@
 
+// Canonical layout: include/classes/PrintCompleteDialog.h (SMO
+// @0x3d8768); distinct from CompletePrintDialog (ui +0x18,
+// _ZTI19CompletePrintDialog) -- do not conflate the two dialogs.
 // .symtab/.rodata evidence (.symtab-verified, no code in this skeleton):
 // _ZN19PrintCompleteDialog16staticMetaObjectE @0x3d8768 16B OBJECT GLOBAL
 // sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8,

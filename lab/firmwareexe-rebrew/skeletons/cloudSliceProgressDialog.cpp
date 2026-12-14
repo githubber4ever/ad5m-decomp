@@ -1,4 +1,7 @@
 
+// Canonical layout (ff_batch11_dialogs.cpp / include/classes/
+// CloudSliceProgressDialog.h): ui +0x14, m_closed +0x18; ctor
+// @0x264c28, setupUi @0x264f48, D1 @0x264a5c (skeleton below).
 // .symtab evidence (no code in this skeleton): singleton
 // _ZN24CloudSliceProgressDialog28instCloudSliceProgressDialogE @0x6a25bc
 // 4B OBJECT GLOBAL sec26 (.bss) = CloudSliceProgressDialog* (zero-init).

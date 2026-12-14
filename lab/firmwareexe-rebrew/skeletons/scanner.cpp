@@ -1,5 +1,7 @@
 
 // .symtab evidence (no code in this skeleton): singleton
+// Canonical layout: include/classes/Scanner.h (SMO @0x3e00c8,
+// ctor Scanner(QString,QWidget*) @0x188634, setupUi @0x188b00).
 // _ZN7Scanner11instScannerE @0x6a21e4 4B OBJECT GLOBAL sec26 (.bss) =
 // Scanner* (zero-init). _ZTV7Scanner @0x3e0208 264B: 57 primary slots +
 // QPaintDevice secondary group (offset -8, header 0xfffffff8, D1/D0

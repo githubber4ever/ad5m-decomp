@@ -2,7 +2,10 @@
 // .symtab/.data evidence (no code in this skeleton): singleton threshold
 // _ZN5QtLog7logTypeE @0x6a0550 4B OBJECT GLOBAL sec25 (.data), initial
 // word 2 (QtCriticalMsg) in binary; typed QtMsgType in
-// ff_batch10_serial_qtlog.cpp (owning TU). No _ZTV/_ZTI/staticMetaObject
+// ff_batch10_serial_qtlog.cpp (owning TU): instance layout
+// m_dir +0x00/m_name +0x04/m_maxSize +0x08/m_maxFiles +0x0c/
+// m_fd +0x10/m_path +0x14 (std::string 4B ARM32; saveLog below).
+// No _ZTV/_ZTI/staticMetaObject
 // for QtLog in .symtab (non-QObject helper class).
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'QtLog.cpp'

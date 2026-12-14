@@ -7,6 +7,8 @@
 // not be duplicated here (same boundary as ff_batch9_moc04.cpp). Filament
 // dialog slots live in ff_batch7_ui.cpp (on_load/unload/clear_clicked),
 // with setOperationFilament in flashforge_ui.cpp.
+// Canonical layout: include/classes/Filament.h (QDialog head 0x14,
+// Ui::Filament* ui +0x14; moc trio slots 0-2 per _ZTV8Filament).
 // Flags per toml (default -O2). Bodies unchanged; keep moc separated
 // from the dialog TU.
 

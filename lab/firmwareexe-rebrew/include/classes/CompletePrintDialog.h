@@ -1,6 +1,47 @@
 #ifndef REBREW_SCAFFOLD_COMPLETEPRINTDIALOG_H
 #define REBREW_SCAFFOLD_COMPLETEPRINTDIALOG_H
 
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
+#include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QWidget>
+
+// Icon_Type (ctor 2nd arg _ZN19CompletePrintDialogC1E9Icon_Type7QStringS1_P7QWidget
+// @0x2356a4; enumerators canonically named in ff_batch11_dialogs.cpp).
+// Sole derived member is `ui` below: ctor @0x2356a4 stores the
+// 24B (0x18) Ui_CompletePrintDialog allocation at [this+0x18]
+// (str r0,[r4,#24] @0x2356d2) and calls setupUi(this) @0x235860;
+// D1 @0x2354e0 reads ui at +0x18 (ldr r4,[r6,#24]) and deletes it.
+// QDialog head is 0x18 (QObject 8B + QPaintDevice head + data at
+// +0x10), so ui is the first derived member; no pad/field beyond.
+// Canonical layout/dtor pattern per ff_batch11_dialogs.cpp /
+// flashforge_ui.cpp CompletePrintDialog projections.
+enum Icon_Type {
+    Icon_Type_0 = 0,
+    Icon_Type_1 = 1,
+    Icon_Type_2 = 2
+};
+
+// Stock Ui_CompletePrintDialog::setupUi @0x235b58 (WEAK
+// _ZN22Ui_CompletePrintDialog7setupUiEP7QDialog) stores slots at
+// +0x00 "widget" (QWidget, str [r4] @0x235c20), +0x04 "title"
+// (QLabel, @0x235cc0), +0x08 "label" (QLabel, @0x235d98),
+// +0x0c "icon" (QLabel, @0x235f82), +0x10 "close"
+// (QToolButton, @0x236144), +0x14 "next" (QToolButton,
+// @0x2361e4); objectNames are .rodata literals at those sites.
+class QToolButton;
+class Ui_CompletePrintDialog {
+public:
+    QWidget *widget;       // +0x00 "widget"
+    QLabel *title;         // +0x04 "title"
+    QLabel *label;         // +0x08 "label"
+    QLabel *icon;          // +0x0c "icon"
+    QToolButton *close;    // +0x10 "close"
+    QToolButton *next;     // +0x14 "next"
+    void setupUi(QDialog *);
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e61d0) & vtable (_ZTV @ 0x003e61e0)
 class CompletePrintDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e60c8, super=QDialog)
@@ -17,6 +58,15 @@ public:
     // @0x006a24c8, 4B OBJECT GLOBAL sec26 (.bss) = CompletePrintDialog*
     // (.symtab-verified; zero-init, decl-only in this header).
     static CompletePrintDialog *instCompletePrintDialog;
+    Ui_CompletePrintDialog *ui; // +0x18 (ctor @0x2356a4 str [this,#24]; sole derived member)
+    CompletePrintDialog(Icon_Type type, QString title, QString text, QWidget *parent = 0);
+    ~CompletePrintDialog();
+    void setLabelText(Icon_Type type, QString text); // _ZN19CompletePrintDialog12setLabelTextE9Icon_Type7QString @0x2352dc
+    void setStateClear();
+    void on_close_clicked();
+    void on_next_clicked();
+    void sig_next();
+    void sig_close();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_next()
     //   signal: sig_close()

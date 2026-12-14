@@ -1,4 +1,5 @@
 
+// Canonical layout: include/classes/PolarClient.h (SMO @0x3de320).
 // .symtab/.rodata evidence (.symtab-verified, no code in this skeleton):
 // _ZN11PolarClient16staticMetaObjectE @0x3de320 16B OBJECT GLOBAL sec15
 // (.rodata) = {superdata _ZN7QObject16staticMetaObjectE @0x6a14b8 (16B sec26

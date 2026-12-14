@@ -1,5 +1,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'AliLiveUrlGenerator.cpp'
- * Total: 8 funcs (6,400 B), unmatched: 1 funcs */
+ * Total: 8 funcs (6,400 B), unmatched: 1 funcs
+ * Canonical layout (ff_batch9_app_o2.cpp): m_pushDomain +0x00/
+ * m_playDomain +0x04/m_pushKey +0x08/m_playKey +0x0c (4B std::string
+ * ARM32); ctor (std::string x4) @0x2622e0 */
 
 // ADDRESS: 0x00032ed8
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.4

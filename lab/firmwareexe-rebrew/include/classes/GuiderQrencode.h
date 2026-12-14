@@ -1,6 +1,41 @@
 #ifndef REBREW_SCAFFOLD_GUIDERQRENCODE_H
 #define REBREW_SCAFFOLD_GUIDERQRENCODE_H
 
+#include <QtGui/QImage>
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
+#include <QtGui/QWidget>
+
+// Stock Ui_GuiderQrencode::setupUi @0x242b90 (WEAK
+// _ZN17Ui_GuiderQrencode7setupUiEP7QWidget) stores slots at
+// +0x00 "qrcodeWidget", +0x04 "qrcodeTip", +0x08 "widget",
+// +0x0c "labelQrencode", +0x10 "refresh", +0x14
+// "noNetworkWidget", +0x18 "noNetwork", +0x1c "accountWidget",
+// +0x20 "accountIcon", +0x24 "accountName", +0x28 "out";
+// +0x2c/+0x30 are unnamed pointer-sized words (style-string slot
+// @0x3bfde0 at +0x2c; name unattested, kept as pad) before
+// +0x34 "drop"; sizeof 0x38 (ff_batch9_moc11.cpp/flashforge_ui.cpp).
+class Ui_GuiderQrencode {
+public:
+    QWidget *qrcodeWidget;    // +0x00 "qrcodeWidget"
+    QWidget *qrcodeTip;       // +0x04 "qrcodeTip" (QLabel in stock UI)
+    QWidget *widget;          // +0x08 "widget"
+    QWidget *labelQrencode;   // +0x0c "labelQrencode" (QLabel)
+    QWidget *refresh;         // +0x10 "refresh" (QToolButton)
+    QWidget *noNetworkWidget; // +0x14 "noNetworkWidget"
+    QWidget *noNetwork;       // +0x18 "noNetwork" (QLabel)
+    QWidget *accountWidget;   // +0x1c "accountWidget"
+    QWidget *accountIcon;     // +0x20 "accountIcon" (QLabel)
+    QWidget *accountName;     // +0x24 "accountName" (QLabel)
+    QWidget *out;             // +0x28 "out" (QToolButton)
+    QWidget *pad_2c[2];       // +0x2c/+0x30 unnamed (name unattested)
+    QWidget *drop;            // +0x34 "drop" (QToolButton)
+    void setupUi(QWidget *);
+};
+namespace Ui {
+class GuiderQrencode : public ::Ui_GuiderQrencode {};
+} // namespace Ui
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6b7c) & vtable (_ZTV @ 0x003e6b88)
 class GuiderQrencode : public QWidget /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e6a48, super=QWidget)
@@ -17,6 +52,34 @@ public:
     // @0x006a24f8, 4B OBJECT GLOBAL sec26 (.bss) = GuiderQrencode*
     // (.symtab-verified; zero-init, decl-only in this header).
     static GuiderQrencode *instGuiderQrencode;
+    // QWidget head ends +0x14; ctor @0x242700 news 0x38 Ui struct
+    // and stores it at [this+0x14] (str r0,[r4,#20] @0x242724),
+    // then setupUi(this) @0x24281c. Sole derived member
+    // (ff_batch9_moc11.cpp gq_assert_ui +0x14, sizeof 0x18).
+    Ui::GuiderQrencode *ui; // +0x14
+    GuiderQrencode(QWidget *parent = 0);
+    ~GuiderQrencode();
+    // .symtab: base64Encode(const unsigned char*, unsigned int) @0x23fcf8
+    // (_ZN14GuiderQrencode12base64EncodeEPKhj), rsaEncrypt(std::string,
+    // std::string&) @0x241464 (_ZN14GuiderQrencode10rsaEncryptESsRSs),
+    // convertToGrayImage(const QImage&) @0x24066c.
+    QString base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len);
+    // _ZN14GuiderQrencode10rsaEncryptESsRSs: std::string, std::string&.
+    void rsaEncrypt(std::string, std::string &);
+    void convertToGrayImage(const QImage &);
+    void createQrencode();
+    void showExistOut();
+    void showUserName(bool show);
+    void showUserThum(bool show);
+    void clearUserThum();
+    void showAccountPage();
+    void showNoNetwork();
+    void registerTimeOut();
+    void on_back_clicked();
+    void on_out_clicked();
+    void on_Next_clicked();
+    void on_drop_clicked();
+    void on_refresh_clicked();
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_back_clicked()
     //   slot:   on_out_clicked()

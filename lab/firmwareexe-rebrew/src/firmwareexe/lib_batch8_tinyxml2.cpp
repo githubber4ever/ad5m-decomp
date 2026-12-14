@@ -8,6 +8,10 @@
 // DynArray/MemPoolT explicit instantiations (one tinyxml2.cpp TU).
 // -O0 -std=gnu++11 -fno-exceptions -fPIC; rows span
 // 0x0034d6a0..0x0034febc (last row 54B ends 0x0034fef2).
+// Canonical layouts (eaa5389b): StrPair in this TU below
+// (_flags +0x00/_start +0x04/_end +0x08, 12B); XMLDocument is
+// forward-declared only here (no member access in bound bodies).
+// No class-layout change here.
 // Consolidation (in place; bodies already VA-sorted, none moved):
 // XMLPrinter @0x34d6a0 first (13 ADDRESS-anchored bodies), then
 // explicit instantiations @0x34e0b0..0x34febc (56 SYMBOL-only

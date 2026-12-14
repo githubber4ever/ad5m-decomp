@@ -1,4 +1,5 @@
 
+// Canonical layout: include/classes/GuiderLevelPrint.h (SMO @0x3e0d10).
 // .symtab/.rodata evidence (.symtab-verified, no code in this skeleton):
 // _ZN16GuiderLevelPrint16staticMetaObjectE @0x3e0d10 16B OBJECT GLOBAL
 // sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8,

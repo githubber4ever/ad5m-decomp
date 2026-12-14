@@ -1,6 +1,32 @@
 #ifndef REBREW_SCAFFOLD_NETWORKETH_H
 #define REBREW_SCAFFOLD_NETWORKETH_H
 
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
+#include <QtCore/QTimer>
+#include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QPushButton>
+#include <QtGui/QWidget>
+
+// Stock Ui_NetworkEth (@0x10c7a4) is a class, not Ui:: struct:
+// _ZN13Ui_NetworkEth7setupUiEP7QDialog. Slots per setupUi ctor
+// PLT: +0x00 heatWidget QWidget, +0x04 description QLabel,
+// +0x08 title QPushButton, +0x0c label QLabel, +0x10
+// connectStatus QToolButton, +0x14 switchEth QToolButton
+// (ff_batch11_dialogs.cpp, identical offsets).
+class QToolButton;
+class Ui_NetworkEth {
+public:
+    QWidget *heatWidget;       // +0x00
+    QLabel *description;       // +0x04
+    QPushButton *title;        // +0x08
+    QLabel *label;             // +0x0c
+    QToolButton *connectStatus; // +0x10
+    QToolButton *switchEth;     // +0x14
+    void setupUi(QDialog *);
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003da920) & vtable (_ZTV @ 0x003da930)
 class NetworkEth : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003da860, super=QDialog)
@@ -17,6 +43,19 @@ public:
     // @0x006a2024, 4B OBJECT GLOBAL sec26 (.bss) = NetworkEth*
     // (.symtab-verified; zero-init, decl-only in this header).
     static NetworkEth *instNetworkEth;
+    // QDialog head ends +0x14; ctor @0x10bfac news Ui_NetworkEth
+    // -> str [this+0x14], QTimer new -> str [this+0x18]
+    // (ff_batch11_dialogs.cpp NetworkEth: ui +0x14, m_timer +0x18;
+    // changeConnectedStatus @0x10babc hops m_timer+0x18 ->
+    // Ui +0x00 heatWidget setStyleSheet). No further members.
+    Ui_NetworkEth *ui; // +0x14
+    QTimer *m_timer;   // +0x18
+    NetworkEth(QWidget *parent = 0);
+    ~NetworkEth();
+    void connectedStyle(QString ip);
+    void notConnectedStyle();
+    void changeConnectedStatus();
+    void on_switchEth_clicked();
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   changeConnectedStatus()
     //   slot:   on_switchEth_clicked()

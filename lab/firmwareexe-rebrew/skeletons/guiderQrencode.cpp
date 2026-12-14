@@ -1,4 +1,8 @@
 
+// Canonical layout: include/classes/GuiderQrencode.h (QWidget head
+// +0x14, sole member ui +0x14 Ui::GuiderQrencode* 0x38 setupUi
+// @0x242b90; ctor @0x242700; base64Encode @0x23fcf8, rsaEncrypt
+// (std::string,std::string&) @0x241464, convertToGrayImage @0x24066c).
 // .symtab evidence (no code in this skeleton): singleton already typed
 // GuiderQrencode* in ff_batch9_moc11.cpp / ff_batch7_ui2.cpp:
 // _ZN14GuiderQrencode18instGuiderQrencodeE @0x6a24f8 4B OBJECT GLOBAL

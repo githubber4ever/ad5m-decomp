@@ -316,6 +316,9 @@ FlashClient::~FlashClient()
     operator delete(this);
 }
 
+// Stock base QDialog (_ZTI10NetworkEth -> _ZTI7QDialog; canonical
+// layout ui +0x14/m_timer +0x18 in include/classes/NetworkEth.h and
+// ff_batch11_dialogs.cpp). Stub stays dtor-only (D0Ev touches no member).
 class NetworkEth {
 public:
     virtual ~NetworkEth() __attribute__((noinline));
@@ -736,10 +739,12 @@ License::~License()
     operator delete(this);
 }
 
+// Stock base QDialog (canonical ui +0x14/m_chamberSpeed +0x1c/
+// m_serial +0x20 in include/classes/SetFanDialog.h). Dtor-only stub.
 class SetFanDialog {
 public:
     virtual ~SetFanDialog() __attribute__((noinline));
-};
+}; // tail-anchor
 
 // ADDRESS: FIRMWAREEXE 0x0019a994
 // SYMBOL: _ZN12SetFanDialogD0Ev
@@ -952,10 +957,13 @@ TestQrencode::~TestQrencode()
     operator delete(this);
 }
 
+// Stock base QDialog (canonical sole member ui +0x18,
+// Ui_CompletePrintDialog @0x235b58, in
+// include/classes/CompletePrintDialog.h). Dtor-only stub.
 class CompletePrintDialog {
 public:
     virtual ~CompletePrintDialog() __attribute__((noinline));
-};
+}; // tail-anchor
 
 // ADDRESS: FIRMWAREEXE 0x00235688
 // SYMBOL: _ZN19CompletePrintDialogD0Ev
@@ -988,10 +996,13 @@ GuiderWifi::~GuiderWifi()
     operator delete(this);
 }
 
+// Stock base QWidget (canonical sole member ui +0x14,
+// Ui_GuiderQrencode @0x242b90, in
+// include/classes/GuiderQrencode.h). Dtor-only stub.
 class GuiderQrencode {
 public:
     virtual ~GuiderQrencode() __attribute__((noinline));
-};
+}; // tail-anchor
 
 // ADDRESS: FIRMWAREEXE 0x0023f6b0
 // SYMBOL: _ZN14GuiderQrencodeD0Ev
