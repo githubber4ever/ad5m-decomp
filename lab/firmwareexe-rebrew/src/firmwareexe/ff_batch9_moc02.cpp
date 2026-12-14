@@ -59,10 +59,16 @@ public:
 // data _ZL21qt_meta_data_Filament @0x3d6074 (120B): 3 private-slot
 // methods on_load_clicked/on_unload_clicked/on_clear_clicked, 0 signals
 // -- matches switch cases 0..2 and qt_metacall subtract constant 3.
-// Offset evidence (asm 0x268194): case0->on_load_clicked 0x8bd8c,
-// case1->on_unload_clicked 0x8b9f0, case2->on_clear_clicked 0x8c3b8;
-// qt_metacall @0x2681e0 calls QDialog::qt_metacall then subtracts 3
-// (0x2681b4 is qt_metacast, defined in moc_metacast.cpp).
+// Offset evidence (asm 0x268195): case0->on_load_clicked 0x8bd8d,
+// case1->on_unload_clicked 0x8b9f1, case2->on_clear_clicked 0x8c3b9
+// (Thumb LSB set on nm VAs; ADDRESS anchors above use even VAs).
+// qt_metacall @0x2681e0's canonical toml body is in moc_metacall.cpp
+// (RELOC, calls the .part.0 helper); the definition at the bottom of
+// this TU is a duplicate kept only because per-file rebrew test
+// derives the .part.0 split from it -- removing it breaks this TU's
+// two anchored rows (EXTRACT_ERROR/SIZE_MISMATCH, verified). Do not
+// "clean it up" without rebinding the moc_metacall.cpp row here.
+// qt_metacast @0x2681b4 is defined in moc_metacast.cpp.
 // Stub QObject/QWidget/QDialog add no data members at the offsets used
 // here (this-pointer only), so declared bases do not affect codegen.
 class Filament : public QDialog {
