@@ -4,9 +4,12 @@
  * (@0x22666c..0x22ab50, incl. static rtmpLogCallback @0x22715c and
  * _GLOBAL__sub_I @0x38d8c) stays a separate unmatched TU. Its 17 entries
  * below have no rebrew-functions.toml row and no // ADDRESS: anchor in
- * src/firmwareexe/ (verified 2026-12-14); matched siblings (start/stop
- * wrappers, moc @0x26f680..) live in ff_batch10_serial_free*.cpp /
- * moc_RT* TUs. librtmp pieces (amf.c etc.) are a different library TU
+ * src/firmwareexe/ (verified 2026-12-14); matched siblings
+ * (get/setIsConnect @0x226594/@0x2265b0, X264Encode @0x2265d0 in
+ * ff_batch7_net.cpp, qt_static_metacall @0x271550 in ff_batch7_moc.cpp,
+ * qt_metacast @0x271568 in moc_metacast.cpp, qt_metacall @0x271594 in
+ * moc_metacall.cpp) are already class-owned apart from these 17.
+ * librtmp pieces (amf.c etc.) are a different library TU
  * family and must not merge with this -O2 Qt TU. Bodies owned by
  * firmwareexe-firstparty-matching; moving needs rebrew source rehome. */
 
