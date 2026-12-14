@@ -28,8 +28,10 @@ namespace OSS {
 // lib_batch9_oss_ctors_def.cpp _S/_M. Field splits are sized so each
 // ctor emits the stock memcpy/move sequence; do not merge fields
 // without re-verifying every ctor in this TU (cf. the _pic sibling
-// header). _VBaseC/_VBaseM are polymorphic bases whose payload
-// follows the vptr; _VBaseC0/_VBaseM0 are vptr-only.
+// header, whose _VBaseC/_VBaseM polymorphic-base shims are live
+// there for Result/Request classes with stock _ZTV* vtables; no
+// class in this TU has a stock _ZTV* -- all are non-polymorphic
+// value types -- so no _VBase* shim is spelled here).
 // Member names below are those in the pinned upstream headers
 // (third_party/aliyun-oss-cpp-sdk/sdk/include/alibabacloud/oss/...):
 // ObjectMetaData (model/ObjectMetaData.h: userMetaData_/metaData_,
@@ -79,10 +81,6 @@ enum StorageClass { Standard, IA, Archive, ColdArchive };
 enum class InventoryFormat { NotSet, CSV };
 template<size_t N> struct _MC { uint8_t d_[N]; _MC(); _MC(const _MC&); };
 template<size_t N> struct _MM { uint8_t d_[N]; _MM(); _MM(const _MM&); _MM(_MM&&); };
-template<size_t N> class _VBaseC { public: _VBaseC(); _VBaseC(const _VBaseC&); virtual ~_VBaseC(); private: uint8_t d_[N]; };
-template<size_t N> class _VBaseM { public: _VBaseM(); _VBaseM(const _VBaseM&); _VBaseM(_VBaseM&&); virtual ~_VBaseM(); private: uint8_t d_[N]; };
-class _VBaseC0 { public: _VBaseC0(); _VBaseC0(const _VBaseC0&); virtual ~_VBaseC0(); };
-class _VBaseM0 { public: _VBaseM0(); _VBaseM0(const _VBaseM0&); _VBaseM0(_VBaseM0&&); virtual ~_VBaseM0(); };
 
 class ObjectMetaData {
 public:

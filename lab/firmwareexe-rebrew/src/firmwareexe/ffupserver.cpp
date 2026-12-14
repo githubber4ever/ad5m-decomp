@@ -226,8 +226,8 @@ int CloudClient::reportStatus(const PrinterStatus &status)
     headers.push_back("Content-Type: application/json");
     std::string url = m_baseUrl + "/printer/status";
     StatusRsp rsp;
-    std::string resp;
     std::string body;
+    std::string resp;
     PrinterStatus copy(status);
     if (generateSnapshot() == 0) {
         copy.snapshot = snapshot();
