@@ -7,12 +7,11 @@
 // bodies below in VA order. Attribution: first 10 rows bound
 // LIBRARY (file=mask.c, note "libqrencode 4.0.2 (mask.c)",
 // -O2 verification cflags: 9 EXACT + Mask_evaluateSymbol RELOC);
-// last 3 rows sourceless LIBRARY (kind=LIBRARY, no file=,
-// note "libqrencode 4.0.2", match-lib cflags -O2 -DHAVE_CONFIG_H,
-// all RELOC) -- `library bind-source --dry-run` clean for all 3
-// under their `_Mask_*` spellings below (rebrew renames: stock
-// toml name/symbol stay plain `Mask_*`; `_` avoids collision
-// with the bound rows' symbols). Do not retag as FUNCTION.
+// last 3 rows now bound LIBRARY to this TU via
+// `library bind-source` (file=mask.c, `_Mask_*` symbols below;
+// toml name stays plain `Mask_*`, `_` avoids collision with the
+// bound rows' symbols; match-lib -O2 -DHAVE_CONFIG_H cflags kept).
+// All 13 rows bound here (10 + 3). Do not retag as FUNCTION.
 // Already consolidated (stock libqrencode mask.c CU), do not merge
 // with C++ batch TUs or lib_batch7_paho_mqtt.c. Local helpers
 // Mask_calcN2/Mask_calcRunLengthH/V (inlined into

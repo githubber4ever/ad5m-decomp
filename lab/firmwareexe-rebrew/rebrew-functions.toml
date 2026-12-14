@@ -138049,7 +138049,7 @@ updated_at = "2026-12-13T08:48:30+00:00"
 ["FIRMWAREEXE.0x002d5d38"]
 name = "Mask_writeFormatInformation"
 kind = "LIBRARY"
-symbol = "Mask_writeFormatInformation"
+symbol = "_Mask_writeFormatInformation"
 status = "RELOC"
 size = 150
 note = "libqrencode 4.0.2"
@@ -138057,6 +138057,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "match"
 updated_at = "2026-12-13T08:48:30+00:00"
 similarity = 100.0
+file = "src/firmwareexe/mask.c"
 
 ["FIRMWAREEXE.0x002d5d38".verification]
 source_hash = "0ced1ec26abd7ad270781152ea3ecccfe8cd40d8f1272f5fdefa36b000bc3933"
@@ -138082,7 +138083,7 @@ measured_at = "2026-12-14T07:10:24+00:00"
 ["FIRMWAREEXE.0x002d5dd0"]
 name = "Mask_makeMask"
 kind = "LIBRARY"
-symbol = "Mask_makeMask"
+symbol = "_Mask_makeMask"
 status = "RELOC"
 size = 82
 note = "libqrencode 4.0.2"
@@ -138090,6 +138091,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "match"
 updated_at = "2026-12-13T08:48:30+00:00"
 similarity = 87.096774
+file = "src/firmwareexe/mask.c"
 
 ["FIRMWAREEXE.0x002d5dd0".verification]
 source_hash = "0ced1ec26abd7ad270781152ea3ecccfe8cd40d8f1272f5fdefa36b000bc3933"
@@ -138115,7 +138117,7 @@ measured_at = "2026-12-14T07:10:24+00:00"
 ["FIRMWAREEXE.0x002d5e24"]
 name = "Mask_mask"
 kind = "LIBRARY"
-symbol = "Mask_mask"
+symbol = "_Mask_mask"
 status = "RELOC"
 size = 206
 note = "libqrencode 4.0.2"
@@ -138123,6 +138125,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "match"
 updated_at = "2026-12-13T08:48:30+00:00"
 similarity = 91.13924
+file = "src/firmwareexe/mask.c"
 
 ["FIRMWAREEXE.0x002d5e24".verification]
 source_hash = "0ced1ec26abd7ad270781152ea3ecccfe8cd40d8f1272f5fdefa36b000bc3933"
