@@ -44,7 +44,9 @@ public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~Serial();
-    int open(const char *path, int flags);
+    // _ZN6Serial4openEPKci @0xb3568 (440B): static overload (no
+    // `this`; r0=path -> r8, canonical ff_batch10_serial_qtlog.cpp).
+    static int open(const char *path, int flags);
     int open();
     int close();
     static int close(int fd);

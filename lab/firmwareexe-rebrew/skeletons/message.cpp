@@ -1,5 +1,12 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'message.cpp'
- * Total: 13 funcs (4,056 B), unmatched: 5 funcs
+ * Total: 13 funcs (4,056 B), unmatched: 5 funcs (below). The other
+ * 8 message.cpp funcs are LIBRARY-attributed, sourceless rebrew
+ * match-lib rows (paho-mqtt-cpp 1.2.0, file=None): clear_payload
+ * 0x37a050 (144B), set_payload 0x37a0e0 (164B), copy/move ctors
+ * 0x37a1d4 (348B) / 0x37a330 (300B), MQTTAsync_message ctor
+ * 0x37ab80 (384B), get_topic 0x375db0 (100B), plus the
+ * DFLT_C_STRUCT/DFLT_RETAINED/DFLT_QOS .rodata objects. Absence
+ * here is attribution, not a gap; bodies land via match-lib.
  * Layout evidence (rebrew binary asm show): default ctor
  * _ZN4mqtt7messageC2Ev @0x37a184 copies 48B via ldm/stm x3 ->
  * sizeof(mqtt::message)==48 (0x30); buffer_ref ctor @0x37a7b0
