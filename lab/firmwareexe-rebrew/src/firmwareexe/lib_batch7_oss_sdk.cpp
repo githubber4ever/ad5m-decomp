@@ -34,6 +34,17 @@
 namespace AlibabaCloud {
 namespace OSS {
 
+// Declaration clusters below (alphabetical by class, definitions
+// interleaved in VA order after this section): model types
+// (CORSRule..GetVodPlaylistResult), HTTP types (HttpMessage/
+// HttpRequest), inventory/lifecycle (Inventory*..LifecycleRule),
+// live-channel/list types (Part/LiveChannelInfo/List*), object/
+// OSS base types (ObjectIdentifier..OssResumableBaseRequest),
+// output formats (OutputFormat), results/requests (Put*..Tag),
+// upload types (Upload*). All share this TU's single -O0
+// -fno-exceptions cflags; no cross-TU move is possible without
+// rehome/rebind (see header), so clustering is by banner only.
+
 // Upstream type (third_party/aliyun-oss-cpp-sdk
 // sdk/include/alibabacloud/oss/model/CORSRule.h, as in
 // lib_batch9_oss_methods.cpp): CORSAllowedList = std::list<std::string>
@@ -643,6 +654,7 @@ private:
     HeaderCollectionMeta m_httpMetaData; // +0x18 (24B)
 };
 
+// Object/OSS base cluster: ObjectMetaData..OssResumableBaseRequest.
 class OssBucketRequest {
 public:
     void setBucket(const std::string &v);

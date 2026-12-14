@@ -511,9 +511,14 @@ public:
     uint8_t pad5h[0x2f];
     Language_Type m_language;      // +0x2e8
 
+    // Methods defined in this TU, in VA/definition order below
+    // (0x00044910 mainUploadFileList .. 0x0005a408 on_btnPolish_clicked;
+    // initFanRunInfo @0x44cb0 is the sourceless row noted above).
     void mainUploadFileList();
     void testPrint();
+    void goHome();
     void stopRealPthread();
+    void initFanRunInfo();
     void resetIsError();
     int setPrintTimeUsed(int sec);
     void setPrintBuildTime(int sec);
@@ -522,57 +527,45 @@ public:
     int getWeightValue();
     int getTvocValue();
     int getBedRealTemp();
-    void goHome();
-    void slotConnectLost();
-    bool sendRtmpH264Frame(unsigned char *data, int len);
-    void dialogUpdateProcess(int val);
-    void setPrinterName();
-    void slot_changePrinterName();
-    void hideDynamicWaitingDialog();
-    bool getHomeCompleted();
-    void doUpdateLedStatus();
-    void clearNimLog();
-    void setOperationFilament(bool b);
-    void setPrintFileName(QString name);
-    void openVideoStream();
-    void closeVideoStream();
-    void actionVideoStream(std::string action);
-    void changeMainwindow(MainWidget w);
-    void update();
-    void on_calibration_clicked();
     int getBedTargetTemp();
     void mainAppFastUpdateStatus();
     int getMainMachineStatus();
     void setMoveMode(Move_Mode mode);
     Move_Mode getMoveMode();
+    void slotConnectLost();
     void mainStartAppClient();
     void mainAppCloseFromQrencode();
-    void emitFacadeOpenFinish(bool ok);
     void doFacadeOpenFinish(bool ok);
-    void sigCameraOpFinished(bool a, bool b);
+    bool sendRtmpH264Frame(unsigned char *data, int len);
     void cameraOpFinished(bool a, bool b);
     bool isCameraOpBusy();
     void cameraOpenDelay();
+    void dialogUpdateProcess(int val);
+    void slot_changePrinterName();
+    void hideDynamicWaitingDialog();
     void mainClearAppJobId();
     void slot_getShotPictureFromFlash();
-    void initFanRunInfo();
+    bool getHomeCompleted();
+    void doUpdateLedStatus();
     bool getOpenLed();
     void setNetworkType(NetworkType type);
     NetworkType getNetworkType();
     int getPrinterStatusManager();
     void setExtruderType(ExtruderType type);
     void updateMainwindow();
+    void clearNimLog();
     void resetPrintStatus();
     void updatePrinterName();
+    void setOperationFilament(bool b);
     void getEnableWhenWaitMovie(bool &b1, bool &b2, bool &b3, bool &b4, bool &b5, bool &b6);
     void on_top_bed_clicked();
     void on_top_bed_pressed();
     void on_top_bed_released();
-    void connectWifiSuccess();
+    void setPrintFileName(QString name);
+    void actionVideoStream(std::string action);
     void checkWifiSuccess(QString ssid);
-    void guiderCompleteGoMain();
+    void on_calibration_clicked();
     void on_drop_clicked();
-    void chooseLanguage(Language_Type lang);
     void on_btnChineseTra_clicked();
     void on_btnRussian_clicked();
     void on_btnTurkish_clicked();
@@ -586,6 +579,25 @@ public:
     void on_btnSpanish_clicked();
     void on_btnKorean_clicked();
     void on_btnPolish_clicked();
+
+    // Called from this TU but defined in their owning TUs (declared
+    // here only; do not define here -- VA bindings live there):
+    // setPrinterName/openVideoStream/closeVideoStream/
+    // guiderCompleteGoMain (ff_batch11_mainwindow.cpp),
+    // changeMainwindow (ff_batch10_ui_core.cpp),
+    // emitFacadeOpenFinish/sigCameraOpFinished (moc_main_window.cpp),
+    // update (QWidget), connectWifiSuccess/chooseLanguage
+    // (ff_batch11_mainwindow.cpp call sites below).
+    void setPrinterName();
+    void openVideoStream();
+    void closeVideoStream();
+    void changeMainwindow(MainWidget w);
+    void update();
+    void emitFacadeOpenFinish(bool ok);
+    void sigCameraOpFinished(bool a, bool b);
+    void connectWifiSuccess();
+    void guiderCompleteGoMain();
+    void chooseLanguage(Language_Type lang);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00044910
