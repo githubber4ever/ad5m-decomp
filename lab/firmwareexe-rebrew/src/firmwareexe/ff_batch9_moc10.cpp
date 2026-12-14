@@ -130,10 +130,12 @@ public:
 // reordered without updating qt_meta_data_* in the moc TU.
 // Canonical member head per ff_batch11_dialogs.cpp SetFanDialog
 // (ui +0x14, pad +0x18, m_chamberSpeed +0x1c, m_serial +0x20) and
-// its Ui::SetFanDialog (label_04 +0x04; chamber slots load ui then
-// label_04, dec/inc m_chamberSpeed, send via m_serial @0x19a3d8/
-// 0x19a5e0). Declared here (moc TU touches none of them) so the
-// class shape matches the canonical TU; no codegen change.
+// its Ui::SetFanDialog (labelChamberFan +0x04, setupUi objectName
+// "labelChamberFan" cf. print_ui.cpp:478; chamber slots load ui then
+// labelChamberFan, dec/inc m_chamberSpeed, send via m_serial
+// @0x19a3d8/0x19a5e0; ff_batch11_dialogs.cpp:1812 setText). Declared
+// here (moc TU touches none of them) so the class shape matches
+// the canonical TU; no codegen change.
 class QLabel;
 namespace Ui {
 struct SetFanDialog {
@@ -158,7 +160,10 @@ public:
     // Declared-only (canonical moc_meta_object.cpp): stock
     // _ZN12SetFanDialog16staticMetaObjectE @0x3e19e8, 16B .rodata.
     static const QMetaObject staticMetaObject;
-    Ui::SetFanDialog *ui; // +0x14
+    Ui::SetFanDialog *ui; // +0x14 (ctor str [this,#20] @0x19a9d4)
+    // +0x18: ctor strb 0,[this,#24] @0x19ab34 (1B zero-init slot,
+    // semantic name unattested in any TU/.symtab -- keep pad name,
+    // do not guess); 3B tail pad to m_chamberSpeed alignment.
     uint8_t pad_18[0x1c - 0x18];      // +0x18 (canonical ff_batch11_dialogs.cpp SetFanDialog)
     float m_chamberSpeed;   // +0x1c
     SerialObject *m_serial; // +0x20
@@ -180,6 +185,13 @@ public:
         return _id;
     }
 };
+// Offset pins (ctor @0x19a9b0: ui+0x14, strb+0x18, m_chamberSpeed+0x1c, m_serial+0x20).
+// typedef-char form: TU default cflags lack -std=gnu++11, so
+// static_assert is unavailable here (cf. ff_batch10_small.cpp pins).
+typedef char SetFanDialog_ui_at_0x14[__builtin_offsetof(SetFanDialog, ui) == 0x14 ? 1 : -1];
+typedef char SetFanDialog_m_chamberSpeed_at_0x1c[__builtin_offsetof(SetFanDialog, m_chamberSpeed) == 0x1c ? 1 : -1];
+typedef char SetFanDialog_m_serial_at_0x20[__builtin_offsetof(SetFanDialog, m_serial) == 0x20 ? 1 : -1];
+typedef char Ui_SetFanDialog_labelChamberFan_at_0x04[__builtin_offsetof(Ui::SetFanDialog, labelChamberFan) == 0x04 ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x0026d998
 // SYMBOL: _ZN12SetFanDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026d9b8

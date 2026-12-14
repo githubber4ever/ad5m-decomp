@@ -270,21 +270,26 @@ public:
     std::string m_webConsolePass; // +0x1c0
     uint8_t pad_1c4[0x4];       // +0x1c4..0x1c7
     Json::Value m_webConsoleJson; // +0x1c8
-    // +0x1e0..0x267: ff_batch9_config_str union slots, mirrored raw.
-    uint8_t m_info_str_1e0_raw[4];              // +0x1e0 std::string slot (initWebConsoleInfo @0xec878)
-    uint8_t m_info_str_1e4_raw[4];              // +0x1e4
-    uint8_t m_info_str_1e8_raw[4];              // +0x1e8
+    // +0x1e0..0x267: canonical typed view per ff_batch8_config_set.cpp
+    // (initWebConsoleInfo @0xec878 string assigns @0xec88a-8b8, int
+    // zeroes @0xec8c0-ec8dc, 200 @0xec902, "idle" @0xec910; set/getFilament
+    // @0xf2110/0xf2189 raw+0x22c). Old-ABI std::string is 4B, so offsets
+    // identical to former uint8_t[4] _raw slots; no body here accesses
+    // this span (getBootstrapUrl/setRegionDomains touch +0x268..+0x2f0).
+    std::string m_info_str_1e0;                 // +0x1e0 ("50-300 microns", config_set)
+    std::string m_info_str_1e4;                 // +0x1e4 ("Bed 0-100 ..")
+    std::string m_info_str_1e8;                 // +0x1e8 ("Nozzle 0-280 ..")
     int m_info_int_1ec[7];                      // +0x1ec..0x207
     int m_info_int_208;                         // +0x208
-    uint8_t m_info_str_20c_raw[4];              // +0x20c std::string slot (canonical m_info_str_20c)
-    uint8_t m_info_str_210_raw[4];              // +0x210 std::string slot (canonical m_info_str_210)
-    uint8_t m_info_str_214_raw[4];              // +0x214 std::string slot (canonical m_info_str_214)
+    std::string m_info_str_20c;                 // +0x20c
+    std::string m_info_str_210;                 // +0x210
+    std::string m_info_str_214;                 // +0x214
     int m_info_int_218;                         // +0x218 (=200, canonical m_info_int_218)
-    uint8_t m_info_str_21c_raw[4];              // +0x21c std::string slot ("idle", canonical m_info_str_21c)
+    std::string m_info_str_21c;                 // +0x21c ("idle", canonical m_info_str_21c)
     int m_info_int_220;                         // +0x220
-    uint8_t m_info_str_224_raw[4];              // +0x224
+    std::string m_info_str_224;                 // +0x224
     int m_filamentType;                         // +0x228
-    uint8_t m_filament_raw[4];                  // +0x22c
+    std::string m_filament;                     // +0x22c (canonical m_filament, config_set)
     Json::Value m_filamentConfigJson;           // +0x230
     std::string m_userName;                     // +0x248
     std::string m_userImage;                    // +0x24c
@@ -322,6 +327,8 @@ public:
 #include <stddef.h>
 typedef char Config_m_extruderCalibrationValue_at_0x40[__builtin_offsetof(Config, m_extruderCalibrationValue) == 0x40 ? 1 : -1];
 typedef char Config_m_cmdLastMsgId_at_0xa8[__builtin_offsetof(Config, m_cmdLastMsgId) == 0xa8 ? 1 : -1];
+typedef char Config_m_info_str_1e0_at_0x1e0[__builtin_offsetof(Config, m_info_str_1e0) == 0x1e0 ? 1 : -1];
+typedef char Config_m_filament_at_0x22c[__builtin_offsetof(Config, m_filament) == 0x22c ? 1 : -1];
 typedef char Config_m_filamentConfigJson_at_0x230[__builtin_offsetof(Config, m_filamentConfigJson) == 0x230 ? 1 : -1];
 typedef char Config_m_platformAppUrl_at_0x268[__builtin_offsetof(Config, m_platformAppUrl) == 0x268 ? 1 : -1];
 typedef char Config_m_lastDomainSyncMs_at_0x288[__builtin_offsetof(Config, m_lastDomainSyncMs) == 0x288 ? 1 : -1];

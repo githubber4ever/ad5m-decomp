@@ -492,4 +492,24 @@ ffsdk::FileHandle::~FileHandle()
     }
 }
 
+// Offset pins for canonical layouts above (typedef-char form).
+// Evidence: FileInfo copy/move @0x275540/0x2776d0 (size+4/name+0xc/
+// user+0x10); CommServer ctor @0x2724f0 (mode+4/new Mutex+8/
+// listener0+0xc); NetworkSocket ctor @0x27aab0 (socketFd+4/Mutex+8);
+// FileHandle ctor @0x2a2cec (autoClose+4); FileManager dtor @0x273c4e
+// (thread+4); AsyncEntryListParam entryList @0x274c8c (dir+4/filter+8,
+// b0/b1/b2 keep offset names -- no semantic names in .symtab).
+typedef char FileInfo_size_at_0x04[__builtin_offsetof(FileInfo, size) == 0x04 ? 1 : -1];
+typedef char FileInfo_name_at_0x0c[__builtin_offsetof(FileInfo, name) == 0x0c ? 1 : -1];
+typedef char FileInfo_user_at_0x10[__builtin_offsetof(FileInfo, user) == 0x10 ? 1 : -1];
+typedef char CommServer_m_mode_at_0x04[__builtin_offsetof(CommServer, m_mode) == 0x04 ? 1 : -1];
+typedef char CommServer_m_mutex_at_0x08[__builtin_offsetof(CommServer, m_mutex) == 0x08 ? 1 : -1];
+typedef char CommServer_m_listener_at_0x0c[__builtin_offsetof(CommServer, m_listener) == 0x0c ? 1 : -1];
+typedef char NetworkSocket_m_socketFd_at_0x04[__builtin_offsetof(NetworkSocket, m_socketFd) == 0x04 ? 1 : -1];
+typedef char NetworkSocket_m_mutex_at_0x08[__builtin_offsetof(NetworkSocket, m_mutex) == 0x08 ? 1 : -1];
+typedef char FileHandle_m_autoClose_at_0x04[__builtin_offsetof(FileHandle, m_autoClose) == 0x04 ? 1 : -1];
+typedef char FileManager_m_thread_at_0x04[__builtin_offsetof(FileManager, m_thread) == 0x04 ? 1 : -1];
+typedef char AsyncEntryListParam_dir_at_0x04[__builtin_offsetof(AsyncEntryListParam, dir) == 0x04 ? 1 : -1];
+typedef char AsyncEntryListParam_filter_at_0x08[__builtin_offsetof(AsyncEntryListParam, filter) == 0x08 ? 1 : -1];
+
 } // namespace ffsdk

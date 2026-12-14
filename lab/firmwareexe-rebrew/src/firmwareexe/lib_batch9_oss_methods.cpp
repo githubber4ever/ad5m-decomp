@@ -941,5 +941,16 @@ void AlibabaCloud::OSS::Tagging::addTag(const Tag &v)
     m_tags_.push_back(v);
 }
 
+// Size pins only: protected/private members cannot be
+// offsetof'd outside their class in C++11; their offsets are
+// already pinned by the RELOC bodies above (e.g. ServiceRequest
+// setTransferProgress @0x2dd6fc stores at +0x1c, OssRequest
+// bucket/key via Bucket()/Key() @0x2dc428/0x2dc4f4). Typedef-char
+// form (TU lacks -std=gnu++11 static_assert per-row).
+typedef char ServiceRequest_size_must_be_0x30[sizeof(ServiceRequest) == 0x30 ? 1 : -1];
+typedef char OssRequest_size_must_be_0x38[sizeof(OssRequest) == 0x38 ? 1 : -1];
+typedef char OssObjectRequest_size_must_be_0x40[sizeof(OssObjectRequest) == 0x40 ? 1 : -1];
+typedef char TransferProgress_size_must_be_0x14[sizeof(TransferProgress) == 0x14 ? 1 : -1];
+
 } // namespace OSS
 } // namespace AlibabaCloud
