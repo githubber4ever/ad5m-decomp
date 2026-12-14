@@ -93,7 +93,8 @@ public:
     void *m_pair90[2];              // +0x90..+0x97
     void *m_pair98[2];              // +0x98..+0x9f
     void *m_pairA0[2];              // +0xa0..+0xa7
-    QFile m_file;                   // +0xa8..+0xb3
+    QFile m_file;                   // +0xa8..+0xaf (8B Qt4 head: vptr+d_ptr)
+    uint32_t pad_after_file;        // +0xb0..+0xb3 (ServerListener word; was folded into QFile)
     QTimer *m_timerA;               // +0xb4
     QTimer *m_timerB;               // +0xb8
     int m_heatBeatValue;            // +0xbc

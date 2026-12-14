@@ -50,6 +50,15 @@ public:
         virtual void deviceEvent(const DeviceEvent &event);
         virtual int cmd_default(const std::string &ip, int port,
                                 const std::string &cmd, std::string &rsp);
+        // NOTE: no m_a/m_b data members declared here (cf.
+        // ffsdk_CommServer_CommListener.h canonical standalone
+        // spelling, sizeof 0x0c with m_a@+0x04/m_b@+0x08 per ctor
+        // @0x2723c4). This header is ServerListener's secondary-base
+        // spelling: inheriting the 12B standalone layout would push
+        // ServerListener's tail +8 (vptr@+0x08 then m_a@+0x0c would
+        // duplicate m_listenerWord0c/+0x10). Canonical derived TU
+        // (polar_flash_client.cpp) keeps the base vptr-only and
+        // spells those slots as ServerListener members.
     };
     CommServer();
     virtual ~CommServer();
