@@ -35,7 +35,7 @@
 // -O2 -std=gnu++11 -fno-exceptions. Bodies unchanged.
 // ~token 0x003763c8: body below carries ADDRESS/SYMBOL annotations
 // and byte-matches RELOC 18/18B, but its rebrew-functions.toml row
-// stays sourceless LIBRARY: match-lib created the row named by the
+// stays sourceless library row: match-lib created the row named by the
 // mangled symbol (_ZN4mqtt5tokenD0Ev, note "paho-mqtt-cpp 1.2.0"),
 // and `rebrew source register` refuses it ("names
 // '_ZN4mqtt5tokenD0Ev'; use source rename") while rename rejects
