@@ -58,6 +58,37 @@ def _has_binutils():
     return all(shutil.which(CROSS + tool) for tool in ('gcc', 'objcopy', 'readelf', 'nm', 'ld', 'objdump'))
 
 
+class EnvTailTests(unittest.TestCase):
+    # Pure-Python verify (no cross toolchain): must not be skipped with
+    # HostResumeTests when Linaro binutils are unavailable.
+    def test_env_tail_default_rejects_nonzero(self):
+        # _verify_env default must use stock 1 MiB partition size; omitting
+        # partition_size must not silently skip the non-zero-tail check.
+        import importlib.util
+        import struct as _struct
+        import zlib
+
+        spec = importlib.util.spec_from_file_location(
+            'stock_disk_image_env', ROOT / 'tools/build/build-stock-disk-image.py')
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'env.img'
+            slot = bytearray(mod.ENV_REDUND_SLOT_SIZE)
+            slot[4] = 1
+            _struct.pack_into('<I', slot, 0, zlib.crc32(bytes(slot[5:])) & 0xFFFFFFFF)
+            tail_size = 1024 * 1024 - mod.ENV_REDUND_SLOT_SIZE
+            path.write_bytes(bytes(slot) + b'\xff' + bytes(tail_size - 1))
+            with path.open('rb') as fh:
+                with self.assertRaises(ValueError):
+                    mod._verify_env(fh, 0, 'env')
+            # Unknown label without explicit size must fail loud.
+            with path.open('rb') as fh:
+                with self.assertRaises(ValueError):
+                    mod._verify_env(fh, 0, 'env-typo')
+
+
 @unittest.skipUnless(_has_binutils(), 'pinned Linaro 5.3.1 compiler+binutils required')
 class HostResumeTests(unittest.TestCase):
     def test_late_reset_hook_bytes_and_dependencies(self):
@@ -89,29 +120,6 @@ class HostResumeTests(unittest.TestCase):
             self.assertEqual((out / 'unwind.bin').read_bytes()[4:8], bytes.fromhex('b0b0a880'))
             symbols = subprocess.check_output([CROSS + 'nm', '-S', out / 'late.o'], text=True)
             self.assertRegex(symbols, r'00000000 00000004 B standby_counter_frequency')
-
-    def test_env_tail_default_rejects_nonzero(self):
-        # _verify_env default must use stock 1 MiB partition size; omitting
-        # partition_size must not silently skip the non-zero-tail check.
-        import importlib.util
-        import struct as _struct
-        import zlib
-
-        spec = importlib.util.spec_from_file_location(
-            'stock_disk_image_env', ROOT / 'tools/build/build-stock-disk-image.py')
-        assert spec is not None and spec.loader is not None
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / 'env.img'
-            slot = bytearray(mod.ENV_REDUND_SLOT_SIZE)
-            slot[4] = 1
-            _struct.pack_into('<I', slot, 0, zlib.crc32(bytes(slot[5:])) & 0xFFFFFFFF)
-            tail_size = 1024 * 1024 - mod.ENV_REDUND_SLOT_SIZE
-            path.write_bytes(bytes(slot) + b'\xff' + bytes(tail_size - 1))
-            with path.open('rb') as fh:
-                with self.assertRaises(ValueError):
-                    mod._verify_env(fh, 0, 'env')
 
     def test_instruction_bytes_and_interworking(self):
         with tempfile.TemporaryDirectory() as folder:

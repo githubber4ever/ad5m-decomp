@@ -460,7 +460,11 @@ def _verify_env(fh, lba: int, label: str, partition_size: int | None = None) -> 
     # Default to the stock 1 MiB env partition size so the non-zero-tail
     # check below cannot be silently skipped by omitting partition_size.
     if partition_size is None:
-        partition_size = PARTITION_BY_NAME[label][2] if label in PARTITION_BY_NAME else ENV_REDUND_SLOT_SIZE * 8
+        if label not in PARTITION_BY_NAME:
+            raise ValueError(
+                f"{label} at LBA {lba}: unknown env partition label, pass partition_size explicitly"
+            )
+        partition_size = PARTITION_BY_NAME[label][2]
     fh.seek(lba * SECTOR_SIZE)
     slot = fh.read(ENV_REDUND_SLOT_SIZE)
     if len(slot) != ENV_REDUND_SLOT_SIZE:
@@ -631,6 +635,10 @@ def verify_disk_image(disk_path: Path, run_sgdisk: bool = True) -> dict[str, obj
         pesz = int(pri_hdr["sizeof_partition_entry"])
         fh.seek(int(pri_hdr["partition_entries_lba"]) * SECTOR_SIZE)
         pri_entries = fh.read(npe * pesz)
+        if len(pri_entries) != npe * pesz:
+            raise ValueError(
+                f"Primary GPT entries truncated: got {len(pri_entries)} B, expected {npe * pesz} B"
+            )
         pri_entries_crc = zlib.crc32(pri_entries) & 0xFFFFFFFF
         if pri_entries_crc != pri_hdr["partition_array_crc32"]:
             raise ValueError(
@@ -670,6 +678,10 @@ def verify_disk_image(disk_path: Path, run_sgdisk: bool = True) -> dict[str, obj
 
         fh.seek(LBA_BACKUP_GPT_ENTRIES * SECTOR_SIZE)
         bak_entries = fh.read(npe * pesz)
+        if len(bak_entries) != npe * pesz:
+            raise ValueError(
+                f"Backup GPT entries truncated: got {len(bak_entries)} B, expected {npe * pesz} B"
+            )
         bak_entries_crc = zlib.crc32(bak_entries) & 0xFFFFFFFF
         if bak_entries_crc != bak_hdr["partition_array_crc32"]:
             raise ValueError(
