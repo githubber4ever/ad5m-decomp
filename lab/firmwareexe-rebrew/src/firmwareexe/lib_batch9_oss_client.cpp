@@ -9,6 +9,19 @@
 // match-lib LIBRARY rows, no file binding) and interleaved Async
 // lambda bodies (e.g. @0x002e01e4) are likewise sourceless LIBRARY
 // rows, so the 131 bound VAs are ordered but not gap-free.
+// Six further anchors in this TU have no toml rows yet (binding
+// them needs rebrew metadata/intake, out of scope here; cf.
+// print_ui.cpp 0x0013b0bc stale row): GetObject(shared_ptr)
+// @0x002df3e0, GetObject(file) @0x002df4e0, GeneratePresignedUrl
+// x3 @0x002dfc94/@0x002dfcd0/@0x002dfd1c, GetObjectByUrl(url,file)
+// @0x002dfe4c -- upstream OssClient.cc bodies, -O0 flags above.
+// Verified 2026-12-14 via explicit --symbol/--va/--size test:
+// presigned x3 RELOC 100%; the three lambda parents NEAR_MATCHING
+// (sole diff = local std::function ctor BL offset, no reloc in
+// stock or candidate; lambda bodies themselves RELOC 100%).
+// File-level `rebrew test <this .cpp>` falls back to project -O2
+// (no -std=gnu++11) and fails to compile; use `rebrew test --all`
+// (131/131 RELOC) or VA/explicit-symbol tests.
 // Print initPrintStep/trim in print_ui.cpp stay bound to ff_batch10_ui_core.cpp pending rehome.
 #include <stdint.h>
 #include <stddef.h>
