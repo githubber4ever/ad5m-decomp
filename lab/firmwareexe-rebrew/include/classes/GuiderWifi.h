@@ -9,6 +9,7 @@
 #include <QtGui/QToolButton>
 #include <cstdint>
 #include <list>
+#include <string>
 
 namespace WIFINAMESPACE {
 struct wifi_ap_t {               // sizeof 0x14 (28B list alloc = 8B node hdr + 20B payload @0xd4dfa)

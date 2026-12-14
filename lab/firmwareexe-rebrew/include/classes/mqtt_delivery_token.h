@@ -3,6 +3,8 @@
 
 #include "mqtt_token.h"
 
+#include <memory>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e600, 12B OBJECT sec22
 // (.data.rel.ro)) & vtable (_ZTVN4mqtt14delivery_tokenE @ 0x0069e638,
 // 68B OBJECT sec22 (.data.rel.ro); weak, header+15 slots, no
