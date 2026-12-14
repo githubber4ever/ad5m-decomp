@@ -637,9 +637,14 @@ void NetworkWifi::openOneLabelDialog(QString text)
 // SYMBOL: _ZN11NetworkWifi18hideOneLableDialogEv
 void NetworkWifi::hideOneLableDialog()
 {
-    // Stock networkWifi.cpp TU: instNetworkWifi sits 16B after the
-    // file-local ICON_PATH QString in .bss (0x6a1e1c -> 0x6a1e2c);
-    // reference encodes the load as [ICON_PATH,#16].
+    // Stock networkWifi.cpp TU: instNetworkWifi (_ZN11NetworkWifi15instNetworkWifiE
+    // @0x6a1e2c, 4B GLOBAL .bss sec26) sits 16B after the file-local
+    // ICON_PATH QString (_ZL9ICON_PATH @0x6a1e1c, 4B LOCAL .bss);
+    // reference encodes the load as [ICON_PATH,#16]. Load-bearing:
+    // spelling via the typed static emits [inst,#0] (93/94B NEAR,
+    // verified rebrew test --instructions) vs stock relocation;
+    // keep the ICON_PATH-relative form until rebrew can prove the
+    // two symbols adjacent (they are, per .symtab above).
     NetworkWifi **instSlot = reinterpret_cast<NetworkWifi **>(reinterpret_cast<char *>(&ICON_PATH) + 16);
     if (*instSlot == 0)
         return;
