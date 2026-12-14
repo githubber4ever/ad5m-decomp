@@ -12,7 +12,10 @@
 // "must compile one unambiguous definition of '<name>'" while
 // the sibling body stays in lib_batch7_zlib_minizip.c, and that
 // file is outside this TU's scope; the five-function zutil.c TU
-// therefore stays split until both files move together.
+// therefore stays split until both files move together. (Short-
+// name `source rehome` exists for C++ TUs -- see main_window.cpp --
+// but writes rebrew-functions.toml, outside this lane's writable
+// scope, and zutil siblings also need the sibling bodies moved.)
 
 // ADDRESS: FIRMWAREEXE 0x002a61fc
 // SYMBOL: zlibCompileFlags

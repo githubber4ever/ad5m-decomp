@@ -23,13 +23,13 @@
 // duplicates and no VA collision with any sibling TU, and all 212
 // rows bound here share the single -O0 -fno-exceptions cflags
 // above, so no internal reorder/merge is needed; moving ctors/dtors
-// to/from sibling lib_batch* OSS TUs would need rehome/rebind,
-// which still refuse C++/.cpp bindings (rehome dry-run against the
-// defining file itself fails with "does not define
-// MainWindow::startOpenShotPicture"; rebind refuses .cpp targets:
-// "replacement is outside the target/shared source discovery
-// roots"), so the split is retained. Do not merge with the -O2 Qt
-// first-party TUs.
+// to/from sibling lib_batch* OSS TUs would need rehome/rebind.
+// Short-name rehome form dry-runs for C++ methods in this TU family
+// (see main_window.cpp same-file no-op probe), but a real rehome
+// writes rebrew-functions.toml -- outside this lane's writable
+// scope -- and rebind refuses .cpp targets ("replacement is
+// outside the target/shared source discovery roots"), so the split
+// is retained. Do not merge with the -O2 Qt first-party TUs.
 
 namespace AlibabaCloud {
 namespace OSS {

@@ -17,6 +17,14 @@
 // flashforge_ui.cpp residuals stay in their own TUs — rejoining
 // needs rebinding file= entries in rebrew-functions.toml (outside
 // this lane's writable scope) and must not merge -O0 with -O2.
+// NetworkEth moc @0x26aeb8: unanchored copy below sits in VA order
+// after CloudSliceProgressDialog app bodies, before NetworkStatic
+// moc @0x26b038 (bound here, RELOC 118/118B under this TU's flags);
+// bound anchor + EXACT verdict stay in ff_batch9_moc14.cpp (default
+// -O2, no -ffunction-sections) -- this TU's flags do not reproduce
+// 0x26aeb8 bytes (`rebrew test --va` STUB, IPA clone renumbering).
+// Short-name `source rehome` dry-runs to here but writes the toml
+// (out of scope) and must move 0x26aea8 .part.1 with it.
 #include <QtCore/QCoreApplication>
 #include <QtCore/QEvent>
 #include <QtCore/QFile>
@@ -2037,9 +2045,10 @@ void CloudSliceProgressDialog::on_btn_cancel_clicked()
 // ff_batch9_moc14.cpp under default -O2: verified 2026-12-14
 // that this TU's -ffunction-sections/StagedQt flags do not
 // reproduce 0x26aeb8 bytes via rebrew test --va (different
-// IPA/IPRA clone), and rehome refuses C++ methods, so this
-// unanchored copy is consolidation-in-place only, not the
-// bound definition. Do not add ADDRESS here.) ---
+// IPA/IPRA clone); short-name rehome dry-runs here but is
+// toml-scoped (out of this lane) + must move .part.1 together,
+// so this unanchored copy is consolidation-in-place only, not
+// the bound definition. Do not add ADDRESS here.) ---
 void NetworkEth::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

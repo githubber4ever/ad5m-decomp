@@ -3,16 +3,23 @@
 // adjacent to NetworkStatic moc @0x26b038; .symtab order .part.1
 // @0x26aea8 < qt_static_metacall @0x26aeb8 < qt_metacast @0x26aec0 <
 // qt_metacall @0x26aeec). Kept as single-anchor TU because rebrew
-// stored binding (file=, above) still names this file:
-// `source rehome` refuses C++ methods here ("does not define
-// NetworkEth::qt_static_metacall" even same-file) and an ADDRESS
-// anchor in dialogs TU errors "conflicts with stored binding".
+// stored binding (file=, above) names 0x26aea8/0x26aeb8 to this file
+// and per-row cflags are default -O2 (no -ffunction-sections, no Qt
+// includes), unlike dialogs (-O2 -ffunction-sections + staged Qt) and
+// moc_metacast (-ffunction-sections): rebrew test --va for 0x26aeb8
+// from dialogs emits IPA-clone bytes, not the stock 8B.
+// `source rehome` short-name form (0x26aeb8=<dialogs>:qt_static_metacall)
+// dry-runs, but a real rehome writes rebrew-functions.toml -- outside
+// this lane's writable scope -- and the two rows share one symbol
+// (0x26aeb8 + .part.1) so they move together or not at all. Headline
+// "refuses C++ methods" no longer holds for the short-name form.
+// Removing this TU needs a toml-scoped rehome (both rows) + dialogs
+// flag alignment reproducing EXACT 8B + .part.1 RELOC.
 // Anchor + stub hierarchy below retain EXACT 8B + RELOC .part.1
 // under default -O2 (no -ffunction-sections); dialogs copy is
 // unanchored duplicate (same pattern as former qt_metacall dup)
 // and was verified NOT byte-identical under dialogs flags.
-// Removing this TU needs rehome C++ fix + moc_metacast flag
-// alignment. Layout evidence: _ZTI10NetworkEth @0x3da920 base
+// Layout evidence: _ZTI10NetworkEth @0x3da920 base
 // _ZTI7QDialog, _ZTV @0x3da930 slots metaObject 0x26ae94 /
 // qt_metacast 0x26aec0 / qt_metacall 0x26aeec / D1 0x10bdd8 /
 // D0 0x10bf90; qt_meta_data @0x3da8ac (2 methods, 0 signals).

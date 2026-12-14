@@ -42,7 +42,9 @@
 // this header warns against. checkUpdate likewise splits: this TU
 // holds 0x2cb9b0, ff_batch8_ffsdk2.cpp holds 0x2cb94c (both
 // UpdateServerImpl::checkUpdate overloads, contiguous VAs in stock
-// UpdateServerImpl.cpp). Bodies stay put; no VA moved.
+// UpdateServerImpl.cpp). Bodies stay put; no VA moved. Real rehome
+// (short-name form dry-runs; qualified/mangled forms refuse) writes
+// rebrew-functions.toml, outside this lane's writable scope.
 
 namespace ffsdk {
 
