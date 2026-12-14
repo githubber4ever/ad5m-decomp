@@ -1,7 +1,14 @@
 #ifndef REBREW_SCAFFOLD_SSIO_MESSAGE_H
 #define REBREW_SCAFFOLD_SSIO_MESSAGE_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003b6090) & vtable (_ZTV @ 0x00000000)
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003b6090, 8B .rodata, no base) &
+// vtable (_ZTV @ 0x00000000 -- none: abstract base, no _ZTVN4ssio7messageE
+// in .symtab; derived _ZTVN4ssio{11int,14double,14string,object}_messageE
+// @0x3b6430/0x3b6468/0x3b64a0/0x3b64d8, 52B each, hold the 11-slot virtual
+// order D1/D0/get_bool/get_int/get_double/get_string/get_binary/
+// get_vector-const/get_vector/get_map-const/get_map -- see
+// ssio_int_message.h etc. Base getters are the virtual defaults those
+// slots fall back to; canonical declarations in ff_batch10_ssio.cpp.)
 class ssio::message {
 public:
     // --- Discovered methods (.symtab) ---
