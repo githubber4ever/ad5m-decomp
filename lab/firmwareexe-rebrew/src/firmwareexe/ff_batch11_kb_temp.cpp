@@ -891,7 +891,7 @@ public:
     QToolButton *m_letterBtns[26];
     QToolButton *m_specialBtns[9];
     QString m_text;               // +0xac
-    QString m_unkB0;              // +0xb0: ctor QString arg, released in ~Keyboard (0xe6e04/0xe597c)
+    QString m_initText;           // +0xb0: ctor QString arg2, released in ~Keyboard (0xe6e04/0xe597c; keyboard_ui.cpp canonical)
     uint32_t m_unkB4;             // +0xb4: zero-init in ctor (0xe6f7a)
     bool m_unkB8;                 // +0xb8: zero-init in ctor (0xe70be)
     bool m_hidePasswd;            // +0xb9: ctor bool arg1, read in del/get_key_letter (0xe53e4/0xe64b4)
@@ -948,7 +948,7 @@ typedef char kb11_assert_kb_displayMode[(offsetof(Keyboard, m_displayMode) == 0x
 typedef char kb11_assert_kb_letterBtns[(offsetof(Keyboard, m_letterBtns) == 0x20) ? 1 : -1];
 typedef char kb11_assert_kb_specialBtns[(offsetof(Keyboard, m_specialBtns) == 0x88) ? 1 : -1];
 typedef char kb11_assert_kb_text[(offsetof(Keyboard, m_text) == 0xac) ? 1 : -1];
-typedef char kb11_assert_kb_unkB0[(offsetof(Keyboard, m_unkB0) == 0xb0) ? 1 : -1];
+typedef char kb11_assert_kb_initText[(offsetof(Keyboard, m_initText) == 0xb0) ? 1 : -1];
 typedef char kb11_assert_kb_unkB4[(offsetof(Keyboard, m_unkB4) == 0xb4) ? 1 : -1];
 typedef char kb11_assert_kb_unkB8[(offsetof(Keyboard, m_unkB8) == 0xb8) ? 1 : -1];
 typedef char kb11_assert_kb_hidePasswd[(offsetof(Keyboard, m_hidePasswd) == 0xb9) ? 1 : -1];

@@ -497,13 +497,13 @@ public:
     void *d_ptr;                    // +0x04 (QObject::d_ptr)
     ffsdk::Mutex pad_mtx0;          // +0x08 (unnamed Mutex slot)
     ffsdk::Mutex m_openMutex;       // +0x20 (camera_ui.cpp; locks +0x98 byte)
-    ffsdk::Mutex pad_mtx2;          // +0x38 (unnamed Mutex slot)
+    ffsdk::Mutex m_shotMutex;       // +0x38 (ff_batch8_singletons.cpp: doShotPicture MutexLocker @0x231f1e)
     ffsdk::Mutex pad_mtx3;          // +0x50 (unnamed Mutex slot)
     ffsdk::Mutex m_runningMutex;    // +0x68 (camera_ui.cpp)
-    ffsdk::Mutex pad_mtx5;          // +0x80 (unnamed Mutex slot)
+    ffsdk::Mutex m_shotThreadMutex; // +0x80 (ff_batch8_singletons.cpp: startShotPictureThread MutexLocker @0x231a0e)
     bool m_cameraRunning;           // +0x98 (ctor strb 0 under m_runningMutex)
     uint8_t pad_99[0x02];           // +0x99..+0x9a
-    bool m_flag9b;                  // +0x9b (ctor strb 0; ff_batch9_final_o2.cpp canonical)
+    bool m_shotThreadStarted;       // +0x9b (ff_batch8_singletons.cpp: startShotPictureThread flag @0x231a18)
     CameraBase *m_control;          // +0x9c (new CameraControl; CameraBase* view here)
 
     void closeCamera() throw();
@@ -645,7 +645,9 @@ typedef char f8_assert_cf_mtx0[(offsetof(CameraFacade, pad_mtx0) == 0x08) ? 1 : 
 typedef char f8_assert_cf_open[(offsetof(CameraFacade, m_openMutex) == 0x20) ? 1 : -1];
 typedef char f8_assert_cf_running[(offsetof(CameraFacade, m_runningMutex) == 0x68) ? 1 : -1];
 typedef char f8_assert_cf_camRunning[(offsetof(CameraFacade, m_cameraRunning) == 0x98) ? 1 : -1];
-typedef char f8_assert_cf_flag9b[(offsetof(CameraFacade, m_flag9b) == 0x9b) ? 1 : -1];
+typedef char f8_assert_cf_shotStarted[(offsetof(CameraFacade, m_shotThreadStarted) == 0x9b) ? 1 : -1];
+typedef char f8_assert_cf_shotMutex[(offsetof(CameraFacade, m_shotMutex) == 0x38) ? 1 : -1];
+typedef char f8_assert_cf_shotThreadMutex[(offsetof(CameraFacade, m_shotThreadMutex) == 0x80) ? 1 : -1];
 typedef char f8_assert_cf_control[(offsetof(CameraFacade, m_control) == 0x9c) ? 1 : -1];
 typedef char f8_assert_cf_size[(sizeof(CameraFacade) == 0xa0) ? 1 : -1];
 typedef char f8_assert_gw_heat[(offsetof(GuiderWifi::Ui, heatWidget) == 0x00) ? 1 : -1];
