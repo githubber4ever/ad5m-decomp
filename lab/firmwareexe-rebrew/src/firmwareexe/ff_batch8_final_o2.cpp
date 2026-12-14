@@ -310,8 +310,11 @@ void ShowFileList::refreshCheckBox(int idx, const QString &name)
     m_checkBox[idx]->setVisible(true);
 }
 
-// ADDRESS: FIRMWAREEXE 0x00067bec
-// SYMBOL: _ZN12ShowFileList16DatetimeToStringEl
+// DatetimeToString @0x00067bec (244B, thumb 0x67bed) has no
+// rebrew-functions.toml row yet, so no anchor here: an anchor
+// without a row makes rebrew test emit a lint error plus SKIP.
+// Add the anchor only together with its toml row via rebrew
+// verify/promote, never by hand-editing the toml file.
 QString ShowFileList::DatetimeToString(long datetime)
 {
     time_t tt = (time_t)datetime;
