@@ -307,7 +307,6 @@ private:
     std::string indentation_; // +0x18
 };
 
-class BuiltStyledStreamWriter;
 // True StreamWriter-derived layout (lib_batch8_jsoncpp.cpp twin):
 // _ZTIN12AlibabaCloud3OSS4Json23BuiltStyledStreamWriterE @0x69dedc
 // OBJECT 12 .data.rel.ro = {vptr 0x6a1508, name _ZTS...@0x623234,
@@ -379,9 +378,6 @@ public:
         virtual CharReader *newCharReader() const = 0;
     };
 };
-
-// StreamWriter (with sout_ @+0x04) is declared above alongside
-// BuiltStyledStreamWriter, whose ZTI base edge requires it.
 
 class StreamWriterBuilder : public StreamWriter::Factory {
 public:

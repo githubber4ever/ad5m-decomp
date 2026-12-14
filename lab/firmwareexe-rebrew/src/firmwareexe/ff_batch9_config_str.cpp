@@ -141,7 +141,6 @@ public:
     int toInt(bool *ok = 0, int base = 10) const;
 };
 
-class QTextStreamPrivate;
 class QTextStream {
     char storage[8]; // 8B: stock QDebug::Stream alloc 24B (buffer +8, ref +12, type +16, space +20) proves ts is 8B; cf. ff_batch7_net.cpp storage[8]
 public:
@@ -1273,8 +1272,6 @@ public:
     Config *m_cfg; // +0x00
     Config *configFile();
 };
-extern GetConfigFile *getConfigFile();
-
 class MainWindow {
 public:
     // Canonical vs polar_flash_client.cpp:81 (same names/offsets).
