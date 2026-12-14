@@ -12,7 +12,27 @@ try:
 except ModuleNotFoundError as _elf_error:
     if _elf_error.name != 'elftools':
         raise
-    ELFFile = None  # type: ignore[assignment]
+    # A venv python may miss pyelftools while the system python3 provides it
+    # (e.g. /usr/lib/python3/dist-packages). Retry from well-known system
+    # site-packages so `make test-release` (venv pytest) runs this gate
+    # instead of silently skipping (cf. test_stock_build_id.py).
+    import importlib.util as _ilu
+    import sys as _sys
+    if _ilu.find_spec('elftools') is None:
+        for _candidate in (
+                f'/usr/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages',
+                f'/usr/lib/python{_sys.version_info.major}/dist-packages',
+                f'/usr/local/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages',
+                '/usr/lib/python3/dist-packages'):
+            if _candidate not in _sys.path and Path(_candidate, 'elftools').is_dir():
+                _sys.path.append(_candidate)
+                break
+    try:
+        from elftools.elf.elffile import ELFFile
+    except ModuleNotFoundError as _retry_error:
+        if _retry_error.name != 'elftools':
+            raise
+        ELFFile = None  # type: ignore[assignment]
 
 ROOT = Path(__file__).resolve().parents[2]
 
