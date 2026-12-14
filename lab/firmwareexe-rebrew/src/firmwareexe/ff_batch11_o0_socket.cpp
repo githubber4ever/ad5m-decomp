@@ -28,8 +28,13 @@
 // 0x00279b48, 976B).
 // Attribution: socketThread is first-party ffsdk FUNCTION (toml
 // kind=FUNCTION bound to this file), never LIBRARY. The vector<
-// pthread_t> weak cluster at 0x279f18+ is libstdc++ LIBRARY in
-// toml, not bound here; do not match-lib 0x279b48.
+// pthread_t> weak cluster at 0x279f18+ (C1/C2 0x279f18, D1/D2
+// 0x279f34, size 0x279f6c, ix 0x279f8c, begin 0x279ff0, clear
+// 0x279fac; nm -S verified) has no toml row and is not bound here:
+// libstdc++ LIBRARY by symbol, left for `rebrew match-lib
+// --archive <libstdc++.a> --apply` (dry-run flags only _Sp_counted/
+// ctype matches, not this vector cluster). Do not match-lib
+// 0x279b48.
 
 
 namespace ffsdk {

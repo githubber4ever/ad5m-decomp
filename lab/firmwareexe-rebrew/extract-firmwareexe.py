@@ -181,8 +181,12 @@ def _extract_from_tar_bytes(data: bytes, _depth: int = 0) -> bytes:
             fh = tf.extractfile(member)
             if fh is None:
                 continue
+            # Read fully and close before recursing so no reader is held
+            # across the nested call.
+            nested = _read_capped(fh, member.name)
+            fh.close()
             try:
-                return _extract_from_tar_bytes(_read_capped(fh, member.name), _depth + 1)
+                return _extract_from_tar_bytes(nested, _depth + 1)
             except Exception as exc:  # noqa: BLE001 - record and try next
                 nested_errors.append(f"{member.name}: {exc}")
                 continue
@@ -231,11 +235,6 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
                         return data
             if not tgz_names and not errors:
                 raise FileNotFoundError(f"No inner .tgz/.tar or firmwareExe found inside {archive_path}")
-            if not tgz_names:
-                raise FileNotFoundError(
-                    f"firmwareExe not found in any inner archive of {archive_path}: "
-                    + "; ".join(errors)
-                )
             raise FileNotFoundError(
                 f"firmwareExe not found in any inner archive of {archive_path}: "
                 + "; ".join(errors)

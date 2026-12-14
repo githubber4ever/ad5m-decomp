@@ -458,9 +458,10 @@ public:
 // stubs only). 13 rows are file-bound in toml (0xaa794..0x1b1f68);
 // the 8 AppClient rows 0x1b1dbc/0x1b67a4/0x1b8e58/0x1b8fe0/0x1b992c/
 // 0x1b99fc/0x1b9ae4/0x1c0040 are verification-only (size/status, no
-// file=/kind=/symbol=/name): bind via `rebrew source binding rebind
-// <va> src/firmwareexe/ff_batch8_ui_dialogs.cpp` (toml owner), never
-// match-lib.
+// file=/kind=/symbol=/name): bind via `rebrew source register
+// src/firmwareexe/ff_batch8_ui_dialogs.cpp` (toml owner), never
+// match-lib. (`source binding rebind` refuses .cpp here: outside
+// discovery roots; `source rehome` refuses: no function row.)
 // Bodies in VA order grouped by owning class: PrintList 0x000aa794,
 // CameraRun 0x000f8378, ClientAPI 0x001508a8..0x00150914 (cont.)
 // UpdateMainDialog 0x00183284, GuiderLevelPrint 0x001906e4..0x001916a8,
@@ -491,6 +492,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000aa794
+// SYMBOL: _ZN9PrintList11getInstanceEv
 PrintList *PrintList::getInstance()
 {
     static PrintList instance;
@@ -597,6 +599,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00183284
+// SYMBOL: _ZN16UpdateMainDialog17showCheckProgressEv
 void UpdateMainDialog::showCheckProgress()
 {
     if (!UpdateMainDialog::instUpdateMainDialog)
@@ -675,6 +678,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001906e4
+// SYMBOL: _ZN16GuiderLevelPrint18preAutoCalibrationEv
 void GuiderLevelPrint::preAutoCalibration()
 {
     m_cnt1 = 0;
@@ -692,6 +696,7 @@ void GuiderLevelPrint::preAutoCalibration()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001916a8
+// SYMBOL: _ZN16GuiderLevelPrint14goLoadFilamentEv
 void GuiderLevelPrint::goLoadFilament()
 {
     m_timer->stop();
@@ -741,6 +746,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0019d65c
+// SYMBOL: _ZN11MachineInfo22on_btnLanguage_clickedEv
 void MachineInfo::on_btnLanguage_clicked()
 {
     if (!Language::instLanguage) {
@@ -763,6 +769,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0019fb04
+// SYMBOL: _ZN11MachineInfo26on_btnExtruderType_clickedEv
 void MachineInfo::on_btnExtruderType_clicked()
 {
     if (!ExtruderTypeInfo::instExtruderTypeInfo) {
@@ -795,6 +802,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001a69fc
+// SYMBOL: _ZN14ChangeFilament27on_showFilamentType_clickedEv
 void ChangeFilament::on_showFilamentType_clicked()
 {
     if (!SelectFilament::instSelectFilament) {
@@ -819,6 +827,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001a9cf4
+// SYMBOL: _ZN17GlobalApplication6notifyEP7QObjectP6QEvent
 bool GlobalApplication::notify(QObject *obj, QEvent *e)
 {
     if (e->type() == 2) {
@@ -997,6 +1006,7 @@ std::string AppClient::getHlsStreamAddress()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1f04
+// SYMBOL: _ZN9AppClient17getInternalStatusEv
 std::string AppClient::getInternalStatus()
 {
     bool on = getConfigFile()->configFile()->getInternalFilter();
@@ -1010,6 +1020,7 @@ std::string AppClient::getInternalStatus()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1f68
+// SYMBOL: _ZN9AppClient17getExternalStatusEv
 std::string AppClient::getExternalStatus()
 {
     bool on = getConfigFile()->configFile()->getExternalFilter();
