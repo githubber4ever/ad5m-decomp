@@ -270,7 +270,7 @@ static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_
 // rebrew-functions.toml: decrypt_byte 0x2a9ce0 (50B, LIBRARY EXACT),
 // update_keys 0x2a6fd0/0x2a9d14 (146B, LIBRARY EXACT), init_keys
 // 0x2a7064 (90B, LIBRARY EXACT, note "minizip (zlib 1.2.11)").
-// All three are minizip LIBRARY twins, not first-party FUNCTION:
+// All three are minizip LIBRARY twins, not first-party FUNCTION bodies:
 // update_keys 0x27c1c0 carries a FUNCTION row (EXACT, this TU) --
 // mis-tagged, byte-identical to the LIBRARY C twin; decrypt_byte
 // 0x27c18c and init_keys 0x27c254 carry sourceless rows (50B EXACT /
