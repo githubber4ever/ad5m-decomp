@@ -9,7 +9,6 @@
 #include <netinet/in.h>
 #include <string.h>
 #include <sys/time.h>
-#include <sys/times.h>
 
 // TU boundary (consolidation review): third-party librtmp fragment
 // (AMF @0x248be0.. + RTMP_* @0x24a768.., 19 file=-bound LIBRARY

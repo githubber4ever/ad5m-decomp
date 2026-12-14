@@ -13,7 +13,6 @@
 #include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 #include <stdint.h>
-#include <unistd.h>
 
 // TU ownership (consolidated view; see rebrew-functions.toml for per-VA
 // flags/status bindings -- do not move bodies without `rebrew source
