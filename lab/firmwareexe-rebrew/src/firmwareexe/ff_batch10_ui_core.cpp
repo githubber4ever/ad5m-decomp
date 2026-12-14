@@ -258,9 +258,14 @@ public:
 };
 
 // Minimal QPushButton stub (QWidget-derived, no data members):
-// Ui::MainWindow drop/btn* slots are QPushButton in stock
-// Ui_MainWindow::setupUi @0x5e304 (QPushButton ctor PLT); this TU
-// only calls setText/setStyleSheet/setVisible/isEnabled on them.
+// Ui::MainWindow drop (+0x44)/pushButton (+0x7c)/memInfo (+0x80) are
+// QPushButton in stock Ui_MainWindow::setupUi @0x5e304 (QPushButton
+// ctor PLT 0x322c8 -> GOT 0x69ff7c); the language btn* (+0x10..+0x40),
+// btnNext08 (+0x08), top_* (+0x60..+0x74), paValue (+0x78) and
+// home..info (+0x88..+0x9c) are QToolButton (ctor PLT 0x2efc8 -> GOT
+// 0x69eecc _ZN11QToolButtonC1EP7QWidget, verified per-offset in
+// setupUi). This TU only calls setText/setStyleSheet/setVisible/
+// isEnabled on them (all QWidget/QAbstractButton methods).
 class QPushButton : public QWidget {
 public:
     void setText(const QString &text);
@@ -277,6 +282,7 @@ class QStackedWidget : public QWidget {};
 // (ff_batch11_moreinfo.cpp / print_ui.cpp ctor PLT types); never
 // instantiated in this TU, so no vtable/codegen is emitted.
 class QTabWidget : public QWidget {};
+class QTableWidget : public QWidget {};
 class QGroupBox : public QWidget {};
 class QToolButton : public QWidget {};
 class QProgressBar : public QWidget {};
@@ -516,37 +522,37 @@ public:
     // Canonical Ui::MainWindow (Ui_MainWindow::setupUi @0x5e304:
     // setObjectName at each str [r4,#off]; retranslateUi @0x5dd6c:
     // ldr [r5,#off] + setText). Renamed: w_00->centralWidget (+0x00),
-    // w04->guiderWidget (+0x04), w_08->btnNext08 (+0x08, QPushButton),
+    // w04->guiderWidget (+0x04), w_08->btnNext08 (+0x08, QToolButton),
     // w_0c->languageWidget (+0x0c), btnSkip44->drop (+0x44,
     // QPushButton ctor, objectName "drop", text "Skip"),
     // label48->selectLan (+0x48, QLabel ctor, "Select the language"),
     // w4c->mainWidget (+0x4c), w_50->gridLayoutWidget (+0x50),
     // w58->widgetbar (+0x58), stacked5c->printerName (+0x5c, QLabel;
     // no QStackedWidget ctor in setupUi), pad_60->top_wifi/top_bed/
-    // top_R/top_usb/top_cloud/top_camera (+0x60..+0x74, QLabel),
-    // labelIp->paValue (+0x78), labelRetry->pushButton (+0x7c),
-    // labelMem->memInfo (+0x80), w84->widgetBtn (+0x84),
+    // top_R/top_usb/top_cloud/top_camera (+0x60..+0x74, QToolButton),
+    // labelIp->paValue (+0x78, QToolButton), labelRetry->pushButton (+0x7c, QPushButton),
+    // labelMem->memInfo (+0x80, QPushButton), w84->widgetBtn (+0x84),
     // btnHome->home/btnSettings->settings/btnFilament->filament/
     // btnCalibration->calibration/btnBuild->build/btnInfo->info
-    // (+0x88..+0x9c, QPushButton). Language btn* are QPushButton
-    // (setupUi ctor PLT); only setText/setStyleSheet used here.
+    // (+0x88..+0x9c, QToolButton). Language btn* are QToolButton
+    // (setupUi ctor PLT 0x2efc8); only setStyleSheet used here.
     QWidget *centralWidget;   // +0x00
     QWidget *guiderWidget;    // +0x04
-    QPushButton *btnNext08;   // +0x08
+    QToolButton *btnNext08;   // +0x08
     QWidget *languageWidget;  // +0x0c
-    QPushButton *btnChinese;    // +0x10
-    QPushButton *btnEnglish;    // +0x14
-    QPushButton *btnJapanese;   // +0x18
-    QPushButton *btnGerman;     // +0x1c
-    QPushButton *btnFrence;     // +0x20
-    QPushButton *btnSpanish;    // +0x24
-    QPushButton *btnKorean;     // +0x28
-    QPushButton *btnItaliano;   // +0x2c
-    QPushButton *btnPortuguese; // +0x30
-    QPushButton *btnTurkish;    // +0x34
-    QPushButton *btnRussian;    // +0x38
-    QPushButton *btnChineseTra; // +0x3c
-    QPushButton *btnPolish;     // +0x40
+    QToolButton *btnChinese;    // +0x10
+    QToolButton *btnEnglish;    // +0x14
+    QToolButton *btnJapanese;   // +0x18
+    QToolButton *btnGerman;     // +0x1c
+    QToolButton *btnFrence;     // +0x20
+    QToolButton *btnSpanish;    // +0x24
+    QToolButton *btnKorean;     // +0x28
+    QToolButton *btnItaliano;   // +0x2c
+    QToolButton *btnPortuguese; // +0x30
+    QToolButton *btnTurkish;    // +0x34
+    QToolButton *btnRussian;    // +0x38
+    QToolButton *btnChineseTra; // +0x3c
+    QToolButton *btnPolish;     // +0x40
     QPushButton *drop; // +0x44
     QLabel *selectLan;               // +0x48
     QWidget *mainWidget;
@@ -554,22 +560,22 @@ public:
     QGridLayout *gridLayout; // +0x54
     QWidget *widgetbar;
     QLabel *printerName; // +0x5c
-    QLabel *top_wifi;    // +0x60
-    QLabel *top_bed;     // +0x64
-    QLabel *top_R;       // +0x68
-    QLabel *top_usb;     // +0x6c
-    QLabel *top_cloud;   // +0x70
-    QLabel *top_camera;  // +0x74
-    QLabel *paValue;         // +0x78
-    QLabel *pushButton;      // +0x7c
-    QLabel *memInfo;         // +0x80
+    QToolButton *top_wifi;    // +0x60
+    QToolButton *top_bed;     // +0x64
+    QToolButton *top_R;       // +0x68
+    QToolButton *top_usb;     // +0x6c
+    QToolButton *top_cloud;   // +0x70
+    QToolButton *top_camera;  // +0x74
+    QToolButton *paValue;         // +0x78
+    QPushButton *pushButton;      // +0x7c
+    QPushButton *memInfo;         // +0x80
     QWidget *widgetBtn;            // +0x84
-    QPushButton *home;        // +0x88
-    QPushButton *settings;    // +0x8c
-    QPushButton *filament;    // +0x90
-    QPushButton *calibration; // +0x94
-    QPushButton *build;       // +0x98
-    QPushButton *info;        // +0x9c
+    QToolButton *home;        // +0x88
+    QToolButton *settings;    // +0x8c
+    QToolButton *filament;    // +0x90
+    QToolButton *calibration; // +0x94
+    QToolButton *build;       // +0x98
+    QToolButton *info;        // +0x9c
 };
 
 class MoreInfo {
@@ -690,10 +696,11 @@ public:
     // +0x100). QPushButton* here (QAbstractButton stub above has the
     // same setText mangling target via QWidget-derived stub; pointer
     // size/offsets unchanged, RELOC-verified). +0xa4: setupUi
-    // constructs QToolButton "back" there (canonical back+0xa4) but
+    // constructs QPushButton there (ctor PLT-verified per-offset);
     // doTranslationLabel @0x19c224 loads [ui+0xa4] and setTexts
     // "Machine Info" -- the title button slot, kept as
-    // btnMachineInfo (no handler in this TU loads canonical back).
+    // btnMachineInfo. Switch slots +0x10/+0x1c/+0x28/+0x44 and
+    // back/right/page +0xac/+0xb0/+0xb4 are QToolButton (setupUi PLTs).
     // +0x10c is canonical btnUploadLogs (no ff_batch11 handler load;
     // doTranslationLabel setText "Upload logs" @+0x10c; its +0x108
     // btnUpload slot is covered by pad_104 tail below is 8B incl
@@ -707,20 +714,20 @@ public:
     QWidget *frame2;                // +0x04 "page2"
     QWidget *soundWidget;           // +0x08
     QPushButton *btnSound;          // +0x0c (= canonical btnSound)
-    QPushButton *btnSoundSwitch;    // +0x10
+    QToolButton *btnSoundSwitch;    // +0x10
     QWidget *filamentWidget;        // +0x14
     QPushButton *btnFilamentDetect; // +0x18 (= canonical btnFilament)
-    QPushButton *btnFilamentSwitch; // +0x1c
+    QToolButton *btnFilamentSwitch; // +0x1c
     QWidget *powerWidget;           // +0x20
     QPushButton *btnAutoShutdown;   // +0x24 (= canonical btnPower)
-    QPushButton *btnPowerSwitch;    // +0x28
+    QToolButton *btnPowerSwitch;    // +0x28
     QWidget *languageWidget;        // +0x2c
     QPushButton *btnLanguage;       // +0x30 (= canonical btnLanguage)
     QPushButton *btnLanguageIcon;   // +0x34
     QPushButton *btnLanguage2;      // +0x38
     QWidget *lcdWidget;             // +0x3c
     QPushButton *btnLcdProtect;     // +0x40 (= canonical btnLcd)
-    QPushButton *btnLcdSwitch;      // +0x44
+    QToolButton *btnLcdSwitch;      // +0x44
     QWidget *AdmResetWidget;        // +0x48
     QPushButton *btnFactoryReset2;  // +0x4c (= canonical btnAdmReset)
     QPushButton *btnAdmResetIcon;   // +0x50
@@ -744,11 +751,11 @@ public:
     QPushButton *btnNozzleModel;    // +0x98 (= canonical btnExtruderType)
     QPushButton *btnExtruderTypeIcon; // +0x9c
     QPushButton *btnExtruderType2;  // +0xa0
-    QPushButton *btnMachineInfo;    // +0xa4 (canonical "back" QToolButton slot; doTranslationLabel title)
+    QPushButton *btnMachineInfo;    // +0xa4 (setupUi QPushButton title slot; doTranslationLabel title)
     QLabel *title_2;                // +0xa8
-    QWidget *backBtn;               // +0xac (canonical left QToolButton slot, QWidget* here)
-    QWidget *rightBtn;              // +0xb0 (canonical right QToolButton slot, QWidget* here)
-    QLabel *pageBtn;                // +0xb4
+    QToolButton *backBtn;           // +0xac (canonical left QToolButton slot)
+    QToolButton *rightBtn;          // +0xb0 (canonical right QToolButton slot)
+    QToolButton *pageBtn;           // +0xb4
     QWidget *frame3;                // +0xb8 "page3"
     QWidget *resetWidget;           // +0xbc
     QPushButton *btnFactoryReset;   // +0xc0 (= canonical btnReset)
@@ -778,23 +785,24 @@ public:
     // Canonical Ui::GuiderWifi (printer_dialogs.cpp /
     // ff_batch8_final_o2.cpp): Ui_GuiderWifi::setupUi @0x23e188
     // store+setObjectName pairs per slot; types follow the ctor
-    // PLT there. Only switchWifi is accessed here (setEnabled,
-    // kept QWidget* as before); pad_00 replaced 1:1 at identical
-    // offsets (pointer-sized only).
+    // PLT there (verified per-offset: +0x08 QTableWidget,
+    // +0x18/+0x1c/+0x20/+0x28/+0x34 QToolButton, +0x30 QPushButton).
+    // Only switchWifi is accessed here (setEnabled); pad_00 replaced
+    // 1:1 at identical offsets (pointer-sized only).
     QWidget *heatWidget;        // +0x00 "heatWidget"
     QLabel *label_2;            // +0x04 "label_2"
-    QWidget *tableWidget;       // +0x08 "tableWidget"
+    QTableWidget *tableWidget;  // +0x08 "tableWidget"
     QLabel *chooseTip;          // +0x0c "chooseTip"
     QLabel *showIp;             // +0x10 "showIp"
     QWidget *widgetPage;        // +0x14 "widgetPage"
-    QWidget *labelPage;         // +0x18 "labelPage"
-    QWidget *up;                // +0x1c "up"
-    QWidget *down;              // +0x20 "down"
+    QToolButton *labelPage;     // +0x18 "labelPage"
+    QToolButton *up;            // +0x1c "up"
+    QToolButton *down;          // +0x20 "down"
     QLabel *network_wifi_icon;  // +0x24 "network_wifi_icon"
-    QWidget *network_wifi;      // +0x28 "network_wifi"
+    QToolButton *network_wifi;  // +0x28 "network_wifi"
     QLabel *title_2;            // +0x2c "title_2"
-    QWidget *drop;              // +0x30 "drop"
-    QWidget *switchWifi;        // +0x34 "switchWifi" (doInitWifi setEnabled target)
+    QPushButton *drop;          // +0x30 "drop"
+    QToolButton *switchWifi;    // +0x34 "switchWifi" (doInitWifi setEnabled target)
 };
 
 class Print {
@@ -806,8 +814,8 @@ public:
     // @0x14d68c, VA 0x3a2600 "step4"), line +0xec (@0x14d716,
     // 0x3a895c), led +0x114 (@0x14dcd0, 0x3c843c), fan +0x11c
     // (@0x14ddd8, 0x3a8500). Accessed here: step*_tip/line2
-    // (QLabel* setText, kept), step4/line3 (show/hide only,
-    // kept QWidget* as before), fan (QLabel*, kept). pad_00/
+    // (QLabel* setText, kept), step4 (QToolButton*)/line3
+    // (QLabel*, show/hide only), fan (QLabel*, kept). pad_00/
     // pad_108/pad_118 replaced 1:1 by canonical names at
     // identical offsets (pointer-sized only).
     QWidget *widgetCalData;   // +0x00 "widgetCalData"
@@ -868,14 +876,14 @@ public:
     QToolButton *step1;       // +0xdc "step1"
     QToolButton *step2;       // +0xe0 "step2"
     QToolButton *step3;       // +0xe4 "step3"
-    QWidget *step4;           // +0xe8 "step4" (QToolButton* in print_ui.cpp; QWidget* here, show/hide only)
+    QToolButton *step4;       // +0xe8 "step4" (show/hide only)
     QLabel *line;             // +0xec "line"
     QLabel *step1_tip;        // +0xf0 "step1_tip"
     QLabel *step2_tip;        // +0xf4 "step2_tip"
     QLabel *step3_tip;        // +0xf8 "step3_tip"
     QLabel *step4_tip;        // +0xfc "step4_tip"
     QLabel *line2;            // +0x100 "line2"
-    QWidget *line3;           // +0x104 "line3" (QLabel* in print_ui.cpp; QWidget* here, show/hide only)
+    QLabel *line3;            // +0x104 "line3" (show/hide only)
     QWidget *widgetADMPRO;    // +0x108 "widgetADMPRO"
     QToolButton *platform;    // +0x10c "platform"
     QToolButton *extruderL;   // +0x110 "extruderL"
