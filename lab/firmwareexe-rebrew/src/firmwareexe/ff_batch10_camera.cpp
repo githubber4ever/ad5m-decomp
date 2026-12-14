@@ -306,9 +306,10 @@ int InputCamera::getCameraCaptureFps()
 {
     int ret = ioctl(m_fd, 0xc0cc5615, &m_streamParm);
     if (ret != -1) {
+        ret = 0;
         std::cout << "fps:\t\t" << (m_streamParm.denominator / m_streamParm.numerator);
-        return 0;
+    } else {
+        qCritical() << "../source/videoStreamer/InputCamera.cpp" << __func__ << "Unable to get fps.";
     }
-    qCritical() << "../source/videoStreamer/InputCamera.cpp" << __func__ << "Unable to get fps.";
     return ret;
 }

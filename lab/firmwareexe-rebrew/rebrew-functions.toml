@@ -130087,7 +130087,7 @@ new_status = "RELOC"
 changed_at = "2026-12-14T17:02:28.177502+00:00"
 updated_by = "test"
 ["FIRMWAREEXE.0x0021dcfc".verification]
-source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
+source_hash = "5d368d07528f91dc56e29c9665d363c8151d36cf49ade589fb5a9a415bfb11a9"
 reference_hash = "30ba336766597055e63624c15474297bf6afe47eab98a2d84c3a4a6a4163737e"
 reference_size = "164"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -130098,7 +130098,7 @@ module = "FIRMWAREEXE"
 va = "0x21dcfc"
 context_hash = ""
 defines = "(none)"
-input_hash = "352f235c6356ed74097160915beca52c34d4b485bc962548fdb8737182189e1b"
+input_hash = "aa95b0df1f7a1d527f482eef92d1fb85e3c6cf4d1e0a48b2e7f290d7aec43841"
 aligned_pairs = 40
 target_instructions = 57
 candidate_instructions = 57
@@ -130106,7 +130106,7 @@ hunks = 11
 similarity = 70.175438
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T17:02:28+00:00"
+measured_at = "2026-12-14T17:20:29+00:00"
 ["FIRMWAREEXE.0x0021dda0"]
 size = 296
 file = "src/firmwareexe/ff_batch10_camera.cpp"
@@ -130131,7 +130131,7 @@ new_status = "RELOC"
 changed_at = "2026-12-14T17:02:28.189327+00:00"
 updated_by = "test"
 ["FIRMWAREEXE.0x0021dda0".verification]
-source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
+source_hash = "5d368d07528f91dc56e29c9665d363c8151d36cf49ade589fb5a9a415bfb11a9"
 reference_hash = "39249e3541513a1c2979d452b2a7b906ea5a67894befb1f38c64988ee9c1663c"
 reference_size = "296"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -130142,7 +130142,7 @@ module = "FIRMWAREEXE"
 va = "0x21dda0"
 context_hash = ""
 defines = "(none)"
-input_hash = "ee15e749068f016ac32900c50a8189897f7e63755139c72fcba4099ac53b071f"
+input_hash = "645e93a36edf85d8e2742518d24d3f77477eb09a8e44adb3264c86ee826997e0"
 aligned_pairs = 82
 target_instructions = 107
 candidate_instructions = 107
@@ -130150,7 +130150,7 @@ hunks = 16
 similarity = 76.635514
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T17:02:28+00:00"
+measured_at = "2026-12-14T17:20:29+00:00"
 ["FIRMWAREEXE.0x0021dfc8"]
 size = 262
 file = "src/firmwareexe/ff_batch10_camera.cpp"
@@ -130175,7 +130175,7 @@ new_status = "RELOC"
 changed_at = "2026-12-14T17:02:28.193360+00:00"
 updated_by = "test"
 ["FIRMWAREEXE.0x0021dfc8".verification]
-source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
+source_hash = "5d368d07528f91dc56e29c9665d363c8151d36cf49ade589fb5a9a415bfb11a9"
 reference_hash = "9c145b9fdfa7241f2a5a20cb7f41cfcb46b84de70eba95740f47cbcee1fa829d"
 reference_size = "262"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -130186,7 +130186,7 @@ module = "FIRMWAREEXE"
 va = "0x21dfc8"
 context_hash = ""
 defines = "(none)"
-input_hash = "ff16ab7062fcadec08850098aeaf593f74d85a94743ae605bc87144b28da0a78"
+input_hash = "cbfc12386c9be6341a1f6d934791dcdbd7b591d6d262cdf2eb5a5140a992f3f6"
 aligned_pairs = 57
 target_instructions = 88
 candidate_instructions = 88
@@ -130194,7 +130194,7 @@ hunks = 17
 similarity = 64.772727
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T17:02:28+00:00"
+measured_at = "2026-12-14T17:20:29+00:00"
 ["FIRMWAREEXE.0x00237600"]
 size = 316
 file = "src/firmwareexe/ff_batch10_ui_core.cpp"
@@ -243702,7 +243702,7 @@ updated_at = "2026-12-14T17:02:28+00:00"
 source = "src/firmwareexe/ff_batch10_camera.cpp"
 
 ["FIRMWAREEXE.0x0021e0d0".verification]
-source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
+source_hash = "5d368d07528f91dc56e29c9665d363c8151d36cf49ade589fb5a9a415bfb11a9"
 reference_hash = "2693088907a38062c279b46c10a99c1f7fa2e0b7c4a80faf5d41753742b93663"
 reference_size = "420"
 headers_hash = "6b02cda4c60617ab892dde44f224f8c945e604219e8fc1f1b62958f13e05a891"
@@ -243713,7 +243713,7 @@ module = "FIRMWAREEXE"
 va = "0x21e0d0"
 context_hash = ""
 defines = "(none)"
-input_hash = "cc62a2f38513cb6d00fabd738ce334c0aee70f4b8c869fcc119eca5e72695064"
+input_hash = "986720e36fcd5d01fd63bb3250e6aaf526e87554914790a64e6510bc70183239"
 aligned_pairs = 125
 target_instructions = 154
 candidate_instructions = 154
@@ -243721,8 +243721,7 @@ hunks = 23
 similarity = 81.168831
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T17:02:28+00:00"
-
+measured_at = "2026-12-14T17:20:30+00:00"
 
 [["FIRMWAREEXE.0x0021e0d0".status_history]]
 old_status = "SIZE_MISMATCH"
@@ -243739,7 +243738,7 @@ updated_at = "2026-12-14T17:02:28+00:00"
 source = "src/firmwareexe/ff_batch10_camera.cpp"
 
 ["FIRMWAREEXE.0x0021e274".verification]
-source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
+source_hash = "5d368d07528f91dc56e29c9665d363c8151d36cf49ade589fb5a9a415bfb11a9"
 reference_hash = "c233c47e4476128aa02a564d0ad76decff27e0e67782ea65ada1487221e9647a"
 reference_size = "504"
 headers_hash = "6b02cda4c60617ab892dde44f224f8c945e604219e8fc1f1b62958f13e05a891"
@@ -243750,7 +243749,7 @@ module = "FIRMWAREEXE"
 va = "0x21e274"
 context_hash = ""
 defines = "(none)"
-input_hash = "3d864032912f329e8f335133513b204483f2eabd7395216b934fce6a7f7820b5"
+input_hash = "b8cc69370e749e484eaec261ead1c5ff0c963385a57381286f906404bd4fbb6c"
 aligned_pairs = 147
 target_instructions = 183
 candidate_instructions = 183
@@ -243758,8 +243757,7 @@ hunks = 31
 similarity = 80.327868
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T17:02:28+00:00"
-
+measured_at = "2026-12-14T17:20:30+00:00"
 
 [["FIRMWAREEXE.0x0021e274".status_history]]
 old_status = "NEAR_MATCHING"
@@ -243776,7 +243774,7 @@ updated_at = "2026-12-14T17:02:28+00:00"
 source = "src/firmwareexe/ff_batch10_camera.cpp"
 
 ["FIRMWAREEXE.0x0021e46c".verification]
-source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
+source_hash = "5d368d07528f91dc56e29c9665d363c8151d36cf49ade589fb5a9a415bfb11a9"
 reference_hash = "24d0365c3fa4d6c61573b6f1d2a842239e30b3477ec499f97c4210a47aa473ae"
 reference_size = "548"
 headers_hash = "6b02cda4c60617ab892dde44f224f8c945e604219e8fc1f1b62958f13e05a891"
@@ -243787,7 +243785,7 @@ module = "FIRMWAREEXE"
 va = "0x21e46c"
 context_hash = ""
 defines = "(none)"
-input_hash = "eb4c9abb9828409a7805de6a982699f0e8a49fa011491ff6eb86ef7a9684ce34"
+input_hash = "293addf8f9214549093c3d060e248f5399154f4943628e42af61614ac8928b7a"
 aligned_pairs = 156
 target_instructions = 198
 candidate_instructions = 198
@@ -243795,8 +243793,7 @@ hunks = 33
 similarity = 78.787878
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T17:02:28+00:00"
-
+measured_at = "2026-12-14T17:20:30+00:00"
 
 [["FIRMWAREEXE.0x0021e46c".status_history]]
 old_status = "NEAR_MATCHING"
@@ -243808,10 +243805,10 @@ size = 564
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 status = "STUB"
 similarity = 57.5
-updated_by = "test"
-updated_at = "2026-12-14T17:02:28+00:00"
+updated_by = "blocker"
+updated_at = "2026-12-14T17:20:44+00:00"
 source = "src/firmwareexe/ff_batch10_camera.cpp"
-blocker = "frame/regalloc: rebuilt push {r4,r5,lr} sub sp,#0x14 vs stock push {r4,r5,r6,lr} sub sp,#0x10; missing mov r5,r0 (ioctl ret kept in r5); EH space-branch blocks reordered (+4B net 568/564)"
+blocker = "SIZE 572 vs 564: lsEc maybeSpace blocks grouped after refdec; cand cmp+bne.w+bne.w+cbz vs tgt cbnz+bne.n+cbnz (GCC4.9 bb-reorder/final-branch sizing); head/frame/cout movs r5,0 match"
 
 ["FIRMWAREEXE.0x0021f274".verification]
 source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
