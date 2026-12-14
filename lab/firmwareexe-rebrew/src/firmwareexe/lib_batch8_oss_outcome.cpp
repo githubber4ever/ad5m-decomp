@@ -113,7 +113,12 @@ public:
     AppendObjectResult(AppendObjectResult &&);
     ~AppendObjectResult();
 private:
-    uint64_t pad_;
+    // Upstream AppendObjectResult.h length_/crc64_ (2x uint64_t,
+    // +0x10/+0x18; former single pad_ understated sizeof by 8B).
+    // dtors_pic AppendObjectResult adds no members (D1 only);
+    // Outcome copies/moves touch only size/alignment here.
+    uint64_t length_; // +0x10
+    uint64_t crc64_;  // +0x18
 };
 
 // Upstream model/Bucket.h + Owner.h (lib_batch9_oss_ctors_def.cpp
@@ -168,7 +173,12 @@ public:
     CopyObjectResult(CopyObjectResult &&);
     ~CopyObjectResult();
 private:
-    uint32_t pad_;
+    // Upstream CopyObjectResult.h + ctors_def_pic @0x368458
+    // (ETag @+0x10, lastModified @+0x14, f2_ @+0x18 = sourceVersionId_
+    // per upstream; former 4B pad_ understated sizeof by 8B).
+    std::string etag_;            // +0x10 (upstream etag_)
+    std::string lastModified_;    // +0x14
+    std::string sourceVersionId_; // +0x18
 };
 
 class CreateSelectObjectMetaResult : public OssResult {
@@ -188,7 +198,9 @@ public:
     CreateSymlinkResult(CreateSymlinkResult &&);
     ~CreateSymlinkResult();
 private:
-    uint32_t pad_;
+    // Upstream CreateSymlinkResult.h etag_ (+0x10; result_ctors
+    // string C1 adds r3,#16 @0x369cae on stock ctor).
+    std::string etag_; // +0x10
 };
 
 class DeleteObjectResult : public OssObjectResult {
@@ -198,7 +210,10 @@ public:
     DeleteObjectResult(DeleteObjectResult &&);
     ~DeleteObjectResult();
 private:
-    uint32_t pad_;
+    // Upstream DeleteObjectResult.h bool deleteMarker_ (+0x10;
+    // ctors_def_pic DeleteObjectResult() : m_deleteMarker(0)
+    // @0x362cac, lib_batch7 DeleteMarker() accessor).
+    bool deleteMarker_; // +0x10
 };
 
 class DeleteObjectTaggingResult : public OssObjectResult {
@@ -478,7 +493,10 @@ public:
     GetSymlinkResult(GetSymlinkResult &&);
     ~GetSymlinkResult();
 private:
-    uint32_t pad_;
+    // Upstream GetSymlinkResult.h symlink_/etag_ (+0x10/+0x14;
+    // result_ctors @0x369eb6/0x369ec2 #16/#20 on string C1).
+    std::string symlink_; // +0x10 (upstream symlink_)
+    std::string etag_;    // +0x14
 };
 
 class GetUserQosInfoResult : public OssResult {
@@ -637,7 +655,11 @@ public:
     PutObjectResult(PutObjectResult &&);
     ~PutObjectResult();
 private:
-    uint64_t pad_;
+    // Upstream PutObjectResult.h eTag_/crc64_/content_
+    // (+0x10 string, +0x14 uint64_t, +0x1c shared_ptr).
+    std::string eTag_;                          // +0x10 (upstream eTag_)
+    uint64_t crc64_;                            // +0x14
+    std::shared_ptr<std::istream> content_;     // +0x1c (8B)
 };
 
 class RestoreObjectResult : public OssObjectResult {
@@ -647,7 +669,9 @@ public:
     RestoreObjectResult(RestoreObjectResult &&);
     ~RestoreObjectResult();
 private:
-    uint32_t pad_;
+    // Upstream RestoreObjectResult.h adds no members (HeaderCollection
+    // ctor only); dtors_pic empty private matches. Former 4B pad_
+    // overstated sizeof: Outcome copy/move size unchanged in stock.
 };
 
 class ServiceResult {
@@ -678,7 +702,8 @@ public:
     SetObjectAclResult(SetObjectAclResult &&);
     ~SetObjectAclResult();
 private:
-    uint32_t pad_;
+    // Upstream SetObjectAclResult.h adds no members (HeaderCollection
+    // ctor only); ctors_def_pic empty private matches.
 };
 
 class SetObjectTaggingResult : public OssObjectResult {
@@ -688,7 +713,8 @@ public:
     SetObjectTaggingResult(SetObjectTaggingResult &&);
     ~SetObjectTaggingResult();
 private:
-    uint32_t pad_;
+    // Upstream SetObjectTaggingResult.h / ctors_def_pic: no added
+    // members; former 4B pad_ overstated sizeof.
 };
 
 class UploadPartCopyResult : public OssObjectResult {
@@ -698,7 +724,12 @@ public:
     UploadPartCopyResult(UploadPartCopyResult &&);
     ~UploadPartCopyResult();
 private:
-    uint32_t pad_;
+    // Upstream UploadPartCopyResult.h + dtors_pic @0x2f122c
+    // (lastModified_/eTag_/sourceVersionId_ +0x10/+0x14/+0x18;
+    // former 4B pad_ understated sizeof by 8B).
+    std::string lastModified_;    // +0x10
+    std::string eTag_;            // +0x14 (upstream eTag_)
+    std::string sourceVersionId_; // +0x18
 };
 
 class VoidResult : public OssResult {
@@ -708,7 +739,8 @@ public:
     VoidResult(VoidResult &&);
     ~VoidResult();
 private:
-    uint32_t pad_;
+    // Upstream VoidResult.h: default ctor/dtor, no members;
+    // ctors_def_pic empty private matches. Former 4B pad_ overstated.
 };
 
 template <typename E, typename R>

@@ -274,8 +274,8 @@ public:
     std::string s2;               // +0x08
     std::string s3;               // +0x0c
     uint16_t m_u16_10;            // +0x10 (ctor strh @0x210ddc)
-    uint16_t m_u16_12;            // +0x12 (mcastSock ldrh @0x215c60)
-    uint16_t m_u16_14;            // +0x14 (bcastSock ldrh @0x212a66)
+    uint16_t m_mcastSock;         // +0x12 (mcastSock ldrh @0x215c60; was m_u16_12)
+    uint16_t m_bcastSock;         // +0x14 (bcastSock ldrh @0x212a66; was m_u16_14)
     uint16_t m_u16_16;            // +0x16 (ctor strh @0x210df4)
     uint16_t m_u16_18;            // +0x18 (ctor strh @0x210df8)
     uint16_t m_u16_1a;            // +0x1a (ctor strh @0x210dfc)

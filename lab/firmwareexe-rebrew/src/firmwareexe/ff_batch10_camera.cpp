@@ -110,8 +110,8 @@ struct V4l2FmtDesc {
 };
 
 struct CameraClientInfo {
-    uint8_t pad0[8];       // +0x00
-    int clientCount;       // +0x08
+    uint8_t pad0[8];       // +0x00 (unaccessed head; canonical camera_ui.cpp pad0)
+    int clientCount;       // +0x08 (getConnectedClientNumber ldr @0x21dca0)
     pthread_mutex_t mutex; // +0x0c (24B)
 };
 

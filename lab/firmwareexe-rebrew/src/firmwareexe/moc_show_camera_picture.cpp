@@ -101,7 +101,7 @@ public:
 };
 struct Ui_ShowCameraPicture;
 struct CameraFileItem {
-    uint8_t data[20];
+    uint8_t data[20]; // +0x00 (20B element; canonical camera_ui.cpp/ff_batch11_print_wifi.cpp)
 };
 enum ShowCameraImageVideo {
     ShowCamera_Image = 0,
