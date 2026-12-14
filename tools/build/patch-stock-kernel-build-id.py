@@ -50,9 +50,16 @@ def main():
             input_stat = os.fstat(input_fd)
             if not stat.S_ISREG(input_stat.st_mode):
                 raise ValueError('input must be a regular file')
+            # Reject wrong-size regular files from the inode stat before
+            # reading: patch() would reject them anyway, but only after
+            # loading the whole file into memory.
+            if input_stat.st_size != IMAGE_BYTES:
+                raise ValueError('wrong stock kernel image size')
             with os.fdopen(input_fd, 'rb') as input_file:
                 input_fd = -1
-                original = input_file.read()
+                original = input_file.read(IMAGE_BYTES + 1)
+            if len(original) != IMAGE_BYTES:
+                raise ValueError('wrong stock kernel image size')
         finally:
             if input_fd >= 0:
                 os.close(input_fd)
@@ -73,27 +80,31 @@ def main():
                     (input_stat.st_dev, input_stat.st_ino):
                 raise ValueError('input and output must be different files')
         result = patch(original)
-        with args.output.open('xb') as output:
-            created = True
-            try:
+        # O_EXCL|O_NOFOLLOW closes the check-then-open symlink race:
+        # a symlink swapped in after is_symlink() fails here instead
+        # of writing through to its target.
+        output_fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL |
+                            getattr(os, 'O_NOFOLLOW', 0))
+        created = True
+        try:
+            with os.fdopen(output_fd, 'wb') as output:
+                output_fd = -1
                 output.write(result)
                 output.flush()
                 os.fsync(output.fileno())
+        except OSError:
+            # Partial write: remove the file this run created so no
+            # truncated Image survives a failed patch. Keep created
+            # set until the unlink succeeds so the outer handler
+            # retries it if this attempt fails.
+            if output_fd >= 0:
+                os.close(output_fd)
+            try:
+                args.output.unlink()
+                created = False
             except OSError:
-                # Partial write: remove the file this run created so no
-                # truncated Image survives a failed patch. Keep created
-                # set until the unlink succeeds so the outer handler
-                # retries it if this attempt fails.
-                try:
-                    output.close()
-                except OSError:
-                    pass
-                try:
-                    args.output.unlink()
-                    created = False
-                except OSError:
-                    pass
-                raise
+                pass
+            raise
     except (OSError, ValueError) as error:
         # Never leave a partial output behind a failed patch, and never
         # delete a pre-existing file this run did not create.

@@ -13,7 +13,10 @@ SOURCE = ROOT / 'vendor/optee/standby-src'
 
 
 def _find_cross():
-    candidates = [os.environ.get('CROSS_COMPILE', ''),
+    # Honour $VAR/~ in CROSS_COMPILE like the build scripts: an
+    # unexpanded literal prefix never resolves to a compiler and
+    # the gate would silently skip instead of testing it.
+    candidates = [os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', ''))),
                   str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
                   str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')]
     # In a git worktree vendor/toolchains lives untracked in the primary
