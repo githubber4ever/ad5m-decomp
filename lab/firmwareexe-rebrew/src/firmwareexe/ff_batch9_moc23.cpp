@@ -16,6 +16,12 @@
 // into moc_metacast.cpp: `source rehome ...:qt_static_metacall`
 // truncates qualified C++ names (see ff_batch7_app.cpp header), and
 // the .part.1 clone is pinned by _b9_seed here.
+// Root cause (re-probed 2026-12-14): rebrew-project.toml sets no
+// source_ext (.c-only discovery) -- rebind refuses every .cpp and
+// `source merge` skips .cpp inputs. Flags are compatible (-O2
+// default in both TUs; moc_metacast's 4 -ffunction-sections rows
+// are other classes); the move needs source_ext=".cpp" plus
+// qualified-name rehome from the toml/config owner.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     // Stock _ZN16UpdateMainDialog16staticMetaObjectE @0x3dfaf0, 16B (.rodata).

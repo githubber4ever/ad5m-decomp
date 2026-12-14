@@ -1035,10 +1035,17 @@ static const char qt_meta_stringdata_UpdateMainDialog[] = "UpdateMainDialog";
 // moc_metacall.cpp; all -O2 (toml-verified, same flags as this TU).
 // Stock chain QObject<-QWidget<-QDialog per moc_meta_object.cpp /
 // moc_metacall.cpp / ff_batch9_qwidget_thunks.cpp
-// (_ZTI16UpdateMainDialog base _ZTI7QDialog). _b9_seed/_b9_seed_caller
-// retained from moc23 (pins .part.1 IPA clone numbering in Linaro
-// GCC 4.9.4 in that TU; verified unnecessary for this TU's codegen).
-static void _b9_seed(int c, int id) { (void)c; (void)id; }
+// (_ZTI16UpdateMainDialog base _ZTI7QDialog).
+// Consolidation (moc23 fold probe, rebrew 6.154.0): moving moc23's
+// two anchored rows here is still blocked -- `source rehome
+// 0x26cf78=...moc_metacast.cpp:qt_static_metacall` truncates the
+// row to name="qt_static_metacall"/symbol="_qt_static_metacall",
+// `source binding rebind` refuses "*.cpp" (project has no
+// source_ext=.cpp, discovery is .c-only), and `source merge`
+// rejects .cpp inputs. Original unit is moc_updateMainDialog.cpp
+// (symtab FILE idx 9956, .part.1 @0x26cf79); moc23 stays its home
+// until those paths accept C++ TUs. No _b9_seed here: it pins
+// moc23's .part.1 clone only, never this TU's codegen.
 class UpdateMainDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -1066,8 +1073,6 @@ public:
 // The former unanchored duplicate bodies were load-bearing only for
 // this TU's .part.1 clone numbering; deleting them is verified by
 // `rebrew test` on both TUs (re-anchoring here would duplicate VAs).
-// _b9_seed/_b9_seed_caller retained below: they pin moc23's clone.
-void _b9_seed_caller(int c, int id) { _b9_seed(c, id); if (c == 1) _b9_seed(0, id); }
 
 // ADDRESS: FIRMWAREEXE 0x0026d04c
 // SYMBOL: _ZN16UpdateMainDialog11qt_metacastEPKc

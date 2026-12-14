@@ -22,6 +22,13 @@
 // roots". Not a plain file move here (anchor/binding conflict
 // otherwise). Keep this 3-fn TU intact until rehome preserves
 // qualified C++ names (same blocker as ff_batch9_moc21.cpp).
+// Root cause (re-probed 2026-12-14): rebrew-project.toml sets no
+// source_ext, so discovery is .c-only -- rebind refuses even a
+// self-rebind of 0x6a2fc and merge skips .cpp inputs. The clean
+// split (preBuild* -> showFileList TU, updateCameraPage ->
+// settings TU) needs source_ext=".cpp" plus qualified-name
+// rehome from the toml/config owner; flags are already
+// compatible (-O2 default, same as ff_batch7_app.cpp).
 // Do not merge with -O0 ffsdk TUs.
 // Original ownership (firmwareExe .symtab STT_FILE): the two
 // ShowFileList bodies belong to showFileList.cpp (group idx 5047+,

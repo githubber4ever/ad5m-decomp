@@ -57,6 +57,14 @@
 // rebind that rehome still refuses, so keep o2c intact until then.
 // No .cpp cross-file move is available until rehome stops
 // truncating qualified names (see above).
+// Re-probed 2026-12-14: root cause is project config --
+// rebrew-project.toml sets no source_ext, so discovery defaults
+// to .c-only; that makes `binding rebind` refuse every .cpp
+// (even self-rebind) and `source merge` skip .cpp inputs
+// ("requires at least two source files"). Fix belongs to the
+// toml/config owner (add source_ext=".cpp" to the target, then
+// rehome preserving qualified names); do not hand-edit the toml
+// or duplicate bodies here.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
