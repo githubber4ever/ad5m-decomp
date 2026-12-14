@@ -7,6 +7,7 @@
 #include <pthread.h>
 #include <sys/socket.h>
 #include <string>
+#include <list>
 
 // TU layout: residual -O2 first-party functions in firmwareExe
 // .symtab VA order (ShowFileList 0x684c4, Settings 0x79b20,
@@ -692,6 +693,16 @@ public:
     WI_FI_key_mgmt m_wifiMgmt;
     QString m_connect;
 };
+// Canonical wifi_ap_t (ff_batch11_print_wifi.cpp/printer_dialogs.cpp):
+// std::string ssid +0x00, pad_04 +0x04 (8B), s_1 +0x0c, s_2 +0x10;
+// sizeof 0x14. Element type of GuiderWifi::m_apList (canonical
+// std::list<wifi_ap_t>, 8B) below; scan() ABI per printer_dialogs.cpp.
+struct wifi_ap_t {
+    std::string ssid;   // +0x00
+    uint8_t pad_04[0x08];
+    std::string s_1;    // +0x0c
+    std::string s_2;    // +0x10 (sizeof = 0x14)
+};
 class Wifi { public: void wifiStaStart(); };
 } // namespace WIFINAMESPACE
 class GuiderWifi {
@@ -720,8 +731,7 @@ public:
     uint8_t pad0[0x14];
     Ui *ui;              // +0x14
     // Canonical interior per printer_dialogs.cpp GuiderWifi (same
-    // offsets; named here, typed as bytes/words only where this TU
-    // has no such types -- hideOneLableDialog touches only +0x74):
+    // offsets; hideOneLableDialog touches only +0x74):
     // pad1a +0x18 (4B), m_apList +0x28 (std::list<wifi_ap_t>, 8B),
     // pad2 +0x30 (8B), m_connectedSsid +0x38 (QString, 4B word),
     // m_wifiInfo +0x3c (WifiInfo 0x24B -> +0x60), pad3 +0x60 (4B),
@@ -730,7 +740,7 @@ public:
     // m_isConnecting +0x78 (ff_batch11_dialogs.cpp canonical).
     uint8_t pad1a[0x04];       // +0x18
     uint8_t pad1b[0x0c];       // +0x1c..+0x27 (apList head at +0x28)
-    uint8_t m_apList[0x08];       // +0x28 (std::list<wifi_ap_t> canonical; bytes here per comment above)
+    std::list<WIFINAMESPACE::wifi_ap_t> m_apList; // +0x28 (8B -> +0x30)
     uint8_t pad2[0x08];        // +0x30
     QString m_connectedSsid;   // +0x38 (4B stub QString word)
     WIFINAMESPACE::WifiInfo m_wifiInfo; // +0x3c (0x24B -> +0x60)
@@ -792,6 +802,9 @@ typedef char f8_assert_gw_page[(offsetof(GuiderWifi::Ui, widgetPage) == 0x14) ? 
 typedef char f8_assert_gw_switchWifi[(offsetof(GuiderWifi::Ui, switchWifi) == 0x34) ? 1 : -1];
 typedef char f8_assert_sfl_queue[(offsetof(ShowFileList, m_queue) == 0x20) ? 1 : -1];
 typedef char f8_assert_gw_apList[(offsetof(GuiderWifi, m_apList) == 0x28) ? 1 : -1];
+typedef char f8_assert_gw_apListSize[(sizeof(GuiderWifi::m_apList) == 0x08) ? 1 : -1];
+typedef char f8_assert_wifi_ap_size[(sizeof(WIFINAMESPACE::wifi_ap_t) == 0x14) ? 1 : -1];
+typedef char f8_assert_wifi_info_size[(sizeof(WIFINAMESPACE::WifiInfo) == 0x24) ? 1 : -1];
 typedef char f8_assert_gw_ui[(offsetof(GuiderWifi, ui) == 0x14) ? 1 : -1];
 typedef char f8_assert_gw_ssid[(offsetof(GuiderWifi, m_connectedSsid) == 0x38) ? 1 : -1];
 typedef char f8_assert_gw_wifiInfo[(offsetof(GuiderWifi, m_wifiInfo) == 0x3c) ? 1 : -1];
