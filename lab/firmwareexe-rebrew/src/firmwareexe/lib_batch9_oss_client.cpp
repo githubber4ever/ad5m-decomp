@@ -24,6 +24,14 @@
 // 76/76, 76/76); the three lambda parents NEAR_MATCHING
 // (GetObject x2 135/138B, GetObjectByUrl 131/134B; sole diff =
 // local std::function ctor BL offset bytes, no reloc there).
+// Root cause of the lambda-parent diff: the std::function ctor
+// instantiation is a local `t` symbol (assembler-resolved BL, no
+// reloc), so its offset depends on TU layout. Appending
+// -ffunction-sections to the -O0 flags puts each function in its
+// own section, the BL gains a reloc, and all three parents match
+// RELOC 100% (138/138, 138/138, 134/134) with the 131 bound rows
+// unchanged RELOC; binding them under those cflags is a toml
+// write for the metadata owner.
 // File-level `rebrew test <this .cpp>` without --cflags falls
 // back to project -O2 (no -std=gnu++11) and fails to compile
 // (client_/make_shared not declared, lines >=1316); use
