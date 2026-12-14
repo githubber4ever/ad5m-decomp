@@ -146,6 +146,21 @@ public:
 
 class QObject {
 public:
+    // Stock Qt 4.8.6 vtable order (verified in _ZTV12WeightAdjust
+    // 264B/.rodata sec15, _ZTV8Language 264B, _ZTV14SelectFilament
+    // 264B): slots 0/1/2 = metaObject/qt_metacast/qt_metacall,
+    // slots 3/4 = D1/D0. Declaring only ~QObject put D1/D0 at
+    // slots 0/1 here, shifting every inherited virtual (incl.
+    // QWidget::setVisible) by -3 slots vs stock. metacall/
+    // metacast are declared non-virtual on QDialog/QMainWindow
+    // below (never defined/called in this TU), so stock slots
+    // 0-2 are inherited unchanged; the 8 QWidget fillers below
+    // (stock slots 5..12: event..devType, cf. camera_ui.cpp/
+    // ff_batch7_app.cpp canonical QObject decls) then put
+    // setVisible at stock slot 13 (+0x34, `ldr r3,[r3,#52]`).
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     void *d_ptr;
     QObject(QObject *parent = 0);
     virtual ~QObject();
@@ -172,7 +187,6 @@ public:
     QWidgetData *data; // +0x10, total QWidget size 0x14
     virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10(); virtual void v11();
     virtual void setVisible(bool visible); // +0x34 (slot 13)
     inline void show() { setVisible(true); }
     inline void hide() { setVisible(false); }
