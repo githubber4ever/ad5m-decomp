@@ -29,7 +29,8 @@
 // is guarded by QOBJECT_H so the Qt build uses real QObject.
 // New rows carry -O2 -std=gnu++11 + Qt -I (see toml); D1Ev rows
 // keep their plain -O2/-std rows (rebrew compiles per-VA).
-// TU layout (consolidated): D1Ev owning-destructor cluster
+// TU layout (consolidated): Serial::close(int) 0x000b2ed0 plus
+// D1Ev owning-destructor cluster
 // 0x000b30c8..0x000ccb18 (Serial/QtLog), 0x0015a3a8..0x0015aac0
 // (ffupserver CheckParam/DownloadParam), 0x0020ffd4..0x00216920
 // OrcaMulticast (dtor + 5 sockopt accessors, stock VA order;
@@ -40,18 +41,19 @@
 // moc_GlobalDomainManager.cpp qt_static_metacall
 // 0x00270040 (VA-adjacent to HttpCmdManager qt_metacall 0x00270000
 // in moc_metacall.cpp). Flag split per rebrew-functions.toml
-// verification cflags: 10 rows are -O2 -std=gnu++11 + Qt -I (no
-// -ffunction-sections); 0x00270040 alone adds -ffunction-sections.
-// Bodies in strict stock VA order (0x000b30c8..0x00270040, no
+// verification cflags: 11 rows are -O2 -std=gnu++11 + Qt -I (no
+// -ffunction-sections), incl. Serial::close(int) 0x000b2ed0;
+// 0x00270040 alone adds -ffunction-sections.
+// Bodies in strict stock VA order (0x000b2ed0..0x00270040, no
 // inversions). GDM qt_static stays here: its toml row
 // (0x00270040, -O2 -std=gnu++11 -ffunction-sections + Qt -I) has no
 // file=/name= binding (rebrew source rehome: no function row), so it
 // cannot be rehomed by VA, and moc_metacall.cpp rows are plain -O2
-// (flag-incompatible). Verified: rebrew test --no-promote here 11/11
+// (flag-incompatible). Verified: rebrew test --no-promote here 12/12
 // RELOC, and ff_batch7_net.cpp 29/29 RELOC incl. both setters.
 // See ff_batch10_net_cloud.cpp header. Do not merge -O0 TUs.
 // TU boundary (consolidation review): cohesive D1Ev owning-dtor TU
-// (5 toml file= rows + 6 ADDRESS-only rows verified below; flags per
+// (5 toml file= rows + 7 ADDRESS-only rows verified below; flags per
 // split above, VA order per comment above). Sections:
 // Serial/QtLog, ffupserver CheckParam/DownloadParam, OrcaMulticast,
 // GlobalDomainManager qt_static_metacall. Do not split per-class or
