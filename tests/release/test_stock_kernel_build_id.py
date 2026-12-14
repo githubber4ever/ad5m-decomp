@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Tests for stock kernel link-time GNU Build ID plumbing and SHA-1 model."""
-import hashlib
 import importlib.util
 from io import BytesIO
 import os

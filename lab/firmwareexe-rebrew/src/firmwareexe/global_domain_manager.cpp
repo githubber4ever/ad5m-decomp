@@ -207,7 +207,7 @@ public:
 // ================================================================
 
 // getDomains @0x001dee90: no rebrew-functions.toml row, so no ADDRESS
-// anchor (anchoring an unbound VA yields Invalid SIZE: 0 / SKIP).
+// anchor (anchoring an unbound VA yields invalid size 0 / SKIP).
 region_domains GlobalDomainManager::getDomains()
 {
     QMutexLocker locker(&m_mutex);

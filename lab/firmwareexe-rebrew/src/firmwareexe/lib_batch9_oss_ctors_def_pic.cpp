@@ -81,7 +81,7 @@ private:
 AlibabaCloud::OSS::OssRequest::OssRequest() {}
 
 // OssRequest(string,string) @0x002dc108: no rebrew-functions.toml row,
-// so no ADDRESS anchor (anchoring yields Invalid SIZE: 0 / SKIP).
+// so no ADDRESS anchor (anchoring yields invalid size 0 / SKIP).
 AlibabaCloud::OSS::OssRequest::OssRequest(const std::string &bucket, const std::string &key)
     : m_bucket(bucket), m_key(key) {}
 

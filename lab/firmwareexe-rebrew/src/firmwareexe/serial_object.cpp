@@ -794,7 +794,7 @@ void SerialObject::setNozzleHeat(int temp)
 #if defined(__has_include) && __has_include(<QtCore/QString>)
 // resumeBuild @0xc1d10 / pauseBuild @0xc1eac: no rebrew-functions.toml
 // row, so bodies carry no ADDRESS anchor (anchoring an unbound VA
-// yields Invalid SIZE: 0 / SKIP; cf. keyboard_ui.cpp qt_static_metacall).
+// yields invalid size 0 / SKIP; cf. keyboard_ui.cpp qt_static_metacall).
 void SerialObject::resumeBuild()
 {
     qDebug() << "../source/serial/SerialObject.cpp" << __FUNCTION__;
