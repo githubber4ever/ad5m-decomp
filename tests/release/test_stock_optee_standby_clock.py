@@ -13,7 +13,11 @@ SOURCE = ROOT / 'vendor/optee/standby-src'
 
 
 def _find_cross():
-    env = os.environ.get('CROSS_COMPILE', '')
+    # Honour $VAR/~ in CROSS_COMPILE like the build scripts and sibling
+    # tests (e.g. "$TC/arm-", "~/tc/arm-"); a literal "$TC/..." prefix
+    # never resolves via shutil.which/Path.is_file and would silently
+    # fall through to the in-tree pinned path.
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must win
     # verbatim; Path(prefix+'gcc').is_file() alone would miss it and
     # silently fall through to the in-tree pinned path.
@@ -28,8 +32,9 @@ def _find_cross():
     # git dir so this byte-exact gate runs instead of silently skipping.
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
-                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
+                                         timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
         # git-common-dir is relative to cwd (ROOT) in a worktree; resolve
