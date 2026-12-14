@@ -93,6 +93,23 @@ enum XMLError {
 
 class StrPair {
 public:
+    // Upstream tinyxml2.h (aliyun-oss-cpp-sdk vendored copy) public
+    // flag enum; values evidenced by ParseText callers in sibling TUs
+    // (NEEDS_NEWLINE_NORMALIZATION) and Set() OR-ing NEEDS_FLUSH
+    // below. Kept in this TU's declaration so the flag constants share
+    // one evidenced spelling with tinyxml2_extra.cpp/lib_batch9.
+    enum {
+        NEEDS_ENTITY_PROCESSING = 0x01,
+        NEEDS_NEWLINE_NORMALIZATION = 0x02,
+        NEEDS_WHITESPACE_COLLAPSING = 0x04,
+        TEXT_ELEMENT = NEEDS_ENTITY_PROCESSING | NEEDS_NEWLINE_NORMALIZATION,
+        TEXT_ELEMENT_LEAVE_ENTITIES = NEEDS_NEWLINE_NORMALIZATION,
+        ATTRIBUTE_NAME = 0,
+        ATTRIBUTE_VALUE = NEEDS_ENTITY_PROCESSING | NEEDS_NEWLINE_NORMALIZATION,
+        ATTRIBUTE_VALUE_LEAVE_ENTITIES = NEEDS_NEWLINE_NORMALIZATION,
+        COMMENT = NEEDS_NEWLINE_NORMALIZATION
+    };
+
     int _flags;    // +0x00
     char *_start;  // +0x04
     char *_end;    // +0x08
@@ -111,6 +128,10 @@ private:
         NEEDS_DELETE = 0x200
     };
 };
+
+// Stock StrPair layout pin (tinyxml2_extra.cpp ASSERT_STATIC):
+// sizeof(StrPair)==12 (int + 2 pointers on ARM32).
+typedef char StrPairSizePin[sizeof(StrPair) == 12 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x0034e018
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27StrPairC2Ev
@@ -677,11 +698,27 @@ public:
     bool _writeBOM;              // +0x34
     bool _processEntities;       // +0x35
     // +0x36..0x37 alignment hole before _errorID (+0x38 per ctor
-    // 0x34cb2c), same canonical layout as lib_batch7_tinyxml2.cpp
-    // XMLDocument (natural enum alignment); upstream _errorString
-    // corroborates the hole but is not spelled as a member here.
+    // 0x34cb2c), same canonical layout as lib_batch7_tinyxml2.cpp /
+    // tinyxml2_extra.cpp XMLDocument (natural enum alignment).
     XMLError _errorID;           // +0x38 (ctor 0x34cb2c str [r3,#0x38])
     Whitespace _whitespaceMode;  // +0x3c
+    // Tail beyond _whitespaceMode proven by ctor 0x34cb2c stores and
+    // upstream tinyxml2.h XMLDocument (aliyun-oss-cpp-sdk vendored
+    // copy): mutable StrPair _errorStr at +0x40 (ctor StrPair at
+    // this+0x40; mutable so const ErrorStr() can call non-const
+    // GetStr, as in tinyxml2_extra.cpp), then _errorLineNum +0x4c,
+    // _charBuffer +0x50, _parseCurLineNum +0x54, _parsingDepth +0x58.
+    // Spelled here (this TU previously truncated the tail, leaving
+    // sizeof(XMLDocument) understated vs the canonical sibling
+    // declaration); no method in this TU accesses the tail, so
+    // codegen for the anchored bodies is unchanged. DynArray/
+    // MemPoolT pools at +0x5c onward stay in tinyxml2_extra.cpp --
+    // spelling them here would require those templates in this TU.
+    mutable StrPair _errorStr;  // +0x40 (12B)
+    int _errorLineNum;          // +0x4c
+    char *_charBuffer;          // +0x50
+    int _parseCurLineNum;       // +0x54
+    int _parsingDepth;          // +0x58
 
     virtual XMLDocument *ToDocument();
     virtual const XMLDocument *ToDocument() const;
