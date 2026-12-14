@@ -17,8 +17,10 @@ class QObject;
 // data _ZL25qt_meta_data_SerialObject @0x3d7f18 OBJECT 740,
 // extraData _ZN12SerialObject25staticMetaObjectExtraDataE @0x3d8250
 // OBJECT 8). qt_meta_data header words @0x3d7f18: [6,0,0,0,34,14,...]
-// = revision 6, 34 methods, first-signal-param word 14, 29 signals
-// (indices 0..28 below in declaration order; slots 29..33 elsewhere).
+// = revision 6, 34 methods, method-data offset word 14 (5-word method
+// entries follow the 13-word header), 29 signals (flags 0x05 entries
+// 0..28 below in declaration/stringdata order; slots 29..33 elsewhere,
+// flags 0x0a).
 // Typed fields per canonical stubs (moc_metacall.cpp/moc_metacast.cpp/
 // ff_batch9_dtors_extra.cpp); former const void* spellings misstated
 // stringdata/data types vs every other TU though size/layout matched.

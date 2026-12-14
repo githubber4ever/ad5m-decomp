@@ -55,12 +55,30 @@ class QEvent;
 class QTimerEvent;
 class QChildEvent;
 class QObjectData;
-class QMetaObjectStub;
+// Canonical QMetaObject stub per moc_serial_object.cpp/settings_ui.cpp
+// (16B, 4 words; _ZN7QObject16staticMetaObjectE @0x6a14b8 OBJECT 16 .bss
+// sec26). Former QMetaObjectStub* return + qt_metacall(int,...) mangled
+// _ZN7QObject11qt_metacallEiPPv, contradicting stock UND
+// _ZN7QObject11qt_metacallEN11QMetaObject4CallEiPPv and every sibling TU;
+// QDialog's redeclaration then added new vtable slots instead of
+// overriding slots 1/2. Decl-only here (no body calls either), so
+// anchored codegen is unchanged.
+struct QMetaObject {
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    void *extraData;
+    enum Call { InvokeMetaMethod, ReadProperty, WriteProperty,
+                ResetProperty, QueryPropertyDesignable,
+                QueryPropertyScriptable, QueryPropertyStored,
+                QueryPropertyEditable, QueryPropertyUser, CreateInstance };
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
 class QObject {
 public:
-    virtual const QMetaObjectStub *metaObject() const;
+    virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
-    virtual void *qt_metacall(int _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
     virtual bool event(QEvent *e);
     virtual bool eventFilter(QObject *watched, QEvent *event);
@@ -79,7 +97,7 @@ public:
 class QDialog : public QWidget {
 public:
     virtual void *qt_metacast(const char *_clname);
-    virtual void *qt_metacall(int _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 class Settings : public QDialog {
 public:
