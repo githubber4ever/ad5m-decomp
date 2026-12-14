@@ -15,11 +15,15 @@ SOURCE = ROOT / 'vendor/optee/standby-src'
 def _find_cross():
     pinned = ('vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-'
               'gnueabi/bin/arm-linux-gnueabi-')
-    env = os.environ.get('CROSS_COMPILE', '')
+    # Honour $VAR/~ in CROSS_COMPILE like sibling standby tests
+    # (e.g. "$TC/arm-", "~/tc/arm-"); a literal "$TC/..." prefix never
+    # resolves via shutil.which/Path.is_file and would silently fall
+    # through to the in-tree pinned path.
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must win
     # verbatim; Path(prefix+'gcc').is_file() alone would miss it and
     # silently fall through to the in-tree pinned path.
-    if env and shutil.which(env + 'gcc'):
+    if env and shutil.which(env + 'gcc') and shutil.which(env + 'readelf'):
         return env
     candidates = [env, str(ROOT / pinned)]
     # Worktrees share toolchains via primary checkout (cf. tools/setup.sh PRIMARY_ROOT).
@@ -35,7 +39,7 @@ def _find_cross():
             common_path = ROOT / common_path
         candidates.append(str(common_path.resolve().parent / pinned))
     for prefix in candidates:
-        if prefix and Path(prefix + 'gcc').is_file():
+        if prefix and Path(prefix + 'gcc').is_file() and Path(prefix + 'readelf').is_file():
             return prefix
     # PATH-relative CROSS_COMPILE must survive so skipUnless can find it.
     return candidates[0] or candidates[1]
