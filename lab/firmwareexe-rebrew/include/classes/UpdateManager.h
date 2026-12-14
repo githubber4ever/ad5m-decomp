@@ -94,7 +94,10 @@ public:
     // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
     // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
 
-// Attribution (2026-12-14): UpdateManager::* rows are first-party FUNCTION (moc-generated dispatch included), never LIBRARY. Qt 4.8.6 weak/template helpers emitted by includers are LIBRARY candidates for match-lib only; do not anchor them here.
+    // Attribution (2026-12-14): UpdateManager::* rows are first-party
+    // FUNCTION (moc-generated dispatch included), never LIBRARY. Qt 4.8.6
+    // weak/template helpers emitted by includers are LIBRARY candidates
+    // for match-lib only; do not anchor them here.
     // --- Discovered methods (.symtab) ---
     // 0x00152d04 (26 B) _ZN13UpdateManager12errorOccuredEiRKSs
     //   UpdateManager::errorOccured(int, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&);

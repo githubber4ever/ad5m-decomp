@@ -85,7 +85,10 @@ public:
     // slot[59] @ 0x0002ebb8: _ZThn8_NK7QWidget11paintEngineEv
     // slot[60] @ 0x000303e8: _ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE
 
-// Attribution (2026-12-14): ClearFilament::* rows are first-party FUNCTION (moc-generated dispatch included), never LIBRARY. Qt 4.8.6 weak/template helpers emitted by includers are LIBRARY candidates for match-lib only; do not anchor them here.
+    // Attribution (2026-12-14): ClearFilament::* rows are first-party
+    // FUNCTION (moc-generated dispatch included), never LIBRARY. Qt 4.8.6
+    // weak/template helpers emitted by includers are LIBRARY candidates
+    // for match-lib only; do not anchor them here.
     // --- Discovered methods (.symtab) ---
     // 0x0012191c (416 B) _ZN13ClearFilamentD1Ev
     //   ClearFilament::~ClearFilament();
