@@ -32,7 +32,16 @@ struct QMetaObject {
     const void *extradata;
 
     enum Call {
-        InvokeMetaMethod = 0
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
     };
 
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
@@ -94,13 +103,26 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+class QChar {
+public:
+    QChar(char c);
+};
+
 class QString {
 public:
     void *d;
     QString();
     QString(const QString &other);
+    QString(const char *str);
     ~QString();
+    int length() const;
+    void remove(int position, int n);
+    QString &fill(const QChar &ch, int size = -1);
+    bool operator==(const char *str) const;
+    bool operator==(const QString &other) const;
 };
+
+inline bool operator==(const char *lhs, const QString &rhs) { return rhs == lhs; }
 
 enum Table_Diaplay_Mode {
     MODE_DIGITAL = 0,
@@ -109,7 +131,12 @@ enum Table_Diaplay_Mode {
     MODE_SIGN = 3
 };
 
-class QLineEdit;
+class QLineEdit : public QWidget {
+public:
+    int cursorPosition();
+    void setCursorPosition(int pos);
+    void setText(const QString &text);
+};
 
 namespace Ui {
 // Ui::Keyboard widget ptrs every 4B (setupUi @0xe859c stores
@@ -142,6 +169,8 @@ public:
 }
 
 class QToolButton : public QAbstractButton {
+public:
+    QString text();
 };
 
 // Canonical Keyboard layout, cross-checked with ff_batch11_kb_temp.cpp
@@ -267,6 +296,29 @@ public:
     void on_specialUp_clicked();
     void on_specialDown_clicked();
     void on_back2_clicked();
+    void on_hidePasswd_pressed();
+    void on_hidePasswd_released();
+    void on_hidePasswd_clicked();
+    void slot_click_btn_file();
+    void slot_special_clicked();
+    void on_toolButton_space_pressed();
+    void on_toolButton_1_clicked();
+    void on_toolButton_2_clicked();
+    void on_toolButton_3_clicked();
+    void on_toolButton_4_clicked();
+    void on_toolButton_5_clicked();
+    void on_toolButton_6_clicked();
+    void on_toolButton_7_clicked();
+    void on_toolButton_8_clicked();
+    void on_toolButton_9_clicked();
+    void on_toolButton_0_clicked();
+    void on_spaceNumber_clicked();
+    void on_pointNumber_clicked();
+    void on_specialSpace_clicked();
+    void on_point_clicked();
+    void on_pushButton_Enter_clicked();
+    void get_key_letter(QString str);
+    QObject *sender();
 
     virtual const QMetaObject *metaObject() const;
     void sendData(QString _t1); // Qt signal 0 (qt_meta_data_Keyboard 0x3d9b44: 39 methods, 2 signals)
@@ -514,6 +566,59 @@ void Keyboard::sendData(QString _t1)
 void Keyboard::backDialog()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
+}
+
+void Keyboard::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        Keyboard *_t = static_cast<Keyboard *>(_o);
+        switch (_id) {
+        case 0: {
+            QString _t1 = (*reinterpret_cast< QString(*)>(_a[1]));
+            void *_a2[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
+            QMetaObject::activate(_t, &staticMetaObject, 0, _a2);
+        } break;
+        case 1: QMetaObject::activate(_t, &staticMetaObject, 1, 0); break;
+        case 2: _t->on_digital_pressed(); break;
+        case 3: _t->on_letter_pressed(); break;
+        case 4: _t->on_sign_pressed(); break;
+        case 5: _t->on_toolButton_cap_pressed(); break;
+        case 6: _t->on_toolButton_del_pressed(); break;
+        case 7: _t->slot_click_btn_file(); break;
+        case 8: _t->on_pushButton_Enter_clicked(); break;
+        case 9: _t->on_toolButton_space_pressed(); break;
+        case 10: _t->on_hidePasswd_clicked(); break;
+        case 11: _t->on_hidePasswd_pressed(); break;
+        case 12: _t->on_hidePasswd_released(); break;
+        case 13: _t->on_back_clicked(); break;
+        case 14: _t->on_toolButton_1_clicked(); break;
+        case 15: _t->on_toolButton_2_clicked(); break;
+        case 16: _t->on_toolButton_3_clicked(); break;
+        case 17: _t->on_toolButton_4_clicked(); break;
+        case 18: _t->on_toolButton_5_clicked(); break;
+        case 19: _t->on_toolButton_6_clicked(); break;
+        case 20: _t->on_toolButton_7_clicked(); break;
+        case 21: _t->on_toolButton_8_clicked(); break;
+        case 22: _t->on_toolButton_9_clicked(); break;
+        case 23: _t->on_toolButton_0_clicked(); break;
+        case 24: _t->on_backNumber_clicked(); break;
+        case 25: _t->on_spaceNumber_clicked(); break;
+        case 26: _t->on_pointNumber_clicked(); break;
+        case 27: _t->on_toolButton_del_number_clicked(); break;
+        case 28: _t->on_singNumber_clicked(); break;
+        case 29: _t->on_special_letter_clicked(); break;
+        case 30: _t->on_specialSpace_clicked(); break;
+        case 31: _t->on_special_digital_clicked(); break;
+        case 32: _t->on_backSpecial_clicked(); break;
+        case 33: _t->on_specialDel_clicked(); break;
+        case 34: _t->on_specialUp_clicked(); break;
+        case 35: _t->on_specialDown_clicked(); break;
+        case 36: _t->slot_special_clicked(); break;
+        case 37: _t->on_point_clicked(); break;
+        case 38: _t->on_back2_clicked(); break;
+        default: ;
+        }
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026a47c
