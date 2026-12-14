@@ -167,7 +167,7 @@ class QTextEdit : public QWidget {};
 
 enum APIType { API_0 = 0, API_1 = 1, API_5 = 5 };
 
-class SerialObject {
+class SerialObject : public QObject { // _ZTI12SerialObject base _ZTI7QObject @0x6a14d8 (include/classes/SerialObject.h); pointer-only use here, mangling unchanged
 public:
     void setSaveConfig(bool v);
     int apiClientOpen();
@@ -449,9 +449,9 @@ public:
 };
 
 // --- CameraFacade (CameraFacade.cpp) ---
-class CameraControl {
+class CameraControl : public QObject { // _ZTI13CameraControl @0x3e5dd4 base _ZTI7QObject @0x6a14d8 (include/classes/CameraControl.h; camera_ui.cpp canonical layout tail)
 public:
-    uint8_t pad[0xc8];
+    uint8_t pad[0xc8 - sizeof(QObject)]; // stub QObject here is 8B (vptr+d_ptr); sizeof kept 0xc8
     CameraControl();
 };
 

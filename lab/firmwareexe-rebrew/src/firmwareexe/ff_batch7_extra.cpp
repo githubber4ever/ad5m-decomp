@@ -197,7 +197,7 @@ public:
 };
 }
 
-class MqttManager {
+class MqttManager : public QObject { // _ZTI11MqttManager base _ZTI7QObject (include/classes/MqttManager.h); outer class holds no members/bodies here, nested MqttCallback layout unchanged
 public:
     // _ZTIN11MqttManager12MqttCallbackE @0x39842c base=0x398180
     // (_ZTIN4mqtt8callbackE); _ZTVN11MqttManager12MqttCallbackE
@@ -290,11 +290,13 @@ struct VirtualSdcardInfo {
     int i12;          // +12
     int i16;          // +16
 };
-class SerialObject {
+class SerialObject : public QObject { // _ZTI12SerialObject base _ZTI7QObject @0x6a14d8 (include/classes/SerialObject.h)
 public:
     // Head split per canonical serial_object.cpp / ff_batch8_settings_ui.cpp:
     // m_homedStatus bool +0x1b0 (setHomedStatus); pad end unchanged.
-    uint8_t pad0[0x1b0];
+    // Stub QObject above is vptr-only (4B), so pad shrinks by 4 vs the
+    // former flat head; getVSInfoFilament offsets are unchanged.
+    uint8_t pad0[0x1b0 - sizeof(QObject)];
     bool m_homedStatus;     // +0x1b0 (serial_object.cpp)
     uint8_t pad0b[0x03];    // +0x1b1..+0x1b3
     VirtualSdcardInfo m_vsInfo; // +0x1b4 (20 bytes -> 0x1c8)
