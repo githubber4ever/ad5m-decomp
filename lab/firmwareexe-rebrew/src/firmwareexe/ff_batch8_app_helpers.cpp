@@ -153,7 +153,13 @@ template void *qMetaTypeConstructHelper<Icon_Type>(const Icon_Type *);
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x00044864
-size_t timezoneWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
+// SYMBOL: _ZL15timezoneWriteCbPvjjS_
+// Stock .symtab: LOCAL FUNC @0x00044865, 28B. The former global
+// spelling mangled _Z15timezoneWriteCbPvjjS_ (GLOBAL, absent).
+// `static __attribute__((used))` emits the LOCAL spelling and
+// keeps the definition for rebrew extraction (same pattern as
+// writeCrashToFd in ff_batch10_serial_free2.cpp).
+static __attribute__((used)) size_t timezoneWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
 {
     if (!userp)
         return 0;
@@ -170,19 +176,28 @@ public:
 
 
 // ADDRESS: FIRMWAREEXE 0x000b17d8
-void *fileScanThread(void *)
+// SYMBOL: _ZL14fileScanThreadPv
+// Stock LOCAL FUNC @0x000b17d9, 14B; former global spelling absent.
+static __attribute__((used)) void *fileScanThread(void *)
 {
     PrintList::getInstance()->doFileScan();
     return 0;
 }
 
 namespace WIFINAMESPACE {
-size_t wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp);
+size_t wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
+    __asm__("_ZN13WIFINAMESPACEL18wifiCountryWriteCbEPvjjS0_");
 }
 
 
 // ADDRESS: FIRMWAREEXE 0x000d372c
-// SYMBOL: _ZN13WIFINAMESPACE18wifiCountryWriteCbEPvjjS0_
+// SYMBOL: _ZN13WIFINAMESPACEL18wifiCountryWriteCbEPvjjS0_
+// Stock .symtab: LOCAL FUNC @0x000d372d, 28B (L = internal linkage);
+// the former global spelling mangled the absent GLOBAL symbol.
+// `static` would emit the L-spelling but GCC drops the unused
+// static definition (verified EXTRACT_ERROR); the asm label pins
+// the stock LOCAL spelling while keeping a global definition
+// rebrew can extract (same pattern as the g_Base64Chars externs).
 size_t WIFINAMESPACE::wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
 {
     if (!userp)
@@ -217,7 +232,9 @@ long open_max()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b0958
-size_t videoOnReadFileData(void *ptr, size_t size, size_t nmemb, FILE *fp)
+// SYMBOL: _ZL19videoOnReadFileDataPvjjP8_IO_FILE
+// Stock LOCAL FUNC @0x001b0959, 14B; former global spelling absent.
+static __attribute__((used)) size_t videoOnReadFileData(void *ptr, size_t size, size_t nmemb, FILE *fp)
 {
     if (!fp)
         return 0;
@@ -226,7 +243,9 @@ size_t videoOnReadFileData(void *ptr, size_t size, size_t nmemb, FILE *fp)
 
 
 // ADDRESS: FIRMWAREEXE 0x0025d550
-size_t onReadFileData(void *ptr, size_t size, size_t nmemb, FILE *fp)
+// SYMBOL: _ZL14onReadFileDataPvjjP8_IO_FILE
+// Stock LOCAL FUNC @0x0025d551, 4B; former global spelling absent.
+static __attribute__((used)) size_t onReadFileData(void *ptr, size_t size, size_t nmemb, FILE *fp)
 {
     return fread(ptr, size, nmemb, fp);
 }
