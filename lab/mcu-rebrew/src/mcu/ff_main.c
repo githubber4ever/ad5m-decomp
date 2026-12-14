@@ -55,7 +55,7 @@ void serial_init(void) {
 extern void *memmove(void *dst, const void *src, uint32_t n);
 extern int memcmp(const void *s1, const void *s2, uint32_t n);
 extern uint8_t receive_pos;
-extern uint8_t receive_buf[192]; // sized per ff_uart_dma.c decl (192B)
+extern uint8_t receive_buf[];
 extern int_fast8_t command_find_block(uint8_t *buf, uint_fast8_t buf_len, uint_fast8_t *pop_count);
 extern void command_dispatch(uint8_t *buf, uint_fast8_t msglen);
 extern void command_send_ack(void);

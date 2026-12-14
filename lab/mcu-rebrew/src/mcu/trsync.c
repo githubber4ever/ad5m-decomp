@@ -138,7 +138,7 @@ void command_trsync_start(uint32_t *args) {
 void command_trsync_set_timeout(uint32_t *args) {
     struct trsync *ts = oid_lookup(args[0], command_config_trsync);
     irq_disable();
-    if (ts->flags & TSF_CAN_TRIGGER) {
+    if (ts->flags & 1) {
         sched_del_timer(&ts->expire_time);
         ts->expire_time.waketime = args[1];
         sched_add_timer(&ts->expire_time);

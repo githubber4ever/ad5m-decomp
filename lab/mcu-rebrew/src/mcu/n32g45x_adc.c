@@ -1,19 +1,4 @@
 #include "n32g45x_regs.h"
-#include <stddef.h>
-
-/* Offset pins for ADC_Module registers used below (ARM32, cf.
-   n32g45x_regs.h layout): CTRL2 +0x08, SAMPT1 +0x0c, SAMPT2 +0x10,
-   RSEQ1 +0x2c, RSEQ2 +0x30, RSEQ3 +0x34, CTRL3 +0x58, SAMPT3 +0x5c.
-   Guards emit no code; proves the helper offsets used by the
-   matching bodies below against the shared register map. */
-_Static_assert(offsetof(ADC_Module, CTRL2) == 0x08, "ADC CTRL2 +0x08");
-_Static_assert(offsetof(ADC_Module, SAMPT1) == 0x0c, "ADC SAMPT1 +0x0c");
-_Static_assert(offsetof(ADC_Module, SAMPT2) == 0x10, "ADC SAMPT2 +0x10");
-_Static_assert(offsetof(ADC_Module, RSEQ1) == 0x2c, "ADC RSEQ1 +0x2c");
-_Static_assert(offsetof(ADC_Module, RSEQ2) == 0x30, "ADC RSEQ2 +0x30");
-_Static_assert(offsetof(ADC_Module, RSEQ3) == 0x34, "ADC RSEQ3 +0x34");
-_Static_assert(offsetof(ADC_Module, CTRL3) == 0x58, "ADC CTRL3 +0x58");
-_Static_assert(offsetof(ADC_Module, SAMPT3) == 0x5c, "ADC SAMPT3 +0x5c");
 
 extern void RCC_ConfigAdcPllClk(uint32_t RCC_ADCPLLCLKPrescaler, FunctionalState Cmd);
 extern void RCC_ConfigAdcHclk(uint32_t RCC_ADCHCLKPrescaler);

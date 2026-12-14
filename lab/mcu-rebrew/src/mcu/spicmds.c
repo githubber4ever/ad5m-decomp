@@ -1,6 +1,3 @@
-// Attribution: Klipper v0.11.0 SPI command handlers (upstream
-// src/spicmds.c); every row bound to this file in
-// rebrew-functions.toml (MCU + EBOARD) is a library row.
 #include <string.h>
 #include "klipper_mcu.h"
 

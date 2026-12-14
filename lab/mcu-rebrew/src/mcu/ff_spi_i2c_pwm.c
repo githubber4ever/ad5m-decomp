@@ -152,10 +152,10 @@ struct gpio_pwm gpio_pwm_setup(uint8_t pin, uint32_t cycle_time, uint8_t val) {
     if (cdiv > 1)
         cdiv >>= 1;
     uint32_t psc = cycle_time / (cdiv * 254U);
-    if (psc > 65535U)
-        psc = 65535U;
-    else if (psc > 0)
+    if (psc > 0)
         psc -= 1U;
+    else if (psc > 65535U)
+        psc = 65535U;
 
     gpio_peripheral(p->pin, p->function, 0);
 
