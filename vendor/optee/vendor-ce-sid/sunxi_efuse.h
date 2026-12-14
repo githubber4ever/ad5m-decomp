@@ -52,7 +52,8 @@ int sunxi_efuse_read_key(const char *key_name, uint8_t *rd_len,
 			 uint8_t *rd_buf);
 int sunxi_efuse_write(efuse_key_info_t *key_info);
 
-/* External hash check used when burning rotpk */
+/* External hash check/get used when burning rotpk */
 TEE_Result sunxi_hash_check(const char *name, const uint8_t *hash);
+TEE_Result sunxi_hash_get(const char *name, uint8_t *hash_out);
 
 #endif /* SUNXI_EFUSE_H */
