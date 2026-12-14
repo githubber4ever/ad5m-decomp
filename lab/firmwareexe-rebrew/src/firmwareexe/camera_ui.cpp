@@ -264,21 +264,29 @@ public:
 
 extern GetConfigFile *getConfigFile();
 
+class RTMPControl : public QObject { // _ZTI11RTMPControl base _ZTI7QObject (main_window.cpp)
+public:
+    bool sendVideoByRtmp(unsigned char *data, int flag, int len);
+};
+
 class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow
 public:
     static MainWindow *instMainWindow;
     bool getNetworkConnectStatus();
     bool sendRtmpH264Frame(unsigned char *data, int len);
-    // +0x16c word read as int by InputCamera::setRtmpStreamStatus
-    // @0x21eabc (ldr [inst,#0x16c] -> m_streamFlag); canonical
-    // MainWindow layout (main_window.cpp) spells the same slot
-    // RTMPControl* m_rtmpControl. 4B slot, identical offset.
+    // Canonical MainWindow layout (main_window.cpp /
+    // ff_batch11_mainwindow.cpp): +0x16c is RTMPControl* m_rtmpControl.
+    // InputCamera::setRtmpStreamStatus @0x21eabc loads that word
+    // (movw #0x1878/movt #0x6a -> instMainWindow @0x6a1878, then
+    // ldr.w [r3,#0x16c] @0x21eac8 -> m_streamFlag @+0x34c); the load
+    // is pointer-width, so spelling it RTMPControl* vs int is
+    // codegen-identical. m_streamFlag is int in InputCamera below.
 #if defined(__has_include) && __has_include(<QtCore/QString>)
     uint8_t pad16c[0x164]; // real QObject head 8B vs stub 4B
 #else
     uint8_t pad16c[0x168];
 #endif
-    int m_rtmpFlag; // +0x16c
+    RTMPControl *m_rtmpControl; // +0x16c (main_window.cpp canonical)
 };
 
 struct CameraClientInfo {
@@ -308,12 +316,12 @@ enum ShowCameraImageVideo {
 // 0x16cff2/0x16cffe); naming the remaining slots (same sizes/types
 // as the canonical TU) does not change codegen.
 struct Ui_ShowCameraPicture {
-    uint8_t pad_00[0x18];
+    uint8_t pad00[0x18];
     QWidget *back;         // +0x18 (was w18)
-    uint8_t pad_1c[0x30];
+    uint8_t pad1c[0x30];
     QPushButton *widgetTip; // +0x4c (was titleBtn)
     QWidget *groupBox2;    // +0x50 (was selectBar)
-    uint8_t pad_54[0x0c];
+    uint8_t pad54[0x0c];
     QWidget *selectAllBtn; // +0x60 (was selectBtn)
     QWidget *groupBox;     // +0x64 (was pageBar)
 };
@@ -734,7 +742,7 @@ int InputCamera::setRtmpStreamStatus(bool status)
     transforImageError(false);
     m_rtmpMutex.lock();
     if (status) {
-        m_streamFlag = MainWindow::instMainWindow->m_rtmpFlag;
+        m_streamFlag = (int)(uintptr_t)MainWindow::instMainWindow->m_rtmpControl;
         m_canSendFrame = true;
         m_rtmpStreamStatus = true;
     } else {
@@ -908,7 +916,8 @@ public:
     // 24B ffsdk::Mutex slots at identical offsets (+0x08/+0x38/
     // +0x50/+0x80). m_shotMutex guards doShotPicture @0x231f18,
     // m_shotThreadMutex guards +0x9b in startShotPictureThread
-    // @0x231a08. +0x08/+0x50 stay pad_mtx* (no locker names them).
+    // @0x231a08. +0x08/+0x50 stay m_mutex0/m_mutex3 pad slots (no locker
+    // names them; renamed from pad_mtx0/pad_mtx3 -- same offsets).
     // Stub-QObject base is vptr-only (4B); pad0[4] restores
     // real-QObject 8B head so all six Mutex slots land at the
     // canonical offsets above. Tests below lock +0x98 byte via
@@ -919,10 +928,10 @@ public:
 #else
     uint8_t pad0[4];               // +0x04..+0x07 (stub d_ptr space)
 #endif
-    ffsdk::Mutex pad_mtx0;         // +0x08 (unnamed Mutex slot; 24B -> +0x20)
+    ffsdk::Mutex m_mutex0;         // +0x08 (unnamed Mutex slot; 24B -> +0x20)
     ffsdk::Mutex m_openMutex;      // +0x20 (24B -> 0x38)
     ffsdk::Mutex m_shotMutex;      // +0x38 (doShotPicture MutexLocker @0x231f26)
-    ffsdk::Mutex pad_mtx3;         // +0x50 (unnamed Mutex slot)
+    ffsdk::Mutex m_mutex3;         // +0x50 (unnamed Mutex slot)
     ffsdk::Mutex m_runningMutex;   // +0x68 (24B -> 0x80)
     ffsdk::Mutex m_shotThreadMutex; // +0x80 (startShotPictureThread MutexLocker @0x231a08)
     bool m_cameraRunning;          // +0x98

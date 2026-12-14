@@ -413,7 +413,7 @@ class QGroupBox : public QWidget {
 struct Ui_MoreInfo {
     QTabWidget *tabWidget; // +0x00
     QWidget *debug;        // +0x04 (canonical, ff_batch11_moreinfo.cpp)
-    uint8_t pad_08[0x1a8 - 0x08];
+    uint8_t pad08[0x1a8 - 0x08];
     QGroupBox *box_PID;    // +0x1a8 (canonical)
     QPushButton *pidStart; // +0x1ac
     QPushButton *pidSave; // +0x1b0 (was pidBtn)
@@ -433,10 +433,10 @@ public:
     bool m_filter0Fan;            // +0x1f
     bool m_filter1Fan;            // +0x20
     bool m_pcbFanOn;              // +0x21
-    bool m_field22;               // +0x22 (unnamed; ctor strb 0 @0x92f6a, see moreinfo)
+    bool m_field22;               // +0x22 (unnamed in binary; ctor strb 0 @0x92f6a, no meta/ui name -- kept, not guessed)
     bool m_xyStop;                // +0x23
     bool m_zStop;                 // +0x24
-    uint8_t pad_25[3];            // +0x25..+0x27
+    uint8_t pad25[3];             // +0x25..+0x27
     int m_servoAngle;             // +0x28
     void on_pidStart_clicked();
 };
