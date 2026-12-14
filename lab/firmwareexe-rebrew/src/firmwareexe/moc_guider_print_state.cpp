@@ -164,8 +164,10 @@ class GuiderPrintState : public QDialog {
 public:
     // Stock _ZN16GuiderPrintState20instGuiderPrintStateE
     // @0x6a2250 (4B .bss sec26, GLOBAL OBJECT;
-    // guiderPrintState.cpp _GLOBAL__sub_I). Declared-only here
-    // (moc TU accesses no singleton).
+    // guiderPrintState.cpp _GLOBAL__sub_I). Defined below
+    // (sole definition; cf. GuiderQrencode inst in
+    // ff_batch9_moc11.cpp) so ff_batch10_ui_core/
+    // ff_batch8_ui_extra users resolve. Zero-init .bss.
     static GuiderPrintState *instGuiderPrintState;
     static const QMetaObject staticMetaObject;
     // Layout (no member accessed in this TU): ff_batch7_ui.cpp
@@ -196,6 +198,12 @@ public:
 // Both stub (sizeof(QDialog)==0x10 + pad) and real-Qt (0x14) arms
 // keep ui at +0x14, so the pin holds either way; emits no code.
 typedef char GuiderPrintState_size_must_be_0x18[sizeof(GuiderPrintState) == 0x18 ? 1 : -1];
+// Stock _ZN16GuiderPrintState20instGuiderPrintStateE @0x6a2250, 4B
+// OBJECT GLOBAL sec26 (.bss): zero-init singleton pointer. Sole
+// definition (declared-only in ff_batch8_ui_extra/ff_batch10_ui_core/
+// ff_batch7_ui2; cf. GuiderQrencode::instGuiderQrencode in
+// ff_batch9_moc11.cpp).
+GuiderPrintState *GuiderPrintState::instGuiderPrintState;
 // ADDRESS: FIRMWAREEXE 0x0026d79c
 // SYMBOL: _ZN16GuiderPrintState18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026d7ac

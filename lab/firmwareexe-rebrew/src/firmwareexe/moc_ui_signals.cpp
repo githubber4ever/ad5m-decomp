@@ -346,6 +346,11 @@ public:
     void on_close_clicked();
     void on_next_clicked();
 };
+// Stock _ZN19CompletePrintDialog23instCompletePrintDialogE @0x6a24c8,
+// 4B OBJECT GLOBAL sec26 (.bss, symtab-verified): zero-init singleton.
+// Sole definition (cf. GuiderQrencode::instGuiderQrencode in
+// ff_batch9_moc11.cpp); print_ui.cpp/printer_dialogs.cpp users resolve.
+CompletePrintDialog *CompletePrintDialog::instCompletePrintDialog;
 
 // --- class ErrorDialog : public QDialog (moc signal emitters) ---
 class ErrorDialog : public QDialog {
