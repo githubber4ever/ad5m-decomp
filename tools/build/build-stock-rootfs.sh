@@ -192,6 +192,16 @@ if ! [[ "$FAKE_TIME" =~ ^[0-9]+$ ]]; then
     exit 2
 fi
 
+# Empty path options (--output-dir= etc.) would resolve via abs_path to the
+# cwd/repo root; a later rm -rf on a derived dir must never target it.
+for _opt_name in OUT_DIR BR_OUT_DIR BUILDROOT_DIR TOOLCHAIN_PATH; do
+    if [[ -z "${!_opt_name}" ]]; then
+        echo "ERROR: empty value for ${_opt_name}" >&2
+        exit 2
+    fi
+done
+unset _opt_name
+
 run_stage() {
     local stage="$1"
     shift
