@@ -37,7 +37,15 @@
 // the -ffunction-sections flags above promotes all 6 to RELOC
 // (60/60, 76/76, 76/76, 138/138 x2, 134/134) with the 131 bound
 // rows unchanged; until the metadata owner runs that, the toml
-// rows stay unbound (no hand edit).
+// rows stay unbound (no hand edit). Note the 131 bound rows do
+// not need -ffunction-sections: they already match RELOC under
+// the plain -O0 -std=gnu++11 -fno-exceptions flags recorded in
+// their toml rows (verified 2026-12-14, file test with those
+// cflags: 131/131 RELOC); only the 3 lambda parents above need
+// the extra flag to turn the local std::function ctor BL into
+// a reloc. Binding the 6 under mixed cflags within one TU is
+// therefore a per-row toml write for the metadata owner, not
+// a whole-file flag change.
 // File-level `rebrew test <this .cpp>` without --cflags falls
 // back to project -O2 (no -std=gnu++11) and fails to compile;
 // use `rebrew test --all --no-promote` (131/131 RELOC bound

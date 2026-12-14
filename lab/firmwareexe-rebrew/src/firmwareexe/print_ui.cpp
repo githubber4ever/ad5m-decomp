@@ -1,7 +1,7 @@
 // Consolidation re-verified 2026-12-14 (rebrew per-file
-// --no-promote: 36/36 RELOC bound here; the 37th anchor
-// 0x0013b0bc is RELOC via explicit --symbol test, skipped by
-// file-level test for the stale toml row noted below): bodies
+// --no-promote: 38/38 RELOC tested here, 39 anchors total; the
+// anchor 0x0013b0bc is RELOC via explicit --symbol test, skipped
+// by file-level test for the stale toml row noted below): bodies
 // in strict VA order, no VA moved, no duplicate VA (each VA has
 // exactly one anchored definition tree-wide). Flags: plain -O2
 // project default for every row bound here; the ff_batch10_ui_core
@@ -995,7 +995,7 @@ __attribute__((used, noinline)) static void print_cool_dec_pad4() {}
 // Toml row FIRMWAREEXE.0x0013b0bc still carries the stale
 // unqualified identity from ff_batch9_utils_app.cpp (name
 // on_coolRightFanDec_clicked, symbol _on_coolRightFanDec_clicked),
-// so `rebrew test print_ui.cpp` skips this anchor (36/37 tested).
+// so `rebrew test print_ui.cpp` skips this anchor (38/39 tested).
 // Anchor below matches firmwareExe .symtab (60B) and the body is
 // RELOC 60/60 via explicit --symbol test; fixing the row needs
 // `source binding rebind`, which refuses .cpp here (see header).
