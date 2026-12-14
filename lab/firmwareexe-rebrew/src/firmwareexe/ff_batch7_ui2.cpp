@@ -116,11 +116,14 @@ public:
     static MainWindow *instMainWindow;
 };
 
-// _ZTI15WaitMovieDialog @0x3d8a4c base _ZTI7QDialog @0x6a17f0 (12B);
-// _ZTV15WaitMovieDialog @0x3d8a58 264B slot0 metaObject, slot1
-// qt_metacast, slot2 qt_metacall, slot3 D1, slot4 D0, slot13
-// setVisible. Stub QWidget base supplies hide()/close() slots.
-class WaitMovieDialog : public QWidget {
+// _ZTI15WaitMovieDialog @0x3d8a4c base _ZTI7QDialog @0x6a17f0 (12B,
+// TI word @+8 verified in .rodata); _ZTV15WaitMovieDialog @0x3d8a58
+// 264B slot0 metaObject, slot1 qt_metacast, slot2 qt_metacall,
+// slot3 D1, slot4 D0, slot13 setVisible. Stub QDialog adds no
+// virtuals over QWidget, so hide()/close()/setVisible/accept slot
+// offsets (+0x10/+0x34/+0xdc) are unchanged; spelled QDialog (not
+// QWidget, as ff_batch11_dialogs.cpp:294) so TI base matches stock.
+class WaitMovieDialog : public QDialog {
 public:
     // _ZN15WaitMovieDialog19instWaitMovieDialogE @0x6a1dfc, size 4, .bss.
     // NetworkWifi/NetworkStatic load 0x6a1dfc (0xdc678/0x11273a).
