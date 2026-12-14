@@ -27,7 +27,7 @@
 // the -fPIC def_pic/dtors_pic siblings. Default ctors and
 // operator=(string) are declared-only here, defined in the
 // def_pic/dtors_pic TUs; this TU defines only the string and
-// shared_ptr<string> delegating ctors (78 bindings).
+// shared_ptr<std::iostream> delegating ctors (78 bindings).
 namespace AlibabaCloud {
 namespace OSS {
 
@@ -415,7 +415,7 @@ typedef char oss_assert_copyobject_size[(sizeof(CopyObjectResult) == 0x10) ? 1 :
 typedef char oss_assert_completemultipart_size[(sizeof(CompleteMultipartUploadResult) == 0x10) ? 1 : -1];
 typedef char oss_assert_uploadpartcopy_size[(sizeof(UploadPartCopyResult) == 0x10) ? 1 : -1];
 
-// --- bodies: string + shared_ptr<string> delegating ctors, VA order ---
+// --- bodies: string + shared_ptr<std::iostream> delegating ctors, VA order ---
 // 78 ADDRESS anchors = 40 derived classes with bodies here
 // (38 x string+shared_ptr pairs = 76, plus string-only
 // CompleteMultipartUploadResult and UploadPartCopyResult = 2;
