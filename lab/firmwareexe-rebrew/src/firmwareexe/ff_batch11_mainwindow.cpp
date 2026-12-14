@@ -125,9 +125,22 @@ enum dev_action_t {
     DEV_REMOVE = 1
 };
 
+class CameraControl;
 class CameraFacade : public QObject {
 public:
-    uint8_t pad[0xa0 - sizeof(QObject)];
+    // Canonical layout per camera_ui.cpp (real-Qt QObject is 8B,
+    // so pad0 is 0x18 here vs 0x1c in the stub-Qt TU): m_openMutex
+    // +0x20, m_runningMutex +0x68, m_cameraRunning +0x98, m_control
+    // +0x9c, total 0xa0. No member dereferenced in this TU beyond
+    // the declared methods below; offsets/sizes unchanged.
+    uint8_t pad0[0x20 - sizeof(QObject)];
+    ffsdk::Mutex m_openMutex;    // +0x20 (size 0x18 -> 0x38)
+    uint8_t pad1[0x30];
+    ffsdk::Mutex m_runningMutex; // +0x68 (size 0x18 -> 0x80)
+    uint8_t pad2[0x18];
+    bool m_cameraRunning;        // +0x98
+    uint8_t pad3[3];
+    CameraControl *m_control;    // +0x9c
     CameraFacade();
     bool getCameraRunning();
     void setRtmpStreamStatus(bool enable);
@@ -162,13 +175,31 @@ enum NetworkType {
 };
 
 // Canonical names per main_window.cpp (only value 0 evidenced
-// there; mangling uses the tag, not enumerators).
+// there for ExtruderType/Move_Mode; mangling uses the tag, not
+// enumerators). Language_Type values per main_window.cpp
+// chooseLanguage setters (LANG_CHINESE_TRA etc. there).
 enum ExtruderType {
     EXTRUDER_TYPE_0 = 0
 };
 
+enum Move_Mode {
+    MOVE_MODE_0 = 0
+};
+
 enum Language_Type {
-    LANG_ENGLISH = 0
+    LANG_ENGLISH = 0,
+    LANG_CHINESE = 1,
+    LANG_GERMAN = 2,
+    LANG_KOREAN = 3,
+    LANG_JAPANESE = 4,
+    LANG_FRENCH = 5,
+    LANG_SPANISH = 6,
+    LANG_ITALIANO = 8,
+    LANG_PORTUGUESE = 9,
+    LANG_TURKISH = 10,
+    LANG_RUSSIAN = 11,
+    LANG_CHINESE_TRA = 12,
+    LANG_POLISH = 13
 };
 
 class Config {
@@ -211,7 +242,11 @@ public:
 
 class HotPlug : public QObject {
 public:
-    uint8_t pad[0x10 - sizeof(QObject)];
+    // Canonical per ff_batch11_print_wifi.cpp (slot_mountfailed
+    // @0xcd4dc reads QString at +0xc; ctor zeroes thread at +8):
+    // pthread_t m_thread +8, QString m_devName +0xc, total 0x10.
+    pthread_t m_thread; // +8
+    QString m_devName;  // +0xc
     HotPlug(QObject *parent = 0);
     void start();
 };
@@ -312,9 +347,16 @@ public:
     static PlayCameraVideo *instPlayCameraVideo;
 };
 
+namespace Ui { class LcdProtect; }
 class LcdProtect : public QDialog {
 public:
-    uint8_t pad[0x1c - sizeof(QDialog)];
+    // ui +0x14 (ctor @0x1aa0fe str [r5,#20] after new(4) for Ui,
+    // setupUi), QString message +0x18 (ctor @0x1aa104 str
+    // shared_null @0x6a1598 at [r5,#24]); total 0x1c (caller
+    // new @0x499f6 r0=28 in showLcdProtect). No member access
+    // here beyond construction; offsets unchanged.
+    Ui::LcdProtect *ui; // +0x14
+    QString m_message;  // +0x18 (QString shared_null init in ctor)
     static LcdProtect *instLcdProtect;
     LcdProtect(QWidget *parent = 0);
 };
@@ -386,13 +428,27 @@ public:
 
 class OneLableDialog : public QDialog { // _ZTI14OneLableDialog base _ZTI7QDialog
 public:
-    uint8_t pad[0x1c - sizeof(QDialog)];
+    // ui +0x14 (ctor @0xe4afa str [r5,#20]; setLabelText @0xe48e0
+    // ldr [r0,#0x14] then [ui,#4] label per ff_batch7_ui.cpp
+    // UiLabel4), QString message +0x18 (ctor @0xe4b00 str
+    // shared_null @0x6a1598 at [r5,#24]); total 0x1c. No member
+    // access here beyond construction; offsets unchanged.
+    void *ui;           // +0x14 (UiLabel4* in ff_batch7_ui.cpp)
+    QString m_message;  // +0x18 (ctor arg stored, shared_null init)
     static OneLableDialog *instOneLableDialog;
     OneLableDialog(QString msg, QWidget *parent = 0);
 };
 
+namespace Ui { class SelectDialog; }
 class SelectDialog : public QDialog { // _ZTI12SelectDialog base _ZTI7QDialog
 public:
+    // ui +0x14 per ff_batch11_dialogs.cpp canonical SelectDialog
+    // (ctor @0xcf34c str [r4,#20] after new 0x14, setupUi
+    // @0xcfa14); total 0x18 there. No member access here beyond
+    // close() on the singleton; size grows from QDialog 0x14 to
+    // the canonical 0x18 -- no allocation of SelectDialog occurs
+    // in this TU, so no codegen changes.
+    Ui::SelectDialog *ui; // +0x14 (canonical ff_batch11_dialogs.cpp)
     static SelectDialog *instSelectDialog;
 };
 
@@ -433,9 +489,14 @@ public:
     void setProgressValue(int val);
 };
 
+namespace Ui { class CloudTaskLoadingDialog; }
 class CloudTaskLoadingDialog : public QDialog { // _ZTI22CloudTaskLoadingDialog base _ZTI7QDialog
 public:
-    uint8_t pad[0x1c - sizeof(QDialog)];
+    // ui +0x14 (ctor @0x26566a str [r5,#20] after new(12) for Ui,
+    // setupUi); +0x18 tail preserves total 0x1c (no second field
+    // evidenced in ctor/dtor -- dtor @0x265474 touches only Ui).
+    Ui::CloudTaskLoadingDialog *ui; // +0x14
+    uint8_t padTail[0x1c - 0x18];   // +0x18..+0x1c
     static CloudTaskLoadingDialog *instCloudTaskLoadingDialog;
     CloudTaskLoadingDialog(QWidget *parent = 0);
 };
@@ -536,7 +597,7 @@ public:
     // pad2 split per canonical main_window.cpp (setMoveMode/getMoveMode
     // @0x45xxx lock m_moveMutex +0x94 around m_moveMode +0x90; enum
     // Move_Mode there). No access in this TU; offsets unchanged.
-    int m_moveMode;                 // +0x90 (Move_Mode in main_window.cpp)
+    Move_Mode m_moveMode;           // +0x90 (canonical type per main_window.cpp setMoveMode)
     ffsdk::Mutex m_moveMutex;       // +0x94 (size 0x18 -> 0xac)
     uint8_t pad2c0[0x18];           // +0xac..+0xc4 (remainder of former pad2)
     QString m_errorCodeStr;         // +0xc4
