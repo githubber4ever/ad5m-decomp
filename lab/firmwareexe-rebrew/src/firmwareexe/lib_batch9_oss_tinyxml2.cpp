@@ -54,7 +54,7 @@ class XMLVisitor;
 // TU layout: single -O0 -fPIC -fno-exceptions library TU
 // (AlibabaCloud::OSS::tinyxml2, embedded tinyxml2 in
 // third_party/aliyun-oss-cpp-sdk/sdk/src/external/tinyxml2).
-// Attribution: all 29 bodies are LIBRARY, never FUNCTION/GAME.
+// Attribution: all 36 bodies are LIBRARY, never FUNCTION/GAME.
 // Toml rows 0x0034a7e4/0x0034a930/0x0034aa30 are sourceless match-lib
 // duplicates (kind=LIBRARY, no file=): their bodies live here
 // (RELOC-verified, cf. SYMBOL annotation lines below), but plain
@@ -64,15 +64,20 @@ class XMLVisitor;
 // `source register` aborts on the name mismatch; rebind only via a
 // reviewed binding with the stock mangled symbol, never by
 // hand-editing the toml.
-// Class decls hoisted above; bodies class-grouped (VA order within
-// each class; groups in original-TU order): StrPair 0x00349ff0,
-// XMLUtil 0x0034a79c..0x0034aa30, XMLComment 0x0034b6a8..0x0034b6d4,
-// XMLDeclaration 0x0034b820..0x0034b84c, XMLUnknown 0x0034b998..0x0034b9c4,
+// Class decls hoisted above; bodies in global VA order (verified
+// against stock .symtab FUNC VAs, e.g. StrPair::TransferTo
+// 0x00349fa4 < Reset 0x00349ff0, XMLPrinter::Print 0x0034d598 <
+// Visit* 0x0034df70..): StrPair 0x00349fa4..0x00349ff0, XMLUtil
+// 0x0034a79c..0x0034aa30, XMLComment 0x0034b6a8..0x0034b728,
+// XMLDeclaration 0x0034b820..0x0034b8a0, XMLUnknown
+// 0x0034b998..0x0034ba18, XMLPrinter Print/Write/Putc
+// 0x0034d598..0x0034d654, XMLPrinter::Visit* 0x0034df70..0x0034dff0,
 // XMLVisitor dtor 0x0034e130, XMLText 0x0034e570..0x0034e5a4,
-// XMLPrinter::Visit* 0x0034df70.. + Write 0x0034eab8,
-// XMLVisitor ctor 0x0034eadc, LongFits...::Fits 0x0034f1dc.
-// XMLVisitor/XMLText sit before XMLPrinter (ctor/dtor VA order);
-// XMLPrinter::Write 0x0034eab8 precedes XMLVisitor ctor 0x0034eadc.
+// XMLPrinter::Write(const char*) 0x0034eab8, XMLVisitor ctor
+// 0x0034eadc, LongFits...::Fits 0x0034f1dc. Class-owned grouping
+// is preserved wherever the stock TU was already contiguous;
+// the two split classes (XMLPrinter, XMLVisitor) follow VA
+// order across the intervening groups, as in the stock TU.
 // Original TU (.symtab FILE tinyxml2.cpp): FUNC range covering
 // StrPair/XMLUtil/XMLComment/XMLDeclaration/XMLUnknown/XMLPrinter/
 // XMLVisitor/XMLText/LongFits contiguously (0x00349f68..0x0034ce98
@@ -346,17 +351,6 @@ private:
 };
 
 // --- StrPair (original tinyxml2.cpp TU) ---
-// ADDRESS: FIRMWAREEXE 0x00349ff0
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27StrPair5ResetEv
-void AlibabaCloud::OSS::tinyxml2::StrPair::Reset() {
-    if (_flags & NEEDS_DELETE) {
-        delete[] _start;
-    }
-    _flags = 0;
-    _start = 0;
-    _end = 0;
-}
-
 // ADDRESS: FIRMWAREEXE 0x00349fa4
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27StrPair10TransferToEPS2_
 void AlibabaCloud::OSS::tinyxml2::StrPair::TransferTo(StrPair* other) {
@@ -367,6 +361,17 @@ void AlibabaCloud::OSS::tinyxml2::StrPair::TransferTo(StrPair* other) {
     other->_flags = _flags;
     other->_start = _start;
     other->_end = _end;
+    _flags = 0;
+    _start = 0;
+    _end = 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00349ff0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27StrPair5ResetEv
+void AlibabaCloud::OSS::tinyxml2::StrPair::Reset() {
+    if (_flags & NEEDS_DELETE) {
+        delete[] _start;
+    }
     _flags = 0;
     _start = 0;
     _end = 0;
@@ -539,49 +544,7 @@ char* AlibabaCloud::OSS::tinyxml2::XMLUnknown::ParseDeep(char* p, StrPair* pair,
     return p;
 }
 
-// --- XMLVisitor ---
-// ADDRESS: FIRMWAREEXE 0x0034e130
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLVisitorD1Ev
-AlibabaCloud::OSS::tinyxml2::XMLVisitor::~XMLVisitor() {}
-
-// --- XMLText ---
-// ADDRESS: FIRMWAREEXE 0x0034e570
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLTextC1EPNS1_11XMLDocumentE
-AlibabaCloud::OSS::tinyxml2::XMLText::XMLText(XMLDocument* doc) : XMLNode(doc), _isCData(false) {}
-
-// ADDRESS: FIRMWAREEXE 0x0034e5a4
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLTextD1Ev
-AlibabaCloud::OSS::tinyxml2::XMLText::~XMLText() {}
-
 // --- XMLPrinter ---
-// ADDRESS: FIRMWAREEXE 0x0034df70
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_7XMLTextE
-bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLText& text) {
-    PushText(text.Value(), text.CData());
-    return true;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034dfa0
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_10XMLCommentE
-bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLComment& comment) {
-    PushComment(comment.Value());
-    return true;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034dfc8
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_14XMLDeclarationE
-bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLDeclaration& declaration) {
-    PushDeclaration(declaration.Value());
-    return true;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0034dff0
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_10XMLUnknownE
-bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLUnknown& unknown) {
-    PushUnknown(unknown.Value());
-    return true;
-}
-
 // ADDRESS: FIRMWAREEXE 0x0034d598
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5PrintEPKcz
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::Print(const char* format, ...) {
@@ -623,6 +586,49 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::Putc(char ch) {
     }
 }
 
+// ADDRESS: FIRMWAREEXE 0x0034df70
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_7XMLTextE
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLText& text) {
+    PushText(text.Value(), text.CData());
+    return true;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034dfa0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_10XMLCommentE
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLComment& comment) {
+    PushComment(comment.Value());
+    return true;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034dfc8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_14XMLDeclarationE
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLDeclaration& declaration) {
+    PushDeclaration(declaration.Value());
+    return true;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034dff0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_10XMLUnknownE
+bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLUnknown& unknown) {
+    PushUnknown(unknown.Value());
+    return true;
+}
+
+// --- XMLVisitor (dtor; ctor at 0x0034eadc below) ---
+// ADDRESS: FIRMWAREEXE 0x0034e130
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLVisitorD1Ev
+AlibabaCloud::OSS::tinyxml2::XMLVisitor::~XMLVisitor() {}
+
+// --- XMLText ---
+// ADDRESS: FIRMWAREEXE 0x0034e570
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLTextC1EPNS1_11XMLDocumentE
+AlibabaCloud::OSS::tinyxml2::XMLText::XMLText(XMLDocument* doc) : XMLNode(doc), _isCData(false) {}
+
+// ADDRESS: FIRMWAREEXE 0x0034e5a4
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLTextD1Ev
+AlibabaCloud::OSS::tinyxml2::XMLText::~XMLText() {}
+
+// --- XMLPrinter (Write(const char*) overload) ---
 // ADDRESS: FIRMWAREEXE 0x0034eab8
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5WriteEPKc
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::Write(const char* data) {
