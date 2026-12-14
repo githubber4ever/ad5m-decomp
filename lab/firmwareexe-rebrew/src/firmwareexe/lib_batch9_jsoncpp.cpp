@@ -30,6 +30,13 @@
 
 namespace Json {
 
+// File-local helpers (jsoncpp json_value.cpp internal linkage:
+// _ZN4JsonL29duplicateAndPrefixStringValueEPKcj @0x2ad5d0,
+// _ZN4JsonL18releaseStringValueEPcj @0x2ad730). Declared only here;
+// bodies anchored in jsoncpp.cpp, not duplicated (symbol collision).
+char *duplicateAndPrefixStringValue(const char *value, unsigned int length);
+void releaseStringValue(char *value, unsigned int length);
+
 typedef int Int;
 typedef unsigned int UInt;
 typedef int64_t Int64;
@@ -69,6 +76,9 @@ public:
     public:
         enum DuplicationPolicy { noDuplication = 0, duplicate, duplicateOnCopy };
         CZString(ArrayIndex index);
+        CZString(const char *cstr, unsigned int length,
+                 DuplicationPolicy duplicationPolicy);
+        ~CZString();
         void swap(CZString &other);
         const char *cstr_;
         union {
@@ -96,9 +106,12 @@ public:
     Value(Int64 value);
     Value(UInt64 value);
     Value(double value);
+    Value(const char *begin, const char *end);
+    Value(const std::string &value);
     Value(const StaticString &value);
     Value(bool value);
     Value(const Value &other);
+    ~Value();
 
     void initBasic(ValueType type, bool allocated = false);
     void dupPayload(const Value &other);
@@ -113,26 +126,43 @@ public:
     bool operator>(const Value &other) const;
     bool operator==(const Value &other) const;
     bool operator!=(const Value &other) const;
+    int compare(const Value &other) const;
 
+    ValueType type() const;
     bool isNull() const;
+    bool isDouble() const;
     operator bool() const;
     ArrayIndex size() const;
     bool isValidIndex(ArrayIndex index) const;
+    static const Value &nullSingleton();
 
     Value &operator=(const Value &other);
+    Value &operator=(Value &&other);
     Value &operator[](ArrayIndex index);
+    const Value &operator[](ArrayIndex index) const;
     Value &operator[](const char *key);
+    const Value *operator[](const char *key) const;
     Value &operator[](const std::string &key);
+    const Value *operator[](const std::string &key) const;
     Value &operator[](const StaticString &key);
     Value &resolveReference(const char *key);
     Value &resolveReference(const char *key, const char *end);
     Value &append(const Value &value);
+    Value &append(Value &&value);
 
     const Value *find(const char *begin, const char *end) const;
+    Value get(ArrayIndex index, const Value &defaultValue) const;
+    Value get(const char *begin, const char *end,
+              const Value &defaultValue) const;
+    Value get(const char *key, const Value &defaultValue) const;
+    Value get(const std::string &key, const Value &defaultValue) const;
     bool isMember(const char *key) const;
     bool isMember(const char *begin, const char *end) const;
+    bool isMember(const std::string &key) const;
     bool removeMember(const char *key, Value *removed);
     bool removeMember(const char *begin, const char *end, Value *removed);
+    bool removeMember(const std::string &key, Value *removed);
+    void swap(Value &other);
 
     void setComment(const char *comment, size_t len, CommentPlacement placement);
     void setComment(const char *comment, CommentPlacement placement);
@@ -283,6 +313,25 @@ bool Json::ValueIteratorBase::isEqual(const ValueIteratorBase &other) const {
 // SYMBOL: _ZN4Json5Value8CZStringC1Ej
 Json::Value::CZString::CZString(ArrayIndex index) : cstr_(0), index_(index) {}
 
+// ADDRESS: FIRMWAREEXE 0x002adf38
+// SYMBOL: _ZN4Json5Value8CZStringC1EPKcjNS1_17DuplicationPolicyE
+Json::Value::CZString::CZString(const char *cstr, unsigned int length,
+                                DuplicationPolicy duplicationPolicy)
+{
+    cstr_ = const_cast<char *>(cstr);
+    storage_.policy_ = duplicationPolicy;
+    storage_.length_ = length;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ae03c
+// SYMBOL: _ZN4Json5Value8CZStringD1Ev
+Json::Value::CZString::~CZString()
+{
+    if (cstr_ && storage_.policy_ == duplicate)
+        releaseStringValue(const_cast<char *>(cstr_),
+                           storage_.length_ + 1);
+}
+
 // ADDRESS: FIRMWAREEXE 0x002ae07c
 // SYMBOL: _ZN4Json5Value8CZString4swapERS1_
 void Json::Value::CZString::swap(CZString &other) {
@@ -325,6 +374,22 @@ Json::Value::Value(double value) {
     value_.real_ = value;
 }
 
+// ADDRESS: FIRMWAREEXE 0x002ae548
+// SYMBOL: _ZN4Json5ValueC1EPKcS2_
+Json::Value::Value(const char *begin, const char *end) {
+    initBasic(stringValue, true);
+    value_.string_ = duplicateAndPrefixStringValue(
+        begin, static_cast<unsigned int>(end - begin));
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ae57c
+// SYMBOL: _ZN4Json5ValueC1ERKSs
+Json::Value::Value(const std::string &value) {
+    initBasic(stringValue, true);
+    value_.string_ = duplicateAndPrefixStringValue(value.data(),
+                                                    value.size());
+}
+
 // ADDRESS: FIRMWAREEXE 0x002ae5b8
 // SYMBOL: _ZN4Json5ValueC1ERKNS_12StaticStringE
 Json::Value::Value(const StaticString &value) {
@@ -344,6 +409,28 @@ Json::Value::Value(bool value) {
 Json::Value::Value(const Value &other) {
     dupPayload(other);
     dupMeta(other);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ae6b4
+// SYMBOL: _ZN4Json5ValueaSERKS0_
+Json::Value &Json::Value::operator=(const Value &other) {
+    {
+        Value copyOther(other);
+        copyOther.swap(*this);
+    }
+    return *this;
+}
+
+// Move-assign body _ZN4Json5ValueaSEOS0_ @0x002ae6ec (28B) is bound
+// to lib_batch7_jsoncpp.cpp in rebrew-functions.toml; declared above
+// (needed by append(Value&&) below) but not defined here (duplicate
+// anchor would collide). Definition stays in its bound TU.
+
+// ADDRESS: FIRMWAREEXE 0x002ae708
+// SYMBOL: _ZN4Json5Value11swapPayloadERS0_
+void Json::Value::swapPayload(Value &other) {
+    std::swap(bits_, other.bits_);
+    std::swap(value_, other.value_);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae738
@@ -371,6 +458,16 @@ bool Json::Value::operator!=(const Value &other) const {
     return !(*this == other);
 }
 
+// ADDRESS: FIRMWAREEXE 0x002ae818
+// SYMBOL: _ZNK4Json5Value7compareERKS0_
+int Json::Value::compare(const Value &other) const {
+    if (*this < other)
+        return -1;
+    if (*this > other)
+        return 1;
+    return 0;
+}
+
 // ADDRESS: FIRMWAREEXE 0x002afe38
 // SYMBOL: _ZNK4Json5ValuecvbEv
 Json::Value::operator bool() const {
@@ -381,6 +478,28 @@ Json::Value::operator bool() const {
 // SYMBOL: _ZNK4Json5Value12isValidIndexEj
 bool Json::Value::isValidIndex(ArrayIndex index) const {
     return index < size();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b0aec
+// SYMBOL: _ZNK4Json5Value3getEjRKS0_
+Json::Value Json::Value::get(ArrayIndex index,
+                             const Value &defaultValue) const {
+    const Value *volatile v = &(*this)[index];
+    return v == &nullSingleton() ? defaultValue : *v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b0c94
+// SYMBOL: _ZNK4Json5ValueixEPKc
+const Value *Json::Value::operator[](const char *key) const {
+    const Value *volatile found = find(key, key + strlen(key));
+    return found != 0 ? found : &nullSingleton();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b0cd0
+// SYMBOL: _ZNK4Json5ValueixERKSs
+const Value *Json::Value::operator[](const std::string &key) const {
+    const Value *volatile found = find(key.data(), key.data() + key.size());
+    return found != 0 ? found : &nullSingleton();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b0d1c
@@ -395,10 +514,44 @@ Value &Json::Value::operator[](const StaticString &key) {
     return resolveReference(key.c_str());
 }
 
+// ADDRESS: FIRMWAREEXE 0x002b0d48
+// SYMBOL: _ZN4Json5ValueixERKSs
+Value &Json::Value::operator[](const std::string &key) {
+    return resolveReference(key.data(), key.data() + key.size());
+}
+
 // ADDRESS: FIRMWAREEXE 0x002b0da4
 // SYMBOL: _ZN4Json5Value6appendERKS0_
 Value &Json::Value::append(const Value &value) {
     return (*this)[size()] = value;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b0dd4
+// SYMBOL: _ZN4Json5Value6appendEOS0_
+Value &Json::Value::append(Value &&value) {
+    return (*this)[size()] = std::move(value);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b0e0c
+// SYMBOL: _ZNK4Json5Value3getEPKcS2_RKS0_
+Json::Value Json::Value::get(const char *begin, const char *end,
+                             const Value &defaultValue) const {
+    const Value *volatile found = find(begin, end);
+    return found == 0 ? defaultValue : *found;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b0e44
+// SYMBOL: _ZNK4Json5Value3getEPKcRKS0_
+Json::Value Json::Value::get(const char *key,
+                             const Value &defaultValue) const {
+    return get(key, key + strlen(key), defaultValue);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b0e78
+// SYMBOL: _ZNK4Json5Value3getERKSsRKS0_
+Json::Value Json::Value::get(const std::string &key,
+                             const Value &defaultValue) const {
+    return get(key.data(), key.data() + key.size(), defaultValue);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b0f88
@@ -407,10 +560,35 @@ bool Json::Value::removeMember(const char *key, Value *removed) {
     return removeMember(key, key + strlen(key), removed);
 }
 
+// ADDRESS: FIRMWAREEXE 0x002b0fb4
+// SYMBOL: _ZN4Json5Value12removeMemberERKSsPS0_
+bool Json::Value::removeMember(const std::string &key, Value *removed) {
+    return removeMember(key.data(), key.data() + key.size(), removed);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b124c
+// SYMBOL: _ZNK4Json5Value8isMemberEPKcS2_
+bool Json::Value::isMember(const char *begin, const char *end) const {
+    const Value *volatile found = find(begin, end);
+    return found != 0;
+}
+
 // ADDRESS: FIRMWAREEXE 0x002b127c
 // SYMBOL: _ZNK4Json5Value8isMemberEPKc
 bool Json::Value::isMember(const char *key) const {
     return isMember(key, key + strlen(key));
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b12a8
+// SYMBOL: _ZNK4Json5Value8isMemberERKSs
+bool Json::Value::isMember(const std::string &key) const {
+    return isMember(key.data(), key.data() + key.size());
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b1858
+// SYMBOL: _ZNK4Json5Value8isDoubleEv
+bool Json::Value::isDouble() const {
+    return type() == intValue || type() == uintValue || type() == realValue;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b1998
