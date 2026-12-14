@@ -669,7 +669,10 @@ private:
 
 class Path {
 public:
-    void invalidPath(const std::string &path, int location);
+    // static, mirroring the Json-scope Path above and upstream
+    // jsoncpp: mangling _ZN12AlibabaCloud3OSS4Json4Path11invalidPathERKSsi
+    // is identical either way (verified), so bound bytes unchanged.
+    static void invalidPath(const std::string &path, int location);
 };
 
 

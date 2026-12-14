@@ -5,10 +5,11 @@
 // design: zlibCompileFlags (0x002a61fc, 4 B, verified in .symtab)
 // sits contiguously between zlibVersion (0x2a61f0, 0xa B) and zError
 // (0x2a6200, 0x12 B), whose bindings live in
-// lib_batch7_zlib_minizip.c; merging them here would duplicate
-// those VAs. Verified: consolidating the three zutil.c functions
-// into one class-owned TU is blocked by file scope (target file is
-// outside this lane) and would need a rebrew-functions.toml rebind.
+// lib_batch7_zlib_minizip.c (with zcalloc/zcfree at 0x002a6214/
+// 0x002a621c); merging them here would duplicate those VAs.
+// Verified: consolidating the five zutil.c functions into one
+// TU is blocked by file scope and would need a
+// rebrew-functions.toml rebind.
 
 // ADDRESS: FIRMWAREEXE 0x002a61fc
 unsigned long zlibCompileFlags(void)

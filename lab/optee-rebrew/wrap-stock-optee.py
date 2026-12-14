@@ -22,7 +22,7 @@ def _base_va(v: str) -> int:
         va = int(v, 0)
     except ValueError:
         raise argparse.ArgumentTypeError(f"invalid base VA: {v!r}")
-    if not 0 <= va <= 0xFFFFFFFF:
+    if not 0 < va <= 0xFFFFFFFF:
         raise argparse.ArgumentTypeError(f"base VA out of ELF32 range: {v!r}")
     if va % 0x1000:
         raise argparse.ArgumentTypeError(
@@ -34,12 +34,17 @@ def build_arm32_elf(raw: bytes, base_va: int) -> bytes:
     """Wrap raw bytes in a minimal ET_EXEC ARM32 ELF at base_va."""
     if not raw:
         raise ValueError("refusing to wrap empty input as an ELF image")
-    if not 0 <= base_va <= 0xFFFFFFFF:
+    if not 0 < base_va <= 0xFFFFFFFF:
         raise ValueError(f"base VA out of 32-bit range: {base_va:#x}")
     if base_va & 0xFFF:
         raise ValueError(f"base VA must be page-aligned (0x1000): {base_va:#x}")
     if base_va + len(raw) > 0x100000000:
         raise ValueError("image end wraps past 32-bit address space")
+    # ELF32 offsets are 32-bit: header+segment+shstrtab+3 section
+    # headers must fit, else struct.pack raises struct.error (not
+    # ValueError) past main()'s handler as a traceback.
+    if 0x1000 + len(raw) + 120 > 0xFFFFFFFF:
+        raise ValueError("image too large for ELF32 offsets")
     text_off = 0x1000
     text_size = len(raw)
 
