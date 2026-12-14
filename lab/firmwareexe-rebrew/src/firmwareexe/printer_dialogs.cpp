@@ -21,6 +21,13 @@
 // (0x0023773c). Shared Qt stubs above are
 // per-TU copies bound to this file; canonical singleton/layout notes stay
 // at each class. Bodies unchanged; do not merge with -O0 TUs.
+// Class-owned sectioning (2026-12-14): each original-TU section below is
+// bannered == <original> == with its VA span + STT_FILE provenance
+// (metadata/tu-coverage.txt) and groups decl+bodies contiguously, VA-
+// sorted. Cross-file moves to ff_batch11_* would need a rebrew rehome
+// per VA (never hand-edited toml) and a destination edit outside this
+// run's writable scope, so bodies stay bound here; the sectioning makes
+// that future split a cut-paste of whole sections. No VA moved.
 // Library-attribution audit 2026-12-14: all 36 bodies here are
 // first-party bodies (FlashForge dialogs); Qt 4.8.6 symbols are
 // dynamically linked (DT_NEEDED libQtCore/Gui.so.4) and the stub
@@ -178,6 +185,7 @@ public:
 // ============================================================
 // HotPlug
 // ============================================================
+// == hotPlug.cpp: HotPlug 0x000cd4bc..0x000ce668 (STT_FILE hotPlug.cpp)
 
 enum dev_action_t {
     DEV_ADD = 0,
@@ -250,6 +258,7 @@ bool HotPlug::start()
 // ============================================================
 // PrintCompleteDialog & CompletePrintDialog
 // ============================================================
+// == printCompleteDialog.cpp: PrintCompleteDialog 0x000d146c..0x000d14a4
 
 // Stock base is QDialog (_ZTI19PrintCompleteDialog base _ZTI7QDialog,
 // ff_batch9_qwidget_thunks.cpp), not QWidget.
@@ -294,6 +303,7 @@ void PrintCompleteDialog::on_close_clicked()
 // ============================================================
 // UnloadFilament (+ SelectFilament/CustomTemp companions)
 // ============================================================
+// == unloadFilament.cpp: UnloadFilament 0x0011f6a4..0x0011f800 (+ SelectFilament decl)
 
 enum Filament_Type {
     Filament_None = 0,
@@ -571,6 +581,7 @@ void UnloadFilament::getTempValue(int temp)
 // ============================================================
 // CustomTemp (class declared above, before UnloadFilament)
 // ============================================================
+// == customTemp.cpp: CustomTemp::on_cancel_clicked 0x0017d7d8 (decl above, VA-sorted slot)
 
 // Address-anchored body here, in VA order between UnloadFilament
 // (0x0011f800) and GuiderLevelPrint (0x00191704).
@@ -588,6 +599,9 @@ void CustomTemp::on_cancel_clicked()
 // ============================================================
 // GuiderLevelPrint (+ GuiderStart/GuiderFilament companions) & GuiderWifi
 // ============================================================
+// == guiderLevelPrint.cpp: GuiderLevelPrint 0x00191704..0x00191c24
+// == completePrintDialog.cpp: CompletePrintDialog 0x002354a4..0x002354cc (decl with bodies below)
+// == guiderWifi.cpp: GuiderWifi 0x0023773c..0x0023b348 (decls+bodies below)
 
 namespace WIFINAMESPACE {
 // Canonical wifi_ap_t (ff_batch11_print_wifi.cpp): std::string ssid
@@ -667,6 +681,7 @@ struct GuiderLevelPrint {
 typedef char Ui_GuiderLevelPrint_drop_at_0x00[__builtin_offsetof(Ui::GuiderLevelPrint, drop) == 0x00 ? 1 : -1];
 typedef char Ui_GuiderLevelPrint_calibrate_at_0x20[__builtin_offsetof(Ui::GuiderLevelPrint, calibrateWidget) == 0x20 ? 1 : -1];
 typedef char Ui_GuiderLevelPrint_stepTip_at_0x28[__builtin_offsetof(Ui::GuiderLevelPrint, stepTip) == 0x28 ? 1 : -1];
+typedef char Ui_GuiderLevelPrint_step4_tip_at_0x50[__builtin_offsetof(Ui::GuiderLevelPrint, step4_tip) == 0x50 ? 1 : -1];
 
 // GuiderStart/GuiderFilament companions: declared here (not on their
 // own TU banners) because GuiderLevelPrint slots below reference
@@ -913,6 +928,14 @@ public:
     void connectedEapWifi();
     void startInitWiFiList();
 };
+
+typedef char GuiderWifi_ui_at_0x14[__builtin_offsetof(GuiderWifi, ui) == 0x14 ? 1 : -1];
+typedef char GuiderWifi_m_apList_at_0x28[__builtin_offsetof(GuiderWifi, m_apList) == 0x28 ? 1 : -1];
+typedef char GuiderWifi_m_connectedSsid_at_0x38[__builtin_offsetof(GuiderWifi, m_connectedSsid) == 0x38 ? 1 : -1];
+typedef char GuiderWifi_m_wifiInfo_at_0x3c[__builtin_offsetof(GuiderWifi, m_wifiInfo) == 0x3c ? 1 : -1];
+typedef char GuiderWifi_m_wifi_at_0x64[__builtin_offsetof(GuiderWifi, m_wifi) == 0x64 ? 1 : -1];
+typedef char GuiderWifi_m_isScanning_at_0x68[__builtin_offsetof(GuiderWifi, m_isScanning) == 0x68 ? 1 : -1];
+typedef char GuiderWifi_m_isConnecting_at_0x78[__builtin_offsetof(GuiderWifi, m_isConnecting) == 0x78 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x0023773c
 // SYMBOL: _ZN10GuiderWifi19closeOneLabelDialogEv

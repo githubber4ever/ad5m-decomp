@@ -22,6 +22,12 @@
 // different flag sets live in lib_batch9_oss_ctors_cm_pic.cpp and
 // lib_batch9_oss_ctors_def.cpp -- do not merge across -fPIC/-fno-pic
 // boundaries.
+// Class-owned sectioning (2026-12-14): one ctor per OSS class, each decl
+// grouped with its anchored body under a == <Class> @<VA> == banner,
+// VA-sorted 0x002d7df4..0x003711f8. Upstream OSS TUs interleave these
+// ctors with siblings in .symtab (no single original .cpp owns a
+// contiguous span), so a class-owned split = one file per ctor (22 TUs,
+// net +21, worse). Banner sectioning is the safe consolidation here.
 
 #include <stdint.h>
 #include <stddef.h>
@@ -90,6 +96,7 @@ enum class InventoryFormat { NotSet, CSV };
 template<size_t N> struct _MC { uint8_t d_[N]; _MC(); _MC(const _MC&); };
 template<size_t N> struct _MM { uint8_t d_[N]; _MM(); _MM(const _MM&); _MM(_MM&&); };
 
+// == ObjectMetaData @0x002d7df4 ==
 class ObjectMetaData {
 public:
     ObjectMetaData(const ObjectMetaData&);
@@ -103,6 +110,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS14ObjectMetaDataC1ERKS1_
 AlibabaCloud::OSS::ObjectMetaData::ObjectMetaData(const AlibabaCloud::OSS::ObjectMetaData &other) : userMetaData_(other.userMetaData_), metaData_(other.metaData_) {}
 
+// == TransferProgress @0x002ea358 ==
 class TransferProgress {
 public:
     TransferProgress(const TransferProgress&);
@@ -113,6 +121,7 @@ public:
 // SYMBOL: _ZN12AlibabaCloud3OSS16TransferProgressC1ERKS1_
 AlibabaCloud::OSS::TransferProgress::TransferProgress(const AlibabaCloud::OSS::TransferProgress &other) : Handler(other.Handler), UserData(other.UserData) {}
 
+// == Credentials @0x002f472c ==
 class Credentials {
 public:
     Credentials(const Credentials&);
@@ -125,6 +134,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS11CredentialsC1ERKS1_
 AlibabaCloud::OSS::Credentials::Credentials(const AlibabaCloud::OSS::Credentials &other) : accessKeyId_(other.accessKeyId_), accessKeySecret_(other.accessKeySecret_), sessionToken_(other.sessionToken_) {}
 
+// == Url @0x002f8798 ==
 class Url {
 public:
     Url(const Url&);
@@ -142,6 +152,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS3UrlC1ERKS1_
 AlibabaCloud::OSS::Url::Url(const AlibabaCloud::OSS::Url &other) : scheme_(other.scheme_), userName_(other.userName_), password_(other.password_), host_(other.host_), path_(other.path_), port_(other.port_), query_(other.query_), fragment_(other.fragment_) {}
 
+// == CORSRule @0x00305ec0 ==
 class CORSRule {
 public:
     CORSRule(const CORSRule&);
@@ -156,6 +167,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS8CORSRuleC1ERKS1_
 AlibabaCloud::OSS::CORSRule::CORSRule(const AlibabaCloud::OSS::CORSRule &other) : allowedOrigins_(other.allowedOrigins_), allowedMethods_(other.allowedMethods_), allowedHeaders_(other.allowedHeaders_), exposeHeaders_(other.exposeHeaders_), maxAgeSeconds_(other.maxAgeSeconds_) {}
 
+// == ObjectIdentifier @0x00309b90 ==
 class ObjectIdentifier {
 public:
     ObjectIdentifier(const ObjectIdentifier&);
@@ -167,6 +179,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS16ObjectIdentifierC1ERKS1_
 AlibabaCloud::OSS::ObjectIdentifier::ObjectIdentifier(const AlibabaCloud::OSS::ObjectIdentifier &other) : key_(other.key_), versionId_(other.versionId_) {}
 
+// == OssError @0x00315b50 ==
 class OssError {
 public:
     OssError(const OssError&);
@@ -180,6 +193,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS8OssErrorC1ERKS1_
 AlibabaCloud::OSS::OssError::OssError(const AlibabaCloud::OSS::OssError &other) : code_(other.code_), message_(other.message_), requestId_(other.requestId_), host_(other.host_) {}
 
+// == Owner @0x00315e5c ==
 class Owner {
 public:
     Owner(const Owner&);
@@ -191,6 +205,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS5OwnerC1ERKS1_
 AlibabaCloud::OSS::Owner::Owner(const AlibabaCloud::OSS::Owner &other) : id_(other.id_), displayName_(other.displayName_) {}
 
+// == Bucket @0x00317448 ==
 class Bucket {
 public:
     Bucket(const Bucket&);
@@ -207,6 +222,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS6BucketC1ERKS1_
 AlibabaCloud::OSS::Bucket::Bucket(const AlibabaCloud::OSS::Bucket &other) : location_(other.location_), name_(other.name_), creationDate_(other.creationDate_), intranetEndpoint_(other.intranetEndpoint_), extranetEndpoint_(other.extranetEndpoint_), storageClass_(other.storageClass_), owner_(other.owner_) {}
 
+// == Tagging @0x003183d0 ==
 class Tagging {
 public:
     Tagging(Tagging&&);
@@ -217,6 +233,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS7TaggingC1EOS1_
 AlibabaCloud::OSS::Tagging::Tagging(AlibabaCloud::OSS::Tagging &&other) : tagSet_(static_cast<_MM<12>&&>(other.tagSet_)) {}
 
+// == InventoryFilter @0x00318818 ==
 class InventoryFilter {
 public:
     InventoryFilter(InventoryFilter&&);
@@ -227,6 +244,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventoryFilterC1EOS1_
 AlibabaCloud::OSS::InventoryFilter::InventoryFilter(AlibabaCloud::OSS::InventoryFilter &&other) : prefix_(static_cast<_MM<4>&&>(other.prefix_)) {}
 
+// == InventorySSEKMS @0x00318838 ==
 class InventorySSEKMS {
 public:
     InventorySSEKMS(InventorySSEKMS&&);
@@ -237,6 +255,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventorySSEKMSC1EOS1_
 AlibabaCloud::OSS::InventorySSEKMS::InventorySSEKMS(AlibabaCloud::OSS::InventorySSEKMS &&other) : keyId_(static_cast<_MM<4>&&>(other.keyId_)) {}
 
+// == InventoryOSSBucketDestination @0x0031888c ==
 class InventoryOSSBucketDestination {
 public:
     InventoryOSSBucketDestination(InventoryOSSBucketDestination&&);
@@ -252,6 +271,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestinationC1EOS1_
 AlibabaCloud::OSS::InventoryOSSBucketDestination::InventoryOSSBucketDestination(AlibabaCloud::OSS::InventoryOSSBucketDestination &&other) : format_(other.format_), accountId_(static_cast<_MM<4>&&>(other.accountId_)), roleArn_(static_cast<_MM<4>&&>(other.roleArn_)), bucket_(static_cast<_MM<4>&&>(other.bucket_)), prefix_(static_cast<_MM<4>&&>(other.prefix_)), encryption_(static_cast<_MM<12>&&>(other.encryption_)) {}
 
+// == InventoryDestination @0x00318900 ==
 class InventoryDestination {
 public:
     InventoryDestination(InventoryDestination&&);
@@ -262,6 +282,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS20InventoryDestinationC1EOS1_
 AlibabaCloud::OSS::InventoryDestination::InventoryDestination(AlibabaCloud::OSS::InventoryDestination &&other) : InventoryOSSBucketDestination_(static_cast<_MM<32>&&>(other.InventoryOSSBucketDestination_)) {}
 
+// == Error @0x00351084 ==
 class Error {
 public:
     Error(const Error&);
@@ -275,6 +296,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS5ErrorC1ERKS1_
 AlibabaCloud::OSS::Error::Error(const AlibabaCloud::OSS::Error &other) : status_(other.status_), code_(other.code_), message_(other.message_), headers_(other.headers_) {}
 
+// == Tag @0x0035bd40 ==
 class Tag {
 public:
     Tag(const Tag&);
@@ -286,6 +308,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS3TagC1ERKS1_
 AlibabaCloud::OSS::Tag::Tag(const AlibabaCloud::OSS::Tag &other) : key_(other.key_), value_(other.value_) {}
 
+// == LifeCycleExpiration @0x0035be68 ==
 class LifeCycleExpiration {
 public:
     LifeCycleExpiration(const LifeCycleExpiration&);
@@ -297,6 +320,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleExpirationC1ERKS1_
 AlibabaCloud::OSS::LifeCycleExpiration::LifeCycleExpiration(const AlibabaCloud::OSS::LifeCycleExpiration &other) : days_(other.days_), createdBeforeDate_(other.createdBeforeDate_) {}
 
+// == LifeCycleTransition @0x0035be94 ==
 class LifeCycleTransition {
 public:
     LifeCycleTransition(const LifeCycleTransition&);
@@ -308,6 +332,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransitionC1ERKS1_
 AlibabaCloud::OSS::LifeCycleTransition::LifeCycleTransition(const AlibabaCloud::OSS::LifeCycleTransition &other) : expiration_(other.expiration_), storageClass_(other.storageClass_) {}
 
+// == DeletedObject @0x00365338 ==
 class DeletedObject {
 public:
     DeletedObject(const DeletedObject&);
@@ -321,6 +346,7 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS13DeletedObjectC1ERKS1_
 AlibabaCloud::OSS::DeletedObject::DeletedObject(const AlibabaCloud::OSS::DeletedObject &other) : key_(other.key_), versionId_(other.versionId_), deleteMarkerVersionId_(other.deleteMarkerVersionId_), deleteMarker_(other.deleteMarker_) {}
 
+// == MultipartUpload @0x0036b868 ==
 class MultipartUpload {
 public:
     MultipartUpload(const MultipartUpload&);
@@ -332,6 +358,7 @@ public:
 // SYMBOL: _ZN12AlibabaCloud3OSS15MultipartUploadC1ERKS1_
 AlibabaCloud::OSS::MultipartUpload::MultipartUpload(const AlibabaCloud::OSS::MultipartUpload &other) : Key(other.Key), UploadId(other.UploadId), Initiated(other.Initiated) {}
 
+// == LiveChannelInfo @0x0036fb4c ==
 class LiveChannelInfo {
 public:
     LiveChannelInfo(const LiveChannelInfo&);
@@ -346,6 +373,7 @@ public:
 // SYMBOL: _ZN12AlibabaCloud3OSS15LiveChannelInfoC1ERKS1_
 AlibabaCloud::OSS::LiveChannelInfo::LiveChannelInfo(const AlibabaCloud::OSS::LiveChannelInfo &other) : name(other.name), description(other.description), status(other.status), lastModified(other.lastModified), publishUrl(other.publishUrl), playUrl(other.playUrl) {}
 
+// == LiveRecord @0x003711f8 ==
 class LiveRecord {
 public:
     LiveRecord(const LiveRecord&);

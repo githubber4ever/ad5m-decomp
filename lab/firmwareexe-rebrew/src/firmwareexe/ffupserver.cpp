@@ -25,6 +25,12 @@
 // ffupserver::UpdateServerImpl::checkUpdate 0x2cb94c, checkThreadFunc
 // 0x2cde2c, ffupserver::NetworkManager::write_func_common 0x2d2648
 // (VAs bound to that file; do not merge with -O2 Qt TUs).
+// Class-owned sectioning (2026-12-14): banners delimit the three original
+// TUs (tu-coverage.txt STT_FILE); section bodies VA-sorted, decls grouped
+// with bodies. Cross-file moves of the 3 sourceless VAs
+// (0x2c7070/0x2c80e8/0x2c855c, no toml file binding) would need a rebrew
+// rehome per VA (never hand-edited toml) + destination edit out of scope,
+// so bodies stay bound here; sections make that split a cut-paste. No VA moved.
 // Library-attribution audit 2026-12-14: all 9 bodies here are
 // first-party bodies (CloudClient/UpdateServerImpl/NetworkManager
 // are FlashForge code, not third-party); rebrew status count
@@ -53,6 +59,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
+// == CloudClient.cpp: CloudClient 0x002c7070..0x002c855c (STT_FILE CloudClient.cpp)
 // Canonical StatusRspData/StatusRsp per ff_batch8_structs.cpp
 // (parseRsp @0x002c930c layout; sizeof 0x14/0x2c). Declared (not
 // defined) here: reportStatus calls their stock C1/D1 symbols.
@@ -78,6 +85,10 @@ struct StatusRsp {
     StatusRsp();
     ~StatusRsp();
 };
+// Size pins (canonical ff_batch8_structs.cpp sizeof 0x14/0x2c; StatusRsp here
+// carries a 12B reportStatus frame pad to 0x38, data offset +0x18 unchanged).
+typedef char StatusRspData_size_must_be_0x14_ff[sizeof(StatusRspData) == 0x14 ? 1 : -1];
+typedef char StatusRspData_at_0x18_in_StatusRsp[__builtin_offsetof(StatusRsp, data) == 0x18 ? 1 : -1];
 
 // Canonical head types per ff_batch8_structs.cpp (the evidenced
 // member names there: PrinterInfo keys from registerPrinter JSON
@@ -353,6 +364,7 @@ int CloudClient::updateSnapshot(const std::string &path)
 }
 
 namespace ffupserver {
+// == UpdateServerImpl.cpp: UpdateServerImpl 0x002ce630..0x002cef2c & ffupserver::NetworkManager 0x002d2604
 
 // Types for the canonical UpdateServerImpl head (ff_batch10_o0_sdk2.cpp):
 // CheckParam 0x3c and DownloadParam 0x18 spelled with their evidenced
