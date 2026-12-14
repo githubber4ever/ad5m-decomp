@@ -102,7 +102,17 @@ public:
     Data *d;
     QString() : d(&shared_null) { d->ref_atomic(); }
     QString(const QString &o) : d(o.d) { d->ref_atomic(); }
-    __attribute__((optimize("-fkeep-inline-functions"))) inline ~QString() { if (__builtin_expect(d->deref(), 0)) return; free(d); }
+    // Upstream Qt 4.8.6 qstring.h:880 verbatim negated form
+    // (cf. settings_ui.cpp): stock lays the deref-to-zero
+    // free() call in a shared cold block. The former
+    // __builtin_expect(deref,0) + fkeep-inline form is not
+    // upstream; neither form inlines in this TU (measured
+    // identical sizes) -- the five SIZE_MISMATCH rows here
+    // (initLogConfig/getSelectExtruderTemp/set+getOffsetBuild/
+    // getInstance) remain open, tracked in rebrew-functions.toml
+    // orphan size rows. Do not force always_inline: measured
+    // overshoot +24/+18B on set/getOffsetBuild.
+    ~QString() { if (!d->deref()) free(d); }
     static QString fromAscii(const char *str, int size = -1);
     static void free(Data *data);
     inline int size() const { return d->size; }
