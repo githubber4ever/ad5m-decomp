@@ -198,10 +198,36 @@ inline QDebug qDebug() { return QDebug(QtDebugMsg); }
 __attribute__((noinline)) inline QDebug &qDebugFunc(QDebug &d, const char *s) { return d << s; }
 
 
+class QEvent;
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+class QChildEvent;
+class QTimerEvent;
 class QObject {
 public:
-    QObject(QObject *parent = 0);
+    // Stock slot order (Qt 4.8.6 qobject.h; _ZTV9ClientAPI@0x3ddee8
+    // 56B .rodata: [0, _ZTI, metaObject@0x26c169, qt_metacast@0x26c219,
+    // qt_metacall@0x26c245, D1@0x150915, D0@0x150981, event/_ZN7QObject5event
+    // @0x317e4 UND, eventFilter@0x313c4, timerEvent@0x2f490, childEvent@0x2f04c,
+    // customEvent@0x2f728, connectNotify@0x2fe9c, disconnectNotify@0x31cc8]):
+    // declaring only ~QObject put D1/D0 at slots 0/1 and every later
+    // virtual (QWidget::setVisible, QApplication::notify) 3 slots early;
+    // setVisible offset was masked by filler v1..v11 below. Declare the
+    // real trio+events so slot indices match stock; fillers removed in
+    // QWidget (setVisible stays slot 13, +0x34).
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
+    QObject(QObject *parent = 0);
     static bool connect(const QObject *sender, const char *signal,
                         const QObject *receiver, const char *member, int type = 0);
 };
@@ -233,10 +259,11 @@ public:
 
 class QWidget : public QObject {
 public:
-    virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10(); virtual void v11();
-    virtual void setVisible(bool visible); // +0x34
+    // Stock slot 12 is QWidget::devType (const, _ZNK7QWidget7devTypeEv
+    // UND @0x2f668; slot 12 in _ZTV8Language/_ZTV14SelectFilament after
+    // QObject's 12 slots). Declaring it keeps setVisible at slot 13.
+    virtual int devType() const;
+    virtual void setVisible(bool visible); // slot 13, +0x34
     bool close();
 };
 
