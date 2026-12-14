@@ -207,7 +207,11 @@ public:
     int apiClientOpen();
     QString sendGcodeCmd(QString cmd, bool wait, APIType type, bool a, bool b);
     void homeManager(bool a, bool b, bool c);
-    bool checkLevelPinStatus();
+    // Stock _ZN12SerialObject19checkLevelPinStatusEv @0xbb9c0 is void
+    // (include/classes/SerialObject.h:181); former bool spelling
+    // mangled to a phantom absent from firmwareExe. Pointer-only
+    // use here (no caller), so no codegen change.
+    void checkLevelPinStatus();
 };
 
 class MainWindow {
@@ -695,8 +699,17 @@ int UpdateManager::checkUpdateFromUpdateSever()
     return ret;
 }
 
-// --- GlobalApplication (GlobalApplication.cpp) ---
-// --- WeightAdjust (weightAdjust.cpp) ---
+// --- WeightAdjust (weightAdjust.cpp cluster, VA order) ---
+// 4 bodies matched RELOC under Qt-include cflags only (verified
+// 2026-12-14, AUTO_FIX consolidation): goMove 366B, on_H2S500 324B,
+// on_H3S200 324B, on_Point 512B with -O2 -std=gnu++11
+// -I../../build/upstream-libs/qt-4.8.6/include. Under stub-QString
+// flags they shrink (234B goMove) -- real QString copy/dtor inlines
+// differ. No toml row binds these VAs yet (rehome/rebind refuse
+// .cpp, see header), so they stay unanchored-unbound here; do not
+// merge with -O0 ffsdk TUs. Remaining weightAdjust.cpp rows
+// (getWeightValue @0x189850, on_H1 @0x189978, on_moveUp/Down,
+// dtor/ctor/setupUi) stay in skeletons/weightAdjust.cpp.
 // ADDRESS: FIRMWAREEXE 0x001896e0
 // SYMBOL: _ZN12WeightAdjust6goMoveEv
 void WeightAdjust::goMove()
@@ -709,19 +722,6 @@ void WeightAdjust::goMove()
         WaitMovieDialog::instWaitMovieDialog = 0;
     }
     // .rodata @0x3a3164 "M114", @0x3b4a4c "Z:" (verified).
-    QString resp = m_serial->sendGcodeCmd("M114", true, API_0, false, false);
-    ui->weightLabel->setText(resp);
-    m_word_1c = ParseXYZEFField(resp, "Z:").toFloat();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0018a098
-// SYMBOL: _ZN12WeightAdjust16on_Point_clickedEv
-void WeightAdjust::on_Point_clicked()
-{
-    // .rodata @0x3a3388 "G1 Z5 F3000", @0x3a3394 "M400",
-    // @0x3a3164 "M114", @0x3b4a4c "Z:" (verified).
-    m_serial->sendGcodeCmd("G1 Z5 F3000", true, API_0, false, false);
-    m_serial->sendGcodeCmd("M400", true, API_0, false, false);
     QString resp = m_serial->sendGcodeCmd("M114", true, API_0, false, false);
     ui->weightLabel->setText(resp);
     m_word_1c = ParseXYZEFField(resp, "Z:").toFloat();
@@ -750,6 +750,21 @@ void WeightAdjust::on_H3S200_clicked()
     sleep(1);
     m_serial->sendGcodeCmd("SET_PIN PIN=level_h3 VALUE=1", true, API_0, false, false);
 }
+
+// ADDRESS: FIRMWAREEXE 0x0018a098
+// SYMBOL: _ZN12WeightAdjust16on_Point_clickedEv
+void WeightAdjust::on_Point_clicked()
+{
+    // .rodata @0x3a3388 "G1 Z5 F3000", @0x3a3394 "M400",
+    // @0x3a3164 "M114", @0x3b4a4c "Z:" (verified).
+    m_serial->sendGcodeCmd("G1 Z5 F3000", true, API_0, false, false);
+    m_serial->sendGcodeCmd("M400", true, API_0, false, false);
+    QString resp = m_serial->sendGcodeCmd("M114", true, API_0, false, false);
+    ui->weightLabel->setText(resp);
+    m_word_1c = ParseXYZEFField(resp, "Z:").toFloat();
+}
+
+// --- GlobalApplication (GlobalApplication.cpp) ---
 
 // ADDRESS: FIRMWAREEXE 0x001a9c20
 // SYMBOL: _ZN17GlobalApplicationC1ERiPPc

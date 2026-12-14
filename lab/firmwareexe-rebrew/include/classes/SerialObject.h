@@ -178,7 +178,7 @@ public:
     QString cmdBedCalibration(); // @0x000bb860
     QString cmdShaperCalibration(); // @0x000bb8d0
     void cmdPidCalibration(); // @0x000bb940
-    void checkLevelPinStatus(); // @0x000bb9c0
+    void checkLevelPinStatus(); // _ZN12SerialObject19checkLevelPinStatusEv @0x000bb9c0 (void; bool spelling in ff_batch10_ui_core.cpp is a phantom -- see ff_batch9_final_o2.cpp)
     void openExternalLoopFan(); // @0x000bbc28
     void openInternalLoopFan(); // @0x000bbdd4
     void closeLoopFan(); // @0x000bbf80

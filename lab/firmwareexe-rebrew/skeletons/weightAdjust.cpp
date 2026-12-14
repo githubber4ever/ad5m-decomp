@@ -1,5 +1,14 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'weightAdjust.cpp'
- * Total: 16 funcs (8,800 B), unmatched: 12 funcs */
+ * Total: 16 funcs (8,800 B), unmatched: 12 funcs
+ * Consolidated 2026-12-14 (AUTO_FIX): goMove @0x001896e0,
+ * on_H2S500_clicked @0x00189ae8, on_H3S200_clicked @0x00189c2c and
+ * on_Point_clicked @0x0018a098 now have bodies in
+ * src/firmwareexe/ff_batch9_final_o2.cpp, VA-ordered weightAdjust.cpp
+ * cluster, RELOC under Qt-include cflags (-O2 -std=gnu++11
+ * -Ibuild/upstream-libs/qt-4.8.6/include; no toml row yet). Still
+ * unmatched here: _GLOBAL__sub_I, getWeightValue, on_H1_clicked,
+ * on_moveUp/Down_clicked, dtor, ctor, Ui setupUi. moc dispatch
+ * stays in ff_batch9_moc12.cpp / moc_metacall.cpp. */
 
 // ADDRESS: 0x00038018
 // SYMBOL: _GLOBAL__sub_I__ZN12WeightAdjust16instWeightAdjustE
