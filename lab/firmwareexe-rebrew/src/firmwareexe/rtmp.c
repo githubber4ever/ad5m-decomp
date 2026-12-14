@@ -40,11 +40,10 @@ typedef struct RTMPPacket {
 //   +0x70 m_fDuration         here rather than modelled as a sub-struct)
 //   +0x40ec m_sb_timedout    +0x4188 m_link_protocol
 // lib_batch7_rtmp.c (the other TU defining RTMP/RTMPSockBuf) accesses the
-// same +0x14 slot as m_nClientBW2 (RTMP_UpdateBufferMS), modelled at its
-// own offset there. Both offsets are byte-verified (EXACT/RELOC in
-// rebrew-functions.toml), so the slot is shared but the two names cannot
-// both denote distinct upstream fields; do not "sync" this TU by renaming
-// m_nBufferMS to match. sizeof(RTMP) == 0x41f8, matching
+// same +0x14 slot as m_nBufferMS (RTMP_UpdateBufferMS) and the +0x34 slot
+// as m_nClientBW2 (upstream librtmp rtmp.h; RTMP_Init stores 2 there
+// @0x24bc1e strb.w [r4,#52]). Both offsets are byte-verified (EXACT/RELOC
+// in rebrew-functions.toml). sizeof(RTMP) == 0x41f8, matching
 // lib_batch7_rtmp.c's tail and RTMP_Init's memset extent (stores at
 // +0x4184/+0x4188/+0x418c plus trailing pad to 0x41f8).
 typedef struct RTMP {
@@ -55,7 +54,7 @@ typedef struct RTMP {
     uint8_t pad1[0x14];
     int m_nServerBW;            // +0x2c (RTMP_Init stores 2500000)
     int m_nClientBW;            // +0x30 (RTMP_Init stores 2500000)
-    uint8_t m_bSendCtrl;        // +0x34 (RTMP_Init stores 2)
+    uint8_t m_nClientBW2;       // +0x34 (RTMP_Init stores 2 @0x24bc1e)
     uint8_t pad1b[0x23];
     double m_dDuration2;        // +0x58 (RTMP_Init stores 3191.0)
     double m_dTimeout;          // +0x60 (RTMP_Init stores 252.0)
@@ -208,7 +207,7 @@ void RTMP_Init(RTMP *r)
     r->m_link_timeout = 128;
     r->m_connect_timeout = 128;
     r->m_nBufferMS = 30000;
-    r->m_bSendCtrl = 2;
+    r->m_nClientBW2 = 2;
     r->m_dTimeout = 252.0;
     r->m_link_timeout2 = 30;
     r->m_link_timeout1 = 30;
