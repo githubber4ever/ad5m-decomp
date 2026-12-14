@@ -155,7 +155,7 @@ public:
     // _ZN12SetFanDialog16staticMetaObjectE @0x3e19e8, 16B .rodata.
     static const QMetaObject staticMetaObject;
     Ui::SetFanDialog *ui; // +0x14
-    uint8_t pad_18[4];      // +0x18
+    uint8_t pad_18[0x1c - 0x18];      // +0x18 (canonical ff_batch11_dialogs.cpp SetFanDialog)
     float m_chamberSpeed;   // +0x1c
     SerialObject *m_serial; // +0x20
     void on_chamberDec_clicked();
