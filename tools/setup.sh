@@ -410,6 +410,7 @@ case "$cmd" in
     setup_qt
     ;;
   toolchains)
+    link_primary_vendor_toolchains
     setup_toolchains "${1:-all}"
     ;;
   tools)
