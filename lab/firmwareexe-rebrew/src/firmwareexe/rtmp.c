@@ -311,7 +311,7 @@ void __rtmp_anchor_prime(void)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024b588
-// SYMBOL: _GetDHOffset2
+// SYMBOL: GetDHOffset2
 unsigned int GetDHOffset2(uint8_t *handshake, unsigned int len)
 {
     unsigned int offset = 0;
@@ -326,7 +326,7 @@ unsigned int GetDHOffset2(uint8_t *handshake, unsigned int len)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024b5e0
-// SYMBOL: _GetDHOffset1
+// SYMBOL: GetDHOffset1
 unsigned int GetDHOffset1(uint8_t *handshake, unsigned int len)
 {
     unsigned int offset = 0;
@@ -341,7 +341,7 @@ unsigned int GetDHOffset1(uint8_t *handshake, unsigned int len)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024b63c
-// SYMBOL: _GetDigestOffset1
+// SYMBOL: GetDigestOffset1
 unsigned int GetDigestOffset1(uint8_t *handshake, unsigned int len)
 {
     unsigned int offset = 0;
@@ -368,7 +368,7 @@ extern struct SSL_CTX *RTMP_TLS_ctx;
 extern void RTMP_TLS_Init(void);
 
 // ADDRESS: FIRMWAREEXE 0x0024bbc0
-// SYMBOL: _RTMP_Init
+// SYMBOL: RTMP_Init
 void RTMP_Init(RTMP *r)
 {
     if (RTMP_TLS_ctx == NULL)
