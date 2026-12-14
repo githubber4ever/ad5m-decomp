@@ -1,3 +1,9 @@
+
+// .symtab evidence (no code in this skeleton): singleton already typed
+// GuiderQrencode* in ff_batch9_moc11.cpp / ff_batch7_ui2.cpp:
+// _ZN14GuiderQrencode18instGuiderQrencodeE @0x6a24f8 4B OBJECT GLOBAL
+// sec26 (.bss) = GuiderQrencode* (zero-init).
+
 /* Auto-scaffolded TU skeleton from STT_FILE 'guiderQrencode.cpp'
  * Total: 22 funcs (18,654 B), unmatched: 16 funcs */
 

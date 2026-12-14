@@ -1,3 +1,10 @@
+
+// .symtab/.data evidence (no code in this skeleton): singleton threshold
+// _ZN5QtLog7logTypeE @0x6a0550 4B OBJECT GLOBAL sec25 (.data), initial
+// word 2 (QtCriticalMsg) in binary; typed QtMsgType in
+// ff_batch10_serial_qtlog.cpp (owning TU). No _ZTV/_ZTI/staticMetaObject
+// for QtLog in .symtab (non-QObject helper class).
+
 /* Auto-scaffolded TU skeleton from STT_FILE 'QtLog.cpp'
  * Total: 9 funcs (2,242 B), unmatched: 3 funcs */
 

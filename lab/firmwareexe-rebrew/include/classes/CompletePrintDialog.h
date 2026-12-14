@@ -5,6 +5,18 @@
 class CompletePrintDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e60c8, super=QDialog)
 public:
+    // _ZN19CompletePrintDialog16staticMetaObjectE @0x003e60c8, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL38qt_meta_stringdata_CompletePrintDialog
+    // @0x003e60d8 (82B), data _ZL32qt_meta_data_CompletePrintDialog
+    // @0x003e612c (140B: rev6, methodCount 4 = 2 signals + 2 slots), extradata
+    // _ZN19CompletePrintDialog25staticMetaObjectExtraDataE @0x003e62e8 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN19CompletePrintDialog23instCompletePrintDialogE
+    // @0x006a24c8, 4B OBJECT GLOBAL sec26 (.bss) = CompletePrintDialog*
+    // (.symtab-verified; zero-init, decl-only in this header).
+    static CompletePrintDialog *instCompletePrintDialog;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_next()
     //   signal: sig_close()
@@ -71,6 +83,12 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // Secondary QPaintDevice vtable group (@ +0x08, offset -8):
+    // header words 0xfffffff8, _ZTI19CompletePrintDialog @0x003e61d0,
+    // then D1 thunk _ZThn8_N19CompletePrintDialogD1Ev @0x00235681,
+    // D0 thunk _ZThn8_N19CompletePrintDialogD0Ev @0x0023569d,
+    // QWidget::~QWidget thunks @0x0002e6e4/@0x0002ebb8/@0x000303e8.
+    // (264B total: 2 header + 57 primary + 2 header + 5 secondary.)
 
     // --- Discovered methods (.symtab) ---
     // 0x002352dc (456 B) _ZN19CompletePrintDialog12setLabelTextE9Icon_Type7QString

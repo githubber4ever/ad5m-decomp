@@ -5,6 +5,18 @@
 class NetworkEth : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003da860, super=QDialog)
 public:
+    // _ZN10NetworkEth16staticMetaObjectE @0x003da860, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL29qt_meta_stringdata_NetworkEth
+    // @0x003da870 (60B), data _ZL23qt_meta_data_NetworkEth
+    // @0x003da8ac (100B: rev6, methodCount 2 = 0 signals + 2 slots), extradata
+    // _ZN10NetworkEth25staticMetaObjectExtraDataE @0x003daa38 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN10NetworkEth14instNetworkEthE
+    // @0x006a2024, 4B OBJECT GLOBAL sec26 (.bss) = NetworkEth*
+    // (.symtab-verified; zero-init, decl-only in this header).
+    static NetworkEth *instNetworkEth;
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   changeConnectedStatus()
     //   slot:   on_switchEth_clicked()
@@ -67,6 +79,12 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // Secondary QPaintDevice vtable group (@ +0x08, offset -8):
+    // header words 0xfffffff8, _ZTI10NetworkEth @0x003da920,
+    // then D1 thunk _ZThn8_N10NetworkEthD1Ev @0x0010bf89,
+    // D0 thunk _ZThn8_N10NetworkEthD0Ev @0x0010bfa5,
+    // QWidget::~QWidget thunks @0x0002e6e4/@0x0002ebb8/@0x000303e8.
+    // (264B total: 2 header + 57 primary + 2 header + 5 secondary.)
 
     // --- Discovered methods (.symtab) ---
     // 0x0010b5b4 (516 B) _ZN10NetworkEth14connectedStyleE7QString

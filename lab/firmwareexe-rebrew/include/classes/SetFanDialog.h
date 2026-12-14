@@ -5,6 +5,18 @@
 class SetFanDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e19e8, super=QDialog)
 public:
+    // _ZN12SetFanDialog16staticMetaObjectE @0x003e19e8, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL31qt_meta_stringdata_SetFanDialog
+    // @0x003e19f8 (115B), data _ZL25qt_meta_data_SetFanDialog
+    // @0x003e1a6c (140B: rev6, methodCount 4 = 0 signals + 4 slots), extradata
+    // _ZN12SetFanDialog25staticMetaObjectExtraDataE @0x003e1c20 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN12SetFanDialog16instSetFanDialogE
+    // @0x006a2294, 4B OBJECT GLOBAL sec26 (.bss) = SetFanDialog*
+    // (.symtab-verified; zero-init, decl-only in this header).
+    static SetFanDialog *instSetFanDialog;
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_chamberDec_clicked()
     //   slot:   on_chamberInc_clicked()
@@ -69,6 +81,12 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // Secondary QPaintDevice vtable group (@ +0x08, offset -8):
+    // header words 0xfffffff8, _ZTI12SetFanDialog @0x003e1b08,
+    // then D1 thunk _ZThn8_N12SetFanDialogD1Ev @0x0019a98d,
+    // D0 thunk _ZThn8_N12SetFanDialogD0Ev @0x0019a9a9,
+    // QWidget::~QWidget thunks @0x0002e6e4/@0x0002ebb8/@0x000303e8.
+    // (264B total: 2 header + 57 primary + 2 header + 5 secondary.)
 
     // --- Discovered methods (.symtab) ---
     // 0x0019a3d0 (2 B) _ZN12SetFanDialog10initWidgetEv

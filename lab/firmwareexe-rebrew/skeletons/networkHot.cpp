@@ -1,3 +1,11 @@
+
+// .symtab evidence (no code in this skeleton): singleton
+// _ZN10NetworkHot14instNetworkHotE @0x6a2038 4B OBJECT GLOBAL sec26 (.bss)
+// = NetworkHot* pointed (STAR) spelling in settings_ui.cpp canonical
+// declaration. _ZTV10NetworkHot @0x3dab80 264B: 57 primary slots +
+// QPaintDevice secondary group (offset -8, header 0xfffffff8, D1/D0
+// thunks @0x10e8b1/@0x10e8cd, QWidget thunks @0x2e6e4/@0x2ebb8/@0x303e8).
+
 /* Auto-scaffolded TU skeleton from STT_FILE 'networkHot.cpp'
  * Total: 22 funcs (18,636 B), unmatched: 17 funcs */
 

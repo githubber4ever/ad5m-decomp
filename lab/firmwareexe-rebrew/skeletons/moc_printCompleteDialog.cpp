@@ -1,3 +1,16 @@
+
+// .symtab/.rodata evidence (.symtab-verified, no code in this skeleton):
+// _ZN19PrintCompleteDialog16staticMetaObjectE @0x3d8768 16B OBJECT GLOBAL
+// sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8,
+// stringdata _ZL38qt_meta_stringdata_PrintCompleteDialog @0x3d8778 (117B),
+// data _ZL32qt_meta_data_PrintCompleteDialog @0x3d87f0 (180B: rev6,
+// methodCount 6 = 3 signals + 3 slots), extradata
+// _ZN19PrintCompleteDialog25staticMetaObjectExtraDataE @0x3d89d0 (8B)}.
+// _ZTV19PrintCompleteDialog @0x3d88c8 264B (57 primary + QPaintDevice
+// secondary group, offset -8). Singleton
+// _ZN19PrintCompleteDialog23instPrintCompleteDialogE @0x6a1de8 4B OBJECT
+// GLOBAL sec26 (.bss) = PrintCompleteDialog* (zero-init).
+
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_printCompleteDialog.cpp'
  * Total: 8 funcs (292 B), unmatched: 1 funcs */
 

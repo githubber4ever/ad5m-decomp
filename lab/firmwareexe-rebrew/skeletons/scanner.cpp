@@ -1,3 +1,10 @@
+
+// .symtab evidence (no code in this skeleton): singleton
+// _ZN7Scanner11instScannerE @0x6a21e4 4B OBJECT GLOBAL sec26 (.bss) =
+// Scanner* (zero-init). _ZTV7Scanner @0x3e0208 264B: 57 primary slots +
+// QPaintDevice secondary group (offset -8, header 0xfffffff8, D1/D0
+// thunks @0x1862a1/@0x1862bd, QWidget thunks @0x2e6e4/@0x2ebb8/@0x303e8).
+
 /* Auto-scaffolded TU skeleton from STT_FILE 'scanner.cpp'
  * Total: 20 funcs (14,964 B), unmatched: 16 funcs */
 

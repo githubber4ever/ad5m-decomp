@@ -1,3 +1,15 @@
+
+// .symtab/.rodata evidence (.symtab-verified, no code in this skeleton):
+// _ZN11PolarClient16staticMetaObjectE @0x3de320 16B OBJECT GLOBAL sec15
+// (.rodata) = {superdata _ZN7QObject16staticMetaObjectE @0x6a14b8 (16B sec26
+// .bss), stringdata _ZL30qt_meta_stringdata_PolarClient @0x3de330 (762B),
+// data _ZL24qt_meta_data_PolarClient @0x3de62c (620B: rev6, methodCount 28
+// = 11 signals + 17 slots), extradata
+// _ZN11PolarClient25staticMetaObjectExtraDataE @0x3de8f0 (8B)}; SMO words
+// in binary match. _ZTV11PolarClient @0x3de8b8 56B OBJECT (2 header + 12
+// primary slots, _ZTI11PolarClient @0x3de8a8). No instPolarClient global
+// exists in .symtab. Signal indices above must match qt_meta_data order.
+
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_PolarClient.cpp'
  * Total: 16 funcs (1,634 B), unmatched: 2 funcs */
 

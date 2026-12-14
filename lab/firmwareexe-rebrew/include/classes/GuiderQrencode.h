@@ -5,6 +5,18 @@
 class GuiderQrencode : public QWidget /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e6a48, super=QWidget)
 public:
+    // _ZN14GuiderQrencode16staticMetaObjectE @0x003e6a48, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QWidget16staticMetaObjectE
+    // @0x006a1820, stringdata _ZL33qt_meta_stringdata_GuiderQrencode
+    // @0x003e6a58 (109B), data _ZL27qt_meta_data_GuiderQrencode
+    // @0x003e6ac8 (160B: rev6, methodCount 5 = 0 signals + 5 slots), extradata
+    // _ZN14GuiderQrencode25staticMetaObjectExtraDataE @0x003e6c84 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN14GuiderQrencode18instGuiderQrencodeE
+    // @0x006a24f8, 4B OBJECT GLOBAL sec26 (.bss) = GuiderQrencode*
+    // (.symtab-verified; zero-init, decl-only in this header).
+    static GuiderQrencode *instGuiderQrencode;
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_back_clicked()
     //   slot:   on_out_clicked()
@@ -67,6 +79,12 @@ public:
     // slot[51] @ 0x00030ac8: QWidget::fontChange(QFont const&)
     // slot[52] @ 0x0002e714: QWidget::windowActivationChange(bool)
     // slot[53] @ 0x00031838: QWidget::languageChange()
+    // Secondary QPaintDevice vtable group (@ +0x08, offset -8):
+    // header words 0xfffffff8, _ZTI14GuiderQrencode @0x003e6b7c,
+    // then D1 thunk _ZThn8_N14GuiderQrencodeD1Ev @0x0023f6a9,
+    // D0 thunk _ZThn8_N14GuiderQrencodeD0Ev @0x0023f6c5,
+    // QWidget::~QWidget thunks @0x0002e6e4/@0x0002ebb8/@0x000303e8.
+    // (252B total: 2 header + 54 primary + 2 header + 5 secondary.)
 
     // --- Discovered methods (.symtab) ---
     // 0x0023f328 (56 B) _ZN14GuiderQrencode15showAccountPageEv
