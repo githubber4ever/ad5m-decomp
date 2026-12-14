@@ -306,6 +306,12 @@ public:
 class CloudDownLoadProgress : public QDialog { // _ZTI21CloudDownLoadProgress base _ZTI7QDialog (ff_batch7_ui.cpp/ff_batch9_qwidget_thunks.cpp)
 public:
     static CloudDownLoadProgress *instCloudDownLoadProgress;
+    // Stock _ZTV21CloudDownLoadProgress slot 32 override
+    // (_ZN21CloudDownLoadProgress10closeEventEP11QCloseEvent @0x12dea4, 22B);
+    // declared so this TU's class shape matches stock vtable (cf.
+    // ff_batch11_dialogs.cpp CloudSlice* closeEvent decls). Pointer-only
+    // use here, so codegen-neutral.
+    virtual void closeEvent(QCloseEvent *e);
     void setValue(int val);
 };
 
@@ -432,7 +438,7 @@ struct Ui_MainWindow {
 // QrencodeApp::instQrencodeApp / CloudDownLoadProgress::instCloudDownLoadProgress
 // (ff_batch11_mainwindow.cpp). Home/Print/Filament likewise class statics below.
 
-class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow @0x3d47fc
+class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow @0x6a12f8 (12B .bss sec26)
 public:
     static MainWindow *instMainWindow;
     SerialObject *m_serial;           // +0x14

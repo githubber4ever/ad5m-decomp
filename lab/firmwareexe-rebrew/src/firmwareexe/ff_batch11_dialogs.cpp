@@ -244,7 +244,12 @@ public:
 // ff_batch11_moreinfo.cpp/kb_temp/print_wifi/settings_ui.cpp.
 static QString ICON_PATH;
 
-class SerialObject {
+// _ZTI12SerialObject @0x3d820c base _ZTI7QObject @0x6a14d8 (8B .bss);
+// _ZTV12SerialObject 56B @0x3d8218; SMO _ZN12SerialObject16staticMetaObjectE
+// 16B @0x3d7bc0 (.rodata). QObject-derived as in main_window.cpp /
+// ff_batch11_mainwindow.cpp / classes/SerialObject.h; this TU only
+// dereferences m_serial* pointers, so the base is codegen-neutral.
+class SerialObject : public QObject {
 public:
     void setNozzleHeat(int temp);
     void setSaveConfig(bool flag);
@@ -305,7 +310,11 @@ enum PackageType {
 };
 } // namespace ffupserver
 
-class UpdateManager {
+// _ZTI13UpdateManager @0x3de018 base _ZTI7QObject @0x6a14d8 (8B .bss);
+// SMO _ZN13UpdateManager16staticMetaObjectE 16B @0x3ddf28 (.rodata);
+// see classes/UpdateManager.h. Pointer-only use here (m_updateManager
+// +0x2e4), so the QObject base is codegen-neutral.
+class UpdateManager : public QObject {
 public:
     void startInstallUpdatePackets();
     void getCurrentPacketDownloadProgress(ffupserver::PackageType &type, int &progress);
