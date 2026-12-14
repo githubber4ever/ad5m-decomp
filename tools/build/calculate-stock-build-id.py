@@ -34,14 +34,20 @@ def calculate(data, include_headers=False):
         raise ModuleNotFoundError('pyelftools (elftools) is required: pip install pyelftools')
     if len(data) < 52:
         raise ValueError('expected at least a 52-byte ELF32 header')
-    elf = ELFFile(BytesIO(data))
+    try:
+        elf = ELFFile(BytesIO(data))
+    except (ELFError, IndexError, struct.error) as error:
+        raise ValueError(f'malformed ELF: {error}') from error
     if not (elf.elfclass == 32 and elf.little_endian and elf['e_machine'] == 'EM_ARM'
             and elf['e_ehsize'] == 52 and elf['e_shentsize'] == 40
             and (not elf['e_phnum'] or elf['e_phentsize'] == 32)):
         raise ValueError('expected the stock pipeline\'s little-endian ARM32 ELF layout')
-    notes = [(index, note) for index, section in enumerate(elf.iter_sections())
-             if section['sh_type'] == 'SHT_NOTE' for note in section.iter_notes()
-             if note['n_name'] == 'GNU' and note['n_type'] == 'NT_GNU_BUILD_ID']
+    try:
+        notes = [(index, note) for index, section in enumerate(elf.iter_sections())
+                 if section['sh_type'] == 'SHT_NOTE' for note in section.iter_notes()
+                 if note['n_name'] == 'GNU' and note['n_type'] == 'NT_GNU_BUILD_ID']
+    except (ELFError, IndexError, struct.error) as error:
+        raise ValueError(f'malformed ELF: {error}') from error
     if len(notes) != 1 or notes[0][1]['n_namesz'] != 4 or notes[0][1]['n_descsz'] != 20:
         raise ValueError('expected exactly one 20-byte GNU build-ID note')
     note_index, note = notes[0]
