@@ -102,19 +102,30 @@ with ZipFile(archive_path) as archive:
         relative = Path(entry.filename[len(prefix):])
         if not relative.parts or relative.parts[0] == '.git':
             continue
-        destination = (source / relative).resolve()
-        if not _is_relative_to(destination, source):
+        # Resolve the parent only: Path.resolve() on a not-yet-created
+        # path whose parent is a symlink planted by an earlier entry
+        # would hide the escape in the final component, and creating
+        # parents with mkdir(parents=True) follows symlinks. Check the
+        # lexical path first, then the resolved parent, before writing.
+        if not _is_relative_to(source / relative, source):
+            raise SystemExit(f'unsafe SDK source member: {entry.filename}')
+        destination = source / relative
+        if not _is_relative_to(destination.parent.resolve(), source.resolve()):
             raise SystemExit(f'unsafe SDK source member: {entry.filename}')
         if stat.S_ISLNK(entry.external_attr >> 16):
             target = archive.read(entry).decode('utf-8')
-            if not _is_relative_to((destination.parent / target).resolve(), source):
+            if not _is_relative_to((destination.parent / target).resolve(), source.resolve()):
                 raise SystemExit(f'unsafe SDK symlink: {entry.filename}')
             destination.parent.mkdir(parents=True, exist_ok=True)
+            if not _is_relative_to(destination.parent.resolve(), source.resolve()):
+                raise SystemExit(f'unsafe SDK source member: {entry.filename}')
             destination.symlink_to(target)
             continue
         if destination.suffix in {'.a', '.o', '.bin', '.elf'}:
             raise SystemExit(f'prebuilt target member in source tree: {entry.filename}')
         destination.parent.mkdir(parents=True, exist_ok=True)
+        if not _is_relative_to(destination.parent.resolve(), source.resolve()):
+            raise SystemExit(f'unsafe SDK source member: {entry.filename}')
         destination.write_bytes(archive.read(entry))
         destination.chmod((entry.external_attr >> 16) & 0o777 or 0o644)
 source_digest = hashlib.sha256()
