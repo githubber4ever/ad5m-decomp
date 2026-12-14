@@ -94,8 +94,12 @@ GetConfigFile *getConfigFile();
 // Typed here (was void*): no member dereferenced in this TU, so
 // codegen unchanged; sizeof/offset identical (one pointer).
 struct UiWaitMovieDialog {
-    uint8_t pad_00[0x08];
-    QLabel *showMessage; // ui+0x08 "showMessage"
+    // +0x00 widget, +0x04 label, +0x08 showMessage per ctor-inlined
+    // setupUi @0xd2320 (ff_batch7_ui.cpp UiShowMessage8); typed here,
+    // offsets unchanged (pointer-sized slots only).
+    QWidget *widget;        // ui+0x00 "widget"
+    QLabel *label;          // ui+0x04 "label" (ff_batch7_ui.cpp)
+    QLabel *showMessage;    // ui+0x08 "showMessage"
 };
 class WaitMovieDialog : public QDialog {
 public:
@@ -1050,6 +1054,10 @@ struct MachineInfo {
 // indices 0-4 declared below, bodies in moc TU, none called here).
 class MachineInfo : public QDialog {
 public:
+    // Stock singleton _ZN11MachineInfo15instMachineInfoE @0x6a22ac
+    // (4B .bss; machine_info.cpp) -- declared-only here, untouched
+    // by this TU's bodies, so codegen is unchanged.
+    static MachineInfo *instMachineInfo;
     Ui::MachineInfo *ui;      // 0x14
     // SerialObject *m_serial @+0x18 (machine_info.cpp ctor 0x19ff0c
     // getInstance store, on_btnFilament 0x19e9c0 load); unused here.

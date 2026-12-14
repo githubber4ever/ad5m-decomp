@@ -181,6 +181,12 @@ public:
 class QLabel : public QWidget {};
 class QPushButton : public QWidget {};
 class QToolButton : public QWidget {};
+class QTimer;
+struct Ui_Print;
+namespace Ui {
+struct Home;
+struct SetTempDialog;
+} // namespace Ui
 
 
 // TU layout (class-owned clusters, VA-ascending by body; Settings
@@ -282,7 +288,7 @@ public:
     // (4B), so the same members sit pad+0x10/+0x14/+0x18/+0x1c;
     // total pad size unchanged (0x20), offsets preserved.
     uint8_t pad_ui[0x10];
-    void *ui;       // stub+0x14 (real +0x14)
+    Ui::SetTempDialog *ui; // stub+0x14 (real +0x14; ff_batch11_kb_temp.cpp Ui::SetTempDialog*)
     int m_maxTemp;  // stub+0x18 (real +0x18)
     int m_minTemp;  // stub+0x1c (real +0x1c)
     int m_curTemp;  // stub+0x20 (real +0x20); pad ends here
@@ -294,7 +300,13 @@ public:
 
 class Home : public QDialog {
 public:
-    uint8_t pad[0x18];
+    // ui +0x14 per canonical Ui::Home* (ff_batch11_dialogs.cpp
+    // Ui_Home::setupUi @0x65780, Home::ui; ff_batch11_mainwindow.cpp);
+    // pad[0x18] previously masked it. m_tempType @+0x1c evidenced by
+    // on_extruderL/on_platform stores below (asm this+0x1c). Stub
+    // base is vptr-only, so pad to +0x14 keeps absolute offsets.
+    uint8_t pad[0x14];
+    Ui::Home *ui;           // +0x14
     SetTempType m_tempType; // +0x1c
 
     bool checkNozzleTemperature();
@@ -498,9 +510,9 @@ public:
     // (m_recoveryTimer +0x14, Ui_Print* ui +0x2c, QMutex +0x50;
     // stub-base pads above keep absolute offsets identical).
     uint8_t pad_head[0x10];
-    void *m_recoveryTimer;        // +0x14 (QTimer* in print_wifi)
+    QTimer *m_recoveryTimer;      // +0x14 (QTimer* in print_wifi/print_ui.cpp)
     uint8_t pad_18[0x14];
-    void *ui;                     // +0x2c (Ui_Print* in print_wifi)
+    Ui_Print *ui;                 // +0x2c (Ui_Print* in print_wifi/print_ui.cpp)
     uint8_t pad_30[0x20];
     QMutex m_mutex;               // +0x50
     uint8_t pad1[0x398];
