@@ -39,9 +39,11 @@ namespace OSS {
 // OssObjectResult : OssResult (_ZTI...15OssObjectResultE @0x3c0314
 // 12B sec15, base _ZTI...9OssResultE; _ZTV @0x3c04a8 16B sec15 =
 // hdr{0,_ZTI} + D1@0x1d0cbc/D0@0x1d0ddc). Every Result below derives
-// from one of them (16B _ZTV sec22/15, 12B _ZTI, _ZTI word2 = base
-// _ZTI -- symtab-verified for all 40 derived Result classes below
-// incl. OssObjectResult itself, ZTI base = _ZTI...9OssResultE);
+// from one of them (16B _ZTV, 12B _ZTI sec22 for the 40 derived
+// classes below / sec15 for the two bases above, _ZTI word2 = base
+// _ZTI -- symtab-verified here for all 42 derived Result classes
+// (40 delegating-ctor classes + CreateSymlink/GetSymlink) plus
+// OssObjectResult itself, ZTI base = _ZTI...9OssResultE);
 // declaring them here (default ctor + virtual dtor declared-only,
 // defined in def_pic/dtors_pic TUs) keeps delegating-ctor codegen
 // (default-ctor call + operator=) identical while matching stock

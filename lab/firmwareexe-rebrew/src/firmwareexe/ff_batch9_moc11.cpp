@@ -103,8 +103,12 @@ struct GuiderQrencode;
 } // namespace Ui
 
 // _ZTI14GuiderQrencode @0x3e6b7c (12B) base word +8 = 0x6a1188 =
-// _ZTI7QWidget; staticMetaObject superdata _ZN7QWidget16staticMetaObjectE (fwd Ui; ui member below)
-// (0x6a1820). qt_meta_stringdata_GuiderQrencode @0x3e6a58 (109B) =
+// _ZTI7QWidget (32B sec26); staticMetaObject superdata
+// _ZN7QWidget16staticMetaObjectE (0x6a1820, 16B sec26 .bss),
+// stringdata/data below, extradata
+// _ZN14GuiderQrencode25staticMetaObjectExtraDataE @0x3e6c84 (8B
+// GLOBAL HIDDEN sec15: {0, qt_static_metacall @0x271b38 thumb}).
+// qt_meta_stringdata_GuiderQrencode @0x3e6a58 (109B) =
 // "GuiderQrencode\0on_back_clicked()\0on_out_clicked()\0
 // on_Next_clicked()\0on_drop_clicked()\0on_refresh_clicked()\0";
 // qt_meta_data_GuiderQrencode @0x3e6ac8 (160B): revision 6,
@@ -112,12 +116,13 @@ struct GuiderQrencode;
 class GuiderQrencode : public QWidget {
 public:
     // _ZN14GuiderQrencode16staticMetaObjectE: OBJECT GLOBAL sec 15
-    // (.rodata), size 16 @0x3e6a48; superdata QWidget (0x6a1820),
+    // (.rodata), size 16 @0x3e6a48; superdata QWidget (0x6a1820 sec26),
     // stringdata qt_meta_stringdata_GuiderQrencode (109B @0x3e6a58),
     // data qt_meta_data_GuiderQrencode (160B @0x3e6ac8, 5 methods:
     // on_back/on_out/on_Next/on_drop/on_refresh_clicked, matching
-    // qt_static_metacall cases 0-4 below). Declaration only: moc11
-    // defines qt_static_metacall/qt_metacall, not the moc table.
+    // qt_static_metacall cases 0-4 below), extradata @0x3e6c84
+    // (8B HIDDEN sec15). Declaration only: moc11 defines
+    // qt_static_metacall/qt_metacall, not the moc table.
     static const QMetaObject staticMetaObject;
     // Singleton _ZN14GuiderQrencode18instGuiderQrencodeE @0x6a24f8, 4B
     // OBJECT GLOBAL sec26 (.bss) = GuiderQrencode* (symtab-verified;

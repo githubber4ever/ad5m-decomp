@@ -260,6 +260,8 @@ const std::map<std::string, ssio::message::ptr> &ssio::object_message::get_map()
 // .rodata, hdr{0,_ZTI} + slots D1,D0,get_bool,get_int,get_double,
 // get_string,get_binary,get_vector x2,get_map x2 after the two
 // header words); declaration order above emits exactly that order.
+// No _ZTVN4ssio7messageE in stock .symtab (base _ZTI @0x3b6090 8B
+// root sec15; derived _ZTI 12B sec15 base word = that address).
 typedef char ssio_assert_message_size[(sizeof(message) == 8) ? 1 : -1];
 typedef char ssio_assert_int_size[(sizeof(int_message) == 16) ? 1 : -1];
 typedef char ssio_assert_double_size[(sizeof(double_message) == 16) ? 1 : -1];

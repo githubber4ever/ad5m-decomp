@@ -265,14 +265,14 @@ public:
     static QString CapKeyCode[26];
     static Keyboard *instKeyboard;
     // Stock _ZN8Keyboard12LowerKeyCodeE @0x6a1e38 / CapKeyCode
-    // @0x6a1ea0, 104B OBJECT GLOBAL (.bss) each = 26 x 4B QString;
-    // singleton _ZN8Keyboard12instKeyboardE @0x6a1f78, 4B OBJECT
-    // GLOBAL sec26 (.bss), Keyboard* (sibling decl in
-    // ff_batch11_dialogs.cpp, same type; definition below with
-    // SpecialCode/LowerKeyCode/CapKeyCode -- no other TU defines
-    // it, so this TU's .bss anchor layout matches stock, hence
-    // pool loads for SpecialCode rows in
-    // on_specialUp/on_specialDown).
+    // @0x6a1ea0 (note mangled _ZN8Keyboard10CapKeyCodeE), 104B
+    // OBJECT GLOBAL sec26 (.bss) each = 26 x 4B QString; singleton
+    // _ZN8Keyboard12instKeyboardE @0x6a1f78, 4B OBJECT GLOBAL sec26
+    // (.bss), Keyboard* (sibling decl in ff_batch11_dialogs.cpp,
+    // same type; definition below with SpecialCode/LowerKeyCode/
+    // CapKeyCode -- no other TU defines it, so this TU's .bss
+    // anchor layout matches stock, hence pool loads for
+    // SpecialCode rows in on_specialUp/on_specialDown).
 
     // Stock: _ZN8Keyboard16staticMetaObjectE @0x3d9770, 16B OBJECT
     // sec15 (.rodata) = {super _ZN7QDialog16staticMetaObjectE
@@ -280,7 +280,9 @@ public:
     // _ZL27qt_meta_stringdata_Keyboard @0x3d9780 964B, data
     // _ZL21qt_meta_data_Keyboard @0x3d9b44 840B, extraData
     // _ZN8Keyboard25staticMetaObjectExtraDataE @0x3d9fb0 8B
-    // {0, qt_static_metacall @0x26a29c}}; data header (14 words):
+    // GLOBAL HIDDEN sec15 {0, qt_static_metacall @0x26a29c thumb}};
+    // _ZTI8Keyboard @0x3d9e98 12B sec15 base word+8 =
+    // _ZTI7QDialog @0x6a17f0 (12B sec26); data header (14 words):
     // revision 6, classname 0, 39 methods at word 14, 2 signals
     // (index 0 sendData(QString) flags 5, index 1 backDialog()
     // flags 5) -- activate() indices 0/1 below match. _ZTV8Keyboard
