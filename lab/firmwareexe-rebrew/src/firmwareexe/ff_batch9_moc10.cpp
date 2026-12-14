@@ -51,14 +51,20 @@ public:
     // qt_metacall, placing it at vptr+0 (stock +0x08) in any stub
     // vtable; declaring metaObject/qt_metacast first restores the
     // stock slot offsets. Declared-only (undefined UND in stock for
-    // QObject/QWidget/QDialog bases); not defined here.
+    // QObject/QWidget/QDialog bases); not defined here. ~QObject
+    // after qt_metacall is load-bearing: stock _ZN7QObjectD2Ev is
+    // UND (.dynsym), and without it a stub-derived dtor would land
+    // at vptr+0x0c instead of stock D1 at +0x14 (word5). Declaring
+    // it emits no code in this TU (no dtor defined/called here).
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
 };
 
 class QWidget : public QObject {
 public:
+    virtual ~QWidget();
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -66,6 +72,7 @@ public:
 
 class QDialog : public QWidget {
 public:
+    virtual ~QDialog();
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);

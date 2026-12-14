@@ -108,7 +108,7 @@ public:
     void sigDomainChanged(std::string apiDomain);
     void sigAccountCleared();
     volatile bool m_stop;    // +0x08
-    pthread_t m_thread;        // +0x0c
+    volatile pthread_t m_thread; // +0x0c (volatile per canonical ff_batch10_net_cloud.cpp; stock ctor stores 0 @0x1dec3c, isPullDue does not touch it)
     bool m_threadStarted;      // +0x10
     QMutex m_mutex;            // +0x14
     std::string m_s18;         // +0x18 (name not evidenced; see above)
