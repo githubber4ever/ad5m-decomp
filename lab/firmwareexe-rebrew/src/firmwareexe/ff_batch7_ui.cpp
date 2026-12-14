@@ -107,13 +107,8 @@ public:
     void setText(const QString &text);
 };
 
-// SerialObject/MainWindow decl-only stubs moved adjacent to their
+// SerialObject/MainWindow decl-only stubs sit adjacent to their
 // sole-owner clusters (MoreInfo/GlobalApplication) below.
-
-
-// ============================================================
-
-// MoreInfoUi moved adjacent to MoreInfo cluster below.
 
 // ============================================================
 
@@ -175,19 +170,11 @@ struct UiProgress {
     QAbstractButton *ok;       // +12 "ok" (setupUi @0xd3128 store [ui,#12])
 };
 
-// UiUpdateFirmware moved adjacent to UpdateFirmwareDialog below.
-
-// UiGuiderPrintState moved adjacent to GuiderPrintState below.
-
-// UiNetworkMode moved adjacent to NetworkMode below.
-
-// Enum_Maintenance_Page moved adjacent to MaintenanceDialog below.
-
-// UiRecoveryProgress moved adjacent to RecoveryProgressDialog below.
-
 // ============================================================
 // VA-ordered class clusters (ELF .symtab): unit sort key is its
-// first ADDRESS VA; decl-only Ui structs/enum pinned above.
+// first ADDRESS VA; sole-owner Ui structs/enum sit above their
+// owning cluster below (UiUpdateFirmware, UiGuiderPrintState,
+// UiNetworkMode, Enum_Maintenance_Page, UiRecoveryProgress).
 // Bases verified vs firmwareExe _ZTI* (12B si_class_type_info) +
 // staticMetaObject superdata (16B; UND/B imports in .bss):
 // QDialog-derived classes below have _ZTI base _ZTI7QDialog and
@@ -420,7 +407,7 @@ void ShowBigPicture::copyFail() { sig_copyFailed(); }
 // SYMBOL: _Z25CameraVideoCopyProgressCBii
 void CameraVideoCopyProgressCB(int, int) {}
 
-class QToolButton; // complete definition below (MaintenanceDialog)
+class QToolButton; // complete definition below (sole owner: UiMaintenanceDialog)
 
 struct UiUpdateFirmware { // sole owner: UpdateFirmwareDialog @0x1804e8
     // Ui_UpdateFirmwareDialog::setupUi @0x180b0c stores in order
@@ -713,7 +700,7 @@ void ExtruderTypeInfo::on_toolButton_clicked() { close(); }
 
 // Forward decl for the ctor-evidenced Qt widget type used only as a
 // pointer slot below (4B pointer, so naming it cannot drift
-// offsets/codegen). QToolButton is forward-declared above.
+// offsets/codegen). QToolButton complete type is above (line ~609).
 class QPushButton;
 
 struct UiNetworkMode { // sole owner: NetworkMode @0x1e68a0
