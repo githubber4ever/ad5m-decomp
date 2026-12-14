@@ -1,19 +1,25 @@
 #ifndef REBREW_SCAFFOLD_SERVERLISTENER_H
 #define REBREW_SCAFFOLD_SERVERLISTENER_H
 
-// Consolidation note (2026-12-14): QObject + CommListener TU
-// (ServerListener.cpp STT_FILE). Meta/dtor/thunk bodies are split
-// across batch TUs, not one TU here: metaObject/qt_metacast/
-// qt_metacall @0x0026a4ac/@0x0026a8e0/@0x0026a920 RELOC in
-// polar_flash_client.cpp, D0 @0x000ffc48 RELOC in
+// Consolidation note (2026-12-14, re-verified lane-27): QObject +
+// CommListener TU (ServerListener.cpp STT_FILE, tu-coverage 13/66).
+// Meta/dtor/thunk bodies are split across batch TUs, not one TU
+// here: metaObject/qt_metacast/qt_metacall @0x0026a4ac/
+// @0x0026a8e0/@0x0026a920 RELOC in polar_flash_client.cpp (with
+// sig_* emitters @0x0026a4c0..0x0026a8d0 there too; qt_static_metacall
+// @0x0026a5bc (734 B) has no toml row yet -- moc_ServerListener.cpp
+// TU 14/16, firstparty-matching lane), D0 @0x000ffc48 RELOC in
 // ff_batch7_dtors.cpp, secondary thunks @0x000ffc40/@0x000ffc5c/
 // @0x001020a0/@0x000fff28 RELOC in ff_batch10_small.cpp /
 // ff_batch9_qwidget_thunks.cpp, secondary deviceEvent
-// @0x0027242c EXACT and cmd_default @0x00272440 RELOC in
-// ffsdk.cpp (CommListener TU, not ServerListener); D1/D2
-// @0x000ffb60 (224 B), cmdReceived @0x00101d04 (924 B) and
-// dataReceived @0x000ffc64 (708 B) have no source binding yet
-// (firstparty-matching lane). Header stays scaffold-only.
+// @0x0027242c EXACT in ffsdk.cpp (CommListener TU, not
+// ServerListener); cmd_default @0x00272440 (174 B) is a file-less
+// RELOC verdict (-O0 -std=gnu++11) whose body is anchor-bound from
+// ffsdk.cpp -- toml row still file-less pending owner rebind, not
+// ffsdk.cpp file-bound. D1/D2 @0x000ffb60 (224 B), cmdReceived
+// @0x00101d04 (924 B) and dataReceived @0x000ffc64 (708 B) have no
+// source binding yet (firstparty-matching lane). Header stays
+// scaffold-only.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003da2d8, 32B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x003da2f8, 96B OBJECT GLOBAL sec15 .rodata: primary 14 slots + secondary CommListener +8 group below)
 #include <stdint.h>
 #include <string>

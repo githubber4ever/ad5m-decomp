@@ -3,7 +3,12 @@
  * Canonical layout: include/classes/GuiderPrintState.h
  * (Ui_GuiderPrintState 9 slots +0x00..+0x20, ui +0x14,
  * instGuiderPrintState @0x6a2250; bodies split across
- * ff_batch7_ui/ui2/dtors/thunks + moc_* TUs). */
+ * ff_batch7_ui/ui2/dtors/thunks + moc_* TUs).
+ * Consolidation (lane-27): tu-coverage 6/10 matched. Bound siblings:
+ * setLabelText @0x19736c RELOC ff_batch7_ui.cpp, on_home/on_again
+ * @0x197374/@0x197390 RELOC ff_batch7_ui2.cpp, D0 @0x197554 RELOC
+ * ff_batch7_dtors.cpp, thunks @0x19754c/@0x197568 RELOC
+ * ff_batch9_qwidget_thunks.cpp. No toml rows for the 4 listed VAs. */
 
 // ADDRESS: 0x000382a0
 // SYMBOL: _GLOBAL__sub_I__ZN16GuiderPrintState20instGuiderPrintStateE

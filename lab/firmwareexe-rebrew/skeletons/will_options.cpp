@@ -7,7 +7,10 @@
  * matched outside this TU; removed here so the skeleton lists
  * only will_options.cpp TU bodies (mqtt::will_options ctor +
  * copy/move assignment), which stay unmatched for the
- * firstparty-matching lane. No body moved. */
+ * firstparty-matching lane. No body moved.
+ * Consolidation (lane-27): tu-coverage 10/14 matched (1,168 B
+ * remaining incl. the removed clone's TU slot). No toml rows for
+ * the 3 listed VAs; do not merge -O3 -fPIC paho TU with -O2 Qt. */
 
 // ADDRESS: 0x0037ed14
 // SYMBOL: _ZN4mqtt12will_optionsC2Ev

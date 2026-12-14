@@ -1,5 +1,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'AesGcmUtil.cpp'
- * Total: 2 funcs (874 B), unmatched: 2 funcs */
+ * Total: 2 funcs (874 B), unmatched: 2 funcs. tu-coverage: 0/2
+ * matched (874 B remaining). No toml row for either VA.
+ * Consolidation (lane-27): no class TU to merge into within
+ * scope; both bodies are firstparty-matching lane. */
 
 // ADDRESS: 0x0025d1c4
 // SYMBOL: _ZN10AesGcmUtil7encryptERK10QByteArrayS2_

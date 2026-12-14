@@ -2,7 +2,12 @@
  * Total: 8 funcs (2,454 B), unmatched: 3 funcs
  * Canonical header: include/classes/CloudDecompressingDialog.h
  * (QDialog, instCloudDecompressingDialog singleton; layout
- * recovery is firstparty-matching lane). */
+ * recovery is firstparty-matching lane).
+ * Consolidation (lane-27): tu-coverage 5/8 matched. Bound siblings:
+ * metaObject @0x265d3c RELOC ff_batch8_settings_ui.cpp, thunks
+ * @0x265f04/@0x265f20 RELOC ff_batch9_qwidget_thunks.cpp, D0
+ * @0x265f0c RELOC ff_batch7_dtors.cpp, qt_metacall @0x266658 RELOC
+ * ff_batch8_app_helpers.cpp. No toml rows for the 3 listed VAs. */
 
 // ADDRESS: 0x000395c4
 // SYMBOL: _GLOBAL__sub_I__ZN24CloudDecompressingDialog28instCloudDecompressingDialogE

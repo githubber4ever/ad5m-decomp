@@ -2,7 +2,11 @@
  * Total: 9 funcs (4,388 B), unmatched: 5 funcs
  * Canonical header: include/classes/ResumeDialog.h
  * (QDialog, slot on_close_clicked; setLabelText(Icon_Type,QString)
- * @0x2477b4). */
+ * @0x2477b4).
+ * Consolidation (lane-27): tu-coverage 4/9 matched. Bound siblings:
+ * on_close_clicked @0x24797c RELOC ff_batch7_ui.cpp, D0 @0x247b28
+ * RELOC ff_batch7_dtors.cpp, thunks @0x247b20/@0x247b3c RELOC
+ * ff_batch9_qwidget_thunks.cpp. No toml rows for the 5 listed VAs. */
 
 // ADDRESS: 0x000390f4
 // SYMBOL: _GLOBAL__sub_I__ZN12ResumeDialog16instResumeDialogE

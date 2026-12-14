@@ -11,7 +11,10 @@
 // moc_meta_object.cpp, qt_static_metacall(.part.0) @0x0026d79c/
 // @0x0026d7ac RELOC/EXACT in moc_guider_print_state.cpp,
 // qt_metacast @0x0026d7b4 RELOC in moc_metacast.cpp, qt_metacall
-// @0x0026d7e0 RELOC in moc_metacast.cpp; D1/D2 @0x001973ac (416 B)
+// @0x0026d7e0 RELOC in moc_metacast.cpp (moc_metacast.cpp rows
+// carry -ffunction-sections, unlike the -O2 project rows -- do
+// not merge with the -O2 Qt TU without flag compat check);
+// D1/D2 @0x001973ac (416 B)
 // and C1/C2 @0x00197570 (568 B) have no source binding yet
 // (firstparty-matching lane). Header stays scaffold-only.
 // Stock Ui_GuiderPrintState @0x001977a8 (_ZN19Ui_GuiderPrintState7setupUiEP7QDialog,

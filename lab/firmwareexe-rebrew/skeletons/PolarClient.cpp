@@ -4,14 +4,15 @@
  * listed std::_Sp_counted_ptr<ssio::*_message> helpers @0x0016afb4..
  * 0x0016b060 (96 B) are bound EXACT/RELOC in ff_batch10_ssio.cpp
  * (ssio message TU, sio_message.h) and removed here to avoid a
- * duplicate-VA claim; no body moved. The neighbouring 2B
- * _Sp_counted_ptr D1/D2 rows @0x0016afa4..0x0016afb0 (8 B) and
- * object_message D0 @0x0016b018 (12 B) were also removed: the
- * ssio TU emits all five symbols (verified by compiling
- * ff_batch10_ssio.cpp with Linaro GCC 4.9.4 -O2 -std=gnu++11:
- * D1/D2 2 B each, object D0 12 B), so their file-less STUB rows
- * in rebrew-functions.toml are stale verdicts pending the toml
- * owner's rebind to ff_batch10_ssio.cpp, not PolarClient work.
+ * duplicate-VA claim; no body moved. The neighbouring file-less
+ * STUB rows @0x0016afa4/@0x0016afa8/@0x0016afac/@0x0016afb0 (2 B
+ * _Sp_counted_ptr D1/D2 each, 8 B total) and object_message D0
+ * @0x0016b018 (12 B) were also removed: the ssio TU emits all
+ * seven symbols (verified by compiling ff_batch10_ssio.cpp with
+ * Linaro GCC 4.9.4 -O2 -std=gnu++11: D1/D2 2 B each, object D0
+ * 12 B), so their file-less STUB rows in rebrew-functions.toml
+ * are stale verdicts pending the toml owner's rebind to
+ * ff_batch10_ssio.cpp, not PolarClient work.
  * The _M_dispose rows @0x0016afc4/@0x0016afd4/@0x0016afe4 remain
  * listed: the ssio TU emits them at non-matching sizes, so
  * they are genuinely unmatched (object _M_dispose @0x0016afb4

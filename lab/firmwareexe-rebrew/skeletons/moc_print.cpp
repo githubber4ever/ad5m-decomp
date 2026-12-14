@@ -7,7 +7,10 @@
  * `rebrew test --no-promote`), so listing it here as unmatched
  * would double-claim the VA. Its toml row is a file-less RELOC
  * verdict pending the toml owner's rebind to that TU; no body
- * moved. Remaining entries are genuinely unmatched. */
+ * moved. Remaining entries are genuinely unmatched.
+ * Consolidation (lane-27): tu-coverage 15/17 matched (216 B
+ * remaining = the two VAs below). Bound siblings in print_ui.cpp:
+ * metaObject @0x26b8c4, sig_* @0x26b8d8..0x26b9f8. */
 
 // ADDRESS: 0x00032fa4
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
