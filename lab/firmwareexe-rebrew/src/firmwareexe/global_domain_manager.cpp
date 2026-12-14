@@ -124,6 +124,19 @@ struct region_domains {
 // stop below likewise unbound, mismatches (728B vs 452B stock);
 // other sibling GDM methods stay bound in sibling net-cloud TUs
 // and moc_* TUs.
+// Consolidation re-probed 2026-12-14 (rebrew 6.154.0, this lane):
+// folding isPullDue/nextFailBackoffMs into ff_batch10_net_cloud.cpp
+// (same original GlobalDomainManager.cpp TU, VA-contiguous) was
+// attempted and reverted: (1) bound-row anchor move is refused
+// ("address anchor conflicts with stored source binding"), and
+// `source rehome` ("does not define ...::nextFailBackoffMs") +
+// `source binding rebind` ("outside the target/shared source
+// discovery roots", source_ext defaults .c) both refuse .cpp
+// targets -- toml/project-config writes are outside this lane;
+// (2) sourceless isPullDue (0x001df064) anchor move alone compiles
+// only under this TU's Qt-include cflags (net_cloud TU builds its
+// 19 RELOC rows without -I Qt, hence no QMutexLocker), so it must
+// stay here until rebind discovery lands. No VA moved this run.
 
 // GlobalDomainManager is QObject-derived (stock ctor 0x1dec3c: QObject
 // subobject at +0x00 (vptr + d_ptr, 8 bytes); _ZTV19GlobalDomainManager

@@ -1366,6 +1366,11 @@ void *ChangeFilament::qt_metacast(const char *_clname)
     return QObject::qt_metacast(_clname);
 }
 
+// Consolidation re-probed 2026-12-14 (this lane): qt_metacast
+// (0x0026df6c) belongs to moc_maintenanceDialog TU home
+// ff_batch9_moc08.cpp (with qt_static_metacall); move attempted
+// + reverted (anchor conflict; rehome/rebind refuse .cpp).
+// Stays here until toml-scoped rehome lands; no VA moved.
 static const char qt_meta_stringdata_MaintenanceDialog[] = "MaintenanceDialog";
 class MaintenanceDialog : public QDialog {
 public:

@@ -19,6 +19,15 @@
 // bodies are one original moc TU; the split in this tree is by
 // toml row binding only, and reunifying needs a rebrew rehome
 // per VA (never hand-edited toml), out of writable scope here.
+// Consolidation re-probed 2026-12-14 (this lane): folding
+// MaintenanceDialog::qt_metacast (0x0026df6c, bound in
+// moc_metacast.cpp) into this moc_maintenanceDialog TU was
+// attempted and reverted: anchor move refused ("address anchor
+// conflicts with stored source binding moc_metacast.cpp");
+// `source rehome` refuses ("does not define ...::qt_metacast"
+// pre-move) and `binding rebind` refuses .cpp roots. Body stays
+// in moc_metacast.cpp until a toml-scoped lane rehomes it. No VA
+// moved this run; qt_metacall/metaObject companions likewise stay.
 
 #include <stdint.h>
 #include <stddef.h>
