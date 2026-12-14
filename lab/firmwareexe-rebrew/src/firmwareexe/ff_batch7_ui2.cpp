@@ -172,12 +172,67 @@ extern char g_iconPathAnchorShowCameraPicture[] __asm__("_ZL9ICON_PATH");
 // Home / Copy callbacks
 // ============================================================
 
+class QLabel;
+class QPushButton;
+class QToolButton;
+
+// Full Ui_Home layout recovered from Ui_Home::setupUi @0x65780:
+// every slot str [r4,#off] pairs with the setObjectName string
+// loaded just before it and the widget ctor PLT (0x313e8 QWidget,
+// 0x322c8 QPushButton, 0x2efc8 QToolButton, 0x30cd8 QLabel; ctor
+// PLT identity per ff_batch7_ui.cpp:722 / ff_batch9_final_o2.cpp:200).
+// The former pad[0x50] hid slots +0x04..+0x50; all pointer-sized,
+// so widgetTwo stays +0x54 and Home::on_info* codegen unchanged
+// (ui->widgetOne/widgetTwo setVisible @+0x34). Tail matches
+// ff_batch11_dialogs.cpp Ui::Home (+0x5c back .. +0xb4 label_20),
+// whose pad_00[0x5c] hid the same +0x00..+0x58 slots.
 struct Ui_Home {
-    QWidget *widgetOne; // +0x00 (Ui_Home::setupUi @0x65780 setObjectName
-                        // "widgetOne" @0x39d1e0, str [r4] @0x65848)
-    uint8_t pad[0x50];
-    QWidget *widgetTwo; // +0x54 (setupUi setObjectName "widgetTwo"
-                        // @0x39dc70, str [r4,#0x54] @0x6654e)
+    QWidget *widgetOne;       // +0x00 "widgetOne" (QWidgetC1, str [r4] @0x65848)
+    QWidget *widgetIdle;      // +0x04 "widgetIdle" (QWidgetC1, str @0x658e6)
+    QToolButton *btnMachine;  // +0x08 "btnMachine" (QToolButtonC1, str @0x65988)
+    QLabel *btnMachineName;   // +0x0c "btnMachineName" (QLabelC1, str @0x65a28)
+    QPushButton *fileList;    // +0x10 "fileList" (QPushButtonC1, str @0x65ad0)
+    QPushButton *remove;      // +0x14 "remove" (QPushButtonC1, str @0x65b64)
+    QPushButton *ossInfo;     // +0x18 "ossInfo" (QPushButtonC1, str @0x65bfa)
+    QWidget *widgetADMPRO;    // +0x1c "widgetADMPRO" (QWidgetC1, str @0x65c96)
+    QToolButton *platform;    // +0x20 "platform" (QToolButtonC1, str @0x65d32)
+    QToolButton *extruderL;   // +0x24 "extruderL" (QToolButtonC1, str @0x65dc8)
+    QToolButton *led;         // +0x28 "led" (QToolButtonC1, str @0x65e5c)
+    QToolButton *info;        // +0x2c "info" (QToolButtonC1, str @0x65ef6)
+    QLabel *fan;              // +0x30 "fan" (QLabelC1, str @0x65f94)
+    QLabel *extruderT;        // +0x34 "extruderT" (QLabelC1, str @0x66034)
+    QLabel *bedT;             // +0x38 "bedT" (QLabelC1, str @0x660dc)
+    QWidget *widgetADM;       // +0x3c "widgetADM" (QWidgetC1, str @0x66184)
+    QToolButton *platformAdm; // +0x40 "platformAdm" (QToolButtonC1, str @0x66220)
+    QToolButton *extruderAdm; // +0x44 "extruderAdm" (QToolButtonC1, str @0x662b8)
+    QToolButton *infoAdm;     // +0x48 "infoAdm" (QToolButtonC1, str @0x6634c)
+    QLabel *extruderTAdm;     // +0x4c "extruderTAdm" (QLabelC1, str @0x663ec)
+    QLabel *bedTAdm;          // +0x50 "bedTAdm" (QLabelC1, str @0x66494)
+    QWidget *widgetTwo;       // +0x54 "widgetTwo" (QWidgetC1, str @0x6654e)
+    QWidget *widget_9;        // +0x58 "widget_9" (QWidgetC1, str @0x665f0)
+    QToolButton *back;        // +0x5c "back" (QToolButtonC1, str @0x66688)
+    QLabel *label_3;          // +0x60 "label_3" (QLabelC1, str @0x6678a)
+    QLabel *ipAddress;        // +0x64 "ipAddress" (QLabelC1)
+    QLabel *firmwareVersion;  // +0x68 "firmwareVersion" (QLabelC1, str @0x668ca)
+    QLabel *label_15;         // +0x6c "label_15" (QLabelC1)
+    QLabel *label_7;          // +0x70 "label_7" (QLabelC1)
+    QLabel *label_5;          // +0x74 "label_5" (QLabelC1)
+    QLabel *ram;              // +0x78 "ram" (QLabelC1)
+    QLabel *label_14;         // +0x7c "label_14" (QLabelC1)
+    QLabel *volume;           // +0x80 "volume" (QLabelC1)
+    QLabel *label_9;          // +0x84 "label_9" (QLabelC1)
+    QLabel *mac;              // +0x88 "mac" (QLabelC1)
+    QLabel *printerModel;     // +0x8c "printerModel" (QLabelC1)
+    QLabel *label_16;         // +0x90 "label_16" (QLabelC1)
+    QLabel *serialNo;         // +0x94 "serialNo" (QLabelC1)
+    QLabel *label_17;         // +0x98 "label_17" (QLabelC1)
+    QLabel *timeUsage;        // +0x9c "timeUsage" (QLabelC1)
+    QLabel *label_18;         // +0xa0 "label_18" (QLabelC1)
+    QLabel *filamentUsage;    // +0xa4 "filamentUsage" (QLabelC1)
+    QLabel *polar;            // +0xa8 "polar" (QLabelC1)
+    QLabel *label_19;         // +0xac "label_19" (QLabelC1)
+    QLabel *flash;            // +0xb0 "flash" (QLabelC1)
+    QLabel *label_20;         // +0xb4 "label_20" (QLabelC1, str.w @0x67504)
 };
 
 // _ZTI4Home @0x3d4bac (12B, .rodata): TI base word @+8 =
