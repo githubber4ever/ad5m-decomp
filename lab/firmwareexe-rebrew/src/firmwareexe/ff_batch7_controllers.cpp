@@ -21,9 +21,12 @@
 // Body sections below are grouped by owner class in strict VA order
 // (MainWindow, Settings, MoreInfo, PreBuild, Serial, WIFINAMESPACE,
 // Config/GetConfigFile, CameraRun/NetworkHot, Print, FanRunInfo,
-// GuiderLevelPrint, Utils/CameraWorker/OutputHttp tail); the two
-// ConfigPtr/FanRunInfoPtr typedefs are hoisted with their class decls
-// (no mid-TU typedefs in the body region). No function crosses files:
+// GuiderLevelPrint, Utils/CameraWorker/OutputHttp tail); the
+// ConfigPtr typedef is hoisted with its class decl (no mid-TU
+// typedefs in the body region). The former FanRunInfoPtr typedef
+// (pointer alias, unused in this TU -- getFanInfo returns
+// FanRunInfo*; struct FanRunInfoPtr wrapper lives in
+// serial_object.cpp) is dropped as dead. No function crosses files:
 // moving an owner group to its class TU would need rebrew rebinds.
 
 extern "C" int tcflush(int fd, int queue_selector);
@@ -201,9 +204,6 @@ struct OutputHttp {
     void getHttPrivateData();
 };
 
-// FanRunInfoPtr is itself the pointer spelling used by getFanInfo below.
-class FanRunInfo;
-typedef FanRunInfo *FanRunInfoPtr;
 class FanRunInfo {
 public:
     // Canonical 12 flag bytes per ff_batch7_extra.cpp (ctor clears

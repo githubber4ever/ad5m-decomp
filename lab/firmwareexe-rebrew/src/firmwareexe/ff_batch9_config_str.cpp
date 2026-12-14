@@ -49,13 +49,9 @@ public:
     inline QFlags &operator=(const QFlags &f) { i = f.i; return *this; }
     inline operator int() const { return i; }
 };
-class QFlag {
-    int i;
-public:
-    inline QFlag(int v) : i(v) {}
-    inline operator int() const { return i; }
-};
-
+// Former QFlag stub dropped as dead: no use in this TU (QFlags
+// template above is the used spelling; Qt's QFlag=int alias type
+// is not referenced by any body/call here).
 class QIODevice {
 public:
     enum OpenModeFlag { NotOpen = 0x0000, ReadOnly = 0x0001, WriteOnly = 0x0002,
