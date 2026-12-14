@@ -1,3 +1,8 @@
+// boost::re_detail::raw_storage (third-party boost.regex, LIBRARY
+// attribution per DEPENDENCIES.md): resize(unsigned) @0x2a2810,
+// insert(unsigned,unsigned) @0x2a2894. No first-party class header
+// in include/classes/ for this type; layout is the boost header's
+// (ptr/size/capacity triple), not guessed here.
 /* Auto-scaffolded TU skeleton from STT_FILE 'regex_raw_buffer.cpp'
  * Total: 2 funcs (314 B), unmatched: 2 funcs */
 

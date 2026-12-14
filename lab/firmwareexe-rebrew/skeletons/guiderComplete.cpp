@@ -1,3 +1,9 @@
+// Canonical layout: include/classes/GuiderComplete.h (QDialog head
+// +0x14, sole member ui +0x14 Ui_GuiderComplete*; ctor @0x1982c4
+// movs #0x14 Ui alloc; setupUi @0x1984b8 stores ui+0x00..+0x10).
+// .symtab evidence (no code in this skeleton): singleton
+// _ZN14GuiderComplete18instGuiderCompleteE @0x6a2264 4B OBJECT GLOBAL
+// sec26 (.bss) = GuiderComplete*; SMO @0x3e1468 (slot on_home_clicked).
 /* Auto-scaffolded TU skeleton from STT_FILE 'guiderComplete.cpp'
  * Total: 8 funcs (2,578 B), unmatched: 4 funcs */
 

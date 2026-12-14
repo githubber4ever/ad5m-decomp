@@ -1,3 +1,5 @@
+// Canonical layout: include/classes/PlayCameraVideo.h (SMO
+// @0x3def68, 2 signals + 6 slots; moc dispatch @0x3a140).
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_playCameraVideo.cpp'
  * Total: 8 funcs (364 B), unmatched: 1 funcs */
 

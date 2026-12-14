@@ -1,3 +1,5 @@
+// Canonical layout: include/classes/WeightAdjust.h (SMO @0x3e0318,
+// singleton instWeightAdjust @0x6a21f8; moc dispatch @0x3a360).
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_weightAdjust.cpp'
  * Total: 6 funcs (246 B), unmatched: 1 funcs */
 

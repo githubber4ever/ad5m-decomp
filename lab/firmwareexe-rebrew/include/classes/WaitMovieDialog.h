@@ -1,7 +1,26 @@
 #ifndef REBREW_SCAFFOLD_WAITMOVIEDIALOG_H
 #define REBREW_SCAFFOLD_WAITMOVIEDIALOG_H
 
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
 #include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QWidget>
+#include <stdint.h>
+
+class QMovie;
+
+// Canonical Ui::WaitMovieDialog (ctor-inlined setupUi @0xd2320:
+// widget @ui+0x00, label @ui+0x04, showMessage @ui+0x08; 12B Ui
+// alloc; cf. ff_batch11_moreinfo.cpp UiWaitMovieDialog /
+// ff_batch7_ui.cpp UiShowMessage8, identical offsets/names).
+namespace Ui {
+struct WaitMovieDialog {
+    QWidget *widget;     // +0x00 "widget"
+    QLabel *label;       // +0x04 "label"
+    QLabel *showMessage; // +0x08 "showMessage" (setLabelText @0xd2128 ldr [ui,#8])
+};
+} // namespace Ui
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d8a4c) & vtable (_ZTV @ 0x003d8a58)
 class WaitMovieDialog : public QDialog /* +0x0 */ {
@@ -10,6 +29,27 @@ public:
     // .symtab: instWaitMovieDialog @0x6a1dfc 4B .bss sec26; staticMetaObject @0x3d89d8 16B .rodata sec15; qt_meta_stringdata @0x3d89e8 17B, qt_meta_data @0x3d89fc 60B.
     static WaitMovieDialog *instWaitMovieDialog;
     static const QMetaObject staticMetaObject;
+    // QDialog head ends +0x14; canonical tail per ctor
+    // @0xd2320 (ff_batch11_qt_core.cpp / ff_batch11_moreinfo.cpp,
+    // identical spellings, sizeof 0x28): ui str [this+0x14],
+    // QMovie new stored [this+0x18] @0xd2866, QString::shared_null
+    // str [this+0x1c] @0xd2354, six strb-0 bools +0x20..+0x25
+    // @0xd28d0..0xd28e6 (Qt meta: 0 signals, 1 slot
+    // on_close_clicked -- no name evidenced, keep positional).
+    Ui::WaitMovieDialog *ui; // +0x14
+    QMovie *m_movie;         // +0x18
+    QString m_msg;           // +0x1c
+    bool field_0x20;         // +0x20 (ctor strb 0 @0xd28d0)
+    bool field_0x21;         // +0x21 (ctor strb 0 @0xd28d6)
+    bool field_0x22;         // +0x22 (ctor strb 0 @0xd28de)
+    bool field_0x23;         // +0x23 (ctor strb 0 @0xd28da)
+    bool field_0x24;         // +0x24 (ctor strb 0 @0xd28e2)
+    bool field_0x25;         // +0x25 (ctor strb 0 @0xd28e6)
+    uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof 0x28)
+    WaitMovieDialog(QString msg, QWidget *parent = 0);
+    ~WaitMovieDialog();
+    void setLabelText(QString text);
+    void on_close_clicked();
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00269ac8: WaitMovieDialog::metaObject() const
     // slot[ 1] @ 0x00269adc: WaitMovieDialog::qt_metacast(char const*)

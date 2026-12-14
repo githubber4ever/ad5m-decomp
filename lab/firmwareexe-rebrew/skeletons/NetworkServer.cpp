@@ -1,3 +1,9 @@
+// STT_FILE 'NetworkServer.cpp' is a std::vector<unsigned long>
+// instantiation TU (72 unmatched, all vector/allocator/iterator
+// helpers @0x279f18..0x27aa98; cf. include/classes/
+// ffsdk_NetworkServer.h for the first-party NetworkServer owner).
+// No first-party NetworkServer method body is unmatched here, so
+// no layout is asserted in this skeleton.
 /* Auto-scaffolded TU skeleton from STT_FILE 'NetworkServer.cpp'
  * Total: 85 funcs (6,928 B), unmatched: 72 funcs */
 

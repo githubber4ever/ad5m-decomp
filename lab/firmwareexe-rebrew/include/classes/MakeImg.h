@@ -1,7 +1,18 @@
 #ifndef REBREW_SCAFFOLD_MAKEIMG_H
 #define REBREW_SCAFFOLD_MAKEIMG_H
 
+#include <QtCore/QMetaObject>
 #include <QtGui/QDialog>
+#include <QtGui/QWidget>
+
+// Canonical Ui_MakeImg: ctor @0x1a8ac0 movs #4 (Ui alloc) then
+// str [r4,#0x14] @0x1a8ae4 -- a single pointer slot. No
+// Ui_MakeImg::setupUi symbol exists in .symtab (setupUi inlined
+// in ctor), so no widget name is evidenced; keep positional.
+class Ui_MakeImg {
+public:
+    QWidget *field_0x00; // +0x00 (sole Ui slot, 4B alloc)
+};
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e3144) & vtable (_ZTV @ 0x003e3150)
 class MakeImg : public QDialog /* +0x0 */ {
@@ -10,6 +21,12 @@ public:
     // .symtab: instMakeImg @0x6a22c8 4B .bss sec26; staticMetaObject @0x3e30e0 16B .rodata sec15; qt_meta_stringdata @0x3e30f0 9B, qt_meta_data @0x3e30fc 60B.
     static MakeImg *instMakeImg;
     static const QMetaObject staticMetaObject;
+    // QDialog head ends +0x14: ctor @0x1a8ac0 str [r4,#0x14] after
+    // movs #4 Ui alloc @0x1a8ae0. Sole member (no other store in
+    // ctor @0x1a8ac0 / dtor @0x1a88fc).
+    Ui_MakeImg *ui; // +0x14
+    MakeImg(QWidget *parent = 0);
+    ~MakeImg();
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0026dfc4: MakeImg::metaObject() const
     // slot[ 1] @ 0x0026dfd8: MakeImg::qt_metacast(char const*)

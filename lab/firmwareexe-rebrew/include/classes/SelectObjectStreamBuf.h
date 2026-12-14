@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_SELECTOBJECTSTREAMBUF_H
 #define REBREW_SCAFFOLD_SELECTOBJECTSTREAMBUF_H
 
+#include <iosfwd>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e424) & vtable (_ZTV @ 0x0069e350)
 // _ZTI21SelectObjectStreamBuf @0x69e424 12B OBJECT WEAK .data.rel.ro
 // sec22 (single-inheritance -> basic_streambuf_proxy<char,...> @+0x0);
@@ -17,6 +19,16 @@
 // Former code derived from the undeclared base and did not parse.
 class SelectObjectStreamBuf /* : public AlibabaCloud::OSS::basic_streambuf_proxy<char, std::char_traits<char> > */ {
 public:
+    // Own members per .symtab: ctor takes
+    // (std::basic_iostream<char,...>&, int) @0x3671bc -- the stream
+    // ref + flag are stored in the base-proxy subobject, not here,
+    // so no member is declared in this derived header until the
+    // proxy layout is recovered. xsputn is the sole own override
+    // (vtable slot 12 @0x36752c); LastStatus/selectObject* are
+    // non-virtual helpers listed in Discovered below.
+    SelectObjectStreamBuf(std::basic_iostream<char, std::char_traits<char> > &stream, int flag);
+    ~SelectObjectStreamBuf();
+    std::streamsize xsputn(const char *s, std::streamsize n);
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0036802c: SelectObjectStreamBuf::~SelectObjectStreamBuf()
     // slot[ 1] @ 0x00368068: SelectObjectStreamBuf::~SelectObjectStreamBuf()

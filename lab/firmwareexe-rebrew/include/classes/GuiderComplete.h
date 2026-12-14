@@ -1,7 +1,27 @@
 #ifndef REBREW_SCAFFOLD_GUIDERCOMPLETE_H
 #define REBREW_SCAFFOLD_GUIDERCOMPLETE_H
 
+#include <QtCore/QMetaObject>
 #include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QPushButton>
+#include <QtGui/QWidget>
+
+// Canonical Ui_GuiderComplete (@0x1984b8 setupUi(QDialog*) stores
+// at ui+0x00/0x04/0x08/0x0c/0x10, e.g. ldr [r4,#0x10] @0x19899a;
+// ctor @0x1982c4 movs #0x14 alloc = 5 pointer slots). Member
+// names/types beyond offsets are not spelled in setupUi strings
+// recovered here, so slots keep positional names typed by PLT
+// use in setupUi (widget/label constructs); do not rename.
+class Ui_GuiderComplete {
+public:
+    QWidget *field_0x00;    // +0x00 (setupUi str [r4])
+    QLabel *field_0x04;     // +0x04
+    QLabel *field_0x08;     // +0x08
+    QPushButton *field_0x0c; // +0x0c
+    QPushButton *field_0x10; // +0x10 (ldr [r4,#0x10] @0x19899a)
+    void setupUi(QDialog *);
+};
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e1500) & vtable (_ZTV @ 0x003e1510)
 class GuiderComplete : public QDialog /* +0x0 */ {
@@ -10,6 +30,14 @@ public:
     // .symtab: instGuiderComplete @0x6a2264 4B .bss sec26; staticMetaObject @0x3e1468 16B .rodata sec15; qt_meta_stringdata @0x3e1478 35B, qt_meta_data @0x3e149c 80B.
     static GuiderComplete *instGuiderComplete;
     static const QMetaObject staticMetaObject;
+    // QDialog head ends +0x14: ctor @0x1982ea movs #0x14 (Ui alloc)
+    // then str [r4,#0x14] @0x1982e8; dtor @0x198210 ldr [r6,#0x14]
+    // then delete ui. No other member store in ctor/dtor or
+    // on_home_clicked @0x1980e4, so ui is the sole member (+0x14).
+    Ui_GuiderComplete *ui; // +0x14
+    GuiderComplete(QWidget *parent = 0);
+    ~GuiderComplete();
+    void on_home_clicked();
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_home_clicked()
 

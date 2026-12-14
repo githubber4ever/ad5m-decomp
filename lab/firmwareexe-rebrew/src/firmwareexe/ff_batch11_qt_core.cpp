@@ -156,7 +156,8 @@ public:
     bool m_homedStatus;              // +0x1b0
     uint8_t pad5b[0x03];             // +0x1b1..0x1b3
     uint8_t m_vsInfo[20];            // +0x1b4 VirtualSdcardInfo (typed in serial_object.cpp)
-    uint8_t pad_vsMutex[0x18];       // +0x1c8..0x1df (m_vsMutex + pad5c in serial_object.cpp)
+    QMutex m_vsMutex;                // +0x1c8 (serial_object.cpp canonical: QMutex 4B + pad5c)
+    uint8_t pad5c[0x14];             // +0x1cc..0x1df (serial_object.cpp)
     float m_layerHeight;             // +0x1e0
 
     void sigDelayCmd(QString cmd);
@@ -178,8 +179,10 @@ public:
 // new QMovie(QString,0,this) stored [this+0x18] @0xd2866 then
 // QLabel::setMovie(ui->label@ui+4, [this+0x18]) @0xd28a6 +
 // QMovie::start [this+0x18] @0xd28ac, strb 0 [this+0x20..0x25]
-// @0xd28d0..0xd28e6 (six bool slots, QWidget private-area bytes
-// in this stub layout; names by offset only, no semantic string).
+// @0xd28d0..0xd28e6 (six bool slots; canonical spelling in
+// include/classes/WaitMovieDialog.h + ff_batch11_moreinfo.cpp).
+// Bools stay field_0xNN: ctor zero-stores only, Qt meta (0
+// signals, 1 slot on_close_clicked) names none of them.
 struct UiShowMessage8;
 class QMovie;
 class WaitMovieDialog : public QDialog {

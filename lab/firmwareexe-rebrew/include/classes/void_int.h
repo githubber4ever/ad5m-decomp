@@ -8,6 +8,7 @@
 // class `void (int)` can be declared. Former scaffold emitted the
 // demangled type name as a class name (`class void (int) {}`),
 // which does not parse. No declaration is emitted here.
-typedef void void_int(int);
+// Function type `void (int)` (no such class exists).
+typedef void void_int_t(int);
 
 #endif // REBREW_SCAFFOLD_VOID_INT_H

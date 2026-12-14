@@ -1,3 +1,12 @@
+// Canonical layout (ff_batch11_dialogs.cpp / include/classes/
+// ChangeFilament.h SMO @0x3e2c00): QWidget head +0x14, ui +0x14,
+// m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20, m_retryCount
+// +0x24, m_elapsedSec +0x28, m_isIdle +0x2c, pad_2d +0x2d..0x33,
+// m_filType (Filament_Type) +0x34, m_state +0x38, m_extrudeAmount
+// +0x3c, m_feedRate +0x40; ctor (ExtruderType,QWidget*) @0x1a6cb4,
+// setupUi @0x1a6f34. .symtab: _ZN14ChangeFilament18instChangeFilamentE
+// @0x6a22c0 4B OBJECT GLOBAL sec26 (.bss) = ChangeFilament*.
+// _ZTV14ChangeFilament @0x3e2dd0 (QWidget-derived).
 /* Auto-scaffolded TU skeleton from STT_FILE 'changeFilament.cpp'
  * Total: 17 funcs (9,764 B), unmatched: 7 funcs */
 

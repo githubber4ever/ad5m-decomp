@@ -1,3 +1,6 @@
+// Canonical layout: include/classes/Filament.h (QDialog-derived,
+// SMO @0x3d6020; 3 slots initUnloadWidget/initLoadWidget/
+// initClearWidget-derived dispatch in moc_filament.cpp @0x39768).
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_filament.cpp'
  * Total: 6 funcs (188 B), unmatched: 1 funcs */
 
