@@ -21,10 +21,10 @@
 // three Qt-gated ClientAPI bodies below (startRead @0x001509d4,
 // startWrite @0x00150b98, startOpen @0x00150d58; no toml row at
 // all, SKIPPED "No SIZE annotation" under the default no-Qt
-// cflags, SIZE_MISMATCH 478B vs 452B stock at -O2 with the Qt
-// include path -- the staged Qt 4.8.6 headers are dangling here
-// because the third_party/qt submodule is uninitialized, so the
-// inlined QDebug cleanup pads cannot byte-match yet) -- bind all
+// cflags; at -O2 with the Qt include path all three are
+// RELOC-normalized matches at stock sizes 452/448/516B once
+// startRead/startWrite are declared static -- stock saves
+// r0/r1/r2 with no this-pointer, see the declaration below) -- bind all
 // five via `rebrew source register` in the toml-owning lane,
 // never hand-edit toml. Toolchain match-lib dry-runs
 // (Linaro 4.9.4): libstdc++.a 5 hits all already LIBRARY
@@ -273,8 +273,12 @@ public:
     void clientClose();
     int clientSend(std::string data);
     int clientRecv(void *buf, int count);
-    int startRead(int fd, void *buf, unsigned int count);
-    int startWrite(int fd, const void *buf, unsigned int count);
+    // Static: stock saves r0/r1/r2 (fd/buf/count) with no this-
+    // pointer (@0x1509de mov r7,r0; mov r8,r1; mov r9,r2), so a
+    // non-static declaration shifts every argument by one register
+    // (NEAR_MATCHING bytes 10/12/14: mov r7,r1/r8,r2/r9,r3).
+    static int startRead(int fd, void *buf, unsigned int count);
+    static int startWrite(int fd, const void *buf, unsigned int count);
     int startOpen();
 };
 
