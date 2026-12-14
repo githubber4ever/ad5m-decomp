@@ -1,3 +1,11 @@
+// Consolidation re-verified 2026-12-14 (rebrew --no-promote = pass):
+// already single PIC copy/move-ctor TU (47 anchored bodies, all
+// LIBRARY AlibabaCloud::OSS ctors, -O0 -std=gnu++11 -fno-exceptions
+// -fPIC per rebrew-functions.toml, VA-ordered
+// 0x002ea380-0x00352854). No merge here: sibling
+// lib_batch9_oss_ctors_cm.cpp is the non-PIC variant (out of scope
+// this run) and PIC/non-PIC must stay separate; merging would mix
+// flag families. Bodies stay put, no VA moved, no duplicate VA.
 #include <stdint.h>
 #include <stddef.h>
 #include <utility>

@@ -1,6 +1,15 @@
 #include <stdint.h>
 #include <string>
 
+// Consolidation re-verified 2026-12-14 (rebrew --no-promote = pass):
+// already class-grouped -O2 Qt TU (27 anchored bodies, VA-ordered
+// 0x00062288-0x00254fe8 across Home/ShowFileList/PreBuild/
+// NetworkWifi/SetTempDialog/SetParameter/UpdateMainDialog/
+// NimManager sections below, no other in-scope TU defines these
+// symbols). No merge here: splitting per class or renaming would
+// need a rebrew rehome per VA (never hand-edited toml) + target
+// files out of writable scope this run; -O0 ffsdk/OSS TUs stay
+// separate. Bodies stay put, no VA moved, no duplicate VA created.
 // Multi-class app-extra TU (consolidated slot thunks): Home
 // (0x00062288-0x000622b8), ShowFileList (0x00067904-0x0006e7d0),
 // PreBuild (0x000999dc-0x0009a0dc), NetworkWifi (0x000dc750-0x000dc760),

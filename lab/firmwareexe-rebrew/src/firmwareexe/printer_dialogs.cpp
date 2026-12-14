@@ -1,3 +1,13 @@
+// Consolidation re-verified 2026-12-14 (rebrew --no-promote = pass):
+// already class-grouped -O2 dialog cluster (36 anchored bodies,
+// VA-ordered 0x000cd4bc-0x0023b348: HotPlug/PrintCompleteDialog/
+// UnloadFilament/CustomTemp/GuiderLevelPrint/
+// CompletePrintDialog/GuiderWifi sections below). Single-body
+// CustomTemp slot (0x0017d7d8) stays here: its sibling bodies live
+// in ff_batch11_kb_temp.cpp (out of writable scope this run) and
+// moving it would need a rebrew rehome per VA (never hand-edited
+// toml). Do not merge with -O0 TUs. Bodies stay put, no VA moved,
+// no duplicate VA created.
 // TU layout (consolidated): -O2 dialog cluster, blocks in file order
 // (forward declarations for UnloadFilament/CustomTemp precede their
 // anchored bodies): hotPlug.cpp HotPlug (0x000cd4bc),
