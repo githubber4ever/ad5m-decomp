@@ -39,7 +39,13 @@ struct QMetaObject {
 // (key function elsewhere, no vtable emitted here; reordering
 // proven to flip IPA .part numbering - see moc_metacall.cpp).
 // Derived bases below verified vs _ZTI base slots (.rodata):
-// QDialog/QWidget/QObject/QApplication as declared.
+// QDialog/QWidget/QObject as declared. QApplication stub below is
+// NOT the stock chain (stock: QApplication->QGuiApplication->
+// QCoreApplication->QObject; _ZTI12QApplication is 12B .bss
+// @0x6a1438 in the Qt lib, _ZTI17GlobalApplication @0x3e32f4 base
+// = _ZTI12QApplication): only the qt_metacall slot reachable from
+// GlobalApplication::qt_metacall matters here, and stock calls it
+// via PLT direct call (@0x26e05a blx 0x314b8), not a vtable slot.
 class QObject {
 public:
     virtual ~QObject();

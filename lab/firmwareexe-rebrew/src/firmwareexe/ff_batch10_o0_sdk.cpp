@@ -261,8 +261,10 @@ public:
 
     // Canonical CommListener layout per ff_batch8_ffsdk2.cpp /
     // ff_batch9_o0_sdk.cpp (_ZTVN5ffsdk10CommServer12CommListenerE
-    // @0x60aad8, 32B: D1/D0, cmdReceived@0x2723f0, pure
-    // dataReceived, deviceEvent@0x27242c, cmd_default@0x272440).
+    // @0x60aad8, 32B .rodata: [0,TI@0x60ab18,0,0,cmdReceived
+    // @0x2723f1(thumb),__cxa_pure_virtual,deviceEvent@0x27242d,
+    // cmd_default@0x272441]; D1/D0 slots are null -- no
+    // _ZN5ffsdk10CommServer12CommListenerD[01]Ev in .symtab).
     // Only the pointer type is named here (no TU-local definition
     // needed); notifyListener bodies live in ff_batch8_ffsdk2.cpp.
     class CommListener;

@@ -57,9 +57,13 @@ namespace mqtt {
 // +0x20, clientId_ +0x24 (lib_batch8_mqttpp.cpp:398-400, disasm
 // @0x375afa/@0x375b2a); is_connected() @0x0004303c loads cli_ at
 // +0x1c. v0..v16 below are this TU's is_connected()-only vtable
-// projection (17 unnamed slots before is_connected, slot
-// count/size preserved verbatim per lib_batch8_mqttpp.cpp:375-388
-// _ZTV evidence); only cli_ is spelled here (strings unused).
+// projection: stock _ZTVN4mqtt12async_clientE (332B .data.rel.ro
+// @0x69e7a8, _ZTTN4mqtt12async_clientE @0x69e7a0) primary table
+// @+0xa4 is [remove_token,D1,D0,connect x4,reconnect,disconnect
+// x5,get_pending_delivery_token x2,get_client_id,get_server_uri,
+// is_connected @slot17]; this projection has no virtual dtor, so
+// v0..v16 (17 slots) land is_connected at slot 17 by count only.
+// Only cli_ is spelled here (strings unused).
 class async_client {
 public:
     uint8_t pad0_[0x18]; // +0x04..+0x1b secondary iasync_client subobject (lib_batch8_mqttpp.cpp:397)

@@ -54,6 +54,9 @@ extern bool qUnregisterResourceData(int version, const unsigned char *tree,
 // _ZL16qt_resource_data @0x597e28 size 0x7267a (468602; previously
 // misread as decimal 468858 = 0x7277a), _ZL16qt_resource_name
 // @0x60a4a4 size 664, _ZL18qt_resource_struct @0x60a73c size 238).
+// The res set shares these three mangled names as distinct LOCAL
+// symbols (@0x3e8330/0x593a88/0x596554, ff_batch9_utils_app.cpp);
+// VA distinguishes the two sets in .symtab.
 // No qt_resource_*_lang globals exist in .symtab and no other TU
 // references these names, so keep them TU-local (mirrors res set in
 // ff_batch9_utils_app.cpp): external linkage invented GLOBAL
