@@ -1,5 +1,6 @@
 #include <string>
 #include <stdint.h>
+#include <stdlib.h>
 // TU boundary (consolidation review): generated moc_AppClient unit,
 // already class-owned in one file. Verified contiguous in
 // firmwareExe .symtab (nm -S): metaObject 0x26e190 (0x14 B, tracked
@@ -30,9 +31,8 @@
 // (0x26fe50, file= here); metaObject 0x26e190->moc_meta_object,
 // qt_metacast 0x26fe70->moc_metacast, qt_metacall
 // 0x26fe9c->moc_metacall. qt_static_metacall 0x26e750 (0x16feB)
-// has NO file= row in rebrew-functions.toml (tracked elsewhere
-// claim above is stale: no source definition found; needs a
-// new binding -- outside this lane's writable scope).
+// has NO file= row in rebrew-functions.toml; definition below
+// (unanchored, see its header) awaits a metadata-lane binding.
 #if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
@@ -49,14 +49,40 @@ struct QMetaObject {
     const char *stringdata;
     const uint32_t *data;
     const void *extradata;
+    // Nested Call enum mirrors Qt 4.8.6 qobjectdefs.h (InvokeMetaMethod=0);
+    // needed so AppClient::qt_static_metacall declaration/definition use
+    // the stock mangled type _ZN11QMetaObject4CallE under the stub arm.
+    enum Call { InvokeMetaMethod = 0, ReadProperty, WriteProperty, ResetProperty,
+                QueryPropertyDesignable, QueryPropertyScriptable, QueryPropertyStored,
+                QueryPropertyEditable, QueryPropertyUser, CreateInstance };
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
-// Minimal QString stub (4B) preserves offsets/mangling.
+// QString stub (4B) preserves offsets/mangling; inline copy/dtor
+// mirror Qt 4.8.6 qstring.h:725,880 (atomic ref/deref via
+// qatomic_armv6 fetchAndAddOrdered ldrex/strex, free(Data*) on
+// last ref) so qt_static_metacall QString cases inline like stock
+// (verified asm 0x26eeda: ldrex/add/strex ref, deref+free on exit)
+// instead of external ctor/dtor calls.
 class QString {
 public:
-    void *d;
-    QString(const QString &);
-    ~QString();
+    struct Data { int ref; int alloc; int size; void *data; };
+    Data *d;
+    QString(const QString &other) : d(other.d) {
+        register int o, v, r;
+        asm volatile("0:\n ldrex %[o],[%[p]]\n add %[n],%[o],#1\n strex %[r],%[n],[%[p]]\n teq %[r],#0\n bne 0b\n"
+                     : [o] "=&r"(o), [n] "=&r"(v), [r] "=&r"(r), "+m"(d->ref)
+                     : [p] "r"(&d->ref) : "cc");
+        (void)o;
+    }
+    ~QString() {
+        register int o, v, r;
+        asm volatile("0:\n ldrex %[o],[%[p]]\n sub %[n],%[o],#1\n strex %[r],%[n],[%[p]]\n teq %[r],#0\n bne 0b\n"
+                     : [o] "=&r"(o), [n] "=&r"(v), [r] "=&r"(r), "+m"(d->ref)
+                     : [p] "r"(&d->ref) : "cc");
+        if (o - 1 == 0) free(d);
+    }
+private:
+    static void free(Data *);
 };
 #endif
 // ff_batch11_print_wifi.cpp/orca_server.cpp: Icon_Type_Error=1,
@@ -131,6 +157,49 @@ public:
     void emitCloudSliceTaskSame(std::string sliceTaskId);
     void emitCloudSliceStartDeviceRet(std::string sliceTaskId, std::string status);
     void sig_excludeObjectsCmd(std::string _t1);
+    void doRemoveFromServer();
+    void doRegSuccess();
+    void parseResponse(std::string jsonstr, std::string from);
+    void slotDomainChanged(std::string apiDomain);
+    void slotAccountCleared();
+    void slotMqttMsg(std::string jsonstr);
+    void slotHttpCmdMsg(std::string jsonstr);
+    void doNimConnected();
+    void doNimLogoutPre();
+    void doNimLogouted();
+    void doNimUpdateMsg();
+    void slotSystemNoticeMsg(std::string title, std::string content);
+    void slotSPrivateNoticeMsg(std::string id, std::string notifyChannel, std::string content);
+    void doNimDisconnected();
+    void doConnectLost();
+    void doNimLoginFailed();
+    void doCloudSliceTaskSame(std::string sliceTaskId);
+    void doCloudSliceStartDeviceRet(std::string sliceTaskId, std::string status);
+    void doCloudSliceCancel(std::string sliceTaskId, std::string status);
+    void doDeviceSliceCancel();
+    void doStartCheckMd5();
+    void doEndCheckMd5();
+    void doStateControl(std::string state);
+    void doLightControl(std::string status);
+    void doReName(std::string rename);
+    void doCalibration(std::string level, std::string vibration);
+    void doPowerOff(std::string off, int timeout);
+    void doCircleFanControl(std::string internal, std::string external);
+    void doTemperatureControl(int bed, int right, int left, int chamber);
+    void doNewjob(std::string id, std::string filepath, std::string filename, std::string thumbPath, std::string md5, bool printNow, bool leveling);
+    void doPrintAction(std::string id, std::string action);
+    void doPrintSetControl(float zoffset, int speed, int chamber, int coolling);
+    void doCameraControl(std::string video);
+    void doDownloadUserSuccess();
+    void doDownloadUserFail();
+    void doChangeUserInfo(std::string name, std::string avatar);
+    void doLocalFileUpdate();
+    void threadLocalFileUpdate();
+    void setLocalFileUpdateStatus(bool status);
+    void slotExistOutFinished();
+    void slotCheckExistFromServer();
+    void slotCheckLocalPrintId();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026e1a4
@@ -485,4 +554,118 @@ void AppClient::sig_excludeObjectsCmd(std::string _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
     QMetaObject::activate(this, &staticMetaObject, 53, _a);
+}
+
+// AppClient qt_static_metacall 0x26e750 (5886B): reconstructed
+// here from meta data (96 methods) but deliberately NOT
+// ADDRESS-anchored: no rebrew-functions.toml row exists for it
+// (row creation is outside this lane's writable scope), and an
+// anchor without a SIZE row makes `rebrew test` report
+// "Invalid SIZE: 0" + SKIP. Bind with `rebrew source register`
+// + SIZE backfill in the metadata-owning lane once the
+// remaining 28B fp/regalloc delta (see header) is resolved.
+void AppClient::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        AppClient *_t = static_cast<AppClient *>(_o);
+        switch (_id) {
+        case 0: _t->sig_printAction((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 1: _t->sig_printStateClear((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 2: _t->sig_regSuccess(); break;
+        case 3: _t->emitRetryTimes((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 4: _t->emitStartCheckMd5(); break;
+        case 5: _t->emitEndCheckMd5(); break;
+        case 6: _t->emitStateControl((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 7: _t->emitRemoveFromServer(); break;
+        case 8: _t->emitChangeUserInfo((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
+        case 9: _t->emitCameraControl((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 10: _t->emitLightControl((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 11: _t->emitReName((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 12: _t->emitCalibration((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
+        case 13: _t->emitPowerOff((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< int(*)>(_a[2]))); break;
+        case 14: _t->emitCircleFanControl((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
+        case 15: _t->emitTemperatureControl((*reinterpret_cast< int(*)>(_a[1])), (*reinterpret_cast< int(*)>(_a[2])), (*reinterpret_cast< int(*)>(_a[3])), (*reinterpret_cast< int(*)>(_a[4]))); break;
+        case 16: _t->emitNewjob((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2])), (*reinterpret_cast< std::string(*)>(_a[3])), (*reinterpret_cast< std::string(*)>(_a[4])), (*reinterpret_cast< std::string(*)>(_a[5])), (*reinterpret_cast< bool(*)>(_a[6])), (*reinterpret_cast< bool(*)>(_a[7]))); break;
+        case 17: _t->emitPrintAction((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
+        case 18: _t->emitPrintSetControl((*reinterpret_cast< float(*)>(_a[1])), (*reinterpret_cast< int(*)>(_a[2])), (*reinterpret_cast< int(*)>(_a[3])), (*reinterpret_cast< int(*)>(_a[4]))); break;
+        case 19: _t->emitLocalFileUpdate(); break;
+        case 20: _t->emitUpdateDetail(); break;
+        case 21: _t->sig_cloudDownloadProgressClose(); break;
+        case 22: _t->sig_cloudDownloadProgressValue((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 23: _t->sig_cloudDownloadProgressShow((*reinterpret_cast< QString(*)>(_a[1])), (*reinterpret_cast< QString(*)>(_a[2])), (*reinterpret_cast< bool(*)>(_a[3]))); break;
+        case 24: _t->sig_cloudDownloadErrorDialogShow((*reinterpret_cast< Icon_Type(*)>(_a[1])), (*reinterpret_cast< QString(*)>(_a[2]))); break;
+        case 25: _t->sig_cloudstartprint((*reinterpret_cast< QString(*)>(_a[1])), (*reinterpret_cast< bool(*)>(_a[2])), (*reinterpret_cast< bool(*)>(_a[3])), (*reinterpret_cast< bool(*)>(_a[4]))); break;
+        case 26: _t->sig_DownloadUserSuccess(); break;
+        case 27: _t->sig_DownloadUserFail(); break;
+        case 28: _t->sigGetUserInfoResult((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 29: _t->tellMainFlashUserName(); break;
+        case 30: _t->tellMainFlashUserThum(); break;
+        case 31: _t->tellMainClearUserThum(); break;
+        case 32: _t->tellMainExistOut(); break;
+        case 33: _t->tellMainFlashMachineInfo(); break;
+        case 34: _t->tellExistOutFinished(); break;
+        case 35: _t->tellMainDisconnect(); break;
+        case 36: _t->tellMainDisconnectFailed(); break;
+        case 37: _t->tellMainConnect(); break;
+        case 38: _t->tellMainNimLoginFailed(); break;
+        case 39: _t->tellMainRegTimeOut(); break;
+        case 40: _t->systemNoticeMsg((*reinterpret_cast< QString(*)>(_a[1])), (*reinterpret_cast< QString(*)>(_a[2]))); break;
+        case 41: _t->privateNoticeMsg((*reinterpret_cast< QString(*)>(_a[1])), (*reinterpret_cast< QString(*)>(_a[2])), (*reinterpret_cast< QString(*)>(_a[3]))); break;
+        case 42: _t->sigConnectLost(); break;
+        case 43: _t->emitCloudSliceQueueStart((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< int(*)>(_a[2]))); break;
+        case 44: _t->emitCloudSliceStart((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 45: _t->emitCloudSliceQueueUpdate((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 46: _t->emitCloudSliceProgressUpdate((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 47: _t->emitCloudSliceCancelQueue(); break;
+        case 48: _t->emitCloudSliceCancelSlice((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 49: _t->emitCloudSliceEnd(); break;
+        case 50: _t->emitCloudSliceCompleted(); break;
+        case 51: _t->emitCloudSliceTaskSame((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 52: _t->emitCloudSliceStartDeviceRet((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
+        case 53: _t->sig_excludeObjectsCmd((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 54: _t->doRemoveFromServer(); break;
+        case 55: _t->doRegSuccess(); break;
+        case 56: _t->parseResponse((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
+        case 57: _t->slotDomainChanged((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 58: _t->slotAccountCleared(); break;
+        case 59: _t->slotMqttMsg((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 60: _t->slotHttpCmdMsg((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 61: _t->doNimConnected(); break;
+        case 62: _t->doNimLogoutPre(); break;
+        case 63: _t->doNimLogouted(); break;
+        case 64: _t->doNimUpdateMsg(); break;
+        case 65: _t->slotSystemNoticeMsg((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
+        case 66: _t->slotSPrivateNoticeMsg((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2])), (*reinterpret_cast< std::string(*)>(_a[3]))); break;
+        case 67: _t->doNimDisconnected(); break;
+        case 68: _t->doConnectLost(); break;
+        case 69: _t->doNimLoginFailed(); break;
+        case 70: _t->doCloudSliceTaskSame((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 71: _t->doCloudSliceStartDeviceRet((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
+        case 72: _t->doCloudSliceCancel((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
+        case 73: _t->doDeviceSliceCancel(); break;
+        case 74: _t->doStartCheckMd5(); break;
+        case 75: _t->doEndCheckMd5(); break;
+        case 76: _t->doStateControl((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 77: _t->doLightControl((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 78: _t->doReName((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 79: _t->doCalibration((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
+        case 80: _t->doPowerOff((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< int(*)>(_a[2]))); break;
+        case 81: _t->doCircleFanControl((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
+        case 82: _t->doTemperatureControl((*reinterpret_cast< int(*)>(_a[1])), (*reinterpret_cast< int(*)>(_a[2])), (*reinterpret_cast< int(*)>(_a[3])), (*reinterpret_cast< int(*)>(_a[4]))); break;
+        case 83: _t->doNewjob((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2])), (*reinterpret_cast< std::string(*)>(_a[3])), (*reinterpret_cast< std::string(*)>(_a[4])), (*reinterpret_cast< std::string(*)>(_a[5])), (*reinterpret_cast< bool(*)>(_a[6])), (*reinterpret_cast< bool(*)>(_a[7]))); break;
+        case 84: _t->doPrintAction((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
+        case 85: _t->doPrintSetControl((*reinterpret_cast< float(*)>(_a[1])), (*reinterpret_cast< int(*)>(_a[2])), (*reinterpret_cast< int(*)>(_a[3])), (*reinterpret_cast< int(*)>(_a[4]))); break;
+        case 86: _t->doCameraControl((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 87: _t->doDownloadUserSuccess(); break;
+        case 88: _t->doDownloadUserFail(); break;
+        case 89: _t->doChangeUserInfo((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
+        case 90: _t->doLocalFileUpdate(); break;
+        case 91: _t->threadLocalFileUpdate(); break;
+        case 92: _t->setLocalFileUpdateStatus((*reinterpret_cast< bool(*)>(_a[1]))); break;
+        case 93: _t->slotExistOutFinished(); break;
+        case 94: _t->slotCheckExistFromServer(); break;
+        case 95: _t->slotCheckLocalPrintId(); break;
+        default: ;
+        }
+    }
 }
