@@ -45,16 +45,19 @@
 // -O2); the flag-split tail in ff_batch11_print_wifi.cpp cannot
 // merge here without breaking codegen (above), so no code
 // moves in this lane.
-// Hand-rolled QString stub (one void* d,
-// 4B on ARM32) kept over real Qt4 header: this TU's rebrew cflags
-// have no Qt include path recorded (headers_hash empty) and real
-// Qt4 QString would change copy/assign codegen; siblings using real
-// headers (ff_batch11_print_wifi.cpp) verify separately. Rebrew
-// codegen must stay byte-identical.
+// Hand-rolled QString stub (one Data* d,
+// 4B on ARM32; Qt 4.8.6 QString::Data is the refcounted string
+// header, cf. ff_batch10_ui_core.cpp canonical stub) kept over
+// real Qt4 header: this TU's rebrew cflags have no Qt include
+// path recorded (headers_hash empty) and real Qt4 QString would
+// change copy/assign codegen; siblings using real headers
+// (ff_batch11_print_wifi.cpp) verify separately. Rebrew codegen
+// must stay byte-identical (Data* is still one 4B word on ARM32).
 
 class QString {
 public:
-    void *d;
+    struct Data;
+    Data *d;
     QString(const QString &other);
     ~QString();
     QString &operator=(const QString &other);

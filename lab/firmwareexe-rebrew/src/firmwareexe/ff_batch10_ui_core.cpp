@@ -2134,10 +2134,23 @@ public:
 
     // Stock static _ZN10buzzerPlay9voiceListE @0x6a0594, .data sec25,
     // 36B OBJECT (9 words): 8 entry pointers + NULL terminator into
-    // .rodata tune tables, indexed by TuneId in PlayerThreadHandler
-    // (ldr [0x6a0594 + TuneId*4] @0x1a96b0). Decl-only here (definition
-    // is the stock .data table; no TU-local definition emitted).
-    static void *voiceList[9];
+    // .rodata tune tables (_ZL10tune_error @0x3bf6a0 64B,
+    // _ZL12tune_startup @0x3bf670 48B, _ZL15tune_print_done
+    // @0x3bf618 88B, _ZL16tune_makerbot_tv @0x3bf5c8 80B,
+    // _ZL18tune_beethoven_5th @0x3bf548 128B,
+    // _ZL19tune_filament_start @0x3bf508 64B, _ZL10tune_pause
+    // @0x3bf4c8 64B, _ZL21tune_sailfish_startup @0x3bf440 136B),
+    // indexed by TuneId in PlayerThreadHandler
+    // (ldr [0x6a0594 + TuneId*4] @0x1a96b0). Each entry is an
+    // 8B (frequency,duration) pair: [r4]=freq, [r4+4]=duration,
+    // stride 8 @0x1a96da; (0,0) pair terminates a table.
+    // Decl-only here (definition is the stock .data table; no
+    // TU-local definition emitted).
+    struct ToneEntry {
+        int frequency; // +0x00
+        int duration;  // +0x04
+    };
+    static const ToneEntry *voiceList[9];
 };
 
 void __attribute__((used)) _buzzerPlay_pop_front_helper(std::deque<buzzerPlay::TuneId> &q)
