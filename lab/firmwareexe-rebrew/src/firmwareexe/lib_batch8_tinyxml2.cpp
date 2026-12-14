@@ -4,9 +4,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-// AlibabaCloud OSS tinyxml2: DynArray/MemPoolT explicit
-// instantiations + XMLPrinter helpers.
+// AlibabaCloud OSS tinyxml2: XMLPrinter helpers +
+// DynArray/MemPoolT explicit instantiations (one tinyxml2.cpp TU).
 // -O0 -std=gnu++11 -fno-exceptions -fPIC; VA 0x0034d6a0-0x0034febc.
+// Consolidation: bodies in VA order (XMLPrinter @0x34d6a0 first,
+// instantiations @0x34e0b0 second); toml bindings unchanged.
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -239,6 +241,161 @@ private:
     int _nUntracked;
 };
 
+// Upstream tinyxml2.h (aliyun-oss-cpp-sdk): XMLPrinter : public
+// XMLVisitor (virtual dtor only in base, so vptr at +0x00 exactly as
+// modelled below); _elementJustOpened is the first derived member.
+class XMLVisitor {
+public:
+    virtual ~XMLVisitor() {}
+};
+
+class XMLPrinter : public XMLVisitor {
+public:
+    void Putc(char ch);
+    void Print(const char *format, ...);
+    void PrintSpace(int depth);
+    void SealElementIfJustOpened();
+    void PushAttribute(const char *name, const char *value);
+    void PushAttribute(const char *name, int v);
+    void PushAttribute(const char *name, unsigned v);
+    void PushAttribute(const char *name, int64_t v);
+    void PushAttribute(const char *name, bool v);
+    void PushAttribute(const char *name, double v);
+    void PushText(const char *text, bool cdata = false);
+    void PushText(int value);
+    void PushText(unsigned value);
+    void PushText(int64_t value);
+    void PushText(bool value);
+    void PushText(float value);
+    void PushText(double value);
+private:
+    // _elementJustOpened @+0x04 proven by SealElementIfJustOpened
+    // @0x34db2c (`ldrb [r3,#4]`/`strb [r3,#4]`); upstream tinyxml2.h
+    // (third_party/aliyun-oss-cpp-sdk/.../tinyxml2.h:2283) tail after
+    // it: _stack DynArray<const char*,10> @+0x08 (ptr+10 ptrs+2 ints
+    // = 0x38B, ends +0x40), _firstElement/_fp/_depth/_textDepth/
+    // _processEntities/_compactMode to +0x4d (lib_batch7_tinyxml2.cpp
+    // CompactMode ldrb [r3,#0x4d]). None accessed by this TU (only
+    // PrintSpace/SealElementIfJustOpened/PushAttribute/PushText
+    // forwarders), and modelling the non-trivial _stack member here
+    // would add ctor/dtor codegen sibling TUs document as regressing
+    // (lib_batch7_tinyxml2.cpp:456), so no padding modelled past
+    // +0x04. vptr comes from XMLVisitor.
+    bool _elementJustOpened; // +0x04
+};
+
+// Consolidated VA ordering (this lane): XMLPrinter bodies
+// @0x34d6a0..0x34dc9c precede the explicit-instantiation block
+// @0x34e0b0..0x34febc in firmwareExe, and precede it below too;
+// same -O0 -std=gnu++11 -fno-exceptions -fPIC flags, same
+// tinyxml2.cpp TU (FILE tinyxml2.cpp). No bodies moved across files.
+// ADDRESS: FIRMWAREEXE 0x0034d6a0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter10PrintSpaceEi
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PrintSpace(int depth)
+{
+    for (int i = 0; i < depth; ++i) {
+        Print("    ");
+    }
+}
+// ADDRESS: FIRMWAREEXE 0x0034d96c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKci
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, int v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    PushAttribute(name, buf);
+}
+// ADDRESS: FIRMWAREEXE 0x0034d99c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKcj
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, unsigned v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    PushAttribute(name, buf);
+}
+// ADDRESS: FIRMWAREEXE 0x0034d9cc
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKcx
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, int64_t v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    PushAttribute(name, buf);
+}
+// ADDRESS: FIRMWAREEXE 0x0034d9fc
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKcb
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, bool v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    PushAttribute(name, buf);
+}
+// ADDRESS: FIRMWAREEXE 0x0034da2c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKcd
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, double v)
+{
+    char buf[200];
+    XMLUtil::ToStr(v, buf, 200);
+    PushAttribute(name, buf);
+}
+// ADDRESS: FIRMWAREEXE 0x0034db2c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter23SealElementIfJustOpenedEv
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::SealElementIfJustOpened()
+{
+    if (!_elementJustOpened) {
+        return;
+    }
+    _elementJustOpened = false;
+    Putc('>');
+}
+// ADDRESS: FIRMWAREEXE 0x0034dbb8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEx
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(int64_t value)
+{
+    char buf[200];
+    XMLUtil::ToStr(value, buf, 200);
+    PushText(buf, false);
+}
+// ADDRESS: FIRMWAREEXE 0x0034dbe8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEi
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(int value)
+{
+    char buf[200];
+    XMLUtil::ToStr(value, buf, 200);
+    PushText(buf, false);
+}
+// ADDRESS: FIRMWAREEXE 0x0034dc14
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEj
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(unsigned value)
+{
+    char buf[200];
+    XMLUtil::ToStr(value, buf, 200);
+    PushText(buf, false);
+}
+// ADDRESS: FIRMWAREEXE 0x0034dc40
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEb
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(bool value)
+{
+    char buf[200];
+    XMLUtil::ToStr(value, buf, 200);
+    PushText(buf, false);
+}
+// ADDRESS: FIRMWAREEXE 0x0034dc70
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEf
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(float value)
+{
+    char buf[200];
+    XMLUtil::ToStr(value, buf, 200);
+    PushText(buf, false);
+}
+// ADDRESS: FIRMWAREEXE 0x0034dc9c
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEd
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(double value)
+{
+    char buf[200];
+    XMLUtil::ToStr(value, buf, 200);
+    PushText(buf, false);
+}
+
 // Explicit instantiations for DynArray and MemPoolT
 // 0x0034E0B0
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27MemPoolC2Ev
@@ -363,160 +520,6 @@ template class MemPoolT<40>;
 template class MemPoolT<52>;
 template class MemPoolT<56>;
 template class MemPoolT<60>;
-
-// Upstream tinyxml2.h (aliyun-oss-cpp-sdk): XMLPrinter : public
-// XMLVisitor (virtual dtor only in base, so vptr at +0x00 exactly as
-// modelled below); _elementJustOpened is the first derived member.
-class XMLVisitor {
-public:
-    virtual ~XMLVisitor() {}
-};
-
-class XMLPrinter : public XMLVisitor {
-public:
-    void Putc(char ch);
-    void Print(const char *format, ...);
-    void PrintSpace(int depth);
-    void SealElementIfJustOpened();
-    void PushAttribute(const char *name, const char *value);
-    void PushAttribute(const char *name, int v);
-    void PushAttribute(const char *name, unsigned v);
-    void PushAttribute(const char *name, int64_t v);
-    void PushAttribute(const char *name, bool v);
-    void PushAttribute(const char *name, double v);
-    void PushText(const char *text, bool cdata = false);
-    void PushText(int value);
-    void PushText(unsigned value);
-    void PushText(int64_t value);
-    void PushText(bool value);
-    void PushText(float value);
-    void PushText(double value);
-private:
-    // _elementJustOpened @+0x04 proven by SealElementIfJustOpened
-    // @0x34db2c (`ldrb [r3,#4]`/`strb [r3,#4]`); upstream tinyxml2.h
-    // (third_party/aliyun-oss-cpp-sdk/.../tinyxml2.h:2283) tail after
-    // it: _stack DynArray<const char*,10> @+0x08 (ptr+10 ptrs+2 ints
-    // = 0x38B, ends +0x40), _firstElement/_fp/_depth/_textDepth/
-    // _processEntities/_compactMode to +0x4d (lib_batch7_tinyxml2.cpp
-    // CompactMode ldrb [r3,#0x4d]). None accessed by this TU (only
-    // PrintSpace/SealElementIfJustOpened/PushAttribute/PushText
-    // forwarders), and modelling the non-trivial _stack member here
-    // would add ctor/dtor codegen sibling TUs document as regressing
-    // (lib_batch7_tinyxml2.cpp:456), so no padding modelled past
-    // +0x04. vptr comes from XMLVisitor.
-    bool _elementJustOpened; // +0x04
-};
-
-// Consolidated class-owned ordering (no bodies moved): explicit
-// instantiations above emit MemPool/DynArray/MemPoolT symbols
-// @0x34e0b0..0x34febc (-O0); XMLPrinter bodies @0x34d6a0..0x34dc9c
-// below are the same tinyxml2.cpp TU (FILE tinyxml2.cpp).
-// ADDRESS: FIRMWAREEXE 0x0034d6a0
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter10PrintSpaceEi
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PrintSpace(int depth)
-{
-    for (int i = 0; i < depth; ++i) {
-        Print("    ");
-    }
-}
-// ADDRESS: FIRMWAREEXE 0x0034d96c
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKci
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, int v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    PushAttribute(name, buf);
-}
-// ADDRESS: FIRMWAREEXE 0x0034d99c
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKcj
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, unsigned v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    PushAttribute(name, buf);
-}
-// ADDRESS: FIRMWAREEXE 0x0034d9cc
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKcx
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, int64_t v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    PushAttribute(name, buf);
-}
-// ADDRESS: FIRMWAREEXE 0x0034d9fc
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKcb
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, bool v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    PushAttribute(name, buf);
-}
-// ADDRESS: FIRMWAREEXE 0x0034da2c
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter13PushAttributeEPKcd
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushAttribute(const char *name, double v)
-{
-    char buf[200];
-    XMLUtil::ToStr(v, buf, 200);
-    PushAttribute(name, buf);
-}
-// ADDRESS: FIRMWAREEXE 0x0034db2c
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter23SealElementIfJustOpenedEv
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::SealElementIfJustOpened()
-{
-    if (!_elementJustOpened) {
-        return;
-    }
-    _elementJustOpened = false;
-    Putc('>');
-}
-// ADDRESS: FIRMWAREEXE 0x0034dbb8
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEx
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(int64_t value)
-{
-    char buf[200];
-    XMLUtil::ToStr(value, buf, 200);
-    PushText(buf, false);
-}
-// ADDRESS: FIRMWAREEXE 0x0034dbe8
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEi
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(int value)
-{
-    char buf[200];
-    XMLUtil::ToStr(value, buf, 200);
-    PushText(buf, false);
-}
-// ADDRESS: FIRMWAREEXE 0x0034dc14
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEj
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(unsigned value)
-{
-    char buf[200];
-    XMLUtil::ToStr(value, buf, 200);
-    PushText(buf, false);
-}
-// ADDRESS: FIRMWAREEXE 0x0034dc40
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEb
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(bool value)
-{
-    char buf[200];
-    XMLUtil::ToStr(value, buf, 200);
-    PushText(buf, false);
-}
-// ADDRESS: FIRMWAREEXE 0x0034dc70
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEf
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(float value)
-{
-    char buf[200];
-    XMLUtil::ToStr(value, buf, 200);
-    PushText(buf, false);
-}
-// ADDRESS: FIRMWAREEXE 0x0034dc9c
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter8PushTextEd
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(double value)
-{
-    char buf[200];
-    XMLUtil::ToStr(value, buf, 200);
-    PushText(buf, false);
-}
 
 } // namespace tinyxml2
 } // namespace OSS

@@ -55,6 +55,10 @@ class QDialog : public QWidget {
 // (outside this lane's writable scope); bodies stay VA-ordered and
 // grouped by owning class below. All 52 rows share one -O2 flag
 // set; never merge -O0 ffsdk bodies here.
+// Consolidation (in-TU only): pinned Qt head + decl-only helpers
+// precede owner-tagged Ui views; each Ui view below names its sole
+// owning cluster VA so a future per-class split moves declaration
+// with bodies. No body moved across files; toml unchanged.
 
 class QLabel : public QWidget {
 public:
@@ -160,27 +164,27 @@ struct UiProgress {
     QAbstractButton *ok;       // +12 "ok" (setupUi @0xd3128 store [ui,#12])
 };
 
-struct UiUpdateFirmware {
+struct UiUpdateFirmware { // sole owner: UpdateFirmwareDialog @0x1804e8
     uint8_t pad_00[0x18];
     QTextEdit *description; // +24 "description" (setupUi @0x180b0c; 0x1804e8: ldr [ui,#0x18])
 };
 
-struct UiGuiderPrintState {
+struct UiGuiderPrintState { // sole owner: GuiderPrintState @0x19736c
     uint8_t pad_00[0x20];
     QLabel *showMessage; // +32 "showMessage" (setupUi @0x1977a8; 0x19736c: ldr [ui,#0x20])
 };
 
-struct UiNetworkMode {
+struct UiNetworkMode { // sole owner: NetworkMode @0x1e68a0
     uint8_t pad_00[0x10];
     QWidget *switchMode; // +16 "switchMode" (setupUi @0x1e6f34; 0x1e68a0: ldr [ui,#0x10])
 };
 
-enum Enum_Maintenance_Page {
+enum Enum_Maintenance_Page { // sole owner: MaintenanceDialog @0x1a7eac
     MAINT_PAGE_0 = 0,
     MAINT_PAGE_1 = 1
 };
 
-struct UiRecoveryProgress {
+struct UiRecoveryProgress { // sole owner: RecoveryProgressDialog @0x253038
     uint8_t pad_00[0x04];
     QProgressBar *progressBar; // +4 "progressBar" (setupUi @0x253708)
     QLabel *label;             // +8 "label"

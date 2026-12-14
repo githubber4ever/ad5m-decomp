@@ -37,6 +37,7 @@
 //     ThreadArg @0x10a5b8..0x10abf0 (contiguous triplet).
 
 
+// --- cluster: app-info @0x434e8..0x60588 (own-class dtors) ---
 struct MqttMgrRegInfo {
     std::string s_0; // +0x0
     std::string s_1; // +0x4
@@ -158,6 +159,7 @@ WIFINAMESPACE::wifi_ap_t::~wifi_ap_t() {}
 
 }
 
+// --- cluster: config dtors @0xf7518..0xf8084 (contiguous) ---
 struct general_config {
     uint8_t pad_0[0x4];
     std::string s_0; // +0x4
@@ -289,6 +291,7 @@ struct platform_config {
 // SYMBOL: _ZN15platform_configD1Ev
 platform_config::~platform_config() {}
 
+// --- cluster: status triplet @0x10a5b8..0x10abf0 (contiguous) ---
 struct ThreadArg {
     uint8_t pad_0[0x4];
     std::string s_0; // +0x4
@@ -399,6 +402,7 @@ struct EXCLUDE_OBJECT {
 // SYMBOL: _ZN14EXCLUDE_OBJECTD1Ev
 EXCLUDE_OBJECT::~EXCLUDE_OBJECT() {}
 
+// --- cluster: ffupserver @0x15a530..0x15ada0 (contiguous) ---
 namespace ffupserver {
 enum PackageType { PKG_KERNEL = 0, PKG_CONTROL = 1, PKG_LIBRARY = 2, PKG_SOFTWARE = 3 };
 struct PackageInfo {
@@ -453,6 +457,7 @@ struct ThreadDownloadFileArg {
 // SYMBOL: _ZN21ThreadDownloadFileArgD1Ev
 ThreadDownloadFileArg::~ThreadDownloadFileArg() {}
 
+// --- cluster: app-download @0x1d1f2c..0x1d249c (contiguous) ---
 struct AppDownloadInfo {
     std::string s_0; // +0x0
     std::string s_1; // +0x4
