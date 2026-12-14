@@ -194,7 +194,8 @@ struct UiProgress {
 // QDialog-derived classes below have _ZTI base _ZTI7QDialog and
 // superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8 (.bss, 16B);
 // in this TU LoadFilament, ChangeFilament, QrencodeApp keep
-// _ZTI7QWidget (252B vtable, 61 slots vs QDialog 264B/64 slots;
+// _ZTI7QWidget (UND .bss, 32B multi-inheritance TI @0x6a1188;
+// their _ZTVs are 252B, 61 slots vs QDialog-derived 264B/64 slots;
 // UnloadFilament also _ZTI7QWidget-based in binary, class stub
 // lives in ff_batch9_qwidget_thunks.cpp). QDialog stub adds no members, so the
 // +0x14 ui offsets (sizeof QWidget stub pad) are unchanged.
@@ -224,8 +225,11 @@ void Filament::on_clear_clicked() { initClearWidget(); }
 
 // Sole-owner decls for MoreInfo cluster (decl-only, codegen-neutral):
 // Binary base: _ZTI12SerialObject @0x3d820c (12B) base _ZTI7QObject
-// @0x6a14d8; SMO @0x3d81e0 super _ZN7QObject16staticMetaObjectE
-// (16B). Pointer-only use here, so the base adds no member/codegen.
+// @0x6a14d8; SMO _ZN12SerialObject16staticMetaObjectE @0x3d7bc0
+// (.rodata, 16B) super _ZN7QObject16staticMetaObjectE @0x6a14b8.
+// SMO words = {0x6a14b8, stringdata 0x3d7bd0, data 0x3d7f18,
+// extradata 0x3d8250}. Pointer-only use here, so base adds no
+// member/codegen.
 class SerialObject : public QObject {
 public:
     void setNozzleHeat(int temp);
@@ -648,8 +652,11 @@ void MaintenanceDialog::on_previous_clicked()
 }
 
 // Binary base: _ZTI10MainWindow @0x3d47fc (12B) word2=_ZTI11QMainWindow
-// @0x6a12f8; SMO @0x3d474c super _ZN11QMainWindow16staticMetaObjectE
-// (16B). Pointer-only use here (onTimeOut loads the singleton then
+// @0x6a12f8; SMO _ZN10MainWindow16staticMetaObjectE @0x3d2c20
+// (.rodata, 16B) super _ZN11QMainWindow16staticMetaObjectE
+// @0x6a1260. SMO words = {0x6a1260, stringdata 0x3d2c30,
+// data 0x3d3c0c, extradata 0x3d4908}. Pointer-only use here
+// (onTimeOut loads the singleton then
 // direct-calls lowerLcdDisplay), so modelling the QMainWindow chain
 // adds no member/codegen and matches ff_batch8_singletons.cpp.
 class QMainWindow : public QWidget {
