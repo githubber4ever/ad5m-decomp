@@ -40,8 +40,9 @@
 // and `rebrew source register` refuses it ("names
 // '_ZN4mqtt5tokenD0Ev'; use source rename") while rename rejects
 // the demangled mqtt::token::~token name the sibling rows carry.
-// The D1/D2 alias @0x00376350 shares this one body (see token
-// class note); do not add a second anchor for it here.
+// The D1/D2 alias @0x00376350 (120B per symtab) does NOT share
+// this 18B D0 body (see token class note); do not add a second
+// anchor for D0 here, and D1/D2 stays unrecovered in this TU.
 struct MQTTAsync_failureData;
 struct MQTTAsync_failureData5;
 struct MQTTAsync_successData;
@@ -98,15 +99,13 @@ void mqtt::callback::message_arrived(std::shared_ptr<const message>) {}
 // SYMBOL: _ZN4mqtt8callback17delivery_completeESt10shared_ptrINS_14delivery_tokenEE
 void mqtt::callback::delivery_complete(std::shared_ptr<delivery_token>) {}
 
-class iaction_listener;
-
 class token {
 public:
     virtual ~token();
     // Virtual order per stock _ZTVN4mqtt5tokenE @0x69e990 (64B,
-    // .data.rel.ro; slots 0/1 = D2/D0 alias (no separate D1 body:
-    // _ZN4mqtt5tokenD2Ev @0x376350 == D1, _ZN4mqtt5tokenD0Ev
-    // @0x3763c8), slots 2..13):
+    // .data.rel.ro; slots 0/1 = D2/D0 (D2/D1 alias 120B @0x376350,
+    // D0 18B @0x3763c8 per symtab -- distinct bodies, only the
+    // empty D0 is anchored here), slots 2..13:
     // get_action_callback, get_client, get_message_id, get_topics,
     // get_user_context, is_complete, get_return_code,
     // set_action_callback, set_user_context, wait, try_wait, wait_for.
