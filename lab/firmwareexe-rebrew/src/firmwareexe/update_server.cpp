@@ -186,6 +186,34 @@ static_assert(offsetof(UpdateServer, m_impl) == 0x00, "UpdateServer m_impl +0x00
 
 // ADDRESS: FIRMWAREEXE 0x002cb160
 // SYMBOL: _ZN10ffupserver12UpdateServerC1Eib
+// ADDRESS: FIRMWAREEXE 0x002cb2b8
+// SYMBOL: _ZNSt12__shared_ptrIN10ffupserver16UpdateServerImplELN9__gnu_cxx12_Lock_policyE2EED1Ev
+// ADDRESS: FIRMWAREEXE 0x002cb2d4
+// SYMBOL: _ZNSt10shared_ptrIN10ffupserver16UpdateServerImplEED1Ev
+// ADDRESS: FIRMWAREEXE 0x002cb2f0
+// SYMBOL: _ZNSt10shared_ptrIN10ffupserver16UpdateServerImplEEC1IS1_EEPT_
+// ADDRESS: FIRMWAREEXE 0x002cb334
+// SYMBOL: _ZNKSt12__shared_ptrIN10ffupserver16UpdateServerImplELN9__gnu_cxx12_Lock_policyE2EEptEv
+// ADDRESS: FIRMWAREEXE 0x002cb34c
+// SYMBOL: _ZNSt12__shared_ptrIN10ffupserver16UpdateServerImplELN9__gnu_cxx12_Lock_policyE2EEC1IS1_EEPT_
+// ADDRESS: FIRMWAREEXE 0x002cb380
+// SYMBOL: _ZNSt14__shared_countILN9__gnu_cxx12_Lock_policyE2EEC1IPN10ffupserver16UpdateServerImplEEET_
+// ADDRESS: FIRMWAREEXE 0x002cb3e8
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN10ffupserver16UpdateServerImplELN9__gnu_cxx12_Lock_policyE2EEC1ES2_
+// ADDRESS: FIRMWAREEXE 0x002cb414
+// SYMBOL: _ZNSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EED1Ev
+// ADDRESS: FIRMWAREEXE 0x002cb470
+// SYMBOL: _ZNSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EEC1Ev
+// ADDRESS: FIRMWAREEXE 0x002cb4a0
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN10ffupserver16UpdateServerImplELN9__gnu_cxx12_Lock_policyE2EED1Ev
+// ADDRESS: FIRMWAREEXE 0x002cb4d0
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN10ffupserver16UpdateServerImplELN9__gnu_cxx12_Lock_policyE2EED0Ev
+// ADDRESS: FIRMWAREEXE 0x002cb4f0
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN10ffupserver16UpdateServerImplELN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv
+// ADDRESS: FIRMWAREEXE 0x002cb514
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN10ffupserver16UpdateServerImplELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv
+// ADDRESS: FIRMWAREEXE 0x002cb530
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN10ffupserver16UpdateServerImplELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info
 ffupserver::UpdateServer::UpdateServer(int a, bool b)
     : m_impl(new UpdateServerImpl(a, b))
 {

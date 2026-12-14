@@ -166,6 +166,20 @@ public:
 // SYMBOL: _ZN4ssio11int_messageD0Ev
 ssio::int_message::~int_message() {}
 
+// ADDRESS: FIRMWAREEXE 0x0016aff0
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info
+// ADDRESS: FIRMWAREEXE 0x0016b054
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EED0Ev
+// ADDRESS: FIRMWAREEXE 0x0016b060
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv
+// NOTE: _M_dispose @0x16afe4 (12B) intentionally unanchored:
+// with the dtor defined here GCC devirtualizes delete to
+// _ZdlPv (28B dispose vs stock 12B vptr+4 tail call, opaque
+// dtor in stock TU). Gets EXACT/RELOC for remaining slots.
+std::shared_ptr<ssio::int_message> make_int_message_helper(int64_t v) {
+    return std::shared_ptr<int_message>(new int_message(v));
+}
+
 // ADDRESS: FIRMWAREEXE 0x0016af74
 // SYMBOL: _ZNK4ssio11int_message7get_intEv
 int64_t ssio::int_message::get_int() const {
@@ -192,6 +206,16 @@ public:
 // SYMBOL: _ZN4ssio14double_messageD0Ev
 ssio::double_message::~double_message() {}
 
+// ADDRESS: FIRMWAREEXE 0x0016afe0
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14double_messageELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info
+// ADDRESS: FIRMWAREEXE 0x0016b040
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14double_messageELN9__gnu_cxx12_Lock_policyE2EED0Ev
+// ADDRESS: FIRMWAREEXE 0x0016b04c
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14double_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv
+std::shared_ptr<ssio::double_message> make_double_message_helper(double v) {
+    return std::shared_ptr<double_message>(new double_message(v));
+}
+
 // ADDRESS: FIRMWAREEXE 0x0016af88
 // SYMBOL: _ZNK4ssio14double_message10get_doubleEv
 double ssio::double_message::get_double() const {
@@ -211,6 +235,16 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0016b460
 // SYMBOL: _ZN4ssio14string_messageD0Ev
 inline ssio::string_message::~string_message() {}
+
+// ADDRESS: FIRMWAREEXE 0x0016afd0
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14string_messageELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info
+// ADDRESS: FIRMWAREEXE 0x0016b02c
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14string_messageELN9__gnu_cxx12_Lock_policyE2EED0Ev
+// ADDRESS: FIRMWAREEXE 0x0016b038
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14string_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv
+std::shared_ptr<ssio::string_message> make_string_message_helper(const std::string &v) {
+    return std::shared_ptr<string_message>(new string_message(v));
+}
 
 // ADDRESS: FIRMWAREEXE 0x0016af90
 // SYMBOL: _ZNK4ssio14string_message10get_stringEv
@@ -239,6 +273,16 @@ public:
 // SYMBOL: _ZN4ssio14object_messageD0Ev
 ssio::object_message::~object_message() {}
 
+// ADDRESS: FIRMWAREEXE 0x0016afb4
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14object_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv
+// ADDRESS: FIRMWAREEXE 0x0016afc0
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14object_messageELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info
+// ADDRESS: FIRMWAREEXE 0x0016b024
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14object_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv
+std::shared_ptr<ssio::object_message> make_object_message_helper() {
+    return std::shared_ptr<object_message>(new object_message());
+}
+
 // ADDRESS: FIRMWAREEXE 0x0016af94
 // SYMBOL: _ZN4ssio14object_message7get_mapEv
 std::map<std::string, ssio::message::ptr> &ssio::object_message::get_map() {
@@ -250,6 +294,14 @@ std::map<std::string, ssio::message::ptr> &ssio::object_message::get_map() {
 const std::map<std::string, ssio::message::ptr> &ssio::object_message::get_map() const {
     return _v;
 }
+
+// std::_Sp_counted_ptr<T*> instantiations emitted by the
+// shared_ptr<T>(new T) ctors (same pattern stock sio_message.h
+// inlines use). Anchors sit on the ctor bodies that force
+// emission of each instantiation's vtable slots. Stock VAs
+// (.symtab, W): _M_dispose 12B, _M_get_deleter 4B, _M_destroy
+// 8B, D0 12B per derived class (object D0 @0x16b018, D1/D2
+// @0x16af94-adjacent already registered STUB: left alone).
 
 // Layout pins (ARM32, -O2): base message 8B (vptr+_flag), derived
 // sizes per create/alloc evidence in header; _v at +0x08 in each
