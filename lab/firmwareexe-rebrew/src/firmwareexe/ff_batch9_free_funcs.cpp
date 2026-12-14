@@ -182,8 +182,13 @@ static __attribute__((used)) _Unwind_Reason_Code unwindCallback(_Unwind_Context 
 // block's asm name is the stock base symbol _ZL7openmax, which
 // reproduces stock [base+#4] addressing and 88/88B RELOC
 // (separate asm-labelled externs compile 86/88B NEAR_MATCHING).
+// openmax is `long` (not `int`) to match its definition TU
+// (ff_batch8_app_helpers.cpp `static long openmax`, 4B on ARM32):
+// GCC's `long` sysconf assignment/branch shape is what emits the
+// stock open_max body; `int` here was a conflicting-TU type for
+// the same 4B .bss symbol (size/section unchanged, layout same).
 struct VpopenStatics {
-    int openmax;
+    long openmax;
     pid_t *childpid;
     int maxfd;
 };

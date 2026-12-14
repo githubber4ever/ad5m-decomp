@@ -180,8 +180,14 @@ int unzGetGlobalInfo(void *file, unz_global_info *pInfo);
 int unzGoToNextFile(void *file);
 }
 
-extern "C" void *zipOpen(const char *pathname, int append);
-extern "C" int zipClose(void *file, const char *comment);
+// Canonical minizip spellings (lib_batch7_zlib_minizip.c definition
+// `zipFile zipOpen(...)` with `typedef void *zipFile`, zip.c
+// `int zipClose(zipFile, const char*)` @0x2acd40): `void *` here was
+// only a re-spelling of zipFile, and `const char *comment` carries
+// the global-comment pointer zipClose dereferences when non-NULL.
+typedef void *zipFile;
+extern "C" zipFile zipOpen(const char *pathname, int append);
+extern "C" int zipClose(zipFile file, const char *comment);
 
 class ZipImpl {
 public:
@@ -885,7 +891,7 @@ int ffsdk::ZipImpl::compress(const std::string &src, const std::string &dst, con
     if (*filename.c_str() == '/') {
         filename = filename.substr(0, filename.size() - 1);
     }
-    void *handle = zipOpen(dst.c_str(), 0);
+    zipFile handle = zipOpen(dst.c_str(), 0);
     if (handle == 0) {
         fprintf(stderr, "src/ZipImpl.cpp[%d]: zipOpen (%s) error\n", 50, dst.c_str());
         return -1;

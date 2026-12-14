@@ -19,8 +19,21 @@
  * lines_written, trace_destination_backup_name, trace_destination_name,
  * trace_callback (+16, written by Log_setTraceCallback @0x38f73c),
  * sametime_count, trace_queue_size, trace_queue, next_index, msg_buf[512].
- * Only slots up to trace_callback are modelled here (index 4). */
-static void *s_log_state[5];
+ * Only slots up to trace_callback are modelled here (index 4). The
+ * signedness split matches the .symtab OBJECT entries (4B each):
+ * trace_destination is FILE* (Log.c enum), lines_written /
+ * sametime_count / trace_queue_size / next_index are int/unsigned,
+ * trace_callback is function-pointer shaped; `void*[]` collapsed
+ * all to one untyped word type, so index 4 now names its real slot
+ * instead of an array element. Size/section unchanged (5 words). */
+typedef void (*LogTraceCallback)(const char *);
+static struct {
+    void *trace_destination;              /* +0x00 FILE* slot */
+    int lines_written;                    /* +0x04 */
+    void *trace_destination_backup_name;  /* +0x08 char* slot */
+    void *trace_destination_name;         /* +0x0c char* slot */
+    LogTraceCallback trace_callback;      /* +0x10 */
+} s_log_state;
 
 /* Binary packet_names: LOCAL OBJECT 64B @0x6a0fe8 (.data sec25,
  * symtab packet_names sz64), plus GLOBAL HIDDEN OBJECT 4B
@@ -50,7 +63,7 @@ const char *MQTTPacket_name(int ptype)
 // ADDRESS: FIRMWAREEXE 0x0038f73c
 void Log_setTraceCallback(void *callback)
 {
-    s_log_state[4] = callback;
+    s_log_state.trace_callback = (LogTraceCallback)callback;
 }
 
 /* Upstream paho-mqtt-c 1.3.13 Thread.h: cond_type_struct is
