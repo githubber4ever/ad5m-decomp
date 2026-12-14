@@ -55,10 +55,16 @@ struct QObjectData {
 };
 class QObject {
 public:
+    // Stock _ZTV* slot order (e.g. _ZTV14GuiderFilament @0x3e0c00,
+    // _ZTV12SerialObject @0x3d8218): metaObject, qt_metacast,
+    // qt_metacall, then D1/D0 owned by the key-function TU. No
+    // virtual ~QObject here (ff_batch9_moc05/ff_batch9_moc08/
+    // ff_batch9_moc20 precedent): declaring it makes GCC emit local
+    // dtor thunks shifting qt_static_metacall .part. splits, and
+    // stock moc TUs never declare it.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    virtual ~QObject();
     QObjectData *d_ptr;
 };
 
