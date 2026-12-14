@@ -14,6 +14,9 @@ struct sunxi_hash_entry {
 struct sunxi_hash_entry *sunxi_hash_list;
 int sunxi_hash_count;
 
+/* Fixed 32-byte digest/compare length (sunxi_hash_entry.hash[32]). */
+#define SUNXI_HASH_LEN 32U
+
 /* Entry names may fill all 16 bytes with no NUL (installer copies
  * verbatim); strlen() on them would overread into the digest. */
 static int sunxi_hash_name_eq(const char *name, const char entry_name[16])
@@ -57,17 +60,20 @@ TEE_Result sunxi_hash_check(const char *name, const uint8_t *hash)
 {
 	int i;
 
+	if (!name || !hash || !sunxi_hash_list || sunxi_hash_count < 0)
+		return TEE_ERROR_BAD_PARAMETERS;
+
 	for (i = 0; i < sunxi_hash_count; i++) {
 		if (sunxi_hash_name_eq(name, sunxi_hash_list[i].name)) {
-			if (memcmp(hash, sunxi_hash_list[i].hash, 32) != 0) {
+			if (memcmp(hash, sunxi_hash_list[i].hash, SUNXI_HASH_LEN) != 0) {
 				trace_printf(__func__, 83, TRACE_ERROR, true,
 					     "check %s hash failed\n", name);
 				trace_printf(__func__, 84, TRACE_ERROR, true,
 					     "input hash\n");
-				sunxi_dump(hash, 32);
+				sunxi_dump(hash, SUNXI_HASH_LEN);
 				trace_printf(__func__, 86, TRACE_ERROR, true,
 					     "stored hash\n");
-				sunxi_dump(sunxi_hash_list[i].hash, 32);
+				sunxi_dump(sunxi_hash_list[i].hash, SUNXI_HASH_LEN);
 				return TEE_ERROR_SECURITY;
 			}
 			return TEE_SUCCESS;
@@ -81,9 +87,12 @@ TEE_Result sunxi_hash_get(const char *name, uint8_t *hash_out)
 {
 	int i;
 
+	if (!name || !hash_out || !sunxi_hash_list || sunxi_hash_count < 0)
+		return TEE_ERROR_BAD_PARAMETERS;
+
 	for (i = 0; i < sunxi_hash_count; i++) {
 		if (sunxi_hash_name_eq(name, sunxi_hash_list[i].name)) {
-			memcpy(hash_out, sunxi_hash_list[i].hash, 32);
+			memcpy(hash_out, sunxi_hash_list[i].hash, SUNXI_HASH_LEN);
 			return TEE_SUCCESS;
 		}
 	}

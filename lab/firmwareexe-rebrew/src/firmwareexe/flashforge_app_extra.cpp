@@ -112,6 +112,16 @@ public:
     void *d;
 };
 
+// ffsdk::Mutex is 0x18B (sole pthread_mutex_t member, alignment 4) per
+// canonical ff_batch11_mainwindow.cpp MainWindow head / main_window.cpp
+// (m_machineStatus at +0x28, mutexes +0x2c/+0x60/+0x78/+0x94, each 0x18).
+// Only size + scalar alignment matter here (layout-only, no ctor
+// emitted in this TU); spelled as the 0x18B blob rather than including
+// <pthread.h> so this TU's recorded flags stay untouched.
+struct FfsdkMutexBlob {
+    uint8_t storage[0x18];
+};
+
 class QMovie; // pointer-only (ff_batch8_ui_dialogs.cpp canonical)
 class SerialObject; // pointer-only (ff_batch8_ui_dialogs.cpp canonical)
 
@@ -131,11 +141,33 @@ public:
     // Head per canonical ff_batch11_mainwindow.cpp/MainWindow
     // (m_serial +0x14, m_appOpen +0x140); stub QMainWindow is 4B
     // here vs 0x14 real, so pad0 is 0x10. Only m_appClient is
-    // accessed in this TU; m_serial/m_appOpen are layout-only
-    // (pointer/bool, no ctor code emitted here).
+    // accessed in this TU; the split below spells the canonical
+    // ff_batch11_mainwindow.cpp members at identical offsets
+    // (QString 4B, Machine_Status int 4B, ffsdk::Mutex 0x18B)
+    // without adding any ctor code here.
     uint8_t pad0[0x10];
     SerialObject *m_serial; // +0x14 (main_window.cpp)
-    uint8_t pad_18[0x140 - 0x18];
+    QString m_videoFile;    // +0x18 (ff_batch11_mainwindow.cpp)
+    uint8_t pad1c[0x0c];    // +0x1c..+0x28
+    int m_machineStatus;    // +0x28 Machine_Status (ff_batch11_mainwindow.cpp)
+    FfsdkMutexBlob m_fileNameMutex; // +0x2c (ff_batch11_mainwindow.cpp, 0x18B)
+    uint8_t pad44[0x18];    // +0x44..+0x5c
+    QString m_printFileName; // +0x5c (ff_batch11_mainwindow.cpp)
+    FfsdkMutexBlob m_statusMutex; // +0x60 (0x18B)
+    FfsdkMutexBlob m_calMutex;    // +0x78 (0x18B -> +0x90)
+    int m_moveMode;         // +0x90 Move_Mode (main_window.cpp)
+    FfsdkMutexBlob m_moveMutex;   // +0x94 (0x18B -> +0xac)
+    uint8_t padac[0x18];    // +0xac..+0xc4
+    QString m_errorCodeStr; // +0xc4 (ff_batch11_mainwindow.cpp)
+    uint8_t padc8[4];       // +0xc8 QMutex (4B stub in canonical; raw here)
+    FfsdkMutexBlob m_streamMutex; // +0xcc (0x18B -> +0xe4)
+    FfsdkMutexBlob m_orcaMutex;   // +0xe4 (0x18B -> +0xfc)
+    uint8_t padfc[0x34];    // +0xfc..+0x130
+    int m_cloudRunFlag;     // +0x130 (ff_batch11_mainwindow.cpp)
+    uint8_t pad134[0x04];   // +0x134..+0x138
+    bool m_cloudProgressFlag; // +0x138
+    uint8_t pad139[0x03];   // +0x139..+0x13c
+    void *m_cloudTimer;     // +0x13c QTimer* (layout-only)
     bool m_appOpen;      // +0x140 (main_window.cpp/ff_batch11_mainwindow.cpp)
     uint8_t pad_141[3];
     AppClient *m_appClient; // +0x144 (QMainWindow vptr at +0; also main_window.cpp:246)
@@ -146,10 +178,16 @@ public:
 };
 
 class Home : public QDialog { // _ZTI4Home base _ZTI7QDialog (ff_batch9_moc17.cpp _ZTV4Home)
-// No data members accessed in this TU; canonical head (ff_batch11_print_wifi.cpp
-// ShowFileList m_selectedList +0x14 etc.) is not spelled here to avoid
-// adding members no function in this TU touches.
+// No data members accessed in this TU. Canonical head per
+// ff_batch11_mainwindow.cpp Home (Ui::Home *ui +0x14, proven
+// 0x28B allocation with tail pad +0x18..+0x28) spelled so the
+// layout matches siblings; Ui::Home* is opaque here (pointer-sized,
+// no member access in this TU).
 public:
+    struct UiHomeOpaque;
+    uint8_t pad0[0x10]; // stub QDialog 4B vs 0x14 real
+    UiHomeOpaque *ui;   // +0x14 Ui::Home* (ff_batch11_mainwindow.cpp)
+    uint8_t padTail[0x28 - 0x18]; // +0x18..+0x28 proven allocation size
     void on_extruderL_clicked();
     void on_platform_clicked();
     void on_extruderAdm_clicked();
@@ -207,7 +245,10 @@ public:
     // m_checkBox +0x74). Size-typed pads here: no member before
     // m_checkBox is accessed in this TU, and QList<QString> needs
     // the real Qt headers (not on this TU's recorded include path).
-    uint8_t pad0[0x28];
+    uint8_t pad0[0x10];        // stub QDialog 4B vs 0x14 real (-> +0x14)
+    void *m_selectedList;      // +0x14 QList<QString> 4B (ff_batch11_print_wifi.cpp; opaque here)
+    uint8_t pad18[8];          // +0x18..+0x20
+    uint8_t m_queue[12];       // +0x20 std::vector<FileInfo> 12B (canonical size)
     int m_fromWhere;           // +0x2c (canonical, ff_batch11_print_wifi.cpp)
     uint8_t pad_30[2];
     bool m_bSubDir;            // +0x32 (canonical)
@@ -297,6 +338,8 @@ public:
     Ui_PreBuild *ui; // +0x14 (canonical, ff_batch11_print_wifi.cpp PreBuild ui +0x14)
     uint8_t pad_18[4];       // +0x18
     QString m_filePath;      // +0x1c (ff_batch11_print_wifi.cpp canonical)
+    uint8_t pad20[0x7c - 0x20]; // +0x20..+0x7c
+    bool m_bLevel;           // +0x7c (ff_batch11_print_wifi.cpp; layout-only here)
 
     void sig_endUncompress();
     void on_btnBoxLevel_clicked();
@@ -342,15 +385,34 @@ void PreBuild::on_boxLevel_clicked()
 
 namespace Ui {
 struct SetParameter {
-    uint8_t pad_00[0x1c];
+    uint8_t pad_00[0x08];
+    QWidget *cancel;    // +0x08 "cancel" (setupUi @0x1288b0)
+    QWidget *ok;        // +0x0c "ok"
+    QWidget *label;     // +0x10 "label"
+    QWidget *decrease;  // +0x14 "decrease"
+    QWidget *increase;  // +0x18 "increase"
     QLabel *value; // +0x1c (ff_batch11_dialogs.cpp Ui::SetParameter value)
 };
 struct UpdateMainDialog {
-    QWidget *widgetMain; // +0x00 (ff_batch11_dialogs.cpp Ui::UpdateMainDialog widgetMain)
-    uint8_t pad_04[0x30];
-    QWidget *widgetSearch; // +0x34 (ff_batch11_dialogs.cpp Ui::UpdateMainDialog widgetSearch)
-    uint8_t pad_38[0x04];
-    QLabel *searchTip; // +0x3c (ff_batch11_dialogs.cpp Ui::UpdateMainDialog searchTip)
+    // Full canonical head per ff_batch11_dialogs.cpp Ui::UpdateMainDialog
+    // (setupUi @0x183844 objectNames); only widgetMain/widgetSearch/
+    // searchTip offsets are used by this TU via the dialog class below.
+    QWidget *widgetMain;    // +0x00
+    QLabel *labelMessage;   // +0x04
+    void *progressBar;      // +0x08 QProgressBar* (opaque here)
+    QWidget *btnRecord;     // +0x0c
+    QWidget *btnNo;         // +0x10
+    QWidget *btnUpdate;     // +0x14
+    QWidget *btnUpdateForce; // +0x18
+    QWidget *btnLogs;       // +0x1c
+    QWidget *widgetComplete; // +0x20
+    QWidget *title;         // +0x24
+    QWidget *restart;       // +0x28
+    QWidget *completeTip;   // +0x2c
+    QWidget *icon;          // +0x30
+    QWidget *widgetSearch;  // +0x34 (ff_batch11_dialogs.cpp Ui::UpdateMainDialog widgetSearch)
+    QLabel *labelWait;      // +0x38
+    QLabel *searchTip;      // +0x3c (ff_batch11_dialogs.cpp Ui::UpdateMainDialog searchTip)
 };
 } // namespace Ui
 
@@ -360,7 +422,11 @@ struct NetworkWifiUi {
     // PLT 0x2efc8 @0xe420c, store [ui,#0x24] @0xe4214,
     // setObjectName "switchWifi" (VA 0x3ac32c) @0xe4218;
     // closeKeyboard/enableSwitch load ui+0x24 @0xdc750.
-    uint8_t pad[0x24];
+    // +0x14 widgetPage per canonical ff_batch11_print_wifi.cpp
+    // NetworkWifi::Ui (setupUi store @0xe3acc); layout-only here.
+    uint8_t pad[0x14];
+    QWidget *widgetPage; // +0x14 (ff_batch11_print_wifi.cpp)
+    uint8_t pad18[0x24 - 0x18];
     QToolButton *switchWifi; // +0x24
 };
 
@@ -369,7 +435,26 @@ public:
     static NetworkWifi *instNetworkWifi; // _ZN11NetworkWifi15instNetworkWifiE @0x6a1e2c
     uint8_t pad0[0x10];
     NetworkWifiUi *ui; // +0x14 (target closeKeyboard ldr [r0,#0x14], then [ui,#0x24])
-    uint8_t pad1[0x6c];
+    // Canonical ff_batch11_print_wifi.cpp NetworkWifi head (same
+    // offsets; QString slots at +0x18/+0x1c kept raw there because
+    // typing them regresses hideOneLableDialog -- see that TU).
+    uint8_t pad18[0x24 - 0x18]; // +0x18..+0x24 (two QString slots, raw per canonical)
+    int m_wifiStationStatusCache; // +0x24 (ff_batch11_print_wifi.cpp)
+    uint8_t pad28[0x3c - 0x28]; // +0x28..+0x3c
+    uint8_t m_info[0x24];       // +0x3c WIFINAMESPACE::WifiInfo 0x24B (canonical; raw bytes here)
+    void *m_wifiTimer;          // +0x60 QTimer* (ff_batch11_print_wifi.cpp)
+    void *m_wifi;               // +0x64 WIFINAMESPACE::Wifi* (canonical)
+    bool m_flag68; // +0x68 (ff_batch11_print_wifi.cpp)
+    bool m_flag69; // +0x69
+    bool m_flag6a; // +0x6a
+    bool m_flag6b; // +0x6b
+    bool m_flag6c; // +0x6c
+    uint8_t pad6d[0x70 - 0x6d];
+    int m_curPage;      // +0x70 (ff_batch11_print_wifi.cpp)
+    int m_perPage;      // +0x74
+    int m_wifiListSize; // +0x78
+    int m_pageCount;    // +0x7c
+    void *m_showList;   // +0x80 QList<WifiInfo*> 4B (canonical; opaque here)
     // +0x84 is the integer connect-state mode, not a Keyboard*:
     // closeKeyboard zeroes it (str.w r2,[r0,#0x84] @0xdc754),
     // handleReceiveData loads/compares it against 1/2 @0xe2106,
