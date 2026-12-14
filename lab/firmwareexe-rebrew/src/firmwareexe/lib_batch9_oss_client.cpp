@@ -1,4 +1,11 @@
-// TU layout (consolidation anchor): OssClient library TU, 131 rows VA-contiguous 0x002de1fc..0x002e161c (all RELOC); keep whole. Print initPrintStep/trim in print_ui.cpp stay bound to ff_batch10_ui_core.cpp pending rehome.
+// LIBRARY aliyun-oss-cpp-sdk (master, AlibabaCloud::OSS::OssClient):
+// all 131 rows bound to this file in rebrew-functions.toml are
+// kind="LIBRARY" (note "aliyun-oss-cpp-sdk (master)"), -O0
+// -std=gnu++11 -fno-exceptions; third-party code, not first-party
+// FlashForge FUNCTION (cf. oss_sdk.cpp/lib_batch7_oss_sdk.cpp headers).
+// TU layout (consolidation anchor): OssClient library TU, 131 rows
+// VA-contiguous 0x002de1fc..0x002e161c (all RELOC); keep whole.
+// Print initPrintStep/trim in print_ui.cpp stay bound to ff_batch10_ui_core.cpp pending rehome.
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
