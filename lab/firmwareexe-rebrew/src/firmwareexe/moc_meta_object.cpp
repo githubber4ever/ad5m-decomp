@@ -29,10 +29,14 @@
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
-    const QMetaObject *superdata;
-    const char *stringdata;
-    const uint32_t *data;
-    const void *extradata;
+    // Real Qt 4.8.6 layout (qobjectdefs.h:468): nested `d` struct,
+    // same offsets/size (16B) as flat spelling.
+    struct {
+        const QMetaObject *superdata;
+        const char *stringdata;
+        const uint32_t *data;
+        const void *extradata;
+    } d;
 };
 // Qt 4.8.6 QObjectData (third_party/qt/src/corelib/kernel/qobject.h):
 // vptr +0x00, q_ptr +0x04, parent +0x08, children +0x0c (QList 4B),

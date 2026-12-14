@@ -35,10 +35,14 @@ struct QMetaObject {
     // staticMetaObjectExtraDataE {0, qt_static_metacall@0x26d489};
     // Qt 4.8.6 qobjectdefs.h QMetaObject::d.extradata is const
     // void*, not the fn ptr). Empty stub would be size 1.
-    const QMetaObject *superdata;
-    const char *stringdata;
-    const unsigned int *data;
-    const void *extradata;
+    // Real Qt 4.8.6 layout (qobjectdefs.h:468): fields live in
+    // nested `d` struct, same offsets/size (16B) as flat spelling.
+    struct {
+        const QMetaObject *superdata;
+        const char *stringdata;
+        const unsigned int *data;
+        const void *extradata;
+    } d;
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };

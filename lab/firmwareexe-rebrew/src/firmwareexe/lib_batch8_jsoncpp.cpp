@@ -323,7 +323,10 @@ public:
     class Factory {
     public:
         // _ZTVN4Json12StreamWriter7FactoryE @0x616938 (20B):
-        // 0,ZTI@0x616a24(8B),D1@0x2c5dc1,D0,pure newStreamWriter.
+        // 0,ZTI@0x616a24(8B),0,0,pure -- abstract-class vtable:
+        // D1/D0 slots are 0 in stock .rodata (D1@0x2c5dc1/D0@0x2c5de9
+        // exist as funcs but are not vtable slots; same GCC
+        // abstract-class emission as CharReader/Writer above).
         virtual ~Factory();
         virtual StreamWriter *newStreamWriter() const = 0;
     };
@@ -358,8 +361,8 @@ private:
 };
 
 class CharReader {
-    // Stock CharReader is abstract (ZTV @0x616588 20B: 0,0,0,pure
-    // -- pure dtor + pure parse word4); nested Factory below is
+    // Stock CharReader is abstract (ZTV @0x616588 20B: header
+    // 0,ZTI@0x6165f0(8B) + slots 0,0,pure parse); nested Factory below is
     // the polymorphic surface this TU uses. Kept declaration-only
     // (no members) so Factory mangling stays Json::CharReader::
     // Factory without emitting a conflicting CharReader vtable.
@@ -368,10 +371,11 @@ public:
     public:
         // _ZTVN4Json10CharReader7FactoryE @0x6165a0 (20B = 2-word
         // header + 3 slots): header = offset-to-top 0 /
-        // _ZTIN4Json10CharReader7FactoryE @0x616614; slot0 D1
-        // (_ZN4Json10CharReader7FactoryD1Ev @0x2bcc39), slot1 D0
-        // (@0x2bcc61), slot2 __cxa_pure_virtual @0x314dc
-        // (newCharReader, pure).
+        // _ZTIN4Json10CharReader7FactoryE @0x616614; slots are
+        // 0,0,__cxa_pure_virtual@0x314dc in stock .rodata --
+        // abstract-class vtable (D1@0x2bcc39/D0@0x2bcc61 funcs
+        // exist but their slots are 0, as for every abstract
+        // Json::* vtable here); slot2 pure newCharReader.
         virtual ~Factory();
         virtual CharReader *newCharReader() const = 0;
     };
