@@ -13,7 +13,13 @@
    flags; moving them requires rebrew source rehome on those rows,
    which is out of scope for runs that may only edit this file.
    Bodies here stay VA-ordered (update_keys 0x002a6fd0..decrypt_byte
-   0x002a9ce0). Verified in firmwareExe .symtab (nm -S): FILE locals
+   0x002a9ce0; init_keys 0x002a7064, unz64local_getShort
+   0x002a7118, unz64local_getLong 0x002a717c and
+   unz64local_getLong64 0x002a7220 are sourced here alongside their
+   sourceless match-lib EXACT rows, whose kind/note they do not
+   change; getLong's <<24 term keeps += and the <<56 term of
+   getLong64 keeps |= per stock orr/add codegen). Verified in
+   firmwareExe .symtab (nm -S): FILE locals
    decrypt_byte 0x002a6f9c / update_keys 0x002a6fd0 / init_keys
    0x002a7064 / unz64local_getByte 0x002a70c0 are contiguous; globals
    unzGetGlobalInfo64 0x002a8018 / unzGetGlobalInfo 0x002a804c /
@@ -316,6 +322,19 @@ int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
     return c;
 }
 
+// ADDRESS: FIRMWAREEXE 0x002a7064
+// SYMBOL: init_keys
+void init_keys(const char *password, unsigned long *keys, const unsigned long *pcrc_32_tab)
+{
+    keys[0] = 0x12345678UL;
+    keys[1] = 0x23456789UL;
+    keys[2] = 0x34567890UL;
+    while (*password) {
+        update_keys(keys, pcrc_32_tab, (unsigned char)*password);
+        password++;
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x002a70c0
 int unz64local_getByte(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, int *pi)
 {
@@ -330,6 +349,87 @@ int unz64local_getByte(const unz_filefunc64_32_def *pzlib_filefunc_def, void *fi
         else
             return 0;
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a7118
+// SYMBOL: unz64local_getShort
+int unz64local_getShort(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
+{
+    unsigned long x;
+    int i = 0;
+    int err;
+    err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = (unsigned long)i;
+    if (err == 0)
+        err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = x | (((unsigned long)i) << 8);
+    if (err == 0)
+        *pX = x;
+    else
+        *pX = 0;
+    return err;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a717c
+// SYMBOL: unz64local_getLong
+int unz64local_getLong(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
+{
+    unsigned long x;
+    int i = 0;
+    int err;
+    err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = (unsigned long)i;
+    if (err == 0)
+        err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = x | (((unsigned long)i) << 8);
+    if (err == 0)
+        err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = x | (((unsigned long)i) << 16);
+    if (err == 0)
+        err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x += ((unsigned long)i) << 24;
+    if (err == 0)
+        *pX = x;
+    else
+        *pX = 0;
+    return err;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a7220
+// SYMBOL: unz64local_getLong64
+int unz64local_getLong64(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, ZPOS64_T *pX)
+{
+    ZPOS64_T x;
+    int i = 0;
+    int err;
+    err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = (ZPOS64_T)i;
+    if (err == 0)
+        err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = x | (((ZPOS64_T)i) << 8);
+    if (err == 0)
+        err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = x | (((ZPOS64_T)i) << 16);
+    if (err == 0)
+        err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = x | (((ZPOS64_T)i) << 24);
+    if (err == 0)
+        err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = x | (((ZPOS64_T)i) << 32);
+    if (err == 0)
+        err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = x | (((ZPOS64_T)i) << 40);
+    if (err == 0)
+        err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = x | (((ZPOS64_T)i) << 48);
+    if (err == 0)
+        err = unz64local_getByte(pzlib_filefunc_def, filestream, &i);
+    x = x | (((ZPOS64_T)i) << 56);
+    if (err == 0)
+        *pX = x;
+    else
+        *pX = 0;
+    return err;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a740c
