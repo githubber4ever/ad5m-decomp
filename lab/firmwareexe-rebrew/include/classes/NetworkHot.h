@@ -16,6 +16,9 @@ public:
     // .symtab: instNetworkHot @0x6a2038 4B .bss sec26; staticMetaObject @0x3daa40 16B .rodata; qt_meta_stringdata @0x3daa50 116B, qt_meta_data @0x3daac4 160B.
     static NetworkHot *instNetworkHot;
     static const QMetaObject staticMetaObject;
+    // _ZN10NetworkHot25staticMetaObjectExtraDataE @0x3dac88 8B HIDDEN .rodata (SMO word3;
+    // Qt 4.8.6 moc extra-data block, paired with SMO @0x3daa40 16B).
+    static const void *staticMetaObjectExtraData;
     // Verified layout (real Qt 4.8.6: QDialog ends +0x14, sizeof
     // 0x38 per showNetworkHotspot _Znwj; ctor @0x00110478):
     // m_wifi +0x14 (settings_ui.cpp/ff_batch9_polish.cpp canonical,

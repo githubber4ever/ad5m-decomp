@@ -23,6 +23,9 @@ public:
     // .symtab: instSetParameter @0x6a20cc 4B .bss sec26; staticMetaObject @0x3dc868 16B .rodata; qt_meta_stringdata @0x3dc878 120B, qt_meta_data @0x3dc8f0 160B.
     static SetParameter *instSetParameter;
     static const QMetaObject staticMetaObject;
+    // _ZN12SetParameter25staticMetaObjectExtraDataE @0x3dcab8 8B HIDDEN .rodata (SMO word3;
+    // Qt 4.8.6 moc extra-data block, paired with SMO @0x3dc868 16B).
+    static const void *staticMetaObjectExtraData;
     // Verified layout (real Qt 4.8.6: QDialog ends +0x14):
     // ui +0x14, m_max +0x18, m_min +0x1c, m_cur +0x20 (canonical
     // ff_batch11_dialogs.cpp SetParameter; ctor @0x0012859c

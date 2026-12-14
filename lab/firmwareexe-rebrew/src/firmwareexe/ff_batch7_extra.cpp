@@ -167,11 +167,14 @@ public:
 
 extern bool qRegisterResourceData(int version, const unsigned char *tree, const unsigned char *name, const unsigned char *data);
 extern bool qUnregisterResourceData(int version, const unsigned char *tree, const unsigned char *name, const unsigned char *data);
-// No qt_resource_*_res/lang globals exist in .symtab (verified:
-// readelf -sW firmwareExe | grep qt_resource yields only the TU-local
-// _ZL16qt_resource_name/_struct pairs @0x593a88/0x596554 and
-// @0x60a4a4/0x60a73c .rodata in qrc_resource/qrc_language; no
-// _ZL16qt_resource_data symbol exists -- Qt4 embeds no data array).
+// No qt_resource_*_res/lang *exported* globals exist in .symtab.
+// Verified (readelf -sW firmwareExe): two TU-local triples in .rodata
+// (sec15) -- qrc_resource: _ZL16qt_resource_data @0x3e8330 (1750870B),
+// _ZL16qt_resource_name @0x593a88 (10954B), _ZL18qt_resource_struct
+// @0x596554 (6356B); qrc_language: _ZL16qt_resource_data @0x597e28
+// (468602B), _ZL16qt_resource_name @0x60a4a4 (664B),
+// _ZL18qt_resource_struct @0x60a73c (238B). Each _data array ends
+// 2B before its _name array (0x593a86/0x60a4a2).
 
 extern "C" int curl_global_init(long flags);
 extern "C" void curl_global_cleanup();

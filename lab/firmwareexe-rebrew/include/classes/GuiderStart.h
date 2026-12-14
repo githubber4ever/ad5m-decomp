@@ -13,6 +13,9 @@ public:
     // .symtab: instGuiderStart @0x6a2214 4B .bss sec26; staticMetaObject @0x3e07f0 16B .rodata; qt_meta_stringdata @0x3e0800 68B, qt_meta_data @0x3e0844 120B.
     static GuiderStart *instGuiderStart;
     static const QMetaObject staticMetaObject;
+    // _ZN11GuiderStart25staticMetaObjectExtraDataE @0x3e09e0 8B HIDDEN .rodata (SMO word3;
+    // Qt 4.8.6 moc extra-data block, paired with SMO @0x3e07f0 16B).
+    static const void *staticMetaObjectExtraData;
     // Verified layout (real Qt 4.8.6: QDialog ends +0x14, sizeof
     // 0x18): ctor @0x0018c7cc stores Ui_GuiderStart alloc at
     // [this+0x14] @0x18c7f0 (ff_batch9_moc07.cpp pins ui@+0x14,

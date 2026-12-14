@@ -117,6 +117,9 @@ public:
     void printerNameChange();
     void setRegisterCode();
     static const QMetaObject staticMetaObject; // 16B .rodata @0x3dc000
+    // _ZN11FlashConfig25staticMetaObjectExtraDataE @0x3dc1f4 8B HIDDEN
+    // .rodata (SMO word3 extradata; Qt 4.8.6 moc extra-data block).
+    static const void *staticMetaObjectExtraData;
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);

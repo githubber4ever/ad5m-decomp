@@ -1,6 +1,9 @@
 #ifndef REBREW_SCAFFOLD_FFSDK_NETWORKSERVER_H
 #define REBREW_SCAFFOLD_FFSDK_NETWORKSERVER_H
 #include <stdint.h>
+#include <pthread.h>
+#include <string>
+#include <vector>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0060b848) & vtable (_ZTV @ 0x0060b830)
 // _ZTI @0x60b848 (12B __si_class_type_info, name _ZTSN5ffsdk13NetworkServerE
@@ -11,6 +14,8 @@
 // m_flag +0x10, m_bufSize +0x14, m_ip +0x18, m_port +0x1c, m_backlog +0x20;
 // static crcTable uint32_t[256] @0x6a2808 (1024B .bss).
 namespace ffsdk {
+struct DeviceEvent;
+class Mutex;
 // Base head only (vptr/mode/mutex/listener, sizeof 0x10 per ffsdk.cpp
 // CommServer): enough for the `public CommServer` spelling to compile
 // standalone. Do not include together with ffsdk_CommServer.h: both
@@ -29,20 +34,38 @@ public:
     virtual int start() = 0;
     virtual int stop() = 0;
     enum CommMode { MODE_CMD = 0, MODE_DATA = 1 };
-    CommMode m_mode;
-    void *m_mutex;
-    void *m_listener;
+    CommMode m_mode;          // +0x04
+    Mutex *m_mutex;           // +0x08 (ffsdk.cpp canonical; was void*)
     class CommListener {
     public:
         // _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8 32B .rodata:
-        // D1/D0 null, cmdReceived, dataReceived pure, deviceEvent,
-        // cmd_default (vptr+0x14 call in cmdReceived @0x2723f0).
-        // .data globals (sec25, 32B each): MachineStatusMsg @0x6a07c0,
-        // MotionModeMsg @0x6a07e0 -- 8x ptr tables, not .bss/singletons.
-        static void *MachineStatusMsg[8];
-        static void *MotionModeMsg[8];
+        // [0, _ZTI@0x60ab18, D1=0, D0=0, cmdReceived@0x2723f0,
+        // __cxa_pure_virtual, deviceEvent@0x27242c, cmd_default@0x272440]
+        // (vptr+0x14=slot5 cmd_default, called from cmdReceived
+        // @0x2723f0; slot3 pure is dataReceived). Virtual order below
+        // matches slots 0..5: D1/D0 implicit pair, cmdReceived,
+        // dataReceived(pure), deviceEvent, cmd_default (ffsdk.cpp).
+        // .data globals (sec25/.data, 32B=8x4B each):
+        // MachineStatusMsg @0x6a07c0, MotionModeMsg @0x6a07e0 --
+        // 8x const char* tables into .rodata strings ("READY",
+        // "BUILDING", ... @0x60a83c...), not .bss/singletons and
+        // not void* (element VA words verified in firmwareExe .data).
+        static const char *MachineStatusMsg[8];
+        static const char *MotionModeMsg[8];
         virtual ~CommListener();
+        virtual void cmdReceived(const std::string &ip, int port,
+                                 const std::string &cmd, std::string &rsp,
+                                 bool &handled);
+        virtual void dataReceived(const char *data, int len, bool &ok) = 0;
+        virtual void deviceEvent(const DeviceEvent &event);
+        virtual int cmd_default(const std::string &ip, int port,
+                                const std::string &cmd, std::string &rsp);
     };
+    CommListener *m_listener; // +0x0c
+    int mode() const;
+    void setListener(CommListener *listener);
+    void notifyListener(const std::string &ip, int port,
+                        const std::string &cmd, std::string &rsp);
 };
 #endif // REBREW_SCAFFOLD_FFSDK_COMMSERVER_STANDALONE_HEAD
 class NetworkServer : public CommServer /* +0x0 */ {
@@ -50,14 +73,25 @@ public:
     // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808 1024B .bss sec26.
     static uint32_t crcTable[256];
     // Head per ctor @0x278f58: m_flag+0x10, m_bufSize+0x14, m_ip+0x18
-    // (std::string 4B old-ABI ptr, spelled void* standalone), m_port+0x1c,
-    // m_backlog/maxConnection slot+0x20. Virtual start/stop override
+    // (std::string 4B old-ABI ptr), m_port+0x1c,
+    // m_backlog/maxConnection slot+0x20, tail m_fd+0x24/m_thread+0x28/
+    // m_conns+0x2c (ffsdk.cpp/ff_batch9_o0_sdk2.cpp canonical; tail was
+    // omitted here, understating sizeof). Virtual start/stop override
     // CommServer pure slots 2/3 (_ZTV @0x60b830 slots @0x2790c4/@0x27917c).
-    bool m_flag;
-    int m_bufSize;
-    void *m_ip;
-    unsigned int m_port;
-    int m_backlog;
+    bool m_flag;     // +0x10
+    int m_bufSize;   // +0x14
+    std::string m_ip; // +0x18 (4B old-ABI; was void* standalone spelling)
+    unsigned int m_port; // +0x1c
+    int m_backlog;   // +0x20 (setMaxConnection/maxConnection slot)
+    int m_fd;        // +0x24
+    pthread_t m_thread; // +0x28
+    std::vector<pthread_t> m_conns; // +0x2c
+    NetworkServer(const std::string &ip, unsigned int port, bool flag, int bufSize);
+    virtual ~NetworkServer();
+    void setMaxConnection(int maxConn);
+    int maxConnection();
+    int startup();
+    static uint32_t crc32(const char *data, int len);
     virtual int start();
     virtual int stop();
 

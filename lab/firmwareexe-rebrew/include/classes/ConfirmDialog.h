@@ -23,6 +23,9 @@ public:
     // .symtab: instConfirmDialog @0x6a1de0 4B .bss sec26; staticMetaObject @0x3d8598 16B .rodata; qt_meta_stringdata @0x3d85a8 46B, qt_meta_data @0x3d85d8 100B.
     static ConfirmDialog *instConfirmDialog;
     static const QMetaObject staticMetaObject;
+    // _ZN13ConfirmDialog25staticMetaObjectExtraDataE @0x3d8760 8B HIDDEN .rodata (SMO word3;
+    // Qt 4.8.6 moc extra-data block, paired with SMO @0x3d8598 16B).
+    static const void *staticMetaObjectExtraData;
     // Verified layout (real Qt 4.8.6: QDialog ends +0x14, sizeof
     // 0x18): ctor @0x000d06ac new Ui alloc str [r4,#20] is ui at
     // +0x14 (ff_batch11_dialogs.cpp/ff_batch11_kb_temp.cpp canonical;
