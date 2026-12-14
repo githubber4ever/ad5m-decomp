@@ -285,8 +285,9 @@ extern void *cameraHappendError(void *arg);
 extern void *pthreadUpdateMainwindow(void *arg);
 extern void *threadSnapShotVideo(void *arg);
 
-class SerialObject : public QObject { // _ZTI12SerialObject -> _ZTI7QObject; canonical layout serial_object.cpp
+class SerialObject : public QObject { // _ZTI12SerialObject @0x3d820c base _ZTI7QObject @0x6a14d8; _ZTV12SerialObject 56B @0x3d8218 (moc_meta_object.cpp canonical spelling); canonical layout serial_object.cpp
 public:
+    static const QMetaObject staticMetaObject; // 16B .rodata @0x3d7bc0 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, _ZL31qt_meta_stringdata_SerialObject 840B @0x3d7bd0, _ZL25qt_meta_data_SerialObject 740B @0x3d7f18, extra _ZN12SerialObject25staticMetaObjectExtraDataE @0x3d8250}; declared-only here
     static SerialObject *getInstance(const QString &path, int baud);
     void setRightFilamentDetect(bool enable);
     QString sendGcodeCmd(QString cmd, bool wait, APIType type, bool b1, bool b2);
@@ -306,8 +307,9 @@ public:
     void start();
 };
 
-class GlobalDomainManager : public QObject { // _ZTI19GlobalDomainManager base _ZTI7QObject @0x6a14d8; _ZTV19GlobalDomainManager 56B @0x3e4e90 (moc_meta_object.cpp canonical spelling; declared-only here, m_domainMgr pointer use unchanged)
+class GlobalDomainManager : public QObject { // _ZTI19GlobalDomainManager @0x3e4e80 base _ZTI7QObject @0x6a14d8; _ZTV19GlobalDomainManager 56B @0x3e4e90 (moc_meta_object.cpp canonical spelling; declared-only here, m_domainMgr pointer use unchanged)
 public:
+    static const QMetaObject staticMetaObject; // 16B .rodata @0x3e4da0 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, _ZL38qt_meta_stringdata_GlobalDomainManager 82B @0x3e4db0, _ZL32qt_meta_data_GlobalDomainManager 100B @0x3e4e04 (2 signals: sigDomainChanged idx0, sigAccountCleared idx1), extra _ZN19GlobalDomainManager25staticMetaObjectExtraDataE @0x3e4ec8}; declared-only here
     void requestRefreshNow();
 };
 
@@ -339,8 +341,9 @@ namespace WIFINAMESPACE {
 class Wifi;
 } // namespace WIFINAMESPACE
 
-class OrcaServer : public QObject { // qt_meta_data_OrcaServer @0x3e5908; delete in startOrcaServerAlwayOpen dispatches via vtable
+class OrcaServer : public QObject { // _ZTI9OrcaServer @0x3e5bac base _ZTI7QObject @0x6a14d8; _ZTV9OrcaServer 56B @0x3e5bb8; _ZL29qt_meta_stringdata_OrcaServer 1255B @0x3e5420, _ZL23qt_meta_data_OrcaServer 660B @0x3e5908; delete in startOrcaServerAlwayOpen dispatches via vtable
 public:
+    static const QMetaObject staticMetaObject; // 16B .rodata @0x3e5410 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata @0x3e5420, data @0x3e5908, extra _ZN10OrcaServer25staticMetaObjectExtraDataE @0x3e5bf0}; declared-only here
     void setLanMode(bool lan);
     void stopServer();
     // signals received via disconnect(SIGNAL(...)) in startOrcaServerAlwayOpen

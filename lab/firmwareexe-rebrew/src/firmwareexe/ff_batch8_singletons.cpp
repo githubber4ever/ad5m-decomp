@@ -171,7 +171,7 @@ class CameraControl;
 class CameraFacade : public QObject {
 public:
     // _ZN12CameraFacade16staticMetaObjectE: OBJECT GLOBAL sec15
-    // (.rodata) 16B @0x3e5e20, superdata _ZTI7QObject SMO @0x6a14b8,
+    // (.rodata) 16B @0x3e5e20, superdata _ZN7QObject16staticMetaObjectE @0x6a14b8 (.bss; _ZTI7QObject is @0x6a14d8),
     // stringdata _ZL31qt_meta_stringdata_CameraFacade 74B @0x3e5e30,
     // data _ZL25qt_meta_data_CameraFacade 100B @0x3e5e7c (canonical
     // moc_meta_object.cpp/ff_batch11_dialogs.cpp spelling; declared
@@ -271,8 +271,9 @@ class QWidget : public QObject {
 class QMainWindow : public QWidget {
 };
 
-class MainWindow : public QMainWindow {
+class MainWindow : public QMainWindow { // _ZTI10MainWindow @0x3d47fc base _ZTI11QMainWindow @0x6a12f8; _ZTV10MainWindow 256B @0x3d4808; staticMetaObject 16B .rodata @0x3d2c20 {super _ZN11QMainWindow16staticMetaObjectE @0x6a1260, _ZL29qt_meta_stringdata_MainWindow 4060B @0x3d2c30, _ZL23qt_meta_data_MainWindow 3040B @0x3d3c0c, extra _ZN10MainWindow25staticMetaObjectExtraDataE @0x3d4908}; declared-only here (no member access/virtual call/RTTI in this TU)
 public:
+    static const QMetaObject staticMetaObject;
     void openCamera();
     void slot_cameraNotifyEvent(dev_action_t act);
     void startOpenShotPicture();
