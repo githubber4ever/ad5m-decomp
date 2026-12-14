@@ -22,6 +22,16 @@
 #include <QtGui/QDialog>
 #else
 struct QMetaObject {
+    // Stock Qt 4.8.6 QMetaObject is 16B: _ZN8Filament16staticMetaObjectE
+    // @0x3d6020 OBJECT 16B .rodata = {superdata
+    // _ZN7QDialog16staticMetaObjectE @0x6a14c8, stringdata
+    // _ZL27qt_meta_stringdata_Filament @0x3d6030 (68B), data
+    // _ZL21qt_meta_data_Filament @0x3d6074 (120B), extraData @0x3d6210}
+    // (ff_batch9_moc05.cpp canonical spelling; see Filament note below).
+    const QMetaObject *superdata;   // +0x00
+    const char *stringdata;         // +0x04
+    const unsigned int *data;       // +0x08
+    const void *extraData;          // +0x0c
     // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order.
     enum Call {
         InvokeMetaMethod = 0,
@@ -39,6 +49,21 @@ struct QMetaObject {
 
 class QObject {
 public:
+    // Binary slot order per _ZTV8Filament @0x3d6108 (264B .rodata):
+    // metaObject @0x268181, qt_metacast @0x2681b5, qt_metacall
+    // @0x2681e1, D1 @0x8b495, D0 @0x8b63d, ... (same first slots as
+    // _ZTV10NimManager @0x3e7958 / _ZTV11RTMPControl @0x3e5d28, 56B).
+    // Declaring only qt_metacall put it at slot 0 and emitted a 12B
+    // _ZTV8Filament (verified in compiled .rodata) vs stock 264B;
+    // declaring the moc trio puts qt_metacall at slot 2 (+0x08 from
+    // vptr), matching ff_batch9_moc05.cpp/nim_manager.cpp stubs. No
+    // virtual ~QObject here (moc05 precedent): declaring it makes
+    // GCC emit local Filament D1/D0 thunks in this TU, shifting the
+    // qt_static_metacall .part.0 split under test. Remaining
+    // QWidget/QDialog slots belong to the key-function TU
+    // (metaObject @0x268181, moc_meta_object.cpp), not this TU.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 

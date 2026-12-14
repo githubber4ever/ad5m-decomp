@@ -62,6 +62,19 @@
 #include <QtCore/QObject>
 #else
 struct QMetaObject {
+    // Stock Qt 4.8.6 QMetaObject is 16B: _ZN10NimManager16staticMetaObjectE
+    // @0x3e7788 OBJECT 16B .rodata = {superdata _ZN7QObject16staticMetaObjectE
+    // @0x6a14b8, stringdata _ZL29qt_meta_stringdata_NimManager @0x3e7798
+    // (173B), data _ZL23qt_meta_data_NimManager @0x3e7848 (240B: 9 methods,
+    // 7 signals -- sigNimConnected/sigNimLoginFailed/sigNimRecvMsg(msg)/
+    // sigLogoutPre/sigLogouted/sigNimDisconnected/sigUpdateMsg, then slots
+    // delayLogin/nimCleanup), extraData @0x3e7990} (ff_batch9_moc05.cpp
+    // canonical spelling). The former enum-only stub understated size;
+    // bodies here use only the Call enumerators, so codegen is unchanged.
+    const QMetaObject *superdata;   // +0x00
+    const char *stringdata;         // +0x04
+    const unsigned int *data;       // +0x08
+    const void *extraData;          // +0x0c
     enum Call { InvokeMetaMethod = 0, ReadProperty, WriteProperty, ResetProperty,
                 QueryPropertyDesignable, QueryPropertyScriptable, QueryPropertyStored,
                 QueryPropertyEditable, QueryPropertyUser, CreateInstance };
