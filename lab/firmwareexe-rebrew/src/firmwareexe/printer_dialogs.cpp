@@ -404,7 +404,13 @@ struct GuiderFilament {
     QPushButton *filamentType2; // +0x38 "filamentType2" (VA 0x3bbd08; canonical ff_batch11_dialogs.cpp QPushButton*)
 };
 struct UnloadFilament {
-    uint8_t pad_00[0x08];
+    // +0x00/+0x04 per Ui_UnloadFilament::setupUi @0x120768:
+    // QWidgetC1 PLT 0x313e8 (r2=#0x14 parent) + setObjectName
+    // "widget" (VA 0x39e884) -> str [ui] @0x120830; second
+    // QWidgetC1 (parent [ui]) + "heatWidget" (VA 0x3abc5c)
+    // -> str [ui,#4] @0x1208d0. Former pad_00[0x08] hid both.
+    QWidget *widget;      // +0x00 "widget" (setupUi @0x120830)
+    QWidget *heatWidget;  // +0x04 "heatWidget" (setupUi @0x1208d0)
     QWidget *close;       // +0x08 (ff_batch11_dialogs.cpp Ui::UnloadFilament close)
     QLabel *description;    // +0x0c (ff_batch11_dialogs.cpp Ui::UnloadFilament description)
     QPushButton *showFilamentType;   // +0x10 (canonical ff_batch11_dialogs.cpp QPushButton*)

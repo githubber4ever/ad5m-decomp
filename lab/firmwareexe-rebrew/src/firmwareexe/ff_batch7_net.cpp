@@ -563,7 +563,9 @@ public:
 // identical offsets; see the QMutex-note above. Evidenced slots:
 // ctor @0x226b4c stores 0 @+0x10/+0x374/+0x438/+0x440/+0x444/+0x454/
 // +0x455/+0x460..+0x470 and builds QMutex @+0x458; X264Init @0x229ea8
-// allocs x264_param_t (24B heap) -> +0x18, stores width 640 @+0x34,
+// embedded x264_param_t at +0x18 (add.w sb,r5,#0x18 @0x229fc6 ->
+// x264_param_default @0x229fd2; the 24B new() at entry is a
+// throwaway QString), stores width 640 @+0x34,
 // height 480 @+0x38, fps fields @+0x2c8.. etc inside pad0;
 // X264Release @0x2275f0 closes encoder @+0x438 and picture @+0x378
 // (x264_picture_close) then nulls +0x438/+0x374. Interior pad0 fields
@@ -585,24 +587,22 @@ public:
     // meta-object string evidences a semantic name).
     QByteArray m_data_c;       // +0x0c (ctor @0x226805; deref @0x2268c4)
     uint32_t m_field_10;       // +0x10 (ctor zeroes @0x226b9e; name not evidenced)
-    // +0x14: X264Init stores new(24) @+0x14 (str @0x229ea8) then
-    // x264_param_default(this+0x18) writes the heap param in place
-    // behind it -- pointer slot proven, no semantic name evidenced.
-    uint32_t m_field_14;       // +0x14 (X264Init new(24) store; name not evidenced)
-    x264_param_t_stub *m_param; // +0x18 (X264Init: operator new(24) -> x264_param_default(this+0x18))
+    uint32_t m_field_14;       // +0x14 (no evidenced name; former new(24) claim refuted: entry new(24) in X264Init @0x229eb0 is a throwaway QString whose Data* lands at heap+8, never stored to this+0x14)
+    x264_param_t_stub *m_param; // +0x18 embedded address (add.w sb,r5,#0x18 @0x229fc6 -> x264_param_default(sb); ptr spelling keeps 4B slot, param fields live in pad0 below)
     uint8_t m_pad0[0x374 - 0x1c]; // +0x1c..+0x373 (incl width@+0x34,height@+0x38,fps@+0x2c8)
     x264_nal_t_stub *m_nal;      // +0x374 (X264Init/X264Release nal array, stride 32)
     x264_picture_t_stub m_pic;  // +0x378 (X264Encode member pic; plane@+0x3b4)
     uint8_t m_pad1[0x438 - (0x378 + sizeof(x264_picture_t_stub))];
     void *m_x264Encoder;        // +0x438 (x264_encoder_open handle; X264Encode cbz @0x2265ea, Release closes it)
     uint8_t m_pad2a[0x04];      // +0x43c..+0x43f
-    void *m_x264Param2;           // +0x440 (ctor zero @0x226cbc; X264Release frees via operator delete @0x227766..0x22776c then nulls, also nulls +0x448; same 24B heap shape as m_param @+0x18 in X264Init)
+    void *m_x264Param2;           // +0x440 (ctor zero @0x226cbc; X264Init nal loop new() result @0x22a3de; X264Release frees via operator delete)
     void *m_x264Param3;           // +0x444 (ctor zero @0x226cc0; X264Release frees @0x227780 then nulls, also nulls +0x44c)
-    // +0x448/+0x44c are null stores paired with the m_x264Param2/3
-    // frees @0x227776/@0x22778a (adjacent ptr slots, no evidenced
-    // semantic names); +0x450 stays pad (ctor zeroes @0x226cc8).
-    void *m_field_448;           // +0x448 (nulled with m_x264Param2 free)
-    void *m_field_44c;           // +0x44c (nulled with m_x264Param3 free)
+    // +0x440/+0x448 pair proven in X264Init nal loop (@0x22a3ce):
+    // r0=operator new(nal+0x18-4) -> [this,#0x440], sb=nal+0x18-4 ->
+    // [this,#0x448] (param body ptr); mirror pair @0x22a3f2 ->
+    // [this,#0x444]/[this,#0x44c]. Names evidence-backed, not guessed.
+    void *m_x264Param2Body;      // +0x448 (sb stored @0x22a3e2 alongside new() -> +0x440 @0x22a3de)
+    void *m_x264Param3Body;      // +0x44c (sb stored @0x22a406 alongside new() -> +0x444 @0x22a402)
     uint8_t m_pad2b[0x454 - 0x450]; // +0x450..+0x453
     bool m_encodeFlag;         // +0x454 (ctor strb 0 @0x226ca4; X264Encode ldrb [r0,#0x454])
     bool m_isConnect;          // +0x455 (ctor strb 0 @0x226cb0; get/setIsConnect lock @+0x458)

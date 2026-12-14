@@ -74,9 +74,14 @@ public:
     // No virtuals here (contrast ff_batch9_moc03.cpp stub): a
     // virtual ~QPaintDevice makes GCC emit QWidget/UFD vtable
     // thunks in this TU, shifting qt_static_metacall .part.0 off
-    // its 8B thunk (verified: NEAR_MATCHING 7/8B). Extended below
-    // by explicit storage so sizeof stays true without a vtable.
-    uint16_t painters; // protected ushort painters (qpaintdevice.h:109)
+    // its 8B thunk (verified: NEAR_MATCHING 7/8B). Real Qt 4.8.6
+    // qpaintdevice.h QPaintDevice (8B): vptr (+0x00, virtuals
+    // devType/metric/dtors suppressed here), protected ushort
+    // painters (+0x04, qpaintdevice.h:109), tail pad to 8.
+    // Spelled fully here so the QWidget base below needs no pad.
+    void *vptr;          // +0x00 (suppressed vptr, see above)
+    uint16_t painters;   // +0x04 (qpaintdevice.h:109 painters)
+    uint16_t reserved;   // +0x06 tail pad to sizeof 8
 };
 
 // Real Qt 4.8.6 QWidget head per ff_batch9_moc03.cpp canonical stub
@@ -88,7 +93,6 @@ public:
 // this TU, so qt_static_metacall/qt_metacall codegen is unchanged.
 class QWidget : public QObject, public QPaintDevice {
 public:
-    uint8_t pad_paintdevice[8 - sizeof(QPaintDevice)]; // +0x08..+0x0f
     void *data; // +0x10 QWidgetData*
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
