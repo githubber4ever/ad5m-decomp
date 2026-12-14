@@ -18,15 +18,17 @@
 // separate from first-party -O2 Qt TUs and from sibling lib_batch*
 // OSS TUs (ctors/dtors/methods) unless bindings are moved with rebrew
 // tooling. Declared-only stub classes above the first ADDRESS block.
-// Consolidation re-verified 2026-12-14: all 212 ADDRESS anchors are
-// VA-ascending with no duplicates and every row shares the single
-// -O0 -fno-exceptions cflags above, so no internal reorder/merge is
-// needed; splitting ctors/dtors across sibling lib_batch* OSS TUs
-// would need rehome/rebind, which still refuse C++/.cpp bindings in
-// rebrew 6.154.0 (rehome: "does not define <Class>::<method>"; rebind:
-// "replacement is outside the target/shared source discovery roots";
-// see ff_batch8_singletons.cpp header), so the split is retained. Do
-// not merge with the -O2 Qt first-party TUs.
+// Consolidation re-verified 2026-12-14 (rebrew 6.154.0): all 212
+// ADDRESS anchors are VA-ascending (0x002d7810..0x00371938) with no
+// duplicates and no VA collision with any sibling TU, and all 212
+// rows bound here share the single -O0 -fno-exceptions cflags
+// above, so no internal reorder/merge is needed; moving ctors/dtors
+// to/from sibling lib_batch* OSS TUs would need rehome/rebind,
+// which still refuse C++/.cpp bindings (same-file rehome dry-run:
+// "does not define MainWindow::mainUploadFileList" in main_window.cpp;
+// rebind: "replacement is outside the target/shared source
+// discovery roots"), so the split is retained. Do not merge with
+// the -O2 Qt first-party TUs.
 
 namespace AlibabaCloud {
 namespace OSS {

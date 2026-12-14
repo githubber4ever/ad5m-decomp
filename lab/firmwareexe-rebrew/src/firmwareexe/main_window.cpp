@@ -23,11 +23,12 @@
 // yet rehome/rebind refuse C++/.cpp binding moves in current rebrew
 // (see ff_batch8_singletons.cpp header). Do not duplicate them here.
 // Consolidation re-verified 2026-12-14 (rebrew 6.154.0): rehome still
-// refuses both VAs even against their current file ("does not define
-// MainWindow::startOpenShotPicture"/"startCamera"; the :NAME form
-// derives the wrong symbol _startOpenShotPicture), and rebind still
-// refuses the .cpp ("replacement is outside the target/shared source
-// discovery roots"), so both bindings stay in ff_batch8_singletons.cpp.
+// refuses C++ methods even against their current file ("does not
+// define MainWindow::mainUploadFileList" for a same-file dry-run),
+// and rebind still refuses .cpp targets ("replacement is outside the
+// target/shared source discovery roots", incl. the sourceless
+// initFanRunInfo row 0x44cb0 with explicit --name/--symbol), so both
+// stray bindings + the sourceless row stay put. Blocker unchanged.
 // Helper stub classes (QWidget/QDialog, ffsdk::Mutex/Singleton,
 // SerialObject/AppClient, dialog stubs) are declarations for this TU's
 // MainWindow bodies only -- canonical definitions live in their own

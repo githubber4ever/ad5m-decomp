@@ -7,11 +7,15 @@
 // (0x2a6200, 0x12 B), whose bindings live in
 // lib_batch7_zlib_minizip.c (with zcalloc/zcfree at 0x002a6214/
 // 0x002a621c); merging them here would duplicate those VAs.
-// Verified: consolidating the five zutil.c functions into one
-// TU is blocked by file scope and would need a
-// rebrew-functions.toml rebind.
+// Verified 2026-12-14 (rebrew 6.154.0, toolchain overlay set):
+// rebind of each sibling VA here still fails dry-run with
+// "must compile one unambiguous definition of '<name>'" while
+// the sibling body stays in lib_batch7_zlib_minizip.c, and that
+// file is outside this TU's scope; the five-function zutil.c TU
+// therefore stays split until both files move together.
 
 // ADDRESS: FIRMWAREEXE 0x002a61fc
+// SYMBOL: zlibCompileFlags
 unsigned long zlibCompileFlags(void)
 {
     unsigned long flags = 0;
