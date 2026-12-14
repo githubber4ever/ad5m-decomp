@@ -4,6 +4,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
+#include <stdarg.h>
+
+// Stock TIXML_VSCPRINTF is a file-local function at global scope
+// (_ZL15TIXML_VSCPRINTFPKcSt9__va_list @0x00349f68, RELOC-bound via
+// match-lib in another TU); declaration-only here (global scope, so
+// the Print call relocates to the stock local symbol name).
+static int TIXML_VSCPRINTF(const char* format, va_list va);
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -16,8 +23,10 @@ enum XMLError {
     XML_ERROR_FILE_NOT_FOUND,
     XML_ERROR_FILE_COULD_NOT_BE_OPENED,
     XML_ERROR_FILE_READ_ERROR,
+    UNUSED_XML_ERROR_ELEMENT_MISMATCH,
     XML_ERROR_PARSING_ELEMENT,
     XML_ERROR_PARSING_ATTRIBUTE,
+    UNUSED_XML_ERROR_IDENTIFYING_TAG,
     XML_ERROR_PARSING_TEXT,
     XML_ERROR_PARSING_CDATA,
     XML_ERROR_PARSING_COMMENT,
@@ -81,6 +90,11 @@ struct LongFitsIntoSizeTMinusOne {
 
 /* Stock .symtab: XMLUtil/XMLNode/XMLPrinter funcs+vtables are
  * GLOBAL HIDDEN (cf. tinyxml2.cpp); StrPair stays DEFAULT. */
+class __attribute__((visibility("hidden"))) XMLDocument {
+public:
+    void SetError(XMLError error, int lineNum, const char* format, ...);
+};
+
 class __attribute__((visibility("hidden"))) XMLUtil {
 public:
     static void ToStr(int v, char* buffer, int bufferSize);
@@ -102,8 +116,10 @@ public:
 
 class StrPair {
 public:
-    enum { NEEDS_DELETE = 0x200 };
+    enum { NEEDS_DELETE = 0x200, NEEDS_NEWLINE_NORMALIZATION = 0x02, COMMENT = 0x02 };
     void Reset();
+    void TransferTo(StrPair* other);
+    char* ParseText(char* p, const char* endTag, int flags, int* curLineNumPtr);
 private:
     int _flags;
     char* _start;
@@ -242,8 +258,21 @@ public:
     virtual bool Visit(const XMLUnknown& unknown);
 };
 
+template<class T, int INITIAL_SIZE>
+class DynArray {
+public:
+    T* PushArr(int count);
+private:
+    T* _mem;
+    T _pool[INITIAL_SIZE];
+    int _allocated;
+    int _size;
+};
+
 class __attribute__((visibility("hidden"))) XMLPrinter : public XMLVisitor {
 public:
+    void Print(const char* format, ...);
+    void Putc(char ch);
     void Write(const char* data, size_t size);
     void Write(const char* data);
     void PushText(const char* text, bool cdata);
@@ -292,16 +321,16 @@ private:
     // dtor cleanup emission sibling TUs document as regressing EXACT,
     // lib_batch7_tinyxml2.cpp:465). No member here is accessed in this TU.
     bool _elementJustOpened; // +0x04 (see lib_batch8_tinyxml2.cpp)
-    uint8_t reserved_after_elementJustOpened[0x48]; /* +0x05..0x4c: _stack/_fp/_depth etc. unmodelled; see above */
-    bool _compactMode; // +0x4d
+    uint8_t reserved_after_elementJustOpened[0x3b]; /* +0x05..0x3f */
+    FILE* _fp; // +0x40 (ctor str [r3,#64] @0x34d4d2; Write/Putc ldr [r3,#64])
+    uint8_t reserved_after_fp[0x0c]; /* +0x44..0x4f: _depth/_textDepth/_processEntities/_compactMode@+0x4d + entity flags */
+    bool _entityFlag[64]; // +0x50..0x8f (ctor loop clears [this+0x48+6+i])
+    bool _restrictedEntityFlag[64]; // +0x90..0xcf (ctor loop clears [this+0x88+6+i])
+    DynArray<char, 20> _buffer; // +0xd0 (ctor DynArray<char,20> ctor @0x34f384 on this+0xd0; Write/Putc PushArr on this+0xd0)
 #if __SIZEOF_POINTER__ == 4
-    static_assert(sizeof(XMLVisitor) + sizeof(_elementJustOpened) + sizeof(reserved_after_elementJustOpened) == 0x4d, "XMLPrinter::_compactMode at +0x4d");
+    static_assert(sizeof(XMLVisitor) == 4, "XMLVisitor vptr only");
 #endif
 };
-
-#if __SIZEOF_POINTER__ == 4
-static_assert(sizeof(XMLPrinter) == 0x50, "XMLPrinter size (bool head + pad + _compactMode, 4-aligned)");
-#endif
 
 // --- StrPair (original tinyxml2.cpp TU) ---
 // ADDRESS: FIRMWAREEXE 0x00349ff0
@@ -310,6 +339,21 @@ void AlibabaCloud::OSS::tinyxml2::StrPair::Reset() {
     if (_flags & NEEDS_DELETE) {
         delete[] _start;
     }
+    _flags = 0;
+    _start = 0;
+    _end = 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00349fa4
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27StrPair10TransferToEPS2_
+void AlibabaCloud::OSS::tinyxml2::StrPair::TransferTo(StrPair* other) {
+    if (this == other) {
+        return;
+    }
+    other->Reset();
+    other->_flags = _flags;
+    other->_start = _start;
+    other->_end = _end;
     _flags = 0;
     _start = 0;
     _end = 0;
@@ -434,6 +478,16 @@ AlibabaCloud::OSS::tinyxml2::XMLComment::XMLComment(XMLDocument* doc) : XMLNode(
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLCommentD1Ev
 AlibabaCloud::OSS::tinyxml2::XMLComment::~XMLComment() {}
 
+// ADDRESS: FIRMWAREEXE 0x0034b728
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLComment9ParseDeepEPcPNS1_7StrPairEPi
+char* AlibabaCloud::OSS::tinyxml2::XMLComment::ParseDeep(char* p, StrPair* pair, int* curLineNumPtr) {
+    p = _value.ParseText(p, "-->", StrPair::COMMENT, curLineNumPtr);
+    if (p == 0) {
+        _document->SetError(XML_ERROR_PARSING_COMMENT, _parseLineNum, 0);
+    }
+    return p;
+}
+
 // --- XMLDeclaration ---
 // ADDRESS: FIRMWAREEXE 0x0034b820
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml214XMLDeclarationC1EPNS1_11XMLDocumentE
@@ -443,6 +497,16 @@ AlibabaCloud::OSS::tinyxml2::XMLDeclaration::XMLDeclaration(XMLDocument* doc) : 
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml214XMLDeclarationD1Ev
 AlibabaCloud::OSS::tinyxml2::XMLDeclaration::~XMLDeclaration() {}
 
+// ADDRESS: FIRMWAREEXE 0x0034b8a0
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml214XMLDeclaration9ParseDeepEPcPNS1_7StrPairEPi
+char* AlibabaCloud::OSS::tinyxml2::XMLDeclaration::ParseDeep(char* p, StrPair* pair, int* curLineNumPtr) {
+    p = _value.ParseText(p, "?>", StrPair::NEEDS_NEWLINE_NORMALIZATION, curLineNumPtr);
+    if (p == 0) {
+        _document->SetError(XML_ERROR_PARSING_DECLARATION, _parseLineNum, 0);
+    }
+    return p;
+}
+
 // --- XMLUnknown ---
 // ADDRESS: FIRMWAREEXE 0x0034b998
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLUnknownC1EPNS1_11XMLDocumentE
@@ -451,6 +515,16 @@ AlibabaCloud::OSS::tinyxml2::XMLUnknown::XMLUnknown(XMLDocument* doc) : XMLNode(
 // ADDRESS: FIRMWAREEXE 0x0034b9c4
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLUnknownD1Ev
 AlibabaCloud::OSS::tinyxml2::XMLUnknown::~XMLUnknown() {}
+
+// ADDRESS: FIRMWAREEXE 0x0034ba18
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLUnknown9ParseDeepEPcPNS1_7StrPairEPi
+char* AlibabaCloud::OSS::tinyxml2::XMLUnknown::ParseDeep(char* p, StrPair* pair, int* curLineNumPtr) {
+    p = _value.ParseText(p, ">", StrPair::NEEDS_NEWLINE_NORMALIZATION, curLineNumPtr);
+    if (p == 0) {
+        _document->SetError(XML_ERROR_PARSING_UNKNOWN, _parseLineNum, 0);
+    }
+    return p;
+}
 
 // --- XMLVisitor ---
 // ADDRESS: FIRMWAREEXE 0x0034e130
@@ -493,6 +567,47 @@ bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLDeclaration& declar
 bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLUnknown& unknown) {
     PushUnknown(unknown.Value());
     return true;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034d598
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5PrintEPKcz
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::Print(const char* format, ...) {
+    va_list va;
+    va_start(va, format);
+    if (_fp) {
+        vfprintf(_fp, format, va);
+    } else {
+        const int len = TIXML_VSCPRINTF(format, va);
+        va_end(va);
+        va_start(va, format);
+        char* p = _buffer.PushArr(len) - 1;
+        vsnprintf(p, len + 1, format, va);
+    }
+    va_end(va);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034d600
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5WriteEPKcj
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::Write(const char* data, size_t size) {
+    if (_fp) {
+        fwrite(data, sizeof(char), size, _fp);
+    } else {
+        char* p = _buffer.PushArr(static_cast<int>(size)) - 1;
+        memcpy(p, data, size);
+        p[size] = 0;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0034d654
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter4PutcEc
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::Putc(char ch) {
+    if (_fp) {
+        fputc(ch, _fp);
+    } else {
+        char* p = _buffer.PushArr(sizeof(char)) - 1;
+        p[0] = ch;
+        p[1] = 0;
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x0034eab8
