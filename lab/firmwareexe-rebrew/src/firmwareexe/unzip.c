@@ -3,15 +3,18 @@
 
 /* TU layout: minizip unzip.c consolidated home, -O0 (toml rows).
    Consolidation note: this file is the class-owned TU for upstream
-   unzip.c. The unzip.c bodies still bound in zip.c (unzOpen2
-   0x002a7ef8 / unzOpen2_64 0x002a7f3c / unzSetOffset64 0x002a9c38)
-   and the unzip.c wrappers still bound in lib_batch7_zlib_minizip.c
-   (unzOpen 0x002a7f90 / unzOpen64 0x002a7fac / unzOpenCurrentFile*
-   0x002a93d8..0x002a9420 / unzGetOffset 0x002a9c10 / unzSetOffset
-   0x002a9cb8) belong in this TU by .symtab VA contiguity (unzip.c
-   FILE block 0x002a6f9c..0x002a9c38) and share this file's -O0
-   flags; moving them requires rebrew source rehome on those rows,
-   which is out of scope for runs that may only edit this file.
+   unzip.c, VA-ordered 0x002a6fd0..0x002a9ce0. The unzip.c bodies still
+   bound in zip.c (unzOpen2 0x002a7ef8 / unzOpen2_64 0x002a7f3c /
+   unzSetOffset64 0x002a9c38) and the unzip.c wrappers still bound in
+   lib_batch7_zlib_minizip.c (unzOpen 0x002a7f90 / unzOpen64 0x002a7fac /
+   unzOpenCurrentFile* 0x002a93d8..0x002a9420 / unzGetOffset 0x002a9c10 /
+   unzSetOffset 0x002a9cb8) belong in this TU by .symtab VA contiguity
+   (unzip.c FILE block 0x002a6f9c..0x002a9c38) and share this file's -O0
+   flags; duplicating their ADDRESS anchors here conflicts with the
+   stored toml bindings (verified: rebrew test errors on anchor
+   conflict, and zip.c/lib_batch7 scans fail too), so a rebrew rehome
+   must move the toml rows and delete the sibling bodies atomically in
+   a run allowed to edit those files and rebrew-functions.toml.
    Bodies here stay VA-ordered (update_keys 0x002a6fd0..decrypt_byte
    0x002a9ce0; init_keys 0x002a7064, unz64local_getShort
    0x002a7118, unz64local_getLong 0x002a717c and
@@ -575,36 +578,6 @@ int unzStringFileNameCompare(const char *fileName1, const char *fileName2, int i
     return strcmpcasenosensitive_internal(fileName1, fileName2);
 }
 
-// ADDRESS: FIRMWAREEXE 0x002a995c
-unsigned long unzGetLocalExtrafield(unzFile file, void *buf, unsigned long size)
-{
-    unz64_s *s;
-    file_in_zip64_read_info_s *pfile_in_zip_read_info;
-    ZPOS64_T readSize;
-    unsigned long buf_size;
-
-    if (file == NULL)
-        return (unsigned long)UNZ_PARAMERROR;
-    s = (unz64_s *)file;
-    pfile_in_zip_read_info = s->pfile_in_zip_read;
-    if (pfile_in_zip_read_info == NULL)
-        return (unsigned long)UNZ_PARAMERROR;
-    readSize = (ZPOS64_T)pfile_in_zip_read_info->size_extrafield_local - pfile_in_zip_read_info->offset_extrafield_local;
-    if (buf == NULL)
-        return (unsigned long)readSize;
-    if (readSize < (ZPOS64_T)size)
-        buf_size = (unsigned long)readSize;
-    else
-        buf_size = size;
-    if (buf_size == 0)
-        return 0;
-    if (call_zseek64(&pfile_in_zip_read_info->zfile_func, pfile_in_zip_read_info->filestream, pfile_in_zip_read_info->compressed_size + pfile_in_zip_read_info->offset_extrafield_local, 0) != 0)
-        return (unsigned long)-1;
-    if ((*(pfile_in_zip_read_info->zfile_func.zfile_func64.zread_file))(pfile_in_zip_read_info->zfile_func.zfile_func64.opaque, pfile_in_zip_read_info->filestream, buf, buf_size) != buf_size)
-        return (unsigned long)-1;
-    return buf_size;
-}
-
 // ADDRESS: FIRMWAREEXE 0x002a7fc8
 int unzClose(unzFile file)
 {
@@ -656,274 +629,6 @@ static void unz64local_DosDateToTmuDate(ZPOS64_T ulDosDate, tm_unz *ptm)
     ptm->tm_min = (unsigned int)((ulDosDate & 0x7E0) / 0x20);
     ptm->tm_sec = (unsigned int)(2 * (ulDosDate & 0x1f));
 }
-
-// ADDRESS: FIRMWAREEXE 0x002a8870
-int unzGetCurrentFileInfo64(unzFile file, unz_file_info64 *file_info64, char *szFileName, unsigned long fileNameBufferSize, void *extraField, unsigned long extraFieldBufferSize, char *szComment, unsigned long commentBufferSize)
-{
-    return unz64local_GetCurrentFileInfoInternal(file, file_info64, NULL, szFileName, fileNameBufferSize, extraField, extraFieldBufferSize, szComment, commentBufferSize);
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a88a8
-int unzGetCurrentFileInfo(unzFile file, unz_file_info *file_info, char *filename, unsigned long size_filename, void *extrafield, unsigned long sizeExtrafield, char *comment, unsigned long sizeComment)
-{
-    int err;
-    unz_file_info64 file_info64;
-    err = unz64local_GetCurrentFileInfoInternal(file, &file_info64, NULL, filename, size_filename, extrafield, sizeExtrafield, comment, sizeComment);
-    if (err == UNZ_OK) {
-        if (file_info != NULL) {
-            file_info->version_made_by = file_info64.version_made_by;
-            file_info->version_needed = file_info64.version_needed;
-            file_info->flag_bits = file_info64.flag_bits;
-            file_info->compression_method = file_info64.compression_method;
-            file_info->dos_date = file_info64.dos_date;
-            file_info->crc = file_info64.crc;
-            file_info->size_filename = file_info64.size_filename;
-            file_info->size_extrafield = file_info64.size_extrafield;
-            file_info->size_comment = file_info64.size_comment;
-            file_info->disk_number_start = file_info64.disk_number_start;
-            file_info->internal_fa = file_info64.internal_fa;
-            file_info->external_fa = file_info64.external_fa;
-            file_info->modified_date = file_info64.modified_date;
-            file_info->compressed_size = (uLong)file_info64.compressed_size;
-            file_info->uncompressed_size = (uLong)file_info64.uncompressed_size;
-        }
-    }
-    return err;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a896c
-int unzGoToFirstFile(unzFile file)
-{
-    int err = 0;
-    unz64_s *s;
-    if (file == NULL)
-        return UNZ_PARAMERROR;
-    s = (unz64_s *)file;
-    s->pos_in_central_dir = s->offset_central_dir;
-    s->num_file = 0;
-    err = unz64local_GetCurrentFileInfoInternal(file, &s->cur_file_info, &s->cur_file_info_internal, NULL, NULL, 0, NULL, 0, NULL);
-    s->current_file_ok = (err == UNZ_OK) ? 1 : 0;
-    return err;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a89f0
-int unzGoToNextFile(unzFile file)
-{
-    int err;
-    unz64_s *s;
-    if (file == NULL)
-        return UNZ_PARAMERROR;
-    s = (unz64_s *)file;
-    if (!s->current_file_ok)
-        return UNZ_END_OF_LIST_OF_FILE;
-    if ((s->gi.number_entry != 0xffff) && ((s->num_file + 1) == s->gi.number_entry))
-        return UNZ_END_OF_LIST_OF_FILE;
-    s->pos_in_central_dir += s->cur_file_info.size_filename + s->cur_file_info.size_extrafield + s->cur_file_info.size_comment + 46;
-    s->num_file++;
-    err = unz64local_GetCurrentFileInfoInternal(file, &s->cur_file_info, &s->cur_file_info_internal, NULL, NULL, 0, NULL, 0, NULL);
-    s->current_file_ok = (err == UNZ_OK) ? 1 : 0;
-    return err;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a8c38
-int unzGetFilePos64(unzFile file, unz64_file_pos *file_pos)
-{
-    unz64_s *s;
-
-    if (file == NULL || file_pos == NULL)
-        return UNZ_PARAMERROR;
-    s = (unz64_s *)file;
-    if (!s->current_file_ok)
-        return UNZ_END_OF_LIST_OF_FILE;
-
-    file_pos->pos_in_zip_directory = s->pos_in_central_dir;
-    file_pos->num_of_file = s->num_file;
-
-    return UNZ_OK;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a8c8c
-int unzGetFilePos(unzFile file, unz64_file_pos32 *file_pos)
-{
-    int err;
-    unz64_file_pos file_pos64;
-    err = unzGetFilePos64(file, &file_pos64);
-    if (err == UNZ_OK) {
-        file_pos->pos_in_zip_directory = (unsigned long)file_pos64.pos_in_zip_directory;
-        file_pos->num_of_file = (unsigned long)file_pos64.num_of_file;
-    }
-    return err;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a8cc8
-int unzGoToFilePos64(unzFile file, unz64_file_pos *file_pos)
-{
-    int err;
-    unz64_s *s;
-    if ((file == NULL) || (file_pos == NULL))
-        return UNZ_PARAMERROR;
-    s = (unz64_s *)file;
-    s->pos_in_central_dir = file_pos->pos_in_zip_directory;
-    s->num_file = file_pos->num_of_file;
-    err = unz64local_GetCurrentFileInfoInternal(file, &s->cur_file_info, &s->cur_file_info_internal, NULL, NULL, 0, NULL, 0, NULL);
-    s->current_file_ok = (err == UNZ_OK) ? 1 : 0;
-    return err;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a8d4c
-int unzGoToFilePos(unzFile file, unz64_file_pos32 *file_pos)
-{
-    unz64_file_pos file_pos64;
-    if (file_pos == NULL)
-        return UNZ_PARAMERROR;
-    file_pos64.pos_in_zip_directory = file_pos->pos_in_zip_directory;
-    file_pos64.num_of_file = file_pos->num_of_file;
-    return unzGoToFilePos64(file, &file_pos64);
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a9448
-ZPOS64_T unzGetCurrentFileZStreamPos64(unzFile file)
-{
-    unz64_s *s = (unz64_s *)file;
-    if (file == NULL)
-        return 0;
-    file_in_zip64_read_info_s *pfile_in_zip_read_info = s->pfile_in_zip_read;
-    if (pfile_in_zip_read_info == NULL)
-        return 0;
-    return pfile_in_zip_read_info->pos_in_zipfile + pfile_in_zip_read_info->byte_before_the_zipfile;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a9890
-long unztell(unzFile file)
-{
-    unz64_s *s;
-    file_in_zip64_read_info_s *pfile_in_zip_read_info;
-    if (file == NULL)
-        return UNZ_PARAMERROR;
-    s = (unz64_s *)file;
-    pfile_in_zip_read_info = s->pfile_in_zip_read;
-
-    if (pfile_in_zip_read_info == NULL)
-        return UNZ_PARAMERROR;
-
-    return (long)pfile_in_zip_read_info->stream.total_out;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a98cc
-ZPOS64_T unztell64(unzFile file)
-{
-    unz64_s *s;
-    file_in_zip64_read_info_s *pfile_in_zip_read_info;
-    if (file == NULL)
-        return (ZPOS64_T)-1;
-    s = (unz64_s *)file;
-    pfile_in_zip_read_info = s->pfile_in_zip_read;
-
-    if (pfile_in_zip_read_info == NULL)
-        return (ZPOS64_T)-1;
-
-    return pfile_in_zip_read_info->total_out_64;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a9914
-int unzeof(unzFile file)
-{
-    unz64_s *s;
-    file_in_zip64_read_info_s *pfile_in_zip_read_info;
-    if (file == NULL)
-        return UNZ_PARAMERROR;
-    s = (unz64_s *)file;
-    pfile_in_zip_read_info = s->pfile_in_zip_read;
-
-    if (pfile_in_zip_read_info == NULL)
-        return UNZ_PARAMERROR;
-
-    if (pfile_in_zip_read_info->rest_read_uncompressed == 0)
-        return 1;
-    else
-        return 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a9a40
-int unzCloseCurrentFile(unzFile file)
-{
-    int err;
-    unz64_s *s;
-    file_in_zip64_read_info_s *pfile_in_zip_read_info;
-    err = UNZ_OK;
-    if (file == NULL)
-        return UNZ_PARAMERROR;
-    s = (unz64_s *)file;
-    pfile_in_zip_read_info = s->pfile_in_zip_read;
-    if (pfile_in_zip_read_info == NULL)
-        return UNZ_PARAMERROR;
-    if (pfile_in_zip_read_info->rest_read_uncompressed == 0) {
-        if (!pfile_in_zip_read_info->raw) {
-            if (pfile_in_zip_read_info->crc32 != pfile_in_zip_read_info->crc32_expected) {
-                err = UNZ_CRCERROR;
-            }
-        }
-    }
-    if (pfile_in_zip_read_info->read_buffer != NULL) {
-        free(pfile_in_zip_read_info->read_buffer);
-    }
-    pfile_in_zip_read_info->read_buffer = NULL;
-    if (pfile_in_zip_read_info->inflate_init == 8) {
-        inflateEnd(&pfile_in_zip_read_info->stream);
-    }
-    pfile_in_zip_read_info->inflate_init = 0;
-    if (pfile_in_zip_read_info != NULL) {
-        free(pfile_in_zip_read_info);
-    }
-    s->pfile_in_zip_read = NULL;
-    return err;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a9ae4
-unsigned long unzGetGlobalComment(unzFile file, char *comment, unsigned long commentSize)
-{
-    unz64_s *s;
-    unsigned long commentSize2;
-    if (file == NULL)
-        return (unsigned long)UNZ_PARAMERROR;
-    s = (unz64_s *)file;
-    commentSize2 = commentSize;
-    if (s->gi.size_comment < commentSize2) {
-        commentSize2 = s->gi.size_comment;
-    }
-    if (call_zseek64(&s->zfile_func64, s->filestream, s->central_pos + 22, 0) != 0) {
-        return (unsigned long)-1;
-    }
-    if (commentSize2 != 0) {
-        *(comment) = 0;
-        if ((*(s->zfile_func64.zfile_func64.zread_file))(s->zfile_func64.zfile_func64.opaque, s->filestream, comment, commentSize2) != commentSize2) {
-            return (unsigned long)-1;
-        }
-    }
-    if ((comment != NULL) && (s->gi.size_comment < commentSize)) {
-        *(comment + s->gi.size_comment) = 0;
-    }
-    return commentSize2;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002a9b90
-ZPOS64_T unzGetOffset64(unzFile file)
-{
-    unz64_s *s;
-    if (file == NULL)
-        return 0;
-    s = (unz64_s *)file;
-    if (!s->current_file_ok)
-        return 0;
-    if (s->gi.number_entry != 0) {
-        if (s->gi.number_entry != 0xffff) {
-            if (s->num_file == s->gi.number_entry)
-                return 0;
-        }
-    }
-    return s->pos_in_central_dir;
-}
-
 
 // ADDRESS: FIRMWAREEXE 0x002a8164
 // SYMBOL: unz64local_GetCurrentFileInfoInternal
@@ -1109,6 +814,130 @@ int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_i
     return err;
 }
 
+// ADDRESS: FIRMWAREEXE 0x002a8870
+int unzGetCurrentFileInfo64(unzFile file, unz_file_info64 *file_info64, char *szFileName, unsigned long fileNameBufferSize, void *extraField, unsigned long extraFieldBufferSize, char *szComment, unsigned long commentBufferSize)
+{
+    return unz64local_GetCurrentFileInfoInternal(file, file_info64, NULL, szFileName, fileNameBufferSize, extraField, extraFieldBufferSize, szComment, commentBufferSize);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a88a8
+int unzGetCurrentFileInfo(unzFile file, unz_file_info *file_info, char *filename, unsigned long size_filename, void *extrafield, unsigned long sizeExtrafield, char *comment, unsigned long sizeComment)
+{
+    int err;
+    unz_file_info64 file_info64;
+    err = unz64local_GetCurrentFileInfoInternal(file, &file_info64, NULL, filename, size_filename, extrafield, sizeExtrafield, comment, sizeComment);
+    if (err == UNZ_OK) {
+        if (file_info != NULL) {
+            file_info->version_made_by = file_info64.version_made_by;
+            file_info->version_needed = file_info64.version_needed;
+            file_info->flag_bits = file_info64.flag_bits;
+            file_info->compression_method = file_info64.compression_method;
+            file_info->dos_date = file_info64.dos_date;
+            file_info->crc = file_info64.crc;
+            file_info->size_filename = file_info64.size_filename;
+            file_info->size_extrafield = file_info64.size_extrafield;
+            file_info->size_comment = file_info64.size_comment;
+            file_info->disk_number_start = file_info64.disk_number_start;
+            file_info->internal_fa = file_info64.internal_fa;
+            file_info->external_fa = file_info64.external_fa;
+            file_info->modified_date = file_info64.modified_date;
+            file_info->compressed_size = (uLong)file_info64.compressed_size;
+            file_info->uncompressed_size = (uLong)file_info64.uncompressed_size;
+        }
+    }
+    return err;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a896c
+int unzGoToFirstFile(unzFile file)
+{
+    int err = 0;
+    unz64_s *s;
+    if (file == NULL)
+        return UNZ_PARAMERROR;
+    s = (unz64_s *)file;
+    s->pos_in_central_dir = s->offset_central_dir;
+    s->num_file = 0;
+    err = unz64local_GetCurrentFileInfoInternal(file, &s->cur_file_info, &s->cur_file_info_internal, NULL, NULL, 0, NULL, 0, NULL);
+    s->current_file_ok = (err == UNZ_OK) ? 1 : 0;
+    return err;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a89f0
+int unzGoToNextFile(unzFile file)
+{
+    int err;
+    unz64_s *s;
+    if (file == NULL)
+        return UNZ_PARAMERROR;
+    s = (unz64_s *)file;
+    if (!s->current_file_ok)
+        return UNZ_END_OF_LIST_OF_FILE;
+    if ((s->gi.number_entry != 0xffff) && ((s->num_file + 1) == s->gi.number_entry))
+        return UNZ_END_OF_LIST_OF_FILE;
+    s->pos_in_central_dir += s->cur_file_info.size_filename + s->cur_file_info.size_extrafield + s->cur_file_info.size_comment + 46;
+    s->num_file++;
+    err = unz64local_GetCurrentFileInfoInternal(file, &s->cur_file_info, &s->cur_file_info_internal, NULL, NULL, 0, NULL, 0, NULL);
+    s->current_file_ok = (err == UNZ_OK) ? 1 : 0;
+    return err;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a8c38
+int unzGetFilePos64(unzFile file, unz64_file_pos *file_pos)
+{
+    unz64_s *s;
+
+    if (file == NULL || file_pos == NULL)
+        return UNZ_PARAMERROR;
+    s = (unz64_s *)file;
+    if (!s->current_file_ok)
+        return UNZ_END_OF_LIST_OF_FILE;
+
+    file_pos->pos_in_zip_directory = s->pos_in_central_dir;
+    file_pos->num_of_file = s->num_file;
+
+    return UNZ_OK;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a8c8c
+int unzGetFilePos(unzFile file, unz64_file_pos32 *file_pos)
+{
+    int err;
+    unz64_file_pos file_pos64;
+    err = unzGetFilePos64(file, &file_pos64);
+    if (err == UNZ_OK) {
+        file_pos->pos_in_zip_directory = (unsigned long)file_pos64.pos_in_zip_directory;
+        file_pos->num_of_file = (unsigned long)file_pos64.num_of_file;
+    }
+    return err;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a8cc8
+int unzGoToFilePos64(unzFile file, unz64_file_pos *file_pos)
+{
+    int err;
+    unz64_s *s;
+    if ((file == NULL) || (file_pos == NULL))
+        return UNZ_PARAMERROR;
+    s = (unz64_s *)file;
+    s->pos_in_central_dir = file_pos->pos_in_zip_directory;
+    s->num_file = file_pos->num_of_file;
+    err = unz64local_GetCurrentFileInfoInternal(file, &s->cur_file_info, &s->cur_file_info_internal, NULL, NULL, 0, NULL, 0, NULL);
+    s->current_file_ok = (err == UNZ_OK) ? 1 : 0;
+    return err;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a8d4c
+int unzGoToFilePos(unzFile file, unz64_file_pos32 *file_pos)
+{
+    unz64_file_pos file_pos64;
+    if (file_pos == NULL)
+        return UNZ_PARAMERROR;
+    file_pos64.pos_in_zip_directory = file_pos->pos_in_zip_directory;
+    file_pos64.num_of_file = file_pos->num_of_file;
+    return unzGoToFilePos64(file, &file_pos64);
+}
+
 // ADDRESS: FIRMWAREEXE 0x002a8d90
 // SYMBOL: unz64local_CheckCurrentFileCoherencyHeader
 static int unz64local_CheckCurrentFileCoherencyHeader(unz64_s *s, unsigned long *size_filename_local, ZPOS64_T *compressed_size, unsigned long *size_extrafield_local)
@@ -1187,6 +1016,178 @@ static int unz64local_CheckCurrentFileCoherencyHeader(unz64_s *s, unsigned long 
     return err;
 }
 
+// ADDRESS: FIRMWAREEXE 0x002a9448
+ZPOS64_T unzGetCurrentFileZStreamPos64(unzFile file)
+{
+    unz64_s *s = (unz64_s *)file;
+    if (file == NULL)
+        return 0;
+    file_in_zip64_read_info_s *pfile_in_zip_read_info = s->pfile_in_zip_read;
+    if (pfile_in_zip_read_info == NULL)
+        return 0;
+    return pfile_in_zip_read_info->pos_in_zipfile + pfile_in_zip_read_info->byte_before_the_zipfile;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a9890
+long unztell(unzFile file)
+{
+    unz64_s *s;
+    file_in_zip64_read_info_s *pfile_in_zip_read_info;
+    if (file == NULL)
+        return UNZ_PARAMERROR;
+    s = (unz64_s *)file;
+    pfile_in_zip_read_info = s->pfile_in_zip_read;
+
+    if (pfile_in_zip_read_info == NULL)
+        return UNZ_PARAMERROR;
+
+    return (long)pfile_in_zip_read_info->stream.total_out;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a98cc
+ZPOS64_T unztell64(unzFile file)
+{
+    unz64_s *s;
+    file_in_zip64_read_info_s *pfile_in_zip_read_info;
+    if (file == NULL)
+        return (ZPOS64_T)-1;
+    s = (unz64_s *)file;
+    pfile_in_zip_read_info = s->pfile_in_zip_read;
+
+    if (pfile_in_zip_read_info == NULL)
+        return (ZPOS64_T)-1;
+
+    return pfile_in_zip_read_info->total_out_64;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a9914
+int unzeof(unzFile file)
+{
+    unz64_s *s;
+    file_in_zip64_read_info_s *pfile_in_zip_read_info;
+    if (file == NULL)
+        return UNZ_PARAMERROR;
+    s = (unz64_s *)file;
+    pfile_in_zip_read_info = s->pfile_in_zip_read;
+
+    if (pfile_in_zip_read_info == NULL)
+        return UNZ_PARAMERROR;
+
+    if (pfile_in_zip_read_info->rest_read_uncompressed == 0)
+        return 1;
+    else
+        return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a995c
+unsigned long unzGetLocalExtrafield(unzFile file, void *buf, unsigned long size)
+{
+    unz64_s *s;
+    file_in_zip64_read_info_s *pfile_in_zip_read_info;
+    ZPOS64_T readSize;
+    unsigned long buf_size;
+
+    if (file == NULL)
+        return (unsigned long)UNZ_PARAMERROR;
+    s = (unz64_s *)file;
+    pfile_in_zip_read_info = s->pfile_in_zip_read;
+    if (pfile_in_zip_read_info == NULL)
+        return (unsigned long)UNZ_PARAMERROR;
+    readSize = (ZPOS64_T)pfile_in_zip_read_info->size_extrafield_local - pfile_in_zip_read_info->offset_extrafield_local;
+    if (buf == NULL)
+        return (unsigned long)readSize;
+    if (readSize < (ZPOS64_T)size)
+        buf_size = (unsigned long)readSize;
+    else
+        buf_size = size;
+    if (buf_size == 0)
+        return 0;
+    if (call_zseek64(&pfile_in_zip_read_info->zfile_func, pfile_in_zip_read_info->filestream, pfile_in_zip_read_info->compressed_size + pfile_in_zip_read_info->offset_extrafield_local, 0) != 0)
+        return (unsigned long)-1;
+    if ((*(pfile_in_zip_read_info->zfile_func.zfile_func64.zread_file))(pfile_in_zip_read_info->zfile_func.zfile_func64.opaque, pfile_in_zip_read_info->filestream, buf, buf_size) != buf_size)
+        return (unsigned long)-1;
+    return buf_size;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a9a40
+int unzCloseCurrentFile(unzFile file)
+{
+    int err;
+    unz64_s *s;
+    file_in_zip64_read_info_s *pfile_in_zip_read_info;
+    err = UNZ_OK;
+    if (file == NULL)
+        return UNZ_PARAMERROR;
+    s = (unz64_s *)file;
+    pfile_in_zip_read_info = s->pfile_in_zip_read;
+    if (pfile_in_zip_read_info == NULL)
+        return UNZ_PARAMERROR;
+    if (pfile_in_zip_read_info->rest_read_uncompressed == 0) {
+        if (!pfile_in_zip_read_info->raw) {
+            if (pfile_in_zip_read_info->crc32 != pfile_in_zip_read_info->crc32_expected) {
+                err = UNZ_CRCERROR;
+            }
+        }
+    }
+    if (pfile_in_zip_read_info->read_buffer != NULL) {
+        free(pfile_in_zip_read_info->read_buffer);
+    }
+    pfile_in_zip_read_info->read_buffer = NULL;
+    if (pfile_in_zip_read_info->inflate_init == 8) {
+        inflateEnd(&pfile_in_zip_read_info->stream);
+    }
+    pfile_in_zip_read_info->inflate_init = 0;
+    if (pfile_in_zip_read_info != NULL) {
+        free(pfile_in_zip_read_info);
+    }
+    s->pfile_in_zip_read = NULL;
+    return err;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a9ae4
+unsigned long unzGetGlobalComment(unzFile file, char *comment, unsigned long commentSize)
+{
+    unz64_s *s;
+    unsigned long commentSize2;
+    if (file == NULL)
+        return (unsigned long)UNZ_PARAMERROR;
+    s = (unz64_s *)file;
+    commentSize2 = commentSize;
+    if (s->gi.size_comment < commentSize2) {
+        commentSize2 = s->gi.size_comment;
+    }
+    if (call_zseek64(&s->zfile_func64, s->filestream, s->central_pos + 22, 0) != 0) {
+        return (unsigned long)-1;
+    }
+    if (commentSize2 != 0) {
+        *(comment) = 0;
+        if ((*(s->zfile_func64.zfile_func64.zread_file))(s->zfile_func64.zfile_func64.opaque, s->filestream, comment, commentSize2) != commentSize2) {
+            return (unsigned long)-1;
+        }
+    }
+    if ((comment != NULL) && (s->gi.size_comment < commentSize)) {
+        *(comment + s->gi.size_comment) = 0;
+    }
+    return commentSize2;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a9b90
+ZPOS64_T unzGetOffset64(unzFile file)
+{
+    unz64_s *s;
+    if (file == NULL)
+        return 0;
+    s = (unz64_s *)file;
+    if (!s->current_file_ok)
+        return 0;
+    if (s->gi.number_entry != 0) {
+        if (s->gi.number_entry != 0xffff) {
+            if (s->num_file == s->gi.number_entry)
+                return 0;
+        }
+    }
+    return s->pos_in_central_dir;
+}
 
 // ADDRESS: FIRMWAREEXE 0x002a9ce0
 // SYMBOL: decrypt_byte
@@ -1199,4 +1200,3 @@ static int decrypt_byte(unsigned long *pkeys, const unsigned long *pcrc_32_tab)
     temp = ((unsigned)(*(pkeys + 2)) & 0xffff) | 2;
     return (int)(((temp * (temp ^ 1)) >> 8) & 0xff);
 }
-
