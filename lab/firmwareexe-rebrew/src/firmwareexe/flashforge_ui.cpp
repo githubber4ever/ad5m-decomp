@@ -206,7 +206,13 @@ public:
     // Sub-object types (QList/vector/QString there) are not spelled
     // here (bodies touch only the +0x44.. arrays); byte spans only
     // via named pads, offsets/sizes identical.
-    uint8_t pad0[0x14];
+    // QWidgetBase vptr (+0x00..0x03) + pad0[0x10] makes the QDialog
+    // head 0x14B total (stock _ZTI12ShowFileList base _ZTI7QDialog);
+    // pad0[0x14] here shifted every head member +4 (m_selectedList
+    // +0x18, ui slot swallowed at +0x44) while the +0x44 arrays
+    // still landed right by coincidence. Head now matches canonical
+    // ff_batch11_print_wifi.cpp offsets; accessed arrays unchanged.
+    uint8_t pad0[0x10];
     uint8_t m_selectedList[4]; // +0x14 (QList<QString> there)
     uint8_t pad18[0x20 - 0x18];
     uint8_t m_queue[12];       // +0x20 (std::vector there)
@@ -217,6 +223,7 @@ public:
     uint8_t pad34[4];          // +0x34..+0x37
     uint8_t m_curPath[4];      // +0x38 (QString there)
     uint8_t pad3c[4];          // +0x3c..+0x3f
+    uint8_t *ui;               // +0x40 (Ui_ShowFileList* there)
     // Canonical per ff_batch11_print_wifi.cpp / ff_batch7_app.cpp
     // ShowFileList (QDialog-derived, ui at +0x40): m_clickBtns
     // QPushButton* +0x44, m_bgFrames QWidget* +0x5c, m_checkBox
