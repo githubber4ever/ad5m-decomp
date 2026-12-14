@@ -32,6 +32,12 @@ public:
 
 class QWidget : public QObject, public QPaintDevice {
 public:
+    // Qt 4.8.6 qwidget.h:815 sole private member after the bases.
+    // Declared (not accessed in this TU) so the stub models the real
+    // QWidget fragment; QPaintDevice base stays at +8, data follows
+    // at +0x0c per qwidget.h order. Thunk codegen emits only the
+    // _ZThn8_ adjusters, so this does not perturb them.
+    void *data; // QWidgetData *data (qwidget.h:815)
     virtual ~QWidget();
 };
 

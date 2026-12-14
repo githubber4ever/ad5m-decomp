@@ -153,6 +153,9 @@ bool regex_search(const std::basic_string<charT, ST, SA> &s,
 
 namespace ffsdk {
 
+struct DeviceEvent; // ffsdk::DeviceEvent (ffsdk.cpp); param type of
+                    // CommServer::notifyDeviceRemoved @0x27284c below.
+
 // ffsdk (-O0) classes consolidated in VA order: CommServer.cpp, FileManager.cpp,
 // NetworkServer.cpp, NetworkSocket.cpp, Utils.cpp, ZipImpl.cpp. All class
 // declarations hoisted above implementations; impl order follows .symtab VA.
@@ -330,6 +333,12 @@ public:
     virtual int stop() = 0;
     CommMode mode() const;
     void setMode(CommMode m);
+    // setListener @0x2725dc (_ZN5ffsdk10CommServer11setListenerEPNS0_12CommListenerE,
+    // ffsdk.cpp) stores m_listener (+0x0c); notifyDeviceRemoved @0x27284c
+    // (ff_batch8_ffsdk.cpp) calls CommListener::deviceEvent. Decl-only
+    // here: no body anchored in this TU, member names do not mangle.
+    void setListener(CommListener *listener);
+    void notifyDeviceRemoved(const DeviceEvent &event);
     void notifyListener(const char *data, int len);
     void notifyListener(const std::string &type, int code, const std::string &param, std::string &resp);
     static bool parseCommand(const std::string &cmd, std::string &type, int &code, std::string &param);
@@ -356,7 +365,12 @@ public:
     virtual int start();
     virtual int stop();
     int startup();
-    unsigned int maxConnection();
+    // Canonical per ffsdk.cpp/ff_batch8_ffsdk2.cpp: setMaxConnection
+    // @0x279094 (_ZN5ffsdk13NetworkServer16setMaxConnectionEi) stores
+    // m_backlog (+0x20), maxConnection @0x2790ac returns it as int.
+    // Return type is not mangled; decl-only here (bodies in ffsdk.cpp).
+    void setMaxConnection(int n);
+    int maxConnection();
     static unsigned int crc32(const char *data, int len);
     // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808, GLOBAL OBJECT
     // 1024B .bss (symtab): decl only here (definition in

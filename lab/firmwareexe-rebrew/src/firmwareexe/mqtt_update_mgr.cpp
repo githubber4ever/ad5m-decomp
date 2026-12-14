@@ -12,6 +12,9 @@
 // here as a one-line forwarder to MQTTAsync_isConnected) — not a
 // first-party row in this TU; keep its LIBRARY tags out of this file.
 class QObject;
+class QString; // QtCore QString (real header in sibling -O2 TUs); only
+               // named in UpdateManager::versionDetail decl below, never
+               // sized/accessed here, so no stub body is needed.
 
 struct QMetaObject {
     enum Call {
@@ -236,6 +239,18 @@ public:
 // 320B per readelf -sW): trailing "\0\0" is spelled "\0" here so
 // the compiler-added terminator supplies the final empty-string
 // NUL; emitted bytes are identical to .rodata, no 321st byte.
+// MqttMgrRegInfo (app_client.cpp canonical struct): regType +0x00,
+// groups vector +0x04, teamId +0x08, teamRegTime +0x0c,
+// teamLoginName std::string +0x10. Param type in .symtab mangling
+// _ZN11MqttManager10setRegInfoERK14MqttMgrRegInfo @0x3e489.
+struct MqttMgrRegInfo {
+    int regType;                        // +0x00
+    std::vector<std::string> groups;    // +0x04
+    std::string teamId;                 // +0x08
+    long teamRegTime;                   // +0x0c
+    std::string teamLoginName;          // +0x10
+};
+
 static const char qt_meta_stringdata_MqttManager[320] =
     "MqttManager\0\0sigMqttConnected()\0sigMqttDisconnected()\0"
     "sigMqttLoginFailed()\0sigLogouted()\0sigUpdateMsg()\0"
@@ -258,6 +273,21 @@ public:
 
     void subscribeTopics();
     void doConnectMqttInThread();
+    // Remaining ordinary methods per .symtab (bodies in mqtt_manager.cpp;
+    // app_client.cpp canonical decls). Decl-only here so this TU's
+    // MqttManager spelling matches the full class surface: names/types
+    // from mangled signatures, no body anchored in this TU.
+    void getRegInfo();
+    void setRegInfo(const MqttMgrRegInfo &info);
+    void buildConnectOptions();
+    void startConnectMqttAsync();
+    void mqttInit(const std::string &a, const std::string &b);
+    void mqttLogin();
+    void mqttLogout();
+    void sendTeamDataMsg(const std::string &msg);
+    void handleRecvMsg(const std::string &a, const std::string &b);
+    void getMqttConnectInfo();
+    void stopConnectMqtt();
 
     bool getMqttCntStatus();
     void onReconnectedSuccess();
@@ -402,6 +432,17 @@ int MqttManager::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 // Full 85B literal per .rodata above (incl. trailing empty string).
 // Explicit [85]: see MqttManager note (binary
 // _ZL32qt_meta_stringdata_UpdateManager is 85B).
+// current_version (ff_batch9_struct_dtors.cpp canonical 5-string struct,
+// dtor _ZN15current_versionD1Ev @0x60588): checkUpdate(current_version&)
+// @0x15496c param type. Decl-only here (complete type for the decl below).
+struct current_version {
+    std::string s_0; // +0x00
+    std::string s_1; // +0x04
+    std::string s_2; // +0x08
+    std::string s_3; // +0x0c
+    std::string s_4; // +0x10
+};
+
 static const char qt_meta_stringdata_UpdateManager[85] =
     "UpdateManager\0\0sig_findNewVersion()\0sig_isTheLatestVersion()\0"
     "sig_upgradeCompleted()\0";
@@ -464,6 +505,22 @@ public:
     void getCurrentPacketDownloadProgress(ffupserver::PackageType &type, int &progress);
     void getPackageUpdateInfo(ffupserver::PackageUpdateInfo &info);
     int startInstallUpdatePackets();
+    // Remaining ordinary methods per .symtab (bodies in
+    // ff_batch9_final_o2.cpp/ff_batch10_net_cloud.cpp/update_manager.cpp).
+    // Decl-only here: signatures from mangled names so this TU's
+    // UpdateManager spelling matches the full class surface.
+    void checkUpdate(current_version &ver);
+    void buildUpdateDescription(const ffupserver::PackageUpdateInfo &info, bool flag);
+    void versionDetail(const QString &version, int &major, std::string &minor, std::string &patch);
+    void downloadProgressCB(ffupserver::PackageType type, double dlTotal, double dlNow);
+    void checkCB(ffupserver::PackageUpdateInfo info);
+    void downloadLatestVersion();
+    void startCheckUpdatePthread();
+    int checkUpdateFromUpdateSever();
+    int getFileMD5SUM(std::string &path, std::string &md5);
+    int checkPacketDamage(std::string &path, std::string &expectedMd5);
+    void checkAllPacketDamage();
+    void downloadFinishedCB(int code, const std::string &msg);
 
     void sig_findNewVersion();
     void sig_isTheLatestVersion();

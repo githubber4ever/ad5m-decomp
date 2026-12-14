@@ -367,6 +367,12 @@ public:
 class NetworkHot : public QDialog { // _ZTI base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
+    // Signal index 0 per qt_meta_data_NetworkHot (apThreadEnd @0x26afb8,
+    // _ZN10NetworkHot11apThreadEndEv; emitter in moc_ui_signals.cpp).
+    // Decl-only naming the signal slot 0 (case 0 below keeps the stock
+    // inline-activate shape; calling it here inlined the emitter and
+    // shrank this metacall, verified). Slots remain 1..4 as in stock.
+    void apThreadEnd();
     void on_hidePasswd_pressed();
     void receiveData(QString data);
     void on_switchHot_clicked();
@@ -703,6 +709,12 @@ void GlobalDomainManager::sigDomainChanged(std::string _t1)
 class ExtruderTypeInfo : public QDialog { // _ZTI base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
+    // Signal index 0 per qt_meta_data_ExtruderTypeInfo (confirmTypeInfo
+    // (QString) @0x270274, _ZN16ExtruderTypeInfo15confirmTypeInfoE7QString;
+    // emitter in moc_ui_signals.cpp). Decl-only here: case 0 below keeps
+    // the stock inline-activate shape, so calling it must not inline
+    // the emitter body into this metacall (cf. NetworkHot apThreadEnd).
+    void confirmTypeInfo(QString _t1);
     void on_toolButton_clicked();
     void on_btnType1_pressed();
     void on_btnType2_pressed();
