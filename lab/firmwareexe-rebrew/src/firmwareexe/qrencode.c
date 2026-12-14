@@ -83,6 +83,8 @@ typedef struct {
 
 // ADDRESS: FIRMWAREEXE 0x002d30cc
 // SYMBOL: FrameFiller_next
+// Upstream libqrencode 4.0.2 spells this static; external here so
+// rebrew binds the 0x002d30cc definition.
 unsigned char *FrameFiller_next(FrameFiller *filler)
 {
     unsigned char *p;

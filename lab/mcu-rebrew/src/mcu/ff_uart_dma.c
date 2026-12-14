@@ -343,6 +343,9 @@ void UART4_IRQHandler(void) {
             ff_tvoc_value = (uint16_t)(((uint16_t)uart4_rx_buf[4] << 8) + uart4_rx_buf[5]);
         }
         memset(uart4_rx_buf, 0, 9);
+        /* Stock reloads 50 (UART5 RX size) into the 9-byte UART4 RX
+         * channel; circular DMA wraps in the 9B buffer, matching
+         * firmware 0x080055e6. Do not "fix" to 9 without re-matching. */
         DMA_SetCurrDataCounter(DMA2_CH3, 50);
         (void)UART4->STS;
         (void)UART4->DAT;

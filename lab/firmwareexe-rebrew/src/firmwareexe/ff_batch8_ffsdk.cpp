@@ -26,6 +26,11 @@
 // (23 of 27 anchors test). Bodies compile to stored sizes at -O0;
 // unskip via `rebrew source binding rebind` (metadata-side fix, not a
 // source change; cf. ff_batch8_o0_extra.cpp/ff_batch8_structs.cpp).
+// Verified 2026-12-14: rebind/rehome dry-runs fail with "does not
+// define <stored-name>" (anchor parser derives names from SYMBOLs,
+// never suffixed toml names); only a toml name edit via rebrew
+// metadata CLI (outside this TU) unskips them. Adding suffixed
+// overloads here would emit extra symbols and break the byte match.
 // FileHandle ctor/handle/autoClose/setAutoClose (0x002a2cec/0x002a2d38/
 // 0x002a2d50/0x002a2d68) are anchored only in ffsdk_file_handle.cpp
 // (same -O0 flags); this TU anchors only ~FileHandle 0x002a2d14.

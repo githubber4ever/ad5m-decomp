@@ -16,7 +16,7 @@ def _primary_root():
     try:
         common = (ROOT / subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
-            stderr=subprocess.DEVNULL).strip()).resolve()
+            stderr=subprocess.DEVNULL, timeout=10).strip()).resolve()
     except Exception:
         return None
     primary = common.parent

@@ -86,9 +86,10 @@ def _sparse_files_identical(path_a: Path, path_b: Path) -> bool:
     if size_a != size_b:
         return False
 
-    fd_a = os.open(path_a, os.O_RDONLY)
+    fd_a = None
     fd_b = None
     try:
+        fd_a = os.open(path_a, os.O_RDONLY)
         fd_b = os.open(path_b, os.O_RDONLY)
         ext_a = _iter_data_extents(fd_a, size_a)
         ext_b = _iter_data_extents(fd_b, size_b)
@@ -132,7 +133,8 @@ def _sparse_files_identical(path_a: Path, path_b: Path) -> bool:
                 cur += n
         return True
     finally:
-        os.close(fd_a)
+        if fd_a is not None:
+            os.close(fd_a)
         if fd_b is not None:
             os.close(fd_b)
 
