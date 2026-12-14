@@ -32,16 +32,18 @@ def main():
     layout = json.loads((here / "kernel-layout.json").read_text())
     report = rebuild.verify(layout, args.first, args.reference)
     rebuild.verify(layout, args.second, args.reference)
-    assert (args.first / "kernel.elf").read_bytes() == (
+    if (args.first / "kernel.elf").read_bytes() != (
         args.second / "kernel.elf"
-    ).read_bytes()
+    ).read_bytes():
+        raise AssertionError("two independent builds are not byte-identical")
     checks = ["two independent builds are byte-identical"]
 
     def reject(candidate_layout, directory, message):
         try:
             rebuild.verify(candidate_layout, directory, args.reference)
         except ValueError as exc:
-            assert message in str(exc), str(exc)
+            if message not in str(exc):
+                raise AssertionError(str(exc)) from exc
         else:
             raise AssertionError("invalid component accepted")
 
@@ -64,7 +66,8 @@ def main():
             match = next(
                 (s for s in sections if s[0] <= address < s[0] + s[1]), None
             )
-            assert match is not None, f"no alloc section contains range {row['name']}"
+            if match is None:
+                raise AssertionError(f"no alloc section contains range {row['name']}")
             start, _, offset = match
             data = bytearray(original)
             data[offset + address - start] ^= 1

@@ -27,7 +27,8 @@ def main() -> None:
 
     here = Path(__file__).resolve().parent
     spec = importlib.util.spec_from_file_location("dsp_rebuild", here / "rebuild-dsp.py")
-    assert spec is not None and spec.loader is not None
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load rebuild-dsp.py from {here}")
     rebuild = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rebuild)
 
@@ -62,7 +63,8 @@ def main() -> None:
                 reference_part=ref_part if check_part else None,
             )
         except ValueError as exc:
-            assert expected_msg in str(exc), str(exc)
+            if expected_msg not in str(exc):
+                raise AssertionError(str(exc)) from exc
         else:
             raise AssertionError(f"invalid output unexpectedly accepted (expected {expected_msg!r})")
 
