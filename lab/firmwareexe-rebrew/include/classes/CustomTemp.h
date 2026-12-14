@@ -194,6 +194,13 @@ public:
     //   CustomTemp::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
 typedef char CustomTemp_ui_at_0x14[__builtin_offsetof(CustomTemp, ui) == 0x14 ? 1 : -1];
 typedef char CustomTemp_maxTemp_at_0x18[__builtin_offsetof(CustomTemp, m_maxTemp) == 0x18 ? 1 : -1];
 typedef char CustomTemp_minTemp_at_0x1c[__builtin_offsetof(CustomTemp, m_minTemp) == 0x1c ? 1 : -1];

@@ -278,6 +278,13 @@ public:
     //   NetworkWifi::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
 typedef char NetworkWifi_ui_at_0x14[__builtin_offsetof(NetworkWifi, ui) == 0x14 ? 1 : -1];
 typedef char NetworkWifi_statusCache_at_0x24[__builtin_offsetof(NetworkWifi, m_wifiStationStatusCache) == 0x24 ? 1 : -1];
 typedef char NetworkWifi_info_at_0x3c[__builtin_offsetof(NetworkWifi, m_info) == 0x3c ? 1 : -1];

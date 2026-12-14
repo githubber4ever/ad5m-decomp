@@ -96,6 +96,13 @@ public:
     //   HotPlug::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
 typedef char HotPlug_thread_at_0x08[__builtin_offsetof(HotPlug, m_thread) == 0x08 ? 1 : -1];
 typedef char HotPlug_devName_at_0x0c[__builtin_offsetof(HotPlug, m_devName) == 0x0c ? 1 : -1];
 typedef char HotPlug_size_10[sizeof(HotPlug) == 0x10 ? 1 : -1];

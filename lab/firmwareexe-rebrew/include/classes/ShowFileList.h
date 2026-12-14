@@ -333,6 +333,13 @@ public:
     //   ShowFileList::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
 typedef char ShowFileList_fromWhere_at_0x2c[__builtin_offsetof(ShowFileList, m_fromWhere) == 0x2c ? 1 : -1];
 typedef char ShowFileList_ui_at_0x40[__builtin_offsetof(ShowFileList, ui) == 0x40 ? 1 : -1];
 typedef char ShowFileList_curPath_at_0x38[__builtin_offsetof(ShowFileList, m_curPath) == 0x38 ? 1 : -1];
