@@ -437,20 +437,27 @@ public:
     // No data member attested in any TU (ffsdk.cpp ZipImpl ctor is
     // empty; ff_batch10_o0_sdk.cpp / ff_batch9_o0_sdk2.cpp declare
     // only methods). Keep empty-class spelling, not a guessed field.
+    // compress/uncompress return int, not bool (was bool here):
+    // defining TUs return -1/ret (ff_batch10_o0_sdk.cpp
+    // ZipImpl::compress @0x27c2c4, ff_batch9_o0_sdk.cpp
+    // ZipImpl::uncompress @0x27c450); stock Zip::compress
+    // @0x27c12c returns ZipImpl::compress's r0 verbatim (no
+    // bool conversion). Return type is not mangled, so the bool
+    // spelling passed RELOC while changing caller-visible values.
     ZipImpl();
-    bool compress(const std::string &src, const std::string &dst, const std::string &pwd);
-    bool uncompress(const std::string &src, const std::string &dst, const std::string &pwd);
+    int compress(const std::string &src, const std::string &dst, const std::string &pwd);
+    int uncompress(const std::string &src, const std::string &dst, const std::string &pwd);
 };
 
 class Zip {
 public:
-    static bool compress(const std::string &src, const std::string &dst, const std::string &pwd);
-    static bool uncompress(const std::string &src, const std::string &dst, const std::string &pwd);
+    static int compress(const std::string &src, const std::string &dst, const std::string &pwd);
+    static int uncompress(const std::string &src, const std::string &dst, const std::string &pwd);
 };
 
 // ADDRESS: FIRMWAREEXE 0x0027c12c
 // SYMBOL: _ZN5ffsdk3Zip8compressERKSsS2_S2_
-bool ffsdk::Zip::compress(const std::string &src, const std::string &dst, const std::string &pwd)
+int ffsdk::Zip::compress(const std::string &src, const std::string &dst, const std::string &pwd)
 {
     ZipImpl impl;
     return impl.compress(src, dst, pwd);
@@ -458,7 +465,7 @@ bool ffsdk::Zip::compress(const std::string &src, const std::string &dst, const 
 
 // ADDRESS: FIRMWAREEXE 0x0027c15c
 // SYMBOL: _ZN5ffsdk3Zip10uncompressERKSsS2_S2_
-bool ffsdk::Zip::uncompress(const std::string &src, const std::string &dst, const std::string &pwd)
+int ffsdk::Zip::uncompress(const std::string &src, const std::string &dst, const std::string &pwd)
 {
     ZipImpl impl;
     return impl.uncompress(src, dst, pwd);

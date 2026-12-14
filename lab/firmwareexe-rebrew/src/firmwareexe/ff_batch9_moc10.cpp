@@ -144,9 +144,16 @@ public:
 // here (moc TU touches none of them) so the class shape matches
 // the canonical TU; no codegen change.
 class QLabel;
+class QWidget;
 namespace Ui {
 struct SetFanDialog {
-    uint8_t pad_00[0x04];
+    // +0x00 QWidget* (was opaque pad_00): Ui_SetFanDialog::setupUi
+    // @0x19ac20 news 20B + QWidget ctor (PLT GOT 0x69faa8
+    // _ZN7QWidgetC1EPS_6QFlagsIN2Qt10WindowTypeEE), stores [r4,#0]
+    // @0x19ace8, setObjectName("onePagewidget" @0x3a6278) and sets
+    // geometry on it. Name is the evidenced objectName (cf.
+    // Ui_Home member names per ff_batch11_dialogs.cpp).
+    QWidget *onePagewidget; // +0x00
     QLabel *labelChamberFan; // +0x04 QLabel* per ff_batch11_dialogs.cpp Ui::SetFanDialog (fwd-declared)
     // (was void*: ptr-sized stub; chamber slots in that TU call
     // ui->labelChamberFan->setText() -- see on_chamberDec/Inc @0x19a3d8+.
@@ -198,6 +205,7 @@ public:
 typedef char SetFanDialog_ui_at_0x14[__builtin_offsetof(SetFanDialog, ui) == 0x14 ? 1 : -1];
 typedef char SetFanDialog_m_chamberSpeed_at_0x1c[__builtin_offsetof(SetFanDialog, m_chamberSpeed) == 0x1c ? 1 : -1];
 typedef char SetFanDialog_m_serial_at_0x20[__builtin_offsetof(SetFanDialog, m_serial) == 0x20 ? 1 : -1];
+typedef char Ui_SetFanDialog_onePagewidget_at_0x00[__builtin_offsetof(Ui::SetFanDialog, onePagewidget) == 0x00 ? 1 : -1];
 typedef char Ui_SetFanDialog_labelChamberFan_at_0x04[__builtin_offsetof(Ui::SetFanDialog, labelChamberFan) == 0x04 ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x0026d998
 // SYMBOL: _ZN12SetFanDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0

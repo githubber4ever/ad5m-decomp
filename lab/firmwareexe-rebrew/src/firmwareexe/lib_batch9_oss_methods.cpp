@@ -77,12 +77,14 @@ enum StorageClass { StorageClass_Default = 0 };
 class TransferProgress {
 public:
     TransferProgress &operator=(const TransferProgress &other);
-private:
-    // oss_sdk.cpp / lib_batch9_oss_dtors_pic.cpp: 20B pair - handler
-    // std::function (16B ARM32) + void* UserData; ctor TU's _MC<16> +
-    // uint32 is the same pair, so offsets/sizes are unchanged.
-    std::function<void(size_t, int64_t, int64_t, void *)> m_handler; // +0x00 (16B)
-    void *m_userData;                                                // +0x10
+    // Canonical upstream Types.h spelling (oss_sdk.cpp:49-53
+    // TransferProgressHandler Handler + void* UserData;
+    // lib_batch9_oss_ctors_cm.cpp Handler/UserData public pair):
+    // was private m_handler/m_userData here, same offsets/size.
+    // No body in this TU accesses the members, so codegen is
+    // unchanged.
+    std::function<void(size_t, int64_t, int64_t, void *)> Handler; // +0x00 (16B)
+    void *UserData;                                                // +0x10
 };
 
 struct caseInsensitiveLess {
@@ -903,7 +905,13 @@ private:
     std::vector<LifeCycleTransition> m_transitions; // +0x14 (20)
     LifeCycleExpiration m_abortMultipartUpload; // +0x20 (8B, C1 @0x3604dc)
     std::vector<Tag> m_tags; // +0x28 (40)
-    bool m_hasNoncurrentVersionExpiration; // +0x34 (C1 strb at +52)
+    // +0x34 bool (was m_hasNoncurrentVersionExpiration here):
+    // setExpiredObjectDeleteMarker @0x35b770 strb.w [this,#52]
+    // stores its arg verbatim, hasExpiration @0x36054c ldrb.w
+    // [this,#52] as third condition, C1 @0x3604dc strb 0 at +52.
+    // Canonical name per lib_batch9_oss_dtors.cpp LifecycleRule
+    // m_expiredObjectDeleteMarker (same setter evidence).
+    bool m_expiredObjectDeleteMarker; // +0x34 (strb @0x35b770)
     uint8_t m_reserved35[3]; // +0x35..+0x37 alignment to expiration @+0x38
     LifeCycleExpiration m_noncurrentVersionExpiration; // +0x38 (8B, C1 at +56)
     std::vector<LifeCycleTransition> m_noncurrentVersionTransitions; // +0x40 (64)
