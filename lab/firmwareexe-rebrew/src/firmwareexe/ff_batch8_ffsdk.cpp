@@ -13,8 +13,13 @@
 
 // TU layout: consolidated -O0 ffsdk core (MutexLocker, IOBase, Utils,
 // CommServer, FileManager, FileInfo, AsyncCopyParam, AsyncEntryListParam,
-// NetworkSocket, Zip, FileHandle), anchored blocks in VA order (see
-// 0x00275458..0x00278880). Do not merge with -O2 Qt TUs.
+// NetworkSocket, Zip, FileHandle). Do not merge with -O2 Qt TUs.
+// AsyncCopyParam/AsyncEntryListParam/FileInfo are class-blocked below
+// (each class decl + all its anchored defs together) instead of the
+// former VA-interleaved ctor/dtor split; VA order inside the TU is
+// therefore not monotonic there. This is codegen-neutral: no member
+// access crosses those classes, and MutexLocker ctor's `#line 19`
+// assert pin is unaffected (its block is not moved).
 // Binding drift: 0x00273c20/0x00275540/0x002776d0/0x00278880 stored names
 // in rebrew-functions.toml carry "(string)"/"(move)"/"(copy)" suffixes
 // the anchor parser never produces, so rebrew skips those four records
@@ -168,6 +173,10 @@ struct AsyncCopyParam {
 // SYMBOL: _ZN5ffsdk14AsyncCopyParamC1Ev
 ffsdk::AsyncCopyParam::AsyncCopyParam() {}
 
+// ADDRESS: FIRMWAREEXE 0x0027560c
+// SYMBOL: _ZN5ffsdk14AsyncCopyParamD1Ev
+ffsdk::AsyncCopyParam::~AsyncCopyParam() {}
+
 // Canonical layout (ff_batch8_o0_extra.cpp/ff_batch9_o0_sdk2.cpp):
 // AsyncEntryListParam flags/dir are b0/b1/b2/dir (bools at +0x00..0x02,
 // dir at +0x04; entryList passes param.dir/b0/b1/b2).
@@ -188,6 +197,10 @@ struct AsyncEntryListParam {
 // ADDRESS: FIRMWAREEXE 0x002754bc
 // SYMBOL: _ZN5ffsdk19AsyncEntryListParamC1Ev
 ffsdk::AsyncEntryListParam::AsyncEntryListParam() {}
+
+// ADDRESS: FIRMWAREEXE 0x002756e0
+// SYMBOL: _ZN5ffsdk19AsyncEntryListParamD1Ev
+ffsdk::AsyncEntryListParam::~AsyncEntryListParam() {}
 
 enum FileType {
     TYPE_NONE = 0,
@@ -221,14 +234,6 @@ ffsdk::FileInfo::FileInfo(FileInfo &&other)
       user(static_cast<std::string &&>(other.user))
 {
 }
-
-// ADDRESS: FIRMWAREEXE 0x0027560c
-// SYMBOL: _ZN5ffsdk14AsyncCopyParamD1Ev
-ffsdk::AsyncCopyParam::~AsyncCopyParam() {}
-
-// ADDRESS: FIRMWAREEXE 0x002756e0
-// SYMBOL: _ZN5ffsdk19AsyncEntryListParamD1Ev
-ffsdk::AsyncEntryListParam::~AsyncEntryListParam() {}
 
 // ADDRESS: FIRMWAREEXE 0x002776d0
 // SYMBOL: _ZN5ffsdk8FileInfoaSEOS0_
