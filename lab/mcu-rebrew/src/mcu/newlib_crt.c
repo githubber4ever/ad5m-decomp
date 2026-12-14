@@ -1,7 +1,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* newlib-nano CRT and string helpers (compiled with -Os in libc_nano.a) */
+/* Attribution: __libc_init_array/memcpy/memmove/memset/memcmp below
+ * are LIBRARY rows (note "newlib-nano" in
+ * lab/mcu-rebrew/rebrew-functions.toml), not first-party FUNCTION
+ * rows. newlib-nano CRT and string helpers (compiled with -Os in
+ * libc_nano.a). Comment only; bodies unchanged. */
 
 extern void (*__preinit_array_start[])(void);
 extern void (*__preinit_array_end[])(void);

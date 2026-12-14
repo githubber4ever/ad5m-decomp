@@ -4,8 +4,11 @@
 // (moc_printCompleteDialog.cpp: 0x002699e8), ShowBigPicture
 // (moc_showBigPicture.cpp: 0x0026cb64), QrencodeApp
 // (moc_qrencodeApp.cpp: 0x0026e104) and Settings
-// (moc_settings.cpp: 0x00267d6c, tail below), all -O2 per
-// rebrew-functions.toml. Stock STT_FILE df lines: moc_settings 1870,
+// (moc_settings.cpp: 0x00267d6c, tail below), bound rows use the
+// project -O2 default per rebrew-functions.toml (Attribution: bound
+// rows are first-party FUNCTION, not LIBRARY; the Settings row is
+// sourceless pending a FUNCTION bind). Stock STT_FILE df lines:
+// moc_settings 1870,
 // moc_printCompleteDialog 1918, moc_showBigPicture 2051,
 // moc_playCameraVideo 2059, moc_qrencodeApp 2181 -- five distinct
 // original moc units, kept in one rebrew TU only because the
@@ -16,9 +19,9 @@
 // body itself is TU-order-independent (18-insn TBB dispatch,
 // 46B, verified identical standalone). PrintCompleteDialog/
 // ShowBigPicture/QrencodeApp were rehomed from ff_batch7_app.cpp
-// (mixed-class -O2 leftover TU); Settings @0x00267d6c is bound in
-// this TU (file-less RELOC row, measured 2026-12-14) and must not
-// be reordered before PlayCameraVideo either (same clone pin).
+// (mixed-class -O2 leftover TU); Settings @0x00267d6c is anchored in
+// this TU but its toml row is file-less (RELOC, measured 2026-12-14)
+// and must not be reordered before PlayCameraVideo (same clone pin).
 // Settings @0x00267d6c row cflags are -O2 -std=gnu++11
 // -ffunction-sections (verification) vs project -O2 for the other
 // five rows; binding it here or moving it to a stock

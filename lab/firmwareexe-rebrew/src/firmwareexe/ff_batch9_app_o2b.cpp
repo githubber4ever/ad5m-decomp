@@ -9,6 +9,8 @@
 // All share -O2 -ffunction-sections (rebrew-functions.toml) but no Qt
 // includes, so they must not merge with the -O2 Qt-include TUs
 // (ff_batch11_serial_app, settings_ui) nor with -O0 ffsdk/OSS TUs.
+// Attribution: bound rows here are first-party FUNCTION, not LIBRARY
+// (0x0007ac1c is sourceless pending a FUNCTION bind; see below).
 // Consolidation attempted 2026-12-13: compiling the three Settings
 // bodies verbatim inside settings_ui.cpp (Qt-include, -O2
 // -std=gnu++11 -ffunction-sections) yields nm sizes 74B/20B/148B

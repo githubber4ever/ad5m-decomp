@@ -3,11 +3,14 @@
 #include <string>
 
 // TU boundary (consolidation review): canonical AppClient class TU
-// (31 rows, VA 0x1b0c5c..0x1b2a80, plain -O2 cflags, no Qt includes;
-// includes appFastUpdateStatus @0x1b11a0, moved here from
-// ff_batch9_app_o2b.cpp -- STT_FILE appClient.cpp in stock groups it
-// with getPostStatusThreadExit @0x1b1184 / getQuickPost @0x1b11ac).
-// All rows are first-party FUNCTION, not LIBRARY.
+// (31 bound rows, VA 0x1b0c5c..0x1b2a80, plain project -O2 default
+// (no per-row cflags on 30 rows), no Qt includes; the sole explicit-
+// cflags row is appFastUpdateStatus @0x1b11a0 (-O2 -ffunction-sections),
+// moved here from ff_batch9_app_o2b.cpp -- STT_FILE appClient.cpp in
+// stock groups it with getPostStatusThreadExit @0x1b1184 /
+// getQuickPost @0x1b11ac).
+// Attribution: all 31 bound rows are first-party FUNCTION, not
+// LIBRARY; this TU carries zero LIBRARY rows.
 // AppClient::doStartCheckMd5 @0x1b1a24 and
 // emitCloudDownloadErrorDialogShow @0x1b1b8c are VA-contiguous here
 // (startCheckMd5 @0x1b1a1c / doEndCheckMd5 @0x1b1ae0) but live in

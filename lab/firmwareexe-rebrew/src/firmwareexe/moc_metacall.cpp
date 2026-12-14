@@ -15,7 +15,10 @@
 // qt_static_metacall @0x0026cf78/.part.1 + 0x0026d004 stays in
 // ff_batch9_moc23.cpp -- its _b9_seed pins the .part.1 clone numbering
 // (see that TU) and the inline body here must not be folded in. All
-// rows -O2 per rebrew-functions.toml; bodies unchanged.
+// bound rows use the project -O2 default per rebrew-functions.toml;
+// bodies unchanged. Attribution: bound rows here are first-party
+// FUNCTION, not LIBRARY (HttpCmdManager::qt_static_metacall
+// @0x0026fee0 is sourceless pending a FUNCTION bind; see its note).
 // Bases/super-calls follow ff_batch9_qwidget_thunks.cpp (59f6d5c: _ZTI +
 // staticMetaObject superdata vs firmwareExe): QDialog/QWidget/QMainWindow/
 // QApplication-derived classes dispatch via that base's qt_metacall, not

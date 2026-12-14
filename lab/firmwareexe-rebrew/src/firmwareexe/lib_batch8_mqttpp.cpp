@@ -8,8 +8,9 @@
 // Attribution: paho-mqtt-cpp 1.2 library code (pinned
 // third_party/paho.mqtt.cpp), kind="LIBRARY" (note "paho-mqtt-cpp
 // 1.2") in rebrew-functions.toml, -O2 -std=gnu++11 -fno-exceptions.
-// Third-party library code, not first-party rows. Verified against
-// pinned upstream headers (callback/token/ssl_options/
+// Third-party library code, not first-party rows; this TU carries
+// zero first-party FUNCTION rows. Verified against pinned upstream
+// headers (callback/token/ssl_options/
 // connect_options/create_options/
 // properties/async_client) and stock disasm.
 //
@@ -37,7 +38,8 @@
 // and byte-matches RELOC 18/18B, but its rebrew-functions.toml row
 // stays a file-less LIBRARY row (no file binding): match-lib
 // created the row named by the
-// mangled symbol (_ZN4mqtt5tokenD0Ev, note "paho-mqtt-cpp 1.2.0"),
+// mangled symbol (_ZN4mqtt5tokenD0Ev, note "paho-mqtt-cpp 1.2.0";
+// bound sibling rows here carry "paho-mqtt-cpp 1.2"),
 // and `rebrew source register` refuses it ("names
 // '_ZN4mqtt5tokenD0Ev'; use source rename", re-verified 2026-12-14
 // rebrew 6.154.0) while rename rejects the demangled
