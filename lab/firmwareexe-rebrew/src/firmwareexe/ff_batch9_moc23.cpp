@@ -42,6 +42,9 @@ public:
     // codegen is unaffected. Kept slot-0 per ff_batch9_moc14.cpp
     // warning: aligning renumbers the .part.1 IPA clone pinned by
     // _b9_seed below -- documented, not reordered.
+    // Verified 2026-12-14: full-order stub regresses the 8B EXACT
+    // row to NEAR_MATCHING 7/8B even though .part.1 stays RELOC,
+    // so slot-0 stub is load-bearing for this TU's clone numbering.
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // True chain QWidget:QObject, QDialog:QWidget per moc_meta_object.cpp

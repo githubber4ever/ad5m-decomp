@@ -123,7 +123,8 @@ struct FileInfo; // canonical ff_batch11_print_wifi.cpp (12B vector element)
 // the inherited QWidget virtual slot 13 either way.
 struct SettingsUi {
     QTabWidget *tabWidget; // +0x00
-    uint8_t pad4[0x1f0];
+    uint8_t pad4[0x1f0 - 4];
+    QLabel *hideFilter;  // +0x1f0 "hideFilter" (settings_ui.cpp setupUi @0x834c4)
     QLabel *hideCamera; // +0x1f4
 };
 
@@ -151,9 +152,15 @@ public:
 
 extern GetConfigFile *getConfigFile();
 
+class SerialObject; // settings_ui.cpp/ff_batch11_kb_temp.cpp Settings::m_serial type
+
 class Settings : public QDialog { // _ZTI8Settings base _ZTI7QDialog
 public:
-    uint8_t pad0[0x14];
+    // Canonical head per settings_ui.cpp (offset asserts there):
+    // stub-QObject base is 4B here vs 8B real, so pad0[0x10] puts
+    // m_serial at binary +0x14 and ui at +0x18 (both unchanged).
+    uint8_t pad0[0x10];
+    SerialObject *m_serial; // +0x14 (settings_ui.cpp/kb_temp canonical)
     SettingsUi *ui;         // +0x18
     uint8_t pad1c[0x1d4];
     bool m_cameraWidgetInited; // +0x1f0 (ff_batch11_kb_temp.cpp canonical name)

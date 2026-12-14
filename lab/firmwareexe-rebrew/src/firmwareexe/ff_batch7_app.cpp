@@ -330,7 +330,8 @@ struct Ui_ShowFileList {
 // only inherited QWidget::setVisible on hideCamera.
 struct SettingsUi {
     QTabWidget *tabWidget; // +0x00
-    uint8_t pad4[0x1f0];
+    uint8_t pad4[0x1f0 - 4];
+    QLabel *hideFilter;  // +0x1f0 "hideFilter" (settings_ui.cpp setupUi @0x834c4)
     QLabel *hideCamera; // +0x1f4
 };
 
@@ -378,9 +379,16 @@ public:
     void preBuildCopy(QString file);
 };
 
+class SerialObject; // defined below in this TU; Settings::m_serial type
+
 class Settings : public QDialog { // _ZTI8Settings base _ZTI7QDialog
 public:
-    uint8_t pad0[0x14];
+    // Canonical head per settings_ui.cpp (offset asserts there):
+    // stub-QObject base is 4B here vs 8B real, so pad0[0x10] puts
+    // m_serial at binary +0x14 and ui at +0x18 (both unchanged).
+    // (forward decl above)
+    uint8_t pad0[0x10];
+    SerialObject *m_serial; // +0x14 (settings_ui.cpp/kb_temp canonical)
     SettingsUi *ui;         // +0x18 (ff_batch9_app_o2c.cpp unified)
     uint8_t pad1c[0x1d4];
     bool m_cameraWidgetInited; // +0x1f0 (ff_batch11_kb_temp.cpp; set only by initSettingCameraWidget @0x75b14 strb #1 @0x75b2c, cleared by all other init*Widget incl. cloud @0x76528 + tab-change default @0x785d4; settings_ui.cpp calls same byte m_cloudFlag)
@@ -396,11 +404,17 @@ public:
 // @0x950e8 stores every slot; canonical map there): tabWidget@+0x00
 // QTabWidget*, pidStart@+0x1ac / pidSave@+0x1b0 QPushButton*. Only
 // pidSave is dereferenced here (on_pidStart @0x909f8: ldr.w
-// [r3,#0x1b0] then vtable +0x34 = inherited QWidget::setVisible);
-// naming the head/tail slots is layout-only, offsets unchanged.
+// [r3,#0x1b0] then vtable +0x34 = inherited QWidget::setVisible).
+// Interior slots named per canonical Ui::MoreInfo (debug@+0x04,
+// box_PID@+0x1a8 QGroupBox*); pointer-sized, layout-only,
+// offsets unchanged.
+class QGroupBox : public QWidget {
+};
 struct Ui_MoreInfo {
     QTabWidget *tabWidget; // +0x00
-    uint8_t pad_04[0x1ac - 0x04];
+    QWidget *debug;        // +0x04 (canonical, ff_batch11_moreinfo.cpp)
+    uint8_t pad_08[0x1a8 - 0x08];
+    QGroupBox *box_PID;    // +0x1a8 (canonical)
     QPushButton *pidStart; // +0x1ac
     QPushButton *pidSave; // +0x1b0 (was pidBtn)
 };
@@ -409,6 +423,21 @@ class MoreInfo : public QDialog { // _ZTI8MoreInfo base _ZTI7QDialog
 public:
     uint8_t pad[0x10];
     Ui_MoreInfo *ui; // +0x14
+    // Canonical tail per ff_batch11_moreinfo.cpp (ui@+0x14,
+    // m_serial@+0x18, bool block +0x1c..+0x24, m_servoAngle@+0x28);
+    // layout-only here, on_pidStart touches only ui->pidSave.
+    SerialObject *m_serial; // +0x18
+    bool m_chamberFanOn;          // +0x1c
+    bool m_extruderHeaterFanOff;  // +0x1d
+    bool m_testPin;               // +0x1e
+    bool m_filter0Fan;            // +0x1f
+    bool m_filter1Fan;            // +0x20
+    bool m_pcbFanOn;              // +0x21
+    bool m_field22;               // +0x22 (unnamed; ctor strb 0 @0x92f6a, see moreinfo)
+    bool m_xyStop;                // +0x23
+    bool m_zStop;                 // +0x24
+    uint8_t pad_25[3];            // +0x25..+0x27
+    int m_servoAngle;             // +0x28
     void on_pidStart_clicked();
 };
 
