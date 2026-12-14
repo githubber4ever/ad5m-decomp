@@ -1,5 +1,5 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'UpdateManager.cpp'
- * Total: 51 funcs (36,600 B), unmatched: 30 funcs */
+ * Total: 51 funcs (36,600 B), unmatched: 29 funcs */
 
 // ADDRESS: 0x00037950
 // SYMBOL: _GLOBAL__sub_I__ZN13UpdateManagerC2Ev
@@ -76,10 +76,6 @@
 // ADDRESS: 0x0015a264
 // SYMBOL: _ZNSt14_Function_base13_Base_managerISt5_BindIFSt7_Mem_fnIM13UpdateManagerFviRKSsEEPS3_St12_PlaceholderILi1EESA_ILi2EEEEE10_M_managerERSt9_Any_dataRKSG_St18_Manager_operation
 // DEMANGLED: std::_Function_base::_Base_manager<std::_Bind<std::_Mem_fn<void (UpdateManager::*)(int, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)> (UpdateManager*, std::_Placeholder<1>, std::_Placeholder<2>)> >::_M_manager(std::_Any_data&, std::_Any_data const&, std::_Manager_operation)  (72 B)
-
-// ADDRESS: 0x0015a2ac
-// SYMBOL: _ZNSt14_Function_base13_Base_managerISt5_BindIFSt7_Mem_fnIM13UpdateManagerFvN10ffupserver17PackageUpdateInfoEEEPS3_St12_PlaceholderILi1EEEEE10_M_managerERSt9_Any_dataRKSF_St18_Manager_operation
-// DEMANGLED: std::_Function_base::_Base_manager<std::_Bind<std::_Mem_fn<void (UpdateManager::*)(ffupserver::PackageUpdateInfo)> (UpdateManager*, std::_Placeholder<1>)> >::_M_manager(std::_Any_data&, std::_Any_data const&, std::_Manager_operation)  (72 B)
 
 // ADDRESS: 0x0015a2f4
 // SYMBOL: _ZNSt14_Function_base13_Base_managerISt5_BindIFSt7_Mem_fnIM13UpdateManagerFvN10ffupserver11PackageTypeEddEEPS3_St12_PlaceholderILi1EESA_ILi2EESA_ILi3EEEEE10_M_managerERSt9_Any_dataRKSH_St18_Manager_operation

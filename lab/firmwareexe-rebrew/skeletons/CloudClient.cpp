@@ -1,5 +1,5 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'CloudClient.cpp'
- * Total: 46 funcs (14,654 B), unmatched: 6 funcs */
+ * Total: 46 funcs (14,654 B), unmatched: 5 funcs */
 
 // ADDRESS: 0x002c7534
 // SYMBOL: _ZN11CloudClient15registerPrinterER11PrinterInfo
@@ -16,10 +16,6 @@
 // ADDRESS: 0x002c9cb4
 // SYMBOL: _Z12threadStatusPv
 // DEMANGLED: threadStatus(void*)  (740 B)
-
-// ADDRESS: 0x002c9f98
-// SYMBOL: _Z41__static_initialization_and_destruction_0ii
-// DEMANGLED: __static_initialization_and_destruction_0(int, int)  (72 B)
 
 // ADDRESS: 0x002c9fe0
 // SYMBOL: _GLOBAL__sub_I__ZN11CloudClientC2ERKSsil

@@ -94,12 +94,8 @@ public:
     //   ShowBigPicture::~ShowBigPicture();
     // 0x00176494 (516 B) _ZN14ShowBigPictureD2Ev
     //   ShowBigPicture::~ShowBigPicture();
-    // 0x00176698 (8 B) _ZThn8_N14ShowBigPictureD1Ev
-    //   non-virtual thunk to ShowBigPicture::~ShowBigPicture();
     // 0x001766a0 (18 B) _ZN14ShowBigPictureD0Ev
     //   ShowBigPicture::~ShowBigPicture();
-    // 0x001766b4 (8 B) _ZThn8_N14ShowBigPictureD0Ev
-    //   non-virtual thunk to ShowBigPicture::~ShowBigPicture();
     // 0x001766bc (1386 B) _ZN14ShowBigPictureC1E7QStringP7QWidget
     //   ShowBigPicture::ShowBigPicture(QString, QWidget*);
     // 0x001766bc (1386 B) _ZN14ShowBigPictureC2E7QStringP7QWidget

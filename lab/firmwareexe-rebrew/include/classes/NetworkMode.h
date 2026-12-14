@@ -82,12 +82,8 @@ public:
     //   NetworkMode::~NetworkMode();
     // 0x001e68b0 (416 B) _ZN11NetworkModeD2Ev
     //   NetworkMode::~NetworkMode();
-    // 0x001e6a50 (8 B) _ZThn8_N11NetworkModeD1Ev
-    //   non-virtual thunk to NetworkMode::~NetworkMode();
     // 0x001e6a58 (18 B) _ZN11NetworkModeD0Ev
     //   NetworkMode::~NetworkMode();
-    // 0x001e6a6c (8 B) _ZThn8_N11NetworkModeD0Ev
-    //   non-virtual thunk to NetworkMode::~NetworkMode();
     // 0x001e6a74 (1216 B) _ZN11NetworkModeC2EP7QWidget
     //   NetworkMode::NetworkMode(QWidget*);
     // 0x001e6a74 (1216 B) _ZN11NetworkModeC1EP7QWidget

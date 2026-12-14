@@ -129,12 +129,8 @@ public:
     //   GuiderWifi::~GuiderWifi();
     // 0x00238d88 (604 B) _ZN10GuiderWifiD1Ev
     //   GuiderWifi::~GuiderWifi();
-    // 0x00238fe4 (8 B) _ZThn8_N10GuiderWifiD1Ev
-    //   non-virtual thunk to GuiderWifi::~GuiderWifi();
     // 0x00238fec (18 B) _ZN10GuiderWifiD0Ev
     //   GuiderWifi::~GuiderWifi();
-    // 0x00239000 (8 B) _ZThn8_N10GuiderWifiD0Ev
-    //   non-virtual thunk to GuiderWifi::~GuiderWifi();
     // 0x00239008 (1756 B) _ZN10GuiderWifi11itemClickedEP16QTableWidgetItem
     //   GuiderWifi::itemClicked(QTableWidgetItem*);
     // 0x002396e4 (436 B) _ZN10GuiderWifi8timerOutEv
