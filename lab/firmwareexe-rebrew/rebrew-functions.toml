@@ -238758,3 +238758,63 @@ similarity = 75.0
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-14T10:56:40+00:00"
+
+["FIRMWAREEXE.0x002c80e8"]
+size = 566
+updated_by = "test"
+updated_at = "2026-12-14T11:23:43+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
+status = "RELOC"
+similarity = 87.301587
+
+["FIRMWAREEXE.0x002c80e8".verification]
+source_hash = "02b1f08e6592b1817d879587740d305e221baa5e69dab3ade770c47bef54ebb2"
+reference_hash = "f8480bc8ef6a45da307842b3ec16b8d50f8434ea5e655efe530eec7e0ef5529c"
+reference_size = "566"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
+module = "FIRMWAREEXE"
+va = "0x2c80e8"
+context_hash = ""
+defines = "(none)"
+input_hash = "da9b8dccbe338c75cb8977b429f8532e342e42a85172c7fe5022d710f2f832f0"
+aligned_pairs = 165
+target_instructions = 189
+candidate_instructions = 189
+hunks = 21
+similarity = 87.301587
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T11:23:43+00:00"
+
+["FIRMWAREEXE.0x002c855c"]
+size = 348
+updated_by = "test"
+updated_at = "2026-12-14T11:23:57+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
+status = "RELOC"
+similarity = 80.434782
+
+["FIRMWAREEXE.0x002c855c".verification]
+source_hash = "02b1f08e6592b1817d879587740d305e221baa5e69dab3ade770c47bef54ebb2"
+reference_hash = "f9738541f61751953c2d78fff706c1f209cf5c94ece0a791acb6c398df77818d"
+reference_size = "348"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
+module = "FIRMWAREEXE"
+va = "0x2c855c"
+context_hash = ""
+defines = "(none)"
+input_hash = "8427469bbc6caf51e396341ecbe09104a01f1ebfbc62dd0fc80e518b68445dc2"
+aligned_pairs = 111
+target_instructions = 138
+candidate_instructions = 138
+hunks = 19
+similarity = 80.434782
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T11:23:57+00:00"

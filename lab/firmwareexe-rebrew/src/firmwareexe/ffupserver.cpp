@@ -66,7 +66,8 @@ struct StatusRsp {
     int errorCode;                 // +0x0c
     std::string message;           // +0x10
     std::string command;           // +0x14
-    StatusRspData data;            // +0x18 (sizeof = 0x2c)
+    StatusRspData data;            // +0x18
+    uint8_t pad_end[12];           // +0x2c..0x37 reportStatus frame pin (sizeof = 0x38)
     StatusRsp();
     ~StatusRsp();
 };
