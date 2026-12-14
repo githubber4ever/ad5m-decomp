@@ -5,17 +5,18 @@
 extern uint32_t standby_saved_sp;
 extern uint32_t standby_dram_state[110];
 void standby_dram_restore_lanes(void);
-int standby_dram_configure_modulation(const uint32_t *parameters, volatile uint32_t *control,
+int standby_dram_configure_modulation(uint32_t *parameters, volatile uint32_t *control,
                                      volatile uint32_t *modulation);
-unsigned standby_dram_program_pll(unsigned alternate, const uint32_t *parameters);
+unsigned standby_dram_program_pll(unsigned alternate, uint32_t *parameters);
 void standby_dram_restore_common_config(void);
-void standby_dram_configure_tpr5_6(const uint32_t *parameters);
+void standby_dram_configure_tpr5_6(uint32_t *parameters);
 int standby_dram_resume_core(uint32_t *parameters);
 int standby_dram_resume(unsigned alternate, uint32_t *parameters);
 int standby_dram_suspend(void);
 int standby_dram_resume_default(uint32_t *parameters);
 void standby_dram_suspend_all(void);
-/* resume_all ignores its argument: dram.S loads no parameter register
- * before calling resume_default, which forwards only its own r0. */
-void standby_dram_resume_all(void);
+/* resume_all forwards its parameters register (r0) to resume_default:
+ * entry.S loads r0=params before bl standby_dram_resume_all, and
+ * resume_default moves r0->r1 for standby_dram_resume. Returns 0. */
+int standby_dram_resume_all(uint32_t *parameters);
 #endif
