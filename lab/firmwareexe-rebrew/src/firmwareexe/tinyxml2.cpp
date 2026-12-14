@@ -5,29 +5,40 @@
 
 // Consolidated tinyxml2 TU (upstream tinyxml2.cpp, vendored in
 // aliyun-oss-cpp-sdk): single original TU per stock .symtab STT_FILE
-// tinyxml2.cpp (contiguous local symbols 0x0034e018.., interleaved
-// $d literal pools). This file holds the non-PIC subset in VA order
-// (0x34e018..0x34e95c, -O0 -std=gnu++11, no -fno-exceptions/-fPIC per
-// rebrew-functions.toml), class-grouped (StrPair, XMLVisitor, XMLUtil,
-// XMLNode, XMLText, XMLComment, XMLDeclaration, XMLUnknown,
-// XMLAttribute, XMLElement, XMLDocument). Sibling fragments stay
-// separate TUs on flag grounds only: lib_batch7_tinyxml2.cpp and
-// tinyxml2_extra.cpp (-O0 -fno-exceptions, D0/Shallow*/Query bodies
-// interleaved in the same STT_FILE range), lib_batch8_tinyxml2.cpp
-// and lib_batch9_oss_tinyxml2.cpp (-O0 -fno-exceptions -fPIC,
-// MemPoolT/DynArray/XMLPrinter bodies). Do not merge across those
-// flag splits, and do not split this file per-class: XMLNode-derived
-// classes share its layout helpers in this TU. VA 0x0034e23c
-// (XMLUtil::SkipWhiteSpace) has its body here and verifies RELOC
-// 68/68B; its toml row is a match-lib library row without a file
-// binding (-fPIC cflags), so rebrew counts 54 bound rows for 55
-// ADDRESS anchors here. Attribution check 2026-12-14: that row is
-// kind=LIBRARY, note "tinyxml2 (aliyun-oss-cpp-sdk)", status RELOC
-// 68B (no GAME/FUNCTION mis-tag); the other 54 anchors here are
-// bound LIBRARY rows (48 EXACT + 6 RELOC, same note).
-// Binding 0x0034e23c to this file needs a
-// toml-lane promote/rebind (audit: `library bind-source` is C-only
-// and rejects this C++ symbol), never a hand edit.
+// tinyxml2.cpp (contiguous symbols 0x0034e018.., interleaved $d
+// literal pools). This file holds the exceptions-on non-PIC subset
+// in VA order (0x34e018..0x34e95c, -O0 -std=gnu++11, no
+// -fno-exceptions/-fPIC per rebrew-functions.toml), class-grouped
+// (StrPair, XMLVisitor, XMLUtil, XMLNode, XMLText, XMLComment,
+// XMLDeclaration, XMLUnknown, XMLAttribute, XMLElement, XMLDocument):
+// 55 ADDRESS anchors, 54 bound LIBRARY rows (48 EXACT + 6 RELOC).
+// Consolidation recheck 2026-12-14 (rebrew 6.154.0): no body can move
+// in without creating a duplicate definition or orphaning a toml row.
+// tinyxml2_extra.cpp / lib_batch7_tinyxml2.cpp share flags
+// (-O0 -std=gnu++11 -fno-exceptions, bound rows verified RELOC/EXACT
+// in place) but are separate TUs in this run's scope: their bodies
+// interleaved in this VA range (tinyxml2_extra XMLElement tail
+// 0x34e730..0x34e8b0; lib_batch7 MemPool dtor 0x34e110,
+// XMLUtil::SkipWhiteSpace(char*) 0x34e280, XMLVisitor D0 0x34e15c,
+// XMLText D0 0x34e5d8, XMLAttribute D0 0x34e710) stay put, since
+// moving them requires rehome/rebind of rebrew-functions.toml
+// (outside writable scope) and redefining the classes already
+// declared here. lib_batch8_tinyxml2.cpp (MemPool ctor 0x34e0b0) and
+// lib_batch9_oss_tinyxml2.cpp (XMLVisitor D1 0x34e130, XMLText
+// ctor/dtor 0x34e570/0x34e5a4) are -O0 -fno-exceptions -fPIC, and the
+// sourceless -fPIC rows (XMLAttribute ctor/dtor 0x34e688/0x34e6d0)
+// disagree on flags/size with this non-PIC TU: never merge across
+// the PIC/exceptions splits. Do not split this file per-class:
+// XMLNode-derived classes share its layout helpers in this TU.
+// VA 0x0034e23c (XMLUtil::SkipWhiteSpace(const char*)) has its body
+// here and verifies RELOC 68/68B; its toml row is a sourceless
+// match-lib LIBRARY row (-fPIC cflags), so rebrew counts 54 bound
+// rows for 55 ADDRESS anchors here. Attribution check 2026-12-14:
+// that row is kind=LIBRARY, note "tinyxml2 (aliyun-oss-cpp-sdk)",
+// status RELOC 68B (no GAME/FUNCTION mis-tag); bound rows same note.
+// Binding 0x0034e23c to this file needs a toml-lane promote/rebind
+// (audit: `library bind-source` is C-only and rejects this C++
+// symbol), never a hand edit.
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -547,10 +558,11 @@ class __attribute__((visibility("hidden"))) XMLAttribute {
 public:
     // Stock ctor 0x34e688: vptr +0x00, StrPair ctors at +0x04/+0x10,
     // _parseLineNum +0x1c, _next +0x20, _memPool +0x24. Virtual dtor
-    // (vtable 0x69c2c8: D1/D0 only) declared in sibling tinyxml2_extra.cpp.
-    // Ctor/dtor bodies stay sourceless library entries: stock is -fPIC (72/64B,
-    // vtable via _ZTV+8 add-pc), this TU is non-PIC (80/72B), so a body
-    // here mismatches on size. See lib_batch8_tinyxml2.cpp (-fPIC TU).
+    // declares the vtable slot (vtable 0x69c2c8: D1/D0 only); D0 body
+    // (0x34e710) lives in lib_batch7_tinyxml2.cpp (-fno-exceptions).
+    // Ctor (0x34e688) / D1+D2 (0x34e6d0) bodies stay sourceless -fPIC
+    // match-lib rows (72/64B, vtable via _ZTV+8 add-pc): this TU is
+    // non-PIC (80/72B), so a body here mismatches on size.
     virtual ~XMLAttribute();
     mutable StrPair _name;   // +0x04 (12 bytes; upstream mutable)
     mutable StrPair _value;  // +0x10 (12 bytes; upstream mutable)
