@@ -37,6 +37,16 @@
 #include <termios.h>
 #include <string>
 
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as moc_serial_object.cpp/ff_batch9_moc10.cpp);
+// stub fallback below preserves RELOC matches under the default
+// no-Qt cflags recorded in rebrew-functions.toml (-ffunction-sections
+// rows). Real Q_OBJECT declares metaObject/qt_metacast/qt_metacall
+// in stock slot order on QObject, so stub signatures match.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#else
 struct QMetaObject {
     // Stock Qt 4.8.6 QMetaObject is 16B (.symtab: every
     // _ZN<Class>16staticMetaObjectE OBJECT 16 .rodata, e.g.
@@ -50,8 +60,22 @@ struct QMetaObject {
     const QMetaObject *superdata;   // +0x00
     const char *stringdata;         // +0x04
     const uint32_t *data;           // +0x08
-    const void *extraData;          // +0x0c
-    enum Call { InvokeMetaMethod = 0 };
+    const void *extradata;          // +0x0c (qobjectdefs.h private struct d)
+    // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order
+    // (moc02/moc03/moc10/moc_serial_object stubs; was
+    // InvokeMetaMethod-only here, same truncation fixed in moc09).
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
 };
 
 class QEvent;
@@ -78,9 +102,17 @@ public:
     virtual void customEvent(QEvent *);
     virtual void connectNotify(const char *);
     virtual void disconnectNotify(const char *);
-    void *d_ptr;
+    // Real Qt 4.8.6 QObject: QScopedPointer<QObjectData> d_ptr +0x04
+    // (qobject.h; 4B ptr-sized wrapper, same offset/size as the
+    // former void* spelling; moc_serial_object/moc10 canonical).
+    // Declared-only: QObject ctor is undefined here, so no d_ptr
+    // init is emitted in this TU; Serial m_fd stays at +0x08.
+    struct QObjectData;
+    struct QScopedPointer { QObjectData *d; };
+    QScopedPointer d_ptr; // +0x04
     QObject(QObject *parent = 0);
 };
+#endif
 
 // Canonical Serial layout, cross-checked across TUs (offsets unchanged):
 //   +0x08 m_fd        ff_batch7_controllers.cpp / ff_batch8_app_helpers.cpp Serial::close
@@ -217,12 +249,17 @@ int Serial::open()
 // stock reader onShowMsg @0x3b20c: ldr [0x6a0550]; cmp r0,r3; blt
 // return — i.e. QtMsgType threshold (msg type < logType drops).
 // Declared+defined here (ctor TU); sibling QtLog projections omit it.
+// Real Qt headers (qglobal.h) already define QtMsgType with identical
+// enumerators plus QtSystemMsg==QtCriticalMsg; guard the stub copy so
+// the __has_include branch above compiles (stub path unchanged).
+#ifndef QT_VERSION
 enum QtMsgType {
     QtDebugMsg = 0,
     QtWarningMsg = 1,
     QtCriticalMsg = 2,
     QtFatalMsg = 3
 };
+#endif
 
 class QtLog {
 public:

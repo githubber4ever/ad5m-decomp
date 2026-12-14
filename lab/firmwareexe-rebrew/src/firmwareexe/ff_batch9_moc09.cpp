@@ -13,6 +13,19 @@
 // default -O2. Distinct moc unit: not merged with moc08/moc10.
 #include <stdint.h>
 
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as moc02/moc03/moc10 in this batch); stub
+// fallback below preserves RELOC/EXACT matches under the default
+// no-Qt cflags recorded in rebrew-functions.toml. Real Q_OBJECT
+// declares metaObject/qt_metacast/qt_metacall in stock slot order on
+// QObject/QWidget/QDialog (qobjectdefs.h), so stub signatures match.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtCore/QFile>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtCore/QFile>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#else
 // Real-base-typed Qt 4.8.6 chain: moc10/ff_batch9_qwidget_thunks.cpp
 // pattern, replacing this TU's opaque pad0. Stock evidence:
 // _ZTI7License @0x3e18c8 base _ZTI7QDialog; sizeof(QDialog)==0x14
@@ -27,7 +40,20 @@
 // _ZThn8_N7LicenseD1Ev/D0Ev. The moc bodies below touch no member,
 // so retyping pad0->bases is layout-only; verified by rebrew test.
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order
+    // (moc02/moc03/moc10 stubs; was InvokeMetaMethod-only here).
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
     const QMetaObject *superdata;   // +0x00 (16B total, qobjectdefs.h)
     const char *stringdata;         // +0x04
     const uint32_t *data;           // +0x08
@@ -36,13 +62,19 @@ struct QMetaObject {
 
 class QObject {
 public:
-    void *d_ptr; // +4 (QObjectData*; ff_batch7_ui2.cpp QFile base)
+    // Real Qt 4.8.6 QObject: vptr +0x00, QScopedPointer<QObjectData>
+    // d_ptr +0x04 (qobject.h; 4B ptr-sized wrapper, same offset/size
+    // as the former void* spelling; moc10 canonical form).
+    struct QObjectData;
+    struct QScopedPointer { QObjectData *d; };
+    QScopedPointer d_ptr; // +0x04
     // Stock slot order per _ZTV7License @0x3e18d8 (264B .rodata):
     // slot0 metaObject (_ZNK7License10metaObjectEv), slot1
     // qt_metacast (_ZN7License11qt_metacastEPKc), slot2 qt_metacall,
-    // slot3/4 D1/D0 (_ZN7LicenseD1Ev/D0Ev). Mirrors canonical head in
-    // ff_batch10_serial_qtlog.cpp; prior stub declared qt_metacall
-    // alone, emitting a 12B vtable with qt_metacall at slot 0.
+    // slot3/4 D1/D0 (_ZN7LicenseD1Ev/D0Ev). ~QObject after qt_metacall
+    // is load-bearing (moc10 note): without it D1 lands at the wrong
+    // slot. Prior stub declared qt_metacall alone, emitting a 12B
+    // vtable with qt_metacall at slot 0.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -76,21 +108,26 @@ public:
     ~QFile();
 };
 
-namespace Ui { class License; }
-
 class QWidgetData;
 class QWidget : public QObject, public QPaintDevice {
 public:
     QWidgetData *data; // +0x10 (qwidget.h; last QWidget member)
     virtual ~QWidget();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QDialog : public QWidget {
 public:
     virtual ~QDialog();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#endif
+
+namespace Ui { class License; }
 
 class License : public QDialog {
 public:
@@ -128,6 +165,15 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// Offset pins (License ctor @0x1994cc: ui+0x14, QFile m_file+0x18;
+// ff_batch7_ui2.cpp on_close_clicked @0x199234: m_flag+0x20/m_closed
+// +0x21/m_canClose+0x22). typedef-char form, cf. moc10: TU default
+// cflags lack -std=gnu++11, so static_assert is unavailable.
+typedef char License_ui_at_0x14[__builtin_offsetof(License, ui) == 0x14 ? 1 : -1];
+typedef char License_m_file_at_0x18[__builtin_offsetof(License, m_file) == 0x18 ? 1 : -1];
+typedef char License_m_flag_at_0x20[__builtin_offsetof(License, m_flag) == 0x20 ? 1 : -1];
+typedef char License_m_closed_at_0x21[__builtin_offsetof(License, m_closed) == 0x21 ? 1 : -1];
+typedef char License_m_canClose_at_0x22[__builtin_offsetof(License, m_canClose) == 0x22 ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x0026d908
 // SYMBOL: _ZN7License18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026d928
