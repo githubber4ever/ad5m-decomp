@@ -50,6 +50,8 @@ def main():
     spec = importlib.util.spec_from_file_location(
         "kernel_rebuild", here / "rebuild-kernel.py"
     )
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load rebuild-kernel.py from {here}")
     rebuild = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rebuild)
     layout = json.loads((here / "kernel-layout.json").read_text())

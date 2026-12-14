@@ -33,8 +33,13 @@ except ModuleNotFoundError as _elf_error:
         if _candidate not in _sys.path and Path(_candidate, "elftools").is_dir():
             _sys.path.append(_candidate)
             break
-    from elftools.elf.elffile import ELFFile
-    from elftools.common.exceptions import ELFError
+    try:
+        from elftools.elf.elffile import ELFFile
+        from elftools.common.exceptions import ELFError
+    except ModuleNotFoundError:
+        raise ModuleNotFoundError(
+            "pyelftools (elftools) is required: pip install pyelftools"
+        ) from _elf_error
 from rebrew.compiler.toolchain import cached_image_digest, run_toolchain
 from rebrew.compiler.toolchain_spec import ToolchainSpec
 
