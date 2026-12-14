@@ -725,13 +725,13 @@ public:
     QTimer *m_timer;        // 0x18
     SerialObject *m_serial; // 0x1c
     int m_targetTemp;       // 0x20
-    int m_field24;          // 0x24
-    int m_field28;          // 0x28
+    int m_retryCount;       // 0x24 (doLoadProgress @0x18debc: ++,[+0x24]>2; cf. Load)
+    int m_elapsedSec;       // 0x28 (doLoadProgress @0x18debc: ++/s; cf. Load)
     bool m_isIdle;          // 0x2c
     uint8_t pad_2d[0x34 - 0x2d];
     int m_state;            // 0x34
-    int m_field38;          // 0x38
-    int m_field3c;          // 0x3c
+    int m_field38;          // 0x38 (showFilamentType @0x18d6e2 per-type; cf. Load 0x38)
+    int m_extrudeAmount;    // 0x3c (showFilamentType @0x18d5a4 per-type; doLoadProgress @0x18e098 loads +0x3c)
 
     void initWidget();
     void on_cancel_clicked();
@@ -936,13 +936,13 @@ public:
     QTimer *m_timer;            // 0x18
     SerialObject *m_serial;     // 0x1c
     int m_targetTemp;           // 0x20
-    int m_field24;              // 0x24
-    int m_field28;              // 0x28
+    int m_retryCount;           // 0x24 (doLoadProgress @0x11ad54: ++,[+0x24]>2)
+    int m_elapsedSec;           // 0x28 (doLoadProgress @0x11ad54: ++/s, >0x190/>0x258)
     bool m_isIdle;              // 0x2c
     uint8_t pad_2d[0x34 - 0x2d];
     int m_state;                // 0x34
-    int m_field38;              // 0x38
-    int m_field3c;              // 0x3c
+    int m_field38;              // 0x38 (initWidget =40 @0x11abb8; no reader in TU)
+    int m_extrudeAmount;        // 0x3c (showFilamentType @0x11a638 =0x12c; "G1 E.. F.." @0x11ae46)
     Filament_Type m_filType;    // 0x40
 
     void showFilamentType(Filament_Type type, bool flag);
@@ -964,8 +964,8 @@ public:
     QTimer *m_timer;        // 0x18
     SerialObject *m_serial; // 0x1c
     int m_targetTemp;       // 0x20
-    int m_field24;          // 0x24
-    int m_field28;          // 0x28
+    int m_retryCount;       // 0x24 (doLoadProgress @0x11e91c: ++,[+0x24]>2; cf. Load)
+    int m_elapsedSec;       // 0x28 (doLoadProgress @0x11e91c: ++/s; cf. Load)
     bool m_isIdle;          // 0x2c
     uint8_t pad_2d[0x34 - 0x2d];
     int m_state;            // 0x34
@@ -987,14 +987,14 @@ public:
     QTimer *m_timer;            // 0x18
     SerialObject *m_serial;     // 0x1c
     int m_targetTemp;           // 0x20
-    int m_field24;              // 0x24
-    int m_field28;              // 0x28
+    int m_retryCount;           // 0x24 (doLoadProgress @0x1a5ee4: ++,[+0x24]>2)
+    int m_elapsedSec;           // 0x28 (doLoadProgress @0x1a5ee4: ++/s, >0x190/>0x258)
     bool m_isIdle;              // 0x2c
     uint8_t pad_2d[0x34 - 0x2d];
     Filament_Type m_filType;    // 0x34
     int m_state;                // 0x38
-    int m_field3c;              // 0x3c
-    int m_field40;              // 0x40
+    int m_extrudeAmount;        // 0x3c (showFilamentType @0x1a5940 per-type; cf. Load @0x11a638)
+    int m_feedRate;             // 0x40 (showFilamentType @0x1a5930 =0x12c; doLoadProgress @0x1a5fd6 "G1 E300 F"+this)
 
     void showFilamentType(Filament_Type type, bool flag);
     void initWidget();
@@ -1258,10 +1258,10 @@ void LoadFilament::initWidget()
     m_targetTemp = 220;
     m_field38 = 40;
     m_isIdle = false;
-    m_field24 = 0;
-    m_field28 = 0;
+    m_retryCount = 0;
+    m_elapsedSec = 0;
     m_filType = getConfigFile()->configFile()->getFilamentType();
-    m_field3c = 300;
+    m_extrudeAmount = 300;
     m_timer->stop();
     m_state = 0;
     showFilamentType(m_filType, false);
@@ -1578,8 +1578,8 @@ void GuiderFilament::initWidget()
     ui->stepMsg->setText(tr("Please load the filament according to the instructions below. \nClick [Load]"));
     ui->stepMsg->setStyleSheet("color: #FFFFFF;font: 20px;");
     m_isIdle = false;
-    m_field24 = 0;
-    m_field28 = 0;
+    m_retryCount = 0;
+    m_elapsedSec = 0;
     m_targetTemp = 220;
     m_field38 = 40;
     m_timer->stop();
@@ -1598,42 +1598,42 @@ void GuiderFilament::showFilamentType(Filament_Type type)
 {
     switch (type) {
     case Filament_Type_1:
-        m_field3c = 300;
+        m_extrudeAmount = 300;
         m_field38 = 40;
         ui->filamentType->setText("PLA");
         break;
     case Filament_Type_2:
-        m_field3c = 300;
+        m_extrudeAmount = 300;
         m_field38 = 40;
         ui->filamentType->setText("PLA-CF");
         break;
     case Filament_Type_3:
-        m_field3c = 300;
+        m_extrudeAmount = 300;
         m_field38 = 40;
         ui->filamentType->setText("ABS");
         break;
     case Filament_Type_4:
-        m_field3c = 300;
+        m_extrudeAmount = 300;
         m_field38 = 40;
         ui->filamentType->setText("PETG");
         break;
     case Filament_Type_5:
-        m_field3c = 300;
+        m_extrudeAmount = 300;
         m_field38 = 40;
         ui->filamentType->setText("PETG-CF");
         break;
     case Filament_Type_6:
-        m_field3c = 300;
+        m_extrudeAmount = 300;
         m_field38 = 40;
         ui->filamentType->setText("PA");
         break;
     case Filament_Type_7:
-        m_field3c = 120;
+        m_extrudeAmount = 120;
         m_field38 = 70;
         ui->filamentType->setText("TPU");
         break;
     case Filament_Type_8:
-        m_field3c = 300;
+        m_extrudeAmount = 300;
         m_field38 = 40;
         ui->filamentType->setText("PC");
         break;
@@ -1641,17 +1641,17 @@ void GuiderFilament::showFilamentType(Filament_Type type)
         ui->filamentType->setText("PAHT");
         break;
     case Filament_Type_11:
-        m_field3c = 300;
+        m_extrudeAmount = 300;
         m_field38 = 40;
         ui->filamentType->setText("PET-CF");
         break;
     case Filament_Type_10:
-        m_field3c = 300;
+        m_extrudeAmount = 300;
         m_field38 = 40;
         ui->filamentType->setText("PA-CF");
         break;
     case Filament_Type_12:
-        m_field3c = 300;
+        m_extrudeAmount = 300;
         m_field38 = 40;
         ui->filamentType->setText(tr("Custom"));
         break;
@@ -1896,12 +1896,12 @@ void ChangeFilament::initWidget()
     ui->showFilamentType->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3993FA;font-weight:bold;border-radius:10px;");
     ui->showFilamentType->setEnabled(true);
     m_targetTemp = 220;
-    m_field3c = 40;
+    m_extrudeAmount = 40;
     m_isIdle = false;
-    m_field24 = 0;
-    m_field28 = 0;
+    m_retryCount = 0;
+    m_elapsedSec = 0;
     m_filType = getConfigFile()->configFile()->getFilamentType();
-    m_field40 = 300;
+    m_feedRate = 300;
     m_timer->stop();
     m_state = 0;
     showFilamentType(m_filType, false);
