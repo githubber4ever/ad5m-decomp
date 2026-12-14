@@ -601,6 +601,12 @@ def extract_classes(img: ELFImage, class_filter: str | None = None) -> list[CppC
         # Primary vtable entries start at word index 2
         for idx in range(2, n_words):
             slot_va = va + idx * img.ptr_size
+            # Unreadable word (.bss COPY-relocated vtable, e.g. imported
+            # libstdc++ _ZTVSo): contents are filled by the dynamic linker,
+            # so no primary slots can be recovered from the file. Stop here
+            # instead of conflating it with a mapped zero word below.
+            if img.read_bytes(slot_va, img.ptr_size) is None and slot_va not in img.relocs_by_va:
+                break
             t_va, t_sym = img.resolve_ptr_symbol(slot_va)
             # Stop if we hit a secondary vtable header (rtti pointer or negative offset_to_top)
             if t_sym and t_sym.startswith("_ZTI"):
@@ -609,6 +615,15 @@ def extract_classes(img: ELFImage, class_filter: str | None = None) -> list[CppC
             if raw_word is not None and raw_word < 0 and t_sym is None:
                 break
             if t_va == 0 and t_sym is None:
+                # Mapped zero word: a real primary slot holding null (the
+                # D1/D2 pair of abstract classes such as AlibabaCloud OSS
+                # Client, whose vtable words 2-3 are 0x00000000 in
+                # .data.rel.ro while the destructor body exists). Emit it
+                # so later slot indexes stay aligned with the ABI slot
+                # numbers; skipping it shifted every following slot.
+                info.vtable_slots.append(
+                    VtableSlot(index=idx - 2, slot_va=slot_va, target_va=0, symbol="")
+                )
                 continue
             label = t_sym or f"sub_{t_va:08x}"
             slot_syms_to_demangle.append(label)
