@@ -693,9 +693,12 @@ static ZPOS64_T unz64local_SearchCentralDir64(const unz_filefunc64_32_def *pzlib
 // this TU canonical -O0 flags (RELOC 1388/1388 verified via explicit
 // VA+size+symbol+cflags test); whole-file test SKIPs it only because
 // no toml row carries its extent yet, a metadata-lane registration
-// outside this TU.
+// outside this TU. Stock is LOCAL `t` (upstream `local`, no callers
+// in this TU: unzOpen wrappers live in zip.c/lib_batch7), so static
+// restores the stock binding; a GLOBAL def would instead emit
+// R_ARM_THM_CALL relocs at internal call sites if ever called here.
 // ADDRESS: FIRMWAREEXE 0x002a798c
-unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_filefunc64_32_def, int is64bitOpenFunction)
+static unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_filefunc64_32_def, int is64bitOpenFunction)
 {
     unz64_s s;
     ZPOS64_T central_pos;
