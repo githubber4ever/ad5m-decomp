@@ -18,7 +18,11 @@ int sunxi_hash_count;
  * verbatim); strlen() on them would overread into the digest. */
 static int sunxi_hash_name_eq(const char *name, const char entry_name[16])
 {
-	size_t name_len = strlen(name);
+	size_t name_len;
+
+	if (!name)
+		return 0;
+	name_len = strlen(name);
 	const char *nul = memchr(entry_name, 0, 16);
 	size_t entry_len = nul ? (size_t)(nul - entry_name) : 16;
 
