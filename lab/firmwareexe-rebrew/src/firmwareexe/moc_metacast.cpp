@@ -1017,15 +1017,15 @@ void *UpdateFirmwareDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_UpdateMainDialog[] = "UpdateMainDialog";
-// Consolidated moc_updateMainDialog.cpp dispatch (ex ff_batch9_moc23.cpp):
-// qt_static_metacall 0x0026cf78/.part.1 + 0x0026d004 here, qt_metacast
-// 0x0026d04c below, qt_metacall 0x0026d078 in moc_metacall.cpp; all -O2
-// (toml-verified, same flags as this TU). Stock chain
-// QObject<-QWidget<-QDialog per moc_meta_object.cpp / moc_metacall.cpp /
-// ff_batch9_qwidget_thunks.cpp (_ZTI16UpdateMainDialog base _ZTI7QDialog).
-// _b9_seed/_b9_seed_caller retained from moc23 (pins .part.1 IPA clone
-// numbering in Linaro GCC 4.9.4; removing renumbers it) and the unanchored
-// qt_metacall body below is load-bearing as its caller (cf. CustomTemp).
+// moc_updateMainDialog.cpp dispatch: qt_static_metacall
+// 0x0026cf78/.part.1 + 0x0026d004 anchored in ff_batch9_moc23.cpp,
+// qt_metacast 0x0026d04c below, qt_metacall 0x0026d078 in
+// moc_metacall.cpp; all -O2 (toml-verified, same flags as this TU).
+// Stock chain QObject<-QWidget<-QDialog per moc_meta_object.cpp /
+// moc_metacall.cpp / ff_batch9_qwidget_thunks.cpp
+// (_ZTI16UpdateMainDialog base _ZTI7QDialog). _b9_seed/_b9_seed_caller
+// retained from moc23 (pins .part.1 IPA clone numbering in Linaro
+// GCC 4.9.4 in that TU; verified unnecessary for this TU's codegen).
 static void _b9_seed(int c, int id) { (void)c; (void)id; }
 class UpdateMainDialog : public QDialog {
 public:
@@ -1047,46 +1047,14 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-// VAs 0x0026cf78/.part.1 + 0x0026d004 bound to ff_batch9_moc23.cpp in
-// stored metadata; body kept unanchored (load-bearing for .part.1 clone,
-// see class note above) so this TU loads -- do not re-anchor here.
-void UpdateMainDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        UpdateMainDialog *_t = static_cast<UpdateMainDialog *>(_o);
-        switch (_id) {
-        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
-        case 1: QMetaObject::activate(_t, &staticMetaObject, 1, 0); break;
-        case 2: QMetaObject::activate(_t, &staticMetaObject, 2, 0); break;
-        case 3: QMetaObject::activate(_t, &staticMetaObject, 3, 0); break;
-        case 4: _t->updateProgress(); break;
-        case 5: _t->showProgressBar(); break;
-        case 6: _t->hideProgressBar(); break;
-        case 7: _t->findNewFirmware(); break;
-        case 8: _t->showCheckProgress(); break;
-        case 9: _t->on_btnRecord_clicked(); break;
-        case 10: _t->on_btnLogs_clicked(); break;
-        case 11: _t->on_btnUpdate_clicked(); break;
-        case 12: _t->on_btnUpdateForce_clicked(); break;
-        case 13: _t->on_btnNo_clicked(); break;
-        case 14: _t->on_restart_clicked(); break;
-        case 15: _t->on_cancel_clicked(); break;
-        default: ;
-        }
-    }
-    (void)_a;
-}
-
-int UpdateMainDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
-{
-    _id = QDialog::qt_metacall(_c, _id, _a);
-    if (_id < 0) return _id;
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 16) qt_static_metacall(this, _c, _id, _a);
-        _id -= 16;
-    }
-    return _id;
-}
+// VAs 0x0026cf78/.part.1 + 0x0026d004 (qt_static_metacall) and
+// 0x0026d078 (qt_metacall): anchored bodies now live solely in
+// ff_batch9_moc23.cpp (moc_updateMainDialog.cpp unit, -O2, EXACT/RELOC);
+// qt_metacast 0x0026d04c below is the only anchored body kept here.
+// The former unanchored duplicate bodies were load-bearing only for
+// this TU's .part.1 clone numbering; deleting them is verified by
+// `rebrew test` on both TUs (re-anchoring here would duplicate VAs).
+// _b9_seed/_b9_seed_caller retained below: they pin moc23's clone.
 void _b9_seed_caller(int c, int id) { _b9_seed(c, id); if (c == 1) _b9_seed(0, id); }
 
 // ADDRESS: FIRMWAREEXE 0x0026d04c

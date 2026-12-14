@@ -4,12 +4,12 @@
 // qt_metacall @0x0026d078 stays in moc_metacall.cpp (VA-ordered there);
 // do not merge the two TUs: _b9_seed below pins .part.1 numbering.
 // First-party FlashForge FUNCTIONs (moc-generated dispatch, kind=
-// "FUNCTION" in rebrew-functions.toml: 1 RELOC + 1 EXACT); the
-// unanchored duplicate bodies in moc_metacast.cpp (consolidated copy,
-// same -O2 flags) are load-bearing there for its .part.1 clone and
-// qt_metacall codegen -- neither copy may be deleted or re-anchored
-// in the other TU until the toml binding is rebound (see
-// moc_metacast.cpp UpdateMainDialog block).
+// "FUNCTION" in rebrew-functions.toml: 1 RELOC + 1 EXACT). The former
+// unanchored duplicate bodies in moc_metacast.cpp (same -O2 flags)
+// were deleted and both TUs re-verified (92 RELOC here-kept TU,
+// EXACT+RELOC in this TU); do not re-anchor them in moc_metacast.cpp
+// (would duplicate VAs; binding stays here per .symtab FILE
+// moc_updateMainDialog.cpp @0x0026cf79).
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     // Stock _ZN16UpdateMainDialog16staticMetaObjectE @0x3dfaf0, 16B (.rodata).
