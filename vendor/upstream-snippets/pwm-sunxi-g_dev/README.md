@@ -18,6 +18,8 @@ Local hardening (diverges from the pristine upstream sha256
 before dereferencing it on disable, free `code_group` on every error
 path, return `-EFAULT` on `copy_from_user` failure, and store a
 per-channel copy in `chip_data` instead of a pointer into the freed
-`code_group`. The embedded patch copy remains the byte-identical
+`code_group`, and keeps `pwm_config`'s signed return in an `int` so
+the `< 0` error checks are not dead (an `unsigned int ret` made them
+always false). The embedded patch copy remains the byte-identical
 stock reproduction; sync these fixes there before using either copy
 as build input.

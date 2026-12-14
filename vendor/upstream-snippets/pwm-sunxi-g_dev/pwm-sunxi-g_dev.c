@@ -88,7 +88,8 @@ static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 {
 	unsigned int size;
 	struct pwm_config_group *code_group;
-	unsigned int ret, i, group;
+	int ret;
+	unsigned int i, group;
 	unsigned char name[30];
 
 	static struct pwm_device *pwm[8] = {NULL};

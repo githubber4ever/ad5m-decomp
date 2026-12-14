@@ -130,6 +130,16 @@ def main(argv: list[str]) -> int:
             )
             return 1
 
+        # Reject outputs that resolve to the input image itself: writing
+        # the first slice would truncate the file later slices read from.
+        input_real = os.path.realpath(boot_img)
+        for output_name in ("kernel", "ramdisk", "second", "bootimg.cfg"):
+            if os.path.realpath(outdir / output_name) == input_real:
+                sys.stderr.write(
+                    f"ERROR: output {output_name} would overwrite input image\n"
+                )
+                return 1
+
         try:
             outdir.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
