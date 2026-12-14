@@ -246,36 +246,42 @@ class ListBucketsResult : public OssResult {
 public:
     ListBucketsResult();
 private:
-    _M f0_;
-    _M f1_;
-    _M f2_;
-    uint8_t f3_;
+    // Canonical per lib_batch8_oss_outcome.cpp ListBucketsResult
+    // (upstream prefix_/marker_/nextMarker_/isTruncated_/maxKeys_/
+    // buckets_; def_pic word stands in for each 4B/12B member, offsets unchanged).
+    _M prefix_;      // +0x0c std::string
+    _M marker_;      // +0x10 std::string
+    _M nextMarker_;  // +0x14 std::string
+    uint8_t isTruncated_; // +0x18 bool (ctor zero @0x3567c4)
     uint8_t p1_[3];
-    uint32_t f4_;
-    _M f5_;
+    uint32_t maxKeys_; // +0x1c (ctor zero)
+    _M buckets_;     // +0x20 vector head word
 };
 // ADDRESS: FIRMWAREEXE 0x003567c4
 // SYMBOL: _ZN12AlibabaCloud3OSS17ListBucketsResultC1Ev
-AlibabaCloud::OSS::ListBucketsResult::ListBucketsResult() : f3_(0), f4_(0) {}
+AlibabaCloud::OSS::ListBucketsResult::ListBucketsResult() : isTruncated_(0), maxKeys_(0) {}
 
 class GetBucketWormResult : public OssResult {
 public:
     GetBucketWormResult();
 private:
-    _M f0_;
-    _M f1_;
-    _M f2_;
-    uint32_t f3_;
+    // Canonical per lib_batch8_oss_outcome.cpp GetBucketWormResult
+    // (upstream wormId_/creationDate_/state_/day_).
+    _M wormId_;       // +0x0c std::string
+    _M creationDate_; // +0x10 std::string
+    _M state_;        // +0x14 std::string
+    uint32_t day_;    // +0x18 (ctor zero @0x35769c)
 };
 // ADDRESS: FIRMWAREEXE 0x0035769c
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketWormResultC1Ev
-AlibabaCloud::OSS::GetBucketWormResult::GetBucketWormResult() : f3_(0) {}
+AlibabaCloud::OSS::GetBucketWormResult::GetBucketWormResult() : day_(0) {}
 
 class GetBucketInventoryConfigurationResult : public OssResult {
 public:
     GetBucketInventoryConfigurationResult();
 private:
-    _M f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp (upstream inventoryConfiguration_ head word).
+    _M inventoryConfiguration_; // +0x0c
 };
 // ADDRESS: FIRMWAREEXE 0x00357a00
 // SYMBOL: _ZN12AlibabaCloud3OSS37GetBucketInventoryConfigurationResultC1Ev
@@ -285,29 +291,38 @@ class GetBucketInfoResult : public OssResult {
 public:
     GetBucketInfoResult();
 private:
-    _M f0_;
-    _M f1_;
-    _M f2_;
-    _M f3_;
-    _M f4_;
-    uint8_t p1_[8];
-    _M f5_;
-    uint8_t p2_[4];
-    uint32_t f6_;
-    _M f7_;
-    uint32_t f8_;
-    _M f9_;
-    uint32_t f10_;
+    // Canonical per lib_batch8_oss_outcome.cpp GetBucketInfoResult
+    // (upstream location_/name_/creationDate_/intranetEndpoint_/
+    // extranetEndpoint_/storageClass_/acl_/owner_/dataRedundancyType_/
+    // comment_/sseAlgorithm_/kmsMasterKeyID_/versioningStatus_;
+    // def_pic _M/pads keep the 4B-word offsets this TU's ctor zero-stores pin:
+    // f6->acl_ @+0x24, dataRedundancyType_ @+0x30, sseAlgorithm_ @+0x38 in
+    // outcome spelling; here ctor-initialised words are at this TU's
+    // actual offsets (+0x28/+0x34/+0x3c) -- named positionally below).
+    _M location_;        // +0x0c std::string
+    _M name_;            // +0x10 std::string
+    _M creationDate_;    // +0x14 std::string
+    _M intranetEndpoint_; // +0x18 std::string
+    _M extranetEndpoint_; // +0x1c std::string
+    uint8_t p1_[8];      // +0x20..+0x27 storageClass_/acl_ words (outcome)
+    _M owner_;           // +0x28 Owner head word
+    uint8_t p2_[4];      // +0x2c..+0x2f
+    uint32_t dataRedundancyType_; // +0x30 (ctor zero @0x3594c8)
+    _M comment_;         // +0x34 std::string
+    uint32_t sseAlgorithm_; // +0x38 (ctor zero)
+    _M kmsMasterKeyID_;  // +0x3c std::string
+    uint32_t versioningStatus_; // +0x40 (ctor zero)
 };
 // ADDRESS: FIRMWAREEXE 0x003594c8
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketInfoResultC1Ev
-AlibabaCloud::OSS::GetBucketInfoResult::GetBucketInfoResult() : f6_(0), f8_(0), f10_(0) {}
+AlibabaCloud::OSS::GetBucketInfoResult::GetBucketInfoResult() : dataRedundancyType_(0), sseAlgorithm_(0), versioningStatus_(0) {}
 
 class InitiateBucketWormResult : public OssResult {
 public:
     InitiateBucketWormResult();
 private:
-    _M f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp (upstream wormId_).
+    _M wormId_; // +0x0c std::string
 };
 // ADDRESS: FIRMWAREEXE 0x00359cb4
 // SYMBOL: _ZN12AlibabaCloud3OSS24InitiateBucketWormResultC1Ev
@@ -330,8 +345,10 @@ class GetBucketEncryptionResult : public OssResult {
 public:
     GetBucketEncryptionResult();
 private:
-    uint8_t p0_[4];
-    _M f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp GetBucketEncryptionResult
+    // (upstream SSEAlgorithm_ word + KMSMasterKeyID_ string).
+    uint32_t sseAlgorithm_; // +0x0c enum word (was p0_[4])
+    _M kmsMasterKeyID_;     // +0x10 std::string (was f0_)
 };
 // ADDRESS: FIRMWAREEXE 0x0035a1dc
 // SYMBOL: _ZN12AlibabaCloud3OSS25GetBucketEncryptionResultC1Ev
@@ -341,7 +358,8 @@ class GetBucketRefererResult : public OssResult {
 public:
     GetBucketRefererResult();
 private:
-    _M f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp (upstream refererList_ vector head).
+    _M refererList_; // +0x0c
 };
 // ADDRESS: FIRMWAREEXE 0x0035a49c
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketRefererResultC1Ev
@@ -360,7 +378,8 @@ class GetBucketLifecycleResult : public OssResult {
 public:
     GetBucketLifecycleResult();
 private:
-    _M f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp (upstream lifecycleRuleList_ vector head).
+    _M lifecycleRuleList_; // +0x0c
 };
 // ADDRESS: FIRMWAREEXE 0x0035a9fc
 // SYMBOL: _ZN12AlibabaCloud3OSS24GetBucketLifecycleResultC1Ev
@@ -370,7 +389,8 @@ class GetBucketCorsResult : public OssResult {
 public:
     GetBucketCorsResult();
 private:
-    _M f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp (upstream ruleList_ list head).
+    _M ruleList_; // +0x0c
 };
 // ADDRESS: FIRMWAREEXE 0x0035cee4
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketCorsResultC1Ev
@@ -380,17 +400,19 @@ class GetBucketVersioningResult : public OssResult {
 public:
     GetBucketVersioningResult();
 private:
-    uint32_t f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp (upstream status_).
+    uint32_t status_; // +0x0c VersioningStatus word (ctor zero @0x35d4bc)
 };
 // ADDRESS: FIRMWAREEXE 0x0035d4bc
 // SYMBOL: _ZN12AlibabaCloud3OSS25GetBucketVersioningResultC1Ev
-AlibabaCloud::OSS::GetBucketVersioningResult::GetBucketVersioningResult() : f0_(0) {}
+AlibabaCloud::OSS::GetBucketVersioningResult::GetBucketVersioningResult() : status_(0) {}
 
 class GetBucketLocationResult : public OssResult {
 public:
     GetBucketLocationResult();
 private:
-    _M f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp (upstream location_).
+    _M location_; // +0x0c std::string
 };
 // ADDRESS: FIRMWAREEXE 0x0035d708
 // SYMBOL: _ZN12AlibabaCloud3OSS23GetBucketLocationResultC1Ev
@@ -400,7 +422,8 @@ class GetBucketTaggingResult : public OssResult {
 public:
     GetBucketTaggingResult();
 private:
-    _M f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp (upstream tagging_ vector head).
+    _M tagging_; // +0x0c
 };
 // ADDRESS: FIRMWAREEXE 0x0035d938
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketTaggingResultC1Ev
@@ -410,9 +433,13 @@ class ListBucketInventoryConfigurationsResult : public OssResult {
 public:
     ListBucketInventoryConfigurationsResult();
 private:
-    _M f0_;
-    uint8_t p1_[12];
-    _M f1_;
+    // Canonical per lib_batch8_oss_outcome.cpp
+    // ListBucketInventoryConfigurationsResult (upstream
+    // inventoryConfigurationList_/isTruncated_/nextContinuationToken_;
+    // p1_[12] spans vector tail + isTruncated_ byte + align pad).
+    _M inventoryConfigurationList_; // +0x0c vector head word
+    uint8_t p1_[12];                // +0x10..+0x1b vector tail/isTruncated_/pad
+    _M nextContinuationToken_;      // +0x1c std::string
 };
 // ADDRESS: FIRMWAREEXE 0x0035dd88
 // SYMBOL: _ZN12AlibabaCloud3OSS39ListBucketInventoryConfigurationsResultC1Ev
@@ -422,7 +449,8 @@ class GetBucketPolicyResult : public OssResult {
 public:
     GetBucketPolicyResult();
 private:
-    _M f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp (upstream policy_).
+    _M policy_; // +0x0c std::string
 };
 // ADDRESS: FIRMWAREEXE 0x0035efb0
 // SYMBOL: _ZN12AlibabaCloud3OSS21GetBucketPolicyResultC1Ev
@@ -432,8 +460,10 @@ class GetBucketLoggingResult : public OssResult {
 public:
     GetBucketLoggingResult();
 private:
-    _M f0_;
-    _M f1_;
+    // Canonical per lib_batch8_oss_outcome.cpp GetBucketLoggingResult
+    // (upstream targetBucket_/targetPrefix_).
+    _M targetBucket_; // +0x0c std::string
+    _M targetPrefix_; // +0x10 std::string
 };
 // ADDRESS: FIRMWAREEXE 0x0035f16c
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketLoggingResultC1Ev
@@ -443,8 +473,10 @@ class GetBucketWebsiteResult : public OssResult {
 public:
     GetBucketWebsiteResult();
 private:
-    _M f0_;
-    _M f1_;
+    // Canonical per lib_batch8_oss_outcome.cpp GetBucketWebsiteResult
+    // (upstream indexDocument_/errorDocument_).
+    _M indexDocument_; // +0x0c std::string
+    _M errorDocument_; // +0x10 std::string
 };
 // ADDRESS: FIRMWAREEXE 0x0035f438
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketWebsiteResultC1Ev
@@ -454,8 +486,10 @@ class GetBucketQosInfoResult : public OssResult {
 public:
     GetBucketQosInfoResult();
 private:
-    uint8_t p0_[4];
-    _M f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp GetBucketQosInfoResult
+    // (upstream qosInfo_ QosConfiguration; p0_ is align pad to int64_t head).
+    uint8_t p0_[4]; // +0x0c..+0x0f alignment pad
+    _M qosInfo_;    // +0x10 QosConfiguration head word (was f0_)
 };
 // ADDRESS: FIRMWAREEXE 0x0035f724
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketQosInfoResultC1Ev
@@ -465,8 +499,10 @@ class GetUserQosInfoResult : public OssResult {
 public:
     GetUserQosInfoResult();
 private:
-    _M f0_;
-    _M f1_;
+    // Canonical per lib_batch8_oss_outcome.cpp GetUserQosInfoResult
+    // (upstream region_/qosInfo_).
+    _M region_;  // +0x0c std::string
+    _M qosInfo_; // +0x10 QosConfiguration head word
 };
 // ADDRESS: FIRMWAREEXE 0x0035fe28
 // SYMBOL: _ZN12AlibabaCloud3OSS20GetUserQosInfoResultC1Ev
@@ -476,26 +512,31 @@ class ListObjectVersionsResult : public OssResult {
 public:
     ListObjectVersionsResult();
 private:
-    _M f0_;
-    _M f1_;
-    _M f2_;
-    _M f3_;
-    _M f4_;
-    _M f5_;
-    _M f6_;
-    _M f7_;
-    uint8_t f8_;
+    // Canonical per lib_batch8_oss_outcome.cpp ListObjectVersionsResult
+    // (upstream name_/prefix_/keyMarker_/nextKeyMarker_/versionIdMarker_/
+    // nextVersionIdMarker_/delimiter_/encodingType_/isTruncated_/maxKeys_/
+    // commonPrefixes_/objectVersionSummarys_/deleteMarkerSummarys_;
+    // p2_/p3_ are 12B-vector tail compensation, not gaps).
+    _M name_;                // +0x0c std::string
+    _M prefix_;              // +0x10 std::string
+    _M keyMarker_;           // +0x14 std::string
+    _M nextKeyMarker_;       // +0x18 std::string
+    _M versionIdMarker_;     // +0x1c std::string
+    _M nextVersionIdMarker_; // +0x20 std::string
+    _M delimiter_;           // +0x24 std::string
+    _M encodingType_;        // +0x28 std::string
+    uint8_t isTruncated_;    // +0x2c bool (ctor zero @0x3610e0)
     uint8_t p1_[3];
-    uint32_t f9_;
-    _M f10_;
-    uint8_t p2_[8];
-    _M f11_;
-    uint8_t p3_[8];
-    _M f12_;
+    uint32_t maxKeys_;       // +0x30 (ctor zero)
+    _M commonPrefixes_;      // +0x34 vector head word
+    uint8_t p2_[8];          // +0x38..+0x3f vector tail compensation
+    _M objectVersionSummarys_; // +0x40 vector head word
+    uint8_t p3_[8];          // +0x44..+0x4b vector tail compensation
+    _M deleteMarkerSummarys_;  // +0x4c vector head word
 };
 // ADDRESS: FIRMWAREEXE 0x003610e0
 // SYMBOL: _ZN12AlibabaCloud3OSS24ListObjectVersionsResultC1Ev
-AlibabaCloud::OSS::ListObjectVersionsResult::ListObjectVersionsResult() : f8_(0), f9_(0) {}
+AlibabaCloud::OSS::ListObjectVersionsResult::ListObjectVersionsResult() : isTruncated_(0), maxKeys_(0) {}
 
 class DeleteObjectResult : public OssObjectResult {
 public:
@@ -522,7 +563,8 @@ class GetObjectAclResult : public OssObjectResult {
 public:
     GetObjectAclResult();
 private:
-    _M f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp (upstream owner_ head word).
+    _M owner_; // +0x10
 };
 // ADDRESS: FIRMWAREEXE 0x00363114
 // SYMBOL: _ZN12AlibabaCloud3OSS18GetObjectAclResultC1Ev
@@ -532,7 +574,8 @@ class GetObjectTaggingResult : public OssObjectResult {
 public:
     GetObjectTaggingResult();
 private:
-    _M f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp (upstream tagging_ vector head).
+    _M tagging_; // +0x10
 };
 // ADDRESS: FIRMWAREEXE 0x00363544
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetObjectTaggingResultC1Ev
@@ -542,24 +585,28 @@ class ListObjectsV2Result : public OssResult {
 public:
     ListObjectsV2Result();
 private:
-    _M f0_;
-    _M f1_;
-    _M f2_;
-    _M f3_;
-    _M f4_;
-    _M f5_;
-    _M f6_;
-    uint32_t f7_;
-    uint32_t f8_;
-    uint8_t f9_;
+    // Canonical per lib_batch8_oss_outcome.cpp ListObjectsV2Result
+    // (upstream name_/prefix_/startAfter_/continuationToken_/
+    // nextContinuationToken_/delimiter_/encodingType_/maxKeys_/keyCount_/
+    // isTruncated_/commonPrefixes_/objectSummarys_).
+    _M name_;                // +0x0c std::string
+    _M prefix_;              // +0x10 std::string
+    _M startAfter_;          // +0x14 std::string
+    _M continuationToken_;   // +0x18 std::string
+    _M nextContinuationToken_; // +0x1c std::string
+    _M delimiter_;           // +0x20 std::string
+    _M encodingType_;        // +0x24 std::string
+    uint32_t maxKeys_;       // +0x28 (ctor zero @0x363974)
+    uint32_t keyCount_;      // +0x2c (ctor zero)
+    uint8_t isTruncated_;    // +0x30 bool (ctor zero)
     uint8_t p1_[3];
-    _M f10_;
-    uint8_t p2_[8];
-    _M f11_;
+    _M commonPrefixes_;      // +0x34 vector head word
+    uint8_t p2_[8];          // +0x38..+0x3f vector tail compensation
+    _M objectSummarys_;      // +0x40 vector head word
 };
 // ADDRESS: FIRMWAREEXE 0x00363974
 // SYMBOL: _ZN12AlibabaCloud3OSS19ListObjectsV2ResultC1Ev
-AlibabaCloud::OSS::ListObjectsV2Result::ListObjectsV2Result() : f7_(0), f8_(0), f9_(0) {}
+AlibabaCloud::OSS::ListObjectsV2Result::ListObjectsV2Result() : maxKeys_(0), keyCount_(0), isTruncated_(0) {}
 
 class DeleteObjectVersionsResult : public OssResult {
 public:
@@ -579,15 +626,12 @@ class GetObjectResult : public OssObjectResult {
 public:
     GetObjectResult();
 private:
-    _M f0_;
-    _M f1_;
-    // lib_batch7_oss_sdk.cpp GetObjectResult::Metadata() string
-    // @+0x18 (standalone pad0_[0x18] there; f0_/f1_ @+0x10/+0x14
-    // are the preceding ObjectMetaData map head words, unnamed in
-    // sibling TUs, kept f0_/f1_).
+    _M metadataHead0_; // +0x10 ObjectMetaData map head word0 (unnamed in sibling TUs)
+    _M metadataHead1_; // +0x14 ObjectMetaData map head word1 (unnamed in sibling TUs)
+    // lib_batch7_oss_sdk.cpp GetObjectResult::Metadata() string @+0x18.
     _M m_metadata; // +0x18
     uint8_t p1_[44];
-    _M f3_;
+    _M f3_; // tail word, no accessor in sibling TUs (kept opaque)
 };
 // ADDRESS: FIRMWAREEXE 0x00365928
 // SYMBOL: _ZN12AlibabaCloud3OSS15GetObjectResultC1Ev
@@ -637,28 +681,32 @@ class ListObjectsResult : public OssResult {
 public:
     ListObjectsResult();
 private:
-    _M f0_;
-    _M f1_;
-    _M f2_;
-    _M f3_;
-    _M f4_;
-    _M f5_;
-    uint8_t f6_;
+    // Canonical per lib_batch8_oss_outcome.cpp ListObjectsResult
+    // (upstream name_/prefix_/marker_/delimiter_/nextMarker_/
+    // encodingType_/isTruncated_/maxKeys_/commonPrefixes_/objectSummarys_).
+    _M name_;          // +0x0c std::string
+    _M prefix_;        // +0x10 std::string
+    _M marker_;        // +0x14 std::string
+    _M delimiter_;     // +0x18 std::string
+    _M nextMarker_;    // +0x1c std::string
+    _M encodingType_;  // +0x20 std::string
+    uint8_t isTruncated_; // +0x24 bool (ctor zero @0x3690c8)
     uint8_t p1_[3];
-    uint32_t f7_;
-    _M f8_;
-    uint8_t p2_[8];
-    _M f9_;
+    uint32_t maxKeys_; // +0x28 (ctor zero)
+    _M commonPrefixes_; // +0x2c vector head word
+    uint8_t p2_[8];     // +0x30..+0x37 vector tail compensation
+    _M objectSummarys_; // +0x38 vector head word
 };
 // ADDRESS: FIRMWAREEXE 0x003690c8
 // SYMBOL: _ZN12AlibabaCloud3OSS17ListObjectsResultC1Ev
-AlibabaCloud::OSS::ListObjectsResult::ListObjectsResult() : f6_(0), f7_(0) {}
+AlibabaCloud::OSS::ListObjectsResult::ListObjectsResult() : isTruncated_(0), maxKeys_(0) {}
 
 class CreateSymlinkResult : public OssObjectResult {
 public:
     CreateSymlinkResult();
 private:
-    _M f0_;
+    // Canonical per lib_batch8_oss_outcome.cpp (upstream etag_).
+    _M etag_; // +0x10 std::string
 };
 // ADDRESS: FIRMWAREEXE 0x00369c48
 // SYMBOL: _ZN12AlibabaCloud3OSS19CreateSymlinkResultC1Ev
@@ -668,8 +716,10 @@ class GetSymlinkResult : public OssObjectResult {
 public:
     GetSymlinkResult();
 private:
-    _M f0_;
-    _M f1_;
+    // Canonical per lib_batch8_oss_outcome.cpp GetSymlinkResult
+    // (upstream symlink_/etag_).
+    _M symlink_; // +0x10 std::string
+    _M etag_;    // +0x14 std::string
 };
 // ADDRESS: FIRMWAREEXE 0x00369e50
 // SYMBOL: _ZN12AlibabaCloud3OSS16GetSymlinkResultC1Ev
@@ -702,22 +752,26 @@ class ListMultipartUploadsResult : public OssResult {
 public:
     ListMultipartUploadsResult();
 private:
-    _M f0_;
-    _M f1_;
-    _M f2_;
-    _M f3_;
-    _M f4_;
-    _M f5_;
-    uint32_t f6_;
-    uint8_t f7_;
+    // Canonical per lib_batch8_oss_outcome.cpp ListMultipartUploadsResult
+    // (upstream bucket_/keyMarker_/uploadIdMarker_/encodingType_/
+    // nextKeyMarker_/nextUploadIdMarker_/maxUploads_/isTruncated_/
+    // commonPrefixes_/multipartUploadList_).
+    _M bucket_;            // +0x0c std::string
+    _M keyMarker_;         // +0x10 std::string
+    _M uploadIdMarker_;    // +0x14 std::string
+    _M encodingType_;      // +0x18 std::string
+    _M nextKeyMarker_;     // +0x1c std::string
+    _M nextUploadIdMarker_; // +0x20 std::string
+    uint32_t maxUploads_;  // +0x24 (ctor zero @0x36accc)
+    uint8_t isTruncated_;  // +0x28 bool (ctor zero)
     uint8_t p1_[3];
-    _M f8_;
-    uint8_t p2_[8];
-    _M f9_;
+    _M commonPrefixes_;    // +0x2c vector head word
+    uint8_t p2_[8];        // +0x30..+0x37 vector tail compensation
+    _M multipartUploadList_; // +0x38 vector head word
 };
 // ADDRESS: FIRMWAREEXE 0x0036accc
 // SYMBOL: _ZN12AlibabaCloud3OSS26ListMultipartUploadsResultC1Ev
-AlibabaCloud::OSS::ListMultipartUploadsResult::ListMultipartUploadsResult() : f6_(0), f7_(0) {}
+AlibabaCloud::OSS::ListMultipartUploadsResult::ListMultipartUploadsResult() : maxUploads_(0), isTruncated_(0) {}
 
 class InitiateMultipartUploadResult : public OssResult {
 public:

@@ -377,6 +377,27 @@ public:
     QList<QString> m_selectedList; // +0x14 QList<QString> (4B)
     uint8_t pad_18[0x08];          // +0x18..0x1f
     std::vector<ffsdk::FileInfo> m_queue; // +0x20 (canonical name per ff_batch11_print_wifi.cpp)
+    // Trailing members per canonical ff_batch11_print_wifi.cpp
+    // ShowFileList (m_fromWhere +0x2c .. m_bSelectMode +0xd8);
+    // declared-only here (getQueueListFile touches only m_queue
+    // @+0x20), so sizeof/offsets match the defining TU without
+    // changing this TU's codegen.
+    int m_fromWhere;      // +0x2c
+    uint8_t pad_30[2];    // +0x30
+    bool m_bSubDir;       // +0x32
+    bool m_bPreBuildCopy; // +0x33
+    uint8_t pad_34[4];    // +0x34
+    void *m_curPath;    // +0x38 (QString word in defining TU)
+    uint8_t pad_3c[4];    // +0x3c
+    void *ui;             // +0x40 (Ui_ShowFileList* in defining TU; void* here, no access)
+    void *m_clickBtns[6]; // +0x44 (QPushButton* in defining TU)
+    void *m_bgFrames[6];  // +0x5c (QWidget* in defining TU)
+    void *m_checkBox[6];  // +0x74 (QCheckBox* in defining TU)
+    uint8_t pad_8c[0xbc - 0x8c]; // +0x8c
+    int m_sortType;       // +0xbc
+    void *m_diskPath;   // +0xc0 (QString word in defining TU)
+    uint8_t pad_c4[0xd8 - 0xc4]; // +0xc4
+    bool m_bSelectMode;   // +0xd8
     void getQueueListFile(std::vector<ffsdk::FileInfo> &out);
 };
 
