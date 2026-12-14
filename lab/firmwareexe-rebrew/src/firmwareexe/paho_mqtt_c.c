@@ -36,16 +36,31 @@
  * other 25 carry plain -O3 -DNDEBUG -fPIC).
  * Native symbol is clientSockCompare (stock .symtab type t @0x382284,
  * no leading underscore); stored name/symbol stay clientSockCompare.
- * Remaining unmatched paho C (2026-12-14 audit, pinned 1.3.13):
- * upstream MQTTAsync.c/MQTTAsyncUtils.c/MQTTProtocolClient.c/
- * Socket.c/WebSocket.c large bodies (e.g. MQTTAsync_create @0x3802a4,
- * MQTTAsync_connect @0x380784, Socket_close @0x38ddb8) match at
- * plain -O2 without -DOPENSSL (dry-run: 19 MQTTAsync.c + 11
- * MQTTAsyncUtils.c RELOC, 5,472 B) but not at the recorded
- * -O3 -DOPENSSL sourceless cflags (only 3/53 MQTTAsync symbols);
- * bind via `rebrew match-lib --source-dir ../../third_party/
- * paho.mqtt.c/src --cflags "...-O2" --apply` in a run whose scope
- * includes rebrew-functions.toml. TreeRemoveKey @0x39759c (4 B) is
+ * Remaining unmatched paho C (reproduced 2026-12-14, pinned 1.3.13,
+ * `rebrew match-lib --dry-run --json` at plain -O2: 74 matched,
+ * 41 EXACT + 33 RELOC, 3,580 B, 28 TUs compiled / 13 failed):
+ * upstream MQTTAsync.c/MQTTProtocolClient.c/Socket.c/WebSocket.c
+ * large bodies (e.g. MQTTAsync_create @0x3802a4,
+ * MQTTAsync_connect @0x380784, Socket_close @0x38ddb8) do not
+ * appear in that dry-run (their TUs are among the 13 failed).
+ * Nine RELOC matches are absent from rebrew-functions.toml
+ * (1,454 B, all MQTTAsyncUtils.c): MQTTAsync_freeCommand1
+ * @0x3822b0 (254 B), MQTTAsync_unpersistCommand.isra.1 @0x382744
+ * (172 B), MQTTAsync_unpersistCommandsAndMessages @0x382de0
+ * (336 B), MQTTAsync_writeContinue @0x38363c (60 B),
+ * MQTTAsync_emptyMessageQueue @0x38396c (136 B),
+ * MQTTAsync_NULLPublishResponses @0x3857f8 (88 B),
+ * MQTTAsync_NULLPublishCommands @0x385850 (120 B),
+ * setRetryLoopInterval @0x385ab4 (60 B),
+ * MQTTAsync_disconnect1 @0x385af0 (228 B).
+ * Three further RELOC matches exist in the toml without
+ * kind/name (MQTTAsync_sleep @0x382900, MQTTAsync_lock_mutex
+ * @0x3829a8, MQTTAsync_unlock_mutex @0x3829cc); re-tagging them
+ * LIBRARY and binding the nine above needs a
+ * `rebrew match-lib --source-dir ../../third_party/
+ * paho.mqtt.c/src --cflags "...-O2" --apply` run whose scope
+ * includes rebrew-functions.toml (out of scope here; do not
+ * hand-edit the toml). TreeRemoveKey @0x39759c (4 B) is
  * the only other unmatched Tree symbol; its plain -O2 body is a
  * tail-call to TreeRemoveKeyIndex (movs r2,#0; b.w in object,
  * linker-relaxed to b.n @3974ec) so it needs a RELOC rebind, not a
