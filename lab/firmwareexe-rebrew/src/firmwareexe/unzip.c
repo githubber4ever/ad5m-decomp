@@ -708,7 +708,10 @@ unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_fil
     int err = 0;
 
     {
-        register unsigned long sz32 __asm__("r3") = sizeof(unz_filefunc64_def);
+        /* Register pin, not an asm block: stock keeps sz32 in r3
+           (movs r3,#32; cmp r3,#32); a plain -O0 local spills to a
+           new stack slot (+8B frame) and breaks the byte match. */
+        register unsigned long sz32 asm("r3") = sizeof(unz_filefunc64_def);
         if (sz32 != 32)
             return NULL;
     }
