@@ -166,9 +166,10 @@ public:
 // appUrl/sliceWeb/web/version/report, names from Config::
 // setRegionDomains key loads). isLanded/getApiDomain read appUrl
 // (empty check / copy at +0x28), so the nested name is evidenced.
-// m_stop is volatile there; sleepUntilDue's `while (!m_stop)` here
-// must stay byte-identical, so volatile is NOT added (verified by
-// rebrew test after this change; ff_batch10's reads are in its TU).
+// m_stop is volatile in canonical ff_batch10_net_cloud.cpp /
+// global_domain_manager.cpp; sleepUntilDue's `while (!m_stop)` here
+// reloads it each iteration across the opaque sleep() call, so
+// volatile is codegen-neutral (verified RELOC by rebrew test).
 struct region_domains {
     std::string appUrl;    // +0x00 (m_apiDomain in this TU's bodies)
     std::string sliceWeb;  // +0x04
@@ -180,8 +181,10 @@ struct region_domains {
 class GlobalDomainManager {
 public:
     uint8_t pad0[0x08]; // QObject head
-    bool m_stop;              // +0x08
-    pthread_t m_thread;       // +0x0c
+    volatile bool m_stop;     // +0x08 (canonical volatile; see above)
+    volatile pthread_t m_thread; // +0x0c (volatile per canonical
+                              // ff_batch10_net_cloud.cpp /
+                              // global_domain_manager.cpp)
     bool m_threadStarted;     // +0x10
     uint8_t pad0b[0x14 - 0x11];
     QMutex m_mutex;           // +0x14

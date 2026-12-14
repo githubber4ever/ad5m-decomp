@@ -2,6 +2,8 @@
 #include <stddef.h>
 #include <string>
 #include <memory>
+#include <mutex>
+#include <condition_variable>
 
 // Attribution: paho-mqtt-cpp 1.2 library code (pinned
 // third_party/paho.mqtt.cpp), kind="LIBRARY" (note "paho-mqtt-cpp
@@ -130,11 +132,15 @@ private:
     // 0x60 (errMsg_ string 4B), 0x68 (topics_ shared_ptr 8B),
     // 0x70 (userContext_ void*), 0x74 (listener_ iaction_listener*),
     // 0x78 (nExpected_ size_t) follow from the anchored neighbours;
-    // lock_/cond_ (+0x04..+0x4f) keep one pad -- their exact split
-    // (std::mutex/std::condition_variable sizes) is not evidenced
-    // by any getter here. Getters below touch cli_/rc_/msgId_/
-    // complete_ only, so codegen is unchanged.
-    uint8_t pad_0x04_[0x4c]; // +0x04..+0x4f (lock_/cond_)
+    // lock_/cond_ (+0x04..+0x4f) now typed per pinned upstream
+    // token.h order: mutable std::mutex lock_ (24B, +0x04) then
+    // mutable std::condition_variable cond_ (48B, +0x1c), summing to
+    // the evidenced 0x4c span so type_ stays at +0x50. Sizes
+    // measured with Linaro 4.9.4 libstdc++ (static_assert probe);
+    // getters below touch cli_/rc_/msgId_/complete_ only, so
+    // codegen is unchanged (verified RELOC/EXACT by rebrew test).
+    mutable std::mutex lock_;              // +0x04 (24B)
+    mutable std::condition_variable cond_; // +0x1c (48B)
     int type_;                // +0x50 (token::Type)
     iasync_client *cli_;    // +0x54
     int rc_;                // +0x58
@@ -273,7 +279,15 @@ private:
     // ssl_ offset is unchanged.
     void *connectProperties_; // +0x5c (lib_batch9 MQTTProperties*)
     void *willOptionsPtr_;    // +0x60 (lib_batch9 set_will conditional str)
-    uint8_t pad_0x64_[0xc];  // +0x64..+0x6f
+    // +0x64..+0x6f typed per pinned paho-c MQTTAsync_connectOptions
+    // tail order (connectProperties, willProperties, onSuccess5,
+    // onFailure5, httpHeaders, httpProxy, httpsProxy): the former
+    // pad_0x64_[0xc] hid willProperties_/onSuccess5_/onFailure5_.
+    // httpProxy_ at +0x70 anchors the split; unaccessed here, so
+    // codegen unchanged (verified by rebrew test).
+    void *willProperties_;   // +0x64 (MQTTProperties*)
+    void *onSuccess5_;       // +0x68 (MQTTAsync_onSuccess5*)
+    void *onFailure5_;       // +0x6c (MQTTAsync_onFailure5*)
     const char *httpProxyPtr_;  // +0x70 (lib_batch9 str [r4,#0x70] @0x3775ee)
     const char *httpsProxyPtr_; // +0x74 (lib_batch9 str [r4,#0x74] @0x37760e)
     uint8_t will_[0x40];      // +0x78..+0xb7 (will_options bytes)
@@ -449,12 +463,15 @@ public:
 private:
     // Stock offsets (firmwareExe disasm): cli_ ldr [r0,#28]
     // @0x004303e (is_connected), serverURI_ adds r1,#32
-    // @0x00375afa, clientId_ adds r1,#36 @0x00375b2a. With the
-    // implicit vptr at +0x00, pad0_[0x18] lands cli_ at +0x1c
-    // (the +0x04..+0x1b span covers the secondary iasync_client
-    // subobject); do not widen pad0_ -- that double-counts vptr.
-    uint8_t pad0_[0x18];
-    void *cli_;              // +0x1c
+    // @0x00375afa, clientId_ adds r1,#36 @0x00375b2a. Pinned
+    // upstream async_client.h order is lock_, cli_, serverURI_,
+    // clientId_: mutable std::mutex lock_ (24B) at +0x04 lands
+    // cli_ at +0x1c exactly, replacing the former pad0_[0x18]
+    // (same span; getters/is_connected codegen unchanged,
+    // verified by rebrew test). Do not widen -- that
+    // double-counts vptr.
+    mutable std::mutex lock_; // +0x04 (24B)
+    void *cli_;              // +0x1c (MQTTAsync)
     std::string serverURI_;  // +0x20
     std::string clientId_;   // +0x24
 };

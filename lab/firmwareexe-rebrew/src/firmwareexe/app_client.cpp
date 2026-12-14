@@ -19,7 +19,10 @@
 namespace ffsdk {
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    // Canonical per ffsdk.cpp (ctor pthread_mutex_init on sole member):
+    // typed pthread_mutex_t (24B) replaces the raw pad; lock()/unlock()
+    // stay external PLT calls, so no body here changes.
+    pthread_mutex_t m_mutex; // +0x00 (size 0x18)
     void lock();
     void unlock();
 };
