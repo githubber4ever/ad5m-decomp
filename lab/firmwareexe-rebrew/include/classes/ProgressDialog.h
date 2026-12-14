@@ -6,6 +6,9 @@
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d8c00) & vtable (_ZTV @ 0x003d8c10)
 class ProgressDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8b68, super=QDialog)
+    // .symtab: instProgressDialog @0x6a1e04 4B .bss sec26; staticMetaObject @0x3d8b68 16B .rodata sec15 (super _ZN7QDialog16staticMetaObjectE @0x6a14c8 .bss sec26); qt_meta_stringdata_ProgressDialog @0x3d8b78 33B, qt_meta_data_ProgressDialog @0x3d8b9c 80B (signalcount 0).
+    static ProgressDialog *instProgressDialog;
+    static const QMetaObject staticMetaObject;
 public:
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_ok_clicked()

@@ -6,6 +6,9 @@
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e72fc) & vtable (_ZTV @ 0x003e7308)
 class UncompressPrint : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7288, super=QDialog)
+    // .symtab: instUncompressPrint @0x6a2550 4B .bss sec26; staticMetaObject @0x3e7288 16B .rodata sec15 (super _ZN7QDialog16staticMetaObjectE @0x6a14c8 .bss sec26); qt_meta_stringdata_UncompressPrint @0x3e7298 17B, qt_meta_data_UncompressPrint @0x3e72ac 60B (0 methods).
+    static UncompressPrint *instUncompressPrint;
+    static const QMetaObject staticMetaObject;
 public:
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00271cf8: UncompressPrint::metaObject() const

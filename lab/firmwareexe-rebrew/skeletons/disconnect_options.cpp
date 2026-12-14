@@ -4,7 +4,12 @@
  * paho-mqtt-cpp third-party (LIBRARY, cf. include/classes/mqtt_token.h
  * scaffold). No src/firmwareexe body yet; only a decl-only forward
  * decl in mqtt_update_mgr.cpp. Library-attribution lane owns matches;
- * keep skeleton separate from first-party Qt TUs. */
+ * keep skeleton separate from first-party Qt TUs.
+ * .rodata globals (.symtab OBJECT GLOBAL sec15, 52B each):
+ * _ZN4mqtt18disconnect_options13DFLT_C_STRUCTE @0x6284c8 and
+ * _ZN4mqtt18disconnect_options14DFLT_C_STRUCT5E @0x628494 (v5 variant);
+ * 52B == sizeof of the C struct they initialise (update_c_struct
+ * @0x379324 touches it) -- do not type as void*/smaller struct. */
 
 // ADDRESS: 0x00379324
 // SYMBOL: _ZN4mqtt18disconnect_options15update_c_structEv

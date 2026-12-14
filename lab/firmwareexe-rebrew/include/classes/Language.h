@@ -6,6 +6,9 @@
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dc748) & vtable (_ZTV @ 0x003dc758)
 class Language : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dc200, super=QDialog)
+    // .symtab: instLanguage @0x6a20c4 4B .bss sec26; staticMetaObject @0x3dc200 16B .rodata sec15 (super _ZN7QDialog16staticMetaObjectE @0x6a14c8 .bss sec26); qt_meta_stringdata_Language @0x3dc210 703B, qt_meta_data_Language @0x3dc4d0 620B (signalcount 1: confirmLanguage index 0).
+    static Language *instLanguage;
+    static const QMetaObject staticMetaObject;
 public:
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: confirmLanguage(Language_Type)

@@ -6,6 +6,8 @@
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e5dd4) & vtable (_ZTV @ 0x003e5de0)
 class CameraControl : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5d68, super=QObject)
+    // .symtab: staticMetaObject @0x3e5d68 16B .rodata sec15 (super _ZN7QObject16staticMetaObjectE @0x6a14b8 .bss sec26); qt_meta_stringdata_CameraControl @0x3e5d78 15B, qt_meta_data_CameraControl @0x3e5d88 60B (0 methods); no inst* singleton in .symtab.
+    static const QMetaObject staticMetaObject;
 public:
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0027159c: CameraControl::metaObject() const

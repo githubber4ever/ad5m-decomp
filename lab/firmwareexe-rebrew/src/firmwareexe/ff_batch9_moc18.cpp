@@ -8,11 +8,18 @@
 // precedent); expanding is codegen-neutral here (QMetaObject only
 // named as Call/return-pointer type, never laid out by value).
 struct QMetaObject {
+    // Full Qt 4.8.6 Call (InvokeMetaMethod=0 .. CreateInstance),
+    // matching ff_batch8_singletons.cpp/moc_app_client.cpp spelling;
+    // single-value stub compared identical here (only InvokeMetaMethod
+    // dispatched), but full enum keeps any future Call arm/rehome
+    // mangling/comparison stock-true. 16B layout unchanged.
+    enum Call { InvokeMetaMethod = 0, ReadProperty, WriteProperty, ResetProperty,
+                QueryPropertyDesignable, QueryPropertyScriptable, QueryPropertyStored,
+                QueryPropertyEditable, QueryPropertyUser, CreateInstance };
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
     const void *extradata;
-    enum Call { InvokeMetaMethod = 0 };
 };
 // Canonical Filament_Type (values per printer_dialogs.cpp/
 // language_filament_ui.cpp siblings; moc signature

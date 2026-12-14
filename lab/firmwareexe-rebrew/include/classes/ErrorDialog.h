@@ -6,6 +6,9 @@
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e63a0) & vtable (_ZTV @ 0x003e63b0)
 class ErrorDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e62f0, super=QDialog)
+    // .symtab: instErrorDialog @0x6a24d0 4B .bss sec26; staticMetaObject @0x3e62f0 16B .rodata sec15 (super _ZN7QDialog16staticMetaObjectE @0x6a14c8 .bss sec26); qt_meta_stringdata_ErrorDialog @0x3e6300 44B, qt_meta_data_ErrorDialog @0x3e632c 100B (signalcount 1: sigClose index 0).
+    static ErrorDialog *instErrorDialog;
+    static const QMetaObject staticMetaObject;
 public:
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sigClose()
