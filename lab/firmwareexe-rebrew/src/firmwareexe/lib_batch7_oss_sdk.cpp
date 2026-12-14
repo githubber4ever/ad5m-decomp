@@ -98,6 +98,7 @@ private:
     std::string m_configuration;   // +0x14
 };
 
+class Part;
 class CompleteMultipartUploadRequest {
 public:
     void setUploadId(const std::string &v);
@@ -106,17 +107,16 @@ private:
     // Head per canonical OssObjectRequest base (lib_batch9 dtors:
     // ServiceRequest 0x30 + bucket_/key_ @+0x30/+0x34 +
     // requestPayer_ @+0x38 + versionId_ @+0x3c = 0x40) then own
-    // m0_ @+0x40 (lib_batch9_oss_dtors_pic.cpp CompleteMultipart-
-    // UploadRequest layout: m0_ @+0x40, m1_ @+0x4c, m2_ @+0x50,
-    // m3_ @+0x58). Accessor offsets unchanged (uploadId @+0x4c = m1_,
-    // metaData @+0x58 = m3_); former pad1_[0x8] covered m2_/p2_.
+    // Typed per stock setters above (offsets unchanged): partList
+    // vector @+0x40, uploadId @+0x4c, encodingType @+0x50 + flag
+    // @+0x54, metaData @+0x58 (lib_batch9_oss_dtors_pic m0_/m1_/m2_/m3_).
     uint8_t pad0_[0x40];
-    std::string m0_;        // +0x40
-    uint8_t pad1_[0x8];     // +0x44..+0x4c
-    std::string m_uploadId; // +0x4c (m1_)
-    std::string m2_;        // +0x50
-    uint8_t pad2_[0x4];     // +0x54..+0x58
-    std::string m_metaData; // +0x58 (m3_)
+    std::vector<Part> m_partList; // +0x40 (setPartList @0x36d318: this+64, vector assign; 12B -> +0x4c)
+    std::string m_uploadId;       // +0x4c (setUploadId @0x36d358: this+76)
+    std::string m_encodingType;   // +0x50 (setEncodingType @0x36d334: this+80)
+    bool m_hasEncodingType;       // +0x54 (setEncodingType @0x36d34e strb #1)
+    uint8_t pad2_[0x3];           // +0x55..+0x58
+    std::string m_metaData;       // +0x58 (MetaData @0x36d558: this+88)
 };
 
 class CompleteMultipartUploadResult {

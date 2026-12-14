@@ -622,7 +622,7 @@ public:
     int m_cnt2;               // 0x14c
     QTimer *m_timer;          // 0x150
     int m_remainTime;         // 0x154
-    int m_field158;           // 0x158 (zeroed in doStartLeveling @0x1904d4; no meta/UI name evidence, kept offset-named)
+    int m_levelingFlag158;    // 0x158 (zeroed in doStartLeveling @0x1904d4; no meta/UI name evidence)
 
     // Signals per qt_meta_data_GuiderLevelPrint @0x3e0f24 (560B,
     // methodCount 25, signalCount 5): indices 0-4 match
@@ -738,7 +738,7 @@ public:
     bool m_isIdle;          // 0x2c
     uint8_t pad_2d[0x34 - 0x2d];
     int m_state;            // 0x34
-    int m_field38;          // 0x38 (showFilamentType @0x18d6e2 per-type; cf. Load 0x38)
+    int m_stateCountdown;     // 0x38 (showFilamentType @0x18d6e2 per-type 40/70; doLoadProgress @0x18e4dc: --, <=0 -> 0/state=5)
     int m_extrudeAmount;    // 0x3c (showFilamentType @0x18d5a4 per-type; doLoadProgress @0x18e098 loads +0x3c)
 
     void initWidget();
@@ -949,7 +949,7 @@ public:
     bool m_isIdle;              // 0x2c
     uint8_t pad_2d[0x34 - 0x2d];
     int m_state;                // 0x34
-    int m_field38;              // 0x38 (initWidget =40 @0x11abb8; no reader in TU)
+    int m_stateCountdown;     // 0x38 (initWidget=40 @0x11abb8; doLoadProgress @0x11b334: --, <=0 -> 0/state=5)
     int m_extrudeAmount;        // 0x3c (showFilamentType @0x11a638 =0x12c; "G1 E.. F.." @0x11ae46)
     Filament_Type m_filType;    // 0x40
 
@@ -1264,7 +1264,7 @@ void LoadFilament::initWidget()
     ui->showFilamentType->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3993FA;font-weight:bold;border-radius:10px;");
     ui->showFilamentType->setEnabled(true);
     m_targetTemp = 220;
-    m_field38 = 40;
+    m_stateCountdown = 40;
     m_isIdle = false;
     m_retryCount = 0;
     m_elapsedSec = 0;
@@ -1589,7 +1589,7 @@ void GuiderFilament::initWidget()
     m_retryCount = 0;
     m_elapsedSec = 0;
     m_targetTemp = 220;
-    m_field38 = 40;
+    m_stateCountdown = 40;
     m_timer->stop();
     m_state = 0;
     ui->filamentType->setText("PLA");
@@ -1607,42 +1607,42 @@ void GuiderFilament::showFilamentType(Filament_Type type)
     switch (type) {
     case Filament_Type_1:
         m_extrudeAmount = 300;
-        m_field38 = 40;
+        m_stateCountdown = 40;
         ui->filamentType->setText("PLA");
         break;
     case Filament_Type_2:
         m_extrudeAmount = 300;
-        m_field38 = 40;
+        m_stateCountdown = 40;
         ui->filamentType->setText("PLA-CF");
         break;
     case Filament_Type_3:
         m_extrudeAmount = 300;
-        m_field38 = 40;
+        m_stateCountdown = 40;
         ui->filamentType->setText("ABS");
         break;
     case Filament_Type_4:
         m_extrudeAmount = 300;
-        m_field38 = 40;
+        m_stateCountdown = 40;
         ui->filamentType->setText("PETG");
         break;
     case Filament_Type_5:
         m_extrudeAmount = 300;
-        m_field38 = 40;
+        m_stateCountdown = 40;
         ui->filamentType->setText("PETG-CF");
         break;
     case Filament_Type_6:
         m_extrudeAmount = 300;
-        m_field38 = 40;
+        m_stateCountdown = 40;
         ui->filamentType->setText("PA");
         break;
     case Filament_Type_7:
         m_extrudeAmount = 120;
-        m_field38 = 70;
+        m_stateCountdown = 70;
         ui->filamentType->setText("TPU");
         break;
     case Filament_Type_8:
         m_extrudeAmount = 300;
-        m_field38 = 40;
+        m_stateCountdown = 40;
         ui->filamentType->setText("PC");
         break;
     case Filament_Type_9:
@@ -1650,17 +1650,17 @@ void GuiderFilament::showFilamentType(Filament_Type type)
         break;
     case Filament_Type_11:
         m_extrudeAmount = 300;
-        m_field38 = 40;
+        m_stateCountdown = 40;
         ui->filamentType->setText("PET-CF");
         break;
     case Filament_Type_10:
         m_extrudeAmount = 300;
-        m_field38 = 40;
+        m_stateCountdown = 40;
         ui->filamentType->setText("PA-CF");
         break;
     case Filament_Type_12:
         m_extrudeAmount = 300;
-        m_field38 = 40;
+        m_stateCountdown = 40;
         ui->filamentType->setText(tr("Custom"));
         break;
     default:
@@ -1755,7 +1755,7 @@ void GuiderLevelPrint::doStartLeveling()
     ui->step4->show();
     ui->step4_tip->show();
     m_remainTime = 490;
-    m_field158 = 0;
+    m_levelingFlag158 = 0;
     ui->remain->setText("");
     QTimer::singleShot(100, this, "1homeFirst()");
 }

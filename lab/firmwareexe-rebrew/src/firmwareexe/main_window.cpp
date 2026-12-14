@@ -38,66 +38,36 @@
 // sourceless row stay put until a toml-scoped lane rehomes them.
 // (Bodies are not defined here, so even short-name rehome to this
 // file correctly refuses: "does not define startOpenShotPicture".)
-// Helper stub classes (QWidget/QDialog, ffsdk::Mutex/Singleton,
+// Helper stub classes (ffsdk::Mutex/Singleton,
 // SerialObject/AppClient, dialog stubs) are declarations for this TU's
 // MainWindow bodies only -- canonical definitions live in their own
 // TUs (moc_main_window.cpp for moc signals, serial_object.cpp,
 // ff_batch11_mainwindow.cpp). Do not merge moc bodies into this file.
 
-struct QWidgetData {
-    uint32_t winid;
-    uint32_t widget_attributes;
-};
-
-class QWidget {
-public:
-    uint8_t pad0[0x10];
-    QWidgetData *data;
-
-    bool isEnabled() const {
-        return !(data->widget_attributes & 1);
-    }
-    void update();
-    // Qt 4.8.6 QWidget::close() (qwidget.h:509): UND
-    // _ZN7QWidget5closeEv in firmwareExe .dynsym; QDialog declares
-    // no close(), so WaitMovieDialog::close() resolves here. Stock
-    // goHome @0x44c8e / hideDynamicWaitingDialog @0x458ba blx its
-    // PLT (GOT 0x69f22c) after loading instWaitMovieDialog.
-    bool close();
-};
-
-class QPushButton : public QWidget {
-};
+// Real Qt 4.8.6 QWidget (staged headers): isEnabled() inlines
+// !d_func()->widget_attributes&1 exactly as stock
+// getEnableWhenWaitMovie @0x465c0 (ldr [btn,#16]; ldr [d,#4]; and #1;
+// eor #1) and close() is _ZN7QWidget5closeEv UND. Hand stub removed;
+// Synthetic QWidgetData struct gone; d pointer is
+// QWidgetPrivate* in real header (same +0x10 offset).
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#include <QtGui/QMainWindow>
+#include <QtGui/QPushButton>
 
 // Pointer-only (ff_batch11_mainwindow.cpp QLabel* slots; real
-// QLabel header would clash with stub QWidget above, no member
+// No member
 // accessed through these in this TU).
 class QLabel;
 class QGridLayout;
 class QToolButton;
 
-// Stock base is QDialog (not QWidget): _ZTI15WaitMovieDialog ->
-// _ZTI7QDialog, staticMetaObject super = _ZN7QDialog16staticMetaObjectE
-// (ff_batch11_moreinfo.cpp, ff_batch9_qwidget_thunks.cpp, settings_ui.cpp).
-// Stub chain keeps QDialog size == QWidget size (no extra members), so
-// offsets of existing members are unchanged.
-class QDialog : public QWidget {
-public:
-    QDialog(QWidget *parent = 0);
-    void show();
-};
-
-// Stock base is QMainWindow (not QWidget/QObject): _ZTI10MainWindow
-// @0x3d47fc -> _ZTI11QMainWindow, staticMetaObject super =
-// _ZN11QMainWindow16staticMetaObjectE @0x6a1260 (moc_meta_object.cpp/
-// moc_metacall.cpp chain QMainWindow:QWidget). Empty stub keeps size
-// == QWidget size (0x14 base subobject), so replacing MainWindow's
-// pad0[0x14] with this base leaves every member offset unchanged;
-// no virtuals added (stub QWidget is non-polymorphic), no vptr emitted.
-class QMainWindow : public QWidget {
-public:
-    QMainWindow(QWidget *parent = 0);
-};
+// Real Qt 4.8.6 QDialog/QMainWindow (included above) replace the
+// hand stubs: _ZTI15WaitMovieDialog/_ZTI10MainWindow base chains
+// (_ZTI7QDialog/_ZTI11QMainWindow) now match stock; QWidget base
+// subobject is 0x14 (QObject vptr+dptr layout), so MainWindow
+// member offsets (+0x14 m_serial ...) are unchanged. Verified by
+// rebrew test below (all rows EXACT/RELOC).
 
 // SerialObject/AppClient/RTMPControl below spell : public QObject
 // (real QtCore header included above): stock _ZTI12SerialObject/
