@@ -65,11 +65,14 @@
  * MQTTAsync_NULLPublishCommands @0x385850 (120 B),
  * setRetryLoopInterval @0x385ab4 (60 B),
  * MQTTAsync_disconnect1 @0x385af0 (228 B).
- * Also present below, unbound in the toml (stock sizes, plain -O2
- * RELOC per 2026-12-14 match-lib --dry-run above; bodies verbatim
+ * Also present below (stock sizes, plain -O2 RELOC per
+ * 2026-12-14 match-lib --dry-run above; bodies verbatim
  * upstream MQTTAsyncUtils.c): cmpkeys @0x382704 (62 B),
- * MQTTAsync_randomJitter @0x382934 (116 B). They SKIP full-file
- * for no SIZE like the seven above until a --apply rebind.
+ * MQTTAsync_randomJitter @0x382934 (116 B). Both carry toml
+ * rows (kind LIBRARY, sized) so a full-file test verifies
+ * them RELOC, unlike the seven above which SKIP for no SIZE;
+ * neither row binds file= to this TU (sourceless match-lib
+ * record), so no rebind is needed to test them here.
  * Three further RELOC matches exist in the toml without
  * kind/name (MQTTAsync_sleep @0x382900, MQTTAsync_lock_mutex
  * @0x3829a8, MQTTAsync_unlock_mutex @0x3829cc); re-tagging them
@@ -88,8 +91,10 @@
  * rows keep their sourceless -O3 -DNDEBUG -fPIC -DOPENSSL record).
  * Ten further anchors below (the seven MQTTAsyncUtils bodies
  * above plus TreeRemoveKey, cmpkeys, MQTTAsync_randomJitter)
- * are unbound and SKIP in a full-file test for no SIZE; 9 verify
- * RELOC per-VA at stock size (cmpkeys 62B + randomJitter 116B
+ * sit after the bound block: the eight without toml rows
+ * (seven bodies + TreeRemoveKey) SKIP in a full-file test for
+ * no SIZE; all 9 sized ones verify RELOC per-VA at stock size
+ * (cmpkeys 62B + randomJitter 116B are toml-bound LIBRARY,
  * added 2026-12-14, verbatim upstream), and
  * TreeRemoveKey's 6B object tail-call relaxes to the stock 4B
  * only at link time, so the full-file verdict is bounded.
@@ -1088,9 +1093,9 @@ int MQTTAsync_unpersistCommandsAndMessages(ClientsObj *c)
     return rc;
 }
 
-/* Unbound (no toml SIZE; SKIPs full-file): upstream
- * MQTTAsyncUtils.c:609 cmpkeys, persistence qsort comparator.
- * Stock 62 B RELOC at plain -O2 (match-lib --dry-run). */
+/* Toml-bound LIBRARY (sourceless match-lib row, sized):
+ * upstream MQTTAsyncUtils.c:609 cmpkeys, persistence qsort
+ * comparator. Stock 62 B RELOC at plain -O2. */
 // ADDRESS: FIRMWAREEXE 0x00382704
 static int __attribute__((used)) cmpkeys(const void *p1, const void *p2)
 {
@@ -1099,9 +1104,9 @@ static int __attribute__((used)) cmpkeys(const void *p1, const void *p2)
     return (key1 == key2) ? 0 : ((key1 < key2) ? -1 : 1);
 }
 
-/* Unbound (no toml SIZE; SKIPs full-file): upstream
- * MQTTAsyncUtils.c:119 MQTTAsync_randomJitter. Stock 116 B
- * RELOC at plain -O2 (match-lib --dry-run); min/max per
+/* Toml-bound LIBRARY (sourceless match-lib row, sized):
+ * upstream MQTTAsyncUtils.c:119 MQTTAsync_randomJitter.
+ * Stock 116 B RELOC at plain -O2; min/max per
  * upstream MQTTAsyncUtils.c:100 / Socket.h:91. */
 #define PAHO_MIN(a, b) (((a) < (b)) ? (a) : (b))
 #define PAHO_MAX(a, b) (((a) > (b)) ? (a) : (b))
