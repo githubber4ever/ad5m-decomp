@@ -2,7 +2,12 @@
 #define REBREW_SCAFFOLD_MQTT_TOKEN_H
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e988) & vtable (_ZTV @ 0x0069e990)
-class mqtt::token {
+// Former spelling `class mqtt::token` at namespace scope did not
+// compile ('mqtt' has not been declared); enclosing namespace
+// fixes it without changing mangled names (_ZN4mqtt5token...),
+// cf. mqtt_server_response.h.
+namespace mqtt {
+class token {
 public:
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00376350: mqtt::token::~token()
@@ -96,5 +101,6 @@ public:
     // 0x0037e3f0 (8 B) _ZN4mqtt5token11on_success5EPvP22MQTTAsync_successData5
     //   mqtt::token::on_success5(void*, MQTTAsync_successData5*);
 };
+} // namespace mqtt
 
 #endif // REBREW_SCAFFOLD_MQTT_TOKEN_H
