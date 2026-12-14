@@ -38,16 +38,20 @@ struct QMetaObject {
 };
 class QObject {
 public:
-    // Stock slot order (_ZTV10MainWindow @0x3d4808 funcslots 0..4 =
-    // D1, D0, metaObject, qt_metacast, qt_metacall; Qt 4.8.6
-    // qobject.h). d_ptr at +0x04 (QObject 8B on
+    // Stock slot order (_ZTV10MainWindow @0x3d4808 256B .rodata sec15,
+    // RTTI _ZTI10MainWindow @0x3d47fc: funcslots 0..4 = metaObject
+    // 0x2666a0, qt_metacast 0x267918, qt_metacall 0x267944, D2 0x48ee8,
+    // D0 0x49130 -- D1/D2 emitted at slot 3, D0 at slot 4, as in
+    // ff_batch9_moc19.cpp/ff_batch8_ui_extra.cpp stubs). The prior
+    // ~QObject-first order put D1/D0 at slots 0..1, contradicting the
+    // binary vtable. d_ptr at +0x04 (QObject 8B on
     // ARM32: vptr + QScopedPointer<QObjectData>, qobject.h:320) per
     // moc_meta_object.cpp/moc_serial_object.cpp stubs; signal bodies
     // below call only QMetaObject::activate, so codegen is unchanged.
-    virtual ~QObject();
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
     void *d_ptr; // +0x04
 };
 // True Qt chain per _ZTI10MainWindow @0x3d47fc base word 0x6a12f8 =

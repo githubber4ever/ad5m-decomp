@@ -1607,7 +1607,10 @@ void Print::slot_beforeM114(QString file)
 class HttpCmdManager : public QObject {
 public:
     // _ZN14HttpCmdManager16staticMetaObjectE @0x3e4cb0 (16B .rodata
-    // sec15); _ZTV14HttpCmdManager @0x3e4d60 (56B) slots 0-4 moc/D1/D0.
+    // sec15); _ZTV14HttpCmdManager @0x3e4d60 (56B) slots 0-4 moc/D1/D0;
+    // _ZTI14HttpCmdManager @0x3e4d50 12B base _ZTI7QObject @0x6a14d8.
+    // qt_meta_data_HttpCmdManager @0x3e4cec (80B): 1 method, 1 signal
+    // sigCmdMsg(std::string) at local index 0 (binary .rodata).
     static const QMetaObject staticMetaObject;
     bool m_stop;                     // +0x08
     volatile bool m_mqttOnline;      // +0x09
@@ -1615,6 +1618,7 @@ public:
     QMutex m_mutex;                  // +0x14
 
     bool isMqttOnline();
+    void sigCmdMsg(std::string _t1); // signal idx 0; body in ff_batch7_moc.cpp
 };
 // Offset pins (real QObject base ends +0x08).
 typedef char HttpCmdManager_stop_at_0x08[__builtin_offsetof(HttpCmdManager, m_stop) == 0x08 ? 1 : -1];
