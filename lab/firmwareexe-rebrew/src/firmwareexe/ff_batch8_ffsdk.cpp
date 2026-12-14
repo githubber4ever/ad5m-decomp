@@ -84,10 +84,17 @@ public:
                                 const std::string &cmd, std::string &rsp);
     };
 
-    void *vptr;               // +0x00 CommServer is polymorphic
-                              // (ffsdk.cpp/ff_batch11_o0_socket.cpp
-                              // virtual ~CommServer/start/stop; vptr
-                              // slot, no vtable emitted by this TU)
+    // Stock _ZTVN5ffsdk10CommServerE @0x60aac0, .rodata sec15, 24B
+    // OBJECT: [0, _ZTI@0x60aaf8 (8B), D1=0, D0=0, __cxa_pure_virtual
+    // @0x314dc, __cxa_pure_virtual]; slots 4/5 are pure start/stop,
+    // overridden in NetworkServer (_ZTVN5ffsdk13NetworkServerE
+    // @0x60b830). Declare the canonical virtuals (ffsdk.cpp/
+    // ff_batch10_o0_sdk.cpp/ff_batch11_o0_socket.cpp) instead of an
+    // explicit void* vptr slot: vptr stays at +0x00, m_mode at +0x04,
+    // and this TU emits no CommServer vtable (no ctor/dtor here).
+    virtual ~CommServer();
+    virtual int start() = 0;
+    virtual int stop() = 0;
     CommMode m_mode;          // +0x04
     Mutex *m_mutex;           // +0x08 (canonical in ff_batch8_ffsdk2.cpp)
     CommListener *m_listener; // +0x0c

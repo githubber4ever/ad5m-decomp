@@ -1557,6 +1557,13 @@ public:
     ~buzzerPlay();
     int play(TuneId id);
     bool stop();
+
+    // Stock static _ZN10buzzerPlay9voiceListE @0x6a0594, .data sec25,
+    // 36B OBJECT (9 words): 8 entry pointers + NULL terminator into
+    // .rodata tune tables, indexed by TuneId in PlayerThreadHandler
+    // (ldr [0x6a0594 + TuneId*4] @0x1a96b0). Decl-only here (definition
+    // is the stock .data table; no TU-local definition emitted).
+    static void *voiceList[9];
 };
 
 void __attribute__((used)) _buzzerPlay_pop_front_helper(std::deque<buzzerPlay::TuneId> &q)
