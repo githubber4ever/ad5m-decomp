@@ -209,10 +209,14 @@ struct Ui_NetworkHot {
 // (Config/AppClient/NimManager clusters contiguous in .symtab:
 // Config 0x000ec934 initRootConfig.. (getManualEnvLock 0x000ecb84 in-cluster), AppClient 0x001b196c clearJobId..,
 // NimManager 0x00255f48 doNimSendMsgCB..; even VAs, no Thumb bit)
-// is blocked on `rebrew source rehome` refusing C++ method names
-// and `source binding rebind` refusing .cpp (re-probed 2026-12-14,
-// rebrew 6.154.0; root cause missing source_ext, cf.
-// ff_batch7_app.cpp/ff_batch9_final_o2.cpp) and on
+// is blocked on `rebrew source rehome` refusing targets that do
+// not yet define the method and `source binding rebind` refusing
+// the replacement as outside the target/shared source discovery
+// roots (re-probed 2026-12-14, rebrew 6.154.0, --dry-run:
+// `rehome 0x000ecc9c=src/firmwareexe/ff_batch9_config_str.cpp`
+// -> "does not define Config::getRegionDomains";
+// `rebind 0x000ecc9c src/firmwareexe/ff_batch9_config_str.cpp`
+// -> "outside the target/shared source discovery roots") and on
 // -fno-builtin-bzero differing from ff_batch10_net_cloud.cpp bulk
 // flags; bodies/flags unchanged.)
 // ============================================================
