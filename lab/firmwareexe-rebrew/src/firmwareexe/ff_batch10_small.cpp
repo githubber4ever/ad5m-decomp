@@ -182,9 +182,168 @@ public:
     ~Value();
     Value &operator=(Value other);
     Value &operator[](const char *key);
+    Value(bool v);
+    Value(const Value &other);
     bool isMember(const char *key) const;
 };
 }
+
+// Qt 4.8.6 stubs for the Config qDebug setters below, copied from
+// ff_batch9_config_str.cpp (real QDebug inline operators from
+// qdebug.h:111 const char*, qdebug.h:97 bool) plus the missing
+// QTextStream::operator<<(const char*) decl (qtextstream.h:199).
+// _ZN6QDebugD1Ev out-of-line after the streamed operands. Mangled names
+// below match the real Qt 4.8.6 symbols referenced by the binary.
+enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg, QtSystemMsg };
+namespace Qt { enum CaseSensitivity { CaseInsensitive, CaseSensitive }; }
+
+template<typename Enum>
+class QFlags {
+    int i;
+public:
+    typedef Enum enum_type;
+    inline QFlags() : i(0) {}
+    inline QFlags(Enum f) : i(f) {}
+    inline QFlags(const QFlags &f) : i(f.i) {}
+    inline QFlags &operator=(const QFlags &f) { i = f.i; return *this; }
+    inline operator int() const { return i; }
+};
+class QFlag {
+    int i;
+public:
+    inline QFlag(int v) : i(v) {}
+    inline operator int() const { return i; }
+};
+
+class QIODevice {
+public:
+    enum OpenModeFlag { NotOpen = 0x0000, ReadOnly = 0x0001, WriteOnly = 0x0002,
+        ReadWrite = ReadOnly | WriteOnly, Append = 0x0004, Truncate = 0x0008,
+        Text = 0x0010, Unbuffered = 0x0020 };
+    typedef QFlags<OpenModeFlag> OpenMode;
+};
+
+class QChar {
+public:
+    unsigned short uc;
+    QChar();
+    QChar(char c);
+    QChar(unsigned short u) : uc(u) {}
+};
+
+class QString {
+public:
+    struct Data {
+        int ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+        __attribute__((always_inline)) inline bool deref() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "sub %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            return newValue != 0;
+        }
+        inline void ref_atomic() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "add %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            (void)newValue;
+        }
+    };
+    static Data shared_null;
+    Data *d;
+    QString() : d(&shared_null) { d->ref_atomic(); }
+    QString(const QString &o) : d(o.d) { d->ref_atomic(); }
+    // Upstream Qt 4.8.6 qstring.h:880 verbatim negated form;
+    // always_inline here (stub-only) so the deref loop inlines
+    // at this TU's max-inline-insns-single=9 as in stock
+    // (getSelectExtruderTemp now size-exact; register
+    // allocation still differs). initLogConfig and
+    // set/getOffsetBuild remain SIZE_MISMATCH orphan rows:
+    // stock inlines the std::string/QDebug temporaries' dtors
+    // in the mainline but calls them out-of-line in EH
+    // landings, which always_inline cannot reproduce.
+    ~QString() { if (!d->deref()) free(d); }
+    static QString fromAscii(const char *str, int size = -1);
+    static void free(Data *data);
+    inline int size() const { return d->size; }
+    int indexOf(QChar c, int from = 0, Qt::CaseSensitivity cs = Qt::CaseSensitive) const;
+    QString mid(int from, int n = -1) const;
+    int toInt(bool *ok = 0, int base = 10) const;
+};
+
+class QTextStreamPrivate;
+class QTextStream {
+    // Qt 4.8.6 qtextstream.h: virtual ~QTextStream() + sole private
+    // QScopedPointer<QTextStreamPrivate> d_ptr = 8B on ARM32 (vptr
+    // +0x00, d_ptr +0x04). Stock QDebug::Stream alloc 24B (buffer +8,
+    // ref +12, type +16, space +20) proves ts is 8B with the same
+    // layout; the former char storage[8] misstated the type (cf.
+    // ff_batch7_net.cpp storage[8]). No body here touches d_ptr
+    // directly (ctor/dtor/operator<< are out-of-line), so codegen
+    // is unchanged.
+    QTextStreamPrivate *d_ptr; // +0x04 (canonical typed spelling per
+                 // ff_batch10_serial_free2.cpp/ff_batch10_camera.cpp;
+                 // same 4B slot, decl-only use here)
+public:
+    QTextStream(QString *string, QFlags<QIODevice::OpenModeFlag> openMode);
+    virtual ~QTextStream();
+    QTextStream &operator<<(const QString &string);
+    QTextStream &operator<<(char c);
+    QTextStream &operator<<(int i);
+    QTextStream &operator<<(const char *c);
+};
+
+class QDebug {
+    struct Stream {
+        __attribute__((always_inline)) Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
+        QTextStream ts;
+        QString buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+    } *stream;
+public:
+    // always_inline here (unlike ff_batch9_config_str.cpp plain
+    // inline): measured setUpdateTestEnv sim 51.3% vs 38.4% plain.
+    __attribute__((always_inline)) inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    ~QDebug();
+    __attribute__((always_inline)) inline QDebug &maybeSpace() { if (__builtin_expect(stream->space, 0)) stream->ts << ' '; return *this; }
+    __attribute__((always_inline)) inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
+    __attribute__((always_inline)) inline QDebug &operator<<(bool t) { stream->ts << (t ? "true" : "false"); return maybeSpace(); }
+    __attribute__((always_inline)) inline QDebug &operator<<(int t) { stream->ts << t; return maybeSpace(); }
+};
+__attribute__((always_inline)) inline QDebug qDebug() { return QDebug(QtDebugMsg); }
+
+
 
 struct region_domains {
     std::string s0;
@@ -344,12 +503,22 @@ public:
     Json::Value m_platformJson; // +0x290 (was m_json)
     bool m_updateTestEnv;       // +0x2a8 (was m_useDefault)
     bool m_manualEnvLock;       // +0x2a9
-    uint8_t pad2aa[0x46];       // +0x2aa..+0x2ef
+    uint8_t pad2aa[0x16];       // +0x2aa..+0x2bf
+    Json::Value m_updateJson;   // +0x2c0 (setUpdateTestEnv Json::operator[] base)
+    uint8_t pad2d8[0x18];       // +0x2d8..+0x2ef
     ffsdk::Mutex m_mutex;       // +0x2f0
 
     static std::string TEST_BOOTSTRAP_URL;
     static std::string DEFAULT_BOOTSTRAP_URL;
+    static std::string DEFAULT_PLATFORM_APP_URL;
+    static std::string DEFAULT_PLATFORM_HEALTHX_URL;
+    static std::string TEST_PLATFORM_APP_URL;
     void savePlatformConfig();
+    void saveUpdateConfig();
+    void writeToConfig();
+    void setFlashCloudAccount(const std::string &v);
+    void setManualEnvLock(bool v);
+    void setUpdateTestEnv(bool v);
     void setRegionDomains(const region_domains &d);
     std::string getBootstrapUrl();
     int getLogLevel();
@@ -371,6 +540,7 @@ typedef char Config_m_filamentConfigJson_at_0x230[__builtin_offsetof(Config, m_f
 typedef char Config_m_platformAppUrl_at_0x268[__builtin_offsetof(Config, m_platformAppUrl) == 0x268 ? 1 : -1];
 typedef char Config_m_lastDomainSyncMs_at_0x288[__builtin_offsetof(Config, m_lastDomainSyncMs) == 0x288 ? 1 : -1];
 typedef char Config_m_updateTestEnv_at_0x2a8[__builtin_offsetof(Config, m_updateTestEnv) == 0x2a8 ? 1 : -1];
+typedef char Config_m_updateJson_at_0x2c0[__builtin_offsetof(Config, m_updateJson) == 0x2c0 ? 1 : -1];
 typedef char Config_m_mutex_at_0x2f0[__builtin_offsetof(Config, m_mutex) == 0x2f0 ? 1 : -1];
 typedef char Config_size_must_be_0x308[sizeof(Config) == 0x308 ? 1 : -1];
 
@@ -392,6 +562,9 @@ __attribute__((used)) static void _force_dispose_cfg_eh(const std::string &x)
 
 std::string Config::TEST_BOOTSTRAP_URL;
 std::string Config::DEFAULT_BOOTSTRAP_URL;
+std::string Config::DEFAULT_PLATFORM_APP_URL;
+std::string Config::DEFAULT_PLATFORM_HEALTHX_URL;
+std::string Config::TEST_PLATFORM_APP_URL;
 
 // ADDRESS: FIRMWAREEXE 0x000ecc30
 // SYMBOL: _ZN6Config15getBootstrapUrlEv
@@ -432,4 +605,56 @@ void Config::setRegionDomains(const region_domains &d)
 // SYMBOL: _ZThn8_N14ServerListenerD0Ev
 ServerListener::~ServerListener()
 {
+}
+
+// Config qDebug setters (0xf3bd0/0xf609c/0xf6238): bodies decoded
+// from stock disassembly (Json keys, save* calls, qDebug chains
+// incl. the int operands 2533/2559 between name and label).
+// Explicit VA+size tests: setManualEnvLock 412/412B (60% sim,
+// Stream-init scheduling + EH tail differ), setFlashCloudAccount
+// 394/392B (62.7% sim), setUpdateTestEnv 1036/930B (51.3% sim;
+// overshoot is EH landings + register allocation, same class as
+// ff_batch9_config_str.cpp set/getOffsetBuild orphans). No toml rows yet (metadata
+// lane registers SIZE/cflags), so per-file test SKIPs these.
+// ADDRESS: FIRMWAREEXE 0x000f3bd0
+// SYMBOL: _ZN6Config20setFlashCloudAccountERKSs
+void Config::setFlashCloudAccount(const std::string &v)
+{
+    m_mutex.lock();
+    qDebug() << "../source/config/Config.cpp" << "setFlashCloudAccount";
+    m_flashCloudAccount = v;
+    m_flashCloudJson["account"] = Json::Value(v);
+    m_rootJson["flashcloud"] = Json::Value(m_flashCloudJson);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f609c
+// SYMBOL: _ZN6Config16setManualEnvLockEb
+void Config::setManualEnvLock(bool v)
+{
+    m_mutex.lock();
+    m_manualEnvLock = v;
+    m_updateJson["manualEnvLock"] = Json::Value(v);
+    saveUpdateConfig();
+    m_mutex.unlock();
+    qDebug() << "setManualEnvLock" << 2533 << "manualEnvLock =" << v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000f6238
+// SYMBOL: _ZN6Config16setUpdateTestEnvEb
+void Config::setUpdateTestEnv(bool v)
+{
+    m_mutex.lock();
+    m_updateTestEnv = v;
+    m_updateJson["testEnv"] = Json::Value(v);
+    saveUpdateConfig();
+    m_platformAppUrl = v ? TEST_PLATFORM_APP_URL : DEFAULT_PLATFORM_APP_URL;
+    m_cloudDomain = m_platformAppUrl;
+    m_platformJson["appUrl"] = Json::Value(m_platformAppUrl);
+    savePlatformConfig();
+    std::string bootstrapUrl = m_bootstrapUrl;
+    std::string appUrl = m_platformAppUrl;
+    m_mutex.unlock();
+    qDebug() << "setUpdateTestEnv" << 2559 << "testEnv =" << v << ", bootstrapUrl =" << bootstrapUrl.c_str() << ", appUrl =" << appUrl.c_str();
 }
