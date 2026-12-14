@@ -11,7 +11,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _find_cross():
     env = os.environ.get('BOOT0_RUNTIME_CROSS', '')
-    if env and shutil.which(env + 'gcc'):
+    if env:
+        # Explicit override wins verbatim (incl. PATH-relative); see
+        # test_stock_optee_standby_descriptor._find_cross.
         return env
     rels = [
         'vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',

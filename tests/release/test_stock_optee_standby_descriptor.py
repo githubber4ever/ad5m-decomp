@@ -13,7 +13,10 @@ SOURCE = ROOT / 'vendor/optee/standby-src/descriptor.S'
 def _find_cross():
     import os
     env = os.environ.get('STANDBY_CROSS', os.environ.get('CROSS_COMPILE', ''))
-    if env and shutil.which(env + 'gcc'):
+    if env:
+        # Explicit override wins verbatim (incl. PATH-relative) so
+        # skipUnless can find it on PATH instead of silently falling
+        # through to the in-tree pinned toolchain.
         return env
     rels = [
         'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
