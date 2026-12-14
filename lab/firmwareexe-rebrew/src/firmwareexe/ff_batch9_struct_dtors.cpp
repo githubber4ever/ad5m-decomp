@@ -65,6 +65,13 @@ struct MqttMgrRegInfo {
 // SYMBOL: _ZN14MqttMgrRegInfoD1Ev
 MqttMgrRegInfo::~MqttMgrRegInfo() {}
 
+// Canonical spellings are consolidated in-TU below; cross-TU
+// canonical layouts stay in the sibling TUs cited per-struct and
+// toml bindings are unchanged. Where a sibling spells a proven
+// alignment gap implicitly (typed wider member), this TU does the
+// same so member types read identically across TUs; offsets and
+// sizeof are unchanged (verified per TU).
+
 // Canonical names per ff_batch8_structs.cpp PrinterInfo (CloudClient::
 // registerPrinter @0x2c7534 JSON keys registrationCode/printerName/
 // vid/pid/sn/mac/printerType/measure/extruderCount/extruderSepCount/
@@ -88,38 +95,18 @@ struct PrinterInfo {
 // SYMBOL: _ZN11PrinterInfoD1Ev
 PrinterInfo::~PrinterInfo() {}
 
+// Canonical spelling per ff_batch10_net_cloud.cpp /
+// ff_batch8_app_helpers.cpp AppRegInfo (size 0x80): strings
+// s00..s24, ints i28/i2c, strings s30..s40, uint64 u48 at +0x48
+// (the +0x44 gap is u48's alignment, implicit as in the siblings,
+// not a byte pad), strings s50..s7c. No semantic member names
+// beyond i28/i2c/u48 are evidenced, so none are invented.
 struct AppRegInfo {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    std::string s_3; // +0xc
-    std::string s_4; // +0x10
-    std::string s_5; // +0x14
-    std::string s_6; // +0x18
-    std::string s_7; // +0x1c
-    std::string s_8; // +0x20
-    std::string s_9; // +0x24
-    int i28;         // +0x28 (ff_batch10_net_cloud.cpp AppRegInfo)
-    int i2c;         // +0x2c
-    std::string s_10; // +0x30
-    std::string s_11; // +0x34
-    std::string s_12; // +0x38
-    std::string s_13; // +0x3c
-    std::string s_14; // +0x40
-    uint8_t pad_44[0x4];
-    uint64_t u48;    // +0x48
-    std::string s_15; // +0x50
-    std::string s_16; // +0x54
-    std::string s_17; // +0x58
-    std::string s_18; // +0x5c
-    std::string s_19; // +0x60
-    std::string s_20; // +0x64
-    std::string s_21; // +0x68
-    std::string s_22; // +0x6c
-    std::string s_23; // +0x70
-    std::string s_24; // +0x74
-    std::string s_25; // +0x78
-    std::string s_26; // +0x7c
+    std::string s00, s04, s08, s0c, s10, s14, s18, s1c, s20, s24;
+    int i28, i2c;   // +0x28/+0x2c (ff_batch10_net_cloud.cpp AppRegInfo)
+    std::string s30, s34, s38, s3c, s40;
+    uint64_t u48;   // +0x48 (implicit +0x44 alignment gap, as siblings)
+    std::string s50, s54, s58, s5c, s60, s64, s68, s6c, s70, s74, s78, s7c;
     ~AppRegInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x0005fd04

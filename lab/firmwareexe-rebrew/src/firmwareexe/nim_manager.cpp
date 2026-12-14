@@ -47,6 +47,9 @@
 //   nimP2PSendMessage targets. Modelled flat below (pad_reg head +
 //   m_regInfo_d/e) because this TU's five bodies touch only
 //   +0x28/+0x29/+0x34; the flat spelling keeps offsets identical.
+//   Typing m_regInfo as a NimRegInfo struct was tried and reverted:
+// int64_t id 8-aligns the member and shrinks the accessors by 1B
+// (4/5 EXACT -> NEAR_MATCHING, verified this run).
 //   +0x28 bool returned by getNimCntStatus(), set by
 //   setConnectStatus(bool) and nimLoginFailed (flashforge_app_extra).
 //   +0x30 bool m_b30 (ff_batch10_net_cloud sendP2PDataMsg toggle;

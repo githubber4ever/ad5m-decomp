@@ -89,19 +89,44 @@ public:
     static void *httpCmdThread(void *arg);
 };
 
+// Canonical region_domains per global_domain_manager.cpp /
+// ff_batch10_net_cloud.cpp (Config::setRegionDomains @0xf47e0 JSON
+// keys appUrl/sliceWeb/web/version/report at +0x00..+0x10).
+struct region_domains_gdm {
+    std::string appUrl;   // +0x00
+    std::string sliceWeb; // +0x04
+    std::string web;      // +0x08
+    std::string version;  // +0x0c
+    std::string report;   // +0x10
+};
+
 class GlobalDomainManager {
 public:
-    // Canonical prefix per global_domain_manager.cpp /
-    // ff_batch10_net_cloud.cpp (QObject 8B head absorbed in pad):
-    // stop +0x08, thread +0x0c, started +0x10, QMutex +0x14,
-    // strings +0x18/+0x1c/+0x20/+0x24, region_domains +0x28
-    // (5 strings, 0x14B), forceRefresh/accelerate/keepAlive
-    // +0x3c..+0x3e, failCount +0x40, nextRefreshMs +0x48.
-    // This TU defines only nextRandom (m_rngState +0x50, ldrd/strd
-    // [r0,#0x50] @0x1df264) and domainThread, so the collapsed pad
-    // is kept; named anchors pin the nextRandom offset.
-    uint8_t m_pad0[0x50];
-    uint64_t m_rngState; // +0x50 (advanced by nextRandom; ctor zeroes it)
+    // Canonical typed prefix per global_domain_manager.cpp /
+    // ff_batch10_net_cloud.cpp (QObject 8B head kept flat, as in
+    // this TU's other classes; member offsets are type-derived and
+    // identical to the _public QObject spelling there). This TU
+    // defines only nextRandom (m_rngState +0x50, ldrd/strd
+    // [r0,#0x50] @0x1df264) and domainThread, neither of which
+    // constructs/destroys the strings, so codegen is unchanged.
+    uint8_t m_pad_head[0x08];       // QObject head +0x00..+0x07
+    volatile bool m_stop;           // +0x08
+    volatile pthread_t m_thread;    // +0x0c
+    bool m_threadStarted;           // +0x10
+    QMutex m_mutex;                 // +0x14 (pad +0x11..+0x13 implicit)
+    std::string m_s18;              // +0x18 (name not evidenced)
+    std::string m_deviceId;         // +0x1c ("sn=" arg in doPullOnce)
+    std::string m_model;            // +0x20 ("model=" arg in doPullOnce)
+    std::string m_fwVersion;        // +0x24 ("fw_version=" arg)
+    region_domains_gdm m_domains;   // +0x28 (5 strings, 0x14B -> +0x3c)
+    bool m_forceRefresh;            // +0x3c
+    bool m_accelerate;              // +0x3d (setAccelerate @0x1e0068)
+    bool m_keepAlive;               // +0x3e (setKeepAlive @0x1e0334)
+    uint8_t pad_fail[0x01];         // +0x3f (align m_failCount)
+    uint32_t m_failCount;           // +0x40
+    uint8_t pad_next[0x04];         // +0x44..+0x47 (align m_nextRefreshMs)
+    uint64_t m_nextRefreshMs;       // +0x48
+    uint64_t m_rngState;            // +0x50 (advanced by nextRandom; ctor zeroes it)
     void threadLoop();
     uint64_t nextRandom();
     static void *domainThread(void *arg);
