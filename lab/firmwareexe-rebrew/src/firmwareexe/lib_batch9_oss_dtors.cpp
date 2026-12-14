@@ -60,6 +60,9 @@ enum Method { HttpMethod_Get, HttpMethod_Head, HttpMethod_Post,
 }
 // RuleStatus (lib_batch9_oss_methods.cpp / lib_batch8_oss_sdk.cpp).
 enum RuleStatus { RuleStatus_Enabled = 0, RuleStatus_Disabled = 1 };
+// StorageClass (upstream oss/Types.h; batch7 LifeCycleTransition::StorageClass).
+enum StorageClass { StorageClass_Standard = 0, StorageClass_IA = 1,
+                    StorageClass_Archive = 2, StorageClass_ColdArchive = 3 };
 
 // TransferProgressD1 @0x2d7bc4 bl _ZNSt8functionIFvjxxPvEED1Ev (+0x00);
 // 20B total: std::function(16B) + void* UserData (cf.
@@ -281,7 +284,8 @@ class LifeCycleTransition {
 public:
     ~LifeCycleTransition();
 private:
-    LifeCycleExpiration exp_;
+    LifeCycleExpiration exp_;    // +0x00
+    StorageClass m_storageClass_; // +0x08 (upstream model/LifecycleRule.h; sibling batch7 spelling)
 };
 // ADDRESS: FIRMWAREEXE 0x0031c958
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransitionD1Ev
