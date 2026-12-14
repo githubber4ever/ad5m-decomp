@@ -99,10 +99,15 @@ with tarfile.open(archive) as source:
     if any(m.isfile() and Path(m.name).suffix in {'.o', '.a', '.ko', '.bin', '.elf'}
            for m in members):
         raise SystemExit('Prebuilt target member in source archive')
+    # Reject link/device members outright so the no-filter fallback below
+    # cannot escape `out` through a symlink/hardlink target. The pinned
+    # upstream tarball has none; the 'data' filter would also reject them.
+    if any(m.issym() or m.islnk() or m.isdev() for m in members):
+        raise SystemExit('Link/device member in source archive')
     out.mkdir(parents=True)
     # tarfile data filter needs Python 3.12+ (or security backport, 3.11.4+);
-    # older interpreters reject the kwarg. Members are already root- and
-    # type-checked above; fall back only on TypeError for the kwarg.
+    # older interpreters reject the kwarg. Member names and link targets
+    # are validated above, so the unfiltered fallback cannot escape `out`.
     try:
         source.extractall(out, filter='data')
     except TypeError:
