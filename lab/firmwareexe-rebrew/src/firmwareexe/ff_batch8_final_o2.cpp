@@ -11,7 +11,7 @@
 #include <list>
 
 // TU layout: residual -O2 first-party functions in firmwareExe
-// .symtab VA order (ShowFileList 0x684c4, Settings 0x79b20,
+// .symtab VA order (ShowFileList 0x67bec/0x684c4, Settings 0x79b20,
 // WIFINAMESPACE 0xd3790, DownLoadFile 0x16be24, OrcaMulticast
 // 0x20ff48, CameraFacade 0x23153c, GuiderWifi 0x23c80c). Shared
 // stub prelude above; no class body here owns sibling batch TUs.
@@ -314,20 +314,6 @@ public:
     QString DatetimeToString(long datetime);
 };
 
-// ADDRESS: FIRMWAREEXE 0x000684c4
-// SYMBOL: _ZN12ShowFileList15refreshCheckBoxEiRK7QString
-void ShowFileList::refreshCheckBox(int idx, const QString &name)
-{
-    if ((unsigned int)idx > 5)
-        return;
-    if (!m_bSelectMode) {
-        m_checkBox[idx]->setVisible(false);
-        return;
-    }
-    m_checkBox[idx]->setChecked(m_selectedList.indexOf(name) >= 0);
-    m_checkBox[idx]->setVisible(true);
-}
-
 // Stock body (asm-verified): sprintf (r1="%d" @0x3d0104, no size
 // arg), no localtime null check (derefs tm_year..tm_sec directly),
 // buffers month@+24/day@+28/hour@+32/minute@+36/second@+40/
@@ -371,6 +357,20 @@ QString ShowFileList::DatetimeToString(long datetime)
     }
     sprintf(result, "%s-%s-%s %s:%s:%s", year, month, day, hour, minute, second);
     return QString(result);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000684c4
+// SYMBOL: _ZN12ShowFileList15refreshCheckBoxEiRK7QString
+void ShowFileList::refreshCheckBox(int idx, const QString &name)
+{
+    if ((unsigned int)idx > 5)
+        return;
+    if (!m_bSelectMode) {
+        m_checkBox[idx]->setVisible(false);
+        return;
+    }
+    m_checkBox[idx]->setChecked(m_selectedList.indexOf(name) >= 0);
+    m_checkBox[idx]->setVisible(true);
 }
 
 // ============================================================
