@@ -211,7 +211,18 @@ public:
     AppNetworkManager *m_net;     // +0x5c
 
     explicit GlobalDomainManager(QObject *parent = 0);
-    ~GlobalDomainManager();
+    // Stock vtable slots 0-2 are the derived moc functions
+    // (_ZNK19GlobalDomainManager10metaObjectEv @0x27002c,
+    // qt_metacast @0x270158, qt_metacall @0x270184 in
+    // moc_meta_object.cpp/moc_metacast.cpp/other moc TUs), not
+    // QObject's. Declaring the overrides here makes the key
+    // function (first non-inline virtual) external, so this TU
+    // references _ZTV19GlobalDomainManager/derived slots instead
+    // of emitting a local 56B vtable with QObject slots 0-2.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~GlobalDomainManager();
     void stop();
     uint64_t nextRandom();
     uint64_t calcNextRefreshMs();
@@ -257,7 +268,13 @@ public:
     // 16B .rodata OBJECT @0x003e4cb0 (_ZN14HttpCmdManager16staticMetaObjectE);
     // qt_meta_data @0x003e4cec: 1 signal sigCmdMsg(0).
     static const QMetaObject staticMetaObject;
-    ~HttpCmdManager();
+    // Stock slots 0-2: _ZNK14HttpCmdManager10metaObjectEv
+    // @0x26fecc, qt_metacast @0x26ffd4, qt_metacall @0x270000
+    // (moc TUs). Same key-function fix as GlobalDomainManager.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~HttpCmdManager();
     void stop();
     void sigCmdMsg(std::string _t1);
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);

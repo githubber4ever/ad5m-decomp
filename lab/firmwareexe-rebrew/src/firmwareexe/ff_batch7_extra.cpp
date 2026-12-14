@@ -683,8 +683,12 @@ uint64_t Config::getCmdLastMsgId()
 // SYMBOL: _Z13getConfigFilev
 GetConfigFile *getConfigFile()
 {
-    static GetConfigFile instance;
-    return &instance;
+    // Stock local static name is `getConfigFile` itself:
+    // _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8 + guard
+    // _ZGVZ13getConfigFilevE13getConfigFile @0x6a1fa4 (.bss sec26,
+    // 4B OBJECT each), not `instance`.
+    static GetConfigFile getConfigFile;
+    return &getConfigFile;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f8358
