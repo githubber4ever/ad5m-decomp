@@ -19,7 +19,21 @@ struct QMetaObject {
     const char *stringdata;
     const unsigned int *data;
     const void *extradata; // Qt 4.8.6 qobjectdefs.h:472 const void *extradata
-    enum Call { InvokeMetaMethod = 0 };
+    // Real Qt 4.8.6 qobjectdefs.h Call (10 values; cf.
+    // ff_batch9_moc19.cpp stub). Only InvokeMetaMethod (=0) is
+    // compared in stock qt_metacall, so expanding is codegen-neutral.
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 class QObject {

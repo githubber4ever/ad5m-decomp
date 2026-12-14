@@ -22,8 +22,15 @@
 // (Qt-include TU, different cflags) or ff_batch11_print_wifi.cpp
 // (-ffunction-sections Qt) until rehome handles .cpp methods and
 // rebrew-functions.toml rebinding is in scope.
+struct QMetaObject;
 class QObject {
 public:
+    // Stock QObject slot order (slots 0..4 = metaObject, qt_metacast,
+    // qt_metacall, D1, D0 per _ZTV10MainWindow @0x3d4808 /
+    // _ZTV14UnloadFilament @0x3dbd78 heads); declarations only.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(int _c, int _id, void **_a);
     virtual ~QObject();
 };
 
@@ -36,10 +43,13 @@ public:
 
 class QWidget : public QObject {
 public:
+    // Stock QWidget slots 5..12 (event, eventFilter, timerEvent,
+    // childEvent, customEvent, connectNotify, disconnectNotify,
+    // devType per _ZTV10MainWindow slots 5..12) precede
+    // setVisible at slot 13 (+0x34); filler decls only.
     virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10(); virtual void v11();
-    virtual void setVisible(bool visible); // +0x34
+    virtual void setVisible(bool visible); // +0x34 (slot 13)
     bool close();
     void setEnabled(bool enable);
     void move(const QPoint &p);
