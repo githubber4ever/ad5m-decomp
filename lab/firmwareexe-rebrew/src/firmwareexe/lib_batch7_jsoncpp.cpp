@@ -671,10 +671,14 @@ private:
 
 class Path {
 public:
-    // static, mirroring the Json-scope Path above and upstream
-    // jsoncpp: mangling _ZN12AlibabaCloud3OSS4Json4Path11invalidPathERKSsi
-    // is identical either way (verified), so bound bytes unchanged.
-    static void invalidPath(const std::string &path, int location);
+    // Non-static here, unlike the Json-scope Path above: stock OSS
+    // invalidPath @0x33ddfc is 20B (symtab) framing 3 args (this +
+    // string& + int, str [r7,#12/#8/#4], sub sp,#20), vs Json-scope
+    // 18B static @0x2b214c framing 2 args (sub sp,#12). Mangling
+    // _ZN12AlibabaCloud3OSS4Json4Path11invalidPathERKSsi is identical
+    // either way; the prior `static` spelling compiled to the 7B
+    // Json shape (SIZE_MISMATCH 7/18B in rebrew test).
+    void invalidPath(const std::string &path, int location);
 };
 
 
