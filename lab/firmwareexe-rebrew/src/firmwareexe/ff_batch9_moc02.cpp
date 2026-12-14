@@ -11,6 +11,10 @@
 // Ui::Filament* ui +0x14; moc trio slots 0-2 per _ZTV8Filament).
 // Flags per toml (default -O2). Bodies unchanged; keep moc separated
 // from the dialog TU.
+// Attribution (2026-12-14): both anchored rows are first-party
+// FUNCTION (moc-generated), never LIBRARY. Qt 4.8.6 is DT_NEEDED;
+// its weak/template helpers are LIBRARY candidates for match-lib
+// only and must not be anchored here.
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as moc_serial_object.cpp/ff_batch9_free_funcs.cpp);

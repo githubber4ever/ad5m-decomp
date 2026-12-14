@@ -9,8 +9,18 @@
 // sec26 (.bss) = GuiderQrencode* (zero-init).
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'guiderQrencode.cpp'
- * Total: 22 funcs (18,654 B), unmatched: 16 funcs */
+ * Total: 22 funcs (18,654 B), unmatched: 16 funcs
+ * LIBRARY attribution (2026-12-14): @0x32dc8 (68B LOCAL .part.0,
+ * nm-verified) is libstdc++ (GCC 4.9.4) LIBRARY, never FUNCTION;
+ * register only via `rebrew match-lib --archive libstdc++.a` in
+ * toml-owning lane, never anchor as body. Remaining 15 rows are
+ * first-party FUNCTION, not LIBRARY (incl. convertToGrayImage
+ * @0x24066c, anchored in ff_batch9_utils_app.cpp, and
+ * Ui_GuiderQrencode::setupUi @0x242b90 moc-generated WEAK).
+ * createQrencode @0x241ee4 calls libqrencode 4.0.2 LIBRARY helpers
+ * but is itself first-party; never retag it LIBRARY. */
 
+// LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x00032dc8
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)

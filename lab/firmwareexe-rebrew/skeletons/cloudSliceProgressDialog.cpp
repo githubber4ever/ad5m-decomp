@@ -10,7 +10,14 @@
 // thunks @0x264c05/@0x264c21, QWidget thunks @0x2e6e4/@0x2ebb8/@0x303e8).
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'cloudSliceProgressDialog.cpp'
- * Total: 10 funcs (3,164 B), unmatched: 4 funcs */
+ * Total: 10 funcs (3,164 B), unmatched: 4 funcs
+ * LIBRARY attribution (2026-12-14): no LIBRARY rows here. All 4 are
+ * first-party FUNCTION, not LIBRARY: _GLOBAL__sub_I @0x394f8 (148B
+ * singleton-init, nm), D1 @0x264a5c (424B), ctor C2 @0x264c28 (768B;
+ * D0 @0x264c0c is the ff_batch7_dtors.cpp FUNCTION anchor), and
+ * Ui::setupUi @0x264f48 (1322B WEAK, moc-generated first-party, nm).
+ * Qt 4.8.6 weak/template helpers emitted by includers are LIBRARY
+ * candidates for match-lib only; do not anchor them here. */
 
 // ADDRESS: 0x000394f8
 // SYMBOL: _GLOBAL__sub_I__ZN24CloudSliceProgressDialog28instCloudSliceProgressDialogE

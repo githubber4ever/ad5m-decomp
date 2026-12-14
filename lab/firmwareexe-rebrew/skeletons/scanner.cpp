@@ -8,8 +8,20 @@
 // thunks @0x1862a1/@0x1862bd, QWidget thunks @0x2e6e4/@0x2ebb8/@0x303e8).
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'scanner.cpp'
- * Total: 20 funcs (14,964 B), unmatched: 16 funcs */
+ * Total: 20 funcs (14,964 B), unmatched: 16 funcs
+ * LIBRARY attribution (2026-12-14): 4 LIBRARY rows here, never
+ * FUNCTION -- @0x329e0 (68B LOCAL .part.0, nm) libstdc++ (GCC 4.9.4)
+ * std::string _Rep dispose clone, and the 3 weak _Rb_tree<signed
+ * char,...> instantiations @0x189560 (32B _M_erase), @0x189580
+ * (104B _M_get_insert_unique_pos), @0x1895e8 (248B
+ * _M_emplace_hint_unique; nm shows II/JJ + IJ/JJ alias spellings at
+ * same VA, one body). All register only via `rebrew match-lib`
+ * (--archive libstdc++.a / instantiation TU) in toml-owning lane,
+ * never anchor as body. Remaining 12 rows are first-party
+ * FUNCTION, not LIBRARY (incl. _GLOBAL__sub_I @0x37f84 and
+ * Ui_Scanner::setupUi @0x188b00 moc WEAK from scanner TU). */
 
+// LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x000329e0
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
@@ -62,14 +74,17 @@
 // SYMBOL: _ZN10Ui_Scanner7setupUiEP7QDialog
 // DEMANGLED: Ui_Scanner::setupUi(QDialog*)  (2656 B)
 
+// LIBRARY libstdc++ (GCC 4.9.4) weak _Rb_tree instantiation -- never FUNCTION.
 // ADDRESS: 0x00189560
 // SYMBOL: _ZNSt8_Rb_treeIaSt4pairIKacESt10_Select1stIS2_ESt4lessIaESaIS2_EE8_M_eraseEPSt13_Rb_tree_nodeIS2_E
 // DEMANGLED: std::_Rb_tree<signed char, std::pair<signed char const, char>, std::_Select1st<std::pair<signed char const, char> >, std::less<signed char>, std::allocator<std::pair<signed char const, char> > >::_M_erase(std::_Rb_tree_node<std::pair<signed char const, char> >*)  (32 B)
 
+// LIBRARY libstdc++ (GCC 4.9.4) weak _Rb_tree instantiation -- never FUNCTION.
 // ADDRESS: 0x00189580
 // SYMBOL: _ZNSt8_Rb_treeIaSt4pairIKacESt10_Select1stIS2_ESt4lessIaESaIS2_EE24_M_get_insert_unique_posERS1_
 // DEMANGLED: std::_Rb_tree<signed char, std::pair<signed char const, char>, std::_Select1st<std::pair<signed char const, char> >, std::less<signed char>, std::allocator<std::pair<signed char const, char> > >::_M_get_insert_unique_pos(signed char const&)  (104 B)
 
+// LIBRARY libstdc++ (GCC 4.9.4) weak _Rb_tree instantiation -- never FUNCTION.
 // ADDRESS: 0x001895e8
 // SYMBOL: _ZNSt8_Rb_treeIaSt4pairIKacESt10_Select1stIS2_ESt4lessIaESaIS2_EE22_M_emplace_hint_uniqueIJRKSt21piecewise_construct_tSt5tupleIJOaEESD_IJEEEEESt17_Rb_tree_iteratorIS2_ESt23_Rb_tree_const_iteratorIS2_EDpOT_
 // DEMANGLED: std::_Rb_tree_iterator<std::pair<signed char const, char> > std::_Rb_tree<signed char, std::pair<signed char const, char>, std::_Select1st<std::pair<signed char const, char> >, std::less<signed char>, std::allocator<std::pair<signed char const, char> > >::_M_emplace_hint_unique<std::piecewise_construct_t const&, std::tuple<signed char&&>, std::tuple<> >(std::_Rb_tree_const_iterator<std::pair<signed char const, char> >, std::piecewise_construct_t const&, std::tuple<signed char&&>&&, std::tuple<>&&)  (248 B)

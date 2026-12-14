@@ -13,6 +13,16 @@
 // moved from match-lib-only rows (no source file) into this TU;
 // adler32 0x2a6518 wrapper stays in lib_batch8_zlib_minizip.c
 // (-O2 binding). Bodies below must match at -O3 -D_LARGEFILE64_SOURCE=1.
+// Attribution: all 3 anchored rows are kind="LIBRARY" in
+// rebrew-functions.toml (zlib 1.2.11; adler32_z EXACT with file=
+// this TU, combine/64 RELOC sourceless match rows updated_by=match).
+// match-lib recheck 2026-12-14 (rebrew 6.154.0, --dry-run
+// --source-dir third_party/zlib/adler32.c
+// --cflags="-O3 -D_LARGEFILE64_SOURCE=1"): 4 matched (1 EXACT
+// adler32_z + 3 RELOC incl. adler32 @0x2a6518 4B wrapper, which
+// stays bound in lib_batch8_zlib_minizip.c -- do not rebind here).
+// This TU --dry-run at toml cflags: 3 matched (no adler32 wrapper,
+// by design). Plain -O2/-O3 without _LARGEFILE64 drops combine*.
 
 typedef unsigned char Bytef;
 typedef unsigned int uInt;

@@ -9,8 +9,16 @@
 // for QtLog in .symtab (non-QObject helper class).
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'QtLog.cpp'
- * Total: 9 funcs (2,242 B), unmatched: 3 funcs */
+ * Total: 9 funcs (2,242 B), unmatched: 3 funcs
+ * LIBRARY attribution (2026-12-14): @0x326b0 (68B LOCAL .part.0,
+ * nm-verified) is libstdc++ (GCC 4.9.4) LIBRARY, never FUNCTION;
+ * register only via `rebrew match-lib --archive libstdc++.a` in
+ * toml-owning lane, never anchor as body (cf. @0x330a0/.part.0
+ * LIBRARY match-lib row). _GLOBAL__sub_I @0x361d0 (80B) and
+ * saveLog @0xccdd4 (1006B) are first-party FUNCTION, not LIBRARY;
+ * no toml row/anchor yet, bodies owned by first-party lane. */
 
+// LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x000326b0
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)

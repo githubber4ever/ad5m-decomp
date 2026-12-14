@@ -86,6 +86,13 @@ public:
     void on_Next_clicked();
     void on_drop_clicked();
     void on_refresh_clicked();
+    // Attribution (2026-12-14): GuiderQrencode::* rows are
+    // first-party FUNCTION (moc-generated dispatch included), never
+    // LIBRARY. createQrencode @0x241ee4 drives libqrencode 4.0.2
+    // LIBRARY helpers but stays FUNCTION; convertToGrayImage
+    // @0x24066c is FUNCTION (ff_batch9_utils_app.cpp anchor).
+    // Qt 4.8.6 weak/template helpers emitted by includers are
+    // LIBRARY candidates for match-lib only; do not anchor them here.
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_back_clicked()
     //   slot:   on_out_clicked()

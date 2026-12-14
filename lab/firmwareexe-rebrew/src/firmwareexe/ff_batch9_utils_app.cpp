@@ -55,6 +55,12 @@
 // original qrencodeApp.cpp STT_FILE TU (plain -O2 throughout);
 // a rehome attempt (2026-12-14) corrupted the toml symbols via
 // the :NAME form and was reverted. Keep split (see that TU).
+// Attribution (2026-12-14): all anchored rows here are first-party
+// FUNCTION, never LIBRARY -- incl. GuiderQrencode::convertToGrayImage
+// @0x24066c (sourceless verdict-only toml row, see its anchor).
+// Never `--apply match-lib` from this TU: libstdc++/Qt weak helpers
+// emitted as byproducts are LIBRARY candidates only in a
+// toml-owning lane, and applying here would mis-tag the FUNCTION rows.
 
 // ============================================================
 // Layouts hoisted (QtLog / QrencodeApp / PrintList / resource)

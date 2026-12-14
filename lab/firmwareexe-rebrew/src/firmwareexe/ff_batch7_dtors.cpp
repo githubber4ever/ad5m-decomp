@@ -37,6 +37,13 @@
 // makes the compiler-generated D0Ev call _ZdlPv exactly as stock, and
 // the (unbound here) D1Ev is the stock vptr-store + _ZdlPv shape.
 // Do not reintroduce a named cleanup extern.
+// Attribution (2026-12-14): all 92 D0Ev rows here are first-party
+// FUNCTION (kind="FUNCTION" in rebrew-functions.toml), never
+// LIBRARY -- incl. SetFanDialogD0Ev @0x19a994, NetworkEthD0Ev
+// @0x10bf90, CompletePrintDialogD0Ev @0x235688, GuiderQrencodeD0Ev
+// @0x23f6b0, CloudSliceProgressDialogD0Ev @0x264c0c. The _ZdlPv
+// PLT callee is DT_NEEDED libstdc++/libgcc glue, not the D0 body;
+// do not match-lib these VAs against toolchain archives.
 
 class MqttManager {
 public:

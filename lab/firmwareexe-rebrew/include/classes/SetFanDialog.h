@@ -67,6 +67,13 @@ public:
     void on_chamberInc_clicked();
     void on_clearFanSwitch_clicked();
     void on_toolButton_clicked();
+    void initWidget(); // _ZN12SetFanDialog10initWidgetEv @0x19a3d0 (2B, flashforge_ui.cpp)
+    // Attribution (2026-12-14): SetFanDialog::* rows are first-party
+    // FUNCTION (moc-generated dispatch included), never LIBRARY.
+    // initWidget @0x19a3d0 above is declared here (was only in the
+    // discovered-methods comment) to match flashforge_ui.cpp.
+    // Qt 4.8.6 weak/template helpers emitted by includers are
+    // LIBRARY candidates for match-lib only; do not anchor them here.
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_chamberDec_clicked()
     //   slot:   on_chamberInc_clicked()

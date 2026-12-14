@@ -12,7 +12,12 @@
 // exists in .symtab. Signal indices above must match qt_meta_data order.
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_PolarClient.cpp'
- * Total: 16 funcs (1,634 B), unmatched: 2 funcs */
+ * Total: 16 funcs (1,634 B), unmatched: 2 funcs
+ * LIBRARY attribution (2026-12-14): no LIBRARY rows here.
+ * _GLOBAL__sub_I @0x3a024 (80B, singleton/static-init glue, nm) and
+ * qt_static_metacall @0x26c558 (1154B, moc-generated dispatch) are
+ * first-party FUNCTION, not LIBRARY; no toml row/anchor yet.
+ * Qt 4.8.6 is DT_NEEDED -- do not match-lib its symbols here. */
 
 // ADDRESS: 0x0003a024
 // SYMBOL: _GLOBAL__sub_I__ZN11PolarClient18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

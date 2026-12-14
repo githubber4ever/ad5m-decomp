@@ -13,7 +13,11 @@
 // sec26 (.bss) = GuiderLevelPrint* (zero-init).
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_guiderLevelPrint.cpp'
- * Total: 10 funcs (742 B), unmatched: 1 funcs */
+ * Total: 10 funcs (742 B), unmatched: 1 funcs
+ * LIBRARY attribution (2026-12-14): no LIBRARY rows here.
+ * _GLOBAL__sub_I @0x3a4b4 (80B, nm) is first-party FUNCTION glue,
+ * not LIBRARY; no toml row/anchor yet. Qt 4.8.6 is DT_NEEDED --
+ * do not match-lib its symbols here. */
 
 // ADDRESS: 0x0003a4b4
 // SYMBOL: _GLOBAL__sub_I__ZN16GuiderLevelPrint18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

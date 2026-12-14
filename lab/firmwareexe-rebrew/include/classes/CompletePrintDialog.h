@@ -70,6 +70,11 @@ public:
     void on_next_clicked();
     void sig_next();
     void sig_close();
+    // Attribution (2026-12-14): CompletePrintDialog::* rows are
+    // first-party FUNCTION (moc-generated dispatch included), never
+    // LIBRARY. Qt 4.8.6 weak/template helpers emitted by includers
+    // are LIBRARY candidates for match-lib only; do not anchor them
+    // here. Distinct from PrintCompleteDialog (moc_printCompleteDialog).
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_next()
     //   signal: sig_close()

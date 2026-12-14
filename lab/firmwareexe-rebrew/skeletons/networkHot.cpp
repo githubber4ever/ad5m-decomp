@@ -9,8 +9,15 @@
 // thunks @0x10e8b1/@0x10e8cd, QWidget thunks @0x2e6e4/@0x2ebb8/@0x303e8).
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'networkHot.cpp'
- * Total: 22 funcs (18,636 B), unmatched: 17 funcs */
+ * Total: 22 funcs (18,636 B), unmatched: 17 funcs
+ * LIBRARY attribution (2026-12-14): @0x3277c (68B LOCAL .part.0,
+ * nm-verified) is libstdc++ (GCC 4.9.4) LIBRARY, never FUNCTION;
+ * register only via `rebrew match-lib --archive libstdc++.a` in
+ * toml-owning lane, never anchor as body. Remaining 16 rows are
+ * first-party FUNCTION, not LIBRARY (incl. _GLOBAL__sub_I
+ * @0x37254 and Ui_NetworkHot::setupUi @0x110bec moc WEAK). */
 
+// LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x0003277c
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)

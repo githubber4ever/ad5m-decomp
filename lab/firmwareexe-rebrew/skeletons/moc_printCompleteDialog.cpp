@@ -18,7 +18,11 @@
 // GLOBAL sec26 (.bss) = PrintCompleteDialog* (zero-init).
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_printCompleteDialog.cpp'
- * Total: 8 funcs (292 B), unmatched: 1 funcs */
+ * Total: 8 funcs (292 B), unmatched: 1 funcs
+ * LIBRARY attribution (2026-12-14): no LIBRARY rows here.
+ * _GLOBAL__sub_I @0x399ec (54B, nm) is first-party FUNCTION glue,
+ * not LIBRARY; no toml row/anchor yet. Qt 4.8.6 is DT_NEEDED --
+ * do not match-lib its symbols here. */
 
 // ADDRESS: 0x000399ec
 // SYMBOL: _GLOBAL__sub_I__ZN19PrintCompleteDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

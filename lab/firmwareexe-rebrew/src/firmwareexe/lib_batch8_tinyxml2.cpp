@@ -25,6 +25,16 @@
 // XMLPrinter bodies emit here, the other 56 rows are explicit
 // template instantiations below (toml-bound, no ADDRESS anchor).
 // No first-party rows in this TU; do not retag.
+// match-lib recheck 2026-12-14 (rebrew 6.154.0, --dry-run
+// --source-dir third_party/aliyun-oss-cpp-sdk/sdk/src/external/
+// tinyxml2/tinyxml2.cpp --include .../sdk/src/external
+// --cflags="-O0 -std=gnu++11 -fno-exceptions -fPIC"): compiled=1,
+// matched=0 (upstream TU emits global tinyxml2:: names; stock
+// carries AlibabaCloud::OSS::tinyxml2:: mangling, so byte-compare
+// finds no symbol match -- expected, not a regression). The bound
+// rows in this TU stay LIBRARY via the hand-written namespace
+// bodies above and `rebrew test` (69-bound, incl. template
+// instantiations at file end).
 
 namespace AlibabaCloud {
 namespace OSS {

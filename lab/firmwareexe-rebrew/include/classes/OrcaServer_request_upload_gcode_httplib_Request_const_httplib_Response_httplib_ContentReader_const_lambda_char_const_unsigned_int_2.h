@@ -16,5 +16,11 @@
 // (OrcaServer_doOrcaServer_lambda_*_1.h, same pattern). No TU
 // includes this header for codegen; spelling a fake class here
 // would invent a mangling with no binary evidence.
+// Attribution (2026-12-14): _M_invoke @0x1e826c (44B local `t`, nm)
+// and _M_manager @0x1e7a40 (72B `t` for lambda#2 E0_) are
+// cpp-httplib 0.14.3 LIBRARY std::function instantiations, never
+// FUNCTION; register only via `rebrew match-lib` in toml-owning
+// lane (cf. MultipartFormData sibling @0x1ec940/@0x1e79f0).
+// OrcaServer::request_upload_gcode @0x1f1320 stays FUNCTION.
 
 #endif // REBREW_SCAFFOLD_ORCASERVER_REQUEST_UPLOAD_GCODE_HTTPLIB_REQUEST_CONST_HTTPLIB_RESPONSE_HTTPLIB_CONTENTREADER_CONST_LAMBDA_CHAR_CONST_UNSIGNED_INT_2_H
