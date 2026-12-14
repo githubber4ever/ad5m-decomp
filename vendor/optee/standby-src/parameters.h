@@ -26,7 +26,11 @@ _Static_assert(sizeof(struct standby_dram_parameters) == 96, "BSP DRAM prefix");
 _Static_assert(sizeof(struct standby_parameters) == 240, "Observed parameter/entry ABI");
 _Static_assert(offsetof(struct standby_parameters, extension) == 96, "extension at +96");
 _Static_assert(offsetof(struct standby_parameters, extension) + 4 * 8 == 128, "entry +128 slot");
+_Static_assert(offsetof(struct standby_parameters, extension) + 4 * 9 == 132, "entry +132 slot");
+_Static_assert(offsetof(struct standby_parameters, extension) + 4 * 10 == 136, "entry +136 slot");
 _Static_assert(offsetof(struct standby_parameters, extension) + 4 * 11 == 140, "entry checksum +140 slot");
+_Static_assert(offsetof(struct standby_parameters, extension) + 4 * 12 == 144, "entry checksum +144 slot");
+_Static_assert(offsetof(struct standby_parameters, extension) + 4 * 13 == 148, "entry +148 slot");
 _Static_assert(offsetof(struct standby_parameters, extension) + 4 * 14 == 152, "entry flag +152 slot");
 _Static_assert(offsetof(struct standby_parameters, extension) + 4 * 15 == 156, "entry +156 slot");
 #endif

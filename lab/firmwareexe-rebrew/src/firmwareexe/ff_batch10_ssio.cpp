@@ -35,7 +35,7 @@
 // remaining enumerators keep declaration order only (no anchored
 // body here reads _flag). Sizes: string_message 12B (create
 // allocs 12 @0x16b4d0; 0x16b4f0 allocs 16B Sp_counted_ptr), object_message 32B (map @+0x08, _M_erase on
-// [r0,#16] @0x16b742), base/int/double 16B.
+// [r0,#16] @0x16b742), base 8B, int_message/double_message 16B.
 namespace ssio {
 
 class message {
