@@ -3,6 +3,7 @@
 #include <QtCore/QCoreApplication>
 #include <QtGui/QWidget>
 #include <QtGui/QDialog>
+#include <QtGui/QMainWindow>
 #include <stdint.h>
 
 // TU boundary (consolidation review): mixed-class Qt-core fragment, NOT
@@ -40,7 +41,9 @@ enum Icon_Type {
     Icon_Type_Success = 2
 };
 
-class MainWindow {
+// _ZTI10MainWindow @0x3d47fc: __si_class base _ZTI11QMainWindow
+// (cf. main_window.cpp / ff_batch11_mainwindow.cpp / moc_main_window.cpp).
+class MainWindow : public QMainWindow {
 public:
     static MainWindow *instMainWindow;
     void setMainMachineStatus(Machine_Status status);
