@@ -505,6 +505,7 @@ MqttManager::MqttCallback::~MqttCallback()
 
 // --- MainWindow / cameraOpThread ---
 // ADDRESS: FIRMWAREEXE 0x0004583c
+// SYMBOL: _ZN10MainWindow15startPolarCloudEv
 void MainWindow::startPolarCloud()
 {
     m_polarClient = new PolarClient();
@@ -514,6 +515,7 @@ void MainWindow::startPolarCloud()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004878c
+// SYMBOL: _ZN10MainWindow15on_Next_clickedEv
 void MainWindow::on_Next_clicked()
 {
     ui->guiderWidget->setVisible(false);
@@ -525,6 +527,7 @@ void MainWindow::on_Next_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000524ac
+// SYMBOL: _Z14cameraOpThreadPv
 void *cameraOpThread(void *arg)
 {
     CameraOpArg *a = static_cast<CameraOpArg *>(arg);
@@ -547,6 +550,7 @@ void *cameraOpThread(void *arg)
 
 // --- PreBuild ---
 // ADDRESS: FIRMWAREEXE 0x0009f494
+// SYMBOL: _ZN8PreBuild15doEndUncompressEv
 void PreBuild::doEndUncompress()
 {
     if (UncompressDialog::instUncompressDialog) {
@@ -564,6 +568,7 @@ void PreBuild::doEndUncompress()
 
 // --- SerialObject ---
 // ADDRESS: FIRMWAREEXE 0x000b6670
+// SYMBOL: _ZN12SerialObject17getVSInfoFilamentER17VirtualSdcardInfo
 void SerialObject::getVSInfoFilament(VirtualSdcardInfo &out)
 {
     m_vsMutex.lock();
@@ -578,6 +583,7 @@ void SerialObject::getVSInfoFilament(VirtualSdcardInfo &out)
 
 // --- NetworkWifi ---
 // ADDRESS: FIRMWAREEXE 0x000dc76c
+// SYMBOL: _ZN11NetworkWifi24changeUIForWIFIConnectedE7QString
 void NetworkWifi::changeUIForWIFIConnected(QString ssid)
 {
     m_ssid = ssid;
@@ -586,6 +592,7 @@ void NetworkWifi::changeUIForWIFIConnected(QString ssid)
 
 // --- Config / GetConfigFile ---
 // ADDRESS: FIRMWAREEXE 0x000ecb18
+// SYMBOL: _ZN6Config15getCmdLastMsgIdEv
 uint64_t Config::getCmdLastMsgId()
 {
     m_mutex.lock();
@@ -599,6 +606,7 @@ uint64_t Config::getCmdLastMsgId()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f8300
+// SYMBOL: _Z13getConfigFilev
 GetConfigFile *getConfigFile()
 {
     static GetConfigFile instance;
@@ -614,6 +622,7 @@ GetConfigFile::GetConfigFile()
 
 // --- SelectFilament / LoadFilament ---
 // ADDRESS: FIRMWAREEXE 0x00119654
+// SYMBOL: _ZN14SelectFilament21on_defineType_clickedEv
 void SelectFilament::on_defineType_clicked()
 {
     if (!CustomTemp::instCustomTemp) {
@@ -624,6 +633,7 @@ void SelectFilament::on_defineType_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x001196b0
+// SYMBOL: _ZN14SelectFilament12getTempValueEi
 void SelectFilament::getTempValue(int temp)
 {
     m_temp = temp;
@@ -633,6 +643,7 @@ void SelectFilament::getTempValue(int temp)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011b8b0
+// SYMBOL: _ZN12LoadFilament27on_showFilamentType_clickedEv
 void LoadFilament::on_showFilamentType_clicked()
 {
     if (!SelectFilament::instSelectFilament) {
@@ -643,6 +654,7 @@ void LoadFilament::on_showFilamentType_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011b90c
+// SYMBOL: _ZN12LoadFilament11confirmTypeE13Filament_Typei
 void LoadFilament::confirmType(Filament_Type t, int temp)
 {
     QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
@@ -668,6 +680,7 @@ FanRunInfo::~FanRunInfo()
 
 // --- GuiderFilament ---
 // ADDRESS: FIRMWAREEXE 0x0018d88c
+// SYMBOL: _ZN14GuiderFilament11confirmTypeE13Filament_Typei
 void GuiderFilament::confirmType(Filament_Type t, int temp)
 {
     QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");
@@ -677,6 +690,7 @@ void GuiderFilament::confirmType(Filament_Type t, int temp)
 
 // --- MachineInfo ---
 // ADDRESS: FIRMWAREEXE 0x0019ed7c
+// SYMBOL: _ZN11MachineInfo10slot_debugEv
 void MachineInfo::slot_debug()
 {
     m_backTimer->stop();
@@ -689,6 +703,7 @@ void MachineInfo::slot_debug()
 
 // --- ChangeFilament ---
 // ADDRESS: FIRMWAREEXE 0x001a6a58
+// SYMBOL: _ZN14ChangeFilament11confirmTypeE13Filament_Typei
 void ChangeFilament::confirmType(Filament_Type t, int temp)
 {
     QObject::disconnect(SelectFilament::instSelectFilament, "2confirmType(Filament_Type,int)", this, "1confirmType(Filament_Type,int)");

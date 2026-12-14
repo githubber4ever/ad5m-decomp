@@ -176,6 +176,7 @@ struct Ui_NetworkHot {
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x000ecc9c
+// SYMBOL: _ZN6Config16getRegionDomainsEv
 region_domains Config::getRegionDomains()
 {
     m_mutex.lock();
@@ -205,6 +206,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0010d0d4
+// SYMBOL: _ZN10NetworkHot15initShowMsgPageEv
 void NetworkHot::initShowMsgPage()
 {
     if (getConfigFile()->configFile()->getPrinterLanguage() == "Arabic") {
@@ -226,6 +228,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001aa54c
+// SYMBOL: _ZN11QrencodeApp16invertAndAddFiveERKSs
 std::string QrencodeApp::invertAndAddFive(const std::string &str)
 {
     std::string res = str;
@@ -247,6 +250,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001b199c
+// SYMBOL: _ZN9AppClient12timeToStringEl
 std::string AppClient::timeToString(long t)
 {
     char buf[32];
@@ -270,6 +274,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00256444
+// SYMBOL: _Z12NimSendMsgCBPKcPKv
 void NimSendMsgCB(const char *json_extension, const void *user_data)
 {
     NimManager *mgr = static_cast<NimManager *>(const_cast<void *>(user_data));
