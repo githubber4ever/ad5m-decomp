@@ -69,12 +69,9 @@ public:
     void setChecked(bool checked);
     // No _ZN15QAbstractButton10setVisibleEb symbol exists in firmwareExe
     // .symtab/.dynsym (QAbstractButton does not override setVisible in
-    // Qt 4.8.6; only QWidget/QDialog do). This redeclaration is an
-    // override of the slot-13 virtual declared on QWidget above (same
-    // vslot +0x34, distinct mangled name); there is no such symbol to
-    // emit, and virtual calls through QPushButton*/QCheckBox* dispatch
-    // via slot 13, so no codegen change. Kept virtual to state it.
-    virtual void setVisible(bool visible);
+    // Qt 4.8.6; only QWidget/QDialog do), so none is declared here:
+    // calls through QPushButton*/QCheckBox* dispatch via the slot-13
+    // QWidget/QDialog virtual above (same vslot +0x34).
 };
 
 class QCheckBox : public QAbstractButton {
@@ -318,13 +315,15 @@ struct NetworkWifiUi {
     QPushButton *btnSwitch; // +0x24 (closeKeyboard/enableSwitch load ui+0x24 @0xdc750; no setupUi name attested, kept)
 };
 
+class Keyboard; // pointer-only slot below; canonical class in ff_batch11_kb_temp.cpp
+
 class NetworkWifi : public QDialog { // _ZTI11NetworkWifi base _ZTI7QDialog
 public:
     static NetworkWifi *instNetworkWifi; // _ZN11NetworkWifi15instNetworkWifiE @0x6a1e2c
     uint8_t pad0[0x10];
     NetworkWifiUi *ui; // +0x14 (target closeKeyboard ldr [r0,#0x14], then [ui,#0x24])
     uint8_t pad1[0x6c];
-    void *m_keyboard;  // +0x84 Keyboard* slot (str.w r2,[r0,#0x84] @0xdc754; stored 0-null here, _ZN8KeyboardC1E... in firmwareExe)
+    Keyboard *m_keyboard;  // +0x84 Keyboard* slot (str.w r2,[r0,#0x84] @0xdc754; stored 0-null here, _ZN8KeyboardC1E... in firmwareExe)
 
     void closeKeyboard();
     void enableSwitch();

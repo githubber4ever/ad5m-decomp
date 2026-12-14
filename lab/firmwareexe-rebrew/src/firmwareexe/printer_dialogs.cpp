@@ -49,6 +49,12 @@ enum ConnectionType {
 
 class QObject {
 public:
+    // Stock QObject slots 0-1 are ~QObject D1/D0 (metaObject/
+    // qt_metacast/qt_metacall are slot 2+ in real Qt and are not
+    // dispatched through this TU); spelling the destructor here
+    // matches flashforge_app_extra.cpp's stub and keeps slot
+    // numbering identical across scoped TUs.
+    virtual ~QObject();
     static bool connect(const QObject *sender, const char *signal,
                         const QObject *receiver, const char *member,
                         Qt::ConnectionType type = Qt::AutoConnection);
@@ -58,7 +64,9 @@ public:
 
 class QWidget : public QObject {
 public:
-    virtual void v0();
+    // Slots 2-12 are unnamed pad virtuals so setVisible lands on
+    // stock slot 13 (+0x34); names/numbering match
+    // flashforge_app_extra.cpp (v1..v11), not a per-TU v0..v12 set.
     virtual void v1();
     virtual void v2();
     virtual void v3();
@@ -70,7 +78,6 @@ public:
     virtual void v9();
     virtual void v10();
     virtual void v11();
-    virtual void v12();
     virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
 
     bool close();
