@@ -141,6 +141,11 @@ exist:
 	return -1;
 
 found:
+	/* Invalidate slot being overwritten until a success path below
+	 * sets valid=1; otherwise a failed decrypt/malloc after freeing
+	 * the old data left valid=1 with data=NULL, and read() would
+	 * falsely succeed (memcpy from NULL) for that name. */
+	keybox_table[i].valid = 0;
 	keybox_table[i].len = in->len;
 	memset(keybox_table[i].name, 0, sizeof(keybox_table[i].name));
 	memcpy(keybox_table[i].name, lower_name, strlen(lower_name));
