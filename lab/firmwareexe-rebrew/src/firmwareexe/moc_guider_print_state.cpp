@@ -17,22 +17,36 @@
 // unanchored qt_metacall bridge below is not a separate row.
 // Sibling ff_batch9_moc20.cpp (GuiderFilament) likewise stays separate.
 #include <stdint.h>
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as ff_batch9_moc02.cpp/ff_batch9_moc17.cpp);
+// stub fallback preserves RELOC/EXACT matches under the default
+// no-Qt cflags recorded in rebrew-functions.toml for 0x26d79c/
+// 0x26d7ac (-O2, no Qt -I: __has_include falls through to the stub).
+// Do not add a Qt -I to the recorded cflags without re-verifying
+// both anchors.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#else
 struct QMetaObject {
     // Binary evidence (firmwareExe .symtab/.rodata sec15):
     // _ZN16GuiderPrintState16staticMetaObjectE @0x3e1288 16B =
     // {superdata=_ZN7QDialog16staticMetaObjectE @0x6a14c8,
     // stringdata @0x3e1298 56B, data=qt_meta_data @0x3e12d0 100B,
     // extradata=staticMetaObjectExtraData @0x3e1460={0,qt_static_metacall}}.
-    // Same 4-word/16B shape as ff_batch9_moc17.cpp stub arm; the old
-    // enum-only stub was 1B, a size/type mismatch vs every
-    // staticMetaObject in firmwareExe (all 16B .rodata). Codegen-neutral
-    // here: only QMetaObject::Call + pointers are used. Field spelling
-    // matches Qt 4.8.6 qobjectdefs.h QMetaObject::d
-    // {superdata,stringdata,data,extradata} (third_party/qt/.../qobjectdefs.h:469).
-    const QMetaObject *superdata;
-    const char *stringdata;
-    const unsigned int *data;
-    const void *extradata;
+    // Real Qt 4.8.6 QMetaObject (qobjectdefs.h:463-473) nests the
+    // four words in an anonymous struct d {superdata,stringdata,
+    // data,extradata}; the stub spells those words d_superdata and
+    // siblings here (moc_meta_object.cpp spells the same words
+    // d_superdata/d_stringdata/d_data/d_extradata). Codegen-neutral
+    // in this TU: only QMetaObject::Call + pointers are used, and
+    // no .d member is accessed.
+    const QMetaObject *d_superdata;   // +0x00 QMetaObject::d.superdata
+    const char *d_stringdata;         // +0x04 QMetaObject::d.stringdata
+    const unsigned int *d_data;       // +0x08 QMetaObject::d.data
+    const void *d_extradata;          // +0x0c QMetaObject::d.extradata
     // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order.
     enum Call {
         InvokeMetaMethod = 0,
@@ -54,6 +68,11 @@ public:
     virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    // Real Qt 4.8.6 QObject (qobject.h:320): QScopedPointer<
+    // QObjectData> d_ptr @+0x04. Incomplete type here (1 word);
+    // moc_meta_object.cpp accesses d_ptr->metaObject via its own
+    // complete QObjectData. Codegen-neutral in this TU (no access).
+    void *d_ptr; // +0x04 QObjectData* (real type in qobject.h)
 };
 // Stock slot order (_ZTV16GuiderPrintState @0x3e1358 264B .rodata:
 // slot0 metaObject 0x26d788, slot1 qt_metacast 0x26d7b4, slot2
@@ -68,8 +87,17 @@ public:
 // place D1/D0 at slots 3/4 per _ZTV16GuiderPrintState; verified
 // by rebrew test on this TU (EXACT 8/8 + RELOC 16/16).
 
+class QWidgetData;
 class QWidget : public QObject {
 public:
+    // Real Qt 4.8.6 QWidget (qwidget.h private data): QWidgetData*
+    // data @+0x10, right after the QPaintDevice secondary base
+    // (vptr2 @+0x08, real QWidget is 0x14: vptr0/d_ptr/data/vptr2).
+    // Stub chain here is single-inheritance (vptr-only), so this
+    // one word spells the evidenced +0x10 slot; the +0x08 secondary
+    // vptr word is covered by the staticMetaObject-adjacent pad in
+    // GuiderPrintState below. Codegen-neutral in this TU.
+    QWidgetData *data; // +0x10 (completes real QWidget @0x14)
     // Q_OBJECT (Qt 4.8.6 qobjectdefs.h:157-168) redeclares all three
     // moc virtuals on every QObject-derived class; declaring only
     // qt_metacall here left metaObject/qt_metacast inherited-only.
@@ -97,17 +125,25 @@ public:
 // ff_batch7_ui.cpp/ff_batch8_ui_extra.cpp's struct (out of scope).
 struct UiGuiderPrintState;
 
+#endif
+
 class GuiderPrintState : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     // Layout (no member accessed in this TU): ff_batch7_ui.cpp
     // canonical GuiderPrintState has UiGuiderPrintState *ui @+0x14
     // and setLabelText loads ui+0x14; stock new(24) in
-    // MainWindow::guiderPrintResult @0x449e0. Stub QDialog chain
-    // here is vptr-only (4B), so pad keeps ui at stock +0x14 and
-    // sizeof at 24B (0x18; ctor stores ui at [r4,#20] @0x197598).
-    uint8_t pad[0x14 - sizeof(QDialog)];
-    UiGuiderPrintState *ui; // +0x14 (was void*; complete type in ff_batch7_ui.cpp)
+    // MainWindow::guiderPrintResult @0x449e0 (ctor stores ui at
+    // [r4,#20] @0x197598). Real Qt QWidget ends @+0x14 (d_ptr
+    // @+0x04, QPaintDevice vptr2 @+0x08, data @+0x10). With real
+    // Qt headers sizeof(QDialog)==0x14 and the pad below is 0B;
+    // with the stub chain (sizeof(QDialog)==0x10 after d_ptr/data
+    // above) it is the single unnamed +0x0c QPaintDevice vptr2
+    // word (secondary base at +0x08, see _ZTV secondary group in
+    // ff_batch9_moc17.cpp). Either arm keeps ui at +0x14 and
+    // sizeof at 24B (0x18).
+    uint8_t qpaintdevice_vptr2[0x14 - sizeof(QDialog)];
+    UiGuiderPrintState *ui; // +0x14 (complete type in ff_batch7_ui.cpp)
     void on_home_clicked();
     void on_again_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);

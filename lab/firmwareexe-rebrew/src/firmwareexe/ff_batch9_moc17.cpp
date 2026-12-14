@@ -12,6 +12,13 @@
 // needs rebinding those file= entries in rebrew-functions.toml
 // (outside this lane's writable scope, never hand-edited here).
 // Keep separated from Home app bodies (moc/app stub vtables differ).
+// Layout fidelity (this lane): Home carries Ui_Home *ui @+0x14
+// (Home ctor @0x646f0 allocs 184B Ui_Home; ff_batch7_ui2.cpp
+// canonical Ui_Home *ui) and owns staticMetaObject below. Real
+// Qt 4.8.6 QWidget is 0x14 (QObject d_ptr @+0x04 + QWidgetData*
+// data @+0x10, qobject.h:320 / qwidget.h private data), so the
+// vptr-only stub chain here is padded with the evidenced
+// d_ptr/data/UI members to keep ui at stock +0x14.
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as ff_batch9_moc02.cpp/ff_batch9_moc10.cpp/
 // moc_serial_object.cpp); stub fallback preserves EXACT/RELOC
@@ -27,6 +34,7 @@
 // to the recorded cflags without re-verifying both anchors.
 // Renaming this file to moc_home.cpp needs file= rebinding
 // (outside writable scope); keep the ff_batch9_moc17.cpp name.
+#include <stdint.h>
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
@@ -39,17 +47,17 @@ struct QMetaObject {
     // stringdata, data, extradata}); empty stub was 1B. Same 4-word
     // shape as moc_app_client.cpp/moc_metacall.cpp stubs; codegen-
     // neutral here (only QMetaObject::Call + pointers are used).
-    // Field names follow Qt 4.8.6 qobjectdefs.h QMetaObject::d
-    // {superdata,stringdata,data,extradata}
-    // (third_party/qt/.../qobjectdefs.h:469; ff_batch9_moc02.cpp
-    // spells the last word "extraData" -- same slot, codegen-neutral).
-    // Home data layout (not declared here: moc TU touches no member):
-    // Ui_Home *ui @+0x14 (Home ctor @0x646f0 allocs 184B Ui_Home,
-    // stores [r4,#20] @0x64716; ff_batch7_ui2.cpp canonical Ui_Home *ui).
-    const QMetaObject *superdata;
-    const char *stringdata;
-    const unsigned int *data;
-    const void *extradata;
+    // Real Qt 4.8.6 QMetaObject (qobjectdefs.h:463-473) nests the
+    // four words in an anonymous struct d {superdata,stringdata,
+    // data,extradata}; the stub spells those words d_superdata and
+    // siblings here (moc_meta_object.cpp/moc_guider_print_state.cpp
+    // spell the same words d_superdata/d_stringdata/d_data/
+    // d_extradata; ff_batch9_moc02.cpp's "extraData" is the same
+    // +0x0c slot, codegen-neutral).
+    const QMetaObject *d_superdata;   // +0x00 QMetaObject::d.superdata
+    const char *d_stringdata;         // +0x04 QMetaObject::d.stringdata
+    const unsigned int *d_data;       // +0x08 QMetaObject::d.data
+    const void *d_extradata;          // +0x0c QMetaObject::d.extradata
     // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order.
     enum Call {
         InvokeMetaMethod = 0,
@@ -74,9 +82,23 @@ public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    // Real Qt 4.8.6 QObject (qobject.h:320): QScopedPointer<
+    // QObjectData> d_ptr @+0x04. Incomplete type here (1 word);
+    // moc_meta_object.cpp accesses d_ptr->metaObject via its own
+    // complete QObjectData. Codegen-neutral in this TU (no access).
+    void *d_ptr; // +0x04 QObjectData* (real type in qobject.h)
 };
+class QWidgetData;
 class QWidget : public QObject {
 public:
+    // Real Qt 4.8.6 QWidget (qwidget.h private data): QWidgetData*
+    // data @+0x10, right after the QPaintDevice secondary base
+    // (vptr2 @+0x08, real QWidget is 0x14: vptr0/d_ptr/data/vptr2).
+    // Stub chain here is single-inheritance (vptr-only), so this
+    // one word spells the evidenced +0x10 slot; the +0x08 secondary
+    // vptr word is covered by the pad in Home below. Codegen-neutral
+    // in this TU (no member accessed).
+    QWidgetData *data; // +0x10 (completes real QWidget @0x14)
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -89,8 +111,24 @@ public:
 };
 #endif
 
+// Canonical Home::ui type per ff_batch7_ui2.cpp (Ui_Home *
+// widgetOne @+0x00, widgetTwo @+0x54; Home ctor @0x646f0 allocs
+// 184B Ui_Home, stores [r4,#20] @0x64716). Forward-declared only:
+// no member is accessed in this moc TU.
+struct Ui_Home;
+
 class Home : public QDialog {
 public:
+    static const QMetaObject staticMetaObject;
+    // No member is accessed in this TU. Real Qt QWidget ends
+    // @+0x14 (d_ptr @+0x04, QPaintDevice vptr2 @+0x08, data
+    // @+0x10); with real headers sizeof(QDialog)==0x14 and the
+    // pad below is 0B, with the stub chain (sizeof==0x10 after
+    // d_ptr/data above) it is the single unnamed +0x0c
+    // QPaintDevice vptr2 word (secondary vtable group in the
+    // evidence block below). Either arm keeps ui at +0x14.
+    uint8_t qpaintdevice_vptr2[0x14 - sizeof(QDialog)];
+    Ui_Home *ui; // +0x14 (complete type in ff_batch7_ui2.cpp)
     void getTemperature();
     void doTranslationLabel();
     void on_info_clicked();

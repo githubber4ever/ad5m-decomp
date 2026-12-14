@@ -22,6 +22,21 @@
 // the file= entries in rebrew-functions.toml (outside this lane's
 // writable scope). Canonical layouts are cross-checked in
 // ff_batch9_o0_sdk.cpp / ff_batch10_o0_sdk2.cpp (see below).
+// Consolidation note (this lane): this TU is the canonical
+// declaration site for the Printer/ffupserver plain structs
+// below; the same member order/types are repeated in
+// ff_batch9_o0_sdk.cpp, ff_batch8_final_o0.cpp,
+// ff_batch8_cloud_upserver.cpp, ff_batch9_struct_dtors*.cpp and
+// ffupserver.cpp because each TU is compiled standalone by
+// rebrew (no shared-header include path in recorded cflags).
+// Extracting a shared header needs rebinding every file= row in
+// rebrew-functions.toml (outside this lane's writable scope);
+// until then keep member order/types byte-identical across all
+// copies and pin sizes with the typedef asserts below. No
+// raw byte-padding structs remain in this TU (former opaque
+// pads replaced by evidenced named members; see per-struct
+// comments). std::string is 1 word on ARM32 libstdc++,
+// matching ff_batch10_o0_sdk2.cpp/ff_batch9_o0_sdk.cpp copies.
 // Printer cluster bodies VA-ordered: 0x2ca00c PrinterInfo ctor,
 // 0x2ca200 PrinterStatus ctor, 0x2ca2b8 PrinterInfo assign,
 // 0x2ca388/0x2ca3fc StatusRspData ctor/dtor, 0x2ca440 StatusRsp
@@ -180,7 +195,9 @@ struct StatusRspData {
 
 // Names from parseRsp (0x002c930c): +0x00 RegistrationCode, +0x04
 // AuthToken, +0x08 PrinterName, +0x0c ErrorCode int, +0x10 Message,
-// +0x14 Command. Types unchanged (sizeof 0x2c).
+// +0x14 Command, +0x18 StatusRspData Data (JobId/GcodePath/
+// GcodeName/TmpModel/Support). sizeof 0x2c pinned below (0x18 +
+// 0x14); member order/types match ff_batch9_o0_sdk.cpp copy.
 struct StatusRsp {
     std::string registrationCode;  // +0x00
     std::string authToken;         // +0x04
