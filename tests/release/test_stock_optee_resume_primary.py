@@ -11,6 +11,12 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def _has_binutils(prefix):
+    # This gate runs gcc/objcopy/readelf; gcc alone is not sufficient
+    # (a partial toolchain would fail mid-test instead of skipping).
+    return all(shutil.which(prefix + t) for t in ('gcc', 'objcopy', 'readelf'))
+
+
 def _find_cross():
     """Pinned Linaro 5.3.1 prefix, honouring CROSS_COMPILE like the build scripts.
 
@@ -18,10 +24,15 @@ def _find_cross():
     vendor/toolchains is not linked) still run instead of silently
     skipping. Mirrors test_stock_optee_standby_twi._find_cross; a
     PATH-relative CROSS_COMPILE (e.g. ``arm-linux-gnueabi-``) is honoured
-    via shutil.which, not only Path(...).is_file().
+    via shutil.which, not only Path(...).is_file(). Honours $VAR/~ in
+    CROSS_COMPILE like the sibling gates; an unexpanded literal never
+    resolves and would silently skip.
     """
     rel = 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
-    candidates = [os.environ.get('CROSS_COMPILE', ''),
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
+    if env and _has_binutils(env):
+        return env
+    candidates = [env,
                   str(ROOT / rel), str(ROOT / 'build/toolchains' / rel.removeprefix('vendor/toolchains/'))]
     # Primary checkout: walk up from ROOT looking for a sibling tree that
     # has the toolchain vendored (worktree .git file points at it).
@@ -36,23 +47,23 @@ def _find_cross():
             primary = common_path.resolve().parent
         else:
             primary = None
-    except Exception:
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
         primary = None
     if primary is not None:
         candidates.append(str(primary / rel))
         candidates.append(str(primary / 'build/toolchains'
                               / rel.removeprefix('vendor/toolchains/')))
     for cand in candidates:
-        if cand and (Path(cand + 'gcc').is_file() or shutil.which(cand + 'gcc')):
+        if cand and _has_binutils(cand):
             return cand
-    return candidates[1]
+    return candidates[0] or candidates[1]
 
 
 CROSS = _find_cross()
 SOURCE = ROOT / 'vendor/optee/standby-host-src/resume-primary.S'
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),
                      'pinned Linaro 5.3.1 and qemu-arm required')
 class PrimaryResumeTests(unittest.TestCase):
     def test_instructions_unwind_and_modeled_resume(self):

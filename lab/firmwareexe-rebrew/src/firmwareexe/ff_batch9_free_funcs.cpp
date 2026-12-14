@@ -46,7 +46,16 @@
 // libc_nonshared.a 5 (1 EXACT, 4 RELOC, 96B: __libc_csu_init/fini,
 // __stat/__fstat/stat64 -- the above bind firmwareExe names
 // stat/__fstat/stat64, verified in .symtab; __stat target name is
-// stat). libgcc.a, libgcc_eh.a and libsupc++.a all exist in the
+// stat). zlib source-dir 7 (1 EXACT, 6 RELOC, 60B), libqrencode 32
+// (3 EXACT, 29 RELOC, 3350B) and librtmp 56 (21 EXACT, 35 RELOC,
+// 6798B) match already-tomled LIBRARY rows; paho-mqtt-c 74 (41
+// EXACT, 33 RELOC, 3580B) includes 12 not yet LIBRARY-tomled rows
+// (9 absent + 3 file-less verdicts, all MQTTAsyncUtils --
+// sourceless candidates for toml owner via `match-lib --apply`).
+// paho-mqtt-cpp and aliyun-oss-sdk source-dirs match 0 over the
+// default -O2 single-flag probe (their bound TUs use per-file
+// flags/includes, so 0 here is a probe result, not absence).
+// libgcc.a, libgcc_eh.a and libsupc++.a all exist in the
 // pinned Linaro 4.9.4 tree but match 0 (dry-run, recheck): there is
 // no libgcc match to record via `match-lib --apply`.
 // Toml state (verified): the three _Rep/_Sp rows are already
