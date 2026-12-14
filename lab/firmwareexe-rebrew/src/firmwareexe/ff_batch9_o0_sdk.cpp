@@ -36,10 +36,11 @@
 // `rebrew source rehome` of all three/four VAs plus re-test.
 // TU boundary (consolidation review): -O0 -std=gnu++11 only (14 toml
 // file= rows: 13 ADDRESS: + StatusDetail name-bound trio; 0x00273eb0/
-// 0x0027c450 sourceless, verified via ADDRESS). Sections in strict
-// VA order (CommListener ctor directly after its CommServer class
-// decl, before FileManager::asyncEntryList 0x273eb0):
-// CommListener 0x2723c4, ffsdk::FileManager 0x273eb0..0x2751bc, Utils
+// 0x0027c450 sourceless, verified via ADDRESS). All ffsdk class
+// declarations (CommServer/CommListener, FileType/FileInfo/
+// FileManager, ZipImpl, Utils) are grouped at the top of the
+// namespace; bodies follow in strict VA order: CommListener
+// 0x2723c4, ffsdk::FileManager 0x273eb0..0x2751bc, Utils
 // 0x27b484..0x27b554, ZipImpl 0x27c450, StatusDetail 0x2ca0f0..0x2ca7b4,
 // ffupserver::UpdateServerImpl 0x2ce4b4. Keep -O0/-O2 separate.
 
@@ -91,16 +92,6 @@ public:
 typedef char commlistener_assert_m_a[(offsetof(ffsdk::CommServer::CommListener, m_a) == 0x04) ? 1 : -1];
 typedef char commlistener_assert_m_b[(offsetof(ffsdk::CommServer::CommListener, m_b) == 0x08) ? 1 : -1];
 typedef char commlistener_assert_size[(sizeof(ffsdk::CommServer::CommListener) == 0x0c) ? 1 : -1];
-
-// --- ffsdk::CommServer::CommListener (0x002723c4) ---
-// NOTE: m_a/m_b init-list order below must stay m_a,m_b (declaration
-// order = ctor store order at +4 then +8); do not sort/reorder.
-// ADDRESS: FIRMWAREEXE 0x002723c4
-// SYMBOL: _ZN5ffsdk10CommServer12CommListenerC1Ev
-ffsdk::CommServer::CommListener::CommListener()
-    : m_a(0), m_b(0)
-{
-}
 
 enum FileType {
     TYPE_NONE = 0,
@@ -187,6 +178,16 @@ public:
     static bool isThreadExists(unsigned long tid);
     static int createThread(unsigned long *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
 };
+
+// --- ffsdk::CommServer::CommListener (0x002723c4) ---
+// NOTE: m_a/m_b init-list order below must stay m_a,m_b (declaration
+// order = ctor store order at +4 then +8); do not sort/reorder.
+// ADDRESS: FIRMWAREEXE 0x002723c4
+// SYMBOL: _ZN5ffsdk10CommServer12CommListenerC1Ev
+ffsdk::CommServer::CommListener::CommListener()
+    : m_a(0), m_b(0)
+{
+}
 
 // --- ffsdk::FileManager (0x00273eb0..0x002751bc) ---
 // ADDRESS: FIRMWAREEXE 0x00273eb0

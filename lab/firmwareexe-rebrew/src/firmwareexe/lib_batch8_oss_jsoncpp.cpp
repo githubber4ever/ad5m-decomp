@@ -22,8 +22,9 @@
 // 0x003399e0..0x00339e70, Value 0x0033a180..0x0033cecc, PathArgument
 // 0x0033da38..0x0033da60, StyledWriter/StreamWriter/Built 0x0033f6e8..
 // 0x00340f64, StreamWriterBuilder/CharReader::Factory + nested
-// ErrorInfo/StructuredError dtors 0x003413a4..0x00341f7c, InRange
-// instantiations 0x00341b50..0x00341c20 after the template def.
+// ErrorInfo/StructuredError dtors 0x003413a4..0x00341f7c; InRange
+// instantiations 0x00341b50..0x00341c20 sit between them in VA
+// order (template def immediately precedes its instantiations).
 // The five free-function bodies at EOF (0x00333d38 getDecimalPoint,
 // 0x0033d248 IsIntegral, 0x0033e218/0x0033e23c valueToString,
 // 0x0033ea10 valueToQuotedString) are deliberately out of VA order
@@ -560,6 +561,19 @@ void AlibabaCloud::OSS::Json::BuiltStyledStreamWriter::indent()
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json19StreamWriterBuilderD0Ev
 AlibabaCloud::OSS::Json::StreamWriterBuilder::~StreamWriterBuilder() {}
 
+// --- InRange instantiations (0x00341b50..0x00341c20) ---
+template <typename T, typename U>
+static bool InRange(double d, T min, U max)
+{
+    return d >= min && d <= max;
+}
+
+// 0x00341b50 / 0x00341b94 / 0x00341bd8 / 0x00341c20
+template bool InRange<int, int>(double, int, int);
+template bool InRange<int, unsigned int>(double, int, unsigned int);
+template bool InRange<long long, long long>(double, long long, long long);
+template bool InRange<int, unsigned long long>(double, int, unsigned long long);
+
 // ADDRESS: FIRMWAREEXE 0x00341d98
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReader7FactoryD0Ev
 AlibabaCloud::OSS::Json::CharReader::Factory::~Factory() {}
@@ -595,19 +609,6 @@ AlibabaCloud::OSS::Json::OurReader::StructuredError::StructuredError() {}
 // ADDRESS: FIRMWAREEXE 0x00341f7c
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json9OurReader15StructuredErrorD2Ev
 AlibabaCloud::OSS::Json::OurReader::StructuredError::~StructuredError() {}
-
-// --- InRange instantiations (0x00341b50..0x00341c20) ---
-template <typename T, typename U>
-static bool InRange(double d, T min, U max)
-{
-    return d >= min && d <= max;
-}
-
-// 0x00341b50 / 0x00341b94 / 0x00341bd8 / 0x00341c20
-template bool InRange<int, int>(double, int, int);
-template bool InRange<int, unsigned int>(double, int, unsigned int);
-template bool InRange<long long, long long>(double, long long, long long);
-template bool InRange<int, unsigned long long>(double, int, unsigned long long);
 
 } // namespace Json
 } // namespace OSS

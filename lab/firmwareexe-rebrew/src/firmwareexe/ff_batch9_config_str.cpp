@@ -15,9 +15,18 @@
 // include path; local stubs below mirror
 // ff_batch11_mainwindow.cpp). Bodies unchanged. Section grouping:
 // Config 0x000ec934..0x000f747c, then PolarClient/AppPostStatus/
-// OrcaServer tail sharing the MainWindow singleton. The
+// OrcaServer tail sharing the MainWindow singleton. All tail class
+// declarations (GetConfigFile/MainWindow/OrcaServer/PolarClient/
+// AppPostStatus) are grouped before the tail bodies; bodies stay in
+// VA order (PolarClient, AppPostStatus dtor, OrcaServer). The
 // GetConfigFile declaration lives with that tail (configFile()
 // callers only; no body in this TU). No function crosses files.
+// Binding ledger: 51 ADDRESS rows here vs 46 file=-bound toml rows
+// -- initLogConfig/getSelectExtruderTemp/setOffsetBuild/
+// getOffsetBuild are SIZE_MISMATCH orphan rows (no file= binding,
+// tracked in rebrew-functions.toml) and getInstance is RELOC
+// name-bound (no file= row); per-file `rebrew test` still checks
+// all 51 ADDRESS rows. Do not add file= rows by hand.
 // Local Qt stubs (mirrors ff_batch11_mainwindow.cpp / ff_batch9_final_o2.cpp
 // pattern): this TU's stored cflags carry no Qt include path, and the real
 // qdebug.h inline ~QDebug teardown does not match firmwareExe, which calls
@@ -1284,22 +1293,6 @@ public:
     int sendIdleStatus();
 };
 
-// --- PolarClient (0x00168bfc) ---
-// ADDRESS: FIRMWAREEXE 0x00168bfc
-int PolarClient::sendCancelStatus()
-{
-    MainWindow::instMainWindow->m_polarState = 0;
-    if (MainWindow::instMainWindow->m_cloudState == 3) {
-        statusUpdate();
-    }
-    setPolarPrinterJobId("");
-    pthread_mutex_lock(&m_videoMutex);
-    m_sendingVideo = false;
-    pthread_mutex_unlock(&m_videoMutex);
-    setPrintingFlag(false);
-    return 0;
-}
-
 // AppPrintingInfo layout per ff_batch10_net_cloud.cpp (AppClient
 // +0x90, size 0x108), kept flat here: nesting printingInfo as a
 // member makes ~AppPostStatus emit an out-of-line ~AppPrintingInfo
@@ -1358,6 +1351,23 @@ struct AppPostStatus {
     bool b105;                    // +0x105
     ~AppPostStatus();
 };
+
+// --- PolarClient (0x00168bfc) ---
+// ADDRESS: FIRMWAREEXE 0x00168bfc
+int PolarClient::sendCancelStatus()
+{
+    MainWindow::instMainWindow->m_polarState = 0;
+    if (MainWindow::instMainWindow->m_cloudState == 3) {
+        statusUpdate();
+    }
+    setPolarPrinterJobId("");
+    pthread_mutex_lock(&m_videoMutex);
+    m_sendingVideo = false;
+    pthread_mutex_unlock(&m_videoMutex);
+    setPrintingFlag(false);
+    return 0;
+}
+
 // ADDRESS: FIRMWAREEXE 0x001d1bbc
 // SYMBOL: _ZN13AppPostStatusD1Ev
 AppPostStatus::~AppPostStatus() {}
