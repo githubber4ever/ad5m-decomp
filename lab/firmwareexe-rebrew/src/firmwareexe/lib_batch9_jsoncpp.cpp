@@ -148,14 +148,24 @@ public:
         void setComment(const char *text, unsigned int length);
     };
 
-    ValueHolder value_;
+    // Canonical jsoncpp 1.8.4 Value layout (vendored json.h Value:
+    // union ValueHolder value_ +0x00 (LargestInt 8B on ARM32),
+    // ValueType type_ : 8 + allocated_ : 1 packed in bits_ +0x08,
+    // CommentInfo* comments_ +0x0c, ptrdiff_t start_ +0x10 /
+    // limit_ +0x14; sizeof 0x18). Sibling Json spellings
+    // (jsoncpp.cpp, lib_batch9_oss_jsoncpp.cpp) name the bitfield
+    // pack bits_.value_type_ (read as static_cast<ValueType> in
+    // type()); this TU keeps the same pack naming. No body here
+    // touches bits_/start_/limit_ (unanchored initBasic lives in
+    // jsoncpp.cpp), so naming is layout-documentation only.
+    ValueHolder value_;                // +0x00 union payload
     struct {
-        unsigned int value_type_ : 8;
-        unsigned int allocated_ : 1;
+        unsigned int value_type_ : 8;  // +0x08 ValueType (:8)
+        unsigned int allocated_ : 1;    // +0x09 bit 0
     } bits_;
-    CommentInfo *comments_;
-    ptrdiff_t start_;
-    ptrdiff_t limit_;
+    CommentInfo *comments_;            // +0x0c
+    ptrdiff_t start_;                  // +0x10 source byte offset
+    ptrdiff_t limit_;                  // +0x14 source byte offset
 };
 
 class ValueIteratorBase {

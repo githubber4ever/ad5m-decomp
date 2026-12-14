@@ -131,6 +131,12 @@ private:
     std::string sessionToken_;    // +0x08
 };
 
+// Canonical AlibabaCloud::OSS::Part (third_party/aliyun-oss-cpp-sdk
+// sdk/include/alibabacloud/oss/model/Part.h: int32_t partNumber_,
+// int64_t size_, uint64_t cRC64_, std::string lastModified_/eTag_;
+// accessors PartNumber/Size/CRC64/LastModified/ETag). lib_batch7_oss_sdk.cpp
+// spells the same class cRC64_; this TU's CRC64() body reads +0x10
+// (int64-sized slot at +0x10 matches uint64_t CRC64() return).
 class Part {
 public:
     ~Part();
@@ -138,12 +144,13 @@ public:
     int32_t PartNumber() const;
     int64_t Size() const;
     uint64_t CRC64() const;
+    const std::string &LastModified() const;
     const std::string &ETag() const;
 
 private:
     int32_t partNumber_;       // +0x00
     int64_t size_;             // +0x08
-    uint64_t crc64_;           // +0x10
+    uint64_t cRC64_;           // +0x10 (canonical cRC64_; CRC64() returns it)
     std::string lastModified_; // +0x18
     std::string eTag_;         // +0x1c
 };
@@ -608,7 +615,7 @@ int64_t AlibabaCloud::OSS::Part::Size() const
 // ADDRESS: FIRMWAREEXE 0x0032539c
 uint64_t AlibabaCloud::OSS::Part::CRC64() const
 {
-    return crc64_;
+    return cRC64_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00350d60

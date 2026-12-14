@@ -622,23 +622,48 @@ void GuiderQrencode::on_refresh_clicked()
 // _ZTI10DrawWidget @0x3e6e2c base _ZTI7QDialog (binary TI).
 // Ui_DrawWidget::setupUi @0x246ea8 takes QDialog* (_ZN13Ui_DrawWidget7setupUiEP7QDialog).
 // Ctor @0x245b38: new 0x24 -> str [r4+0x14] (Ui_DrawWidget* ui),
-// strh [r4+0x18/+0x1c]=0 (float x/y = 0.0f), QList assign -> str
-// [r4+0x28] (QList<EXCLUDE_OBJECT> list), QMutex ctor @0x245bd4
-// on [r4+0x2c]. on_xLeft @0x2444c4 adjusts [r0+0x20] float;
-// on_xInc @0x2449f4 adjusts [r0+0x18]; on_yUp @0x2444fc adjusts
-// [r0+0x24]; on_yDown @0x244518 adjusts [r0+0x1c]. Dtor/exclude
-// consumers read ui at +0x14, list d_ptr at +0x28, QMutex at +0x2c
-// (cf. ff_batch9_moc16.cpp DrawWidget layout, same offsets).
+// float 2.0f/1.8f -> str [r4+0x18/+0x1c] (m_scaleX/m_scaleY: ctor stores
+// 0x40000000/0x3fe66666; QPainter::scale(this+0x18,this+0x1c) @0x24647e),
+// QList assign -> str [r4+0x28] (QList<EXCLUDE_OBJECT> m_exclude),
+// QMutex ctor @0x245bd4 on [r4+0x2c] (m_mutex). on_xLeft @0x2444c4
+// adjusts [r0+0x20] float; on_xInc @0x2449f4 adjusts [r0+0x18];
+// on_yUp @0x2444fc adjusts [r0+0x24]; on_yDown @0x244518 adjusts
+// [r0+0x1c]. Dtor/exclude consumers read ui at +0x14, list d_ptr at
+// +0x28, QMutex at +0x2c (cf. ff_batch9_moc16.cpp DrawWidget layout).
+// Canonical layout spelled in full (offsets unchanged): the former
+// pad1 only named +0x14..+0x1f words this TU did not touch.
+class Ui_DrawWidget;
+struct EXCLUDE_OBJECT;
+template <typename T>
+class QList {
+public:
+    void *d; // Qt4 QList: single Data* (4B on arm32)
+};
+class QMutex {
+    void *d;
+public:
+    QMutex();
+    ~QMutex();
+    void lock();
+    void unlock();
+};
+
 class DrawWidget : public QDialog {
 public:
-    uint8_t pad1[0x0c];
+    Ui_DrawWidget *ui;          // +0x14 (ctor new 0x24, str [this,#20])
+    float m_scaleX;              // +0x18 (ctor 2.0f; QPainter::scale sx)
+    float m_scaleY;              // +0x1c (ctor 1.8f; QPainter::scale sy)
     float m_x; // +0x20 (on_xLeft @0x2444c4 float -= 20.0f)
     float m_y; // +0x24
+    QList<EXCLUDE_OBJECT> m_exclude; // +0x28 (ctor QList assign)
+    QMutex m_mutex;                  // +0x2c (ctor QMutex @0x245bd4)
     void on_xLeft_clicked();
     void on_xRight_clicked();
     void on_yUp_clicked();
     void on_yDown_clicked();
 };
+typedef char DrawWidgetListSizeCheck[sizeof(QList<EXCLUDE_OBJECT>) == 4 ? 1 : -1];
+typedef char DrawWidgetMutexSizeCheck[sizeof(QMutex) == 4 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x002444c4
 // SYMBOL: _ZN10DrawWidget16on_xLeft_clickedEv

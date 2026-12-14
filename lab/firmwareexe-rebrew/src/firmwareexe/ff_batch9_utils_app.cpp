@@ -49,46 +49,56 @@ public:
 
 // ============================================================
 
-// Qt 4.8.6 qwidget.h QWidgetData: winid (WId) at +0x00,
-// widget_attributes at +0x04 (defs below are that fragment).
+// Qt 4.8.6 widget head fragment (qwidget.h QWidgetData: winid WId
+// +0x00, widget_attributes uint +0x04; QWidget::data +0x10 after
+// QObject 8B + QPaintDevice vptr +0x08 + painters ushort +0x0c).
+// Evidenced by changePrinterName @0x1af01c: [this+0x14]->ui,
+// [ui+4]->widget, [widget+0x10]->data, [data+4] & 0x8000.
 struct QWidgetData {
     uint32_t winid;             // +0x00 WId (Qt 4.8.6 qwidget.h:117)
     uint32_t widget_attributes; // +0x04 (uint qwidget.h:118; changePrinterName tests bit 0x8000)
 };
 
-// QWidget head fragment evidenced by changePrinterName
-// @0x1af01c: [this+0x14]->ui, [ui+4]->widget, [widget+0x10]->data,
-// [data+4] & 0x8000. Offsets match Qt 4.8.6: QObject 8B
-// (vptr/d_ptr), QPaintDevice vptr +0x08, painters ushort +0x0c,
-// QWidget::data +0x10 (qwidget.h:815). Flat spelling keeps the
-// TU's stub codegen; flashforge_ui.cpp spells widget QWidgetBase*
-// at Ui+0x14 for its own view.
 class QWidgetStub {
 public:
     void *vptr;          // +0x00 QObject vptr
     void *d_ptr;         // +0x04 QObject::d_ptr
     void *paintDev_vptr; // +0x08 QPaintDevice vptr
-    uint16_t painters;   // +0x0c QPaintDevice::painters
-    uint16_t pad_0e;     // +0x0e
+    uint16_t painters;   // +0x0c QPaintDevice::painters (qpaintdevice.h ushort)
+    uint16_t pad_0e;     // +0x0e (tail pad to data alignment)
     QWidgetData *data;   // +0x10 QWidget::data
 };
 
-// Ui::QrencodeApp slots per Ui::QrencodeApp::setupUi @0x1af599:
-// [ui+0]="back", [ui+4]="qrcodeWidget", [ui+8]="qrcodeTip",
-// [ui+0xc]="widget", [ui+0x10]="labelQrencode", [ui+0x14]="refresh".
-// changePrinterName @0x1af01c dereferences only [ui+4]->data
-// (qrcodeWidget, a QWidget); registerTimeOut @0x1aa800 reads
-// [ui+0x14] ("refresh", flashforge_ui.cpp spelling: widget@+0x14
-// there is a collapsed view of the same +0x14 slot). Only +0x04
-// is touched in this TU; spelling the full evidenced head keeps
-// the offset and documents why +0x04 is a QWidgetStub.
+// Ui_QrencodeApp slots per Ui_QrencodeApp::setupUi @0x1af599 (stores
+// [r4,#N] + setObjectName strings, all in .rodata):
+//   +0x00 "back"          PLT 0x30048 GOT 0x69f434 _ZN11QToolButtonC1EP7QWidget
+//                         new 0x14, parent = QrencodeApp widget (r6)
+//   +0x04 "qrcodeWidget"  PLT 0x313e8 GOT 0x69faa8 _ZN7QWidgetC1EPS_6QFlags... parent widget
+//   +0x08 "qrcodeTip"     PLT 0x30cd8 GOT 0x69f858 _ZN6QLabelC1EP7QWidget... parent qrcodeWidget ([r4+4])
+//   +0x0c "widget"        PLT 0x313e8 _ZN7QWidgetC1... parent qrcodeWidget
+//   +0x10 "labelQrencode" PLT 0x30cd8 _ZN6QLabelC1... parent widget ([r4+0xc]);
+//                         setPalette on this+0x10 @0x1afa9c (QWidget method)
+//   +0x14 "refresh"       new 0x14, QWidgetC1 PLT 0x313e8 parent widget
+//                         (r6); setIconSize(10,70) pattern on [r4+0x14] is
+//                         QAbstractButton (icon) -- QToolButton : QAbstractButton
+//                         (qtoolbutton.h:59). registerTimeOut @0x1aa800 calls
+//                         flashforge_ui.cpp spellings widget@+0x14 there is a
+//                         collapsed view of this same +0x14 slot (setVisible).
+//   +0x18 "noNetworkWidget" PLT 0x313e8 QWidgetC1 parent refresh ([r4+0x14])
+//   +0x1c "noNetwork"     PLT 0x30cd8 QLabelC1 parent noNetworkWidget ([r4+0x18])
+// changePrinterName dereferences only [ui+4]->data; slot *types*
+// here are layout-only above (all pointer-sized, same offsets).
+class QToolButton;
+class QLabel;
 struct QrencodeAppUi {
-    void *back;             // +0x00 "back" (QToolButton*, setupUi @0x1af65a)
-    QWidgetStub *qrcodeWidget; // +0x04 "qrcodeWidget" (changePrinterName @0x1af01e)
-    void *qrcodeTip;        // +0x08 "qrcodeTip"
-    void *widget;           // +0x0c "widget"
-    void *labelQrencode;    // +0x10 "labelQrencode"
-    void *refresh;          // +0x14 "refresh" (registerTimeOut @0x1aa800)
+    QToolButton *back;          // +0x00 "back" (setupUi @0x1af65a)
+    QWidgetStub *qrcodeWidget;  // +0x04 "qrcodeWidget" (changePrinterName @0x1af01e)
+    QLabel *qrcodeTip;          // +0x08 "qrcodeTip" (QLabel parent qrcodeWidget)
+    QWidgetStub *widget;        // +0x0c "widget" (QWidget parent qrcodeWidget)
+    QLabel *labelQrencode;      // +0x10 "labelQrencode" (QLabel parent widget)
+    QToolButton *refresh;       // +0x14 "refresh" (QWidget parent widget; icon button)
+    QWidgetStub *noNetworkWidget; // +0x18 "noNetworkWidget" (str [r4,#0x18] @0x1afb94)
+    QLabel *noNetwork;          // +0x1c "noNetwork" (QLabel parent noNetworkWidget)
 };
 
 class QrencodeApp {
@@ -145,11 +155,11 @@ private:
 // PrintList (_ZTV9PrintList @0x3d7aa8, 56B; vptr slots at +8:
 // metaObject/qt_metacast/qt_metacall/D1/D0 + QObject slots):
 // QObject() -> vptr store, QReadWriteLock() at +0x08,
-// vector-like member at +0x0c whose _M_{start,finish,end} words ctor
+// vector member at +0x0c whose _M_{start,finish,end} words ctor
 // zeroes (+0x0c/+0x10/+0x14; D1 0xaa510 runs QString dtors over
-// [+0x0c..+0x10) then frees via +0x0c). D1 fields typed minimally here:
-// vector storage is 12B at +0x0c; QString element size not evidenced in
-// this TU, keep as opaque 12B array (ctor only zeroes it).
+// [start..finish) then frees via start). Element stride in D1 is
+// 4B (see StrVec note below): QString is the 4B Data* type, so the
+// +0x0c triple is std::vector<QString>.
 class PrintList : public QObject {
 public:
     // Stock SMO _ZN9PrintList16staticMetaObjectE @0x3d7a38 (16B
@@ -159,17 +169,25 @@ public:
     // (60B, 0 methods), extra @0x3d7ae0}. Decl only here (ctor TU,
     // cf. moc_meta_object.cpp metaObject()).
     static const QMetaObject staticMetaObject;
-    QReadWriteLock m_lock; // +0x08 (4B)
-    // std::vector<QString> (12B) @+0x0c: ctor @0xaa764 zeroes
-    // +0x0c/+0x10/+0x14 (start/finish/end_of_storage handles);
-    // doFileScan consumers load d_ptr then begin/end pointers from
-    // this triple (cf. ff_batch8_app_helpers.cpp PrintList spelling).
+    QReadWriteLock m_lock; // +0x08 (4B, single Private* d; qreadwritelock.h)
+    // Member at +0x0c is the libstdc++ _Vector_base<QString> triple
+    // _M_start/_M_finish/_M_end_of_storage (3 words - also the Qt4
+    // QList layout): ctor @0xaa764 zeroes +0x0c/+0x10/+0x14 exactly
+    // (str [r0],#8 null vtable-dispatch word then str [r4,#0xc/#0x10/#0x14]=0).
+    // D1 @0xaa510 runs QString dtors over [+0x0c.start..+0x10.finish)
+    // stepping by 4B per element (QString is 4B opaque Data* in Qt 4.8.6
+    // qstring.h: single Data *d) then frees via +0x0c: element size 4B
+    // proves std::vector<QString> (12B triple at +0x0c), cf. doFileScan
+    // @0xb0831 which loads [this+0xc] then read3mfSliceConfigFile per
+    // QString element. Spelled as the real vector type below; StrVec
+    // handle names keep the verified words. Element 4B also matches
+    // the 0xaa804 vector-copy prologue (asr #2 element count).
     struct StrVec {
-        void *m_begin; // +0x0c
-        void *m_finish; // +0x10
-        void *m_capacity; // +0x14
+        void **m_begin; // +0x0c _Vector_base<QString>::_M_start (QString**)
+        void **m_finish; // +0x10 _M_finish
+        void **m_capacity; // +0x14 _M_end_of_storage
     };
-    StrVec m_vec; // +0x0c..+0x17
+    StrVec m_vec; // +0x0c..+0x17 (std::vector<QString> _Vector_base triple)
 
     PrintList();
     virtual const QMetaObject *metaObject() const;
