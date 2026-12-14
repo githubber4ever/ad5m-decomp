@@ -591,11 +591,17 @@ std::string Config::getBootstrapUrl()
 // Config qDebug setters (0xf3bd0/0xf609c/0xf6238): bodies decoded
 // from stock disassembly (Json keys, save* calls, qDebug chains
 // incl. the int operands 2533/2559 between name and label).
-// Explicit VA+size tests: setManualEnvLock 412/412B (60% sim,
-// Stream-init scheduling + EH tail differ), setFlashCloudAccount
-// 394/392B (62.7% sim), setUpdateTestEnv 1036/930B (51.3% sim;
-// overshoot is EH landings + register allocation, same class as
-// ff_batch9_config_str.cpp set/getOffsetBuild orphans). No toml rows yet (metadata
+// Explicit VA+size tests (canonical -O2 flags): the function-name
+// operand is __func__ (stock loads it via the pc-relative pool;
+// a string literal gets movw/movt instead). With __func__:
+// setManualEnvLock 412/412B exact size, NEAR_MATCHING (only the
+// two cold maybeSpace block continuations are swapped: bne@192/
+// cbnz@268 targets + b@332/b@358, 5 bytes); setFlashCloudAccount
+// 392/392B exact size, NEAR_MATCHING (mainline exact, EH landing
+// order differs in the tail). setUpdateTestEnv 1036/1032B: its
+// platform-URL ternary needs DEFAULT/HEALTHX/TEST statics
+// adjacent in .bss (stock +8 form); this TU emits TEST at
+// DEFAULT+4, a 4B shift from @78 on. No toml rows yet (metadata
 // lane registers SIZE/cflags), so per-file test SKIPs these.
 // Class-blocked with the Config cluster above in VA order
 // (setFlashCloudAccount 0xf3bd0 < setRegionDomains 0xf47e0 <
@@ -605,7 +611,7 @@ std::string Config::getBootstrapUrl()
 void Config::setFlashCloudAccount(const std::string &v)
 {
     m_mutex.lock();
-    qDebug() << "../source/config/Config.cpp" << "setFlashCloudAccount";
+    qDebug() << "../source/config/Config.cpp" << __func__;
     m_flashCloudAccount = v;
     m_flashCloudJson["account"] = Json::Value(v);
     m_rootJson["flashcloud"] = Json::Value(m_flashCloudJson);
@@ -642,7 +648,7 @@ void Config::setManualEnvLock(bool v)
     m_updateJson["manualEnvLock"] = Json::Value(v);
     saveUpdateConfig();
     m_mutex.unlock();
-    qDebug() << "setManualEnvLock" << 2533 << "manualEnvLock =" << v;
+    qDebug() << __func__ << 2533 << "manualEnvLock =" << v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000f6238
@@ -660,7 +666,7 @@ void Config::setUpdateTestEnv(bool v)
     std::string bootstrapUrl = m_bootstrapUrl;
     std::string appUrl = m_platformAppUrl;
     m_mutex.unlock();
-    qDebug() << "setUpdateTestEnv" << 2559 << "testEnv =" << v << ", bootstrapUrl =" << bootstrapUrl.c_str() << ", appUrl =" << appUrl.c_str();
+    qDebug() << __func__ << 2559 << "testEnv =" << v << ", bootstrapUrl =" << bootstrapUrl.c_str() << ", appUrl =" << appUrl.c_str();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000ffc40
