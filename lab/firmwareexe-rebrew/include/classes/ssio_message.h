@@ -9,7 +9,8 @@
 // get_vector-const/get_vector/get_map-const/get_map -- see
 // ssio_int_message.h etc. Base getters are the virtual defaults those
 // slots fall back to; canonical declarations in ff_batch10_ssio.cpp.)
-class ssio::message {
+namespace ssio {
+class message {
 public:
     // --- Discovered methods (.symtab) ---
     // 0x0016af70 (2 B) _ZN4ssio7messageD1Ev
@@ -37,5 +38,6 @@ public:
     // 0x0016b168 (32 B) _ZNK4ssio7message7get_mapEv
     //   ssio::message::get_map() const;
 };
+} // namespace ssio
 
 #endif // REBREW_SCAFFOLD_SSIO_MESSAGE_H

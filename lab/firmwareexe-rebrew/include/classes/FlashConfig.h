@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_FLASHCONFIG_H
 #define REBREW_SCAFFOLD_FLASHCONFIG_H
 
+#include <QtGui/QWidget>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dc0e8) & vtable (_ZTV @ 0x003dc0f8)
 class FlashConfig : public QWidget /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dc000, super=QWidget)

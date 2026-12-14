@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_SCANNER_H
 #define REBREW_SCAFFOLD_SCANNER_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e01f8) & vtable (_ZTV @ 0x003e0208)
 class Scanner : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e00c8, super=QDialog)

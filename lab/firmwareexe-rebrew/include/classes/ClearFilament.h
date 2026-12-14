@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_CLEARFILAMENT_H
 #define REBREW_SCAFFOLD_CLEARFILAMENT_H
 
+#include <QtGui/QWidget>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dbeec) & vtable (_ZTV @ 0x003dbef8)
 class ClearFilament : public QWidget /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dbe80, super=QWidget)

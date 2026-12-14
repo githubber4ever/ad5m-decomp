@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_UPDATEMANAGER_H
 #define REBREW_SCAFFOLD_UPDATEMANAGER_H
 
+#include <QtCore/QObject>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003de018) & vtable (_ZTV @ 0x003de028)
 class UpdateManager : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003ddf28, super=QObject)

@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_MACHINEINFO_H
 #define REBREW_SCAFFOLD_MACHINEINFO_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e2ae0) & vtable (_ZTV @ 0x003e2af0)
 class MachineInfo : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e1c28, super=QDialog)
