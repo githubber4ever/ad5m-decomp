@@ -43,11 +43,14 @@ AD5M_KLIPPER_CHELPER_SRCS = \
 
 # Cross-compile c_helper.so using Buildroot's $(TARGET_CC) / $(TARGET_CFLAGS) so
 # it inherits the soft-float arm-linux-gnueabi ABI from ad5m_stock_abi_defconfig.
+# LTO flags mirror COMPILE_ARGS in upstream klippy/chelper/__init__.py at
+# v0.11.0 (-flto -fwhole-program -fno-use-linker-plugin); c_helper is the
+# stepper hot path, so whole-program optimization is intentional upstream.
 define AD5M_KLIPPER_BUILD_CMDS
 	$(RM) -f $(@D)/klippy/chelper/c_helper.so
 	cd $(@D)/klippy/chelper && \
 	$(TARGET_CC) $(TARGET_CFLAGS) \
-		-O2 -Wall -shared -fPIC \
+		-O2 -Wall -shared -fPIC -flto -fwhole-program -fno-use-linker-plugin \
 		-o c_helper.so \
 		$(AD5M_KLIPPER_CHELPER_SRCS) \
 		$(TARGET_LDFLAGS)

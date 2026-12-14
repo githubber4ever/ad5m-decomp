@@ -31,7 +31,12 @@
 // own section, the BL gains a reloc, and all three parents match
 // RELOC 100% (138/138, 138/138, 134/134) with the 131 bound rows
 // unchanged RELOC; binding them under those cflags is a toml
-// write for the metadata owner.
+// write for the metadata owner. The three parents below instead
+// carry __attribute__((section(".text.oss_lambda_parent"))), so
+// they also match RELOC 100% under the plain -O0 flags recorded
+// for the 131 bound rows (138/138, 138/138, 134/134; 131/131 bound
+// rows remain RELOC, re-verified 2026-12-14), letting the metadata
+// owner bind all 137 under one cflags set.
 // Re-verified 2026-12-14: `rebrew source register` on this file
 // followed by explicit --symbol/--va/--size `rebrew test` with
 // the -ffunction-sections flags above promotes all 6 to RELOC
@@ -1288,7 +1293,7 @@ AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObject(std::str
 
 // ADDRESS: FIRMWAREEXE 0x002df3e0
 // SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient9GetObjectERKSsS3_RKSt10shared_ptrISdE
-AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObject(std::string const& bucket, std::string const& key, std::shared_ptr<std::iostream > const& content) const {
+__attribute__((section(".text.oss_lambda_parent"))) AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObject(std::string const& bucket, std::string const& key, std::shared_ptr<std::iostream > const& content) const {
     GetObjectRequest request(bucket, key);
     request.setResponseStreamFactory([=]() { return content; });
     return client_->GetObject(request);
@@ -1296,7 +1301,7 @@ AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObject(std::str
 
 // ADDRESS: FIRMWAREEXE 0x002df4e0
 // SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient9GetObjectERKSsS3_S3_
-AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObject(std::string const& bucket, std::string const& key, std::string const& fileToSave) const {
+__attribute__((section(".text.oss_lambda_parent"))) AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObject(std::string const& bucket, std::string const& key, std::string const& fileToSave) const {
     GetObjectRequest request(bucket, key);
     request.setResponseStreamFactory([=]() { return std::make_shared<std::fstream>(fileToSave, std::ios_base::out | std::ios_base::trunc | std::ios::binary); });
     return client_->GetObject(request);
@@ -1494,7 +1499,7 @@ AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObjectByUrl(std
 
 // ADDRESS: FIRMWAREEXE 0x002dfe4c
 // SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient14GetObjectByUrlERKSsS3_
-AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObjectByUrl(std::string const& url, std::string const& file) const {
+__attribute__((section(".text.oss_lambda_parent"))) AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObjectByUrl(std::string const& url, std::string const& file) const {
     GetObjectByUrlRequest request(url);
     request.setResponseStreamFactory([=]() { return std::make_shared<std::fstream>(file, std::ios_base::out | std::ios_base::in | std::ios_base::trunc); });
     return client_->GetObjectByUrl(request);
