@@ -111,6 +111,7 @@ public:
     QChar(char c);
 };
 
+struct QStringData { int ref; };
 class QString {
 public:
     void *d;
@@ -303,12 +304,12 @@ public:
     void on_toolButton_cap_pressed();
     void on_back_clicked();
     void on_backNumber_clicked();
-    void on_toolButton_del_number_clicked();
+    void on_toolButton_del_number_clicked() __attribute__((noinline));
     void on_singNumber_clicked();
     void on_special_letter_clicked();
     void on_special_digital_clicked();
     void on_backSpecial_clicked();
-    void on_specialDel_clicked();
+    void on_specialDel_clicked() __attribute__((noinline));
     void on_specialUp_clicked();
     void on_specialDown_clicked();
     void on_back2_clicked();
@@ -340,7 +341,7 @@ public:
     void sendData(QString _t1); // Qt signal 0 (qt_meta_data_Keyboard 0x3d9b44: 39 methods, 2 signals)
     __attribute__((noinline)) void backDialog(); // Qt signal 1
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a) __attribute__((noinline));
 };
 
 // Offset-verified layout pins (ARM32, stub-Qt base as above): fail
@@ -569,11 +570,24 @@ void Keyboard::on_back2_clicked()
 // @0x0026a47c. qt_static_metacall has no rebrew-functions.toml row
 // (unbound; no other TU defines it), so its body carries no ADDRESS
 // anchor here -- anchoring an unbound VA would create a duplicate-VA
-// annotation. Cases 0/1 keep the QString-copy / null-_a spellings that
-// existed before this consolidation: forwarding _a directly shrinks
-// this body but lets GCC inline qt_static_metacall into qt_metacall
-// (@0x0026a47c regresses 48B RELOC -> 24/42B SIZE_MISMATCH, verified),
-// so the near-miss body is left for the near-miss pass, not here.
+// annotation. Case 0 uses QStringInlineCopy, a TU-local spelling of
+// the real Qt 4.8.6 header inline `QString _t1 = *_a[1]` (qstring.h:
+// copy ctor is unconditional d->ref.ref(), dtor is
+// `if (!d->ref.deref()) free(d)`, with the qatomic_armv6 ldrex/strex
+// loops below): spelled with the stub's external QString copy/dtor
+// this body instead emits PLT copy/dtor calls (322B) and loses
+// stock's inline refcount. Forwarding _a directly shrinks this body
+// but lets GCC inline qt_static_metacall into qt_metacall
+// (@0x0026a47c regresses 48B RELOC -> 24/42B SIZE_MISMATCH,
+// verified), so qt_static_metacall is noinline + compiled with
+// no-inline-small-functions (also keeps the in-TU slot bodies for
+// cases 2/3/4/38 as calls, as in stock's separate moc TU; the two
+// empty slots on_toolButton_del_number_clicked /
+// on_specialDel_clicked are noinline so GCC cannot delete their
+// calls). Remaining gap vs stock 386B: 408B compiled -- the EH
+// cleanup landing pad inlines QStringInlineCopy's deref loop
+// instead of stock's out-of-line ~QString call + __cxa_end_cleanup
+// tail (+22B). Anchoring stays off until that tail matches.
 
 // ADDRESS: FIRMWAREEXE 0x0026a288
 // SYMBOL: _ZNK8Keyboard10metaObjectEv
@@ -582,13 +596,52 @@ const QMetaObject *Keyboard::metaObject() const
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
-void Keyboard::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+// TU-local spelling of Qt 4.8.6's inline QString copy/dtor for
+// qt_static_metacall case 0 only (see moc banner above). Layout
+// matches QString (single d pointer at +0) so activation reads the
+// same object. Ref/deref asm is verbatim qatomic_armv6
+// fetchAndAddRelaxed with +/-1; free goes through operator delete.
+struct QStringInlineCopy {
+    void *d;
+    explicit QStringInlineCopy(const QString &other) : d(other.d) {
+        int *_q_value = &reinterpret_cast<QStringData *>(d)->ref;
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "add %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue), [result] "=&r" (result), "+m" (*_q_value)
+                     : [_q_value] "r" (_q_value)
+                     : "cc", "memory");
+        (void)newValue;
+    }
+    ~QStringInlineCopy() {
+        int *_q_value = &reinterpret_cast<QStringData *>(d)->ref;
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "sub %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue), [result] "=&r" (result), "+m" (*_q_value)
+                     : [_q_value] "r" (_q_value)
+                     : "cc", "memory");
+        if (!newValue) { extern void _ZdlPv(void*); _ZdlPv(d); }
+    }
+};
+
+__attribute__((optimize("no-inline-small-functions"))) void Keyboard::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
         Keyboard *_t = static_cast<Keyboard *>(_o);
         switch (_id) {
         case 0: {
-            QString _t1 = (*reinterpret_cast< QString(*)>(_a[1]));
+            QStringInlineCopy _t1 = QStringInlineCopy(*reinterpret_cast< QString(*)>(_a[1]));
             void *_a2[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
             QMetaObject::activate(_t, &staticMetaObject, 0, _a2);
         } break;
