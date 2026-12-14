@@ -877,8 +877,11 @@ public:
     // +0x1c is a bool (ctor strb [r4,#0x1c]=0 @0x15f488), not pad.
     // Tail (ctor/D1/slot_connect_cloud, beyond field_0xfc):
     // +0x100..+0x10f, size 0x110 (ff_batch7_extra.cpp pad[0x10c]
-    // after 8B QObject head). +0x100 is a QMutex (8B Qt4.8.6:
-    // d_ptr + contended word): ctor r0=this+0x100, r1=0,
+    // after 8B QObject head). +0x100 is a QMutex (4B in real
+    // Qt 4.8.6: single QMutexData *d, qmutex.h -- NOT 8B; the
+    // former QMutexStorage{d_ptr,contended} 8B spelling pushed
+    // every tail slot +4 and inflated sizeof to 0x114):
+    // ctor r0=this+0x100, r1=0,
     // _ZN6QMutexC1ENS_13RecursionModeE @0x15f3de; D1
     // _ZN6QMutexD1Ev(this+0x100) @0x15f8f2. +0x104/+0x108 are a
     // std::shared_ptr pair: ctor str 0 [+0x104]/[+0x108]
@@ -926,14 +929,17 @@ public:
     QTimer *m_networkTimer;          // +0xf8
     int field_0xfc;                  // +0xfc (ctor str 0 @0x15f5f8)
     // +0x100 tail, shapes only (no semantic member names evidenced):
-    // QMutex is 8B in Qt 4.8.6 (QMutexPrivate *d_ptr + int contended,
-    // qmutex.h); the pair at +0x104 is std::shared_ptr<ssio::client>
+    // Real QMutex is 4B in Qt 4.8.6 (QMutexData *d only, qmutex.h);
+    // the pair at +0x104/+0x108 is std::shared_ptr<ssio::client>
     // storage (_M_ptr/_M_refcount, ctor zero stores @0x15f3e6/
     // 0x15f3ea; ssio::client ctor UND in firmwareExe .symtab, so the
     // pointed-to type stays void* — typing it ssio::client* would
-    // imply layout knowledge this TU does not have).
+    // imply layout knowledge this TU does not have). The +0x10c
+    // word is the ctor heap-object store (@0x15f3f8, D1 ldr
+    // @0x15f8ce), kept as its own slot so offsets stay stock.
     struct {
-        struct QMutexStorage { void *d_ptr; int contended; } m_clientMutex; // +0x100 (ctor @0x15f3de, D1 @0x15f8f2)
+        struct QMutexStorage { void *d; }; // real Qt 4.8.6 QMutex: 4B, single QMutexData *d (qmutex.h)
+        QMutexStorage m_clientMutex; // +0x100 QMutex (ctor @0x15f3de, D1 @0x15f8f2)
         void *sharedPtrObject;  // +0x104 shared_ptr object half (ssio::client*)
         void *sharedPtrControl; // +0x108 shared_ptr control half
         void *field_0x10c;      // +0x10c (heap object ptr store @0x15f3f8)
