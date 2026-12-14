@@ -442,6 +442,7 @@ public:
 // shared QObject/QMetaObject stubs above, so they stay co-located in
 // this TU; do not merge with -O0 ffupserver TUs (ff_batch10_o0_sdk2.cpp).
 // ADDRESS: FIRMWAREEXE 0x0003d660
+// SYMBOL: _ZN11MqttManager16getMqttCntStatusEv
 bool MqttManager::getMqttCntStatus()
 {
     if (m_client) {
@@ -451,6 +452,7 @@ bool MqttManager::getMqttCntStatus()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00040220
+// SYMBOL: _ZN11MqttManager20onReconnectedSuccessEv
 void MqttManager::onReconnectedSuccess()
 {
     subscribeTopics();
@@ -458,6 +460,7 @@ void MqttManager::onReconnectedSuccess()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000412d4
+// SYMBOL: _ZN11MqttManager21connectMqttThreadFuncEPv
 void *MqttManager::connectMqttThreadFunc(void *arg)
 {
     ((MqttManager *)arg)->doConnectMqttInThread();
@@ -465,42 +468,49 @@ void *MqttManager::connectMqttThreadFunc(void *arg)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268610
+// SYMBOL: _ZNK11MqttManager10metaObjectEv
 const QMetaObject *MqttManager::metaObject() const
 {
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268624
+// SYMBOL: _ZN11MqttManager16sigMqttConnectedEv
 void MqttManager::sigMqttConnected()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268634
+// SYMBOL: _ZN11MqttManager19sigMqttDisconnectedEv
 void MqttManager::sigMqttDisconnected()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268644
+// SYMBOL: _ZN11MqttManager18sigMqttLoginFailedEv
 void MqttManager::sigMqttLoginFailed()
 {
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268654
+// SYMBOL: _ZN11MqttManager11sigLogoutedEv
 void MqttManager::sigLogouted()
 {
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268664
+// SYMBOL: _ZN11MqttManager12sigUpdateMsgEv
 void MqttManager::sigUpdateMsg()
 {
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268674
+// SYMBOL: _ZN11MqttManager19sigPrivateNoticeMsgESsSsSs
 void MqttManager::sigPrivateNoticeMsg(std::string _t1, std::string _t2, std::string _t3)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
@@ -508,6 +518,7 @@ void MqttManager::sigPrivateNoticeMsg(std::string _t1, std::string _t2, std::str
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268698
+// SYMBOL: _ZN11MqttManager18sigSystemNoticeMsgESsSs
 void MqttManager::sigSystemNoticeMsg(std::string _t1, std::string _t2)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
@@ -515,6 +526,7 @@ void MqttManager::sigSystemNoticeMsg(std::string _t1, std::string _t2)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268984
+// SYMBOL: _ZN11MqttManager13sigNimRecvMsgERKSs
 void MqttManager::sigNimRecvMsg(const std::string &_t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
@@ -522,12 +534,14 @@ void MqttManager::sigNimRecvMsg(const std::string &_t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002689a4
+// SYMBOL: _ZN11MqttManager18sigMqttConnectLostEv
 void MqttManager::sigMqttConnectLost()
 {
     QMetaObject::activate(this, &staticMetaObject, 8, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002689b4
+// SYMBOL: _ZN11MqttManager11qt_metacastEPKc
 void *MqttManager::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -537,6 +551,7 @@ void *MqttManager::qt_metacast(const char *_clname)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002689e0
+// SYMBOL: _ZN11MqttManager11qt_metacallEN11QMetaObject4CallEiPPv
 int MqttManager::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
@@ -661,6 +676,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00152d04
+// SYMBOL: _ZN13UpdateManager12errorOccuredEiRKSs
 void UpdateManager::errorOccured(int code, const std::string &msg)
 {
     if (__atomic_load_n(&m_stopFlag, __ATOMIC_ACQUIRE)) {
@@ -670,6 +686,7 @@ void UpdateManager::errorOccured(int code, const std::string &msg)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00152d68
+// SYMBOL: _ZN13UpdateManager31setCurrentFirmwareUpdateProcessE23update_firmware_process
 void UpdateManager::setCurrentFirmwareUpdateProcess(update_firmware_process val)
 {
     pthread_mutex_lock(&m_processMutex);
@@ -678,6 +695,7 @@ void UpdateManager::setCurrentFirmwareUpdateProcess(update_firmware_process val)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00152d84
+// SYMBOL: _ZN13UpdateManager31getCurrentFirmwareUpdateProcessER23update_firmware_process
 void UpdateManager::getCurrentFirmwareUpdateProcess(update_firmware_process &val)
 {
     pthread_mutex_lock(&m_processMutex);
@@ -686,6 +704,7 @@ void UpdateManager::getCurrentFirmwareUpdateProcess(update_firmware_process &val
 }
 
 // ADDRESS: FIRMWAREEXE 0x00152da4
+// SYMBOL: _ZN13UpdateManager20setCheckUpdateStatusEb
 void UpdateManager::setCheckUpdateStatus(bool val)
 {
     pthread_mutex_lock(&m_checkMutex);
@@ -694,6 +713,7 @@ void UpdateManager::setCheckUpdateStatus(bool val)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00152dc4
+// SYMBOL: _ZN13UpdateManager20getCheckUpdateStatusEv
 bool UpdateManager::getCheckUpdateStatus()
 {
     pthread_mutex_lock(&m_checkMutex);
@@ -703,6 +723,7 @@ bool UpdateManager::getCheckUpdateStatus()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00152e88
+// SYMBOL: _ZN13UpdateManager22stopCheckUpdatePthreadEv
 void UpdateManager::stopCheckUpdatePthread()
 {
     if (m_checkTid != 0) {
@@ -713,6 +734,7 @@ void UpdateManager::stopCheckUpdatePthread()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00152eac
+// SYMBOL: _ZN13UpdateManager19stopDownloadVersionEv
 void UpdateManager::stopDownloadVersion()
 {
     puts("stopDownloadVersion");
@@ -720,6 +742,7 @@ void UpdateManager::stopDownloadVersion()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00152ec8
+// SYMBOL: _ZN13UpdateManager32setCurrentPacketDownloadProgressEN10ffupserver11PackageTypeEi
 void UpdateManager::setCurrentPacketDownloadProgress(ffupserver::PackageType type, int progress)
 {
     pthread_mutex_lock(&m_progressMutex);
@@ -729,6 +752,7 @@ void UpdateManager::setCurrentPacketDownloadProgress(ffupserver::PackageType typ
 }
 
 // ADDRESS: FIRMWAREEXE 0x00152eec
+// SYMBOL: _ZN13UpdateManager32getCurrentPacketDownloadProgressERN10ffupserver11PackageTypeERi
 void UpdateManager::getCurrentPacketDownloadProgress(ffupserver::PackageType &type, int &progress)
 {
     pthread_mutex_lock(&m_progressMutex);
@@ -738,6 +762,7 @@ void UpdateManager::getCurrentPacketDownloadProgress(ffupserver::PackageType &ty
 }
 
 // ADDRESS: FIRMWAREEXE 0x00154510
+// SYMBOL: _ZN13UpdateManager20getPackageUpdateInfoERN10ffupserver17PackageUpdateInfoE
 void UpdateManager::getPackageUpdateInfo(ffupserver::PackageUpdateInfo &info)
 {
     pthread_mutex_lock(&m_infoMutex);
@@ -770,6 +795,7 @@ void UpdateManager::versionDetail(const QString &version, int &major, int &minor
 }
 
 // ADDRESS: FIRMWAREEXE 0x0015a244
+// SYMBOL: _ZN13UpdateManager25startInstallUpdatePacketsEv
 int UpdateManager::startInstallUpdatePackets()
 {
     decompressPacketToTempDir();
@@ -780,12 +806,14 @@ int UpdateManager::startInstallUpdatePackets()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026c270
+// SYMBOL: _ZNK13UpdateManager10metaObjectEv
 const QMetaObject *UpdateManager::metaObject() const
 {
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026c284
+// SYMBOL: _ZN13UpdateManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void UpdateManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -801,24 +829,28 @@ void UpdateManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _i
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026c2b8
+// SYMBOL: _ZN13UpdateManager18sig_findNewVersionEv
 void UpdateManager::sig_findNewVersion()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026c2c8
+// SYMBOL: _ZN13UpdateManager22sig_isTheLatestVersionEv
 void UpdateManager::sig_isTheLatestVersion()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026c2d8
+// SYMBOL: _ZN13UpdateManager20sig_upgradeCompletedEv
 void UpdateManager::sig_upgradeCompleted()
 {
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026c2e8
+// SYMBOL: _ZN13UpdateManager11qt_metacastEPKc
 void *UpdateManager::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
@@ -828,6 +860,7 @@ void *UpdateManager::qt_metacast(const char *_clname)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026c314
+// SYMBOL: _ZN13UpdateManager11qt_metacallEN11QMetaObject4CallEiPPv
 int UpdateManager::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);

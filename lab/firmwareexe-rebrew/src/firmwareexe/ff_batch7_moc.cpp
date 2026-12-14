@@ -217,6 +217,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x00268c6c
+// SYMBOL: _ZN9PrintList18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void PrintList::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // --- ConfirmDialog (moc) ---
@@ -228,6 +229,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269948
+// SYMBOL: _ZN13ConfirmDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void ConfirmDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -247,6 +249,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x00269ac4
+// SYMBOL: _ZN15WaitMovieDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void WaitMovieDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // --- ProgressDialog (moc) ---
@@ -258,6 +261,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269b20
+// SYMBOL: _ZN14ProgressDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void ProgressDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -271,6 +275,7 @@ void ProgressDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269b58
+// SYMBOL: _ZN14ProgressDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int ProgressDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -290,6 +295,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026a240
+// SYMBOL: _ZN14OneLableDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void OneLableDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // Inline QString stub (ex ff_batch9_free_funcs.cpp EOF block): stub-only
@@ -412,6 +418,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b36c
+// SYMBOL: _ZN12LoadFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void LoadFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -436,6 +443,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026b4f0
+// SYMBOL: _ZN13ClearFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void ClearFilament::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // --- CloudDownLoadProgress (moc) ---
@@ -447,6 +455,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026b84c
+// SYMBOL: _ZN21CloudDownLoadProgress18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void CloudDownLoadProgress::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -468,6 +477,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d0b4
+// SYMBOL: _ZN16ShowFirmwareLogs18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void ShowFirmwareLogs::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -481,6 +491,7 @@ void ShowFirmwareLogs::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026d0ec
+// SYMBOL: _ZN16ShowFirmwareLogs11qt_metacallEN11QMetaObject4CallEiPPv
 int ShowFirmwareLogs::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -503,6 +514,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d820
+// SYMBOL: _ZN14GuiderComplete18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void GuiderComplete::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -516,6 +528,7 @@ void GuiderComplete::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026d858
+// SYMBOL: _ZN14GuiderComplete11qt_metacallEN11QMetaObject4CallEiPPv
 int GuiderComplete::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -538,6 +551,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026d894
+// SYMBOL: _ZN15AutoCloseDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void AutoCloseDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -551,6 +565,7 @@ void AutoCloseDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int 
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026d8cc
+// SYMBOL: _ZN15AutoCloseDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int AutoCloseDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -579,6 +594,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026dea0
+// SYMBOL: _ZN14ChangeFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void ChangeFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -603,6 +619,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026dfc0
+// SYMBOL: _ZN7MakeImg18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void MakeImg::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // --- GlobalApplication (moc) ---
@@ -614,6 +631,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026e01c
+// SYMBOL: _ZN17GlobalApplication18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void GlobalApplication::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -627,6 +645,7 @@ void GlobalApplication::qt_static_metacall(QObject *_o, QMetaObject::Call _c, in
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e054
+// SYMBOL: _ZN17GlobalApplication11qt_metacallEN11QMetaObject4CallEiPPv
 int GlobalApplication::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QApplication::qt_metacall(_c, _id, _a);
@@ -649,6 +668,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026e090
+// SYMBOL: _ZN10LcdProtect18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void LcdProtect::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -662,6 +682,7 @@ void LcdProtect::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e0c8
+// SYMBOL: _ZN10LcdProtect11qt_metacallEN11QMetaObject4CallEiPPv
 int LcdProtect::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -683,6 +704,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026ffb4
+// SYMBOL: _ZN14HttpCmdManager9sigCmdMsgESs
 void HttpCmdManager::sigCmdMsg(std::string _t1)
 {
     void *_a[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
@@ -697,6 +719,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00270128
+// SYMBOL: _ZN19GlobalDomainManager16sigDomainChangedESs
 void GlobalDomainManager::sigDomainChanged(std::string _t1)
 {
     void *_a[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
@@ -759,6 +782,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x00271508
+// SYMBOL: _ZN11InputCamera18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void InputCamera::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // --- RTMPControl (moc) ---
@@ -767,6 +791,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x00271550
+// SYMBOL: _ZN11RTMPControl18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void RTMPControl::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // --- CameraControl (moc) ---
@@ -775,6 +800,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x00271598
+// SYMBOL: _ZN13CameraControl18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void CameraControl::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // --- TestQrencode (moc) ---
@@ -783,6 +809,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x002716cc
+// SYMBOL: _ZN12TestQrencode18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void TestQrencode::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // --- CompletePrintDialog (moc) ---
@@ -795,6 +822,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271728
+// SYMBOL: _ZN19CompletePrintDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void CompletePrintDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -819,6 +847,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002717f0
+// SYMBOL: _ZN11ErrorDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void ErrorDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -841,6 +870,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271c4c
+// SYMBOL: _ZN12ResumeDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void ResumeDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -854,6 +884,7 @@ void ResumeDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
 }
 
 // ADDRESS: FIRMWAREEXE 0x00271c84
+// SYMBOL: _ZN12ResumeDialog11qt_metacallEN11QMetaObject4CallEiPPv
 int ResumeDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -873,6 +904,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x00271cac
+// SYMBOL: _ZN16UncompressDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void UncompressDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // --- UncompressPrint (moc) ---
@@ -881,6 +913,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x00271cf4
+// SYMBOL: _ZN15UncompressPrint18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void UncompressPrint::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // --- RecoveryProgressDialog (moc) ---
@@ -889,6 +922,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x00271d3c
+// SYMBOL: _ZN22RecoveryProgressDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void RecoveryProgressDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // --- CancelDialog (moc) ---
@@ -900,6 +934,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271d98
+// SYMBOL: _ZN12CancelDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void CancelDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -921,6 +956,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00271fb4
+// SYMBOL: _ZN10NimManager13sigNimRecvMsgESs
 void NimManager::sigNimRecvMsg(std::string _t1)
 {
     void *_a[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
@@ -936,6 +972,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00272084
+// SYMBOL: _ZN12WaitMovieBtn18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void WaitMovieBtn::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -949,6 +986,7 @@ void WaitMovieBtn::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
 }
 
 // ADDRESS: FIRMWAREEXE 0x002720bc
+// SYMBOL: _ZN12WaitMovieBtn11qt_metacallEN11QMetaObject4CallEiPPv
 int WaitMovieBtn::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -968,6 +1006,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x002720e4
+// SYMBOL: _ZN14OssLogUploader18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void OssLogUploader::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // --- CloudSliceQueueDialog (moc) ---
@@ -979,6 +1018,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00272140
+// SYMBOL: _ZN21CloudSliceQueueDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void CloudSliceQueueDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -1001,6 +1041,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002721e0
+// SYMBOL: _ZN24CloudSliceProgressDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void CloudSliceProgressDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -1020,6 +1061,7 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0027226c
+// SYMBOL: _ZN22CloudTaskLoadingDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void CloudTaskLoadingDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
 // --- CloudDecompressingDialog (moc) ---
@@ -1028,4 +1070,5 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x002722b4
+// SYMBOL: _ZN24CloudDecompressingDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void CloudDecompressingDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
