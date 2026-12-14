@@ -140,7 +140,8 @@ static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 					(struct pwm_config_group *)kzalloc(sizeof(*cfg), GFP_KERNEL);
 				if (!cfg) {
 					PWM_ERR("not enough memory\n");
-					sunxi_pwm_release_range(pwm, 4*(group-1), i - 1);
+					/* include i: pwm[i] was already requested above */
+					sunxi_pwm_release_range(pwm, 4*(group-1), i);
 					kfree(code_group);
 					return -ENOMEM;
 				}

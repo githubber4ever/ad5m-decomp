@@ -184,7 +184,7 @@ def main(argv: list[str]) -> int:
             f"header_version={header_version}\n"
             f"os_version=0x{os_version:x}\n"
             )
-            cfg.write_text(cfg_text)
+            cfg.write_text(cfg_text, encoding="utf-8")
         except OSError as exc:
             sys.stderr.write(f"ERROR: cannot write {cfg}: {exc.strerror or exc}\n")
             return 1
