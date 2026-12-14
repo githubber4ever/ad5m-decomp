@@ -174,12 +174,14 @@ static void usart1_init(void) {
 
 static void usart1_tx_byte(uint8_t b) {
     while ((USART1_STS & USART_STS_TXDE) == 0U) {
+        systick_poll();
     }
     USART1_DAT = b;
 }
 
 static void usart1_tx_flush(void) {
     while ((USART1_STS & USART_STS_TXC) == 0U) {
+        systick_poll();
     }
 }
 
@@ -235,6 +237,7 @@ static void flash_lock(void) {
 
 static int flash_wait_ready(uint32_t timeout) {
     while ((FLASH_STS & FLASH_STS_BUSY) != 0UL) {
+        systick_poll();
         if (timeout-- == 0UL) {
             return 0;
         }
