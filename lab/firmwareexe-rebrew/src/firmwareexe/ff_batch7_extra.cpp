@@ -290,26 +290,39 @@ public:
 // sizes at the offsets used here. Only startPolarCloud (below, via
 // MainWindow m_polarClient +0x2d8) is defined here, so spelling the
 // canonical head is codegen-neutral at this TU's call sites.
+class DownLoadFile;
 class PolarClient : public QObject {
 public:
     uint8_t pad_head[0x04];          // +0x04 (QObject slot; stub has no d_ptr)
-    int field_0x08;                  // +0x08 (ctor str 0 @0x15f48a)
-    bool field_0x0c;                 // +0x0c (ctor strb 0 @0x15f5f6)
+    DownLoadFile *m_downloadFile;    // +0x08 (polar_flash_client.cpp canonical;
+                                     // ctor str 0 @0x15f48a, null-checked passed
+                                     // as this to abortDownloadFile @0x16792e)
+    bool m_downloadFileFlag;         // +0x0c (polar_flash_client.cpp canonical;
+                                     // ctor strb 0 @0x15f5f6, byte test
+                                     // @0x167892 gates that abort call)
     std::string strings_0x10[2];     // +0x10/+0x14 (empty-rep @0x15f384/0x15f388)
     std::string m_printerJobId;      // +0x18 (polar_flash_client.cpp canonical;
                                      // empty-rep @0x15f38a; setPolarPrinterJobId
                                      // @0x1625a0 locks m_jobMutex +0x74 then
                                      // assigns at +0x18 @0x162642)
-    bool field_0x1c;                 // +0x1c (ctor strb 0 @0x15f488)
+    bool m_printingFlag;             // +0x1c (polar_flash_client.cpp canonical;
+                                     // ctor strb 0 @0x15f488; setPrintingFlag stores here)
     uint8_t pad1d[0x03];             // +0x1d..+0x1f
-    int field_0x20;                  // +0x20 (ctor str 0 @0x15f484)
+    int m_currentJobState;           // +0x20 (polar_flash_client.cpp canonical;
+                                     // ctor str 0 @0x15f484; statusUpdate stores
+                                     // a status code here, D1 resets it)
     bool m_stopFlag;                 // +0x24 (mustStopConnect strb 0)
-    bool field_0x25;                 // +0x25 (ctor strb 1)
-    uint8_t pad26[0x02];             // +0x26..+0x27
+    bool m_sendFlag;                 // +0x25 (polar_flash_client.cpp canonical;
+                                     // ctor strb 1 @0x15f47a; cleared by
+                                     // polarCloudStart @0x15fcb8)
+    bool m_cloudStarted;             // +0x26 (polar_flash_client.cpp canonical;
+    uint8_t pad27;                   // +0x27
     int m_downloadProgress;          // +0x28 (get/setCurrentDownloadProgress)
-    int field_0x2c;                  // +0x2c (ctor str 0)
+    int m_currentPrintState;         // +0x2c (polar_flash_client.cpp canonical;
+                                     // ctor str 0 @0x15f486; statusUpdate stores
+                                     // active print state @0x16843a)
     std::string strings_0x30[3];     // +0x30/+0x34/+0x38 (empty-rep)
-    int field_0x3c;                  // +0x3c (polar_flash_client.cpp canonical;
+    int m_timerWord3c;               // +0x3c (polar_flash_client.cpp canonical;
                                      // word in former pad3c, no separate access)
     QTimer *m_statusTimer;           // +0x40 (polar_flash_client.cpp canonical;
                                      // cancelStatusUpdate @0x160e48 loads
@@ -320,13 +333,17 @@ public:
     pthread_mutex_t m_mutex_8c;      // +0x8c (24B -> 0xa4; polar_flash_client.cpp
                                      // canonical name, no lock-site name yet)
     std::string strings_0xa4[18];    // +0xa4..+0xe8 (empty-rep)
-    bool field_0xec;                 // +0xec
+    bool m_sendingVideoFlag;         // +0xec (polar_flash_client.cpp canonical;
+                                     // ctor strb 0 @0x15f5e4; cleared under
+                                     // m_videoMutex in cancelStatusUpdate @0x160ee4)
     uint8_t pad_ed[0x03];            // +0xed..+0xef
     std::string string_0xf0;         // +0xf0 (empty-rep)
     bool m_sendingVideo;             // +0xf4 (set/getSendingVideoFlag)
     uint8_t pad3[0x03];              // +0xf5..+0xf7
     QTimer *m_networkTimer;          // +0xf8 (ctor new QTimer)
-    int field_0xfc;                  // +0xfc (ctor str 0)
+    int m_networkCheckCount;         // +0xfc (polar_flash_client.cpp canonical;
+                                     // ctor str 0 @0x15f5f8; slot_checkNetwork
+                                     // increments it, compares against 29 @0x167914)
     // Canonical tail per polar_flash_client.cpp PolarClient m_client
     // (ctor @0x15f36c: QMutexC1 @0x15f3de, zero stores
     // [+0x104]/[+0x108] @0x15f3e6/0x15f3ea, new ssio::client
@@ -338,7 +355,8 @@ public:
         QMutexStorage m_clientMutex; // +0x100 QMutex (ctor @0x15f3de)
         void *sharedPtrObject;   // +0x104 shared_ptr<ssio::client> object half
         void *sharedPtrControl;  // +0x108 shared_ptr control half
-        void *field_0x10c;       // +0x10c heap object ptr (ctor store @0x15f3f8)
+        void *m_clientObject;    // +0x10c (polar_flash_client.cpp canonical;
+                                 // heap object ptr store @0x15f3f8, D1 ldr @0x15f8ce)
     } m_client;                      // +0x100, 16B -> total 0x110
     PolarClient();
 };
