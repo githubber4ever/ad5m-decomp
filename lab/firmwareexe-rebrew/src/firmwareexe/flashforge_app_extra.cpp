@@ -383,39 +383,9 @@ void PreBuild::on_boxLevel_clicked()
 // NetworkWifi
 // ============================================================
 
-namespace Ui {
-struct SetParameter {
-    uint8_t pad_00[0x08];
-    QWidget *cancel;    // +0x08 "cancel" (setupUi @0x1288b0)
-    QWidget *ok;        // +0x0c "ok"
-    QWidget *label;     // +0x10 "label"
-    QWidget *decrease;  // +0x14 "decrease"
-    QWidget *increase;  // +0x18 "increase"
-    QLabel *value; // +0x1c (ff_batch11_dialogs.cpp Ui::SetParameter value)
-};
-struct UpdateMainDialog {
-    // Full canonical head per ff_batch11_dialogs.cpp Ui::UpdateMainDialog
-    // (setupUi @0x183844 objectNames); only widgetMain/widgetSearch/
-    // searchTip offsets are used by this TU via the dialog class below.
-    QWidget *widgetMain;    // +0x00
-    QLabel *labelMessage;   // +0x04
-    void *progressBar;      // +0x08 QProgressBar* (opaque here)
-    QWidget *btnRecord;     // +0x0c
-    QWidget *btnNo;         // +0x10
-    QWidget *btnUpdate;     // +0x14
-    QWidget *btnUpdateForce; // +0x18
-    QWidget *btnLogs;       // +0x1c
-    QWidget *widgetComplete; // +0x20
-    QWidget *title;         // +0x24
-    QWidget *restart;       // +0x28
-    QWidget *completeTip;   // +0x2c
-    QWidget *icon;          // +0x30
-    QWidget *widgetSearch;  // +0x34 (ff_batch11_dialogs.cpp Ui::UpdateMainDialog widgetSearch)
-    QLabel *labelWait;      // +0x38
-    QLabel *searchTip;      // +0x3c (ff_batch11_dialogs.cpp Ui::UpdateMainDialog searchTip)
-};
-} // namespace Ui
-
+// Ui::SetParameter / Ui::UpdateMainDialog are defined with their
+// owning dialog classes below (SetParameter, UpdateMainDialog
+// sections); no forward Ui decls needed here.
 struct NetworkWifiUi {
     // Slot +0x24 per Ui_NetworkWifi::setupUi
     // _ZN14Ui_NetworkWifi7setupUiEP7QDialog @0xe3acc: QToolButtonC1
@@ -525,6 +495,18 @@ void SetTempDialog::on_stop_clicked()
 // SetParameter
 // ============================================================
 
+namespace Ui {
+struct SetParameter {
+    uint8_t pad_00[0x08];
+    QWidget *cancel;    // +0x08 "cancel" (setupUi @0x1288b0)
+    QWidget *ok;        // +0x0c "ok"
+    QWidget *label;     // +0x10 "label"
+    QWidget *decrease;  // +0x14 "decrease"
+    QWidget *increase;  // +0x18 "increase"
+    QLabel *value; // +0x1c (ff_batch11_dialogs.cpp Ui::SetParameter value)
+};
+} // namespace Ui
+
 class SetParameter : public QDialog {
 public:
     // Canonical per ff_batch11_dialogs.cpp SetParameter (ui +0x14,
@@ -559,6 +541,30 @@ void SetParameter::on_cancel_clicked()
 // ============================================================
 // UpdateMainDialog
 // ============================================================
+
+namespace Ui {
+struct UpdateMainDialog {
+    // Full canonical head per ff_batch11_dialogs.cpp Ui::UpdateMainDialog
+    // (setupUi @0x183844 objectNames); only widgetMain/widgetSearch/
+    // searchTip offsets are used by this TU via the dialog class below.
+    QWidget *widgetMain;    // +0x00
+    QLabel *labelMessage;   // +0x04
+    void *progressBar;      // +0x08 QProgressBar* (opaque here)
+    QWidget *btnRecord;     // +0x0c
+    QWidget *btnNo;         // +0x10
+    QWidget *btnUpdate;     // +0x14
+    QWidget *btnUpdateForce; // +0x18
+    QWidget *btnLogs;       // +0x1c
+    QWidget *widgetComplete; // +0x20
+    QWidget *title;         // +0x24
+    QWidget *restart;       // +0x28
+    QWidget *completeTip;   // +0x2c
+    QWidget *icon;          // +0x30
+    QWidget *widgetSearch;  // +0x34 (ff_batch11_dialogs.cpp Ui::UpdateMainDialog widgetSearch)
+    QLabel *labelWait;      // +0x38
+    QLabel *searchTip;      // +0x3c (ff_batch11_dialogs.cpp Ui::UpdateMainDialog searchTip)
+};
+} // namespace Ui
 
 class UpdateMainDialog : public QDialog {
 public:
