@@ -136,18 +136,19 @@ public:
 namespace Ui {
 class SelectFilament;
 // Ui::Language layout per Ui_Language::setupUi @0x00127384:
-// str r6,[r4,#off] after each QPushButton/QToolButton ctor +
-// setObjectName: off+0x00 is the dialog background widget, object
-// name "btnPo" @0x3b1a90 (setupUi @0x127442 movw/movt, str r6,[r4]
-// @0x12744c; .rodata entry is the truncated "btnPo" literal, cf.
-// ../source/dialog/language.cpp in qt_meta_stringdata) -- no other
-// name is evidenced for +0x00, then btnChinese +0x04 ("btnChinese"
-// @0x3997f4, str @0x1274e6), btnEnglish +0x08 ("btnEnglish"
-// @0x399940, str @0x127582), btnJapanese +0x0c, btnGerman +0x10,
-// btnFrence +0x14, btnSpanish +0x18, btnKorean +0x1c,
-// btnItaliano +0x20, btnPortuguese +0x24, btnTurkish +0x28,
-// btnRussian +0x2c, btnChineseTra +0x30, btnPolish +0x34,
-// toolButton +0x38 (all QToolButton in setupUi).
+// str r6,[r4,#off] after each QToolButton ctor + setObjectName:
+// +0x00 QToolButton* setObjectName "btnPo" @0x3b1a90 (movw/movt
+// @0x127442, str r6,[r4] @0x12744c, ctor PLT @0x12743e with r1 =
+// dialog parent, size 0x14 @0x127430 -- same ctor+size pattern as
+// btnChinese..btnPolish/toolButton below; stock .rodata literal is
+// the truncated "btnPo", no longer name evidenced), then
+// btnChinese +0x04 ("btnChinese" @0x3997f4, str @0x1274e6),
+// btnEnglish +0x08 ("btnEnglish" @0x399940, str @0x127582),
+// btnJapanese +0x0c, btnGerman +0x10, btnFrence +0x14,
+// btnSpanish +0x18, btnKorean +0x1c, btnItaliano +0x20,
+// btnPortuguese +0x24, btnTurkish +0x28, btnRussian +0x2c,
+// btnChineseTra +0x30, btnPolish +0x34, toolButton +0x38
+// (all QToolButton in setupUi).
 // Language::on_btn*_pressed load ui->btn* at these offsets
 // (ldr [ui,#off]); slot +0x00 never loaded there. Class definition
 // (not forward decl) so pressed bodies in this TU can access members.
@@ -185,6 +186,11 @@ public:
 // clicked bodies do not).
 class Language : public QDialog {
 public:
+    // +0x04..0x13: stock QDialog/QWidget interior (stub-QDialog-relative
+    // pad; sibling canonical decl ff_batch8_ui_dialogs.cpp spells the
+    // identical pad). No member in this range is accessed by any body
+    // in this TU (pressed/clicked load only ui+0x14), so no evidenced
+    // name can be recovered here without inventing one.
     uint8_t pad0[0x14 - sizeof(QDialog)];
     Ui::Language *ui; // +0x14
     // _ZN8Language12instLanguageE @0x006a20c4 (.bss, 4B); storage
@@ -229,7 +235,9 @@ public:
 // `ldr r0,[r4,#20]` -- ui at +0x14 proven, typed pointer-only here.
 class SelectFilament : public QDialog {
 public:
-    uint8_t pad0[0x14 - sizeof(QDialog)]; /* +0x04..0x13 stub-QDialog-relative; stock Qt fields unmodelled */
+    // +0x04..0x13: stub-QDialog-relative pad (stock Qt fields
+    // unmodelled); no body in this TU accesses this range.
+    uint8_t pad0[0x14 - sizeof(QDialog)];
     Ui::SelectFilament *ui; // +0x14 (ctor str @0x1198d0, setupUi arg @0x1199c6)
     int m_temp;            // +0x18 (str [this+0x18] in on_btn*_clicked, e.g. 220 @0x1195f0)
     Filament_Type m_type;  // +0x1c (str [this+0x1c], e.g. 1 @0x1195f2); sizeof 0x20 (`movs r0,#32` @0x11f6be in UnloadFilament::on_showFilamentType_clicked)
