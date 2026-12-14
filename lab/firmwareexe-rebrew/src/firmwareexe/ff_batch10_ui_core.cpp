@@ -171,6 +171,20 @@ public:
     void start();
 };
 
+class QMutex {
+public:
+    // Qt 4.8.6 qmutex.h: QMutexData *d (4B on ARM32); same stub
+    // shape as ff_batch8_settings_ui.cpp. Value members
+    // Settings::m_cameraMutex / Print::m_mutex below are real
+    // QMutex in canonical headers (Settings.h/Print.h); the
+    // former uint8_t[4] slots were layout-identical but typed
+    // opaque. No body in this TU calls them, so codegen is
+    // unchanged.
+    void *d;
+    void lock();
+    void unlock();
+};
+
 class QTimer : public QObject {
 public:
     static void singleShot(int msec, QObject *receiver, const char *member);
@@ -537,8 +551,8 @@ public:
     bool m_isCameraInit;       // +0x1f1
     bool m_cameraOpenRequested; // +0x1f2
     uint8_t pad_1f3;           // +0x1f3 align to m_cameraMutex
-    uint8_t m_cameraMutex[4];  // +0x1f4 canonical QMutex (4B
-                               // d-pointer, no QMutex stub here)
+    QMutex m_cameraMutex;      // +0x1f4 QMutex (Settings.h canonical;
+                               // 4B d-pointer on ARM32)
     Settings(QWidget *parent = 0);
     void appDoCircleFanControl(std::string inner, std::string outer);
     void appDoCalibration(std::string a, std::string b);
@@ -570,13 +584,18 @@ public:
     // getInstance store @0x648a4, Home.h/ff_batch9_moc17.cpp),
     // m_tempType +0x1c per ff_batch8_settings_ui.cpp
     // (on_extruderL/on_platform stores), m_movie +0x20 (ctor
-    // new+QMovie store @0x648e6, Home.h). +0x24/+0x25 stay unnamed
-    // pads below (ctor strb 1 @0x64886/@0x6488e, no name evidenced).
+    // new+QMovie store @0x648e6, Home.h). +0x24/+0x25 per Home.h
+    // canonical: TVOC orange/green shown flags (entry ldrb +0x24
+    // @0x6171e gates green branch; orange sets +0x24=1/+0x25=0
+    // @0x61ade/@0x61ae6, green sets +0x25=1/+0x24=0 @0x61cfc/@0x61d04;
+    // same gif pair as Print m_tvocOrangeShown/m_tvocGreenShown).
     Ui::Home *ui;    // +0x14
     SerialObject *m_serial; // +0x18
     SetTempType m_tempType; // +0x1c
     QMovie *m_movie;        // +0x20
-    uint8_t pad_24[0x28 - 0x24]; // +0x24..+0x27 (sizeof = 0x28)
+    bool m_tvocOrangeShown; // +0x24 (Home.h canonical)
+    bool m_tvocGreenShown;  // +0x25 (Home.h canonical)
+    uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28)
     Home(QWidget *parent = 0);
     static Home *instHome;
 };
@@ -1100,7 +1119,7 @@ class Print : public QDialog {
 public:
     // Canonical Print layout (ff_batch11_print_wifi.cpp / print_ui.cpp):
     // m_recoveryTimer +0x14, ui +0x2c, m_mutex +0x50 (4B QMutex
-    // slot, no QMutex stub here), m_serial +0x60, m_bPrepared +0x65
+    // value, Print.h), m_serial +0x60, m_bPrepared +0x65
     // (ff_batch11_print_wifi.cpp; on_*_clicked @0x58a94 ldrb
     // [instPrint,#0x65]), m_autoCalibEveryPrint +0x98 (initPrintStep
     // strb/ldrb [this+0x98] @0x12f350/0x12f39c), m_detailShown +0x99
@@ -1111,7 +1130,7 @@ public:
     uint8_t pad_18[0x2c - 0x18];
     Ui::Print *ui;             // +0x2c
     uint8_t pad_30[0x50 - 0x30];
-    uint8_t m_mutex[4];        // +0x50 canonical QMutex slot
+    QMutex m_mutex;            // +0x50 QMutex (Print.h canonical)
     uint8_t pad_54[0x60 - 0x54];
     SerialObject *m_serial;    // +0x60
     uint8_t pad_64[0x65 - 0x64];

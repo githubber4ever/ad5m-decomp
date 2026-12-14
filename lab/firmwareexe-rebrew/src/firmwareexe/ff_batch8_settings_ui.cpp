@@ -371,12 +371,21 @@ public:
     // Ui_Home::setupUi @0x65780, Home::ui; ff_batch11_mainwindow.cpp).
     // m_serial @+0x18 / m_tempType @+0x1c per Home.h (ctor getInstance
     // store @0x648a4; on_extruderL/on_platform stores below asm
-    // this+0x1c). Stub base is vptr-only (4B), so pad[0x10] lands ui
-    // at +0x14 (pad[0x14] previously masked m_serial and shifted ui).
+    // this+0x1c); m_movie @+0x20 + TVOC shown flags @+0x24/+0x25
+    // per Home.h canonical (ctor new+store @0x648e6; getTemperature
+    // gif toggle @0x6171e/@0x61ade/@0x61cfc). Stub base is
+    // vptr-only (4B), so pad[0x10] lands ui at +0x14 (pad[0x14]
+    // previously masked m_serial and shifted ui); tail named
+    // 1:1 at identical offsets (sizeof installed 0x28 alloc,
+    // untouched handlers access only m_tempType).
     uint8_t pad[0x10];
     Ui::Home *ui;           // +0x14
     SerialObject *m_serial; // +0x18 (ctor getInstance store @0x648a4; Home.h)
     SetTempType m_tempType; // +0x1c
+    void *m_movie;          // +0x20 QMovie* (Home.h; pointer-sized stub, unaccessed here)
+    bool m_tvocOrangeShown; // +0x24 (Home.h canonical)
+    bool m_tvocGreenShown;  // +0x25 (Home.h canonical)
+    uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28)
 
     bool checkNozzleTemperature();
     void on_extruderL_clicked();
@@ -612,16 +621,20 @@ void NetworkWifi::connectedEapWifi()
 // ============================================================
 // Canonical spelling per ff_batch11_print_wifi.cpp/print_ui.cpp:
 // s_0 +0x00, u0..u10 +0x04..+0x2c, s_1 +0x30, s_2 +0x34 (0x38 total).
-// EXCLUDE_OBJECT + Print::m_exclude per print_ui.cpp /
-// ff_batch9_struct_dtors.cpp (dtor @0x150340): print_ui canonical
-// Print carries QList<EXCLUDE_OBJECT> m_exclude at +0x424 (one
-// QListData* header word on ARM32). Declared here (layout-only:
-// no member is touched in this TU, so codegen is unchanged) so
-// Print's tail past m_printSetInfo (+0x3ec..+0x423) is not opaque;
-// pad_3e9 sized to m_printSetInfo start is unchanged.
+// EXCLUDE_OBJECT + Print::m_exclude per include/classes/
+// DrawWidget.h canonical (same spellings/offsets, dtor
+// @0x150340): print_ui canonical Print carries
+// QList<EXCLUDE_OBJECT> m_exclude at +0x424 (one QListData*
+// header word on ARM32). Spelled here layout-only (no member
+// touched in this TU, so codegen is unchanged) so Print's tail
+// past m_printSetInfo (+0x3ec..+0x423) is not opaque; pad_3e9
+// sized to m_printSetInfo start is unchanged. The full
+// DrawWidget.h header is not included: it pulls real
+// <QtCore/QList>/<QtGui/QDialog> and would collide with this
+// TU's stub Qt bases under the recorded no-Qt cflags.
 struct EXCLUDE_OBJECT {
-    std::string s_0;    // +0x00
-    bool b_04;          // +0x04 (strb @0x13ca58/@0x13ba2a; print_ui.cpp)
+    std::string s_0;    // +0x00 (DrawWidget.h canonical)
+    bool b_04;          // +0x04 (strb @0x13ca58/@0x13ba2a)
     std::string s_2;    // +0x08 (ldmia/stmia copy @0x13ca48/@0x13ba1a)
     std::string s_3;    // +0x0c
     bool b_10;          // +0x10 (strb @0x13ca62/@0x13ba34)

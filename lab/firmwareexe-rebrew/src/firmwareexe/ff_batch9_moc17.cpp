@@ -181,9 +181,11 @@ public:
 // @0x628a2-0x628ac = TEMP_EXTRUDER_L/TEMP_PLATFORM per
 // ff_batch8_settings_ui.cpp), +0x20 QMovie* (new 8B + QMovie
 // ctor store [r4,#32] @0x648e6, start @0x648ea; D1 QMovie::stop
-// + vcall slot4 delete @0x623d8-0x623e8), +0x24/+0x25 bools
-// (ctor strb 1 @0x64886/0x6488e; getTemperature toggle pair
-// @0x61ade-0x61ae6, names unevidenced). Object alloc is 40B
+// + vcall slot4 delete @0x623d8-0x623e8), +0x24/+0x25 TVOC
+// shown flags per Home.h canonical (m_tvocOrangeShown/
+// m_tvocGreenShown; getTemperature entry ldrb +0x24 @0x6171e
+// gates green branch, orange pair @0x61ade/@0x61ae6, green
+// pair @0x61cfc/@0x61d04 -- same gif pair as Print). Object alloc is 40B
 // (0x28, MainWindow sites @0x5895e/0x5897e/0x59904 movs #40);
 // no member is accessed in this moc TU, so this is codegen-neutral
 // here (only the 0x28 size pin below changes).
@@ -214,8 +216,8 @@ public:
     SerialObject *m_serial;  // +0x18 (ctor getInstance store; see block above)
     SetTempType m_tempType;  // +0x1c (ctor str 0; TEMP_EXTRUDER_L=2/TEMP_PLATFORM=3)
     QMovie *m_movie;         // +0x20 (ctor new+QMovie store; D1 stop/delete)
-    bool field_0x24;         // +0x24 (ctor strb 1; getTemperature toggle, unnamed)
-    bool field_0x25;         // +0x25 (ctor strb 1; getTemperature toggle, unnamed)
+    bool m_tvocOrangeShown;  // +0x24 (Home.h canonical)
+    bool m_tvocGreenShown;   // +0x25 (Home.h canonical)
     uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28 alloc)
     void getTemperature();
     void doTranslationLabel();
