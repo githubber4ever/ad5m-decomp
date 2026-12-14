@@ -86,19 +86,42 @@ struct QMetaObject {
     const uint32_t *data;
     const void *extradata;
 
+    // Qt 4.8.6 qobjectdefs.h enumerators in order (same set as
+    // moc_serial_object.cpp/polar_flash_client.cpp stubs); was
+    // InvokeMetaMethod-only. Enum size/value 0 unchanged, so
+    // qt_metacall mangling (_ZN8Settings11qt_metacallEN11QMetaObject4CallEiPPv)
+    // and codegen are unaffected; only the type is now complete.
     enum Call {
-        InvokeMetaMethod = 0
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
     };
 
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
     static class QString tr(const char *s, const char *c, int n);
 };
 
+// Qt 4.8.6 QObjectData (qobject.h:90-108; canonical spelling in
+// polar_flash_client.cpp): vptr +0x00, q_ptr +0x04, parent +0x08,
+// children +0x0c (4B Qt4 QList), flags word +0x10, postedEvents
+// +0x14, metaObject +0x18. Was `parent` at +0x04 + pad[0x10]:
+// metaObject offset +0x18 was already correct (stock metaObject()
+// @0x267cdc loads [d_ptr,#24]), so retyping is offset-identical.
 class QObjectData {
 public:
-    void *vptr;
-    QObject *parent;
-    uint8_t pad[0x10];
+    void *vptr;              // +0x00 (virtual ~QObjectData)
+    QObject *q_ptr;          // +0x04
+    QObject *parent;         // +0x08
+    void *children;          // +0x0c (QObjectList, 4B Qt4 QList)
+    uint32_t flags;          // +0x10 (isWidget...unused bitfield word)
+    int postedEvents;        // +0x14
     QMetaObject *metaObject; // +0x18
 };
 

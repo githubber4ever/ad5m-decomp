@@ -22,13 +22,18 @@ class QObject;
 // 0..28 below in declaration/stringdata order; slots 29..33 elsewhere,
 // flags 0x0a).
 // Typed fields per canonical stubs (moc_metacall.cpp/moc_metacast.cpp/
-// ff_batch9_dtors_extra.cpp); former const void* spellings misstated
-// stringdata/data types vs every other TU though size/layout matched.
+// ff_batch9_dtors_extra.cpp, polar_flash_client.cpp/settings_ui.cpp);
+// former const void* spellings misstated stringdata/data types vs
+// every other TU though size/layout matched. extraData is
+// `const void *` in Qt 4.8.6 qobjectdefs.h (was non-const void* here,
+// inconsistent with polar_flash_client.cpp/settings_ui.cpp; field
+// type does not affect emitted code: staticMetaObject is only
+// referenced, never constructed, in this TU).
 struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
-    void *extraData;
+    const void *extraData;
     // Qt 4.8.6 qobjectdefs.h Call enum (10 values); stock
     // moc_metacall switch only uses 0 (InvokeMetaMethod here).
     enum Call { InvokeMetaMethod, ReadProperty, WriteProperty,
