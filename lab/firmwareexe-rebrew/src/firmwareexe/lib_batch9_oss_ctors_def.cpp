@@ -23,7 +23,7 @@ namespace OSS {
 // None of the classes in this TU have a _ZTV* in firmwareExe .symtab
 // (no vtable in .rodata/.data.rel.ro), so no polymorphic base stub.
 struct _M { uint32_t d_; _M(); };
-struct _S { uint32_t d_; _S(); };
+struct _S { uint32_t d_; _S(); _S(const _S &); };
 
 // ObjectMetaData (0x002d7dac, 1 functions)
 // Upstream ObjectMetaData.h: userMetaData_ +0x00, metaData_ +0x18
@@ -161,10 +161,12 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS8OssErrorC1Ev
 AlibabaCloud::OSS::OssError::OssError() {}
 
-// Owner (0x00316a24, 1 functions)
+// Owner (0x00316a24, 1 functions; copy ctor @0x00315e5c declared
+// here for ObjectSummary's copy, defined in the copy/move TU)
 class Owner {
 public:
     Owner();
+    Owner(const Owner &);
 private:
     // Upstream Owner.h: std::string id_, displayName_ (binary
     // 0x316a24 calls string C1 at +0,+4 in this order).
@@ -454,6 +456,7 @@ AlibabaCloud::OSS::DeleteMarkerSummary::DeleteMarkerSummary() {}
 class ObjectSummary {
 public:
     ObjectSummary();
+    ObjectSummary(const ObjectSummary &);
 private:
     _S key_;
     _S eTag_;
@@ -467,6 +470,13 @@ private:
 // ADDRESS: FIRMWAREEXE 0x00364574
 // SYMBOL: _ZN12AlibabaCloud3OSS13ObjectSummaryC1Ev
 AlibabaCloud::OSS::ObjectSummary::ObjectSummary() {}
+
+// ADDRESS: FIRMWAREEXE 0x0036477c
+// SYMBOL: _ZN12AlibabaCloud3OSS13ObjectSummaryC1ERKS1_
+AlibabaCloud::OSS::ObjectSummary::ObjectSummary(const AlibabaCloud::OSS::ObjectSummary &other)
+    : key_(other.key_), eTag_(other.eTag_), m_size_(other.m_size_),
+      lastModified_(other.lastModified_), storageClass_(other.storageClass_),
+      type_(other.type_), owner_(other.owner_) {}
 
 // DeletedObject (0x003650ec, 1 functions)
 // Upstream DeleteObjectVersionsResult.h DeletedObject: key_
