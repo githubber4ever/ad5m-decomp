@@ -323,9 +323,10 @@ private:
     bool _elementJustOpened; // +0x04 (see lib_batch8_tinyxml2.cpp)
     uint8_t reserved_after_elementJustOpened[0x3b]; /* +0x05..0x3f */
     FILE* _fp; // +0x40 (ctor str [r3,#64] @0x34d4d2; Write/Putc ldr [r3,#64])
-    uint8_t reserved_after_fp[0x0c]; /* +0x44..0x4f: _depth/_textDepth/_processEntities/_compactMode@+0x4d + entity flags */
-    bool _entityFlag[64]; // +0x50..0x8f (ctor loop clears [this+0x48+6+i])
-    bool _restrictedEntityFlag[64]; // +0x90..0xcf (ctor loop clears [this+0x88+6+i])
+    uint8_t reserved_after_fp[0x0a]; /* +0x44..0x4d: _depth@+0x44/_textDepth@+0x48/_processEntities@+0x4c/_compactMode@+0x4d (ctor strb [this,#77] @0x34d4ee) */
+    bool _entityFlag[64]; // +0x4e..0x8d (ctor loop clears [this+0x48+6+i] @0x34d50c, i.e. +0x4e+i)
+    bool _restrictedEntityFlag[64]; // +0x8e..0xcd (ctor loop clears [this+0x88+6+i] @0x34d518, i.e. +0x8e+i)
+    uint8_t reserved_after_flags[2]; /* +0xce..0xcf pad to _buffer alignment */
     DynArray<char, 20> _buffer; // +0xd0 (ctor DynArray<char,20> ctor @0x34f384 on this+0xd0; Write/Putc PushArr on this+0xd0)
 #if __SIZEOF_POINTER__ == 4
     static_assert(sizeof(XMLVisitor) == 4, "XMLVisitor vptr only");
