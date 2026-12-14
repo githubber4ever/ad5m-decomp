@@ -22,10 +22,11 @@
 // Config.cpp; UpdateManager::checkUpdateFromUpdateSever ->
 // UpdateManager.cpp (../source/common/UpdateManager.cpp);
 // GlobalApplication ctor -> GlobalApplication.cpp;
-// CameraFacade ctor -> CameraFacade.cpp. The 4 singleton rows are
+// CameraFacade ctor -> CameraFacade.cpp. The 4 singleton rows
+// (Config/UpdateManager/GlobalApplication/CameraFacade) are
 // already individually grouped under per-class section headers
-// below (MoreInfo/Config/UpdateManager/GlobalApplication/
-// CameraFacade) in VA order with shared stubs hoisted once, so
+// below (MoreInfo cluster first, then the 4 singletons) in VA
+// order with shared stubs hoisted once, so
 // no in-file reorg is needed. Cross-file split into class-owned
 // TUs (moreInfo.cpp etc.) needs `rebrew source rehome`: re-probed
 // 2026-12-14 (rebrew 6.154.0) -- rehome dry-run refuses C++

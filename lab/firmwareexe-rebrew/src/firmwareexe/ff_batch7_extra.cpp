@@ -37,9 +37,10 @@
 // `source binding rebind` refuses every .cpp (missing source_ext
 // in project config, cf. ff_batch7_app.cpp/ff_batch9_final_o2.cpp).
 // Bodies/flags unchanged. Do not merge with -O0 ffsdk/OSS TUs.
-// Note: the inline mqtt::callback stubs below also emit 6 weak
-// paho-mqtt-cpp LIBRARY symbols (0x00042fd8..0x00042ff8, 2B EXACT each;
-// plus callback D0 @0x00043010) bound in lib_batch8_mqttpp.cpp — they are
+// Note: the inline mqtt::callback stubs below also emit 5 weak
+// paho-mqtt-cpp LIBRARY rows (toml VAs 0x00042fd8..0x00042fe8, 2B EXACT
+// each; D1/D2 share the 0x00042fd8 row) plus callback D0 @0x00043010
+// (12B RELOC), all bound in lib_batch8_mqttpp.cpp — they are
 // not first-party rows of this TU; do not rebind them here.
 
 // Qt::ConnectionType stub only in no-Qt mode; in Qt mode the
