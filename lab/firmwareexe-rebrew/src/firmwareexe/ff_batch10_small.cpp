@@ -1,7 +1,28 @@
-// TU layout (consolidation anchor, 2 anchored clusters):
-//  1) ServerListener ~ServerListener non-virtual thunks @0x000ffc40 /
-//     0x000ffc5c (-O2 -std=gnu++11 -ffunction-sections, 8B each). Full
-//     ServerListener body + moc_serverlistener TU lives in
+// TU layout (consolidation anchor, 2 anchored clusters, class-blocked):
+//  1) Config cluster (VA-monotonic within cluster, grouped first):
+//     getBootstrapUrl @0x000ecc30 + setFlashCloudAccount @0x000f3bd0 +
+//     setRegionDomains @0x000f47e0 + setManualEnvLock @0x000f609c +
+//     setUpdateTestEnv @0x000f6238 (-O2 -std=gnu++11 -ffunction-sections
+//     for the two toml-bound rows; the three qDebug setters are
+//     sourceless orphans, no toml rows yet). Config getters live in
+//     ff_batch8_config_get.cpp (plain -O2, raw-union layout) and setters
+//     in ff_batch8_config_set.cpp (-O2 -std=gnu++11, raw layout); this
+//     TU uses the typed-member layout (m_bootstrapUrl/m_platformJson +
+//     static TEST/DEFAULT_BOOTSTRAP_URL). In .symtab getBootstrapUrl
+//     @0x000ecc30 sits between getPlatformHealthxUrl @0x000ecbec and
+//     getRegionDomains @0x000ecc9c (ff_batch9_polish.cpp), and
+//     setRegionDomains @0x000f47e0 follows setBootstrapUrl
+//     @0x000f4780: same original Config TU, split here only by layout
+//     + per-row cflags. Unifying layouts/flags is owned by
+//     firmwareexe-qt-and-types + a rebind, so keep separate. The three
+//     qDebug setters were class-blocked into this cluster (previously
+//     stranded after the ServerListener thunks, breaking VA order);
+//     they share this TU's layout/flags, so grouping is codegen-neutral
+//     (re-verified per-VA below; mangled symbols unchanged).
+//  2) ServerListener ~ServerListener non-virtual thunks @0x000ffc40 /
+//     0x000ffc5c (-O2 -std=gnu++11 -ffunction-sections, 8B each), grouped
+//     last (highest VAs in TU, so the whole TU is now VA-monotonic).
+//     Full ServerListener body + moc_serverlistener TU lives in
 //     polar_flash_client.cpp (0x000f9a48..0x0026a920, plain -O2); merging
 //     thunks there needs a rebrew rebind + flag unification, not a plain
 //     move, so keep anchored here and do not duplicate. Like the
@@ -13,22 +34,10 @@
 //     @0x000ffb60 and D0 @0x000ffc48 are anchored in
 //     ff_batch7_dtors.cpp (plain -O2), not here or in
 //     polar_flash_client.cpp (which defines no ~ServerListener).
-//  2) Config getBootstrapUrl @0x000ecc30 + setRegionDomains @0x000f47e0
-//     (-O2 -std=gnu++11 -ffunction-sections). Config getters live in
-//     ff_batch8_config_get.cpp (plain -O2, raw-union layout) and setters
-//     in ff_batch8_config_set.cpp (-O2 -std=gnu++11, raw layout); this
-//     TU uses the typed-member layout (m_s0/m_bootstrapUrl/m_json +
-//     static TEST/DEFAULT_BOOTSTRAP_URL). In .symtab getBootstrapUrl
-//     @0x000ecc30 sits between getPlatformHealthxUrl @0x000ecbec and
-//     getRegionDomains @0x000ecc9c (ff_batch9_polish.cpp), and
-//     setRegionDomains @0x000f47e0 follows setBootstrapUrl
-//     @0x000f4780: same original Config TU, split here only by layout
-//     + per-row cflags. Unifying layouts/flags is owned by
-//     firmwareexe-qt-and-types + a rebind, so keep separate.
-// No function definitions moved: a cross-file move still needs a
-// rebrew rebind of the anchored rows (and flag unification above),
-// even though the binary + Linaro toolchain are present and verify
-// every row in this TU under `rebrew test --all --no-promote`.
+// No cross-file moves: a cross-file move still needs a rebrew rebind of
+// the anchored rows (and flag unification above), even though the binary
+// + Linaro toolchain are present and verify every row in this TU under
+// `rebrew test --all --no-promote`.
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
@@ -579,6 +588,31 @@ std::string Config::getBootstrapUrl()
     return url;
 }
 
+// Config qDebug setters (0xf3bd0/0xf609c/0xf6238): bodies decoded
+// from stock disassembly (Json keys, save* calls, qDebug chains
+// incl. the int operands 2533/2559 between name and label).
+// Explicit VA+size tests: setManualEnvLock 412/412B (60% sim,
+// Stream-init scheduling + EH tail differ), setFlashCloudAccount
+// 394/392B (62.7% sim), setUpdateTestEnv 1036/930B (51.3% sim;
+// overshoot is EH landings + register allocation, same class as
+// ff_batch9_config_str.cpp set/getOffsetBuild orphans). No toml rows yet (metadata
+// lane registers SIZE/cflags), so per-file test SKIPs these.
+// Class-blocked with the Config cluster above in VA order
+// (setFlashCloudAccount 0xf3bd0 < setRegionDomains 0xf47e0 <
+// setManualEnvLock 0xf609c < setUpdateTestEnv 0xf6238).
+// ADDRESS: FIRMWAREEXE 0x000f3bd0
+// SYMBOL: _ZN6Config20setFlashCloudAccountERKSs
+void Config::setFlashCloudAccount(const std::string &v)
+{
+    m_mutex.lock();
+    qDebug() << "../source/config/Config.cpp" << "setFlashCloudAccount";
+    m_flashCloudAccount = v;
+    m_flashCloudJson["account"] = Json::Value(v);
+    m_rootJson["flashcloud"] = Json::Value(m_flashCloudJson);
+    writeToConfig();
+    m_mutex.unlock();
+}
+
 // ADDRESS: FIRMWAREEXE 0x000f47e0
 // SYMBOL: _ZN6Config16setRegionDomainsERK14region_domains
 void Config::setRegionDomains(const region_domains &d)
@@ -596,36 +630,6 @@ void Config::setRegionDomains(const region_domains &d)
     m_platformJson["cdn_domain"] = d.s3;
     m_platformJson["api_domain"] = d.s4;
     savePlatformConfig();
-    m_mutex.unlock();
-}
-
-// ADDRESS: FIRMWAREEXE 0x000ffc40
-// SYMBOL: _ZThn8_N14ServerListenerD1Ev
-// ADDRESS: FIRMWAREEXE 0x000ffc5c
-// SYMBOL: _ZThn8_N14ServerListenerD0Ev
-ServerListener::~ServerListener()
-{
-}
-
-// Config qDebug setters (0xf3bd0/0xf609c/0xf6238): bodies decoded
-// from stock disassembly (Json keys, save* calls, qDebug chains
-// incl. the int operands 2533/2559 between name and label).
-// Explicit VA+size tests: setManualEnvLock 412/412B (60% sim,
-// Stream-init scheduling + EH tail differ), setFlashCloudAccount
-// 394/392B (62.7% sim), setUpdateTestEnv 1036/930B (51.3% sim;
-// overshoot is EH landings + register allocation, same class as
-// ff_batch9_config_str.cpp set/getOffsetBuild orphans). No toml rows yet (metadata
-// lane registers SIZE/cflags), so per-file test SKIPs these.
-// ADDRESS: FIRMWAREEXE 0x000f3bd0
-// SYMBOL: _ZN6Config20setFlashCloudAccountERKSs
-void Config::setFlashCloudAccount(const std::string &v)
-{
-    m_mutex.lock();
-    qDebug() << "../source/config/Config.cpp" << "setFlashCloudAccount";
-    m_flashCloudAccount = v;
-    m_flashCloudJson["account"] = Json::Value(v);
-    m_rootJson["flashcloud"] = Json::Value(m_flashCloudJson);
-    writeToConfig();
     m_mutex.unlock();
 }
 
@@ -657,4 +661,12 @@ void Config::setUpdateTestEnv(bool v)
     std::string appUrl = m_platformAppUrl;
     m_mutex.unlock();
     qDebug() << "setUpdateTestEnv" << 2559 << "testEnv =" << v << ", bootstrapUrl =" << bootstrapUrl.c_str() << ", appUrl =" << appUrl.c_str();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ffc40
+// SYMBOL: _ZThn8_N14ServerListenerD1Ev
+// ADDRESS: FIRMWAREEXE 0x000ffc5c
+// SYMBOL: _ZThn8_N14ServerListenerD0Ev
+ServerListener::~ServerListener()
+{
 }
