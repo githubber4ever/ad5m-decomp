@@ -681,6 +681,19 @@ public:
     static void showDialog();
 };
 
+// _ZN24CloudDecompressingDialog28instCloudDecompressingDialogE: 4B
+// .bss OBJECT GLOBAL @0x6a25c8 (firmwareExe .symtab sec26, size 4).
+// Definition deliberately NOT in this TU (verified 2026-12-14);
+// defining it here makes GCC 4.9.4 fold the showDialog load onto a
+// local .LANCHOR1 (merged-anchor) reloc with ldr r5 addressing,
+// which the splicer cannot patch to 0x6a25c8 (showDialog drops to
+// skipped, 4,754/4,755). As an UND reference the MOVW/MOVT pair
+// resolves against the stock symbol and stays RELOC-exact. The
+// defining TU is outside this lane's scope (cf. instDelayDialog
+// defined in ff_batch9_moc06.cpp, whose moc TU makes no such load).
+// Declared-only here; defined by a sibling TU per stock
+// _GLOBAL__sub_I__ZN24CloudDecompressingDialog28inst...E @0x395c5.
+
 // ADDRESS: FIRMWAREEXE 0x00266658
 void CloudDecompressingDialog::showDialog()
 {
