@@ -40,6 +40,19 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+# @dataclass KW_ONLY lookup needs this module in sys.modules; importlib
+# loaders that exec without registering first would otherwise fail.
+if __name__ not in sys.modules:
+    import types as _types
+
+    class _LiveModule(_types.ModuleType):
+        @property
+        def __dict__(self):  # dataclass reads its module globals via this
+            return globals()
+
+    sys.modules[__name__] = _LiveModule(__name__)
+    del _types, _LiveModule
+
 # Nationstech N32G45x Cortex-M4F standard vector table names (indices 0..97)
 VECTOR_NAMES: dict[int, str] = {
     1: "Reset_Handler",
