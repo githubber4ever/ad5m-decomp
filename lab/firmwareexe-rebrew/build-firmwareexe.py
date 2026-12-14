@@ -521,7 +521,11 @@ def main() -> int:
     out_sha = _sha256_bytes(out_raw)
     print(f"[firmwareExe] Linked -> {args.output} ({len(out_raw):,} B, sha256:{out_sha[:16]}...)")
 
-    if args.verify and compile_errors:
+    if compile_errors:
+        # A TU that failed to compile contributes zero spliced bytes yet
+        # is counted only as "skipped" below; without this gate --verify
+        # could still PASS on a stale stock-identical output. Fail early
+        # in both modes (errors already printed as WARN above).
         print(f"error: {len(compile_errors)} TU(s) failed to compile (see WARN above)", file=sys.stderr)
         return 1
 

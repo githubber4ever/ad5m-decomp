@@ -19,6 +19,18 @@
 #include <vector>
 #include <functional>
 
+// Offset pins for the canonical layouts below (CloudClient sizeof
+// 0x190 per ctor new(400) in ff_batch8_cloud_upserver.cpp; PrinterInfo
+// 0x30 / StatusDetail 0x70 / PrinterStatus 0x90 per ff_batch8_structs.cpp
+// DWARF/ctor evidence). Guards emit no code under the TU's -O0 rows.
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+
 class NetworkManager {
 public:
     ~NetworkManager();
@@ -123,6 +135,20 @@ public:
     ~CloudClient();
     int readRegistrationCodeFromLocal(const std::string &path, std::string &code);
 };
+
+#if __SIZEOF_POINTER__ == 4
+typedef char PrinterInfo_size_30[(sizeof(PrinterInfo) == 0x30) ? 1 : -1];
+typedef char StatusDetail_size_70[(sizeof(StatusDetail) == 0x70) ? 1 : -1];
+typedef char PrinterStatus_size_90[(sizeof(PrinterStatus) == 0x90) ? 1 : -1];
+typedef char CloudClient_thread_at_17c[__builtin_offsetof(CloudClient, m_thread) == 0x17c ? 1 : -1];
+typedef char CloudClient_threadAttr_at_180[__builtin_offsetof(CloudClient, m_threadAttr) == 0x180 ? 1 : -1];
+#endif
+
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 
 // ================================================================
 // CloudClient (0x002c72c0-0x002c73c8, 2 functions)

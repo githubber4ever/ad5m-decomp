@@ -21,8 +21,14 @@ public:
     // @0x17db50); m_maxTemp/m_minTemp/m_curTemp int slots follow in
     // the canonical sibling spelling (ff_batch11_kb_temp.cpp
     // CustomTemp: ui/max/min/cur); keep offsets pinned below.
-    struct UiCustomTemp;
-    UiCustomTemp *ui; // +0x14 (Ui::CustomTemp*)
+    // Stock Ui type is Ui_CustomTemp (_ZN13Ui_CustomTemp7setupUiE
+    // @0x17e310, 4716B; ctor new(24) @0x17db50 stores to [this+0x14]
+    // @0x17db4e, setupUi loaded [this+0x14] @0x17dc4a -- 24B = 6
+    // ptr slots per ff_batch11_kb_temp.cpp Ui::CustomTemp body view;
+    // pointer-only alias keeps that TU's Ui::CustomTemp spelling
+    // compatible, offset unchanged at +0x14).
+    struct Ui_CustomTemp;
+    Ui_CustomTemp *ui; // +0x14 (Ui_CustomTemp*)
     int m_maxTemp;    // +0x18
     int m_minTemp;    // +0x1c
     int m_curTemp;    // +0x20
@@ -30,6 +36,32 @@ public:
     // @0x006a2190, 4B OBJECT GLOBAL sec26 (.bss) = CustomTemp*
     // (.symtab-verified; zero-init, decl-only in this header).
     static CustomTemp *instCustomTemp;
+    CustomTemp(QWidget *parent = 0);
+    virtual ~CustomTemp();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    void sig_sendValue(int _t1);
+    void appendDigit(const QString &digit);
+    void on_decrease_clicked();
+    void on_increase_clicked();
+    void on_ok_clicked();
+    void on_number0_clicked();
+    void on_number1_clicked();
+    void on_number2_clicked();
+    void on_number3_clicked();
+    void on_number4_clicked();
+    void on_number5_clicked();
+    void on_number6_clicked();
+    void on_number7_clicked();
+    void on_number8_clicked();
+    void on_number9_clicked();
+    void on_numberDelete_clicked();
+    void on_numberClear_clicked();
+    void on_cancel_clicked();
+    void on_numberClear_pressed();
+    void on_numberClear_released();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_sendValue(int)
 
@@ -205,5 +237,11 @@ typedef char CustomTemp_ui_at_0x14[__builtin_offsetof(CustomTemp, ui) == 0x14 ? 
 typedef char CustomTemp_maxTemp_at_0x18[__builtin_offsetof(CustomTemp, m_maxTemp) == 0x18 ? 1 : -1];
 typedef char CustomTemp_minTemp_at_0x1c[__builtin_offsetof(CustomTemp, m_minTemp) == 0x1c ? 1 : -1];
 typedef char CustomTemp_curTemp_at_0x20[__builtin_offsetof(CustomTemp, m_curTemp) == 0x20 ? 1 : -1];
+
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_CUSTOMTEMP_H

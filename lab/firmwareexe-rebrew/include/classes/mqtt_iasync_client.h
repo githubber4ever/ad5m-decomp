@@ -1,6 +1,20 @@
 #ifndef REBREW_SCAFFOLD_MQTT_IASYNC_CLIENT_H
 #define REBREW_SCAFFOLD_MQTT_IASYNC_CLIENT_H
 
+// Canonical upstream order (third_party/paho.mqtt.cpp/src/mqtt/
+// iasync_client.h, slot positions verified against _ZTV below):
+// remove_token first, then the virtual destructor (D1/D0 @null),
+// then the remaining pure virtuals. This scaffold deliberately
+// declares no virtuals (documented below); never include it in a
+// TU that also includes the upstream header, or the two
+// mqtt::iasync_client declarations would collide. Choose one:
+//
+// #if defined(REBREW_USE_UPSTREAM_PAHO)
+// #include "mqtt/iasync_client.h"            // upstream (codegen)
+// #else
+// #include "classes/mqtt_iasync_client.h"    // ELF ground-truth record
+// #endif
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e60c) & vtable (_ZTV @ 0x0069e680)
 // _ZTV 164B .data.rel.ro (sec22, WEAK): offset-to-top 0, RTTI
 // _ZTIN4mqtt13iasync_clientE @0x69e60c (8B __class_type_info, name

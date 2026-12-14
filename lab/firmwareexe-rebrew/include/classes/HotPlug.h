@@ -38,6 +38,20 @@ public:
                          // deletes it @0xcd4c8; name per sibling)
     QString m_devName;   // +0x0c (QString slot; slot_mountfailed
                          // @0xcd4dc reads [this+0xc]; name per sibling)
+    HotPlug(QObject *parent = 0);
+    virtual ~HotPlug();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    void usbNotifyEvent(QString _t1, dev_action_t _t2, QString _t3);
+    void cameraNotifyEvent(dev_action_t _t1);
+    void emitUsbNotifyEvent(QString name, dev_action_t action);
+    void emitCameraNotifyEvent(dev_action_t action);
+    void slot_mountfailed();
+    void start();
+    void stop();
+    void StartSearchUdisk();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: usbNotifyEvent(QString,dev_action_t,QString)
     //   signal: cameraNotifyEvent(dev_action_t)
@@ -108,5 +122,11 @@ typedef char HotPlug_devName_at_0x0c[__builtin_offsetof(HotPlug, m_devName) == 0
 typedef char HotPlug_size_10[sizeof(HotPlug) == 0x10 ? 1 : -1];
 typedef char HotPlug_devAdd_zero[DEV_ADD == 0 ? 1 : -1];
 typedef char HotPlug_devRemove_one[DEV_REMOVE == 1 ? 1 : -1];
+
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_HOTPLUG_H

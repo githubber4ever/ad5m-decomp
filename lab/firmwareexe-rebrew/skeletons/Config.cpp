@@ -1,7 +1,9 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'Config.cpp'
  * Total: 202 funcs (49,422 B), unmatched: 19 funcs
  * (setFlashCloudAccount @0xf3bd0 and setManualEnvLock @0xf609c
- * pruned: RELOC-bound in src/firmwareexe/ff_batch10_small.cpp). */
+ * pruned: RELOC-bound in src/firmwareexe/ff_batch10_small.cpp).
+ * Bound remainder lives in src/firmwareexe/ff_batch8_config_get.cpp
+ * / ff_batch8_config_set.cpp. Inventory only. */
 
 // ADDRESS: 0x00036dec
 // SYMBOL: _GLOBAL__sub_I__ZN6Config17m_singletonConfigE

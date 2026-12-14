@@ -4,6 +4,13 @@
 #include <QtGui/QDialog>
 #include <QtCore/QString>
 
+// Constructor first argument (_ZN8PreBuildC1E18ShowFilesFromWhere7QString
+// P7QWidget @0x9affc; canonical ShowFileList.h enum, SHOW_FILES_LOCAL=1
+// attested in sibling bodies).
+enum ShowFilesFromWhere {
+    SHOW_FILES_LOCAL = 1
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d7918) & vtable (_ZTV @ 0x003d7928)
 class PreBuild : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d7648, super=QDialog)
@@ -25,8 +32,10 @@ public:
     // at +0x14 (str [r5,#20] @0x9b02c) after new Ui::PreBuild(0x6c)
     // @0x9b01c): explicit pads keep unattested slots at their
     // evidenced offsets; do not rename pads without binary evidence.
-    struct UiPreBuild;
-    UiPreBuild *ui;              // +0x14 (Ui::PreBuild*)
+    // Stock Ui type is Ui_PreBuild (_ZN11Ui_PreBuild7setupUiE
+    // @0xa0c60; canonical sibling ff_batch11_print_wifi.cpp member).
+    struct Ui_PreBuild;
+    Ui_PreBuild *ui;             // +0x14 (Ui_PreBuild*)
     uint8_t pad_18[4];           // +0x18 (unattested slot, sibling)
     QString m_filePath;          // +0x1c (sibling; sig_remove/
                                  // sig_copy(QString) payload)
@@ -35,6 +44,28 @@ public:
     uint8_t pad_2c[0x7c - 0x2c]; // +0x2c (unattested slots)
     bool m_bLevel;               // +0x7c (on_btnBoxLevel_clicked
                                  // @0x9a028 toggles; sibling)
+    PreBuild(ShowFilesFromWhere fromWhere, QString filePath, QWidget *parent = 0);
+    virtual ~PreBuild();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    void sig_print(QString file, bool level, int count);
+    void sig_remove(QString file);
+    void sig_copy(QString file);
+    void sig_endUncompress();
+    void on_print_clicked();
+    void on_close_clicked();
+    void on_remove_clicked();
+    void on_copy_clicked();
+    void slot_usbRemove();
+    void on_btnBoxLevel_clicked();
+    void on_boxLevel_clicked();
+    void initWidget();
+    void on_down_clicked();
+    void on_up_clicked();
+    void doEndUncompress();
+    void flashCopyButton(bool flag);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_print(QString,bool,int)
     //   signal: sig_remove(QString)
@@ -206,5 +237,11 @@ typedef char PreBuild_ui_at_0x14[__builtin_offsetof(PreBuild, ui) == 0x14 ? 1 : 
 typedef char PreBuild_filePath_at_0x1c[__builtin_offsetof(PreBuild, m_filePath) == 0x1c ? 1 : -1];
 typedef char PreBuild_count_at_0x28[__builtin_offsetof(PreBuild, m_count) == 0x28 ? 1 : -1];
 typedef char PreBuild_bLevel_at_0x7c[__builtin_offsetof(PreBuild, m_bLevel) == 0x7c ? 1 : -1];
+
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_PREBUILD_H

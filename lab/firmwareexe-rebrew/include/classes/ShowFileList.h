@@ -61,8 +61,10 @@ public:
     uint8_t pad_34[4];                    // +0x34
     QString m_curPath;                    // +0x38
     uint8_t pad_3c[4];                    // +0x3c
-    struct UiShowFileList;
-    UiShowFileList *ui;                   // +0x40 (Ui::ShowFileList*)
+    // Stock Ui type is Ui_ShowFileList (_ZN15Ui_ShowFileList7setupUiE
+    // @0x72d24; canonical sibling ff_batch11_print_wifi.cpp member).
+    struct Ui_ShowFileList;
+    Ui_ShowFileList *ui;                  // +0x40 (Ui_ShowFileList*)
     QPushButton *m_clickBtns[6];          // +0x44
     QWidget *m_bgFrames[6];               // +0x5c
     QCheckBox *m_checkBox[6];             // +0x74 (disableBox walk)
@@ -75,6 +77,43 @@ public:
     // @0x006a18f8, 4B OBJECT GLOBAL sec26 (.bss) = ShowFileList*
     // (.symtab-verified; zero-init, decl-only in this header).
     static ShowFileList *instShowFileList;
+    ShowFileList(ShowFilesFromWhere fromWhere, QWidget *parent = 0);
+    virtual ~ShowFileList();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    void sig_copySuccessful();
+    void sig_copyFail();
+    void sig_endUncompress();
+    void doEndUncompress();
+    void on_back_clicked();
+    void on_up_pressed();
+    void on_down_pressed();
+    void on_copyBtn_clicked();
+    void slot_click_btn_pressed();
+    void slot_click_btn_released();
+    void slot_click_btn_clicked();
+    void on_selectAllBtn_clicked();
+    void on_deleteBtn_clicked();
+    void slot_usbRemove();
+    void slot_copySuccessful();
+    void slot_copyFail();
+    void delayClose();
+    void on_listTime_clicked();
+    void on_listTime_pressed();
+    void on_listTime_released();
+    void on_listChara_clicked();
+    void on_listChara_pressed();
+    void on_listChara_released();
+    void on_select_clicked();
+    void preBuildPrint(QString file, bool level, int count);
+    void preBuildRemove(QString file);
+    void preBuildCopy(QString file);
+    void on_selectCancel_clicked();
+    void on_local_clicked();
+    void on_usb_clicked();
+    void initLocalFileWidget();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_copySuccessful()
     //   signal: sig_copyFail()
@@ -346,5 +385,11 @@ typedef char ShowFileList_curPath_at_0x38[__builtin_offsetof(ShowFileList, m_cur
 typedef char ShowFileList_sort_at_0xbc[__builtin_offsetof(ShowFileList, m_sortType) == 0xbc ? 1 : -1];
 typedef char ShowFileList_mode_at_0xd8[__builtin_offsetof(ShowFileList, m_bSelectMode) == 0xd8 ? 1 : -1];
 typedef char ShowFileList_size_dc[sizeof(ShowFileList) == 0xdc ? 1 : -1];
+
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_SHOWFILELIST_H

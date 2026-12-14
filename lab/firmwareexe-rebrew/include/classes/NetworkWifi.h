@@ -5,6 +5,8 @@
 #include <QtCore/QString>
 #include <QtCore/QTimer>
 #include <QtGui/QDialog>
+#include <QtGui/QTableWidgetItem>
+#include <string>
 
 // WIFINAMESPACE::Wifi/WiFiInfo element types (canonical
 // ff_batch11_print_wifi.cpp: WifiInfo sizeof 0x24 -- ssid
@@ -70,8 +72,11 @@ public:
     // @0xdd2b4, m_showList null store +0x80 @0xdd2d0,
     // m_connectState 0 store +0x84 @0xdd2f8 (closeKeyboard
     // @0xdc754 zeroes it). QDialog base ends +0x14.
-    struct UiNetworkWifi;
-    UiNetworkWifi *ui;          // +0x14 (Ui::NetworkWifi*)
+    // Stock Ui type is Ui_NetworkWifi (setupUi @0xe3acc; sibling
+    // ff_batch11_print_wifi.cpp spells the member Ui* with widgetPage
+    // at ui+0x14, ctor stores Ui* to [this+0x14] @0xdd062).
+    struct Ui_NetworkWifi;
+    Ui_NetworkWifi *ui;         // +0x14 (Ui_NetworkWifi*)
     uint8_t pad_18[0x24 - 0x18]; // +0x18 (two QString slots, kept pad)
     int m_wifiStationStatusCache; // +0x24 (was m_field24; int)
     uint8_t pad_28[0x3c - 0x28]; // +0x28 (scan-list head, kept pad)
@@ -90,6 +95,36 @@ public:
     int m_pageCount;            // +0x7c
     QList<WIFINAMESPACE::WifiInfo *> m_showList; // +0x80
     int m_connectState;         // +0x84 (sizeof = 0x88)
+    NetworkWifi(QWidget *parent = 0);
+    virtual ~NetworkWifi();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    void sig_hideOneLableDialog();
+    void closeOneLabelDialog();
+    void openOneLabelDialog(QString text);
+    void closeKeyboard();
+    void enableSwitch();
+    void changeUIForWIFIConnected(QString text);
+    void changeUIForWIFIConnectFailed(QString text);
+    void changeUIForWIFIDisconnect();
+    void changeUIForWIFIConnecting();
+    void getInitWIFIList();
+    void itemClicked(QTableWidgetItem *_t1);
+    void itemDoClicked(QTableWidgetItem *_t1);
+    void itemDoubleClicked(QTableWidgetItem *_t1);
+    void on_down_pressed();
+    void on_up_pressed();
+    void on_switchWifi_clicked();
+    void receiveData(QString text);
+    void handleReceiveData();
+    void timerOut();
+    void hideOneLableDialog();
+    void connectedEapWifi();
+    void startSearchWifi();
+    void getWifiScanResult(int _t1);
+    void trim(const std::string &s);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_hideOneLableDialog()
 
@@ -292,5 +327,11 @@ typedef char NetworkWifi_timer_at_0x60[__builtin_offsetof(NetworkWifi, m_wifiTim
 typedef char NetworkWifi_wifi_at_0x64[__builtin_offsetof(NetworkWifi, m_wifi) == 0x64 ? 1 : -1];
 typedef char NetworkWifi_state_at_0x84[__builtin_offsetof(NetworkWifi, m_connectState) == 0x84 ? 1 : -1];
 typedef char NetworkWifi_size_88[sizeof(NetworkWifi) == 0x88 ? 1 : -1];
+
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_NETWORKWIFI_H
