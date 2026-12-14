@@ -58,8 +58,14 @@ public:
 
 class CommServer {
 public:
+    // Canonical enumerators per ffsdk.cpp / ff_batch8_ffsdk.cpp /
+    // ff_batch8_ffsdk2.cpp / ff_batch10_o0_sdk.cpp: MODE_CMD=0
+    // (ctor 0x2724f0 stores 0 at +0x04; mode()==MODE_CMD there) /
+    // MODE_DATA=1 (setMode(MODE_DATA) there). Former MODE_NONE
+    // named the same 0 slot.
     enum CommMode {
-        MODE_NONE = 0
+        MODE_CMD = 0,
+        MODE_DATA = 1
     };
     class CommListener;
 
@@ -85,7 +91,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x002724f0
 // SYMBOL: _ZN5ffsdk10CommServerC1Ev
 ffsdk::CommServer::CommServer()
-    : m_mode(MODE_NONE), m_mutex(new Mutex()), m_listener(0)
+    : m_mode(MODE_CMD), m_mutex(new Mutex()), m_listener(0)
 {
 }
 

@@ -760,11 +760,14 @@ private:
 
 class OssResult {
 public:
+    // Stock _ZTVN12AlibabaCloud3OSS9OssResultE 16B @0x3c0498
+    // (.rodata, WEAK): [0, _ZTI@0x3c02ec, D1@0x1d0a04,
+    // D0@0x1d0d70] = concrete virtual ~dtor only.
+    virtual ~OssResult();
     bool ParseDone();
     const std::string &RequestId() const;
 private:
-    uint8_t pad0_[0x4];
-    bool m_parseDone;
+    bool m_parseDone; // +0x04
     uint8_t pad1_[0x3];
     std::string m_requestId;
 };
@@ -803,6 +806,19 @@ private:
 
 class OutputFormat {
 public:
+    // Stock _ZTVN12AlibabaCloud3OSS12OutputFormatE 28B @0x69e490
+    // (.data.rel.ro): [0, _ZTI@0x69e4c4, 0, 0, validate@0x36a238,
+    // pure, pure] = pure ~dtor + validate() const (returns int 0,
+    // by-value, _ZNK...8validateEv @0x36a238) + pure toXML()/Type()
+    // (return-by-value string, sret in r0 / this in r1 in CSV
+    // overrides @0x36a3c8/@0x36a38c; canonical
+    // lib_batch9_oss_dtors_pic.cpp spells return-by-ref _M& —
+    // same 8B slot size, mangling differs, no call here).
+    // Accessors below are non-virtual in stock (_ZNK... symbols).
+    virtual ~OutputFormat() = 0;
+    virtual int validate() const;
+    virtual std::string toXML() const = 0;
+    virtual std::string Type() const = 0;
     void setEnablePayloadCrc(bool v);
     void setKeepAllColumns(bool v);
     void setOutputHeader(bool v);
@@ -812,8 +828,7 @@ public:
     bool EnablePayloadCrc() const;
     bool OutputHeader() const;
 private:
-    uint8_t pad0_[0x4];
-    bool m_keepAllColumns;
+    bool m_keepAllColumns; // +0x04
     bool m_outputRawData;
     bool m_enablePayloadCrc;
     bool m_outputHeader;
@@ -898,13 +913,24 @@ private:
 // (IOStreamFactorySR/TransferProgressSR defined there).
 class ServiceRequest {
 public:
+    // Stock _ZTV 28B @0x3c0478 (.rodata, WEAK): [0, _ZTI@0x3c02bc,
+    // pure,pure,pure,pure,pure] = pure ~dtor + pure
+    // Headers/Parameters/Body (canonical lib_batch9_oss_methods.cpp:
+    // return-by-value, hidden sret in r0 / this in r1; _ZTI 8B
+    // @0x3c02bc -> _ZTVSt13... _class_type_info). Declaring them
+    // (abstract) emits the 28B vtable shape instead of a pad-emulated
+    // vptr; accessors below are non-virtual in stock (separate
+    // _ZNK... symbols), so offsets unchanged.
+    virtual ~ServiceRequest() = 0;
+    virtual HeaderCollectionMeta Headers() const = 0;
+    virtual HeaderCollectionMeta Parameters() const = 0;
+    virtual std::shared_ptr<std::iostream> Body() const = 0;
     void setFlags(int v);
     void setPath(const std::string &v);
     int Flags() const;
     const IOStreamFactorySR &ResponseStreamFactory() const;
     const TransferProgressSR &TransferProgress() const;
 private:
-    uint8_t pad0_[0x4];
     int m_flags;                    // +0x04
     std::string m_path;             // +0x08
     IOStreamFactorySR m_responseStreamFactory; // +0x0c (16B -> +0x1c)
@@ -919,13 +945,17 @@ private:
 // mistyped both members.
 class ServiceResult {
 public:
+    // Stock _ZTVN12AlibabaCloud3OSS13ServiceResultE 16B @0x69d9d0
+    // (.data.rel.ro, WEAK): [0, _ZTI@0x69dc44, D1@0x315d08,
+    // D0@0x315d5c] = concrete virtual ~dtor only (canonical
+    // lib_batch9_oss_dtors_pic.cpp); accessors non-virtual here.
+    virtual ~ServiceResult();
     void setResponseCode(int v);
     void setRequestId(const std::string &v);
     const std::string &RequestId() const;
     const std::shared_ptr<std::iostream> &payload() const;
     const HeaderCollectionMeta &headerCollection() const;
 private:
-    uint8_t pad0_[0x4]; // vptr
     std::string m_requestId; // +0x04
     std::shared_ptr<std::iostream> m_payload; // +0x08 (8B)
     HeaderCollectionMeta m_headerCollection; // +0x10 (24B -> +0x28)
@@ -942,16 +972,19 @@ private:
 
 // type() @0x3501ac loads the word at +0x04; version() @0x3501c4
 // returns this+0x0c (lib_batch8_oss_sdk.cpp Signer strings at
-// +0x08/+0x0c) and Signer is polymorphic (sibling
-// lib_batch9_oss_dtors_pic.cpp vtable): vptr +0x00, type enum
-// word +0x04, name/version strings +0x08/+0x0c. Declaring no
-// virtuals here keeps this TU's type() codegen identical;
-// the vptr word was the former pad0_[0x4].
+// +0x08/+0x0c). Stock _ZTVN12AlibabaCloud3OSS6SignerE 20B
+// @0x69e188 (.data.rel.ro): [0, _ZTI@0x69e19c, 0, 0, pure] =
+// pure ~dtor + pure generate(const string&,const string&) const
+// (canonical lib_batch9_oss_dtors_pic.cpp); _ZTI 8B @0x69e19c
+// -> _ZTS @0x624ce0. vptr +0x00, type word +0x04, name/version
+// strings +0x08/+0x0c; declaring the pure slots emits the stock
+// vtable shape instead of a pad-emulated vptr.
 class Signer {
 public:
+    virtual ~Signer() = 0;
+    virtual void generate(const std::string &, const std::string &) const = 0;
     uint32_t type() const;
 private:
-    uint8_t pad0_[0x4]; // vptr
     uint32_t m_type;    // +0x04
     std::string m_name;    // +0x08 (lib_batch8_oss_sdk.cpp)
     std::string m_version; // +0x0c (lib_batch8_oss_sdk.cpp)
