@@ -54,13 +54,33 @@ typedef struct RTMP {
     // Link timeout is the +0x418c slot below).
     int m_inChunkSize;          // +0x00 (RTMP_Init stores 128)
     int m_outChunkSize;         // +0x04 (RTMP_Init stores 128)
-    uint8_t pad0[0x0c];
+    // Head @+0x08..+0x14 carved per canonical lib_batch7_rtmp.c RTMP
+    // (upstream rtmp.h; offset pins there verified RELOC). Types are
+    // plain int/uint32 words: no accessor in this TU touches them, so
+    // spelling is offset-identical and RTMP_Init codegen unchanged.
+    int m_nBWCheckCounter;      // +0x08
+    int m_nBytesIn;             // +0x0c
+    int m_nBytesInSent;         // +0x10
     int m_nBufferMS;            // +0x14
-    uint8_t pad1[0x14];
+    int m_stream_id;            // +0x18
+    int m_mediaChannel;         // +0x1c
+    uint32_t m_mediaStamp;      // +0x20
+    uint32_t m_pauseStamp;      // +0x24
+    int m_pausing;              // +0x28
     int m_nServerBW;            // +0x2c (RTMP_Init stores 2500000)
     int m_nClientBW;            // +0x30 (RTMP_Init stores 2500000)
     uint8_t m_nClientBW2;       // +0x34 (RTMP_Init stores 2 @0x24bc1e)
-    uint8_t pad1b[0x23];
+    uint8_t m_bPlaying;         // +0x35
+    uint8_t m_bSendEncoding;    // +0x36
+    uint8_t m_bSendCounter;     // +0x37
+    int m_numInvokes;           // +0x38
+    int m_numCalls;             // +0x3c
+    void *m_methodCalls;        // +0x40 (upstream RTMP_METHOD*; 4B slot)
+    int m_channelsAllocatedIn;  // +0x44
+    int m_channelsAllocatedOut; // +0x48
+    void *m_vecChannelsIn;      // +0x4c (upstream RTMPPacket**; 4B slot)
+    void *m_vecChannelsOut;     // +0x50
+    int *m_channelTimestamp;    // +0x54
     // Upstream librtmp rtmp.h double quartet @+0x58..+0x78, per the
     // canonical lib_batch7_rtmp.c RTMP spelling (m_fAudioCodecs/
     // m_fVideoCodecs/m_fEncoding/m_fDuration). Stock RTMP_Init
@@ -71,15 +91,37 @@ typedef struct RTMP {
     double m_fVideoCodecs;      // +0x60 (RTMP_Init stores 252.0)
     double m_fEncoding;         // +0x68 (pad1c slot; untouched by RTMP_Init)
     double m_fDuration;         // +0x70
-    uint8_t pad2[0x68];
-    // RTMPSockBuf sb_socket @+0xe0 (lib_batch7_rtmp.c RTMPSockBuf;
+    // +0x78..+0xe0 carved per canonical lib_batch7_rtmp.c RTMP
+    // (m_msgCounter/m_polling/m_resplen/m_unackd + m_clientID AVal
+    // 8B @+0x88, m_read 48B @+0x90, m_write 32B @+0xc0). m_read/
+    // m_write sub-struct types are not spelled here (this TU touches
+    // only m_sb_socket/m_sb_timedout inside m_sb); byte spans only,
+    // so offsets of every accessed slot are unchanged.
+    int m_msgCounter;           // +0x78
+    int m_polling;              // +0x7c
+    int m_resplen;              // +0x80
+    int m_unackd;               // +0x84
+    uint8_t m_clientID[8];      // +0x88 (upstream AVal: av_val+av_len)
+    uint8_t m_read[48];         // +0x90 (upstream RTMP_READ)
+    uint8_t m_write[32];        // +0xc0 (upstream RTMPPacket)
+    // RTMPSockBuf m_sb @+0xe0 (lib_batch7_rtmp.c RTMPSockBuf:
+    // sb_socket/sb_size/sb_start/sb_buf[16384]/sb_timedout/sb_ssl;
     // inlined here, see header). sb_timedout @+0x40ec is the
-    // RTMPSockBuf sb_buf[16384] tail slot (SockBuf @+0xe0:
-    // socket/size/start + buf[16384] -> timedout @+0x400c rel).
-    int m_sb_socket;            // +0xe0 (RTMPSockBuf sb_socket)
-    uint8_t pad3[0x4008];
-    int m_sb_timedout;          // +0x40ec (RTMPSockBuf sb_timedout)
-    uint8_t pad4[0x94];
+    // sb_buf[16384] tail slot (SockBuf @+0xe0: socket/size/start +
+    // buf[16384] -> timedout @+0x400c rel). Fields carved with
+    // canonical names; byte spans identical to the former pads.
+    int m_sb_socket;            // +0xe0 (m_sb.sb_socket)
+    int m_sb_size;              // +0xe4 (m_sb.sb_size)
+    char *m_sb_start;           // +0xe8 (m_sb.sb_start)
+    char m_sb_buf[16384];       // +0xec (m_sb.sb_buf)
+    int m_sb_timedout;          // +0x40ec (m_sb.sb_timedout)
+    void *m_sb_ssl;             // +0x40f0 (m_sb.sb_ssl)
+    // Link head @+0x40f4..+0x4184 (lib_batch7_rtmp.c RTMP_LNK:
+    // 15 AVal strings @Link+0x00..+0x78, AMFObject extras @+0x78,
+    // edepth/seekTime/stopTime/lFlags @+0x80..+0x90). No accessor in
+    // this TU touches the head, so it stays one byte span (named per
+    // upstream, not subdivided without a caller here).
+    uint8_t m_link_head[0x4184 - 0x40f4];
     // RTMP_LNK tail @+0x40f4 (lib_batch7_rtmp.c RTMP_LNK, upstream
     // rtmp.h): swfAge @Link+0x90, protocol @Link+0x94, timeout
     // @Link+0x98. Stock RTMP_Init stores 30 @+0x4184/+0x418c; the

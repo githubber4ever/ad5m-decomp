@@ -92,9 +92,17 @@ private:
     _S key;
     _S filePath;
     _S mtime;
-    uint8_t p0_[20];
+    // +0x14..+0x28 carved per lib_batch9_oss_dtors.cpp DownloadRecord
+    // (D1 @0x3164bc: m_size_/m_partSize_ uint64 @+0x18/+0x20 trivial,
+    // m_parts_ @+0x28, m_md5Sum_ @+0x34). 8B words for the uint64 pair
+    // (align 4 in dtors TU via pad0_[4] @+0x14), range pair @+0x2c
+    // (dtors m_rangeStart_/m_rangeEnd_ @+0x38/+0x40 past md5Sum tail
+    // omitted here: ctor touches only through md5Sum).
+    uint8_t p0_[4];
+    uint64_t m_size_;     // +0x18
+    uint64_t m_partSize_; // +0x20
     _M parts; // PartRecordList (vector) per ResumableDownloader.h
-    uint8_t p1_[8];
+    uint8_t p1_[8]; // +0x2c..+0x34 (rangeStart/rangeEnd per dtors TU)
     _S md5Sum;
 };
 // ADDRESS: FIRMWAREEXE 0x00316464
@@ -117,7 +125,11 @@ private:
     _S bucket;
     _S key;
     _S mtime;
-    uint8_t p0_[20];
+    // Per lib_batch9_oss_dtors.cpp MultiCopyRecord (D1 @0x31666c:
+    // m_size_/m_partSize_ uint64 @+0x20/+0x28, m_md5Sum_ @+0x30).
+    uint8_t p0_[4];
+    uint64_t m_size_;     // +0x20
+    uint64_t m_partSize_; // +0x28
     _S md5Sum;
 };
 // ADDRESS: FIRMWAREEXE 0x0031660c
@@ -189,7 +201,10 @@ private:
     _S bucket;
     _S key;
     _S mtime;
-    uint8_t p0_[16];
+    // Per lib_batch9_oss_dtors.cpp UploadRecord (D1 @0x316d44:
+    // m_size_/m_partSize_ uint64 @+0x18/+0x20, m_md5Sum_ @+0x28).
+    uint64_t m_size_;     // +0x18
+    uint64_t m_partSize_; // +0x20
     _S md5Sum;
 };
 // ADDRESS: FIRMWAREEXE 0x0032557c
@@ -256,14 +271,19 @@ private:
     _S id_;
     _S prefix_;
     uint32_t status_; // +0x08 RuleStatus
+    // Pads carved per lib_batch9_oss_dtors.cpp LifecycleRule (D1
+    // @0x31c9f4: expiration +0x0c LifeCycleExpiration 8B, transitions
+    // +0x14, abortMultipartUpload expiration +0x20, tags +0x28,
+    // expiredDeleteMarker bool +0x34). _M heads keep ctor codegen;
+    // 8B expiration spans are _M head + 4B tail pad (p0_/p2_).
     _M expiration_;
     uint8_t p0_[4];
     _M transitionList_;
-    uint8_t p1_[8];
+    uint8_t p1_[8]; // +0x18..+0x20 (transitionList sub-object span)
     _M abortMultipartUpload_;
     uint8_t p2_[4];
     _M tagSet_;
-    uint8_t p3_[8];
+    uint8_t p3_[8]; // +0x2c..+0x34 (tagSet sub-object span)
     uint8_t expiredObjectDeleteMarker_; // +0x34 bool
     uint8_t p4_[3];
     _M noncurrentVersionExpiration_;
@@ -334,9 +354,13 @@ private:
     _S id_; // +0x00
     uint8_t isEnabled_; // +0x04 bool
     uint8_t p0_[3];
+    // filter_/destination_ per lib_batch9_oss_methods.cpp
+    // InventoryConfiguration (m_filter @+0x08 4B, m_destination
+    // @+0x0c 0x20 -> +0x2c). _M heads here: ctor emits only their
+    // head calls in this TU's trimmed spelling (see class comment).
     _M filter_;
     _M destination_;
-    uint8_t p1_[28];
+    uint8_t p1_[28]; // +0x10..+0x2c (destination sub-object tail)
     uint32_t schedule_;
     uint32_t includedObjectVersions_;
     _M optionalFields_;
@@ -375,7 +399,11 @@ private:
     _S lastModified_;
     _S storageClass_;
     _S type_;
-    uint8_t p0_[12];
+    // Per lib_batch9_oss_dtors.cpp ObjectVersionSummary (D1
+    // @0x31e3f0: m_size_ int64 @+0x18, m_isLatest_ bool @+0x20).
+    int64_t m_size_;       // +0x18 (int64 per dtors TU)
+    bool m_isLatest_;      // +0x20
+    uint8_t p0_[3];        // +0x21..+0x23 tail pad
     Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x0036215c
@@ -393,7 +421,10 @@ private:
     _S key_;
     _S versionid_;
     _S lastModified_;
-    uint8_t p0_[4];
+    // Per lib_batch9_oss_dtors.cpp DeleteMarkerSummary (D1
+    // @0x31e4a0: m_isLatest_ bool @+0x0c).
+    bool m_isLatest_; // +0x0c
+    uint8_t p0_[3];   // +0x0d..+0x0f tail pad
     Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x003621b4
@@ -412,7 +443,7 @@ public:
 private:
     _S key_;
     _S eTag_;
-    uint8_t p0_[8];
+    int64_t m_size_; // +0x08 (lib_batch9_oss_dtors.cpp ObjectSummary, D1 @0x2ee6d0)
     _S lastModified_;
     _S storageClass_;
     _S type_;

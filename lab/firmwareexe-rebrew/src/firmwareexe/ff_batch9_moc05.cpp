@@ -73,11 +73,24 @@ public:
 // QDialog::qt_metacall chain would change. Slot order below is the
 // qt_static_metacall case order 0..2 (0x0026cef0/.part.0 + 0x0026cf08).
 class QTextEdit;
+class QWidget;
+class QLabel;
+class QToolButton;
 struct UiUpdateFirmware {
     // Canonical per ff_batch7_ui.cpp UiUpdateFirmware (sole owner
-    // UpdateFirmwareDialog @0x1804e8): pad_00[0x18] before the
-    // description slot; uint8_t spelling matches the canonical TU.
-    uint8_t pad_00[0x18];
+    // UpdateFirmwareDialog @0x1804e8): setupUi @0x180b0c stores in
+    // order widget/+0x00 (QWidget), title/+0x04 (QLabel), cancel/+0x08
+    // (QToolButton), ok/+0x0c, label/+0x10, records/+0x14, then
+    // description/+0x18 (setDescription @0x001804e8 ldr [ui,#0x18]).
+    // Pointer spellings only; not accessed in this TU, so the moc
+    // bodies below keep identical codegen (former pad_00[0x18] hid
+    // the five preceding evidenced slots).
+    QWidget *widget;        // +0x00 "widget"
+    QLabel *title;          // +0x04 "title"
+    QToolButton *cancel;    // +0x08 "cancel"
+    QToolButton *ok;        // +0x0c "ok"
+    QLabel *label;          // +0x10 "label"
+    QLabel *records;        // +0x14 "records"
     QTextEdit *description; // +0x18 (canonical per ff_batch7_ui.cpp UiUpdateFirmware::description, setupUi @0x180b0c; setDescription @0x001804e8 ldr [ui,#0x18]; not accessed here)
 };
 class UpdateFirmwareDialog : public QDialog {

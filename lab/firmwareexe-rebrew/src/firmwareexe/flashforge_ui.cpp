@@ -256,13 +256,18 @@ class MoreInfo {
 public:
     uint8_t pad0[0x14];
     Ui_MoreInfo *ui; // +0x14
-    uint8_t pad1[0x1d - 0x18];
+    // +0x18/+0x1c carved per canonical ff_batch11_moreinfo.cpp
+    // MoreInfo (0x8e1ee ldrb [r0,#0x1c] chamber-fan toggle; ctor
+    // strb 1 [r4,#0x1c] @0x92f5c). Pointer/bool spelling only;
+    // no member is accessed in this TU, offsets unchanged.
+    void *m_serial;      // +0x18 (SerialObject* there)
+    bool m_chamberFanOn; // +0x1c
     bool m_extruderHeaterFanOff; // +0x1d (ff_batch11_moreinfo.cpp)
     bool m_testPin;              // +0x1e
     bool m_filter0Fan;           // +0x1f
     bool m_filter1Fan;           // +0x20
     bool m_pcbFanOn;             // +0x21
-    uint8_t pad2;                // +0x22 (no accessor evidences a name; kept per ff_batch11_moreinfo.cpp pad_22)
+    bool m_field22;            // +0x22 (ctor strb 0 @0x92f6a; ff_batch11_moreinfo.cpp spells m_field22, unnamed)
     bool m_xyStop;   // +0x23
     bool m_zStop;    // +0x24
 
@@ -388,7 +393,13 @@ public:
     virtual void customEvent(QEvent *);
     virtual void connectNotify(const char *);
     virtual void disconnectNotify(const char *);
-    uint8_t pad0[0xa4]; // +0x04..+0xa8 (vptr at +0)
+    // Head + members carved per canonical ff_batch9_dtors_extra.cpp
+    // Serial (QObject head vptr@+0/d_ptr@+0x04, m_fd@+0x08 evidenced
+    // by tcflush ldr [r0,#8] @0xb2eac, m_shutDown@+0xa8). Spellings
+    // only between accessed slots; setShutDown stores +0xa8, unchanged.
+    uint8_t pad_head[0x04]; // +0x04..+0x08 (d_ptr; vptr occupies +0x00)
+    int m_fd;               // +0x08
+    uint8_t pad_mid[0xa8 - 0x0c];
     int m_shutDown;     // +0xa8
 
     void setShutDown(bool flag);
@@ -493,7 +504,12 @@ struct Ui_Print {
 
 class Print {
 public:
-    uint8_t pad0[0x2c];
+    // +0x14 carved per canonical print_ui.cpp/ff_batch11_print_wifi.cpp
+    // Print (m_recoveryTimer QTimer* @+0x14, ui @+0x2c). Pointer
+    // spelling only; not accessed in this TU, offsets unchanged.
+    uint8_t pad0[0x14];
+    void *m_recoveryTimer; // +0x14 (QTimer* there)
+    uint8_t pad1a[0x2c - 0x18];
     Ui_Print *ui;       // +0x2c
     uint8_t pad1[0xd0];
     int m_progressValue;// +0x100
@@ -675,7 +691,13 @@ struct Ui_UpdateMainDialog {
     QWidgetBase *btnUpdateForce; // +0x18
     QWidgetBase *btnLogs;       // +0x1c
     QWidgetBase *widgetComplete; // +0x20 "widgetComplete" (was w_20)
-    uint8_t pad_24[0x34 - 0x24];
+    // +0x24..+0x34 carved per canonical ff_batch11_dialogs.cpp
+    // Ui::UpdateMainDialog (setupUi @0x183844: title/restart/
+    // completeTip/icon objectNames). Not accessed in this TU.
+    QWidgetBase *title;        // +0x24 "title"
+    QWidgetBase *restart;      // +0x28 "restart"
+    QWidgetBase *completeTip;  // +0x2c "completeTip"
+    QWidgetBase *icon;         // +0x30 "icon"
     QWidgetBase *widgetSearch;  // +0x34
 };
 
