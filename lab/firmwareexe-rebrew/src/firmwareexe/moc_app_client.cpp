@@ -164,8 +164,15 @@ enum Icon_Type { Icon_Type_Error = 1, Icon_Type_Success = 2 };
 // id,action/zoffset,speed,chamber,coolling/ret/
 // ,isLocalPrint,isPrintNow,isLevel for cloudstartprint p2..p4/
 // sliceTaskId,queueNumber/sliceTaskId/queueNumber/progress/
-// sliceTaskId/status. Empty-name params (,, / '' in meta) keep
-// _tN. Renames are codegen-neutral (names only; mangling uses types).
+// sliceTaskId/status. Where that meta string is empty/comma-only
+// (idx 22-25,40,41,53) the canonical caller spellings below win:
+// val (app_client.cpp sig_cloudDownloadProgressValue decl + emit
+// caller), a/b/flag + icon/msg + a/b (ff_batch11_serial_app.cpp
+// AppClient/FlashClient/PolarClient decls and emit callers;
+// ff_batch11_qt_core.cpp icon/msg). Params still _tN (cloudstartprint
+// QString p1, privateNoticeMsg, sig_excludeObjectsCmd) are unnamed
+// in meta and in every canonical caller found. Renames are
+// codegen-neutral (names only; mangling uses types).
 class AppClient : public QObject {
 public:
     static const QMetaObject staticMetaObject;
@@ -191,9 +198,9 @@ public:
     void emitLocalFileUpdate();
     void emitUpdateDetail();
     void sig_cloudDownloadProgressClose();
-    void sig_cloudDownloadProgressValue(int _t1);
-    void sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3);
-    void sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2);
+    void sig_cloudDownloadProgressValue(int val);
+    void sig_cloudDownloadProgressShow(QString a, QString b, bool flag);
+    void sig_cloudDownloadErrorDialogShow(Icon_Type icon, QString msg);
     void sig_cloudstartprint(QString _t1, bool isLocalPrint, bool isPrintNow, bool isLevel);
     void sig_DownloadUserSuccess();
     void sig_DownloadUserFail();
@@ -209,7 +216,7 @@ public:
     void tellMainConnect();
     void tellMainNimLoginFailed();
     void tellMainRegTimeOut();
-    void systemNoticeMsg(QString _t1, QString _t2);
+    void systemNoticeMsg(QString a, QString b);
     void privateNoticeMsg(QString _t1, QString _t2, QString _t3);
     void sigConnectLost();
     void emitCloudSliceQueueStart(std::string sliceTaskId, int queueNumber);
@@ -416,23 +423,23 @@ void AppClient::sig_cloudDownloadProgressClose()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e440
-void AppClient::sig_cloudDownloadProgressValue(int _t1)
+void AppClient::sig_cloudDownloadProgressValue(int val)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&val)) };
     QMetaObject::activate(this, &staticMetaObject, 22, _a);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e464
-void AppClient::sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3)
+void AppClient::sig_cloudDownloadProgressShow(QString a, QString b, bool flag)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&a)), const_cast<void*>(reinterpret_cast<const void*>(&b)), const_cast<void*>(reinterpret_cast<const void*>(&flag)) };
     QMetaObject::activate(this, &staticMetaObject, 23, _a);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e490
-void AppClient::sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2)
+void AppClient::sig_cloudDownloadErrorDialogShow(Icon_Type icon, QString msg)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&icon)), const_cast<void*>(reinterpret_cast<const void*>(&msg)) };
     QMetaObject::activate(this, &staticMetaObject, 24, _a);
 }
 
@@ -529,9 +536,9 @@ void AppClient::tellMainRegTimeOut()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e5e0
-void AppClient::systemNoticeMsg(QString _t1, QString _t2)
+void AppClient::systemNoticeMsg(QString a, QString b)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&a)), const_cast<void*>(reinterpret_cast<const void*>(&b)) };
     QMetaObject::activate(this, &staticMetaObject, 40, _a);
 }
 

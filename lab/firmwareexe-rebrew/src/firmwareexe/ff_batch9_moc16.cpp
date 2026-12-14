@@ -110,7 +110,9 @@ public:
     static DrawWidget *instDrawWidget;
     // Layout in the real hierarchy (QDialog base 0x14B; sizeof 0x30,
     // operator new 48 @0x131e22). This TU's stub hierarchy is 8B
-    // (vptr + d_ptr), so pad_08 lands ui at the real +0x14 exactly as
+    // (vptr + d_ptr), so pad_08 (the 0x0cB of base-class storage
+    // absent from this stub hierarchy: QWidget/QDialog state to
+    // +0x14) lands ui at the real +0x14 exactly as
     // ff_batch11_print_wifi.cpp (pad_14 after its 0x14 real base).
     // None of these fields is accessed by the metacall functions
     // below; declaring them does not affect the vtable or codegen.

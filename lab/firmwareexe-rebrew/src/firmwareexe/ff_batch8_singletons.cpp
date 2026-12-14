@@ -176,8 +176,15 @@ public:
     // m_shotThreadMutex (+0x80): MutexLocker(&this+0x80) in
     // startShotPictureThread @0x231a08 guarding the +0x9b flag
     // (checked @0x231a18, set 1 @0x231bf2 before thread spawn).
-    // +0x08/+0x50 Mutexes have no locker in any CameraFacade
-    // method (ctor/D1 only); they stay pad_mtx0/pad_mtx3.
+    // +0x08/+0x50 Mutexes have no locker in any CameraFacade method
+    // (verified: no `add.w r?,this,#0x08/#0x50` locker in any of the
+    // 15 CameraFacade methods in firmwareExe; ctor/D1 only, cf.
+    // ff_batch9_final_o2.cpp pad_mtx2/pad_mtx5 same slots). No binary
+    // evidence names them, so they stay pad_mtx0/pad_mtx3 per the
+    // no-guess rule; types/offsets are the verified part (24B
+    // ffsdk::Mutex at +0x08/+0x50, ctor @0x230e76/@0x230e94, D1
+    // reverse-order dtors). The named neighbours m_shotMutex/
+    // m_shotThreadMutex (this file) cover the other four slots.
     // Total sizeof stays 0xa0 (ff_batch11_mainwindow.cpp /
     // ff_batch11_dialogs.cpp pad[0xa0-sizeof(QObject)]).
     ffsdk::Mutex pad_mtx0;         // +0x08 (unnamed Mutex slot)
