@@ -13,6 +13,13 @@ public:
     // vtable slots 0-4 (_ZTV12CancelDialog @0x3e7678 264B: D1==D2
     // alias @0x253df8 (416B), D0 @0x253fa0 (18B)).
     static const QMetaObject staticMetaObject; // _ZN12CancelDialog16staticMetaObjectE @0x3e75b8 16B .rodata
+    // Singleton _ZN12CancelDialog16instCancelDialogE @0x6a2560,
+    // 4B OBJECT GLOBAL sec26 (.bss) = CancelDialog* (zero-init;
+    // canonical print_ui.cpp). ExtraData
+    // _ZN12CancelDialog25staticMetaObjectExtraDataE @0x3e7780 8B
+    // .rodata; stringdata _ZL31qt_meta_stringdata_CancelDialog
+    // @0x3e75c8 46B .rodata.
+    static CancelDialog *instCancelDialog;
     void sig_close();
     void on_close_clicked();
     ~CancelDialog();

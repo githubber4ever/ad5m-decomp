@@ -1,3 +1,15 @@
+// .symtab evidence (no code in this skeleton): singleton
+// _ZN20UpdateFirmwareDialog24instUpdateFirmwareDialogE @0x6a21b0
+// 4B OBJECT GLOBAL sec26 (.bss) = UpdateFirmwareDialog*
+// (zero-init; declared in UpdateFirmwareDialog.h).
+// _ZTV20UpdateFirmwareDialog @0x3df9e0 264B OBJECT GLOBAL .rodata,
+// _ZTI20UpdateFirmwareDialog @0x3df9d0 12B .rodata;
+// staticMetaObject @0x3df8d8 16B .rodata;
+// qt_meta_stringdata_UpdateFirmwareDialog @0x3df8e8 85B,
+// qt_meta_data_UpdateFirmwareDialog @0x3df940 120B (rev6,
+// methodCount 3, slots on_ok_clicked/on_forceUpgrade_clicked/
+// on_cancel_clicked); ExtraData @0x3dfae8 8B .rodata.
+
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_updateFirmwareDialog.cpp'
  * Total: 6 funcs (188 B), unmatched: 1 funcs */
 

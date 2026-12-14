@@ -3,8 +3,10 @@
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003c6498) & vtable (_ZTV @ 0x00000000)
 // _ZTIZN10OrcaServer12doOrcaServerEvEUlRKN7httplib7RequestERNS0_8ResponseEE0_
-// @0x3c6498 (8B OBJECT GLOBAL .rodata): {vtable-for-__si_class_type_info
-// @0x6a1360, _ZTS...EE0_ @0x3c70c8}. No _ZTV* symbol exists for this
+// @0x3c6498 (8B OBJECT LOCAL .rodata): {vtable-for-__si_class_type_info
+// @0x6a1508 (word +8 of _ZTVN10__cxxabiv120__si_class_type_infoE
+// @0x6a1500), _ZTSZN10OrcaServer12doOrcaServerEvEUlRKN7httplib7RequestERNS0_8ResponseEE0_
+// @0x3c70c8 (73B OBJECT LOCAL .rodata)}. No _ZTV* symbol exists for this
 // lambda (0x0 above is correct): GNU lambda closures are non-polymorphic
 // per-lambda types with no vtable, only _ZTI/_ZTS (cf. #1 @0x3c6490,
 // #3 @0x3c64a0). "Response&" (EE0_) vs the EE2_ ContentReader overload

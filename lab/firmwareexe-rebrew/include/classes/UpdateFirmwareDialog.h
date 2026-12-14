@@ -14,6 +14,15 @@ public:
     // vtable slots 0-4 (_ZTV20UpdateFirmwareDialog @0x3df9e0 264B:
     // D1==D2 alias @0x180540 (564B), D0 @0x18077c (18B)).
     static const QMetaObject staticMetaObject; // _ZN20UpdateFirmwareDialog16staticMetaObjectE @0x3df8d8 16B .rodata
+    // Singleton _ZN20UpdateFirmwareDialog24instUpdateFirmwareDialogE
+    // @0x6a21b0, 4B OBJECT GLOBAL sec26 (.bss) =
+    // UpdateFirmwareDialog* (zero-init; moc skeleton evidence:
+    // _GLOBAL__sub_I__ZN20UpdateFirmwareDialog24instUpdateFirmwareDialogE).
+    // ExtraData _ZN20UpdateFirmwareDialog25staticMetaObjectExtraDataE
+    // @0x3dfae8 8B .rodata; stringdata
+    // _ZL39qt_meta_stringdata_UpdateFirmwareDialog @0x3df8e8 85B
+    // .rodata.
+    static UpdateFirmwareDialog *instUpdateFirmwareDialog;
     void on_ok_clicked();
     void on_forceUpgrade_clicked();
     void on_cancel_clicked();

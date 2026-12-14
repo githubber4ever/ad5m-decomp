@@ -1,3 +1,16 @@
+// .symtab evidence (no code in this skeleton):
+// _ZTV19GlobalDomainManager @0x3e4e90 56B OBJECT GLOBAL .rodata
+// (primary slots metaObject/qt_metacast/qt_metacall/D1/D0 +
+// QObject event/eventFilter/timerEvent/childEvent/customEvent/
+// connectNotify/disconnectNotify = 12 slots; no secondary group,
+// no inst* singleton symbol in .symtab).
+// _ZTI19GlobalDomainManager @0x3e4e80 12B .rodata;
+// staticMetaObject @0x3e4da0 16B .rodata (super _ZN7QObject16staticMetaObjectE
+// @0x6a14b8 .bss); qt_meta_stringdata_GlobalDomainManager
+// @0x3e4db0 82B, qt_meta_data_GlobalDomainManager @0x3e4e04 100B
+// (rev6, methodCount 2 signals sigDomainChanged/sigAccountCleared);
+// ExtraData @0x3e4ec8 8B OBJECT GLOBAL .rodata.
+
 /* Auto-scaffolded TU skeleton from STT_FILE 'GlobalDomainManager.cpp'
  * Total: 32 funcs (26,414 B), unmatched: 17 funcs */
 

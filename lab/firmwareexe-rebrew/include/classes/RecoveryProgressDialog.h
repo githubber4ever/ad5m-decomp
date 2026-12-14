@@ -13,6 +13,14 @@ public:
     // (qt_meta_data_RecoveryProgressDialog @0x3e7440 60B,
     // methodCount=0), so no signal/slot is declared here.
     static const QMetaObject staticMetaObject; // _ZN22RecoveryProgressDialog16staticMetaObjectE @0x3e7418 16B .rodata
+    // Singleton _ZN22RecoveryProgressDialog26instRecoveryProgressDialogE
+    // @0x6a2558, 4B OBJECT GLOBAL sec26 (.bss) =
+    // RecoveryProgressDialog* (zero-init; canonical print_ui.cpp).
+    // ExtraData _ZN22RecoveryProgressDialog25staticMetaObjectExtraDataE
+    // @0x3e75b0 8B .rodata; stringdata
+    // _ZL41qt_meta_stringdata_RecoveryProgressDialog @0x3e7428 24B
+    // .rodata.
+    static RecoveryProgressDialog *instRecoveryProgressDialog;
     ~RecoveryProgressDialog();
     const QMetaObject *metaObject() const;
     void *qt_metacast(const char *);

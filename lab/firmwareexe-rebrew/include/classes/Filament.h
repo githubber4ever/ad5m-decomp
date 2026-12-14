@@ -12,6 +12,13 @@ public:
     // slots) and vtable slots 0-4 (_ZTV8Filament @0x3d6108 264B:
     // D1==D2 alias @0x8b494 (416B), D0 @0x8b63c (18B)).
     static const QMetaObject staticMetaObject; // _ZN8Filament16staticMetaObjectE @0x3d6020 16B .rodata
+    // Singleton _ZN8Filament12instFilamentE @0x6a1920, 4B OBJECT
+    // GLOBAL sec26 (.bss) = Filament* (zero-init; canonical
+    // main_window.cpp). ExtraData
+    // _ZN8Filament25staticMetaObjectExtraDataE @0x3d6210 8B
+    // .rodata; stringdata _ZL27qt_meta_stringdata_Filament
+    // @0x3d6030 68B .rodata.
+    static Filament *instFilament;
     void on_load_clicked();
     void on_unload_clicked();
     void on_clear_clicked();

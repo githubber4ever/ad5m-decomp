@@ -1,3 +1,13 @@
+// .symtab evidence (no code in this skeleton): singleton
+// _ZN11ErrorDialog15instErrorDialogE @0x6a24d0 4B OBJECT GLOBAL
+// sec26 (.bss) = ErrorDialog* (zero-init).
+// _ZTV11ErrorDialog @0x3e63b0 264B, _ZTI11ErrorDialog @0x3e63a0 12B
+// .rodata; staticMetaObject @0x3e62f0 16B .rodata;
+// qt_meta_stringdata_ErrorDialog @0x3e6300 44B,
+// qt_meta_data_ErrorDialog @0x3e632c 100B (rev6, methodCount 2 =
+// 1 signal sigClose + 1 slot on_close_clicked); ExtraData
+// @0x3e64b8 8B OBJECT GLOBAL .rodata.
+
 /* Auto-scaffolded TU skeleton from STT_FILE 'errorDialog.cpp'
  * Total: 9 funcs (4,386 B), unmatched: 5 funcs */
 

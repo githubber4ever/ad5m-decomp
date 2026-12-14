@@ -1,3 +1,12 @@
+// .symtab evidence (no code in this skeleton): singleton
+// _ZN14UnloadFilament18instUnloadFilamentE @0x6a2090 4B OBJECT
+// GLOBAL sec26 (.bss) = UnloadFilament* (zero-init).
+// _ZTV14UnloadFilament @0x3dbd78 252B, _ZTIN14UnloadFilamentE
+// (@0x3dbd6c 12B .rodata); staticMetaObject @0x3dba08 16B .rodata;
+// qt_meta_stringdata_UnloadFilament @0x3dba18 410B,
+// qt_meta_data_UnloadFilament @0x3dbbb4 420B (rev6, methodCount
+// 18 slots); ExtraData @0x3dbe74 8B OBJECT GLOBAL .rodata.
+
 /* Auto-scaffolded TU skeleton from STT_FILE 'unloadFilament.cpp'
  * Total: 28 funcs (20,044 B), unmatched: 8 funcs */
 

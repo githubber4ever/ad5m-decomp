@@ -1,3 +1,12 @@
+// .symtab evidence (no code in this skeleton): singleton
+// _ZN12LoadFilament16instLoadFilamentE @0x6a207c 4B OBJECT GLOBAL
+// sec26 (.bss) = LoadFilament* (zero-init).
+// _ZTV12LoadFilament @0x3db900 252B, _ZTI12LoadFilament @0x3db8f0
+// 12B .rodata; staticMetaObject @0x3db738 16B .rodata;
+// qt_meta_stringdata_LoadFilament @0x3db748 187B,
+// qt_meta_data_LoadFilament @0x3db804 220B (rev6, methodCount 8
+// slots); ExtraData @0x3db9fc 8B OBJECT GLOBAL .rodata.
+
 /* Auto-scaffolded TU skeleton from STT_FILE 'loadFilament.cpp'
  * Total: 17 funcs (9,684 B), unmatched: 7 funcs */
 

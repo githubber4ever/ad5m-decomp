@@ -1,3 +1,15 @@
+// .symtab evidence (no code in this skeleton):
+// _ZTVN4mqtt12async_clientE @0x69e7a8 332B OBJECT GLOBAL
+// sec22 (.data.rel.ro) (primary header words relocated to
+// {0, _ZTIN4mqtt12async_clientE}); _ZTIN4mqtt12async_clientE
+// @0x69e788 24B OBJECT GLOBAL sec22 (.data.rel.ro) =
+// __vmi_class_type_info (vtable word @0x6a1278): base
+// mqtt::iasync_client at offset -164 (virtual, public) per
+// classes-rtti.json; no staticMetaObject/qt_meta_* (non-QObject).
+// Virtual thunks _ZTv0_n<NN>_... below encode the iasync_client
+// secondary-table slot offsets (e.g. D1 n16, connect n24,
+// remove_token n12); primary slots follow iasync_client order.
+
 /* Auto-scaffolded TU skeleton from STT_FILE 'async_client.cpp'
  * Total: 151 funcs (21,964 B), unmatched: 79 funcs */
 
