@@ -196,7 +196,7 @@ public:
     virtual void setVisible(bool visible); // _ZN7QDialog10setVisibleEb @0x31c1c slot 13
     virtual const QSize *sizeHint() const; // _ZNK7QDialog8sizeHintEv slot 14
     virtual const QSize *minimumSizeHint() const; // _ZNK7QDialog15minimumSizeHintEv slot 15
-    virtual void keyPressEvent(QKeyEvent *); // _ZN7QDialog13keyPressEventE... slot 24
+    virtual void keyPressEvent(QKeyEvent *); // _ZN7QDialog13keyPressEventE... slot 23 (_ZTV5Print word 25)
     virtual void resizeEvent(QResizeEvent *); // _ZN7QDialog11resizeEventE... slot 31
     virtual void closeEvent(QCloseEvent *); // _ZN7QDialog10closeEventE... slot 32
     virtual void contextMenuEvent(QContextMenuEvent *); // _ZN7QDialog16contextMenuEventE... slot 33
@@ -563,6 +563,7 @@ public:
     // qt_metacall @0x26c138 subtracts 93 total methods -- the
     // declarations after metaObject() are in that qt_meta_data order.
     static const QMetaObject staticMetaObject;
+    // _ZN5Print9instPrintE @0x6a20fc, .bss sec26, 4B GLOBAL OBJECT.
     static Print *instPrint;
     // Canonical Qt moc spelling (ff_batch11_print_wifi.cpp Print /
     // ff_batch10_ui_core.cpp): delegates to staticMetaObject.tr, not

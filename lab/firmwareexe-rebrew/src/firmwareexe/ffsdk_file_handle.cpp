@@ -30,6 +30,14 @@ public:
 
 } // namespace ffsdk
 
+// Offset pins (canonical layout in ff_batch8_ffsdk.cpp:510):
+// m_fd @+0x00 (handle() @0x2a2d38), m_autoClose @+0x04
+// (autoClose() @0x2a2d50, setAutoClose @0x2a2d68). Stock has no
+// _ZTV/_ZTI for FileHandle (non-polymorphic; .symtab lists only
+// C1/C2/D1/D2/handle/autoClose/setAutoClose FUNC symbols).
+typedef char FileHandle_m_fd_at_0x00[__builtin_offsetof(ffsdk::FileHandle, m_fd) == 0x00 ? 1 : -1];
+typedef char FileHandle_m_autoClose_at_0x04[__builtin_offsetof(ffsdk::FileHandle, m_autoClose) == 0x04 ? 1 : -1];
+
 // ADDRESS: FIRMWAREEXE 0x002a2cec
 // SYMBOL: _ZN5ffsdk10FileHandleC1Eib
 ffsdk::FileHandle::FileHandle(int fd, bool autoClose)

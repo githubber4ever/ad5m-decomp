@@ -468,6 +468,10 @@ public:
 
 class OssClient {
 public:
+    // Stock _ZTVN12AlibabaCloud3OSS9OssClientE @0x69c860, .data.rel.ro,
+    // 16B: [offset-to-top, _ZTIN12AlibabaCloud3OSS9OssClientE @0x69c870,
+    // D1@0x2de19d, D0@0x2de1dd] -- destructor slots only, no other
+    // virtuals. _ZTI @0x69c870, 8B __class_type_info (no base).
     virtual ~OssClient();
     DummyOutcome ListBuckets() const;
     DummyOutcome ListBuckets(const ListBucketsRequest &request) const;
