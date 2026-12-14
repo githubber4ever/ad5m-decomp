@@ -47,7 +47,11 @@ static const char *packet_names[] = {
     "PUBCOMP", "SUBSCRIBE", "SUBACK", "UNSUBSCRIBE", "UNSUBACK", "PINGREQ",
     "PINGRESP", "DISCONNECT", "AUTH"
 };
-const char **MQTTClient_packet_names = packet_names;
+/* Binary binding is GLOBAL HIDDEN (symtab: MQTTClient_packet_names
+ * @0x6a1028, 4B OBJECT GLOBAL HIDDEN sec25 [ .data]); match it so
+ * the alias has the stock visibility, not DEFAULT. */
+__attribute__((visibility("hidden"))) const char **MQTTClient_packet_names =
+    packet_names;
 
 // TU: lib_batch8_paho_mqtt.c — paho-mqtt-c 1.3.13 (LIBRARY, -O2 -fPIC)
 // cluster (see TU-boundary note above): VA-ordered remainder bodies,

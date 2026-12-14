@@ -119,14 +119,18 @@ public:
 // {&QObject::staticMetaObject 0x6a14b8, stringdata, data,
 //  _ZN11MqttManager25staticMetaObjectExtraDataE @0x3d7640 (8B)}.
 // Full 320B literal per .rodata above (incl. trailing empty string).
-static const char qt_meta_stringdata_MqttManager[] =
+// Explicit [320] (binary _ZL30qt_meta_stringdata_MqttManager is
+// 320B per readelf -sW): trailing "\0\0" is spelled "\0" here so
+// the compiler-added terminator supplies the final empty-string
+// NUL; emitted bytes are identical to .rodata, no 321st byte.
+static const char qt_meta_stringdata_MqttManager[320] =
     "MqttManager\0\0sigMqttConnected()\0sigMqttDisconnected()\0"
     "sigMqttLoginFailed()\0sigLogouted()\0sigUpdateMsg()\0"
     "id,notifyChannel,content\0"
     "sigPrivateNoticeMsg(std::string,std::string,std::string)\0"
     "title,content\0sigSystemNoticeMsg(std::string,std::string)\0msg\0"
     "sigNimRecvMsg(std::string)\0sigMqttConnectLost()\0"
-    "onReconnectedSuccess()\0\0";
+    "onReconnectedSuccess()\0";
 
 class MqttManager : public QObject {
 public:
@@ -360,9 +364,11 @@ public:
 // {&QObject::staticMetaObject 0x6a14b8, stringdata, data,
 //  _ZN13UpdateManager25staticMetaObjectExtraDataE @0x3de060 (8B)}.
 // Full 85B literal per .rodata above (incl. trailing empty string).
-static const char qt_meta_stringdata_UpdateManager[] =
+// Explicit [85]: see MqttManager note (binary
+// _ZL32qt_meta_stringdata_UpdateManager is 85B).
+static const char qt_meta_stringdata_UpdateManager[85] =
     "UpdateManager\0\0sig_findNewVersion()\0sig_isTheLatestVersion()\0"
-    "sig_upgradeCompleted()\0\0";
+    "sig_upgradeCompleted()\0";
 
 class UpdateManager : public QObject {
 public:

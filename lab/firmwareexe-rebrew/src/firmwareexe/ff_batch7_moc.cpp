@@ -36,9 +36,14 @@ struct QMetaObject {
 };
 
 // Stock Qt 4.8.6 QObject (qobject.h): vptr@+0x00, d_ptr@+0x04.
-// qt_metacall slot kept at slot 1 as in moc_metacall.cpp spine
-// (key function elsewhere, no vtable emitted here; reordering
-// proven to flip IPA .part numbering - see moc_metacall.cpp).
+// Virtual order now matches _ZTV7QObject / every derived
+// _ZTV in firmwareExe (e.g. _ZTV17GlobalApplication @0x3e3300:
+// [+0,TI,metaObject,qt_metacast,qt_metacall,D1,D0,event,...]):
+// metaObject slot 0, qt_metacast slot 1, qt_metacall slot 2,
+// D1 slot 3, D0 slot 4. Previously dtor-first put D1/D0 at
+// slots 0/1 (qt_metacall coincidentally still slot 2). Bodies
+// here call bases by qualified name (direct calls), so slot
+// order does not change their codegen; verified by rebrew test.
 // Derived bases below verified vs _ZTI base slots (.rodata):
 // QDialog/QWidget/QObject as declared. QApplication stub below is
 // NOT the stock chain (stock: QApplication->QGuiApplication->
@@ -49,8 +54,10 @@ struct QMetaObject {
 // via PLT direct call (@0x26e05a blx 0x314b8), not a vtable slot.
 class QObject {
 public:
-    virtual ~QObject();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *name);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
     void *d_ptr; // +0x04 QObjectData*
 };
 

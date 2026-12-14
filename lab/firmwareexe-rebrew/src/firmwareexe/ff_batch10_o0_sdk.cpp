@@ -162,7 +162,11 @@ public:
 
 class Utils {
 public:
-    static bool isThreadExists(pthread_t tid);
+    // Canonical spelling per ff_batch8_ffsdk.cpp:415 definition
+    // (_ZN5ffsdk5Utils14isThreadExistsEm, `m` = unsigned long;
+    // pthread_t is unsigned long on ARM32 eglibc, so mangling and
+    // call sites here are unchanged).
+    static bool isThreadExists(unsigned long tid);
     static int createThread(pthread_t *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
     static std::string trim(const std::string &str);
     static std::vector<std::string> split(const std::string &str);
@@ -224,10 +228,14 @@ void *receiveThread(void *param);
 
 class FileManager {
 public:
-    // Canonical instance layout (mirrored in ff_batch9_o0_sdk.cpp):
-    // asyncCopy @0x273d44 assigns src string at this+0x00, reads
-    // thread id at this+0x04, passes &m_thread to createThread.
-    std::string m_src;      // +0x00
+    // Canonical instance layout per ff_batch8_ffsdk.cpp ctor
+    // (@0x273c20: m_fileName(fileName), m_thread(0); mirrored in
+    // ff_batch9_o0_sdk.cpp): asyncCopy @0x273d44 assigns the string
+    // at this+0x00, reads thread id at this+0x04, passes &m_thread
+    // to createThread. Renamed m_src -> m_fileName (was this TU's
+    // divergent spelling of the same +0x00 slot; member names do
+    // not mangle, layout/codegen unchanged).
+    std::string m_fileName; // +0x00
     pthread_t m_thread;     // +0x04
 
     static FileType type(const std::string &path);
@@ -341,6 +349,12 @@ public:
     int startup();
     unsigned int maxConnection();
     static unsigned int crc32(const char *data, int len);
+    // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808, GLOBAL OBJECT
+    // 1024B .bss (symtab): decl only here (definition in
+    // ff_batch9_o0_sdk2.cpp/ffsdk.cpp; crc32 body there indexes
+    // it). Declared so every TU's NetworkServer layout agrees on
+    // the shared singleton table; unused in this TU.
+    static unsigned int crcTable[256];
 };
 
 struct ReceiveThreadParam {
@@ -389,7 +403,7 @@ int ffsdk::FileManager::asyncCopy(const std::string &dst,
         return -EBUSY;
     }
     AsyncCopyParam *param = new AsyncCopyParam();
-    param->src = m_src;
+    param->src = m_fileName;
     param->dst = dst;
     param->progressCb = progressCb;
     param->finishCb = finishCb;
