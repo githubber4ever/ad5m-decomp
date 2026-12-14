@@ -1,7 +1,21 @@
 #ifndef REBREW_SCAFFOLD_MACHINEINFO_H
 #define REBREW_SCAFFOLD_MACHINEINFO_H
 
+#include <stddef.h>
+#include <QtCore/QString>
 #include <QtGui/QDialog>
+
+class QTimer;
+class QTranslator;
+class SerialObject;
+
+enum Language_Type {
+    LANG_ENGLISH = 0
+};
+
+namespace Ui {
+class MachineInfo;
+}
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e2ae0) & vtable (_ZTV @ 0x003e2af0)
 class MachineInfo : public QDialog /* +0x0 */ {
@@ -376,6 +390,35 @@ public:
     //   MachineInfo::qt_metacast(char const*);
     // 0x0026de5c (48 B) _ZN11MachineInfo11qt_metacallEN11QMetaObject4CallEiPPv
     //   MachineInfo::qt_metacall(QMetaObject::Call, int, void**);
+    static const QMetaObject staticMetaObject;
+    static MachineInfo *instMachineInfo;
+    static QTranslator *translator;
+    MachineInfo(QWidget *parent);
+    ~MachineInfo();
+    void sig_copySuccessful();
+    void sig_copyFailed();
+    void sig_uploadSuccessful();
+    void sig_uploadFailed();
+    void translationLabel();
+    void receiveData(QString data);
+    void receiveLocal(QString data);
+    void chooseLanguage(Language_Type type);
+    void chooseExtruderInfo(QString type);
+    void doTranslationLabel();
+public:
+    // +0x14 ui (ctor new @0x19fde0, str [this+0x14]; ff_batch11_moreinfo.cpp).
+    // +0x18 m_serial (SerialObject::getInstance() store @0x19ff0c).
+    // +0x1c m_backTimer QTimer* (new QTimer(this) @0x19ff1c;
+    // on_back_pressed/released start/stop, slot_debug stop).
+    // sizeof 0x20 (new #32 @0x58998). Remaining 79 slots are
+    // declared in ff_batch11_moreinfo.cpp/machine_info.cpp twins;
+    // only signal/param slots are declared here to avoid duplicating
+    // their full slot lists (see header slot comments above).
+    Ui::MachineInfo *ui;
+    SerialObject *m_serial;
+    QTimer *m_backTimer;
 };
+typedef char machineinfo_assert_size[(sizeof(MachineInfo) == 0x20) ? 1 : -1];
+typedef char machineinfo_assert_timer[(offsetof(MachineInfo, m_backTimer) == 0x1c) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_MACHINEINFO_H

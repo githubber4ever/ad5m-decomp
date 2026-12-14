@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'updateMainDialog.cpp'
  * Total: 21 funcs (13,068 B), unmatched: 7 funcs */
+// Canonical layout: src/firmwareexe/ff_batch8_ui_dialogs.cpp UpdateMainDialog; moc in ff_batch9_moc23.cpp.
 
 // ADDRESS: 0x00037e78
 // SYMBOL: _GLOBAL__sub_I__ZN16UpdateMainDialog20instUpdateMainDialogE

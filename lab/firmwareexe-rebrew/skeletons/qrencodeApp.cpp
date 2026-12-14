@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'qrencodeApp.cpp'
  * Total: 30 funcs (24,816 B), unmatched: 19 funcs */
+// Canonical layout: src/firmwareexe/ff_batch7_ui2.cpp QrencodeApp (QWidget base 0x14).
 
 // ADDRESS: 0x00032a24
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.1

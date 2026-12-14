@@ -1,7 +1,70 @@
 #ifndef REBREW_SCAFFOLD_UPDATEMANAGER_H
 #define REBREW_SCAFFOLD_UPDATEMANAGER_H
 
+#include <stddef.h>
+#include <pthread.h>
+#include <string>
+#include <vector>
 #include <QtCore/QObject>
+#include <QtCore/QString>
+
+struct current_version {
+    std::string s_0;
+    std::string s_1;
+    std::string s_2;
+    std::string s_3;
+    std::string s_4;
+};
+
+enum update_firmware_process { UPDATE_IDLE = 0 };
+
+namespace ffupserver {
+enum PackageType {
+    PKG_KERNEL = 0,
+    PKG_CONTROL = 1,
+    PKG_LIBRARY = 2,
+    PKG_SOFTWARE = 3
+};
+struct PkgVersionInfo {
+    PackageType type;
+    int major;
+    int minor;
+    int patch;
+    int appId;
+    int platform;
+    long buildTime;
+};
+struct CheckParam {
+    std::string sn;
+    std::string vid;
+    std::string pid;
+    std::string name;
+    std::string oemName;
+    PkgVersionInfo hardwareVersion;
+    std::vector<PkgVersionInfo> versions;
+};
+struct PackageInfo {
+    PackageType type;
+    int forceUpdate;
+    long buildTime;
+    std::string ver;
+    std::string md5;
+    std::string url;
+    std::string changelistZhCN;
+    std::string changelistEn;
+};
+struct PackageUpdateInfo {
+    int code;
+    std::string msg;
+    std::string sessionId;
+    std::vector<PackageInfo> pkgs;
+};
+class UpdateServer {
+public:
+    struct ImplPtr { void *_ptr; void *_control; } m_impl;
+    int stopDownload();
+};
+}
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003de018) & vtable (_ZTV @ 0x003de028)
 class UpdateManager : public QObject /* +0x0 */ {
@@ -105,6 +168,53 @@ public:
     //   UpdateManager::qt_metacast(char const*);
     // 0x0026c314 (48 B) _ZN13UpdateManager11qt_metacallEN11QMetaObject4CallEiPPv
     //   UpdateManager::qt_metacall(QMetaObject::Call, int, void**);
+    static const QMetaObject staticMetaObject;
+    // QObject base 0x08. Members per ctor @0x155a88 + twins
+    // mqtt_update_mgr.cpp/ff_batch9_final_o2.cpp (canonical):
+    // +0x08 m_packets, +0x14 m_pkgUpdateInfo (0x18), +0x2c m_pkgType,
+    // +0x30 m_checkParam (0x3c; passed this+0x30 @0x152de0),
+    // +0x6c m_process, +0x70/+0x88/+0xa0/+0xb8 mutexes (0x18 each,
+    // pthread_mutex_init @0x155c92..), +0xd0 m_checkTid,
+    // +0xd4 m_checkStatus, +0xd5 m_stopFlag, +0xd8 m_progress
+    // (getPkgProg ldr [this+0xd8] @0x152eec), +0xdc m_updateServer.
+    struct download_packet_info {
+        int type;
+        std::string path;
+        std::string url;
+        std::string md5;
+    };
+    std::vector<download_packet_info> m_packets;
+    ffupserver::PackageUpdateInfo m_pkgUpdateInfo;
+    ffupserver::PackageType m_pkgType;
+    ffupserver::CheckParam m_checkParam;
+    update_firmware_process m_process;
+    pthread_mutex_t m_processMutex;
+    pthread_mutex_t m_progressMutex;
+    pthread_mutex_t m_checkMutex;
+    pthread_mutex_t m_infoMutex;
+    pthread_t m_checkTid;
+    bool m_checkStatus;
+    bool m_stopFlag;
+    int m_progress;
+    ffupserver::UpdateServer m_updateServer;
+    void sig_findNewVersion();
+    void sig_isTheLatestVersion();
+    void sig_upgradeCompleted();
+    void checkUpdate(current_version &ver);
+    void versionDetail(const QString &version, int &major, int &minor, int &patch);
+    void setCurrentFirmwareUpdateProcess(update_firmware_process val);
+    void getCurrentFirmwareUpdateProcess(update_firmware_process &val);
+    void setCheckUpdateStatus(bool val);
+    bool getCheckUpdateStatus();
+    void setCurrentPacketDownloadProgress(ffupserver::PackageType type, int progress);
+    void getCurrentPacketDownloadProgress(ffupserver::PackageType &type, int &progress);
+    void getPackageUpdateInfo(ffupserver::PackageUpdateInfo &info);
+    int startInstallUpdatePackets();
+    void downloadLatestVersion();
+    int checkUpdateFromUpdateSever();
 };
+typedef char updatemanager_assert_packets[(offsetof(UpdateManager, m_packets) == 0x08) ? 1 : -1];
+typedef char updatemanager_assert_checkparam[(offsetof(UpdateManager, m_checkParam) == 0x30) ? 1 : -1];
+typedef char updatemanager_assert_progress[(offsetof(UpdateManager, m_progress) == 0xd8) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_UPDATEMANAGER_H

@@ -1,7 +1,24 @@
 #ifndef REBREW_SCAFFOLD_SCANNER_H
 #define REBREW_SCAFFOLD_SCANNER_H
 
+#include <stddef.h>
+#include <stdint.h>
+#include <map>
+#include <pthread.h>
+#include <QtCore/QString>
 #include <QtGui/QDialog>
+
+namespace Ui {
+class Scanner;
+}
+
+struct ScannerInputEvent {
+    long tv_sec;
+    long tv_usec;
+    uint16_t type;
+    uint16_t code;
+    int32_t value;
+};
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e01f8) & vtable (_ZTV @ 0x003e0208)
 class Scanner : public QDialog /* +0x0 */ {
@@ -127,6 +144,41 @@ public:
     //   Scanner::qt_metacast(char const*);
     // 0x0026d248 (48 B) _ZN7Scanner11qt_metacallEN11QMetaObject4CallEiPPv
     //   Scanner::qt_metacall(QMetaObject::Call, int, void**);
+    static const QMetaObject staticMetaObject;
+    static Scanner *instScanner;
+    Scanner(QString text, QWidget *parent);
+    ~Scanner();
+    void sig_showScanStr(QString str);
+    void on_clear_pressed();
+    void on_ok_pressed();
+    void showScanStr(QString str);
+    void on_lineEdit_pressed();
+    void emitInputEvent(const QString &str);
+    void init_keymap();
+    void start();
+    void stop();
+public:
+    // +0x14 ui (ctor new 28B @0x188634, str [r4,#20]).
+    // +0x18 m_text QString (ctor arg rep str [r4,#24] + refcount++;
+    // D1 refcount-dec [this+0x18] @0x1861f8).
+    // +0x1c m_fd int (ctor str -1 [r4,#28]; start open/ioctl,
+    // monitor read, stop close on same slot).
+    // +0x20 m_event (monitor read(fd,this+0x20,16) @0x186ab4;
+    // type@+0x28==1, code@+0x2a, value@+0x2c gate emitInputEvent).
+    // +0x30 m_keymap map<s8,char> (ctor header init +0x34..+0x44;
+    // D1 _M_erase(this+0x30,[this+0x38]) @0x1861f4; node 24B).
+    // +0x48 m_monitorThread pthread_t (start pthread_create
+    // (&this+0x48,...,inputEventMonitor,this) @0x187f50).
+    // sizeof 0x4c (new #76 @0x57046 MainWindow::showScanner).
+    Ui::Scanner *ui;
+    QString m_text;
+    int m_fd;
+    ScannerInputEvent m_event;
+    std::map<signed char, char> m_keymap;
+    pthread_t m_monitorThread;
 };
+typedef char scanner_assert_size[(sizeof(Scanner) == 0x4c) ? 1 : -1];
+typedef char scanner_assert_map[(offsetof(Scanner, m_keymap) == 0x30) ? 1 : -1];
+typedef char scanner_assert_event_size[(sizeof(ScannerInputEvent) == 0x10) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_SCANNER_H

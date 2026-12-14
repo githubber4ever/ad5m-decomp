@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'InputCamera.cpp'
  * Total: 45 funcs (35,346 B), unmatched: 23 funcs */
+// Canonical layout: src/firmwareexe/camera_ui.cpp InputCamera (QObject base 0x08).
 
 // ADDRESS: 0x00032cfc
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.1

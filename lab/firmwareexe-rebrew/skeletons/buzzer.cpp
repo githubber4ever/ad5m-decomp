@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'buzzer.cpp'
  * Total: 11 funcs (2,762 B), unmatched: 6 funcs */
+// Canonical layout: src/firmwareexe/ff_batch10_ui_core.cpp buzzerPlay (queue +0x14). Stub row: ff_batch9_app_o2.cpp buzzerPlay::start().
 
 // ADDRESS: 0x001a8ebc
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

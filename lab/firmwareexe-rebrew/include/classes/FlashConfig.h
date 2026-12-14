@@ -1,7 +1,14 @@
 #ifndef REBREW_SCAFFOLD_FLASHCONFIG_H
 #define REBREW_SCAFFOLD_FLASHCONFIG_H
 
+#include <stddef.h>
 #include <QtGui/QWidget>
+
+class FlashClient;
+
+namespace Ui {
+class FlashConfig;
+}
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dc0e8) & vtable (_ZTV @ 0x003dc0f8)
 class FlashConfig : public QWidget /* +0x0 */ {
@@ -110,6 +117,27 @@ public:
     //   FlashConfig::qt_metacast(char const*);
     // 0x0026b598 (38 B) _ZN11FlashConfig11qt_metacallEN11QMetaObject4CallEiPPv
     //   FlashConfig::qt_metacall(QMetaObject::Call, int, void**);
+    static const QMetaObject staticMetaObject;
+    static FlashConfig *instFlashConfig;
+    FlashConfig(QWidget *parent);
+    ~FlashConfig();
+    void on_switchStatus_clicked();
+    void printerNameChange();
+    void setRegisterCode();
+public:
+    // +0x14 ui (ctor new 40B @0x122a68, str [r4,#20]).
+    // +0x18 m_cloudStatus int (ctor str [r4,#24]=0 @0x122be0;
+    // on_switchStatus_clicked toggles 0/1 @0x122692/0x122738,
+    // drives setFlashCloudStatus/setPolarCloudStatus).
+    // +0x1c m_flashClient (ctor from MainWindow+0x2e0 @0x122cc6;
+    // on_switchStatus ldr [this+0x1c] -> FlashClient::clouldStop
+    // as this @0x1227f4). Prior QString spelling here never matched
+    // these accesses; sizeof stays 0x20 (new #32 @0x76196).
+    Ui::FlashConfig *ui;
+    int m_cloudStatus;
+    FlashClient *m_flashClient;
 };
+typedef char flashconfig_assert_size[(sizeof(FlashConfig) == 0x20) ? 1 : -1];
+typedef char flashconfig_assert_status[(offsetof(FlashConfig, m_cloudStatus) == 0x18) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_FLASHCONFIG_H

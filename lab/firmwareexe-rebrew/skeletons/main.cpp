@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'main.cpp'
  * Total: 29 funcs (17,876 B), unmatched: 14 funcs */
+// Canonical homes: main/onShowMsg/openSerial/bootSerialMainMcu in src/firmwareexe/main_window.cpp.
 
 // ADDRESS: 0x000332b4
 // SYMBOL: _GLOBAL__sub_I_logFlag

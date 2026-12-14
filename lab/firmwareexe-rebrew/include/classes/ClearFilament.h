@@ -1,7 +1,15 @@
 #ifndef REBREW_SCAFFOLD_CLEARFILAMENT_H
 #define REBREW_SCAFFOLD_CLEARFILAMENT_H
 
+#include <stddef.h>
+#include <QtCore/QString>
 #include <QtGui/QWidget>
+
+enum ExtruderType { EXTRUDER_TYPE_0 = 0 };
+
+namespace Ui {
+class ClearFilament;
+}
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dbeec) & vtable (_ZTV @ 0x003dbef8)
 class ClearFilament : public QWidget /* +0x0 */ {
@@ -97,6 +105,17 @@ public:
     //   ClearFilament::qt_metacast(char const*);
     // 0x0026b534 (4 B) _ZN13ClearFilament11qt_metacallEN11QMetaObject4CallEiPPv
     //   ClearFilament::qt_metacall(QMetaObject::Call, int, void**);
+    static const QMetaObject staticMetaObject;
+    static ClearFilament *instClearFilament;
+    ClearFilament(ExtruderType type, QWidget *parent);
+    ~ClearFilament();
+public:
+    // +0x14 (ctor new 8B @0x121ae0, str [r4,#20]; D1 delete this+0x14).
+    // ExtruderType arg is not stored (ctor overwrites r1 with parent;
+    // caller new #24 @0x8c2b4 proves sizeof 0x18 with ui at +0x14).
+    Ui::ClearFilament *ui;
 };
+typedef char clearfilament_assert_size[(sizeof(ClearFilament) == 0x18) ? 1 : -1];
+typedef char clearfilament_assert_ui[(offsetof(ClearFilament, ui) == 0x14) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_CLEARFILAMENT_H
