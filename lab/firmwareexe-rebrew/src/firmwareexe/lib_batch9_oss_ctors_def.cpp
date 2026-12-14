@@ -74,38 +74,47 @@ private:
 AlibabaCloud::OSS::Tag::Tag() {}
 
 // DownloadRecord (0x00316464, 1 functions)
+// Upstream ResumableDownloader.h DownloadRecord: opType/bucket/key/
+// filePath/mtime strings (+0x00..+0x10), size/partSize uint64 @+0x14/
+// +0x18 (p0_ 20B), parts vector @+0x24, md5Sum @+0x28 (p1_ 8B =
+// rangeStart/rangeEnd int64), m5_ string. Renames are offset-identical
+// to m0_..m5_ (ctor calls string C1 at each slot); no access in TU.
 class DownloadRecord {
 public:
     DownloadRecord();
 private:
-    _S m0_;
-    _S m1_;
-    _S m2_;
-    _S m3_;
-    _S m4_;
+    _S m_opType_;
+    _S m_bucket_;
+    _S m_key_;
+    _S m_filePath_;
+    _S m_mtime_;
     uint8_t p0_[20];
     _M parts_; // vector<PartRecord> per lib_batch9_oss_dtors.cpp
     uint8_t p1_[8];
-    _S m5_;
+    _S m_md5Sum_;
 };
 // ADDRESS: FIRMWAREEXE 0x00316464
 // SYMBOL: _ZN12AlibabaCloud3OSS14DownloadRecordC1Ev
 AlibabaCloud::OSS::DownloadRecord::DownloadRecord() {}
 
 // MultiCopyRecord (0x0031660c, 1 functions)
+// Upstream ResumableCopier.h MultiCopyRecord: opType/uploadID/
+// srcBucket/srcKey/bucket/key/mtime strings (+0x00..+0x18), size/
+// partSize uint64 @+0x1c/+0x20 (p0_ 20B), md5Sum @+0x24. Offset-
+// identical to former m0_..m7_; no access in TU.
 class MultiCopyRecord {
 public:
     MultiCopyRecord();
 private:
-    _S m0_;
-    _S m1_;
-    _S m2_;
-    _S m3_;
-    _S m4_;
-    _S m5_;
-    _S m6_;
+    _S m_opType_;
+    _S m_uploadID_;
+    _S m_srcBucket_;
+    _S m_srcKey_;
+    _S m_bucket_;
+    _S m_key_;
+    _S m_mtime_;
     uint8_t p0_[20];
-    _S m7_;
+    _S m_md5Sum_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031660c
 // SYMBOL: _ZN12AlibabaCloud3OSS15MultiCopyRecordC1Ev
@@ -163,18 +172,22 @@ private:
 AlibabaCloud::OSS::Bucket::Bucket() {}
 
 // UploadRecord (0x0032557c, 1 functions)
+// Upstream ResumableUploader.h UploadRecord: opType/uploadID/
+// filePath/bucket/key/mtime strings (+0x00..+0x14), size/partSize
+// uint64 @+0x18/+0x1c (p0_ 16B), md5Sum @+0x20. Offset-identical to
+// former m0_..m6_; no access in TU.
 class UploadRecord {
 public:
     UploadRecord();
 private:
-    _S m0_;
-    _S m1_;
-    _S m2_;
-    _S m3_;
-    _S m4_;
-    _S m5_;
+    _S m_opType_;
+    _S m_uploadID_;
+    _S m_filePath_;
+    _S m_bucket_;
+    _S m_key_;
+    _S m_mtime_;
     uint8_t p0_[16];
-    _S m6_;
+    _S m_md5Sum_;
 };
 // ADDRESS: FIRMWAREEXE 0x0032557c
 // SYMBOL: _ZN12AlibabaCloud3OSS12UploadRecordC1Ev
@@ -246,22 +259,27 @@ private:
 AlibabaCloud::OSS::LifecycleRule::LifecycleRule() : m_status_(0), m_expiredDeleteMarker_(0) {}
 
 // InventoryFilter (0x00360ea8, 1 functions)
+// Upstream InventoryConfiguration.h: std::string prefix_ @+0x00
+// (setPrefix body in lib_batch7_oss_sdk.cpp; _M was the 4B map stub
+// for that string ctor). Typed as _S (string PLT) at same offset.
 class InventoryFilter {
 public:
     InventoryFilter();
 private:
-    _M f0_;
+    _S m_prefix_;
 };
 // ADDRESS: FIRMWAREEXE 0x00360ea8
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventoryFilterC1Ev
 AlibabaCloud::OSS::InventoryFilter::InventoryFilter() {}
 
 // InventorySSEKMS (0x00360ef8, 1 functions)
+// Upstream InventoryConfiguration.h: std::string keyId_ @+0x00
+// (lib_batch7_oss_sdk.cpp/lib_batch9_oss_methods.cpp setKeyId).
 class InventorySSEKMS {
 public:
     InventorySSEKMS();
 private:
-    _M f0_;
+    _S m_keyId_;
 };
 // ADDRESS: FIRMWAREEXE 0x00360ef8
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventorySSEKMSC1Ev
@@ -284,6 +302,15 @@ private:
 AlibabaCloud::OSS::InventoryOSSBucketDestination::InventoryOSSBucketDestination() : m_format_(0) {}
 
 // InventoryConfiguration (0x00361010, 1 functions)
+// Upstream InventoryConfiguration.h order: id_ string @+0x00,
+// isEnabled_ bool @+0x04, filter_ (InventoryFilter 4B) @+0x08,
+// destination_ (InventoryDestination 0x20) @+0x0c..+0x2b,
+// schedule_ enum @+0x2c (lib_batch8_oss_sdk.cpp setSchedule),
+// includedObjectVersions_ enum @+0x30, optionalFields_ vector
+// @+0x34. Ctor 0x361010 inits id/filter/destination/schedule/
+// included/optional in that order; stays _M/_S-trimmed here (f4_/f5_
+// are the two enums, f6_ the optionalFields vector) so byte shape
+// is unchanged -- names now match upstream/accessor TUs.
 class InventoryConfiguration {
 public:
     InventoryConfiguration();
@@ -294,38 +321,44 @@ private:
     _M m_filter_;
     _M m_destination_;
     uint8_t p1_[28];
-    uint32_t f4_;
-    uint32_t f5_;
-    _M f6_;
+    uint32_t m_schedule_;
+    uint32_t m_includedObjectVersions_;
+    _M m_optionalFields_;
 };
 // ADDRESS: FIRMWAREEXE 0x00361010
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfigurationC1Ev
-AlibabaCloud::OSS::InventoryConfiguration::InventoryConfiguration() : m_isEnabled_(0), f4_(0), f5_(0) {}
+AlibabaCloud::OSS::InventoryConfiguration::InventoryConfiguration() : m_isEnabled_(0), m_schedule_(0), m_includedObjectVersions_(0) {}
 
 // InventoryDestination (0x003610c4, 1 functions)
+// Upstream InventoryConfiguration.h: sole member
+// InventoryOSSBucketDestination_ @+0x00 (0x20 object, ctor forwards
+// to it @0x3610c4). _M f0_ was its 4B-stub head; keep _M spelling
+// (ctor emits only its head call here) under upstream name.
 class InventoryDestination {
 public:
     InventoryDestination();
 private:
-    _M f0_;
+    _M m_ossBucketDestination_;
 };
 // ADDRESS: FIRMWAREEXE 0x003610c4
 // SYMBOL: _ZN12AlibabaCloud3OSS20InventoryDestinationC1Ev
 AlibabaCloud::OSS::InventoryDestination::InventoryDestination() {}
 
 // ObjectVersionSummary (0x0036215c, 1 functions)
-// Tail owner per lib_batch9_oss_dtors.cpp: Owner (+0x24, id_ +
-// displayName_); ctor 0x36215c calls Owner C1 at tail, not map C1.
+// Upstream ListObjectVersionsResult.h ObjectVersionSummary: key_/
+// versionid_/eTag_/lastModified_/storageClass_/type_ strings
+// @+0x00..+0x14, size_ int64 + isLatest_ bool @+0x18 (p0_ 12B),
+// owner_ @+0x24. Ctor 0x36215c calls Owner C1 at tail, not map C1.
 class ObjectVersionSummary {
 public:
     ObjectVersionSummary();
 private:
-    _S m0_;
-    _S m1_;
-    _S m2_;
-    _S m3_;
-    _S m4_;
-    _S m5_;
+    _S m_key_;
+    _S m_versionId_;
+    _S m_eTag_;
+    _S m_lastModified_;
+    _S m_storageClass_;
+    _S m_type_;
     uint8_t p0_[12];
     Owner owner_;
 };
@@ -334,14 +367,16 @@ private:
 AlibabaCloud::OSS::ObjectVersionSummary::ObjectVersionSummary() {}
 
 // DeleteMarkerSummary (0x003621b4, 1 functions)
-// Tail owner per lib_batch9_oss_dtors.cpp (see ObjectVersionSummary).
+// Upstream ListObjectVersionsResult.h DeleteMarkerSummary: key_/
+// versionid_/lastModified_ strings @+0x00..+0x08, isLatest_ bool
+// @+0x0c (p0_ word), owner_ @+0x10.
 class DeleteMarkerSummary {
 public:
     DeleteMarkerSummary();
 private:
-    _S m0_;
-    _S m1_;
-    _S m2_;
+    _S m_key_;
+    _S m_versionId_;
+    _S m_lastModified_;
     uint8_t p0_[4];
     Owner owner_;
 };
@@ -350,18 +385,20 @@ private:
 AlibabaCloud::OSS::DeleteMarkerSummary::DeleteMarkerSummary() {}
 
 // ObjectSummary (0x00364574, 1 functions)
-// Tail owner per lib_batch9_oss_dtors.cpp (ctor 0x364574: Owner C1
-// bl 0x316a24 at +0x1c; strings at +0x00/+0x04/+0x10/+0x14/+0x18).
+// Upstream ListObjectsResult.h ObjectSummary: key_/eTag_ strings
+// @+0x00/+0x04, size_ int64 @+0x08 (p0_ 8B), lastModified_/
+// storageClass_/type_ strings @+0x10/+0x14/+0x18, owner_ @+0x1c
+// (ctor 0x364574: Owner C1 bl 0x316a24 at +0x1c).
 class ObjectSummary {
 public:
     ObjectSummary();
 private:
-    _S m0_;
-    _S m1_;
+    _S m_key_;
+    _S m_eTag_;
     uint8_t p0_[8];
-    _S m2_;
-    _S m3_;
-    _S m4_;
+    _S m_lastModified_;
+    _S m_storageClass_;
+    _S m_type_;
     Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x00364574

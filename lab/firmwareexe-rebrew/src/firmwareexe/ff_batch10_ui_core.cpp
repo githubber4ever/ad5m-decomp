@@ -602,8 +602,12 @@ public:
 
 class GuiderWifi {
 public:
+    // +0x34 doInitWifi setEnabled target. Canonical name
+    // switchWifi per Ui_GuiderWifi::setupUi @0x23e188
+    // (movw 0xc32c/movt 0x3a -> VA 0x3ac32c "switchWifi",
+    // str [r4,#0x34]); former w34 was offset-only.
     uint8_t pad_00[0x34];
-    QWidget *w34; // +0x34 (printer_dialogs.cpp Ui_GuiderWifi::w34)
+    QWidget *switchWifi; // +0x34 "switchWifi"
 };
 
 class Print {
@@ -1694,7 +1698,7 @@ public:
 // SYMBOL: _ZN10GuiderWifi10doInitWifiEv
 void GuiderWifi::doInitWifi()
 {
-    ui->w34->setEnabled(false);
+    ui->switchWifi->setEnabled(false);
     std::string country;
     if (m_wifi) {
         country = m_wifi->getConfigCountry();
@@ -1706,6 +1710,6 @@ void GuiderWifi::doInitWifi()
         m_wifi->writeCountryToConfig(country);
     }
     sync();
-    ui->w34->setEnabled(true);
+    ui->switchWifi->setEnabled(true);
     update();
 }

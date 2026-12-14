@@ -95,12 +95,14 @@ MqttManager::MqttCallback::~MqttCallback()
 
 struct Ui_Home {
     // +0x00/+0x54 setVisible targets in Home::on_back_clicked
-    // (0x61e20: ldr [ui], [ui,#0x54]); no evidenced widget name
-    // in any TU (Ui::Home in ff_batch11_dialogs.cpp spells the
-    // +0x5c button, a different field), kept offset-named.
-    QWidgetBase *w0;      // +0x00
+    // (0x61e20: ldr [ui], [ui,#0x54]). Names per ff_batch7_ui2.cpp
+    // Ui_Home (setupUi @0x65780: setObjectName "widgetOne" str [r4]
+    // @0x65848, "widgetTwo" str [r4,#0x54] @0x6654e); the +0x5c
+    // "back" button in ff_batch11_dialogs.cpp Ui::Home is a
+    // different field. Former w0/w54 hid this evidence.
+    QWidgetBase *widgetOne; // +0x00 "widgetOne"
     uint8_t pad0[0x50];
-    QWidgetBase *w54;     // +0x54
+    QWidgetBase *widgetTwo; // +0x54 "widgetTwo"
 };
 
 // _ZTI4Home @0x3d4bac (12B) base word +8 = 0x6a17f0 = _ZTI7QDialog;
@@ -122,8 +124,8 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00061e20
 void Home::on_back_clicked()
 {
-    ui->w0->setVisible(true);
-    ui->w54->setVisible(false);
+    ui->widgetOne->setVisible(true);
+    ui->widgetTwo->setVisible(false);
 }
 
 // ================================================================
@@ -196,8 +198,12 @@ void Filament::setOperationFilament(bool op)
 }
 
 struct Ui_MoreInfo {
+    // Only +0x1b0 touched here (slot_pidComplete). Canonical
+    // Ui::MoreInfo per ff_batch11_moreinfo.cpp setupUi @0x950e8:
+    // +0x1b0 is pidSave (QPushButton*, objectName "pidSave");
+    // +0x1b4 pid_val etc. follow. Former generic "widget" hid it.
     uint8_t pad0[0x1b0];
-    QWidgetBase *widget; // +0x1b0
+    QWidgetBase *pidSave; // +0x1b0 "pidSave" (QPushButton* there)
 };
 
 // _ZTI8MoreInfo @0x3d727c (12B) base word +8 = 0x6a17f0 =
@@ -257,7 +263,7 @@ void MoreInfo::on_zStop_clicked()
 // ADDRESS: FIRMWAREEXE 0x00090afc
 void MoreInfo::slot_pidComplete()
 {
-    ui->widget->setVisible(true);
+    ui->pidSave->setVisible(true);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00091350
@@ -548,25 +554,25 @@ void UpdateFirmwareDialog::setForeUpgrade(bool fore)
 }
 
 // Canonical Ui::UpdateMainDialog offsets/types per
-// ff_batch11_dialogs.cpp: w_00(QWidget*)+0x00, label_04(QLabel*)+0x04,
-// progressBar_08(QProgressBar*)+0x08, w_0c/w_10/w_14/w_18/w_1c/w_20
-// (QWidget*), w_34(QWidget*). show/hideProgressBar
-// (0x181a94/0x181acc) touch exactly +0x08/+0x34/+0x20/+0x00 via
-// [vptr+0x34] setVisible; QWidgetBase here carries setVisible at
-// slot13/+0x34 so all pointer types emit identical loads. Typed
-// slots replace pad0/pad1/pad2 (label_04 +0x04 was inside pad0).
+// ff_batch11_dialogs.cpp Ui::UpdateMainDialog: widgetMain+0x00,
+// labelMessage+0x04, progressBar+0x08, btnRecord/btnNo/btnUpdate/
+// btnUpdateForce/btnLogs/w_20 (QWidget*), widgetSearch+0x34.
+// show/hideProgressBar (0x181a94/0x181acc) touch exactly
+// +0x08/+0x34/+0x20/+0x00 via [vptr+0x34] setVisible; QWidgetBase
+// here carries setVisible at slot13/+0x34 so pointer types emit
+// identical loads. Names renamed from w_*/label_04 to canonical.
 struct Ui_UpdateMainDialog {
-    QWidgetBase *w_00;          // +0x00 QWidget*
-    QWidgetBase *label_04;      // +0x04 QLabel*
-    QWidgetBase *progressBar_08; // +0x08 QProgressBar*
-    QWidgetBase *w_0c;          // +0x0c
-    QWidgetBase *w_10;          // +0x10
-    QWidgetBase *w_14;          // +0x14
-    QWidgetBase *w_18;          // +0x18
-    QWidgetBase *w_1c;          // +0x1c
-    QWidgetBase *w_20;          // +0x20
+    QWidgetBase *widgetMain;    // +0x00 QWidget*
+    QWidgetBase *labelMessage;  // +0x04 QLabel*
+    QWidgetBase *progressBar;   // +0x08 QProgressBar*
+    QWidgetBase *btnRecord;     // +0x0c
+    QWidgetBase *btnNo;         // +0x10
+    QWidgetBase *btnUpdate;     // +0x14
+    QWidgetBase *btnUpdateForce; // +0x18
+    QWidgetBase *btnLogs;       // +0x1c
+    QWidgetBase *w_20;          // +0x20 (canonical w_20, no name evidence)
     uint8_t pad_24[0x34 - 0x24];
-    QWidgetBase *w_34;          // +0x34
+    QWidgetBase *widgetSearch;  // +0x34
 };
 
 // ================================================================
@@ -585,19 +591,19 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00181a94
 void UpdateMainDialog::showProgressBar()
 {
-    ui->progressBar_08->setVisible(true);
-    ui->w_34->setVisible(false);
+    ui->progressBar->setVisible(true);
+    ui->widgetSearch->setVisible(false);
     ui->w_20->setVisible(false);
-    ui->w_00->setVisible(true);
+    ui->widgetMain->setVisible(true);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00181acc
 void UpdateMainDialog::hideProgressBar()
 {
-    ui->progressBar_08->setVisible(false);
-    ui->w_34->setVisible(false);
+    ui->progressBar->setVisible(false);
+    ui->widgetSearch->setVisible(false);
     ui->w_20->setVisible(false);
-    ui->w_00->setVisible(true);
+    ui->widgetMain->setVisible(true);
 }
 
 // ================================================================
@@ -728,8 +734,14 @@ LcdDisplay::~LcdDisplay()
 }
 
 struct Ui_QrencodeApp {
+    // +0x14 slot only touched here (registerTimeOut @0x1aa7fc).
+    // Canonical Ui::QrencodeApp per ff_batch9_utils_app.cpp
+    // setupUi @0x1af599: +0x00 back, +0x04 qrcodeWidget, +0x08
+    // qrcodeTip, +0x0c widget, +0x10 labelQrencode, +0x14 refresh
+    // (registerTimeOut reads [ui+0x14] @0x1aa800). Former generic
+    // "widget" at +0x14 was the collapsed refresh slot.
     uint8_t pad0[0x14];
-    QWidgetBase *widget; // +0x14
+    QWidgetBase *refresh; // +0x14 "refresh"
 };
 
 // ================================================================
@@ -747,7 +759,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x001aa7fc
 void QrencodeApp::registerTimeOut()
 {
-    ui->widget->setVisible(true);
+    ui->refresh->setVisible(true);
 }
 
 // ================================================================
@@ -829,16 +841,24 @@ void OutputHttp::getHttPrivateData()
 }
 
 // showAccountPage (0x23f328) touches +0x14/+0x1c/+0x00/+0x34;
-// registerTimeOut (0x23f360) touches +0x10 (widget). Offset-named.
+// registerTimeOut (0x23f360) touches +0x10. Names from canonical
+// Ui_GuiderQrencode::setupUi @0x242b90 (str r5,[r4,#off] after
+// QString::fromUtf8 r1=VA): +0x00 qrcodeWidget @0x3bfcf0,
+// +0x04 qrcodeTip, +0x08 widget, +0x0c labelQrencode, +0x10
+// refresh @0x3c0248, +0x14 noNetworkWidget @0x3bfdb8, +0x18
+// noNetwork, +0x1c accountWidget @0x3bd318, +0x20 accountIcon,
+// +0x24 accountName, +0x28 out, +0x34 (after style string @0x3bfde0
+// for +0x2c slot) -- only +0x00/+0x10/+0x14/+0x1c/+0x34 accessed
+// here, spelled at canonical offsets, rest collapsed.
 struct Ui_GuiderQrencode {
-    QWidgetBase *w_00;     // +0x00
+    QWidgetBase *qrcodeWidget;    // +0x00 "qrcodeWidget"
     uint8_t pad0[0x0c];
-    QWidgetBase *widget;   // +0x10
-    QWidgetBase *w_14;     // +0x14
+    QWidgetBase *refresh;         // +0x10 "refresh"
+    QWidgetBase *noNetworkWidget; // +0x14 "noNetworkWidget"
     uint8_t pad1[0x04];
-    QWidgetBase *w_1c;     // +0x1c
+    QWidgetBase *accountWidget;   // +0x1c "accountWidget"
     uint8_t pad2[0x14];
-    QWidgetBase *w_34;     // +0x34
+    QWidgetBase *w_34;            // +0x34 (no name evidence in range dumped)
 };
 
 // ================================================================
@@ -857,14 +877,14 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0023f328
 void GuiderQrencode::showAccountPage()
 {
-    ui->w_14->setVisible(false);
-    ui->w_1c->setVisible(true);
-    ui->w_00->setVisible(false);
+    ui->noNetworkWidget->setVisible(false);
+    ui->accountWidget->setVisible(true);
+    ui->qrcodeWidget->setVisible(false);
     ui->w_34->setVisible(false);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0023f360
 void GuiderQrencode::registerTimeOut()
 {
-    ui->widget->setVisible(true);
+    ui->refresh->setVisible(true);
 }
