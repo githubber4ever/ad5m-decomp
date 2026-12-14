@@ -149,9 +149,14 @@ void Home::on_back_clicked()
 class ShowFileList : public QWidgetBase {
 public:
     uint8_t pad0[0x40];
-    QWidgetBase *m_btns[6];   // +0x44
-    QWidgetBase *m_labels[6]; // +0x5c
-    QWidgetBase *m_boxes[6];  // +0x74
+    // Canonical per ff_batch11_print_wifi.cpp / ff_batch7_app.cpp
+    // ShowFileList (QDialog-derived, ui at +0x40): m_clickBtns
+    // QPushButton* +0x44, m_bgFrames QWidget* +0x5c, m_checkBox
+    // QCheckBox* +0x74. Pointer spelling here is QWidgetBase*
+    // (setVisible slot matches stock, cf. Ui_UpdateMainDialog note).
+    QWidgetBase *m_clickBtns[6];   // +0x44 (canonical m_clickBtns; was m_btns)
+    QWidgetBase *m_bgFrames[6]; // +0x5c (canonical m_bgFrames; was m_labels)
+    QWidgetBase *m_checkBox[6];  // +0x74 (canonical m_checkBox; was m_boxes)
 
     void visibleBox(bool visible);
     void visibleBtn(bool visible);
@@ -164,7 +169,7 @@ public:
 void ShowFileList::visibleBox(bool visible)
 {
     for (int i = 0; i < 6; ++i) {
-        m_boxes[i]->setVisible(visible);
+        m_checkBox[i]->setVisible(visible);
     }
 }
 
@@ -172,8 +177,8 @@ void ShowFileList::visibleBox(bool visible)
 void ShowFileList::visibleBtn(bool visible)
 {
     for (int i = 0; i < 6; ++i) {
-        m_btns[i]->setVisible(visible);
-        m_labels[i]->setVisible(visible);
+        m_clickBtns[i]->setVisible(visible);
+        m_bgFrames[i]->setVisible(visible);
     }
 }
 
@@ -216,6 +221,9 @@ struct Ui_MoreInfo {
     // Ui::MoreInfo per ff_batch11_moreinfo.cpp setupUi @0x950e8:
     // +0x1b0 is pidSave (QPushButton*, objectName "pidSave");
     // +0x1b4 pid_val etc. follow. Former generic "widget" hid it.
+    // Slot type is QPushButton* per ff_batch11_moreinfo.cpp Ui::MoreInfo;
+    // spelled QWidgetBase* here (setVisible slot already matches, cf.
+    // Ui_UpdateMainDialog note below) so no codegen change.
     uint8_t pad0[0x1b0];
     QWidgetBase *pidSave; // +0x1b0 "pidSave" (QPushButton* there)
 };
@@ -240,7 +248,7 @@ public:
     bool m_filter0Fan;           // +0x1f
     bool m_filter1Fan;           // +0x20
     bool m_pcbFanOn;             // +0x21
-    uint8_t pad2;                // +0x22
+    uint8_t pad2;                // +0x22 (no accessor evidences a name; kept per ff_batch11_moreinfo.cpp pad_22)
     bool m_xyStop;   // +0x23
     bool m_zStop;    // +0x24
 
@@ -448,9 +456,13 @@ Config *GetConfigFile::configFile()
 
 struct Ui_Print {
     uint8_t pad0[0x140];
-    // +0x140, same Ui_Print field ff_batch11_print_wifi.cpp names infoPage
-    // (Print::on_info{,Adm}_clicked show() it; on_back_clicked hides it).
-    QWidgetBase *infoPage;
+    // +0x140, canonical Ui_Print field (print_ui.cpp
+    // Ui_Print::widgetTwo_at_0x140, setupUi @0x148ec0 objectName
+    // "widgetTwo" QWidget ctor; Print::on_info{,Adm}_clicked
+    // 0x1314e8/0x131538 show() it in ff_batch11_print_wifi.cpp).
+    // on_back_clicked @0x131458: ldr [ui,#0x140] then [vptr,#0x34]
+    // setVisible(false) -- same slot as former infoPage spelling.
+    QWidgetBase *widgetTwo; // +0x140 "widgetTwo" QWidget* (was infoPage)
 };
 
 // ================================================================
@@ -501,7 +513,7 @@ void Print::printCompleteClose()
 // ADDRESS: FIRMWAREEXE 0x00131458
 void Print::on_back_clicked()
 {
-    ui->infoPage->setVisible(false);
+    ui->widgetTwo->setVisible(false);
 }
 
 // ================================================================
@@ -525,9 +537,18 @@ Tool::Tool()
 class ShowCameraPicture {
 public:
     uint8_t pad0[0x38];
-    QWidgetBase *m_btns[4];   // +0x38
-    QWidgetBase *m_boxes[4];  // +0x48
-    QWidgetBase *m_labels[4]; // +0x58
+    // Canonical per ff_batch11_print_wifi.cpp / camera_ui.cpp /
+    // moc_show_camera_picture.cpp ShowCameraPicture (QDialog-derived,
+    // ui at +0x20): m_picBtns QPushButton* +0x38, m_checkBoxes
+    // QCheckBox* +0x48. This TU's plain-class spelling starts at
+    // +0x38 (vptr/base elided, same offsets for these arrays).
+    QWidgetBase *m_picBtns[4];   // +0x38 (canonical m_picBtns; was m_btns)
+    QWidgetBase *m_checkBoxes[4];  // +0x48 (canonical m_checkBoxes; was m_boxes)
+    // +0x58: no member in canonical print_wifi/camera_ui spellings
+    // (pad_58[0x6c-0x58] there, then m_page +0x6c). visibleBtn loop
+    // reads/writes [this+0x58+4*i] setVisible here, so slot is real
+    // but unnamed in every sibling TU; kept offset-named, not invented.
+    QWidgetBase *m_labels[4]; // +0x58 (unnamed in sibling TUs; visibleBtn loop)
 
     void visibleBox(bool visible);
     void visibleBtn(bool visible);
@@ -537,7 +558,7 @@ public:
 void ShowCameraPicture::visibleBox(bool visible)
 {
     for (int i = 0; i < 4; ++i) {
-        m_boxes[i]->setVisible(visible);
+        m_checkBoxes[i]->setVisible(visible);
     }
 }
 
@@ -545,7 +566,7 @@ void ShowCameraPicture::visibleBox(bool visible)
 void ShowCameraPicture::visibleBtn(bool visible)
 {
     for (int i = 0; i < 4; ++i) {
-        m_btns[i]->setVisible(visible);
+        m_picBtns[i]->setVisible(visible);
         m_labels[i]->setVisible(visible);
     }
 }
