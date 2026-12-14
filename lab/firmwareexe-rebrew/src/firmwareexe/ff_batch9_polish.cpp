@@ -190,9 +190,9 @@ struct Ui_NetworkHot {
 
 // ============================================================
 // Remaining class declarations (hoisted; bodies below in VA
-// order grouped by owning class -- same layout as
-// ff_batch7_extra.cpp / ff_batch9_final_o2.cpp: all decls above,
-// only ADDRESS/SYMBOL bodies follow. Cross-file consolidation of these 5 rows
+// order grouped by owning class: all decls above, only
+// ADDRESS/SYMBOL bodies follow. Cross-file consolidation
+// of these 5 rows
 // (Config/AppClient/NimManager clusters contiguous in .symtab:
 // Config 0x000ecb84 getManualEnvLock.., AppClient 0x001b196c clearJobId..,
 // NimManager 0x00255f48 doNimSendMsgCB..; even VAs, no Thumb bit)

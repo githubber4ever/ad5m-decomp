@@ -99,20 +99,11 @@ public:
     virtual ~QApplication();
 };
 
-// ============================================================
-// Config decl (forward; full decl in Remaining section below in
-// VA/body order, Config @0xec878 after MoreInfo cluster): MoreInfo
-// bodies call Config getters via getConfigFile()->configFile().
 // Forward decl only: GetConfigFile below holds Config* (pointer
 // member), so no complete type is needed until the bodies, which
-// follow the full decl. Removing the early full decl (formerly
-// here, before the MoreInfo decls) puts every class decl in
-// body/VA order: MoreInfo (0x8ca3c..), Config (0xec878),
-// UpdateManager (0x152de0), GlobalApplication (0x1a9c20),
-// CameraFacade (0x230e60). Decl text unchanged apart from this
-// hoist; `rebrew test` verified after the move.
-// ============================================================
-
+// follow the full Config decl in the VA-ordered block below
+// (MoreInfo 0x8ca3c.., Config 0xec878, UpdateManager 0x152de0,
+// GlobalApplication 0x1a9c20, CameraFacade 0x230e60).
 class Config;
 
 // ============================================================
@@ -334,16 +325,11 @@ public:
 };
 
 // ============================================================
-// Remaining class declarations (hoisted; bodies below in
-// VA order grouped by owning class -- same layout as
-// ff_batch7_extra.cpp / ff_batch9_o0_sdk2.cpp: all decls above,
-// only ADDRESS/SYMBOL bodies follow. Decl text unchanged.)
-// ============================================================
-
-// ============================================================
-// Config decl (hoisted with all decls below): MoreInfo bodies call
-// Config getters via getConfigFile()->configFile(); body in VA
-// order after MoreInfo cluster (0x0008ca3c..0x00090b0c), see below.
+// Remaining class declarations (hoisted; bodies below in VA
+// order grouped by owning class: all decls above, only
+// ADDRESS/SYMBOL bodies follow. MoreInfo bodies call Config
+// getters via getConfigFile()->configFile(); Config body is in
+// VA order after the MoreInfo cluster (0x0008ca3c..0x00090b0c).
 // ============================================================
 
 class Config {

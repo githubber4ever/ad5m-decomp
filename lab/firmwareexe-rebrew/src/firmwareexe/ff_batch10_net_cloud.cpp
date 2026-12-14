@@ -37,8 +37,11 @@
 // file/kind/name fields (kept sourceless; binding it needs
 // `rebrew source register` on this file, which writes toml outside
 // this TU's scope) but is counted in `rebrew test --all`).
-// All class decls hoisted above; anchored
-// bodies emitted in VA order grouped by owning class (UpdateManager
+// All class decls hoisted above in body/VA order (support decls
+// FanRunInfo/ffsdk::Singleton<FanRunInfo>, AppNetworkManager/region_domains/nowMs
+// interleaved at first use; decl text unchanged by the reorder).
+// Anchored bodies emitted in VA order grouped by owning class
+// (UpdateManager
 // 0x156640..0x158ec8, DownLoadFile 0x16beb4, AppClient
 // 0x1b0ccc..0x1c89a0, AppRegInfo 0x001d161c, HttpCmdManager 0x1d7a48,
 // GlobalDomainManager 0x1dec3c..0x1dfb24, VideoNetwork 0x20fa80,
@@ -145,199 +148,36 @@ public:
 };
 }
 
-// Canonical head per ff_batch7_net.cpp get/setTimeout (@0x1d37d4/
-// @0x1d37ec: lock m_mtx +0x04 around m_timeout +0x00) and stock ctor
-// @0x1d3b28 (str timeout [r6,#0], pthread_mutex_init(this+4)
-// @0x1d3c20; dtor @0x1d39a8 destroys this+4 @0x1d3aa6). sizeof is
-// 0x20, not 0x1c: GlobalDomainManager ctor @0x1dec6a does
-// `movs r0,#32` before _Znwj for `new AppNetworkManager(10)` --
-// so a 4B trailing pad follows the mutex. Static callbacks per
-// .symtab (ff_batch7_app.cpp write_func_common/download); no
-// write_file_func symbol exists.
-class AppNetworkManager {
-public:
-    long m_timeout;        // +0x00
-    pthread_mutex_t m_mtx; // +0x04 (24B -> +0x1c)
-    uint8_t pad_tail[4];   // +0x1c..0x1f (sizeof 0x20, see above)
-    explicit AppNetworkManager(long timeout);
-    ~AppNetworkManager();
-    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
-    static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata);
-    int download(const std::string &url, const std::string &savePath, int (*progressCb)(void *, double, double, double, double), void *progressData);
+struct UpdatePacket {
+    int type;
+    std::string path;
+    std::string url;
+    std::string md5;
 };
 
-// Field JSON keys per Config::setRegionDomains @0xf47e0 (movw/movt
-// string loads in offset order): appUrl@0x3adde0, sliceWeb@0x3ade04,
-// web@0x3ade10, version@0x39792c, report@0x3ade14 for +0x00..+0x10.
-// ff_batch10_small.cpp's cloud_domain/mqtt_domain/... keys are
-// not in firmwareExe .rodata and do not match these loads; do not
-// trust that TU's key strings.
-struct region_domains {
-    std::string appUrl;    // +0x00
-    std::string sliceWeb;  // +0x04
-    std::string web;       // +0x08
-    std::string version;   // +0x0c
-    std::string report;    // +0x10
-};
-
-static inline uint64_t nowMs() {
-    struct timeval tv;
-    gettimeofday(&tv, 0);
-    return static_cast<uint64_t>(tv.tv_sec) * 1000 + static_cast<uint64_t>(tv.tv_usec / 1000);
-}
-
-class GlobalDomainManager : public QObject {
+// _ZTI13UpdateManager @0x3de018 base _ZTI7QObject (0x6a14d8);
+// canonical layout in ff_batch9_final_o2.cpp (QObject head 8B,
+// ctor calls QObjectC2). This TU's bodies touch only m_packets.
+class UpdateManager : public QObject {
 public:
-    // 16B .rodata OBJECT @0x003e4da0 (_ZN19GlobalDomainManager16staticMetaObjectE);
-    // qt_meta_data @0x003e4e04: 2 signals sigDomainChanged(0)/sigAccountCleared(1).
+    // 16B .rodata OBJECT @0x003ddf28 (_ZN13UpdateManager16staticMetaObjectE);
+    // qt_meta_data @0x003ddf90: 3 signals (signalCount=3).
     static const QMetaObject staticMetaObject;
-    volatile bool m_stop;         // +0x08
-    volatile pthread_t m_thread;  // +0x0c
-    bool m_threadStarted;         // +0x10
-    QMutex m_mutex;               // +0x14
-    std::string m_s18;            // +0x18 (name not evidenced; sets at +0x1c..+0x27 only)
-    std::string m_deviceId;       // +0x1c ("sn=" arg in doPullOnce @0x1e3116)
-    std::string m_model;          // +0x20 ("model=" arg in doPullOnce @0x1e2b7e; was m_deviceType)
-    std::string m_fwVersion;      // +0x24 ("fw_version=" arg in doPullOnce @0x1e2bda; was m_checkCode)
-    region_domains m_domains;     // +0x28
-    bool m_forceRefresh;          // +0x3c
-    bool m_accelerate;            // +0x3d (setAccelerate @0x1e0068; was m_b3d)
-    bool m_keepAlive;             // +0x3e (setKeepAlive @0x1e0334; calcNextRefreshMs
-                                  // branches on it; was m_fastRefresh)
-    uint32_t m_failCount;         // +0x40
-    uint64_t m_nextRefreshMs;     // +0x48
-    uint64_t m_rngState;          // +0x50
-    uint32_t m_emptyDataCount;    // +0x58
-    AppNetworkManager *m_net;     // +0x5c
-
-    explicit GlobalDomainManager(QObject *parent = 0);
-    // Stock vtable slots 0-2 are the derived moc functions
-    // (_ZNK19GlobalDomainManager10metaObjectEv @0x27002c,
-    // qt_metacast @0x270158, qt_metacall @0x270184 in
-    // moc_meta_object.cpp/moc_metacast.cpp/other moc TUs), not
-    // QObject's. Declaring the overrides here makes the key
-    // function (first non-inline virtual) external, so this TU
-    // references _ZTV19GlobalDomainManager/derived slots instead
-    // of emitting a local 56B vtable with QObject slots 0-2.
-    virtual const QMetaObject *metaObject() const;
-    virtual void *qt_metacast(const char *_clname);
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    virtual ~GlobalDomainManager();
-    void stop();
-    uint64_t nextRandom();
-    uint64_t calcNextRefreshMs();
-    void sigDomainChanged(std::string _t1);
-    void sigAccountCleared();
-    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    std::vector<UpdatePacket> m_packets; // +8 (QObject base +0x00..+0x07)
+    int getFileMD5SUM(std::string &path, std::string &md5);
+    int checkPacketDamage(std::string &path, std::string &expectedMd5);
+    int checkAllPacketDamage();
 };
 
-// ============================================================
-// Class declarations continued (all decls above bodies; the
-// unanchored GlobalDomainManager::nextRandom helper used by
-// calcNextRefreshMs lives with its class bodies below)
-// ============================================================
-class HttpCmdManager : public QObject {
+class DownLoadFile {
 public:
-    struct AckItem {
-        std::string a;
-        std::string b;
-        std::string c;
-        std::string d;
-        std::string e;
-    };
-
-    bool m_stop;                  // +0x08
-    volatile bool m_mqttOnline;   // +0x09 (volatile per ff_batch11_serial_app.cpp:
-                                  // isMqttOnline emits ldrb+uxtb; codegen-neutral here)
-    pthread_t m_thread;           // +0x0c
-    bool m_threadStarted;         // +0x10
-    QMutex m_mutex;               // +0x14
-    std::vector<AckItem> m_acks;  // +0x18 (size 0x0c -> 0x24)
-    // Request strings per ff_batch11_serial_app.cpp: start() @0x1dada4
-    // stores arg1/2/3 -> +0x24/+0x28/+0x2c, labels "baseUrl="/"authToken="/
-    // "clientId=" built from them; updateAuthToken stores into +0x28.
-    std::string m_baseUrl;        // +0x24
-    std::string m_authToken;      // +0x28
-    std::string m_clientId;       // +0x2c
-    uint64_t m_cmdLastMsgId;      // +0x30 (start 4th arg; Config::getCmdLastMsgId)
-    uint32_t m_u38;               // +0x38
-    uint64_t m_u40;               // +0x40
-    uint64_t m_u48;               // +0x48
-    AppNetworkManager *m_net;     // +0x50
-
-    // 16B .rodata OBJECT @0x003e4cb0 (_ZN14HttpCmdManager16staticMetaObjectE);
-    // qt_meta_data @0x003e4cec: 1 signal sigCmdMsg(0).
-    static const QMetaObject staticMetaObject;
-    // Stock slots 0-2: _ZNK14HttpCmdManager10metaObjectEv
-    // @0x26fecc, qt_metacast @0x26ffd4, qt_metacall @0x270000
-    // (moc TUs). Same key-function fix as GlobalDomainManager.
-    virtual const QMetaObject *metaObject() const;
-    virtual void *qt_metacast(const char *_clname);
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    virtual ~HttpCmdManager();
-    void stop();
-    void sigCmdMsg(std::string _t1);
-    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    static size_t write_func_buf(void *ptr, size_t size, size_t nmemb, void *userdata);
+    int postFormData(
+        const std::string &key, const std::string &bucket, const std::string &acl,
+        const std::string &alg, const std::string &cred, const std::string &date,
+        const std::string &policy, const std::string &sig,
+        std::string url, std::string filePath, char *outBuf);
 };
-
-// Stock getFanInfo() returns this (FanRunInfo*, _ZN10FanRunInfo10getFanInfoEv
-// @0x184b70 sz28: MutexLocker(this+12) then mov r0,r4); there is no
-// separate FanInfo type in .symtab. Canonical layout (ff_batch7_extra.cpp /
-// ff_batch10_o0_sdk_o2.cpp FanRunInfo: 12 bools +0x00..+0x0b, mutex +12):
-// evidenced names only -- chamberFan +0x02 (flashforge_ui.cpp/ff_batch11_dialogs.cpp
-// getFanInfo()->chamberFan), light +0x04 (getLightStatus below reads it
-// through this accessor), tvocFanOn +0x0a (serial_object.cpp FanRunInfo::tvocFanOn).
-// Previous uint8_t pad hid the 12-bool block and made sizeof 0x24;
-// Mutex at +12 now keeps sizeof == 0x24 (0x0c + 0x18). getLightStatus
-// touches only light (+0x04), so codegen is unchanged.
-class FanRunInfo {
-public:
-    bool b0;         // +0x00
-    bool b1;         // +0x01
-    bool chamberFan; // +0x02
-    bool b3;         // +0x03
-    bool light;      // +0x04
-    bool b5;         // +0x05
-    bool b6;         // +0x06
-    bool b7;         // +0x07
-    bool b8;         // +0x08
-    bool b9;         // +0x09
-    bool tvocFanOn;  // +0x0a
-    bool b11;        // +0x0b
-    ffsdk::Mutex m_mutex; // +0x0c (MutexLocker(this+12) in getFanInfo)
-    FanRunInfo();
-    ~FanRunInfo();
-    FanRunInfo *getFanInfo();
-};
-
-// Stock singleton storage is ffsdk::Singleton<FanRunInfo>, not
-// FanRunInfo members: firmwareExe .symtab (.bss sec26, UNIQUE)
-// _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE sz24 @0x6a189c,
-// _ZN5ffsdk9SingletonI10FanRunInfoE10m_instanceE sz4 @0x6a18b4
-// (unique_ptr sole member), instance()
-// _ZN5ffsdk9SingletonI10FanRunInfoE8instanceEv @0xcc92d sz94 WEAK.
-// Canonical defs: main_window.cpp / ff_batch10_o0_sdk_o2.cpp.
-namespace ffsdk {
-template <typename T>
-class Singleton {
-public:
-    static Mutex m_mutex;
-    static std::unique_ptr<T> m_instance;
-    static T *instance();
-};
-
-template <>
-inline FanRunInfo *Singleton<FanRunInfo>::instance()
-{
-    if (!Singleton<FanRunInfo>::m_instance) {
-        MutexLocker locker(&Singleton<FanRunInfo>::m_mutex);
-        if (!Singleton<FanRunInfo>::m_instance) {
-            Singleton<FanRunInfo>::m_instance.reset(new FanRunInfo());
-        }
-    }
-    return Singleton<FanRunInfo>::m_instance.get();
-}
-} // namespace ffsdk
 
 struct AppRegInfo {
     // Canonical per ff_batch9_struct_dtors.cpp AppRegInfo (ff_batch8_app_helpers.cpp spelling s00..s40/u48/s50..s7c; offsets unchanged, implicit +0x44 pad before u48 alignment).
@@ -451,25 +291,193 @@ public:
     void slotHttpCmdMsg(std::string msg);
 };
 
-struct UpdatePacket {
-    int type;
-    std::string path;
-    std::string url;
-    std::string md5;
+// Stock getFanInfo() returns this (FanRunInfo*, _ZN10FanRunInfo10getFanInfoEv
+// @0x184b70 sz28: MutexLocker(this+12) then mov r0,r4); there is no
+// separate FanInfo type in .symtab. Canonical layout (ff_batch7_extra.cpp /
+// ff_batch10_o0_sdk_o2.cpp FanRunInfo: 12 bools +0x00..+0x0b, mutex +12):
+// evidenced names only -- chamberFan +0x02 (flashforge_ui.cpp/ff_batch11_dialogs.cpp
+// getFanInfo()->chamberFan), light +0x04 (getLightStatus below reads it
+// through this accessor), tvocFanOn +0x0a (serial_object.cpp FanRunInfo::tvocFanOn).
+// Previous uint8_t pad hid the 12-bool block and made sizeof 0x24;
+// Mutex at +12 now keeps sizeof == 0x24 (0x0c + 0x18). getLightStatus
+// touches only light (+0x04), so codegen is unchanged.
+class FanRunInfo {
+public:
+    bool b0;         // +0x00
+    bool b1;         // +0x01
+    bool chamberFan; // +0x02
+    bool b3;         // +0x03
+    bool light;      // +0x04
+    bool b5;         // +0x05
+    bool b6;         // +0x06
+    bool b7;         // +0x07
+    bool b8;         // +0x08
+    bool b9;         // +0x09
+    bool tvocFanOn;  // +0x0a
+    bool b11;        // +0x0b
+    ffsdk::Mutex m_mutex; // +0x0c (MutexLocker(this+12) in getFanInfo)
+    FanRunInfo();
+    ~FanRunInfo();
+    FanRunInfo *getFanInfo();
 };
 
-// _ZTI13UpdateManager @0x3de018 base _ZTI7QObject (0x6a14d8);
-// canonical layout in ff_batch9_final_o2.cpp (QObject head 8B,
-// ctor calls QObjectC2). This TU's bodies touch only m_packets.
-class UpdateManager : public QObject {
+// Stock singleton storage is ffsdk::Singleton<FanRunInfo>, not
+// FanRunInfo members: firmwareExe .symtab (.bss sec26, UNIQUE)
+// _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE sz24 @0x6a189c,
+// _ZN5ffsdk9SingletonI10FanRunInfoE10m_instanceE sz4 @0x6a18b4
+// (unique_ptr sole member), instance()
+// _ZN5ffsdk9SingletonI10FanRunInfoE8instanceEv @0xcc92d sz94 WEAK.
+// Canonical defs: main_window.cpp / ff_batch10_o0_sdk_o2.cpp.
+namespace ffsdk {
+template <typename T>
+class Singleton {
 public:
-    // 16B .rodata OBJECT @0x003ddf28 (_ZN13UpdateManager16staticMetaObjectE);
-    // qt_meta_data @0x003ddf90: 3 signals (signalCount=3).
+    static Mutex m_mutex;
+    static std::unique_ptr<T> m_instance;
+    static T *instance();
+};
+
+template <>
+inline FanRunInfo *Singleton<FanRunInfo>::instance()
+{
+    if (!Singleton<FanRunInfo>::m_instance) {
+        MutexLocker locker(&Singleton<FanRunInfo>::m_mutex);
+        if (!Singleton<FanRunInfo>::m_instance) {
+            Singleton<FanRunInfo>::m_instance.reset(new FanRunInfo());
+        }
+    }
+    return Singleton<FanRunInfo>::m_instance.get();
+}
+} // namespace ffsdk
+
+// Canonical head per ff_batch7_net.cpp get/setTimeout (@0x1d37d4/
+// @0x1d37ec: lock m_mtx +0x04 around m_timeout +0x00) and stock ctor
+// @0x1d3b28 (str timeout [r6,#0], pthread_mutex_init(this+4)
+// @0x1d3c20; dtor @0x1d39a8 destroys this+4 @0x1d3aa6). sizeof is
+// 0x20, not 0x1c: GlobalDomainManager ctor @0x1dec6a does
+// `movs r0,#32` before _Znwj for `new AppNetworkManager(10)` --
+// so a 4B trailing pad follows the mutex. Static callbacks per
+// .symtab (ff_batch7_app.cpp write_func_common/download); no
+// write_file_func symbol exists.
+class AppNetworkManager {
+public:
+    long m_timeout;        // +0x00
+    pthread_mutex_t m_mtx; // +0x04 (24B -> +0x1c)
+    uint8_t pad_tail[4];   // +0x1c..0x1f (sizeof 0x20, see above)
+    explicit AppNetworkManager(long timeout);
+    ~AppNetworkManager();
+    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
+    static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata);
+    int download(const std::string &url, const std::string &savePath, int (*progressCb)(void *, double, double, double, double), void *progressData);
+};
+
+class HttpCmdManager : public QObject {
+public:
+    struct AckItem {
+        std::string a;
+        std::string b;
+        std::string c;
+        std::string d;
+        std::string e;
+    };
+
+    bool m_stop;                  // +0x08
+    volatile bool m_mqttOnline;   // +0x09 (volatile per ff_batch11_serial_app.cpp:
+                                  // isMqttOnline emits ldrb+uxtb; codegen-neutral here)
+    pthread_t m_thread;           // +0x0c
+    bool m_threadStarted;         // +0x10
+    QMutex m_mutex;               // +0x14
+    std::vector<AckItem> m_acks;  // +0x18 (size 0x0c -> 0x24)
+    // Request strings per ff_batch11_serial_app.cpp: start() @0x1dada4
+    // stores arg1/2/3 -> +0x24/+0x28/+0x2c, labels "baseUrl="/"authToken="/
+    // "clientId=" built from them; updateAuthToken stores into +0x28.
+    std::string m_baseUrl;        // +0x24
+    std::string m_authToken;      // +0x28
+    std::string m_clientId;       // +0x2c
+    uint64_t m_cmdLastMsgId;      // +0x30 (start 4th arg; Config::getCmdLastMsgId)
+    uint32_t m_u38;               // +0x38
+    uint64_t m_u40;               // +0x40
+    uint64_t m_u48;               // +0x48
+    AppNetworkManager *m_net;     // +0x50
+
+    // 16B .rodata OBJECT @0x003e4cb0 (_ZN14HttpCmdManager16staticMetaObjectE);
+    // qt_meta_data @0x003e4cec: 1 signal sigCmdMsg(0).
     static const QMetaObject staticMetaObject;
-    std::vector<UpdatePacket> m_packets; // +8 (QObject base +0x00..+0x07)
-    int getFileMD5SUM(std::string &path, std::string &md5);
-    int checkPacketDamage(std::string &path, std::string &expectedMd5);
-    int checkAllPacketDamage();
+    // Stock slots 0-2: _ZNK14HttpCmdManager10metaObjectEv
+    // @0x26fecc, qt_metacast @0x26ffd4, qt_metacall @0x270000
+    // (moc TUs). Same key-function fix as GlobalDomainManager.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~HttpCmdManager();
+    void stop();
+    void sigCmdMsg(std::string _t1);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// Field JSON keys per Config::setRegionDomains @0xf47e0 (movw/movt
+// string loads in offset order): appUrl@0x3adde0, sliceWeb@0x3ade04,
+// web@0x3ade10, version@0x39792c, report@0x3ade14 for +0x00..+0x10.
+// ff_batch10_small.cpp's cloud_domain/mqtt_domain/... keys are
+// not in firmwareExe .rodata and do not match these loads; do not
+// trust that TU's key strings.
+struct region_domains {
+    std::string appUrl;    // +0x00
+    std::string sliceWeb;  // +0x04
+    std::string web;       // +0x08
+    std::string version;   // +0x0c
+    std::string report;    // +0x10
+};
+
+static inline uint64_t nowMs() {
+    struct timeval tv;
+    gettimeofday(&tv, 0);
+    return static_cast<uint64_t>(tv.tv_sec) * 1000 + static_cast<uint64_t>(tv.tv_usec / 1000);
+}
+
+class GlobalDomainManager : public QObject {
+public:
+    // 16B .rodata OBJECT @0x003e4da0 (_ZN19GlobalDomainManager16staticMetaObjectE);
+    // qt_meta_data @0x003e4e04: 2 signals sigDomainChanged(0)/sigAccountCleared(1).
+    static const QMetaObject staticMetaObject;
+    volatile bool m_stop;         // +0x08
+    volatile pthread_t m_thread;  // +0x0c
+    bool m_threadStarted;         // +0x10
+    QMutex m_mutex;               // +0x14
+    std::string m_s18;            // +0x18 (name not evidenced; sets at +0x1c..+0x27 only)
+    std::string m_deviceId;       // +0x1c ("sn=" arg in doPullOnce @0x1e3116)
+    std::string m_model;          // +0x20 ("model=" arg in doPullOnce @0x1e2b7e; was m_deviceType)
+    std::string m_fwVersion;      // +0x24 ("fw_version=" arg in doPullOnce @0x1e2bda; was m_checkCode)
+    region_domains m_domains;     // +0x28
+    bool m_forceRefresh;          // +0x3c
+    bool m_accelerate;            // +0x3d (setAccelerate @0x1e0068; was m_b3d)
+    bool m_keepAlive;             // +0x3e (setKeepAlive @0x1e0334; calcNextRefreshMs
+                                  // branches on it; was m_fastRefresh)
+    uint32_t m_failCount;         // +0x40
+    uint64_t m_nextRefreshMs;     // +0x48
+    uint64_t m_rngState;          // +0x50
+    uint32_t m_emptyDataCount;    // +0x58
+    AppNetworkManager *m_net;     // +0x5c
+
+    explicit GlobalDomainManager(QObject *parent = 0);
+    // Stock vtable slots 0-2 are the derived moc functions
+    // (_ZNK19GlobalDomainManager10metaObjectEv @0x27002c,
+    // qt_metacast @0x270158, qt_metacall @0x270184 in
+    // moc_meta_object.cpp/moc_metacast.cpp/other moc TUs), not
+    // QObject's. Declaring the overrides here makes the key
+    // function (first non-inline virtual) external, so this TU
+    // references _ZTV19GlobalDomainManager/derived slots instead
+    // of emitting a local 56B vtable with QObject slots 0-2.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~GlobalDomainManager();
+    void stop();
+    uint64_t nextRandom();
+    uint64_t calcNextRefreshMs();
+    void sigDomainChanged(std::string _t1);
+    void sigAccountCleared();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
 // Canonical per ff_batch10_o0_sdk2.cpp MemoryStruct (write_func
@@ -491,16 +499,6 @@ public:
     // write_func spelling mangled to a phantom absent from .symtab.
     static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
     int post(const std::string &url, const std::vector<std::string> &headers, const std::string &body, std::string &out);
-};
-
-class DownLoadFile {
-public:
-    static size_t write_func_buf(void *ptr, size_t size, size_t nmemb, void *userdata);
-    int postFormData(
-        const std::string &key, const std::string &bucket, const std::string &acl,
-        const std::string &alg, const std::string &cred, const std::string &date,
-        const std::string &policy, const std::string &sig,
-        std::string url, std::string filePath, char *outBuf);
 };
 
 // _ZTI10NimManager @0x3e7948 base _ZTI7QObject; canonical layout
@@ -840,6 +838,7 @@ GlobalDomainManager::GlobalDomainManager(QObject *parent)
 }
 
 // Sourceless helper (GlobalDomainManager::nextRandom @0x001df264, 68B stock;
+// unanchored, used by calcNextRefreshMs below, lives with its class bodies;
 // used by calcNextRefreshMs): toml row exists (size=68, EXACT) but has no
 // file=/kind binding to this TU, so per-file rebrew test checks only the 19
 // anchored rows above (18 bound FUNCTION + 0x001dec3c verdict-only).
