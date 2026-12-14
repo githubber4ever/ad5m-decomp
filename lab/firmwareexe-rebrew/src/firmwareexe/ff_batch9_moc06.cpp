@@ -132,6 +132,11 @@ public:
     static DelayDialog *instDelayDialog;
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
+    // Vtable slot order (_ZTV11DelayDialog @0x3e0748, 264B;
+    // classes-rtti.json): 0 metaObject, 1 qt_metacast,
+    // 2 qt_metacall, 3 D1, 4 D0. qt_metacall must precede
+    // ~DelayDialog or slots 2/3-4 swap.
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~DelayDialog();
     // Ui pointer at +0x14 (setLabelText 0x18b8b0: ldr r3,[r0,#20];
     // ctor 0x18bce0 str [r4,#20]); QWidget pad above lands it there.
@@ -143,7 +148,6 @@ public:
     void on_confirm_clicked();
     void slot_delay();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 // _ZN11DelayDialog15instDelayDialogE: 4B .bss OBJECT GLOBAL @0x6a2200
