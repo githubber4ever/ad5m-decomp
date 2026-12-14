@@ -1,7 +1,9 @@
 #include "twi.h"
 
-struct standby_twi_state standby_twi_state;
-volatile uint32_t * const standby_twi_bases[5] = {
+struct standby_twi_state standby_twi_state
+__attribute__((section(".bss.standby_twi_state")));
+volatile uint32_t * const standby_twi_bases[5]
+__attribute__((section(".rodata.standby_twi_bases"))) = {
     (void *)0x02502000, (void *)0x02502400, (void *)0x02502800,
     (void *)0x02502c00, (void *)0x02503000,
 };

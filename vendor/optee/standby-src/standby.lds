@@ -56,7 +56,7 @@ SECTIONS {
   *(.rodata.standby_pmic_ranges_3)
   *(.rodata.standby_pmic_ranges_2)
   *(.rodata.standby_pmic_ranges_1)
-  *twi.o(.rodata)
+  *(.rodata.standby_twi_bases)
   *(.rodata.standby_sram_parameters_address)
   *(.data.standby_clock_contexts)
   *(.data.standby_pmic_device)
@@ -67,6 +67,7 @@ SECTIONS {
   *(.bss.standby_saved_sp)
   *(.bss.standby_dram_state)
   *(.bss.standby_clock_saved_aux)
+  *(.bss.standby_twi_state)
   *(.bss*) *(COMMON)
   __bss_end = .;
  } > SRAM

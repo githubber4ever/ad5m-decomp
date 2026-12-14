@@ -36,12 +36,12 @@ SECTIONS {
   *(.rodata.standby_pmic_ranges_3)
   *(.rodata.standby_pmic_ranges_2)
   *(.rodata.standby_pmic_ranges_1)
-  *twi.o(.rodata)
+  *(.rodata.standby_twi_bases)
   *(.rodata.standby_sram_parameters_address)
   *(.data.standby_clock_contexts)
   *(.data.standby_pmic_device)
   *(.rodata.standby_pmic_entries)
  }
- .bss : { *(.bss*) *(COMMON) }
+ .bss : { *(.bss.standby_twi_state) *(.bss*) *(COMMON) }
  /DISCARD/ : { *(.text.__umodsi3) *(.text.__modsi3) }
 }

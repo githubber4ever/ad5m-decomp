@@ -6,6 +6,6 @@ SECTIONS {
   *(.text.standby_twi_restore)
   *(.text.standby_twi_transfer)
  }
- .rodata : { *(.rodata*) }
- .bss : { *(.bss*) *(COMMON) }
+ .rodata : { *(.rodata.standby_twi_bases) *(.rodata*) }
+ .bss : { *(.bss.standby_twi_state) *(.bss*) *(COMMON) }
 }
