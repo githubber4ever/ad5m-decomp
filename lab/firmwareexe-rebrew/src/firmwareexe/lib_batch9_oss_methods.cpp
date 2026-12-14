@@ -158,6 +158,11 @@ bool IsValidChannelName(const std::string &channelName);
 bool IsDirectoryExist(std::string folder);
 
 // ModelError.h: ARG_ERROR_BASE = 100000 + 1000 (client/Error.h).
+// Stock globals are namespace-scope const (internal linkage):
+// _ZN12AlibabaCloud3OSSL21ARG_ERROR_BUCKET_NAMEE etc. LOCAL
+// OBJECT 4B .rodata (e.g. @0x618c7c = 101001), one copy per TU
+// that includes ModelError.h. Plain `const int` here matches:
+// internal linkage mangles with `L`, no `extern` definition.
 const int ARG_ERROR_BUCKET_NAME = 101001;
 const int ARG_ERROR_OBJECT_NAME = 101002;
 const int ARG_ERROR_CHECK_PART_SIZE_LOWER = 101029;
@@ -493,6 +498,14 @@ private:
 // +0x00 (OssRequest 0x38 incl. vptr), then list C1 at +0x38 (56).
 class SetBucketCorsRequest : public OssBucketRequest {
 public:
+    // Stock _ZTVN12AlibabaCloud3OSS20SetBucketCorsRequestE
+    // 0x69d118 (.data.rel.ro, 44B) slots +0x1c/+0x20/+0x28 =
+    // validate @0x3048ad, payload @0x304119,
+    // specialParameters @0x304569 (override OssRequest slots;
+    // bodies live in their own TUs, declarations only here).
+    virtual int validate() const;
+    virtual std::string payload() const;
+    virtual ParameterCollection specialParameters() const;
     void addCORSRule(const CORSRule &v);
 private:
     std::list<CORSRule> m_corsRules; // +0x38 (56)
@@ -509,8 +522,16 @@ void AlibabaCloud::OSS::SetBucketCorsRequest::addCORSRule(const CORSRule &v)
 // pad1_[3] (+0x39), string m_encodingType (+0x3c),
 // string m_keyList (+0x40). clearKeyList() clears the list at
 // +0x40 (0x40 == 64).
-class DeleteObjectsRequest : public OssRequest {
+class DeleteObjectsRequest : public OssBucketRequest {
 public:
+    // Stock _ZTIN12AlibabaCloud3OSS20DeleteObjectsRequestE
+    // 0x69d434 base word = _ZTIN12AlibabaCloud3OSS16OssBucketRequestE
+    // (not OssRequest); _ZTV...20DeleteObjectsRequestE 0x69d408
+    // slots +0x20/+0x28 = payload @0x307551,
+    // specialParameters @0x307771. validate slot +0x1c is inherited
+    // OssBucketRequest::validate (no own override in stock vtable).
+    virtual std::string payload() const;
+    virtual ParameterCollection specialParameters() const;
     void clearKeyList();
 private:
     bool m_quiet;                 // +0x38
@@ -538,8 +559,16 @@ public:
 // backing vector at +0x40 (0x40 == 64).
 // lib_batch8_oss_sdk.cpp: RequestPayer m_requestPayer at +0x4c,
 // after the vector (12B: +0x40..+0x4b).
-class DeleteObjectVersionsRequest : public OssRequest {
+class DeleteObjectVersionsRequest : public OssBucketRequest {
 public:
+    // Stock _ZTIN12AlibabaCloud3OSS27DeleteObjectVersionsRequestE
+    // 0x69d564 base word = _ZTIN12AlibabaCloud3OSS16OssBucketRequestE
+    // (not OssRequest); _ZTV...27DeleteObjectVersionsRequestE
+    // 0x69d538 slots +0x20/+0x28 = payload @0x309079,
+    // specialParameters @0x309309. validate slot +0x1c is inherited
+    // OssBucketRequest::validate (no own override in stock vtable).
+    virtual std::string payload() const;
+    virtual ParameterCollection specialParameters() const;
     void addObject(const ObjectIdentifier &v);
     void clearObjects();
 private:
