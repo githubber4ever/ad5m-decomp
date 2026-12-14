@@ -45,7 +45,11 @@ def run_wine(cmd: list[str], env: dict[str, str], verbose: bool = False) -> None
         print("  $", " ".join(cmd))
     # Bound each Wine invocation (cf. build-stock-mcu.py run()):
     # without a timeout a hung Wine process hangs the gate forever.
-    res = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
+    try:
+        res = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
+    except subprocess.TimeoutExpired:
+        print(f"error: timed out after 600s: {' '.join(cmd)}", file=sys.stderr)
+        sys.exit(2)
     if res.returncode != 0:
         sys.stderr.write(res.stdout)
         sys.stderr.write(res.stderr)
@@ -190,10 +194,15 @@ def main() -> int:
         ref_full = REF_BIN.read_bytes()
         ref = ref_full[:REF_ACTIVE_SIZE]
         ref_sha = hashlib.sha256(ref).hexdigest()
+        if len(built) < 8 or len(ref) < 8:
+            print(f"error: image too short for vector table (built={len(built)} B, stock={len(ref)} B)", file=sys.stderr)
+            return 2
         bsp, brv = struct.unpack("<II", built[:8])
         rsp, rrv = struct.unpack("<II", ref[:8])
         diffs = [(0x08000000 + i, built[i], ref[i]) for i in range(min(len(built), len(ref))) if built[i] != ref[i]]
-        same = len(ref) - len(diffs)
+        # Count only overlapping bytes as matchable: bytes past the
+        # shorter image are missing/extra, never "identical".
+        same = min(len(built), len(ref)) - len(diffs)
         exact = (built == ref)
         print("\n=== [eboard_iap_armcc] Verification vs ad5mpro_eboard_bootloader.bin (active 9,356 B) ===")
         print(f"  Binary size : built={len(built):,} B  stock={len(ref):,} B  (delta={len(built)-len(ref):+,} B)")

@@ -35,8 +35,10 @@ def _find_cross() -> str:
     ]
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
-                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
+                                         timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError,
+            subprocess.TimeoutExpired):
         common = ''
     if common:
         common_path = Path(common)
@@ -61,7 +63,7 @@ class StandbyWrapperTests(unittest.TestCase):
             out = Path(folder)
             subprocess.run(
                 [ROOT / 'tools/build/build-stock-optee-standby.sh', out / 'payload'],
-                check=True, capture_output=True, text=True,
+                check=True, capture_output=True, text=True, timeout=60,
                 env=dict(os.environ, CROSS_COMPILE=CROSS))
             patch = PATCH.read_text()
             marker = '+++ b/core/arch/arm/plat-sun8iw20p1/standby_blob.S\n'
@@ -79,9 +81,9 @@ class StandbyWrapperTests(unittest.TestCase):
             (out / 'wrapper.S').write_text(assembly)
             subprocess.run([CROSS + 'gcc', '-c', '-marm', '-march=armv7-a',
                             '-DSUNXI_STANDBY_BINARY="' + str(out / 'payload/standby.bin') + '"',
-                            out / 'wrapper.S', '-o', out / 'wrapper.o'], check=True)
+                            out / 'wrapper.S', '-o', out / 'wrapper.o'], check=True, timeout=60)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.sunxi_standby_wrapper',
-                            out / 'wrapper.o', out / 'wrapper.bin'], check=True)
+                            out / 'wrapper.o', out / 'wrapper.bin'], check=True, timeout=60)
             payload = (out / 'payload/standby.bin').read_bytes()
             wrapper = (out / 'wrapper.bin').read_bytes()
             self.assertEqual(len(payload), 8400)
@@ -89,7 +91,7 @@ class StandbyWrapperTests(unittest.TestCase):
             self.assertEqual(wrapper[:len(payload)], payload)
             self.assertEqual(hashlib.sha256(wrapper[len(payload):]).hexdigest(),
                              'c01be9b660290524d2451112765a6c4e286271edc408913ed780d5cec9ac3ddc')
-            symbols = subprocess.check_output([CROSS + 'nm', '-n', out / 'wrapper.o'], text=True)
+            symbols = subprocess.check_output([CROSS + 'nm', '-n', out / 'wrapper.o'], text=True, timeout=60)
             for address, name in [('00000000', 'sunxi_standby_wrapper_start'),
                                   ('000020d0', 'sunxi_standby_payload_end'),
                                   ('00004000', 'sunxi_standby_wrapper_end')]:
@@ -98,9 +100,9 @@ class StandbyWrapperTests(unittest.TestCase):
                 self.assertIsNotNone(line, f'missing symbol {name}')
                 self.assertIn(address, line)
             self.assertFalse(
-                subprocess.check_output([CROSS + 'nm', '-u', out / 'wrapper.o']).strip())
+                subprocess.check_output([CROSS + 'nm', '-u', out / 'wrapper.o'], timeout=60).strip())
             self.assertIn('There are no relocations', subprocess.check_output(
-                [CROSS + 'readelf', '-rW', out / 'wrapper.o'], text=True))
+                [CROSS + 'readelf', '-rW', out / 'wrapper.o'], text=True, timeout=60))
 
 
 if __name__ == '__main__':

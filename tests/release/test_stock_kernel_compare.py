@@ -66,7 +66,7 @@ class StockKernelCompareTest(unittest.TestCase):
     def test_identical_and_cli_exit_status(self):
         self.candidate.write_bytes(self.image)
         process = subprocess.run([sys.executable, SCRIPT, self.stock, self.candidate,
-                                  self.report], capture_output=True, text=True)
+                                  self.report], capture_output=True, text=True, timeout=60)
         self.assertEqual(process.returncode, 0, process.stderr)
         result = json.loads(self.report.read_text())
         self.assertTrue(result['full_file_equal'])
@@ -94,7 +94,7 @@ class StockKernelCompareTest(unittest.TestCase):
         self.assertEqual(result['full_file_byte_differences']['first_offset'], 0)
         self.assertEqual(result['outside_validated_metadata_byte_differences']['count'], 1)
         process = subprocess.run([sys.executable, SCRIPT, self.stock, self.candidate,
-                                  self.report], capture_output=True)
+                                  self.report], capture_output=True, timeout=60)
         self.assertEqual(process.returncode, 1)
 
     def test_address_change_fails_even_inside_excluded_table(self):
@@ -170,7 +170,7 @@ class StockKernelCompareTest(unittest.TestCase):
         for report in [self.stock, self.candidate, symlink, hardlink]:
             with self.subTest(report=report):
                 process = subprocess.run([sys.executable, SCRIPT, self.stock,
-                                          self.candidate, report], capture_output=True)
+                                          self.candidate, report], capture_output=True, timeout=60)
                 self.assertNotEqual(process.returncode, 0)
                 self.assertEqual(self.stock.read_bytes(), self.image)
                 self.assertEqual(self.candidate.read_bytes(), self.image)
