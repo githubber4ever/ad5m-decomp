@@ -312,8 +312,9 @@ _Static_assert(offsetof(unz64_s, isOpen) == 0xe8, "isOpen +0xe8");
 _Static_assert(offsetof(unz64_s, keys) == 0xec, "keys +0xec");
 _Static_assert(offsetof(unz64_s, pcrc_32_tab) == 0xf8, "pcrc_32_tab +0xf8");
 
+/* Stock FILE-local helpers below are LOCAL in .symtab (sec 13, unzip.c FILE block); static matches. GLOBAL funcs stay external. */
 // ADDRESS: FIRMWAREEXE 0x002a6fd0
-int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
+static int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
 {
     (*(pkeys + 0)) = (*(pcrc_32_tab + (((int)(*(pkeys + 0)) ^ c) & 0xff))) ^ ((*(pkeys + 0)) >> 8);
     (*(pkeys + 1)) += (*(pkeys + 0)) & 0xff;
@@ -327,7 +328,7 @@ int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
 
 // ADDRESS: FIRMWAREEXE 0x002a7064
 // SYMBOL: init_keys
-void init_keys(const char *password, unsigned long *keys, const unsigned long *pcrc_32_tab)
+static void init_keys(const char *password, unsigned long *keys, const unsigned long *pcrc_32_tab)
 {
     keys[0] = 0x12345678UL;
     keys[1] = 0x23456789UL;
@@ -339,7 +340,7 @@ void init_keys(const char *password, unsigned long *keys, const unsigned long *p
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a70c0
-int unz64local_getByte(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, int *pi)
+static int unz64local_getByte(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, int *pi)
 {
     unsigned char c;
     int err = (int)(*(pzlib_filefunc_def->zfile_func64.zread_file))(pzlib_filefunc_def->zfile_func64.opaque, filestream, &c, 1);
@@ -356,7 +357,7 @@ int unz64local_getByte(const unz_filefunc64_32_def *pzlib_filefunc_def, void *fi
 
 // ADDRESS: FIRMWAREEXE 0x002a7118
 // SYMBOL: unz64local_getShort
-int unz64local_getShort(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
+static int unz64local_getShort(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
 {
     unsigned long x;
     int i = 0;
@@ -375,7 +376,7 @@ int unz64local_getShort(const unz_filefunc64_32_def *pzlib_filefunc_def, void *f
 
 // ADDRESS: FIRMWAREEXE 0x002a717c
 // SYMBOL: unz64local_getLong
-int unz64local_getLong(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
+static int unz64local_getLong(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
 {
     unsigned long x;
     int i = 0;
@@ -400,7 +401,7 @@ int unz64local_getLong(const unz_filefunc64_32_def *pzlib_filefunc_def, void *fi
 
 // ADDRESS: FIRMWAREEXE 0x002a7220
 // SYMBOL: unz64local_getLong64
-int unz64local_getLong64(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, ZPOS64_T *pX)
+static int unz64local_getLong64(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, ZPOS64_T *pX)
 {
     ZPOS64_T x;
     int i = 0;
@@ -436,7 +437,7 @@ int unz64local_getLong64(const unz_filefunc64_32_def *pzlib_filefunc_def, void *
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a740c
-int strcmpcasenosensitive_internal(const char *fileName1, const char *fileName2)
+static int strcmpcasenosensitive_internal(const char *fileName1, const char *fileName2)
 {
     for (;;) {
         char c1 = *(fileName1++);
@@ -480,7 +481,7 @@ int unzGetGlobalInfo(unzFile file, unz_global_info *pglobal_info32)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a8088
-void unz64local_DosDateToTmuDate(ZPOS64_T ulDosDate, tm_unz *ptm)
+static void unz64local_DosDateToTmuDate(ZPOS64_T ulDosDate, tm_unz *ptm)
 {
     ZPOS64_T uDate;
     uDate = (ZPOS64_T)(ulDosDate >> 16);
@@ -578,7 +579,7 @@ int unzeof(unzFile file)
 // Bound-row home is zip.c FILE twin (see TU header); unzip.c FILE twin
 // 0x002a6f9c is match-lib. Last by VA (0x002a9ce0 is the highest
 // anchored VA in this TU).
-int decrypt_byte(unsigned long *pkeys, const unsigned long *pcrc_32_tab)
+static int decrypt_byte(unsigned long *pkeys, const unsigned long *pcrc_32_tab)
 {
     unsigned temp;
     temp = ((unsigned)(*(pkeys + 2)) & 0xffff) | 2;
