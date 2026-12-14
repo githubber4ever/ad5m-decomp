@@ -34,8 +34,9 @@ public:
     // identical spellings, sizeof 0x28): ui str [this+0x14],
     // QMovie new stored [this+0x18] @0xd2866, QString::shared_null
     // str [this+0x1c] @0xd2354, six strb-0 bools +0x20..+0x25
-    // @0xd28d0..0xd28e6 (Qt meta: 0 signals, 1 slot
-    // on_close_clicked -- no name evidenced, keep positional).
+    // @0xd28d0..0xd28e6 (Qt meta: 0 signals, 0 slots --
+    // qt_meta_data @0x3d89fc rev6 method count 0, stringdata is
+    // class name only; no on_close_clicked symbol in .symtab).
     Ui::WaitMovieDialog *ui; // +0x14
     QMovie *m_movie;         // +0x18
     QString m_msg;           // +0x1c
@@ -49,7 +50,6 @@ public:
     WaitMovieDialog(QString msg, QWidget *parent = 0);
     ~WaitMovieDialog();
     void setLabelText(QString text);
-    void on_close_clicked();
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00269ac8: WaitMovieDialog::metaObject() const
     // slot[ 1] @ 0x00269adc: WaitMovieDialog::qt_metacast(char const*)

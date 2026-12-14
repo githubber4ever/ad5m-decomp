@@ -1,6 +1,8 @@
 // Canonical layout: include/classes/Filament.h (QDialog-derived,
-// SMO @0x3d6020; 3 slots initUnloadWidget/initLoadWidget/
-// initClearWidget-derived dispatch in moc_filament.cpp @0x39768).
+// SMO @0x3d6020; .symtab/qt_meta_data @0x3d6074 rev6: 3 slots
+// on_load_clicked/on_unload_clicked/on_clear_clicked, dispatch in
+// ff_batch7_ui.cpp to initLoadWidget/initUnloadWidget/
+// initClearWidget helpers; qt_static_metacall stub @0x39768).
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_filament.cpp'
  * Total: 6 funcs (188 B), unmatched: 1 funcs */
 

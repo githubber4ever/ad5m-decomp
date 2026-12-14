@@ -182,7 +182,8 @@ public:
 // @0xd28d0..0xd28e6 (six bool slots; canonical spelling in
 // include/classes/WaitMovieDialog.h + ff_batch11_moreinfo.cpp).
 // Bools stay field_0xNN: ctor zero-stores only, Qt meta (0
-// signals, 1 slot on_close_clicked) names none of them.
+// signals, 0 slots; qt_meta_data @0x3d89fc method count 0) names
+// none of them; no on_close_clicked symbol exists in .symtab.
 struct UiShowMessage8;
 class QMovie;
 class WaitMovieDialog : public QDialog {
