@@ -1,0 +1,114 @@
+#ifndef REBREW_SCAFFOLD_PRINTCOMPLETEDIALOG_H
+#define REBREW_SCAFFOLD_PRINTCOMPLETEDIALOG_H
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d88bc) & vtable (_ZTV @ 0x003d88c8)
+class PrintCompleteDialog : public QDialog /* +0x0 */ {
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8768, super=QDialog)
+public:
+    // --- Qt4 signals (staticMetaObject) ---
+    //   signal: sig_confirm()
+    //   signal: sig_next()
+    //   signal: sig_close()
+
+    // --- Qt4 slots (staticMetaObject) ---
+    //   slot:   on_confirm_clicked()
+    //   slot:   on_next_clicked()
+    //   slot:   on_close_clicked()
+
+    // --- Virtual table slots ---
+    // slot[ 0] @ 0x002699d4: PrintCompleteDialog::metaObject() const
+    // slot[ 1] @ 0x00269a68: PrintCompleteDialog::qt_metacast(char const*)
+    // slot[ 2] @ 0x00269a94: PrintCompleteDialog::qt_metacall(QMetaObject::Call, int, void**)
+    // slot[ 3] @ 0x000d14c0: PrintCompleteDialog::~PrintCompleteDialog()
+    // slot[ 4] @ 0x000d1668: PrintCompleteDialog::~PrintCompleteDialog()
+    // slot[ 5] @ 0x0002f33c: QWidget::event(QEvent*)
+    // slot[ 6] @ 0x00031f34: QDialog::eventFilter(QObject*, QEvent*)
+    // slot[ 7] @ 0x0002f490: QObject::timerEvent(QTimerEvent*)
+    // slot[ 8] @ 0x0002f04c: QObject::childEvent(QChildEvent*)
+    // slot[ 9] @ 0x0002f728: QObject::customEvent(QEvent*)
+    // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
+    // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
+    // slot[12] @ 0x0002f668: QWidget::devType() const
+    // slot[13] @ 0x00031c1c: QDialog::setVisible(bool)
+    // slot[14] @ 0x000305b8: QDialog::sizeHint() const
+    // slot[15] @ 0x00032494: QDialog::minimumSizeHint() const
+    // slot[16] @ 0x00030da0: QWidget::heightForWidth(int) const
+    // slot[17] @ 0x0002f190: QWidget::paintEngine() const
+    // slot[18] @ 0x00031e48: QWidget::mousePressEvent(QMouseEvent*)
+    // slot[19] @ 0x0002efd4: QWidget::mouseReleaseEvent(QMouseEvent*)
+    // slot[20] @ 0x0002fb4c: QWidget::mouseDoubleClickEvent(QMouseEvent*)
+    // slot[21] @ 0x00032204: QWidget::mouseMoveEvent(QMouseEvent*)
+    // slot[22] @ 0x0002ffdc: QWidget::wheelEvent(QWheelEvent*)
+    // slot[23] @ 0x00031fcc: QDialog::keyPressEvent(QKeyEvent*)
+    // slot[24] @ 0x00031304: QWidget::keyReleaseEvent(QKeyEvent*)
+    // slot[25] @ 0x00031ec8: QWidget::focusInEvent(QFocusEvent*)
+    // slot[26] @ 0x0003125c: QWidget::focusOutEvent(QFocusEvent*)
+    // slot[27] @ 0x00030aa4: QWidget::enterEvent(QEvent*)
+    // slot[28] @ 0x0002f8cc: QWidget::leaveEvent(QEvent*)
+    // slot[29] @ 0x0002e834: QWidget::paintEvent(QPaintEvent*)
+    // slot[30] @ 0x00032350: QWidget::moveEvent(QMoveEvent*)
+    // slot[31] @ 0x0003086c: QDialog::resizeEvent(QResizeEvent*)
+    // slot[32] @ 0x00031b64: QDialog::closeEvent(QCloseEvent*)
+    // slot[33] @ 0x0002ea5c: QDialog::contextMenuEvent(QContextMenuEvent*)
+    // slot[34] @ 0x00031a64: QWidget::tabletEvent(QTabletEvent*)
+    // slot[35] @ 0x0002f710: QWidget::actionEvent(QActionEvent*)
+    // slot[36] @ 0x0002f448: QWidget::dragEnterEvent(QDragEnterEvent*)
+    // slot[37] @ 0x0002e84c: QWidget::dragMoveEvent(QDragMoveEvent*)
+    // slot[38] @ 0x00030d4c: QWidget::dragLeaveEvent(QDragLeaveEvent*)
+    // slot[39] @ 0x000301d0: QWidget::dropEvent(QDropEvent*)
+    // slot[40] @ 0x000317fc: QDialog::showEvent(QShowEvent*)
+    // slot[41] @ 0x00030460: QWidget::hideEvent(QHideEvent*)
+    // slot[42] @ 0x0002e744: QWidget::qwsEvent(QWSEvent*)
+    // slot[43] @ 0x0002fc78: QWidget::changeEvent(QEvent*)
+    // slot[44] @ 0x00030cc0: QWidget::metric(QPaintDevice::PaintDeviceMetric) const
+    // slot[45] @ 0x0002ee44: QWidget::inputMethodEvent(QInputMethodEvent*)
+    // slot[46] @ 0x0002f848: QWidget::inputMethodQuery(Qt::InputMethodQuery) const
+    // slot[47] @ 0x0002fff4: QWidget::focusNextPrevChild(bool)
+    // slot[48] @ 0x0002eef0: QWidget::styleChange(QStyle&)
+    // slot[49] @ 0x0003057c: QWidget::enabledChange(bool)
+    // slot[50] @ 0x000322e4: QWidget::paletteChange(QPalette const&)
+    // slot[51] @ 0x00030ac8: QWidget::fontChange(QFont const&)
+    // slot[52] @ 0x0002e714: QWidget::windowActivationChange(bool)
+    // slot[53] @ 0x00031838: QWidget::languageChange()
+    // slot[54] @ 0x00030754: QDialog::done(int)
+    // slot[55] @ 0x0002f3a8: QDialog::accept()
+    // slot[56] @ 0x0002f8fc: QDialog::reject()
+
+    // --- Discovered methods (.symtab) ---
+    // 0x000d146c (28 B) _ZN19PrintCompleteDialog18on_confirm_clickedEv
+    //   PrintCompleteDialog::on_confirm_clicked();
+    // 0x000d1488 (28 B) _ZN19PrintCompleteDialog15on_next_clickedEv
+    //   PrintCompleteDialog::on_next_clicked();
+    // 0x000d14a4 (28 B) _ZN19PrintCompleteDialog16on_close_clickedEv
+    //   PrintCompleteDialog::on_close_clicked();
+    // 0x000d14c0 (416 B) _ZN19PrintCompleteDialogD2Ev
+    //   PrintCompleteDialog::~PrintCompleteDialog();
+    // 0x000d14c0 (416 B) _ZN19PrintCompleteDialogD1Ev
+    //   PrintCompleteDialog::~PrintCompleteDialog();
+    // 0x000d1660 (8 B) _ZThn8_N19PrintCompleteDialogD1Ev
+    //   non-virtual thunk to PrintCompleteDialog::~PrintCompleteDialog();
+    // 0x000d1668 (18 B) _ZN19PrintCompleteDialogD0Ev
+    //   PrintCompleteDialog::~PrintCompleteDialog();
+    // 0x000d167c (8 B) _ZThn8_N19PrintCompleteDialogD0Ev
+    //   non-virtual thunk to PrintCompleteDialog::~PrintCompleteDialog();
+    // 0x000d1684 (600 B) _ZN19PrintCompleteDialogC1EP7QWidget7QString
+    //   PrintCompleteDialog::PrintCompleteDialog(QWidget*, QString);
+    // 0x000d1684 (600 B) _ZN19PrintCompleteDialogC2EP7QWidget7QString
+    //   PrintCompleteDialog::PrintCompleteDialog(QWidget*, QString);
+    // 0x002699d4 (20 B) _ZNK19PrintCompleteDialog10metaObjectEv
+    //   PrintCompleteDialog::metaObject() const;
+    // 0x002699e8 (78 B) _ZN19PrintCompleteDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+    //   PrintCompleteDialog::qt_static_metacall(QObject*, QMetaObject::Call, int, void**);
+    // 0x00269a38 (16 B) _ZN19PrintCompleteDialog11sig_confirmEv
+    //   PrintCompleteDialog::sig_confirm();
+    // 0x00269a48 (16 B) _ZN19PrintCompleteDialog8sig_nextEv
+    //   PrintCompleteDialog::sig_next();
+    // 0x00269a58 (16 B) _ZN19PrintCompleteDialog9sig_closeEv
+    //   PrintCompleteDialog::sig_close();
+    // 0x00269a68 (44 B) _ZN19PrintCompleteDialog11qt_metacastEPKc
+    //   PrintCompleteDialog::qt_metacast(char const*);
+    // 0x00269a94 (48 B) _ZN19PrintCompleteDialog11qt_metacallEN11QMetaObject4CallEiPPv
+    //   PrintCompleteDialog::qt_metacall(QMetaObject::Call, int, void**);
+};
+
+#endif // REBREW_SCAFFOLD_PRINTCOMPLETEDIALOG_H

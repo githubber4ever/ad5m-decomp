@@ -1,0 +1,97 @@
+#ifndef REBREW_SCAFFOLD_GLOBALDOMAINMANAGER_H
+#define REBREW_SCAFFOLD_GLOBALDOMAINMANAGER_H
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e4e80) & vtable (_ZTV @ 0x003e4e90)
+class GlobalDomainManager : public QObject /* +0x0 */ {
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e4da0, super=QObject)
+public:
+    // --- Qt4 signals (staticMetaObject) ---
+    //   signal: sigDomainChanged(std::string)
+    //   signal: sigAccountCleared()
+
+    // --- Virtual table slots ---
+    // slot[ 0] @ 0x0027002c: GlobalDomainManager::metaObject() const
+    // slot[ 1] @ 0x00270158: GlobalDomainManager::qt_metacast(char const*)
+    // slot[ 2] @ 0x00270184: GlobalDomainManager::qt_metacall(QMetaObject::Call, int, void**)
+    // slot[ 3] @ 0x001dfb24: GlobalDomainManager::~GlobalDomainManager()
+    // slot[ 4] @ 0x001dfe20: GlobalDomainManager::~GlobalDomainManager()
+    // slot[ 5] @ 0x000317e4: QObject::event(QEvent*)
+    // slot[ 6] @ 0x000313c4: QObject::eventFilter(QObject*, QEvent*)
+    // slot[ 7] @ 0x0002f490: QObject::timerEvent(QTimerEvent*)
+    // slot[ 8] @ 0x0002f04c: QObject::childEvent(QChildEvent*)
+    // slot[ 9] @ 0x0002f728: QObject::customEvent(QEvent*)
+    // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
+    // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
+
+    // --- Discovered methods (.symtab) ---
+    // 0x001dec3c (260 B) _ZN19GlobalDomainManagerC1EP7QObject
+    //   GlobalDomainManager::GlobalDomainManager(QObject*);
+    // 0x001dec3c (260 B) _ZN19GlobalDomainManagerC2EP7QObject
+    //   GlobalDomainManager::GlobalDomainManager(QObject*);
+    // 0x001ded40 (186 B) _ZN19GlobalDomainManager13setDeviceInfoERKSsS1_S1_
+    //   GlobalDomainManager::setDeviceInfo(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&);
+    // 0x001dedfc (146 B) _ZN19GlobalDomainManager8isLandedEv
+    //   GlobalDomainManager::isLanded();
+    // 0x001dee90 (306 B) _ZN19GlobalDomainManager10getDomainsEv
+    //   GlobalDomainManager::getDomains();
+    // 0x001defc4 (158 B) _ZN19GlobalDomainManager12getApiDomainEv
+    //   GlobalDomainManager::getApiDomain();
+    // 0x001df064 (248 B) _ZN19GlobalDomainManager9isPullDueEv
+    //   GlobalDomainManager::isPullDue();
+    // 0x001df15c (262 B) _ZN19GlobalDomainManager13sleepUntilDueEv
+    //   GlobalDomainManager::sleepUntilDue();
+    // 0x001df264 (68 B) _ZN19GlobalDomainManager10nextRandomEv
+    //   GlobalDomainManager::nextRandom();
+    // 0x001df2a8 (272 B) _ZN19GlobalDomainManager17calcNextRefreshMsEv
+    //   GlobalDomainManager::calcNextRefreshMs();
+    // 0x001df3b8 (102 B) _ZN19GlobalDomainManager17nextFailBackoffMsEv
+    //   GlobalDomainManager::nextFailBackoffMs();
+    // 0x001df420 (126 B) _ZN19GlobalDomainManager19resetEmptyDataCountEv
+    //   GlobalDomainManager::resetEmptyDataCount();
+    // 0x001df4a0 (1216 B) _ZN19GlobalDomainManager19parseDomainResponseERKSsR14region_domainsRb
+    //   GlobalDomainManager::parseDomainResponse(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, region_domains&, bool&);
+    // 0x001df960 (452 B) _ZN19GlobalDomainManager4stopEv
+    //   GlobalDomainManager::stop();
+    // 0x001dfb24 (764 B) _ZN19GlobalDomainManagerD2Ev
+    //   GlobalDomainManager::~GlobalDomainManager();
+    // 0x001dfb24 (764 B) _ZN19GlobalDomainManagerD1Ev
+    //   GlobalDomainManager::~GlobalDomainManager();
+    // 0x001dfe20 (18 B) _ZN19GlobalDomainManagerD0Ev
+    //   GlobalDomainManager::~GlobalDomainManager();
+    // 0x001dfe34 (564 B) _ZN19GlobalDomainManager17requestRefreshNowEv
+    //   GlobalDomainManager::requestRefreshNow();
+    // 0x001e0068 (716 B) _ZN19GlobalDomainManager13setAccelerateEb
+    //   GlobalDomainManager::setAccelerate(bool);
+    // 0x001e0334 (716 B) _ZN19GlobalDomainManager12setKeepAliveEb
+    //   GlobalDomainManager::setKeepAlive(bool);
+    // 0x001e0600 (1408 B) _ZN19GlobalDomainManager12onPullFailedEb
+    //   GlobalDomainManager::onPullFailed(bool);
+    // 0x001e0b80 (1338 B) _ZN19GlobalDomainManager22clearCachedAccountInfoEv
+    //   GlobalDomainManager::clearCachedAccountInfo();
+    // 0x001e10bc (632 B) _ZN19GlobalDomainManager18onEmptyDomainsDataEv
+    //   GlobalDomainManager::onEmptyDomainsData();
+    // 0x001e1334 (2328 B) _ZN19GlobalDomainManager19applyExternalDomainERK14region_domains
+    //   GlobalDomainManager::applyExternalDomain(region_domains const&);
+    // 0x001e1c4c (3260 B) _ZN19GlobalDomainManager5startEv
+    //   GlobalDomainManager::start();
+    // 0x001e2908 (8690 B) _ZN19GlobalDomainManager10doPullOnceEv
+    //   GlobalDomainManager::doPullOnce();
+    // 0x001e4afc (1132 B) _ZN19GlobalDomainManager10threadLoopEv
+    //   GlobalDomainManager::threadLoop();
+    // 0x001e4f68 (14 B) _ZN19GlobalDomainManager12domainThreadEPv
+    //   GlobalDomainManager::domainThread(void*);
+    // 0x0027002c (20 B) _ZNK19GlobalDomainManager10metaObjectEv
+    //   GlobalDomainManager::metaObject() const;
+    // 0x00270040 (232 B) _ZN19GlobalDomainManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+    //   GlobalDomainManager::qt_static_metacall(QObject*, QMetaObject::Call, int, void**);
+    // 0x00270128 (30 B) _ZN19GlobalDomainManager16sigDomainChangedESs
+    //   GlobalDomainManager::sigDomainChanged(std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x00270148 (16 B) _ZN19GlobalDomainManager17sigAccountClearedEv
+    //   GlobalDomainManager::sigAccountCleared();
+    // 0x00270158 (44 B) _ZN19GlobalDomainManager11qt_metacastEPKc
+    //   GlobalDomainManager::qt_metacast(char const*);
+    // 0x00270184 (46 B) _ZN19GlobalDomainManager11qt_metacallEN11QMetaObject4CallEiPPv
+    //   GlobalDomainManager::qt_metacall(QMetaObject::Call, int, void**);
+};
+
+#endif // REBREW_SCAFFOLD_GLOBALDOMAINMANAGER_H

@@ -1,0 +1,50 @@
+/* Auto-scaffolded TU skeleton from STT_FILE 'playCameraVideo.cpp'
+ * Total: 24 funcs (19,320 B), unmatched: 12 funcs */
+
+// STUB: FIRMWAREEXE 0x0003299c
+// SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
+// DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
+
+// STUB: FIRMWAREEXE 0x00037c60
+// SYMBOL: _GLOBAL__sub_I__Z25CameraVideoCopyProgressCBii
+// DEMANGLED: _GLOBAL__sub_I__Z25CameraVideoCopyProgressCBii  (148 B)
+
+// STUB: FIRMWAREEXE 0x001785ec
+// SYMBOL: _ZN15PlayCameraVideo19oneButtonDialogShowE9Icon_Type7QString
+// DEMANGLED: PlayCameraVideo::oneButtonDialogShow(Icon_Type, QString)  (298 B)
+
+// STUB: FIRMWAREEXE 0x0017885c
+// SYMBOL: _ZN15PlayCameraVideoD2Ev
+// DEMANGLED: PlayCameraVideo::~PlayCameraVideo()  (448 B)
+
+// STUB: FIRMWAREEXE 0x00178a40
+// SYMBOL: _ZN15PlayCameraVideo15finishPlayVideoEP15AVFormatContextP14AVCodecContextP7AVFrameS5_PhP8AVPacketP10SwsContext
+// DEMANGLED: PlayCameraVideo::finishPlayVideo(AVFormatContext*, AVCodecContext*, AVFrame*, AVFrame*, unsigned char*, AVPacket*, SwsContext*)  (1480 B)
+
+// STUB: FIRMWAREEXE 0x00179008
+// SYMBOL: _Z22pthreadCopyCameraVideoPv
+// DEMANGLED: pthreadCopyCameraVideo(void*)  (2148 B)
+
+// STUB: FIRMWAREEXE 0x0017986c
+// SYMBOL: _ZN15PlayCameraVideoC2E7QStringP7QWidget
+// DEMANGLED: PlayCameraVideo::PlayCameraVideo(QString, QWidget*)  (2072 B)
+
+// STUB: FIRMWAREEXE 0x0017a084
+// SYMBOL: _ZN15PlayCameraVideo20on_delectBtn_clickedEv
+// DEMANGLED: PlayCameraVideo::on_delectBtn_clicked()  (1592 B)
+
+// STUB: FIRMWAREEXE 0x0017a6bc
+// SYMBOL: _ZN15PlayCameraVideo20on_exportBtn_clickedEv
+// DEMANGLED: PlayCameraVideo::on_exportBtn_clicked()  (1492 B)
+
+// STUB: FIRMWAREEXE 0x0017ac90
+// SYMBOL: _ZN15PlayCameraVideo9playVideoEv
+// DEMANGLED: PlayCameraVideo::playVideo()  (6490 B)
+
+// STUB: FIRMWAREEXE 0x0017c5ec
+// SYMBOL: _ZN15PlayCameraVideo18on_playBtn_clickedEv
+// DEMANGLED: PlayCameraVideo::on_playBtn_clicked()  (492 B)
+
+// STUB: FIRMWAREEXE 0x0017c7d8
+// SYMBOL: _ZN18Ui_PlayCameraVideo7setupUiEP7QDialog
+// DEMANGLED: Ui_PlayCameraVideo::setupUi(QDialog*)  (2236 B)

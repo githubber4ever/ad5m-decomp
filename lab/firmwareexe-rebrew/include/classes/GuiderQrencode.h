@@ -1,0 +1,126 @@
+#ifndef REBREW_SCAFFOLD_GUIDERQRENCODE_H
+#define REBREW_SCAFFOLD_GUIDERQRENCODE_H
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6b7c) & vtable (_ZTV @ 0x003e6b88)
+class GuiderQrencode : public QWidget /* +0x0 */ {
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e6a48, super=QWidget)
+public:
+    // --- Qt4 slots (staticMetaObject) ---
+    //   slot:   on_back_clicked()
+    //   slot:   on_out_clicked()
+    //   slot:   on_Next_clicked()
+    //   slot:   on_drop_clicked()
+    //   slot:   on_refresh_clicked()
+
+    // --- Virtual table slots ---
+    // slot[ 0] @ 0x00271b00: GuiderQrencode::metaObject() const
+    // slot[ 1] @ 0x00271b40: GuiderQrencode::qt_metacast(char const*)
+    // slot[ 2] @ 0x00271b6c: GuiderQrencode::qt_metacall(QMetaObject::Call, int, void**)
+    // slot[ 3] @ 0x0023f508: GuiderQrencode::~GuiderQrencode()
+    // slot[ 4] @ 0x0023f6b0: GuiderQrencode::~GuiderQrencode()
+    // slot[ 5] @ 0x0002f33c: QWidget::event(QEvent*)
+    // slot[ 6] @ 0x000313c4: QObject::eventFilter(QObject*, QEvent*)
+    // slot[ 7] @ 0x0002f490: QObject::timerEvent(QTimerEvent*)
+    // slot[ 8] @ 0x0002f04c: QObject::childEvent(QChildEvent*)
+    // slot[ 9] @ 0x0002f728: QObject::customEvent(QEvent*)
+    // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
+    // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
+    // slot[12] @ 0x0002f668: QWidget::devType() const
+    // slot[13] @ 0x00030cb4: QWidget::setVisible(bool)
+    // slot[14] @ 0x0002f938: QWidget::sizeHint() const
+    // slot[15] @ 0x0002f9a8: QWidget::minimumSizeHint() const
+    // slot[16] @ 0x00030da0: QWidget::heightForWidth(int) const
+    // slot[17] @ 0x0002f190: QWidget::paintEngine() const
+    // slot[18] @ 0x00031e48: QWidget::mousePressEvent(QMouseEvent*)
+    // slot[19] @ 0x0002efd4: QWidget::mouseReleaseEvent(QMouseEvent*)
+    // slot[20] @ 0x0002fb4c: QWidget::mouseDoubleClickEvent(QMouseEvent*)
+    // slot[21] @ 0x00032204: QWidget::mouseMoveEvent(QMouseEvent*)
+    // slot[22] @ 0x0002ffdc: QWidget::wheelEvent(QWheelEvent*)
+    // slot[23] @ 0x0002f1f0: QWidget::keyPressEvent(QKeyEvent*)
+    // slot[24] @ 0x00031304: QWidget::keyReleaseEvent(QKeyEvent*)
+    // slot[25] @ 0x00031ec8: QWidget::focusInEvent(QFocusEvent*)
+    // slot[26] @ 0x0003125c: QWidget::focusOutEvent(QFocusEvent*)
+    // slot[27] @ 0x00030aa4: QWidget::enterEvent(QEvent*)
+    // slot[28] @ 0x0002f8cc: QWidget::leaveEvent(QEvent*)
+    // slot[29] @ 0x0002e834: QWidget::paintEvent(QPaintEvent*)
+    // slot[30] @ 0x00032350: QWidget::moveEvent(QMoveEvent*)
+    // slot[31] @ 0x0002fb58: QWidget::resizeEvent(QResizeEvent*)
+    // slot[32] @ 0x00031280: QWidget::closeEvent(QCloseEvent*)
+    // slot[33] @ 0x00030a98: QWidget::contextMenuEvent(QContextMenuEvent*)
+    // slot[34] @ 0x00031a64: QWidget::tabletEvent(QTabletEvent*)
+    // slot[35] @ 0x0002f710: QWidget::actionEvent(QActionEvent*)
+    // slot[36] @ 0x0002f448: QWidget::dragEnterEvent(QDragEnterEvent*)
+    // slot[37] @ 0x0002e84c: QWidget::dragMoveEvent(QDragMoveEvent*)
+    // slot[38] @ 0x00030d4c: QWidget::dragLeaveEvent(QDragLeaveEvent*)
+    // slot[39] @ 0x000301d0: QWidget::dropEvent(QDropEvent*)
+    // slot[40] @ 0x0002e8c4: QWidget::showEvent(QShowEvent*)
+    // slot[41] @ 0x00030460: QWidget::hideEvent(QHideEvent*)
+    // slot[42] @ 0x0002e744: QWidget::qwsEvent(QWSEvent*)
+    // slot[43] @ 0x0002fc78: QWidget::changeEvent(QEvent*)
+    // slot[44] @ 0x00030cc0: QWidget::metric(QPaintDevice::PaintDeviceMetric) const
+    // slot[45] @ 0x0002ee44: QWidget::inputMethodEvent(QInputMethodEvent*)
+    // slot[46] @ 0x0002f848: QWidget::inputMethodQuery(Qt::InputMethodQuery) const
+    // slot[47] @ 0x0002fff4: QWidget::focusNextPrevChild(bool)
+    // slot[48] @ 0x0002eef0: QWidget::styleChange(QStyle&)
+    // slot[49] @ 0x0003057c: QWidget::enabledChange(bool)
+    // slot[50] @ 0x000322e4: QWidget::paletteChange(QPalette const&)
+    // slot[51] @ 0x00030ac8: QWidget::fontChange(QFont const&)
+    // slot[52] @ 0x0002e714: QWidget::windowActivationChange(bool)
+    // slot[53] @ 0x00031838: QWidget::languageChange()
+
+    // --- Discovered methods (.symtab) ---
+    // 0x0023f328 (56 B) _ZN14GuiderQrencode15showAccountPageEv
+    //   GuiderQrencode::showAccountPage();
+    // 0x0023f360 (12 B) _ZN14GuiderQrencode15registerTimeOutEv
+    //   GuiderQrencode::registerTimeOut();
+    // 0x0023f36c (412 B) _ZN14GuiderQrencode15on_back_clickedEv
+    //   GuiderQrencode::on_back_clicked();
+    // 0x0023f508 (416 B) _ZN14GuiderQrencodeD2Ev
+    //   GuiderQrencode::~GuiderQrencode();
+    // 0x0023f508 (416 B) _ZN14GuiderQrencodeD1Ev
+    //   GuiderQrencode::~GuiderQrencode();
+    // 0x0023f6a8 (8 B) _ZThn8_N14GuiderQrencodeD1Ev
+    //   non-virtual thunk to GuiderQrencode::~GuiderQrencode();
+    // 0x0023f6b0 (18 B) _ZN14GuiderQrencodeD0Ev
+    //   GuiderQrencode::~GuiderQrencode();
+    // 0x0023f6c4 (8 B) _ZThn8_N14GuiderQrencodeD0Ev
+    //   non-virtual thunk to GuiderQrencode::~GuiderQrencode();
+    // 0x0023f6cc (460 B) _ZN14GuiderQrencode15on_drop_clickedEv
+    //   GuiderQrencode::on_drop_clicked();
+    // 0x0023f898 (460 B) _ZN14GuiderQrencode15on_Next_clickedEv
+    //   GuiderQrencode::on_Next_clicked();
+    // 0x0023fa64 (660 B) _ZN14GuiderQrencode14on_out_clickedEv
+    //   GuiderQrencode::on_out_clicked();
+    // 0x0023fcf8 (880 B) _ZN14GuiderQrencode12base64EncodeEPKhj
+    //   GuiderQrencode::base64Encode(unsigned char const*, unsigned int);
+    // 0x00240068 (1538 B) _ZN14GuiderQrencode12showUserNameEb
+    //   GuiderQrencode::showUserName(bool);
+    // 0x0024066c (348 B) _ZN14GuiderQrencode18convertToGrayImageERK6QImage
+    //   GuiderQrencode::convertToGrayImage(QImage const&);
+    // 0x002407c8 (3226 B) _ZN14GuiderQrencode12showUserThumEb
+    //   GuiderQrencode::showUserThum(bool);
+    // 0x00241464 (2688 B) _ZN14GuiderQrencode10rsaEncryptESsRSs
+    //   GuiderQrencode::rsaEncrypt(std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x00241ee4 (2074 B) _ZN14GuiderQrencode14createQrencodeEv
+    //   GuiderQrencode::createQrencode();
+    // 0x00242700 (732 B) _ZN14GuiderQrencodeC2EP7QWidget
+    //   GuiderQrencode::GuiderQrencode(QWidget*);
+    // 0x00242700 (732 B) _ZN14GuiderQrencodeC1EP7QWidget
+    //   GuiderQrencode::GuiderQrencode(QWidget*);
+    // 0x002429dc (408 B) _ZN14GuiderQrencode12showExistOutEv
+    //   GuiderQrencode::showExistOut();
+    // 0x00242b74 (28 B) _ZN14GuiderQrencode18on_refresh_clickedEv
+    //   GuiderQrencode::on_refresh_clicked();
+    // 0x00271b00 (20 B) _ZNK14GuiderQrencode10metaObjectEv
+    //   GuiderQrencode::metaObject() const;
+    // 0x00271b14 (36 B) _ZN14GuiderQrencode18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
+    //   GuiderQrencode::qt_static_metacall(QObject*, QMetaObject::Call, int, void**) [clone .part.0];
+    // 0x00271b38 (8 B) _ZN14GuiderQrencode18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+    //   GuiderQrencode::qt_static_metacall(QObject*, QMetaObject::Call, int, void**);
+    // 0x00271b40 (44 B) _ZN14GuiderQrencode11qt_metacastEPKc
+    //   GuiderQrencode::qt_metacast(char const*);
+    // 0x00271b6c (38 B) _ZN14GuiderQrencode11qt_metacallEN11QMetaObject4CallEiPPv
+    //   GuiderQrencode::qt_metacall(QMetaObject::Call, int, void**);
+};
+
+#endif // REBREW_SCAFFOLD_GUIDERQRENCODE_H

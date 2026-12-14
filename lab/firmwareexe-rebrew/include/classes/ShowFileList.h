@@ -1,0 +1,251 @@
+#ifndef REBREW_SCAFFOLD_SHOWFILELIST_H
+#define REBREW_SCAFFOLD_SHOWFILELIST_H
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d5250) & vtable (_ZTV @ 0x003d5260)
+class ShowFileList : public QDialog /* +0x0 */ {
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d4cc8, super=QDialog)
+public:
+    // --- Qt4 signals (staticMetaObject) ---
+    //   signal: sig_copySuccessful()
+    //   signal: sig_copyFail()
+    //   signal: sig_endUncompress()
+
+    // --- Qt4 slots (staticMetaObject) ---
+    //   slot:   doEndUncompress()
+    //   slot:   on_back_clicked()
+    //   slot:   on_up_pressed()
+    //   slot:   on_down_pressed()
+    //   slot:   on_copyBtn_clicked()
+    //   slot:   slot_click_btn_pressed()
+    //   slot:   slot_click_btn_released()
+    //   slot:   slot_click_btn_clicked()
+    //   slot:   on_selectAllBtn_clicked()
+    //   slot:   on_deleteBtn_clicked()
+    //   slot:   slot_usbRemove()
+    //   slot:   slot_copySuccessful()
+    //   slot:   slot_copyFail()
+    //   slot:   delayClose()
+    //   slot:   on_listTime_clicked()
+    //   slot:   on_listTime_pressed()
+    //   slot:   on_listTime_released()
+    //   slot:   on_listChara_clicked()
+    //   slot:   on_listChara_pressed()
+    //   slot:   on_listChara_released()
+    //   slot:   on_select_clicked()
+    //   slot:   preBuildPrint(QString,bool,int)
+    //   slot:   preBuildRemove(QString)
+    //   slot:   preBuildCopy(QString)
+    //   slot:   on_selectCancel_clicked()
+    //   slot:   on_local_clicked()
+    //   slot:   on_usb_clicked()
+    //   slot:   initLocalFileWidget()
+
+    // --- Virtual table slots ---
+    // slot[ 0] @ 0x00267a44: ShowFileList::metaObject() const
+    // slot[ 1] @ 0x00267c80: ShowFileList::qt_metacast(char const*)
+    // slot[ 2] @ 0x00267cac: ShowFileList::qt_metacall(QMetaObject::Call, int, void**)
+    // slot[ 3] @ 0x00068694: ShowFileList::~ShowFileList()
+    // slot[ 4] @ 0x00068aec: ShowFileList::~ShowFileList()
+    // slot[ 5] @ 0x0002f33c: QWidget::event(QEvent*)
+    // slot[ 6] @ 0x00031f34: QDialog::eventFilter(QObject*, QEvent*)
+    // slot[ 7] @ 0x0002f490: QObject::timerEvent(QTimerEvent*)
+    // slot[ 8] @ 0x0002f04c: QObject::childEvent(QChildEvent*)
+    // slot[ 9] @ 0x0002f728: QObject::customEvent(QEvent*)
+    // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
+    // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
+    // slot[12] @ 0x0002f668: QWidget::devType() const
+    // slot[13] @ 0x00031c1c: QDialog::setVisible(bool)
+    // slot[14] @ 0x000305b8: QDialog::sizeHint() const
+    // slot[15] @ 0x00032494: QDialog::minimumSizeHint() const
+    // slot[16] @ 0x00030da0: QWidget::heightForWidth(int) const
+    // slot[17] @ 0x0002f190: QWidget::paintEngine() const
+    // slot[18] @ 0x00031e48: QWidget::mousePressEvent(QMouseEvent*)
+    // slot[19] @ 0x0002efd4: QWidget::mouseReleaseEvent(QMouseEvent*)
+    // slot[20] @ 0x0002fb4c: QWidget::mouseDoubleClickEvent(QMouseEvent*)
+    // slot[21] @ 0x00032204: QWidget::mouseMoveEvent(QMouseEvent*)
+    // slot[22] @ 0x0002ffdc: QWidget::wheelEvent(QWheelEvent*)
+    // slot[23] @ 0x00031fcc: QDialog::keyPressEvent(QKeyEvent*)
+    // slot[24] @ 0x00031304: QWidget::keyReleaseEvent(QKeyEvent*)
+    // slot[25] @ 0x00031ec8: QWidget::focusInEvent(QFocusEvent*)
+    // slot[26] @ 0x0003125c: QWidget::focusOutEvent(QFocusEvent*)
+    // slot[27] @ 0x00030aa4: QWidget::enterEvent(QEvent*)
+    // slot[28] @ 0x0002f8cc: QWidget::leaveEvent(QEvent*)
+    // slot[29] @ 0x0002e834: QWidget::paintEvent(QPaintEvent*)
+    // slot[30] @ 0x00032350: QWidget::moveEvent(QMoveEvent*)
+    // slot[31] @ 0x0003086c: QDialog::resizeEvent(QResizeEvent*)
+    // slot[32] @ 0x00031b64: QDialog::closeEvent(QCloseEvent*)
+    // slot[33] @ 0x0002ea5c: QDialog::contextMenuEvent(QContextMenuEvent*)
+    // slot[34] @ 0x00031a64: QWidget::tabletEvent(QTabletEvent*)
+    // slot[35] @ 0x0002f710: QWidget::actionEvent(QActionEvent*)
+    // slot[36] @ 0x0002f448: QWidget::dragEnterEvent(QDragEnterEvent*)
+    // slot[37] @ 0x0002e84c: QWidget::dragMoveEvent(QDragMoveEvent*)
+    // slot[38] @ 0x00030d4c: QWidget::dragLeaveEvent(QDragLeaveEvent*)
+    // slot[39] @ 0x000301d0: QWidget::dropEvent(QDropEvent*)
+    // slot[40] @ 0x000317fc: QDialog::showEvent(QShowEvent*)
+    // slot[41] @ 0x00030460: QWidget::hideEvent(QHideEvent*)
+    // slot[42] @ 0x0002e744: QWidget::qwsEvent(QWSEvent*)
+    // slot[43] @ 0x0002fc78: QWidget::changeEvent(QEvent*)
+    // slot[44] @ 0x00030cc0: QWidget::metric(QPaintDevice::PaintDeviceMetric) const
+    // slot[45] @ 0x0002ee44: QWidget::inputMethodEvent(QInputMethodEvent*)
+    // slot[46] @ 0x0002f848: QWidget::inputMethodQuery(Qt::InputMethodQuery) const
+    // slot[47] @ 0x0002fff4: QWidget::focusNextPrevChild(bool)
+    // slot[48] @ 0x0002eef0: QWidget::styleChange(QStyle&)
+    // slot[49] @ 0x0003057c: QWidget::enabledChange(bool)
+    // slot[50] @ 0x000322e4: QWidget::paletteChange(QPalette const&)
+    // slot[51] @ 0x00030ac8: QWidget::fontChange(QFont const&)
+    // slot[52] @ 0x0002e714: QWidget::windowActivationChange(bool)
+    // slot[53] @ 0x00031838: QWidget::languageChange()
+    // slot[54] @ 0x00030754: QDialog::done(int)
+    // slot[55] @ 0x0002f3a8: QDialog::accept()
+    // slot[56] @ 0x0002f8fc: QDialog::reject()
+
+    // --- Discovered methods (.symtab) ---
+    // 0x00067904 (26 B) _ZN12ShowFileList10disableBoxEv
+    //   ShowFileList::disableBox();
+    // 0x00067920 (30 B) _ZN12ShowFileList10visibleBoxEb
+    //   ShowFileList::visibleBox(bool);
+    // 0x00067940 (28 B) _ZN12ShowFileList9selectBoxEb
+    //   ShowFileList::selectBox(bool);
+    // 0x0006795c (44 B) _ZN12ShowFileList10visibleBtnEb
+    //   ShowFileList::visibleBtn(bool);
+    // 0x00067988 (170 B) _ZN12ShowFileList22slot_click_btn_pressedEv
+    //   ShowFileList::slot_click_btn_pressed();
+    // 0x00067a34 (150 B) _ZN12ShowFileList23slot_click_btn_releasedEv
+    //   ShowFileList::slot_click_btn_released();
+    // 0x00067acc (280 B) _ZN12ShowFileList18showFileBusyDialogEv
+    //   ShowFileList::showFileBusyDialog();
+    // 0x00067be4 (8 B) _ZN12ShowFileList10showWidgetEv
+    //   ShowFileList::showWidget();
+    // 0x00067bec (244 B) _ZN12ShowFileList16DatetimeToStringEl
+    //   ShowFileList::DatetimeToString(long);
+    // 0x00067ce0 (76 B) _ZN12ShowFileList15currentRootPathEv
+    //   ShowFileList::currentRootPath();
+    // 0x00067d2c (76 B) _ZN12ShowFileList12copyDestRootEv
+    //   ShowFileList::copyDestRoot();
+    // 0x00067d78 (240 B) _ZN12ShowFileList19oneButtonDialogShowE7QStringS0_
+    //   ShowFileList::oneButtonDialogShow(QString, QString);
+    // 0x00067e68 (440 B) _ZN12ShowFileList19on_listTime_pressedEv
+    //   ShowFileList::on_listTime_pressed();
+    // 0x00068020 (2 B) _ZN12ShowFileList20on_listTime_releasedEv
+    //   ShowFileList::on_listTime_released();
+    // 0x00068024 (444 B) _ZN12ShowFileList20on_listChara_pressedEv
+    //   ShowFileList::on_listChara_pressed();
+    // 0x000681e0 (2 B) _ZN12ShowFileList21on_listChara_releasedEv
+    //   ShowFileList::on_listChara_released();
+    // 0x000681e4 (246 B) _ZN12ShowFileList17on_select_clickedEv
+    //   ShowFileList::on_select_clicked();
+    // 0x000682dc (324 B) _ZN12ShowFileList13slot_copyFailEv
+    //   ShowFileList::slot_copyFail();
+    // 0x00068420 (164 B) _ZN12ShowFileList23on_selectCancel_clickedEv
+    //   ShowFileList::on_selectCancel_clicked();
+    // 0x000684c4 (68 B) _ZN12ShowFileList15refreshCheckBoxEiRK7QString
+    //   ShowFileList::refreshCheckBox(int, QString const&);
+    // 0x00068508 (382 B) _ZN12ShowFileList23on_selectAllBtn_clickedEv
+    //   ShowFileList::on_selectAllBtn_clicked();
+    // 0x00068688 (12 B) _ZN12ShowFileList16getQueueListFileERSt6vectorIN5ffsdk8FileInfoESaIS2_EE
+    //   ShowFileList::getQueueListFile(std::vector<ffsdk::FileInfo, std::allocator<ffsdk::FileInfo> >&);
+    // 0x00068694 (1104 B) _ZN12ShowFileListD1Ev
+    //   ShowFileList::~ShowFileList();
+    // 0x00068694 (1104 B) _ZN12ShowFileListD2Ev
+    //   ShowFileList::~ShowFileList();
+    // 0x00068ae4 (8 B) _ZThn8_N12ShowFileListD1Ev
+    //   non-virtual thunk to ShowFileList::~ShowFileList();
+    // 0x00068aec (18 B) _ZN12ShowFileListD0Ev
+    //   ShowFileList::~ShowFileList();
+    // 0x00068b00 (8 B) _ZThn8_N12ShowFileListD0Ev
+    //   non-virtual thunk to ShowFileList::~ShowFileList();
+    // 0x00068b08 (268 B) _ZN12ShowFileList10initRecordEv
+    //   ShowFileList::initRecord();
+    // 0x00068c14 (296 B) _ZN12ShowFileList14slot_usbRemoveEv
+    //   ShowFileList::slot_usbRemove();
+    // 0x00068d3c (740 B) _ZN12ShowFileList22startPthreadUncompressEv
+    //   ShowFileList::startPthreadUncompress();
+    // 0x00069020 (264 B) _ZN12ShowFileList13endUncompressEv
+    //   ShowFileList::endUncompress();
+    // 0x00069128 (2392 B) _ZN12ShowFileList17buildCopyTaskListEv
+    //   ShowFileList::buildCopyTaskList();
+    // 0x00069a80 (2172 B) _ZN12ShowFileList18on_copyBtn_clickedEv
+    //   ShowFileList::on_copyBtn_clicked();
+    // 0x0006a2fc (120 B) _ZN12ShowFileList12preBuildCopyE7QString
+    //   ShowFileList::preBuildCopy(QString);
+    // 0x0006a374 (302 B) _ZN12ShowFileList13preBuildPrintE7QStringbi
+    //   ShowFileList::preBuildPrint(QString, bool, int);
+    // 0x0006a4a4 (328 B) _ZN12ShowFileList8copyFailEv
+    //   ShowFileList::copyFail();
+    // 0x0006a5ec (272 B) _ZN12ShowFileList14copySuccessfulEv
+    //   ShowFileList::copySuccessful();
+    // 0x0006a6fc (896 B) _ZN12ShowFileList19slot_copySuccessfulEv
+    //   ShowFileList::slot_copySuccessful();
+    // 0x0006aa7c (492 B) _ZN12ShowFileList11copyProcessEii
+    //   ShowFileList::copyProcess(int, int);
+    // 0x0006ac7c (1922 B) _ZN12ShowFileList16removeSelectItemERK7QString
+    //   ShowFileList::removeSelectItem(QString const&);
+    // 0x0006b400 (2426 B) _ZN12ShowFileList15startUncompressEv
+    //   ShowFileList::startUncompress();
+    // 0x0006be8c (3246 B) _ZN12ShowFileList19showFileMsgToWidgetEv
+    //   ShowFileList::showFileMsgToWidget();
+    // 0x0006cb3c (1010 B) _ZN12ShowFileList17prepareShowWidgetEv
+    //   ShowFileList::prepareShowWidget();
+    // 0x0006cf30 (3876 B) _ZN12ShowFileList15getDiskFileListE7QString
+    //   ShowFileList::getDiskFileList(QString);
+    // 0x0006de54 (800 B) _ZN12ShowFileList18initSearchFileListEv
+    //   ShowFileList::initSearchFileList();
+    // 0x0006e174 (214 B) _ZN12ShowFileList19initLocalFileWidgetEv
+    //   ShowFileList::initLocalFileWidget();
+    // 0x0006e24c (1098 B) _ZN12ShowFileListC1E18ShowFilesFromWhereP7QWidget
+    //   ShowFileList::ShowFileList(ShowFilesFromWhere, QWidget*);
+    // 0x0006e24c (1098 B) _ZN12ShowFileListC2E18ShowFilesFromWhereP7QWidget
+    //   ShowFileList::ShowFileList(ShowFilesFromWhere, QWidget*);
+    // 0x0006e698 (4 B) _ZN12ShowFileList10delayCloseEv
+    //   ShowFileList::delayClose();
+    // 0x0006e69c (38 B) _ZN12ShowFileList16on_local_clickedEv
+    //   ShowFileList::on_local_clicked();
+    // 0x0006e6c4 (268 B) _ZN12ShowFileList17initUsbFileWidgetEv
+    //   ShowFileList::initUsbFileWidget();
+    // 0x0006e7d0 (10 B) _ZN12ShowFileList18flashUDiskFileListEb
+    //   ShowFileList::flashUDiskFileList(bool);
+    // 0x0006e7dc (38 B) _ZN12ShowFileList14on_usb_clickedEv
+    //   ShowFileList::on_usb_clicked();
+    // 0x0006e804 (392 B) _ZN12ShowFileList10initReviewE18ShowFilesFromWhere
+    //   ShowFileList::initReview(ShowFilesFromWhere);
+    // 0x0006e98c (444 B) _ZN12ShowFileList9resetViewEv
+    //   ShowFileList::resetView();
+    // 0x0006eb48 (1326 B) _ZN12ShowFileList22slot_click_btn_clickedEv
+    //   ShowFileList::slot_click_btn_clicked();
+    // 0x0006f078 (1036 B) _ZN12ShowFileList15on_back_clickedEv
+    //   ShowFileList::on_back_clicked();
+    // 0x0006f484 (394 B) _ZN12ShowFileList18refreshAfterDeleteEv
+    //   ShowFileList::refreshAfterDelete();
+    // 0x0006f610 (1476 B) _ZN12ShowFileList20on_deleteBtn_clickedEv
+    //   ShowFileList::on_deleteBtn_clicked();
+    // 0x0006fbd4 (114 B) _ZN12ShowFileList14preBuildRemoveE7QString
+    //   ShowFileList::preBuildRemove(QString);
+    // 0x0006fc48 (274 B) _ZN12ShowFileList19on_listTime_clickedEv
+    //   ShowFileList::on_listTime_clicked();
+    // 0x0006fd5c (280 B) _ZN12ShowFileList20on_listChara_clickedEv
+    //   ShowFileList::on_listChara_clicked();
+    // 0x0006fe74 (264 B) _ZN12ShowFileList15doEndUncompressEv
+    //   ShowFileList::doEndUncompress();
+    // 0x0006ff7c (3680 B) _ZN12ShowFileList15on_down_pressedEv
+    //   ShowFileList::on_down_pressed();
+    // 0x00070ddc (1920 B) _ZN12ShowFileList13on_up_pressedEv
+    //   ShowFileList::on_up_pressed();
+    // 0x0007155c (556 B) _ZN12ShowFileList6getMd5E7QString
+    //   ShowFileList::getMd5(QString);
+    // 0x00267a44 (20 B) _ZNK12ShowFileList10metaObjectEv
+    //   ShowFileList::metaObject() const;
+    // 0x00267a58 (502 B) _ZN12ShowFileList18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+    //   ShowFileList::qt_static_metacall(QObject*, QMetaObject::Call, int, void**);
+    // 0x00267c50 (16 B) _ZN12ShowFileList18sig_copySuccessfulEv
+    //   ShowFileList::sig_copySuccessful();
+    // 0x00267c60 (16 B) _ZN12ShowFileList12sig_copyFailEv
+    //   ShowFileList::sig_copyFail();
+    // 0x00267c70 (16 B) _ZN12ShowFileList17sig_endUncompressEv
+    //   ShowFileList::sig_endUncompress();
+    // 0x00267c80 (44 B) _ZN12ShowFileList11qt_metacastEPKc
+    //   ShowFileList::qt_metacast(char const*);
+    // 0x00267cac (48 B) _ZN12ShowFileList11qt_metacallEN11QMetaObject4CallEiPPv
+    //   ShowFileList::qt_metacall(QMetaObject::Call, int, void**);
+};
+
+#endif // REBREW_SCAFFOLD_SHOWFILELIST_H

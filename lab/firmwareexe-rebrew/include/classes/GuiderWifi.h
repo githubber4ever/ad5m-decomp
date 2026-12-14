@@ -1,0 +1,180 @@
+#ifndef REBREW_SCAFFOLD_GUIDERWIFI_H
+#define REBREW_SCAFFOLD_GUIDERWIFI_H
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6928) & vtable (_ZTV @ 0x003e6938)
+class GuiderWifi : public QDialog /* +0x0 */ {
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e64c0, super=QDialog)
+public:
+    // --- Qt4 signals (staticMetaObject) ---
+    //   signal: sig_hideOneLableDialog()
+
+    // --- Qt4 slots (staticMetaObject) ---
+    //   slot:   closeMovieDialog()
+    //   slot:   changeUIForWIFIConnected(QString)
+    //   slot:   changeUIForWIFIConnected()
+    //   slot:   changeUIForWIFIConnectFailed(QString)
+    //   slot:   changeUIForWIFIConnecting()
+    //   slot:   getInitWIFIList()
+    //   slot:   itemClicked(QTableWidgetItem*)
+    //   slot:   itemDoClicked(QTableWidgetItem*)
+    //   slot:   itemDoubleClicked(QTableWidgetItem*)
+    //   slot:   on_down_pressed()
+    //   slot:   on_up_pressed()
+    //   slot:   on_switchWifi_clicked()
+    //   slot:   receiveData(QString)
+    //   slot:   closeKeyboard()
+    //   slot:   handleReceiveData()
+    //   slot:   timerOut()
+    //   slot:   hideOneLableDialog()
+    //   slot:   connectedEapWifi()
+    //   slot:   enableSwitch()
+    //   slot:   startSearchWifi()
+    //   slot:   slot_connected()
+    //   slot:   doInitWifi()
+    //   slot:   on_drop_clicked()
+
+    // --- Virtual table slots ---
+    // slot[ 0] @ 0x0027187c: GuiderWifi::metaObject() const
+    // slot[ 1] @ 0x00271aa4: GuiderWifi::qt_metacast(char const*)
+    // slot[ 2] @ 0x00271ad0: GuiderWifi::qt_metacall(QMetaObject::Call, int, void**)
+    // slot[ 3] @ 0x00238d88: GuiderWifi::~GuiderWifi()
+    // slot[ 4] @ 0x00238fec: GuiderWifi::~GuiderWifi()
+    // slot[ 5] @ 0x0002f33c: QWidget::event(QEvent*)
+    // slot[ 6] @ 0x00031f34: QDialog::eventFilter(QObject*, QEvent*)
+    // slot[ 7] @ 0x0002f490: QObject::timerEvent(QTimerEvent*)
+    // slot[ 8] @ 0x0002f04c: QObject::childEvent(QChildEvent*)
+    // slot[ 9] @ 0x0002f728: QObject::customEvent(QEvent*)
+    // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
+    // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
+    // slot[12] @ 0x0002f668: QWidget::devType() const
+    // slot[13] @ 0x00031c1c: QDialog::setVisible(bool)
+    // slot[14] @ 0x000305b8: QDialog::sizeHint() const
+    // slot[15] @ 0x00032494: QDialog::minimumSizeHint() const
+    // slot[16] @ 0x00030da0: QWidget::heightForWidth(int) const
+    // slot[17] @ 0x0002f190: QWidget::paintEngine() const
+    // slot[18] @ 0x00031e48: QWidget::mousePressEvent(QMouseEvent*)
+    // slot[19] @ 0x0002efd4: QWidget::mouseReleaseEvent(QMouseEvent*)
+    // slot[20] @ 0x0002fb4c: QWidget::mouseDoubleClickEvent(QMouseEvent*)
+    // slot[21] @ 0x00032204: QWidget::mouseMoveEvent(QMouseEvent*)
+    // slot[22] @ 0x0002ffdc: QWidget::wheelEvent(QWheelEvent*)
+    // slot[23] @ 0x00031fcc: QDialog::keyPressEvent(QKeyEvent*)
+    // slot[24] @ 0x00031304: QWidget::keyReleaseEvent(QKeyEvent*)
+    // slot[25] @ 0x00031ec8: QWidget::focusInEvent(QFocusEvent*)
+    // slot[26] @ 0x0003125c: QWidget::focusOutEvent(QFocusEvent*)
+    // slot[27] @ 0x00030aa4: QWidget::enterEvent(QEvent*)
+    // slot[28] @ 0x0002f8cc: QWidget::leaveEvent(QEvent*)
+    // slot[29] @ 0x0002e834: QWidget::paintEvent(QPaintEvent*)
+    // slot[30] @ 0x00032350: QWidget::moveEvent(QMoveEvent*)
+    // slot[31] @ 0x0003086c: QDialog::resizeEvent(QResizeEvent*)
+    // slot[32] @ 0x00031b64: QDialog::closeEvent(QCloseEvent*)
+    // slot[33] @ 0x0002ea5c: QDialog::contextMenuEvent(QContextMenuEvent*)
+    // slot[34] @ 0x00031a64: QWidget::tabletEvent(QTabletEvent*)
+    // slot[35] @ 0x0002f710: QWidget::actionEvent(QActionEvent*)
+    // slot[36] @ 0x0002f448: QWidget::dragEnterEvent(QDragEnterEvent*)
+    // slot[37] @ 0x0002e84c: QWidget::dragMoveEvent(QDragMoveEvent*)
+    // slot[38] @ 0x00030d4c: QWidget::dragLeaveEvent(QDragLeaveEvent*)
+    // slot[39] @ 0x000301d0: QWidget::dropEvent(QDropEvent*)
+    // slot[40] @ 0x000317fc: QDialog::showEvent(QShowEvent*)
+    // slot[41] @ 0x00030460: QWidget::hideEvent(QHideEvent*)
+    // slot[42] @ 0x0002e744: QWidget::qwsEvent(QWSEvent*)
+    // slot[43] @ 0x0002fc78: QWidget::changeEvent(QEvent*)
+    // slot[44] @ 0x00030cc0: QWidget::metric(QPaintDevice::PaintDeviceMetric) const
+    // slot[45] @ 0x0002ee44: QWidget::inputMethodEvent(QInputMethodEvent*)
+    // slot[46] @ 0x0002f848: QWidget::inputMethodQuery(Qt::InputMethodQuery) const
+    // slot[47] @ 0x0002fff4: QWidget::focusNextPrevChild(bool)
+    // slot[48] @ 0x0002eef0: QWidget::styleChange(QStyle&)
+    // slot[49] @ 0x0003057c: QWidget::enabledChange(bool)
+    // slot[50] @ 0x000322e4: QWidget::paletteChange(QPalette const&)
+    // slot[51] @ 0x00030ac8: QWidget::fontChange(QFont const&)
+    // slot[52] @ 0x0002e714: QWidget::windowActivationChange(bool)
+    // slot[53] @ 0x00031838: QWidget::languageChange()
+    // slot[54] @ 0x00030754: QDialog::done(int)
+    // slot[55] @ 0x0002f3a8: QDialog::accept()
+    // slot[56] @ 0x0002f8fc: QDialog::reject()
+
+    // --- Discovered methods (.symtab) ---
+    // 0x00237600 (316 B) _ZN10GuiderWifi10doInitWifiEv
+    //   GuiderWifi::doInitWifi();
+    // 0x0023773c (24 B) _ZN10GuiderWifi19closeOneLabelDialogEv
+    //   GuiderWifi::closeOneLabelDialog();
+    // 0x00237754 (202 B) _ZN10GuiderWifi18openOneLabelDialogE7QString
+    //   GuiderWifi::openOneLabelDialog(QString);
+    // 0x00237820 (16 B) _ZN10GuiderWifi22endInitWiFiListAndShowEv
+    //   GuiderWifi::endInitWiFiListAndShow();
+    // 0x00237830 (10 B) _ZN10GuiderWifi13closeKeyboardEv
+    //   GuiderWifi::closeKeyboard();
+    // 0x0023783c (10 B) _ZN10GuiderWifi12enableSwitchEv
+    //   GuiderWifi::enableSwitch();
+    // 0x00237848 (822 B) _ZN10GuiderWifi14slot_connectedEv
+    //   GuiderWifi::slot_connected();
+    // 0x00237b80 (38 B) _ZN10GuiderWifi24changeUIForWIFIConnectedE7QString
+    //   GuiderWifi::changeUIForWIFIConnected(QString);
+    // 0x00237ba8 (68 B) _ZN10GuiderWifi15on_drop_clickedEv
+    //   GuiderWifi::on_drop_clicked();
+    // 0x00237bec (448 B) _ZN10GuiderWifi11receiveDataE7QString
+    //   GuiderWifi::receiveData(QString);
+    // 0x00237dac (488 B) _ZN10GuiderWifi15getInitWIFIListEv
+    //   GuiderWifi::getInitWIFIList();
+    // 0x00237f94 (488 B) _ZN10GuiderWifi25changeUIForWIFIConnectingEv
+    //   GuiderWifi::changeUIForWIFIConnecting();
+    // 0x0023817c (42 B) _ZN10GuiderWifi16connectedEapWifiEv
+    //   GuiderWifi::connectedEapWifi();
+    // 0x002381a8 (878 B) _ZN10GuiderWifi17handleReceiveDataEv
+    //   GuiderWifi::handleReceiveData();
+    // 0x00238518 (804 B) _ZN10GuiderWifi28changeUIForWIFIConnectFailedE7QString
+    //   GuiderWifi::changeUIForWIFIConnectFailed(QString);
+    // 0x0023883c (1354 B) _ZN10GuiderWifi21on_switchWifi_clickedEv
+    //   GuiderWifi::on_switchWifi_clicked();
+    // 0x00238d88 (604 B) _ZN10GuiderWifiD2Ev
+    //   GuiderWifi::~GuiderWifi();
+    // 0x00238d88 (604 B) _ZN10GuiderWifiD1Ev
+    //   GuiderWifi::~GuiderWifi();
+    // 0x00238fe4 (8 B) _ZThn8_N10GuiderWifiD1Ev
+    //   non-virtual thunk to GuiderWifi::~GuiderWifi();
+    // 0x00238fec (18 B) _ZN10GuiderWifiD0Ev
+    //   GuiderWifi::~GuiderWifi();
+    // 0x00239000 (8 B) _ZThn8_N10GuiderWifiD0Ev
+    //   non-virtual thunk to GuiderWifi::~GuiderWifi();
+    // 0x00239008 (1756 B) _ZN10GuiderWifi11itemClickedEP16QTableWidgetItem
+    //   GuiderWifi::itemClicked(QTableWidgetItem*);
+    // 0x002396e4 (436 B) _ZN10GuiderWifi8timerOutEv
+    //   GuiderWifi::timerOut();
+    // 0x00239898 (1124 B) _ZN10GuiderWifi11getShowListEi
+    //   GuiderWifi::getShowList(int);
+    // 0x00239cfc (1090 B) _ZN10GuiderWifi15startSearchWifiEv
+    //   GuiderWifi::startSearchWifi();
+    // 0x0023a140 (1380 B) _ZN10GuiderWifiC1EP7QWidget
+    //   GuiderWifi::GuiderWifi(QWidget*);
+    // 0x0023a140 (1380 B) _ZN10GuiderWifiC2EP7QWidget
+    //   GuiderWifi::GuiderWifi(QWidget*);
+    // 0x0023a6a4 (3234 B) _ZN10GuiderWifi11getWIFIListEv
+    //   GuiderWifi::getWIFIList();
+    // 0x0023b348 (32 B) _ZN10GuiderWifi17startInitWiFiListEv
+    //   GuiderWifi::startInitWiFiList();
+    // 0x0023b398 (5234 B) _ZN10GuiderWifi8showListEv
+    //   GuiderWifi::showList();
+    // 0x0023c80c (78 B) _ZN10GuiderWifi18hideOneLableDialogEv
+    //   GuiderWifi::hideOneLableDialog();
+    // 0x0023c85c (956 B) _ZN10GuiderWifi17itemDoubleClickedEP16QTableWidgetItem
+    //   GuiderWifi::itemDoubleClicked(QTableWidgetItem*);
+    // 0x0023cc18 (1828 B) _ZN10GuiderWifi13itemDoClickedEP16QTableWidgetItem
+    //   GuiderWifi::itemDoClicked(QTableWidgetItem*);
+    // 0x0023d33c (432 B) _ZN10GuiderWifi15on_down_pressedEv
+    //   GuiderWifi::on_down_pressed();
+    // 0x0023d4ec (420 B) _ZN10GuiderWifi13on_up_pressedEv
+    //   GuiderWifi::on_up_pressed();
+    // 0x0023d690 (2808 B) _ZN10GuiderWifi16closeMovieDialogEv
+    //   GuiderWifi::closeMovieDialog();
+    // 0x0027187c (20 B) _ZNK10GuiderWifi10metaObjectEv
+    //   GuiderWifi::metaObject() const;
+    // 0x00271890 (514 B) _ZN10GuiderWifi18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+    //   GuiderWifi::qt_static_metacall(QObject*, QMetaObject::Call, int, void**);
+    // 0x00271a94 (16 B) _ZN10GuiderWifi22sig_hideOneLableDialogEv
+    //   GuiderWifi::sig_hideOneLableDialog();
+    // 0x00271aa4 (44 B) _ZN10GuiderWifi11qt_metacastEPKc
+    //   GuiderWifi::qt_metacast(char const*);
+    // 0x00271ad0 (48 B) _ZN10GuiderWifi11qt_metacallEN11QMetaObject4CallEiPPv
+    //   GuiderWifi::qt_metacall(QMetaObject::Call, int, void**);
+};
+
+#endif // REBREW_SCAFFOLD_GUIDERWIFI_H

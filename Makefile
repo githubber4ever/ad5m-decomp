@@ -7,7 +7,8 @@ PYTEST ?= $(shell ([ -x .venv/bin/pytest ] && echo "$$PWD/.venv/bin/pytest") || 
 PYTHON ?= python3
 
 .PHONY: help setup setup-submodules setup-qt setup-toolchains setup-toolchains-labs setup-tools \
-        check-env test-mcu test-eboard-iap test-firmwareexe test-release diagrams check-diagrams
+        check-env test-mcu test-eboard-iap test-firmwareexe test-release diagrams check-diagrams \
+        import-firmwareexe-meta
 
 help:
 	@echo "maci0/ad5m-decomp — Stock Firmware Decompilation & Rebuild"
@@ -25,6 +26,7 @@ help:
 	@echo "  make test-mcu               Run Rebrew tests (mainboard + eboard) & build-stock-mcu.py --verify"
 	@echo "  make test-eboard-iap        Run Rebrew tests (ARMCC 5.06u6) & build-eboard-iap.py --verify"
 	@echo "  make test-firmwareexe       Run Rebrew tests across lab/firmwareexe-rebrew"
+	@echo "  make import-firmwareexe-meta Regenerate firmwareExe C++/Qt4/DWARF headers, metadata, and TU skeletons"
 	@echo "  make test-release           Run pytest release verification suites"
 	@echo "  make diagrams               Re-render SVG architecture/layout diagrams in docs/assets/"
 	@echo "  make check-diagrams         Verify rendered SVGs match tools/docs/render-diagrams.py"
@@ -67,8 +69,19 @@ test-firmwareexe:
 	@cd lab/firmwareexe-rebrew && \
 		REBREW_TOOLCHAIN_OVERLAY_DIR="$$PWD/toolchains" $(REBREW) test --all --no-promote
 
+import-firmwareexe-meta:
+	@mkdir -p lab/firmwareexe-rebrew/include/classes lab/firmwareexe-rebrew/metadata lab/firmwareexe-rebrew/skeletons
+	@$(PYTHON) tools/cpp_elf_import.py summary original/firmwareexe-rebrew/firmwareExe --rebrew-toml lab/firmwareexe-rebrew/rebrew-functions.toml --json > lab/firmwareexe-rebrew/metadata/summary.json
+	@$(PYTHON) tools/cpp_elf_import.py tus original/firmwareexe-rebrew/firmwareExe --rebrew-toml lab/firmwareexe-rebrew/rebrew-functions.toml --top 0 > lab/firmwareexe-rebrew/metadata/tu-coverage.txt
+	@$(PYTHON) tools/cpp_elf_import.py tus original/firmwareexe-rebrew/firmwareExe --rebrew-toml lab/firmwareexe-rebrew/rebrew-functions.toml --filter '^[^/]+\.cpp$$' --top 0 --emit-skeletons lab/firmwareexe-rebrew/skeletons > /dev/null
+	@$(PYTHON) tools/cpp_elf_import.py classes original/firmwareexe-rebrew/firmwareExe --json > lab/firmwareexe-rebrew/metadata/classes-rtti.json
+	@$(PYTHON) tools/cpp_elf_import.py classes original/firmwareexe-rebrew/firmwareExe --class '^(?!std::|__gnu_cxx::|boost::|httplib::|Json::|tinyxml2::|AlibabaCloud::|Poco::|Aws::|curl|Q[A-Z]|Ui::|Ui_|__|typeinfo|vtable)[^<]+$$' --emit-headers lab/firmwareexe-rebrew/include/classes > /dev/null
+	@$(PYTHON) tools/cpp_elf_import.py qt-meta original/firmwareexe-rebrew/firmwareExe --json > lab/firmwareexe-rebrew/metadata/qt4-metaobjects.json
+	@$(PYTHON) tools/cpp_elf_import.py qt-meta original/firmwareexe-rebrew/firmwareExe --class '.*' > lab/firmwareexe-rebrew/metadata/qt4-metaobjects.txt
+	@$(PYTHON) tools/cpp_elf_import.py dwarf original/firmwareexe-rebrew/firmwareExe --emit-header lab/firmwareexe-rebrew/include/dwarf_types.h > /dev/null
+
 test-release:
-	@$(PYTEST) -q tests/release/test_ad5m_tools.py tests/release/test_stock_boot_img.py tests/release/test_stock_disk_image.py
+	@$(PYTEST) -q tests/release/test_ad5m_tools.py tests/release/test_stock_boot_img.py tests/release/test_stock_disk_image.py tests/release/test_cpp_elf_import.py
 
 diagrams:
 	@$(PYTHON) tools/docs/render-diagrams.py

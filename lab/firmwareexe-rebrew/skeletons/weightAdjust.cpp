@@ -1,0 +1,50 @@
+/* Auto-scaffolded TU skeleton from STT_FILE 'weightAdjust.cpp'
+ * Total: 16 funcs (8,800 B), unmatched: 12 funcs */
+
+// STUB: FIRMWAREEXE 0x00038018
+// SYMBOL: _GLOBAL__sub_I__ZN12WeightAdjust16instWeightAdjustE
+// DEMANGLED: _GLOBAL__sub_I__ZN12WeightAdjust16instWeightAdjustE  (148 B)
+
+// STUB: FIRMWAREEXE 0x001896e0
+// SYMBOL: _ZN12WeightAdjust6goMoveEv
+// DEMANGLED: WeightAdjust::goMove()  (366 B)
+
+// STUB: FIRMWAREEXE 0x00189850
+// SYMBOL: _ZN12WeightAdjust14getWeightValueEv
+// DEMANGLED: WeightAdjust::getWeightValue()  (292 B)
+
+// STUB: FIRMWAREEXE 0x00189978
+// SYMBOL: _ZN12WeightAdjust13on_H1_clickedEv
+// DEMANGLED: WeightAdjust::on_H1_clicked()  (368 B)
+
+// STUB: FIRMWAREEXE 0x00189ae8
+// SYMBOL: _ZN12WeightAdjust17on_H2S500_clickedEv
+// DEMANGLED: WeightAdjust::on_H2S500_clicked()  (324 B)
+
+// STUB: FIRMWAREEXE 0x00189c2c
+// SYMBOL: _ZN12WeightAdjust17on_H3S200_clickedEv
+// DEMANGLED: WeightAdjust::on_H3S200_clicked()  (324 B)
+
+// STUB: FIRMWAREEXE 0x00189d70
+// SYMBOL: _ZN12WeightAdjust17on_moveUp_clickedEv
+// DEMANGLED: WeightAdjust::on_moveUp_clicked()  (808 B)
+
+// STUB: FIRMWAREEXE 0x0018a098
+// SYMBOL: _ZN12WeightAdjust16on_Point_clickedEv
+// DEMANGLED: WeightAdjust::on_Point_clicked()  (512 B)
+
+// STUB: FIRMWAREEXE 0x0018a298
+// SYMBOL: _ZN12WeightAdjust19on_moveDown_clickedEv
+// DEMANGLED: WeightAdjust::on_moveDown_clicked()  (812 B)
+
+// STUB: FIRMWAREEXE 0x0018a5c4
+// SYMBOL: _ZN12WeightAdjustD2Ev
+// DEMANGLED: WeightAdjust::~WeightAdjust()  (432 B)
+
+// STUB: FIRMWAREEXE 0x0018a798
+// SYMBOL: _ZN12WeightAdjustC1EP7QWidget
+// DEMANGLED: WeightAdjust::WeightAdjust(QWidget*)  (948 B)
+
+// STUB: FIRMWAREEXE 0x0018ab4c
+// SYMBOL: _ZN15Ui_WeightAdjust7setupUiEP7QDialog
+// DEMANGLED: Ui_WeightAdjust::setupUi(QDialog*)  (3428 B)

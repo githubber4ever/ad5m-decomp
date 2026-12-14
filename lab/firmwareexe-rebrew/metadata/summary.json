@@ -1,0 +1,15 @@
+{
+  "elf": "original/firmwareexe-rebrew/firmwareExe",
+  "tus": 431,
+  "functions": 18989,
+  "matched_functions": 12967,
+  "classes": 557,
+  "vtables": 406,
+  "rtti": 527,
+  "qt4_metaobjects": 94,
+  "qt4_signals": 257,
+  "qt4_slots": 974,
+  "dwarf_cus": 17,
+  "dwarf_structs": 12,
+  "dwarf_functions": 92
+}

@@ -1,0 +1,184 @@
+#ifndef REBREW_SCAFFOLD_LANGUAGE_H
+#define REBREW_SCAFFOLD_LANGUAGE_H
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dc748) & vtable (_ZTV @ 0x003dc758)
+class Language : public QDialog /* +0x0 */ {
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dc200, super=QDialog)
+public:
+    // --- Qt4 signals (staticMetaObject) ---
+    //   signal: confirmLanguage(Language_Type)
+
+    // --- Qt4 slots (staticMetaObject) ---
+    //   slot:   on_btnChinese_pressed()
+    //   slot:   on_btnEnglish_pressed()
+    //   slot:   on_btnJapanese_pressed()
+    //   slot:   on_btnGerman_pressed()
+    //   slot:   on_btnFrence_pressed()
+    //   slot:   on_btnSpanish_pressed()
+    //   slot:   on_btnKorean_pressed()
+    //   slot:   on_btnItaliano_pressed()
+    //   slot:   on_btnPortuguese_pressed()
+    //   slot:   on_btnPortuguese_clicked()
+    //   slot:   on_btnChinese_clicked()
+    //   slot:   on_btnEnglish_clicked()
+    //   slot:   on_btnJapanese_clicked()
+    //   slot:   on_btnGerman_clicked()
+    //   slot:   on_btnFrence_clicked()
+    //   slot:   on_btnSpanish_clicked()
+    //   slot:   on_btnKorean_clicked()
+    //   slot:   on_btnItaliano_clicked()
+    //   slot:   on_toolButton_clicked()
+    //   slot:   on_btnTurkish_clicked()
+    //   slot:   on_btnTurkish_pressed()
+    //   slot:   on_btnRussian_pressed()
+    //   slot:   on_btnRussian_clicked()
+    //   slot:   on_btnChineseTra_clicked()
+    //   slot:   on_btnChineseTra_pressed()
+    //   slot:   on_btnPolish_clicked()
+    //   slot:   on_btnPolish_pressed()
+
+    // --- Virtual table slots ---
+    // slot[ 0] @ 0x0026b5c0: Language::metaObject() const
+    // slot[ 1] @ 0x0026b6f4: Language::qt_metacast(char const*)
+    // slot[ 2] @ 0x0026b720: Language::qt_metacall(QMetaObject::Call, int, void**)
+    // slot[ 3] @ 0x00126f90: Language::~Language()
+    // slot[ 4] @ 0x00127138: Language::~Language()
+    // slot[ 5] @ 0x0002f33c: QWidget::event(QEvent*)
+    // slot[ 6] @ 0x00031f34: QDialog::eventFilter(QObject*, QEvent*)
+    // slot[ 7] @ 0x0002f490: QObject::timerEvent(QTimerEvent*)
+    // slot[ 8] @ 0x0002f04c: QObject::childEvent(QChildEvent*)
+    // slot[ 9] @ 0x0002f728: QObject::customEvent(QEvent*)
+    // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
+    // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
+    // slot[12] @ 0x0002f668: QWidget::devType() const
+    // slot[13] @ 0x00031c1c: QDialog::setVisible(bool)
+    // slot[14] @ 0x000305b8: QDialog::sizeHint() const
+    // slot[15] @ 0x00032494: QDialog::minimumSizeHint() const
+    // slot[16] @ 0x00030da0: QWidget::heightForWidth(int) const
+    // slot[17] @ 0x0002f190: QWidget::paintEngine() const
+    // slot[18] @ 0x00031e48: QWidget::mousePressEvent(QMouseEvent*)
+    // slot[19] @ 0x0002efd4: QWidget::mouseReleaseEvent(QMouseEvent*)
+    // slot[20] @ 0x0002fb4c: QWidget::mouseDoubleClickEvent(QMouseEvent*)
+    // slot[21] @ 0x00032204: QWidget::mouseMoveEvent(QMouseEvent*)
+    // slot[22] @ 0x0002ffdc: QWidget::wheelEvent(QWheelEvent*)
+    // slot[23] @ 0x00031fcc: QDialog::keyPressEvent(QKeyEvent*)
+    // slot[24] @ 0x00031304: QWidget::keyReleaseEvent(QKeyEvent*)
+    // slot[25] @ 0x00031ec8: QWidget::focusInEvent(QFocusEvent*)
+    // slot[26] @ 0x0003125c: QWidget::focusOutEvent(QFocusEvent*)
+    // slot[27] @ 0x00030aa4: QWidget::enterEvent(QEvent*)
+    // slot[28] @ 0x0002f8cc: QWidget::leaveEvent(QEvent*)
+    // slot[29] @ 0x0002e834: QWidget::paintEvent(QPaintEvent*)
+    // slot[30] @ 0x00032350: QWidget::moveEvent(QMoveEvent*)
+    // slot[31] @ 0x0003086c: QDialog::resizeEvent(QResizeEvent*)
+    // slot[32] @ 0x00031b64: QDialog::closeEvent(QCloseEvent*)
+    // slot[33] @ 0x0002ea5c: QDialog::contextMenuEvent(QContextMenuEvent*)
+    // slot[34] @ 0x00031a64: QWidget::tabletEvent(QTabletEvent*)
+    // slot[35] @ 0x0002f710: QWidget::actionEvent(QActionEvent*)
+    // slot[36] @ 0x0002f448: QWidget::dragEnterEvent(QDragEnterEvent*)
+    // slot[37] @ 0x0002e84c: QWidget::dragMoveEvent(QDragMoveEvent*)
+    // slot[38] @ 0x00030d4c: QWidget::dragLeaveEvent(QDragLeaveEvent*)
+    // slot[39] @ 0x000301d0: QWidget::dropEvent(QDropEvent*)
+    // slot[40] @ 0x000317fc: QDialog::showEvent(QShowEvent*)
+    // slot[41] @ 0x00030460: QWidget::hideEvent(QHideEvent*)
+    // slot[42] @ 0x0002e744: QWidget::qwsEvent(QWSEvent*)
+    // slot[43] @ 0x0002fc78: QWidget::changeEvent(QEvent*)
+    // slot[44] @ 0x00030cc0: QWidget::metric(QPaintDevice::PaintDeviceMetric) const
+    // slot[45] @ 0x0002ee44: QWidget::inputMethodEvent(QInputMethodEvent*)
+    // slot[46] @ 0x0002f848: QWidget::inputMethodQuery(Qt::InputMethodQuery) const
+    // slot[47] @ 0x0002fff4: QWidget::focusNextPrevChild(bool)
+    // slot[48] @ 0x0002eef0: QWidget::styleChange(QStyle&)
+    // slot[49] @ 0x0003057c: QWidget::enabledChange(bool)
+    // slot[50] @ 0x000322e4: QWidget::paletteChange(QPalette const&)
+    // slot[51] @ 0x00030ac8: QWidget::fontChange(QFont const&)
+    // slot[52] @ 0x0002e714: QWidget::windowActivationChange(bool)
+    // slot[53] @ 0x00031838: QWidget::languageChange()
+    // slot[54] @ 0x00030754: QDialog::done(int)
+    // slot[55] @ 0x0002f3a8: QDialog::accept()
+    // slot[56] @ 0x0002f8fc: QDialog::reject()
+
+    // --- Discovered methods (.symtab) ---
+    // 0x00124024 (2204 B) _ZN8Language10initWidgetEv
+    //   Language::initWidget();
+    // 0x001248c0 (742 B) _ZN8Language21on_btnChinese_pressedEv
+    //   Language::on_btnChinese_pressed();
+    // 0x00124ba8 (742 B) _ZN8Language21on_btnEnglish_pressedEv
+    //   Language::on_btnEnglish_pressed();
+    // 0x00124e90 (742 B) _ZN8Language22on_btnJapanese_pressedEv
+    //   Language::on_btnJapanese_pressed();
+    // 0x00125178 (742 B) _ZN8Language20on_btnGerman_pressedEv
+    //   Language::on_btnGerman_pressed();
+    // 0x00125460 (742 B) _ZN8Language20on_btnFrence_pressedEv
+    //   Language::on_btnFrence_pressed();
+    // 0x00125748 (742 B) _ZN8Language21on_btnSpanish_pressedEv
+    //   Language::on_btnSpanish_pressed();
+    // 0x00125a30 (742 B) _ZN8Language20on_btnKorean_pressedEv
+    //   Language::on_btnKorean_pressed();
+    // 0x00125d18 (742 B) _ZN8Language22on_btnItaliano_pressedEv
+    //   Language::on_btnItaliano_pressed();
+    // 0x00126000 (742 B) _ZN8Language24on_btnPortuguese_pressedEv
+    //   Language::on_btnPortuguese_pressed();
+    // 0x001262e8 (742 B) _ZN8Language21on_btnTurkish_pressedEv
+    //   Language::on_btnTurkish_pressed();
+    // 0x001265d0 (742 B) _ZN8Language21on_btnRussian_pressedEv
+    //   Language::on_btnRussian_pressed();
+    // 0x001268b8 (742 B) _ZN8Language24on_btnChineseTra_pressedEv
+    //   Language::on_btnChineseTra_pressed();
+    // 0x00126ba0 (742 B) _ZN8Language20on_btnPolish_pressedEv
+    //   Language::on_btnPolish_pressed();
+    // 0x00126e88 (20 B) _ZN8Language24on_btnPortuguese_clickedEv
+    //   Language::on_btnPortuguese_clicked();
+    // 0x00126e9c (20 B) _ZN8Language22on_btnItaliano_clickedEv
+    //   Language::on_btnItaliano_clicked();
+    // 0x00126eb0 (20 B) _ZN8Language21on_btnChinese_clickedEv
+    //   Language::on_btnChinese_clicked();
+    // 0x00126ec4 (20 B) _ZN8Language21on_btnEnglish_clickedEv
+    //   Language::on_btnEnglish_clicked();
+    // 0x00126ed8 (20 B) _ZN8Language22on_btnJapanese_clickedEv
+    //   Language::on_btnJapanese_clicked();
+    // 0x00126eec (20 B) _ZN8Language20on_btnGerman_clickedEv
+    //   Language::on_btnGerman_clicked();
+    // 0x00126f00 (20 B) _ZN8Language20on_btnFrence_clickedEv
+    //   Language::on_btnFrence_clicked();
+    // 0x00126f14 (20 B) _ZN8Language21on_btnSpanish_clickedEv
+    //   Language::on_btnSpanish_clicked();
+    // 0x00126f28 (20 B) _ZN8Language20on_btnKorean_clickedEv
+    //   Language::on_btnKorean_clicked();
+    // 0x00126f3c (20 B) _ZN8Language21on_btnTurkish_clickedEv
+    //   Language::on_btnTurkish_clicked();
+    // 0x00126f50 (20 B) _ZN8Language21on_btnRussian_clickedEv
+    //   Language::on_btnRussian_clicked();
+    // 0x00126f64 (20 B) _ZN8Language24on_btnChineseTra_clickedEv
+    //   Language::on_btnChineseTra_clicked();
+    // 0x00126f78 (20 B) _ZN8Language20on_btnPolish_clickedEv
+    //   Language::on_btnPolish_clicked();
+    // 0x00126f8c (4 B) _ZN8Language21on_toolButton_clickedEv
+    //   Language::on_toolButton_clicked();
+    // 0x00126f90 (416 B) _ZN8LanguageD2Ev
+    //   Language::~Language();
+    // 0x00126f90 (416 B) _ZN8LanguageD1Ev
+    //   Language::~Language();
+    // 0x00127130 (8 B) _ZThn8_N8LanguageD1Ev
+    //   non-virtual thunk to Language::~Language();
+    // 0x00127138 (18 B) _ZN8LanguageD0Ev
+    //   Language::~Language();
+    // 0x0012714c (8 B) _ZThn8_N8LanguageD0Ev
+    //   non-virtual thunk to Language::~Language();
+    // 0x00127154 (560 B) _ZN8LanguageC1EP7QWidget
+    //   Language::Language(QWidget*);
+    // 0x00127154 (560 B) _ZN8LanguageC2EP7QWidget
+    //   Language::Language(QWidget*);
+    // 0x0026b5c0 (20 B) _ZNK8Language10metaObjectEv
+    //   Language::metaObject() const;
+    // 0x0026b5d4 (236 B) _ZN8Language18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
+    //   Language::qt_static_metacall(QObject*, QMetaObject::Call, int, void**) [clone .part.0];
+    // 0x0026b6c0 (16 B) _ZN8Language18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+    //   Language::qt_static_metacall(QObject*, QMetaObject::Call, int, void**);
+    // 0x0026b6d0 (34 B) _ZN8Language15confirmLanguageE13Language_Type
+    //   Language::confirmLanguage(Language_Type);
+    // 0x0026b6f4 (44 B) _ZN8Language11qt_metacastEPKc
+    //   Language::qt_metacast(char const*);
+    // 0x0026b720 (42 B) _ZN8Language11qt_metacallEN11QMetaObject4CallEiPPv
+    //   Language::qt_metacall(QMetaObject::Call, int, void**);
+};
+
+#endif // REBREW_SCAFFOLD_LANGUAGE_H

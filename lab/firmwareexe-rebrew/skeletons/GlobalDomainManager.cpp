@@ -1,0 +1,70 @@
+/* Auto-scaffolded TU skeleton from STT_FILE 'GlobalDomainManager.cpp'
+ * Total: 32 funcs (26,414 B), unmatched: 17 funcs */
+
+// STUB: FIRMWAREEXE 0x000389cc
+// SYMBOL: _GLOBAL__sub_I__ZN19GlobalDomainManagerC2EP7QObject
+// DEMANGLED: _GLOBAL__sub_I__ZN19GlobalDomainManagerC2EP7QObject  (54 B)
+
+// STUB: FIRMWAREEXE 0x001de8a0
+// SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
+// DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (70 B)
+
+// STUB: FIRMWAREEXE 0x001de980
+// SYMBOL: _ZNSt5dequeIN4Json6Reader9ErrorInfoESaIS2_EE19_M_destroy_data_auxESt15_Deque_iteratorIS2_RS2_PS2_ES8_.isra.33
+// DEMANGLED: std::deque<Json::Reader::ErrorInfo, std::allocator<Json::Reader::ErrorInfo> >::_M_destroy_data_aux(std::_Deque_iterator<Json::Reader::ErrorInfo, Json::Reader::ErrorInfo&, Json::Reader::ErrorInfo*>, std::_Deque_iterator<Json::Reader::ErrorInfo, Json::Reader::ErrorInfo&, Json::Reader::ErrorInfo*>) [clone .isra.33]  (456 B)
+
+// STUB: FIRMWAREEXE 0x001deb48
+// SYMBOL: _ZL9urlEncodeRKSs
+// DEMANGLED: urlEncode(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)  (242 B)
+
+// STUB: FIRMWAREEXE 0x001dee90
+// SYMBOL: _ZN19GlobalDomainManager10getDomainsEv
+// DEMANGLED: GlobalDomainManager::getDomains()  (306 B)
+
+// STUB: FIRMWAREEXE 0x001df4a0
+// SYMBOL: _ZN19GlobalDomainManager19parseDomainResponseERKSsR14region_domainsRb
+// DEMANGLED: GlobalDomainManager::parseDomainResponse(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, region_domains&, bool&)  (1216 B)
+
+// STUB: FIRMWAREEXE 0x001df960
+// SYMBOL: _ZN19GlobalDomainManager4stopEv
+// DEMANGLED: GlobalDomainManager::stop()  (452 B)
+
+// STUB: FIRMWAREEXE 0x001dfe34
+// SYMBOL: _ZN19GlobalDomainManager17requestRefreshNowEv
+// DEMANGLED: GlobalDomainManager::requestRefreshNow()  (564 B)
+
+// STUB: FIRMWAREEXE 0x001e0068
+// SYMBOL: _ZN19GlobalDomainManager13setAccelerateEb
+// DEMANGLED: GlobalDomainManager::setAccelerate(bool)  (716 B)
+
+// STUB: FIRMWAREEXE 0x001e0334
+// SYMBOL: _ZN19GlobalDomainManager12setKeepAliveEb
+// DEMANGLED: GlobalDomainManager::setKeepAlive(bool)  (716 B)
+
+// STUB: FIRMWAREEXE 0x001e0600
+// SYMBOL: _ZN19GlobalDomainManager12onPullFailedEb
+// DEMANGLED: GlobalDomainManager::onPullFailed(bool)  (1408 B)
+
+// STUB: FIRMWAREEXE 0x001e0b80
+// SYMBOL: _ZN19GlobalDomainManager22clearCachedAccountInfoEv
+// DEMANGLED: GlobalDomainManager::clearCachedAccountInfo()  (1338 B)
+
+// STUB: FIRMWAREEXE 0x001e10bc
+// SYMBOL: _ZN19GlobalDomainManager18onEmptyDomainsDataEv
+// DEMANGLED: GlobalDomainManager::onEmptyDomainsData()  (632 B)
+
+// STUB: FIRMWAREEXE 0x001e1334
+// SYMBOL: _ZN19GlobalDomainManager19applyExternalDomainERK14region_domains
+// DEMANGLED: GlobalDomainManager::applyExternalDomain(region_domains const&)  (2328 B)
+
+// STUB: FIRMWAREEXE 0x001e1c4c
+// SYMBOL: _ZN19GlobalDomainManager5startEv
+// DEMANGLED: GlobalDomainManager::start()  (3260 B)
+
+// STUB: FIRMWAREEXE 0x001e2908
+// SYMBOL: _ZN19GlobalDomainManager10doPullOnceEv
+// DEMANGLED: GlobalDomainManager::doPullOnce()  (8690 B)
+
+// STUB: FIRMWAREEXE 0x001e4afc
+// SYMBOL: _ZN19GlobalDomainManager10threadLoopEv
+// DEMANGLED: GlobalDomainManager::threadLoop()  (1132 B)

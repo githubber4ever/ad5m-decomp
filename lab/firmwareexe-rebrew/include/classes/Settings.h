@@ -1,0 +1,358 @@
+#ifndef REBREW_SCAFFOLD_SETTINGS_H
+#define REBREW_SCAFFOLD_SETTINGS_H
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d5f00) & vtable (_ZTV @ 0x003d5f10)
+class Settings : public QDialog /* +0x0 */ {
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d5370, super=QDialog)
+public:
+    // --- Qt4 signals (staticMetaObject) ---
+    //   signal: sig_homeFinished()
+    //   signal: sig_doAutoCalibrationMesh(QString)
+    //   signal: setMainWindowButtonEnable(bool,bool,bool,bool,bool,bool)
+    //   signal: sig_recommendX()
+    //   signal: sig_recommendY()
+    //   signal: sig_shapeComplete()
+    //   signal: sig_PidComplete()
+    //   signal: sig_saveCfg()
+
+    // --- Qt4 slots (staticMetaObject) ---
+    //   slot:   doTranslationLabel()
+    //   slot:   doHomeFinished()
+    //   slot:   on_btnFlashCloud_clicked()
+    //   slot:   on_btnPrinterOs_clicked()
+    //   slot:   on_move_10_clicked()
+    //   slot:   on_move_50_clicked()
+    //   slot:   on_move_100_clicked()
+    //   slot:   on_move_y_up_clicked()
+    //   slot:   on_move_y_down_clicked()
+    //   slot:   on_move_x_left_clicked()
+    //   slot:   on_move_x_right_clicked()
+    //   slot:   on_move_home_clicked()
+    //   slot:   on_move_z_up_clicked()
+    //   slot:   on_move_z_down_clicked()
+    //   slot:   on_network_wifi_clicked()
+    //   slot:   on_network_eth_clicked()
+    //   slot:   on_network_host_clicked()
+    //   slot:   on_network_static_clicked()
+    //   slot:   on_network_mode_clicked()
+    //   slot:   on_tabWidget_currentChanged(int)
+    //   slot:   on_cameraPicture_clicked()
+    //   slot:   on_cameraVideo_clicked()
+    //   slot:   on_camera_clicked()
+    //   slot:   on_cameraSwitch_clicked()
+    //   slot:   on_video_clicked()
+    //   slot:   on_xyzMutex_clicked()
+    //   slot:   on_videoSwitch_clicked()
+    //   slot:   doCameraOpFinished(bool,bool)
+    //   slot:   on_start_clicked()
+    //   slot:   homeFirst()
+    //   slot:   doZCalibrationShowUI()
+    //   slot:   preAutoCalibration()
+    //   slot:   doAutoCalibration()
+    //   slot:   slot_doAutoCalibrationMesh(QString)
+    //   slot:   showBedMeshInfo(QString)
+    //   slot:   startSavePrinter()
+    //   slot:   on_zAutoStop_clicked()
+    //   slot:   on_zAutoAgain_clicked()
+    //   slot:   on_internal_clicked()
+    //   slot:   on_external_clicked()
+    //   slot:   preTestShaper()
+    //   slot:   startTestShaper()
+    //   slot:   completeTestShaper()
+    //   slot:   completePidCalibrate()
+    //   slot:   doRecommendX()
+    //   slot:   doRecommendY()
+    //   slot:   on_btnBoxLevel_clicked()
+    //   slot:   on_btnBoxVitration_clicked()
+    //   slot:   doRemainTime()
+    //   slot:   doSaveCfg()
+    //   slot:   on_boxVitration_clicked()
+    //   slot:   on_boxLevel_clicked()
+    //   slot:   on_btnApp_clicked()
+    //   slot:   closeWaitDialog()
+    //   slot:   on_btnBoxPid_clicked()
+    //   slot:   on_boxPid_clicked()
+    //   slot:   on_move_test_clicked()
+    //   slot:   on_move_1_clicked()
+
+    // --- Virtual table slots ---
+    // slot[ 0] @ 0x00267cdc: Settings::metaObject() const
+    // slot[ 1] @ 0x00268124: Settings::qt_metacast(char const*)
+    // slot[ 2] @ 0x00268150: Settings::qt_metacall(QMetaObject::Call, int, void**)
+    // slot[ 3] @ 0x0007d24c: Settings::~Settings()
+    // slot[ 4] @ 0x0007d430: Settings::~Settings()
+    // slot[ 5] @ 0x0002f33c: QWidget::event(QEvent*)
+    // slot[ 6] @ 0x00031f34: QDialog::eventFilter(QObject*, QEvent*)
+    // slot[ 7] @ 0x0002f490: QObject::timerEvent(QTimerEvent*)
+    // slot[ 8] @ 0x0002f04c: QObject::childEvent(QChildEvent*)
+    // slot[ 9] @ 0x0002f728: QObject::customEvent(QEvent*)
+    // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
+    // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
+    // slot[12] @ 0x0002f668: QWidget::devType() const
+    // slot[13] @ 0x00031c1c: QDialog::setVisible(bool)
+    // slot[14] @ 0x000305b8: QDialog::sizeHint() const
+    // slot[15] @ 0x00032494: QDialog::minimumSizeHint() const
+    // slot[16] @ 0x00030da0: QWidget::heightForWidth(int) const
+    // slot[17] @ 0x0002f190: QWidget::paintEngine() const
+    // slot[18] @ 0x00031e48: QWidget::mousePressEvent(QMouseEvent*)
+    // slot[19] @ 0x0002efd4: QWidget::mouseReleaseEvent(QMouseEvent*)
+    // slot[20] @ 0x0002fb4c: QWidget::mouseDoubleClickEvent(QMouseEvent*)
+    // slot[21] @ 0x00032204: QWidget::mouseMoveEvent(QMouseEvent*)
+    // slot[22] @ 0x0002ffdc: QWidget::wheelEvent(QWheelEvent*)
+    // slot[23] @ 0x00031fcc: QDialog::keyPressEvent(QKeyEvent*)
+    // slot[24] @ 0x00031304: QWidget::keyReleaseEvent(QKeyEvent*)
+    // slot[25] @ 0x00031ec8: QWidget::focusInEvent(QFocusEvent*)
+    // slot[26] @ 0x0003125c: QWidget::focusOutEvent(QFocusEvent*)
+    // slot[27] @ 0x00030aa4: QWidget::enterEvent(QEvent*)
+    // slot[28] @ 0x0002f8cc: QWidget::leaveEvent(QEvent*)
+    // slot[29] @ 0x0002e834: QWidget::paintEvent(QPaintEvent*)
+    // slot[30] @ 0x00032350: QWidget::moveEvent(QMoveEvent*)
+    // slot[31] @ 0x0003086c: QDialog::resizeEvent(QResizeEvent*)
+    // slot[32] @ 0x00031b64: QDialog::closeEvent(QCloseEvent*)
+    // slot[33] @ 0x0002ea5c: QDialog::contextMenuEvent(QContextMenuEvent*)
+    // slot[34] @ 0x00031a64: QWidget::tabletEvent(QTabletEvent*)
+    // slot[35] @ 0x0002f710: QWidget::actionEvent(QActionEvent*)
+    // slot[36] @ 0x0002f448: QWidget::dragEnterEvent(QDragEnterEvent*)
+    // slot[37] @ 0x0002e84c: QWidget::dragMoveEvent(QDragMoveEvent*)
+    // slot[38] @ 0x00030d4c: QWidget::dragLeaveEvent(QDragLeaveEvent*)
+    // slot[39] @ 0x000301d0: QWidget::dropEvent(QDropEvent*)
+    // slot[40] @ 0x000317fc: QDialog::showEvent(QShowEvent*)
+    // slot[41] @ 0x00030460: QWidget::hideEvent(QHideEvent*)
+    // slot[42] @ 0x0002e744: QWidget::qwsEvent(QWSEvent*)
+    // slot[43] @ 0x0002fc78: QWidget::changeEvent(QEvent*)
+    // slot[44] @ 0x00030cc0: QWidget::metric(QPaintDevice::PaintDeviceMetric) const
+    // slot[45] @ 0x0002ee44: QWidget::inputMethodEvent(QInputMethodEvent*)
+    // slot[46] @ 0x0002f848: QWidget::inputMethodQuery(Qt::InputMethodQuery) const
+    // slot[47] @ 0x0002fff4: QWidget::focusNextPrevChild(bool)
+    // slot[48] @ 0x0002eef0: QWidget::styleChange(QStyle&)
+    // slot[49] @ 0x0003057c: QWidget::enabledChange(bool)
+    // slot[50] @ 0x000322e4: QWidget::paletteChange(QPalette const&)
+    // slot[51] @ 0x00030ac8: QWidget::fontChange(QFont const&)
+    // slot[52] @ 0x0002e714: QWidget::windowActivationChange(bool)
+    // slot[53] @ 0x00031838: QWidget::languageChange()
+    // slot[54] @ 0x00030754: QDialog::done(int)
+    // slot[55] @ 0x0002f3a8: QDialog::accept()
+    // slot[56] @ 0x0002f8fc: QDialog::reject()
+
+    // --- Discovered methods (.symtab) ---
+    // 0x00075460 (68 B) _ZN8Settings25setCalibratonButtonEnableEbb.part.4
+    //   Settings::setCalibratonButtonEnable(bool, bool) [clone .part.4];
+    // 0x000755ec (136 B) _ZN8Settings16updateCameraPageEb
+    //   Settings::updateCameraPage(bool);
+    // 0x00075674 (82 B) _ZN8Settings18doTranslationLabelEv
+    //   Settings::doTranslationLabel();
+    // 0x000756c8 (8 B) _ZN8Settings22initSettingMaualWidgetEv
+    //   Settings::initSettingMaualWidget();
+    // 0x000756d0 (8 B) _ZN8Settings24initSettingNetworkWidgetEv
+    //   Settings::initSettingNetworkWidget();
+    // 0x000756d8 (404 B) _ZN8Settings28initSettingCalibrationWidgetEv
+    //   Settings::initSettingCalibrationWidget();
+    // 0x0007586c (680 B) _ZN8Settings23initSettingFilterWidgetEv
+    //   Settings::initSettingFilterWidget();
+    // 0x00075b14 (986 B) _ZN8Settings23initSettingCameraWidgetEv
+    //   Settings::initSettingCameraWidget();
+    // 0x00075ef0 (146 B) _ZN8Settings15showNetworkWifiEv
+    //   Settings::showNetworkWifi();
+    // 0x00075f84 (4 B) _ZN8Settings15showNetworkNoneEv
+    //   Settings::showNetworkNone();
+    // 0x00075f88 (146 B) _ZN8Settings14showNetworkEthEv
+    //   Settings::showNetworkEth();
+    // 0x0007601c (146 B) _ZN8Settings18showNetworkHotspotEv
+    //   Settings::showNetworkHotspot();
+    // 0x000760b0 (146 B) _ZN8Settings17showNetworkStaticEv
+    //   Settings::showNetworkStatic();
+    // 0x00076144 (44 B) _ZN8Settings17on_btnApp_clickedEv
+    //   Settings::on_btnApp_clicked();
+    // 0x00076170 (88 B) _ZN8Settings14showFlashCloudEv
+    //   Settings::showFlashCloud();
+    // 0x000761c8 (386 B) _ZN8Settings24on_btnFlashCloud_clickedEv
+    //   Settings::on_btnFlashCloud_clicked();
+    // 0x0007634c (88 B) _ZN8Settings18showPrinterOsCloudEv
+    //   Settings::showPrinterOsCloud();
+    // 0x000763a4 (386 B) _ZN8Settings23on_btnPrinterOs_clickedEv
+    //   Settings::on_btnPrinterOs_clicked();
+    // 0x00076528 (62 B) _ZN8Settings22initSettingCloudWidgetEv
+    //   Settings::initSettingCloudWidget();
+    // 0x00076568 (266 B) _ZN8Settings17on_move_1_clickedEv
+    //   Settings::on_move_1_clicked();
+    // 0x00076674 (266 B) _ZN8Settings18on_move_10_clickedEv
+    //   Settings::on_move_10_clicked();
+    // 0x00076780 (266 B) _ZN8Settings18on_move_50_clickedEv
+    //   Settings::on_move_50_clicked();
+    // 0x0007688c (266 B) _ZN8Settings19on_move_100_clickedEv
+    //   Settings::on_move_100_clicked();
+    // 0x00076998 (4 B) _ZN8Settings14goHomeFinishedEv
+    //   Settings::goHomeFinished();
+    // 0x0007699c (120 B) _ZN8Settings18calibrateMoveLimitEv
+    //   Settings::calibrateMoveLimit();
+    // 0x00076a14 (1230 B) _ZN8Settings20printingManualEnableEv
+    //   Settings::printingManualEnable();
+    // 0x00076ee4 (1056 B) _ZN8Settings14doHomeFinishedEv
+    //   Settings::doHomeFinished();
+    // 0x00077304 (286 B) _ZN8Settings11checkGoHomeEv
+    //   Settings::checkGoHome();
+    // 0x00077424 (876 B) _ZN8Settings23on_network_wifi_clickedEv
+    //   Settings::on_network_wifi_clicked();
+    // 0x00077790 (876 B) _ZN8Settings22on_network_eth_clickedEv
+    //   Settings::on_network_eth_clicked();
+    // 0x00077afc (876 B) _ZN8Settings23on_network_host_clickedEv
+    //   Settings::on_network_host_clicked();
+    // 0x00077e68 (876 B) _ZN8Settings25on_network_static_clickedEv
+    //   Settings::on_network_static_clicked();
+    // 0x000781d4 (146 B) _ZN8Settings15showNetworkModeEv
+    //   Settings::showNetworkMode();
+    // 0x00078268 (876 B) _ZN8Settings23on_network_mode_clickedEv
+    //   Settings::on_network_mode_clicked();
+    // 0x000785d4 (38 B) _ZN8Settings27on_tabWidget_currentChangedEi
+    //   Settings::on_tabWidget_currentChanged(int);
+    // 0x000785fc (450 B) _ZN8Settings24on_cameraPicture_clickedEv
+    //   Settings::on_cameraPicture_clicked();
+    // 0x000787c0 (448 B) _ZN8Settings22on_cameraVideo_clickedEv
+    //   Settings::on_cameraVideo_clicked();
+    // 0x00078980 (698 B) _ZN8Settings17on_camera_clickedEv
+    //   Settings::on_camera_clicked();
+    // 0x00078c3c (766 B) _ZN8Settings18doCameraOpFinishedEbb
+    //   Settings::doCameraOpFinished(bool, bool);
+    // 0x00078f3c (24 B) _ZN8Settings15closeWaitDialogEv
+    //   Settings::closeWaitDialog();
+    // 0x00078f54 (224 B) _ZN8Settings16changeCameraPageEb
+    //   Settings::changeCameraPage(bool);
+    // 0x00079034 (4 B) _ZN8Settings23on_cameraSwitch_clickedEv
+    //   Settings::on_cameraSwitch_clicked();
+    // 0x00079038 (706 B) _ZN8Settings16on_video_clickedEv
+    //   Settings::on_video_clicked();
+    // 0x000792fc (4 B) _ZN8Settings22on_videoSwitch_clickedEv
+    //   Settings::on_videoSwitch_clicked();
+    // 0x00079300 (74 B) _ZN8Settings25setCalibratonButtonEnableEbb
+    //   Settings::setCalibratonButtonEnable(bool, bool);
+    // 0x0007934c (2002 B) _ZN8Settings12doRemainTimeEv
+    //   Settings::doRemainTime();
+    // 0x00079b20 (160 B) _ZN8Settings14showStepDetailEv
+    //   Settings::showStepDetail();
+    // 0x00079bc0 (206 B) _ZN8Settings19checkAllowOperationEv
+    //   Settings::checkAllowOperation();
+    // 0x00079c90 (566 B) _ZN8Settings20on_move_y_up_clickedEv
+    //   Settings::on_move_y_up_clicked();
+    // 0x00079ec8 (572 B) _ZN8Settings22on_move_y_down_clickedEv
+    //   Settings::on_move_y_down_clicked();
+    // 0x0007a104 (572 B) _ZN8Settings22on_move_x_left_clickedEv
+    //   Settings::on_move_x_left_clicked();
+    // 0x0007a340 (566 B) _ZN8Settings23on_move_x_right_clickedEv
+    //   Settings::on_move_x_right_clicked();
+    // 0x0007a578 (570 B) _ZN8Settings20on_move_z_up_clickedEv
+    //   Settings::on_move_z_up_clicked();
+    // 0x0007a7b4 (570 B) _ZN8Settings22on_move_z_down_clickedEv
+    //   Settings::on_move_z_down_clicked();
+    // 0x0007a9f0 (128 B) _ZN8Settings19on_xyzMutex_clickedEv
+    //   Settings::on_xyzMutex_clicked();
+    // 0x0007aa70 (426 B) _ZN8Settings20doZCalibrationShowUIEv
+    //   Settings::doZCalibrationShowUI();
+    // 0x0007ac1c (148 B) _ZN8Settings18preAutoCalibrationEv
+    //   Settings::preAutoCalibration();
+    // 0x0007acb0 (274 B) _ZN8Settings7saveCfgEv
+    //   Settings::saveCfg();
+    // 0x0007add0 (1124 B) _ZN8Settings9doSaveCfgEv
+    //   Settings::doSaveCfg();
+    // 0x0007b234 (20 B) _ZN8Settings20on_zAutoStop_clickedEv
+    //   Settings::on_zAutoStop_clicked();
+    // 0x0007b248 (32 B) _ZN8Settings21on_zAutoAgain_clickedEv
+    //   Settings::on_zAutoAgain_clicked();
+    // 0x0007b268 (926 B) _ZN8Settings13preTestShaperEv
+    //   Settings::preTestShaper();
+    // 0x0007b608 (2 B) _ZN8Settings12doRecommendXEv
+    //   Settings::doRecommendX();
+    // 0x0007b60c (2 B) _ZN8Settings12doRecommendYEv
+    //   Settings::doRecommendY();
+    // 0x0007b610 (52 B) _ZN8Settings13doStartShaperEv
+    //   Settings::doStartShaper();
+    // 0x0007b650 (582 B) _ZN8Settings19on_internal_clickedEv
+    //   Settings::on_internal_clicked();
+    // 0x0007b898 (582 B) _ZN8Settings19on_external_clickedEv
+    //   Settings::on_external_clicked();
+    // 0x0007bae0 (238 B) _ZN8Settings22on_btnBoxLevel_clickedEv
+    //   Settings::on_btnBoxLevel_clicked();
+    // 0x0007bbd0 (226 B) _ZN8Settings26on_btnBoxVitration_clickedEv
+    //   Settings::on_btnBoxVitration_clicked();
+    // 0x0007bcb4 (230 B) _ZN8Settings20on_btnBoxPid_clickedEv
+    //   Settings::on_btnBoxPid_clicked();
+    // 0x0007bd9c (4 B) _ZN8Settings17on_boxPid_clickedEv
+    //   Settings::on_boxPid_clicked();
+    // 0x0007bda0 (4 B) _ZN8Settings23on_boxVitration_clickedEv
+    //   Settings::on_boxVitration_clicked();
+    // 0x0007bda4 (4 B) _ZN8Settings19on_boxLevel_clickedEv
+    //   Settings::on_boxLevel_clicked();
+    // 0x0007bda8 (1036 B) _ZN8Settings21appDoCircleFanControlESsSs
+    //   Settings::appDoCircleFanControl(std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x0007c1b4 (164 B) _ZN8Settings14closeAllWidgetEv
+    //   Settings::closeAllWidget();
+    // 0x0007c258 (1056 B) _ZN8Settings20on_move_test_clickedEv
+    //   Settings::on_move_test_clicked();
+    // 0x0007c678 (2180 B) _ZN8Settings21doAutoCalibrationMeshEv
+    //   Settings::doAutoCalibrationMesh();
+    // 0x0007cf08 (416 B) _ZN8Settings20completePidCalibrateEv
+    //   Settings::completePidCalibrate();
+    // 0x0007d0a8 (408 B) _ZN8Settings19doStartPidCalibrateEv
+    //   Settings::doStartPidCalibrate();
+    // 0x0007d24c (476 B) _ZN8SettingsD1Ev
+    //   Settings::~Settings();
+    // 0x0007d24c (476 B) _ZN8SettingsD2Ev
+    //   Settings::~Settings();
+    // 0x0007d428 (8 B) _ZThn8_N8SettingsD1Ev
+    //   non-virtual thunk to Settings::~Settings();
+    // 0x0007d430 (18 B) _ZN8SettingsD0Ev
+    //   Settings::~Settings();
+    // 0x0007d444 (8 B) _ZThn8_N8SettingsD0Ev
+    //   non-virtual thunk to Settings::~Settings();
+    // 0x0007d44c (1218 B) _ZN8Settings9homeFirstEv
+    //   Settings::homeFirst();
+    // 0x0007d910 (992 B) _ZN8Settings16startSavePrinterEv
+    //   Settings::startSavePrinter();
+    // 0x0007dcf0 (1188 B) _ZN8Settings17doAutoCalibrationEv
+    //   Settings::doAutoCalibration();
+    // 0x0007e194 (1218 B) _ZN8Settings20on_move_home_clickedEv
+    //   Settings::on_move_home_clicked();
+    // 0x0007e658 (1090 B) _ZN8Settings15startTestShaperEv
+    //   Settings::startTestShaper();
+    // 0x0007ea9c (1148 B) _ZN8Settings14doPidCalibrateEv
+    //   Settings::doPidCalibrate();
+    // 0x0007ef18 (1520 B) _ZN8Settings16on_start_clickedEv
+    //   Settings::on_start_clicked();
+    // 0x0007f508 (1090 B) _ZN8Settings16appDoCalibrationESsSs
+    //   Settings::appDoCalibration(std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x0007f94c (3092 B) _ZN8Settings26slot_doAutoCalibrationMeshE7QString
+    //   Settings::slot_doAutoCalibrationMesh(QString);
+    // 0x00080560 (938 B) _ZN8Settings18completeTestShaperEv
+    //   Settings::completeTestShaper();
+    // 0x0008090c (1718 B) _ZN8SettingsC1EP7QWidget
+    //   Settings::Settings(QWidget*);
+    // 0x0008090c (1718 B) _ZN8SettingsC2EP7QWidget
+    //   Settings::Settings(QWidget*);
+    // 0x00080fc4 (3576 B) _ZN8Settings15showBedMeshInfoE7QString
+    //   Settings::showBedMeshInfo(QString);
+    // 0x00267cdc (20 B) _ZNK8Settings10metaObjectEv
+    //   Settings::metaObject() const;
+    // 0x00267cf0 (16 B) _ZN8Settings16sig_homeFinishedEv
+    //   Settings::sig_homeFinished();
+    // 0x00267d00 (30 B) _ZN8Settings25sig_doAutoCalibrationMeshE7QString
+    //   Settings::sig_doAutoCalibrationMesh(QString);
+    // 0x00267d20 (74 B) _ZN8Settings25setMainWindowButtonEnableEbbbbbb
+    //   Settings::setMainWindowButtonEnable(bool, bool, bool, bool, bool, bool);
+    // 0x00267d6c (870 B) _ZN8Settings18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+    //   Settings::qt_static_metacall(QObject*, QMetaObject::Call, int, void**);
+    // 0x002680d4 (16 B) _ZN8Settings14sig_recommendXEv
+    //   Settings::sig_recommendX();
+    // 0x002680e4 (16 B) _ZN8Settings14sig_recommendYEv
+    //   Settings::sig_recommendY();
+    // 0x002680f4 (16 B) _ZN8Settings17sig_shapeCompleteEv
+    //   Settings::sig_shapeComplete();
+    // 0x00268104 (16 B) _ZN8Settings15sig_PidCompleteEv
+    //   Settings::sig_PidComplete();
+    // 0x00268114 (16 B) _ZN8Settings11sig_saveCfgEv
+    //   Settings::sig_saveCfg();
+    // 0x00268124 (44 B) _ZN8Settings11qt_metacastEPKc
+    //   Settings::qt_metacast(char const*);
+    // 0x00268150 (48 B) _ZN8Settings11qt_metacallEN11QMetaObject4CallEiPPv
+    //   Settings::qt_metacall(QMetaObject::Call, int, void**);
+};
+
+#endif // REBREW_SCAFFOLD_SETTINGS_H

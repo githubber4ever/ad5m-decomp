@@ -1,0 +1,204 @@
+#ifndef REBREW_SCAFFOLD_SERVERLISTENER_H
+#define REBREW_SCAFFOLD_SERVERLISTENER_H
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003da2d8) & vtable (_ZTV @ 0x003da2f8)
+class ServerListener : public QObject /* +0x0 */, public ffsdk::CommServer::CommListener /* +0x8 */ {
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d9fb8, super=QObject)
+public:
+    // --- Qt4 signals (staticMetaObject) ---
+    //   signal: sig_cloudstartprint(QString,bool,bool,bool)
+    //   signal: sig_printAction(std::string)
+    //   signal: sig_printSpeed(int)
+    //   signal: sig_M601()
+    //   signal: sig_M602()
+    //   signal: sig_cloudDownloadProgressClose()
+    //   signal: sig_cloudDownloadProgressShow(QString,QString,bool)
+    //   signal: sig_dialogOneButtonShow(Icon_Type,QString)
+    //   signal: sig_showMemoryList()
+    //   signal: sig_fileTransferProcessUpdated(int)
+    //   signal: sig_changePrinterName()
+
+    // --- Qt4 slots (staticMetaObject) ---
+    //   slot:   slot_checkSendFile()
+    //   slot:   slot_checkHeartBeat()
+
+    // --- Virtual table slots ---
+    // slot[ 0] @ 0x0026a4ac: ServerListener::metaObject() const
+    // slot[ 1] @ 0x0026a8e0: ServerListener::qt_metacast(char const*)
+    // slot[ 2] @ 0x0026a920: ServerListener::qt_metacall(QMetaObject::Call, int, void**)
+    // slot[ 3] @ 0x000ffb60: ServerListener::~ServerListener()
+    // slot[ 4] @ 0x000ffc48: ServerListener::~ServerListener()
+    // slot[ 5] @ 0x000317e4: QObject::event(QEvent*)
+    // slot[ 6] @ 0x000313c4: QObject::eventFilter(QObject*, QEvent*)
+    // slot[ 7] @ 0x0002f490: QObject::timerEvent(QTimerEvent*)
+    // slot[ 8] @ 0x0002f04c: QObject::childEvent(QChildEvent*)
+    // slot[ 9] @ 0x0002f728: QObject::customEvent(QEvent*)
+    // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
+    // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
+    // slot[12] @ 0x00101d04: ServerListener::cmdReceived(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&, bool&)
+    // slot[13] @ 0x000ffc64: ServerListener::dataReceived(char const*, int, bool&)
+
+    // --- Discovered methods (.symtab) ---
+    // 0x000f989c (428 B) _ZN14ServerListener17initOrcaMulticastEv
+    //   ServerListener::initOrcaMulticast();
+    // 0x000f9a48 (44 B) _ZN14ServerListener16setHeatBeatValueEv
+    //   ServerListener::setHeatBeatValue();
+    // 0x000f9a74 (28 B) _ZN14ServerListener16getHeatBeatValueEv
+    //   ServerListener::getHeatBeatValue();
+    // 0x000f9a90 (400 B) _ZN14ServerListener8cmd_M104ERKSsRSs
+    //   ServerListener::cmd_M104(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000f9c20 (666 B) _ZN14ServerListener16getMachineStatusE14Machine_Status
+    //   ServerListener::getMachineStatus(Machine_Status);
+    // 0x000f9ebc (412 B) _ZN14ServerListener8cmd_M140ERKSsRSs
+    //   ServerListener::cmd_M140(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fa058 (350 B) _ZN14ServerListener6cmd_G1ERKSsRSs
+    //   ServerListener::cmd_G1(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fa1b8 (294 B) _ZN14ServerListener7cmd_G28ERKSsRSs
+    //   ServerListener::cmd_G28(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fa2e0 (390 B) _ZN14ServerListener7cmd_G90ERSs
+    //   ServerListener::cmd_G90(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fa468 (394 B) _ZN14ServerListener7cmd_G91ERSs
+    //   ServerListener::cmd_G91(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fa5f4 (362 B) _ZN14ServerListener7cmd_G92ERKSsRSs
+    //   ServerListener::cmd_G92(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fa760 (30 B) _ZN14ServerListener21setMulticaseCntStatusEb
+    //   ServerListener::setMulticaseCntStatus(bool);
+    // 0x000fa780 (28 B) _ZN14ServerListener21getMulticaseCntStatusEv
+    //   ServerListener::getMulticaseCntStatus();
+    // 0x000fa79c (36 B) _ZN14ServerListener17changePrinterNameESs
+    //   ServerListener::changePrinterName(std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x000fa7c0 (12 B) _ZN14ServerListener18setMulticaseStatusEN13OrcaMulticast13ConnectStatusE
+    //   ServerListener::setMulticaseStatus(OrcaMulticast::ConnectStatus);
+    // 0x000fa7cc (12 B) _ZN14ServerListener14setConnectModeEh
+    //   ServerListener::setConnectMode(unsigned char);
+    // 0x000fa7d8 (12 B) _ZN14ServerListener13setBindStatusEh
+    //   ServerListener::setBindStatus(unsigned char);
+    // 0x000fa7e4 (886 B) _ZN14ServerListenerC1Ev
+    //   ServerListener::ServerListener();
+    // 0x000fa7e4 (886 B) _ZN14ServerListenerC2Ev
+    //   ServerListener::ServerListener();
+    // 0x000fab5c (492 B) _ZN14ServerListener19slot_checkHeartBeatEv
+    //   ServerListener::slot_checkHeartBeat();
+    // 0x000fad48 (476 B) _ZN14ServerListener7cmd_M17ERSs
+    //   ServerListener::cmd_M17(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000faf24 (476 B) _ZN14ServerListener7cmd_M18ERSs
+    //   ServerListener::cmd_M18(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fb100 (516 B) _ZN14ServerListener7cmd_M24ERSs
+    //   ServerListener::cmd_M24(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fb304 (514 B) _ZN14ServerListener7cmd_M25ERSs
+    //   ServerListener::cmd_M25(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fb508 (514 B) _ZN14ServerListener7cmd_M26ERSs
+    //   ServerListener::cmd_M26(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fb70c (658 B) _ZN14ServerListener7cmd_M27ERSs
+    //   ServerListener::cmd_M27(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fb9a0 (432 B) _ZN14ServerListener8cmd_M105ERSs
+    //   ServerListener::cmd_M105(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fbb50 (748 B) _ZN14ServerListener8cmd_M106ERKSsRSs
+    //   ServerListener::cmd_M106(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fbe3c (740 B) _ZN14ServerListener8cmd_M107ERKSsRSs
+    //   ServerListener::cmd_M107(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fc120 (458 B) _ZN14ServerListener8cmd_M108ERKSsRSs
+    //   ServerListener::cmd_M108(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fc2ec (456 B) _ZN14ServerListener8cmd_M112ERSs
+    //   ServerListener::cmd_M112(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fc4b4 (664 B) _ZN14ServerListener8cmd_M114ERSs
+    //   ServerListener::cmd_M114(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fc74c (2524 B) _ZN14ServerListener8cmd_M115ERSs
+    //   ServerListener::cmd_M115(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fd128 (1286 B) _ZN14ServerListener8cmd_M119ERSs
+    //   ServerListener::cmd_M119(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fd630 (456 B) _ZN14ServerListener8cmd_M144ERSs
+    //   ServerListener::cmd_M144(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fd7f8 (456 B) _ZN14ServerListener8cmd_M145ERSs
+    //   ServerListener::cmd_M145(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fd9c0 (564 B) _ZN14ServerListener8cmd_M146ERKSsRSs
+    //   ServerListener::cmd_M146(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fdbf4 (560 B) _ZN14ServerListener8cmd_M601ERSs
+    //   ServerListener::cmd_M601(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fde24 (388 B) _ZN14ServerListener8cmd_M602ERSs
+    //   ServerListener::cmd_M602(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fdfa8 (458 B) _ZN14ServerListener8cmd_M611ERSs
+    //   ServerListener::cmd_M611(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fe174 (458 B) _ZN14ServerListener8cmd_M612ERSs
+    //   ServerListener::cmd_M612(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fe340 (364 B) _ZN14ServerListener8cmd_M650ERSs
+    //   ServerListener::cmd_M650(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fe4ac (582 B) _ZN14ServerListener8cmd_M651ERSs
+    //   ServerListener::cmd_M651(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fe6f4 (582 B) _ZN14ServerListener8cmd_M652ERSs
+    //   ServerListener::cmd_M652(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fe93c (458 B) _ZN14ServerListener8cmd_M653ERKSsRSs
+    //   ServerListener::cmd_M653(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000feb08 (458 B) _ZN14ServerListener8cmd_M654ERKSsRSs
+    //   ServerListener::cmd_M654(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000fecd4 (1124 B) _ZN14ServerListener8cmd_M661ERSs
+    //   ServerListener::cmd_M661(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000ff138 (446 B) _ZN14ServerListener8cmd_M663ERKSsRSs
+    //   ServerListener::cmd_M663(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000ff2f8 (596 B) _ZN14ServerListener13stopMultiCaseEv
+    //   ServerListener::stopMultiCase();
+    // 0x000ff54c (1038 B) _ZN14ServerListener14startMultiCaseESs
+    //   ServerListener::startMultiCase(std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x000ff95c (514 B) _ZN14ServerListener8cmd_M610ERKSsRSs
+    //   ServerListener::cmd_M610(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x000ffb60 (224 B) _ZN14ServerListenerD1Ev
+    //   ServerListener::~ServerListener();
+    // 0x000ffb60 (224 B) _ZN14ServerListenerD2Ev
+    //   ServerListener::~ServerListener();
+    // 0x000ffc40 (8 B) _ZThn8_N14ServerListenerD1Ev
+    //   non-virtual thunk to ServerListener::~ServerListener();
+    // 0x000ffc48 (18 B) _ZN14ServerListenerD0Ev
+    //   ServerListener::~ServerListener();
+    // 0x000ffc5c (8 B) _ZThn8_N14ServerListenerD0Ev
+    //   non-virtual thunk to ServerListener::~ServerListener();
+    // 0x000ffc64 (708 B) _ZN14ServerListener12dataReceivedEPKciRb
+    //   ServerListener::dataReceived(char const*, int, bool&);
+    // 0x000fff28 (8 B) _ZThn8_N14ServerListener12dataReceivedEPKciRb
+    //   non-virtual thunk to ServerListener::dataReceived(char const*, int, bool&);
+    // 0x000fff30 (720 B) _ZN14ServerListener18slot_checkSendFileEv
+    //   ServerListener::slot_checkSendFile();
+    // 0x00100200 (1164 B) _ZN14ServerListener7cmd_M23ERKSsRSs
+    //   ServerListener::cmd_M23(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x0010068c (758 B) _ZN14ServerListener7cmd_M29ERSs
+    //   ServerListener::cmd_M29(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x00100984 (1934 B) _ZN14ServerListener7cmd_M28ERKSsRSs
+    //   ServerListener::cmd_M28(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x00101114 (3056 B) _ZN14ServerListener8cmd_M662ERKSsRSs
+    //   ServerListener::cmd_M662(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    // 0x00101d04 (924 B) _ZN14ServerListener11cmdReceivedERKSsiS1_RSsRb
+    //   ServerListener::cmdReceived(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&, bool&);
+    // 0x001020a0 (8 B) _ZThn8_N14ServerListener11cmdReceivedERKSsiS1_RSsRb
+    //   non-virtual thunk to ServerListener::cmdReceived(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&, bool&);
+    // 0x0026a4ac (20 B) _ZNK14ServerListener10metaObjectEv
+    //   ServerListener::metaObject() const;
+    // 0x0026a4c0 (54 B) _ZN14ServerListener19sig_cloudstartprintE7QStringbbb
+    //   ServerListener::sig_cloudstartprint(QString, bool, bool, bool);
+    // 0x0026a4f8 (30 B) _ZN14ServerListener15sig_printActionESs
+    //   ServerListener::sig_printAction(std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x0026a518 (34 B) _ZN14ServerListener14sig_printSpeedEi
+    //   ServerListener::sig_printSpeed(int);
+    // 0x0026a53c (16 B) _ZN14ServerListener8sig_M601Ev
+    //   ServerListener::sig_M601();
+    // 0x0026a54c (16 B) _ZN14ServerListener8sig_M602Ev
+    //   ServerListener::sig_M602();
+    // 0x0026a55c (16 B) _ZN14ServerListener30sig_cloudDownloadProgressCloseEv
+    //   ServerListener::sig_cloudDownloadProgressClose();
+    // 0x0026a56c (42 B) _ZN14ServerListener29sig_cloudDownloadProgressShowE7QStringS0_b
+    //   ServerListener::sig_cloudDownloadProgressShow(QString, QString, bool);
+    // 0x0026a598 (36 B) _ZN14ServerListener23sig_dialogOneButtonShowE9Icon_Type7QString
+    //   ServerListener::sig_dialogOneButtonShow(Icon_Type, QString);
+    // 0x0026a5bc (734 B) _ZN14ServerListener18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+    //   ServerListener::qt_static_metacall(QObject*, QMetaObject::Call, int, void**);
+    // 0x0026a89c (16 B) _ZN14ServerListener18sig_showMemoryListEv
+    //   ServerListener::sig_showMemoryList();
+    // 0x0026a8ac (34 B) _ZN14ServerListener30sig_fileTransferProcessUpdatedEi
+    //   ServerListener::sig_fileTransferProcessUpdated(int);
+    // 0x0026a8d0 (16 B) _ZN14ServerListener21sig_changePrinterNameEv
+    //   ServerListener::sig_changePrinterName();
+    // 0x0026a8e0 (64 B) _ZN14ServerListener11qt_metacastEPKc
+    //   ServerListener::qt_metacast(char const*);
+    // 0x0026a920 (48 B) _ZN14ServerListener11qt_metacallEN11QMetaObject4CallEiPPv
+    //   ServerListener::qt_metacall(QMetaObject::Call, int, void**);
+};
+
+#endif // REBREW_SCAFFOLD_SERVERLISTENER_H

@@ -1,0 +1,119 @@
+#ifndef REBREW_SCAFFOLD_LOADFILAMENT_H
+#define REBREW_SCAFFOLD_LOADFILAMENT_H
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003db8f0) & vtable (_ZTV @ 0x003db900)
+class LoadFilament : public QWidget /* +0x0 */ {
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003db738, super=QWidget)
+public:
+    // --- Qt4 slots (staticMetaObject) ---
+    //   slot:   closeWidget()
+    //   slot:   doLoadProgress()
+    //   slot:   on_close_clicked()
+    //   slot:   moveCenter()
+    //   slot:   on_showFilamentType_clicked()
+    //   slot:   confirmType(Filament_Type,int)
+    //   slot:   on_start_clicked()
+    //   slot:   on_again_clicked()
+
+    // --- Virtual table slots ---
+    // slot[ 0] @ 0x0026b358: LoadFilament::metaObject() const
+    // slot[ 1] @ 0x0026b3a8: LoadFilament::qt_metacast(char const*)
+    // slot[ 2] @ 0x0026b3d4: LoadFilament::qt_metacall(QMetaObject::Call, int, void**)
+    // slot[ 3] @ 0x0011b968: LoadFilament::~LoadFilament()
+    // slot[ 4] @ 0x0011bb4c: LoadFilament::~LoadFilament()
+    // slot[ 5] @ 0x0002f33c: QWidget::event(QEvent*)
+    // slot[ 6] @ 0x000313c4: QObject::eventFilter(QObject*, QEvent*)
+    // slot[ 7] @ 0x0002f490: QObject::timerEvent(QTimerEvent*)
+    // slot[ 8] @ 0x0002f04c: QObject::childEvent(QChildEvent*)
+    // slot[ 9] @ 0x0002f728: QObject::customEvent(QEvent*)
+    // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
+    // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
+    // slot[12] @ 0x0002f668: QWidget::devType() const
+    // slot[13] @ 0x00030cb4: QWidget::setVisible(bool)
+    // slot[14] @ 0x0002f938: QWidget::sizeHint() const
+    // slot[15] @ 0x0002f9a8: QWidget::minimumSizeHint() const
+    // slot[16] @ 0x00030da0: QWidget::heightForWidth(int) const
+    // slot[17] @ 0x0002f190: QWidget::paintEngine() const
+    // slot[18] @ 0x00031e48: QWidget::mousePressEvent(QMouseEvent*)
+    // slot[19] @ 0x0002efd4: QWidget::mouseReleaseEvent(QMouseEvent*)
+    // slot[20] @ 0x0002fb4c: QWidget::mouseDoubleClickEvent(QMouseEvent*)
+    // slot[21] @ 0x00032204: QWidget::mouseMoveEvent(QMouseEvent*)
+    // slot[22] @ 0x0002ffdc: QWidget::wheelEvent(QWheelEvent*)
+    // slot[23] @ 0x0002f1f0: QWidget::keyPressEvent(QKeyEvent*)
+    // slot[24] @ 0x00031304: QWidget::keyReleaseEvent(QKeyEvent*)
+    // slot[25] @ 0x00031ec8: QWidget::focusInEvent(QFocusEvent*)
+    // slot[26] @ 0x0003125c: QWidget::focusOutEvent(QFocusEvent*)
+    // slot[27] @ 0x00030aa4: QWidget::enterEvent(QEvent*)
+    // slot[28] @ 0x0002f8cc: QWidget::leaveEvent(QEvent*)
+    // slot[29] @ 0x0002e834: QWidget::paintEvent(QPaintEvent*)
+    // slot[30] @ 0x00032350: QWidget::moveEvent(QMoveEvent*)
+    // slot[31] @ 0x0002fb58: QWidget::resizeEvent(QResizeEvent*)
+    // slot[32] @ 0x00031280: QWidget::closeEvent(QCloseEvent*)
+    // slot[33] @ 0x00030a98: QWidget::contextMenuEvent(QContextMenuEvent*)
+    // slot[34] @ 0x00031a64: QWidget::tabletEvent(QTabletEvent*)
+    // slot[35] @ 0x0002f710: QWidget::actionEvent(QActionEvent*)
+    // slot[36] @ 0x0002f448: QWidget::dragEnterEvent(QDragEnterEvent*)
+    // slot[37] @ 0x0002e84c: QWidget::dragMoveEvent(QDragMoveEvent*)
+    // slot[38] @ 0x00030d4c: QWidget::dragLeaveEvent(QDragLeaveEvent*)
+    // slot[39] @ 0x000301d0: QWidget::dropEvent(QDropEvent*)
+    // slot[40] @ 0x0002e8c4: QWidget::showEvent(QShowEvent*)
+    // slot[41] @ 0x00030460: QWidget::hideEvent(QHideEvent*)
+    // slot[42] @ 0x0002e744: QWidget::qwsEvent(QWSEvent*)
+    // slot[43] @ 0x0002fc78: QWidget::changeEvent(QEvent*)
+    // slot[44] @ 0x00030cc0: QWidget::metric(QPaintDevice::PaintDeviceMetric) const
+    // slot[45] @ 0x0002ee44: QWidget::inputMethodEvent(QInputMethodEvent*)
+    // slot[46] @ 0x0002f848: QWidget::inputMethodQuery(Qt::InputMethodQuery) const
+    // slot[47] @ 0x0002fff4: QWidget::focusNextPrevChild(bool)
+    // slot[48] @ 0x0002eef0: QWidget::styleChange(QStyle&)
+    // slot[49] @ 0x0003057c: QWidget::enabledChange(bool)
+    // slot[50] @ 0x000322e4: QWidget::paletteChange(QPalette const&)
+    // slot[51] @ 0x00030ac8: QWidget::fontChange(QFont const&)
+    // slot[52] @ 0x0002e714: QWidget::windowActivationChange(bool)
+    // slot[53] @ 0x00031838: QWidget::languageChange()
+
+    // --- Discovered methods (.symtab) ---
+    // 0x0011a5fc (1384 B) _ZN12LoadFilament16showFilamentTypeE13Filament_Typeb
+    //   LoadFilament::showFilamentType(Filament_Type, bool);
+    // 0x0011ab64 (494 B) _ZN12LoadFilament10initWidgetEv
+    //   LoadFilament::initWidget();
+    // 0x0011ad54 (1676 B) _ZN12LoadFilament14doLoadProgressEv
+    //   LoadFilament::doLoadProgress();
+    // 0x0011b3e0 (380 B) _ZN12LoadFilament11closeWidgetEv
+    //   LoadFilament::closeWidget();
+    // 0x0011b55c (590 B) _ZN12LoadFilament16on_start_clickedEv
+    //   LoadFilament::on_start_clicked();
+    // 0x0011b7ac (256 B) _ZN12LoadFilament10moveCenterEv
+    //   LoadFilament::moveCenter();
+    // 0x0011b8ac (4 B) _ZN12LoadFilament16on_close_clickedEv
+    //   LoadFilament::on_close_clicked();
+    // 0x0011b8b0 (90 B) _ZN12LoadFilament27on_showFilamentType_clickedEv
+    //   LoadFilament::on_showFilamentType_clicked();
+    // 0x0011b90c (54 B) _ZN12LoadFilament11confirmTypeE13Filament_Typei
+    //   LoadFilament::confirmType(Filament_Type, int);
+    // 0x0011b944 (34 B) _ZN12LoadFilament16on_again_clickedEv
+    //   LoadFilament::on_again_clicked();
+    // 0x0011b968 (476 B) _ZN12LoadFilamentD2Ev
+    //   LoadFilament::~LoadFilament();
+    // 0x0011b968 (476 B) _ZN12LoadFilamentD1Ev
+    //   LoadFilament::~LoadFilament();
+    // 0x0011bb44 (8 B) _ZThn8_N12LoadFilamentD1Ev
+    //   non-virtual thunk to LoadFilament::~LoadFilament();
+    // 0x0011bb4c (18 B) _ZN12LoadFilamentD0Ev
+    //   LoadFilament::~LoadFilament();
+    // 0x0011bb60 (8 B) _ZThn8_N12LoadFilamentD0Ev
+    //   non-virtual thunk to LoadFilament::~LoadFilament();
+    // 0x0011bb68 (648 B) _ZN12LoadFilamentC2E12ExtruderTypeP7QWidget
+    //   LoadFilament::LoadFilament(ExtruderType, QWidget*);
+    // 0x0011bb68 (648 B) _ZN12LoadFilamentC1E12ExtruderTypeP7QWidget
+    //   LoadFilament::LoadFilament(ExtruderType, QWidget*);
+    // 0x0026b358 (20 B) _ZNK12LoadFilament10metaObjectEv
+    //   LoadFilament::metaObject() const;
+    // 0x0026b36c (60 B) _ZN12LoadFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+    //   LoadFilament::qt_static_metacall(QObject*, QMetaObject::Call, int, void**);
+    // 0x0026b3a8 (44 B) _ZN12LoadFilament11qt_metacastEPKc
+    //   LoadFilament::qt_metacast(char const*);
+    // 0x0026b3d4 (48 B) _ZN12LoadFilament11qt_metacallEN11QMetaObject4CallEiPPv
+    //   LoadFilament::qt_metacall(QMetaObject::Call, int, void**);
+};
+
+#endif // REBREW_SCAFFOLD_LOADFILAMENT_H

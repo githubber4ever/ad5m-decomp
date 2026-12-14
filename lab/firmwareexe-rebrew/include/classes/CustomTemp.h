@@ -1,0 +1,157 @@
+#ifndef REBREW_SCAFFOLD_CUSTOMTEMP_H
+#define REBREW_SCAFFOLD_CUSTOMTEMP_H
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003df5c0) & vtable (_ZTV @ 0x003df5d0)
+class CustomTemp : public QDialog /* +0x0 */ {
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003df238, super=QDialog)
+public:
+    // --- Qt4 signals (staticMetaObject) ---
+    //   signal: sig_sendValue(int)
+
+    // --- Qt4 slots (staticMetaObject) ---
+    //   slot:   on_decrease_clicked()
+    //   slot:   on_increase_clicked()
+    //   slot:   on_ok_clicked()
+    //   slot:   on_number0_clicked()
+    //   slot:   on_number1_clicked()
+    //   slot:   on_number2_clicked()
+    //   slot:   on_number3_clicked()
+    //   slot:   on_number4_clicked()
+    //   slot:   on_number5_clicked()
+    //   slot:   on_number6_clicked()
+    //   slot:   on_number7_clicked()
+    //   slot:   on_number8_clicked()
+    //   slot:   on_number9_clicked()
+    //   slot:   on_numberDelete_clicked()
+    //   slot:   on_numberClear_clicked()
+    //   slot:   on_cancel_clicked()
+    //   slot:   on_numberClear_pressed()
+    //   slot:   on_numberClear_released()
+
+    // --- Virtual table slots ---
+    // slot[ 0] @ 0x0026cd04: CustomTemp::metaObject() const
+    // slot[ 1] @ 0x0026cdfc: CustomTemp::qt_metacast(char const*)
+    // slot[ 2] @ 0x0026ce28: CustomTemp::qt_metacall(QMetaObject::Call, int, void**)
+    // slot[ 3] @ 0x0017d964: CustomTemp::~CustomTemp()
+    // slot[ 4] @ 0x0017db0c: CustomTemp::~CustomTemp()
+    // slot[ 5] @ 0x0002f33c: QWidget::event(QEvent*)
+    // slot[ 6] @ 0x00031f34: QDialog::eventFilter(QObject*, QEvent*)
+    // slot[ 7] @ 0x0002f490: QObject::timerEvent(QTimerEvent*)
+    // slot[ 8] @ 0x0002f04c: QObject::childEvent(QChildEvent*)
+    // slot[ 9] @ 0x0002f728: QObject::customEvent(QEvent*)
+    // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
+    // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
+    // slot[12] @ 0x0002f668: QWidget::devType() const
+    // slot[13] @ 0x00031c1c: QDialog::setVisible(bool)
+    // slot[14] @ 0x000305b8: QDialog::sizeHint() const
+    // slot[15] @ 0x00032494: QDialog::minimumSizeHint() const
+    // slot[16] @ 0x00030da0: QWidget::heightForWidth(int) const
+    // slot[17] @ 0x0002f190: QWidget::paintEngine() const
+    // slot[18] @ 0x00031e48: QWidget::mousePressEvent(QMouseEvent*)
+    // slot[19] @ 0x0002efd4: QWidget::mouseReleaseEvent(QMouseEvent*)
+    // slot[20] @ 0x0002fb4c: QWidget::mouseDoubleClickEvent(QMouseEvent*)
+    // slot[21] @ 0x00032204: QWidget::mouseMoveEvent(QMouseEvent*)
+    // slot[22] @ 0x0002ffdc: QWidget::wheelEvent(QWheelEvent*)
+    // slot[23] @ 0x00031fcc: QDialog::keyPressEvent(QKeyEvent*)
+    // slot[24] @ 0x00031304: QWidget::keyReleaseEvent(QKeyEvent*)
+    // slot[25] @ 0x00031ec8: QWidget::focusInEvent(QFocusEvent*)
+    // slot[26] @ 0x0003125c: QWidget::focusOutEvent(QFocusEvent*)
+    // slot[27] @ 0x00030aa4: QWidget::enterEvent(QEvent*)
+    // slot[28] @ 0x0002f8cc: QWidget::leaveEvent(QEvent*)
+    // slot[29] @ 0x0002e834: QWidget::paintEvent(QPaintEvent*)
+    // slot[30] @ 0x00032350: QWidget::moveEvent(QMoveEvent*)
+    // slot[31] @ 0x0003086c: QDialog::resizeEvent(QResizeEvent*)
+    // slot[32] @ 0x00031b64: QDialog::closeEvent(QCloseEvent*)
+    // slot[33] @ 0x0002ea5c: QDialog::contextMenuEvent(QContextMenuEvent*)
+    // slot[34] @ 0x00031a64: QWidget::tabletEvent(QTabletEvent*)
+    // slot[35] @ 0x0002f710: QWidget::actionEvent(QActionEvent*)
+    // slot[36] @ 0x0002f448: QWidget::dragEnterEvent(QDragEnterEvent*)
+    // slot[37] @ 0x0002e84c: QWidget::dragMoveEvent(QDragMoveEvent*)
+    // slot[38] @ 0x00030d4c: QWidget::dragLeaveEvent(QDragLeaveEvent*)
+    // slot[39] @ 0x000301d0: QWidget::dropEvent(QDropEvent*)
+    // slot[40] @ 0x000317fc: QDialog::showEvent(QShowEvent*)
+    // slot[41] @ 0x00030460: QWidget::hideEvent(QHideEvent*)
+    // slot[42] @ 0x0002e744: QWidget::qwsEvent(QWSEvent*)
+    // slot[43] @ 0x0002fc78: QWidget::changeEvent(QEvent*)
+    // slot[44] @ 0x00030cc0: QWidget::metric(QPaintDevice::PaintDeviceMetric) const
+    // slot[45] @ 0x0002ee44: QWidget::inputMethodEvent(QInputMethodEvent*)
+    // slot[46] @ 0x0002f848: QWidget::inputMethodQuery(Qt::InputMethodQuery) const
+    // slot[47] @ 0x0002fff4: QWidget::focusNextPrevChild(bool)
+    // slot[48] @ 0x0002eef0: QWidget::styleChange(QStyle&)
+    // slot[49] @ 0x0003057c: QWidget::enabledChange(bool)
+    // slot[50] @ 0x000322e4: QWidget::paletteChange(QPalette const&)
+    // slot[51] @ 0x00030ac8: QWidget::fontChange(QFont const&)
+    // slot[52] @ 0x0002e714: QWidget::windowActivationChange(bool)
+    // slot[53] @ 0x00031838: QWidget::languageChange()
+    // slot[54] @ 0x00030754: QDialog::done(int)
+    // slot[55] @ 0x0002f3a8: QDialog::accept()
+    // slot[56] @ 0x0002f8fc: QDialog::reject()
+
+    // --- Discovered methods (.symtab) ---
+    // 0x0017d094 (208 B) _ZN10CustomTemp19on_decrease_clickedEv
+    //   CustomTemp::on_decrease_clicked();
+    // 0x0017d164 (208 B) _ZN10CustomTemp19on_increase_clickedEv
+    //   CustomTemp::on_increase_clicked();
+    // 0x0017d234 (334 B) _ZN10CustomTemp11appendDigitERK7QString
+    //   CustomTemp::appendDigit(QString const&);
+    // 0x0017d384 (78 B) _ZN10CustomTemp18on_number0_clickedEv
+    //   CustomTemp::on_number0_clicked();
+    // 0x0017d3d4 (78 B) _ZN10CustomTemp18on_number1_clickedEv
+    //   CustomTemp::on_number1_clicked();
+    // 0x0017d424 (78 B) _ZN10CustomTemp18on_number2_clickedEv
+    //   CustomTemp::on_number2_clicked();
+    // 0x0017d474 (78 B) _ZN10CustomTemp18on_number3_clickedEv
+    //   CustomTemp::on_number3_clicked();
+    // 0x0017d4c4 (78 B) _ZN10CustomTemp18on_number4_clickedEv
+    //   CustomTemp::on_number4_clicked();
+    // 0x0017d514 (78 B) _ZN10CustomTemp18on_number5_clickedEv
+    //   CustomTemp::on_number5_clicked();
+    // 0x0017d564 (78 B) _ZN10CustomTemp18on_number6_clickedEv
+    //   CustomTemp::on_number6_clicked();
+    // 0x0017d5b4 (78 B) _ZN10CustomTemp18on_number7_clickedEv
+    //   CustomTemp::on_number7_clicked();
+    // 0x0017d604 (78 B) _ZN10CustomTemp18on_number8_clickedEv
+    //   CustomTemp::on_number8_clicked();
+    // 0x0017d654 (78 B) _ZN10CustomTemp18on_number9_clickedEv
+    //   CustomTemp::on_number9_clicked();
+    // 0x0017d6a4 (122 B) _ZN10CustomTemp23on_numberDelete_clickedEv
+    //   CustomTemp::on_numberDelete_clicked();
+    // 0x0017d720 (80 B) _ZN10CustomTemp22on_numberClear_clickedEv
+    //   CustomTemp::on_numberClear_clicked();
+    // 0x0017d770 (104 B) _ZN10CustomTemp13on_ok_clickedEv
+    //   CustomTemp::on_ok_clicked();
+    // 0x0017d7d8 (4 B) _ZN10CustomTemp17on_cancel_clickedEv
+    //   CustomTemp::on_cancel_clicked();
+    // 0x0017d7dc (196 B) _ZN10CustomTemp22on_numberClear_pressedEv
+    //   CustomTemp::on_numberClear_pressed();
+    // 0x0017d8a0 (196 B) _ZN10CustomTemp23on_numberClear_releasedEv
+    //   CustomTemp::on_numberClear_released();
+    // 0x0017d964 (416 B) _ZN10CustomTempD1Ev
+    //   CustomTemp::~CustomTemp();
+    // 0x0017d964 (416 B) _ZN10CustomTempD2Ev
+    //   CustomTemp::~CustomTemp();
+    // 0x0017db04 (8 B) _ZThn8_N10CustomTempD1Ev
+    //   non-virtual thunk to CustomTemp::~CustomTemp();
+    // 0x0017db0c (18 B) _ZN10CustomTempD0Ev
+    //   CustomTemp::~CustomTemp();
+    // 0x0017db20 (8 B) _ZThn8_N10CustomTempD0Ev
+    //   non-virtual thunk to CustomTemp::~CustomTemp();
+    // 0x0017db28 (688 B) _ZN10CustomTempC2EP7QWidget
+    //   CustomTemp::CustomTemp(QWidget*);
+    // 0x0017db28 (688 B) _ZN10CustomTempC1EP7QWidget
+    //   CustomTemp::CustomTemp(QWidget*);
+    // 0x0026cd04 (20 B) _ZNK10CustomTemp10metaObjectEv
+    //   CustomTemp::metaObject() const;
+    // 0x0026cd18 (174 B) _ZN10CustomTemp18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
+    //   CustomTemp::qt_static_metacall(QObject*, QMetaObject::Call, int, void**) [clone .part.0];
+    // 0x0026cdc8 (16 B) _ZN10CustomTemp18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+    //   CustomTemp::qt_static_metacall(QObject*, QMetaObject::Call, int, void**);
+    // 0x0026cdd8 (34 B) _ZN10CustomTemp13sig_sendValueEi
+    //   CustomTemp::sig_sendValue(int);
+    // 0x0026cdfc (44 B) _ZN10CustomTemp11qt_metacastEPKc
+    //   CustomTemp::qt_metacast(char const*);
+    // 0x0026ce28 (42 B) _ZN10CustomTemp11qt_metacallEN11QMetaObject4CallEiPPv
+    //   CustomTemp::qt_metacall(QMetaObject::Call, int, void**);
+};
+
+#endif // REBREW_SCAFFOLD_CUSTOMTEMP_H

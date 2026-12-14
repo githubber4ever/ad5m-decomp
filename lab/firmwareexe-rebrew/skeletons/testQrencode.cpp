@@ -1,0 +1,22 @@
+/* Auto-scaffolded TU skeleton from STT_FILE 'testQrencode.cpp'
+ * Total: 8 funcs (3,158 B), unmatched: 5 funcs */
+
+// STUB: FIRMWAREEXE 0x00032d40
+// SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
+// DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
+
+// STUB: FIRMWAREEXE 0x00038e90
+// SYMBOL: _GLOBAL__sub_I__ZN12TestQrencode16instTestQrencodeE
+// DEMANGLED: _GLOBAL__sub_I__ZN12TestQrencode16instTestQrencodeE  (54 B)
+
+// STUB: FIRMWAREEXE 0x002346fc
+// SYMBOL: _ZN12TestQrencodeD2Ev
+// DEMANGLED: TestQrencode::~TestQrencode()  (416 B)
+
+// STUB: FIRMWAREEXE 0x002348c0
+// SYMBOL: _ZN12TestQrencodeC1EP7QWidget
+// DEMANGLED: TestQrencode::TestQrencode(QWidget*)  (1504 B)
+
+// STUB: FIRMWAREEXE 0x00234ea0
+// SYMBOL: _ZN15Ui_TestQrencode7setupUiEP7QDialog
+// DEMANGLED: Ui_TestQrencode::setupUi(QDialog*)  (1082 B)

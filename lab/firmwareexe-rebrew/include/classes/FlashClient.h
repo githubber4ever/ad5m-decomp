@@ -1,0 +1,159 @@
+#ifndef REBREW_SCAFFOLD_FLASHCLIENT_H
+#define REBREW_SCAFFOLD_FLASHCLIENT_H
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003da810) & vtable (_ZTV @ 0x003da820)
+class FlashClient : public QObject /* +0x0 */ {
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003da380, super=QObject)
+public:
+    // --- Qt4 signals (staticMetaObject) ---
+    //   signal: sig_cloudDownloadProgressClose()
+    //   signal: sig_cloudDownloadProgressShow(QString,QString,bool)
+    //   signal: sig_cloudDownloadErrorDialogShow(Icon_Type,QString)
+    //   signal: sig_cloudregister_success()
+    //   signal: sig_cloudregister_failed()
+    //   signal: sig_cloudregister_code()
+    //   signal: sig_cloudstartprint(QString,bool,bool,bool)
+    //   signal: sig_downloadfile(StatusRsp_t*)
+    //   signal: sig_printAction(std::string)
+    //   signal: sig_printernameorauthtokenchange()
+    //   signal: sig_getShotFromFlash()
+
+    // --- Qt4 slots (staticMetaObject) ---
+    //   slot:   startPrint(QString)
+    //   slot:   doCmdPause()
+    //   slot:   doCmdResume()
+    //   slot:   doCmdCancel()
+    //   slot:   doDownloadFile(StatusRsp_t*)
+    //   slot:   completePrint()
+    //   slot:   idlePrint()
+    //   slot:   cancelthreadPrint()
+    //   slot:   setPrinterBusy()
+    //   slot:   setPrinterReady()
+    //   slot:   delaySetStatus()
+
+    // --- Virtual table slots ---
+    // slot[ 0] @ 0x0026a950: FlashClient::metaObject() const
+    // slot[ 1] @ 0x0026ae38: FlashClient::qt_metacast(char const*)
+    // slot[ 2] @ 0x0026ae64: FlashClient::qt_metacall(QMetaObject::Call, int, void**)
+    // slot[ 3] @ 0x00102f64: FlashClient::~FlashClient()
+    // slot[ 4] @ 0x00103a48: FlashClient::~FlashClient()
+    // slot[ 5] @ 0x000317e4: QObject::event(QEvent*)
+    // slot[ 6] @ 0x000313c4: QObject::eventFilter(QObject*, QEvent*)
+    // slot[ 7] @ 0x0002f490: QObject::timerEvent(QTimerEvent*)
+    // slot[ 8] @ 0x0002f04c: QObject::childEvent(QChildEvent*)
+    // slot[ 9] @ 0x0002f728: QObject::customEvent(QEvent*)
+    // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
+    // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
+
+    // --- Discovered methods (.symtab) ---
+    // 0x00102140 (2246 B) _ZN11FlashClient14delaySetStatusEv
+    //   FlashClient::delaySetStatus();
+    // 0x00102a08 (4 B) _ZN11FlashClient19emitGetRegisterCodeEv
+    //   FlashClient::emitGetRegisterCode();
+    // 0x00102a0c (30 B) _ZN11FlashClient30emitCloudDownloadProgressCloseEv
+    //   FlashClient::emitCloudDownloadProgressClose();
+    // 0x00102a2c (138 B) _ZN11FlashClient29emitCloudDownloadProgressShowE7QStringS0_
+    //   FlashClient::emitCloudDownloadProgressShow(QString, QString);
+    // 0x00102ab8 (102 B) _ZN11FlashClient32emitCloudDownloadErrorDialogShowE7QStringS0_
+    //   FlashClient::emitCloudDownloadErrorDialogShow(QString, QString);
+    // 0x00102b20 (30 B) _ZN11FlashClient26setCurrentDownloadProgressEi
+    //   FlashClient::setCurrentDownloadProgress(int);
+    // 0x00102b40 (32 B) _ZN11FlashClient26getCurrentDownloadProgressERi
+    //   FlashClient::getCurrentDownloadProgress(int&);
+    // 0x00102b60 (4 B) _ZN11FlashClient16getShotFromFlashEv
+    //   FlashClient::getShotFromFlash();
+    // 0x00102b64 (1022 B) _ZN11FlashClientC1ERK11PrinterInfoRKSs
+    //   FlashClient::FlashClient(PrinterInfo const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&);
+    // 0x00102b64 (1022 B) _ZN11FlashClientC2ERK11PrinterInfoRKSs
+    //   FlashClient::FlashClient(PrinterInfo const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&);
+    // 0x00102f64 (2788 B) _ZN11FlashClientD1Ev
+    //   FlashClient::~FlashClient();
+    // 0x00102f64 (2788 B) _ZN11FlashClientD2Ev
+    //   FlashClient::~FlashClient();
+    // 0x00103a48 (18 B) _ZN11FlashClientD0Ev
+    //   FlashClient::~FlashClient();
+    // 0x00103a5c (1076 B) _ZN11FlashClient5startEv
+    //   FlashClient::start();
+    // 0x00103e90 (2504 B) _ZN11FlashClient12changeStatusEv
+    //   FlashClient::changeStatus();
+    // 0x00104858 (796 B) _ZN11FlashClient20machineStatusMonitorEv
+    //   FlashClient::machineStatusMonitor();
+    // 0x00104b74 (1262 B) _ZN11FlashClient8cloudRunEv
+    //   FlashClient::cloudRun();
+    // 0x00105064 (428 B) _ZN11FlashClient14startPrintFileE7QString
+    //   FlashClient::startPrintFile(QString);
+    // 0x00105210 (396 B) _ZN11FlashClient18emitSigCloseCameraEv
+    //   FlashClient::emitSigCloseCamera();
+    // 0x0010539c (396 B) _ZN11FlashClient17emitSigOpenCameraEv
+    //   FlashClient::emitSigOpenCamera();
+    // 0x00105528 (416 B) _ZN11FlashClient9setStatusEv
+    //   FlashClient::setStatus();
+    // 0x001056c8 (416 B) _ZN11FlashClient9getStatusEv
+    //   FlashClient::getStatus();
+    // 0x00105868 (460 B) _ZN11FlashClient14setPrinterBusyEv
+    //   FlashClient::setPrinterBusy();
+    // 0x00105a34 (460 B) _ZN11FlashClient15setPrinterReadyEv
+    //   FlashClient::setPrinterReady();
+    // 0x00105c00 (920 B) _ZN11FlashClient14doDownloadFileEP9StatusRsp
+    //   FlashClient::doDownloadFile(StatusRsp*);
+    // 0x00106184 (484 B) _ZN11FlashClient10doCmdPauseEv
+    //   FlashClient::doCmdPause();
+    // 0x00106368 (412 B) _ZN11FlashClient24emitCloudRegisterSuccessEv
+    //   FlashClient::emitCloudRegisterSuccess();
+    // 0x00106c00 (448 B) _ZN11FlashClient13completePrintEv
+    //   FlashClient::completePrint();
+    // 0x00106dc0 (484 B) _ZN11FlashClient11doCmdResumeEv
+    //   FlashClient::doCmdResume();
+    // 0x00106fa4 (692 B) _ZN11FlashClient10startPrintE7QString
+    //   FlashClient::startPrint(QString);
+    // 0x00107258 (632 B) _ZN11FlashClient11doCmdCancelEv
+    //   FlashClient::doCmdCancel();
+    // 0x001074d0 (444 B) _ZN11FlashClient17changePrintStatusE9StatusRsp
+    //   FlashClient::changePrintStatus(StatusRsp);
+    // 0x0010768c (612 B) _ZN11FlashClient20emitCloudPrintCancelEv
+    //   FlashClient::emitCloudPrintCancel();
+    // 0x001078f0 (612 B) _ZN11FlashClient20emitCloudPrintResumeEv
+    //   FlashClient::emitCloudPrintResume();
+    // 0x00107b54 (612 B) _ZN11FlashClient19emitCloudPrintPauseEv
+    //   FlashClient::emitCloudPrintPause();
+    // 0x001089a0 (568 B) _ZN11FlashClient9idlePrintEv
+    //   FlashClient::idlePrint();
+    // 0x00108bd8 (744 B) _ZN11FlashClient17cancelthreadPrintEv
+    //   FlashClient::cancelthreadPrint();
+    // 0x00108ec0 (568 B) _ZN11FlashClient10clouldStopEv
+    //   FlashClient::clouldStop();
+    // 0x001090f8 (524 B) _ZN11FlashClient11handleErrorEi
+    //   FlashClient::handleError(int);
+    // 0x0026a950 (20 B) _ZNK11FlashClient10metaObjectEv
+    //   FlashClient::metaObject() const;
+    // 0x0026a964 (16 B) _ZN11FlashClient30sig_cloudDownloadProgressCloseEv
+    //   FlashClient::sig_cloudDownloadProgressClose();
+    // 0x0026a974 (42 B) _ZN11FlashClient29sig_cloudDownloadProgressShowE7QStringS0_b
+    //   FlashClient::sig_cloudDownloadProgressShow(QString, QString, bool);
+    // 0x0026a9a0 (36 B) _ZN11FlashClient32sig_cloudDownloadErrorDialogShowE9Icon_Type7QString
+    //   FlashClient::sig_cloudDownloadErrorDialogShow(Icon_Type, QString);
+    // 0x0026a9c4 (16 B) _ZN11FlashClient25sig_cloudregister_successEv
+    //   FlashClient::sig_cloudregister_success();
+    // 0x0026a9d4 (16 B) _ZN11FlashClient24sig_cloudregister_failedEv
+    //   FlashClient::sig_cloudregister_failed();
+    // 0x0026a9e4 (16 B) _ZN11FlashClient22sig_cloudregister_codeEv
+    //   FlashClient::sig_cloudregister_code();
+    // 0x0026a9f4 (54 B) _ZN11FlashClient19sig_cloudstartprintE7QStringbbb
+    //   FlashClient::sig_cloudstartprint(QString, bool, bool, bool);
+    // 0x0026aa2c (936 B) _ZN11FlashClient18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+    //   FlashClient::qt_static_metacall(QObject*, QMetaObject::Call, int, void**);
+    // 0x0026add4 (36 B) _ZN11FlashClient16sig_downloadfileEP9StatusRsp
+    //   FlashClient::sig_downloadfile(StatusRsp*);
+    // 0x0026adf8 (30 B) _ZN11FlashClient15sig_printActionESs
+    //   FlashClient::sig_printAction(std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x0026ae18 (16 B) _ZN11FlashClient32sig_printernameorauthtokenchangeEv
+    //   FlashClient::sig_printernameorauthtokenchange();
+    // 0x0026ae28 (16 B) _ZN11FlashClient20sig_getShotFromFlashEv
+    //   FlashClient::sig_getShotFromFlash();
+    // 0x0026ae38 (44 B) _ZN11FlashClient11qt_metacastEPKc
+    //   FlashClient::qt_metacast(char const*);
+    // 0x0026ae64 (48 B) _ZN11FlashClient11qt_metacallEN11QMetaObject4CallEiPPv
+    //   FlashClient::qt_metacall(QMetaObject::Call, int, void**);
+};
+
+#endif // REBREW_SCAFFOLD_FLASHCLIENT_H

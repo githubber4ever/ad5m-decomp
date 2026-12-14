@@ -1,0 +1,66 @@
+#ifndef REBREW_SCAFFOLD_HOTPLUG_H
+#define REBREW_SCAFFOLD_HOTPLUG_H
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d8374) & vtable (_ZTV @ 0x003d8380)
+class HotPlug : public QObject /* +0x0 */ {
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8258, super=QObject)
+public:
+    // --- Qt4 signals (staticMetaObject) ---
+    //   signal: usbNotifyEvent(QString,dev_action_t,QString)
+    //   signal: cameraNotifyEvent(dev_action_t)
+
+    // --- Qt4 slots (staticMetaObject) ---
+    //   slot:   slot_mountfailed()
+
+    // --- Virtual table slots ---
+    // slot[ 0] @ 0x00269728: HotPlug::metaObject() const
+    // slot[ 1] @ 0x00269854: HotPlug::qt_metacast(char const*)
+    // slot[ 2] @ 0x00269880: HotPlug::qt_metacall(QMetaObject::Call, int, void**)
+    // slot[ 3] @ 0x000cd468: HotPlug::~HotPlug()
+    // slot[ 4] @ 0x000cd4a8: HotPlug::~HotPlug()
+    // slot[ 5] @ 0x000317e4: QObject::event(QEvent*)
+    // slot[ 6] @ 0x000313c4: QObject::eventFilter(QObject*, QEvent*)
+    // slot[ 7] @ 0x0002f490: QObject::timerEvent(QTimerEvent*)
+    // slot[ 8] @ 0x0002f04c: QObject::childEvent(QChildEvent*)
+    // slot[ 9] @ 0x0002f728: QObject::customEvent(QEvent*)
+    // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
+    // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
+
+    // --- Discovered methods (.symtab) ---
+    // 0x000cd434 (52 B) _ZN7HotPlugC1EP7QObject
+    //   HotPlug::HotPlug(QObject*);
+    // 0x000cd434 (52 B) _ZN7HotPlugC2EP7QObject
+    //   HotPlug::HotPlug(QObject*);
+    // 0x000cd468 (64 B) _ZN7HotPlugD2Ev
+    //   HotPlug::~HotPlug();
+    // 0x000cd468 (64 B) _ZN7HotPlugD1Ev
+    //   HotPlug::~HotPlug();
+    // 0x000cd4a8 (18 B) _ZN7HotPlugD0Ev
+    //   HotPlug::~HotPlug();
+    // 0x000cd4bc (26 B) _ZN7HotPlug4stopEv
+    //   HotPlug::stop();
+    // 0x000cd4d8 (4 B) _ZN7HotPlug21emitCameraNotifyEventE12dev_action_t
+    //   HotPlug::emitCameraNotifyEvent(dev_action_t);
+    // 0x000cd4dc (148 B) _ZN7HotPlug16slot_mountfailedEv
+    //   HotPlug::slot_mountfailed();
+    // 0x000ce040 (1576 B) _ZN7HotPlug16StartSearchUdiskEv
+    //   HotPlug::StartSearchUdisk();
+    // 0x000ce668 (70 B) _ZN7HotPlug5startEv
+    //   HotPlug::start();
+    // 0x000ce6b0 (946 B) _ZN7HotPlug18emitUsbNotifyEventE7QString12dev_action_t
+    //   HotPlug::emitUsbNotifyEvent(QString, dev_action_t);
+    // 0x00269728 (20 B) _ZNK7HotPlug10metaObjectEv
+    //   HotPlug::metaObject() const;
+    // 0x0026973c (38 B) _ZN7HotPlug14usbNotifyEventE7QString12dev_action_tS0_
+    //   HotPlug::usbNotifyEvent(QString, dev_action_t, QString);
+    // 0x00269764 (202 B) _ZN7HotPlug18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+    //   HotPlug::qt_static_metacall(QObject*, QMetaObject::Call, int, void**);
+    // 0x00269830 (34 B) _ZN7HotPlug17cameraNotifyEventE12dev_action_t
+    //   HotPlug::cameraNotifyEvent(dev_action_t);
+    // 0x00269854 (44 B) _ZN7HotPlug11qt_metacastEPKc
+    //   HotPlug::qt_metacast(char const*);
+    // 0x00269880 (48 B) _ZN7HotPlug11qt_metacallEN11QMetaObject4CallEiPPv
+    //   HotPlug::qt_metacall(QMetaObject::Call, int, void**);
+};
+
+#endif // REBREW_SCAFFOLD_HOTPLUG_H

@@ -1,0 +1,34 @@
+/* Auto-scaffolded TU skeleton from STT_FILE 'hotPlug.cpp'
+ * Total: 15 funcs (7,500 B), unmatched: 8 funcs */
+
+// STUB: FIRMWAREEXE 0x00036220
+// SYMBOL: _GLOBAL__sub_I__ZN7HotPlugC2EP7QObject
+// DEMANGLED: _GLOBAL__sub_I__ZN7HotPlugC2EP7QObject  (42 B)
+
+// STUB: FIRMWAREEXE 0x000cd3ec
+// SYMBOL: _ZN5QListI7QStringE4freeEPN9QListData4DataE.isra.13
+// DEMANGLED: QList<QString>::free(QListData::Data*) [clone .isra.13]  (70 B)
+
+// STUB: FIRMWAREEXE 0x000cd570
+// SYMBOL: _Z13getMountPointRK7QStringRS_
+// DEMANGLED: getMountPoint(QString const&, QString&)  (1028 B)
+
+// STUB: FIRMWAREEXE 0x000cd974
+// SYMBOL: _Z10unmountDevRK7QString
+// DEMANGLED: unmountDev(QString const&)  (258 B)
+
+// STUB: FIRMWAREEXE 0x000cda78
+// SYMBOL: _Z8mountDevRK7QStringRS_
+// DEMANGLED: mountDev(QString const&, QString&)  (1480 B)
+
+// STUB: FIRMWAREEXE 0x000ce040
+// SYMBOL: _ZN7HotPlug16StartSearchUdiskEv
+// DEMANGLED: HotPlug::StartSearchUdisk()  (1576 B)
+
+// STUB: FIRMWAREEXE 0x000ce6b0
+// SYMBOL: _ZN7HotPlug18emitUsbNotifyEventE7QString12dev_action_t
+// DEMANGLED: HotPlug::emitUsbNotifyEvent(QString, dev_action_t)  (946 B)
+
+// STUB: FIRMWAREEXE 0x000cea64
+// SYMBOL: _Z14hotPlugMonitorPv
+// DEMANGLED: hotPlugMonitor(void*)  (1718 B)

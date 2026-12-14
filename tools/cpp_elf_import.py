@@ -585,9 +585,14 @@ def extract_classes(img: ELFImage, class_filter: str | None = None) -> list[CppC
     return sorted(classes.values(), key=lambda c: c.name)
 
 
-def emit_class_headers(classes: list[CppClassInfo], out_dir: Path) -> int:
-    """Scaffold C++ ``.h`` class headers with inheritance, vtables, and methods."""
+def emit_class_headers(
+    classes: list[CppClassInfo],
+    out_dir: Path,
+    qt_metas: dict[str, Any] | None = None,
+) -> int:
+    """Scaffold C++ ``.h`` class headers with inheritance, Qt4 meta, vtables, and methods."""
     out_dir.mkdir(parents=True, exist_ok=True)
+    qt_metas = qt_metas or {}
     written = 0
     for cls in classes:
         safe = re.sub(r"[^A-Za-z0-9_]+", "_", cls.name).strip("_")
@@ -609,8 +614,33 @@ def emit_class_headers(classes: list[CppClassInfo], out_dir: Path) -> int:
             "",
             f"// Auto-scaffolded from ELF RTTI (_ZTI @ 0x{cls.rtti_va:08x}) & vtable (_ZTV @ 0x{cls.vtable_va:08x})",
             f"class {cls.name}{base_clause} {{",
-            "public:",
         ]
+        qm = qt_metas.get(cls.name)
+        if qm is not None:
+            lines.append(
+                f"    // Q_OBJECT (Qt4 QMetaObject rev={qm.revision} @ 0x{qm.va:08x}, super={qm.super_class or '<root>'})"
+            )
+            if qm.properties:
+                for prop in qm.properties:
+                    lines.append(f"    // Q_PROPERTY({prop.type_name} {prop.name})  /* flags=0x{prop.flags:x} */")
+            if qm.enums:
+                for en in qm.enums:
+                    vals = ", ".join(f"{k} = {v}" for k, v in en.values)
+                    lines.append(f"    // enum {en.name} {{ {vals} }};")
+        lines.append("public:")
+        if qm is not None:
+            sigs = [m for m in qm.methods if m.kind == "signal"]
+            slots = [m for m in qm.methods if m.kind == "slot"]
+            if sigs:
+                lines.append("    // --- Qt4 signals (staticMetaObject) ---")
+                for s in sigs:
+                    lines.append(f"    //   signal: {s.signature}")
+                lines.append("")
+            if slots:
+                lines.append("    // --- Qt4 slots (staticMetaObject) ---")
+                for s in slots:
+                    lines.append(f"    //   slot:   {s.signature}")
+                lines.append("")
         if cls.vtable_slots:
             lines.append("    // --- Virtual table slots ---")
             for sl in cls.vtable_slots:
@@ -1038,7 +1068,8 @@ def main() -> int:
         if args.cmd == "classes":
             classes = extract_classes(img, class_filter=args.class_filter)
             if args.emit_headers:
-                n = emit_class_headers(classes, args.emit_headers)
+                qt_map = {m.class_name: m for m in extract_qt4_metaobjects(img, class_filter=args.class_filter)}
+                n = emit_class_headers(classes, args.emit_headers, qt_metas=qt_map)
                 print(
                     f"Wrote {n} C++ header scaffold(s) to {args.emit_headers}",
                     file=sys.stderr if args.json else sys.stdout,

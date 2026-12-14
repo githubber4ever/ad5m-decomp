@@ -1,0 +1,114 @@
+/* Auto-scaffolded TU skeleton from STT_FILE 'showCameraPicture.cpp'
+ * Total: 49 funcs (38,122 B), unmatched: 28 funcs */
+
+// STUB: FIRMWAREEXE 0x00037b38
+// SYMBOL: _GLOBAL__sub_I__Z20CameraCopyProgressCBii
+// DEMANGLED: _GLOBAL__sub_I__Z20CameraCopyProgressCBii  (148 B)
+
+// STUB: FIRMWAREEXE 0x0016caf8
+// SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
+// DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (70 B)
+
+// STUB: FIRMWAREEXE 0x0016cb40
+// SYMBOL: _ZN5QListI7QStringE4freeEPN9QListData4DataE.isra.25
+// DEMANGLED: QList<QString>::free(QListData::Data*) [clone .isra.25]  (70 B)
+
+// STUB: FIRMWAREEXE 0x0016cb88
+// SYMBOL: _ZN5QListI5QPairI7QStringS1_EE4freeEPN9QListData4DataE.isra.28
+// DEMANGLED: QList<QPair<QString, QString> >::free(QListData::Data*) [clone .isra.28]  (108 B)
+
+// STUB: FIRMWAREEXE 0x0016ccac
+// SYMBOL: _ZN17ShowCameraPicture19oneButtonDialogShowE7QStringS0_
+// DEMANGLED: ShowCameraPicture::oneButtonDialogShow(QString, QString)  (286 B)
+
+// STUB: FIRMWAREEXE 0x0016d0f4
+// SYMBOL: _ZN17ShowCameraPicture23on_selectAllBtn_clickedEv
+// DEMANGLED: ShowCameraPicture::on_selectAllBtn_clicked()  (378 B)
+
+// STUB: FIRMWAREEXE 0x0016d270
+// SYMBOL: _ZN17ShowCameraPicture13currentSuffixEv
+// DEMANGLED: ShowCameraPicture::currentSuffix()  (486 B)
+
+// STUB: FIRMWAREEXE 0x0016d458
+// SYMBOL: _ZN17ShowCameraPictureD1Ev
+// DEMANGLED: ShowCameraPicture::~ShowCameraPicture()  (866 B)
+
+// STUB: FIRMWAREEXE 0x0016d7e0
+// SYMBOL: _ZN17ShowCameraPicture16removeSelectItemERK7QString
+// DEMANGLED: ShowCameraPicture::removeSelectItem(QString const&)  (2180 B)
+
+// STUB: FIRMWAREEXE 0x0016e064
+// SYMBOL: _ZN17ShowCameraPicture17buildCopyTaskListEv
+// DEMANGLED: ShowCameraPicture::buildCopyTaskList()  (2646 B)
+
+// STUB: FIRMWAREEXE 0x0016eabc
+// SYMBOL: _ZN17ShowCameraPicture18on_copyBtn_clickedEv
+// DEMANGLED: ShowCameraPicture::on_copyBtn_clicked()  (1228 B)
+
+// STUB: FIRMWAREEXE 0x0016ef88
+// SYMBOL: _ZN17ShowCameraPicture15slot_copyFailedEv
+// DEMANGLED: ShowCameraPicture::slot_copyFailed()  (576 B)
+
+// STUB: FIRMWAREEXE 0x0016f1c8
+// SYMBOL: _ZN17ShowCameraPicture19slot_copySuccessfulEv
+// DEMANGLED: ShowCameraPicture::slot_copySuccessful()  (628 B)
+
+// STUB: FIRMWAREEXE 0x0016f43c
+// SYMBOL: _ZN17ShowCameraPicture11copyProcessEii
+// DEMANGLED: ShowCameraPicture::copyProcess(int, int)  (480 B)
+
+// STUB: FIRMWAREEXE 0x0016f630
+// SYMBOL: _ZN17ShowCameraPicture14slot_usbRemoveEv
+// DEMANGLED: ShowCameraPicture::slot_usbRemove()  (404 B)
+
+// STUB: FIRMWAREEXE 0x0016f7c4
+// SYMBOL: _ZN17ShowCameraPicture19showFileMsgToWidgetEv
+// DEMANGLED: ShowCameraPicture::showFileMsgToWidget()  (3978 B)
+
+// STUB: FIRMWAREEXE 0x00170750
+// SYMBOL: _ZN17ShowCameraPicture15getDiskFileListE7QStringb
+// DEMANGLED: ShowCameraPicture::getDiskFileList(QString, bool)  (3796 B)
+
+// STUB: FIRMWAREEXE 0x00171624
+// SYMBOL: _ZN17ShowCameraPicture18refreshAfterDeleteEv
+// DEMANGLED: ShowCameraPicture::refreshAfterDelete()  (374 B)
+
+// STUB: FIRMWAREEXE 0x0017179c
+// SYMBOL: _ZN17ShowCameraPicture20on_deleteBtn_clickedEv
+// DEMANGLED: ShowCameraPicture::on_deleteBtn_clicked()  (1428 B)
+
+// STUB: FIRMWAREEXE 0x00171d30
+// SYMBOL: _ZN17ShowCameraPicture22slot_click_btn_clickedEv
+// DEMANGLED: ShowCameraPicture::slot_click_btn_clicked()  (1078 B)
+
+// STUB: FIRMWAREEXE 0x00172168
+// SYMBOL: _ZN17ShowCameraPicture15on_back_clickedEv
+// DEMANGLED: ShowCameraPicture::on_back_clicked()  (948 B)
+
+// STUB: FIRMWAREEXE 0x001726ac
+// SYMBOL: _ZN17ShowCameraPictureC2E20ShowCameraImageVideoP7QWidget
+// DEMANGLED: ShowCameraPicture::ShowCameraPicture(ShowCameraImageVideo, QWidget*)  (748 B)
+
+// STUB: FIRMWAREEXE 0x00172998
+// SYMBOL: _ZN17ShowCameraPicture15on_down_pressedEv
+// DEMANGLED: ShowCameraPicture::on_down_pressed()  (3124 B)
+
+// STUB: FIRMWAREEXE 0x001735cc
+// SYMBOL: _ZN17ShowCameraPicture13on_up_pressedEv
+// DEMANGLED: ShowCameraPicture::on_up_pressed()  (1878 B)
+
+// STUB: FIRMWAREEXE 0x00173d24
+// SYMBOL: _ZL11calcFileMd5RK7QString
+// DEMANGLED: calcFileMd5(QString const&)  (904 B)
+
+// STUB: FIRMWAREEXE 0x001740ac
+// SYMBOL: _Z22pthreadCopyCameraImagePv
+// DEMANGLED: pthreadCopyCameraImage(void*)  (2152 B)
+
+// STUB: FIRMWAREEXE 0x00174914
+// SYMBOL: _ZN20Ui_ShowCameraPicture13retranslateUiEP7QDialog
+// DEMANGLED: Ui_ShowCameraPicture::retranslateUi(QDialog*)  (1164 B)
+
+// STUB: FIRMWAREEXE 0x00174da0
+// SYMBOL: _ZN20Ui_ShowCameraPicture7setupUiEP7QDialog
+// DEMANGLED: Ui_ShowCameraPicture::setupUi(QDialog*)  (4566 B)

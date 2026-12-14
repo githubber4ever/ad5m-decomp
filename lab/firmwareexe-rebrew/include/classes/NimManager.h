@@ -1,0 +1,120 @@
+#ifndef REBREW_SCAFFOLD_NIMMANAGER_H
+#define REBREW_SCAFFOLD_NIMMANAGER_H
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e7948) & vtable (_ZTV @ 0x003e7958)
+class NimManager : public QObject /* +0x0 */ {
+    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7788, super=QObject)
+public:
+    // --- Qt4 signals (staticMetaObject) ---
+    //   signal: sigNimConnected()
+    //   signal: sigNimLoginFailed()
+    //   signal: sigNimRecvMsg(std::string)
+    //   signal: sigLogoutPre()
+    //   signal: sigLogouted()
+    //   signal: sigNimDisconnected()
+    //   signal: sigUpdateMsg()
+
+    // --- Qt4 slots (staticMetaObject) ---
+    //   slot:   delayLogin()
+    //   slot:   nimCleanup()
+
+    // --- Virtual table slots ---
+    // slot[ 0] @ 0x00271e24: NimManager::metaObject() const
+    // slot[ 1] @ 0x00272014: NimManager::qt_metacast(char const*)
+    // slot[ 2] @ 0x00272040: NimManager::qt_metacall(QMetaObject::Call, int, void**)
+    // slot[ 3] @ 0x00255368: NimManager::~NimManager()
+    // slot[ 4] @ 0x002556d0: NimManager::~NimManager()
+    // slot[ 5] @ 0x000317e4: QObject::event(QEvent*)
+    // slot[ 6] @ 0x000313c4: QObject::eventFilter(QObject*, QEvent*)
+    // slot[ 7] @ 0x0002f490: QObject::timerEvent(QTimerEvent*)
+    // slot[ 8] @ 0x0002f04c: QObject::childEvent(QChildEvent*)
+    // slot[ 9] @ 0x0002f728: QObject::customEvent(QEvent*)
+    // slot[10] @ 0x0002fe9c: QObject::connectNotify(char const*)
+    // slot[11] @ 0x00031cc8: QObject::disconnectNotify(char const*)
+
+    // --- Discovered methods (.symtab) ---
+    // 0x00254ed8 (70 B) _ZN10NimManager10setRegInfoE10NimRegInfo
+    //   NimManager::setRegInfo(NimRegInfo);
+    // 0x00254f20 (6 B) _ZN10NimManager15getNimCntStatusEv
+    //   NimManager::getNimCntStatus();
+    // 0x00254f28 (6 B) _ZN10NimManager16setConnectStatusEb
+    //   NimManager::setConnectStatus(bool);
+    // 0x00254f30 (18 B) _ZN10NimManager14stopConnectNimEv
+    //   NimManager::stopConnectNim();
+    // 0x00254f44 (150 B) _ZN10NimManager19registerNimCallBackEv
+    //   NimManager::registerNimCallBack();
+    // 0x00254fdc (10 B) _ZN10NimManager14nimLoginFailedEv
+    //   NimManager::nimLoginFailed();
+    // 0x00254fe8 (24 B) _ZN10NimManager9nimLogoutEv
+    //   NimManager::nimLogout();
+    // 0x00255000 (2 B) _ZN10NimManager10nimCleanupEv
+    //   NimManager::nimCleanup();
+    // 0x00255004 (8 B) _ZN10NimManager10delayLoginEv
+    //   NimManager::delayLogin();
+    // 0x0025500c (8 B) _ZN10NimManager9doKickoutEv
+    //   NimManager::doKickout();
+    // 0x00255014 (410 B) _ZN10NimManager13disconnectNimEv
+    //   NimManager::disconnectNim();
+    // 0x002551b8 (424 B) _ZN10NimManager15nimLogoutSucessEv
+    //   NimManager::nimLogoutSucess();
+    // 0x00255368 (870 B) _ZN10NimManagerD1Ev
+    //   NimManager::~NimManager();
+    // 0x00255368 (870 B) _ZN10NimManagerD2Ev
+    //   NimManager::~NimManager();
+    // 0x002556d0 (18 B) _ZN10NimManagerD0Ev
+    //   NimManager::~NimManager();
+    // 0x00255cc0 (648 B) _ZN10NimManagerC1Ev
+    //   NimManager::NimManager();
+    // 0x00255cc0 (648 B) _ZN10NimManagerC2Ev
+    //   NimManager::NimManager();
+    // 0x00255f48 (1274 B) _ZN10NimManager14doNimSendMsgCBESs
+    //   NimManager::doNimSendMsgCB(std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x002564c8 (856 B) _ZN10NimManager14nimLoginSucessEv
+    //   NimManager::nimLoginSucess();
+    // 0x00256820 (608 B) _ZN10NimManager9doReloginESs
+    //   NimManager::doRelogin(std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x00256cd8 (1354 B) _ZN10NimManager7nimInitEv
+    //   NimManager::nimInit();
+    // 0x00257224 (1300 B) _ZN10NimManager16dealSubscribeMsgESs
+    //   NimManager::dealSubscribeMsg(std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x0025820c (2704 B) _ZN10NimManager8nimLoginEv
+    //   NimManager::nimLogin();
+    // 0x00258c9c (2148 B) _ZN10NimManager18nimTeamSendMessageESs
+    //   NimManager::nimTeamSendMessage(std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x00259500 (2764 B) _ZN10NimManager17nimP2PSendMessageESsSs
+    //   NimManager::nimP2PSendMessage(std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x00259fcc (436 B) _ZN10NimManager14sendP2PDataMsgESs
+    //   NimManager::sendP2PDataMsg(std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x0025a180 (2034 B) _ZN10NimManager14receiveMessageESs
+    //   NimManager::receiveMessage(std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x0025ad84 (1418 B) _ZN10NimManager15sendTeamDataMsgESsb
+    //   NimManager::sendTeamDataMsg(std::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool);
+    // 0x0025b310 (1852 B) _ZN10NimManager16doNimSubscribeCBESs
+    //   NimManager::doNimSubscribeCB(std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x0025c584 (532 B) _ZN10NimManager15startConnectNimEv
+    //   NimManager::startConnectNim();
+    // 0x00271e24 (20 B) _ZNK10NimManager10metaObjectEv
+    //   NimManager::metaObject() const;
+    // 0x00271e38 (348 B) _ZN10NimManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+    //   NimManager::qt_static_metacall(QObject*, QMetaObject::Call, int, void**);
+    // 0x00271f94 (16 B) _ZN10NimManager15sigNimConnectedEv
+    //   NimManager::sigNimConnected();
+    // 0x00271fa4 (16 B) _ZN10NimManager17sigNimLoginFailedEv
+    //   NimManager::sigNimLoginFailed();
+    // 0x00271fb4 (30 B) _ZN10NimManager13sigNimRecvMsgESs
+    //   NimManager::sigNimRecvMsg(std::basic_string<char, std::char_traits<char>, std::allocator<char> >);
+    // 0x00271fd4 (16 B) _ZN10NimManager12sigLogoutPreEv
+    //   NimManager::sigLogoutPre();
+    // 0x00271fe4 (16 B) _ZN10NimManager11sigLogoutedEv
+    //   NimManager::sigLogouted();
+    // 0x00271ff4 (16 B) _ZN10NimManager18sigNimDisconnectedEv
+    //   NimManager::sigNimDisconnected();
+    // 0x00272004 (16 B) _ZN10NimManager12sigUpdateMsgEv
+    //   NimManager::sigUpdateMsg();
+    // 0x00272014 (44 B) _ZN10NimManager11qt_metacastEPKc
+    //   NimManager::qt_metacast(char const*);
+    // 0x00272040 (48 B) _ZN10NimManager11qt_metacallEN11QMetaObject4CallEiPPv
+    //   NimManager::qt_metacall(QMetaObject::Call, int, void**);
+};
+
+#endif // REBREW_SCAFFOLD_NIMMANAGER_H
