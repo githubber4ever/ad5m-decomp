@@ -261,7 +261,9 @@ public:
 
 class StyledWriter : public Writer {
 public:
-    // _ZTIN4Json12StyledWriterE @0x61697c (12B) base=_ZTI6Writer;
+    // _ZTIN4Json12StyledWriterE @0x61697c (12B) base=_ZTIN4Json6WriterE
+    // @0x6169c0 (8B root __si typeinfo: vptr @0x6a1360, name
+    // @0x6169c8 "N4Json6WriterE"; no _ZTI6Writer symbol exists).
     // _ZTVN4Json12StyledWriterE @0x6168c0 (20B): word4=
     // _ZN4Json12StyledWriter5writeERKNS_5ValueE. D1 @0x2c7000:
     // vptr@0, indentString_ dtor@20, document_ dtor@16,

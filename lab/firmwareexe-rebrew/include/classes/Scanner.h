@@ -74,6 +74,17 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // --- Secondary QPaintDevice vtable group in _ZTV7Scanner
+    // (@0x3e0208, 264B = 2 header words + 57 primary + 7 secondary):
+    // word59 offset-to-top=-8, word60 typeinfo=_ZTI7Scanner
+    // @0x3e01f8. List numbering continues the flat _ZTV word index.
+    // slot[57] @ 0xfffffff8: (offset-to-top -8 for QPaintDevice subobject)
+    // slot[58] @ 0x003e01f8: _ZTI7Scanner
+    // slot[59] @ 0x001862a0: _ZThn8_N7ScannerD1Ev (D1/D2 thunk)
+    // slot[60] @ 0x001862bc: _ZThn8_N7ScannerD0Ev (D0 thunk)
+    // slot[61] @ 0x0002e6e4: _ZThn8_NK7QWidget7devTypeEv
+    // slot[62] @ 0x0002ebb8: _ZThn8_NK7QWidget11paintEngineEv
+    // slot[63] @ 0x000303e8: _ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE
 
     // --- Discovered methods (.symtab) ---
     // 0x00185d40 (444 B) _ZN7Scanner4stopEv

@@ -153,6 +153,17 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // --- Secondary QPaintDevice vtable group in _ZTV11MachineInfo
+    // (@0x3e2af0, 264B = 2 header words + 57 primary + 7 secondary):
+    // word59 offset-to-top=-8, word60 typeinfo=_ZTI11MachineInfo
+    // @0x3e2ae0. List numbering continues the flat _ZTV word index.
+    // slot[57] @ 0xfffffff8: (offset-to-top -8 for QPaintDevice subobject)
+    // slot[58] @ 0x003e2ae0: _ZTI11MachineInfo
+    // slot[59] @ 0x001a1090: _ZThn8_N11MachineInfoD1Ev (D1/D2 thunk)
+    // slot[60] @ 0x001a10ac: _ZThn8_N11MachineInfoD0Ev (D0 thunk)
+    // slot[61] @ 0x0002e6e4: _ZThn8_NK7QWidget7devTypeEv
+    // slot[62] @ 0x0002ebb8: _ZThn8_NK7QWidget11paintEngineEv
+    // slot[63] @ 0x000303e8: _ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE
 
     // --- Discovered methods (.symtab) ---
     // 0x0019b590 (2528 B) _ZN11MachineInfo10initWidgetEv

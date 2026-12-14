@@ -62,6 +62,17 @@ public:
     // slot[51] @ 0x00030ac8: QWidget::fontChange(QFont const&)
     // slot[52] @ 0x0002e714: QWidget::windowActivationChange(bool)
     // slot[53] @ 0x00031838: QWidget::languageChange()
+    // --- Secondary QPaintDevice vtable group in _ZTV13ClearFilament
+    // (@0x3dbef8, 252B = 2 header words + 54 primary + 7 secondary):
+    // word56 offset-to-top=-8, word57 typeinfo=_ZTI13ClearFilament
+    // @0x3dbeec. List numbering continues the flat _ZTV word index.
+    // slot[54] @ 0xfffffff8: (offset-to-top -8 for QPaintDevice subobject)
+    // slot[55] @ 0x003dbeec: _ZTI13ClearFilament
+    // slot[56] @ 0x00121abc: _ZThn8_N13ClearFilamentD1Ev (D1/D2 thunk)
+    // slot[57] @ 0x00121ad8: _ZThn8_N13ClearFilamentD0Ev (D0 thunk)
+    // slot[58] @ 0x0002e6e4: _ZThn8_NK7QWidget7devTypeEv
+    // slot[59] @ 0x0002ebb8: _ZThn8_NK7QWidget11paintEngineEv
+    // slot[60] @ 0x000303e8: _ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE
 
     // --- Discovered methods (.symtab) ---
     // 0x0012191c (416 B) _ZN13ClearFilamentD1Ev
