@@ -117,6 +117,12 @@ struct UiWaitMovieDialog {
     QLabel *label;          // ui+0x04 "label" (ff_batch7_ui.cpp)
     QLabel *showMessage;    // ui+0x08 "showMessage"
 };
+// ui/pads below are load-bearing for on_Home_clicked codegen
+// (removing them drops it to NEAR_MATCHING 259/260B, movs #0x24 for
+// new(0x28) — verified): keep exactly as-is. The ctor-evident tail
+// (m_movie QMovie* @+0x18 loading.gif setMovie/start @0xd2866-0xd28ac,
+// strb-0 bools +0x20..+0x25 @0xd28d0-0xd28e6) cannot be spelled here
+// without shrinking sizeof to 0x24 in this TU's QDialog view.
 class WaitMovieDialog : public QDialog {
 public:
     UiWaitMovieDialog *ui; // +0x14
@@ -297,7 +303,12 @@ public:
     // Stock singleton _ZN8MoreInfo12instMoreInfoE @0x6a1934 (4B .bss;
     // ff_batch10_ui_core.cpp). Static: layout untouched.
     static MoreInfo *instMoreInfo;
-    uint8_t pad_1c;           // 0x1c (no accessor in any TU evidences a name; sibling spelling mi_pad0)
+    // +0x1c chamber-fan toggle: on_chamberFan_clicked @0x8e1e9 ldrb
+    // [r0,#0x1c] @0x8e1ee, strb 0/1 paired with
+    // "SET_FAN_SPEED FAN=chamber_fan SPEED=1" @0x3a517c (on) /
+    // "...SPEED=0" @0x3a51a4 (off); ctor strb 1 [r4,#0x1c] @0x92f5c.
+    // Sibling name pattern m_pcbFanOn/m_filter0Fan below.
+    bool m_chamberFanOn;    // 0x1c
     // Canonical bool block, consolidated across TUs (layouts agree, this
     // TU previously left +0x1d/+0x21/+0x23/+0x24 inside opaque pads):
     //   ff_batch10_ui_core.cpp MoreInfo: m_extruderHeaterFanOff +0x1d,
@@ -311,10 +322,16 @@ public:
     bool m_filter0Fan;        // 0x1f
     bool m_filter1Fan;        // 0x20
     bool m_pcbFanOn;          // 0x21
-    uint8_t pad_22;           // 0x22
+    // +0x22/+0x25..+0x27: ctor strb 0 [r4,#0x22] @0x92f6a and the
+    // +0x1f..+0x24 zero-block @0x92f6e-0x92f78 prove bool-width slots,
+    // but no handler in the full MoreInfo VA range 0x8cbc4-0x91288
+    // loads/stores them (grep: only [sp,...] hits), so no name is
+    // evidenced; keep typed bools/pad at the verified offsets rather
+    // than guessing (m_servoAngle int @+0x28 pins the alignment).
+    bool m_field22;           // 0x22 (ctor strb 0 @0x92f6a; unnamed)
     bool m_xyStop;            // 0x23
     bool m_zStop;             // 0x24
-    uint8_t pad_25[3];        // 0x25..0x27
+    uint8_t pad_25[3];        // 0x25..0x27 (tail pad before m_servoAngle)
     int m_servoAngle;         // 0x28 (on_servo_clicked: if >270 set 10; +=10/step)
 
     static const QMetaObject staticMetaObject;
