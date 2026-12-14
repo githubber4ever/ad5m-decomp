@@ -106,27 +106,33 @@ public:
     void stop();
 };
 
-// Canonical 4B QMutex stub (Qt 4.8.6 QMutex is a single d_ptr word;
-// same spelling as ff_batch7_app.cpp/ff_batch10_net_cloud.cpp stubs).
-// MainWindow::m_errorCodeMutex (+0xc8) is QMutex in canonical
-// ff_batch11_mainwindow.cpp; layout-only here (no access in this TU,
-// 4B like the former padc8, so no offset or codegen change).
+// Real Qt 4.8.6 QMutex/QList when built with the Qt include path
+// (__has_include pattern as ff_batch7_ui.cpp QString below);
+// stub fallback preserves RELOC matches under the default no-Qt
+// cflags recorded in rebrew-functions.toml. Real QMutex/QList
+// are single d_ptr words (4B, ARM32; verified sizeof==4 with
+// Linaro GCC 4.9.4 + build/upstream-libs/qt-4.8.6/include),
+// matching the stubs. MainWindow::m_errorCodeMutex (+0xc8) is
+// QMutex in canonical ff_batch11_mainwindow.cpp; layout-only
+// here (no access in this TU, 4B like the former padc8, so no
+// offset or codegen change). QList: ShowFileList::m_selectedList
+// (+0x14) is QList<QString> and NetworkWifi::m_showList (+0x80)
+// is QList<WifiInfo*> in canonical ff_batch11_print_wifi.cpp;
+// pointer-sized here, no access in this TU to either.
+#if defined(__has_include) && __has_include(<QtCore/QMutex>) && __has_include(<QtCore/QList>)
+#include <QtCore/QMutex>
+#include <QtCore/QList>
+#else
 class QMutex {
 public:
     void *d;
 };
-
-// Canonical 4B QList stub (single d_ptr word; same spelling as
-// ff_batch7_app.cpp/ff_batch8_final_o2.cpp/ff_batch9_app_o2c.cpp).
-// ShowFileList::m_selectedList (+0x14) is QList<QString> and
-// NetworkWifi::m_showList (+0x80) is QList<WifiInfo*> in canonical
-// ff_batch11_print_wifi.cpp; pointer-sized here, no access in this
-// TU to either, so offsets/codegen unchanged.
 template <typename T>
 class QList {
 public:
     void *d;
 };
+#endif
 
 class QProgressBar : public QWidget {
 };
@@ -155,17 +161,23 @@ public:
 };
 } // namespace Ui
 
-// Canonical 4B QString stub (Qt 4.8.6 QString is a single d_ptr word;
-// same spelling as ff_batch7_app.cpp/ff_batch8_final_o2.cpp/
-// ff_batch9_app_o2c.cpp stubs). ShowFileList::m_curPath (+0x38) and
-// PreBuild::m_filePath (+0x1c) are QString in canonical
-// ff_batch11_print_wifi.cpp; neither is accessed in this TU, so
-// typing them QString (4B, like the former void*) changes no offset
-// or emitted code.
+// Real Qt 4.8.6 QString when built with the Qt include path
+// (__has_include pattern as ff_batch7_ui.cpp/orca_server.cpp);
+// stub fallback preserves RELOC matches under the default no-Qt
+// cflags. Real QString is a single Data* (4B, ARM32; verified
+// sizeof==4 with Linaro GCC 4.9.4 + Qt headers), matching stub.
+// ShowFileList::m_curPath (+0x38) and PreBuild::m_filePath (+0x1c)
+// are QString in canonical ff_batch11_print_wifi.cpp; neither is
+// accessed in this TU, so typing them QString (4B, like former
+// void*) changes no offset or emitted code.
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+#include <QtCore/QString>
+#else
 class QString {
 public:
     void *d;
 };
+#endif
 
 // Canonical per ff_batch11_print_wifi.cpp / wifi_info.cpp (sizeof
 // 0x24). Enum tags are 4B; only size matters here (no access in
