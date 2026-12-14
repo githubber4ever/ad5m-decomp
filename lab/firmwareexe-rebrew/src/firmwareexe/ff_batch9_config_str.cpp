@@ -642,9 +642,13 @@ int Config::getSelectExtruderTemp()
     std::string tmp = getSelectExtruder();
     QString s = QString::fromAscii(tmp.c_str(), tmp.size());
     if (s.size() == 7) {
-        int from = s.indexOf(QChar('-'), 0, Qt::CaseSensitive) + 1;
-        int to = s.indexOf(QChar('-'), 0, Qt::CaseSensitive);
-        int result = s.mid(from, s.size() - to - 1).toInt(0, 10);
+        // Stock @0xee260 spells this as one nested mid() call: the
+        // first indexOf's QChar temp lives at sp+4, s.size() is
+        // loaded into r4 before the second indexOf (QChar at sp+8),
+        // and from (indexOf+1) is kept in r6 across the second call.
+        // Named from/to locals reuse one QChar slot / r4 instead.
+        int result = s.mid(s.indexOf(QChar('-'), 0, Qt::CaseSensitive) + 1,
+                           s.size() - s.indexOf(QChar('-'), 0, Qt::CaseSensitive) - 1).toInt(0, 10);
         m_mutex.unlock();
         return result;
     }
