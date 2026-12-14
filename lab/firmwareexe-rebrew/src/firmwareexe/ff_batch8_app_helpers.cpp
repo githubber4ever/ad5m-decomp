@@ -25,6 +25,22 @@
 // the qMetaType note below).
 // Default -O2 unless toml says otherwise; do not merge -O0 ffsdk
 // bodies here.
+// STT_FILE provenance (tools/cpp_elf_import.py tus mapping-symbol
+// map, verified 2026-12-14): this grab-bag spans 13 original TUs --
+// mainWindow.cpp (timezoneWriteCb; qMetaType helpers in the same
+// VA cluster), OssLogUploader.cpp (onReadFileData, OssLogUploader
+// D1/D0), Serial.cpp (errmsg/close), license.cpp (on_down/up_pressed),
+// GlobalApplication.cpp (D1/D0), appClient.cpp (videoOnReadFileData,
+// AppRegInfo ctor), printList.cpp (fileScanThread), Wifi.cpp
+// (wifiCountryWriteCb), Tool.cpp (open_max), showFileList.cpp
+// (getQueueListFile), cloudDecompressingDialog.cpp (showDialog),
+// moc_setParameter.cpp and moc_CameraFacade.cpp (qt_static_metacall
+// each). All bound rows use project-default -O2 (no per-row cflags
+// override), so flag class is not the blocker; splitting into
+// class-owned TUs needs new files plus rebrew-functions.toml
+// rebinds, and `source rehome VA=file:method` rewrites the row
+// symbol to _method (verified dry-run) -- keep the bodies here
+// until a symbol-preserving rehome lands.
 
 // ============================================================
 // Qt minimal forward declarations

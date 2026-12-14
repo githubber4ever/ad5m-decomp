@@ -1,5 +1,14 @@
-// TU: moc_DelayDialog (DelayDialog qt_static_metacall .part.0 + wrapper,
-// 0x0026d334-0x0026d354) + unanchored caller qt_metacall below.
+// TU: moc_delayDialog.cpp, DelayDialog qt_static_metacall .part.0 +
+// wrapper (0x0026d334-0x0026d354) + unanchored caller qt_metacall
+// below. STT_FILE map (verified 2026-12-14): original
+// moc_delayDialog.cpp is exactly these 6 funcs — metaObject
+// 0x26d320, .part.0/wrapper here, qt_metacast 0x26d354,
+// qt_metacall 0x26d380; all bound rows -O2, flag class not the
+// blocker. Renaming this file to a class-owned moc_delaydialog.cpp
+// needs new path plus toml rebind; `source rehome VA=file:method`
+// rewrites the row symbol to _method (verified dry-run), so the
+// ff_batch9_moc06.cpp name stays until a symbol-preserving
+// rehome/`git mv` run scoped to rebrew-functions.toml lands.
 // -O2 (rebrew-functions.toml). Dispatcher anchor 0x0026d380 stays in
 // moc_metacall.cpp. Layouts stubbed inline to match _ZTV11DelayDialog @0x3e06e0.
 // Consolidation re-verified 2026-12-13: DelayDialog moc unit is contiguous
