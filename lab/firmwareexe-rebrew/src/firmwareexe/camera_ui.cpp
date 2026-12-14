@@ -19,6 +19,14 @@
 #include <unistd.h>
 #include <sys/ioctl.h>
 
+// __func__ .rodata anchor prime (cf. ff_batch11_mainwindow.cpp
+// s_rodata_anchor_fn): GCC 4.9.4 pools __func__ string addresses
+// (ldr [pc]) for every qDebug()/qCritical() user in this TU once
+// an anchor __func__ array exists; without it the first-pooled
+// user (CameraControl::closeCamera) materializes via movw/movt
+// and misses stock by one pool word.
+static const char *__attribute__((used)) s_camera_rodata_anchor_fn() { return __func__; }
+
 namespace ffsdk {
 class Mutex {
 public:
@@ -581,7 +589,7 @@ public:
     bool getCameraThreadExited();
     void sendVideoStreamError();
     void sendFrame(unsigned char *data, int len);
-    void setRtmpStreamStatus(bool status);
+    int setRtmpStreamStatus(bool status);
     void transforImageError(bool error);
     void stopCamera();
 };
@@ -720,22 +728,23 @@ void InputCamera::sendFrame(unsigned char *data, int len)
 #if defined(__has_include) && __has_include(<QtCore/QString>)
 // ADDRESS: FIRMWAREEXE 0x0021e930
 // SYMBOL: _ZN11InputCamera19setRtmpStreamStatusEb
-void InputCamera::setRtmpStreamStatus(bool status)
+int InputCamera::setRtmpStreamStatus(bool status)
 {
-    qDebug() << "../source/videoStreamer/InputCamera.cpp" << "setRtmpStreamStatus" << "isPush: " << status;
+    qDebug() << "../source/videoStreamer/InputCamera.cpp" << __func__ << "isPush: " << status;
     transforImageError(false);
     m_rtmpMutex.lock();
     if (status) {
+        m_streamFlag = MainWindow::instMainWindow->m_rtmpFlag;
         m_canSendFrame = true;
         m_rtmpStreamStatus = true;
-        m_streamFlag = MainWindow::instMainWindow->m_rtmpFlag;
     } else {
         m_canSendFrame = false;
         m_rtmpStreamStatus = false;
         m_streamFlag = 0;
-        sleep(1);
     }
+    sleep(1);
     m_rtmpMutex.unlock();
+    return 0;
 }
 #endif
 
@@ -765,9 +774,9 @@ public:
     int getSnapShotFilePathName(std::string &path);
     int setCameraCaptureWaitTime(int waitTime);
     void clearCameraStreamer();
-    void setRtmpStreamStatus(bool status);
+    int setRtmpStreamStatus(bool status);
     int openCamera();
-    void closeCamera();
+    int closeCamera();
     void destroyInputAndOutputClass();
 };
 
@@ -865,24 +874,26 @@ void CameraControl::clearCameraStreamer()
 
 // ADDRESS: FIRMWAREEXE 0x0022fb14
 // SYMBOL: _ZN13CameraControl11closeCameraEv
-void CameraControl::closeCamera()
+int CameraControl::closeCamera()
 {
-    qCritical() << "../source/videoStreamer/CameraControl.cpp" << "closeCamera";
+    qCritical() << "../source/videoStreamer/CameraControl.cpp" << __func__;
     if (m_inputCamera && m_outputHttp) {
         m_outputHttp->stopHttpServerPthread();
         m_inputCamera->stopCamera();
         destroyInputAndOutputClass();
     }
+    return 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0022fea8
 // SYMBOL: _ZN13CameraControl19setRtmpStreamStatusEb
-void CameraControl::setRtmpStreamStatus(bool status)
+int CameraControl::setRtmpStreamStatus(bool status)
 {
-    qDebug() << "../source/videoStreamer/CameraControl.cpp" << "setRtmpStreamStatus" << "isPush: " << status;
+    qDebug() << "../source/videoStreamer/CameraControl.cpp" << __func__ << "isPush: " << status;
     if (m_inputCamera) {
         m_inputCamera->setRtmpStreamStatus(status);
     }
+    return 0;
 }
 #endif
 
@@ -931,7 +942,7 @@ public:
     bool getCameraErrorStatus();
     void cameraHappendError();
     int openCamera();
-    void closeCamera();
+    int closeCamera();
 };
 
 // ADDRESS: FIRMWAREEXE 0x00230f20
@@ -1031,7 +1042,7 @@ void CameraFacade::emitSigCloseCamera()
 // SYMBOL: _ZN12CameraFacade17emitSigOpenCameraEv
 void CameraFacade::emitSigOpenCamera()
 {
-    qDebug() << "../source/videoStreamer/CameraFacade.cpp" << "emitSigOpenCamera";
+    qDebug() << "../source/videoStreamer/CameraFacade.cpp" << __func__;
     setCameraRunning(true);
     getConfigFile()->configFile()->setCameraStatus(true);
     m_control->stopShotnapPicture(false);
@@ -1040,9 +1051,9 @@ void CameraFacade::emitSigOpenCamera()
 
 // ADDRESS: FIRMWAREEXE 0x00231364
 // SYMBOL: _ZN12CameraFacade11closeCameraEv
-void CameraFacade::closeCamera()
+int CameraFacade::closeCamera()
 {
-    qDebug() << "../source/videoStreamer/CameraFacade.cpp" << "closeCamera";
+    qDebug() << "../source/videoStreamer/CameraFacade.cpp" << __func__;
     m_openMutex.lock();
     m_runningMutex.lock();
     m_cameraRunning = false;
@@ -1054,6 +1065,7 @@ void CameraFacade::closeCamera()
     emitSigCloseCamera();
     sync();
     m_openMutex.unlock();
+    return 0;
 }
 
 #endif
