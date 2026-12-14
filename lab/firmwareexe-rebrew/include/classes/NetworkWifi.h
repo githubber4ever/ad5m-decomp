@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_NETWORKWIFI_H
 #define REBREW_SCAFFOLD_NETWORKWIFI_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d94c4) & vtable (_ZTV @ 0x003d94d0)
 class NetworkWifi : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d9068, super=QDialog)

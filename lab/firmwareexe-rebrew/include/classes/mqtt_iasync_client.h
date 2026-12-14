@@ -9,7 +9,8 @@
 // (@0x314dc, the abstract placeholder); slots1/2 are the D1/D0
 // destructor pair words, null (0x0) in the abstract vtable --
 // concrete derived vtables fill them (cf. lib_batch8_oss_dtors.cpp).
-class mqtt::iasync_client {
+namespace mqtt {
+class iasync_client {
 public:
     // --- Virtual table slots ---
     // slot[ 0] @ 0x000314dc: __cxa_pure_virtual@@CXXABI_1.3
@@ -53,5 +54,6 @@ public:
     // slot[38] @ 0x000314dc: __cxa_pure_virtual@@CXXABI_1.3
 
 };
+} // namespace mqtt
 
 #endif // REBREW_SCAFFOLD_MQTT_IASYNC_CLIENT_H

@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_SHOWFILELIST_H
 #define REBREW_SCAFFOLD_SHOWFILELIST_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d5250) & vtable (_ZTV @ 0x003d5260)
 class ShowFileList : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d4cc8, super=QDialog)

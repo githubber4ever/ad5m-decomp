@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_PREBUILD_H
 #define REBREW_SCAFFOLD_PREBUILD_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d7918) & vtable (_ZTV @ 0x003d7928)
 class PreBuild : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d7648, super=QDialog)

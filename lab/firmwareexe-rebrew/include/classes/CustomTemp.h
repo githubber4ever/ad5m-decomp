@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_CUSTOMTEMP_H
 #define REBREW_SCAFFOLD_CUSTOMTEMP_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003df5c0) & vtable (_ZTV @ 0x003df5d0)
 class CustomTemp : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003df238, super=QDialog)
