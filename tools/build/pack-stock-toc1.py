@@ -39,7 +39,10 @@ def pack(uboot, optee, dtb):
         raise ValueError('all three TOC1 payloads must be nonempty')
     # memoryview len() counts elements, not bytes: a non-byte view would
     # record a wrong length and fail the checksum unpack far from the cause.
-    if any(isinstance(p, memoryview) and p.itemsize != 1 for p in payloads):
+    # A multi-dimensional view has len() == shape[0] but tobytes() larger,
+    # so the payload slice assignment would resize the result buffer.
+    if any(isinstance(p, memoryview) and (p.itemsize != 1 or p.ndim != 1)
+           for p in payloads):
         raise TypeError('all three TOC1 payloads must be byte-like buffers')
     # Refuse oversized payloads before allocating the result buffer:
     # total aligned length is at least header+items plus payloads.
@@ -76,11 +79,19 @@ def main():
     parser.add_argument('dtb', type=Path)
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
+    output = None
     try:
         packed = pack(*(path.read_bytes() for path in (args.uboot, args.optee, args.dtb)))
+        # 'xb' guarantees the file did not exist before this run, so a
+        # failed write may safely unlink the partial output it created.
         with args.output.open('xb') as output:
             output.write(packed)
     except (OSError, ValueError, TypeError, struct.error, MemoryError) as exc:
+        if output is not None:
+            try:
+                args.output.unlink()
+            except OSError:
+                pass
         parser.exit(1, f'{parser.prog}: error: {exc}\n')
 
 
