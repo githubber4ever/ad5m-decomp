@@ -15,15 +15,27 @@
 // Consolidated layout: single -O2 (-std=gnu++11) batch TU; all class
 // decls hoisted above, bodies in VA order grouped by owning class
 // (same clusters as above). Decl/body text unchanged by hoist.
-// Original per-class TUs (firmwareExe .rodata source strings via
-// `rebrew source units`: ../source/UI/moreInfo.cpp,
-// ../source/config/Config.cpp, ../source/common/UpdateManager.cpp,
-// ../source/videoStreamer/CameraFacade.cpp): moreInfo.cpp (MoreInfo
-// cluster), Config/GlobalApplication/CameraFacade/UpdateManager
-// each own remaining bodies in their batch clusters; moc bodies
-// live in the moc TUs. No split/merge without rebinding file= in
-// rebrew-functions.toml (rebrew source rehome refuses C++ method
-// names, ff_batch7_app.cpp:33); bodies/flags unchanged.
+// STT_FILE provenance (cpp_elf_import.py tus, .symtab/$t ownership):
+// MoreInfo x4 -> moreInfo.cpp (../source/UI/moreInfo.cpp per
+// `rebrew source units`); Config::initWebConsoleInfo ->
+// Config.cpp; UpdateManager::checkUpdateFromUpdateSever ->
+// UpdateManager.cpp (../source/common/UpdateManager.cpp);
+// GlobalApplication ctor -> GlobalApplication.cpp;
+// CameraFacade ctor -> CameraFacade.cpp. The 4 singleton rows are
+// already individually grouped under per-class section headers
+// below (MoreInfo/Config/UpdateManager/GlobalApplication/
+// CameraFacade) in VA order with shared stubs hoisted once, so
+// no in-file reorg is needed. Cross-file split into class-owned
+// TUs (moreInfo.cpp etc.) needs `rebrew source rehome`: re-probed
+// 2026-12-14 (rebrew 6.154.0) -- rehome dry-run refuses C++
+// methods ("does not define <Class>::<method>"; qualified
+// `:Class::method` parses as path, short `:method` truncates
+// name/symbol) and `source binding rebind` refuses every .cpp
+// ("outside the target/shared source discovery roots"; root cause
+// per ff_batch7_app.cpp: missing source_ext in project config,
+// owned outside this TU). Moving bodies without rebind would
+// duplicate ADDRESS annotations and break --all counts. Bodies/
+// flags unchanged; do not merge with -O0 ffsdk/OSS TUs.
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>

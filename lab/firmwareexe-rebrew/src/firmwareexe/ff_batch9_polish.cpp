@@ -4,12 +4,17 @@
 //   Config::getRegionDomains 0x000ecc9c | NetworkHot::initShowMsgPage 0x0010d0d4 |
 //   QrencodeApp::invertAndAddFive 0x001aa54c | AppClient::timeToString 0x001b199c |
 //   NimSendMsgCB 0x00256444
-// These 5 were never one original TU: .symtab shows each contiguous with its
-// owning class cluster (Config 0x000ecba0.., NetworkHot 0x0010d0d4..,
-// QrencodeApp 0x001aa538.., AppClient 0x001b196c.., NimManager 0x00255f48..).
-// They stay here only because their -ffunction-sections -fno-builtin-bzero
-// overrides differ from the bulk class TUs (e.g. app_client.cpp/flashforge_ui.cpp);
-// do not merge into those files without re-testing under their flags.
+// These 5 were never one original TU (STT_FILE per cpp_elf_import.py
+// tus): Config::getRegionDomains -> Config.cpp; NetworkHot ->
+// networkHot.cpp; QrencodeApp -> qrencodeApp.cpp; AppClient ->
+// appClient.cpp; NimSendMsgCB -> nimManager.cpp. .symtab shows each
+// contiguous with its owning class cluster (Config 0x000ecba0..,
+// NetworkHot 0x0010d0d4.., QrencodeApp 0x001aa538..,
+// AppClient 0x001b196c.., NimManager 0x00255f48..). They stay here
+// only because their -ffunction-sections -fno-builtin-bzero
+// overrides differ from the bulk class TUs (e.g.
+// app_client.cpp/flashforge_ui.cpp); do not merge into those files
+// without re-testing under their flags.
 // Bodies below in firmwareExe .symtab VA order; all class decls (shared
 // stubs QObject/QWidget/QDialog/Config/GetConfigFile/QLabel plus
 // NetworkHot/QrencodeApp/AppClient/NimManager) hoisted above, only
@@ -192,8 +197,11 @@ struct Ui_NetworkHot {
 // Config 0x000ecb84 getManualEnvLock.., AppClient 0x001b196c clearJobId..,
 // NimManager 0x00255f48 doNimSendMsgCB..; even VAs, no Thumb bit)
 // is blocked on `rebrew source rehome` refusing C++ method names
-// (ff_batch7_app.cpp:33) and on -fno-builtin-bzero differing from
-// ff_batch10_net_cloud.cpp bulk flags; bodies/flags unchanged.)
+// and `source binding rebind` refusing .cpp (re-probed 2026-12-14,
+// rebrew 6.154.0; root cause missing source_ext, cf.
+// ff_batch7_app.cpp/ff_batch9_final_o2.cpp) and on
+// -fno-builtin-bzero differing from ff_batch10_net_cloud.cpp bulk
+// flags; bodies/flags unchanged.)
 // ============================================================
 
 // Binary: _ZTI10NetworkHot @0x3dab74 (12B) base _ZTI7QDialog,

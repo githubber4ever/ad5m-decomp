@@ -16,17 +16,27 @@
 // 0xecb18..0xf8358, SelectFilament/LoadFilament 0x119654..0x11b90c,
 // FanRunInfo 0x184b3c..0x184b60, GuiderFilament 0x18d88c,
 // MachineInfo 0x19ed7c, ChangeFilament 0x1a6a58, VideoNetwork
-// 0x20f8f0..0x20f904, OssLogUploader 0x25d71c). Original per-class TUs
-// (firmwareExe .rodata source
-// strings via `rebrew source units`: ../source/mainWindow.cpp,
-// ../source/UI/moreInfo.cpp, ../source/UI/settings.cpp,
-// ../source/app/appClient.cpp, ../source/UI/networkWifi.cpp,
-// ../source/UI/machineInfo.cpp)
-// map to the ff_batchNN class clusters; moc_* bodies for these classes
-// live in the moc_* TUs (moc_meta_object/moc_metacall/moc_metacast) and
-// ff_batch9_mocNN.cpp - do not fold them in here. All 22 rows share
-// identical -O2 cflags (rebrew-functions.toml); bodies unchanged.
-// Do not merge with -O0 ffsdk/OSS library TUs.
+// 0x20f8f0..0x20f904, OssLogUploader 0x25d71c). STT_FILE provenance
+// (cpp_elf_import.py tus): MainWindow x2 + cameraOpThread ->
+// mainWindow.cpp; PreBuild -> preBuild.cpp; SerialObject ->
+// SerialObject.cpp; NetworkWifi -> networkWifi.cpp; Config +
+// GetConfigFile x2 -> Config.cpp/GetConfigFile.cpp;
+// SelectFilament x2 -> selectFilament.cpp; LoadFilament x2 ->
+// loadFilament.cpp; FanRunInfo x2 -> fanRunInfo.cpp;
+// GuiderFilament -> guiderFilament.cpp; MachineInfo ->
+// machineInfo.cpp; ChangeFilament -> changeFilament.cpp;
+// VideoNetwork x2 -> videoNetwork.cpp; OssLogUploader ->
+// OssLogUploader.cpp; MqttCallback dtor -> mqttManager.cpp.
+// moc_* bodies for these classes live in the moc_* TUs
+// (moc_meta_object/moc_metacall/moc_metacast) and
+// ff_batch9_mocNN.cpp - do not fold them in here. All 22 rows
+// share identical -O2 cflags (rebrew-functions.toml); bodies are
+// already grouped by class below with stubs hoisted once.
+// Cross-file split needs `rebrew source rehome`: re-probed
+// 2026-12-14 (rebrew 6.154.0) -- rehome refuses C++ methods and
+// `source binding rebind` refuses every .cpp (missing source_ext
+// in project config, cf. ff_batch7_app.cpp/ff_batch9_final_o2.cpp).
+// Bodies/flags unchanged. Do not merge with -O0 ffsdk/OSS TUs.
 // Note: the inline mqtt::callback stubs below also emit 6 weak
 // paho-mqtt-cpp LIBRARY symbols (0x00042fd8..0x00042ff8, 2B EXACT each;
 // plus callback D0 @0x00043010) bound in lib_batch8_mqttpp.cpp — they are

@@ -1,12 +1,26 @@
 // TU layout (consolidated): moc UI signal-emitter cluster -O2, bodies in
 // firmwareExe VA order grouped by owning class (ShowFileList
 // 0x00267c50 through CloudSliceProgressDialog 0x00272200, 68 emitters).
-// These are the signal halves of 33 distinct moc_<Class>.cpp units;
-// each class's qt_static_metacall/qt_metacall/metaObject/qt_metacast
-// live in ff_batch9_moc*.cpp / moc_metacall.cpp / moc_meta_object.cpp /
+// STT_FILE provenance (cpp_elf_import.py tus): 33 moc units --
+// moc_Wifi.cpp x7, moc_nimManager.cpp x6, moc_guiderLevelPrint.cpp
+// x5, moc_machineInfo.cpp x5, moc_preBuild.cpp x4,
+// moc_updateMainDialog.cpp x4, moc_showFileList.cpp x3,
+// moc_printCompleteDialog.cpp x3, x2 each moc_hotPlug/
+// showCameraPicture/showBigPicture/playCameraVideo/CameraFacade/
+// completePrintDialog, x1 each moc_moreInfo/Serial/confirmDialog/
+// networkWifi/networkHot/setTempDialog/selectFilament/language/
+// setParameter/clientAPI/customTemp/scanner/GlobalDomainManager/
+// extruderTypeInfo/errorDialog/guiderWifi/cancelDialog/
+// cloudSliceQueueDialog/cloudSliceProgressDialog. These are the
+// signal halves of those moc_<Class>.cpp units; each class's
+// qt_static_metacall/qt_metacall/metaObject/qt_metacast live in
+// ff_batch9_moc*.cpp / moc_metacall.cpp / moc_meta_object.cpp /
 // moc_metacast.cpp and slot bodies in class TUs - not moved here.
-// Default -O2 cflags (toml). Bodies unchanged; do not merge -O0 bodies.
-// All class decls hoisted above; bodies in VA order (33 classes).
+// Per-class moc split needs `rebrew source rehome` (refuses C++
+// methods; `binding rebind` refuses .cpp -- re-probed 2026-12-14,
+// rebrew 6.154.0, see ff_batch9_final_o2.cpp). Default -O2 cflags
+// (toml). Bodies unchanged; do not merge -O0 bodies. All class
+// decls hoisted above; bodies in VA order (33 classes).
 
 #include <string>
 

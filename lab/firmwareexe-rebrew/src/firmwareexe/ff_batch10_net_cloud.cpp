@@ -12,9 +12,24 @@
 #include <vector>
 
 // TU layout (consolidated): -O2 -std=gnu++11 -ffunction-sections net/cloud
-// (stock paths via `rebrew source units`: ../source/common/
-// UpdateManager.cpp, ../source/common/DownLoadFile.cpp,
-// ../source/app/appClient.cpp, ../source/app/nimManager.cpp)
+// STT_FILE provenance (cpp_elf_import.py tus): AppClient x9 +
+// AppRegInfo copy-ctor -> appClient.cpp (../source/app/appClient.cpp
+// per `rebrew source units`); UpdateManager x2 ->
+// UpdateManager.cpp; DownLoadFile::postFormData ->
+// DownLoadFile.cpp; HttpCmdManager ~HttpCmdManager ->
+// HttpCmdManager.cpp; GlobalDomainManager x3 ->
+// GlobalDomainManager.cpp; VideoNetwork::post ->
+// videoNetwork.cpp; NimManager::sendP2PDataMsg ->
+// nimManager.cpp (../source/app/nimManager.cpp);
+// MqttManager::qt_static_metacall -> moc_mqttManager.cpp (moc
+// unit, grouped separately below). Flags differ from class homes
+// (app_client.cpp = plain -O2, no -ffunction-sections; camera/
+// Qt TUs = Qt -O2), so AppClient must not fold there without
+// re-testing under house flags; re-probed 2026-12-14 (rebrew
+// 6.154.0): `source rehome` refuses C++ methods and
+// `source binding rebind` refuses every .cpp (missing source_ext
+// in project config, cf. ff_batch7_app.cpp). Bodies stay grouped
+// by owning class below with shared stubs hoisted once.
 // cluster (rebrew-functions.toml: 19 anchors sharing these cflags and
 // verified RELOC — 18 bound FUNCTION rows + 0x001dec3c verdict-only;
 // `rebrew test` on this TU checks all 19 annotations including
@@ -843,9 +858,11 @@ GlobalDomainManager::~GlobalDomainManager()
 // --- VideoNetwork ---
 // Ctor/dtor (0x20f8f0/0x20f904) bound in ff_batch7_extra.cpp;
 // stock cluster contiguous (write_func_* 0x20f875/0x20f8bd..post
-// 0x20fa81..download 0x20fc55) but `rebrew source rehome` refuses
-// C++ method names (ff_batch7_app.cpp:33), so no move until rehome
-// handles C++ rows. Post touches m_timeout only.
+// 0x20fa81..download 0x20fc55, all STT_FILE videoNetwork.cpp)
+// but `rebrew source rehome` refuses C++ method names and
+// `binding rebind` refuses .cpp (re-probed 2026-12-14, rebrew
+// 6.154.0; see header), so no move until .cpp discovery is fixed
+// in project config. Post touches m_timeout only.
 // ADDRESS: FIRMWAREEXE 0x0020fa80
 // SYMBOL: _ZN12VideoNetwork4postERKSsRKSt6vectorISsSaISsEES1_RSs
 int VideoNetwork::post(const std::string &url, const std::vector<std::string> &headers, const std::string &body, std::string &out)

@@ -17,6 +17,24 @@
 // Cohesive single-namespace TU; definitions in firmwareExe .symtab VA order
 // (0x002d7828..0x00371950), grouped under per-class section headers below;
 // class declarations above stay grouped by owner.
+// STT_FILE provenance (cpp_elf_import.py tus): 26 distinct upstream
+// TUs -- OssRequest.cc x6, Client.cc x5, SelectObjectRequest.cc x4,
+// GetLiveChannelStatResult.cc x4, GetObjectRequest.cc x2,
+// UploadPartRequest.cc x2, Signer.cc x2, LifecycleRule.cc x2,
+// GetLiveChannelInfoResult.cc x2, GetBucketInventoryConfigurationResult.cc
+// x3, plus 16 singletons (PutObjectRequest, ServiceRequest,
+// SetBucketAclRequest, GetObjectByUrlRequest, DeleteObjectsRequest,
+// PutObjectByUrlRequest, RestoreObjectRequest,
+// DeleteObjectVersionsRequest, GeneratePresignedUrlRequest,
+// DownloadObjectRequest, GetBucketLifecycleResult, OutputFormat,
+// CompleteMultipartUploadResult, ListPartsRequest,
+// GenerateRTMPSignedUrlRequest). All share -O0 flags incompatible
+// with first-party Qt -O2 TUs; check-in consolidation is already
+// complete (one cohesive AlibabaCloud::OSS TU, per-class headers
+// below). Upstream per-file split (Client.cc etc.) would need
+// `rebrew match-lib --apply` + `source rehome` for LIBRARY rows
+// (toml outside scope; rehome/rebind .cpp refusal re-probed
+// 2026-12-14, rebrew 6.154.0 -- see ff_batch9_final_o2.cpp header).
 // oss_sdk.cpp holds the remaining OSS classes at identical flags.
 #include <stdint.h>
 #include <stddef.h>
