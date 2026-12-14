@@ -4443,7 +4443,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T12:42:55+00:00"
 
 ["FIRMWAREEXE.0x00254f20".verification]
-source_hash = "4a78ea1ae66866e4024d1419c5b121be4a4e2cb0cd16a42db6d53c5271923394"
+source_hash = "5081135530095b04ff0260c4774b1b392575ff88c9023520168262babd9adbec"
 reference_hash = "5cafcbae03209849e32e5e534fc60379d6645a4f79a7acac183bb9e5cbdb4274"
 reference_size = "6"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -4454,7 +4454,7 @@ module = "FIRMWAREEXE"
 va = "0x254f20"
 context_hash = ""
 defines = "(none)"
-input_hash = "46a17b7085e280251860759f5b44ec3fb3975a3e21a1924b89f21d36e6b7dad2"
+input_hash = "c5575ae01a2d1c2deb729dd8a22d76f2704d0d97cb716a9e494e3965717827fe"
 aligned_pairs = 2
 target_instructions = 2
 candidate_instructions = 2
@@ -4462,7 +4462,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-14T10:30:02+00:00"
+measured_at = "2026-12-14T11:59:50+00:00"
 ["FIRMWAREEXE.0x00254f28"]
 size = 6
 file = "src/firmwareexe/nim_manager.cpp"
@@ -4475,7 +4475,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T12:42:55+00:00"
 
 ["FIRMWAREEXE.0x00254f28".verification]
-source_hash = "4a78ea1ae66866e4024d1419c5b121be4a4e2cb0cd16a42db6d53c5271923394"
+source_hash = "5081135530095b04ff0260c4774b1b392575ff88c9023520168262babd9adbec"
 reference_hash = "2044c676ff08516dad7808d2129bf62b610519ade6f8c4aabb11570a9d326686"
 reference_size = "6"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -4486,7 +4486,7 @@ module = "FIRMWAREEXE"
 va = "0x254f28"
 context_hash = ""
 defines = "(none)"
-input_hash = "0c7d224800211ce002178ba058f2e5f98edd5d1e7add6a95947f9d334dd1889a"
+input_hash = "5b42ed63625c67df4dce12f6c75f503630ce1282959042f9d443758bc733c2cf"
 aligned_pairs = 2
 target_instructions = 2
 candidate_instructions = 2
@@ -4494,7 +4494,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-14T10:30:02+00:00"
+measured_at = "2026-12-14T11:59:50+00:00"
 ["FIRMWAREEXE.0x00255000"]
 size = 2
 file = "src/firmwareexe/nim_manager.cpp"
@@ -4507,7 +4507,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T12:42:55+00:00"
 
 ["FIRMWAREEXE.0x00255000".verification]
-source_hash = "4a78ea1ae66866e4024d1419c5b121be4a4e2cb0cd16a42db6d53c5271923394"
+source_hash = "5081135530095b04ff0260c4774b1b392575ff88c9023520168262babd9adbec"
 reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
 reference_size = "2"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -4518,7 +4518,7 @@ module = "FIRMWAREEXE"
 va = "0x255000"
 context_hash = ""
 defines = "(none)"
-input_hash = "f380f81cb16912711bbfd9c8e8b92d08bb824e27aa7112f1fc94b3169374ab45"
+input_hash = "1eaa2bff8cc5e7e4757b94074948108a2a0aec241d764dac6a854df1c481d4d1"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -4526,7 +4526,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-14T10:30:02+00:00"
+measured_at = "2026-12-14T11:59:50+00:00"
 ["FIRMWAREEXE.0x00255004"]
 size = 8
 file = "src/firmwareexe/nim_manager.cpp"
@@ -4539,7 +4539,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T12:42:55+00:00"
 
 ["FIRMWAREEXE.0x00255004".verification]
-source_hash = "4a78ea1ae66866e4024d1419c5b121be4a4e2cb0cd16a42db6d53c5271923394"
+source_hash = "5081135530095b04ff0260c4774b1b392575ff88c9023520168262babd9adbec"
 reference_hash = "98c4770ed78e09634cdb1bfbc4f4a0238bf58b2b02faf72d2152fb8a7c40ea76"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -4550,7 +4550,7 @@ module = "FIRMWAREEXE"
 va = "0x255004"
 context_hash = ""
 defines = "(none)"
-input_hash = "f126072d9b0c852480ab3b01f3492055af167aba76c6968ff2bcf2dc45a0356b"
+input_hash = "ec601c0c5d0614c8b27def6c9fc183eb10bc3fd63a32c6f635dfd383812ba09b"
 aligned_pairs = 3
 target_instructions = 3
 candidate_instructions = 3
@@ -4558,7 +4558,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-14T10:30:02+00:00"
+measured_at = "2026-12-14T11:59:51+00:00"
 ["FIRMWAREEXE.0x0025500c"]
 size = 8
 file = "src/firmwareexe/nim_manager.cpp"
@@ -4571,7 +4571,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T12:42:55+00:00"
 
 ["FIRMWAREEXE.0x0025500c".verification]
-source_hash = "4a78ea1ae66866e4024d1419c5b121be4a4e2cb0cd16a42db6d53c5271923394"
+source_hash = "5081135530095b04ff0260c4774b1b392575ff88c9023520168262babd9adbec"
 reference_hash = "116e529f6a0ad664732fc79c412f19c68e7ef4188721dbb55ab2b90988fa269f"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -4582,7 +4582,7 @@ module = "FIRMWAREEXE"
 va = "0x25500c"
 context_hash = ""
 defines = "(none)"
-input_hash = "bceaf528bb6bc5368472e6a2473fb5c50b8849322edfd0451aab7180eedab04f"
+input_hash = "88b43b7cae4c9eb7be0e6da65a948b89a8245921705374b45db28d3b6560e729"
 aligned_pairs = 3
 target_instructions = 3
 candidate_instructions = 3
@@ -4590,7 +4590,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-14T10:30:02+00:00"
+measured_at = "2026-12-14T11:59:51+00:00"
 ["FIRMWAREEXE.0x002723f0"]
 size = 58
 file = "src/firmwareexe/ffsdk.cpp"
@@ -53650,7 +53650,7 @@ updated_by = "rehome"
 updated_at = "2026-12-14T08:02:05+00:00"
 
 ["FIRMWAREEXE.0x002551b0".verification]
-source_hash = "4a78ea1ae66866e4024d1419c5b121be4a4e2cb0cd16a42db6d53c5271923394"
+source_hash = "5081135530095b04ff0260c4774b1b392575ff88c9023520168262babd9adbec"
 reference_hash = "4120ba7c41606acb77d42bc596e9a92adb5fb1b4532f473b1be04376c8d8d7e0"
 reference_size = "6"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -53661,7 +53661,7 @@ module = "FIRMWAREEXE"
 va = "0x2551b0"
 context_hash = ""
 defines = "(none)"
-input_hash = "fead88bddfb75f8ffb8c5e89f039c4d835f03cd98e551d48ed2c550a29456ba4"
+input_hash = "885095ec98b57a13493c79c05118d4e418546d2ef39195c8e8f287e3a1417105"
 aligned_pairs = 2
 target_instructions = 2
 candidate_instructions = 2
@@ -53669,7 +53669,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T10:30:02+00:00"
+measured_at = "2026-12-14T11:59:51+00:00"
 ["FIRMWAREEXE.0x00255360"]
 size = 6
 file = "src/firmwareexe/nim_manager.cpp"
@@ -53686,7 +53686,7 @@ updated_by = "rehome"
 updated_at = "2026-12-14T08:02:05+00:00"
 
 ["FIRMWAREEXE.0x00255360".verification]
-source_hash = "4a78ea1ae66866e4024d1419c5b121be4a4e2cb0cd16a42db6d53c5271923394"
+source_hash = "5081135530095b04ff0260c4774b1b392575ff88c9023520168262babd9adbec"
 reference_hash = "a0e5e8adf2c147ee173faf61d893d2e64c3e3ef8266ba93fd3b673220f9abbef"
 reference_size = "6"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -53697,7 +53697,7 @@ module = "FIRMWAREEXE"
 va = "0x255360"
 context_hash = ""
 defines = "(none)"
-input_hash = "96732d637df6994c9a215228bb76f999f2d119b99380e5cd2cb4fade06aa9ff0"
+input_hash = "f28645835e59352d09f2e469f269e27e96b0215a24daee71f1c97ded2b47b68a"
 aligned_pairs = 2
 target_instructions = 2
 candidate_instructions = 2
@@ -53705,7 +53705,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T10:30:02+00:00"
+measured_at = "2026-12-14T11:59:51+00:00"
 ["FIRMWAREEXE.0x0008b9f0"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -238440,7 +238440,7 @@ status = "RELOC"
 similarity = 80.405405
 
 ["FIRMWAREEXE.0x00255014".verification]
-source_hash = "4a78ea1ae66866e4024d1419c5b121be4a4e2cb0cd16a42db6d53c5271923394"
+source_hash = "5081135530095b04ff0260c4774b1b392575ff88c9023520168262babd9adbec"
 reference_hash = "bd38d0024cf7a016df0e59461031c81560a021455032976edf1090732db60b2b"
 reference_size = "410"
 headers_hash = "9e16f5c154a99845b0b1627cd7d187e31f3ff76a15f13a00df7b4a04671a3020"
@@ -238451,7 +238451,7 @@ module = "FIRMWAREEXE"
 va = "0x255014"
 context_hash = ""
 defines = "(none)"
-input_hash = "fcdab677ae7c5e045508f46ff936742993a3eee0a5694ffde66787754285beac"
+input_hash = "ab64df6141d0db743fb2d6e088a448f8c84474ca2e5e8b8773f29bcc60a425da"
 aligned_pairs = 119
 target_instructions = 148
 candidate_instructions = 148
@@ -238459,7 +238459,7 @@ hunks = 25
 similarity = 80.405405
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T10:30:02+00:00"
+measured_at = "2026-12-14T11:59:51+00:00"
 
 ["FIRMWAREEXE.0x0022f7c4"]
 size = 414
@@ -238818,3 +238818,33 @@ similarity = 80.434782
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-14T11:23:57+00:00"
+
+["FIRMWAREEXE.0x002551b8"]
+size = 424
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 81.168831
+updated_by = "test"
+updated_at = "2026-12-14T11:59:51+00:00"
+
+["FIRMWAREEXE.0x002551b8".verification]
+source_hash = "5081135530095b04ff0260c4774b1b392575ff88c9023520168262babd9adbec"
+reference_hash = "e7c85a854b524c56b312b873c74c6db5cd09b612bd58a45b1fe2f9ead5b23a64"
+reference_size = "424"
+headers_hash = "9e16f5c154a99845b0b1627cd7d187e31f3ff76a15f13a00df7b4a04671a3020"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x2551b8"
+context_hash = ""
+defines = "(none)"
+input_hash = "ee1240be3c76251b032784d248288387ad9068f126580c185c29355962d04802"
+aligned_pairs = 125
+target_instructions = 154
+candidate_instructions = 154
+hunks = 24
+similarity = 81.168831
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T11:59:51+00:00"
