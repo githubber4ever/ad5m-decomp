@@ -121,6 +121,13 @@ public:
 class QString {
 public:
     void *d;
+    // Non-trivial (declared dtor, no definition here) so
+    // DatetimeToString's QString return uses the hidden-pointer
+    // AAPCS form of stock; ctor via fromAscii_helper matches the
+    // stock tail (_ZN7QString16fromAscii_helperEPKci @0x2fce4 PLT).
+    ~QString();
+    static void *fromAscii_helper(const char *str, int size);
+    QString(const char *s) : d(fromAscii_helper(s, -1)) {}
 };
 
 template <typename T>
@@ -286,6 +293,7 @@ public:
     bool m_bSelectMode;             // +0xd8 (ff_batch11_print_wifi.cpp)
 
     void refreshCheckBox(int idx, const QString &name);
+    QString DatetimeToString(long datetime);
 };
 
 // ADDRESS: FIRMWAREEXE 0x000684c4
@@ -300,6 +308,47 @@ void ShowFileList::refreshCheckBox(int idx, const QString &name)
     }
     m_checkBox[idx]->setChecked(m_selectedList.indexOf(name) >= 0);
     m_checkBox[idx]->setVisible(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00067bec
+// SYMBOL: _ZN12ShowFileList16DatetimeToStringEl
+QString ShowFileList::DatetimeToString(long datetime)
+{
+    time_t tt = (time_t)datetime;
+    char month[4];
+    char day[4];
+    char hour[4];
+    char minute[4];
+    char second[4];
+    char year[8];
+    char result[20];
+    tm *t = localtime(&tt);
+    int y = t->tm_year + 1900;
+    int mo = t->tm_mon + 1;
+    int d = t->tm_mday;
+    int h = t->tm_hour;
+    int mi = t->tm_min;
+    int s = t->tm_sec;
+    sprintf(year, "%d", y);
+    sprintf(month, "%d", mo);
+    sprintf(day, "%d", d);
+    sprintf(hour, "%d", h);
+    sprintf(minute, "%d", mi);
+    if (minute[1] == '\0') {
+        char c = minute[0];
+        minute[2] = minute[1];
+        minute[0] = '0';
+        minute[1] = c;
+    }
+    sprintf(second, "%d", s);
+    if (second[1] == '\0') {
+        char c = second[0];
+        second[2] = second[1];
+        second[0] = '0';
+        second[1] = c;
+    }
+    sprintf(result, "%s-%s-%s %s:%s:%s", year, month, day, hour, minute, second);
+    return QString(result);
 }
 
 // ============================================================
