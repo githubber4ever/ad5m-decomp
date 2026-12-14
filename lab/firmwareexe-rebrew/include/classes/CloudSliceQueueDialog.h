@@ -20,6 +20,8 @@ public:
     // QDialog base 0x14, ui +0x14, m_closed +0x18, sizeof 0x1c.
     Ui::CloudSliceQueueDialog *ui; // +0x14
     bool m_closed;                 // +0x18 (strb in closeEvent)
+    CloudSliceQueueDialog(QWidget *parent = 0); // _ZN21CloudSliceQueueDialogC1EP7QWidget/C2 @0x00263eb4
+    virtual ~CloudSliceQueueDialog(); // _ZN21CloudSliceQueueDialogD1Ev/D2Ev @0x00263cf0, D0 @0x00263e98
     virtual void closeEvent(QCloseEvent *e);
     void sig_cancelQueue();
     void setQueueNumber(int num);

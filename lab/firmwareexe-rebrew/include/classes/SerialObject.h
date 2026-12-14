@@ -6,8 +6,13 @@
 #include <QtCore/QMutex>
 #include <pthread.h>
 #include <stdint.h>
+#include <string>
+
+enum APIType { APIType_Default = 0 }; // canonical serial_object.cpp/ff_batch11_serial_app.cpp
 
 class ClientAPI;
+class QFile;
+struct GXFileHeader;
 struct VirtualSdcardInfo { unsigned int words[5]; }; // 20B (serial_object.cpp m_vsInfo +0x1b4..0x1c8)
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d820c) & vtable (_ZTV @ 0x003d8218)
@@ -96,6 +101,141 @@ public:
     QMutex m_vsMutex;               // +0x1c8
     uint8_t pad5c[0x14];            // +0x1cc..0x1e0
     float m_layerHeight;            // +0x1e0
+    SerialObject(); // _ZN12SerialObjectC1Ev/C2Ev @0x000b81b8
+    virtual ~SerialObject(); // _ZN12SerialObjectD1Ev/D2Ev @0x000b8968, D0 @0x000b8b60
+    static SerialObject *getInstance(const QString &dev, int id); // _ZN12SerialObject11getInstanceERK7QStringi @0x000b8d60
+    void slot_bedMeshInfo(QString info); // @0x000b5500 (serial_object.cpp)
+    void setShutDown(); // @0x000b5504
+    void setChamberFanControl(float val); // @0x000b5508 (ff_batch11_serial_app.cpp)
+    void setCoolLeftFanControl(float val); // @0x000b5598
+    void setCoolRightFanControl(float val); // @0x000b5628
+    void setClearFanControl(bool enable); // @0x000b56b8
+    void setttingClearFan(bool enable); // @0x000b5744 (stock spelling)
+    void stopBuild(); // @0x000b57dc
+    void sendG28Status(bool status); // @0x000b57e4
+    void closeRealPthread(); // @0x000b57ec
+    void startRecvPthread(); // @0x000b580c
+    void doApiAsyncRecv(); // @0x000b5814
+    void setRecvId(int id); // @0x000b5818
+    int getRecvId(); // @0x000b5834
+    void setRightFilamentDetect(bool enable); // @0x000b5850
+    void setSaveConfig(bool enable); // @0x000b5858
+    void setConnectFlashPrint(bool connected); // @0x000b5860
+    void setE0Filament(bool enable); // @0x000b5868
+    bool getE0Filament(); // @0x000b59f4
+    void setTemperatureStr(QString str); // @0x000b5a10
+    int getNozzleRightRealTemp(); // @0x000b5ab0 (ff_batch11_serial_app.cpp)
+    int getNozzleRightTargetTemp(); // @0x000b5b34
+    int getWeightValue(); // @0x000b5bb8
+    int getTvocValue(); // @0x000b5c3c
+    int getBedRealTemp(); // @0x000b5cc0
+    int getBedTargetTemp(); // @0x000b5d44
+    QString getTemperatureStr(); // @0x000b5dc8 (ff_batch11_moreinfo.cpp decl)
+    void setAsynGcodeAdjustSpeed(QString val); // @0x000b6478
+    void setAsynGcodeAdjustZ(QString val); // @0x000b64cc
+    void setAsynGcodeAdjustRightCoolFan(QString a, QString b); // @0x000b6520
+    void setAsynGcodeAdjustChamberFan(QString a, QString b); // @0x000b6584
+    void setIsPrinting(bool printing); // @0x000b65e8
+    bool isPrinting(); // @0x000b6608
+    void setCanPoweroff(bool enable); // @0x000b6624
+    void setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s); // @0x000b6628
+    void getVSInfoFilament(VirtualSdcardInfo &out); // @0x000b6670
+    void setCurrentPrintFilamentLength(float len); // @0x000b66b4
+    float getCurrentPrintFilamentLength(); // @0x000b66d0
+    void setHomedStatus(std::string status); // @0x000b66ec (ff_batch7_app.cpp bound)
+    bool getHomedStatus(); // @0x000b672c
+    void apiClientClose(); // @0x000b6748
+    void apiClientOpen(); // @0x000b6750
+    void hostHappendError(); // @0x000b6758 (stock spelling)
+    void checkResponseError(QString info); // @0x000b6760
+    void setRecoveryPrintSize(int size); // @0x000b76ac
+    int getRecoveryPrintSize(); // @0x000b76c8
+    void waitArriveTemperature(bool a, bool b, bool c); // @0x000b76e4
+    void setCoolRightFanValue(float val); // @0x000b7840
+    float getCoolRightFanValue(); // @0x000b7860
+    void setRealPrintSpeed(int speed); // @0x000b787c
+    int getRealPrintSpeed(); // @0x000b789c
+    void printFileTemperature(int temp); // @0x000b78b8
+    void loadPowerCfgFile(); // @0x000b78c0
+    void savePowerCfgFile(); // @0x000b796c
+    void setzAdjustPrinting(QString val); // @0x000b7c38
+    void setSpeedPrinting(int speed); // @0x000b7c4c
+    void getRecoveryExcludeObjects(); // @0x000b7c54 (return unevidenced in canonical TUs; decl-only)
+    void clearRecoveryExcludeObjects(); // @0x000b7eb0
+    void powerSavingParamClear(); // @0x000b7fbc
+    void clientOpen(); // @0x000b8b74
+    void serialClose(); // @0x000b8eb8
+    void serialOpen(const QString &dev); // @0x000b9080
+    void startM105(); // @0x000b93f0
+    void startPrintPthread(QString file, bool b1, bool b2, int n); // @0x000b96e4
+    void testReadPrint(QString file, bool flag); // @0x000b9ad4
+    QString sendGcodeCmd(QString cmd, bool b1, APIType api, bool b2, bool b3); // @0x000ba024 (serial_object.cpp)
+    void initPrinterFan(); // @0x000bb17c
+    void doCalibrationBeforePrinting(); // @0x000bb3a0
+    void doDelayCmd(QString cmd); // @0x000bb474 (ff_batch11_serial_app.cpp)
+    void setLeftNozzleTemp(int temp); // @0x000bb4e8
+    QString cmdProbeCalibration(); // @0x000bb7f0 (ff_batch11_serial_app.cpp)
+    QString cmdBedCalibration(); // @0x000bb860
+    QString cmdShaperCalibration(); // @0x000bb8d0
+    void cmdPidCalibration(); // @0x000bb940
+    void checkLevelPinStatus(); // @0x000bb9c0
+    void openExternalLoopFan(); // @0x000bbc28
+    void openInternalLoopFan(); // @0x000bbdd4
+    void closeLoopFan(); // @0x000bbf80
+    void homeManager(bool a, bool b, bool c); // @0x000bc12c
+    void initPrint(bool flag); // @0x000bcf2c
+    void hostHeartCheckTemperature(); // @0x000bd3f0
+    void setRightNozzleTemp(int temp); // @0x000bd6d4
+    void setNozzleHeat(int temp); // @0x000bda4c
+    void pausePrintDo(); // @0x000bda50 (ff_batch11_serial_app.cpp)
+    void setPlatformHeat(int temp); // @0x000bdb28
+    void resumePrintPreHeating(); // @0x000bde10
+    void doQueryResponse(QString resp); // @0x000be024
+    void doApiResponse(QString resp); // @0x000bef98
+    void seekNumOfRowsOfFile(QFile &file, GXFileHeader *hdr, bool flag); // @0x000bf5dc (return unevidenced; decl-only)
+    void openPrintFan(QString name); // @0x000c0a44
+    void closePrintFan(QString name); // @0x000c12d0
+    void setRecoveryExcludeObjects(const QString &name); // @0x000c1788
+    void resumeBuild(); // @0x000c1d10
+    void pauseBuild(); // @0x000c1eac
+    void setLayerHeight(float val); // @0x000c2048
+    void connectRecv(); // @0x000c21f8
+    void deletePrinterData(); // @0x000c23f4
+    void getRecoveryPrintSeekFromFile(QString file, int n); // @0x000c2648 (decl-only)
+    void getRecoveryPrintSeek(QString file); // @0x000c44a0 (decl-only)
+    void serialPrint(QString cmd, bool flag); // @0x000c62e4 (decl-only)
+    void printNow(); // @0x000c8ce8
+    void printFile(const QString &file, bool flag); // @0x000c9054 (decl-only)
+    void sendPrintPersent(float pct, bool flag); // @0x00268dd0
+    void showSerialError(QString a, QString b, bool flag); // @0x00268dfc
+    void printCancel(); // @0x00268e28
+    void printStartSendGcode(); // @0x00268e38
+    void printGcodeLoaded(); // @0x00268e48
+    void printCompleted(); // @0x00268e58
+    void printHappendError(); // @0x00268e68
+    void printPause(); // @0x00268e78
+    void printPauseFinish(); // @0x00268e88
+    void printResume(); // @0x00268e98
+    void printResumeFinish(bool flag); // @0x00268ea8
+    void printRightExtruder(); // @0x00268ed0
+    void printLeftExtruder(); // @0x00268ee0
+    void printRealLayer(int n); // @0x00268ef0
+    void printRealSpeed(int n); // @0x00268f14
+    void bedMeshInfo(QString info); // @0x00268f38
+    void filamentTotal(float total); // @0x00268f58
+    void powerOff(); // @0x00268f7c
+    void getPaValue(QString a, QString b); // @0x00268f8c
+    void coolLeftFanValue(float val); // @0x00269598
+    void coolRightFanValue(float val); // @0x002695bc
+    void chamberFanValue(float val); // @0x002695e0
+    void clearFanValue(float val); // @0x00269604 (moc_serial_object.cpp)
+    void sigApiResponse(QString resp); // @0x00269628
+    void sigQueryResponse(QString resp); // @0x00269648
+    void readM25(); // @0x00269668
+    void sigDelayCmd(QString cmd); // @0x00269678
+    void openRecoveryProgressDialog(int n); // @0x00269698
+    void closeRecoveryProgressDialog(); // @0x002696bc
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a); // @0x00268fac
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sendPrintPersent(float,bool)
     //   signal: showSerialError(QString,QString,bool)

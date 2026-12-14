@@ -35,6 +35,37 @@ public:
     int m_word_160;                // +0x160 (str.w in ctor)
     bool m_bool_164;               // +0x164 (strb in ctor)
     unsigned char m_pad_165[3];    // +0x165..+0x168
+    GuiderLevelPrint(QWidget *parent = 0); // _ZN16GuiderLevelPrintC1EP7QWidget/C2 @0x00193afc
+    virtual ~GuiderLevelPrint(); // _ZN16GuiderLevelPrintD1Ev/D2Ev @0x00191c6c, D0 @0x00191e3c
+    void sig_doAutoCalibrationMesh(QString info); // @0x0026d6cc
+    void sig_recommendX(); // @0x0026d6ec
+    void sig_recommendY(); // @0x0026d6fc
+    void sig_shapeComplete(); // @0x0026d70c
+    void sig_saveCfg(); // @0x0026d71c
+    void doStartLeveling(); // @0x001901a8 (ff_batch11_dialogs.cpp)
+    void doZCalibrationShowUI(); // @0x00190538
+    void preAutoCalibration(); // @0x001906e4
+    void doSaveCfg(); // @0x0019073c
+    void saveCfg(); // @0x00190b18
+    void doRemainTime(); // @0x00190c38
+    void goLoadFilament(); // @0x001916a8
+    void on_zAutoStop_clicked(); // @0x00191704 (printer_dialogs.cpp)
+    void on_zAutoAgain_clicked(); // @0x0019174c
+    void preTestShaper(); // @0x00191788
+    void doRecommendX(); // @0x00191990 (bx lr, 2B empty)
+    void doRecommendY(); // @0x00191994 (bx lr, 2B empty)
+    void completeTestShaper(); // @0x00191998
+    void doStartShaper(); // @0x00191ba0 (ff_batch11_dialogs.cpp)
+    void on_back_clicked(); // @0x00191be0
+    void on_drop_clicked(); // @0x00191c24
+    void slot_doAutoCalibrationMesh(QString mesh); // @0x00191e58
+    void startSavePrinter(); // @0x00192aac
+    void homeFirst(); // @0x00192d10
+    void doAutoCalibration(); // @0x0019318c
+    void startTestShaper(); // @0x001936b8
+    void showBedMeshInfo(QString info); // @0x00193f04
+    void doAutoCalibrationMesh(); // @0x00194c20 (void(); ff_batch7_controllers.cpp call site)
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a); // @0x0026d504
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_doAutoCalibrationMesh(QString)
     //   signal: sig_recommendX()

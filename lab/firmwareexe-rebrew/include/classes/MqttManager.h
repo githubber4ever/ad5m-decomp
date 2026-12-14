@@ -42,6 +42,34 @@ public:
     // @0x6a2324 68B .bss sec26 (guard _ZGVZN11MqttManager11getInstanceEvE8instance
     // @0x6a2368 4B); no _ZN11MqttManager11getInstanceEv FUNC in .symtab.
     static MqttManager *getInstance();
+    MqttManager(QObject *parent = 0); // _ZN11MqttManagerC1EP7QObject/C2 @0x0003dcc4
+    virtual ~MqttManager(); // _ZN11MqttManagerD1Ev/D2Ev @0x0003ded4, D0 @0x0003e474
+    void getRegInfo(); // @0x0003d478
+    bool getMqttCntStatus(); // @0x0003d660 (mqtt_update_mgr.cpp; ldr [this+8], cbz r0)
+    void buildConnectOptions(); // @0x0003d688
+    void setRegInfo(const MqttMgrRegInfo &info); // @0x0003e488 (MqttMgrRegInfo canonical ff_batch9_struct_dtors.cpp)
+    void startConnectMqttAsync(); // @0x0003e980
+    void sendTeamDataMsg(const std::string &msg); // @0x0003ee7c
+    void mqttInit(const std::string &a, const std::string &b); // @0x0003f7d0
+    void subscribeTopics(); // @0x0003fdb0
+    void onReconnectedSuccess(); // @0x00040220 (mqtt_update_mgr.cpp)
+    void mqttLogin(); // @0x00040234
+    void mqttLogout(); // @0x000406ec
+    void doConnectMqttInThread(); // @0x00040c88
+    static void *connectMqttThreadFunc(void *arg); // @0x000412d4 (push{r3,lr}; bl doConnectMqttInThread; movs r0,#0)
+    void handleRecvMsg(const std::string &a, const std::string &b); // @0x000412e0
+    void getMqttConnectInfo(); // @0x00041fe0
+    void stopConnectMqtt(); // @0x00042e40
+    void sigMqttConnected(); // @0x00268624
+    void sigMqttDisconnected(); // @0x00268634
+    void sigMqttLoginFailed(); // @0x00268644
+    void sigLogouted(); // @0x00268654
+    void sigUpdateMsg(); // @0x00268664
+    void sigPrivateNoticeMsg(std::string _t1, std::string _t2, std::string _t3); // @0x00268674
+    void sigSystemNoticeMsg(std::string _t1, std::string _t2); // @0x00268698
+    void sigNimRecvMsg(const std::string &_t1); // @0x00268984
+    void sigMqttConnectLost(); // @0x002689a4
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a); // @0x002686b8
     // Nested callback: _ZTIN11MqttManager12MqttCallbackE @0x39842c 12B
     // .rodata, _ZTVN11MqttManager12MqttCallbackE @0x398320 32B .rodata
     // (slots D1/D0/connected/connection_lost/message_arrived/

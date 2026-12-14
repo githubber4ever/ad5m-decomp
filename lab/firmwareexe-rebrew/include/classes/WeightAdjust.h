@@ -21,6 +21,18 @@ public:
     SerialObject *m_serial; // +0x18
     int m_word_1c;          // +0x1c (zeroed in ctor; name unevidenced)
     QTimer *m_timer;        // +0x20
+    WeightAdjust(QWidget *parent = 0); // _ZN12WeightAdjustC1EP7QWidget/C2 @0x0018a798
+    virtual ~WeightAdjust(); // _ZN12WeightAdjustD1Ev/D2Ev @0x0018a5c4, D0 @0x0018a77c
+    void on_close_clicked(); // @0x00189974 (b.w close; bound ff_batch7_ui.cpp)
+    void getWeightValue();   // @0x00189850 (void slot; canonical ff_batch9_moc12.cpp)
+    void on_H1_clicked();    // @0x00189978
+    void goMove();           // @0x001896e0
+    void on_H2S500_clicked();// @0x00189ae8
+    void on_H3S200_clicked();// @0x00189c2c
+    void on_moveUp_clicked();// @0x00189d70
+    void on_Point_clicked(); // @0x0018a098
+    void on_moveDown_clicked();// @0x0018a298
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a); // @0x0026d2c4 (+ .part.0 @0x0026d28c)
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_close_clicked()
     //   slot:   getWeightValue()
