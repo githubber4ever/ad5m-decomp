@@ -82,10 +82,13 @@ namespace mqtt {
 // get_pending_delivery_token(int)@0x372630,14
 // get_pending_delivery_tokens()@0x3746d0,15
 // get_client_id()@0x375b28,16 get_server_uri()@0x375af8,17
-// is_connected()@0x4303c. This projection omits the virtual dtor
-// (stock slots 1/2), so below slots 0..16 + is_connected land
-// is_connected at slot 17 by count minus 2 = stock slot 17
-// shifted, exactly as the former v0..v16 count did. Secondary
+// is_connected()@0x4303c. Stock slots 1/2 are D1/D0 and
+// start_consuming/stop_consuming are slots 35/36 (after the
+// publish/subscribe/unsubscribe spine, not declared here), so
+// the dtor is declared at 1/2 and start/stop_consuming sit
+// after is_connected (17) below; the former projection omitted
+// the dtor and placed start/stop at 15/16, shifting slots
+// 1..16 by -2 and 15/16 to the wrong targets. Secondary
 // iasync_client subtable holds _ZTv0_n* thunks (_ZTv0_n36
 // reconnect,_ZTv0_n60/_ZTv0_n64 pending,_ZTv0_n68 get_client_id,
 // _ZTv0_n72 get_server_uri,_ZTv0_n76 is_connected). Only cli_
@@ -101,28 +104,32 @@ public:
     class connect_options;
     class disconnect_options;
     class iaction_listener;
-    virtual void remove_token(token *tok);                   // 0 (@0x3737b0, stock 0)
-    virtual void connect();                                  // 1 (@0x3725e8, stock 3)
-    virtual void connect(const connect_options &opts);       // 2 (@0x372a5c, stock 4)
+    virtual void remove_token(token *tok);                   // 0 (@0x3737b0)
+    virtual ~async_client();                                 // 1/2 D1@0x3753b4 D0@0x3754ac
+    virtual void connect();                                  // 3 (@0x3725e8)
+    virtual void connect(const connect_options &opts);       // 4 (@0x372a5c)
     virtual void connect(const connect_options &opts, void *ctx,
-                         iaction_listener &cb);              // 3 (@0x372d70, stock 5)
-    virtual void connect(void *ctx, iaction_listener &cb);   // 4 (@0x376a30, stock 6)
-    virtual void reconnect();                                // 5 (@0x37287c, stock 7)
-    virtual void disconnect();                               // 6 (@0x43388, stock 8)
-    virtual void disconnect(const disconnect_options &opts); // 7 (@0x372c30, stock 9)
-    virtual void disconnect(int timeout);                    // 8 (@0x376870, stock 10)
+                         iaction_listener &cb);              // 5 (@0x372d70)
+    virtual void connect(void *ctx, iaction_listener &cb);   // 6 (@0x376a30)
+    virtual void reconnect();                                // 7 (@0x37287c)
+    virtual void disconnect();                               // 8 (@0x43388)
+    virtual void disconnect(const disconnect_options &opts); // 9 (@0x372c30)
+    virtual void disconnect(int timeout);                    // 10 (@0x376870)
     virtual void disconnect(int timeout, void *ctx,
-                            iaction_listener &cb);           // 9 (@0x372f70, stock 11)
-    virtual void disconnect(void *ctx, iaction_listener &cb);// 10 (@0x375a98, stock 12)
-    virtual int get_pending_delivery_token(int index);       // 11 (@0x372630, stock 13)
-    virtual void get_pending_delivery_tokens();              // 12 (@0x3746d0, stock 14)
-    virtual std::string get_client_id() const;               // 13 (@0x375b28, stock 15)
-    virtual std::string get_server_uri() const;              // 14 (@0x375af8, stock 16)
-    virtual void start_consuming();                          // 15 (@0x3758c8, stock 18+)
-    virtual void stop_consuming();                           // 16 (@0x37534c)
-    virtual bool is_connected() const {
+                            iaction_listener &cb);           // 11 (@0x372f70)
+    virtual void disconnect(void *ctx, iaction_listener &cb);// 12 (@0x375a98)
+    virtual int get_pending_delivery_token(int index);       // 13 (@0x372630)
+    virtual void get_pending_delivery_tokens();              // 14 (@0x3746d0)
+    virtual std::string get_client_id() const;               // 15 (@0x375b28)
+    virtual std::string get_server_uri() const;              // 16 (@0x375af8)
+    virtual bool is_connected() const {                      // 17 (@0x4303c)
         return MQTTAsync_isConnected(cli_) != 0;
     }
+    // Stock slots 35/36 (after publish/set_callback spine, not
+    // declared here); placed after is_connected so slots 0..17
+    // above stay exact. No call through this projection here.
+    virtual void start_consuming();                          // @0x3758c8
+    virtual void stop_consuming();                           // @0x37534c
 };
 }
 

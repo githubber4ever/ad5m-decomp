@@ -156,9 +156,15 @@ public:
 Keyboard::~Keyboard() {}
 
 namespace ffsdk {
+// Stock DeviceEvent is ffsdk::DeviceEvent (ffsdk.cpp:21 canonical),
+// not nested in CommServer: binary
+// _ZN5ffsdk10CommServer12CommListener11deviceEventERKNS_11DeviceEventE
+// demangles to ffsdk::DeviceEvent const&. Nesting here mangled the
+// CommListener deviceEvent slot as CommServer::DeviceEvent
+// (cf. ff_batch10_small.cpp:85-90).
+struct DeviceEvent; // forward-only: no fields evidenced in any TU
 class CommServer {
 public:
-    struct DeviceEvent; // forward-only: no fields evidenced in any TU (ffsdk.cpp:21 canonical)
     // Binary _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8,
     // _ZTIN5ffsdk10CommServer12CommListenerE @0x60ab18 (8B):
     // slots D1(0), D0(0), cmdReceived, dataReceived(pure), deviceEvent,

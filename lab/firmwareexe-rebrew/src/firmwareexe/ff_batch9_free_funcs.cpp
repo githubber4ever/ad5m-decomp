@@ -131,10 +131,28 @@ public:
 // Minimal complete QObject head (vptr@+0x00, d_ptr@+0x04 per
 // Qt 4.8.6 qobject.h; canonical field spelling per
 // moc_meta_object.cpp QObjectData). No moc block follows in this
-// TU (NetworkHot/ExtruderTypeInfo moc moved to ff_batch7_moc.cpp);
-// kept separate from that TU's stub to preserve its codegen.
+// TU (NetworkHot/ExtruderTypeInfo moc moved to ff_batch7_moc.cpp).
+// Stock slot order (metaObject, qt_metacast, qt_metacall, D1, D0
+// per _ZTV10MainWindow/_ZTV17GlobalApplication heads in
+// firmwareExe .rodata; canonical stub ff_batch7_moc.cpp): the
+// former dtor-first stub put D1/D0 at slots 0/1. No virtual call
+// goes through this stub (hostHeartCheckTemperature is
+// non-virtual) and no vtable is emitted here (key function
+// metaObject lives in moc_meta_object.cpp), so anchored codegen
+// is unchanged (verified byte-identical .o disasm).
+struct QMetaObject {
+    enum Call {
+        InvokeMetaMethod, ReadProperty, WriteProperty, ResetProperty,
+        QueryPropertyDesignable, QueryPropertyScriptable,
+        QueryPropertyStored, QueryPropertyEditable, QueryPropertyUser,
+        CreateInstance
+    };
+};
 class QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
     virtual ~QObject();
     void *d_ptr; // +0x04 QObjectData*
 };
