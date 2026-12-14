@@ -1043,7 +1043,7 @@ void Settings::sig_homeFinished()
 // ADDRESS: FIRMWAREEXE 0x00267d00
 void Settings::sig_doAutoCalibrationMesh(QString _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 1, _a);
 }
 
@@ -1052,12 +1052,12 @@ void Settings::setMainWindowButtonEnable(bool _t1, bool _t2, bool _t3, bool _t4,
 {
     void *_a[] = {
         0,
-        const_cast<void*>(reinterpret_cast<const void*>(&_t1)),
-        const_cast<void*>(reinterpret_cast<const void*>(&_t2)),
-        const_cast<void*>(reinterpret_cast<const void*>(&_t3)),
-        const_cast<void*>(reinterpret_cast<const void*>(&_t4)),
-        const_cast<void*>(reinterpret_cast<const void*>(&_t5)),
-        const_cast<void*>(reinterpret_cast<const void*>(&_t6))
+        static_cast<void*>(&_t1),
+        static_cast<void*>(&_t2),
+        static_cast<void*>(&_t3),
+        static_cast<void*>(&_t4),
+        static_cast<void*>(&_t5),
+        static_cast<void*>(&_t6)
     };
     QMetaObject::activate(this, &staticMetaObject, 2, _a);
 }
