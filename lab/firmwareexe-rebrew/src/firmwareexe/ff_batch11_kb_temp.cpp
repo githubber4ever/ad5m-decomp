@@ -1006,6 +1006,7 @@ void Settings::on_btnBoxPid_clicked()
     }
 }
 
+// ===== keyboard.cpp (Keyboard::* 0xe53c0..0xe6d58) =====
 namespace Ui {
 class Keyboard {
 public:
@@ -1151,10 +1152,15 @@ void Keyboard::on_toolButton_del_pressed()
 }
 
 // Keyboard::on_hidePasswd_clicked @0xe5498 (544B, mangled
-// _ZN8Keyboard21on_hidePasswd_clickedEv): body below matches
-// stock at -O2 -fPIC (GOT-relative ICON_PATH loads [r3,#316]);
-// anchor+size registration is toml-owner lane (unregistered VA
-// aborts whole-file lint with a zero-size error).
+// _ZN8Keyboard21on_hidePasswd_clickedEv): UNANCHORED body.
+// Explicit-VA probe (2026-12-14): SIZE_MISMATCH, candidate 540B
+// vs stock 544B under this TU's bound -O2 -ffunction-sections Qt
+// flags (and 548B with -fPIC); instruction streams align except
+// the GOT-relative ICON_PATH loads ([r3,#316] in stock) vs
+// .LANCHOR0 absolute here. One landing pad short; fixing is the
+// near-miss lane, not TU consolidation. Anchor+size
+// registration is toml-owner lane (unregistered VA aborts
+// whole-file lint with a zero-size error).
 void Keyboard::on_hidePasswd_clicked()
 {
     if (m_hidePasswdVisible) {
@@ -1309,6 +1315,7 @@ void Keyboard::on_point_clicked()
     get_key_letter(".");
 }
 
+// ===== setTempDialog.cpp (SetTempDialog::* 0x11662c..0x117670) =====
 // Ui::SetTempDialog partial: label +0x1c, numberClear +0x54
 // (on_numberClear_{pressed,released} ldr [ui,#0x54]). Only those
 // two widgets are accessed in this TU; interior stays pad.
@@ -1513,6 +1520,7 @@ void SetTempDialog::on_numberClear_released()
     ui->numberClear->setIcon(QIcon(ICON_PATH + "main/clear.png"));
 }
 
+// ===== customTemp.cpp (CustomTemp::* 0x17d094..0x17d8a0) =====
 // Ui::CustomTemp partial: label +0x18, numberClear +0x50
 // (on_numberClear_* ldr [ui,#0x50]).
 namespace Ui {
@@ -1710,6 +1718,7 @@ void CustomTemp::on_numberClear_released()
     ui->numberClear->setIcon(QIcon(ICON_PATH + "main/clear.png"));
 }
 
+// ===== extruderTypeInfo.cpp (ExtruderTypeInfo::* 0x1e53e4..0x1e5850) =====
 // Ui::ExtruderTypeInfo partial: btnType1..4 at +0x04/+0x08/+0x0c/+0x10
 // in btnType1,2,4,3 declaration order (on_btnType*_ bodies ldr
 // those slots); slot bodies use ui->btnTypeN names, so the
