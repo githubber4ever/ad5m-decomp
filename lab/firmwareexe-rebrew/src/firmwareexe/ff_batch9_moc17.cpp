@@ -13,8 +13,11 @@
 // (outside this lane's writable scope, never hand-edited here).
 // A 2026-12-14 trial showed rebinding alone errors both donor
 // TUs on their stale anchors (donor cleanup is their lane), so
-// no bind was kept; qt_metacast also waits for pool codegen
-// (STUB here, re-verified 2026-12-14), see header HAND OFF.
+// no bind was kept, see header HAND OFF. Corrected 2026-12-14:
+// qt_metacast no longer waits on pool codegen -- the unanchored
+// Home::qt_metacast body below reloc-matches stock @0x2679ec
+// (44B, 3 relocs) via the Padding anchor; only the toml rebind
+// (moc_metacast.cpp donor cleanup) remains.
 // Keep separated from Home app bodies (moc/app stub vtables differ).
 // Layout fidelity (this lane): Home carries Ui_Home *ui @+0x14
 // (Home ctor @0x646f0 allocs 184B Ui_Home; ff_batch7_ui2.cpp

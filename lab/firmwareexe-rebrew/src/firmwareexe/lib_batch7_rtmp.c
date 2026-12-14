@@ -55,6 +55,23 @@
 // input_digest after any TU edit; digests pin source+binary+toml)
 // with REBREW_TOOLCHAIN_OVERLAY_DIR=$PWD/toolchains; no source
 // change in this TU can create those rows (never hand-edit toml).
+// LIBRARY audit re-run 2026-12-14 (rebrew 6.154.0, this lane,
+// --dry-run only; third_party/* submodules are uninitialized
+// here so upstream --source-dir matching cannot run, and the
+// --apply/bind writes target rebrew-functions.toml, outside
+// this lane): libstdc++.a 5 matched (3 EXACT / 2 RELOC, 170B,
+// all already LIBRARY), libc_nonshared.a 5 matched (1 EXACT /
+// 4 RELOC, 96B: __libc_csu_init 0x3975d0/64B, __libc_csu_fini
+// 0x397610/2B, __stat 0x397614/10B, __fstat 0x397620/10B,
+// stat64 0x39762c/10B -- no toml row yet), libgcc.a 0,
+// libsupc++.a 0. bind-source --dry-run accepts RTMP_Connect
+// (_RTMP_Connect, digest 00ad6066...) and send_with_timeout
+// (_send_with_timeout, digest 09d56f37...); digests pin
+// source+binary+toml, so re-dry-run after any TU edit above.
+// Attribution audit: 19 file=-bound rows here are LIBRARY
+// (librtmp amf.c/log.c/rtmp.c notes), 0 FUNCTION; no Qt/Alibaba/
+// Paho/zlib/std rows are bound in this TU, and no first-party
+// FlashForge symbol is tagged LIBRARY here.
 typedef struct AVal {
     char *av_val;
     int av_len;
