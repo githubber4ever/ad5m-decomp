@@ -24,11 +24,12 @@
 // rows bound here share the single -O0 -fno-exceptions cflags
 // above, so no internal reorder/merge is needed; moving ctors/dtors
 // to/from sibling lib_batch* OSS TUs would need rehome/rebind,
-// which still refuse C++/.cpp bindings (same-file rehome dry-run:
-// "does not define MainWindow::mainUploadFileList" in main_window.cpp;
-// rebind: "replacement is outside the target/shared source
-// discovery roots"), so the split is retained. Do not merge with
-// the -O2 Qt first-party TUs.
+// which still refuse C++/.cpp bindings (rehome dry-run against the
+// defining file itself fails with "does not define
+// MainWindow::startOpenShotPicture"; rebind refuses .cpp targets:
+// "replacement is outside the target/shared source discovery
+// roots"), so the split is retained. Do not merge with the -O2 Qt
+// first-party TUs.
 
 namespace AlibabaCloud {
 namespace OSS {
