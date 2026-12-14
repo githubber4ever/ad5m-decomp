@@ -145,6 +145,20 @@ typedef struct {
     unz_seek32_file_func zseek32_file;
 } unz_filefunc64_32_def;
 
+/* 32-bit filefunc def (ioapi.c/zip.c twin zlib_filefunc_def):
+   second arg of fill_zlib_filefunc64_32_def_from_filefunc32
+   (@0x002ad0e4). Typed here (was void*); same 8x4B slots. */
+typedef struct unz_filefunc32_def_s {
+    unz_open32_file_func zopen_file;
+    unz_read_file_func zread_file;
+    unz_write_file_func zwrite_file;
+    unz_tell32_file_func ztell_file;
+    unz_seek32_file_func zseek_file;
+    unz_close_file_func zclose_file;
+    unz_testerror_file_func zerror_file;
+    void *opaque;
+} unz_filefunc32_def;
+
 /* file_in_zip64_read_info (sizeof 0xd0: malloc(0xd0) in
    unzOpenCurrentFile3 0x002a90b8). Offset evidence (same FILE
    block, pfile base = malloc result): read_buffer +0x00
@@ -374,15 +388,32 @@ extern int inflateEnd(z_stream *strm);
 extern void free(void *ptr);
 extern int strcmp(const char *s1, const char *s2);
 extern int unzCloseCurrentFile(unzFile file);
+/* .symtab LOCAL @0x002a8164 (1804B, sec 13, unzip.c FILE) but
+   non-static here: static shrinks callers 4B (RELOC->NEAR_MATCHING,
+   verified); rebrew RELOC rows for callers need the external-call
+   form. Binding mismatch documented, not "fixed" to static. */
 int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info64, unz_file_info64_internal *pfile_info64_internal, char *szFileName, unsigned long fileNameBufferSize, void *extraField, unsigned long extraFieldBufferSize, char *szComment, unsigned long commentBufferSize);
 extern int unzGoToFilePos64(unzFile file, unz64_file_pos *file_pos);
 extern unsigned long strlen(const char *s);
 extern void *memcpy(void *dest, const void *src, unsigned long n);
-extern void *call_zopen64(const unz_filefunc64_32_def *pfilefunc, const char *path, int mode);
-extern void fill_zlib_filefunc64_32_def_from_filefunc32(unz_filefunc64_32_def *p_filefunc64_32, void *p_filefunc32);
-extern ZPOS64_T unz64local_SearchCentralDir(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream);
-extern ZPOS64_T unz64local_SearchCentralDir64(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream);
-extern unsigned long *get_crc_table(void);
+/* ioapi.c def @0x002acfe0: (pfilefunc, const void *filename, mode);
+   zopen64 slot takes const void*, zopen32 slot takes const char*
+   (cast inside callee). Was const char* here. */
+extern void *call_zopen64(const unz_filefunc64_32_def *pfilefunc, const void *filename, int mode);
+/* ioapi.c def @0x002ad0e4: (p_filefunc64_32, const zlib_filefunc_def*).
+   Typed via unz_filefunc32_def (was void*). */
+extern void fill_zlib_filefunc64_32_def_from_filefunc32(unz_filefunc64_32_def *p_filefunc64_32, const unz_filefunc32_def *p_filefunc32);
+/* unz64local_SearchCentralDir{,64} @0x002a74d0/0x002a769c are
+   .symtab LOCAL (460B/752B, sec 13) match-lib rows with no body
+   and no call in this TU; the former extern decls implied GLOBAL
+   linkage. Removed; zip.c owns its zip64local_SearchCentralDir
+   STATIC twins. */
+/* lib_batch8 def @0x002a3548: const uint32_t *get_crc_table(void)
+   over crc_table @0x61286c (8192B OBJECT LOCAL, sec 15 .rodata).
+   uint32_t == unsigned int == unsigned long on ARM32 (4B); const
+   restored (was unsigned long*). Matches pcrc_32_tab element type
+   at call sites via implicit const-drop-free conversion below. */
+extern const unsigned int *get_crc_table(void);
 extern int inflateInit2_(z_stream *strm, int windowBits, const char *version, int stream_size);
 extern unsigned long crc32(unsigned long crc, const unsigned char *buf, unsigned int len);
 extern int inflate(z_stream *strm, int flush);
