@@ -65,6 +65,17 @@ if [[ "$_cross_ok" != "1" ]]; then
 fi
 unset _cross_ok
 [[ -x "${cross}gcc" || -n "$(command -v "${cross}gcc" 2>/dev/null)" ]] || die 'install the pinned Linaro 5.3.1 toolchain first'
+# Resolve a bare/PATH-relative CROSS_COMPILE (e.g. arm-linux-gnueabi-) to its
+# toolchain bin dir: the bwrap --ro-bind below needs a real source directory
+# (${cross%/bin/arm-linux-gnueabi-} is a no-op strip for a bare prefix), and
+# sha256sum "${cross}gcc" needs an absolute path, not a PATH lookup.
+if [[ "$cross" != */* ]]; then
+    _cross_gcc="$(command -v "${cross}gcc")"
+    cross="$(dirname "$_cross_gcc")/$cross"
+    unset _cross_gcc
+elif [[ "$cross" != /* ]]; then
+    cross="$repo/$cross"
+fi
 pins_lock="${PINS_LOCK:-$repo/pins.lock}"
 tina_bsp_kernel="${TINA_BSP_KERNEL:-$repo/vendor/kernels/tina-bsp-kernel}"
 # Original factory build paths exist only inside the private namespace below

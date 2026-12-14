@@ -50,9 +50,12 @@ def _toolchain_bins() -> list[Path]:
         ):
             bins.append(prefix_dir)
         elif shutil.which(cross + "gcc"):
-            resolved = Path(shutil.which(cross + "gcc")).resolve().parent
-            if resolved.is_dir():
-                bins.append(resolved)
+            # Bare prefix: only honour it for this target; a bare
+            # arm-linux-gnueabi- must not leak its bin dir in here.
+            if "arm-none-eabi" in cross:
+                resolved = Path(shutil.which(cross + "gcc")).resolve().parent
+                if resolved.is_dir():
+                    bins.append(resolved)
     try:
         common = subprocess.check_output(
             ["git", "rev-parse", "--git-common-dir"], cwd=REPO_ROOT, text=True,
