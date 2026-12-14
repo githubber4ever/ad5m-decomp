@@ -71,6 +71,11 @@ public:
 class QWidget : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    // Non-virtual (stock _ZN7QWidget10setEnabledEb at PLT 0x322d8):
+    // declared on QWidget so QToolButton below inherits it without
+    // a hiding _ZN11QToolButton10setEnabledEb redeclaration (absent
+    // from firmwareExe .symtab; camera_ui.cpp/ff_batch7_ui.cpp precedent).
+    void setEnabled(bool enable);
 };
 
 class QDialog : public QWidget {
@@ -96,10 +101,9 @@ public:
     void setText(const QString &text); // _ZN6QLabel7setTextERK7QString
 };
 class QToolButton : public QWidget {
-public:
-    // Inherited QWidget::setEnabled(bool) mangling
-    // (_ZN7QWidget10setEnabledEb PLT 0x322d8 in setMaintenanceText).
-    void setEnabled(bool enable);
+    // Inherits QWidget::setEnabled(bool) (_ZN7QWidget10setEnabledEb,
+    // PLT 0x322d8 in setMaintenanceText); a redeclaration here would
+    // hide it as _ZN11QToolButton10setEnabledEb (no such .symtab symbol).
 };
 struct MaintenanceDialogUi {
     void *widget;          // +0x00 "widget"
