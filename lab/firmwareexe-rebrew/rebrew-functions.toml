@@ -104247,26 +104247,26 @@ updated_by = "verify"
 updated_at = "2026-12-13T06:57:03+00:00"
 
 ["FIRMWAREEXE.0x0026b418".verification]
-source_hash = "35868291abd527d567b08bc485863f1ca1245bcbc1a0fa8ece68b71b407f7593"
+source_hash = "7506902e45e7f4114a911c0962187cbdb2ac51f94b1578ce81fbc8919253d536"
 reference_hash = "f84d570f8d4c2322c99c53ccaba7daab8c0cacc9f32baefabd1f9f0d97c6a558"
 reference_size = "112"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26b418"
 context_hash = ""
 defines = "(none)"
-input_hash = "67afe208e93f2b3514a8ede3e1a18486aa54273442bd99954319d5bad71444d8"
+input_hash = "5d144be2707fb44b6f7374587930b5ca8f48a19af5cb469a97f6cba0a4b14a75"
 aligned_pairs = 37
 target_instructions = 37
 candidate_instructions = 37
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T19:14:55+00:00"
 ["FIRMWAREEXE.0x0026b488"]
 size = 16
 file = "src/firmwareexe/ff_batch9_moc19.cpp"
@@ -104279,26 +104279,26 @@ updated_by = "verify"
 updated_at = "2026-12-13T06:57:03+00:00"
 
 ["FIRMWAREEXE.0x0026b488".verification]
-source_hash = "35868291abd527d567b08bc485863f1ca1245bcbc1a0fa8ece68b71b407f7593"
+source_hash = "7506902e45e7f4114a911c0962187cbdb2ac51f94b1578ce81fbc8919253d536"
 reference_hash = "dbc2bf83e1497f92d2ff06d12cfa55304953351f287f87369d5184df3aa49775"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26b488"
 context_hash = ""
 defines = "(none)"
-input_hash = "687d12ecc5e583679acfad97b338e5deac6a0bfe8313b931ddab946652f9a6f8"
+input_hash = "9647fe1b270b3f1b48ffee47cf6d712d7087ee9e02d0b749e521bdbd36ffde07"
 aligned_pairs = 8
 target_instructions = 8
 candidate_instructions = 8
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "EXACT"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T19:14:55+00:00"
 ["FIRMWAREEXE.0x0026b54c"]
 size = 24
 file = "src/firmwareexe/ff_batch9_moc03.cpp"
@@ -224558,10 +224558,10 @@ status = "RELOC"
 similarity = 77.777777
 
 ["FIRMWAREEXE.0x000dc23c".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "291962ef5e4d5a26fa9b88ebdaee7a4ad0caed9ea1591e4c9e053a1e6cba22cc"
 reference_size = "248"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224569,7 +224569,7 @@ module = "FIRMWAREEXE"
 va = "0xdc23c"
 context_hash = ""
 defines = "(none)"
-input_hash = "c474787213636d8e7ff33cce7b884c6698f87a9dea221ab1a2ce792fa5723ccf"
+input_hash = "808adc5b8b66cedad05111ea4ba227e57ba2d35e2eee0364b478843a6e915fbe"
 aligned_pairs = 63
 target_instructions = 81
 candidate_instructions = 81
@@ -224577,7 +224577,7 @@ hunks = 14
 similarity = 77.777777
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000dc334"]
 size = 252
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224589,10 +224589,10 @@ status = "RELOC"
 similarity = 81.92771
 
 ["FIRMWAREEXE.0x000dc334".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "f70a8d6d0b906082e669aacf4c89e02b9f67725eb28944854551c71836ab2e1f"
 reference_size = "252"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224600,7 +224600,7 @@ module = "FIRMWAREEXE"
 va = "0xdc334"
 context_hash = ""
 defines = "(none)"
-input_hash = "ee043a9a737e13cd904d53100e12c0d57aa3893211d476dbf97fd5891e44175d"
+input_hash = "470e6e787b67e1ae76ccce95e4332b6546d8171e57826a41e2069c50ffff5b9b"
 aligned_pairs = 68
 target_instructions = 83
 candidate_instructions = 83
@@ -224608,7 +224608,7 @@ hunks = 12
 similarity = 81.92771
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000dc430"]
 size = 120
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224620,10 +224620,10 @@ status = "RELOC"
 similarity = 90.0
 
 ["FIRMWAREEXE.0x000dc430".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "d390bf7c1bf1ac1d34a89a663adb1baf22974cfb4756cd6045bc8a6b3c920042"
 reference_size = "120"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224631,7 +224631,7 @@ module = "FIRMWAREEXE"
 va = "0xdc430"
 context_hash = ""
 defines = "(none)"
-input_hash = "a3c38d9a3547781d7201b59e97165398e2901ff94dd4bc0efe8b9a23795d5ccf"
+input_hash = "bb95b9c47c9351536f761c14778ce94238e489b43577516ac46242ee8a512b34"
 aligned_pairs = 36
 target_instructions = 40
 candidate_instructions = 40
@@ -224639,7 +224639,7 @@ hunks = 4
 similarity = 90.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000dc4ec"]
 size = 24
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224651,10 +224651,10 @@ status = "EXACT"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x000dc4ec".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "1a06252ada04bac67994469d50681927a032a0f12063a5829afe36fa326342d9"
 reference_size = "24"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224662,7 +224662,7 @@ module = "FIRMWAREEXE"
 va = "0xdc4ec"
 context_hash = ""
 defines = "(none)"
-input_hash = "61c3f339c666079273c50456dc91e797bfedc5330efd6e4a688d959bfdd0d4e5"
+input_hash = "1ca8df6f0a822af4d94a56ef1ee3224cb4533854fb778221fd4d4d002391ee66"
 aligned_pairs = 8
 target_instructions = 8
 candidate_instructions = 8
@@ -224670,7 +224670,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000dc504"]
 size = 24
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224682,10 +224682,10 @@ status = "EXACT"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x000dc504".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "de4707cfaba2d705bbc6c3f89909944acf2212d7b6eebb0d243131b1f0e5456d"
 reference_size = "24"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224693,7 +224693,7 @@ module = "FIRMWAREEXE"
 va = "0xdc504"
 context_hash = ""
 defines = "(none)"
-input_hash = "ca59e0c13d953c3fd9288df583afc932111b5eacd1d20e4ee214c499d03c049e"
+input_hash = "3ddb6ecc443fb4e9002fac205738f88599910d28b2edaf28fc86262483a27653"
 aligned_pairs = 8
 target_instructions = 8
 candidate_instructions = 8
@@ -224701,7 +224701,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000dc51c"]
 size = 24
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224713,10 +224713,10 @@ status = "EXACT"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x000dc51c".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "e2730bb041341ef39056848c6094a559ef2b278b9315ff76a2ef467fa3e61961"
 reference_size = "24"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224724,7 +224724,7 @@ module = "FIRMWAREEXE"
 va = "0xdc51c"
 context_hash = ""
 defines = "(none)"
-input_hash = "9da2c7d806c74993dfadd7fdf0224a3959da77292f6a18565260edd395c2fe12"
+input_hash = "7380fe44099219df5ab78de1cd9e07d6fa64fbfd83617598f9cdf1367a50169a"
 aligned_pairs = 8
 target_instructions = 8
 candidate_instructions = 8
@@ -224732,7 +224732,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000dc534"]
 size = 24
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224744,10 +224744,10 @@ status = "EXACT"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x000dc534".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "eac582a2f80cdd95e81f2f1a6618162ca4b09948a385ee1126fafb2701504f02"
 reference_size = "24"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224755,7 +224755,7 @@ module = "FIRMWAREEXE"
 va = "0xdc534"
 context_hash = ""
 defines = "(none)"
-input_hash = "bf4edb4647e996762ac73b641a14f501baff91d3d0b7ceca0db876b6c9e33c80"
+input_hash = "12b89c6a4a56a7a9d57cff60a391b0d72296749100fd5317fa7d82a10035725c"
 aligned_pairs = 8
 target_instructions = 8
 candidate_instructions = 8
@@ -224763,7 +224763,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000d3f44"]
 size = 158
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224775,10 +224775,10 @@ status = "RELOC"
 similarity = 87.272727
 
 ["FIRMWAREEXE.0x000d3f44".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "a80178995281d5d5f4d601a1daa6da7772b49fbf2ac14a89d4ae9c0dbef07079"
 reference_size = "158"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224786,7 +224786,7 @@ module = "FIRMWAREEXE"
 va = "0xd3f44"
 context_hash = ""
 defines = "(none)"
-input_hash = "cb4f79395665527e498b00d46cfb7b91b6b8148190e37d3b4c702fcb195750b5"
+input_hash = "52fa79c5fdd6e1c1639da0540df4031d475e9d9830faafa92a4d2c1b0dac4896"
 aligned_pairs = 48
 target_instructions = 55
 candidate_instructions = 55
@@ -224794,7 +224794,7 @@ hunks = 6
 similarity = 87.272727
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000cd434"]
 size = 52
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224806,10 +224806,10 @@ status = "RELOC"
 similarity = 73.68421
 
 ["FIRMWAREEXE.0x000cd434".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "44869f9a69011297bed55decd1947f298185f088e65746260ed67c4628245b72"
 reference_size = "52"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224817,7 +224817,7 @@ module = "FIRMWAREEXE"
 va = "0xcd434"
 context_hash = ""
 defines = "(none)"
-input_hash = "1fb25d619781a9877370e419abf34084a93dea9f14ebb60d4708c7adfb2b34b1"
+input_hash = "1f7eeab66079bec1f4ef39c512827896def17914469c88f28928bbf0e0b99c5d"
 aligned_pairs = 14
 target_instructions = 19
 candidate_instructions = 19
@@ -224825,7 +224825,7 @@ hunks = 3
 similarity = 73.68421
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000cd468"]
 size = 64
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224837,10 +224837,10 @@ status = "RELOC"
 similarity = 80.0
 
 ["FIRMWAREEXE.0x000cd468".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "f14171a5a3de714544dc2786a9981a3d93a99bd9f7cf5f64b7b77e35430381ee"
 reference_size = "64"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224848,7 +224848,7 @@ module = "FIRMWAREEXE"
 va = "0xcd468"
 context_hash = ""
 defines = "(none)"
-input_hash = "c23e228ae7b3ecccdc801af10447519b99c59bdb63240f9b7b67ad56269ea9a5"
+input_hash = "e8dab35e189ad05119b81dc39f8e981bd5c5f464d61260bbf1a48f722e4e2af0"
 aligned_pairs = 20
 target_instructions = 25
 candidate_instructions = 25
@@ -224856,7 +224856,7 @@ hunks = 4
 similarity = 80.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000cd4dc"]
 size = 148
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224868,10 +224868,10 @@ status = "RELOC"
 similarity = 76.470588
 
 ["FIRMWAREEXE.0x000cd4dc".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "c50e2699663c5c6fe37b06898852a6b55cc31a71ad727413886bdd7c798e1b09"
 reference_size = "148"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224879,7 +224879,7 @@ module = "FIRMWAREEXE"
 va = "0xcd4dc"
 context_hash = ""
 defines = "(none)"
-input_hash = "8d59c21d7b1fc5b01c39b52af7c8e3370c260e8c928b61f025e8ae7f372ce53c"
+input_hash = "aedbe680fb10da7bb5fad8b7cd513768375a2afbcfcf150337e2d3d6ec31b8d2"
 aligned_pairs = 39
 target_instructions = 51
 candidate_instructions = 51
@@ -224887,7 +224887,7 @@ hunks = 9
 similarity = 76.470588
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00099a18"]
 size = 96
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224899,10 +224899,10 @@ status = "RELOC"
 similarity = 85.294117
 
 ["FIRMWAREEXE.0x00099a18".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "e788de6462202c1a0578b38e7e29e8367af332f900d37e49e2a128a52fd6dc97"
 reference_size = "96"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224910,7 +224910,7 @@ module = "FIRMWAREEXE"
 va = "0x99a18"
 context_hash = ""
 defines = "(none)"
-input_hash = "0a0d3906672ad452eaa7827a7bf2f43b1ac3e67ccee087e9dbdecd2b992fba54"
+input_hash = "99e7b7010a44a42ffcfbef582ca7700c6cf2778f043abca3d8d4d08c0a151784"
 aligned_pairs = 29
 target_instructions = 34
 candidate_instructions = 34
@@ -224918,7 +224918,7 @@ hunks = 4
 similarity = 85.294117
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00099a78"]
 size = 96
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224930,10 +224930,10 @@ status = "RELOC"
 similarity = 85.294117
 
 ["FIRMWAREEXE.0x00099a78".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "d29a9531f7f7b4be97c938c2c94afa32f7f1c94dcb5683b86d80ab3bcefe323c"
 reference_size = "96"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224941,7 +224941,7 @@ module = "FIRMWAREEXE"
 va = "0x99a78"
 context_hash = ""
 defines = "(none)"
-input_hash = "b33b2cf315390eceff1745b0fffc35f84cf324dd5c7bfdf8cb1b71b7391a7c28"
+input_hash = "b30815e0d674d02b0e8f4c35c3b6e075335087453a551efc083b4da95d94c9e4"
 aligned_pairs = 29
 target_instructions = 34
 candidate_instructions = 34
@@ -224949,7 +224949,7 @@ hunks = 4
 similarity = 85.294117
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x0009a028"]
 size = 178
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224961,10 +224961,10 @@ status = "RELOC"
 similarity = 80.327868
 
 ["FIRMWAREEXE.0x0009a028".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "c3cc8679fec7dff7b588e4a9dcec9c88829b4daa32af4a6f63aa4bacea7793a7"
 reference_size = "178"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -224972,7 +224972,7 @@ module = "FIRMWAREEXE"
 va = "0x9a028"
 context_hash = ""
 defines = "(none)"
-input_hash = "af2cea847c7cd1c9340617b70cf771ecb2ad5b3cdeb5c9f95aad3af3dd0422ad"
+input_hash = "f778480fe63a9e87ca64c54648b7c9e130e20d5e0cff2c5a2650e5e40fd659a5"
 aligned_pairs = 49
 target_instructions = 61
 candidate_instructions = 61
@@ -224980,7 +224980,7 @@ hunks = 11
 similarity = 80.327868
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00067988"]
 size = 170
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -224992,10 +224992,10 @@ status = "RELOC"
 similarity = 76.785714
 
 ["FIRMWAREEXE.0x00067988".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "9d2d795963922196de1cbf431857bfdd1d979ab74bc7774bd810ae9427f551ce"
 reference_size = "170"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225003,7 +225003,7 @@ module = "FIRMWAREEXE"
 va = "0x67988"
 context_hash = ""
 defines = "(none)"
-input_hash = "4e859405e01e0497ec82021c2e6ffea60fe2505c40ec0360da2af7a0d3173cff"
+input_hash = "0a29b4dae96810dbbc3af69c44ff9cc4ac8351d31924b3dd10158703e38927a1"
 aligned_pairs = 43
 target_instructions = 56
 candidate_instructions = 56
@@ -225011,7 +225011,7 @@ hunks = 10
 similarity = 76.785714
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00067a34"]
 size = 150
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225023,10 +225023,10 @@ status = "RELOC"
 similarity = 75.510204
 
 ["FIRMWAREEXE.0x00067a34".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "5f6bd9a1a3097ea609ae9befa329a55f27b2d52bdc93e1151670c6e8ba9e9985"
 reference_size = "150"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225034,7 +225034,7 @@ module = "FIRMWAREEXE"
 va = "0x67a34"
 context_hash = ""
 defines = "(none)"
-input_hash = "d81c07a6356ff7ab9a319ac73f44740489655ce1b7907e85003fc61653e23feb"
+input_hash = "3494dd3199dcbc48dc0f819edbc87f8eeedf6933e726524fa330770bc13da32c"
 aligned_pairs = 37
 target_instructions = 49
 candidate_instructions = 49
@@ -225042,7 +225042,7 @@ hunks = 9
 similarity = 75.510204
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00068420"]
 size = 164
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225054,10 +225054,10 @@ status = "RELOC"
 similarity = 84.745762
 
 ["FIRMWAREEXE.0x00068420".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "799b11a782da993f8e7f2d78e63f713aca7a3fa14fde35c1f6a26bc390a0428b"
 reference_size = "164"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225065,7 +225065,7 @@ module = "FIRMWAREEXE"
 va = "0x68420"
 context_hash = ""
 defines = "(none)"
-input_hash = "5d1f455703a901904373e74e34eb55c53bcb9b5d7b8f0125ba2de1de403e62ab"
+input_hash = "0722f72fc6936fe2cddaf2b2a029f3eae9b5b61cde610d9c9b098ce198b0a82d"
 aligned_pairs = 50
 target_instructions = 59
 candidate_instructions = 59
@@ -225073,7 +225073,7 @@ hunks = 8
 similarity = 84.745762
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x0006e174"]
 size = 214
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225085,10 +225085,10 @@ status = "RELOC"
 similarity = 76.056338
 
 ["FIRMWAREEXE.0x0006e174".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "8b6be2aaa6d97a5c3e29855c1e1f25bee9594ef3bc8d140f98b5f5615fe17611"
 reference_size = "214"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225096,7 +225096,7 @@ module = "FIRMWAREEXE"
 va = "0x6e174"
 context_hash = ""
 defines = "(none)"
-input_hash = "36f26c4d679b4bd6cfcb8d43967db1f7e86b51ba6369d022c1fd4685ec720b3d"
+input_hash = "67e7ff1c4281e227ee67e4c280cd7bcefe80e0c62fd30f50a74a03822b0616e2"
 aligned_pairs = 54
 target_instructions = 71
 candidate_instructions = 71
@@ -225104,7 +225104,7 @@ hunks = 16
 similarity = 76.056338
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x0006fc48"]
 size = 274
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225116,10 +225116,10 @@ status = "RELOC"
 similarity = 78.260869
 
 ["FIRMWAREEXE.0x0006fc48".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "2db0f4abfa12f0e8ccf32f46d5db4b444c1bb069eaf88356e9c242322193f2cb"
 reference_size = "274"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225127,7 +225127,7 @@ module = "FIRMWAREEXE"
 va = "0x6fc48"
 context_hash = ""
 defines = "(none)"
-input_hash = "b97aafced8e35de08560b7d66e5b8cb94b8f5e6c4573daa73a129331ef144cc1"
+input_hash = "154ca67d8c61a8acb04598150b044ff569da53fa913ad5d6977535754534247d"
 aligned_pairs = 72
 target_instructions = 92
 candidate_instructions = 92
@@ -225135,7 +225135,7 @@ hunks = 17
 similarity = 78.260869
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x0006fd5c"]
 size = 280
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225147,10 +225147,10 @@ status = "RELOC"
 similarity = 78.723404
 
 ["FIRMWAREEXE.0x0006fd5c".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "a7d31864f228b76a8f8bd45023b5a68f19002593d1c44b65a3d8db0e54591b14"
 reference_size = "280"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225158,7 +225158,7 @@ module = "FIRMWAREEXE"
 va = "0x6fd5c"
 context_hash = ""
 defines = "(none)"
-input_hash = "a7af7087125d7b9f5e8429f3f7a7758087a141deef12e89cff36bf5360960097"
+input_hash = "b22a593dc113bedda7fbf3c5d3be4c87e9df99dc48f019b65e61e3a24835c043"
 aligned_pairs = 74
 target_instructions = 94
 candidate_instructions = 94
@@ -225166,7 +225166,7 @@ hunks = 18
 similarity = 78.723404
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00178720"]
 size = 102
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225178,10 +225178,10 @@ status = "RELOC"
 similarity = 68.571428
 
 ["FIRMWAREEXE.0x00178720".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "d89c47b1c8c6749d49be2af4562c4f1a1c5110bac958a7fee587c926e070001a"
 reference_size = "102"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225189,7 +225189,7 @@ module = "FIRMWAREEXE"
 va = "0x178720"
 context_hash = ""
 defines = "(none)"
-input_hash = "c9f5acb02cefc0cb24050390039194680272fc039570cae31307ab2a16e42252"
+input_hash = "ae702cdf0496fd62db96442a732ce4fee64e334edc31a8e9d27e45934dc1395d"
 aligned_pairs = 24
 target_instructions = 35
 candidate_instructions = 35
@@ -225197,7 +225197,7 @@ hunks = 7
 similarity = 68.571428
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00178788"]
 size = 102
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225209,10 +225209,10 @@ status = "RELOC"
 similarity = 68.571428
 
 ["FIRMWAREEXE.0x00178788".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "2b8c92056a7baf39f64978d168804f336ce4eea992d098fd029d699da52e9ee9"
 reference_size = "102"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225220,7 +225220,7 @@ module = "FIRMWAREEXE"
 va = "0x178788"
 context_hash = ""
 defines = "(none)"
-input_hash = "67e94442a7d49bbbd5ba65a4708dc1f85665f355c7dbd73d224a4446125c8de6"
+input_hash = "fa9d7c00f460c4cc1d5dc6ee1fe658391273e2a3e73365daba28bbcea7ea8ad2"
 aligned_pairs = 24
 target_instructions = 35
 candidate_instructions = 35
@@ -225228,7 +225228,7 @@ hunks = 7
 similarity = 68.571428
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000dc690"]
 size = 192
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225240,10 +225240,10 @@ status = "RELOC"
 similarity = 83.823529
 
 ["FIRMWAREEXE.0x000dc690".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "a820eef8b1dc3536855c46084122357b933e0837d61b77206b49b47362f7f0bc"
 reference_size = "192"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225251,7 +225251,7 @@ module = "FIRMWAREEXE"
 va = "0xdc690"
 context_hash = ""
 defines = "(none)"
-input_hash = "c2c9e8b2544b4569239d1108391770a20e12c65a62c038d1ad85f69724e8ab5e"
+input_hash = "28573c846dcd50199013dc2bd8d5659c23cb192eb3f281575012bf476f3c4430"
 aligned_pairs = 57
 target_instructions = 68
 candidate_instructions = 68
@@ -225259,7 +225259,7 @@ hunks = 9
 similarity = 83.823529
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x0016cdcc"]
 size = 112
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225271,10 +225271,10 @@ status = "RELOC"
 similarity = 77.777777
 
 ["FIRMWAREEXE.0x0016cdcc".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "b3167a564479d64981f1c21bb6d379e0b28d840db9c2b311b60085a33fa62a7c"
 reference_size = "112"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225282,7 +225282,7 @@ module = "FIRMWAREEXE"
 va = "0x16cdcc"
 context_hash = ""
 defines = "(none)"
-input_hash = "e637592c0a0889c14f07ef769e172d604be51b4329c70155d28d407cb860c644"
+input_hash = "f528dd8471288161b766cb60347c0d918865b7741721116ce0002391bd6438f0"
 aligned_pairs = 28
 target_instructions = 36
 candidate_instructions = 36
@@ -225290,7 +225290,7 @@ hunks = 6
 similarity = 77.777777
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x0016ce3c"]
 size = 176
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225302,10 +225302,10 @@ status = "RELOC"
 similarity = 70.689655
 
 ["FIRMWAREEXE.0x0016ce3c".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "49813b93c844ebe2b5e0cb182e6c376e824506ba0112dd3e3af92fc6f163f011"
 reference_size = "176"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225313,7 +225313,7 @@ module = "FIRMWAREEXE"
 va = "0x16ce3c"
 context_hash = ""
 defines = "(none)"
-input_hash = "54fcf76131b886f2bf07263ed4933f04e641a739ea8d34d3c839ed75408111b9"
+input_hash = "e9964b7eaffc8afd9d22577ad1c518a5379faade24a62ca1ffc75fa4d765728d"
 aligned_pairs = 41
 target_instructions = 58
 candidate_instructions = 58
@@ -225321,7 +225321,7 @@ hunks = 14
 similarity = 70.689655
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x0016ceec"]
 size = 244
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225333,10 +225333,10 @@ status = "RELOC"
 similarity = 91.489361
 
 ["FIRMWAREEXE.0x0016ceec".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "c922daa3e479344638636e2a8eec2e171690b8fb2a2be04f243587537b51f9ad"
 reference_size = "244"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225344,7 +225344,7 @@ module = "FIRMWAREEXE"
 va = "0x16ceec"
 context_hash = ""
 defines = "(none)"
-input_hash = "c5a9b508226a2cbc65cd6905e41e3092d289f444ef58b1a8fd0a59feed2a12d8"
+input_hash = "d2251a920cc56e48f7ce09c203f189558c7c7fc8a131ac5a2f076dc539c21833"
 aligned_pairs = 86
 target_instructions = 94
 candidate_instructions = 94
@@ -225352,7 +225352,7 @@ hunks = 7
 similarity = 91.489361
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x0016d034"]
 size = 114
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225364,10 +225364,10 @@ status = "RELOC"
 similarity = 83.72093
 
 ["FIRMWAREEXE.0x0016d034".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "129511c2362694016ab4174ca1bb74e0c07287138c3958f3d3296e46937bc066"
 reference_size = "114"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225375,7 +225375,7 @@ module = "FIRMWAREEXE"
 va = "0x16d034"
 context_hash = ""
 defines = "(none)"
-input_hash = "10b2818e1b0403196679333c96731004bf1f9f118b27dbc527b4379e6203a24d"
+input_hash = "87ff350d69b5a8347a7d1facf3617fa3c76d9c8a64fc8d75eaf741ea60ab3f7e"
 aligned_pairs = 36
 target_instructions = 43
 candidate_instructions = 43
@@ -225383,7 +225383,7 @@ hunks = 6
 similarity = 83.72093
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x0017251c"]
 size = 194
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225395,10 +225395,10 @@ status = "RELOC"
 similarity = 80.555555
 
 ["FIRMWAREEXE.0x0017251c".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "c3e9beeeff8f23c4374be2cd0a09f9a13b4316ad1d8840cf0c66bbe008f7de8a"
 reference_size = "194"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225406,7 +225406,7 @@ module = "FIRMWAREEXE"
 va = "0x17251c"
 context_hash = ""
 defines = "(none)"
-input_hash = "6d52c003876157024fd4684252b65843c1288f6747ab733b1a4bd29c56070c4d"
+input_hash = "6eb19e81d736da31004a0fac1d3e8eb793dcd43ea25e28176d00c65f593b75c7"
 aligned_pairs = 58
 target_instructions = 72
 candidate_instructions = 72
@@ -225414,7 +225414,7 @@ hunks = 10
 similarity = 80.555555
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x001725e4"]
 size = 194
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225426,10 +225426,10 @@ status = "RELOC"
 similarity = 80.555555
 
 ["FIRMWAREEXE.0x001725e4".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "a6e3e9b34311894de8829ca892a5e8448f2883a1660b076e69a42315785ac8fd"
 reference_size = "194"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225437,7 +225437,7 @@ module = "FIRMWAREEXE"
 va = "0x1725e4"
 context_hash = ""
 defines = "(none)"
-input_hash = "32065c3507bfe1ed9a9b05ce3780d4b18916919e59a3d5949eafcfe2ac2f57a6"
+input_hash = "4688786d1ead133d4b4a46b54496c5a82d9ed4d4e9db0cf516f35bd4d80dfad9"
 aligned_pairs = 58
 target_instructions = 72
 candidate_instructions = 72
@@ -225445,7 +225445,7 @@ hunks = 9
 similarity = 80.555555
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x0012f0b4"]
 size = 84
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225457,10 +225457,10 @@ status = "RELOC"
 similarity = 67.857142
 
 ["FIRMWAREEXE.0x0012f0b4".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "c45c91359e731d1cbbffe72782ebbc21daf4070b05a63483444a2ba228d64f30"
 reference_size = "84"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225468,7 +225468,7 @@ module = "FIRMWAREEXE"
 va = "0x12f0b4"
 context_hash = ""
 defines = "(none)"
-input_hash = "f98c9dcad5d6577685dfb8e60988e6c0606182b65db5c4835862c6c18704c765"
+input_hash = "7953a2da9b0996b42693ea632a7ba9058f3fff142bc83bb922e9a1065bab57f3"
 aligned_pairs = 19
 target_instructions = 28
 candidate_instructions = 28
@@ -225476,7 +225476,7 @@ hunks = 8
 similarity = 67.857142
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00130ab0"]
 size = 84
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225488,10 +225488,10 @@ status = "RELOC"
 similarity = 67.857142
 
 ["FIRMWAREEXE.0x00130ab0".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "274e380c00a32da3bb9451bc9096b54d1ea6b3c06126d26cd117662b1fded5f3"
 reference_size = "84"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225499,7 +225499,7 @@ module = "FIRMWAREEXE"
 va = "0x130ab0"
 context_hash = ""
 defines = "(none)"
-input_hash = "11276af0a27c4cbe892ab0513da5f53c0d06617d4f6624f221f0550d5b99d37b"
+input_hash = "520899d302c0b3b236be1e30b42f15d02fe417f080a774005ba2fc8b3bf5d765"
 aligned_pairs = 19
 target_instructions = 28
 candidate_instructions = 28
@@ -225507,7 +225507,7 @@ hunks = 8
 similarity = 67.857142
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00130b04"]
 size = 84
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225519,10 +225519,10 @@ status = "RELOC"
 similarity = 67.857142
 
 ["FIRMWAREEXE.0x00130b04".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "025b3452fbc85f4cca03ff95dc7b7158f4210d82619e21f7f322b6714ca97063"
 reference_size = "84"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225530,7 +225530,7 @@ module = "FIRMWAREEXE"
 va = "0x130b04"
 context_hash = ""
 defines = "(none)"
-input_hash = "3a5605dadcff3ceb34455a11f1feb86c19f2264a570b51477a2702944c7747da"
+input_hash = "110b0bdeb8bc0a63c40bc9e1186bc00cc95e2a53418dcc2869e61648e5c8f851"
 aligned_pairs = 19
 target_instructions = 28
 candidate_instructions = 28
@@ -225538,7 +225538,7 @@ hunks = 8
 similarity = 67.857142
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00131468"]
 size = 208
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225550,10 +225550,10 @@ status = "RELOC"
 similarity = 81.333333
 
 ["FIRMWAREEXE.0x00131468".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "913e453b55add0288dffc757e2af3482eea83818efeaf2715e45f0f17eb2e6b0"
 reference_size = "208"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225561,7 +225561,7 @@ module = "FIRMWAREEXE"
 va = "0x131468"
 context_hash = ""
 defines = "(none)"
-input_hash = "1892bad5365d8091f197493f72640dba80768f6d5bd17d038a5f495ed2240825"
+input_hash = "caa3cec89c4116743725bf504764475e71f2ec9679a256be3c2fec5235c23be2"
 aligned_pairs = 61
 target_instructions = 75
 candidate_instructions = 75
@@ -225569,7 +225569,7 @@ hunks = 10
 similarity = 81.333333
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00131538"]
 size = 208
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225581,10 +225581,10 @@ status = "RELOC"
 similarity = 81.333333
 
 ["FIRMWAREEXE.0x00131538".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "836a2191b0088e570a6dde610f2ef4c3f225340a9076126580cb9d6bf96574f3"
 reference_size = "208"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225592,7 +225592,7 @@ module = "FIRMWAREEXE"
 va = "0x131538"
 context_hash = ""
 defines = "(none)"
-input_hash = "1deaaf42a31b809012ffd6f8ceb5986ef058b357327e483f65ae17c0c77e6ed6"
+input_hash = "4f9745cf4143d9b1b1e19185b5a38d98e4651555321f1a6ce7d1887e508cfb9b"
 aligned_pairs = 61
 target_instructions = 75
 candidate_instructions = 75
@@ -225600,7 +225600,7 @@ hunks = 10
 similarity = 81.333333
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00131df4"]
 size = 110
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225612,10 +225612,10 @@ status = "RELOC"
 similarity = 87.804878
 
 ["FIRMWAREEXE.0x00131df4".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "86a289cc4d405ffeff9f5d845ee90eec56ee755dd19cc17608edbf473c5f2f64"
 reference_size = "110"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225623,7 +225623,7 @@ module = "FIRMWAREEXE"
 va = "0x131df4"
 context_hash = ""
 defines = "(none)"
-input_hash = "d6db5ddeb32b8d882e69022863a02399894d9e5a1b5b9f17b330604c67a633b4"
+input_hash = "cafdb64d964dddf1076cf3eac2913206732b371715ae0b606eb3d2a332c9002d"
 aligned_pairs = 36
 target_instructions = 41
 candidate_instructions = 41
@@ -225631,7 +225631,7 @@ hunks = 5
 similarity = 87.804878
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x001d58e0"]
 size = 130
 file = "src/firmwareexe/ff_batch11_print_wifi.cpp"
@@ -225643,10 +225643,10 @@ status = "RELOC"
 similarity = 91.836734
 
 ["FIRMWAREEXE.0x001d58e0".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "3b03aa4bf921253c05b9eee8c4815b2d3de2c2001c9153f89407c29289ea82a0"
 reference_size = "130"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -225654,7 +225654,7 @@ module = "FIRMWAREEXE"
 va = "0x1d58e0"
 context_hash = ""
 defines = "(none)"
-input_hash = "f44cbb8f3dd77843424aba79fc0893990ae6fd6c29885c3898ac7a120f9c58bc"
+input_hash = "3c88c42f8bf686133043168c8befa6f45776aa9398ca97553d0c77136f2d7537"
 aligned_pairs = 45
 target_instructions = 49
 candidate_instructions = 49
@@ -225662,7 +225662,7 @@ hunks = 4
 similarity = 91.836734
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00044968"]
 size = 116
 file = "src/firmwareexe/ff_batch11_mainwindow.cpp"
@@ -228958,10 +228958,10 @@ status = "RELOC"
 similarity = 89.743589
 
 ["FIRMWAREEXE.0x000dc54c".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "b493e844e902904652f0e58700da3a1925599daea1621e25f1e35d37611edb65"
 reference_size = "226"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -228969,7 +228969,7 @@ module = "FIRMWAREEXE"
 va = "0xdc54c"
 context_hash = ""
 defines = "(none)"
-input_hash = "aaeb409d0cf1280f9f1b363d04398a18514761b4bad2df342bf8544ac6a179f0"
+input_hash = "ad9e1d570a5473fe5be831113f9432ee1bc7a96ce28aaa77ad6f67095ba4211d"
 aligned_pairs = 70
 target_instructions = 78
 candidate_instructions = 78
@@ -228977,7 +228977,7 @@ hunks = 7
 similarity = 89.743589
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 
 [["FIRMWAREEXE.0x000dc54c".status_history]]
 old_status = "NEAR_MATCHING"
@@ -229517,10 +229517,10 @@ updated_by = "test"
 updated_at = "2026-12-13T16:57:42+00:00"
 
 ["FIRMWAREEXE.0x0006a5ec".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "9293dcaac7a0985f3c4bffc97af145636d85456c2f2e46c9bb215bda55af41db"
 reference_size = "272"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -229528,7 +229528,7 @@ module = "FIRMWAREEXE"
 va = "0x6a5ec"
 context_hash = ""
 defines = "(none)"
-input_hash = "48b438decf08287d7bce80382d2d5f31d0a3cc253299676bbb1fd221b653b82d"
+input_hash = "3a1ec82d65511e506bf56dc0f78331ccec0807e207f2071f3ae9de529c17d9a2"
 aligned_pairs = 73
 target_instructions = 97
 candidate_instructions = 97
@@ -229536,7 +229536,7 @@ hunks = 19
 similarity = 75.257731
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x0006a4a4"]
 size = 328
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -229546,10 +229546,10 @@ updated_by = "test"
 updated_at = "2026-12-13T16:57:42+00:00"
 
 ["FIRMWAREEXE.0x0006a4a4".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "f9adf8b304bc0993f95f9b602cd5e4bbea0a1d44ca0106ec5ed5744ebc4f625e"
 reference_size = "328"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -229557,7 +229557,7 @@ module = "FIRMWAREEXE"
 va = "0x6a4a4"
 context_hash = ""
 defines = "(none)"
-input_hash = "d938c11df3e5aeca690fc46f10ee96ed1f8a3ea42abd387ce2f2ee68746715e5"
+input_hash = "0efe29ef7a91e2411865e7eeabc24f8bef00850a9651beb33907cbe1a91da3f8"
 aligned_pairs = 87
 target_instructions = 115
 candidate_instructions = 115
@@ -229565,7 +229565,7 @@ hunks = 22
 similarity = 75.652173
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000df9fc"]
 size = 94
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -229575,10 +229575,10 @@ updated_by = "test"
 updated_at = "2026-12-13T16:57:42+00:00"
 
 ["FIRMWAREEXE.0x000df9fc".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "c912a2dd099490caf9cb98119633a177056e9d9f65092d9cc9411209fc85b34a"
 reference_size = "94"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -229586,7 +229586,7 @@ module = "FIRMWAREEXE"
 va = "0xdf9fc"
 context_hash = ""
 defines = "(none)"
-input_hash = "5c54d6972ccdd5d27faa188b1f220026159774a820651e2ed7dd14b64437bd04"
+input_hash = "b19f013cfb9188b1f1a4649b7e98ece77c9d7cca1f21dd760b52873888d7ecc9"
 aligned_pairs = 32
 target_instructions = 39
 candidate_instructions = 39
@@ -229594,7 +229594,7 @@ hunks = 5
 similarity = 82.051282
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000dc78c"]
 size = 168
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -229604,10 +229604,10 @@ updated_by = "test"
 updated_at = "2026-12-13T16:57:42+00:00"
 
 ["FIRMWAREEXE.0x000dc78c".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "88fd188443de0294d39f2330b7f62159fe01557839bcbecbf39dcba8f11d2afb"
 reference_size = "168"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -229615,7 +229615,7 @@ module = "FIRMWAREEXE"
 va = "0xdc78c"
 context_hash = ""
 defines = "(none)"
-input_hash = "cd80a3959723488b1de822046b29c9ea88a19b3de42b04e662ce22253d28747b"
+input_hash = "8c581ee06ea2b59622df3bfc2752be5c509ddd54e2e045daac1d3c7391e73fd5"
 aligned_pairs = 65
 target_instructions = 74
 candidate_instructions = 74
@@ -229623,7 +229623,7 @@ hunks = 7
 similarity = 87.837837
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x00135670"]
 size = 316
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -229633,10 +229633,10 @@ updated_by = "test"
 updated_at = "2026-12-13T16:57:42+00:00"
 
 ["FIRMWAREEXE.0x00135670".verification]
-source_hash = "64360379791563d0cc22a1359897e042a5b3649cb0bedf808982550ceec9c52a"
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
 reference_hash = "fe444204428a28a161a321a65a6f424ec6ecd90b472e7a1d5cd68127beb93896"
 reference_size = "316"
-headers_hash = "5be8f2653ea7f09b55a8667b7586cfe9e24266a3e6ed8286aa56e254cd62fc08"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
@@ -229644,7 +229644,7 @@ module = "FIRMWAREEXE"
 va = "0x135670"
 context_hash = ""
 defines = "(none)"
-input_hash = "9fbef0d3438ba9ec12fe66095422de44d2b6edb4d2f54208eaac53f841f98646"
+input_hash = "0761cf9edced5e24a889e288f14163bce77d1139d31593d541ac930216314f46"
 aligned_pairs = 85
 target_instructions = 114
 candidate_instructions = 114
@@ -229652,7 +229652,7 @@ hunks = 24
 similarity = 74.561403
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T16:57:42+00:00"
+measured_at = "2026-12-14T19:18:00+00:00"
 ["FIRMWAREEXE.0x000d2a5c"]
 size = 82
 status = "RELOC"
@@ -244152,3 +244152,69 @@ old_status = "SIZE_MISMATCH"
 new_status = "RELOC"
 changed_at = "2026-12-14T19:02:42.727903+00:00"
 updated_by = "test"
+
+["FIRMWAREEXE.0x00269b94"]
+size = 756
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
+status = "RELOC"
+similarity = 86.090225
+updated_by = "test"
+updated_at = "2026-12-14T19:16:03+00:00"
+
+["FIRMWAREEXE.0x00269b94".verification]
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
+reference_hash = "9da231109e8e5c701c1932814edc9a3dff18145dd1bfcfe9a640f799b8d28204"
+reference_size = "756"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
+module = "FIRMWAREEXE"
+va = "0x269b94"
+context_hash = ""
+defines = "(none)"
+input_hash = "23e381170adf8a86c714d3412760d8e504a0d63c58e56f3b70665bf6be6386fe"
+aligned_pairs = 229
+target_instructions = 266
+candidate_instructions = 266
+hunks = 36
+similarity = 86.090225
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T19:18:00+00:00"
+
+[["FIRMWAREEXE.0x00269b94".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T19:16:03.044919+00:00"
+updated_by = "test"
+
+["FIRMWAREEXE.0x0026ba1c"]
+size = 1774
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
+status = "RELOC"
+similarity = 88.325652
+updated_by = "test"
+updated_at = "2026-12-14T19:18:00+00:00"
+
+["FIRMWAREEXE.0x0026ba1c".verification]
+source_hash = "0abe64d387e8e306092bc5cb1005341bd988a7abb6888c81f2f0cd0bdd6f5cea"
+reference_hash = "6b005de4f3f745955ea8907b1c6a182d64cb800cae58b422f30b92a4afc81bec"
+reference_size = "1774"
+headers_hash = "9af7c3d83c6d00ec181119b5e4cb7bdbb463030f372e1040e2b917315f1dd759"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
+module = "FIRMWAREEXE"
+va = "0x26ba1c"
+context_hash = ""
+defines = "(none)"
+input_hash = "dc17b537b5fd496ef1fbf7fe42af515e93df917d6033902a6a4ae13282f228d6"
+aligned_pairs = 575
+target_instructions = 651
+candidate_instructions = 651
+hunks = 60
+similarity = 88.325652
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T19:18:00+00:00"

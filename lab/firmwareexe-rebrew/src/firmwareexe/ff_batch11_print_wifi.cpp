@@ -207,6 +207,20 @@ public:
     std::list<wifi_ap_t> m_scanResult;// +0x34
 
     void getScanResult(std::list<wifi_ap_t> &result);
+    void evt_wificonnecting(QString _t1);
+    void evt_wificonnect_success(QString _t1);
+    void evt_wificonnect_failed(QString _t1);
+    void evt_wifidisconnect(QString _t1);
+    void evt_delay_start();
+    void emitScanFinished(int _t1);
+    void sigWifiNoNet(bool _t1);
+    void send_evt_wificonnecting(QString);
+    void send_evt_wificonnect_success(QString);
+    void send_evt_wificonnect_failed(QString);
+    void send_evt_wifidisconnect(QString);
+    void send_evt_delay_start();
+    void slt_dhcp_check();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
 } // namespace WIFINAMESPACE
@@ -299,6 +313,69 @@ void WIFINAMESPACE::Wifi::getScanResult(std::list<WIFINAMESPACE::wifi_ap_t> &res
 {
     QMutexLocker locker(&m_mutex);
     result = m_scanResult;
+}
+
+// Signal emitter bodies (moc_Wifi.cpp, unanchored here: owned by
+// moc_ui_signals.cpp; defined in this TU so -O2 inlines the
+// activate() call into qt_static_metacall as in firmwareExe).
+void WIFINAMESPACE::Wifi::evt_wificonnecting(QString _t1)
+{
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
+    QMetaObject::activate(this, &staticMetaObject, 0, _a);
+}
+void WIFINAMESPACE::Wifi::evt_wificonnect_success(QString _t1)
+{
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
+    QMetaObject::activate(this, &staticMetaObject, 1, _a);
+}
+void WIFINAMESPACE::Wifi::evt_wificonnect_failed(QString _t1)
+{
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
+    QMetaObject::activate(this, &staticMetaObject, 2, _a);
+}
+void WIFINAMESPACE::Wifi::evt_wifidisconnect(QString _t1)
+{
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
+    QMetaObject::activate(this, &staticMetaObject, 3, _a);
+}
+void WIFINAMESPACE::Wifi::evt_delay_start()
+{
+    QMetaObject::activate(this, &staticMetaObject, 4, 0);
+}
+void WIFINAMESPACE::Wifi::emitScanFinished(int _t1)
+{
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
+    QMetaObject::activate(this, &staticMetaObject, 5, _a);
+}
+void WIFINAMESPACE::Wifi::sigWifiNoNet(bool _t1)
+{
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
+    QMetaObject::activate(this, &staticMetaObject, 6, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00269b94
+// SYMBOL: _ZN13WIFINAMESPACE4Wifi18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void WIFINAMESPACE::Wifi::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        Wifi *_t = static_cast<Wifi *>(_o);
+        switch (_id) {
+        case 0: _t->evt_wificonnecting((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 1: _t->evt_wificonnect_success((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 2: _t->evt_wificonnect_failed((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 3: _t->evt_wifidisconnect((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 4: _t->evt_delay_start(); break;
+        case 5: _t->emitScanFinished((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 6: _t->sigWifiNoNet((*reinterpret_cast< bool(*)>(_a[1]))); break;
+        case 7: _t->send_evt_wificonnecting((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 8: _t->send_evt_wificonnect_success((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 9: _t->send_evt_wificonnect_failed((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 10: _t->send_evt_wifidisconnect((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 11: _t->send_evt_delay_start(); break;
+        case 12: _t->slt_dhcp_check(); break;
+        default: ;
+        }
+    }
 }
 
 // ============================================================
@@ -1270,6 +1347,8 @@ struct Ui_Print {
 };
 
 
+enum ExtruderType { EXTRUDER_LEFT = 0 };
+
 class Print : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -1334,6 +1413,93 @@ public:
     void on_infoAdm_clicked();
     void on_exclude_clicked();
     void slot_beforeM114(QString file);
+    void beforeM114(QString _t1);
+    void endM114(QString _t1);
+    void setM114(QString _t1);
+    void closeDataWidget();
+    void noFilament(ExtruderType _t1);
+    void sig_autoCalibrationComplete();
+    void printPauseToMain();
+    void printBuildToMain();
+    void setMainWindowButtonEnable(bool _t1, bool _t2, bool _t3, bool _t4, bool _t5, bool _t6);
+    void sig_preparationFinished();
+    void sig_endUncompress(int _t1);
+    void showPrintProgress(float, bool);
+    void homePrintLayer(int);
+    void homePrintRealSpeed(int);
+    void homePrintPause();
+    void homePrintStartSendGcode();
+    void homeGcodeLoadedDoRecoveryExclude();
+    void homePrintPauseFinish();
+    void homePrintResume();
+    void homePrintResumeFinish(bool);
+    void homePrintCancel();
+    void homePrintCompleted();
+    void homePrintHappendError();
+    void clearLevelPrintData();
+    void filamentTotalCount(float);
+    void printCompleteConfirm();
+    void printCompleteNext();
+    void printCompleteClose();
+    void getTempValue(int);
+    void doAutoCalibrationComplete();
+    void delayPauseStatus();
+    void delayResumeStatus();
+    void doCoolLeftFanValue(float);
+    void doCoolRightFanValue(float);
+    void doChamberFanValue(float);
+    void doClearFanValue(float);
+    void updateExcludeList(QList<EXCLUDE_OBJECT>);
+    void doAppExcludeObjects(std::string);
+    void doEndUncompress(int);
+    void doPrintFileDetailMsg();
+    void completeDialogNext();
+    void completeDialogClose();
+    void cancelDialogClose();
+    void doOpenRecoveryProgressDialog(int);
+    void doCloseRecoveryProgressDialog();
+    void getRecoveryProgress();
+    void doAppPrintAction(std::string);
+    void doPrintStateClear(std::string);
+    void doCancelPrint();
+    void doFlashPrintSetSpeed(int);
+    void on_stop_clicked();
+    void preStartPrint();
+    void preHeatingPrint();
+    void preHeatingPrintDo();
+    void hideDataWidget();
+    void resetZcheck(bool, bool, bool);
+    void slot_preparationFinished();
+    void startPrint();
+    void delayStartPrint();
+    void getTemperature();
+    void on_pause_clicked();
+    void on_resume_clicked();
+    void on_detail_clicked();
+    void on_speedDec_clicked();
+    void on_speedInc_clicked();
+    void on_zDec_clicked();
+    void on_zInc_clicked();
+    void initWidget();
+    void showBedMeshInfo(QString);
+    void slot_endM114(QString);
+    void slot_setM114(QString);
+    void slot_closeDataWidget();
+    void on_dataCancel_clicked();
+    void on_dataReply_clicked();
+    void doNoFilament(ExtruderType);
+    void on_extruderL_clicked();
+    void on_platform_clicked();
+    void printCompletedPowerOff();
+    void on_coolRightFanDec_clicked();
+    void on_coolRightFanInc_clicked();
+    void on_chamberDec_clicked();
+    void on_chamberInc_clicked();
+    void on_back_clicked();
+    void on_led_clicked();
+    void on_extruderAdm_clicked();
+    void on_platformAdm_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 // Offset pins (mirrors print_ui.cpp Print pins; real QDialog base).
 typedef char PrintPW_ui_at_0x2c[__builtin_offsetof(Print, ui) == 0x2c ? 1 : -1];
@@ -1460,4 +1626,163 @@ void _keep_unlock_inline(QMutex &m, std::string &a, const std::string &b)
 {
     QMutexLocker locker(&m);
     a = b;
+}
+
+// Signal emitter bodies (moc_print.cpp, unanchored here: owned by
+// print_ui.cpp; defined so -O2 inlines activate() into
+// qt_static_metacall as in firmwareExe).
+void Print::beforeM114(QString _t1)
+{
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
+    QMetaObject::activate(this, &staticMetaObject, 0, _a);
+}
+void Print::endM114(QString _t1)
+{
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
+    QMetaObject::activate(this, &staticMetaObject, 1, _a);
+}
+void Print::setM114(QString _t1)
+{
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
+    QMetaObject::activate(this, &staticMetaObject, 2, _a);
+}
+void Print::closeDataWidget()
+{
+    QMetaObject::activate(this, &staticMetaObject, 3, 0);
+}
+void Print::noFilament(ExtruderType _t1)
+{
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
+    QMetaObject::activate(this, &staticMetaObject, 4, _a);
+}
+void Print::sig_autoCalibrationComplete()
+{
+    QMetaObject::activate(this, &staticMetaObject, 5, 0);
+}
+void Print::printPauseToMain()
+{
+    QMetaObject::activate(this, &staticMetaObject, 6, 0);
+}
+void Print::printBuildToMain()
+{
+    QMetaObject::activate(this, &staticMetaObject, 7, 0);
+}
+void Print::setMainWindowButtonEnable(bool _t1, bool _t2, bool _t3, bool _t4, bool _t5, bool _t6)
+{
+    void *_a[] = { 0, static_cast<void*>(&_t1), static_cast<void*>(&_t2), static_cast<void*>(&_t3), static_cast<void*>(&_t4), static_cast<void*>(&_t5), static_cast<void*>(&_t6) };
+    QMetaObject::activate(this, &staticMetaObject, 8, _a);
+}
+void Print::sig_preparationFinished()
+{
+    QMetaObject::activate(this, &staticMetaObject, 9, 0);
+}
+void Print::sig_endUncompress(int _t1)
+{
+    void *_a[] = { 0, static_cast<void*>(&_t1) };
+    QMetaObject::activate(this, &staticMetaObject, 10, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026ba1c
+// SYMBOL: _ZN5Print18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void Print::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        Print *_t = static_cast<Print *>(_o);
+        switch (_id) {
+        case 0: _t->beforeM114((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 1: _t->endM114((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 2: _t->setM114((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 3: _t->closeDataWidget(); break;
+        case 4: _t->noFilament((*reinterpret_cast< ExtruderType(*)>(_a[1]))); break;
+        case 5: _t->sig_autoCalibrationComplete(); break;
+        case 6: _t->printPauseToMain(); break;
+        case 7: _t->printBuildToMain(); break;
+        case 8: _t->setMainWindowButtonEnable((*reinterpret_cast< bool(*)>(_a[1])), (*reinterpret_cast< bool(*)>(_a[2])), (*reinterpret_cast< bool(*)>(_a[3])), (*reinterpret_cast< bool(*)>(_a[4])), (*reinterpret_cast< bool(*)>(_a[5])), (*reinterpret_cast< bool(*)>(_a[6]))); break;
+        case 9: _t->sig_preparationFinished(); break;
+        case 10: _t->sig_endUncompress((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 11: _t->showPrintProgress((*reinterpret_cast< float(*)>(_a[1])), (*reinterpret_cast< bool(*)>(_a[2]))); break;
+        case 12: _t->homePrintLayer((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 13: _t->homePrintRealSpeed((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 14: _t->homePrintPause(); break;
+        case 15: _t->homePrintStartSendGcode(); break;
+        case 16: _t->homeGcodeLoadedDoRecoveryExclude(); break;
+        case 17: _t->homePrintPauseFinish(); break;
+        case 18: _t->homePrintResume(); break;
+        case 19: _t->homePrintResumeFinish((*reinterpret_cast< bool(*)>(_a[1]))); break;
+        case 20: _t->homePrintCancel(); break;
+        case 21: _t->homePrintCompleted(); break;
+        case 22: _t->homePrintHappendError(); break;
+        case 23: _t->clearLevelPrintData(); break;
+        case 24: _t->filamentTotalCount((*reinterpret_cast< float(*)>(_a[1]))); break;
+        case 25: _t->printCompleteConfirm(); break;
+        case 26: _t->printCompleteNext(); break;
+        case 27: _t->printCompleteClose(); break;
+        case 28: _t->homePrintRightExtruder(); break;
+        case 29: _t->homePrintLeftExtruder(); break;
+        case 30: _t->getTempValue((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 31: _t->doAutoCalibrationComplete(); break;
+        case 32: _t->delayPauseStatus(); break;
+        case 33: _t->delayResumeStatus(); break;
+        case 34: _t->doTranslationLabel(); break;
+        case 35: _t->doCoolLeftFanValue((*reinterpret_cast< float(*)>(_a[1]))); break;
+        case 36: _t->doCoolRightFanValue((*reinterpret_cast< float(*)>(_a[1]))); break;
+        case 37: _t->doChamberFanValue((*reinterpret_cast< float(*)>(_a[1]))); break;
+        case 38: _t->doClearFanValue((*reinterpret_cast< float(*)>(_a[1]))); break;
+        case 39: _t->updateExcludeList((*reinterpret_cast< QList<EXCLUDE_OBJECT>(*)>(_a[1]))); break;
+        case 40: _t->doAppExcludeObjects((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 41: _t->doEndUncompress((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 42: _t->doPrintFileDetailMsg(); break;
+        case 43: _t->completeDialogNext(); break;
+        case 44: _t->completeDialogClose(); break;
+        case 45: _t->cancelDialogClose(); break;
+        case 46: _t->doOpenRecoveryProgressDialog((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 47: _t->doCloseRecoveryProgressDialog(); break;
+        case 48: _t->getRecoveryProgress(); break;
+        case 49: _t->doAppPrintAction((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 50: _t->doPrintStateClear((*reinterpret_cast< std::string(*)>(_a[1]))); break;
+        case 51: _t->doCancelPrint(); break;
+        case 52: _t->doFlashPrintSetSpeed((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 53: _t->on_stop_clicked(); break;
+        case 54: _t->preStartPrint(); break;
+        case 55: _t->preHeatingPrint(); break;
+        case 56: _t->preHeatingPrintDo(); break;
+        case 57: _t->hideDataWidget(); break;
+        case 58: _t->resetZcheck((*reinterpret_cast< bool(*)>(_a[1])), (*reinterpret_cast< bool(*)>(_a[2])), (*reinterpret_cast< bool(*)>(_a[3]))); break;
+        case 59: _t->slot_preparationFinished(); break;
+        case 60: _t->startPrint(); break;
+        case 61: _t->delayStartPrint(); break;
+        case 62: _t->getTemperature(); break;
+        case 63: _t->on_pause_clicked(); break;
+        case 64: _t->on_resume_clicked(); break;
+        case 65: _t->on_detail_clicked(); break;
+        case 66: _t->on_speedDec_clicked(); break;
+        case 67: _t->on_speedInc_clicked(); break;
+        case 68: _t->on_zDec_clicked(); break;
+        case 69: _t->on_zInc_clicked(); break;
+        case 70: _t->initWidget(); break;
+        case 71: _t->showBedMeshInfo((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 72: _t->slot_beforeM114((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 73: _t->slot_endM114((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 74: _t->slot_setM114((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 75: _t->slot_closeDataWidget(); break;
+        case 76: _t->on_dataCancel_clicked(); break;
+        case 77: _t->on_dataReply_clicked(); break;
+        case 78: _t->doNoFilament((*reinterpret_cast< ExtruderType(*)>(_a[1]))); break;
+        case 79: _t->on_extruderL_clicked(); break;
+        case 80: _t->on_platform_clicked(); break;
+        case 81: _t->printCompletedPowerOff(); break;
+        case 82: _t->on_coolRightFanDec_clicked(); break;
+        case 83: _t->on_coolRightFanInc_clicked(); break;
+        case 84: _t->on_chamberDec_clicked(); break;
+        case 85: _t->on_chamberInc_clicked(); break;
+        case 86: _t->on_back_clicked(); break;
+        case 87: _t->on_info_clicked(); break;
+        case 88: _t->on_led_clicked(); break;
+        case 89: _t->on_infoAdm_clicked(); break;
+        case 90: _t->on_extruderAdm_clicked(); break;
+        case 91: _t->on_platformAdm_clicked(); break;
+        case 92: _t->on_exclude_clicked(); break;
+        default: ;
+        }
+    }
 }
