@@ -380,7 +380,7 @@ public:
 // CameraRun 0x000f8378, ClientAPI 0x001508a8..0x00150914 (cont.)
 // UpdateMainDialog 0x00183284, GuiderLevelPrint 0x001906e4..0x001916a8,
 // MachineInfo/ChangeFilament 0x0019d65c..0x001a69fc,
-// GlobalApplication 0x001a9cf4, AppClient 0x001b1dbc..0x001b9ae4.
+// GlobalApplication 0x001a9cf4, AppClient 0x001b1dbc..0x001c0040.
 // Original per-class TUs: machineinfo.cpp, guiderlevelprint.cpp,
 // appclient.cpp, update_main_dialog.cpp (moc in ff_batch9_moc* TUs).
 
