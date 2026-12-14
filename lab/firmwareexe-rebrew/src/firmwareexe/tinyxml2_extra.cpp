@@ -523,6 +523,9 @@ public:
 };
 
 // --- XMLNode methods ---
+// Weak copies at 0x00315a30/0x00315a4c also appear in the
+// OssClientImpl TU; kept here in strict VA order (see TU header).
+// Main XMLNode run at 0x0034ad70.. below.
 
 // ADDRESS: FIRMWAREEXE 0x00315a30
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLNode17FirstChildElementEPKc
@@ -532,6 +535,8 @@ XMLElement *AlibabaCloud::OSS::tinyxml2::XMLNode::FirstChildElement(const char *
 }
 
 // --- XMLElement methods ---
+// Weak copy above the main run (XMLElement at 0x0034bf20.. and tail
+// at 0x0034e730.. in VA order); see TU header.
 
 // ADDRESS: FIRMWAREEXE 0x00315a4c
 // SYMBOL: _ZNK12AlibabaCloud3OSS8tinyxml210XMLElement4NameEv

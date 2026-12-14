@@ -335,120 +335,10 @@ public:
     explicit ValueIterator(const Value::ObjectValues::iterator &it, bool isNull);
 };
 
-// SYMBOL: _ZN4Json5Value8CZStringC2EPKcjNS1_17DuplicationPolicyE
-Json::Value::CZString::CZString(const char *cstr, unsigned int length,
-                                DuplicationPolicy duplicationPolicy)
-    : cstr_(0)
-{
-    cstr_ = const_cast<char *>(cstr);
-    union {
-        unsigned int raw;
-        StringStorage storage;
-    } u;
-    u.storage.policy_ = duplicationPolicy;
-    u.storage.length_ = length;
-    index_ = u.raw;
-}
-
-// SYMBOL: _ZN4Json5Value8CZStringC2ERKS1_
-Json::Value::CZString::CZString(const CZString &other)
-    : cstr_(0), index_(0)
-{
-    cstr_ = other.cstr_;
-    index_ = other.index_;
-    if (other.storage_.policy_ == duplicateOnCopy && other.cstr_) {
-        unsigned int len = other.storage_.length_;
-        char *dup = static_cast<char *>(malloc(len + 1));
-        if (dup == 0)
-            throwRuntimeError("in Json::Value::duplicateAndPrefixStringValue(): "
-                              "Failed to allocate string value buffer");
-        memcpy(dup, other.cstr_, len);
-        dup[len] = '\0';
-        cstr_ = dup;
-    }
-    if (other.cstr_ == 0) {
-        // keep index_ as other.index_ (already assigned)
-    } else {
-        union Ugly { unsigned int raw; StringStorage storage; } u;
-        u.raw = index_;
-        u.storage.policy_ = other.cstr_ ? (other.storage_.policy_ == duplicateOnCopy ? duplicate : other.storage_.policy_) : other.storage_.policy_;
-        index_ = u.raw;
-    }
-}
-
-// SYMBOL: _ZN4Json5Value8CZStringD1Ev
-Json::Value::CZString::~CZString()
-{
-    if (cstr_ && storage_.policy_ == duplicate)
-        free(const_cast<char *>(cstr_));
-}
-
-// SYMBOL: _ZNK4Json5Value8CZStringltERKS1_
-bool Json::Value::CZString::operator<(const CZString &other) const
-{
-    if (cstr_ == 0 && other.cstr_ == 0)
-        return index_ < other.index_;
-    unsigned int len1 = cstr_ ? storage_.length_ : 0;
-    unsigned int len2 = other.cstr_ ? other.storage_.length_ : 0;
-    if (len1 != len2)
-        return len1 < len2;
-    if (cstr_ == 0 || other.cstr_ == 0)
-        throwLogicError("ConstIterator to Iterator should never be allowed.");
-    return memcmp(cstr_, other.cstr_, len1) < 0;
-}
-
-// SYMBOL: _ZNK4Json5Value8CZStringeqERKS1_
-bool Json::Value::CZString::operator==(const CZString &other) const
-{
-    if (cstr_ == 0)
-        return index_ == other.index_;
-    if (storage_.length_ != other.storage_.length_)
-        return false;
-    if (cstr_ == 0 || other.cstr_ == 0)
-        throwLogicError("assert json failed");
-    return memcmp(cstr_, other.cstr_, storage_.length_) == 0;
-}
-
-// SYMBOL: _ZN4Json9ExceptionC2ESs
-Json::Exception::Exception(std::string msg)
-    : msg_(msg)
-{
-}
-
-// SYMBOL: _ZN4Json12RuntimeErrorC2ERKSs
-Json::RuntimeError::RuntimeError(const std::string &msg)
-    : Exception(msg)
-{
-}
-
-Json::Value::CommentInfo::~CommentInfo()
-{
-    free(comment_);
-}
-
-void Json::Value::CommentInfo::setComment(const char *text, unsigned int length)
-{
-    if (comment_) {
-        free(comment_);
-        comment_ = 0;
-    }
-    if (text == 0)
-        throwLogicError("assert json failed");
-    if (text[0] != 0 && text[0] != '/') {
-        std::string msg = "in Json::Value::setComment(): Comments must start with /";
-        throwLogicError(msg);
-    }
-    comment_ = static_cast<char *>(malloc(length + 1));
-    if (comment_ == 0)
-        throwRuntimeError("in Json::Value::duplicateStringValue(): "
-                          "Failed to allocate string value buffer");
-    memcpy(comment_, text, length);
-    comment_[length] = 0;
-}
-
 // ============================================================
 // json_value.cpp FILE block (0x002ad7d8..0x002b2674 anchored;
-// unanchored Value helpers after the anchored cluster, same FILE)
+// unanchored Value/CZString/Exception helpers interleaved in VA order;
+// CommentInfo/Value helpers after the anchored cluster, same FILE)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x002ad7d8
@@ -521,6 +411,18 @@ Json::ValueIterator::ValueIterator(const ValueIterator &other)
 {
 }
 
+// SYMBOL: _ZN4Json9ExceptionC2ESs
+Json::Exception::Exception(std::string msg)
+    : msg_(msg)
+{
+}
+
+// SYMBOL: _ZN4Json12RuntimeErrorC2ERKSs
+Json::RuntimeError::RuntimeError(const std::string &msg)
+    : Exception(msg)
+{
+}
+
 // ADDRESS: FIRMWAREEXE 0x002adde8
 // SYMBOL: _ZN4Json5Value11CommentInfoC2Ev
 Json::Value::CommentInfo::CommentInfo()
@@ -528,10 +430,83 @@ Json::Value::CommentInfo::CommentInfo()
 {
 }
 
+Json::Value::CommentInfo::~CommentInfo()
+{
+    free(comment_);
+}
+
+void Json::Value::CommentInfo::setComment(const char *text, unsigned int length)
+{
+    if (comment_) {
+        free(comment_);
+        comment_ = 0;
+    }
+    if (text == 0)
+        throwLogicError("assert json failed");
+    if (text[0] != 0 && text[0] != '/') {
+        std::string msg = "in Json::Value::setComment(): Comments must start with /";
+        throwLogicError(msg);
+    }
+    comment_ = static_cast<char *>(malloc(length + 1));
+    if (comment_ == 0)
+        throwRuntimeError("in Json::Value::duplicateStringValue(): "
+                          "Failed to allocate string value buffer");
+    memcpy(comment_, text, length);
+    comment_[length] = 0;
+}
+
+// SYMBOL: _ZN4Json5Value8CZStringC2EPKcjNS1_17DuplicationPolicyE
+Json::Value::CZString::CZString(const char *cstr, unsigned int length,
+                                DuplicationPolicy duplicationPolicy)
+    : cstr_(0)
+{
+    cstr_ = const_cast<char *>(cstr);
+    union {
+        unsigned int raw;
+        StringStorage storage;
+    } u;
+    u.storage.policy_ = duplicationPolicy;
+    u.storage.length_ = length;
+    index_ = u.raw;
+}
+
+// SYMBOL: _ZN4Json5Value8CZStringC2ERKS1_
+Json::Value::CZString::CZString(const CZString &other)
+    : cstr_(0), index_(0)
+{
+    cstr_ = other.cstr_;
+    index_ = other.index_;
+    if (other.storage_.policy_ == duplicateOnCopy && other.cstr_) {
+        unsigned int len = other.storage_.length_;
+        char *dup = static_cast<char *>(malloc(len + 1));
+        if (dup == 0)
+            throwRuntimeError("in Json::Value::duplicateAndPrefixStringValue(): "
+                              "Failed to allocate string value buffer");
+        memcpy(dup, other.cstr_, len);
+        dup[len] = '\0';
+        cstr_ = dup;
+    }
+    if (other.cstr_ == 0) {
+        // keep index_ as other.index_ (already assigned)
+    } else {
+        union Ugly { unsigned int raw; StringStorage storage; } u;
+        u.raw = index_;
+        u.storage.policy_ = other.cstr_ ? (other.storage_.policy_ == duplicateOnCopy ? duplicate : other.storage_.policy_) : other.storage_.policy_;
+        index_ = u.raw;
+    }
+}
+
 Json::Value::CZString::CZString(CZString &&other)
     : cstr_(other.cstr_), index_(other.index_)
 {
     other.cstr_ = 0;
+}
+
+// SYMBOL: _ZN4Json5Value8CZStringD1Ev
+Json::Value::CZString::~CZString()
+{
+    if (cstr_ && storage_.policy_ == duplicate)
+        free(const_cast<char *>(cstr_));
 }
 
 Json::Value::CZString &Json::Value::CZString::operator=(const CZString &other)
@@ -547,6 +522,32 @@ Json::Value::CZString &Json::Value::CZString::operator=(CZString &&other)
     index_ = other.index_;
     other.cstr_ = 0;
     return *this;
+}
+
+// SYMBOL: _ZNK4Json5Value8CZStringltERKS1_
+bool Json::Value::CZString::operator<(const CZString &other) const
+{
+    if (cstr_ == 0 && other.cstr_ == 0)
+        return index_ < other.index_;
+    unsigned int len1 = cstr_ ? storage_.length_ : 0;
+    unsigned int len2 = other.cstr_ ? other.storage_.length_ : 0;
+    if (len1 != len2)
+        return len1 < len2;
+    if (cstr_ == 0 || other.cstr_ == 0)
+        throwLogicError("ConstIterator to Iterator should never be allowed.");
+    return memcmp(cstr_, other.cstr_, len1) < 0;
+}
+
+// SYMBOL: _ZNK4Json5Value8CZStringeqERKS1_
+bool Json::Value::CZString::operator==(const CZString &other) const
+{
+    if (cstr_ == 0)
+        return index_ == other.index_;
+    if (storage_.length_ != other.storage_.length_)
+        return false;
+    if (cstr_ == 0 || other.cstr_ == 0)
+        throwLogicError("assert json failed");
+    return memcmp(cstr_, other.cstr_, storage_.length_) == 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae2a4

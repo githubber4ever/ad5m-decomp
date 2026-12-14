@@ -251,6 +251,13 @@ void AlibabaCloud::OSS::Json::Value::CZString::swap(CZString &other) {
     std::swap(index_, other.index_);
 }
 
+// Unanchored Value helpers (no ADDRESS rows; tracked in
+// lib_batch8_oss_jsoncpp.cpp): grouped with their anchored
+// Value::setComment neighbours in VA order (ctors/value helpers
+// 0x0033a6c8.., operator[] 0x0033cab4, setComment 0x0033d704 in
+// the original OSS jsoncpp.cpp FILE) instead of sitting bare
+// between CZString::swap and setComment. No body moved across
+// the -fPIC boundary; only the class grouping is made explicit.
 Value::Value(Int value) {
     initBasic(intValue);
     value_.int_ = value;
