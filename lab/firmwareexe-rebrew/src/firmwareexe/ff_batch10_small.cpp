@@ -269,16 +269,16 @@ public:
     uint8_t pad_1c4[0x4];       // +0x1c4..0x1c7
     Json::Value m_webConsoleJson; // +0x1c8
     // +0x1e0..0x267: ff_batch9_config_str union slots, mirrored raw.
-    uint8_t m_info_str_1e0_raw[4];              // +0x1e0
+    uint8_t m_info_str_1e0_raw[4];              // +0x1e0 std::string slot (initWebConsoleInfo @0xec878)
     uint8_t m_info_str_1e4_raw[4];              // +0x1e4
     uint8_t m_info_str_1e8_raw[4];              // +0x1e8
     int m_info_int_1ec[7];                      // +0x1ec..0x207
     int m_info_int_208;                         // +0x208
-    uint8_t m_filamentConfigJson_str_20c_raw[4]; // +0x20c
-    uint8_t m_filamentConfigJson_str_210_raw[4]; // +0x210
-    uint8_t m_filamentConfigJson_str_214_raw[4]; // +0x214
-    int m_platformInfo_int_218;                 // +0x218
-    uint8_t m_platformInfo_str_21c_raw[4];      // +0x21c
+    uint8_t m_info_str_20c_raw[4];              // +0x20c std::string slot (canonical m_info_str_20c)
+    uint8_t m_info_str_210_raw[4];              // +0x210 std::string slot (canonical m_info_str_210)
+    uint8_t m_info_str_214_raw[4];              // +0x214 std::string slot (canonical m_info_str_214)
+    int m_info_int_218;                         // +0x218 (=200, canonical m_info_int_218)
+    uint8_t m_info_str_21c_raw[4];              // +0x21c std::string slot ("idle", canonical m_info_str_21c)
     int m_info_int_220;                         // +0x220
     uint8_t m_info_str_224_raw[4];              // +0x224
     int m_filamentType;                         // +0x228

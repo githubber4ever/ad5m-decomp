@@ -253,11 +253,20 @@ public:
     bool m_stopDownload;                                                 // +0xe0
     bool m_checking;                                                     // +0xe1
     bool m_isTestServer;                                                 // +0xe2
+    uint8_t pad_e3[0x01];                                                // +0xe3 (align m_threadAttr; canonical ff_batch8_o0_extra.cpp)
+    pthread_attr_t m_threadAttr;                                         // +0xe4 (pthread_attr_init/setstacksize, UpdateServerImpl ctor @0x2cb548; canonical ff_batch10_o0_sdk2.cpp/ff_batch8_cloud_upserver.cpp)
 
     int stopDownload();
     bool threadExist(unsigned long tid);
     static bool isResponseCodeSuccess(int code);
 };
+
+// Offset pins for the spelled UpdateServerImpl head (standard-layout
+// class modulo std::function-sized byte slots, which keep offsets).
+typedef char UpdateServerImpl_m_checkParam_at_0x24[__builtin_offsetof(UpdateServerImpl, m_checkParam) == 0x24 ? 1 : -1];
+typedef char UpdateServerImpl_m_downloadParam_at_0x8c[__builtin_offsetof(UpdateServerImpl, m_downloadParam) == 0x8c ? 1 : -1];
+typedef char UpdateServerImpl_m_stopDownload_at_0xe0[__builtin_offsetof(UpdateServerImpl, m_stopDownload) == 0xe0 ? 1 : -1];
+typedef char UpdateServerImpl_m_threadAttr_at_0xe4[__builtin_offsetof(UpdateServerImpl, m_threadAttr) == 0xe4 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x002ce630
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl12stopDownloadEv

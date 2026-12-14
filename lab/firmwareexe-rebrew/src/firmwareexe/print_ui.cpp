@@ -30,6 +30,8 @@ class QString;
 
 class QPushButton;
 class QToolButton;
+class QFrame;
+class QProgressBar;
 
 struct QMetaObject {
     const QMetaObject *superdata;
@@ -340,37 +342,139 @@ extern GetConfigFile *getConfigFile();
 // (e.g. doPrintStateClear loads 0x6a2560/0x6a24c8, delayPauseStatus
 // loads 0x6a1878, homePrintStartSendGcode loads 0x6a2514).
 
+// Canonical Ui_Print per Ui_Print::setupUi @0x00148ec0 (PLT-resolved
+// ctor + setObjectName at each [r4+off] store; 110 pointer slots
+// +0x00..+0x1b4). Formerly 17 slots + opaque pads hid the rest;
+// types here are widget-pointer sized, so offsets/codegen unchanged.
+// Slots now in order: widgetCalData/dataWidget/min/max/dataInfo/
+// dataCancel/dataReply/widget, point1..point25 labels, value/step/
+// warn labels, before/end/set, widgetAllPrint/widgetPrint/fileName,
+// pause/stop/thumbnail/resume/progressBar(QProgressBar)/status/
+// showProgress/buildTimelabel, exclude/framePrePrint(QFrame)/
+// prePrint/step1..4/line/step*_tip/line2/line3, ADM widgets,
+// widgetTwo/framePrint(QFrame)/detail/onePage, speed/Z/fill/
+// layer labels+buttons, fan controls, back, label.
 struct Ui_Print {
-    uint8_t pad_00[0x98];
-    QLabel *before; // +0x98 (Ui_Print::setupUi @0x148ec0 objectName "before", QLabel ctor)
-    uint8_t pad_9c[0xc4 - 0x9c];
+    QWidget *widgetCalData; // +0x00 (setupUi objectName "widgetCalData", QWidget ctor)
+    QWidget *dataWidget; // +0x04 (setupUi objectName "dataWidget", QWidget ctor)
+    QLabel *min; // +0x08 (setupUi objectName "min", QLabel ctor)
+    QLabel *max; // +0x0c (setupUi objectName "max", QLabel ctor)
+    QLabel *dataInfo; // +0x10 (setupUi objectName "dataInfo", QLabel ctor)
+    QToolButton *dataCancel; // +0x14 (setupUi objectName "dataCancel", QToolButton ctor)
+    QToolButton *dataReply; // +0x18 (setupUi objectName "dataReply", QToolButton ctor)
+    QWidget *widget; // +0x1c (setupUi objectName "widget", QWidget ctor)
+    QLabel *point4; // +0x20 (setupUi objectName "point4", QLabel ctor)
+    QLabel *point5; // +0x24 (setupUi objectName "point5", QLabel ctor)
+    QLabel *point1; // +0x28 (setupUi objectName "point1", QLabel ctor)
+    QLabel *point3; // +0x2c (setupUi objectName "point3", QLabel ctor)
+    QLabel *point2; // +0x30 (setupUi objectName "point2", QLabel ctor)
+    QLabel *point9; // +0x34 (setupUi objectName "point9", QLabel ctor)
+    QLabel *point6; // +0x38 (setupUi objectName "point6", QLabel ctor)
+    QLabel *point10; // +0x3c (setupUi objectName "point10", QLabel ctor)
+    QLabel *point8; // +0x40 (setupUi objectName "point8", QLabel ctor)
+    QLabel *point7; // +0x44 (setupUi objectName "point7", QLabel ctor)
+    QLabel *point11; // +0x48 (setupUi objectName "point11", QLabel ctor)
+    QLabel *point12; // +0x4c (setupUi objectName "point12", QLabel ctor)
+    QLabel *point13; // +0x50 (setupUi objectName "point13", QLabel ctor)
+    QLabel *point14; // +0x54 (setupUi objectName "point14", QLabel ctor)
+    QLabel *point15; // +0x58 (setupUi objectName "point15", QLabel ctor)
+    QLabel *point18; // +0x5c (setupUi objectName "point18", QLabel ctor)
+    QLabel *point17; // +0x60 (setupUi objectName "point17", QLabel ctor)
+    QLabel *point19; // +0x64 (setupUi objectName "point19", QLabel ctor)
+    QLabel *point16; // +0x68 (setupUi objectName "point16", QLabel ctor)
+    QLabel *point20; // +0x6c (setupUi objectName "point20", QLabel ctor)
+    QLabel *point23; // +0x70 (setupUi objectName "point23", QLabel ctor)
+    QLabel *point25; // +0x74 (setupUi objectName "point25", QLabel ctor)
+    QLabel *point24; // +0x78 (setupUi objectName "point24", QLabel ctor)
+    QLabel *point21; // +0x7c (setupUi objectName "point21", QLabel ctor)
+    QLabel *point22; // +0x80 (setupUi objectName "point22", QLabel ctor)
+    QLabel *labelValueShow; // +0x84 (setupUi objectName "labelValueShow", QLabel ctor)
+    QLabel *labelRealStep; // +0x88 (setupUi objectName "labelRealStep", QLabel ctor)
+    QLabel *labelStepTotal; // +0x8c (setupUi objectName "labelStepTotal", QLabel ctor)
+    QLabel *labelValue; // +0x90 (setupUi objectName "labelValue", QLabel ctor)
+    QLabel *autoWarn; // +0x94 (setupUi objectName "autoWarn", QLabel ctor)
+    QLabel *before; // +0x98 (setupUi objectName "before", QLabel ctor)
+    QLabel *end; // +0x9c (setupUi objectName "end", QLabel ctor)
+    QLabel *set; // +0xa0 (setupUi objectName "set", QLabel ctor)
+    QWidget *widgetAllPrint; // +0xa4 (setupUi objectName "widgetAllPrint", QWidget ctor)
+    QWidget *widgetPrint; // +0xa8 (setupUi objectName "widgetPrint", QWidget ctor)
+    QLabel *fileName; // +0xac (setupUi objectName "fileName", QLabel ctor)
+    QToolButton *pause; // +0xb0 (setupUi objectName "pause", QToolButton ctor)
+    QToolButton *stop; // +0xb4 (setupUi objectName "stop", QToolButton ctor)
+    QLabel *thumbnail; // +0xb8 (setupUi objectName "thumbnail", QLabel ctor)
+    QToolButton *resume; // +0xbc (setupUi objectName "resume", QToolButton ctor)
+    QProgressBar *progressBar; // +0xc0 (setupUi objectName "progressBar", QProgressBar ctor)
     QLabel *status; // +0xc4 (setupUi objectName "status", QLabel ctor)
-    uint8_t pad_c8[0xd0 - 0xc8];
-    // Renamed to setupUi objectNames (uic member names); widget
-    // classes from the setupUi allocation ctor at each store
-    // (QToolButton/QLabel/QWidget PLT-resolved). Name/type-only:
-    // offsets and sizes unchanged, codegen unaffected.
-    QToolButton *exclude; // +0xd0 (was btnExclude; setupUi "exclude")
-    uint8_t pad_d4[0xe8 - 0xd4];
-    QToolButton *step4;     // +0xe8 (was stepIcon_e8; setupUi "step4")
-    QLabel *line;           // +0xec (was pad_ec; setupUi "line")
-    QLabel *step1_tip;      // +0xf0 (was stepLabel1)
-    QLabel *step2_tip;      // +0xf4 (was stepLabel2)
-    QLabel *step3_tip;      // +0xf8 (was stepLabel3)
-    QLabel *step4_tip;      // +0xfc (was stepLabel4)
-    QLabel *line2;          // +0x100 (was pad_100; setupUi "line2")
-    QLabel *line3;          // +0x104 (was stepLine_104; setupUi "line3")
-    uint8_t pad_108[0x0c];
-    QToolButton *led;       // +0x114 (was btnLed; setupUi "led")
-    uint8_t pad_118[0x04];
-    QLabel *fan;            // +0x11c (was tvocLabel; setupUi "fan")
-    uint8_t pad_120[0x140 - 0x120];
-    QWidget *widgetTwo;  // +0x140 (setupUi "widgetTwo", QWidget ctor)
-    uint8_t pad_144[0x164 - 0x144];
-    QLabel *labelLayerTotal;  // +0x164 (was labelLayer; setupUi "labelLayerTotal")
-    uint8_t pad_168[0x1b0 - 0x168];
-    QToolButton *back;   // +0x1b0 (setupUi "back", QToolButton ctor; was QPushButton)
+    QLabel *showProgress; // +0xc8 (setupUi objectName "showProgress", QLabel ctor)
+    QLabel *buildTimelabel; // +0xcc (setupUi objectName "buildTimelabel", QLabel ctor)
+    QToolButton *exclude; // +0xd0 (setupUi objectName "exclude", QToolButton ctor)
+    QFrame *framePrePrint; // +0xd4 (setupUi objectName "framePrePrint", QFrame ctor)
+    QLabel *prePrint; // +0xd8 (setupUi objectName "prePrint", QLabel ctor)
+    QToolButton *step1; // +0xdc (setupUi objectName "step1", QToolButton ctor)
+    QToolButton *step2; // +0xe0 (setupUi objectName "step2", QToolButton ctor)
+    QToolButton *step3; // +0xe4 (setupUi objectName "step3", QToolButton ctor)
+    QToolButton *step4; // +0xe8 (setupUi objectName "step4", QToolButton ctor)
+    QLabel *line; // +0xec (setupUi objectName "line", QLabel ctor)
+    QLabel *step1_tip; // +0xf0 (setupUi objectName "step1_tip", QLabel ctor)
+    QLabel *step2_tip; // +0xf4 (setupUi objectName "step2_tip", QLabel ctor)
+    QLabel *step3_tip; // +0xf8 (setupUi objectName "step3_tip", QLabel ctor)
+    QLabel *step4_tip; // +0xfc (setupUi objectName "step4_tip", QLabel ctor)
+    QLabel *line2; // +0x100 (setupUi objectName "line2", QLabel ctor)
+    QLabel *line3; // +0x104 (setupUi objectName "line3", QLabel ctor)
+    QWidget *widgetADMPRO; // +0x108 (setupUi objectName "widgetADMPRO", QWidget ctor)
+    QToolButton *platform; // +0x10c (setupUi objectName "platform", QToolButton ctor)
+    QToolButton *extruderL; // +0x110 (setupUi objectName "extruderL", QToolButton ctor)
+    QToolButton *led; // +0x114 (setupUi objectName "led", QToolButton ctor)
+    QToolButton *info; // +0x118 (setupUi objectName "info", QToolButton ctor)
+    QLabel *fan; // +0x11c (setupUi objectName "fan", QLabel ctor)
+    QLabel *extruderT; // +0x120 (setupUi objectName "extruderT", QLabel ctor)
+    QLabel *bedT; // +0x124 (setupUi objectName "bedT", QLabel ctor)
+    QWidget *widgetADM; // +0x128 (setupUi objectName "widgetADM", QWidget ctor)
+    QToolButton *platformAdm; // +0x12c (setupUi objectName "platformAdm", QToolButton ctor)
+    QToolButton *extruderAdm; // +0x130 (setupUi objectName "extruderAdm", QToolButton ctor)
+    QToolButton *infoAdm; // +0x134 (setupUi objectName "infoAdm", QToolButton ctor)
+    QLabel *bedTAdm; // +0x138 (setupUi objectName "bedTAdm", QLabel ctor)
+    QLabel *extruderTAdm; // +0x13c (setupUi objectName "extruderTAdm", QLabel ctor)
+    QWidget *widgetTwo; // +0x140 (setupUi objectName "widgetTwo", QWidget ctor)
+    QFrame *framePrint; // +0x144 (setupUi objectName "framePrint", QFrame ctor)
+    QToolButton *detail; // +0x148 (setupUi objectName "detail", QToolButton ctor)
+    QWidget *onePage; // +0x14c (setupUi objectName "onePage", QWidget ctor)
+    QLabel *labelSpeed; // +0x150 (setupUi objectName "labelSpeed", QLabel ctor)
+    QLabel *labelFill; // +0x154 (setupUi objectName "labelFill", QLabel ctor)
+    QToolButton *speedInc; // +0x158 (setupUi objectName "speedInc", QToolButton ctor)
+    QLabel *showZ; // +0x15c (setupUi objectName "showZ", QLabel ctor)
+    QLabel *showFilamentType; // +0x160 (setupUi objectName "showFilamentType", QLabel ctor)
+    QLabel *labelLayerTotal; // +0x164 (setupUi objectName "labelLayerTotal", QLabel ctor)
+    QLabel *showLayerTotal; // +0x168 (setupUi objectName "showLayerTotal", QLabel ctor)
+    QToolButton *speedDec; // +0x16c (setupUi objectName "speedDec", QToolButton ctor)
+    QToolButton *zDec; // +0x170 (setupUi objectName "zDec", QToolButton ctor)
+    QLabel *showFill; // +0x174 (setupUi objectName "showFill", QLabel ctor)
+    QLabel *labelZ; // +0x178 (setupUi objectName "labelZ", QLabel ctor)
+    QToolButton *zInc; // +0x17c (setupUi objectName "zInc", QToolButton ctor)
+    QLabel *labelRealSpeed; // +0x180 (setupUi objectName "labelRealSpeed", QLabel ctor)
+    QLabel *showSpeed; // +0x184 (setupUi objectName "showSpeed", QLabel ctor)
+    QLabel *labelFilamentType; // +0x188 (setupUi objectName "labelFilamentType", QLabel ctor)
+    QLabel *showRealSpeed; // +0x18c (setupUi objectName "showRealSpeed", QLabel ctor)
+    QToolButton *coolRightFanInc; // +0x190 (setupUi objectName "coolRightFanInc", QToolButton ctor)
+    QToolButton *coolRightFanDec; // +0x194 (setupUi objectName "coolRightFanDec", QToolButton ctor)
+    QLabel *coolRightFan; // +0x198 (setupUi objectName "coolRightFan", QLabel ctor)
+    QLabel *labelCoolRightFan; // +0x19c (setupUi objectName "labelCoolRightFan", QLabel ctor)
+    QLabel *chamberFan; // +0x1a0 (setupUi objectName "chamberFan", QLabel ctor)
+    QToolButton *chamberDec; // +0x1a4 (setupUi objectName "chamberDec", QToolButton ctor)
+    QToolButton *chamberInc; // +0x1a8 (setupUi objectName "chamberInc", QToolButton ctor)
+    QLabel *labelChamberFan; // +0x1ac (setupUi objectName "labelChamberFan", QLabel ctor)
+    QToolButton *back; // +0x1b0 (setupUi objectName "back", QToolButton ctor)
+    QLabel *label; // +0x1b4 (setupUi objectName "label", QLabel ctor)
 };
+// Offset pins for the spelled Ui_Print layout (standard-layout class).
+typedef char Ui_Print_widgetCalData_at_0x00[__builtin_offsetof(Ui_Print, widgetCalData) == 0x00 ? 1 : -1];
+typedef char Ui_Print_before_at_0x98[__builtin_offsetof(Ui_Print, before) == 0x98 ? 1 : -1];
+typedef char Ui_Print_progressBar_at_0xc0[__builtin_offsetof(Ui_Print, progressBar) == 0xc0 ? 1 : -1];
+typedef char Ui_Print_exclude_at_0xd0[__builtin_offsetof(Ui_Print, exclude) == 0xd0 ? 1 : -1];
+typedef char Ui_Print_widgetTwo_at_0x140[__builtin_offsetof(Ui_Print, widgetTwo) == 0x140 ? 1 : -1];
+typedef char Ui_Print_labelLayerTotal_at_0x164[__builtin_offsetof(Ui_Print, labelLayerTotal) == 0x164 ? 1 : -1];
+typedef char Ui_Print_back_at_0x1b0[__builtin_offsetof(Ui_Print, back) == 0x1b0 ? 1 : -1];
+typedef char Ui_Print_size_must_be_0x1b8[sizeof(Ui_Print) == 0x1b8 ? 1 : -1];
 
 // ff_batch11_print_wifi.cpp PrintSetInfo (included Qt headers there);
 // embedded at Print +0x3ec, size 0x38 -> ends +0x424 (m_exclude).

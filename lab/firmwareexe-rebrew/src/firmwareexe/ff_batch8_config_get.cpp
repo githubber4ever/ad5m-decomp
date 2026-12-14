@@ -183,7 +183,7 @@ public:
             uint8_t m_appUserInfoJson_raw[0x18];         // +0x250 Json::Value slot
             uint8_t m_platformAppUrl_raw[4];           // +0x268 std::string slot
             uint8_t m_platformHealthxUrl_raw[4];       // +0x26c std::string slot
-            uint8_t m_platformBootstrapUrl_raw[4];     // +0x270 std::string slot
+            uint8_t m_bootstrapUrl_raw[4];             // +0x270 std::string slot (canonical m_bootstrapUrl, ff_batch10_small.cpp)
             uint8_t m_platformAppUrlCopy_raw[4];       // +0x274 std::string slot
             uint8_t m_mqttDomain_raw[4];                 // +0x278 (region_domains s1 mqtt_domain)
             uint8_t m_ossDomain_raw[4];                  // +0x27c (s2 oss_domain)
