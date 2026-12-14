@@ -31,11 +31,19 @@
 // rebrew-functions.toml row is file-less (no file/name/kind/symbol
 // binding, measured RELOC 2026-12-13); bind it as FUNCTION via the
 // rebrew metadata CLI (toml-owner work, never by hand-edit).
-// Register probe: `source register` derives symbol=_Settings::preAutoCalibration
-// (demangled, absent from obj) -> EXTRACT_ERROR under `test --all`;
-// rebind/rehome refuse .cpp TUs (.c-only discovery). Correct fix is
-// a register that derives the mangled _ZN8Settings18preAutoCalibrationEv
-// from the SYMBOL annotation, or a mangled-symbol binding path.
+// Register probe (re-checked 2026-12-14, rebrew 6.154.0): `source
+// register` derives symbol=_Settings::preAutoCalibration (demangled,
+// absent from obj) -> EXTRACT_ERROR under `test --all`;
+// `source binding rebind 0x0007ac1c <this file> --name
+// Settings::preAutoCalibration --symbol
+// _ZN8Settings18preAutoCalibrationEv --dry-run` fails with "replacement
+// is outside the target/shared source discovery roots" (project
+// source_ext unset -> discovery is .c-only; same-file rebind of
+// 0x00079300 fails identically); `source rehome` refuses C++ method
+// names. Correct fix is a register that derives the mangled
+// _ZN8Settings18preAutoCalibrationEv from the SYMBOL annotation, or
+// a mangled-symbol binding path. Row is otherwise RELOC 148/148B via
+// ADDRESS anchor under this TU's -O2 -ffunction-sections cflags.
 
 #if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>)
 #include <QtCore/QBasicAtomicInt>

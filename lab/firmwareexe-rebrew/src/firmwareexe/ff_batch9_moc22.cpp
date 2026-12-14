@@ -19,6 +19,18 @@
 // (mixed-class -O2 leftover TU); Settings @0x00267d6c is bound in
 // this TU (file-less RELOC row, measured 2026-12-14) and must not
 // be reordered before PlayCameraVideo either (same clone pin).
+// Settings @0x00267d6c row cflags are -O2 -std=gnu++11
+// -ffunction-sections (verification) vs project -O2 for the other
+// five rows; binding it here or moving it to a stock
+// moc_settings.cpp TU needs a mangled-symbol rebind: probed
+// 2026-12-14 (rebrew 6.154.0) `source binding rebind 0x00267d6c
+// <this file> --name Settings::qt_static_metacall --symbol
+// _ZN8Settings18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// --dry-run` fails "outside the target/shared source discovery
+// roots" (project source_ext unset -> .c-only discovery), and its
+// pair Settings::qt_metacall @0x00268150 is bound in
+// settings_ui.cpp (out of this TU's scope), so the moc_settings
+// pair cannot consolidate here without a toml-owner rebind.
 // qt_metacall
 // dispatcher @0x0026ccdc stays in moc_metacall.cpp; sig_* emitters
 // @0x0026cc90/0x0026cca0 stay in moc_ui_signals.cpp, qt_metacast

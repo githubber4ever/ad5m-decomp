@@ -1200,9 +1200,16 @@ HttpCmdManager::~HttpCmdManager() {}
 // RELOC, but its rebrew-functions.toml row is file-less
 // (no file/name/kind/symbol binding); bind it as FUNCTION via the
 // rebrew metadata CLI (toml-owner work, never by hand-edit).
-// Register probe: `source register` derives _HttpCmdManager::qt_static_metacall
-// (demangled, absent from obj) -> EXTRACT_ERROR under `test --all`;
-// rebind/rehome refuse .cpp TUs (.c-only discovery).
+// Register probe (re-checked 2026-12-14, rebrew 6.154.0): `source
+// register` derives _HttpCmdManager::qt_static_metacall (demangled,
+// absent from obj) -> EXTRACT_ERROR under `test --all`; `source
+// binding rebind 0x0026fee0 --name HttpCmdManager::qt_static_metacall
+// --symbol _ZN14HttpCmdManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// --dry-run` fails "outside the target/shared source discovery
+// roots" (project source_ext unset -> .c-only discovery); rehome
+// refuses C++ method names. Moving this body to its stock
+// moc_HttpCmdManager.cpp TU also needs that TU (new file) plus a
+// toml rebind, so it stays class-block-adjacent here.
 // ADDRESS: FIRMWAREEXE 0x0026fee0
 // SYMBOL: _ZN14HttpCmdManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void HttpCmdManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)

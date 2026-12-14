@@ -39,8 +39,18 @@
 // created the row named by the
 // mangled symbol (_ZN4mqtt5tokenD0Ev, note "paho-mqtt-cpp 1.2.0"),
 // and `rebrew source register` refuses it ("names
-// '_ZN4mqtt5tokenD0Ev'; use source rename") while rename rejects
-// the demangled mqtt::token::~token name the sibling rows carry.
+// '_ZN4mqtt5tokenD0Ev'; use source rename", re-verified 2026-12-14
+// rebrew 6.154.0) while rename rejects the demangled
+// mqtt::token::~token name the sibling rows carry. Rebind probe:
+// `source binding rebind 0x003763c8 <this file> --name
+// "mqtt::token::~token" --symbol _ZN4mqtt5tokenD0Ev --dry-run`
+// fails "must compile one unambiguous definition" (preprocessed
+// finder cannot resolve the dtor spelling) before the discovery-
+// roots check sibling rows hit; row also carries upstream
+// -O3 -DNDEBUG -fPIC -std=c++11 -DOPENSSL cflags vs this TU's
+// -O2 -std=gnu++11 -fno-exceptions, so it must not merge with
+// lib_batch9_mqttpp.cpp rows until a mangled-symbol binding path
+// exists (toml-owner work, never by hand-edit).
 // The D1/D2 alias @0x00376350 (120B per symtab) does NOT share
 // this 18B D0 body (see token class note); do not add a second
 // anchor for D0 here, and D1/D2 stays unrecovered in this TU.
