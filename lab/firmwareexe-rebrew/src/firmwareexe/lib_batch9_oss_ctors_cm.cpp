@@ -61,6 +61,16 @@ namespace OSS {
 // snapshot keep offset-indexed names; never guess.
 // Renames are name-only (same _MC/_MM sizes/types), so codegen is
 // unchanged; verify with rebrew test after any edit.
+// Size corrections (2026-12-14, stock disasm vs pinned headers):
+// trailing/sole stub members below now carry upstream sizes --
+// MetaData=map 24B (ObjectMetaData copy @0x2d7df4 second call +24),
+// vector 12B (Tagging move @0x3183d0 -> vector<Tag> move ctor),
+// LifeCycleExpiration 8B (uint32+string; Transition copy @0x35be94
+// reads storageClass at +8), InventoryEncryption 12B
+// (InventoryOSSBucketDestination move @0x31888c +20 call to
+// InventoryEncryption move @0x318858: SSEOSS byte@+1, SSEKMS string
+// @+4, bool@+8). Resizing a last/sole member shifts no earlier
+// offset; ctor codegen (one call per member) is unchanged.
 // Upstream enum spellings (pinned SDK Types.h: StorageClass plain
 // enum, InventoryFormat enum class; both 4B on ARM32, trivially
 // copyable) for the scalar words below. Type-fidelity only: copy
@@ -79,10 +89,9 @@ public:
     ObjectMetaData(const ObjectMetaData&);
 private:
     _MC<24> userMetaData_; // MetaData (upstream map 24B)
-    _MC<4> metaData_;      // upstream metaData_ (MetaData). Stock copy
-                           // ctor is 50B (2 relocs) = one 24B + one 4B
-                           // member, so keep the 4B sized stub; do not
-                           // resize to upstream 24B without binary evidence
+    _MC<24> metaData_;     // upstream metaData_ (MetaData map 24B).
+                           // Stock copy @0x2d7df4: 2nd map call at +24
+                           // (objdump 0x2d7e0c), so both are 24B.
 };
 // ADDRESS: FIRMWAREEXE 0x002d7df4
 // SYMBOL: _ZN12AlibabaCloud3OSS14ObjectMetaDataC1ERKS1_
@@ -196,11 +205,11 @@ class Tagging {
 public:
     Tagging(Tagging&&);
 private:
-    _MM<4> tagSet_; // upstream model/Tagging.h (vector)
+    _MM<12> tagSet_; // upstream model/Tagging.h TagSet=vector<Tag> (12B); sole member, move @0x3183d0 calls vector<Tag> move ctor
 };
 // ADDRESS: FIRMWAREEXE 0x003183d0
 // SYMBOL: _ZN12AlibabaCloud3OSS7TaggingC1EOS1_
-AlibabaCloud::OSS::Tagging::Tagging(AlibabaCloud::OSS::Tagging &&other) : tagSet_(static_cast<_MM<4>&&>(other.tagSet_)) {}
+AlibabaCloud::OSS::Tagging::Tagging(AlibabaCloud::OSS::Tagging &&other) : tagSet_(static_cast<_MM<12>&&>(other.tagSet_)) {}
 
 class InventoryFilter {
 public:
@@ -231,21 +240,21 @@ private:
     _MM<4> roleArn_;         // upstream
     _MM<4> bucket_;          // upstream
     _MM<4> prefix_;          // upstream
-    _MM<4> encryption_;      // upstream InventoryEncryption (sized stub)
+    _MM<12> encryption_;     // upstream InventoryEncryption 12B (SSEOSS+bool, SSEKMS string, bool; move @0x318858); last member
 };
 // ADDRESS: FIRMWAREEXE 0x0031888c
 // SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestinationC1EOS1_
-AlibabaCloud::OSS::InventoryOSSBucketDestination::InventoryOSSBucketDestination(AlibabaCloud::OSS::InventoryOSSBucketDestination &&other) : format_(other.format_), accountId_(static_cast<_MM<4>&&>(other.accountId_)), roleArn_(static_cast<_MM<4>&&>(other.roleArn_)), bucket_(static_cast<_MM<4>&&>(other.bucket_)), prefix_(static_cast<_MM<4>&&>(other.prefix_)), encryption_(static_cast<_MM<4>&&>(other.encryption_)) {}
+AlibabaCloud::OSS::InventoryOSSBucketDestination::InventoryOSSBucketDestination(AlibabaCloud::OSS::InventoryOSSBucketDestination &&other) : format_(other.format_), accountId_(static_cast<_MM<4>&&>(other.accountId_)), roleArn_(static_cast<_MM<4>&&>(other.roleArn_)), bucket_(static_cast<_MM<4>&&>(other.bucket_)), prefix_(static_cast<_MM<4>&&>(other.prefix_)), encryption_(static_cast<_MM<12>&&>(other.encryption_)) {}
 
 class InventoryDestination {
 public:
     InventoryDestination(InventoryDestination&&);
 private:
-    _MM<4> InventoryOSSBucketDestination_; // upstream model/InventoryConfiguration.h (sized stub)
+    _MM<32> InventoryOSSBucketDestination_; // upstream InventoryOSSBucketDestination = format(4)+4*string(16)+encryption(12)=32B, sole member; move @0x318900 calls its move ctor at +0
 };
 // ADDRESS: FIRMWAREEXE 0x00318900
 // SYMBOL: _ZN12AlibabaCloud3OSS20InventoryDestinationC1EOS1_
-AlibabaCloud::OSS::InventoryDestination::InventoryDestination(AlibabaCloud::OSS::InventoryDestination &&other) : InventoryOSSBucketDestination_(static_cast<_MM<4>&&>(other.InventoryOSSBucketDestination_)) {}
+AlibabaCloud::OSS::InventoryDestination::InventoryDestination(AlibabaCloud::OSS::InventoryDestination &&other) : InventoryOSSBucketDestination_(static_cast<_MM<32>&&>(other.InventoryOSSBucketDestination_)) {}
 
 class Error {
 public:
@@ -254,7 +263,7 @@ private:
     long status_;     // upstream client/Error.h long status_ (4B LP32)
     _MC<4> code_;     // upstream
     _MC<4> message_;  // upstream
-    _MC<4> headers_;  // upstream HeaderCollection (sized stub)
+    _MC<24> headers_; // upstream HeaderCollection=map 24B (Error copy @0x351084 calls map ctor at +12); last member
 };
 // ADDRESS: FIRMWAREEXE 0x00351084
 // SYMBOL: _ZN12AlibabaCloud3OSS5ErrorC1ERKS1_
@@ -286,7 +295,7 @@ class LifeCycleTransition {
 public:
     LifeCycleTransition(const LifeCycleTransition&);
 private:
-    _MC<8> expiration_;     // upstream model/LifecycleRule.h (sized stub)
+    _MC<8> expiration_;     // upstream LifeCycleExpiration = uint32 days_ + string createdBeforeDate_ (8B); copy @0x35be94 calls its copy ctor, storageClass at +8
     StorageClass storageClass_; // upstream Types.h StorageClass (+0x08)
 };
 // ADDRESS: FIRMWAREEXE 0x0035be94
