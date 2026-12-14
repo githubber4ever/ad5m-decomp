@@ -83,6 +83,13 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // secondary vtable (QObject subobject -8) @ _ZTV+0x108: offset
+    // 0xfffffff8, _ZTI16UpdateMainDialog @0x003dfdf0,
+    // _ZThn8_N16UpdateMainDialogD1Ev @0x001826bc,
+    // _ZThn8_N16UpdateMainDialogD0Ev @0x001826d8,
+    // _ZThn8_NK7QWidget7devTypeEv @0x0002e6e4,
+    // _ZThn8_NK7QWidget11paintEngineEv @0x0002ebb8,
+    // _ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE @0x000303e8
 
     // --- Discovered methods (.symtab) ---
     // 0x001818c0 (468 B) _ZN16UpdateMainDialog14updateProgressEv

@@ -66,6 +66,13 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // secondary vtable (QObject subobject -8) @ _ZTV+0x108: offset
+    // 0xfffffff8, _ZTI12ResumeDialog @0x003e6fdc,
+    // _ZThn8_N12ResumeDialogD1Ev @0x00247b20,
+    // _ZThn8_N12ResumeDialogD0Ev @0x00247b3c,
+    // _ZThn8_NK7QWidget7devTypeEv @0x0002e6e4,
+    // _ZThn8_NK7QWidget11paintEngineEv @0x0002ebb8,
+    // _ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE @0x000303e8
 
     // --- Discovered methods (.symtab) ---
     // 0x002477b4 (456 B) _ZN12ResumeDialog12setLabelTextE9Icon_Type7QString

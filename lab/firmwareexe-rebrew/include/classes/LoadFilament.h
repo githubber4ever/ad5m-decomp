@@ -70,6 +70,13 @@ public:
     // slot[51] @ 0x00030ac8: QWidget::fontChange(QFont const&)
     // slot[52] @ 0x0002e714: QWidget::windowActivationChange(bool)
     // slot[53] @ 0x00031838: QWidget::languageChange()
+    // secondary vtable (QObject subobject -8) @ _ZTV+0xe8: offset
+    // 0xfffffff8, _ZTI12LoadFilament @0x003db8f0,
+    // _ZThn8_N12LoadFilamentD1Ev @0x0011bb44,
+    // _ZThn8_N12LoadFilamentD0Ev @0x0011bb60,
+    // _ZThn8_NK7QWidget7devTypeEv @0x0002e6e4,
+    // _ZThn8_NK7QWidget11paintEngineEv @0x0002ebb8,
+    // _ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE @0x000303e8
 
     // --- Discovered methods (.symtab) ---
     // 0x0011a5fc (1384 B) _ZN12LoadFilament16showFilamentTypeE13Filament_Typeb

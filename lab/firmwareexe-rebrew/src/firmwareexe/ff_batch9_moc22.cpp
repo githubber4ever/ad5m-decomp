@@ -410,9 +410,9 @@ public:
     void doRemainTime();
     void doSaveCfg();
     void on_boxVitration_clicked();
+    void on_boxLevel_clicked();
     void on_btnApp_clicked();
     void closeWaitDialog();
-    void on_boxLevel_clicked();
     void on_boxPid_clicked();
     void on_btnBoxPid_clicked();
     void on_move_test_clicked();
@@ -495,9 +495,9 @@ void Settings::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, vo
         case 56: _t->doRemainTime(); break;
         case 57: _t->doSaveCfg(); break;
         case 58: _t->on_boxVitration_clicked(); break;
-        case 59: _t->on_btnApp_clicked(); break;
-        case 60: _t->closeWaitDialog(); break;
-        case 61: _t->on_boxLevel_clicked(); break;
+        case 59: _t->on_boxLevel_clicked(); break;
+        case 60: _t->on_btnApp_clicked(); break;
+        case 61: _t->closeWaitDialog(); break;
         case 62: _t->on_btnBoxPid_clicked(); break;
         case 63: _t->on_boxPid_clicked(); break;
         case 64: _t->on_move_test_clicked(); break;
