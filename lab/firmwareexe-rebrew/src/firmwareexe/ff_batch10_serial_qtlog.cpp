@@ -206,8 +206,22 @@ int Serial::open()
 // and ff_batch9_utils_app.cpp (openLog/closeLog/getFileSize) — m_dir/m_name
 // are the ctor dir/name params (_ZN5QtLogC2EPKcS1_ii below), m_path =
 // dir + "/" + name below.
+// Static-member evidence (.symtab): _ZN5QtLog7logTypeE OBJECT GLOBAL
+// sec 25 (.data) 4B @0x6a0550, .data initial word 2, TU anchor
+// _GLOBAL__sub_I__ZN5QtLog7logTypeE @0x361d0 (this ctor TU). Sole
+// stock reader onShowMsg @0x3b20c: ldr [0x6a0550]; cmp r0,r3; blt
+// return — i.e. QtMsgType threshold (msg type < logType drops).
+// Declared+defined here (ctor TU); sibling QtLog projections omit it.
+enum QtMsgType {
+    QtDebugMsg = 0,
+    QtWarningMsg = 1,
+    QtCriticalMsg = 2,
+    QtFatalMsg = 3
+};
+
 class QtLog {
 public:
+    static QtMsgType logType;
     std::string m_dir;   // +0x00
     std::string m_name;  // +0x04
     int m_maxSize;       // +0x08
@@ -221,6 +235,8 @@ public:
     int closeLog();
     int getFileSize();
 };
+
+QtMsgType QtLog::logType = QtCriticalMsg;
 
 // ADDRESS: FIRMWAREEXE 0x000cc98c
 // SYMBOL: _ZN5QtLogC2EPKcS1_ii

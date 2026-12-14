@@ -16,7 +16,16 @@ struct QMetaObject {
 class QObject {
 public:
     void *d_ptr; // +4 (QObjectData*; ff_batch7_ui2.cpp QFile base)
+    // Stock slot order per _ZTV7License @0x3e18d8 (264B .rodata):
+    // slot0 metaObject (_ZNK7License10metaObjectEv), slot1
+    // qt_metacast (_ZN7License11qt_metacastEPKc), slot2 qt_metacall,
+    // slot3/4 D1/D0 (_ZN7LicenseD1Ev/D0Ev). Mirrors canonical head in
+    // ff_batch10_serial_qtlog.cpp; prior stub declared qt_metacall
+    // alone, emitting a 12B vtable with qt_metacall at slot 0.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
 };
 
 // QFile (Qt 4.8.6 QFile : QIODevice : QObject, 8B: vptr+d_ptr only).
@@ -51,6 +60,10 @@ public:
     // Stub QDialog chain here is 8B (vptr+d_ptr) vs stock 0x14;
     // pad0 0x0c brings fields to canonical absolute offsets.
     // No member accessed in moc dispatch below.
+    // Stock _ZTV7License slots 0-2 overrides (metaObject/qt_metacast);
+    // declared so slot 2 stays qt_metacall (see QObject note above).
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     uint8_t pad0[0x0c];
     Ui::License *ui; // +0x14 Ui::License* (ff_batch11_dialogs.cpp/ff_batch7_ui2.cpp)
     QFile m_file;    // +0x18 QFile (8B: vptr+d_ptr; _ZN5QFileC1Ev UND in
