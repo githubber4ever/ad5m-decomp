@@ -56,9 +56,9 @@ def _toolchain_bins() -> list[Path]:
     try:
         common = subprocess.check_output(
             ["git", "rev-parse", "--git-common-dir"], cwd=REPO_ROOT, text=True,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, timeout=10,
         ).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ""
     if common:
         common_path = Path(common)

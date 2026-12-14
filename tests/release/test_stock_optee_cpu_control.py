@@ -30,8 +30,8 @@ def _find_cross() -> str:
     try:
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
-            stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+            stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ''
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
@@ -47,14 +47,21 @@ CROSS = _find_cross()
 SOURCE = ROOT / 'vendor/optee/standby-host-src/cpu-control.S'
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
-                     'pinned Linaro 5.3.1 and qemu-arm required')
+def _has_binutils():
+    # Test also runs objcopy/readelf; gcc alone is not sufficient
+    # (partial toolchain install would otherwise fail instead of skip,
+    # cf. test_stock_optee_arisc_wakeup.py).
+    return all(shutil.which(CROSS + t) for t in ('gcc', 'objcopy', 'readelf'))
+
+
+@unittest.skipUnless(_has_binutils() and shutil.which('qemu-arm'),
+                     'pinned Linaro 5.3.1 compiler+binutils and qemu-arm required')
 class CpuControlTests(unittest.TestCase):
     def test_instruction_bytes_unwind_and_modeled_register_paths(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'cpu.o'], check=True)
-            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'cpu.o'], text=True)
+            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'cpu.o'], check=True, timeout=30)
+            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'cpu.o'], text=True, timeout=30)
             cases = [
                 ('psci_cpu_on',124,[0x1e,0x2a,0x4c,0x68,0x6c,0x70,0x74,0x78],
                  'f9a6faa20035b7a59203ecf767ff70228cfbcfc1e33a0bb0b73187c20fdc872a','b0aa0380'),
@@ -65,7 +72,7 @@ class CpuControlTests(unittest.TestCase):
             ]
             for name, size, offsets, digest, unwind in cases:
                 subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.' + name,
-                                out / 'cpu.o', out / (name + '.bin')], check=True)
+                                out / 'cpu.o', out / (name + '.bin')], check=True, timeout=30)
                 code = bytearray((out / (name + '.bin')).read_bytes())
                 self.assertEqual(len(code), size)
                 marker = "Relocation section '.rel.text." + name + "'"
@@ -77,14 +84,14 @@ class CpuControlTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(code).hexdigest(),digest)
                 if unwind:
                     subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.ARM.exidx.text.' + name,
-                                    out / 'cpu.o', out / (name + '.unwind')], check=True)
+                                    out / 'cpu.o', out / (name + '.unwind')], check=True, timeout=30)
                     self.assertEqual((out / (name + '.unwind')).read_bytes()[4:8],bytes.fromhex(unwind))
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.ARM.extab.text.standby_cpu_get_core',
-                            out / 'cpu.o', out / 'core.extab'], check=True)
+                            out / 'cpu.o', out / 'core.extab'], check=True, timeout=30)
             self.assertEqual((out / 'core.extab').read_bytes(),bytes.fromhex('08b10181b0b0008400000000'))
             subprocess.run([CROSS + 'gcc', '-static', '-Os', '-marm', '-mcpu=cortex-a7', '-Wall', '-Wextra',
                             ROOT / 'tests/release/stock_optee_cpu_control_guest.c', SOURCE,
-                            '-o', out / 'guest'], check=True)
+                            '-o', out / 'guest'], check=True, timeout=60)
             subprocess.run(['qemu-arm', out / 'guest'], check=True, timeout=15)
 
 
