@@ -42,6 +42,11 @@
 // --name 'PrinterStatus::PrinterStatus'` fails "replacement is
 // outside the target/shared source discovery roots" because the
 // project sets no `source_ext` (discovery defaults to `.c` only).
+// Re-verified 2026-12-14: with `source_ext = ".c,.cpp"` temporarily
+// added, rebind advances to "must compile one unambiguous
+// definition" (default + copy ctors share the bare name), so the
+// rows stay skipped until rebrew keys definitions by symbol; the
+// temporary config change was reverted (no net benefit).
 
 // Canonical names from CloudClient::registerPrinter
 // (0x002c7534): JSON keys in .rodata mapped 1:1 to offsets (+0x00

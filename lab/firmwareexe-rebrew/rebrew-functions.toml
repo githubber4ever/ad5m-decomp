@@ -65405,26 +65405,26 @@ status = "RELOC"
 similarity = 87.5
 
 ["FIRMWAREEXE.0x00248be0".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "05d3ac1b0b2cd122d7cc7f4e85a7e9b85a9307e8782085049058e017c8f480e7"
 reference_size = "22"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x248be0"
 context_hash = ""
 defines = "(none)"
-input_hash = "b25867edd3d7e58d325224863bc1225e30f0b3cf4aacc8b25e7873c47c22dda7"
+input_hash = "421c54f497005575e0502ba78436742d15624c6898a95874c7b86a18cc5018e2"
 aligned_pairs = 7
 target_instructions = 8
 candidate_instructions = 8
 hunks = 1
 similarity = 87.5
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x00249040"]
 size = 64
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65436,26 +65436,26 @@ status = "RELOC"
 similarity = 82.608695
 
 ["FIRMWAREEXE.0x00249040".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "c37cf942217b97493e4cc1ce57643561840af334662f5594e0ee903128f345d9"
 reference_size = "64"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x249040"
 context_hash = ""
 defines = "(none)"
-input_hash = "cac45393a01172c1103dda2cda4ec71404ce6836ea2598e156303aaeff584cbd"
+input_hash = "ea138eda2bd4b2522ee4c69a3b7290eeefd3f624e84f79619dc90b4815c2761b"
 aligned_pairs = 19
 target_instructions = 23
 candidate_instructions = 23
 hunks = 4
 similarity = 82.608695
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024927c"]
 size = 52
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65467,26 +65467,26 @@ status = "RELOC"
 similarity = 95.238095
 
 ["FIRMWAREEXE.0x0024927c".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "b72c650572904ac71bd629f89a9369a60bcb0d04c17441f1a3143841592df329"
 reference_size = "52"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24927c"
 context_hash = ""
 defines = "(none)"
-input_hash = "bfecd7d460833bf3f29692a1ece086308807d85def4c4461c7505f37332cfaf4"
+input_hash = "ddff1b79e5cb258189f7e20ddfacabeaeecc7293f3e88f9ddb3139cce726ea03"
 aligned_pairs = 20
 target_instructions = 21
 candidate_instructions = 21
 hunks = 1
 similarity = 95.238095
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024a768"]
 size = 12
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65498,26 +65498,26 @@ status = "RELOC"
 similarity = 50.0
 
 ["FIRMWAREEXE.0x0024a768".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "c9a8d05e7b77a31b2d7ad896d4ac54acc42b925bd870f2ef3efb2a38e3b44f8b"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24a768"
 context_hash = ""
 defines = "(none)"
-input_hash = "96e3603a1aa49bb7f1a62aa292d86e07a917b58e10f511e30f1f5167389bf595"
+input_hash = "b6884cb11a9ddcc38bf6424d74b623117637498c305e8324af5ffa0008629870"
 aligned_pairs = 2
 target_instructions = 4
 candidate_instructions = 4
 hunks = 1
 similarity = 50.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024a774"]
 size = 12
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65529,26 +65529,26 @@ status = "RELOC"
 similarity = 50.0
 
 ["FIRMWAREEXE.0x0024a774".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "46889cb45f339e25542391e3ce5b4ece357549215bcccdad805cd841c539e5de"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24a774"
 context_hash = ""
 defines = "(none)"
-input_hash = "57f704c6a99f22829cc56a5d773cc83d79fcaffa0f6c8bfd60feaf20815e3a6e"
+input_hash = "43373ef4f86089f03b9e122a634adf0fbfca3b39ac51c79ad61012a83eca8e8f"
 aligned_pairs = 2
 target_instructions = 4
 candidate_instructions = 4
 hunks = 1
 similarity = 50.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024a780"]
 size = 12
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65560,26 +65560,26 @@ status = "RELOC"
 similarity = 50.0
 
 ["FIRMWAREEXE.0x0024a780".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "d25ed9eef828bf63eacbef9ebb306b82fc72d5b2d03f0b2d86d3bfadd6408b2f"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24a780"
 context_hash = ""
 defines = "(none)"
-input_hash = "3f36c90e6d1fa898622c1e1f642ac5adf554fac1295d5760e2e4df0e7da958e6"
+input_hash = "9546402e3bd386512d475cf47f6e31c0d241a3ab606a594f2f4fa06137b57e2c"
 aligned_pairs = 2
 target_instructions = 4
 candidate_instructions = 4
 hunks = 1
 similarity = 50.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024a78c"]
 size = 12
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65591,26 +65591,26 @@ status = "RELOC"
 similarity = 50.0
 
 ["FIRMWAREEXE.0x0024a78c".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "89f94df7f37a286e59ae08005ea81097d98eecf11e9fbea759fd91e8dc0344f4"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24a78c"
 context_hash = ""
 defines = "(none)"
-input_hash = "8c6ab826a312060b2077e989eeec1af87fee89869b9b0ee08227915ab7e549e9"
+input_hash = "8d6a539fcdaf064df4228ca3f275cabe233c9403eaba86b9149ed4db1594c3f9"
 aligned_pairs = 2
 target_instructions = 4
 candidate_instructions = 4
 hunks = 1
 similarity = 50.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024baa0"]
 size = 14
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65622,26 +65622,26 @@ status = "RELOC"
 similarity = 60.0
 
 ["FIRMWAREEXE.0x0024baa0".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "47548dee5217f6fad1dabeebf95712f58bebb652b6176dbc370d85dcc6571df8"
 reference_size = "14"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24baa0"
 context_hash = ""
 defines = "(none)"
-input_hash = "df82834fdf995e55f47651f668939ce93af5da1f737ad2a24dfc221b1344e3bc"
+input_hash = "b5255ee03aec25e287f19b40e6873cd10e224fdf51294ce5c1671bfb1337b4ca"
 aligned_pairs = 3
 target_instructions = 5
 candidate_instructions = 5
 hunks = 2
 similarity = 60.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024bad0"]
 size = 24
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65653,26 +65653,26 @@ status = "RELOC"
 similarity = 90.0
 
 ["FIRMWAREEXE.0x0024bad0".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "c0a63ecb181be2d9289062cf1532c7e9df44f992a73d59ae464aceacbb64dc3f"
 reference_size = "24"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24bad0"
 context_hash = ""
 defines = "(none)"
-input_hash = "a065ba43309565dc3614fcb6c836d876cfa106b7830550677d6fecb7395a512d"
+input_hash = "5abf389360dcd8b51169b8c02cc3eb9451a9dc938b54965d6b23e50e26ef94cc"
 aligned_pairs = 9
 target_instructions = 10
 candidate_instructions = 10
 hunks = 1
 similarity = 90.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024bbac"]
 size = 4
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65684,26 +65684,26 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x0024bbac".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "b0cc87d0173ff143d2bcc8bbdbd03e508596469bd746f7e7f94a92263d3a0d0e"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24bbac"
 context_hash = ""
 defines = "(none)"
-input_hash = "afdf500f749b059d5451a7ef07d665ca26fe433f7c7fb88c1f1e662097d0f6f5"
+input_hash = "a3ce1103f3143d36b9d66c9cda6bff2b45db24cb54b5a413f00eba48151c9742"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
 hunks = 1
 similarity = 0.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024bbb0"]
 size = 10
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65715,26 +65715,26 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x0024bbb0".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "b961e1537881679397547f829b2b3ed012e641b3a4891c2df2b052d1e6a9d381"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24bbb0"
 context_hash = ""
 defines = "(none)"
-input_hash = "6f9ab47d7d6bbea099c9ad92847e903e683bccf00d4f006233cf9cb8b93013b7"
+input_hash = "3054a29940207164324a0e988a763e9c20bc3a2333c6012babb626469b1e72ab"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
 hunks = 1
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024bbbc"]
 size = 4
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65746,26 +65746,26 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x0024bbbc".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "e63e2c8ad6b45e440d6742a7a479cff8b6f0fec95f56798b4a32b4dd234ce06c"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24bbbc"
 context_hash = ""
 defines = "(none)"
-input_hash = "4ea529287c8146f5148fba62caa789c8063f82729932bb5fc21fdfb02c358424"
+input_hash = "356561fe073f6d88eb8cd30cbc7b51017acbd6c5acd47a81f64ee831674bb117"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
 hunks = 1
 similarity = 0.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024c698"]
 size = 20
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65777,26 +65777,26 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x0024c698".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "0427aff23c5331d5b3570e3b2eca507c8fc80844ea1c195eef67e25186f06c9b"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24c698"
 context_hash = ""
 defines = "(none)"
-input_hash = "1b1180511bdf04e901e76007102aba3857fe2bf30db0b60058832c2b1c0ecb5e"
+input_hash = "34842c5ff0b06a82a457b4e1da9d08d538e45f7e0f96cbe47a17b61daf8122d5"
 aligned_pairs = 8
 target_instructions = 8
 candidate_instructions = 8
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024cb30"]
 size = 22
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65808,26 +65808,26 @@ status = "RELOC"
 similarity = 87.5
 
 ["FIRMWAREEXE.0x0024cb30".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "3348314abbe02fc79743159bd7fe5d222948cfe7e94db176131634c9ce5da366"
 reference_size = "22"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24cb30"
 context_hash = ""
 defines = "(none)"
-input_hash = "47d092380be70d0e44afda4ad6efc0bf636bb0cc96701a2be80261182af7cd33"
+input_hash = "f1baf20fbe770a4729eb754f52213c457e181f9b05e49b73376d3ae301167c27"
 aligned_pairs = 7
 target_instructions = 8
 candidate_instructions = 8
 hunks = 1
 similarity = 87.5
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024d880"]
 size = 42
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65839,26 +65839,26 @@ status = "RELOC"
 similarity = 94.117647
 
 ["FIRMWAREEXE.0x0024d880".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "1147ad77318c5b6142cf7667198c20233832bf81a7ec942a32823b8a7065e3a9"
 reference_size = "42"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24d880"
 context_hash = ""
 defines = "(none)"
-input_hash = "da5a26085606e32a63e2d9cd3657fec116d1e0e67e63ecb44a693f7121a25b42"
+input_hash = "a4208570dc60cf06d9c8ccfda2fb57e604824d20ad29d61e6595a8c886b78ef5"
 aligned_pairs = 16
 target_instructions = 17
 candidate_instructions = 17
 hunks = 1
 similarity = 94.117647
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024db10"]
 size = 30
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65870,26 +65870,26 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x0024db10".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "a5fe309dee068ae149c393994d24ae715b411ff45956cc6e37491d277ad89f13"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24db10"
 context_hash = ""
 defines = "(none)"
-input_hash = "40962382f2646884d10ceb5338cfe9c321d4a33fc1e17cd8d4734c8749aaec16"
+input_hash = "1cb1981d85c903059d747a6bff0b8c80a70712c4e607bb505c681389ba69c06d"
 aligned_pairs = 12
 target_instructions = 12
 candidate_instructions = 12
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024dbc8"]
 size = 64
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65901,26 +65901,26 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x0024dbc8".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "5318ee2f18355f347ea4c91fba6901214da3b250f491bd664fcb2309a342e3da"
 reference_size = "64"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24dbc8"
 context_hash = ""
 defines = "(none)"
-input_hash = "bd80aa87b8565bcee7ddc9c64935f70dd30bdb16db4c6e61420ed32ca5369de5"
+input_hash = "9f5ee38ee8a31c7a5155af0907451a468459064765e7b3e33a503ad3288a97b1"
 aligned_pairs = 26
 target_instructions = 26
 candidate_instructions = 26
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x0024dd5c"]
 size = 10
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65932,26 +65932,26 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x0024dd5c".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "bf79148dbd473a38433033f6a4c82d2337b61b30c263304f985b4ffe7d0bb79e"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x24dd5c"
 context_hash = ""
 defines = "(none)"
-input_hash = "a1c6fb5abdc1947e731bc495e6a75999ab90879b4a25baa60e4c9db0bf83251f"
+input_hash = "613207fb98d28d5070a71fa80561d408597afbafe509a31b355fc97e3b55c5a2"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x00251360"]
 size = 28
 file = "src/firmwareexe/lib_batch7_rtmp.c"
@@ -65966,26 +65966,26 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x00251360".verification]
-source_hash = "982decd7f5321e9e1033d652dcf022dd33e2c6845945e43d3db96b7d17c3ee59"
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
 reference_hash = "6d96ba362fc6894c87706b861a57ce32ab1a418f92dad6fff6383328dc199999"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x251360"
 context_hash = ""
 defines = "(none)"
-input_hash = "6747c23bcd8d3873ab77492a614ffcd412967a774bda5ea458ebb400b04c3156"
+input_hash = "0a4d408f11150b31dcd473279a109506d42b469d59a12b46fb81d05d6c86fe2a"
 aligned_pairs = 10
 target_instructions = 10
 candidate_instructions = 10
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
 ["FIRMWAREEXE.0x00315a68"]
 size = 28
 file = "src/firmwareexe/lib_batch7_tinyxml2.cpp"
@@ -231419,3 +231419,64 @@ status = "STUB"
 size = 2
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11"
 status = "STUB"
+
+["FIRMWAREEXE.0x0024cab0"]
+size = 128
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+source = "src/firmwareexe/lib_batch7_rtmp.c"
+status = "RELOC"
+similarity = 96.0
+updated_by = "test"
+updated_at = "2026-12-14T03:51:32+00:00"
+
+["FIRMWAREEXE.0x0024cab0".verification]
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
+reference_hash = "c384b51e142d8c01734af56db4e65ce236ff54d4c78de567d458b89e65096413"
+reference_size = "128"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x24cab0"
+context_hash = ""
+defines = "(none)"
+input_hash = "73712e630fc3446c9486d589f910cd7195dc53ab27e00a552428904a21efbc43"
+aligned_pairs = 48
+target_instructions = 50
+candidate_instructions = 50
+hunks = 2
+similarity = 96.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
+["FIRMWAREEXE.0x0024f450"]
+size = 114
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+source = "src/firmwareexe/lib_batch7_rtmp.c"
+status = "RELOC"
+similarity = 100.0
+updated_by = "test"
+updated_at = "2026-12-14T03:51:32+00:00"
+
+["FIRMWAREEXE.0x0024f450".verification]
+source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
+reference_hash = "36f698548717105a801e13313a7829d1b1e6857514343fb33c0a08c9ba2788e5"
+reference_size = "114"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x24f450"
+context_hash = ""
+defines = "(none)"
+input_hash = "0faa9589f6754c04cb8719390e579c0fc4f9b54a089397ca018f6c11e3ce531f"
+aligned_pairs = 46
+target_instructions = 46
+candidate_instructions = 46
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T03:51:32+00:00"
