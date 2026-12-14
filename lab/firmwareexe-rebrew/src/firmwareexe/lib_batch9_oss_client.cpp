@@ -9,19 +9,26 @@
 // match-lib LIBRARY rows, no file binding) and interleaved Async
 // lambda bodies (e.g. @0x002e01e4) are likewise sourceless LIBRARY
 // rows, so the 131 bound VAs are ordered but not gap-free.
-// Six further anchors in this TU have no toml rows yet (binding
-// them needs rebrew metadata/intake, out of scope here; cf.
+// Six further anchors in this TU have no toml rows yet (cf.
 // print_ui.cpp 0x0013b0bc stale row): GetObject(shared_ptr)
-// @0x002df3e0, GetObject(file) @0x002df4e0, GeneratePresignedUrl
-// x3 @0x002dfc94/@0x002dfcd0/@0x002dfd1c, GetObjectByUrl(url,file)
-// @0x002dfe4c -- upstream OssClient.cc bodies, -O0 flags above.
-// Verified 2026-12-14 via explicit --symbol/--va/--size test:
-// presigned x3 RELOC 100%; the three lambda parents NEAR_MATCHING
-// (sole diff = local std::function ctor BL offset, no reloc in
-// stock or candidate; lambda bodies themselves RELOC 100%).
-// File-level `rebrew test <this .cpp>` falls back to project -O2
-// (no -std=gnu++11) and fails to compile; use `rebrew test --all`
-// (131/131 RELOC) or VA/explicit-symbol tests.
+// @0x002df3e0 (138B), GetObject(file) @0x002df4e0 (138B),
+// GeneratePresignedUrl x3 @0x002dfc94 (60B) / @0x002dfcd0 (76B) /
+// @0x002dfd1c (76B, sizes from firmwareExe .symtab), and
+// GetObjectByUrl(url,file) @0x002dfe4c (134B) -- upstream
+// OssClient.cc bodies, -O0 flags above. `rebrew source register
+// --dry-run` on this file reports 137 functions (131 bound + 6
+// unbound); binding the 6 needs a metadata write to
+// rebrew-functions.toml, outside this pass's scope.
+// Verified 2026-12-14 via explicit --symbol/--va/--size test
+// with the -O0 flags above: presigned x3 RELOC 100% (60/60,
+// 76/76, 76/76); the three lambda parents NEAR_MATCHING
+// (GetObject x2 135/138B, GetObjectByUrl 131/134B; sole diff =
+// local std::function ctor BL offset bytes, no reloc there).
+// File-level `rebrew test <this .cpp>` without --cflags falls
+// back to project -O2 (no -std=gnu++11) and fails to compile
+// (client_/make_shared not declared, lines >=1316); use
+// `rebrew test --all --no-promote` (131/131 RELOC bound here)
+// or explicit --cflags/-va/--size/--symbol tests.
 // Print initPrintStep/trim in print_ui.cpp stay bound to ff_batch10_ui_core.cpp pending rehome.
 // Consolidation re-verified 2026-12-14 (rebrew test --all
 // --no-promote: 131/131 RELOC bound here; the 6 further anchors
