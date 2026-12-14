@@ -145,6 +145,11 @@ public:
 
 // Canonical per ff_batch8_o0_extra.cpp/ff_batch8_ffsdk.cpp/
 // ff_batch9_o0_sdk2.cpp AsyncEntryListParam (offsets unchanged).
+// b0/b1/b2 retained verbatim: no meta/symbol semantic name exists
+// in firmwareExe for the three flag bytes (asyncEntryList
+// @0x273eb0 stores args to +0x00..+0x02; entryList @0x274c8c reads
+// stack bbb slots) -- renaming to guessed flags would violate the
+// no-guess rule, per ff_batch9_o0_sdk2.cpp note.
 struct AsyncEntryListParam {
     bool b0;                                                        // +0x00
     bool b1;                                                        // +0x01

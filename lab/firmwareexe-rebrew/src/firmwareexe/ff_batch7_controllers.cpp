@@ -41,21 +41,48 @@ public:
     void homeManager(bool x, bool y, bool z);
 };
 
-// True base QDialog (_ZTI8Settings base _ZTI7QDialog; SMO superdata
-// QDialog::staticMetaObjectE, ff_batch9_qwidget_thunks.cpp /
-// settings_ui.cpp QDialog/QWidget/QObject stub chain). settings_ui.cpp
-// spells the same layout as stub-QDialog (8B: vptr+d_ptr) + pad0[0x0c]
-// + m_serial@+0x14 + ui@+0x18; this TU keeps the flat 0x14 pad form
-// (offset-identical, no QDialog subobject needed for
-// pthreadGoHome's codegen -- changing the base would alter vptr
-// emission for this TU's Settings projection).
-class QDialog {
+// Canonical QDialog/QWidget/QObject stub chain per settings_ui.cpp
+// (stub QObject 8B: vptr+d_ptr; _ZTI8Settings base _ZTI7QDialog,
+// SMO superdata QDialog::staticMetaObjectE). Head pad shrinks to
+// 0x0c so m_serial stays +0x14 and ui +0x18 (settings_ui.cpp /
+// ff_batch8_settings_ui.cpp Ui_Settings* ui) -- the former flat
+// pad0[0x14] QDialog hid ui@+0x18 entirely. pthreadGoHome touches
+// only m_serial@+0x14, so codegen is unchanged.
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
+class QObjectData;
+class QMetaObjectStub;
+class QObject {
 public:
-    uint8_t pad0[0x14];
+    virtual const QMetaObjectStub *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual void *qt_metacall(int _c, int _id, void **_a);
+    virtual ~QObject();
+    virtual bool event(QEvent *e);
+    virtual bool eventFilter(QObject *watched, QEvent *event);
+    virtual void timerEvent(QTimerEvent *e);
+    virtual void childEvent(QChildEvent *e);
+    virtual void customEvent(QEvent *e);
+    virtual void connectNotify(const char *signal);
+    virtual void disconnectNotify(const char *signal);
+    QObjectData *d_ptr; // +0x04 (QObject 8B on ARM32)
+};
+class QWidget : public QObject {
+public:
+    virtual int devType() const;
+    virtual void setVisible(bool visible);
+};
+class QDialog : public QWidget {
+public:
+    virtual void *qt_metacast(const char *_clname);
+    virtual void *qt_metacall(int _c, int _id, void **_a);
 };
 class Settings : public QDialog {
 public:
-    SerialObject *m_serial; // +0x14
+    uint8_t pad0[0x0c];                 // +0x08..+0x13 (QWidget head pad)
+    SerialObject *m_serial;             // +0x14
+    struct Ui_Settings *ui;             // +0x18 (settings_ui.cpp Ui_Settings*)
     void saveCfg();
     void doStartShaper();
     void doAutoCalibrationMesh();
@@ -134,16 +161,15 @@ public:
     ConfigPtr getConfig();
 };
 
-class Serial {
+class Serial : public QObject {
 public:
-    // QObject head per ff_batch10_serial_qtlog.cpp canonical Serial
-    // (QObject base _ZTI7QObject; _ZTV6Serial @0x3d7b80): vptr@+0x00,
-    // d_ptr@+0x04 place m_fd at +0x08. This TU touches only m_fd
-    // (tcflush @0xb2eac: ldr r0,[r0,#8], verified via rebrew asm), so
-    // the 8B head stays one flat slot -- naming vptr/d_ptr here would
-    // require the full QObject stub and risk vtable codegen drift.
-    uint8_t pad[8];
-    int m_fd; // +8
+    // Canonical per ff_batch10_serial_qtlog.cpp Serial : QObject
+    // (_ZTI6Serial base _ZTI7QObject; _ZTV6Serial @0x3d7b80): vptr@+0x00,
+    // d_ptr@+0x04 (QObject head above) place m_fd at +0x08. This TU
+    // touches only m_fd (tcflush @0xb2eac: ldr r0,[r0,#8], verified
+    // via rebrew asm show 0xb2eac); inheriting the stub QObject
+    // (declaration-only, no bodies here) keeps m_fd@+0x08 identical.
+    int m_fd; // +0x08
     void tcflush();
     void close();
     bool open();
@@ -161,8 +187,18 @@ public:
 };
 
 struct OutputHttp {
+    // server_early_exit @0x22be34: str r3,[r4,#8] (rebrew asm show
+    // 0x22be34) clears the int flag at +0x08; flashforge_ui.cpp
+    // OutputHttp::getUserBufferInfo @0x22be2c returns m_userBufferInfo
+    // at +0x1c (ldr r0,[r0,#0x1c]). Head slots +0x00/+0x04 are
+    // unattested pointer-width slots in both TUs -- kept as the
+    // evidenced 8B head; +0x1c tail is decl-only here (no codegen).
     uint8_t pad[8];
-    int m_running; // +8
+    int m_running;     // +0x08
+    uint8_t pad2[0x10]; // +0x0c..+0x1b
+    void *m_userBufferInfo; // +0x1c (flashforge_ui.cpp OutputHttp)
+    void *getUserBufferInfo();
+    void getHttPrivateData();
 };
 
 // FanRunInfoPtr is itself the pointer spelling used by getFanInfo below.
@@ -206,9 +242,16 @@ void *pthreadWifiNoNetMonitor(void *arg);
 void *pthreadScanWifi(void *arg);
 }
 
-class NetworkHot {
+class NetworkHot : public QDialog {
 public:
-    uint8_t pad[0x14];
+    // Canonical per ff_batch11_mainwindow.cpp / ff_batch7_dtors.cpp
+    // (_ZTI10NetworkHot base _ZTI7QDialog): QDialog head is 0x14 on
+    // real Qt (QObject 8B + QWidget/QDialog pad), so m_wifi stays
+    // +0x14 (startApThread @0x10d5c8: ldr r0,[r0,#0x14], verified
+    // via rebrew asm show 0x10d5c8). Stub QDialog head is 8B, so
+    // pad0[0x0c] brings m_wifi to +0x14 (settings_ui.cpp Settings
+    // head pattern).
+    uint8_t pad0[0x0c];                 // +0x08..+0x13
     WIFINAMESPACE::Wifi *m_wifi; // +0x14
     void pthreadApThreadEnd();
 };

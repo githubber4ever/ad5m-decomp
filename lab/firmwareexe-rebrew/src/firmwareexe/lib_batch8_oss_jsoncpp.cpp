@@ -327,19 +327,21 @@ public:
     void writeIndent();
     void indent();
 private:
+    // Canonical per lib_batch8_jsoncpp.cpp StyledStreamWriter:
     // writeIndent @0x340264 loads ostream* at this+0x0c and
     // streams indentString_ at this+0x10; indent() appends
     // indentation_ (+0x18) to indentString_. rightMargin_ word
-    // at +0x14 is inferred from jsoncpp StyledStreamWriter layout
-    // (untouched here). Prefix typed as ChildValues per upstream
-    // (vector 0x0c), matching lib_batch8_jsoncpp.cpp twin; only
-    // document_/indentString_/indentation_ are touched here.
+    // at +0x14 per twin layout (untouched here). Tail bits_ word
+    // at +0x1c (addChildValues_:1 + indented_:1, twin
+    // lib_batch8_jsoncpp.cpp) was omitted, truncating sizeof to
+    // 0x1c vs 0x20; decl-only here (no body touches +0x1c).
     struct ChildValues { uint32_t begin_; uint32_t end_; uint32_t capacity_; };
     ChildValues childValues_; // +0x00 (vector<JSONCPP_STRING>, 12B)
     std::ostream *document_; // +0x0c
     std::string indentString_; // +0x10
     uint32_t rightMargin_;   // +0x14
     std::string indentation_; // +0x18
+    uint32_t bits_;               // +0x1c (addChildValues_:1 + indented_:1)
 };
 
 // True StreamWriter-derived layout (lib_batch8_jsoncpp.cpp twin):
@@ -385,12 +387,12 @@ private:
     struct ChildValues { uint32_t begin_; uint32_t end_; uint32_t capacity_; };
     // indent() @0x340f64: string+= at this+0x14 from string at
     // this+0x1c, confirming indentString_@+0x14 / indentation_@+0x1c.
-    // Tail (write() @0x340640 pending tail + C1-family twin
-    // lib_batch8_jsoncpp.cpp BuiltStyledStreamWriter): ldrb/bfc
-    // bit ops on word +0x30 = bits_ (addChildValues_/indented_/
-    // useSpecialFloats_ bitfields), str [this+0x34] = precisionType_;
-    // indent() path here touches only +0x14/+0x1c, so codegen is
-    // unchanged.
+    // Tail (write() @0x340640 verified via rebrew asm show
+    // 0x340640: str [this+4]=sout_, ldrb/bfc/orr on +0x30 bits_
+    // addChildValues_ bit0/indented_ bit1, indentString_ at +0x14;
+    // indent() @0x340f64: string+= this+0x14 from this+0x1c).
+    // C1-family twin lib_batch8_jsoncpp.cpp: str +0x34 =
+    // precisionType_, +0x38 = precision_.
     ChildValues childValues_;  // +0x08 (vector<JSONCPP_STRING>, 12B)
     std::string indentString_; // +0x14
     uint32_t rightMargin_;   // +0x18
