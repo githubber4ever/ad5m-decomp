@@ -11,6 +11,9 @@ typedef void *zipFile;
 typedef unsigned long uLong;
 typedef uint64_t ZPOS64_T;
 
+// z_errmsg: 40B GLOBAL OBJECT .rodata (sec 15) @0x61542c in
+// firmwareExe .symtab (10 pointers; entries 2 and 9 point at the
+// empty string @0x3a7d10). C linkage: element type fixes 4B stride.
 extern const char *const z_errmsg[10];
 extern unzFile unzOpenInternal(const void *path, void *pzlib_filefunc64_32_def, int is64bitOpenFunction);
 extern int zipCloseFileInZipRaw(zipFile file, uLong uncompressed_size, uLong crc32);

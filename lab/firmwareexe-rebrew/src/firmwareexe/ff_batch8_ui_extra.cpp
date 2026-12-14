@@ -25,7 +25,26 @@
 // or ff_batch11_print_wifi.cpp (-ffunction-sections Qt) until
 // rehome binds .cpp methods and rebrew-functions.toml
 // rebinding is in scope.
-struct QMetaObject;
+struct QMetaObject {
+    // Real Qt 4.8.6 qobjectdefs.h Call (10 values); stock symbol is
+    // _ZN7QObject11qt_metacallEN11QMetaObject4CallEiPPv (UND,
+    // .dynsym), so the first parameter must mangle as QMetaObject::Call,
+    // not int (_ZN7QObject11qt_metacallEiPPv is absent from .symtab).
+    // Only the type name matters here: no qt_metacall is called or
+    // defined in this TU, so codegen is unchanged.
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
+};
 class QObject {
 public:
     // Stock QObject slot order (slots 0..4 = metaObject, qt_metacast,
@@ -33,7 +52,7 @@ public:
     // _ZTV14UnloadFilament @0x3dbd78 heads); declarations only.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
-    virtual int qt_metacall(int _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
 };
 
