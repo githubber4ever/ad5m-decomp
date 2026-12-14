@@ -423,6 +423,19 @@ struct MeshPoint {
     float z;
 };
 
+// Minimal stub (this TU is plain -O2, no Qt includes): Qt 4.8.6
+// QMutex is a sole 4B d-pointer on ARM32 (settings_ui.cpp canonical
+// stub). Declared-only here: no body in this TU constructs/locks it.
+class QMutex {
+public:
+    enum RecursionMode { NonRecursive, Recursive };
+    explicit QMutex(RecursionMode mode = NonRecursive);
+    ~QMutex();
+    void lock();
+    void unlock();
+    void *d; // Qt 4.8.6 QMutexPrivate* (4B, sole member)
+};
+
 class Settings : public SettingsQDialogBase { // _ZTI8Settings base _ZTI7QDialog
 public:
     uint8_t pad0[0x10];
@@ -466,7 +479,11 @@ public:
     bool m_isCameraInit;          // +0x1f1 (settings_ui.cpp: tested
                                   // @0x75db4, set @0x75de4)
     bool m_cameraOpenRequested;   // +0x1f2 (settings_ui.cpp: set
-                                  // @0x75ddc before openCamera)
+                                  // @0x75ddc before openCamera; named
+                                  // m_showTemp in ff_batch11_kb_temp.cpp)
+    uint8_t pad1f3;               // +0x1f3 (align m_cameraMutex)
+    QMutex m_cameraMutex;         // +0x1f4 (settings_ui.cpp canonical;
+                                  // sizeof(Settings) is 0x1f8 there)
 
     void setMainWindowButtonEnable(bool a, bool b, bool c, bool d, bool e, bool f);
     void initSettingCalibrationWidget();

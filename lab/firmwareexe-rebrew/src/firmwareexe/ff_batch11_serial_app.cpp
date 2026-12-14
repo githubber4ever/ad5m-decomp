@@ -304,7 +304,9 @@ public:
     // (+0x128..+0x198 was pad4 here; no body in this TU touches
     // these, so expanding to the typed canonical fields is
     // codegen-neutral -- same offsets/sizes).
-    uint8_t pad4[0x18];             // +0x128..+0x13f
+    pthread_mutex_t m_fileNameMutex; // +0x128 (canonical ffsdk::Mutex
+                                     // slot in serial_object.cpp; 24B
+                                     // pthread_mutex_t, declared-only here)
     int m_printFileTemperature;     // +0x140
     uint8_t pad5a[0x30];            // +0x144..+0x173
     bool m_flagSpeed;               // +0x174
@@ -321,6 +323,24 @@ public:
     int m_tvocValue;            // +0x1ac
     bool m_homedStatus;             // +0x1b0
     uint8_t pad5b[0x03];            // +0x1b1..+0x1b3
+    // Tail per canonical serial_object.cpp SerialObject (this TU's
+    // bodies stop at the temp getters +0x198..+0x1ac, so completing
+    // the tail is layout-only; same pattern as ff_batch11_qt_core.cpp
+    // SerialObject tail). VirtualSdcardInfo as recovered in
+    // serial_object.cpp (getVSInfoFilament): 20B at +0x1b4.
+    struct VirtualSdcardInfo {
+        bool b0;          // +0x00
+        bool b1;          // +0x01
+        uint8_t pad[2];   // +0x02
+        std::string name; // +0x04 (4B pre-dual-ABI)
+        float f8;         // +0x08
+        int i12;          // +0x0c
+        int i16;          // +0x10
+    };
+    VirtualSdcardInfo m_vsInfo; // +0x1b4 (20B -> +0x1c8)
+    QMutex m_vsMutex;           // +0x1c8
+    uint8_t pad5c[0x14];        // +0x1cc..+0x1df
+    float m_layerHeight;        // +0x1e0 (setLayerHeight @0xc2048)
 
     QString sendGcodeCmd(QString cmd, bool b1, APIType api, bool b2, bool b3);
     void clearFanValue(float val);
