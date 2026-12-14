@@ -6,6 +6,7 @@
 // live in ff_batch9_moc*.cpp / moc_metacall.cpp / moc_meta_object.cpp /
 // moc_metacast.cpp and slot bodies in class TUs - not moved here.
 // Default -O2 cflags (toml). Bodies unchanged; do not merge -O0 bodies.
+// All class decls hoisted above; bodies in VA order (33 classes).
 
 #include <string>
 
@@ -74,6 +75,14 @@ enum dev_action_t { DEV_ACTION_0 = 0 };
 enum Filament_Type { FILAMENT_TYPE_0 = 0 };
 enum Language_Type { LANGUAGE_TYPE_0 = 0 };
 
+// ============================================================
+// Class declarations (hoisted; bodies below in VA order grouped
+// by owning class -- same layout as ff_batch7_extra.cpp /
+// ff_batch9_final_o2.cpp: all decls above, only ADDRESS/SYMBOL
+// bodies follow. Decl text unchanged by hoist; each class was
+// interleaved with its emitter bodies. Bodies/flags unchanged.)
+// ============================================================
+
 // --- class ShowFileList : public QDialog (moc signal emitters) ---
 class ShowFileList : public QDialog {
 public:
@@ -82,6 +91,270 @@ public:
     void sig_copyFail();
     void sig_endUncompress();
 };
+
+// --- class MoreInfo : public QDialog (moc signal emitters) ---
+class MoreInfo : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_pidComplete();
+};
+
+// --- class PreBuild : public QDialog (moc signal emitters) ---
+class PreBuild : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_print(QString _t1, bool _t2, int _t3);
+    void sig_remove(QString _t1);
+    void sig_copy(QString _t1);
+    void sig_endUncompress();
+};
+
+// --- class Serial : public QObject (moc signal emitters) ---
+class Serial : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_bedMesh(QString _t1);
+};
+
+// --- class HotPlug : public QObject (moc signal emitters) ---
+class HotPlug : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+    void usbNotifyEvent(QString _t1, dev_action_t _t2, QString _t3);
+    void cameraNotifyEvent(dev_action_t _t1);
+};
+
+// --- class ConfirmDialog : public QDialog (moc signal emitters) ---
+class ConfirmDialog : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sigClose();
+};
+
+// --- class PrintCompleteDialog : public QDialog (moc signal emitters) ---
+class PrintCompleteDialog : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_confirm();
+    void sig_next();
+    void sig_close();
+};
+
+// --- namespace WIFINAMESPACE (moc signal emitters) ---
+namespace WIFINAMESPACE {
+// --- class Wifi : public QObject (moc signal emitters) ---
+class Wifi : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+    void evt_wificonnecting(QString _t1);
+    void evt_wificonnect_success(QString _t1);
+    void evt_wificonnect_failed(QString _t1);
+    void evt_wifidisconnect(QString _t1);
+    void evt_delay_start();
+    void emitScanFinished(int _t1);
+    void sigWifiNoNet(bool _t1);
+};
+} // namespace WIFINAMESPACE
+
+// --- class NetworkWifi : public QDialog (moc signal emitters) ---
+class NetworkWifi : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_hideOneLableDialog();
+};
+
+// --- class NetworkHot : public QDialog (moc signal emitters) ---
+class NetworkHot : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void apThreadEnd();
+};
+
+// --- class SetTempDialog : public QDialog (moc signal emitters) ---
+class SetTempDialog : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_sendValue(int _t1);
+};
+
+// --- class SelectFilament : public QDialog (moc signal emitters) ---
+class SelectFilament : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void confirmType(Filament_Type _t1, int _t2);
+};
+
+// --- class Language : public QDialog (moc signal emitters) ---
+class Language : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void confirmLanguage(Language_Type _t1);
+};
+
+// --- class SetParameter : public QDialog (moc signal emitters) ---
+class SetParameter : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_sendValue(int _t1);
+};
+
+// --- class ClientAPI : public QObject (moc signal emitters) ---
+class ClientAPI : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_bedMesh(QString _t1);
+};
+
+// --- class ShowCameraPicture : public QDialog (moc signal emitters) ---
+class ShowCameraPicture : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_copySuccessful();
+    void sig_copyFailed();
+};
+
+// --- class ShowBigPicture : public QDialog (moc signal emitters) ---
+class ShowBigPicture : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_copySuccessful();
+    void sig_copyFailed();
+};
+
+// --- class PlayCameraVideo : public QDialog (moc signal emitters) ---
+class PlayCameraVideo : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_copyFinished();
+    void sig_copyFail();
+};
+
+// --- class CustomTemp : public QDialog (moc signal emitters) ---
+class CustomTemp : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_sendValue(int _t1);
+};
+
+// --- class UpdateMainDialog : public QDialog (moc signal emitters) ---
+class UpdateMainDialog : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_updateProgress();
+    void sig_showProgressBar();
+    void sig_hideProgressBar();
+    void sig_findNewFirmware();
+};
+
+// --- class Scanner : public QDialog (moc signal emitters) ---
+class Scanner : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_showScanStr(QString _t1);
+};
+
+// --- class GuiderLevelPrint : public QDialog (moc signal emitters) ---
+class GuiderLevelPrint : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_doAutoCalibrationMesh(QString _t1);
+    void sig_recommendX();
+    void sig_recommendY();
+    void sig_shapeComplete();
+    void sig_saveCfg();
+};
+
+// --- class MachineInfo : public QDialog (moc signal emitters) ---
+class MachineInfo : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_copySuccessful();
+    void sig_copyFailed();
+    void sig_uploadSuccessful();
+    void sig_uploadFailed();
+    void translationLabel();
+};
+
+// --- class GlobalDomainManager : public QObject (moc signal emitters) ---
+class GlobalDomainManager : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+    // sigDomainChanged(std::string) is moc index 0, defined in ff_batch7_moc.cpp (0x00270128).
+    void sigDomainChanged(std::string _t1);
+    void sigAccountCleared();
+};
+
+// --- class ExtruderTypeInfo : public QDialog (moc signal emitters) ---
+class ExtruderTypeInfo : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void confirmTypeInfo(QString _t1);
+};
+
+// --- class CameraFacade : public QObject (moc signal emitters) ---
+class CameraFacade : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_mainCameraStatus(bool _t1);
+    void sig_cameraHappendError();
+};
+
+// --- class CompletePrintDialog : public QDialog (moc signal emitters) ---
+class CompletePrintDialog : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_next();
+    void sig_close();
+};
+
+// --- class ErrorDialog : public QDialog (moc signal emitters) ---
+class ErrorDialog : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sigClose();
+};
+
+// --- class GuiderWifi : public QDialog (moc signal emitters) ---
+class GuiderWifi : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_hideOneLableDialog();
+};
+
+// --- class CancelDialog : public QDialog (moc signal emitters) ---
+class CancelDialog : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_close();
+};
+
+// --- class NimManager : public QObject (moc signal emitters) ---
+class NimManager : public QObject {
+public:
+    static const QMetaObject staticMetaObject;
+    void sigNimConnected();
+    void sigNimLoginFailed();
+    // sigNimRecvMsg(std::string) is moc index 2, defined in ff_batch7_moc.cpp (0x00271fb4).
+    void sigLogoutPre();
+    void sigLogouted();
+    void sigNimDisconnected();
+    void sigUpdateMsg();
+};
+
+// --- class CloudSliceQueueDialog : public QDialog (moc signal emitters) ---
+class CloudSliceQueueDialog : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_cancelQueue();
+};
+
+// --- class CloudSliceProgressDialog : public QDialog (moc signal emitters) ---
+class CloudSliceProgressDialog : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_cancelSlice();
+};
+
 
 // ADDRESS: FIRMWAREEXE 0x00267c50
 // SYMBOL: _ZN12ShowFileList18sig_copySuccessfulEv
@@ -104,29 +377,12 @@ void ShowFileList::sig_endUncompress()
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
 }
 
-// --- class MoreInfo : public QDialog (moc signal emitters) ---
-class MoreInfo : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_pidComplete();
-};
-
 // ADDRESS: FIRMWAREEXE 0x002685a4
 // SYMBOL: _ZN8MoreInfo15sig_pidCompleteEv
 void MoreInfo::sig_pidComplete()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
-
-// --- class PreBuild : public QDialog (moc signal emitters) ---
-class PreBuild : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_print(QString _t1, bool _t2, int _t3);
-    void sig_remove(QString _t1);
-    void sig_copy(QString _t1);
-    void sig_endUncompress();
-};
 
 // ADDRESS: FIRMWAREEXE 0x00268a24
 // SYMBOL: _ZN8PreBuild9sig_printE7QStringbi
@@ -159,13 +415,6 @@ void PreBuild::sig_endUncompress()
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
 }
 
-// --- class Serial : public QObject (moc signal emitters) ---
-class Serial : public QObject {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_bedMesh(QString _t1);
-};
-
 // ADDRESS: FIRMWAREEXE 0x00268d44
 // SYMBOL: _ZN6Serial11sig_bedMeshE7QString
 void Serial::sig_bedMesh(QString _t1)
@@ -173,14 +422,6 @@ void Serial::sig_bedMesh(QString _t1)
     void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
-
-// --- class HotPlug : public QObject (moc signal emitters) ---
-class HotPlug : public QObject {
-public:
-    static const QMetaObject staticMetaObject;
-    void usbNotifyEvent(QString _t1, dev_action_t _t2, QString _t3);
-    void cameraNotifyEvent(dev_action_t _t1);
-};
 
 // ADDRESS: FIRMWAREEXE 0x0026973c
 // SYMBOL: _ZN7HotPlug14usbNotifyEventE7QString12dev_action_tS0_
@@ -198,28 +439,12 @@ void HotPlug::cameraNotifyEvent(dev_action_t _t1)
     QMetaObject::activate(this, &staticMetaObject, 1, _a);
 }
 
-// --- class ConfirmDialog : public QDialog (moc signal emitters) ---
-class ConfirmDialog : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sigClose();
-};
-
 // ADDRESS: FIRMWAREEXE 0x00269968
 // SYMBOL: _ZN13ConfirmDialog8sigCloseEv
 void ConfirmDialog::sigClose()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
-
-// --- class PrintCompleteDialog : public QDialog (moc signal emitters) ---
-class PrintCompleteDialog : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_confirm();
-    void sig_next();
-    void sig_close();
-};
 
 // ADDRESS: FIRMWAREEXE 0x00269a38
 // SYMBOL: _ZN19PrintCompleteDialog11sig_confirmEv
@@ -244,18 +469,6 @@ void PrintCompleteDialog::sig_close()
 
 // --- namespace WIFINAMESPACE (moc signal emitters) ---
 namespace WIFINAMESPACE {
-// --- class Wifi : public QObject (moc signal emitters) ---
-class Wifi : public QObject {
-public:
-    static const QMetaObject staticMetaObject;
-    void evt_wificonnecting(QString _t1);
-    void evt_wificonnect_success(QString _t1);
-    void evt_wificonnect_failed(QString _t1);
-    void evt_wifidisconnect(QString _t1);
-    void evt_delay_start();
-    void emitScanFinished(int _t1);
-    void sigWifiNoNet(bool _t1);
-};
 } // namespace WIFINAMESPACE
 
 // ADDRESS: FIRMWAREEXE 0x00269e88
@@ -313,13 +526,6 @@ void WIFINAMESPACE::Wifi::sigWifiNoNet(bool _t1)
     QMetaObject::activate(this, &staticMetaObject, 6, _a);
 }
 
-// --- class NetworkWifi : public QDialog (moc signal emitters) ---
-class NetworkWifi : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_hideOneLableDialog();
-};
-
 // ADDRESS: FIRMWAREEXE 0x0026a1d4
 // SYMBOL: _ZN11NetworkWifi22sig_hideOneLableDialogEv
 void NetworkWifi::sig_hideOneLableDialog()
@@ -327,26 +533,12 @@ void NetworkWifi::sig_hideOneLableDialog()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
-// --- class NetworkHot : public QDialog (moc signal emitters) ---
-class NetworkHot : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void apThreadEnd();
-};
-
 // ADDRESS: FIRMWAREEXE 0x0026afb8
 // SYMBOL: _ZN10NetworkHot11apThreadEndEv
 void NetworkHot::apThreadEnd()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
-
-// --- class SetTempDialog : public QDialog (moc signal emitters) ---
-class SetTempDialog : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_sendValue(int _t1);
-};
 
 // ADDRESS: FIRMWAREEXE 0x0026b1e4
 // SYMBOL: _ZN13SetTempDialog13sig_sendValueEi
@@ -356,13 +548,6 @@ void SetTempDialog::sig_sendValue(int _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
-// --- class SelectFilament : public QDialog (moc signal emitters) ---
-class SelectFilament : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void confirmType(Filament_Type _t1, int _t2);
-};
-
 // ADDRESS: FIRMWAREEXE 0x0026b274
 // SYMBOL: _ZN14SelectFilament11confirmTypeE13Filament_Typei
 void SelectFilament::confirmType(Filament_Type _t1, int _t2)
@@ -370,13 +555,6 @@ void SelectFilament::confirmType(Filament_Type _t1, int _t2)
     void *_a[] = { 0, static_cast<void*>(&_t1), static_cast<void*>(&_t2) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
-
-// --- class Language : public QDialog (moc signal emitters) ---
-class Language : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void confirmLanguage(Language_Type _t1);
-};
 
 // ADDRESS: FIRMWAREEXE 0x0026b6d0
 // SYMBOL: _ZN8Language15confirmLanguageE13Language_Type
@@ -386,13 +564,6 @@ void Language::confirmLanguage(Language_Type _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
-// --- class SetParameter : public QDialog (moc signal emitters) ---
-class SetParameter : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_sendValue(int _t1);
-};
-
 // ADDRESS: FIRMWAREEXE 0x0026b7b8
 // SYMBOL: _ZN12SetParameter13sig_sendValueEi
 void SetParameter::sig_sendValue(int _t1)
@@ -401,13 +572,6 @@ void SetParameter::sig_sendValue(int _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
-// --- class ClientAPI : public QObject (moc signal emitters) ---
-class ClientAPI : public QObject {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_bedMesh(QString _t1);
-};
-
 // ADDRESS: FIRMWAREEXE 0x0026c1f8
 // SYMBOL: _ZN9ClientAPI11sig_bedMeshE7QString
 void ClientAPI::sig_bedMesh(QString _t1)
@@ -415,14 +579,6 @@ void ClientAPI::sig_bedMesh(QString _t1)
     void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
-
-// --- class ShowCameraPicture : public QDialog (moc signal emitters) ---
-class ShowCameraPicture : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_copySuccessful();
-    void sig_copyFailed();
-};
 
 // ADDRESS: FIRMWAREEXE 0x0026cadc
 // SYMBOL: _ZN17ShowCameraPicture18sig_copySuccessfulEv
@@ -438,14 +594,6 @@ void ShowCameraPicture::sig_copyFailed()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
-// --- class ShowBigPicture : public QDialog (moc signal emitters) ---
-class ShowBigPicture : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_copySuccessful();
-    void sig_copyFailed();
-};
-
 // ADDRESS: FIRMWAREEXE 0x0026cbac
 // SYMBOL: _ZN14ShowBigPicture18sig_copySuccessfulEv
 void ShowBigPicture::sig_copySuccessful()
@@ -459,14 +607,6 @@ void ShowBigPicture::sig_copyFailed()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
-
-// --- class PlayCameraVideo : public QDialog (moc signal emitters) ---
-class PlayCameraVideo : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_copyFinished();
-    void sig_copyFail();
-};
 
 // ADDRESS: FIRMWAREEXE 0x0026cc90
 // SYMBOL: _ZN15PlayCameraVideo16sig_copyFinishedEv
@@ -482,13 +622,6 @@ void PlayCameraVideo::sig_copyFail()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
-// --- class CustomTemp : public QDialog (moc signal emitters) ---
-class CustomTemp : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_sendValue(int _t1);
-};
-
 // ADDRESS: FIRMWAREEXE 0x0026cdd8
 // SYMBOL: _ZN10CustomTemp13sig_sendValueEi
 void CustomTemp::sig_sendValue(int _t1)
@@ -496,16 +629,6 @@ void CustomTemp::sig_sendValue(int _t1)
     void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
-
-// --- class UpdateMainDialog : public QDialog (moc signal emitters) ---
-class UpdateMainDialog : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_updateProgress();
-    void sig_showProgressBar();
-    void sig_hideProgressBar();
-    void sig_findNewFirmware();
-};
 
 // ADDRESS: FIRMWAREEXE 0x0026d00c
 // SYMBOL: _ZN16UpdateMainDialog18sig_updateProgressEv
@@ -535,13 +658,6 @@ void UpdateMainDialog::sig_findNewFirmware()
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
 }
 
-// --- class Scanner : public QDialog (moc signal emitters) ---
-class Scanner : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_showScanStr(QString _t1);
-};
-
 // ADDRESS: FIRMWAREEXE 0x0026d1fc
 // SYMBOL: _ZN7Scanner15sig_showScanStrE7QString
 void Scanner::sig_showScanStr(QString _t1)
@@ -549,17 +665,6 @@ void Scanner::sig_showScanStr(QString _t1)
     void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
-
-// --- class GuiderLevelPrint : public QDialog (moc signal emitters) ---
-class GuiderLevelPrint : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_doAutoCalibrationMesh(QString _t1);
-    void sig_recommendX();
-    void sig_recommendY();
-    void sig_shapeComplete();
-    void sig_saveCfg();
-};
 
 // ADDRESS: FIRMWAREEXE 0x0026d6cc
 // SYMBOL: _ZN16GuiderLevelPrint25sig_doAutoCalibrationMeshE7QString
@@ -597,17 +702,6 @@ void GuiderLevelPrint::sig_saveCfg()
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
 }
 
-// --- class MachineInfo : public QDialog (moc signal emitters) ---
-class MachineInfo : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_copySuccessful();
-    void sig_copyFailed();
-    void sig_uploadSuccessful();
-    void sig_uploadFailed();
-    void translationLabel();
-};
-
 // ADDRESS: FIRMWAREEXE 0x0026dde0
 // SYMBOL: _ZN11MachineInfo18sig_copySuccessfulEv
 void MachineInfo::sig_copySuccessful()
@@ -643,28 +737,12 @@ void MachineInfo::translationLabel()
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
 }
 
-// --- class GlobalDomainManager : public QObject (moc signal emitters) ---
-class GlobalDomainManager : public QObject {
-public:
-    static const QMetaObject staticMetaObject;
-    // sigDomainChanged(std::string) is moc index 0, defined in ff_batch7_moc.cpp (0x00270128).
-    void sigDomainChanged(std::string _t1);
-    void sigAccountCleared();
-};
-
 // ADDRESS: FIRMWAREEXE 0x00270148
 // SYMBOL: _ZN19GlobalDomainManager17sigAccountClearedEv
 void GlobalDomainManager::sigAccountCleared()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
-
-// --- class ExtruderTypeInfo : public QDialog (moc signal emitters) ---
-class ExtruderTypeInfo : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void confirmTypeInfo(QString _t1);
-};
 
 // ADDRESS: FIRMWAREEXE 0x00270274
 // SYMBOL: _ZN16ExtruderTypeInfo15confirmTypeInfoE7QString
@@ -673,14 +751,6 @@ void ExtruderTypeInfo::confirmTypeInfo(QString _t1)
     void *_a[] = { 0, static_cast<void*>(&_t1) };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
-
-// --- class CameraFacade : public QObject (moc signal emitters) ---
-class CameraFacade : public QObject {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_mainCameraStatus(bool _t1);
-    void sig_cameraHappendError();
-};
 
 // ADDRESS: FIRMWAREEXE 0x00271638
 // SYMBOL: _ZN12CameraFacade20sig_mainCameraStatusEb
@@ -697,14 +767,6 @@ void CameraFacade::sig_cameraHappendError()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
-// --- class CompletePrintDialog : public QDialog (moc signal emitters) ---
-class CompletePrintDialog : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_next();
-    void sig_close();
-};
-
 // ADDRESS: FIRMWAREEXE 0x00271760
 // SYMBOL: _ZN19CompletePrintDialog8sig_nextEv
 void CompletePrintDialog::sig_next()
@@ -719,26 +781,12 @@ void CompletePrintDialog::sig_close()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
-// --- class ErrorDialog : public QDialog (moc signal emitters) ---
-class ErrorDialog : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sigClose();
-};
-
 // ADDRESS: FIRMWAREEXE 0x00271810
 // SYMBOL: _ZN11ErrorDialog8sigCloseEv
 void ErrorDialog::sigClose()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
-
-// --- class GuiderWifi : public QDialog (moc signal emitters) ---
-class GuiderWifi : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_hideOneLableDialog();
-};
 
 // ADDRESS: FIRMWAREEXE 0x00271a94
 // SYMBOL: _ZN10GuiderWifi22sig_hideOneLableDialogEv
@@ -747,32 +795,12 @@ void GuiderWifi::sig_hideOneLableDialog()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
-// --- class CancelDialog : public QDialog (moc signal emitters) ---
-class CancelDialog : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_close();
-};
-
 // ADDRESS: FIRMWAREEXE 0x00271db8
 // SYMBOL: _ZN12CancelDialog9sig_closeEv
 void CancelDialog::sig_close()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
-
-// --- class NimManager : public QObject (moc signal emitters) ---
-class NimManager : public QObject {
-public:
-    static const QMetaObject staticMetaObject;
-    void sigNimConnected();
-    void sigNimLoginFailed();
-    // sigNimRecvMsg(std::string) is moc index 2, defined in ff_batch7_moc.cpp (0x00271fb4).
-    void sigLogoutPre();
-    void sigLogouted();
-    void sigNimDisconnected();
-    void sigUpdateMsg();
-};
 
 // ADDRESS: FIRMWAREEXE 0x00271f94
 // SYMBOL: _ZN10NimManager15sigNimConnectedEv
@@ -816,26 +844,12 @@ void NimManager::sigUpdateMsg()
     QMetaObject::activate(this, &staticMetaObject, 6, 0);
 }
 
-// --- class CloudSliceQueueDialog : public QDialog (moc signal emitters) ---
-class CloudSliceQueueDialog : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_cancelQueue();
-};
-
 // ADDRESS: FIRMWAREEXE 0x00272160
 // SYMBOL: _ZN21CloudSliceQueueDialog15sig_cancelQueueEv
 void CloudSliceQueueDialog::sig_cancelQueue()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
-
-// --- class CloudSliceProgressDialog : public QDialog (moc signal emitters) ---
-class CloudSliceProgressDialog : public QDialog {
-public:
-    static const QMetaObject staticMetaObject;
-    void sig_cancelSlice();
-};
 
 // ADDRESS: FIRMWAREEXE 0x00272200
 // SYMBOL: _ZN24CloudSliceProgressDialog15sig_cancelSliceEv

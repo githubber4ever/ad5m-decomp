@@ -5,6 +5,18 @@
 // 0x0008ca3c..0x00090b0c, Config 0x000ec878, UpdateManager 0x00152de0,
 // GlobalApplication 0x001a9c20, CameraFacade 0x00230e60). Do not merge
 // with -O0 ffsdk/OSS library TUs.
+// Consolidated layout: single -O2 (-std=gnu++11) batch TU; all class
+// decls hoisted above, bodies in VA order grouped by owning class
+// (same clusters as above). Decl/body text unchanged by hoist.
+// Original per-class TUs (firmwareExe .rodata source strings via
+// `rebrew source units`: ../source/UI/moreInfo.cpp,
+// ../source/config/Config.cpp, ../source/common/UpdateManager.cpp,
+// ../source/videoStreamer/CameraFacade.cpp): moreInfo.cpp (MoreInfo
+// cluster), Config/GlobalApplication/CameraFacade/UpdateManager
+// each own remaining bodies in their batch clusters; moc bodies
+// live in the moc TUs. No split/merge without rebinding file= in
+// rebrew-functions.toml (rebrew source rehome refuses C++ method
+// names, ff_batch7_app.cpp:33); bodies/flags unchanged.
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -54,21 +66,6 @@ public:
     QApplication(int &argc, char **argv, int version = 0x040806);
     virtual ~QApplication();
 };
-
-// TU layout (consolidated): single -O2 (-std=gnu++11) batch TU; all
-// class decls hoisted above, bodies in VA order grouped by owning
-// class (MoreInfo cluster 0x0008ca3c..0x00090b0c, Config 0x000ec878,
-// UpdateManager 0x00152de0, GlobalApplication 0x001a9c20,
-// CameraFacade 0x00230e60). Decl/body text unchanged by hoist.
-// Original per-class TUs (firmwareExe .rodata source strings via
-// `rebrew source units`: ../source/UI/moreInfo.cpp,
-// ../source/config/Config.cpp, ../source/common/UpdateManager.cpp,
-// ../source/videoStreamer/CameraFacade.cpp):
-// moreInfo.cpp (MoreInfo cluster), Config/GlobalApplication/
-// CameraFacade/UpdateManager each own remaining bodies in their
-// batch clusters; moc bodies live in the moc TUs. No split/merge
-// without rebinding file= in rebrew-functions.toml (rebrew source
-// rehome); bodies/flags unchanged.
 
 // ============================================================
 // Config decl (hoisted with all decls below): MoreInfo bodies call

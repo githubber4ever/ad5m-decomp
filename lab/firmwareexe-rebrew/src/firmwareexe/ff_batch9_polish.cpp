@@ -10,8 +10,10 @@
 // They stay here only because their -ffunction-sections -fno-builtin-bzero
 // overrides differ from the bulk class TUs (e.g. app_client.cpp/flashforge_ui.cpp);
 // do not merge into those files without re-testing under their flags.
-// Bodies below in firmwareExe .symtab VA order; shared stubs (QObject/
-// QWidget/QDialog/Config/GetConfigFile/QLabel) hoisted once at top.
+// Bodies below in firmwareExe .symtab VA order; all class decls (shared
+// stubs QObject/QWidget/QDialog/Config/GetConfigFile/QLabel plus
+// NetworkHot/QrencodeApp/AppClient/NimManager) hoisted above, only
+// ADDRESS/SYMBOL bodies follow.
 #include <stdint.h>
 #include <stddef.h>
 #include <ctype.h>
@@ -172,21 +174,17 @@ struct Ui_NetworkHot {
 };
 
 // ============================================================
-// Config::getRegionDomains (0x000ecc9c)
-// ============================================================
-
-// ADDRESS: FIRMWAREEXE 0x000ecc9c
-// SYMBOL: _ZN6Config16getRegionDomainsEv
-region_domains Config::getRegionDomains()
-{
-    m_mutex.lock();
-    region_domains r = *reinterpret_cast<region_domains *>(m_domains); // +0x274
-    m_mutex.unlock();
-    return r;
-}
-
-// ============================================================
-// NetworkHot::initShowMsgPage (0x0010d0d4)
+// Remaining class declarations (hoisted; bodies below in VA
+// order grouped by owning class -- same layout as
+// ff_batch7_extra.cpp / ff_batch9_final_o2.cpp: all decls above,
+// only ADDRESS/SYMBOL bodies follow. Decl text unchanged by hoist;
+// NetworkHot/QrencodeApp/AppClient/NimManager were interleaved
+// with their bodies. Cross-file consolidation of these 5 rows
+// (Config/AppClient/NimManager clusters contiguous in .symtab:
+// Config 0xecb85.., AppClient 0x1b196d.., NimManager 0x255f49..)
+// is blocked on `rebrew source rehome` refusing C++ method names
+// (ff_batch7_app.cpp:33) and on -fno-builtin-bzero differing from
+// ff_batch10_net_cloud.cpp bulk flags; bodies/flags unchanged.)
 // ============================================================
 
 // Binary: _ZTI10NetworkHot @0x3dab74 (12B) base _ZTI7QDialog,
@@ -205,6 +203,48 @@ public:
     void initShowMsgPage();
 };
 
+// Binary: _ZTI11QrencodeApp base is _ZTI7QWidget (0x6a1188) and
+// _ZTV11QrencodeApp is 252B, i.e. QWidget-derived, not standalone.
+class QrencodeApp : public QWidget {
+public:
+    std::string invertAndAddFive(const std::string &str);
+};
+
+// Binary: _ZTI9AppClient base is _ZTI7QObject (0x6a14d8),
+// _ZTV9AppClient 56B, _ZL28qt_meta_stringdata_AppClient 3352B.
+class AppClient : public QObject {
+public:
+    std::string timeToString(long t);
+};
+
+// Canonical NimManager : public QObject per nim_manager.cpp
+// (QObject head +0x00..+0x07, m_regInfo +0x08, m_connectStatus
+// +0x28, m_kickout +0x29, m_b30 +0x30, m_delayLogin +0x34); only
+// the called method is declared here, so offsets are unaffected.
+class NimManager : public QObject {
+public:
+    void doNimSendMsgCB(std::string s);
+};
+
+
+// ============================================================
+// Config::getRegionDomains (0x000ecc9c)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x000ecc9c
+// SYMBOL: _ZN6Config16getRegionDomainsEv
+region_domains Config::getRegionDomains()
+{
+    m_mutex.lock();
+    region_domains r = *reinterpret_cast<region_domains *>(m_domains); // +0x274
+    m_mutex.unlock();
+    return r;
+}
+
+// ============================================================
+// NetworkHot::initShowMsgPage (0x0010d0d4)
+// ============================================================
+
 // ADDRESS: FIRMWAREEXE 0x0010d0d4
 // SYMBOL: _ZN10NetworkHot15initShowMsgPageEv
 void NetworkHot::initShowMsgPage()
@@ -219,13 +259,6 @@ void NetworkHot::initShowMsgPage()
 // ============================================================
 // QrencodeApp::invertAndAddFive (0x001aa54c)
 // ============================================================
-
-// Binary: _ZTI11QrencodeApp base is _ZTI7QWidget (0x6a1188) and
-// _ZTV11QrencodeApp is 252B, i.e. QWidget-derived, not standalone.
-class QrencodeApp : public QWidget {
-public:
-    std::string invertAndAddFive(const std::string &str);
-};
 
 // ADDRESS: FIRMWAREEXE 0x001aa54c
 // SYMBOL: _ZN11QrencodeApp16invertAndAddFiveERKSs
@@ -242,13 +275,6 @@ std::string QrencodeApp::invertAndAddFive(const std::string &str)
 // AppClient::timeToString (0x001b199c)
 // ============================================================
 
-// Binary: _ZTI9AppClient base is _ZTI7QObject (0x6a14d8),
-// _ZTV9AppClient 56B, _ZL28qt_meta_stringdata_AppClient 3352B.
-class AppClient : public QObject {
-public:
-    std::string timeToString(long t);
-};
-
 // ADDRESS: FIRMWAREEXE 0x001b199c
 // SYMBOL: _ZN9AppClient12timeToStringEl
 std::string AppClient::timeToString(long t)
@@ -263,15 +289,6 @@ std::string AppClient::timeToString(long t)
 // ============================================================
 // NimSendMsgCB (0x00256444)
 // ============================================================
-
-// Canonical NimManager : public QObject per nim_manager.cpp
-// (QObject head +0x00..+0x07, m_regInfo +0x08, m_connectStatus
-// +0x28, m_kickout +0x29, m_b30 +0x30, m_delayLogin +0x34); only
-// the called method is declared here, so offsets are unaffected.
-class NimManager : public QObject {
-public:
-    void doNimSendMsgCB(std::string s);
-};
 
 // ADDRESS: FIRMWAREEXE 0x00256444
 // SYMBOL: _Z12NimSendMsgCBPKcPKv

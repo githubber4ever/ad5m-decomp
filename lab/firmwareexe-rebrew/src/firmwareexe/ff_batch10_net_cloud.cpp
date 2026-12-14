@@ -786,6 +786,11 @@ GlobalDomainManager::~GlobalDomainManager()
 }
 
 // --- VideoNetwork ---
+// Ctor/dtor (0x20f8f0/0x20f904) bound in ff_batch7_extra.cpp;
+// stock cluster contiguous (write_func_* 0x20f875/0x20f8bd..post
+// 0x20fa81..download 0x20fc55) but `rebrew source rehome` refuses
+// C++ method names (ff_batch7_app.cpp:33), so no move until rehome
+// handles C++ rows. Post touches m_timeout only.
 // ADDRESS: FIRMWAREEXE 0x0020fa80
 // SYMBOL: _ZN12VideoNetwork4postERKSsRKSt6vectorISsSaISsEES1_RSs
 int VideoNetwork::post(const std::string &url, const std::vector<std::string> &headers, const std::string &body, std::string &out)
