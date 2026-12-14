@@ -1,8 +1,19 @@
 #if defined(__has_include) && __has_include(<QtCore/QMutex>)
 #include <QtCore/QMutex>
 #include <QtCore/QMutexLocker>
+#include <QtCore/QMetaObject>
 #else
+#include <stdint.h>
 class QMutexLocker;
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0, ReadProperty, WriteProperty, ResetProperty,
+        QueryPropertyDesignable, QueryPropertyScriptable, QueryPropertyStored,
+        QueryPropertyEditable, QueryPropertyUser, CreateInstance };
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
+};
 #endif
 #include <sys/time.h>
 #include <pthread.h>
@@ -13,6 +24,9 @@ class QObject {
 public:
     void *d_ptr;
     explicit QObject(QObject *parent = 0);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
     virtual ~QObject();
 };
 
@@ -53,7 +67,14 @@ struct region_domains {
 // sibling net-cloud TUs and moc_* TUs.
 
 // GlobalDomainManager is QObject-derived (stock ctor 0x1dec3c: QObject
-// subobject at +0x00 (vptr + d_ptr, 8 bytes), m_stop +0x08, m_thread
+// subobject at +0x00 (vptr + d_ptr, 8 bytes); _ZTV19GlobalDomainManager
+// @0x3e4e90 (56B .rodata): offset/_ZTI@0x3e4e80, metaObject@0x27002d,
+// qt_metacast@0x270159, qt_metacall@0x270185, D1@0x1dfb25, D0@0x1dfe21
+// -- i.e. stub QObject must declare ~QObject/dtors after qt_metacall
+// or derived dtor lands in wrong slot; staticMetaObject @0x3e4da0
+// (16B) + qt_meta_data_GlobalDomainManager @0x3e4e04 (100B, 2 signals:
+// sigDomainChanged(std::string) idx0, sigAccountCleared() idx1).
+// m_stop +0x08, m_thread
 // +0x0c, m_threadStarted +0x10, QMutex +0x14, m_s18/m_deviceId/
 // m_model/m_fwVersion +0x18/+0x1c/+0x20/+0x24, region_domains
 // +0x28, m_forceRefresh/m_accelerate/m_keepAlive +0x3c/+0x3d/+0x3e;
@@ -82,7 +103,10 @@ struct region_domains {
 // (+0x40), so this cannot churn its EXACT -O2 match.
 class GlobalDomainManager : public QObject {
 public:
+    static const QMetaObject staticMetaObject;
     virtual ~GlobalDomainManager();
+    void sigDomainChanged(std::string apiDomain);
+    void sigAccountCleared();
     volatile bool m_stop;    // +0x08
     pthread_t m_thread;        // +0x0c
     bool m_threadStarted;      // +0x10

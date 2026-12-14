@@ -538,6 +538,13 @@ public:
     int m_remainTime;         // 0x154
     int m_field158;           // 0x158
 
+    // Signals per qt_meta_data_GuiderLevelPrint @0x3e0f24 (560B,
+    // methodCount 25, signalCount 5): indices 0-4 match
+    // moc_ui_signals.cpp activate() bodies; previously only 3/4
+    // were declared, so indices 0-2 had no declaration in this TU.
+    void sig_doAutoCalibrationMesh(QString info);
+    void sig_recommendX();
+    void sig_recommendY();
     void sig_shapeComplete();
     void sig_saveCfg();
     void doStartShaper();
@@ -685,6 +692,11 @@ public:
     uint8_t pad_14[0x78 - 0x14];
     bool m_isConnecting; // 0x78
 
+    // Signal per qt_meta_data_GuiderWifi @0x3e66fc (540B,
+    // methodCount 24, signalCount 1): index 0 is
+    // sig_hideOneLableDialog(), activate() in moc_ui_signals.cpp
+    // (@0x271a94). Previously undeclared in this TU.
+    void sig_hideOneLableDialog();
     void openOneLabelDialog(QString text);
     void closeMovieDialog();
     void changeUIForWIFIConnected(QString ssid = "");
@@ -939,8 +951,13 @@ public:
 
 class Scanner : public QDialog { // _ZTI7Scanner base _ZTI7QDialog
 public:
+    // _ZN7Scanner16staticMetaObjectE @0x3e00c8 (16B .rodata);
+    // qt_meta_data_Scanner @0x3e014c (160B, 5 methods, 1 signal):
+    // index 0 is sig_showScanStr(QString), activate() in
+    // moc_ui_signals.cpp. Previously undeclared in this TU.
     static const QMetaObject staticMetaObject;
 
+    void sig_showScanStr(QString str);
     void on_clear_pressed();
     void on_ok_pressed();
     void showScanStr(QString str);
