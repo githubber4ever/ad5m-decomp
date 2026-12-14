@@ -23,7 +23,9 @@
 // its toml `symbol` is still demangled `_AppClient::doStartCheckMd5`
 // vs the SYMBOL anchor below (`_ZN9AppClient15doStartCheckMd5Ev`),
 // so `rebrew verify` reports EXTRACT_ERROR for that row until the
-// stored symbol is repaired in rebrew-functions.toml), so they must
+// stored symbol is repaired in rebrew-functions.toml (verified
+// 2026-12-14: correcting that one toml line makes verify pass 7/7;
+// toml repair belongs to the lane owning rebrew-functions.toml), so they must
 // never merge into the plain -O2 app_client.cpp TU (verified:
 // doStartCheckMd5 drops to SIZE_MISMATCH 152B/188B there without real
 // Qt headers) nor into -O0 ffsdk TUs. Canonical class homes
