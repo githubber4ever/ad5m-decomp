@@ -300,6 +300,12 @@ static_assert(offsetof(SelectFilament, m_type) == 0x1c, "SelectFilament::m_type"
 static_assert(sizeof(SelectFilament) == 0x20, "SelectFilament size");
 #endif
 
+// ============================================================
+// SelectFilament (0x001195d8..0x001196e4, 10 bound bodies here;
+// stock TU selectFilament.cpp, moc twin moc_selectFilament.cpp
+// 0x0026b29c stays separate)
+// ============================================================
+
 // ADDRESS: FIRMWAREEXE 0x001195d8
 // SYMBOL: _ZN14SelectFilament22chooseFilamentFinishedE13Filament_Type
 void SelectFilament::chooseFilamentFinished(Filament_Type type)
@@ -386,6 +392,12 @@ void SelectFilament::on_toolButton_clicked()
 {
     close();
 }
+
+// ============================================================
+// Language pressed (0x001248c0..0x00126ba0, 13 bound bodies;
+// stock TU language.cpp, moc twin moc_language.cpp 0x0026b5d4
+// stays separate)
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x001248c0
 // SYMBOL: _ZN8Language21on_btnChinese_pressedEv
@@ -620,6 +632,11 @@ void Language::on_btnPolish_pressed()
     ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
     ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
 }
+
+// ============================================================
+// Language clicked (0x00126e88..0x00126f8c, 14 bound bodies;
+// same stock TU language.cpp as pressed block above)
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x00126e88
 // SYMBOL: _ZN8Language24on_btnPortuguese_clickedEv
