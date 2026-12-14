@@ -1,5 +1,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'keyboard.cpp'
- * Total: 50 funcs (31,124 B), unmatched: 12 funcs
+ * Total: 50 funcs (31,124 B), unmatched: 11 funcs (was 12;
+ * on_hidePasswd_clicked @0xe5498 now bound RELOC in
+ * ff_batch11_kb_temp.cpp, see note below -- library-attribution
+ * audit 2026-12-14).
  * Canonical layout: include/classes/Keyboard.h (typed layout:
  * src/firmwareexe/keyboard_ui.cpp). Bound bodies live in
  * keyboard_ui.cpp / ff_batch11_kb_temp.cpp; bound moc pieces in
@@ -28,9 +31,11 @@
 // SYMBOL: _ZN8Keyboard11displayModeE18Table_Diaplay_Mode
 // DEMANGLED: Keyboard::displayMode(Table_Diaplay_Mode)  (728 B)
 
-// ADDRESS: 0x000e5498
+// BOUND (not unmatched): 0x000e5498
 // SYMBOL: _ZN8Keyboard21on_hidePasswd_clickedEv
 // DEMANGLED: Keyboard::on_hidePasswd_clicked()  (544 B)
+// Bound body: ff_batch11_kb_temp.cpp (ADDRESS FIRMWAREEXE
+// 0x000e5498); toml row RELOC. First-party FUNCTION, not LIBRARY.
 
 // ADDRESS: 0x000e5858
 // SYMBOL: _ZN8KeyboardD2Ev
