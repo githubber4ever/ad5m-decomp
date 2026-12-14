@@ -70,6 +70,11 @@ public:
     CommMode m_mode;          // +0x04
     Mutex *m_mutex;           // +0x08 (ffsdk::Mutex*)
     CommListener *m_listener; // +0x0c
+    // Return type int per canonical TUs (ffsdk.cpp:100,
+    // ff_batch8_ffsdk2.cpp:112 `int mode() const`); return type
+    // is not mangled, so CommMode would mangle identically but
+    // has no TU evidence. setMode(CommMode) is mangled
+    // (_ZN5ffsdk10CommServer7setModeENS0_8CommModeE).
     int mode() const;
     void setMode(CommMode mode);
     void setListener(CommListener *listener);

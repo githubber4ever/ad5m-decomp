@@ -19,16 +19,17 @@ class Response;
 class ContentReader;
 } // namespace httplib
 
-class OrcaServer {
-public:
-    // Closure type #4 for doOrcaServer() (by order of appearance:
-    // #1 Response&, #2 Response&+errmsg&, #3 Response&, #4
-    // Response&+ContentReader&). No captures: _ZTI @0x3c64a8 is a
-    // plain __si_class_type_info w/o base; sibling lambda#2 binding
-    // (this+Request*/Response* only) confirms captureless shape.
-    // Record-only tag struct below carries no layout claim.
-    void doOrcaServer();
-};
+// Forward declaration only: the canonical OrcaServer class
+// (include/classes/OrcaServer.h; TU orca_server.cpp) declares
+// no doOrcaServer() member (bodies unmatched elsewhere), so
+// defining a stub class here collided with that header. The
+// closure is described by the record-only tag struct below.
+class OrcaServer;
+// Closure type #4 for doOrcaServer() (by order of appearance:
+// #1 Response&, #2 Response&+errmsg&, #3 Response&, #4
+// Response&+ContentReader&). No captures: _ZTI @0x3c64a8 is a
+// plain __si_class_type_info w/o base; sibling lambda#2 binding
+// (this+Request*/Response* only) confirms captureless shape.
 struct OrcaServer_doOrcaServer_lambda_httplib_Request_const_httplib_Response_httplib_ContentReader_const_4_tag {
 public:
     // Captureless lambda#4 closure (operator()(Request const&,

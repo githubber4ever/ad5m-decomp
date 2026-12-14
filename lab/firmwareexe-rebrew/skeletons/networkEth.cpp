@@ -10,7 +10,10 @@
  * No toml rows for the 5 listed VAs.
  * Attribution correction: @0x32738 _Rep::_M_dispose.part.0 is a
  * libstdc++ GCC 4.9.4 weak clone (LIBRARY), not a networkEth TU
- * body, despite its STT_FILE slot; skeleton-only listing. */
+ * body, despite its STT_FILE slot; skeleton-only listing.
+ * Body-location correction: ~NetworkEth @0x10bdd8 and ctor
+ * @0x10bfac bodies already exist unanchored in
+ * ff_batch11_dialogs.cpp (toml-absent; anchoring needs toml SIZE). */
 
 // ADDRESS: 0x00032738
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

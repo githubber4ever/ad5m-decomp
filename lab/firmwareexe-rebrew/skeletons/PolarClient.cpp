@@ -25,7 +25,11 @@
  * the std::_Function_base/_Function_handler/_Rb_tree/vector/map
  * instantiations below likewise are libstdc++ weak templates
  * (LIBRARY) emitted in this TU, while the PolarClient::* bodies
- * are first-party FUNCTION. Skeleton-only listing. */
+ * are first-party FUNCTION. Skeleton-only listing.
+ * Layout note: canonical PolarClient/FlashClient layouts live
+ * in polar_flash_client.cpp (ServerListener +0xa8 QFile-head
+ * stub, see include/classes/ServerListener.h); this skeleton
+ * claims no layout and lists only unmatched VAs. */
 
 // ADDRESS: 0x00037a34
 // SYMBOL: _GLOBAL__sub_I_arg

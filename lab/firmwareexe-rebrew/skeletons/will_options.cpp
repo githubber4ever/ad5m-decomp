@@ -18,7 +18,9 @@
  * claimed here).
  * Consolidation (lane-27): tu-coverage 10/14 matched (1,168 B
  * remaining incl. the removed clone's TU slot). No toml rows for
- * the 3 listed VAs; do not merge -O3 -fPIC paho TU with -O2 Qt. */
+ * the 3 listed VAs; do not merge -O3 -fPIC paho TU with -O2 Qt.
+ * Layout note: mqtt::will_options members are library-owned
+ * (upstream paho-mqtt-cpp); no first-party layout claimed. */
 
 // ADDRESS: 0x0037ed14
 // SYMBOL: _ZN4mqtt12will_optionsC2Ev

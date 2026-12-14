@@ -18,6 +18,7 @@
 // "label_text" @0x3d2b18 (QLabel C1 0x30cd8 @0x2658d2),
 // "label" @0x39ed8c (QLabel C1 @0x2659a6). No Ui_* setupUi symbol
 // in .symtab (inlined only).
+#include <stdint.h>
 #include <QtCore/QMetaObject>
 #include <QtGui/QDialog>
 #include <QtGui/QLabel>
@@ -51,7 +52,13 @@ public:
     // str [this,#0x14] @0x26566a (ff_batch11_mainwindow.cpp
     // CloudTaskLoadingDialog: ui +0x14, padTail preserves sizeof
     // 0x1c, no second derived field evidenced in ctor/dtor).
+    // Allocation @0x5b8de `movs r0,#28` before C1 @0x265640 proves
+    // sizeof==0x1c (stripped caller; GuiderPrintState allocates
+    // 24 at @0x44a68 by contrast), so the tail word is spelled
+    // here as in ff_batch11_mainwindow.cpp (was missing: this
+    // header yielded sizeof 0x18).
     Ui_CloudTaskLoadingDialog *ui; // +0x14
+    uint8_t padTail[0x1c - 0x18];   // +0x18..+0x1c (sizeof pin)
     CloudTaskLoadingDialog(QWidget *parent = 0);
     ~CloudTaskLoadingDialog();
     // --- Virtual table slots ---

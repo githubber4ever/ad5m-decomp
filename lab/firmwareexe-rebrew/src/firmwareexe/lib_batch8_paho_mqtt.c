@@ -42,6 +42,9 @@
  * is int, trace_callback is Log_traceCallback* (Log.h:89
  * `typedef void Log_traceCallback(enum LOG_LEVELS, const char*)`;
  * enum spelled int here -- same layout/codegen, RELOC-verified).
+ * The upstream enum name is not evidenced by the binary's own
+ * layout (only slot order/types above are), so no enum is
+ * spelled in this projection.
  * Size/section unchanged (5 words). */
 typedef void Log_traceCallback(int level, const char *message);
 static struct {

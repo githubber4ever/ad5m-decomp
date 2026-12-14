@@ -6,7 +6,9 @@
  * Consolidation (lane-27): tu-coverage 4/9 matched. Bound siblings:
  * on_close_clicked @0x24797c RELOC ff_batch7_ui.cpp, D0 @0x247b28
  * RELOC ff_batch7_dtors.cpp, thunks @0x247b20/@0x247b3c RELOC
- * ff_batch9_qwidget_thunks.cpp. No toml rows for the 5 listed VAs. */
+ * ff_batch9_qwidget_thunks.cpp. No toml rows for the 5 listed VAs.
+ * Layout note: setLabelText param is the global Icon_Type
+ * (canonical ConfirmDialog.h spelling Icon_Type_0/1/2). */
 
 // ADDRESS: 0x000390f4
 // SYMBOL: _GLOBAL__sub_I__ZN12ResumeDialog16instResumeDialogE

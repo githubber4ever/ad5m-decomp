@@ -7,7 +7,9 @@
  * metaObject @0x265d3c RELOC ff_batch8_settings_ui.cpp, thunks
  * @0x265f04/@0x265f20 RELOC ff_batch9_qwidget_thunks.cpp, D0
  * @0x265f0c RELOC ff_batch7_dtors.cpp, qt_metacall @0x266658 RELOC
- * ff_batch8_app_helpers.cpp. No toml rows for the 3 listed VAs. */
+ * ff_batch8_app_helpers.cpp. No toml rows for the 3 listed VAs.
+ * Layout note: ctor @0x265f28 allocates 24B (movs r0,#24
+ * @0x26666c), so sizeof==0x18 (QDialog head + ui* only). */
 
 // ADDRESS: 0x000395c4
 // SYMBOL: _GLOBAL__sub_I__ZN24CloudDecompressingDialog28instCloudDecompressingDialogE

@@ -162,10 +162,17 @@ public:
 };
 }
 
+// Slot spellings per canonical Config layout in
+// ff_batch8_config_get.cpp (ff_batch9_config_str.cpp flat copy):
+// m_lastDomainSyncMs is `long long` there (8B @+0x288, callers
+// pass int64 args directly); this TU's prior `int64_t` mangled
+// getLastDomainSyncMs() identically (return type unmangled) but
+// diverged from the canonical spelling. int64_t kept for the
+// return so the bound symbol stays _ZN6Config19getLastDomainSyncMsEv.
 class Config {
 public:
     uint8_t pad0[0x288];
-    int64_t m_lastDomainSyncMs; // +0x288
+    long long m_lastDomainSyncMs; // +0x288 (canonical ff_batch8_config_get.cpp)
     uint8_t pad1[0x18];
     bool m_updateTestEnv;       // +0x2a8
     bool m_manualEnvLock;       // +0x2a9

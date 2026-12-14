@@ -8,7 +8,9 @@
  * setLabelText @0x19736c RELOC ff_batch7_ui.cpp, on_home/on_again
  * @0x197374/@0x197390 RELOC ff_batch7_ui2.cpp, D0 @0x197554 RELOC
  * ff_batch7_dtors.cpp, thunks @0x19754c/@0x197568 RELOC
- * ff_batch9_qwidget_thunks.cpp. No toml rows for the 4 listed VAs. */
+ * ff_batch9_qwidget_thunks.cpp. No toml rows for the 4 listed VAs.
+ * Layout note: ctor alloc 24B (@0x44a68/@0x44b36) confirms
+ * sizeof==0x18; canonical header needs no tail pad. */
 
 // ADDRESS: 0x000382a0
 // SYMBOL: _GLOBAL__sub_I__ZN16GuiderPrintState20instGuiderPrintStateE

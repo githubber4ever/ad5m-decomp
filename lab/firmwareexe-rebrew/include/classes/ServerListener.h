@@ -31,11 +31,23 @@
 
 #include "ffsdk_CommServer.h"
 
+// Icon_Type enumerators Icon_Type_0/1/2 per canonical
+// ConfirmDialog.h/ErrorDialog.h headers and ff_batch11_dialogs.cpp
+// (ctor symbols mangling E9Icon_Type); former ICON_NONE spelling
+// matched only the TU-local polar_flash_client.cpp stub and
+// collided with the canonical names if both were included.
 enum Icon_Type {
-    ICON_NONE = 0
+    Icon_Type_0 = 0,
+    Icon_Type_1 = 1,
+    Icon_Type_2 = 2
 };
+// Machine_Status values per main_window.cpp canonical spelling
+// (Machine_Status_Idle=0, Machine_Status_CloudLoading=16; cf.
+// ff_batch8_ui_extra.cpp). Only enumerator names corrected;
+// values of the former MACHINE_IDLE alias were not evidenced.
 enum Machine_Status {
-    MACHINE_IDLE = 0
+    Machine_Status_Idle = 0,
+    Machine_Status_CloudLoading = 16
 };
 class OrcaMulticast {
 public:
@@ -99,6 +111,13 @@ public:
     void *m_pair90[2];              // +0x90..+0x97
     void *m_pair98[2];              // +0x98..+0x9f
     void *m_pairA0[2];              // +0xa0..+0xa7
+    // QFile storage only: real Qt4 QFile is larger than 8B on
+    // ARM32; polar_flash_client.cpp spells an 8B QObject-head
+    // stub (ctor/close/dtor at this+0xa8) plus pad_after_file.
+    // With <QtCore/QFile> included here, a QFile value member
+    // makes sizeof(ServerListener) exceed the +0x118 tail;
+    // pointer-only includers (none in-tree; scaffold-only)
+    // must not allocate ServerListener through this spelling.
     QFile m_file;                   // +0xa8..+0xaf (8B Qt4 head: vptr+d_ptr)
     uint32_t pad_after_file;        // +0xb0..+0xb3 (ServerListener word; was folded into QFile)
     QTimer *m_timerA;               // +0xb4
@@ -124,6 +143,11 @@ public:
     void setMulticaseStatus(OrcaMulticast::ConnectStatus status);
     void setConnectMode(unsigned char mode);
     void setBindStatus(unsigned char status);
+    // Remaining cmd_* helpers in the .symtab listing below
+    // (cmd_M104/cmd_G1/.../cmd_M662, getMachineStatus,
+    // startMultiCase/stopMultiCase) stay record-only here:
+    // polar_flash_client.cpp declares only the accessors above
+    // plus cmdReceived/dataReceived.
     virtual void cmdReceived(const std::string &ip, int port, const std::string &cmd, std::string &rsp, bool &handled);
     virtual void dataReceived(const char *data, int len, bool &ok);
 

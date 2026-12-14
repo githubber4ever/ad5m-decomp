@@ -6,7 +6,9 @@
  * Attribution: AesGcmUtil::encrypt/generateSign are first-party
  * FlashForge FUNCTION (Qt QByteArray/QString wrappers over
  * OpenSSL EVP, dynamically linked DT_NEEDED -- not LIBRARY);
- * no toml rows yet, no LIBRARY retag applies. */
+ * no toml rows yet, no LIBRARY retag applies.
+ * Layout note: AesGcmUtil has no members evidenced (static
+ * helpers encrypt/generateSign only); no class layout claimed. */
 
 // ADDRESS: 0x0025d1c4
 // SYMBOL: _ZN10AesGcmUtil7encryptERK10QByteArrayS2_
