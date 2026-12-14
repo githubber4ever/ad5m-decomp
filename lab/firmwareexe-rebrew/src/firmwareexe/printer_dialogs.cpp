@@ -693,20 +693,27 @@ public:
     static GuiderFilament *instGuiderFilament;
     // Canonical head (ff_batch11_dialogs.cpp GuiderFilament): ui
     // +0x14, m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20,
-    // m_field24/28 +0x24/+0x28, m_isIdle +0x2c, pad to m_state +0x34,
-    // m_field38/3c +0x38/+0x3c -- total 0x40 matches pad.
+    // m_retryCount/m_elapsedSec +0x24/+0x28, m_isIdle +0x2c, pad to
+    // m_state +0x34, m_field38/m_extrudeAmount +0x38/+0x3c -- total
+    // 0x40 matches pad. Names from canonical TU, verified vs stock
+    // disasm: doLoadProgress @0x18dfd8 ++[+0x28] (>0x190/>0x258
+    // branches) and ++[+0x24] capped >2 @0x18dfe8; ctor @0x18e870
+    // str 300,[+0x3c], showFilamentType stores 300,[+0x3c] per type
+    // @0x18d4e0 (extrude amount, cf. LoadFilament "G1 E..").
+    // m_field38 (+0x38, per-type 40 etc. @0x18d4ee) has no meta/UI
+    // name evidence, kept offset-named as in canonical TU.
     uint8_t pad0[0x14 - sizeof(QDialog)];
     Ui::GuiderFilament *ui; // +0x14 (ff_batch11_dialogs.cpp Ui::GuiderFilament*, opaque here)
     QTimer *m_timer;    // +0x18
     SerialObject *m_serial; // +0x1c
     int m_targetTemp;   // +0x20
-    int m_field24;      // +0x24 (canonical name kept; no evidenced rename)
-    int m_field28;      // +0x28
+    int m_retryCount;   // +0x24 (doLoadProgress @0x18dfe8: ++,[+0x24]>2)
+    int m_elapsedSec;   // +0x28 (doLoadProgress @0x18dfd8: ++/s)
     bool m_isIdle;      // +0x2c
     uint8_t pad_2d[0x34 - 0x2d];
     int m_state;        // +0x34
-    int m_field38;      // +0x38
-    int m_field3c;      // +0x3c
+    int m_field38;      // +0x38 (showFilamentType per-type; no evidenced rename)
+    int m_extrudeAmount; // +0x3c (ctor/str 300 @0x18e870, showFilamentType @0x18d4e0)
     GuiderFilament(QWidget *parent = 0);
 };
 
