@@ -7,8 +7,11 @@
 #include <QtCore/QString>
 #include <QtCore/QTimer>
 
-// TU ownership: MainWindow app TU (class-owned; registered bodies
-// VA 0x00044910-0x0005a408 in file order, see rebrew-functions.toml).
+// TU ownership: MainWindow app TU (class-owned, kind="FUNCTION";
+// registered bodies VA 0x00044910-0x0005a408 in file order, see
+// rebrew-functions.toml). Third-party Qt/libstdc++ weak helpers
+// instantiated here (e.g. Singleton<FanRunInfo>::instance) stay
+// LIBRARY/sourceless elsewhere; do not retag them FUNCTION here.
 // MainWindow::startOpenShotPicture (0x000457d4, between cameraOpenDelay
 // and dialogUpdateProcess) and startCamera (0x00055754, between
 // slot_cameraNotifyEvent and slot_usbNotifyEvent) also belong to this
@@ -125,7 +128,14 @@ public:
     void initFanInfo();
 };
 
-// This TU's initFanRunInfo row is pinned -std=gnu++11 (real unique_ptr);
+// This TU's initFanRunInfo row (0x00044cb0) has a sourceless toml
+// row (no file/kind/symbol, RELOC) while this TU carries its
+// ADDRESS anchor below with mangled _ZN10MainWindow14initFanRunInfoEv;
+// `rebrew source register` binds file/kind but derives the
+// unmangled "_MainWindow::initFanRunInfo", and rebind/rename are
+// blocked here (missing binary; ff_batch9_moc24.cpp dangling rows),
+// so the sourceless row is left as-is -- do not hand-edit toml.
+// Row pinned -std=gnu++11 (real unique_ptr);
 // other rows compile pre-C++11 with the shim below. Target instance()
 // @0xcc92c calls a deletor that GCC isr. clones / does not inline into the
 // caller (cf. ff_batch10_o0_sdk_o2.cpp, which matches at same size):

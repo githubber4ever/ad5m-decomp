@@ -1,3 +1,7 @@
+// FUNCTION (first-party moc output, not LIBRARY Qt template): rows
+// bound here are kind="FUNCTION" in rebrew-functions.toml; the
+// Qt 4.8.6 moc generator output for NetworkMode, upstream
+// headers staged in build/upstream-libs/qt-4.8.6/include.
 // TU layout: moc_NetworkMode qt_static_metacall (+.part.1 IPA split)
 // 0x00270304/0x0027031c, -O2 (project-default cflags; no per-row pin
 // in rebrew-functions.toml). Single-class moc cluster; qt_metacall

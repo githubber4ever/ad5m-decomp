@@ -8,6 +8,10 @@
 #include <memory>
 #include <iostream>
 
+// LIBRARY aliyun-oss-cpp-sdk (master, AlibabaCloud::OSS): rows bound
+// to this file are kind="LIBRARY" in rebrew-functions.toml (note
+// "aliyun-oss-cpp-sdk (master)"), pinned in
+// third_party/aliyun-oss-cpp-sdk/sdk/include/alibabacloud/oss.
 // TU ownership: AlibabaCloud::OSS model TU (-O0, -fno-exceptions per
 // rebrew-functions.toml; 212 registered VAs, e.g. 0x002d7810 first /
 // 0x00371938 last in file order). Third-party LIBRARY code: keep
