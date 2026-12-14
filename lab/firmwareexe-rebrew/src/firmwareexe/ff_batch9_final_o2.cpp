@@ -289,19 +289,23 @@ public:
 
 class CameraFacade : public QObject {
 public:
-    // Evidenced slots per camera_ui.cpp: m_openMutex +0x20 (openCamera
-    // locks it @0x231324), m_runningMutex +0x68 (set/getCameraRunning
-    // @0x230f5c/0x230f7c). Remaining mutex slots (+0x08/+0x38/+0x50/+0x80)
-    // have no accessor in any TU; kept as opaque pads, not renames.
+    // Canonical member map per ff_batch8_singletons.cpp (stock ctor
+    // @0x230e60 six Mutex ctors + D1; names from camera_ui.cpp
+    // accessors plus locker sites in this file's sibling TU):
+    // m_shotMutex +0x38 (MutexLocker(&this+0x38) @0x231f1e in
+    // doShotPicture @0x231f18), m_shotThreadMutex +0x80 (MutexLocker
+    // @0x231a0e in startShotPictureThread @0x231a08, then ldrb +0x9b
+    // @0x231a18), m_shotThreadStarted +0x9b. +0x08/+0x50 have no
+    // locker in any CameraFacade method; kept as pads, not renames.
     ffsdk::Mutex pad_mtx0;      // +0x08 (unnamed in any TU)
     ffsdk::Mutex m_openMutex;   // +0x20 (camera_ui.cpp openCamera)
-    ffsdk::Mutex pad_mtx2;      // +0x38 (unnamed in any TU)
+    ffsdk::Mutex m_shotMutex;   // +0x38 (doShotPicture locker @0x231f1e)
     ffsdk::Mutex pad_mtx3;      // +0x50 (unnamed in any TU)
     ffsdk::Mutex m_runningMutex; // +0x68 (camera_ui.cpp set/getCameraRunning)
-    ffsdk::Mutex pad_mtx5;      // +0x80 (unnamed in any TU)
+    ffsdk::Mutex m_shotThreadMutex; // +0x80 (startShotPictureThread @0x231a0e)
     bool m_cameraRunning;   // +0x98 (camera_ui.cpp m_cameraRunning)
-    uint8_t pad99[0x02];
-    bool m_flag9b;          // +0x9b
+    uint8_t pad_99[0x02];
+    bool m_shotThreadStarted;          // +0x9b (checked @0x231a18, ctor-cleared)
     CameraControl *m_control; // +0x9c (camera_ui.cpp m_control)
 
     CameraFacade();
@@ -457,9 +461,9 @@ GlobalApplication::GlobalApplication(int &argc, char **argv)
 // ADDRESS: FIRMWAREEXE 0x00230e60
 // SYMBOL: _ZN12CameraFacadeC1Ev
 CameraFacade::CameraFacade()
-    : QObject(0), pad_mtx0(), m_openMutex(), pad_mtx2(), pad_mtx3(), m_runningMutex(), pad_mtx5()
+    : QObject(0), pad_mtx0(), m_openMutex(), m_shotMutex(), pad_mtx3(), m_runningMutex(), m_shotThreadMutex()
 {
-    m_flag9b = false;
+    m_shotThreadStarted = false;
     m_control = new CameraControl();
     m_runningMutex.lock();
     m_cameraRunning = false;

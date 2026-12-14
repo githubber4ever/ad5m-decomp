@@ -336,6 +336,18 @@ struct AppPostStatus {
 // for the parts this TU does not model and breaks every match
 // (verified: NEAR_MATCHING/SIZE_MISMATCH). Keep the flat head;
 // offsets below already include the 8B QObject head.
+struct AppDelayVideoInfo {
+    // Canonical per app_client.cpp / ff_batch9_struct_dtors.cpp
+    // (setDelayVideoInfo @0x1c21b8 debug strings: jobID @0x3c238c
+    // loaded +0x204, authToken @0x3c23a8 +0x208, deviceId @0x3c23c8
+    // +0x210-relative +0x204; +0x0c/+0x10 never logged, kept offset-named).
+    std::string jobID;      // +0x00
+    std::string authToken;  // +0x04
+    std::string deviceId;   // +0x08
+    std::string s_3;        // +0x0c (copied @0x1c2224, never logged)
+    std::string s_4;        // +0x10 (no evidenced name)
+};
+
 class AppClient {
 public:
     uint8_t pad0[0x10]; // QObject head (8B) + pad to +0x10
@@ -346,7 +358,9 @@ public:
     std::string m_s1a0;             // +0x1a0
     uint8_t pad0b[0x0c];
     AppPrintingInfo m_printingInfo; // +0x1b0 (size 0x54 -> 0x204)
-    std::string m_s204, m_s208, m_s20c, m_s210, m_s214; // +0x204..0x214
+    AppDelayVideoInfo m_delayVideoInfo; // +0x204 (size 0x14 -> 0x218;
+                                        // app_client.cpp canonical; was
+                                        // m_s204..m_s214 strings)
     std::string m_s218, m_s21c, m_s220, m_s224;         // +0x218..0x224
     std::string m_s228, m_s22c, m_s230, m_s234;         // +0x228..0x234
     uint8_t pad0c[0x40];
@@ -602,11 +616,11 @@ void AppClient::initData()
     m_printingInfo.s4 = "";
     m_printingInfo.s5 = "";
 
-    m_s204 = "";
-    m_s208 = "";
-    m_s20c = "";
-    m_s210 = "";
-    m_s214 = "";
+    m_delayVideoInfo.jobID = "";
+    m_delayVideoInfo.authToken = "";
+    m_delayVideoInfo.deviceId = "";
+    m_delayVideoInfo.s_3 = "";
+    m_delayVideoInfo.s_4 = "";
     m_s218 = "";
     m_s21c = "";
     m_s220 = "";

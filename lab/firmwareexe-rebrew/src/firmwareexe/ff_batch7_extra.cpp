@@ -276,7 +276,11 @@ public:
     uint8_t pad_head[0x04];          // +0x04 (QObject slot; stub has no d_ptr)
     int field_0x08;                  // +0x08 (ctor str 0 @0x15f48a)
     bool field_0x0c;                 // +0x0c (ctor strb 0 @0x15f5f6)
-    std::string strings_0x10[3];     // +0x10/+0x14/+0x18 (empty-rep)
+    std::string strings_0x10[2];     // +0x10/+0x14 (empty-rep @0x15f384/0x15f388)
+    std::string m_printerJobId;      // +0x18 (polar_flash_client.cpp canonical;
+                                     // empty-rep @0x15f38a; setPolarPrinterJobId
+                                     // @0x1625a0 locks m_jobMutex +0x74 then
+                                     // assigns at +0x18 @0x162642)
     bool field_0x1c;                 // +0x1c (ctor strb 0 @0x15f488)
     uint8_t pad1d[0x03];             // +0x1d..+0x1f
     int field_0x20;                  // +0x20 (ctor str 0 @0x15f484)
@@ -286,11 +290,16 @@ public:
     int m_downloadProgress;          // +0x28 (get/setCurrentDownloadProgress)
     int field_0x2c;                  // +0x2c (ctor str 0)
     std::string strings_0x30[3];     // +0x30/+0x34/+0x38 (empty-rep)
-    uint8_t pad3c[0x08];             // +0x3c..+0x43
+    int field_0x3c;                  // +0x3c (polar_flash_client.cpp canonical;
+                                     // word in former pad3c, no separate access)
+    QTimer *m_statusTimer;           // +0x40 (polar_flash_client.cpp canonical;
+                                     // cancelStatusUpdate @0x160e48 loads
+                                     // [r0,#0x40] @0x160e4c, stops and replaces it)
     pthread_mutex_t m_videoMutex;    // +0x44 (24B -> 0x5c)
     pthread_mutex_t m_dlMutex;       // +0x5c (24B -> 0x74)
     pthread_mutex_t m_jobMutex;      // +0x74 (24B -> 0x8c)
-    pthread_mutex_t field_0x8c;      // +0x8c (24B -> 0xa4)
+    pthread_mutex_t m_mutex_8c;      // +0x8c (24B -> 0xa4; polar_flash_client.cpp
+                                     // canonical name, no lock-site name yet)
     std::string strings_0xa4[18];    // +0xa4..+0xe8 (empty-rep)
     bool field_0xec;                 // +0xec
     uint8_t pad_ed[0x03];            // +0xed..+0xef
@@ -299,14 +308,15 @@ public:
     uint8_t pad3[0x03];              // +0xf5..+0xf7
     QTimer *m_networkTimer;          // +0xf8 (ctor new QTimer)
     int field_0xfc;                  // +0xfc (ctor str 0)
+    // Canonical tail per polar_flash_client.cpp PolarClient m_client
+    // (ctor @0x15f36c: QMutexC1 @0x15f3de, zero stores
+    // [+0x104]/[+0x108] @0x15f3e6/0x15f3ea, new ssio::client
+    // stored [+0x10c] @0x15f3f8; sizeof 0x110). Real Qt 4.8.6 QMutex
+    // is 4B (single QMutexData *d, qmutex.h); spelled as its storage
+    // word here because this TU's QMutex stub is the fallback type.
     struct {
-        // Real Qt 4.8.6 QMutex is 4B (single QMutexData *d, qmutex.h);
-        // the former 8B spelling hid the +0x104 shared_ptr half.
-        // Canonical tail per polar_flash_client.cpp PolarClient
-        // (ctor @0x15f36c: QMutexC1 @0x15f3de, zero stores
-        // [+0x104]/[+0x108] @0x15f3e6/0x15f3ea, new ssio::client
-        // stored [+0x10c] @0x15f3f8; sizeof 0x110).
-        void *m_clientMutexD;    // +0x100 QMutexData* d (QMutex, 4B)
+        struct QMutexStorage { void *d; }; // real Qt 4.8.6 QMutex: 4B
+        QMutexStorage m_clientMutex; // +0x100 QMutex (ctor @0x15f3de)
         void *sharedPtrObject;   // +0x104 shared_ptr<ssio::client> object half
         void *sharedPtrControl;  // +0x108 shared_ptr control half
         void *field_0x10c;       // +0x10c heap object ptr (ctor store @0x15f3f8)
@@ -489,12 +499,13 @@ class MachineInfo : public QDialog {
 public:
     // QDialog/QWidget stub bases are 4B (vptr only) in this TU, so
     // pad0[0x10] places ui at +0x14 and m_backTimer at +0x1c, matching
-    // machine_info.cpp (no base there, pad0[0x14] -> ui +0x14,
-    // pad_18[4] -> m_backTimer +0x1c) and ff_batch11_moreinfo.cpp
-    // Ui::MachineInfo offsets within the Ui struct.
+    // machine_info.cpp / ff_batch11_moreinfo.cpp canonical layout
+    // (ui +0x14, m_serial +0x18, m_backTimer +0x1c; ctor getInstance
+    // store @0x19ff0c per machine_info.cpp). slot_debug below loads
+    // [this+0x1c] @0x19ed80, so m_serial stays layout-only here.
     uint8_t pad0[0x10];
     Ui_MachineInfo *ui; // +0x14
-    uint8_t pad_18[4];  // +0x18 (no accessor in any TU yet)
+    SerialObject *m_serial; // +0x18 (machine_info.cpp canonical name)
     QTimer *m_backTimer; // +0x1c (machine_info.cpp name; users: on_back_*)
     void slot_debug();
 };
