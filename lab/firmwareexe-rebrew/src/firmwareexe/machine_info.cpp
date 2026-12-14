@@ -17,11 +17,26 @@
 // the heavier methods in would need rebinding their file= entries
 // in rebrew-functions.toml (out of scope) -- not a plain move.
 
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as moc_ui_signals.cpp/moc_serial_object.cpp);
+// stub fallback below preserves RELOC matches under the default
+// no-Qt cflags recorded in rebrew-functions.toml. Verified 2026-12:
+// with -I../../build/upstream-libs/qt-4.8.6/include{,/QtCore,/QtGui}
+// all 26 rows stay RELOC (on_back_pressed QTimer::id load at +0x08
+// is inline `id >= 0` in real qtimer.h:103 `int id, inter, del;
+// uint single : 1; uint nulltimer : 1;`). Stock evidence:
+// on_back_pressed @0x19ed60 `ldr r0,[r0,#28]` (m_backTimer +0x1c)
+// then `ldr r3,[r0,#8]; cmp r3,#0; blt` -- id at +0x08 = vptr(4) +
+// d_ptr(4) (QObject base, qobject.h:320) + id(4).
+#if defined(__has_include) && __has_include(<QtCore/QObject>) && __has_include(<QtCore/QTimer>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QObject>
+#include <QtCore/QTimer>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#else
 // QTimer stub in canonical Qt 4.8.6 member shape (qtimer.h:
 // `int id, inter, del; uint single : 1; uint nulltimer : 1;`,
-// isActive() is `id >= 0`). Stub spelling kept (not
-// `#include <QtCore/QTimer>`) because this TU's toml rows carry
-// no Qt `-I` cflags pin. Stock MachineInfo::on_back_pressed
+// isActive() is `id >= 0`). Stock MachineInfo::on_back_pressed
 // @0x19ed60: `ldr r0,[r0,#28]` (m_backTimer +0x1c) then
 // `ldr r3,[r0,#8]; cmp r3,#0; blt` -- id at +0x08 = vptr(4) +
 // d_ptr(4) (QObject base) + id(4); codegen unchanged.
@@ -92,6 +107,8 @@ public:
     void start(int msec);
     void stop();
 };
+
+#endif
 
 // MachineInfo layout (QDialog-derived in the binary: _ZTI11MachineInfo
 // -> _ZTI7QDialog, ff_batch11_moreinfo.cpp; see also

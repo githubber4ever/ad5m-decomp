@@ -39,26 +39,39 @@ _Static_assert(offsetof(linkedlist_datablock_internal, filled_in_this_block) == 
 _Static_assert(offsetof(linkedlist_datablock_internal, data) == 0x10, "data +0x10");
 #endif
 
+/* Canonical ioapi.h (third_party/zlib/contrib/minizip/ioapi.h)
+ * callback shapes: open_file_func/open64_file_func take
+ * (opaque, filename, mode); tell64/seek64 return ZPOS64_T/long.
+ * All are 4B function pointers on ARM32, so offsets/sizes below
+ * are unchanged; bodies only call zread/zwrite/zerror (already
+ * typed here) and copy the 64-def struct verbatim in unzOpen2_64. */
+typedef void *(*zip_open_file_func)(void *opaque, const char *filename, int mode);
+typedef void *(*zip_open64_file_func)(void *opaque, const void *filename, int mode);
 typedef unsigned long (*zip_read_file_func)(void *opaque, void *stream, void *buf, unsigned long size);
 typedef unsigned long (*zip_write_file_func)(void *opaque, void *stream, const void *buf, unsigned long size);
+typedef unsigned long long (*zip_tell64_file_func)(void *opaque, void *stream);
+typedef long (*zip_seek64_file_func)(void *opaque, void *stream, unsigned long long offset, int origin);
+typedef long (*zip_tell_file_func)(void *opaque, void *stream);
+typedef long (*zip_seek_file_func)(void *opaque, void *stream, unsigned long offset, int origin);
+typedef int (*zip_close_file_func)(void *opaque, void *stream);
 typedef int (*zip_error_file_func)(void *opaque, void *stream);
 
 typedef struct {
-    void *zopen64_file;
+    zip_open64_file_func zopen64_file;
     zip_read_file_func zread_file;
     zip_write_file_func zwrite_file;
-    void *ztell64_file;
-    void *zseek64_file;
-    void *zclose_file;
+    zip_tell64_file_func ztell64_file;
+    zip_seek64_file_func zseek64_file;
+    zip_close_file_func zclose_file;
     zip_error_file_func zerror_file;
     void *opaque;
 } zip_filefunc64_def;
 
 typedef struct {
     zip_filefunc64_def zfile_func64;
-    void *zopen32_file;
-    void *ztell32_file;
-    void *zseek32_file;
+    zip_open_file_func zopen32_file;
+    zip_tell_file_func ztell32_file;
+    zip_seek_file_func zseek32_file;
 } zip_filefunc64_32_def;
 
 typedef struct tm_zip_s {
@@ -76,32 +89,32 @@ typedef void *unzFile;
 typedef unsigned long uLong;
 
 typedef struct zlib_filefunc_def_s {
-    void *zopen_file;
-    void *zread_file;
-    void *zwrite_file;
-    void *ztell_file;
-    void *zseek_file;
-    void *zclose_file;
-    void *zerror_file;
+    zip_open_file_func zopen_file;
+    zip_read_file_func zread_file;
+    zip_write_file_func zwrite_file;
+    zip_tell_file_func ztell_file;
+    zip_seek_file_func zseek_file;
+    zip_close_file_func zclose_file;
+    zip_error_file_func zerror_file;
     void *opaque;
 } zlib_filefunc_def;
 
 typedef struct unz_filefunc64_def_s {
-    void *zopen64_file;
-    void *zread_file;
-    void *zwrite_file;
-    void *ztell64_file;
-    void *zseek64_file;
-    void *zclose_file;
-    void *zerror_file;
+    zip_open64_file_func zopen64_file;
+    zip_read_file_func zread_file;
+    zip_write_file_func zwrite_file;
+    zip_tell64_file_func ztell64_file;
+    zip_seek64_file_func zseek64_file;
+    zip_close_file_func zclose_file;
+    zip_error_file_func zerror_file;
     void *opaque;
 } unz_filefunc64_def;
 
 typedef struct unz_filefunc64_32_def_s {
     unz_filefunc64_def zfile_func64;
-    void *zopen32_file;
-    void *ztell32_file;
-    void *zseek32_file;
+    zip_open_file_func zopen32_file;
+    zip_tell_file_func ztell32_file;
+    zip_seek_file_func zseek32_file;
 } unz_filefunc64_32_def;
 
 typedef struct unz_global_info64_s {

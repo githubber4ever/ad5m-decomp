@@ -553,6 +553,21 @@ Json::BuiltStyledStreamWriter::~BuiltStyledStreamWriter() {}
 // SYMBOL: _ZN4Json12StyledWriterD0Ev
 Json::StyledWriter::~StyledWriter() {}
 
+// Layout guards (same canonical Value shape as jsoncpp_extra.cpp
+// OSS guards): ValueHolder union 8B + bits_ +0x08, comments_
+// +0x0c, start_ +0x10, limit_ +0x14; sizeof 0x18 on ARM32. Guards
+// emit no code; guarded to 32-bit so host LP64 syntax checks (8B
+// pointers) still parse, and to C++11 (pinned -std=gnu++11 rows).
+#if !defined(__LP64__) && !defined(_WIN64) && __cplusplus >= 201103L
+static_assert(sizeof(Json::Value::CZString) == 8, "CZString 8B");
+static_assert(offsetof(Json::Value, bits_) == 0x08, "Value bits_ +0x08");
+static_assert(offsetof(Json::Value, comments_) == 0x0c, "Value comments_ +0x0c");
+static_assert(offsetof(Json::Value, start_) == 0x10, "Value start_ +0x10");
+static_assert(offsetof(Json::Value, limit_) == 0x14, "Value limit_ +0x14");
+static_assert(sizeof(Json::Value) == 0x18, "Value 0x18");
+static_assert(sizeof(Json::PathArgument) == 0x0c, "PathArgument 0x0c");
+#endif
+
 } // namespace Json
 
 // =====================================================================
