@@ -149,8 +149,13 @@ found:
 	}
 
 	tmp_buf = malloc(KEYBOX_TMP_BUF_SIZE);
-	if (!tmp_buf)
+	if (!tmp_buf) {
+		free(keybox_table[i].data);
+		keybox_table[i].data = NULL;
+		keybox_table[i].name[0] = '\0';
+		keybox_table[i].len = 0;
 		return -1;
+	}
 
 	if (is_drm_key(lower_name)) {
 		memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);
@@ -170,6 +175,10 @@ found:
 					trace_printf(__func__, 247, TRACE_ERROR, true,
 						     "sunxi_aes_decrypt_with_hardware run fail\n");
 					free(tmp_buf);
+					free(keybox_table[i].data);
+					keybox_table[i].data = NULL;
+					keybox_table[i].name[0] = '\0';
+					keybox_table[i].len = 0;
 					return -1;
 				}
 			} else {
@@ -180,6 +189,10 @@ found:
 			trace_printf(__func__, 227, TRACE_ERROR, true,
 				     "sunxi_aes_decrypt_with_hardware_ssk run fail\n");
 			free(tmp_buf);
+			free(keybox_table[i].data);
+			keybox_table[i].data = NULL;
+			keybox_table[i].name[0] = '\0';
+			keybox_table[i].len = 0;
 			return -1;
 		}
 	} else {
@@ -198,6 +211,10 @@ found:
 				trace_printf(__func__, 268, TRACE_ERROR, true,
 					     "keybox decrytp fail\n");
 				free(tmp_buf);
+				free(keybox_table[i].data);
+				keybox_table[i].data = NULL;
+				keybox_table[i].name[0] = '\0';
+				keybox_table[i].len = 0;
 				return -1;
 			}
 		}

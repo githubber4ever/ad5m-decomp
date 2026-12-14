@@ -133,14 +133,17 @@ private:
     // Canonical names per lib_batch7_oss_sdk.cpp ServiceResult
     // (RequestId()/payload()/headerCollection() @0x315d7c/0x315d94/
     // 0x315dac; standalone offsets +0x04/+0x08/+0x10, pic vptr
-    // absorbs lib7 pad0_[0x4]). Trailing header map tail +
-    // m_responseCode (lib7 +0x28) not modelled: pic ctor stores
-    // nothing there, so adding them cannot change codegen, but no
-    // pic-TU evidence pins the tail, so it stays unmodelled.
+    // absorbs lib7 pad0_[0x4]). Tail modelled per lib7 +
+    // setResponseCode @0x315e18 (`str r2,[r3,#40]` = +0x28):
+    // header map tail pad +0x14..+0x27, m_responseCode @+0x28.
+    // Pic ctor @0x315cc0 stores nothing in the tail (map ctor at
+    // this+0x10 only), so this stays zero-codegen here.
     _M m_requestId;        // +0x04
     _M m_payload;          // +0x08
     uint8_t p0_[4];
     _M m_headerCollection; // +0x10
+    uint8_t p1_[0x14];     // +0x14..+0x27 (header map tail)
+    int m_responseCode;    // +0x28 (setResponseCode @0x315e18)
 };
 class SetObjectTaggingResult : public OssObjectResult {
 public:
@@ -762,22 +765,28 @@ public:
 private:
     // lib_batch7_oss_sdk.cpp Prefix()/Marker()/NextMarker()
     // @0x36f87c/0x36f1ec/0x36f894 strings @+0x0c/+0x10/+0x14.
-    // Tail deliberately NOT renamed: lib7 spells a 12B
-    // vector<LiveChannelInfo> @+0x18 then m_maxKeys @+0x24 /
-    // m_isTruncated @+0x28, but this TU's p1_[8]+f4_ puts the
-    // zeroed word @+0x20 -- the two spellings disagree by one
-    // word and resolving it needs this ctor's disassembly
-    // (@0x36f284), so f3_/p1_/f4_ keep opaque names here.
+    // Tail resolved from ctor @0x36f284 disassembly: vector
+    // <LiveChannelInfo> ctor `bl this+0x18` @0x36f2c6, then
+    // `str r2(0),[r3,#36]` (+0x24) @0x36f2ce; accessors confirm
+    // MaxKeys ldr [#36] @0x36f864, LiveChannelList adds #24
+    // @0x36f8c4, IsTruncated ldrb [#40] @0x36f8ac. Former
+    // opaque f3_/p1_[8]+f4_ already landed the zero store at
+    // +0x24 (f3_ word @+0x18, pad @+0x1c..+0x23); rename pins
+    // the 12B vector stand-in @+0x18, m_maxKeys @+0x24 and
+    // explicit bool m_isTruncated @+0x28 (declared-only here;
+    // this TU's _M stand-in ctor is trivial, so only the
+    // pic ctor's own zero store is emitted).
     _M m_prefix;     // +0x0c
     _M m_marker;     // +0x10
     _M m_nextMarker; // +0x14
-    _M f3_;
+    _M m_liveChannelList; // +0x18 (12B vector stand-in)
     uint8_t p1_[8];
-    uint32_t f4_;
+    uint32_t m_maxKeys;   // +0x24 (`str [r3,#36]` @0x36f2ce)
+    uint8_t m_isTruncated; // +0x28 (ldrb [#40] @0x36f8ac)
 };
 // ADDRESS: FIRMWAREEXE 0x0036f284
 // SYMBOL: _ZN12AlibabaCloud3OSS21ListLiveChannelResultC1Ev
-AlibabaCloud::OSS::ListLiveChannelResult::ListLiveChannelResult() : f4_(0) {}
+AlibabaCloud::OSS::ListLiveChannelResult::ListLiveChannelResult() : m_maxKeys(0) {}
 
 class GetLiveChannelHistoryResult : public OssResult {
 public:
