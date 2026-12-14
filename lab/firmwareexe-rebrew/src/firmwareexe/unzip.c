@@ -413,7 +413,10 @@ extern int inflate(z_stream *strm, int flush);
 // Upstream minizip locals; defined below.
 #define UNZ_BADZIPFILE (-103)
 
-/* Stock FILE-local helpers below are LOCAL in .symtab (sec 13, unzip.c FILE block); static matches. GLOBAL funcs stay external. */
+/* Stock FILE-local helpers below are LOCAL in .symtab (sec 13, unzip.c FILE block); static matches.
+   Exception: getShort/getLong/getLong64/DosDateToTmuDate defined non-static so callers in
+   GetCurrentFileInfoInternal/CheckCurrentFileCoherencyHeader emit R_ARM_THM_CALL relocs
+   (rebrew RELOC) instead of intra-TU bl offsets; own bodies stay EXACT. GLOBAL funcs external. */
 // ADDRESS: FIRMWAREEXE 0x002a6fd0
 static int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
 {
@@ -458,7 +461,7 @@ static int unz64local_getByte(const unz_filefunc64_32_def *pzlib_filefunc_def, v
 
 // ADDRESS: FIRMWAREEXE 0x002a7118
 // SYMBOL: unz64local_getShort
-static int unz64local_getShort(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
+int unz64local_getShort(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
 {
     unsigned long x;
     int i = 0;
@@ -477,7 +480,7 @@ static int unz64local_getShort(const unz_filefunc64_32_def *pzlib_filefunc_def, 
 
 // ADDRESS: FIRMWAREEXE 0x002a717c
 // SYMBOL: unz64local_getLong
-static int unz64local_getLong(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
+int unz64local_getLong(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
 {
     unsigned long x;
     int i = 0;
@@ -502,7 +505,7 @@ static int unz64local_getLong(const unz_filefunc64_32_def *pzlib_filefunc_def, v
 
 // ADDRESS: FIRMWAREEXE 0x002a7220
 // SYMBOL: unz64local_getLong64
-static int unz64local_getLong64(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, ZPOS64_T *pX)
+int unz64local_getLong64(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, ZPOS64_T *pX)
 {
     ZPOS64_T x;
     int i = 0;
@@ -607,7 +610,7 @@ int unzGetGlobalInfo(unzFile file, unz_global_info *pglobal_info32)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a8088
-static void unz64local_DosDateToTmuDate(ZPOS64_T ulDosDate, tm_unz *ptm)
+void unz64local_DosDateToTmuDate(ZPOS64_T ulDosDate, tm_unz *ptm)
 {
     ZPOS64_T uDate;
     uDate = (ZPOS64_T)(ulDosDate >> 16);
@@ -796,7 +799,7 @@ int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_i
         read_size += file_info64.size_comment;
 
     if ((err == 0) && (pfile_info64 != NULL))
-        memcpy(pfile_info64, &file_info64, sizeof(file_info64));
+        *pfile_info64 = file_info64;
 
     if ((err == 0) && (pfile_info64_internal != NULL))
         *pfile_info64_internal = file_info64_internal;
