@@ -20,8 +20,10 @@
 // class sections are VA-ordered within each class (body range
 // then moc range 0x0026a4ac+/0x0026a950+/0x0026c43c+); global VA
 // order would interleave the three distinct -O2 units. Anchors
-// (69 incl. 3 unbound) unique, zero inline asm. Cross-file
-// dtor/thunk rehome blocked as above; keep sections split.
+// (69 incl. 3 unbound) unique; sole inline asm is the no-Qt
+// fallback ldrex/strex refcount loop below (Qt path uses the
+// real QBasicAtomicInt::ref()). Cross-file dtor/thunk rehome
+// blocked as above; keep sections split.
 
 enum Icon_Type {
     ICON_NONE = 0
