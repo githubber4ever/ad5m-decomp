@@ -7,6 +7,21 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <string>
+#include <new>
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QDateTime>) && __has_include(<QtCore/QTextStream>)
+#include <QtCore/QString>
+#include <QtCore/QDateTime>
+#include <QtCore/QTextStream>
+#define FF_UTILS_QT 1
+#else
+#define FF_UTILS_QT 0
+// Stub fallback preserves the 10 plain -O2 rows under their stored
+// no-Qt cflags. Qt mode: real QString/QDateTime/QTextStream (stock
+// PLTs for saveLog) + local QDebug stub (ff_batch11_mainwindow
+// pattern; real qdebug.h wraps QLatin1String in quotes, stock does
+// not) + QWidgetStub::close stub (ff_batch7_ui2 pattern). New bodies
+// are #if-guarded out in stub mode.
+#endif
 
 // TU layout (plain -O2 utils/app cluster, 10 anchored rows -- 9 bound
 // FUNCTION rows in rebrew-functions.toml plus convertToGrayImage
@@ -46,12 +61,56 @@
 // ============================================================
 // ============================================================
 
+#if !FF_UTILS_QT
 enum QtMsgType {
     QtDebugMsg = 0,
     QtWarningMsg = 1,
     QtCriticalMsg = 2,
     QtFatalMsg = 3
 };
+class QString {
+public:
+    struct Data { int ref; int alloc, size; unsigned short *data; unsigned short clean : 1; unsigned short simpletext : 1; unsigned short righttoleft : 1; unsigned short asciiCache : 1; unsigned short capacity : 1; unsigned short reserved : 11; unsigned short array[1]; };
+    Data *d;
+    QString();
+    QString(const QString &);
+    ~QString();
+    QString &operator=(const QString &);
+};
+#else
+// Local QDebug stub (ff_batch11_mainwindow pattern): Stream layout
+// matches stock stores; const char* insert = stock _lsEPKc PLT,
+// QLatin1String via QString::fromAscii (no quotes).
+class QDebug {
+    struct Stream {
+        Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
+        QTextStream ts;
+        QString buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+    } *stream;
+public:
+    inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    inline ~QDebug() {
+        if (!--stream->ref) {
+            if (stream->message_output) {
+                try {
+                    qt_message_output(stream->type, stream->buffer.toLocal8Bit().constData());
+                } catch (...) {
+                }
+            }
+            delete stream;
+        }
+    }
+    inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
+    inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
+    inline QDebug &operator<<(const QLatin1String &t) { stream->ts << QString::fromAscii(t.latin1()); return maybeSpace(); }
+};
+inline QDebug qDebug() { return QDebug(QtDebugMsg); }
+static const char *__attribute__((used)) s_utils_rodata_anchor() { return __func__; }
+#endif
 
 class QtLog {
 public:
@@ -69,6 +128,8 @@ public:
     int openLog();
     int closeLog();
     int getFileSize();
+    int saveLog(QtMsgType type, const QString &msg);
+    int shiftFiles();
 };
 
 // ============================================================
@@ -100,6 +161,9 @@ public:
     void *d_ptr;         // +0x04 QObject::d_ptr
     QPaintDeviceHead paintDev; // +0x08 QPaintDevice head (vptr+painters+pad)
     QWidgetData *data;   // +0x10 QWidget::data
+#if FF_UTILS_QT
+    bool close();
+#endif
 };
 
 // Ui_QrencodeApp slots per Ui_QrencodeApp::setupUi @0x1af599 (stores
@@ -137,6 +201,7 @@ struct Ui_QrencodeApp {
 // QrencodeApp (above Ui_QrencodeApp spelling) is distinct from GuiderQrencode
 // (QWidget, sole member ui +0x14 Ui::GuiderQrencode*, canonical in
 // include/classes/GuiderQrencode.h; ctor @0x242700). No body here.
+#if !FF_UTILS_QT
 template <typename Enum> class QFlags {
     int i;
 public:
@@ -149,6 +214,7 @@ namespace Qt {
 enum ImageConversionFlag { AutoColor = 0 };
 typedef QFlags<ImageConversionFlag> ImageConversionFlags;
 }
+#endif
 
 // Qt 4.8.6 QImage stub for GuiderQrencode::convertToGrayImage
 // @0x24066c: width()/height() first, then QImage(w,h,5) constructed
@@ -182,10 +248,12 @@ public:
     const unsigned char *constScanLine(int y) const;
     unsigned char *scanLine(int y);
 };
+#if !FF_UTILS_QT
 static inline int qRound(float d)
 {
     return d >= 0.0f ? int(d + 0.5f) : int(d - int(d - 1) + 0.5f) + int(d - 1);
 }
+#endif
 class GuiderQrencode : public QWidgetStub {
 public:
     // Canonical member is Ui::GuiderQrencode* ui (GuiderQrencode.h,
@@ -195,6 +263,9 @@ public:
     // Name kept `ui` (not ui_stub) to match canonical header.
     void *ui; // +0x14 (canonical Ui::GuiderQrencode* in GuiderQrencode.h)
     QImage convertToGrayImage(const QImage &src);
+#if FF_UTILS_QT
+    void on_back_clicked();
+#endif
 };
 
 class QrencodeApp : public QWidgetStub {
@@ -214,6 +285,7 @@ public:
     void changePrinterName();
 };
 
+#if !FF_UTILS_QT
 struct QMetaObject {
     // Stock Qt 4.8.6 QMetaObject is 16B: _ZN9PrintList16staticMetaObjectE
     // @0x3d7a38 (16B .rodata) = {super _ZN7QObject16staticMetaObjectE
@@ -246,7 +318,9 @@ struct QMetaObject {
         CreateInstance
     };
 };
+#endif
 
+#if !FF_UTILS_QT
 class QObject {
 public:
     virtual const QMetaObject *metaObject() const;
@@ -256,6 +330,7 @@ public:
     void *d_ptr; // +0x04
     QObject(QObject *parent = 0);
 };
+#endif
 
 struct QReadWriteLockPrivate;
 class QReadWriteLock {
@@ -389,6 +464,54 @@ int QtLog::getFileSize()
     return st.st_size;
 }
 
+#if FF_UTILS_QT
+// saveLog @0x000ccdd4 (1006B): rotation when getFileSize()>=m_maxSize,
+// then timestamp+level prefix, write(msg), return 0/-errno. Stock
+// strings: "yyyy.MM.dd hh:mm:ss.zzz" @0x3a8df0, " <DEBUG> "/
+// " <WARNING> "/" <CRITICAL> "/" <FATAL> " (tbh dispatch), "\n".
+// (unbound VA, no ADDRESS anchor: registration outside scope; verified SIZE_MISMATCH/STUB under per-VA Qt cflags, see TU note)
+// SYMBOL: _ZN5QtLog7saveLogE9QtMsgTypeRK7QString
+int QtLog::saveLog(QtMsgType type, const QString &msg)
+{
+    if (m_fd < 0) {
+        if (openLog() < 0)
+            return 0 - errno;
+    }
+    if (getFileSize() < 0)
+        return 0 - errno;
+    if (getFileSize() >= m_maxSize) {
+        if (m_fd >= 0) {
+            close(m_fd);
+            m_fd = -1;
+        }
+        int shiftRet = shiftFiles();
+        if (shiftRet < 0) {
+            fwrite("shiftFiles failed\n", 1, 0x12, stderr);
+            return shiftRet;
+        }
+        if (openLog() < 0)
+            return 0 - errno;
+    }
+    QString line = QDateTime::currentDateTimeUtc().toString("yyyy.MM.dd hh:mm:ss.zzz");
+    switch (type) {
+    case QtDebugMsg: line += " <DEBUG> "; break;
+    case QtWarningMsg: line += " <WARNING> "; break;
+    case QtCriticalMsg: line += " <CRITICAL> "; break;
+    case QtFatalMsg: line += " <FATAL> "; break;
+    default: line += " <UNKNOWN> "; break;
+    }
+    line += msg;
+    line += "\n";
+    QByteArray bytes = line.toAscii();
+    std::string text(bytes.constData(), bytes.size());
+    int ret = write(m_fd, text.data(), text.size());
+    int result = ret >= 0 ? 0 : 0 - errno;
+    if (result < 0)
+        fprintf(stderr, "write to log failed: %s\n", strerror(errno));
+    return result;
+}
+#endif
+
 // QrencodeApp @0x001af01c
 // GuiderQrencode @0x0024066c (guiderQrencode.cpp TU; sibling
 // QrencodeApp twin in ff_batch10_serial_free2.cpp has conversion
@@ -422,6 +545,19 @@ QImage GuiderQrencode::convertToGrayImage(const QImage &src)
     }
     return gray;
 }
+
+#if FF_UTILS_QT
+// on_back_clicked @0x0023f36c (412B): qDebug() << file << __func__,
+// then QWidget::close(). Stock file string
+// "../source/guider/guiderQrencode.cpp" @0x3ccb64 via QLatin1String.
+// (unbound VA, no ADDRESS anchor: registration outside scope; verified SIZE_MISMATCH/STUB under per-VA Qt cflags, see TU note)
+// SYMBOL: _ZN14GuiderQrencode15on_back_clickedEv
+void GuiderQrencode::on_back_clicked()
+{
+    qDebug() << QLatin1String("../source/guider/guiderQrencode.cpp") << __func__;
+    close();
+}
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x001af01c
 // SYMBOL: _ZN11QrencodeApp17changePrinterNameEv
