@@ -31,7 +31,7 @@ if not DSP_INPUTS.is_dir() and not _DSP_ENV:
     try:
         _common = subprocess.check_output(
             ["git", "rev-parse", "--git-common-dir"],
-            cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
+            cwd=ROOT, text=True, stderr=subprocess.DEVNULL, timeout=10,
         ).strip()
     except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         _common = ""
@@ -114,6 +114,7 @@ class StockBootImgHeaderAndRoundTripTest(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=60,
             )
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
             meta = json.loads(res.stdout)
@@ -147,6 +148,7 @@ class StockBootImgHeaderAndRoundTripTest(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=60,
             )
             self.assertEqual(unp.returncode, 0, unp.stdout + unp.stderr)
 
@@ -193,6 +195,7 @@ class StockBootImgHeaderAndRoundTripTest(unittest.TestCase):
                     input=cpio_raw,
                     capture_output=True,
                     check=False,
+                    timeout=30,
                 )
                 self.assertEqual(cpio_list.returncode, 0, cpio_list.stderr.decode("utf-8", "replace"))
                 members = set(cpio_list.stdout.decode("utf-8").splitlines())
@@ -244,7 +247,7 @@ class StockBootImgHeaderAndRoundTripTest(unittest.TestCase):
                 ]
                 if padded:
                     cmd.append("--pad-partition")
-                res = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
+                res = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False, timeout=60)
                 self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
             self.assertEqual(
@@ -303,6 +306,7 @@ class StockBootImgWholeDiskIntegrationTest(unittest.TestCase):
                     ],
                     check=True,
                     capture_output=True,
+                    timeout=60,
                 )
             else:
                 dtb_path.write_bytes(b"\xd0\x0d\xfe\xed" + b"\x00" * 508)
@@ -328,7 +332,7 @@ class StockBootImgWholeDiskIntegrationTest(unittest.TestCase):
             if staged_busybox.is_file():
                 build_boot_cmd.extend(["--busybox", str(staged_busybox)])
 
-            boot_res = subprocess.run(build_boot_cmd, capture_output=True, text=True, check=False)
+            boot_res = subprocess.run(build_boot_cmd, capture_output=True, text=True, check=False, timeout=60)
             self.assertEqual(boot_res.returncode, 0, boot_res.stdout + boot_res.stderr)
             boot_meta = json.loads(boot_res.stdout)
             self.assertEqual(boot_part_path.stat().st_size, 36_044_800)
@@ -367,6 +371,7 @@ class StockBootImgWholeDiskIntegrationTest(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=120,
             )
             self.assertEqual(asm_cli.returncode, 0, asm_cli.stdout + asm_cli.stderr)
             self.assertIn("PASS:", asm_cli.stdout)
@@ -384,6 +389,7 @@ class StockBootImgWholeDiskIntegrationTest(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=120,
             )
             self.assertEqual(ver_cli.returncode, 0, ver_cli.stdout + ver_cli.stderr)
             ver = json.loads(ver_cli.stdout)
@@ -410,6 +416,7 @@ class StockBootImgWholeDiskIntegrationTest(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=60,
             )
             self.assertEqual(unp.returncode, 0, unp.stdout + unp.stderr)
             self.assertEqual((td_path / "carved-unp/kernel").read_bytes(), kernel_path.read_bytes())

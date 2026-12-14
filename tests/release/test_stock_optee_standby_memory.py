@@ -30,8 +30,8 @@ def _find_cross() -> str:
     ]
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
-                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
         common_path = Path(common)
@@ -59,7 +59,7 @@ class StandbyMemoryTests(unittest.TestCase):
     def test_original_bytes_master_masks_and_checksum_edges(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            subprocess.run([CROSS + 'gcc', '-c', *FLAGS, SOURCE, '-o', out / 'memory.o'], check=True)
+            subprocess.run([CROSS + 'gcc', '-c', *FLAGS, SOURCE, '-o', out / 'memory.o'], check=True, timeout=60)
             expected = {
                 'standby_dram_master_enable': (36, '7cb8f54e9c2a64a25b07b0751ebd98a3e1d8d8a06f70061dc86986ef9830957d'),
                 'standby_dram_master_disable': (32, '025f90499410aa6694c042b28786db466ea64749073c171556b4f7d1c1be2c3a'),
@@ -68,7 +68,7 @@ class StandbyMemoryTests(unittest.TestCase):
             for name, (length, digest) in expected.items():
                 path = out / (name + '.text')
                 subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.' + name,
-                                out / 'memory.o', path], check=True)
+                                out / 'memory.o', path], check=True, timeout=30)
                 self.assertEqual(path.stat().st_size, length)
                 self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
             (out / 'test.c').write_text(r'''
@@ -127,8 +127,8 @@ __asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
 ''')
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', *FLAGS,
                             '-I' + str(SOURCE.parent), '-Wl,-e,_start', out / 'test.c',
-                            out / 'memory.o', '-o', out / 'test'], check=True)
-            subprocess.run(['qemu-arm', out / 'test'], check=True)
+                            out / 'memory.o', '-o', out / 'test'], check=True, timeout=60)
+            subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=15)
 
 
 if __name__ == '__main__':

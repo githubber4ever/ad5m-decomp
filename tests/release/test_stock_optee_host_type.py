@@ -45,7 +45,7 @@ def _find_cross() -> str:
     try:
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
-            stderr=subprocess.DEVNULL).strip()
+            stderr=subprocess.DEVNULL, timeout=10).strip()
     except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
@@ -69,12 +69,12 @@ class HostTypeTests(unittest.TestCase):
     def test_instructions_flag_selection_and_diagnostic(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'type.o'], check=True)
+            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'type.o'], check=True, timeout=60)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.standby_host_get_type',
-                            out / 'type.o', out / 'type.bin'], check=True)
+                            out / 'type.o', out / 'type.bin'], check=True, timeout=30)
             code = bytearray((out / 'type.bin').read_bytes())
             self.assertEqual(len(code), 52)
-            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'type.o'], text=True)
+            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'type.o'], text=True, timeout=30)
             self.assertEqual(relocations.count('R_ARM_'), 4)
             for offset, kind, target in [(0x16,'R_ARM_THM_CALL','trace_printf'),
                                          (0x28,'R_ARM_ABS32','standby_host_request'),
@@ -118,7 +118,7 @@ int main(void) {
                             '-I' + str(ROOT / 'vendor/optee/standby-host-src'),
                             out / 'test.c', SOURCE,
                             ROOT / 'vendor/optee/standby-host-src/standby-state.c',
-                            '-o', out / 'test'], check=True)
+                            '-o', out / 'test'], check=True, timeout=60)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=10)
 
 

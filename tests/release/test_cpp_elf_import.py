@@ -150,8 +150,9 @@ def _find_python() -> str:
                 [py, "-c", "import elftools"],
                 capture_output=True,
                 text=True,
+                timeout=30,
             )
-        except OSError:
+        except (OSError, subprocess.TimeoutExpired):
             continue
         if probe.returncode == 0:
             return py
@@ -170,6 +171,7 @@ def _run_tool(*args: str) -> subprocess.CompletedProcess[str]:
         capture_output=True,
         text=True,
         check=True,
+        timeout=120,
     )
 
 
@@ -186,6 +188,7 @@ def synthetic_elf(tmp_path_factory: pytest.TempPathFactory) -> Path:
         check=True,
         capture_output=True,
         text=True,
+        timeout=60,
     )
     return out
 
@@ -298,6 +301,7 @@ def test_classes_qualified_namespace_and_lambda_skip(synthetic_elf: Path, tmp_pa
         capture_output=True,
         text=True,
         check=True,
+        timeout=30,
     ).stdout.strip()
     if site not in _sys.path:
         _sys.path.insert(0, site)
