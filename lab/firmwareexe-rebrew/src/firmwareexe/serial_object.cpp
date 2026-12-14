@@ -96,32 +96,17 @@ public:
 };
 } // namespace ffsdk
 
-// Canonical 12-bool FanRunInfo head (getFanInfo() returns this):
-// ff_batch11_dialogs.cpp / ff_batch10_ui_core.cpp FanInfoData /
-// flashforge_ui.cpp FanRunInfo -- chamberFan +0x02, light +0x04,
-// tvocFanOn +0x0a evidenced; rest opaque (ctor/initFanInfo clear
-// all but +0x04/+0x0a). Loop fans below set b5 (+0x05) only.
-// b-names kept per ff_batch10_o0_sdk_o2.cpp ("no evidenced name"
-// for b5; same offsets in every defining TU).
-struct FanInfo {
-    bool b0;         // +0x00
-    bool b1;         // +0x01
-    bool chamberFan; // +0x02
-    bool b3;         // +0x03
-    bool light;      // +0x04
-    bool b5;         // +0x05 (set by loop fans below)
-    bool b6;         // +0x06
-    bool b7;         // +0x07
-    bool b8;         // +0x08
-    bool b9;         // +0x09
-    bool tvocFanOn;  // +0x0a
-    bool b11;        // +0x0b
-};
-
 // Canonical layout per ff_batch7_extra.cpp / ff_batch10_o0_sdk_o2.cpp:
 // 12 bools +0x00..+0x0b, then ffsdk::Mutex at +12 (sizeof 36).
-// Head member names mirror FanInfo above (chamberFan/light/
-// tvocFanOn evidenced; b5 loop-fan state per loop fans below).
+// chamberFan +0x02, light +0x04, tvocFanOn +0x0a evidenced; rest
+// opaque (ctor/initFanInfo clear all but +0x04/+0x0a). Loop fans
+// below set b5 (+0x05) only. No standalone FanInfo type exists in
+// firmwareExe .symtab (no _ZTI5FanInfo/_ZTI7FanInfo): the symbol is
+// _ZN10FanRunInfo10getFanInfoEv @0x184b71 and the definition TU
+// (ff_batch7_controllers.cpp) returns FanRunInfo* (this). The
+// former TU-local `struct FanInfo` + `FanInfo *getFanInfo()` here
+// mangled the call to a phantom return type; spelling FanRunInfo*
+// keeps the call target _ZN10FanRunInfo10getFanInfoEv.
 class FanRunInfo {
 public:
     bool b0;
@@ -129,7 +114,7 @@ public:
     bool chamberFan; // +0x02
     bool b3;
     bool light;      // +0x04
-    bool b5;         // +0x05
+    bool b5;         // +0x05 (set by loop fans below)
     bool b6;
     bool b7;
     bool b8;
@@ -139,7 +124,7 @@ public:
     ffsdk::Mutex m_mutex; // +12
     FanRunInfo();
     ~FanRunInfo();
-    FanInfo *getFanInfo();
+    FanRunInfo *getFanInfo();
 };
 
 #if defined(__has_include) && __has_include(<QtCore/QString>)

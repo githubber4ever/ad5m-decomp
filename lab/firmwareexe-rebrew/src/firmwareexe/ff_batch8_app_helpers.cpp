@@ -109,13 +109,19 @@ class QWidget : public QObject {
 public:
     virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10(); virtual void v11();
-    virtual void setVisible(bool visible); // +0x34
+    virtual void v9(); virtual void v10();
 };
 
 class QDialog : public QWidget {
 public:
+    // Stock slot 13 (+0x34) is QDialog::setVisible
+    // (_ZN7QDialog10setVisibleEb, PLT 0x31c1c; _ZTV24CloudDecompressingDialog
+    // 264B), not QWidget::setVisible (UND _ZN7QWidget10setVisibleEb
+    // @0x30cb4, a different slot). Stub slots: QObject dtor D1/D0
+    // (0/1), v1..v10 (2..11), QDialog::qt_metacall (12),
+    // QDialog::setVisible (13, +0x34) — matches showDialog's load.
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual void setVisible(bool visible); // +0x34, slot 13
 };
 
 class QAbstractSlider {
@@ -608,9 +614,9 @@ OssLogUploader::~OssLogUploader()
 // Binary: _ZTI24CloudDecompressingDialog @0x3e8214 base _ZTI7QDialog,
 // staticMetaObject @0x3e8190 superdata _ZN7QDialog16staticMetaObjectE,
 // _ZTV24CloudDecompressingDialog 264B with QDialog::setVisible at slot
-// 13 (+0x34 from vptr; vtable entry 15, 0x31c1c PLT). The QWidget stub above has setVisible at the
-// same +0x34 offset (v1..v11 pad the QObject slots), so showDialog's
-// vtable load at +0x34 is unchanged; spelling the true QDialog base
+// 13 (+0x34 from vptr; vtable entry 15, 0x31c1c PLT). QDialog::setVisible
+// is spelled on the QDialog stub above (qt_metacall pads slot 12), so showDialog's
+// vtable load at +0x34 targets the stock symbol; spelling the true QDialog base
 // (via this TU's QDialog, whose qt_metacall override would shift
 // nothing here since showDialog only calls setVisible + the ctor)
 // keeps typeinfo/meta evidence consistent. Ctor parent is QWidget*
