@@ -392,16 +392,19 @@ class QDebug {
         bool message_output;
     } *stream;
 public:
-    // always_inline here (unlike ff_batch9_config_str.cpp plain
-    // inline): measured setUpdateTestEnv sim 51.3% vs 38.4% plain.
-    __attribute__((always_inline)) inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    // Plain inline verbatim from real Qt 4.8.6 qdebug.h (no
+    // always_inline/__builtin_expect): with those, GCC 4.9.4
+    // mis-orders the cold maybeSpace blocks (setManualEnvLock
+    // NEAR_MATCHING, 5B) and EH landings (setFlashCloudAccount);
+    // plain inline makes both RELOC 412/412B and 392/392B.
+    inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
     ~QDebug();
-    __attribute__((always_inline)) inline QDebug &maybeSpace() { if (__builtin_expect(stream->space, 0)) stream->ts << ' '; return *this; }
-    __attribute__((always_inline)) inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
-    __attribute__((always_inline)) inline QDebug &operator<<(bool t) { stream->ts << (t ? "true" : "false"); return maybeSpace(); }
-    __attribute__((always_inline)) inline QDebug &operator<<(int t) { stream->ts << t; return maybeSpace(); }
+    inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
+    inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
+    inline QDebug &operator<<(bool t) { stream->ts << (t ? "true" : "false"); return maybeSpace(); }
+    inline QDebug &operator<<(int t) { stream->ts << t; return maybeSpace(); }
 };
-__attribute__((always_inline)) inline QDebug qDebug() { return QDebug(QtDebugMsg); }
+inline QDebug qDebug() { return QDebug(QtDebugMsg); }
 
 
 
@@ -645,11 +648,11 @@ std::string Config::getBootstrapUrl()
 // Explicit VA+size tests (canonical -O2 flags): the function-name
 // operand is __func__ (stock loads it via the pc-relative pool;
 // a string literal gets movw/movt instead). With __func__:
-// setManualEnvLock 412/412B exact size, NEAR_MATCHING (only the
-// two cold maybeSpace block continuations are swapped: bne@192/
-// cbnz@268 targets + b@332/b@358, 5 bytes); setFlashCloudAccount
-// 392/392B exact size, NEAR_MATCHING (mainline exact, EH landing
-// order differs in the tail). setUpdateTestEnv 1036/1032B: its
+// setManualEnvLock 412/412B RELOC and setFlashCloudAccount
+// 392/392B RELOC (plain-inline QDebug stub above; the former
+// always_inline/__builtin_expect stub mis-ordered the cold
+// maybeSpace blocks and EH landings, 5B/tail diffs).
+// setUpdateTestEnv 1028/930B: its
 // platform-URL ternary needs DEFAULT/HEALTHX/TEST statics
 // adjacent in .bss (stock +8 form); this TU emits TEST at
 // DEFAULT+4, a 4B shift from @78 on. No toml rows yet (metadata
