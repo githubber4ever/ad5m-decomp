@@ -6,8 +6,9 @@
 #include <iterator>
 
 // TU layout: library (AlibabaCloud OSS) Result ctors, -O0
-// -std=gnu++11 -fno-exceptions per rebrew-functions.toml (78 bindings;
-// no -ffunction-sections, no -fPIC) class-owned TU (consolidated:
+// -std=gnu++11 -fno-exceptions per rebrew-functions.toml (78 file=
+// bindings + 2 anchor-only symlink bodies below = 80 anchored
+// bodies; no -ffunction-sections, no -fPIC) class-owned TU (consolidated:
 // one TU for the whole Result family, not split by overload kind);
 // class declarations in first-definition VA order (see below),
 // bodies in strict VA order 0x00356828..0x00371704. Declarations
@@ -27,7 +28,8 @@
 // the -fPIC def_pic/dtors_pic siblings. Default ctors and
 // operator=(string) are declared-only here, defined in the
 // def_pic/dtors_pic TUs; this TU defines only the string and
-// shared_ptr<std::iostream> delegating ctors (78 bindings).
+// shared_ptr<std::iostream> delegating ctors (78 file= bindings;
+// the 2 symlink bodies are anchor-only here, see banner below).
 namespace AlibabaCloud {
 namespace OSS {
 
@@ -447,10 +449,15 @@ typedef char oss_assert_completemultipart_size[(sizeof(CompleteMultipartUploadRe
 typedef char oss_assert_uploadpartcopy_size[(sizeof(UploadPartCopyResult) == 0x10) ? 1 : -1];
 
 // --- bodies: string + shared_ptr<std::iostream> delegating ctors, VA order ---
-// 78 ADDRESS anchors = 40 derived classes with bodies here
+// 80 ADDRESS anchors = 42 derived classes with bodies here
 // (38 x string+shared_ptr pairs = 76, plus string-only
-// CompleteMultipartUploadResult and UploadPartCopyResult = 2;
-// OssResult/OssObjectResult bases have no bodies in this TU).
+// CompleteMultipartUploadResult and UploadPartCopyResult = 2,
+// plus symlink singletons CreateSymlinkResult/GetSymlinkResult
+// = 2; OssResult/OssObjectResult bases have no bodies in this TU).
+// Of the 80 anchors, 78 carry file= rows bound to this TU in
+// rebrew-functions.toml; the 2 symlink anchors are sourceless
+// LIBRARY rows (-fPIC, no file=) whose bodies still RELOC-match
+// under this TU's -O0 non-PIC flags (see class note above).
 // Default ctors + operator=(string) stay declared-only here
 // (def_pic / dtors_pic TUs, -fPIC -- do not merge across flag sets).
 

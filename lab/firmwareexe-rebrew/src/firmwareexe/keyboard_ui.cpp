@@ -5,11 +5,16 @@
 // TU layout: first-party FlashForge Keyboard UI (Qt 4.8.6
 // widget slots), FUNCTION not LIBRARY. VA-ordered slots
 // 0x000e538c..; keep declaration order (vtable/layout pinned).
-// Class-owned TU (consolidated): 19 bound functions in VA order --
+// Class-owned TU (consolidated): 19 anchored functions in VA order --
 // widget slots 0x000e538c..0x000e5844 (15 bodies) then this class's
 // moc methods (metaObject/sendData/backDialog/qt_metacall,
 // 0x0026a288..0x0026a47c; 4 bodies, grouped under the moc banner
 // below; qt_metacast stays in moc_metacast.cpp, see layout note).
+// 17 of the 19 anchors carry file= rows bound to this TU in
+// rebrew-functions.toml; on_specialUp_clicked @0x000e5708 and
+// on_specialDown_clicked @0x000e57a8 are anchored here but their
+// toml rows carry no file= binding yet (no other TU defines them;
+// rebrew test on this file resolves all 19 to RELOC).
 // Sibling Keyboard bodies
 // (displayMode, on_toolButton_del_pressed, slot_*,
 // on_toolButton_*_clicked, ctor/dtor/Enter/get_key_letter)
