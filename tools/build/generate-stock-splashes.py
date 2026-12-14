@@ -106,7 +106,7 @@ def _check_rgb(rgb: RGB, where: str) -> tuple[int, int, int]:
         r, g, b = rgb
     except (TypeError, ValueError) as exc:
         raise ValueError(f"{where} must be an (r, g, b) triple, got {rgb!r}") from exc
-    if not all(isinstance(c, int) and 0 <= c <= 255 for c in (r, g, b)):
+    if not all(type(c) is int and 0 <= c <= 255 for c in (r, g, b)):
         raise ValueError(f"{where} components must be ints in 0..255, got {rgb!r}")
     return r, g, b
 
@@ -243,7 +243,6 @@ def generate_all(
     ``only=None`` generates all assets. An explicit empty ``only`` or any
     unknown filename is an error, so callers never silently get the wrong set.
     """
-    out_dir.mkdir(parents=True, exist_ok=True)
     if only is None:
         selected = None
     else:
@@ -257,6 +256,7 @@ def generate_all(
             )
         if not selected:
             raise ValueError("only must name at least one splash, or be None for all")
+    out_dir.mkdir(parents=True, exist_ok=True)
     results: dict[str, tuple[Path, str, int]] = {}
     for spec in SPLASH_SPECS:
         if selected is not None and spec.filename not in selected:
