@@ -3,19 +3,22 @@
 // 0x00150994, PolarClient/DownLoadFile 0x0016af54, AppClient threads +
 // AppNetworkManager/HttpCmdManager/GlobalDomainManager
 // 0x001b9920..0x001e4f68, VideoNetwork/OrcaMulticast/RTMPControl
-// (get/setIsConnect 0x00226594/0x002265b0 before X264Encode 0x002265d0)/
-// NimManager callbacks 0x0020f914..0x00255360). Per-class companions
-// (moc trio, destructors, slots) are bound in moc_metacast.cpp /
+// get/setIsConnect 0x00226594/0x002265b0 before X264Encode 0x002265d0;
+// OrcaMulticast setters in VA order setBindStatus 0x00210118 before
+// setConnectMode 0x0021032c). Per-class companions (moc trio,
+// destructors, slots) are bound in moc_metacast.cpp /
 // ff_batch7_dtors.cpp / ff_batch7_moc.cpp and class TUs elsewhere - not
 // moved here. Default -O2 cflags (toml, no per-row overrides). Bodies
 // unchanged; do not merge with -O0 ffsdk TUs.
-// Attribution audit (match-lib): all 27 anchored bodies here are
+// Attribution audit (match-lib): all 29 anchored bodies here are
 // first-party FUNCTION (ClientAPI/AppNetworkManager/HttpCmdManager/
 // GlobalDomainManager/VideoNetwork/OrcaMulticast/RTMPControl); none
 // is a third-party LIBRARY symbol (this TU calls librtmp/Qt
 // QMutex/curl only via UND refs, defines no RTMP_*/std::/QList
 // symbols). The Nim*CB callbacks formerly here now live in
-// nim_manager.cpp. All 27 rows carry file/kind in
+// nim_manager.cpp (22 toml rows bound to this file remain; the
+// Qt-gated ClientAPI/Orca setter rows resolve via ADDRESS anchors).
+// All 29 anchored rows carry file/kind in
 // rebrew-functions.toml: nextRandom @0x001df264 and X264Encode
 // @0x002265d0 are size-only rows (68B/154B) that byte-match
 // (EXACT/RELOC) via their ADDRESS anchors below; startRead
@@ -744,15 +747,6 @@ void OrcaMulticast::setStatus(OrcaMulticast::ConnectStatus s)
 // ClientAPI::startRead above; the four accessors above are
 // unaffected under the default no-Qt cflags.
 #if defined(__has_include) && __has_include(<QtCore/QString>)
-// ADDRESS: FIRMWAREEXE 0x0021032c
-// SYMBOL: _ZN13OrcaMulticast14setConnectModeEh
-void OrcaMulticast::setConnectMode(unsigned char mode)
-{
-    ffsdk::MutexLocker locker(&m_mutex);
-    qDebug() << "../source/httplib/orcaMulticast.cpp" << __FUNCTION__ << "mode: " << (int)mode;
-    m_connectMode = mode;
-}
-
 // ADDRESS: FIRMWAREEXE 0x00210118
 // SYMBOL: _ZN13OrcaMulticast13setBindStatusEh
 void OrcaMulticast::setBindStatus(unsigned char bindStatus)
@@ -760,6 +754,15 @@ void OrcaMulticast::setBindStatus(unsigned char bindStatus)
     ffsdk::MutexLocker locker(&m_mutex);
     qDebug() << "../source/httplib/orcaMulticast.cpp" << "setBindStatus" << "mode: " << (int)bindStatus;
     m_bindStatus = bindStatus;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021032c
+// SYMBOL: _ZN13OrcaMulticast14setConnectModeEh
+void OrcaMulticast::setConnectMode(unsigned char mode)
+{
+    ffsdk::MutexLocker locker(&m_mutex);
+    qDebug() << "../source/httplib/orcaMulticast.cpp" << __FUNCTION__ << "mode: " << (int)mode;
+    m_connectMode = mode;
 }
 
 #endif
