@@ -28,6 +28,15 @@
 // threadExist/isResponseCodeSuccess 0x2ce630..0x2cef2c, NetworkManager
 // 0x2d2604) -- same class, contiguous VAs, same -O0 flags; keep in sync
 // when touching UpdateServerImpl/CloudClient layouts.
+// Consolidation re-verified 2026-12-14: .symtab VA audit confirms
+// ffupserver.cpp companions are not same-flag mergeable with this TU:
+// ffupserver.cpp rows record plain -O0 (no -std=gnu++11; its header
+// notes std::function unavailable there) while every row here records
+// -O0 -std=gnu++11, so merging across would cross the flag boundary
+// this header warns against. checkUpdate likewise splits: this TU
+// holds 0x2cb9b0, ff_batch8_ffsdk2.cpp holds 0x2cb94c (both
+// UpdateServerImpl::checkUpdate overloads, contiguous VAs in stock
+// UpdateServerImpl.cpp). Bodies stay put; no VA moved.
 
 namespace ffsdk {
 

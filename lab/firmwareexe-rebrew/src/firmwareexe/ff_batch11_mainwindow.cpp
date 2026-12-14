@@ -8,6 +8,13 @@
 // until then this TU stays the VA-ordered complement, sharing
 // no VA with it. moc_main_window/moc_meta_object/moc_metacall
 // stay separate generated moc TUs (stock moc_mainWindow.cpp).
+// Consolidation re-verified 2026-12-14 (rebrew 6.154.0): this TU and
+// main_window.cpp share identical -O2 Qt cflags and one stock
+// mainWindow.cpp STT_FILE range (interleaved VAs, no overlap), so a
+// per-class merge is flag-safe; it is blocked only by binding
+// ownership -- bodies would need rebrew rehome per VA (duplicating a
+// body here first would create a duplicate-VA definition, and the
+// toml is never hand-edited). Bodies stay put; no VA moved.
 #include <QtCore/QCoreApplication>
 #include <QtCore/QMetaObject>
 #include <QtCore/QMutex>

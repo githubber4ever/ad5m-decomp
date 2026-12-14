@@ -1,9 +1,17 @@
 // moc_selectDialog.cpp TU (-O2, default project cflags): SelectDialog
 // qt_static_metacall only (0x2698c4 .part.1 + 0x2698d4 wrapper).
-// qt_metacall/metaObject/qt_metacast companions live in moc_metacall.cpp/
-// moc_meta_object.cpp/moc_metacast.cpp (same generated moc family,
-// VA-contiguous 0x2698xx-0x2699xx); keep separate from the hand-written
+// qt_metacall/metaObject/qt_metacast companions live in moc_metacast.cpp/
+// moc_meta_object.cpp (same generated moc family, VA-contiguous
+// 0x2698xx-0x2699xx; moc_metacall.cpp holds only a decl-only
+// SelectDialog stub, no body); keep separate from the hand-written
 // SelectDialog class TU (ff_batch11_dialogs.cpp), as in sibling moc TUs.
+// Consolidation re-verified 2026-12-14: .symtab VA audit confirms
+// one stock moc_selectDialog.cpp unit split by bound-row ownership
+// (qt_static_metacall here vs qt_metacast/qt_metacall in
+// moc_metacast.cpp, same -O2 flags); bodies are not moved across
+// files (rehome would need the tracked qt_metacall body here too,
+// disturbing the measured .part.1 IPA split) -- header below is the
+// in-TU consolidation verdict, no VA moved.
 // The untracked in-TU qt_metacall + _b9_seed helpers below exist solely
 // to give GCC 4.9 IPA the call edges that emit the .part.1 split (see
 // stock-split note); do not remove them without re-verifying both rows.
@@ -84,7 +92,7 @@ void SelectDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
     }
     (void)_a;
 }
-// SelectDialog::qt_metacall is defined/tracked in moc_metacall.cpp
+// SelectDialog::qt_metacall is defined/tracked in moc_metacast.cpp
 // (0x00269908); this TU tracks only qt_static_metacall (0x002698c4/.part.1,
 // 0x002698d4). The duplicate definition emitted a second
 // _ZN12SelectDialog11qt_metacallEN11QMetaObject4CallEiPPv vtable slot.
@@ -95,7 +103,7 @@ void SelectDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
 // to .part.1. qt_metacall @0x269908 calls .part.1 directly. Without an
 // in-TU caller of qt_static_metacall, GCC 4.9 -O2 emits no .part.1 clone
 // (EXTRACT_ERROR) and the wrapper alone is 1/8B. The in-TU qt_metacall
-// below (untracked here; tracked copy lives in moc_metacall.cpp) gives
+// below (untracked here; tracked copy lives in moc_metacast.cpp) gives
 // IPA the call edge that produces the split, exactly as in sibling
 // moc15/moc14 TUs.
 int SelectDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
