@@ -57,13 +57,36 @@ public:
     virtual ~QApplication();
 };
 
+typedef int QFlag;
+template <typename Enum>
+class QFlags {
+    typedef void **Zero;
+    int i;
+public:
+    typedef Enum enum_type;
+    QFlags(const QFlags &f) : i(f.i) {}
+    QFlags(Enum f) : i(f) {}
+    QFlags(Zero = 0) : i(0) {}
+    QFlags(QFlag f) : i(f) {}
+};
+
+class QEventLoop {
+public:
+    enum ProcessEventsFlag {
+        AllEvents = 0x00,
+        ExcludeUserInputEvents = 0x01,
+        ExcludeSocketNotifiers = 0x02,
+        WaitForMoreEvents = 0x04,
+        X11ExcludeTimers = 0x08,
+        EventLoopExec = 0x20,
+        DialogExec = 0x40
+    };
+    typedef QFlags<ProcessEventsFlag> ProcessEventsFlags;
+};
+
 class QCoreApplication {
 public:
-    struct ProcessEventsFlags {
-        int i;
-        ProcessEventsFlags(int f = 0) : i(f) {}
-    };
-    static void processEvents(const ProcessEventsFlags &flags = ProcessEventsFlags());
+    static void processEvents(QEventLoop::ProcessEventsFlags flags = QEventLoop::AllEvents);
 };
 
 class QWidget : public QObject {
@@ -79,10 +102,13 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-class QScrollBar {
+class QAbstractSlider {
 public:
     int value() const;
     void setValue(int val);
+};
+
+class QScrollBar : public QAbstractSlider {
 };
 
 class QAbstractScrollArea {
@@ -385,13 +411,18 @@ std::string Serial::errmsg()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000b3080
+// Stock @0xb309c tail-calls the static close(int) helper
+// (_ZN6Serial5closeEi @0xb2ed0, tcflush/drain/close loop), not
+// ::close, and both paths (tcsetattr ok / error-print) rejoin at
+// that call, then store -1 to m_fd and return 0 — the error
+// branch does not skip the close (b30ae -> printf -> b309a).
 int Serial::close()
 {
     if (m_fd > 0) {
         if (tcsetattr(m_fd, TCSANOW, &m_oldTermios) < 0) {
-            printf("tcsetattr error: %s\n", strerror(errno));
+            printf("Serial: tcsetattr error, %s\n", strerror(errno));
         }
-        ::close(m_fd);
+        close(m_fd);
         m_fd = -1;
     }
     return 0;
@@ -402,7 +433,7 @@ int Serial::close()
 // plainTextEdit (QTextEdit*) at Ui+0x04 (ff_batch11_dialogs.cpp
 // Ui::License::plainTextEdit). This TU's License is otherwise
 // pad-only; on_up/down_pressed touch only ui->plainTextEdit(+0x04).
-// NOTE: spelling `class License : public QDialog` (this TU's stub
+// Caution: spelling `class License : public QDialog` (this TU's stub
 // QWidget has 11 virtuals + setVisible) shifts ui->plainTextEdit
 // addressing by one byte and drops both slots to NEAR_MATCHING
 // (verified) — keep the flat pad spelling here.
