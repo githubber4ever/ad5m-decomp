@@ -286,6 +286,13 @@ static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_
 // decrypt_byte matches the _ZL12decrypt_bytePmPKj mangling (C twin
 // returns int) while emitting identical -O0 code (uxtb + mov r0).
 
+// minizip zip-crypto twins (LIBRARY, not first-party): byte-identical
+// to pinned zlib 1.2.11 contrib/minizip crypt.h helpers bound as EXACT
+// LIBRARY rows in unzip.c/zip.c (decrypt_byte 0x002a9ce0, update_keys
+// 0x002a6fd0/0x002a9d14) and sourceless verdict rows 0x0027c18c (EXACT
+// 50B) / 0x0027c254 init_keys (RELOC 90B). Static copies stay in this
+// first-party -O2 TU; kind retag needs rebrew library/metadata on
+// rebrew-functions.toml (out of scope here). Do not duplicate.
 // ADDRESS: FIRMWAREEXE 0x0027c18c
 // SYMBOL: _ZL12decrypt_bytePmPKj
 static __attribute__((used, optimize("O0"))) unsigned char decrypt_byte(unsigned long *pkeys, const unsigned int *key)

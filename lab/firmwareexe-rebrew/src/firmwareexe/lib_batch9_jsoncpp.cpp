@@ -16,6 +16,16 @@
 // distinct from
 // AlibabaCloud::OSS::Json in lib_batch9_oss_jsoncpp.cpp /
 // jsoncpp_extra.cpp -- do not merge across namespaces.
+// Sourceless Json iterator verdict rows (computeDistance
+// 0x002ad7d8, key 0x002ad884, index 0x002ad960, memberName
+// 0x002ada24/0x002ada58, ValueConstIterator/ValueIterator ctors
+// 0x002adae4/0x002adbe0, initBasic 0x002b04a8, Features::all/
+// strictMode 0x002b6550/0x002b6584) already anchor-match in
+// jsoncpp.cpp; do not duplicate those bodies here (symbol
+// collision). Reader::good/OurReader::good 0x002b8f50/0x002bbbac
+// anchor in lib_batch7_jsoncpp.cpp. Upstream jsoncpp.cpp dry-run
+// matches AlibabaCloud::OSS::Json (877 sourceless LIBRARY rows),
+// not plain Json:: -- see jsoncpp.cpp header.
 
 namespace Json {
 
