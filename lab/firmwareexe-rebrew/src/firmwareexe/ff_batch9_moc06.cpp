@@ -49,18 +49,23 @@ struct QWidgetData {
     uint32_t widget_attributes; // QWidgetData::widget_attributes
 };
 
+// Qt 4.8.6 QPaintDevice (qpaintdevice.h:109): vptr + `ushort
+// painters`; QWidget : QObject, QPaintDevice (qwidget.h), so
+// painters lands at +0x0c after QObject 8B + QPaintDevice vptr
+// +0x08, and QWidgetData *data at +0x10 (qwidget.h:815).
+struct QPaintDeviceStub {
+    void *vptr;          // +0x08 QPaintDevice vptr
+    uint16_t painters;   // +0x0c QPaintDevice::painters (ushort, refcount)
+    uint16_t pad_0e;     // +0x0e (align data*)
+};
+
 class QWidget : public QObject {
 public:
-    // Qt 4.8.6: QWidget : QObject, QPaintDevice. QObject is 8B
-    // (vptr/d_ptr); QPaintDevice adds its vptr (+0x08) and
-    // `ushort painters` (+0x0c); QWidgetData *data is at +0x10
-    // (qwidget.h:815). QDialog adds no data members, so its first
-    // derived member (ui below) sits at +0x14. Spelled flat to keep
-    // the stub vtable/codegen (cf. ff_batch9_qwidget_thunks.cpp).
-    void *paintDevice_vptr; // +0x08 QPaintDevice vptr
-    uint16_t painters;      // +0x0c QPaintDevice::painters (ushort)
-    uint16_t pad_0e;        // +0x0e (align data*)
-    QWidgetData *data;      // +0x10 QWidget::data (qwidget.h:815)
+    // Spelled flat via the named QPaintDevice head above to keep
+    // the stub vtable/codegen (cf. ff_batch9_qwidget_thunks.cpp);
+    // QDialog adds no data members, so DelayDialog::ui sits +0x14.
+    QPaintDeviceStub paintDevice; // +0x08 (8B -> data at +0x10)
+    QWidgetData *data;            // +0x10 QWidget::data (qwidget.h:815)
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 

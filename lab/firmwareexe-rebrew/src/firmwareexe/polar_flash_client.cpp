@@ -203,17 +203,42 @@ public:
     QObjectData *d_ptr;
 };
 
-class QTimer {
+// Real Qt 4.8.6 QMutex (qmutex.h:60,98): 4B, single QMutexData *d
+// on ARM32. Stub spellings in sibling TUs (ff_batch7_extra.cpp
+// fallback) use the same single-void* `d` word; spelling it here
+// lets PolarClient::m_clientMutex below use the real type instead
+// of a TU-local QMutexStorage shadow. No method of QMutex is
+// called in this TU (ctor/D1 sites are in the unanchored ctor
+// TU), so lock/unlock decls are inert.
+class QMutex {
 public:
-    // Minimal stub: only isActive()/start() are touched here
-    // (PolarClient::checkTheNetworkStatus via m_networkTimer +0xf8:
-    // ldr [r0,#8] cmp #0 blt -> start @0x15f004). The +0x08 slot is
-    // the timer id (isActive() tests id >= 0); no field name beyond
-    // that is evidenced in this TU, so the slot keeps its offset name.
-    uint8_t pad[0x08];
-    int timerId; // +0x08 (isActive() tests timerId >= 0)
+    enum RecursionMode { NonRecursive, Recursive };
+    explicit QMutex(RecursionMode mode = NonRecursive);
+    ~QMutex();
+    void lock();
+    void unlock();
+private:
+    void *d; // QMutexData *d (qmutex.h)
+};
 
-    bool isActive() const { return timerId >= 0; }
+class QTimer : public QObject {
+public:
+    // Real Qt 4.8.6 layout (qtimer.h:103-105; machine_info.cpp /
+    // ff_batch7_extra.cpp canonical): QObject 8B head, then
+    // id/inter/del ints + single/nulltimer bitfields at +0x14.
+    // Only isActive()/start() are touched here
+    // (PolarClient::checkTheNetworkStatus via m_networkTimer +0xf8:
+    // ldr [r0,#8] cmp #0 blt -> start @0x15f004; isActive() inline
+    // is id >= 0, qtimer.h:69). inter/del/single/nulltimer are
+    // never accessed in this TU, so spelling them changes no
+    // codegen (declaring the base also keeps sizeof(QTimer)==0x18).
+    int id;    // +0x08 (isActive() tests id >= 0)
+    int inter; // +0x0c
+    int del;   // +0x10
+    unsigned int single : 1;    // +0x14 bit 0
+    unsigned int nulltimer : 1; // +0x14 bit 1
+
+    bool isActive() const { return id >= 0; }
     void start();
 };
 
@@ -950,8 +975,7 @@ public:
     // word is the ctor heap-object store (@0x15f3f8, D1 ldr
     // @0x15f8ce), kept as its own slot so offsets stay stock.
     struct {
-        struct QMutexStorage { void *d; }; // real Qt 4.8.6 QMutex: 4B, single QMutexData *d (qmutex.h)
-        QMutexStorage m_clientMutex; // +0x100 QMutex (ctor @0x15f3de, D1 @0x15f8f2)
+        QMutex m_clientMutex; // +0x100 QMutex (ctor @0x15f3de, D1 @0x15f8f2; 4B, qmutex.h)
         void *sharedPtrObject;  // +0x104 shared_ptr object half (ssio::client*)
         void *sharedPtrControl; // +0x108 shared_ptr control half
         void *field_0x10c;      // +0x10c (heap object ptr store @0x15f3f8)

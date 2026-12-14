@@ -38,22 +38,24 @@
 // Layouts cross-checked against ff_batch8_structs.cpp (PrinterInfo/PrinterStatus
 // ctors, StatusDetail) and ff_batch9_struct_dtors2.cpp: sizes 0x30 / 0x70 / 0x90
 // unchanged, so CloudClient member offsets below are unaffected.
-// Member names follow ff_batch8_structs.cpp / ff_batch9_o0_sdk.cpp
-// (offset-indexed s0..s15/i6..i25; no longer names evidenced in any
-// TU; do not guess).
+// Member names canonical per ff_batch8_structs.cpp (status2json
+// @0x002c875c JSON keys mapped 1:1; ff_batch9_struct_dtors2.cpp /
+// ff_batch9_o0_sdk.cpp / ff_batch8_final_o0.cpp same order). This
+// TU's bodies only copy whole structs, so renames are codegen-neutral;
+// offsets and sizeof (0x30/0x70/0x90) unchanged.
 struct PrinterInfo {
-    std::string s0;  // +0x00
-    std::string s1;  // +0x04
-    std::string s2;  // +0x08
-    std::string s3;  // +0x0c
-    std::string s4;  // +0x10
-    std::string s5;  // +0x14
-    std::string s6;  // +0x18
-    std::string s7;  // +0x1c
-    int i8;          // +0x20
-    int i9;          // +0x24
-    std::string s10; // +0x28
-    std::string s11; // +0x2c (sizeof = 0x30)
+    std::string registrationCode; // +0x00
+    std::string printerName;      // +0x04
+    std::string vid;              // +0x08
+    std::string pid;              // +0x0c
+    std::string sn;               // +0x10
+    std::string mac;              // +0x14
+    std::string printerType;      // +0x18
+    std::string measure;          // +0x1c
+    int extruderCount;            // +0x20
+    int extruderSepCount;         // +0x24
+    std::string version;          // +0x28
+    std::string authToken;        // +0x2c (sizeof = 0x30)
     PrinterInfo &operator=(const PrinterInfo &other);
 };
 
@@ -61,45 +63,45 @@ struct PrinterInfo {
 // with opaque pads). Pad ranges typed as the int/Pair members the defaulted
 // copy ops there touch; offsets and sizeof (0x70) unchanged.
 struct StatusDetail {
-    std::string s0;      // +0x00
-    std::string s1;      // +0x04
-    std::string s2;      // +0x08
-    std::string s3;      // +0x0c
-    std::string s4;      // +0x10
-    std::string s5;      // +0x14
-    int i6;              // +0x18 (canonical ff_batch8_structs.cpp)
-    int i7;              // +0x1c
-    int i8;              // +0x20
-    std::string s9;      // +0x24
-    std::string s10;     // +0x28
-    int i11;             // +0x2c
-    std::string s12;     // +0x30
-    std::string s13;     // +0x34
-    std::string s14;     // +0x38
-    std::string s15;     // +0x3c
-    int i16;             // +0x40
-    int i17;             // +0x44
-    struct Pair { int a; int b; };
-    Pair d18;            // +0x48
-    Pair d19;            // +0x50
-    int i20;             // +0x58
-    int i21;             // +0x5c
-    int i22;             // +0x60
-    int i23;             // +0x64
-    int i24;             // +0x68
-    int i25;             // +0x6c (sizeof = 0x70)
+    std::string printerName;       // +0x00
+    std::string registrationCode;  // +0x04
+    std::string firmwareVersion;   // +0x08
+    std::string printerType;       // +0x0c
+    std::string measure;           // +0x10
+    std::string ipAddress;         // +0x14
+    int door;                      // +0x18 (canonical ff_batch8_structs.cpp)
+    int filament;                  // +0x1c
+    int cumulativeFilament;        // +0x20
+    std::string jobId;             // +0x24
+    std::string jobStatus;         // +0x28
+    int jobErrorCode;              // +0x2c
+    std::string gcodePath;         // +0x30
+    std::string gcodeName;         // +0x34
+    std::string tmpModel;          // +0x38
+    std::string support;           // +0x3c
+    int printProgress;             // +0x40
+    int duration;                  // +0x44
+    struct Pair { int curTemp; int targetTemp; };
+    Pair curTemps;                 // +0x48 (CurTemps int array, status2json)
+    Pair targetTemps;              // +0x50 (TargetTemps int array)
+    int platformCurTemp;           // +0x58
+    int platformTargetTemp;        // +0x5c
+    int downloadProgress;          // +0x60
+    int estimateTime;              // +0x64
+    int estimateLengthRight;       // +0x68
+    int estimateLengthLeft;        // +0x6c (sizeof = 0x70)
 };
 
 struct PrinterStatus {
-    std::string s0;       // +0x00
-    std::string s1;       // +0x04
-    std::string s2;       // +0x08
-    std::string s3;       // +0x0c
-    std::string s4;       // +0x10
-    int i5;               // +0x14
-    std::string s6;       // +0x18
-    StatusDetail detail; // +0x1c (0x70, canonical ff_batch8_structs.cpp)
-    std::string s7;       // +0x8c (sizeof = 0x90)
+    std::string registrationCode; // +0x00
+    std::string sn;               // +0x04
+    std::string mac;              // +0x08
+    std::string authToken;        // +0x0c
+    std::string status;           // +0x10
+    int errorCode;                // +0x14
+    std::string message;          // +0x18
+    StatusDetail detail;          // +0x1c (0x70, canonical ff_batch8_structs.cpp)
+    std::string snapshot;         // +0x8c (sizeof = 0x90)
     PrinterStatus &operator=(const PrinterStatus &other);
 };
 
@@ -137,7 +139,7 @@ public:
     void *m_notifyCtx;                       // +0x118
     pthread_mutex_t m_notifyMutex;           // +0x11c
     bool m_connStatus;                       // +0x134
-    uint8_t align_135[3];                    // +0x135..0x137 (align m_connCb)
+    uint8_t pad_135[3];                      // +0x135..0x137 (align m_connCb; ff_batch8_final_o0.cpp spelling)
     void (*m_connCb)(void *);                // +0x138
     void *m_connCtx;                         // +0x13c
     pthread_mutex_t m_connMutex;             // +0x140
