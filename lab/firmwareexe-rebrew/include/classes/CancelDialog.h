@@ -1,7 +1,18 @@
 #ifndef REBREW_SCAFFOLD_CANCELDIALOG_H
 #define REBREW_SCAFFOLD_CANCELDIALOG_H
 
+#include <QtCore/QString>
 #include <QtGui/QDialog>
+
+enum Icon_Type {
+    Icon_Type_0 = 0,
+    Icon_Type_1 = 1,
+    Icon_Type_2 = 2
+};
+
+namespace Ui {
+struct CancelDialog;
+}
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e766c) & vtable (_ZTV @ 0x003e7678)
 class CancelDialog : public QDialog /* +0x0 */ {
@@ -20,6 +31,17 @@ public:
     // .rodata; stringdata _ZL31qt_meta_stringdata_CancelDialog
     // @0x3e75c8 46B .rodata.
     static CancelDialog *instCancelDialog;
+    // Layout (QDialog head 0x14 on ARM32 Qt 4.8.6): ctor
+    // _ZN12CancelDialogC1E9Icon_Type7QStringS1_P7QWidget @0x253fbc
+    // `movs r0,#20; bl operator new; str r0,[r4,#20]` allocates the
+    // 20B Ui_CancelDialog and stores it at this+0x14; setLabelText
+    // @0x253c08 loads [this,#20] then [ui,#16]/[ui,#12]. No further
+    // data slot is evidenced in ctor/setLabelText/setStateClear, so
+    // no tail member is invented.
+    Ui::CancelDialog *ui; // +0x14
+    CancelDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
+    void setLabelText(Icon_Type icon, QString msg);
+    void setStateClear();
     void sig_close();
     void on_close_clicked();
     ~CancelDialog();

@@ -1,6 +1,10 @@
 // .symtab evidence (no code in this skeleton): singleton
 // _ZN11ErrorDialog15instErrorDialogE @0x6a24d0 4B OBJECT GLOBAL
 // sec26 (.bss) = ErrorDialog* (zero-init).
+// Layout note: canonical include/classes/ErrorDialog.h carries
+// Ui::ErrorDialog* ui +0x14 (ctor @0x2368ac new 20B Ui, str
+// [this,#20]; setLabelText @0x23650c [ui,#16/#12]), mirroring the
+// CancelDialog layout in include/classes/CancelDialog.h.
 // _ZTV11ErrorDialog @0x3e63b0 264B, _ZTI11ErrorDialog @0x3e63a0 12B
 // .rodata; staticMetaObject @0x3e62f0 16B .rodata;
 // qt_meta_stringdata_ErrorDialog @0x3e6300 44B,

@@ -1,7 +1,12 @@
 #ifndef REBREW_SCAFFOLD_LICENSE_H
 #define REBREW_SCAFFOLD_LICENSE_H
 
+#include <QtCore/QFile>
 #include <QtGui/QDialog>
+
+namespace Ui {
+struct License;
+}
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e18c8) & vtable (_ZTV @ 0x003e18d8)
 class License : public QDialog /* +0x0 */ {
@@ -20,6 +25,19 @@ public:
     // .rodata; stringdata _ZL26qt_meta_stringdata_License
     // @0x3e17e0 78B .rodata.
     static License *instLicense;
+    // Layout (canonical ff_batch11_dialogs.cpp/ff_batch7_app.cpp):
+    // Ui::License* ui +0x14, QFile m_file +0x18 (8B QFilePrivate
+    // holder, -> +0x20), bool m_flag +0x20 (showLicenses @0x199358
+    // ldrb [this,#0x20]), bool m_closed +0x21 (on_close_clicked
+    // strb [this,#0x21] @0x199300), bool m_canClose +0x22 (ctor
+    // strb [this,#0x22] in ctor (ff_batch7_app.cpp canonical); closeEvent gates on it).
+    // sizeof 0x24 (pad to 4B alignment after +0x22).
+    Ui::License *ui; // +0x14
+    QFile m_file;    // +0x18
+    bool m_flag;     // +0x20
+    bool m_closed;   // +0x21
+    bool m_canClose; // +0x22
+    License(QWidget *parent = 0);
     void on_up_pressed();
     void on_down_pressed();
     void showLicenses();

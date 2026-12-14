@@ -3,6 +3,10 @@
 
 #include <QtGui/QDialog>
 
+namespace Ui {
+struct Filament;
+}
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d60f8) & vtable (_ZTV @ 0x003d6108)
 class Filament : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d6020, super=QDialog)
@@ -19,6 +23,17 @@ public:
     // .rodata; stringdata _ZL27qt_meta_stringdata_Filament
     // @0x3d6030 68B .rodata.
     static Filament *instFilament;
+    // Layout (canonical ff_batch10_ui_core.cpp/flashforge_ui.cpp):
+    // Ui::Filament* ui +0x14 (Ui_Filament::setupUi @0x8c3bc takes
+    // QDialog*), bool m_operationFilament +0x18 (setOperationFilament
+    // strb [this,#0x18] @0x8b490), sizeof 0x1c.
+    Ui::Filament *ui;          // +0x14
+    bool m_operationFilament;  // +0x18
+    Filament(QWidget *parent = 0);
+    void setOperationFilament(bool op);
+    void initUnloadWidget();
+    void initLoadWidget();
+    void initClearWidget();
     void on_load_clicked();
     void on_unload_clicked();
     void on_clear_clicked();

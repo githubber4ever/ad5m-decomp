@@ -13,6 +13,12 @@
 // are distinct lambdas; #2 here is the EE0_ one per classes-rtti.json.
 // Spelled as a valid named struct (GNU lambda closure types have no
 // source-level name; #2 above is the mangled discriminator).
+// Captures: none evidenced. Sibling lambda closures in this family
+// (#1/#3/#5..) carry no _M_parent/capture member in their canonical
+// headers either, and no .symtab body accesses a capture slot for
+// this EE0_ lambda (its operator() is the httplib handler registered
+// on `this`, cf. OrcaServer::doOrcaServer). Keep the closure empty
+// (sizeof 1, GNU lambda minimum) rather than inventing a capture.
 struct OrcaServer_doOrcaServer_lambda_httplib_Request_const_httplib_Response_2 {
 public:
 };

@@ -405,7 +405,7 @@ public:
 
     SerialObject *m_serial;
     Ui::Settings *ui;
-    uint8_t pad_1c[4];
+    uint8_t pad_1c[4]; // +0x1c (no evidenced name; Settings offset pin kept)
     int m_moveStep;
     bool m_cameraStatus;
     bool m_cameraVideoStatus; // +0x25: cached getCameraVideoStatus() (settings_ui.cpp @0x75b14)
@@ -1070,8 +1070,8 @@ public:
     QToolButton *m_specialBtns[9];
     QString m_text;               // +0xac
     QString m_initText;           // +0xb0: ctor QString arg2, released in ~Keyboard (0xe6e04/0xe597c; keyboard_ui.cpp canonical)
-    uint32_t m_unkB4;             // +0xb4: zero-init in ctor (0xe6f7a)
-    bool m_unkB8;                 // +0xb8: zero-init in ctor (0xe70be)
+    uint32_t m_field_b4;          // +0xb4: zero-init in ctor (0xe6f7a); sealed/dormant (keyboard_ui.cpp: no other access)
+    bool m_field_b8;              // +0xb8: zero-init in ctor (0xe70be); sealed/dormant (keyboard_ui.cpp: no other access)
     bool m_hidePasswd;            // +0xb9: ctor bool arg1, read in del/get_key_letter (0xe53e4/0xe64b4)
     bool m_hidePasswdVisible;     // +0xba: inverse of m_hidePasswd toggled in on_hidePasswd_clicked (0xe5498 ldrb/strb [r0,#0xba] + [r0,#0xb9])
     bool m_notEmpty;              // +0xbb: ctor bool arg3 (0xe6e22); Enter (0xe5a68): ldrb [r7,#0xbb] @0xe5c64, if set and trimmed length [r2,#8]==0 shows ConfirmDialog "Can not is empty." (0x3ad61c @0xe5f76)
@@ -1135,8 +1135,8 @@ typedef char kb11_assert_kb_letterBtns[(offsetof(Keyboard, m_letterBtns) == 0x20
 typedef char kb11_assert_kb_specialBtns[(offsetof(Keyboard, m_specialBtns) == 0x88) ? 1 : -1];
 typedef char kb11_assert_kb_text[(offsetof(Keyboard, m_text) == 0xac) ? 1 : -1];
 typedef char kb11_assert_kb_initText[(offsetof(Keyboard, m_initText) == 0xb0) ? 1 : -1];
-typedef char kb11_assert_kb_unkB4[(offsetof(Keyboard, m_unkB4) == 0xb4) ? 1 : -1];
-typedef char kb11_assert_kb_unkB8[(offsetof(Keyboard, m_unkB8) == 0xb8) ? 1 : -1];
+typedef char kb11_assert_kb_field_b4[(offsetof(Keyboard, m_field_b4) == 0xb4) ? 1 : -1];
+typedef char kb11_assert_kb_field_b8[(offsetof(Keyboard, m_field_b8) == 0xb8) ? 1 : -1];
 typedef char kb11_assert_kb_hidePasswd[(offsetof(Keyboard, m_hidePasswd) == 0xb9) ? 1 : -1];
 typedef char kb11_assert_kb_notEmpty[(offsetof(Keyboard, m_notEmpty) == 0xbb) ? 1 : -1];
 typedef char kb11_assert_kb_checkLength[(offsetof(Keyboard, m_checkLength) == 0xbc) ? 1 : -1];

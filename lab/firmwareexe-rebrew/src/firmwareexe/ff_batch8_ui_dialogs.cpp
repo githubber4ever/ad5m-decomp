@@ -294,6 +294,15 @@ public:
     virtual void setVisible(bool visible);
 };
 
+// Stock base _ZTI11QMainWindow (RTTI _ZTI10MainWindow -> _ZTI11QMainWindow,
+// canonical ff_batch11_mainwindow.cpp). No-member stub: MainWindow
+// below carries its evidenced members at absolute offsets via pad_00,
+// so the base adds no layout here (codegen-neutral).
+class QMainWindow : public QWidget {
+public:
+    QMainWindow(QWidget *parent = 0);
+};
+
 namespace ffsdk {
 class Mutex {
 public:
@@ -396,7 +405,7 @@ struct GuiderFilament;
 struct ExtruderTypeInfo;
 struct SelectFilament;
 }
-class MainWindow {
+class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow (canonical ff_batch11_mainwindow.cpp); no-member QMainWindow stub base above, absolute member offsets kept via pad_00
 public:
     // Sparse fields per canonical siblings (offsets unchanged):
     // m_streamAddr/m_hlsStreamAddr ff_batch11_serial_app.cpp
@@ -404,7 +413,7 @@ public:
     // ff_batch11_mainwindow.cpp MainWindow (divergent +0x1b4..
     // region left as pad below). m_updateMgr +0x2e4 per
     // ff_batch11_dialogs.cpp MainWindow.
-    uint8_t pad0[0x160];
+    uint8_t pad_00[0x160 - sizeof(QMainWindow)]; // +0x00..+0x15f head (QMainWindow stub base; absolute +0x160 kept)
     QString m_streamAddr;    // +0x160 (ff_batch11_serial_app.cpp)
     QString m_hlsStreamAddr; // +0x164
     QMutex m_ailiMutex;            // +0x168 (ff_batch11_mainwindow.cpp)

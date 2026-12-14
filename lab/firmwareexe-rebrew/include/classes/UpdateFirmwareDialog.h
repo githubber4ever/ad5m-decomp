@@ -1,7 +1,22 @@
 #ifndef REBREW_SCAFFOLD_UPDATEFIRMWAREDIALOG_H
 #define REBREW_SCAFFOLD_UPDATEFIRMWAREDIALOG_H
 
+#include <QtCore/QString>
 #include <QtGui/QDialog>
+
+namespace Ui {
+struct UpdateFirmwareDialog {
+    void *widget;        // +0x00 "widget" (setupUi @0x180b0c)
+    void *title;         // +0x04 "title"
+    void *cancel;        // +0x08 "cancel" (setForeUpgrade [ui,#8])
+    void *ok;            // +0x0c "ok"
+    void *label;         // +0x10 "label"
+    void *records;       // +0x14 "records"
+    void *description;   // +0x18 "description"
+    void *title_3;       // +0x1c "title_3"
+    void *forceUpgrade;  // +0x20 "forceUpgrade" ([ui,#0x20])
+};
+}
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003df9d0) & vtable (_ZTV @ 0x003df9e0)
 class UpdateFirmwareDialog : public QDialog /* +0x0 */ {
@@ -23,6 +38,15 @@ public:
     // _ZL39qt_meta_stringdata_UpdateFirmwareDialog @0x3df8e8 85B
     // .rodata.
     static UpdateFirmwareDialog *instUpdateFirmwareDialog;
+    // Layout: Ui::UpdateFirmwareDialog* ui +0x14 (canonical
+    // ff_batch7_ui.cpp/flashforge_ui.cpp; setupUi @0x180b0c stores
+    // widget..forceUpgrade at +0x00..+0x20, setForeUpgrade @0x1804f0
+    // reads [ui,#8]/[ui,#0xc]/[ui,#0x20]). No further data slot is
+    // evidenced in the slots below, so no tail member is invented.
+    Ui::UpdateFirmwareDialog *ui; // +0x14
+    UpdateFirmwareDialog(QWidget *parent = 0);
+    void setDescription(QString text);
+    void setForeUpgrade(bool fore);
     void on_ok_clicked();
     void on_forceUpgrade_clicked();
     void on_cancel_clicked();

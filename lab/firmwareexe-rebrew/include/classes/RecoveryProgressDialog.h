@@ -1,7 +1,21 @@
 #ifndef REBREW_SCAFFOLD_RECOVERYPROGRESSDIALOG_H
 #define REBREW_SCAFFOLD_RECOVERYPROGRESSDIALOG_H
 
+#include <QtCore/QString>
 #include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QProgressBar>
+#include <QtGui/QWidget>
+
+namespace Ui {
+struct RecoveryProgressDialog {
+    QWidget *widget;           // +0x00 "widget" (setupUi @0x253708)
+    QProgressBar *progressBar; // +0x04 "progressBar" (setValue [ui,#4])
+    QLabel *label;             // +0x08 "label" (setLabelText [ui,#8])
+    void *slot_0c;             // +0x0c (setupUi tail, unnamed here)
+    void *slot_10;             // +0x10 (setupUi tail, unnamed here)
+};
+}
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e7498) & vtable (_ZTV @ 0x003e74a8)
 class RecoveryProgressDialog : public QDialog /* +0x0 */ {
@@ -21,6 +35,15 @@ public:
     // _ZL41qt_meta_stringdata_RecoveryProgressDialog @0x3e7428 24B
     // .rodata.
     static RecoveryProgressDialog *instRecoveryProgressDialog;
+    // Layout (canonical ff_batch7_ui.cpp): UiRecoveryProgress* ui
+    // +0x14 (setupUi @0x253708), int m_max +0x18 (setValue @0x253040
+    // divides by [this,#0x18]; ctor stores 100 at +0x18). Zero meta
+    // methods, so setLabelText/setValue are plain (non-slot) helpers.
+    Ui::RecoveryProgressDialog *ui; // +0x14
+    int m_max;                      // +0x18
+    RecoveryProgressDialog(QWidget *parent = 0);
+    void setLabelText(QString text);
+    void setValue(int value);
     ~RecoveryProgressDialog();
     const QMetaObject *metaObject() const;
     void *qt_metacast(const char *);
