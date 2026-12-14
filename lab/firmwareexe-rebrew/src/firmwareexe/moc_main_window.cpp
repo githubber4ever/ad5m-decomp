@@ -18,7 +18,7 @@ struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
-    const void *extraData; // Qt 4.8.6 qobjectdefs.h: const void *extradata (ff_batch9_moc20.cpp precedent)
+    const void *extradata; // Qt 4.8.6 qobjectdefs.h:472 const void *extradata
     enum Call { InvokeMetaMethod = 0 };
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
@@ -53,8 +53,8 @@ public:
     QString(const QString &);
     ~QString();
 };
-// Canonical enumerators (ff_batch11_mainwindow.cpp:87); placeholder
-// DEV_ACTION_0 had no binary evidence and is unused in this TU.
+// Canonical enumerators (ff_batch11_mainwindow.cpp dev_action_t);
+// placeholder DEV_ACTION_0 had no binary evidence and is unused here.
 enum dev_action_t { DEV_ADD = 0, DEV_REMOVE = 1 };
 
 class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow

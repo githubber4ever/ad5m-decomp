@@ -256,9 +256,15 @@ void WIFINAMESPACE::Wifi::getScanResult(std::list<WIFINAMESPACE::wifi_ap_t> &res
 // HotPlug
 // ============================================================
 
+// Canonical spellings DEV_ADD/DEV_REMOVE per ff_batch11_mainwindow.cpp,
+// moc_main_window.cpp, ff_batch8_singletons.cpp (slot_cameraNotifyEvent
+// @0x55618 compares action==0). Third value 2 evidenced by
+// HotPlug::emitUsbNotifyEvent immediates (movs r2,#0/#1/#2 before
+// usbNotifyEvent @0xce858/0xce992/0xce9d0) and slot_mountfailed
+// (movs r2,#2 @0xcd514); stock name for 2 unattested, kept neutral.
 enum dev_action_t {
-    DEV_ACTION_0 = 0,
-    DEV_ACTION_1 = 1,
+    DEV_ADD = 0,
+    DEV_REMOVE = 1,
     DEV_ACTION_2 = 2
 };
 
