@@ -26,9 +26,18 @@
 // here), so keep split and do not duplicate definitions.
 // Library attribution: all 11 rows bound here are kind="LIBRARY" in
 // rebrew-functions.toml (paho-mqtt-cpp 1.2.0 upstream, -O2 gnu++11);
-// standalone match-lib against third_party/paho.mqtt.cpp fails to
-// compile without PAHO_WITH_SSL/cmake defines, so attribution rests
-// on these source-backed RELOC rows, not a sourceless sweep.
+// attribution rests on these source-backed RELOC rows, not a
+// sourceless sweep. Verified 2026-12-14: pinned upstream
+// connect_options.cpp, create_options.cpp and
+// ssl_options.cpp compile standalone with Linaro 4.9.4 -O2
+// -std=gnu++11 (exceptions enabled; -fno-exceptions fails on
+// mqtt/message.h throw) with -I third_party/paho.mqtt.cpp/src
+// -I third_party/paho.mqtt.c/src, emitting the same setters
+// (connect_options set_http/https_proxy, create_options C1Eii at
+// +0x24, ssl_options set_trust_store/ca_path); upstream spells
+// ca_path (see set_ca_path below), and `rebrew match-lib
+// --source-dir third_party/paho.mqtt.cpp` reports 0 compiled/50
+// failed without those -I paths, so no count claim rests on it.
 // Whole-file test compiles this TU once per stored-cflags group; the
 // properties move-assignment anchor (0x0037b1d8) carries stored
 // -O2 -std=gnu++11 -fno-exceptions flags in rebrew-functions.toml
