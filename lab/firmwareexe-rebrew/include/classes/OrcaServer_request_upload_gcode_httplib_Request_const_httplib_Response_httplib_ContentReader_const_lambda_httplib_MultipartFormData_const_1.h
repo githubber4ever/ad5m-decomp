@@ -4,6 +4,8 @@
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003c6448); no _ZTV exists for
 // this closure type (nm -S: no _ZTV...UlRKNS0_17MultipartFormDataEE_ symbol)
 // _ZTIZN10OrcaServer20request_upload_gcodeERKN7httplib7RequestERNS0_8ResponseERKNS0_13ContentReaderEEUlRKNS0_17MultipartFormDataEE_
+// (nm spelling uses S0_ for httplib after N10OrcaServer; S2_ appears
+// only inside the nested _M_invoke/_M_manager instantiations).
 // @0x3c6448 (8B __class_type_info, name @0x3c73d4): the Itanium closure type
 // for the (httplib::MultipartFormData const&) lambda (#1) inside
 // OrcaServer::request_upload_gcode(httplib::Request const&, httplib::Response&,
@@ -12,6 +14,10 @@
 // valid C++), so keep the demangled spelling in this comment only and
 // declare a placeholder with no members (its _M_invoke/_M_manager live in
 // libstdc++ std::function instantiation TU, cf. orca_server.cpp).
+// The bound handler is bool(httplib::MultipartFormData const&)
+// (Fb...): _ZNSt17_Function_handlerIFbRKN7httplib17MultipartFormDataEE...
+// _M_invoke @0x1ec940 1024B local `t` in firmwareExe .text, excluded
+// from first-party FUNCTION ownership (std::function closure glue).
 class OrcaServer_lambda_MultipartFormData_1 {
 public:
 };

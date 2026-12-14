@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_NETWORKHOT_H
 #define REBREW_SCAFFOLD_NETWORKHOT_H
 
+#include <pthread.h>
 #include <stdint.h>
 #include <QtCore/QString>
 #include <QtGui/QWidget>
@@ -28,18 +29,29 @@ public:
     // m_password QString +0x20 (getPassword @0x11001c add.w #32
     // @0x11028e), two further ctor QStringData slots at
     // +0x24/+0x28 (D1 @0x10e690 destroys +0x28,+0x24,+0x20,+0x1c;
-    // no getter names them, kept offset-named), +0x2c pad
-    // (unstored in ctor/D1), m_word30 +0x30 (ctor str [r4,#48]
-    // @0x110640), +0x34 pad to sizeof 0x38 (settings_ui.cpp pins).
+    // no getter names them, kept offset-named), m_b2c bool +0x2c
+    // (ctor strb.w #0 [r4,#44] @0x110840; receiveData @0x10dbc8
+    // ldrb [r7,#44] cmp/bne @0x10df46, r7 is this there),
+    // m_b2d bool +0x2d (ctor strb.w getWifiHotspotStatus()
+    // [r4,#45] @0x110750), m_thread pthread_t +0x30 (ctor zeroed
+    // @0x110640; stopThread @0x10e2c8 passes [r7,#48] by value
+    // to pthread_join @0x10e3cc and tests it for 0 @0x10e414),
+    // m_word34 int +0x34 (receiveData @0x10dbc8: r7=this, but
+    // [r7,#52] reads @0x10dcd8/@0x10dd56 compare against 2/4 —
+    // a Qt QMetaCall/isSignal-style enum state on the stack
+    // object this points at mid-function, not a mutex; kept
+    // int, no pthread_mutex_t here or sizeof would exceed 0x38).
     WIFINAMESPACE::Wifi *m_wifi; // +0x14
     Ui::NetworkHot *ui;          // +0x18
     QString m_ssid;              // +0x1c
     QString m_password;          // +0x20
     QString m_str24;             // +0x24 (ctor/D1 proven, unnamed)
     QString m_str28;             // +0x28 (ctor/D1 proven, unnamed)
-    uint8_t pad_2c[0x04];        // +0x2c (unstored in ctor/D1)
-    int m_word30;                // +0x30 (ctor str [r4,#48])
-    uint8_t pad_34[0x04];        // +0x34..+0x37 (sizeof = 0x38)
+    bool m_b2c;                  // +0x2c (ctor zero, receiveData tested)
+    bool m_b2d;                  // +0x2d (getWifiHotspotStatus)
+    uint8_t pad_2e[0x02];        // +0x2e (alignment to +0x30)
+    pthread_t m_thread;          // +0x30 (ctor zeroed, stopThread pthread_join)
+    int m_word34;                // +0x34 (receiveData compares [this,#52] 2/4)
     NetworkHot(QWidget *parent = 0);
     void initShowMsgPage();
     bool eventFilter(QObject *watched, QEvent *event);
@@ -181,7 +193,10 @@ typedef char networkhot_assert_wifi[( __builtin_offsetof(NetworkHot, m_wifi) == 
 typedef char networkhot_assert_ui[( __builtin_offsetof(NetworkHot, ui) == 0x18) ? 1 : -1];
 typedef char networkhot_assert_ssid[( __builtin_offsetof(NetworkHot, m_ssid) == 0x1c) ? 1 : -1];
 typedef char networkhot_assert_password[( __builtin_offsetof(NetworkHot, m_password) == 0x20) ? 1 : -1];
-typedef char networkhot_assert_word30[( __builtin_offsetof(NetworkHot, m_word30) == 0x30) ? 1 : -1];
+typedef char networkhot_assert_b2c[( __builtin_offsetof(NetworkHot, m_b2c) == 0x2c) ? 1 : -1];
+typedef char networkhot_assert_b2d[( __builtin_offsetof(NetworkHot, m_b2d) == 0x2d) ? 1 : -1];
+typedef char networkhot_assert_thread[( __builtin_offsetof(NetworkHot, m_thread) == 0x30) ? 1 : -1];
+typedef char networkhot_assert_word34[( __builtin_offsetof(NetworkHot, m_word34) == 0x34) ? 1 : -1];
 typedef char networkhot_assert_size[(sizeof(NetworkHot) == 0x38) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_NETWORKHOT_H

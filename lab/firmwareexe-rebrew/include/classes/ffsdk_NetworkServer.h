@@ -76,7 +76,14 @@ public:
     // (std::string 4B old-ABI ptr), m_port+0x1c,
     // m_backlog/maxConnection slot+0x20, tail m_fd+0x24/m_thread+0x28/
     // m_conns+0x2c (ffsdk.cpp/ff_batch9_o0_sdk2.cpp canonical; tail was
-    // omitted here, understating sizeof). Virtual start/stop override
+    // omitted here, understating sizeof). Ctor @0x278f58 constructs
+    // the +0x2c vector via _ZNSt6vectorImSaImEEC1Ev @0x279f18, i.e.
+    // std::vector<unsigned long> (m = unsigned long, 4B on ARM32),
+    // not vector<pthread_t> — pthread_t here is also 4B unsigned
+    // long, so layout/size is unchanged, only the spelling
+    // (and any rebrew-matched vector ctor) differs. sizeof in
+    // this header spelling is 0x38 (12B vector).
+    // Virtual start/stop override
     // CommServer pure slots 2/3 (_ZTV @0x60b830 slots @0x2790c4/@0x27917c).
     bool m_flag;     // +0x10
     int m_bufSize;   // +0x14
@@ -85,7 +92,7 @@ public:
     int m_backlog;   // +0x20 (setMaxConnection/maxConnection slot)
     int m_fd;        // +0x24
     pthread_t m_thread; // +0x28
-    std::vector<pthread_t> m_conns; // +0x2c
+    std::vector<unsigned long> m_conns; // +0x2c (ctor vector<m> @0x279f18)
     NetworkServer(const std::string &ip, unsigned int port, bool flag, int bufSize);
     virtual ~NetworkServer();
     void setMaxConnection(int maxConn);
@@ -125,6 +132,9 @@ public:
     // 0x002793e4 (88 B) _ZN5ffsdk13NetworkServer5crc32EPKci
     //   ffsdk::NetworkServer::crc32(char const*, int);
 };
+typedef char ffsdk_ns_assert_thread[( __builtin_offsetof(ffsdk::NetworkServer, m_thread) == 0x28) ? 1 : -1];
+typedef char ffsdk_ns_assert_conns[( __builtin_offsetof(ffsdk::NetworkServer, m_conns) == 0x2c) ? 1 : -1];
+typedef char ffsdk_ns_assert_size[(sizeof(ffsdk::NetworkServer) == 0x38) ? 1 : -1];
 } // namespace ffsdk
 
 #endif // REBREW_SCAFFOLD_FFSDK_NETWORKSERVER_H
