@@ -74,7 +74,6 @@ def _toolchain_bins() -> list[Path]:
 
 
 TOOLCHAIN_BINS = _toolchain_bins()
-TOOLCHAIN_BIN = TOOLCHAIN_BINS[0]
 # In a gauntlet worktree build/ is a symlink to the primary checkout and may
 # be read-only; MCU_OUT_DIR lets the caller redirect outputs to a writable
 # directory (build-stock-mcu.py --target eboard_iap uses /tmp in CI lanes).
