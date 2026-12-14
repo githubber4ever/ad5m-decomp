@@ -420,6 +420,7 @@ extern int inflate(z_stream *strm, int flush);
    GetCurrentFileInfoInternal/CheckCurrentFileCoherencyHeader emit R_ARM_THM_CALL relocs
    (rebrew RELOC) instead of intra-TU bl offsets; own bodies stay EXACT. GLOBAL funcs external. */
 // ADDRESS: FIRMWAREEXE 0x002a6fd0
+// SYMBOL: update_keys
 static int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
 {
     (*(pkeys + 0)) = (*(pcrc_32_tab + (((int)(*(pkeys + 0)) ^ c) & 0xff))) ^ ((*(pkeys + 0)) >> 8);
@@ -446,6 +447,7 @@ static void init_keys(const char *password, unsigned long *keys, const unsigned 
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a70c0
+// SYMBOL: unz64local_getByte
 static int unz64local_getByte(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream, int *pi)
 {
     unsigned char c;
@@ -543,6 +545,7 @@ int unz64local_getLong64(const unz_filefunc64_32_def *pzlib_filefunc_def, void *
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a740c
+// SYMBOL: strcmpcasenosensitive_internal
 static int strcmpcasenosensitive_internal(const char *fileName1, const char *fileName2)
 {
     for (;;) {
@@ -564,6 +567,7 @@ static int strcmpcasenosensitive_internal(const char *fileName1, const char *fil
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a7494
+// SYMBOL: unzStringFileNameCompare
 int unzStringFileNameCompare(const char *fileName1, const char *fileName2, int iCaseSensitivity)
 {
     if (iCaseSensitivity == 0)
@@ -578,6 +582,7 @@ int unzStringFileNameCompare(const char *fileName1, const char *fileName2, int i
 #define UNZ_ZSEEK_SET (0)
 
 // ADDRESS: FIRMWAREEXE 0x002a74d0
+// SYMBOL: unz64local_SearchCentralDir
 static ZPOS64_T unz64local_SearchCentralDir(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream)
 {
     unsigned char *buf;
@@ -622,6 +627,7 @@ static ZPOS64_T unz64local_SearchCentralDir(const unz_filefunc64_32_def *pzlib_f
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a769c
+// SYMBOL: unz64local_SearchCentralDir64
 static ZPOS64_T unz64local_SearchCentralDir64(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream)
 {
     unsigned char *buf;
@@ -812,6 +818,7 @@ static unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pz
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a7fc8
+// SYMBOL: unzClose
 int unzClose(unzFile file)
 {
     unz64_s *s;
@@ -827,6 +834,7 @@ int unzClose(unzFile file)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a8018
+// SYMBOL: unzGetGlobalInfo64
 int unzGetGlobalInfo64(unzFile file, unz_global_info64 *pglobal_info)
 {
     unz64_s *s;
@@ -838,6 +846,7 @@ int unzGetGlobalInfo64(unzFile file, unz_global_info64 *pglobal_info)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a804c
+// SYMBOL: unzGetGlobalInfo
 int unzGetGlobalInfo(unzFile file, unz_global_info *pglobal_info32)
 {
     unz64_s *s;
@@ -850,6 +859,7 @@ int unzGetGlobalInfo(unzFile file, unz_global_info *pglobal_info32)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a8088
+// SYMBOL: unz64local_DosDateToTmuDate
 void unz64local_DosDateToTmuDate(ZPOS64_T ulDosDate, tm_unz *ptm)
 {
     ZPOS64_T uDate;
@@ -1048,12 +1058,14 @@ int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_i
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a8870
+// SYMBOL: unzGetCurrentFileInfo64
 int unzGetCurrentFileInfo64(unzFile file, unz_file_info64 *file_info64, char *szFileName, unsigned long fileNameBufferSize, void *extraField, unsigned long extraFieldBufferSize, char *szComment, unsigned long commentBufferSize)
 {
     return unz64local_GetCurrentFileInfoInternal(file, file_info64, NULL, szFileName, fileNameBufferSize, extraField, extraFieldBufferSize, szComment, commentBufferSize);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a88a8
+// SYMBOL: unzGetCurrentFileInfo
 int unzGetCurrentFileInfo(unzFile file, unz_file_info *file_info, char *filename, unsigned long size_filename, void *extrafield, unsigned long sizeExtrafield, char *comment, unsigned long sizeComment)
 {
     int err;
@@ -1082,6 +1094,7 @@ int unzGetCurrentFileInfo(unzFile file, unz_file_info *file_info, char *filename
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a896c
+// SYMBOL: unzGoToFirstFile
 int unzGoToFirstFile(unzFile file)
 {
     int err = 0;
@@ -1097,6 +1110,7 @@ int unzGoToFirstFile(unzFile file)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a89f0
+// SYMBOL: unzGoToNextFile
 int unzGoToNextFile(unzFile file)
 {
     int err;
@@ -1116,6 +1130,7 @@ int unzGoToNextFile(unzFile file)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a8c38
+// SYMBOL: unzGetFilePos64
 int unzGetFilePos64(unzFile file, unz64_file_pos *file_pos)
 {
     unz64_s *s;
@@ -1133,6 +1148,7 @@ int unzGetFilePos64(unzFile file, unz64_file_pos *file_pos)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a8c8c
+// SYMBOL: unzGetFilePos
 int unzGetFilePos(unzFile file, unz64_file_pos32 *file_pos)
 {
     int err;
@@ -1146,6 +1162,7 @@ int unzGetFilePos(unzFile file, unz64_file_pos32 *file_pos)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a8cc8
+// SYMBOL: unzGoToFilePos64
 int unzGoToFilePos64(unzFile file, unz64_file_pos *file_pos)
 {
     int err;
@@ -1161,6 +1178,7 @@ int unzGoToFilePos64(unzFile file, unz64_file_pos *file_pos)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a8d4c
+// SYMBOL: unzGoToFilePos
 int unzGoToFilePos(unzFile file, unz64_file_pos32 *file_pos)
 {
     unz64_file_pos file_pos64;
@@ -1250,6 +1268,7 @@ static int unz64local_CheckCurrentFileCoherencyHeader(unz64_s *s, unsigned long 
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a9448
+// SYMBOL: unzGetCurrentFileZStreamPos64
 ZPOS64_T unzGetCurrentFileZStreamPos64(unzFile file)
 {
     unz64_s *s = (unz64_s *)file;
@@ -1262,6 +1281,7 @@ ZPOS64_T unzGetCurrentFileZStreamPos64(unzFile file)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a9890
+// SYMBOL: unztell
 long unztell(unzFile file)
 {
     unz64_s *s;
@@ -1278,6 +1298,7 @@ long unztell(unzFile file)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a98cc
+// SYMBOL: unztell64
 ZPOS64_T unztell64(unzFile file)
 {
     unz64_s *s;
@@ -1294,6 +1315,7 @@ ZPOS64_T unztell64(unzFile file)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a9914
+// SYMBOL: unzeof
 int unzeof(unzFile file)
 {
     unz64_s *s;
@@ -1313,6 +1335,7 @@ int unzeof(unzFile file)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a995c
+// SYMBOL: unzGetLocalExtrafield
 unsigned long unzGetLocalExtrafield(unzFile file, void *buf, unsigned long size)
 {
     unz64_s *s;
@@ -1343,6 +1366,7 @@ unsigned long unzGetLocalExtrafield(unzFile file, void *buf, unsigned long size)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a9a40
+// SYMBOL: unzCloseCurrentFile
 int unzCloseCurrentFile(unzFile file)
 {
     int err;
@@ -1378,6 +1402,7 @@ int unzCloseCurrentFile(unzFile file)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a9ae4
+// SYMBOL: unzGetGlobalComment
 unsigned long unzGetGlobalComment(unzFile file, char *comment, unsigned long commentSize)
 {
     unz64_s *s;
@@ -1405,6 +1430,7 @@ unsigned long unzGetGlobalComment(unzFile file, char *comment, unsigned long com
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a9b90
+// SYMBOL: unzGetOffset64
 ZPOS64_T unzGetOffset64(unzFile file)
 {
     unz64_s *s;
