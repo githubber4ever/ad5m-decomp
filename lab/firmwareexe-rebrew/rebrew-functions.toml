@@ -242615,3 +242615,33 @@ note = "libstdc++ 4.9.4"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11"
 updated_by = "match"
 updated_at = "2026-12-14T15:40:39+00:00"
+
+["FIRMWAREEXE.0x0036477c"]
+size = 132
+updated_by = "test"
+updated_at = "2026-12-14T16:05:47+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0 -std=gnu++11 -fno-exceptions"
+status = "RELOC"
+similarity = 90.74074
+
+["FIRMWAREEXE.0x0036477c".verification]
+source_hash = "e3240e67bd6dcd6b8f8dc7e9c55d05f3396273e93d4c476342738c9ddcdebc08"
+reference_hash = "b2269f65d83361d743269ff57e0c6fe2f84f5a754863dd052f82333eccd1e2be"
+reference_size = "132"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0 -std=gnu++11 -fno-exceptions"
+module = "FIRMWAREEXE"
+va = "0x36477c"
+context_hash = ""
+defines = "(none)"
+input_hash = "03cbbe5f7bc8872ffc85b532fface9d4e72ae50d8e9a527a1bf43638f9e869a5"
+aligned_pairs = 49
+target_instructions = 54
+candidate_instructions = 54
+hunks = 5
+similarity = 90.74074
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T16:05:47+00:00"
