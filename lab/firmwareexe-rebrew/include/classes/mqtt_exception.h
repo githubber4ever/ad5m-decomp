@@ -1,35 +1,32 @@
 #ifndef REBREW_SCAFFOLD_MQTT_EXCEPTION_H
 #define REBREW_SCAFFOLD_MQTT_EXCEPTION_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x00398160) & vtable (_ZTV @ 0x00398270)
-class mqtt::exception : public std::runtime_error@@GLIBCXX_3.4 /* +0x0 */ {
-public:
-    // --- Virtual table slots ---
-    // slot[ 0] @ 0x000430f8: mqtt::exception::~exception()
-    // slot[ 1] @ 0x00043260: mqtt::exception::~exception()
-    // slot[ 2] @ 0x0002ef20: std::runtime_error::what() const@@GLIBCXX_3.4
+#include <stdexcept>
+#include <string>
 
-    // --- Discovered methods (.symtab) ---
-    // 0x000430f8 (108 B) _ZN4mqtt9exceptionD2Ev
-    //   mqtt::exception::~exception();
-    // 0x000430f8 (108 B) _ZN4mqtt9exceptionD1Ev
-    //   mqtt::exception::~exception();
-    // 0x00043260 (112 B) _ZN4mqtt9exceptionD0Ev
-    //   mqtt::exception::~exception();
-    // 0x00043894 (1000 B) _ZN4mqtt9exceptionC2EiNS_10ReasonCodeERKSs
-    //   mqtt::exception::exception(int, mqtt::ReasonCode, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&);
-    // 0x00043894 (1000 B) _ZN4mqtt9exceptionC1EiNS_10ReasonCodeERKSs
-    //   mqtt::exception::exception(int, mqtt::ReasonCode, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&);
-    // 0x00375e78 (580 B) _ZN4mqtt9exception15printable_errorEiiRKSs
-    //   mqtt::exception::printable_error(int, int, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&);
-    // 0x00376154 (212 B) _ZN4mqtt9exceptionC2Ei
-    //   mqtt::exception::exception(int);
-    // 0x00376154 (212 B) _ZN4mqtt9exceptionC1Ei
-    //   mqtt::exception::exception(int);
-    // 0x0037ad00 (680 B) _ZN4mqtt9exceptionC2EiRKSs
-    //   mqtt::exception::exception(int, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&);
-    // 0x0037ad00 (680 B) _ZN4mqtt9exceptionC1EiRKSs
-    //   mqtt::exception::exception(int, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&);
+namespace mqtt {
+
+enum ReasonCode { SUCCESS = 0 };
+
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x00398160, 12B WEAK sec15,
+// base _ZTISt13runtime_error @0x6a1648) & vtable (_ZTV @ 0x00398270,
+// 20B WEAK sec15: [0, _ZTI, D1 @0x430f8, D0 @0x43260, what @0x2ef20]).
+// Matches third_party/paho.mqtt.cpp mqtt::exception layout:
+// runtime_error base, then int rc_, ReasonCode, std::string msg_.
+class exception : public std::runtime_error /* +0x0 */ {
+public:
+    explicit exception(int rc);
+    exception(int rc, ReasonCode reasonCode, const std::string &msg);
+    exception(int rc, const std::string &msg);
+    static std::string printable_error(int rc, int reasonCode,
+                                       const std::string &msg);
+
+private:
+    int rc_;
+    ReasonCode reasonCode_;
+    std::string msg_;
 };
+
+} // namespace mqtt
 
 #endif // REBREW_SCAFFOLD_MQTT_EXCEPTION_H

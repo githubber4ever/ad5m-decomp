@@ -150,8 +150,9 @@ public:
     // maxUInt64 @0x6228c0 8B, minLargestInt @0x6228c8 8B,
     // maxLargestInt @0x6228d0 8B, maxLargestUInt @0x6228d8 8B;
     // null @0x6a73c8 4B and nullRef @0x6a73cc 4B in sec26 .bss,
-    // both initialized to &nullSingleton(). No OSS-scope
-    // defaultRealPrecision exists. Was undeclared here.
+    // both bound to nullSingleton() (reference type, jsoncpp
+    // upstream: static const Value& null/nullRef; 4B ref slot).
+    // No OSS-scope defaultRealPrecision exists. Was undeclared here.
     static const Value &nullSingleton();
     static const int minInt;
     static const int maxInt;
@@ -162,8 +163,8 @@ public:
     static const LargestInt minLargestInt;
     static const LargestInt maxLargestInt;
     static const LargestUInt maxLargestUInt;
-    static const Value *null;
-    static const Value *nullRef;
+    static const Value &null;
+    static const Value &nullRef;
 
     bool operator<(const Value &other) const;
     bool operator<=(const Value &other) const;
@@ -212,8 +213,9 @@ Value::CZString::CZString(ArrayIndex index) : cstr_(0), index_(index) {}
 // decls above): minInt INT_MIN, maxInt INT_MAX, maxUInt UINT_MAX,
 // minInt64/minLargestInt INT64_MIN, maxInt64/maxLargestInt
 // INT64_MAX, maxUInt64/maxLargestUInt UINT64_MAX. null/nullRef
-// are 4B .bss pointers initialized to &nullSingleton() (body in
-// lib_batch8_oss_jsoncpp.cpp, UND here like sibling TUs).
+// are 4B .bss reference slots (const Value&) bound to
+// nullSingleton() (body in lib_batch8_oss_jsoncpp.cpp, UND here
+// like sibling TUs).
 const int AlibabaCloud::OSS::Json::Value::minInt = -2147483647 - 1;
 const int AlibabaCloud::OSS::Json::Value::maxInt = 2147483647;
 const unsigned int AlibabaCloud::OSS::Json::Value::maxUInt = 4294967295u;
@@ -223,8 +225,8 @@ const AlibabaCloud::OSS::Json::UInt64 AlibabaCloud::OSS::Json::Value::maxUInt64 
 const AlibabaCloud::OSS::Json::LargestInt AlibabaCloud::OSS::Json::Value::minLargestInt = -9223372036854775807LL - 1;
 const AlibabaCloud::OSS::Json::LargestInt AlibabaCloud::OSS::Json::Value::maxLargestInt = 9223372036854775807LL;
 const AlibabaCloud::OSS::Json::LargestUInt AlibabaCloud::OSS::Json::Value::maxLargestUInt = 18446744073709551615ULL;
-const AlibabaCloud::OSS::Json::Value *AlibabaCloud::OSS::Json::Value::null = &AlibabaCloud::OSS::Json::Value::nullSingleton();
-const AlibabaCloud::OSS::Json::Value *AlibabaCloud::OSS::Json::Value::nullRef = &AlibabaCloud::OSS::Json::Value::nullSingleton();
+const AlibabaCloud::OSS::Json::Value &AlibabaCloud::OSS::Json::Value::null = AlibabaCloud::OSS::Json::Value::nullSingleton();
+const AlibabaCloud::OSS::Json::Value &AlibabaCloud::OSS::Json::Value::nullRef = AlibabaCloud::OSS::Json::Value::nullSingleton();
 
 class ValueIteratorBase {
 public:
