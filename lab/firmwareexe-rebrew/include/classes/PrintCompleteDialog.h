@@ -5,6 +5,9 @@
 class PrintCompleteDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8768, super=QDialog)
 public:
+    // firmwareExe .symtab: _ZN19PrintCompleteDialog23instPrintCompleteDialogE
+    // @0x006a1de8 4B OBJECT GLOBAL .bss sec26.
+    static PrintCompleteDialog *instPrintCompleteDialog;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_confirm()
     //   signal: sig_next()

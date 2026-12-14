@@ -5,6 +5,9 @@
 class OneLableDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d95e0, super=QDialog)
 public:
+    // firmwareExe .symtab: _ZN14OneLableDialog18instOneLableDialogE
+    // @0x006a1e34 4B OBJECT GLOBAL .bss sec26.
+    static OneLableDialog *instOneLableDialog;
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0026a244: OneLableDialog::metaObject() const
     // slot[ 1] @ 0x0026a258: OneLableDialog::qt_metacast(char const*)

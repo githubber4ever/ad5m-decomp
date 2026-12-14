@@ -5,6 +5,9 @@
 class TestQrencode : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5f40, super=QDialog)
 public:
+    // firmwareExe .symtab: _ZN12TestQrencode16instTestQrencodeE
+    // @0x006a24c0 4B OBJECT GLOBAL .bss sec26.
+    static TestQrencode *instTestQrencode;
     // --- Virtual table slots ---
     // slot[ 0] @ 0x002716d0: TestQrencode::metaObject() const
     // slot[ 1] @ 0x002716e4: TestQrencode::qt_metacast(char const*)

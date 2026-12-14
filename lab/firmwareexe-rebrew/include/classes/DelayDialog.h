@@ -5,6 +5,10 @@
 class DelayDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e05f8, super=QDialog)
 public:
+    // firmwareExe .symtab: _ZN11DelayDialog15instDelayDialogE
+    // @0x006a2200 4B OBJECT GLOBAL .bss sec26 (def in
+    // ff_batch9_moc06.cpp DelayDialog::instDelayDialog).
+    static DelayDialog *instDelayDialog;
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_close_clicked()
     //   slot:   on_confirm_clicked()
