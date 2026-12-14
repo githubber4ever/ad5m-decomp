@@ -82,6 +82,11 @@ public:
     void set_private_key(const std::string& privateKey);
     void set_private_key_password(const std::string& privateKeyPassword);
     void set_enabled_cipher_suites(const std::string& enabledCipherSuites);
+    // Stock @0x0037c19c is set_ca_path (nm _ZN4mqtt11ssl_options11set_ca_pathERKSs);
+    // pinned paho-mqtt-cpp 1.2.0 spells the same body ca_path()
+    // (third_party/paho.mqtt.cpp/src/ssl_options.cpp). Keep the
+    // stock spelling here so the mangled name matches; renaming
+    // to ca_path would break the toml symbol binding.
     void set_ca_path(const std::string& caPath);
 private:
     // MQTTAsync_SSLOptions (paho-mqtt-c 1.3.13, struct_version 5):
@@ -362,6 +367,10 @@ void mqtt::ssl_options::set_enabled_cipher_suites(const std::string& enabledCiph
     opts_.enabledCipherSuites = c_str_opt(enabledCipherSuites_);
 }
 
+// Pinned paho-mqtt-cpp 1.2.0 (third_party/paho.mqtt.cpp/src/ssl_options.cpp
+// ssl_options::ca_path): caPath_ = path; opts_.CApath = c_str(caPath_).
+// Stock firmwareExe exports set_ca_path @0x0037c19c, so the mangled
+// name below intentionally keeps the stock set_* spelling.
 // ADDRESS: FIRMWAREEXE 0x0037c19c
 // SYMBOL: _ZN4mqtt11ssl_options11set_ca_pathERKSs
 void mqtt::ssl_options::set_ca_path(const std::string& caPath) {
