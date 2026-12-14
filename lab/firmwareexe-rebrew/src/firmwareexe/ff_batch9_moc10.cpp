@@ -1,7 +1,11 @@
 // TU layout: moc_setFanDialog.cpp -O2 (generated meta-object TU;
 // firmwareExe .symtab STT_FILE moc_setFanDialog.cpp: qt_static_metacall
 // .part.0 0x0026d998 + qt_static_metacall wrapper 0x0026d9b8, both
-// SetFanDialog; qt_metacall body below is the 0x0026d9ec dispatcher).
+// SetFanDialog). qt_metacall 0x0026d9ec is bound in moc_metacall.cpp
+// (VA-ordered dispatcher TU); this TU's inline qt_metacall below is
+// an unanchored duplicate kept only so -O2 IPA emits the .part.0
+// clone (same load-bearing pattern as moc_metacall.cpp's
+// qt_static_metacall_part0 shims and moc_metacast.cpp CustomTemp).
 // Kept separate from the -O2 dialog-slot TUs per moc boundary;
 // qt_meta_data/stringdata order documented at SetFanDialog below. Flags
 // per rebrew-functions.toml (-O2). Do not merge across -O0/-O2.
@@ -78,6 +82,13 @@ struct SetFanDialog {
 }
 class SerialObject;
 
+// Unanchored clone-seed shim (moc_metacall.cpp pattern): the inline
+// qt_metacall calls this instead of qt_static_metacall directly, so
+// -O2 IPA still emits the .part.0 clone pinned at 0x0026d998 without
+// defining a second qt_metacall symbol (bound dispatcher lives in
+// moc_metacall.cpp). Calling qt_static_metacall directly inlines
+// the wrapper away and the clone disappears (verified EXTRACT_ERROR).
+void qt_static_metacall_part0(QObject *_o, int _id);
 class SetFanDialog : public QDialog {
 public:
     Ui::SetFanDialog *ui; // +0x14
@@ -89,7 +100,18 @@ public:
     void on_clearFanSwitch_clicked();
     void on_toolButton_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+    {
+        _id = QDialog::qt_metacall(_c, _id, _a);
+        if (_id < 0)
+            return _id;
+        if (_c == QMetaObject::InvokeMetaMethod) {
+            if (__builtin_expect(_id < 4, 1))
+                qt_static_metacall_part0(this, _id);
+            _id -= 4;
+        }
+        return _id;
+    }
 };
 // ADDRESS: FIRMWAREEXE 0x0026d998
 // SYMBOL: _ZN12SetFanDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
@@ -109,15 +131,8 @@ void SetFanDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
     }
     (void)_a;
 }
-int SetFanDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+
+void qt_static_metacall_part0(QObject *_o, int _id)
 {
-    _id = QDialog::qt_metacall(_c, _id, _a);
-    if (_id < 0)
-        return _id;
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 4)
-            qt_static_metacall(this, _c, _id, _a);
-        _id -= 4;
-    }
-    return _id;
+    SetFanDialog::qt_static_metacall(_o, QMetaObject::InvokeMetaMethod, _id, 0);
 }

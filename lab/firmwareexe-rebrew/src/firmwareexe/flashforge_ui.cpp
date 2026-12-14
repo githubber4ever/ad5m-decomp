@@ -1,17 +1,28 @@
 // TU layout: residual -O2 first-party UI fragments in firmwareExe
 // .symtab VA order; each class block below owns only the VAs cited
 // (bodies/canon layouts live in sibling batch TUs named in situ).
-// Consolidation audit (moc11/batch11 pattern): sibling-owned VA-
-// contiguous blocks (GuiGuider*, Guider*, dialogs in
+// Consolidation audit 2026-12-13 (moc11/batch11 pattern): sibling-
+// owned VA-contiguous blocks (GuiGuider*, Guider*, dialogs in
 // ff_batch9/ff_batch11_*.cpp) stay separated — rejoining needs
 // rebinding file= entries in rebrew-functions.toml (outside this
 // lane's writable scope) and must not merge -O0 ffsdk TUs with
-// -O2 Qt TUs. This TU keeps only its residual bound VAs.
-// Keyboard::on_hidePasswd_{pressed,released} 0xe56b8/0xe56bc are
-// VA-interior to the Keyboard block in ff_batch11_kb_temp.cpp
-// (0xe53c0-0xe6d58, same -O2 flags); kept here only because their
-// toml binding is owned outside this lane (see ff_batch11_kb_temp.cpp
-// consolidation audit).
+// -O2 Qt TUs. This TU keeps only its residual bound VAs, in strict
+// VA order (verified monotonic: 55 ADDRESS anchors, no duplicates).
+// Class blocks (original .o by .symtab STT_FILE/VA contiguity):
+// MqttManager::MqttCallback residual (delivery_complete @0x3d1c8 is
+// VA-interior to mqttManager.cpp's MqttManager span
+// 0x3d478-0x42e40; ~MqttCallback @0x42ff8 follows
+// mqtt::callback thunks @0x42fd8-0x42fe8), Home, ShowFileList,
+// Serial, Print, Tool, ShowCameraPicture, MoreInfo (residual
+// on_bed_stop_clicked @0x8ea28), Keyboard residual
+// (on_hidePasswd_{pressed,released} @0xe56b8/0xe56bc, VA-interior
+// to the Keyboard block in ff_batch11_kb_temp.cpp 0xe53c0-0xe6d58,
+// same -O2 flags; kept here only because their toml binding is
+// owned outside this lane — see that file's audit), FanRunInfo /
+// SetFanDialog residual, LcdDisplay, AppClient residual
+// (getAppConnection @0x1b1108) and Guider* residuals. None of
+// these blocks may absorb sibling-bound VAs without a toml
+// rehome; do not hand-edit toml or duplicate ADDRESS anchors.
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
