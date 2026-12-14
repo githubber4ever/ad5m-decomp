@@ -1,7 +1,20 @@
 #ifndef REBREW_SCAFFOLD_CONFIRMDIALOG_H
 #define REBREW_SCAFFOLD_CONFIRMDIALOG_H
 
+#include <QtCore/QString>
+#include <QtGui/QWidget>
 #include <QtGui/QDialog>
+
+namespace Ui { class ConfirmDialog; }
+
+// Icon_Type enumerators attested in ff_batch11_dialogs.cpp
+// (Icon_Type_0/1/2); ctor symbol _ZN13ConfirmDialogC1E9Icon_Type...
+// @0x000d06ac mangles the unscoped enum name.
+enum Icon_Type {
+    Icon_Type_0 = 0,
+    Icon_Type_1 = 1,
+    Icon_Type_2 = 2
+};
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d864c) & vtable (_ZTV @ 0x003d8658)
 class ConfirmDialog : public QDialog /* +0x0 */ {
@@ -10,6 +23,17 @@ public:
     // .symtab: instConfirmDialog @0x6a1de0 4B .bss sec26; staticMetaObject @0x3d8598 16B .rodata; qt_meta_stringdata @0x3d85a8 46B, qt_meta_data @0x3d85d8 100B.
     static ConfirmDialog *instConfirmDialog;
     static const QMetaObject staticMetaObject;
+    // Verified layout (real Qt 4.8.6: QDialog ends +0x14, sizeof
+    // 0x18): ctor @0x000d06ac new Ui alloc str [r4,#20] is ui at
+    // +0x14 (ff_batch11_dialogs.cpp/ff_batch11_kb_temp.cpp canonical;
+    // ff_batch10_ui_core.cpp pins sizeof==0x18, ui@+0x14). No
+    // further member is evidenced; ctor args are consumed by
+    // setLabelText, not stored.
+    Ui::ConfirmDialog *ui; // +0x14
+    ConfirmDialog(Icon_Type type, QString msg, QString okText, QWidget *parent = 0);
+    void setLabelText(Icon_Type type, QString msg);
+    void on_close_clicked();
+    void sigClose();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sigClose()
 
@@ -105,5 +129,9 @@ public:
     // 0x002699a4 (46 B) _ZN13ConfirmDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   ConfirmDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt bases; fail compile on drift).
+typedef char confirm_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char confirm_assert_ui[( __builtin_offsetof(ConfirmDialog, ui) == 0x14) ? 1 : -1];
+typedef char confirm_assert_size[(sizeof(ConfirmDialog) == 0x18) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_CONFIRMDIALOG_H

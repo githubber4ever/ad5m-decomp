@@ -1,7 +1,13 @@
 #ifndef REBREW_SCAFFOLD_NETWORKHOT_H
 #define REBREW_SCAFFOLD_NETWORKHOT_H
 
+#include <stdint.h>
+#include <QtCore/QString>
+#include <QtGui/QWidget>
 #include <QtGui/QDialog>
+
+namespace Ui { class NetworkHot; }
+namespace WIFINAMESPACE { class Wifi; }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dab74) & vtable (_ZTV @ 0x003dab80)
 class NetworkHot : public QDialog /* +0x0 */ {
@@ -10,6 +16,42 @@ public:
     // .symtab: instNetworkHot @0x6a2038 4B .bss sec26; staticMetaObject @0x3daa40 16B .rodata; qt_meta_stringdata @0x3daa50 116B, qt_meta_data @0x3daac4 160B.
     static NetworkHot *instNetworkHot;
     static const QMetaObject staticMetaObject;
+    // Verified layout (real Qt 4.8.6: QDialog ends +0x14, sizeof
+    // 0x38 per showNetworkHotspot _Znwj; ctor @0x00110478):
+    // m_wifi +0x14 (settings_ui.cpp/ff_batch9_polish.cpp canonical,
+    // startApThread/pthreadApThreadEnd ldr [this,#0x14]), ui +0x18
+    // (ctor Ui alloc str [r4,#24] @0x1104a4), m_ssid QString +0x1c
+    // (getSSIDName @0x10fbc0 add.w #28 @0x10fd98),
+    // m_password QString +0x20 (getPassword @0x11001c add.w #32
+    // @0x11028e), two further ctor QStringData slots at
+    // +0x24/+0x28 (D1 @0x10e690 destroys +0x28,+0x24,+0x20,+0x1c;
+    // no getter names them, kept offset-named), +0x2c pad
+    // (unstored in ctor/D1), m_word30 +0x30 (ctor str [r4,#48]
+    // @0x110640), +0x34 pad to sizeof 0x38 (settings_ui.cpp pins).
+    WIFINAMESPACE::Wifi *m_wifi; // +0x14
+    Ui::NetworkHot *ui;          // +0x18
+    QString m_ssid;              // +0x1c
+    QString m_password;          // +0x20
+    QString m_str24;             // +0x24 (ctor/D1 proven, unnamed)
+    QString m_str28;             // +0x28 (ctor/D1 proven, unnamed)
+    uint8_t pad_2c[0x04];        // +0x2c (unstored in ctor/D1)
+    int m_word30;                // +0x30 (ctor str [r4,#48])
+    uint8_t pad_34[0x04];        // +0x34..+0x37 (sizeof = 0x38)
+    NetworkHot(QWidget *parent = 0);
+    void initShowMsgPage();
+    bool eventFilter(QObject *watched, QEvent *event);
+    void on_hidePasswd_pressed();
+    void receiveData(QString data);
+    void enableInputStatus(bool enable);
+    void pthreadApThreadEnd();
+    void doApThreadEnd();
+    void closeHotspot();
+    void openHotspot();
+    void on_switchHot_clicked();
+    void getSSIDName();
+    void getPassword();
+    void stopThread();
+    void apThreadEnd();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: apThreadEnd()
 
@@ -130,5 +172,13 @@ public:
     // 0x0026aff4 (48 B) _ZN10NetworkHot11qt_metacallEN11QMetaObject4CallEiPPv
     //   NetworkHot::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt bases; fail compile on drift).
+typedef char networkhot_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char networkhot_assert_wifi[( __builtin_offsetof(NetworkHot, m_wifi) == 0x14) ? 1 : -1];
+typedef char networkhot_assert_ui[( __builtin_offsetof(NetworkHot, ui) == 0x18) ? 1 : -1];
+typedef char networkhot_assert_ssid[( __builtin_offsetof(NetworkHot, m_ssid) == 0x1c) ? 1 : -1];
+typedef char networkhot_assert_password[( __builtin_offsetof(NetworkHot, m_password) == 0x20) ? 1 : -1];
+typedef char networkhot_assert_word30[( __builtin_offsetof(NetworkHot, m_word30) == 0x30) ? 1 : -1];
+typedef char networkhot_assert_size[(sizeof(NetworkHot) == 0x38) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_NETWORKHOT_H

@@ -1,7 +1,20 @@
 #ifndef REBREW_SCAFFOLD_SETPARAMETER_H
 #define REBREW_SCAFFOLD_SETPARAMETER_H
 
+#include <QtGui/QWidget>
 #include <QtGui/QDialog>
+
+namespace Ui { class SetParameter; }
+
+// SetTempType enumerators attested in ff_batch8_settings_ui.cpp
+// (TEMP_EXTRUDER_L=2/TEMP_PLATFORM=3, Home::on_extruderL/
+// on_platform stores); ctor symbol _ZN12SetParameterC1E11SetTempType...
+// @0x0012859c mangles the unscoped enum name. 0/1 are not
+// evidenced and are not invented here.
+enum SetTempType {
+    TEMP_EXTRUDER_L = 2,
+    TEMP_PLATFORM = 3
+};
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dc9a0) & vtable (_ZTV @ 0x003dc9b0)
 class SetParameter : public QDialog /* +0x0 */ {
@@ -10,6 +23,24 @@ public:
     // .symtab: instSetParameter @0x6a20cc 4B .bss sec26; staticMetaObject @0x3dc868 16B .rodata; qt_meta_stringdata @0x3dc878 120B, qt_meta_data @0x3dc8f0 160B.
     static SetParameter *instSetParameter;
     static const QMetaObject staticMetaObject;
+    // Verified layout (real Qt 4.8.6: QDialog ends +0x14):
+    // ui +0x14, m_max +0x18, m_min +0x1c, m_cur +0x20 (canonical
+    // ff_batch11_dialogs.cpp SetParameter; ctor @0x0012859c
+    // (SetTempType,int,QWidget*) stores the int arg at +0x20 as
+    // the current value consumed by on_ok_clicked->sig_sendValue
+    // (ff_batch11_dialogs.cpp on_decrease/on_increase clamp
+    // m_cur to [m_min,m_max]); sizeof 0x24. The SetTempType arg
+    // is not stored (no +0x24 slot evidenced in ctor/dtor).
+    Ui::SetParameter *ui; // +0x14
+    int m_max;            // +0x18
+    int m_min;            // +0x1c
+    int m_cur;            // +0x20
+    SetParameter(SetTempType type, int value, QWidget *parent = 0);
+    void on_decrease_clicked();
+    void on_increase_clicked();
+    void on_ok_clicked();
+    void on_cancel_clicked();
+    void sig_sendValue(int val);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_sendValue(int)
 
@@ -112,5 +143,12 @@ public:
     // 0x0026b808 (48 B) _ZN12SetParameter11qt_metacallEN11QMetaObject4CallEiPPv
     //   SetParameter::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt bases; fail compile on drift).
+typedef char setparam_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char setparam_assert_ui[( __builtin_offsetof(SetParameter, ui) == 0x14) ? 1 : -1];
+typedef char setparam_assert_max[( __builtin_offsetof(SetParameter, m_max) == 0x18) ? 1 : -1];
+typedef char setparam_assert_min[( __builtin_offsetof(SetParameter, m_min) == 0x1c) ? 1 : -1];
+typedef char setparam_assert_cur[( __builtin_offsetof(SetParameter, m_cur) == 0x20) ? 1 : -1];
+typedef char setparam_assert_size[(sizeof(SetParameter) == 0x24) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_SETPARAMETER_H

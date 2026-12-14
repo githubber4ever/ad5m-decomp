@@ -1,7 +1,10 @@
 #ifndef REBREW_SCAFFOLD_GUIDERSTART_H
 #define REBREW_SCAFFOLD_GUIDERSTART_H
 
+#include <QtGui/QWidget>
 #include <QtGui/QDialog>
+
+namespace Ui { class GuiderStart; }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e08cc) & vtable (_ZTV @ 0x003e08d8)
 class GuiderStart : public QDialog /* +0x0 */ {
@@ -10,6 +13,16 @@ public:
     // .symtab: instGuiderStart @0x6a2214 4B .bss sec26; staticMetaObject @0x3e07f0 16B .rodata; qt_meta_stringdata @0x3e0800 68B, qt_meta_data @0x3e0844 120B.
     static GuiderStart *instGuiderStart;
     static const QMetaObject staticMetaObject;
+    // Verified layout (real Qt 4.8.6: QDialog ends +0x14, sizeof
+    // 0x18): ctor @0x0018c7cc stores Ui_GuiderStart alloc at
+    // [this+0x14] @0x18c7f0 (ff_batch9_moc07.cpp pins ui@+0x14,
+    // sizeof==0x18; ff_batch7_ui2.cpp/ui@+0x14 canonical). No
+    // further member is evidenced in ctor/dtor/slots.
+    Ui::GuiderStart *ui; // +0x14
+    GuiderStart(QWidget *parent = 0);
+    void on_Next_clicked();
+    void on_back_clicked();
+    void on_drop_clicked();
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_Next_clicked()
     //   slot:   on_back_clicked()
@@ -106,5 +119,9 @@ public:
     // 0x0026d408 (38 B) _ZN11GuiderStart11qt_metacallEN11QMetaObject4CallEiPPv
     //   GuiderStart::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt bases; fail compile on drift).
+typedef char guiderstart_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char guiderstart_assert_ui[( __builtin_offsetof(GuiderStart, ui) == 0x14) ? 1 : -1];
+typedef char guiderstart_assert_size[(sizeof(GuiderStart) == 0x18) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_GUIDERSTART_H
