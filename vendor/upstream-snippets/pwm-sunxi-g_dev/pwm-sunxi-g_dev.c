@@ -60,6 +60,25 @@ static int sunxi_pwm_release(struct inode *inode, struct file *filp)
 	return 0;
 }
 
+/* Release channels [first, last] of pwm[] (chip_data copy, disable, free). */
+static void sunxi_pwm_release_range(struct pwm_device **pwm,
+		unsigned int first, unsigned int last)
+{
+	unsigned int j;
+
+	if (last < first)
+		return;
+	for (j = first; j <= last; j++) {
+		if (pwm[j]) {
+			kfree(pwm[j]->chip_data);
+			pwm[j]->chip_data = NULL;
+			pwm_disable(pwm[j]);
+			pwm_free(pwm[j]);
+			pwm[j] = NULL;
+		}
+	}
+}
+
 static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 		unsigned long arg)
 {
@@ -105,6 +124,8 @@ static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 				if (IS_ERR_OR_NULL(pwm[i])) {
 					PWM_ERR("pwm err\n");
 					pwm[i] = NULL;
+					/* unwind channels configured earlier in this ioctl */
+					sunxi_pwm_release_range(pwm, 4*(group-1), i - 1);
 					kfree(code_group);
 					return -ENODEV;
 				}
@@ -119,6 +140,7 @@ static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 					(struct pwm_config_group *)kzalloc(sizeof(*cfg), GFP_KERNEL);
 				if (!cfg) {
 					PWM_ERR("not enough memory\n");
+					sunxi_pwm_release_range(pwm, 4*(group-1), i - 1);
 					kfree(code_group);
 					return -ENOMEM;
 				}
@@ -132,12 +154,14 @@ static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 			ret = pwm_config(pwm[i], 0, 1); /* the argument can’t be same as the first */
 			if (ret < 0) {
 				PWM_ERR("pwm ioctl err0\n");
+				sunxi_pwm_release_range(pwm, 4*(group-1), i);
 				kfree(code_group);
 				return -EINVAL;
 			}
 			ret = pwm_config(pwm[i], 0x2ee, 0x7cf);
 			if (ret < 0) {
 				PWM_ERR("pwm ioctl err\n");
+				sunxi_pwm_release_range(pwm, 4*(group-1), i);
 				kfree(code_group);
 				return -EINVAL;
 			}
@@ -272,9 +296,9 @@ alloc_chrdev_err:
 
 static void __exit sunxi_pwm_exit(void)
 {
+	device_destroy(sunxi_pwm_class, sunxi_pwm_dev->chrdev);
 	cdev_del(&(sunxi_pwm_dev->cdev));
 	unregister_chrdev_region(sunxi_pwm_dev->chrdev, 1);
-	device_destroy(sunxi_pwm_class, sunxi_pwm_dev->chrdev);
 	class_destroy(sunxi_pwm_class);
 	kfree(sunxi_pwm_dev);
 }
