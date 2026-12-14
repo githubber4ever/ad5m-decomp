@@ -87,7 +87,14 @@ def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
             if n:
                 print(f"OK: {local_dir} already present (linked {n} entr{'y' if n == 1 else 'ies'} from {primary_dir})")
                 return 0
-        print(f"OK: {local_dir} already present")
+            print(f"OK: {local_dir} already present")
+            return 0
+        # Scaffold exists but primary missing: do not claim the dir is
+        # usable (empty scaffold masks missing toolchains/Qt/original).
+        print(
+            f"SKIP: primary checkout {name}/ not found at {primary_dir} ({hint}); local scaffold at {local_dir} left untouched",
+            file=sys.stderr,
+        )
         return 0
 
     if not primary_dir.is_dir():
