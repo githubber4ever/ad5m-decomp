@@ -1,6 +1,6 @@
 // TU layout (final -O2 batch): 8 first-party FUNCTION rows
 // (-O2 -std=gnu++11 over project-default cflags; no LIBRARY rows bound
-// here — ffsdk/QObject/QTimer stubs below are decl-only, bodies are the
+// here — ffsdk/QObject/QTimer stubs below are decl-only).
 // Note: compiling this TU also emits one weak libstdc++ template,
 // std::_Function_base::_Base_manager<...>::_M_manager @0x0015a2ac (72B,
 // RELOC; `rebrew match-lib --source-dir <this>` dry-run), which has no

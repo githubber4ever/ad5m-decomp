@@ -29,7 +29,7 @@ def _find_cross() -> str:
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
                                          cwd=ROOT, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
@@ -38,7 +38,7 @@ def _find_cross() -> str:
     for prefix in candidates:
         if prefix and (Path(prefix + 'gcc').is_file() or shutil.which(prefix + 'gcc')):
             return prefix
-    return candidates[1]
+    return candidates[0] or candidates[1]
 
 
 CROSS = _find_cross()
