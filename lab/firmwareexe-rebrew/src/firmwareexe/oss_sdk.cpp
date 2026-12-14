@@ -11,14 +11,14 @@
 // file in rebrew-functions.toml is kind="LIBRARY" (note
 // "aliyun-oss-cpp-sdk (master)"). -O0 -std=gnu++11 -fno-exceptions.
 // VA spans 0x001d0a04-0x0036d8cc (incl. the three sourceless-row dtors
-// below). Class-grouped (each class's definitions contiguous; VAs
-// interleave across classes because sibling OSS TUs own the
-// interstitial rows, e.g. HttpRequest hasCheckCrc64/setCrc64Result/
-// setTransferedBytes @0x2f64xx here while ResponseStreamFactory/
-// TransferProgress @0x2f63xx live in lib_batch7_oss_sdk.cpp at
-// identical -O0 flags -- reuniting them needs a rebrew source rehome,
-// out of scope for this TU). Adjacent definition pairs are in
-// ascending VA order. Consolidation review: .symtab shows original
+// below). Class declarations hoisted in one layout block above;
+// definitions VA-ordered (strict .symtab ascending, interleaved
+// classes because sibling OSS TUs own interstitial rows, e.g.
+// HttpRequest hasCheckCrc64/setCrc64Result/setTransferedBytes
+// @0x2f64xx here while ResponseStreamFactory/TransferProgress
+// @0x2f63xx live in lib_batch7_oss_sdk.cpp at identical -O0
+// flags -- reuniting them needs a rebrew source rehome, out of
+// scope for this TU). Consolidation review: .symtab shows original
 // OSS TUs are per-.cc (HttpRequest.cc, HttpResponse.cc, Url.cc,
 // Credentials.cc, OssError.cc, Error.cc ... _GLOBAL__sub_I_* markers);
 // this file intentionally aggregates the -O0 -fno-exceptions LIBRARY
@@ -88,58 +88,6 @@ private:
     std::string host_;       // +0x0c
 };
 
-// ADDRESS: FIRMWAREEXE 0x00315ba4
-const std::string &AlibabaCloud::OSS::OssError::RequestId() const
-{
-    return requestId_;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00315bbc
-void AlibabaCloud::OSS::OssError::setCode(const std::string &code)
-{
-    code_ = code;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00315bd8
-void AlibabaCloud::OSS::OssError::setCode(const char *code)
-{
-    code_ = code;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00315bf4
-void AlibabaCloud::OSS::OssError::setMessage(const std::string &message)
-{
-    message_ = message;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00315c10
-void AlibabaCloud::OSS::OssError::setMessage(const char *message)
-{
-    message_ = message;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00315c2c
-void AlibabaCloud::OSS::OssError::setRequestId(const std::string &requestId)
-{
-    requestId_ = requestId;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00315c48
-void AlibabaCloud::OSS::OssError::setRequestId(const char *requestId)
-{
-    requestId_ = requestId;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00315c64
-void AlibabaCloud::OSS::OssError::setHost(const char *host)
-{
-    host_ = host;
-}
-
-// ADDRESS: FIRMWAREEXE 0x001d29fc
-// SYMBOL: _ZN12AlibabaCloud3OSS8OssErrorD1Ev
-AlibabaCloud::OSS::OssError::~OssError() {}
-
 class Error {
 public:
     Error();
@@ -163,54 +111,6 @@ private:
     HeaderCollection headers_; // +0x0c
 };
 
-// ADDRESS: FIRMWAREEXE 0x002d6834
-long AlibabaCloud::OSS::Error::Status() const
-{
-    return status_;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002d684c
-const std::string &AlibabaCloud::OSS::Error::Message() const
-{
-    return message_;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0031623c
-const std::string &AlibabaCloud::OSS::Error::Code() const
-{
-    return code_;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00316254
-const HeaderCollection &AlibabaCloud::OSS::Error::Headers() const
-{
-    return headers_;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00350d60
-void AlibabaCloud::OSS::Error::setStatus(long status)
-{
-    status_ = status;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00350d78
-void AlibabaCloud::OSS::Error::setCode(const std::string &code)
-{
-    code_ = code;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00350d94
-void AlibabaCloud::OSS::Error::setMessage(const std::string &message)
-{
-    message_ = message;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00350db0
-void AlibabaCloud::OSS::Error::setHeaders(const HeaderCollection &headers)
-{
-    headers_ = headers;
-}
-
 class Credentials {
 public:
     Credentials(const std::string &accessKeyId, const std::string &accessKeySecret, const std::string &sessionToken = "");
@@ -229,6 +129,156 @@ private:
     std::string accessKeySecret_; // +0x04
     std::string sessionToken_;    // +0x08
 };
+
+class Part {
+public:
+    ~Part();
+
+    int32_t PartNumber() const;
+    int64_t Size() const;
+    uint64_t CRC64() const;
+    const std::string &ETag() const;
+
+private:
+    int32_t partNumber_;       // +0x00
+    int64_t size_;             // +0x08
+    uint64_t crc64_;           // +0x10
+    std::string lastModified_; // +0x18
+    std::string eTag_;         // +0x1c
+};
+
+class Url {
+public:
+    bool operator==(const Url &url) const;
+    bool operator!=(const Url &url) const;
+
+    std::string scheme() const;
+    std::string userName() const;
+    std::string password() const;
+    std::string host() const;
+    std::string path() const;
+    int port() const;
+    std::string query() const;
+    std::string fragment() const;
+
+    bool hasQuery() const;
+    bool hasFragment() const;
+
+    void setUserName(const std::string &userName);
+    void setPassword(const std::string &password);
+    void setPath(const std::string &path);
+    void setPort(int port);
+    void setQuery(const std::string &query);
+    void setFragment(const std::string &fragment);
+
+private:
+    std::string scheme_;   // +0x00
+    std::string userName_; // +0x04
+    std::string password_; // +0x08
+    std::string host_;     // +0x0c
+    std::string path_;     // +0x10
+    int port_;             // +0x14
+    std::string query_;    // +0x18
+    std::string fragment_; // +0x1c
+};
+
+class HttpMessage {
+public:
+    virtual ~HttpMessage();
+
+    const HeaderCollection &Headers() const;
+    void removeHeader(const std::string &name);
+
+protected:
+    HeaderCollection headers_;          // +0x04 (24 bytes)
+    std::shared_ptr<std::iostream> body_; // +0x1c (8 bytes)
+};
+
+class HttpRequest : public HttpMessage {
+public:
+    Http::Method method() const;
+    void setMethod(Http::Method method);
+    Url url() const;
+    void setUrl(const Url &url);
+
+    bool hasCheckCrc64() const;
+    void setCheckCrc64(bool enable);
+    uint64_t Crc64Result() const;
+    void setCrc64Result(uint64_t crc);
+    int64_t TransferedBytes() const;
+    void setTransferedBytes(int64_t value);
+    const IOStreamFactory &ResponseStreamFactory() const;
+    void setResponseStreamFactory(const IOStreamFactory &factory);
+    const AlibabaCloud::OSS::TransferProgress &TransferProgress() const; // _ZNK12AlibabaCloud3OSS11HttpRequest16TransferProgressEv
+    void setTransferProgress(const AlibabaCloud::OSS::TransferProgress &arg);
+    bool chunkedEncoding() const;
+    void setChunkedEncoding(bool value);
+
+private:
+    Http::Method method_;       // +0x24
+    Url url_;                   // +0x28 (32 bytes -> 0x48)
+    // +0x48 responseStreamFactory_: returned at +0x48 by
+    // ResponseStreamFactory (0x2f63e0: adds r3,#72); ctor calls
+    // std::function<shared_ptr<ios>()> ctor at +0x48 (0x2f8564).
+    IOStreamFactory responseStreamFactory_; // +0x48 (16B -> 0x58)
+    // +0x58 transferProgress_: returned at +0x58 by TransferProgress()
+    // (0x2f63f8: adds r3,#88); ctor calls TransferProgress ctor at +0x58.
+    AlibabaCloud::OSS::TransferProgress transferProgress_; // +0x58 (20B -> 0x6c)
+    bool hasCheckCrc64_;        // +0x6c
+    uint64_t crc64Result_;      // +0x70
+    int64_t transferedBytes_;   // +0x78
+    bool chunkedEncoding_;      // +0x80 (upstream HttpRequest.h; inline-only in binary, no out-of-line symbol)
+};
+
+class HttpResponse : public HttpMessage {
+public:
+    const HttpRequest &request() const;
+    int statusCode() const;
+    void setStatusCode(int code);
+    std::string statusMsg() const;
+    void setStatusMsg(std::string &msg);
+    void setStatusMsg(const char *msg);
+
+private:
+    std::shared_ptr<HttpRequest> request_; // +0x24
+    int statusCode_;                       // +0x2c
+    std::string statusMsg_;                // +0x30
+};
+
+class OssResult {
+public:
+    bool ParseDone();
+    const std::string &RequestId() const;
+    virtual ~OssResult();
+
+private:
+    bool m_parseDone;            // +0x04 (after vptr)
+    std::string m_requestId;     // +0x08
+};
+
+// VA-ordered definitions (.symtab ascending; class decls hoisted above)
+
+// ADDRESS: FIRMWAREEXE 0x001d0a04
+// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultD1Ev
+// ADDRESS: FIRMWAREEXE 0x001d0d70
+// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultD0Ev
+AlibabaCloud::OSS::OssResult::~OssResult() {}
+
+// ADDRESS: FIRMWAREEXE 0x001d29fc
+// SYMBOL: _ZN12AlibabaCloud3OSS8OssErrorD1Ev
+AlibabaCloud::OSS::OssError::~OssError() {}
+
+// ADDRESS: FIRMWAREEXE 0x002d6834
+long AlibabaCloud::OSS::Error::Status() const
+{
+    return status_;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002d684c
+const std::string &AlibabaCloud::OSS::Error::Message() const
+{
+    return message_;
+}
 
 // ADDRESS: FIRMWAREEXE 0x002f47c4
 AlibabaCloud::OSS::Credentials::Credentials(const std::string &accessKeyId, const std::string &accessKeySecret, const std::string &sessionToken)
@@ -279,86 +329,83 @@ void AlibabaCloud::OSS::Credentials::setSessionToken(const std::string &sessionT
     sessionToken_ = sessionToken;
 }
 
-class Part {
-public:
-    ~Part();
-
-    int32_t PartNumber() const;
-    int64_t Size() const;
-    uint64_t CRC64() const;
-    const std::string &ETag() const;
-
-private:
-    int32_t partNumber_;       // +0x00
-    int64_t size_;             // +0x08
-    uint64_t crc64_;           // +0x10
-    std::string lastModified_; // +0x18
-    std::string eTag_;         // +0x1c
-};
-
-// ADDRESS: FIRMWAREEXE 0x0031e640
-AlibabaCloud::OSS::Part::~Part()
+// ADDRESS: FIRMWAREEXE 0x002f6410
+bool AlibabaCloud::OSS::HttpRequest::hasCheckCrc64() const
 {
+    return hasCheckCrc64_;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00325368
-int32_t AlibabaCloud::OSS::Part::PartNumber() const
+// ADDRESS: FIRMWAREEXE 0x002f6428
+void AlibabaCloud::OSS::HttpRequest::setCrc64Result(uint64_t crc)
 {
-    return partNumber_;
+    crc64Result_ = crc;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00325380
-int64_t AlibabaCloud::OSS::Part::Size() const
+// ADDRESS: FIRMWAREEXE 0x002f6448
+void AlibabaCloud::OSS::HttpRequest::setTransferedBytes(int64_t value)
 {
-    return size_;
+    transferedBytes_ = value;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0032539c
-uint64_t AlibabaCloud::OSS::Part::CRC64() const
+// ADDRESS: FIRMWAREEXE 0x002f8630
+Http::Method AlibabaCloud::OSS::HttpRequest::method() const
 {
-    return crc64_;
+    return method_;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0036d8cc
-const std::string &AlibabaCloud::OSS::Part::ETag() const
+// ADDRESS: FIRMWAREEXE 0x002f8648
+void AlibabaCloud::OSS::HttpRequest::setMethod(Http::Method method)
 {
-    return eTag_;
+    method_ = method;
 }
 
-class Url {
-public:
-    bool operator==(const Url &url) const;
-    bool operator!=(const Url &url) const;
+// ADDRESS: FIRMWAREEXE 0x002f8660
+void AlibabaCloud::OSS::HttpRequest::setUrl(const Url &url)
+{
+    url_ = url;
+}
 
-    std::string scheme() const;
-    std::string userName() const;
-    std::string password() const;
-    std::string host() const;
-    std::string path() const;
-    int port() const;
-    std::string query() const;
-    std::string fragment() const;
+// ADDRESS: FIRMWAREEXE 0x002f867c
+Url AlibabaCloud::OSS::HttpRequest::url() const
+{
+    return url_;
+}
 
-    bool hasQuery() const;
-    bool hasFragment() const;
+// ADDRESS: FIRMWAREEXE 0x002f8a58
+const HttpRequest &AlibabaCloud::OSS::HttpResponse::request() const
+{
+    return *request_;
+}
 
-    void setUserName(const std::string &userName);
-    void setPassword(const std::string &password);
-    void setPath(const std::string &path);
-    void setPort(int port);
-    void setQuery(const std::string &query);
-    void setFragment(const std::string &fragment);
+// ADDRESS: FIRMWAREEXE 0x002f8a74
+void AlibabaCloud::OSS::HttpResponse::setStatusCode(int code)
+{
+    statusCode_ = code;
+}
 
-private:
-    std::string scheme_;   // +0x00
-    std::string userName_; // +0x04
-    std::string password_; // +0x08
-    std::string host_;     // +0x0c
-    std::string path_;     // +0x10
-    int port_;             // +0x14
-    std::string query_;    // +0x18
-    std::string fragment_; // +0x1c
-};
+// ADDRESS: FIRMWAREEXE 0x002f8a8c
+int AlibabaCloud::OSS::HttpResponse::statusCode() const
+{
+    return statusCode_;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002f8aa4
+void AlibabaCloud::OSS::HttpResponse::setStatusMsg(std::string &msg)
+{
+    statusMsg_ = msg;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002f8ac0
+void AlibabaCloud::OSS::HttpResponse::setStatusMsg(const char *msg)
+{
+    statusMsg_ = msg;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002f8adc
+std::string AlibabaCloud::OSS::HttpResponse::statusMsg() const
+{
+    return statusMsg_;
+}
 
 // ADDRESS: FIRMWAREEXE 0x002f8d80
 bool AlibabaCloud::OSS::Url::operator!=(const Url &url) const
@@ -462,108 +509,6 @@ std::string AlibabaCloud::OSS::Url::userName() const
     return userName_;
 }
 
-class HttpMessage {
-public:
-    virtual ~HttpMessage();
-
-    const HeaderCollection &Headers() const;
-    void removeHeader(const std::string &name);
-
-protected:
-    HeaderCollection headers_;          // +0x04 (24 bytes)
-    std::shared_ptr<std::iostream> body_; // +0x1c (8 bytes)
-};
-
-// ADDRESS: FIRMWAREEXE 0x003529c4
-void AlibabaCloud::OSS::HttpMessage::removeHeader(const std::string &name)
-{
-    headers_.erase(name);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00352a8c
-const HeaderCollection &AlibabaCloud::OSS::HttpMessage::Headers() const
-{
-    return headers_;
-}
-
-class HttpRequest : public HttpMessage {
-public:
-    Http::Method method() const;
-    void setMethod(Http::Method method);
-    Url url() const;
-    void setUrl(const Url &url);
-
-    bool hasCheckCrc64() const;
-    void setCheckCrc64(bool enable);
-    uint64_t Crc64Result() const;
-    void setCrc64Result(uint64_t crc);
-    int64_t TransferedBytes() const;
-    void setTransferedBytes(int64_t value);
-    const IOStreamFactory &ResponseStreamFactory() const;
-    void setResponseStreamFactory(const IOStreamFactory &factory);
-    const AlibabaCloud::OSS::TransferProgress &TransferProgress() const; // _ZNK12AlibabaCloud3OSS11HttpRequest16TransferProgressEv
-    void setTransferProgress(const AlibabaCloud::OSS::TransferProgress &arg);
-    bool chunkedEncoding() const;
-    void setChunkedEncoding(bool value);
-
-private:
-    Http::Method method_;       // +0x24
-    Url url_;                   // +0x28 (32 bytes -> 0x48)
-    // +0x48 responseStreamFactory_: returned at +0x48 by
-    // ResponseStreamFactory (0x2f63e0: adds r3,#72); ctor calls
-    // std::function<shared_ptr<ios>()> ctor at +0x48 (0x2f8564).
-    IOStreamFactory responseStreamFactory_; // +0x48 (16B -> 0x58)
-    // +0x58 transferProgress_: returned at +0x58 by TransferProgress()
-    // (0x2f63f8: adds r3,#88); ctor calls TransferProgress ctor at +0x58.
-    AlibabaCloud::OSS::TransferProgress transferProgress_; // +0x58 (20B -> 0x6c)
-    bool hasCheckCrc64_;        // +0x6c
-    uint64_t crc64Result_;      // +0x70
-    int64_t transferedBytes_;   // +0x78
-    bool chunkedEncoding_;      // +0x80 (upstream HttpRequest.h; inline-only in binary, no out-of-line symbol)
-};
-
-// ADDRESS: FIRMWAREEXE 0x002f6410
-bool AlibabaCloud::OSS::HttpRequest::hasCheckCrc64() const
-{
-    return hasCheckCrc64_;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002f6428
-void AlibabaCloud::OSS::HttpRequest::setCrc64Result(uint64_t crc)
-{
-    crc64Result_ = crc;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002f6448
-void AlibabaCloud::OSS::HttpRequest::setTransferedBytes(int64_t value)
-{
-    transferedBytes_ = value;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002f8630
-Http::Method AlibabaCloud::OSS::HttpRequest::method() const
-{
-    return method_;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002f8648
-void AlibabaCloud::OSS::HttpRequest::setMethod(Http::Method method)
-{
-    method_ = method;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002f8660
-void AlibabaCloud::OSS::HttpRequest::setUrl(const Url &url)
-{
-    url_ = url;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002f867c
-Url AlibabaCloud::OSS::HttpRequest::url() const
-{
-    return url_;
-}
-
 // ADDRESS: FIRMWAREEXE 0x00315abc
 void AlibabaCloud::OSS::HttpRequest::setCheckCrc64(bool enable)
 {
@@ -582,73 +527,130 @@ int64_t AlibabaCloud::OSS::HttpRequest::TransferedBytes() const
     return transferedBytes_;
 }
 
-class HttpResponse : public HttpMessage {
-public:
-    const HttpRequest &request() const;
-    int statusCode() const;
-    void setStatusCode(int code);
-    std::string statusMsg() const;
-    void setStatusMsg(std::string &msg);
-    void setStatusMsg(const char *msg);
-
-private:
-    std::shared_ptr<HttpRequest> request_; // +0x24
-    int statusCode_;                       // +0x2c
-    std::string statusMsg_;                // +0x30
-};
-
-// ADDRESS: FIRMWAREEXE 0x002f8a58
-const HttpRequest &AlibabaCloud::OSS::HttpResponse::request() const
+// ADDRESS: FIRMWAREEXE 0x00315ba4
+const std::string &AlibabaCloud::OSS::OssError::RequestId() const
 {
-    return *request_;
+    return requestId_;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002f8a74
-void AlibabaCloud::OSS::HttpResponse::setStatusCode(int code)
+// ADDRESS: FIRMWAREEXE 0x00315bbc
+void AlibabaCloud::OSS::OssError::setCode(const std::string &code)
 {
-    statusCode_ = code;
+    code_ = code;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002f8a8c
-int AlibabaCloud::OSS::HttpResponse::statusCode() const
+// ADDRESS: FIRMWAREEXE 0x00315bd8
+void AlibabaCloud::OSS::OssError::setCode(const char *code)
 {
-    return statusCode_;
+    code_ = code;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002f8aa4
-void AlibabaCloud::OSS::HttpResponse::setStatusMsg(std::string &msg)
+// ADDRESS: FIRMWAREEXE 0x00315bf4
+void AlibabaCloud::OSS::OssError::setMessage(const std::string &message)
 {
-    statusMsg_ = msg;
+    message_ = message;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002f8ac0
-void AlibabaCloud::OSS::HttpResponse::setStatusMsg(const char *msg)
+// ADDRESS: FIRMWAREEXE 0x00315c10
+void AlibabaCloud::OSS::OssError::setMessage(const char *message)
 {
-    statusMsg_ = msg;
+    message_ = message;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002f8adc
-std::string AlibabaCloud::OSS::HttpResponse::statusMsg() const
+// ADDRESS: FIRMWAREEXE 0x00315c2c
+void AlibabaCloud::OSS::OssError::setRequestId(const std::string &requestId)
 {
-    return statusMsg_;
+    requestId_ = requestId;
 }
 
-class OssResult {
-public:
-    bool ParseDone();
-    const std::string &RequestId() const;
-    virtual ~OssResult();
+// ADDRESS: FIRMWAREEXE 0x00315c48
+void AlibabaCloud::OSS::OssError::setRequestId(const char *requestId)
+{
+    requestId_ = requestId;
+}
 
-private:
-    bool m_parseDone;            // +0x04 (after vptr)
-    std::string m_requestId;     // +0x08
-};
+// ADDRESS: FIRMWAREEXE 0x00315c64
+void AlibabaCloud::OSS::OssError::setHost(const char *host)
+{
+    host_ = host;
+}
 
-// ADDRESS: FIRMWAREEXE 0x001d0a04
-// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultD1Ev
-// ADDRESS: FIRMWAREEXE 0x001d0d70
-// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultD0Ev
-AlibabaCloud::OSS::OssResult::~OssResult() {}
+// ADDRESS: FIRMWAREEXE 0x0031623c
+const std::string &AlibabaCloud::OSS::Error::Code() const
+{
+    return code_;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00316254
+const HeaderCollection &AlibabaCloud::OSS::Error::Headers() const
+{
+    return headers_;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0031e640
+AlibabaCloud::OSS::Part::~Part()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x00325368
+int32_t AlibabaCloud::OSS::Part::PartNumber() const
+{
+    return partNumber_;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00325380
+int64_t AlibabaCloud::OSS::Part::Size() const
+{
+    return size_;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0032539c
+uint64_t AlibabaCloud::OSS::Part::CRC64() const
+{
+    return crc64_;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00350d60
+void AlibabaCloud::OSS::Error::setStatus(long status)
+{
+    status_ = status;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00350d78
+void AlibabaCloud::OSS::Error::setCode(const std::string &code)
+{
+    code_ = code;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00350d94
+void AlibabaCloud::OSS::Error::setMessage(const std::string &message)
+{
+    message_ = message;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00350db0
+void AlibabaCloud::OSS::Error::setHeaders(const HeaderCollection &headers)
+{
+    headers_ = headers;
+}
+
+// ADDRESS: FIRMWAREEXE 0x003529c4
+void AlibabaCloud::OSS::HttpMessage::removeHeader(const std::string &name)
+{
+    headers_.erase(name);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00352a8c
+const HeaderCollection &AlibabaCloud::OSS::HttpMessage::Headers() const
+{
+    return headers_;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0036d8cc
+const std::string &AlibabaCloud::OSS::Part::ETag() const
+{
+    return eTag_;
+}
 
 } // namespace OSS
 } // namespace AlibabaCloud

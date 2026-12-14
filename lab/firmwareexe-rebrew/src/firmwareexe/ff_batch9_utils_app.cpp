@@ -8,12 +8,14 @@
 #include <sys/stat.h>
 #include <string>
 
-// TU layout (plain -O2 utils/app cluster, 9 anchored rows):
-// QtLog openLog/closeLog/getFileSize @0x000ccc10..0x000ccc80,
+// TU layout (plain -O2 utils/app cluster, 9 anchored rows, definitions
+// VA-ordered strict ascending; class decls hoisted in one layout
+// block so bodies can follow .symtab order):
+// PrintList::PrintList @0x000aa764, QtLog openLog/closeLog/getFileSize
+// @0x000ccc10..0x000ccc80, QrencodeApp::changePrinterName @0x001af01c,
 // PRINTFLOG @0x00251dec (EXACT, 2B; setCrashLogPath @0x000cd3b4
 // consolidated into CrashBacktrace cluster ff_batch10_serial_free2.cpp),
-// QrencodeApp::changePrinterName @0x001af01c, PrintList::PrintList
-// @0x000aa764, resource init/cleanup @0x002722fc..0x0027233c.
+// resource init/cleanup @0x002722fc..0x0027233c.
 // QtLog ctor/shiftFiles @0x000cc98c/@0x000cccd0 live in
 // ff_batch10_serial_qtlog.cpp (-O2 -std=gnu++11 -ffunction-sections);
 // qInitResources_language lives in ff_batch9_free_funcs.cpp (plain
@@ -27,7 +29,8 @@
 // ff_batch8_singletons.cpp header), so keep bindings split.
 
 // ============================================================
-// QtLog
+// Layouts hoisted (QtLog / QrencodeApp / PrintList / resource)
+// ============================================================
 // ============================================================
 
 class QtLog {
@@ -44,69 +47,6 @@ public:
     int getFileSize();
 };
 
-// ADDRESS: FIRMWAREEXE 0x000ccc10
-// SYMBOL: _ZN5QtLog7openLogEv
-int QtLog::openLog()
-{
-    if (m_fd >= 0)
-        return 0;
-    m_fd = open(m_path.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0666);
-    if (m_fd < 0) {
-        fprintf(stderr, "open log failed: %s\n", strerror(errno));
-        return -errno;
-    }
-    return 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x000ccc60
-// SYMBOL: _ZN5QtLog8closeLogEv
-int QtLog::closeLog()
-{
-    if (m_fd >= 0) {
-        close(m_fd);
-        m_fd = -1;
-    }
-    return 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x000ccc80
-// SYMBOL: _ZN5QtLog11getFileSizeEv
-int QtLog::getFileSize()
-{
-    if (m_fd < 0)
-        return 0;
-    struct stat st;
-    if (fstat(m_fd, &st) < 0) {
-        fprintf(stderr, "get file size failed: %s\n", strerror(errno));
-        return -errno;
-    }
-    return st.st_size;
-}
-
-// ============================================================
-// C helpers
-// ============================================================
-
-extern "C" {
-
-// ADDRESS: FIRMWAREEXE 0x00251dec
-void PRINTFLOG()
-{
-}
-
-} // extern "C"
-
-// ============================================================
-// QrencodeApp, PrintList
-// (Print::on_coolRightFanDec_clicked consolidated into class-owned
-//  print_ui.cpp with its sibling Print slots, contiguously between
-//  on_chamberInc_clicked and on_coolRightFanInc_clicked there.)
-// QrencodeApp::changePrinterName @0x001af01c is VA-contiguous with
-// convertToGrayImage @0x001ac584 in ff_batch10_serial_free2.cpp (one
-// original qrencodeApp.cpp TU), but staying here: `source rehome`
-// refuses C++ method names without renaming the row and
-// `source binding rebind` refuses .cpp targets (see header above),
-// so a move cannot be bound without breaking the anchor.
 // ============================================================
 
 // Qt 4.8.6 qwidget.h QWidgetData: winid (WId) at +0x00,
@@ -167,15 +107,6 @@ public:
     void createQrencode();
     void changePrinterName();
 };
-
-// ADDRESS: FIRMWAREEXE 0x001af01c
-// SYMBOL: _ZN11QrencodeApp17changePrinterNameEv
-void QrencodeApp::changePrinterName()
-{
-    if (ui->qrcodeWidget->data->widget_attributes & 0x8000) {
-        createQrencode();
-    }
-}
 
 struct QMetaObject {
     // Stock Qt 4.8.6 QMetaObject is 16B: _ZN9PrintList16staticMetaObjectE
@@ -238,18 +169,6 @@ public:
     virtual ~PrintList();
 };
 
-// ADDRESS: FIRMWAREEXE 0x000aa764
-// SYMBOL: _ZN9PrintListC1Ev
-PrintList::PrintList()
-    : QObject(0)
-{
-    m_vec[0] = 0;
-    m_vec[1] = 0;
-    m_vec[2] = 0;
-}
-
-// ============================================================
-// Qt resource init/cleanup + destructor class
 // ============================================================
 
 extern bool qRegisterResourceData(int version, const unsigned char *tree,
@@ -269,6 +188,84 @@ static const unsigned char qt_resource_data_res[0x1ab756] = { 1 };
 static const unsigned char qt_resource_name_res[10954] = { 2 };
 static const unsigned char qt_resource_struct_res[6356] = { 3 };
 
+// ============================================================
+// VA-ordered definitions (.symtab ascending)
+// ============================================================
+
+// PrintList @0x000aa764
+// ADDRESS: FIRMWAREEXE 0x000aa764
+// SYMBOL: _ZN9PrintListC1Ev
+PrintList::PrintList()
+    : QObject(0)
+{
+    m_vec[0] = 0;
+    m_vec[1] = 0;
+    m_vec[2] = 0;
+}
+
+// QtLog @0x000ccc10..0x000ccc80
+// ADDRESS: FIRMWAREEXE 0x000ccc10
+// SYMBOL: _ZN5QtLog7openLogEv
+int QtLog::openLog()
+{
+    if (m_fd >= 0)
+        return 0;
+    m_fd = open(m_path.c_str(), O_WRONLY | O_CREAT | O_APPEND, 0666);
+    if (m_fd < 0) {
+        fprintf(stderr, "open log failed: %s\n", strerror(errno));
+        return -errno;
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ccc60
+// SYMBOL: _ZN5QtLog8closeLogEv
+int QtLog::closeLog()
+{
+    if (m_fd >= 0) {
+        close(m_fd);
+        m_fd = -1;
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000ccc80
+// SYMBOL: _ZN5QtLog11getFileSizeEv
+int QtLog::getFileSize()
+{
+    if (m_fd < 0)
+        return 0;
+    struct stat st;
+    if (fstat(m_fd, &st) < 0) {
+        fprintf(stderr, "get file size failed: %s\n", strerror(errno));
+        return -errno;
+    }
+    return st.st_size;
+}
+
+// QrencodeApp @0x001af01c
+// ADDRESS: FIRMWAREEXE 0x001af01c
+// SYMBOL: _ZN11QrencodeApp17changePrinterNameEv
+void QrencodeApp::changePrinterName()
+{
+    if (ui->qrcodeWidget->data->widget_attributes & 0x8000) {
+        createQrencode();
+    }
+}
+
+// C helpers @0x00251dec
+// ============================================================
+
+extern "C" {
+
+// ADDRESS: FIRMWAREEXE 0x00251dec
+void PRINTFLOG()
+{
+}
+
+} // extern "C"
+
+// Qt resource @0x002722fc..0x0027233c
 // ADDRESS: FIRMWAREEXE 0x002722fc
 // SYMBOL: _Z23qInitResources_resourcev
 int qInitResources_resource()
