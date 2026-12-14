@@ -35,7 +35,7 @@ if [[ -n "$profile" && $# -eq 3 ]]; then
     source_zip=$(abs_path "$1")
     cross=$2
     out=$(abs_path "$3")
-elif (( $# >= 3 && $# <= 4 )); then
+elif [[ -z "$profile" ]] && (( $# >= 3 && $# <= 4 )); then
     source_zip=$(abs_path "$1")
     cross=$2
     reference=$(abs_path "$3")

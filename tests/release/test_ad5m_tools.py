@@ -81,6 +81,7 @@ class TestFFStartupCompat(unittest.TestCase):
             capture_output=True,
             text=True,
             check=False,
+            timeout=60,
         )
         assert res.returncode == 0, f"gcc failed:\n{res.stderr}"
 
@@ -123,6 +124,7 @@ class TestFFStartupCompat(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=True,
+                timeout=30,
             )
             kv = dict(
                 line.split("=", 1) for line in res.stdout.strip().splitlines() if "=" in line
@@ -153,6 +155,7 @@ class TestFFStartupCompat(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=True,
+                timeout=30,
             )
             kv = dict(
                 line.split("=", 1) for line in res.stdout.strip().splitlines() if "=" in line
@@ -611,6 +614,7 @@ class TestAD5MChime(unittest.TestCase):
             capture_output=True,
             text=True,
             check=False,
+            timeout=60,
         )
         assert res.returncode == 0, f"gcc failed:\n{res.stderr}"
 
@@ -624,6 +628,7 @@ class TestAD5MChime(unittest.TestCase):
             subprocess.run(
                 [str(self.bin_path), "--wav", str(wav_path), "--note-ms", "20"],
                 check=True,
+                timeout=30,
             )
             raw = wav_path.read_bytes()
             self.assertGreater(len(raw), 44)
@@ -643,6 +648,7 @@ class TestAD5MChime(unittest.TestCase):
             subprocess.run(
                 [str(self.bin_path), "--buzzer-sysfs", str(buzzer), "--note-ms", "5"],
                 check=True,
+                timeout=30,
             )
             self.assertEqual(buzzer.read_text(encoding="ascii"), "0")
 
@@ -717,6 +723,7 @@ class TestGenerateStockSplashes(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=True,
+                timeout=60,
             )
             self.assertIn("bootlogo.bmp", res.stdout)
             manifest = (out / "SHA256SUMS").read_text(encoding="ascii")
@@ -760,6 +767,7 @@ class TestFormat3Hygiene(unittest.TestCase):
             capture_output=True,
             text=True,
             check=True,
+            timeout=30,
         ).stdout.splitlines()
         for rel in tracked:
             text = (ROOT / rel).read_text(encoding="utf-8", errors="ignore")
@@ -772,6 +780,7 @@ class TestFormat3Hygiene(unittest.TestCase):
             capture_output=True,
             text=True,
             check=True,
+            timeout=30,
         ).stdout.splitlines()
         forbidden_names = {
             "Mainboard-20230831.bin",

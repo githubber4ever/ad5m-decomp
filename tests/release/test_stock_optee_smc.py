@@ -15,8 +15,8 @@ def _primary_root():
     try:
         common = (ROOT / subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
-            stderr=subprocess.DEVNULL).strip()).resolve()
-    except Exception:
+            stderr=subprocess.DEVNULL, timeout=10).strip()).resolve()
+    except (subprocess.SubprocessError, OSError, ValueError):
         return None
     primary = common.parent
     return primary if primary != ROOT else None
@@ -136,9 +136,9 @@ int main(void) {
 ''')
             (out / 'start.S').write_text('.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             subprocess.run([CROSS + 'gcc', '-c', '-mcpu=cortex-a7', '-mthumb',
-                            out / 'smc.S', '-o', out / 'smc.o'], check=True)
+                            out / 'smc.S', '-o', out / 'smc.o'], check=True, timeout=60)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.sunxi_smc_config',
-                            out / 'smc.o', out / 'smc.text'], check=True)
+                            out / 'smc.o', out / 'smc.text'], check=True, timeout=60)
             code = bytearray((out / 'smc.text').read_bytes())
             self.assertEqual(len(code), 400)
             rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'smc.o'], text=True)
@@ -154,8 +154,8 @@ int main(void) {
             unwind = subprocess.check_output([CROSS + 'readelf', '--unwind', out / 'smc.o'], text=True)
             self.assertIn('0x80063faf', unwind)
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-Os', '-fno-builtin',
-                            '-Wl,-e,_start', out / 'test.c', out / 'start.S', out / 'smc.o', '-o', out / 'test'], check=True)
-            subprocess.run(['qemu-arm', out / 'test'], check=True)
+                            '-Wl,-e,_start', out / 'test.c', out / 'start.S', out / 'smc.o', '-o', out / 'test'], check=True, timeout=60)
+            subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=60)
 
 
 if __name__ == '__main__':
