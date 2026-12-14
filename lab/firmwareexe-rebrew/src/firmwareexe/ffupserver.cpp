@@ -27,67 +27,73 @@
 
 struct StatusRsp;
 
-// Canonical head types per ff_batch8_cloud_upserver.cpp (PrinterInfo
-// 0x30, PrinterStatus 0x90; ff_batch8_structs.cpp layouts). Only the
-// +0x114 notify slots are accessed in this TU; the typed head keeps
-// every offset identical (0x114 total) and names the LIBRARY-adjacent
-// pthread_mutex_t guards the canonical TU evidences.
+// Canonical head types per ff_batch8_structs.cpp (the evidenced
+// member names there: PrinterInfo keys from registerPrinter JSON
+// @0x2c7534, StatusDetail/PrinterStatus keys from status2json
+// @0x2c875c). Only the +0x114 notify slots are accessed in this TU;
+// the typed head keeps every offset identical (0x114 total) and
+// names the pthread_mutex_t guards the canonical TU evidences.
+// Name-only consolidation vs the opaque s*/i* spellings; types,
+// order, sizes unchanged (pinned by the typedef asserts below).
 struct PrinterInfo {
-    std::string s0;  // +0x00
-    std::string s1;  // +0x04
-    std::string s2;  // +0x08
-    std::string s3;  // +0x0c
-    std::string s4;  // +0x10
-    std::string s5;  // +0x14
-    std::string s6;  // +0x18
-    std::string s7;  // +0x1c
-    int i8;          // +0x20
-    int i9;          // +0x24
-    std::string s10; // +0x28
-    std::string s11; // +0x2c (sizeof = 0x30)
+    std::string registrationCode;  // +0x00
+    std::string printerName;       // +0x04
+    std::string vid;               // +0x08
+    std::string pid;               // +0x0c
+    std::string sn;                // +0x10
+    std::string mac;               // +0x14
+    std::string printerType;       // +0x18
+    std::string measure;           // +0x1c
+    int extruderCount;             // +0x20
+    int extruderSepCount;          // +0x24
+    std::string version;           // +0x28
+    std::string authToken;         // +0x2c (sizeof = 0x30)
 };
+typedef char PrinterInfo_size_must_be_0x30[sizeof(PrinterInfo) == 0x30 ? 1 : -1];
 
 struct StatusDetail {
-    std::string s0;      // +0x00
-    std::string s1;      // +0x04
-    std::string s2;      // +0x08
-    std::string s3;      // +0x0c
-    std::string s4;      // +0x10
-    std::string s5;      // +0x14
-    int i6;              // +0x18
-    int i7;              // +0x1c
-    int i8;              // +0x20
-    std::string s9;      // +0x24
-    std::string s10;     // +0x28
-    int i11;             // +0x2c
-    std::string s12;     // +0x30
-    std::string s13;     // +0x34
-    std::string s14;     // +0x38
-    std::string s15;     // +0x3c
-    int i16;             // +0x40
-    int i17;             // +0x44
-    struct Pair { int a; int b; };
-    Pair d18;            // +0x48
-    Pair d19;            // +0x50
-    int i20;             // +0x58
-    int i21;             // +0x5c
-    int i22;             // +0x60
-    int i23;             // +0x64
-    int i24;             // +0x68
-    int i25;             // +0x6c (sizeof = 0x70)
+    std::string printerName;       // +0x00
+    std::string registrationCode;  // +0x04
+    std::string firmwareVersion;   // +0x08
+    std::string printerType;       // +0x0c
+    std::string measure;           // +0x10
+    std::string ipAddress;         // +0x14
+    int door;                      // +0x18
+    int filament;                  // +0x1c
+    int cumulativeFilament;        // +0x20
+    std::string jobId;             // +0x24
+    std::string jobStatus;         // +0x28
+    int jobErrorCode;              // +0x2c
+    std::string gcodePath;         // +0x30
+    std::string gcodeName;       // +0x34
+    std::string tmpModel;          // +0x38
+    std::string support;           // +0x3c
+    int printProgress;             // +0x40
+    int duration;                  // +0x44
+    struct Pair { int curTemp; int targetTemp; };
+    Pair curTemps;                 // +0x48 (CurTemps int[2])
+    Pair targetTemps;              // +0x50 (TargetTemps int[2])
+    int platformCurTemp;           // +0x58
+    int platformTargetTemp;        // +0x5c
+    int downloadProgress;          // +0x60
+    int estimateTime;              // +0x64
+    int estimateLengthRight;       // +0x68
+    int estimateLengthLeft;        // +0x6c (sizeof = 0x70)
 };
+typedef char StatusDetail_size_must_be_0x70[sizeof(StatusDetail) == 0x70 ? 1 : -1];
 
 struct PrinterStatus {
-    std::string s0;       // +0x00
-    std::string s1;       // +0x04
-    std::string s2;       // +0x08
-    std::string s3;       // +0x0c
-    std::string s4;       // +0x10
-    int i5;               // +0x14
-    std::string s6;       // +0x18
-    StatusDetail detail;  // +0x1c (0x70)
-    std::string s7;       // +0x8c (sizeof = 0x90)
+    std::string registrationCode;  // +0x00
+    std::string sn;                // +0x04
+    std::string mac;               // +0x08
+    std::string authToken;         // +0x0c
+    std::string status;            // +0x10
+    int errorCode;                 // +0x14
+    std::string message;           // +0x18
+    StatusDetail detail;           // +0x1c (0x70)
+    std::string snapshot;          // +0x8c (sizeof = 0x90)
 };
+typedef char PrinterStatus_size_must_be_0x90[sizeof(PrinterStatus) == 0x90 ? 1 : -1];
 
 class NetworkManager;
 

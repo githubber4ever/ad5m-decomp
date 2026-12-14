@@ -26,6 +26,7 @@ class QString;
 #endif
 
 class QPushButton;
+class QToolButton;
 
 struct QMetaObject {
     const QMetaObject *superdata;
@@ -135,6 +136,9 @@ class QLabel : public QWidget {
 public:
     QString text() const;
     void setText(const QString &text);
+};
+
+class QToolButton : public QWidget {
 };
 
 class QTimer {
@@ -257,33 +261,34 @@ extern GetConfigFile *getConfigFile();
 
 struct Ui_Print {
     uint8_t pad_00[0x98];
-    QLabel *before; // +0x98 (ff_batch11_print_wifi.cpp Ui_Print::setupUi objectName)
+    QLabel *before; // +0x98 (Ui_Print::setupUi @0x148ec0 objectName "before", QLabel ctor)
     uint8_t pad_9c[0xc4 - 0x9c];
-    QLabel *status; // +0xc4 (ff_batch11_print_wifi.cpp Ui_Print::setupUi objectName)
+    QLabel *status; // +0xc4 (setupUi objectName "status", QLabel ctor)
     uint8_t pad_c8[0xd0 - 0xc8];
-    QWidget *btnExclude; // +0xd0
+    // Renamed to setupUi objectNames (uic member names); widget
+    // classes from the setupUi allocation ctor at each store
+    // (QToolButton/QLabel/QWidget PLT-resolved). Name/type-only:
+    // offsets and sizes unchanged, codegen unaffected.
+    QToolButton *exclude; // +0xd0 (was btnExclude; setupUi "exclude")
     uint8_t pad_d4[0xe8 - 0xd4];
-    // initPrintStep step widgets; canonical offsets in
-    // ff_batch10_ui_core.cpp Ui::Print (stepIcon_e8 +0xe8,
-    // stepLabel1..4 +0xf0..+0xfc, stepLine_104 +0x104).
-    QWidget *stepIcon_e8;  // +0xe8
-    uint8_t pad_ec[0x04];
-    QLabel *stepLabel1;    // +0xf0
-    QLabel *stepLabel2;    // +0xf4
-    QLabel *stepLabel3;    // +0xf8
-    QLabel *stepLabel4;    // +0xfc
-    uint8_t pad_100[0x04];
-    QWidget *stepLine_104; // +0x104
+    QToolButton *step4;     // +0xe8 (was stepIcon_e8; setupUi "step4")
+    QLabel *line;           // +0xec (was pad_ec; setupUi "line")
+    QLabel *step1_tip;      // +0xf0 (was stepLabel1)
+    QLabel *step2_tip;      // +0xf4 (was stepLabel2)
+    QLabel *step3_tip;      // +0xf8 (was stepLabel3)
+    QLabel *step4_tip;      // +0xfc (was stepLabel4)
+    QLabel *line2;          // +0x100 (was pad_100; setupUi "line2")
+    QLabel *line3;          // +0x104 (was stepLine_104; setupUi "line3")
     uint8_t pad_108[0x0c];
-    QWidget *btnLed;       // +0x114 (ff_batch10_ui_core.cpp Ui::Print)
+    QToolButton *led;       // +0x114 (was btnLed; setupUi "led")
     uint8_t pad_118[0x04];
-    QLabel *tvocLabel;     // +0x11c (ff_batch10_ui_core.cpp Ui::Print)
+    QLabel *fan;            // +0x11c (was tvocLabel; setupUi "fan")
     uint8_t pad_120[0x140 - 0x120];
-    QWidget *widgetTwo;  // +0x140 (ff_batch11_print_wifi.cpp Ui_Print::setupUi)
+    QWidget *widgetTwo;  // +0x140 (setupUi "widgetTwo", QWidget ctor)
     uint8_t pad_144[0x164 - 0x144];
-    QLabel *labelLayer;  // +0x164 (getLayerValue text() below)
+    QLabel *labelLayerTotal;  // +0x164 (was labelLayer; setupUi "labelLayerTotal")
     uint8_t pad_168[0x1b0 - 0x168];
-    QPushButton *back;   // +0x1b0 (ff_batch11_print_wifi.cpp Ui_Print::setupUi)
+    QToolButton *back;   // +0x1b0 (setupUi "back", QToolButton ctor; was QPushButton)
 };
 
 // ff_batch11_print_wifi.cpp PrintSetInfo (included Qt headers there);
@@ -442,26 +447,26 @@ void Print::doPrintStateClear(std::string state)
 void Print::initPrintStep()
 {
     m_autoCalibEveryPrint = getConfigFile()->configFile()->getAutoCalibratonEveryPrint();
-    ui->stepLabel1->setText(tr("Homing"));
-    ui->stepLabel1->setStyleSheet("font:18px;border:0px;color:#FFFFFF;font-weight:bold;");
+    ui->step1_tip->setText(tr("Homing"));
+    ui->step1_tip->setStyleSheet("font:18px;border:0px;color:#FFFFFF;font-weight:bold;");
     if (m_autoCalibEveryPrint) {
-        ui->stepLabel2->setText(tr("Calibration"));
-        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLabel3->setText(tr("Move to start position"));
-        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLabel4->setText(tr("Preheating"));
-        ui->stepLabel4->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLine_104->show();
-        ui->stepIcon_e8->show();
-        ui->stepLabel4->show();
+        ui->step2_tip->setText(tr("Calibration"));
+        ui->step2_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->step3_tip->setText(tr("Move to start position"));
+        ui->step3_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->step4_tip->setText(tr("Preheating"));
+        ui->step4_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->line3->show();
+        ui->step4->show();
+        ui->step4_tip->show();
     } else {
-        ui->stepLabel2->setText(tr("Move to start position"));
-        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLabel3->setText(tr("Preheating"));
-        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLine_104->hide();
-        ui->stepIcon_e8->hide();
-        ui->stepLabel4->hide();
+        ui->step2_tip->setText(tr("Move to start position"));
+        ui->step2_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->step3_tip->setText(tr("Preheating"));
+        ui->step3_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->line3->hide();
+        ui->step4->hide();
+        ui->step4_tip->hide();
     }
 }
 
@@ -493,7 +498,7 @@ void Print::on_dataReply_clicked()
 // SYMBOL: _ZN5Print13getLayerValueEv
 QString Print::getLayerValue()
 {
-    return ui->labelLayer->text();
+    return ui->labelLayerTotal->text();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130a44
@@ -514,9 +519,9 @@ void Print::homePrintStartSendGcode()
         ResumeDialog::instResumeDialog = 0;
     }
     if (m_exclude.size() > 1) {
-        ui->btnExclude->setVisible(true);
+        ui->exclude->setVisible(true);
     } else {
-        ui->btnExclude->setVisible(false);
+        ui->exclude->setVisible(false);
     }
     update();
 }

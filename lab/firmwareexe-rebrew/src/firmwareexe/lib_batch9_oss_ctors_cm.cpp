@@ -65,11 +65,14 @@ public:
     ObjectMetaData(const ObjectMetaData&);
 private:
     _MC<24> userMetaData_; // MetaData (upstream map 24B)
-    _MC<4> f1_;            // second half: upstream says metaData_ MetaData 24B, but stock copy ctor is 50B (2 relocs) = one 24B + one 4B member; keep sized stub, do not resize without binary evidence
+    _MC<4> metaData_;      // upstream metaData_ (MetaData). Stock copy
+                           // ctor is 50B (2 relocs) = one 24B + one 4B
+                           // member, so keep the 4B sized stub; do not
+                           // resize to upstream 24B without binary evidence
 };
 // ADDRESS: FIRMWAREEXE 0x002d7df4
 // SYMBOL: _ZN12AlibabaCloud3OSS14ObjectMetaDataC1ERKS1_
-AlibabaCloud::OSS::ObjectMetaData::ObjectMetaData(const AlibabaCloud::OSS::ObjectMetaData &other) : userMetaData_(other.userMetaData_), f1_(other.f1_) {}
+AlibabaCloud::OSS::ObjectMetaData::ObjectMetaData(const AlibabaCloud::OSS::ObjectMetaData &other) : userMetaData_(other.userMetaData_), metaData_(other.metaData_) {}
 
 class TransferProgress {
 public:

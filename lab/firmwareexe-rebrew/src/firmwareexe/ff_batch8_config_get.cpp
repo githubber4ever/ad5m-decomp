@@ -77,7 +77,7 @@ public:
             bool m_buzzerStatus;                       // +0x03a
             bool m_ledStatus;                          // +0x03b
             uint8_t m_lanModeCode_raw[4];              // +0x03c std::string slot
-            uint8_t pad_40[0x8];                       // +0x040..0x047
+            double m_extruderCalibrationValue;          // +0x040 (ff_batch9_config_str typed)
             float m_filamentCumulative;                // +0x048
             int m_nozzleTempDifferentValue;            // +0x04c
             int m_printerTotalTime;                    // +0x050
@@ -98,7 +98,7 @@ public:
             uint8_t pad_82[0x2];                       // +0x082..0x083
             int m_extruderLight;                       // +0x084
             int m_keepTempTime;                        // +0x088
-            uint8_t pad_8c[0x4];                       // +0x08c..0x08f
+            int m_offsetBuild;                         // +0x08c (getOffsetBuild raw+0x8c)
             int m_powerDelayTime;                      // +0x090
             bool m_recoverStatus;                      // +0x094
             bool m_powerStatus;                      // +0x095
@@ -112,7 +112,8 @@ public:
             bool m_checkAppFrist;                        // +0x09d
             uint8_t pad_9e[0x2];                       // +0x09e..0x09f
             float m_levelPrintPointZ;                  // +0x0a0
-            uint8_t pad_a4[0xc];                       // +0x0a4..0x0af
+            uint8_t pad_a4[0x4];                       // +0x0a4..0x0a7
+            unsigned long long m_cmdLastMsgId;         // +0x0a8 (ff_batch9_config_str typed)
             uint8_t m_generalJson_raw[0x18];           // +0x0b0
             bool m_flashCloudStatus;                   // +0x0c8
             uint8_t pad_c9[0x3];                       // +0x0c9..0x0cb
@@ -160,12 +161,34 @@ public:
             uint8_t m_webConsolePass_raw[4];           // +0x1c0 std::string slot
             uint8_t pad_1c4[0x4];                      // +0x1c4..0x1c7
             uint8_t m_webConsoleJson_raw[0x18];        // +0x1c8
-            uint8_t pad_1e0[0x88];                     // +0x1e0..0x267
+            // +0x1e0..0x267 web-console-info/user block, named per
+            // ff_batch9_config_str typed view (8B slots, offsets exact).
+            uint8_t m_info_str_1e0_raw[4];               // +0x1e0 string slot
+            uint8_t m_info_str_1e4_raw[4];               // +0x1e4 string slot
+            uint8_t m_info_str_1e8_raw[4];               // +0x1e8 string slot
+            int m_info_int_1ec[7];                       // +0x1ec..0x207
+            int m_info_int_208;                          // +0x208
+            uint8_t m_filamentConfigJson_str_20c_raw[4]; // +0x20c string slot
+            uint8_t m_filamentConfigJson_str_210_raw[4]; // +0x210 string slot
+            uint8_t m_filamentConfigJson_str_214_raw[4]; // +0x214 string slot
+            int m_platformInfo_int_218;                  // +0x218
+            uint8_t m_platformInfo_str_21c_raw[4];       // +0x21c string slot
+            int m_info_int_220;                          // +0x220
+            uint8_t m_info_str_224_raw[4];               // +0x224 string slot
+            int m_filamentType;                          // +0x228
+            uint8_t m_filament_raw[4];                   // +0x22c string slot
+            uint8_t m_filamentConfigJson_raw[0x18];      // +0x230 Json::Value slot
+            uint8_t m_userName_raw[4];                   // +0x248 string slot
+            uint8_t m_userImage_raw[4];                  // +0x24c string slot
+            uint8_t m_appUserInfoJson_raw[0x18];         // +0x250 Json::Value slot
             uint8_t m_platformAppUrl_raw[4];           // +0x268 std::string slot
             uint8_t m_platformHealthxUrl_raw[4];       // +0x26c std::string slot
             uint8_t m_platformBootstrapUrl_raw[4];     // +0x270 std::string slot
             uint8_t m_platformAppUrlCopy_raw[4];       // +0x274 std::string slot
-            uint8_t pad_278[0x10];                     // +0x278..0x287
+            uint8_t m_mqttDomain_raw[4];                 // +0x278 (region_domains s1 mqtt_domain)
+            uint8_t m_ossDomain_raw[4];                  // +0x27c (s2 oss_domain)
+            uint8_t m_cdnDomain_raw[4];                  // +0x280 (s3 cdn_domain)
+            uint8_t m_apiDomain_raw[4];                  // +0x284 (s4 api_domain)
             long long m_lastDomainSyncMs;              // +0x288
             uint8_t m_platformJson_raw[0x18];          // +0x290
             bool m_updateTestEnv;                      // +0x2a8
