@@ -78,7 +78,9 @@ public:
 // slot0 metaObject 0x26d788, slot1 qt_metacast 0x26d7b4, slot2
 // qt_metacall 0x26d7e0, slot3 D1 0x1973ac, slot4 D0 0x197554):
 // metaObject/qt_metacast precede qt_metacall. TI _ZTI16GuiderPrintState
-// @0x3e1348 12B base _ZTI7QDialog @0x6a17f0; SMO
+// @0x3e1348 12B = {__si_class_type_info vtable address-point 0x6a1508,
+// _ZTS16GuiderPrintState @0x3e1334 19B "16GuiderPrintState", base
+// _ZTI7QDialog @0x6a17f0 .bss 12B}; SMO
 // _ZN16GuiderPrintState16staticMetaObjectE @0x3e1288 16B (super
 // _ZN7QDialog16staticMetaObjectE @0x6a14c8, stringdata @0x3e1298 56B,
 // qt_meta_data @0x3e12d0 100B: 2 methods, 0 signals -- matches

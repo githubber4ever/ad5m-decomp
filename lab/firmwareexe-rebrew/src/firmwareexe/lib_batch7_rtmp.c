@@ -42,9 +42,19 @@ typedef struct AMFObject {
     struct AMFObjectProperty *o_props;
 } AMFObject;
 
+/* Upstream amf.h AMFDataType (canonical spelling in amf.c TU);
+ * p_type was untyped int here (same 4B slot, codegen-neutral). */
+typedef enum {
+    AMF_NUMBER = 0, AMF_BOOLEAN, AMF_STRING, AMF_OBJECT,
+    AMF_MOVIECLIP, AMF_NULL, AMF_UNDEFINED, AMF_REFERENCE, AMF_ECMA_ARRAY,
+    AMF_OBJECT_END, AMF_STRICT_ARRAY, AMF_DATE, AMF_LONG_STRING,
+    AMF_UNSUPPORTED, AMF_RECORDSET, AMF_XML_DOC, AMF_TYPED_OBJECT,
+    AMF_AVMPLUS, AMF_INVALID = 0xff
+} AMFDataType;
+
 typedef struct AMFObjectProperty {
     AVal p_name;
-    int p_type;
+    AMFDataType p_type;
     union {
         double p_number;
         AVal p_aval;
@@ -62,7 +72,7 @@ typedef struct RTMPPacket {
     int32_t m_nInfoField2;
     uint32_t m_nBodySize;
     uint32_t m_nBytesRead;
-    void *m_chunk;
+    struct RTMPChunk *m_chunk; /* upstream RTMPChunk* (was void*, same 4B slot) */
     char *m_body;
 } RTMPPacket;
 
@@ -107,6 +117,13 @@ typedef struct RTMPChunk {
     char *c_chunk;                  // +0x08
     char c_header[18];              // +0x0c (RTMP_MAX_HEADER_SIZE)
 } RTMPChunk;
+
+/* Upstream rtmp.h RTMP_METHOD (12B {AVal name; int num;}); m_methodCalls
+ * and AV_erase's first arg were void* here (same 4B pointer slot). */
+typedef struct RTMP_METHOD {
+    AVal name;
+    int num;
+} RTMP_METHOD;
 
 typedef struct RTMP_READ {
     char *buf;                  // +0x00
@@ -160,7 +177,7 @@ typedef struct RTMP_LNK {
     void *rc4keyOut;     // +0xac
     uint32_t SWFSize;    // +0xb0
     uint8_t SWFHash[32]; // +0xb4 (RTMP_SWF_HASHLEN)
-    uint8_t SWFVerificationResponse[42]; // +0xd4 (32+10)
+    char SWFVerificationResponse[42]; // +0xd4 upstream char[32+10] (RTMP_SWF_HASHLEN+10)
 } RTMP_LNK;
 
 typedef struct RTMP {
@@ -183,7 +200,7 @@ typedef struct RTMP {
     uint8_t m_bSendCounter;     // +0x37
     int m_numInvokes;           // +0x38
     int m_numCalls;             // +0x3c
-    void *m_methodCalls;        // +0x40 (upstream RTMP_METHOD*)
+    RTMP_METHOD *m_methodCalls; // +0x40 (upstream RTMP_METHOD*)
     int m_channelsAllocatedIn;  // +0x44
     int m_channelsAllocatedOut; // +0x48
     RTMPPacket **m_vecChannelsIn;  // +0x4c
@@ -275,11 +292,9 @@ int RTMP_ctrlC;
 extern void SSL_CTX_free(void *ctx);
 extern int SSL_write(void *ssl, const char *buf, int len);
 extern int RTMP_SendCtrl(RTMP *r, short nType, unsigned int nObject, unsigned int nTime);
-/* Upstream rtmp.c: `static void AV_erase(...)` (LOCAL @0x24b03c
- * 104B .text sec13); first arg is RTMP_METHOD* upstream
- * (rtmp.h:231 {AVal name; int num;}, 12B) -- void* here is
- * codegen-identical (pointer), name kept for DropRequest call. */
-static void AV_erase(void *vals, int *num, int i, int freeit);
+/* Upstream rtmp.c: `static void AV_erase(RTMP_METHOD*, ...)`
+ * (LOCAL @0x24b03c 104B .text sec13; rtmp.h RTMP_METHOD 12B). */
+static void AV_erase(RTMP_METHOD *vals, int *num, int i, int freeit);
 extern int RTMP_SendCreateStream(RTMP *r);
 extern int RTMP_ConnectStream(RTMP *r, int seekTime);
 extern int RTMP_SendPause(RTMP *r, int DoPause, int dTime);
