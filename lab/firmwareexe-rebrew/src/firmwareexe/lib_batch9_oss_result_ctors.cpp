@@ -7,11 +7,17 @@
 
 // TU layout: library (AlibabaCloud OSS) Result ctors, -O0
 // -std=gnu++11 -fno-exceptions per rebrew-functions.toml (78 bindings;
-// no -ffunction-sections, no -fPIC) batch TU; class declarations in
-// first-definition VA order (see below), bodies in strict VA order
-// 0x00356828..0x00371704. Declarations precede bodies, so declaration
-// order does not affect codegen; keeping it VA-ordered makes the
-// file read as one class-owned TU instead of alphabetical blocks.
+// no -ffunction-sections, no -fPIC) class-owned TU (consolidated:
+// one TU for the whole Result family, not split by overload kind);
+// class declarations in first-definition VA order (see below),
+// bodies in strict VA order 0x00356828..0x00371704. Declarations
+// precede bodies, so declaration order does not affect codegen;
+// keeping it VA-ordered makes the file read as one class-owned TU
+// instead of alphabetical blocks. Clusters by base (banner below):
+// OssResult-derived bucket/object/list results, then
+// OssObjectResult-derived object results interleaved in VA order
+// (GetObjectAcl/Tagging, CopyObject, CompleteMultipartUpload,
+// UploadPartCopy) -- VA order preserved, banners only.
 // Every definition below is tagged LIBRARY in rebrew-functions.toml
 // (aliyun-oss-cpp-sdk, third_party/aliyun-oss-cpp-sdk) -- none
 // are first-party FlashForge FUNCTIONs. Do not merge across
@@ -32,7 +38,7 @@ namespace OSS {
 // 12B sec15, base _ZTI...9OssResultE; _ZTV @0x3c04a8 16B sec15 =
 // hdr{0,_ZTI} + D1@0x1d0cbc/D0@0x1d0ddc). Every Result below derives
 // from one of them (16B _ZTV sec22/15, 12B _ZTI, _ZTI word2 = base
-// _ZTI -- symtab-verified for all 41 derived Result classes below
+// _ZTI -- symtab-verified for all 40 derived Result classes below
 // incl. OssObjectResult itself, ZTI base = _ZTI...9OssResultE);
 // declaring them here (default ctor + virtual dtor declared-only,
 // defined in def_pic/dtors_pic TUs) keeps delegating-ctor codegen
@@ -400,6 +406,14 @@ public:
 // C-array typedef; no code emitted.
 typedef char oss_assert_ossresult_size[(sizeof(OssResult) == 0x0c) ? 1 : -1];
 typedef char oss_assert_ossobjectresult_size[(sizeof(OssObjectResult) == 0x10) ? 1 : -1];
+
+// --- bodies: string + shared_ptr<string> delegating ctors, VA order ---
+// 78 ADDRESS anchors = 40 derived classes with bodies here
+// (38 x string+shared_ptr pairs = 76, plus string-only
+// CompleteMultipartUploadResult and UploadPartCopyResult = 2;
+// OssResult/OssObjectResult bases have no bodies in this TU).
+// Default ctors + operator=(string) stay declared-only here
+// (def_pic / dtors_pic TUs, -fPIC -- do not merge across flag sets).
 
 // ADDRESS: FIRMWAREEXE 0x00356828
 // SYMBOL: _ZN12AlibabaCloud3OSS17ListBucketsResultC1ERKSs

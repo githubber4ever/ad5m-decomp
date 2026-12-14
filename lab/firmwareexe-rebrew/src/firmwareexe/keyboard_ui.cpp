@@ -5,16 +5,18 @@
 // TU layout: first-party FlashForge Keyboard UI (Qt 4.8.6
 // widget slots), FUNCTION not LIBRARY. VA-ordered slots
 // 0x000e538c..; keep declaration order (vtable/layout pinned).
-// Class-owned TU: this file holds Keyboard widget slots
-// 0x000e538c..0x000e5844 plus this class's moc methods
-// (metaObject/sendData/backDialog/qt_metacall,
-// 0x0026a288..0x0026a47c). Sibling Keyboard bodies
+// Class-owned TU (consolidated): 19 bound functions in VA order --
+// widget slots 0x000e538c..0x000e5844 (15 bodies) then this class's
+// moc methods (metaObject/sendData/backDialog/qt_metacall,
+// 0x0026a288..0x0026a47c; 4 bodies, grouped under the moc banner
+// below; qt_metacast stays in moc_metacast.cpp, see layout note).
+// Sibling Keyboard bodies
 // (displayMode, on_toolButton_del_pressed, slot_*,
 // on_toolButton_*_clicked, ctor/dtor/Enter/get_key_letter)
 // live in ff_batch11_kb_temp.cpp / ff_batch11_dialogs.cpp
 // under real Qt headers + -ffunction-sections; those siblings
 // cannot merge into this stub-Qt TU without changing
-// codegen for the 17 bound RELOC functions here, so the
+// codegen for the 19 bound RELOC functions here, so the
 // split stays and only the layout contract is shared
 // (see Keyboard layout note below).
 
@@ -431,6 +433,10 @@ void Keyboard::on_back2_clicked()
     backDialog();
     close();
 }
+
+// --- moc: Keyboard meta-object methods (VA 0x0026a288..0x0026a47c) ---
+// Grouped here so this class-owned TU reads as slots + moc; VA order
+// preserved (qt_metacast 0x0026a450 stays in moc_metacast.cpp).
 
 // ADDRESS: FIRMWAREEXE 0x0026a288
 // SYMBOL: _ZNK8Keyboard10metaObjectEv

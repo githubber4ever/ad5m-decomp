@@ -1,5 +1,7 @@
 // TU layout: ffupserver::UpdateServer wrapper (pImpl forwarder),
-// -O0 -std=gnu++11, VA-contiguous 0x002cb160-0x002cb294. Class-owned
+// -O0 -std=gnu++11, VA-contiguous 0x002cb160-0x002cb294 (8 bound
+// bodies, .symtab-verified: C1/C2 alias @0x2cb161, D1/D2 @0x2cb1a5,
+// then setErrorCB..stopDownload in VA order). Class-owned
 // counterpart to ffupserver.cpp (UpdateServerImpl::stopDownload
 // 0x002ce630 et al.): those Impl bodies live in ff_batch8/9/10_o0_*
 // TUs with fuller UpdateServerImpl layouts; this TU only forwards
@@ -24,6 +26,10 @@ enum PackageType {
     PKG_SOFTWARE = 3
 };
 
+// Canonical PackageUpdateInfo (ff_batch10_o0_sdk2.cpp, 0x18B):
+// declared-only here (complete type stays in Impl TUs); forward
+// declaration suffices -- this TU only forwards references through
+// shared_ptr<UpdateServerImpl>, so no UpdateServer codegen changes.
 struct PackageUpdateInfo;
 struct PkgVersionInfo {
     PackageType type;   // +0x00 (CheckParam C1 @0x2cf008: no ctor call
@@ -94,8 +100,7 @@ public:
     bool m_stopDownload;                                                    // +0xe0
     bool m_checking;                                                        // +0xe1 (ctor @0x2cb548)
     bool m_isTestServer;                                                    // +0xe2 (ctor @0x2cb548)
-    uint8_t m_reservedE3[1];                                                // +0xe3 alignment to attr @+0xe4
-    pthread_attr_t m_threadAttr;                                            // +0xe4
+    pthread_attr_t m_threadAttr;                                            // +0xe4 (implicit 1B pad @+0xe3 to 4B alignment, as canonical ff_batch10_o0_sdk2.cpp)
 
     UpdateServerImpl(int a, bool b);
     void setErrorCB(const std::function<void(int, const std::string &)> &cb);
