@@ -120,6 +120,8 @@ class BGRCanvas:
         self.buf = bytearray(row * HEIGHT)
 
     def fill_rect(self, x: int, y: int, w: int, h: int, rgb: RGB) -> None:
+        if not all(type(v) is int for v in (x, y, w, h)):
+            raise ValueError(f"fill_rect geometry must be ints, got x={x!r} y={y!r} w={w!r} h={h!r}")
         if w < 0 or h < 0:
             raise ValueError(f"fill_rect size must be non-negative, got {w}x{h}")
         _check_rgb(rgb, "fill_rect rgb")
@@ -138,6 +140,10 @@ class BGRCanvas:
             self.buf[base + start_col : base + end_col] = span
 
     def draw_text_centered(self, text: str, center_y: int, scale: int, rgb: RGB) -> None:
+        if type(center_y) is not int or type(scale) is not int:
+            raise ValueError(
+                f"draw_text_centered center_y/scale must be ints, got center_y={center_y!r} scale={scale!r}"
+            )
         if scale <= 0:
             raise ValueError(f"scale must be positive, got {scale}")
         up = text.upper()

@@ -52,8 +52,9 @@ FLAGS = ['-O2', '-marm', '-march=armv7-a', '-mtune=cortex-a9', '-ffreestanding',
          '-fno-builtin', '-fno-unwind-tables', '-ffunction-sections']
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
-                     'pinned Linaro 5.3.1 (vendor/toolchains or build/toolchains) and qemu-arm required')
+@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which(CROSS + 'objcopy')
+                     and shutil.which('qemu-arm'),
+                     'pinned Linaro 5.3.1 gcc+objcopy (vendor/toolchains or build/toolchains) and qemu-arm required')
 class StandbyMemoryTests(unittest.TestCase):
     def test_original_bytes_master_masks_and_checksum_edges(self):
         with tempfile.TemporaryDirectory() as folder:
