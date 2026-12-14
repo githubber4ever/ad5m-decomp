@@ -8,12 +8,14 @@
 // TU boundary (consolidation review): single original librtmp amf.c
 // TU (STT_FILE amf.c; verified nm -S VA run 0x2488a8..0x249afc).
 // VA-ordered bodies: 21 ADDRESS-anchored file=-bound rows;
-// 23 further upstream amf.c bodies below are unanchored LIBRARY
+// 20 further upstream amf.c bodies below are unanchored LIBRARY
 // twins (sourceless kind="LIBRARY" rows in rebrew-functions.toml,
 // already counted RELOC -- `rebrew match-lib --source-dir
 // third_party/rtmpdump/librtmp/amf.c` -O2 -DUSE_OPENSSL matches all 44).
-// AMFProp_GetBoolean/AMF_Dump/AMF3CD_AddProp stay anchored only in
-// lib_batch7_rtmp.c (out of this lane's writable scope).
+// AMFProp_GetBoolean/AMF_Dump/AMF3CD_AddProp (the remaining 3 of
+// the 44 upstream bodies; declared/called here, not defined here)
+// stay anchored only in lib_batch7_rtmp.c (out of this lane's
+// writable scope).
 // Project-default -O2 C flags, never merge with -O0/-O2 C++ batches.
 // RTMP_Log declared inline (upstream log.h pulls rtmp_sys.h);
 // levels ERROR=1/DEBUG=4 per log.h.
@@ -201,7 +203,7 @@ char *AMF_EncodeInt32(char *output, char *outend, int nVal)
     return output + 4;
 }
 
-// LIBRARY twin AMF_EncodeString @0x002489b4: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c -- proven duplicate, not missing binding (qrencode/tinyxml2 twin convention). No ADDRESS anchor: same as other 14 amf twins in this TU.
+// LIBRARY twin AMF_EncodeString @0x002489b4: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c -- proven duplicate, not missing binding (qrencode/tinyxml2 twin convention). No ADDRESS anchor: same as other 19 amf twins in this TU.
 char *AMF_EncodeString(char *output, char *outend, const AVal *bv)
 {
     if ((bv->av_len < 65536 && output + 1 + 2 + bv->av_len > outend) ||
