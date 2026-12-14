@@ -163,7 +163,7 @@
   <rect x="708" y="276" width="504" height="74" rx="7" fill="#261812" stroke="#f59e0b" stroke-width="1.1"/>
   <text x="718.0" y="295.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#fbbf24" text-anchor="start">Extruder Board (ttyS1 · 64-KiB IAP)</text>
   <text x="1202.0" y="294.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#fbbf24" text-anchor="end">App VTOR = 0x08010000</text>
-  <text x="718.0" y="315.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#fbbf24" text-anchor="start">0x08000000..0x0800FFFF  64-KiB IAP (Drop-in + 9.4 KiB SWD dump)</text>
+  <text x="718.0" y="315.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#4ade80" text-anchor="start">0x08000000..0x0800FFFF  64-KiB IAP (63/63 C 100% + GCC drop-in)</text>
   <text x="718.0" y="333.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#4ade80" text-anchor="start">0x08010000..0x08018347  Eboard-20231012.hex (33.6 KiB · 100.00%)</text>
   <rect x="696" y="376" width="528" height="104" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
   <text x="708.0" y="398.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#818cf8" text-anchor="start">2. Internal SRAM (128 KiB)</text>

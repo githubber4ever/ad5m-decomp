@@ -1,0 +1,1609 @@
+format = 3
+
+["IAP.0x08001698"]
+size = 64
+status = "EXACT"
+similarity = 100.0
+updated_by = "test"
+updated_at = "2026-12-14T07:37:19+00:00"
+
+["IAP.0x08001698".verification]
+source_hash = "38905ba8bc4aac954c96f6b171a02ca5e838b2bbd9d2405b1b8c9f25de449d7b"
+reference_hash = "49419f1ed4bd2aefecf30a36efd244723cbb9256c1a22083906c825c6bdad284"
+reference_size = "64"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8001698"
+context_hash = ""
+defines = "(none)"
+input_hash = "83ede6ad4b3e450deb22b894a23e55308bad289f028b255cc35fa091547bdaae"
+aligned_pairs = 24
+target_instructions = 24
+candidate_instructions = 24
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:23+00:00"
+
+[["IAP.0x08001698".status_history]]
+old_status = "STUB"
+new_status = "EXACT"
+changed_at = "2026-12-14T07:37:19.979403+00:00"
+updated_by = "test"
+
+["IAP.0x080007fc"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:50+00:00"
+size = 18
+similarity = 100.0
+
+[["IAP.0x080007fc".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.397401+00:00"
+updated_by = "verify"
+
+[["IAP.0x080007fc".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:17.835421+00:00"
+updated_by = "test"
+
+[["IAP.0x080007fc".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:45:50.279436+00:00"
+updated_by = "test"
+["IAP.0x080007fc".verification]
+source_hash = "a3ba32375262ff1355c9f63ead98032b94f6b18bb7714bbddcdfeca9c0cfe590"
+reference_hash = "3469acb3f0ee7b27e95e579b52fba53f650ec411f0ea43a89d624e4c413f44bb"
+reference_size = "18"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x80007fc"
+context_hash = ""
+defines = "(none)"
+input_hash = "de02569e8e090dffede07c4ccad1a286ec50949c2ae2e7d6c318093b76b58e01"
+aligned_pairs = 7
+target_instructions = 7
+candidate_instructions = 7
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:18+00:00"
+["IAP.0x08000814"]
+status = "EXACT"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:12+00:00"
+size = 4
+similarity = 100.0
+
+[["IAP.0x08000814".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.399986+00:00"
+updated_by = "verify"
+
+[["IAP.0x08000814".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "EXACT"
+changed_at = "2026-12-14T07:45:12.725383+00:00"
+updated_by = "test"
+["IAP.0x08000814".verification]
+source_hash = "5d3afe296827d356c49f416051cc1e810b8d183437b1155076132cc3345b28c2"
+reference_hash = "1ad264722eee7cc1c601f59207a3b2d540fb4f0dc37c5413eaa452710a5042c0"
+reference_size = "4"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000814"
+context_hash = ""
+defines = "(none)"
+input_hash = "af55d9db5332fec47d2dcb90751c2d3b9d5f9bfc21bb3463834004fafe5e3afc"
+aligned_pairs = 2
+target_instructions = 2
+candidate_instructions = 2
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:34+00:00"
+["IAP.0x08000818"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:50+00:00"
+size = 18
+similarity = 100.0
+
+[["IAP.0x08000818".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.402577+00:00"
+updated_by = "verify"
+
+[["IAP.0x08000818".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:17.836759+00:00"
+updated_by = "test"
+
+[["IAP.0x08000818".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:45:50.280909+00:00"
+updated_by = "test"
+["IAP.0x08000818".verification]
+source_hash = "a3ba32375262ff1355c9f63ead98032b94f6b18bb7714bbddcdfeca9c0cfe590"
+reference_hash = "c1df425d780def4d3deb5cc6f477a8d60bb6232b72ff799d2f7c3a9be6a79431"
+reference_size = "18"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000818"
+context_hash = ""
+defines = "(none)"
+input_hash = "46764d1b987698de7432e780c2db6b744cc5909ce0e1de0c724d841763378a97"
+aligned_pairs = 7
+target_instructions = 7
+candidate_instructions = 7
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:18+00:00"
+["IAP.0x08000830"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:45+00:00"
+size = 30
+similarity = 100.0
+
+[["IAP.0x08000830".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.404873+00:00"
+updated_by = "verify"
+
+[["IAP.0x08000830".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:12.726784+00:00"
+updated_by = "test"
+
+[["IAP.0x08000830".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:45:45.284275+00:00"
+updated_by = "test"
+["IAP.0x08000830".verification]
+source_hash = "5d3afe296827d356c49f416051cc1e810b8d183437b1155076132cc3345b28c2"
+reference_hash = "434202ed6a3440ebac3cdb78e59bc4c3db6ddf0f5081cf0861c2b526c6faf58d"
+reference_size = "30"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000830"
+context_hash = ""
+defines = "(none)"
+input_hash = "edfdd5b6a3ff1b48b4b57d60e6b7283403b3b05d72b4e4c7a7ca16511b29269c"
+aligned_pairs = 12
+target_instructions = 12
+candidate_instructions = 12
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:34+00:00"
+["IAP.0x08000858"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:45+00:00"
+size = 26
+similarity = 100.0
+
+[["IAP.0x08000858".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.407171+00:00"
+updated_by = "verify"
+
+[["IAP.0x08000858".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:12.727903+00:00"
+updated_by = "test"
+
+[["IAP.0x08000858".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:45:45.285708+00:00"
+updated_by = "test"
+["IAP.0x08000858".verification]
+source_hash = "5d3afe296827d356c49f416051cc1e810b8d183437b1155076132cc3345b28c2"
+reference_hash = "60d50a40b0f0c208fdbfd9a5cbcfa84b77b6bcd45eca00cd2c8402383a613f5c"
+reference_size = "26"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000858"
+context_hash = ""
+defines = "(none)"
+input_hash = "3935f917d52c9049c95d06cf4b5e426a23baadea596d6acbf85a4e0c2b14f355"
+aligned_pairs = 9
+target_instructions = 9
+candidate_instructions = 9
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:34+00:00"
+["IAP.0x08000abc"]
+status = "EXACT"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:45+00:00"
+size = 2
+similarity = 100.0
+
+[["IAP.0x08000abc".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.409408+00:00"
+updated_by = "verify"
+
+[["IAP.0x08000abc".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:12.728945+00:00"
+updated_by = "test"
+
+[["IAP.0x08000abc".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "EXACT"
+changed_at = "2026-12-14T07:45:45.286985+00:00"
+updated_by = "test"
+["IAP.0x08000abc".verification]
+source_hash = "5d3afe296827d356c49f416051cc1e810b8d183437b1155076132cc3345b28c2"
+reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+reference_size = "2"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000abc"
+context_hash = ""
+defines = "(none)"
+input_hash = "16597ed1522ce6e33f5129e5e6840ffe76911089565d6edce062a0729e1cd471"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:34+00:00"
+["IAP.0x08000d38"]
+status = "EXACT"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:12+00:00"
+size = 4
+similarity = 100.0
+
+[["IAP.0x08000d38".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.411760+00:00"
+updated_by = "verify"
+
+[["IAP.0x08000d38".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "EXACT"
+changed_at = "2026-12-14T07:45:12.730051+00:00"
+updated_by = "test"
+["IAP.0x08000d38".verification]
+source_hash = "5d3afe296827d356c49f416051cc1e810b8d183437b1155076132cc3345b28c2"
+reference_hash = "1ad264722eee7cc1c601f59207a3b2d540fb4f0dc37c5413eaa452710a5042c0"
+reference_size = "4"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000d38"
+context_hash = ""
+defines = "(none)"
+input_hash = "77e3107aabc7260291a2a97d30e026832664ec61acd2e994d7f84e09ba1f978a"
+aligned_pairs = 2
+target_instructions = 2
+candidate_instructions = 2
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:34+00:00"
+["IAP.0x08000d3c"]
+status = "EXACT"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:12+00:00"
+size = 4
+similarity = 100.0
+
+[["IAP.0x08000d3c".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.414097+00:00"
+updated_by = "verify"
+
+[["IAP.0x08000d3c".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "EXACT"
+changed_at = "2026-12-14T07:45:12.731124+00:00"
+updated_by = "test"
+["IAP.0x08000d3c".verification]
+source_hash = "5d3afe296827d356c49f416051cc1e810b8d183437b1155076132cc3345b28c2"
+reference_hash = "1ad264722eee7cc1c601f59207a3b2d540fb4f0dc37c5413eaa452710a5042c0"
+reference_size = "4"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000d3c"
+context_hash = ""
+defines = "(none)"
+input_hash = "cd57bf09dc0ad244794b6a873e188a5ef5ae1c62be1f8e20ad28dfa362e86845"
+aligned_pairs = 2
+target_instructions = 2
+candidate_instructions = 2
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:34+00:00"
+["IAP.0x08000d40"]
+status = "EXACT"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:45+00:00"
+size = 2
+similarity = 100.0
+
+[["IAP.0x08000d40".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.417244+00:00"
+updated_by = "verify"
+
+[["IAP.0x08000d40".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:12.732205+00:00"
+updated_by = "test"
+
+[["IAP.0x08000d40".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "EXACT"
+changed_at = "2026-12-14T07:45:45.288319+00:00"
+updated_by = "test"
+["IAP.0x08000d40".verification]
+source_hash = "5d3afe296827d356c49f416051cc1e810b8d183437b1155076132cc3345b28c2"
+reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+reference_size = "2"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000d40"
+context_hash = ""
+defines = "(none)"
+input_hash = "6c5440c750cf81cb5037c05dd230c54ac28f29ce729afadcfb105481dc4d2f86"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:34+00:00"
+["IAP.0x08000f34"]
+status = "EXACT"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:45+00:00"
+size = 2
+similarity = 100.0
+
+[["IAP.0x08000f34".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.419705+00:00"
+updated_by = "verify"
+
+[["IAP.0x08000f34".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:12.733262+00:00"
+updated_by = "test"
+
+[["IAP.0x08000f34".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "EXACT"
+changed_at = "2026-12-14T07:45:45.289456+00:00"
+updated_by = "test"
+["IAP.0x08000f34".verification]
+source_hash = "5d3afe296827d356c49f416051cc1e810b8d183437b1155076132cc3345b28c2"
+reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+reference_size = "2"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000f34"
+context_hash = ""
+defines = "(none)"
+input_hash = "93a9dff4d299ad430b3e3df63da05b3ff5da5d19d2332e7871ab688fd1627e31"
+aligned_pairs = 1
+target_instructions = 1
+candidate_instructions = 1
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:34+00:00"
+["IAP.0x08001010"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:12+00:00"
+size = 8
+similarity = 100.0
+
+[["IAP.0x08001010".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.422226+00:00"
+updated_by = "verify"
+
+[["IAP.0x08001010".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:45:12.734364+00:00"
+updated_by = "test"
+["IAP.0x08001010".verification]
+source_hash = "5d3afe296827d356c49f416051cc1e810b8d183437b1155076132cc3345b28c2"
+reference_hash = "0aba6ec1919b32ebbbadeb41e4819e36cf1ff8989f5366e9399859dfa8436bd3"
+reference_size = "8"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8001010"
+context_hash = ""
+defines = "(none)"
+input_hash = "af0c2a88c48ce3822362fbc31572665ca9ecdf0d35c687b6a7279b8a3dca2747"
+aligned_pairs = 3
+target_instructions = 3
+candidate_instructions = 3
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:34+00:00"
+["IAP.0x08001018"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:51:03+00:00"
+size = 104
+similarity = 100.0
+
+[["IAP.0x08001018".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.424516+00:00"
+updated_by = "verify"
+
+[["IAP.0x08001018".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:17.837940+00:00"
+updated_by = "test"
+
+[["IAP.0x08001018".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:51:03.774563+00:00"
+updated_by = "test"
+["IAP.0x08001018".verification]
+source_hash = "a3ba32375262ff1355c9f63ead98032b94f6b18bb7714bbddcdfeca9c0cfe590"
+reference_hash = "6d31dc5fc71092484e6af5096724350b8db1d015ab63e094081b0fc81190d8f5"
+reference_size = "104"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8001018"
+context_hash = ""
+defines = "(none)"
+input_hash = "bdec361e4f66adab1eb785b0aa071f053fc51e7b3f3cc605d4bde7cbbd36f0c2"
+aligned_pairs = 49
+target_instructions = 49
+candidate_instructions = 49
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:18+00:00"
+["IAP.0x08001144"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:45+00:00"
+size = 22
+similarity = 100.0
+
+[["IAP.0x08001144".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.426856+00:00"
+updated_by = "verify"
+
+[["IAP.0x08001144".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:12.735443+00:00"
+updated_by = "test"
+
+[["IAP.0x08001144".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:45:45.290808+00:00"
+updated_by = "test"
+["IAP.0x08001144".verification]
+source_hash = "5d3afe296827d356c49f416051cc1e810b8d183437b1155076132cc3345b28c2"
+reference_hash = "cd7a8bdf630aebffc8d511d4c605d0f9f3908a9083e50211cf0f2e9ea6621749"
+reference_size = "22"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8001144"
+context_hash = ""
+defines = "(none)"
+input_hash = "687cfa85d57e3b06657106347d11cf1b6e718cd4941d204202462bc98056a509"
+aligned_pairs = 9
+target_instructions = 9
+candidate_instructions = 9
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:34+00:00"
+["IAP.0x08001160"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:45+00:00"
+size = 22
+similarity = 100.0
+
+[["IAP.0x08001160".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.429082+00:00"
+updated_by = "verify"
+
+[["IAP.0x08001160".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:12.736484+00:00"
+updated_by = "test"
+
+[["IAP.0x08001160".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:45:45.291944+00:00"
+updated_by = "test"
+["IAP.0x08001160".verification]
+source_hash = "5d3afe296827d356c49f416051cc1e810b8d183437b1155076132cc3345b28c2"
+reference_hash = "6fa81855da75564e2be7e6a94b8f4086a214d4de255bbc52dd2da373773f0a37"
+reference_size = "22"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8001160"
+context_hash = ""
+defines = "(none)"
+input_hash = "9a07a681025be015f3eb4f3f313a891782413b85e2379eb3ea96f32f31679070"
+aligned_pairs = 9
+target_instructions = 9
+candidate_instructions = 9
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:34+00:00"
+["IAP.0x080011a8"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:45+00:00"
+size = 290
+similarity = 100.0
+
+[["IAP.0x080011a8".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.431392+00:00"
+updated_by = "verify"
+
+[["IAP.0x080011a8".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:12.737530+00:00"
+updated_by = "test"
+
+[["IAP.0x080011a8".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:45:45.293084+00:00"
+updated_by = "test"
+["IAP.0x080011a8".verification]
+source_hash = "5d3afe296827d356c49f416051cc1e810b8d183437b1155076132cc3345b28c2"
+reference_hash = "7a4c34f5e0af0c1ec316ba611c5e778b60d2ee20c60cd26ec4b1a85fb9f7598a"
+reference_size = "290"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x80011a8"
+context_hash = ""
+defines = "(none)"
+input_hash = "6cb457a9fe53a0e6788c528e6c97e93cfac2fc8e8e18ae14673a234807f3dedd"
+aligned_pairs = 127
+target_instructions = 127
+candidate_instructions = 127
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:34+00:00"
+["IAP.0x08001494"]
+status = "EXACT"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:12+00:00"
+size = 4
+similarity = 100.0
+
+[["IAP.0x08001494".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.433652+00:00"
+updated_by = "verify"
+
+[["IAP.0x08001494".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "EXACT"
+changed_at = "2026-12-14T07:45:12.738625+00:00"
+updated_by = "test"
+["IAP.0x08001494".verification]
+source_hash = "5d3afe296827d356c49f416051cc1e810b8d183437b1155076132cc3345b28c2"
+reference_hash = "1ad264722eee7cc1c601f59207a3b2d540fb4f0dc37c5413eaa452710a5042c0"
+reference_size = "4"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8001494"
+context_hash = ""
+defines = "(none)"
+input_hash = "4384c97c1e4d1511a1e0672411edeb23cb1063722f78eadabc6b5459f45da1fb"
+aligned_pairs = 2
+target_instructions = 2
+candidate_instructions = 2
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:34+00:00"
+["IAP.0x08001498"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:50+00:00"
+size = 188
+similarity = 100.0
+
+[["IAP.0x08001498".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.436005+00:00"
+updated_by = "verify"
+
+[["IAP.0x08001498".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:17.839076+00:00"
+updated_by = "test"
+
+[["IAP.0x08001498".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:45:50.282945+00:00"
+updated_by = "test"
+["IAP.0x08001498".verification]
+source_hash = "a3ba32375262ff1355c9f63ead98032b94f6b18bb7714bbddcdfeca9c0cfe590"
+reference_hash = "fd62ba94e0a7c770d7da5c7ae3ab32d146cecbeb239d9a0daf5a8d80a1a64bfe"
+reference_size = "188"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8001498"
+context_hash = ""
+defines = "(none)"
+input_hash = "ef020bd73cf8966e80326cb54ce138754933caf032d53bd7c752a4978ec5c1e0"
+aligned_pairs = 81
+target_instructions = 81
+candidate_instructions = 81
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:18+00:00"
+["IAP.0x08001564"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:51:03+00:00"
+size = 270
+similarity = 100.0
+
+[["IAP.0x08001564".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.438287+00:00"
+updated_by = "verify"
+
+[["IAP.0x08001564".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:17.840132+00:00"
+updated_by = "test"
+
+[["IAP.0x08001564".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:51:03.776501+00:00"
+updated_by = "test"
+["IAP.0x08001564".verification]
+source_hash = "a3ba32375262ff1355c9f63ead98032b94f6b18bb7714bbddcdfeca9c0cfe590"
+reference_hash = "d7e88ac7a618e35adea14f5895c06cb7e9c8efc91e2fcbc5142f600e27c88ecc"
+reference_size = "270"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8001564"
+context_hash = ""
+defines = "(none)"
+input_hash = "a2679e61ba33718d6d71960ceb3c1073f09d9fcd0f4bbeec8ffbb5011943733a"
+aligned_pairs = 91
+target_instructions = 91
+candidate_instructions = 91
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:18+00:00"
+["IAP.0x0800167c"]
+status = "EXACT"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:50+00:00"
+size = 16
+similarity = 100.0
+
+[["IAP.0x0800167c".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.440516+00:00"
+updated_by = "verify"
+
+[["IAP.0x0800167c".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:17.841187+00:00"
+updated_by = "test"
+
+[["IAP.0x0800167c".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "EXACT"
+changed_at = "2026-12-14T07:45:50.284809+00:00"
+updated_by = "test"
+["IAP.0x0800167c".verification]
+source_hash = "a3ba32375262ff1355c9f63ead98032b94f6b18bb7714bbddcdfeca9c0cfe590"
+reference_hash = "d7612cf252b934b8560ca57f40e593afb7a21bc7aae01039279153bcfecff30f"
+reference_size = "16"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x800167c"
+context_hash = ""
+defines = "(none)"
+input_hash = "854d9439d0b34868a608d9c493d1a13af3e5cf57ea88a626d7e338c8b13af02a"
+aligned_pairs = 8
+target_instructions = 8
+candidate_instructions = 8
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:18+00:00"
+["IAP.0x0800171e"]
+status = "EXACT"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:17+00:00"
+size = 40
+similarity = 100.0
+
+[["IAP.0x0800171e".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.442842+00:00"
+updated_by = "verify"
+
+[["IAP.0x0800171e".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "EXACT"
+changed_at = "2026-12-14T07:45:17.842294+00:00"
+updated_by = "test"
+["IAP.0x0800171e".verification]
+source_hash = "cc45d500a45b873358fe09d1753db9fdcbfaae32eab3a0aaa1668668e056b77a"
+reference_hash = "ef900277a5d5022deabb8145a335b589c33b1860608e92c777e35eb27c667050"
+reference_size = "40"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x800171e"
+context_hash = ""
+defines = "(none)"
+input_hash = "2ef303480ebfda1cf2f726f56ed6614360e4a22d15c7b5fbec912ae67b49f9ee"
+aligned_pairs = 18
+target_instructions = 18
+candidate_instructions = 18
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:44+00:00"
+["IAP.0x08002004"]
+status = "EXACT"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:17+00:00"
+size = 22
+similarity = 100.0
+
+[["IAP.0x08002004".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.445056+00:00"
+updated_by = "verify"
+
+[["IAP.0x08002004".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "EXACT"
+changed_at = "2026-12-14T07:45:17.843362+00:00"
+updated_by = "test"
+["IAP.0x08002004".verification]
+source_hash = "cc45d500a45b873358fe09d1753db9fdcbfaae32eab3a0aaa1668668e056b77a"
+reference_hash = "3e40d4b7467eebc90aece243bef68c781ea5865865cd716e9d40a3cd88472300"
+reference_size = "22"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8002004"
+context_hash = ""
+defines = "(none)"
+input_hash = "fab774f3de59bc3540b62385f2bfedbbd719b4b061af38f1f54f03347d7f76b0"
+aligned_pairs = 11
+target_instructions = 11
+candidate_instructions = 11
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:44+00:00"
+["IAP.0x0800201c"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:50+00:00"
+size = 58
+similarity = 100.0
+
+[["IAP.0x0800201c".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.447355+00:00"
+updated_by = "verify"
+
+[["IAP.0x0800201c".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:17.844420+00:00"
+updated_by = "test"
+
+[["IAP.0x0800201c".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:45:50.286171+00:00"
+updated_by = "test"
+["IAP.0x0800201c".verification]
+source_hash = "a3ba32375262ff1355c9f63ead98032b94f6b18bb7714bbddcdfeca9c0cfe590"
+reference_hash = "b2aaa4444f494f75b583a6a5d6c6d518c343dd3e0a9b978d560707d7f608804b"
+reference_size = "58"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x800201c"
+context_hash = ""
+defines = "(none)"
+input_hash = "9ccf9411282421e713d7e0ebcc6f2cc7b9096f304ff5288e249ffc951dc69a32"
+aligned_pairs = 23
+target_instructions = 23
+candidate_instructions = 23
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:18+00:00"
+["IAP.0x08002064"]
+status = "EXACT"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:17+00:00"
+size = 12
+similarity = 100.0
+
+[["IAP.0x08002064".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.449600+00:00"
+updated_by = "verify"
+
+[["IAP.0x08002064".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "EXACT"
+changed_at = "2026-12-14T07:45:17.845456+00:00"
+updated_by = "test"
+["IAP.0x08002064".verification]
+source_hash = "cc45d500a45b873358fe09d1753db9fdcbfaae32eab3a0aaa1668668e056b77a"
+reference_hash = "31e5cf9355b0c6a0211bc9e93ae6079d64ee8630d51c355f1bc88ac94b59ed2c"
+reference_size = "12"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8002064"
+context_hash = ""
+defines = "(none)"
+input_hash = "386b1e239347157e0e7f0a7bf66f1de6be7f83ad44bb6b2d2a6eb2ddce315e96"
+aligned_pairs = 6
+target_instructions = 6
+candidate_instructions = 6
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:44+00:00"
+["IAP.0x08002070"]
+status = "EXACT"
+updated_by = "test"
+updated_at = "2026-12-14T07:49:39+00:00"
+size = 48
+similarity = 100.0
+
+[["IAP.0x08002070".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.451942+00:00"
+updated_by = "verify"
+
+[["IAP.0x08002070".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:44:56.059650+00:00"
+updated_by = "test"
+
+[["IAP.0x08002070".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "NEAR_MATCHING"
+changed_at = "2026-12-14T07:45:55.114695+00:00"
+updated_by = "test"
+
+[["IAP.0x08002070".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "EXACT"
+changed_at = "2026-12-14T07:49:39.654649+00:00"
+updated_by = "test"
+["IAP.0x08002070".verification]
+source_hash = "abd7fa2010c874787f8e7f0d33d84101db0e9d70c48014fe3c23a7b9244966ec"
+reference_hash = "905331c6863017b340d99f4eba8140eeaba456128cbf3538bcb6483e8d3858b0"
+reference_size = "48"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8002070"
+context_hash = ""
+defines = "(none)"
+input_hash = "5e41df559aa5caa772e6560f193380208e8627db00f848ed0abe3960b4e37337"
+aligned_pairs = 9
+target_instructions = 9
+candidate_instructions = 9
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:29+00:00"
+["IAP.0x080020ac"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:52:41+00:00"
+size = 482
+similarity = 100.0
+
+[["IAP.0x080020ac".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.454212+00:00"
+updated_by = "verify"
+
+[["IAP.0x080020ac".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:44:56.061048+00:00"
+updated_by = "test"
+
+[["IAP.0x080020ac".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "NEAR_MATCHING"
+changed_at = "2026-12-14T07:52:11.370170+00:00"
+updated_by = "test"
+
+[["IAP.0x080020ac".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:52:41.183097+00:00"
+updated_by = "test"
+["IAP.0x080020ac".verification]
+source_hash = "abd7fa2010c874787f8e7f0d33d84101db0e9d70c48014fe3c23a7b9244966ec"
+reference_hash = "abb3e09e649e95444762e3a04ead33108d67300c39c9e22ff0014c447c0f0d93"
+reference_size = "482"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x80020ac"
+context_hash = ""
+defines = "(none)"
+input_hash = "6340948efa6f4dc63fcda7d1e625c9b8aac84a8b730f28cb4eab3e19e881bfdd"
+aligned_pairs = 156
+target_instructions = 156
+candidate_instructions = 156
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:29+00:00"
+["IAP.0x080022d0"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:45:50+00:00"
+size = 26
+similarity = 100.0
+
+[["IAP.0x080022d0".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.456429+00:00"
+updated_by = "verify"
+
+[["IAP.0x080022d0".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:17.846548+00:00"
+updated_by = "test"
+
+[["IAP.0x080022d0".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:45:50.287417+00:00"
+updated_by = "test"
+["IAP.0x080022d0".verification]
+source_hash = "a3ba32375262ff1355c9f63ead98032b94f6b18bb7714bbddcdfeca9c0cfe590"
+reference_hash = "2c074390d6e6b4d91301311e8b0c2da97eaa2ab0ecd787afb1737f15cfd887ff"
+reference_size = "26"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x80022d0"
+context_hash = ""
+defines = "(none)"
+input_hash = "34652922fc9ccd47046688c1890ed0fb6b740c657a143ed926189bf5eb21995b"
+aligned_pairs = 10
+target_instructions = 10
+candidate_instructions = 10
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:18+00:00"
+["IAP.0x080022f0"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:49:29+00:00"
+size = 10
+similarity = 100.0
+
+[["IAP.0x080022f0".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.458709+00:00"
+updated_by = "verify"
+
+[["IAP.0x080022f0".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:17.847587+00:00"
+updated_by = "test"
+
+[["IAP.0x080022f0".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "NEAR_MATCHING"
+changed_at = "2026-12-14T07:45:50.288591+00:00"
+updated_by = "test"
+
+[["IAP.0x080022f0".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:49:29.398262+00:00"
+updated_by = "test"
+["IAP.0x080022f0".verification]
+source_hash = "cc45d500a45b873358fe09d1753db9fdcbfaae32eab3a0aaa1668668e056b77a"
+reference_hash = "5515c779cdb12383e1a2aacff1f6a45078ac64b621d270b32af2b5a396d25258"
+reference_size = "10"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x80022f0"
+context_hash = ""
+defines = "(none)"
+input_hash = "f431af4923cde17cfddf251956db8bea973e59b7500a267fcd856f971e76faf4"
+aligned_pairs = 4
+target_instructions = 4
+candidate_instructions = 4
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:44+00:00"
+["IAP.0x080022fc"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:49:34+00:00"
+size = 28
+similarity = 100.0
+
+[["IAP.0x080022fc".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.460972+00:00"
+updated_by = "verify"
+
+[["IAP.0x080022fc".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:17.848621+00:00"
+updated_by = "test"
+
+[["IAP.0x080022fc".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "NEAR_MATCHING"
+changed_at = "2026-12-14T07:45:50.289713+00:00"
+updated_by = "test"
+
+[["IAP.0x080022fc".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:49:34.352250+00:00"
+updated_by = "test"
+["IAP.0x080022fc".verification]
+source_hash = "a3ba32375262ff1355c9f63ead98032b94f6b18bb7714bbddcdfeca9c0cfe590"
+reference_hash = "d6762044e04dbfb3077e21dd64b13835ccbb3151918d218d53dc15e7fd548e4c"
+reference_size = "28"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x80022fc"
+context_hash = ""
+defines = "(none)"
+input_hash = "03ace8adffd401dd92cc1a31544fadb773ffbd0f0c2c981f36d54ef5ae0415ce"
+aligned_pairs = 10
+target_instructions = 10
+candidate_instructions = 10
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:18+00:00"
+["IAP.0x08002328"]
+status = "RELOC"
+updated_by = "test"
+updated_at = "2026-12-14T07:47:35+00:00"
+size = 74
+similarity = 100.0
+
+[["IAP.0x08002328".status_history]]
+old_status = "MISSING_SIZE"
+new_status = "EXTRACT_ERROR"
+changed_at = "2026-12-14T07:42:10.463228+00:00"
+updated_by = "verify"
+
+[["IAP.0x08002328".status_history]]
+old_status = "EXTRACT_ERROR"
+new_status = "SIZE_MISMATCH"
+changed_at = "2026-12-14T07:45:17.849673+00:00"
+updated_by = "test"
+
+[["IAP.0x08002328".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "STUB"
+changed_at = "2026-12-14T07:45:50.290964+00:00"
+updated_by = "test"
+
+[["IAP.0x08002328".status_history]]
+old_status = "STUB"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:47:35.934144+00:00"
+updated_by = "test"
+["IAP.0x08002328".verification]
+source_hash = "a3ba32375262ff1355c9f63ead98032b94f6b18bb7714bbddcdfeca9c0cfe590"
+reference_hash = "2f6937d5f19c3e5884ea93a21b3882906e314e41344ca951c9affd3185fbeced"
+reference_size = "74"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8002328"
+context_hash = ""
+defines = "(none)"
+input_hash = "efd208ccd3ca62267050ec4f0ffbc695d984ae3bd30660129701a538b48d4e2b"
+aligned_pairs = 31
+target_instructions = 31
+candidate_instructions = 31
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:18+00:00"
+
+["IAP.0x08000890"]
+size = 428
+status = "EXACT"
+similarity = 100.0
+updated_by = "test"
+updated_at = "2026-12-14T07:58:49+00:00"
+
+["IAP.0x08000890".verification]
+source_hash = "1b4cf8323def63201f08c80c5044bd1f703f34578846a6dd284d9a980c075f69"
+reference_hash = "d12d1e19b4aebc46ad730eccf2ce54a3ad9320c6093064cd15fecc1d4dd7b7ed"
+reference_size = "428"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000890"
+context_hash = ""
+defines = "(none)"
+input_hash = "fa9382518b14ff34fbfa1b13de4442a463b257b8e5d644a74f022c99c8c709a3"
+aligned_pairs = 197
+target_instructions = 197
+candidate_instructions = 197
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:39+00:00"
+["IAP.0x08000ad0"]
+size = 78
+status = "RELOC"
+similarity = 100.0
+updated_by = "test"
+updated_at = "2026-12-14T07:59:55+00:00"
+
+["IAP.0x08000ad0".verification]
+source_hash = "1b4cf8323def63201f08c80c5044bd1f703f34578846a6dd284d9a980c075f69"
+reference_hash = "8c68396d24dd8b0b742044a2012816503d7bc82598eba9ae1338bfe1e6f9678d"
+reference_size = "78"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000ad0"
+context_hash = ""
+defines = "(none)"
+input_hash = "d25ab11240b887cb57d4e39c9cac216ccaca6d75a97d20f39dde9791cd069116"
+aligned_pairs = 31
+target_instructions = 31
+candidate_instructions = 31
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:39+00:00"
+
+[["IAP.0x08000ad0".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:59:55.893189+00:00"
+updated_by = "test"
+["IAP.0x08000b88"]
+size = 86
+status = "RELOC"
+similarity = 100.0
+updated_by = "test"
+updated_at = "2026-12-14T07:59:55+00:00"
+
+["IAP.0x08000b88".verification]
+source_hash = "1b4cf8323def63201f08c80c5044bd1f703f34578846a6dd284d9a980c075f69"
+reference_hash = "44f5fcacaa96dcc8874d668ca7a3b07cd7d9637af7fab2f0d9a910e77aea7a7d"
+reference_size = "86"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000b88"
+context_hash = ""
+defines = "(none)"
+input_hash = "80d044a3382cfb38e8290cd4f585835c3da873c33659766af9e49c7687966cb9"
+aligned_pairs = 35
+target_instructions = 35
+candidate_instructions = 35
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:39+00:00"
+
+[["IAP.0x08000b88".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:59:55.894335+00:00"
+updated_by = "test"
+["IAP.0x08000bfc"]
+size = 38
+status = "RELOC"
+similarity = 100.0
+updated_by = "test"
+updated_at = "2026-12-14T07:59:55+00:00"
+
+["IAP.0x08000bfc".verification]
+source_hash = "1b4cf8323def63201f08c80c5044bd1f703f34578846a6dd284d9a980c075f69"
+reference_hash = "8a3c540c453db23ccc4c2fbd19e66d2bbed83917533ba1bab852b56ad7dc5ef1"
+reference_size = "38"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000bfc"
+context_hash = ""
+defines = "(none)"
+input_hash = "11652ce8e2d38a2509343380e1f7777c84a2eadcb97a39d60f37b85c2c36ff9e"
+aligned_pairs = 17
+target_instructions = 17
+candidate_instructions = 17
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:39+00:00"
+
+[["IAP.0x08000bfc".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "RELOC"
+changed_at = "2026-12-14T07:59:55.895338+00:00"
+updated_by = "test"
+["IAP.0x08000f38"]
+size = 196
+status = "EXACT"
+similarity = 100.0
+updated_by = "test"
+updated_at = "2026-12-14T08:07:22+00:00"
+
+["IAP.0x08000f38".verification]
+source_hash = "1b4cf8323def63201f08c80c5044bd1f703f34578846a6dd284d9a980c075f69"
+reference_hash = "974c2f6de07bff595411e50cfeb3f80e3ff8a34c1eaa1dda9c4d6ea93c6da585"
+reference_size = "196"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000f38"
+context_hash = ""
+defines = "(none)"
+input_hash = "77d11c2342d3e302367fda78e36a14b2b5d6a98ea637421c7a1831b2cd5e7a9c"
+aligned_pairs = 83
+target_instructions = 83
+candidate_instructions = 83
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:18:39+00:00"
+
+[["IAP.0x08000f38".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "EXACT"
+changed_at = "2026-12-14T08:07:22.172236+00:00"
+updated_by = "test"
+["IAP.0x08001094"]
+size = 146
+status = "RELOC"
+similarity = 100.0
+updated_by = "test"
+updated_at = "2026-12-14T07:58:49+00:00"
+
+["IAP.0x08001094".verification]
+source_hash = "1b4cf8323def63201f08c80c5044bd1f703f34578846a6dd284d9a980c075f69"
+reference_hash = "4d74b2281b3a0af126cbe7d547b5d34c5ae8e35a370eb696eb5ebcf1dd6a8e2d"
+reference_size = "146"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8001094"
+context_hash = ""
+defines = "(none)"
+input_hash = "f1d4d0bfaf1879369de510aa2ab934239397cb74f994b990afea0c4c84092e39"
+aligned_pairs = 63
+target_instructions = 63
+candidate_instructions = 63
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:39+00:00"
+
+["IAP.0x080013d8"]
+size = 168
+status = "RELOC"
+similarity = 100.0
+updated_by = "test"
+updated_at = "2026-12-14T08:09:23+00:00"
+
+["IAP.0x080013d8".verification]
+source_hash = "1b4cf8323def63201f08c80c5044bd1f703f34578846a6dd284d9a980c075f69"
+reference_hash = "3dd10989a429b7671d9248ef4ec87cc5546cbbdee0f305a27575e98f9cfbb3df"
+reference_size = "168"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x80013d8"
+context_hash = ""
+defines = "(none)"
+input_hash = "13b53e6cc794734ba119a827b5186e08f640cd3f0e8359b2dead23a51f571c69"
+aligned_pairs = 68
+target_instructions = 68
+candidate_instructions = 68
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T08:18:39+00:00"
+
+[["IAP.0x080013d8".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T08:09:23.519680+00:00"
+updated_by = "test"
+
+["IAP.0x08000ac0"]
+size = 12
+status = "EXACT"
+similarity = 100.0
+updated_by = "test"
+updated_at = "2026-12-14T08:19:47+00:00"
+
+["IAP.0x08000ac0".verification]
+source_hash = "1b4cf8323def63201f08c80c5044bd1f703f34578846a6dd284d9a980c075f69"
+reference_hash = "5fd92513f634d1676848a9df0162ffb5888f53b61d2c4ee5696a8e65bfd882a7"
+reference_size = "12"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x8000ac0"
+context_hash = ""
+defines = "(none)"
+input_hash = "0d2a9d626e8f6bb67978dcaaf3e6b4f9e1363746c6e997c494ca7515e9678d5f"
+aligned_pairs = 6
+target_instructions = 6
+candidate_instructions = 6
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:19:47+00:00"
+["IAP.0x0800117c"]
+size = 8
+status = "EXACT"
+similarity = 100.0
+updated_by = "test"
+updated_at = "2026-12-14T08:19:47+00:00"
+
+["IAP.0x0800117c".verification]
+source_hash = "1b4cf8323def63201f08c80c5044bd1f703f34578846a6dd284d9a980c075f69"
+reference_hash = "308411ff059c02bffcdadbed8aba19034d0bed2bb114074d31b85b0cace505e0"
+reference_size = "8"
+headers_hash = "2a71be52690d9dd3a54a963ba0bf9bfb98cc2b72eea860f8dcf207c22d9cf611"
+compiler_hash = "1f3864bbb29060683726692d96a2f805ad82f30a093c6c3e2b6f1af04d0ad67c"
+toolchain = "(default)"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
+module = "IAP"
+va = "0x800117c"
+context_hash = ""
+defines = "(none)"
+input_hash = "5b8af95d62ef2ca8b85941aeaa7c90641e0dd2c4889817787dac860a84edf758"
+aligned_pairs = 4
+target_instructions = 4
+candidate_instructions = 4
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-14T08:19:47+00:00"

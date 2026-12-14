@@ -410,11 +410,11 @@ def render_stack_architecture() -> str:
                 ),
                 StackCard(
                     title="Eboard 64-KiB IAP",
-                    line1="Clean-room GCC drop-in (1,220 B -> 64 KiB)",
-                    line2="Factory SWD dump captured (9,356 B ARMCC5)",
-                    pct=50.0,
-                    pct_label="Drop-in",
-                    status="wip",
+                    line1="63/63 C funcs 100% (ARMCC 5.06u7) + GCC drop-in",
+                    line2="164/164 B .data · 64/64 B .constdata (-36 B mc_w.l)",
+                    pct=100.0,
+                    pct_label="100%",
+                    status="done",
                 ),
             ),
         ),
@@ -1315,7 +1315,7 @@ def render_emmc_partition_map() -> str:
         text_el(
             mx2 + 14,
             m_y + 88,
-            "App 100.00% 1:1 SHA-256 via eboard-iap.py @ 0x08010000 · Clean-room IAP + factory SWD dump staged",
+            "App 100.00% 1:1 SHA-256 @ 0x08010000 · IAP 63/63 C funcs 100% (ARMCC 5.06u7) + GCC drop-in",
             size=10.5,
             fill=C_TEXT_SEC,
         )
@@ -1561,9 +1561,9 @@ def render_debug_and_recovery_flow() -> str:
                 ),
             ],
             "warning": (
-                "IAP RECOVERY: CLEAN-ROOM + SWD DUMP READY",
-                "Factory 64-KiB SWD dump captured (9,356 B ARMCC5)",
-                "and clean-room eboard_iap_64k.bin builds from src.",
+                "IAP RECOVERY: 100% C DECOMP + GCC DROP-IN READY",
+                "Factory 64-KiB IAP 100% C decompiled (63/63 funcs,",
+                "ARMCC 5.06u7) + clean-room GCC eboard_iap_64k.bin.",
                 "Still back up 0x08000000..FFFF via SWD before erase.",
             ),
             "decisions": [
@@ -2079,7 +2079,7 @@ def render_memory_mmio_map() -> str:
     )
     out.append(text_el(right_x + 38, eb_y + 19, "Extruder Board (ttyS1 · 64-KiB IAP)", size=11.5, weight="700", fill=C_AMBER_TXT))
     out.append(text_el(right_x + r_in_w - 6, eb_y + 18, "App VTOR = 0x08010000", size=9.5, fill=C_AMBER_TXT, font=FONT_MONO, anchor="end"))
-    out.append(text_el(right_x + 38, eb_y + 39, "0x08000000..0x0800FFFF  64-KiB IAP (Drop-in + 9.4 KiB SWD dump)", size=10, fill=C_AMBER_TXT, font=FONT_MONO))
+    out.append(text_el(right_x + 38, eb_y + 39, "0x08000000..0x0800FFFF  64-KiB IAP (63/63 C 100% + GCC drop-in)", size=10, fill=C_GREEN_TXT, font=FONT_MONO))
     out.append(text_el(right_x + 38, eb_y + 57, "0x08010000..0x08018347  Eboard-20231012.hex (33.6 KiB · 100.00%)", size=10, fill=C_GREEN_TXT, font=FONT_MONO))
 
     # --- N32G455 Section 2: Internal SRAM ---

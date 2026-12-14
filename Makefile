@@ -7,7 +7,7 @@ PYTEST ?= $(shell ([ -x .venv/bin/pytest ] && echo "$$PWD/.venv/bin/pytest") || 
 PYTHON ?= python3
 
 .PHONY: help setup setup-submodules setup-qt setup-toolchains setup-toolchains-labs setup-tools \
-        check-env test-mcu test-firmwareexe test-release diagrams check-diagrams
+        check-env test-mcu test-eboard-iap test-firmwareexe test-release diagrams check-diagrams
 
 help:
 	@echo "maci0/ad5m-decomp — Stock Firmware Decompilation & Rebuild"
@@ -23,6 +23,7 @@ help:
 	@echo ""
 	@echo "Verification & docs targets:"
 	@echo "  make test-mcu               Run Rebrew tests (mainboard + eboard) & build-stock-mcu.py --verify"
+	@echo "  make test-eboard-iap        Run Rebrew tests (ARMCC 5.06u7) & build-eboard-iap.py --verify"
 	@echo "  make test-firmwareexe       Run Rebrew tests across lab/firmwareexe-rebrew"
 	@echo "  make test-release           Run pytest release verification suites"
 	@echo "  make diagrams               Re-render SVG architecture/layout diagrams in docs/assets/"
@@ -54,6 +55,13 @@ test-mcu:
 		REBREW_TOOLCHAIN_OVERLAY_DIR="$$PWD/toolchains" $(REBREW) test --target mainboard --all --no-promote && \
 		REBREW_TOOLCHAIN_OVERLAY_DIR="$$PWD/toolchains" $(REBREW) test --target eboard --all --no-promote && \
 		$(PYTHON) build-stock-mcu.py --target all --verify
+
+test-eboard-iap:
+	@cd lab/eboard-iap-rebrew && \
+		for f in src/bsp_uart.c src/crc16.c src/main.c src/n32g45x_it.c src/n32g45x_sdk_v1.c src/ringbuf.c; do \
+			REBREW_TOOLCHAIN_OVERLAY_DIR="$$PWD/toolchains" $(REBREW) test "$$f" --no-promote || exit 1; \
+		done && \
+		$(PYTHON) build-eboard-iap.py --verify
 
 test-firmwareexe:
 	@cd lab/firmwareexe-rebrew && \

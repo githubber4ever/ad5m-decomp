@@ -1,0 +1,15 @@
+[project]
+name = "stock-eboard-iap-n32g455"
+default_target = "eboard_iap"
+
+[targets.eboard_iap]
+binary = "../../original/mcu-rebrew/ad5mpro_eboard_bootloader.elf"
+format = "elf"
+arch = "arm32-thumb"
+module = "IAP"
+reversed_dir = "src"
+bin_dir = "bin"
+
+[compiler]
+profile = "armcc-5.06u7-mdk"
+cflags = "--cpu=Cortex-M4 --thumb -O0 -g --c99 --split_sections -DN32G45X -DUSE_STDPERIPH_DRIVER -D__MICROLIB -Isrc -I../../third_party/n32g45x-sdk/firmware/CMSIS/core -I../../third_party/n32g45x-sdk/firmware/CMSIS/device -I../../third_party/n32g45x-sdk/firmware/n32g45x_std_periph_driver/inc"
