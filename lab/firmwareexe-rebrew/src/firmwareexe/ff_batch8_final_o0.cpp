@@ -270,7 +270,7 @@ public:
 };
 
 // ================================================================
-// ffupserver::UpdateServerImpl (0x002cb870-0x002ce560, 2 functions; download unanchored, see below)
+// ffupserver::UpdateServerImpl (0x002cb870-0x002ce560, 2 functions; download bound by VA+file in toml, see below)
 // ================================================================
 
 // ADDRESS: FIRMWAREEXE 0x002cb870
@@ -288,7 +288,7 @@ ffupserver::UpdateServerImpl::~UpdateServerImpl()
     pthread_attr_destroy(&m_threadAttr);
 }
 
-// 0x002ce560 (no ADDRESS anchor: toml name is download(async), anchor name download mismatches and the record is skipped; bare VA retained)
+// 0x002ce560 (no ADDRESS anchor: toml name is download(async), anchor name download mismatches and the record is skipped; bare VA retained -- toml now binds this VA+file to the mangled download symbol, RELOC)
 int ffupserver::UpdateServerImpl::download(const DownloadParam &param,
                                const std::function<void(int, const std::string &)> &cb,
                                const std::function<void(PackageType, double, double)> &progressCb)
