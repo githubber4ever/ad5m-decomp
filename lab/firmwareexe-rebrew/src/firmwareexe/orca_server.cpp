@@ -259,13 +259,32 @@ static const char qt_meta_stringdata_OrcaServer[] =
 // 0x6a14b8, stringdata 0x3e5420 (1255B), data 0x3e5908 (660B, 30
 // methods/19 signals), extradata 0x3e5bf0}; activate indices 0-18
 // below match qt_meta_data_* method order exactly.
+// Forward-only: ctor @0x1e8484 stores SerialObject::getInstance()
+// (0xb8d60, fromAscii @0x3a7d10) at +0x1a8 and doLightControl/
+// doCircleFanControl @0x1e7fdc deref it (+0x14 QString arg);
+// layout bytes only, no member accessed in this TU.
+class SerialObject;
+
 class OrcaServer : public QObject {
 public:
     static const QMetaObject staticMetaObject;
 
-    // QObject head is 8B (vptr + d_ptr); pad to m_downloadProgress
-    // at +0x218. Named pad was pad0[0x210] (implicit +8 head).
-    uint8_t pad_08[0x218 - sizeof(QObject)];
+    // Ctor-verified head decomposition (@0x1e8484-0x1e8704):
+    // QObject 8B; zero-init block, std::string subobjects at
+    // +0x160/+0x174, Mutexes at +0x1b8/+0x1d0/+0x1e8/+0x200
+    // (ctor @0x278e00), SerialObject* at +0x1a8; progress pair
+    // pinned at +0x218/+0x21c. Replaces opaque pad_08 pad.
+    uint8_t pad_08[0x1a8 - sizeof(QObject)];
+    SerialObject *m_serial; // +0x1a8 (getInstance store @0x1e86b6)
+    uint8_t pad_1ac[0x1b8 - 0x1ac];
+    ffsdk::Mutex m_mutex_1b8; // +0x1b8 (ctor @0x278e00 @0x1e8666)
+    uint8_t pad_1d0[0x1d0 - (0x1b8 + sizeof(ffsdk::Mutex))];
+    ffsdk::Mutex m_mutex_1d0; // +0x1d0 (ctor @0x1e8672)
+    uint8_t pad_1e8[0x1e8 - (0x1d0 + sizeof(ffsdk::Mutex))];
+    ffsdk::Mutex m_mutex_1e8; // +0x1e8 (ctor @0x1e867c)
+    uint8_t pad_200[0x200 - (0x1e8 + sizeof(ffsdk::Mutex))];
+    ffsdk::Mutex m_mutex_200; // +0x200 (ctor @0x1e8686)
+    uint8_t pad_218[0x218 - (0x200 + sizeof(ffsdk::Mutex))];
     int m_downloadProgress;     // +0x218
     ffsdk::Mutex m_progressMutex; // +0x21c
 
