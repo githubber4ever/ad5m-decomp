@@ -9,9 +9,20 @@
 
 // TU layout: Json (jsoncpp 1.8.4, vendored in aliyun-oss-cpp-sdk
 // sdk/src/external/json/) LIBRARY TU, -O0 -std=gnu++11 -fno-exceptions
-// (42 rows in rebrew-functions.toml, LIBRARY kind - 38 RELOC + 4 EXACT,
+// (42 rows in rebrew-functions.toml bound LIBRARY to this file,
 // incl. 5 implicit std::* instantiations from <map>/<utility> --
-// _Rb_tree_iterator eq, move/swap -- with no explicit anchor below).
+// _Rb_tree_iterator eq, move/swap -- with no explicit anchor below;
+// plus 19 anchored bodies below whose toml rows are sourceless
+// verdict-only (no kind/file/symbol; 1 EXACT + 18 RELOC, e.g.
+// CZStringC1(PKc...) @0x002adf38) -- same C++ bind-source block as
+// the zip-crypto twins in ff_batch10_serial_free.cpp: re-probed
+// 2026-12-14, `library bind-source` refuses .cpp/C++ symbols and
+// `source binding rebind` errors "outside the target/shared source
+// discovery roots" for this .cpp, so these 19 stay unbound until
+// rebrew gains C++ bind-source; bodies stay here and test via
+// ADDRESS/SYMBOL anchors. Do not hand-edit toml rows. match-lib
+// --source-dir with the stored -O0 -std=gnu++11 -fno-exceptions
+// cflags matches 70 symbols from this TU (61 RELOC + 9 EXACT).)
 // Anchored definitions VA-ordered under one hoisted layout
 // block (all Json classes declared above, no interleaved decls);
 // distinct from

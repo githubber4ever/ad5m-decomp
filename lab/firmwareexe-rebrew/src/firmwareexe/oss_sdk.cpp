@@ -37,7 +37,12 @@
 // target/shared source discovery roots", so these three stay
 // unbound until rebrew gains C++ bind-source; bodies stay here
 // and test RELOC via ADDRESS/SYMBOL anchors. Do not hand-edit
-// toml rows. Every ADDRESS below now
+// toml rows. match-lib --source-dir with the stored -O0
+// -std=gnu++11 -fno-exceptions cflags matches 140 symbols from
+// this TU (57 EXACT + 83 RELOC, incl. implicit std::* instantiations
+// already LIBRARY-attributed sourceless elsewhere -- do not
+// --apply from this TU, it would collide with those rows).
+// Every ADDRESS below now
 // carries its SYMBOL (verified vs firmwareExe .symtab + toml symbol
 // where C1/C2/D1/D2 aliases share a VA, e.g. CredentialsC2/D2).
 // TU needs -O0

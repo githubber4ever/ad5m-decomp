@@ -8,11 +8,19 @@
 #include <sys/stat.h>
 #include <string>
 
-// TU layout (plain -O2 utils/app cluster, 9 anchored rows, definitions
-// VA-ordered strict ascending; class decls hoisted in one layout
-// block so bodies can follow .symtab order):
+// TU layout (plain -O2 utils/app cluster, 10 anchored rows -- 9 bound
+// FUNCTION rows in rebrew-functions.toml plus convertToGrayImage
+// below, whose toml row is sourceless verdict-only (RELOC, no
+// kind/file/symbol; same C++ bind-source block as the zip-crypto
+// twins in ff_batch10_serial_free.cpp), definitions VA-ordered
+// strict ascending except convertToGrayImage @0x0024066c which sits
+// between getFileSize and changePrinterName per its guiderQrencode
+// TU cluster; class decls hoisted in one layout block so bodies
+// can follow .symtab order):
 // PrintList::PrintList @0x000aa764, QtLog openLog/closeLog/getFileSize
-// @0x000ccc10..0x000ccc80, QrencodeApp::changePrinterName @0x001af01c,
+// @0x000ccc10..0x000ccc80, GuiderQrencode::convertToGrayImage
+// @0x0024066c (sourceless, see below), QrencodeApp::changePrinterName
+// @0x001af01c,
 // PRINTFLOG @0x00251dec (EXACT, 2B; setCrashLogPath @0x000cd3b4
 // consolidated into CrashBacktrace cluster ff_batch10_serial_free2.cpp),
 // resource init/cleanup @0x002722fc..0x0027233c.
@@ -373,7 +381,11 @@ int QtLog::getFileSize()
 // QrencodeApp @0x001af01c
 // GuiderQrencode @0x0024066c (guiderQrencode.cpp TU; sibling
 // QrencodeApp twin in ff_batch10_serial_free2.cpp has conversion
-// guards, this variant constructs gray directly in return slot)
+// guards, this variant constructs gray directly in return slot).
+// First-party FUNCTION, not LIBRARY: toml row sourceless
+// verdict-only (no kind/file/symbol), C++ bind-source block
+// (see TU header); do not --apply match-lib from this TU, which
+// would mis-tag the 9 bound FUNCTION rows.
 // ADDRESS: FIRMWAREEXE 0x0024066c
 // SYMBOL: _ZN14GuiderQrencode18convertToGrayImageERK6QImage
 QImage GuiderQrencode::convertToGrayImage(const QImage &src)
