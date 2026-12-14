@@ -184,14 +184,25 @@ protected:
 // this TU has one layout block; definitions below stay VA-ordered.
 // ============================================================
 
+// Canonical jsoncpp 1.8.4 PathArgument (vendored json.h: private
+// enum Kind {kindNone=0, kindIndex, kindKey}; JSONCPP_STRING key_,
+// ArrayIndex index_, Kind kind_). The former plain `int kind_`
+// occupied the same 4B slot at +0x08; spelling the evidenced enum
+// type keeps the copy/move ctor bodies (below, anchored RELOC)
+// codegen-identical -- kind_ is only copied int-to-int there.
 class PathArgument {
 public:
     PathArgument(const PathArgument &other);
     PathArgument(PathArgument &&other);
 private:
+    enum Kind {
+        kindNone = 0,
+        kindIndex,
+        kindKey
+    };
     std::string key_;
     ArrayIndex index_;
-    int kind_;
+    Kind kind_;
 };
 
 class CharReader {

@@ -14,12 +14,18 @@
 
 class QCloseEvent {
 public:
-    // Qt 4.8.6 QEvent (qcoreevent.h:302-322): vptr@0, QEventPrivate
-    // *d@4, ushort t@8, ushort flags@10 (posted:1, spont:1,
-    // m_accept:1). CloudDownLoadProgress::closeEvent @0x12dea4:
+    // Qt 4.8.6 QEvent (qcoreevent.h, third_party/qt corelib/kernel/
+    // qcoreevent.h QEvent: protected QEventPrivate *d, ushort t;
+    // private ushort posted:1/spont:1/m_accept:1/reserved:13):
+    // vptr@0, d@4, t@8, flags@10 (posted:1, spont:1, m_accept:1).
+    // CloudDownLoadProgress::closeEvent @0x12dea4:
     // ldrb/orr#4/strb [r1,#0xa] sets byte +10 bit2 = m_accept (low
-    // byte of flags@10); QEvent::accept() sets m_accept (qcoreevent.h:309).
-    uint8_t pad[10];
+    // byte of flags@10); QEvent::accept() sets m_accept (qcoreevent.h).
+    // Head spelled with the evidenced member types (was pad[10];
+    // same 10 bytes, offsets unchanged).
+    void *vptr;       // +0x00 QEvent vptr (virtual ~QEvent in stock)
+    void *d;          // +0x04 QEventPrivate *d (qcoreevent.h protected)
+    uint16_t t;       // +0x08 ushort t (QEvent::Type storage)
     // qcoreevent.h:319-322 bitfields (posted:1, spont:1, m_accept:1,
     // reserved:13) in one ushort word at +10; spelled as unsigned
     // int bitfields so `e->accept()` below keeps the stock

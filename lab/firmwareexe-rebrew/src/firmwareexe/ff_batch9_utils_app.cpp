@@ -134,8 +134,26 @@ struct QMetaObject {
     const QMetaObject *superdata;   // +0x00
     const char *stringdata;         // +0x04
     const uint32_t *data;           // +0x08
-    const void *extraData;          // +0x0c
-    enum Call { InvokeMetaMethod = 0 };
+    const void *extradata;          // +0x0c
+    // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order
+    // (cf. ff_batch9_moc04.cpp stub): InvokeMetaMethod,
+    // ReadProperty, WriteProperty, ResetProperty,
+    // QueryPropertyDesignable, QueryPropertyScriptable,
+    // QueryPropertyStored, QueryPropertyEditable, QueryPropertyUser,
+    // CreateInstance. No metacall body in this TU dispatches on it;
+    // spelling the full enum keeps the stub faithful to stock.
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
 };
 
 class QObject {
@@ -188,9 +206,14 @@ public:
     // handle names keep the verified words. Element 4B also matches
     // the 0xaa804 vector-copy prologue (asr #2 element count).
     struct StrVec {
-        void **m_begin; // +0x0c _Vector_base<QString>::_M_start (QString**)
-        void **m_finish; // +0x10 _M_finish
-        void **m_capacity; // +0x14 _M_end_of_storage
+        // libstdc++ _Vector_base<QString> member names for the three
+        // evidenced words (ctor @0xaa764 zeroes +0x0c/+0x10/+0x14;
+        // D1 @0xaa510 walks [start..finish) at 4B/element): renamed
+        // from m_begin/m_finish/m_capacity handles to the stock
+        // _M_* spellings; offsets/types unchanged.
+        void **_M_start;             // +0x0c _Vector_base<QString>::_M_start
+        void **_M_finish;            // +0x10 _M_finish
+        void **_M_end_of_storage;    // +0x14 _M_end_of_storage
     };
     StrVec m_vec; // +0x0c..+0x17 (std::vector<QString> _Vector_base triple)
 
@@ -230,9 +253,9 @@ static const unsigned char qt_resource_struct_res[6356] = { 3 };
 PrintList::PrintList()
     : QObject(0)
 {
-    m_vec.m_begin = 0;
-    m_vec.m_finish = 0;
-    m_vec.m_capacity = 0;
+    m_vec._M_start = 0;
+    m_vec._M_finish = 0;
+    m_vec._M_end_of_storage = 0;
 }
 
 // QtLog @0x000ccc10..0x000ccc80

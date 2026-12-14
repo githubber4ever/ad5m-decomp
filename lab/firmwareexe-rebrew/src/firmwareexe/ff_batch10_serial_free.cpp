@@ -77,11 +77,18 @@ char *AnalysisGcodeOffset(const char *src, const char *startTag, const char *end
 
 struct PrintContinueConfig;
 
-// Qt 4.8.6 minimal declarations (this TU's toml cflags carry no Qt
-// -I path; adding <QtCore/QFile> breaks compile -- verified).
+// Qt 4.8.6 types: real headers when built with the Qt include path
+// (same __has_include pattern as ff_batch9_moc02.cpp/moc04.cpp);
+// stub fallback below preserves EXACT/RELOC matches under this TU's
+// recorded no-Qt cflags (adding <QtCore/QFile> unconditionally
+// breaks compile -- verified in header history).
 // Sizes/order only: QFile 8B (vptr+d_ptr, qfile.h: QIODevice head),
 // QMutex 4B (single QMutexPrivate* d, qmutex.h). Ctor/dtor symbols
 // stay undefined (PLT) exactly as stock; no inline bodies here.
+#if defined(__has_include) && __has_include(<QtCore/QFile>) && __has_include(<QtCore/QMutex>)
+#include <QtCore/QFile>
+#include <QtCore/QMutex>
+#else
 class QFile {
 public:
     // Virtual dtor gives the vptr word real QFile/QIODevice/QObject
@@ -98,6 +105,7 @@ public:
     QMutex();
     ~QMutex();
 };
+#endif
 
 class CPowerSavingModeFile {
 public:

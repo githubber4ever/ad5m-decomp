@@ -213,7 +213,12 @@ public:
     void setCheckCrc64(bool enable);
     uint64_t Crc64Result() const;
     void setCrc64Result(uint64_t crc);
-    int64_t TransferedBytes() const;
+    // Upstream HttpRequest.h (third_party/.../http/HttpRequest.h):
+    // uint64_t TransferedBytes() const (getter only; setter takes
+    // int64_t upstream -- kept). Return type is not mangled for
+    // this non-template member, so the anchored symbol/codegen are
+    // unaffected; slot transferedBytes_ stays int64_t at +0x78.
+    uint64_t TransferedBytes() const;
     void setTransferedBytes(int64_t value);
     const IOStreamFactory &ResponseStreamFactory() const;
     void setResponseStreamFactory(const IOStreamFactory &factory);
@@ -253,6 +258,13 @@ private:
     std::string statusMsg_;                // +0x30
 };
 
+// Canonical per upstream OssResult.h (third_party/aliyun-oss-cpp-sdk
+// sdk/include/alibabacloud/oss/OssResult.h): protected bool
+// parseDone_ + std::string requestId_ (vptr+0x00, parseDone_+0x04,
+// requestId_+0x08; ParseDone ldrb [this,#4], RequestId adds #8 --
+// cf. lib_batch9_oss_result_ctors.cpp m_parseDone/m_requestId
+// spellings of the same slots). Renamed here to the evidenced
+// upstream member names; offsets/types unchanged.
 class OssResult {
 public:
     bool ParseDone();
@@ -260,8 +272,8 @@ public:
     virtual ~OssResult();
 
 private:
-    bool m_parseDone;            // +0x04 (after vptr)
-    std::string m_requestId;     // +0x08
+    bool parseDone_;            // +0x04 (after vptr; upstream parseDone_)
+    std::string requestId_;     // +0x08 (upstream requestId_)
 };
 
 // VA-ordered definitions (.symtab ascending; class decls hoisted above)
@@ -530,7 +542,7 @@ uint64_t AlibabaCloud::OSS::HttpRequest::Crc64Result() const
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315af4
-int64_t AlibabaCloud::OSS::HttpRequest::TransferedBytes() const
+uint64_t AlibabaCloud::OSS::HttpRequest::TransferedBytes() const
 {
     return transferedBytes_;
 }

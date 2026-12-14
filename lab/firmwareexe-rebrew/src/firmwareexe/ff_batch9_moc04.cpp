@@ -20,6 +20,22 @@
 // static pair is bound to this TU in rebrew-functions.toml; the other
 // three keep their canonical moc_* homes (see header) and must not be
 // duplicated here. Kept separate as the single-class moc TU.
+#include <stdint.h>
+
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as ff_batch9_moc02.cpp/moc03/moc10.cpp);
+// stub fallback below preserves EXACT/RELOC matches under the
+// default no-Qt cflags recorded in rebrew-functions.toml. Real
+// Q_OBJECT declares metaObject/qt_metacast/qt_metacall in stock
+// slot order on QObject/QWidget/QDialog (qobjectdefs.h), so the
+// stub signatures match; no TU body touches members, so base
+// completeness does not affect qt_static_metacall codegen.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#else
 struct QMetaObject {
     // Stock Qt 4.8.6 QMetaObject is 16B: _ZN14WaitTempArrive16staticMetaObjectE
     // @0x3df6e0 OBJECT GLOBAL sec15 (.rodata) size 16 =
@@ -34,8 +50,27 @@ struct QMetaObject {
     const QMetaObject *superdata;   // +0x00
     const char *stringdata;         // +0x04
     const unsigned int *data;       // +0x08
-    const void *extraData;          // +0x0c
-    enum Call { InvokeMetaMethod = 0 };
+    const void *extradata;          // +0x0c
+    // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order
+    // (third_party/qt corelib/kernel/qobjectdefs.h): InvokeMetaMethod,
+    // ReadProperty, WriteProperty, ResetProperty,
+    // QueryPropertyDesignable, QueryPropertyScriptable,
+    // QueryPropertyStored, QueryPropertyEditable, QueryPropertyUser,
+    // CreateInstance. Only InvokeMetaMethod (0) is dispatched in
+    // qt_static_metacall below; spelling the full enum keeps the
+    // stub faithful to stock without changing codegen.
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
 };
 
 class QObject {
@@ -64,6 +99,7 @@ class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#endif
 
 class SerialObject;
 
