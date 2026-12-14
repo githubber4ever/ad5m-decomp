@@ -38,7 +38,7 @@ typedef struct RTMPPacket {
 // RTMP layout used by this TU. Verified pads sum to the commented offsets:
 //   +0x14 m_nBufferMS        +0xe0 m_sb_socket (RTMPSockBuf field, inlined
 //   +0x70 m_fDuration         here rather than modelled as a sub-struct)
-//   +0x40ec m_sb_timedout    +0x4188 m_link_protocol
+//   +0x40ec m_sb_timedout    +0x4188 m_link_protocol (Link.protocol)
 // lib_batch7_rtmp.c (the other TU defining RTMP/RTMPSockBuf) accesses the
 // same +0x14 slot as m_nBufferMS (RTMP_UpdateBufferMS) and the +0x34 slot
 // as m_nClientBW2 (upstream librtmp rtmp.h; RTMP_Init stores 2 there
@@ -47,8 +47,13 @@ typedef struct RTMPPacket {
 // lib_batch7_rtmp.c's tail and RTMP_Init's memset extent (stores at
 // +0x4184/+0x4188/+0x418c plus trailing pad to 0x41f8).
 typedef struct RTMP {
-    int m_link_timeout;         // +0x00 (RTMP_Init stores 128)
-    int m_connect_timeout;      // +0x04 (RTMP_Init stores 128)
+    // Upstream librtmp rtmp.h head (lib_batch7_rtmp.c RTMP):
+    // m_inChunkSize/m_outChunkSize @+0x00/+0x04; RTMP_Init stores
+    // 128 @0x24bc16/0x24bc18. The former m_link_timeout/
+    // m_connect_timeout names here were not upstream fields (the
+    // Link timeout is the +0x418c slot below).
+    int m_inChunkSize;          // +0x00 (RTMP_Init stores 128)
+    int m_outChunkSize;         // +0x04 (RTMP_Init stores 128)
     uint8_t pad0[0x0c];
     int m_nBufferMS;            // +0x14
     uint8_t pad1[0x14];
@@ -56,18 +61,33 @@ typedef struct RTMP {
     int m_nClientBW;            // +0x30 (RTMP_Init stores 2500000)
     uint8_t m_nClientBW2;       // +0x34 (RTMP_Init stores 2 @0x24bc1e)
     uint8_t pad1b[0x23];
-    double m_dDuration2;        // +0x58 (RTMP_Init stores 3191.0)
-    double m_dTimeout;          // +0x60 (RTMP_Init stores 252.0)
-    uint8_t pad1c[0x08];
+    // Upstream librtmp rtmp.h double quartet @+0x58..+0x78, per the
+    // canonical lib_batch7_rtmp.c RTMP spelling (m_fAudioCodecs/
+    // m_fVideoCodecs/m_fEncoding/m_fDuration). Stock RTMP_Init
+    // stores 3191.0 @+0x58 and 252.0 @+0x60 (m_fAudioCodecs/
+    // m_fVideoCodecs slots); the former m_dDuration2/m_dTimeout
+    // names were local inventions with no accessor evidence.
+    double m_fAudioCodecs;      // +0x58 (RTMP_Init stores 3191.0)
+    double m_fVideoCodecs;      // +0x60 (RTMP_Init stores 252.0)
+    double m_fEncoding;         // +0x68 (pad1c slot; untouched by RTMP_Init)
     double m_fDuration;         // +0x70
     uint8_t pad2[0x68];
-    int m_sb_socket;            // +0xe0
+    // RTMPSockBuf sb_socket @+0xe0 (lib_batch7_rtmp.c RTMPSockBuf;
+    // inlined here, see header). sb_timedout @+0x40ec is the
+    // RTMPSockBuf sb_buf[16384] tail slot (SockBuf @+0xe0:
+    // socket/size/start + buf[16384] -> timedout @+0x400c rel).
+    int m_sb_socket;            // +0xe0 (RTMPSockBuf sb_socket)
     uint8_t pad3[0x4008];
-    int m_sb_timedout;          // +0x40ec
+    int m_sb_timedout;          // +0x40ec (RTMPSockBuf sb_timedout)
     uint8_t pad4[0x94];
-    int m_link_timeout1;        // +0x4184 (RTMP_Init stores 30)
-    int m_link_protocol;        // +0x4188
-    int m_link_timeout2;        // +0x418c (RTMP_Init stores 30)
+    // RTMP_LNK tail @+0x40f4 (lib_batch7_rtmp.c RTMP_LNK, upstream
+    // rtmp.h): swfAge @Link+0x90, protocol @Link+0x94, timeout
+    // @Link+0x98. Stock RTMP_Init stores 30 @+0x4184/+0x418c; the
+    // former m_link_timeout1/m_link_protocol/m_link_timeout2 names
+    // are replaced by the upstream Link field names.
+    int m_link_swfAge;          // +0x4184 (Link.swfAge; RTMP_Init stores 30)
+    int m_link_protocol;        // +0x4188 (Link.protocol)
+    int m_link_timeout;         // +0x418c (Link.timeout; RTMP_Init stores 30)
     uint8_t pad5[0x41f8 - 0x4190];
 } RTMP;
 
@@ -200,16 +220,16 @@ void RTMP_Init(RTMP *r)
     if (RTMP_TLS_ctx == NULL)
         RTMP_TLS_Init();
     memset(r, 0, sizeof(RTMP));
-    r->m_dDuration2 = 3191.0;
+    r->m_fAudioCodecs = 3191.0;
     r->m_nClientBW = 2500000;
     r->m_nServerBW = 2500000;
     r->m_sb_socket = -1;
-    r->m_link_timeout = 128;
-    r->m_connect_timeout = 128;
+    r->m_inChunkSize = 128;
+    r->m_outChunkSize = 128;
     r->m_nBufferMS = 30000;
     r->m_nClientBW2 = 2;
-    r->m_dTimeout = 252.0;
-    r->m_link_timeout2 = 30;
-    r->m_link_timeout1 = 30;
+    r->m_fVideoCodecs = 252.0;
+    r->m_link_timeout = 30;
+    r->m_link_swfAge = 30;
 }
 

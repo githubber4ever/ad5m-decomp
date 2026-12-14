@@ -96,9 +96,13 @@ protected:
     unsigned short painters; // +0x0c (2B; tail pad to 8B only)
 };
 
+class QWidgetData;
 class QWidget : public QObject, public QPaintDevice {
 public:
-    void *data; // +0x10 QWidgetData* (ptr-sized stub)
+    // Real Qt 4.8.6 qwidget.h: `QWidgetData *data;` last QWidget
+    // member @+0x10 (was void*; same 4B ptr slot, no codegen
+    // change -- this TU touches no QWidget member).
+    QWidgetData *data; // +0x10
     virtual ~QWidget();
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);

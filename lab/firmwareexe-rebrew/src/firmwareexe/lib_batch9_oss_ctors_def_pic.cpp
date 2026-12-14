@@ -130,10 +130,17 @@ public:
     ServiceResult();
     virtual ~ServiceResult();
 private:
-    _M f0_;
-    _M f1_;
+    // Canonical names per lib_batch7_oss_sdk.cpp ServiceResult
+    // (RequestId()/payload()/headerCollection() @0x315d7c/0x315d94/
+    // 0x315dac; standalone offsets +0x04/+0x08/+0x10, pic vptr
+    // absorbs lib7 pad0_[0x4]). Trailing header map tail +
+    // m_responseCode (lib7 +0x28) not modelled: pic ctor stores
+    // nothing there, so adding them cannot change codegen, but no
+    // pic-TU evidence pins the tail, so it stays unmodelled.
+    _M m_requestId;        // +0x04
+    _M m_payload;          // +0x08
     uint8_t p0_[4];
-    _M f2_;
+    _M m_headerCollection; // +0x10
 };
 class SetObjectTaggingResult : public OssObjectResult {
 public:
@@ -180,9 +187,14 @@ public:
     HttpMessage();
     virtual ~HttpMessage();
 private:
-    _M f0_;
+    // Canonical per lib_batch7_oss_sdk.cpp HttpMessage:
+    // HeaderCollection m_headers @+0x04 (24B map; _M + p0_[20] is
+    // its 4B-word stand-in here -- spelling the real map would emit
+    // a map ctor call this TU's stock ctor does not make),
+    // shared_ptr body m_body @+0x1c (@0x2f63c8 Body() this+0x1c).
+    _M m_headers;
     uint8_t p0_[20];
-    _M f1_;
+    _M m_body;
 };
 // ADDRESS: FIRMWAREEXE 0x00352818
 // SYMBOL: _ZN12AlibabaCloud3OSS11HttpMessageC1Ev
@@ -458,11 +470,13 @@ class DeleteObjectResult : public OssObjectResult {
 public:
     DeleteObjectResult();
 private:
-    uint8_t f0_;
+    // lib_batch7_oss_sdk.cpp DeleteObjectResult::DeleteMarker()
+    // bool @+0x10 (standalone pad0_[0x10] there).
+    uint8_t m_deleteMarker; // +0x10
 };
 // ADDRESS: FIRMWAREEXE 0x00362cac
 // SYMBOL: _ZN12AlibabaCloud3OSS18DeleteObjectResultC1Ev
-AlibabaCloud::OSS::DeleteObjectResult::DeleteObjectResult() : f0_(0) {}
+AlibabaCloud::OSS::DeleteObjectResult::DeleteObjectResult() : m_deleteMarker(0) {}
 
 class RestoreObjectResult : public OssObjectResult {
 public:
@@ -520,13 +534,15 @@ class DeleteObjectVersionsResult : public OssResult {
 public:
     DeleteObjectVersionsResult();
 private:
-    uint8_t f0_;
+    // lib_batch7_oss_sdk.cpp: Quiet() bool @+0x0c,
+    // DeletedObjects() string @+0x10.
+    uint8_t m_quiet;        // +0x0c
     uint8_t p1_[3];
-    _M f1_;
+    _M m_deletedObjects;    // +0x10
 };
 // ADDRESS: FIRMWAREEXE 0x00364b24
 // SYMBOL: _ZN12AlibabaCloud3OSS26DeleteObjectVersionsResultC1Ev
-AlibabaCloud::OSS::DeleteObjectVersionsResult::DeleteObjectVersionsResult() : f0_(0) {}
+AlibabaCloud::OSS::DeleteObjectVersionsResult::DeleteObjectVersionsResult() : m_quiet(0) {}
 
 class GetObjectResult : public OssObjectResult {
 public:
@@ -534,7 +550,11 @@ public:
 private:
     _M f0_;
     _M f1_;
-    _M f2_;
+    // lib_batch7_oss_sdk.cpp GetObjectResult::Metadata() string
+    // @+0x18 (standalone pad0_[0x18] there; f0_/f1_ @+0x10/+0x14
+    // are the preceding ObjectMetaData map head words, unnamed in
+    // sibling TUs, kept f0_/f1_).
+    _M m_metadata; // +0x18
     uint8_t p1_[44];
     _M f3_;
 };
@@ -546,13 +566,15 @@ class DeleteObjectsResult : public OssResult {
 public:
     DeleteObjectsResult();
 private:
-    uint8_t f0_;
+    // lib_batch7_oss_sdk.cpp: Quiet() bool @+0x0c, keyList()
+    // string @+0x10.
+    uint8_t m_quiet;     // +0x0c
     uint8_t p1_[3];
-    _M f1_;
+    _M m_keyList;        // +0x10
 };
 // ADDRESS: FIRMWAREEXE 0x00365c68
 // SYMBOL: _ZN12AlibabaCloud3OSS19DeleteObjectsResultC1Ev
-AlibabaCloud::OSS::DeleteObjectsResult::DeleteObjectsResult() : f0_(0) {}
+AlibabaCloud::OSS::DeleteObjectsResult::DeleteObjectsResult() : m_quiet(0) {}
 
 class SetObjectAclResult : public OssObjectResult {
 public:
@@ -567,8 +589,13 @@ class CopyObjectResult : public OssObjectResult {
 public:
     CopyObjectResult();
 private:
-    _M f0_;
-    _M f1_;
+    // lib_batch7_oss_sdk.cpp CopyObjectResult setEtag/
+    // setLastModified @0x3332d0/0x3332ec (standalone ETag @+0x10,
+    // lastModified @+0x14; requestId/versionId live in the
+    // OssResult/OssObjectResult bases). f2_ @+0x18 has no
+    // accessor in sibling TUs; kept f2_.
+    _M m_ETag;         // +0x10
+    _M m_lastModified; // +0x14
     _M f2_;
 };
 // ADDRESS: FIRMWAREEXE 0x00368458
@@ -628,14 +655,17 @@ public:
     virtual const _M &toXML() const = 0;
     virtual const _M &Type() const = 0;
 private:
-    uint8_t f0_;
-    uint8_t f1_;
-    uint8_t f2_;
-    uint8_t f3_;
+    // Canonical per lib_batch7_oss_sdk.cpp OutputFormat
+    // (setKeepAllColumns/setOutputRawData/setEnablePayloadCrc/
+    // setOutputHeader @0x36a168..0x36a1bc; ctor stores 0/0/1/0).
+    uint8_t m_keepAllColumns;  // +0x04
+    uint8_t m_outputRawData;   // +0x05
+    uint8_t m_enablePayloadCrc; // +0x06 (ctor stores 1)
+    uint8_t m_outputHeader;    // +0x07
 };
 // ADDRESS: FIRMWAREEXE 0x0036a124
 // SYMBOL: _ZN12AlibabaCloud3OSS12OutputFormatC1Ev
-AlibabaCloud::OSS::OutputFormat::OutputFormat() : f0_(0), f1_(0), f2_(1), f3_(0) {}
+AlibabaCloud::OSS::OutputFormat::OutputFormat() : m_keepAllColumns(0), m_outputRawData(0), m_enablePayloadCrc(1), m_outputHeader(0) {}
 
 class ListMultipartUploadsResult : public OssResult {
 public:
@@ -664,7 +694,10 @@ public:
 private:
     _M f0_;
     _M f1_;
-    _M f2_;
+    // lib_batch7_oss_sdk.cpp UploadId() @0x32543c string @+0x14
+    // (standalone pad0_[0x14] there); f3_ @+0x18 unnamed in
+    // sibling TUs, kept f3_.
+    _M m_uploadId; // +0x14
     _M f3_;
 };
 // ADDRESS: FIRMWAREEXE 0x0036cd60
@@ -675,8 +708,11 @@ class UploadPartCopyResult : public OssObjectResult {
 public:
     UploadPartCopyResult();
 private:
-    _M f0_;
-    _M f1_;
+    // lib_batch7_oss_sdk.cpp LastModified()/ETag()
+    // @0x36e2c0/0x36e2d8 (standalone pad0_[0x10] there). f2_
+    // @+0x18 has no accessor in sibling TUs; kept f2_.
+    _M m_lastModified; // +0x10
+    _M m_ETag;         // +0x14
     _M f2_;
 };
 // ADDRESS: FIRMWAREEXE 0x0036df68
@@ -687,27 +723,34 @@ class ListPartsResult : public OssResult {
 public:
     ListPartsResult();
 private:
-    _M f0_;
-    uint32_t f1_;
-    uint32_t f2_;
-    uint32_t f3_;
-    _M f4_;
-    _M f5_;
-    _M f6_;
-    uint8_t f7_;
+    // Canonical per lib_batch7_oss_sdk.cpp ListPartsResult
+    // (UploadId()/MaxParts()/PartNumberMarker()/
+    // NextPartNumberMarker()/EncodingType()/Key()/Bucket()/
+    // IsTruncated()/PartList() accessors; standalone pad0_[0xc]
+    // there == pic OssResult base size).
+    _M m_uploadId;             // +0x0c
+    uint32_t m_maxParts;       // +0x10
+    uint32_t m_partNumberMarker;     // +0x14
+    uint32_t m_nextPartNumberMarker; // +0x18
+    _M m_encodingType;         // +0x1c
+    _M m_key;                  // +0x20
+    _M m_bucket;               // +0x24
+    uint8_t m_isTruncated;     // +0x28
     uint8_t p1_[3];
-    _M f8_;
+    _M m_partList;             // +0x2c
 };
 // ADDRESS: FIRMWAREEXE 0x0036e388
 // SYMBOL: _ZN12AlibabaCloud3OSS15ListPartsResultC1Ev
-AlibabaCloud::OSS::ListPartsResult::ListPartsResult() : f1_(0), f2_(0), f3_(0), f7_(0) {}
+AlibabaCloud::OSS::ListPartsResult::ListPartsResult() : m_maxParts(0), m_partNumberMarker(0), m_nextPartNumberMarker(0), m_isTruncated(0) {}
 
 class PutLiveChannelResult : public OssResult {
 public:
     PutLiveChannelResult();
 private:
-    _M f0_;
-    _M f1_;
+    // lib_batch7_oss_sdk.cpp PublishUrl()/PlayUrl() strings
+    // @+0x0c/+0x10 (standalone pad0_[0xc] there).
+    _M m_publishUrl; // +0x0c
+    _M m_playUrl;    // +0x10
 };
 // ADDRESS: FIRMWAREEXE 0x0036ef84
 // SYMBOL: _ZN12AlibabaCloud3OSS20PutLiveChannelResultC1Ev
@@ -717,9 +760,17 @@ class ListLiveChannelResult : public OssResult {
 public:
     ListLiveChannelResult();
 private:
-    _M f0_;
-    _M f1_;
-    _M f2_;
+    // lib_batch7_oss_sdk.cpp Prefix()/Marker()/NextMarker()
+    // @0x36f87c/0x36f1ec/0x36f894 strings @+0x0c/+0x10/+0x14.
+    // Tail deliberately NOT renamed: lib7 spells a 12B
+    // vector<LiveChannelInfo> @+0x18 then m_maxKeys @+0x24 /
+    // m_isTruncated @+0x28, but this TU's p1_[8]+f4_ puts the
+    // zeroed word @+0x20 -- the two spellings disagree by one
+    // word and resolving it needs this ctor's disassembly
+    // (@0x36f284), so f3_/p1_/f4_ keep opaque names here.
+    _M m_prefix;     // +0x0c
+    _M m_marker;     // +0x10
+    _M m_nextMarker; // +0x14
     _M f3_;
     uint8_t p1_[8];
     uint32_t f4_;
@@ -732,7 +783,9 @@ class GetLiveChannelHistoryResult : public OssResult {
 public:
     GetLiveChannelHistoryResult();
 private:
-    _M f0_;
+    // lib_batch7_oss_sdk.cpp LiveRecordList() @0x370f8c string
+    // @+0x0c (standalone pad0_[0xc] there).
+    _M m_liveRecordList; // +0x0c
 };
 // ADDRESS: FIRMWAREEXE 0x00370ca0
 // SYMBOL: _ZN12AlibabaCloud3OSS27GetLiveChannelHistoryResultC1Ev
@@ -742,7 +795,9 @@ class GetVodPlaylistResult : public OssResult {
 public:
     GetVodPlaylistResult();
 private:
-    _M f0_;
+    // lib_batch7_oss_sdk.cpp PlaylistContent() @0x3717ac string
+    // @+0x0c (standalone pad0_[0xc] there).
+    _M m_playlistContent; // +0x0c
 };
 // ADDRESS: FIRMWAREEXE 0x003716a4
 // SYMBOL: _ZN12AlibabaCloud3OSS20GetVodPlaylistResultC1Ev
