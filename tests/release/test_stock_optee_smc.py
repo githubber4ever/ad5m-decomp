@@ -141,7 +141,8 @@ int main(void) {
                             out / 'smc.o', out / 'smc.text'], check=True, timeout=60)
             code = bytearray((out / 'smc.text').read_bytes())
             self.assertEqual(len(code), 400)
-            rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'smc.o'], text=True)
+            rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'smc.o'], text=True,
+                                          timeout=60)
             rel_marker = "'.rel.text.sunxi_smc_config'"
             self.assertIn(rel_marker, rel, 'relocation section for sunxi_smc_config missing from readelf output')
             rel = rel.split(rel_marker, 1)[1].split('Relocation section', 1)[0]
@@ -151,7 +152,8 @@ int main(void) {
                 code[offset:offset + 4] = b'\0' * 4
             self.assertEqual(hashlib.sha256(code).hexdigest(),
                              '9c8e8678ea82a8493afb395409ca65f95d3960109955b9fc966705575fc6096f')
-            unwind = subprocess.check_output([CROSS + 'readelf', '--unwind', out / 'smc.o'], text=True)
+            unwind = subprocess.check_output([CROSS + 'readelf', '--unwind', out / 'smc.o'], text=True,
+                                             timeout=60)
             self.assertIn('0x80063faf', unwind)
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-Os', '-fno-builtin',
                             '-Wl,-e,_start', out / 'test.c', out / 'start.S', out / 'smc.o', '-o', out / 'test'], check=True, timeout=60)

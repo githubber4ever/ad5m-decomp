@@ -79,11 +79,22 @@ profile = sys.argv[5]
 reference = Path(sys.argv[6]) if sys.argv[6] else None
 prefix = 'longan-t113-u-boot-2018-fc662c13f3fde9d8bda1a2ad3fc53ff827f92576/'
 with archive_path.open('rb') as stream:
-    archive_digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+    # hashlib.file_digest is Python 3.11+; chunked read works on older python3.
+    _h = hashlib.sha256()
+    for _chunk in iter(lambda: stream.read(1 << 20), b''):
+        _h.update(_chunk)
+    archive_digest = _h.hexdigest()
 if archive_digest != 'd4233e9c0f3695b5adf2ec8bb385b9f0f8e4b2e87748704a22367511ecd8b0ec':
     raise SystemExit('stock source archive SHA-256 mismatch; use the pinned source ZIP')
 source = work / 'u-boot-2018'
 source.mkdir()
+# Path.is_relative_to is Python 3.9+; relative_to+ValueError works on older python3.
+def _is_relative_to(path, base):
+    try:
+        path.relative_to(base)
+        return True
+    except ValueError:
+        return False
 with ZipFile(archive_path) as archive:
     for entry in archive.infolist():
         if not entry.filename.startswith(prefix) or entry.is_dir():
@@ -92,11 +103,11 @@ with ZipFile(archive_path) as archive:
         if not relative.parts or relative.parts[0] == '.git':
             continue
         destination = (source / relative).resolve()
-        if not destination.is_relative_to(source):
+        if not _is_relative_to(destination, source):
             raise SystemExit(f'unsafe SDK source member: {entry.filename}')
         if stat.S_ISLNK(entry.external_attr >> 16):
             target = archive.read(entry).decode('utf-8')
-            if not (destination.parent / target).resolve().is_relative_to(source):
+            if not _is_relative_to((destination.parent / target).resolve(), source):
                 raise SystemExit(f'unsafe SDK symlink: {entry.filename}')
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.symlink_to(target)
