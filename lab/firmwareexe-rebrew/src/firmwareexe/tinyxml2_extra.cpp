@@ -37,6 +37,12 @@
 // source"; rebind still errors "replacement is outside the
 // target/shared source discovery roots"; 87 anchors strictly
 // VA-ordered 0x00315a30..0x0034e8b0. No body move.
+// match-lib recheck 2026-12-14 (rebrew 6.154.0, --dry-run --source-dir
+// this TU at -O0 -std=gnu++11 -fno-exceptions): 84 matched; every
+// match already LIBRARY-bound (64 to this file + 23 sourceless -fPIC
+// twins above; `rebrew test` verdicts 87 anchored bodies: 7 EXACT +
+// 80 RELOC) -- no new row to record, LIBRARY attribution
+// confirmed, no FUNCTION mis-tag. Probe only.
 
 namespace AlibabaCloud {
 namespace OSS {

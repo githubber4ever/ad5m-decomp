@@ -63,6 +63,24 @@
 // RuntimeError dtors 0x002b62e0/0x002b6330 just before Features
 // 0x002b6524), uniform -O0 -std=gnu++11. In-file VA reorder only;
 // no VA/body/binding change, no cross-file merge (see above).
+// match-lib recheck 2026-12-14 (rebrew 6.154.0, --dry-run): compiling
+// this TU at its stored -march=armv7-a -O0 -std=gnu++11 flags matches
+// 144 symbols (69 EXACT + 75 RELOC, 6430B) across the whole binary;
+// the 46 bodies here are among them (35 EXACT + 11 RELOC above), but
+// 98 of the 144 still have no LIBRARY row in rebrew-functions.toml
+// (incl. the 13 unbound anchors above) -- recording them needs
+// `rebrew match-lib --apply`, which writes that toml (outside this
+// TU's writable scope), so no row is recorded from here. Dry-run
+// source-dir probe only; `rebrew test` remains the per-TU verdict.
+// Toolchain archives (same rebrew, --dry-run --archive): libstdc++.a
+// (Linaro 4.9.4) matches 5 rows already LIBRARY-bound (3 EXACT +
+// 2 RELOC, 170B: _ZNSs4_Rep10_M_dispose.part.2/.part.3,
+// _Sp_counted_base::_M_destroy, ctype do_widen/do_narrow); libgcc.a
+// matches 0; libc_nonshared.a matches 5 rows with no toml entry yet
+// (1 EXACT + 4 RELOC, 96B: __libc_csu_init/fini, __stat, __fstat,
+// stat64) -- likewise needs match-lib --apply on the toml. paho/zlib/
+// qrencode/rtmpdump/aliyun third_party submodules are empty in this
+// worktree, so source-dir probes against them cannot run here.
 
 #include <stdint.h>
 #include <stddef.h>

@@ -36,6 +36,12 @@
 // 14 anchors strictly VA-ordered 0x00339ac8..0x00347f94, uniform
 // -O0 -std=gnu++11 -fno-exceptions -fPIC. No body move; PIC
 // boundary with lib_batch7/8 twins stands.
+// match-lib recheck 2026-12-14 (rebrew 6.154.0, --dry-run --source-dir
+// this TU at the stored -O0 -fno-exceptions -fPIC flags): 44 matched
+// (5 EXACT + 39 RELOC, 1784B), every one already LIBRARY-bound in
+// rebrew-functions.toml -- no new row to record, LIBRARY attribution
+// confirmed, no FUNCTION mis-tag. Probe only; `rebrew test` above
+// (15 rows: 1 EXACT + 14 RELOC) remains the per-TU verdict.
 
 #include <stdint.h>
 #include <stddef.h>
