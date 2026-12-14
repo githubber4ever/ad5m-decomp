@@ -106,17 +106,16 @@ struct QrencodeAppUi {
     QLabel *noNetwork;          // +0x1c "noNetwork" (QLabel parent noNetworkWidget)
 };
 
-class QrencodeApp {
+class QrencodeApp : public QWidgetStub {
 public:
     // QrencodeApp : QWidget (_ZTI11QrencodeApp -> _ZTI7QWidget):
     // QWidget head ends +0x14 (data at +0x10), first derived
-    // member ui at +0x14 (asm 0x1af01c: ldr [r0,#0x14]).
-    void *vptr;          // +0x00 QObject vptr
-    void *d_ptr;         // +0x04 QObject::d_ptr
-    void *paintDev_vptr; // +0x08 QPaintDevice vptr
-    uint16_t painters;   // +0x0c QPaintDevice::painters
-    uint16_t pad_0e;     // +0x0e
-    QWidgetData *data;   // +0x10 QWidget::data
+    // member ui at +0x14 (asm 0x1af01c: ldr [r0,#0x14], verified
+    // rebrew binary asm show 0x1af01c). Head inherited from
+    // QWidgetStub above instead of re-spelled word-for-word
+    // (vptr/d_ptr/paintDev_vptr/painters/pad_0e/data at same
+    // offsets; QWidgetStub is non-polymorphic, so no vtable added
+    // and ui stays +0x14, codegen unchanged).
     QrencodeAppUi *ui;   // +0x14
 
     void createQrencode();

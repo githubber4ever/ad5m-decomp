@@ -12,6 +12,23 @@
 // (Ui::* owns +0x14, see CloudSlice* classes above).
 #include <stdint.h>
 
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as ff_batch9_moc04.cpp/ff_batch10_serial_free.cpp);
+// stub fallback below preserves EXACT/RELOC under this TU's recorded
+// no-Qt cflags (no -I../../build/upstream-libs/qt-4.8.6/include in
+// rebrew-functions.toml rows for this file). Guarded headers only:
+// bodies here touch QString/QList/QMutex by size/offset only (4B
+// Data*/d heads, qstring.h/qlist.h/qmutex.h), so real heads keep the
+// same layout; unconditional includes would break compile here.
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QList>) && __has_include(<QtCore/QMutex>)
+#include <QtCore/QString>
+#include <QtCore/QList>
+#include <QtCore/QMutex>
+#define FF_BATCH7_UI2_HAS_QT_HEADERS 1
+#else
+#define FF_BATCH7_UI2_HAS_QT_HEADERS 0
+#endif
+
 class QCloseEvent {
 public:
     // Qt 4.8.6 QEvent (qcoreevent.h, third_party/qt corelib/kernel/
@@ -171,7 +188,11 @@ public:
 // 4B .bss; no GLOBAL _Z9ICON_PATH) -- was `char[]` (unbounded,
 // inconsistent with the evidenced 4B OBJECT). Same 4B size and
 // +16 load codegen (verified RELOC unchanged).
+#if !FF_BATCH7_UI2_HAS_QT_HEADERS
+// Qt 4.8.6 qstring.h: QString holds single Data* d (4B ARM32);
+// stub fallback only (real <QtCore/QString> above when available).
 class QString { void *d; };
+#endif
 extern QString g_iconPathAnchorShowFileList __asm__("_ZL9ICON_PATH");
 extern QString g_iconPathAnchorShowCameraPicture __asm__("_ZL9ICON_PATH");
 
@@ -478,19 +499,34 @@ public:
 // pad1 only named +0x14..+0x1f words this TU did not touch.
 class Ui_DrawWidget;
 struct EXCLUDE_OBJECT;
+#if !FF_BATCH7_UI2_HAS_QT_HEADERS
+// Qt 4.8.6 qlist.h: union { QListData p; QListData::Data *d; }
+// (single 4B Data* on ARM32); stub fallback only. Named d keeps
+// the evidenced +0x28 word; p alias documents the stock union.
 template <typename T>
 class QList {
 public:
-    void *d; // Qt4 QList: single Data* (4B on arm32)
+    union {
+        void *p;
+        void *d;
+    };
 };
+// Qt 4.8.6 qmutex.h:66-68 RecursionMode { NonRecursive, Recursive },
+// explicit QMutex(RecursionMode = NonRecursive), QMutexData *d;
+// canonical spelling per ff_batch10_serial_free.cpp/ff_batch9_moc16.cpp
+// (stock PLT _ZN6QMutexC1ENS_13RecursionModeE; ctor @0x245bd4 this+0x2c).
+// Was plain QMutex() here, contradicting the library ctor symbol.
 class QMutex {
-    void *d;
 public:
-    QMutex();
+    enum RecursionMode { NonRecursive, Recursive };
+    explicit QMutex(RecursionMode mode = NonRecursive);
     ~QMutex();
     void lock();
     void unlock();
+private:
+    void *d; // QMutexData* (4B ARM32)
 };
+#endif
 
 class DrawWidget : public QDialog {
 public:
