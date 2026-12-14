@@ -23,6 +23,22 @@
 // without :NAME refuses DelayDialog::qt_static_metacall).
 // Dispatcher @0x0026d380 in moc_metacall.cpp is only caller-
 // anchored here via unanchored qt_metacall below; keep split.
+// Consolidation (staged body, ff_batch9_moc11.cpp GuiderQrencode
+// precedent): metaObject @0x0026d320 is staged unanchored below
+// (bound row stays in moc_meta_object.cpp until a toml-owner
+// rebinds) so this file textually owns the first stock function
+// of moc_delayDialog.cpp; both endpoints are in this lane's
+// writable scope and share plain -O2 with the bound rows.
+// DelayDialog::metaObject must use this TU's QScopedPointer
+// d_ptr spelling (d_ptr.d->metaObject), not moc_meta_object.cpp's
+// flat QObjectData* spelling, or ForceMetaObject below computes a
+// wrong offset. Verified RELOC 20/20B via explicit
+// --symbol/--va/--size test on this file. qt_metacast @0x0026d354
+// is deliberately NOT staged: its 44B call-QObject::qt_metacast
+// tail shape is a property of moc_metacast.cpp's stub vtable
+// (explicit test here = STUB 10/44B), and a non-matching staged
+// duplicate would mislead the toml-owner rebind; keep it bound
+// in moc_metacast.cpp until rebind can move it with that stub.
 #include <stdint.h>
 
 struct QMetaObject {
@@ -49,7 +65,18 @@ public:
     // Real Qt 4.8.6 qobject.h:320 `QScopedPointer<QObjectData> d_ptr`
     // (4B ptr-sized wrapper at +0x04); scoped-pointer spelling
     // below is layout-identical (unused by this TU's bodies).
-    struct QObjectData;
+    // Full QObjectData spelling (moc_meta_object.cpp canonical,
+    // +0x18 metaObject) so the staged inline metaObject below can
+    // dereference d_ptr.d; scoped-pointer wrapper stays 4B at +0x04.
+    struct QObjectData {
+        void *vptr;              // +0x00
+        QObject *q_ptr;          // +0x04
+        QObject *parent;         // +0x08
+        void *children;          // +0x0c
+        uint32_t flags;          // +0x10
+        int postedEvents;        // +0x14
+        QMetaObject *metaObject; // +0x18
+    };
     struct QScopedPointer { QObjectData *d; };
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
@@ -130,7 +157,11 @@ public:
     // initializes the moc_delayDialog.cpp TU-local _ZL9ICON_PATH
     // @0x6a21fc, 4B; the many other TU-local copies share the name.)
     static DelayDialog *instDelayDialog;
-    virtual const QMetaObject *metaObject() const;
+    // Staged unanchored metaObject (bound row 0x0026d320 stays in
+    // moc_meta_object.cpp): inline body here must read the scoped
+    // d_ptr (d_ptr.d->metaObject), unlike moc_meta_object.cpp's
+    // flat QObjectData* spelling; ForceMetaObject below emits it.
+    virtual const QMetaObject *metaObject() const { return QObject::d_ptr.d->metaObject ? QObject::d_ptr.d->metaObject : &staticMetaObject; }
     virtual void *qt_metacast(const char *_clname);
     // Vtable slot order (_ZTV11DelayDialog @0x3e06e0, 264B;
     // classes-rtti.json): 0 metaObject, 1 qt_metacast,
@@ -155,6 +186,15 @@ public:
 // initializer; stock TU's _GLOBAL__sub_I (@0x380ad) inits
 // _ZL9ICON_PATH, see above.
 DelayDialog *DelayDialog::instDelayDialog;
+
+// Force emission of the staged inline metaObject (moc_meta_object.cpp
+// ForceMetaObject precedent); without it GCC emits no metaObject
+// section for this TU and the staged body is dead text.
+template <typename T>
+struct ForceMetaObject {
+    static const QMetaObject *emit(const T *self) { return self->metaObject(); }
+};
+template struct ForceMetaObject<DelayDialog>;
 
 // ADDRESS: FIRMWAREEXE 0x0026d334
 // SYMBOL: _ZN11DelayDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0

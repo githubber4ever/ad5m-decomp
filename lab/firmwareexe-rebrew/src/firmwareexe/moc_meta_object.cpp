@@ -18,6 +18,15 @@
 // @0x0026d504) are outside this lane's writable scope — moving only
 // metaObject would strand them split from their class TU. Keep here
 // until those destinations are in scope for a `source rehome`.
+// Consolidation (staged): DelayDialog metaObject @0x0026d320 is
+// additionally staged unanchored in ff_batch9_moc06.cpp (both
+// endpoints in the same lane, plain -O2; explicit
+// --symbol/--va/--size test RELOC 20/20B there). The bound row
+// stays here until a toml-owner rebinds; do not anchor the
+// staged copy. GuiderStart/ResumeDialog metaObjects stay
+// un-staged here: their other moc endpoints sit in out-of-scope
+// TUs (ff_batch9_moc07.cpp / ff_batch7_moc.cpp), see
+// skeletons/moc_guiderStart.cpp / moc_resumeDialog.cpp notes.
 // First-party FlashForge FUNCTIONs: moc-generated metaObject()
 // accessors (moc_*.cpp counts as first-party per DEPENDENCIES.md),
 // not LIBRARY -- every row bound here is kind="FUNCTION" (84 RELOC).
