@@ -16,8 +16,10 @@
 // with rebrew 6.154.0: bare `0xVA=<path>` still fails on C++
 // methods ("does not define <Class>::<method>", even for the
 // current file); `:NAME` works only for plain names (mangled /
-// `Class::method` NAMEs rejected, and six rows here are
-// scaffold-only with no full toml entry to rebind). Keep as-is
+// `Class::method` NAMEs rejected). The six formerly scaffold-only
+// rows here (operator= 0xdc54c, copyFail/copySuccessful, trim/
+// hideOneLableDialog, slot_beforeM114) now have full toml entries
+// and test RELOC via this file. Keep as-is
 // until rehome binds .cpp methods; do not merge -O0 ffsdk or stub-Qt TUs here
 // (different cflags). Print::mainDoPrintSetControl (0x13b028) is
 // defined once, anchored in ff_batch8_ui_extra.cpp; see Print block.
