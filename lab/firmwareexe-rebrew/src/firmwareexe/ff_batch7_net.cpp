@@ -29,12 +29,21 @@
 //   --dry-run and --apply verified this run): libstdc++.a yields
 //   exactly 5 hits (3 EXACT + 2 RELOC, 170B), all already recorded
 //   as LIBRARY, so --apply adds 0 bytes; libgcc.a and libsupc++.a
-//   yield 0; libc_nonshared.a is absent from this toolchain tree.
-//   Two of the five libstdc++ hits (std::ctype do_widen
-//   @0x0005dbd0, do_narrow @0x001f3370) are mis-noted "Qt 4.8.6"
-//   in the toml (match-lib proves libstdc++ member 0073_ctype.o;
-//   `rebrew metadata` has no note-retag command, so that fix also
-//   belongs to the toml-owning lane).
+//   yield 0. libc_nonshared.a IS present in this toolchain tree
+//   (gcc -print-file-name=libc_nonshared.a resolves it) and yields
+//   5 further hits (1 EXACT + 4 RELOC, 96B: __libc_csu_init
+//   @0x003975d0, __libc_csu_fini @0x00397610, __stat @0x00397614,
+//   __fstat @0x00397620, stat64 @0x0039762c) with no toml rows yet;
+//   recording them is `match-lib --archive <libc_nonshared.a>
+//   --apply` (toml-owning lane, not done from this TU).
+//   Four std:: rows are mis-noted "Qt 4.8.6" in the toml: the two
+//   libstdc++ hits above (std::ctype do_widen @0x0005dbd0,
+//   do_narrow @0x001f3370; match-lib proves libstdc++ member
+//   0073_ctype.o) plus std::string _S_construct< char* >
+//   @0x000b2d5c and _Rep::_M_dispose .part.0 @0x000325a0 (Ss =
+//   std::basic_string; .part.2/.3 siblings are correctly noted
+//   "libstdc++ (GCC 4.9.4)"). `rebrew metadata` has no note-retag
+//   command, so that fix also belongs to the toml-owning lane.
 
 // Stock clientAPI.cpp was built against Qt configured with
 // QT_NO_EXCEPTIONS (qglobal.h: QT_TRY/QT_CATCH become if/else, so
