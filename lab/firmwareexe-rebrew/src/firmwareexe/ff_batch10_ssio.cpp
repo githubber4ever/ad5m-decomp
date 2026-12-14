@@ -8,7 +8,12 @@
 
 // This TU is the single class-owned home for the whole
 // ssio::message hierarchy (sio_message.h: message +
-// int/double/string/object_message; 26 anchored bodies,
+// int/double/string/object_message; 38 anchored bodies (26 ssio::
+// + 12 std::_Sp_counted_ptr instantiations forced by the
+// shared_ptr helpers below; all kind="FUNCTION" in
+// rebrew-functions.toml incl. the std:: instantiations -- they
+// are first-party-template instantiations, not toolchain
+// libstdc++ LIBRARY rows, cf. update_server.cpp),
 // VA-contiguous 0x0016af70-0x0016b754 in firmwareExe .symtab, all
 // -O2 -std=gnu++11, no other TU defines these ssio:: symbols).
 // Renaming to sio_message.cpp would need a rebrew rehome per VA

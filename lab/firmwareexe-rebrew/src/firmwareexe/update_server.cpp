@@ -1,6 +1,10 @@
 // TU layout: ffupserver::UpdateServer wrapper (pImpl forwarder),
-// -O0 -std=gnu++11, VA-contiguous 0x002cb160-0x002cb294 (8 bound
-// bodies, .symtab-verified: C1/C2 alias @0x2cb161, D1/D2 @0x2cb1a5,
+// -O0 -std=gnu++11, VA-contiguous 0x002cb160-0x002cb294 (22 bound
+// bodies, .symtab-verified: 8 UpdateServer + 14 std::shared_ptr/
+// _Sp_counted_ptr instantiations forced by the ctor/dtor below;
+// all kind="FUNCTION" -- first-party-template instantiations,
+// not toolchain libstdc++ LIBRARY rows, cf. ff_batch10_ssio.cpp;
+// C1/C2 alias @0x2cb161, D1/D2 @0x2cb1a5,
 // then setErrorCB..stopDownload in VA order). Class-owned
 // counterpart to ffupserver.cpp (UpdateServerImpl::stopDownload
 // 0x002ce630 et al.): those Impl bodies live in ff_batch8/9/10_o0_*
