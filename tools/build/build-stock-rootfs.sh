@@ -235,7 +235,11 @@ BR_OUT_DIR="$(abs_path "$BR_OUT_DIR")"
 # '/' (or any spelling normalizing to it, e.g. '//', '/..', '/tmp/..') as
 # --output-dir/--br-out-dir would make STAGED_ROOTFS_DIR='/staged-...'
 # and rm -rf it; must reject after normalization, not the raw spelling.
-for _opt_name in OUT_DIR BR_OUT_DIR; do
+# Same guard for --buildroot-dir/--toolchain-path: '/' there is never a
+# valid tree root for make -C / BR2_TOOLCHAIN_EXTERNAL_PATH, and the
+# earlier empty-check only ran pre-normalization, so spellings like
+# '/tmp/..' slipped through to a nonsense '/' value.
+for _opt_name in OUT_DIR BR_OUT_DIR BUILDROOT_DIR TOOLCHAIN_PATH; do
     if [[ "${!_opt_name}" == "/" ]]; then
         echo "ERROR: ${_opt_name} must not be '/'" >&2
         exit 2
@@ -255,6 +259,15 @@ fi
 if [[ -n "$ROOTFS_TAR" ]]; then
     ROOTFS_TAR="$(abs_path "$ROOTFS_TAR")"
 fi
+# Re-check after normalization: '/tmp/..' etc. normalize to '/' here too,
+# and a '/' tar/splashes path is a directory, not a file to pack/stage.
+for _opt_name in BUILDROOT_DIR TOOLCHAIN_PATH SPLASHES_DIR ROOTFS_TAR; do
+    if [[ "${!_opt_name}" == "/" ]]; then
+        echo "ERROR: ${_opt_name} must not be '/'" >&2
+        exit 2
+    fi
+done
+unset _opt_name
 
 if (( GENERATE_SPLASHES == 1 )) && [[ -z "$SPLASHES_DIR" ]]; then
     SPLASHES_DIR="$OUT_DIR/splashes"
