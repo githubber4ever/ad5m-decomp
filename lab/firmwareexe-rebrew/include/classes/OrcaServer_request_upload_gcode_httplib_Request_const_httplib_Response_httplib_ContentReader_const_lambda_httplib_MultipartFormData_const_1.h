@@ -1,7 +1,8 @@
 #ifndef REBREW_SCAFFOLD_ORCASERVER_REQUEST_UPLOAD_GCODE_HTTPLIB_REQUEST_CONST_HTTPLIB_RESPONSE_HTTPLIB_CONTENTREADER_CONST_LAMBDA_HTTPLIB_MULTIPARTFORMDATA_CONST_1_H
 #define REBREW_SCAFFOLD_ORCASERVER_REQUEST_UPLOAD_GCODE_HTTPLIB_REQUEST_CONST_HTTPLIB_RESPONSE_HTTPLIB_CONTENTREADER_CONST_LAMBDA_HTTPLIB_MULTIPARTFORMDATA_CONST_1_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003c6448) & vtable (_ZTV @ 0x00000000)
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003c6448); no _ZTV exists for
+// this closure type (nm -S: no _ZTV...UlRKNS0_17MultipartFormDataEE_ symbol)
 // _ZTIZN10OrcaServer20request_upload_gcodeERKN7httplib7RequestERNS0_8ResponseERKNS0_13ContentReaderEEUlRKNS0_17MultipartFormDataEE_
 // @0x3c6448 (8B __class_type_info, name @0x3c73d4): the Itanium closure type
 // for the (httplib::MultipartFormData const&) lambda (#1) inside

@@ -13,7 +13,12 @@
 namespace ffsdk {
 // Base head only (vptr/mode/mutex/listener, sizeof 0x10 per ffsdk.cpp
 // CommServer): enough for the `public CommServer` spelling to compile
-// standalone; full CommServer declaration stays in ffsdk_CommServer.h.
+// standalone. Do not include together with ffsdk_CommServer.h: both
+// define ffsdk::CommServer (the latter scaffold-only, and itself
+// uncompilable standalone as `class ffsdk::CommServer` without a
+// prior namespace declaration).
+#ifndef REBREW_SCAFFOLD_FFSDK_COMMSERVER_STANDALONE_HEAD
+#define REBREW_SCAFFOLD_FFSDK_COMMSERVER_STANDALONE_HEAD
 class CommServer {
 public:
     // _ZTVN5ffsdk10CommServerE @0x60aac0 24B .rodata: slots D1/D0 null,
@@ -39,6 +44,7 @@ public:
         virtual ~CommListener();
     };
 };
+#endif // REBREW_SCAFFOLD_FFSDK_COMMSERVER_STANDALONE_HEAD
 class NetworkServer : public CommServer /* +0x0 */ {
 public:
     // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808 1024B .bss sec26.
