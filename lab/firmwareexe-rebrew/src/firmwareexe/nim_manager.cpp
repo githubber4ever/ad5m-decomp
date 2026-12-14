@@ -143,6 +143,7 @@ public:
     void doKickout();
     void disconnectNim();
     void sigNimDisconnected(); // signal, defined in moc_ui_signals.cpp
+    void sigLogouted();        // signal, defined in moc_ui_signals.cpp
     void nimLogoutSucess();
 };
 
@@ -207,6 +208,25 @@ void NimManager::disconnectNim()
 // @0x2551b8 stay in their canonical TUs). Both rows share the
 // default -O2 cflags here (toml, no override); bodies unchanged.
 // rebrew source rehome rebinds their file= entries to this TU.
+
+// nimLogoutSucess @0x2551b8 (424B): qDebug() << "../source/app/
+// nimManager.cpp" << __FUNCTION__ (asm: fromAscii file at 0x3d1c64,
+// __func__ at 0x3d1afc), then m_kickout/m_b30/m_connectStatus=false,
+// m_delayLogin=true, emit sigLogouted() (asm strb 0 at +0x29/+0x30/
+// +0x28, 1 at +0x34, bl sigLogouted). Qt-gated like disconnectNim.
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+// ADDRESS: FIRMWAREEXE 0x002551b8
+// SYMBOL: _ZN10NimManager15nimLogoutSucessEv
+void NimManager::nimLogoutSucess()
+{
+    qDebug() << "../source/app/nimManager.cpp" << __FUNCTION__;
+    m_kickout = false;
+    m_b30 = false;
+    m_connectStatus = false;
+    m_delayLogin = true;
+    emit sigLogouted();
+}
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x002551b0
 // SYMBOL: _Z15NimDisconnectCBPKcPKv
