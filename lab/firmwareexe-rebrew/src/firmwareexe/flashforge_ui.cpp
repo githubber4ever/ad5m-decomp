@@ -46,7 +46,13 @@ class QMovie;
 // QMutex type (print_ui.cpp/ff_batch11_print_wifi.cpp Print,
 // include/classes/Print.h) instead of uint8_t[4]. Pointer-free
 // member spelling is size-identical; no body here touches it.
-class QMutex;
+// Value stub (single void* d, 4B ARM32, no ctor/dtor declared so
+// no bodies emit here) so Print::m_mutex below is the canonical
+// QMutex value (print_ui.cpp:748, include/classes/Print.h:48),
+// not a pointer slot; offset/size identical, no body touches it.
+class QMutex {
+    void *d;
+};
 class SerialObject;
 class Ui_Filament;
 // Qt 4.8.6 qstring.h/qlist.h: QString holds single Data* d and
@@ -593,9 +599,10 @@ public:
     // _ZTV6Serial @0x3d7b80 (56B OBJECT .rodata sec15) = 2 header
     // words + 12 slots: metaObject 0x268cb5, qt_metacast 0x268d65,
     // qt_metacall 0x268d91, D1 0xb30c9, D0 0xb31d5, then QObject UND
-    // event 0x317e5/eventFilter 0x313c5/timerEvent 0x2f491/
-    // childEvent 0x2f04d/customEvent 0x2f729/connectNotify 0x2fe9d/
-    // disconnectNotify 0x31cc9 (ff_batch9_dtors_extra.cpp canonical
+    // event 0x317e4/eventFilter 0x313c4/timerEvent 0x2f490/
+    // childEvent 0x2f04c/customEvent 0x2f728/connectNotify 0x2fe9c/
+    // disconnectNotify 0x31cc8 (raw .rodata words, even PLT addrs;
+    // ff_batch9_dtors_extra.cpp canonical
     // QObject stub). Former lone ~Serial() placed D1/D0 at slots
     // 0/1 in this TU's spelling, contradicting the stock slots 3/4;
     // spelling all 12 slots (virtuals add no members, vptr still
@@ -857,10 +864,8 @@ public:
     uint8_t pad1a[0x2c - 0x18];
     Ui_Print *ui;          // +0x2c
     uint8_t pad1[0x50 - 0x30];
-    QMutex *m_mutexSlot;   // +0x50 4B slot (include/classes/Print.h:
-                           // canonical spells QMutex value, 4B;
-                           // pointer slot keeps incomplete type
-                           // complete-enough, offset unchanged)
+    QMutex m_mutex;        // +0x50 QMutex value 4B (print_ui.cpp:748,
+                           // include/classes/Print.h:48 canonical)
     uint8_t pad2[0x60 - 0x54];
     SerialObject *m_serial; // +0x60 (SerialObject* there)
     uint8_t pad3[0x65 - 0x64];

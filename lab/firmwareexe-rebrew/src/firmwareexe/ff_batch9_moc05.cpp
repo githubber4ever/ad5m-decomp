@@ -50,12 +50,13 @@ public:
     // the real 0x14 head); bodies here touch no members, so
     // qt_static_metacall/qt_metacall codegen is unchanged.
     void *d_ptr; // +0x04
-    // Binary slot order per _ZTV20UpdateFirmwareDialog (0x3df9e0, 264B):
+    // Binary slot order per _ZTV20UpdateFirmwareDialog (0x3df9e0, 264B
+    // OBJECT .rodata sec15; 2 header words + 64 slots):
     // funcslots 0..4 = metaObject @0x26cedd, qt_metacast @0x26cf11,
-    // qt_metacall @0x26cf3d, D1 @0x180541, D0 @0x18077d (Qt 4.8.6:
-    // dtor first in QObject, so derived metaObject lands at 2 in the
-    // base subobject sense; here base has no ~QObject, so declaring
-    // metaObject first puts it at funcslot 0, matching stock).
+    // qt_metacall @0x26cf3d, D1 @0x180541, D0 @0x18077d (raw .rodata
+    // words verified; dtors sit at slots 3/4, not in the moc trio,
+    // and this stub declares no ~QObject so metaObject lands at
+    // funcslot 0 as stock).
     // Declaring the moc trio puts qt_metacall at funcslot 2 (+0x08
     // from vptr), matching stock; the remaining QWidget/QDialog
     // slots belong to the key-function TU (metaObject, in
