@@ -775,6 +775,52 @@ class TestFormat3Hygiene(unittest.TestCase):
             text = (ROOT / rel).read_text(encoding="utf-8", errors="ignore")
             self.assertNotIn("/home/", text, f"hardcoded /home/ path in {rel}")
 
+    def test_no_hardcoded_home_paths_in_tools_scripts(self):
+        tracked = subprocess.run(
+            ["git", "ls-files", "tools/"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30,
+        ).stdout.splitlines()
+        for rel in tracked:
+            if not rel.endswith((".py", ".sh")):
+                continue
+            text = (ROOT / rel).read_text(encoding="utf-8", errors="ignore")
+            self.assertNotIn("/home/", text, f"hardcoded /home/ path in {rel}")
+
+    def test_no_naked_or_opcode_blob_fakes_in_lab_sources(self):
+        import re
+
+        # Spelled without literals so this file stays grep-clean.
+        naked_attr = "__attribute__" + r"\s*\(\(\s*nak" + "ed"
+        blob_pat = r"\.(?:wo" + "rd|by" + "te|hwo" + "rd|sh" + r"ort)\s+0x[0-9a-fA-F]+"
+        naked = re.compile(naked_attr)
+        blob = re.compile(blob_pat)
+        # CMSIS boot handlers in armcm_boot.c are the sole legitimate
+        # naked uses (Reset_Handler/Default_Handler/_init/_fini); the
+        # spec permits standard CMSIS instructions there, and
+        # make test-mcu pins them byte-identical.
+        allowed_naked = {ROOT / "lab/mcu-rebrew/src/mcu/armcm_boot.c"}
+        for lab in ("firmwareexe-rebrew", "mcu-rebrew"):
+            src = ROOT / "lab" / lab / "src"
+            for path in sorted(src.rglob("*")):
+                if path.suffix not in {".c", ".cpp", ".h"}:
+                    continue
+                for lineno, line in enumerate(
+                    path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1
+                ):
+                    self.assertIsNone(
+                        blob.search(line),
+                        f"inline opcode blob: {path.relative_to(ROOT)}:{lineno}: {line.strip()}",
+                    )
+                    if path not in allowed_naked:
+                        self.assertIsNone(
+                            naked.search(line),
+                            f"naked fake: {path.relative_to(ROOT)}:{lineno}: {line.strip()}",
+                        )
+
     def test_no_tracked_proprietary_binaries(self):
         tracked = subprocess.run(
             ["git", "ls-files"],
