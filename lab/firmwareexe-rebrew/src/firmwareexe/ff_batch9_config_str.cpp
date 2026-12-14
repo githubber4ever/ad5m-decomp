@@ -149,8 +149,9 @@ class QTextStream {
     // ff_batch7_net.cpp storage[8]). No body here touches d_ptr
     // directly (ctor/dtor/operator<< are out-of-line), so codegen
     // is unchanged.
-    void *d_ptr; // +0x04 (QTextStreamPrivate*; void* keeps this TU's
-                 // decl-only use free of the private type's layout)
+    QTextStreamPrivate *d_ptr; // +0x04 (canonical typed spelling per
+                 // ff_batch10_serial_free2.cpp/ff_batch10_camera.cpp;
+                 // same 4B slot, decl-only use here)
 public:
     QTextStream(QString *string, QFlags<QIODevice::OpenModeFlag> openMode);
     virtual ~QTextStream();
