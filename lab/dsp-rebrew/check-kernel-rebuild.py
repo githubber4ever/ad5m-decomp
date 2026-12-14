@@ -31,7 +31,12 @@ except ModuleNotFoundError as _elf_error:
         if _candidate not in _sys.path and Path(_candidate, "elftools").is_dir():
             _sys.path.append(_candidate)
             break
-    from elftools.elf.elffile import ELFFile
+    try:
+        from elftools.elf.elffile import ELFFile
+    except ModuleNotFoundError:
+        raise ModuleNotFoundError(
+            "pyelftools (elftools) is required: pip install pyelftools"
+        ) from _elf_error
 
 
 def main():
