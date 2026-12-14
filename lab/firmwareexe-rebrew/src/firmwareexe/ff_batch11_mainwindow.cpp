@@ -35,7 +35,7 @@
 // positions, bodies byte-identical, no VA added/removed/duped.
 // Library-attribution audit 2026-12-14: the 22 unbound anchors
 // (0x49674..0x59a0c, 4,872B by nm -S) are first-party MainWindow
-// FUNCTIONs, not LIBRARY: each matches RELOC individually under
+// functions, not library rows; each matches RELOC individually under
 // this TU's stored Qt cflags (`rebrew test --symbol <mangled>
 // --va <VA> --size <nm size>`). Whole-file `rebrew test <file>`
 // currently stops at COMPILE ERROR (rebrew 6.154.0, lane-16
