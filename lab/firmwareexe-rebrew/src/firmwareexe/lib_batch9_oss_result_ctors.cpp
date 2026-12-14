@@ -914,6 +914,11 @@ AlibabaCloud::OSS::ListObjectsResult::ListObjectsResult(const std::shared_ptr<st
     *this = str;
 }
 
+// --- OssObjectResult-derived (CreateSymlink/GetSymlink), VA order ---
+// Symlink singletons (sourceless -fPIC LIBRARY rows, see class
+// note): VA-interleaved between ListObjects and
+// ListMultipartUploads, grouped here by base class only.
+
 // ADDRESS: FIRMWAREEXE 0x00369c84
 // SYMBOL: _ZN12AlibabaCloud3OSS19CreateSymlinkResultC1ERKSs
 AlibabaCloud::OSS::CreateSymlinkResult::CreateSymlinkResult(const std::string &etag) : OssObjectResult(), etag_(TrimQuotes(etag.c_str())) {

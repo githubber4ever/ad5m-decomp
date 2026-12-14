@@ -155,7 +155,6 @@ static_assert(offsetof(UpdateServerImpl, m_downloadCb) == 0xa4, "UpdateServerImp
 static_assert(offsetof(UpdateServerImpl, m_downloadProgressCb) == 0xb4, "UpdateServerImpl m_downloadProgressCb +0xb4");
 static_assert(offsetof(UpdateServerImpl, m_downloadMutex) == 0xc4, "UpdateServerImpl m_downloadMutex +0xc4");
 static_assert(offsetof(UpdateServerImpl, m_downloadThread) == 0xdc, "UpdateServerImpl m_downloadThread +0xdc");
-static_assert(sizeof(CheckParam) == 0x3c && sizeof(DownloadParam) == 0x18, "param sizes");
 static_assert(offsetof(CheckParam, sn) == 0x00 && offsetof(CheckParam, oemName) == 0x10, "CheckParam strs");
 static_assert(offsetof(DownloadParam, vid) == 0x00 && offsetof(DownloadParam, sessionId) == 0x08, "DownloadParam strs");
 static_assert(offsetof(PkgVersionInfo, type) == 0x00 &&

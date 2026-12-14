@@ -19,12 +19,12 @@
 // C1 @0x2d2604 and write_func_download @0x2d26e4), all -O0
 // -std=gnu++11. Absorbing them into the canonical
 // ffupserver.cpp / ff_batch8_cloud_upserver.cpp needs rebinding
-// file= entries in rebrew-functions.toml; the ffupserver
-// namespace must NOT be merged across checkThreadFunc here
-// because rebrew's anchor
-// binding matches the qualified definition form (verified:
-// in-namespace form drops 0x002cde2c/0x002d2648 with
-// anchor-names-another-function warnings).
+// file= entries in rebrew-functions.toml (rebrew source rehome);
+// the ffupserver namespace must NOT be merged across
+// checkThreadFunc here because rebrew's anchor binding matches
+// the qualified definition form (verified: in-namespace form
+// drops 0x002cde2c/0x002d2648 with anchor-names-another-function
+// warnings).
 
 #include <stdint.h>
 #include <stddef.h>
@@ -281,6 +281,17 @@ extern void *threadStatus(void *arg);
 // (as in ffupserver.cpp).
 struct StatusRsp;
 
+// Canonical per ff_batch10_o0_sdk2.cpp MemoryStruct (curl write
+// callback userdata: memory/size/cap at +0x00/+0x04/+0x08). Shared
+// by both NetworkManager runs below (declared once, before
+// CloudClient which needs only the NetworkManager fwd below;
+// bodies unchanged -- struct declaration emits no code).
+struct WriteBuffer {
+    char *memory;
+    size_t size;
+    size_t cap;
+};
+
 // Canonical per ff_batch8_structs.cpp PrinterInfo (registerPrinter
 // @0x2c7534 JSON keys at +0x00..+0x2c; sizeof 0x30).
 struct PrinterInfo {
@@ -379,6 +390,7 @@ public:
     int run();
 };
 
+// ----- CloudClient.cpp (run @0x002c7e74) -----
 // ADDRESS: FIRMWAREEXE 0x002c7e74
 // SYMBOL: _ZN11CloudClient3runEv
 int CloudClient::run()
@@ -390,14 +402,10 @@ int CloudClient::run()
     return 0;
 }
 
-// Canonical per ff_batch10_o0_sdk2.cpp MemoryStruct (curl write
-// callback userdata: memory/size/cap at +0x00/+0x04/+0x08).
-struct WriteBuffer {
-    char *memory;
-    size_t size;
-    size_t cap;
-};
-
+// ----- NetworkManager.cpp (::NetworkManager run, VA 0x002caa80) -----
+// Distinct original TU from the ffupserver::NetworkManager run
+// @0x002d2648 below; shared WriteBuffer spelling (see header
+// residual banner) is declared once here for both runs.
 class NetworkManager {
 public:
     static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
@@ -546,6 +554,7 @@ public:
     int checkUpdate(PackageUpdateInfo &info, const CheckParam &param);
 };
 
+// ----- UpdateServerImpl.cpp (checkUpdate @0x002cb94c) -----
 // ADDRESS: FIRMWAREEXE 0x002cb94c
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERNS_17PackageUpdateInfoERKNS_10CheckParamE
 int ffupserver::UpdateServerImpl::checkUpdate(PackageUpdateInfo &info, const CheckParam &param)
