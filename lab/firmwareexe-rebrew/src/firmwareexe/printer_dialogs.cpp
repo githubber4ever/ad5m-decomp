@@ -22,12 +22,12 @@
 // per-TU copies bound to this file; canonical singleton/layout notes stay
 // at each class. Bodies unchanged; do not merge with -O0 TUs.
 // Library-attribution audit 2026-12-14: all 36 bodies here are
-// first-party FUNCTION (FlashForge dialogs); Qt 4.8.6 symbols are
+// first-party bodies (FlashForge dialogs); Qt 4.8.6 symbols are
 // dynamically linked (DT_NEEDED libQtCore/Gui.so.4) and the stub
 // QWidget/QDialog/QString below only reproduce stock vtable/member
 // offsets (slot 13 setVisible, QString single Data*). No VA in
-// this TU is a statically-linked LIBRARY bit; project-wide Qt
-// template matches come from sourceless LIBRARY entries, not here.
+// this TU is a statically-linked third-party bit; project-wide Qt
+// template matches come from sourceless third-party entries, not here.
 
 #include <stdint.h>
 #include <pthread.h>

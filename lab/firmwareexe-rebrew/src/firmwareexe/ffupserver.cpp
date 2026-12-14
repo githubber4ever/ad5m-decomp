@@ -25,11 +25,12 @@
 // 0x2cde2c, ffupserver::NetworkManager::write_func_common 0x2d2648
 // (VAs bound to that file; do not merge with -O2 Qt TUs).
 // Library-attribution audit 2026-12-14: all 8 bodies here are
-// first-party FUNCTION (CloudClient/UpdateServerImpl/NetworkManager
-// are FlashForge code, not LIBRARY); rebrew status LIBRARY count
-// (10,292) comes from sourceless match-lib entries, none bound to
-// this file. Dry-run match-lib against toolchain libstdc++.a matched
-// only 5 unrelated weak symbols (170B) project-wide -- no VA in
+// first-party bodies (CloudClient/UpdateServerImpl/NetworkManager
+// are FlashForge code, not third-party); rebrew status count
+// (10,292) for the third-party kind comes from sourceless match-lib
+// entries, none bound to this file. Dry-run match-lib against toolchain
+// libstdc++.a matched only 5 unrelated weak symbols (170B)
+// project-wide -- no VA in
 // this TU is a libstdc++/libgcc bit.
 
 #include <stdint.h>
