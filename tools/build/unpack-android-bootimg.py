@@ -19,6 +19,7 @@ Outputs into <outdir>:
 
 from __future__ import annotations
 import os
+import stat
 import struct
 import sys
 from pathlib import Path
@@ -39,6 +40,29 @@ assert HEADER_SIZE == 1632, HEADER_SIZE
 
 def align_up(n: int, page: int) -> int:
     return ((n + page - 1) // page) * page
+
+
+def _write_output(path: Path, data: bytes, input_id: tuple[int, int] | None = None) -> None:
+    """Write via O_NOFOLLOW+fstat so a symlink swapped in after the
+    pre-check cannot redirect the write (TOCTOU). If input_id is given,
+    also refuse when the opened file is the input image itself (a
+    hardlink swapped in after the pre-check). Raises OSError."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    fd = os.open(path, flags, 0o644)
+    try:
+        opened = os.fstat(fd)
+        if not stat.S_ISREG(opened.st_mode):
+            raise OSError(f"cannot write {path}: not a regular file")
+        if input_id is not None and (opened.st_dev, opened.st_ino) == input_id:
+            raise OSError(f"output {path.name} would overwrite input image")
+        with os.fdopen(fd, "wb") as stream:
+            fd = -1
+            stream.write(data)
+    finally:
+        if fd >= 0:
+            os.close(fd)
 
 
 def main(argv: list[str]) -> int:
@@ -206,9 +230,10 @@ def main(argv: list[str]) -> int:
                 sys.stderr.write(f"ERROR: cannot write {path}: not a regular file\n")
                 return 1
 
+        input_id = (input_stat.st_dev, input_stat.st_ino)
         for path, data in slices:
             try:
-                path.write_bytes(data)
+                _write_output(path, data, input_id)
             except OSError as exc:
                 sys.stderr.write(f"ERROR: cannot write {path}: {exc.strerror or exc}\n")
                 return 1
@@ -230,7 +255,7 @@ def main(argv: list[str]) -> int:
             f"header_version={header_version}\n"
             f"os_version=0x{os_version:x}\n"
             )
-            cfg.write_text(cfg_text, encoding="utf-8")
+            _write_output(cfg, cfg_text.encode("utf-8"), input_id)
         except OSError as exc:
             sys.stderr.write(f"ERROR: cannot write {cfg}: {exc.strerror or exc}\n")
             return 1
