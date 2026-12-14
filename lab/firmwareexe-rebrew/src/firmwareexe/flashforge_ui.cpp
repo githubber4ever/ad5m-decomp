@@ -536,11 +536,16 @@ void PlayCameraVideo::copyProcess(int, int)
 }
 
 struct Ui_UpdateFirmwareDialog {
+    // Names per Ui_UpdateFirmwareDialog::setupUi @0x180b0c
+    // (setObjectName VA at each str [r4,#off]): cancel +0x08
+    // (@0x180d3e, VA 0x3aad0c), ok +0x0c (@0x180de4, VA 0x39881c),
+    // forceUpgrade +0x20 (@0x181450, VA 0x3b977c). Formerly
+    // w_08/w_0c/w_20; setForeUpgrade @0x1804f0 loads [ui+8/+0xc/+0x20].
     uint8_t pad0[0x08];
-    QWidgetBase *w_08; // +0x08 (setForeUpgrade 0x1804f0: ldr [ui,#8])
-    QWidgetBase *w_0c; // +0x0c (ldr [ui,#0xc])
+    QWidgetBase *cancel;       // +0x08 "cancel"
+    QWidgetBase *ok;           // +0x0c "ok"
     uint8_t pad1[0x10];
-    QWidgetBase *w_20; // +0x20 (ldr [ui,#0x20])
+    QWidgetBase *forceUpgrade; // +0x20 "forceUpgrade"
 };
 
 // ================================================================
@@ -558,15 +563,18 @@ public:
 // ADDRESS: FIRMWAREEXE 0x001804f0
 void UpdateFirmwareDialog::setForeUpgrade(bool fore)
 {
-    ui->w_08->setVisible(!fore);
-    ui->w_0c->setVisible(!fore);
-    ui->w_20->setVisible(fore);
+    ui->cancel->setVisible(!fore);
+    ui->ok->setVisible(!fore);
+    ui->forceUpgrade->setVisible(fore);
 }
 
 // Canonical Ui::UpdateMainDialog offsets/types per
 // ff_batch11_dialogs.cpp Ui::UpdateMainDialog: widgetMain+0x00,
 // labelMessage+0x04, progressBar+0x08, btnRecord/btnNo/btnUpdate/
-// btnUpdateForce/btnLogs/w_20 (QWidget*), widgetSearch+0x34.
+// btnUpdateForce/btnLogs/widgetComplete+0x20 (setupUi
+// _ZN19Ui_UpdateMainDialog7setupUiEP7QDialog @0x183844:
+// str [r4,#32] @0x183e54, VA 0x3b9f20 "widgetComplete"; formerly
+// w_20), widgetSearch+0x34.
 // show/hideProgressBar (0x181a94/0x181acc) touch exactly
 // +0x08/+0x34/+0x20/+0x00 via [vptr+0x34] setVisible; QWidgetBase
 // here carries setVisible at slot13/+0x34 so pointer types emit
@@ -580,7 +588,7 @@ struct Ui_UpdateMainDialog {
     QWidgetBase *btnUpdate;     // +0x14
     QWidgetBase *btnUpdateForce; // +0x18
     QWidgetBase *btnLogs;       // +0x1c
-    QWidgetBase *w_20;          // +0x20 (canonical w_20, no name evidence)
+    QWidgetBase *widgetComplete; // +0x20 "widgetComplete" (was w_20)
     uint8_t pad_24[0x34 - 0x24];
     QWidgetBase *widgetSearch;  // +0x34
 };
@@ -603,7 +611,7 @@ void UpdateMainDialog::showProgressBar()
 {
     ui->progressBar->setVisible(true);
     ui->widgetSearch->setVisible(false);
-    ui->w_20->setVisible(false);
+    ui->widgetComplete->setVisible(false);
     ui->widgetMain->setVisible(true);
 }
 
@@ -612,7 +620,7 @@ void UpdateMainDialog::hideProgressBar()
 {
     ui->progressBar->setVisible(false);
     ui->widgetSearch->setVisible(false);
-    ui->w_20->setVisible(false);
+    ui->widgetComplete->setVisible(false);
     ui->widgetMain->setVisible(true);
 }
 
@@ -868,7 +876,7 @@ struct Ui_GuiderQrencode {
     uint8_t pad1[0x04];
     QWidgetBase *accountWidget;   // +0x1c "accountWidget"
     uint8_t pad2[0x14];
-    QWidgetBase *w_34;            // +0x34 (no name evidence in range dumped)
+    QWidgetBase *drop;            // +0x34 "drop" (setupUi @0x243650, VA 0x3999d8; was w_34)
 };
 
 // ================================================================
@@ -890,7 +898,7 @@ void GuiderQrencode::showAccountPage()
     ui->noNetworkWidget->setVisible(false);
     ui->accountWidget->setVisible(true);
     ui->qrcodeWidget->setVisible(false);
-    ui->w_34->setVisible(false);
+    ui->drop->setVisible(false);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0023f360

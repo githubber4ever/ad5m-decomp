@@ -626,19 +626,28 @@ public:
 
 class Print {
 public:
+    // Canonical Ui::Print names/types per print_ui.cpp (setupUi
+    // _ZN8Ui_Print7setupUiEP7QDialog @0x148ec0): step4 +0xe8
+    // (str.w [r4,#232] @0x14d68c, VA 0x3a2600 "step4"), line +0xec
+    // (@0x14d716, 0x3a895c), step1_tip..step4_tip +0xf0..+0xfc,
+    // line2 +0x100, line3 +0x104, led +0x114 (@0x14dcd0, 0x3c843c),
+    // fan +0x11c (@0x14ddd8, 0x3a8500). QWidget* here vs
+    // QToolButton*/QLabel* there: pointer size/offsets identical,
+    // only show/hide/setText calls used in this TU. Types for
+    // step4/led/fan kept QWidget*/QLabel* as before.
     uint8_t pad_00[0xe8];
-    QWidget *stepIcon_e8;  // +0xe8
-    uint8_t pad_ec[0x04];
-    QLabel *stepLabel1;    // +0xf0
-    QLabel *stepLabel2;    // +0xf4
-    QLabel *stepLabel3;    // +0xf8
-    QLabel *stepLabel4;    // +0xfc
-    uint8_t pad_100[0x04];
-    QWidget *stepLine_104; // +0x104
+    QWidget *step4;     // +0xe8 "step4" (was stepIcon_e8)
+    QWidget *line;      // +0xec "line" (was pad_ec)
+    QLabel *step1_tip;  // +0xf0 (was stepLabel1)
+    QLabel *step2_tip;  // +0xf4 (was stepLabel2)
+    QLabel *step3_tip;  // +0xf8 (was stepLabel3)
+    QLabel *step4_tip;  // +0xfc (was stepLabel4)
+    QLabel *line2;      // +0x100 "line2" (was pad_100)
+    QWidget *line3;     // +0x104 (was stepLine_104)
     uint8_t pad_108[0x0c];
-    QWidget *btnLed;       // +0x114
+    QWidget *led;       // +0x114 "led" (was btnLed)
     uint8_t pad_118[0x04];
-    QLabel *tvocLabel;     // +0x11c
+    QLabel *fan;        // +0x11c "fan" (was tvocLabel)
 };
 }
 
@@ -1507,26 +1516,26 @@ void MoreInfo::on_pcbFan_clicked()
 void Print::initPrintStep()
 {
     m_autoCalibEveryPrint = getConfigFile()->configFile()->getAutoCalibratonEveryPrint();
-    ui->stepLabel1->setText(tr("Homing"));
-    ui->stepLabel1->setStyleSheet("font:18px;border:0px;color:#FFFFFF;font-weight:bold;");
+    ui->step1_tip->setText(tr("Homing"));
+    ui->step1_tip->setStyleSheet("font:18px;border:0px;color:#FFFFFF;font-weight:bold;");
     if (m_autoCalibEveryPrint) {
-        ui->stepLabel2->setText(tr("Calibration"));
-        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLabel3->setText(tr("Move to start position"));
-        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLabel4->setText(tr("Preheating"));
-        ui->stepLabel4->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLine_104->show();
-        ui->stepIcon_e8->show();
-        ui->stepLabel4->show();
+        ui->step2_tip->setText(tr("Calibration"));
+        ui->step2_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->step3_tip->setText(tr("Move to start position"));
+        ui->step3_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->step4_tip->setText(tr("Preheating"));
+        ui->step4_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->line3->show();
+        ui->step4->show();
+        ui->step4_tip->show();
     } else {
-        ui->stepLabel2->setText(tr("Move to start position"));
-        ui->stepLabel2->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLabel3->setText(tr("Preheating"));
-        ui->stepLabel3->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->stepLine_104->hide();
-        ui->stepIcon_e8->hide();
-        ui->stepLabel4->hide();
+        ui->step2_tip->setText(tr("Move to start position"));
+        ui->step2_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->step3_tip->setText(tr("Preheating"));
+        ui->step3_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
+        ui->line3->hide();
+        ui->step4->hide();
+        ui->step4_tip->hide();
     }
 }
 
