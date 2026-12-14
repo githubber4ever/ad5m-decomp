@@ -200,7 +200,19 @@ __attribute__((noinline)) inline QDebug &qDebugFunc(QDebug &d, const char *s) { 
 
 
 class QEvent;
+// Stock Qt 4.8.6 QMetaObject is 16B (superdata/stringdata/data/
+// extradata const void*); every QObject-derived class in this TU has
+// a 16B .rodata staticMetaObject in .symtab (e.g. _ZN9ClientAPI16staticMetaObjectE
+// @0x3dde48, _ZN9PrintList16staticMetaObjectE @0x3d7a38). The former
+// enum-only stub was size 1 and mistyped those objects; expanding is
+// codegen-neutral here (QMetaObject only named as metaObject()
+// return-pointer type and staticMetaObject decls below, never laid
+// out by value -- cf. ff_batch9_moc18.cpp/moc_language.cpp).
 struct QMetaObject {
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
     enum Call { InvokeMetaMethod = 0 };
 };
 class QChildEvent;
@@ -463,6 +475,7 @@ public:
 
 class PrintList : public QObject {
 public:
+    static const QMetaObject staticMetaObject; // _ZN9PrintList16staticMetaObjectE @0x3d7a38 16B .rodata, super _ZN7QObject16staticMetaObjectE
     // _ZTI9PrintList @0x3d7a9c base == _ZTI7QObject @0x6a14d8 and
     // _ZTV9PrintList @0x3d7aa8 is 56B (metaObject/qt_metacast/
     // qt_metacall/D1/D0 slots), so PrintList is a QObject, not a
@@ -509,6 +522,7 @@ CameraRun::CameraRun()
 
 class ClientAPI : public QObject {
 public:
+    static const QMetaObject staticMetaObject; // _ZN9ClientAPI16staticMetaObjectE @0x3dde48 16B .rodata, super _ZN7QObject16staticMetaObjectE
     void *m_dptr;        // +0x04
     int m_fd;            // +0x08
     char *m_buf;         // +0x0c
@@ -559,6 +573,7 @@ class UpdateMainDialog;
 // sig_findNewFirmware (strb 1 before each signal, cleared on hide).
 class UpdateMainDialog : public QDialog {
 public:
+    static const QMetaObject staticMetaObject; // _ZN16UpdateMainDialog16staticMetaObjectE @0x3dfaf0 16B .rodata, super _ZN7QDialog16staticMetaObjectE
     uint8_t pad0[0x14 - sizeof(QDialog)];
     SerialObject *m_serial; // +0x14 (ctor getInstance str #20)
     QMovie *m_movie;        // +0x18 (ctor new(8) str #24, setMovie/start)
@@ -603,6 +618,7 @@ void UpdateMainDialog::showCheckProgress()
 
 class GuiderFilament : public QDialog {
 public:
+    static const QMetaObject staticMetaObject; // _ZN14GuiderFilament16staticMetaObjectE @0x3e09e8 16B .rodata, super _ZN7QDialog16staticMetaObjectE
     // Head per ff_batch11_dialogs.cpp GuiderFilament (ui +0x14,
     // m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20, pad to +0x40;
     // only singleton/setVisible used here, offsets unchanged).
@@ -620,6 +636,7 @@ public:
 
 class GuiderLevelPrint : public QDialog {
 public:
+    static const QMetaObject staticMetaObject; // _ZN16GuiderLevelPrint16staticMetaObjectE @0x3e0d10 16B .rodata, super _ZN7QDialog16staticMetaObjectE
     // Ui head: label_24 +0x24 (ldr [r3,#0x24] in preAutoCalibration
     // 0x001906e4/goLoadFilament 0x001916a8); stock type is QLabel*
     // label_24 (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint +0x24,
@@ -692,6 +709,7 @@ namespace Ui { class Language; }
 
 class Language : public QDialog {
 public:
+    static const QMetaObject staticMetaObject; // _ZN8Language16staticMetaObjectE @0x3dc200 16B .rodata, super _ZN7QDialog16staticMetaObjectE
     // Canonical ui +0x14 (language_filament_ui.cpp Language: Ui::Language
     // *ui, ctor new Ui::Language str [this,#20] @0x127178; sizeof 0x18
     // proven by new(0x18) @0x19d672 in on_btnLanguage_clicked below).
@@ -706,6 +724,7 @@ namespace Ui { class MachineInfo; }
 
 class MachineInfo : public QDialog {
 public:
+    static const QMetaObject staticMetaObject; // _ZN11MachineInfo16staticMetaObjectE @0x3e1c28 16B .rodata, super _ZN7QDialog16staticMetaObjectE
     // Canonical head (machine_info.cpp MachineInfo: Ui::MachineInfo *ui
     // +0x14 per ff_batch11_moreinfo.cpp; SerialObject *m_serial +0x18
     // ctor 0x19ff0c getInstance store; QTimer *m_backTimer +0x1c).
@@ -730,6 +749,7 @@ void MachineInfo::on_btnLanguage_clicked()
 
 class ExtruderTypeInfo : public QDialog {
 public:
+    static const QMetaObject staticMetaObject; // _ZN16ExtruderTypeInfo16staticMetaObjectE @0x3e4ed0 16B .rodata, super _ZN7QDialog16staticMetaObjectE
     // Canonical ui +0x14 (ff_batch11_kb_temp.cpp ExtruderTypeInfo:
     // Ui::ExtruderTypeInfo *ui first member).
     uint8_t pad0[0x14 - sizeof(QDialog)];
@@ -751,6 +771,7 @@ void MachineInfo::on_btnExtruderType_clicked()
 
 class SelectFilament : public QDialog {
 public:
+    static const QMetaObject staticMetaObject; // _ZN14SelectFilament16staticMetaObjectE @0x3db3a0 16B .rodata, super _ZN7QDialog16staticMetaObjectE
     // Canonical head (language_filament_ui.cpp SelectFilament: Ui::
     // SelectFilament *ui +0x14 ctor str @0x1198d0; binary
     // on_btnPLA_clicked 0x001195ec: str [this+0x18]=temp, [this+0x1c]=type).
@@ -766,6 +787,7 @@ public:
 
 class ChangeFilament : public QWidget {
 public:
+    static const QMetaObject staticMetaObject; // _ZN14ChangeFilament16staticMetaObjectE @0x3e2c00 16B .rodata, super _ZN7QWidget16staticMetaObjectE
     void on_showFilamentType_clicked();
 };
 
@@ -785,6 +807,7 @@ void ChangeFilament::on_showFilamentType_clicked()
 
 class GlobalApplication : public QApplication {
 public:
+    static const QMetaObject staticMetaObject; // _ZN17GlobalApplication16staticMetaObjectE @0x3e3260 16B .rodata, super _ZN12QApplication16staticMetaObjectE
     void *m_dptr;         // +0x04
     QTimer *m_timer;      // +0x08
     ffsdk::Mutex m_mutex; // +0x0c
@@ -840,8 +863,9 @@ public:
     void requestRefreshNow();
 };
 
-class HttpCmdManager {
+class HttpCmdManager : public QObject {
 public:
+    static const QMetaObject staticMetaObject; // _ZN14HttpCmdManager16staticMetaObjectE @0x3e4cb0 16B .rodata, super _ZN7QObject16staticMetaObjectE; _ZTI14HttpCmdManager base _ZTI7QObject
     // Canonical layout (ff_batch10_net_cloud.cpp HttpCmdManager):
     // AckItem (5 std::string ackMsg args) m_acks +0x18, m_s24/m_s28/
     // m_s2c strings +0x24..+0x2c, trailing m_u30/m_u38/m_u40/m_u48/
@@ -854,7 +878,7 @@ public:
         std::string d;
         std::string e;
     };
-    uint8_t pad0[0x08];
+    uint8_t pad0[0x08 - sizeof(QObject)];
     bool m_stop;            // +0x08
     bool m_mqttOnline;      // +0x09
     pthread_t m_thread;     // +0x0c
@@ -885,6 +909,7 @@ struct AppDelayVideoInfo {
 
 class AppClient : public QObject {
 public:
+    static const QMetaObject staticMetaObject; // _ZN9AppClient16staticMetaObjectE @0x3e3770 16B .rodata, super _ZN7QObject16staticMetaObjectE
     // Sparse fields per canonical app_client.cpp AppClient (offsets
     // unchanged; +0x08 m_isCnt per ff_batch11_mainwindow.cpp and
     // strb [r5,#8] in doNimDisconnected 0x001b9ae4; +0x268/+0x269
