@@ -130071,9 +130071,42 @@ kind = "FUNCTION"
 symbol = "_ZN11InputCamera19setSnapShotFileNameERKSs"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
 status = "RELOC"
-updated_by = "verify"
-updated_at = "2026-12-13T08:48:30+00:00"
+updated_by = "test"
+updated_at = "2026-12-14T17:02:28+00:00"
+similarity = 70.175438
 
+[["FIRMWAREEXE.0x0021dcfc".status_history]]
+old_status = "RELOC"
+new_status = "NEAR_MATCHING"
+changed_at = "2026-12-14T16:58:05.862596+00:00"
+updated_by = "test"
+
+[["FIRMWAREEXE.0x0021dcfc".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "RELOC"
+changed_at = "2026-12-14T17:02:28.177502+00:00"
+updated_by = "test"
+["FIRMWAREEXE.0x0021dcfc".verification]
+source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
+reference_hash = "30ba336766597055e63624c15474297bf6afe47eab98a2d84c3a4a6a4163737e"
+reference_size = "164"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
+module = "FIRMWAREEXE"
+va = "0x21dcfc"
+context_hash = ""
+defines = "(none)"
+input_hash = "352f235c6356ed74097160915beca52c34d4b485bc962548fdb8737182189e1b"
+aligned_pairs = 40
+target_instructions = 57
+candidate_instructions = 57
+hunks = 11
+similarity = 70.175438
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T17:02:28+00:00"
 ["FIRMWAREEXE.0x0021dda0"]
 size = 296
 file = "src/firmwareexe/ff_batch10_camera.cpp"
@@ -130082,9 +130115,42 @@ kind = "FUNCTION"
 symbol = "_ZN11InputCamera23getSnapShotFilePathNameERSs"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
 status = "RELOC"
-updated_by = "verify"
-updated_at = "2026-12-13T08:48:30+00:00"
+updated_by = "test"
+updated_at = "2026-12-14T17:02:28+00:00"
+similarity = 76.635514
 
+[["FIRMWAREEXE.0x0021dda0".status_history]]
+old_status = "RELOC"
+new_status = "NEAR_MATCHING"
+changed_at = "2026-12-14T16:58:05.863739+00:00"
+updated_by = "test"
+
+[["FIRMWAREEXE.0x0021dda0".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "RELOC"
+changed_at = "2026-12-14T17:02:28.189327+00:00"
+updated_by = "test"
+["FIRMWAREEXE.0x0021dda0".verification]
+source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
+reference_hash = "39249e3541513a1c2979d452b2a7b906ea5a67894befb1f38c64988ee9c1663c"
+reference_size = "296"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
+module = "FIRMWAREEXE"
+va = "0x21dda0"
+context_hash = ""
+defines = "(none)"
+input_hash = "ee15e749068f016ac32900c50a8189897f7e63755139c72fcba4099ac53b071f"
+aligned_pairs = 82
+target_instructions = 107
+candidate_instructions = 107
+hunks = 16
+similarity = 76.635514
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T17:02:28+00:00"
 ["FIRMWAREEXE.0x0021dfc8"]
 size = 262
 file = "src/firmwareexe/ff_batch10_camera.cpp"
@@ -130093,9 +130159,42 @@ kind = "FUNCTION"
 symbol = "_ZN11InputCamera14setSnapshotDirERKSs"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
 status = "RELOC"
-updated_by = "verify"
-updated_at = "2026-12-13T08:48:30+00:00"
+updated_by = "test"
+updated_at = "2026-12-14T17:02:28+00:00"
+similarity = 64.772727
 
+[["FIRMWAREEXE.0x0021dfc8".status_history]]
+old_status = "RELOC"
+new_status = "NEAR_MATCHING"
+changed_at = "2026-12-14T16:58:05.864465+00:00"
+updated_by = "test"
+
+[["FIRMWAREEXE.0x0021dfc8".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "RELOC"
+changed_at = "2026-12-14T17:02:28.193360+00:00"
+updated_by = "test"
+["FIRMWAREEXE.0x0021dfc8".verification]
+source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
+reference_hash = "9c145b9fdfa7241f2a5a20cb7f41cfcb46b84de70eba95740f47cbcee1fa829d"
+reference_size = "262"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
+module = "FIRMWAREEXE"
+va = "0x21dfc8"
+context_hash = ""
+defines = "(none)"
+input_hash = "ff16ab7062fcadec08850098aeaf593f74d85a94743ae605bc87144b28da0a78"
+aligned_pairs = 57
+target_instructions = 88
+candidate_instructions = 88
+hunks = 17
+similarity = 64.772727
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T17:02:28+00:00"
 ["FIRMWAREEXE.0x00237600"]
 size = 316
 file = "src/firmwareexe/ff_batch10_ui_core.cpp"
@@ -243592,3 +243691,153 @@ similarity = 100.0
 status = "EXACT"
 writer = "test"
 measured_at = "2026-12-14T16:33:37+00:00"
+
+["FIRMWAREEXE.0x0021e0d0"]
+size = 420
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 81.168831
+updated_by = "test"
+updated_at = "2026-12-14T17:02:28+00:00"
+source = "src/firmwareexe/ff_batch10_camera.cpp"
+
+["FIRMWAREEXE.0x0021e0d0".verification]
+source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
+reference_hash = "2693088907a38062c279b46c10a99c1f7fa2e0b7c4a80faf5d41753742b93663"
+reference_size = "420"
+headers_hash = "6b02cda4c60617ab892dde44f224f8c945e604219e8fc1f1b62958f13e05a891"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x21e0d0"
+context_hash = ""
+defines = "(none)"
+input_hash = "cc62a2f38513cb6d00fabd738ce334c0aee70f4b8c869fcc119eca5e72695064"
+aligned_pairs = 125
+target_instructions = 154
+candidate_instructions = 154
+hunks = 23
+similarity = 81.168831
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T17:02:28+00:00"
+
+
+[["FIRMWAREEXE.0x0021e0d0".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T17:02:28.208218+00:00"
+updated_by = "test"
+["FIRMWAREEXE.0x0021e274"]
+size = 504
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 80.327868
+updated_by = "test"
+updated_at = "2026-12-14T17:02:28+00:00"
+source = "src/firmwareexe/ff_batch10_camera.cpp"
+
+["FIRMWAREEXE.0x0021e274".verification]
+source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
+reference_hash = "c233c47e4476128aa02a564d0ad76decff27e0e67782ea65ada1487221e9647a"
+reference_size = "504"
+headers_hash = "6b02cda4c60617ab892dde44f224f8c945e604219e8fc1f1b62958f13e05a891"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x21e274"
+context_hash = ""
+defines = "(none)"
+input_hash = "3d864032912f329e8f335133513b204483f2eabd7395216b934fce6a7f7820b5"
+aligned_pairs = 147
+target_instructions = 183
+candidate_instructions = 183
+hunks = 31
+similarity = 80.327868
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T17:02:28+00:00"
+
+
+[["FIRMWAREEXE.0x0021e274".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "RELOC"
+changed_at = "2026-12-14T17:02:28.209444+00:00"
+updated_by = "test"
+["FIRMWAREEXE.0x0021e46c"]
+size = 548
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 78.787878
+updated_by = "test"
+updated_at = "2026-12-14T17:02:28+00:00"
+source = "src/firmwareexe/ff_batch10_camera.cpp"
+
+["FIRMWAREEXE.0x0021e46c".verification]
+source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
+reference_hash = "24d0365c3fa4d6c61573b6f1d2a842239e30b3477ec499f97c4210a47aa473ae"
+reference_size = "548"
+headers_hash = "6b02cda4c60617ab892dde44f224f8c945e604219e8fc1f1b62958f13e05a891"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x21e46c"
+context_hash = ""
+defines = "(none)"
+input_hash = "eb4c9abb9828409a7805de6a982699f0e8a49fa011491ff6eb86ef7a9684ce34"
+aligned_pairs = 156
+target_instructions = 198
+candidate_instructions = 198
+hunks = 33
+similarity = 78.787878
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T17:02:28+00:00"
+
+
+[["FIRMWAREEXE.0x0021e46c".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "RELOC"
+changed_at = "2026-12-14T17:02:28.214996+00:00"
+updated_by = "test"
+["FIRMWAREEXE.0x0021f274"]
+size = 564
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+status = "STUB"
+similarity = 57.5
+updated_by = "test"
+updated_at = "2026-12-14T17:02:28+00:00"
+source = "src/firmwareexe/ff_batch10_camera.cpp"
+blocker = "frame/regalloc: rebuilt push {r4,r5,lr} sub sp,#0x14 vs stock push {r4,r5,r6,lr} sub sp,#0x10; missing mov r5,r0 (ioctl ret kept in r5); EH space-branch blocks reordered (+4B net 568/564)"
+
+["FIRMWAREEXE.0x0021f274".verification]
+source_hash = "464c23bde48f5b872c38e291ef0da3363444b83959b232ecbb17ebe8ff879b5c"
+reference_hash = "228985459fe7b839897717469d6b8403301e5c60ae4f11c8ecac28048b31ae9d"
+reference_size = "564"
+headers_hash = "6b02cda4c60617ab892dde44f224f8c945e604219e8fc1f1b62958f13e05a891"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x21f274"
+context_hash = ""
+defines = "(none)"
+input_hash = "6388dc8029855ac1072394a901b5620d049dc5729ab9f2c467f8d1d6cc59b360"
+aligned_pairs = 115
+target_instructions = 200
+candidate_instructions = 200
+hunks = 41
+similarity = 57.5
+status = "STUB"
+writer = "test"
+measured_at = "2026-12-14T17:02:28+00:00"
+
+
+[["FIRMWAREEXE.0x0021f274".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "STUB"
+changed_at = "2026-12-14T17:02:28.228380+00:00"
+updated_by = "test"

@@ -3,7 +3,20 @@
 #include <pthread.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <sys/ioctl.h>
+#include <iostream>
 #include <string>
+
+#ifndef QT_NO_EXCEPTIONS
+#define QT_NO_EXCEPTIONS
+#endif
+
+// __func__ .rodata anchor prime (camera_ui.cpp precedent): GCC 4.9.4
+// pools __func__ string addresses (ldr [pc]) for qCritical()/qDebug()
+// users once an anchor __func__ array exists; without it the movw/
+// movt materialization misses stock by one pool word (getUserBufferInfo
+// 0x21e0d0: first-pooled user in this TU).
+static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return __func__; }
 
 // InputCamera TU (class-owned consolidation; 3 rows -O2 -std=gnu++11
 // -ffunction-sections per rebrew-functions.toml): single InputCamera
@@ -47,6 +60,7 @@
 // QDebug::Stream {ts,buffer,ref,type,space,message_output}).
 #if defined(__has_include) && __has_include(<QtCore/QDebug>)
 #include <QtCore/QDebug>
+#include <QtCore/QTextStream>
 #else
 enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg };
 class QTextStreamPrivate;
@@ -75,8 +89,10 @@ public:
     QDebug(QtMsgType t);
     ~QDebug();
     QDebug &operator<<(const char *t);
+    QDebug &operator<<(bool t);
 };
 
+static inline QDebug qDebug() { return QDebug(QtDebugMsg); }
 static inline QDebug qCritical() { return QDebug(QtCriticalMsg); }
 #endif
 
@@ -110,6 +126,25 @@ struct V4l2FmtDesc {
     uint8_t description[32]; // +0x0c
     uint32_t pixelformat;    // +0x2c
     uint32_t reserved[4];    // +0x30 (64B total)
+};
+
+struct CameraClientInfo;
+
+// user_buffer_info (getUserBufferInfo 0x21e0d0: str this+0x2b8@[out+0],
+// this+0x2fc@[out+4], m_fd@[out+8], m_clientInfo@[out+12]).
+struct user_buffer_info {
+    void *mmap;                   // +0x00
+    int field4;                   // +0x04
+    int fd;                       // +0x08
+    CameraClientInfo *clientInfo; // +0x0c
+};
+
+// VIDIOC_G_PARM (0xc0cc5615) target at this+0x1d8 in getCameraCaptureFps
+// 0x21f274: numerator@+0x1e4, denominator@+0x1e8, uidiv denom/num.
+struct V4l2StreamParm {
+    uint8_t pad0[12];     // +0x00..+0x0b
+    uint32_t numerator;   // +0x0c
+    uint32_t denominator; // +0x10
 };
 
 struct CameraClientInfo {
@@ -149,7 +184,12 @@ public:
     int m_fd;                       // +0x58
     uint8_t pad5c[0x70];            // +0x5c..+0xcb
     V4l2FmtDesc m_fmtDesc;          // +0xcc (64B -> 0x10c)
-    uint8_t pad10c[0x1f8];          // +0x10c..+0x303
+    uint8_t pad10c[0xcc];           // +0x10c..+0x1d7
+    V4l2StreamParm m_streamParm;    // +0x1d8 (getCameraCaptureFps ioctl target)
+    uint8_t pad1ec[0xcc];           // +0x1ec..0x2b7 (V4l2StreamParm is 20B)
+    uint8_t m_mmap[0x44];           // +0x2b8 (getUserBufferInfo: add.w #0x2b8)
+    int m_field2fc;                 // +0x2fc (getUserBufferInfo ldr [r6,#0x2fc])
+    int m_field300;                 // +0x300 (ctor str.w 0 @0x21ed30)
     CameraClientInfo *m_clientInfo; // +0x304
     pthread_mutex_t m_snapMutex;    // +0x308 (24B -> 0x320)
     pthread_mutex_t m_openMutex;    // +0x320 (24B -> 0x338)
@@ -187,6 +227,10 @@ public:
     int setSnapShotFileName(const std::string &name);
     int setSnapshotDir(const std::string &dir);
     int getSnapShotFilePathName(std::string &out);
+    void getUserBufferInfo(user_buffer_info &info);
+    void stopCameraThread();
+    void transforImageError(bool error);
+    int getCameraCaptureFps();
 };
 
 // ADDRESS: FIRMWAREEXE 0x0021dcfc
@@ -223,4 +267,48 @@ int InputCamera::setSnapshotDir(const std::string &dir)
         }
     }
     return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021e0d0
+// SYMBOL: _ZN11InputCamera17getUserBufferInfoER16user_buffer_info
+void InputCamera::getUserBufferInfo(user_buffer_info &info)
+{
+    qCritical() << "../source/videoStreamer/InputCamera.cpp" << __func__;
+    info.fd = m_fd;
+    info.clientInfo = m_clientInfo;
+    info.field4 = m_field2fc;
+    info.mmap = m_mmap;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021e274
+// SYMBOL: _ZN11InputCamera16stopCameraThreadEv
+void InputCamera::stopCameraThread()
+{
+    m_runningMutex.lock();
+    m_cameraRunning = false;
+    m_runningMutex.unlock();
+    qDebug() << "../source/videoStreamer/InputCamera.cpp" << __func__ << "camera thread stop flag set!";
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021e46c
+// SYMBOL: _ZN11InputCamera18transforImageErrorEb
+void InputCamera::transforImageError(bool error)
+{
+    qDebug() << "../source/videoStreamer/InputCamera.cpp" << __func__ << "m_isTranforError:" << error;
+    m_errorMutex.lock();
+    m_transforImageError = error;
+    m_errorMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021f274
+// SYMBOL: _ZN11InputCamera19getCameraCaptureFpsEv
+int InputCamera::getCameraCaptureFps()
+{
+    int ret = ioctl(m_fd, 0xc0cc5615, &m_streamParm);
+    if (ret != -1) {
+        std::cout << "fps:\t\t" << (m_streamParm.denominator / m_streamParm.numerator);
+        return 0;
+    }
+    qCritical() << "../source/videoStreamer/InputCamera.cpp" << __func__ << "Unable to get fps.";
+    return ret;
 }
