@@ -185,10 +185,84 @@ class QLabel {
 public:
     void setText(const QString &text);
 };
+class QPushButton {
+};
+class QToolButton {
+};
+class QFrame {
+};
 
 struct SettingsUi {
-    QTabWidget *tabWidget; // +0x00 (Ui_Settings, settings_ui.cpp)
-    uint8_t pad04[0x108 - 0x04];
+    // Interior carved per canonical settings_ui.cpp Ui_Settings
+    // (setupUi @0x834c4 setObjectName strings). Pointer slots only;
+    // this TU accesses tabWidget (+0x00) and remain (+0x108) only,
+    // so declared-only widget pointers are codegen-neutral.
+    QTabWidget *tabWidget;       // +0x00 "tabWidget"
+    QWidget *tabManual;          // +0x04
+    QWidget *moveWidget;         // +0x08
+    QPushButton *move_y_up;      // +0x0c
+    QPushButton *move_x_left;    // +0x10
+    QPushButton *move_x_right;   // +0x14
+    QPushButton *move_y_down;    // +0x18
+    QPushButton *move_z_up;      // +0x1c
+    QPushButton *move_z_down;    // +0x20
+    QToolButton *xyIcon;         // +0x24
+    QToolButton *move_10;        // +0x28
+    QToolButton *move_50;        // +0x2c
+    QToolButton *move_100;       // +0x30
+    QToolButton *move_home;      // +0x34
+    QToolButton *zIcon;          // +0x38
+    QToolButton *xyzMutex;       // +0x3c
+    QPushButton *pos;            // +0x40
+    QPushButton *yAxis;          // +0x44
+    QPushButton *zAxis;          // +0x48
+    QPushButton *xAxis;          // +0x4c
+    QPushButton *xAxis_2;        // +0x50
+    QPushButton *yAxis_2;        // +0x54
+    QPushButton *zAxis_2;        // +0x58
+    QToolButton *move_test;      // +0x5c
+    QToolButton *move_1;         // +0x60
+    QWidget *tabNetwork;         // +0x64
+    QWidget *widget_3;           // +0x68
+    QToolButton *network_eth;    // +0x6c
+    QToolButton *network_wifi;   // +0x70
+    QToolButton *network_host;   // +0x74
+    QToolButton *network_static; // +0x78
+    QLabel *network_wifi_icon;   // +0x7c
+    QLabel *network_eth_icon;    // +0x80
+    QLabel *network_host_icon;   // +0x84
+    QLabel *network_static_icon; // +0x88
+    QLabel *network_mode_icon;   // +0x8c
+    QToolButton *network_mode;   // +0x90
+    QWidget *tabCloud;           // +0x94
+    QWidget *widget_10;          // +0x98
+    QLabel *boxPrinterOs;        // +0x9c
+    QLabel *boxFlashCloud;       // +0xa0
+    QToolButton *btnPrinterOs;   // +0xa4
+    QToolButton *btnFlashCloud;  // +0xa8
+    QToolButton *btnApp;         // +0xac
+    QWidget *tabCalibration;     // +0xb0
+    QWidget *readyWidget;        // +0xb4
+    QLabel *readyTip;            // +0xb8
+    QToolButton *start;          // +0xbc
+    QPushButton *btnBoxLevel;    // +0xc0
+    QPushButton *btnBoxVitration; // +0xc4
+    QToolButton *boxLevel;       // +0xc8
+    QToolButton *boxVitration;   // +0xcc
+    QToolButton *boxPid;         // +0xd0
+    QPushButton *btnBoxPid;      // +0xd4
+    QWidget *calibrateWidget;    // +0xd8
+    QLabel *stepTip;             // +0xdc
+    QFrame *framePrePrint;       // +0xe0
+    QLabel *step2_tip;           // +0xe4
+    QToolButton *step1;          // +0xe8
+    QToolButton *step3;          // +0xec
+    QLabel *step3_tip;           // +0xf0
+    QToolButton *step2;          // +0xf4
+    QLabel *step1_tip;           // +0xf8
+    QLabel *line;                // +0xfc
+    QToolButton *step4;          // +0x100
+    QLabel *step4_tip;           // +0x104
     // +0x108 "remain" in stock Ui_Settings (QLabel*, setupUi
     // @0x85c52): typed QWidget* here because preAutoCalibration
     // dispatches setVisible through the QWidget vtable (+0x34);

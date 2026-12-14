@@ -236,21 +236,57 @@ public:
     void deleteLogFile(QString path);
 };
 
+class ClientAPI;
 class SerialObject {
 public:
-    uint8_t pad0[0x28];
+    // Interior carved per canonical serial_object.cpp SerialObject
+    // (QObject 8B head + same absolute offsets; bodies here touch
+    // only m_temperatureMutex/m_mutex/m_temperatureStr/
+    // m_sendG28Status/fan bools below, so declared-only typed
+    // fields are codegen-neutral -- offsets/sizes unchanged).
+    uint8_t pad0[0x08]; // QObject head (vptr + d_ptr)
+    QMutex m_recoveryMutex;   // +0x08 (serial_object.cpp)
+    uint8_t pad0b[0x0d];      // +0x0c..+0x19
+    bool m_canPoweroff;       // +0x19 (setCanPoweroff target)
+    uint8_t pad1a[0x0e];      // +0x1a..+0x28
     QMutex m_temperatureMutex; // +0x28 (setTemperatureStr adds r4,r0,#0x28)
     QMutex m_mutex;            // +0x2c (temp getters add r5,r0,#0x2c)
-    uint8_t pad1[0x44 - 0x30];
+    uint8_t pad1b2[0x04];      // +0x30..+0x34
+    QMutex m_e0Mutex;          // +0x34 (serial_object.cpp)
+    QMutex m_homedMutex;       // +0x38
+    QMutex m_printingMutex;    // +0x3c
+    QMutex m_filamentLenMutex; // +0x40
     QString m_temperatureStr;  // +0x44 (setTemperatureStr add.w r0,r5,#0x44)
-    uint8_t pad1b[0x74 - 0x48];
+    uint8_t pad1c2[0x04];      // +0x48..+0x4c
+    int m_recoveryPrintSize;   // +0x4c (serial_object.cpp)
+    uint8_t pad1c[0x04];       // +0x50..+0x54
+    float m_currentPrintFilamentLength; // +0x54
+    uint8_t pad1d[0x08];       // +0x58..+0x60
+    pthread_t m_realPthread;   // +0x60
+    int m_recvId;              // +0x64
+    QMutex m_recvIdMutex;      // +0x68
+    ClientAPI *m_clientApi;    // +0x6c
+    bool m_hostHappendError;   // +0x70
+    bool m_stopBuild;          // +0x71
+    bool m_buildPaused;        // +0x72
+    uint8_t pad2[0x01];        // +0x73
     bool m_sendG28Status;      // +0x74
-    uint8_t pad2[0x7c - 0x75];
+    bool m_saveConfig;         // +0x75 (serial_object.cpp)
+    bool m_connectFlashPrint;  // +0x76
+    bool m_isPrinting;         // +0x77
+    uint8_t pad3[0x01];        // +0x78
+    bool m_e0Filament;         // +0x79
+    bool m_rightFilamentDetect; // +0x7a
+    uint8_t pad3b[0x01];       // +0x7b
     bool m_coolLeftFanEnabled;  // +0x7c (setCoolLeftFanControl strb)
     bool m_coolRightFanEnabled; // +0x7d
     bool m_chamberFanEnabled;   // +0x7e (setChamberFanControl strb [r0,#0x7e])
     bool m_clearFanEnabled;     // +0x7f
-    uint8_t pad3[0xb4 - 0x80];
+    float m_coolRightFanValue;  // +0x80 (serial_object.cpp)
+    QMutex m_coolRightFanMutex; // +0x84
+    int m_realPrintSpeed;       // +0x88
+    QMutex m_realPrintSpeedMutex; // +0x8c
+    uint8_t pad3c[0x24];        // +0x90..+0xb4
     PrintContinueConfig m_powerCfg; // +0xb4 (loadPowerCfgFile add.w r1,r4,#0xb4)
     QMutex m_powerCfgMutex;         // +0x120 (config 0x6cB -> 0x120)
     QString m_powerStr;             // +0x124 (loadPowerCfgFile add.w r0,r4,#0x124)

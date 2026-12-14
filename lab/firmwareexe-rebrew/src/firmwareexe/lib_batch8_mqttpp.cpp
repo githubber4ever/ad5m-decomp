@@ -350,15 +350,39 @@ void mqtt::connect_options::set_automatic_reconnect(int minRetryInterval, int ma
 
 class subscribe_options {
 public:
-    uint32_t words[3];
+    // Pinned paho-c MQTTSubscribe_options: struct_id[4] +0x00,
+    // struct_version +0x04, noLocal +0x08, retainAsPublished +0x09,
+    // retainHandling +0x0a (12B total; words only as storage before).
+    char struct_id[4];      // +0x00 "MQSO"
+    int struct_version;     // +0x04
+    uint8_t noLocal;        // +0x08
+    uint8_t retainAsPublished; // +0x09
+    uint8_t retainHandling; // +0x0a
+    uint8_t pad0b;          // +0x0b
 };
 
 class response_options {
 public:
     void set_subscribe_options(const subscribe_options &opts);
 private:
-    uint8_t pad0_[0x30];
-    subscribe_options subOpts_;
+    // opts_ = MQTTAsync_responseOptions (pinned paho-c order:
+    // struct_id/struct_version/onSuccess/onFailure/context/token/
+    // onSuccess5/onFailure5/properties) + tok_/props_ before
+    // subOpts_ per pinned response_options.h member order
+    // (opts_, tok_ weak_ptr 8B, props_ 16B). subscribeOptions
+    // slot at opts_+0x30 anchors subOpts_ at +0x30 (setter copies
+    // 12B there); split sums to the former pad0_[0x30], unaccessed
+    // here except the copy, so codegen unchanged.
+    char struct_id[4];      // +0x00 "MQTR"
+    int struct_version;     // +0x04
+    void *onSuccess;        // +0x08
+    void *onFailure;        // +0x0c
+    void *context;          // +0x10
+    void *token;            // +0x14
+    void *onSuccess5;       // +0x18
+    void *onFailure5;       // +0x1c
+    MQTTProperties properties; // +0x20 (16B -> +0x30)
+    subscribe_options subOpts_; // +0x30 (opts_.subscribeOptions)
 };
 
 // ADDRESS: FIRMWAREEXE 0x0037b3f8
