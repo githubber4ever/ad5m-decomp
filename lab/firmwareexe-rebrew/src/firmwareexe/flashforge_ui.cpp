@@ -651,10 +651,18 @@ struct Ui_UpdateFirmwareDialog {
     // (@0x180d3e, VA 0x3aad0c), ok +0x0c (@0x180de4, VA 0x39881c),
     // forceUpgrade +0x20 (@0x181450, VA 0x3b977c). Formerly
     // w_08/w_0c/w_20; setForeUpgrade @0x1804f0 loads [ui+8/+0xc/+0x20].
-    uint8_t pad0[0x08];
+    // Slots spelled per canonical ff_batch7_ui.cpp UiUpdateFirmware
+    // (widget/title/cancel/ok/label/records/description, then
+    // title_3/forceUpgrade; all 4B pointers, offsets unchanged) so
+    // the former pad0/pad1 spans no longer hide the setupUi stores.
+    QWidgetBase *widget;       // +0x00 "widget"
+    QWidgetBase *title;        // +0x04 "title"
     QWidgetBase *cancel;       // +0x08 "cancel"
     QWidgetBase *ok;           // +0x0c "ok"
-    uint8_t pad1[0x10];
+    QWidgetBase *label;        // +0x10 "label"
+    QWidgetBase *records;      // +0x14 "records"
+    QWidgetBase *description;  // +0x18 "description"
+    QWidgetBase *title_3;      // +0x1c "title_3"
     QWidgetBase *forceUpgrade; // +0x20 "forceUpgrade"
 };
 
@@ -876,9 +884,16 @@ struct Ui_QrencodeApp {
     // setupUi @0x1af599: +0x00 back, +0x04 qrcodeWidget, +0x08
     // qrcodeTip, +0x0c widget, +0x10 labelQrencode, +0x14 refresh
     // (registerTimeOut reads [ui+0x14] @0x1aa800). Former generic
-    // "widget" at +0x14 was the collapsed refresh slot.
-    uint8_t pad0[0x14];
-    QWidgetBase *refresh; // +0x14 "refresh"
+    // "widget" at +0x14 was the collapsed refresh slot. Slots
+    // +0x00..+0x10 spelled here (all 4B pointers, offsets
+    // unchanged) so the pad no longer hides the setupUi evidence;
+    // only refresh is accessed in this TU.
+    QWidgetBase *back;          // +0x00 "back"
+    QWidgetBase *qrcodeWidget;  // +0x04 "qrcodeWidget"
+    QWidgetBase *qrcodeTip;     // +0x08 "qrcodeTip"
+    QWidgetBase *widget;        // +0x0c "widget"
+    QWidgetBase *labelQrencode; // +0x10 "labelQrencode"
+    QWidgetBase *refresh;       // +0x14 "refresh"
 };
 
 // ================================================================
@@ -986,15 +1001,24 @@ void OutputHttp::getHttPrivateData()
 // noNetwork, +0x1c accountWidget @0x3bd318, +0x20 accountIcon,
 // +0x24 accountName, +0x28 out, +0x34 (after style string @0x3bfde0
 // for +0x2c slot) -- only +0x00/+0x10/+0x14/+0x1c/+0x34 accessed
-// here, spelled at canonical offsets, rest collapsed.
+// here. All slots spelled (all 4B pointers, offsets unchanged);
+// the former pad0/pad1/pad2 spans hid the qrcodeTip/widget/
+// labelQrencode, noNetwork and accountIcon/accountName/out slots.
 struct Ui_GuiderQrencode {
     QWidgetBase *qrcodeWidget;    // +0x00 "qrcodeWidget"
-    uint8_t pad0[0x0c];
+    QWidgetBase *qrcodeTip;       // +0x04 "qrcodeTip"
+    QWidgetBase *widget;          // +0x08 "widget"
+    QWidgetBase *labelQrencode;   // +0x0c "labelQrencode"
     QWidgetBase *refresh;         // +0x10 "refresh"
     QWidgetBase *noNetworkWidget; // +0x14 "noNetworkWidget"
-    uint8_t pad1[0x04];
+    QWidgetBase *noNetwork;       // +0x18 "noNetwork"
     QWidgetBase *accountWidget;   // +0x1c "accountWidget"
-    uint8_t pad2[0x14];
+    QWidgetBase *accountIcon;     // +0x20 "accountIcon"
+    QWidgetBase *accountName;     // +0x24 "accountName"
+    QWidgetBase *out;             // +0x28 "out"
+    // +0x30..+0x34: style-string slot @+0x2c (@0x3bfde0) plus one
+    // further unnamed word; drop at +0x34 pins both (former pad2 spanned +0x20..+0x34).
+    uint8_t pad_2c[0x08];         // +0x2c..+0x34 (unnamed in setupUi evidence)
     QWidgetBase *drop;            // +0x34 "drop" (setupUi @0x243650, VA 0x3999d8; was w_34)
 };
 

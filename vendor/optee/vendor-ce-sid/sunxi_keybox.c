@@ -105,9 +105,12 @@ int sunxi_keybox_store(struct sunxi_keybox_input *in)
 	memset(lower_name, 0, sizeof(lower_name));
 	p = in->name;
 	q = lower_name;
-	/* in->name is a fixed 64-byte field, not guaranteed NUL-terminated;
-	 * bound the copy so a malformed name cannot overrun lower_name. */
-	while (*p && q < lower_name + sizeof(lower_name) - 1) {
+	/* in->name is a fixed 64-byte field, not guaranteed NUL-terminated:
+	 * the NUL scan must stay inside that field, or a name with no NUL
+	 * in 64 bytes reads past the input struct (trust boundary). Bound
+	 * by remaining field bytes, not only by the destination. */
+	while (p < in->name + sizeof(in->name) && *p &&
+	       q < lower_name + sizeof(lower_name) - 1) {
 		char c = *p++;
 		if ((uint8_t)(c - 'A') <= 25U)
 			c = (char)(c + 32);
