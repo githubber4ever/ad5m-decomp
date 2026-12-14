@@ -20,17 +20,11 @@
 // therefore not monotonic there. This is codegen-neutral: no member
 // access crosses those classes, and MutexLocker ctor's `#line 19`
 // assert pin is unaffected (its block is not moved).
-// Binding drift: 0x00273c20/0x00275540/0x002776d0/0x00278880 stored names
-// in rebrew-functions.toml carry "(string)"/"(move)"/"(copy)" suffixes
-// the anchor parser never produces, so rebrew skips those four records
-// (23 of 27 anchors test). Bodies compile to stored sizes at -O0;
-// unskip via `rebrew source binding rebind` (metadata-side fix, not a
-// source change; cf. ff_batch8_o0_extra.cpp/ff_batch8_structs.cpp).
-// Verified 2026-12-14: rebind/rehome dry-runs fail with "does not
-// define <stored-name>" (anchor parser derives names from SYMBOLs,
-// never suffixed toml names); only a toml name edit via rebrew
-// metadata CLI (outside this TU) unskips them. Adding suffixed
-// overloads here would emit extra symbols and break the byte match.
+// Binding drift resolved: 0x00273c20/0x00275540/0x002776d0/0x00278880
+// stored names dropped their "(string)"/"(move)"/"(copy)" suffixes via
+// record_function_identity(overwrite_name=True) to match anchor names
+// (ffsdk::FileManager::FileManager / ffsdk::FileInfo::FileInfo /
+// ffsdk::FileInfo::operator=); all 27 anchors now test RELOC at -O0.
 // FileHandle ctor/handle/autoClose/setAutoClose (0x002a2cec/0x002a2d38/
 // 0x002a2d50/0x002a2d68) are anchored only in ffsdk_file_handle.cpp
 // (same -O0 flags); this TU anchors only ~FileHandle 0x002a2d14.
