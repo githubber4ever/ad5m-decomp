@@ -87,6 +87,7 @@ void RTMP_Log(int level, const char *format, ...);
 typedef enum { AMF3_UNDEFINED = 0, AMF3_NULL, AMF3_FALSE, AMF3_TRUE, AMF3_INTEGER, AMF3_DOUBLE, AMF3_STRING, AMF3_XML_DOC, AMF3_DATE, AMF3_ARRAY, AMF3_OBJECT, AMF3_XML, AMF3_BYTE_ARRAY } AMF3DataType;
 typedef struct AMF3ClassDef { AVal cd_name; char cd_externalizable; char cd_dynamic; int cd_num; AVal *cd_props; } AMF3ClassDef;
 AVal *AMF3CD_GetProp(AMF3ClassDef *cd, int nIndex);
+void AMF3CD_AddProp(AMF3ClassDef *cd, AVal *prop);
 static const AVal AV_empty = { 0, 0 };
 static const AMFObjectProperty AMFProp_Invalid = { {0, 0}, AMF_INVALID };
 
