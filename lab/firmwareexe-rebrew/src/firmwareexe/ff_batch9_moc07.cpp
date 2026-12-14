@@ -36,6 +36,7 @@
 // plain -O2 rows (no Qt -I). Stub Call enumerators are
 // qobjectdefs.h:448-459 in order.
 #include <stdint.h>
+#include <stddef.h>
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
@@ -108,6 +109,11 @@ public:
     // in this moc TU, so anchored bodies cannot move.
     uint8_t pad_qdialog[0x14 - sizeof(QDialog)];
     Ui_GuiderStart *ui; // +0x14
+    // firmwareExe .symtab sec26 (.bss) 4B OBJECT
+    // _ZN11GuiderStart15instGuiderStartE @0x6a2214 (canonical
+    // ff_batch7_app.cpp spelling); declaration only here, no
+    // definition (sole definition lives in its owner TU).
+    static GuiderStart *instGuiderStart;
     void on_Next_clicked();
     void on_back_clicked();
     void on_drop_clicked();
@@ -117,6 +123,10 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~GuiderStart();
 };
+// Layout pins: ui must stay at +0x14 and sizeof at 0x18 under both
+// stub (sizeof(QDialog)==4) and real-Qt (0x14) arms.
+typedef char gs_assert_ui[(offsetof(GuiderStart, ui) == 0x14) ? 1 : -1];
+typedef char gs_assert_size[(sizeof(GuiderStart) == 0x18) ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x0026d3bc
 // SYMBOL: _ZN11GuiderStart18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026d3d4

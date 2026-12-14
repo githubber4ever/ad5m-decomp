@@ -8,6 +8,7 @@
 #include <vector>
 #include <list>
 #include <functional>
+#include <ios>
 
 // Consolidated TU: AlibabaCloud::OSS non-virtual destructors (D1) at
 // -O0 -std=gnu++11 -fno-exceptions (non-PIC), class-grouped in VA
@@ -168,17 +169,42 @@ AlibabaCloud::OSS::ObjectSummary::~ObjectSummary() {}
 class TransferState {
 public:
     ~TransferState();
-private:
-    // Upstream src/http/CurlHttpClient.cc TransferState: owner/curl/
-    // request/response ptrs +0x00..0x0f, transferred/total int64
-    // +0x10..0x1f, firstRecvData +0x20, recvBodyPos +0x24 (8B,
-    // align 4), progress handler +0x2c? -- proven anchor is only
-    // D1 @0x2f67b4 bl std::function D1 at +0x38, so leading block
-    // stays opaque bytes; do not subdivide without accessor proof.
-    uint8_t p0_[56];
+    // Upstream sdk/src/http/CurlHttpClient.cc TransferState (struct in
+    // CurlHttpClient): owner/curl/request/response ptrs +0x00..0x0f,
+    // transferred/total int64 +0x10/+0x18, firstRecvData bool +0x20,
+    // recvBodyPos std::iostream::pos_type +0x28 (16B, align 8 on
+    // ARM32/libstdc++; compiler pads +0x21..+0x27), progress handler
+    // (Types.h TransferProgressHandler) +0x38. Proven anchor: D1
+    // @0x2f67b4 bl _ZNSt8functionIFvjxxPvEED1Ev at +0x38 (16B) --
+    // subdivision preserves it (offsetof pins below); tail fields
+    // after handler are upstream-only (no binary access in this TU),
+    // spelled to pin sizeof 0x68 vs the former opaque 0x38+16B view.
+    // Leading ptrs/curl/request/response stay void* (types are
+    // CurlHttpClient-internal; naming them would add no evidence).
+    void *m_owner_;       // +0x00
+    void *m_curl_;        // +0x04
+    void *m_request_;     // +0x08
+    void *m_response_;    // +0x0c
+    int64_t m_transferred_; // +0x10
+    int64_t m_total_;       // +0x18
+    bool m_firstRecvData_;  // +0x20
+    std::ios::pos_type m_recvBodyPos_; // +0x28 (16B)
     // D1 @0x2f67b4 bl _ZNSt8functionIFvjxxPvEED1Ev at +0x38 (16B).
     std::function<void(unsigned long, long, long, void *)> m_handler_; // +0x38
+    void *m_userData_;    // +0x48
+    bool m_enableCrc64_;  // +0x4c
+    uint64_t m_sendCrc64Value_; // +0x50
+    uint64_t m_recvCrc64Value_; // +0x58
+    int32_t m_sendSpeed_; // +0x60
+    int32_t m_recvSpeed_; // +0x64 (sizeof = 0x68)
 };
+// Offset pins: TransferState subdivision above must keep the D1
+// handler slot at +0x38 (only proven anchor, @0x2f67b4).
+typedef char ts_assert_transferred[(offsetof(TransferState, m_transferred_) == 0x10) ? 1 : -1];
+typedef char ts_assert_firstRecv[(offsetof(TransferState, m_firstRecvData_) == 0x20) ? 1 : -1];
+typedef char ts_assert_recvBodyPos[(offsetof(TransferState, m_recvBodyPos_) == 0x28) ? 1 : -1];
+typedef char ts_assert_handler[(offsetof(TransferState, m_handler_) == 0x38) ? 1 : -1];
+typedef char ts_assert_size[(sizeof(TransferState) == 0x68) ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x002f67b4
 // SYMBOL: _ZN12AlibabaCloud3OSS13TransferStateD1Ev
 AlibabaCloud::OSS::TransferState::~TransferState() {}
@@ -201,10 +227,16 @@ private:
 AlibabaCloud::OSS::Url::~Url() {}
 
 // Upstream src/resumable/ResumableDownloader.h PartRecord.
+// NOTE: ARM32 std::int64_t/uint64_t align is 8, so this spelling
+// would place m_offset_ at +0x08 (not +0x04) and grow sizeof to
+// 0x20; the stock layout below (packed 4B-aligned tail) is kept
+// codegen-identical for vector<PartRecord> element stride in
+// DownloadRecord::m_parts_ -- do not "fix" to natural alignment
+// without re-running rebrew test on DownloadRecord D1.
 class PartRecord {
 public:
     int32_t m_partNumber_; // +0x00
-    int64_t m_offset_;     // +0x04 (align 4) -- trivial, no dtor code
+    int64_t m_offset_;     // +0x04 (as written; requires align-4 splice to hold)
     int64_t m_size_;       // +0x0c
     uint64_t m_crc64_;     // +0x14 (sizeof 0x1c)
 };
@@ -221,7 +253,7 @@ private:
     std::string m_key_;      // +0x08
     std::string m_filePath_; // +0x0c
     std::string m_mtime_;    // +0x10
-    uint8_t pad0_[4];        // +0x14 (align m_size_ to 0x18)
+    uint8_t pad_sizeAlign_[4]; // +0x14 (explicit align-4 splice: natural int64 align 8 would put m_size_ at +0x18 anyway; kept to pin the slot)
     uint64_t m_size_;        // +0x18
     uint64_t m_partSize_;    // +0x20
     std::vector<PartRecord> m_parts_; // +0x28
@@ -246,7 +278,7 @@ private:
     std::string m_bucket_;   // +0x10
     std::string m_key_;      // +0x14
     std::string m_mtime_;    // +0x18
-    uint8_t pad0_[4];        // +0x1c (align m_size_ to 0x20)
+    uint8_t pad_sizeAlign_[4]; // +0x1c (explicit align-4 splice to m_size_ +0x20; see DownloadRecord note)
     uint64_t m_size_;        // +0x20
     uint64_t m_partSize_;    // +0x28
     std::string m_md5Sum_;   // +0x30

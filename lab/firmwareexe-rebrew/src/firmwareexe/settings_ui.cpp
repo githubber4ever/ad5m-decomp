@@ -265,7 +265,10 @@ inline const QString operator+(const QString &s1, const QString &s2)
 class FlashConfig : public QWidget {
 public:
     // sizeof 0x20 (_Znwj in showFlashCloud); -0x0c under real Qt.
-    uint8_t pad[
+    // Rename pad->pad_base: layout-only member, never accessed in
+    // this TU (showFlashCloud/showPrinterOsCloud touch only the
+    // singleton ptr + close/show), so rename is codegen-neutral.
+    uint8_t pad_base[
 #ifdef SETTINGS_UI_REAL_QT
         0x0c
 #else
@@ -278,8 +281,9 @@ public:
 
 class PolarConfig : public QDialog { // _ZTI11PolarConfig base _ZTI7QDialog
 public:
-    // sizeof 0x28; -0x0c under real Qt.
-    uint8_t pad[
+    // sizeof 0x28; -0x0c under real Qt. pad_base rename: layout-only,
+    // never accessed here (singleton + close/show only), neutral.
+    uint8_t pad_base[
 #ifdef SETTINGS_UI_REAL_QT
         0x14
 #else
@@ -292,6 +296,22 @@ public:
 
 class WaitMovieDialog : public QDialog { // _ZTI15WaitMovieDialog base _ZTI7QDialog
 public:
+    // Canonical tail per ff_batch11_moreinfo.cpp (ctor @0xd2320:
+    // ui str [r4,#0x14], m_movie QMovie* [r4,#0x18], m_msg QString
+    // [r4,#0x1c], six strb-0 bools +0x20..+0x25, sizeof 0x28).
+    // Named by comment only here: closeWaitDialog (@0x78f3c) touches
+    // only the singleton + close(), and typing the tail risks the
+    // documented NEAR_MATCHING class of regression (cf. NetworkWifi
+    // note below); pad_base keeps sizeof 0x28 under stub QDialog.
+    // QMovie fwd (moreinfo spelling); UiWaitMovieDialog stays void*
+    // via pad (ui never dereferenced in this TU).
+    uint8_t pad_base[
+#ifdef SETTINGS_UI_REAL_QT
+        0x14
+#else
+        0x20
+#endif
+    ]; // ui +0x14, m_movie +0x18, m_msg +0x1c, bools +0x20..+0x25 (comment-only)
     static WaitMovieDialog *instWaitMovieDialog; // _ZN15WaitMovieDialog19instWaitMovieDialogE
 };
 
@@ -343,23 +363,30 @@ public:
     // showNetworkWifi/Static to 145/146B NEAR_MATCHING (verified),
     // so the pad spans stay unnamed in this TU.
     uint8_t pad0[0x04]; // +0x08 after vptr+d_ptr (stub)
+    // pad0b sized so m_info lands at canonical +0x3c (ctor add
+    // r4,#0x3c @0xdc23c via ff_batch11_print_wifi.cpp; stub base
+    // ends +0x08, pad0 +0x04 -> pad0b +0x0c..+0x3c). Former 0x34
+    // put m_info at +0x40 / m_wifi at +0x68 (total still 0x88,
+    // members unaccessed in this TU so drift was invisible);
+    // corrected split below keeps sizeof 0x88.
     uint8_t pad0b[
 #ifdef SETTINGS_UI_REAL_QT
-        0x28
+        0x24
 #else
-        0x34
+        0x30
 #endif
     ];
     WIFINAMESPACE::WifiInfo m_info; // +0x3c
-    uint8_t pad1[0x04];
+    uint8_t pad1[0x04];             // +0x60 (QTimer* slot, comment-only; cf. print_wifi m_wifiTimer)
     WIFINAMESPACE::Wifi *m_wifi;    // +0x64
-    uint8_t pad2[0x1c];
+    uint8_t pad2[0x20];             // +0x68..+0x87 (flags/paging ints, comment-only)
     NetworkWifi(QWidget *parent = 0);
 };
 class NetworkEth : public QDialog {
 public:
-    // sizeof 0x1c; -0x0c under real Qt.
-    uint8_t pad[
+    // sizeof 0x1c; -0x0c under real Qt. pad_base: layout-only,
+    // never accessed here (singleton + close/setVisible only).
+    uint8_t pad_base[
 #ifdef SETTINGS_UI_REAL_QT
         0x08
 #else
@@ -371,8 +398,9 @@ public:
 };
 class NetworkHot : public QDialog {
 public:
-    // sizeof 0x38; -0x0c under real Qt.
-    uint8_t pad[
+    // sizeof 0x38; -0x0c under real Qt. pad_base: layout-only,
+    // never accessed here (singleton + close/setVisible only).
+    uint8_t pad_base[
 #ifdef SETTINGS_UI_REAL_QT
         0x24
 #else
@@ -401,7 +429,8 @@ public:
 class NetworkMode : public QDialog {
 public:
     // sizeof 0x18; -0x0c under real Qt (would underflow: 0x04).
-    uint8_t pad[
+    // pad_base: layout-only, never accessed here.
+    uint8_t pad_base[
 #ifdef SETTINGS_UI_REAL_QT
         0x04
 #else
@@ -411,6 +440,20 @@ public:
     static NetworkMode *instNetworkMode; // _ZN11NetworkMode15instNetworkModeE
     NetworkMode(QWidget *parent = 0);
 };
+// Layout pins (stub-Qt view; _Znwj sizes in showNetwork*): fail
+// compile on drift. WifiInfo canonical per ff_batch11_print_wifi.cpp.
+typedef char sui_assert_wifiInfo_size[(sizeof(WIFINAMESPACE::WifiInfo) == 0x24) ? 1 : -1];
+typedef char sui_assert_wifiInfo_connect[(offsetof(WIFINAMESPACE::WifiInfo, m_connect) == 0x20) ? 1 : -1];
+typedef char sui_assert_netWifi_size[(sizeof(NetworkWifi) == 0x88) ? 1 : -1];
+typedef char sui_assert_netWifi_info[(offsetof(NetworkWifi, m_info) == 0x3c) ? 1 : -1];
+typedef char sui_assert_netWifi_wifi[(offsetof(NetworkWifi, m_wifi) == 0x64) ? 1 : -1];
+typedef char sui_assert_netEth_size[(sizeof(NetworkEth) == 0x1c) ? 1 : -1];
+typedef char sui_assert_netHot_size[(sizeof(NetworkHot) == 0x38) ? 1 : -1];
+typedef char sui_assert_netStatic_size[(sizeof(NetworkStatic) == 0x24) ? 1 : -1];
+typedef char sui_assert_netMode_size[(sizeof(NetworkMode) == 0x18) ? 1 : -1];
+typedef char sui_assert_flashConfig_size[(sizeof(FlashConfig) == 0x20) ? 1 : -1];
+typedef char sui_assert_polarConfig_size[(sizeof(PolarConfig) == 0x28) ? 1 : -1];
+typedef char sui_assert_waitMovie_size[(sizeof(WaitMovieDialog) == 0x28) ? 1 : -1];
 
 class Config {
 public:
