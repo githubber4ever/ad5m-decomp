@@ -1,9 +1,5 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'ssl_options.cpp'
- * Total: 25 funcs (4,912 B), unmatched: 9 funcs */
-
-// ADDRESS: 0x0037b750
-// SYMBOL: _ZNSbIhSt11char_traitsIhESaIhEE4_Rep8_M_cloneERKS1_j.isra.43
-// DEMANGLED: std::basic_string<unsigned char, std::char_traits<unsigned char>, std::allocator<unsigned char> >::_Rep::_M_clone(std::allocator<unsigned char> const&, unsigned int) [clone .isra.43]  (180 B)
+ * Total: 25 funcs (4,912 B), unmatched: 8 funcs */
 
 // ADDRESS: 0x0037b8ec
 // SYMBOL: _ZN4mqtt11ssl_options8on_errorEPKcjPv

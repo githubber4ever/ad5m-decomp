@@ -1,5 +1,5 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'json_value.cpp'
- * Total: 499 funcs (36,088 B), unmatched: 371 funcs */
+ * Total: 499 funcs (36,088 B), unmatched: 369 funcs */
 
 // ADDRESS: 0x002ad4a8
 // SYMBOL: _ZN4Json5Value13nullSingletonEv
@@ -1476,11 +1476,3 @@
 // ADDRESS: 0x002b62c8
 // SYMBOL: _ZNKSt13move_iteratorIPN4Json12PathArgumentEE4baseEv
 // DEMANGLED: std::move_iterator<Json::PathArgument*>::base() const  (22 B)
-
-// ADDRESS: 0x002b62e0
-// SYMBOL: _ZN4Json10LogicErrorD2Ev
-// DEMANGLED: Json::LogicError::~LogicError()  (48 B)
-
-// ADDRESS: 0x002b6330
-// SYMBOL: _ZN4Json12RuntimeErrorD2Ev
-// DEMANGLED: Json::RuntimeError::~RuntimeError()  (48 B)
