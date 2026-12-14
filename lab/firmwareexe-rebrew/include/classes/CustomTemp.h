@@ -123,7 +123,8 @@ public:
     // header words 0xfffffff8, _ZTI10CustomTemp @0x003df5c0,
     // then D1 thunk _ZThn8_N10CustomTempD1Ev @0x0017db04,
     // D0 thunk _ZThn8_N10CustomTempD0Ev @0x0017db20,
-    // QWidget::~QWidget thunks @0x0002e6e4/@0x0002ebb8/@0x000303e8.
+    // QWidget devType/paintEngine/metric thunks
+    // @0x0002e6e4/@0x0002ebb8/@0x000303e8 (not ~QWidget thunks).
     // (264B total: 2 header + 57 primary + 2 header + 5 secondary.)
 
     // --- Discovered methods (.symtab) ---
