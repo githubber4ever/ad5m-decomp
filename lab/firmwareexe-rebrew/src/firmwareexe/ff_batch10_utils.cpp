@@ -203,3 +203,89 @@ std::vector<std::string> Utils::split(const std::string &str)
     }
     return res;
 }
+
+// ============================================================
+// Qt-gated dialog slots (lane-17): ProgressDialog::setMax
+// @0x000d2ab4 (428B) + LcdProtect::on_btnClose_clicked
+// @0x001a9d58 (412B). Both stock bodies are
+// `qCritical() << "../source/dialog/<file>.cpp" << __func__`
+// (+ `<< max` for setMax) then one action (m_max=max /
+// close()). Sibling bodies setValue/setButtonText/setLabelText/
+// on_ok_clicked stay bound in ff_batch7_ui.cpp; D0 in
+// ff_batch7_dtors.cpp -- this section is the VA-ordered
+// complement for the two unbound rows, same precedent as
+// ff_batch8_singletons.cpp hosting MainWindow slots. Gated on
+// the Qt include path so the 9 Utils rows above (default
+// cflags, no -I) are unaffected; QDebug stub mirrors
+// camera_ui.cpp (stock-faithful: const char* insert inlines
+// to QString::fromAscii + QTextStream::operator<<(QString),
+// no quote wrapping; "setMax" literal spells __func__ --
+// stock materialises it via movw/movt, not the __func__ pool).
+// ============================================================
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QTextStream>)
+#include <QtCore/QString>
+#include <QtCore/QTextStream>
+
+// Stock QDebug stub (camera_ui.cpp spelling, real Qt 4.8.6
+// qdebug.h semantics minus QT_TRY/CATCH: stock pads are plain
+// cleanup chains, no __cxa_begin_catch). Stream is 24B:
+// ts+0, buffer+8, ref+12, type+16, space+20, message_output+21.
+// Stock type store is 2 (QtCriticalMsg): both bodies below log
+// via qCritical(), not qDebug() -- type word @stream+16 = 2 in
+// firmwareExe (movs r2,#2; str [r4,#16] @0xd2afa / @0x1a9d9c).
+class QDebug {
+public:
+    struct Stream {
+        QTextStream ts;
+        QString buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+        Stream(QtMsgType t) : ts(&buffer, QFlags<QIODevice::OpenModeFlag>(QIODevice::WriteOnly)), ref(1), type(t), space(true), message_output(true) {}
+    } *stream;
+    QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    ~QDebug() {
+        if (!--stream->ref) {
+            if (stream->message_output) {
+                qt_message_output(stream->type, stream->buffer.toLocal8Bit().data());
+            }
+            delete stream;
+        }
+    }
+    QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
+    QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
+    QDebug &operator<<(int t) { stream->ts << t; return maybeSpace(); }
+};
+inline QDebug qCriticalX() { return QDebug(QtCriticalMsg); }
+
+#include <QtGui/QDialog>
+
+class ProgressDialog : public QDialog {
+public:
+    void *ui; // +0x14
+    int m_max; // +0x18
+    void setMax(int max);
+};
+
+class LcdProtect : public QDialog {
+public:
+    void on_btnClose_clicked();
+};
+
+// ADDRESS: FIRMWAREEXE 0x000d2ab4
+// SYMBOL: _ZN14ProgressDialog6setMaxEi
+void ProgressDialog::setMax(int max)
+{
+    qCriticalX() << "../source/dialog/progressdialog.cpp" << "setMax" << max;
+    m_max = max;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001a9d58
+// SYMBOL: _ZN10LcdProtect19on_btnClose_clickedEv
+void LcdProtect::on_btnClose_clicked()
+{
+    qCriticalX() << "../source/dialog/lcdProtect.cpp" << __func__;
+    close();
+}
+#endif

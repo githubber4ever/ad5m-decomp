@@ -1,6 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'progressdialog.cpp'
  * Total: 12 funcs (3,346 B), unmatched: 5 funcs
- * Consolidation (lane-17, re-verified 2026-12-14): setMax @0xd2ab4 /
+ * Consolidation (lane-17, re-verified 2026-12-14): setMax @0xd2ab4 (RELOC, ff_batch10_utils.cpp Qt-gated section, lane-17) /
  * D1 @0xd2c60 / ctor @0xd2e60 / Ui_ProgressDialog::setupUi @0xd3128
  * have no src/ body yet -- first-party-matching lane owns bodies,
  * no TU move available. Bound siblings verified in toml (all -O2,

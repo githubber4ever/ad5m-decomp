@@ -1,7 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'lcdProtect.cpp'
  * Total: 7 funcs (2,066 B), unmatched: 4 funcs (tu-coverage 3/7)
  * Consolidation (lane-17, re-verified 2026-12-14): ctor @0x1aa0d4 /
- * D1-D2 @0x1a9ef4 / on_btnClose_clicked @0x1a9d58 have no src/ body
+ * D1-D2 @0x1a9ef4 / on_btnClose_clicked @0x1a9d58 (RELOC, ff_batch10_utils.cpp Qt-gated section, lane-17) / have no src/ body
  * yet (showLcdProtect caller + D0 stub live in
  * ff_batch11_mainwindow.cpp / ff_batch7_dtors.cpp). _GLOBAL__sub_I
  * below is static-init glue. First-party-matching lane owns bodies;
