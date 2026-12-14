@@ -1,4 +1,7 @@
 #include <string>
+#include <vector>
+#include <pthread.h>
+#include <stdint.h>
 
 // Attribution: all 47 anchors here are first-party moc FUNCTION
 // (Qt 4.8.6-generated moc code for FlashForge classes); no QtCore/
@@ -234,8 +237,20 @@ __attribute__((section(".text.caller"))) int SetTempDialog::qt_metacall(QMetaObj
 // --- PrintList (moc) ---
 class PrintList : public QObject {
 public:
+    // Canonical layout per include/classes/PrintList.h /
+    // ff_batch9_utils_app.cpp (ctor @0xaa764 evidenced above:
+    // QReadWriteLockC1(this+8), vector triple zeroed
+    // +0x0c/+0x10/+0x14; D1 walks 60B elements). m_lock spelled
+    // as its 4B slot (canonical QReadWriteLock, single d word).
+    static const QMetaObject staticMetaObject;
+    uint32_t m_lock; // +0x08 QReadWriteLock slot (4B d word)
+    void **m_vecBegin;  // +0x0c _M_start (ctor str 0)
+    void **m_vecEnd;    // +0x10 _M_finish (ctor str 0)
+    void **m_vecCap;    // +0x14 _M_end_of_storage (ctor str 0)
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
+typedef char PrintList_m_lock_at_0x08[__builtin_offsetof(PrintList, m_lock) == 0x08 ? 1 : -1];
+typedef char PrintList_m_vecBegin_at_0x0c[__builtin_offsetof(PrintList, m_vecBegin) == 0x0c ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x00268c6c
 // SYMBOL: _ZN9PrintList18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void PrintList::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
@@ -331,6 +346,13 @@ void OneLableDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void 
 #if !(defined(__has_include) && __has_include(<QtCore/QObject>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtGui/QDialog>) && __has_include(<QtGui/QApplication>))
 struct QBasicAtomicInt {
     volatile int _q_value;
+    // NOTE: __atomic_add/sub_fetch builtins were tried here (as in
+    // print_ui.cpp) but Linaro 4.9.4 emits different codegen than
+    // the stock ldrex/strex loop in this TU's QString metacall
+    // bodies (NetworkHot/ExtruderTypeInfo drop to SIZE_MISMATCH
+    // 53/132B, 51/162B under `rebrew test --no-promote`), so the
+    // explicit loop is retained for 47/47 EXACT+RELOC. Do not
+    // "modernize" without re-verifying both rows.
     bool ref() __attribute__((always_inline)) {
         register int newValue;
         register int result;
@@ -717,11 +739,43 @@ int LcdProtect::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 }
 
 // --- HttpCmdManager (moc) ---
+// Canonical layout per ff_batch10_net_cloud.cpp /
+// ff_batch11_serial_app.cpp / include/classes/HttpCmdManager.h
+// (QObject 8B head; ctor @0x1d5a40, start @0x1dada4 evidenced in
+// app_client.cpp note). Declared-only here except sigCmdMsg
+// (this TU touches no member, so moc codegen is unchanged).
+// m_mutex spelled as its 4B QMutexData* slot (no QMutex header
+// in this TU's include set; canonical type QMutex).
 class HttpCmdManager : public QObject {
 public:
+    struct AckItem {
+        std::string a; // ackMsg args (AppClient::ackCmdResult forwards 5)
+        std::string b;
+        std::string c;
+        std::string d;
+        std::string e;
+    };
     static const QMetaObject staticMetaObject;
+    bool m_stop;                  // +0x08
+    volatile bool m_mqttOnline;   // +0x09 (isMqttOnline ldrb+uxtb)
+    pthread_t m_thread;           // +0x0c
+    bool m_threadStarted;         // +0x10
+    uint8_t pad_11[0x14 - 0x11];
+    uint32_t m_mutex;             // +0x14 QMutex slot (4B d word)
+    std::vector<AckItem> m_acks;  // +0x18 (12B -> +0x24)
+    std::string m_baseUrl;        // +0x24 (start arg1 store)
+    std::string m_authToken;      // +0x28 (start arg2; updateAuthToken)
+    std::string m_clientId;       // +0x2c (start arg3)
+    uint64_t m_cmdLastMsgId;      // +0x30 (start 4th arg; Config cursor)
+    uint32_t m_u38;               // +0x38 (ctor stores 3; name not evidenced)
+    uint64_t m_u40;               // +0x40 (ctor strd zero; name not evidenced)
+    uint64_t m_u48;               // +0x48 (ctor strd zero; name not evidenced)
+    void *m_net;                  // +0x50 AppNetworkManager* canonical
+
     void sigCmdMsg(std::string _t1);
 };
+typedef char HttpCmdManager_m_mutex_at_0x14[__builtin_offsetof(HttpCmdManager, m_mutex) == 0x14 ? 1 : -1];
+typedef char HttpCmdManager_m_baseUrl_at_0x24[__builtin_offsetof(HttpCmdManager, m_baseUrl) == 0x24 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x0026ffb4
 // SYMBOL: _ZN14HttpCmdManager9sigCmdMsgESs

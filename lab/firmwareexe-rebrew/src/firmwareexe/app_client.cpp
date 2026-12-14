@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <pthread.h>
 #include <string>
+#include <vector>
 
 // TU boundary (consolidation review): canonical AppClient class TU
 // (31 bound rows, VA 0x1b0c5c..0x1b2a80, plain project -O2 default
@@ -68,12 +69,53 @@ public:
 
 extern GetConfigFile *getConfigFile();
 
+// Canonical layout per ff_batch10_net_cloud.cpp /
+// ff_batch11_serial_app.cpp HttpCmdManager (include/classes/
+// HttpCmdManager.h): QObject 8B head spelled flat (vptr+d_ptr,
+// as ff_batch11_serial_app.cpp) so this plain-cflags TU's cleanup
+// codegen is unchanged; only pointer use + ackMsg below, so the
+// spelled members emit no code. Offsets: ctor @0x1d5a40 strb
+// +0x08/+0x09, str +0x0c, strb +0x10, QMutexC1(this+0x14),
+// vector triple zeroed +0x18/+0x1c/+0x20, shared-null strings
+// +0x24/+0x28/+0x2c, strd zero +0x30/+0x40/+0x48, str 3 +0x38,
+// net store +0x50; start @0x1dada4 stores args to +0x24/+0x28/
+// +0x2c, updateAuthToken stores +0x28. +0x38/+0x40/+0x48 keep
+// offset names (no semantic name evidenced; ctor here only).
 class HttpCmdManager {
 public:
+    struct AckItem {
+        std::string a; // ackMsg args (AppClient::ackCmdResult forwards 5)
+        std::string b;
+        std::string c;
+        std::string d;
+        std::string e;
+    };
+    uint8_t pad0[0x08]; // QObject head (vptr + d_ptr)
+    bool m_stop;                  // +0x08
+    volatile bool m_mqttOnline;   // +0x09 (isMqttOnline ldrb+uxtb)
+    pthread_t m_thread;           // +0x0c
+    bool m_threadStarted;         // +0x10
+    uint8_t pad1b[0x14 - 0x11];
+    uint32_t m_mutex;             // +0x14 QMutex slot (4B; single d word)
+    std::vector<AckItem> m_acks;  // +0x18 (12B -> +0x24)
+    std::string m_baseUrl;        // +0x24 (start arg1 store)
+    std::string m_authToken;      // +0x28 (start arg2; updateAuthToken)
+    std::string m_clientId;       // +0x2c (start arg3)
+    uint64_t m_cmdLastMsgId;      // +0x30 (start 4th arg; Config cursor)
+    uint32_t m_u38;               // +0x38 (ctor stores 3; name not evidenced)
+    uint64_t m_u40;               // +0x40 (ctor strd zero; name not evidenced)
+    uint64_t m_u48;               // +0x48 (ctor strd zero; name not evidenced)
+    void *m_net;                  // +0x50 AppNetworkManager* canonical
+
     void ackMsg(const std::string &a, const std::string &b,
                 const std::string &c, const std::string &d,
                 const std::string &e);
 };
+typedef char HttpCmdManager_m_mutex_at_0x14[__builtin_offsetof(HttpCmdManager, m_mutex) == 0x14 ? 1 : -1];
+typedef char HttpCmdManager_m_acks_at_0x18[__builtin_offsetof(HttpCmdManager, m_acks) == 0x18 ? 1 : -1];
+typedef char HttpCmdManager_m_baseUrl_at_0x24[__builtin_offsetof(HttpCmdManager, m_baseUrl) == 0x24 ? 1 : -1];
+// sizeof rounds to 8B alignment (uint64 members); last member m_net @+0x50.
+typedef char HttpCmdManager_m_net_at_0x50[__builtin_offsetof(HttpCmdManager, m_net) == 0x50 ? 1 : -1];
 
 struct AppDelayVideoInfo {
     // Field names from .rodata debug strings logged in

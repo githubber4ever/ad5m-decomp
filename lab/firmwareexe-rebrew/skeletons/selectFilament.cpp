@@ -1,5 +1,15 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'selectFilament.cpp'
- * Total: 19 funcs (4,270 B), unmatched: 4 funcs */
+ * Total: 19 funcs (4,270 B), unmatched: 4 funcs
+ *
+ * Canonical layout (include/classes/SelectFilament.h, verified
+ * against ELF RTTI _ZTI14SelectFilament @0x3db618 base
+ * _ZTI7QDialog and ctor @0x1198ac): QDialog head ends +0x14;
+ * UiSelectFilament *ui @+0x14 (44B alloc, setupUi @0x119af8),
+ * int m_temp @+0x18, Filament_Type m_type @+0x1c; sizeof 0x20.
+ * staticMetaObject @0x3db3a0 (16B), instSelectFilament @0x6a2068.
+ * Bodies below stay unmatched inventory only; do not redefine
+ * the class here (canonical decls live in ff_batch7_extra.cpp /
+ * language_filament_ui.cpp). */
 
 // ADDRESS: 0x00037434
 // SYMBOL: _GLOBAL__sub_I__ZN14SelectFilament18instSelectFilamentE

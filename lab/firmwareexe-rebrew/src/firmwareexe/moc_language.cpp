@@ -99,7 +99,9 @@ public:
     // ff_batch8_ui_dialogs.cpp): Ui::Language *ui +0x14 (ctor new
     // Ui::Language str [this,#20] @0x127178); sizeof 0x18 proven
     // by new(0x18) @0x19d672. No member accessed in this TU.
-    char pad0[0x14 - sizeof(QDialog)];
+    // pad covers only the QDialog head (sizeof-masked for the stub
+    // chain above; real QDialog ends +0x14).
+    char pad_00[0x14 - sizeof(QDialog)];
     Ui::Language *ui; // +0x14
     static const QMetaObject staticMetaObject;
     inline void confirmLanguage(Language_Type _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }

@@ -91,37 +91,14 @@ namespace Qt { enum CaseSensitivity { CaseInsensitive, CaseSensitive }; }
 
 struct QBasicAtomicInt {
     volatile int _q_value;
+    // __atomic builtin (print_ui.cpp precedent): same ldrex/strex
+    // loop Linaro emits for __atomic_add/sub_fetch on ARMv7; zero
+    // inline asm per TU rule. Returns (new != 0) as stock.
     bool ref() __attribute__((always_inline)) {
-        register int newValue;
-        register int result;
-        asm volatile("0:\n"
-                     "ldrex %[newValue], [%[_q_value]]\n"
-                     "add %[newValue], %[newValue], #1\n"
-                     "strex %[result], %[newValue], [%[_q_value]]\n"
-                     "teq %[result], #0\n"
-                     "bne 0b\n"
-                     : [newValue] "=&r" (newValue),
-                       [result] "=&r" (result),
-                       "+m" (_q_value)
-                     : [_q_value] "r" (&_q_value)
-                     : "cc", "memory");
-        return newValue != 0;
+        return __atomic_add_fetch(&_q_value, 1, __ATOMIC_RELAXED) != 0;
     }
     bool deref() __attribute__((always_inline)) {
-        register int newValue;
-        register int result;
-        asm volatile("0:\n"
-                     "ldrex %[newValue], [%[_q_value]]\n"
-                     "sub %[newValue], %[newValue], #1\n"
-                     "strex %[result], %[newValue], [%[_q_value]]\n"
-                     "teq %[result], #0\n"
-                     "bne 0b\n"
-                     : [newValue] "=&r" (newValue),
-                       [result] "=&r" (result),
-                       "+m" (_q_value)
-                     : [_q_value] "r" (&_q_value)
-                     : "cc", "memory");
-        return newValue != 0;
+        return __atomic_sub_fetch(&_q_value, 1, __ATOMIC_RELAXED) != 0;
     }
     bool operator!=(int value) const { return _q_value != value; }
 };

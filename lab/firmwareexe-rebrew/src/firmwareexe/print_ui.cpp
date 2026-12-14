@@ -387,7 +387,17 @@ public:
 };
 
 #ifdef PRINT_QT_STUBS
-class QMutex { public: void *d; };
+// Canonical stub per ff_batch10_net_cloud.cpp (real QMutex is a
+// single QMutexData* d word, 4B ARM32, ctor/dtor out-of-line in
+// Qt): decl-only ctor/dtor keep Print::m_mutex (+0x50, pinned
+// below) faithful without emitting bodies in this TU.
+class QMutex {
+public:
+    enum RecursionMode { NonRecursive, Recursive };
+    explicit QMutex(RecursionMode mode = NonRecursive);
+    ~QMutex();
+    void *d;
+};
 #endif
 
 struct QListData {
@@ -856,6 +866,7 @@ typedef char Print_m_bPrepared_at_0x65[__builtin_offsetof(Print, m_bPrepared) ==
 typedef char Print_m_speed_at_0xb8[__builtin_offsetof(Print, m_speed) == 0xb8 ? 1 : -1];
 typedef char Print_m_progressValue_at_0x100[__builtin_offsetof(Print, m_progressValue) == 0x100 ? 1 : -1];
 typedef char Print_m_printStatus_at_0x110[__builtin_offsetof(Print, m_printStatus) == 0x110 ? 1 : -1];
+typedef char Print_m_tempType_at_0x118[__builtin_offsetof(Print, m_tempType) == 0x118 ? 1 : -1];
 typedef char Print_m_coolFan_at_0x3dc[__builtin_offsetof(Print, m_coolFan) == 0x3dc ? 1 : -1];
 typedef char Print_m_chamberFan_at_0x3e4[__builtin_offsetof(Print, m_chamberFan) == 0x3e4 ? 1 : -1];
 typedef char Print_m_printSetInfo_at_0x3ec[__builtin_offsetof(Print, m_printSetInfo) == 0x3ec ? 1 : -1];
