@@ -111,8 +111,8 @@ public:
 // do NOT plain `rebrew source register` this file: it guesses
 // `_Language::on_btn*_pressed` (unmangled) for the orphans, not the
 // stock symtab symbols (`_ZN8Language21on_btnChinese_pressedEv` etc.,
-// cf. // SYMBOL: lines below). Backfill file/kind/name per VA and
-// rename symbol to the // SYMBOL: value, or register with the stock
+// cf. SYMBOL annotation lines below). Backfill file/kind/name per VA and
+// rename symbol to the SYMBOL annotation value, or register with the stock
 // mangled symbol explicitly; do not match-lib these VAs against
 // Qt/third_party.
 // Bodies grouped class-owned in VA order: SelectFilament

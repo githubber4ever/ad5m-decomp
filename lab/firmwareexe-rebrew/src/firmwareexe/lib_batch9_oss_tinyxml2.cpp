@@ -57,7 +57,7 @@ class XMLVisitor;
 // Attribution: all 29 bodies are LIBRARY, never FUNCTION/GAME.
 // Toml rows 0x0034a7e4/0x0034a930/0x0034aa30 are sourceless match-lib
 // duplicates (kind=LIBRARY, no file=): their bodies live here
-// (RELOC-verified, cf. // SYMBOL: lines below), but plain
+// (RELOC-verified, cf. SYMBOL annotation lines below), but plain
 // `rebrew source binding rebind <va> src/firmwareexe/lib_batch9_oss_tinyxml2.cpp`
 // currently fails (`must compile one unambiguous definition` /
 // `outside the target/shared source discovery roots`), and plain
