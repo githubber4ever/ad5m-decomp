@@ -33,14 +33,15 @@
 // (flashforge_app_extra.cpp), registerNimCallBack @0x254f44
 // (ff_batch8_settings_ui.cpp), nimLoginFailed @0x254fdc / nimLogout
 // @0x254fe8 (flashforge_app_extra.cpp), disconnectNim @0x255014
-// (first-party FUNCTION, no source body yet -- declared below and
-// called by NimDisconnectCB here; not a LIBRARY/match-lib row).
+// (first-party FUNCTION; Qt-gated body below, RELOC-verified --
+// declared there and called by NimDisconnectCB here; not a
+// LIBRARY/match-lib row).
 // NimDisconnectCB @0x2551b0 / NimLogoutCB
 // @0x255360 consolidated here from ff_batch7_net.cpp (same
 // nimManager TU, VA-contiguous, default -O2; rebound via
 // `rebrew source rehome`). TU holds the five accessors
 // @0x254f20..0x25500c, disconnectNim @0x255014, nimLogoutSucess
-// @0x2551b8 (Qt-gated, size-only/SKIP row), and those two callbacks
+// @0x2551b8 (Qt-gated, RELOC-verified below), and those two callbacks
 // in strict VA order (NimDisconnectCB @0x2551b0 before nimLogoutSucess).
 // TU: nim_manager.cpp — original NimManager class TU (see TU-boundary
 // note above; sendP2PDataMsg also in ff_batch10_net_cloud.cpp).
