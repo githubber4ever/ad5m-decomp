@@ -50,13 +50,6 @@ void curl_global_cleanup(void);
 int curl_global_init(long flags);
 }
 
-class QObject {
-public:
-    void *d_ptr;
-    explicit QObject(QObject *parent = 0);
-    virtual ~QObject();
-};
-
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     // Qt 4.8.6 QMetaObject is 16B on ARM32: struct {superdata,
@@ -70,6 +63,33 @@ struct QMetaObject {
     const uint *data;
     const void *extradata;
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
+class QObject {
+public:
+    void *d_ptr;
+    explicit QObject(QObject *parent = 0);
+    // Qt4.8.6 QObject virtual order per stock 56B vtables
+    // (_ZTV14HttpCmdManager/_ZTV19GlobalDomainManager, 12 slots):
+    // metaObject, qt_metacast, qt_metacall, ~D1, ~D0, event,
+    // eventFilter, timerEvent, childEvent, customEvent,
+    // connectNotify, disconnectNotify. Declaring only ~QObject
+    // emitted 16B vtables for HttpCmdManager/GlobalDomainManager
+    // (2 slots) and put their dtors at slots 0/1 instead of 3/4.
+    virtual const struct QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
 };
 
 // Real Qt 4.8.6 QMutex (single QMutexData* d, 4B on ARM32; qmutex.h)
