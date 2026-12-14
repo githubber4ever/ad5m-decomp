@@ -461,7 +461,10 @@ public:
         uint8_t pad18[0x24 - 0x18];
         QToolButton *switchWifi; // +0x24
     };
-    static NetworkWifi *instNetworkWifi; // _ZN11NetworkWifi15instNetworkWifiE @0x6a1e2c
+    // firmwareExe .symtab: _ZN11NetworkWifi15instNetworkWifiE @0x6a1e2c,
+    // OBJECT GLOBAL sec26 (.bss), size 4 (cf. instMainWindow @0x6a1878
+    // above; same typed spelling in ff_batch11_mainwindow.cpp).
+    static NetworkWifi *instNetworkWifi;
     uint8_t pad0[0x10];
     Ui *ui; // +0x14 (target closeKeyboard ldr [r0,#0x14], then [ui,#0x24])
     // Canonical ff_batch11_print_wifi.cpp NetworkWifi head (same

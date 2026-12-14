@@ -80,14 +80,20 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS10OssRequestC1ERKS1_
 AlibabaCloud::OSS::OssRequest::OssRequest(const OssRequest& o) : _VBaseC<44>(o), f0_(o.f0_), f1_(o.f1_) {}
 
-class OssBucketRequest : public _VBaseC0 {
+class OssBucketRequest : public _VBaseC<52> {
 public:
     OssBucketRequest(const OssBucketRequest&);
 private:
+    // Stock base is OssRequest (56B: ServiceRequest 48B +
+    // bucket@+48/key@+52 string ctors @0x2ea41a/@0x2ea42c in
+    // OssRequest copy ctor @0x2ea3e8); this copy ctor @0x2ea444
+    // only calls OssRequest copy ctor + sets vptr, no own members.
+    // Former _VBaseC0 (4B) understated sizeof; body bytes unchanged.
 };
+static_assert(sizeof(AlibabaCloud::OSS::OssBucketRequest) == 56, "OssBucketRequest sizeof 56: OssRequest base @0x2ea45a");
 // ADDRESS: FIRMWAREEXE 0x002ea444
 // SYMBOL: _ZN12AlibabaCloud3OSS16OssBucketRequestC1ERKS1_
-AlibabaCloud::OSS::OssBucketRequest::OssBucketRequest(const OssBucketRequest& o) : _VBaseC0(o) {}
+AlibabaCloud::OSS::OssBucketRequest::OssBucketRequest(const OssBucketRequest& o) : _VBaseC<52>(o) {}
 
 class OssObjectRequest : public _VBaseC<52> {
 public:
@@ -207,14 +213,19 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS17ListBucketsResultC1EOS1_
 AlibabaCloud::OSS::ListBucketsResult::ListBucketsResult(ListBucketsResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<4>&&>(o.f2_)), f3_(o.f3_), f4_(o.f4_), f5_(static_cast<_MM<4>&&>(o.f5_)) {}
 
-class VoidResult : public _VBaseC0 {
+class VoidResult : public _VBaseC<8> {
 public:
     VoidResult(const VoidResult&);
 private:
+    // Stock base is OssResult (12B: vptr + parseDone@+4 +
+    // requestId string@+8, copy ctor @0x2eb2f4); this copy ctor
+    // @0x317534 only calls OssResult copy ctor + sets vptr, no own
+    // members. Former _VBaseC0 (4B) understated sizeof.
 };
+static_assert(sizeof(AlibabaCloud::OSS::VoidResult) == 12, "VoidResult sizeof 12: OssResult base @0x31754a");
 // ADDRESS: FIRMWAREEXE 0x00317534
 // SYMBOL: _ZN12AlibabaCloud3OSS10VoidResultC1ERKS1_
-AlibabaCloud::OSS::VoidResult::VoidResult(const VoidResult& o) : _VBaseC0(o) {}
+AlibabaCloud::OSS::VoidResult::VoidResult(const VoidResult& o) : _VBaseC<8>(o) {}
 
 class GetBucketAclResult : public _VBaseC<8> {
 public:
@@ -458,14 +469,19 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS16GetSymlinkResultC1EOS1_
 AlibabaCloud::OSS::GetSymlinkResult::GetSymlinkResult(GetSymlinkResult&& o) : _VBaseC<12>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)) {}
 
-class RestoreObjectResult : public _VBaseC0 {
+class RestoreObjectResult : public _VBaseC<12> {
 public:
     RestoreObjectResult(RestoreObjectResult&&);
 private:
+    // Stock base is OssObjectResult (16B: OssResult 12B +
+    // versionId@+12, copy ctor @0x2eb4cc); this move ctor
+    // @0x3199f4 only calls OssObjectResult copy ctor + sets vptr,
+    // no own members. Former _VBaseC0 (4B) understated sizeof.
 };
+static_assert(sizeof(AlibabaCloud::OSS::RestoreObjectResult) == 16, "RestoreObjectResult sizeof 16: OssObjectResult base @0x319a0a");
 // ADDRESS: FIRMWAREEXE 0x003199f4
 // SYMBOL: _ZN12AlibabaCloud3OSS19RestoreObjectResultC1EOS1_
-AlibabaCloud::OSS::RestoreObjectResult::RestoreObjectResult(RestoreObjectResult&& o) : _VBaseC0(o) {}
+AlibabaCloud::OSS::RestoreObjectResult::RestoreObjectResult(RestoreObjectResult&& o) : _VBaseC<12>(o) {}
 
 class CreateSymlinkResult : public _VBaseC<12> {
 public:
@@ -477,32 +493,41 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS19CreateSymlinkResultC1EOS1_
 AlibabaCloud::OSS::CreateSymlinkResult::CreateSymlinkResult(CreateSymlinkResult&& o) : _VBaseC<12>(o), f0_(static_cast<_MM<4>&&>(o.f0_)) {}
 
-class SetObjectAclResult : public _VBaseC0 {
+class SetObjectAclResult : public _VBaseC<12> {
 public:
     SetObjectAclResult(SetObjectAclResult&&);
 private:
+    // Stock base OssObjectResult 16B (see RestoreObjectResult);
+    // move ctor @0x319b74 only calls its copy ctor + sets vptr.
 };
+static_assert(sizeof(AlibabaCloud::OSS::SetObjectAclResult) == 16, "SetObjectAclResult sizeof 16: OssObjectResult base @0x319b8a");
 // ADDRESS: FIRMWAREEXE 0x00319b74
 // SYMBOL: _ZN12AlibabaCloud3OSS18SetObjectAclResultC1EOS1_
-AlibabaCloud::OSS::SetObjectAclResult::SetObjectAclResult(SetObjectAclResult&& o) : _VBaseC0(o) {}
+AlibabaCloud::OSS::SetObjectAclResult::SetObjectAclResult(SetObjectAclResult&& o) : _VBaseC<12>(o) {}
 
-class SetObjectTaggingResult : public _VBaseC0 {
+class SetObjectTaggingResult : public _VBaseC<12> {
 public:
     SetObjectTaggingResult(SetObjectTaggingResult&&);
 private:
+    // Stock base OssObjectResult 16B (see RestoreObjectResult);
+    // move ctor @0x319da4 only calls its copy ctor + sets vptr.
 };
+static_assert(sizeof(AlibabaCloud::OSS::SetObjectTaggingResult) == 16, "SetObjectTaggingResult sizeof 16: OssObjectResult base @0x319dba");
 // ADDRESS: FIRMWAREEXE 0x00319da4
 // SYMBOL: _ZN12AlibabaCloud3OSS22SetObjectTaggingResultC1EOS1_
-AlibabaCloud::OSS::SetObjectTaggingResult::SetObjectTaggingResult(SetObjectTaggingResult&& o) : _VBaseC0(o) {}
+AlibabaCloud::OSS::SetObjectTaggingResult::SetObjectTaggingResult(SetObjectTaggingResult&& o) : _VBaseC<12>(o) {}
 
-class DeleteObjectTaggingResult : public _VBaseC0 {
+class DeleteObjectTaggingResult : public _VBaseC<12> {
 public:
     DeleteObjectTaggingResult(DeleteObjectTaggingResult&&);
 private:
+    // Stock base OssObjectResult 16B (see RestoreObjectResult);
+    // move ctor @0x319e5c only calls its copy ctor + sets vptr.
 };
+static_assert(sizeof(AlibabaCloud::OSS::DeleteObjectTaggingResult) == 16, "DeleteObjectTaggingResult sizeof 16: OssObjectResult base @0x319e72");
 // ADDRESS: FIRMWAREEXE 0x00319e5c
 // SYMBOL: _ZN12AlibabaCloud3OSS25DeleteObjectTaggingResultC1EOS1_
-AlibabaCloud::OSS::DeleteObjectTaggingResult::DeleteObjectTaggingResult(DeleteObjectTaggingResult&& o) : _VBaseC0(o) {}
+AlibabaCloud::OSS::DeleteObjectTaggingResult::DeleteObjectTaggingResult(DeleteObjectTaggingResult&& o) : _VBaseC<12>(o) {}
 
 class GetObjectTaggingResult : public _VBaseC<12> {
 public:
@@ -573,16 +598,19 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS21ListLiveChannelResultC1EOS1_
 AlibabaCloud::OSS::ListLiveChannelResult::ListLiveChannelResult(ListLiveChannelResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<4>&&>(o.f2_)), f3_(static_cast<_MM<12>&&>(o.f3_)), f4_(o.f4_), f5_(o.f5_) {}
 
-class HeadObjectRequest : public _VBaseC0 {
+class HeadObjectRequest : public _VBaseC<60> {
 public:
     HeadObjectRequest(const HeadObjectRequest&);
 private:
-    // No data members: _VBaseC0 (vptr-only, 4B) + copy-base body @0x333358
-    // (56B) moves only the vptr word; adding any member would grow it.
+    // No own members: stock base is OssObjectRequest (64B:
+    // OssRequest 56B + word@+56 + string@+60, copy ctor
+    // @0x2ea5e8); copy ctor @0x333358 only calls its copy ctor +
+    // sets vptr. Former _VBaseC0 (4B) understated sizeof.
 };
+static_assert(sizeof(AlibabaCloud::OSS::HeadObjectRequest) == 64, "HeadObjectRequest sizeof 64: OssObjectRequest base @0x33336e");
 // ADDRESS: FIRMWAREEXE 0x00333358
 // SYMBOL: _ZN12AlibabaCloud3OSS17HeadObjectRequestC1ERKS1_
-AlibabaCloud::OSS::HeadObjectRequest::HeadObjectRequest(const HeadObjectRequest& o) : _VBaseC0(o) {}
+AlibabaCloud::OSS::HeadObjectRequest::HeadObjectRequest(const HeadObjectRequest& o) : _VBaseC<60>(o) {}
 
 class HttpMessage {
 public:
