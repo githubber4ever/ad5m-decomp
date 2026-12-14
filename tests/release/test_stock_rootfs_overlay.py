@@ -29,7 +29,13 @@ def find_e2fsprog(name: str) -> str | None:
     Preferring /usr/sbin and /sbin over PATH: e2fsprogs lives in sbin, which
     minimal-PATH CI images (and macOS) omit, while the builder under test
     already searches sbin first, so the test must find the same binary.
+    Explicit <NAME>_BIN env override (builder arg/env) must not silently
+    fall back to a system tool: return the resolved override or None.
     """
+    env_var = name.upper() + "_BIN"
+    override = os.environ.get(env_var)
+    if override is not None:
+        return override if shutil.which(override) else None
     for prefix in ("/usr/sbin", "/sbin", "/usr/bin", "/bin"):
         candidate = Path(prefix) / name
         # os.access mirrors builder find_tool exactly (effective-uid exec

@@ -274,6 +274,13 @@ class GpioController:
         if not pin_dir.exists():
             export_path = self.sysfs_root / "export"
             export_path.write_text(f"{pin}\n", encoding="ascii")
+            # Kernel creates gpio<N>/ asynchronously after export; poll
+            # briefly instead of racing the direction write.
+            deadline = time.monotonic() + 2.0
+            while not pin_dir.exists() and time.monotonic() < deadline:
+                time.sleep(0.01)
+            if not pin_dir.exists():
+                raise OSError(f"GPIO {pin} directory did not appear after export")
         (pin_dir / "direction").write_text("out\n", encoding="ascii")
         return pin_dir
 
