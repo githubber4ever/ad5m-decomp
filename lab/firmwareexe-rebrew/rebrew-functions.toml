@@ -5066,26 +5066,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T12:42:55+00:00"
 
 ["FIRMWAREEXE.0x002c7fdc".verification]
-source_hash = "f51b9b969bdf740e4691ab36a14cdaeefbf6d3f630d826894a30aa9f44249bdc"
+source_hash = "262d80d593df05ddef10b44e0012d7c1a347725cee3a171c30ea5594b508296e"
 reference_hash = "80c3b73fe0c3ec336c978fc2a1c4f11bf5ee5929dfc6517d80fdce6c0b0f7660"
 reference_size = "48"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
 module = "FIRMWAREEXE"
 va = "0x2c7fdc"
 context_hash = ""
 defines = "(none)"
-input_hash = "d1fd26e0e005946651d8306586753ad5a426dfd0314fa859d6b36d041fa47f38"
+input_hash = "20668e581d8337282b95557af0af516fede0721017fb603a46b595166584fc42"
 aligned_pairs = 21
 target_instructions = 21
 candidate_instructions = 21
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "EXACT"
-measured_at = "2026-12-13T06:57:04+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:25:38+00:00"
 ["FIRMWAREEXE.0x002c80bc"]
 size = 44
 file = "src/firmwareexe/ffupserver.cpp"
@@ -5099,26 +5099,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T12:42:55+00:00"
 
 ["FIRMWAREEXE.0x002c80bc".verification]
-source_hash = "f51b9b969bdf740e4691ab36a14cdaeefbf6d3f630d826894a30aa9f44249bdc"
+source_hash = "262d80d593df05ddef10b44e0012d7c1a347725cee3a171c30ea5594b508296e"
 reference_hash = "7e285c7aae5b32a477a3cd7eae0b5c1824f345a092e3a14b9c9824d7010d5100"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
 module = "FIRMWAREEXE"
 va = "0x2c80bc"
 context_hash = ""
 defines = "(none)"
-input_hash = "bc0bc392432f474c750c463739a51d47e6b4af9f06397dbc077f9d5b6382580d"
+input_hash = "d9f9231d2ebb500a0a4541be2d6c3972f778400e0d8726f94aeb382252fe7e61"
 aligned_pairs = 19
 target_instructions = 19
 candidate_instructions = 19
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "EXACT"
-measured_at = "2026-12-13T06:57:04+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:25:38+00:00"
 ["FIRMWAREEXE.0x002ce630"]
 size = 28
 file = "src/firmwareexe/ffupserver.cpp"
@@ -5132,26 +5132,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T12:42:55+00:00"
 
 ["FIRMWAREEXE.0x002ce630".verification]
-source_hash = "f51b9b969bdf740e4691ab36a14cdaeefbf6d3f630d826894a30aa9f44249bdc"
+source_hash = "262d80d593df05ddef10b44e0012d7c1a347725cee3a171c30ea5594b508296e"
 reference_hash = "79e3d199986c62096e3802639cbbfff25b9140a73880617aa04a47c0833ef3b2"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
 module = "FIRMWAREEXE"
 va = "0x2ce630"
 context_hash = ""
 defines = "(none)"
-input_hash = "fac8f938134ef4c28c98fc5c7cfa645549f62d1156ad8c271baf397e493d7fb8"
+input_hash = "e25a22511dc98b75ea60dd0a6406e2e54eb6d8e46ceea4cc18cdd9f868af0b8b"
 aligned_pairs = 13
 target_instructions = 13
 candidate_instructions = 13
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "EXACT"
-measured_at = "2026-12-13T06:57:05+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:25:38+00:00"
 ["FIRMWAREEXE.0x002cef2c"]
 size = 36
 file = "src/firmwareexe/ffupserver.cpp"
@@ -5165,26 +5165,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T12:42:55+00:00"
 
 ["FIRMWAREEXE.0x002cef2c".verification]
-source_hash = "f51b9b969bdf740e4691ab36a14cdaeefbf6d3f630d826894a30aa9f44249bdc"
+source_hash = "262d80d593df05ddef10b44e0012d7c1a347725cee3a171c30ea5594b508296e"
 reference_hash = "a74aef91353f22a950633b9a8047caf86247c9530121e49e8158718a4c34f5dd"
 reference_size = "36"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
 module = "FIRMWAREEXE"
 va = "0x2cef2c"
 context_hash = ""
 defines = "(none)"
-input_hash = "ae8baa07b7742be17aee05154a85d632e7250854872cbbb70ea9e3b84b483d6e"
+input_hash = "32492860e40d009221272c47d6de5d337fad2bc64305d58a8fbd3cb2a1deb96c"
 aligned_pairs = 18
 target_instructions = 18
 candidate_instructions = 18
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "EXACT"
-measured_at = "2026-12-13T06:57:05+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:25:38+00:00"
 ["FIRMWAREEXE.0x002d2604"]
 size = 66
 file = "src/firmwareexe/ffupserver.cpp"
@@ -5198,26 +5198,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T12:42:55+00:00"
 
 ["FIRMWAREEXE.0x002d2604".verification]
-source_hash = "f51b9b969bdf740e4691ab36a14cdaeefbf6d3f630d826894a30aa9f44249bdc"
+source_hash = "262d80d593df05ddef10b44e0012d7c1a347725cee3a171c30ea5594b508296e"
 reference_hash = "0dbe34af22be276a127ffa5a87ead537ccc76dd31874f7cd192e6870eb16d6ed"
 reference_size = "66"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
 module = "FIRMWAREEXE"
 va = "0x2d2604"
 context_hash = ""
 defines = "(none)"
-input_hash = "55abd0051eda5f98fb7f1f7113e2787bdcebebc4b8f8eadab0dc0eabfbc91c4e"
+input_hash = "e305969c50599844a31e0350fc4d96bf7f34fa86ee80b97d3a8be7f3f2321e6a"
 aligned_pairs = 27
 target_instructions = 27
 candidate_instructions = 27
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "EXACT"
-measured_at = "2026-12-13T06:57:05+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:25:38+00:00"
 
 ["FIRMWAREEXE.0x0003d1c8"]
 size = 2
@@ -14702,26 +14702,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T14:59:12+00:00"
 
 ["FIRMWAREEXE.0x002ceef8".verification]
-source_hash = "f51b9b969bdf740e4691ab36a14cdaeefbf6d3f630d826894a30aa9f44249bdc"
+source_hash = "262d80d593df05ddef10b44e0012d7c1a347725cee3a171c30ea5594b508296e"
 reference_hash = "448ccd2c618673d96bb7a6b09eaa3532ada675d18fdf75bfcac3b00a3e8532a2"
 reference_size = "50"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
 module = "FIRMWAREEXE"
 va = "0x2ceef8"
 context_hash = ""
 defines = "(none)"
-input_hash = "74d9aefb2ef06172c3fc104b6dc5aa42dc05d1e0201226a818afc1ada48d3c2f"
+input_hash = "21cfd870954bbb2d9efe409f6f0b9deea6bf459b2b8dad6605d289962758bcde"
 aligned_pairs = 23
 target_instructions = 24
 candidate_instructions = 24
 hunks = 1
 similarity = 95.833333
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:05+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:25:38+00:00"
 ["FIRMWAREEXE.0x00126e88"]
 size = 20
 file = "src/firmwareexe/language_filament_ui.cpp"
@@ -27619,26 +27619,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0017d7d8".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "0ebd7646a795e8612fbbba33d4e71481d10306918839936a069ce8085c1f3bbb"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x17d7d8"
 context_hash = ""
 defines = "(none)"
-input_hash = "8a8298b34e3197b9cb7a72a870e8240366d6a41243de82f417b114ac230a6f2f"
+input_hash = "28f5361cd829649e206252e43d0b188926a5ef81bb67bbb6c45f4b5786f33253"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
 hunks = 1
 similarity = 0.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0011f6a4"]
 size = 4
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -27651,26 +27651,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f6a4".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "ca6f4351fded1155fc6297c8fda5dd82172fbba9d98e0f3f4bd8732655dfcd1e"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f6a4"
 context_hash = ""
 defines = "(none)"
-input_hash = "3a68c858005724039d5a654e96d83e65105cdb0f65b22ac52f77ff914071a2fb"
+input_hash = "6138b35b7fdfea060e38d4265978fd805b64cd6753d65145c1f2badf4484e717"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:32+00:00"
 ["FIRMWAREEXE.0x0011f6a8"]
 size = 90
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -27683,26 +27683,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f6a8".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "fe5051ab8becad4fa29159dd1d04adbe65d38f594fa62f9888de8a0516b1bb43"
 reference_size = "90"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f6a8"
 context_hash = ""
 defines = "(none)"
-input_hash = "03182d2d5a20bb3994380f939057facc44bc66a051adaa55ea7c57caafbc8b2a"
+input_hash = "72d188886f5ec2ff73f18c46840e38b2b3151330524a4066b279e04c2c26a137"
 aligned_pairs = 24
 target_instructions = 34
 candidate_instructions = 34
 hunks = 6
 similarity = 70.588235
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:32+00:00"
 ["FIRMWAREEXE.0x0011f704"]
 size = 52
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -27715,26 +27715,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f704".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "178250e7f1f56d166dd80ff9b5627ccf845789b5f98dee362e70b18774d71a5e"
 reference_size = "52"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f704"
 context_hash = ""
 defines = "(none)"
-input_hash = "8ff8b64efed69192e4cd13d28c8b22bddfbe5cb81f1d6236c2fd403a7be0a85d"
+input_hash = "85d0e0a977890700ba721dec24f605cc10e20a868fe2ebe22917b30d0bcb9c2b"
 aligned_pairs = 11
 target_instructions = 18
 candidate_instructions = 18
 hunks = 5
 similarity = 61.111111
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:32+00:00"
 ["FIRMWAREEXE.0x0011f738"]
 size = 10
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -27747,26 +27747,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f738".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "1770070dcebbc4d56b84de5ec00355e19a7d455a816bde9f6f932cfd6ed258d3"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f738"
 context_hash = ""
 defines = "(none)"
-input_hash = "7519337534ec5002b55de41a9db16acbe62ad96c0cdfb606264dad35e502be5a"
+input_hash = "d6269f52ef7863adf807dbb9bfbb1bfd2639bf7d2f8965fa63e6efa65165cdf8"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0011f744"]
 size = 10
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -27779,26 +27779,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f744".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "7cc081a5181c756a6ef01a136397838a2aa605acf42873c3d0bf65de02e495ff"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f744"
 context_hash = ""
 defines = "(none)"
-input_hash = "88043b24caa928038cc98e54b860ffb74661a7ff6d55f66a8d1d74d4e00e65c8"
+input_hash = "e5ecc934cb3a8577e9a58958d878ca45c27357ac59d8b88dcfa7e08f0c521ce7"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0011f750"]
 size = 10
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -27811,26 +27811,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f750".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "8b71d2548dc9789e16772c620180464900010f467c23c6d2c0742a582d434338"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f750"
 context_hash = ""
 defines = "(none)"
-input_hash = "dca23641792ad6bfc3ed8a94ce7e477ef3d2b7338dd4573d2a74497355ba811b"
+input_hash = "98babe3f19e57a1b8163b9e8d1208e74f46aeef650f987c389765ab3b8e569a7"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0011f75c"]
 size = 10
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -27843,26 +27843,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f75c".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "2f6b7ca2d12e9af6082287a888b94f92772039fdd1627d03e086b3604a53f92c"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f75c"
 context_hash = ""
 defines = "(none)"
-input_hash = "c7e19e2ef0112ff9dc702697a2d1454d79076fb8126479dd81b6b62133304c28"
+input_hash = "555287e0e3580da27275891595e0c63fc1c960ab0e02ec5c709daaad28a424e6"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0011f768"]
 size = 10
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -27875,26 +27875,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f768".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "a52d6cab627d11738b106692c4ea6566584cfc4ce99b48147127fa3dfb33d147"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f768"
 context_hash = ""
 defines = "(none)"
-input_hash = "24a826f8c21a6423ec9982224087d8a92b0ecf4038b79a1a8c9d23a5958b5506"
+input_hash = "2c84975a0783954c28d60c77d32183591cd850d98702aa8e018baf8daa583ae9"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0011f774"]
 size = 12
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -27907,26 +27907,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f774".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "ba4b2242949f6f9b2d0b972be3f9244e8e11981d1c7442d37dc0ef03b360247e"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f774"
 context_hash = ""
 defines = "(none)"
-input_hash = "427d3285f27e4012eae3090710f8a424083e8b15b88915db64d51d7054cf58f7"
+input_hash = "9d7db599bb59b0bd04d280c6bec6f5588da4c02c2d63e87538ecde1c0251edde"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0011f780"]
 size = 12
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -27939,26 +27939,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f780".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "314eb0df4f54e667e2f05e6d3308faa39be9f3c2403545ce4724254d0246fa58"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f780"
 context_hash = ""
 defines = "(none)"
-input_hash = "143f903e831a7ba9acc6bd3a089fffb6fc8c7501a0022445ed1c642bcc50dd64"
+input_hash = "c1c80b85d547b3b228da29f52ceefde0f3ca339fa7933b335ccdef89878b7d38"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0011f78c"]
 size = 12
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -27971,26 +27971,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f78c".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "fa0be56fea01666f561361ca4e2a797c95c9c96a6007694bb0a63ac6892d0093"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f78c"
 context_hash = ""
 defines = "(none)"
-input_hash = "5d320d5e351b04a2a81d7cf90ac74ada73fe08db4a469a76bc3568a2a0e39d03"
+input_hash = "4ea93d3fcf6d6caaf8eb2b1bdc61aaa30f2dcab404152e6c24ba8ff78714610f"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0011f798"]
 size = 12
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28003,26 +28003,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f798".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "4b4887ed200341f74237cc37ba749dbccfcbe2b667dde6f903be4654647e5b97"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f798"
 context_hash = ""
 defines = "(none)"
-input_hash = "06b60764bce14eef58c1fe36673d15ba5ecae1f8a022334b95ec147aa7da9a72"
+input_hash = "6efc2400c4e55f19406a7df1488a4c6e3026c0b6cb8136e181395d81d5b7c20c"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0011f7a4"]
 size = 90
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28035,26 +28035,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f7a4".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "920f085eacd0250da12de9168d27e28b37d65654ed007c35038eebe5099c1777"
 reference_size = "90"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f7a4"
 context_hash = ""
 defines = "(none)"
-input_hash = "173f99ced0f4b02d3403a721ef3597d1d24180317bde4eb90a5d60f8bf08d6f4"
+input_hash = "e5cec40bddcf30dd466aec0203380f4fccd86c5a27160418c54c61b2eaf86310"
 aligned_pairs = 24
 target_instructions = 34
 candidate_instructions = 34
 hunks = 6
 similarity = 70.588235
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0011f800"]
 size = 48
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28067,26 +28067,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0011f800".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "be5eee72fcad4858869381bd880d5c2ce916322ad685f52cf87b216b2c4b4439"
 reference_size = "48"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x11f800"
 context_hash = ""
 defines = "(none)"
-input_hash = "e0a515e34c92fc6c3c92ad33d92bc0221cdcd2c409cef1d21cd5e2927de593a3"
+input_hash = "12b50d08a753244892ac5af62670a8920fa443ccdd7e5785278446d9d81f374e"
 aligned_pairs = 8
 target_instructions = 15
 candidate_instructions = 15
 hunks = 3
 similarity = 53.333333
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x000cd4bc"]
 size = 26
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28099,26 +28099,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000cd4bc".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "d2fc1726c7efce6e5ab6edd1b6c36bf05ae02944888877598bfb77211d9be07b"
 reference_size = "26"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xcd4bc"
 context_hash = ""
 defines = "(none)"
-input_hash = "888ea4d07bc582a9ed6b34d84d446a3461d98e1b94e8abb23850a56cb85e154e"
+input_hash = "55b41767169e0a1874ac5d7037db77f90701d4273ff2848d760c7d2da815710e"
 aligned_pairs = 11
 target_instructions = 12
 candidate_instructions = 12
 hunks = 1
 similarity = 91.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:32+00:00"
 ["FIRMWAREEXE.0x000cd4d8"]
 size = 4
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28131,26 +28131,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000cd4d8".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "25319a7fe53fc37343ba9b557b8ed9b7758ea1c012e4d971e8e21df71e7a4196"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xcd4d8"
 context_hash = ""
 defines = "(none)"
-input_hash = "06f18531a437f731acf7540d8f5ab8447868dd9848c232e276214dd117482a6b"
+input_hash = "be1d689f94ce49f4a189d738bf9d354d952ff57bc7cb17ecf71fc30958dcaec7"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
 hunks = 1
 similarity = 0.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:32+00:00"
 ["FIRMWAREEXE.0x000ce668"]
 size = 70
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28163,26 +28163,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000ce668".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "91bdb3242b9a949910c2d976e9357dfab15963f1bdb5cdcc8eb80e85da0991e3"
 reference_size = "70"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xce668"
 context_hash = ""
 defines = "(none)"
-input_hash = "db8f564d5504e167f6621c373aa9c693f6269d50933fb019e6f107bd146d1d83"
+input_hash = "10bfa016476eeec8c68926d033161844abd698f8d67e8e26e04c9a1e7235946e"
 aligned_pairs = 15
 target_instructions = 25
 candidate_instructions = 25
 hunks = 5
 similarity = 60.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:32+00:00"
 ["FIRMWAREEXE.0x000d146c"]
 size = 28
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28195,26 +28195,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000d146c".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "02182bf8eda9d54e924079270222db5b31d946dc51dac49e49a19a921d941af2"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xd146c"
 context_hash = ""
 defines = "(none)"
-input_hash = "295eaedaf0b45277f0dcd9991c812884056f1f7255c284b2138775bfc6df4724"
+input_hash = "a2ae85a8396c894e3fd8bb868d32ce739ce91ec5d288a124611d76cdffa92f86"
 aligned_pairs = 9
 target_instructions = 11
 candidate_instructions = 11
 hunks = 2
 similarity = 81.818181
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:32+00:00"
 ["FIRMWAREEXE.0x000d1488"]
 size = 28
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28227,26 +28227,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000d1488".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "4d47409d3d83aee10142ca4e7e9cb9d75fde94e96a8cf7e4aabb1a754a734946"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xd1488"
 context_hash = ""
 defines = "(none)"
-input_hash = "6fe3c0cd6b3c416147f15341ff2ec15878cf5b3d12813dd64ab9855ab6bc72d3"
+input_hash = "3b5f26df59424acd0a3b134d8754d591f50e8aca833f895af4ff17b4ea5d819d"
 aligned_pairs = 9
 target_instructions = 11
 candidate_instructions = 11
 hunks = 2
 similarity = 81.818181
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:32+00:00"
 ["FIRMWAREEXE.0x000d14a4"]
 size = 28
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28259,26 +28259,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000d14a4".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "7546ab151292a95ab4c72ba09d1a3b2a147dce689cb6f204746325d3f43207a7"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xd14a4"
 context_hash = ""
 defines = "(none)"
-input_hash = "f89cee1fe318f813a9a518d8ba0e49c0eb26007d383f720755e5ae53c56d6fb2"
+input_hash = "b9727bdf005c4275d512ea0506d8b2740db91c1803c4ca02cbe34334a67647dd"
 aligned_pairs = 9
 target_instructions = 11
 candidate_instructions = 11
 hunks = 2
 similarity = 81.818181
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:32+00:00"
 ["FIRMWAREEXE.0x002354a4"]
 size = 18
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28291,26 +28291,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x002354a4".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "037efbb8b0b20a1188df3facf2d665f8a0a0eb75ce4e0b71cf2af94c75ef40f4"
 reference_size = "18"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x2354a4"
 context_hash = ""
 defines = "(none)"
-input_hash = "c8cb4bdc5049ba94af5b1d2b193f44055bf51bf5b86a2aa53edb73680b30bc9f"
+input_hash = "e0ac42e2867c40907b4ec4796b54fd7d5a8aee1db817445046cb3b640a0f50aa"
 aligned_pairs = 5
 target_instructions = 6
 candidate_instructions = 6
 hunks = 1
 similarity = 83.333333
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x002354b8"]
 size = 18
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28323,26 +28323,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x002354b8".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "e640145b02c8e9cbe5f72c58a932c355d8a3a5c1d3d812ec54576c9fd8f6d3fb"
 reference_size = "18"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x2354b8"
 context_hash = ""
 defines = "(none)"
-input_hash = "c5484b18892d523e96c309464a29e6555095353322850688a65084702a8b8473"
+input_hash = "9f8e2e78c9553c7088a938c2337eb072a39412327e7926cd79e25ab00d7284ae"
 aligned_pairs = 5
 target_instructions = 6
 candidate_instructions = 6
 hunks = 1
 similarity = 83.333333
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x002354cc"]
 size = 18
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28355,26 +28355,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x002354cc".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "b1a97859db9fe0fd6e6ebd25916377d3d1a16cf7bc572fca3afd62af2e371a9f"
 reference_size = "18"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x2354cc"
 context_hash = ""
 defines = "(none)"
-input_hash = "d783c48bbcc1c3b937f2537b597f71449b3c380cb3a1b525040ac01fffec1614"
+input_hash = "eaf4474251071d46b31c9f71164d3082f39382276bf8f9e2ddadfbebbc0ed4a3"
 aligned_pairs = 5
 target_instructions = 6
 candidate_instructions = 6
 hunks = 1
 similarity = 83.333333
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x00191704"]
 size = 72
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28387,26 +28387,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x00191704".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "0a924acef2e1a0dc9ffe31e5df805f69cec01a0653bec1c05b030ab8f49a5664"
 reference_size = "72"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x191704"
 context_hash = ""
 defines = "(none)"
-input_hash = "21e0148d3b208e10e8c4510c41d3094222ac232e472e5daace34dc6b09898a48"
+input_hash = "599970bd418884f621a549fac0ff44f4ff036cf850454038682ea5204311408e"
 aligned_pairs = 19
 target_instructions = 26
 candidate_instructions = 26
 hunks = 5
 similarity = 73.076923
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0019174c"]
 size = 60
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28419,26 +28419,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0019174c".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "0a3e78ce17b70ff701ff93b2945c26181b9f13af0dbe05ee786c321d58d39914"
 reference_size = "60"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x19174c"
 context_hash = ""
 defines = "(none)"
-input_hash = "097db16e133e44674d978f6b26048d05832e147b252e3afca79d35021989c8ff"
+input_hash = "3c6aa59093451cc6c1f918d595eb0c80c083eb6fca9e97ee7b811611e2271e02"
 aligned_pairs = 23
 target_instructions = 26
 candidate_instructions = 26
 hunks = 3
 similarity = 88.461538
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x00191be0"]
 size = 66
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28451,26 +28451,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x00191be0".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "542b33148bfe3346eada58c96c447e0cd5e7bc6086b0df359b994766d514bc40"
 reference_size = "66"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x191be0"
 context_hash = ""
 defines = "(none)"
-input_hash = "f794b87a9a7e03ad75a317e8858e2c63c3ce11263b1841bed2e1a2075710fa33"
+input_hash = "11acadd845b18dfbed777659000fa94fc3ee477587e158994fe966d2988a8052"
 aligned_pairs = 19
 target_instructions = 25
 candidate_instructions = 25
 hunks = 4
 similarity = 76.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x00191c24"]
 size = 72
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28483,26 +28483,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x00191c24".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "dd31ab8049358a3cc1f3fb1555529c68aaa31832c41b96708cfb6b43b0fcd996"
 reference_size = "72"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x191c24"
 context_hash = ""
 defines = "(none)"
-input_hash = "1e0eaef0317b3cdc592da5b214de6fd8494cd56f408b19350a99b8196113dfc2"
+input_hash = "1b99074f982e6e2345437b337dfb32cf8e39cfb467ea272fc3f13cd2d4b0f666"
 aligned_pairs = 19
 target_instructions = 26
 candidate_instructions = 26
 hunks = 5
 similarity = 73.076923
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0023773c"]
 size = 24
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28515,26 +28515,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0023773c".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "5eda129961d790fef411a6da9e7a74973f316675e6b43a783ad3d242f7ef3ac2"
 reference_size = "24"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x23773c"
 context_hash = ""
 defines = "(none)"
-input_hash = "44785bc5568c6ee7df96bcb11cfd870ec77c2a53963494a0a85a4ade859cb482"
+input_hash = "8c9abd74cc67ff4e0029cb85d140c6443c26de847c82c687befe4d2b5f1e7b55"
 aligned_pairs = 6
 target_instructions = 9
 candidate_instructions = 9
 hunks = 2
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x00237820"]
 size = 16
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28547,26 +28547,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00237820".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "d6f800d73e129ef46984ffb5f0a306dc206c27c21ebe6dd218961436c3c0ea4f"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x237820"
 context_hash = ""
 defines = "(none)"
-input_hash = "2bf4f3981a4e03ee2cc5cc84f96dda82bb9bb9dce4b936dd6e8ba91a30bbc7ed"
+input_hash = "a444458d14e8c08a1c943bad8357f3f049340b9198defb06babdd7eb23998ade"
 aligned_pairs = 6
 target_instructions = 6
 candidate_instructions = 6
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x00237830"]
 size = 10
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28579,26 +28579,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00237830".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "cde1464f9fc169b36ce121be9a51e9e29ab9069fa62a9f8de87cfa56d66270da"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x237830"
 context_hash = ""
 defines = "(none)"
-input_hash = "8126d7959219d375abe032b7e96c7bc0b7f8b5ccdf77a66b7194dd54083ea618"
+input_hash = "f23d597dc1178d73c6dbbb26de1b88fea39a775d10737cd145d42f08dba1dcc4"
 aligned_pairs = 3
 target_instructions = 4
 candidate_instructions = 4
 hunks = 1
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0023783c"]
 size = 10
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28611,26 +28611,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0023783c".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "4c8a96e8b0609721bf7ef52b74d335a23566ff2670716703e5772caccdd2f65e"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x23783c"
 context_hash = ""
 defines = "(none)"
-input_hash = "2f2088d4a631cf61d1ac46130718cabb6681246b3c9b756858af0c985aa6f00b"
+input_hash = "16fde92cada0f884b1e9f0d86fc75695da73b2a468bfd3257fe5f67edfca36cc"
 aligned_pairs = 3
 target_instructions = 4
 candidate_instructions = 4
 hunks = 1
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x00237b80"]
 size = 38
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28643,26 +28643,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00237b80".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "e9a8737df4b11aa5817c9a174d9808691c6f8b995b3e51f3410e3dd25c2b82bb"
 reference_size = "38"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x237b80"
 context_hash = ""
 defines = "(none)"
-input_hash = "ab7a17b163f7478036320ef2afb63033a880bec296751403ebbed4910fc894cc"
+input_hash = "441274eaaa388a02dd5ea252a047872cd51d2ea8cb9fcc10853b440fdaa0eae3"
 aligned_pairs = 8
 target_instructions = 12
 candidate_instructions = 12
 hunks = 4
 similarity = 66.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x00237ba8"]
 size = 68
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28675,26 +28675,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00237ba8".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "0499b848985df30bc6dd3f3565120e54fbb2a9b1ad97b092b881453bce2f1fe8"
 reference_size = "68"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x237ba8"
 context_hash = ""
 defines = "(none)"
-input_hash = "a52bfd4905a8f7beb498833c957dee95670fbf4c6c4c22fbe2d6741fa8703d67"
+input_hash = "74ce3343f3dc1832b3757b69f6f98d032005a502a9f1f40a263ac880e2135fa6"
 aligned_pairs = 19
 target_instructions = 25
 candidate_instructions = 25
 hunks = 4
 similarity = 76.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0023817c"]
 size = 42
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28707,26 +28707,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0023817c".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "d11a3a13ecf2e108995ff1a9dcd9efcfc3b638ad7ddcfae0650aaf3da402cab3"
 reference_size = "42"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x23817c"
 context_hash = ""
 defines = "(none)"
-input_hash = "0316582f12bf5c86c230a4c0a3444e86c8127fe191966f304b5f9a28f42da1e9"
+input_hash = "b11a9bf12ca0c214894493b11b546fa5a01895ecde1b80133788c6d53a918fce"
 aligned_pairs = 12
 target_instructions = 15
 candidate_instructions = 15
 hunks = 3
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x0023b348"]
 size = 32
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -28739,26 +28739,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0023b348".verification]
-source_hash = "852f13c0e79ca521a7b1f7441e60c9dd3832e6ce289aed10167c3397a1d843fa"
+source_hash = "b68024a90573e81a6fedc48a92d05fe7f38cbbc05f782c0338502bd107c77a0f"
 reference_hash = "94786781b2ed9f68c0b1477d7999a7370fab928cf7f2c351a7773cb09a50231a"
 reference_size = "32"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x23b348"
 context_hash = ""
 defines = "(none)"
-input_hash = "0ecacb87637ef1fec69702918115a5d27db0249d0a0f7732bc29377b7e4617cf"
+input_hash = "6e6d08bc629570f66e7680325339351b3f304d16f15d6cfc705083ce86d4689a"
 aligned_pairs = 10
 target_instructions = 11
 candidate_instructions = 11
 hunks = 1
 similarity = 90.90909
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T12:22:33+00:00"
 ["FIRMWAREEXE.0x00315ba4"]
 size = 22
 file = "src/firmwareexe/oss_sdk.cpp"
@@ -238768,7 +238768,7 @@ status = "RELOC"
 similarity = 87.301587
 
 ["FIRMWAREEXE.0x002c80e8".verification]
-source_hash = "02b1f08e6592b1817d879587740d305e221baa5e69dab3ade770c47bef54ebb2"
+source_hash = "262d80d593df05ddef10b44e0012d7c1a347725cee3a171c30ea5594b508296e"
 reference_hash = "f8480bc8ef6a45da307842b3ec16b8d50f8434ea5e655efe530eec7e0ef5529c"
 reference_size = "566"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -238779,7 +238779,7 @@ module = "FIRMWAREEXE"
 va = "0x2c80e8"
 context_hash = ""
 defines = "(none)"
-input_hash = "da9b8dccbe338c75cb8977b429f8532e342e42a85172c7fe5022d710f2f832f0"
+input_hash = "6294ae7e6e285b5dd7f8d87a3553ba371a19654613c2de438934c2fe20eaf94b"
 aligned_pairs = 165
 target_instructions = 189
 candidate_instructions = 189
@@ -238787,7 +238787,7 @@ hunks = 21
 similarity = 87.301587
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T11:23:43+00:00"
+measured_at = "2026-12-14T12:25:38+00:00"
 
 ["FIRMWAREEXE.0x002c855c"]
 size = 348
@@ -238798,7 +238798,7 @@ status = "RELOC"
 similarity = 80.434782
 
 ["FIRMWAREEXE.0x002c855c".verification]
-source_hash = "02b1f08e6592b1817d879587740d305e221baa5e69dab3ade770c47bef54ebb2"
+source_hash = "262d80d593df05ddef10b44e0012d7c1a347725cee3a171c30ea5594b508296e"
 reference_hash = "f9738541f61751953c2d78fff706c1f209cf5c94ece0a791acb6c398df77818d"
 reference_size = "348"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -238809,7 +238809,7 @@ module = "FIRMWAREEXE"
 va = "0x2c855c"
 context_hash = ""
 defines = "(none)"
-input_hash = "8427469bbc6caf51e396341ecbe09104a01f1ebfbc62dd0fc80e518b68445dc2"
+input_hash = "ec80be04ce99797ce149ffc395832bd451ded7324d8574fa91b9df9be613d8a5"
 aligned_pairs = 111
 target_instructions = 138
 candidate_instructions = 138
@@ -238817,7 +238817,7 @@ hunks = 19
 similarity = 80.434782
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T11:23:57+00:00"
+measured_at = "2026-12-14T12:25:38+00:00"
 
 ["FIRMWAREEXE.0x002551b8"]
 size = 424
@@ -238848,3 +238848,40 @@ similarity = 81.168831
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-14T11:59:51+00:00"
+
+["FIRMWAREEXE.0x002c7070"]
+size = 590
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
+status = "RELOC"
+similarity = 77.027027
+updated_by = "test"
+updated_at = "2026-12-14T12:25:38+00:00"
+
+["FIRMWAREEXE.0x002c7070".verification]
+source_hash = "262d80d593df05ddef10b44e0012d7c1a347725cee3a171c30ea5594b508296e"
+reference_hash = "023dcff2875775012a4c339fa7d878ccd3366b4fb362c3980f602b4441977438"
+reference_size = "590"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
+module = "FIRMWAREEXE"
+va = "0x2c7070"
+context_hash = ""
+defines = "(none)"
+input_hash = "c55177fb69574851335bbd4ae37f706d18fbbab4ac76401035c95413b30c5380"
+aligned_pairs = 171
+target_instructions = 222
+candidate_instructions = 222
+hunks = 38
+similarity = 77.027027
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T12:25:38+00:00"
+
+
+[["FIRMWAREEXE.0x002c7070".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "RELOC"
+changed_at = "2026-12-14T12:25:38.937109+00:00"
+updated_by = "test"

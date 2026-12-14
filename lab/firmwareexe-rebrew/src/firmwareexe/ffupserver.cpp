@@ -141,6 +141,7 @@ struct PrinterStatus {
     std::string message;           // +0x18
     StatusDetail detail;           // +0x1c (0x70)
     std::string snapshot;          // +0x8c (sizeof = 0x90)
+    PrinterStatus();
     PrinterStatus(const PrinterStatus &other);
     ~PrinterStatus();
 };
@@ -150,6 +151,9 @@ typedef char PrinterStatus_size_must_be_0x90[sizeof(PrinterStatus) == 0x90 ? 1 :
 // below): only post() is called in this TU (reportStatus @0x2c80e8).
 class NetworkManager {
 public:
+    long m_timeout;          // +0x00 (canonical ff_batch8_cloud_upserver.cpp; sizeof 0x1c)
+    pthread_mutex_t m_mutex; // +0x04 (0x18 -> 0x1c)
+    NetworkManager(long timeout);
     int post(const std::string &url, const std::vector<std::string> &headers,
              const std::string &body, std::string &resp);
 };
@@ -190,7 +194,9 @@ public:
     std::string m_snapshot;                  // +0x160
     pthread_mutex_t m_snapMutex;             // +0x164 (0x18 -> +0x17c)
     pthread_t m_thread;                      // +0x17c
+    pthread_attr_t m_threadAttr;             // +0x180 (canonical ff_batch8_final_o0.cpp)
 
+    CloudClient(const std::string &baseUrl, int interval, long timeout);
     int doNotify(StatusRsp *rsp);
     int doConnectionStatusNotify();
     int reportStatus(const PrinterStatus &status);
@@ -202,6 +208,50 @@ public:
 };
 
 int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std::string &ret);
+
+// ADDRESS: FIRMWAREEXE 0x002c7070
+// SYMBOL: _ZN11CloudClientC1ERKSsil
+CloudClient::CloudClient(const std::string &baseUrl, int interval, long timeout)
+    : m_netMgr(0),
+      m_baseUrl(baseUrl),
+      m_interval(interval),
+      m_notifyCb(0),
+      m_notifyCtx(0),
+      m_connStatus(false),
+      m_connCb(0),
+      m_connCtx(0),
+      m_snapCb(0),
+      m_snapCtx(0),
+      m_thread(0)
+{
+    pthread_mutex_init(&m_infoMutex, 0);
+    pthread_mutex_init(&m_statusMutex, 0);
+    pthread_mutex_init(&m_intervalMutex, 0);
+    pthread_mutex_init(&m_notifyMutex, 0);
+    pthread_mutex_init(&m_connMutex, 0);
+    pthread_mutex_init(&m_snapMutex, 0);
+    if (timeout > 0) {
+        m_netMgr = new NetworkManager(timeout);
+    } else {
+        m_netMgr = new NetworkManager(10);
+    }
+    m_printerInfo.registrationCode = "";
+    m_printerInfo.printerName = "";
+    m_printerInfo.vid = "";
+    m_printerInfo.pid = "";
+    m_printerInfo.sn = "";
+    m_printerInfo.mac = "";
+    m_printerInfo.printerType = "";
+    m_printerInfo.measure = "";
+    m_printerInfo.extruderCount = 0;
+    m_printerInfo.extruderSepCount = 0;
+    m_printerInfo.version = "";
+    m_printerInfo.authToken = "";
+    pthread_attr_init(&m_threadAttr);
+    if (pthread_attr_setstacksize(&m_threadAttr, 1048576) != 0) {
+        puts("pthread_attr_setstacksize fail");
+    }
+}
 
 // ADDRESS: FIRMWAREEXE 0x002c7fdc
 // SYMBOL: _ZN11CloudClient8doNotifyEP9StatusRsp
