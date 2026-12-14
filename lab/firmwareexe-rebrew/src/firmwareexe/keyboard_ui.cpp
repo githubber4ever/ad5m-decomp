@@ -613,8 +613,9 @@ const QMetaObject *Keyboard::metaObject() const
 // TU-local spelling of Qt 4.8.6's inline QString copy/dtor for
 // qt_static_metacall case 0 only (see moc banner above). Layout
 // matches QString (single d pointer at +0) so activation reads the
-// same object. Ref/deref asm is verbatim qatomic_armv6
-// fetchAndAddRelaxed with +/-1; free goes through operator delete.
+// same object. Ref/deref use __atomic fetch-op builtins (zero
+// inline asm; relaxed emits the same qatomic_armv6 ldrex/strex
+// loop with no dmb); free goes through operator delete.
 // _ZdlPv (operator delete(void*), UND _ZdlPv@GLIBCXX_3.4 in
 // firmwareExe .dynsym) declared once at file scope: the former
 // `extern void _ZdlPv(void*)` mangled in C++ to _Z6_ZdlPvPv (not
@@ -626,33 +627,11 @@ struct QStringInlineCopy {
     void *d;
     explicit QStringInlineCopy(const QString &other) : d(other.d) {
         int *_q_value = &reinterpret_cast<QStringData *>(d)->ref;
-        register int newValue;
-        register int result;
-        asm volatile("0:\n"
-                     "ldrex %[newValue], [%[_q_value]]\n"
-                     "add %[newValue], %[newValue], #1\n"
-                     "strex %[result], %[newValue], [%[_q_value]]\n"
-                     "teq %[result], #0\n"
-                     "bne 0b\n"
-                     : [newValue] "=&r" (newValue), [result] "=&r" (result), "+m" (*_q_value)
-                     : [_q_value] "r" (_q_value)
-                     : "cc", "memory");
-        (void)newValue;
+        (void)__atomic_add_fetch(_q_value, 1, __ATOMIC_RELAXED);
     }
     ~QStringInlineCopy() {
         int *_q_value = &reinterpret_cast<QStringData *>(d)->ref;
-        register int newValue;
-        register int result;
-        asm volatile("0:\n"
-                     "ldrex %[newValue], [%[_q_value]]\n"
-                     "sub %[newValue], %[newValue], #1\n"
-                     "strex %[result], %[newValue], [%[_q_value]]\n"
-                     "teq %[result], #0\n"
-                     "bne 0b\n"
-                     : [newValue] "=&r" (newValue), [result] "=&r" (result), "+m" (*_q_value)
-                     : [_q_value] "r" (_q_value)
-                     : "cc", "memory");
-        if (!newValue) { ::operator delete(d); }
+        if (__atomic_sub_fetch(_q_value, 1, __ATOMIC_RELAXED) == 0) { ::operator delete(d); }
     }
 };
 
