@@ -147,7 +147,7 @@ namespace Ui { class NetworkMode; }
 
 // Base is QDialog: _ZTI11NetworkMode base == _ZTI7QDialog and
 // staticMetaObject superdata == QDialog::staticMetaObject (see
-// header); ff_batch8_settings_ui already declares QDialog here.
+// header); stub QDialog above mirrors ff_batch8_settings_ui.cpp.
 // ui at +0x14: ctor 0x1e6a74 stores Ui_NetworkMode allocation at
 // [this,#20] (0x1e6a9a) and passes it to Ui_NetworkMode::setupUi
 // (call site 0x1e6b94; Ui_NetworkMode::setupUi @0x001e6f34, which

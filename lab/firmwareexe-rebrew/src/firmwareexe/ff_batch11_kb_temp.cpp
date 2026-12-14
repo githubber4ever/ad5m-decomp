@@ -16,17 +16,22 @@
 // 0x11662c-0x117670, CustomTemp 0x17d094-0x17d8a0, ExtruderTypeInfo
 // 0x1e53e4-0x1e5850). All blocks share the per-function -O2 Qt flags
 // recorded in rebrew-functions.toml; moc_* units stay separate.
-// Consolidation audit (2026-12-13, flags re-checked): Settings::showStepDetail
-// 0x79b20 (ff_batch8_final_o2.cpp, VA-interior to Settings block
-// above; -O2 stub-Qt flags there vs real-Qt -ffunction-sections
-// here, so not flag-compatible) and Keyboard::on_hidePasswd_{pressed,
-// released} 0xe56b8/0xe56bc (flashforge_ui.cpp, VA-interior to
-// Keyboard block) belong to these class TUs by VA contiguity, but
-// their rebrew-functions.toml file bindings are owned outside this
-// lane and rebrew rehome discovery does not resolve C++ qualified
-// definitions there, so the bodies stay in their current TUs until
-// a binding-owned lane rehomes them; do not hand-edit toml or
-// duplicate the ADDRESS anchors here.
+// Consolidation audit (2026-12-13, flags re-checked; updated
+// 2026-12-14): Settings::showStepDetail 0x79b20 (ff_batch8_final_o2.cpp,
+// VA-interior to Settings block above; -O2 stub-Qt flags there vs
+// real-Qt -ffunction-sections here, so not flag-compatible) and
+// Keyboard::on_hidePasswd_{pressed,released} 0xe56b8/0xe56bc
+// (flashforge_ui.cpp, VA-interior to Keyboard block) belong to these
+// class TUs by VA contiguity, but their rebrew-functions.toml file
+// bindings are owned outside this lane and rebrew rehome discovery
+// does not resolve C++ qualified definitions there, so the bodies
+// stay in their current TUs until a binding-owned lane rehomes them;
+// do not hand-edit toml or duplicate the ADDRESS anchors here.
+// Keyboard::on_hidePasswd_clicked 0xe5498 (544B, .symtab) is the
+// exception already in this TU: its body sits between the anchored
+// on_toolButton_del_pressed 0xe53c0 and slot_click_btn_file 0xe6644
+// below, unanchored pending toml registration (anchor+size would
+// abort whole-file lint on a zero-size row; see its own comment).
 // Attribution: 93 of 94 anchored rows are first-party FUNCTION
 // in rebrew-functions.toml (RELOC, 23760B bound), never LIBRARY;
 // Qt 4.8.6 is DT_NEEDED (staged headers in

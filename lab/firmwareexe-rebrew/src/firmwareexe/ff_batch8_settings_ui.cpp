@@ -277,6 +277,7 @@ public:
 
 
 // ADDRESS: FIRMWAREEXE 0x00046b6c
+// SYMBOL: _ZN10MainWindow16showGuiderWidgetEv
 void MainWindow::showGuiderWidget()
 {
     ui->mainWidget->setVisible(false);
@@ -337,6 +338,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00062180
+// SYMBOL: _ZN4Home20on_extruderL_clickedEv
 void Home::on_extruderL_clicked()
 {
     if (!checkNozzleTemperature())
@@ -351,6 +353,7 @@ void Home::on_extruderL_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00062204
+// SYMBOL: _ZN4Home19on_platform_clickedEv
 void Home::on_platform_clicked()
 {
     if (!checkNozzleTemperature())
@@ -398,6 +401,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00067ce0
+// SYMBOL: _ZN12ShowFileList15currentRootPathEv
 QString ShowFileList::currentRootPath()
 {
     if (m_fromWhere == 2)
@@ -408,6 +412,7 @@ QString ShowFileList::currentRootPath()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00067d2c
+// SYMBOL: _ZN12ShowFileList12copyDestRootEv
 QString ShowFileList::copyDestRoot()
 {
     if (m_fromWhere == 1)
@@ -451,6 +456,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000b6628
+// SYMBOL: _ZN12SerialObject17setVSInfoFilamentEbbfiiSs
 void SerialObject::setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s)
 {
     m_vsMutex.lock();
@@ -544,6 +550,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x000e09e4
+// SYMBOL: _ZN11NetworkWifi16connectedEapWifiEv
 void NetworkWifi::connectedEapWifi()
 {
     changeUIForWIFIConnecting();
@@ -626,6 +633,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0012f024
+// SYMBOL: _ZN5Print17connectOrcaServerEb
 void Print::connectOrcaServer(bool enable)
 {
     if (enable) {
@@ -706,6 +714,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00254f44
+// SYMBOL: _ZN10NimManager19registerNimCallBackEv
 void NimManager::registerNimCallBack()
 {
     nim_talk_reg_receive_cb(0, NimReceiveMsgCB, this);
@@ -735,6 +744,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00265d3c
+// SYMBOL: _ZN24CloudDecompressingDialog11closeDialogEv
 void CloudDecompressingDialog::closeDialog()
 {
     if (instCloudDecompressingDialog) {
