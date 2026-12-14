@@ -1,6 +1,15 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'networkWifi.cpp'
  * Total: 42 funcs (33,706 B), unmatched: 30 funcs
- * Canonical layout/signals: lab/firmwareexe-rebrew/include/classes/NetworkWifi.h */
+ * Canonical layout/signals: lab/firmwareexe-rebrew/include/classes/NetworkWifi.h
+ * Attribution (LIBRARY review): the 30 unmatched anchors are
+ * first-party FlashForge FUNCTIONs (NetworkWifi/*, Ui_NetworkWifi)
+ * except the three QList<WifiInfo*> weak instantiations at the
+ * tail (0x000e47ac/0x000e47d0/0x000e48ac, W) and the libstdc++
+ * clone _ZNSs4_Rep10_M_dispose...part.6 @0x000dc630 (t) -- Qt
+ * 4.8.6 / libstdc++ LIBRARY symbols (cf. sourceless match-lib
+ * rows note="Qt 4.8.6" for sibling QList/Rep instantiations),
+ * never tag them FUNCTION/GAME. Binding them needs a
+ * match-lib/metadata write, not a body in this gap-list skeleton. */
 
 // ADDRESS: 0x000364b0
 // SYMBOL: _GLOBAL__sub_I__ZN11NetworkWifi15instNetworkWifiE

@@ -9,7 +9,10 @@
  * 0x0026a5bc. Moving/staging here needs polar_flash_client.cpp
  * in scope plus a toml rebind (`rebrew source rehome` refuses
  * C++ methods, 6.154.0), so keep split; the two unmatched
- * anchors below stay as the TU's gap list. */
+ * anchors below stay as the TU's gap list.
+ * Attribution: both anchors are first-party moc FUNCTIONs
+ * (ServerListener, GLOBAL T/t in .symtab), not Qt 4.8.6
+ * LIBRARY rows -- Qt is DT_NEEDED; do not match-lib them. */
 
 // ADDRESS: 0x00039b60
 // SYMBOL: _GLOBAL__sub_I__ZN14ServerListener18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

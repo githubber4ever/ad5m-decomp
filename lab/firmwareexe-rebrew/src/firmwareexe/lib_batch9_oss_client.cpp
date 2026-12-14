@@ -52,9 +52,17 @@
 // therefore a per-row toml write for the metadata owner, not
 // a whole-file flag change.
 // File-level `rebrew test <this .cpp>` without --cflags falls
-// back to project -O2 (no -std=gnu++11) and fails to compile;
+// back to project -O2 (no -std=gnu++11) and fails to compile
+// (std::shared_ptr/make_shared via <memory> needs gnu++11);
 // use `rebrew test --all --no-promote` (131/131 RELOC bound
 // here) or explicit --cflags/-va/--size/--symbol tests.
+// Re-verified 2026-12-14 (LIBRARY attribution lane): file test
+// with the -O0 -std=gnu++11 -fno-exceptions cflags above =
+// 131/131 RELOC; the 6 unbound anchors have no toml rows yet
+// (grep 0 hits for their VAs), so they stay unbound LIBRARY
+// bodies in this TU until a metadata `match-lib --apply` /
+// `source register` write binds them -- never hand-edit toml,
+// never retag FUNCTION.
 // Print initPrintStep/trim in print_ui.cpp stay bound to ff_batch10_ui_core.cpp pending rehome.
 // Consolidation re-verified 2026-12-14 (rebrew test --all
 // --no-promote: 131/131 RELOC bound here; the 6 further anchors
