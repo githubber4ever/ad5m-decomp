@@ -39,6 +39,7 @@ SPLASHES_DIR=""
 # Distinguish '--splashes-dir=' (explicit empty, must fail) from unset.
 SPLASHES_DIR_SET=0
 ROOTFS_TAR_SET=0
+BR_TARGETS_SET=0
 GENERATE_SPLASHES=0
 BR_TARGETS=""
 SKIP_BUILDROOT=0
@@ -133,11 +134,11 @@ while (( $# > 0 )); do
             ;;
         --targets)
             (( $# >= 2 )) || { usage; exit 2; }
-            BR_TARGETS="$2"
+            BR_TARGETS="$2"; BR_TARGETS_SET=1
             shift 2
             ;;
         --targets=*)
-            BR_TARGETS="${1#*=}"
+            BR_TARGETS="${1#*=}"; BR_TARGETS_SET=1
             shift
             ;;
         --skip-buildroot)
@@ -213,6 +214,11 @@ if (( SPLASHES_DIR_SET )) && [[ -z "$SPLASHES_DIR" ]]; then
 fi
 if (( ROOTFS_TAR_SET )) && [[ -z "$ROOTFS_TAR" ]]; then
     echo "ERROR: empty value for --rootfs-tar option" >&2
+    exit 2
+fi
+# Explicit empty/whitespace --targets must fail, not silently build defaults.
+if (( BR_TARGETS_SET )) && [[ "$BR_TARGETS" =~ ^[[:space:]]*$ ]]; then
+    echo "ERROR: empty value for --targets option" >&2
     exit 2
 fi
 run_stage() {
