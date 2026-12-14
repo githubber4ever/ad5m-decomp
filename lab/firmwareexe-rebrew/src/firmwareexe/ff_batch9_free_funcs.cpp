@@ -109,7 +109,8 @@ qCleanupResources_language__dest_class__::~qCleanupResources_language__dest_clas
 }
 
 // ============================================================
-// pthreadM105
+// pthreadM105 (SerialObject thread helper; distinct TU
+// fragment, self-contained QDebug/QObject/SerialObject stubs)
 // ============================================================
 
 // Stock Qt 4.8.6 qglobal.h enum QtMsgType { QtDebugMsg=0,

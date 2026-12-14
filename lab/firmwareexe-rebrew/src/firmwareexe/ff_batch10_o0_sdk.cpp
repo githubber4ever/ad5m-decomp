@@ -385,8 +385,10 @@ struct ReceiveThreadParam {
     NetworkServer *server;
 };
 
-
 // --- CommServer (CommServer.cpp) ---
+// Consolidated class cluster (consolidation review): shared
+// ffsdk namespace decls above, bodies below in VA order; no
+// TU split inside namespace ffsdk (single -O0 flag set).
 
 // ADDRESS: FIRMWAREEXE 0x002725f4
 // SYMBOL: _ZN5ffsdk10CommServer12parseCommandERKSsRSsRiS3_
@@ -569,6 +571,9 @@ int ffsdk::NetworkServer::startup()
     return fd;
 }
 
+// --- NetworkServer free helpers (NetworkServer.cpp, same TU) ---
+// crcData/receiveThread defined outside ffsdk (qualified names
+// required); closing/reopening is the coclass fragment boundary.
 } // namespace ffsdk
 
 // ADDRESS: FIRMWAREEXE 0x0027943c
@@ -728,7 +733,6 @@ void *ffsdk::receiveThread(void *param)
 namespace ffsdk {
 
 // --- NetworkSocket (NetworkSocket.cpp) ---
-
 // ADDRESS: FIRMWAREEXE 0x0027ab50
 // SYMBOL: _ZN5ffsdk13NetworkSocket4sendEPKci
 int ffsdk::NetworkSocket::send(const char *buf, int len)
