@@ -169,7 +169,7 @@ static TEE_Result efuse_burn(TEE_Param params[TEE_NUM_PARAMS])
 			memcpy(buf.raw, info, info->len + 96);
 			key_info = &buf.info;
 			key_info->key_data = (uint32_t)(vaddr_t)(buf.raw + 96);
-			return sunxi_efuse_write(&key_info);
+			return sunxi_efuse_write(key_info);
 		}
 	}
 
