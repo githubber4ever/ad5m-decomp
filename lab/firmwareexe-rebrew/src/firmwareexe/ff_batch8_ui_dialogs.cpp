@@ -503,6 +503,8 @@ PrintList *PrintList::getInstance()
 
 class CameraRun {
 public:
+    // Layout per ctor 0x000f8378: empty-rep/[this,#0] string assign
+    // "/dev/video0" then str -1,[this,#4].
     std::string m_dev; // +0x00
     int m_fd;          // +0x04
     CameraRun();
@@ -577,8 +579,10 @@ public:
     uint8_t pad0[0x14 - sizeof(QDialog)];
     SerialObject *m_serial; // +0x14 (ctor getInstance str #20)
     QMovie *m_movie;        // +0x18 (ctor new(8) str #24, setMovie/start)
-    bool m_isForce2;        // +0x1c (ctor bool arg 1; _C1EbbP7QWidget arg1)
-    bool m_isForce;         // +0x1d (ctor arg2; updateBtn ldrb #29)
+    bool m_field1c;         // +0x1c (ctor bool arg1 strb @0x18331e; no
+                            // meta/UI name evidence, offset-named only)
+    bool m_isForce;         // +0x1d (ctor arg2 @0x183320; updateBtn
+                            // ldrb [this,#0x1d] @0x181b0c)
     uint8_t pad1[0x02];
     Ui::UpdateMainDialog *ui; // +0x20 (ctor str +0x20; ff_batch11_dialogs.cpp)
     bool m_showProgressBar; // +0x24 (updateProcess sig_showProgressBar gate)
@@ -637,16 +641,15 @@ public:
 class GuiderLevelPrint : public QDialog {
 public:
     static const QMetaObject staticMetaObject; // _ZN16GuiderLevelPrint16staticMetaObjectE @0x3e0d10 16B .rodata, super _ZN7QDialog16staticMetaObjectE
-    // Ui head: label_24 +0x24 (ldr [r3,#0x24] in preAutoCalibration
-    // 0x001906e4/goLoadFilament 0x001916a8); stock type is QLabel*
-    // label_24 (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint +0x24,
-    // setObjectName slot); stub QWidget keeps setVisible slot +0x34
-    // codegen-identical, other slots unnamed.
+    // Ui head: remain +0x24 (ldr [r3,#0x24] in preAutoCalibration
+    // 0x001906e4/goLoadFilament 0x001916a8; vtbl +0x34 @0x190718).
+    // Canonical per ff_batch11_dialogs.cpp Ui::GuiderLevelPrint
+    // (QLabel *remain +0x24, setText("") there) and binary string
+    // "remain" @0x392658 in setupUi (no "label_24" string exists).
+    // Stub QWidget spelling keeps setVisible (+0x34) codegen-identical.
     struct Ui {
         void *pad[9];
-        QWidget *label_24; // +0x24 QLabel* label_24 in stock Ui
-                           // (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint
-                           // +0x24; ldr [ui,#0x24] @0x190714)
+        QWidget *remain; // +0x24 QLabel* remain in stock Ui
     };
     struct Point {
         float x, y, z;
@@ -684,7 +687,7 @@ void GuiderLevelPrint::preAutoCalibration()
     if (!m_timer->isActive()) {
         m_timer->start(1000);
     }
-    ui->label_24->setVisible(true);
+    ui->remain->setVisible(true);
     QTimer::singleShot(100, this, "1doAutoCalibration()");
 }
 
@@ -692,7 +695,7 @@ void GuiderLevelPrint::preAutoCalibration()
 void GuiderLevelPrint::goLoadFilament()
 {
     m_timer->stop();
-    ui->label_24->setVisible(false);
+    ui->remain->setVisible(false);
     m_remainTime = 0;
     if (!GuiderFilament::instGuiderFilament) {
         GuiderFilament::instGuiderFilament = new GuiderFilament(0);
