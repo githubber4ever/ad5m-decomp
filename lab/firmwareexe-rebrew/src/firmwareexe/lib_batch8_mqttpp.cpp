@@ -51,11 +51,20 @@ struct MQTTProperty {
     // Pinned paho-mqtt-c MQTTProperty: identifier + union whose widest
     // member is two MQTTLenString (16B) = 20B total. The 20B stride is
     // load-bearing: properties(initializer_list) advances 20B/element
-    // in stock @0x0037b174 (adds r4,#20; end = size*20).
-    uint32_t words[5];
+    // in stock @0x0037b174 (adds r4,#20; end = size*20). Union payload
+    // (string/binary/etc.) is accessed only by word copies in this TU,
+    // so it stays word storage -- no member name is invented for it.
+    uint32_t identifier;     // +0x00 (MQTTPropertyCode)
+    uint32_t valueWords[4];  // +0x04..+0x13 (union, widest 16B)
 };
 struct MQTTProperties {
-    uint32_t words[4];
+    // Pinned paho-mqtt-c MQTTProperties, canonical sibling view in
+    // lib_batch9_mqttpp.cpp:56 (count/max_count/length/array; ctor
+    // @0x0037b168 zeroes all four, DFLT_C_STRUCT 16B @0x62853c).
+    uint32_t count;      // +0x00
+    uint32_t max_count;  // +0x04
+    uint32_t length;     // +0x08
+    void *array;         // +0x0c (MQTTProperty*)
 };
 
 extern "C" int MQTTAsync_isConnected(void *handle);
@@ -486,10 +495,10 @@ private:
 // SYMBOL: _ZN4mqtt10propertiesC2Ev
 mqtt::properties::properties()
 {
-    props_.words[0] = 0;
-    props_.words[1] = 0;
-    props_.words[2] = 0;
-    props_.words[3] = 0;
+    props_.count = 0;
+    props_.max_count = 0;
+    props_.length = 0;
+    props_.array = 0;
 }
 
 class create_options {

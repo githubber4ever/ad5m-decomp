@@ -115,7 +115,9 @@ public:
     void emitCloudDownloadProgressShow(QString a, QString b);
 };
 
-// Canonical layout per ff_batch10_net_cloud.cpp HttpCmdManager
+class AppNetworkManager; // canonical ff_batch10_net_cloud.cpp (m_net type)
+
+// Canonical layout (m_net typed AppNetworkManager* per ff_batch10_net_cloud.cpp) HttpCmdManager
 // (QObject head 8B flat here: no base named, as in ff_batch10's own
 // AppClient note -- naming the stub QObject would churn cleanup
 // codegen for the bodies below). Field types now the real ones:
@@ -163,7 +165,7 @@ public:
     uint32_t m_u38; // +0x38
     uint64_t m_u40; // +0x40
     uint64_t m_u48; // +0x48
-    void *m_net;    // +0x50 (AppNetworkManager* in canonical TU)
+    AppNetworkManager *m_net; // +0x50 (canonical ff_batch10_net_cloud.cpp)
 
     bool isMqttOnline();
     bool getRequestInfo(std::string &a, std::string &b, std::string &c);
@@ -223,7 +225,7 @@ public:
     // global_domain_manager.cpp (ctor 0x1dec3c m_net=new
     // AppNetworkManager(10); dtor deletes it). Declared only:
     // this TU's bodies touch +0x40/+0x48/+0x58, so unchanged.
-    void *m_net;              // +0x5c (AppNetworkManager* canonical)
+    AppNetworkManager *m_net; // +0x5c (canonical ff_batch10_net_cloud.cpp)
 
     void resetEmptyDataCount();
     bool isLanded();
