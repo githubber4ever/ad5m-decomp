@@ -28,7 +28,15 @@ def _find_cross() -> str:
         found = shutil.which(env_cross + 'gcc')
         env_cross = str(Path(found).with_name(env_cross)) if found else ''
     elif env_cross:
-        env_cross = str(Path(env_cross).resolve())
+        # A relative CROSS_COMPILE is written against the repo root
+        # (as in build-stock-optee-standby.sh: abs_path before cd), not
+        # the pytest cwd: resolve against ROOT when that hits a real
+        # gcc, else keep cwd-relative resolution for cwd-staged tools.
+        env_path = Path(env_cross)
+        if not env_path.is_absolute() and Path(str(ROOT / env_path) + 'gcc').is_file():
+            env_cross = str((ROOT / env_path).resolve())
+        else:
+            env_cross = str(env_path.resolve())
     candidates = [
         env_cross,
         str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
