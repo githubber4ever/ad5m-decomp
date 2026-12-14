@@ -429,7 +429,7 @@ public:
     // Stock _ZTV HttpRequest 16B @0x69ce08 (.data.rel.ro):
     // [0, _ZTI@0x69ce18, D1@0x2f85b4, D0@0x2f8610] = concrete
     // virtual ~dtor only; _ZTI 12B base HttpMessage _ZTI
-    // @0x69e230. Former pad0_[0x48] had no vptr/dtor/HttPMessage
+    // @0x69e230. Former pad0_[0x48] had no vptr/dtor/HttpMessage
     // head (HttpMessage is 0x24B: vptr+headers24+body8), so
     // m_responseStreamFactory was @+0x48 by pad, now by base
     // (0x24) + pad to +0x48 -- offsets/tests unchanged.
