@@ -4,8 +4,13 @@
 // (0x216ad4 is OrcaMulticast-preceding _Rep dispose, not Utils).
 // Members in VA order: leftTrim/rightTrim/trim/toUpper/toLower/combine/
 // startWith/endWith/isThreadExists/split(std::string)/
-// split(boost::regex, bool). Bound here (9 rows, -O2 -std=gnu++11 in
-// rebrew-functions.toml): the 8 string helpers + split(std::string).
+// split(boost::regex, bool). Bodies here (9 ADDRESS-anchored,
+// -O2 -std=gnu++11; `rebrew test` verifies all 9 RELOC): 7 rows are
+// file-bound (leftTrim/rightTrim/trim/toUpper/toLower/startWith/
+// endWith, kind=FUNCTION); combine (0x00216ce4) and split(std::string)
+// (0x00216f20) have RELOC toml rows with no file/kind/symbol bind yet
+// -- binding them needs a rebrew metadata/bind step (toml is not
+// hand-edited here), do not claim them bound.
 // isThreadExists body @0x00216f0c stays bound in
 // ff_batch7_controllers.cpp (same -O2 flags; rehome needs a rebrew
 // rebind there first -- decl-only below emits no code, do not add a

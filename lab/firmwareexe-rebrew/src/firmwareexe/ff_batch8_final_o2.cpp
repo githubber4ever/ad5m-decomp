@@ -586,8 +586,9 @@ int DownLoadFile::downloadSaveToStr(const char *url, char *out)
 // ============================================================
 
 // Decl-only ::Utils surface needed only by stop() below: canonical
-// class is ff_batch10_utils.cpp (Utils::*, 9 bound rows + this
-// decl; body @0x00216f0c bound in ff_batch7_controllers.cpp, same
+// class is ff_batch10_utils.cpp (Utils::*, 9 anchored bodies, 7
+// file-bound + this decl; body @0x00216f0c bound in
+// ff_batch7_controllers.cpp, same
 // -O2 flags). Decl-only here emits no code -- stop() calls it as
 // in stock OrcaMulticast TU (0x0020ff48 precedes Utils 0x00216b18).
 class Utils {

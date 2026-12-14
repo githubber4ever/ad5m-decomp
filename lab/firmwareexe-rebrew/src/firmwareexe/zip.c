@@ -274,9 +274,17 @@ _Static_assert(sizeof(unz64_s) == 0x100, "unz64_s size (malloc 0x100 in unzOpenI
  * their true VA position instead of trailing the zip.c bodies.
  * Attribution: all 20 bodies are LIBRARY (zlib 1.2.11 contrib/minizip,
  * third_party/zlib/contrib/minizip/{unzip.c,zip.c}), never FUNCTION/GAME.
- * Rows 0x002a7ef8/0x002a7f3c/0x002a9c38/0x002a9da8 bind correctly via
- * `rebrew library bind-source --symbol _<name>` (file=zip.c
- * kind=LIBRARY; verified 9/9, 0 GAME). `rebrew source register`
+ * Only 5 rows are file-bound in rebrew-functions.toml (update_keys,
+ * init_linkedlist, zip64local_putValue{,_inmemory}, TmzDateToDosDate);
+ * the other 15 (unzOpen2{,_64}, unzSetOffset64, init_keys, crypthead,
+ * allocate/free_datablock, free_linkedlist, add_data_in_datablock,
+ * zip64local_get{Byte,Short,Long,Long64}, SearchCentralDir{,64}) have
+ * RELOC/EXACT rows with no file= bind (11 already kind=LIBRARY, 4 bare).
+ * `rebrew test` on this TU verifies all 20 bodies byte-for-byte, and
+ * `rebrew library bind-source <VA> src/firmwareexe/zip.c --symbol _<name>
+ * --dry-run` previews kind=LIBRARY binds for the unbound rows; applying
+ * them writes rebrew-functions.toml (out of scope here -- do not claim
+ * them bound until that apply lands). `rebrew source register`
  * must not be used here: it tags them kind=FUNCTION (GAME). */
 // ADDRESS: FIRMWAREEXE 0x002a7ef8
 // SYMBOL: unzOpen2
