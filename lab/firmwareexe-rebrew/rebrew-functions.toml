@@ -102155,13 +102155,13 @@ name = "AppPostStatus::~AppPostStatus"
 kind = "FUNCTION"
 symbol = "_ZN13AppPostStatusD1Ev"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections --param max-inline-insns-single=9"
-status = "SIZE_MISMATCH"
-similarity = 53.472222
+status = "RELOC"
+similarity = 99.369085
 updated_by = "test"
-updated_at = "2026-12-13T21:02:38+00:00"
+updated_at = "2026-12-14T01:31:23+00:00"
 
 ["FIRMWAREEXE.0x001d1bbc".verification]
-source_hash = "fd1441d864fa0db04b7cef3d699c8ca8b93d6792557002cbdb28479ca3957a17"
+source_hash = "391c1af64c616fb19cf22d7aaa085320e94ece5a09b2c657ea09fdd37ab2759f"
 reference_hash = "f0af1cd8a53d1ddfbb9923f9b9f735673990779ce6279693ed196b16a9be54f3"
 reference_size = "880"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -102172,21 +102172,27 @@ module = "FIRMWAREEXE"
 va = "0x1d1bbc"
 context_hash = ""
 defines = "(none)"
-input_hash = "22e060195a68f206fff375ba783dc74bd373e9ed230b269067f106c24d800eba"
-aligned_pairs = 154
+input_hash = "0a47f8a53b44df6d2b15945dd0a7afb80108c9aac0882b2f47f0289afd5726d6"
+aligned_pairs = 315
 target_instructions = 317
-candidate_instructions = 259
-hunks = 101
-similarity = 53.472222
-status = "SIZE_MISMATCH"
+candidate_instructions = 317
+hunks = 1
+similarity = 99.369085
+status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T21:02:38+00:00"
+measured_at = "2026-12-14T01:31:23+00:00"
 
 
 [["FIRMWAREEXE.0x001d1bbc".status_history]]
 old_status = "RELOC"
 new_status = "SIZE_MISMATCH"
 changed_at = "2026-12-13T21:02:38.838129+00:00"
+updated_by = "test"
+
+[["FIRMWAREEXE.0x001d1bbc".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "RELOC"
+changed_at = "2026-12-14T01:31:23.358144+00:00"
 updated_by = "test"
 ["FIRMWAREEXE.0x001d1f2c"]
 size = 384
