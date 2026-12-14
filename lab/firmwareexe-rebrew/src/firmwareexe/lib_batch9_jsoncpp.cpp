@@ -280,10 +280,14 @@ public:
     class Factory {
     public:
         Factory();
-        // Stock _ZTVN4Json12StreamWriter7FactoryE @0x616938 (20B)
-        // already matched (pure newStreamWriter); dtor slots are
-        // null in stock image -- see lib_batch8_oss_jsoncpp.cpp note.
-        virtual ~Factory();
+        // Stock _ZTVN4Json12StreamWriter7FactoryE @0x616938 (20B):
+        // [0, TI, 0, 0, __cxa_pure_virtual] -- dtor slots null in
+        // stock image, so dtor is pure like sibling factories
+        // (CharReader::Factory/Writer/StreamWriter above). Non-pure
+        // ~Factory emitted D1/D0 relocs in the vtable (defined here
+        // as empty body) instead of null slots; pure dtor still
+        // defined below, D1/D0 bodies unchanged (verified RELOC).
+        virtual ~Factory() = 0;
         virtual StreamWriter *newStreamWriter() const = 0;
     };
     StreamWriter();

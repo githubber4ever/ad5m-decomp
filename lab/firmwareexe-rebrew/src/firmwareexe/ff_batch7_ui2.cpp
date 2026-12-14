@@ -165,8 +165,15 @@ public:
 // OBJECT sec26 (.bss) @0x6a18e8 / @0x6a2150 respectively); plain
 // extern would emit undefined g_iconPathAnchor* names absent from
 // firmwareExe .symtab. Same pattern as g_Base64Chars above.
-extern char g_iconPathAnchorShowFileList[] __asm__("_ZL9ICON_PATH");
-extern char g_iconPathAnchorShowCameraPicture[] __asm__("_ZL9ICON_PATH");
+// Anchor type is QString (4B single Data*), matching canonical
+// `static QString ICON_PATH` in ff_batch11_dialogs/print_wifi/
+// moreinfo/kb_temp/settings_ui.cpp (each TU-local _ZL9ICON_PATH,
+// 4B .bss; no GLOBAL _Z9ICON_PATH) -- was `char[]` (unbounded,
+// inconsistent with the evidenced 4B OBJECT). Same 4B size and
+// +16 load codegen (verified RELOC unchanged).
+class QString { void *d; };
+extern QString g_iconPathAnchorShowFileList __asm__("_ZL9ICON_PATH");
+extern QString g_iconPathAnchorShowCameraPicture __asm__("_ZL9ICON_PATH");
 
 // ============================================================
 // Home / Copy callbacks
@@ -557,7 +564,7 @@ void Home::on_infoAdm_clicked()
 // SYMBOL: _Z20CopyProgressCBResultii
 void CopyProgressCBResult(int a, int b)
 {
-    ShowFileList *inst = *reinterpret_cast<ShowFileList **>(g_iconPathAnchorShowFileList + 16);
+    ShowFileList *inst = *reinterpret_cast<ShowFileList **>(reinterpret_cast<char *>(&g_iconPathAnchorShowFileList) + 16);
     inst->copyProcess(a, b);
 }
 
@@ -635,7 +642,7 @@ void CloudDownLoadProgress::closeEvent(QCloseEvent *e)
 // SYMBOL: _Z20CameraCopyProgressCBii
 void CameraCopyProgressCB(int a, int b)
 {
-    ShowCameraPicture *inst = *reinterpret_cast<ShowCameraPicture **>(g_iconPathAnchorShowCameraPicture + 16);
+    ShowCameraPicture *inst = *reinterpret_cast<ShowCameraPicture **>(reinterpret_cast<char *>(&g_iconPathAnchorShowCameraPicture) + 16);
     inst->copyProcess(a, b);
 }
 

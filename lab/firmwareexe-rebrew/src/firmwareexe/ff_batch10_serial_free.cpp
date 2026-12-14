@@ -192,13 +192,16 @@ CPowerSavingModeFile &PowerSavingModeFile()
 // base64Decode loads 0x6a230c (movw 0x230c/movt 0x6a) and calls
 // string::find (PLT 0x31874) on it; same TU-local pattern as
 // ff_batch10_serial_free2.cpp's `extern` hack for Sylar::base64Encode.
-// Mangling must bind _ZL13g_Base64Chars (LOCAL): plain non-const
-// `extern std::string g_Base64Chars` mangles _Z13g_Base64Chars
+// Mangling must bind _ZL13g_Base64Chars (LOCAL): plain
+// `extern const std::string g_Base64Chars` mangles _Z13g_Base64Chars
 // (GLOBAL, absent from .symtab). __asm__ label pins the LOCAL
-// symbol; const is NOT added (const would select const find/
-// operator[] and change codegen -- non-const matches stock here,
-// unlike ff_batch10_serial_free2.cpp's const spelling).
-extern std::string g_Base64Chars __asm__("_ZL13g_Base64Chars");
+// symbol. const reconciles this TU with ff_batch10_serial_free2.cpp
+// (same _ZL13g_Base64Chars, const there) and selects const
+// find(char) (_ZNKSs4findEcj, PLT 0x31874 -> GOT 0x69fc24) matching
+// stock base64Decode; non-const find resolves to the identical
+// const overload (verified byte-identical relocs), so codegen is
+// unchanged. Object itself is ctor-initialized in .bss (size 4).
+extern const std::string g_Base64Chars __asm__("_ZL13g_Base64Chars");
 
 static inline bool is_base64(unsigned char c)
 {
