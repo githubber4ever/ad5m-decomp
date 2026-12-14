@@ -32,7 +32,7 @@ struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
-    void *extraData;
+    const void *extradata;
     enum Call { InvokeMetaMethod = 0, ReadProperty = 1, WriteProperty = 2,
                 ResetProperty = 3, QueryPropertyDesignable = 4,
                 QueryPropertyScriptable = 5, QueryPropertyStored = 6,
@@ -222,7 +222,7 @@ OrcaMulticast::~OrcaMulticast()
 // Meta/vtable verified vs firmwareExe .symtab/.rodata: SMO
 // _ZN19GlobalDomainManager16staticMetaObjectE @0x3e4da0 OBJECT 16
 // .rodata = {0x6a14b8, 0x3e4db0, 0x3e4e04, 0x3e4ec8} (super QObject
-// SMO @0x6a14b8 OBJECT 16 .bss, stringdata 84B @0x3e4db0, data 100B
+// SMO @0x6a14b8 OBJECT 16 .bss, stringdata 82B @0x3e4db0, data 100B
 // @0x3e4e04, extraData OBJECT 8 @0x3e4ec8); qt_meta_data header
 // [6,0,0,0,2,14,...] = revision 6, 2 methods, first-signal-param
 // word 14 — stringdata order sigDomainChanged (index 0) then

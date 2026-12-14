@@ -17,7 +17,7 @@ struct QMetaObject {
     // _ZN17ShowCameraPicture16staticMetaObjectE @0x3de8f8:
     // {superdata@0x6a14c8 (_ZN7QDialog16staticMetaObjectE),
     // stringdata@0x3de908, data@0x3dea3c,
-    // extradata@0x3decb9 (_ZN17ShowCameraPicture25-
+    // extradata@0x3decb8 (_ZN17ShowCameraPicture25-
     // staticMetaObjectExtraDataE {0, qt_static_metacall})}). Field
     // names/types per Qt 4.8.6 qobjectdefs.h QMetaObject::d
     // (superdata/stringdata/data/extradata, extradata const void*;

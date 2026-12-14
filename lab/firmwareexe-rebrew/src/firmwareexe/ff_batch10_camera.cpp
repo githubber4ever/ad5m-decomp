@@ -22,7 +22,7 @@
 // (outside this TU's scope), noted here so the conflict is not
 // mistaken for this TU being wrong. Vtable/meta verified vs symtab:
 // _ZTV11InputCamera @0x3e5c70 OBJECT 56 .rodata, _ZTI11InputCamera
-// @0x3e5c64 OBJECT 12 (base _ZTI7QObject @0x6a1564), SMO
+// @0x3e5c64 OBJECT 12 (base _ZTI7QObject @0x6a14d8), SMO
 // _ZN11InputCamera16staticMetaObjectE @0x3e5bf8 OBJECT 16 (super
 // QObject @0x6a14b8, stringdata 13B @0x3e5c08, data 60B @0x3e5c18:
 // revision 6, 0 methods/signals — qt_static_metacall @0x271508 is
