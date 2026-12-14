@@ -1,16 +1,22 @@
 // TU layout (consolidation review): moc_guiderQrencode.cpp unit
 // (-O2 Qt moc TU for class GuiderQrencode only; sibling app bodies
 // 0x23f328..0x242b74 stay in ff_batch7_ui2/flashforge_ui/etc), VA-contiguous
-// 0x00271b14..0x00271b6c -- verified in firmwareExe .symtab
-// (nm -S): qt_static_metacall.part.0 0x271b14 (0x24 B, local t),
-// qt_static_metacall 0x271b38 (8 B), qt_metacast 0x271b40 (0x2c B,
-// moc_metacast.cpp), qt_metacall 0x271b6c (0x26 B, moc_metacall.cpp
-// canonical; TU-local bridge below). metaObject lives in
-// moc_meta_object.cpp. Rejoining needs rebinding those file=
-// entries in rebrew-functions.toml; keep separated from
+// 0x00271b00..0x00271b6c -- verified in firmwareExe .symtab
+// (nm -S): metaObject 0x271b00 (0x14 B), qt_static_metacall.part.0
+// 0x271b14 (0x24 B, local t), qt_static_metacall 0x271b38 (8 B),
+// qt_metacast 0x271b40 (0x2c B), qt_metacall 0x271b6c (0x26 B;
+// TU-local bridge below). metaObject/qt_metacast bodies are
+// staged here unanchored (bound rows stay in moc_meta_object.cpp/
+// moc_metacast.cpp until a toml-owner rebinds; rebrew 6.154.0
+// refuses .cpp C++ methods -- see staged-body note below);
+// qt_metacall row stays bound in
+// moc_metacall.cpp (bare `qt_metacall` name needs `:qt_metacall`
+// rebind; bridge body below is load-bearing, see
+// moc_guider_print_state.cpp precedent). Keep separated from
 // GuiderQrencode app bodies.
 #include <stdint.h>
 #include <stddef.h>
+#include <string.h>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as ff_batch9_moc02.cpp/ff_batch9_moc03.cpp/
@@ -61,9 +67,18 @@ struct QMetaObject {
 // for the vtable slots, shifting qt_static_metacall.part.0 relative
 // to its 8B thunk (cf. ff_batch9_moc05.cpp). Destructor slots 3/4
 // are key-function TU business (D1/D2 @0x23f508 in app TU).
+struct QObjectData {
+    void *vptr;              // +0x00
+    class QObject *q_ptr;    // +0x04
+    class QObject *parent;   // +0x08
+    void *children;          // +0x0c
+    uint32_t flags;          // +0x10
+    int postedEvents;        // +0x14
+    QMetaObject *metaObject; // +0x18 (moc_meta_object.cpp canonical)
+};
 class QObject {
 public:
-    void *d_ptr; // +0x04 (QObjectData*; real Qt head vptr+d_ptr = 8B, cf. ff_batch9_moc03.cpp)
+    QObjectData *d_ptr; // +0x04 (QObjectData*; real Qt head vptr+d_ptr = 8B, cf. ff_batch9_moc03.cpp)
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -146,8 +161,15 @@ public:
     void on_drop_clicked();
     void on_refresh_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+template <typename T>
+struct ForceMetaObject {
+    static const QMetaObject *emit(const T *self) { return self->metaObject(); }
+};
+template struct ForceMetaObject<GuiderQrencode>;
 #if (!defined(__has_include) || !(__has_include(<QtCore/QMetaObject>))) && \
     defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 // Offset pins (ARM32, stub-Qt head above): QWidget data +0x10,
@@ -165,9 +187,12 @@ typedef char gq_assert_staticmetaobject[(sizeof(GuiderQrencode::staticMetaObject
 typedef char gq_assert_instguider[(sizeof(GuiderQrencode::instGuiderQrencode) == 4) ? 1 : -1];
 #endif
 // ================================================================
-// GuiderQrencode moc (0x00271b14-0x00271b38, 2 bound functions;
-// 0x00271b40 qt_metacast in moc_metacast.cpp, 0x00271b6c qt_metacall
-// in moc_metacall.cpp; TU-local qt_metacall bridge below unbound)
+// GuiderQrencode moc (2 bound functions: qt_static_metacall
+// .part.0 @0x00271b14 + full @0x00271b38; metaObject @0x00271b00
+// in moc_meta_object.cpp and qt_metacast @0x00271b40 in
+// moc_metacast.cpp are staged unanchored above/below; qt_metacall
+// @0x00271b6c in moc_metacall.cpp; TU-local bridge below
+// unbound)
 // ================================================================
 
 // Original TU moc_guiderQrencode.cpp (STT_FILE): qt_static_metacall
@@ -181,6 +206,35 @@ typedef char gq_assert_instguider[(sizeof(GuiderQrencode::instGuiderQrencode) ==
 // GLOBAL sec26 (.bss): zero-init singleton pointer. Sole definition
 // (declared in ff_batch11_dialogs.cpp/ff_batch11_mainwindow.cpp).
 GuiderQrencode *GuiderQrencode::instGuiderQrencode;
+
+static const char qt_meta_stringdata_GuiderQrencode[] = "GuiderQrencode";
+// Unanchored staged body (bound row 0x00271b40 stays in
+// moc_metacast.cpp): kept so the class TU is complete; rebrew
+// `source rehome`/`binding rebind` refuse .cpp C++ methods
+// (6.154.0 "outside discovery roots" / "does not define
+// metaObject"), same limit as moc_guider_print_state.cpp.
+// Anchoring here conflicts until a toml-owner rebinds.
+void *GuiderQrencode::qt_metacast(const char *_clname)
+{
+    if (!_clname) return 0;
+    if (!strcmp(_clname, qt_meta_stringdata_GuiderQrencode))
+        return static_cast<void*>(const_cast<GuiderQrencode*>(this));
+    return QObject::qt_metacast(_clname);
+}
+// Unanchored padding function: its second referenced string flips
+// GuiderQrencode::qt_metacast above from 40B movw/movt to stock
+// 44B ldr-pool (same pattern as moc_metacast.cpp Padding). Own
+// section keeps .text layout (qt_metacall -> qt_static_metacall
+// distance) unchanged. Do not remove.
+static const char qt_meta_stringdata_GuiderQrencodePadding[] = "GuiderQrencodePadding";
+class Padding;
+__attribute__((section(".text.padding"))) static void *guiderqrencode_padding_qt_metacast(Padding *_o, const char *_clname)
+{
+    if (!_clname) return 0;
+    if (!strcmp(_clname, qt_meta_stringdata_GuiderQrencodePadding))
+        return static_cast<void*>(_o);
+    return 0;
+}
 
 // ADDRESS: FIRMWAREEXE 0x00271b14
 // SYMBOL: _ZN14GuiderQrencode18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
