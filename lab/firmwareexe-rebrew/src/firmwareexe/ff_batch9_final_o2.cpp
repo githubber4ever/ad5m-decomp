@@ -9,6 +9,14 @@
 // no file= binding) via `rebrew match-lib --source-dir <this>
 // --note "libstdc++ 4.9.4" --apply` (8 FUNCTION rows skipped as
 // existing); not first-party — do not anchor it here.
+// Attribution re-probed 2026-12-14 (rebrew 6.154.0): archive dry-run
+// against Linaro 4.9.4 libstdc++.a (note "libstdc++ (GCC 4.9.4)")
+// matched 5 rows incl. std::ctype do_widen/do_narrow @0x0005dbd0/
+// 0x001f3370, which toml still tags note="Qt 4.8.6" (toml outside
+// this TU — do not rebind here; see ff_batch9_polish.cpp header).
+// libgcc.a matched 0; libc_nonshared.a matched 5 CRT rows
+// 0x003975d0..0x0039762c (96B) with no toml row yet (match-lib
+// --apply, toml outside TU).
 // ADDRESS/SYMBOL annotations in VA order: MoreInfo
 // 0x0008ca3c..0x00090b0c, Config 0x000ec878, UpdateManager 0x00152de0,
 // GlobalApplication 0x001a9c20, CameraFacade 0x00230e60). Do not merge

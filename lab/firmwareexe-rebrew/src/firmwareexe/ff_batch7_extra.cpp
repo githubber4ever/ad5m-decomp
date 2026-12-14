@@ -45,6 +45,11 @@
 // each; D1/D2 share the 0x00042fd8 row) plus callback D0 @0x00043010
 // (12B RELOC), all bound in lib_batch8_mqttpp.cpp — they are
 // not first-party rows of this TU; do not rebind them here.
+// Re-probed 2026-12-14 (rebrew 6.154.0, default flags): match-lib
+// --dry-run matches 29 incl. those 6 mqtt rows + MqttCallback D2
+// @0x00042ff8/D0 @0x00043004 (first-party, bound here/flashforge_ui)
+// and FanRunInfo/VideoNetwork dtors bound in dtors TUs — correct
+// LIBRARY/FUNCTION split, no VA is mis-tagged from this TU.
 
 // Qt::ConnectionType stub only in no-Qt mode; in Qt mode the
 // <QtCore/QString> include below pulls qnamespace.h defining it

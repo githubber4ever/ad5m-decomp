@@ -1,6 +1,18 @@
 // Consolidated polish TU (5 first-party FUNCTION singletons, -O2
 // -std=gnu++11 -ffunction-sections -fno-builtin-bzero; no LIBRARY
-// rows here — QrencodeApp is first-party UI, not libqrencode):
+// rows bound here — QrencodeApp is first-party UI, not libqrencode).
+// Compiling this TU also emits 2 weak libstdc++ helpers already
+// registered LIBRARY (sourceless): _ZNSs4_Rep10_M_disposeERKSaIcE.part.1
+// @0x0003288c (68B RELOC; toml note="boost 1.58.0" is stale — the
+// symbol is libstdc++ std::string rep dispose, not Boost; toml fix
+// outside this TU) and region_domains dtor @0x000f7f04 is first-party
+// FUNCTION bound in ff_batch9_struct_dtors.cpp (do not rebind here).
+// Archive cross-check 2026-12-14 (rebrew 6.154.0): libstdc++.a
+// dry-run also matches _ZNKSt5ctypeIcE8do_widenEc @0x0005dbd0 and
+// do_narrow @0x001f3370 (4B EXACT each), which toml mis-tags
+// note="Qt 4.8.6" — they are libstdc++ (GCC 4.9.4), not Qt; toml
+// correction outside this TU. Bound-flag probe of this TU:
+// 7 matched (5 FUNCTION above + the 2 helpers), 0 LIBRARY mis-tags:
 //   Config::getRegionDomains 0x000ecc9c | NetworkHot::initShowMsgPage 0x0010d0d4 |
 //   QrencodeApp::invertAndAddFive 0x001aa54c | AppClient::timeToString 0x001b199c |
 //   NimSendMsgCB 0x00256444

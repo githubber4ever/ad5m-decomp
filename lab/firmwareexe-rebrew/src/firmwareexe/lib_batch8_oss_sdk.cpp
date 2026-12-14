@@ -20,6 +20,14 @@
 // emitted by this TU: _Z41__static_initialization_and_destruction_0ii
 // @0x002c9f98 (72B RELOC) and _ZL18__gthread_active_pv @0x002cb0a4
 // (34B RELOC), note="aliyun-oss-cpp-sdk (master)" (no file= binding).
+// Bound-flag probe 2026-12-14 (rebrew 6.154.0): match-lib --dry-run
+// matches 67 (42 EXACT + 25 RELOC, 2106B) = 47 anchors above + 20
+// weak libstdc++/__gnu_cxx helpers (e.g. std::string construct,
+// shared_ptr ctors, __atomic_add), all already registered LIBRARY
+// sourceless (notes "libstdc++ (GCC 4.9.4)"/"aliyun-oss-cpp-sdk",
+// no file=) — correctly not first-party FUNCTION; do not anchor
+// them here. Archive cross-check: libstdc++.a dry-run matched 5
+// (see ff_batch9_final_o2.cpp); libgcc.a matched 0.
 // Cohesive single-namespace TU; definitions in firmwareExe .symtab VA order
 // (0x002d7828..0x00371950), grouped under per-class section headers below;
 // class declarations above stay grouped by owner.

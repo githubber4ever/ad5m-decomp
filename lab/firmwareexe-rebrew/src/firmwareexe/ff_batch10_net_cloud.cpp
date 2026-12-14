@@ -34,6 +34,16 @@
 // cflags and verified RELOC; `rebrew test` on this TU checks all 18.
 // (Was 19: verdict-only GDM ctor 0x001dec3c consolidated into
 // global_domain_manager.cpp 2026-12-14, its class home.)
+// Bound-flag probe 2026-12-14 (rebrew 6.154.0, at probe time 19
+// anchors incl. 0x001dec3c verdict-only, whose toml row then lacked
+// file/kind/name fields): match-lib --dry-run matches 24 (19 anchors
+// + HttpCmdManager/GlobalDomainManager D0 dtors bound in
+// ff_batch7_dtors.cpp + region_domains dtor bound in
+// ff_batch9_struct_dtors.cpp + 2 weak libstdc++ helpers sourceless
+// LIBRARY @0x0003288c note="boost 1.58.0" (stale: std::string rep,
+// see ff_batch9_polish.cpp) and @0x0005dbd0 note="Qt 4.8.6"
+// (stale: std::ctype, libstdc++). No first-party VA here is
+// mis-tagged LIBRARY; toml note fixes are outside this TU.
 // All class decls hoisted above in body/VA order (support decls
 // FanRunInfo/ffsdk::Singleton<FanRunInfo>, AppNetworkManager/region_domains/nowMs
 // interleaved at first use; decl text unchanged by the reorder).
