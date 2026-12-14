@@ -169,6 +169,16 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+class QMutex {
+public:
+    enum RecursionMode { NonRecursive, Recursive };
+    explicit QMutex(RecursionMode mode = NonRecursive);
+    ~QMutex();
+    void lock();
+    void unlock();
+    void *d; // Qt 4.8.6 QMutexPrivate* (4B, sole member)
+};
+
 class QTimer {
 public:
     static void singleShot(int msec, QObject *receiver, const char *member);
@@ -688,6 +698,13 @@ public:
     bool m_cameraWidgetInited; // +0x1f0
     bool m_isCameraInit;    // +0x1f1: tested @0x75db4, set @0x75de4
     bool m_cameraOpenRequested; // +0x1f2: set @0x75ddc before openCamera
+    uint8_t pad_1f3;            // +0x1f3 alignment to QMutex
+    // FirmwareExe .symtab/.text: Settings ctor @0x80934 adds this
+    // +0x1f4 and calls _ZN6QMutexC1ENS_13RecursionModeE; D1 @0x7d386
+    // calls _ZN6QMutexD1Ev at +0x1f4; on_camera_clicked @0x78984
+    // locks/unlocks +0x1f4 (_ZN6QMutex4lockEv/_ZN6QMutex6unlockEv).
+    // Stock sizeof 0x1f8 (_Znwj 504 @0x588c4/0x80924) ends here.
+    QMutex m_cameraMutex;       // +0x1f4 (4B d-pointer)
 
     static const QMetaObject staticMetaObject;
     static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c, 0); }
@@ -776,6 +793,8 @@ typedef char sui_assert_set_calibrating[(offsetof(Settings, m_calibrating) == 0x
 typedef char sui_assert_set_camInited[(offsetof(Settings, m_cameraWidgetInited) == 0x1f0) ? 1 : -1];
 typedef char sui_assert_set_isCamInit[(offsetof(Settings, m_isCameraInit) == 0x1f1) ? 1 : -1];
 typedef char sui_assert_set_camOpen[(offsetof(Settings, m_cameraOpenRequested) == 0x1f2) ? 1 : -1];
+typedef char sui_assert_set_camMutex[(offsetof(Settings, m_cameraMutex) == 0x1f4) ? 1 : -1];
+typedef char sui_assert_set_size[(sizeof(Settings) == 0x1f8) ? 1 : -1];
 
 // CustomTemp moc dispatch (moc_customTemp.cpp cluster): the two
 // anchored rows below were bound to deleted ff_batch9_moc24.cpp
@@ -791,8 +810,23 @@ typedef char sui_assert_set_camOpen[(offsetof(Settings, m_cameraOpenRequested) =
 // The unanchored seed caller below is load-bearing: without an
 // in-TU caller, -O2 no longer emits the .part.0 clone and the
 // wrapper becomes a 176B SIZE_MISMATCH (moc24-verified).
+namespace Ui {
+class CustomTemp;
+}
+
 class CustomTemp : public QDialog {
 public:
+    // Stock layout (.symtab/.text): ctor @0x17db28 stores the Ui
+    // allocation at [this+0x14] (@0x17db4e); canonical head
+    // (ff_batch11_kb_temp.cpp/printer_dialogs.cpp): ui +0x14,
+    // m_maxTemp +0x18, m_minTemp +0x1c, m_curTemp +0x20, sizeof
+    // 0x24 (movs r0,#0x24 before _Znwj at callers). Pad keeps ui
+    // at +0x14 under stub (sizeof(QDialog)==8) and real Qt (0x14).
+    uint8_t pad_qdialog[0x14 - sizeof(QDialog)];
+    Ui::CustomTemp *ui; // +0x14
+    int m_maxTemp;      // +0x18
+    int m_minTemp;      // +0x1c
+    int m_curTemp;      // +0x20
     static const QMetaObject staticMetaObject;
     inline void sig_sendValue(int _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
     void on_decrease_clicked();

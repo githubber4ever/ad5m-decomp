@@ -35,6 +35,7 @@
 // pattern); stub fallback preserves EXACT/.part.0 RELOC under the
 // plain -O2 rows (no Qt -I). Stub Call enumerators are
 // qobjectdefs.h:448-459 in order.
+#include <stdint.h>
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
@@ -94,8 +95,19 @@ public:
 };
 #endif // moc07_STUBS
 
+struct Ui_GuiderStart;
+
 class GuiderStart : public QDialog {
 public:
+    // Stock layout (.symtab/.text): GuiderStart ctor @0x18c7cc stores
+    // the Ui_GuiderStart allocation at [this+0x14] (@0x18c7f0) and
+    // _Znwj sizes are 24B (@0x48800 caller, @0x18c7e2 ui alloc);
+    // real Qt 4.8.6 QDialog ends @+0x14, stub QDialog is vptr-only.
+    // Pad keeps ui at +0x14 and sizeof 0x18 under either arm
+    // (moc_guider_print_state.cpp precedent); no member is accessed
+    // in this moc TU, so anchored bodies cannot move.
+    uint8_t pad_qdialog[0x14 - sizeof(QDialog)];
+    Ui_GuiderStart *ui; // +0x14
     void on_Next_clicked();
     void on_back_clicked();
     void on_drop_clicked();
