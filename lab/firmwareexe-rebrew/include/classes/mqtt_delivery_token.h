@@ -18,6 +18,13 @@
 // get_message @0x00375d6c / dtors @0x003763dc/0x0037683c per slots
 // below) -- no VA moved; do not rehome into first-party mqtt TUs
 // or merge across the LIBRARY boundary.
+// LIBRARY attribution re-verified 2026-12-14: toml rows for
+// get_message @0x00375d6c (RELOC, 68B), ~delivery_token D2
+// @0x003763dc (RELOC, 44B) and D0 @0x0037683c are kind=LIBRARY
+// note "paho-mqtt-cpp 1.2.0" (updated_by=match, -O3 -DNDEBUG
+// -fPIC, sourceless) -- match-lib rows, not FUNCTION. The
+// lib_batch8_mqttpp.cpp mention above is the token-base getter
+// run only; delivery_token bodies have no source file binding.
 namespace mqtt {
 class delivery_token : public token /* +0x0 */ {
 public:

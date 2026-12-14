@@ -33,8 +33,17 @@
 // Bind via toml-lane promote only. The 103 bound rows here are
 // likewise LIBRARY (note "aliyun-oss-cpp-sdk (master)", RELOC);
 // toolchain archives re-checked dry-run 2026-12-14: libstdc++.a
-// 5 already-accounted candidates (3 EXACT/2 RELOC, 170B),
+// 5 already-accounted candidates (3 EXACT/2 RELOC, 170B: _M_dispose
+// .part.2/.part.3 + _Sp_counted_base::_M_destroy LIBRARY
+// "libstdc++ (GCC 4.9.4)", ctype do_widen/do_narrow LIBRARY
+// "Qt 4.8.6" -- the last two are Qt-header inline bodies in the
+// archive member, not libstdc++-owned rows; do not retag),
 // libgcc.a 0 matched — no new LIBRARY rows from those archives.
+// match-lib recheck 2026-12-14 (rebrew 6.154.0, --dry-run
+// --source-dir this TU at -O0 -fno-exceptions -fPIC): 245 matched
+// (10 EXACT + 235 RELOC, 12426B), every one already LIBRARY-bound
+// in rebrew-functions.toml (or a sourceless verdict twin) -- no
+// FUNCTION mis-tag, no new row; probe only, do not --apply.
 
 namespace AlibabaCloud {
 namespace OSS {

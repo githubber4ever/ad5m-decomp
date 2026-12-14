@@ -25,6 +25,12 @@
 // STT_FILE audit 2026-12-14: all 52 anchors (0x33a0e4..0x341cdc)
 // map to single stock jsoncpp.cpp TU; already class-owned
 // (Value/CommentInfo/CZString + StaticString grouped VA-ordered).
+// LIBRARY attribution re-verified 2026-12-14: dry-run match-lib
+// (default -O2 project flags fails to compile this -O0 TU; stored
+// -O0 -std=gnu++11 -fno-exceptions flags required) matches 52
+// anchors (22 EXACT + 30 RELOC, 1924B), every one already
+// LIBRARY-bound (note "jsoncpp (aliyun-oss-cpp-sdk)"), no FUNCTION
+// mis-tag, no new row. Probe only; do not --apply.
 
 namespace AlibabaCloud {
 namespace OSS {

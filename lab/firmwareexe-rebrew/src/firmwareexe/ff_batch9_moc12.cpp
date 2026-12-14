@@ -36,6 +36,11 @@
 // dry-runs but truncates rows to symbol=_qt_static_metacall
 // (breaks `rebrew test`), qualified forms refused — same blocker
 // as ff_batch9_app_o2c.cpp. Rename waits on toml/config owner.
+// match-lib recheck 2026-12-14 (rebrew 6.154.0, --dry-run
+// --source-dir this TU at project -O2): 2 matched (1 EXACT + 1
+// RELOC, 64B) = exactly the two anchored FUNCTION rows above;
+// Qt 4.8.6 staged headers emit no LIBRARY row here (Qt is
+// DT_NEEDED). Probe only; --apply would mis-tag both as LIBRARY.
 
 #include <stddef.h>
 

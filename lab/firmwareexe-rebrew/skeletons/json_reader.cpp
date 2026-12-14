@@ -14,7 +14,18 @@
  * must not fold in the OSS twins (AlibabaCloud::OSS::Json::Reader
  * in lib_batch8_oss_jsoncpp.cpp / jsoncpp_extra.cpp at
  * 0x0033axxx, -O0 -fPIC) or mix flags. Unmatched below stay
- * skeleton-only until the matching lane binds them. */
+ * skeleton-only until the matching lane binds them.
+ *
+ * LIBRARY audit 2026-12-14: every symbol below is Json:: (the
+ * jsoncpp copy linked into firmwareExe, LIBRARY) -- Reader/
+ * Value/Writer/StreamWriter/CharReader/OurReader families plus
+ * std:: weak instantiations they emit. None is first-party
+ * FlashForge FUNCTION. Bound siblings verified LIBRARY in toml
+ * (e.g. lib_batch8_jsoncpp.cpp rows); unmatched here stay
+ * sourceless LIBRARY candidates for match-lib --apply against
+ * third_party/aliyun-oss-cpp-sdk bundled jsoncpp at the stored
+ * -O0 -fPIC flags (toml lane; see jsoncpp_extra.cpp probe:
+ * 52/52 OSS-namespace anchors already LIBRARY-bound). */
 
 // ADDRESS: 0x002b63a4
 // SYMBOL: _ZN4JsonL15codePointToUTF8Ej

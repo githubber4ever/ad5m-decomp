@@ -20,7 +20,21 @@
  * @0x0015496c, checkUpdatePthread @0x00154c50, downloadProgressCB
  * @0x00154d64, startCheckUpdatePthread @0x00154f7c) belong to this
  * same TU/flags -- consolidate here only via rehome; do not merge
- * -O0 ffsdk bodies in. */
+ * -O0 ffsdk bodies in.
+ *
+ * LIBRARY cluster audit 2026-12-14: the std::/QList weak symbols
+ * below (QList<QString>::free.isra.20 @0x00152d20,
+ * std::_Function_base::_Base_manager/_Function_handler
+ * @0x0015a264..0x0015a6b0, std::vector<...>::~vector/operator=/
+ * _M_emplace_back_aux @0x0015ae8c..0x0015b948) have no toml rows
+ * at all (sourceless, unaccounted) -- they are weak STL/Qt
+ * instantiations of first-party UpdateManager/ffupserver types,
+ * i.e. LIBRARY candidates for the toml lane via match-lib against
+ * libstdc++.a / Qt 4.8.6 headers, never first-party FUNCTION.
+ * Do not bind them here; recording needs match-lib --apply (toml
+ * outside this lane). libstdc++.a dry-run this run matched only
+ * the 5 already-bound rows (see lib_batch9_oss_dtors_pic.cpp),
+ * none of these UpdateManager-specific instantiations. */
 
 // ADDRESS: 0x00037950
 // SYMBOL: _GLOBAL__sub_I__ZN13UpdateManagerC2Ev

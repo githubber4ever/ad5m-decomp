@@ -36,6 +36,13 @@
 // FileHandle ctor/handle/autoClose/setAutoClose (0x002a2cec/0x002a2d38/
 // 0x002a2d50/0x002a2d68) are anchored only in ffsdk_file_handle.cpp
 // (same -O0 flags); this TU anchors only ~FileHandle 0x002a2d14.
+// match-lib recheck 2026-12-14 (rebrew 6.154.0, --dry-run
+// --source-dir this TU at stored -O0 -std=gnu++11; default -O2
+// project flags fail to compile this -O0 TU): 59 matched (9 EXACT
+// + 50 RELOC, 2504B) incl. unanchored weak/template instantiations
+// this TU emits (e.g. 0x272440) whose toml rows are sourceless
+// verdicts (no kind/file) -- all first-party ffsdk FUNCTION or
+// sourceless, no LIBRARY mis-tag. Probe only; never --apply here.
 
 namespace ffsdk {
 
