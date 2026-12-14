@@ -90,15 +90,25 @@ class ELFImage:
                 name = sym.name
                 if not name:
                     continue
+                # .symtab carries "@@VERSION" suffixes (e.g.
+                # ``_ZTVN10__cxxabi...E@@CXXABI_1.3``) while .dynsym carries
+                # the bare name for the same storage. Indexing both verbatim
+                # duplicated 23 classes in classes-rtti.json (identical VA,
+                # slots, RTTI) and would do the same for any versioned
+                # vtable/typeinfo/global. Normalise to the bare symbol name;
+                # a defined entry always beats a reference (VA 0) from the
+                # other table regardless of iteration order.
+                bare = name.split("@", 1)[0]
                 va = int(sym["st_value"])
                 sz = int(sym["st_size"])
                 st_type = sym["st_info"]["type"]
-                if name not in self.syms_by_name or (self.syms_by_name[name][0] == 0 and va != 0):
-                    self.syms_by_name[name] = (va, sz, st_type)
+                cur = self.syms_by_name.get(bare)
+                if cur is None or (cur[0] == 0 and va != 0):
+                    self.syms_by_name[bare] = (va, sz, st_type)
                 if va != 0:
                     clean_va = va & ~1 if (self.is_arm and st_type == "STT_FUNC") else va
-                    if name not in self.syms_by_va[clean_va]:
-                        self.syms_by_va[clean_va].append(name)
+                    if bare not in self.syms_by_va[clean_va]:
+                        self.syms_by_va[clean_va].append(bare)
 
         # Index dynamic relocations (.rel.dyn / .rela.dyn) for external pointers
         for rel_name in (".rel.dyn", ".rela.dyn"):
