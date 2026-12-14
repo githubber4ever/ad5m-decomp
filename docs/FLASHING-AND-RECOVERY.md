@@ -317,7 +317,7 @@ eboard-iap Eboard-20231012.hex /dev/ttyS1
 ```
 
 > [!IMPORTANT]
-> **Clean-room 64-KiB Eboard IAP drop-in available:** If an Eboard's `0x08000000..0x0800FFFF` bootloader slot is ever erased and you do not have a factory SWD dump, you can build a **clean-room, wire-compatible drop-in** (`build/mcu-rebrew/out/eboard_iap_64k.bin`) with `python3 lab/mcu-rebrew/build-stock-mcu.py --target eboard_iap --verify` and flash it via SWD at `0x08000000`. Note that this is a **functional clean-room replacement**, not a 1:1 byte-identical copy of FlashForge's unreleased factory binary — see [`eboard-iap-bootloader.md`](board-notes/eboard-iap-bootloader.md) for full details and the **step-by-step SWD dump guide**.
+> **1:1 factory Eboard IAP rebuild & clean-room GCC drop-in available:** If an Eboard's `0x08000000..0x0800FFFF` bootloader slot is ever erased, you can now rebuild either the **1:1 byte-identical factory bootloader** (`build/eboard-iap-rebrew/out/eboard_iap_factory_64k.bin`, `9,356/9,356 B` SHA-256 `8b28b92a…`, via `make test-eboard-iap` in [`lab/eboard-iap-rebrew/`](../lab/eboard-iap-rebrew/README.md)) or the **clean-room GCC drop-in** (`build/mcu-rebrew/out/eboard_iap_64k.bin`, `1,220 B` → `64 KiB`, via `python3 lab/mcu-rebrew/build-stock-mcu.py --target eboard_iap --verify`) and flash it via SWD at `0x08000000` — see [`eboard-iap-bootloader.md`](board-notes/eboard-iap-bootloader.md).
 
 ---
 
@@ -668,7 +668,7 @@ First, **check whether the Eboard is actually bricked or simply waiting in its I
      # 2. Restore the Klipper app at 0x08010000
      pyocd load -t n32g455vel7 Eboard-20231012.hex
      ```
-   - **If you do NOT have an IAP backup:** You can still recover a working toolhead by compiling a Klipper N32G455 Eboard image linked at **`0x08000000`** (instead of `0x08010000`) and flashing it directly via SWD. Note that without the FlashForge IAP bootloader, the Eboard will boot straight into Klipper at `230400` baud (no `Ready.`/`A` handshake) and future updates will require SWD or Nationstech ROM ISP rather than `IAPCommand` / `eboard-iap`.
+   - **If you do NOT have an SWD backup:** You can rebuild the **1:1 byte-identical factory 64-KiB IAP** (`build/eboard-iap-rebrew/out/eboard_iap_factory_64k.bin` via `make test-eboard-iap` in [`lab/eboard-iap-rebrew/`](../lab/eboard-iap-rebrew/README.md)) or the **clean-room GCC drop-in** (`build/mcu-rebrew/out/eboard_iap_64k.bin` via `python3 lab/mcu-rebrew/build-stock-mcu.py --target eboard_iap --verify`) and flash it at `0x08000000` via SWD. Alternatively, you can compile a Klipper N32G455 Eboard image linked at **`0x08000000`** and flash it directly via SWD (boots straight into Klipper at `230400` baud without the `Ready.`/`A` handshake).
 
 ---
 

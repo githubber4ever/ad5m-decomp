@@ -41,6 +41,7 @@ Toolchains are **never committed** to git. Stage them under the gitignored `vend
 | **Linaro GCC 7.2.1** (`7.2-2017.11`) | `boot0` (`L0`), Primary 2023 & Backup 2025 U-Boot (`L1`) | [`gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi.tar.xz`](https://releases.linaro.org/components/toolchain/binaries/7.2-2017.11/arm-linux-gnueabi/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi.tar.xz) | `arm-linux-gnueabi-gcc` SHA-256: `20280aed3a14ae280aa206c06aa888e1d9eac3c8023f493e529c9a66ffdcb0e0` *(verified automatically by `build-stock-boot0.sh`)* | `vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/` |
 | **GNU Arm Embedded `10.3-2021.10`** (`gcc-arm-none-eabi`) | `lab/mcu-rebrew/` (`L4`, N32G455 Mainboard & Eboard) | [`gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2`](https://developer.arm.com/-/media/Files/downloads/gnu-rm/10.3-2021.10/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2) | Tarball SHA-256: `97dbb4f019ad1650b732faffcc881689cedc14e2b7ee863d390e0a41ef16c9a3` | `build/toolchains/gcc-arm-none-eabi-10.3-2021.10/` |
 | **Cadence Xtensa XCC 14.04** (`RI-2020.4`, `aw_axi_cfg0`) | `p5` `dsp0.elf` / `dsp0.part` (`L2`) & `lab/dsp-rebrew/` | [`maci0/reforge-dsp-inputs` release `xtensa-xcc-14.04-aw_axi_cfg0`](https://github.com/maci0/reforge-dsp-inputs/releases/tag/xtensa-xcc-14.04-aw_axi_cfg0) | Docker image ID: `sha256:3764bd12e1d4d26147146decdc18ef744486e3550b13e9bb9bc006e953faa0d9` | Docker tag `reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0` |
+| **Keil MDK 5.29 ARMCC 5.06u6** (`build 750`, MDK-Lite via Wine) | `lab/eboard-iap-rebrew/` (`L4`, Factory 64-KiB Eboard IAP) | [`MDK529.EXE`](https://armkeil.blob.core.windows.net/eval/MDK529.EXE) *(pre-extracted Cortex-M subset in `ad5m-decomp-deps`)* | Subset tarball in `ad5m-decomp-deps/SHA256SUMS` | `build/toolchains/armcc-5.06u6/` |
 
 Quick fetch & unpack example (from the repository root):
 
@@ -393,6 +394,13 @@ export REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"
 rebrew toolchain status arm-none-eabi-10.3.1 --json
 rebrew test --target mainboard --all --no-promote
 rebrew test --target eboard --all --no-promote
+```
+
+#### 5. `lab/eboard-iap-rebrew/` (Factory AD5M Pro Eboard 64-KiB IAP Bootloader — Keil MDK 5.29 ARMCC 5.06u6)
+```bash
+# Requires wine + wine32:i386 and build/toolchains/armcc-5.06u6/ (via ad5m-decomp-deps/install.sh)
+make test-eboard-iap
+# Produces 9,356/9,356 B (100.00% 1:1 SHA-256 8b28b92a…) in build/eboard-iap-rebrew/out/eboard_iap_factory.bin
 ```
 
 ---

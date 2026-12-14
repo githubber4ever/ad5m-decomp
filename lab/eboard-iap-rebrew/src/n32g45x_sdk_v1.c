@@ -38,8 +38,9 @@
 #define EraseTimeout      ((uint32_t)0x000B0000U)
 #define ProgramTimeout    ((uint32_t)0x00002000U)
 
-uint32_t SystemCoreClock = 72000000U;
+uint32_t SystemCoreClock = 72000000U; /* 72 MHz system clock (12 MHz HSE / 2 * 12) */
 
+/** @brief Reset a DMA1/DMA2 channel and clear its interrupt flags (SDK v1.x |=). */
 // ADDRESS: IAP 0x08000890
 void DMA_DeInit(DMA_ChannelType *DMAyChx) {
     DMAyChx->CHCFG &= (uint16_t)(~DMA_CHCFG1_CHEN);
@@ -83,11 +84,13 @@ void DMA_DeInit(DMA_ChannelType *DMAyChx) {
     }
 }
 
+/** @brief Clear pending FLASH status flags (SDK v1.x uses |= on FLASH->STS). */
 // ADDRESS: IAP 0x08000ac0
 void FLASH_ClearFlag(uint32_t FLASH_FLAG) {
     FLASH->STS |= FLASH_FLAG;
 }
 
+/** @brief Read current FLASH controller status register. */
 FLASH_STS FLASH_GetSTS(void) {
     FLASH_STS flashstatus = FLASH_COMPL;
 
@@ -107,6 +110,7 @@ FLASH_STS FLASH_GetSTS(void) {
     return flashstatus;
 }
 
+/** @brief Erase a single 2-KiB flash page at @p Page_Address (SDK v1.x). */
 // ADDRESS: IAP 0x08000ad0
 FLASH_STS FLASH_EraseOnePage(uint32_t Page_Address) {
     FLASH_STS status = FLASH_COMPL;
@@ -124,6 +128,7 @@ FLASH_STS FLASH_EraseOnePage(uint32_t Page_Address) {
     return status;
 }
 
+/** @brief Program a 32-bit word at 4-byte-aligned flash @p Address (SDK v1.x). */
 // ADDRESS: IAP 0x08000b88
 FLASH_STS FLASH_ProgramWord(uint32_t Address, uint32_t Data) {
     FLASH_STS status = FLASH_COMPL;
@@ -145,6 +150,7 @@ FLASH_STS FLASH_ProgramWord(uint32_t Address, uint32_t Data) {
     return status;
 }
 
+/** @brief Poll FLASH_GetSTS() until no longer busy or @p Timeout expires. */
 // ADDRESS: IAP 0x08000bfc
 FLASH_STS FLASH_WaitForLastOpt(uint32_t Timeout) {
     FLASH_STS status = FLASH_COMPL;
@@ -160,15 +166,21 @@ FLASH_STS FLASH_WaitForLastOpt(uint32_t Timeout) {
     return status;
 }
 
+/** @brief Lock the FLASH control register. */
 void FLASH_Lock(void) {
     FLASH->CTRL |= FLASH_CTRL_LOCK;
 }
 
+/** @brief Unlock the FLASH control register using standard FPEC key sequence. */
 void FLASH_Unlock(void) {
     FLASH->KEY = 0x45670123U;
     FLASH->KEY = 0xCDEF89ABU;
 }
 
+/**
+ * @brief Configure PLL from 12 MHz HSE (HSE/2 * 12 = 72 MHz SYSCLK),
+ *        2 flash wait states, AHB=72 MHz, APB2=72 MHz, APB1=36 MHz.
+ */
 // ADDRESS: IAP 0x08000f38
 static void SetSysClock(void) {
     uint32_t rcc_cfgr = 0;
@@ -198,7 +210,7 @@ static void SetSysClock(void) {
     rcc_cfgr = RCC->CFG;
     rcc_cfgr |= RCC_CFG_PLLSRC;
     rcc_cfgr |= RCC_CFG_PLLHSEPRES;
-    rcc_cfgr |= 0x00280000U;
+    rcc_cfgr |= 0x00280000U; /* PLLMUL = 12 */
     RCC->CFG = rcc_cfgr;
 
     RCC->CTRL |= RCC_CTRL_PLLEN;
@@ -211,6 +223,11 @@ static void SetSysClock(void) {
     }
 }
 
+/**
+ * @brief Early CMSIS system initialization called from startup_n32g45x.s:
+ *        enables Cortex-M4 FPU, resets RCC, configures PWR->CTRL3 + FLASH->AC,
+ *        switches SYSCLK to 72 MHz PLL, and sets SCB->VTOR = FLASH_BASE.
+ */
 // ADDRESS: IAP 0x08001094
 void SystemInit(void) {
     SCB->CPACR |= ((3UL << 10 * 2) | (3UL << 11 * 2));
@@ -235,11 +252,13 @@ void SystemInit(void) {
     SCB->VTOR = FLASH_BASE;
 }
 
+/** @brief Clear TIM interrupt pending bit (SDK v1.x uses &= ~TIM_IT). */
 // ADDRESS: IAP 0x0800117c
 void TIM_ClrIntPendingBit(TIM_Module *TIMx, uint32_t TIM_IT) {
     TIMx->STS &= (uint32_t)~TIM_IT;
 }
 
+/** @brief Initialize USART framing, flow control, and 32-bit BRCF baud divider (SDK v1.x). */
 // ADDRESS: IAP 0x080013d8
 void USART_Init(USART_Module *USARTx, USART_InitType *USART_InitStruct) {
     uint32_t tmpregister = 0x00, apbclock = 0x00;

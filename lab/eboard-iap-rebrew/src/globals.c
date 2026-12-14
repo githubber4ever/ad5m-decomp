@@ -1,13 +1,16 @@
+/**
+ * @file globals.c
+ * @brief Initialized (.data) and zero-initialized (.bss) global storage matching
+ *        the exact factory SRAM layout (0x20000000..0x20002908).
+ *
+ * Initialized .data spans 0x20000000..0x200002e0 (736 B; compressed by armlink
+ * __decompress1 into 164 B at 0x080023e8..0x0800248c):
+ *   - SystemCoreClock = 72000000U (0x20000000) is defined in n32g45x_sdk_v1.c.
+ *   - 0x2000001c..0x200002b3 holds 8 unused FlashForge Finder/Creator bed-leveling
+ *     G-code macro strings retained in the factory bootloader's .data section.
+ */
 #include "bsp_iap.h"
 
-/*
- * Initialized .data section (0x20000000..0x200002e0, 736 B; compressed by armlink
- * __decompress1 into 164 B at 0x080023e8..0x0800248c).
- *
- * Note: SystemCoreClock = 72000000U (at 0x20000000) is defined in n32g45x_sdk_v1.c.
- * The 8 unused G-code leveling string arrays at 0x2000001c..0x200002b3 are legacy
- * FlashForge Finder/Creator leveling macros left in the factory bootloader's .data.
- */
 uint32_t          g_systick_100us   = 0; /* 0x20000004 */
 uint32_t          g_reserved_0008   = 0; /* 0x20000008 */
 volatile uint8_t  g_uart_state_flag = 0; /* 0x2000000c */
