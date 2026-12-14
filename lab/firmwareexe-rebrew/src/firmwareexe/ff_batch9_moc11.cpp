@@ -93,6 +93,12 @@ public:
     // qt_static_metacall cases 0-4 below). Declaration only: moc11
     // defines qt_static_metacall/qt_metacall, not the moc table.
     static const QMetaObject staticMetaObject;
+    // Singleton _ZN14GuiderQrencode18instGuiderQrencodeE @0x6a24f8, 4B
+    // OBJECT GLOBAL sec26 (.bss) = GuiderQrencode* (symtab-verified;
+    // declared in ff_batch11_dialogs.cpp/ff_batch11_mainwindow.cpp,
+    // defined only here -- cf. Keyboard::instKeyboard in
+    // keyboard_ui.cpp). Zero-init .bss: no ctor/atexit needed.
+    static GuiderQrencode *instGuiderQrencode;
     void on_back_clicked();
     void on_out_clicked();
     void on_Next_clicked();
@@ -114,6 +120,11 @@ public:
 // The qt_metacall definition below is a TU-local bridge only (no
 // ADDRESS anchor, no TOML row here): it preserves the stock slot
 // order for the stub compile and must not gain an anchor here.
+// Stock _ZN14GuiderQrencode18instGuiderQrencodeE @0x6a24f8, 4B OBJECT
+// GLOBAL sec26 (.bss): zero-init singleton pointer. Sole definition
+// (declared in ff_batch11_dialogs.cpp/ff_batch11_mainwindow.cpp).
+GuiderQrencode *GuiderQrencode::instGuiderQrencode;
+
 // ADDRESS: FIRMWAREEXE 0x00271b14
 // SYMBOL: _ZN14GuiderQrencode18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x00271b38
