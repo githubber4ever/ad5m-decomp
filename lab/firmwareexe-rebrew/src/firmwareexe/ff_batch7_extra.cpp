@@ -26,7 +26,15 @@
 // identical -O2 cflags (rebrew-functions.toml); bodies unchanged.
 // Do not merge with -O0 ffsdk/OSS library TUs.
 
+// Qt::ConnectionType stub only in no-Qt mode; in Qt mode the
+// <QtCore/QString> include below pulls qnamespace.h defining it
+// (former unconditional stub broke Qt-mode build: multiple
+// definition of enum Qt::ConnectionType).
+#if !(defined(__has_include) && __has_include(<QtCore/QMutex>) && __has_include(<QtCore/QString>))
 namespace Qt { enum ConnectionType { AutoConnection = 0 }; }
+#else
+#include <QtCore/QString>
+#endif
 class QObject {
 public:
     QObject(QObject *parent = 0);

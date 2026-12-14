@@ -41,15 +41,28 @@ public:
 };
 }
 
+// Qt::ConnectionType stub only in no-Qt mode; in Qt mode the
+// <QtCore/QString> include below pulls qnamespace.h defining it.
+#if !(defined(__has_include) && __has_include(<QtCore/QString>))
+namespace Qt { enum ConnectionType { AutoConnection = 0 }; }
+#else
+#include <QtCore/QString>
+#endif
 class QObject {
 public:
-    enum ConnectionType { AutoConnection = 0 };
     void *d_ptr;
     QObject(QObject *parent = 0);
     virtual ~QObject();
+    // Real Qt 4.8.6: connect(..., Qt::ConnectionType) UND
+    // _ZN7QObject7connectEPKS_PKcS1_S3_N2Qt14ConnectionTypeE
+    // (GOT 0x69f5f0, GlobalApplication ctor @0x1a9c76 PLT);
+    // nested QObject::ConnectionType (former spelling) mangled to
+    // phantom _ZN7QObject7connect...NS_14ConnectionTypeE absent
+    // from firmwareExe. Mirrors ff_batch7_extra.cpp. Enum passes
+    // as int (default 0=Auto), codegen unchanged.
     static bool connect(const QObject *sender, const char *signal,
                         const QObject *receiver, const char *member,
-                        ConnectionType type = AutoConnection);
+                        Qt::ConnectionType type = Qt::AutoConnection);
 };
 
 class QTimer : public QObject {
@@ -135,12 +148,24 @@ public:
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
     virtual void v8(); virtual void v9(); virtual void v10();
     virtual void setVisible(bool visible); // +0x34
+    void setStyleSheet(const QString &);
 };
 
-class QPushButton : public QWidget {
+// Stock MoreInfo updateEnvButtonText/updateEnvLockButtonText calls:
+// setText via QAbstractButton (UND _ZN15QAbstractButton7setTextERK7QString,
+// GOT 0x69fb90, PLT 0x316b0 @0x8ca6e) and setStyleSheet via QWidget
+// (UND _ZN7QWidget13setStyleSheetERK7QString, GOT 0x69f388, PLT
+// 0x2fe38 @0x8ca92). Qt 4.8.6 declares neither on QPushButton;
+// former QPushButton::{setText,setStyleSheet} decls mangled to
+// phantoms absent from firmwareExe. Declare on stock bases here;
+// call sites unchanged (pointer passed as base*), codegen unchanged.
+class QAbstractButton : public QWidget {
 public:
     void setText(const QString &text);
-    void setStyleSheet(const QString &styleSheet);
+};
+class QPushButton : public QAbstractButton {
+public:
+    using QWidget::setStyleSheet;
 };
 
 class QLineEdit {
@@ -359,7 +384,13 @@ public:
     int m_progress;                      // +0xd8 (mqtt_update_mgr.cpp)
     ffupserver::UpdateServer m_updateServer; // +0xdc (mqtt_update_mgr.cpp m_updateServer)
 
-    void onCheckUpdateCallback(const ffupserver::PackageUpdateInfo &info);
+    // Stock callback is checkCB(PackageUpdateInfo) by value
+    // (_ZN13UpdateManager7checkCBEN10ffupserver17PackageUpdateInfoE
+    // @0x158088); std::bind handler @0x15a6b0 is _Mem_fn<void
+    // (UpdateManager::*)(PackageUpdateInfo)>. Former
+    // onCheckUpdateCallback(const PackageUpdateInfo&) mangled to a
+    // phantom absent from firmwareExe .symtab.
+    void checkCB(ffupserver::PackageUpdateInfo info);
     int checkUpdateFromUpdateSever();
 };
 
@@ -525,7 +556,7 @@ int UpdateManager::checkUpdateFromUpdateSever()
     pthread_mutex_unlock(&m_processMutex);
     int ret = m_updateServer.checkUpdate(
         m_checkParam,
-        std::bind(&UpdateManager::onCheckUpdateCallback, this, std::placeholders::_1));
+        std::bind(&UpdateManager::checkCB, this, std::placeholders::_1));
     if (ret != 0) {
         printf("checkUpdate error: %d\n", ret);
     }
@@ -541,7 +572,7 @@ GlobalApplication::GlobalApplication(int &argc, char **argv)
     m_timer = new QTimer(0);
     m_timer->setInterval(900000);
     // .rodata @0x39a678/@0x3bfa64 (0x1a9c20); no slot_timeout symbol exists.
-    QObject::connect(m_timer, "2timeout()", this, "1onTimeOut()", QObject::AutoConnection);
+    QObject::connect(m_timer, "2timeout()", this, "1onTimeOut()", Qt::AutoConnection);
     m_timer->start();
 }
 
