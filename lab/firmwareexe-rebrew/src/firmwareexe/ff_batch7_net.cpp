@@ -234,11 +234,8 @@ public:
     static void *domainThread(void *arg);
 };
 
-class NimManager {
-public:
-    void disconnectNim();
-    void nimLogoutSucess();
-};
+// NimManager stub removed: its only bodies here (Nim*CB free
+// callbacks @0x2551b0/@0x255360) moved to nim_manager.cpp.
 
 // Canonical PolarClient (polar_flash_client.cpp): QObject head
 // 8B, m_downloadProgress +0x28, m_videoMutex +0x44,
@@ -748,16 +745,6 @@ int RTMPControl::X264Encode(unsigned char *img, int *result)
     return 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002551b0
-// SYMBOL: _Z15NimDisconnectCBPKcPKv
-void NimDisconnectCB(const char *, const void *user_data)
-{
-    const_cast<NimManager *>(static_cast<const NimManager *>(user_data))->disconnectNim();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00255360
-// SYMBOL: _Z11NimLogoutCBPKcPKv
-void NimLogoutCB(const char *, const void *user_data)
-{
-    const_cast<NimManager *>(static_cast<const NimManager *>(user_data))->nimLogoutSucess();
-}
+// NimDisconnectCB @0x2551b0 / NimLogoutCB @0x255360 consolidated
+// into nim_manager.cpp (same nimManager.cpp TU, -O2); rehome
+// rebinds their toml file= entries there. See nim_manager.cpp.

@@ -53639,12 +53639,15 @@ status = "RELOC"
 measured_at = "2026-12-13T06:57:02+00:00"
 ["FIRMWAREEXE.0x002551b0"]
 size = 6
-file = "src/firmwareexe/ff_batch7_net.cpp"
+file = "src/firmwareexe/nim_manager.cpp"
 name = "NimDisconnectCB"
 kind = "FUNCTION"
 symbol = "_Z15NimDisconnectCBPKcPKv"
 status = "RELOC"
 similarity = 100.0
+moved_from = "src/firmwareexe/ff_batch7_net.cpp"
+updated_by = "rehome"
+updated_at = "2026-12-14T08:02:05+00:00"
 
 ["FIRMWAREEXE.0x002551b0".verification]
 source_hash = "b4b5e9b3ceaef4294f43e0b25084666bf2879ff160c51d55b2034fa9b90a055b"
@@ -53669,7 +53672,7 @@ status = "RELOC"
 measured_at = "2026-12-13T06:57:02+00:00"
 ["FIRMWAREEXE.0x00255360"]
 size = 6
-file = "src/firmwareexe/ff_batch7_net.cpp"
+file = "src/firmwareexe/nim_manager.cpp"
 name = "NimLogoutCB"
 kind = "FUNCTION"
 symbol = "_Z11NimLogoutCBPKcPKv"
@@ -53678,6 +53681,9 @@ status = "RELOC"
 
 # src/firmwareexe/ff_batch7_ui.cpp (50 functions)
 similarity = 100.0
+moved_from = "src/firmwareexe/ff_batch7_net.cpp"
+updated_by = "rehome"
+updated_at = "2026-12-14T08:02:05+00:00"
 
 ["FIRMWAREEXE.0x00255360".verification]
 source_hash = "b4b5e9b3ceaef4294f43e0b25084666bf2879ff160c51d55b2034fa9b90a055b"

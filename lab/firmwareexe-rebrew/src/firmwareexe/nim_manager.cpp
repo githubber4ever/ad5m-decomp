@@ -15,7 +15,7 @@
 // writable scope); moc trio stays in
 // moc_meta_object/moc_metacast/moc_metacall.cpp (qt_static_metacall
 // canonical body there, per the symbol scan above, not a separate
-// qt_static TU). All five rows here share one -O2 flag set; never
+// qt_static TU). All seven rows here share one -O2 flag set; never
 // merge -O0 ffsdk bodies into this TU.
 
 // Interleaved neighbours (same original TU, canonical bodies elsewhere):
@@ -25,11 +25,11 @@
 // @0x254fe8 (flashforge_app_extra.cpp), disconnectNim @0x255014
 // (first-party FUNCTION, no source body yet -- declared in
 // ff_batch7_net.cpp and called by NimDisconnectCB there; not a
-// LIBRARY/match-lib row), NimDisconnectCB @0x2551b0 / NimLogoutCB
-// @0x255360 (ff_batch7_net.cpp; same nimManager TU, VA-contiguous,
-// but moving them here needs rebrew-functions.toml rebinding outside
-// this lane). This TU holds only the five VA-contiguous accessor
-// bodies @0x254f20..0x25500c that need no NIM SDK link symbols.
+// LIBRARY/match-lib row). NimDisconnectCB @0x2551b0 / NimLogoutCB
+// @0x255360 consolidated here from ff_batch7_net.cpp (same
+// nimManager TU, VA-contiguous, default -O2; rebound via
+// `rebrew source rehome`). TU holds the five accessors
+// @0x254f20..0x25500c plus those two callbacks.
 // TU: nim_manager.cpp — original NimManager class TU (see TU-boundary
 // note above; sendP2PDataMsg also in ff_batch10_net_cloud.cpp).
 // Canonical NimManager member layout (QObject-derived, vptr at +0;
@@ -125,6 +125,8 @@ public:
     void nimCleanup();
     void delayLogin();
     void doKickout();
+    void disconnectNim();
+    void nimLogoutSucess();
 };
 
 // ADDRESS: FIRMWAREEXE 0x00254f20
@@ -159,4 +161,27 @@ void NimManager::delayLogin()
 void NimManager::doKickout()
 {
     m_kickout = false;
+}
+
+// Consolidated from ff_batch7_net.cpp: NIM SDK free callbacks
+// registered by registerNimCallBack @0x254f44; same nimManager.cpp
+// TU in firmwareExe (STT_FILE nimManager.cpp, VA 0x2551b0/
+// 0x255360 contiguous with the accessors above, intervening
+// neighbours disconnectNim @0x255014 / nimLogoutSucess
+// @0x2551b8 stay in their canonical TUs). Both rows share the
+// default -O2 cflags here (toml, no override); bodies unchanged.
+// rebrew source rehome rebinds their file= entries to this TU.
+
+// ADDRESS: FIRMWAREEXE 0x002551b0
+// SYMBOL: _Z15NimDisconnectCBPKcPKv
+void NimDisconnectCB(const char *, const void *user_data)
+{
+    const_cast<NimManager *>(static_cast<const NimManager *>(user_data))->disconnectNim();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00255360
+// SYMBOL: _Z11NimLogoutCBPKcPKv
+void NimLogoutCB(const char *, const void *user_data)
+{
+    const_cast<NimManager *>(static_cast<const NimManager *>(user_data))->nimLogoutSucess();
 }
