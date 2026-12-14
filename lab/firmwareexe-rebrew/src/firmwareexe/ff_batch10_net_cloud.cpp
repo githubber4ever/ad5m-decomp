@@ -80,6 +80,9 @@ struct QMetaObject {
 // GlobalDomainManager/HttpCmdManager below is unchanged either way.
 #if defined(__has_include) && __has_include(<QtCore/QMutex>)
 #include <QtCore/QMutex>
+#if defined(__has_include) && __has_include(<QtCore/QMutexLocker>)
+#include <QtCore/QMutexLocker>
+#endif
 #else
 class QMutex {
 public:
