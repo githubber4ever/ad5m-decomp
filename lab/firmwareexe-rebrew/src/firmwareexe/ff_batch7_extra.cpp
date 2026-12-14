@@ -36,6 +36,9 @@
 // 2026-12-14 (rebrew 6.154.0) -- rehome refuses C++ methods and
 // `source binding rebind` refuses every .cpp (missing source_ext
 // in project config, cf. ff_batch7_app.cpp/ff_batch9_final_o2.cpp).
+// Re-probed again this run: `source rehome 0x0004583c=<this file>
+// --dry-run` still refuses "does not define
+// MainWindow::startPolarCloud" (bare-name keying); no VA moved.
 // Bodies/flags unchanged. Do not merge with -O0 ffsdk/OSS TUs.
 // Note: the inline mqtt::callback stubs below also emit 5 weak
 // paho-mqtt-cpp LIBRARY rows (toml VAs 0x00042fd8..0x00042fe8, 2B EXACT

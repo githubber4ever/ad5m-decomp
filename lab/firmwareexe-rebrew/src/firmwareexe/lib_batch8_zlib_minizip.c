@@ -1,6 +1,12 @@
 #include <stdint.h>
 #include <stddef.h>
 
+// Consolidation re-verified 2026-12-14: stays split from ffsdk.cpp
+// NetworkServer::crc32 @0x2793e4 (-O0 C++) and from standalone
+// crc32.c/adler32.c TUs (-O0/-O3, different toml cflags per row);
+// merging the two zlib units below into their stock .c TUs needs
+// `rebrew source rehome` (writes rebrew-functions.toml, never
+// hand-edit; toml outside this lane's writable scope).
 // Attribution: zlib 1.2.11 library code (pinned third_party/zlib).
 // Both rows bound to this file in rebrew-functions.toml are library
 // rows (note "zlib 1.2.11"). TU layout: two distinct zlib units

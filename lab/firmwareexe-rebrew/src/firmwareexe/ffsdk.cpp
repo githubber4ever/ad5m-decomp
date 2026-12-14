@@ -11,6 +11,11 @@
 // this file only (its toml row carries no file/symbol binding; the
 // other 27 rows bind here), so `rebrew test` on this file is what
 // verifies it (RELOC, -O0 -std=gnu++11).
+// Consolidation re-verified 2026-12-14 (rebrew 6.154.0): NetworkServer
+// cluster here (@0x278f58..0x2793e4: ctor, dtors, setMaxConnection/
+// maxConnection/start/stop/startup/crc32) is contiguous in .symtab
+// (nm -S) and -O0; crc32 @0x2793e4 is RELOC here, NOT the zlib crc32.c
+// TU (lib_batch8_zlib_minizip.c, C -O2) - distinct by flags/language.
 // Not consolidated further here (same -O0 family, stay split):
 // ffsdk rows in ff_batch8_ffsdk.cpp (27), ff_batch8_ffsdk2.cpp (10),
 // ff_batch9_o0_sdk.cpp (10), ff_batch9_o0_sdk2.cpp (6),

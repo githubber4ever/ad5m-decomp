@@ -1,8 +1,8 @@
 // moc TU for FlashConfig (2 rows: 0x0026b54c .part.0 + 0x0026b564, -O2).
 // FlashConfig ordinary methods live in ff_batch11_dialogs.cpp, dtors in
 // ff_batch7_dtors.cpp/ff_batch9_qwidget_thunks.cpp.
-// TU boundary (consolidation review): generated moc TU, already
-// class-owned. Verified contiguous in firmwareExe .symtab
+// TU boundary (consolidation review, re-verified 2026-12-14):
+// generated moc TU, already class-owned. Verified contiguous in firmwareExe .symtab
 // (nm -S): metaObject 0x26b538 (0x14 B, moc_meta_object.cpp),
 // qt_static_metacall.part.0 0x26b54c (0x18 B, local, here),
 // qt_static_metacall 0x26b564 (8 B, here), qt_metacast 0x26b56c
@@ -11,10 +11,17 @@
 // TU). This TU owns only the static_metacall pair; the
 // qt_metacall definition below duplicates moc_metacall.cpp's
 // anchored body for slot-order codegen only (no ADDRESS anchor
-// here, no toml row). Both rows share one -O2 flag set;
-// rejoining metaObject/qt_metacast/qt_metacall needs rebinding
-// those file= entries in rebrew-functions.toml (outside
-// writable scope).
+// here, no toml row). Both rows share one -O2 flag set
+// (-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft
+// -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2, toml-verified).
+// Re-probed 2026-12-14 (rebrew 6.154.0): `source rehome
+// 0x26b538=<this file> --dry-run` refuses "does not define
+// metaObject" (metaObject body lives in moc_meta_object.cpp);
+// same for 0x26b56c/0x26b598 shapes there. Rejoining the four
+// moc rows into this TU needs rebinding those file= entries in
+// rebrew-functions.toml via rehome (writes toml, never
+// hand-edit; toml is outside this lane's writable scope), so
+// all four rows stay split by moc-kind TU as in stock.
 // Attribution: first-party moc output (not a Qt library template).
 // Both rows bound here (0x0026b54c RELOC 24B, 0x0026b564 EXACT 8B)
 // are kind="FUNCTION" in rebrew-functions.toml; Qt 4.8.6 headers

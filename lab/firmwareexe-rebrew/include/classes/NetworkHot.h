@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_NETWORKHOT_H
 #define REBREW_SCAFFOLD_NETWORKHOT_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dab74) & vtable (_ZTV @ 0x003dab80)
 class NetworkHot : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003daa40, super=QDialog)

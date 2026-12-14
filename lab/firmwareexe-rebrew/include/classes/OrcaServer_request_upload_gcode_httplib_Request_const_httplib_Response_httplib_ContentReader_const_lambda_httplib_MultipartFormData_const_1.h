@@ -2,7 +2,16 @@
 #define REBREW_SCAFFOLD_ORCASERVER_REQUEST_UPLOAD_GCODE_HTTPLIB_REQUEST_CONST_HTTPLIB_RESPONSE_HTTPLIB_CONTENTREADER_CONST_LAMBDA_HTTPLIB_MULTIPARTFORMDATA_CONST_1_H
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003c6448) & vtable (_ZTV @ 0x00000000)
-class OrcaServer::request_upload_gcode(httplib::Request const&, httplib::Response&, httplib::ContentReader const&)::{lambda(httplib::MultipartFormData const&)#1} {
+// _ZTIZN10OrcaServer20request_upload_gcodeERKN7httplib7RequestERNS0_8ResponseERKNS0_13ContentReaderEEUlRKNS0_17MultipartFormDataEE_
+// @0x3c6448 (8B __class_type_info, name @0x3c73d4): the Itanium closure type
+// for the (httplib::MultipartFormData const&) lambda (#1) inside
+// OrcaServer::request_upload_gcode(httplib::Request const&, httplib::Response&,
+// httplib::ContentReader const&) @0x1f1320. Closure types are not
+// user-declarable as named classes (`#1` is a closure discriminator, not
+// valid C++), so keep the demangled spelling in this comment only and
+// declare a placeholder with no members (its _M_invoke/_M_manager live in
+// libstdc++ std::function instantiation TU, cf. orca_server.cpp).
+class OrcaServer_lambda_MultipartFormData_1 {
 public:
 };
 

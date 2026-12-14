@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_SETPARAMETER_H
 #define REBREW_SCAFFOLD_SETPARAMETER_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dc9a0) & vtable (_ZTV @ 0x003dc9b0)
 class SetParameter : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dc868, super=QDialog)

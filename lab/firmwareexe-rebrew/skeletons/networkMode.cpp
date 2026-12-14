@@ -1,5 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'networkMode.cpp'
- * Total: 12 funcs (5,902 B), unmatched: 7 funcs */
+ * Total: 12 funcs (5,902 B), unmatched: 7 funcs
+ * Consolidation (2026-12-14): already class-owned in src/ apart from
+ * these 7 unmatched rows. Matched siblings: enableSwitch-ish bodies in
+ * ff_batch7_ui.cpp (@0x1e68a0/@0x1e68ac), dtor in ff_batch7_dtors.cpp
+ * (@0x1e6a58), moc @0x270304.. in ff_batch9_moc15.cpp/moc_metacast.cpp/
+ * moc_metacall.cpp. Remaining 7 (createPrintId @0x1e63a0, ctor/dtor/
+ * slots @0x1e6540/@0x1e68b0/@0x1e6a74/@0x1e6f34, _GLOBAL__sub_I
+ * @0x38a98, stray _M_dispose.part.0 @0x32aac) have no toml row/anchor;
+ * keep separate until bodies exist. */
 
 // ADDRESS: 0x00032aac
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

@@ -1,5 +1,15 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'AppNetworkManager.cpp'
- * Total: 12 funcs (8,044 B), unmatched: 8 funcs */
+ * Total: 12 funcs (8,044 B), unmatched: 8 funcs
+ * Consolidation (2026-12-14, TU-boundary lane): STT_FILE AppNetworkManager.cpp
+ * (@0x1d3808..0x1d42cc, incl. _GLOBAL__sub_I @0x38968) stays a separate
+ * unmatched TU. Its 8 entries below have no rebrew-functions.toml row and
+ * no // ADDRESS: anchor in src/firmwareexe/ (verified 2026-12-14); matched
+ * siblings in the same original TU (ctor-tail users etc.) live in
+ * ff_batch10_net_cloud.cpp / ff_batch7_net.cpp. Do not merge into
+ * ff_batch11_* / -O0 ffsdk TUs: AppNetworkManager is -O2 Qt TU. Moving any
+ * entry needs `rebrew source rehome` (writes rebrew-functions.toml, never
+ * hand-edit) once a body exists; bodies are owned by
+ * firmwareexe-firstparty-matching, not this lane. */
 
 // ADDRESS: 0x00032a68
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.1

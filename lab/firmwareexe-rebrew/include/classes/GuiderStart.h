@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_GUIDERSTART_H
 #define REBREW_SCAFFOLD_GUIDERSTART_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e08cc) & vtable (_ZTV @ 0x003e08d8)
 class GuiderStart : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e07f0, super=QDialog)

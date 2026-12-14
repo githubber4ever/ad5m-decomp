@@ -1,5 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'selectDialog.cpp'
- * Total: 12 funcs (4,612 B), unmatched: 6 funcs */
+ * Total: 12 funcs (4,612 B), unmatched: 6 funcs
+ * Consolidation (2026-12-14): already class-owned in src/ apart from
+ * these 6 unmatched rows. Matched siblings: setLabelText/on_close in
+ * ff_batch7_ui.cpp (@0xcf164/@0xcf184), on_confirm_clicked in
+ * ff_batch7_ui2.cpp (@0xcf16c), dtor in ff_batch7_dtors.cpp (@0xcf330),
+ * moc @0x2698c4.. in ff_batch9_moc13.cpp/moc_metacast.cpp. Remaining 6
+ * (ctor @0xcf11c-class cluster, dtor @0xcf188 UNIQUE + @0xcf34c/@0xcf9f0/
+ * @0xcfa14, _GLOBAL__sub_I @0x3624c) have no toml row/anchor; keep
+ * separate until bodies exist. */
 
 // ADDRESS: 0x0003624c
 // SYMBOL: _GLOBAL__sub_I__ZN12SelectDialog16instSelectDialogE

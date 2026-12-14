@@ -1,5 +1,15 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'cloudSliceQueueDialog.cpp'
- * Total: 10 funcs (3,480 B), unmatched: 4 funcs */
+ * Total: 10 funcs (3,480 B), unmatched: 4 funcs
+ * Consolidation (2026-12-14): already class-owned in src/ apart from
+ * these 4 unmatched rows. Matched siblings: slot bodies in
+ * ff_batch11_dialogs.cpp (@0x263b9c/@0x263be0), closeEvent in
+ * ff_batch7_ui2.cpp (@0x264230), dtor in ff_batch7_dtors.cpp (@0x263e98),
+ * moc dispatch @0x272140.. in ff_batch7_moc.cpp/moc_ui_signals.cpp/
+ * moc_metacast.cpp/moc_metacall.cpp, Ui setupUi already at
+ * ff_batch9_moc03.cpp cluster. Remaining 4 (ctor @0x263eb4, dtor
+ * @0x263cf0 UNIQUE copy + @0x264250 thunk, _GLOBAL__sub_I @0x39464) have
+ * no toml row/anchor; do not fold into ff_batch11_dialogs (-O2 same
+ * family but different original TU) until bodies exist. */
 
 // ADDRESS: 0x00039464
 // SYMBOL: _GLOBAL__sub_I__ZN21CloudSliceQueueDialog25instCloudSliceQueueDialogE

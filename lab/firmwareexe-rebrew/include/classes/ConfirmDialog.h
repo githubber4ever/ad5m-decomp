@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_CONFIRMDIALOG_H
 #define REBREW_SCAFFOLD_CONFIRMDIALOG_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d864c) & vtable (_ZTV @ 0x003d8658)
 class ConfirmDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8598, super=QDialog)

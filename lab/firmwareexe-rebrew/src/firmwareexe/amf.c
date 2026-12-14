@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <assert.h>
 
-// TU boundary (consolidation review): single original librtmp amf.c
+// TU boundary (consolidation review, re-verified 2026-12-14): single original librtmp amf.c
 // TU (STT_FILE amf.c; verified nm -S VA run 0x2488a8..0x249afc).
 // VA-ordered bodies: 21 ADDRESS-anchored file=-bound rows;
 // 20 further upstream amf.c bodies below are unanchored LIBRARY

@@ -1,5 +1,14 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'RTMPControl.cpp'
- * Total: 21 funcs (22,720 B), unmatched: 17 funcs */
+ * Total: 21 funcs (22,720 B), unmatched: 17 funcs
+ * Consolidation (2026-12-14, TU-boundary lane): STT_FILE RTMPControl.cpp
+ * (@0x22666c..0x22ab50, incl. static rtmpLogCallback @0x22715c and
+ * _GLOBAL__sub_I @0x38d8c) stays a separate unmatched TU. Its 17 entries
+ * below have no rebrew-functions.toml row and no // ADDRESS: anchor in
+ * src/firmwareexe/ (verified 2026-12-14); matched siblings (start/stop
+ * wrappers, moc @0x26f680..) live in ff_batch10_serial_free*.cpp /
+ * moc_RT* TUs. librtmp pieces (amf.c etc.) are a different library TU
+ * family and must not merge with this -O2 Qt TU. Bodies owned by
+ * firmwareexe-firstparty-matching; moving needs rebrew source rehome. */
 
 // ADDRESS: 0x00038d8c
 // SYMBOL: _GLOBAL__sub_I__ZN11RTMPControlC2Ev

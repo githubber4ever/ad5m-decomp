@@ -1,5 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_guiderPrintState.cpp'
- * Total: 6 funcs (184 B), unmatched: 1 funcs */
+ * Total: 6 funcs (184 B), unmatched: 1 funcs
+ * Consolidation (2026-12-14): sole entry below is only the
+ * _GLOBAL__sub_I @0x0003a504 (36B, local TU initializer), not a
+ * qt_static_metacall body. Anchored bodies already live class-owned in
+ * src/firmwareexe/moc_guider_print_state.cpp (qt_static_metacall
+ * @0x26d79c/.part.0 + @0x26d7ac, metaObject/qt_metacast/qt_metacall
+ * @0x26d788/@0x26d7b4/@0x26d7e0 @-O2 no-Qt cflags; qt_metacast 40B-vs-44B
+ * pool note there). No toml function row exists for 0x3a504; keep as
+ * TU-initializer note, do not create a duplicate moc TU. */
 
 // ADDRESS: 0x0003a504
 // SYMBOL: _GLOBAL__sub_I__ZN16GuiderPrintState18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
