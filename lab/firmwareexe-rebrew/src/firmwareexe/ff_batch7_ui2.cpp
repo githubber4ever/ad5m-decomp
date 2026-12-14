@@ -171,14 +171,14 @@ struct Ui_Home {
                         // @0x39dc70, str [r4,#0x54] @0x6654e)
 };
 
-// _ZTI4Home @0x3d4bac: binary base _ZTI7QDialog (cf.
-// ff_batch11_dialogs.cpp Home:public QDialog, Ui::Home* ui@+0x14).
-// Kept :public QWidget here (stub-local, contradicts _ZTI4Home
-// base _ZTI7QDialog above): this TU's QDialog adds no virtuals, so
-// either base emits ui@+0x14 + setVisible@+0x34 identically; the
-// QWidget spelling is retained because it is the verified-RELOC
-// form and changing the base has no codegen benefit here.
-class Home : public QWidget {
+// _ZTI4Home @0x3d4bac (12B, .rodata): TI base word @+8 =
+// _ZTI7QDialog @0x6a17f0 (verified in firmwareExe .rodata), cf.
+// ff_batch11_dialogs.cpp Home:public QDialog, Ui::Home* ui@+0x14.
+// This TU's stub QDialog adds no virtuals over QWidget, so either
+// base emits ui@+0x14 + setVisible@+0x34 identically (verified:
+// objdump byte-identical, RELOC preserved); spelled QDialog so the
+// TI base matches stock instead of contradicting it.
+class Home : public QDialog {
 public:
     Ui_Home *ui; // +0x14
     void initWidget();

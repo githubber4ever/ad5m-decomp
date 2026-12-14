@@ -84,9 +84,13 @@ struct PrintContinueConfig;
 // stay undefined (PLT) exactly as stock; no inline bodies here.
 class QFile {
 public:
+    // Virtual dtor gives the vptr word real QFile/QIODevice/QObject
+    // has: without it sizeof(QFile)==4 and the stock 12B static
+    // instance (_ZZ19PowerSavingModeFilevE19PowerSavingModeFile
+    // @0x6a20d8) rebuilds as 8B. Dtor stays undefined (PLT) as stock.
+    virtual ~QFile();
     void *d_ptr;
     QFile();
-    ~QFile();
 };
 class QMutex {
 public:

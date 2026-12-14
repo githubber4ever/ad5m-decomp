@@ -72,14 +72,15 @@ class WaitTempArrive;
 // {&QDialog::staticMetaObject 0x6a14c8, stringdata, data,
 //  _ZN14WaitTempArrive25staticMetaObjectExtraDataE @0x3df8d0 (8B)}.
 // _ZTV14WaitTempArrive @0x3df7c8 (264B, .rodata) / _ZTI14WaitTempArrive
-// @0x3df7bc (12B, base _ZTI7QDialog): this TU's minimal declaration
-// (qt_metacall only, stubs at top) emits a 12B _ZTV and 12B _ZTI
-// (verified with arm-linux-gnueabi-nm: _ZTV14WaitTempArrive 12B,
-// _ZTI14WaitTempArrive 12B) — NOT the stock 264B vtable (66 entries:
-// metaObject/qt_metacast/qt_metacall, D1/D0 at slots 3-4, then
-// QWidget/QDialog slots to offset+0xe0 plus -8 thunk group). The
-// stock 264B vtable is produced by the real Qt declares in the
-// canonical WaitTempArrive TU, not by ff_batch11_dialogs.cpp (whose
+// @0x3df7bc (12B, base _ZTI7QDialog @0x6a17f0 at TI word+8): this
+// TU's minimal declaration (QObject stub metaObject/qt_metacast/
+// qt_metacall, no dtor) emits a 20B _ZTV (8B offset-to-top+TI
+// header + 3 entries) and 12B _ZTI (verified with
+// arm-linux-gnueabi-nm) — NOT the stock 264B vtable (64 function
+// entries after the 8B header: metaObject/qt_metacast/qt_metacall,
+// D1/D0 at slots 3-4, then QWidget/QDialog slots). The stock 264B
+// vtable is produced by the real Qt declares in the canonical
+// WaitTempArrive TU, not by ff_batch11_dialogs.cpp (whose
 // WaitTempArrive declares no virtuals and emits no _ZTV here).
 // Expanding this moc stub to the full QWidget virtual order would
 // change qt_metacall vtable-slot codegen; keep minimal.
@@ -91,7 +92,7 @@ public:
     // slot_move before slot_timer, meta order below governs
     // qt_static_metacall indices (see header comment). Adding
     // `tr()` here (dialogs:707) would emit no code in this TU but
-    // is omitted to keep the 12B stub vtable byte-identical.
+    // is omitted to keep the 20B stub vtable byte-identical.
     Ui::WaitTempArrive *ui; // +0x14
     SerialObject *m_serial; // +0x18
 
