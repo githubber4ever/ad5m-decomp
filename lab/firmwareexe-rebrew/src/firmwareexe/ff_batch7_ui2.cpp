@@ -507,7 +507,14 @@ public:
     void *d_ptr; // +4 (QObjectData*)
 };
 
-class QFile : public QObject {
+// Qt 4.8.6 qfile.h:65 QFile : QIODevice; qiodevice.h:66-69
+// QIODevice : QObject. Intermediate spelled here (was QFile :
+// QObject, contradicting the comment below); d_ptr-only payload
+// keeps sizeof(QFile)==8 and all offsets below unchanged.
+class QIODevice : public QObject {
+};
+
+class QFile : public QIODevice {
 public:
     // Qt 4.8.6: QFile : QIODevice : QObject, d_ptr-only payload (8B:
     // vptr@+0, d_ptr@+4 inherited); sizeof==8 matches the opaque

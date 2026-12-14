@@ -89,20 +89,34 @@ struct PrintContinueConfig;
 #include <QtCore/QFile>
 #include <QtCore/QMutex>
 #else
-class QFile {
+// Qt 4.8.6 qfile.h:65 QFile : QIODevice; qiodevice.h:66-69
+// QIODevice : QObject. Intermediate spelled here (was a flat
+// QFile) so the stub mirrors the real Qt 4.8.6 library hierarchy;
+// same 8B head (vptr + d_ptr), codegen unchanged.
+class QIODevice {
 public:
-    // Virtual dtor gives the vptr word real QFile/QIODevice/QObject
-    // has: without it sizeof(QFile)==4 and the stock 12B static
-    // instance (_ZZ19PowerSavingModeFilevE19PowerSavingModeFile
-    // @0x6a20d8) rebuilds as 8B. Dtor stays undefined (PLT) as stock.
-    virtual ~QFile();
+    virtual ~QIODevice();
     void *d_ptr;
+};
+class QFile : public QIODevice {
+public:
+    // Virtual dtor inherited via QIODevice gives the vptr word
+    // real QFile/QIODevice/QObject has: without it
+    // sizeof(QFile)==4 and the stock 12B static instance
+    // (_ZZ19PowerSavingModeFilevE19PowerSavingModeFile @0x6a20d8)
+    // rebuilds as 8B. Dtor stays undefined (PLT) as stock.
     QFile();
 };
 class QMutex {
 public:
+    // Qt 4.8.6 qmutex.h:66 enum RecursionMode { NonRecursive,
+    // Recursive }; :68 explicit QMutex(RecursionMode = NonRecursive).
+    // Spelled here (was QMutex()) to mirror the library ctor the
+    // stock PLT resolves to (_ZN6QMutexC1ENS_13RecursionModeE);
+    // default arg keeps the stub's call sites unchanged, 4B head.
+    enum RecursionMode { NonRecursive, Recursive };
     void *d;
-    QMutex();
+    QMutex(RecursionMode mode = NonRecursive);
     ~QMutex();
 };
 #endif
@@ -119,8 +133,9 @@ public:
     // dmb sy = QMutex unlock/lock inlined), NOT a QString detach:
     // [this+8] is the mutex's private word, its +4 flag byte is the
     // recursive-mutex bit, and the factory @0x12b3d6 `str r7,[r8,#8]`
-    // with r7=0x6a1598 is QString::shared_nullData (COPY reloc
-    // @0x6a1598) passed to the QMutex ctor's null check path, not a
+    // with r7=0x6a1598 is QString::shared_null (COPY reloc
+    // @0x6a1598, _ZN7QString11shared_nullE) passed to the QMutex
+    // ctor's null check path, not a
     // path member. Real Qt 4.8.6 types (QFile/QMutex) keep sizeof 12
     // and the static-instance guard codegen identical (RELOC kept).
     QFile m_file;   // +0x00 (8B: vptr + d_ptr)
