@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <time.h>
 
 /* .rodata global (.symtab: zip_copyright @0x615530, 79B, sec 15;
  * twin of unzip.c unz_copyright @0x6154d4/81B). */
@@ -176,6 +177,11 @@ typedef struct unz_file_info64_internal_s {
     ZPOS64_T offset_curfile; /* +0xd8 in unz64_s (upstream unz_file_info64_internal, 0x08) */
 } unz_file_info64_internal;
 extern int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info, unz_file_info64_internal *pfile_info_internal, char *szFileName, unsigned long fileNameBufferSize, void *extraField, unsigned long extraFieldBufferSize, char *szComment, unsigned long commentBufferSize);
+extern long call_zseek64(const zip_filefunc64_32_def *pfilefunc, void *filestream, ZPOS64_T offset, int origin);
+extern ZPOS64_T call_ztell64(const zip_filefunc64_32_def *pfilefunc, void *filestream);
+#define ZIP_BUFREADCOMMENT (0x400)
+#define ZIP_ZSEEK_END (2)
+#define ZIP_ZSEEK_SET (0)
 static linkedlist_datablock_internal *allocate_new_datablock(void);
 static void free_datablock(linkedlist_datablock_internal *ldi);
 
@@ -312,6 +318,15 @@ int unzSetOffset64(unzFile file, ZPOS64_T offset)
     return err;
 }
 
+// zip.c twin helper; bound row lives in unzip.c
+static int decrypt_byte(unsigned long *pkeys, const unsigned long *pcrc_32_tab)
+{
+    unsigned temp;
+    (void)pcrc_32_tab;
+    temp = ((unsigned)(*(pkeys + 2)) & 0xffff) | 2;
+    return (int)(((temp * (temp ^ 1)) >> 8) & 0xff);
+}
+
 // ADDRESS: FIRMWAREEXE 0x002a9d14
 // SYMBOL: update_keys
 static int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
@@ -338,6 +353,36 @@ static void init_keys(const char *password, unsigned long *keys, const unsigned 
         password++;
     }
 }
+
+#define ZIP_ZENCODE(pkeys, pcrc_32_tab, c, tt) (tt = decrypt_byte(pkeys, pcrc_32_tab), update_keys(pkeys, pcrc_32_tab, c), tt ^ (c))
+// ADDRESS: FIRMWAREEXE 0x002a9e04
+// SYMBOL: crypthead
+static int crypthead(const char *passwd, unsigned char *buf, int bufSize, unsigned long *pkeys, const unsigned long *pcrc_32_tab, unsigned long crcForCrypting)
+{
+    int n;
+    int t;
+    int c;
+    unsigned char header[12 - 2];
+    static unsigned calls = 0;
+    if (bufSize < 12)
+        return 0;
+    if (++calls == 1) {
+        srand((unsigned)(time(NULL) ^ 3141592654UL));
+    }
+    init_keys(passwd, pkeys, pcrc_32_tab);
+    for (n = 0; n < 12 - 2; n++) {
+        c = (rand() >> 7) & 0xff;
+        header[n] = (unsigned char)ZIP_ZENCODE(pkeys, pcrc_32_tab, c, t);
+    }
+    init_keys(passwd, pkeys, pcrc_32_tab);
+    for (n = 0; n < 12 - 2; n++) {
+        buf[n] = (unsigned char)ZIP_ZENCODE(pkeys, pcrc_32_tab, header[n], t);
+    }
+    buf[n++] = (unsigned char)ZIP_ZENCODE(pkeys, pcrc_32_tab, (int)(crcForCrypting >> 16) & 0xff, t);
+    buf[n++] = (unsigned char)ZIP_ZENCODE(pkeys, pcrc_32_tab, (int)(crcForCrypting >> 24) & 0xff, t);
+    return n;
+}
+#undef ZIP_ZENCODE
 
 // ADDRESS: FIRMWAREEXE 0x002a9f84
 // SYMBOL: allocate_new_datablock
@@ -574,3 +619,116 @@ static int zip64local_getLong64(const zip_filefunc64_32_def *pzlib_filefunc_def,
     return err;
 }
 
+// ADDRESS: FIRMWAREEXE 0x002aa5d4
+// SYMBOL: zip64local_SearchCentralDir
+static ZPOS64_T zip64local_SearchCentralDir(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream)
+{
+    unsigned char *buf;
+    ZPOS64_T uSizeFile;
+    ZPOS64_T uBackRead;
+    ZPOS64_T uMaxBack = 0xffff;
+    ZPOS64_T uPosFound = 0;
+    if (call_zseek64(pzlib_filefunc_def, filestream, 0, ZIP_ZSEEK_END) != 0)
+        return 0;
+    uSizeFile = call_ztell64(pzlib_filefunc_def, filestream);
+    if (uMaxBack > uSizeFile)
+        uMaxBack = uSizeFile;
+    buf = (unsigned char *)malloc((ZIP_BUFREADCOMMENT + 4) * sizeof(unsigned char));
+    if (buf == NULL)
+        return 0;
+    uBackRead = 4;
+    while (uBackRead < uMaxBack) {
+        unsigned long uReadSize;
+        ZPOS64_T uReadPos;
+        int i;
+        if (uBackRead + ZIP_BUFREADCOMMENT > uMaxBack)
+            uBackRead = uMaxBack;
+        else
+            uBackRead += ZIP_BUFREADCOMMENT;
+        uReadPos = uSizeFile - uBackRead;
+        uReadSize = ((ZIP_BUFREADCOMMENT + 4) < (uSizeFile - uReadPos)) ? (ZIP_BUFREADCOMMENT + 4) : (unsigned long)(uSizeFile - uReadPos);
+        if (call_zseek64(pzlib_filefunc_def, filestream, uReadPos, ZIP_ZSEEK_SET) != 0)
+            break;
+        if ((*(pzlib_filefunc_def->zfile_func64.zread_file))(pzlib_filefunc_def->zfile_func64.opaque, filestream, buf, uReadSize) != uReadSize)
+            break;
+        for (i = (int)uReadSize - 3; (i--) > 0;) {
+            if ((buf[i] == 0x50) && (buf[i + 1] == 0x4b) && (buf[i + 2] == 0x05) && (buf[i + 3] == 0x06)) {
+                uPosFound = uReadPos + i;
+                break;
+            }
+        }
+        if (uPosFound != 0)
+            break;
+    }
+    if (buf) free(buf);
+    return uPosFound;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002aa7a0
+// SYMBOL: zip64local_SearchCentralDir64
+static ZPOS64_T zip64local_SearchCentralDir64(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream)
+{
+    unsigned char *buf;
+    ZPOS64_T uSizeFile;
+    ZPOS64_T uBackRead;
+    ZPOS64_T uMaxBack = 0xffff;
+    ZPOS64_T uPosFound = 0;
+    unsigned long uL;
+    ZPOS64_T relativeOffset;
+    if (call_zseek64(pzlib_filefunc_def, filestream, 0, ZIP_ZSEEK_END) != 0)
+        return 0;
+    uSizeFile = call_ztell64(pzlib_filefunc_def, filestream);
+    if (uMaxBack > uSizeFile)
+        uMaxBack = uSizeFile;
+    buf = (unsigned char *)malloc((ZIP_BUFREADCOMMENT + 4) * sizeof(unsigned char));
+    if (buf == NULL)
+        return 0;
+    uBackRead = 4;
+    while (uBackRead < uMaxBack) {
+        unsigned long uReadSize;
+        ZPOS64_T uReadPos;
+        int i;
+        if (uBackRead + ZIP_BUFREADCOMMENT > uMaxBack)
+            uBackRead = uMaxBack;
+        else
+            uBackRead += ZIP_BUFREADCOMMENT;
+        uReadPos = uSizeFile - uBackRead;
+        uReadSize = ((ZIP_BUFREADCOMMENT + 4) < (uSizeFile - uReadPos)) ? (ZIP_BUFREADCOMMENT + 4) : (unsigned long)(uSizeFile - uReadPos);
+        if (call_zseek64(pzlib_filefunc_def, filestream, uReadPos, ZIP_ZSEEK_SET) != 0)
+            break;
+        if ((*(pzlib_filefunc_def->zfile_func64.zread_file))(pzlib_filefunc_def->zfile_func64.opaque, filestream, buf, uReadSize) != uReadSize)
+            break;
+        for (i = (int)uReadSize - 3; (i--) > 0;) {
+            if ((buf[i] == 0x50) && (buf[i + 1] == 0x4b) && (buf[i + 2] == 0x06) && (buf[i + 3] == 0x07)) {
+                uPosFound = uReadPos + i;
+                break;
+            }
+        }
+        if (uPosFound != 0)
+            break;
+    }
+    if (buf) free(buf);
+    if (uPosFound == 0)
+        return 0;
+    if (call_zseek64(pzlib_filefunc_def, filestream, uPosFound, ZIP_ZSEEK_SET) != 0)
+        return 0;
+    if (zip64local_getLong(pzlib_filefunc_def, filestream, &uL) != 0)
+        return 0;
+    if (zip64local_getLong(pzlib_filefunc_def, filestream, &uL) != 0)
+        return 0;
+    if (uL != 0)
+        return 0;
+    if (zip64local_getLong64(pzlib_filefunc_def, filestream, &relativeOffset) != 0)
+        return 0;
+    if (zip64local_getLong(pzlib_filefunc_def, filestream, &uL) != 0)
+        return 0;
+    if (uL != 1)
+        return 0;
+    if (call_zseek64(pzlib_filefunc_def, filestream, relativeOffset, ZIP_ZSEEK_SET) != 0)
+        return 0;
+    if (zip64local_getLong(pzlib_filefunc_def, filestream, &uL) != 0)
+        return 0;
+    if (uL != 0x06064b50UL)
+        return 0;
+    return relativeOffset;
+}
