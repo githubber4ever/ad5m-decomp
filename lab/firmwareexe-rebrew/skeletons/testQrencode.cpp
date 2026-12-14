@@ -1,7 +1,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'testQrencode.cpp'
  * Total: 8 funcs (3,158 B), unmatched: 5 funcs
  * Canonical layout: include/classes/TestQrencode.h
- * (Ui widget/labelQrencode from setupUi @0x234ea0). Bound moc
+ * (global Ui_TestQrencode widget/labelQrencode from setupUi
+ * @0x234ea0; _ZN15Ui_TestQrencode7setupUiEP7QDialog WEAK). Bound moc
  * pieces live in moc_meta_object.cpp (metaObject @0x2715e0) /
  * moc_metacast.cpp / moc_metacall.cpp; D1/ctor/setupUi below
  * still unmatched. Physical

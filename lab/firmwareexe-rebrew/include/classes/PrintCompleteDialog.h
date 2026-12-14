@@ -7,6 +7,28 @@
 #include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 
+#include <stddef.h>
+
+// Stock ui type is global Ui_PrintCompleteDialog
+// (_ZN22Ui_PrintCompleteDialog7setupUiEP7QDialog @0xd18dc WEAK,
+// 24B): widget@+0x00 (QWidget ctor PLT 0x313e8, "widget"
+// @0x39e884), title@+0x04 (QLabel ctor PLT 0x30cd8, "title"
+// @0x398a84), close@+0x08 (QToolButton ctor PLT 0x2efc8, "close"
+// @0x39c19c), confirm@+0x0c (QToolButton, "confirm" @0x3a9468),
+// label@+0x10 (QLabel, "label" @0x39ed8c), next@+0x14
+// (QToolButton, "next" @0x3aa074) -- store [r4,#off] immediately
+// before QObject::setObjectName in setupUi @0xd18dc.
+class Ui_PrintCompleteDialog {
+public:
+    QWidget *widget;     // +0x00 "widget"
+    QLabel *title;       // +0x04 "title" (QLabel ctor @0xd1a36)
+    QToolButton *close;  // +0x08 "close" (QToolButton ctor @0xd1b0e)
+    QToolButton *confirm; // +0x0c "confirm"
+    QLabel *label;       // +0x10 "label" (QLabel ctor @0xd1c58)
+    QToolButton *next;   // +0x14 "next"
+    void setupUi(QDialog *);
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d88bc) & vtable (_ZTV @ 0x003d88c8)
 class PrintCompleteDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8768, super=QDialog)
@@ -20,25 +42,9 @@ public:
     // firmwareExe .symtab: _ZN19PrintCompleteDialog23instPrintCompleteDialogE
     // @0x006a1de8 4B OBJECT GLOBAL .bss sec26.
     static PrintCompleteDialog *instPrintCompleteDialog;
-    // Members: QDialog base 0x14B; ctor @0xd1684 new(24) then
-    // str [this,#20] -> ui at +0x14; Ui::setupUi @0xd18dc stores six
-    // pointers at ui+0/+4/+8/+0xc/+0x10/+0x14. Names/types from
-    // setObjectName strings in setupUi (store [r4,#off] immediately
-    // before QObject::setObjectName): widget@+0x0 (QWidget ctor PLT
-    // 0x313e8, "widget" @0x39e884), title@+0x4 (QLabel ctor PLT
-    // 0x30cd8, "title" @0x398a84), close@+0x8 (QToolButton ctor PLT
-    // 0x2efc8, "close" @0x39c19c), confirm@+0xc (QToolButton,
-    // "confirm" @0x3a9468), label@+0x10 (QLabel, "label" @0x39ed8c),
-    // next@+0x14 (QToolButton, "next" @0x3aa074).
-    struct Ui {
-        QWidget *widget;     // +0x00 "widget"
-        QLabel *title;       // +0x04 "title" (QLabel ctor @0xd1a36)
-        QToolButton *close;  // +0x08 "close" (QToolButton ctor @0xd1b0e)
-        QToolButton *confirm; // +0x0c "confirm"
-        QLabel *label;       // +0x10 "label" (QLabel ctor @0xd1c58)
-        QToolButton *next;   // +0x14 "next"
-    };
-    Ui *ui; // +0x14
+    // Sole derived member: ctor @0xd1684 new(24) then
+    // str [this,#20] -> ui at +0x14 (QDialog head 0x14).
+    Ui_PrintCompleteDialog *ui; // +0x14
     void on_confirm_clicked();
     void on_next_clicked();
     void on_close_clicked();
@@ -147,5 +153,9 @@ public:
     // 0x00269a94 (48 B) _ZN19PrintCompleteDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   PrintCompleteDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+typedef char printcomplete_assert_ui_size[(sizeof(Ui_PrintCompleteDialog) == 0x18) ? 1 : -1];
+typedef char printcomplete_assert_ui[(__builtin_offsetof(PrintCompleteDialog, ui) == 0x14) ? 1 : -1];
+typedef char printcomplete_assert_size[(sizeof(PrintCompleteDialog) == 0x18) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_PRINTCOMPLETEDIALOG_H

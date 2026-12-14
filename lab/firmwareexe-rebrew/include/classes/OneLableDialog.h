@@ -7,6 +7,21 @@
 #include <QtGui/QLabel>
 #include <QtGui/QWidget>
 
+#include <stddef.h>
+
+// Stock ui type has no Ui_*::setupUi symbol: setupUi is inlined
+// in ctor @0xe4acc (new 8B, widget@+0x00, label@+0x04;
+// setLabelText @0xe48e0 ldr [ui,#4]). ff_batch7_ui.cpp UiLabel4 /
+// ff_batch11_mainwindow.cpp UiLabel4_OneLable are offset-identical
+// local views; this global Ui_OneLableDialog spelling mirrors the
+// Ui_<Class> convention of DelayDialog/PrintCompleteDialog/
+// TestQrencode above without claiming a separate setupUi symbol.
+class Ui_OneLableDialog {
+public:
+    QWidget *widget; // +0x00 "widget"
+    QLabel *label;   // +0x04 "label"
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d9650) & vtable (_ZTV @ 0x003d9660)
 class OneLableDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d95e0, super=QDialog)
@@ -20,15 +35,11 @@ public:
     // firmwareExe .symtab: _ZN14OneLableDialog18instOneLableDialogE
     // @0x006a1e34 4B OBJECT GLOBAL .bss sec26.
     static OneLableDialog *instOneLableDialog;
-    // Members: QDialog base 0x14B; ctor @0xe4acc new(8) then
-    // str [this,#20] -> ui at +0x14. Ui slots (inlined setupUi in
-    // ctor @0xe4acc; ff_batch7_ui.cpp UiLabel4): widget@+0, label@+4
-    // (setLabelText @0xe48e0 ldr [ui,#4]).
-    struct Ui {
-        QWidget *widget; // +0x00 "widget"
-        QLabel *label;   // +0x04 "label"
-    };
-    Ui *ui; // +0x14
+    // Sole derived member before QString message @+0x18 (ctor
+    // @0xe4acc new(8) then str [this,#20] -> ui at +0x14;
+    // ff_batch11_mainwindow.cpp canonical m_message spelling).
+    Ui_OneLableDialog *ui; // +0x14
+    QString m_message;     // +0x18 (ctor arg stored, shared_null init @0xe4b00)
     void setLabelText(QString text);
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0026a244: OneLableDialog::metaObject() const
@@ -115,5 +126,10 @@ public:
     // 0x0026a284 (4 B) _ZN14OneLableDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   OneLableDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+typedef char onelable_assert_ui_size[(sizeof(Ui_OneLableDialog) == 0x08) ? 1 : -1];
+typedef char onelable_assert_ui[(__builtin_offsetof(OneLableDialog, ui) == 0x14) ? 1 : -1];
+typedef char onelable_assert_msg[(__builtin_offsetof(OneLableDialog, m_message) == 0x18) ? 1 : -1];
+typedef char onelable_assert_size[(sizeof(OneLableDialog) == 0x1c) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_ONELABLEDIALOG_H

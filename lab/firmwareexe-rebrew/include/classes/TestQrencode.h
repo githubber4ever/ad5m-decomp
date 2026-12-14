@@ -6,6 +6,20 @@
 #include <QtGui/QLabel>
 #include <QtGui/QWidget>
 
+#include <stddef.h>
+
+// Stock ui type is global Ui_TestQrencode
+// (_ZN15Ui_TestQrencode7setupUiEP7QDialog @0x234ea0 WEAK, 8B):
+// widget@+0x00 (QWidget ctor PLT 0x313e8, "widget" @0x39e884,
+// str [r4,#0] @0x234f68), labelQrencode@+0x04 (QLabel ctor PLT
+// 0x30cd8, "labelQrencode" @0x3bfd28, str [r4,#4] @0x235008).
+class Ui_TestQrencode {
+public:
+    QWidget *widget;      // +0x00 "widget"
+    QLabel *labelQrencode; // +0x04 "labelQrencode"
+    void setupUi(QDialog *);
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e5fac) & vtable (_ZTV @ 0x003e5fb8)
 class TestQrencode : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5f40, super=QDialog)
@@ -19,17 +33,10 @@ public:
     // firmwareExe .symtab: _ZN12TestQrencode16instTestQrencodeE
     // @0x006a24c0 4B OBJECT GLOBAL .bss sec26.
     static TestQrencode *instTestQrencode;
-    // Members: QDialog base 0x14B; ctor @0x2348c0 new(8) then
-    // str [this,#20] -> ui at +0x14 (str r0,[r5,#20] @0x2348e6).
-    // Ui::TestQrencode::setupUi @0x234ea0 stores widget@+0
-    // (QWidget ctor PLT 0x313e8, "widget" @0x39e884, str [r4,#0]
-    // @0x234f68) and labelQrencode@+4 (QLabel ctor PLT 0x30cd8,
-    // "labelQrencode" @0x3bfd28, str [r4,#4] @0x235008).
-    struct Ui {
-        QWidget *widget;      // +0x00 "widget"
-        QLabel *labelQrencode; // +0x04 "labelQrencode"
-    };
-    Ui *ui; // +0x14
+    // Sole derived member: ctor @0x2348c0 new(8) then
+    // str [this,#20] -> ui at +0x14 (str r0,[r5,#20] @0x2348e6;
+    // QDialog head 0x14).
+    Ui_TestQrencode *ui; // +0x14
     // --- Virtual table slots ---
     // slot[ 0] @ 0x002716d0: TestQrencode::metaObject() const
     // slot[ 1] @ 0x002716e4: TestQrencode::qt_metacast(char const*)
@@ -113,5 +120,9 @@ public:
     // 0x00271710 (4 B) _ZN12TestQrencode11qt_metacallEN11QMetaObject4CallEiPPv
     //   TestQrencode::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+typedef char testqrencode_assert_ui_size[(sizeof(Ui_TestQrencode) == 0x08) ? 1 : -1];
+typedef char testqrencode_assert_ui[(__builtin_offsetof(TestQrencode, ui) == 0x14) ? 1 : -1];
+typedef char testqrencode_assert_size[(sizeof(TestQrencode) == 0x18) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_TESTQRENCODE_H

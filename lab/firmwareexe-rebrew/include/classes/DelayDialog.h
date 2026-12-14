@@ -8,6 +8,22 @@
 #include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 
+#include <stddef.h>
+
+// Stock ui type is global Ui_DelayDialog
+// (_ZN14Ui_DelayDialog7setupUiEP7QDialog @0x18bf3c WEAK, 16B:
+// widget@+0x00, close@+0x04, confirm@+0x08, label@+0x0c);
+// ff_batch9_moc06.cpp UiDelayDialog / ff_batch7_ui.cpp UiLabel12
+// are offset-identical local views.
+class Ui_DelayDialog {
+public:
+    QWidget *widget;      // +0x00 "widget"
+    QToolButton *close;   // +0x04 "close"
+    QToolButton *confirm; // +0x08 "confirm"
+    QLabel *label;        // +0x0c "label"
+    void setupUi(QDialog *);
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e06d4) & vtable (_ZTV @ 0x003e06e0)
 class DelayDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e05f8, super=QDialog)
@@ -22,18 +38,9 @@ public:
     // @0x006a2200 4B OBJECT GLOBAL .bss sec26 (def in
     // ff_batch9_moc06.cpp DelayDialog::instDelayDialog).
     static DelayDialog *instDelayDialog;
-    // Members: QDialog base is 0x14B; ctor @0x18bce0 new(16) then
-    // str [this,#20] -> ui at +0x14. Ui::DelayDialog::setupUi
-    // @0x18bf3c stores widget@+0/QToolButton close@+4/confirm@+8/
-    // QLabel label@+0xc (setLabelText @0x18b8b0 ldr [ui,#0xc]);
-    // ff_batch9_moc06.cpp UiDelayDialog / ff_batch7_ui.cpp UiLabel12.
-    struct Ui {
-        QWidget *widget;      // +0x00 "widget"
-        QToolButton *close;   // +0x04 "close"
-        QToolButton *confirm; // +0x08 "confirm"
-        QLabel *label;        // +0x0c "label"
-    };
-    Ui *ui; // +0x14
+    // Sole derived member: ctor @0x18bce0 new(16) then
+    // str [this,#20] @0x18bd02 -> ui at +0x14 (QDialog head 0x14).
+    Ui_DelayDialog *ui; // +0x14
     void setLabelText(QString text);
     void on_close_clicked();
     void on_confirm_clicked();
@@ -136,5 +143,9 @@ public:
     // 0x0026d380 (38 B) _ZN11DelayDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   DelayDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+typedef char delay_assert_ui_size[(sizeof(Ui_DelayDialog) == 0x10) ? 1 : -1];
+typedef char delay_assert_ui[(__builtin_offsetof(DelayDialog, ui) == 0x14) ? 1 : -1];
+typedef char delay_assert_size[(sizeof(DelayDialog) == 0x18) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_DELAYDIALOG_H
