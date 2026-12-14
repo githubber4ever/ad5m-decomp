@@ -825,12 +825,16 @@ def main(argv: list[str] | None = None) -> int:
         rootfs=args.rootfs,
         udisk=args.udisk,
     )
-    print(
-        f"Wrote {args.output} ({asm_report['size_bytes']:,} B logical, "
-        f"{asm_report['allocated_bytes'] / (1024 * 1024):.1f} MiB allocated on disk)"
-    )
+    if not args.json:
+        print(
+            f"Wrote {args.output} ({asm_report['size_bytes']:,} B logical, "
+            f"{asm_report['allocated_bytes'] / (1024 * 1024):.1f} MiB allocated on disk)"
+        )
 
-    if not args.no_verify:
+    if args.no_verify:
+        if args.json:
+            print(json.dumps(asm_report, indent=2))
+    else:
         ver_report = verify_disk_image(args.output)
         if args.json:
             print(json.dumps(ver_report, indent=2))
