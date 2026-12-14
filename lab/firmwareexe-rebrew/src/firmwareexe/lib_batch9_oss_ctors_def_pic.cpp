@@ -6,8 +6,8 @@
 // Class declarations grouped by base (OssResult/OssObjectResult bases
 // first, complete for derived Result classes); ctor definitions
 // below are in strict VA order. Same flags for all 55 bound rows
-// (56 ADDRESS anchors; OssRequest(string,string) @0x002dc108 is
-// defined below but has no metadata row, SKIPPED until bound;
+// (55 ADDRESS anchors; OssRequest(string,string) @0x002dc108 is
+// defined below but has no metadata row, so unanchored until bound;
 // its body matches RELOC under these flags);
 // copy/move ctor TUs stay separate (different shape).
 // Copy/move ctors are separate TUs (*_cm*, *_cm_pic) with different shapes
@@ -80,8 +80,8 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS10OssRequestC1Ev
 AlibabaCloud::OSS::OssRequest::OssRequest() {}
 
-// ADDRESS: FIRMWAREEXE 0x002dc108
-// SYMBOL: _ZN12AlibabaCloud3OSS10OssRequestC1ERKSsS3_
+// OssRequest(string,string) @0x002dc108: no rebrew-functions.toml row,
+// so no ADDRESS anchor (anchoring yields Invalid SIZE: 0 / SKIP).
 AlibabaCloud::OSS::OssRequest::OssRequest(const std::string &bucket, const std::string &key)
     : m_bucket(bucket), m_key(key) {}
 

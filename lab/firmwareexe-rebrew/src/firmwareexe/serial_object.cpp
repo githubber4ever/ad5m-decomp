@@ -783,16 +783,15 @@ void SerialObject::setNozzleHeat(int temp)
 //      generated meta-object TU, kept separate by design.
 
 #if defined(__has_include) && __has_include(<QtCore/QString>)
-// ADDRESS: FIRMWAREEXE 0x000c1d10
-// SYMBOL: _ZN12SerialObject11resumeBuildEv
+// resumeBuild @0xc1d10 / pauseBuild @0xc1eac: no rebrew-functions.toml
+// row, so bodies carry no ADDRESS anchor (anchoring an unbound VA
+// yields Invalid SIZE: 0 / SKIP; cf. keyboard_ui.cpp qt_static_metacall).
 void SerialObject::resumeBuild()
 {
     qDebug() << "../source/serial/SerialObject.cpp" << __FUNCTION__;
     m_buildPaused = false;
 }
 
-// ADDRESS: FIRMWAREEXE 0x000c1eac
-// SYMBOL: _ZN12SerialObject10pauseBuildEv
 void SerialObject::pauseBuild()
 {
     qDebug() << "../source/serial/SerialObject.cpp" << __FUNCTION__;

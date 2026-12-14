@@ -205,8 +205,8 @@ public:
 // 0x001df3b8 nextFailBackoffMs; VA order)
 // ================================================================
 
-// ADDRESS: FIRMWAREEXE 0x001dee90
-// SYMBOL: _ZN19GlobalDomainManager10getDomainsEv
+// getDomains @0x001dee90: no rebrew-functions.toml row, so no ADDRESS
+// anchor (anchoring an unbound VA yields Invalid SIZE: 0 / SKIP).
 region_domains GlobalDomainManager::getDomains()
 {
     QMutexLocker locker(&m_mutex);
@@ -248,8 +248,7 @@ uint64_t GlobalDomainManager::nextFailBackoffMs()
     return delay;
 }
 
-// ADDRESS: FIRMWAREEXE 0x001df960
-// SYMBOL: _ZN19GlobalDomainManager4stopEv
+// stop @0x001df960: no rebrew-functions.toml row, so no ADDRESS anchor.
 void GlobalDomainManager::stop()
 {
     pthread_t th = m_thread;
