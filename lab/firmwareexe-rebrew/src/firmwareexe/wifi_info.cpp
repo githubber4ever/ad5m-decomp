@@ -7,8 +7,9 @@
 // rebrew-functions.toml flag sets): this file binds the 14
 // scalar setters/getters 0x000dc4a8..0x000dc4e8 under stub-Qt
 // flags (no -ffunction-sections); the QString-accessor tail
-// (ctor/dtor, ssid/password/identity/connect,
-// 0x000dc4ec..0x000dc534) stays in ff_batch11_print_wifi.cpp
+// (ctors 0x000dc23c/0x000dc334, dtor 0x000dc430,
+// ssid/password/identity/connect 0x000dc4ec..0x000dc54c,
+// operator= 0x000dc54c) stays in ff_batch11_print_wifi.cpp
 // under real Qt headers + -ffunction-sections. Merging across
 // those flag sets would break codegen, so fragmentation here
 // is flag-driven, not accidental; see consolidation note below.
@@ -27,8 +28,9 @@
 // -- identical field order/types in ff_batch8_settings_ui.cpp /
 // ff_batch11_print_wifi.cpp WifiInfo declarations; member names here
 // match both sibling TUs exactly (no pad/unk members in this class).
-// Consolidation boundary: ctor/dtor and QString getters
-// ssid/password/identity/connect 0x000dc4ec..0x000dc534 stay in
+// Consolidation boundary: ctors (0x000dc23c/0x000dc334), dtor
+// (0x000dc430), QString getters ssid/password/identity/connect
+// (0x000dc4ec..0x000dc54c) and operator= (0x000dc54c) stay in
 // ff_batch11_print_wifi.cpp (-ffunction-sections, real Qt headers);
 // flag sets differ from this stub-Qt TU, so no merge, and no shared
 // header is introduced here (scoped lane owns only this TU; sibling

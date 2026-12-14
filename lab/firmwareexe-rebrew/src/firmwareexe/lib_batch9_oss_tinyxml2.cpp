@@ -47,9 +47,14 @@ class XMLVisitor;
 // third_party/aliyun-oss-cpp-sdk/sdk/src/external/tinyxml2).
 // Attribution: all 29 bodies are LIBRARY, never FUNCTION/GAME.
 // Toml rows 0x0034a7e4/0x0034a930/0x0034aa30 are sourceless match-lib
-// duplicates (kind=LIBRARY, no file=): rebind to this file via
+// duplicates (kind=LIBRARY, no file=): their bodies live here
+// (RELOC-verified, cf. // SYMBOL: lines below), but plain
 // `rebrew source binding rebind <va> src/firmwareexe/lib_batch9_oss_tinyxml2.cpp`
-// so `rebrew source register`/`verify <file>` count them here.
+// currently fails (`must compile one unambiguous definition` /
+// `outside the target/shared source discovery roots`), and plain
+// `source register` aborts on the name mismatch; rebind only via a
+// reviewed binding with the stock mangled symbol, never by
+// hand-editing the toml.
 // Class decls hoisted
 // above; bodies in VA order: StrPair 0x00349ff0, XMLUtil
 // 0x0034a79c..0x0034a9f4, XMLComment 0x0034b6a8..0x0034b6d4,
