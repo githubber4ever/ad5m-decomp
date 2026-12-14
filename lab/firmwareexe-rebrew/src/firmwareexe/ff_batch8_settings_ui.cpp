@@ -87,7 +87,7 @@ public:
     // (address point): metaObject, qt_metacast, qt_metacall, ~QObject D1,
     // D0, then event/eventFilter/timerEvent/childEvent/customEvent/
     // connectNotify/disconnectNotify/devType, with (QDialog::)setVisible
-    // at vptr+0x34 (slot 13). Declaring ~QObject first (previous stub)
+    // at vptr+0x3c (slot 13). Declaring ~QObject first (previous stub)
     // put qt_metacall/setVisible callers at the right offsets by luck
     // (13 slots either way) but with the wrong slot identities.
     virtual const QMetaObject *metaObject() const;
@@ -128,8 +128,17 @@ public:
 
 class QWidget : public QObject {
 public:
-    // Slots 5..12 in the binary tables above; setVisible stays slot 13
-    // (vptr+0x34), matching _ZN7QDialog10setVisibleEb in _ZTV10NetworkEth.
+    // Slots 5..12 in the binary tables above (PLT-resolvable in
+    // _ZTV10NetworkEth @0x3da930, 264B: slot5 _ZN7QWidget5eventEP6QEvent
+    // @0x2f33c, slot6 _ZN7QDialog11eventFilterEP7QObjectP6QEvent
+    // @0x31f34, slot7 _ZN7QObject10timerEventEP11QTimerEvent @0x2f490,
+    // slot8 _ZN7QObject10childEventEP11QChildEvent @0x2f04c, slot9
+    // _ZN7QObject11customEventEP6QEvent @0x2f728, slot10
+    // _ZN7QObject13connectNotifyEPKc @0x2fe9c, slot11
+    // _ZN7QObject16disconnectNotifyEPKc @0x31cc8, slot12
+    // _ZNK7QWidget7devTypeEv @0x2f668); setVisible is slot 13
+    // at vptr+0x3c (not +0x34), matching _ZN7QDialog10setVisibleEb
+    // @0x31c1c in _ZTV10NetworkEth slot13 word.
     virtual bool event(void *e);
     virtual bool eventFilter(QObject *watched, void *event);
     virtual void timerEvent(void *e);
@@ -138,7 +147,7 @@ public:
     virtual void connectNotify(const char *signal);
     virtual void disconnectNotify(const char *signal);
     virtual int devType() const;
-    virtual void setVisible(bool visible); // vptr +0x34
+    virtual void setVisible(bool visible); // vptr +0x3c (slot 13)
     bool close();
     void update();
     void move(const QPoint &pt);
@@ -152,7 +161,7 @@ public:
     // _ZTV24CloudDecompressingDialog) is _ZN7QDialog10setVisibleEb
     // (0x31c1c), not QWidget's (0x30cb4, seen in _ZTV10MainWindow via
     // QMainWindow). Redeclaring the override keeps the stub faithful
-    // to that evidence; the vptr+0x34 call offset is unchanged.
+    // to that evidence; the vptr+0x3c call offset is unchanged.
     virtual void setVisible(bool visible);
 };
 

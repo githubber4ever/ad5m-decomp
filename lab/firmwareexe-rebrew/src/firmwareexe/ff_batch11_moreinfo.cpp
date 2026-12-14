@@ -42,8 +42,11 @@
 // Moc bodies stay in moc_*.cpp TUs. Never merge -O0 ffsdk/OSS TUs.
 
 // Stock moreInfo.cpp/machineInfo.cpp each own a file-local ICON_PATH
-// (_ZL9ICON_PATH, 4B in .bss; 173 such copies in .symtab, no global
-// _Z9ICON_PATH). Keep this TU's copy file-local too, not extern.
+// (_ZL9ICON_PATH, 4B in .bss sec26; 173 such copies in .symtab, no global
+// _Z9ICON_PATH). QString stub is one pointer (4B), so the type/size
+// agree -- stock copy initialised from ":/res/icon/" by each TU's
+// _GLOBAL__sub_I (QString rep pointer in .bss). Keep this TU's copy
+// file-local too, not extern.
 static QString ICON_PATH;
 
 enum APIType {
@@ -251,9 +254,16 @@ struct MoreInfo {
 
 } // namespace Ui
 
-// Stock base is QDialog: _ZTI8MoreInfo -> _ZTI7QDialog, staticMetaObject
-// (0x3d6218) super = _ZN7QDialog16staticMetaObjectE, qt_metacall PLT ->
-// QDialog::qt_metacall, 100 methods / 1 signal in qt_meta_data_MoreInfo.
+// Stock base is QDialog: _ZTI8MoreInfo @0x3d727c (12B .rodata) ->
+// _ZTI7QDialog @0x6a17f0, _ZTV8MoreInfo @0x3d7288 (264B .rodata; slots
+// 0-4 metaObject/qt_metacast/qt_metacall/D1/D0, slot13 QDialog::
+// setVisible), staticMetaObject _ZN8MoreInfo16staticMetaObjectE
+// @0x3d6218 (16B .rodata: {super _ZN7QDialog16staticMetaObjectE
+// @0x6a14c8, stringdata _ZL27qt_meta_stringdata_MoreInfo @0x3d6228
+// (2108B), data _ZL21qt_meta_data_MoreInfo @0x3d6a64 (2060B: header
+// word4 methodCount=100, word13 signalCount=1; method0 flags 0x05
+// signal sig_pidComplete, rest 0x08 slots)}), qt_metacall PLT ->
+// QDialog::qt_metacall.
 class MoreInfo : public QDialog {
 public:
     Ui::MoreInfo *ui;         // 0x14
@@ -471,10 +481,17 @@ struct MachineInfo {
 };
 } // namespace Ui
 
-// Stock base is QDialog: _ZTI11MachineInfo -> _ZTI7QDialog, staticMetaObject
-// super = _ZN7QDialog16staticMetaObjectE (same evidence as MoreInfo).
-// qt_meta_data_MachineInfo @0x3e2404: 84 methods, 5 signals (indices
-// 0-4 declared below; bodies live in the moc TU, none called here).
+// Stock base is QDialog: _ZTI11MachineInfo @0x3e2ae0 (12B .rodata) ->
+// _ZTI7QDialog @0x6a17f0, _ZTV11MachineInfo @0x3e2af0 (264B .rodata),
+// staticMetaObject _ZN11MachineInfo16staticMetaObjectE @0x3e1c28
+// (16B .rodata: {super _ZN7QDialog16staticMetaObjectE @0x6a14c8,
+// stringdata _ZL30qt_meta_stringdata_MachineInfo @0x3e1c38 (1996B),
+// data _ZL24qt_meta_data_MachineInfo @0x3e2404 (1740B)}).
+// qt_meta_data_MachineInfo header: word4 methodCount=84, word5
+// methodsOffset=14, word13 signalCount=5 (method flags 0x05 for
+// indices 0-4 sig_copySuccessful/sig_copyFailed/sig_uploadSuccessful/
+// sig_uploadFailed/translationLabel, 0x08 slots from index 5;
+// indices 0-4 declared below, bodies in moc TU, none called here).
 class MachineInfo : public QDialog {
 public:
     Ui::MachineInfo *ui;      // 0x14
