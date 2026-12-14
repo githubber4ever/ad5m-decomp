@@ -77,7 +77,9 @@ typedef struct {
     uint8_t opaque0[0x94]; /* +0x00..0x93, not traversed in this TU */
     void *c;               /* +0x94 MQTTClient* (closeSession) */
 } MQTTClientSession;
+#if __SIZEOF_POINTER__ == 4 /* ARM32 stock layout; 64-bit host syntax checks differ */
 typedef char MQTTClientSession_size_must_be_0x98[sizeof(MQTTClientSession) == 0x98 ? 1 : -1];
+#endif
 
 extern void Log_setTraceLevel(int level);
 extern void Log_setTraceCallback(void *callback);
@@ -230,7 +232,9 @@ static struct {
     char errorBuf[30]; /* models buf.11032 at stock base+0x68 */
 } s_asyncGlobals;
 /* 134B of modelled stock span, tail-padded to 136 by 4B alignment. */
+#if __SIZEOF_POINTER__ == 4 /* ARM32 stock layout; 64-bit host syntax checks differ */
 typedef char s_asyncGlobals_size_must_be_0x88[sizeof(s_asyncGlobals) == 0x88 ? 1 : -1];
+#endif
 
 extern void Log(int level, int trace, const char *format, ...);
 
