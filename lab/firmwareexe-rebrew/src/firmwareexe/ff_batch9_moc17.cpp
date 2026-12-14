@@ -10,8 +10,36 @@
 // file= entries in rebrew-functions.toml (outside this lane's
 // writable scope). Keep separated from Home app bodies (moc/app
 // stub vtables differ).
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as ff_batch9_moc02.cpp/ff_batch9_moc10.cpp/
+// moc_serial_object.cpp); stub fallback preserves EXACT/RELOC
+// matches under the default no-Qt cflags recorded in
+// rebrew-functions.toml. Real Q_OBJECT declares virtual
+// metaObject/qt_metacast/qt_metacall on QObject, QWidget and
+// QDialog (qobjectdefs.h), so the stub signatures match; no
+// staged Qt tree exists in this worktree (build/upstream-libs
+// absent, third_party/qt empty), so the stub arm is what the
+// recorded cflags select.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#else
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order.
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
 };
 // Real chain (Qt 4.8.6): _ZTI4Home base == _ZTI7QDialog (0x006a17f0, COPY);
 // _ZTV4Home (264B) slots after header: metaObject, qt_metacast,
@@ -36,6 +64,7 @@ public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#endif
 
 class Home : public QDialog {
 public:
@@ -47,7 +76,7 @@ public:
     void on_infoAdm_clicked();
     void on_platform_clicked();
     void on_extruderL_clicked();
-    void getTempValue(int);
+    void getTempValue(int value); // param name "value" @stringdata+163
     void on_platformAdm_clicked();
     void on_extruderAdm_clicked();
     void on_fileList_clicked();

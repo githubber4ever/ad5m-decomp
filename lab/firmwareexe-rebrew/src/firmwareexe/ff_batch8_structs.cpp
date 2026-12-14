@@ -77,8 +77,19 @@ PrinterInfo::PrinterInfo() {}
 // +0x60, curTemps +0x64, targetTemps +0x6c, platformCurTemp +0x74,
 // platformTargetTemp +0x78, downloadProgress +0x7c, estimateTime
 // +0x80, estimateLengthRight +0x84, estimateLengthLeft +0x88).
-// CurTemps/TargetTemps/Platform*/DownloadProgress/Estimate* JSON
-// values are int-as-double in status2json. Types/offsets unchanged.
+// Binary-verified 2026-12-13: status2json loads "PrinterName" key
+// @0x616f4c from PrinterStatus+0x1c (add.w r2,r3,#28 @0x2c8858),
+// "RegistrationCode" @0x616f38 from +0x20 (@0x2c8896), int loads
+// Door +0x34 @0x2c89cc, Filament +0x38, PrintProgress +0x5c
+// @0x2c8c3c, Duration +0x60, PlatformCurTemp +0x74 int-Value,
+// PlatformTargetTemp +0x78 int, DownloadProgress +0x7c /
+// EstimateTime +0x80 / Right +0x84 / Left +0x88 int-as-double
+// (ldr.w + __aeabi_i2d + Value(double)), CurTemps array built at
+// stack+0x60 / TargetTemps at stack+0x48 assigned as arrays.
+// ff_batch9_struct_dtors2.cpp StatusDetail swaps s0/s1
+// (registrationCode @+0x00, printerName @+0x04) against this
+// evidence; that TU is outside this lane's writable scope, do
+// not copy its spelling. Types/offsets here unchanged.
 struct StatusDetail {
     std::string printerName;       // +0x00
     std::string registrationCode;  // +0x04
