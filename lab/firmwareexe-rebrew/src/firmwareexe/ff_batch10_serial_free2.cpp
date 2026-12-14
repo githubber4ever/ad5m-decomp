@@ -139,19 +139,33 @@ enum QtMsgType {
     QtFatalMsg = 3
 };
 
-// Qt 4.8.6 qdebug.h: Stream { QTextStream ts; QString buffer; int ref;
-// QtMsgType type; bool space; bool message_output; } *stream; — only
-// the pointer is accessed in this TU, spelling matches upstream
-// (void* was layout-identical but typed opaque).
+// Qt 4.8.6 qdebug.h Stream: QTextStream ts (sole member
+// QScopedPointer<QTextStreamPrivate> d_ptr, 4B); QString buffer
+// (sole member Data *d, 4B); int ref; QtMsgType type; bool space;
+// bool message_output. Only this pointer is accessed here, so the
+// upstream-typed spellings are layout-identical (void* was opaque).
+class QTextStreamPrivate;
+class QTextStream {
+    QTextStreamPrivate *d_ptr; // +0x00 (4B, qtextstream.h:261)
+public:
+    QTextStream();
+    ~QTextStream();
+};
+class QString {
+    struct Data *d; // +0x00 (4B, qstring.h:618)
+public:
+    QString();
+    ~QString();
+};
 class QDebug {
 public:
     struct Stream {
-        void *ts;
-        void *buffer;
-        int ref;
-        QtMsgType type;
-        bool space;
-        bool message_output;
+        QTextStream ts;     // +0x00 (4B)
+        QString buffer;     // +0x04 (4B)
+        int ref;            // +0x08
+        QtMsgType type;     // +0x0c
+        bool space;         // +0x10
+        bool message_output; // +0x11
     } *stream;
     QDebug(QtMsgType t);
     ~QDebug();
@@ -299,15 +313,20 @@ static inline int qRound(float d)
 // Binary: _ZTI11QrencodeApp base is _ZTI7QWidget (0x6a1188) and
 // _ZTV11QrencodeApp is 252B (ff_batch9_polish.cpp, ff_batch7_ui2.cpp),
 // i.e. QWidget-derived, not standalone. convertToGrayImage does not
-// touch `this`, so the base cannot alter its codegen. The 0x14 pad
-// is the QWidget head (QObject 8B + QWidget members to +0x14 where
+// touch `this`, so the base cannot alter its codegen. The 0x14 head
+// is spelled as the Qt 4.8.6 QObject (vptr + QObjectData *d_ptr,
+// 8B) + QWidget head to first derived member +0x14 (where
 // ff_batch7_ui2.cpp/ff_batch11_mainwindow.cpp spell ui/members);
-// flat pad kept because this TU's stub QWidget has no virtuals and
-// deriving a real QWidget chain here would shift nothing this body
-// touches but risks vtable emission in this TU.
-class QWidget {
+// named vptr/d_ptr replaces the anonymous pad at identical offsets.
+class QObjectData;
+class QObject {
 public:
-    uint8_t pad[0x14]; // QWidget head -> first derived member +0x14
+    void *vptr;          // +0x00
+    QObjectData *d_ptr;  // +0x04
+};
+class QWidget : public QObject {
+public:
+    uint8_t pad[0x14 - sizeof(QObject)]; // -> first derived member +0x14
 };
 
 class QrencodeApp : public QWidget {

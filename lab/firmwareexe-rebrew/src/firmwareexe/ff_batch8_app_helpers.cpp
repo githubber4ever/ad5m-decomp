@@ -32,12 +32,15 @@
 struct QMetaObject {
     // Stock Qt 4.8.6 QMetaObject is 16B: _ZN12SetParameter16staticMetaObjectE
     // @0x3dc868 and _ZN12CameraFacade16staticMetaObjectE @0x3e5e20 are
-    // 16B OBJECT .rodata (superdata/stringdata/data/extraData); the
-    // former empty stub understated size (activate only takes ptr).
-    const QMetaObject *superdata;   // +0x00
-    const char *stringdata;         // +0x04
-    const uint32_t *data;           // +0x08
-    const void *extraData;          // +0x0c
+    // 16B OBJECT .rodata; upstream qobjectdefs.h nests the four words
+    // in private `d` (superdata/stringdata/data/extradata) — same
+    // offsets/size, named per upstream (activate only takes ptr).
+    struct {
+        const QMetaObject *superdata;   // +0x00
+        const char *stringdata;         // +0x04
+        const uint32_t *data;           // +0x08
+        const void *extradata;          // +0x0c
+    } d;
     enum Call { InvokeMetaMethod = 0 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
@@ -328,7 +331,9 @@ public:
     // +0x14 (4B), pad +0x18 (8B), vector m_queue +0x20. Kept as flat
     // bytes here (this TU has no QString/QList types); +0x20 vector
     // is the only member getQueueListFile @0x00068688 touches.
-    uint8_t head[0x20]; // +0x00..0x1f (QDialog + m_selectedList + pad)
+    uint8_t pad_head[0x14];        // +0x00..0x13 QDialog head
+    void *m_selectedList;          // +0x14 QList<QString> d-ptr (4B)
+    uint8_t pad_18[0x08];          // +0x18..0x1f
     std::vector<ffsdk::FileInfo> m_queue; // +0x20 (canonical name per ff_batch11_print_wifi.cpp)
     void getQueueListFile(std::vector<ffsdk::FileInfo> &out);
 };

@@ -339,9 +339,12 @@ public:
     // Base is typed (was pad0[0x10]): sizeof(CommServer)==0x10
     // here (vptr/m_mode/m_mutex/m_listener, no vtable emitted),
     // so +0x10/+0x14/+0x18/+0x1c/+0x20 offsets are unchanged.
+    // +0x14 is m_bufSize per ff_batch9_o0_sdk2.cpp (ctor arg stored
+    // at 0x278f7c used as receive buffer size at 0x279660, never as
+    // timeout; was misnamed m_timeout here, rename is offset-safe).
     bool m_flag;     // +0x10
     uint8_t pad10[0x03];
-    int m_timeout;   // +0x14 (ff_batch10_o0_sdk.cpp: m_bufSize)
+    int m_bufSize;   // +0x14
     std::string m_ip; // +0x18
     unsigned int m_port; // +0x1c
     int m_backlog;   // +0x20 (setMaxConnection/maxConnection slot)
@@ -379,9 +382,12 @@ uint32_t ffsdk::NetworkServer::crc32(const char *data, int len)
 
 class NetworkSocket {
 public:
+    // Canonical per ff_batch8_ffsdk.cpp/ff_batch10_o0_sdk.cpp:
+    // ctor @0x27aab0 stores 1@+0x00, fd@+0x04, new Mutex@+0x08.
     bool m_valid;      // +0x00
     uint8_t pad0[0x03];
     int m_socketFd;    // +0x04
+    Mutex *m_mutex;    // +0x08 (not accessed in this TU)
 
     int socketFd() const;
     bool isValid() const;
