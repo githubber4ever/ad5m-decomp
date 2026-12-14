@@ -91,6 +91,12 @@ class QLabel : public QWidget {};
 // _ZTI11MachineInfo/_ZTI8MoreInfo -> _ZTI7QDialog). Empty stub here:
 // adds no data members, so ui/m_backTimer offsets below are unchanged.
 class QDialog : public QWidget {};
+// Stock MainWindow base is QMainWindow: _ZTI10MainWindow @0x3d47fc
+// (12B .rodata sec15) base slot -> _ZTI11QMainWindow @0x6a12f8
+// (ff_batch11_mainwindow.cpp / moc_metacall.cpp canonical). Empty
+// stub: no data members or virtuals added, so MainWindow pad0
+// offsets and ui->setVisible/update() slots below are unchanged.
+class QMainWindow : public QWidget {};
 
 class QApplication : public QObject {
 public:
@@ -329,7 +335,7 @@ struct Ui_MainWindow {
     QPushButton *btnSkip44; // +0x44 (ff_batch11_mainwindow.cpp: btnSkip44 "Skip")
     QLabel *selectLan;      // +0x48 (ff_batch11_mainwindow.cpp Ui_MainWindow::selectLan, setObjectName "selectLan", QLabel ctor; was label48)
 };
-class MainWindow : public QWidget {
+class MainWindow : public QMainWindow { // _ZTI10MainWindow -> _ZTI11QMainWindow (see QMainWindow stub above)
 public:
     uint8_t pad0[0x170];
     pthread_mutex_t m_cameraMutex; // +0x174 (24B -> 0x18c; ff_batch10_ui_core.cpp m_cameraMutex)

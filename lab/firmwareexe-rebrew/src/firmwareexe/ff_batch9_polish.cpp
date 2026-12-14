@@ -23,6 +23,17 @@ extern "C" void bzero(void *s, unsigned long n);
 // ---- Shared stubs, used by every cluster below (declared once) ----
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 QMetaObject is 16B on ARM32 (qobjectdefs.h: {superdata,
+    // stringdata, data, extradata}); every first-party
+    // staticMetaObject is 16B OBJECT GLOBAL in .rodata sec15
+    // (e.g. _ZN11MqttManager16staticMetaObjectE @0x3d7398,
+    // _ZN9AppClient16staticMetaObjectE @0x3e3770). Enum-only stub
+    // was 1B. Only `const QMetaObject*` (metaObject return) and
+    // Call are used here, so codegen is unchanged.
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
 };
 
 class QObject {
@@ -54,8 +65,15 @@ public:
 };
 
 namespace ffsdk {
+// Canonical 24B (pthread_mutex_t) per _ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE
+// sz24 @0x6a189c (.bss sec26) and ff_batch9_final_o2.cpp pad[0x18] /
+// ff_batch7_extra.cpp pthread_mutex_t spellings. Memberless stub was
+// 1B, understating sizeof(Config) (0x308 stock: m_mutex +0x2f0 + 0x18;
+// getInstance @0xf74ea `movw #776`). Only &m_mutex is used here, so
+// codegen is unchanged.
 class Mutex {
 public:
+    uint8_t pad[0x18];
     void lock();
     void unlock();
 };
