@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_RECOVERYPROGRESSDIALOG_H
 #define REBREW_SCAFFOLD_RECOVERYPROGRESSDIALOG_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e7498) & vtable (_ZTV @ 0x003e74a8)
 class RecoveryProgressDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7418, super=QDialog)

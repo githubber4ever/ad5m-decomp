@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_UPDATEFIRMWAREDIALOG_H
 #define REBREW_SCAFFOLD_UPDATEFIRMWAREDIALOG_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003df9d0) & vtable (_ZTV @ 0x003df9e0)
 class UpdateFirmwareDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003df8d8, super=QDialog)

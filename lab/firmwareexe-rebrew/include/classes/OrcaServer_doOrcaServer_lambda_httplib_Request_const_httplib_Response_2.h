@@ -9,7 +9,9 @@
 // per-lambda types with no vtable, only _ZTI/_ZTS (cf. #1 @0x3c6490,
 // #3 @0x3c64a0). "Response&" (EE0_) vs the EE2_ ContentReader overload
 // are distinct lambdas; #2 here is the EE0_ one per classes-rtti.json.
-class OrcaServer::doOrcaServer()::{lambda(httplib::Request const&, httplib::Response&)#2} {
+// Spelled as a valid named struct (GNU lambda closure types have no
+// source-level name; #2 above is the mangled discriminator).
+struct OrcaServer_doOrcaServer_lambda_httplib_Request_const_httplib_Response_2 {
 public:
 };
 

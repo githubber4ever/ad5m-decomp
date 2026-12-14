@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_FILAMENT_H
 #define REBREW_SCAFFOLD_FILAMENT_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d60f8) & vtable (_ZTV @ 0x003d6108)
 class Filament : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d6020, super=QDialog)

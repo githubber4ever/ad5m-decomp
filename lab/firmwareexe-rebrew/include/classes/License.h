@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_LICENSE_H
 #define REBREW_SCAFFOLD_LICENSE_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e18c8) & vtable (_ZTV @ 0x003e18d8)
 class License : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e17d0, super=QDialog)
