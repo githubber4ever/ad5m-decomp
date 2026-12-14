@@ -1,17 +1,19 @@
-// AlibabaCloud::OSS SDK accessors (47 rows defined here: 43 LIBRARY —
-// 41 bound to this TU under -O0 -std=gnu++11 -fno-exceptions,
-// note="aliyun-oss-cpp-sdk (master)", + 2 setRange rows at
-// 0x00307f74/0x00307fac defined here but sourceless in toml — no file=
-// binding, note="aliyun-oss-cpp-sdk", stored cflags -std=c++11 -O0 -fPIC
-// -fno-exceptions; both also EXACT under the bound-TU flags above, rebrew
-// test checks all 43 of those — plus 4 rows with no kind/note/file in toml:
-// Client disable/enable/isEnableRequest 0x00350bc8..0x00350c08 and
-// GeneratePresignedUrlRequest::setExpires 0x0030ade4 at the bound-TU -O0
+// AlibabaCloud::OSS SDK accessors (47 anchors defined here: 41 bound
+// LIBRARY rows under -O0 -std=gnu++11 -fno-exceptions,
+// note="aliyun-oss-cpp-sdk (master)", + 2 setRange LIBRARY rows at
+// 0x00307f74/0x00307fac with no file= binding, note="aliyun-oss-cpp-sdk",
+// stored cflags -std=c++11 -O0 -fPIC -fno-exceptions; both also EXACT
+// under the bound-TU flags above, rebrew test checks all 47 anchors —
+// plus 4 verdict-only rows with no kind/note/file/name in toml:
+// Client disable/enable/isEnableRequest 0x00350bc8..0x00350c08 (RELOC
+// 100.0) and GeneratePresignedUrlRequest::setExpires 0x0030ade4 (RELOC
+// 95.2 stored, 60/60B under the bound-TU -O0 flags) at the bound-TU -O0
 // flags (VA-ordered between DeleteObjectVersionsRequest::setRequestPayer
 // 0x00309060 and UploadPartRequest::setContentLength 0x0030b3f4 per
 // firmwareExe .symtab; formerly appended after UploadPartRequest::Body
-// 0x0030b494 out of VA order). The 4 unbound rows need a `rebrew metadata`
-// kind/note/file update (toml is not hand-edited) to count as LIBRARY.
+// 0x0030b494 out of VA order). The 4 verdict-only rows need a
+// `rebrew match-lib --apply` kind/note/file update (toml is not
+// hand-edited) to count as LIBRARY; until then they stay unbound here.
 // Cohesive single-namespace TU; definitions in firmwareExe .symtab VA order
 // (0x002d7828..0x00371950), grouped under per-class section headers below;
 // class declarations above stay grouped by owner.

@@ -15,12 +15,13 @@
 // (stock paths via `rebrew source units`: ../source/common/
 // UpdateManager.cpp, ../source/common/DownLoadFile.cpp,
 // ../source/app/appClient.cpp, ../source/app/nimManager.cpp)
-// cluster (rebrew-functions.toml: 19 rows sharing these cflags and
-// verified RELOC; `rebrew test` on this TU checks all 19 annotations
-// including 0x001dec3c GlobalDomainManager ctor. Its toml row lacks
+// cluster (rebrew-functions.toml: 19 anchors sharing these cflags and
+// verified RELOC — 18 bound FUNCTION rows + 0x001dec3c verdict-only;
+// `rebrew test` on this TU checks all 19 annotations including
+// 0x001dec3c GlobalDomainManager ctor. Its toml row lacks
 // file/kind/name fields (kept sourceless; binding it needs
 // `rebrew source register` on this file, which writes toml outside
-// this TU's scope) but is counted in `rebrew test --all` (4426 tested)).
+// this TU's scope) but is counted in `rebrew test --all`).
 // All class decls hoisted above; anchored
 // bodies emitted in VA order grouped by owning class (UpdateManager
 // 0x156640..0x158ec8, DownLoadFile 0x16beb4, AppClient
@@ -800,7 +801,8 @@ GlobalDomainManager::GlobalDomainManager(QObject *parent)
 // Sourceless helper (GlobalDomainManager::nextRandom @0x001df264, 68B stock;
 // used by calcNextRefreshMs): toml row exists (size=68, EXACT) but has no
 // file=/kind binding to this TU, so per-file rebrew test checks only the 19
-// bound rows above. Body compiles to 64B here — instruction stream identical
+// anchored rows above (18 bound FUNCTION + 0x001dec3c verdict-only).
+// Body compiles to 64B here — instruction stream identical
 // to stock except the stock TU's 4B nop.w pool-alignment pad before the
 // literal pool (adr #28 vs #24).
 uint64_t GlobalDomainManager::nextRandom()
