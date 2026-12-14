@@ -17,7 +17,13 @@
 // stub in ff_batch7_dtors.cpp, moc rows in ff_batch7_moc.cpp /
 // moc_metacall.cpp — do not merge -O0 ffsdk TUs here.
 // Cross-file rehome to a single inputcamera.cpp needs `rebrew source
-// rehome` + re-test; not done here (no binary/toolchain in worktree).
+// rehome` (writes rebrew-functions.toml) plus edits to camera_ui.cpp /
+// flashforge_ui.cpp / ff_batch7_dtors.cpp, and flag reconciliation
+// (this TU -O2 -std=gnu++11 -ffunction-sections vs plain -O2 there);
+// verified with binary+toolchain present (rebrew test --no-promote on
+// this TU: 3/3 RELOC) but not done here: destinations and toml are
+// outside this run's in-scope file list, and merging would break the
+// proven -ffunction-sections codegen. Keep this class-owned TU as-is.
 // Return types: int here is binary-proven (setSnapshotDir -1 path
 // mov.w r0,#-1 @0x21e098, success movs r0,#0 @0x21e020; same pattern
 // 0x21dd1a/0x21ddfe in the other two). camera_ui.cpp previously

@@ -15,15 +15,21 @@
 // in moc_metacall.cpp). Flag split per rebrew-functions.toml: the
 // five D1Ev rows are -O2 -std=gnu++11 (no -ffunction-sections);
 // 0x00270040 alone adds -ffunction-sections. Bodies
-// unchanged, VA order preserved. GDM qt_static stays here (not
-// moc_metacall.cpp) until rebind can discover .cpp sources; see
-// ff_batch10_net_cloud.cpp header. Do not merge -O0 TUs.
+// unchanged, VA order preserved. GDM qt_static stays here: its toml
+// row (0x00270040, -O2 -std=gnu++11 -ffunction-sections) has no
+// file=/name= binding (rebrew source rehome: no function row), so it
+// cannot be rehomed by VA, and moc_metacall.cpp rows are plain -O2
+// (flag-incompatible). Verified: rebrew test --no-promote here 6/6
+// RELOC. See ff_batch10_net_cloud.cpp header. Do not merge -O0 TUs.
 // TU boundary (consolidation review): cohesive D1Ev owning-dtor TU
 // (5 toml file= rows + 0x00270040 verified via ADDRESS below;
 // flags per split above, VA order per comment above). Sections:
 // Serial/QtLog, ffupserver CheckParam/DownloadParam, OrcaMulticast,
 // GlobalDomainManager qt_static_metacall. Do not split per-class or
-// merge -O0 SDK TUs; cross-file rehome needs rebrew source rehome.
+// merge -O0 SDK TUs; cross-file rehome needs rebrew source rehome
+// (toml + destination TUs out of this run's scope; companions in
+// ff_batch10_serial_qtlog.cpp are -ffunction-sections, in
+// ff_batch8_structs.cpp are -O0, in ff_batch7_*.cpp plain -O2).
 struct QMetaObject {
     // Qt 4.8.6 QMetaObject is 16B in stock (every
     // _ZN<Class>16staticMetaObjectE in firmwareExe .symtab is OBJECT

@@ -11,7 +11,10 @@
 // Explicit-instantiation tail below emits them; anchor comments live
 // in rebrew metadata. Library attribution, not first-party TU
 // consolidation: keep separate from lib_batch8_oss_sdk.cpp /
-// lib_batch9_oss_*.cpp bodies. Flags are per-function in toml.
+// lib_batch9_oss_*.cpp bodies. Flags are per-function in toml
+// (all 208 rows here: -O0 -std=gnu++11 -fno-exceptions; verified
+// rebrew test --no-promote 208/208: 180 RELOC + 28 EXACT). Merging
+// with first-party -O2 TUs would violate the -O0/-O2 boundary.
 // Layout evidence: upstream Outcome.h is { bool success_; E e_; R r_; }
 // Stock ctor(R&&) @0x319774 stores success_ at +0x00, e_ at +0x04,
 // r_ at +0x18 (OssError 16B = 4x std::string per upstream OssError.h);

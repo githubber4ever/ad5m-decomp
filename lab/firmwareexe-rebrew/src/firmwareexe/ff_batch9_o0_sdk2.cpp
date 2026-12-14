@@ -8,6 +8,13 @@
 // ff_batch8_ffsdk2.cpp / ff_batch8_o0_extra.cpp / ff_batch9_o0_sdk.cpp /
 // ff_batch10_o0_sdk.cpp / ff_batch11_o0_socket.cpp (bound there; not
 // moved). All 8 rows share identical -O0 -std=gnu++11 cflags (toml).
+// Split per original TU (ffsdk.cpp/NetworkServer.cpp/Utils.cpp/
+// ZipImpl.cpp/CloudClient.cpp/NetworkManager.cpp) would need
+// `rebrew source rehome` per VA (writes rebrew-functions.toml) to
+// destination files outside this run's in-scope list; companions
+// sharing these exact cflags (NetworkServer dtor/startup in
+// ff_batch8_ffsdk2.cpp/ff_batch10_o0_sdk.cpp) stay bound there.
+// Verified: rebrew test --no-promote here 8/8 RELOC. Not split.
 // Do not merge with -O2 Qt TUs. Class declarations for all eight bodies
 // are hoisted above the bodies (ZipImpl/FileInfo/AsyncEntryListParam/
 // FileManager after IOBase); only bodies follow, in VA order.

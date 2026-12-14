@@ -11,7 +11,12 @@
 // bodies in strict stock VA order 0x0003e474..0x00265f0c, one stub
 // class per D0Ev. Already the consolidated home for this cluster:
 // do not split per-class (each D0Ev is a 1-symbol stub) and do not
-// merge -O0 ffsdk TUs here.
+// merge -O0 ffsdk TUs here. Per-class homes (mainwindow.cpp etc.)
+// would need `rebrew source rehome` per VA (writes
+// rebrew-functions.toml) plus flag reconciliation with each class
+// TU (plain -O2 here vs -std=gnu++11/-ffunction-sections/-O0 there);
+// destinations+toml are outside this run's scope. Verified:
+// rebrew test --no-promote here 92/92 RELOC. Keep single TU.
 //
 // D0Ev body shape (verified vs stock .text/.symtab, e.g.
 // _ZN11MqttManagerD0Ev @0x3e474 18B: push{r4,lr}; mov r4,r0;
