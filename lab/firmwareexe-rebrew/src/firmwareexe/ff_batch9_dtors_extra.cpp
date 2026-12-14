@@ -41,16 +41,36 @@ struct QMetaObject {
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
 class QObject {
 public:
     // Real QObject slot order (ff_batch10_serial_qtlog.cpp /
     // mqtt_update_mgr.cpp): metaObject, qt_metacast, qt_metacall,
-    // D1, D0 on _ZTV6Serial; vptr (+0x00) + d_ptr (+0x04) put
-    // Serial::m_fd at +0x08. This TU's bodies only need that shape.
+    // D1, D0, then event/eventFilter/timerEvent/childEvent/
+    // customEvent/connectNotify/disconnectNotify on _ZTV6Serial
+    // and _ZTV19GlobalDomainManager (both OBJECT 56 .rodata in
+    // firmwareExe .symtab: 2 header words + 12 slots; slots 5-11
+    // are the QObject UND dynsyms _ZN7QObject5eventEP6QEvent,
+    // 12eventFilterEPS_P6QEvent, 10timerEventEP11QTimerEvent,
+    // 10childEventEP11QChildEvent, 11customEventEP6QEvent,
+    // 13connectNotifyEPKc, 16disconnectNotifyEPKc). Spelling all
+    // slots makes this TU emit the full 56B vtables instead of a
+    // truncated 28B stub vtable; bodies here dispatch none of
+    // slots 5-11. vptr (+0x00) + d_ptr (+0x04) put Serial::m_fd
+    // at +0x08.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
     void *d_ptr;
 };
 
@@ -260,7 +280,8 @@ OrcaMulticast::~OrcaMulticast()
 // only so qt_static_metacall inlines as in stock). _ZTI19GlobalDomainManager
 // @0x3e4e80 OBJECT 12 (base _ZTI7QObject), _ZTV19GlobalDomainManager
 // @0x3e4e90 OBJECT 56 .rodata slots metaObject/qt_metacast/qt_metacall/
-// D1/D0 then QObject slots — matches QObject stub above.
+// D1/D0 then QObject event..disconnectNotify slots 5-11 — matches
+// the full QObject stub above (56B emitted vtable).
 class GlobalDomainManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;

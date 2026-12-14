@@ -12,8 +12,20 @@
 // class per D0Ev. Already the consolidated home for this cluster:
 // do not split per-class (each D0Ev is a 1-symbol stub) and do not
 // merge -O0 ffsdk TUs here.
-
-extern void dtor_cleanup(void *);
+//
+// D0Ev body shape (verified vs stock .text/.symtab, e.g.
+// _ZN11MqttManagerD0Ev @0x3e474 18B: push{r4,lr}; mov r4,r0;
+// bl _ZN11MqttManagerD1Ev; mov r0,r4; blx PLT; mov r0,r4; pop{r4,pc}):
+// the PLT stub @0x2fdc4 loads GOT slot 0x69f364 = R_ARM_JUMP_SLOT
+// _ZdlPv (operator delete(void*), dynsym UND). There is no symbol
+// `dtor_cleanup`/`_Z12dtor_cleanupPv` in firmwareExe .symtab/.dynsym;
+// the former `extern void dtor_cleanup(void*)` emitted that phantom
+// undefined reference from every D1 body (rebrew RELOC compare masks
+// reloc target names, so it passed byte-compare while naming a
+// non-existent callee). Spelling ~Class body as `operator delete(this)`
+// makes the compiler-generated D0Ev call _ZdlPv exactly as stock, and
+// the (unbound here) D1Ev is the stock vptr-store + _ZdlPv shape.
+// Do not reintroduce a named cleanup extern.
 
 class MqttManager {
 public:
@@ -24,7 +36,7 @@ public:
 // SYMBOL: _ZN11MqttManagerD0Ev
 MqttManager::~MqttManager()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class MainWindow {
@@ -36,7 +48,7 @@ public:
 // SYMBOL: _ZN10MainWindowD0Ev
 MainWindow::~MainWindow()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class Home {
@@ -48,7 +60,7 @@ public:
 // SYMBOL: _ZN4HomeD0Ev
 Home::~Home()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class ShowFileList {
@@ -60,7 +72,7 @@ public:
 // SYMBOL: _ZN12ShowFileListD0Ev
 ShowFileList::~ShowFileList()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class Settings {
@@ -72,7 +84,7 @@ public:
 // SYMBOL: _ZN8SettingsD0Ev
 Settings::~Settings()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class Filament {
@@ -84,7 +96,7 @@ public:
 // SYMBOL: _ZN8FilamentD0Ev
 Filament::~Filament()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class MoreInfo {
@@ -96,7 +108,7 @@ public:
 // SYMBOL: _ZN8MoreInfoD0Ev
 MoreInfo::~MoreInfo()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class PreBuild {
@@ -108,7 +120,7 @@ public:
 // SYMBOL: _ZN8PreBuildD0Ev
 PreBuild::~PreBuild()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class PrintList {
@@ -120,7 +132,7 @@ public:
 // SYMBOL: _ZN9PrintListD0Ev
 PrintList::~PrintList()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class Serial {
@@ -132,7 +144,7 @@ public:
 // SYMBOL: _ZN6SerialD0Ev
 Serial::~Serial()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class SerialObject {
@@ -144,7 +156,7 @@ public:
 // SYMBOL: _ZN12SerialObjectD0Ev
 SerialObject::~SerialObject()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class HotPlug {
@@ -156,7 +168,7 @@ public:
 // SYMBOL: _ZN7HotPlugD0Ev
 HotPlug::~HotPlug()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class SelectDialog {
@@ -168,7 +180,7 @@ public:
 // SYMBOL: _ZN12SelectDialogD0Ev
 SelectDialog::~SelectDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class ConfirmDialog {
@@ -180,7 +192,7 @@ public:
 // SYMBOL: _ZN13ConfirmDialogD0Ev
 ConfirmDialog::~ConfirmDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class PrintCompleteDialog {
@@ -192,7 +204,7 @@ public:
 // SYMBOL: _ZN19PrintCompleteDialogD0Ev
 PrintCompleteDialog::~PrintCompleteDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class WaitMovieDialog {
@@ -204,7 +216,7 @@ public:
 // SYMBOL: _ZN15WaitMovieDialogD0Ev
 WaitMovieDialog::~WaitMovieDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class ProgressDialog {
@@ -216,7 +228,7 @@ public:
 // SYMBOL: _ZN14ProgressDialogD0Ev
 ProgressDialog::~ProgressDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 namespace WIFINAMESPACE {
@@ -229,7 +241,7 @@ public:
 // SYMBOL: _ZN13WIFINAMESPACE4WifiD0Ev
 WIFINAMESPACE::Wifi::~Wifi()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 }
 
@@ -242,7 +254,7 @@ public:
 // SYMBOL: _ZN11NetworkWifiD0Ev
 NetworkWifi::~NetworkWifi()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class OneLableDialog {
@@ -254,7 +266,7 @@ public:
 // SYMBOL: _ZN14OneLableDialogD0Ev
 OneLableDialog::~OneLableDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class Keyboard {
@@ -266,7 +278,7 @@ public:
 // SYMBOL: _ZN8KeyboardD0Ev
 Keyboard::~Keyboard()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class ServerListener {
@@ -278,7 +290,7 @@ public:
 // SYMBOL: _ZN14ServerListenerD0Ev
 ServerListener::~ServerListener()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class FlashClient {
@@ -290,7 +302,7 @@ public:
 // SYMBOL: _ZN11FlashClientD0Ev
 FlashClient::~FlashClient()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class NetworkEth {
@@ -302,7 +314,7 @@ public:
 // SYMBOL: _ZN10NetworkEthD0Ev
 NetworkEth::~NetworkEth()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class NetworkHot {
@@ -314,7 +326,7 @@ public:
 // SYMBOL: _ZN10NetworkHotD0Ev
 NetworkHot::~NetworkHot()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class NetworkStatic {
@@ -326,7 +338,7 @@ public:
 // SYMBOL: _ZN13NetworkStaticD0Ev
 NetworkStatic::~NetworkStatic()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class SetTempDialog {
@@ -338,7 +350,7 @@ public:
 // SYMBOL: _ZN13SetTempDialogD0Ev
 SetTempDialog::~SetTempDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class SelectFilament {
@@ -350,7 +362,7 @@ public:
 // SYMBOL: _ZN14SelectFilamentD0Ev
 SelectFilament::~SelectFilament()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class LoadFilament {
@@ -362,7 +374,7 @@ public:
 // SYMBOL: _ZN12LoadFilamentD0Ev
 LoadFilament::~LoadFilament()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class UnloadFilament {
@@ -374,7 +386,7 @@ public:
 // SYMBOL: _ZN14UnloadFilamentD0Ev
 UnloadFilament::~UnloadFilament()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class ClearFilament {
@@ -386,7 +398,7 @@ public:
 // SYMBOL: _ZN13ClearFilamentD0Ev
 ClearFilament::~ClearFilament()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class FlashConfig {
@@ -398,7 +410,7 @@ public:
 // SYMBOL: _ZN11FlashConfigD0Ev
 FlashConfig::~FlashConfig()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class Language {
@@ -410,7 +422,7 @@ public:
 // SYMBOL: _ZN8LanguageD0Ev
 Language::~Language()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class SetParameter {
@@ -422,7 +434,7 @@ public:
 // SYMBOL: _ZN12SetParameterD0Ev
 SetParameter::~SetParameter()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class CloudDownLoadProgress {
@@ -434,7 +446,7 @@ public:
 // SYMBOL: _ZN21CloudDownLoadProgressD0Ev
 CloudDownLoadProgress::~CloudDownLoadProgress()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class Print {
@@ -446,7 +458,7 @@ public:
 // SYMBOL: _ZN5PrintD0Ev
 Print::~Print()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class ClientAPI {
@@ -458,7 +470,7 @@ public:
 // SYMBOL: _ZN9ClientAPID0Ev
 ClientAPI::~ClientAPI()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class UpdateManager {
@@ -470,7 +482,7 @@ public:
 // SYMBOL: _ZN13UpdateManagerD0Ev
 UpdateManager::~UpdateManager()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class PolarConfig {
@@ -482,7 +494,7 @@ public:
 // SYMBOL: _ZN11PolarConfigD0Ev
 PolarConfig::~PolarConfig()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class PolarClient {
@@ -494,7 +506,7 @@ public:
 // SYMBOL: _ZN11PolarClientD0Ev
 PolarClient::~PolarClient()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class ShowCameraPicture {
@@ -506,7 +518,7 @@ public:
 // SYMBOL: _ZN17ShowCameraPictureD0Ev
 ShowCameraPicture::~ShowCameraPicture()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class ShowBigPicture {
@@ -518,7 +530,7 @@ public:
 // SYMBOL: _ZN14ShowBigPictureD0Ev
 ShowBigPicture::~ShowBigPicture()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class PlayCameraVideo {
@@ -530,7 +542,7 @@ public:
 // SYMBOL: _ZN15PlayCameraVideoD0Ev
 PlayCameraVideo::~PlayCameraVideo()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class CustomTemp {
@@ -542,7 +554,7 @@ public:
 // SYMBOL: _ZN10CustomTempD0Ev
 CustomTemp::~CustomTemp()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class WaitTempArrive {
@@ -554,7 +566,7 @@ public:
 // SYMBOL: _ZN14WaitTempArriveD0Ev
 WaitTempArrive::~WaitTempArrive()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class UpdateFirmwareDialog {
@@ -566,7 +578,7 @@ public:
 // SYMBOL: _ZN20UpdateFirmwareDialogD0Ev
 UpdateFirmwareDialog::~UpdateFirmwareDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class UpdateMainDialog {
@@ -578,7 +590,7 @@ public:
 // SYMBOL: _ZN16UpdateMainDialogD0Ev
 UpdateMainDialog::~UpdateMainDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class ShowFirmwareLogs {
@@ -590,7 +602,7 @@ public:
 // SYMBOL: _ZN16ShowFirmwareLogsD0Ev
 ShowFirmwareLogs::~ShowFirmwareLogs()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class Scanner {
@@ -602,7 +614,7 @@ public:
 // SYMBOL: _ZN7ScannerD0Ev
 Scanner::~Scanner()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class WeightAdjust {
@@ -614,7 +626,7 @@ public:
 // SYMBOL: _ZN12WeightAdjustD0Ev
 WeightAdjust::~WeightAdjust()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class DelayDialog {
@@ -626,7 +638,7 @@ public:
 // SYMBOL: _ZN11DelayDialogD0Ev
 DelayDialog::~DelayDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class GuiderStart {
@@ -638,7 +650,7 @@ public:
 // SYMBOL: _ZN11GuiderStartD0Ev
 GuiderStart::~GuiderStart()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class GuiderFilament {
@@ -650,7 +662,7 @@ public:
 // SYMBOL: _ZN14GuiderFilamentD0Ev
 GuiderFilament::~GuiderFilament()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class GuiderLevelPrint {
@@ -662,7 +674,7 @@ public:
 // SYMBOL: _ZN16GuiderLevelPrintD0Ev
 GuiderLevelPrint::~GuiderLevelPrint()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class GuiderPrintState {
@@ -674,7 +686,7 @@ public:
 // SYMBOL: _ZN16GuiderPrintStateD0Ev
 GuiderPrintState::~GuiderPrintState()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class GuiderComplete {
@@ -686,7 +698,7 @@ public:
 // SYMBOL: _ZN14GuiderCompleteD0Ev
 GuiderComplete::~GuiderComplete()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class AutoCloseDialog {
@@ -698,7 +710,7 @@ public:
 // SYMBOL: _ZN15AutoCloseDialogD0Ev
 AutoCloseDialog::~AutoCloseDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class License {
@@ -710,7 +722,7 @@ public:
 // SYMBOL: _ZN7LicenseD0Ev
 License::~License()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class SetFanDialog {
@@ -722,7 +734,7 @@ public:
 // SYMBOL: _ZN12SetFanDialogD0Ev
 SetFanDialog::~SetFanDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class MachineInfo {
@@ -734,7 +746,7 @@ public:
 // SYMBOL: _ZN11MachineInfoD0Ev
 MachineInfo::~MachineInfo()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class ChangeFilament {
@@ -746,7 +758,7 @@ public:
 // SYMBOL: _ZN14ChangeFilamentD0Ev
 ChangeFilament::~ChangeFilament()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class MaintenanceDialog {
@@ -758,7 +770,7 @@ public:
 // SYMBOL: _ZN17MaintenanceDialogD0Ev
 MaintenanceDialog::~MaintenanceDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class MakeImg {
@@ -770,7 +782,7 @@ public:
 // SYMBOL: _ZN7MakeImgD0Ev
 MakeImg::~MakeImg()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class LcdProtect {
@@ -782,7 +794,7 @@ public:
 // SYMBOL: _ZN10LcdProtectD0Ev
 LcdProtect::~LcdProtect()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class QrencodeApp {
@@ -794,7 +806,7 @@ public:
 // SYMBOL: _ZN11QrencodeAppD0Ev
 QrencodeApp::~QrencodeApp()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class AppClient {
@@ -806,7 +818,7 @@ public:
 // SYMBOL: _ZN9AppClientD0Ev
 AppClient::~AppClient()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class HttpCmdManager {
@@ -818,7 +830,7 @@ public:
 // SYMBOL: _ZN14HttpCmdManagerD0Ev
 HttpCmdManager::~HttpCmdManager()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class GlobalDomainManager {
@@ -830,7 +842,7 @@ public:
 // SYMBOL: _ZN19GlobalDomainManagerD0Ev
 GlobalDomainManager::~GlobalDomainManager()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class ExtruderTypeInfo {
@@ -842,7 +854,7 @@ public:
 // SYMBOL: _ZN16ExtruderTypeInfoD0Ev
 ExtruderTypeInfo::~ExtruderTypeInfo()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class NetworkMode {
@@ -854,7 +866,7 @@ public:
 // SYMBOL: _ZN11NetworkModeD0Ev
 NetworkMode::~NetworkMode()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class OrcaServer {
@@ -866,7 +878,7 @@ public:
 // SYMBOL: _ZN10OrcaServerD0Ev
 OrcaServer::~OrcaServer()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class InputCamera {
@@ -878,7 +890,7 @@ public:
 // SYMBOL: _ZN11InputCameraD0Ev
 InputCamera::~InputCamera()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class RTMPControl {
@@ -890,7 +902,7 @@ public:
 // SYMBOL: _ZN11RTMPControlD0Ev
 RTMPControl::~RTMPControl()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class CameraControl {
@@ -902,7 +914,7 @@ public:
 // SYMBOL: _ZN13CameraControlD0Ev
 CameraControl::~CameraControl()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class CameraFacade {
@@ -914,7 +926,7 @@ public:
 // SYMBOL: _ZN12CameraFacadeD0Ev
 CameraFacade::~CameraFacade()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class TestQrencode {
@@ -926,7 +938,7 @@ public:
 // SYMBOL: _ZN12TestQrencodeD0Ev
 TestQrencode::~TestQrencode()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class CompletePrintDialog {
@@ -938,7 +950,7 @@ public:
 // SYMBOL: _ZN19CompletePrintDialogD0Ev
 CompletePrintDialog::~CompletePrintDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class ErrorDialog {
@@ -950,7 +962,7 @@ public:
 // SYMBOL: _ZN11ErrorDialogD0Ev
 ErrorDialog::~ErrorDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class GuiderWifi {
@@ -962,7 +974,7 @@ public:
 // SYMBOL: _ZN10GuiderWifiD0Ev
 GuiderWifi::~GuiderWifi()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class GuiderQrencode {
@@ -974,7 +986,7 @@ public:
 // SYMBOL: _ZN14GuiderQrencodeD0Ev
 GuiderQrencode::~GuiderQrencode()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class DrawWidget {
@@ -986,7 +998,7 @@ public:
 // SYMBOL: _ZN10DrawWidgetD0Ev
 DrawWidget::~DrawWidget()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class ResumeDialog {
@@ -998,7 +1010,7 @@ public:
 // SYMBOL: _ZN12ResumeDialogD0Ev
 ResumeDialog::~ResumeDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class UncompressDialog {
@@ -1010,7 +1022,7 @@ public:
 // SYMBOL: _ZN16UncompressDialogD0Ev
 UncompressDialog::~UncompressDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class UncompressPrint {
@@ -1022,7 +1034,7 @@ public:
 // SYMBOL: _ZN15UncompressPrintD0Ev
 UncompressPrint::~UncompressPrint()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class RecoveryProgressDialog {
@@ -1034,7 +1046,7 @@ public:
 // SYMBOL: _ZN22RecoveryProgressDialogD0Ev
 RecoveryProgressDialog::~RecoveryProgressDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class CancelDialog {
@@ -1046,7 +1058,7 @@ public:
 // SYMBOL: _ZN12CancelDialogD0Ev
 CancelDialog::~CancelDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class NimManager {
@@ -1058,7 +1070,7 @@ public:
 // SYMBOL: _ZN10NimManagerD0Ev
 NimManager::~NimManager()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class WaitMovieBtn {
@@ -1070,7 +1082,7 @@ public:
 // SYMBOL: _ZN12WaitMovieBtnD0Ev
 WaitMovieBtn::~WaitMovieBtn()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class CloudSliceQueueDialog {
@@ -1082,7 +1094,7 @@ public:
 // SYMBOL: _ZN21CloudSliceQueueDialogD0Ev
 CloudSliceQueueDialog::~CloudSliceQueueDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class CloudSliceProgressDialog {
@@ -1094,7 +1106,7 @@ public:
 // SYMBOL: _ZN24CloudSliceProgressDialogD0Ev
 CloudSliceProgressDialog::~CloudSliceProgressDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class CloudTaskLoadingDialog {
@@ -1106,7 +1118,7 @@ public:
 // SYMBOL: _ZN22CloudTaskLoadingDialogD0Ev
 CloudTaskLoadingDialog::~CloudTaskLoadingDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
 
 class CloudDecompressingDialog {
@@ -1118,5 +1130,5 @@ public:
 // SYMBOL: _ZN24CloudDecompressingDialogD0Ev
 CloudDecompressingDialog::~CloudDecompressingDialog()
 {
-    dtor_cleanup(this);
+    operator delete(this);
 }
