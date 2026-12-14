@@ -3,7 +3,8 @@
 #include <pthread.h>
 #include <memory>
 
-// TU layout: ffsdk::Singleton<CameraFacade>::instance (0x00060998) +
+// TU layout: ffsdk::Singleton<CameraFacade>::instance (0x00060998,
+// weak template instantiation, FUNCTION not LIBRARY) +
 // MainWindow::startOpenShotPicture (0x000457d4) / startCamera (0x00055754),
 // all -O2 -std=gnu++11 (rebrew-functions.toml). Not one original TU:
 // VAs are disjoint and non-contiguous in firmwareExe (0x457d4 sits in

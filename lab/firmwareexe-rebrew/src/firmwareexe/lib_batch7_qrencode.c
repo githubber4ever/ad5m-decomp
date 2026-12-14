@@ -5,10 +5,10 @@
 #include <errno.h>
 // TU boundary (consolidation review): one -O2 C flag set, bodies
 // grouped by upstream libqrencode 4.0.2 file in VA order because the
-// original per-file TUs interleave in firmwareExe .symtab and must
-// not be split without rebinding file= rows in
-// rebrew-functions.toml (outside this lane's writable scope).
-// Verified clusters (nm -S): qrencode.c raw/free + encode wrappers
+// original per-file TUs interleave in firmwareExe .symtab; splitting
+// would require rebinding file= rows in rebrew-functions.toml.
+// Verified clusters (nm -S, DWARF CU /opt/AD4/tools/qrencode-4.0.2/):
+// qrencode.c raw/free + encode wrappers
 // 0x2d317c..0x2d39ec (QRcode_encodeInput 0x2d31dc tracked elsewhere),
 // qrinput.c entries 0x2d39ec..0x2d4a18 (QRinput_List_freeEntry
 // 0x2d39ec .. setFNC1Second 0x2d4a18; most QRinput_* tracked in
@@ -222,6 +222,10 @@ QRcode_List *QRcode_encodeDataStructured(int size, const unsigned char *data, in
 
 // ADDRESS: FIRMWAREEXE 0x002d394c
 // SYMBOL: QRcode_encodeString8bitStructured
+// Upstream (qrencode.c:845) calls QRcode_encodeDataStructured(strlen(...));
+// stock inlines that one-line wrapper (24 insns, RELOC-verified here),
+// so call StructuredReal directly with the wrapper's eightbit=1,
+// hint=QR_MODE_NUL constants to keep the byte match.
 QRcode_List *QRcode_encodeString8bitStructured(const char *string, int version, int level)
 {
     if (string == NULL) {

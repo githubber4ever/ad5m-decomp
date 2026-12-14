@@ -1,7 +1,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-// TU layout: original moc_drawWidget.cpp (STT_FILE in firmwareExe).
+// TU layout: original moc_drawWidget.cpp (STT_FILE in firmwareExe;
+// DWARF CU moc_drawWidget.cpp at 0x271b94, addr2line-verified).
 // VA-contiguous cluster 0x00271b94..0x00271c38: metaObject
 // (0x271b94, 20B), qt_static_metacall.part.1 (0x271ba8, 50B),
 // wrapper (0x271bdc, 8B), qt_metacast (0x271be4, 44B),
