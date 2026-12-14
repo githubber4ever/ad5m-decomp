@@ -1,10 +1,53 @@
 #ifndef REBREW_SCAFFOLD_SHOWCAMERAPICTURE_H
 #define REBREW_SCAFFOLD_SHOWCAMERAPICTURE_H
 
+#include <QtGui/QDialog>
+#include <QtCore/QStringList>
+#include <vector>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003deba4) & vtable (_ZTV @ 0x003debb0)
 class ShowCameraPicture : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003de8f8, super=QDialog)
 public:
+    // _ZN17ShowCameraPicture16staticMetaObjectE @0x003de8f8, 16B
+    // OBJECT GLOBAL sec15 (.rodata) = {superdata
+    // _ZN7QDialog16staticMetaObjectE @0x006a14c8, stringdata
+    // @0x003de908 (308B), data @0x003dea3c (340B: rev6, 14 methods,
+    // 2 signals sig_copySuccessful/sig_copyFailed at indexes 0/1),
+    // extradata @0x003decb8 (8B)} (moc_show_camera_picture.cpp).
+    // Declared-only here.
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN17ShowCameraPicture21instShowCameraPictureE
+    // @0x006a2160, 4B OBJECT GLOBAL sec26 (.bss) =
+    // ShowCameraPicture* (canonical ff_batch11_kb_temp.cpp /
+    // camera_ui.cpp spelling).
+    static ShowCameraPicture *instShowCameraPicture;
+    // Canonical layout (sizeof 0x80; camera_ui.cpp /
+    // ff_batch11_print_wifi.cpp / moc_show_camera_picture.cpp):
+    // QList<QString> m_selectedList +0x18 (initWidgetShow
+    // add r0,#0x18 -> QList::clear @0x0016cfe0), ui +0x20,
+    // vector<CameraFileItem> m_files +0x24 (12B), m_mode +0x30
+    // (ShowCameraImageVideo; currentRootPath cmp #1 @0x0016cc4c),
+    // m_picBtns[4] +0x38, m_checkBoxes[4] +0x48, m_page +0x6c,
+    // m_bSelectMode +0x7c (on_select_clicked toggle @0x0016ceec).
+    // +0x14 word (QDialog tail under the 0x14 real base) and the
+    // +0x1c/+0x34/+0x58/+0x70 gaps have no evidenced name.
+private:
+    struct CameraFileItem { uint8_t data[20]; };
+    struct Ui_ShowCameraPicture_fwd;
+    uint8_t pad_14[0x18 - 0x14]; // +0x14..+0x17
+    QList<QString> m_selectedList; // +0x18
+    uint8_t pad_1c[4];             // +0x1c..+0x1f
+    Ui_ShowCameraPicture_fwd *ui;  // +0x20 Ui::ShowCameraPicture*
+    std::vector<CameraFileItem> m_files; // +0x24 (12B header)
+    int m_mode;                    // +0x30 ShowCameraImageVideo (Image=0, Video=1)
+    uint8_t pad_34[4];             // +0x34..+0x37
+    void *m_picBtns[4];            // +0x38 QPushButton* x4 (pictureBtnStyle @0x0016cdcc)
+    void *m_checkBoxes[4];         // +0x48 QCheckBox* x4 (disableBox @0x0016cc14)
+    uint8_t pad_58[0x6c - 0x58];   // +0x58..+0x6b
+    int m_page;                    // +0x6c
+    uint8_t pad_70[0x7c - 0x70];   // +0x70..+0x7b
+    bool m_bSelectMode;            // +0x7c (sizeof = 0x80)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_copySuccessful()
     //   signal: sig_copyFailed()

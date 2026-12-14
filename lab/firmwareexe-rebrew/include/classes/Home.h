@@ -1,10 +1,42 @@
 #ifndef REBREW_SCAFFOLD_HOME_H
 #define REBREW_SCAFFOLD_HOME_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d4bac) & vtable (_ZTV @ 0x003d4bb8)
 class Home : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d4910, super=QDialog)
 public:
+    // _ZN4Home16staticMetaObjectE @0x003d4910, 16B OBJECT GLOBAL
+    // sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata, data, extradata (8B)}. Declared-only
+    // here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN4Home8instHomeE @0x006a18e4, 4B OBJECT GLOBAL
+    // sec26 (.bss) = Home* (canonical ff_batch9_moc17.cpp /
+    // ff_batch10_ui_core.cpp spelling; home.cpp
+    // _GLOBAL__sub_I__ZN4Home8instHomeE @0x00035a78).
+    static Home *instHome;
+    // Canonical layout (sizeof 0x28; ctor _ZN4HomeC1EP7QWidget
+    // @0x000646f0: Ui alloc 184B stored [this+0x14] @0x00064716,
+    // SerialObject::getInstance() stored [this+0x18] @0x000648a4,
+    // SetTempType 0 stored [this+0x1c] @0x00064884, QMovie new
+    // stored [this+0x20] @0x000648e6; ff_batch9_moc17.cpp /
+    // ff_batch10_ui_core.cpp / ff_batch11_dialogs.cpp). Real Qt
+    // QDialog base is 0x14, so ui lands at +0x14 with no pad.
+    // Member types are forward-declared pointer stubs matching
+    // the canonical TUs (Ui::Home full type in ff_batch7_ui2.cpp);
+    // +0x24/+0x25 bool toggles (ctor strb 1 @0x00064886/@0x0006488e,
+    // getTemperature toggle @0x00061ade) have no evidenced name.
+private:
+    struct Ui_Home_fwd;
+    Ui_Home_fwd *ui; // +0x14 Ui::Home* (ctor str [r4,#20])
+    void *m_serial;  // +0x18 SerialObject* (getInstance store)
+    int m_tempType;  // +0x1c SetTempType (TEMP_EXTRUDER_L=2, TEMP_PLATFORM=3 per ff_batch8_settings_ui.cpp)
+    void *m_movie;   // +0x20 QMovie* (ctor new+store; ~Home stop/delete @0x000623d8)
+    bool field_0x24; // +0x24 (ctor strb 1; getTemperature toggle, unnamed in binary)
+    bool field_0x25; // +0x25 (ctor strb 1; getTemperature toggle, unnamed in binary)
+    uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28)
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   getTemperature()
     //   slot:   doTranslationLabel()

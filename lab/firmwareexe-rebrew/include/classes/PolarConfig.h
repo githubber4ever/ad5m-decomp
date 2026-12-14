@@ -1,10 +1,35 @@
 #ifndef REBREW_SCAFFOLD_POLARCONFIG_H
 #define REBREW_SCAFFOLD_POLARCONFIG_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003de200) & vtable (_ZTV @ 0x003de210)
 class PolarConfig : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003de068, super=QDialog)
 public:
+    // _ZN11PolarConfig16staticMetaObjectE @0x003de068, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE,
+    // stringdata, data, extradata (8B)}. Declared-only here.
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN11PolarConfig15instPolarConfigE @0x006a2128,
+    // 4B OBJECT GLOBAL sec26 (.bss) = PolarConfig* (canonical
+    // settings_ui.cpp / ff_batch11_mainwindow.cpp spelling;
+    // _GLOBAL__sub_I__ZN11PolarConfig15instPolarConfigE @0x000379a0).
+    static PolarConfig *instPolarConfig;
+    // Canonical layout (sizeof 0x28; ctor @0x0015da38: Ui alloc
+    // stored [this+0x14] @0x0015da60, QStringData singleton refs
+    // at +0x20/+0x24; getPolarCloudAccount() swapped into +0x20
+    // @0x0015dc6c / setPolarCloudAccount(this+0x20) @0x0015d1ee,
+    // getPolarCloudPINCode() into +0x24 @0x0015dcbe (settings_ui.cpp)).
+    // +0x18 word zeroed in ctor (@0x0015dbcc/@0x0015ddb8), +0x1c never
+    // stored in ctor/~PolarConfig, so +0x18..+0x1f stay one pad slot.
+    // Vtable slot 6 is the eventFilter override @0x0015c66c.
+private:
+    struct Ui_PolarConfig_fwd;
+    Ui_PolarConfig_fwd *ui; // +0x14 Ui::PolarConfig*
+    uint8_t pad_ui_tail[0x08]; // +0x18..+0x1f
+    QString m_account; // +0x20 (get/setPolarCloudAccount)
+    QString m_pinCode; // +0x24 (get/setPolarCloudPINCode; sizeof = 0x28)
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   polarSwitch()
     //   slot:   on_save_clicked()

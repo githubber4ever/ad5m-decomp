@@ -1,10 +1,32 @@
 #ifndef REBREW_SCAFFOLD_NETWORKSTATIC_H
 #define REBREW_SCAFFOLD_NETWORKSTATIC_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dadb0) & vtable (_ZTV @ 0x003dadc0)
 class NetworkStatic : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dac90, super=QDialog)
 public:
+    // _ZN13NetworkStatic16staticMetaObjectE @0x003dac90, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE,
+    // stringdata, data, extradata (8B)}. Declared-only here.
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN13NetworkStatic17instNetworkStaticE @0x006a204c,
+    // 4B OBJECT GLOBAL sec26 (.bss) = NetworkStatic* (canonical
+    // settings_ui.cpp / ff_batch11_dialogs.cpp spelling).
+    static NetworkStatic *instNetworkStatic;
+    // Canonical layout (sizeof 0x24; ctor _ZN13NetworkStaticC1EP7QWidget
+    // @0x00112c4c: Ui stored [this+0x14] @0x00112c70, strb
+    // [this+0x18]=1 @0x00112d9e, str [this+0x1c] @0x00112da8;
+    // ff_batch11_dialogs.cpp / settings_ui.cpp). Vtable slot 6 is
+    // the eventFilter override @0x001122e8 (see slot table below).
+private:
+    struct Ui_NetworkStatic_fwd;
+    Ui_NetworkStatic_fwd *ui; // +0x14 Ui::NetworkStatic*
+    bool m_inputEnabled;      // +0x18 (ctor strb; setDisable/EnableInput)
+    uint8_t pad_19[0x1c - 0x19]; // +0x19..+0x1b
+    int m_editType;           // +0x1c (ctor str; sizeof = 0x24 with tail pad)
+    uint8_t pad_20[0x04];     // +0x20..+0x23
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   receiveData(QString)
     //   slot:   on_switchStatic_clicked()

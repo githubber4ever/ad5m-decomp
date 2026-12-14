@@ -1,10 +1,15 @@
 #ifndef REBREW_SCAFFOLD_MQTT_EXCEPTION_H
 #define REBREW_SCAFFOLD_MQTT_EXCEPTION_H
 
+#include <ostream>
 #include <stdexcept>
 #include <string>
+#include <typeinfo>
 
 namespace mqtt {
+
+/** Bring std::bad_cast into the mqtt namespace (upstream exception.h). */
+using bad_cast = std::bad_cast;
 
 // Mirrors third_party/paho.mqtt.cpp mqtt::ReasonCode (types.h).
 // Was truncated to SUCCESS only, so code naming any other enumerator
@@ -71,6 +76,8 @@ public:
     explicit exception(int rc, ReasonCode reasonCode);
     exception(int rc, ReasonCode reasonCode, const std::string &msg);
     exception(int rc, const std::string &msg);
+    static std::string error_str(int rc);
+    static std::string reason_code_str(int reasonCode);
     static std::string printable_error(int rc, int reasonCode,
                                        const std::string &msg);
     int get_return_code() const;
@@ -80,11 +87,18 @@ public:
     std::string get_message() const;
     std::string to_string() const;
 
-private:
+protected:
     int rc_;
     ReasonCode reasonCode_;
     std::string msg_;
 };
+
+/** Stream inserter (upstream exception.h operator<<). */
+inline std::ostream &operator<<(std::ostream &os, const exception &exc)
+{
+    os << exc.what();
+    return os;
+}
 
 } // namespace mqtt
 
