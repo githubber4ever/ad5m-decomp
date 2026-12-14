@@ -447,6 +447,12 @@ typedef char oss_assert_getobjectacl_size[(sizeof(GetObjectAclResult) == 0x10) ?
 typedef char oss_assert_copyobject_size[(sizeof(CopyObjectResult) == 0x10) ? 1 : -1];
 typedef char oss_assert_completemultipart_size[(sizeof(CompleteMultipartUploadResult) == 0x10) ? 1 : -1];
 typedef char oss_assert_uploadpartcopy_size[(sizeof(UploadPartCopyResult) == 0x10) ? 1 : -1];
+// Symlink exception above adds members: CreateSymlinkResult
+// 0x14 (etag_ @+0x10, adds r3,#16 @0x369cae), GetSymlinkResult
+// 0x18 (symlink_ @+0x10, etag_ @+0x14; adds #16/#20 @0x369eb6/
+// 0x369ec2). Stock _ZTI word2 = _ZTI...15OssObjectResultE for both.
+typedef char oss_assert_createsymlink_size[(sizeof(CreateSymlinkResult) == 0x14) ? 1 : -1];
+typedef char oss_assert_getsymlink_size[(sizeof(GetSymlinkResult) == 0x18) ? 1 : -1];
 
 // --- bodies: string + shared_ptr<std::iostream> delegating ctors, VA order ---
 // 80 ADDRESS anchors = 42 derived classes with bodies here

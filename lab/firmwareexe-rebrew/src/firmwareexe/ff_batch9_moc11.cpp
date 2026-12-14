@@ -143,6 +143,10 @@ typedef char gq_assert_qwidget_data[(offsetof(QWidget, data) == 0x10) ? 1 : -1];
 typedef char gq_assert_qwidget_size[(sizeof(QWidget) == 0x14) ? 1 : -1];
 typedef char gq_assert_ui[(offsetof(GuiderQrencode, ui) == 0x14) ? 1 : -1];
 typedef char gq_assert_size[(sizeof(GuiderQrencode) == 0x18) ? 1 : -1];
+// .rodata/.bss sizes (stock symtab): staticMetaObject 16B sec15
+// @0x3e6a48, instGuiderQrencode 4B sec26 (.bss) @0x6a24f8.
+typedef char gq_assert_staticmetaobject[(sizeof(GuiderQrencode::staticMetaObject) == 16) ? 1 : -1];
+typedef char gq_assert_instguider[(sizeof(GuiderQrencode::instGuiderQrencode) == 4) ? 1 : -1];
 #endif
 // ================================================================
 // GuiderQrencode moc (0x00271b14-0x00271b38, 2 bound functions;

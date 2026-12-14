@@ -186,6 +186,10 @@ public:
     static uint32_t crc32(const char *data, int len);
 };
 
+// .bss size (stock symtab): crcTable 1024B sec26 @0x6a2808 = 256 x 4B.
+typedef char ns_assert_crctable[(sizeof(NetworkServer::crcTable) == 1024) ? 1 : -1];
+typedef char ns_assert_crctable_elem[(sizeof(NetworkServer::crcTable[0]) == 4) ? 1 : -1];
+
 // ADDRESS: FIRMWAREEXE 0x00279028
 // SYMBOL: _ZN5ffsdk13NetworkServerD1Ev
 // D0 @0x00279074 (30B, _ZN5ffsdk13NetworkServerD0Ev) is generated from

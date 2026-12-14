@@ -254,4 +254,22 @@ const std::map<std::string, ssio::message::ptr> &ssio::object_message::get_map()
     return _v;
 }
 
+// Layout pins (ARM32, -O2): base message 8B (vptr+_flag), derived
+// sizes per create/alloc evidence in header; _v at +0x08 in each
+// derived class (ldrd/adds evidence above). Stock derived vtables
+// are 52B each (_ZTVN4ssio11int_messageE et al. @0x3b6430.., sec15
+// .rodata, hdr{0,_ZTI} + slots D1,D0,get_bool,get_int,get_double,
+// get_string,get_binary,get_vector x2,get_map x2 after the two
+// header words); declaration order above emits exactly that order.
+typedef char ssio_assert_message_size[(sizeof(message) == 8) ? 1 : -1];
+typedef char ssio_assert_int_size[(sizeof(int_message) == 16) ? 1 : -1];
+typedef char ssio_assert_double_size[(sizeof(double_message) == 16) ? 1 : -1];
+typedef char ssio_assert_string_size[(sizeof(string_message) == 12) ? 1 : -1];
+typedef char ssio_assert_object_size[(sizeof(object_message) == 32) ? 1 : -1];
+typedef char ssio_assert_flag[(offsetof(message, _flag) == 4) ? 1 : -1];
+typedef char ssio_assert_int_v[(offsetof(int_message, _v) == 8) ? 1 : -1];
+typedef char ssio_assert_double_v[(offsetof(double_message, _v) == 8) ? 1 : -1];
+typedef char ssio_assert_string_v[(offsetof(string_message, _v) == 8) ? 1 : -1];
+typedef char ssio_assert_object_v[(offsetof(object_message, _v) == 8) ? 1 : -1];
+
 } // namespace ssio
