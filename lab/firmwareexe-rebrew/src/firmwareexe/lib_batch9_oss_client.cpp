@@ -301,18 +301,18 @@ private:
     // D1 @0x2f1d80 confirms: string dtors at +0x9c/+0x74/+0x58/
     // +0x54, vector dtors at +0x68/+0x5c (0x608f5), map dtor at
     // +0x78 (0x299bb1). Typed size-identically to former 24w pad.
-    // Names per dtors_pic/lib_batch7 upstream spelling where the
-    // member ctor/dtor kind matches; +0x5c vector is unnamed
-    // upstream (process_ string in dtors_pic is a 4B _M stub).
+    // Names per dtors_pic/lib_batch7 upstream spelling and the
+    // binary setters above (matching/nonmatching ETag vectors,
+    // process_ string).
     int64_t m_rangeStart; // +0x40 (range_[0])
     int64_t m_rangeEnd;   // +0x48 (range_[1])
     bool m_hasRange;      // +0x50
     uint8_t m_reserved51[3];
     std::string m_modifiedSince; // +0x54
     std::string m_unmodifiedSince; // +0x58
-    std::vector<std::string> m_reserved5c; // +0x5c (12B, ctor/dtor-proven vector)
-    std::vector<std::string> m_matchingETags; // +0x68 (12B)
-    std::string m_process; // +0x74 (string copy-ctor/dtor-proven)
+    std::vector<std::string> m_matchingETags; // +0x5c (setMatchingETagConstraints @0x308021)
+    std::vector<std::string> m_nonmatchingETags; // +0x68 (setNonmatchingETagConstraints @0x308059)
+    std::string m_process; // +0x74 (setProcess @0x308090 stores +0x74)
     std::map<std::string, std::string> m_responseHeaderParameters; // +0x78 (24B)
     uint64_t m_trafficLimit; // +0x90 (strd-zeroed in ctor)
     bool m_rangeIsStandardMode; // +0x98
@@ -339,13 +339,23 @@ private:
     // Upstream ListBucketsRequest.h (dtors_pic D1 @0x2f1538):
     // prefix_ +0x38, marker_ +0x40 (each string+4B int/bool span),
     // tag_ Tag{key_,value_} +0x50. Total unchanged (0x38 + 9 words).
+    // Flags/maxKeys proven by C1Esi @0x303075 (strb 1 @+0x3c/+0x44,
+    // str arg3.tf ->[+0x48], strb 1 @+0x4c, strb 0 @+0x58) and
+    // specialParameters @0x3030f5 ("prefix" gated on +0x3c reading
+    // +0x38, "marker" on +0x44/+0x40, "max-keys" on +0x4c reading
+    // +0x48, "tag-key" on +0x58/+0x50).
     std::string m_prefix; // +0x38
-    uint32_t m_reserved3c; // +0x3c (maxKeys span)
+    bool m_prefixSet; // +0x3c
+    uint8_t m_reserved3d[3];
     std::string m_marker; // +0x40
-    uint32_t m_reserved44[3]; // +0x44..+0x4f
+    bool m_markerSet; // +0x44
+    uint8_t m_reserved45[3];
+    int m_maxKeys; // +0x48
+    bool m_maxKeysSet; // +0x4c
+    uint8_t m_reserved4d[3];
     std::string m_tagKey; // +0x50 (Tag key_)
     std::string m_tagValue; // +0x54 (Tag value_)
-    uint32_t m_reserved58; // +0x58 tail (keeps former 0x38+9-word total)
+    bool m_tagSet; // +0x58
 };
 class ListLiveChannelRequest;
 class ListMultipartUploadsRequest;
@@ -359,15 +369,22 @@ private:
     // versionIdMarker_ +0x60 (each string+pad span). Total
     // unchanged (0x38 + 12 words = 0x68).
     std::string m_delimiter; // +0x38
-    uint32_t m_reserved3c; // +0x3c
+    bool m_delimiterSet; // +0x3c (C1 strb 0 @0x2e985c; specialParameters gate)
+    uint8_t m_reserved3d[3];
     std::string m_keyMarker; // +0x40
-    uint32_t m_reserved44[3]; // +0x44..+0x4f
-    std::string m_prefix; // +0x50
-    uint32_t m_reserved54; // +0x54
-    std::string m_encodingType; // +0x58
-    uint32_t m_reserved5c; // +0x5c
-    std::string m_versionIdMarker; // +0x60
-    uint32_t m_reserved64; // +0x64 tail (total 0x38+12 words = 0x68)
+    bool m_keyMarkerSet; // +0x44 (C1 strb 0 @0x2e986e)
+    uint8_t m_reserved45[3];
+    int m_maxKeys; // +0x48 (specialParameters ldr @0x2e9a3c gated on +0x4c)
+    bool m_maxKeysSet; // +0x4c (C1 strb 0 @0x2e9876)
+    uint8_t m_reserved4d[3];
+    std::string m_prefix; // +0x50 (setPrefix @0x2e98d0 stores string here)
+    bool m_prefixSet; // +0x54 (setPrefix strb 1 @0x2e98de)
+    uint8_t m_reserved55[3];
+    std::string m_encodingType; // +0x58 ("encoding-type" on +0x5c gate)
+    bool m_encodingTypeSet; // +0x5c (C1 strb 0 @0x2e989a)
+    uint8_t m_reserved5d[3];
+    std::string m_versionIdMarker; // +0x60 ("version-id-marker" on +0x64)
+    bool m_versionIdMarkerSet; // +0x64 (C1 strb 0 @0x2e98ac; total 0x38+12 words = 0x68)
 };
 class ListObjectsRequest : public OssBucketRequestBase {
 public:
@@ -375,26 +392,31 @@ public:
     ~ListObjectsRequest();
 private:
     // C1 @0x2e977c: string C1 at +0x38/+0x40/+0x50/+0x58 with
-    // strb 0 at +0x3c/+0x44/+0x4c/+0x54/+0x5c and str 0 at +0x60
-    // (prefix/marker/delimiter/encodingType string+bool spans,
-    // maxKeys int at +0x60 region). Member names follow the
-    // ListObjectVersions/ListBuckets upstream pattern; offsets
-    // are the C1-evidenced slots. Total unchanged (0x38+11 words).
-    std::string m_prefix; // +0x38
-    bool m_prefixSet;     // +0x3c
+    // strb 0 at +0x3c/+0x44/+0x4c/+0x54/+0x5c and str 0 at +0x60.
+    // Assignment proven by specialParameters @0x2db351: +0x3c gate
+    // -> "delimiter" (string +0x38), +0x44 -> "marker" (+0x40),
+    // +0x4c -> "max-keys" (int +0x48, ldr @0x2db43e), +0x54 ->
+    // "prefix" (+0x50; setPrefix @0x2e9814 stores +0x50/+0x54),
+    // +0x5c -> "encoding-type" (+0x58). +0x60 (C1 str 0) compared
+    // ==2 in specialHeaders @0x2db53d (request-payer mode word);
+    // formerly mis-split as m_maxKeys @+0x60 / m_prefix @+0x38.
+    // Total unchanged (0x38+11 words).
+    std::string m_delimiter; // +0x38
+    bool m_delimiterSet;     // +0x3c
     uint8_t m_reserved3d[3];
     std::string m_marker; // +0x40
     bool m_markerSet;     // +0x44
     uint8_t m_reserved45[3];
-    uint32_t m_reserved48; // +0x48 (strb target +0x4c inside)
-    uint32_t m_reserved4c;
-    std::string m_delimiter; // +0x50
-    bool m_delimiterSet;  // +0x54
+    int m_maxKeys; // +0x48
+    bool m_maxKeysSet; // +0x4c
+    uint8_t m_reserved4d[3];
+    std::string m_prefix; // +0x50
+    bool m_prefixSet;  // +0x54
     uint8_t m_reserved55[3];
     std::string m_encodingType; // +0x58
     bool m_encodingTypeSet; // +0x5c
     uint8_t m_reserved5d[3];
-    uint32_t m_maxKeys; // +0x60 (C1 str 0 @+0x60)
+    int m_requestPayerMode; // +0x60 (C1 str 0; specialHeaders cmp ==2)
 };
 class ListObjectsV2Request;
 class ListPartsRequest;
