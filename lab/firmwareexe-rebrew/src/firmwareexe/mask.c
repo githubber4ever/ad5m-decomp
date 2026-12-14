@@ -353,11 +353,11 @@ unsigned char *Mask_mask(unsigned int width, unsigned char *frame, QRecLevel lev
         }
     }
     free(mask);
-    return bestMask; /* sourceless-LIBRARY aliases below */
+    return bestMask; /* bound-LIBRARY aliases below */
 }
 
-/* Binary symbol-name aliases for the 3 sourceless LIBRARY rows above
- * (rebrew binder native symbols `_Mask_*`; stock toml name/symbol stay
+/* Binary symbol-name aliases for the 3 bound LIBRARY rows above
+ * (rebrew binder native symbols `_Mask_*`; stock toml name stays
  * plain `Mask_*`, see SYMBOL lines). Same alias pattern as MMask
  * Mask_mask0..3 in lib_batch7_qrencode.c; aliases emit no code, so
  * bound rows' bytes are unchanged. */

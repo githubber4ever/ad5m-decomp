@@ -32,16 +32,17 @@
 // Keyboard::on_hidePasswd_clicked 0xe5498 (544B, .symtab) is the
 // exception already in this TU: its body sits between the anchored
 // on_toolButton_del_pressed 0xe53c0 and slot_click_btn_file 0xe6644
-// below, unanchored pending toml registration (anchor+size would
-// abort whole-file lint on a zero-size row; see its own comment).
-// Attribution: 93 of 94 anchored rows are first-party FUNCTION
-// in rebrew-functions.toml (RELOC, 23760B bound), never LIBRARY;
-// Qt 4.8.6 is DT_NEEDED (staged headers in
+// below; toml row is size/cflags-only (RELOC, no kind/file/symbol)
+// pending binding-owner backfill (see its own comment).
+// Attribution: 93 of 95 anchored rows are bound first-party
+// FUNCTION in rebrew-functions.toml (RELOC, 23760B bound), never
+// LIBRARY; Qt 4.8.6 is DT_NEEDED (staged headers in
 // build/upstream-libs/qt-4.8.6/include emit no LIBRARY rows here)
 // and QString/QIcon helpers stay LIBRARY/DT_NEEDED in their own
-// TUs. Sole sourceless anchor: Settings::on_tabWidget_currentChanged
-// 0x785d4 (38B RELOC, verification-only above) — toml owner to
-// backfill file=/kind=FUNCTION; never match-lib or retag LIBRARY.
+// TUs. Two sourceless anchors pending toml file=/kind=FUNCTION
+// backfill (never match-lib or retag LIBRARY):
+// Settings::on_tabWidget_currentChanged 0x785d4 (38B RELOC) and
+// Keyboard::on_hidePasswd_clicked 0xe5498 (544B RELOC).
 // Settings::on_tabWidget_currentChanged 0x785d4 is the exception:
 // its sole ADDRESS anchor is here (the former settings_ui.cpp
 // duplicate body was removed; see settings_ui.cpp header), and
