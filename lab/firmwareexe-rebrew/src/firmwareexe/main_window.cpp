@@ -59,6 +59,11 @@ public:
 class QPushButton : public QWidget {
 };
 
+// Pointer-only (ff_batch11_mainwindow.cpp QLabel* slots; real
+// QLabel header would clash with stub QWidget above, no member
+// accessed through these in this TU).
+class QLabel;
+
 // Stock base is QDialog (not QWidget): _ZTI15WaitMovieDialog ->
 // _ZTI7QDialog, staticMetaObject super = _ZN7QDialog16staticMetaObjectE
 // (ff_batch11_moreinfo.cpp, ff_batch9_qwidget_thunks.cpp, settings_ui.cpp).
@@ -367,7 +372,22 @@ struct Ui_MainWindow {
     QPushButton *btnChineseTra;  // +0x3c
     QPushButton *btnPolish;      // +0x40 "btnPolish"
     QPushButton *drop;           // +0x44 "drop"
-    uint8_t pad48[0x40];         // +0x48..+0x87 (selectLan..widgetBtn)
+    QWidget *selectLan;          // +0x48 "selectLan" QLabel (ff_batch11_mainwindow.cpp)
+    QWidget *mainWidget;         // +0x4c "mainWidget"
+    QWidget *gridLayoutWidget;   // +0x50 "gridLayoutWidget"
+    void *gridLayout;            // +0x54 QGridLayout* (pointer-only here)
+    QWidget *widgetbar;          // +0x58 "widgetbar"
+    QWidget *printerName;        // +0x5c "printerName" QLabel
+    QLabel *top_wifi;            // +0x60
+    QLabel *top_bed;             // +0x64
+    QLabel *top_R;               // +0x68
+    QLabel *top_usb;             // +0x6c
+    QLabel *top_cloud;           // +0x70
+    QLabel *top_camera;          // +0x74
+    QLabel *paValue;             // +0x78 (labelIp in ff_batch11_mainwindow.cpp)
+    QLabel *pushButton;          // +0x7c "pushButton"
+    QLabel *memInfo;             // +0x80 "memInfo"
+    QWidget *widgetBtn;          // +0x84 "widgetBtn"
     QPushButton *btnHome;        // +0x88 (ff_batch10_ui_core.cpp Ui::MainWindow btnHome)
     QPushButton *btnSettings;    // +0x8c (w_8c/btnSettings, settings.png there)
     QPushButton *btnFilament;    // +0x90 (w_90/btnFilament, filament.png there)

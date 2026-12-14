@@ -55,6 +55,10 @@ private:
     int m_maxAgeSeconds;                     // +0x20
 };
 
+// Stock (vtable+OutputFormat base): setRecordDelimiter
+// @0x36a324 adds #8, setFieldDelimiter @0x36a340 adds #0xc;
+// sibling lib_batch9_oss_dtors_pic.cpp: OutputFormat vptr, then
+// p0_[4], m0_ @+0x08, m1_ @+0x0c. Same offsets as pad0_ below.
 class CSVOutputFormat {
 public:
     void setRecordDelimiter(const std::string &v);
@@ -62,9 +66,9 @@ public:
     const std::string &FieldDelimiter() const;
     const std::string &RecordDelimiter() const;
 private:
-    uint8_t pad0_[0x8];
-    std::string m_recordDelimiter;
-    std::string m_fieldDelimiter;
+    uint8_t pad0_[0x8]; // vptr + OutputFormat word
+    std::string m_recordDelimiter; // +0x08
+    std::string m_fieldDelimiter;  // +0x0c
 };
 
 // configuration() @0x350448 returns this+0x14 (20). Sibling
