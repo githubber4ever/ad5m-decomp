@@ -128,15 +128,38 @@ MqttManager::MqttCallback::~MqttCallback()
 }
 
 struct Ui_Home {
-    // +0x00/+0x54 setVisible targets in Home::on_back_clicked
-    // (0x61e20: ldr [ui], [ui,#0x54]). Names per ff_batch7_ui2.cpp
-    // Ui_Home (setupUi @0x65780: setObjectName "widgetOne" str [r4]
-    // @0x65848, "widgetTwo" str [r4,#0x54] @0x6654e); the +0x5c
-    // "back" button in ff_batch11_dialogs.cpp Ui::Home is a
-    // different field. Former w0/w54 hid this evidence.
-    QWidgetBase *widgetOne; // +0x00 "widgetOne"
-    uint8_t pad0[0x50];
-    QWidgetBase *widgetTwo; // +0x54 "widgetTwo"
+    // Full layout per canonical ff_batch7_ui2.cpp Ui_Home
+    // (Ui_Home::setupUi @0x65780 objectNames + ctor PLTs; +0x00/
+    // +0x54 are the setVisible targets in Home::on_back_clicked
+    // @0x61e20). Pointer spellings only here (QWidgetBase* vs
+    // QWidget*/QLabel*/QToolButton* there), offsets identical, so
+    // on_back_clicked codegen is unchanged. Tail +0x58 "widget_9" /
+    // +0x5c "back" per ff_batch7_ui2.cpp (back corroborated by
+    // ff_batch11_dialogs.cpp Ui::Home).
+    QWidgetBase *widgetOne;       // +0x00 "widgetOne"
+    QWidgetBase *widgetIdle;      // +0x04 "widgetIdle"
+    QWidgetBase *btnMachine;      // +0x08 "btnMachine"
+    QWidgetBase *btnMachineName;  // +0x0c "btnMachineName"
+    QWidgetBase *fileList;        // +0x10 "fileList"
+    QWidgetBase *remove;          // +0x14 "remove"
+    QWidgetBase *ossInfo;         // +0x18 "ossInfo"
+    QWidgetBase *widgetADMPRO;    // +0x1c "widgetADMPRO"
+    QWidgetBase *platform;        // +0x20 "platform"
+    QWidgetBase *extruderL;       // +0x24 "extruderL"
+    QWidgetBase *led;             // +0x28 "led"
+    QWidgetBase *info;            // +0x2c "info"
+    QWidgetBase *fan;             // +0x30 "fan"
+    QWidgetBase *extruderT;       // +0x34 "extruderT"
+    QWidgetBase *bedT;            // +0x38 "bedT"
+    QWidgetBase *widgetADM;       // +0x3c "widgetADM"
+    QWidgetBase *platformAdm;     // +0x40 "platformAdm"
+    QWidgetBase *extruderAdm;     // +0x44 "extruderAdm"
+    QWidgetBase *infoAdm;         // +0x48 "infoAdm"
+    QWidgetBase *extruderTAdm;    // +0x4c "extruderTAdm"
+    QWidgetBase *bedTAdm;         // +0x50 "bedTAdm"
+    QWidgetBase *widgetTwo;       // +0x54 "widgetTwo"
+    QWidgetBase *widget_9;        // +0x58 "widget_9"
+    QWidgetBase *back;            // +0x5c "back"
 };
 
 // _ZTI4Home @0x3d4bac (12B) base word +8 = 0x6a17f0 = _ZTI7QDialog;
@@ -168,7 +191,24 @@ void Home::on_back_clicked()
 
 class ShowFileList : public QWidgetBase {
 public:
-    uint8_t pad0[0x40];
+    // Head carved per canonical ff_batch11_print_wifi.cpp /
+    // ff_batch7_app.cpp ShowFileList (QDialog-derived, ui @+0x40):
+    // m_selectedList @+0x14, m_queue @+0x20, m_fromWhere @+0x2c,
+    // m_bSubDir @+0x32, m_bPreBuildCopy @+0x33, m_curPath @+0x38.
+    // Sub-object types (QList/vector/QString there) are not spelled
+    // here (bodies touch only the +0x44.. arrays); byte spans only
+    // via named pads, offsets/sizes identical.
+    uint8_t pad0[0x14];
+    uint8_t m_selectedList[4]; // +0x14 (QList<QString> there)
+    uint8_t pad18[0x20 - 0x18];
+    uint8_t m_queue[12];       // +0x20 (std::vector there)
+    int m_fromWhere;           // +0x2c
+    uint8_t pad30[2];          // +0x30..+0x31
+    bool m_bSubDir;            // +0x32
+    bool m_bPreBuildCopy;      // +0x33
+    uint8_t pad34[4];          // +0x34..+0x37
+    uint8_t m_curPath[4];      // +0x38 (QString there)
+    uint8_t pad3c[4];          // +0x3c..+0x3f
     // Canonical per ff_batch11_print_wifi.cpp / ff_batch7_app.cpp
     // ShowFileList (QDialog-derived, ui at +0x40): m_clickBtns
     // QPushButton* +0x44, m_bgFrames QWidget* +0x5c, m_checkBox
@@ -224,7 +264,15 @@ void ShowFileList::on_listChara_released()
 
 class Filament {
 public:
-    uint8_t pad0[0x18];
+    // QDialog head 0x14 (vptr/d_ptr/QWidget data) + ui ptr @+0x14
+    // per canonical Filament layouts (ff_batch10_ui_core.cpp
+    // Filament pad to 0x1c total = ui@+0x14 + m_operationFilament
+    // @+0x18, the sole evidenced data slot: setOperationFilament
+    // strb [this,#0x18] @0x8b490 here, ff_batch9_moc02.cpp
+    // canonical note). ui type is not spelled here (plain class,
+    // no QDialog base in this TU); byte span only, offset identical.
+    uint8_t pad0[0x14];
+    void *ui; // +0x14 (Ui::Filament* there)
     bool m_operationFilament; // +0x18
 
     void setOperationFilament(bool op);
@@ -237,14 +285,20 @@ void Filament::setOperationFilament(bool op)
 }
 
 struct Ui_MoreInfo {
-    // Only +0x1b0 touched here (slot_pidComplete). Canonical
-    // Ui::MoreInfo per ff_batch11_moreinfo.cpp setupUi @0x950e8:
-    // +0x1b0 is pidSave (QPushButton*, objectName "pidSave");
-    // +0x1b4 pid_val etc. follow. Former generic "widget" hid it.
-    // Slot type is QPushButton* per ff_batch11_moreinfo.cpp Ui::MoreInfo;
-    // spelled QWidgetBase* here (setVisible slot already matches, cf.
-    // Ui_UpdateMainDialog note below) so no codegen change.
-    uint8_t pad0[0x1b0];
+    // Canonical Ui::MoreInfo per ff_batch11_moreinfo.cpp setupUi
+    // @0x950e8 (objectNames at each store): +0x00 tabWidget,
+    // +0x04 debug, +0x08 textEdit, then button/label slots through
+    // +0x1ac pidStart, +0x1b0 pidSave (slot_pidComplete here loads
+    // [ui,#0x1b0] @0x90afc), +0x1b4 pid_val etc. Pointer spellings
+    // only here (QWidgetBase* for every slot) so the setVisible
+    // load at +0x1b0 emits identical codegen; the intervening
+    // pointer slots are not named here beyond the head range, so
+    // the pad is carved by ranges with the evidenced names at
+    // both ends of the pad.
+    QWidgetBase *tabWidget; // +0x00 "tabWidget"
+    QWidgetBase *debug;     // +0x04 "debug"
+    QWidgetBase *textEdit;  // +0x08 "textEdit"
+    uint8_t pad0[0x1b0 - 0x0c];
     QWidgetBase *pidSave; // +0x1b0 "pidSave" (QPushButton* there)
 };
 
@@ -405,10 +459,19 @@ public:
     // Serial (QObject head vptr@+0/d_ptr@+0x04, m_fd@+0x08 evidenced
     // by tcflush ldr [r0,#8] @0xb2eac, m_shutDown@+0xa8). Spellings
     // only between accessed slots; setShutDown stores +0xa8, unchanged.
-    uint8_t pad_head[0x04]; // +0x04..+0x08 (d_ptr; vptr occupies +0x00)
-    int m_fd;               // +0x08
-    uint8_t pad_mid[0xa8 - 0x0c];
-    int m_shutDown;     // +0xa8
+    void *m_d_ptr;              // +0x04 (QObject d_ptr; vptr at +0x00)
+    // Interior per canonical ff_batch9_dtors_extra.cpp Serial
+    // (QObject head, m_fd @+0x08 tcflush ldr [r0,#8] @0xb2eac,
+    // m_dev/m_s2/m_s3 string heads @+0x0c/+0x10/+0x14, termios pair
+    // @+0x18/+0x54, m_buf @+0x90, buf counters, fd_set words,
+    // m_shutDown @+0xa8). String/termios sub-objects are not
+    // spelled here (setShutDown touches only +0xa8); byte spans
+    // only via named pads so offsets are unchanged.
+    int m_fd;                   // +0x08
+    uint8_t pad_dev[0x18 - 0x0c]; // +0x0c m_dev/m_s2/m_s3 heads there
+    uint8_t pad_termios[0x90 - 0x18]; // +0x18..+0x90 termios pair there
+    uint8_t pad_buf[0xa8 - 0x90]; // +0x90..+0xa8 m_buf/counts/fd_set there
+    int m_shutDown;             // +0xa8
 
     void setShutDown(bool flag);
 };
@@ -496,7 +559,15 @@ Config *GetConfigFile::configFile()
 }
 
 struct Ui_Print {
-    uint8_t pad0[0x140];
+    // Canonical per ff_batch11_print_wifi.cpp / print_ui.cpp
+    // Ui_Print (setupUi @0x148ec0 objectNames): +0x00 widgetCalData,
+    // +0x04 dataWidget, +0x08 min, +0x0c max, +0x10 dataInfo, ...
+    // +0x98 before, +0xc0 progressBar, +0xc4 status, ... to
+    // +0x13c extruderTAdm, +0x140 widgetTwo (on_back_clicked here
+    // loads [ui,#0x140] @0x131458). Pointer spellings only here
+    // (QWidgetBase* for every slot), offsets identical.
+    QWidgetBase *widgetCalData; // +0x00 "widgetCalData"
+    uint8_t pad0[0x140 - 0x04];
     // +0x140, canonical Ui_Print field (print_ui.cpp
     // Ui_Print::widgetTwo_at_0x140, setupUi @0x148ec0 objectName
     // "widgetTwo" QWidget ctor; Print::on_info{,Adm}_clicked
@@ -512,15 +583,44 @@ struct Ui_Print {
 
 class Print {
 public:
-    // +0x14 carved per canonical print_ui.cpp/ff_batch11_print_wifi.cpp
-    // Print (m_recoveryTimer QTimer* @+0x14, ui @+0x2c). Pointer
-    // spelling only; not accessed in this TU, offsets unchanged.
+    // Carved per canonical print_ui.cpp/ff_batch11_print_wifi.cpp
+    // Print (QDialog head 0x14): m_recoveryTimer @+0x14, ui @+0x2c,
+    // m_mutex @+0x50, m_serial @+0x60, m_bPrepared @+0x65,
+    // m_autoCalibEveryPrint @+0x98, m_detailShown @+0x99,
+    // m_dataReply @+0xa5, m_autoCalibClose_a6..a8 @+0xa6..+0xa8,
+    // m_tvocMovie @+0xb0, m_tvoc{Orange,Green}Shown @+0xb4/+0xb5,
+    // m_speed @+0xb8, m_zOffset @+0xbc, m_zOffsetBase @+0xc0,
+    // m_progressValue @+0x100 (getProgressValue here). Spellings
+    // only between accessed slots (void* for QTimer*/SerialObject*/
+    // QMovie*, uint8_t for QMutex there); offsets/sizes identical.
     uint8_t pad0[0x14];
     void *m_recoveryTimer; // +0x14 (QTimer* there)
     uint8_t pad1a[0x2c - 0x18];
-    Ui_Print *ui;       // +0x2c
-    uint8_t pad1[0xd0];
-    int m_progressValue;// +0x100
+    Ui_Print *ui;          // +0x2c
+    uint8_t pad1[0x50 - 0x30];
+    uint8_t m_mutex[4];    // +0x50 (QMutex there)
+    uint8_t pad2[0x60 - 0x54];
+    void *m_serial;        // +0x60 (SerialObject* there)
+    uint8_t pad3[0x65 - 0x64];
+    bool m_bPrepared;      // +0x65
+    uint8_t pad4[0x98 - 0x66];
+    bool m_autoCalibEveryPrint; // +0x98
+    bool m_detailShown;    // +0x99
+    uint8_t pad5[0xa5 - 0x9a];
+    bool m_dataReply;      // +0xa5
+    bool m_autoCalibClose_a6; // +0xa6
+    bool m_autoCalibClose_a7; // +0xa7
+    bool m_autoCalibClose_a8; // +0xa8
+    uint8_t pad6[0xb0 - 0xa9];
+    void *m_tvocMovie;     // +0xb0 (QMovie* there)
+    bool m_tvocOrangeShown; // +0xb4
+    bool m_tvocGreenShown;  // +0xb5
+    uint8_t pad7[0xb8 - 0xb6];
+    int m_speed;           // +0xb8
+    float m_zOffset;       // +0xbc
+    float m_zOffsetBase;   // +0xc0
+    uint8_t pad8[0x100 - 0xc4];
+    int m_progressValue;   // +0x100
 
     int getProgressValue();
     void doClearFanValue(float val);
@@ -582,7 +682,19 @@ Tool::Tool()
 
 class ShowCameraPicture {
 public:
-    uint8_t pad0[0x38];
+    // Head carved per canonical ff_batch11_print_wifi.cpp
+    // ShowCameraPicture (QDialog-derived, ui @+0x20):
+    // m_selectedList @+0x18 (kept pad there: real QList regresses
+    // rows, per that TU), m_files @+0x24 (12B), m_mode @+0x30.
+    // Sub-object types are not spelled here (bodies touch only
+    // the +0x38.. arrays); byte spans only via named pads,
+    // offsets/sizes identical.
+    uint8_t pad0[0x18];
+    uint8_t m_selectedList[4]; // +0x18 (QList<QString> head there)
+    uint8_t pad1c[0x24 - 0x1c];
+    uint8_t m_files[12];       // +0x24 (std::vector there)
+    uint8_t m_mode[4];         // +0x30 (ShowCameraImageVideo there)
+    uint8_t pad34[0x38 - 0x34];
     // Canonical per ff_batch11_print_wifi.cpp / camera_ui.cpp /
     // moc_show_camera_picture.cpp ShowCameraPicture (QDialog-derived,
     // ui at +0x20): m_picBtns QPushButton* +0x38, m_checkBoxes
@@ -646,12 +758,17 @@ void PlayCameraVideo::copyProcess(int, int)
 }
 
 struct Ui_UpdateFirmwareDialog {
-    // Names per Ui_UpdateFirmwareDialog::setupUi @0x180b0c
-    // (setObjectName VA at each str [r4,#off]): cancel +0x08
-    // (@0x180d3e, VA 0x3aad0c), ok +0x0c (@0x180de4, VA 0x39881c),
-    // forceUpgrade +0x20 (@0x181450, VA 0x3b977c). Formerly
-    // w_08/w_0c/w_20; setForeUpgrade @0x1804f0 loads [ui+8/+0xc/+0x20].
-    // Slots spelled per canonical ff_batch7_ui.cpp UiUpdateFirmware
+    // Full layout per Ui_UpdateFirmwareDialog::setupUi @0x180b0c
+    // (setObjectName VA at each str [r4,#off]; canonical
+    // ff_batch7_ui.cpp UiUpdateFirmware + tail there:
+    // widget@+0x00, title@+0x04, cancel@+0x08 (@0x180d3e, VA
+    // 0x3aad0c), ok@+0x0c (@0x180de4, VA 0x39881c), label@+0x10,
+    // records@+0x14, description@+0x18, title_3@+0x1c,
+    // forceUpgrade@+0x20 (@0x181450, VA 0x3b977c)). Formerly
+    // w_08/w_0c/w_20; setForeUpgrade @0x1804f0 loads
+    // [ui+8/+0xc/+0x20]. Pointer spellings only here
+    // (QWidgetBase*), offsets identical; slots spelled per
+    // canonical ff_batch7_ui.cpp UiUpdateFirmware
     // (widget/title/cancel/ok/label/records/description, then
     // title_3/forceUpgrade; all 4B pointers, offsets unchanged) so
     // the former pad0/pad1 spans no longer hide the setupUi stores.
@@ -879,21 +996,24 @@ LcdDisplay::~LcdDisplay()
 }
 
 struct Ui_QrencodeApp {
-    // +0x14 slot only touched here (registerTimeOut @0x1aa7fc).
     // Canonical Ui::QrencodeApp per ff_batch9_utils_app.cpp
     // setupUi @0x1af599: +0x00 back, +0x04 qrcodeWidget, +0x08
     // qrcodeTip, +0x0c widget, +0x10 labelQrencode, +0x14 refresh
-    // (registerTimeOut reads [ui+0x14] @0x1aa800). Former generic
-    // "widget" at +0x14 was the collapsed refresh slot. Slots
+    // (registerTimeOut reads [ui+0x14] @0x1aa800), +0x18
+    // noNetworkWidget, +0x1c noNetwork. Former generic "widget"
+    // at +0x14 was the collapsed refresh slot. Slots
     // +0x00..+0x10 spelled here (all 4B pointers, offsets
     // unchanged) so the pad no longer hides the setupUi evidence;
-    // only refresh is accessed in this TU.
-    QWidgetBase *back;          // +0x00 "back"
-    QWidgetBase *qrcodeWidget;  // +0x04 "qrcodeWidget"
-    QWidgetBase *qrcodeTip;     // +0x08 "qrcodeTip"
-    QWidgetBase *widget;        // +0x0c "widget"
-    QWidgetBase *labelQrencode; // +0x10 "labelQrencode"
-    QWidgetBase *refresh;       // +0x14 "refresh"
+    // only refresh is accessed in this TU. Pointer spellings only
+    // here (QWidgetBase*), offsets identical.
+    QWidgetBase *back;            // +0x00 "back"
+    QWidgetBase *qrcodeWidget;    // +0x04 "qrcodeWidget"
+    QWidgetBase *qrcodeTip;       // +0x08 "qrcodeTip"
+    QWidgetBase *widget;          // +0x0c "widget"
+    QWidgetBase *labelQrencode;   // +0x10 "labelQrencode"
+    QWidgetBase *refresh;         // +0x14 "refresh"
+    QWidgetBase *noNetworkWidget; // +0x18 "noNetworkWidget"
+    QWidgetBase *noNetwork;       // +0x1c "noNetwork"
 };
 
 // ================================================================
@@ -920,11 +1040,33 @@ void QrencodeApp::registerTimeOut()
 
 class AppClient {
 public:
-    uint8_t pad0[0x3ec];
+    // Interior carved per canonical app_client.cpp AppClient
+    // (sole owner of the +0x204..+0x441 layout): m_isCnt @+0x08,
+    // m_delayVideoInfo @+0x204 (0x14), m_nimBind/m_nimOnline
+    // @+0x268/+0x269, m_nimManager @+0x270, m_mqttManager
+    // @+0x298, m_httpCmdManager @+0x29c, m_strUploadStatus
+    // @+0x2c8, m_downloadProgress @+0x2d4, m_quickPost @+0x2dc,
+    // m_baseUrl @+0x2e0, m_domainMgr @+0x2fc, mutexes
+    // @+0x2e4/+0x304/+0x334/+0x380, m_jobMutex @+0x3b0,
+    // m_jobId @+0x3c8, m_sliceTaskId @+0x3d0, m_retryTimes
+    // @+0x400, m_postStatusThreadExit @+0x404,
+    // m_postStatusMutex @+0x408, m_connected @+0x440
+    // (getAppConnection ldrb [r0,#0x440] @0x1b1108 here, app_client
+    // appFastUpdateStatus), m_getUserInfoRunning @+0x441.
+    // Sub-object types (strings/mutexes) are not spelled here
+    // (bodies touch only +0x3ec/+0x440); byte spans only via
+    // named pads, offsets/sizes identical. The +0x3ec bool is
+    // canonical per ff_batch7_net.cpp AppClient
+    // (setLocalFileUpdateStatus strb [r0,#0x3ec] @0x1b19d4)
+    // inside app_client's pad5c->pad6 span (+0x3d4..+0x400).
+    uint8_t pad0[0x08];
+    bool m_isCnt;                       // +0x08 (app_client.cpp)
+    uint8_t pad0a[0x3ec - 0x09];
     bool m_localFileUpdateStatus; // +0x3ec (setLocalFileUpdateStatus 0x1b19d4: strb [r0,#0x3ec])
-    uint8_t pad1[0x53];
+    uint8_t pad1[0x440 - 0x3ed];
     bool m_connected;             // +0x440 (canonical per app_client.cpp;
                                   // getAppConnection 0x1b1108: ldrb [r0,#0x440])
+    bool m_getUserInfoRunning;    // +0x441 (app_client.cpp)
 
     bool getAppConnection();
     void setLocalFileUpdateStatus(bool status);
@@ -948,7 +1090,18 @@ void AppClient::setLocalFileUpdateStatus(bool status)
 
 class InputCamera {
 public:
-    uint8_t pad0[0x344];
+    // Head carved per canonical camera_ui.cpp InputCamera
+    // (QObject head 8B, m_rtmpStreamStatus @+0x20, m_rtmpMutex
+    // @+0x24, m_fd @+0x58, m_fmtDesc @+0xcc, m_clientInfo
+    // @+0x304, snap/open mutexes @+0x308/+0x320,
+    // m_snapShot/m_cameraOpenStatus @+0x338/+0x339,
+    // m_snapDir @+0x33c, m_snapFileName @+0x340,
+    // m_cameraCaptureWaitTime @+0x344 ctor str 0x4e20 @0x21ec02).
+    // Sub-object types are not spelled here (bodies touch only
+    // +0x344); byte spans only via named pads, offsets identical.
+    uint8_t pad0[0x33c];
+    uint8_t m_snapDir[4];      // +0x33c (std::string there)
+    uint8_t m_snapFileName[4]; // +0x340 (std::string there)
     int m_cameraCaptureWaitTime; // +0x344
 
     int setCameraCaptureWaitTime(int time);
@@ -1005,6 +1158,12 @@ void OutputHttp::getHttPrivateData()
 // the former pad0/pad1/pad2 spans hid the qrcodeTip/widget/
 // labelQrencode, noNetwork and accountIcon/accountName/out slots.
 struct Ui_GuiderQrencode {
+    // Full layout per Ui_GuiderQrencode::setupUi @0x242b90 (see
+    // header above): +0x04 qrcodeTip, +0x08 widget, +0x0c
+    // labelQrencode, +0x18 noNetwork, +0x20 accountIcon,
+    // +0x24 accountName, +0x28 out, +0x2c slot before +0x34 drop
+    // (style string @0x3bfde0 store; name unattested in sibling
+    // TUs, kept as pad). Pointer spellings only, offsets identical.
     QWidgetBase *qrcodeWidget;    // +0x00 "qrcodeWidget"
     QWidgetBase *qrcodeTip;       // +0x04 "qrcodeTip"
     QWidgetBase *widget;          // +0x08 "widget"

@@ -34,9 +34,15 @@ class ObjectMetaData {
 public:
     ObjectMetaData();
 private:
+    // Canonical per lib_batch9_oss_dtors.cpp ObjectMetaData
+    // (D1 @0x2d7dd0: m_userMetaData_ @+0x00 MapCI 24B to
+    // m_httpMetaData_ @+0x18; lib_batch7_oss_sdk.cpp spells the
+    // +0x18 map HttpMetaData/metaData_). _M heads here keep ctor
+    // codegen (map C1 at +0x00/+0x18, blx string PLT); the 20B
+    // tail of the first map is a named pad.
     _M userMetaData_;
     uint8_t p0_[20];
-    _M metaData_;
+    _M metaData_; // +0x18 m_httpMetaData_
 };
 // ADDRESS: FIRMWAREEXE 0x002d7dac
 // SYMBOL: _ZN12AlibabaCloud3OSS14ObjectMetaDataC1Ev
@@ -101,9 +107,9 @@ private:
     uint8_t p0_[4];
     uint64_t m_size_;     // +0x18
     uint64_t m_partSize_; // +0x20
-    _M parts; // PartRecordList (vector) per ResumableDownloader.h
-    uint8_t p1_[8]; // +0x2c..+0x34 (rangeStart/rangeEnd per dtors TU)
-    _S md5Sum;
+    _M parts; // +0x28 m_parts_ (PartRecord vector per dtors TU D1 @0x3164bc)
+    uint8_t p1_[8]; // +0x2c..+0x34 (m_parts_ tail; md5Sum follows)
+    _S md5Sum; // +0x34 m_md5Sum_ there
 };
 // ADDRESS: FIRMWAREEXE 0x00316464
 // SYMBOL: _ZN12AlibabaCloud3OSS14DownloadRecordC1Ev
@@ -388,7 +394,8 @@ AlibabaCloud::OSS::InventoryDestination::InventoryDestination() {}
 // ObjectVersionSummary (0x0036215c, 1 functions)
 // Upstream ListObjectVersionsResult.h ObjectVersionSummary: key_/
 // versionid_/eTag_/lastModified_/storageClass_/type_ strings
-// @+0x00..+0x14, size_ int64 + isLatest_ bool @+0x18 (p0_ 12B),
+// @+0x00..+0x14, size_ int64 + isLatest_ bool @+0x18 (tail pad
+// 3B @+0x21..+0x23),
 // owner_ @+0x24. Ctor 0x36215c calls Owner C1 at tail, not map C1.
 class ObjectVersionSummary {
 public:

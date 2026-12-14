@@ -95,6 +95,13 @@ struct UiUpdateFirmware {
                             // UiUpdateFirmware::description, setupUi
                             // @0x180b0c; setDescription @0x001804e8
                             // ldr [ui,#0x18]; not accessed here)
+    QLabel *title_3;        // +0x1c "title_3" (setupUi @0x180b0c
+                            // tail per ff_batch7_ui.cpp; not
+                            // accessed here)
+    QToolButton *forceUpgrade; // +0x20 "forceUpgrade" (setupUi
+                               // @0x181450 tail per ff_batch7_ui.cpp;
+                               // flashforge_ui.cpp setForeUpgrade
+                               // loads [ui,#0x20]; not accessed here)
 };
 class UpdateFirmwareDialog : public QDialog {
 public:

@@ -116,12 +116,15 @@ typedef struct RTMP {
     char m_sb_buf[16384];       // +0xec (m_sb.sb_buf)
     int m_sb_timedout;          // +0x40ec (m_sb.sb_timedout)
     void *m_sb_ssl;             // +0x40f0 (m_sb.sb_ssl)
-    // Link head @+0x40f4..+0x4184 (lib_batch7_rtmp.c RTMP_LNK:
-    // 15 AVal strings @Link+0x00..+0x78, AMFObject extras @+0x78,
-    // edepth/seekTime/stopTime/lFlags @+0x80..+0x90). No accessor in
-    // this TU touches the head, so it stays one byte span (named per
+    // Link head @+0x40f4..+0x4184 (lib_batch7_rtmp.c RTMP_LNK,
+    // upstream rtmp.h): 15 AVal strings @Link+0x00..+0x78
+    // (hostname/sockshost/playpath0/playpath/tcUrl/swfUrl/pageUrl/
+    // app/auth/flashVer/subscribepath/usherToken/token/pubUser/
+    // pubPasswd), AMFObject extras @Link+0x78, edepth/seekTime/
+    // stopTime/lFlags @Link+0x80..+0x90. No accessor in this TU
+    // touches the head, so it stays one byte span (named per
     // upstream, not subdivided without a caller here).
-    uint8_t m_link_head[0x4184 - 0x40f4];
+    uint8_t m_link_head[0x4184 - 0x40f4]; // Link+0x00..+0x90
     // RTMP_LNK tail @+0x40f4 (lib_batch7_rtmp.c RTMP_LNK, upstream
     // rtmp.h): swfAge @Link+0x90, protocol @Link+0x94, timeout
     // @Link+0x98. Stock RTMP_Init stores 30 @+0x4184/+0x418c; the
@@ -130,7 +133,13 @@ typedef struct RTMP {
     int m_link_swfAge;          // +0x4184 (Link.swfAge; RTMP_Init stores 30)
     int m_link_protocol;        // +0x4188 (Link.protocol)
     int m_link_timeout;         // +0x418c (Link.timeout; RTMP_Init stores 30)
-    uint8_t pad5[0x41f8 - 0x4190];
+    // Link tail @+0x4190..+0x41f8 (lib_batch7_rtmp.c RTMP_LNK
+    // crypto tail @Link+0x9c..: pFlags @Link+0x9c (+0x4190),
+    // socksport/port @Link+0xa0/+0xa2, dh/rc4keyIn/rc4keyOut
+    // @Link+0xa4.., SWFSize, SWFHash, SWFVerificationResponse).
+    // RTMP_Init touches only through Link.timeout @+0x418c, so the
+    // tail stays one byte span to sizeof 0x41f8.
+    uint8_t link_tail[0x41f8 - 0x4190]; // Link+0x9c..0x104
 } RTMP;
 
 _Static_assert(sizeof(RTMP) == 0x41f8, "RTMP size must match RTMP_Init memset extent");
