@@ -1,6 +1,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* .rodata global (.symtab: zip_copyright @0x615530, 79B, sec 15;
+ * twin of unzip.c unz_copyright @0x6154d4/81B). */
+const char zip_copyright[] = " zip 1.01 Copyright 1998-2004 Gilles Vollant - http://www.winimage.com/zLibDll";
+_Static_assert(sizeof(zip_copyright) == 79, "zip_copyright 79B .rodata (sec 15)");
+
 typedef uint64_t ZPOS64_T;
 
 typedef struct linkedlist_data_s {
@@ -136,29 +141,52 @@ typedef struct unz_file_info64_internal_s {
 extern int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info, unz_file_info64_internal *pfile_info_internal, char *szFileName, unsigned long fileNameBufferSize, void *extraField, unsigned long extraFieldBufferSize, char *szComment, unsigned long commentBufferSize);
 
 typedef struct file_in_zip64_read_info_s file_in_zip64_read_info_s;
+/* Canonical twin layout per unzip.c (same FILE block, stock alloc
+ * malloc(0x100) in unzOpenInternal @0x2a7eb6): unz_filefunc64_32_def
+ * +0x00 (0x2c: 0x20 filefunc64 + zopen32/ztell32/zseek32), is64bit
+ * +0x2c (str [s+44] @0x2a79fe), filestream +0x30 (str [s+48]
+ * @0x2a7a16), gi +0x38 (16B copy in unzGetGlobalInfo64 @0x2a803a),
+ * byte_before_the_zipfile +0x48, num_file +0x50, pos +0x58,
+ * current_file_ok +0x60, cur_file_info +0x80, internal +0xd8,
+ * pfile_in_zip_read +0xe0, is_started +0xe4, isOpen +0xe8,
+ * keys +0xec, pcrc_32_tab +0xf8; sizeof 0x100. Previous head
+ * reserved 0x38 + gi + 0x08 pad collapsed is64bit/filestream/
+ * byte_before_the_zipfile into opaque reserved spans. */
 typedef struct unz64_s {
-    uint8_t reserved_zfile_func[0x38]; /* +0x00: unz_filefunc64_def */
-    unz_global_info64 gi;              /* +0x38 */
-    uint8_t reserved_after_gi[0x08];   /* +0x48..0x4f (ARM 8-align pads gi 0x38..0x47) */
-    ZPOS64_T num_file;                 /* +0x50 */
-    ZPOS64_T pos_in_central_dir;       /* +0x58 */
-    ZPOS64_T current_file_ok;          /* +0x60 */
+    unz_filefunc64_32_def zfile_func64; /* +0x00 (0x2c) */
+    int is64bitOpenFunction;            /* +0x2c */
+    void *filestream;                   /* +0x30 */
+    void *reserved_after_filestream;    /* +0x34 */
+    unz_global_info64 gi;               /* +0x38 (0x10: number_entry + size_comment) */
+    ZPOS64_T byte_before_the_zipfile;   /* +0x48 */
+    ZPOS64_T num_file;                  /* +0x50 */
+    ZPOS64_T pos_in_central_dir;        /* +0x58 */
+    ZPOS64_T current_file_ok;           /* +0x60 */
     uint8_t reserved_after_current_file_ok[0x18]; /* +0x68..0x7f */
-    unz_file_info64 cur_file_info;     /* +0x80 (0x58) */
+    unz_file_info64 cur_file_info;      /* +0x80 (0x58) */
     unz_file_info64_internal cur_file_info_internal; /* +0xd8 (0x08 here) */
     file_in_zip64_read_info_s *pfile_in_zip_read;    /* +0xe0 */
-    int is_started;                        /* +0xe4 (unzip.c twin: zeroed
-                                              unzOpenInternal 0x002a7eb2, set in
-                                              unzOpenCurrentFile3 0x002a93c8) */
-    int isOpen;                        /* +0xe8 */
+    int is_started;                     /* +0xe4 */
+    int isOpen;                         /* +0xe8 */
+    unsigned long keys[3];              /* +0xec */
+    const unsigned long *pcrc_32_tab;   /* +0xf8 */
 } unz64_s;
 
+_Static_assert(offsetof(unz64_s, zfile_func64) == 0x00, "zfile_func64 +0x00");
+_Static_assert(offsetof(unz64_s, is64bitOpenFunction) == 0x2c, "is64bitOpenFunction +0x2c");
+_Static_assert(offsetof(unz64_s, filestream) == 0x30, "filestream +0x30");
+_Static_assert(offsetof(unz64_s, gi) == 0x38, "gi +0x38");
+_Static_assert(offsetof(unz64_s, byte_before_the_zipfile) == 0x48, "byte_before_the_zipfile +0x48");
+_Static_assert(offsetof(unz64_s, num_file) == 0x50, "num_file +0x50");
+_Static_assert(offsetof(unz64_s, pos_in_central_dir) == 0x58, "pos_in_central_dir +0x58");
 _Static_assert(offsetof(unz64_s, cur_file_info) == 0x80, "cur_file_info +0x80");
 _Static_assert(offsetof(unz64_s, cur_file_info_internal) == 0xd8, "cur_file_info_internal +0xd8");
 _Static_assert(offsetof(unz64_s, pfile_in_zip_read) == 0xe0, "pfile_in_zip_read +0xe0");
 _Static_assert(offsetof(unz64_s, is_started) == 0xe4, "is_started +0xe4");
 _Static_assert(offsetof(unz64_s, isOpen) == 0xe8, "isOpen +0xe8");
-_Static_assert(sizeof(unz64_s) == 0xf0, "unz64_s size (truncated at isOpen in this twin)");
+_Static_assert(offsetof(unz64_s, keys) == 0xec, "keys +0xec");
+_Static_assert(offsetof(unz64_s, pcrc_32_tab) == 0xf8, "pcrc_32_tab +0xf8");
+_Static_assert(sizeof(unz64_s) == 0x100, "unz64_s size (malloc 0x100 in unzOpenInternal)");
 
 /* TU layout: minizip zip.c+unzip.c fragments, -O0 (toml rows). Bodies in binary
  * VA order (unzip.c FILE block 0x002a7ef8..0x002a9c38 first, then zip.c FILE
