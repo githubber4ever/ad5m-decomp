@@ -56,10 +56,13 @@ class QDialog : public QWidget {
 // (outside this lane's writable scope); bodies stay VA-ordered and
 // grouped by owning class below. All 52 rows share one -O2 flag
 // set; never merge -O0 ffsdk bodies here.
-// Consolidation (in-TU only): pinned Qt head + decl-only helpers
-// precede owner-tagged Ui views; each Ui view below names its sole
-// owning cluster VA so a future per-class split moves declaration
-// with bodies. No body moved across files; toml unchanged.
+// Consolidation (in-TU only): pinned Qt head + shared Ui views
+// (multiple owners) precede VA-ordered clusters; each sole-owner
+// decl (MoreInfoUi, UiUpdateFirmware, UiGuiderPrintState,
+// UiNetworkMode, Enum_Maintenance_Page, UiRecoveryProgress,
+// SerialObject, MainWindow) sits above its one owning cluster so
+// a future per-class split moves declaration with bodies.
+// No body moved across files; toml unchanged.
 // Attribution: first-party UI slots (not library rows). 50 of 52
 // anchored bodies are kind="FUNCTION" bound to this file in
 // rebrew-functions.toml (48 RELOC + 2 EXACT, 296B);
@@ -95,34 +98,13 @@ public:
     void setText(const QString &text);
 };
 
-class SerialObject {
-public:
-    void setNozzleHeat(int temp);
-    void homeManager(bool x, bool y, bool z);
-};
-
-class MainWindow {
-public:
-    void lowerLcdDisplay();
-    // _ZN10MainWindow14instMainWindowE @0x006a1878 size 4 .bss (symtab);
-    // no g_mainWindow symbol exists. onTimeOut loads 0x6a1878 then calls
-    // lowerLcdDisplay (objdump 0x1a9ce4).
-    static MainWindow *instMainWindow;
-};
+// SerialObject/MainWindow decl-only stubs moved adjacent to their
+// sole-owner clusters (MoreInfo/GlobalApplication) below.
 
 
 // ============================================================
 
-// Ui::MoreInfo verified in ff_batch11_moreinfo.cpp (setupUi
-// @0x950e8): QTabWidget *tabWidget @+0x00, QWidget *debug @+0x04,
-// QTextEdit *textEdit @+0x08. Only textEdit is used by this TU;
-// naming the two preceding pointer slots keeps the +8 offset
-// evidenced instead of an opaque pad (all slots 4B pointers).
-struct MoreInfoUi {
-    QWidget *tabWidget; // +0x00 "tabWidget" (Ui::MoreInfo setupUi @0x950e8)
-    QWidget *debug;     // +0x04 "debug" (Ui::MoreInfo setupUi @0x950e8)
-    QTextEdit *textEdit; // +8 (Ui::MoreInfo in ff_batch11_moreinfo.cpp)
-};
+// MoreInfoUi moved adjacent to MoreInfo cluster below.
 
 // ============================================================
 
@@ -184,34 +166,15 @@ struct UiProgress {
     QAbstractButton *ok;       // +12 "ok" (setupUi @0xd3128 store [ui,#12])
 };
 
-struct UiUpdateFirmware { // sole owner: UpdateFirmwareDialog @0x1804e8
-    // Slots +0..+0x14 are the Ui_UpdateFirmwareDialog setupUi stores
-    // preceding "description" @+0x18 (0x180b0c); only the +0x18
-    // slot's name/type is evidenced, so the head stays a pad.
-    uint8_t pad_00[0x18];
-    QTextEdit *description; // +24 "description" (setupUi @0x180b0c; 0x1804e8: ldr [ui,#0x18])
-};
+// UiUpdateFirmware moved adjacent to UpdateFirmwareDialog below.
 
-struct UiGuiderPrintState { // sole owner: GuiderPrintState @0x19736c
-    uint8_t pad_00[0x20];
-    QLabel *showMessage; // +32 "showMessage" (setupUi @0x1977a8; 0x19736c: ldr [ui,#0x20])
-};
+// UiGuiderPrintState moved adjacent to GuiderPrintState below.
 
-struct UiNetworkMode { // sole owner: NetworkMode @0x1e68a0
-    uint8_t pad_00[0x10];
-    QWidget *switchMode; // +16 "switchMode" (setupUi @0x1e6f34; 0x1e68a0: ldr [ui,#0x10])
-};
+// UiNetworkMode moved adjacent to NetworkMode below.
 
-enum Enum_Maintenance_Page { // sole owner: MaintenanceDialog @0x1a7eac
-    MAINT_PAGE_0 = 0,
-    MAINT_PAGE_1 = 1
-};
+// Enum_Maintenance_Page moved adjacent to MaintenanceDialog below.
 
-struct UiRecoveryProgress { // sole owner: RecoveryProgressDialog @0x253038
-    QWidget *widget;           // +0 "widget" (setupUi @0x253708)
-    QProgressBar *progressBar; // +4 "progressBar" (setupUi @0x253708)
-    QLabel *label;             // +8 "label"
-};
+// UiRecoveryProgress moved adjacent to RecoveryProgressDialog below.
 
 // ============================================================
 // VA-ordered class clusters (ELF .symtab): unit sort key is its
@@ -248,6 +211,24 @@ void Filament::on_load_clicked() { initLoadWidget(); }
 // ADDRESS: FIRMWAREEXE 0x0008c3b8
 // SYMBOL: _ZN8Filament16on_clear_clickedEv
 void Filament::on_clear_clicked() { initClearWidget(); }
+
+// Sole-owner decls for MoreInfo cluster (decl-only, codegen-neutral):
+class SerialObject {
+public:
+    void setNozzleHeat(int temp);
+    void homeManager(bool x, bool y, bool z);
+};
+
+// Ui::MoreInfo verified in ff_batch11_moreinfo.cpp (setupUi
+// @0x950e8): QTabWidget *tabWidget @+0x00, QWidget *debug @+0x04,
+// QTextEdit *textEdit @+0x08. Only textEdit is used by this TU;
+// naming the two preceding pointer slots keeps the +8 offset
+// evidenced instead of an opaque pad (all slots 4B pointers).
+struct MoreInfoUi {
+    QWidget *tabWidget; // +0x00 "tabWidget" (Ui::MoreInfo setupUi @0x950e8)
+    QWidget *debug;     // +0x04 "debug" (Ui::MoreInfo setupUi @0x950e8)
+    QTextEdit *textEdit; // +8 (Ui::MoreInfo in ff_batch11_moreinfo.cpp)
+};
 
 class MoreInfo : public QDialog { // _ZTI8MoreInfo @0x3d727c base _ZTI7QDialog; SMO @0x3d6218 super QDialog
 public:
@@ -430,6 +411,13 @@ void ShowBigPicture::copyFail() { sig_copyFailed(); }
 // SYMBOL: _Z25CameraVideoCopyProgressCBii
 void CameraVideoCopyProgressCB(int, int) {}
 
+struct UiUpdateFirmware { // sole owner: UpdateFirmwareDialog @0x1804e8
+    // Slots +0..+0x14 preceding "description" @+0x18 (0x180b0c);
+    // only the +0x18 slot's name/type is evidenced, so head is pad.
+    uint8_t pad_00[0x18];
+    QTextEdit *description; // +24 "description" (setupUi @0x180b0c; 0x1804e8: ldr [ui,#0x18])
+};
+
 class UpdateFirmwareDialog : public QDialog { // _ZTI20UpdateFirmwareDialog @0x3df9d0 base _ZTI7QDialog; SMO @0x3df8d8 super QDialog
 public:
     UiUpdateFirmware *ui; // +0x14
@@ -498,6 +486,11 @@ public:
 // SYMBOL: _ZN14GuiderFilament16on_back2_clickedEv
 void GuiderFilament::on_back2_clicked() { initWidget(); }
 
+struct UiGuiderPrintState { // sole owner: GuiderPrintState @0x19736c
+    uint8_t pad_00[0x20];
+    QLabel *showMessage; // +32 "showMessage" (setupUi @0x1977a8; 0x19736c: ldr [ui,#0x20])
+};
+
 class GuiderPrintState : public QDialog { // _ZTI16GuiderPrintState @0x3e1348 base _ZTI7QDialog; SMO @0x3e1288 super QDialog
 public:
     UiGuiderPrintState *ui; // +0x14
@@ -541,6 +534,11 @@ public:
 // ADDRESS: FIRMWAREEXE 0x001a69f8
 // SYMBOL: _ZN14ChangeFilament16on_close_clickedEv
 void ChangeFilament::on_close_clicked() { closeWidget(); }
+
+enum Enum_Maintenance_Page { // sole owner: MaintenanceDialog @0x1a7eac
+    MAINT_PAGE_0 = 0,
+    MAINT_PAGE_1 = 1
+};
 
 // Member evidence: ctor _ZN17MaintenanceDialogC1EP7QWidget @0x1a80a4
 // stores Ui_MaintenanceDialog* at +0x14 (str r0,[r5,#20] @0x1a80ce,
@@ -612,6 +610,15 @@ void MaintenanceDialog::on_previous_clicked()
     setMaintenanceText(MAINT_PAGE_0);
 }
 
+class MainWindow {
+public:
+    void lowerLcdDisplay();
+    // _ZN10MainWindow14instMainWindowE @0x006a1878 size 4 .bss (symtab);
+    // no g_mainWindow symbol exists. onTimeOut loads 0x6a1878 then calls
+    // lowerLcdDisplay (objdump 0x1a9ce4).
+    static MainWindow *instMainWindow;
+};
+
 // Qt 4.8.6: QApplication : public QGuiApplication : public
 // QCoreApplication : public QObject (UND in firmwareExe, from
 // libQtGui/libQtCore). Former QWidget base was wrong: ctor
@@ -665,6 +672,11 @@ public:
 // SYMBOL: _ZN16ExtruderTypeInfo21on_toolButton_clickedEv
 void ExtruderTypeInfo::on_toolButton_clicked() { close(); }
 
+struct UiNetworkMode { // sole owner: NetworkMode @0x1e68a0
+    uint8_t pad_00[0x10];
+    QWidget *switchMode; // +16 "switchMode" (setupUi @0x1e6f34; 0x1e68a0: ldr [ui,#0x10])
+};
+
 class NetworkMode : public QDialog { // _ZTI11NetworkMode @0x3e52f4 base _ZTI7QDialog; SMO @0x3e5210 super QDialog
 public:
     UiNetworkMode *ui; // +0x14
@@ -709,6 +721,12 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00252714
 // SYMBOL: _ZN15UncompressPrint12setLabelTextE7QString
 void UncompressPrint::setLabelText(QString text) { ui->showMessage->setText(text); }
+
+struct UiRecoveryProgress { // sole owner: RecoveryProgressDialog @0x253038
+    QWidget *widget;           // +0 "widget" (setupUi @0x253708)
+    QProgressBar *progressBar; // +4 "progressBar" (setupUi @0x253708)
+    QLabel *label;             // +8 "label"
+};
 
 class RecoveryProgressDialog : public QDialog { // _ZTI22RecoveryProgressDialog @0x3e7498 base _ZTI7QDialog; SMO @0x3e7418 super QDialog
 public:

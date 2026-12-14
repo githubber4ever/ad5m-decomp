@@ -6,7 +6,9 @@
 // metaObject 0x00270378-0x00270628 + qt_static_metacall
 // 0x00270660 + metacast/metacall 0x002714ac/0x002714d8
 // (moc_orcaServer.cpp STT_FILE). qt_meta_stringdata_OrcaServer
-// ties signals to metaObject; no split needed.
+// ties signals to metaObject; kept as one class-owned TU (impl +
+// moc in original neighbouring TUs, merged -O2 only; splitting
+// needs toml rebind outside this lane's scope).
 // Attribution: first-party moc/app output (not library rows). All
 // 26 toml-bound rows here are kind="FUNCTION" (RELOC);
 // qt_static_metacall @0x00270660 (3658B RELOC) is anchored here
@@ -297,6 +299,7 @@ public:
     void sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4);
 };
 
+// OrcaServer impl subset (orcaServer.cpp TU, -O2; VA order).
 // ADDRESS: FIRMWAREEXE 0x001e8204
 // SYMBOL: _ZN10OrcaServer8doReNameESs
 void OrcaServer::doReName(std::string name)
@@ -332,6 +335,7 @@ void OrcaServer::getCurrentDownloadProgress(int &val)
     m_progressMutex.unlock();
 }
 
+// moc_orcaServer.cpp TU (-O2; VA order): metaObject/signals/metacall.
 // ADDRESS: FIRMWAREEXE 0x00270378
 // SYMBOL: _ZNK10OrcaServer10metaObjectEv
 const QMetaObject *OrcaServer::metaObject() const
