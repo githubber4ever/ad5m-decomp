@@ -126,7 +126,13 @@ public:
     // out-of-line here, so internal vector storage is never
     // accessed in this TU; no per-field evidence in
     // parseCommand, so no per-field names are guessed.
-    uint32_t m_storage[11]; // opaque 44B storage: vector<sub_match> prefix/suffix/m_flags internal, never accessed in this TU (what[] out-of-line)
+    // Boost 1.58 match_results<BidiIterator> layout (boost/regex/v4/
+    // match_results.hpp): vector<sub_match> m_children (12B);
+    // sub_match m_prefix, m_suffix; int m_flags[3] -- total 44B
+    // on ARM32; only size touched here (ctor/dtor/accessors
+    // out-of-line), so words stay unnamed rather than inventing
+    // per-field offsets without binary evidence.
+    uint32_t m_storage[11]; // 44B: m_children/m_prefix/m_suffix/m_flags internal, never accessed in this TU
     explicit match_results(const Allocator &a = Allocator());
     ~match_results();
     const sub_match<BidiIterator> &operator[](int sub) const;

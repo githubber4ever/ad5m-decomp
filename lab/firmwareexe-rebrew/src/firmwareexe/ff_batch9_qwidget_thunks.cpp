@@ -2,13 +2,16 @@
 #include <stdint.h>
 #include <string>
 
-// Layout note (canonical vs stub): real Qt 4.8.6 QWidget inherits
-// QObject+QPaintDevice with a large member block; the stubs below
-// model only the MI shape (QObject primary at +0, QPaintDevice at
-// +8) that yields the _ZThn8_ adjustment. Swapping in real
-// <QtGui/QWidget> would change secondary-base offsets/sizes and
-// regress the thunk matches, so keep stubs here (cf. ff_batch7_ui.cpp
-// widget stubs); QObject d_ptr@+0x04 and QPaintDevice painters
+// Layout note (canonical vs stub): stock Qt 4.8.6
+// `class QWidget : public QObject, public QPaintDevice`
+// (qwidget.h:150) with `QWidgetData *data` as sole private member
+// after the bases (qwidget.h:815) -- secondary base at +8 in the
+// full layout too. The stubs below model only that MI shape
+// (QObject primary at +0, QPaintDevice at +8) that yields the
+// _ZThn8_ adjustment. Swapping in real <QtGui/QWidget> would
+// change secondary-base offsets/sizes and regress the thunk
+// matches, so keep stubs here (cf. ff_batch7_ui.cpp widget
+// stubs); QObject d_ptr@+0x04 and QPaintDevice painters
 // (ushort, qpaintdevice.h) are the offset-verified fragments.
 class QObject {
 public:

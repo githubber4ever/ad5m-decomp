@@ -61,8 +61,12 @@ public:
     void *d_ptr; // +0x04 QObjectData*
 };
 
-// Stock: QDialog derives QWidget derives QObject (_ZTI7QDialog 12B,
-// _ZTI7QWidget 32B; QWidget::qt_metacall UND). Mirrors moc_metacall.cpp.
+// Stock: QDialog derives QWidget; QWidget : QObject+QPaintDevice
+// (qwidget.h:150, sole member QWidgetData* data qwidget.h:815).
+// Stub below keeps only the QObject primary chain reachable from
+// these moc bodies (no QPaintDevice member accessed here; _ZThn8_
+// thunks live in ff_batch9_qwidget_thunks.cpp). _ZTI7QDialog 12B,
+// _ZTI7QWidget 32B; QWidget::qt_metacall UND. Mirrors moc_metacall.cpp.
 class QWidget : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -80,12 +84,14 @@ public:
 #endif
 
 // Filament_Type enumerators 0..12 canonical per
-// language_filament_ui.cpp / printer_dialogs.cpp (FILAMENT_PLA=1..
-// FILAMENT_CUSTOM=12; GuiderFilament::showFilamentType
-// ff_batch11_dialogs.cpp sets PLA/PLA-CF/ABS/PETG/PETG-CF/PA/TPU/PC/
-// PAHT/PA-CF/PET-CF/Custom per case 1..12). Only the type identity
-// matters in this moc TU (confirmType dispatch loads _a[1] as
-// Filament_Type); values unchanged.
+// language_filament_ui.cpp / printer_dialogs.cpp
+// (Filament_None=0, Filament_PLA=1..Filament_Custom=12;
+// GuiderFilament::showFilamentType ff_batch11_dialogs.cpp sets
+// PLA/PLA-CF/ABS/PETG/PETG-CF/PA/TPU/PC/PAHT/PA-CF/PET-CF/Custom
+// per case 1..12). Only the type identity matters in this moc TU
+// (confirmType dispatch loads _a[1] as Filament_Type); values
+// unchanged. Enumerator names here (FILAMENT_*) are this TU's
+// local spelling of the same 0..12 values; they do not mangle.
 enum Filament_Type {
     FILAMENT_TYPE_0 = 0,
     FILAMENT_PLA = 1,

@@ -66,14 +66,30 @@ namespace mqtt {
 // vptr +0x00, lock_ (std::mutex 24B) +0x04..+0x1b, cli_ (MQTTAsync handle) at +0x1c, serverURI_
 // +0x20, clientId_ +0x24 (lib_batch8_mqttpp.cpp:398-400, disasm
 // @0x375afa/@0x375b2a); is_connected() @0x0004303c loads cli_ at
-// +0x1c. v0..v16 below are this TU's is_connected()-only vtable
-// projection: stock _ZTVN4mqtt12async_clientE (332B .data.rel.ro
-// @0x69e7a8, _ZTTN4mqtt12async_clientE @0x69e7a0) primary table
-// @+0xa4 is [remove_token,D1,D0,connect x4,reconnect,disconnect
-// x5,get_pending_delivery_token x2,get_client_id,get_server_uri,
-// is_connected @slot17]; this projection has no virtual dtor, so
-// v0..v16 (17 slots) land is_connected at slot 17 by count only.
-// Only cli_ is spelled here (strings unused).
+// +0x1c. Slots 0..16 below use canonical paho-mqtt-cpp 1.2 names
+// in stock primary-table order (signatures = firmwareExe .symtab
+// manglings of slot targets in _ZTVN4mqtt12async_clientE 332B
+// .data.rel.ro @0x69e7a8, primary vptr 0x69e84c @+0xa4):
+// 0 remove_token(token*)@0x3737b0,1 D1@0x3753b4,2 D0@0x3754ac,
+// 3 connect()@0x3725e8,4 connect(connect_options)@0x372a5c,
+// 5 connect(connect_options,void*,iaction_listener&)@0x372d70,
+// 6 connect(void*,iaction_listener&)@0x376a30,7
+// reconnect()@0x37287c,8 disconnect()@0x43388,9
+// disconnect(disconnect_options)@0x372c30,10
+// disconnect(int)@0x376870,11
+// disconnect(int,void*,iaction_listener&)@0x372f70,12
+// disconnect(void*,iaction_listener&)@0x375a98,13
+// get_pending_delivery_token(int)@0x372630,14
+// get_pending_delivery_tokens()@0x3746d0,15
+// get_client_id()@0x375b28,16 get_server_uri()@0x375af8,17
+// is_connected()@0x4303c. This projection omits the virtual dtor
+// (stock slots 1/2), so below slots 0..16 + is_connected land
+// is_connected at slot 17 by count minus 2 = stock slot 17
+// shifted, exactly as the former v0..v16 count did. Secondary
+// iasync_client subtable holds _ZTv0_n* thunks (_ZTv0_n36
+// reconnect,_ZTv0_n60/_ZTv0_n64 pending,_ZTv0_n68 get_client_id,
+// _ZTv0_n72 get_server_uri,_ZTv0_n76 is_connected). Only cli_
+// is touched here; no virtual call through async_client.
 class async_client {
 public:
     pthread_mutex_t lock_; // +0x04 (24B; std::mutex lock_ in lib_batch8_mqttpp.cpp gnu++11 TU, pthread_mutex_t spelling here under gnu++98 cflags)
@@ -81,23 +97,29 @@ public:
     std::string serverURI_; // +0x20
     std::string clientId_;  // +0x24
 
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
+    class token;
+    class connect_options;
+    class disconnect_options;
+    class iaction_listener;
+    virtual void remove_token(token *tok);                   // 0 (@0x3737b0, stock 0)
+    virtual void connect();                                  // 1 (@0x3725e8, stock 3)
+    virtual void connect(const connect_options &opts);       // 2 (@0x372a5c, stock 4)
+    virtual void connect(const connect_options &opts, void *ctx,
+                         iaction_listener &cb);              // 3 (@0x372d70, stock 5)
+    virtual void connect(void *ctx, iaction_listener &cb);   // 4 (@0x376a30, stock 6)
+    virtual void reconnect();                                // 5 (@0x37287c, stock 7)
+    virtual void disconnect();                               // 6 (@0x43388, stock 8)
+    virtual void disconnect(const disconnect_options &opts); // 7 (@0x372c30, stock 9)
+    virtual void disconnect(int timeout);                    // 8 (@0x376870, stock 10)
+    virtual void disconnect(int timeout, void *ctx,
+                            iaction_listener &cb);           // 9 (@0x372f70, stock 11)
+    virtual void disconnect(void *ctx, iaction_listener &cb);// 10 (@0x375a98, stock 12)
+    virtual int get_pending_delivery_token(int index);       // 11 (@0x372630, stock 13)
+    virtual void get_pending_delivery_tokens();              // 12 (@0x3746d0, stock 14)
+    virtual std::string get_client_id() const;               // 13 (@0x375b28, stock 15)
+    virtual std::string get_server_uri() const;              // 14 (@0x375af8, stock 16)
+    virtual void start_consuming();                          // 15 (@0x3758c8, stock 18+)
+    virtual void stop_consuming();                           // 16 (@0x37534c)
     virtual bool is_connected() const {
         return MQTTAsync_isConnected(cli_) != 0;
     }
@@ -374,7 +396,11 @@ class UpdateManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
 
-    uint8_t m_qobjectHead[0x0c]; // +0x08..+0x13 QObject-derived head to first member
+    // Head @+0x08..+0x13 (QObject base +0x00..+0x07): ctor
+    // @0x155a88 zeroes [+0x08],[+0x0c]; +0x08 is
+    // m_packets vector<UpdatePacket> (ff_batch10_net_cloud.cpp:427,
+    // 12B storage), +0x0c unaccessed here. Offsets preserved.
+    std::vector<ffupserver::PackageInfo> m_packetsHead; // +0x08 (12B)
     ffupserver::PackageUpdateInfo m_pkgUpdateInfo; // +0x14 (size 0x18 -> 0x2c)
     ffupserver::PackageType m_pkgType;             // +0x2c
     // +0x30 ffupserver::CheckParam m_checkParam (0x3c): checkUpdateFromUpdateSever @0x152de0
@@ -388,8 +414,7 @@ public:
     pthread_t m_checkTid;                          // +0xd0
     bool m_checkStatus;                            // +0xd4
     bool m_stopFlag;                               // +0xd5
-    uint8_t m_gapd6[0x02]; // +0xd6..+0xd7 align m_progress
-    int m_progress;                                // +0xd8
+    int m_progress; // +0xd8 (compiler pad +0xd6..+0xd7)
     ffupserver::UpdateServer m_updateServer;       // +0xdc
 
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);

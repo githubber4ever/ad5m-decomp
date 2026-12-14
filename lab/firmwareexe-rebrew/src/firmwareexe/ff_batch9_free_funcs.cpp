@@ -100,13 +100,16 @@ qCleanupResources_language__dest_class__::~qCleanupResources_language__dest_clas
 // pthreadM105
 // ============================================================
 
+// Stock Qt 4.8.6 qglobal.h:1881 enum QtMsgType { QtDebugMsg=0,
+// QtWarningMsg=1, QtCriticalMsg=2, QtFatalMsg=3 }; fake spelling
+// below keeps mangling of QDebug(int) unchanged (out-of-line).
 enum QtMsgTypeFake { QtDebugMsgFake = 0, QtWarningMsgFake = 1, QtCriticalMsgFake = 2 };
 // pthreadM105 uses this fake QDebug (68B orig); real Qt QDebug inlines to 140B.
-// Stock Qt 4.8.6 QDebug (qdebug.h:74) is a single `Stream *stream`
-// (QDebug::Stream{ QTextStream ts; QString buffer; int ref; ... }).
-// Only the pointer is touched via out-of-line ctor/dtor/operator<<
-// here, so the pointee stays opaque; naming the nested type keeps
-// the layout honest without inlining the 68B Stream construction.
+// Stock Qt 4.8.6 QDebug (qdebug.h:62-74) is a single `Stream *stream`
+// (Stream{ QTextStream ts; QString buffer; int ref; QtMsgType type;
+// bool space/message_output; }). Only the pointer is touched via
+// out-of-line ctor/dtor/operator<< here, so the pointee stays
+// opaque; naming the nested type keeps the layout honest.
 class QDebug {
 public:
     struct Stream;
