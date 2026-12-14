@@ -335,9 +335,14 @@ public:
     void on_pidStart_clicked();
 };
 
-class SerialObject {
+// _ZTI12SerialObject @0x3d820c 12B si_class (base _ZTI7QObject
+// @0x6a14d8), _ZTV12SerialObject @0x3d8218 56 .rodata, SMO
+// @0x3d7bc0 16B super QObject (moc_metacast.cpp: SerialObject :
+// QObject). Stub-QObject base is vptr-only (4B); pad keeps
+// m_homedMutex at +0x38 / m_homedStatus at +0x1b0.
+class SerialObject : public QObject {
 public:
-    uint8_t pad0[0x38];
+    uint8_t pad0[0x34];
     QMutex m_homedMutex; // +0x38
     uint8_t pad1[0x174];
     bool m_homedStatus; // +0x1b0

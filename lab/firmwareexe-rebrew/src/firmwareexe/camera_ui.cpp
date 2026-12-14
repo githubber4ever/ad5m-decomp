@@ -370,9 +370,14 @@ void PlayCameraVideo::setEnableBtn(bool enable)
     ui->playBtn->setEnabled(enable);
     ui->back->setEnabled(enable);
 }
-class InputCamera {
+// _ZTI11InputCamera @0x3e5c64 12B si_class (base _ZTI7QObject
+// @0x6a14d8), _ZTV11InputCamera @0x3e5c70 56 .rodata (slots:
+// metaObject/qt_metacast/qt_metacall/D1/D2/D0/event...), SMO
+// @0x3e5bf8 16B super QObject. Stub-QObject base is vptr-only (4B);
+// pad0 keeps m_rtmpStreamStatus at +0x20 (real QObject is 8B).
+class InputCamera : public QObject {
 public:
-    uint8_t pad0[0x20];
+    uint8_t pad0[0x1c];
     bool m_rtmpStreamStatus;    // +0x20
     uint8_t pad1[3];
     ffsdk::Mutex m_rtmpMutex;   // +0x24 (24B -> 0x3c)
@@ -412,9 +417,11 @@ public:
     int getConnectedClientNumber();
     void setSnapShot(bool snap);
     bool getSnapShot();
-    void setSnapshotDir(const std::string &dir);
-    void setSnapShotFileName(const std::string &name);
-    void getSnapShotFilePathName(std::string &path);
+    // int returns proven in ff_batch10_camera.cpp (setSnapshotDir
+    // mov.w r0,#-1/movs r0,#0); void here conflicted across TUs.
+    int setSnapshotDir(const std::string &dir);
+    int setSnapShotFileName(const std::string &name);
+    int getSnapShotFilePathName(std::string &path);
     void setCameraCaptureWaitTime(int waitTime);
     void setCameraOpenStatus(bool status);
     bool getCameraOpenStatus();
@@ -546,9 +553,12 @@ void InputCamera::sendFrame(unsigned char *data, int len)
     }
 }
 
-class CameraControl {
+// _ZTI13CameraControl @0x3e5dd4 12B si_class (base _ZTI7QObject
+// @0x6a14d8), _ZTV13CameraControl @0x3e5de0 56 .rodata, SMO
+// @0x3e5d68 16B super QObject. Pad keeps m_inputCamera at +0x88.
+class CameraControl : public QObject {
 public:
-    uint8_t pad0[0x88];
+    uint8_t pad0[0x84];
     InputCamera *m_inputCamera; // +0x88
     uint8_t pad1[0x20];
     bool m_stopSnapshot;        // +0xac
@@ -641,9 +651,12 @@ int CameraControl::setCameraCaptureWaitTime(int waitTime)
     return 0;
 }
 
-class CameraFacade {
+// _ZTI12CameraFacade @0x3e5ef0 12B si_class (base _ZTI7QObject
+// @0x6a14d8), _ZTV12CameraFacade @0x3e5f00 56 .rodata, SMO
+// @0x3e5e20 16B super QObject. Pad keeps m_openMutex at +0x20.
+class CameraFacade : public QObject {
 public:
-    uint8_t pad0[0x20];
+    uint8_t pad0[0x1c];
     ffsdk::Mutex m_openMutex;    // +0x20 (24B -> 0x38)
     uint8_t pad1[0x30];
     ffsdk::Mutex m_runningMutex; // +0x68 (24B -> 0x80)
