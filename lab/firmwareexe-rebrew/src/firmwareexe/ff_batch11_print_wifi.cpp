@@ -141,22 +141,28 @@ struct wifi_ap_t {
     std::string s_2;    // +0x10
 };
 
-struct SavedWifiItem {
-    std::string ssid;   // +0x00
-    uint8_t pad[12];
-    std::string flags;  // +0x14
-};
+// (SavedWifiItem removed: Wifi dtor @0xd3ca4 destroys +0x28 via
+// _ZN5QListIN13WIFINAMESPACE9wifi_ap_tEED1Ev, so the element type
+// is wifi_ap_t, not a saved-item struct.)
 
 class Wifi : public QObject {
 public:
     // Split per ff_batch10_ui_core.cpp Wifi HeadLayout (Wifi* +0x08):
     // QObject base is 0x08 (vptr+d_ptr), buffer +0x08..+0x28 unaccessed
     // in this TU; m_savedList/m_mutex/m_scanResult offsets unchanged.
-    void *m_wifiHead;                 // +0x08 (ff_batch10_ui_core.cpp Wifi*)
-    uint8_t pad_0c[0x28 - 0x0c];
-    QList<SavedWifiItem> m_savedList; // +0x28
-    uint8_t pad_2c[4];                // +0x2c
-    QMutex m_mutex;                   // +0x30
+    // +0x08/+0x0c: two std::string ctor args (Wifi(std::string,
+    // std::string, QObject*) @0xd3d9c copies into +0x08/+0x0c);
+    // +0x10..+0x1f: 4B + 2B bool + 2B bool + 4B int + QString @+0x20
+    // (ctor stores 0/1/1, -1, shared_null ptr). Kept as one pad:
+    // no field is accessed in this TU, offsets unchanged.
+    uint8_t pad_08[0x28 - 0x08];
+    QList<wifi_ap_t> m_savedList; // +0x28 (Wifi dtor @0xd3ca4:
+                                  // QList<wifi_ap_t>::~QList on
+                                  // this+0x28; ctor @0xd3e12 +0x28)
+    QTimer *m_wifiTimer;          // +0x2c (ctor: new(24) ->
+                                  // QTimer(0) @0xd3e76 stored +0x2c,
+                                  // setInterval(30000) @0xd3e7e)
+    QMutex m_mutex;               // +0x30
     std::list<wifi_ap_t> m_scanResult;// +0x34
 
     void getScanResult(std::list<wifi_ap_t> &result);
@@ -612,13 +618,52 @@ public:
     uint8_t pad_28[0x3c - 0x28];
     WIFINAMESPACE::WifiInfo m_info; // +0x3c (ctor add r4,#0x3c -> WifiInfo C1
                         // @0xdc23c; ff_batch8_settings_ui.cpp canonical)
-    uint8_t pad_60[0x64 - 0x60];
+    QTimer *m_wifiTimer; // +0x60 (ctor: new(24) -> QTimer(0)
+                        // @0xdd372 stored +0x60, setInterval(600)
+                        // @0xdd388; timerOut @0xe1416 stops it)
     WIFINAMESPACE::Wifi *m_wifi; // +0x64 (ctor copies MainWindow
                         // +0x1b0 Wifi* @0xdd2b2; settings_ui.cpp m_wifi)
-    uint8_t pad_68[0x7c - 0x68];
-    int m_field7c;      // +0x7c (ctor stores 1 @0xdd2b4; showList
-                        // logs [this+0x7c] @0xdedd8; hideOneLableDialog
-                        // branches <=1. No name attested, kept opaque)
+    // +0x68..+0x6c: five bool flags zeroed by the ctor
+    // (@0xdd302..0xdd342) and used as state bits below; no more
+    // specific name is attested in the binary for any of them.
+    bool m_flag68;      // +0x68 (closeMovieDialog @0xdfa5c
+                        // early-outs while set; getWifiScanResult
+                        // @0xe1d74 clears it; on_switchWifi_clicked
+                        // @0xe2cc2 sets it before wifiStaStart)
+    bool m_flag69;      // +0x69 (startSearchWifi @0xdd634 bails
+                        // while set, sets it @0xdd652)
+    bool m_flag6a;      // +0x6a (timerOut @0xe1418 clears it
+                        // while stopping m_wifiTimer; itemDoClicked
+                        // @0xe34c4 reads it)
+    bool m_flag6b;      // +0x6b (timerOut @0xe1420: if set, clear
+                        // and return before itemClicked)
+    bool m_flag6c;      // +0x6c (set by getShowList/showList/
+                        // closeMovieDialog after a list refresh;
+                        // itemClicked @0xe0a16 bails while set)
+    uint8_t pad_6d[0x70 - 0x6d];
+    int m_curPage;      // +0x70 (ctor 0 @0xdd2ae; on_up_pressed
+                        // @0xe00be: if >0, -- and getShowList(page);
+                        // on_down_pressed @0xe15ce: if < pageCount-1,
+                        // ++; showList logs it after
+                        // "[DEBUG] button at row=" @0xdedb6)
+    int m_perPage;      // +0x74 (ctor stores 6 @0xdd1dc;
+                        // getShowList @0xddcae uses it as the
+                        // page size: pageCount = size/perPage + 1)
+    int m_wifiListSize; // +0x78 (getShowList @0xddcc2 stores the
+                        // scan-list size; ctor 0 @0xdd2b0)
+    int m_pageCount;    // +0x7c (ctor stores 1 @0xdd2b4; getShowList
+                        // @0xddcd2 stores size/perPage+1; showList
+                        // logs it after " pageCount=" @0xdedd8;
+                        // hideOneLableDialog @0xdfa1e branches <=1)
+    QList<WIFINAMESPACE::WifiInfo *> m_showList; // +0x80 (ctor:
+                        // new(36) -> WifiInfo(4-arg) @0xdd2cc stored
+                        // +0x80, deleted by dtor @0xe18d6; getShowList
+                        // @0xddd10 appends QList<WifiInfo*>::append
+                        // of element pointers from the +0x28 list)
+    int m_connectState; // +0x84 (ctor 0 @0xdd2f8; closeKeyboard
+                        // @0xdc754 zeroes it; handleReceiveData
+                        // @0xe2106 branches on 1/2; onAddOtherNetworkClicked
+                        // @0xe02f4 stores r3)
 
     void openOneLabelDialog(QString text);
     void showList();
@@ -658,7 +703,7 @@ void NetworkWifi::hideOneLableDialog()
         return;
     showList();
     sleep(1);
-    if (m_field7c <= 1)
+    if (m_pageCount <= 1)
         ui->widgetPage->setVisible(false);
     else
         ui->widgetPage->setVisible(true);

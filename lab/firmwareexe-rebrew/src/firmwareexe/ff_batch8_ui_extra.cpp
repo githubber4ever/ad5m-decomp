@@ -181,19 +181,23 @@ struct Ui_MainWindow {
     QWidget *guiderWidget;  // +0x04 (was w04)
     void *btnNext08;        // +0x08 QToolButton* in ff_batch11_mainwindow.cpp (was w_08)
     void *languageWidget;   // +0x0c QWidget* in ff_batch11_mainwindow.cpp
-    void *btnChinese;       // +0x10 QToolButton* in ff_batch11_mainwindow.cpp
-    void *btnEnglish;       // +0x14 QToolButton* in ff_batch11_mainwindow.cpp
-    void *btnJapanese;      // +0x18 QToolButton* in ff_batch11_mainwindow.cpp
-    void *btnGerman;        // +0x1c QToolButton* in ff_batch11_mainwindow.cpp
-    void *btnFrence;        // +0x20 QToolButton* in ff_batch11_mainwindow.cpp
-    void *btnSpanish;       // +0x24 QToolButton* in ff_batch11_mainwindow.cpp
-    void *btnKorean;        // +0x28 QToolButton* in ff_batch11_mainwindow.cpp
-    void *btnItaliano;      // +0x2c QToolButton* in ff_batch11_mainwindow.cpp
-    void *btnPortuguese;    // +0x30 QToolButton* in ff_batch11_mainwindow.cpp
-    void *btnTurkish;       // +0x34 QToolButton* in ff_batch11_mainwindow.cpp
-    void *btnRussian;       // +0x38 QToolButton* in ff_batch11_mainwindow.cpp
-    void *btnChineseTra;    // +0x3c QToolButton* in ff_batch11_mainwindow.cpp
-    void *btnPolish;        // +0x40 QToolButton* in ff_batch11_mainwindow.cpp
+    // Language buttons +0x10..+0x40 are QPushButton* in
+    // ff_batch11_mainwindow.cpp (setupUi ctor @0x5e524 etc.), not
+    // QToolButton* as previously noted here; void* kept so this stub
+    // TU emits identical code (none accessed below).
+    void *btnChinese;       // +0x10 QPushButton* in ff_batch11_mainwindow.cpp
+    void *btnEnglish;       // +0x14 QPushButton* in ff_batch11_mainwindow.cpp
+    void *btnJapanese;      // +0x18 QPushButton* in ff_batch11_mainwindow.cpp
+    void *btnGerman;        // +0x1c QPushButton* in ff_batch11_mainwindow.cpp
+    void *btnFrence;        // +0x20 QPushButton* in ff_batch11_mainwindow.cpp
+    void *btnSpanish;       // +0x24 QPushButton* in ff_batch11_mainwindow.cpp
+    void *btnKorean;        // +0x28 QPushButton* in ff_batch11_mainwindow.cpp
+    void *btnItaliano;      // +0x2c QPushButton* in ff_batch11_mainwindow.cpp
+    void *btnPortuguese;    // +0x30 QPushButton* in ff_batch11_mainwindow.cpp
+    void *btnTurkish;       // +0x34 QPushButton* in ff_batch11_mainwindow.cpp
+    void *btnRussian;       // +0x38 QPushButton* in ff_batch11_mainwindow.cpp
+    void *btnChineseTra;    // +0x3c QPushButton* in ff_batch11_mainwindow.cpp
+    void *btnPolish;        // +0x40 QPushButton* in ff_batch11_mainwindow.cpp
     void *drop;             // +0x44 QPushButton* in ff_batch11_mainwindow.cpp (was btnSkip44)
     void *selectLan;        // +0x48 QLabel* in ff_batch11_mainwindow.cpp (was label48)
     QWidget *mainWidget;    // +0x4c (was w4c)
