@@ -54,7 +54,12 @@ private:
     uint32_t f0_;
     _MC<4> f1_;
     _MC<16> f2_;
-    _MC<4> f3_;
+    // TransferProgress @+28 (copy ctor @0x2ea358: std::function
+    // 16B + word @+16) is 20B, so sizeof(ServiceRequest)==48 as in
+    // lib_batch9_oss_ctors_def_pic.cpp (p0_[44] past vptr) and the
+    // default ctor str [this,#44] @0x2dd65e; _MC<4> here sized it 32.
+    // Copy-ctor call offset (+28) unchanged.
+    _MC<20> f3_;
 };
 // ADDRESS: FIRMWAREEXE 0x002ea380
 // SYMBOL: _ZN12AlibabaCloud3OSS14ServiceRequestC1ERKS1_
@@ -575,7 +580,11 @@ public:
     virtual ~HttpMessage();
 private:
     _MC<24> f0_;
-    _MC<4> f1_;
+    // std::shared_ptr<std::string> @+28 (copy ctor @0x35288a,
+    // default ctor @0x35283e) is 8B (cf. ServiceResult shared_ptr
+    // @+8 with map @+16), so sizeof(HttpMessage)==36; _MC<4> here
+    // sized it 32. Copy-ctor call offset (+28) unchanged.
+    _MC<8> f1_;
 };
 // ADDRESS: FIRMWAREEXE 0x00352854
 // SYMBOL: _ZN12AlibabaCloud3OSS11HttpMessageC1ERKS1_
