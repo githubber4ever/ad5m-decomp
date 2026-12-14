@@ -34,6 +34,12 @@
 // to the recorded cflags without re-verifying both anchors.
 // Renaming this file to moc_home.cpp needs file= rebinding
 // (outside writable scope); keep the ff_batch9_moc17.cpp name.
+// Consolidation re-verified 2026-12-14 (rebrew 6.154.0, dry-run):
+// rehome of either anchored row to this same file still refuses
+// "does not define Home::qt_static_metacall", and metaObject
+// 0x00267974 (bound in moc_meta_object.cpp) refuses "does not
+// define metaObject" here, so the moc_home cluster stays split
+// across moc_meta_object/moc_metacast/moc_metacall + this TU.
 #include <stdint.h>
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QMetaObject>

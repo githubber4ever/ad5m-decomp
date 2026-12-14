@@ -62,6 +62,11 @@
 // definition" (default + copy ctors share the bare name), so the
 // rows stay skipped until rebrew keys definitions by symbol; the
 // temporary config change was reverted (no net benefit).
+// Re-verified 2026-12-14 (rebrew 6.154.0, dry-run probes): rename
+// 0x002ca6b8 -> 'PrinterStatus::PrinterStatus' still rejects `::`;
+// rebind 0x002ca6b8 to this file still refuses "replacement is
+// outside the target/shared source discovery roots". No file move
+// is possible in this lane; keep both clusters VA-ordered here.
 
 // Canonical names from CloudClient::registerPrinter
 // (0x002c7534): JSON keys in .rodata mapped 1:1 to offsets (+0x00

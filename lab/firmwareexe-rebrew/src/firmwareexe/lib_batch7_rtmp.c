@@ -24,6 +24,13 @@
 // Keep as-is until then; do not merge with first-party -O2/-O0 TUs
 // (different provenance/cflags). Verify with
 // `rebrew test src/firmwareexe/lib_batch7_rtmp.c`.
+// Consolidation re-verified 2026-12-14 (rebrew 6.154.0, dry-run):
+// same-file rehome of AMFProp_GetBoolean succeeds (no-op), but
+// cross-file rehome to amf.c/rtmp.c still refuses "does not
+// define AMFProp_GetBoolean" / "does not define AMF_Dump";
+// RTMP_Connect 0x0024f450 is source=-bound (no file= row), not
+// rehomeable to rtmp.c. Bodies stay grouped here until rehome
+// keys definitions by symbol.
 typedef struct AVal {
     char *av_val;
     int av_len;

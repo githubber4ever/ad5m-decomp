@@ -16,6 +16,11 @@
 // FlashForge GuiderPrintState class), never LIBRARY; the
 // unanchored qt_metacall bridge below is not a separate row.
 // Sibling ff_batch9_moc20.cpp (GuiderFilament) likewise stays separate.
+// Consolidation re-verified 2026-12-14 (rebrew 6.154.0, dry-run):
+// rehome of qt_metacall 0x0026d7e0 (bound in moc_metacast.cpp) to
+// this file still refuses "does not define
+// GuiderPrintState::qt_metacall" despite the bridge body below, so
+// the cluster stays split until rebrew keys C++ methods by symbol.
 #include <stdint.h>
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as ff_batch9_moc02.cpp/ff_batch9_moc17.cpp);
