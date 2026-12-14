@@ -17,6 +17,19 @@
 #include <stdint.h>
 
 struct QMetaObject {
+    // Stock Qt 4.8.6 QMetaObject is 16B (.symtab: every
+    // _ZN<Class>16staticMetaObjectE OBJECT 16 .rodata, e.g.
+    // _ZN11DelayDialog16staticMetaObjectE @0x3e05f8 = {superdata
+    // _ZN7QDialog16staticMetaObjectE @0x6a14c8, stringdata
+    // _ZL30qt_meta_stringdata_DelayDialog @0x3e0608, data
+    // _ZL24qt_meta_data_DelayDialog @0x3e064c, extradata
+    // _ZN11DelayDialog25staticMetaObjectExtraDataE @0x3e07e8});
+    // cf. moc_metacast.cpp / ff_batch9_utils_app.cpp. Empty stub
+    // typed staticMetaObject as 1B.
+    const QMetaObject *superdata;   // +0x00
+    const char *stringdata;         // +0x04
+    const uint32_t *data;           // +0x08
+    const void *extraData;          // +0x0c
     enum Call { InvokeMetaMethod = 0 };
 };
 

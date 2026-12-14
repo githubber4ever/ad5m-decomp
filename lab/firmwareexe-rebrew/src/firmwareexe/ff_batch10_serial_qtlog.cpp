@@ -33,6 +33,19 @@
 #include <string>
 
 struct QMetaObject {
+    // Stock Qt 4.8.6 QMetaObject is 16B (.symtab: every
+    // _ZN<Class>16staticMetaObjectE OBJECT 16 .rodata, e.g.
+    // _ZN6Serial16staticMetaObjectE @0x3d7ae8 = {superdata
+    // _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata
+    // _ZL25qt_meta_stringdata_Serial @0x3d7af8, data
+    // _ZL19qt_meta_data_Serial @0x3d7b1c, extradata
+    // _ZN6Serial25staticMetaObjectExtraDataE @0x3d7bb8}); cf.
+    // moc_metacast.cpp / ff_batch9_utils_app.cpp. Empty stub
+    // typed staticMetaObject as 1B.
+    const QMetaObject *superdata;   // +0x00
+    const char *stringdata;         // +0x04
+    const uint32_t *data;           // +0x08
+    const void *extraData;          // +0x0c
     enum Call { InvokeMetaMethod = 0 };
 };
 

@@ -61,7 +61,7 @@ extern void command_dispatch(uint8_t *buf, uint_fast8_t msglen);
 extern void command_send_ack(void);
 extern void sched_wake_tasks(void);
 #ifdef BOARD_EBOARD
-extern const uint8_t ff_eboard_magic[32];
+extern const uint8_t ff_eboard_magic[33]; /* def mcu_boot/compile_time_request.c: 32 payload bytes + NUL */
 extern void ff_eboard_magic_cb(void);
 #endif
 
