@@ -1,3 +1,6 @@
+#ifndef QT_NO_EXCEPTIONS
+#define QT_NO_EXCEPTIONS
+#endif
 #include <stdint.h>
 #include <stddef.h>
 #include <pthread.h>
@@ -391,6 +394,8 @@ public:
     void apiClientClose();
     void apiClientOpen();
     void hostHappendError();
+    void pauseBuild();
+    void resumeBuild();
     void setRecoveryPrintSize(int size);
     int getRecoveryPrintSize();
     void setCoolRightFanValue(float val);
@@ -776,3 +781,21 @@ void SerialObject::setNozzleHeat(int temp)
 //      differs from stub codegen; merging would break EXACT/RELOC.
 //  (c) moc signal bodies at 0x268dd1..: moc_serial_object.cpp etc --
 //      generated meta-object TU, kept separate by design.
+
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+// ADDRESS: FIRMWAREEXE 0x000c1d10
+// SYMBOL: _ZN12SerialObject11resumeBuildEv
+void SerialObject::resumeBuild()
+{
+    qDebug() << "../source/serial/SerialObject.cpp" << __FUNCTION__;
+    m_buildPaused = false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000c1eac
+// SYMBOL: _ZN12SerialObject10pauseBuildEv
+void SerialObject::pauseBuild()
+{
+    qDebug() << "../source/serial/SerialObject.cpp" << __FUNCTION__;
+    m_buildPaused = true;
+}
+#endif

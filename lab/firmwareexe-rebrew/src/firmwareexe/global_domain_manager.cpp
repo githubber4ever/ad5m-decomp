@@ -2,6 +2,7 @@
 #include <QtCore/QMutex>
 #include <QtCore/QMutexLocker>
 #include <QtCore/QMetaObject>
+#include <QtCore/QDebug>
 #else
 #include <stdint.h>
 class QMutexLocker;
@@ -20,6 +21,7 @@ struct QMetaObject {
 #include <stdint.h>
 #include <string>
 
+#if !(defined(__has_include) && __has_include(<QtCore/QMutex>))
 class QObject {
 public:
     // Real Qt 4.8.6 qobject.h:320: QScopedPointer<QObjectData> d_ptr
@@ -35,6 +37,7 @@ public:
     virtual int qt_metacall(QMetaObject::Call, int, void **);
     virtual ~QObject();
 };
+#endif
 
 #if !(defined(__has_include) && __has_include(<QtCore/QMutex>))
 class QMutex {
@@ -58,6 +61,47 @@ private:
     QMutexLocker(const QMutexLocker &);
     QMutexLocker &operator=(const QMutexLocker &);
 };
+class QString {
+public:
+    struct Data;
+    Data *d;
+    static QString fromAscii(const char *str, int size = -1);
+    static void free(Data *x);
+};
+class QByteArray {
+public:
+    struct Data;
+    Data *d;
+    QByteArray &realloc(int alloc);
+    const char *data() const;
+};
+namespace QIODevice {
+enum OpenModeFlag { NotOpen = 0x0000, ReadOnly = 0x0001, WriteOnly = 0x0002, ReadWrite = ReadOnly | WriteOnly, Append = 0x0004, Truncate = 0x0008, Text = 0x0010, Unbuffered = 0x0020 };
+template <typename Enum> class QFlags { int i; public: inline QFlags(Enum f) : i(f) {} inline QFlags(int f = 0) : i(f) {} };
+typedef QFlags<OpenModeFlag> OpenMode;
+}
+class QTextStream {
+public:
+    char storage[8];
+    QTextStream(QString *string, QIODevice::OpenMode openMode);
+    ~QTextStream();
+    QTextStream &operator<<(const QString &s);
+    QTextStream &operator<<(char c);
+};
+enum QtMsgType { QtDebugMsg = 0, QtWarningMsg = 1, QtCriticalMsg = 2 };
+class QDebug {
+    struct Stream { Stream(QtMsgType t); QTextStream ts; QString buffer; int ref; QtMsgType type; bool space; bool message_output; } *stream;
+public:
+    QDebug(QtMsgType t);
+    ~QDebug();
+    QDebug &maybeSpace();
+    QDebug &operator<<(const char *t);
+    QDebug &operator<<(char t);
+    QDebug &operator<<(int t);
+    QDebug &operator<<(const QString &t);
+};
+inline QDebug qDebug() { return QDebug(QtDebugMsg); }
+void qt_message_output(QtMsgType msgType, const char *buf);
 #endif
 
 // Canonical names per ff_batch10_net_cloud.cpp (Config::setRegionDomains
@@ -153,6 +197,7 @@ public:
     bool isPullDue();
     uint64_t nextFailBackoffMs();
     region_domains getDomains();
+    void stop();
 };
 
 // ================================================================
@@ -201,4 +246,19 @@ uint64_t GlobalDomainManager::nextFailBackoffMs()
         ++m_failCount;
     }
     return delay;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001df960
+// SYMBOL: _ZN19GlobalDomainManager4stopEv
+void GlobalDomainManager::stop()
+{
+    pthread_t th = m_thread;
+    m_stop = true;
+    if (th) {
+        pthread_join(th, 0);
+        m_thread = 0;
+    }
+    m_threadStarted = false;
+    qDebug() << "stop" << 141;
+    qDebug() << "global domain thread stopped.";
 }
