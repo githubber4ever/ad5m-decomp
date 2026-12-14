@@ -63,6 +63,158 @@
 // -O0 -std=gnu++11 flag set -- do not merge the -O2 Qt TUs in).
 // ============================================================
 
+// Consolidated declaration block, part 2 (lane-15): CloudClient
+// + ffupserver types, hoisted before namespace ffsdk (hence
+// before the first body) so no declaration interleaves bodies
+// in either cluster. Declarations emit no code; bodies,
+// anchors and -O0 -std=gnu++11 cflags are unchanged.
+
+// --- CloudClient (CloudClient.cpp) ---
+
+class CloudClient {
+public:
+    int saveRegistrationCodeToLocal(const std::string &path, const std::string &code);
+};
+
+namespace ffupserver {
+
+enum PackageType {
+    PKG_KERNEL = 0
+};
+
+struct PkgVersionInfo {
+    PackageType type; // +0x00
+    int major;        // +0x04
+    int minor;        // +0x08
+    int patch;        // +0x0c
+    int appId;      // +0x10 (sent as ?app_id= in download query)
+    int platform;     // +0x14 (sent as &platform= in download query)
+    time_t buildTime; // +0x18
+};
+
+// Canonical layout per ff_batch10_o0_sdk2.cpp /
+// ff_batch8_cloud_upserver.cpp (ctor 0x2cb548 assignment below
+// copies 0x3cB; sibling ctors type every slot). Typed fields
+// occupy the former pad[0x3c]; sizes/offsets unchanged, no
+// member accessed through CheckParam in this TU beyond copy.
+struct CheckParam {
+    std::string sn;                       // +0x00
+    std::string vid;                      // +0x04
+    std::string pid;                      // +0x08
+    std::string name;                     // +0x0c
+    std::string oemName;                  // +0x10
+    PkgVersionInfo hardwareVersion;       // +0x14 (size 0x1c -> ends at 0x30)
+    std::vector<PkgVersionInfo> versions; // +0x30 (size 0x0c -> ends at 0x3c)
+    CheckParam &operator=(const CheckParam &other);
+};
+
+struct PkgDownloadInfo {
+    PackageType type;   // +0x00
+    std::string ver;    // +0x04
+    std::string url;    // +0x08
+    std::string savePath; // +0x0c
+};
+
+struct DownloadParam {
+    std::string vid;                   // +0x00
+    std::string pid;                   // +0x04
+    std::string sessionId;             // +0x08
+    std::vector<PkgDownloadInfo> pkgs; // +0x0c (size 0x0c -> ends at 0x18)
+};
+
+struct PackageInfo {
+    PackageType type;              // +0x00
+    int forceUpdate;               // +0x04
+    time_t buildTime;              // +0x08 (ARM32 time_t, 4B)
+    std::string ver;               // +0x0c
+    std::string md5;               // +0x10
+    std::string url;               // +0x14
+    std::string changelistZhCN;    // +0x18
+    std::string changelistEn;      // +0x1c
+};
+
+struct PackageUpdateInfo {
+    int code;                      // +0x00
+    std::string msg;               // +0x04
+    std::string sessionId;         // +0x08
+    std::vector<PackageInfo> pkgs; // +0x0c (size 0x0c -> ends at 0x18)
+};
+
+// FirmwareExe .symtab: checkThreadFunc is
+// _ZN10ffupserver15checkThreadFuncEPv @0x2cde2c (136B FUNC GLOBAL
+// .text), defined in ff_batch8_ffsdk2.cpp inside namespace ffupserver.
+// Declaring it at global scope here emitted _Z15checkThreadFuncPv
+// (no such symbol in firmwareExe) and the pthread_create in
+// checkUpdate below passed that wrong address; stock checkUpdate
+// @0x2cb9b0 loads r2=0x2cde2d (checkThreadFunc|1). Declare inside
+// ffupserver so the reloc is _ZN10ffupserver15checkThreadFuncEPv.
+void *checkThreadFunc(void *arg);
+
+class UpdateServerImpl {
+public:
+    // Canonical head per ff_batch10_o0_sdk2.cpp / ff_batch8_cloud_upserver.cpp
+    // (ctor 0x2cb548): m_timeout +0x00, m_serverUrl +0x04, m_serverUrls
+    // +0x08, m_errorCb +0x14, m_checkParam +0x24 (0x3c), m_checkMutex
+    // +0x60 (0x18), m_checkThread +0x78, m_checkCb +0x7c, m_downloadParam
+    // +0x8c (0x18), m_downloadCb +0xa4, m_downloadProgressCb +0xb4,
+    // m_downloadMutex +0xc4 (0x18), m_downloadThread +0xdc, m_stopDownload
+    // +0xe0, m_checking +0xe1, m_isTestServer +0xe2, m_threadAttr +0xe4.
+    // Head typed per canonical siblings (no member access in this TU;
+    // offsets unchanged). m_stopDownload +0xe0 corroborated by
+    // ffupserver.cpp stopDownload 0x2ce630 (strb [r0,#0xe0]);
+    // m_threadAttr init in ff_batch10_o0_sdk2 ctor
+    // (pthread_attr_init/setstacksize).
+    int m_timeout;                                                           // +0x00
+    std::string m_serverUrl;                                                 // +0x04
+    std::vector<std::string> m_serverUrls;                                   // +0x08
+    std::function<void(int, const std::string &)> m_errorCb;                 // +0x14
+    CheckParam m_checkParam;                                               // +0x24
+    pthread_mutex_t m_checkMutex;                                          // +0x60
+    pthread_t m_checkThread;                                               // +0x78
+    std::function<void(const PackageUpdateInfo &)> m_checkCb;              // +0x7c
+    DownloadParam m_downloadParam;                                         // +0x8c
+    std::function<void(int, const std::string &)> m_downloadCb;            // +0xa4
+    std::function<void(PackageType, double, double)> m_downloadProgressCb; // +0xb4
+    pthread_mutex_t m_downloadMutex;                                       // +0xc4
+    pthread_t m_downloadThread;                                            // +0xdc
+    bool m_stopDownload;                                                   // +0xe0
+    bool m_checking;                                                       // +0xe1
+    bool m_isTestServer;                                                   // +0xe2
+    uint8_t reserved_e3[0x01];                                             // +0xe3 (alignment pad before m_threadAttr; ff_batch10_o0_sdk2.cpp canonical omits the named pad, this TU keeps it for +0xe4 alignment)
+    pthread_attr_t m_threadAttr;                                           // +0xe4
+
+    bool threadExist(unsigned long tid);
+    int checkUpdate(const CheckParam &param,
+                    const std::function<void(const PackageUpdateInfo &)> &cb);
+    int download(const DownloadParam &param,
+                 const std::function<void(PackageType, double, double)> &progressCb);
+    void downloadCB(int code, const std::string &msg);
+};
+
+// Canonical alias of ffupserver::NetworkManager (ffupserver.cpp /
+// ff_batch10_o0_sdk2.cpp: this ctx is the NetworkManager passed as
+// curl userdata; ctor @0x2d2604 zeroes +0x00/+0x08, sets +0x10=1,
+// zeroes +0x14/+0x18; progressCB reads +0x08/+0x14/+0x18 only).
+// Field names/types are the canonical NetworkManager layout
+// (ffupserver.cpp:541 / ff_batch10_o0_sdk2.cpp:311, identical
+// offsets/types); +0x10 stays m_field10 (ctor init 1, no evidenced
+// name -- do not rename). ProgressCtx spelling kept: progressCB
+// body below casts clientp to it; renaming to NetworkManager here
+// would collide with ffupserver::NetworkManager decl in siblings
+// if this TU ever merges (see TU header flag-boundary note).
+struct ProgressCtx {
+    double m_resumeFrom;                    // +0x00
+    double m_lastNow;                       // +0x08
+    int m_field10;                          // +0x10 (ctor str #1; was pad10)
+    int (*m_progressCb)(void *, double, double); // +0x14
+    void *m_progressCtx;                    // +0x18
+};
+
+void *downloadThreadFunc(void *arg);
+int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow);
+
+} // namespace ffupserver (decl block)
+
 namespace ffsdk {
 
 class Mutex {
@@ -289,13 +441,7 @@ std::string ffsdk::Utils::trim(const std::string &str)
 // keep layouts in sync, do not merge across that flag split.
 // ============================================================
 
-// --- CloudClient (CloudClient.cpp) ---
-
-class CloudClient {
-public:
-    int saveRegistrationCodeToLocal(const std::string &path, const std::string &code);
-};
-
+// (CloudClient declaration hoisted to TU-top decl block)
 // ADDRESS: FIRMWAREEXE 0x002c7498
 // SYMBOL: _ZN11CloudClient27saveRegistrationCodeToLocalERKSsS1_
 int CloudClient::saveRegistrationCodeToLocal(const std::string &path, const std::string &code)
@@ -316,140 +462,10 @@ int CloudClient::saveRegistrationCodeToLocal(const std::string &path, const std:
 
 namespace ffupserver {
 
-enum PackageType {
-    PKG_KERNEL = 0
-};
-
-struct PkgVersionInfo {
-    PackageType type; // +0x00
-    int major;        // +0x04
-    int minor;        // +0x08
-    int patch;        // +0x0c
-    int appId;      // +0x10 (sent as ?app_id= in download query)
-    int platform;     // +0x14 (sent as &platform= in download query)
-    time_t buildTime; // +0x18
-};
-
-// Canonical layout per ff_batch10_o0_sdk2.cpp /
-// ff_batch8_cloud_upserver.cpp (ctor 0x2cb548 assignment below
-// copies 0x3cB; sibling ctors type every slot). Typed fields
-// occupy the former pad[0x3c]; sizes/offsets unchanged, no
-// member accessed through CheckParam in this TU beyond copy.
-struct CheckParam {
-    std::string sn;                       // +0x00
-    std::string vid;                      // +0x04
-    std::string pid;                      // +0x08
-    std::string name;                     // +0x0c
-    std::string oemName;                  // +0x10
-    PkgVersionInfo hardwareVersion;       // +0x14 (size 0x1c -> ends at 0x30)
-    std::vector<PkgVersionInfo> versions; // +0x30 (size 0x0c -> ends at 0x3c)
-    CheckParam &operator=(const CheckParam &other);
-};
-
-struct PkgDownloadInfo {
-    PackageType type;   // +0x00
-    std::string ver;    // +0x04
-    std::string url;    // +0x08
-    std::string savePath; // +0x0c
-};
-
-struct DownloadParam {
-    std::string vid;                   // +0x00
-    std::string pid;                   // +0x04
-    std::string sessionId;             // +0x08
-    std::vector<PkgDownloadInfo> pkgs; // +0x0c (size 0x0c -> ends at 0x18)
-};
-
-struct PackageInfo {
-    PackageType type;              // +0x00
-    int forceUpdate;               // +0x04
-    time_t buildTime;              // +0x08 (ARM32 time_t, 4B)
-    std::string ver;               // +0x0c
-    std::string md5;               // +0x10
-    std::string url;               // +0x14
-    std::string changelistZhCN;    // +0x18
-    std::string changelistEn;      // +0x1c
-};
-
-struct PackageUpdateInfo {
-    int code;                      // +0x00
-    std::string msg;               // +0x04
-    std::string sessionId;         // +0x08
-    std::vector<PackageInfo> pkgs; // +0x0c (size 0x0c -> ends at 0x18)
-};
-
-// FirmwareExe .symtab: checkThreadFunc is
-// _ZN10ffupserver15checkThreadFuncEPv @0x2cde2c (136B FUNC GLOBAL
-// .text), defined in ff_batch8_ffsdk2.cpp inside namespace ffupserver.
-// Declaring it at global scope here emitted _Z15checkThreadFuncPv
-// (no such symbol in firmwareExe) and the pthread_create in
-// checkUpdate below passed that wrong address; stock checkUpdate
-// @0x2cb9b0 loads r2=0x2cde2d (checkThreadFunc|1). Declare inside
-// ffupserver so the reloc is _ZN10ffupserver15checkThreadFuncEPv.
-void *checkThreadFunc(void *arg);
-
-class UpdateServerImpl {
-public:
-    // Canonical head per ff_batch10_o0_sdk2.cpp / ff_batch8_cloud_upserver.cpp
-    // (ctor 0x2cb548): m_timeout +0x00, m_serverUrl +0x04, m_serverUrls
-    // +0x08, m_errorCb +0x14, m_checkParam +0x24 (0x3c), m_checkMutex
-    // +0x60 (0x18), m_checkThread +0x78, m_checkCb +0x7c, m_downloadParam
-    // +0x8c (0x18), m_downloadCb +0xa4, m_downloadProgressCb +0xb4,
-    // m_downloadMutex +0xc4 (0x18), m_downloadThread +0xdc, m_stopDownload
-    // +0xe0, m_checking +0xe1, m_isTestServer +0xe2, m_threadAttr +0xe4.
-    // Head typed per canonical siblings (no member access in this TU;
-    // offsets unchanged). m_stopDownload +0xe0 corroborated by
-    // ffupserver.cpp stopDownload 0x2ce630 (strb [r0,#0xe0]);
-    // m_threadAttr init in ff_batch10_o0_sdk2 ctor
-    // (pthread_attr_init/setstacksize).
-    int m_timeout;                                                           // +0x00
-    std::string m_serverUrl;                                                 // +0x04
-    std::vector<std::string> m_serverUrls;                                   // +0x08
-    std::function<void(int, const std::string &)> m_errorCb;                 // +0x14
-    CheckParam m_checkParam;                                               // +0x24
-    pthread_mutex_t m_checkMutex;                                          // +0x60
-    pthread_t m_checkThread;                                               // +0x78
-    std::function<void(const PackageUpdateInfo &)> m_checkCb;              // +0x7c
-    DownloadParam m_downloadParam;                                         // +0x8c
-    std::function<void(int, const std::string &)> m_downloadCb;            // +0xa4
-    std::function<void(PackageType, double, double)> m_downloadProgressCb; // +0xb4
-    pthread_mutex_t m_downloadMutex;                                       // +0xc4
-    pthread_t m_downloadThread;                                            // +0xdc
-    bool m_stopDownload;                                                   // +0xe0
-    bool m_checking;                                                       // +0xe1
-    bool m_isTestServer;                                                   // +0xe2
-    uint8_t reserved_e3[0x01];                                             // +0xe3 (alignment pad before m_threadAttr; ff_batch10_o0_sdk2.cpp canonical omits the named pad, this TU keeps it for +0xe4 alignment)
-    pthread_attr_t m_threadAttr;                                           // +0xe4
-
-    bool threadExist(unsigned long tid);
-    int checkUpdate(const CheckParam &param,
-                    const std::function<void(const PackageUpdateInfo &)> &cb);
-    int download(const DownloadParam &param,
-                 const std::function<void(PackageType, double, double)> &progressCb);
-    void downloadCB(int code, const std::string &msg);
-};
-
-// Canonical alias of ffupserver::NetworkManager (ffupserver.cpp /
-// ff_batch10_o0_sdk2.cpp: this ctx is the NetworkManager passed as
-// curl userdata; ctor @0x2d2604 zeroes +0x00/+0x08, sets +0x10=1,
-// zeroes +0x14/+0x18; progressCB reads +0x08/+0x14/+0x18 only).
-// Field names/types are the canonical NetworkManager layout
-// (ffupserver.cpp:541 / ff_batch10_o0_sdk2.cpp:311, identical
-// offsets/types); +0x10 stays m_field10 (ctor init 1, no evidenced
-// name -- do not rename). ProgressCtx spelling kept: progressCB
-// body below casts clientp to it; renaming to NetworkManager here
-// would collide with ffupserver::NetworkManager decl in siblings
-// if this TU ever merges (see TU header flag-boundary note).
-struct ProgressCtx {
-    double m_resumeFrom;                    // +0x00
-    double m_lastNow;                       // +0x08
-    int m_field10;                          // +0x10 (ctor str #1; was pad10)
-    int (*m_progressCb)(void *, double, double); // +0x14
-    void *m_progressCtx;                    // +0x18
-};
-
-void *downloadThreadFunc(void *arg);
-int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow);
+// (ffupserver declarations hoisted to TU-top decl block, after
+// the ffsdk decl block and before the first body. checkUpdate
+// body stays in this namespace so its unqualified
+// CheckParam/PackageUpdateInfo names resolve as before.)
 
 // Anchorless (see TU header): stored name carries an "(async)" suffix.
 // SYMBOL in rebrew-functions.toml:

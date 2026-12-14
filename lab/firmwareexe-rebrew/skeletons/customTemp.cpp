@@ -1,7 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'customTemp.cpp'
  * Total: 27 funcs (9,476 B), unmatched: 5 funcs
  * Canonical layout: include/classes/CustomTemp.h (typed layout:
- * src/firmwareexe/printer_dialogs.cpp). Inventory only. */
+ * src/firmwareexe/printer_dialogs.cpp). Bound slots live in
+ * ff_batch11_kb_temp.cpp; bound moc pieces in
+ * moc_meta_object.cpp (metaObject @0x26cc28) / moc_metacast.cpp
+ * / moc_metacall.cpp / moc_ui_signals.cpp; D1/ctor/setupUi
+ * below still unmatched. Physical customTemp.cpp TU merge
+ * needs a rebrew rehome (writes rebrew-functions.toml, out of
+ * lane scope). Inventory only. */
 
 // ADDRESS: 0x00037cf4
 // SYMBOL: _GLOBAL__sub_I__ZN10CustomTemp14instCustomTempE

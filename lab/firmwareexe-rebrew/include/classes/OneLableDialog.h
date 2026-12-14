@@ -1,14 +1,22 @@
 #ifndef REBREW_SCAFFOLD_ONELABLEDIALOG_H
 #define REBREW_SCAFFOLD_ONELABLEDIALOG_H
 
-class QLabel;
-class QWidget;
-class QString;
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
+#include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QWidget>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d9650) & vtable (_ZTV @ 0x003d9660)
 class OneLableDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d95e0, super=QDialog)
 public:
+    // .symtab: staticMetaObject @0x3d95e0 16B .rodata sec15
+    // (super _ZN7QDialog16staticMetaObjectE @0x6a14c8 .bss sec26);
+    // staticMetaObjectExtraData @0x3d9768 8B HIDDEN .rodata sec15
+    // (canonical sibling spelling; declared-only, no definition here).
+    static const QMetaObject staticMetaObject;
+    static const void *staticMetaObjectExtraData;
     // firmwareExe .symtab: _ZN14OneLableDialog18instOneLableDialogE
     // @0x006a1e34 4B OBJECT GLOBAL .bss sec26.
     static OneLableDialog *instOneLableDialog;

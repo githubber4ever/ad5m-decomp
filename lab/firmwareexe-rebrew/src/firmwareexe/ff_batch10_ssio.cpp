@@ -78,6 +78,51 @@ public:
     virtual std::map<std::string, ptr> &get_map();
 };
 
+// Consolidated declaration block (lane-15): every ssio:: class
+// in this TU is declared here, before the first body, so bodies
+// read top-to-bottom grouped by class with no interleaved
+// declarations. Declarations emit no code; bodies, VA anchors
+// and their -O2 -std=gnu++11 cflags are unchanged (no VA moved
+// between files). Derived classes inherit the complete base
+// above; within each class section bodies stay VA-ordered
+// except deleting destructors (see TU header).
+
+class int_message : public message {
+public:
+    int64_t _v; // +0x08 (ldrd [r0,#8] @0x16af74)
+    int_message(int64_t v) : message(flag_integer), _v(v) {}
+    virtual ~int_message();
+    virtual int64_t get_int() const;
+    virtual double get_double() const;
+};
+
+class double_message : public message {
+public:
+    double _v; // +0x08 (ldrd [r0,#8] @0x16af88)
+    double_message(double v) : message(flag_double), _v(v) {}
+    virtual ~double_message();
+    virtual double get_double() const;
+};
+
+class string_message : public message {
+public:
+    std::string _v; // +0x08 (adds r0,#8 @0x16af90)
+    string_message(const std::string &v) : message(flag_string), _v(v) {}
+    virtual ~string_message();
+    virtual const std::string &get_string() const;
+    static message::ptr create(const std::string &v);
+};
+
+class object_message : public message {
+public:
+    std::map<std::string, message::ptr> _v; // +0x08 (adds r0,#8 @0x16af94)
+    object_message() : message(flag_object) {}
+    virtual ~object_message();
+    virtual std::map<std::string, message::ptr> &get_map();
+    virtual const std::map<std::string, message::ptr> &get_map() const;
+};
+
+// --- message (sio_message.h) ---
 // ADDRESS: FIRMWAREEXE 0x0016af70
 // SYMBOL: _ZN4ssio7messageD1Ev
 // ADDRESS: FIRMWAREEXE 0x0016aff4
@@ -162,15 +207,8 @@ const std::map<std::string, ssio::message::ptr> &ssio::message::get_map() const 
     return m;
 }
 
-class int_message : public message {
-public:
-    int64_t _v; // +0x08 (ldrd [r0,#8] @0x16af74)
-    int_message(int64_t v) : message(flag_integer), _v(v) {}
-    virtual ~int_message();
-    virtual int64_t get_int() const;
-    virtual double get_double() const;
-};
-
+// --- int_message ---
+// (declaration hoisted to TU-top decl block)
 // ADDRESS: FIRMWAREEXE 0x0016af9c
 // SYMBOL: _ZN4ssio11int_messageD2Ev
 // ADDRESS: FIRMWAREEXE 0x0016b00c
@@ -203,14 +241,8 @@ double ssio::int_message::get_double() const {
     return static_cast<double>(_v);
 }
 
-class double_message : public message {
-public:
-    double _v; // +0x08 (ldrd [r0,#8] @0x16af88)
-    double_message(double v) : message(flag_double), _v(v) {}
-    virtual ~double_message();
-    virtual double get_double() const;
-};
-
+// --- double_message ---
+// (declaration hoisted to TU-top decl block)
 // ADDRESS: FIRMWAREEXE 0x0016afa0
 // SYMBOL: _ZN4ssio14double_messageD2Ev
 // ADDRESS: FIRMWAREEXE 0x0016b000
@@ -233,14 +265,8 @@ double ssio::double_message::get_double() const {
     return _v;
 }
 
-class string_message : public message {
-public:
-    std::string _v; // +0x08 (adds r0,#8 @0x16af90)
-    string_message(const std::string &v) : message(flag_string), _v(v) {}
-    virtual ~string_message();
-    virtual const std::string &get_string() const;
-    static message::ptr create(const std::string &v);
-};
+// --- string_message ---
+// (declaration hoisted to TU-top decl block)
 // ADDRESS: FIRMWAREEXE 0x0016b358
 // SYMBOL: _ZN4ssio14string_messageD1Ev
 // ADDRESS: FIRMWAREEXE 0x0016b460
@@ -269,15 +295,8 @@ ssio::message::ptr ssio::string_message::create(const std::string &v) {
     return message::ptr(new string_message(v));
 }
 
-class object_message : public message {
-public:
-    std::map<std::string, message::ptr> _v; // +0x08 (adds r0,#8 @0x16af94)
-    object_message() : message(flag_object) {}
-    virtual ~object_message();
-    virtual std::map<std::string, message::ptr> &get_map();
-    virtual const std::map<std::string, message::ptr> &get_map() const;
-};
-
+// --- object_message ---
+// (declaration hoisted to TU-top decl block)
 // ADDRESS: FIRMWAREEXE 0x0016b73c
 // SYMBOL: _ZN4ssio14object_messageD1Ev
 // ADDRESS: FIRMWAREEXE 0x0016b754

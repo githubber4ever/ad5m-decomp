@@ -1,7 +1,12 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'testQrencode.cpp'
  * Total: 8 funcs (3,158 B), unmatched: 5 funcs
  * Canonical layout: include/classes/TestQrencode.h
- * (Ui widget/labelQrencode from setupUi @0x234ea0). Inventory. */
+ * (Ui widget/labelQrencode from setupUi @0x234ea0). Bound moc
+ * pieces live in moc_meta_object.cpp (metaObject @0x2715e0) /
+ * moc_metacast.cpp / moc_metacall.cpp; D1/ctor/setupUi below
+ * still unmatched. Physical
+ * testQrencode.cpp TU merge needs a rebrew rehome (writes
+ * rebrew-functions.toml, out of lane scope). Inventory. */
 
 // ADDRESS: 0x00032d40
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

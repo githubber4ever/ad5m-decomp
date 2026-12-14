@@ -1,10 +1,19 @@
 #ifndef REBREW_SCAFFOLD_APPCLIENT_H
 #define REBREW_SCAFFOLD_APPCLIENT_H
 
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e4c60) & vtable (_ZTV @ 0x003e4c70)
 class AppClient : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e3770, super=QObject)
 public:
+    // .symtab: staticMetaObject @0x3e3770 16B .rodata sec15
+    // (super _ZN7QObject16staticMetaObjectE @0x6a14b8 .bss sec26);
+    // staticMetaObjectExtraData @0x3e4ca8 8B HIDDEN .rodata sec15
+    // (canonical sibling spelling; declared-only, no definition here).
+    static const QMetaObject staticMetaObject;
+    static const void *staticMetaObjectExtraData;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_printAction(std::string)
     //   signal: sig_printStateClear(std::string)

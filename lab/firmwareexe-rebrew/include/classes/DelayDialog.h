@@ -1,15 +1,23 @@
 #ifndef REBREW_SCAFFOLD_DELAYDIALOG_H
 #define REBREW_SCAFFOLD_DELAYDIALOG_H
 
-class QLabel;
-class QToolButton;
-class QWidget;
-class QString;
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
+#include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QToolButton>
+#include <QtGui/QWidget>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e06d4) & vtable (_ZTV @ 0x003e06e0)
 class DelayDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e05f8, super=QDialog)
 public:
+    // .symtab: staticMetaObject @0x3e05f8 16B .rodata sec15
+    // (super _ZN7QDialog16staticMetaObjectE @0x6a14c8 .bss sec26);
+    // staticMetaObjectExtraData @0x3e07e8 8B HIDDEN .rodata sec15
+    // (canonical sibling spelling; declared-only, no definition here).
+    static const QMetaObject staticMetaObject;
+    static const void *staticMetaObjectExtraData;
     // firmwareExe .symtab: _ZN11DelayDialog15instDelayDialogE
     // @0x006a2200 4B OBJECT GLOBAL .bss sec26 (def in
     // ff_batch9_moc06.cpp DelayDialog::instDelayDialog).

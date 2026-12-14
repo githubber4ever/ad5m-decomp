@@ -1,10 +1,19 @@
 #ifndef REBREW_SCAFFOLD_INPUTCAMERA_H
 #define REBREW_SCAFFOLD_INPUTCAMERA_H
 
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e5c64) & vtable (_ZTV @ 0x003e5c70)
 class InputCamera : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5bf8, super=QObject)
 public:
+    // .symtab: staticMetaObject @0x3e5bf8 16B .rodata sec15
+    // (super _ZN7QObject16staticMetaObjectE @0x6a14b8 .bss sec26);
+    // staticMetaObjectExtraData @0x3e5ca8 8B HIDDEN .rodata sec15
+    // (canonical sibling spelling; declared-only, no definition here).
+    static const QMetaObject staticMetaObject;
+    static const void *staticMetaObjectExtraData;
     // Members (canonical camera_ui.cpp / ff_batch10_camera.cpp,
     // from real QObject 8B head): m_rtmpStreamStatus +0x20 bool,
     // m_rtmpMutex +0x24 (24B), m_fd +0x58 int, m_fmtDesc +0xcc,

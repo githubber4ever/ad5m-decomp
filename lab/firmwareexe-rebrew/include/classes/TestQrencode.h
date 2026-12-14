@@ -1,13 +1,21 @@
 #ifndef REBREW_SCAFFOLD_TESTQRENCODE_H
 #define REBREW_SCAFFOLD_TESTQRENCODE_H
 
-class QLabel;
-class QWidget;
+#include <QtCore/QMetaObject>
+#include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QWidget>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e5fac) & vtable (_ZTV @ 0x003e5fb8)
 class TestQrencode : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5f40, super=QDialog)
 public:
+    // .symtab: staticMetaObject @0x3e5f40 16B .rodata sec15
+    // (super _ZN7QDialog16staticMetaObjectE @0x6a14c8 .bss sec26);
+    // staticMetaObjectExtraData @0x3e60c0 8B HIDDEN .rodata sec15
+    // (canonical sibling spelling; declared-only, no definition here).
+    static const QMetaObject staticMetaObject;
+    static const void *staticMetaObjectExtraData;
     // firmwareExe .symtab: _ZN12TestQrencode16instTestQrencodeE
     // @0x006a24c0 4B OBJECT GLOBAL .bss sec26.
     static TestQrencode *instTestQrencode;

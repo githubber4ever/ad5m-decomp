@@ -1,7 +1,12 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'keyboard.cpp'
  * Total: 50 funcs (31,124 B), unmatched: 12 funcs
  * Canonical layout: include/classes/Keyboard.h (typed layout:
- * src/firmwareexe/keyboard_ui.cpp). Inventory only. */
+ * src/firmwareexe/keyboard_ui.cpp). Bound bodies live in
+ * keyboard_ui.cpp / ff_batch11_kb_temp.cpp; bound moc pieces in
+ * moc_metacast.cpp / moc_metacall.cpp; D1/ctor/setupUi below
+ * still unmatched. Physical keyboard.cpp TU merge needs
+ * a rebrew rehome (writes rebrew-functions.toml, out of lane
+ * scope). Inventory only. */
 
 // ADDRESS: 0x000365fc
 // SYMBOL: _GLOBAL__sub_I__ZN8Keyboard12LowerKeyCodeE
