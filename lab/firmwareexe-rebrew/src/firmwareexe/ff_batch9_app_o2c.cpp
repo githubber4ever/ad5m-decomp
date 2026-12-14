@@ -184,7 +184,13 @@ public:
     Config *configFile();
 };
 
-extern GetConfigFile *getConfigFile();
+// _Z13getConfigFilev @0xf8300 (88B GLOBAL FUNC sec13): function-local
+// static singleton (_ZZ13getConfigFilevE13getConfigFile @0x6a1fa8 4B
+// LOCAL .bss + guard _ZGVZ13getConfigFilevE13getConfigFile @0x6a1fa4),
+// not a global variable. `extern` here would emit a phantom GLOBAL
+// OBJECT reference; a plain declaration (as in ff_batch11_mainwindow.cpp
+// et al.) emits only the call to _Z13getConfigFilev.
+GetConfigFile *getConfigFile();
 
 class SerialObject; // settings_ui.cpp/ff_batch11_kb_temp.cpp Settings::m_serial type
 
