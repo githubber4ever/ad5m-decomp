@@ -317,7 +317,25 @@ public:
             uint8_t m_webConsolePass_raw[4];          // +0x1c0 std::string slot
             uint8_t pad_1c4_[0x4];                    // +0x1c4..0x1c7
             uint8_t m_webConsoleJson_raw[0x18];             // +0x1c8
-            uint8_t pad_1e0_[0x48];                   // +0x1e0..0x227
+            // Web-console-info block (initWebConsoleInfo @0xec878,
+            // ff_batch8_config_set.cpp canonical): string slots
+            // +0x1e0/1e4/1e8, int[7] +0x1ec, int +0x208, string
+            // +0x20c/210/214, int +0x218 (=200), string +0x21c
+            // ("idle"), int +0x220, string +0x224. Names offset-
+            // indexed per sibling (no .symtab getter names them);
+            // typed view only, raw[] remains sole access path.
+            uint8_t m_info_str_1e0_raw[4];            // +0x1e0 std::string slot
+            uint8_t m_info_str_1e4_raw[4];            // +0x1e4 std::string slot
+            uint8_t m_info_str_1e8_raw[4];            // +0x1e8 std::string slot
+            int m_info_int_1ec[7];                    // +0x1ec..0x207
+            int m_info_int_208;                       // +0x208
+            uint8_t m_info_str_20c_raw[4];            // +0x20c std::string slot
+            uint8_t m_info_str_210_raw[4];            // +0x210 std::string slot
+            uint8_t m_info_str_214_raw[4];            // +0x214 std::string slot
+            int m_info_int_218;                       // +0x218 (=200)
+            uint8_t m_info_str_21c_raw[4];            // +0x21c std::string slot ("idle")
+            int m_info_int_220;                       // +0x220
+            uint8_t m_info_str_224_raw[4];            // +0x224 std::string slot
             int m_filamentType;                       // +0x228
             uint8_t m_filament_raw[4];                // +0x22c std::string slot
             uint8_t m_filamentConfigJson_raw[0x18];         // +0x230
@@ -327,8 +345,11 @@ public:
             uint8_t m_platformAppUrl_raw[4];          // +0x268 std::string slot
             uint8_t m_platformHealthxUrl_raw[4];      // +0x26c std::string slot
             uint8_t m_platformBootstrapUrl_raw[4];    // +0x270 std::string slot
-            uint8_t m_platformAppUrlCopy_raw[4];      // +0x274 std::string slot
-            uint8_t pad_278_[0x10];                   // +0x278..0x287
+            uint8_t m_platformAppUrlCopy_raw[4];      // +0x274 std::string slot (region_domains s0 cloud_domain, ff_batch8_config_set.cpp)
+            uint8_t m_mqttDomain_raw[4];              // +0x278 std::string slot (region_domains s1 mqtt_domain)
+            uint8_t m_ossDomain_raw[4];               // +0x27c std::string slot (region_domains s2 oss_domain)
+            uint8_t m_cdnDomain_raw[4];               // +0x280 std::string slot (region_domains s3 cdn_domain)
+            uint8_t m_apiDomain_raw[4];               // +0x284 std::string slot (region_domains s4 api_domain)
             long long m_lastDomainSyncMs;             // +0x288
             uint8_t m_platformJson_raw[0x18];               // +0x290
             bool m_updateTestEnv;                     // +0x2a8

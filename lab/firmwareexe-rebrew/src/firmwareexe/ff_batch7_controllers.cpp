@@ -195,6 +195,14 @@ public:
     void pthreadApThreadEnd();
 };
 
+// Canonical owner is InputCamera (camera_ui.cpp, QObject-derived,
+// _ZTV11InputCamera @0x3e5c70). This TU only reaches the tail
+// slots below; the 0x388 pad is the evidenced InputCamera head
+// (m_streamFlag +0x34c, m_runningMutex +0x370, then exited pair).
+// Renaming to InputCamera here would collide with the QObject
+// base layout at +0x00..0x14 (pad still 0x388, offsets unchanged);
+// keep projection name CameraWorker (free-entrypoint arg owner)
+// and canonical member names m_cameraThreadExited/m_exitMutex.
 class CameraWorker {
 public:
     // cameraThreadCancelCleanup (0x0021dfa4) proven against
@@ -202,8 +210,8 @@ public:
     // strb.w #1,[r4,#0x388], unlock via 0x278e74 tail. Same pair as
     // InputCamera::setCameraThreadExited (0x21df68: add.w #0x38c +
     // strb [r5,#0x388]) / getCameraThreadExited (0x21df88: ldrb
-    // [r4,#0x388]) in camera_ui.cpp. Names below are that proven
-    // InputCamera projection; m_mutex is the exit mutex at +0x38c.
+    // [r4,#0x388]) in camera_ui.cpp. Members are that proven
+    // InputCamera tail (camera_ui.cpp:412-414).
     uint8_t pad[0x388];
     bool m_cameraThreadExited; // +0x388
     uint8_t pad2[3];

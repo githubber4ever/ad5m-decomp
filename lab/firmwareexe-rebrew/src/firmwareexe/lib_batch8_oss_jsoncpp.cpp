@@ -172,7 +172,16 @@ private:
     const char *lastValueBegin_;         // +0x60 (verified in jsoncpp.cpp)
     Value *lastValue_;                   // +0x64
     std::string comment_;                // +0x68 (0x04)
-    uint32_t features_;                  // +0x6c (4B word; Features struct lives in jsoncpp.cpp)
+    // Typed per jsoncpp.cpp Features (4 bools, 4B); was opaque
+    // uint32_t word. No body in this TU touches features_, so
+    // codegen unchanged; collectComments_ stays +0x70.
+    struct Features {
+        bool allowComments_;
+        bool strictRoot_;
+        bool allowDroppedNullPlaceholders_;
+        bool allowNumericKeys_;
+    };
+    Features features_;                  // +0x6c (4B)
     bool collectComments_;               // +0x70
 };
 
@@ -221,7 +230,27 @@ private:
     const char *lastValueBegin_;         // +0x60
     Value *lastValue_;                   // +0x64
     std::string comment_;                // +0x68 (0x04)
-    uint8_t features_[12];               // +0x6c (OurFeatures, 12B)
+    // Typed per jsoncpp.cpp OurFeatures (12 bools, 12B); was
+    // uint8_t features_[12]. No body in this TU touches it.
+    struct OurFeatures {
+        bool allowComments_;
+        bool allowTrailingCommas_;
+        bool strictRoot_;
+        bool allowDroppedNullPlaceholders_;
+        bool allowNumericKeys_;
+        bool allowSingleQuotes_;
+        bool allowSpecialFloats_;
+        bool failIfExtra_;
+        bool rejectDupKeys_;
+        bool allowConstObject_;
+        bool allowArrayExpr_;
+        bool allowExpression_;
+    };
+    // 12 bools = 12B slot. jsoncpp.cpp OurFeatures additionally
+    // declares stackLimit_/allowEmptyString_ after static all()
+    // (14B total there); this TU's ctor evidences collectComments_
+    // byte at +0x78, so the 12B slot (+0x6c..0x77) is kept exact.
+    OurFeatures features_;               // +0x6c (12B slot per ctor ldmia copy)
     bool collectComments_;               // +0x78
 };
 

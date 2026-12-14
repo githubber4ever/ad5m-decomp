@@ -61,7 +61,21 @@ public:
 };
 class QString {
 public:
-    void *d;
+    // Canonical moc stub per moc_metacast.cpp: Data* d (4B ARM32);
+    // was void* d. Signal bodies only take &arg (no d access), so
+    // codegen unchanged; type makes pass-by-value ABI explicit.
+    struct Data {
+        int ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+    };
+    Data *d; // +0x00 (4B)
     QString(const QString &);
     ~QString();
 };
