@@ -44,6 +44,14 @@
 // (10 EXACT + 235 RELOC, 12426B), every one already LIBRARY-bound
 // in rebrew-functions.toml (or a sourceless verdict twin) -- no
 // FUNCTION mis-tag, no new row; probe only, do not --apply.
+// Bind audit 2026-12-14 (.symtab vs compiled TU): 99 of the 110
+// dtors below carry __attribute__((weak)) because stock D1 is WEAK
+// (inline-in-header upstream) while a plain out-of-line definition
+// emits GLOBAL; the 11 stock-GLOBAL D1s stay plain. Weak attribute
+// changes binding only (all 110 rows still RELOC at full size);
+// ceiling: vtables for stock-WEAK-VT classes still emit GLOBAL here
+// because the (weak) dtor remains the key function -- vague VT
+// would need an inline dtor, which rebrew extraction cannot find.
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -123,7 +131,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002d6864
 // SYMBOL: _ZN12AlibabaCloud3OSS13RetryStrategyD1Ev
-AlibabaCloud::OSS::RetryStrategy::~RetryStrategy() {}
+__attribute__((weak)) AlibabaCloud::OSS::RetryStrategy::~RetryStrategy() {}
 
 class ServiceRequest {
 public:
@@ -141,7 +149,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002d7be0
 // SYMBOL: _ZN12AlibabaCloud3OSS14ServiceRequestD1Ev
-AlibabaCloud::OSS::ServiceRequest::~ServiceRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::ServiceRequest::~ServiceRequest() {}
 
 class OssRequest : public ServiceRequest {
 public:
@@ -157,7 +165,7 @@ protected:
 };
 // ADDRESS: FIRMWAREEXE 0x002d7c54
 // SYMBOL: _ZN12AlibabaCloud3OSS10OssRequestD1Ev
-AlibabaCloud::OSS::OssRequest::~OssRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::OssRequest::~OssRequest() {}
 
 class OssBucketRequest : public OssRequest {
 public:
@@ -166,7 +174,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002db68c
 // SYMBOL: _ZN12AlibabaCloud3OSS16OssBucketRequestD1Ev
-AlibabaCloud::OSS::OssBucketRequest::~OssBucketRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::OssBucketRequest::~OssBucketRequest() {}
 
 class LiveChannelRequest : public OssRequest {
 public:
@@ -176,7 +184,7 @@ protected:
 };
 // ADDRESS: FIRMWAREEXE 0x002dd278
 // SYMBOL: _ZN12AlibabaCloud3OSS18LiveChannelRequestD1Ev
-AlibabaCloud::OSS::LiveChannelRequest::~LiveChannelRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::LiveChannelRequest::~LiveChannelRequest() {}
 
 class OssResumableBaseRequest : public OssRequest {
 public:
@@ -196,7 +204,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002dd2e0
 // SYMBOL: _ZN12AlibabaCloud3OSS23OssResumableBaseRequestD1Ev
-AlibabaCloud::OSS::OssResumableBaseRequest::~OssResumableBaseRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::OssResumableBaseRequest::~OssResumableBaseRequest() {}
 
 class OssClientImpl;
 class OssClient {
@@ -219,7 +227,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f122c
 // SYMBOL: _ZN12AlibabaCloud3OSS20UploadPartCopyResultD1Ev
-AlibabaCloud::OSS::UploadPartCopyResult::~UploadPartCopyResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::UploadPartCopyResult::~UploadPartCopyResult() {}
 
 // Stock TI base OssRequest; _ZTV...16OssObjectRequestE 44B (inherits
 // OssRequest slots), size 64B. Upstream OssRequest.h: requestPayer_
@@ -241,7 +249,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f12a8
 // SYMBOL: _ZN12AlibabaCloud3OSS17HeadObjectRequestD1Ev
-AlibabaCloud::OSS::HeadObjectRequest::~HeadObjectRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::HeadObjectRequest::~HeadObjectRequest() {}
 
 class GetObjectResult : public OssObjectResult {
 public:
@@ -255,7 +263,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1304
 // SYMBOL: _ZN12AlibabaCloud3OSS15GetObjectResultD1Ev
-AlibabaCloud::OSS::GetObjectResult::~GetObjectResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetObjectResult::~GetObjectResult() {}
 
 class ListObjectVersionsRequest : public OssBucketRequest {
 public:
@@ -282,7 +290,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1388
 // SYMBOL: _ZN12AlibabaCloud3OSS25ListObjectVersionsRequestD1Ev
-AlibabaCloud::OSS::ListObjectVersionsRequest::~ListObjectVersionsRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::ListObjectVersionsRequest::~ListObjectVersionsRequest() {}
 
 class GetBucketAclResult : public OssResult {
 public:
@@ -294,7 +302,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1418
 // SYMBOL: _ZN12AlibabaCloud3OSS18GetBucketAclResultD1Ev
-AlibabaCloud::OSS::GetBucketAclResult::~GetBucketAclResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketAclResult::~GetBucketAclResult() {}
 
 class DeleteBucketRequest : public OssBucketRequest {
 public:
@@ -303,7 +311,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1480
 // SYMBOL: _ZN12AlibabaCloud3OSS19DeleteBucketRequestD1Ev
-AlibabaCloud::OSS::DeleteBucketRequest::~DeleteBucketRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::DeleteBucketRequest::~DeleteBucketRequest() {}
 
 class GetObjectMetaRequest : public OssObjectRequest {
 public:
@@ -312,7 +320,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f14dc
 // SYMBOL: _ZN12AlibabaCloud3OSS20GetObjectMetaRequestD1Ev
-AlibabaCloud::OSS::GetObjectMetaRequest::~GetObjectMetaRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetObjectMetaRequest::~GetObjectMetaRequest() {}
 
 class ListBucketsRequest : public OssRequest {
 public:
@@ -334,7 +342,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1538
 // SYMBOL: _ZN12AlibabaCloud3OSS18ListBucketsRequestD1Ev
-AlibabaCloud::OSS::ListBucketsRequest::~ListBucketsRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::ListBucketsRequest::~ListBucketsRequest() {}
 
 class CreateBucketRequest : public OssBucketRequest {
 public:
@@ -343,7 +351,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f15b4
 // SYMBOL: _ZN12AlibabaCloud3OSS19CreateBucketRequestD1Ev
-AlibabaCloud::OSS::CreateBucketRequest::~CreateBucketRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::CreateBucketRequest::~CreateBucketRequest() {}
 
 class SetBucketAclRequest : public OssBucketRequest {
 public:
@@ -352,7 +360,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1610
 // SYMBOL: _ZN12AlibabaCloud3OSS19SetBucketAclRequestD1Ev
-AlibabaCloud::OSS::SetBucketAclRequest::~SetBucketAclRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::SetBucketAclRequest::~SetBucketAclRequest() {}
 
 class SetBucketLoggingRequest : public OssBucketRequest {
 public:
@@ -367,7 +375,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f166c
 // SYMBOL: _ZN12AlibabaCloud3OSS23SetBucketLoggingRequestD1Ev
-AlibabaCloud::OSS::SetBucketLoggingRequest::~SetBucketLoggingRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::SetBucketLoggingRequest::~SetBucketLoggingRequest() {}
 
 class SetBucketWebsiteRequest : public OssBucketRequest {
 public:
@@ -383,7 +391,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f16dc
 // SYMBOL: _ZN12AlibabaCloud3OSS23SetBucketWebsiteRequestD1Ev
-AlibabaCloud::OSS::SetBucketWebsiteRequest::~SetBucketWebsiteRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::SetBucketWebsiteRequest::~SetBucketWebsiteRequest() {}
 
 class SetBucketRefererRequest : public OssBucketRequest {
 public:
@@ -398,7 +406,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f174c
 // SYMBOL: _ZN12AlibabaCloud3OSS23SetBucketRefererRequestD1Ev
-AlibabaCloud::OSS::SetBucketRefererRequest::~SetBucketRefererRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::SetBucketRefererRequest::~SetBucketRefererRequest() {}
 
 class SetBucketCorsRequest : public OssBucketRequest {
 public:
@@ -411,7 +419,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f17b4
 // SYMBOL: _ZN12AlibabaCloud3OSS20SetBucketCorsRequestD1Ev
-AlibabaCloud::OSS::SetBucketCorsRequest::~SetBucketCorsRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::SetBucketCorsRequest::~SetBucketCorsRequest() {}
 
 class SetBucketStorageCapacityRequest : public OssBucketRequest {
 public:
@@ -420,7 +428,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f181c
 // SYMBOL: _ZN12AlibabaCloud3OSS31SetBucketStorageCapacityRequestD1Ev
-AlibabaCloud::OSS::SetBucketStorageCapacityRequest::~SetBucketStorageCapacityRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::SetBucketStorageCapacityRequest::~SetBucketStorageCapacityRequest() {}
 
 class DeleteBucketLoggingRequest : public OssBucketRequest {
 public:
@@ -429,7 +437,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1878
 // SYMBOL: _ZN12AlibabaCloud3OSS26DeleteBucketLoggingRequestD1Ev
-AlibabaCloud::OSS::DeleteBucketLoggingRequest::~DeleteBucketLoggingRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::DeleteBucketLoggingRequest::~DeleteBucketLoggingRequest() {}
 
 class DeleteBucketWebsiteRequest : public OssBucketRequest {
 public:
@@ -438,7 +446,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f18d4
 // SYMBOL: _ZN12AlibabaCloud3OSS26DeleteBucketWebsiteRequestD1Ev
-AlibabaCloud::OSS::DeleteBucketWebsiteRequest::~DeleteBucketWebsiteRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::DeleteBucketWebsiteRequest::~DeleteBucketWebsiteRequest() {}
 
 class DeleteBucketLifecycleRequest : public OssBucketRequest {
 public:
@@ -447,7 +455,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1930
 // SYMBOL: _ZN12AlibabaCloud3OSS28DeleteBucketLifecycleRequestD1Ev
-AlibabaCloud::OSS::DeleteBucketLifecycleRequest::~DeleteBucketLifecycleRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::DeleteBucketLifecycleRequest::~DeleteBucketLifecycleRequest() {}
 
 class DeleteBucketCorsRequest : public OssBucketRequest {
 public:
@@ -456,7 +464,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f198c
 // SYMBOL: _ZN12AlibabaCloud3OSS23DeleteBucketCorsRequestD1Ev
-AlibabaCloud::OSS::DeleteBucketCorsRequest::~DeleteBucketCorsRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::DeleteBucketCorsRequest::~DeleteBucketCorsRequest() {}
 
 class GetBucketAclRequest : public OssBucketRequest {
 public:
@@ -465,7 +473,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f19e8
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketAclRequestD1Ev
-AlibabaCloud::OSS::GetBucketAclRequest::~GetBucketAclRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketAclRequest::~GetBucketAclRequest() {}
 
 class GetBucketLocationRequest : public OssBucketRequest {
 public:
@@ -474,7 +482,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1a44
 // SYMBOL: _ZN12AlibabaCloud3OSS24GetBucketLocationRequestD1Ev
-AlibabaCloud::OSS::GetBucketLocationRequest::~GetBucketLocationRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketLocationRequest::~GetBucketLocationRequest() {}
 
 class GetBucketLoggingRequest : public OssBucketRequest {
 public:
@@ -483,7 +491,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1afc
 // SYMBOL: _ZN12AlibabaCloud3OSS23GetBucketLoggingRequestD1Ev
-AlibabaCloud::OSS::GetBucketLoggingRequest::~GetBucketLoggingRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketLoggingRequest::~GetBucketLoggingRequest() {}
 
 class GetBucketWebsiteRequest : public OssBucketRequest {
 public:
@@ -492,7 +500,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1b58
 // SYMBOL: _ZN12AlibabaCloud3OSS23GetBucketWebsiteRequestD1Ev
-AlibabaCloud::OSS::GetBucketWebsiteRequest::~GetBucketWebsiteRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketWebsiteRequest::~GetBucketWebsiteRequest() {}
 
 class GetBucketRefererRequest : public OssBucketRequest {
 public:
@@ -501,7 +509,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1bb4
 // SYMBOL: _ZN12AlibabaCloud3OSS23GetBucketRefererRequestD1Ev
-AlibabaCloud::OSS::GetBucketRefererRequest::~GetBucketRefererRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketRefererRequest::~GetBucketRefererRequest() {}
 
 class GetBucketLifecycleRequest : public OssBucketRequest {
 public:
@@ -510,7 +518,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1c10
 // SYMBOL: _ZN12AlibabaCloud3OSS25GetBucketLifecycleRequestD1Ev
-AlibabaCloud::OSS::GetBucketLifecycleRequest::~GetBucketLifecycleRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketLifecycleRequest::~GetBucketLifecycleRequest() {}
 
 class GetBucketStatRequest : public OssBucketRequest {
 public:
@@ -519,7 +527,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1c6c
 // SYMBOL: _ZN12AlibabaCloud3OSS20GetBucketStatRequestD1Ev
-AlibabaCloud::OSS::GetBucketStatRequest::~GetBucketStatRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketStatRequest::~GetBucketStatRequest() {}
 
 class GetBucketCorsRequest : public OssBucketRequest {
 public:
@@ -528,7 +536,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1cc8
 // SYMBOL: _ZN12AlibabaCloud3OSS20GetBucketCorsRequestD1Ev
-AlibabaCloud::OSS::GetBucketCorsRequest::~GetBucketCorsRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketCorsRequest::~GetBucketCorsRequest() {}
 
 class GetBucketStorageCapacityRequest : public OssBucketRequest {
 public:
@@ -537,7 +545,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1d24
 // SYMBOL: _ZN12AlibabaCloud3OSS31GetBucketStorageCapacityRequestD1Ev
-AlibabaCloud::OSS::GetBucketStorageCapacityRequest::~GetBucketStorageCapacityRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketStorageCapacityRequest::~GetBucketStorageCapacityRequest() {}
 
 class GetObjectRequest : public OssObjectRequest {
 public:
@@ -566,7 +574,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1d80
 // SYMBOL: _ZN12AlibabaCloud3OSS16GetObjectRequestD1Ev
-AlibabaCloud::OSS::GetObjectRequest::~GetObjectRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetObjectRequest::~GetObjectRequest() {}
 
 class DeleteObjectsRequest : public OssBucketRequest {
 public:
@@ -584,7 +592,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1e24
 // SYMBOL: _ZN12AlibabaCloud3OSS20DeleteObjectsRequestD1Ev
-AlibabaCloud::OSS::DeleteObjectsRequest::~DeleteObjectsRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::DeleteObjectsRequest::~DeleteObjectsRequest() {}
 
 class DeleteObjectVersionsRequest : public OssBucketRequest {
 public:
@@ -602,7 +610,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1e94
 // SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequestD1Ev
-AlibabaCloud::OSS::DeleteObjectVersionsRequest::~DeleteObjectVersionsRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::DeleteObjectVersionsRequest::~DeleteObjectVersionsRequest() {}
 
 class RestoreObjectRequest : public OssObjectRequest {
 public:
@@ -611,7 +619,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1f04
 // SYMBOL: _ZN12AlibabaCloud3OSS20RestoreObjectRequestD1Ev
-AlibabaCloud::OSS::RestoreObjectRequest::~RestoreObjectRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::RestoreObjectRequest::~RestoreObjectRequest() {}
 
 class GetObjectByUrlRequest : public ServiceRequest {
 public:
@@ -623,7 +631,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1f60
 // SYMBOL: _ZN12AlibabaCloud3OSS21GetObjectByUrlRequestD1Ev
-AlibabaCloud::OSS::GetObjectByUrlRequest::~GetObjectByUrlRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetObjectByUrlRequest::~GetObjectByUrlRequest() {}
 
 class PutObjectByUrlRequest : public ServiceRequest {
 public:
@@ -640,7 +648,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f1fc8
 // SYMBOL: _ZN12AlibabaCloud3OSS21PutObjectByUrlRequestD1Ev
-AlibabaCloud::OSS::PutObjectByUrlRequest::~PutObjectByUrlRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::PutObjectByUrlRequest::~PutObjectByUrlRequest() {}
 
 class UploadPartRequest : public OssObjectRequest {
 public:
@@ -669,7 +677,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f2038
 // SYMBOL: _ZN12AlibabaCloud3OSS17UploadPartRequestD1Ev
-AlibabaCloud::OSS::UploadPartRequest::~UploadPartRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::UploadPartRequest::~UploadPartRequest() {}
 
 class UploadPartCopyRequest : public OssObjectRequest {
 public:
@@ -705,7 +713,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f20bc
 // SYMBOL: _ZN12AlibabaCloud3OSS21UploadPartCopyRequestD1Ev
-AlibabaCloud::OSS::UploadPartCopyRequest::~UploadPartCopyRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::UploadPartCopyRequest::~UploadPartCopyRequest() {}
 
 class CopyObjectRequest : public OssObjectRequest {
 public:
@@ -723,7 +731,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f2160
 // SYMBOL: _ZN12AlibabaCloud3OSS17CopyObjectRequestD1Ev
-AlibabaCloud::OSS::CopyObjectRequest::~CopyObjectRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::CopyObjectRequest::~CopyObjectRequest() {}
 
 class ObjectIdentifier {
 public:
@@ -737,7 +745,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x002f453c
 // SYMBOL: _ZN12AlibabaCloud3OSS16ObjectIdentifierD1Ev
-AlibabaCloud::OSS::ObjectIdentifier::~ObjectIdentifier() {}
+__attribute__((weak)) AlibabaCloud::OSS::ObjectIdentifier::~ObjectIdentifier() {}
 
 class Credentials {
 public:
@@ -825,7 +833,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00315d08
 // SYMBOL: _ZN12AlibabaCloud3OSS13ServiceResultD1Ev
-AlibabaCloud::OSS::ServiceResult::~ServiceResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::ServiceResult::~ServiceResult() {}
 
 class InventorySSEKMS {
 public:
@@ -837,7 +845,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00315ecc
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventorySSEKMSD1Ev
-AlibabaCloud::OSS::InventorySSEKMS::~InventorySSEKMS() {}
+__attribute__((weak)) AlibabaCloud::OSS::InventorySSEKMS::~InventorySSEKMS() {}
 
 class InventoryEncryption {
 public:
@@ -857,7 +865,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00315ee8
 // SYMBOL: _ZN12AlibabaCloud3OSS19InventoryEncryptionD1Ev
-AlibabaCloud::OSS::InventoryEncryption::~InventoryEncryption() {}
+__attribute__((weak)) AlibabaCloud::OSS::InventoryEncryption::~InventoryEncryption() {}
 
 class InventoryOSSBucketDestination {
 public:
@@ -876,7 +884,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00315f04
 // SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestinationD1Ev
-AlibabaCloud::OSS::InventoryOSSBucketDestination::~InventoryOSSBucketDestination() {}
+__attribute__((weak)) AlibabaCloud::OSS::InventoryOSSBucketDestination::~InventoryOSSBucketDestination() {}
 
 class InventoryFilter {
 public:
@@ -888,7 +896,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00315f48
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventoryFilterD1Ev
-AlibabaCloud::OSS::InventoryFilter::~InventoryFilter() {}
+__attribute__((weak)) AlibabaCloud::OSS::InventoryFilter::~InventoryFilter() {}
 
 class InventoryDestination {
 public:
@@ -900,7 +908,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00315f64
 // SYMBOL: _ZN12AlibabaCloud3OSS20InventoryDestinationD1Ev
-AlibabaCloud::OSS::InventoryDestination::~InventoryDestination() {}
+__attribute__((weak)) AlibabaCloud::OSS::InventoryDestination::~InventoryDestination() {}
 
 class InventoryConfiguration {
 public:
@@ -922,7 +930,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00315f80
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfigurationD1Ev
-AlibabaCloud::OSS::InventoryConfiguration::~InventoryConfiguration() {}
+__attribute__((weak)) AlibabaCloud::OSS::InventoryConfiguration::~InventoryConfiguration() {}
 
 class ListLiveChannelResult : public OssResult {
 public:
@@ -935,7 +943,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031ef88
 // SYMBOL: _ZN12AlibabaCloud3OSS21ListLiveChannelResultD1Ev
-AlibabaCloud::OSS::ListLiveChannelResult::~ListLiveChannelResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::ListLiveChannelResult::~ListLiveChannelResult() {}
 
 class GetLiveChannelHistoryResult : public OssResult {
 public:
@@ -945,7 +953,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f00c
 // SYMBOL: _ZN12AlibabaCloud3OSS27GetLiveChannelHistoryResultD1Ev
-AlibabaCloud::OSS::GetLiveChannelHistoryResult::~GetLiveChannelHistoryResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetLiveChannelHistoryResult::~GetLiveChannelHistoryResult() {}
 
 class GetLiveChannelStatResult : public OssResult {
 public:
@@ -961,7 +969,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f0f0
 // SYMBOL: _ZN12AlibabaCloud3OSS24GetLiveChannelStatResultD1Ev
-AlibabaCloud::OSS::GetLiveChannelStatResult::~GetLiveChannelStatResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetLiveChannelStatResult::~GetLiveChannelStatResult() {}
 
 class GetVodPlaylistResult : public OssResult {
 public:
@@ -971,7 +979,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f174
 // SYMBOL: _ZN12AlibabaCloud3OSS20GetVodPlaylistResultD1Ev
-AlibabaCloud::OSS::GetVodPlaylistResult::~GetVodPlaylistResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetVodPlaylistResult::~GetVodPlaylistResult() {}
 
 class PutLiveChannelResult : public OssResult {
 public:
@@ -982,7 +990,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f1dc
 // SYMBOL: _ZN12AlibabaCloud3OSS20PutLiveChannelResultD1Ev
-AlibabaCloud::OSS::PutLiveChannelResult::~PutLiveChannelResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::PutLiveChannelResult::~PutLiveChannelResult() {}
 
 class ListPartsResult : public OssResult {
 public:
@@ -998,7 +1006,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f24c
 // SYMBOL: _ZN12AlibabaCloud3OSS15ListPartsResultD1Ev
-AlibabaCloud::OSS::ListPartsResult::~ListPartsResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::ListPartsResult::~ListPartsResult() {}
 
 class ListMultipartUploadsResult : public OssResult {
 public:
@@ -1017,7 +1025,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f2dc
 // SYMBOL: _ZN12AlibabaCloud3OSS26ListMultipartUploadsResultD1Ev
-AlibabaCloud::OSS::ListMultipartUploadsResult::~ListMultipartUploadsResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::ListMultipartUploadsResult::~ListMultipartUploadsResult() {}
 
 class CompleteMultipartUploadResult : public OssObjectResult {
 public:
@@ -1033,7 +1041,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f388
 // SYMBOL: _ZN12AlibabaCloud3OSS29CompleteMultipartUploadResultD1Ev
-AlibabaCloud::OSS::CompleteMultipartUploadResult::~CompleteMultipartUploadResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::CompleteMultipartUploadResult::~CompleteMultipartUploadResult() {}
 
 class DeleteObjectTaggingResult : public OssObjectResult {
 public:
@@ -1042,7 +1050,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f4a4
 // SYMBOL: _ZN12AlibabaCloud3OSS25DeleteObjectTaggingResultD1Ev
-AlibabaCloud::OSS::DeleteObjectTaggingResult::~DeleteObjectTaggingResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::DeleteObjectTaggingResult::~DeleteObjectTaggingResult() {}
 
 class GetObjectTaggingResult : public OssObjectResult {
 public:
@@ -1052,7 +1060,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f500
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetObjectTaggingResultD1Ev
-AlibabaCloud::OSS::GetObjectTaggingResult::~GetObjectTaggingResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetObjectTaggingResult::~GetObjectTaggingResult() {}
 
 class SetObjectTaggingResult : public OssObjectResult {
 public:
@@ -1061,7 +1069,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f568
 // SYMBOL: _ZN12AlibabaCloud3OSS22SetObjectTaggingResultD1Ev
-AlibabaCloud::OSS::SetObjectTaggingResult::~SetObjectTaggingResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::SetObjectTaggingResult::~SetObjectTaggingResult() {}
 
 class CreateSelectObjectMetaResult : public OssResult {
 public:
@@ -1074,7 +1082,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f5c4
 // SYMBOL: _ZN12AlibabaCloud3OSS28CreateSelectObjectMetaResultD1Ev
-AlibabaCloud::OSS::CreateSelectObjectMetaResult::~CreateSelectObjectMetaResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::CreateSelectObjectMetaResult::~CreateSelectObjectMetaResult() {}
 
 class SetObjectAclResult : public OssObjectResult {
 public:
@@ -1083,7 +1091,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f640
 // SYMBOL: _ZN12AlibabaCloud3OSS18SetObjectAclResultD1Ev
-AlibabaCloud::OSS::SetObjectAclResult::~SetObjectAclResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::SetObjectAclResult::~SetObjectAclResult() {}
 
 class CreateSymlinkResult : public OssObjectResult {
 public:
@@ -1093,7 +1101,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f69c
 // SYMBOL: _ZN12AlibabaCloud3OSS19CreateSymlinkResultD1Ev
-AlibabaCloud::OSS::CreateSymlinkResult::~CreateSymlinkResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::CreateSymlinkResult::~CreateSymlinkResult() {}
 
 class RestoreObjectResult : public OssObjectResult {
 public:
@@ -1102,7 +1110,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f704
 // SYMBOL: _ZN12AlibabaCloud3OSS19RestoreObjectResultD1Ev
-AlibabaCloud::OSS::RestoreObjectResult::~RestoreObjectResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::RestoreObjectResult::~RestoreObjectResult() {}
 
 class GetSymlinkResult : public OssObjectResult {
 public:
@@ -1113,7 +1121,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f760
 // SYMBOL: _ZN12AlibabaCloud3OSS16GetSymlinkResultD1Ev
-AlibabaCloud::OSS::GetSymlinkResult::~GetSymlinkResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetSymlinkResult::~GetSymlinkResult() {}
 
 class CopyObjectResult : public OssObjectResult {
 public:
@@ -1125,7 +1133,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f7d0
 // SYMBOL: _ZN12AlibabaCloud3OSS16CopyObjectResultD1Ev
-AlibabaCloud::OSS::CopyObjectResult::~CopyObjectResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::CopyObjectResult::~CopyObjectResult() {}
 
 class AppendObjectResult : public OssObjectResult {
 public:
@@ -1134,7 +1142,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f84c
 // SYMBOL: _ZN12AlibabaCloud3OSS18AppendObjectResultD1Ev
-AlibabaCloud::OSS::AppendObjectResult::~AppendObjectResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::AppendObjectResult::~AppendObjectResult() {}
 
 class GetObjectAclResult : public OssObjectResult {
 public:
@@ -1144,7 +1152,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f8a8
 // SYMBOL: _ZN12AlibabaCloud3OSS18GetObjectAclResultD1Ev
-AlibabaCloud::OSS::GetObjectAclResult::~GetObjectAclResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetObjectAclResult::~GetObjectAclResult() {}
 
 class DeleteObjectVersionsResult : public OssResult {
 public:
@@ -1155,7 +1163,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f910
 // SYMBOL: _ZN12AlibabaCloud3OSS26DeleteObjectVersionsResultD1Ev
-AlibabaCloud::OSS::DeleteObjectVersionsResult::~DeleteObjectVersionsResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::DeleteObjectVersionsResult::~DeleteObjectVersionsResult() {}
 
 class DeleteObjectsResult : public OssResult {
 public:
@@ -1166,7 +1174,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f978
 // SYMBOL: _ZN12AlibabaCloud3OSS19DeleteObjectsResultD1Ev
-AlibabaCloud::OSS::DeleteObjectsResult::~DeleteObjectsResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::DeleteObjectsResult::~DeleteObjectsResult() {}
 
 class ListObjectVersionsResult : public OssResult {
 public:
@@ -1189,7 +1197,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031f9e0
 // SYMBOL: _ZN12AlibabaCloud3OSS24ListObjectVersionsResultD1Ev
-AlibabaCloud::OSS::ListObjectVersionsResult::~ListObjectVersionsResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::ListObjectVersionsResult::~ListObjectVersionsResult() {}
 
 class ListObjectsV2Result : public OssResult {
 public:
@@ -1209,7 +1217,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031faac
 // SYMBOL: _ZN12AlibabaCloud3OSS19ListObjectsV2ResultD1Ev
-AlibabaCloud::OSS::ListObjectsV2Result::~ListObjectsV2Result() {}
+__attribute__((weak)) AlibabaCloud::OSS::ListObjectsV2Result::~ListObjectsV2Result() {}
 
 class GetBucketWormResult : public OssResult {
 public:
@@ -1221,7 +1229,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031fb64
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketWormResultD1Ev
-AlibabaCloud::OSS::GetBucketWormResult::~GetBucketWormResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketWormResult::~GetBucketWormResult() {}
 
 class GetBucketVersioningResult : public OssResult {
 public:
@@ -1230,7 +1238,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031fd20
 // SYMBOL: _ZN12AlibabaCloud3OSS25GetBucketVersioningResultD1Ev
-AlibabaCloud::OSS::GetBucketVersioningResult::~GetBucketVersioningResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketVersioningResult::~GetBucketVersioningResult() {}
 
 class GetBucketTaggingResult : public OssResult {
 public:
@@ -1240,7 +1248,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031fe40
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketTaggingResultD1Ev
-AlibabaCloud::OSS::GetBucketTaggingResult::~GetBucketTaggingResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketTaggingResult::~GetBucketTaggingResult() {}
 
 class GetBucketEncryptionResult : public OssResult {
 public:
@@ -1251,7 +1259,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031fea8
 // SYMBOL: _ZN12AlibabaCloud3OSS25GetBucketEncryptionResultD1Ev
-AlibabaCloud::OSS::GetBucketEncryptionResult::~GetBucketEncryptionResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketEncryptionResult::~GetBucketEncryptionResult() {}
 
 class GetBucketPaymentResult : public OssResult {
 public:
@@ -1260,7 +1268,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031ff10
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketPaymentResultD1Ev
-AlibabaCloud::OSS::GetBucketPaymentResult::~GetBucketPaymentResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketPaymentResult::~GetBucketPaymentResult() {}
 
 class GetBucketPolicyResult : public OssResult {
 public:
@@ -1270,7 +1278,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031ff6c
 // SYMBOL: _ZN12AlibabaCloud3OSS21GetBucketPolicyResultD1Ev
-AlibabaCloud::OSS::GetBucketPolicyResult::~GetBucketPolicyResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketPolicyResult::~GetBucketPolicyResult() {}
 
 class GetBucketStorageCapacityResult : public OssResult {
 public:
@@ -1279,7 +1287,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0031ffd4
 // SYMBOL: _ZN12AlibabaCloud3OSS30GetBucketStorageCapacityResultD1Ev
-AlibabaCloud::OSS::GetBucketStorageCapacityResult::~GetBucketStorageCapacityResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketStorageCapacityResult::~GetBucketStorageCapacityResult() {}
 
 class GetBucketCorsResult : public OssResult {
 public:
@@ -1289,7 +1297,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00320030
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketCorsResultD1Ev
-AlibabaCloud::OSS::GetBucketCorsResult::~GetBucketCorsResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketCorsResult::~GetBucketCorsResult() {}
 
 class GetBucketStatResult : public OssResult {
 public:
@@ -1298,7 +1306,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00320098
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketStatResultD1Ev
-AlibabaCloud::OSS::GetBucketStatResult::~GetBucketStatResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketStatResult::~GetBucketStatResult() {}
 
 class GetBucketLifecycleResult : public OssResult {
 public:
@@ -1308,7 +1316,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003200f4
 // SYMBOL: _ZN12AlibabaCloud3OSS24GetBucketLifecycleResultD1Ev
-AlibabaCloud::OSS::GetBucketLifecycleResult::~GetBucketLifecycleResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketLifecycleResult::~GetBucketLifecycleResult() {}
 
 class GetBucketRefererResult : public OssResult {
 public:
@@ -1318,7 +1326,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0032015c
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketRefererResultD1Ev
-AlibabaCloud::OSS::GetBucketRefererResult::~GetBucketRefererResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketRefererResult::~GetBucketRefererResult() {}
 
 class GetBucketWebsiteResult : public OssResult {
 public:
@@ -1329,7 +1337,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003201c4
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketWebsiteResultD1Ev
-AlibabaCloud::OSS::GetBucketWebsiteResult::~GetBucketWebsiteResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketWebsiteResult::~GetBucketWebsiteResult() {}
 
 class GetBucketLoggingResult : public OssResult {
 public:
@@ -1340,7 +1348,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00320234
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketLoggingResultD1Ev
-AlibabaCloud::OSS::GetBucketLoggingResult::~GetBucketLoggingResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketLoggingResult::~GetBucketLoggingResult() {}
 
 class GetBucketLocationResult : public OssResult {
 public:
@@ -1350,7 +1358,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00320350
 // SYMBOL: _ZN12AlibabaCloud3OSS23GetBucketLocationResultD1Ev
-AlibabaCloud::OSS::GetBucketLocationResult::~GetBucketLocationResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::GetBucketLocationResult::~GetBucketLocationResult() {}
 
 class ListBucketsResult : public OssResult {
 public:
@@ -1364,7 +1372,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003203b8
 // SYMBOL: _ZN12AlibabaCloud3OSS17ListBucketsResultD1Ev
-AlibabaCloud::OSS::ListBucketsResult::~ListBucketsResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::ListBucketsResult::~ListBucketsResult() {}
 
 class VoidResult : public OssResult {
 public:
@@ -1373,7 +1381,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0032043c
 // SYMBOL: _ZN12AlibabaCloud3OSS10VoidResultD1Ev
-AlibabaCloud::OSS::VoidResult::~VoidResult() {}
+__attribute__((weak)) AlibabaCloud::OSS::VoidResult::~VoidResult() {}
 
 class DownloadObjectRequest : public OssResumableBaseRequest {
 public:
@@ -1397,7 +1405,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00320498
 // SYMBOL: _ZN12AlibabaCloud3OSS21DownloadObjectRequestD1Ev
-AlibabaCloud::OSS::DownloadObjectRequest::~DownloadObjectRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::DownloadObjectRequest::~DownloadObjectRequest() {}
 
 class MultiCopyObjectRequest : public OssResumableBaseRequest {
 public:
@@ -1410,7 +1418,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00320558
 // SYMBOL: _ZN12AlibabaCloud3OSS22MultiCopyObjectRequestD1Ev
-AlibabaCloud::OSS::MultiCopyObjectRequest::~MultiCopyObjectRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::MultiCopyObjectRequest::~MultiCopyObjectRequest() {}
 
 class CompleteMultipartUploadRequest : public OssObjectRequest {
 public:
@@ -1425,7 +1433,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003288e4
 // SYMBOL: _ZN12AlibabaCloud3OSS30CompleteMultipartUploadRequestD1Ev
-AlibabaCloud::OSS::CompleteMultipartUploadRequest::~CompleteMultipartUploadRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::CompleteMultipartUploadRequest::~CompleteMultipartUploadRequest() {}
 
 class ListPartsRequest : public OssObjectRequest {
 public:
@@ -1437,7 +1445,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003289d8
 // SYMBOL: _ZN12AlibabaCloud3OSS16ListPartsRequestD1Ev
-AlibabaCloud::OSS::ListPartsRequest::~ListPartsRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::ListPartsRequest::~ListPartsRequest() {}
 
 class HmacSha1Signer : public Signer {
 public:
@@ -1524,7 +1532,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00368088
 // SYMBOL: _ZN12AlibabaCloud3OSS19SelectObjectRequestD1Ev
-AlibabaCloud::OSS::SelectObjectRequest::~SelectObjectRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::SelectObjectRequest::~SelectObjectRequest() {}
 
 class OutputFormat {
 public:
@@ -1537,7 +1545,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0036aba0
 // SYMBOL: _ZN12AlibabaCloud3OSS12OutputFormatD1Ev
-AlibabaCloud::OSS::OutputFormat::~OutputFormat() {}
+__attribute__((weak)) AlibabaCloud::OSS::OutputFormat::~OutputFormat() {}
 
 class JSONOutputFormat : public OutputFormat {
 public:
@@ -1554,7 +1562,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0036abf4
 // SYMBOL: _ZN12AlibabaCloud3OSS16JSONOutputFormatD1Ev
-AlibabaCloud::OSS::JSONOutputFormat::~JSONOutputFormat() {}
+__attribute__((weak)) AlibabaCloud::OSS::JSONOutputFormat::~JSONOutputFormat() {}
 
 class CSVOutputFormat : public OutputFormat {
 public:
@@ -1570,7 +1578,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x0036ac5c
 // SYMBOL: _ZN12AlibabaCloud3OSS15CSVOutputFormatD1Ev
-AlibabaCloud::OSS::CSVOutputFormat::~CSVOutputFormat() {}
+__attribute__((weak)) AlibabaCloud::OSS::CSVOutputFormat::~CSVOutputFormat() {}
 
 class GenerateRTMPSignedUrlRequest : public LiveChannelRequest {
 public:
@@ -1584,7 +1592,7 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00371a18
 // SYMBOL: _ZN12AlibabaCloud3OSS28GenerateRTMPSignedUrlRequestD1Ev
-AlibabaCloud::OSS::GenerateRTMPSignedUrlRequest::~GenerateRTMPSignedUrlRequest() {}
+__attribute__((weak)) AlibabaCloud::OSS::GenerateRTMPSignedUrlRequest::~GenerateRTMPSignedUrlRequest() {}
 
 } // namespace OSS
 } // namespace AlibabaCloud
