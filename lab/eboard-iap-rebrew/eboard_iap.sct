@@ -1,0 +1,45 @@
+; Scatter-loading description for AD5M Pro Eboard 64-KiB IAP Bootloader
+; (Keil MDK 5.29 / ARM Compiler 5.06 update 6 build 750, --library_type=microlib)
+;
+; Matches the exact flash (0x08000000..0x0800248C, 9,356 B) and SRAM
+; (0x20000000..0x20002908) layout of ad5mpro_eboard_bootloader.bin.
+
+LR_IROM1 0x08000000 0x00010000 {
+  ER_VEC 0x08000000 FIXED {
+    *.o (RESET, +First)
+    entry*.o (.ARM.Collect*)
+    startup_n32g45x.o (.text)
+    memcpya.o (.text)
+    memseta.o (.text)
+    strlen.o (.text)
+    uidiv.o (.text)
+    uldiv.o (.text)
+  }
+  ER_LLUSHR +0 FIXED {
+    llushr.o (.text)
+  }
+  ER_FP +0 FIXED {
+    dadd.o (.text)
+    dmul.o (.text)
+    ddiv.o (.text)
+    dfixul.o (.text)
+    cdrcmple.o (.text)
+  }
+  ER_INIT +0 FIXED {
+    init.o (.text)
+  }
+  ER_FP2 +0 FIXED {
+    llshl.o (.text)
+    llsshr.o (.text)
+    depilogue.o (.text)
+    __dclz77c.o (.text)
+  }
+  ER_CODE +0 FIXED {
+    .ANY (+RO)
+  }
+  RW_IRAM1 0x20000000 0x00024000 {
+    n32g45x_sdk_v1.o (.data, +First)
+    globals.o (.data)
+    .ANY (+RW +ZI)
+  }
+}

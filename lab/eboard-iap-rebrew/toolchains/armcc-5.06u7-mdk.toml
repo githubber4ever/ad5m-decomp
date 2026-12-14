@@ -1,8 +1,0 @@
-["armcc-5.06u7-mdk"]
-binary = "armcc506-rebrew.sh"
-runtime = "native"
-flags_style = "posix"
-obj_ext = ".o"
-bits = 32
-host_path = "./toolchains"
-description = "Keil MDK 5.36 ARM Compiler 5.06u7 (build 960, MDK-Lite via Wine + armlink --emit_relocs)"

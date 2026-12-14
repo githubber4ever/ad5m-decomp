@@ -23,7 +23,7 @@ help:
 	@echo ""
 	@echo "Verification & docs targets:"
 	@echo "  make test-mcu               Run Rebrew tests (mainboard + eboard) & build-stock-mcu.py --verify"
-	@echo "  make test-eboard-iap        Run Rebrew tests (ARMCC 5.06u7) & build-eboard-iap.py --verify"
+	@echo "  make test-eboard-iap        Run Rebrew tests (ARMCC 5.06u6) & build-eboard-iap.py --verify"
 	@echo "  make test-firmwareexe       Run Rebrew tests across lab/firmwareexe-rebrew"
 	@echo "  make test-release           Run pytest release verification suites"
 	@echo "  make diagrams               Re-render SVG architecture/layout diagrams in docs/assets/"

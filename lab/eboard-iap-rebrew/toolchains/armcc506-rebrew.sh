@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Wrapper invoking Keil MDK 5.36 ARMCC 5.06u7 (build 960) in free MDK-Lite mode
+# Wrapper invoking Keil MDK 5.29 ARMCC 5.06u6 (build 750) in free MDK-Lite mode
 # via Wine, followed by armlink --emit_relocs so Rebrew receives a standard
 # ELF32 ARM object with intact R_ARM_THM_CALL / R_ARM_ABS32 relocations.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
-ARMCC_ROOT="$REPO_ROOT/build/toolchains/armcc-5.06u7"
+ARMCC_ROOT="$REPO_ROOT/build/toolchains/armcc-5.06u6"
 ARMCC_BIN="$ARMCC_ROOT/ARM/ARMCC/bin"
 ARMCC_INC="$ARMCC_ROOT/ARM/ARMCC/include"
 MAPPINGS_DIR="$ARMCC_ROOT/ARM/sw/mappings"
 
 if [ ! -f "$ARMCC_BIN/armcc.exe" ] || [ ! -f "$MAPPINGS_DIR/mdk_lite.elmap" ]; then
-  echo "error: ARMCC 5.06u7 (MDK-Lite) not found under $ARMCC_ROOT" >&2
+  echo "error: ARMCC 5.06u6 (MDK-Lite) not found under $ARMCC_ROOT" >&2
   echo "Install via: ../ad5m-decomp-deps/install.sh ." >&2
   exit 2
 fi

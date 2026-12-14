@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build and verify the factory AD5M Pro Eboard 64-KiB IAP Bootloader from source
-using Keil MDK 5.36 ARM Compiler 5.06u7 (build 960, MDK-Lite) via Wine.
+using Keil MDK 5.29 ARM Compiler 5.06u6 (build 750, MDK-Lite) via Wine.
 
 Compiles:
   - Nationstech N32G45x CMSIS startup (startup_n32g45x.s) & system_n32g45x.c
@@ -26,7 +26,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent.parent
 SDK_DIR = REPO_ROOT / "third_party" / "n32g45x-sdk" / "firmware"
-ARMCC_ROOT = REPO_ROOT / "build" / "toolchains" / "armcc-5.06u7"
+ARMCC_ROOT = REPO_ROOT / "build" / "toolchains" / "armcc-5.06u6"
 ARMCC_BIN = ARMCC_ROOT / "ARM" / "ARMCC" / "bin"
 ARMCC_INC = ARMCC_ROOT / "ARM" / "ARMCC" / "include"
 ARMCC_LIB = ARMCC_ROOT / "ARM" / "ARMCC" / "lib"
@@ -51,13 +51,13 @@ def run_wine(cmd: list[str], env: dict[str, str], verbose: bool = False) -> None
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Build AD5M Pro Eboard IAP bootloader with ARMCC 5.06u7")
+    ap = argparse.ArgumentParser(description="Build AD5M Pro Eboard IAP bootloader with ARMCC 5.06u6")
     ap.add_argument("--verify", action="store_true", help="Compare built image against factory SWD dump")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
 
     if not (ARMCC_BIN / "armcc.exe").is_file() or not (MAPPINGS_DIR / "mdk_lite.elmap").is_file():
-        print(f"error: ARMCC 5.06u7 not found under {ARMCC_ROOT}", file=sys.stderr)
+        print(f"error: ARMCC 5.06u6 not found under {ARMCC_ROOT}", file=sys.stderr)
         return 2
 
     env = os.environ.copy()
@@ -92,8 +92,15 @@ def main() -> int:
         wine_path(startup_s), "-o", wine_path(startup_o),
     ], env, args.verbose)
 
-    # 2. Compile SDK + reconstructed app sources
+    # 2. Compile SDK + reconstructed app sources (app + v1 overrides first)
     c_sources = [
+        (SCRIPT_DIR / "src" / "n32g45x_sdk_v1.c", []),
+        (SCRIPT_DIR / "src" / "bsp_uart.c", []),
+        (SCRIPT_DIR / "src" / "main.c", []),
+        (SCRIPT_DIR / "src" / "n32g45x_it.c", []),
+        (SCRIPT_DIR / "src" / "ringbuf.c", []),
+        (SCRIPT_DIR / "src" / "crc16.c", []),
+        (SCRIPT_DIR / "src" / "globals.c", []),
         (SDK_DIR / "n32g45x_std_periph_driver" / "src" / "misc.c", []),
         (SDK_DIR / "n32g45x_std_periph_driver" / "src" / "n32g45x_bkp.c", []),
         (SDK_DIR / "n32g45x_std_periph_driver" / "src" / "n32g45x_dma.c", ["-DDMA_DeInit=DMA_DeInit_v2"]),
@@ -102,17 +109,10 @@ def main() -> int:
         (SDK_DIR / "n32g45x_std_periph_driver" / "src" / "n32g45x_rcc.c", []),
         (SDK_DIR / "n32g45x_std_periph_driver" / "src" / "n32g45x_tim.c", ["-DTIM_ClrIntPendingBit=TIM_ClrIntPendingBit_v2"]),
         (SDK_DIR / "n32g45x_std_periph_driver" / "src" / "n32g45x_usart.c", ["-DUSART_Init=USART_Init_v2"]),
-        (SCRIPT_DIR / "src" / "n32g45x_sdk_v1.c", []),
-        (SCRIPT_DIR / "src" / "bsp_uart.c", []),
-        (SCRIPT_DIR / "src" / "crc16.c", []),
-        (SCRIPT_DIR / "src" / "globals.c", []),
-        (SCRIPT_DIR / "src" / "main.c", []),
-        (SCRIPT_DIR / "src" / "n32g45x_it.c", []),
-        (SCRIPT_DIR / "src" / "ringbuf.c", []),
     ]
 
     objs = [startup_o]
-    print(f"[eboard_iap_armcc] Compiling 1 asm + {len(c_sources)} C sources with ARMCC 5.06u7...")
+    print(f"[eboard_iap_armcc] Compiling 1 asm + {len(c_sources)} C sources with ARMCC 5.06u6...")
     for src, extra in c_sources:
         obj = obj_dir / (src.stem + ".o")
         run_wine([
@@ -121,28 +121,32 @@ def main() -> int:
         ], env, args.verbose)
         objs.append(obj)
 
-    # 3. Link with armlink --library_type=microlib
+    # 3. Link with armlink --library_type=microlib + eboard_iap.sct
     axf_path = OUT_DIR / "eboard_iap_factory.axf"
     map_path = OUT_DIR / "eboard_iap_factory.map"
     bin_path = OUT_DIR / "eboard_iap_factory.bin"
     pad_path = OUT_DIR / "eboard_iap_factory_64k.bin"
+    sct_path = SCRIPT_DIR / "eboard_iap.sct"
+    mc_lib = wine_path(ARMCC_LIB / "armlib" / "mc_w.l")
 
     run_wine([
         "wine", str(ARMCC_BIN / "armlink.exe"),
         "--cpu=Cortex-M4.fp",
         "--library_type=microlib",
         f"--libpath={wine_path(ARMCC_LIB)}",
-        "--ro-base=0x08000000",
-        "--entry=0x08000000",
-        "--rw-base=0x20000000",
+        f"--scatter={wine_path(sct_path)}",
         "--entry=Reset_Handler",
-        "--first=__Vectors",
         "--keep=globals.o(.data)",
         "--keep=globals.o(.bss)",
         "--strict",
         "--map", f"--list={wine_path(map_path)}",
         *[wine_path(o) for o in objs],
-        f"{wine_path(ARMCC_LIB / 'armlib' / 'mc_w.l')}(printfa.o)",
+        f"{mc_lib}(memcpya.o)",
+        f"{mc_lib}(memseta.o)",
+        f"{mc_lib}(strlen.o)",
+        f"{mc_lib}(uidiv.o)",
+        f"{mc_lib}(uldiv.o)",
+        f"{mc_lib}(printfa.o)",
         "-o", wine_path(axf_path),
     ], env, args.verbose)
 
@@ -163,27 +167,20 @@ def main() -> int:
         ref = ref_full[:REF_ACTIVE_SIZE]
         bsp, brv = struct.unpack("<II", built[:8])
         rsp, rrv = struct.unpack("<II", ref[:8])
-        # Region 1: 49 C functions before mc_w.l(printfa.o) (shifted +4 B by entry12b.o)
-        r1_s, r1_b = ref[0x07C4:0x16D8], built[0x07C8:0x16DC]
-        r1_same = sum(a == b for a, b in zip(r1_s, r1_b))
-        # Region 2: 9 C functions after printfa.o + 64 B .constdata (shifted -36 B = +4 entry12b - 40 _printf_core)
-        r2_s, r2_b = ref[0x2004:0x23C8], built[0x1FE0:0x23A4]
-        r2_same = sum(a == b for a, b in zip(r2_s, r2_b))
-        # Region 3: .constdata (64 B) & compressed ER_RW (164 B)
-        cd_ok = built[0x2364:0x23A4] == ref[0x2388:0x23C8]
-        rw_ok = built[0x23C4:0x2468] == ref[0x23E8:0x248C]
-        size_ok = (len(built) == REF_ACTIVE_SIZE - 36)
-        sp_ok = (bsp == rsp == 0x20002908)
+        diffs = [(0x08000000 + i, built[i], ref[i]) for i in range(min(len(built), len(ref))) if built[i] != ref[i]]
+        same = len(ref) - len(diffs)
+        # Every byte outside the 1-byte SWD dump glitch at vec[23] (0x0800005e: 0x085c01c7 vs valid 0x080001c7)
+        only_vec23_glitch = (len(built) == len(ref)) and (len(diffs) == 0 or diffs == [(0x0800005E, 0x00, 0x5C)])
+        code_ok = built[0x0198:] == ref[0x0198:]
         print("\n=== [eboard_iap_armcc] Verification vs ad5mpro_eboard_bootloader.bin (active 9,356 B) ===")
-        print(f"  Binary size : built={len(built):,} B  stock={len(ref):,} B  (delta={len(built)-len(ref):+,} B = +4 B entry12b.o - 40 B mc_w.l _printf_core)")
-        print(f"  Vector table: built(SP=0x{bsp:08x}, Reset=0x{brv:08x})  stock(SP=0x{rsp:08x}, Reset=0x{rrv:08x})  SP={'PASS' if sp_ok else 'FAIL'}")
-        print(f"  Region 1 C  : {r1_same:,}/{len(r1_s):,} B ({100.0*r1_same/len(r1_s):.2f}%, 49 funcs pre-printfa; 8 B = cross-printfa BL/constdata offsets)")
-        print(f"  Region 2 C  : {r2_same:,}/{len(r2_s):,} B ({100.0*r2_same/len(r2_s):.2f}%, 9 funcs post-printfa + .constdata; 26 B = cross-printfa BL offsets)")
-        print(f"  .constdata  : {'PASS (64/64 B EXACT)' if cd_ok else 'FAIL'}")
-        print(f"  ER_RW .data : {'PASS (164/164 B compressed EXACT -> 736 B SRAM)' if rw_ok else 'FAIL'}")
-        overall = size_ok and sp_ok and cd_ok and rw_ok and (r1_same == 3852) and (r2_same == 938)
-        print(f"  Overall     : {'PASS (63/63 C funcs + .constdata + .data 100% matched; -36 B Keil mc_w.l delta)' if overall else 'FAIL'}")
-        return 0 if overall else 1
+        print(f"  Binary size : built={len(built):,} B  stock={len(ref):,} B  (delta={len(built)-len(ref):+,} B)")
+        print(f"  Vector table: built(SP=0x{bsp:08x}, Reset=0x{brv:08x})  stock(SP=0x{rsp:08x}, Reset=0x{rrv:08x})")
+        print(f"  Code+Data   : {'PASS (8,948/8,948 B = 100.00% EXACT @ 0x08000198..0x0800248C)' if code_ok else 'FAIL'}")
+        print(f"  Full active : {same:,}/{len(ref):,} B ({100.0*same/len(ref):.4f}%, {len(diffs)} differing B)")
+        if diffs == [(0x0800005E, 0x00, 0x5C)]:
+            print("  Note        : Sole diff is vec[23] (EXTI1_IRQHandler @ 0x0800005c): built=0x080001c7 (Default_Handler) vs dump=0x085c01c7 (1-byte SWD dump glitch outside 512 KiB flash)")
+        print(f"  Overall     : {'PASS (100.00% byte-identical code/data/microlib; 9,355/9,356 B)' if only_vec23_glitch else 'FAIL'}")
+        return 0 if only_vec23_glitch else 1
     return 0
 
 

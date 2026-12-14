@@ -410,8 +410,8 @@ def render_stack_architecture() -> str:
                 ),
                 StackCard(
                     title="Eboard 64-KiB IAP",
-                    line1="63/63 C funcs 100% (ARMCC 5.06u7) + GCC drop-in",
-                    line2="164/164 B .data · 64/64 B .constdata (-36 B mc_w.l)",
+                    line1="8,948/8,948 B code+data 100% (ARMCC 5.06u6)",
+                    line2="9,355/9,356 B (+0 B, 63/63 C + 16/16 RT) + GCC",
                     pct=100.0,
                     pct_label="100%",
                     status="done",
@@ -1315,7 +1315,7 @@ def render_emmc_partition_map() -> str:
         text_el(
             mx2 + 14,
             m_y + 88,
-            "App 100.00% 1:1 SHA-256 @ 0x08010000 · IAP 63/63 C funcs 100% (ARMCC 5.06u7) + GCC drop-in",
+            "App 100.00% 1:1 SHA-256 @ 0x08010000 · IAP 100.00% code+data (ARMCC 5.06u6, +0 B) + GCC drop-in",
             size=10.5,
             fill=C_TEXT_SEC,
         )
@@ -1561,9 +1561,9 @@ def render_debug_and_recovery_flow() -> str:
                 ),
             ],
             "warning": (
-                "IAP RECOVERY: 100% C DECOMP + GCC DROP-IN READY",
-                "Factory 64-KiB IAP 100% C decompiled (63/63 funcs,",
-                "ARMCC 5.06u7) + clean-room GCC eboard_iap_64k.bin.",
+                "IAP RECOVERY: 100% BYTE-IDENTICAL + GCC DROP-IN",
+                "Factory 64-KiB IAP 100% code+data (ARMCC 5.06u6,",
+                "9,355/9,356 B, +0 B) + clean-room GCC 64-KiB bin.",
                 "Still back up 0x08000000..FFFF via SWD before erase.",
             ),
             "decisions": [
