@@ -1,6 +1,7 @@
 // Consolidated class TU: two distinct original units, same flags, kept in
 // one file only because rebrew bindings for all 4 rows live here:
-//   Serial  0x000b2dc8-0x000b3720 (+ open(path,flags) decl 0xb3568, no anchored definition in any TU)
+//   Serial  0x000b2dc8-0x000b3720 (ctor, static open(path,flags)
+//   @0xb3568 defined below, open())
 //   QtLog   0x000cc98c-0x000cccd0
 // Both halves -O2 -std=gnu++11 -ffunction-sections (verified in rebrew-functions.toml);
 // VA ranges are non-adjacent distinct classes. Splitting to serial.cpp/qtlog.cpp
@@ -26,6 +27,9 @@
 // "does not define License::qt_static_metacall"); anchored VAs
 // stay strictly VA-ordered, flags uniform -O2 -std=gnu++11
 // -ffunction-sections. No body move.
+#ifndef QT_NO_EXCEPTIONS
+#define QT_NO_EXCEPTIONS 1
+#endif
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -36,6 +40,7 @@
 #include <fcntl.h>
 #include <termios.h>
 #include <string>
+#include <cerrno>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as moc_serial_object.cpp/ff_batch9_moc10.cpp);
@@ -43,11 +48,14 @@
 // no-Qt cflags recorded in rebrew-functions.toml (-ffunction-sections
 // rows). Real Q_OBJECT declares metaObject/qt_metacast/qt_metacall
 // in stock slot order on QObject, so stub signatures match.
-#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtCore/QString>)
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QDebug>)
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
 #include <QtCore/QString>
+#include <QtCore/QDebug>
+#define FF_SERIAL_QT_QDEBUG 1
 #else
+#define FF_SERIAL_QT_QDEBUG 0
 struct QMetaObject {
     // Stock Qt 4.8.6 QMetaObject is 16B (.symtab: every
     // _ZN<Class>16staticMetaObjectE OBJECT 16 .rodata, e.g.
@@ -162,6 +170,12 @@ public:
 //   +0xa8 m_shutDown  flashforge_ui.cpp Serial::setShutDown(bool): m_shutDown = flag
 // Names above are role-evidenced (recv/recvLine asm), not guessed
 // original identifiers.
+// GCC 4.9.4 pools __func__ string addresses (ldr [pc]) for
+// qWarning() users once an anchor __func__ array exists in the TU;
+// without it the first pooled user materializes via movw/movt and
+// misses stock by one pool word (see ff_batch10_camera.cpp).
+static const char *__attribute__((used)) s_serial_rodata_anchor_fn() { return __func__; }
+
 class Serial : public QObject {
 public:
     // Stock SMO _ZN6Serial16staticMetaObjectE @0x3d7ae8 (16B .rodata
@@ -203,11 +217,13 @@ public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~Serial();
-    // _ZN6Serial4openEPKci (0xb3568, 440B, .text): non-static member
-    // overload (this + path + flags). Declaring it static would demangle
-    // identically but emit a different `this` parameter type; keep the
-    // member form evidenced by the symbol (no static in _symtab).
-    int open(const char *path, int flags);
+    // _ZN6Serial4openEPKci (0xb3568, 440B, .text): static overload
+    // (path, flags) with no `this` -- entry r0=path preserved in r8,
+    // r1=flags|O_CLOEXEC -> ::open(path, flags|O_CLOEXEC, 0x777) EINTR
+    // loop, qWarning() << fn << "IOBase: open interrupted, open
+    // again" (strings @0x3a720c/@0x3a729c; sibling static close(int)
+    // @0xb2ed0 in ff_batch9_dtors_extra.cpp).
+    static int open(const char *path, int flags);
     int open();
     // Sole Qt4 signal per SMO above (signalCount=1, method flags
     // 0x05): _ZN6Serial11sig_bedMeshE7QString @0x00268d44 (30B),
@@ -231,6 +247,24 @@ Serial::Serial(const std::string &dev, const std::string &s2, const std::string 
     m_buf = new char[m_bufSize];
     m_fdSet0 = 5;
     m_fdSet1 = 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b3568
+// SYMBOL: _ZN6Serial4openEPKci
+int Serial::open(const char *path, int flags)
+{
+#if FF_SERIAL_QT_QDEBUG
+    static const char fn[] = "open";
+#endif
+    while (1) {
+        int ret = ::open(path, flags | O_CLOEXEC, 0x777);
+        if (ret >= 0 || errno != EINTR) {
+            return ret;
+        }
+#if FF_SERIAL_QT_QDEBUG
+        qWarning() << fn << "IOBase: open interrupted, open again";
+#endif
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x000b3720
