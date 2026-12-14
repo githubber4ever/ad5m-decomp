@@ -156,4 +156,19 @@ public:
     //   FlashClient::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// Canonical member layout (polar_flash_client.cpp ctor @0x00102b64,
+// delaySetStatus @0x00102140; real-Qt QObject 8B base):
+//   +0x0c.. std::string slots m_str_0c/m_str_14("/data")/m_str_20[12]/
+//          m_str_50[5]/m_str_68[7]/m_str_90.. (ctor empty-rep 0x6a12ac,
+//          not QString shared_null 0x6a1598); word gaps +0x08/+0x10/
+//          +0x18/+0x1c/+0x64/+0x84..+0x8c/+0x98/+0xb0/+0xb4/+0xd8 raw.
+//   +0xe0 int m_downloadProgress (set/getCurrentDownloadProgress
+//          @0x102b20/@0x102b40 lock m_dlMutex)
+//   +0xe4 pthread_mutex_t m_statusMutex (ctor init @0x102db4)
+//   +0xfc pthread_mutex_t m_dlMutex (ctor init @0x102dbe)
+// Signals/slots above per qt_meta_data; methods cloudRun/start/
+// changeStatus/... per .symtab list. Pointer-only stubs in
+// ff_batch11_mainwindow.cpp (cloudRun) / ff_batch8_ui_extra.cpp
+// (setPrinterBusy/Ready/getCurrentDownloadProgress) keep this
+// interior unaccessed; do not redefine the class there.
 #endif // REBREW_SCAFFOLD_FLASHCLIENT_H

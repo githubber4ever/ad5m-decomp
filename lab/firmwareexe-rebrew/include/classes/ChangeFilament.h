@@ -116,4 +116,12 @@ public:
     //   ChangeFilament::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// Canonical member layout (ff_batch11_dialogs.cpp ctor @0x001a6cb4,
+// doLoadProgress @0x001a5ee4; real-Qt QWidget head 0x14):
+// ui +0x14 (Ui::ChangeFilament*), m_timer +0x18, m_serial +0x1c,
+// m_targetTemp +0x20, m_retryCount +0x24, m_elapsedSec +0x28,
+// m_isIdle +0x2c, pad +0x2d..0x33, m_filType +0x34 (Filament_Type),
+// m_state +0x38, m_extrudeAmount +0x3c, m_feedRate +0x40.
+// NOTE interior order differs from LoadFilament (+0x34 slot).
+// Singleton instChangeFilament @0x6a22c0 (4B .bss).
 #endif // REBREW_SCAFFOLD_CHANGEFILAMENT_H

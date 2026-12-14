@@ -1,3 +1,5 @@
+// Canonical layout: include/classes/AutoCloseDialog.h (SMO @0x003e1620
+// 16B .rodata, _ZTI @0x003e16b4; singleton instAutoCloseDialog @0x006a226c).
 /* Auto-scaffolded TU skeleton from STT_FILE 'autoCloseDialog.cpp'
  * Total: 8 funcs (1,946 B), unmatched: 3 funcs */
 

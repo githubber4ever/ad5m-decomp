@@ -1,3 +1,5 @@
+// Canonical layout: include/classes/UpdateMainDialog.h (SMO @0x003dfaf0
+// 16B .rodata, _ZTI @0x003dfdf0; layout note there: ui +0x20, m_timer +0x28).
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_updateMainDialog.cpp'
  * Total: 10 funcs (460 B), unmatched: 1 funcs */
 

@@ -119,6 +119,11 @@ class QPushButton;
 class QTimer;
 class QToolButton;
 
+// Canonical: include/classes/FlashClient.h (QObject-derived,
+    // SMO @0x3da380, ctor @0x102b64: m_downloadProgress +0xe0,
+    // m_dlMutex +0xfc per polar_flash_client.cpp). Stub-Qt TU keeps
+    // this non-polymorphic pointer-only decl (methods non-virtual,
+    // m_flashClient +0x2e0 pinned below); no codegen change.
 class FlashClient {
 public:
     void setPrinterBusy();

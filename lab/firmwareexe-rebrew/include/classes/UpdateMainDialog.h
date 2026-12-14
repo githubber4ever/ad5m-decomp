@@ -147,4 +147,16 @@ public:
     //   UpdateMainDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// Canonical member layout (ff_batch8_ui_dialogs.cpp ctor
+// @0x00183300; ff_batch11_dialogs.cpp twin): QDialog head 0x14,
+// m_serial +0x14 (SerialObject*), m_movie +0x18 (QMovie*),
+// m_field1c +0x1c / m_isForce +0x1d (ctor bool args, strb
+// @0x18331e/@0x183320; m_isForce read by updateBtn ldrb
+// [this,#0x1d] @0x181b0c), pad +0x1e..0x1f, ui +0x20
+// (Ui::UpdateMainDialog*), m_showProgressBar +0x24,
+// m_findNewFirmware +0x25, pad +0x26..0x27, m_timer +0x28
+// (QTimer*), m_first +0x2c. Singleton instUpdateMainDialog
+// @0x006a21b4 (4B .bss). SMO 16B @0x003dfaf0 super QDialog.
+// Header body stays comment-only (no includer): adding real
+// members here without Qt headers would break includers.
 #endif // REBREW_SCAFFOLD_UPDATEMAINDIALOG_H

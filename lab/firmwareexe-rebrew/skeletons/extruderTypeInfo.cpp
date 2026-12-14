@@ -1,3 +1,5 @@
+// Canonical layout: include/classes/ExtruderTypeInfo.h (SMO @0x003e4ed0
+// 16B .rodata, _ZTI @0x003e50f4; Ui_ExtruderTypeInfo::setupUi @0x001e5d4c).
 /* Auto-scaffolded TU skeleton from STT_FILE 'extruderTypeInfo.cpp'
  * Total: 17 funcs (5,236 B), unmatched: 5 funcs */
 

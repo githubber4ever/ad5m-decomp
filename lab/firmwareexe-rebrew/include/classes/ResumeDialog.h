@@ -96,4 +96,14 @@ public:
     //   ResumeDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// Canonical member layout (ctor @0x00247b44, setLabelText
+// @0x002477b4; real-Qt QDialog head 0x14): ui +0x14
+// (Ui_ResumeDialog* new(20) str [r4,#20] @0x247b72, setupUi
+// @0x247ff8; setLabelText loads [r0,#20] then [ui,#12]/[ui,#16]).
+// No other member store in ctor (r7/r8/r9 ctor args consumed by
+// setLabelText calls, not stored); total size 0x18 by ui tail.
+// Ctor: ResumeDialog(Icon_Type, QString, QString, QWidget*)
+// @0x00247b44 (1202B). SMO 16B @0x003e6f48 super QDialog.
+// Dtor bodies @0x00247980/@0x00247b28 touch ui only (per dtor
+// TU stubs). Header body stays comment-only (no includer).
 #endif // REBREW_SCAFFOLD_RESUMEDIALOG_H

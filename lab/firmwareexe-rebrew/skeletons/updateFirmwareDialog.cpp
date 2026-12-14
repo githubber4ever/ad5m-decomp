@@ -1,3 +1,6 @@
+// Canonical layout: include/classes/UpdateFirmwareDialog.h (SMO
+// @0x003df8d8 16B .rodata, _ZTI @0x003df9d0; singleton isShowDialog
+// per _GLOBAL__sub_I below).
 /* Auto-scaffolded TU skeleton from STT_FILE 'updateFirmwareDialog.cpp'
  * Total: 12 funcs (5,150 B), unmatched: 4 funcs */
 

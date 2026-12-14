@@ -472,14 +472,22 @@ public:
     void connectOrcaServer(bool enable);
 };
 
+// Canonical layouts per include/classes/LoadFilament.h +
+// ff_batch11_dialogs.cpp LoadFilament @0x11bb68 / ChangeFilament
+// @0x1a6cb4 (real-Qt QWidget head 0x14): Load m_timer +0x18,
+// m_state +0x34..m_filType +0x40 vs Change m_filType +0x34,
+// m_state +0x38, m_feedRate +0x40 -- interior fields declared-only
+// here (only inst*/close used below), offsets pinned by comment.
 class LoadFilament : public QWidget {
 public:
-    static LoadFilament *instLoadFilament;
+    static LoadFilament *instLoadFilament; // _ZN12LoadFilament16instLoadFilamentE @0x6a207c
+    static const QMetaObject staticMetaObject; // 16B @0x3db738, super QWidget
 };
 
 class ChangeFilament : public QWidget {
 public:
-    static ChangeFilament *instChangeFilament;
+    static ChangeFilament *instChangeFilament; // _ZN14ChangeFilament18instChangeFilamentE @0x6a22c0
+    static const QMetaObject staticMetaObject; // 16B @0x3e2c00, super QWidget
 };
 
 class ClearFilament : public QWidget {
@@ -510,6 +518,12 @@ public:
 
 class FlashClient : public QObject {
 public:
+    static const QMetaObject staticMetaObject; // 16B @0x3da380, super QObject
+    // Canonical interior per include/classes/FlashClient.h +
+    // polar_flash_client.cpp ctor @0x102b64 (m_downloadProgress
+    // +0xe0, m_statusMutex +0xe4, m_dlMutex +0xfc); only cloudRun
+    // called here (m_flashClient->cloudRun), so no interior access
+    // and no codegen change.
     void cloudRun();
 };
 

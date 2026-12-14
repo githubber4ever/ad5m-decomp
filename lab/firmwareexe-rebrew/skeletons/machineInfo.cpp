@@ -1,3 +1,5 @@
+// Canonical layout: include/classes/MachineInfo.h (SMO @0x003e1c28
+// 16B .rodata, _ZTI @0x003e2ae0; Ui_MachineInfo::setupUi @0x001a2f70).
 /* Auto-scaffolded TU skeleton from STT_FILE 'machineInfo.cpp'
  * Total: 100 funcs (41,722 B), unmatched: 30 funcs */
 

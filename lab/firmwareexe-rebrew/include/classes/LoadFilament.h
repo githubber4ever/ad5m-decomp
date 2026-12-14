@@ -116,4 +116,12 @@ public:
     //   LoadFilament::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// Canonical member layout (ff_batch11_dialogs.cpp ctor @0x0011bb68,
+// initWidget @0x0011ab64, doLoadProgress @0x0011ad54; real-Qt
+// QWidget head 0x14): ui +0x14 (Ui::LoadFilament*), m_timer +0x18
+// (QTimer*), m_serial +0x1c (SerialObject*), m_targetTemp +0x20,
+// m_retryCount +0x24, m_elapsedSec +0x28, m_isIdle +0x2c, pad +0x2d..0x33,
+// m_state +0x34, m_stateCountdown +0x38, m_extrudeAmount +0x3c,
+// m_filType +0x40 (Filament_Type). Singleton instLoadFilament
+// @0x6a207c (4B .bss). Pointer-only stubs keep interior unaccessed.
 #endif // REBREW_SCAFFOLD_LOADFILAMENT_H
