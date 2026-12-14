@@ -6,7 +6,11 @@
  * 12B, _ZTV13NetworkStatic @0x3dadc0 264B; instNetworkStatic
  * @0x6a204c 4B .bss (sec26). ADDRESS is Thumb-cleared VA (+1 symtab).
  * Update: D1 @0x00112750 is now bound in
- * src/firmwareexe/printer_dialogs.cpp (RELOC 420/420B). */
+ * src/firmwareexe/printer_dialogs.cpp (RELOC 420/420B).
+ * _M_dispose.part.0 @0x000327c0 below is not a NetworkStatic body:
+ * it is a libstdc++ clone (68B) with no toml row at this VA; the
+ * same-named recorded LIBRARY twin is at 0x000325a0 (68B RELOC,
+ * note "Qt 4.8.6" -- mis-note, cf. ff_batch7_net.cpp audit). */
 
 // ADDRESS: 0x000327c0
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

@@ -35,7 +35,7 @@
 // all 9 bodies here are first-party bodies
 // (CloudClient/UpdateServerImpl/NetworkManager are FlashForge
 // code, not third-party); rebrew status count (10,543 LIBRARY,
-// 8,618 sourceless + 1,925 file-bound; 2,546 FUNCTION, 192 rows
+// 8,618 sourceless + 1,925 file-bound; 2,553 FUNCTION, 195 rows
 // with no kind yet) comes from match-lib entries, none bound to
 // this file except the 6 FUNCTION rows above (the other 3 VAs
 // here are kind-less RELOC rows resolving via // SYMBOL:). Dry-run
