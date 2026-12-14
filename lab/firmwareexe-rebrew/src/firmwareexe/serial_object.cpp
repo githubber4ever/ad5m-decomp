@@ -25,7 +25,10 @@
 #else
 class QString {
 public:
-    void *d;
+    // Real Qt 4.8.6 qstring.h:618 `Data *d` (4B); named Data is
+    // that upstream type (layout-identical stand-in in stub rows).
+    struct Data;
+    Data *d;
     QString();
     ~QString();
     QString(const QString &other);
@@ -34,7 +37,9 @@ public:
 };
 class QMutex {
 public:
-    void *d;
+    // Real Qt 4.8.6 qmutex.h:98 `QMutexData *d` (4B).
+    struct QMutexData;
+    QMutexData *d;
     QMutex();
     ~QMutex();
     void lock();
@@ -47,7 +52,11 @@ class QDebug;
 // a vtable (SerialObject declares no virtuals in this TU).
 class QObject {
 public:
-    void *d[2];
+    // Named words of the 8B head above (vptr + d_ptr, qobject.h:320
+    // QScopedPointer<QObjectData> 4B wrapper): SerialObject touches
+    // neither in this TU, so spelling them cannot change codegen.
+    void *m_vptr; // +0x00
+    void *d_ptr;  // +0x04
 };
 #endif
 
@@ -89,6 +98,8 @@ public:
 // flashforge_ui.cpp FanRunInfo -- chamberFan +0x02, light +0x04,
 // tvocFanOn +0x0a evidenced; rest opaque (ctor/initFanInfo clear
 // all but +0x04/+0x0a). Loop fans below set b5 (+0x05) only.
+// b-names kept per ff_batch10_o0_sdk_o2.cpp ("no evidenced name"
+// for b5; same offsets in every defining TU).
 struct FanInfo {
     bool b0;         // +0x00
     bool b1;         // +0x01
@@ -106,6 +117,8 @@ struct FanInfo {
 
 // Canonical layout per ff_batch7_extra.cpp / ff_batch10_o0_sdk_o2.cpp:
 // 12 bools +0x00..+0x0b, then ffsdk::Mutex at +12 (sizeof 36).
+// Head member names mirror FanInfo above (chamberFan/light/
+// tvocFanOn evidenced; b5 loop-fan state per loop fans below).
 class FanRunInfo {
 public:
     bool b0;

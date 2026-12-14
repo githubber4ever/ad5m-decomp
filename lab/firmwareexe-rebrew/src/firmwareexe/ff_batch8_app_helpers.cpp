@@ -352,7 +352,10 @@ class QString; // forward only: layout-4B QList d-ptr below, see note
 
 template <typename T>
 class QList {
-    struct Data *d; // +0x00 (4B upstream qlist.h Data* sole member)
+    // Upstream Qt 4.8.6 qlist.h: sole member `Data *d` (+0x00, 4B);
+    // named struct is that upstream Data, not a private stand-in.
+    struct Data;
+    Data *d; // +0x00
 public:
     void clear();
 };
@@ -368,7 +371,7 @@ public:
     // getQueueListFile @0x00068688 touches. QDialog head kept flat
     // (this TU's QWidget stub layout is not the stock QWidget head;
     // see License note below) so ui/m_queue offsets cannot shift.
-    uint8_t pad_head[0x14];        // +0x00..0x13 QDialog head
+    uint8_t m_dialogHead[0x14];    // +0x00..0x13 QDialog head (opaque span, no derived member evidenced here)
     QList<QString> m_selectedList; // +0x14 QList<QString> (4B)
     uint8_t pad_18[0x08];          // +0x18..0x1f
     std::vector<ffsdk::FileInfo> m_queue; // +0x20 (canonical name per ff_batch11_print_wifi.cpp)
@@ -558,7 +561,7 @@ public:
     // sizeof 0x18 (24B), matching stock showDialog's allocation
     // (`movs r0,#24` @0x26666c) and the ctor's Ui store at +0x14
     // (@0x265f28); verified by trial (0x10 pad -> NEAR_MATCHING).
-    uint8_t pad_head[0x14]; // +0x04..+0x17 (0x14B QDialog head past stub base)
+    uint8_t m_dialogHead[0x14]; // +0x04..+0x17 (0x14B QDialog head past stub base; no derived member evidenced)
 
     CloudDecompressingDialog(QWidget *parent = 0);
     static void showDialog();

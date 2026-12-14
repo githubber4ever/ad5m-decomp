@@ -64,8 +64,12 @@ public:
     virtual const _M &specialHeaders() const;
     virtual const _M &specialParameters() const;
 private:
-    _M f0_;
-    _M f1_;
+    // lib_batch7_oss_sdk.cpp OssRequest::bucket() @0x2dc3a4 returns
+    // this+0x30 (pad0_[0x30] standalone == ServiceRequest 0x30B
+    // here), key() @0x2dc3bc this+0x34; _M is the 4B std::string
+    // stand-in, so offsets are unchanged.
+    _M m_bucket; // +0x30
+    _M m_key;    // +0x34
 };
 // ADDRESS: FIRMWAREEXE 0x002dc0c4
 // SYMBOL: _ZN12AlibabaCloud3OSS10OssRequestC1Ev
@@ -88,6 +92,9 @@ class ListBucketsRequest : public OssRequest {
 public:
     ListBucketsRequest();
 private:
+    // f0_ @+0x38 onward: no accessor in sibling TUs (dtors only,
+    // lib_batch8_oss_dtors.cpp), so opaque names kept; scalar
+    // zero-inits in ctor below pin f1_/f3_/f4_/f6_ offsets only.
     _M f0_;
     uint8_t f1_;
     uint8_t p1_[3];

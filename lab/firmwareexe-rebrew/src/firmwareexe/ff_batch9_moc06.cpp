@@ -37,11 +37,16 @@ class QObject {
 public:
     // Primary-vtable head per _ZTV11DelayDialog @0x3e06e0 (264B):
     // slot0 metaObject, 1 qt_metacast, 2 qt_metacall, 3 D1, 4 D0.
+    // Real Qt 4.8.6 qobject.h:320 `QScopedPointer<QObjectData> d_ptr`
+    // (4B ptr-sized wrapper at +0x04); scoped-pointer spelling
+    // below is layout-identical (unused by this TU's bodies).
+    struct QObjectData;
+    struct QScopedPointer { QObjectData *d; };
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
-    void *d_ptr; // +0x04 (QObject 8B; cf. _ZTV6Serial in ff_batch10_serial_qtlog.cpp)
+    QScopedPointer d_ptr; // +0x04 (QObject 8B; cf. _ZTV6Serial in ff_batch10_serial_qtlog.cpp)
 };
 
 struct QWidgetData {
@@ -53,7 +58,7 @@ struct QWidgetData {
 // painters`; QWidget : QObject, QPaintDevice (qwidget.h), so
 // painters lands at +0x0c after QObject 8B + QPaintDevice vptr
 // +0x08, and QWidgetData *data at +0x10 (qwidget.h:815).
-struct QPaintDeviceStub {
+struct QPaintDeviceHead { // flat QPaintDevice head (vptr+painters, see note above)
     void *vptr;          // +0x08 QPaintDevice vptr
     uint16_t painters;   // +0x0c QPaintDevice::painters (ushort, refcount)
     uint16_t pad_0e;     // +0x0e (align data*)
@@ -64,7 +69,7 @@ public:
     // Spelled flat via the named QPaintDevice head above to keep
     // the stub vtable/codegen (cf. ff_batch9_qwidget_thunks.cpp);
     // QDialog adds no data members, so DelayDialog::ui sits +0x14.
-    QPaintDeviceStub paintDevice; // +0x08 (8B -> data at +0x10)
+    QPaintDeviceHead paintDevice; // +0x08 (8B -> data at +0x10)
     QWidgetData *data;            // +0x10 QWidget::data (qwidget.h:815)
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
