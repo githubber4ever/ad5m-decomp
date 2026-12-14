@@ -1,6 +1,19 @@
 #ifndef REBREW_SCAFFOLD_GUIDERPRINTSTATE_H
 #define REBREW_SCAFFOLD_GUIDERPRINTSTATE_H
 
+// Consolidation note (2026-12-14): QDialog TU (guiderPrintState.cpp
+// STT_FILE). Bodies are split across batch TUs, not one TU here:
+// setLabelText @0x0019736c RELOC in ff_batch7_ui.cpp,
+// on_home/on_again_clicked @0x00197374/@0x00197390 RELOC in
+// ff_batch7_ui2.cpp, D0 @0x00197554 RELOC in ff_batch7_dtors.cpp,
+// secondary thunks @0x0019754c/@0x00197568 RELOC in
+// ff_batch9_qwidget_thunks.cpp, metaObject @0x0026d788 RELOC in
+// moc_meta_object.cpp, qt_static_metacall(.part.0) @0x0026d79c/
+// @0x0026d7ac RELOC/EXACT in moc_guider_print_state.cpp,
+// qt_metacast @0x0026d7b4 RELOC in moc_metacast.cpp, qt_metacall
+// @0x0026d7e0 RELOC in moc_metacast.cpp; D1/D2 @0x001973ac (416 B)
+// and C1/C2 @0x00197570 (568 B) have no source binding yet
+// (firstparty-matching lane). Header stays scaffold-only.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e1348, 12B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x003e1358, 264B OBJECT GLOBAL sec15 .rodata: primary 57 slots + secondary +8 group below)
 class GuiderPrintState : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e1288, super=QDialog via _ZN7QDialog16staticMetaObjectE @ 0x006a14c8 16B .bss; qt_meta_stringdata_GuiderPrintState @ 0x003e1298 56B LOCAL .rodata, qt_meta_data_GuiderPrintState @ 0x003e12d0 100B LOCAL .rodata; 2 slots on_home_clicked=0/on_again_clicked=1 per qt_metacall @ 0x0026d7e0)

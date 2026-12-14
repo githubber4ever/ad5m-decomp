@@ -276,4 +276,3 @@ int vpclose(FILE *fp)
     }
     return stat;
 }
-

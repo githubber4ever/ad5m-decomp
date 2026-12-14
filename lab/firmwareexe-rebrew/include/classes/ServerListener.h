@@ -1,6 +1,19 @@
 #ifndef REBREW_SCAFFOLD_SERVERLISTENER_H
 #define REBREW_SCAFFOLD_SERVERLISTENER_H
 
+// Consolidation note (2026-12-14): QObject + CommListener TU
+// (ServerListener.cpp STT_FILE). Meta/dtor/thunk bodies are split
+// across batch TUs, not one TU here: metaObject/qt_metacast/
+// qt_metacall @0x0026a4ac/@0x0026a8e0/@0x0026a920 RELOC in
+// polar_flash_client.cpp, D0 @0x000ffc48 RELOC in
+// ff_batch7_dtors.cpp, secondary thunks @0x000ffc40/@0x000ffc5c/
+// @0x001020a0/@0x000fff28 RELOC in ff_batch10_small.cpp /
+// ff_batch9_qwidget_thunks.cpp, secondary deviceEvent
+// @0x0027242c EXACT and cmd_default @0x00272440 RELOC in
+// ffsdk.cpp (CommListener TU, not ServerListener); D1/D2
+// @0x000ffb60 (224 B), cmdReceived @0x00101d04 (924 B) and
+// dataReceived @0x000ffc64 (708 B) have no source binding yet
+// (firstparty-matching lane). Header stays scaffold-only.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003da2d8, 32B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x003da2f8, 96B OBJECT GLOBAL sec15 .rodata: primary 14 slots + secondary CommListener +8 group below)
 class ServerListener : public QObject /* +0x0 */, public ffsdk::CommServer::CommListener /* +0x8 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d9fb8, super=QObject via _ZN7QObject16staticMetaObjectE @ 0x006a14b8 16B .bss; qt_meta_stringdata_ServerListener @ 0x003d9fc8 443B LOCAL .rodata, qt_meta_data_ServerListener @ 0x003da184 320B LOCAL .rodata; 11 signals indices 0-10, slots slot_checkSendFile=11/slot_checkHeartBeat=12 per qt4-metaobjects.json)

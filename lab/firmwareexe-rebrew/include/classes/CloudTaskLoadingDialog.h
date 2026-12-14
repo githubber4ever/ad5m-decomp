@@ -1,6 +1,16 @@
 #ifndef REBREW_SCAFFOLD_CLOUDTASKLOADINGDIALOG_H
 #define REBREW_SCAFFOLD_CLOUDTASKLOADINGDIALOG_H
 
+// Consolidation note (2026-12-14): QDialog TU (cloudTaskLoadingDialog.cpp
+// STT_FILE). Bodies are split across batch TUs, not one TU here:
+// qt_static_metacall @0x0027226c EXACT in ff_batch7_moc.cpp,
+// metaObject @0x00272270 RELOC in moc_meta_object.cpp, qt_metacast
+// @0x00272284 RELOC in moc_metacast.cpp, qt_metacall @0x002722b0
+// RELOC in moc_metacall.cpp, D0 @0x00265624 RELOC in
+// ff_batch7_dtors.cpp, secondary thunks @0x0026561c/@0x00265638
+// RELOC in ff_batch9_qwidget_thunks.cpp; D1/D2 @0x00265474 (424 B)
+// and C1/C2 @0x00265640 (1788 B) have no source binding yet
+// (firstparty-matching lane). Header stays scaffold-only.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e8070, 12B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x003e8080, 264B OBJECT GLOBAL sec15 .rodata: primary 57 slots + secondary +8 group below)
 class CloudTaskLoadingDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7ff0, super=QDialog via _ZN7QDialog16staticMetaObjectE @ 0x006a14c8 16B .bss; qt_meta_stringdata_CloudTaskLoadingDialog @ 0x003e8000 24B LOCAL .rodata, qt_meta_data_CloudTaskLoadingDialog @ 0x003e8018 60B LOCAL .rodata; 0 signals/0 slots per qt4-metaobjects.json)

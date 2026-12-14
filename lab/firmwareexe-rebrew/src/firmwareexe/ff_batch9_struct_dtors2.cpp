@@ -110,4 +110,3 @@ struct AppPrintingInfo {
 // ADDRESS: FIRMWAREEXE 0x001d19e8
 // SYMBOL: _ZN15AppPrintingInfoD1Ev
 AppPrintingInfo::~AppPrintingInfo() {}
-

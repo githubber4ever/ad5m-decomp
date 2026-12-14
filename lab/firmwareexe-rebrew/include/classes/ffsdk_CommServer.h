@@ -1,6 +1,19 @@
 #ifndef REBREW_SCAFFOLD_FFSDK_COMMSERVER_H
 #define REBREW_SCAFFOLD_FFSDK_COMMSERVER_H
 
+// Consolidation note (2026-12-14): ffsdk TU (CommServer.cpp
+// STT_FILE, -O0). Bodies are split across -O0 batch TUs by exact
+// cflags (bare -O0 vs -O0 -std=gnu++11), not one TU here:
+// C1/C2 @0x002724f0 RELOC in ff_batch8_o0_extra.cpp, D1/D2
+// @0x00272538 and D0 @0x00272574 RELOC in ff_batch8_ffsdk2.cpp,
+// mode/setListener/notifyListener(RSs) @0x00272594/@0x002725dc/
+// @0x002728e0 EXACT in ffsdk.cpp, setMode @0x002725ac RELOC in
+// ff_batch8_ffsdk2.cpp, parseCommand @0x002725f4 RELOC in
+// ff_batch10_o0_sdk.cpp, notifyDeviceRemoved @0x0027284c RELOC in
+// ff_batch8_ffsdk.cpp, notifyListener(PKci) @0x00272880 RELOC in
+// ff_batch8_ffsdk2.cpp. Base vtable (24 B) slots 0/1 are null in
+// the binary (no D1/D0 entries); slots 2/3 are
+// __cxa_pure_virtual. Header stays scaffold-only.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0060aaf8, 8B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x0060aac0, 24B OBJECT GLOBAL sec15 .rodata)
 class ffsdk::CommServer {
 public:
