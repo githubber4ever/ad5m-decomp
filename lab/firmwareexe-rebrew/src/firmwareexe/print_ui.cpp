@@ -107,8 +107,15 @@ public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
-    // QObject event slots (stock slots 7..13 of _ZTV5Print are the
-    // QWidget/QDialog/QObject overrides below).
+    // Qt 4.8.6 qobject.h: event/eventFilter are QObject slots 5/6
+    // (stock _ZTV5Print @0x3ddd38 words 7/8: _ZN7QWidget5event /
+    // _ZN7QDialog11eventFilter PLT entries, then timerEvent slot 7).
+    // Declaring them on QWidget put them at slots 10/11 here and
+    // shifted timerEvent..disconnectNotify to 5..9 (stock 7..11);
+    // devType/setVisible onward (slots 12/13, vtable +0x30/+0x34 as
+    // in homePrintStartSendGcode @0x130aa0) are unaffected.
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
     virtual void timerEvent(QTimerEvent *);
     virtual void childEvent(QChildEvent *);
     virtual void customEvent(QEvent *);
@@ -126,8 +133,7 @@ public:
     // 0x14 (this+0x00 vptr, +0x04 d_ptr, +0x08 QPaintDevice vptr,
     // +0x0c..+0x13 pad) -- the QPaintDevice vptr replaces 4B of the
     // former widget_pad, so Print member offsets are unchanged.
-    virtual bool event(QEvent *);
-    virtual bool eventFilter(QObject *, QEvent *);
+    // event/eventFilter declared on QObject above (slots 5/6).
     virtual int devType() const;
     virtual void setVisible(bool visible);
     virtual const QSize *sizeHint() const;
@@ -185,18 +191,19 @@ class QDialog : public QWidget {
 public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    virtual bool eventFilter(QObject *, QEvent *); // _ZN7QDialog11eventFilterE... slot 8
-    virtual void setVisible(bool visible); // _ZN7QDialog10setVisibleEb @0x31c1c slot 15
-    virtual const QSize *sizeHint() const; // _ZNK7QDialog8sizeHintEv slot 16
-    virtual const QSize *minimumSizeHint() const; // _ZNK7QDialog15minimumSizeHintEv slot 17
-    virtual void keyPressEvent(QKeyEvent *); // _ZN7QDialog13keyPressEventE... slot 25
-    virtual void resizeEvent(QResizeEvent *); // _ZN7QDialog11resizeEventE... slot 33
-    virtual void closeEvent(QCloseEvent *); // _ZN7QDialog10closeEventE... slot 34
-    virtual void contextMenuEvent(QContextMenuEvent *); // _ZN7QDialog16contextMenuEventE... slot 35
-    virtual void showEvent(QShowEvent *); // _ZN7QDialog9showEventE... slot 42
-    virtual void done(int); // _ZN7QDialog4doneEi slot 56
-    virtual void accept(); // _ZN7QDialog6acceptEv slot 57
-    virtual void reject(); // _ZN7QDialog6rejectEv slot 58
+    // Stock _ZTV5Print slot indices (word index minus 2 header words):
+    virtual bool eventFilter(QObject *, QEvent *); // _ZN7QDialog11eventFilterE... slot 6
+    virtual void setVisible(bool visible); // _ZN7QDialog10setVisibleEb @0x31c1c slot 13
+    virtual const QSize *sizeHint() const; // _ZNK7QDialog8sizeHintEv slot 14
+    virtual const QSize *minimumSizeHint() const; // _ZNK7QDialog15minimumSizeHintEv slot 15
+    virtual void keyPressEvent(QKeyEvent *); // _ZN7QDialog13keyPressEventE... slot 24
+    virtual void resizeEvent(QResizeEvent *); // _ZN7QDialog11resizeEventE... slot 31
+    virtual void closeEvent(QCloseEvent *); // _ZN7QDialog10closeEventE... slot 32
+    virtual void contextMenuEvent(QContextMenuEvent *); // _ZN7QDialog16contextMenuEventE... slot 33
+    virtual void showEvent(QShowEvent *); // _ZN7QDialog9showEventE... slot 40
+    virtual void done(int); // _ZN7QDialog4doneEi slot 54
+    virtual void accept(); // _ZN7QDialog6acceptEv slot 55
+    virtual void reject(); // _ZN7QDialog6rejectEv slot 56
 };
 
 #ifdef PRINT_QT_STUBS

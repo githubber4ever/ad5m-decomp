@@ -318,13 +318,26 @@ class UploadObjectRequest;
 class UploadPartCopyRequest;
 class UploadPartRequest;
 
-class OssClientImpl {
+// Stock _ZTIN12AlibabaCloud3OSS6ClientE @0x69e1e0, 8B .data.rel.ro
+// (__class_type_info: vtable @0x6a1360 + name @0x624dd8); its
+// vtable _ZTVN12AlibabaCloud3OSS6ClientE @0x69e1c8, 24B: D1/D0=0,
+// buildHttpRequest=__cxa_pure_virtual, hasResponseError @0x350b81.
+class Client {
+public:
+    virtual ~Client();
+    virtual std::shared_ptr<HttpRequest> buildHttpRequest(std::string const&, ServiceRequest const&, Http::Method) const = 0;
+    virtual bool hasResponseError(std::shared_ptr<HttpResponse> const&) const;
+};
+
+class OssClientImpl : public Client {
 public:
     // Stock _ZTVN12AlibabaCloud3OSS13OssClientImplE @0x69d6a0, .data.rel.ro,
     // 24B: [offset-to-top, _ZTI @0x69d6b8, D1@0x30c579, D0@0x30c5dd,
     // buildHttpRequest@0x30c641, hasResponseError@0x30c775]. _ZTI base is
     // _ZTIN12AlibabaCloud3OSS6ClientE @0x69e1e0 (Client, abstract: its own
     // vtable @0x69e1c8 has D1/D0=0 + __cxa_pure_virtual + hasResponseError).
+    // _ZTIN12AlibabaCloud3OSS13OssClientImplE @0x69d6b8, 12B
+    // __si_class_type_info with base _ZTI...6ClientE (word 2=0x69e1e0).
     virtual ~OssClientImpl();
     virtual std::shared_ptr<HttpRequest> buildHttpRequest(std::string const&, ServiceRequest const&, Http::Method) const; // stock _ZNK...16buildHttpRequestERKSs... @0x30c641 + upstream OssClientImpl.h:177: shared_ptr<HttpRequest> (return type not in mangling, but vtable slot identity/ABI must match Client base)
     virtual bool hasResponseError(std::shared_ptr<HttpResponse> const&) const;
