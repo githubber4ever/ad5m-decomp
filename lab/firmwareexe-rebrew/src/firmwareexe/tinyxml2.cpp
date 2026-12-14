@@ -21,7 +21,11 @@
 // (XMLUtil::SkipWhiteSpace) has its body here and verifies RELOC
 // 68/68B; its toml row is currently a match-lib library row without
 // a file binding (-fPIC cflags), so rebrew counts 54 bound rows for
-// 55 ADDRESS anchors here.
+// 55 ADDRESS anchors here. Correction 2026-12-14: VA audit confirms
+// that count -- 54 of 55 anchors bound LIBRARY in this file, only
+// 0x0034e23c unbound (kind=LIBRARY, -fPIC match-lib row, no file);
+// binding it needs `rebrew library bind-source` (toml not in
+// writable scope this run), not a hand edit.
 
 namespace AlibabaCloud {
 namespace OSS {
