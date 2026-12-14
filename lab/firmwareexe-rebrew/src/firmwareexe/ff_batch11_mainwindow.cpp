@@ -21,10 +21,15 @@
 // add QtCore/QtGui/QtNetwork include subdirs; main_window.cpp rows
 // record bare Qt roots) and one stock mainWindow.cpp STT_FILE range
 // (interleaved VAs, no overlap), so a per-class merge is flag-safe
-// modulo those include roots; it is blocked by binding
-// ownership -- bodies would need rebrew rehome per VA (duplicating a
-// body here first would create a duplicate-VA definition, and the
-// toml is never hand-edited). Bodies stay put; no VA moved.
+// modulo those include roots. Short-name rehome dry-runs now pass
+// (0x44968=...:doErrorKlipper, same-file no-op), but a real move still
+// writes rebrew-functions.toml and edits main_window.cpp -- both
+// outside this lane's writable scope (duplicating a body first would
+// create a duplicate-VA definition). Bodies stay put; no VA moved.
+// Re-verified 2026-12-14 (lane-16): same-file :startOpenShotPicture /
+// :qt_static_metacall rehome dry-runs pass in ff_batch8_singletons.cpp /
+// ff_batch9_moc16.cpp, confirming the short-name form; qualified/
+// mangled forms still refuse. Merge remains toml+target scoped.
 // Bodies re-sorted 2026-12-14 into strict VA order (75 anchors,
 // 0x44968..0x5b82c): tail inversions interleaved at stock VA
 // positions, bodies byte-identical, no VA added/removed/duped.

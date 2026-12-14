@@ -16,10 +16,14 @@
 // Mask_mask0..3 0x2d60dc..0x2d626a (Mask_makeMask 0x2d5dd0 / mask.c
 // cluster tracked in mask.c). Section banners below keep that
 // grouping explicit. Never merge with C++ batch TUs.
-// Consolidation re-verified 2026-12-14 (rebrew 6.154.0): rehome to
-// qrencode.c dry-run refuses ("does not define MQRraw_free") and
-// binding rebind to qrencode.c refuses ("must compile one
-// unambiguous definition"), so this grouped TU stays consolidated.
+// Consolidation re-verified 2026-12-14, re-verified lane-16
+// 2026-12-14 (rebrew 6.154.0): rehome to qrencode.c dry-run refuses
+// ("does not define QRcode_encodeString8bit" -- body lives only here)
+// while same-file/library rows accept this .c TU (0x2d3798 -> here,
+// changed=true); splitting to per-upstream-file TUs still needs
+// rehome writes to rebrew-functions.toml + edits to qrencode.c/
+// mask.c/bitstream TU -- outside this lane's writable scope. This
+// grouped -O2 TU stays consolidated; bodies VA-ordered, no VA moved.
 
 typedef struct {
     int version;

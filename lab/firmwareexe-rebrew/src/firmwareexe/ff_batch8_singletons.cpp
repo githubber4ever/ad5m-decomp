@@ -17,19 +17,17 @@
 // main_window.cpp cluster would need edits outside this file's
 // ownership boundary, so this file remains the Singleton<CameraFacade>
 // instantiation cluster that the two MainWindow methods call into.
-// Consolidation re-verified 2026-12-13, re-verified 2026-12-14
-// (rebrew 6.154.0: same-file rehome dry-run still refuses
-// "does not define ffsdk::Singleton<CameraFacade>::instance" and
-// rebind still refuses .cpp targets): duplicating both bodies into
-// main_window.cpp under its -O2 -ffunction-sections Qt cflags still
-// matches RELOC (104B/13 relocs, 128B/17 relocs), but the binding move
-// is blocked in rebrew tooling: `source rehome` refuses C++ method
-// names ("does not define MainWindow::startOpenShotPicture" even for
-// the current file; the :NAME form would corrupt the mangled symbol)
-// and `source binding rebind` refuses .cpp targets ("replacement is
-// outside the target/shared source discovery roots"; project
-// discovers only .c). Keep both bindings here until rehome/rebind
-// handle .cpp methods; do not duplicate bodies (anchor conflict).
+// Consolidation re-verified 2026-12-13, re-verified 2026-12-14,
+// re-verified lane-16 2026-12-14 (rebrew 6.154.0): duplicating both
+// bodies into main_window.cpp under its -O2 -ffunction-sections Qt
+// cflags matches RELOC (104B/13 relocs, 128B/17 relocs). Qualified/
+// mangled rehome still refuses, but the short-name form now dry-runs
+// as a same-file no-op (0x457d4=this-file:startOpenShotPicture);
+// `source binding rebind` still refuses .cpp targets ("replacement is
+// outside the target/shared source discovery roots"). A real move
+// writes rebrew-functions.toml and edits main_window.cpp -- both
+// outside this lane's writable scope. Keep both bindings here until a
+// toml-scoped lane rehomes them; do not duplicate bodies.
 
 namespace ffsdk {
 

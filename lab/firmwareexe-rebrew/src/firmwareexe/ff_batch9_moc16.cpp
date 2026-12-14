@@ -14,15 +14,16 @@
 // keeps metaObject declared first so GCC emits no vtable here and
 // splits qt_static_metacall exactly as stock (removing it breaks
 // .part.1 extraction). Do not merge with -O0 ffsdk/moc TUs.
-// Consolidation re-verified 2026-12-13, re-verified 2026-12-14
-// (rebrew 6.154.0: same-file rehome dry-run still refuses
-// "does not define DrawWidget::qt_static_metacall"): renaming this file to the
-// original moc_drawWidget.cpp and/or folding the moc_metacall.cpp
-// qt_metacall row (0x271c10) in needs a rebrew rehome, which still
-// refuses C++ method names ("does not define
-// DrawWidget::qt_static_metacall" even for the current file), so the
-// ff_batch9_moc16.cpp binding is retained until rehome handles .cpp
-// methods (same blocker as ff_batch8_singletons.cpp above).
+// Consolidation re-verified 2026-12-13, re-verified 2026-12-14,
+// re-verified lane-16 2026-12-14 (rebrew 6.154.0): qualified rehome
+// still refuses ("does not define DrawWidget::qt_static_metacall"),
+// but short-name dry-runs pass same-file (:qt_static_metacall no-op)
+// and cross-file (0x271c10 moc_metacall.cpp -> this file :qt_metacall).
+// Renaming to moc_drawWidget.cpp / folding 0x271c10 in still needs an
+// actual rehome (writes rebrew-functions.toml) plus edits to
+// moc_metacall.cpp -- both outside this lane's writable scope, and
+// `binding rebind` still refuses .cpp targets (.c-only discovery).
+// Bindings retained here until a toml-scoped lane rehomes them.
 
 struct QMetaObject {
     // Full Qt 4.8.6 qobjectdefs.h Call (InvokeMetaMethod=0 ..

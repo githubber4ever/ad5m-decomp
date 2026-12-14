@@ -28,12 +28,16 @@
 // NOTE (corrected 2026-12-14): a staged Qt tree DOES exist in
 // this worktree (build/upstream-libs/qt-4.8.6/include); the stub
 // arm is selected because recorded cflags carry no Qt -I.
-// Consolidation re-verified 2026-12-14: emitters 0..52 here
-// (0x26e1a4..0x26e730) + sig_excludeObjectsCmd index 53
-// (0x26fe50, file= here); metaObject 0x26e190->moc_meta_object,
-// qt_metacast 0x26fe70->moc_metacast, qt_metacall
-// 0x26fe9c->moc_metacall. qt_static_metacall 0x26e750 (0x16feB)
-// anchored below; SIZE/status persisted by `rebrew test`.
+// Consolidation re-verified 2026-12-14, re-verified lane-16
+// 2026-12-14: emitters 0..52 here (0x26e1a4..0x26e730) +
+// sig_excludeObjectsCmd index 53 (0x26fe50, file= here);
+// metaObject 0x26e190->moc_meta_object, qt_metacast
+// 0x26fe70->moc_metacast, qt_metacall 0x26fe9c->moc_metacall.
+// qt_static_metacall 0x26e750 (0x16feB) anchored below; its toml row
+// is sourceless (size/status only) so rehome refuses ("no function
+// row" query form) and `binding rebind` refuses .cpp targets
+// (.c-only discovery). Already class-owned as moc_app_client.cpp;
+// no merge, no VA moved.
 #if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
