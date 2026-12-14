@@ -479,7 +479,8 @@ namespace ffupserver {
 // ff_batch8_cloud_upserver.cpp. Mangling evidence: stock
 // _ZN10ffupserver16UpdateServerImpl8downloadERKNS_13DownloadParamERKSt8functionIFvNS_11PackageTypeEddEE
 // and ctor @0x2cb548 constructs std::function<void(PackageType,double,double)>
-// at +0xb4 (bl _ZNSt8functionIFvN10ffupserver11PackageTypeEddEEC1Ev @0x2cb5ae);
+// at +0xb4 (bl _ZNSt8functionIFvN10ffupserver11PackageTypeEddEEC1Ev @0x2cf520
+// at 0x2cb5ae, symtab 0x2cf521/32B Thumb);
 // the former void(int,double,double) spelling here mismatched that type.
 enum PackageType {
     PKG_KERNEL = 0,
