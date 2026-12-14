@@ -547,18 +547,6 @@ void SerialObject::getVSInfoFilament(VirtualSdcardInfo &out)
     m_vsMutex.unlock();
 }
 
-// 0x000b66ec setHomedStatus (anchored bound body in ff_batch7_app.cpp,
-// same default -O2 flags; unanchored copy here until rehome lands).
-void SerialObject::setHomedStatus(std::string status)
-{
-    m_homedMutex.lock();
-    if (status.compare("xyz") == 0)
-        m_homedStatus = true;
-    else
-        m_homedStatus = false;
-    m_homedMutex.unlock();
-}
-
 // ADDRESS: FIRMWAREEXE 0x000b66b4
 void SerialObject::setCurrentPrintFilamentLength(float len)
 {
@@ -574,6 +562,20 @@ float SerialObject::getCurrentPrintFilamentLength()
     float ret = m_currentPrintFilamentLength;
     m_filamentLenMutex.unlock();
     return ret;
+}
+
+// 0x000b66ec setHomedStatus (anchored bound body in ff_batch7_app.cpp,
+// same default -O2 flags; unanchored copy here until rehome lands).
+// Consolidated into VA order (0xb66ec between getCurrentPrintFilament-
+// Length 0xb66d0 and getHomedStatus 0xb672c; body/flags unchanged).
+void SerialObject::setHomedStatus(std::string status)
+{
+    m_homedMutex.lock();
+    if (status.compare("xyz") == 0)
+        m_homedStatus = true;
+    else
+        m_homedStatus = false;
+    m_homedMutex.unlock();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000b672c
@@ -738,9 +740,11 @@ void SerialObject::setNozzleHeat(int temp)
 //      Layout unified above (m_vsInfo/m_vsMutex at +0x1b4/+0x1c8,
 //      m_homedStatus at +0x1b0). Unanchored cleanup copies of
 //      setVSInfoFilament/getVSInfoFilament/setHomedStatus now live in
-//      this TU in VA order (0xb6628, 0xb6670, 0xb66ec, between
-//      setCanPoweroff 0xb6624 and setCurrentPrintFilamentLength
-//      0xb66b4), bodies copied verbatim from their bound batch TUs;
+//      this TU in VA order (0xb6628/0xb6670 between setCanPoweroff
+//      0xb6624 and setCurrentPrintFilamentLength 0xb66b4; 0xb66ec
+//      between getCurrentPrintFilamentLength 0xb66d0 and
+//      getHomedStatus 0xb672c), bodies copied verbatim from their
+//      bound batch TUs;
 //      anchored bodies stay in batch files until their rows
 //      are rehomed (rebrew source rehome) in a run scoped to edit
 //      those files + rebrew-functions.toml. Duplicating ADDRESS bodies
