@@ -1,25 +1,33 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* TU layout: minizip unzip.c (unzip.c FILE block 0x002a6f9c..0x002a9ce0
-   locals + globals through decrypt_byte 0x002a9ce0), -O0. Verified in
-   firmwareExe .symtab (nm -S): FILE locals decrypt_byte 0x002a6f9c /
-   update_keys 0x002a6fd0 / init_keys 0x002a7064 /
-   unz64local_getByte 0x002a70c0 are contiguous; globals
+/* TU layout: minizip unzip.c consolidated home, -O0 (toml rows).
+   Consolidation note: this file is the class-owned TU for upstream
+   unzip.c. The unzip.c bodies still bound in zip.c (unzOpen2
+   0x002a7ef8 / unzOpen2_64 0x002a7f3c / unzSetOffset64 0x002a9c38)
+   and the unzip.c wrappers still bound in lib_batch7_zlib_minizip.c
+   (unzOpen 0x002a7f90 / unzOpen64 0x002a7fac / unzOpenCurrentFile*
+   0x002a93d8..0x002a9420 / unzGetOffset 0x002a9c10 / unzSetOffset
+   0x002a9cb8) belong in this TU by .symtab VA contiguity (unzip.c
+   FILE block 0x002a6f9c..0x002a9c38) and share this file's -O0
+   flags; moving them requires rebrew source rehome on those rows,
+   which is out of scope for runs that may only edit this file.
+   Bodies here stay VA-ordered (update_keys 0x002a6fd0..decrypt_byte
+   0x002a9ce0). Verified in firmwareExe .symtab (nm -S): FILE locals
+   decrypt_byte 0x002a6f9c / update_keys 0x002a6fd0 / init_keys
+   0x002a7064 / unz64local_getByte 0x002a70c0 are contiguous; globals
    unzGetGlobalInfo64 0x002a8018 / unzGetGlobalInfo 0x002a804c /
    unz64local_DosDateToTmuDate 0x002a8088 are contiguous; unztell
    0x002a9890 / unztell64 0x002a98cc / unzeof 0x002a9914 are
-   contiguous. Anchored definitions
-   VA-ordered (update_keys 0x002a6fd0..decrypt_byte 0x002a9ce0):
-   decrypt_byte's bound row 0x002a9ce0 is the zip.c FILE twin
-   (zip.c locals 0x002a9ce0..), so it sits last by VA as the unz
+   contiguous. decrypt_byte's bound row 0x002a9ce0 is the zip.c FILE
+   twin (zip.c locals 0x002a9ce0..), so it sits last by VA as the unz
    decrypt helper shared shape; the unzip.c FILE decrypt_byte twin at
    0x002a6f9c is a sourceless match-lib LIBRARY row (no source body
    here; rebrew-functions.toml 0x002a6f9c, EXACT, "minizip (zlib
-   1.2.11)"). Signature here is the zip.c
-   twin bound form (int + unsigned long tab); unzip.c FILE twin is
-   unsigned char + unsigned int tab per _ZL12decrypt_bytePmPKj -- do not
-   fix to that form or the 0x002a9ce0 row breaks. */
+   1.2.11)"). Signature here is the zip.c twin bound form (int +
+   unsigned long tab); unzip.c FILE twin is unsigned char + unsigned
+   int tab per _ZL12decrypt_bytePmPKj -- do not fix to that form or
+   the 0x002a9ce0 row breaks. */
 
 typedef unsigned long uLong;
 typedef uint64_t ZPOS64_T;
@@ -40,6 +48,9 @@ typedef struct tm_unz_s {
     unsigned int tm_mon;
     unsigned int tm_year;
 } tm_unz;
+
+/* Offset pins (ARM32, cf. zip.c twin): guards emit no code. */
+_Static_assert(sizeof(tm_unz) == 0x18, "tm_unz size");
 
 typedef struct unz_global_info64_s {
     ZPOS64_T number_entry;
@@ -169,6 +180,20 @@ typedef struct file_in_zip64_read_info_s {
     int raw; /* +0xc8 */
 } file_in_zip64_read_info_s;
 
+_Static_assert(sizeof(file_in_zip64_read_info_s) == 0xd0, "file_in_zip64_read_info_s size");
+_Static_assert(offsetof(file_in_zip64_read_info_s, stream) == 0x04, "stream +0x04");
+_Static_assert(offsetof(file_in_zip64_read_info_s, pos_in_zipfile) == 0x40, "pos_in_zipfile +0x40");
+_Static_assert(offsetof(file_in_zip64_read_info_s, inflate_init) == 0x48, "inflate_init +0x48");
+_Static_assert(offsetof(file_in_zip64_read_info_s, compressed_size) == 0x50, "compressed_size +0x50");
+_Static_assert(offsetof(file_in_zip64_read_info_s, total_out_64) == 0x68, "total_out_64 +0x68");
+_Static_assert(offsetof(file_in_zip64_read_info_s, crc32) == 0x70, "crc32 +0x70");
+_Static_assert(offsetof(file_in_zip64_read_info_s, rest_read_compressed) == 0x78, "rest_read_compressed +0x78");
+_Static_assert(offsetof(file_in_zip64_read_info_s, zfile_func) == 0x88, "zfile_func +0x88");
+_Static_assert(offsetof(file_in_zip64_read_info_s, filestream) == 0xb4, "filestream +0xb4");
+_Static_assert(offsetof(file_in_zip64_read_info_s, compression_method) == 0xb8, "compression_method +0xb8");
+_Static_assert(offsetof(file_in_zip64_read_info_s, byte_before_the_zipfile) == 0xc0, "byte_before_the_zipfile +0xc0");
+_Static_assert(offsetof(file_in_zip64_read_info_s, raw) == 0xc8, "raw +0xc8");
+
 /* unz_file_info64: embedded cur_file_info at unz64_s +0x80.
    Offset evidence (same FILE block): unzSetOffset64 (0x002a9c38)
    add.w #128 / #216 passes +0x80 (cur_file_info) and +0xd8
@@ -205,6 +230,15 @@ typedef struct unz_file_info64_s {
     uLong external_fa; /* +0x3c */
     tm_unz modified_date; /* +0x40 (0x18) */
 } unz_file_info64;
+
+_Static_assert(sizeof(unz_file_info64) == 0x58, "unz_file_info64 size");
+_Static_assert(offsetof(unz_file_info64, crc) == 0x14, "crc +0x14");
+_Static_assert(offsetof(unz_file_info64, compressed_size) == 0x18, "compressed_size +0x18");
+_Static_assert(offsetof(unz_file_info64, uncompressed_size) == 0x20, "uncompressed_size +0x20");
+_Static_assert(offsetof(unz_file_info64, size_filename) == 0x28, "size_filename +0x28");
+_Static_assert(offsetof(unz_file_info64, size_extrafield) == 0x2c, "size_extrafield +0x2c");
+_Static_assert(offsetof(unz_file_info64, size_comment) == 0x30, "size_comment +0x30");
+_Static_assert(offsetof(unz_file_info64, modified_date) == 0x40, "modified_date +0x40");
 
 /* unz64_s (sizeof 0x100: malloc(0x100) in unzOpenInternal
    0x002a7eb6). Evidence (same FILE block): zfile_func64 +0x00
@@ -251,6 +285,23 @@ typedef struct unz64_s {
     unsigned long keys[3]; /* +0xec */
     const unsigned long *pcrc_32_tab; /* +0xf8 */
 } unz64_s;
+
+_Static_assert(sizeof(unz64_s) == 0x100, "unz64_s size (0x100 stock alloc; tail-padded to 8-align)");
+_Static_assert(offsetof(unz64_s, zfile_func64) == 0x00, "zfile_func64 +0x00");
+_Static_assert(offsetof(unz64_s, is64bitOpenFunction) == 0x2c, "is64bitOpenFunction +0x2c");
+_Static_assert(offsetof(unz64_s, filestream) == 0x30, "filestream +0x30");
+_Static_assert(offsetof(unz64_s, gi) == 0x38, "gi +0x38");
+_Static_assert(offsetof(unz64_s, byte_before_the_zipfile) == 0x48, "byte_before_the_zipfile +0x48");
+_Static_assert(offsetof(unz64_s, num_file) == 0x50, "num_file +0x50");
+_Static_assert(offsetof(unz64_s, pos_in_central_dir) == 0x58, "pos_in_central_dir +0x58");
+_Static_assert(offsetof(unz64_s, current_file_ok) == 0x60, "current_file_ok +0x60");
+_Static_assert(offsetof(unz64_s, cur_file_info) == 0x80, "cur_file_info +0x80");
+_Static_assert(offsetof(unz64_s, cur_file_info_internal) == 0xd8, "cur_file_info_internal +0xd8");
+_Static_assert(offsetof(unz64_s, pfile_in_zip_read) == 0xe0, "pfile_in_zip_read +0xe0");
+_Static_assert(offsetof(unz64_s, is_started) == 0xe4, "is_started +0xe4");
+_Static_assert(offsetof(unz64_s, isOpen) == 0xe8, "isOpen +0xe8");
+_Static_assert(offsetof(unz64_s, keys) == 0xec, "keys +0xec");
+_Static_assert(offsetof(unz64_s, pcrc_32_tab) == 0xf8, "pcrc_32_tab +0xf8");
 
 // ADDRESS: FIRMWAREEXE 0x002a6fd0
 int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
