@@ -11,8 +11,11 @@
 // (file-only rehome via :appFastUpdateStatus name form, then symbol
 // restored to _ZN9AppClient19appFastUpdateStatusEv -- the :NAME form
 // alone rewrites symbol to _appFastUpdateStatus).
-// preAutoCalibration (0x0007ac1c, 148B) is bound via its ADDRESS/SYMBOL
-// annotations below and verified RELOC.
+// preAutoCalibration (0x0007ac1c, 148B): body below carries
+// ADDRESS/SYMBOL annotations and byte-matches RELOC, but its
+// rebrew-functions.toml row is currently sourceless (no
+// file/name/kind/symbol binding); bind it as FUNCTION via the
+// rebrew metadata CLI (toml-owner work, never by hand-edit).
 
 #include <stdint.h>
 #include <stddef.h>

@@ -1,6 +1,10 @@
 #include "n32g45x_regs.h"
 #include "klipper_mcu.h"
 
+/* Attribution: timer_* helpers are first-party FUNCTION rows.
+ * SysTick_Handler and crc16_ccitt below are LIBRARY rows
+ * (Klipper v0.11.0 per lab/mcu-rebrew/rebrew-functions.toml),
+ * not first-party code. Comment only; bodies unchanged. */
 extern uint32_t timer_repeat_until;
 
 // ADDRESS: MCU 0x08006a20

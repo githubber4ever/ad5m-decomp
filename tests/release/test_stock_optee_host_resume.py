@@ -88,6 +88,33 @@ class EnvTailTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     mod._verify_env(fh, 0, 'env-typo')
 
+    def test_env_tail_zero_passes_and_short_explicit_size_rejects(self):
+        import importlib.util
+        import struct as _struct
+        import zlib
+
+        spec = importlib.util.spec_from_file_location(
+            'stock_disk_image_env2', ROOT / 'tools/build/build-stock-disk-image.py')
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'env.img'
+            slot = bytearray(mod.ENV_REDUND_SLOT_SIZE)
+            slot[4] = 1
+            _struct.pack_into('<I', slot, 0, zlib.crc32(bytes(slot[5:])) & 0xFFFFFFFF)
+            tail_size = 1024 * 1024 - mod.ENV_REDUND_SLOT_SIZE
+            path.write_bytes(bytes(slot) + bytes(tail_size))
+            with path.open('rb') as fh:
+                result = mod._verify_env(fh, 0, 'env')
+            self.assertTrue(result['valid'])
+            self.assertEqual(result['flags'], 1)
+            # Explicit size smaller than one redundant slot must fail loud,
+            # not underflow into a skipped tail check.
+            with path.open('rb') as fh:
+                with self.assertRaises(ValueError):
+                    mod._verify_env(fh, 0, 'env', mod.ENV_REDUND_SLOT_SIZE - 1)
+
 
 @unittest.skipUnless(_has_binutils(), 'pinned Linaro 5.3.1 compiler+binutils required')
 class HostResumeTests(unittest.TestCase):
