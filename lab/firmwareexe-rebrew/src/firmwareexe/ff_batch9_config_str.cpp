@@ -115,10 +115,11 @@ public:
     // free() call in a shared cold block. The former
     // __builtin_expect(deref,0) + fkeep-inline form is not
     // upstream; neither form inlines in this TU (measured
-    // identical sizes) -- the five SIZE_MISMATCH rows here
-    // (initLogConfig/getSelectExtruderTemp/set+getOffsetBuild/
-    // getInstance) remain open, tracked in rebrew-functions.toml
-    // orphan size rows. Do not force always_inline: measured
+    // identical sizes) -- the four SIZE_MISMATCH rows here
+    // (initLogConfig/getSelectExtruderTemp/set+getOffsetBuild
+    // and getOffsetBuild; getInstance is RELOC since 43865eef)
+    // remain open, tracked in rebrew-functions.toml orphan
+    // size rows. Do not force always_inline: measured
     // overshoot +24/+18B on set/getOffsetBuild.
     ~QString() { if (!d->deref()) free(d); }
     static QString fromAscii(const char *str, int size = -1);
