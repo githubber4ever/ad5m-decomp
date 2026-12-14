@@ -170,21 +170,26 @@ typedef struct {
 typedef struct file_in_zip64_read_info_s {
     Bytef *read_buffer; /* +0x00 */
     z_stream stream; /* +0x04 (0x38) */
-    uint8_t reserved_after_stream[0x04]; /* +0x3c..0x3f */
+    /* +0x3c: 8B-alignment pad before pos_in_zipfile ZPOS64_T. Never a named field. */
+    uint8_t alignment_pad_after_stream[0x04]; /* +0x3c..0x3f */
     ZPOS64_T pos_in_zipfile; /* +0x40 */
     int inflate_init; /* +0x48 */
-    uint8_t reserved_after_inflate_init[0x04]; /* +0x4c..0x4f */
+    /* +0x4c: 8B-alignment pad before compressed_size ZPOS64_T. Never a named field. */
+    uint8_t alignment_pad_after_inflate_init[0x04]; /* +0x4c..0x4f */
     ZPOS64_T compressed_size; /* +0x50 */
-    uint8_t reserved_after_compressed_size[0x10]; /* +0x58..0x67 */
+    /* +0x58..0x67: 8B-alignment pad before total_out_64 ZPOS64_T. Never a named field. */
+    uint8_t alignment_pad_after_compressed_size[0x10]; /* +0x58..0x67 */
     ZPOS64_T total_out_64; /* +0x68 */
     uLong crc32; /* +0x70 */
-    uint8_t reserved_after_crc32[0x04]; /* +0x74..0x77 */
+    /* +0x74: 8B-alignment pad before rest_read_compressed ZPOS64_T. Never a named field. */
+    uint8_t alignment_pad_after_crc32[0x04]; /* +0x74..0x77 */
     ZPOS64_T rest_read_compressed; /* +0x78 */
     ZPOS64_T rest_read_uncompressed; /* +0x80 */
     unz_filefunc64_32_def zfile_func; /* +0x88 (0x2c) */
     void *filestream; /* +0xb4 */
     int compression_method; /* +0xb8 */
-    uint8_t reserved_after_compression_method[0x04]; /* +0xbc..0xbf */
+    /* +0xbc: 8B-alignment pad before byte_before_the_zipfile ZPOS64_T. Never a named field. */
+    uint8_t alignment_pad_after_compression_method[0x04]; /* +0xbc..0xbf */
     ZPOS64_T byte_before_the_zipfile; /* +0xc0 */
     int raw; /* +0xc8 */
 } file_in_zip64_read_info_s;
@@ -260,37 +265,50 @@ _Static_assert(offsetof(unz_file_info64, modified_date) == 0x40, "modified_date 
    unzOpenInternal 0x002a7e8e, seek base added to pos_in_central_dir
    in unz64local_GetCurrentFileInfoInternal / coherency check);
    num_file +0x50 / pos_in_central_dir +0x58 (unzGetFilePos64),
-   current_file_ok +0x60; reserved span +0x68..0x7f (strd stores in
-   unzOpenInternal 0x002a7db0/0x002a7de4/0x002a7e9e, no symbolic
-   naming evidence in this TU, kept reserved); cur_file_info
-   +0x80 (0x58; see unz_file_info64); cur_file_info_internal at
-   +0xd8 (unzSetOffset64 0x002a9c72, unzGoToNextFile 0x002a8a96;
+   current_file_ok +0x60; central_pos +0x68 / size_central_dir
+   +0x70 / offset_central_dir +0x78 (strd stores in
+   unzOpenInternal 0x002a7db0/0x002a7de4/0x002a7e9e; canonical
+   upstream unz64_s names, cf. zip.c twin);
+   cur_file_info +0x80 (0x58; see unz_file_info64);
+   cur_file_info_internal at +0xd8 (unzSetOffset64 0x002a9c72,
+   unzGoToNextFile 0x002a8a96; upstream
+   unz_file_info64_internal {ZPOS64_T offset_curfile}, 0x08 --
    only its first 8B precede pfile_in_zip_read in this binary);
    pfile_in_zip_read at +0xe0 (unzClose ldr [this,#224]);
-   is_started +0xe4 (zeroed in unzOpenInternal 0x002a7eb2, set 1
+   encrypted +0xe4 (zeroed in unzOpenInternal 0x002a7eb2, set 1
    after crypt-header read in unzOpenCurrentFile3 0x002a93c8,
-   checked per-block in unzReadCurrentFile); isOpen at +0xe8
-   (unzOpenInternal str.w [this,#232]); keys +0xec and
+   checked per-block in unzReadCurrentFile; upstream name,
+   formerly is_started); isZip64 at +0xe8
+   (unzOpenInternal str.w [this,#232]; upstream name, formerly
+   isOpen); keys +0xec and
    pcrc_32_tab +0xf8 (init_keys(&keys, get_crc_table()) at
    0x002a92d6 with tab stored at +0xf8; decrypt_byte/update_keys
    called with &keys + tab in unzOpenCurrentFile3 /
    unzReadCurrentFile). */
+typedef struct unz_file_info64_internal_s {
+    ZPOS64_T offset_curfile; /* +0xd8 in unz64_s (upstream unz_file_info64_internal, 0x08) */
+} unz_file_info64_internal;
+
 typedef struct unz64_s {
     unz_filefunc64_32_def zfile_func64; /* +0x00 (0x2c) */
     int is64bitOpenFunction; /* +0x2c */
     void *filestream; /* +0x30 */
-    void *reserved_after_filestream; /* +0x34 */
+    /* +0x34: 8B-alignment pad before gi's ZPOS64_T number_entry
+     * (cf. zip.c twin alignment_pad_before_gi). Never a named field. */
+    uint8_t alignment_pad_before_gi[4]; /* +0x34 */
     unz_global_info64 gi; /* +0x38: number_entry (8B), +0x40: size_comment (4B) */
     ZPOS64_T byte_before_the_zipfile; /* +0x48 */
     ZPOS64_T num_file; /* +0x50 */
     ZPOS64_T pos_in_central_dir; /* +0x58 */
     ZPOS64_T current_file_ok; /* +0x60 */
-    uint8_t reserved_after_current_file_ok[0x18]; /* +0x68..0x7f */
+    ZPOS64_T central_pos; /* +0x68 (upstream unz64_s, cf. zip.c twin) */
+    ZPOS64_T size_central_dir; /* +0x70 (upstream unz64_s, cf. zip.c twin) */
+    ZPOS64_T offset_central_dir; /* +0x78 (upstream unz64_s, cf. zip.c twin) */
     unz_file_info64 cur_file_info; /* +0x80 (0x58) */
-    uint8_t cur_file_info_internal[0x08]; /* +0xd8..0xdf */
+    unz_file_info64_internal cur_file_info_internal; /* +0xd8 (0x08) */
     file_in_zip64_read_info_s *pfile_in_zip_read; /* +0xe0 */
-    int is_started; /* +0xe4 */
-    int isOpen; /* +0xe8 */
+    int encrypted; /* +0xe4 (upstream unz64_s) */
+    int isZip64; /* +0xe8 (upstream unz64_s) */
     unsigned long keys[3]; /* +0xec */
     const unsigned long *pcrc_32_tab; /* +0xf8 */
 } unz64_s;
@@ -306,9 +324,13 @@ _Static_assert(offsetof(unz64_s, pos_in_central_dir) == 0x58, "pos_in_central_di
 _Static_assert(offsetof(unz64_s, current_file_ok) == 0x60, "current_file_ok +0x60");
 _Static_assert(offsetof(unz64_s, cur_file_info) == 0x80, "cur_file_info +0x80");
 _Static_assert(offsetof(unz64_s, cur_file_info_internal) == 0xd8, "cur_file_info_internal +0xd8");
+_Static_assert(offsetof(unz64_s, alignment_pad_before_gi) == 0x34, "alignment pad +0x34");
+_Static_assert(offsetof(unz64_s, central_pos) == 0x68, "central_pos +0x68");
+_Static_assert(offsetof(unz64_s, size_central_dir) == 0x70, "size_central_dir +0x70");
+_Static_assert(offsetof(unz64_s, offset_central_dir) == 0x78, "offset_central_dir +0x78");
 _Static_assert(offsetof(unz64_s, pfile_in_zip_read) == 0xe0, "pfile_in_zip_read +0xe0");
-_Static_assert(offsetof(unz64_s, is_started) == 0xe4, "is_started +0xe4");
-_Static_assert(offsetof(unz64_s, isOpen) == 0xe8, "isOpen +0xe8");
+_Static_assert(offsetof(unz64_s, encrypted) == 0xe4, "encrypted +0xe4");
+_Static_assert(offsetof(unz64_s, isZip64) == 0xe8, "isZip64 +0xe8");
 _Static_assert(offsetof(unz64_s, keys) == 0xec, "keys +0xec");
 _Static_assert(offsetof(unz64_s, pcrc_32_tab) == 0xf8, "pcrc_32_tab +0xf8");
 
