@@ -363,6 +363,20 @@ public:
 };
 } // namespace ffsdk
 
+namespace WIFINAMESPACE {
+class Wifi;
+}
+
+class ServerListener;
+class UpdateManager;
+
+// Pointer-only (main_window.cpp canonical spelling; unaccessed here).
+class HotPlug : public QObject {
+public:
+    HotPlug(QObject *parent = 0);
+    void start();
+};
+
 class PolarClient {
 public:
     void setPolarPrinterJobId(std::string jobId);
@@ -437,10 +451,13 @@ namespace Ui {
 class MachineInfo;
 }
 
+class SerialObject;
+
 class MachineInfo : public QDialog {
 public:
     Ui::MachineInfo *ui;   // +0x14
-    uint8_t mi_pad[0x08];  // total 0x20 = 32B
+    SerialObject *m_serial; // +0x18 (ff_batch11_moreinfo.cpp MachineInfo; ctor @0x19ff0c getInstance store)
+    QTimer *m_backTimer;   // +0x1c (ff_batch11_moreinfo.cpp m_backTimer; on_back start/stop)
     MachineInfo(QWidget *parent = 0);
     static MachineInfo *instMachineInfo;
     static const QMetaObject staticMetaObject;
@@ -601,43 +618,77 @@ public:
     // btnUpload slot is covered by pad_104 tail below is 8B incl
     // +0x108/+0x10c? no: pad_104[0x08] = +0x104..+0x10b, so +0x10c
     // follows directly).
-    uint8_t pad_00[0x0c];
+    // Pad slots split to canonical Ui::MachineInfo names/types
+    // (ff_batch11_moreinfo.cpp Ui::MachineInfo setupUi @0x1a2f70
+    // store offsets); unaccessed here, offsets unchanged. Handler
+    // names in this TU kept where they differ at same offset.
+    QWidget *widgetTwo;             // +0x00 "widgetTwo"
+    QWidget *frame2;                // +0x04 "page2"
+    QWidget *soundWidget;           // +0x08
     QPushButton *btnSound;          // +0x0c (= canonical btnSound)
-    uint8_t pad_10[0x08];
+    QPushButton *btnSoundSwitch;    // +0x10
+    QWidget *filamentWidget;        // +0x14
     QPushButton *btnFilamentDetect; // +0x18 (= canonical btnFilament)
-    uint8_t pad_1c[0x08];
+    QPushButton *btnFilamentSwitch; // +0x1c
+    QWidget *powerWidget;           // +0x20
     QPushButton *btnAutoShutdown;   // +0x24 (= canonical btnPower)
-    uint8_t pad_28[0x08];
+    QPushButton *btnPowerSwitch;    // +0x28
+    QWidget *languageWidget;        // +0x2c
     QPushButton *btnLanguage;       // +0x30 (= canonical btnLanguage)
-    uint8_t pad_34[0x0c];
+    QPushButton *btnLanguageIcon;   // +0x34
+    QPushButton *btnLanguage2;      // +0x38
+    QWidget *lcdWidget;             // +0x3c
     QPushButton *btnLcdProtect;     // +0x40 (= canonical btnLcd)
-    uint8_t pad_44[0x08];
+    QPushButton *btnLcdSwitch;      // +0x44
+    QWidget *AdmResetWidget;        // +0x48
     QPushButton *btnFactoryReset2;  // +0x4c (= canonical btnAdmReset)
-    uint8_t pad_50[0x0c];
+    QPushButton *btnAdmResetIcon;   // +0x50
+    QWidget *frame1;                // +0x54 "page1"
+    QWidget *nameWidget;            // +0x58
     QPushButton *btnName;           // +0x5c (= canonical btnName)
-    uint8_t pad_60[0x0c];
+    QPushButton *btnNameIcon;       // +0x60
+    QPushButton *btnName2;          // +0x64
+    QWidget *updateWidget;          // +0x68
     QPushButton *btnFirmwareUpdate; // +0x6c (= canonical btnUpdate)
-    uint8_t pad_70[0x0c];
+    QPushButton *btnUpdateIcon;     // +0x70
+    QPushButton *btnUpdate2;        // +0x74
+    QWidget *accountWidget;         // +0x78
     QPushButton *btnMyAccount;      // +0x7c (= canonical btnAccount)
-    uint8_t pad_80[0x08];
+    QPushButton *btnAccountIcon;    // +0x80
+    QWidget *localWidget;           // +0x84
     QPushButton *btnPrinterPos;     // +0x88 (= canonical btnLocal)
-    uint8_t pad_8c[0x0c];
+    QPushButton *btnLocalIcon;      // +0x8c
+    QPushButton *btnLocal2;         // +0x90
+    QWidget *extruderTypeWidget;    // +0x94
     QPushButton *btnNozzleModel;    // +0x98 (= canonical btnExtruderType)
-    uint8_t pad_9c[0x08];
+    QPushButton *btnExtruderTypeIcon; // +0x9c
+    QPushButton *btnExtruderType2;  // +0xa0
     QPushButton *btnMachineInfo;    // +0xa4 (canonical "back" QToolButton slot; doTranslationLabel title)
-    uint8_t pad_a8[0x18];
+    QLabel *title_2;                // +0xa8
+    QWidget *backBtn;               // +0xac (canonical left QToolButton slot, QWidget* here)
+    QWidget *rightBtn;              // +0xb0 (canonical right QToolButton slot, QWidget* here)
+    QLabel *pageBtn;                // +0xb4
+    QWidget *frame3;                // +0xb8 "page3"
+    QWidget *resetWidget;           // +0xbc
     QPushButton *btnFactoryReset;   // +0xc0 (= canonical btnReset)
-    uint8_t pad_c4[0x08];
+    QPushButton *btnResetIcon;      // +0xc4
+    QWidget *saletWidget;           // +0xc8
     QPushButton *btnAfterSales;     // +0xcc (= canonical btnSale)
-    uint8_t pad_d0[0x08];
+    QPushButton *btnSaletIcon;      // +0xd0 (stock spelling)
+    QWidget *maintainWidget;        // +0xd4
     QPushButton *btnMaintenance;    // +0xd8 (= canonical btnMaintain)
-    uint8_t pad_dc[0x08];
+    QPushButton *btnMaintainIcon;   // +0xdc
+    QWidget *licenseWidget;         // +0xe0
     QPushButton *btnLicense;        // +0xe4 (= canonical btnLicense)
-    uint8_t pad_e8[0x08];
+    QPushButton *btnLicenseIcon;   // +0xe8
+    QWidget *logWidget;             // +0xec
     QPushButton *btnCopyLogs;       // +0xf0 (= canonical btnLogs)
-    uint8_t pad_f4[0x0c];
+    QPushButton *btnLogsIcon;       // +0xf4
+    QWidget *frame4;                // +0xf8 "page4"
+    QWidget *weightWidget;          // +0xfc
     QPushButton *btnLevelSensor;    // +0x100 (= canonical btnWeight)
-    uint8_t pad_104[0x08];
+    QPushButton *btnWeightIcon;     // +0x104
+    QWidget *uploadWidget;          // +0x108 (setupUi slot; handlers load btnUploadIcon +0x110)
     QPushButton *btnUploadLogs;     // +0x10c (= canonical btnUploadLogs)
 };
 
@@ -763,9 +814,12 @@ public:
 class MainWindow : public QMainWindow {
 public:
     SerialObject *m_serial;        // +0x14
-    uint8_t mw_pad00[0x10];
-    int m_machineStatus;         // +0x28 (main_window.cpp m_machineStatus)
-    uint8_t mw_pad01[0x34];
+    QString m_videoFile;           // +0x18 (main_window.cpp/ff_batch11_mainwindow.cpp MainWindow; QString 4B splits former mw_pad00 head, offsets unchanged)
+    uint8_t mw_pad00[0x0c];
+    Machine_Status m_machineStatus; // +0x28 (main_window.cpp m_machineStatus; enum type per canonical decl, same 4B slot)
+    ffsdk::Mutex m_fileNameMutex;  // +0x2c (size 0x18 -> 0x44; main_window.cpp m_fileNameMutex, splits former mw_pad01 head)
+    uint8_t mw_pad01[0x18];
+    QString m_printFileName;       // +0x5c (main_window.cpp/ff_batch11_mainwindow.cpp; 4B slot at mw_pad01 tail, offsets unchanged)
     ffsdk::Mutex m_statusMutex;  // +0x60 (size 0x18; main_window.cpp m_statusMutex)
     ffsdk::Mutex m_calMutex;     // +0x78 (size 0x18; ff_batch11_mainwindow.cpp m_calMutex)
     int m_moveMode;                // +0x90 (Move_Mode in main_window.cpp;
@@ -775,38 +829,84 @@ public:
                                    // ff_batch8_ui_extra.cpp note)
     ffsdk::Mutex m_moveMutex;      // +0x94 (size 0x18)
     uint8_t mw_pad02a[0x84];
-    int m_cloudState;            // +0x130 (polar_flash_client.cpp/ff_batch9_config_str.cpp m_cloudState)
+    int m_cloudState;            // +0x130 (polar_flash_client.cpp/ff_batch9_config_str.cpp m_cloudState; = m_cloudRunFlag ff_batch11_mainwindow.cpp)
     int m_downloadProgress;        // +0x134
-    bool m_appDownloading;         // +0x138
-    uint8_t mw_pad02b[0x0b];
+    bool m_appDownloading;         // +0x138 (= m_cloudProgressFlag ff_batch11_mainwindow.cpp cloudProgressClose)
+    uint8_t mw_pad02b[0x03];
+    QTimer *m_cloudTimer;          // +0x13c (ff_batch11_mainwindow.cpp m_cloudTimer cloudProgressClose; 4B ptr splits former mw_pad02b tail, offsets unchanged)
+    bool m_appOpen;                // +0x140 (main_window.cpp/ff_batch11_mainwindow.cpp m_appOpen)
+    uint8_t mw_pad02b2[0x03];
     AppClient *m_appClient;        // +0x144
     OrcaServer *m_orcaServer;      // +0x148
-    bool m_orcaDownloading;        // +0x14c
-    uint8_t mw_pad02c[0x27];
+    bool m_orcaDownloading;        // +0x14c (= m_cloudCloseDelay ff_batch11_mainwindow.cpp cloudProgressClose strb)
+    bool m_cameraOpenDelay;        // +0x14d (cameraOpenDelay @0x457cc strb.w [r0,#0x14d], main_window.cpp/ff_batch11_mainwindow.cpp; splits former mw_pad02c head)
+    uint8_t mw_pad02c[0x02];
+    QTimer *m_facadeTimer;         // +0x150 (main_window.cpp/ff_batch11_mainwindow.cpp m_facadeTimer)
+    int m_facadeRetryCount;        // +0x154 (main_window.cpp/ff_batch11_mainwindow.cpp m_facadeRetryCount)
+    bool m_videoOpen;              // +0x158 (main_window.cpp/ff_batch11_mainwindow.cpp m_videoOpen)
+    uint8_t mw_pad02c2[0x03];
+    QString m_pushUrl;             // +0x15c (main_window.cpp/ff_batch11_mainwindow.cpp m_pushUrl; 4B slot, offsets unchanged)
+    QString m_streamAddr;          // +0x160 (AppClient::getStreamAddress @0x1b1d3c ldr [r3,#0x160]; main_window.cpp)
+    QString m_hlsStreamAddr;       // +0x164 (getHlsStreamAddress ldr [r3,#0x164]; main_window.cpp)
+    uint8_t mw_pad02d[0x0c];       // +0x168..+0x173 QMutex/ptr slots (m_ailiMutex/m_rtmpControl/m_rtmpMutex) unaccessed here keep pad
     pthread_mutex_t m_cameraMutex; // +0x174 (size 0x18)
     bool m_cameraOpBusy;           // +0x18c
     uint8_t mw_pad0b[0x0b];
     Ui::MainWindow *ui;            // +0x198
     MainWidget m_mainWidget;       // +0x19c (ff_batch11_mainwindow.cpp)
-    uint8_t mw_pad0c[0x09];
+    bool m_isError;                // +0x1a0 (main_window.cpp/ff_batch11_mainwindow.cpp m_isError)
+    uint8_t mw_pad0c0[0x03];
+    int m_errorCode;               // +0x1a4 (main_window.cpp/ff_batch11_mainwindow.cpp m_errorCode)
+    bool m_printStatus;            // +0x1a8 (main_window.cpp/ff_batch11_mainwindow.cpp m_printStatus)
     // +0x1a9 USB-inserted bool per stock slot_usbNotifyEvent
     // @0x557d4 ([this,#0x1a9] clear on remove / set on add);
     // read by MoreInfo::on_getCfg_clicked @0x8edc4 /
     // on_putCfg_clicked before /media cp. Canonical
     // main_window/ff_batch11 leave it as pad4a[0x01].
     bool m_usbInserted;            // +0x1a9 (MoreInfo /media-cp gate)
-    uint8_t mw_pad1[0x26];
-    bool m_fanRunInit;           // +0x1d0 (main_window.cpp m_fanRunInit; initFanRunInfo sets it)
+    bool m_cameraExist;            // +0x1aa (main_window.cpp/ff_batch11_mainwindow.cpp m_cameraExist; splits former mw_pad1 head, offsets unchanged)
+    uint8_t mw_pad1a[0x01];
+    HotPlug *m_hotPlug;            // +0x1ac (main_window.cpp/ff_batch11_mainwindow.cpp m_hotPlug)
+    WIFINAMESPACE::Wifi *m_wifi;   // +0x1b0 (WIFINAMESPACE::Wifi*; wifiApStop/wifiStaStop call sites, main_window.cpp)
+    int m_networkType;             // +0x1b4 (NetworkType enum in main_window.cpp; int slot here, same 4B)
+    int m_printBuildTime;          // +0x1b8 (main_window.cpp setPrintBuildTime)
+    int m_printTimeUsed;           // +0x1bc (main_window.cpp/ff_batch11_mainwindow.cpp)
+    uint8_t mw_pad1b[0x0c];
+    int m_readyKlipperFlag;        // +0x1cc (main_window.cpp/ff_batch11_mainwindow.cpp m_readyKlipperFlag)
+    bool m_fanRunInit;           // +0x1d0 (main_window.cpp m_fanRunInit; initFanRunInfo @0x44cbe strb.w [r0,#0x1d0])
     uint8_t mw_pad4[0x01];       // +0x1d1
-    bool m_opFilament;           // +0x1d2 (ff_batch11_mainwindow.cpp; setOperationFilament @0x465a8)
-    uint8_t mw_pad4a[0x99];      // +0x1d3..+0x26b (m_pageMutex @+0x26c follows)
+    bool m_opFilament;           // +0x1d2 (ff_batch11_mainwindow.cpp; setOperationFilament @0x465a8 strb.w [r0,#0x1d2])
+    uint8_t mw_pad4a[0x01];      // +0x1d3
+    int m_printerStatusManager;  // +0x1d4 (main_window.cpp int slot; PrinterStatusManager obj in ff_batch11_mainwindow.cpp getPrinterStatusManager @0x461e8 - int here keeps 4B head, offsets unchanged)
+    QString m_networkIp;           // +0x1d8 (mainClostHostpod @0x46204 QString assign [r4,#0x1d8]; main_window.cpp)
+    QTimer *m_timer;               // +0x1dc (stopRealPthread @0x44c98 ldr [r0,#0x1dc]; main_window.cpp)
+    int m_wifiFailCount;           // +0x1e0 (ff_batch11_mainwindow.cpp m_wifiFailCount)
+    bool m_wifiDisconnected;       // +0x1e4 (ff_batch11_mainwindow.cpp m_wifiDisconnected)
+    uint8_t mw_pad4b[0x03];
+    QString m_wifiSsid;            // +0x1e8 (ff_batch11_mainwindow.cpp m_wifiSsid)
+    uint8_t mw_pad4c[0x08];
+    pthread_t m_ntpThread;         // +0x1f4 (ff_batch11_mainwindow.cpp m_ntpThread)
+    bool m_ntpSyncStarted;         // +0x1f8 (ff_batch11_mainwindow.cpp)
+    uint8_t mw_pad4d[0x01];
+    bool m_wifiNoNetStatus;        // +0x1fa (ff_batch11_mainwindow.cpp m_wifiNoNetStatus)
+    uint8_t mw_pad4e[0x0d];        // +0x1fb..+0x207 (QMutex slot +0x1fc unaccessed here keep pad)
+    bool m_cameraStatus;           // +0x208 (ff_batch11_mainwindow.cpp m_cameraStatus)
+    uint8_t mw_pad4f[0x03];
+    uint8_t mw_pad4a2[0x60];       // +0x20c..+0x26b mutex block (m_netMutex..m_ipMutex.., unaccessed here keep pad; m_pageMutex @+0x26c follows)
     pthread_mutex_t m_pageMutex;   // +0x26c (main_window.cpp/ff_batch11_mainwindow.cpp;
                                    // guiderCompleteGoBuild @0x589bc +
                                    // showMainIcon lock it)
-    uint8_t mw_pad5[0x54];
+    int m_extruderType;            // +0x284 (ExtruderType enum in main_window.cpp setExtruderType; int slot here, same 4B)
+    uint8_t mw_pad5[0x30];         // +0x288..+0x2b7 mutex block (m_homeMutex/m_ledMutex unaccessed here keep pad)
+    bool m_openLed;                // +0x2b8 (main_window.cpp/ff_batch11_mainwindow.cpp m_openLed)
+    uint8_t mw_pad5b[0x17];
+    ServerListener *m_serverListener; // +0x2d0 (AppClient::doNimLogouted @0x1b99fc; main_window.cpp)
+    uint8_t mw_pad5c[0x04];        // +0x2d4..+0x2d7
     PolarClient *m_polarClient;    // +0x2d8
     QThread *m_polarThread;      // +0x2dc (ff_batch7_extra.cpp m_polarThread, startPolarCloud)
     FlashClient *m_flashClient;  // +0x2e0
+    UpdateManager *m_updateManager; // +0x2e4 (ff_batch11_dialogs.cpp m_updateManager; main_window.cpp)
+    int m_language;                // +0x2e8 (Language_Type enum in main_window.cpp; int slot here, same 4B)
 
     static MainWindow *instMainWindow;
     static const QMetaObject staticMetaObject;
@@ -1413,15 +1513,17 @@ class MoreInfo : public QDialog {
 public:
     Ui::MoreInfo *ui;            // +0x14
     SerialObject *m_serial;      // +0x18
-    uint8_t mi_pad0[0x01];
+    bool m_chamberFanOn;         // +0x1c (ff_batch11_moreinfo.cpp; on_chamberFan_clicked ldrb [r0,#0x1c])
     bool m_extruderHeaterFanOff; // +0x1d
     bool m_testPin;              // +0x1e (ff_batch11_moreinfo.cpp canonical bool block)
     bool m_filter0Fan;           // +0x1f
     bool m_filter1Fan;           // +0x20
     bool m_pcbFanOn;             // +0x21
-    uint8_t mi_pad2[0x01];
+    bool m_field22;              // +0x22 (ctor strb 0 @0x92f6a; unnamed in ff_batch11_moreinfo.cpp canonical block)
     bool m_xyStop;               // +0x23
     bool m_zStop;                // +0x24 (ff_batch11_moreinfo.cpp/flashforge_ui.cpp m_zStop)
+    uint8_t mi_pad2[0x03];         // +0x25..+0x27
+    int m_servoAngle;            // +0x28 (ff_batch11_moreinfo.cpp m_servoAngle on_servo_clicked)
 
     // Stock singleton _ZN8MoreInfo12instMoreInfoE @0x6a1934,
     // .bss sec26, 4B OBJECT (ff_batch7_extra.cpp canonical access).
@@ -1735,6 +1837,8 @@ bool buzzerPlay::stop()
 namespace WIFINAMESPACE {
 class Wifi {
 public:
+    void wifiApStop();
+    void wifiStaStop();
     std::string getConfigCountry();
     void writeCountryToConfig(const std::string &country);
 };
