@@ -1,5 +1,6 @@
-// TU layout (consolidated): -O0 -std=gnu++11 SDK cluster, bodies in
-// firmwareExe VA order grouped by original TU: ffsdk asyncEntryListThread
+// TU layout (consolidated): -O0 -std=gnu++11 SDK cluster; all decls
+// hoisted above bodies, bodies in firmwareExe VA order grouped by
+// original TU: ffsdk asyncEntryListThread
 // 0x002752c8, NetworkServer ctor/start/stop 0x00278f58..0x0027917c,
 // Utils::combine 0x0027b3a4, ZipImpl::fileTime 0x0027d5cc, then
 // CloudClient.cpp generateSnapshot 0x002c8464, then NetworkManager.cpp
@@ -161,6 +162,86 @@ public:
 void *asyncEntryListThread(void *arg);
 
 } // namespace ffsdk
+// ============================================================
+// Remaining declarations (hoisted; bodies below in VA order
+// grouped by original TU -- decl text unchanged.)
+// ============================================================
+
+extern "C" {
+void *curl_easy_init();
+int curl_easy_setopt(void *curl, int opt, ...);
+int curl_easy_perform(void *curl);
+void curl_easy_cleanup(void *curl);
+void free(void *ptr);
+}
+
+// Canonical CloudClient layout per ff_batch8_cloud_upserver.cpp
+// (verified there vs ctor/setter/getter disassembly; offsets
+// unchanged here): head +0x00..+0x157 typed below (m_netMgr/
+// m_baseUrl/m_printerInfo +0x00/+0x04/+0x08, mutexes/callbacks to
+// +0x140 m_connMutex), snapshot slots +0x158.. as before.
+// generateSnapshot touches only the snapshot slots, so spelling
+// the head with the canonical types (opaque PrinterInfo/Status
+// sizes 0x30/0x90, pthread_mutex_t 0x18) is layout-identical and
+// eliminates the raw head_storage_0x158 blob.
+class CloudClient {
+public:
+    void *m_netMgr;                        // +0x00 NetworkManager*
+    std::string m_baseUrl;                 // +0x04
+    uint8_t m_printerInfo[0x30];           // +0x08 PrinterInfo (12 strings/ints, ff_batch8_structs.cpp)
+    pthread_mutex_t m_infoMutex;           // +0x38
+    uint8_t m_status[0x90];                // +0x50 PrinterStatus (strings + StatusDetail 0x70)
+    pthread_mutex_t m_statusMutex;         // +0xe0
+    int m_interval;                        // +0xf8
+    pthread_mutex_t m_intervalMutex;       // +0xfc
+    void (*m_notifyCb)(void *, void *);    // +0x114 (StatusRsp* opaque here)
+    void *m_notifyCtx;                     // +0x118
+    pthread_mutex_t m_notifyMutex;         // +0x11c
+    bool m_connStatus;                     // +0x134
+    uint8_t align_135[3];                  // +0x135..0x137
+    void (*m_connCb)(void *);              // +0x138
+    void *m_connCtx;                       // +0x13c
+    pthread_mutex_t m_connMutex;           // +0x140
+    void (*m_snapCb)(void *, std::string &); // +0x158
+    void *m_snapCtx;                         // +0x15c
+    std::string m_snapshot;                  // +0x160
+    pthread_mutex_t m_snapMutex;             // +0x164
+
+    void updateSnapshot(const std::string &path);
+    int generateSnapshot();
+};
+
+
+// NetworkManager::get (@0x2cab78) loads 0x2caa81 (MOVW/MOVT at
+// 0x2cabea) as CURLOPT_WRITEFUNCTION (20011): that is
+// _ZN14NetworkManager17write_func_commonEPvjjS0_ (GLOBAL FUNC
+// @0x2caa80, 156B; defined in ff_batch8_ffsdk2.cpp), verified in
+// .symtab and by disassembly. The former free `onWriteData` extern
+// mangled to _Z11onWriteDataPvjjPSs, a symbol absent from firmwareExe
+// (the like-named _ZL11onWriteDataPvjjPSs @0x25d530, 32B, is a
+// different LOCAL function in ff_batch10_serial_free.cpp and is not
+// loaded here). No symbol "write_data_cb" exists.
+
+// Layout-compatible view of the std::string handed to onWriteData:
+// data=_M_dataplus._M_p, size=_M_string_length, cap=_M_allocated_capacity.
+// Stock get() zeroes only data/size ([r7,#16]/[#20] @0x2cab8a-0x2cab8e);
+// the capacity slot stays uninitialized. Preserved verbatim for byte-match.
+struct MemoryBuf {
+    char *data;
+    size_t size;
+    size_t cap;
+};
+
+class NetworkManager {
+public:
+    int m_timeout;
+    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
+    int get(const std::string &url, std::string &resp);
+};
+
+// ============================================================
+// Bodies in VA order (one block per original TU)
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x002752c8
 // SYMBOL: _ZN5ffsdk20asyncEntryListThreadEPv
@@ -270,50 +351,7 @@ int ffsdk::ZipImpl::fileTime(const std::string &filename, tm_zip_s &tmzip)
     return ret;
 }
 
-extern "C" {
-void *curl_easy_init();
-int curl_easy_setopt(void *curl, int opt, ...);
-int curl_easy_perform(void *curl);
-void curl_easy_cleanup(void *curl);
-void free(void *ptr);
-}
-
-// Canonical CloudClient layout per ff_batch8_cloud_upserver.cpp
-// (verified there vs ctor/setter/getter disassembly; offsets
-// unchanged here): head +0x00..+0x157 typed below (m_netMgr/
-// m_baseUrl/m_printerInfo +0x00/+0x04/+0x08, mutexes/callbacks to
-// +0x140 m_connMutex), snapshot slots +0x158.. as before.
-// generateSnapshot touches only the snapshot slots, so spelling
-// the head with the canonical types (opaque PrinterInfo/Status
-// sizes 0x30/0x90, pthread_mutex_t 0x18) is layout-identical and
-// eliminates the raw head_storage_0x158 blob.
-class CloudClient {
-public:
-    void *m_netMgr;                        // +0x00 NetworkManager*
-    std::string m_baseUrl;                 // +0x04
-    uint8_t m_printerInfo[0x30];           // +0x08 PrinterInfo (12 strings/ints, ff_batch8_structs.cpp)
-    pthread_mutex_t m_infoMutex;           // +0x38
-    uint8_t m_status[0x90];                // +0x50 PrinterStatus (strings + StatusDetail 0x70)
-    pthread_mutex_t m_statusMutex;         // +0xe0
-    int m_interval;                        // +0xf8
-    pthread_mutex_t m_intervalMutex;       // +0xfc
-    void (*m_notifyCb)(void *, void *);    // +0x114 (StatusRsp* opaque here)
-    void *m_notifyCtx;                     // +0x118
-    pthread_mutex_t m_notifyMutex;         // +0x11c
-    bool m_connStatus;                     // +0x134
-    uint8_t align_135[3];                  // +0x135..0x137
-    void (*m_connCb)(void *);              // +0x138
-    void *m_connCtx;                       // +0x13c
-    pthread_mutex_t m_connMutex;           // +0x140
-    void (*m_snapCb)(void *, std::string &); // +0x158
-    void *m_snapCtx;                         // +0x15c
-    std::string m_snapshot;                  // +0x160
-    pthread_mutex_t m_snapMutex;             // +0x164
-
-    void updateSnapshot(const std::string &path);
-    int generateSnapshot();
-};
-
+// --- CloudClient (CloudClient.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x002c8464
 // SYMBOL: _ZN11CloudClient16generateSnapshotEv
 int CloudClient::generateSnapshot()
@@ -338,33 +376,7 @@ int CloudClient::generateSnapshot()
     return 0;
 }
 
-// NetworkManager::get (@0x2cab78) loads 0x2caa81 (MOVW/MOVT at
-// 0x2cabea) as CURLOPT_WRITEFUNCTION (20011): that is
-// _ZN14NetworkManager17write_func_commonEPvjjS0_ (GLOBAL FUNC
-// @0x2caa80, 156B; defined in ff_batch8_ffsdk2.cpp), verified in
-// .symtab and by disassembly. The former free `onWriteData` extern
-// mangled to _Z11onWriteDataPvjjPSs, a symbol absent from firmwareExe
-// (the like-named _ZL11onWriteDataPvjjPSs @0x25d530, 32B, is a
-// different LOCAL function in ff_batch10_serial_free.cpp and is not
-// loaded here). No symbol "write_data_cb" exists.
-
-// Layout-compatible view of the std::string handed to onWriteData:
-// data=_M_dataplus._M_p, size=_M_string_length, cap=_M_allocated_capacity.
-// Stock get() zeroes only data/size ([r7,#16]/[#20] @0x2cab8a-0x2cab8e);
-// the capacity slot stays uninitialized. Preserved verbatim for byte-match.
-struct MemoryBuf {
-    char *data;
-    size_t size;
-    size_t cap;
-};
-
-class NetworkManager {
-public:
-    int m_timeout;
-    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
-    int get(const std::string &url, std::string &resp);
-};
-
+// --- NetworkManager (NetworkManager.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x002cab78
 // SYMBOL: _ZN14NetworkManager3getERKSsRSs
 int NetworkManager::get(const std::string &url, std::string &resp)

@@ -48,9 +48,11 @@ public:
     virtual ~QApplication();
 };
 
-// TU layout: single -O2 (-std=gnu++11) batch TU; bodies in VA order
-// grouped by owning class (MoreInfo cluster 0x0008ca3c..0x00090b0c,
-// Config 0x000ec878, UpdateManager, GlobalApplication, CameraFacade).
+// TU layout (consolidated): single -O2 (-std=gnu++11) batch TU; all
+// class decls hoisted above, bodies in VA order grouped by owning
+// class (MoreInfo cluster 0x0008ca3c..0x00090b0c, Config 0x000ec878,
+// UpdateManager 0x00152de0, GlobalApplication 0x001a9c20,
+// CameraFacade 0x00230e60). Decl/body text unchanged by hoist.
 // Original per-class TUs (firmwareExe .rodata source strings via
 // `rebrew source units`: ../source/UI/moreInfo.cpp,
 // ../source/config/Config.cpp, ../source/common/UpdateManager.cpp,
@@ -62,9 +64,9 @@ public:
 // rehome); bodies/flags unchanged.
 
 // ============================================================
-// Config decl hoisted: MoreInfo bodies call Config getters via
-// getConfigFile()->configFile(); body in VA order after MoreInfo
-// cluster (0x0008ca3c..0x00090b0c), see below.
+// Config decl (hoisted with all decls below): MoreInfo bodies call
+// Config getters via getConfigFile()->configFile(); body in VA
+// order after MoreInfo cluster (0x0008ca3c..0x00090b0c), see below.
 // ============================================================
 
 class Config {
@@ -94,6 +96,8 @@ public:
     bool getCameraVideoStatus();
     void setCameraVideoStatus(bool v);
 };
+
+
 
 // ============================================================
 // MoreInfo (moreInfo.cpp cluster)
@@ -199,6 +203,109 @@ public:
     void on_zStart_clicked();
 };
 
+// ============================================================
+// Remaining class declarations (hoisted; bodies below in
+// VA order grouped by owning class -- same layout as
+// ff_batch7_extra.cpp / ff_batch9_o0_sdk2.cpp: all decls above,
+// only ADDRESS/SYMBOL bodies follow. Decl text unchanged.)
+// ============================================================
+
+// --- UpdateManager (UpdateManager.cpp) ---
+namespace ffupserver {
+struct CheckParam {
+    uint8_t pad[0x3c];
+};
+struct PackageUpdateInfo {
+    uint8_t pad[0x18]; // canonical ff_batch10_o0_sdk2.cpp PackageUpdateInfo (0x18)
+};
+class UpdateServer {
+public:
+    int checkUpdate(const CheckParam &param, const std::function<void(const PackageUpdateInfo &)> &cb);
+};
+}
+
+// _ZTI13UpdateManager @0x3de018 base=_ZTI7QObject (0x6a14d8);
+// _ZTV13UpdateManager @0x3de028 slots meta/cast/call/D1/D0;
+// ctor @0x155a89 calls QObjectC2. QObject layout (vptr+0, d_ptr+4)
+// occupies head of pad0; member offsets unchanged.
+// Field names/types canonical per mqtt_update_mgr.cpp UpdateManager:
+// +0x6c is update_firmware_process m_process (set/getCurrentFirmware-
+// UpdateProcess lock m_processMutex at +0x70 @0x152d68/0x152d84),
+// +0x88..+0xd7 are m_progressMutex/+0xa0 m_checkMutex/+0xb8
+// m_infoMutex (pthread_mutex_t 0x18 each), +0xd0 m_checkTid,
+// +0xd4 m_checkStatus, +0xd5 m_stopFlag, +0xd8 m_progress (int),
+// +0xdc is ffupserver::UpdateServer m_updateServer. +0x30 CheckParam
+// slot has no named accessor in canonical TU (m_pkgUpdateInfo +0x14
+// there is a different member); kept.
+enum update_firmware_process { UPDATE_IDLE = 0 };
+class UpdateManager : public QObject {
+public:
+    uint8_t pad0[0x30 - 8];
+    ffupserver::CheckParam m_checkParam; // +0x30
+    update_firmware_process m_process;   // +0x6c (mqtt_update_mgr.cpp m_process)
+    pthread_mutex_t m_processMutex;      // +0x70 (24B -> +0x88; mqtt_update_mgr.cpp)
+    pthread_mutex_t m_progressMutex;     // +0x88 (24B -> +0xa0; mqtt_update_mgr.cpp)
+    pthread_mutex_t m_checkMutex;        // +0xa0 (24B -> +0xb8; mqtt_update_mgr.cpp)
+    pthread_mutex_t m_infoMutex;         // +0xb8 (24B -> +0xd0; mqtt_update_mgr.cpp)
+    pthread_t m_checkTid;                // +0xd0 (mqtt_update_mgr.cpp)
+    bool m_checkStatus;                  // +0xd4 (mqtt_update_mgr.cpp)
+    bool m_stopFlag;                     // +0xd5 (mqtt_update_mgr.cpp)
+    uint8_t pad_d6[0x02];                // +0xd6..+0xd7 (mqtt_update_mgr.cpp)
+    int m_progress;                      // +0xd8 (mqtt_update_mgr.cpp)
+    ffupserver::UpdateServer m_updateServer; // +0xdc (mqtt_update_mgr.cpp m_updateServer)
+
+    void onCheckUpdateCallback(const ffupserver::PackageUpdateInfo &info);
+    int checkUpdateFromUpdateSever();
+};
+
+// --- GlobalApplication (GlobalApplication.cpp) ---
+class GlobalApplication : public QApplication {
+public:
+    // QApplication stub above is empty (QObject 8B); m_timer at +0x08
+    // proves the +0x04 slot is inherited d_ptr (sibling TUs spell it
+    // m_dptr) -- not a new member: adding one shifts m_mutex to +0x10
+    // and breaks ctor @0x1a9c20 (verified). Keep offsets only.
+    QTimer *m_timer;        // +0x08 (new QTimer(0) in ctor below)
+    ffsdk::Mutex m_mutex;   // +0x0c
+
+    GlobalApplication(int &argc, char **argv);
+    virtual ~GlobalApplication();
+};
+
+// --- CameraFacade (CameraFacade.cpp) ---
+class CameraControl {
+public:
+    uint8_t pad[0xc8];
+    CameraControl();
+};
+
+class CameraFacade : public QObject {
+public:
+    // Evidenced slots per camera_ui.cpp: m_openMutex +0x20 (openCamera
+    // locks it @0x231324), m_runningMutex +0x68 (set/getCameraRunning
+    // @0x230f5c/0x230f7c). Remaining mutex slots (+0x08/+0x38/+0x50/+0x80)
+    // have no accessor in any TU; kept as opaque pads, not renames.
+    ffsdk::Mutex pad_mtx0;      // +0x08 (unnamed in any TU)
+    ffsdk::Mutex m_openMutex;   // +0x20 (camera_ui.cpp openCamera)
+    ffsdk::Mutex pad_mtx2;      // +0x38 (unnamed in any TU)
+    ffsdk::Mutex pad_mtx3;      // +0x50 (unnamed in any TU)
+    ffsdk::Mutex m_runningMutex; // +0x68 (camera_ui.cpp set/getCameraRunning)
+    ffsdk::Mutex pad_mtx5;      // +0x80 (unnamed in any TU)
+    bool m_cameraRunning;   // +0x98 (camera_ui.cpp m_cameraRunning)
+    uint8_t pad99[0x02];
+    bool m_flag9b;          // +0x9b
+    CameraControl *m_control; // +0x9c (camera_ui.cpp m_control)
+
+    CameraFacade();
+    virtual ~CameraFacade();
+    bool getCameraRunning();
+};
+
+// ============================================================
+// Bodies in VA order (one block per class cluster)
+// ============================================================
+
+// --- MoreInfo (moreInfo.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x0008ca3c
 // SYMBOL: _ZN8MoreInfo19updateEnvButtonTextEv
 void MoreInfo::updateEnvButtonText()
@@ -262,6 +369,8 @@ void MoreInfo::on_pidSave_clicked()
     sync();
 }
 
+
+// --- Config ---
 // ADDRESS: FIRMWAREEXE 0x000ec878
 // SYMBOL: _ZN6Config18initWebConsoleInfoEv
 void Config::initWebConsoleInfo()
@@ -295,53 +404,6 @@ void Config::initWebConsoleInfo()
 // UpdateManager::checkUpdateFromUpdateSever
 // ============================================================
 
-namespace ffupserver {
-struct CheckParam {
-    uint8_t pad[0x3c];
-};
-struct PackageUpdateInfo {
-    uint8_t pad[0x18]; // canonical ff_batch10_o0_sdk2.cpp PackageUpdateInfo (0x18)
-};
-class UpdateServer {
-public:
-    int checkUpdate(const CheckParam &param, const std::function<void(const PackageUpdateInfo &)> &cb);
-};
-}
-
-// _ZTI13UpdateManager @0x3de018 base=_ZTI7QObject (0x6a14d8);
-// _ZTV13UpdateManager @0x3de028 slots meta/cast/call/D1/D0;
-// ctor @0x155a89 calls QObjectC2. QObject layout (vptr+0, d_ptr+4)
-// occupies head of pad0; member offsets unchanged.
-// Field names/types canonical per mqtt_update_mgr.cpp UpdateManager:
-// +0x6c is update_firmware_process m_process (set/getCurrentFirmware-
-// UpdateProcess lock m_processMutex at +0x70 @0x152d68/0x152d84),
-// +0x88..+0xd7 are m_progressMutex/+0xa0 m_checkMutex/+0xb8
-// m_infoMutex (pthread_mutex_t 0x18 each), +0xd0 m_checkTid,
-// +0xd4 m_checkStatus, +0xd5 m_stopFlag, +0xd8 m_progress (int),
-// +0xdc is ffupserver::UpdateServer m_updateServer. +0x30 CheckParam
-// slot has no named accessor in canonical TU (m_pkgUpdateInfo +0x14
-// there is a different member); kept.
-enum update_firmware_process { UPDATE_IDLE = 0 };
-class UpdateManager : public QObject {
-public:
-    uint8_t pad0[0x30 - 8];
-    ffupserver::CheckParam m_checkParam; // +0x30
-    update_firmware_process m_process;   // +0x6c (mqtt_update_mgr.cpp m_process)
-    pthread_mutex_t m_processMutex;      // +0x70 (24B -> +0x88; mqtt_update_mgr.cpp)
-    pthread_mutex_t m_progressMutex;     // +0x88 (24B -> +0xa0; mqtt_update_mgr.cpp)
-    pthread_mutex_t m_checkMutex;        // +0xa0 (24B -> +0xb8; mqtt_update_mgr.cpp)
-    pthread_mutex_t m_infoMutex;         // +0xb8 (24B -> +0xd0; mqtt_update_mgr.cpp)
-    pthread_t m_checkTid;                // +0xd0 (mqtt_update_mgr.cpp)
-    bool m_checkStatus;                  // +0xd4 (mqtt_update_mgr.cpp)
-    bool m_stopFlag;                     // +0xd5 (mqtt_update_mgr.cpp)
-    uint8_t pad_d6[0x02];                // +0xd6..+0xd7 (mqtt_update_mgr.cpp)
-    int m_progress;                      // +0xd8 (mqtt_update_mgr.cpp)
-    ffupserver::UpdateServer m_updateServer; // +0xdc (mqtt_update_mgr.cpp m_updateServer)
-
-    void onCheckUpdateCallback(const ffupserver::PackageUpdateInfo &info);
-    int checkUpdateFromUpdateSever();
-};
-
 // ADDRESS: FIRMWAREEXE 0x00152de0
 // SYMBOL: _ZN13UpdateManager26checkUpdateFromUpdateSeverEv
 int UpdateManager::checkUpdateFromUpdateSever()
@@ -362,19 +424,6 @@ int UpdateManager::checkUpdateFromUpdateSever()
 // GlobalApplication::GlobalApplication
 // ============================================================
 
-class GlobalApplication : public QApplication {
-public:
-    // QApplication stub above is empty (QObject 8B); m_timer at +0x08
-    // proves the +0x04 slot is inherited d_ptr (sibling TUs spell it
-    // m_dptr) -- not a new member: adding one shifts m_mutex to +0x10
-    // and breaks ctor @0x1a9c20 (verified). Keep offsets only.
-    QTimer *m_timer;        // +0x08 (new QTimer(0) in ctor below)
-    ffsdk::Mutex m_mutex;   // +0x0c
-
-    GlobalApplication(int &argc, char **argv);
-    virtual ~GlobalApplication();
-};
-
 // ADDRESS: FIRMWAREEXE 0x001a9c20
 // SYMBOL: _ZN17GlobalApplicationC1ERiPPc
 GlobalApplication::GlobalApplication(int &argc, char **argv)
@@ -390,34 +439,6 @@ GlobalApplication::GlobalApplication(int &argc, char **argv)
 // ============================================================
 // CameraFacade::CameraFacade
 // ============================================================
-
-class CameraControl {
-public:
-    uint8_t pad[0xc8];
-    CameraControl();
-};
-
-class CameraFacade : public QObject {
-public:
-    // Evidenced slots per camera_ui.cpp: m_openMutex +0x20 (openCamera
-    // locks it @0x231324), m_runningMutex +0x68 (set/getCameraRunning
-    // @0x230f5c/0x230f7c). Remaining mutex slots (+0x08/+0x38/+0x50/+0x80)
-    // have no accessor in any TU; kept as opaque pads, not renames.
-    ffsdk::Mutex pad_mtx0;      // +0x08 (unnamed in any TU)
-    ffsdk::Mutex m_openMutex;   // +0x20 (camera_ui.cpp openCamera)
-    ffsdk::Mutex pad_mtx2;      // +0x38 (unnamed in any TU)
-    ffsdk::Mutex pad_mtx3;      // +0x50 (unnamed in any TU)
-    ffsdk::Mutex m_runningMutex; // +0x68 (camera_ui.cpp set/getCameraRunning)
-    ffsdk::Mutex pad_mtx5;      // +0x80 (unnamed in any TU)
-    bool m_cameraRunning;   // +0x98 (camera_ui.cpp m_cameraRunning)
-    uint8_t pad99[0x02];
-    bool m_flag9b;          // +0x9b
-    CameraControl *m_control; // +0x9c (camera_ui.cpp m_control)
-
-    CameraFacade();
-    virtual ~CameraFacade();
-    bool getCameraRunning();
-};
 
 // ADDRESS: FIRMWAREEXE 0x00230e60
 // SYMBOL: _ZN12CameraFacadeC1Ev
