@@ -205,8 +205,19 @@ public:
     void *d; // Qt 4.8.6 QMutexPrivate* (4B, sole member)
 };
 
-class QTimer {
+// Qt 4.8.6 qtimer.h:61 QTimer : public QObject (sizeof 0x18: QObject
+// 8B + id/inter/del + single/nulltimer bitfields @+0x14; ctor new(24)
+// @0xdd380/@0x10c11a in NetworkWifi/NetworkEth ctors). Canonical
+// spelling per polar_flash_client.cpp/machine_info.cpp; this TU
+// only stores QTimer* (+0x60/+0x18) and calls singleShot @0x79034,
+// so the base/members are codegen-neutral here (pointer size 4B).
+class QTimer : public QObject {
 public:
+    int id;    // +0x08
+    int inter; // +0x0c
+    int del;   // +0x10
+    unsigned int single : 1;    // +0x14 bit 0
+    unsigned int nulltimer : 1; // +0x14 bit 1
     static void singleShot(int msec, QObject *receiver, const char *member);
 };
 
@@ -709,12 +720,23 @@ public:
 
 GetConfigFile *getConfigFile();
 
-class SerialObject {
+// RTTI-verified bases (firmwareExe .rodata): _ZTI12SerialObject
+// @0x3d820c base word 0x6a14d8 = _ZTI7QObject; _ZTI10MainWindow
+// @0x3d47fc base word 0x6a12f8 = _ZTI11QMainWindow (cf.
+// include/classes/SerialObject.h/MainWindow.h, main_window.cpp).
+// Declaration-only here: Settings stores SerialObject* (+0x14) and
+// calls MainWindow::instMainWindow->openCamera() via direct bl
+// @0x51c28 (non-virtual, ldr [r4,#0] @0x75dec loads the singleton
+// global, no member offset), so bases change no codegen.
+class SerialObject : public QObject {
 public:
     void setCanPoweroff(bool can);
 };
 
-class MainWindow {
+class QMainWindow : public QWidget {
+};
+
+class MainWindow : public QMainWindow {
 public:
     void setPrinterStatus(bool busy, bool status);
     bool isCameraOpBusy();

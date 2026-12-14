@@ -385,11 +385,40 @@ public:
 };
 }
 
+// Canonical layout per ff_batch9_dtors_extra.cpp/ff_batch7_net.cpp
+// OrcaMulticast (verified vs ctor _ZN13OrcaMulticastC1ERKSstttttththS1_
+// @0x210d9c: strh @+0x10..0x1e, strb @+0x20/+0x21, byte 1 @+0x22,
+// Mutex(this+0x24), tid/fds zeroed +0x3c..+0x4c, m_status +0x50
+// getter ldr @0x20fed4). Was method-only (sizeof 1): this TU only
+// calls through OrcaMulticast* (+0x80), so spelling members is
+// codegen-neutral here (no member access / allocation in TU).
 class OrcaMulticast {
 public:
     enum ConnectStatus {
         STATUS_NONE = 0
     };
+    std::string m_printerName;    // +0x00
+    std::string s1;               // +0x04
+    std::string s2;               // +0x08
+    std::string s3;               // +0x0c
+    uint16_t m_u16_10;            // +0x10 (ctor strh @0x210ddc)
+    uint16_t m_mcastSock;         // +0x12 (mcastSock ldrh @0x215c60)
+    uint16_t m_bcastSock;         // +0x14 (bcastSock ldrh @0x212a66)
+    uint16_t m_u16_16;            // +0x16 (ctor strh @0x210df4)
+    uint16_t m_u16_18;            // +0x18 (ctor strh @0x210df8)
+    uint16_t m_u16_1a;            // +0x1a (ctor strh @0x210dfc)
+    uint16_t m_u16_1c;            // +0x1c (ctor strh @0x210dfe, dup arg)
+    uint16_t m_u16_1e;            // +0x1e (ctor strh @0x210e00, dup arg)
+    uint8_t m_connectMode;        // +0x20 (getConnectMode ldrb @0x20fe64)
+    uint8_t m_bindStatus;         // +0x21 (getBindStatus ldrb @0x20fe84)
+    uint8_t pad22[2];             // +0x22..+0x23 alignment to m_mutex
+    mutable ffsdk::Mutex m_mutex; // +0x24 (MutexLocker(this+0x24); 0x18 -> +0x3c)
+    pthread_t m_tid;              // +0x3c (stop: ldr @0x20ff48)
+    int m_fd1;                    // +0x40 (stop)
+    int m_fd2;                    // +0x44 (stop)
+    int m_fd3;                    // +0x48 (stop)
+    int m_fd4;                    // +0x4c (stop)
+    ConnectStatus m_status;       // +0x50 (status: ldr @0x20fed4)
     void setPrinterName(const std::string &name);
     void setStatus(ConnectStatus status);
     void setConnectMode(unsigned char mode);

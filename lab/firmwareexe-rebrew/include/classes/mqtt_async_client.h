@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_MQTT_ASYNC_CLIENT_H
 #define REBREW_SCAFFOLD_MQTT_ASYNC_CLIENT_H
 
+#include "mqtt_iasync_client.h"
+
 // Auto-scaffolded from ELF RTTI (_ZTIN4mqtt12async_clientE @ 0x0069e788,
 // 24B .data.rel.ro sec22, __si_class_type_info virt-base variant) &
 // vtable (_ZTVN4mqtt12async_clientE @ 0x0069e7a8, 332B sec22): virtual
@@ -9,9 +11,10 @@
 // is ill-formed C++; namespace form below names the same class.
 namespace mqtt {
 // Base mqtt::iasync_client defined in mqtt_iasync_client.h (sibling
-// scaffold, _ZTVN4mqtt13iasync_clientE @0x0069e680 164B); includer
-// must provide the complete base before this header, as with the
-// Qt-base scaffolds (e.g. FlashClient.h : QObject).
+// scaffold, _ZTVN4mqtt13iasync_clientE @0x0069e680 164B), included
+// above so this header is self-contained standalone (cf.
+// mqtt_subscribe_response.h including mqtt_server_response.h);
+// formerly the includer had to provide the complete base first.
 class async_client : virtual public iasync_client /* -0xa4 (164B) */ {
 public:
     // --- Discovered methods (.symtab) ---
