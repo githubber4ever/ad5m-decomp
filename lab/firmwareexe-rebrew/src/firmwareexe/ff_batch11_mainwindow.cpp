@@ -67,6 +67,7 @@ public:
     inline QDebug &operator<<(unsigned int t) { stream->ts << t; return maybeSpace(); }
     inline QDebug &operator<<(unsigned long t) { stream->ts << t; return maybeSpace(); }
     QDebug &operator<<(const char *t);
+    inline QDebug &operator<<(const QLatin1String &t) { stream->ts << QString::fromAscii(t.latin1()); return maybeSpace(); }
     inline QDebug &operator<<(const QString &t) { stream->ts << '\"' << t << '\"'; return maybeSpace(); }
 };
 
@@ -230,6 +231,7 @@ public:
     void setInternalFilter(bool enable);
     void setExternalFilter(bool enable);
     bool getLcdProtect();
+    bool getFlashCloudStatus();
 };
 
 class GetConfigFile {
@@ -397,6 +399,8 @@ public:
     void showNoNetwork();
     void showUserName(bool show);
     void showUserThum(bool show);
+    void clearUserThum();
+    void registerTimeOut();
 };
 
 class GuiderQrencode : public QWidget {
@@ -404,6 +408,7 @@ public:
     static GuiderQrencode *instGuiderQrencode;
     void showUserName(bool show);
     void showUserThum(bool show);
+    void registerTimeOut();
 };
 
 class Settings : public QDialog { // _ZTI8Settings base _ZTI7QDialog
@@ -454,6 +459,17 @@ public:
 class MachineInfo : public QDialog { // _ZTI11MachineInfo base _ZTI7QDialog
 public:
     static MachineInfo *instMachineInfo;
+    void updatePowerOff();
+};
+
+class FlashClient : public QObject {
+public:
+    void cloudRun();
+};
+
+class PrinterStatusManager {
+public:
+    int value;
 };
 
 class OneLableDialog : public QDialog { // _ZTI14OneLableDialog base _ZTI7QDialog
@@ -644,14 +660,19 @@ public:
     QMutex m_errorCodeMutex;        // +0xc8
     ffsdk::Mutex m_streamMutex;     // +0xcc (size 0x18 -> 0xe4)
     ffsdk::Mutex m_orcaMutex;       // +0xe4 (size 0x18 -> 0xfc)
-    uint8_t pad2b[0x44];
+    uint8_t pad2b[0x34];
+    int m_cloudRunFlag;             // +0x130 (cloudConnectedSuccessful)
+    uint8_t pad2b2[0x04];           // +0x134..+0x138
+    bool m_cloudProgressFlag;       // +0x138 (cloudProgressClose)
+    uint8_t pad2b3[0x03];           // +0x139..+0x13c
+    QTimer *m_cloudTimer;           // +0x13c (cloudProgressClose)
     bool m_appOpen;                 // +0x140
     uint8_t pad2c[0x03];
     AppClient *m_appClient;         // +0x144
     OrcaServer *m_orcaServer;       // +0x148
     // Split per canonical main_window.cpp: m_cameraOpenDelay @0x14d
     // (cameraOpenDelay @0x457cc strb.w [r0,#0x14d]); no access here.
-    uint8_t pad2d0[0x01];           // +0x14c
+    bool m_cloudCloseDelay;         // +0x14c (cloudProgressClose strb)
     bool m_cameraOpenDelay;         // +0x14d
     uint8_t pad2d1[0x02];           // +0x14e..+0x150
     QTimer *m_facadeTimer;          // +0x150
@@ -706,7 +727,7 @@ public:
     uint8_t pad6[0x01];             // +0x1d1
     bool m_opFilament;              // +0x1d2
     uint8_t pad6a[0x01];            // +0x1d3
-    int m_printerStatusManager;     // +0x1d4
+    PrinterStatusManager m_printerStatusManager;     // +0x1d4
     QString m_networkIp;            // +0x1d8
     QTimer *m_timer;                // +0x1dc
     int m_wifiFailCount;            // +0x1e0
@@ -743,7 +764,8 @@ public:
     // unaccessed in this TU.
     uint8_t pad9b[0x17];           // +0x2b9..+0x2d0
     ServerListener *m_serverListener; // +0x2d0
-    uint8_t pad9c[0x10];           // +0x2d4..+0x2e4
+    uint8_t pad9c[0x0c];           // +0x2d4..+0x2e0
+    FlashClient *m_flashClient;       // +0x2e0 (cloudConnectedSuccessful)
     UpdateManager *m_updateManager;   // +0x2e4
     Language_Type m_language;      // +0x2e8 (main_window.cpp)
 
@@ -818,6 +840,27 @@ public:
     void doDeviceCancelSlice();
     void doCloudSliceEnd();
     void doCloudSliceCompleted();
+    void readyKlipper();
+    void higherLcdDisplay();
+    void lowerLcdDisplay();
+    void doMemInfoMin();
+    void dropCaches();
+    void doMainFlashMachineInfo();
+    void doClearUserThum();
+    void delayNotifyWanBind();
+    void doMainNimLoginFailed();
+    void doRegTimeOut();
+    void doPintBuildToMain();
+    void doPrintPauseToMain();
+    void cloudConnectedSuccessful();
+    void cloudProgressClose();
+    void slot_disconnected();
+    void setPrinterStatusManager(PrinterStatusManager status);
+    void startPrinterOs();
+    void printerOSRegisterSuccessful();
+    void slot_connected();
+    void emitReadyKlipper();
+    void emitShowLcdProtect();
 };
 
 // initFanRunInfo (0x00044cb0) is bound in main_window.cpp; the duplicate
@@ -1380,11 +1423,11 @@ void MainWindow::slotWifiNoNet(bool noNet)
     updateStatusBarInfo();
 }
 
-// Anchorless (no toml row yet): VA 0x00057754, 236B,
-// symbol in firmwareExe .symtab _ZN10MainWindow15closeHomeWidgetEv
+// ADDRESS: FIRMWAREEXE 0x00057754
+// SYMBOL: _ZN10MainWindow15closeHomeWidgetEv
 void MainWindow::closeHomeWidget()
 {
-    qDebug() << __func__;
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
     if (Home::instHome) {
         ui->gridLayout->removeWidget(Home::instHome);
         Home::instHome->close();
@@ -1392,11 +1435,11 @@ void MainWindow::closeHomeWidget()
     }
 }
 
-// Anchorless (no toml row yet): VA 0x00057840, 256B,
-// symbol _ZN10MainWindow19closeFileListWidgetEv
+// ADDRESS: FIRMWAREEXE 0x00057840
+// SYMBOL: _ZN10MainWindow19closeFileListWidgetEv
 void MainWindow::closeFileListWidget()
 {
-    qDebug() << __func__;
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
     if (PreBuild::instPreBuild) {
         PreBuild::instPreBuild->close();
         PreBuild::instPreBuild = 0;
@@ -1485,11 +1528,11 @@ void MainWindow::closeFilamentWidget()
     }
 }
 
-// Anchorless (no toml row yet): VA 0x00057be8, 256B,
-// symbol _ZN10MainWindow15closeInfoWidgetEv
+// ADDRESS: FIRMWAREEXE 0x00057be8
+// SYMBOL: _ZN10MainWindow15closeInfoWidgetEv
 void MainWindow::closeInfoWidget()
 {
-    qDebug() << __func__;
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
     if (QrencodeApp::instQrencodeApp) {
         QrencodeApp::instQrencodeApp->close();
         QrencodeApp::instQrencodeApp = 0;
@@ -1698,3 +1741,187 @@ void MainWindow::doCloudSliceCompleted()
     setMainMachineStatus(Machine_Status_CloudLoading);
 }
 
+
+// ADDRESS: FIRMWAREEXE 0x00049674
+// SYMBOL: _ZN10MainWindow12readyKlipperEv
+void MainWindow::readyKlipper()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    emitReadyKlipper();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00049840
+// SYMBOL: _ZN10MainWindow15lowerLcdDisplayEv
+void MainWindow::lowerLcdDisplay()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    emitShowLcdProtect();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00049a4c
+// SYMBOL: _ZN10MainWindow16higherLcdDisplayEv
+void MainWindow::higherLcdDisplay()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000562bc
+// SYMBOL: _ZN10MainWindow12doMemInfoMinEv
+void MainWindow::doMemInfoMin()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__ << "memory is limit";
+}
+
+// ADDRESS: FIRMWAREEXE 0x00056390
+// SYMBOL: _ZN10MainWindow10dropCachesEv
+void MainWindow::dropCaches()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    system("echo 3 > /proc/sys/vm/drop_caches");
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004d6d0
+// SYMBOL: _ZN10MainWindow22doMainFlashMachineInfoEv
+void MainWindow::doMainFlashMachineInfo()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    if (MachineInfo::instMachineInfo) {
+        MachineInfo::instMachineInfo->updatePowerOff();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004d9d0
+// SYMBOL: _ZN10MainWindow15doClearUserThumEv
+void MainWindow::doClearUserThum()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << 1672;
+    if (QrencodeApp::instQrencodeApp) {
+        QrencodeApp::instQrencodeApp->clearUserThum();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004e04c
+// SYMBOL: _ZN10MainWindow18delayNotifyWanBindEv
+void MainWindow::delayNotifyWanBind()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    if (!m_appClient->getAppConnection()) {
+        if (m_appClient) {
+            m_appClient->appStartRegister();
+        }
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004e12c
+// SYMBOL: _ZN10MainWindow20doMainNimLoginFailedEv
+void MainWindow::doMainNimLoginFailed()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    if (m_appOpen) {
+        AppClient *client = m_appClient;
+        m_appOpen = false;
+        if (client) {
+            client->appStartRegister();
+        }
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004daa8
+// SYMBOL: _ZN10MainWindow12doRegTimeOutEv
+void MainWindow::doRegTimeOut()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    if (GuiderQrencode::instGuiderQrencode) {
+        GuiderQrencode::instGuiderQrencode->registerTimeOut();
+    }
+    if (QrencodeApp::instQrencodeApp) {
+        QrencodeApp::instQrencodeApp->registerTimeOut();
+    }
+    m_appOpen = false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005993c
+// SYMBOL: _ZN10MainWindow17doPintBuildToMainEv
+void MainWindow::doPintBuildToMain()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    m_fanRunInit = false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00059a0c
+// SYMBOL: _ZN10MainWindow18doPrintPauseToMainEv
+void MainWindow::doPrintPauseToMain()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    ui->btnCalibration->setEnabled(false);
+    m_fanRunInit = true;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005378c
+// SYMBOL: _ZN10MainWindow24cloudConnectedSuccessfulEv
+void MainWindow::cloudConnectedSuccessful()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    if (getConfigFile()->configFile()->getFlashCloudStatus()) {
+        m_flashClient->cloudRun();
+        m_cloudRunFlag = 1;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00053bfc
+// SYMBOL: _ZN10MainWindow18cloudProgressCloseEv
+void MainWindow::cloudProgressClose()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    m_cloudProgressFlag = false;
+    m_cloudCloseDelay = false;
+    if (CloudDownLoadProgress::instCloudDownLoadProgress) {
+        if (m_cloudTimer) {
+            m_cloudTimer->stop();
+        }
+        CloudDownLoadProgress::instCloudDownLoadProgress->close();
+        CloudDownLoadProgress::instCloudDownLoadProgress = 0;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00053cf4
+// SYMBOL: _ZN10MainWindow17slot_disconnectedEv
+void MainWindow::slot_disconnected()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    cloudProgressClose();
+    if (CloudTaskLoadingDialog::instCloudTaskLoadingDialog) {
+        CloudTaskLoadingDialog::instCloudTaskLoadingDialog->close();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00055d78
+// SYMBOL: _ZN10MainWindow23setPrinterStatusManagerE20PrinterStatusManager
+void MainWindow::setPrinterStatusManager(PrinterStatusManager status)
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    pthread_mutex_lock(&m_psMutex);
+    m_printerStatusManager = status;
+    pthread_mutex_unlock(&m_psMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00052580
+// SYMBOL: _ZN10MainWindow14startPrinterOsEv
+void MainWindow::startPrinterOs()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000536c4
+// SYMBOL: _ZN10MainWindow27printerOSRegisterSuccessfulEv
+void MainWindow::printerOSRegisterSuccessful()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00052648
+// SYMBOL: _ZN10MainWindow14slot_connectedEv
+void MainWindow::slot_connected()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+}
