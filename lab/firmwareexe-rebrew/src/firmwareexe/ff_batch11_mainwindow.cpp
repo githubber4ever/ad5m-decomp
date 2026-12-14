@@ -67,10 +67,10 @@ inline QDebug qCritical() { return QDebug(QtCriticalMsg); }
 
 // s_rodata_anchor_fn retained (measured): removing it shrinks
 // doReadyKlipper 220B->102B (RELOC->STUB @0x49764) -- GCC 4.9 uses
-// the used() __FUNCTION__ string anchor to keep the qDebug()/
-// __FUNCTION__ .rodata pool feeding that body. No .symtab symbol
+// the used() __func__ string anchor to keep the qDebug()/
+// __func__ .rodata pool feeding that body. No .symtab symbol
 // (grep 0); kept as codegen seed only, does not name binary data.
-static const char *__attribute__((used)) s_rodata_anchor_fn() { return __FUNCTION__; }
+static const char *__attribute__((used)) s_rodata_anchor_fn() { return __func__; }
 
 namespace ffsdk {
 
@@ -757,7 +757,7 @@ QString MainWindow::getPrintFileName()
 // SYMBOL: _ZN10MainWindow14doReadyKlipperEv
 void MainWindow::doReadyKlipper()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     m_readyKlipperFlag = 0;
     m_serial = SerialObject::getInstance("/tmp/printer", 202);
     QTimer::singleShot(1000, this, SLOT(checkSendCmd()));
@@ -767,7 +767,7 @@ void MainWindow::doReadyKlipper()
 // SYMBOL: _ZN10MainWindow14showLcdProtectEv
 void MainWindow::showLcdProtect()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     if (getConfigFile()->configFile()->getLcdProtect()) {
         if (!LcdProtect::instLcdProtect) {
             LcdProtect::instLcdProtect = new LcdProtect(this);
@@ -777,7 +777,7 @@ void MainWindow::showLcdProtect()
             QCoreApplication::processEvents();
         }
     } else {
-        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "lcd protect close";
+        qDebug() << "../source/mainWindow.cpp" << __func__ << "lcd protect close";
     }
 }
 
@@ -785,7 +785,7 @@ void MainWindow::showLcdProtect()
 // SYMBOL: _ZN10MainWindow18initFilamentDetectEv
 void MainWindow::initFilamentDetect()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     if (getConfigFile()->configFile()->getRightFilamentDetect()) {
         m_serial->setRightFilamentDetect(true);
     } else {
@@ -798,9 +798,9 @@ void MainWindow::initFilamentDetect()
 // SYMBOL: _ZN10MainWindow18initClearEthStatusEv
 void MainWindow::initClearEthStatus()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     if (ethInsertStatus()) {
-        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+        qDebug() << "../source/mainWindow.cpp" << __func__;
         system("killall udhcpc");
         system("ifconfig eth0 down");
         sleep(1);
@@ -817,7 +817,7 @@ void MainWindow::initClearEthStatus()
 void MainWindow::setErrorCode(QString code)
 {
     m_errorCodeMutex.lock();
-    qDebug() << __FUNCTION__ << "code: " << code;
+    qDebug() << __func__ << "code: " << code;
     m_errorCodeStr = code;
     m_errorCodeMutex.unlock();
 }
@@ -826,7 +826,7 @@ void MainWindow::setErrorCode(QString code)
 // SYMBOL: _ZN10MainWindow12startHotPlugEv
 void MainWindow::startHotPlug()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     m_hotPlug = new HotPlug(0);
     connect(m_hotPlug, SIGNAL(usbNotifyEvent(QString, dev_action_t, QString)),
             this, SLOT(slot_usbNotifyEvent(QString, dev_action_t, QString)));
@@ -841,7 +841,7 @@ void MainWindow::startHotPlug()
 // SYMBOL: _ZN10MainWindow16doChangeUserNameEv
 void MainWindow::doChangeUserName()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     if (m_appClient->getAppConnection()) {
         if (QrencodeApp::instQrencodeApp) {
             QrencodeApp::instQrencodeApp->showUserName(true);
@@ -850,7 +850,7 @@ void MainWindow::doChangeUserName()
             GuiderQrencode::instGuiderQrencode->showUserName(true);
         }
     } else {
-        qWarning() << "../source/mainWindow.cpp" << __FUNCTION__ << " disconnect appclient";
+        qWarning() << "../source/mainWindow.cpp" << __func__ << " disconnect appclient";
     }
 }
 
@@ -858,7 +858,7 @@ void MainWindow::doChangeUserName()
 // SYMBOL: _ZN10MainWindow16doChangeUserThumEv
 void MainWindow::doChangeUserThum()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     if (m_appClient->getAppConnection()) {
         if (QrencodeApp::instQrencodeApp) {
             QrencodeApp::instQrencodeApp->showUserThum(true);
@@ -867,7 +867,7 @@ void MainWindow::doChangeUserThum()
             GuiderQrencode::instGuiderQrencode->showUserThum(true);
         }
     } else {
-        qWarning() << "../source/mainWindow.cpp" << __FUNCTION__ << " disconnect appclient";
+        qWarning() << "../source/mainWindow.cpp" << __func__ << " disconnect appclient";
     }
 }
 
@@ -875,7 +875,7 @@ void MainWindow::doChangeUserThum()
 // SYMBOL: _ZN10MainWindow24startOrcaServerAlwayOpenEv
 void MainWindow::startOrcaServerAlwayOpen()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     m_orcaMutex.lock();
     if (m_orcaServer) {
         disconnect(m_orcaServer, SIGNAL(sig_cloudDownloadProgressShow(QString,QString,bool)),
@@ -903,7 +903,7 @@ void MainWindow::startOrcaServerAlwayOpen()
 // SYMBOL: _ZN10MainWindow18doMainNimConnectedEv
 void MainWindow::doMainNimConnected()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     m_appOpen = false;
     if (getConfigFile()->configFile()->getCheckAppFrist()) {
         getConfigFile()->configFile()->setCheckAppFrist(false);
@@ -914,7 +914,7 @@ void MainWindow::doMainNimConnected()
 // SYMBOL: _ZN10MainWindow14stopOrcaServerEv
 void MainWindow::stopOrcaServer()
 {
-    qDebug() << __FUNCTION__ << 1901;
+    qDebug() << __func__ << 1901;
     if (m_appClient) {
         m_appClient->appStartRegister();
     }
@@ -922,7 +922,7 @@ void MainWindow::stopOrcaServer()
     if (m_orcaServer) {
         m_orcaServer->setLanMode(lanMode);
     } else {
-        qDebug() << __FUNCTION__ << 1907 << " no m_orcaServer";
+        qDebug() << __func__ << 1907 << " no m_orcaServer";
     }
 }
 
@@ -939,7 +939,7 @@ void MainWindow::startNtpSyncAfterNetwork()
     pthread_attr_setstacksize(&attr, 1024 * 1024);
     pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
     if (pthread_create(&m_ntpThread, &attr, ntpSyncThread, this) != 0) {
-        qCritical() << __FUNCTION__ << 2115 << "create ntp sync pthread error";
+        qCritical() << __func__ << 2115 << "create ntp sync pthread error";
         m_ntpSyncStarted = false;
     }
     pthread_attr_destroy(&attr);
@@ -955,7 +955,7 @@ void MainWindow::openVideoStream()
     pthread_t pid = 0;
     size_t stacksize;
     if (pthread_create(&pid, &attr, facadeOpenStreamer, this) != 0) {
-        qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "create pthread error";
+        qCritical() << "../source/mainWindow.cpp" << __func__ << "create pthread error";
     }
     pthread_detach(pid);
     pthread_attr_getstacksize(&attr, &stacksize);
@@ -966,7 +966,7 @@ void MainWindow::openVideoStream()
 // SYMBOL: _ZN10MainWindow20slotFacadeOpenFinishEb
 void MainWindow::slotFacadeOpenFinish(bool isCnt)
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "isCnt: " << isCnt;
+    qDebug() << "../source/mainWindow.cpp" << __func__ << "isCnt: " << isCnt;
     m_facadeTimer->stop();
     m_facadeRetryCount = 0;
     if (isCnt && !m_facadeTimer->isActive()) {
@@ -978,7 +978,7 @@ void MainWindow::slotFacadeOpenFinish(bool isCnt)
 // SYMBOL: _ZN10MainWindow16closeVideoStreamEv
 void MainWindow::closeVideoStream()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     m_facadeTimer->stop();
     m_facadeRetryCount = 0;
     pthread_attr_t attr;
@@ -987,7 +987,7 @@ void MainWindow::closeVideoStream()
     pthread_t pid = 0;
     size_t stacksize;
     if (pthread_create(&pid, &attr, facadeStopStreamer, this) != 0) {
-        qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "create pthread error";
+        qCritical() << "../source/mainWindow.cpp" << __func__ << "create pthread error";
     }
     pthread_detach(pid);
     pthread_attr_getstacksize(&attr, &stacksize);
@@ -998,7 +998,7 @@ void MainWindow::closeVideoStream()
 // SYMBOL: _ZN10MainWindow19doMainAppDisconnectEv
 void MainWindow::doMainAppDisconnect()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "will closeVideoStream. m_videoOpen: " << m_videoOpen;
+    qDebug() << "../source/mainWindow.cpp" << __func__ << "will closeVideoStream. m_videoOpen: " << m_videoOpen;
     if (m_videoOpen) {
         closeVideoStream();
     }
@@ -1022,9 +1022,9 @@ void MainWindow::doMainAppDisconnect()
 void MainWindow::doFacadeStopStreamer()
 {
     m_streamMutex.lock();
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << " start";
+    qDebug() << "../source/mainWindow.cpp" << __func__ << " start";
     if (!m_videoOpen) {
-        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "m_videoOpen: " << m_videoOpen << " will return";
+        qDebug() << "../source/mainWindow.cpp" << __func__ << "m_videoOpen: " << m_videoOpen << " will return";
         m_streamMutex.unlock();
         return;
     }
@@ -1041,7 +1041,7 @@ void MainWindow::doFacadeStopStreamer()
     }
     system("echo 3 > /proc/sys/vm/drop_caches");
     sleep(2);
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << " end";
+    qDebug() << "../source/mainWindow.cpp" << __func__ << " end";
     m_streamMutex.unlock();
 }
 
@@ -1049,14 +1049,14 @@ void MainWindow::doFacadeStopStreamer()
 // SYMBOL: _ZN10MainWindow19doCameraErrorReopenEv
 void MainWindow::doCameraErrorReopen()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     pthread_attr_t attr;
     pthread_attr_init(&attr);
     pthread_attr_setstacksize(&attr, 2 * 1024 * 1024);
     pthread_t pid = 0;
     size_t stacksize;
     if (pthread_create(&pid, &attr, cameraHappendError, this) != 0) {
-        qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "create pthread error";
+        qCritical() << "../source/mainWindow.cpp" << __func__ << "create pthread error";
     }
     pthread_detach(pid);
     pthread_attr_getstacksize(&attr, &stacksize);
@@ -1067,7 +1067,7 @@ void MainWindow::doCameraErrorReopen()
 // SYMBOL: _ZN10MainWindow17doSetCameraStatusEb
 void MainWindow::doSetCameraStatus(bool status)
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     m_cameraStatus = status;
     getConfigFile()->configFile()->setCameraStatus(status);
     if (Settings::instSettings) {
@@ -1080,7 +1080,7 @@ void MainWindow::doSetCameraStatus(bool status)
 void MainWindow::doCloseCameraSync()
 {
     bool isRunning = ffsdk::Singleton<CameraFacade>::instance()->getCameraRunning();
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "isRunning:" << isRunning;
+    qDebug() << "../source/mainWindow.cpp" << __func__ << "isRunning:" << isRunning;
     if (!isRunning) {
         return;
     }
@@ -1093,7 +1093,7 @@ void MainWindow::doCloseCameraSync()
 // SYMBOL: _ZN10MainWindow15startConnectEthEv
 void MainWindow::startConnectEth()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     m_wifiFailCount = 0;
     QProcess::startDetached("udhcpc -i eth0 -p /var/run/udhcpc.pid");
     connectEthSuccess();
@@ -1123,7 +1123,7 @@ void MainWindow::clearAgoState()
         UncompressDialog::instUncompressDialog->hide();
         UncompressDialog::instUncompressDialog->close();
         UncompressDialog::instUncompressDialog = 0;
-        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "UncompressDialog::instUncompressDialog will close";
+        qDebug() << "../source/mainWindow.cpp" << __func__ << "UncompressDialog::instUncompressDialog will close";
     }
 }
 
@@ -1140,14 +1140,14 @@ void MainWindow::slot_cameraNotifyEvent(dev_action_t action)
     if (Settings::instSettings) {
         Settings::instSettings->updateCameraPage(m_cameraExist);
     }
-    qDebug() << __FUNCTION__ << "m_cameraExist: " << m_cameraExist;
+    qDebug() << __func__ << "m_cameraExist: " << m_cameraExist;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00055c80
 // SYMBOL: _ZN10MainWindow7initLedEv
 void MainWindow::initLed()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     setOpenLed(true);
     m_serial->sendGcodeCmd("SET_LED LED=chamber_led WHITE=1", true, APIType_0, false, false);
 }
@@ -1156,10 +1156,10 @@ void MainWindow::initLed()
 // SYMBOL: _ZN10MainWindow12startPthreadEv
 void MainWindow::startPthread()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     pthread_t pid = 0;
     if (pthread_create(&pid, 0, pthreadUpdateMainwindow, this) != 0) {
-        qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "create pthread error";
+        qCritical() << "../source/mainWindow.cpp" << __func__ << "create pthread error";
     }
     pthread_detach(pid);
 }
@@ -1179,11 +1179,11 @@ void MainWindow::createPrintVideo(QString file)
     pthread_attr_init(&attr);
     pthread_attr_setstacksize(&attr, 8 * 1024 * 1024);
     if (pthread_create(&pid, &attr, threadSnapShotVideo, this) != 0) {
-        qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "create pthread error";
+        qCritical() << "../source/mainWindow.cpp" << __func__ << "create pthread error";
     }
     pthread_attr_getstacksize(&attr, &stacksize);
     pthread_attr_destroy(&attr);
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "pthread size: " << stacksize;
+    qDebug() << "../source/mainWindow.cpp" << __func__ << "pthread size: " << stacksize;
     pthread_detach(pid);
 }
 
@@ -1192,7 +1192,7 @@ void MainWindow::createPrintVideo(QString file)
 void MainWindow::slotWifiNoNet(bool noNet)
 {
     setWifiNoNetStatus(noNet);
-    qDebug() << __FUNCTION__ << 1305 << "noNet:" << noNet;
+    qDebug() << __func__ << 1305 << "noNet:" << noNet;
     updateStatusBarInfo();
 }
 
@@ -1200,7 +1200,7 @@ void MainWindow::slotWifiNoNet(bool noNet)
 // SYMBOL: _ZN10MainWindow19closeSettingsWidgetEv
 void MainWindow::closeSettingsWidget()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     if (NetworkWifi::instNetworkWifi) {
         NetworkWifi::instNetworkWifi->close();
         NetworkWifi::instNetworkWifi = 0;
@@ -1246,14 +1246,14 @@ void MainWindow::closeSettingsWidget()
         Settings::instSettings->close();
         Settings::instSettings = 0;
     }
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "end";
+    qDebug() << "../source/mainWindow.cpp" << __func__ << "end";
 }
 
 // ADDRESS: FIRMWAREEXE 0x00057b0c
 // SYMBOL: _ZN10MainWindow19closeFilamentWidgetEv
 void MainWindow::closeFilamentWidget()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     if (LoadFilament::instLoadFilament) {
         LoadFilament::instLoadFilament->close();
         LoadFilament::instLoadFilament = 0;
@@ -1277,7 +1277,7 @@ void MainWindow::closeFilamentWidget()
 // SYMBOL: _ZN10MainWindow14showMainwindowEv
 void MainWindow::showMainwindow()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     pthread_mutex_lock(&m_pageMutex);
     ui->mainWidget->show();
     ui->guiderWidget->hide();
@@ -1310,7 +1310,7 @@ void MainWindow::guiderCompleteGoMain()
 // SYMBOL: _ZN10MainWindow10doShowHomeEv
 void MainWindow::doShowHome()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     pthread_mutex_lock(&m_pageMutex);
     ui->btnCalibration->setEnabled(false);
     ui->btnFilament->setEnabled(true);
@@ -1337,7 +1337,7 @@ void MainWindow::doShowHome()
 // SYMBOL: _ZN10MainWindow22setEnableWhenWaitMovieEbbbbbb
 void MainWindow::setEnableWhenWaitMovie(bool b1, bool b2, bool b3, bool b4, bool b5, bool b6)
 {
-    qDebug() << __FUNCTION__ << b1 << b2 << b3 << b4 << b5 << b6;
+    qDebug() << __func__ << b1 << b2 << b3 << b4 << b5 << b6;
     ui->btnHome->setEnabled(b1);
     ui->btnBuild->setEnabled(b2);
     ui->btnSettings->setEnabled(b3);
@@ -1350,7 +1350,7 @@ void MainWindow::setEnableWhenWaitMovie(bool b1, bool b2, bool b3, bool b4, bool
 // SYMBOL: _ZN10MainWindow21closeCloudSliceWidgetEv
 void MainWindow::closeCloudSliceWidget()
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     if (CloudSliceQueueDialog::instCloudSliceQueueDialog) {
         CloudSliceQueueDialog::instCloudSliceQueueDialog->close();
         CloudSliceQueueDialog::instCloudSliceQueueDialog = 0;
@@ -1383,7 +1383,7 @@ void MainWindow::guiderPrintWidget()
 // SYMBOL: _ZN10MainWindow23uncompressFinishedPrintE7QStringbbi
 void MainWindow::uncompressFinishedPrint(QString file, bool b1, bool b2, int idx)
 {
-    qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qDebug() << "../source/mainWindow.cpp" << __func__;
     clearAgoState();
     showPrintWidget(file, b1, b2, idx);
 }
@@ -1392,7 +1392,7 @@ void MainWindow::uncompressFinishedPrint(QString file, bool b1, bool b2, int idx
 // SYMBOL: _ZN10MainWindow23doCloudSliceQueueUpdateEi
 void MainWindow::doCloudSliceQueueUpdate(int num)
 {
-    qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "queueNumber:" << num;
+    qCritical() << "../source/mainWindow.cpp" << __func__ << "queueNumber:" << num;
     if (CloudSliceQueueDialog::instCloudSliceQueueDialog) {
         CloudSliceQueueDialog::instCloudSliceQueueDialog->setQueueNumber(num);
     }
@@ -1402,7 +1402,7 @@ void MainWindow::doCloudSliceQueueUpdate(int num)
 // SYMBOL: _ZN10MainWindow26doCloudSliceProgressUpdateEi
 void MainWindow::doCloudSliceProgressUpdate(int progress)
 {
-    qCritical() << "../source/mainWindow.cpp" << __FUNCTION__ << "progress:" << progress;
+    qCritical() << "../source/mainWindow.cpp" << __func__ << "progress:" << progress;
     if (CloudSliceProgressDialog::instCloudSliceProgressDialog) {
         CloudSliceProgressDialog::instCloudSliceProgressDialog->setProgressValue(progress);
     }
@@ -1412,7 +1412,7 @@ void MainWindow::doCloudSliceProgressUpdate(int progress)
 // SYMBOL: _ZN10MainWindow19doDeviceCancelSliceEv
 void MainWindow::doDeviceCancelSlice()
 {
-    qCritical() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qCritical() << "../source/mainWindow.cpp" << __func__;
     if (m_appClient) {
         m_appClient->doDeviceSliceCancel();
     }
@@ -1432,7 +1432,7 @@ void MainWindow::doDeviceCancelSlice()
 // SYMBOL: _ZN10MainWindow15doCloudSliceEndEv
 void MainWindow::doCloudSliceEnd()
 {
-    qCritical() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qCritical() << "../source/mainWindow.cpp" << __func__;
     if (CloudSliceQueueDialog::instCloudSliceQueueDialog) {
         CloudSliceQueueDialog::instCloudSliceQueueDialog->close();
         CloudSliceQueueDialog::instCloudSliceQueueDialog = 0;
@@ -1453,7 +1453,7 @@ void MainWindow::doCloudSliceEnd()
 // SYMBOL: _ZN10MainWindow21doCloudSliceCompletedEv
 void MainWindow::doCloudSliceCompleted()
 {
-    qCritical() << "../source/mainWindow.cpp" << __FUNCTION__;
+    qCritical() << "../source/mainWindow.cpp" << __func__;
     if (CloudSliceQueueDialog::instCloudSliceQueueDialog) {
         CloudSliceQueueDialog::instCloudSliceQueueDialog->close();
         CloudSliceQueueDialog::instCloudSliceQueueDialog = 0;
