@@ -24,14 +24,16 @@
 // rehome of the 11 rows, not a plain move (destination out of scope
 // here), so keep split and do not duplicate definitions.
 // Whole-file test compiles this TU once per stored-cflags group; the
-// unbound move-assignment anchor (0x0037b1d8) has no stored flags, so
-// its group falls back to project defaults (gnu++98). C++11-only
-// syntax below is guarded: under canonical -std=gnu++11 every bound
-// row takes the C++11 branch unchanged, while the default-std compile
-// still parses (unbound row is SKIP there: no SIZE). Do not remove
-// the guards without binding 0x0037b1d8 in rebrew-functions.toml.
+// properties move-assignment anchor (0x0037b1d8) carries stored
+// -O2 -std=gnu++11 -fno-exceptions flags in rebrew-functions.toml
+// (anchor-only row: no file/kind/name binding, verified RELOC via
+// this file's test). C++11-only syntax below is still guarded
+// (#if __cplusplus >= 201103L): under canonical -std=gnu++11 every
+// row takes the C++11 branch unchanged, while a default-std
+// (gnu++98) fallback compile of this TU still parses. Do not remove
+// the guards without re-checking that fallback compile.
 // Consolidation re-verified 2026-12-14: definitions are
-// VA-ordered by class section with the unbound properties
+// VA-ordered by class section with the properties
 // move-assignment @0x0037b1d8 between create_options and
 // ssl_options; duplicate 0x00379308 anchor is the gnu++98
 // parse fallback below (mutually exclusive #if branches).

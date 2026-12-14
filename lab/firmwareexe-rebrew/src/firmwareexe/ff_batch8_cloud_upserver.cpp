@@ -17,10 +17,12 @@
 // splitting this file into cloudclient.cpp/ffupserver.cpp needs `rebrew source
 // rehome`, which refuses C++ method names (see ff_batch8_singletons.cpp
 // header), so keep bindings here; do not merge -O2 rows in.
-// Consolidation re-verified 2026-12-14: toml also binds
-// CameraFacade::qt_static_metacall @0x002715f4 to this file (stale;
-// no definition/anchor here, VA sits in the ffsdk -O0 cluster
-// 0x002723f0-, not 0x002c738c-), and ffupserver namespace reopen
+// Consolidation re-verified 2026-12-14: CameraFacade::
+// qt_static_metacall @0x002715f4 binds in ff_batch8_app_helpers.cpp
+// (VA sits in the ffsdk -O0 cluster 0x002723f0-, not 0x002c738c-;
+// its .verification block renders under this file's heading in the
+// toml, but the row's `file` binding is ff_batch8_app_helpers.cpp),
+// and ffupserver namespace reopen
 // at 0x002cdfc4 is load-bearing: rebrew anchor parser requires
 // qualified ffupserver:: definitions (unqualified in-namespace
 // form is skipped, cf. ffsdk.cpp compareFileInfo). VA-ordered,
