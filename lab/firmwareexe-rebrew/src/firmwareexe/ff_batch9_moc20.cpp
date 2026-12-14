@@ -141,6 +141,9 @@ public:
     int m_retryCount;       // +0x24
     int m_elapsedSec;       // +0x28
     bool m_isIdle;          // +0x2c
+    // +0x2d..+0x33 pad: no store/load evidenced in ctor
+    // @0x18e695 or doLoadProgress @0x18debc (canonical TU keeps
+    // same pad); alignment to m_state +0x34 only, no name invented.
     uint8_t pad_2d[0x34 - 0x2d];
     int m_state;            // +0x34
     int m_stateCountdown;   // +0x38

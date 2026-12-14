@@ -2,9 +2,27 @@
 #define REBREW_SCAFFOLD_FILAMENT_H
 
 #include <QtGui/QDialog>
+#include <QtGui/QGridLayout>
+#include <QtGui/QToolButton>
+#include <QtGui/QWidget>
 
+// Ui_Filament::setupUi @0x8c3bc (1644B) stores widget/
+// extruderWidget/gridLayoutWidget/gridLayout/widget_2/clear/
+// load/unload at +0x00..+0x1c (str [r4,#off] before setObjectName).
+// Ctors: QWidget PLT 0x313e8 (widget/extruderWidget/gridLayoutWidget/
+// widget_2), QGridLayout PLT 0x31820 (gridLayout), QToolButton PLT
+// 0x2efc8 (clear/load/unload, cf. ff_batch7_ui.cpp). All 4B pointers.
 namespace Ui {
-struct Filament;
+struct Filament {
+    QWidget *widget;           // +0x00 "widget"
+    QWidget *extruderWidget;   // +0x04 "extruderWidget"
+    QWidget *gridLayoutWidget; // +0x08 "gridLayoutWidget"
+    QGridLayout *gridLayout;   // +0x0c "gridLayout"
+    QWidget *widget_2;         // +0x10 "widget_2"
+    QToolButton *clear;        // +0x14 "clear"
+    QToolButton *load;         // +0x18 "load"
+    QToolButton *unload;       // +0x1c "unload"
+};
 }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d60f8) & vtable (_ZTV @ 0x003d6108)

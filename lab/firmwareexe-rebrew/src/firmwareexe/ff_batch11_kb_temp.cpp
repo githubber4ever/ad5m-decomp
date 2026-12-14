@@ -1538,15 +1538,44 @@ void SetTempDialog::on_numberClear_released()
 }
 
 // ===== customTemp.cpp (CustomTemp::* 0x17d094..0x17d8a0) =====
-// Ui::CustomTemp partial: label +0x18, numberClear +0x50
-// (on_numberClear_* ldr [ui,#0x50]).
+// Ui::CustomTemp full layout per Ui_CustomTemp::setupUi @0x17e310
+// (4684B, 21 stores str [r4,#off] before setObjectName):
+// widget/title/ok/label/decrease/increase/temp/cancel/
+// widgetNumber/number1...number9/number0/numberDelete/numberClear
+// at +0x00..+0x50. Binary on_decrease_clicked @0x17d094 loads
+// [ui,#0x18], the "temp" QLabel slot (ctor PLT 0x30cd8); the
+// +0x0c "label" slot is a second QLabel. This TU's bodies
+// historically named the +0x18 slot `label` (all accesses go
+// through it); keep that name at its binary offset +0x18 so
+// codegen is unchanged, and expose the full slot list so the
+// pads are gone. QPushButton ctor PLT 0x2efc8 for ok/decrease/
+// increase/cancel/number* (cf. ff_batch7_ui.cpp QToolButton
+// note: same PLT stub, distinct Qt type QPushButton here per
+// appendDigit/on_number* setText-free button slots).
 namespace Ui {
 class CustomTemp {
 public:
-    uint8_t pad0[0x18];
-    QLabel *label;             // +0x18
-    uint8_t pad1[0x50 - 0x1c];
-    QPushButton *numberClear;  // +0x50
+    QWidget *widget;           // +0x00 "widget"
+    QLabel *title;             // +0x04 "title"
+    QPushButton *ok;           // +0x08 "ok"
+    QLabel *label_0c;          // +0x0c "label" (setupUi display slot)
+    QPushButton *decrease;     // +0x10 "decrease"
+    QPushButton *increase;     // +0x14 "increase" (0x3b0004)
+    QLabel *label;             // +0x18 "temp" (slot bodies' label)
+    QPushButton *cancel;       // +0x1c "cancel"
+    QWidget *widgetNumber;     // +0x20 "widgetNumber"
+    QPushButton *number1;      // +0x24 "number1"
+    QPushButton *number2;      // +0x28 "number2"
+    QPushButton *number3;      // +0x2c "number3"
+    QPushButton *number6;      // +0x30 "number6"
+    QPushButton *number4;      // +0x34 "number4"
+    QPushButton *number5;      // +0x38 "number5"
+    QPushButton *number9;      // +0x3c "number9"
+    QPushButton *number7;      // +0x40 "number7"
+    QPushButton *number8;      // +0x44 "number8"
+    QPushButton *number0;      // +0x48 "number0"
+    QPushButton *numberDelete; // +0x4c "numberDelete"
+    QPushButton *numberClear;  // +0x50 "numberClear"
 };
 }
 

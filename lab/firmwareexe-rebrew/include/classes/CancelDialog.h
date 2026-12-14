@@ -3,6 +3,9 @@
 
 #include <QtCore/QString>
 #include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QToolButton>
+#include <QtGui/QWidget>
 
 enum Icon_Type {
     Icon_Type_0 = 0,
@@ -10,8 +13,23 @@ enum Icon_Type {
     Icon_Type_2 = 2
 };
 
+// Ui_CancelDialog::setupUi @0x254470 (2206B) allocates 20B and
+// stores widget/title/close/label/icon at +0x00..+0x10 (str
+// [r4,#0/4/8/0xc/0x10] before setObjectName); setLabelText
+// @0x253c08 loads [ui,#0x10] icon and [ui,#0xc] label through
+// vptr+0x34 (QWidget::setVisible slot). Ctors: widget/title/label/
+// icon share QLabel-family ctor PLT 0x30cd8 (title/label/icon) vs
+// QWidget ctor PLT 0x313e8 (widget); close shares QToolButton ctor
+// PLT 0x2efc8 with ff_batch7_ui.cpp UiMaintenanceDialog QToolButton
+// slot. All slots are 4B pointers.
 namespace Ui {
-struct CancelDialog;
+struct CancelDialog {
+    QWidget *widget;     // +0x00 "widget"
+    QLabel *title;       // +0x04 "title" (0x398a84)
+    QToolButton *close;  // +0x08 "close" (0x39c19c)
+    QLabel *label;       // +0x0c "label" ([ui,#0xc] setLabelText)
+    QLabel *icon;        // +0x10 "icon" ([ui,#0x10] setLabelText)
+};
 }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e766c) & vtable (_ZTV @ 0x003e7678)

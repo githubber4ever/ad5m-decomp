@@ -893,13 +893,17 @@ public:
     void requestRefreshNow();
 };
 
+class AppNetworkManager; // HttpCmdManager::m_net canonical pointer type (ff_batch10_net_cloud.cpp)
+
 class HttpCmdManager : public QObject {
 public:
     static const QMetaObject staticMetaObject; // _ZN14HttpCmdManager16staticMetaObjectE @0x3e4cb0 16B .rodata, super _ZN7QObject16staticMetaObjectE; _ZTI14HttpCmdManager base _ZTI7QObject
     // Canonical layout (ff_batch10_net_cloud.cpp HttpCmdManager):
-    // AckItem (5 std::string ackMsg args) m_acks +0x18, m_s24/m_s28/
-    // m_s2c strings +0x24..+0x2c, trailing m_u30/m_u38/m_u40/m_u48/
-    // m_net +0x30..+0x50 (widths canonical; no evidenced names).
+    // AckItem (5 std::string ackMsg args) m_acks +0x18, request
+    // strings m_baseUrl/m_authToken/m_clientId +0x24..+0x2c
+    // (start() @0x1dada4 stores args there; "baseUrl="/"authToken="/
+    // "clientId=" labels per ff_batch11_serial_app.cpp), trailing
+    // m_cmdLastMsgId/m_u38/m_u40/m_u48/m_net +0x30..+0x50.
     // Only stop() used here; decltype-only tail keeps sizeof canonical.
     struct AckItem {
         std::string a;
@@ -916,14 +920,14 @@ public:
     uint8_t pad1[0x14 - 0x11];
     QMutex m_mutex;         // +0x14 (4B stub QMutex)
     std::vector<AckItem> m_acks; // +0x18 (size 0x0c -> 0x24)
-    std::string m_s24; // +0x24
-    std::string m_s28; // +0x28
-    std::string m_s2c; // +0x2c
-    uint64_t m_u30;    // +0x30
-    uint32_t m_u38;    // +0x38
-    uint64_t m_u40;    // +0x40
-    uint64_t m_u48;    // +0x48
-    void *m_net;       // +0x50 (AppNetworkManager* canonical, pointer-only here)
+    std::string m_baseUrl;   // +0x24 (start() arg1; canonical ff_batch10_net_cloud.cpp)
+    std::string m_authToken; // +0x28 (arg2; updateAuthToken target)
+    std::string m_clientId;  // +0x2c (arg3)
+    uint64_t m_cmdLastMsgId; // +0x30 (start() arg4 strd [this,#0x30] @0x1daf38)
+    uint32_t m_u38;          // +0x38 (no evidenced name)
+    uint64_t m_u40;          // +0x40 (no evidenced name)
+    uint64_t m_u48;          // +0x48 (no evidenced name)
+    AppNetworkManager *m_net; // +0x50 (canonical type; forward-declared pointer)
     void stop();
 };
 

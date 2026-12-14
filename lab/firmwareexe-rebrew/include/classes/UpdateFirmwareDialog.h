@@ -3,18 +3,29 @@
 
 #include <QtCore/QString>
 #include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QTextEdit>
+#include <QtGui/QToolButton>
+#include <QtGui/QWidget>
 
+// Ui widget types canonical per ff_batch7_ui.cpp UiUpdateFirmware
+// (widget/title/cancel/ok/label/records/description/title_3/
+// forceUpgrade) and flashforge_ui.cpp Ui_UpdateFirmwareDialog;
+// setForeUpgrade @0x1804f0 reads [ui,#8/#0xc/#0x20] as
+// cancel/ok/forceUpgrade QToolButton::setVisible, setDescription
+// @0x1804e8 loads [ui,#0x18] description QTextEdit::setText.
+// All slots are 4B pointers, so typing is layout-identical.
 namespace Ui {
 struct UpdateFirmwareDialog {
-    void *widget;        // +0x00 "widget" (setupUi @0x180b0c)
-    void *title;         // +0x04 "title"
-    void *cancel;        // +0x08 "cancel" (setForeUpgrade [ui,#8])
-    void *ok;            // +0x0c "ok"
-    void *label;         // +0x10 "label"
-    void *records;       // +0x14 "records"
-    void *description;   // +0x18 "description"
-    void *title_3;       // +0x1c "title_3"
-    void *forceUpgrade;  // +0x20 "forceUpgrade" ([ui,#0x20])
+    QWidget *widget;           // +0x00 "widget" (setupUi @0x180b0c)
+    QLabel *title;             // +0x04 "title"
+    QToolButton *cancel;       // +0x08 "cancel" (setForeUpgrade [ui,#8])
+    QToolButton *ok;           // +0x0c "ok"
+    QLabel *label;             // +0x10 "label"
+    QLabel *records;           // +0x14 "records"
+    QTextEdit *description;    // +0x18 "description" ([ui,#0x18] setText)
+    QLabel *title_3;           // +0x1c "title_3"
+    QToolButton *forceUpgrade; // +0x20 "forceUpgrade" ([ui,#0x20])
 };
 }
 

@@ -3,9 +3,27 @@
 
 #include <QtCore/QFile>
 #include <QtGui/QDialog>
+#include <QtGui/QPlainTextEdit>
+#include <QtGui/QToolButton>
+#include <QtGui/QWidget>
 
+// Ui_License::setupUi @0x199bf0 (2012B) stores onePagewidget/
+// plainTextEdit/pageWidget/up/down/close at +0x00..+0x14
+// (str [r4,#off] before setObjectName; up=0x39edf8,
+// down=0x62b840, close=0x39c19c). Ctors: QWidget PLT 0x313e8
+// (onePagewidget/pageWidget), QPlainTextEdit PLT 0x31114
+// (plainTextEdit), QToolButton PLT 0x2efc8 (up/down/close).
+// on_up_pressed/on_down_pressed slots name the up/down buttons.
+// All slots are 4B pointers.
 namespace Ui {
-struct License;
+struct License {
+    QWidget *onePagewidget;       // +0x00 "onePagewidget"
+    QPlainTextEdit *plainTextEdit; // +0x04 "plainTextEdit"
+    QWidget *pageWidget;          // +0x08 "pageWidget" (0x39ed80)
+    QToolButton *up;              // +0x0c "up"
+    QToolButton *down;            // +0x10 "down"
+    QToolButton *close;           // +0x14 "close"
+};
 }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e18c8) & vtable (_ZTV @ 0x003e18d8)
