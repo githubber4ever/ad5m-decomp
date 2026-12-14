@@ -421,11 +421,23 @@ static void run_iap_download(void) {
             erased_up_to += FLASH_PAGE_SIZE;
         }
         if (prog_ok) {
-            for (uint32_t off = 0; off < FRAME_DATA_SIZE; off += 4U) {
-                uint32_t word = (uint32_t)payload[off] |
-                                ((uint32_t)payload[off + 1U] << 8) |
-                                ((uint32_t)payload[off + 2U] << 16) |
-                                ((uint32_t)payload[off + 3U] << 24);
+            /* Program only valid_len bytes (final word 0xFF-padded):
+             * bytes beyond valid_len are wire padding a conforming host
+             * fills with 0xFF, but must not be trusted/programmed. */
+            for (uint32_t off = 0; off < valid_len; off += 4U) {
+                uint32_t word = 0xFFFFFFFFUL;
+                if (off < valid_len) {
+                    word = (word & 0xFFFFFF00UL) | (uint32_t)payload[off];
+                }
+                if (off + 1U < valid_len) {
+                    word = (word & 0xFFFF00FFUL) | ((uint32_t)payload[off + 1U] << 8);
+                }
+                if (off + 2U < valid_len) {
+                    word = (word & 0xFF00FFFFUL) | ((uint32_t)payload[off + 2U] << 16);
+                }
+                if (off + 3U < valid_len) {
+                    word = (word & 0x00FFFFFFUL) | ((uint32_t)payload[off + 3U] << 24);
+                }
                 if (!flash_program_word(write_addr + off, word)) {
                     prog_ok = 0;
                     /* Retry must re-erase this frame's pages: partially
