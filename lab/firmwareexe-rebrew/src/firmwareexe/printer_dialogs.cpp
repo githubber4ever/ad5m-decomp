@@ -26,6 +26,13 @@
 #include <string>
 #include <list>
 
+// Stock _ZTV* slot 13 (+0x34): QDialog-derived vtables hold
+// _ZN7QDialog10setVisibleEb (PLT 0x31c1c -> GOT 0x69fd54), e.g.
+// PrintCompleteDialog 264B @0x3d88c8; QWidget-derived
+// UnloadFilament 252B @0x3dbd78 holds _ZN7QWidget10setVisibleEb
+// (PLT 0x30cb4 -> GOT 0x69f84c). Stub QDialog override below
+// (same slot) makes setVisible on QDialog receivers dispatch
+// to QDialog::setVisible, on QWidget receivers to QWidget's.
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as ff_batch9_moc02.cpp/moc_serial_object.cpp);
 // stub fallback preserves EXACT/RELOC matches under the default no-Qt
@@ -97,6 +104,9 @@ public:
 class QDialog : public QWidget {
 public:
     QDialog(QWidget *parent = 0);
+    // Stock slot 13 override (QWidget::setVisible slot retained);
+    // see header comment (_ZTV* .rodata PLT/GOT evidence).
+    virtual void setVisible(bool visible);
 };
 
 class QLabel; // pointer-only below; real QtGui/QLabel when __has_include path taken (fwd decl harmless there)
