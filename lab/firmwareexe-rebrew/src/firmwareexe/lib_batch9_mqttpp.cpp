@@ -384,8 +384,8 @@ mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages) {
 // -O2 group cannot verify it and no toml row exists for 0x37b1b0.
 // Body below has no ADDRESS anchor: anchoring it (inside the
 // C++11 guard) makes whole-file test fail with LINT ERROR Invalid
-// SIZE: 0 plus a default-std <functional> parse error in the
-// fallback group (verified 2026-12-14), even though no toml SIZE
+// size 0 plus a default-std <functional> parse error in the
+// fallback group (verified 2026-12-14), even though no toml size
 // row exists. Keep unanchored; verify standalone with
 // `rebrew test --va 0x0037b1b0 --symbol _ZN4mqtt10propertiesaSERKS0_
 // --size 38 --cflags '... -O2 -std=gnu++11 -fno-exceptions -fPIC'`
