@@ -382,173 +382,6 @@ public:
     void on_tempDec_clicked();
 };
 
-// ============================================================
-// MachineInfo section (machineInfo.cpp, VA 0x0019c4a4-0x0019fc54, -O2 Qt)
-// ============================================================
-namespace Ui {
-// Ui_MachineInfo::setupUi @0x1a2f70 stores every widget below at
-// this+offset in declaration order (setObjectName string evidences
-// the name); retranslateUi @0x1a2778 loads the btn* slots. The
-// previous frame1..4/pad spellings hid the +0x00..+0xa8 widgets
-// that initWidget/setupUi touch; offsets are unchanged, only the
-// pad members become the evidenced widget pointers. Types:
-// *Widget/page* slots are QWidget* (setupUi constructs QWidget
-// there), btn* are QPushButton*, back/left/right are QToolButton*
-// (setupUi constructs QToolButton, stylesheet "QToolButton{..."),
-// title_2/pageBtn are QLabel* (QLabel ctor + setText in
-// on_left/on_right_clicked: ui+0xb4 setText "1/2"/"2/2", asm
-// ldr ui,[this+0x14]; ldr [ui+0xb4]). btnSaletIcon keeps the
-// stock setObjectName spelling (typo in the .ui file).
-struct MachineInfo {
-    QWidget *widgetTwo;              // 0x00 "widgetTwo"
-    QWidget *frame2;                 // 0x04 "page2"
-    QWidget *soundWidget;            // 0x08
-    QPushButton *btnSound;           // 0x0c
-    QPushButton *btnSoundSwitch;     // 0x10
-    QWidget *filamentWidget;         // 0x14
-    QPushButton *btnFilament;        // 0x18
-    QPushButton *btnFilamentSwitch;  // 0x1c
-    QWidget *powerWidget;            // 0x20
-    QPushButton *btnPower;           // 0x24
-    QPushButton *btnPowerSwitch;     // 0x28
-    QWidget *languageWidget;         // 0x2c
-    QPushButton *btnLanguage;        // 0x30
-    QPushButton *btnLanguageIcon;    // 0x34
-    QPushButton *btnLanguage2;       // 0x38
-    QWidget *lcdWidget;              // 0x3c
-    QPushButton *btnLcd;             // 0x40
-    QPushButton *btnLcdSwitch;       // 0x44
-    QWidget *AdmResetWidget;         // 0x48
-    QPushButton *btnAdmReset;        // 0x4c
-    QPushButton *btnAdmResetIcon;    // 0x50
-    QWidget *frame1;                 // 0x54 "page1"
-    QWidget *nameWidget;             // 0x58
-    QPushButton *btnName;            // 0x5c
-    QPushButton *btnNameIcon;        // 0x60
-    QPushButton *btnName2;           // 0x64
-    QWidget *updateWidget;           // 0x68
-    QPushButton *btnUpdate;          // 0x6c
-    QPushButton *btnUpdateIcon;      // 0x70
-    QPushButton *btnUpdate2;         // 0x74
-    QWidget *accountWidget;          // 0x78
-    QPushButton *btnAccount;         // 0x7c
-    QPushButton *btnAccountIcon;     // 0x80
-    QWidget *localWidget;            // 0x84
-    QPushButton *btnLocal;           // 0x88
-    QPushButton *btnLocalIcon;       // 0x8c
-    QPushButton *btnLocal2;          // 0x90
-    QWidget *extruderTypeWidget;     // 0x94
-    QPushButton *btnExtruderType;    // 0x98
-    QPushButton *btnExtruderTypeIcon; // 0x9c
-    QPushButton *btnExtruderType2;   // 0xa0
-    QToolButton *back;               // 0xa4
-    QLabel *title_2;                 // 0xa8
-    QToolButton *left;               // 0xac
-    QToolButton *right;              // 0xb0
-    QLabel *pageBtn;                 // 0xb4
-    QWidget *frame3;                 // 0xb8 "page3"
-    QWidget *resetWidget;            // 0xbc
-    QPushButton *btnReset;           // 0xc0
-    QPushButton *btnResetIcon;       // 0xc4
-    QWidget *saletWidget;            // 0xc8
-    QPushButton *btnSale;            // 0xcc
-    QPushButton *btnSaletIcon;       // 0xd0 (stock spelling)
-    QWidget *maintainWidget;         // 0xd4
-    QPushButton *btnMaintain;        // 0xd8
-    QPushButton *btnMaintainIcon;    // 0xdc
-    QWidget *licenseWidget;          // 0xe0
-    QPushButton *btnLicense;         // 0xe4
-    QPushButton *btnLicenseIcon;     // 0xe8
-    QWidget *logWidget;              // 0xec
-    QPushButton *btnLogs;            // 0xf0
-    QPushButton *btnLogsIcon;        // 0xf4
-    QWidget *frame4;                 // 0xf8 "page4"
-    QWidget *weightWidget;           // 0xfc
-    QPushButton *btnWeight;          // 0x100
-    QPushButton *btnWeightIcon;      // 0x104
-    // setupUi @0x1a2f70 stores "uploadWidget" at +0x108 and
-    // btnUpload at +0x10c, but on_btnUpload_pressed/released
-    // @0x19c930/0x19c9c4 load [ui+0x108] for btnUpload->setStyleSheet
-    // and [ui+0x110] for btnUploadIcon (ff_batch10_ui_core.cpp
-    // btnUploadLogs +0x10c notes the same split). Handler offsets
-    // win in this TU (they are what compiles to the binary), so
-    // btnUpload stays at +0x108 and +0x10c is the setupUi-only
-    // uploadWidget/btnUpload slot, kept as named pad so the
-    // handler layout is not shifted.
-    QPushButton *btnUpload;          // 0x108 (handlers; setupUi: uploadWidget)
-    // +0x10c: ff_batch10_ui_core.cpp Ui::MachineInfo spells this
-    // slot btnUploadLogs (QAbstractButton*, doTranslationLabel
-    // setText "Upload logs" @+0x10c there). No handler in this TU
-    // loads +0x10c (on_btnUpload_pressed @0x19c930 loads +0x108/+0x110);
-    // typed QPushButton* (same size) with the sibling-evidenced
-    // name instead of the opaque setupUi spelling.
-    QPushButton *btnUploadLogs;      // 0x10c
-    QPushButton *btnUploadIcon;      // 0x110
-};
-} // namespace Ui
-
-// Stock base is QDialog: _ZTI11MachineInfo @0x3e2ae0 (12B .rodata) ->
-// _ZTI7QDialog @0x6a17f0, _ZTV11MachineInfo @0x3e2af0 (264B .rodata),
-// staticMetaObject _ZN11MachineInfo16staticMetaObjectE @0x3e1c28
-// (16B .rodata: {super _ZN7QDialog16staticMetaObjectE @0x6a14c8,
-// stringdata _ZL30qt_meta_stringdata_MachineInfo @0x3e1c38 (1996B),
-// data _ZL24qt_meta_data_MachineInfo @0x3e2404 (1740B)}).
-// qt_meta_data_MachineInfo header: word4 methodCount=84, word5
-// methodsOffset=14, word13 signalCount=5 (method flags 0x05 for
-// indices 0-4 sig_copySuccessful/sig_copyFailed/sig_uploadSuccessful/
-// sig_uploadFailed/translationLabel, 0x08 slots from index 5;
-// indices 0-4 declared below, bodies in moc TU, none called here).
-class MachineInfo : public QDialog {
-public:
-    Ui::MachineInfo *ui;      // 0x14
-    // SerialObject *m_serial @+0x18 (machine_info.cpp ctor 0x19ff0c
-    // getInstance store, on_btnFilament 0x19e9c0 load); unused here.
-    SerialObject *m_serial;   // 0x18
-    // +0x1c back-timer: machine_info.cpp on_back_pressed/released
-    // (start/stop via m_backTimer), ff_batch7_extra.cpp slot_debug
-    // (m_timer->stop() at same slot). Not touched by this TU.
-    QTimer *m_backTimer;      // 0x1c
-
-    void sig_copySuccessful();    // signal, qt_meta_data_MachineInfo index 0
-    void sig_copyFailed();        // signal, index 1
-    void sig_uploadSuccessful();  // signal, index 2
-    void sig_uploadFailed();      // signal, index 3
-    void translationLabel();      // signal, index 4
-    void on_btnUpdate_pressed();
-    void on_btnUpdate_released();
-    void on_btnLogs_pressed();
-    void on_btnLogs_released();
-    void on_btnUpload_pressed();
-    void on_btnUpload_released();
-    void on_btnName_pressed();
-    void on_btnName_released();
-    void on_btnLicense_pressed();
-    void on_btnLicense_released();
-    void on_btnLanguage_pressed();
-    void on_btnLanguage_released();
-    void on_btnWeight_pressed();
-    void on_btnWeight_released();
-    void on_btnAdmReset_pressed();
-    void on_btnAdmReset_released();
-    void on_btnReset_pressed();
-    void on_btnReset_released();
-    void updatePowerOff();
-    void on_btnPower_clicked();
-    void on_btnSale_pressed();
-    void on_btnSale_released();
-    void on_btnMaintain_pressed();
-    void on_btnMaintain_released();
-    void on_btnSound_clicked();
-    void on_left_clicked();
-    void on_right_clicked();
-    void on_btnAccount_pressed();
-    void on_btnAccount_released();
-    void on_btnLocal_pressed();
-    void on_btnLocal_released();
-    void on_btnExtruderType_pressed();
-    void on_btnExtruderType_released();
-    void on_btnLcd_clicked();
-};
 
 // --- MoreInfo (moreinfo.cpp, VA 0x0008cbc4-0x00091288) ---
 // MachineInfo implementations follow after all MoreInfo implementations.
@@ -1100,8 +933,177 @@ void MoreInfo::on_tempDec_clicked()
 }
 
 // ============================================================
+// MachineInfo section (machineInfo.cpp, VA 0x0019c4a4-0x0019fc54, -O2 Qt)
+// ============================================================
+namespace Ui {
+// Ui_MachineInfo::setupUi @0x1a2f70 stores every widget below at
+// this+offset in declaration order (setObjectName string evidences
+// the name); retranslateUi @0x1a2778 loads the btn* slots. The
+// previous frame1..4/pad spellings hid the +0x00..+0xa8 widgets
+// that initWidget/setupUi touch; offsets are unchanged, only the
+// pad members become the evidenced widget pointers. Types:
+// *Widget/page* slots are QWidget* (setupUi constructs QWidget
+// there), btn* are QPushButton*, back/left/right are QToolButton*
+// (setupUi constructs QToolButton, stylesheet "QToolButton{..."),
+// title_2/pageBtn are QLabel* (QLabel ctor + setText in
+// on_left/on_right_clicked: ui+0xb4 setText "1/2"/"2/2", asm
+// ldr ui,[this+0x14]; ldr [ui+0xb4]). btnSaletIcon keeps the
+// stock setObjectName spelling (typo in the .ui file).
+struct MachineInfo {
+    QWidget *widgetTwo;              // 0x00 "widgetTwo"
+    QWidget *frame2;                 // 0x04 "page2"
+    QWidget *soundWidget;            // 0x08
+    QPushButton *btnSound;           // 0x0c
+    QPushButton *btnSoundSwitch;     // 0x10
+    QWidget *filamentWidget;         // 0x14
+    QPushButton *btnFilament;        // 0x18
+    QPushButton *btnFilamentSwitch;  // 0x1c
+    QWidget *powerWidget;            // 0x20
+    QPushButton *btnPower;           // 0x24
+    QPushButton *btnPowerSwitch;     // 0x28
+    QWidget *languageWidget;         // 0x2c
+    QPushButton *btnLanguage;        // 0x30
+    QPushButton *btnLanguageIcon;    // 0x34
+    QPushButton *btnLanguage2;       // 0x38
+    QWidget *lcdWidget;              // 0x3c
+    QPushButton *btnLcd;             // 0x40
+    QPushButton *btnLcdSwitch;       // 0x44
+    QWidget *AdmResetWidget;         // 0x48
+    QPushButton *btnAdmReset;        // 0x4c
+    QPushButton *btnAdmResetIcon;    // 0x50
+    QWidget *frame1;                 // 0x54 "page1"
+    QWidget *nameWidget;             // 0x58
+    QPushButton *btnName;            // 0x5c
+    QPushButton *btnNameIcon;        // 0x60
+    QPushButton *btnName2;           // 0x64
+    QWidget *updateWidget;           // 0x68
+    QPushButton *btnUpdate;          // 0x6c
+    QPushButton *btnUpdateIcon;      // 0x70
+    QPushButton *btnUpdate2;         // 0x74
+    QWidget *accountWidget;          // 0x78
+    QPushButton *btnAccount;         // 0x7c
+    QPushButton *btnAccountIcon;     // 0x80
+    QWidget *localWidget;            // 0x84
+    QPushButton *btnLocal;           // 0x88
+    QPushButton *btnLocalIcon;       // 0x8c
+    QPushButton *btnLocal2;          // 0x90
+    QWidget *extruderTypeWidget;     // 0x94
+    QPushButton *btnExtruderType;    // 0x98
+    QPushButton *btnExtruderTypeIcon; // 0x9c
+    QPushButton *btnExtruderType2;   // 0xa0
+    QToolButton *back;               // 0xa4
+    QLabel *title_2;                 // 0xa8
+    QToolButton *left;               // 0xac
+    QToolButton *right;              // 0xb0
+    QLabel *pageBtn;                 // 0xb4
+    QWidget *frame3;                 // 0xb8 "page3"
+    QWidget *resetWidget;            // 0xbc
+    QPushButton *btnReset;           // 0xc0
+    QPushButton *btnResetIcon;       // 0xc4
+    QWidget *saletWidget;            // 0xc8
+    QPushButton *btnSale;            // 0xcc
+    QPushButton *btnSaletIcon;       // 0xd0 (stock spelling)
+    QWidget *maintainWidget;         // 0xd4
+    QPushButton *btnMaintain;        // 0xd8
+    QPushButton *btnMaintainIcon;    // 0xdc
+    QWidget *licenseWidget;          // 0xe0
+    QPushButton *btnLicense;         // 0xe4
+    QPushButton *btnLicenseIcon;     // 0xe8
+    QWidget *logWidget;              // 0xec
+    QPushButton *btnLogs;            // 0xf0
+    QPushButton *btnLogsIcon;        // 0xf4
+    QWidget *frame4;                 // 0xf8 "page4"
+    QWidget *weightWidget;           // 0xfc
+    QPushButton *btnWeight;          // 0x100
+    QPushButton *btnWeightIcon;      // 0x104
+    // setupUi @0x1a2f70 stores "uploadWidget" at +0x108 and
+    // btnUpload at +0x10c, but on_btnUpload_pressed/released
+    // @0x19c930/0x19c9c4 load [ui+0x108] for btnUpload->setStyleSheet
+    // and [ui+0x110] for btnUploadIcon (ff_batch10_ui_core.cpp
+    // btnUploadLogs +0x10c notes the same split). Handler offsets
+    // win in this TU (they are what compiles to the binary), so
+    // btnUpload stays at +0x108 and +0x10c is the setupUi-only
+    // uploadWidget/btnUpload slot, kept as named pad so the
+    // handler layout is not shifted.
+    QPushButton *btnUpload;          // 0x108 (handlers; setupUi: uploadWidget)
+    // +0x10c: ff_batch10_ui_core.cpp Ui::MachineInfo spells this
+    // slot btnUploadLogs (QAbstractButton*, doTranslationLabel
+    // setText "Upload logs" @+0x10c there). No handler in this TU
+    // loads +0x10c (on_btnUpload_pressed @0x19c930 loads +0x108/+0x110);
+    // typed QPushButton* (same size) with the sibling-evidenced
+    // name instead of the opaque setupUi spelling.
+    QPushButton *btnUploadLogs;      // 0x10c
+    QPushButton *btnUploadIcon;      // 0x110
+};
+} // namespace Ui
+
+// Stock base is QDialog: _ZTI11MachineInfo @0x3e2ae0 (12B .rodata) ->
+// _ZTI7QDialog @0x6a17f0, _ZTV11MachineInfo @0x3e2af0 (264B .rodata),
+// staticMetaObject _ZN11MachineInfo16staticMetaObjectE @0x3e1c28
+// (16B .rodata: {super _ZN7QDialog16staticMetaObjectE @0x6a14c8,
+// stringdata _ZL30qt_meta_stringdata_MachineInfo @0x3e1c38 (1996B),
+// data _ZL24qt_meta_data_MachineInfo @0x3e2404 (1740B)}).
+// qt_meta_data_MachineInfo header: word4 methodCount=84, word5
+// methodsOffset=14, word13 signalCount=5 (method flags 0x05 for
+// indices 0-4 sig_copySuccessful/sig_copyFailed/sig_uploadSuccessful/
+// sig_uploadFailed/translationLabel, 0x08 slots from index 5;
+// indices 0-4 declared below, bodies in moc TU, none called here).
+class MachineInfo : public QDialog {
+public:
+    Ui::MachineInfo *ui;      // 0x14
+    // SerialObject *m_serial @+0x18 (machine_info.cpp ctor 0x19ff0c
+    // getInstance store, on_btnFilament 0x19e9c0 load); unused here.
+    SerialObject *m_serial;   // 0x18
+    // +0x1c back-timer: machine_info.cpp on_back_pressed/released
+    // (start/stop via m_backTimer), ff_batch7_extra.cpp slot_debug
+    // (m_timer->stop() at same slot). Not touched by this TU.
+    QTimer *m_backTimer;      // 0x1c
+
+    void sig_copySuccessful();    // signal, qt_meta_data_MachineInfo index 0
+    void sig_copyFailed();        // signal, index 1
+    void sig_uploadSuccessful();  // signal, index 2
+    void sig_uploadFailed();      // signal, index 3
+    void translationLabel();      // signal, index 4
+    void on_btnUpdate_pressed();
+    void on_btnUpdate_released();
+    void on_btnLogs_pressed();
+    void on_btnLogs_released();
+    void on_btnUpload_pressed();
+    void on_btnUpload_released();
+    void on_btnName_pressed();
+    void on_btnName_released();
+    void on_btnLicense_pressed();
+    void on_btnLicense_released();
+    void on_btnLanguage_pressed();
+    void on_btnLanguage_released();
+    void on_btnWeight_pressed();
+    void on_btnWeight_released();
+    void on_btnAdmReset_pressed();
+    void on_btnAdmReset_released();
+    void on_btnReset_pressed();
+    void on_btnReset_released();
+    void updatePowerOff();
+    void on_btnPower_clicked();
+    void on_btnSale_pressed();
+    void on_btnSale_released();
+    void on_btnMaintain_pressed();
+    void on_btnMaintain_released();
+    void on_btnSound_clicked();
+    void on_left_clicked();
+    void on_right_clicked();
+    void on_btnAccount_pressed();
+    void on_btnAccount_released();
+    void on_btnLocal_pressed();
+    void on_btnLocal_released();
+    void on_btnExtruderType_pressed();
+    void on_btnExtruderType_released();
+    void on_btnLcd_clicked();
+};
+
+// ============================================================
 // MachineInfo implementations (machineInfo.cpp, VA 0x0019c4a4-0x0019fc54)
-// Declared in the MachineInfo section above; bodies VA-ascending.
+// Ui::MachineInfo + class MachineInfo declared immediately
+// above their bodies (self-contained section, VA-ascending).
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x0019c4a4

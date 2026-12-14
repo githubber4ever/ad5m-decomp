@@ -183,31 +183,21 @@ class QPushButton : public QWidget {};
 class QToolButton : public QWidget {};
 
 
-// TU layout (class-owned clusters): CloudDecompressingDialog, NetworkWifi,
-// SerialObject, ShowFileList, MainWindow/Print, Home, Settings
-// (network sub-pages), NimManager. Class bodies stay TU-local because
-// their mangled signatures are already pinned by rebrew verdicts.
-
-// Class blocks are VA-ascending by body (see header runs):
+// TU layout (class-owned clusters, VA-ascending by body; Settings
+// network sub-pages live in settings_ui.cpp, not here):
 // MainWindow 0x00046b6c, Home 0x00062180/0x00062204,
 // ShowFileList 0x00067ce0/0x00067d2c, SerialObject 0x000b6628,
 // NetworkWifi 0x000e09e4, Print 0x0012f024..0x001301e8,
 // NimManager 0x00254f44, CloudDecompressingDialog 0x00265d3c.
-// MainWindow/PrintSetInfo decls are hoisted above Home/Print
-// bodies that use them; all bodies stay in this -O2 TU.
+// Class bodies stay TU-local because their mangled signatures are
+// already pinned by rebrew verdicts. MainWindow + OrcaServer decls
+// stay above Home/Print bodies that use them; PrintSetInfo sits
+// directly above class Print (its only user); all bodies stay in
+// this -O2 TU.
 
 // ============================================================
-// MainWindow::showGuiderWidget (mainWindow.cpp, 0x00046b6c) +
-// Print decls hoisted here (print.cpp, 0x0012f024..; bodies below
-// in the NetworkWifi block, VA order preserved)
+// MainWindow::showGuiderWidget (mainWindow.cpp, 0x00046b6c)
 // ============================================================
-
-struct PrintSetInfo {
-    std::string s0;
-    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10;
-    std::string s1;
-    std::string s2;
-};
 
 class OrcaServer : public QObject {};
 
@@ -492,8 +482,15 @@ void NetworkWifi::connectedEapWifi()
 
 // ============================================================
 // Print::connectOrcaServer / getPrintSetInfo / setPrintSetInfo
-// (print.cpp, 0x0012f024..0x001301e8; decl above with MainWindow)
+// (print.cpp, 0x0012f024..0x001301e8; PrintSetInfo decl here,
+// adjacent to its only user; MainWindow decl above)
 // ============================================================
+struct PrintSetInfo {
+    std::string s0;
+    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10;
+    std::string s1;
+    std::string s2;
+};
 
 class Print : public QDialog {
 public:

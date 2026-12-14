@@ -9,9 +9,13 @@
 // unit STT_FILE tinyxml2.cpp, 0x0034e018..0x0034e95c; do not merge -O2 Qt or
 // ffsdk TUs): 87 anchored methods in strict firmwareExe VA order
 // (0x00315a30..0x0034e8b0), exactly as in the original tinyxml2.cpp source
-// layout, so each owning class forms one contiguous run except the two
+// layout, so each owning class forms one contiguous run except: the two
 // 0x00315a30/0x00315a4c weak copies (XMLNode::FirstChildElement,
-// XMLElement::Name) that also appear in the OssClientImpl TU. 64 rows bound
+// XMLElement::Name) that also appear in the OssClientImpl TU, and the
+// XMLElement tail at 0x0034e730..0x0034e8b0 (SetName/Query*Attribute/
+// SetAttribute) which follows XMLDocument in VA order -- it is the same
+// class-owned block split only by strict VA order, banners below say so
+// at both sites. 64 rows bound
 // in rebrew-functions.toml to this file (non-PIC, -O0 -std=gnu++11
 // -fno-exceptions) + 23 SYMBOL-anchored match-lib twins recorded sourceless
 // in rebrew-functions.toml under the upstream -fPIC flags (-O0 -fPIC
@@ -1428,7 +1432,9 @@ const char *AlibabaCloud::OSS::tinyxml2::XMLDocument::ErrorStr() const
     return _errorStr.GetStr();
 }
 
-// --- XMLElement methods ---
+// --- XMLElement methods (tail run; main run at 0x0034bf20.. above,
+// split only by strict VA order: XMLDocument sits between at
+// 0x0034d348..0x0034d36c) ---
 
 // ADDRESS: FIRMWAREEXE 0x0034e730
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLElement7SetNameEPKcb
