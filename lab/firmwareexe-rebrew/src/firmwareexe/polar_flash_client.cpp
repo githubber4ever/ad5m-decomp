@@ -439,20 +439,68 @@ static const uint32_t qt_meta_data_ServerListener[] = {
     15, 10, 420, 15, 15, 15, 10, 0,
 };
 
+// TU-local 12B QFile slot spelling: stock ctor calls
+// QFile::QFile() on this+0xa8 (@0xfa820, PLT 0x2e9b4) and D1 calls
+// QFile::close()/QFile::~QFile() on the same slot (@0xffbb0 region).
+// Non-polymorphic stub only sizes the slot here; the real Qt 4.8.6
+// QFile layout lives in ff_batch* TUs that define the ctor/dtor.
+class QFile {
+public:
+    QFile();
+    ~QFile();
+    uint8_t opaque[12]; // +0xa8..+0xb3
+    void close();
+};
+
 class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
 public:
     static const QMetaObject staticMetaObject;
 
-    uint8_t pad0[0x70];
+    // Layout recovered from ServerListener ctor @0xfa7e4 disassembly
+    // (bases: QObject 8B + CommListener vptr @+0x08, members @+0x0c;
+    // PLT identities via .rel.plt GOT resolution):
+    // +0x0c/+0x10 CommListener words (base ctor @0x2723c4 stores
+    // 0@+4/+8 relative, see CommListener note above);
+    // +0x14..+0x78 const char* slots, each ctor-stored with a distinct
+    // .rodata state-name literal (READY @0x3ae33c fa92c, BUILDING_FROM_SD
+    // @0x3ae344, PAUSED/CANCELING/BUILDING/HEATING/... fa9xx-fa964);
+    // no ctor store observed for +0x54/+0x58 (slots kept in array).
+    // NOTE overlap: ctor also stores a literal ptr word at +0x7c
+    // (fa93a, same READY ptr as +0x14) where the anchored
+    // set/getMulticaseCntStatus bodies prove a bool (strb/ldrb
+    // @0xfa770/@0xfa78e, initOrcaMulticast zeroes byte @0xf99c8).
+    // Bool spelling kept (anchored bodies); array ends at +0x7b.
+    uint32_t m_listenerWord0c;      // +0x0c
+    uint32_t m_listenerWord10;      // +0x10
+    const char *m_statusNames[26];  // +0x14..+0x7b
     bool m_multicastCntStatus;      // +0x7c
-    uint8_t pad1[0x03];
+    uint8_t pad1[0x03];             // +0x7d..+0x7f
     OrcaMulticast *m_multicast;     // +0x80
-    std::string m_printerName;      // +0x84
-    uint8_t pad2[0x34];
+    std::string m_printerName;      // +0x84 (assign @0xfa7ac PLT _ZNSs6assign)
+    std::string m_string88;         // +0x88 (empty-rep store @fa7e2,
+                                    // inline string dtor in D1 @0xffb60)
+    uint32_t m_word8c;              // +0x8c (no ctor store observed)
+    void *m_pair90[2];              // +0x90..+0x97 (strd 0,0 @fa806)
+    void *m_pair98[2];              // +0x98..+0x9f (strd 0,0 @fa81c)
+    void *m_pairA0[2];              // +0xa0..+0xa7 (strd 0,0 @faa1a)
+    QFile m_file;                   // +0xa8..+0xb3 (QFile ctor/close/dtor)
+    QTimer *m_timerA;               // +0xb4 (new QTimer + connect @faa44)
+    QTimer *m_timerB;               // +0xb8 (new QTimer, setInterval 1000 @faaa2)
     int m_heatBeatValue;            // +0xbc
-    uint8_t pad3[0x08];
+    uint32_t m_wordC0;              // +0xc0 (ctor str 0 @faa10)
+    uint32_t m_wordC4;              // +0xc4 (ctor str 0 @faa14)
     ffsdk::Mutex m_heatBeatMutex;   // +0xc8 (size 0x18 -> 0xe0)
-    ffsdk::Mutex m_multicastMutex;  // +0xe0
+    ffsdk::Mutex m_multicastMutex;  // +0xe0 (-> +0xf8)
+    // Tail evidenced by ctor stores past +0xf8 (faa2a strb 0 @+0x110,
+    // faa18 str 0 @+0x114, faa30 QString::fromAscii_helper store
+    // @+0x118, PLT 0x2fce4); +0xf8..+0x10f has no store in dumped
+    // ctor ranges, kept as gap. TU defines no ServerListener ctor,
+    // so spelling the tail emits no ctor calls here.
+    uint8_t padF8[0x18];            // +0xf8..+0x10f
+    bool m_flag110;                 // +0x110
+    uint8_t pad111[0x03];           // +0x111..+0x113
+    uint32_t m_word114;             // +0x114
+    QString m_qstring118;           // +0x118
 
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     virtual const QMetaObject *metaObject() const;
@@ -785,7 +833,47 @@ class FlashClient : public QObject {
 public:
     static const QMetaObject staticMetaObject;
 
-    uint8_t pad0[0xd8];
+    // Layout from FlashClient ctor @0x102b64 + delaySetStatus
+    // @0x102140 disassembly (QObject 8B base; PLT identities via
+    // .rel.plt: 0x2e8ac=_ZNSsC1ERKSs string copy ctor,
+    // 0x32308=_ZNSsC1EPKcRKSaIcE string const-char* ctor, ctor
+    // string slots initialised with empty-rep ptr 0x6a12ac loaded
+    // from pool @0x102e70 -- std::string slots, not QString
+    // shared_null 0x6a1598):
+    // +0x0c string (PrinterInfo+0 copy), +0x14 string ("/data"
+    // literal @0x39e2f8), +0x20..+0x4c twelve PrinterInfo string
+    // copies, +0x50.. strings accessed by delaySetStatus with raw
+    // word gaps at +0x64 (ldr/str raw @0x102182/@0x10218a),
+    // +0x84..+0x8c (3 raw words staged @0x1021cc), +0x98 (raw word
+    // @0x1021f2); +0xac word zero, +0xb8..+0xd7 memset 32B zero
+    // (@0x102c54), +0xdc empty-rep string slot. Gap words (+0x08,
+    // +0x10, +0x18, +0x1c, +0xb0, +0xb4, +0xd8) have no ctor store
+    // in dumped ranges and stay plain words. TU defines no
+    // FlashClient ctor, so spelling emits no ctor calls here.
+    uint32_t m_word08;        // +0x08
+    std::string m_str_0c;     // +0x0c
+    uint32_t m_word10;        // +0x10
+    std::string m_str_14;     // +0x14 ("/data")
+    uint32_t m_word18;        // +0x18
+    uint32_t m_word1c;        // +0x1c
+    std::string m_str_20[12]; // +0x20..+0x4f
+    std::string m_str_50[5];  // +0x50..+0x63
+    uint32_t m_word64;        // +0x64
+    std::string m_str_68[7];  // +0x68..+0x83
+    uint32_t m_word84;        // +0x84
+    uint32_t m_word88;        // +0x88
+    uint32_t m_word8c;        // +0x8c
+    std::string m_str_90;     // +0x90
+    std::string m_str_94;     // +0x94
+    uint32_t m_word98;        // +0x98
+    std::string m_str_9c;     // +0x9c
+    std::string m_str_a0[3];  // +0xa0..+0xab
+    uint32_t m_wordAc;        // +0xac
+    uint32_t m_wordB0;        // +0xb0
+    uint32_t m_wordB4;        // +0xb4
+    uint32_t m_wordsB8[8];    // +0xb8..+0xd7 (memset zero)
+    uint32_t m_wordD8;        // +0xd8
+    std::string m_str_dc;     // +0xdc
     int m_downloadProgress;       // +0xe0
     pthread_mutex_t m_statusMutex; // +0xe4 (ctor pthread_mutex_init
                                     // @0x102db4; getStatus @0x1057ba locks

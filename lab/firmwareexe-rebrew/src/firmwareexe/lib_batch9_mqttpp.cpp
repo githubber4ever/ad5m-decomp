@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
+#include <functional>
 #include <string>
 #include <utility>
 
@@ -120,6 +121,17 @@ private:
     std::string privateKeyPassword_;
     std::string caPath_;
     std::string enabledCipherSuites_;
+    // Upstream paho-mqtt-cpp 1.2.0 ssl_options tail
+    // (third_party/paho.mqtt.cpp/src/mqtt/ssl_options.h):
+    // errHandler_/pskHandler_ std::function (16B each on ARM32
+    // libstdc++, verified with Linaro 4.9.4) + protos_
+    // basic_string<unsigned char> (4B old-ABI). 36B total:
+    // exactly the former connect_options tail118_ gap, so
+    // ssl_ end (+0x118 within connect_options head) is unchanged.
+    std::function<void(const std::string &)> errHandler_;
+    std::function<unsigned(const std::string &, char *,
+                           unsigned long)> pskHandler_;
+    std::basic_string<unsigned char> protos_;
 };
 
 class create_options {
@@ -250,8 +262,9 @@ private:
     const char* httpProxyPtr_;    // +0x70 (str [r4,#0x70] @0x3775ee)
     const char* httpsProxyPtr_;   // +0x74 (str [r4,#0x74] @0x37760e)
     will_options will_;           // +0x78..+0xb7 (will_options)
-    ssl_options ssl_;             // +0xb8 (ctor +0xb8 @0x377aac)
-    uint8_t tail118_[0x13c - 0xb8 - sizeof(ssl_options)]; // -> +0x13c
+    ssl_options ssl_;             // +0xb8 (ctor +0xb8 @0x377aac);
+                                  // sizeof 0x84 with err/psk/protos
+                                  // tail -> ends +0x13c
     void* userName_;              // +0x13c buffer_ref buf
     int userNameLen_;             // +0x140 buffer_ref len
     void* password_;              // +0x144 buffer_ref buf

@@ -11,6 +11,10 @@
 // this file only (its toml row carries no file/symbol binding; the
 // other 27 rows bind here), so `rebrew test` on this file is what
 // verifies it (RELOC, -O0 -std=gnu++11).
+// std::function is forward-declared, not <functional>-included:
+// this TU's toolchain-None group has no sysroot include path for
+// <functional> (compile error verified 2026-12-14), and every use
+// here is a const-ref parameter forwarded to the static overload.
 namespace std {
 template <typename Sig>
 class function;
@@ -356,13 +360,18 @@ public:
     // Canonical per ff_batch9_o0_sdk2.cpp/ff_batch8_ffsdk2.cpp/
     // ff_batch11_o0_socket.cpp: m_flag +0x10 with implicit
     // alignment pad to m_bufSize +0x14 (no explicit pad10);
-    // m_fd/m_thread/m_conns follow m_backlog in defining TUs and
-    // are omitted here (this TU touches only +0x20).
+    // m_fd/m_thread/m_conns follow m_backlog in defining TUs.
+    // Spelled here too (identical offsets) so this TU's
+    // NetworkServer layout matches the defining TUs; no body
+    // anchored here touches +0x24..+0x2f, so codegen is unchanged.
     bool m_flag;     // +0x10 (+0x11..+0x13 implicit alignment gap)
     int m_bufSize;   // +0x14
     std::string m_ip; // +0x18
     unsigned int m_port; // +0x1c
     int m_backlog;   // +0x20 (setMaxConnection/maxConnection slot)
+    int m_fd;        // +0x24 (canonical ff_batch9_o0_sdk2.cpp)
+    pthread_t m_thread; // +0x28
+    std::vector<pthread_t> m_conns; // +0x2c (3-word vector, old ABI)
 
     void setMaxConnection(int maxConn);
     int maxConnection();
