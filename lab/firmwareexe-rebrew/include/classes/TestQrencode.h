@@ -14,10 +14,12 @@ public:
     // Members: QDialog base 0x14B; ctor @0x2348c0 new(8) then
     // str [this,#20] -> ui at +0x14 (str r0,[r5,#20] @0x2348e6).
     // Ui::TestQrencode::setupUi @0x234ea0 stores widget@+0
-    // (QWidget ctor) and QLabel@+4 (QLabel ctor PLT 0x30cd8).
+    // (QWidget ctor PLT 0x313e8, "widget" @0x39e884, str [r4,#0]
+    // @0x234f68) and labelQrencode@+4 (QLabel ctor PLT 0x30cd8,
+    // "labelQrencode" @0x3bfd28, str [r4,#4] @0x235008).
     struct Ui {
-        QWidget *widget; // +0x00 "widget" (setupUi @0x234ea0)
-        QLabel *label;   // +0x04 (QLabel)
+        QWidget *widget;      // +0x00 "widget"
+        QLabel *labelQrencode; // +0x04 "labelQrencode"
     };
     Ui *ui; // +0x14
     // --- Virtual table slots ---

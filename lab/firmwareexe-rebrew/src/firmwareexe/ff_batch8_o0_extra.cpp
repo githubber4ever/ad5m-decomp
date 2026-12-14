@@ -414,7 +414,7 @@ public:
     bool m_stopDownload;                                                   // +0xe0
     bool m_checking;                                                       // +0xe1
     bool m_isTestServer;                                                   // +0xe2
-    uint8_t pad3[0x01];                                                    // +0xe3
+    uint8_t reserved_e3[0x01];                                             // +0xe3 (alignment pad before m_threadAttr; ff_batch10_o0_sdk2.cpp canonical omits the named pad, this TU keeps it for +0xe4 alignment)
     pthread_attr_t m_threadAttr;                                           // +0xe4
 
     bool threadExist(unsigned long tid);
@@ -429,9 +429,13 @@ public:
 // ff_batch10_o0_sdk2.cpp: this ctx is the NetworkManager passed as
 // curl userdata; ctor @0x2d2604 zeroes +0x00/+0x08, sets +0x10=1,
 // zeroes +0x14/+0x18; progressCB reads +0x08/+0x14/+0x18 only).
-// Field names are the canonical NetworkManager names
-// (ffupserver.cpp / ff_batch10_o0_sdk2.cpp); +0x10 stays
-// m_field10 (no evidenced name -- ffupserver.cpp canonical).
+// Field names/types are the canonical NetworkManager layout
+// (ffupserver.cpp:541 / ff_batch10_o0_sdk2.cpp:311, identical
+// offsets/types); +0x10 stays m_field10 (ctor init 1, no evidenced
+// name -- do not rename). ProgressCtx spelling kept: progressCB
+// body below casts clientp to it; renaming to NetworkManager here
+// would collide with ffupserver::NetworkManager decl in siblings
+// if this TU ever merges (see TU header flag-boundary note).
 struct ProgressCtx {
     double m_resumeFrom;                    // +0x00
     double m_lastNow;                       // +0x08

@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_mainWindow.cpp'
- * Total: 24 funcs (5,026 B), unmatched: 3 funcs */
+ * Total: 24 funcs (5,026 B), unmatched: 3 funcs
+ * Canonical layout: include/classes/MainWindow.h. Inventory only. */
 
 // ADDRESS: 0x00032f1c
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

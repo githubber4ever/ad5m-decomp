@@ -547,6 +547,37 @@ public:
     // Full typed layout: app_client.cpp (non-polymorphic carve);
     // this header's QObject-derived spelling keeps _ZTI/_ZTV
     // mangling (super _ZTI7QObject, SMO @0x3e3770).
+    // Typed members (ARM32, QObject head 8B; app_client.cpp):
+    //   bool m_isCnt;                     // +0x08
+    //   AppDelayVideoInfo m_delayVideoInfo; // +0x204 (0x14)
+    //   bool m_nimBind;                   // +0x268
+    //   bool m_nimOnline;                 // +0x269
+    //   NimManager *m_nimManager;         // +0x270
+    //   MqttManager *m_mqttManager;       // +0x298
+    //   HttpCmdManager *m_httpCmdManager; // +0x29c
+    //   std::string m_strUploadStatus;    // +0x2c8
+    //   std::string m_str2cc;             // +0x2cc
+    //   int m_downloadProgress;           // +0x2d4
+    //   bool m_quickPost;                 // +0x2dc
+    //   std::string m_baseUrl;            // +0x2e0
+    //   pthread_mutex_t m_baseUrlMutex;   // +0x2e4 (0x18)
+    //   GlobalDomainManager *m_domainMgr; // +0x2fc
+    //   pthread_mutex_t m_regMutex;       // +0x304 (0x18)
+    //   pthread_mutex_t m_quickPostMutex; // +0x334 (0x18)
+    //   pthread_mutex_t m_downloadMutex;  // +0x380 (0x18)
+    //   ffsdk::Mutex m_jobMutex;          // +0x3b0 (0x18)
+    //   std::string m_jobId;              // +0x3c8
+    //   std::string m_sliceTaskId;        // +0x3d0
+    //   int m_retryTimes;                 // +0x400
+    //   bool m_postStatusThreadExit;      // +0x404
+    //   ffsdk::Mutex m_postStatusMutex;   // +0x408 (0x18)
+    //   bool m_connected;                 // +0x440
+    //   bool m_getUserInfoRunning;        // +0x441
+    // Inter-member padding is unnamed reserved storage in
+    // app_client.cpp (pad0..pad8); typed members need complete
+    // AppDelayVideoInfo/NimManager/MqttManager/HttpCmdManager/
+    // GlobalDomainManager/pthread_mutex_t/ffsdk::Mutex types, so
+    // this RTTI header stays declaration-only (no src/ includer).
 };
 
 #endif // REBREW_SCAFFOLD_APPCLIENT_H

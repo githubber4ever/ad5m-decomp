@@ -17,6 +17,31 @@ public:
     // +0x354, m_cameraRunning +0x36c, m_runningMutex +0x370,
     // m_cameraThreadExited +0x388, m_exitMutex +0x38c.
     // Full typed layout: camera_ui.cpp InputCamera.
+    // Typed members (offsets from QObject 8B head, ARM32):
+    //   bool m_rtmpStreamStatus;          // +0x20
+    //   ffsdk::Mutex m_rtmpMutex;         // +0x24 (24B)
+    //   int m_fd;                         // +0x58
+    //   V4l2FmtDesc m_fmtDesc;            // +0xcc (64B)
+    //   CameraClientInfo *m_clientInfo;   // +0x304
+    //   pthread_mutex_t m_snapMutex;      // +0x308 (24B)
+    //   pthread_mutex_t m_openMutex;      // +0x320 (24B)
+    //   bool m_snapShot;                  // +0x338
+    //   bool m_cameraOpenStatus;          // +0x339
+    //   std::string m_snapDir;            // +0x33c
+    //   std::string m_snapFileName;       // +0x340
+    //   int m_cameraCaptureWaitTime;      // +0x344
+    //   bool m_transforImageError;        // +0x348
+    //   int m_streamFlag;                 // +0x34c
+    //   bool m_canSendFrame;              // +0x350
+    //   ffsdk::Mutex m_errorMutex;        // +0x354 (24B)
+    //   bool m_cameraRunning;             // +0x36c
+    //   ffsdk::Mutex m_runningMutex;      // +0x370 (24B)
+    //   bool m_cameraThreadExited;        // +0x388
+    //   ffsdk::Mutex m_exitMutex;         // +0x38c (24B)
+    // Padding between members is unnamed reserved storage in
+    // camera_ui.cpp (pad0..pad9); declared typed here would need
+    // V4l2FmtDesc/CameraClientInfo/ffsdk::Mutex complete types,
+    // so this header stays declaration-only (no includer in src/).
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0027150c: InputCamera::metaObject() const
     // slot[ 1] @ 0x00271520: InputCamera::qt_metacast(char const*)

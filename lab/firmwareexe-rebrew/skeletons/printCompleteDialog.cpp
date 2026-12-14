@@ -1,5 +1,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'printCompleteDialog.cpp'
- * Total: 10 funcs (3,312 B), unmatched: 4 funcs */
+ * Total: 10 funcs (3,312 B), unmatched: 4 funcs
+ * Canonical layout: include/classes/PrintCompleteDialog.h
+ * (Ui widget/title/close/confirm/label/next from setupUi
+ * setObjectName strings @0xd18dc). Inventory only, not a TU. */
 
 // ADDRESS: 0x00036318
 // SYMBOL: _GLOBAL__sub_I__ZN19PrintCompleteDialog23instPrintCompleteDialogE

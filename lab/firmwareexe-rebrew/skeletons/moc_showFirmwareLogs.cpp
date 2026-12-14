@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_showFirmwareLogs.cpp'
- * Total: 5 funcs (166 B), unmatched: 1 funcs */
+ * Total: 5 funcs (166 B), unmatched: 1 funcs
+ * Canonical layout: include/classes/ShowFirmwareLogs.h. Inventory. */
 
 // ADDRESS: 0x0003a328
 // SYMBOL: _GLOBAL__sub_I__ZN16ShowFirmwareLogs18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

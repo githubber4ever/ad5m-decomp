@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'testQrencode.cpp'
- * Total: 8 funcs (3,158 B), unmatched: 5 funcs */
+ * Total: 8 funcs (3,158 B), unmatched: 5 funcs
+ * Canonical layout: include/classes/TestQrencode.h
+ * (Ui widget/labelQrencode from setupUi @0x234ea0). Inventory. */
 
 // ADDRESS: 0x00032d40
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

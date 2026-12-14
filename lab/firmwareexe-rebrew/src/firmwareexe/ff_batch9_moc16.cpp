@@ -159,10 +159,10 @@ public:
     static DrawWidget *instDrawWidget;
     // Layout in the real hierarchy (QDialog base 0x14B; sizeof 0x30,
     // operator new 48 @0x131e22). This TU's stub hierarchy is 8B
-    // (vptr + d_ptr), so pad_08 (the 0x0cB of base-class storage
+    // (vptr + d_ptr), so reserved_08 (the 0x0cB of base-class storage
     // absent from this stub hierarchy: QWidget/QDialog state to
     // +0x14) lands ui at the real +0x14 exactly as
-    // ff_batch11_print_wifi.cpp (pad_14 after its 0x14 real base).
+    // ff_batch11_print_wifi.cpp (reserved_14 after its 0x14 real base).
     // None of these fields is accessed by the metacall functions
     // below; declaring them does not affect the vtable or codegen.
     // Evidence (ctor _ZN10DrawWidgetC1E5QListI14EXCLUDE_OBJECTEP7QWidget
@@ -184,7 +184,7 @@ public:
     //   m_mutex   +0x2c QMutex (ctor QMutex::QMutex(this+44,0)
     //             PLT 0x2e774 GOT 0x69ec10; D1 QMutex::~QMutex
     //             PLT 0x307b8 on this+44; paintEvent lock add #44)
-    uint8_t pad_08[0x14 - 0x08];
+    uint8_t reserved_08[0x14 - 0x08]; // +0x08..+0x14 stub-base storage (see above)
     Ui_DrawWidget *ui;           // +0x14
     float m_scaleX;              // +0x18 (QPainter::scale sx)
     float m_scaleY;              // +0x1c (QPainter::scale sy)

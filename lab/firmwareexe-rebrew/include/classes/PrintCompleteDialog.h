@@ -2,6 +2,7 @@
 #define REBREW_SCAFFOLD_PRINTCOMPLETEDIALOG_H
 
 class QLabel;
+class QToolButton;
 class QWidget;
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d88bc) & vtable (_ZTV @ 0x003d88c8)
@@ -12,18 +13,22 @@ public:
     // @0x006a1de8 4B OBJECT GLOBAL .bss sec26.
     static PrintCompleteDialog *instPrintCompleteDialog;
     // Members: QDialog base 0x14B; ctor @0xd1684 new(24) then
-    // str [this,#20] -> ui at +0x14; setupUi @0xd18dc stores six
-    // pointers at ui+0/+4/+8/+0xc/+0x10/+0x14 (widget@+0, QLabel@+4,
-    // next@+8, confirm@+0xc, close@+0x10, label@+0x14 by slot use
-    // in setupUi/retranslate paths; exact names for +8..+0x14 are
-    // not separately evidenced, so keep ui_N slot spellings).
+    // str [this,#20] -> ui at +0x14; Ui::setupUi @0xd18dc stores six
+    // pointers at ui+0/+4/+8/+0xc/+0x10/+0x14. Names/types from
+    // setObjectName strings in setupUi (store [r4,#off] immediately
+    // before QObject::setObjectName): widget@+0x0 (QWidget ctor PLT
+    // 0x313e8, "widget" @0x39e884), title@+0x4 (QLabel ctor PLT
+    // 0x30cd8, "title" @0x398a84), close@+0x8 (QToolButton ctor PLT
+    // 0x2efc8, "close" @0x39c19c), confirm@+0xc (QToolButton,
+    // "confirm" @0x3a9468), label@+0x10 (QLabel, "label" @0x39ed8c),
+    // next@+0x14 (QToolButton, "next" @0x3aa074).
     struct Ui {
-        QWidget *widget; // +0x00 (setupUi @0xd18dc str [r4,#0])
-        QLabel *label;   // +0x04 (QLabel ctor PLT, str [r4,#4])
-        void *ui_08;     // +0x08 (str [r4,#8])
-        void *ui_0c;     // +0x0c (str [r4,#12])
-        void *ui_10;     // +0x10 (str [r4,#16])
-        void *ui_14;     // +0x14 (str [r4,#20])
+        QWidget *widget;     // +0x00 "widget"
+        QLabel *title;       // +0x04 "title" (QLabel ctor @0xd1a36)
+        QToolButton *close;  // +0x08 "close" (QToolButton ctor @0xd1b0e)
+        QToolButton *confirm; // +0x0c "confirm"
+        QLabel *label;       // +0x10 "label" (QLabel ctor @0xd1c58)
+        QToolButton *next;   // +0x14 "next"
     };
     Ui *ui; // +0x14
     void on_confirm_clicked();

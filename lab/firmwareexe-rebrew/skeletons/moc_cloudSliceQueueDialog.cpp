@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_cloudSliceQueueDialog.cpp'
- * Total: 6 funcs (210 B), unmatched: 1 funcs */
+ * Total: 6 funcs (210 B), unmatched: 1 funcs
+ * Canonical layout: include/classes/CloudSliceQueueDialog.h. Inventory. */
 
 // ADDRESS: 0x0003ac94
 // SYMBOL: _GLOBAL__sub_I__ZN21CloudSliceQueueDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

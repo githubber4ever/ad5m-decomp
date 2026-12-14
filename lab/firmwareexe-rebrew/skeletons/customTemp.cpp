@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'customTemp.cpp'
- * Total: 27 funcs (9,476 B), unmatched: 5 funcs */
+ * Total: 27 funcs (9,476 B), unmatched: 5 funcs
+ * Canonical layout: include/classes/CustomTemp.h (typed layout:
+ * src/firmwareexe/printer_dialogs.cpp). Inventory only. */
 
 // ADDRESS: 0x00037cf4
 // SYMBOL: _GLOBAL__sub_I__ZN10CustomTemp14instCustomTempE
