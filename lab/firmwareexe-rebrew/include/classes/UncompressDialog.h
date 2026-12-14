@@ -10,6 +10,7 @@ namespace Ui { class UncompressDialog; }
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e716c) & vtable (_ZTV @ 0x003e7178)
 class UncompressDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e70f8, super=QDialog)
+    // static UncompressDialog *instUncompressDialog @ 0x006a253c (4B .bss, _ZN16UncompressDialog20instUncompressDialogE)
 public:
     // Canonical layout (ff_batch7_ui.cpp / ff_batch7_extra.cpp):
     // real Qt 4.8.6 QDialog ends +0x14 (sizeof 0x18), Ui alloc
@@ -19,6 +20,7 @@ public:
     // ff_batch7_ui). setLabelText @0x00251df0 per .symtab below;
     // no further member evidenced (ctor arg not stored).
     static const QMetaObject staticMetaObject;
+    static UncompressDialog *instUncompressDialog;
     Ui::UncompressDialog *ui; // +0x14
     UncompressDialog(QString text, QWidget *parent = 0);
     void setLabelText(QString text);
@@ -112,6 +114,7 @@ public:
 typedef char uncomp_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
 typedef char uncomp_assert_ui[(__builtin_offsetof(UncompressDialog, ui) == 0x14) ? 1 : -1];
 typedef char uncomp_assert_size[(sizeof(UncompressDialog) == 0x18) ? 1 : -1];
+typedef char uncomp_assert_inst[(sizeof(UncompressDialog::instUncompressDialog) == 4) ? 1 : -1];
 
 #endif // __SIZEOF_POINTER__ == 4
 

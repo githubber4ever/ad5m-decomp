@@ -73,6 +73,7 @@ public:
     void doPrintSetControl(float _t1, int _t2, int _t3, int _t4);
     void doCameraControl(std::string _t1);
     void doChangeUserInfo(std::string _t1, std::string _t2);
+    void setUploadProgress(int cur, int total);
     void setCurrentDownloadProgress(int val);
     void getCurrentDownloadProgress(int &val);
     // --- Qt4 signals (staticMetaObject) ---
