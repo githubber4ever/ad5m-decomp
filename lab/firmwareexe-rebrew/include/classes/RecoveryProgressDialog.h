@@ -5,6 +5,17 @@
 class RecoveryProgressDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7418, super=QDialog)
 public:
+    // Declarations mirror vtable slots 0-4 below (_ZTV22-
+    // RecoveryProgressDialog @0x3e74a8 264B: D1==D2 alias @0x253240
+    // (476B), D0 @0x253424 (18B)). Meta declares ZERO methods
+    // (qt_meta_data_RecoveryProgressDialog @0x3e7440 60B,
+    // methodCount=0), so no signal/slot is declared here.
+    static const QMetaObject staticMetaObject; // _ZN22RecoveryProgressDialog16staticMetaObjectE @0x3e7418 16B .rodata
+    ~RecoveryProgressDialog();
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00271d40: RecoveryProgressDialog::metaObject() const
     // slot[ 1] @ 0x00271d54: RecoveryProgressDialog::qt_metacast(char const*)

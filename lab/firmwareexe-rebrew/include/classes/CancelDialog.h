@@ -5,6 +5,19 @@
 class CancelDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e75b8, super=QDialog)
 public:
+    // Declarations mirror the evidenced Qt4 meta methods below
+    // (qt_meta_data_CancelDialog @0x3e75f8 100B, methods=2:
+    // sig_close idx0 flags=5, on_close_clicked idx1 flags=8) and
+    // vtable slots 0-4 (_ZTV12CancelDialog @0x3e7678 264B: D1==D2
+    // alias @0x253df8 (416B), D0 @0x253fa0 (18B)).
+    static const QMetaObject staticMetaObject; // _ZN12CancelDialog16staticMetaObjectE @0x3e75b8 16B .rodata
+    void sig_close();
+    void on_close_clicked();
+    ~CancelDialog();
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_close()
 

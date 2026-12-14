@@ -1,8 +1,36 @@
 #ifndef REBREW_SCAFFOLD_SSIO_DOUBLE_MESSAGE_H
 #define REBREW_SCAFFOLD_SSIO_DOUBLE_MESSAGE_H
 
+#include <map>
+#include <string>
+#include <vector>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003b60cc) & vtable (_ZTV @ 0x003b6468)
-class ssio::double_message : public ssio::message /* +0x0 */ {
+// _ZTIN4ssio14double_messageE @0x3b60cc (12B OBJECT GLOBAL .rodata):
+// {vtable-for-__chi__ @0x6a1360, _ZTSN4ssio14double_messageE @0x3b60d8,
+// base _ZTIN4ssio7messageE @0x3b6090}; _ZTVN4ssio14double_messageE
+// @0x3b6468 (52B .rodata): header {0, _ZTIN4ssio14double_messageE},
+// slots D1/D0/get_bool/get_int/get_double/get_string/get_binary/
+// get_vector-const/get_vector/get_map-const/get_map (binary-verified;
+// ssio::message has no _ZTV* of its own, only _ZTI @0x3b6090 (8B root)).
+namespace ssio {
+class message {
+public:
+    virtual ~message();
+    virtual bool get_bool() const;
+    virtual int get_int() const;
+    virtual double get_double() const;
+    virtual std::string get_string() const;
+    virtual std::string get_binary() const;
+    // Return types below are stub-typed: .symtab carries no
+    // return-type encoding, so vector/map element types are
+    // unverified here; slot order/constness is binary-verified.
+    virtual std::vector<std::string> get_vector() const;
+    virtual std::vector<std::string> &get_vector();
+    virtual std::map<std::string, std::string> get_map() const;
+    virtual std::map<std::string, std::string> &get_map();
+};
+class double_message : public message /* +0x0 */ {
 public:
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0016afa0: ssio::double_message::~double_message()
@@ -26,6 +54,9 @@ public:
     //   ssio::double_message::~double_message();
     // 0x0016b000 (12 B) _ZN4ssio14double_messageD0Ev
     //   ssio::double_message::~double_message();
+    ~double_message();
+    double get_double() const;
 };
+} // namespace ssio
 
 #endif // REBREW_SCAFFOLD_SSIO_DOUBLE_MESSAGE_H

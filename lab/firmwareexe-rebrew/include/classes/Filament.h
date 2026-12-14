@@ -5,6 +5,19 @@
 class Filament : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d6020, super=QDialog)
 public:
+    // Declarations mirror the evidenced Qt4 meta methods below
+    // (qt_meta_data_Filament @0x3d6074 120B, methods=3, all flags=8
+    // slots) and vtable slots 0-4 (_ZTV8Filament @0x3d6108 264B:
+    // D1==D2 alias @0x8b494 (416B), D0 @0x8b63c (18B)).
+    static const QMetaObject staticMetaObject; // _ZN8Filament16staticMetaObjectE @0x3d6020 16B .rodata
+    void on_load_clicked();
+    void on_unload_clicked();
+    void on_clear_clicked();
+    ~Filament();
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_load_clicked()
     //   slot:   on_unload_clicked()

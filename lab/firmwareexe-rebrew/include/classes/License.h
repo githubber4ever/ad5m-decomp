@@ -5,6 +5,21 @@
 class License : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e17d0, super=QDialog)
 public:
+    // Declarations mirror the evidenced Qt4 meta methods below
+    // (qt_meta_data_License @0x3e1830 140B, methods=4, all flags=8
+    // slots; on_up_pressed idx0 before on_down_pressed idx1) and
+    // vtable slots 0-4 (_ZTV7License @0x3e18d8 264B: D1==D2 alias
+    // @0x19924c (424B), D0 @0x1993fc (18B)).
+    static const QMetaObject staticMetaObject; // _ZN7License16staticMetaObjectE @0x3e17d0 16B .rodata
+    void on_up_pressed();
+    void on_down_pressed();
+    void showLicenses();
+    void on_close_clicked();
+    ~License();
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_up_pressed()
     //   slot:   on_down_pressed()
