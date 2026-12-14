@@ -23,23 +23,22 @@
 // mainwindow.cpp/machineinfo.cpp needs new files + toml rebind
 // outside allowed paths, so class blocks stay in strict VA order
 // in this one TU; each class block below carries a VA-range
-// banner. MachineInfo decl (@418) precedes MainWindow bodies
+// banner. MachineInfo decl (@465) precedes MainWindow bodies
 // only because changeMainwindow @0x00058778 constructs it
-// (new MachineInfo @1335); its sole body stays at 0x0019c134.
-// Print decl (@697) likewise precedes MainWindow via instPrint
-// @1241; its bodies stay at 0x0012f334/0x00131960. Do not move
+// (new MachineInfo @1629); its sole body stays at 0x0019c134.
+// Print decl (@942) likewise precedes MainWindow via instPrint
+// @1564; its bodies stay at 0x0012f334/0x00131960. Do not move
 // either decl to its body block: that breaks the earlier use.
 // MainWindow::guiderPrintResult / showCloudDownloadProgress /
 // setPrinterStatus are anchored only in ff_batch8_ui_extra.cpp.
-// Class ownership note: the Ui::* widget structs (Ui::MainWindow
-// @450, Ui::MoreInfo @511, Ui::MachineInfo @535, Ui::GuiderWifi
-// @603, Ui::Print @613, all inside namespace Ui @449..629) are
+// Class ownership note: the Ui::* widget structs (first Ui
+// fwd @459, Ui::MainWindow @515, namespace Ui @514..~889) are
 // distinct types from the global QDialog-derived classes below
-// (MachineInfo @399, Print @669, MainWindow @713, MoreInfo @1361,
-// GuiderWifi @1691); do not merge the pairs. Global decls sit in
-// the header region (before MainWindow methods that use
-// Print::instPrint @1241 and MachineInfo::instMachineInfo @1305)
-// while definitions stay in strict VA order at the tail; moving
+// (MachineInfo @465, Print @942, MainWindow @986, MoreInfo
+// @1684, GuiderWifi @2019); do not merge the pairs. Global decls
+// sit in the header region (before MainWindow methods that use
+// Print::instPrint @1564 and MachineInfo::instMachineInfo
+// @1628) while definitions stay in strict VA order at the tail; moving
 // either half would break the other. Sibling fragments of these
 // classes bound in main_window.cpp / ff_batch11_*.cpp /
 // print_ui.cpp / flashforge_ui.cpp stay separate: rejoining needs
@@ -1807,12 +1806,10 @@ void MoreInfo::on_pcbFan_clicked()
 // Print decl sits before MainWindow above for Print::instPrint;
 // definitions stay here in VA order.
 
-// Print::initPrintStep (0x12f334) and Print::trim (0x131960) also live
-// in print_ui.cpp (same -O2 Print TU, VA-interleaved there); their
-// rebrew-functions.toml bindings name this file, so definitions are
-// kept here as well (reviewed 2026-12-13: both compile in
-// ff_batch10_ui_core.cpp, no binding conflict since anchors here are
-// the toml-bound ones and print_ui.cpp omits anchors for these two).
+// Print::initPrintStep (0x12f334) and Print::trim (0x131960) are
+// defined+anchored only here (print_ui.cpp carries no bodies for
+// these two); their rebrew-functions.toml bindings name this
+// file. Do not add duplicate bodies in print_ui.cpp.
 
 // ADDRESS: FIRMWAREEXE 0x0012f334
 // SYMBOL: _ZN5Print13initPrintStepEv

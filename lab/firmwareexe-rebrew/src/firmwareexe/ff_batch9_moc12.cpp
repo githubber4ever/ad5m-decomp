@@ -1,8 +1,9 @@
 // TU layout: moc_WeightAdjust.cpp (meta-object dispatch) -O2
 // (plain project -O2 per rebrew-functions.toml, same flags as
 // moc_meta_object/moc_metacall.cpp). Only qt_static_metacall 0x26d28c/0x26d2c4 are
-// bound here (ADDRESS annotations below); qt_metacall/qt_metacast
-// bodies below are unbound helpers delegating to it. WeightAdjust
+// bound here (ADDRESS annotations below); the qt_metacall body
+// below is an unbound helper delegating to it (anchored owner:
+// moc_metacall.cpp @0x0026d2f8). WeightAdjust
 // slot bodies live in ff_batch7_ui.cpp (on_close_clicked) /
 // ff_batch9_qwidget_thunks.cpp (dtor thunks), metaObject in
 // moc_meta_object.cpp -- do not fold them in.
@@ -119,6 +120,10 @@ void WeightAdjust::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
     }
     (void)_a;
 }
+// Unbound helper (no ADDRESS anchor here): anchored qt_metacall
+// @0x0026d2f8 lives in moc_metacall.cpp; this duplicate definition
+// emits the same mangled symbol in this TU only as a local bridge
+// to qt_static_metacall above. Do not anchor it here.
 int WeightAdjust::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
