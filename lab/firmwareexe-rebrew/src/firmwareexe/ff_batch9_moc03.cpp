@@ -11,6 +11,11 @@
 // moc_metacall.cpp). Both rows share one -O2 flag set; rejoining
 // metaObject/qt_metacast/qt_metacall needs rebinding those file=
 // entries in rebrew-functions.toml (outside writable scope).
+// FUNCTION (first-party moc output, not LIBRARY Qt template): both
+// rows bound here (0x0026b54c RELOC 24B, 0x0026b564 EXACT 8B) are
+// kind="FUNCTION" in rebrew-functions.toml; Qt 4.8.6 headers are
+// staged in build/upstream-libs/qt-4.8.6/include (third_party/qt
+// v4.8.6) and Qt itself is DT_NEEDED, so no Qt LIBRARY rows here.
 #include <stdint.h>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same

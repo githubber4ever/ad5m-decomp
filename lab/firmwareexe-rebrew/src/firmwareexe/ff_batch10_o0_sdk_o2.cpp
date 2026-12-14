@@ -10,6 +10,10 @@
 // no contiguous FanRunInfo TU to rejoin; kept standalone with its
 // FanRunInfo/Mutex layout evidence, shared with
 // ff_batch8_singletons.cpp's Singleton template.
+// FUNCTION (first-party ffsdk weak instantiation, not LIBRARY):
+// sole row 0x000cc92c (94B RELOC) is kind="FUNCTION" in
+// rebrew-functions.toml; std::unique_ptr/FanRunInfo it instantiates
+// stays LIBRARY in its own libstdc++ TUs — do not retag here.
 #include <stdint.h>
 #include <stddef.h>
 #include <pthread.h>
