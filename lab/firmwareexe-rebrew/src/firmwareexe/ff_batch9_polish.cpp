@@ -159,7 +159,11 @@ template <typename Enum> struct QFlags {
     ~QFlags() {}
 };
 
-class QLabel {
+// Stock QLabel derives from QWidget (Qt 4.8.6 qlabel.h); the former
+// standalone stub misstated the base (pointer-only use here, so
+// codegen unchanged). Only setAlignment is modelled; QWidget above
+// already carries the QObject vptr/d_ptr head (8B).
+class QLabel : public QWidget {
 public:
     void setAlignment(QFlags<Qt::AlignmentFlag> align);
 };

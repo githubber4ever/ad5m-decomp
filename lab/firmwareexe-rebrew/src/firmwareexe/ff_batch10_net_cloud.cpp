@@ -221,15 +221,19 @@ public:
     };
 
     bool m_stop;                  // +0x08
-    bool m_mqttOnline;            // +0x09
+    volatile bool m_mqttOnline;   // +0x09 (volatile per ff_batch11_serial_app.cpp:
+                                  // isMqttOnline emits ldrb+uxtb; codegen-neutral here)
     pthread_t m_thread;           // +0x0c
     bool m_threadStarted;         // +0x10
     QMutex m_mutex;               // +0x14
     std::vector<AckItem> m_acks;  // +0x18 (size 0x0c -> 0x24)
-    std::string m_s24;            // +0x24
-    std::string m_s28;            // +0x28
-    std::string m_s2c;            // +0x2c
-    uint64_t m_u30;               // +0x30
+    // Request strings per ff_batch11_serial_app.cpp: start() @0x1dada4
+    // stores arg1/2/3 -> +0x24/+0x28/+0x2c, labels "baseUrl="/"authToken="/
+    // "clientId=" built from them; updateAuthToken stores into +0x28.
+    std::string m_baseUrl;        // +0x24
+    std::string m_authToken;      // +0x28
+    std::string m_clientId;       // +0x2c
+    uint64_t m_cmdLastMsgId;      // +0x30 (start 4th arg; Config::getCmdLastMsgId)
     uint32_t m_u38;               // +0x38
     uint64_t m_u40;               // +0x40
     uint64_t m_u48;               // +0x48
@@ -366,7 +370,12 @@ struct AppDelayVideoInfo {
 
 class AppClient {
 public:
-    uint8_t pad0[0x10]; // QObject head (8B) + pad to +0x10
+    // Flat head (see note below: do not derive from stub QObject).
+    // m_isCnt +0x08 carved per app_client.cpp (doNimDisconnected
+    // strb [r5,#8]); offsets unchanged, no body here accesses it.
+    uint8_t pad0[0x08]; // QObject head (flat, see below)
+    bool m_isCnt;       // +0x08 (app_client.cpp canonical)
+    uint8_t pad0a[0x07]; // +0x09..+0x0f
     AppRegInfo m_regInfo;           // +0x10 (size 0x80 -> 0x90)
     AppPostStatus m_postStatus;     // +0x90 (size 0x108 -> 0x198)
     std::string m_s198;             // +0x198

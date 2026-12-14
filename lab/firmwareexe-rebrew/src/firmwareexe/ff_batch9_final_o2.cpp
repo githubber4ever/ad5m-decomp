@@ -298,7 +298,10 @@ public:
     uint8_t pad0[0x0c];
     MoreInfoUi *ui;         // +0x14
     SerialObject *m_serial; // +0x18
-    uint8_t pad_1c;         // +0x1c (no accessor in any TU yet)
+    // +0x1c chamber-fan toggle: on_chamberFan_clicked ldrb/strb
+    // [r0,#0x1c] paired with SET_FAN_SPEED FAN=chamber_fan strings;
+    // ctor strb 1 @0x92f5c (ff_batch11_moreinfo.cpp canonical).
+    bool m_chamberFanOn;    // +0x1c
     // Canonical bool block (ff_batch11_moreinfo.cpp/ff_batch10_ui_core.cpp
     // MoreInfo; offsets agree across TUs):
     bool m_extruderHeaterFanOff; // +0x1d
@@ -306,9 +309,11 @@ public:
     bool m_filter0Fan;           // +0x1f
     bool m_filter1Fan;           // +0x20
     bool m_pcbFanOn;             // +0x21
-    uint8_t pad_22;              // +0x22
+    bool m_field22;              // +0x22 (ctor strb 0 @0x92f6a; unnamed)
     bool m_xyStop;               // +0x23
     bool m_zStop;                // +0x24 (flashforge_ui.cpp MoreInfo::m_zStop)
+    uint8_t pad_25[3];           // +0x25..+0x27 (tail pad before m_servoAngle)
+    int m_servoAngle;            // +0x28 (on_servo_clicked; ff_batch11_moreinfo.cpp)
 
     void updateEnvButtonText();
     void updateEnvLockButtonText();

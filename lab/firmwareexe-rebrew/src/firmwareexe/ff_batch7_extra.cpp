@@ -279,7 +279,11 @@ struct VirtualSdcardInfo {
 };
 class SerialObject {
 public:
-    uint8_t pad0[0x1b4];
+    // Head split per canonical serial_object.cpp / ff_batch8_settings_ui.cpp:
+    // m_homedStatus bool +0x1b0 (setHomedStatus); pad end unchanged.
+    uint8_t pad0[0x1b0];
+    bool m_homedStatus;     // +0x1b0 (serial_object.cpp)
+    uint8_t pad0b[0x03];    // +0x1b1..+0x1b3
     VirtualSdcardInfo m_vsInfo; // +0x1b4 (20 bytes -> 0x1c8)
     QMutex m_vsMutex;           // +0x1c8
 
@@ -350,11 +354,11 @@ public:
     // (ctor @0x15f36c: QMutexC1 @0x15f3de, zero stores
     // [+0x104]/[+0x108] @0x15f3e6/0x15f3ea, new ssio::client
     // stored [+0x10c] @0x15f3f8; sizeof 0x110). Real Qt 4.8.6 QMutex
-    // is 4B (single QMutexData *d, qmutex.h); spelled as its storage
-    // word here because this TU's QMutex stub is the fallback type.
+    // is 4B (single QMutexData *d, qmutex.h); the fallback stub above
+    // is likewise 4B (void *d), so the real type is used in both modes
+    // (polar_flash_client.cpp canonical spelling).
     struct {
-        struct QMutexStorage { void *d; }; // real Qt 4.8.6 QMutex: 4B
-        QMutexStorage m_clientMutex; // +0x100 QMutex (ctor @0x15f3de)
+        QMutex m_clientMutex; // +0x100 QMutex (ctor @0x15f3de)
         void *sharedPtrObject;   // +0x104 shared_ptr<ssio::client> object half
         void *sharedPtrControl;  // +0x108 shared_ptr control half
         void *m_clientObject;    // +0x10c (polar_flash_client.cpp canonical;
