@@ -319,6 +319,40 @@ struct V4l2FmtDesc {
     uint32_t reserved[4];  // +0x30
 };
 
+// V4L2 ioctl structs at InputCamera slots below, canonical per
+// ff_batch10_camera.cpp (same spellings/sizes there; declared here
+// so the InputCamera members can be typed instead of pad bytes).
+struct V4l2Format {
+    uint32_t type;        // +0x00 (VIDIOC_G_FMT ioctl 0xc0cc5604)
+    uint32_t width;       // +0x04 (pix.width)
+    uint32_t height;      // +0x08 (pix.height)
+    uint32_t pixelformat; // +0x0c ('MJPG')
+    uint32_t field;       // +0x10 (pix.field)
+};
+
+struct V4l2StreamParm {
+    uint8_t pad0[12];     // +0x00..+0x0b
+    uint32_t numerator;   // +0x0c
+    uint32_t denominator; // +0x10
+};
+
+struct V4l2RequestBuffers {
+    uint32_t count;    // +0x00
+    uint32_t type;     // +0x04
+    uint32_t memory;   // +0x08
+    uint32_t reserved[2]; // +0x0c (20B total)
+};
+
+struct V4l2Buffer {
+    uint32_t index;    // +0x00
+    uint32_t type;     // +0x04
+    uint8_t pad0[0x28]; // +0x08..+0x2f (bytesused/flags/field/timestamp/...)
+    uint32_t memory;   // +0x30
+    uint32_t offset;   // +0x34
+    uint32_t length;   // +0x38
+    uint8_t pad1[0x08]; // +0x3c..+0x43 (68B total)
+};
+
 enum ShowCameraImageVideo {
     ShowCamera_Image = 0,
     ShowCamera_Video = 1
@@ -566,11 +600,28 @@ public:
     bool m_rtmpStreamStatus;    // +0x20
     uint8_t pad1[3];
     ffsdk::Mutex m_rtmpMutex;   // +0x24 (24B -> 0x3c)
-    uint8_t pad2[0x1c];
+    // Canonical per ff_batch10_camera.cpp (evidenced there; no
+    // camera_ui body touches +0x3c..+0x303 except m_fd/m_fmtDesc,
+    // so typing the pads is codegen-neutral -- offsets unchanged):
+    // device path string at +0x54 (ctor 0x21eb84 string-ctor
+    // "/dev/video0"), frame size +0x5c/+0x60 (ctor stores 480/640),
+    // v4l2_format +0x10c, stream parm +0x1d8, requestbuffers
+    // +0x2a4, v4l2_buffer +0x2b8, mmap starts +0x2fc, thread +0x300.
+    uint8_t pad3c[0x18];        // +0x3c..+0x53
+    std::string m_devPath;      // +0x54 ("/dev/video0")
     int m_fd;                   // +0x58
-    uint8_t pad3[0x70];
+    int m_frameWidth;           // +0x5c (480)
+    int m_frameHeight;          // +0x60 (640)
+    uint8_t pad64[0xcc - 0x64]; // +0x64..+0xcb
     V4l2FmtDesc m_fmtDesc;      // +0xcc (64B -> 0x10c)
-    uint8_t pad4[0x1f8];
+    V4l2Format m_fmt;           // +0x10c (20B -> +0x120)
+    uint8_t pad120[0x1d8 - 0x120]; // +0x120..+0x1d7
+    V4l2StreamParm m_streamParm;   // +0x1d8 (20B -> +0x1ec)
+    uint8_t pad1ec[0x2a4 - 0x1ec]; // +0x1ec..+0x2a3
+    V4l2RequestBuffers m_reqBufs;  // +0x2a4 (20B -> +0x2b8)
+    V4l2Buffer m_v4l2Buffer;       // +0x2b8 (68B -> +0x2fc)
+    void *m_mmapStarts;            // +0x2fc (calloc(count,8) array)
+    pthread_t m_thread;            // +0x300 (capture thread handle)
     CameraClientInfo *m_clientInfo; // +0x304
     pthread_mutex_t m_snapMutex;    // +0x308 (24B -> 0x320)
     pthread_mutex_t m_openMutex;    // +0x320 (24B -> 0x338)
