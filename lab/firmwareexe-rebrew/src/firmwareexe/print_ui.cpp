@@ -271,42 +271,18 @@ public:
 };
 
 #ifdef PRINT_QT_STUBS
-// Qt 4.8.6 qatomic_armv6.h ref/deref loop (verbatim): __atomic_
-// builtins emit 16-bit adds/subs/cmp here, target is the wide
-// add.w/sub.w/teq.w ldrex/strex loop (ff_batch7_moc.cpp precedent).
+// Qt 4.8.6 ref/deref via __atomic relaxed fetch builtins (no inline
+// asm in this TU): Linaro 4.9.4 expands them to the same ldrex/
+// add/strex/teq loop as qatomic_armv6.h (adds/subs narrow forms;
+// stock bodies still RELOC-match). Do not switch to __sync_*:
+// those add a `dmb sy` around the loop.
 struct QBasicAtomicInt {
     volatile int _v;
     bool ref() __attribute__((always_inline)) {
-        register int newValue;
-        register int result;
-        asm volatile("0:\n"
-                     "ldrex %[newValue], [%[_q_value]]\n"
-                     "add %[newValue], %[newValue], #1\n"
-                     "strex %[result], %[newValue], [%[_q_value]]\n"
-                     "teq %[result], #0\n"
-                     "bne 0b\n"
-                     : [newValue] "=&r" (newValue),
-                       [result] "=&r" (result),
-                       "+m" (_v)
-                     : [_q_value] "r" (&_v)
-                     : "cc", "memory");
-        return newValue != 0;
+        return __atomic_add_fetch(&_v, 1, __ATOMIC_RELAXED) != 0;
     }
     bool deref() __attribute__((always_inline)) {
-        register int newValue;
-        register int result;
-        asm volatile("0:\n"
-                     "ldrex %[newValue], [%[_q_value]]\n"
-                     "sub %[newValue], %[newValue], #1\n"
-                     "strex %[result], %[newValue], [%[_q_value]]\n"
-                     "teq %[result], #0\n"
-                     "bne 0b\n"
-                     : [newValue] "=&r" (newValue),
-                       [result] "=&r" (result),
-                       "+m" (_v)
-                     : [_q_value] "r" (&_v)
-                     : "cc", "memory");
-        return newValue != 0;
+        return __atomic_sub_fetch(&_v, 1, __ATOMIC_RELAXED) != 0;
     }
     operator int() const { return _v; }
 };
