@@ -67,9 +67,18 @@ class QDialog : public QWidget {
 // anchored bodies are kind="FUNCTION" bound to this file in
 // rebrew-functions.toml (48 RELOC + 2 EXACT, 296B);
 // ProgressDialog::setValue @0x000d2a5c and
-// RecoveryProgressDialog::setValue @0x00253040 (82B RELOC each)
-// are anchored here and measured in rebrew-functions.toml
-// (verification rows, -O2 cflags; no file=/kind= binding yet).
+// RecoveryProgressDialog::setValue @0x00253040 (82B RELOC each,
+// byte-identical bodies, shared progressPercent helper above)
+// are anchored here and RELOC-verified by `rebrew test` on this
+// file, but remain verification-only rows in
+// rebrew-functions.toml (no file=/kind=/symbol= binding yet):
+// `rebrew test` without --no-promote refreshes their verification
+// hashes without binding them, and `rebrew source rehome` refuses
+// them (no function row). Binding them needs a metadata CLI
+// outside this TU's writable scope; do not retag as LIBRARY --
+// symbols _ZN14ProgressDialog8setValueEi /
+// _ZN22RecoveryProgressDialog8setValueEi are first-party
+// (GLOBAL FUNC in .symtab, progressdialog/recovery TUs).
 // Qt 4.8.6
 // headers staged in build/upstream-libs/qt-4.8.6/include; Qt is
 // DT_NEEDED, so no Qt library rows here despite the Qt-head

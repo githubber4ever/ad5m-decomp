@@ -15,6 +15,17 @@
 // reloc-masked movw/movt immediates. -fPIC/-fpie on Linaro 4.9.4
 // emits ldr/add/pc-relative 12B (SIZE_MISMATCH, verified) — do not
 // add PIC flags here. Source `return crc_table;` is correct as-is.
+// Table provenance (third_party/zlib v1.2.11, crc32.c): stock
+// firmwareExe holds crc_table as an 8192B LOCAL OBJECT in
+// .rodata (sec15) -- the precomputed TBLS=8 (BYFOUR) tables --
+// and get_crc_table/crc32 contain no make_crc_table /
+// crc_table_empty guard (verified objdump 0x2a3090-0x2a355e:
+// crc32_little/crc32_combine_/get_crc_table use the table
+// directly). The static const table below reproduces those
+// 8x256 values exactly (verified against the upstream
+// make_crc_table recurrence); keep it TU-local const, never a
+// mutable dynamic table. adler32 below likewise matches upstream
+// adler32.c: tail-jmp to adler32_z (b.w, 4B RELOC).
 // Consolidation review: .symtab VA audit — get_crc_table @0x2a3548 sits
 // inside the crc32.c TU (crc32_combine_ @0x2a33b8 before, crc32_z @0x2a3554
 // after) and adler32 @0x2a6518 inside adler32.c (adler32_z @0x2a6224 before,

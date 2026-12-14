@@ -12,8 +12,16 @@
 // Attribution: first-party moc/app output (not library rows). All
 // 26 toml-bound rows here are kind="FUNCTION" (RELOC);
 // qt_static_metacall @0x00270660 (3658B RELOC) is anchored here
-// and measured in rebrew-functions.toml (verification row,
-// Qt-include cflags; no file=/kind=/symbol= binding yet).
+// and RELOC-verified by `rebrew test` on this file (Qt-include
+// cflags), but remains a verification-only row in
+// rebrew-functions.toml (no file=/kind=/symbol= binding yet):
+// `rebrew test` without --no-promote refreshes its verification
+// hashes without binding it, and `rebrew source rehome` refuses
+// it (no function row). Binding it needs a metadata CLI outside
+// this TU's writable scope; do not retag as LIBRARY -- symbol
+// _ZN10OrcaServer18qt_static_metacallE... is first-party moc
+// output (GLOBAL HIDDEN FUNC, moc_orcaServer.cpp), not a Qt
+// 4.8.6 template (Qt is DT_NEEDED).
 // Qt 4.8.6 is
 // DT_NEEDED; no Qt library rows in this TU.
 #include <stdint.h>
