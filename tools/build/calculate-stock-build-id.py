@@ -23,12 +23,16 @@ except ModuleNotFoundError as _elf_error:
 try:
     from elftools.construct.core import ConstructError
 except Exception:  # vendored construct layout varies by pyelftools version
-    ConstructError = ()  # type: ignore[assignment,misc]
+    ConstructError = None  # type: ignore[assignment,misc]
 
 # pyelftools leaks ConstructError (note parsing) and, on corrupt
 # section headers, TypeError from a None section header besides
 # ELFError (incl. ELFCompressionError from section.data()).
-_MALFORMED = (ELFError, IndexError, struct.error, TypeError, ConstructError)
+# Filter None: an `except (..., ())` fallback raises TypeError
+# ("catching classes that do not inherit from BaseException")
+# instead of catching the malformed-ELF error it guards.
+_MALFORMED = tuple(exc for exc in (
+    ELFError, IndexError, struct.error, TypeError, ConstructError) if exc is not None)
 
 
 def _section_name(section):
