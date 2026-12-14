@@ -117,9 +117,11 @@ public:
 #ifdef PRINT_QT_STUBS
 class QString {
 public:
-    void *d;
+    struct Data;
+    Data *d;
+    static Data *fromAscii_helper(const char *str, int size = -1);
+    inline QString(const char *ch) : d(fromAscii_helper(ch)) {}
     QString(const QString &other);
-    QString(const char *s);
     ~QString();
 };
 #endif
