@@ -770,7 +770,11 @@ public:
     uint8_t pad2b[0x34];
     int m_cloudRunFlag;             // +0x130 (cloudConnectedSuccessful)
     uint8_t pad2b2[0x04];           // +0x134..+0x138
-    bool m_cloudProgressFlag;       // +0x138 (cloudProgressClose)
+    // +0x138 canonical name m_appDownloading per ff_batch8_ui_extra.cpp
+    // (showCloudDownloadProgress @0x460a0 ldrb gates AppClient branch;
+    // appProgressShow @0x53b6a sets this byte only on app path;
+    // cloudProgressClose clears it as generic close). Same offset/type.
+    bool m_appDownloading;          // +0x138 (cloudProgressClose clears)
     uint8_t pad2b3[0x03];           // +0x139..+0x13c
     QTimer *m_cloudTimer;           // +0x13c (cloudProgressClose)
     bool m_appOpen;                 // +0x140
@@ -779,7 +783,10 @@ public:
     OrcaServer *m_orcaServer;       // +0x148
     // Split per canonical main_window.cpp: m_cameraOpenDelay @0x14d
     // (cameraOpenDelay @0x457cc strb.w [r0,#0x14d]); no access here.
-    bool m_cloudCloseDelay;         // +0x14c (cloudProgressClose strb)
+    // +0x14c canonical name m_orcaDownloading per ff_batch8_ui_extra.cpp
+    // (showCloudDownloadProgress @0x460b0 ldrb gates OrcaServer branch;
+    // cloudProgressShow @0x5397c zeroes this byte with +0x138).
+    bool m_orcaDownloading;         // +0x14c (cloudProgressClose clears)
     bool m_cameraOpenDelay;         // +0x14d
     uint8_t pad2d1[0x02];           // +0x14e..+0x150
     QTimer *m_facadeTimer;          // +0x150
@@ -1562,8 +1569,8 @@ void MainWindow::cloudProgressClose()
 {
     // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
     qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    m_cloudProgressFlag = false;
-    m_cloudCloseDelay = false;
+    m_appDownloading = false;
+    m_orcaDownloading = false;
     if (CloudDownLoadProgress::instCloudDownLoadProgress) {
         if (m_cloudTimer) {
             m_cloudTimer->stop();
