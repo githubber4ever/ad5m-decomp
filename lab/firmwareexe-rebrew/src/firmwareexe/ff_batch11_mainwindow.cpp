@@ -219,6 +219,13 @@ public:
 
 class GetConfigFile {
 public:
+    // Binary singleton _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
+    // (.bss sec26, 4B OBJECT); ctor _ZN13GetConfigFileC1Ev @0xf8358
+    // stores Config* at +0, configFile() @0xf8374 loads [this+0]
+    // (canonical ff_batch8_ui_dialogs/ff_batch9_config_str/print_ui).
+    // Empty class was 1B vs stock 4B; codegen-neutral here (only
+    // getConfigFile()->configFile() chain touched, m_cfg unaccessed).
+    Config *m_cfg; // +0x00
     Config *configFile();
 };
 
