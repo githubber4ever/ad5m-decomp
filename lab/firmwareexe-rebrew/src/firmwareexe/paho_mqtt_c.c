@@ -77,53 +77,81 @@
  * Order does not affect per-function codegen (each anchor compiles
  * standalone at its recorded cflags); verified 43/43 unchanged. */
 
-/* Leading bytes are upstream members not traversed by these compare
- * callbacks; only the proven offsets below are evidenced here.
- * Field names/types are upstream 1.3.13 (Clients.h/MQTTAsyncUtils.h/
- * MQTTProtocolClient.c); offsets verified in firmwareExe disassembly:
- * clientSockCompare @0x382284 ldr [r0,#0xc]; ldr [r2,#0x1c],
- * cmdMessageIDCompare @0x3822a0 ldr [r0,#0x14],
- * messageIDCompare @0x386d30 ldr [r0,#8], ptrCompare @0x396260
- * ldr [r0,#8]/[r1,#8].
- * Clients.net is by value (Clients.h networkHandles); its socket is
- * load-proven at Clients+0x1c, wrapper c proven at +0x0c
- * (MQTTAsyncs; the no-OPENSSL MQTTClients wrapper coincides at +0x0c).
- * MQTTAsync_command.token at +0x14 follows type + the four callback
- * ptrs (onSuccess/onFailure/onSuccess5/onFailure5, upstream types
- * MQTTAsync_onSuccess* etc., not traversed here). Messages.msgid at
- * +0x08 follows qos/retain. storageElement.ptr at +0x08 follows
- * file/line (Heap.c). Prefixed members below the proven fields are
- * the upstream 1.3.13 members at their upstream offsets (pointers
- * spelled void* where the callback typedef is not traversed); no
- * field is accessed except the proven ones, so layouts are exact. */
+/* Layouts are upstream paho-mqtt-c 1.3.13 (third_party/paho.mqtt.c/src)
+ * at the stock build's configuration, verified in firmwareExe:
+ * - Clients is 168B (MQTTAsync_create @0x3803e2 mallocs 168 for
+ *   m->c, then stores ListInitialize results at Clients+96/+100 and
+ *   m at Clients+148): the no-OPENSSL form (28B prefix + 48B
+ *   networkHandles + 92B tail; with OPENSSL it would be 192B).
+ *   MQTTAsyncs is 308B (@0x38038e malloc 308, c stored at +12
+ *   @0x3803f0); the sync MQTTClients wrapper has no create symbol
+ *   in firmwareExe, so @0x382284 is MQTTAsyncUtils.c's
+ *   clientSockCompare on MQTTAsyncs (c at +0x0c), not MQTTClient.c's.
+ * - clientSockCompare @0x382284 ldr [r0,#0xc]; ldr [r2,#0x1c],
+ *   cmdMessageIDCompare @0x3822a0 ldr [r0,#0x14] on
+ *   MQTTAsync_queuedCommand (command is its first member, token at
+ *   command+0x14), messageIDCompare @0x386d30 ldr [r0,#8] on
+ *   Messages, ptrCompare @0x396260 ldr [r0,#8]/[r1,#8] on
+ *   storageElement (mymalloc @0x3962c6..0x3962e2 stores file/line/
+ *   ptr/size at +0/+4/+8/+12).
+ * Only the proven fields are traversed by the bodies below; the
+ * remaining upstream members are spelled at their upstream offsets
+ * (callback pointers as void* where the typedef is not traversed)
+ * so sizeof and every proven offset are exact. */
 typedef struct {
     int socket; /* +0x00 (networkHandles.socket, Clients.h) */
     struct timeval lastSent; /* +0x04 (START_TIME_TYPE) */
     struct timeval lastReceived; /* +0x0c */
-    struct timeval lastPing; /* +0x14; net ends at Clients+0x38 */
+    struct timeval lastPing; /* +0x14 */
+    char *http_proxy; /* +0x1c (no-OPENSSL Clients 168B form) */
+    char *http_proxy_auth; /* +0x20 */
+    int websocket; /* +0x24 */
+    char *websocket_key; /* +0x28 */
+    const void *httpHeaders; /* +0x2c; net ends at Clients+0x4c */
 } MQTTNetwork;
 
 typedef struct {
     char *serverURI; /* +0x00 (MQTTAsyncs.serverURI) */
-    int ssl; /* +0x04 (MQTTAsyncs.ssl) */
-    int websocket; /* +0x08 (MQTTAsyncs.websocket) */
+    int ssl; /* +0x04 */
+    int websocket; /* +0x08 */
     struct ClientsObjStruct *c; /* +0x0c (MQTTAsyncs.c) */
-} MQTTClientObj;
+} MQTTAsyncsObj;
 
 typedef struct {
     int type; /* +0x00 (MQTTAsync_command.type) */
-    void *onSuccess; /* +0x04 */
-    void *onFailure; /* +0x08 */
-    void *onSuccess5; /* +0x0c */
-    void *onFailure5; /* +0x10 */
-    int token; /* +0x14 (MQTTAsync_command.token) */
-} MQTTCommand;
+    void *onSuccess; /* +0x04 (MQTTAsync_onSuccess*) */
+    void *onFailure; /* +0x08 (MQTTAsync_onFailure*) */
+    void *onSuccess5; /* +0x0c (MQTTAsync_onSuccess5*) */
+    void *onFailure5; /* +0x10 (MQTTAsync_onFailure5*) */
+    int token; /* +0x14 (MQTTAsync_command.token, MQTTAsync_token) */
+    void *context; /* +0x18 */
+    struct timeval start_time; /* +0x1c (START_TIME_TYPE) */
+    /* MQTTProperties properties @+0x24 (16B) + details union @+0x34
+     * (largest member sub is 28B): not traversed here. */
+    uint8_t opaque[44];
+} MQTTCommand; /* sizeof==80 (MQTTAsyncUtils.h) */
 
 typedef struct {
-    int qos;
-    int retain;
-    int msgid; /* +0x08 (Messages.msgid, Clients.h) */
-} MQTTMessageObj;
+    MQTTCommand command; /* +0x00 (MQTTAsync_queuedCommand.command) */
+    void *client; /* +0x50 (MQTTAsyncs*; not traversed here) */
+    unsigned int seqno; /* +0x54 */
+    int not_restored; /* +0x58 */
+    char *key; /* +0x5c */
+} MQTTQueuedCommand;
+
+typedef struct {
+    int qos; /* +0x00 (Messages.qos, Clients.h) */
+    int retain; /* +0x04 */
+    int msgid; /* +0x08 (Messages.msgid) */
+    int MQTTVersion; /* +0x0c */
+    /* MQTTProperties properties @+0x10 (16B) + Publications *publish
+     * @+0x20 + START_TIME_TYPE lastTouch @+0x24 (ends +0x2c): not
+     * traversed here. */
+    uint8_t opaque[28];
+    char nextMessageType; /* +0x2c */
+    uint8_t pad[3];
+    int len; /* +0x30; sizeof(Messages)==52 */
+} MessagesObj;
 
 typedef struct {
     int len;
@@ -148,6 +176,7 @@ typedef struct {
     char *file; /* +0x00 (storageElement.file, Heap.c) */
     int line; /* +0x04 (storageElement.line) */
     void *ptr; /* +0x08 (ptrCompare @0x396260) */
+    size_t size; /* +0x0c (mymalloc str [r6,#12]); sizeof==16 */
 } HeapItem;
 
 typedef struct NodeStruct {
@@ -178,41 +207,70 @@ typedef struct {
  * (ldr r0,[r0,#0] then strcmp with b). clientSocketCompare
  * @0x388964 is Clients.c's direct form: socket at Clients+0x1c
  * (ldr [r0,#28]), whereas the 0x382284 clientSockCompare reaches
- * the same socket via the +0x0c net pointer (wrapper struct).
- * Both bodies below keep their proven offsets distinct. */
+ * the same socket via MQTTAsyncs.c at +0x0c then net.socket at
+ * c+0x1c. Bitfields are upstream Clients.h (trailing fields past
+ * net are spelled so sizeof(Clients)==168 matches the @0x3803e2
+ * malloc; only willMessages *will at +0x5c stays opaque). */
 typedef struct ClientsObjStruct {
     char *clientID; /* +0x00 (Clients.clientID, Clients.h) */
     const char *username; /* +0x04 */
     int passwordlen; /* +0x08 */
     const void *password; /* +0x0c */
-    unsigned int state_flags; /* +0x10: cleansession/cleanstart/connected/
-                                 good/ping_outstanding/ping_due/
-                                 connect_state bitfields */
+    unsigned int cleansession : 1; /* +0x10 (Clients.h bitfields) */
+    unsigned int cleanstart : 1;
+    unsigned int connected : 1;
+    unsigned int good : 1;
+    unsigned int ping_outstanding : 1;
+    unsigned int ping_due : 1;
+    signed int connect_state : 4;
     struct timeval ping_due_time; /* +0x14 (START_TIME_TYPE) */
-    MQTTNetwork net; /* +0x1c (Clients.net, networkHandles by value;
-                        net.socket is the +0x1c load) */
+    MQTTNetwork net; /* +0x1c (Clients.net by value; net.socket is
+                        the +0x1c load; net ends at +0x4c) */
+    int msgID; /* +0x4c */
+    int keepAliveInterval; /* +0x50 */
+    int retryInterval; /* +0x54 */
+    int maxInflightMessages; /* +0x58 */
+    uint8_t opaque[4]; /* +0x5c willMessages *will */
+    List *inboundMsgs; /* +0x60 (MQTTAsync_create str [c,#96]) */
+    List *outboundMsgs; /* +0x64 (str [c,#100]) */
+    int connect_count; /* +0x68 */
+    int connect_sent; /* +0x6c */
+    List *messageQueue; /* +0x70 */
+    List *outboundQueue; /* +0x74 */
+    unsigned int qentry_seqno; /* +0x78 */
+    void *phandle; /* +0x7c */
+    void *persistence; /* +0x80 (MQTTClient_persistence*) */
+    void *beforeWrite; /* +0x84 */
+    void *afterRead; /* +0x88 */
+    void *beforeWrite_context; /* +0x8c */
+    void *afterRead_context; /* +0x90 */
+    void *context; /* +0x94 (MQTTAsync_create str [c,#148]) */
+    int MQTTVersion; /* +0x98 */
+    unsigned int sessionExpiry; /* +0x9c */
+    char *httpProxy; /* +0xa0 */
+    char *httpsProxy; /* +0xa4; sizeof(Clients)==168 (0xa8) */
 } ClientsObj;
 
 
 // ADDRESS: FIRMWAREEXE 0x00382284
 int clientSockCompare(void *a, void *b)
 {
-    MQTTClientObj *c = (MQTTClientObj *)a;
+    MQTTAsyncsObj *c = (MQTTAsyncsObj *)a;
     return c->c->net.socket == *(int *)b;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00382294
 int clientStructCompare(void *a, void *b)
 {
-    MQTTClientObj *c = (MQTTClientObj *)a;
+    MQTTAsyncsObj *c = (MQTTAsyncsObj *)a;
     return c->c == (ClientsObj *)b;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003822a0
 int cmdMessageIDCompare(void *a, void *b)
 {
-    MQTTCommand *cmd = (MQTTCommand *)a;
-    return cmd->token == *(int *)b;
+    MQTTQueuedCommand *cmd = (MQTTQueuedCommand *)a;
+    return cmd->command.token == *(int *)b;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00386c1c
@@ -258,7 +316,7 @@ int64_t MQTTTime_elapsed(struct timeval milliseconds)
 // ADDRESS: FIRMWAREEXE 0x00386d30
 int messageIDCompare(void *a, void *b)
 {
-    MQTTMessageObj *m = (MQTTMessageObj *)a;
+    MessagesObj *m = (MessagesObj *)a;
     return m->msgid == *(int *)b;
 }
 
