@@ -37,7 +37,7 @@ typedef struct sunxi_secure_storage {
 	uint8_t data[4020];
 } sunxi_secure_storage_t;
 
-extern int sunxi_efuse_write(void *key_info);
+extern int sunxi_efuse_write(sunxi_efuse_key_info_t *key_info);
 extern int sunxi_aes_decrypt_with_hardware_key(uint32_t dst_pa, uint32_t src_pa,
 					       int len, const void *key,
 					       uint32_t key_len,
@@ -167,7 +167,7 @@ static TEE_Result efuse_burn(TEE_Param params[TEE_NUM_PARAMS])
 			memcpy(buf.raw, info, info->len + 96);
 			key_info = &buf.info;
 			key_info->key_data = (uint32_t)(vaddr_t)(buf.raw + 96);
-			return sunxi_efuse_write(&key_info);
+			return sunxi_efuse_write(key_info);
 		}
 	}
 
