@@ -82,6 +82,10 @@ public:
 #endif
 // Canonical enumerators (moc_main_window.cpp:55, ff_batch11_mainwindow.cpp:87);
 // DEV_ACTION_0 placeholder had no binary evidence and is unused here.
+// Fallback-stub QString::Data above intentionally omits upstream's
+// trailing `ushort array[1]` (Qt 4.8.6 qstring.h:614): signal bodies
+// here only take &arg, never touch Data layout, so the omission is
+// codegen-neutral in this TU; do not add it without re-test.
 // TU boundary (consolidation review): moc_SerialObject TU, 29 rows
 // -O2 (rebrew-functions.toml), signal bodies 0x00268dd0..0x002696bc
 // in strict VA order (header comment: 34 methods, signals 0..28).

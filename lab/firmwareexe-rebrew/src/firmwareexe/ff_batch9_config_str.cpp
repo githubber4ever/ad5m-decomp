@@ -165,8 +165,9 @@ public:
     ~QMutex();
     void lock();
     void unlock();
-    // Stock QMutex is 4B (QBasicAtomicPointer d_ptr); guard+mutex
-    // in getInstance proves it: guard @0x6a1f98, mutex @0x6a1f9c
+    // Stock QMutex is 4B: upstream Qt 4.8.6 qmutex.h sole private
+    // member is `QMutexData *d` (4B on ARM32); guard+mutex in
+    // getInstance proves it: guard @0x6a1f98, mutex @0x6a1f9c
     // (4B slot), singletonConfig @0x6a1fa0. A pointer member would
     // make protectedMutex 4B only if d is the sole member -- it is,
     // but layout must stay void* (4B), not larger.

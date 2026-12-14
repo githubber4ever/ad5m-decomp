@@ -69,18 +69,32 @@ public:
         virtual int cmd_default(const std::string &ip, int port,
                                 const std::string &cmd, std::string &rsp);
         CommListener();
-        // Ctor @0x2723c4 stores vptr@+0, 0@+4, 0@+8; vtable slots
+        // Ctor @0x2723c4 (rebrew asm: str vptr,[r3]; movs r2,#0;
+        // str r2,[r3,#4]; str r2,[r3,#8]) stores vptr@+0, 0@+4, 0@+8;
+        // vtable slots
         // @0x60aae0 (symbol+8) = {D1=0,D0=0,cmdReceived@0x2723f0,
         // dataReceived=__cxa_pure_virtual@0x314dc,deviceEvent@0x27242c,
         // cmd_default@0x272440} (6 slots, 32B incl. 8B header)
         // confirms virtual order above. Member names unattested in
-        // any TU; kept opaque but offsets now evidenced above.
+        // any TU (no .symtab/meta string names these slots; sibling
+        // CommListener decls in ff_batch8_ffsdk.cpp/ff_batch8_ffsdk2.cpp/
+        // ff_batch10_small.cpp carry no data members at all), so the
+        // opaque m_a/m_b spellings stay per the no-guess rule; offsets
+        // are now pinned below instead of trusted from comments alone.
         void *m_a; // +0x04 (0-initialised in ctor)
         void *m_b; // +0x08 (0-initialised in ctor)
     };
 };
 
+// Offset pins (ctor asm above): fail compile if the vptr ever stops
+// occupying +0x00 or the zeroed slots drift from +0x04/+0x08.
+typedef char commlistener_assert_m_a[(offsetof(ffsdk::CommServer::CommListener, m_a) == 0x04) ? 1 : -1];
+typedef char commlistener_assert_m_b[(offsetof(ffsdk::CommServer::CommListener, m_b) == 0x08) ? 1 : -1];
+typedef char commlistener_assert_size[(sizeof(ffsdk::CommServer::CommListener) == 0x0c) ? 1 : -1];
+
 // --- ffsdk::CommServer::CommListener (0x002723c4) ---
+// NOTE: m_a/m_b init-list order below must stay m_a,m_b (declaration
+// order = ctor store order at +4 then +8); do not sort/reorder.
 // ADDRESS: FIRMWAREEXE 0x002723c4
 // SYMBOL: _ZN5ffsdk10CommServer12CommListenerC1Ev
 ffsdk::CommServer::CommListener::CommListener()

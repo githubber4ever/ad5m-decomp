@@ -276,7 +276,13 @@ private:
     // indentString_ slot is added: unlike Json::StyledWriter
     // (lib_batch8_jsoncpp.cpp, writeIndent @0x2c3e40 touches
     // +0x14), no OSS body in this TU attests a string at +0x14.
-    uint8_t pad_[16];     // +0x00
+    // Prefix typed per upstream jsoncpp StyledWriter (childValues_
+    // Offsets vector 0x0c + rightMargin_ word), matching the
+    // lib_batch8_jsoncpp.cpp twin; writeWithIndent @0x33f6e8 only
+    // touches document_@+0x10, so codegen is unchanged.
+    struct Offsets { uint32_t m_; uint32_t n_; uint32_t index_; };
+    Offsets childValues_;  // +0x00 (12B vector payload in upstream)
+    uint32_t rightMargin_; // +0x0c
     std::string document_; // +0x10
 };
 
@@ -289,8 +295,11 @@ private:
     // streams indentString_ at this+0x10; indent() appends
     // indentation_ (+0x18) to indentString_. rightMargin_ word
     // at +0x14 is inferred from jsoncpp StyledStreamWriter layout
-    // (untouched here); preceding 12B are indent state.
-    uint8_t pad0_[12];       // +0x00
+    // (untouched here). Prefix typed as ChildValues per upstream
+    // (vector 0x0c), matching lib_batch8_jsoncpp.cpp twin; only
+    // document_/indentString_/indentation_ are touched here.
+    struct ChildValues { uint32_t begin_; uint32_t end_; uint32_t capacity_; };
+    ChildValues childValues_; // +0x00 (vector<JSONCPP_STRING>, 12B)
     std::ostream *document_; // +0x0c
     std::string indentString_; // +0x10
     uint32_t rightMargin_;   // +0x14
@@ -301,10 +310,15 @@ class BuiltStyledStreamWriter {
 public:
     void indent();
 private:
+    struct ChildValues { uint32_t begin_; uint32_t end_; uint32_t capacity_; };
     // indent() @0x340f64: string+= at this+0x14 from string at
     // this+0x1c, confirming indentString_@+0x14 / indentation_@+0x1c;
-    // 20B prefix is stream/indent state untouched in this TU.
-    uint8_t pad0_[20];       // +0x00
+    // 20B prefix typed per upstream BuiltStyledStreamWriter
+    // (vptr+0x00, sout_+0x04, ChildValues +0x08), matching the
+    // lib_batch8_jsoncpp.cpp twin; indent() @0x340f64 only touches
+    // indentString_/indentation_, so codegen is unchanged.
+    uint8_t pad0_[8];          // +0x00 (vptr +0x00, sout_ +0x04)
+    ChildValues childValues_;  // +0x08 (vector<JSONCPP_STRING>, 12B)
     std::string indentString_; // +0x14
     uint32_t rightMargin_;   // +0x18
     std::string indentation_; // +0x1c

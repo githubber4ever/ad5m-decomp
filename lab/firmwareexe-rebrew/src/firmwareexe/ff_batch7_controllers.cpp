@@ -135,6 +135,12 @@ public:
 
 class Serial {
 public:
+    // QObject head per ff_batch10_serial_qtlog.cpp canonical Serial
+    // (QObject base _ZTI7QObject; _ZTV6Serial @0x3d7b80): vptr@+0x00,
+    // d_ptr@+0x04 place m_fd at +0x08. This TU touches only m_fd
+    // (tcflush @0xb2eac: ldr r0,[r0,#8], verified via rebrew asm), so
+    // the 8B head stays one flat slot -- naming vptr/d_ptr here would
+    // require the full QObject stub and risk vtable codegen drift.
     uint8_t pad[8];
     int m_fd; // +8
     void tcflush();
