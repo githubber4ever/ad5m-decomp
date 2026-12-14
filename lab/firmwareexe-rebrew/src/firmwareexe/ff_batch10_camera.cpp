@@ -27,8 +27,10 @@ static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return 
 // file=/name=/symbol= with no -I (stub Qt below, RELOC); the
 // other 4 (getUserBufferInfo 0x21e0d0, stopCameraThread 0x21e274,
 // transforImageError 0x21e46c, getCameraCaptureFps 0x21f274) use
-// source= rows whose recorded cflags add
-// -I../../build/upstream-libs/qt-4.8.6/include (real Qt headers).
+// source= rows (no kind=/name=/symbol=) whose recorded cflags add
+// -I../../build/upstream-libs/qt-4.8.6/include (real Qt headers);
+// pending `rebrew source register` backfill to FUNCTION (never
+// library-tagged: first-party InputCamera bodies).
 // Per-file `rebrew test src/firmwareexe/ff_batch10_camera.cpp
 // --no-promote` passes all 7 RELOC (164/296/262/420/504/548/564B);
 // `test --all` currently surfaces only the 3 file=-bound rows.

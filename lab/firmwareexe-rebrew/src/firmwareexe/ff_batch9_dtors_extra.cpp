@@ -27,9 +27,12 @@
 // stock qdebug.h try/catch compiled out) at top; the stub
 // QMetaObject/QObject below (needed for the D1Ev/moc bodies)
 // is guarded by QOBJECT_H so the Qt build uses real QObject.
-// All 12 bound rows carry -O2 -std=gnu++11 + Qt -I per
+// All 12 rows carry -O2 -std=gnu++11 + Qt -I per
 // rebrew-functions.toml (rebrew compiles per-VA; see flag split
-// below for the sole -ffunction-sections row).
+// below for the sole -ffunction-sections row). Only 5 are
+// toml-bound (file=/kind=FUNCTION); the other 7 are size/cflags-only
+// rows pending `rebrew source register` backfill (never LIBRARY:
+// first-party Serial/OrcaMulticast/GlobalDomainManager-moc bodies).
 // TU layout (consolidated): Serial::close(int) 0x000b2ed0 plus
 // D1Ev owning-destructor cluster
 // 0x000b30c8..0x000ccb18 (Serial/QtLog), 0x0015a3a8..0x0015aac0
