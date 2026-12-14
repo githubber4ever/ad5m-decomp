@@ -111,11 +111,14 @@ public:
 
 // ============================================================
 
-// Ui::MoreInfo textEdit verified at +8 in ff_batch11_moreinfo.cpp
-// (pad_00[0x08]; textEdit at 0x08) and ff_batch9_final_o2.cpp
-// (btnEnv at +0x40 in the full Ui). Only +8 is used by this TU.
+// Ui::MoreInfo verified in ff_batch11_moreinfo.cpp (setupUi
+// @0x950e8): QTabWidget *tabWidget @+0x00, QWidget *debug @+0x04,
+// QTextEdit *textEdit @+0x08. Only textEdit is used by this TU;
+// naming the two preceding pointer slots keeps the +8 offset
+// evidenced instead of an opaque pad (all slots 4B pointers).
 struct MoreInfoUi {
-    uint8_t pad_00[0x08];
+    QWidget *tabWidget; // +0x00 "tabWidget" (Ui::MoreInfo setupUi @0x950e8)
+    QWidget *debug;     // +0x04 "debug" (Ui::MoreInfo setupUi @0x950e8)
     QTextEdit *textEdit; // +8 (Ui::MoreInfo in ff_batch11_moreinfo.cpp)
 };
 
@@ -141,22 +144,26 @@ struct MoreInfoUi {
 // views split by evidenced name; layouts are identical (pointer at
 // the same offset), so codegen is unchanged.
 struct UiLabel4 {
-    uint8_t pad_00[0x04];
+    QWidget *widget; // +0 "widget" (setupUi store before setObjectName; see above)
     QLabel *label; // +4 "label" (OneLableDialog/AutoCloseDialog)
 };
 
 struct UiShowMessage8 {
-    uint8_t pad_00[0x08];
+    QWidget *widget;       // +0 "widget"
+    QLabel *label;         // +4 "label" (WaitMovie/Uncompress setupUi; unused here)
     QLabel *showMessage; // +8 "showMessage" (WaitMovieDialog/Uncompress*)
 };
 
 struct UiLabel12 {
-    uint8_t pad_00[0x0c];
+    QWidget *widget; // +0 "widget" (SelectDialog setupUi @0xcfa14)
+    QWidget *close;  // +4 "close" (SelectDialog setupUi @0xcfa14)
+    QWidget *confirm; // +8 "confirm" (SelectDialog setupUi @0xcfa14)
     QLabel *label; // +12 "label" (SelectDialog/DelayDialog)
 };
 
 struct UiTitle12 {
-    uint8_t pad_00[0x08];
+    QWidget *widget;       // +0 "widget" (Ui_CloudDownLoadProgress::setupUi @0x12e5fc: QWidget ctor PLT 0x313e8, str [r5,#0])
+    QProgressBar *progressBar; // +4 "progressBar" (setupUi @0x12e5fc: QProgressBar ctor PLT 0x2ea80, str [r5,#4])
     QLabel *label;        // +8 "label" (CloudDownLoadProgress)
     QLabel *title;        // +12 "title" (CloudDownLoadProgress)
 };
@@ -169,13 +176,16 @@ struct UiTitle12 {
 // / [ui,#8]; setValue 0xd2a5c: [ui,#4] + m_max [this,#0x18]) and name the
 // slots by offset rather than claiming the canonical widget type.
 struct UiProgress {
-    uint8_t pad_00[0x04];
+    QWidget *widget;           // +0 "widget" (setupUi @0xd3128)
     QProgressBar *progressBar; // +4 "progressBar" (setupUi @0xd3128)
     QLabel *label;             // +8 "label"
     QAbstractButton *ok;       // +12 "ok" (setupUi @0xd3128 store [ui,#12])
 };
 
 struct UiUpdateFirmware { // sole owner: UpdateFirmwareDialog @0x1804e8
+    // Slots +0..+0x14 are the Ui_UpdateFirmwareDialog setupUi stores
+    // preceding "description" @+0x18 (0x180b0c); only the +0x18
+    // slot's name/type is evidenced, so the head stays a pad.
     uint8_t pad_00[0x18];
     QTextEdit *description; // +24 "description" (setupUi @0x180b0c; 0x1804e8: ldr [ui,#0x18])
 };
@@ -196,7 +206,7 @@ enum Enum_Maintenance_Page { // sole owner: MaintenanceDialog @0x1a7eac
 };
 
 struct UiRecoveryProgress { // sole owner: RecoveryProgressDialog @0x253038
-    uint8_t pad_00[0x04];
+    QWidget *widget;           // +0 "widget" (setupUi @0x253708)
     QProgressBar *progressBar; // +4 "progressBar" (setupUi @0x253708)
     QLabel *label;             // +8 "label"
 };

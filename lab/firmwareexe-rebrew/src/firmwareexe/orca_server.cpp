@@ -100,9 +100,19 @@ struct QMetaObject {
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 
+// Qt 4.8.6 QObjectData (third_party/qt qobject.h:87-112): vptr +0x00,
+// q_ptr +0x04, parent +0x08, QList children +0x0c (4B), flags +0x10,
+// postedEvents +0x14, metaObject +0x18. Only metaObject is read here
+// (OrcaServer::metaObject @0x270378); naming the head slots keeps
+// +0x18 evidenced instead of an opaque pad (all 4B slots).
 struct QObjectData {
-    uint8_t pad[0x18];
-    QMetaObject *metaObject;
+    virtual ~QObjectData();
+    QObject *q_ptr;      // +0x04
+    QObject *parent;     // +0x08
+    void *children;      // +0x0c QList<QObject*> (single Data* on ARM32)
+    uint32_t flags;      // +0x10 bitfields (isWidget etc.)
+    int postedEvents;    // +0x14
+    QMetaObject *metaObject; // +0x18
 };
 
 class QObject {
@@ -143,9 +153,18 @@ GetConfigFile *getConfigFile();
 // ff_batch10_ui_core.cpp; ff_batch11_mainwindow.cpp reads m_serial at
 // +0x14 through the QWidget part); doReName only calls
 // setPrinterName() on the singleton, so the base cannot alter it.
-class QWidget {
+// QWidget head per ff_batch7_ui.cpp (real Qt 4.8.6 shape):
+// QObject 8B + QPaintDevice 8B at +8 + QWidgetData *data at +0x10,
+// sizeof 0x14; named head replaces the opaque pad[0x14].
+class QPaintDevice {
 public:
-    uint8_t pad[0x14];
+    uint16_t painters; // protected ushort painters (qpaintdevice.h:109)
+    virtual ~QPaintDevice();
+};
+
+class QWidget : public QObject, public QPaintDevice {
+public:
+    void *data; // +0x10 QWidgetData* (qwidget.h private `data`)
 };
 
 class QMainWindow : public QWidget {
