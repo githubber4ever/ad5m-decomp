@@ -4,7 +4,9 @@
  * qt_meta_data_NetworkStatic _ZL26 @0x3dad14 140B (.rodata sec15),
  * staticMetaObject @0x3dac90 16B, _ZTI13NetworkStatic @0x3dadb0
  * 12B, _ZTV13NetworkStatic @0x3dadc0 264B; instNetworkStatic
- * @0x6a204c 4B .bss (sec26). ADDRESS is Thumb-cleared VA (+1 symtab). */
+ * @0x6a204c 4B .bss (sec26). ADDRESS is Thumb-cleared VA (+1 symtab).
+ * Update: D1 @0x00112750 is now bound in
+ * src/firmwareexe/printer_dialogs.cpp (RELOC 420/420B). */
 
 // ADDRESS: 0x000327c0
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

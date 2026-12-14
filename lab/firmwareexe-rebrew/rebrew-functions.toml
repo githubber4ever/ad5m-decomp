@@ -232841,6 +232841,10 @@ status = "RELOC"
 similarity = 100.0
 updated_by = "test"
 updated_at = "2026-12-14T00:57:24+00:00"
+file = "src/firmwareexe/lib_batch9_mqttpp.cpp"
+name = "properties::operator="
+kind = "FUNCTION"
+symbol = "_properties::operator="
 
 ["FIRMWAREEXE.0x0037b1d8".verification]
 source_hash = "f7fb4a5cbdea08bc3ae964cac9420f8f4aad174d40c2d2d033a39b0a60a7f35a"
@@ -244489,3 +244493,104 @@ similarity = 70.547945
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-14T21:18:44+00:00"
+
+["FIRMWAREEXE.0x00112750"]
+file = "src/firmwareexe/printer_dialogs.cpp"
+name = "NetworkStatic::~NetworkStatic"
+kind = "FUNCTION"
+symbol = "_NetworkStatic::~NetworkStatic"
+size = 420
+updated_by = "test"
+updated_at = "2026-12-14T21:34:00+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS"
+status = "RELOC"
+similarity = 77.631578
+
+["FIRMWAREEXE.0x00112750".verification]
+source_hash = "ed48f9ba349e993411867a417e46a3f0c6568e624b0ae22f70f51b215d576a19"
+reference_hash = "77743b53a81bf2853ea5083177c29aa16c7064bcb63973ceaac406cbaea273cf"
+reference_size = "420"
+headers_hash = "0ab4b664f5ba16bae5fd15a4b46ed38c375a489d75e994876241dc6ff52e2ba8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS"
+module = "FIRMWAREEXE"
+va = "0x112750"
+context_hash = ""
+defines = "(none)"
+input_hash = "3655173efed6fe239de932f78a1e6219a0206f2da1a3f75e1b768acb5007c897"
+aligned_pairs = 118
+target_instructions = 152
+candidate_instructions = 152
+hunks = 27
+similarity = 77.631578
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T21:34:00+00:00"
+["FIRMWAREEXE.0x0019a7ec"]
+file = "src/firmwareexe/printer_dialogs.cpp"
+name = "SetFanDialog::~SetFanDialog"
+kind = "FUNCTION"
+symbol = "_SetFanDialog::~SetFanDialog"
+size = 416
+updated_by = "test"
+updated_at = "2026-12-14T21:34:12+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS"
+status = "RELOC"
+similarity = 77.333333
+
+["FIRMWAREEXE.0x0019a7ec".verification]
+source_hash = "ed48f9ba349e993411867a417e46a3f0c6568e624b0ae22f70f51b215d576a19"
+reference_hash = "874500d3e9a6c5788d7b80794e1caca7032e433d0743eae632e43a0e4c259e6d"
+reference_size = "416"
+headers_hash = "0ab4b664f5ba16bae5fd15a4b46ed38c375a489d75e994876241dc6ff52e2ba8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS"
+module = "FIRMWAREEXE"
+va = "0x19a7ec"
+context_hash = ""
+defines = "(none)"
+input_hash = "6ab49587c02e10615557a386f1558536be710597a4d532ce49b62a71cb5cdb36"
+aligned_pairs = 116
+target_instructions = 150
+candidate_instructions = 150
+hunks = 28
+similarity = 77.333333
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T21:34:12+00:00"
+
+["FIRMWAREEXE.0x0037b1b0"]
+file = "src/firmwareexe/lib_batch9_mqttpp.cpp"
+name = "properties::operator="
+kind = "FUNCTION"
+symbol = "_properties::operator="
+size = 38
+updated_by = "test"
+updated_at = "2026-12-14T21:36:24+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -fno-exceptions -fPIC"
+status = "RELOC"
+similarity = 100.0
+
+["FIRMWAREEXE.0x0037b1b0".verification]
+source_hash = "50131a8d6d33b086232f3aed2c48d9b5fb85feca5427a38c9484f3d4d3ee33e6"
+reference_hash = "7ca795b78df51cd6d18fceb8e42cc01182c184c7d135b829a754f45d8c565284"
+reference_size = "38"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -fno-exceptions -fPIC"
+module = "FIRMWAREEXE"
+va = "0x37b1b0"
+context_hash = ""
+defines = "(none)"
+input_hash = "20a61c58764bd30ac6ed688dd4e3231f3020f1fc2969ff687741b7270d5e66db"
+aligned_pairs = 15
+target_instructions = 15
+candidate_instructions = 15
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T21:36:24+00:00"

@@ -65,8 +65,7 @@
 // (writes rebrew-functions.toml, never hand-edit) into a file
 // outside this lane's writable scope; keep split, do not
 // duplicate definitions. properties copy-assignment @0x0037b1b0
-// below stays unanchored: no toml row exists for it, and this
-// TU's non-PIC -O2 group does not reproduce its -fPIC bytes.
+// below is anchored with a per-row -fPIC toml row (see its note).
 namespace mqtt {
 
 static inline const char* c_str_opt(const std::string& s) {
@@ -379,19 +378,15 @@ mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages) {
 
 // paho-mqtt-cpp 1.2.0 properties.h copy-assignment body (@0x0037b1b0,
 // 38B): free own list, props_ = MQTTProperties_copy(&rhs.props_) via
-// sp return-temp (ldmia sp/stmia this). Byte-exact under -O2 -fPIC
-// (verified standalone Linaro 4.9.4: push {r4,r5,lr}, sp#20,
-// r4=rhs/r5=this); non-PIC -O2 allocates r6 + sp#16, so this TU's
-// -O2 group cannot verify it and no toml row exists for 0x37b1b0.
-// Body below has no ADDRESS anchor: anchoring it (inside the
-// C++11 guard) makes whole-file test fail with LINT ERROR Invalid
-// size 0 plus a default-std <functional> parse error in the
-// fallback group (verified 2026-12-14), even though no toml size
-// row exists. Keep unanchored; verify standalone with
-// `rebrew test --va 0x0037b1b0 --symbol _ZN4mqtt10propertiesaSERKS0_
-// --size 38 --cflags '... -O2 -std=gnu++11 -fno-exceptions -fPIC'`
-// (RELOC 38/38) and promote only with a -fPIC toml row.
+// sp return-temp (ldmia sp/stmia this). Byte-exact only under
+// -O2 -fPIC (push {r4,r5,lr}, sp#20, r4=rhs/r5=this); non-PIC -O2
+// allocates r6 + sp#16. Anchored with a per-row -fPIC toml row
+// (SIZE/CFLAGS persisted by `rebrew test --va 0x37b1b0 --size 38`),
+// so whole-file test compiles this row in its own -fPIC group and
+// passes RELOC 38/38 alongside the non-PIC rows.
 #if __cplusplus >= 201103L
+// ADDRESS: FIRMWAREEXE 0x0037b1b0
+// SYMBOL: _ZN4mqtt10propertiesaSERKS0_
 properties& properties::operator=(const properties& rhs) {
     if (&rhs != this) {
         MQTTProperties_free(&props_);
