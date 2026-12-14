@@ -306,10 +306,16 @@ class GetBucketStatResult : public _VBaseC<8> {
 public:
     GetBucketStatResult(GetBucketStatResult&&);
 private:
+    // Stock move @0x317dc0: ldrd/strd pairs at +0x10/+0x18/+0x20
+    // (3 uint64_t words past the 12B _VBaseC<8> OssResult base,
+    // 4B alignment pad at +0x0c..+0x0f). Layout-only pin below;
+    // no field rename (upstream names live in outcome TU).
     uint64_t f0_;
     uint64_t f1_;
     uint64_t f2_;
 };
+// Pin via sizeof: _VBaseC<8> 12B + 4B align pad + 3x8B = 40B.
+static_assert(sizeof(AlibabaCloud::OSS::GetBucketStatResult) == 40, "GetBucketStatResult sizeof 40: ldrd @+0x10/+0x18/+0x20 @0x317de6");
 // ADDRESS: FIRMWAREEXE 0x00317dc0
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketStatResultC1EOS1_
 AlibabaCloud::OSS::GetBucketStatResult::GetBucketStatResult(GetBucketStatResult&& o) : _VBaseC<8>(o), f0_(o.f0_), f1_(o.f1_), f2_(o.f2_) {}

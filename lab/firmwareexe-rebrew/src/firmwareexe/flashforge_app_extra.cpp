@@ -137,7 +137,16 @@ class WifiInfo;
 
 namespace Ui {
 class Home;
-class SetTempDialog;
+// Ui::SetTempDialog partial per ff_batch11_kb_temp.cpp canonical
+// (label +0x1c, numberClear +0x54; on_numberClear ldr [ui,#0x54]).
+// Pointer-sized member below; interior pads are unaccessed slots.
+class SetTempDialog {
+public:
+    uint8_t pad0[0x1c];
+    QLabel *label;             // +0x1c
+    uint8_t pad1[0x54 - 0x20];
+    QPushButton *numberClear;  // +0x54
+};
 } // namespace Ui
 
 // Canonical 4B QString stub (Qt 4.8.6 QString is a single d_ptr word;
@@ -311,6 +320,8 @@ public:
     void delayClose();
     void flashUDiskFileList(bool flag);
 };
+typedef char ShowFileList_from_at_0x2c[__builtin_offsetof(ShowFileList, m_fromWhere) == 0x2c ? 1 : -1];
+typedef char ShowFileList_check_at_0x74[__builtin_offsetof(ShowFileList, m_checkBox) == 0x74 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x00067904
 // SYMBOL: _ZN12ShowFileList10disableBoxEv
@@ -373,6 +384,8 @@ struct Ui_PreBuild {
     QToolButton *close;      // +0x14
     QToolButton *boxLevel;   // +0x18 (setupUi "boxLevel")
     QPushButton *btnBoxLevel; // +0x1c (setupUi "btnBoxLevel")
+    QToolButton *up;          // +0x20 (setupUi "up" @0xa1274; ff_batch11_print_wifi.cpp)
+    QToolButton *down;        // +0x24 (setupUi "down" @0xa1324; ff_batch11_print_wifi.cpp)
 };
 
 class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog
@@ -391,6 +404,9 @@ public:
     void endUncompress();
     void on_boxLevel_clicked();
 };
+typedef char PreBuild_ui_at_0x14[__builtin_offsetof(PreBuild, ui) == 0x14 ? 1 : -1];
+typedef char PreBuild_path_at_0x1c[__builtin_offsetof(PreBuild, m_filePath) == 0x1c ? 1 : -1];
+typedef char PreBuild_level_at_0x7c[__builtin_offsetof(PreBuild, m_bLevel) == 0x7c ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x000999dc
 // SYMBOL: _ZN8PreBuild15flashCopyButtonEb
@@ -429,25 +445,25 @@ void PreBuild::on_boxLevel_clicked()
 // Ui::SetParameter / Ui::UpdateMainDialog are defined with their
 // owning dialog classes below (SetParameter, UpdateMainDialog
 // sections); no forward Ui decls needed here.
-struct NetworkWifiUi {
-    // Slot +0x24 per Ui_NetworkWifi::setupUi
-    // _ZN14Ui_NetworkWifi7setupUiEP7QDialog @0xe3acc: QToolButtonC1
-    // PLT 0x2efc8 @0xe420c, store [ui,#0x24] @0xe4214,
-    // setObjectName "switchWifi" (VA 0x3ac32c) @0xe4218;
-    // closeKeyboard/enableSwitch load ui+0x24 @0xdc750.
-    // +0x14 widgetPage per canonical ff_batch11_print_wifi.cpp
-    // NetworkWifi::Ui (setupUi store @0xe3acc); layout-only here.
-    uint8_t pad[0x14];
-    QWidget *widgetPage; // +0x14 (ff_batch11_print_wifi.cpp)
-    uint8_t pad18[0x24 - 0x18];
-    QToolButton *switchWifi; // +0x24
-};
-
 class NetworkWifi : public QDialog { // _ZTI11NetworkWifi base _ZTI7QDialog
 public:
+    // Nested Ui per canonical ff_batch11_print_wifi.cpp /
+    // ff_batch8_settings_ui.cpp NetworkWifi::Ui. Slot +0x24 per
+    // Ui_NetworkWifi::setupUi _ZN14Ui_NetworkWifi7setupUiEP7QDialog
+    // @0xe3acc: QToolButtonC1 PLT 0x2efc8 @0xe420c, store [ui,#0x24]
+    // @0xe4214, setObjectName "switchWifi" (VA 0x3ac32c) @0xe4218;
+    // closeKeyboard/enableSwitch load ui+0x24 @0xdc750. +0x14
+    // widgetPage per setupUi store @0xe3acc (hideOneLableDialog
+    // @0xdf9fc loads [this+0x14] then [ui+0x14]).
+    struct Ui {
+        uint8_t pad_00[0x14];
+        QWidget *widgetPage; // +0x14
+        uint8_t pad18[0x24 - 0x18];
+        QToolButton *switchWifi; // +0x24
+    };
     static NetworkWifi *instNetworkWifi; // _ZN11NetworkWifi15instNetworkWifiE @0x6a1e2c
     uint8_t pad0[0x10];
-    NetworkWifiUi *ui; // +0x14 (target closeKeyboard ldr [r0,#0x14], then [ui,#0x24])
+    Ui *ui; // +0x14 (target closeKeyboard ldr [r0,#0x14], then [ui,#0x24])
     // Canonical ff_batch11_print_wifi.cpp NetworkWifi head (same
     // offsets; QString slots at +0x18/+0x1c kept raw there because
     // typing them regresses hideOneLableDialog -- see that TU).
@@ -480,6 +496,9 @@ public:
     void closeKeyboard();
     void enableSwitch();
 };
+typedef char NetworkWifi_ui_at_0x14[__builtin_offsetof(NetworkWifi, ui) == 0x14 ? 1 : -1];
+typedef char NetworkWifi_state_at_0x84[__builtin_offsetof(NetworkWifi, m_connectState) == 0x84 ? 1 : -1];
+typedef char NetworkWifiUi_switch_at_0x24[__builtin_offsetof(NetworkWifi::Ui, switchWifi) == 0x24 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x000dc750
 // SYMBOL: _ZN11NetworkWifi13closeKeyboardEv
@@ -504,7 +523,7 @@ class SetTempDialog : public QDialog {
 public:
     // Canonical head per ff_batch11_kb_temp.cpp SetTempDialog
     // (ui +0x14, m_maxTemp/m_minTemp/m_curTemp +0x18/+0x1c/+0x20;
-    // Ui::SetTempDialog* opaque here, pointer-sized). Stub QDialog
+    // Ui::SetTempDialog partial defined above). Stub QDialog
     // base is 4B vs 0x14 real, so pad0 is 0x10. None accessed in
     // this TU (on_cancel/on_stop emit no member load), offsets
     // unchanged; names/types as in ff_batch11_kb_temp.cpp, not guessed.
@@ -518,6 +537,7 @@ public:
     void on_cancel_clicked();
     void on_stop_clicked();
 };
+typedef char SetTempDialog_ui_at_0x14[__builtin_offsetof(SetTempDialog, ui) == 0x14 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x00116820
 // SYMBOL: _ZN13SetTempDialog17on_cancel_clickedEv

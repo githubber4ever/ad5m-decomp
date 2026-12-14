@@ -55,7 +55,7 @@ typedef struct {
 } BitStream;
 
 typedef struct _QRinput_List {
-    int mode;
+    QRencodeMode mode;
     int size;
     unsigned char *data;
     BitStream *bstream;
