@@ -1,28 +1,46 @@
 #include <stdint.h>
 #include <stddef.h>
 
-// TU layout: original machineInfo.cpp (STT_FILE in firmwareExe),
-// class-owned MachineInfo TU, -O2 (project-default cflags; no
-// per-row pin in rebrew-functions.toml, so no -std pin applies --
-// see static_assert guard below). Definitions below are the thin
+// TU layout: original machineInfo.cpp (STT_FILE + tu-coverage.txt
+// 70/100 matched, 100 FUNC total), class-owned MachineInfo TU,
+// -O2 project-default cflags (no per-row pin in
+// rebrew-functions.toml, so no -std pin applies -- see
+// static_assert guard below). Definitions below are the thin
 // forwarding wrappers (0x0019c570..0x0019fddc, VA-ascending) that
-// this file binds (26 rows, all RELOC); the heavier MachineInfo
-// methods in the same VA neighbourhood (initWidget 0x19b590,
-// slot_debug, receiveData, qt_static_metacall in the
-// moc_machineInfo.cpp FILE block, ...) are bound in their own TUs
-// and are not duplicated here. Verified in .symtab: the full
-// MachineInfo cluster spans 0x19b590..0x1a2f70 (98 FUNC symbols
-// incl. Ui_MachineInfo setupUi/retranslateUi weak templates);
-// only the 26 thin wrappers above are owned here. Consolidating
-// the heavier methods in would need rebinding their file= entries
-// in rebrew-functions.toml (out of scope) -- not a plain move.
-// Consolidation verdict (2026-12-14): class-owned TU is final for
-// the 26 wrappers; sibling MachineInfo bodies stay in their TUs
-// (slot_debug in ff_batch7_extra.cpp, initWidget/receiveData in
-// mainwindow/serial neighbours, moc trio 0x0026da14..0x0026de5c in
-// moc_* TUs) until a rebind re-earns RELOC at this TU -- .symtab
-// cluster is 123 MachineInfo symbols (incl. _GLOBAL__sub_I, TI/TV,
-// translator/inst globals), not a single-file merge.
+// this file binds (26 rows, all RELOC, toml file= here); the
+// heavier MachineInfo methods in the same stock TU are NOT
+// duplicated here: verified against rebrew-functions.toml +
+// skeletons/machineInfo.cpp (30 unmatched) + .symtab VA audit
+// (111 _ZN11MachineInfo/_ZNK11MachineInfo/_ZThn symbols incl.
+// Ui_MachineInfo setupUi 0x1a2f70, moc trio, TI/TV/globals;
+// FUNC span 0x0019b590 initWidget .. 0x0026de5c qt_metacall):
+//   - on_btn*_pressed/_released/_clicked core bodies
+//     (0x19c4a4..0x19fc54, -O2 -std=gnu++11 -ffunction-sections
+//     + Qt includes) are bound in ff_batch11_moreinfo.cpp
+//     (MachineInfo section) -- different flags/layout, do NOT
+//     merge into this -O2 no-Qt TU without a rebind;
+//   - doTranslationLabel 0x19c134 (-ffunction-sections) in
+//     ff_batch10_ui_core.cpp; on_btnLicense_clicked 0x19d35c,
+//     on_btnAccount_clicked 0x19f4c0 etc. in ff_batch7_app.cpp;
+//     slot_debug 0x19ed7c in ff_batch7_extra.cpp;
+//     D0 0x1a1098 in ff_batch7_dtors.cpp; the *_pressed/
+//     *_released at 0x19d65c/0x19fb04 in ff_batch8_ui_dialogs.cpp;
+//   - initWidget 0x19b590, receiveData 0x1a133c, ctor 0x19fde0,
+//     D1/D2 0x1a0f10 and the 30 skeleton rows have NO bound src
+//     body yet (skeletons/machineInfo.cpp audit) -- skeleton-only,
+//     not mainwindow/serial neighbours;
+//   - moc_machineInfo.cpp stock TU (metaObject 0x26da14,
+//     qt_static_metacall 0x26da28 with no toml row, signals
+//     0x26dde0..0x26de20, qt_metacast 0x26de30, qt_metacall
+//     0x26de5c) is bound across moc_meta_object.cpp /
+//     moc_metacast.cpp / moc_metacall.cpp / moc_ui_signals.cpp.
+// Consolidating the heavier methods in would need rebinding their
+// file= entries in rebrew-functions.toml via `rebrew source
+// rehome` plus re-verifying RELOC at this TU's flags -- not a
+// plain move. Consolidation verdict (2026-12-14, re-verified):
+// class-owned TU is final for the 26 thin wrappers; keep moc_*
+// generated methods separated in moc_* TUs, do NOT merge -O0
+// ffsdk or -ffunction-sections Qt TUs into this TU.
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as moc_ui_signals.cpp/moc_serial_object.cpp);
@@ -265,102 +283,119 @@ static_assert(sizeof(QTimer) == 0x18, "QTimer sizeof 0x18");
 #endif
 
 // ADDRESS: FIRMWAREEXE 0x0019c570
+// SYMBOL: _ZN11MachineInfo21on_btnUpdate2_pressedEv
 void MachineInfo::on_btnUpdate2_pressed()
 {
     on_btnUpdate_pressed();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019c640
+// SYMBOL: _ZN11MachineInfo22on_btnUpdate2_releasedEv
 void MachineInfo::on_btnUpdate2_released()
 {
     on_btnUpdate_released();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019c804
+// SYMBOL: _ZN11MachineInfo21on_btnUpdate2_clickedEv
 void MachineInfo::on_btnUpdate2_clicked()
 {
     on_btnUpdate_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019cb80
+// SYMBOL: _ZN11MachineInfo14copySuccessfulEv
 void MachineInfo::copySuccessful()
 {
     sig_copySuccessful();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019cb84
+// SYMBOL: _ZN11MachineInfo10copyFailedEv
 void MachineInfo::copyFailed()
 {
     sig_copyFailed();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019cb88
+// SYMBOL: _ZN11MachineInfo16uploadSuccessfulEv
 void MachineInfo::uploadSuccessful()
 {
     sig_uploadSuccessful();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019cb8c
+// SYMBOL: _ZN11MachineInfo12uploadFailedEv
 void MachineInfo::uploadFailed()
 {
     sig_uploadFailed();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019d1b8
+// SYMBOL: _ZN11MachineInfo19on_btnName2_pressedEv
 void MachineInfo::on_btnName2_pressed()
 {
     on_btnName_pressed();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019d1bc
+// SYMBOL: _ZN11MachineInfo20on_btnName2_releasedEv
 void MachineInfo::on_btnName2_released()
 {
     on_btnName_released();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019d358
+// SYMBOL: _ZN11MachineInfo19on_btnName2_clickedEv
 void MachineInfo::on_btnName2_clicked()
 {
     on_btnName_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019d588
+// SYMBOL: _ZN11MachineInfo23on_btnLanguage2_pressedEv
 void MachineInfo::on_btnLanguage2_pressed()
 {
     on_btnLanguage_pressed();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019d658
+// SYMBOL: _ZN11MachineInfo24on_btnLanguage2_releasedEv
 void MachineInfo::on_btnLanguage2_released()
 {
     on_btnLanguage_released();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019d6b8
+// SYMBOL: _ZN11MachineInfo23on_btnLanguage2_clickedEv
 void MachineInfo::on_btnLanguage2_clicked()
 {
     on_btnLanguage_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019e938
+// SYMBOL: _ZN11MachineInfo22on_btnAdmReset_clickedEv
 void MachineInfo::on_btnAdmReset_clicked()
 {
     on_btnReset_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019ea60
+// SYMBOL: _ZN11MachineInfo28on_btnFilamentSwitch_clickedEv
 void MachineInfo::on_btnFilamentSwitch_clicked()
 {
     on_btnFilament_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019ed5c
+// SYMBOL: _ZN11MachineInfo25on_btnPowerSwitch_clickedEv
 void MachineInfo::on_btnPowerSwitch_clicked()
 {
     on_btnPower_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019ed60
+// SYMBOL: _ZN11MachineInfo15on_back_pressedEv
 void MachineInfo::on_back_pressed()
 {
     if (!m_backTimer->isActive()) {
@@ -369,54 +404,63 @@ void MachineInfo::on_back_pressed()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019ed74
+// SYMBOL: _ZN11MachineInfo16on_back_releasedEv
 void MachineInfo::on_back_released()
 {
     m_backTimer->stop();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019f2dc
+// SYMBOL: _ZN11MachineInfo25on_btnSoundSwitch_clickedEv
 void MachineInfo::on_btnSoundSwitch_clicked()
 {
     on_btnSound_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019f7c0
+// SYMBOL: _ZN11MachineInfo20on_btnLocal2_pressedEv
 void MachineInfo::on_btnLocal2_pressed()
 {
     on_btnLocal_pressed();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019f7c4
+// SYMBOL: _ZN11MachineInfo21on_btnLocal2_releasedEv
 void MachineInfo::on_btnLocal2_released()
 {
     on_btnLocal_released();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019f960
+// SYMBOL: _ZN11MachineInfo20on_btnLocal2_clickedEv
 void MachineInfo::on_btnLocal2_clicked()
 {
     on_btnLocal_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019fc48
+// SYMBOL: _ZN11MachineInfo27on_btnExtruderType2_clickedEv
 void MachineInfo::on_btnExtruderType2_clicked()
 {
     on_btnExtruderType_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019fc4c
+// SYMBOL: _ZN11MachineInfo27on_btnExtruderType2_pressedEv
 void MachineInfo::on_btnExtruderType2_pressed()
 {
     on_btnExtruderType_pressed();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019fc50
+// SYMBOL: _ZN11MachineInfo28on_btnExtruderType2_releasedEv
 void MachineInfo::on_btnExtruderType2_released()
 {
     on_btnExtruderType_released();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0019fddc
+// SYMBOL: _ZN11MachineInfo23on_btnLcdSwitch_clickedEv
 void MachineInfo::on_btnLcdSwitch_clicked()
 {
     on_btnLcd_clicked();

@@ -1,28 +1,41 @@
-// TU layout: global Utils.cpp (-O2 -std=gnu++11, single original TU,
-// firmwareExe .symtab FILE block): leftTrim 0x00216b18 through the
-// boost-regex split overload 0x00217060, VA-ascending contiguous
-// (0x216ad4 is OrcaMulticast-preceding _Rep dispose, not Utils).
-// Members in VA order: leftTrim/rightTrim/trim/toUpper/toLower/combine/
-// startWith/endWith/isThreadExists/split(std::string)/
-// split(boost::regex, bool). Bodies here (9 ADDRESS-anchored,
-// -O2 -std=gnu++11; `rebrew test` verifies all 9 RELOC): 7 rows are
-// file-bound (leftTrim/rightTrim/trim/toUpper/toLower/startWith/
-// endWith, kind=FUNCTION); combine (0x00216ce4) and split(std::string)
-// (0x00216f20) have RELOC toml rows with no file/kind/symbol bind yet
-// -- binding them needs a rebrew metadata/bind step (toml is not
+// TU layout: global Utils.cpp (-O2 -std=gnu++11, single original TU;
+// tu-coverage.txt 125/164 matched, 164 FUNC total incl. boost::
+// instantiations; .symtab 14 _ZN5Utils members, VA-ascending):
+// leftTrim 0x00216b18, rightTrim, trim, toUpper, toLower,
+// combine 0x00216ce4, startWith, endWith,
+// isThreadExists 0x00216f0c (20B), split(string) 0x00216f20,
+// split(boost::regex,bool) 0x00217060 (1160B),
+// createThread 0x002174e8, killall 0x002177d8, system 0x00217f28
+// (0x00216ad4 _Rep dispose precedes the block, not Utils).
+// Bodies here (9 ADDRESS-anchored, -O2 -std=gnu++11; `rebrew test`
+// verifies all 9 RELOC): 7 rows are file-bound (leftTrim/rightTrim/
+// trim/toUpper/toLower/startWith/endWith, kind=FUNCTION);
+// combine (0x00216ce4, 382B) and split(std::string) (0x00216f20,
+// 320B) have RELOC toml rows with no file/kind/symbol bind yet
+// (rows hold only size/cflags/status) -- binding them needs
+// `rebrew source register`/`source binding` (toml is not
 // hand-edited here), do not claim them bound.
-// isThreadExists body @0x00216f0c stays bound in
-// ff_batch7_controllers.cpp (same -O2 flags; rehome needs a rebrew
-// rebind there first -- decl-only below emits no code, do not add a
-// second body). Boost split @0x00217060 has no toml row/file bind
-// and needs a boost::basic_regex surface this stub TU lacks --
-// out of scope here, not omitted by accident.
-// Distinct from ffsdk::Utils (-O0, ff_batch8_ffsdk2.cpp Utils.cpp
-// block): ::Utils (-O2) vs ffsdk::Utils (-O0) are distinct classes
-// (_ZN5Utils... vs _ZN5ffsdk5Utils...); do NOT merge -O0 ffsdk TUs
-// with this -O2 Qt/std TU. Consolidation verdict (2026-12-14):
-// class-complete except the two noted members above; no further
-// merge into this file without a rebind + boost surface.
+// isThreadExists body @0x00216f0c (20B, -O2 no -std pin in its
+// ff_batch7_controllers.cpp row) stays bound there (decl-only
+// below emits no code, do not add a second body); consolidating
+// it here would need `rebrew source rehome`
+// 0x00216f0c=src/firmwareexe/ff_batch10_utils.cpp (source file
+// must define it first) + deleting the body from the
+// out-of-scope ff_batch7_controllers.cpp -- not a plain move.
+// Boost split @0x00217060, createThread @0x002174e8,
+// killall @0x002177d8, system @0x00217f28 are skeleton-only
+// (skeletons/Utils.cpp, no toml row) and need boost::basic_regex
+// / pthread surfaces this stub TU lacks -- out of scope here,
+// not omitted by accident; ffsdk::Utils -O0 spellings in
+// ff_batch8_ffsdk2.cpp/ff_batch9_o0_sdk*.cpp are the DISTINCT
+// _ZN5ffsdk5Utils... class, not these bodies.
+// Distinct from ffsdk::Utils (-O0 Utils.cpp block): ::Utils (-O2)
+// vs ffsdk::Utils (-O0) are distinct classes (_ZN5Utils... vs
+// _ZN5ffsdk5Utils...); do NOT merge -O0 ffsdk TUs with this -O2
+// TU. Consolidation verdict (2026-12-14, re-verified): 9/14
+// members body-bound here (7 file-bound + 2 register-pending);
+// remaining 5 stay skeleton/ff_batch7_controllers until a
+// rebind + boost surface re-earns RELOC here.
 
 #include <stdint.h>
 #include <stddef.h>
