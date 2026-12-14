@@ -43,7 +43,9 @@ def wine_path(p: Path) -> str:
 def run_wine(cmd: list[str], env: dict[str, str], verbose: bool = False) -> None:
     if verbose:
         print("  $", " ".join(cmd))
-    res = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    # Bound each Wine invocation (cf. build-stock-mcu.py run()):
+    # without a timeout a hung Wine process hangs the gate forever.
+    res = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=600)
     if res.returncode != 0:
         sys.stderr.write(res.stdout)
         sys.stderr.write(res.stderr)
@@ -59,6 +61,13 @@ def main() -> int:
 
     if not (ARMCC_BIN / "armcc.exe").is_file() or not (MAPPINGS_DIR / "mdk_lite.elmap").is_file():
         print(f"error: ARMCC 5.06u6 not found under {ARMCC_ROOT}", file=sys.stderr)
+        return 2
+
+    # Fail fast on a missing --verify reference: checking only after
+    # the full Wine build wasted minutes and left fresh artifacts
+    # that looked like a successful build before erroring out.
+    if args.verify and not REF_BIN.is_file():
+        print(f"error: --verify requested but reference {REF_BIN} not found", file=sys.stderr)
         return 2
 
     env = os.environ.copy()
@@ -177,9 +186,6 @@ def main() -> int:
     built_sha = hashlib.sha256(built).hexdigest()
     print(f"[eboard_iap_armcc] Built {bin_path.name}: {len(built):,} B (sha256:{built_sha[:16]}...)")
 
-    if args.verify and not REF_BIN.is_file():
-        print(f"error: --verify requested but reference {REF_BIN} not found", file=sys.stderr)
-        return 2
     if args.verify:
         ref_full = REF_BIN.read_bytes()
         ref = ref_full[:REF_ACTIVE_SIZE]

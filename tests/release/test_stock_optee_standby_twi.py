@@ -12,6 +12,13 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'vendor/optee/standby-src'
 
 
+def _has_binutils(prefix):
+    # This gate runs gcc/readelf/ld/nm/objcopy; gcc alone is not
+    # sufficient (a partial toolchain would fail mid-test instead
+    # of skipping/falling back, cf. test_stock_optee_standby_runtime).
+    return all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'objcopy', 'nm', 'readelf'))
+
+
 def _find_cross():
     # Mirror test_stock_optee_standby_full._resolve_cross /
     # test_stock_optee_standby_wrapper._find_cross: honour CROSS_COMPILE
@@ -20,8 +27,13 @@ def _find_cross():
     # primary checkout in a git worktree. Previously env/build layouts
     # were ignored, so a PATH-only or build/-only toolchain false-skipped
     # even though the sibling gates and build scripts would find it.
-    env = os.environ.get('CROSS_COMPILE', '')
-    if env and shutil.which(env + 'gcc'):
+    # Honour $VAR/~ in CROSS_COMPILE like the build scripts and
+    # test_stock_optee_standby_regulator: an unexpanded literal never
+    # resolves to a compiler and the gate would silently skip (or fall
+    # through to the in-tree toolchain) instead of testing the
+    # requested prefix. Expansion is identity for PATH-relative prefixes.
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
+    if env and _has_binutils(env):
         return env
     suffix = 'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
     candidates = [env,
@@ -43,7 +55,7 @@ def _find_cross():
         candidates.append(str(primary / 'vendor/toolchains' / suffix))
         candidates.append(str(primary / 'build/toolchains' / suffix))
     for prefix in candidates:
-        if prefix and Path(prefix + 'gcc').is_file():
+        if prefix and _has_binutils(prefix):
             return prefix
     return candidates[0] or candidates[1]
 
@@ -53,7 +65,7 @@ FLAGS = ['-O2', '-marm', '-march=armv7-a', '-mtune=cortex-a9', '-ffreestanding',
          '-fno-builtin', '-fno-unwind-tables', '-ffunction-sections', '-fno-section-anchors']
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),
                      'pinned Linaro 5.3.1 and qemu-arm required')
 class StandbyTwiTests(unittest.TestCase):
     def test_linked_block_relocations_and_reactive_register_protocol(self):
