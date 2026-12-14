@@ -278,10 +278,10 @@ const std::string &AlibabaCloud::OSS::OssObjectRequest::Key() const
 
 // OssObjectRequest::specialHeaders (VA 0x002dc574, 148B,
 // symbol _ZNK12AlibabaCloud3OSS16OssObjectRequest14specialHeadersEv):
-// deliberately unanchored -- registration needs SIZE/CFLAGS rows
+// deliberately unanchored -- registration needs size/cflags rows
 // in rebrew-functions.toml (owned by firmwareexe-library-attribution);
 // that store is outside this pass's allowed paths, and an ADDRESS
-// anchor with SIZE 0 makes rebrew test compile this TU under
+// anchor with size 0 makes rebrew test compile this TU under
 // project-default -O2 (no -std=gnu++11) and fail the whole file.
 // Body is verified RELOC-matching at 148/148B (-O0 -std=gnu++11
 // -fno-exceptions, optimize("-fpic") below); add the anchors

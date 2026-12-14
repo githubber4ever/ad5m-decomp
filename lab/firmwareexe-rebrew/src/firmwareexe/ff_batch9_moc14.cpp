@@ -74,7 +74,7 @@ void NetworkEth::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
 // Unannotated duplicate of moc_metacast.cpp's 0x0026aeec def; kept
 // because its presence drives the .part.1 IPA split of
 // qt_static_metacall above (removing it collapses that clone and
-// flips this TU to SIZE_MISMATCH/EXTRACT_ERROR). Binder keys on
+// flips this TU to size-mismatch/extract-error). Binder keys on
 // the ADDRESS/SYMBOL above, not this body.
 int NetworkEth::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
