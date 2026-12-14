@@ -13,7 +13,7 @@ extern uint8_t ff_button0_state;
 extern uint8_t ff_eboard_swtimer_flag;
 #else
 extern void uart5_dma_send_10(void);
-extern uint8_t uart5_tx_buf[16];
+extern uint8_t uart5_tx_buf[12]; // definition mcu_boot/compile_time_request.c:692 (uart5_tx_buf[12]); ff_uart_dma.c agrees
 extern uint8_t ff_button0_state;
 extern uint8_t ff_loadcell_h1_ack;
 extern uint8_t ff_button1_state;

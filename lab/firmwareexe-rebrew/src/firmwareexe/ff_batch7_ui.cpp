@@ -39,6 +39,7 @@ class QWidget : public QObject, public QPaintDevice {
 public:
     void *data; // +0x10 QWidgetData* (qwidget.h private `data`)
     bool close();
+    void repaint(); // _ZN7QWidget7repaintEv UND in firmwareExe; no QProgressBar::repaint exists
     void setEnabled(bool enable);
 };
 
@@ -84,7 +85,8 @@ public:
 class QProgressBar : public QWidget {
 public:
     void setValue(int value);
-    void repaint();
+    // repaint() inherited from QWidget (_ZN7QWidget7repaintEv UND;
+    // _ZN12QProgressBar7repaintEv absent from firmwareExe .symtab).
 };
 
 class QTextEdit : public QWidget {
