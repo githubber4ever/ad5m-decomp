@@ -30,6 +30,11 @@
 // rebrew-functions.toml row is currently sourceless (no
 // file/name/kind/symbol binding); bind it as FUNCTION via the
 // rebrew metadata CLI (toml-owner work, never by hand-edit).
+// Register probe: `source register` derives symbol=_Settings::preAutoCalibration
+// (demangled, absent from obj) -> EXTRACT_ERROR under `test --all`;
+// rebind/rehome refuse .cpp TUs (.c-only discovery). Correct fix is
+// a register that derives the mangled _ZN8Settings18preAutoCalibrationEv
+// from the SYMBOL annotation, or a mangled-symbol binding path.
 
 #include <stdint.h>
 #include <stddef.h>

@@ -1196,6 +1196,9 @@ HttpCmdManager::~HttpCmdManager() {}
 // RELOC, but its rebrew-functions.toml row is currently sourceless
 // (no file/name/kind/symbol binding); bind it as FUNCTION via the
 // rebrew metadata CLI (toml-owner work, never by hand-edit).
+// Register probe: `source register` derives _HttpCmdManager::qt_static_metacall
+// (demangled, absent from obj) -> EXTRACT_ERROR under `test --all`;
+// rebind/rehome refuse .cpp TUs (.c-only discovery).
 // ADDRESS: FIRMWAREEXE 0x0026fee0
 // SYMBOL: _ZN14HttpCmdManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void HttpCmdManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
