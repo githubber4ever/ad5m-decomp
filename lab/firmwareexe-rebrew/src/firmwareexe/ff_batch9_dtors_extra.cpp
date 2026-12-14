@@ -13,14 +13,14 @@
 // plus the moc_GlobalDomainManager.cpp qt_static_metacall
 // 0x00270040 (VA-adjacent to HttpCmdManager qt_metacall 0x00270000
 // in moc_metacall.cpp). Flag split per rebrew-functions.toml: the
-// five file= rows are -O2 -std=gnu++11 (no -ffunction-sections);
-// sourceless 0x00270040 alone adds -ffunction-sections. Bodies
+// five D1Ev rows are -O2 -std=gnu++11 (no -ffunction-sections);
+// 0x00270040 alone adds -ffunction-sections. Bodies
 // unchanged, VA order preserved. GDM qt_static stays here (not
 // moc_metacall.cpp) until rebind can discover .cpp sources; see
 // ff_batch10_net_cloud.cpp header. Do not merge -O0 TUs.
 // TU boundary (consolidation review): cohesive D1Ev owning-dtor TU
-// (5 toml file= rows + sourceless 0x00270040 verified via ADDRESS
-// below; flags per split above, VA order per comment above). Sections:
+// (5 toml file= rows + 0x00270040 verified via ADDRESS below;
+// flags per split above, VA order per comment above). Sections:
 // Serial/QtLog, ffupserver CheckParam/DownloadParam, OrcaMulticast,
 // GlobalDomainManager qt_static_metacall. Do not split per-class or
 // merge -O0 SDK TUs; cross-file rehome needs rebrew source rehome.
