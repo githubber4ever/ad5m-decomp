@@ -17,30 +17,25 @@
 // unanchored qt_metacall bridge below is not a separate row.
 // Sibling ff_batch9_moc20.cpp (GuiderFilament) likewise stays separate.
 // Consolidation re-verified 2026-12-14 (rebrew 6.154.0, dry-run):
-// rehome of qt_metacall 0x0026d7e0 (bound in moc_metacast.cpp) to
-// this file still refuses "does not define
-// GuiderPrintState::qt_metacall" despite the bridge body below, so
-// the cluster stays split until rebrew keys C++ methods by symbol.
-// Same dry-run: metaObject 0x0026d788 (moc_meta_object.cpp) refuses
-// "does not define metaObject" and qt_metacast 0x0026d7b4
-// (moc_metacast.cpp) refuses "does not define
-// GuiderPrintState::qt_metacast" here -- neither body exists in
-// this TU. Contrast ff_batch9_moc17.cpp (Home), whose qt_metacall
-// row carries the bare stored name "qt_metacall" and therefore
-// rehomes to its bridge body in the same dry-run; this TU's
-// qt_metacall row carries the qualified stored name, hence the
-// refusal. Either rebind writes rebrew-functions.toml (outside
-// this lane's writable scope), so none was executed here.
-// Groundwork added: metaObject + qt_metacast bodies below
-// (typed QObjectData stub arm, proven moc_meta_object/
-// moc_metacast shapes) so bare-name rehome dry-runs pass:
-// metaObject (@0x26d788, bare) and qt_metacall (@0x26d7e0 via
-// :qt_metacall bind, bridge below) rehome here; qt_metacast
-// (@0x26d7b4 via :qt_metacast) scans but, as in
-// ff_batch9_moc17.cpp, compiles 40B movw vs stock 44B pool in
-// this single-string TU, so it stays unanchored. HAND OFF
-// after rehome: delete duplicate metaObject in
-// moc_meta_object.cpp and qt_metacall in moc_metacast.cpp.
+// cluster mates now have bodies below (metaObject, qt_metacast,
+// qt_metacall; typed QObjectData stub arm, proven
+// moc_meta_object/moc_metacast shapes), so bare-name and `:bind`
+// rehome dry-runs to this file PASS for metaObject 0x0026d788
+// (bound in moc_meta_object.cpp), qt_metacall 0x0026d7e0 via
+// `:qt_metacall` and qt_metacast 0x0026d7b4 via `:qt_metacast`
+// (both bound in moc_metacast.cpp); plain qualified rehome still
+// refuses "does not define GuiderPrintState::qt_metacall" /
+// "::qt_metacast" and same-file rehome of the anchored
+// qt_static_metacall rows refuses "does not define
+// GuiderPrintState::qt_static_metacall" (rebrew keys these C++
+// methods by qualified stored name, unlike ff_batch9_moc17.cpp's
+// bare "qt_metacall" row). qt_metacast scans but, as there,
+// compiles 40B movw vs stock 44B ldr-pool in this single-string
+// TU, so it stays unanchored. Executing any rehome writes
+// rebrew-functions.toml (outside this lane's writable scope), so
+// none was executed here. HAND OFF after rehome: delete duplicate
+// metaObject in moc_meta_object.cpp and qt_metacall/qt_metacast
+// in moc_metacast.cpp; keep anchored qt_static_metacall here.
 #include <stdint.h>
 #include <string.h>
 // Real Qt 4.8.6 headers when built with the Qt include path (same

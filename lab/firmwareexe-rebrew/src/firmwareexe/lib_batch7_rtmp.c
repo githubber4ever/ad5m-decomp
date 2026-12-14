@@ -329,6 +329,10 @@ extern void RTMP_Log(int level, const char *format, ...)
 extern void RTMP_Log(int level, const char *format, ...);
 #endif
 
+// ============================================================
+// amf.c cluster (upstream librtmp amf.c, VA 0x00248be0..;
+// bodies VA-ascending, LIBRARY -- see TU header above).
+// ============================================================
 // ADDRESS: FIRMWAREEXE 0x00248be0
 int AMFProp_GetBoolean(AMFObjectProperty *prop)
 {
@@ -354,6 +358,10 @@ void AMF3CD_AddProp(AMF3ClassDef *cd, AVal *prop)
     cd->cd_props[cd->cd_num++] = *prop;
 }
 
+// ============================================================
+// log.c cluster (upstream librtmp log.c, VA 0x0024a768..;
+// LIBRARY). Log state (fmsg/cb/RTMP_debuglevel) declared above.
+// ============================================================
 // ADDRESS: FIRMWAREEXE 0x0024a768
 void RTMP_LogSetOutput(FILE *file)
 {
@@ -378,6 +386,10 @@ RTMP_LogLevel RTMP_LogGetLevel(void)
     return RTMP_debuglevel;
 }
 
+// ============================================================
+// rtmp.c cluster (upstream librtmp rtmp.c, VA 0x0024baa0..;
+// LIBRARY, incl. verdict-only RTMP_Connect/send_with_timeout).
+// ============================================================
 // ADDRESS: FIRMWAREEXE 0x0024baa0
 void RTMP_UserInterrupt(void)
 {

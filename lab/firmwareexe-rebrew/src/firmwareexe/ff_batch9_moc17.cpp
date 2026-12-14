@@ -35,27 +35,23 @@
 // Renaming this file to moc_home.cpp needs file= rebinding
 // (outside writable scope); keep the ff_batch9_moc17.cpp name.
 // Consolidation re-verified 2026-12-14 (rebrew 6.154.0, dry-run):
-// rehome of either anchored row to this same file still refuses
-// "does not define Home::qt_static_metacall", and metaObject
-// 0x00267974 (bound in moc_meta_object.cpp) refuses "does not
-// define metaObject" here, so the moc_home cluster stays split
-// across moc_meta_object/moc_metacast/moc_metacall + this TU.
-// Precision (same dry-run): qt_metacall 0x00267a18 (stored name
-// bare "qt_metacall", bound in moc_metacall.cpp) DOES rehome
-// here -- the bridging body below defines it -- while
-// qt_metacast 0x002679ec refuses "does not define
-// Home::qt_metacast": the body below NOW exists but is
-// unanchored (40B movw/movt vs stock 44B ldr-pool; see
-// qt_metacast note below), so the rehome scan still cannot
-// bind it here.
-// Executing that one rehome writes rebrew-functions.toml
-// (outside this lane's writable scope), so no bind was executed
-// here; do it only once the pool codegen matches, in one bind
-// with metaObject, or the cluster stays split.
+// same-file rehome of either anchored row still refuses
+// "does not define Home::qt_static_metacall" (qualified stored
+// name), so the anchored pair stays here by il binding only.
+// Cluster mates have bodies below and their dry-runs pass here:
+// metaObject 0x00267974 (bound in moc_meta_object.cpp, bare
+// name), qt_metacall 0x00267a18 (bound in moc_metacall.cpp,
+// bare stored name "qt_metacall"), and qt_metacast 0x002679ec
+// via `:qt_metacast` (bound in moc_metacast.cpp; plain
+// qualified rehome refuses "does not define Home::qt_metacast").
+// Executing any rehome writes rebrew-functions.toml (outside
+// this lane's writable scope), so no bind was executed here;
+// qt_metacast additionally waits for pool codegen (40B
+// movw/movt vs stock 44B ldr-pool; see qt_metacast note below),
+// in one bind with metaObject, or the cluster stays split.
 // Groundwork added: metaObject body below (stub-arm typed
 // QObjectData) reloc-matches stock @0x267974 (20B) via
-// `--va 0x267974 --symbol _ZNK4Home10metaObjectEv`, and the
-// bare-name rehome dry-runs for metaObject/qt_metacall pass.
+// `--va 0x267974 --symbol _ZNK4Home10metaObjectEv`.
 // qt_metacast body below does NOT match: candidate is 40B
 // movw/movt .LANCHOR0 vs stock 44B ldr-pool (moc_metacast.cpp
 // gets pool via multi-string anchor offsets; this single-string

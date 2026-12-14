@@ -7,8 +7,12 @@
 // dtor TU; rebrew-functions.toml binds every VA below at -O0
 // (-O0 -std=gnu++11, one flag set). Two clusters, kept together only
 // because both are -O0 plain-struct TUs with no Qt dependency;
-// all struct definitions precede all bodies, bodies in VA order
-// (verified in firmwareExe .symtab, nm -S):
+// within each cluster all struct definitions precede that
+// cluster's bodies, bodies in VA order (verified in firmwareExe
+// .symtab, nm -S; the ffupserver definitions sit inside
+// `namespace ffupserver` after the Printer bodies, so the file
+// as a whole is cluster1-defs, cluster1-bodies, cluster2-defs,
+// cluster2-bodies):
 //   PrinterInfo/PrinterStatus/StatusRspData/StatusRsp (+StatusDetail)
 //     VA 0x002ca00c-0x002ca918, contiguous except interleaved
 //     StatusDetail ctors (0x002ca0f0/0x002ca4cc/0x002ca7b4,
@@ -249,6 +253,12 @@ PrinterStatus::PrinterStatus(const PrinterStatus &other) : registrationCode(othe
 // SYMBOL: _ZN13PrinterStatusaSERKS_
 PrinterStatus &PrinterStatus::operator=(const PrinterStatus &other) { registrationCode=other.registrationCode; sn=other.sn; mac=other.mac; authToken=other.authToken; status=other.status; errorCode=other.errorCode; message=other.message; detail=other.detail; snapshot=other.snapshot; return *this; }
 
+// ============================================================
+// ffupserver cluster (VA 0x002cefa8-0x002d2508, -O0, sparse:
+// weak vector instantiations interleaved elsewhere in stock).
+// Definitions then VA-ascending bodies, as the Printer cluster
+// above; splitting this cluster out needs file= rebinding.
+// ============================================================
 namespace ffupserver {
 
 // Canonical layout per ff_batch10_o0_sdk2.cpp (28B; appId/platform are

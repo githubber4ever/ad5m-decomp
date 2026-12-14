@@ -119,6 +119,12 @@ public:
 
 GetConfigFile *getConfigFile();
 
+// WaitMovieDialog declaration block below is a MoreInfo-section
+// helper, not a separate TU: its only uses in this file are
+// on_Home_clicked's instWaitMovieDialog new/show/close in the
+// MoreInfo bodies (VA 0x0008fc5e area). The class's own bodies
+// live in ff_batch11_qt_core.cpp (ctor/D1 TU); do not split this
+// declaration into that TU or a new file without file= rebinding.
 // Stock base is QDialog: _ZTI15WaitMovieDialog -> _ZTI7QDialog and
 // _ZN15WaitMovieDialog16staticMetaObjectE @0x3d89d8 (16B, .rodata)
 // superdata -> _ZN7QDialog16staticMetaObjectE @0x6a14c8 (.bss).
