@@ -98,6 +98,8 @@ def sfn_checksum(sfn: bytes) -> int:
 
 def encode_lfn_entries(long_name: str, sfn: bytes) -> bytes:
     """Encode FAT VFAT LFN directory entries (in reverse order, 0x40|N down to 1)."""
+    if not long_name:
+        return b""
     chk = sfn_checksum(sfn)
     # Encode as UTF-16 code units (surrogate pairs for non-BMP chars);
     # ord(ch) exceeds 0xFFFF there and crashes the <H pack below.
@@ -299,6 +301,8 @@ def audit_against_reference(gen: bytes, ref: bytes) -> None:
     """Print a region-by-region byte diff breakdown against reference boot-resource.part."""
     if len(ref) < DATA_OFFSET:
         raise ValueError(f"Reference boot-resource.part too small for audit: {len(ref)} bytes < {DATA_OFFSET}")
+    if len(gen) < DATA_OFFSET:
+        raise ValueError(f"Generated boot-resource.part too small for audit: {len(gen)} bytes < {DATA_OFFSET}")
 
     def count_diffs(a: bytes, b: bytes) -> int:
         return sum(1 for x, y in zip(a, b) if x != y) + abs(len(a) - len(b))
