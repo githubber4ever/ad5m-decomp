@@ -1,4 +1,5 @@
-// TU layout (consolidation anchor, 2 anchored clusters, class-blocked):
+// TU layout (consolidation anchor, 1 anchored cluster + unanchored
+// orphans/thunks, class-blocked):
 //  1) Config cluster (VA-monotonic within cluster, grouped first):
 //     getBootstrapUrl @0x000ecc30 + setFlashCloudAccount @0x000f3bd0 +
 //     setRegionDomains @0x000f47e0 + setManualEnvLock @0x000f609c +
@@ -25,12 +26,12 @@
 //     Full ServerListener body + moc_serverlistener TU lives in
 //     polar_flash_client.cpp (0x000f9a48..0x0026a920, plain -O2); merging
 //     thunks there needs a rebrew rebind + flag unification, not a plain
-//     move, so keep anchored here and do not duplicate. Like the
+//     move, so keep unanchored here and do not duplicate. Like the
 //     ff_batch9_qwidget_thunks.cpp pairs, both thunks sit on one empty
-//     ~ServerListener definition: per-file `rebrew test` skips these
-//     dual-anchor records (warning: "its source's address anchor names
-//     another function"), but `rebrew test --all --no-promote` and
-//     single-VA `--symbol` tests verify them. The D1/D2 body
+//     ~ServerListener definition with no ADDRESS anchors: dual anchors
+//     made bindings skip both records ("its source's address anchor
+//     names another function"); rows now bind by toml file/symbol/size.
+//     The D1/D2 body
 //     @0x000ffb60 and D0 @0x000ffc48 are anchored in
 //     ff_batch7_dtors.cpp (plain -O2), not here or in
 //     polar_flash_client.cpp (which defines no ~ServerListener).
@@ -656,12 +657,16 @@ std::string Config::getBootstrapUrl()
 // platform-URL ternary needs DEFAULT/HEALTHX/TEST statics
 // adjacent in .bss (stock +8 form); this TU emits TEST at
 // DEFAULT+4, a 4B shift from @78 on. No toml rows yet (metadata
-// lane registers SIZE/cflags), so per-file test SKIPs these.
+// lane registers SIZE/cflags): the three setters carry no ADDRESS
+// anchor (anchoring an unbound VA yields Invalid SIZE: 0 / SKIP;
+// cf. global_domain_manager.cpp getDomains). Verify via explicit
+// `rebrew test <file> --va <VA> --symbol <mangled> --size <n>
+// --cflags <csv>` (392B/412B RELOC above; setUpdateTestEnv 930B
+// still mismatches from @74 per the .bss shift).
 // Class-blocked with the Config cluster above in VA order
 // (setFlashCloudAccount 0xf3bd0 < setRegionDomains 0xf47e0 <
 // setManualEnvLock 0xf609c < setUpdateTestEnv 0xf6238).
-// ADDRESS: FIRMWAREEXE 0x000f3bd0
-// SYMBOL: _ZN6Config20setFlashCloudAccountERKSs
+// setFlashCloudAccount @0x000f3bd0 (392B, no ADDRESS anchor).
 void Config::setFlashCloudAccount(const std::string &v)
 {
     m_mutex.lock();
@@ -693,8 +698,7 @@ void Config::setRegionDomains(const region_domains &d)
     m_mutex.unlock();
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f609c
-// SYMBOL: _ZN6Config16setManualEnvLockEb
+// setManualEnvLock @0x000f609c (412B, no ADDRESS anchor: unbound).
 void Config::setManualEnvLock(bool v)
 {
     m_mutex.lock();
@@ -705,8 +709,7 @@ void Config::setManualEnvLock(bool v)
     qDebug() << __func__ << 2533 << "manualEnvLock =" << v;
 }
 
-// ADDRESS: FIRMWAREEXE 0x000f6238
-// SYMBOL: _ZN6Config16setUpdateTestEnvEb
+// setUpdateTestEnv @0x000f6238 (930B, no ADDRESS anchor: unbound).
 void Config::setUpdateTestEnv(bool v)
 {
     m_mutex.lock();
@@ -723,10 +726,11 @@ void Config::setUpdateTestEnv(bool v)
     qDebug() << __func__ << 2559 << "testEnv =" << v << ", bootstrapUrl =" << bootstrapUrl.c_str() << ", appUrl =" << appUrl.c_str();
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ffc40
-// SYMBOL: _ZThn8_N14ServerListenerD1Ev
-// ADDRESS: FIRMWAREEXE 0x000ffc5c
-// SYMBOL: _ZThn8_N14ServerListenerD0Ev
+// ServerListener _ZThn8_ thunks @0x000ffc40/_D1Ev and
+// @0x000ffc5c/_D0Ev (8B each): no ADDRESS/SYMBOL anchors -- two
+// anchors on one definition make bindings skip both records
+// ("address anchor names another function"); rows bind by toml
+// file/symbol/size instead (cf. ff_batch9_qwidget_thunks.cpp).
 ServerListener::~ServerListener()
 {
 }
